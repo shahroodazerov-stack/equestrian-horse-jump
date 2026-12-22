@@ -121,16 +121,16 @@ function eye(which:number){
  m.customProgramCacheKey=()=>'rider-eye'
  return m
 }
-function strands(map:T.Texture,hair:T.Color){
- const m=new T.MeshStandardMaterial({color:0xffffff,roughness:.7,side:T.DoubleSide})
+function strands(map:T.Texture,hair:T.Color,low:boolean){
+ const m=new T.MeshStandardMaterial({color:0xffffff,roughness:.7,side:T.DoubleSide,alphaToCoverage:!low})
  m.onBeforeCompile=shader=>{
   Object.assign(shader.uniforms,{hairs:{value:map},brow:{value:hair}})
   shader.vertexShader='attribute vec4 color;varying vec2 at;varying float lash_;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n at=uv;lash_=color.r;')
   shader.fragmentShader='varying vec2 at;varying float lash_;uniform sampler2D hairs;uniform vec3 brow;\nfloat ds(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}\n'+shader.fragmentShader.replace('#include <map_fragment>',`
-   float a_=texture2D(hairs,at).r;if(a_*1.25<.16+.62*ds(gl_FragCoord.xy))discard;
+   float a_=texture2D(hairs,at).r;${low?'if(a_*1.25<.16+.62*ds(gl_FragCoord.xy))discard;':'diffuseColor.a=clamp(a_*1.6-.12,0.,1.);if(diffuseColor.a<.04)discard;'}
    diffuseColor.rgb=mix(brow,vec3(.008,.006,.005),lash_);`)
  }
- m.customProgramCacheKey=()=>'brow'
+ m.customProgramCacheKey=()=>'brow-'+low
  return m
 }
 // Fine worsted. Seams, the front edge and topstitching are drawn from the
@@ -291,8 +291,9 @@ export function rider(which:number,mode:number,low:boolean,coat:T.Color,number:n
  const front=(({elena:[.085,.285],marcus:[.07,.275],marta:[.085,.285]}) as Record<string,[number,number]>)[people[which]]
  const black=rgb(0x0e0d0d),shirt=xc?coat.clone().multiplyScalar(1.15):new T.Color(.80,.80,.785)
  const make:Record<string,()=>T.Material>={
-  skin:()=>complexion(skin,which,shirt),eye:()=>eye(which),lash:()=>strands(lash,hairTone),
+  skin:()=>complexion(skin,which,shirt),eye:()=>eye(which),lash:()=>strands(lash,hairTone,low),
   hair:()=>hairMaterial({root:hairTone,tip,solid:true,scalp:true,gloss:which===1?.4:.8}),
+  locks:()=>hairMaterial({root:hairTone,tip,fine:!low,gloss:which===1?.4:.8}),
   wool:()=>worsted(coat,fit,front,xc?1:0),collar:()=>velvet(collar),linen:()=>linen(shirt),vest:()=>foam(rgb([0x0f1a30,0x1a1a1d,0x12201f][which]),coat.clone(),number),twill:()=>stretch(new T.Color(.76,.755,.73)),
   boot:()=>polished(black.clone().multiplyScalar(.8)),hide:()=>supple(dressage?new T.Color(.72,.72,.70):rgb(0x141315),rgb(0x15110f)),
   shell:()=>xc?shell(coat.clone(),coat.clone(),true):shell([rgb(0x10182b),rgb(0x101013),rgb(0x101013)][which],[rgb(0x070b16),rgb(0x08080a),rgb(0x08080a)][which],false),
@@ -301,7 +302,7 @@ export function rider(which:number,mode:number,low:boolean,coat:T.Color,number:n
  for(const [name,{geometry}] of parts){
   if(!make[name]||name==='vest'&&!xc||xc&&(name==='collar'||name==='badge'))continue
   const m=new T.SkinnedMesh(geometry,make[name]());m.name='Rider '+name;m.bind(skeleton,new T.Matrix4());m.frustumCulled=false
-  m.castShadow=name!=='lash'&&name!=='eye'&&name!=='badge';m.receiveShadow=true;root.add(m)
+  m.castShadow=name!=='lash'&&name!=='eye'&&name!=='badge'&&name!=='locks';m.receiveShadow=true;root.add(m)
  }
  // Frames of the pose in which the clothes were made.
  const q=new T.Quaternion(),e=new T.Euler(),x=new T.Vector3(),y=new T.Vector3(),z=new T.Vector3(),t=new T.Vector3()

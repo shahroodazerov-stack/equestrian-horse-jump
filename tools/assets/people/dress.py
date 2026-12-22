@@ -871,9 +871,11 @@ class Outfit(Wardrobe):
         long = self.female
         # The hairline from the side, in metres from the back of the ear and
         # from eye level: temple, sideburn, over the ear, behind it, nape.
-        line = [(.13, .082), (.100, .072), (.080, .056), (.064, .037), (.052, .022), (.043, .009), (.0365, -.005), (.0325, -.019), (.0290, -.018), (.0280, -.005), (.0245, .006), (.015, .0118),
-                (.005, .0108), (-.004, .003), (-.0078, -.010), (-.0088, -.022), (-.0095, -.034), (-.013, -.046), (-.023, -.055), (-.038, -.062), (-.058, -.067), (-.12, -.069)]
-        if not long:
+        line = [(.13, .082), (.100, .072), (.080, .056), (.064, .037), (.052, .022), (.043, .009), (.0365, -.005), (.0325, -.019), (.0290, -.018), (.0280, -.005), (.0245, .0072), (.015, .0104),
+                (.005, .0092), (-.004, .0015), (-.0078, -.010), (-.0088, -.022), (-.0095, -.034), (-.013, -.046), (-.023, -.055), (-.038, -.062), (-.058, -.067), (-.12, -.069)]
+        if long:
+            line = [(x, y + .010 * np.exp(-((x - .031) / .005) ** 2)) for x, y in line]
+        else:
             line = [(x, y - .012 * np.exp(-((x - .031) / .006) ** 2)) for x, y in line]
         H = spline(np.c_[np.array(line), np.zeros(len(line))], 400)[:, :2]
         def off(p):
@@ -889,11 +891,15 @@ class Outfit(Wardrobe):
         # The ears stand off the skull and stay clear of the hair.
         thick = (.0050 if long else .0030) * ramp(d, 0, .014) + .0004
         a_ = np.arctan2(p[:, 2], p[:, 1] - E[1] + .07); lock = .5 + .28 * np.sin(a_ * 31 + 3 * np.sin(a_ * 9)) + .22 * np.sin(a_ * 67 + 1.3)
-        p = p + n * (thick * (.93 + .14 * lock))[:, None]; q = p - E
+        # The strap presses the hair flat.
+        from scipy.spatial import cKDTree
+        bands = cKDTree(np.vstack([(b['p'] - self.mats['head'][:3, 3]) @ self.mats['head'][:3, :3] for b in self.parts['strap']])); swell = thick * (.93 + .14 * lock); gap = bands.query(p + n * swell[:, None])[0]
+        swell = np.maximum(swell - .0024 * (1 - ramp(gap, .0045, .0110)), .0003); p = p + n * swell[:, None]; q = p - E
         tail = np.array([ear[0] - .080, -.030, 0]) if long else np.array([ear[0] - .066, -.075, 0])
         # Combed towards the bun: u across the strands, v along them.
         t = q - tail; L = np.linalg.norm(t, axis=1); a = np.arctan2(t[:, 2], t[:, 1] + .02)
-        self.add('hair', self.head(p), g, np.tile(W, (len(p), 1)), np.stack([a * 24 / (2 * np.pi), .05 + L * 2.1], 1), q, np.stack([lock, ramp(d, 0, .016), np.ones(len(p)), np.zeros(len(p))], 1))
+        self.add('hair', self.head(p), g, np.tile(W, (len(p), 1)), np.stack([a * 24 / (2 * np.pi), .05 + L * 2.1], 1), q, np.stack([lock, ramp(d, .0015, .0075), np.ones(len(p)), np.zeros(len(p))], 1))
+        self.locks(Surface(p, g), S, bands, off, E, ear, tail, W, long)
         if not long:
             return
         c = tail + [-.004, .004, 0]; nu, nv = 40, 72; T, H = np.meshgrid(np.linspace(0, np.pi, nu), np.linspace(0, 2 * np.pi, nv + 1), indexing='ij')
@@ -904,13 +910,66 @@ class Outfit(Wardrobe):
             g = g[:, ::-1]
         self.add('hair', self.head(m + E), g, np.tile(W, (len(m), 1)), np.stack([twist * 18 / (2 * np.pi), .06 + .36 * T / np.pi], -1).reshape(-1, 2), m, np.stack([.45 + .3 * coil.ravel(), np.ones(len(m)), np.ones(len(m)), np.ones(len(m))], 1))
 
+    def locks(self, shell_, skull, bands, off, E, ear, tail, W, long):
+        """Fine locks that leave the skin at the hairline and lie back over the shell."""
+        from scipy.ndimage import map_coordinates
+        from scipy.spatial import cKDTree
+        rng = np.random.default_rng(11); lo, cell = np.array([-.19, -.10]), .0005
+        gx, gy = np.meshgrid(np.arange(.34 / cell) * cell + lo[0], np.arange(.20 / cell) * cell + lo[1], indexing='ij')
+        field = off(np.stack([gx.ravel() + E[0], gy.ravel() + E[1], 0 * gx.ravel()], 1)).reshape(gx.shape); sx, sy = np.gradient(field, cell)
+        look = lambda a, p: map_coordinates(a, ((p[:, :2] - E[:2] - lo) / cell).T, order=1, mode='nearest')
+        strap = bands
+        middle, radii = np.array([ear[0] + .010, -.026]), np.array([.0205, .0345])
+        def oval(p):
+            q = (p[:, :2] - E[:2] - middle) / radii; l = np.linalg.norm(q, axis=1); n = q / radii; return l - 1, n / np.linalg.norm(n, axis=1, keepdims=True)
+        # Roots, spread evenly over the skin row by row from the hairline in.
+        v, f = skull.v, skull.f; r = v - E; f = f[((r[:, 1] < .080) & (r[:, 1] > -.090))[f].all(1)]
+        area = np.linalg.norm(np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]), axis=1); pick = rng.choice(len(f), 260000, p=area / area.sum()); u = rng.random((len(pick), 2)); u[u.sum(1) > 1] = 1 - u[u.sum(1) > 1]
+        pool = v[f[pick, 0]] + (v[f[pick, 1]] - v[f[pick, 0]]) * u[:, :1] + (v[f[pick, 2]] - v[f[pick, 0]]) * u[:, 1:]; d = look(field, pool); o_, _ = oval(pool); clear = o_ > .0
+        rows = [(-.0024, 2.1, 1.), (.0004, 2.1, 1.), (.0040, 3., .85), (.0090, 4., .8), (.0160, 5.2, .8), (.0260, 6.5, .8), (.0380, 8., .8)] if long else [(-.0022, 1.8, 1.), (.0004, 1.8, 1.), (.0035, 2.2, 1.), (.0080, 2.8, 1.), (.0140, 3.4, 1.), (.0220, 4., 1.)]
+        roots, row = [], []
+        for i, (start, gap, _) in enumerate(rows):
+            q = pool[(abs(d - start) < .0013) & clear]; taken = np.zeros(len(q), bool); keep = []; t = cKDTree(q)
+            for j in range(len(q)):
+                if not taken[j]:
+                    keep.append(j); taken[t.query_ball_point(q[j], gap * .001)] = True
+            roots.append(q[keep]); row += [i] * len(keep)
+        x = np.vstack(roots); row = np.array(row); N = len(x); start = np.array([r[0] for r in rows])[row]
+        reach = rng.uniform(.036, .064, N) * np.array([r[2] for r in rows])[row] if long else rng.uniform(.009, .017, N)
+        stray = rng.normal(0, .10 if long else .22, N); loose = rng.random(N) < np.where(start < .003, .07, .02); rise = np.where(loose, rng.uniform(.0010, .0026, N), rng.uniform(.0002, .0009, N))
+        K = 9 if long else 5; sub = 3; path, nor = [], []
+        for i in range((K - 1) * sub + 1):
+            d = look(field, x); c1, n1, *_ = shell_.near(x); c2, n2, *_ = skull.near(x); on = (d > .0005)[:, None]; under, m = np.where(on, c1, c2), np.where(on, n1, n2); t = i / ((K - 1) * sub)
+            if i % sub == 0:
+                far = ramp(strap.query(under)[0], .0065, .0120)
+                path.append(under + m * ((rise * np.sin(np.pi * np.minimum(1, .12 + t * np.where(loose, .72, .9))) + .0002) * far - .0016 * (1 - far))[:, None]); nor.append(m)
+            g = np.stack([look(sx, x), look(sy, x)], 1); g /= np.maximum(np.linalg.norm(g, axis=1, keepdims=True), 1e-6)
+            if long:
+                to = E + tail - x; to /= np.linalg.norm(to, axis=1, keepdims=True); to[:, 1] += .30 * np.clip((x[:, 0] - E[0] - ear[0] + .01) / .06, 0, 1); push = .9 * np.exp(-np.maximum(d, 0) / .0045)
+            else:
+                to = np.tile([-.75, -.62, 0.], (N, 1)); push = .25 * np.exp(-np.maximum(d, 0) / .003)
+            to[:, :2] += g * push[:, None]
+            # Hair parts around the ear and passes over its top.
+            o_, e = oval(x); into = (to[:, :2] * e).sum(1); w = np.where((into < 0) | (o_ < .08), 1 - ramp(o_, .08, .55), 0)[:, None]
+            to[:, :2] = to[:, :2] * (1 - w) + w * (np.c_[-e[:, 1], e[:, 0]] + e * np.clip(.16 - o_, 0, 1)[:, None] * 5)
+            to -= m * (to * m).sum(1, keepdims=True); to = unit(to); to = unit(to + np.cross(m, to) * (stray * (1 - .5 * t))[:, None]); x = under + to * (reach / ((K - 1) * sub))[:, None]
+        path, nor = np.stack(path, 1), np.stack(nor, 1); go = unit(np.gradient(path, axis=1).reshape(-1, 3)).reshape(path.shape); across = unit(np.cross(nor, go).reshape(-1, 3)).reshape(path.shape); t = np.linspace(0, 1, K)
+        wide = (rng.uniform(.0022, .0040, N) * np.where(loose, .5, 1))[:, None] * (.62 + .38 * np.sin(np.pi * np.clip(.15 + .8 * t, 0, 1))) * (1. if long else .7)
+        P = np.stack([path - across * wide[..., None], path + across * wide[..., None]], 2).reshape(-1, 3); F = (grid(K, 2)[None] + np.arange(N)[:, None, None] * 2 * K).reshape(-1, 3)
+        flat = np.repeat(nor, 2, 1).reshape(-1, 3); turn = (np.cross(P[F[:, 1]] - P[F[:, 0]], P[F[:, 2]] - P[F[:, 0]]) * flat[F[:, 0]]).sum(1) < 0; F[turn] = F[turn][:, ::-1]
+        # One period of the strand picture spans 11 mm. Its pointed ends face
+        # the hairline, so every hair starts by itself.
+        u0 = rng.random(N)[:, None]; half = wide / .011; v = np.broadcast_to(1.0 - (.95 if long else .8) * t, half.shape); uv = np.stack([np.stack([u0 - half, v], -1), np.stack([u0 + half, v], -1)], 2).reshape(-1, 2)
+        lean = flat + np.stack([-across, across], 2).reshape(-1, 3) * .25; tone = np.repeat(np.clip(.5 + rng.normal(0, .2, N), 0, 1), 2 * K); on = np.tile(np.repeat(.15 + .85 * t, 2), N); print('locks', N)
+        self.add('locks', self.head(P), F, np.tile(W, (len(P), 1)), uv, P - E, np.stack([tone, on, np.ones(len(P)), np.zeros(len(P))], 1), n=unit(lean) @ self.mats['head'][:3, :3].T)
+
     # Output ------------------------------------------------------------
     def shade(self):
         import trimesh
         allp, allf, o = [self.now.v], [self.now.f], len(self.now.v)
         for m, a in self.parts.items():
             for b in a:
-                if m not in ('lash', 'eye'):
+                if m not in ('lash', 'eye', 'locks'):
                     allp.append(b['p']); allf.append(b['f'] + o); o += len(b['p'])
         # The bare figure only blocks light where nothing covers it.
         ray = trimesh.ray.ray_pyembree.RayMeshIntersector(trimesh.Trimesh(np.vstack(allp[1:]), np.vstack([f - len(self.now.v) for f in allf[1:]]), process=False)); rng = np.random.default_rng(3)
@@ -1019,7 +1078,7 @@ def main():
     o.write(out)
     if len(sys.argv) > 5:
         o.parts = col
-        TONE = dict(skin=(.62, .42, .33), wool=(.05, .08, .19), collar=(.45, .05, .06), linen=(.85, .85, .83), twill=(.78, .77, .73), boot=(.03, .03, .03), sole=(.05, .05, .05), glove=(.03, .03, .035), eye=(.7, .7, .7), lash=(.1, .07, .05), shell=(.04, .05, .09), trim=(.02, .02, .02), lining=(.02, .02, .02), mesh=(.2, .2, .2), strap=(.05, .04, .035), hair=(.12, .06, .035), steel=(.6, .6, .6), iron=(.5, .5, .52), plastic=(.03, .03, .03), button=(.55, .42, .2), gilt=(.6, .45, .2), badge=(.1, .3, .7), vest=(.35, .12, .1))
+        TONE = dict(skin=(.62, .42, .33), wool=(.05, .08, .19), collar=(.45, .05, .06), linen=(.85, .85, .83), twill=(.78, .77, .73), boot=(.03, .03, .03), sole=(.05, .05, .05), glove=(.03, .03, .035), eye=(.7, .7, .7), lash=(.1, .07, .05), locks=(.1, .07, .05), shell=(.04, .05, .09), trim=(.02, .02, .02), lining=(.02, .02, .02), mesh=(.2, .2, .2), strap=(.05, .04, .035), hair=(.12, .06, .035), steel=(.6, .6, .6), iron=(.5, .5, .52), plastic=(.03, .03, .03), button=(.55, .42, .2), gilt=(.6, .45, .2), badge=(.1, .3, .7), vest=(.35, .12, .1))
         P, F, C, n = [], [], [], 0
         for m, a in o.parts.items():
             for b in a:

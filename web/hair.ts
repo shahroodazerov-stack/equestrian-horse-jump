@@ -29,12 +29,13 @@ function strandMap(){
  return blank
 }
 export type Breeze={value:T.Vector4}                       // direction in the horse's frame, time
-type Options={root:T.Color,tip:T.Color,own?:boolean,solid?:boolean,scalp?:boolean,sway?:Breeze,cover?:number,gloss?:number}
+type Options={root:T.Color,tip:T.Color,own?:boolean,solid?:boolean,scalp?:boolean,sway?:Breeze,cover?:number,gloss?:number,fine?:boolean}
 // own: colour comes with the vertices. solid: no gaps between the strands.
 // scalp: every strand starts at its own distance from the hairline, and a net
-// holds the bun.
+// holds the bun. fine: edges fade over a pixel by multisampled coverage.
 export function hairMaterial(o:Options){
  const m=new T.MeshStandardMaterial({color:0xffffff,roughness:.62,side:T.DoubleSide,vertexColors:!!o.own})
+ m.alphaToCoverage=!!o.fine
  m.onBeforeCompile=shader=>{
   Object.assign(shader.uniforms,{strandMap:{value:strandMap()},rootTone:{value:o.root},tipTone:{value:o.tip},coverAt:{value:o.cover??.44},gloss0:{value:o.gloss??1}})
   if(o.sway)shader.uniforms.sway=o.sway
@@ -57,7 +58,11 @@ export function hairMaterial(o:Options){
    // Hold the coverage as the strands shrink below a pixel, and let them
    // merge into one soft sheen in place of a glitter of separate hairs.
    float lod=clamp(log2(max(length(dFdx(lockAt)*vec2(1.,.4)),length(dFdy(lockAt)*vec2(1.,.4)))*512.),0.,6.),merge=smoothstep(1.2,3.6,lod);
-   ${o.solid?'':'{float a=st.g*(1.+.22*lod)+merge*.5*smoothstep(0.,.12,st.g);if(a<coverAt)discard;}'}
+   ${o.fine?`{
+    // Hairs thinner than a pixel cover their share of it.
+    float a=st.g+.05*lod,e=max(fwidth(a),.05);a=clamp((a-coverAt)/e+.5,0.,1.);a=mix(a,st.g,.8*smoothstep(1.,3.,lod));a*=smoothstep(1.,.86,lockAt.y)*.25+.75;
+    if(a<.03)discard;diffuseColor.a=a;
+   }`:o.solid?'':'{float a=st.g*(1.+.22*lod)+merge*.5*smoothstep(0.,.12,st.g);if(a<coverAt)discard;}'}
    ${o.scalp?`{
     float own_=texture2D(strandMap,vec2(lockAt.x,.22)).r,grain_=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
     if(lockOf.g<.04+.92*mix(clamp((own_-.2)*1.7,0.,1.),grain_,.35+.65*merge))discard;
@@ -99,7 +104,7 @@ export function hairMaterial(o:Options){
    #endif
   `)
  }
- m.customProgramCacheKey=()=>'hair-'+[!!o.own,!!o.solid,!!o.scalp,!!o.sway].join()
+ m.customProgramCacheKey=()=>'hair-'+[!!o.own,!!o.solid,!!o.scalp,!!o.sway,!!o.fine].join()
  return m
 }
 // The shadow pass needs the same gaps.

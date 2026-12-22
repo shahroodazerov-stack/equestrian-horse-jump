@@ -117,7 +117,7 @@ export function thrown(low:boolean,site=0,place:(x:number,v:number)=>{ground:Gro
   tone.setXYZW(i,col.r*shade,col.g*shade,col.b*shade,alpha)
   since=Math.min(since,tick);until=Math.max(until,tick+life*120)
  }
- const foam=linear(206,212,208),pond=linear(158,160,146),loam=linear(82,60,41),leaf=linear(92,116,48)
+ const foam=linear(206,212,208),pond=linear(158,160,146),loam=linear(74,61,49),leaf=linear(92,116,48)
  const {red,green,blue,damp}=harrow(site),grain=linear(red,green,blue),clump=grain.clone().multiplyScalar(.62-.12*damp)
  const share=low?.45:1
  type Contact={m:Impression,struck?:boolean,left?:boolean}
