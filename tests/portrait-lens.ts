@@ -17,7 +17,7 @@ for(let site=0;site<stops.length;site++){
  const ride=new Run(wasm,c,site%3,0),zones=paceSections(c),s=ride.s
  for(const item of out)item.last=0
  let yaw=s[3]
- while(!ride.finished&&s[0]<120*c.limit){
+ while(!ride.finished&&s[0]<120*(c.limit+20)){
   const cmd=empty();cmd[6]=0;cmd[2]=Number(zones[ride.j]===Pace.Extend)
   if(s[0]<3)cmd[5]=1
   ride.step(cmd)

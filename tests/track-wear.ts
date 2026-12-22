@@ -38,5 +38,5 @@ for(const site of stops.keys())for(const sand of [false,true]){
  assert.equal(id,impressions(site,sand))
  traces.add(id)
 }
-assert.equal(traces.size,20)
-console.log('Twenty repeatable arena and footing patterns. Closed rail circuits and tangent continuity passed.')
+assert.equal(traces.size,2*stops.length)
+console.log(traces.size+' repeatable arena and footing patterns. Closed rail circuits and tangent continuity passed.')

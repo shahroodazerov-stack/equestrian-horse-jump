@@ -37,7 +37,7 @@ try{
  assert.ok(+held.split(':')[1]>=3.27&&+held.split(':')[1]<4.06,'Switch missed flight')
  await click('continue')
  await p.locator('[data-act="last"]').waitFor()
- assert.match(await p.locator('main').innerText(),/CLEAR ROUND/i)
+ assert.match(await p.locator('main').innerText(),/^Clear$/m)
  assert.match(await p.locator('main').innerText(),/0:06.50/)
  await click('home');await click('archive');await click('demo1')
  const slider=p.locator('#seek')

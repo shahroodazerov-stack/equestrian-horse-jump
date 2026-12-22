@@ -492,7 +492,7 @@ export const filmCurve=`
   return clamp(rec709*c,0.,1.);
  }`
 // Set by the vision engineer, shared by every camera and venue.
-export const look={contrast:1.4,colour:1.26}
+export const look={contrast:1.31,colour:1.29}
 // The iris follows a meter weighted to the middle of the picture, where
 // the horse is. It gives way by part of what the meter asks, so shade still
 // looks like shade. Highlights count for little.
@@ -533,6 +533,7 @@ const gradeShader=`
   vec2 r=q*vec2(aspect,1.)/length(vec2(aspect,1.));
   float fall=1./(1.+.72*dot(r,r));
   if(overlay<.5)c.rgb*=fall*fall;
+  if(overlay<.5)c.rgb*=vec3(1.045,1.,.945); // The cameras are balanced a little warm.
   vec3 o=film(c.rgb*exposure*iris);
   o=mix(o*12.92,1.055*pow(max(o,.0031308),vec3(1./2.4))-.055,step(.0031308,o));
   gl_FragColor=vec4(o,overlay>.5?alpha:dot(o,vec3(.299,.587,.114)));
@@ -609,7 +610,7 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
  const shutter=make(shutterShader,{travel:{value:travel}},{LONGEST:'26.'})
  const settle=steady?make(settleShader,{past:{value:null},shake:{value:new T.Vector2()},moves:{value:null},before:{value:new T.Matrix4()},gain:{value:1},keep:{value:0}}):undefined
  const down=make(downShader,{}),up=make(upShader,{wide:{value:null},share:{value:.5}})
- const grade=make(gradeShader,{glow:{value:null},exposure:{value:1},aspect:{value:1},overlay:{value:0},contrast:{value:1},colour:{value:1}},{RICH:Number(rich),KEY:'.335'})
+ const grade=make(gradeShader,{glow:{value:null},exposure:{value:1},aspect:{value:1},overlay:{value:0},contrast:{value:1},colour:{value:1}},{RICH:Number(rich),KEY:'.43'})
  grade.vertexShader=meterShader
  const finish=make(finishShader,{overlay:{value:0},single:{value:1}},{SHARP:rich?'.15':'.09'})
  const half=[rich?own(surface()):undefined,rich?own(surface()):undefined]

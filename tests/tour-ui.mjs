@@ -1,4 +1,4 @@
-// Complete a live Grand Prix and take the offered jump-off without changing
+// Complete a live Challenge and Grand Prix and take the offered jump-off without changing
 // controls, speed, time, or the scoring engine.
 import {chromium} from 'playwright'
 import {mkdirSync} from 'node:fs'
@@ -20,7 +20,7 @@ try{
  assert.match(await p.locator('h2').innerText(),/Kaiserpark Run/i)
  await shot('main')
  await act('start');await p.locator('#hud').waitFor()
- for(let i=0;i<3;i++)await p.keyboard.press('w')
+ await p.keyboard.press('w')
  // A rider following the displayed pace prompts with default keys.
  // Observe the HUD only, leaving the simulation and clock untouched.
  await p.evaluate(()=>{
@@ -28,8 +28,9 @@ try{
   let held=false
   window.extensions=0
   const read=()=>{
+   // The prompt goes away while the aid is held, then asks for a release.
    const extend=cue.textContent.includes('Lengthen')
-   if(extend!==held){
+   if(extend?!held:held&&cue.textContent.includes('Release')){
     if(extend)window.extensions++
     window.dispatchEvent(new KeyboardEvent(extend?'keydown':'keyup',{code:'KeyE',key:'e',bubbles:true}))
     held=extend
@@ -44,19 +45,29 @@ try{
  const result=await p.locator('main').innerText()
  console.log(result.slice(0,190))
  console.log('Pace requests',await p.evaluate(()=>window.extensions))
- assert.match(result,/CLEAR ROUND/)
- assert.match(result,/inside target/i)
+ assert.match(result,/^Clear$/m)
+ assert.match(result,/^Gold$/m)
+ assert.match(result,/Place\n1st/)
+ assert.match(result,/Elena Vardis/)
  await shot('clear')
+ // The Grand Prix itself. A clear round goes through to a jump-off.
+ await act('circuit');await act('class0');await act('enterGP')
+ await act('start');await p.locator('#hud').waitFor();await p.keyboard.press('w')
+ await p.locator('[data-act=last]').waitFor({timeout:205000})
+ const first=await p.locator('main').innerText()
+ assert.match(first,/^Clear$/m);assert.doesNotMatch(first,/Prize/)
+ await shot('first-round')
  await act('jumpOff')
- assert.match(await p.locator('h2').innerText(),/KAISER SPRINT/i)
+ assert.match(await p.locator('h2').innerText(),/Kaiser sprint/i)
  assert.match(await p.locator('.sheet').innerText(),/Thalia/i)
  await shot('jump-off')
  await act('start');await p.locator('#hud').waitFor()
- for(let i=0;i<3;i++)await p.keyboard.press('w')
+ await p.keyboard.press('w')
  await p.locator('[data-act=last]').waitFor({timeout:130000})
  const sprint=await p.locator('main').innerText()
  console.log(sprint.slice(0,190))
- assert.match(sprint,/CLEAR ROUND/)
+ assert.match(sprint,/Place\n\d+(st|nd|rd|th)/)
+ assert.match(sprint,/Jump-off/)
  await shot('sprint')
  await act('last');await p.locator('#seek').waitFor()
  await shot('replay')

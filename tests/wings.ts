@@ -75,7 +75,7 @@ for(const [site,stop] of stops.entries())for(const track of coursesAt(site))for(
  }
  assert.equal(JSON.stringify(c),source)
 }
-assert.equal(kinds.size,22)
+assert.equal(kinds.size,23)
 const islands:string[]=[]
 for(const [site] of stops.entries())for(const course of coursesAt(site)){
  const c=visit(course,site,0,false)

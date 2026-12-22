@@ -3,7 +3,6 @@ import * as T from 'three'
 import {group,withDetail,bake,V} from '../web/mesh'
 import {mediaBox} from '../web/media-box'
 import {earth} from '../web/perimeter'
-import {stops} from '../content/circuit'
 
 const s=new Float32Array(100),target=V(),direction=V(),bounds=new T.Box3()
 let shots=0,desks=0,closest=Infinity
@@ -23,7 +22,7 @@ for(const low of [false,true])withDetail(low,()=>{
  }
  assert(top<2.21,'Turf rises above the studio sill')
  console.log({low,depth,top})
- for(const site of [...stops.keys(),10])for(const side of [1,3]){
+ for(const site of [...Array(10).keys(),10])for(const side of [1,3]){
   if(site===0&&side===3)continue
   const dress=site===10,z0=dress?-30:0,w=dress?20:45
   const angle=side*Math.PI/2

@@ -4,7 +4,9 @@ import {bookings} from '../web/season'
 
 assert.equal(bookings('athens',3,7,11,14),undefined)
 const blocks=new Set<string>()
-for(const {city,scene} of stops.slice(1)){
+// The surveyed grounds fill their stands by section instead.
+assert.equal(bookings('survey',3,7,11,14),undefined)
+for(const {city,scene} of stops.slice(1,10)){
  let total=0,lit=0,central=0,edge=0
  for(const side of [0,1,3]){
   const rows=side?14:12,bays=side?11:8

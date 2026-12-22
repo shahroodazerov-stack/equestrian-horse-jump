@@ -1,4 +1,5 @@
 import {aegean} from './aegean'
+import {localWing} from './local-wings'
 import {anthemion} from './anthemion'
 import {sow} from './flora'
 import {pergola} from './pergola'
@@ -318,7 +319,10 @@ export function decorateWing(local:T.Group,p:T.Group,c:Course,g:Gate,side:number
    bases.push(foot.applyMatrix4(wing.matrix))
   }
  }
- else city(wing,style,y,stop.trim,stop.gold,n)
+ else{
+  city(wing,style,y,stop.trim,stop.gold,n)
+  if(style==='survey')localWing(local,c.circuit!.site,side,w,y,low)
+ }
 }
 
 // A carved wave with a returning tip. Extrude a single profile so both

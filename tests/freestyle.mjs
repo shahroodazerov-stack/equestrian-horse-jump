@@ -12,7 +12,7 @@ try{
  await click('comp');await click('disc1')
  for(const [idx,count] of [[1,35],[2,44],[3,35]]){
   await click('quick'+idx)
-  assert.match(await p.locator('main').innerText(),new RegExp(count+' MOVEMENTS','i'))
+  assert.match(await p.locator('main').innerText(),new RegExp('Movements\\s+'+count,'i'))
   console.log('Dressage sheet',idx,count,'movements')
   if(idx<3)await click('back')
  }

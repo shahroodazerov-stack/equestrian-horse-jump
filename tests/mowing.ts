@@ -1,5 +1,5 @@
 import {strict as assert} from 'node:assert'
-import {stops} from '../content/circuit'
+import {stops,like} from '../content/circuit'
 import {mowing,rollPattern} from '../web/mowing'
 const plans=new Set()
 for(let i=0;i<stops.length;i++){
@@ -18,7 +18,7 @@ for(let i=0;i<stops.length;i++){
  }
  assert(Math.min(light,dark)>3000)
 }
-assert.equal(plans.size,stops.length)
+assert.equal(plans.size,new Set(stops.map((_,i)=>like(i))).size)
 console.log(plans.size,'venues with reversible passes and distinct cuts')
 for(let i=0;i<stops.length;i++){
  const {tone}=rollPattern(i,false),lit=rollPattern(i,true)
@@ -37,4 +37,4 @@ for(let i=0;i<stops.length;i++){
  assert(worst<.16)
  assert(Math.sqrt(sum2/k)>.029)
 }
-console.log('All ten fields retain balanced colour with less contrast on worn, dark and perimeter grass')
+console.log('All fields retain balanced colour with less contrast on worn, dark and perimeter grass')

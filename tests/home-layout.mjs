@@ -10,10 +10,10 @@ try{
   await p.setViewportSize({width,height})
   for(const active of [false,true]){
    const v=await p.evaluate(async active=>{
-    window.home(active,false,false)
+    window.home(active?'Individual championship, round 2':'',false,false)
     await document.fonts.ready
     const el=s=>document.querySelector(s).getBoundingClientRect()
-    return [el('.homebody').top-el('.brand').bottom,el('.foot').top-el('.homebody').bottom,el('.mainnav').right/innerWidth,el('.foot').bottom-innerHeight]
+    return [el('h1').top,el('.foot').top-el('.mainnav').bottom,innerHeight>590?el('.mainnav').right/innerWidth:0,el('.foot').bottom-innerHeight]
    },active)
    console.log(width,height,active,v.map(a=>+a.toFixed(3)))
    assert.ok(v[0]>=0&&v[1]>=0&&v[2]<.46&&v[3]<=0)

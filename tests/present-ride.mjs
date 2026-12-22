@@ -35,11 +35,8 @@ try{
  const night=process.argv.includes('--night')
  if(night){
   await click('circuit')
-  await p.locator('#athensLight').selectOption('1')
-  const track=await p.locator('#track option').allInnerTexts()
-  const i=track.findIndex(x=>x.includes('Schooling'))
-  assert(i>0)
-  await p.locator('#track').selectOption(String(i))
+  await click('lights1')
+  await click('class2')
   await click('enterGP')
   assert.match(await p.locator('main').innerText(),/Floodlights/i)
  }else await click('ride')

@@ -86,7 +86,7 @@ try{
    Object.defineProperty(navigator,'gpu',{value:{requestAdapter:()=>Promise.reject(Error('test adapter refused'))}})
    Object.defineProperty(window,'indexedDB',{get:()=>{throw new Error('test storage unavailable')}})
  })
- p=await load(ctx);assert.match(await p.locator('footer').innerText(),/SESSION ONLY/)
+ p=await load(ctx);assert.match(await p.locator('.foot').innerText(),/cannot be saved/)
  await click('ride');await click('help0');await click('start');await p.locator('.hud').waitFor()
  await p.keyboard.press('c');await p.keyboard.press('Escape');await p.locator('[data-act="continue"]').waitFor()
  await click('settings');await click('tab1');await click('bind-up');await p.keyboard.press('z')

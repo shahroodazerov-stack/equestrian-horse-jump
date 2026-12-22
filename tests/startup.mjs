@@ -43,7 +43,7 @@ try{
   await p.waitForTimeout(700);assert.equal(await read(),held)
   console.log('During ride delay',await p.evaluate(()=>window.lag),'ms. Clock at',before,'held at',held)
   await click('continue')
-  await p.waitForFunction(()=>document.querySelector('main').innerText.toUpperCase().includes('CLEAR ROUND'))
+  await p.waitForFunction(()=>/^Clear$/m.test(document.querySelector('main').innerText))
   assert.match(await p.locator('main').innerText(),/0:06.50/)
   console.log('Three queued gait changes, recovery and clear finish at 0:06.50 verified')
  }

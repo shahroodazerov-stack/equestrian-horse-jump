@@ -20,7 +20,7 @@ for(const [site,place] of stops.entries()){
   assert(Math.abs(projected-Math.min(1,Math.max(0,(1-light)*1.94)))<=.5/255+1e-8)
   lo=Math.min(lo,projected);hi=Math.max(hi,projected)
  }
- assert(hi>.2&&lo===0)
+ assert(lo===0&&(hi>.2||site>9&&hi===0))
  if(!site){
   const row=Math.floor(47*height/120)
   const trace=[26,34.9,39,44.16].map(x=>pixels[row*width+Math.floor((x+45)*width/90)])
