@@ -109,7 +109,7 @@ export function photographGround(mat:T.MeshStandardMaterial|T.MeshLambertMateria
    float bare=smoothstep(1.12,2.5,ring.r/max(ring.g,.001)/pasture);
    bare=smoothstep(.44,.86,bare*(.75+.7*groundNoise(q*6.1))+.45*bare*(1.-groundCavity));
    float shine=dot(ring,vec3(.3,.6,.1))/.32;
-   vec3 dirt=mix(texture2D(soil,q*.41).rgb,texture2D(soil,q2*.33+.2).rgb,pick)*vec3(.80,.86,.80)*clamp(shine,.55,1.15);
+   vec3 dirt=mix(texture2D(soil,q*.41).rgb,texture2D(soil,q2*.33+.2).rgb,pick)*vec3(.70,.86,.92)*clamp(shine,.55,1.15);
    vec3 sward=blades*groundTint*ring;
    // Trodden grass yellows before it goes.
    sward=mix(sward,dot(sward,vec3(.3,.6,.1))*vec3(1.42,1.02,.42),smoothstep(1.05,1.9,ring.r/max(ring.g,.001)/pasture)*.8);

@@ -426,7 +426,7 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false):Pip
  const refocus=rich?make(focusShader,{soft:{value:null},...lens}):undefined
  const shutter=make(shutterShader,{travel:{value:travel}},{LONGEST:'26.'})
  const down=make(downShader,{}),up=make(upShader,{wide:{value:null},share:{value:.5}})
- const grade=make(gradeShader,{glow:{value:null},exposure:{value:1},aspect:{value:1},overlay:{value:0},contrast:{value:1},colour:{value:1}},{RICH:Number(rich),KEY:'.235'})
+ const grade=make(gradeShader,{glow:{value:null},exposure:{value:1},aspect:{value:1},overlay:{value:0},contrast:{value:1},colour:{value:1}},{RICH:Number(rich),KEY:'.30'})
  grade.vertexShader=meterShader
  const finish=make(finishShader,{overlay:{value:0}},{SHARP:rich?'.15':'.09'})
  const half=[rich?own(surface()):undefined,rich?own(surface()):undefined]

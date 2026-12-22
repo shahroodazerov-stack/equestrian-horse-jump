@@ -143,7 +143,8 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
  const level=paint[0]*.2126+paint[1]*.7152+paint[2]*.0722
  // The paint values were mixed for flat light. A real sward reflects
  // about a tenth of the sun, and dry quartz sand about a third.
- const colour=paint.map(v=>sand?.86*v:1.12*(level+(v-level)*.84)) as [number,number,number]
+ // Its leaves carry more yellow than the paint: scale red up, blue down.
+ const colour=paint.map((v,i)=>v*(sand?1:[1.26,1,.60][i])).map(v=>sand?.86*v:1.16*(level+(v-level)*.84)) as [number,number,number]
  const history=rakedWear.get(mat)
  const ground={width,length,mid:court?-30:0,sand,base:paint,colour,history,
   mower:sand?undefined:new T.Vector4(cut.x,cut.z,cut.rate,cut.phase),nap:sand?0:cut.strength*gain*1.15,
