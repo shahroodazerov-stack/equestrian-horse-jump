@@ -36,7 +36,7 @@ The builders live in [tools/assets](../tools/assets). Each file starts with the 
 | `trees/`, `flora/` | `tools/assets/plants` |
 | `land/` | `tools/assets/terrain` |
 | `sky/` | `tools/assets/skies.py` |
-| `footing/` | `tools/assets/footing.py`, `tools/assets/blades.py` |
+| `footing/` | `tools/assets/footing.py`, `tools/assets/blades.py`, `tools/assets/thrown.py` |
 | `country/`, `wear/`, `cloth/` | `tools/assets/country.py`, `tools/assets/wear.py`, `tools/assets/detail.py` |
 | `stable/`, `venues/`, `home-*.webp` | Photographed in the game with `tools/shoot/shoot.mjs` |
 

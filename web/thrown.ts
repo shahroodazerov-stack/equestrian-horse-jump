@@ -1,0 +1,197 @@
+import * as T from 'three'
+import {clip,rand} from './mesh'
+import {harrow} from './harrow'
+import type {Impression} from './footing'
+
+// What the feet throw up. Each hoof strike and each push-off sends out a few
+// dozen small pictures that fly on their own arcs: sheets that tear into
+// drops, single drops, sand, clods, torn grass and a little mist. Their whole
+// flight is worked out from the time of the strike, so a pause or a step
+// back in a replay shows the same spray.
+export type Ground='water'|'sand'|'turf'
+let sheet:T.Texture|undefined,pending:Promise<void>|undefined
+export function loadThrown(){
+ return pending??=(async()=>{
+  try{
+   const img=new Image();img.src='./footing/thrown.webp';await img.decode()
+   sheet=new T.Texture(img);sheet.anisotropy=2;sheet.needsUpdate=true
+  }catch{/* The feet leave prints without spray. */}
+ })()
+}
+const cell={sheet:0,drops:4,grains:8,mist:12,clod:13,torn:14,drop:15}
+type Kind=keyof typeof cell
+const linear=(r:number,g:number,b:number)=>new T.Color().setRGB(r/255,g/255,b/255,T.SRGBColorSpace)
+
+export function thrown(low:boolean,site=0,place:(x:number,v:number)=>{ground:Ground,y:number}){
+ const capacity=low?1400:3600
+ const g=new T.InstancedBufferGeometry()
+ g.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,1,-1,0,-1,1,0,1,1,0],3))
+ g.setAttribute('normal',new T.Float32BufferAttribute([0,0,1,0,0,1,0,0,1,0,0,1],3))
+ g.setIndex([0,1,2,1,3,2])
+ // home: place and tick of departure. push: speed and drag.
+ // trait: first and last size, life, picture. tone: colour and strength.
+ const data=['home','push','trait','tone'].map(name=>{
+  const a=new T.InstancedBufferAttribute(new Float32Array(capacity*4),4).setUsage(T.DynamicDrawUsage)
+  g.setAttribute(name,a);return a
+ })
+ const now={value:0}
+ g.instanceCount=0
+ const mat=new T.MeshStandardMaterial({color:0xffffff,roughness:1,transparent:true,depthWrite:false})
+ mat.onBeforeCompile=shader=>{
+  Object.assign(shader.uniforms,{now,thrownMap:{value:sheet??null}})
+  shader.vertexShader=`attribute vec4 home,push,trait,tone;uniform float now;varying vec2 cut;varying vec4 dye_;varying vec4 age_;varying vec2 roll_;\n`+shader.vertexShader.replace('#include <begin_vertex>',`
+   float t=(now-home.w)/120.,kind=floor(trait.w),luck=fract(trait.w),a=t/trait.z;
+   vec3 transformed=vec3(0.,-900.,0.);
+   cut=vec2(0.);dye_=vec4(0.);age_=vec4(0.);roll_=vec2(1.,0.);
+   if(t>0.&&a<1.){
+    float k=push.w,e=(1.-exp(-k*t))/k,weight=kind==12.?.35:9.81;
+    vec3 c=home.xyz+push.xyz*e;c.y-=weight*(t-e)/k;
+    vec3 v=push.xyz*exp(-k*t);v.y-=weight*e;
+    vec3 R=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]),U=vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]);
+    float s=mix(trait.x,trait.y,1.-(1.-a)*(1.-a));
+    // Sheets and flying drops point along their flight. The rest tumble.
+    vec2 way=vec2(dot(v,R),dot(v,U));float pace=length(way);way/=max(pace,1e-4);
+    bool aims=kind<8.||kind==15.;
+    float angle=aims?atan(-way.x,way.y)+(kind>3.5&&kind<7.5?(luck-.5)*.9:0.):6.283*luck+(kind>11.5&&kind<14.5&&kind!=12.?(luck-.5)*34.*t:(luck-.5)*1.6*t);
+    vec2 at=position.xy*vec2(s*(luck>.5?1.:-1.),kind<8.?s*(1.+.17*pace):kind==15.?s+pace*.0021:s);
+    if(kind<4.)at.y+=s*.55;
+    float C=cos(angle),S=sin(angle);
+    vec2 o=vec2(at.x*C-at.y*S,at.x*S+at.y*C);
+    if(c.y>home.y-s*.8)transformed=c+R*o.x+U*o.y;
+    cut=(vec2(mod(kind,4.),3.-floor(kind/4.))+position.xy*.496+.5)*.25;
+    dye_=tone;age_=vec4(a,kind,luck,t);roll_=vec2(C,S)*vec2(1.,luck>.5?1.:-1.);
+   }`)
+  shader.fragmentShader='uniform sampler2D thrownMap;varying vec2 cut;varying vec4 dye_,age_;varying vec2 roll_;float bead_,wet_;\n'+shader.fragmentShader
+   .replace('#include <map_fragment>',`
+    vec3 pic=texture2D(thrownMap,cut).rgb;
+    float kind=floor(age_.y+.5),a=age_.x;wet_=kind<8.||kind==15.?1.:0.;
+    // The level of the cut rises with age.
+    float level=kind<4.?mix(.10,.70,pow(a,.8)):kind<8.?mix(.16,.62,a):kind<12.?mix(.14,.58,a*a):.12;
+    float soft=max(kind<4.?.16:.10,fwidth(pic.r));
+    float body=smoothstep(level-soft*.5,level+soft,pic.r);
+    if(kind==12.)body=pic.r*smoothstep(0.,.12,a)*(1.-a)*(1.-a);
+    if(kind>12.5)body*=1.-smoothstep(.86,1.,a);
+    diffuseColor=vec4(dye_.rgb,dye_.a*body);
+    // Thin films let the water behind show through. Beads are bright.
+    if(wet_>.5)diffuseColor.a*=mix(.34,1.,smoothstep(level,level+.42,pic.r));
+    if(diffuseColor.a<.012)discard;
+    bead_=pic.r;`)
+   .replace('#include <color_fragment>','')
+   .replace('#include <normal_fragment_maps>',`
+    vec2 tilt=(pic.gb*2.-1.)*vec2(sign(roll_.y+1e-5)*0.+1.,1.);tilt=vec2(tilt.x*roll_.x-tilt.y*roll_.y,tilt.x*roll_.y+tilt.y*roll_.x);
+    normal=normalize(vec3(tilt*1.1,.75));`)
+   .replace('#include <lights_physical_pars_fragment>',`#include <lights_physical_pars_fragment>
+    // Drops scatter light in every direction and most of it onwards, so a
+    // splash against the sun shines. Sand and soil are lit as small solids.
+    void RE_Thrown(const in IncidentLight light,const in vec3 P,const in vec3 N,const in vec3 V,const in vec3 K,const in PhysicalMaterial m,inout ReflectedLight sum){
+     float d=dot(N,light.direction),on=max(0.,dot(-V,light.direction));
+     float solid=.18+.82*clamp(d*.7+.3,0.,1.),drop=.42+.38*clamp(d*.6+.4,0.,1.)+1.9*on*on*on*on;
+     sum.directDiffuse+=light.color*m.diffuseColor*.31831*mix(solid,drop,wet_);
+     float glint=pow(max(0.,dot(N,normalize(light.direction+V))),70.);
+     sum.directSpecular+=light.color*wet_*glint*.30*bead_;
+    }`)
+   .replace('#include <lights_fragment_begin>',`
+    #undef RE_Direct
+    #define RE_Direct RE_Thrown
+    #include <lights_fragment_begin>
+    #undef RE_Direct
+    #define RE_Direct RE_Direct_Physical`)
+   .replace('#include <aomap_fragment>','reflectedLight.indirectSpecular*=0.;')
+ }
+ mat.customProgramCacheKey=()=>'thrown'
+ const mesh=new T.Mesh(g,mat)
+ mesh.name='Thrown footing';mesh.frustumCulled=false;mesh.receiveShadow=true;mesh.renderOrder=4;mesh.visible=false
+ // The pictures already hold world coordinates.
+ mesh.matrixAutoUpdate=false
+
+ let slot=0,used=0,until=-Infinity,since=Infinity,first=0,count=0
+ const [home,push,trait,tone]=data
+ function put(kind:Kind,r:()=>number,x:number,y:number,z:number,tick:number,vx:number,vy:number,vz:number,drag:number,s0:number,s1:number,life:number,col:T.Color,shade:number,alpha:number){
+  const i=slot;slot=(slot+1)%capacity;used=Math.min(capacity,used+1)
+  if(!count)first=i;count++
+  home.setXYZW(i,x,y,z,tick);push.setXYZW(i,vx,vy,vz,drag)
+  // Nothing outlives its fall.
+  if(kind!=='mist')life=Math.min(life,vy/4.905+.05)
+  const many=kind==='sheet'||kind==='drops'||kind==='grains'
+  trait.setXYZW(i,s0,s1,life,cell[kind]+(many?Math.floor(r()*4):0)+.002+.996*r())
+  tone.setXYZW(i,col.r*shade,col.g*shade,col.b*shade,alpha)
+  since=Math.min(since,tick);until=Math.max(until,tick+life*120)
+ }
+ const foam=linear(206,212,208),pond=linear(158,160,146),loam=linear(82,60,41),leaf=linear(92,116,48)
+ const {red,green,blue,damp}=harrow(site),grain=linear(red,green,blue),clump=grain.clone().multiplyScalar(.62-.12*damp)
+ const share=low?.45:1
+ type Contact={m:Impression,struck?:boolean,left?:boolean}
+ const contacts:Contact[]=[]
+ function burst(m:Impression,kick:boolean){
+  const {ground,y}=place(m.x,m.v),hind=m.limb%2===0
+  const tick=kick?m.off!:m.tick,dir=kick?m.releaseDir??m.dir:m.dir
+  const r=rand(Math.imul(m.tick*13+m.limb+(kick?5903:1),2654435761)),f=Math.sin(dir),b=Math.cos(dir)
+  const pace=clip((m.speed-.8)/6.4),X=m.x,Z=-m.v
+  // ahead and out are metres a second along and across the direction of travel.
+  const fly=(kind:Kind,ahead:number,out:number,up:number,drag:number,s0:number,s1:number,life:number,col:T.Color,shade:number,alpha:number,from=.05,lift=.01)=>{
+   const l=Math.hypot(ahead,out)||1,a0=ahead/l*from,o0=out/l*from
+   put(kind,r,X+f*a0+b*o0,y+lift,Z-b*a0+f*o0,tick+1.6*r(),f*ahead+b*out,up,-b*ahead+f*out,drag,s0,s1,life,col,shade,alpha)
+  }
+  const times=(n:number,act:(a:number)=>void)=>{const c=Math.floor(n*share+r());for(let i=0;i<c;i++)act(6.283*(i+r())/c)}
+  if(ground==='water'){
+   const e=(kick?.62*pace*(hind?1:.7):.30+.80*pace)*(m.landing&&!kick?1.55:1)
+   if(kick){
+    // The foot pulls a rope of water up and back as it leaves.
+    times(9*e,()=>fly('sheet',-(.5+1.4*r())*e,(r()-.5)*1.1*e,(1.5+1.7*r())*e,1.1,.06,.20,.36+.2*r(),foam,.8+.3*r(),.62))
+    times(36*e,()=>fly('drops',-(.4+2.6*r())*e,(r()-.5)*1.9*e,(1.2+3.1*r())*e,1.5,.05,.13+.18*r()**2,.75,foam,.55+.5*r(),.44+.34*r()))
+    times(70*e,()=>fly('drop',-(.2+3.6*r())*e,(r()-.5)*2.6*e,(1.+4.*r()**1.3)*e,.7,.0022+.0052*r()**3,.002,1.3,foam,1.,.9))
+    return
+   }
+   times(15*e,a=>{const q=(.75+.75*r())*e;fly('sheet',Math.cos(a)*q+.45*e,Math.sin(a)*q,(1.35+1.5*r())*e,1.2,.055,.19+.06*r(),.36+.2*r(),foam,.85+.3*r(),.66,.075,0.)})
+   times(64*e,a=>{const q=(.35+2.1*r())*e;fly('drops',Math.cos(a)*q+.5*e,Math.sin(a)*q,(.9+3.3*r()**1.4)*e,1.6,.05,.13+.20*r()**2,.8,foam,.55+.5*r(),.42+.34*r(),.08)})
+   times(190*e,a=>{const q=(.3+3.3*r()**1.3)*e;fly('drop',Math.cos(a)*q+.5*e,Math.sin(a)*q,(.8+4.3*r()**1.5)*e,.7,.0022+.0056*r()**3,.002,1.4,foam,1.,.9,.08)})
+   times(7*e,a=>{const q=(.3+.7*r())*e;fly('mist',Math.cos(a)*q,Math.sin(a)*q,(.5+.9*r())*e,2.2,.09,.36+.2*r(),.55+.3*r(),pond,1.1,.34,.08,.05)})
+  }else if(ground==='sand'){
+   const e=kick?1.32*pace*(hind?1:.55):m.landing?1.42:.12+.66*pace
+   if(e<.05)return
+   if(kick){
+    times(30*e,()=>fly('grains',-(.35+2.3*r())*e,(r()-.5)*1.1*e,(.6+2.1*r())*e,1.9,.03,.10+.10*r(),.62,grain,.62+.44*r(),.95,.05,.02))
+    times(30*e,()=>fly('clod',-(.3+2.9*r())*e,(r()-.5)*1.3*e,(.7+2.2*r())*e,.6,.003+.010*r()**2,.004,.9,clump,.8+.5*r(),1.,.05,.02))
+    times(4*(1-damp)*e,()=>fly('mist',-(.3+.9*r())*e,(r()-.5)*.6*e,(.35+.5*r())*e,3.,.08,.30+.14*r(),.7,grain,1.04,.20,.05,.05))
+    return
+   }
+   times(24*e,a=>{const q=(.35+1.5*r())*e;fly('grains',Math.cos(a)*q+.35*e,Math.sin(a)*q,(.45+1.5*r())*e,2.1,.03,.09+.08*r(),.5,grain,.62+.44*r(),.95,.07)})
+   times(26*e,a=>{const q=(.3+2.*r())*e;fly('clod',Math.cos(a)*q+.3*e,Math.sin(a)*q,(.5+1.7*r())*e,.6,.0025+.009*r()**2,.0035,.8,clump,.8+.5*r(),1.,.07)})
+   times(3*(1-damp)*e,a=>{const q=(.3+.5*r())*e;fly('mist',Math.cos(a)*q,Math.sin(a)*q,(.25+.4*r())*e,3.,.07,.26+.12*r(),.6,grain,1.04,.16,.07,.05)})
+  }else{
+   const e=kick?1.25*clip((m.speed-2.8)/4.2)*(hind?1:.42):(m.landing?1.15:.06+.36*pace)
+   if(e<.05)return
+   // Studs lift crumbs of soil with the grass still on them.
+   const back=kick?-1:.25
+   times((kick?15:7)*e,()=>fly('clod',back*(.5+3.1*r())*e+(kick?0:(r()-.5)*2*e),(r()-.5)*1.5*e,(.8+2.3*r())*e,.35,.004+.018*r()**2,.005,1.1,loam,.7+.6*r(),1.,.05,.02))
+   times((kick?16:10)*e,()=>fly('torn',back*(.3+2.5*r())*e+(kick?0:(r()-.5)*2*e),(r()-.5)*1.5*e,(.7+1.9*r())*e,1.4,.010+.022*r(),.018,.9,leaf,.7+.6*r(),1.,.05,.02))
+   times((kick?16:9)*e,()=>fly('grains',back*(.3+1.9*r())*e+(kick?0:(r()-.5)*1.4*e),(r()-.5)*1.2*e,(.5+1.7*r())*e,1.9,.02,.07+.07*r(),.5,loam,.8+.5*r(),.85,.05,.01))
+  }
+ }
+ function upload(){
+  if(!count)return
+  for(const a of data){
+   a.clearUpdateRanges()
+   if(count<capacity&&first+count<=capacity)a.addUpdateRange(first*4,count*4)
+   a.needsUpdate=true
+  }
+  count=0
+ }
+ return {
+  mesh,
+  strike(m:Impression){if(contacts.length>=32)contacts.shift();contacts.push({m})},
+  // A rail of water or a brushed edge, without a foot of its own.
+  splash(x:number,v:number,dir:number,tick:number,limb:number,speed:number){contacts.push({m:{x,v,dir,tick,limb,speed:speed*.55},left:true})},
+  draw(tick:number){
+   for(const c of contacts){
+    if(!c.struck&&tick>=c.m.tick){c.struck=true;if(tick-c.m.tick<150)burst(c.m,false)}
+    if(!c.left&&c.m.off!==undefined&&tick>=c.m.off){c.left=true;if(tick-c.m.off<150)burst(c.m,true)}
+   }
+   while(contacts.length&&contacts[0].struck&&(contacts[0].left||tick-contacts[0].m.tick>240))contacts.shift()
+   upload()
+   now.value=tick;g.instanceCount=used
+   mesh.visible=!!sheet&&used>0&&tick>since&&tick<until
+  },
+  clear(){contacts.length=0;slot=used=count=0;since=Infinity;until=-Infinity;g.instanceCount=0;mesh.visible=false}
+ }
+}

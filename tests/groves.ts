@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import {planting} from '../web/groves'
-import {wakes} from '../web/shallows'
+import {wakes,wakeUniform} from '../web/shallows'
 import {wet} from '../web/venue'
 import {xc,suggested,terrain} from '../content/courses'
 import {singles,linked} from '../content/field'
@@ -46,24 +46,23 @@ for(const g of xc.g.filter(g=>g.num===11||g.num===26)){
  const at=(a:number,f:number)=>wet(xc,g.p[0]+a*g.d[1]+f*g.d[0],g.p[1]-a*g.d[0]+f*g.d[1])
  assert(at(0,.01)&&at(0,13.99)&&!at(0,-.01)&&!at(0,14.01)&&!at(5.6,7)&&!at(-5.6,7))
 }
-const scene=new T.Scene(),wake=wakes(scene)
-const ring=scene.children[0] as T.Mesh
+const wake=wakes()
+// What the water's surface is told about each foot.
 function sample(t:number){
  wake.update(t)
- const {position,color}=ring.geometry.attributes
- const n=ring.geometry.drawRange.count/18*4
- return [position.array.slice(0,3*n),color.array.slice(0,4*n)]
+ return wakeUniform.value.filter(h=>h.w>0).map(h=>h.toArray())
 }
-wake.add(3,6,.7,100)
-const first=sample(112)
-assert(ring.visible)
-const radius=(arr:ArrayLike<number>)=>Math.hypot(arr[0]-3,arr[2]-6)
-assert(radius(sample(164)[0])>radius(first[0]))
-sample(188);assert(!ring.visible)
-wake.clear();wake.add(3,6,.7,100)
-assert.deepEqual(sample(112),first)
-wake.clear();assert(!ring.visible)
-console.log('Water boundary, expansion, 88 tick lifetime, seek and reset passed')
+wake.add(3,6,.7,120,6)
+assert.equal(sample(119).length,0)
+const first=sample(132)
+assert.deepEqual(first.map(h=>h.slice(0,3)),[[3,6,1]])
+assert.equal(sample(120+277).length,0)
+wake.clear();wake.add(3,6,.7,120,6)
+assert.deepEqual(sample(132),first)
+for(let i=0;i<40;i++)wake.add(i,0,0,140+i)
+assert.equal(sample(190).length,16)
+wake.clear();assert.equal(sample(190).length,0)
+console.log('Water boundary, lifetime, seek and reset passed')
 
 // Record where the compiled engine actually placed each foot across both
 // water entries. Compare continuous playback with a 90-tick reconstruction.
@@ -80,7 +79,7 @@ const pass=(end:number,history:number)=>{
  while(run.s[0]<end&&!run.finished){
   run.step(empty(),e=>{
    if(e.type!==1||!wet(xc,e.u,e.v))return
-   wake.add(e.u,-e.v,run.s[3],e.tick)
+   wake.add(e.u,-e.v,run.s[3],e.tick,e.value)
    steps.push([e.tick,e.limb,e.u,e.v])
   })
   wake.update(run.s[0])
@@ -90,7 +89,7 @@ const pass=(end:number,history:number)=>{
 }
 for(const [num,end] of [[11,21488],[26,53144]]){
  const flight=pass(end,600),reset=pass(end,90)
- assert(flight.steps.length>0&&flight.points[0].length>0,'No wet footprints at '+num)
+ assert(flight.steps.length>0&&flight.points.length>0,'No wet footprints at '+num)
  assert.deepEqual(reset.points,flight.points)
  const q=xc.g.find(g=>g.num===num)!
  for(const [tick,limb,x,v] of flight.steps){
@@ -100,6 +99,6 @@ for(const [num,end] of [[11,21488],[26,53144]]){
  }
  const exit=pass(end+400,600)
  assert(exit.steps.length>=4&&new Set(exit.steps.map(e=>e[1])).size===4)
- assert.equal(exit.points[0].length,0)
+ assert.equal(exit.points.length,0)
  console.log('WebAssembly fence',num,'contact ticks',exit.steps.map(e=>e[0]).join(', '),'and reconstruction at',end,'matched')
 }

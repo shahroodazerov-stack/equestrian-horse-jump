@@ -27,7 +27,7 @@ import {eaves} from './eaves'
 import {walnut} from './pergola'
 import {lagoon} from './island'
 import {gunwale} from './caique'
-import {droplets} from './droplets'
+import {thrown} from './thrown'
 import {ultramarine} from './courtyard'
 import {housing,results} from './lamps'
 import {coldDish,daylightBank} from './reflector'
@@ -879,7 +879,7 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false,cinematic=false)
  if(indoor)main.shadow.intensity=.71
  main.shadow.normalBias=.012;main.shadow.bias=-.00019
  const shoe=canvasTexture(64,64,ctx=>{let gradient=ctx.createRadialGradient(32,32,1,32,32,32);gradient.addColorStop(0,'#18100adc');gradient.addColorStop(.47,'#2e190d88');gradient.addColorStop(1,'#44291500');ctx.fillStyle=gradient;ctx.fillRect(0,0,64,64)})
- const waves=c.mode===2?wakes(sc):undefined
+ const waves=c.mode===2?wakes():undefined
  const fragments=new T.InstancedMesh(new T.IcosahedronGeometry(.014,0),new T.MeshLambertMaterial(),360)
  fragments.count=0;fragments.frustumCulled=false;sc.add(fragments)
  let impacts:{x:number,y:number,z:number,t:number,vx:number,vy:number,vz:number}[]=[]
@@ -916,10 +916,15 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false,cinematic=false)
  const mow=turfLayer?clippings(grass):undefined
  if(mow)fragments.name='Loose grass'
  if(spray)fragments.name='Loose sand'
- const footing=spray&&court?{
+ const print=spray&&court?{
   stepAt(m:Impression){if(!wet(c,m.x,m.v)){court.stepAt(m);spray.strike(m)}},
   clear(){court.clear();spray.clear();fragments.count=0}
  }:court||turfLayer||(c.mode===2?fieldPrints(sc,c,performanceMode):undefined)
+ const flung=thrown(performanceMode,c.circuit?.site??0,(x,v)=>wet(c,x,v)?{ground:'water',y:field(c,x,-v)+.062}:
+  {ground:court?'sand':'turf',y:field(c,x,-v)+(c.mode===2?.045:.004)})
+ sc.add(flung.mesh)
+ // Every contact marks the ground and throws some of it up.
+ const footing=print&&{stepAt(m:Impression){print.stepAt(m);flung.strike(m)},clear(){print.clear();flung.clear()}}
  const people=crowd(sc,roster.splice(0),c,performanceMode,c.night||light.soft?undefined:light.sun)
  let level=0,peopleFrame=-Infinity,treeFrame=-Infinity
  function load(pressure:number){
@@ -930,9 +935,7 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false,cinematic=false)
   peopleFrame=treeFrame=-Infinity
  }
  const pools=obs.flatMap(o=>o.pool?[o.pool]:[])
- const mist=waves||pools.length?droplets(performanceMode,c.night?.45:light.soft?.64:light.late?.8:1):undefined
- if(mist)sc.add(mist.mesh)
- function crossed(s:Float32Array,index:number,limb:number,plane:number){
+  function crossed(s:Float32Array,index:number,limb:number,plane:number){
   const pool=obs[index]?.pool
   if(!pool||limb<0||limb>3)return
   // The penalty refers to a board crossing. The hoof centre can be
@@ -944,16 +947,16 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false,cinematic=false)
   const b=plane?g.l-.09:.09
   const px=g.p[0]+u*g.d[1]+b*g.d[0],pv=g.p[1]-u*g.d[0]+b*g.d[1]
   pool.add(px,pv,s[0])
-  mist?.strike(px,field(c,px,-pv)+.068,-pv,s[3],s[0],limb,s[4],true)
+  flung.splash(px,pv,s[3],s[0],limb,s[4])
  }
  function selectSockets(camera:T.PerspectiveCamera,height:number){
   const focal=.5*height*camera.projectionMatrix.elements[5]
   for(const o of obs)o.range?.(camera.position.distanceTo(o.local.position),focal)
  }
- return {distant:measured?.distant,key:main,indirect:arena?.indirect,beds,selectSockets,crossed,load,board,relay:arena?.relay,guide,court,turfLayer,footing,blades,clear:()=>{load(0);blades?.clear();footing?.clear();guide?.();impacts=[];mist?.clear();fragments.count=0;waves?.clear();pools.forEach(p=>p.clear())},step:(x:number,v:number,dir:number,tick:number,limb:number,speed=3.3,mark?:Impression)=>{
+ return {distant:measured?.distant,key:main,indirect:arena?.indirect,beds,selectSockets,crossed,load,board,relay:arena?.relay,guide,court,turfLayer,footing,blades,clear:()=>{load(0);blades?.clear();footing?.clear();guide?.();impacts=[];fragments.count=0;waves?.clear();pools.forEach(p=>p.clear())},step:(x:number,v:number,dir:number,tick:number,limb:number,speed=3.3,mark?:Impression)=>{
   if(wet(c,x,v)){
-   mist?.strike(x,field(c,x,-v)+.068,-v,dir,tick,limb,speed)
-   waves?.add(x,-v,dir,tick);pools.forEach(p=>p.add(x,v,tick));return
+   flung.strike(mark||{x,v,dir,tick,limb,speed})
+   waves?.add(x,-v,dir,tick,speed);pools.forEach(p=>p.add(x,v,tick));return
   }
   const r=rand(tick*13+limb)
   for(let i=0;i<(spray||mow?0:court?6:4);i++){
@@ -973,7 +976,7 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false,cinematic=false)
   }
   const x=s[1],z=-s[2]
   let n=0
-  mist?.draw(s[0])
+  flung.draw(s[0])
   impacts=impacts.filter(o=>{
    let t=(s[0]-o.t)/120,h=o.vy*t-4.905*t*t
    if(h<0||n>=360||t<0)return false

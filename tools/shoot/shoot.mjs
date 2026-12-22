@@ -26,6 +26,7 @@ try{
   const {gameView}=await import('/web/scene.ts'),{Run}=await import('/web/run.ts')
   const {visit,tracks}=await import('/content/circuit.ts'),{schooling:source,dressage,xc,terrain}=await import('/content/courses.ts')
   const {PerspectiveCamera}=await import('/tests/film-camera.ts')
+  const {empty}=await import('/web/sim.ts')
   const {look:grade}=await import('/web/broadcast.ts')
   if(look){grade.contrast=look[0];grade.colour=look[1]}
   const schooling=tracks.find(t=>t.id===source.id)
@@ -83,7 +84,15 @@ try{
    const end=s[0],still=at_||title
    window.again=go
    for(let f=frames-1;f>=0;f--){
-    if(!still){run.seek(end-pace*f);s=run.s}
+    if(!still){
+     run.seek(end-pace*f)
+     // Water, sand and turf thrown up in the last half second.
+     if(f===frames-1){
+      const to=run.s[0];run.seek(Math.max(0,to-66))
+      while(run.s[0]<to)run.step(empty(),e=>{if(e.type===1)view.land.step(e.u,e.v,run.s[3],e.tick,e.limb,e.value,e.impression)})
+     }
+     s=run.s
+    }
     if(eye){
      const e=eye.v,fx=Math.sin(s[3]),fz=-Math.cos(s[3])
      const at=(d,u,l)=>eye.world?[d,u,l]:[s[1]+fx*d-fz*l,s[33]+u,-s[2]+fz*d+fx*l]

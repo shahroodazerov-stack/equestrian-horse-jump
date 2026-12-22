@@ -87,8 +87,8 @@ function complexion(map:T.Texture,which:number,shirt:T.Color){
     void RE_Flesh(const in IncidentLight light,const in vec3 P,const in vec3 N,const in vec3 view,const in vec3 coatN,const in PhysicalMaterial flesh,inout ReflectedLight sum){
      RE_Direct_Physical(light,P,N,view,coatN,flesh,sum);
      float d=dot(N,light.direction);vec3 wrap=max(vec3(0.),(vec3(d)+bleed)/((1.+bleed)*(1.+bleed)));
-     sum.directDiffuse+=light.color*max(vec3(0.),wrap-max(0.,d))*flesh.diffuseColor*.31831*smoothstep(.15,.7,open_);
-     float ear=smoothstep(68.,78.,abs(body.z)*1000.)*pow(max(0.,dot(view,-light.direction)),2.5);
+     sum.directDiffuse+=light.color*step(under_,.5)*max(vec3(0.),wrap-max(0.,d))*flesh.diffuseColor*.31831*smoothstep(.15,.7,open_);
+     float ear=smoothstep(68.,78.,abs(body.z)*1000.)*smoothstep(-.10,-.07,body.y)*pow(max(0.,dot(view,-light.direction)),2.5);
      sum.directDiffuse+=light.color*ear*vec3(.10,.018,.008);
     }`)
    .replace('#include <aomap_fragment>',`

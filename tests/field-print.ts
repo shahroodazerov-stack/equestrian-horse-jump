@@ -56,7 +56,11 @@ for(const low of [false,true])for(const fore of [false,true]){
  const m=tread(fore,low),{data:d,width:w}=m.map!.image
  const alpha=(x:number,v:number)=>d[4*(Math.floor(w*(x/.304+.5))+w*Math.floor(w*(v/.304+.5)))+3]
  assert.ok(alpha(0,.072)>alpha(0,-.072))
- assert.ok(alpha(0,0)>110)
+ // The grass is bruised where the foot rested and cut where the shoe bore.
+ assert.ok(alpha(0,0)>35)
+ let wall=0
+ for(let v=.04;v<.1;v+=.004)wall=Math.max(wall,alpha(0,v))
+ assert.ok(wall>110&&wall>alpha(0,0)*1.5)
  let deepest=0
  const normals=m.normalMap!.image.data
  for(let i=0;i<d.length;i+=4){

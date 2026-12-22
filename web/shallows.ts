@@ -1,54 +1,40 @@
 import * as T from 'three'
-import {mesh} from './mesh'
-import {terrain} from '../content/courses'
-const {PI,sin,cos}=Math
 
-// Successive arcs open out from each real contact. The outer wave is
-// displaced along the local terrain, not attached to the airborne hoof.
-export function wakes(sc:T.Scene){
- const capacity=18,segments=48,n=capacity*segments*4
- const pos=new T.BufferAttribute(new Float32Array(n*3),3).setUsage(T.DynamicDrawUsage)
- const colour=new T.BufferAttribute(new Float32Array(n*4),4).setUsage(T.DynamicDrawUsage)
- const idx:number[]=[]
- for(let i=0;i<capacity;i++)for(let j=0;j<segments;j++){
-  const a=(i*segments+j)*4,b=(i*segments+(j+1)%segments)*4
-  for(let k=0;k<3;k++)idx.push(a+k,b+k,a+k+1,b+k,b+k+1,a+k+1)
- }
- const geo=new T.BufferGeometry()
- geo.setAttribute('position',pos);geo.setAttribute('color',colour);geo.setIndex(idx)
- const ripples=mesh(sc,geo,new T.MeshBasicMaterial({side:T.DoubleSide,transparent:true,depthWrite:false,vertexColors:true}))
- ripples.renderOrder=4;ripples.frustumCulled=false;ripples.castShadow=false;ripples.name='Contact wakes'
- type Touch={x:number,z:number,dir:number,tick:number}
+// Rings that open from each foot in the water. The pond's own surface bends
+// with them, and froth gathers where the foot went in. Seconds of race time.
+const lasting=2.3
+const touch={value:Array.from({length:16},()=>new T.Vector4(0,0,-99,0))}
+export const wakeUniform=touch
+export function wakes(){
+ type Touch={x:number,z:number,tick:number,force:number}
  let hits:Touch[]=[]
- function clear(){hits=[];geo.setDrawRange(0,0);ripples.visible=false}
+ function clear(){hits=[];for(const h of touch.value)h.set(0,0,-99,0)}
  clear()
- function add(x:number,z:number,dir:number,tick:number){
-  hits.push({x,z,dir,tick})
-  if(hits.length>capacity)hits.shift()
+ function add(x:number,z:number,_dir:number,tick:number,speed=5){
+  hits.push({x,z,tick,force:Math.min(1.25,.4+.13*speed)})
+  if(hits.length>16)hits.shift()
  }
  function update(now:number){
-  hits=hits.filter(h=>now>=h.tick&&now-h.tick<88)
-  let count=0
-  for(const h of hits){
-   const t=(now-h.tick)/88,r=.072+.68*t**.76
-   const alpha=(1-t)**1.36
-   for(let j=0;j<segments;j++){
-    const a=2*PI*j/segments,phase=sin(4*a+.47*h.tick)
-    const dist=r*(1+.044*phase+.076*cos(a+h.dir))
-    const crest=.124*Math.exp(-(((t-.115)*8)**2))*(.52+.23*sin(6*a+h.tick)+.17*cos(11*a+phase)+.08*cos(19*a))
-    for(let k=0;k<4;k++){
-     const d=dist+(k-1.6)*(.043+.012*phase)
-     const x=h.x+d*cos(a)-.12*t*sin(h.dir),z=h.z+d*sin(a)+.12*t*cos(h.dir)
-     pos.setXYZ(count,x,terrain(x,-z)+.091+(k===2?crest+.012:0),z)
-     if(k===1)colour.setXYZW(count,.032,.17,.2,alpha*.48)
-     else colour.setXYZW(count,.83,.97,1,k===2?alpha*(.43+.14*phase+.08*cos(7*a+t*12)):0)
-     count++
-    }
-   }
-  }
-  geo.setDrawRange(0,hits.length*segments*18)
-  ripples.visible=count>0
-  if(count){pos.needsUpdate=true;colour.needsUpdate=true}
+  hits=hits.filter(h=>now-h.tick<lasting*120)
+  touch.value.forEach((t,i)=>{const h=hits[i];if(h&&now>=h.tick)t.set(h.x,h.z,h.tick/120,h.force);else t.set(0,0,-99,0)})
+  return hits.length
  }
  return {add,update,clear}
 }
+export const wakeShader=`
+ uniform vec4 touch[16];
+ // Slope in xy, froth in z.
+ vec3 wakeAt(vec2 p,float now){
+  vec3 sum=vec3(0.);
+  for(int i=0;i<16;i++){
+   vec4 h=touch[i];float t=now-h.z;
+   if(t<=0.||t>${lasting.toFixed(1)})continue;
+   vec2 d=p-h.xy;float r=length(d)+.002,fade=1.-t/${lasting.toFixed(1)};
+   if(r>1.9*t+.7)continue;
+   // A short train of waves behind the leading ring.
+   float o=r-.09-1.05*t,behind=o<0.?exp(-7.*o*o):exp(-60.*o*o);
+   sum.xy+=d/r*(sin(27.*o)*behind*fade*fade*h.w*.40/(1.+1.1*r));
+   sum.z+=h.w*fade*fade*fade*exp(-r*r/(.012+.10*t))*smoothstep(0.,.05,t);
+  }
+  return sum;
+ }`

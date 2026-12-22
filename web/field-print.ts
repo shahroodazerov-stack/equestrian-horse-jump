@@ -26,12 +26,13 @@ export function tread(fore:boolean,low:boolean){
   const dv=((depth[k-n]||0)-(depth[k+n]||0))/(unit*2)
   const norm=127/Math.hypot(dx,dv,1)
   normals.set([128+dx*norm,128+dv*norm,128+norm,255],4*k)
-  const recess=clip(-depth[k]*78),dust=clip(depth[k]*150)
-  const shade=.80+.36*r()
-  // Packed earth only darkens where it is pressed. The rim is loose dust.
-  const alpha=.62*clip(-depth[k]*150)+.26*clip(depth[k]*161)+.12*clip(Math.hypot(dx,dv)*1.6)
-  ink.set([(150-46*recess+34*dust)*shade,(126-41*recess+31*dust)*shade,
-   (96-34*recess+27*dust)*shade,255*alpha],4*k)
+  const dust=clip(depth[k]*150),cut=clip(Math.hypot(dx,dv)*1.9)*clip(-depth[k]*190)
+  const shade=.72+.5*r()
+  // The turf is bruised and flattened where the foot rests. The shoe cuts to
+  // the damp soil along the wall and leaves crumbs of it on the grass.
+  const crumb=dust*(r()<.34?1:.12),alpha=.40*clip(-depth[k]*120)*(.62+.6*r())+.46*cut+.42*crumb
+  ink.set([(68-14*cut+44*crumb)*shade,(62-22*cut+26*crumb)*shade,
+   (30-4*cut+22*crumb)*shade,255*clip(alpha)],4*k)
  }
  const texture=(data:Uint8Array)=>{
   const map=new T.DataTexture(data,n,n)

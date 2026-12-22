@@ -204,7 +204,7 @@ export function photographField(mat:T.MeshStandardMaterial|T.MeshLambertMaterial
    groundCavity=mix(na.z,nb.z,pick);
    float dust=groundNoise(q*.13)*.5+groundNoise(q*.7)*.3+groundNoise(q*3.1)*.2;
    vec3 earth=mix(a,b,pick)*vec3(1.5,1.72,1.62)*mix(.80,1.22,dust);
-   vec3 turf=mix(texture2D(field2,q*.62).rgb,texture2D(field2,turn(q,r1)*.47+.4).rgb,pick)*vec3(.79,.62,1.75);
+   vec3 turf=mix(texture2D(field2,q*.62).rgb,texture2D(field2,turn(q,r1)*.47+.4).rgb,pick)*vec3(.87,.63,1.48);
    vec3 blade=mix(texture2D(field3,q*.62).xyz,texture2D(field3,turn(q,r1)*.47+.4).xyz,pick);
    float across=vMapUv.x*2.-1.,side=abs(across);
    // The blades themselves decide where the green gives way.
