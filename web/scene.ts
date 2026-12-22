@@ -291,8 +291,9 @@ export async function gameView(canvas:HTMLCanvasElement){
     saved=true
    }
   }else{
-   surface.begin(sc,camera,compactVenue,false)
-   try{guest?picture!(sc,guest.eye,{...shot,...guest.shot}):picture!(sc,camera,shot)}finally{surface.end()}
+   const eye=guest?.eye??camera
+   surface.begin(sc,eye,compactVenue,false)
+   try{picture!(sc,eye,{...shot,...guest?.shot})}finally{surface.end()}
   }
  }
  // Another camera may take over the picture, or photograph a single pose
