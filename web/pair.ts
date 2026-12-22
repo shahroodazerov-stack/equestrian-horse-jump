@@ -16,7 +16,8 @@ import {foreCarry} from './pose'
 import {mouthing} from './attention'
 import {articulate} from './anatomy'
 import {fit} from './fit'
-import {hide,breathing} from './hide'
+import {hide} from './hide'
+import {breathing} from './coat'
 import {eyes} from './eyes'
 import {saddlery} from './tack'
 import {breakover,bearingToe,heelRoll} from './hoof'
@@ -135,7 +136,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  const person=dressed(which,mode,low,coatTone,number),build=person.fit
  const rider=group(root),torso=group(rider),back=riderBack(group(torso)),face=group(rider)
  rider.add(person.root)
- const spare=dress?undefined:bight(rider,low,plaited)
+ const spare=dress?undefined:bight(rider,horse,low,plaited)
  const armLength=(build.upper+build.fore+.080)/.588,legLength=build.thigh+build.shin
  // The irons are set so that the knee closes to the same angle for every leg.
  const ironHeight=1.741-Math.sqrt((legLength*(dress?.945:xc?.79:.80))**2-.09**2-(.355-build.hip)**2)
@@ -709,7 +710,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
     set(start,target,sag,bow,dress||xc||salute?Infinity:incoming,speed)
    })
   })
-  spare?.pose(limbs[0].hand,limbs[1].hand,spine,neckM,t,close,active)
+  spare?.pose(limbs[0].hand,limbs[1].hand,t,close,active)
   // A blink every few seconds, held back over a fence.
   const beatOf=t/3.4,slot=Math.floor(beatOf),since_=(beatOf-slot-.2-.6*((slot*.61803)%1))*3.4
   const blink=k>.4?0:since_>0&&since_<.19?Math.sin(pi*since_/.19)**.7:0

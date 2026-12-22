@@ -2,16 +2,8 @@
 // along the lay of the hair. Colour, markings, sweat and dirt are mixed in
 // the shader so that the six horses share one set of maps.
 import * as T from 'three'
-import {clip,rand} from './mesh'
+import {rand} from './mesh'
 
-// An envelope reconstructed from the official clock, stride phase and pace.
-// Canter and gallop use one respiratory cycle per stride. Quieter gaits
-// blend into the resting oscillator, which drifts a little between breaths.
-export function breathing(seconds:number,phase:number,speed:number){
- const weight=clip((speed-3.1)/1.5)
- const quiet=Math.sin(2*Math.PI*seconds/3.47+.106*Math.sin(.91*seconds))
- return quiet*(1-weight)+weight*Math.sin(2*Math.PI*(phase-.18))
-}
 const maps:Partial<Record<'relief'|'pigment',T.Texture>>={}
 let pending:Promise<void>|undefined
 export function loadHide(){
@@ -92,8 +84,14 @@ export function hide(mount:number,low:boolean){
      float shown=1.-smoothstep(.0009,.0042,px);
      if(shown>0.){
       vec3 lay=normalize(restLay);
-      vec2 p0=(R.xy+vec2(.68,-.58)*R.z)*6.8,ds=(lay.xy+vec2(.68,-.58)*lay.z)*.0125;
-      hideFine=shown*(texture2D(strands,p0-2.*ds).r*.12+texture2D(strands,p0-ds).r*.23+texture2D(strands,p0).r*.30+texture2D(strands,p0+ds).r*.23+texture2D(strands,p0+2.*ds).r*.12-.5)*2.;
+      // Follow each hair for a centimetre through the noise, without gaps.
+      vec2 flat_=(R.xy+vec2(.68,-.58)*R.z)*6.8,way=normalize(lay.xy+vec2(.68,-.58)*lay.z+1e-5);
+      float hair=0.;
+      for(int k=-4;k<=4;k++){
+       float at=float(k),w=1.-abs(at)*.17;
+       hair+=w*texture2D(strands,flat_+way*at*.0078).r;
+      }
+      hideFine=shown*(hair/5.6-.5)*3.4;
      }
     }
     #endif
@@ -119,7 +117,7 @@ export function hide(mount:number,low:boolean){
     }
     dye=mix(dye,darkTone*(1.+.5*cloudA),dark);
     // Sun-bleached tips and shadowed roots along each strand.
-    dye*=clamp(1.+1.2*tone+.42*hideFine,.4,1.8);
+    dye*=clamp(1.+.80*tone+.42*hideFine,.4,1.8);
     // White markings show pink skin where the hair is thin.
     float limb=front>.5?(side<.5?socks.y:socks.w):(side<.5?socks.x:socks.z);
     float edge=limb+.016*cloudB+.010*tone+.012*cloudA-.02*(R.x-centre);
@@ -155,7 +153,7 @@ export function hide(mount:number,low:boolean){
     hideDye=dye;diffuseColor.rgb=dye;
    `).replace('#include <roughnessmap_fragment>',`
     float roughnessFactor=roughness;
-    roughnessFactor+=.10*hideFine-.10*tone-.13*hideSweat+.05*cloudA+.06*pale;
+    roughnessFactor+=.08*hideFine-.05*tone-.13*hideSweat+.05*cloudA+.06*pale;
     roughnessFactor=mix(roughnessFactor,.40+.12*cloudB,hideBare*.8);
     // The rims of the lids are damp rather than mirror-bright.
     float rim=(1.-smoothstep(.10,.42,hideAO))*step(1.2,R.x)*(1.-muzzle);roughnessFactor=mix(roughnessFactor,.62,rim);
@@ -186,7 +184,7 @@ export function hide(mount:number,low:boolean){
     material.alphaT=mix(pow2(material.roughness),1.,pow2(material.anisotropy));
     material.specularColor*=mix(.85,1.12*reachOf.z,furry)*(1.-.35*hideWhite);
     // A polished coat glints strand by strand, not as one sheet of satin.
-    material.specularColor*=mix(1.,clamp(.86+2.4*hideFine+1.1*tone,.12,2.4),furry);
+    material.specularColor*=mix(1.,clamp(.90+1.5*hideFine+.45*tone,.25,2.),furry);
     material.sheenColor*=clamp(dot(hideDye,vec3(.3,.6,.1))/max(.004,dot(coatTone,vec3(.3,.6,.1))),.08,1.3)*furry*(1.-.6*hideSweat)*(.4+.6*hideAO);
     vec3 strandT=normalize(tbn[0]-normal*dot(tbn[0],normal));
     float returnWeight=furry*reachOf.z*(.55+.45*hideAO)*(1.-.5*hideWhite);

@@ -3,34 +3,53 @@
 import * as T from 'three'
 import {V,clip,mix,mesh} from './mesh'
 import {ramp} from './grip'
-import {cervical} from './skin'
 
-// Heights in millimetres on the shared withers and neck. Columns run
-// outward at 40 mm spacing. The first rows include the pommel.
-const heights=[
- [1716,1714,1692,1655,1550,1520],[1716,1714,1692,1655,1550,1520],
- [1716,1714,1692,1655,1550,1520],[1716,1714,1692,1655,1550,1520],
- [1716,1714,1692,1655,1550,1520],[1714,1701,1670,1641,1577,1525],
- [1668,1649,1633,1617,1596,1587],[1647,1641,1625,1611,1614,1612],
- [1683,1674,1648,1619,1610,1606],[1736,1725,1690,1637,1597,1580],
- [1790,1780,1744,1675,1590,1547],[1838,1829,1797,1726,1603,1517],
- [1882,1873,1844,1778,1646,1474],[1922,1913,1885,1825,1689,1383],
- [1957,1948,1921,1863,1731,1380],[1987,1979,1952,1895,1768,1380],
- [2013,2005,1978,1920,1796,1380],[2035,2027,1999,1938,1828,1380]
+// Heights in millimetres over the pommel and the front of the pad, every
+// 50 mm forward from the withers and every 40 mm outward.
+const saddle=[
+ [1652,1651,1641,1595,1567,1541],[1660,1656,1634,1585,1564,1536],
+ [1671,1665,1626,1592,1568,1533],[1687,1680,1632,1603,1571,1529],
+ [1702,1696,1653,1607,1569,1531],[1705,1697,1630,1597,1571,1518]
 ]
-function support(braids:boolean){
- const grid=heights.map((row,i)=>Array.from({length:11},(_,j)=>{
-  const x=(i+1)*.05,z=(j-5)*.04,y=.001*row[Math.abs(j-5)]
-  const hair=braids?[0,0,0,0,.024,.046,.024,0,0,0,0]:[0,0,0,0,.007,.022,.026,.031,.04,.018,0]
-  const lift=clip((x-.386)/.062)*hair[j]
-  const bind=V(x,y+lift,z)
-  return {bind,point:bind.clone(),weight:cervical(x,y)}
+const rows=18
+type Rest={y:number,bones:number[],weights:number[]}
+const rests=new WeakMap<T.BufferGeometry,Rest[][]>()
+// Read the topline and what carries it from the coat itself.
+function topline(g:T.BufferGeometry){
+ const known=rests.get(g)
+ if(known)return known
+ const {position:p,skinIndex:joints,skinWeight:weights}=g.attributes
+ const near:number[]=[]
+ for(let i=0;i<p.count;i++)if(p.getY(i)>1.3&&Math.abs(p.getZ(i))<.24&&p.getX(i)>0&&p.getX(i)<.95)near.push(i)
+ const found=Array.from({length:rows},(_,i)=>Array.from({length:11},(_,j):Rest=>{
+  const x=(i+1)*.05,z=(j-5)*.04
+  for(let reach=.022;;reach*=1.6){
+   const over=near.map(k=>({k,d:Math.hypot(p.getX(k)-x,p.getZ(k)-z)})).filter(v=>v.d<reach)
+   const top=Math.max(...over.map(v=>p.getY(v.k))),upper=over.filter(v=>p.getY(v.k)>top-.06)
+   if(upper.length<3&&reach<.2)continue
+   if(!upper.length)return {y:1.3,bones:[0],weights:[1]}
+   let sum=0,y=0
+   for(const {k,d} of upper){const w=1/(d*d+4e-6);sum+=w;y+=w*p.getY(k)}
+   const k=upper.reduce((a,b)=>b.d<a.d?b:a).k,carried=[0,1,2,3].filter(n=>weights.getComponent(k,n)>0)
+   return {y:y/sum,bones:carried.map(n=>joints.getComponent(k,n)),weights:carried.map(n=>weights.getComponent(k,n))}
+  }
+ }))
+ rests.set(g,found)
+ return found
+}
+function support(horse:T.SkinnedMesh,braids:boolean){
+ const grid=topline(horse.geometry).map((row,i)=>row.map(({y,bones,weights},j)=>{
+  const x=(i+1)*.05,z=(j-5)*.04
+  // The mane falls to the off side. Buttons sit just over the crest.
+  const hair=braids?[0,0,0,0,.004,.015,.030,.006,0,0,0]:[0,0,0,0,.004,.017,.022,.026,.024,.010,0]
+  const bind=V(x,Math.max(y+clip((x-.30)/.062)*hair[j],i<saddle.length?.001*saddle[i][Math.abs(j-5)]:0),z)
+  return {bind,point:bind.clone(),bones,weights}
  }))
  const next=V()
- function fit(spine:T.Matrix4,neck:T.Matrix4){
-  for(const row of grid)for(const {point,bind,weight} of row){
-   point.copy(bind).applyMatrix4(spine)
-   if(weight)point.lerp(next.copy(bind).applyMatrix4(neck),weight)
+ function fit(){
+  for(const row of grid)for(const {point,bind,bones,weights} of row){
+   point.set(0,0,0)
+   for(let k=0;k<bones.length;k++)point.addScaledVector(next.copy(bind).applyMatrix4(horse.skeleton.bones[bones[k]].matrix),weights[k])
   }
  }
  // Intersect a vertical plane through the leather with the deformed
@@ -52,8 +71,8 @@ function support(braids:boolean){
  return {fit,floor}
 }
 
-export function bight(parent:T.Group,low:boolean,braids:boolean){
- const crest=support(braids)
+export function bight(parent:T.Group,horse:T.SkinnedMesh,low:boolean,braids:boolean){
+ const crest=support(horse,braids)
  const n=low?24:44,m=low?6:10
  const points=Array.from({length:n+1},()=>V())
  const position=new T.BufferAttribute(new Float32Array((n+1)*m*3),3).setUsage(T.DynamicDrawUsage)
@@ -73,8 +92,8 @@ export function bight(parent:T.Group,low:boolean,braids:boolean){
  const tangent=V(),wide=V(),thin=V(),q=V(),a=V(),b=V(),u=V(),v=V()
  const hull=new Int32Array(n+1),gap=new Float64Array(n+1)
  const offsets=Array.from({length:m},(_,j)=>[.0085*Math.cos(j*2*Math.PI/m),(low?.0032:.00235)*Math.sin(j*2*Math.PI/m)])
- function pose(left:T.Group,right:T.Group,spine:T.Matrix4,neck:T.Matrix4,clock:number,close:number,swing:number){
-  crest.fit(spine,neck)
+ function pose(left:T.Group,right:T.Group,clock:number,close:number,swing:number){
+  crest.fit()
   const anchor=(q:T.Vector3,hand:T.Group,side:number,x:number,y:number,z:number)=>
    q.set(x,y,side*z).applyQuaternion(hand.quaternion).add(hand.position)
   anchor(points[0],left,-1,.023,.031,-.009)
@@ -101,8 +120,8 @@ export function bight(parent:T.Group,low:boolean,braids:boolean){
    p.y-=drop*bow
    // A soft transition into contact rounds the tension change
    // over several ticks. The correction vanishes at each hand.
-   const clearance=crest.floor(p.x,p.z)+.012-p.y
-   gap[i]=i===1||i===n-1?0:.5*(clearance+Math.sqrt(clearance*clearance+.0012*bow))
+   const clearance=crest.floor(p.x,p.z)+.006-p.y
+   gap[i]=i===1||i===n-1?0:.5*(clearance+Math.sqrt(clearance*clearance+.0004*bow))
    while(size>=2){
     const l=hull[size-2],j=hull[size-1]
     if((gap[j]-gap[l])*(i-j)>(gap[i]-gap[j])*(j-l))break
