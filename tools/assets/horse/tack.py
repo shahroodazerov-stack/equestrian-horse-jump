@@ -163,17 +163,26 @@ def flaps():
 both(flaps)
 def seat():
     x=SX;yc,hw,drop=YC,HW,DROP;v=np.linspace(-1,1,41);V,XX=np.meshgrid(v,x);aV=abs(V)
-    Y=yc[:,None]-drop[:,None]*aV**2.3+.009*np.exp(-((aV-.72)/.2)**2)*ease(.06,-.10,XX)-.005*np.exp(-(V/.16)**2)*ease(.10,-.02,XX);Z=hw[:,None]*np.sin(np.clip(aV,0,1)*np.pi/2*.92)/np.sin(np.pi/2*.92)*np.sign(V)
-    # the rear edge bows backwards
-    X=XX-.034*(1-aV**2)*ease(-.16,-.246,XX)+.014*(1-aV**2)*ease(.25,.292,XX);S=np.stack([X,Y,Z],-1);nu,nv=S.shape[:2];q_=S.reshape(-1,3);g=grid(nu,nv)
+    # Towards the back the rows turn into the round outline of the cantle.
+    x0,back,W=-.120,.158,np.interp(-.120,x,hw);s=np.clip((x0-XX)/(x0-x[0]),0,1);end=s*np.radians(46);psi=end+(np.pi/2-end)*(1-aV**1.25)
+    Z=hw[:,None]*np.sin(np.clip(aV,0,1)*np.pi/2*.92)/np.sin(np.pi/2*.92);k=s**1.6;tail=XX<x0
+    X=np.where(tail,(1-k)*(x0-back*np.sin(end))+k*(x0-back*np.sin(psi)),XX);Z=np.where(tail,(1-k)*Z/hw[:,None]*W*np.cos(end)+k*W*np.cos(psi),Z);across=np.where(tail,Z/W,aV)
+    Y=np.interp(X,np.r_[-.285,x[4:]],np.r_[1.7215,yc[4:]])-np.interp(X,x,drop)*across**2.3+(.009*np.exp(-((aV-.72)/.2)**2)*ease(.06,-.10,XX)-.005*np.exp(-(V/.16)**2)*ease(.10,-.02,XX))*(1-s**1.5);Z=Z*np.sign(V)
+    X=X+.014*(1-aV**2)*ease(.25,.292,XX);S=np.stack([X,Y,Z],-1);nu,nv=S.shape[:2];q_=S.reshape(-1,3);g=grid(nu,nv)
     if np.cross(S[21,20]-S[20,20],S[20,21]-S[20,20])[1]<0:g=g[:,::-1]
     edge=np.minimum(np.minimum((1-aV)*hw[:,None],XX+.246),.292-XX);col=np.stack([np.clip(edge/.1,0,1),np.ones_like(XX),np.ones_like(XX),np.full_like(XX,.56)],-1).reshape(-1,4);w=np.zeros((1,len(JOINTS)));w[0,J['Spine']]=1
     add('leather',q_,g,np.stack([XX,Z],-1).reshape(-1,2),col,np.repeat(w,len(q_),0))
     rim=np.vstack([S[0,:-1],S[:-1,-1],S[-1,:0:-1],S[:0:-1,0]]);rim=gaussian_filter1d(rim,.8,axis=0,mode='wrap');tube(rim,.0027,'leather',True,8,w[0],smooth_=False,shade=.44)
     # the back of the cantle and the head of the tree, down to the panel
-    ne=len(rim);aa=np.clip(np.abs(rim[:,2])*1.02,.0,.2);xx=np.clip(rim[:,0],-.232,.272);base,bn=on(xx,np.where(rim[:,2]<0,aa*.94,-aa*.94));lo=base+bn*np.interp(xx,[-.25,-.1,.1,.3],[.050,.036,.026,.024])[:,None];mid=(rim+lo)/2+(np.array([.0,1.66,0])-rim)*[.10,0,.08];vv=np.vstack([rim,mid,lo]);i=np.arange(ne);j=(i+1)%ne;t2=np.vstack([np.c_[i+k*ne,j+k*ne,j+ne+k*ne] for k in (0,1)]+[np.c_[i+k*ne,j+ne+k*ne,i+ne+k*ne] for k in (0,1)]);fn=np.cross(vv[t2[:,1]]-vv[t2[:,0]],vv[t2[:,2]]-vv[t2[:,0]])
+    ne=len(rim);aa=np.clip(np.abs(rim[:,2])*1.02,.0,.2);xx=np.clip(rim[:,0],-.232,.272);base,bn=on(xx,np.where(rim[:,2]<0,aa*.94,-aa*.94));lo=base+bn*np.interp(xx,[-.25,-.1,.1,.3],[.050,.036,.026,.024])[:,None];out=(np.roll(rim,-1,0)-np.roll(rim,1,0))[:,[2,1,0]]*[-1,0,1.];out=unit(out*np.sign((out*(rim-[.0,0,0])).sum(1))[:,None])
+    # full and round behind, drawn in where the skirts hang
+    rear=ease(-.05,-.15,rim[:,0])[:,None];lo=lo*(1-rear)+(lo+(rim-lo)*[.35,0,.10])*rear;T=np.linspace(0,1,10);vv=[]
+    for t in T:
+        vv.append(rim+(lo-rim)*t+rear*(out*.013*np.sin(np.pi*min(1,t*1.12))**.8-[0,.002*np.sin(np.pi*t),0])+(1-rear)*(np.array([.0,0,0])-rim)*[.10,0,.08]*np.sin(np.pi*t))
+    vv=np.vstack(vv);m=len(T);i=np.arange(ne);j=(i+1)%ne;t2=np.vstack([np.c_[i+k*ne,j+k*ne,j+ne+k*ne] for k in range(m-1)]+[np.c_[i+k*ne,j+ne+k*ne,i+ne+k*ne] for k in range(m-1)]);fn=np.cross(vv[t2[:,1]]-vv[t2[:,0]],vv[t2[:,2]]-vv[t2[:,0]])
     if (fn[:ne]*(rim-rim.mean(0))*[1,0,1]).sum()<0:t2=t2[:,::-1]
-    add('leather',vv,t2,np.stack([np.tile(i,3)*.01,np.r_[np.zeros(ne),np.full(ne,.03),np.full(ne,.06)]],1),np.vstack([np.tile([.1,0,1,.44],(ne,1)),np.tile([.1,0,.8,.44],(ne,1)),np.tile([.1,0,.4,.44],(ne,1))]),np.repeat(w,len(vv),0))
+    run=np.r_[0,np.cumsum(np.linalg.norm(np.diff(rim,axis=0),axis=1))];sky=np.repeat(np.interp(T,[0,.5,1],[1,.85,.45]),ne)
+    add('leather',vv,t2,np.stack([np.tile(run,m),np.repeat(T*.06,ne)],1),np.stack([np.repeat(np.minimum(T,1-T)*.6,ne),np.zeros(len(vv)),sky,np.full(len(vv),.46)],1),np.repeat(w,len(vv),0))
     for s in (-1,1):
         for xx in (.225,.198):
             i0=np.argmin(abs(x-xx));r=np.array([x[i0],yc[i0]-drop[i0]*.62,hw[i0]*.885*s]);ring(r,[0,.55,s],.0030,.0019,w=w[0],n=10)

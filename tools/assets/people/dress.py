@@ -122,6 +122,19 @@ class Outfit(Wardrobe):
         crook *= z['jacket_arm'] > .05; self.crook = crook
         for i in range(90):
             v += (.62 if i % 2 == 0 else -.60) * crook[:, None] * (L @ v - v) if i > 40 else .5 * crook[:, None] * (L @ v - v)
+        # Cloth that the simulation crushed under the arm folds over itself and
+        # looks torn. Ease only those places until the surface lies open.
+        for _ in range(14):
+            n = normals(v, f); m = n.copy()
+            for i in range(30):
+                m = .5 * m + .5 * (L @ m)
+            bad = (n * unit(m)).sum(1) < np.where((R[:, 0] < -.02) & (R[:, 1] > .10), .80, .45)      # a pressed coat lies smooth across the back
+            if not bad.any():
+                break
+            near = (1 - ramp(cKDTree(v[bad]).query(v)[0], .004, .030))[:, None] * .5
+            for i in range(10):
+                v += near * (L @ v - v)
+        print('crushed', int(bad.sum()))
         self.coat_rest, self.coat_now = Surface(R, f), Surface(v, f)
         arm = z['jacket_arm']; self.C = z['cut_C']; self.top, self.low, self.waist = (float(z['cut_' + k]) for k in ('top', 'low', 'waist'))
         W = self.rig(z['jacket_W'], v)
@@ -984,6 +997,18 @@ class Outfit(Wardrobe):
                 b['c'][:, 2] = acc / k
                 if m == 'wool' and len(p) == len(self.crook):
                     b['c'][:, 2] = np.maximum(b['c'][:, 2], .72 * self.crook)
+                # The coat lifts and shifts over a jump and uncovers these.
+                floor = dict(wool=.42, twill=.80).get(m)
+                if floor:
+                    b['c'][:, 2] = floor + (1 - floor) * b['c'][:, 2]
+
+    def tuck(self):
+        """Breeches lie a little deeper under the coat, so that no movement brings them through it."""
+        from scipy.spatial import cKDTree
+        S = self.coat_now; e, n = edges(S.f); rim = cKDTree(S.v[np.unique(e[n == 1])])
+        for b in self.parts['twill']:
+            c, m, d, *_ = S.near(b['p']); under = (np.linalg.norm(b['p'] - c, axis=1) < .035) & (d < .001)
+            b['p'] = b['p'] - unit(b['n']) * (.010 * under * ramp(rim.query(c)[0], .004, .030))[:, None]; b['n'] = normals(b['p'], b['f'])
 
     HARD = ['steel', 'iron', 'gilt', 'button', 'sole', 'trim', 'lining', 'mesh', 'plastic']
 
@@ -1073,7 +1098,7 @@ def main():
     o.frames()
     for step in ('coat', 'face', 'tailoring', 'settle', 'shirt', 'trousers', 'boots', 'gloves', 'eyes', 'helmet', 'hair', 'shade'):
         getattr(o, step)()
-    o.vest()                                                # worn only across country, so it must not shade the coat
+    o.tuck(); o.vest()                                                # worn only across country, so it must not shade the coat
     os.makedirs(out, exist_ok=True); textures(o, data, out); col = {m: a for m, a in o.parts.items()}
     o.write(out)
     if len(sys.argv) > 5:
