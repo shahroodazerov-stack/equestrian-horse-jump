@@ -68,7 +68,11 @@ function leafage(map:T.Texture,air:T.IUniform,season=false){
     #ifdef SEASON
     petal=season;
     #else
-    petal=mix(dyeMain,dyeOther,step(.5,color.b));
+    {
+     float tone=fract(color.b*2.);petal=mix(dyeMain,dyeOther,step(.5,color.b));
+     // Fresh ones are full in colour. Old ones fade towards paper.
+     petal*=.78+.30*tone;petal=mix(petal,vec3(dot(petal,vec3(.3,.5,.2)))*vec3(1.12,1.,.86),.34*smoothstep(.22,.0,tone));
+    }
     #endif`)
    .replace('#include <begin_vertex>','#include <begin_vertex>\n'+sway)
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec4 leafy;varying vec3 petal;')

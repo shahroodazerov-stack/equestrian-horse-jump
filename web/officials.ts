@@ -14,7 +14,7 @@ export function jury(g:T.Group){
 
 export function official(desk:T.Group,i:number,angle:number,width=1.61,screenSpacing=1){
   const ink=0x17202c,linen=0xe4e8e8
-  attend(desk,V(0,-.40,-.30),angle,{who:[1,11,13,8,10][i]??1,phase:i*1.37+.2,shade:.9})
+  attend(desk,V(0,-.40,-.30),angle,{who:[2,33,34,21,15][i]??2,phase:i*1.37+.2,shade:.9})
   box(desk,ink,0,.073,-.47,.48,.58,.074)
   box(desk,0x6f7b83,0,.32,.178,width,.071,.51)
   box(desk,0xc6d1d6,0,.367,.174,width,.031,.52)

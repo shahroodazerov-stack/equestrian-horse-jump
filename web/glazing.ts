@@ -70,8 +70,11 @@ function glass(sky:Record<string,T.IUniform>|undefined,night:boolean,indoor:bool
     float top=.74-floor_;
     if(b.y<top&&h1(k+15.)<.7)room=mix(room,mix(vec3(.55,.53,.49),vec3(.12,.075,.045),step(.4,h1(k+16.)))*(inside*.6+exp(-zt*.55)*outside*.17)*.3183,soft(top-b.y,.02)*soft(b.y-top+.3,.02));
     // Blinds drawn to the heights people left them at.
-    float drop=h1(k+17.)<.42?.12+.75*h1(k+18.):0.,blind=soft(pane.y/pane.w-1.+drop,.004);
-    vec3 cloth=mix(vec3(.62,.59,.52),vec3(.50,.52,.53),h1(k+19.))*(outside*.42+inside*.35)*.3183*(.90+.10*sin(pane.y*260.)*smoothstep(.012,.003,fwidth(pane.y)));
+    // A wide window has several, each with a gap beside it and a dark hem.
+    float part=max(1.,floor(pane.z/1.25+.5)),slat=floor(pane.x/pane.z*part),own=k+slat*2.3,across=fract(pane.x/pane.z*part)*pane.z/part;
+    float drop=h1(k+17.)<.42&&h1(own+17.)<.7?.10+.62*h1(k+18.)+.16*h1(own+18.):0.,rise=pane.y/pane.w-1.+drop,blind=soft(rise,.004)*soft(min(across,pane.z/part-across)-.018,.003);
+    vec3 cloth=mix(vec3(.62,.59,.52),vec3(.50,.52,.53),h1(k+19.))*(outside*.30+inside*.35)*.3183*(.90+.10*sin(pane.y*260.)*smoothstep(.012,.003,fwidth(pane.y)));
+    cloth*=(1.-.5*soft(.026-rise*pane.w,.003))*(.78+.22*smoothstep(0.,.5,rise*pane.w));
     float side=h1(k+20.)<.35?1.:0.,folds=.8+.2*sin(pane.x*46.+2.*sin(pane.x*9.)),cur=side*soft(max(.13-pane.x/pane.z,pane.x/pane.z-.87),.004);
     room=mix(room,cloth,blind*.94);room=mix(room,vec3(.42,.38,.33)*folds*(outside*.35+inside*.3)*.3183,cur*(1.-blind));
     #endif

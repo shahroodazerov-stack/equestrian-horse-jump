@@ -8,7 +8,8 @@ folded into cards, the ferns and clay pots are scans. Everything shares one
 sheet. OUT receives flora.webp, meadow.webp and flora.glb, each kind at two or three levels.
 
 COLOR_0 holds openness to the sky, petal or not, which of the two dyes of
-a bed a bloom takes, and how freely the wind moves it.
+a bed a bloom takes with its tone within that half, and how freely the wind
+moves it.
 """
 import json, struct, sys
 import numpy as np
@@ -95,17 +96,21 @@ class Bed:
         uv = (a + d * (t[:, None, None] * L) + e * (u[None, :, None] * w)) * 2 / SIZE; q = p @ turn(yaw).T + at
         self.grid(q, uv, sway=sway); return q
 
-    def bloom(self, at, size, tilt, yaw, dye, foot):
-        c, r = HEADS[self.r.integers(2)]; c = np.array(c, float); m = 9 if self.near else 6; h = np.arange(m) / m * tau + self.r.uniform(0, tau); rings = [.33, .72, 1.] if self.near else [1.]; R = turn(yaw, tilt); bend = self.r.uniform(-.12, .22)
-        v, n, uv = [[0, .04 * size, 0]], [[0, 1, 0]], [c]
-        for q in rings:
-            grow = 1.04 if self.near else 1.12
-            for g in h: v.append([np.cos(g) * q * size, size * (.10 * q + bend * q * q), np.sin(g) * q * size]); n.append([-.35 * q * np.cos(g), 1, -.35 * q * np.sin(g)]); uv.append(c + r * grow * q * np.array([np.cos(g), np.sin(g)]))
+    def bloom(self, at, size, tilt, yaw, dye, foot, trumpet=False, stem=True):
+        """An open daisy, or a petunia: the petals alone, joined into a funnel."""
+        c, r = HEADS[self.r.integers(2)]; c = np.array(c, float); m = 8 if self.near else 6; h = np.arange(m) / m * tau + self.r.uniform(0, tau); R = turn(yaw, tilt); bend = self.r.uniform(-.14, .24)
+        rings = ([.16, .62, 1.] if trumpet else [.5, 1.]) if self.near else [1.]; grow = 1.04 if self.near else 1.12
+        v, n, uv = [[0, -.42 * size if trumpet else .04 * size, 0]], [[0, 1, 0]], [c + [r * .46, 0] if trumpet else c]
+        for j, q in enumerate(rings):
+            for i, g in enumerate(h):
+                frill = (.10 * (-1) ** i * q ** 3 + self.r.uniform(-.05, .05)) if trumpet else 0; up = (-.34 * (1 - q) ** 1.6 + .10 * q if trumpet else .10 * q + bend * q * q) + frill; k = .46 + .50 * q if trumpet else q * grow
+                v.append([np.cos(g) * q * size, size * up, np.sin(g) * q * size]); lean = -.8 * (1 - q) - .12 if trumpet else -.35 * q; n.append([lean * np.cos(g), 1, lean * np.sin(g)]); uv.append(c + r * k * np.array([np.cos(g), np.sin(g)]))
         f = [[0, 1 + (i + 1) % m, 1 + i] for i in range(m)]
         for j in range(len(rings) - 1):
             for i in range(m): a, b = 1 + j * m + i, 1 + j * m + (i + 1) % m; f += [[a, b, a + m], [b, b + m, a + m]]
-        self.put(np.array(v) @ R.T + at, np.array(n) @ R.T, np.array(uv) * 2 / SIZE, np.array(f), 1., dye, .9)
-        if self.near:
+        # No two flowers have quite the same tone.
+        self.put(np.array(v) @ R.T + at, np.array(n) @ R.T, np.array(uv) * 2 / SIZE, np.array(f), 1., .5 * dye + self.r.uniform(.01, .47), .9)
+        if self.near and stem:
             a, b, w = STEMS[self.r.integers(2)]; a, b = np.array(a, float), np.array(b, float); d = unit(b - a); e = np.array([-d[1], d[0]]); s = np.linspace(0, 1, 3); mid = (np.array(foot) + at) / 2 + [0, .12 * abs(at[1] - foot[1]), 0]; line = np.outer((1 - s) ** 2, foot) + np.outer(2 * s * (1 - s), mid) + np.outer(s * s, at)
             th = np.linspace(0, tau, 4); v = line[:, None] + .0032 * np.stack([np.cos(th), 0 * th, np.sin(th)], -1)[None]; uv = a + (b - a) * (.08 + .84 * s[:, None, None]) + e * (np.linspace(-.7, .7, 4)[None, :, None] * w); self.grid(v, uv * 2 / SIZE, sway=.5)
 
@@ -117,7 +122,7 @@ class Bed:
         a = 30 if self.near else 14; b = 8 if self.near else 3; th = np.linspace(0, tau, a + 1); s = np.linspace(0, 1, b); q = s[:, None] * rad; x, z = q * np.cos(th), q * np.sin(th)
         h = y + high * (1 - s[:, None] ** 3) + .016 * np.sin(9 * x + 4 * z) * np.sin(7 * z - 3 * x) * (1 - s[:, None]) * (rad > .5); X, Y, W = CELL['soil']; uv = np.stack([X + 256 + x / rad * 235, Y + 256 + z / rad * 235], -1) / SIZE; self.grid(np.stack([x, h, z], -1)[:, ::-1], uv[:, ::-1])
 
-    def plants(self, count, rad, ground, size, heads, inner=0., lift=.0):
+    def plants(self, count, rad, ground, size, heads, inner=0., trumpet=0.):
         """Rosettes spread evenly, their blooms standing over the leaves."""
         G = tau * .381966; spots = [(np.sqrt(inner ** 2 + (1 - inner ** 2) * (i + .5) / count) * rad, i * G + self.r.uniform(-.2, .2)) for i in range(count)]
         n = 12 if self.near else 6
@@ -127,9 +132,10 @@ class Bed:
                 o = j / n; self.leaf(at + [0, .01, 0], j * G + self.r.uniform(-.3, .3), s * self.r.uniform(.8, 1.15) * (1 if self.near else 1.12), .35 + 1.0 * o, .5 + .9 * self.r.uniform(.5, 1), .25)
         r2 = np.random.default_rng(len(spots) + heads)
         for i in range(heads):
-            q = np.sqrt(inner ** 2 * .8 + (1 - inner ** 2 * .8) * (i + r2.uniform()) / heads) * rad * 1.05; a = i * G + r2.uniform(-.3, .3); y = ground(min(q, rad)) + size * r2.uniform(.36, .68) - .25 * size * (q / rad) ** 4; o = np.array([q * np.cos(a), y, q * np.sin(a)]); b = o * [.88, 0, .88] + [0, ground(min(q, rad)), 0]
+            q = np.sqrt(inner ** 2 * .8 + (1 - inner ** 2 * .8) * (i + r2.uniform()) / heads) * rad * 1.05; a = i * G + r2.uniform(-.3, .3); y = ground(min(q, rad)) + size * r2.uniform(.34, .66) - .25 * size * (q / rad) ** 4; o = np.array([q * np.cos(a), y, q * np.sin(a)]); b = o * [.88, 0, .88] + [0, ground(min(q, rad)), 0]
             yaw = np.pi / 2 - a + r2.uniform(-.7, .7); drift = np.sin(3.1 * o[0] / rad + 1.3) + np.sin(2.7 * o[2] / rad + .4) + .5 * np.sin(5 * o[0] / rad - 4 * o[2] / rad)
-            self.bloom(o, size * .205 * r2.uniform(.8, 1.12), .10 + .75 * (q / rad) ** 3 + r2.uniform(0, .3), yaw, float(drift + r2.uniform(-.5, .5) > .35), b)
+            other = drift + r2.uniform(-.5, .5) > .35; funnel = r2.uniform() < (trumpet if not other else trumpet ** 3)
+            self.bloom(o, size * (.128 if funnel else .118) * r2.uniform(.68, 1.18), .10 + .75 * (q / rad) ** 3 + r2.uniform(0, .55) ** 1.5, yaw, float(other), b, funnel, i % 4 == 0)
 
     def done(self, shade=None):
         import trimesh
@@ -163,18 +169,18 @@ def build(kind, level):
     if kind < 3:
         g = lambda r: .20 * (1 - (r / 1.16) ** 3) - .012
         b.earth(1.10, -.016, .2)
-        b.plants(f(64, 38), 1.06, g, .33, f(300, 190), inner=[.36, .3, .33][kind])
+        b.plants(f(64, 38), 1.06, g, .33, f(700, 420), inner=[.36, .3, .33][kind], trumpet=[.97, 0, .7][kind])
         if kind == 0: b.scan('fern_02', f('b', 'a'), (0, .15, 0), f(1.55, 2.4), .4, sway=.6); b.scan('fern_02', f('c', 'd'), (.05, .24, -.04), f(1.25, 1.7), 2.3, sway=.6)
         if kind == 1:
             for i in range(3): b.scan('fern_02', f('bcb'[i], 'ada'[i]), (.27 * np.cos(i * 2.1), .14, .27 * np.sin(i * 2.1)), f(1.15, 1.75), i * 2.1 + .5, sway=.6)
         if kind == 2: b.scan('calathea_orbifolia_01', 'a', (0, .13, 0), 1.75, .8, f(2400, 700), .45); b.scan('fern_02', f('c', 'd'), (.1, .12, .1), f(1.1, 1.6), 1., sway=.6)
     if kind == 3:
-        b.scan('potted_plant_02', 'pot', (0, -.004, 0), .96, 0, f(1100, 260)); b.earth(.205, .262, .01); b.plants(f(6, 4), .15, lambda r: .268, .22, f(17, 13))
+        b.scan('potted_plant_02', 'pot', (0, -.004, 0), .96, 0, f(1100, 260)); b.earth(.205, .262, .01); b.plants(f(6, 4), .15, lambda r: .268, .22, f(38, 28), trumpet=1)
     if kind == 4:
-        b.scan('potted_plant_01', 'pot', (0, -.002, 0), .82, 0, f(1300, 300)); b.earth(.155, .385, .01); b.plants(f(5, 4), .13, lambda r: .39, .20, f(10, 8)); b.scan('fern_02', 'a', (0, .39, 0), 1.15, .7, sway=.6)
+        b.scan('potted_plant_01', 'pot', (0, -.002, 0), .82, 0, f(1300, 300)); b.earth(.155, .385, .01); b.plants(f(5, 4), .13, lambda r: .39, .20, f(26, 19), trumpet=1); b.scan('fern_02', 'a', (0, .39, 0), 1.15, .7, sway=.6)
     if kind == 5:  # a drift of flowers edged with field stones, for the open country
         g = lambda r: .12 * (1 - (r / .55) ** 3) - .02
-        b.earth(.55, -.05, .13); b.plants(f(17, 10), .44, g, .24, f(74, 44)); b.scan('fern_02', 'a', (0, .08, 0), 1.1, .7, sway=.6)
+        b.earth(.55, -.05, .13); b.plants(f(17, 10), .44, g, .24, f(170, 104), trumpet=.8); b.scan('fern_02', 'a', (0, .08, 0), 1.1, .7, sway=.6)
         for i in range(11):
             a = i / 11 * tau + b.r.uniform(-.1, .1); b.scan('rock_moss_set_01', f'rock0{1 + i % 6}', (.55 * np.cos(a), -.03, .55 * np.sin(a)), b.r.uniform(.055, .085), b.r.uniform(0, tau), f(170, 26))
     if kind in (6, 7, 8, 9):  # green tufts, dry tufts, tall seeding grass, and dandelions in the green
