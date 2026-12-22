@@ -85,7 +85,11 @@ export function hide(mount:number,low:boolean){
      if(shown>0.){
       vec3 lay=normalize(restLay);
       // Follow each hair for a centimetre through the noise, without gaps.
-      vec2 flat_=(R.xy+vec2(.68,-.58)*R.z)*6.8,way=normalize(lay.xy+vec2(.68,-.58)*lay.z+1e-5);
+      // The body is unrolled towards its midline, forwards at the quarters,
+      // back at the breast and down from the topline, so that no part of
+      // it stands edge-on to the pattern.
+      vec2 roll=vec2(mix(.75,-.75,smoothstep(-.45,.75,R.x)),mix(.45,-.65,smoothstep(.75,1.15,R.y)))*sign(R.z)+vec2(.13,.09);
+      vec2 flat_=(R.xy+roll*R.z)*6.8,way=normalize(lay.xy+roll*lay.z+1e-5);
       float hair=0.;
       for(int k=-4;k<=4;k++){
        float at=float(k),w=1.-abs(at)*.17;

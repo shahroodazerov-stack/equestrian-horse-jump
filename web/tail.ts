@@ -24,7 +24,9 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
  // A subpixel opaque lock leaves disconnected black dots at the
  // end of a sweep. Transfer the final segments to the same pass as
  // the guard hairs. Keep adjoining sections coincident at the join.
- const fadeStart=low?10:16
+ const fadeStart=low?10:17
+ // Sections crowd towards the dock, where the hair turns over.
+ const along=(j:number)=>(j/n)**(low?1.15:1.3),fine=4*n
  const uv:number[]=[],filament:number[]=[],shell:number[]=[]
  const locks=Array.from({length:count},(_,i)=>{
   const phi=i*2.39996323,dist=Math.sqrt(i/count),outer=i>count*outerFrom
@@ -48,11 +50,10 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
   for(let j=0;j<=n;j++)for(let side=0;side<3;side++){
    const k=3*(i*(n+1)+j),a=k+side,b=k+(side+1)%3
    if(j)(i<solidCount&&j<=fadeStart?indices:shell).push(a-3,a,b,b,b-3,a-3)
-   const c=blend*(.66+.52*j/n+.1*Math.sin(8*j/n+phi))*(side===1?.94:1)
+   const f=along(j),c=blend*(.66+.52*f+.1*Math.sin(8*f+phi))*(side===1?.94:1)
    // Sun-bleached guard hairs are palest at the ends and outside the plume.
    // Selene has a darker dock. Pale cover hairs run down the sides
    // of the tail and pick up the sun much sooner than the undercoat.
-   const f=j/n
    const bleach=silver?(.10+.34*dist+.16*f+.29*f*dist+.08*Math.cos(3*phi+2*f))
      : .19*(.24+.76*dist)*f**1.9
    hair.copy(tint).lerp(sun,bleach)
@@ -64,26 +65,21 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
    const tone=(c+scatter*(.98-c)*.68)*(low?(outer?1.26:1):1.33)
    const red=tone*hair.r*(1+.02*scatter),green=tone*hair.g*(1+.01*scatter),blue=tone*hair.b*(1-.02*scatter)
    colors.push(red,green,blue)
-   uv.push(.93*dist+.016*side,.98*j/n)
+   uv.push(.93*dist+.016*side,.98*f)
    // On the three faces of the outer locks, the cross section spans
    // half, half and all of a feathered fibre strip. Vary the starting
    // face and shear the grain slightly along each lock.
    const face=(side+i)%3
    filament.push(.37*i+(low?outer?.10:.17:outer?.075:.11)*(face===1?.5+.047*Math.sin(13*f+phi):.5*face)*(face===2?1.9:1),.06+.94*f)
-   const opacity=(low?.39+.195*(1-dist):.304+.22*(1-dist))*(1-.32*(j/n)**3)
-   const end=clip((j-fadeStart)/(n-fadeStart))
-   // The two sides of a lock overlap. Begin with dense coverage,
-   // then let the background show between separated ends.
-   const alpha=outer?opacity*(silver?1+.58*dist:1):.98*(1-end**1.12)
   }
   // The rest length and taper are fixed, including the small amount
   // of extrapolation at the tip of a long lock.
   const sections=Array.from({length:n+1},(_,j)=>{
-   const f=j/n,end=clip((f-.642)/.358),split=end*end*(3-2*end)
-   const h=f*reach-cut*split,s=h*n,index=Math.min(n-1,Math.floor(s))
+   const f=along(j),end=clip((f-.642)/.358),split=end*end*(3-2*end)
+   const h=f*reach-cut*split,s=h*fine,index=Math.min(fine-1,Math.floor(s))
    const feather=clip((j-fadeStart)/(n-fadeStart))
    const core=low && dist<.48 ? 1+.25*Math.sin(Math.PI*f) : 1
-   const r=core*(1-.31*dist*f*f)*width*(.7+.3*clip(h*5))*Math.pow(1-f,.39+.34*dist**3)
+   const r=core*(1-.31*dist*f*f)*width*(.7+.3*clip(h*5))*(j<3?[.1,.5,.8][j]:1)*Math.pow(1-f,.39+.34*dist**3)
    // Keep the base tight. The longer undercoat carries the volume
    // through the lower bend while finer cover hairs escape at the edge.
    const volume=1+(.31+.32*Number(!outer))*Math.sin(f*2.66)*clip(6*f)
@@ -96,11 +92,13 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
     (outer?.53:.36)*clip((f-.41)*3.6):1
    // These profile terms depend on the groom, never the gait.
    const joint=clip(1-h/.218),crown=joint*joint*(3-2*joint)
-   const spread=.41+.43*clip(h*5.3)+.17*f*f+.31*crown
+   const spread=.41+.43*clip(h*5.3)+.17*f*f-.04*crown
    const flare=clip((h-.40)/.47),sprayGain=flare*flare*(3-2*flare)*dist
    const edgeGain=dist*dist*clip((h-.21)*2.3)
-   return {f,h,crown,spread,sprayGain,edgeGain,
-    loftWave:Math.sin(2.65*f),puffWave:Math.sin(2.18*f),index,a:s-index,r:r*skirt*volume*(1-.32*split)*(i<solidCount?1+.94*feather**2:low?1.18+.22*f:1.71+.44*f),frame:Math.min(n,Math.round(s)),
+   // How far this section still lies along the rump.
+   const lie=clip(1-h/.13)**2
+   return {f,h,lie,crown,spread,sprayGain,edgeGain,
+    loftWave:Math.sin(2.65*f),puffWave:Math.sin(2.18*f),index,a:s-index,r:r*skirt*volume*(1-.32*split)*(i<solidCount?1+.94*feather**2:low?1.18+.22*f:1.71+.44*f),frame:Math.min(fine,Math.round(s)),
     curlX:crimp*Math.cos(angle),curlZ:crimp*Math.sin(angle)}
   })
   return {offsets,group,dist,sections,x:radius*Math.cos(phi),z:radius*Math.sin(phi),wave:random()*6.28}
@@ -129,11 +127,22 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
  // A small family of curves keeps adjacent locks together. Recompute
  // them analytically so a seek never needs the previous frame.
  const bundles=[0,-.55,-.93,-.36,.28,.97,.62].map(lag=>({
-  lag,guide:Array.from({length:n+1},()=>V())
+  lag,guide:Array.from({length:n+1},()=>V()),line:Array.from({length:fine+1},()=>V())
  }))
- const guide=bundles[0].guide
+ const guide=bundles[0].line
  const frames=guide.map(()=>({normal:V(),binormal:V(),fan:0,drift:0,burst:0}))
- const tangent=V(),axis=V(),edge=V(),run=V()
+ const tangent=V(),axis=V(),edge=V(),run=V(),m0=V(),m1=V()
+ // A smooth curve through the links, so the hair never shows a corner.
+ function smooth(g:T.Vector3[],line:T.Vector3[]){
+  for(let j=0;j<n;j++){
+   m0.subVectors(g[j+1],g[Math.max(0,j-1)]).multiplyScalar(j?.5:1);m1.subVectors(g[Math.min(n,j+2)],g[j]).multiplyScalar(j<n-1?.5:1)
+   for(let i=0;i<4;i++){
+    const a=i/4,b=a*a,c=b*a
+    line[4*j+i].copy(g[j]).multiplyScalar(2*c-3*b+1).addScaledVector(m0,c-2*b+a).addScaledVector(g[j+1],3*b-2*c).addScaledVector(m1,c-b)
+   }
+  }
+  line[fine].copy(g[n])
+ }
  function set(t:number,speed:number,phase:number,k:number,bend:number,seek:number,receive:number,touch=Infinity,lead=1,backPitch=0,dock=V(),flight=0,prepare=0,gathering=false){
   const drive=clip(speed/8),wind=.53*drive+.41*k,beat=drive*(1-k)
   const waveAt=(delay:number)=>Math.sin(phase-delay)*(1-seek)+Math.sin(receive-delay)*seek
@@ -198,7 +207,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
   // The muscular dock leads the flick. The dense hair next to it
   // carries less lift than the tips as the quarters roll down.
   const weight=.50*kick*ramp((touch+.125)/.16)
-  for(const {guide:path,lag} of bundles){
+  for(const {guide:path,line,lag} of bundles){
    const drag=Math.max(0,lag)*hang
    let yaw=0,pitch=0
    for(let j=1;j<=n;j++){
@@ -250,13 +259,14 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
       across*Math.cos(side)-down*Math.sin(side))
       .multiplyScalar(1.358/n).add(path[j-1])
    }
+   smooth(path,line)
   }
   // Sweep each actual lock around the curved guide. The cross-section
   // must rotate through the crest of the flick or the fan turns edge-on.
   // The lateral axis stays well defined even when the hair hangs vertically.
-  for(let j=0;j<=n;j++){
-   const a=frames[j],f=j/n,age=touch-.22*f
-   tangent.subVectors(guide[Math.min(j+1,n)],guide[Math.max(0,j-1)]).normalize()
+  for(let j=0;j<=fine;j++){
+   const a=frames[j],f=j/fine,age=touch-.22*f
+   tangent.subVectors(guide[Math.min(j+1,fine)],guide[Math.max(0,j-1)]).normalize()
    a.normal.set(-tangent.y,tangent.x,0).normalize()
    a.binormal.crossVectors(tangent,a.normal)
    // Successive groups of locks ride the pressure wave at slightly
@@ -274,11 +284,11 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
    const lock=locks[i]
    const {x,z,sections,dist,wave,group,offsets}=lock
    const liftBias=2.16*Math.sin(wave*6.4),sideBias=Math.sin(wave*7)
-   const outside=dist**3,lag=.15+.68*dist**2,path=bundles[group].guide
+   const outside=dist**3,lag=.15+.68*dist**2,path=bundles[group].line
    for(let j=0;j<=n;j++){
     // Shorter hairs finish earlier along the same bend. Scaling
     // a whole curve about the dock pulled its inside apart in a flick.
-    const {f,h,index:section,a,r,frame,curlX,curlZ,crown,spread,sprayGain,edgeGain,loftWave,puffWave}=sections[j]
+    const {f,h,lie,index:section,a,r,frame,curlX,curlZ,crown,spread,sprayGain,edgeGain,loftWave,puffWave}=sections[j]
     axis.lerpVectors(guide[section],guide[section+1],a)
     edge.lerpVectors(path[section],path[section+1],a)
     axis.lerp(edge,lag)
@@ -310,18 +320,18 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
     const q=x*spread*(.69+.16*f+.15*loft+.24*crown)+twist+waveLift+curlX+wisp+plumeLift
     const w=z*(spread+fibre)+.47*tuft+1.3*twist+drift*dist+curlZ+.53*wisp+spray*sideBias+
      (.53*fan*dist+.041*fibre)*Math.cos(wave-2.6*h)
-    // Anchor the first section to the sloping rump. A circular
-    // section perpendicular to the swinging guide leaves some
-    // guard hairs starting in midair when the dock points down.
-    const root=DX+.013+1.19*Math.max(0,-q)+2.85*w*w+6*q*q
-    const ax=dock.x+(j===0?root:DX+axis.x+q*u.x+w*b.x)
-    const by=dock.y+DY+(j===0?-q:axis.y+q*u.y+w*b.y)
+    // The roots sit along a narrow dock on the sloping rump, narrowest at
+    // its head. From there each lock leaves the skin over a hand's breadth.
+    const q0=(x<0?.42:.95)*x*.80,w0=z*.50*(1-.62*clip(-x*16))
+    const rump=DX+.013+1.19*Math.max(0,-q0)+2.85*w0*w0+6*q0*q0-.10*h
+    const ax=dock.x+(rump-1.30*h)*lie+(DX+axis.x+q*u.x+w*b.x)*(1-lie)
+    const by=dock.y+DY+(-q0-.45*h)*lie+(axis.y+q*u.y+w*b.y)*(1-lie)
     // Keep the upper locks between the hocks as they trail behind
     // the saddle. Release the fan towards the tips and on landing.
     // The launch weight k must not be shadowed by the section
     // index. Fade from zero at the anchor before drawing the locks in.
     const trail=clip((k-.03)*2.4)*clip(h*5.5)*clip((.79-h)*4.3)
-    const across=j===0?w:axis.z+q*u.z+w*b.z
+    const across=w0*lie+(axis.z+q*u.z+w*b.z)*(1-lie)
     const free=dock.z+across+(trail?trail*(.016*Math.tanh(axis.z/.016)-axis.z-.24*(across-axis.z)):0)
     const c=constrain(ax,by,free,r)
     const plump=1.6/Math.max(.02,Math.hypot(q,w))*Math.min(1,.35+dist)

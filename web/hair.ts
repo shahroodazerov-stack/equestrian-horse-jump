@@ -58,7 +58,10 @@ export function hairMaterial(o:Options){
    // Hold the coverage as the strands shrink below a pixel, and let them
    // merge into one soft sheen in place of a glitter of separate hairs.
    float lod=clamp(log2(max(length(dFdx(lockAt)*vec2(1.,.4)),length(dFdy(lockAt)*vec2(1.,.4)))*512.),0.,6.),merge=smoothstep(1.2,3.6,lod);
-   ${o.fine?`{
+   ${o.own?`{
+    // Near the dock single hairs come out of the coat.
+    float a=st.g*(1.+.22*lod)+merge*.5*smoothstep(0.,.12,st.g);if(a<coverAt+(.52-.30*merge)*smoothstep(.118,.062,lockAt.y))discard;
+   }`:o.fine?`{
     // Hairs thinner than a pixel cover their share of it.
     float a=st.g+.05*lod,e=max(fwidth(a),.05);a=clamp((a-coverAt)/e+.5,0.,1.);a=mix(a,st.g,.8*smoothstep(1.,3.,lod));a*=smoothstep(1.,.86,lockAt.y)*.25+.75;
     if(a<.03)discard;diffuseColor.a=a;
