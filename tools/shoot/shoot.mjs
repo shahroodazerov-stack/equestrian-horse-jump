@@ -3,7 +3,7 @@
 // Site 10 is the dressage court and 11 the cross-country field. Add
 // eye=ahead,up,side,ahead,up,side,fov for a free camera around the horse,
 // world=x,y,z,x,y,z,fov for a fixed one, or gate=n,ahead,up,side,fov to look
-// at jump n (aim at half its height). LOOK=contrast,colour,exposure.
+// at jump n (aim at half its height). near=n,metres rides on to jump n. LOOK=contrast,colour,exposure.
 import {chromium} from 'playwright'
 import {mkdirSync,writeFileSync} from 'node:fs'
 const [out='shots',...views]=process.argv.slice(2)
@@ -39,7 +39,7 @@ try{
   const trace=await (await fetch('/tests/traces/xc.json')).json();trace.c=xc
   let field
   let key='',run=arena
-  window.shoot=async({site,tick,cam,night,mount,eye})=>{
+  window.shoot=async({site,tick,cam,night,mount,eye,near})=>{
    const next=[site,night,mount].join()
    const t0=performance.now()
    if(next!==key){
@@ -53,6 +53,11 @@ try{
    await new Promise(requestAnimationFrame)
    run.seek(tick)
    const s=run.s
+   // Ride on until this many metres are left to a numbered jump.
+   if(near){
+    const g=run.course.g[near[0]]
+    while((g.p[0]-s[1])**2+(g.p[1]-s[2])**2>near[1]**2&&s[0]<120000)run.seek(s[0]+20)
+   }
    if(look?.[2])view.scene.userData.exposure*=look[2]/(view.scene.userData.rated??1),view.scene.userData.rated=look[2]
    view.reset();view.land.clear();run.restoreFooting(view.land.footing.stepAt)
    view.land.board(s[26].toFixed(2),String(run.score),'GRE  124  ELENA VARDIS',run===court?'HALT AT X':'NEXT   '+s[24])
@@ -84,6 +89,7 @@ try{
    if(q==='night')o.night=true
    else if(q.startsWith('m'))o.mount=Number(q.slice(1))
    else if(q.startsWith('eye='))o.eye={v:q.slice(4).split(',').map(Number)}
+   else if(q.startsWith('near='))o.near=q.slice(5).split(',').map(Number)
    else if(q.startsWith('gate='))o.eye={gate:true,v:q.slice(5).split(',').map(Number)}
    else if(q.startsWith('world='))o.eye={world:true,v:q.slice(6).split(',').map(Number)}
   }

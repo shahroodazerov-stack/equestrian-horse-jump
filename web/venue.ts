@@ -2,7 +2,6 @@ import {photographField} from './ground-scan'
 import {castLight} from './mast'
 import {photographed,lightVenue} from './daylit'
 import {fieldPrints} from './field-print'
-import {cuttings} from './brush'
 import {woodland} from './woodland'
 import {airlight,bridgeAir,floodAir} from './airlight'
 import {monitors} from './notice-board'
@@ -64,7 +63,7 @@ import {marquee} from './marquee'
 import {enclosure,perimeter,courtFlags} from './perimeter'
 import {sections,chair} from './batches'
 import {drySoil,fieldPath} from './dryfield'
-import {cypress,fixedFence,markerRise} from './woodwork'
+import {countryJump,skins,markerRise,type Skins} from './country-fence'
 import {water,wet,polePose,fall} from './impacts'
 export {water,wet} from './impacts'
 import {courtSurface,Impression} from './footing'
@@ -598,7 +597,7 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:boolean){
  }
  return {indirect,seating,weather,board:drawBoard,relay}
 }
-export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.Material,enamel?:T.Material,heath?:T.Material,flowers?:T.Material){
+export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,skin?:Skins,enamel?:T.Material){
  const [x,v]=g.p,local=group(sc,x,field(c,x,-v),-v),p=group(local)
  local.userData.fence=true
  local.rotation.y=-Math.atan2(...g.d)
@@ -762,7 +761,7 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.M
   if(k===2)for(let z of [-g.l,0])box(p,white,0,.056,z,width,.053,.132)
  }
  const edge=k===2?waterBanks(local,c,g,low):undefined
- const cloth=k>=3?fixedFence(local,g,low,wood??cypress(low),heath):undefined
+ const cloth=k>=3?countryJump(local,g,low,skin??=skins()):undefined
  const sockets=k===1?sortSockets(p):0
  bake(p,true)
  let range:ReturnType<typeof socketRange>|undefined
@@ -855,10 +854,9 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false,cinematic=false)
  const {sky,updateGround,grove,court,wild}=landscape(sc,c,performanceMode,photo),arena=c.mode===2?undefined:stands(sc,c,performanceMode,cinematic),board=arena?.board??(()=>{})
  if(c.mode===1)rectangle(sc,performanceMode)
  const border=c.mode===0||c.mode===3?borders(sc,c):undefined
- const heath=c.g.some(g=>g.k===5)?cuttings():undefined
- const wood=c.mode===2?cypress(performanceMode):undefined
+ const skin=c.mode===2?skins():undefined
  const enamel=c.mode!==1&&c.g.some(g=>g.k===1)?railFinish():undefined
- const obs=c.mode===1?[]:c.g.map((g,i)=>obstacle(sc,c,g,i,performanceMode,wood,enamel,heath))
+ const obs=c.mode===1?[]:c.g.map((g,i)=>obstacle(sc,c,g,i,performanceMode,skin,enamel))
  if(c.mode===2)obs.forEach((o,i)=>fieldMargin(o.local,c,c.g[i]))
  const planted=flora(sc,performanceMode,border!=='glass'&&border!=='hall')
  const beds={step:(t:number)=>planted?.step(t),select(camera:T.PerspectiveCamera,height:number){planted?.select(camera,height);wild?.select(camera)}}

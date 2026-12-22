@@ -1,0 +1,232 @@
+// Jumps for open country: logs in their bark, dry stone, weathered timber
+// and fir tops packed upright. Every surface is photographed; the outline
+// stays inside the height and spread that the judges measure.
+import * as T from 'three'
+import {terrain,type Gate} from '../content/courses'
+import {rand,clip,mesh} from './mesh'
+import {scan} from './ground-scan'
+import {sow} from './flora'
+const {sin,cos,PI,abs,hypot}=Math
+
+const names=['bark','stone','timber','slab','ends'] as const
+type Skin=typeof names[number]|'earth'
+const sheets=new Map<string,T.Texture>()
+let heights:{data:Uint8ClampedArray,size:number}|undefined,waiting:Promise<void>|undefined
+export const loadCountry=()=>waiting??=Promise.all(names.flatMap(n=>n==='ends'?[n]:[n,n+'-n']).map(async name=>{
+ const t=await new T.TextureLoader().loadAsync('./country/'+name+'.webp')
+ t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8
+ if(!name.endsWith('-n'))t.colorSpace=T.SRGBColorSpace
+ sheets.set(name,t)
+ if(name==='stone-n'){
+  // The height of each stone also moves the wall itself.
+  const size=256,c=document.createElement('canvas');c.width=c.height=size
+  const x=c.getContext('2d',{willReadFrequently:true})!;x.drawImage(t.image as HTMLImageElement,0,0,size,size)
+  heights={data:x.getImageData(0,0,size,size).data,size}
+ }
+})).then(()=>{},e=>{waiting=undefined;throw e})
+
+export type Skins=Record<Skin,T.MeshStandardMaterial>
+export function skins():Skins{
+ const make=(name:Skin,rough:number,depth:number)=>{
+  const map=name==='earth'?scan('trail'):sheets.get(name),relief=name==='earth'?scan('trail-n'):sheets.get(name+'-n')
+  const m=new T.MeshStandardMaterial({name:'Country '+name,map,normalMap:relief??null,roughness:rough,vertexColors:true,side:T.DoubleSide})
+  if(relief)m.onBeforeCompile=s=>{
+   s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_maps>',`
+    vec3 relief=texture2D(normalMap,vNormalMapUv).xyz;vec2 slope=(relief.xy*2.-1.)*${depth.toFixed(2)};
+    normal=normalize(tbn*vec3(slope,1.));
+   `).replace('#include <aomap_fragment>',`
+    float cavity=smoothstep(.02,.75,texture2D(normalMap,vNormalMapUv).z);
+    reflectedLight.directDiffuse*=mix(.55,1.,cavity);reflectedLight.indirectDiffuse*=mix(.30,1.,cavity);reflectedLight.indirectSpecular*=cavity;
+   `).replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.specularColor*=.6;')
+   m.customProgramCacheKey=()=>'country-'+depth
+  }
+  m.customProgramCacheKey=()=>'country-'+(relief?depth:0)
+  return m
+ }
+ return {bark:make('bark',.93,1.5),stone:make('stone',.94,1.5),timber:make('timber',.86,1.4),slab:make('slab',.92,1.2),ends:make('ends',.9,1),earth:make('earth',.96,1.6)}
+}
+export function groundAt(g:Gate,x:number,z:number){
+ return terrain(g.p[0]+x*g.d[1]-z*g.d[0],g.p[1]-x*g.d[0]-z*g.d[1])-terrain(...g.p)
+}
+// The board on the numbered side may stand well uphill of the centre.
+export const markerRise=(g:Gate)=>Math.max(0,groundAt(g,g.w/2+.565,-g.l*.51))
+
+class Sheet{
+ pos:number[]=[];uv:number[]=[];rgb:number[]=[];index:number[]=[]
+ point(x:number,y:number,z:number,u:number,v:number,l:number,warm=1){
+  this.pos.push(x,y,z);this.uv.push(u,v);this.rgb.push(l*warm,l,l/warm);return this.pos.length/3-1
+ }
+ // Rows of points joined into one smooth surface.
+ grid(rows:number,cols:number,at:(i:number,j:number)=>[number,number,number,number,number,number,number?]){
+  const n=this.pos.length/3
+  for(let i=0;i<=rows;i++)for(let j=0;j<=cols;j++)this.point(...at(i,j))
+  for(let i=0;i<rows;i++)for(let j=0;j<cols;j++){
+   const a=n+i*(cols+1)+j,b=a+cols+1
+   this.index.push(a,b,b+1,a,b+1,a+1)
+  }
+ }
+ geometry(){
+  const g=new T.BufferGeometry()
+  g.setAttribute('position',new T.Float32BufferAttribute(this.pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(this.uv,2));g.setAttribute('color',new T.Float32BufferAttribute(this.rgb,3))
+  g.setIndex(this.index);g.computeVertexNormals();return g
+ }
+}
+const bump=(s:number,a:number,b:number)=>.5*sin(3.1*a+s)*cos(2.3*b-s*1.7)+.3*sin(7.7*a-2.1*b+s*2.3)+.2*sin(5.3*b+11*a+s)
+// What stands near the ground is stained by it.
+const soiled=(y:number)=>.62+.38*clip((y+.02)/.30)
+
+export function countryJump(node:T.Group,g:Gate,low:boolean,skin:Skins){
+ const {h,l,k}=g,w=g.w/2,r=rand(33179*g.num+g.alt*1709),at=(x:number,z:number)=>groundAt(g,x,z)
+ const parts={bark:new Sheet,stone:new Sheet,timber:new Sheet,slab:new Sheet,ends:new Sheet,earth:new Sheet}
+ // A log or stake between two points, never quite round or straight.
+ function log(s:Sheet,a:T.Vector3,b:T.Vector3,radius:number,taper:number,tile:number,light=1,wander=.012,cap=true){
+  const n=low?8:Math.max(6,Math.round(a.distanceTo(b)*5)),m=low?9:16,seed=r()*40,U=r(),V=r(),long=a.distanceTo(b)
+  const t=b.clone().sub(a).normalize(),e=new T.Vector3(0,abs(t.y)>.8?0:1,abs(t.y)>.8?1:0).cross(t).normalize(),f=t.clone().cross(e)
+  const turns=Math.max(1,Math.round(2*PI*radius/tile))
+  const place=(q:number,c:number,k=1)=>{
+   const R=(radius*(1-taper*q)*(1+.055*bump(seed,q*long*.9,cos(c)*1.3)+.03*sin(2*c+seed)))*k
+   const p=a.clone().lerp(b,q).addScaledVector(e,R*cos(c)+wander*sin(q*3.4+seed)).addScaledVector(f,R*sin(c)+wander*.8*sin(q*5.1-seed));return p
+  }
+  s.grid(n,m,(i,j)=>{
+   const q=i/n,c=j/m*2*PI,p=place(q,c)
+   // The underside of each log sits in the shadow of the next.
+   const shade=light*(.88+.2*bump(seed+4,q*long*.6,j/m*4))*soiled(p.y-at(p.x,p.z))
+   return [p.x,p.y,p.z,U+turns*j/m,V+q*long/tile,shade]
+  })
+  if(cap)for(const [q,sign] of [[0,-1],[1,1]]){
+   const o=parts.ends,pick=Math.floor(r()*4),cu=.25+.5*(pick%2),cv=.25+.5*(pick>>1),c=a.clone().lerp(b,q).addScaledVector(e,wander*sin(q*3.4+seed)).addScaledVector(f,wander*.8*sin(q*5.1-seed)).addScaledVector(t,sign*.004),n0=o.point(c.x,c.y,c.z,cu,cv,light)
+   for(let j=0;j<=m;j++){const p=place(q,j/m*2*PI,.985),d=j/m*2*PI;o.point(p.x,p.y,p.z,cu+.232*cos(d),cv+.232*sin(d),light*.9)}
+   for(let j=0;j<m;j++)if(sign>0)o.index.push(n0,n0+1+j,n0+2+j);else o.index.push(n0,n0+2+j,n0+1+j)
+  }
+ }
+ // A squared beam with worn arrises. Grain runs along its length.
+ function beam(x0:number,x1:number,y0:number,y1:number,z0:number,z1:number,light=1,lift=0){
+  const n=low?3:12,s=parts.timber,seed=r()*30,U=r(),V=r(),c=Math.min(.022,(y1-y0)*.14),turn=.006*(r()-.5)
+  const ring=[[z1-c,y0],[z1,y0+c],[z1,y1-c],[z1-c,y1],[z0+c,y1],[z0,y1-c],[z0,y0+c],[z0+c,y0],[z1-c,y0]]
+  let v=0
+  for(let j=0;j<8;j++){
+   const [za,ya]=ring[j],[zb,yb]=ring[j+1],len=hypot(zb-za,yb-ya)
+   s.grid(n,1,(i,e)=>{
+    const q=i/n,x=x0+(x1-x0)*q,z=e?zb:za,y=e?yb:ya,wave=.0035*bump(seed,x*1.7,y+z)
+    const Y=y+wave*(y>(y0+y1)/2?1:-1)+turn*(q-.5)+lift*q
+    return [x,Y,z+wave*(z>(z0+z1)/2?1:-1),U+(v+e*len)/1.05,V+x/1.05,light*(.9+.16*bump(seed+2,x*.8,j))*soiled(Y-at(x,z)),1.03]
+   })
+   v+=len
+  }
+  for(const [x,sign] of [[x0,-1],[x1,1]] as const){
+   const o=parts.ends,pick=Math.floor(r()*4),cu=.25+.5*(pick%2),cv=.25+.5*(pick>>1),n0=o.pos.length/3,Y=lift*Number(sign>0),big=Math.max(z1-z0,y1-y0)
+   for(const [z,y] of ring.slice(0,8))o.point(x,y+Y,z,cu+.31*(z-(z0+z1)/2)/big,cv+.31*(y-(y0+y1)/2)/big,light*.72)
+   for(let j=1;j<7;j++)if(sign>0)o.index.push(n0,n0+j+1,n0+j);else o.index.push(n0,n0+j,n0+j+1)
+  }
+ }
+ // A stone with its corners knocked off.
+ function rock(s:Sheet,x:number,y:number,z:number,a:number,b:number,c:number,yaw:number,light:number,sharp=6){
+  const n=low?2:4,seed=r()*60,U=r(),V=r(),cy=cos(yaw),sy=sin(yaw),warm=1+.05*(r()-.35)
+  for(let side=0;side<6;side++)s.grid(n,n,(i,j)=>{
+   const p=2*i/n-1,q=2*j/n-1,sign=side%2?1:-1,axis=side>>1,v=axis===0?[sign,p*sign,q]:axis===1?[q,sign,p*sign]:[p*sign,q,sign]
+   const f=1/Math.pow(v.reduce((t,o)=>t+Math.pow(abs(o),sharp),0),1/sharp)*(1+.055*bump(seed,v[0]*1.3+v[2],v[1]*1.7-v[2]))
+   const X=v[0]*f*a,Y=v[1]*f*b,Z=v[2]*f*c,tu=axis===0?Z:X,tv=axis===1?Z:Y
+   return [x+X*cy-Z*sy,y+Y,z+X*sy+Z*cy,U+tu/.9,V+tv/.9,light*(.9+.1*v[1]*f)*soiled(y+Y-at(x,z)),warm]
+  })
+ }
+ const stones=k===3&&g.num%3===2,sleepers=(k===3&&g.num%3===1)||k===4&&g.num%2===1||k===5&&g.num%2===0
+ if(k===6){
+  // Open earth between boards. The boards mark both judged edges.
+  const nx=low?16:44,nz=low?6:14,seed=r()*30
+  parts.earth.grid(nx,nz,(i,j)=>{
+   const x=-w+g.w*i/nx,z=-l*j/nz,q=2*j/nz-1,damp=.40+.34*q*q
+   return [x,at(x,z)-.315+.05*bump(seed,x*2.3,z*2.9)+.03*q*q,z,x/1.5,z/1.5,damp,1.05]
+  })
+  for(let i=0;i<(low?14:34);i++){
+   const q=r()*r()*.42*(r()<.5?-1:1),x=(r()-.5)*(g.w-.3),z=-l*(.5+q),a=.03+.075*r()*r()
+   rock(parts.slab,x,at(x,z)-.30,z,a,a*.62,a*.8,r()*6,.5+.25*r(),3)
+  }
+  // Follow the slope in short lengths.
+  const n=low?2:4
+  for(let i=0;i<n;i++){
+   const x0=-w+g.w*i/n,x1=-w+g.w*(i+1)/n
+   for(const z of [.068,-l-.068]){
+    const y=at(x0,z),rise=at(x1,z)-y,light=.86+.2*r()
+    beam(x0+.002,x1-.002,y-.15,y+.075,z-.066,z+.066,light,rise)
+    beam(x0+.002,x1-.002,y-.42,y-.155,z-.058,z+.058,light*.62,rise)
+   }
+  }
+  for(const s of [-1,1])for(const [y0,y1,t] of [[-.42,-.15,.6],[-.145,.07,.9]])log(parts.timber,new T.Vector3(s*(w+.055),at(s*w,0)+(y0+y1)/2,.07),new T.Vector3(s*(w+.055),at(s*w,-l)+(y0+y1)/2,-l-.07),(y1-y0)*.42,0,1.05,t,.004)
+ }else{
+  const top=k===5?h-.30:h,low0=Math.min(at(-w,0),at(w,0),at(-w,-l),at(w,-l),0)-.10
+  if(stones){
+   const cope=.085,H=top-cope,tile=1.5,U=r(),V=r(),a=low?26:104,b=low?6:24
+   const lift=(u:number,v:number)=>{
+    if(!heights)return 0
+    const {data,size}=heights,i=((Math.floor(u*size)%size)+size)%size,j=((Math.floor((1-v)*size)%size)+size)%size
+    return data[4*(j*size+i)+2]/255-.6
+   }
+   const wall=(p:(q:number)=>[number,number,number,number],n:number,length:number,shift:number)=>parts.stone.grid(b,n,(i,j)=>{
+    const q=j/n,v=i/b,[x,z,nx,nz]=p(q),y=low0+(H-low0)*v,u=U+shift+q*length/tile,t=V+y/tile
+    const edge=clip(6*q*length)*clip(6*(1-q)*length),d=.042*lift(u,t)*edge-.022*v
+    return [x+nx*d,y,z+nz*d,u,t,1.02*soiled(y-at(x,z)),1]
+   })
+   wall(q=>[-w+g.w*q,0,0,1],a,g.w,0);wall(q=>[w-g.w*q,-l,0,-1],a,g.w,.4)
+   wall(q=>[w,-l*q,1,0],low?2:7,l,.2);wall(q=>[-w,-l+l*q,-1,0],low?2:7,l,.7)
+   for(let x=-w;x<w-.02;){
+    let s=.26+.34*r();if(w-x-s<.2)s=w-x
+    rock(parts.slab,x+s/2,top-cope/2+.004*(r()-.5),-l/2,s/2-.004,cope/2+.006,l/2+.012-.02*r(),.02*(r()-.5),.72+.2*r(),9);x+=s
+   }
+  }else if(sleepers){
+   const n=Math.max(3,Math.round((top-low0)/.25)),s=(top-low0)/n
+   for(let i=0;i<n;i++){
+    // Two lengths to a course, the joint moving from course to course.
+    const y=low0+i*s,j=(i%2?.34:-.41)*w+.2*(r()-.5),last=i===n-1,d=last?0:.012*r()
+    for(const [x0,x1] of [[-w-(last?.03:.01*r()),j-.004],[j+.004,w+(last?.03:.01*r())]])beam(x0,x1,y+.004,y+s-(last?0:.004),-l+d,-d,.78+.36*r())
+   }
+   for(const x of [-w+.24,-.36*w,.36*w,w-.24])for(const z of [.055,-l-.055])log(parts.timber,new T.Vector3(x,at(x,z)-.12,z),new T.Vector3(x+.015*(r()-.5),top-.10-.05*r(),z),.056,.05,1.05,.95,.004)
+  }else{
+   const n=Math.max(2,Math.round((top-low0)/.32)),s=(top-low0)/n,big=s/2
+   for(let i=0;i<n;i++){
+    const y=low0+big+i*s,flip=r()<.5?1:-1,over=()=>.02+.05*r()
+    // Thick end to thin end alternately, each log bedded into the last.
+    log(parts.bark,new T.Vector3(-(w+over())*flip,y,-l/2+.008*(r()-.5)),new T.Vector3((w+over())*flip,y,-l/2+.008*(r()-.5)),Math.min(big*1.045,l*.5),.045,.98,.96+.22*r(),i===n-1?.004:.007)
+   }
+   for(const x of [-w+.26,w-.26,...(g.w>4?[0]:[])])for(const z of [.052,-l-.052])log(parts.bark,new T.Vector3(x,at(x,z)-.12,z),new T.Vector3(x+.02*(r()-.5),top-.14-.06*r(),z),.052,.07,.6,1.05,.006)
+  }
+  if(k===4)for(const [z0,z1] of [[-l*.49,.028],[-l-.028,-l*.51]])beam(-w-.03,w+.03,h-.058,h,z0,z1,1.12)
+  if(k===5){
+   // Fir tops stand in a trough behind the front timber.
+   const n=Math.round(g.w),wide=g.w/n
+   for(let i=0;i<n;i++)sow(node,'brush',new T.Vector3(-w+wide*(i+.5),h,-l/2),(i*7+g.num)%2?PI:0,new T.Vector3(wide*1.02,1,l/.35),['white','white'],.8+.35*r())
+  }
+ }
+ for(const [name,s] of Object.entries(parts) as [Skin,Sheet][])if(s.pos.length){
+  const o=mesh(node,s.geometry(),skin[name]);o.name=['','','','Timber','Bank','Brush','Ditch'][k]+' '+g.num+(g.alt?' • outside':'')+' '+name
+ }
+ return pennants(node,g,low)
+}
+// Woven flags on both uprights, moving in the prevailing wind.
+function pennants(node:T.Group,g:Gate,low:boolean){
+ const w=g.w/2,n=low?4:10,pos:number[]=[],rgb:number[]=[],index:number[]=[]
+ for(const side of [-1,1])for(let j=0;j<=n;j++)for(const v of [-1,1]){
+  const t=j/n
+  pos.push(side*(w+.14+.018+t*.36),1.68+v*.115,0)
+  const c=side>0?[.60,.018,.022]:[.80,.80,.78];rgb.push(...c)
+  if(j<n&&v<0){const a=pos.length/3-1;index.push(a,a+2,a+3,a,a+3,a+1)}
+ }
+ const geo=new T.BufferGeometry(),p=new T.Float32BufferAttribute(pos,3).setUsage(T.DynamicDrawUsage)
+ geo.setAttribute('position',p);geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3));geo.setIndex(index);geo.computeVertexNormals()
+ const o=mesh(node,geo,cloth());o.name='Jump flags '+g.num;o.frustumCulled=true
+ geo.computeBoundingSphere();geo.boundingSphere!.radius+=.2
+ const rest=Float32Array.from(pos),windX=g.d[1]-.51*g.d[0],windZ=-g.d[0]-.51*g.d[1],offset=g.p[0]*.013-g.p[1]*.008
+ let last=NaN
+ return (tick:number)=>{
+  if(tick===last)return
+  last=tick
+  const t=tick/120
+  for(let i=0;i<p.count;i++){
+   const x=rest[3*i],y=rest[3*i+1],a=clip((abs(x)-w-.158)/.36),phase=7.1*t-5.2*a+offset+.31*x
+   const gust=.6+.4*sin(1.1*t+offset),swing=a*(.10*gust+.045*sin(phase)+.02*sin(2.7*phase))
+   p.setXYZ(i,x-Math.sign(x)*a*a*.05*gust+windX*swing*.3,y-a*a*.05*(1.3-gust)+.012*a*sin(phase+.8),windZ*swing)
+  }
+  p.needsUpdate=true;geo.computeVertexNormals()
+ }
+}
+let silk:T.MeshStandardMaterial|undefined
+const cloth=()=>silk??=new T.MeshStandardMaterial({name:'Flag cloth',vertexColors:true,side:T.DoubleSide,roughness:.82})

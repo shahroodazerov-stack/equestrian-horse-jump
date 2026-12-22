@@ -3,7 +3,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 
 // Beds, ferns and planters built from photographs of real plants. Every kind
 // is one instanced mesh near the camera and a lighter one further away.
-const kinds=['bed0','bed1','bed2','pot','urn','patch'] as const
+const kinds=['bed0','bed1','bed2','pot','urn','patch','brush'] as const
 export type Kind=typeof kinds[number]
 type Sown={kind:Kind,at:T.Matrix4,x:number,z:number,main:T.Color,other:T.Color}
 const shapes=new Map<string,T.BufferGeometry>()
@@ -19,11 +19,12 @@ export const dyes=([a,b]:readonly [Petal,Petal])=>[new T.Color(...petals[a]),new
 export const potted:readonly (readonly [Petal,Petal])[]=[['red','pink'],['rose','white'],['red','red'],['pink','white'],['orange','yellow']]
 
 export const sown:Sown[]=[]
-export function sow(o:T.Object3D,kind:Kind,at:T.Vector3,yaw:number,size:number|T.Vector3,colours:readonly [Petal,Petal]){
+export function sow(o:T.Object3D,kind:Kind,at:T.Vector3,yaw:number,size:number|T.Vector3,colours:readonly [Petal,Petal],light=1){
  o.updateWorldMatrix(true,false)
  const s=typeof size==='number'?new T.Vector3(size,size,size):size
  const m=new T.Matrix4().compose(at,new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),yaw),s).premultiply(o.matrixWorld)
  const [main,other]=dyes(colours),e=m.elements
+ if(light!==1){main.multiplyScalar(light/.74);main.b*=1.02}
  sown.push({kind,at:m,x:e[12],z:e[14],main,other})
 }
 // A clay pot beside a jump, a letter or a gate.
@@ -94,8 +95,9 @@ export function flora(sc:T.Scene,low:boolean,wind:boolean){
  const list=sown.splice(0),air={value:new T.Vector3()}
  if(!sheet||!list.length)return undefined
  const map=sheet
- const mat=leafage(map,air)
- const cast=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,map,alphaTest:.4,side:T.DoubleSide})
+ const mat=leafage(map,air),needles=wild&&leafage(wild,air,true)
+ const cut=(map:T.Texture)=>new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,map,alphaTest:.4,side:T.DoubleSide})
+ const cast=cut(map),fine=wild&&cut(wild)
  const beds=kinds.flatMap(kind=>{
   const all=list.filter(p=>p.kind===kind)
   if(!all.length)return []
@@ -103,10 +105,11 @@ export function flora(sc:T.Scene,low:boolean,wind:boolean){
    const g=shapes.get(kind+end)!.clone(),n=all.length
    const main=new T.InstancedBufferAttribute(new Float32Array(3*n),3),other=new T.InstancedBufferAttribute(new Float32Array(3*n),3)
    g.setAttribute('dyeMain',main);g.setAttribute('dyeOther',other)
-   const m=new T.InstancedMesh(g,mat,n);m.count=0;m.name='Planting · '+kind+end;m.frustumCulled=false;m.castShadow=m.receiveShadow=true;m.customDepthMaterial=cast
+   if(kind==='brush')g.setAttribute('season',main)
+   const m=new T.InstancedMesh(g,kind==='brush'&&needles?needles:mat,n);m.count=0;m.name='Planting · '+kind+end;m.frustumCulled=false;m.castShadow=m.receiveShadow=true;m.customDepthMaterial=kind==='brush'?fine:cast
    sc.add(m);return {m,main,other}
   })
-  return [{all,pair,near:new Uint8Array(all.length).fill(2),reach:kind.startsWith('bed')?1.2:kind==='patch'?.6:.35}]
+  return [{all,pair,near:new Uint8Array(all.length).fill(2),reach:kind.startsWith('bed')?1.2:kind==='patch'?.6:kind==='brush'?.8:.35}]
  })
  return {
   select(camera:T.PerspectiveCamera,height:number){
