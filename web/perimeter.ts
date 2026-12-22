@@ -7,6 +7,7 @@ import {daylightAxis} from './mast'
 import {collectingRing} from './collecting-ring'
 import type {Patron} from './terrace'
 import {tribune,footing,type Roof} from './stand-kit'
+import {grandstand,horseshoe,poles as standPoles} from './tribunes'
 import {stairCut,plantedSoil,thatch} from './bank'
 import {photographField} from './ground-scan'
 import {garden} from './park'
@@ -535,7 +536,7 @@ function shadeBoundary(g:T.BufferGeometry,site=0){
  }
 }
 
-export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,guests:Patron[]=[]){
+export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,guests:Patron[]=[],chairs:number[][]=[]){
  walkway(sc,course,sun,low,enclosure)
  const banners=course.circuit?.site===8?standards(sc,low):undefined
  const cloths:Piece[]=[],flags:Piece[]=[],solid=group(sc),land=group(sc),r=rand(903)
@@ -610,8 +611,12 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,gue
   cloths.push({x:-c*w-(d+depth)*s,y:.221,z:s*w-(d+depth)*c,
    turn:turn-3*PI/4,width:depth*Math.SQRT2,phase:r()*6,band:side%2?2:1})
   if(side===2)continue
-  if(stops[course.circuit?.site??0].sides?.[side].open)continue
-  const own=stops[course.circuit?.site??0],kit=own.place?footing(own.sides?.[side].roof as Roof):undefined,crest=kit?.y??6.96,poleZ=kit?.z??-15.62
+  const own=stops[course.circuit?.site??0],built=own.sides?.[side].stand
+  if(own.sides?.[side].open){
+   if(built)grandstand(built,{sc,at:root,w,side,low,night:!!course.night,trim:own.trim,gold:own.gold,seat:own.seat,site:course.circuit!.site,guests,chairs})
+   continue
+  }
+  const kit=built?standPoles[built]:own.place&&!athens?footing(own.sides?.[side].roof as Roof):undefined,crest=kit?.y??6.96,poleZ=kit?.z??-15.62
   if(!grass){
    concourse(root,side,w,room==='glass',low)
    continue
@@ -620,14 +625,20 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,gue
    earth(green,-w-15.7,-40.3,crest,low,grass,false,soil)
    earth(green,-33.7,w+15.7,crest,low,grass,true,soil)
    box(root,shadow,-37,3.44,-13,6.71,6.93,6.7)
-  }else if(own.place)tribune(sc,root,w,own.sides?.[side].roof as Roof,own.trim,own.gold,low,course.circuit!.site,guests)
+  }else if(built==='iron')earth(green,-w-3,w+3,6.96,low,grass,false,soil)
+  else if(built){
+   const m={sc,at:root,w,side,low,night:!!course.night,trim:own.trim,gold:own.gold,seat:own.seat,site:course.circuit!.site,guests,chairs}
+   grandstand(built,m)
+  }else if(own.place&&!athens)tribune(sc,root,w,own.sides?.[side].roof as Roof,own.trim,own.gold,low,course.circuit!.site,guests)
   else earth(green,-w-15.7,w+15.7,crest,low,grass,false,soil)
-  if(!own.place||!own.sides?.[side].roof){
-  box(root,course.circuit?.site?stops[course.circuit.site].trim:0x6db0d8,0,crest+.601,-16.11,own.place?2*Math.floor(w/5.25)*5.25:2*w+29,1.23,.16)
-  box(root,0xa7c9dc,0,crest+1.227,-16.11,own.place?2*Math.floor(w/5.25)*5.25:2*w+29,.08,.166)
-  for(let j=own.place?-w+3:-w-13;j<(own.place?w-2:w+15);j+=6.03)box(root,steel,j,crest+.697,-16.01,.093,1.394,.113)
+  if(room==='cable'&&side===0)horseshoe({sc,at:root,w,side,low,night:!!course.night,trim:own.trim,gold:own.gold,seat:own.seat,site:1,guests,chairs})
+  if(!built&&(!own.place||athens||!own.sides?.[side].roof)){
+  const placed=own.place&&!athens
+  box(root,course.circuit?.site?stops[course.circuit.site].trim:0x6db0d8,0,crest+.601,-16.11,placed?2*Math.floor(w/5.25)*5.25:2*w+29,1.23,.16)
+  box(root,0xa7c9dc,0,crest+1.227,-16.11,placed?2*Math.floor(w/5.25)*5.25:2*w+29,.08,.166)
+  for(let j=placed?-w+3:-w-13;j<(placed?w-2:w+15);j+=6.03)box(root,steel,j,crest+.697,-16.01,.093,1.394,.113)
   }
-  if(side===0&&!own.place)for(const j of [-1,1]){
+  if(side===0&&(!own.place||athens))for(const j of [-1,1]){
    box(root,0x619abf,j*60.23,crest+.623,-15.69,2.18,1.29,.124).rotation.y=-j*PI/4
   }
   if(athens&&side===0){

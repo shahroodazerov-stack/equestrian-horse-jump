@@ -380,7 +380,7 @@ export function estate(sc:T.Scene,name:string,region:Region,sun:T.Vector3,murk:n
   const [x,y,z,h,k]=t.slice(5*i,5*i+5);if(low&&Math.hypot(x,z)>260&&i%2)continue
   plan.push({kind:k===3?'scrub':k===1?'pine':k===2?'palm' as Plant['kind']:region.spires&&r()<region.spires?'cypress':'olive',x,y:y-.12,z,w:h*(k===1?.24:k===2?.3:k===3?.62:.40)*(.85+.35*r()),h,yaw:r()*6.283,tint:.72+r()*.5})
  }
- const stir=landmarks(root,d.marks??[],{sun:axis,murk},sheet,low)
+ const stir=landmarks(root,d.marks??[],{sun:axis,murk},sheet,low,night)
  if(region.surf&&region.parasols)beachClub(root,beach(found.shade,d.half),low,region.parasols,region.hut_??0)
  const wave=forest(root as unknown as T.Scene,plan,region.woods,false,{name:'Trees'})
  return {root,step(s:Float32Array){wave(s[0]);stir(s[0]/120);water?.(s[0]/120)},dispose(){cover.dispose();shade.dispose()}}

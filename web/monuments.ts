@@ -1,0 +1,131 @@
+// Towers, porticos and roofs beside the first arenas, drawn after the real
+// ones at their true size. landmarks.ts sets them on the survey.
+import * as T from 'three'
+import {V,bake,box,canvasTexture,group,rand,rod} from './mesh'
+
+const {PI,sin,cos,min,max,hypot,atan2,floor,sqrt}=Math
+type Paint=(m:T.MeshStandardMaterial)=>T.MeshStandardMaterial
+const shape=(p:number[][],f:number[][],m:T.Material)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p.flat(),3));g.setIndex(f.flat());const flat=g.toNonIndexed();flat.computeVertexNormals();const o=new T.Mesh(flat,m);o.castShadow=o.receiveShadow=true;return o}
+const close=(g:T.Group)=>{bake(g,true,80);for(const o of g.children)if(o instanceof T.Mesh)o.castShadow=o.receiveShadow=true}
+// A clock with stone or painted face, twelve marks and two hands.
+function dial(face:string,ink:string,ring:string){
+ return canvasTexture(256,256,c=>{
+  c.translate(128,128);c.fillStyle=ring;c.beginPath();c.arc(0,0,127,0,7);c.fill();c.fillStyle=face;c.beginPath();c.arc(0,0,112,0,7);c.fill();c.fillStyle=ink
+  for(let i=0;i<60;i++){c.save();c.rotate(i*PI/30);if(i%5)c.fillRect(-1,-106,2,7);else c.fillRect(-4,-106,8,24);c.restore()}
+  for(const [a,l,w] of [[2*PI*(3+22/60)/12,58,11],[2*PI*22/60,88,7]]){c.save();c.rotate(a);c.beginPath();c.moveTo(-w/2,14);c.lineTo(w/2,14);c.lineTo(1.5,-l);c.lineTo(-1.5,-l);c.fill();c.restore()}
+  c.beginPath();c.arc(0,0,9,0,7);c.fill()
+ })
+}
+function clocks(root:T.Object3D,map:T.Texture,r:number,y:number,half:number,night:boolean,sides=4){
+ const m=new T.MeshStandardMaterial({map,roughness:.5,emissive:0xffffff,emissiveMap:map,emissiveIntensity:night?.9:.0})
+ for(let i=0;i<sides;i++){const o=new T.Mesh(new T.CircleGeometry(r,40),m),a=i*PI/2;o.position.set(half*sin(a),y,half*cos(a));o.rotation.y=a;root.add(o)}
+}
+// Aachen. Glazed decks one above the other for the judges, the course
+// designer and the broadcasters, and a clock that the whole ring can read.
+export function judgesTower(root:T.Object3D,night:boolean){
+ const g=group(root),white=0xefeee8,frame=0x4a545a,glass=0x3b5560
+ box(g,0xcfccc2,-4.6,9.4,-3.5,4.2,18.8,5.4);box(g,0xb9b5a9,0,1.6,0,12.6,3.2,11)
+ for(let i=0;i<4;i++){
+  const y=3.4+i*3.6,w=12.6-i*.5,d=11.4-i*.4
+  box(g,white,.6,y,.3,w+1.8,.4,d+2);box(g,glass,.6,y+1.85,.3,w-.5,3.1,d-.4)
+  for(let q=0;q<=8;q++)for(const s of [-1,1]){box(g,frame,.6-w/2+.25+q*(w-.5)/8,y+1.85,.3+s*(d/2-.18),.09,3.1,.1);box(g,frame,.6+s*(w/2-.23),y+1.85,.3-d/2+.2+q*(d-.4)/8,.1,3.1,.09)}
+  box(g,night?0xffe2ae:0x9aa39c,.6,y+3.36,.3,w-1.2,.05,d-1.2)
+  for(const h of [.6,1.1])for(const s of [-1,1]){rod(g,0xc9cdcd,V(.6-w/2-.8,y+h,.3+s*(d/2+.9)),V(.6+w/2+.8,y+h,.3+s*(d/2+.9)),.028,.028,5);rod(g,0xc9cdcd,V(.6+s*(w/2+.8),y+h,.3-d/2-.9),V(.6+s*(w/2+.8),y+h,.3+d/2+.9),.028,.028,5)}
+ }
+ box(g,white,.6,17.95,.3,14.6,.5,13.6);box(g,0x174c44,.6,17.95,.3,14.7,.26,13.7);box(g,white,-4.6,21.6,-3.5,4.8,5.4,5.2);rod(g,0xd9dcdc,V(-4.6,24,-3.5),V(-4.6,33,-3.5),.11,.05,8)
+ close(g);const face=group(root,-4.6,0,-3.5);clocks(face,dial('#f7f6f0','#1b2a2c','#174c44'),2.05,21.7,2.72,night)
+ for(let i=0;i<4;i++)face.children[i].position.x*=2.42/2.72
+}
+// Calgary. Plaster and dark timber, a video board across the shaft, clocks
+// under four gables and a steep green roof.
+export function clockTower(root:T.Object3D,night:boolean){
+ const g=group(root),cream=0xeee5cf,oak=0x54392a,green=0x2f4a3b,stone=0xa79c88
+ box(g,stone,0,2,0,12.4,4,12.4);box(g,cream,0,14.5,0,10.6,25,10.6)
+ for(let i=0;i<4;i++){
+  const f=group(g);f.rotation.y=i*PI/2
+  for(const x of [-5.1,-2.5,0,2.5,5.1])box(f,oak,x,14.5,5.33,.36,25,.14);for(const y of [4.3,8.2,12.4,16.8,21.6,26.8])box(f,oak,0,y,5.35,10.7,.42,.16)
+  for(const [y,h] of [[4.4,3.7],[8.4,3.8],[12.6,4]])for(const s of [-1,1]){const o=box(f,oak,s*3.8,y+h/2,5.32,.26,hypot(2.5,h),.1);o.rotation.z=s*atan2(2.5,h)}
+  for(const y of [10.2,14.6])for(const x of [-1.25,1.25]){box(f,0x2d3b42,x,y,5.37,1.7,2.3,.1);box(f,0xf3eddd,x,y,5.44,.09,2.3,.06);box(f,0xf3eddd,x,y+.2,5.44,1.7,.09,.06)}
+  box(f,0x5a3a28,0,2,6.24,3.4,3.6,.12);box(f,oak,0,4.05,6.3,12.6,.3,.3)
+  // Balcony of flowers below each dial.
+  box(f,oak,0,27.1,5.9,10.4,.24,1.5);for(const h of [.5,1])box(f,oak,0,27.1+h,6.55,10.4,.1,.1);for(let q=0;q<34;q++)box(f,q%3?0xc6313a:0x4a6d30,-5+q*.3,27.75+.16*sin(q*7),6.7,.28,.34,.3)
+  // Gables hold the clocks.
+  const m=(c:number)=>new T.MeshStandardMaterial({color:c,roughness:.8,side:T.DoubleSide})
+  f.add(shape([[-4.7,28.4,5.5],[4.7,28.4,5.5],[4.7,32.4,5.5],[0,38,5.5],[-4.7,32.4,5.5]],[[0,1,2],[0,2,3],[0,3,4]],m(cream)))
+  f.add(shape([[-5.4,31.7,6.3],[0,38.4,6.3],[5.4,31.7,6.3],[-5.4,31.7,0],[0,38.4,0],[5.4,31.7,0]],[[0,1,4],[0,4,3],[1,2,5],[1,5,4]],m(green)))
+  for(const s of [-1,1]){const o=box(f,oak,s*2.7,35,6.2,hypot(5.4,6.7),.42,.22);o.rotation.z=-s*atan2(6.7,5.4)}
+ }
+ g.add(shape([[-3.4,36,-3.4],[3.4,36,-3.4],[3.4,36,3.4],[-3.4,36,3.4],[0,47,0]],[[0,1,4],[1,2,4],[2,3,4],[3,0,4]],new T.MeshStandardMaterial({color:green,roughness:.7,side:T.DoubleSide})))
+ rod(g,0xd9b45c,V(0,46.6,0),V(0,51,0),.12,.04,8);box(g,0xd9b45c,.6,50,0,1.7,.5,.05)
+ // Steel arms carry the board in front of the shaft.
+ for(const y of [18.6,24.4])for(const s of [-1,1]){rod(g,0x2c3133,V(s*4.6,y,5),V(s*7.6,y,7.2),.14,.14,8);box(g,0x2c3133,0,y,7.35,16.4,.24,.24)}
+ close(g);clocks(root,dial('#fbf8ee','#20251f','#2f4a3b'),2.5,31.9,5.62,night)
+}
+// Chelsea. The Doric portico of the Royal Hospital, the colonnade on either
+// side, and the lantern above the octagon.
+export function hospital(root:T.Object3D,paint:Paint){
+ const g=group(root),stone=0xd9ceb4,brick=0x8f4d3a,lead=0x7d8a88,copper=0x7fa08f
+ box(g,brick,0,8,-7,27,16,14);box(g,stone,0,.5,6,26,1,9);for(let i=0;i<4;i++)box(g,stone,0,.2+i*.2,11+(3-i)*.5,24-i*.4,.4,1.2)
+ for(const x of [-9.6,-3.4,3.4,9.6]){rod(g,stone,V(x,1,8),V(x,14.2,8),.98,.8,20);box(g,stone,x,1.3,8,2.4,.6,2.4);box(g,stone,x,14.4,8,2.3,.5,2.3)}
+ box(g,stone,0,15.5,4.6,24.4,1.9,9.6);box(g,stone,0,16.7,4.7,26,.5,10.6)
+ const m=(c:number)=>new T.MeshStandardMaterial({color:c,roughness:.8,side:T.DoubleSide})
+ g.add(shape([[-12.6,16.9,9],[12.6,16.9,9],[0,22.2,9]],[[0,1,2]],m(stone)),shape([[-13.3,16.9,10],[0,22.7,10],[13.3,16.9,10],[-13.3,16.9,-14],[0,22.7,-14],[13.3,16.9,-14]],[[0,1,4],[0,4,3],[1,2,5],[1,5,4]],m(0x6a7076)))
+ for(const s of [-1,1]){const o=box(g,stone,s*6.6,19.7,9.4,hypot(13.2,5.6),.55,1.2);o.rotation.z=-s*atan2(5.7,13.2)}
+ box(g,0x3c2c22,0,4.4,.15,3.4,6.6,.2);for(const x of [-6.5,6.5]){box(g,0x35444a,x,5,.12,2.4,5.6,.2);box(g,stone,x,5,.2,.14,5.6,.1)}
+ // Low colonnade along the hall and the chapel.
+ for(const s of [-1,1]){box(g,stone,s*36,5.6,3.6,46,.9,4.2);box(g,0x6a7076,s*36,6.4,3.4,46.4,.5,4.6);for(let i=0;i<13;i++){rod(g,stone,V(s*(14.5+i*3.6),.3,5.2),V(s*(14.5+i*3.6),5.2,5.2),.34,.28,10)}}
+ // Octagon, drum and lantern.
+ const oct=(r:number,y0:number,y1:number,c:number,r1=r)=>{const o=new T.Mesh(new T.CylinderGeometry(r1,r,y1-y0,8),m(c));o.position.set(0,(y0+y1)/2,-7);o.rotation.y=PI/8;g.add(o)}
+ oct(7.6,16,23.4,brick);oct(8,23.2,24.2,stone);oct(7.4,24.2,29.2,copper,3.9);oct(4,29,30,stone);oct(3.1,30,35.6,stone);oct(3.7,35.4,36.1,stone);oct(3.2,36.1,38.6,lead,1);oct(.7,38.4,40,lead,.5)
+ for(let i=0;i<8;i++){const a=i*PI/4;box(g,0x2f3d42,3.0*sin(a),32.6,-7+3.0*cos(a),1.2,3.6,.3).rotation.y=a;const b=a+PI/8;rod(g,stone,V(3.5*sin(b),30,-7+3.5*cos(b)),V(3.5*sin(b),35.5,-7+3.5*cos(b)),.3,.26,8);box(g,0x35444a,7.1*sin(a),20,-7+7.1*cos(a),2.1,4.2,.3).rotation.y=a}
+ rod(g,0xd6b04e,V(0,39.8,-7),V(0,43,-7),.12,.05,6);const ball=new T.Mesh(new T.SphereGeometry(.55,12,8),m(0xd6b04e));ball.position.set(0,40.6,-7);g.add(ball)
+ close(g);void paint
+}
+// Battersea Power Station across the river: brick, two turbine halls and
+// four fluted white chimneys.
+export function battersea(root:T.Object3D,paint:Paint){
+ const brick=paint(new T.MeshStandardMaterial({color:0x8d5a44,roughness:.9})),white=paint(new T.MeshStandardMaterial({color:0xe9e4d8,roughness:.8})),dark=paint(new T.MeshStandardMaterial({color:0x4a4f52,roughness:.5}))
+ const put=(m:T.Material,x:number,y:number,z:number,w:number,h:number,d:number)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);root.add(o)}
+ put(brick,0,17,0,150,34,90);put(dark,0,36,0,62,6,126);put(brick,0,22,0,60,44,120)
+ for(const s of [-1,1]){put(dark,s*60,33,0,26,9,100);for(let i=0;i<9;i++)put(dark,s*75.3,19,-40+i*10,.6,24,4)}
+ for(let i=0;i<7;i++)put(dark,-24+i*8,25,60.3,3.4,26,.6)
+ for(const x of [-1,1])for(const z of [-1,1]){
+  put(brick,x*52,20,z*52,25,40,25);put(brick,x*52,44,z*52,21,10,21);put(brick,x*52,50,z*52,17,5,17)
+  const g=new T.CylinderGeometry(4.1,4.8,51,24);const p=g.attributes.position;for(let i=0;i<p.count;i++){const a=atan2(p.getZ(i),p.getX(i)),f=1+.02*cos(24*a);p.setX(i,p.getX(i)*f);p.setZ(i,p.getZ(i)*f)}g.computeVertexNormals()
+  const o=new T.Mesh(g,white);o.position.set(x*52,77.5,z*52);root.add(o);const cap=new T.Mesh(new T.CylinderGeometry(4.5,4.3,1.6,24),white);cap.position.set(x*52,102.4,z*52);root.add(cap)
+ }
+}
+// Doha. Two shells of steel rise from the ground outside the stands, lean
+// over the seats and meet above the indoor hall like the halves of a clam.
+export function shells(root:T.Object3D,night:boolean,low:boolean){
+ const near=80,far=-250,tip=-112,N=low?34:80,M=low?8:16,ease=(t:number)=>{const k=max(0,min(1,t));return k*k*(3-2*k)}
+ const inner=(z:number)=>z>-62?47.5+5*ease((z-20)/60):z<tip?0:47.5*sqrt(max(0,1-((-62-z)/(-62-tip))**2)),outer=(z:number)=>{const t=(z-near)/(far-near);return 104*Math.pow(max(0,sin(PI*(.17+.83*t))),.62)}
+ const high=(z:number)=>z>tip?13+23*ease((near-z)/(near-tip)):36-25*ease((tip-z)/(tip-far)),foot=(z:number)=>7.5*ease((z-far)/60)
+ const at=(z:number,t:number,o=0)=>{const a=t*PI/2,xo=outer(z)+.01,xi=min(inner(z),xo),y0=foot(z),x=xo+(xi-xo)*(1-cos(a)),y=y0+(high(z)-y0)*Math.pow(sin(a),.86);return [x,y-o*(1-.35*t),z]}
+ const top=new T.MeshStandardMaterial({color:0xe4e2da,roughness:.38,metalness:.25,side:T.DoubleSide}),under=new T.MeshStandardMaterial({color:0xd8c7a6,roughness:.7,side:T.DoubleSide,emissive:0xffc98a,emissiveIntensity:night?.17:0}),rim=new T.MeshStandardMaterial({color:0xfaf6ea,roughness:.35,emissive:0xffe9c4,emissiveIntensity:night?1.5:0}),rib=new T.MeshStandardMaterial({color:0xf1ece0,roughness:.5,emissive:0xffd9a6,emissiveIntensity:night?.10:0}),steel=0xe9e5da
+ const g=group(root)
+ for(const s of [-1,1]){
+  for(const [o,m] of [[0,top],[1.25,under]] as const){
+   const p:number[]=[],f:number[]=[];for(let i=0;i<=N;i++){const z=near+(far-near)*i/N;for(let j=0;j<=M;j++){const [x,y]=at(z,j/M,o);p.push(s*x,y,z);if(i&&j){const k=i*(M+1)+j;f.push(k-M-2,k-1,k,k-M-2,k,k-M-1)}}}
+   const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(p,3));q.setIndex(f);q.computeVertexNormals();const e=new T.Mesh(q,m);e.castShadow=!o;e.receiveShadow=true;e.frustumCulled=false;g.add(e)
+  }
+  // The lip that everybody sees from the ring, and the line of light in it.
+  const lip:number[]=[],lf:number[]=[];const E=low?60:150;for(let i=0;i<=E;i++){const z=near+(tip-near)*i/E,[x,y]=at(z,1);const out=[[x+.5,y+.35],[x-.55,y+.1],[x-.45,y-1.2],[x+.6,y-.95]];out.forEach(([a,b])=>lip.push(s*a,b,z));if(i)for(let j=0;j<4;j++){const k=i*4,a=k+j,b=k+(j+1)%4;lf.push(a-4,b-4,b,a-4,b,a)}}
+  const lg=new T.BufferGeometry();lg.setAttribute('position',new T.Float32BufferAttribute(lip,3));lg.setIndex(lf);lg.computeVertexNormals();const le=new T.Mesh(lg,rim);le.frustumCulled=false;g.add(le)
+  // Ribs follow the shell from the ground to the lip.
+  const p:number[]=[],f:number[]=[],n=low?18:44,J=low?7:14
+  for(let i=0;i<=n;i++){const z=near-4+(tip-near)*i/n;for(let j=0;j<=J;j++){const t=.05+.94*j/J,[x,y]=at(z,t,1.3),[,y2]=at(z,t,1.3+.75);for(const d of [-.16,.16])p.push(s*x,y,z+d,s*x,y2-.2*(1-t),z+d);if(j){const k=p.length/3;const a=k-8,b=k-4;f.push(a+1,b+1,b+3,a+1,b+3,a+3,a,b,b+1,a,b+1,a+1,a+2,a+3,b+3,a+2,b+3,b+2)}}}
+  const rg=new T.BufferGeometry();rg.setAttribute('position',new T.Float32BufferAttribute(p,3));rg.setIndex(f);rg.computeVertexNormals();const re=new T.Mesh(rg,rib);re.material.side=T.DoubleSide;re.castShadow=false;re.receiveShadow=true;re.frustumCulled=false;g.add(re)
+  // Raking columns behind the stands, two to a bay.
+  const c=group(g);for(let i=0;i<=(low?8:14);i++){const z=70-i*(low?24:13),[x,y]=at(z,.42,1.4);for(const d of [-3.4,3.4])rod(c,steel,V(s*73.6,0,z),V(s*x,y,z+d),.42,.28,10);const [x2,y2]=at(z,.04,.8);rod(c,steel,V(s*(x2-1),0,z),V(s*x2,y2,z),.34,.26,8)}
+  close(c)
+ }
+ // The great window between the shells looks into the indoor arena.
+ const w=group(g),glass=new T.MeshStandardMaterial({color:night?0xffd79a:0x5f7c86,roughness:.12,metalness:.1,emissive:0xffc071,emissiveIntensity:night?.55:0}),z=-93,W=inner(z)-1,P:number[][]=[[-W,crestY,z],[W,crestY,z]],F:number[][]=[],K=28
+ for(let i=0;i<=K;i++){const x=W-2*W*i/K,t=1-Math.abs(x)/W;P.push([x,crestY+(high(z)-crestY)*(.80+.20*Math.sqrt(max(0,t))),z]);if(i)F.push([0,2+i-1,2+i])}
+ F.push([0,1,2]);w.add(shape(P,F,glass))
+ for(let i=0;i<=16;i++){const x=-W+2*W*i/16,t=1-Math.abs(x)/W;rod(w,0x8d7750,V(x,crestY,z+.3),V(x,crestY+(high(z)-crestY)*(.80+.20*Math.sqrt(max(0,t))),z+.3),.16,.16,6)}
+ for(let y=crestY+3;y<crestY+22;y+=3.4)box(w,0x8d7750,0,y,z+.35,2*W,.16,.16)
+ const keep=w.children[0];w.remove(keep);close(w);w.add(keep);void floor;void rand
+}
+const crestY=8

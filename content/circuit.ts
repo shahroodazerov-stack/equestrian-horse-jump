@@ -5,19 +5,29 @@ import {tour} from './tour'
 import {Course,ring,schooling} from './courses'
 import {grounds,type Ground} from './grounds'
 
+// Where the first ten really stand. Two of them are halls. See docs/arenas.md.
+const open={open:true},terrace={open:true,stand:'terrace'}
 // Stable order in stored replays. Every stop uses the same 90 × 120 m rideable footprint.
 type Stop={city:string,name:string,scene:string,seat:number,trim:number,gold:number,light:string,sand:boolean,description:string}&Partial<Ground>
 export const stops:Stop[]=[
- {city:'Athens',name:'Markopoulo',scene:'athens',seat:0x62b4ce,trim:0x0865ac,gold:0xffc044,light:'Attica sun',sand:false,description:'Blue terraces, a shaded west stand and a long flag line above the grassy banks.'},
- {city:'Aachen',name:'Hauptstadion',scene:'cable',seat:0x387055,trim:0x174c44,gold:0xd2b366,light:'Summer noon',sand:false,description:'Twin white suspension roofs sweep above emerald seating and a glazed members’ gallery.'},
- {city:'Calgary',name:'Spruce Meadows',scene:'alpine',seat:0x477458,trim:0x862e29,gold:0xe6bd7c,light:'Late sun',sand:false,description:'Timber gables, steep red roofs and a clock tower overlooking the international ring.'},
- {city:'Dublin',name:'RDS Main Arena',scene:'iron',seat:0x396651,trim:0x184d38,gold:0xefb958,light:'Pearl sky',sand:false,description:'Green ironwork, scalloped fascias and a brick clubhouse with tall sash windows.'},
- {city:'Rome',name:'Piazza di Siena',scene:'villa',seat:0xd3b499,trim:0x74313a,gold:0xe1af66,light:'Golden hour',sand:false,description:'Stone arcades and umbrella pines surround a warm ochre villa at sunset.'},
+ {city:'Athens',name:'Markopoulo',scene:'athens',seat:0x62b4ce,trim:0x0865ac,gold:0xffc044,light:'Attica sun',sand:false,place:'athens',region:'attica',murk:1.35,flag:'athens',sides:[{},{},{},{}],
+  description:'Blue terraces and a long flag line among olives and dry grass, under the hills of the Mesogeia.'},
+ {city:'Aachen',name:'Hauptstadion',scene:'cable',seat:0x387055,trim:0x174c44,gold:0xd2b366,light:'Summer noon',sand:false,place:'aachen',region:'soers',murk:1.7,flag:'cable',sides:[{},{stand:'soers'},{},{stand:'soers'}],
+  description:'Long white roofs on either side, a horseshoe of open terraces and the judges’ tower in the Soers.'},
+ {city:'Calgary',name:'Spruce Meadows',scene:'alpine',seat:0x477458,trim:0x862e29,gold:0xe6bd7c,light:'Late sun',sand:false,place:'calgary',region:'foothills',murk:.9,flag:'alpine',screen:{x:0,y:15.4,z:-80},sides:[{},{stand:'spruce'},{},{stand:'spruce'}],
+  description:'The clock tower above the International Ring, skyboxes to the west and the Rockies behind them.'},
+ {city:'Dublin',name:'RDS Main Arena',scene:'iron',seat:0x396651,trim:0x184d38,gold:0xefb958,light:'Pearl sky',sand:false,place:'dublin',region:'ballsbridge',murk:1.9,flag:'iron',screen:27,sides:[terrace,{stand:'anglesea'},{},{stand:'iron'}],
+  description:'The new Anglesea Stand across from the old green Grandstand, among the brick streets of Ballsbridge.'},
+ {city:'Rome',name:'Piazza di Siena',scene:'villa',seat:0xd3b499,trim:0x74313a,gold:0xe1af66,light:'Golden hour',sand:false,place:'rome',region:'borghese',murk:1.6,flag:'villa',sides:[{stand:'gradoni',rows:5},{stand:'gradoni',rows:5},{},{stand:'gradoni',rows:5}],
+  description:'Low steps of old stone around the oval, and the tall umbrella pines of the Villa Borghese.'},
  {city:'Paris',name:'Grand Palais',scene:'glass',seat:0x486966,trim:0x225955,gold:0xd9ac5d,light:'Glass daylight',sand:true,description:'A barrel vault of glass and patinated steel over galleries of pale stone.'},
- {city:'Monaco',name:'Port Hercule',scene:'harbour',seat:0xe7d5cd,trim:0xaf2936,gold:0xf5cb91,light:'Riviera sun',sand:true,description:'White yachts, high masts and terraced hotels beyond the harbour grandstand.'},
- {city:'Doha',name:'Al Shaqab',scene:'crescent',seat:0x914a5c,trim:0x791537,gold:0xd9af64,light:'Blue hour',sand:true,description:'A pearl canopy curls around the ring, with gold ribs and patterned screens under lights.'},
+ {city:'Monaco',name:'Port Hercule',scene:'harbour',seat:0xe7d5cd,trim:0xaf2936,gold:0xf5cb91,light:'Riviera sun',sand:true,place:'monaco',region:'riviera',murk:1.25,flag:'harbour',screen:27,sides:[open,terrace,{},{roof:'canopy'}],
+  description:'A small ring on the quay, yachts at the rail, the Rock ahead and La Condamine rising behind the stand.'},
+ {city:'Doha',name:'Al Shaqab',scene:'crescent',seat:0x914a5c,trim:0x791537,gold:0xd9af64,light:'Blue hour',sand:true,place:'doha',region:'rayyan',murk:1.8,flag:'crescent',sides:[{stand:'shaqab'},{stand:'shaqab'},{},{stand:'shaqab'}],
+  description:'Two great shells of steel, drawn like a desert tent over the stands of Al Shaqab, under lights.'},
  {city:'Geneva',name:'Palexpo',scene:'hall',seat:0x456491,trim:0x193265,gold:0xe54445,light:'Indoor final',sand:true,description:'An enclosed exhibition hall with overhead light bridges, red banners and stacked suites.'},
- {city:'London',name:'Royal Hospital',scene:'royal',seat:0x495976,trim:0x152853,gold:0xc2a56a,light:'Evening sun',sand:true,description:'Long red-brick wings meet a pedimented portico and a lantern dome at Chelsea.'},
+ {city:'London',name:'Royal Hospital',scene:'royal',seat:0x495976,trim:0x152853,gold:0xc2a56a,light:'London summer',sand:true,place:'london',region:'chelsea',murk:1.9,flag:'royal',sky:13,screen:27,sides:[{},terrace,{},{roof:'canopy'}],
+  description:'On the South Grounds, before the brick wings and lantern of the Royal Hospital, with the Thames behind.'},
  // Built from surveys of the real places. See tools/assets/places.
  ...grounds
 ]

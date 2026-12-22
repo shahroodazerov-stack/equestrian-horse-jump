@@ -2,6 +2,8 @@
 // around the show ground, true to size. Far ones are drawn in to fit the view.
 import * as T from 'three'
 import {V,bake,box,group,mesh,rand,rod} from './mesh'
+import {moorings} from './fleet'
+import {battersea,clockTower,hospital,judgesTower,shells} from './monuments'
 
 export type Mark={k:string,x:number,y:number,z:number,yaw?:number,s?:number}
 type Air={sun:T.Vector3,murk:number}
@@ -148,15 +150,21 @@ function figureLying(b:T.Object3D,r:()=>number){
  box(b,0xf4f1e8,-.12,.84,0,.03,.22,.3)
 }
 
-export function landmarks(root:T.Object3D,marks:Mark[],air:Air,sheet:[T.DataArrayTexture,T.DataArrayTexture],low:boolean){
+export function landmarks(root:T.Object3D,marks:Mark[],air:Air,sheet:[T.DataArrayTexture,T.DataArrayTexture],low:boolean,night=false){
  const steps:((t:number)=>void)[]=[],rocks:number[][]=[]
  for(const m of marks){
   if(m.k==='butte'){rocks.push([m.x,m.y,m.z,m.s??20,(m.yaw??30),1+abs(m.x*.013+m.z*.0071)]);continue}
-  const d=hypot(m.x,m.z),k=min(1,960/d),g=group(root,m.x*k,1.7+(m.y-1.7)*k,m.z*k);g.scale.setScalar(k*(m.s??1));g.rotation.y=m.yaw??0;g.name='Landmark '+m.k
+  const d=hypot(m.x,m.z),k=min(1,960/max(d,1)),g=group(root,m.x*k,1.7+(m.y-1.7)*k,m.z*k);g.scale.setScalar(k*(m.s??1));g.rotation.y=m.yaw??0;g.name='Landmark '+m.k
   if(m.k==='liberty')liberty(g,air,k)
   else if(m.k==='redeemer')redeemer(g,air,k)
   else if(m.k==='pavilion')pavilion(g,air,k)
   else if(m.k==='standard')steps.push(standard(g,air,k))
+  else if(m.k==='judges')judgesTower(g,night)
+  else if(m.k==='clock')clockTower(g,night)
+  else if(m.k==='hospital')hospital(g,p=>hazed(p,air.murk,k))
+  else if(m.k==='battersea')battersea(g,p=>hazed(p,air.murk,k))
+  else if(m.k==='moorings')moorings(g,low)
+  else if(m.k==='shell')shells(g,night,low)
   if(k<1)g.traverse(o=>{if(o instanceof T.Mesh)o.frustumCulled=false})
  }
  if(rocks.length)outcrops(root,rocks,air,sheet,low,'Sandstone')

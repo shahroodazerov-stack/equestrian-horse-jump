@@ -25,4 +25,14 @@ SITES = dict(
     cascais=dict(at=(38.6965, -9.4330, 0), tree=13, fir=.6, coast=True, sun=(238, 30), street=(14, 1)),
     vejer=dict(at=(36.23992, -5.91583, 98), tree=7, base=(0, 90, 165), sun=(240, 38), scatter=[(900, 0, 2, 620), (260, 1, 3, 420), (900, 3, 4, 420)], vines=True),
     barcelona=dict(at=(41.38290, 2.11131, 135), tree=11, flatroofs=True, sun=(225, 42), street=(11, 0), scatter=[(160, 2, 2, 380), (200, 1, 3, 420)]),
+    # The first ten. Their own stands and landmarks are built by hand; the survey supplies what lies around them.
+    athens=dict(at=(37.879927, 23.963893, 155), tree=6, sun=(204.9, 51.3), drop=[(97, 0, 40)], scatter=[(420, 0, 5, 420), (260, 3, 3, 430), (90, 1, 6, 420)]),
+    aachen=dict(at=(50.795647, 6.094146, 288), tree=16, sun=(215, 48), drop=[(53, 98, 14)], marks=[dict(k='judges', x=50, z=92, up=0, turn=-20)]),
+    calgary=dict(at=(50.8857, -114.09695, 181), tree=9, fir=.6, sun=(250, 27), clear=[36, 26, 30, 26], drop=[(-62, 11, 30), (76, -20, 30), (48, 52, 30), (-5, 92, 14), (20, -100, 14), (-5, -92, 14), (66, -78, 14)],
+                 marks=[dict(k='clock', x=0, z=-88, up=0, turn=0)]),
+    dublin=dict(at=(53.32567, -6.22949, 114), tree=12, sun=(225, 38)),
+    rome=dict(at=(41.913673, 12.487054, 127), tree=18, fir=.8, sun=(272, 25)),
+    monaco=dict(at=(43.7343, 7.4217, 172), tree=9, coast=True, flatroofs=True, apron=(255, 0, 0), smooth=11, floor=[(-75, -150, 300, 215), (-400, 200, 60, 262), (-420, -235, -60, -186)], clear=[24, 20, 34, 24], sun=(255, 38), marks=[dict(k='moorings', x=0, z=0, up=-1.1)]),
+    doha=dict(at=(25.30719, 51.43867, 63), tree=6, flatroofs=True, base=(0, 60, 195), apron=(255, 0, 0), clear=[60, 48, 40, 48], sun=(250, 12), marks=[dict(k='shell', x=0, z=0, up=0, turn=0)]),
+    london=dict(at=(51.4863, -.1566, 44), tree=16, sun=(190, 50), known=[(-125, -11, 45, 'palace', 19.5, 2), (-134, -162, 40, 'palace', 16, 2)], marks=[dict(k='hospital', x=-160, z=-10, up=0, turn=90), ('battersea', 51.48185, -.14445, 0, 344)]),
 )

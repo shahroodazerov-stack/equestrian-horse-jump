@@ -11,7 +11,6 @@ import {airlight,bridgeAir,floodAir} from './airlight'
 import {monitors} from './notice-board'
 import {hosts} from './loges'
 import {bridgeKey,bridgeFill,bridgeRim} from './bridge-light'
-import {members} from './kurhaus'
 import {approachSoil} from './passage'
 import {mediaBox} from './media-box'
 import {glazing} from './glazing'
@@ -55,7 +54,6 @@ import {decorateWing,filler,marker,wingStyle} from './wings'
 import {cabinet,scoreOffset,timingEnd} from './timing'
 import {arenaLight,westLane,projectedRoof,seatLight,terraceLight} from './arena-light'
 import {galleryShade} from './gallery-shade'
-import {lodgeGuests} from './lodge'
 import {architecture} from './architecture'
 import {stops} from '../content/circuit'
 import {lightBank,bankAxis,relief} from './floodlights'
@@ -294,7 +292,7 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:boolean){
  const fabric=dress?stripe():undefined,structure=group(sc)
  const relay=!dress&&!c.circuit?.site?timingEnd(sc,c,performanceMode):undefined
  const posts:T.Vector3[]=[]
- const boundary=dress?undefined:perimeter(sc,c,performanceMode,sun,guests)
+ const chairs:number[][]=[],boundary=dress?undefined:perimeter(sc,c,performanceMode,sun,guests,chairs)
  for(let side=0;side<4;side++){
   const long=side%2>0,ang=side*pi/2,w=long?L:W,d=long?W:L
   // local Z points inwards
@@ -307,7 +305,7 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:boolean){
    continue
   }
   if(relay&&side===0)continue
-  if(!dress&&stop.sides?.[side].open)continue
+  if(!dress&&(stop.sides?.[side].open||stop.sides?.[side].stand==='gradoni'))continue
   let sections=Math.round(w*2/11)
   if(fabric)for(let j=0;j<sections;j++){
    let x=(2*j+1)*w/sections-w
@@ -556,13 +554,13 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:boolean){
    }
   }
  }
- const balconies=dress?[]:stop.scene==='alpine'?lodgeGuests():stop.scene==='cable'?members():stop.scene==='hall'?hosts():[]
+ const balconies=!dress&&stop.scene==='hall'?hosts():[]
  terraces(bays,guests,balconies)
  if(!dress)photographers(stop.scene==='cable'&&!c.night?westLane():undefined)
  const flags=handFlags(sc,bays,c)
  const seating=(s:Float32Array)=>{flags?.(s);for(const track of broadcasts)track(s)}
  // One moulded shell per place, standing on the tread.
- cells(sc,chair(performanceMode),seats.map(([x,y,z,,,,paint,angle])=>[x,y-.211,z,1,1,1,paint,angle]),34)
+ cells(sc,chair(performanceMode),seats.map(([x,y,z,,,,paint,angle])=>[x,y-.211,z,1,1,1,paint,angle]).concat(chairs),34)
  const tower=group(sc)
  const optics=outdoor&&!c.night?{
   root:group(sc),dish:coldDish(performanceMode),
@@ -586,13 +584,14 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:boolean){
  // The jumping surface and moving subjects share the precomputed
  // daylight footprint, including beyond the rider's shadow camera.
  if(!c.night)for(const o of tower.children)o.castShadow=false
- const score=group(sc,relay?scoreOffset:stops[c.circuit?.site??0].screen??0,0,z0-L-4)
+ const spot=dress?undefined:stop.screen,high=typeof spot==='object'?spot:undefined
+ const score=group(sc,relay?scoreOffset:high?.x??(spot as number|undefined)??0,high?.y??0,high?.z??z0-L-4)
  score.userData.courtCaster=dress
  if(relay)housing(score)
  else cabinet(score,0x1c292d,0,6,.315,16.9,6.1,.63,.257)
  bake(score)
  if(!relay)box(score,navy,0,9,0,17,.28,1.78)
- for(let side of [-1,1])box(score,metal,side*6.29,2,0,.45,5,.45)
+ if(!high)for(let side of [-1,1])box(score,metal,side*6.29,2,0,.45,5,.45)
  if(relay)return {indirect,seating,weather,board:results(score,c),relay}
  const {mat:board,draw:drawBoard}=ledWall(c)
  plane(score,board,16.45,5.61,0,6,.325)

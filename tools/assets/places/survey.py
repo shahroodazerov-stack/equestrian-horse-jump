@@ -189,6 +189,7 @@ def survey(src, tiles, out, name, plan):
         for q in ([g] if g.geom_type == 'Polygon' else getattr(g, 'geoms', [])):
             if q.geom_type != 'Polygon' or q.is_empty: continue
             d.polygon([((x + HALF) * px, (y + HALF) * px) for x, y in q.exterior.coords], fill=col)
+    for x0_, z0_, x1_, z1_ in s.get('floor', []): paint(box(x0_, z0_, x1_, z1_), (255, 0, 0))        # quays and squares
     order = sorted(areas, key=lambda a: -a[0].area); woods, gardens = [], []
     PAVE, LAWN, EARTH, FIELD, WOOD, SAND = (255, 0, 0), (0, 255, 0), (0, 0, 255), (0, 150, 105), (0, 190, 65), (0, 0, 255)
     hedges = []
@@ -229,6 +230,7 @@ def survey(src, tiles, out, name, plan):
         for q in ([p] if p.geom_type == 'Polygon' else list(getattr(p, 'geoms', []))):
             if q.geom_type != 'Polygon' or q.area < 12: continue
             c = q.centroid
+            if any(math.hypot(c.x - x_, c.y - z_) < r_ for x_, z_, r_ in s.get('drop', [])): dropped += 1; continue      # stands and towers built by hand
             if abs(c.x) > HALF - 15 or abs(c.y) > HALF - 15: continue
             kind = kind_of(t, q.area)
             if kind == 'stand' and q.distance(ring) < 45 or q.distance(ring) < 3 and q.area < 2500: dropped += 1; continue     # the game builds these itself
@@ -247,6 +249,8 @@ def survey(src, tiles, out, name, plan):
             if not roof: roof = 'flat' if kind in ('office', 'hall', 'stand') or s.get('flatroofs') and kind in ('house', 'block', 'hut') or h > 19 else 'hipped' if kind in ('block', 'palace') else 'gabled'
             shape = dict(flat=0, gabled=1, hipped=2, pyramidal=3, mansard=4, dome=5, round=6, skillion=0, onion=5, gambrel=1).get(roof.replace('half-', '').replace('side_', ''), 2 if roof != 'flat' else 0)
             m = q.minimum_rotated_rectangle
+            for x_, z_, r_, kind_, h_, shape_ in s.get('known', []):        # what the map leaves out about a building
+                if math.hypot(c.x - x_, c.y - z_) < r_ and q.area > 60: kind, h, shape = kind_, h_, shape_
             if shape in (1, 6) and (m.area > 1.35 * q.area or len(q.exterior.coords) > 9): shape = 2
             ring_ = list(q.exterior.coords)[:-1]
             if Polygon(ring_).exterior.is_ccw: ring_ = ring_[::-1]
@@ -375,6 +379,7 @@ def survey(src, tiles, out, name, plan):
     def local(la, lo): e, n_ = (lo - lon) * 111320. * math.cos(math.radians(lat)), (la - lat) * 111320.; b_ = math.radians(bearing); return e * math.cos(b_) - n_ * math.sin(b_), -(e * math.sin(b_) + n_ * math.cos(b_))
     marks = []
     for m in s.get('marks', []):        # kind, latitude, longitude, height above the ring, compass bearing it faces, size
+        if isinstance(m, dict): marks.append(dict(k=m['k'], x=m['x'], y=m.get('up', 0), z=m['z'], yaw=round(math.radians(m.get('turn', 0)), 3), s=m.get('s', 1))); continue      # placed by eye beside the ring
         x, z = local(m[1], m[2]); marks.append(dict(k=m[0], x=round(x, 1), y=m[3], z=round(z, 1), yaw=round(math.pi - math.radians(m[4] - bearing), 3) if len(m) > 4 else 0, s=m[5] if len(m) > 5 else 1))
     for x, z, R_, H_ in s.get('rocks', []): marks.append(dict(k='butte', x=x, y=round(ground(x, z) - 1, 1), z=z, s=R_, yaw=H_))
     data['marks'] = marks

@@ -1,22 +1,11 @@
 import {sow} from './flora'
-import {majlis,screens} from './majlis'
-import {pearlCanopy} from './pearl'
 import {loges,logeLights} from './loges'
 import {standardArms} from './standards'
 import {luminaires,hallRoof} from './palexpo'
-import {kurhaus} from './kurhaus'
-import {soers} from './soers'
 import {barrelFrame} from './glass-roof'
 import {lunette,palaisArcade} from './grand-palais'
 import {passage} from './passage'
-import {quarry} from './travertine'
-import {pincio} from './pincio'
-import {chelsea} from './chelsea'
-import {masonry} from './masonry'
-import {boundaryHouse,ironStand} from './boundary-house'
-import {riviera} from './riviera'
-import {fleet} from './fleet'
-import {lodge,lodgeClock} from './lodge'
+import {ironStand} from './boundary-house'
 import {glazing,pane} from './glazing'
 import {pressLip} from './arena-light'
 import * as T from 'three'
@@ -28,34 +17,6 @@ const ivory=0xede9d9,stone=0xc5bba3,ink=0x222e36,windowBlue=0x365161,pearl=0xf8f
 // Spans use local x along the rail and negative z away from the track.
 function span(g:T.Object3D,col:number,x:number,y:number,u:number,v:number,z:number,t:number,depth:number){
  box(g,col,(x+u)/2,(y+v)/2,z,Math.hypot(u-x,v-y)+.03,t,depth).rotation.z=Math.atan2(v-y,u-x)
-}
-function gallery(g:T.Object3D,w:number,height:number,col:number,trim:number,levels=2){
- const n=Math.floor(w/3),pitch=2*w/n
- box(g,col,0,height/2,-26,w*2,height,8)
- const sill=height-3.7*levels
- if(sill>4){
-  box(g,ink,0,sill*.5,-21.96,2*w,sill,.25)
-  box(g,trim,0,sill-.47,-21.62,2*w,.94,.58)
-  for(let i=0;i<n;i++){
-   const x=(i+.5)*pitch-w
-   pane(g,i%2?0x27333c:0x374854,x,sill*.5,-21.77,pitch-.21,sill-1.94,.17)
-   box(g,col,x-pitch*.5,.5*sill,-21.4,.55,sill,.98)
-   box(g,stone,x,sill*.59,-21.6,pitch-.29,.15,.26)
-   for(const j of [-1,1])box(g,stone,x+j*pitch*.21,sill*.5,-21.58,.092,sill-1.91,.17)
-  }
- }
- for(let k=0;k<levels;k++){
-  const y=height-2-k*3.7
-  box(g,trim,0,y-1.54,-21.76,w*2+.45,.32,.81)
-  for(let i=0;i<n;i++){
-   const x=(i+.5)*pitch-w
-   box(g,ink,x,y,-21.94,3.72,2.95,.19)
-   pane(g,i%3?windowBlue:0x557180,x,y+.33,-21.81,3.52,2.04,.11)
-   for(const j of [-1,0,1])box(g,ivory,x+j*1.78,y,-21.69,.091,2.85,.12)
-   box(g,ivory,x,y+.42,-21.67,3.68,.103,.13)
-  }
- }
- box(g,ivory,0,height,-21.65,2*w+.64,.48,1.22)
 }
 function palms(st:T.Group,w:number){
  for(const x of [-w+3,-w+6.2,w-3,w-6.2])sow(st,'cane',V(x,0,-.99),x,abs(x)>w-4?1.16:.98,['white','white'])
@@ -261,11 +222,9 @@ export function architecture(sc:T.Scene,site:number,night:boolean,entry=-30){
  const {scene,trim,gold}=stops[site],root=group(sc)
  // Keep luminous diffusers separate from the vertex-lit structural meshes.
  const lamps=group(sc)
- const screen=scene==='crescent'?screens():undefined
  if(scene==='hall'){luminaires(sc,lamps);logeLights(sc)}
  root.name=stops[site].name
  const glass=scene==='glass',hall=scene==='hall'
- const wall=scene==='iron'||scene==='royal'?masonry():undefined
  if(glass||hall)winterGarden(root,glass)
  for(let side=0;side<4;side++){
   const long=!!(side%2),w=long?60:45,d=long?45:60,a=side*PI/2
@@ -277,55 +236,17 @@ export function architecture(sc:T.Scene,site:number,night:boolean,entry=-30){
     for(const x of [-42,42])commentary(g,x,night)
    }
    if(long)palms(g,w)
-  }else if(scene==='cable'){
-   kurhaus(g,side,trim,gold)
-   if(long)soers(g,trim,gold,night)
-  }else if(scene==='alpine'){
-   const n=long?7:5
-   for(let i=0;i<n;i++){
-    const p=group(g,(i-(n-1)/2)*17,0,0)
-    gallery(p,8.5,13,0xa47a53,0x553422,1)
-    lodge(p,trim,273+side*57+i*3389,!long&&i===(n-1)/2,i===0?-1:i===n-1?1:0)
-   }
-   if(!long)lodgeClock(g,trim)
-  }else if(scene==='iron'){
-   boundaryHouse(g,w,long,side,wall!)
-   if(long)ironStand(g,trim,gold)
-  }else if(scene==='villa'){
-   pincio(g,w,long,side)
-  }else if(glass){
+  }else if(stops[site].sides?.[side].stand==='iron')ironStand(g,trim,gold)
+  else if(glass){
    palaisArcade(g,long)
   }else if(hall){
    loges(g,side)
    standardArms(g,side)
-  }else if(scene==='harbour'){
-   riviera(g,w,side)
-   fleet(g,w,side)
-  }else if(scene==='crescent'){
-   gallery(g,w,14,0xc1a07a,trim,1)
-   const track=group(lamps)
-   track.position.copy(g.position)
-   track.rotation.copy(g.rotation)
-   pearlCanopy(g,track,w)
-   majlis(g,track,w,screen!)
-  }else if(scene==='royal'){
-   chelsea(g,w,long,side,wall!,trim,gold)
   }
   if(side===2&&site!==0)passage(g,entry,trim,gold,['iron','villa','royal','alpine'].includes(scene))
  }
- if(scene==='crescent'&&lamps.children.length){
-  lamps.userData.galleryLamps=true
-  bake(lamps,true)
-  for(const o of lamps.children)if(o instanceof T.Mesh){
-   o.material=new T.MeshBasicMaterial({vertexColors:true,toneMapped:false});o.castShadow=false
-  }
- }
- screen?.finish(sc)
  glazing(sc,root,night,glass||hall)
- const arcade=scene==='villa'?quarry(root):undefined
  bake(root,true,44)
- wall?.finish(root)
- arcade?.()
  root.userData.galleryShell=true
  for(const o of root.children)if(o instanceof T.Mesh)o.castShadow=o.receiveShadow=false
  return root

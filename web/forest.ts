@@ -29,6 +29,10 @@ const regions:Record<string,Record<Species,string[]>>={
  gums:{palm:[],olive:['gum0','gum1','gum0','small0'],pine:['gum0','gum1'],cypress:['gum0'],scrub:['bush1','bush2']},
  desert:{palm:[],olive:['palm2','small0','palm2'],pine:['palm2'],cypress:['palm2'],scrub:['bush1','bush2']}
 }
+Object.assign(regions,{
+ villa:{palm:[],olive:['stone0','leaf1','stone1','leaf2'],pine:['stone1','stone0'],cypress:['cypress0','cypress1'],scrub:['bush0','bush1']},
+ foothills:{palm:[],olive:['birch0','fir0','leaf1','birch0'],pine:['fir0','fir1','pine0'],cypress:['fir1'],scrub:['bush0','small0']}
+})
 for(const r of [south,parkland,alps,...Object.values(regions)])r.palm=['tropics','gums'].some(k=>regions[k]===r)?palm:['palm2','palm1']
 function palette(site:number|string,field:boolean){
  if(field)return south
