@@ -3,7 +3,7 @@
 // Site 10 is the dressage court and 11 the cross-country field. Add
 // eye=ahead,up,side,ahead,up,side,fov for a free camera around the horse,
 // world=x,y,z,x,y,z,fov for a fixed one, or gate=n,ahead,up,side,fov to look
-// at jump n (aim at half its height). near=n,metres rides on to jump n, ring=n takes the nth championship course, title takes the picture on the home screen. LOOK=contrast,colour,exposure.
+// at jump n (aim at half its height). near=n,metres rides on to jump n, at=n,metres stands the pair before jump n, ring=n takes the nth championship course, title takes the picture on the home screen. LOOK=contrast,colour,exposure.
 import {chromium} from 'playwright'
 import {mkdirSync,writeFileSync} from 'node:fs'
 const [out='shots',...views]=process.argv.slice(2)
@@ -41,7 +41,7 @@ try{
   let key='',run=arena
   const rings=[]
   const tall=innerWidth<innerHeight*1.1
-  window.shoot=async({site,tick,cam,night,mount,eye,near,ring,title})=>{
+  window.shoot=async({site,tick,cam,night,mount,eye,near,ring,title,at:at_})=>{
    const next=[site,night,mount,ring].join()
    const t0=performance.now()
    if(next!==key){
@@ -59,6 +59,11 @@ try{
    if(near){
     const g=run.course.g[near[0]]
     while((g.p[0]-s[1])**2+(g.p[1]-s[2])**2>near[1]**2&&s[0]<16000)run.seek(s[0]+20)
+   }
+   // Stand the pair in stride this many metres before any jump of the field.
+   if(at_){
+    s=s.slice();const g=run.course.g[at_[0]],[u,v]=g.d
+    s[1]=g.p[0]-u*at_[1];s[2]=g.p[1]-v*at_[1];s[3]=Math.atan2(u,v);s[33]=run===field?terrain(s[1],s[2]):0
    }
    if(title){s=s.slice();s.set(new Run(wasm,schooling,0,1).s);s[1]=-12;s[2]=-7;s[3]=window.heading??1.9;eye??={title,v:[2.44,1.81,-2.05,tall?1.035:1.161,1.795,-.02,tall?42:Math.min(37,45*innerHeight/innerWidth)]}}
    if(look?.[2])view.scene.userData.exposure*=look[2]/(view.scene.userData.rated??1),view.scene.userData.rated=look[2]
@@ -95,6 +100,7 @@ try{
    else if(q.startsWith('m'))o.mount=Number(q.slice(1))
    else if(q.startsWith('eye='))o.eye={v:q.slice(4).split(',').map(Number)}
    else if(q.startsWith('near='))o.near=q.slice(5).split(',').map(Number)
+   else if(q.startsWith('at='))o.at=q.slice(3).split(',').map(Number)
    else if(q.startsWith('ring='))o.ring=Number(q.slice(5))
    else if(q.startsWith('gate='))o.eye={gate:true,v:q.slice(5).split(',').map(Number)}
    else if(q.startsWith('world='))o.eye={world:true,v:q.slice(6).split(',').map(Number)}
