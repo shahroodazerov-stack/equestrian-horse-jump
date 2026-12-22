@@ -141,7 +141,8 @@ function boulders(root:T.Object3D,r:Relief,keep:readonly Spot[],low:boolean){
   Object.assign(s.uniforms,{sheet:{value:sheets[0]},slopes:{value:sheets[1]}})
   s.vertexShader='varying vec3 at3,up3;varying float own;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n{vec4 w=vec4(transformed,1.);vec3 n=normal;\n#ifdef USE_INSTANCING\nw=instanceMatrix*w;n=mat3(instanceMatrix)*n;own=fract(instanceMatrix[3].x*.37+instanceMatrix[3].z*.71);\n#endif\nat3=(modelMatrix*w).xyz;up3=mat3(modelMatrix)*n;}')
   s.fragmentShader=`varying vec3 at3,up3;varying float own;uniform highp sampler2DArray sheet,slopes;${noiseShader}
-  vec2 bump_;float crev;`+s.fragmentShader.replace('#include <map_fragment>',`{
+  vec2 bump_;float crev;
+`+s.fragmentShader.replace('#include <map_fragment>',`{
    vec3 N=normalize(up3),w=pow(abs(N),vec3(4.));w/=w.x+w.y+w.z;float k=.55,L=${b.rock===7?'10.':b.rock.toFixed(1)};
    vec4 a=texture(sheet,vec3(at3.zy*k,L))*w.x+texture(sheet,vec3(at3.xz*k,L))*w.y+texture(sheet,vec3(at3.xy*k,L))*w.z;vec3 n=texture(slopes,vec3(at3.zy*k,L)).xyz*w.x+texture(slopes,vec3(at3.xz*k,L)).xyz*w.y+texture(slopes,vec3(at3.xy*k,L)).xyz*w.z;
    float m=smoothstep(.45,.85,N.y+.5*(noise(at3.xz*2.3)-.5)+.25*(noise(at3.xz*9.)-.5));vec3 moss=texture(sheet,vec3(at3.xz*.8,9.)).rgb*vec3(.34,.46,.20);

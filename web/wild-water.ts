@@ -16,10 +16,11 @@ export function wildWater(sc:T.Scene,root:T.Object3D,r:Relief,sun:T.Vector3,key:
   for(const q of rows)for(const x of cols){p.push(x,tide,-(l.strand!+q));along.push(1,0)}
   const n=cols.length;for(let j=1;j<rows.length;j++)for(let i=1;i<n;i++){const a=j*n+i;index.push(a-n-1,a-n,a-1,a-1,a-n,a)}
  }else{
-  const span=Math.hypot(r.box.z,r.box.w)*.5+60,m=5,across=[-1,-.8,-.5,-.2,.2,.5,.8,1],n=across.length
+  const span=Math.hypot(r.box.z,r.box.w)*.5-10,m=5,across=[-1,-.8,-.5,-.2,.2,.5,.8,1],n=across.length
+  const b_=r.b.falls?-f.half-r.b.falls.back:-1e9;
   let j=0;for(let s=-span;s<=span;s+=m,j++){
    const c0=river.centre(s),c1=(river.centre(s+2)-river.centre(s-2))/4,w=river.wide(s)+12,k=Math.hypot(1,c1),dir=f.at(1,c1),o=f.at(0,0)
-   across.forEach((a,i)=>{const [x,v]=f.at(s,c0+a*w);p.push(x,river.level(s),-v);along.push((dir[0]-o[0])/k,-(dir[1]-o[1])/k);if(j&&i){const t=j*n+i;index.push(t-n-1,t-n,t-1,t-1,t-n,t)}})
+   across.forEach((a,i)=>{const [x,v]=f.at(s,c0+a*w);p.push(x,river.level(s)+(s<b_-1?r.b.falls!.rise:0),-v);along.push((dir[0]-o[0])/k,-(dir[1]-o[1])/k);if(j&&i&&!(s>b_-1&&s-m<=b_-1)){const t=j*n+i;index.push(t-n-1,t-n,t-1,t-1,t-n,t)}})
   }
  }
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('along',new T.Float32BufferAttribute(along,2));g.setIndex(index)
@@ -79,7 +80,7 @@ export function wildWater(sc:T.Scene,root:T.Object3D,r:Relief,sun:T.Vector3,key:
      float side=.5-.5*dot(dir,normalize(sun.xz+1e-4));vec3 tree=mix(bank,wood,kind)*.3183*(key*(.10+.62*side)*(.55+.9*noise(a*.8))+fill*.6);sky_=mix(sky_,mix(tree,air,1.-exp(-length(a-q)*haze)),hit*.94);}
     vec3 col=sky_*f;float cover=f;
     {vec3 hv=normalize(sun-eye);float v2=.0008+all_*1.4;vec2 gl=hv.xz/hv.y+s;float glint=exp(-dot(gl,gl)/(2.*v2))/(6.2832*v2*pow(hv.y,4.))*(.02+.98*pow(1.-clamp(dot(hv,sun),0.,1.),5.));float open_=here?textureLod(chart,uv,0.).b:1.;
-     col+=key*min(glint*.25/max(.12,c),14.)*open_*mix(1.,.2+1.6*step(.62,h2(floor(q*6.)+floor(clock*7.))),smoothstep(.5,.05,px));}
+     col+=key*min(glint*.25/max(.12,c),14.)*open_*mix(1.,.25+1.5*smoothstep(.45,.8,noise(q*9.+vec2(clock*2.1,-clock*1.7))),smoothstep(.5,.05,px));}
     float open2=here?textureLod(chart,uv,0.).b:1.;vec3 white=vec3(.78,.81,.82)*(key*max(.25,sun.y)*open2+fill)*.3183;float foam=0.;
     #ifdef SEA
     {float shape=noise(q*.9+vec2(0.,clock*.3))*.5+noise(q*2.7-clock*.2)*.3+noise(q*7.3)*.2;
