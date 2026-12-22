@@ -78,7 +78,7 @@ export function hairMaterial(o:Options){
   `).replace('#include <aomap_fragment>',`
    reflectedLight.indirectDiffuse*=hairSky;reflectedLight.indirectSpecular*=hairSky*.6;
    #if NUM_HEMI_LIGHTS>0||defined(USE_ENVMAP)
-   reflectedLight.indirectSpecular+=reflectedLight.indirectDiffuse*pow(max(hairDye,vec3(.004)),vec3(-.42))*.10;
+   reflectedLight.indirectSpecular+=reflectedLight.indirectDiffuse*pow(max(hairDye,vec3(.004)),vec3(-.42))*.055;
    #endif
   `)
  }

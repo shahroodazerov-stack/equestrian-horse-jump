@@ -27,7 +27,7 @@ export function weathered<M extends T.MeshStandardMaterial>(m:M,{grain=.5,chips=
    float wearRough,wearHigh;
    vec3 wearRelief(vec3 N,vec3 P,float h){
     vec3 q0=dFdx(P),q1=dFdy(P),r1=cross(q1,N),r2=cross(N,q0);float det=dot(q0,r1);
-    vec3 g=sign(det)*(dFdx(h)*r1+dFdy(h)*r2);return normalize(abs(det)*N-g);
+    vec3 g=sign(det)*(dFdx(h)*r1+dFdy(h)*r2);vec3 v=abs(det)*N-g;return dot(v,v)>1e-22?normalize(v):N;
    }`).replace('#include <color_fragment>',`#include <color_fragment>
    {
     ${pole?`

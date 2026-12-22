@@ -11,7 +11,7 @@ import {mesh,rand,clip,V} from './mesh'
 // The tail grows from the end of the dock on the fitted body.
 const DX=fit.dock[0]-.012,DY=fit.dock[1]-.022
 export function plume(parent:T.Object3D,low:boolean,which=0){
- const random=rand(20542),count=low?48:116,n=low?13:21
+ const random=rand(20542),count=low?48:250,n=low?13:21
  const geo=new T.BufferGeometry(),indices:number[]=[],colors:number[]=[]
  const pos=new T.BufferAttribute(new Float32Array(3*count*(n+1)*3),3).setUsage(T.DynamicDrawUsage)
  const {tail:palette,tip}=grooming[which]
@@ -19,16 +19,17 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
  const silver=which===3
  // Keep a dense, shadow-casting core. Wider translucent flyaways
  // remain visible when their physical diameter falls below a pixel.
- const solidCount=low?34:Math.floor(.69*count)+1
+ const outerFrom=low?.69:.46
+ const solidCount=Math.floor(outerFrom*count)+1
  // A subpixel opaque lock leaves disconnected black dots at the
  // end of a sweep. Transfer the final segments to the same pass as
  // the guard hairs. Keep adjoining sections coincident at the join.
  const fadeStart=low?10:16
  const uv:number[]=[],filament:number[]=[],shell:number[]=[]
  const locks=Array.from({length:count},(_,i)=>{
-  const phi=i*2.39996323,dist=Math.sqrt(i/count),outer=i>count*.69
+  const phi=i*2.39996323,dist=Math.sqrt(i/count),outer=i>count*outerFrom
   const radius=(low?1.145:outer?1.095:1)*dist*(outer?.091:.067)
-  const width=(outer?.0027+.004*random():.013+.010*random())*(low?1.58:1.05)
+  const width=(low?outer?.0043+.0063*random():.0205+.0158*random():outer?.0042+.0042*random():.0078+.0072*random())
   // Short cover hairs break up the edge. Keep the dense centre long.
   const reach=Math.min(1.041,.94+.118*random()-.224*dist**3*random()+.105*dist**3*Math.cos(phi*7))
   // Break up the blunt dark line where the central locks used to
@@ -68,7 +69,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
    // half, half and all of a feathered fibre strip. Vary the starting
    // face and shear the grain slightly along each lock.
    const face=(side+i)%3
-   filament.push(.37*i+(outer?.10:.17)*(face===1?.5+.047*Math.sin(13*f+phi):.5*face)*(face===2?1.9:1),.06+.94*f)
+   filament.push(.37*i+(low?outer?.10:.17:outer?.075:.11)*(face===1?.5+.047*Math.sin(13*f+phi):.5*face)*(face===2?1.9:1),.06+.94*f)
    const opacity=(low?.39+.195*(1-dist):.304+.22*(1-dist))*(1-.32*(j/n)**3)
    const end=clip((j-fadeStart)/(n-fadeStart))
    // The two sides of a lock overlap. Begin with dense coverage,
@@ -112,7 +113,8 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
  const tint=new T.Color(1,1,1),gloss=silver?.8:1
  const o=mesh(parent,geo,hairMaterial({root:tint,tip:tint,own:true,cover:.24,gloss}));o.frustumCulled=false
  geo.setDrawRange(0,indices.length)
- geo.setAttribute('normal',new T.BufferAttribute(new Float32Array(pos.count*3),3).setUsage(T.DynamicDrawUsage))
+ const nor=new T.BufferAttribute(new Float32Array(pos.count*3),3).setUsage(T.DynamicDrawUsage)
+ geo.setAttribute('normal',nor)
  const g=new T.BufferGeometry();g.setIndex(shell)
  for(const name of ['position','uv','uv1','color','normal'])g.setAttribute(name,geo.attributes[name])
  g.boundingSphere=new T.Sphere(V(-1.37,1.1,0),2.3)
@@ -318,14 +320,20 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
     const across=j===0?w:axis.z+q*u.z+w*b.z
     const free=dock.z+across+(trail?trail*(.016*Math.tanh(axis.z/.016)-axis.z-.24*(across-axis.z)):0)
     const c=constrain(ax,by,free,r)
+    const plump=1.6/Math.max(.02,Math.hypot(q,w))*Math.min(1,.35+dist)
     for(let side=0;side<3;side++){
      const du=r*offsets[side][0],dv=r*offsets[side][1]
+     // Light the plume as one rounded body. Each lock only bends the
+     // surface a little, or it would read as a bundle of cords.
+     const nu=2.2*offsets[side][0]*.42+q*plump,nv=2.2*offsets[side][1]*.42+w*plump
+     const nx=nu*u.x+nv*b.x,ny=nu*u.y+nv*b.y,nz=nu*u.z+nv*b.z,nl=1/Math.max(1e-6,Math.hypot(nx,ny,nz))
+     nor.setXYZ(v,nx*nl,ny*nl,nz*nl)
      pos.setXYZ(v++,ax+du*u.x+dv*b.x,by+du*u.y+dv*b.y,c+du*u.z+dv*b.z)
     }
     if(j===n)ends[i].set(ax,by,c)
    }
   }
-  pos.needsUpdate=true;geo.computeVertexNormals()
+  pos.needsUpdate=nor.needsUpdate=true
  }
  return {set,ends,mesh:o,leg}
 }

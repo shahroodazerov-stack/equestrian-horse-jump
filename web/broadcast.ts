@@ -153,6 +153,7 @@ const combineShader=`
  ${airShader}
  void main(){
   vec4 c=texture2D(src,at);
+  if(!(dot(c,c)<1e9))c=vec4(0.,0.,0.,1.);
   c.rgb=clamp(c.rgb,0.,4000.);
   float raw=texture2D(depthMap,at).x;
   if(raw<1.){
@@ -211,6 +212,7 @@ const bokehShader=`
  uniform float widest;
  void main(){
   vec4 centre=texture2D(src,at);
+  if(!(dot(centre,centre)<1e9))centre=vec4(0.,0.,0.,1.);
   float own=centre.a,limit=widest*.5;
   vec3 sum=centre.rgb;
   float total=1.,nearest=max(0.,-own);
@@ -258,6 +260,7 @@ const shutterShader=`
  float still(float a){return 1.-smoothstep(.1,.3,abs(a-.5));}
  void main(){
   vec4 c=texture2D(src,at);
+  if(!(dot(c,c)<1e9))c=vec4(0.,0.,0.,1.);
   vec2 d=sweep(at);
   if(still(c.a)>.5||dot(d,d)<.6){gl_FragColor=c;return;}
   float phase=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))-.5;
@@ -344,6 +347,7 @@ const gradeShader=`
   // Residual lateral colour of a long zoom, zero on the axis.
   float edge=dot(q,q);
   vec4 c=texture2D(src,at);
+  if(!(dot(c,c)<1e9))c=vec4(0.,0.,0.,1.);
   #if RICH
   c.r=texture2D(src,at-q*edge*.0011).r;
   c.b=texture2D(src,at+q*edge*.0011).b;
