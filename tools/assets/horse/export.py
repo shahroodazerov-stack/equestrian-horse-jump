@@ -102,6 +102,13 @@ def pack(path,res):
         a=acc[q['attributes']['NORMAL']];a['type']='VEC3';views[a['bufferView']]['byteStride']=4
     doc=json.dumps(g,separators=(',',':')).encode();doc+=b' '*(-len(doc)%4)
     open(path,'wb').write(struct.pack('<4s4I',b'glTF',2,len(doc)+len(data)+28,len(doc),0x4E4F534A)+doc+struct.pack('<II',len(data),0x004E4942)+bytes(data));print(path,(len(doc)+len(data))//1024,'KB')
+def join(P,R):
+    """Let both sides carry the midline alike, or the breast parts when one
+    foreleg swings. The share fades out over a hand's width of the seam."""
+    other=np.array([J[('R' if k[0]=='L' else 'L')+k[1:]] if k[0] in 'LR' and ('R' if k[0]=='L' else 'L')+k[1:] in J else i for i,k in enumerate(JOINTS)])
+    x,y,z=P.T;z=abs(z);near=1-ease(0,1,z/np.where(x>0,.075,.035))
+    near=np.where(z<2e-4,1,near*ease(.96,1.02,y))[:,None]
+    return R*(1-.5*near)+R[:,other]*.5*near
 def write(path,p,q,f,uv,W):
     """p source, q bind. Mirror, optimise the order, quantise."""
     n=normals(q,f);t0=lay(p,normals(p,f))
@@ -111,7 +118,7 @@ def write(path,p,q,f,uv,W):
     R=local(p,split(W));M=np.array([1,1,-1.])
     R2=np.zeros_like(R)
     for k,i in J.items():R2[:,J['R'+k[1:]] if k[0]=='L' and 'R'+k[1:] in J else i]+=R[:,i]
-    P=np.vstack([q,q*M]);N=np.vstack([n,n*M]);T=np.vstack([np.c_[t,np.ones(len(t))],np.c_[t*M,-np.ones(len(t))]]);UV=np.vstack([uv,uv]);RR=np.vstack([R,R2]);F=np.vstack([f,f[:,::-1]+len(q)])
+    P=np.vstack([q,q*M]);N=np.vstack([n,n*M]);T=np.vstack([np.c_[t,np.ones(len(t))],np.c_[t*M,-np.ones(len(t))]]);UV=np.vstack([uv,uv]);RR=join(P,np.vstack([R,R2]));F=np.vstack([f,f[:,::-1]+len(q)])
     j=np.argsort(-RR,1)[:,:4];w=np.take_along_axis(RR,j,1);print('lost weight %.4f'%(1-w.sum(1)/RR.sum(1)).max());w/=w.sum(1,keepdims=True)
     w=np.round(w*65535).astype(int);w[:,0]+=65535-w.sum(1);j=np.where(w==0,0,j)
     import trimesh

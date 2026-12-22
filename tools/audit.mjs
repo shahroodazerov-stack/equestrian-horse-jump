@@ -64,6 +64,16 @@ for(const name of files.filter(f=>f.endsWith('.glb'))){
    assert.ok(a.JOINTS_0.every(j=>j<bones),where+' joint')
    for(let i=0;i<count;i++){let w=0;for(let j=0;j<4;j++)w+=a.WEIGHTS_0[4*i+j];sum=Math.max(sum,Math.abs(w-1))}
    assert.ok(sum<.02,where+' weights '+sum)
+   if(name.startsWith('horse/body')){
+    // Points that lie on one another must move together, or the hide opens.
+    const at=new Map()
+    for(let i=0;i<count;i++){
+     const key=[0,1,2].map(k=>Math.round(a.POSITION[3*i+k]*4000)).join(),carried=new Float64Array(bones)
+     for(let j=0;j<4;j++)carried[a.JOINTS_0[4*i+j]]+=a.WEIGHTS_0[4*i+j]
+     const twin=at.get(key);if(!twin){at.set(key,carried);continue}
+     assert.ok(twin.every((v,k)=>Math.abs(v-carried[k])<.02),where+' parts at '+key)
+    }
+   }
   }
   faces+=index.length/3
  }

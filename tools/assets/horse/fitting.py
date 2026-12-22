@@ -11,7 +11,7 @@ work,out=sys.argv[1:3];os.chdir(work)
 d=np.load('body.npz');p,f,W,q=d['p'],d['f'],d['W'],d['q']
 R=export.local(p,export.split(W));R2=np.zeros_like(R)
 for k,i in J.items():R2[:,J['R'+k[1:]] if k[0]=='L' and 'R'+k[1:] in J else i]+=R[:,i]
-P=np.vstack([q,q*M]);F=np.vstack([f,f[:,::-1]+len(q)]);RR=np.vstack([R,R2]);RR/=RR.sum(1,keepdims=True)
+P=np.vstack([q,q*M]);F=np.vstack([f,f[:,::-1]+len(q)]);RR=export.join(P,np.vstack([R,R2]));RR/=RR.sum(1,keepdims=True)
 m=trimesh.Trimesh(P,F,process=False)
 N=np.vstack([export.normals(q,f)]*2);N[len(q):]*=M;k=abs(P[:,2])<1e-6;N[k,2]=0;N=unit(N)
 P=np.asfortranarray(P);F=np.asfortranarray(F.astype(np.int64))
@@ -67,8 +67,9 @@ def smooth(a,s,closed=False):
 def grid(nu,nv,closed=False):
     a=np.arange(nu*nv).reshape(nu,nv);i=np.arange(nu if closed else nu-1);j=(i+1)%nu;A,B,C,D=a[i][:,:-1],a[j][:,:-1],a[j][:,1:],a[i][:,1:]
     return np.vstack([np.c_[A.ravel(),B.ravel(),C.ravel()],np.c_[A.ravel(),C.ravel(),D.ravel()]])
-def strap(pts,width,thick=.0035,lift=.0008,mat='leather',closed=False,pad=0.,stitch=1.,only=None,step=.006,taut=160,n=None,taper=None,settled=None,fold=True,shade=.5,u0=0.):
-    """A band with bevelled edges. pad raises the middle like a stuffed noseband."""
+def strap(pts,width,thick=.0035,lift=.0008,mat='leather',closed=False,pad=0.,stitch=1.,only=None,step=.006,taut=160,n=None,taper=None,settled=None,fold=True,shade=.5,u0=0.,held=None):
+    """A band with bevelled edges. pad raises the middle like a stuffed noseband.
+    held gives the weights of a ring at one end and which end that is."""
     x,nn=settled if settled else settle(spline(pts,n,step,closed),lift,closed,taut);nu=len(x)
     t=unit(np.roll(x,-1,0)-np.roll(x,1,0)) if closed else unit(np.gradient(x,axis=0));nn=unit(nn-t*(nn*t).sum(1)[:,None]);b=np.cross(t,nn)
     w=np.broadcast_to(np.asarray(width,float),(nu,)).copy()
@@ -84,12 +85,15 @@ def strap(pts,width,thick=.0035,lift=.0008,mat='leather',closed=False,pad=0.,sti
     pos=pos+nn[:,None]*H[None,:,None];nv=len(V);g=grid(nu,nv,closed)
     if ((np.cross(pos[1,3]-pos[0,3],pos[0,5]-pos[0,3]))*nn[0]).sum()<0:g=g[:,::-1]
     uv=np.stack([np.repeat(s[:,None],nv,1),V[None]*w[:,None]/2],-1).reshape(-1,2);col=np.stack([np.clip(w[:,None]/2*(1-abs(V))[None]/.1,0,1),np.full((nu,nv),stitch),np.ones((nu,nv)),np.full((nu,nv),shade)],-1).reshape(-1,4)
-    q_=pos.reshape(-1,3);add(mat,q_,g,uv,col,weights(np.repeat(x,nv,0)-np.repeat(nn,nv,0)*lift,only))
+    ww=weights(x-nn*lift,only)
+    if held is not None:
+        far=(s[-1]-s if held[1] else s)-u0*(not held[1]);k=.7*(1-ease(0,.030,far))[:,None];ww=ww*(1-k)+held[0]*k
+    q_=pos.reshape(-1,3);add(mat,q_,g,uv,col,np.repeat(ww,nv,0))
     if not closed:
         for e in (0,nu-1):
             k=np.arange(e*nv,(e+1)*nv);c=len(k);v=np.vstack([q_[k],q_[k].mean(0)]);tri=np.array([[i,(i+1)%c,c] for i in range(c)]);tri=tri if e==0 else tri[:,::-1];fn=-t[e] if e==0 else t[e]
             if (np.cross(v[tri[4,1]]-v[tri[4,0]],v[tri[4,2]]-v[tri[4,0]])@fn)<0:tri=tri[:,::-1]
-            add(mat,v,tri,np.zeros((c+1,2)),np.tile([.1,0,1,shade],(c+1,1)),weights(np.repeat(x[e:e+1],c+1,0),only))
+            add(mat,v,tri,np.zeros((c+1,2)),np.tile([.1,0,1,shade],(c+1,1)),np.repeat(ww[e:e+1],c+1,0))
     return x,nn,t,b
 def tube(pts,r,mat='metal',closed=False,sides=8,w=None,only=None,step=.004,smooth_=True,shade=.5,n=None):
     x=spline(pts,n,step,closed) if smooth_ else np.asarray(pts,float);nu=len(x);t=unit(np.roll(x,-1,0)-np.roll(x,1,0)) if closed else unit(np.gradient(x,axis=0));a=np.zeros_like(x);v=np.cross(t[0],[0,1.,.3]);v=unit(v)
