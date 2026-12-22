@@ -42,7 +42,7 @@ import {railFinish} from './rail-finish'
 import {pot} from './pelargonium'
 import {timePost} from './line-post'
 import {aqueductPanel,coping} from './aqueduct'
-import {gateSteward} from './steward'
+import {attend,cast,crowd,roster} from './crowd'
 import {colour as meanderColour} from './meander'
 import {sandSpray} from './spray'
 import {fieldLight} from './stadium-light'
@@ -64,7 +64,7 @@ import {bookings} from './season'
 import {reservation,tierSeat,visitors,lowerTier} from './seating'
 import {marquee} from './marquee'
 import {enclosure,perimeter,courtFlags} from './perimeter'
-import {sections,seat} from './batches'
+import {sections,chair} from './batches'
 import {drySoil,fieldPath} from './dryfield'
 import {cypress,fixedFence,markerRise} from './woodwork'
 import {water,wet,polePose,fall} from './impacts'
@@ -252,9 +252,9 @@ function landscape(sc:T.Scene,c:Course,performanceMode:boolean,photo:ReturnType<
   flare.position.copy(axis).multiplyScalar(1080);flare.scale.setScalar(470);sky.add(flare)
  }
  sky.renderOrder=20
- const attend=xc?fieldAudience(sc,c,performanceMode,audience(c)):undefined
+ if(xc)fieldAudience(audience(c))
  const grove=xc?groves(sc,performanceMode):park(sc,c.circuit?.site??0,performanceMode,night,dress)
- return {sky,updateGround,attend,grove,court}
+ return {sky,updateGround,grove,court}
 }
 // Group instances by location for view-frustum culling and shorter field submissions.
 function cells(sc:T.Object3D,geo:T.BufferGeometry,items:number[][],size=140){
@@ -546,13 +546,12 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:boolean){
   }
  }
  const balconies=dress?[]:stop.scene==='alpine'?lodgeGuests():stop.scene==='cable'?members():stop.scene==='hall'?hosts():[]
- const crowd=terraces(sc,c,performanceMode,bays,guests,balconies)
- const press=dress?undefined:photographers(sc,stop.scene==='cable'&&!c.night?westLane():undefined),flags=handFlags(sc,bays,c)
- const seating=(s:Float32Array,touchdown:number)=>{crowd(s,touchdown);press?.(s);flags?.(s);for(const track of broadcasts)track(s)}
- if(performanceMode){
-  cells(sc,seat(false),seats,26)
-  cells(sc,seat(true),backs,26)
- }else cells(sc,seat(true,true),[...seats,...backs],34)
+ terraces(bays,guests,balconies)
+ if(!dress)photographers(stop.scene==='cable'&&!c.night?westLane():undefined)
+ const flags=handFlags(sc,bays,c)
+ const seating=(s:Float32Array)=>{flags?.(s);for(const track of broadcasts)track(s)}
+ // One moulded shell per place, standing on the tread.
+ cells(sc,chair(performanceMode),seats.map(([x,y,z,,,,paint,angle])=>[x,y-.211,z,1,1,1,paint,angle]),34)
  const tower=group(sc)
  const optics=outdoor&&!c.night?{
   root:group(sc),dish:coldDish(performanceMode),
@@ -844,19 +843,19 @@ function inGate(sc:T.Scene,c:Course,low:boolean){
  for(let y of [.35,.74,1.13])box(gate,white,2.71,y,0,5.42,.095,.085)
  for(let x of [.095,2.71,5.3])box(gate,navy,x,.74,0,.118,1.1,.13)
  box(gate,metal,5.3,1.08,.084,.21,.047,.06)
- const signal=gateSteward(p)
+ attend(p,V(2.37,0,1.42),Math.PI-.5,{who:cast.steward[1],phase:2.1,stand:true})
  bake(building,true);bake(gate,true)
  return (s:Float32Array)=>{
   const t=clip((s[2]+71)/7),open=t*t*(3-2*t)
   gate.rotation.y=open*Math.PI/2
-  signal(s,x)
  }
 }
 export function venue(sc:T.Scene,c:Course,performanceMode=false,cinematic=false){
+ roster.length=0
  const photo=photographed(c),lit=!!photo&&!c.night
  castLight(lit)
  const enter=c.mode===0||c.mode===3?inGate(sc,c,performanceMode):()=>{}
- const {sky,updateGround,attend,grove,court}=landscape(sc,c,performanceMode,photo),arena=c.mode===2?undefined:stands(sc,c,performanceMode,cinematic),board=arena?.board??(()=>{})
+ const {sky,updateGround,grove,court}=landscape(sc,c,performanceMode,photo),arena=c.mode===2?undefined:stands(sc,c,performanceMode,cinematic),board=arena?.board??(()=>{})
  if(c.mode===1)rectangle(sc,performanceMode)
  const border=c.mode===0||c.mode===3?borders(sc,c,performanceMode):undefined
  const flowers=c.mode===2?blooms(performanceMode):undefined
@@ -944,6 +943,7 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false,cinematic=false)
   stepAt(m:Impression){if(!wet(c,m.x,m.v)){court.stepAt(m);spray.strike(m)}},
   clear(){court.clear();spray.clear();fragments.count=0}
  }:court||turfLayer||(c.mode===2?fieldPrints(sc,c,performanceMode):undefined)
+ const people=crowd(sc,roster.splice(0),c,performanceMode,c.night||light.soft?undefined:light.sun)
  let level=0,peopleFrame=-Infinity,treeFrame=-Infinity
  function load(pressure:number){
   level=pressure
@@ -987,8 +987,9 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false,cinematic=false)
  },update:(s:Float32Array,cam=0,touchdown=Infinity,shoes?:number[],rails?:Rails)=>{
   border?.(cam===3,s[0]);turfLayer?.update(s)
   enter(s);updateGround(s);waves?.update(s[0])
+  people(s,touchdown)
   if(!level||s[0]<peopleFrame||s[0]-peopleFrame>=6){
-   arena?.seating(s,touchdown);arena?.weather?.(s[0]);attend?.(s);peopleFrame=s[0]
+   arena?.seating(s);arena?.weather?.(s[0]);peopleFrame=s[0]
   }
   if(level<2||s[0]<treeFrame||s[0]-treeFrame>=8){
    grove?.(s);treeFrame=s[0]

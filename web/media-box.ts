@@ -128,7 +128,7 @@ export function mediaBox(sc:T.Scene,st:T.Group,x:number,side:number,site:number,
  for(let i=0;i<2;i++){
   const desk=group(interior,-hand*(1-i)*1.627,2.078,-.296)
   desk.name='Commentary desk'
-  official(desk,ball,(site+side+(hand>0?2:0)+i*2)%5,.062*hand,1.46,1.32)
+  official(desk,(site+side+(hand>0?2:0)+i*2)%5,.062*hand,1.46,1.32)
   // Goose-neck microphone on a weighted foot.
   const mic=group(desk,hand*.089,.392,.331)
   rod(mic,ink,V(),V(0,.047,0),.082,.04,8)

@@ -102,7 +102,7 @@ export function handFlags(sc:T.Scene,bays:Bay[],course?:Course){
  // Reserve one grid in the same draw for each pair of supporters.
  // Danish proportions are 37 × 28. Three cells per Swedish unit put
  // the seams exactly at 5/16, 7/16 across and 4/10, 6/10 down.
- const banners=bays.flatMap(({people,raise})=>{
+ const banners=bays.flatMap(({people})=>{
   const left=people.find(p=>p.corner===-1),right=people.find(p=>p.corner===1)
   if(!left?.grip||!right?.grip)return []
   const start=colors.length/3,a=left.grip,b=right.grip
@@ -120,7 +120,7 @@ export function handFlags(sc:T.Scene,bays:Bay[],course?:Course){
    tri.push(k,k+1,k+2,k+1,k+3,k+2)
   }
   const box=new T.Box3().setFromPoints([a,b]).expandByScalar(depth+.55)
-  return [{a,b,depth,s,c,start,box,visiting,swedish,centre,raise,width,rows}]
+  return [{a,b,depth,s,c,start,box,visiting,swedish,centre,width,rows}]
  })
  if(!fans.length&&!banners.length)return
  const g=new T.BufferGeometry(),p=new T.BufferAttribute(new Float32Array(colors.length),3)
@@ -199,7 +199,7 @@ export function handFlags(sc:T.Scene,bays:Bay[],course?:Course){
     }
    }
   }
-  for(const {a,b,depth,s,c,start,visiting,swedish,centre,raise,width,rows} of banners){
+  for(const {a,b,depth,s,c,start,visiting,swedish,centre,width,rows} of banners){
    // Measure the reaction from the fixed seats, before moving either
    // hand. The two supporters lift a little out of time with each other.
    const t=swedish?seconds*3.16+3.57:visiting?seconds*4.41+1.89:seconds*3.78
@@ -208,9 +208,6 @@ export function handFlags(sc:T.Scene,bays:Bay[],course?:Course){
     const near=1/(1+((xHorse-centre.x)**2+(zHorse-centre.z)**2)/784)
     const reaction=point?response(age,Math.hypot(centre.x-point[0],centre.z+point[1]),2.71):0
     cheer=Math.min(1,.68*near*Math.max(0,lift)+reaction)
-    const pulse=.117+.024*cheer
-    raise?.(pulse*Math.sin(t)+.029*Math.sin(1.51*t)+.026*cheer,
-            pulse*Math.sin(t-.82)+.029*Math.cos(1.67*t)+.026*cheer)
    }
    // Carry the sag across the top edge and integrate each hanging strip.
    const sway=visiting?.18*Math.sin(2.34*seconds+.51):0

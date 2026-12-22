@@ -171,8 +171,6 @@ class Human:
                         if q[i] != '-':
                             hidden.append(int(q[i]))
                         i += 1
-            elif not p[0][0].isdigit():
-                mode = ''
         R = np.array(rows)
         idx, w, off = R[:, :3].astype(int), R[:, 3:6], R[:, 6:9]
         s = np.ones(3)

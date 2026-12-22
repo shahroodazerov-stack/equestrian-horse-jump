@@ -217,7 +217,7 @@ export function timingEnd(sc:T.Scene,c:Course,low:boolean){
   for(let i=0;i<17;i++)box(g,0xbabebb,j*(i*3+.9),8.24,-80.2,.1,2.84,.19)
  }
  planting(g,low)
- jury(g,low)
+ jury(g)
  bake(g,true,28)
  fascia(sc,low)
  for(const m of g.children)if(m instanceof T.Mesh)m.castShadow=m.receiveShadow=false

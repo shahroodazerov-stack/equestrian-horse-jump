@@ -1,24 +1,20 @@
 import * as T from 'three'
-import {V,box,group,loft,mesh,rod} from './mesh'
+import {V,box,group,mesh,rod} from './mesh'
+import {attend} from './crowd'
 
 // Judges sit on the covered balcony. Faces and desks turn separately
 // so the people at the ends can look towards the centre of the ring.
-export function jury(g:T.Group,low:boolean){
- const ball=new T.SphereGeometry(1,low?7:12,low?5:8)
+export function jury(g:T.Group){
  for(let i=0;i<5;i++){
   const j=i-2,x=j*2.526+[.52,-.51,.64,-.66,.57][i]
   const desk=group(g,x,6.14,-65.09)
-  official(desk,ball,i,-.115*j)
+  official(desk,i,-.115*j)
  }
 }
 
-export function official(desk:T.Group,ball:T.SphereGeometry,i:number,angle:number,width=1.61,screenSpacing=1){
+export function official(desk:T.Group,i:number,angle:number,width=1.61,screenSpacing=1){
   const ink=0x17202c,linen=0xe4e8e8
-  const person=group(desk,0,.105,-.343)
-  person.rotation.y=angle
-  const shirt=[0x688dac,linen,0x2b3952,0xabbdd5,width<1.5?0x335d77:linen][i]
-  const skin=[0xbb7d53,0xe4ae83,0xcc9266,0x8f5f42,0xd6a07b][i]
-  const hair=[0x372623,0x37241b,0x93877b,0x231919,0x69513a][i]
+  attend(desk,V(0,-.40,-.30),angle,{who:[1,11,13,8,10][i]??1,phase:i*1.37+.2,shade:.9})
   box(desk,ink,0,.073,-.47,.48,.58,.074)
   box(desk,0x6f7b83,0,.32,.178,width,.071,.51)
   box(desk,0xc6d1d6,0,.367,.174,width,.031,.52)
@@ -32,44 +28,6 @@ export function official(desk:T.Group,ball:T.SphereGeometry,i:number,angle:numbe
   box(desk,0xe7c673,offset+.192,.58,.222,.016,.008,.011)
   box(desk,linen,-offset,.389,.166,.213,.011,.294).rotation.y=.26
   if(i%2)rod(desk,0xc5d7de,V(-.56,.383,.18),V(-.56,.507,.18),.042,.048,8)
-  loft(person,shirt,[[-.19,.174,.141],[.149,.187,.159],[.407,.222,.141,0,.052],
-   [.472,.183,.119,0,.062],[.501,.087,.082,0,.076]],12)
-  rod(person,skin,V(0,.466,.079),V(0,.589,.115),.066,.061,8)
-  const head=group(person,0,.642+.021*Math.sin(i*3.7),.13)
-  head.rotation.y=[.29,-.19,.045,.17,-.415][i];head.rotation.x=i===1?.417:.117
-  const shape=(c:number,x:number,y:number,z:number,a:number,b:number,d:number)=>{
-   mesh(head,ball,c,x,y,z).scale.set(a,b,d)
-  }
-  shape(skin,0,0,0,.091,.122,.108)
-  shape(hair,0,.036,-.036,.099,.106,.098)
-  shape(hair,0,.088,.019,.097,.062,.088)
-  shape(skin,0,-.014,.101,.019,.029,.024)
-  if(i===1||i===4)shape(hair,0,-.034,-.086,.103,.127,.071)
-  if(width<1.5){
-   shape(0x77443a,0,-.053,.096,.029,.006,.004)
-   shape(skin,0,-.077,.059,.059,.041,.047)
-   if(i===4)shape(hair,0,.023,-.139,.066,.062,.071)
-   if(i!==2)rod(head,ink,V(-.016,.006,.109),V(.016,.006,.109),.004,.004,5)
-   loft(person,linen,[[.46,.115,.098,0,.079],[.486,.104,.095,0,.076],[.521,.076,.076,0,.079]],9)
-   box(person,0xf8f7f0,0,.302,.19,.071,.092,.009)
-   box(person,0x1864a1,0,.331,.196,.066,.019,.007)
-  }
-  for(const side of [-1,1]){
-   shape(skin,side*.087,-.006,-.009,.017,.031,.019)
-   shape(ink,side*.037,.004,.097,i===2?.012:.029,i===2?.007:.016,.009)
-   if(width<1.5){
-    if(i!==2){
-     rod(head,ink,V(.056*side,.011,.095),V(.086*side,.013,.002),.004,.004,5)
-     shape(0x495260,side*.036,.011,.106,.022,.007,.004)
-    }
-    rod(person,0x214563,V(.091*side,.48,.14),V(.018*side,.348,.193),.009,.008,5)
-    shape(hair,side*.038,.036,.099,.029,.006,.009)
-   }
-   const a=V(.189*side,.392,.049),b=V(.254*side,.316,.294),c=V(.081*side,.32,.486)
-   rod(person,shirt,a,b,.086,.069,8);rod(person,shirt,b,c,.071,.042,8)
-   mesh(person,ball,skin,c.x,c.y,c.z).scale.set(.051,.039,.069)
-   rod(person,ink,V(.083*side,.485,.128),V(0,.258,.204),.008,.007,5)
-  }
 }
 
 // Three positions beyond C. The reader and the recording official share
@@ -105,7 +63,7 @@ export function judgesBoxes(g:T.Group,low:boolean){
    const index=[[1,2],[0,3],[4,1]][side+1][hand===1?1:0]
    const desk=group(house,.671*hand,.96,.603)
    desk.name='Scoring desk'
-   official(desk,ball,index,-.083*hand,1.31)
+   official(desk,index,-.083*hand,1.31)
   }
   // Pine slats below the front counter. The projecting ledge leaves a
   // dark line along the boards even at the far end of the arena.

@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {clip} from './mesh'
 
 // Retain the source attributes and local indices, including UV and normal
 // seams and the cutouts at ditches. A section has its own bounds so Three
@@ -26,25 +27,24 @@ export function sections(g:T.BufferGeometry,metres:number){
  })
 }
 
-// At riding distance the underside and rear of a stadium seat are
-// occluded by the riser. Keep the top, both side walls and the front.
-// A separate upright models the backrest.
-export function seat(upright:boolean,full=false){
- const box=new T.BoxGeometry()
- const order=box.index!.array
- if(!full)box.setIndex([...order.slice(24,30),...(upright?[]:order.slice(0,18))])
- // Faded top edges pick up more skylight. Keep the front, side and
- // top corners coincident at each seam when the shell narrows.
- const xyz=box.attributes.position
- const tint=new T.BufferAttribute(new Float32Array(xyz.count*3),3)
- for(let i=0;i<xyz.count;i++){
-  const top=xyz.getY(i)>0
-  const lit=top?(upright?1.48:1.15):.39
-  tint.setXYZ(i,lit,lit,top?lit:lit*1.13)
-  xyz.setX(i,xyz.getX(i)*(top?.94:.99))
+// A moulded stadium chair: a dished pan, a curved back with a rolled lip
+// and a bracket down to the tread. The origin lies on the tread.
+export function chair(low:boolean){
+ const rows:[number,number,number,number][]=low?[[.20,.40,0,1],[-.12,.395,.02,.9],[-.20,.50,.03,.8],[-.27,.80,.012,1.2]]
+  :[[.215,.375,0,.7],[.20,.405,0,1.05],[.05,.395,.016,1],[-.12,.392,.022,.86],[-.185,.43,.03,.72],[-.215,.55,.034,.9],[-.25,.72,.024,1.1],[-.268,.79,.010,1.3],[-.285,.785,.006,.6]]
+ const across=low?[-1,-.55,.55,1]:[-1,-.80,-.4,0,.4,.80,1],p:number[]=[],c:number[]=[],idx:number[]=[],n=across.length
+ for(const [z,y,dish,light] of rows)for(const u of across){
+  // The sides turn up round the pan and forward round the back.
+  const edge=u*u,upright=clip((y-.41)/.12)
+  p.push(.222*u,y+dish*edge*(1-upright),z+dish*1.6*edge*upright)
+  const v=light*(.86+.20*edge);c.push(v,v,v)
  }
- box.setAttribute('color',tint)
- return box
+ for(let i=0;i<rows.length-1;i++)for(let j=0;j<n-1;j++){const a=i*n+j;idx.push(a,a+1,a+n,a+1,a+n+1,a+n)}
+ // Leg and rail.
+ const k=p.length/3;for(const [x,y,z] of [[-.03,.39,.02],[.03,.39,.02],[-.03,0,-.08],[.03,0,-.08],[-.24,.33,-.10],[.24,.33,-.10],[-.24,.28,-.10],[.24,.28,-.10]]){p.push(x,y,z);c.push(.20,.20,.20)}
+ idx.push(k,k+2,k+1,k+1,k+2,k+3,k+4,k+6,k+5,k+5,k+6,k+7)
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setIndex(idx);g.computeVertexNormals()
+ return g
 }
 
 // Software WebGL pays a high fixed cost for each small instance. Write
