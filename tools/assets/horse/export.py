@@ -3,6 +3,8 @@ Unwrap the fitted half, lay the hair, mirror it and write the skinned GLB.
 The two sides share one set of texture coordinates."""
 import json,struct,sys,os,numpy as np,xatlas,pymeshlab
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(1,os.path.join(os.path.dirname(os.path.abspath(__file__)),'..'))
+from mend import mend
 import body
 from body import NAMES,ease,SRC
 work,out=sys.argv[1:3]
@@ -129,7 +131,7 @@ if __name__=='__main__':
     ms.compute_texcoord_transfer_wedge_to_vertex();c=ms.current_mesh();r=c.vertex_matrix();g=c.face_matrix();u=c.vertex_tex_coord_matrix()
     from scipy.spatial import cKDTree
     k=cKDTree(q).query(r)[1];ql=r.copy();ql[abs(ql[:,2])<2e-3,2]=0
-    write(out+'/body-lite.glb',p[k],ql,g,u,W[k])
+    write(out+'/body-lite.glb',p[k],ql,g,u,W[k]);mend(out+'/body-lite.glb')
     # Anchors that the game needs in the bind frame.
     T=body.transforms();head=lambda v:(np.array(v)@T['Poll'][0].T+T['Poll'][1])
     s=q[abs(p[:,2])<1e-6];r=p[abs(p[:,2])<1e-6];up=normals(q,f)[abs(p[:,2])<1e-6,1]>.2

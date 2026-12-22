@@ -1,13 +1,5 @@
 import {rand} from './mesh'
 import {reservation} from './seating'
-
-// Three garments per silhouette. Front-row meshes, the deck and the
-// batched tiers all draw their cloth from the same rack.
-const summer=[
- [0xe8dfbc,0x2c6898,0xcc3729,0xedd694,0x467b77,0xe5edf4,0x324c98,0xfcf2db],
- [0xe3ebf2,0xfff4d9,0xf7f5ef,0xfffcf1,0xd3e4e9,0xf3c879,0xffebcd,0xb3d4f3],
- [0x2f5983,0xda8844,0x75a8c2,0x315282,0xe85640,0x283e6b,0x8ec1c0,0xc34554]
-]
 type Event={key:number,fill:number,light:number,palette:number[][]}
 const circuit:Record<string,Event>={
  cable:{key:1,fill:.84,light:.4,palette:[
@@ -47,7 +39,6 @@ const circuit:Record<string,Event>={
   [0xd3ddea,0xeed6b5,0xf7ede6,0xf4f0ea,0xbccdd6,0xe2b974,0xf5d9c6,0xb0bdd3],
   [0x36588a,0xaf754e,0x6d93ab,0x212f55,0xbe5543,0x413d51,0x689592,0x9e425b]]}
 }
-export const fabrics=(scene:string)=>circuit[scene]?.palette??summer
 
 // Sell the centre sections first. Draw a separate crowd per block so
 // adding a gate or a box in one stand leaves the others untouched.

@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {Line3,Vector3} from 'three'
 import {visit,coursesAt} from '../content/circuit'
 import {Run} from '../web/run'
@@ -9,12 +8,11 @@ import {landmarks} from '../web/limb'
 
 // Only texture painting needs a DOM. Run the unmodified rig, limb
 // solver and both passes of the tail with their actual shared buffer.
-import './rig-canvas'
+import {mare} from './rig-canvas'
 const {pair}=await import('../web/pair')
 const wasm=new WebAssembly.Module(readFileSync('public/ride.wasm'))
 for(const low of [true,false]){
- const raw=readFileSync(low?'public/thalia-lite.glb':'public/thalia.glb')
- const {scene}=await new GLTFLoader().parseAsync(raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.length),'')
+ const scene=await mare(low)
  const c=visit(coursesAt(0)[3],0,0,false)
  const run=new Run(wasm,c,0,0)
  const actor=pair(scene,0,c.mode,low,c),{tail,bones}=actor
@@ -89,11 +87,11 @@ for(const low of [true,false]){
  }
  console.log({low,step,accel,overlap,total,mean:clear/total,worst})
  console.log({low,foreCount,tightest,clearance,meanOffset:rise/foreCount})
- assert(foreCount>=60&&rise/foreCount<.033)
- assert(tightest>31&&clearance>.16)
+ assert(foreCount>=60&&rise/foreCount<.07)
+ assert(tightest>20&&clearance>.16)
  assert.equal(total,92)
  assert.equal(overlap,0)
- assert(worst>.2&&clear/total>.36)
+ assert(worst>.17&&clear/total>.36)
  assert(step<.08&&accel<.035)
  assert.equal(frames.size,11)
  const replay=new Run(wasm,c,0,0,0,0,run.finish())

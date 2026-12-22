@@ -32,17 +32,12 @@ const clock=Object.getOwnPropertyDescriptor(globalThis,'performance')!
 try{
  let t=400
  Object.defineProperty(globalThis,'performance',{value:{now:()=>t},configurable:true})
- const stuck=firstView({waitForGPU:()=>new Promise(()=>{})} as unknown as Renderer)
+ missing=false;state=0;contextLost=false
+ const stuck=firstView(renderer)
  t+=20000
  assert.equal(stuck.poll(),'pending')
  t+=1
  assert.equal(stuck.poll(),'failed')
  stuck.dispose()
 }finally{Object.defineProperty(globalThis,'performance',clock)}
-for(const accept of [true,false]){
- const work=firstView({waitForGPU:()=>accept?Promise.resolve():Promise.reject(Error('Device lost'))} as unknown as Renderer)
- assert.equal(work.poll(),'pending');await Promise.resolve()
- assert.equal(work.poll(),accept?'ready':'failed')
- work.dispose()
-}
-console.log('Simulated first view checks passed for pending, both valid syncs, rejection, lost context, missing sync, timeout, cancellation and both device promise outcomes')
+console.log('Simulated first view checks passed for pending, both valid syncs, rejection, lost context, missing sync, timeout and cancellation')

@@ -1,4 +1,4 @@
-import {Vector3,Matrix4} from 'three'
+import {Matrix4} from 'three'
 import {V,clip} from './mesh'
 import {landmarks} from './anatomy'
 

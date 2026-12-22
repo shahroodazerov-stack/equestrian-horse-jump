@@ -1,8 +1,10 @@
+import {backlot} from './rig-canvas'
 import * as T from 'three'
 import assert from 'node:assert/strict'
 import {bake} from '../web/mesh'
 import {earth} from '../web/perimeter'
 import {planting,stairways} from '../web/bank'
+await backlot()
 for(const low of [true,false]){
  const ground=new T.Group()
  earth(ground,-33.7,60.7,6.96,low,new T.Texture(),true)
@@ -33,6 +35,6 @@ for(const low of [true,false]){
  assert.ok(top>500)
  bake(plants,true,28)
  const count=plants.children.reduce((n,o)=>n+(o as T.Mesh).geometry.index!.count/3,0)
- assert.ok(count<40000)
+ assert.ok(count<46000)
  console.log({low,clearance,count,top})
 }

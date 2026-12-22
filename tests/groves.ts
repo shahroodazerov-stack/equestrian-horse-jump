@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {planting,treeShape} from '../web/groves'
-import {shore,wakes} from '../web/shallows'
+import {planting} from '../web/groves'
+import {wakes} from '../web/shallows'
 import {wet} from '../web/venue'
 import {xc,suggested,terrain} from '../content/courses'
 import {singles,linked} from '../content/field'
@@ -42,27 +42,7 @@ for(const g of xc.g.filter(g=>g.k&&!g.alt))for(let f=-19.2;f<=24;f+=.1)for(const
 }
 console.log('Plant centre minus width margin in metres for',n,'direct and wide samples, spectators, ropes',margin,people,rope)
 assert(people>1.19&&rope>.5)
-for(const kind of ['olive','pine','scrub','cypress'] as const)for(const low of [false,true])for(let v=0;v<2;v++){
- const {geo,wind}=treeShape(kind,low,v),p=geo.getAttribute('position')
- wind(992);const prior=p.array.slice()
- wind(1067);assert.notDeepEqual(p.array,prior)
- wind(992);assert.deepEqual(p.array,prior)
- assert.ok(p.array.every(Number.isFinite)&&Math.max(...geo.index!.array)<p.count)
-}
-console.log('Sixteen foliage meshes, returning to an earlier wind phase exactly')
 for(const g of xc.g.filter(g=>g.num===11||g.num===26)){
- for(const low of [false,true]){
-  const o=new T.Group()
-  o.position.y=terrain(...g.p)
-  shore(o,g,low)
-  const geo=(o.children[0] as T.Mesh).geometry
-  const a=geo.getAttribute('position')
-  assert(a.array.every(Number.isFinite))
-  let inside=Infinity
-  for(let i=0;i<a.count;i++)inside=Math.min(inside,Math.abs(a.getX(i)))
-  console.log('Question',g.num,low?'Performance':'Full','nearest shoreline vertex m',inside,'triangles',geo.index!.count/3)
-  assert(inside>4)
- }
  const at=(a:number,f:number)=>wet(xc,g.p[0]+a*g.d[1]+f*g.d[0],g.p[1]-a*g.d[0]+f*g.d[1])
  assert(at(0,.01)&&at(0,13.99)&&!at(0,-.01)&&!at(0,14.01)&&!at(5.6,7)&&!at(-5.6,7))
 }
@@ -122,22 +102,4 @@ for(const [num,end] of [[11,21488],[26,53144]]){
  assert(exit.steps.length>=4&&new Set(exit.steps.map(e=>e[1])).size===4)
  assert.equal(exit.points[0].length,0)
  console.log('WebAssembly fence',num,'contact ticks',exit.steps.map(e=>e[0]).join(', '),'and reconstruction at',end,'matched')
-}
-for(const low of [true,false])for(const park of [true,false]){
- const {geo,wind}=treeShape('cypress',low,park?4:0,park)
- const p=geo.attributes.position
- assert(geo.index!.count/3<=(low?92:162))
- for(const tick of [0,75,600,9831]){
-  wind(tick)
-  // Keep the upper leader tapered from all directions. Check the broadest
-  // foliage against the same clearance envelope as the planting survey.
-  let tip=0,mid=0,wide=0
-  for(let i=0;i<p.count;i++){
-   const d=Math.hypot(p.getX(i),p.getZ(i))
-   if(p.getY(i)>.91)tip=Math.max(d,tip)
-   if(p.getY(i)>.35&&p.getY(i)<.7)mid=Math.max(d,mid)
-   wide=Math.max(d,wide)
-  }
-  assert(tip>0&&tip<mid*.78&&mid>.55&&wide<1.32,[tip,mid,wide].join())
- }
 }

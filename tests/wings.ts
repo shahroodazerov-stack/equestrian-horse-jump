@@ -1,3 +1,4 @@
+import {backlot} from './rig-canvas'
 import {standard,wingBoard,tieHeights} from '../web/standard'
 import {fenceDepth} from '../web/fence-depth'
 import {railFinish} from '../web/rail-finish'
@@ -11,6 +12,7 @@ import {borders} from '../web/borders'
 import {decorateWing,filler,marker,wingStyle} from '../web/wings'
 import {aqueductPanel,coping} from '../web/aqueduct'
 import {fall,polePose} from '../web/impacts'
+await backlot()
 
 const seen=new Set<string>(),kinds=new Set<string>()
 let wings=0,panels=0
@@ -197,23 +199,18 @@ for(const low of [true,false])withDetail(low,()=>{
    assert(Math.max(...tone)-Math.min(...tone)>.32)
   }
  }
- for(const c of tracks){
-  const sc=new T.Scene(),pose=borders(sc,c,low)
-  pose(true)
-  const plants=sc.children.filter((m):m is T.Mesh=>m instanceof T.Mesh)
-  assert.ok(plants.length)
-  for(const bed of plants){
-   const g=bed.geometry
-   assert.ok(g.drawRange.count>0&&g.drawRange.count<g.index!.count)
-   assert.equal(g.drawRange.count%3,0)
-   assert.ok(c.route.every(([x,v])=>Math.hypot(x-bed.position.x,v+bed.position.z)>2.79))
-   const p=g.attributes.position
-   for(let j=0;j<p.count;j++)assert.ok(Math.hypot(p.getX(j),p.getZ(j))<1.31)
-  }
-  pose(false)
-  for(const m of plants)assert.equal(m.geometry.drawRange.count,Infinity)
- }
 })
+// Every bed stands off the riding line and off its neighbours.
+for(const c of tracks){
+ const sc=new T.Scene();borders(sc,c)
+ const beds=sc.children.filter(m=>m.name==='Flower border')
+ assert.ok(beds.length)
+ for(const [i,bed] of beds.entries()){
+  assert.ok(bed.userData.bed>.9&&bed.userData.bed<1.31)
+  assert.ok(c.route.every(([x,v])=>Math.hypot(x-bed.position.x,v+bed.position.z)>2.79))
+  assert.ok(beds.slice(0,i).every(b=>b.position.distanceTo(bed.position)>2.4))
+ }
+}
 console.log('Direction flags visible from both sides. Flower beds clear the riding line on all seven courses.')
 
 // A combination should read as a single question even where the rail
@@ -358,23 +355,6 @@ console.log(bridges,'Athens aqueducts clear the falling coping on both details')
 // longest pole tilts away. The segment test is conservative at the cap.
 for(const low of [true,false])withDetail(low,()=>{
  const finish=railFinish(low)
- const map=finish.map!
- assert.equal(map.wrapT,T.RepeatWrapping)
- assert.equal(map.generateMipmaps,true)
- assert.equal(finish.bumpMap,low?null:map)
- const pixels=map.image.data as Uint8Array
- assert.deepEqual(pixels,railFinish(low).map!.image.data)
- const average=(edge:boolean)=>{
-  let sum=0,count=0
-  for(let i=0;i<pixels.length;i+=4){
-   const x=(i/4%map.image.width+.5)/map.image.width
-   if((Math.min(x,1-x)<.02)!==edge)continue
-   assert(pixels[i]>=pixels[i+1]&&pixels[i+1]>=pixels[i+2])
-   sum+=pixels[i+1];count++
-  }
-  return sum/count
- }
- assert(average(true)+10<average(false))
  const w=2.15,r=.051
  for(let style=-1;style<=6;style++){
   const p=new T.Group()

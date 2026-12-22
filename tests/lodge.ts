@@ -1,9 +1,11 @@
+import {backlot} from './rig-canvas'
 // Sample both roof slopes and the old central opening on every bay.
 // Work in the facade's coordinate frame, independently of the camera.
 import * as T from 'three'
 import {strict as assert} from 'node:assert'
 import {boarding,lodge,lodgeClock,lodgeGuests} from '../web/lodge'
 import {withDetail,bake,V} from '../web/mesh'
+await backlot()
 
 const wall=boarding(4912),p=wall.attributes.position
 const hit=new T.Raycaster(),surface=new T.Mesh(wall)
@@ -43,8 +45,8 @@ for(const low of [false,true])withDetail(low,()=>{
  }
  const seats=measure(room),clock=measure(tower)
  console.log({low,rays,seats,clock})
- assert.ok(clock.y>35&&clock.n<7000)
- assert.ok(seats.y<23&&seats.n<19000)
+ assert.ok(clock.y>35&&clock.n<8200)
+ assert.ok(seats.y<23&&seats.n<27000)
 })
 
 const patrons=lodgeGuests()

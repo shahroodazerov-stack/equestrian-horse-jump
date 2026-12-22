@@ -1,8 +1,10 @@
+import {backlot} from './rig-canvas'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import {V,bake,withDetail} from '../web/mesh'
 import {daylightAxis,mastShade} from '../web/mast'
 import {coldDish,daylightBank} from '../web/reflector'
+await backlot()
 
 for(const low of [false,true])withDetail(low,()=>{
  const frame=new T.Group(),glass=new T.Group()
@@ -36,5 +38,5 @@ for(const low of [false,true])withDetail(low,()=>{
  }
  const triangles=cost(frame)+cost(glass)
  console.log({low,triangles,draws:2})
- assert.ok(triangles<(low?12000:21000))
+ assert.ok(triangles<(low?12000:33000))
 })

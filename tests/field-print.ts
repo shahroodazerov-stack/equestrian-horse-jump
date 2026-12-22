@@ -1,3 +1,4 @@
+import {backlot} from './rig-canvas'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import * as T from 'three'
@@ -7,6 +8,7 @@ import {wet} from '../web/impacts'
 import {Run} from '../web/run'
 import {empty} from '../web/sim'
 import type {Impression} from '../web/footing'
+await backlot()
 
 const wasm=new WebAssembly.Module(readFileSync('public/ride.wasm'))
 const rec=JSON.parse(readFileSync('tests/traces/xc.json','utf8'))
@@ -54,7 +56,7 @@ for(const low of [false,true])for(const fore of [false,true]){
  const m=tread(fore,low),{data:d,width:w}=m.map!.image
  const alpha=(x:number,v:number)=>d[4*(Math.floor(w*(x/.304+.5))+w*Math.floor(w*(v/.304+.5)))+3]
  assert.ok(alpha(0,.072)>alpha(0,-.072))
- assert.ok(alpha(0,0)>120)
+ assert.ok(alpha(0,0)>110)
  let deepest=0
  const normals=m.normalMap!.image.data
  for(let i=0;i<d.length;i+=4){

@@ -82,8 +82,8 @@ import {fieldAudience,audience} from './banks'
 import * as T from 'three'
 import {fieldMargin} from './dressing'
 import {rollingField,cellWidth} from './ground'
-import {V,mesh,group,box,loft,hoop,rod,bake,material,rand,canvasTexture,clip,curve} from './mesh'
-import {Course,Gate,P,label,terrain} from '../content/courses'
+import {V,mesh,group,box,rod,bake,rand,canvasTexture,clip} from './mesh'
+import {Course,Gate,label,terrain} from '../content/courses'
 const white=0xfffbeb,navy=0x0e2e58,blue=0x1156ac,gold=0xd5a34c,red=0xbf2e25,stone=0xcdc5b5,metal=0x9da5aa
 const {sin,cos,PI:pi}=Math
 export const field=(course:Course,x:number,z:number)=>course.mode===2?terrain(x,-z):0

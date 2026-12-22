@@ -73,9 +73,9 @@ assert.ok(barrelLight(0,.49).opacity>barrelLight(0,1).opacity)
 console.log('Body shade falls off at all edges and spreads as the horse rises. Peak at origin',centre)
 
 import {soleShade,soleLight,soleSpan} from '../web/sun'
-import {outline} from '../web/hoof'
+import {bearing} from '../web/bearing'
 for(const fore of [false,true]){
- const {length,width}=outline(fore)
+ const {length,width}=bearing(fore)
  assert.ok(soleShade(fore,0,0)>.92)
  assert.ok(soleShade(fore,0,width)>.57)
  assert.ok(soleShade(fore,-length,0)<soleShade(fore,length,0))

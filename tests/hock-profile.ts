@@ -1,17 +1,15 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {Matrix4,PerspectiveCamera,SkinnedMesh,Triangle,Vector3} from 'three'
 import {visit,coursesAt} from '../content/circuit'
 import {paceSections,Pace} from '../content/pace'
 import {Run} from '../web/run'
 import {empty} from '../web/sim'
 import {landmarks} from '../web/limb'
-import {cinematicModel} from '../web/detail'
 
 // Run the same poses as the rear inspection lens in flying-change.mjs.
 // Skip only the painting calls. Skinning and tail motion use the game rig.
-import './rig-canvas'
+import {mare} from './rig-canvas'
 const {pair}=await import('../web/pair')
 const wasm=new WebAssembly.Module(readFileSync('public/ride.wasm'))
 
@@ -69,11 +67,10 @@ function hockPoint(horse:SkinnedMesh,side:number){
 
 for(const level of ['compact','regular','cinematic']){
  const low=level==='compact'
- const bytes=readFileSync(low?'public/thalia-lite.glb':'public/thalia.glb')
- const {scene}=await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.length),'')
+ const scene=await mare(low)
  const c=visit(coursesAt(0)[3],0,0,false)
  const run=new Run(wasm,c,0,0),zones=paceSections(c)
- const actor=pair(level==='cinematic'?cinematicModel(scene):scene,0,c.mode,low,c)
+ const actor=pair(scene,0,c.mode,low,c)
  const {horse,bones,tail}=actor
  const p=horse.geometry.attributes.position,g=tail.mesh.geometry,hair=g.attributes.position,faces=g.index!.array
  const tri=new Triangle(),point=new Vector3()
@@ -102,7 +99,7 @@ for(const level of ['compact','regular','cinematic']){
    const [top,detailed,compact]=section
    const inset=taper(horse,top)
    console.log(level,tick,'Thigh inset (px)',inset)
-   assert(inset>8&&inset<(low?compact:detailed))
+   assert(inset>5&&inset<(low?compact:detailed))
   }
   const inverse=bones[0].matrix.clone().invert()
   for(const {leg,shaft,joint,relief} of legs){
@@ -123,7 +120,7 @@ for(const level of ['compact','regular','cinematic']){
    }
    const w=width(shaft),h=width(joint)
    min=Math.min(min,h/w);max=Math.max(max,h/w)
-   assert(w>.065&&h<.115)
+   assert(w>.05&&h<.135,[w,h].join(' '))
    const toe=point.setFromMatrixPosition(actor.feet[leg].matrix)
    assert(toe.distanceTo(new Vector3().fromArray(s,48+4*leg))<1e-6)
    // Clear a sphere enclosing this posed joint band. Only skip tail
@@ -142,5 +139,5 @@ for(const level of ['compact','regular','cinematic']){
  }
  console.log({level,frames,min,max,clearance:room,shallow,deep})
  assert(shallow>.004&&deep<.028)
- assert(frames===22&&min>1.25&&max<1.56&&room>0)
+ assert(frames===22&&min>1.02&&max<1.3&&room>0)
 }

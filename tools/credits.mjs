@@ -1,0 +1,60 @@
+// Who made what ships in public/. One entry per folder or file, used by the
+// packer for dist/manifest.json. docs/assets.md is the version for readers.
+const haven=(...names)=>names.map(n=>'https://polyhaven.com/a/'+n).join(' ')
+const acg=(...ids)=>ids.map(n=>'https://ambientcg.com/a/'+n).join(' ')
+const cc0='CC0 1.0',ours='The Last Stride'
+const horse={author:'artylobster (sculpture), The Last Stride (retopology, rig, hair, tack and maps)',
+ source:'https://sketchfab.com/3d-models/f753ec2a20c24063ac0b9bccd04329b2 via tools/assets/horse',rights:'CC BY 4.0, "1801005 - Ping Pong" by artylobster, modified'}
+const human={author:'MakeHuman team and community: toigo, Elvaerwyn, Joel Palmius, Namuhekam, cortu, jujube, AEthelraed Unraed; The Last Stride (tailoring, pose and rig)',
+ source:'http://www.makehumancommunity.org via tools/assets/people',rights:cc0}
+// Plate number in public/sky, Poly Haven name, photographers.
+const skies={0:['pizzo_pernice','Andreas Mischok and Jarod Guest'],1:['kloofendal_48d_partly_cloudy','Greg Zaal and Jarod Guest'],
+ 2:['rustig_koppie','Greg Zaal and Jarod Guest'],3:['kloofendal_overcast','Greg Zaal'],4:['table_mountain_1','Greg Zaal and Jarod Guest'],
+ 5:['sunflowers','Sergej Majboroda and Jarod Guest'],6:['kloofendal_43d_clear','Greg Zaal'],7:['qwantani_dusk_2','Greg Zaal and Jarod Guest'],
+ 9:['evening_road_01','Sergej Majboroda and Jarod Guest'],10:['kloofendal_38d_partly_cloudy','Greg Zaal and Jarod Guest'],
+ 11:['qwantani_night','Greg Zaal and Jarod Guest'],12:['kloofendal_48d_partly_cloudy','Greg Zaal and Jarod Guest']}
+const footing={
+ sand:['ambientCG',acg('Ground054'),'Colour levelled and tiled'],
+ 'sand-groomed':[ours,'tools/assets/footing.py','Harrow lines, generated'],
+ 'sand-ridden':[ours,'tools/assets/footing.py','Overlapping hoofprints, generated'],
+ turf:['ambientCG',acg('Grass005'),'Colour levelled and tiled'],
+ meadow:['ambientCG',acg('Grass004'),'Colour levelled and tiled'],
+ dry:['Charlotte Baglioni',haven('withered_grass'),'Colour levelled and tiled'],
+ trail:['Amal Kumar',haven('rocky_trail_02'),'Colour levelled and tiled'],
+ blades:[ours,'tools/assets/blades.py','Tufts of cut grass, generated']
+}
+const country={bark:['Dimitrios Savva',haven('pine_bark')],stone:['Amal Kumar',haven('rustic_stone_wall_02')],
+ slab:['Rob Tuytel',haven('sandstone_cracks')],timber:['Rob Tuytel',haven('rough_wood')],ends:[ours,'tools/assets/country.py']}
+const plants='Rob Tuytel, Rico Cilliers, Kless Gyzen, James Ray Cock and Jenelle van Heerden'
+const trees={bush:['searsia_burchellii','searsia_lucida','didelta_spinosa'],cypress:['fir_sapling','pine_sapling_small'],fir:['fir_tree_01'],
+ leaf:['jacaranda_tree','island_tree_01','island_tree_02'],olive:['island_tree_01','island_tree_02'],pine:['pine_tree_01'],small:['tree_small_02'],stone:['pine_sapling_small']}
+export function credit(id){
+ const [folder,file='']=id.split('/'),name=file.replace(/\.\w+$/,'')
+ if(folder==='sky'){
+  const [plate,author]=skies[name]??[]
+  return plate&&{author,source:haven(plate+'_puresky'),rights:cc0,modification:'Upper hemisphere of a pure sky panorama, solar disc removed, encoded by tools/assets/skies.py'}
+ }
+ if(folder==='footing'){
+  const [author,source,modification]=footing[name.replace(/-n$/,'')]??[]
+  return author&&{author,source,rights:author===ours?'Original work':cc0,modification}
+ }
+ if(folder==='country'){
+  const [author,source]=country[name.replace(/-n$/,'')]??[]
+  return author&&{author,source,rights:author===ours?'Original work':cc0,modification:'Colour and relief sheets packed by tools/assets/country.py'}
+ }
+ if(folder==='trees'){
+  if(name==='trees')return {author:ours,source:'tools/assets/plants/trees.py',rights:'Original work',modification:'Index of the tree pictures'}
+  const scans=trees[name.replace(/\d.*$/,'')]
+  return scans&&{author:'Rob Tuytel, Rico Cilliers, James Ray Cock and Jenelle van Heerden',source:haven(...scans),rights:cc0,modification:'Assembled and drawn from seven sides with measured light by tools/assets/plants/trees.py'}
+ }
+ if(folder==='flora')return name.startsWith('palm')?{author:'Charlotte Baglioni (bark), The Last Stride (fronds)',source:haven('palm_bark'),rights:cc0,modification:'Date palms built by tools/assets/plants/palm.py'}:
+  {author:plants,source:haven('flower_gazania','fir_sapling','fern_02','potted_plant_01','potted_plant_02','calathea_orbifolia_01','dandelion_01','grass_medium_01','grass_medium_02','rock_moss_set_01'),rights:cc0,modification:'Cut, thinned and packed by tools/assets/plants/beds.py'}
+ if(folder==='wear')return {author:'Rob Tuytel and ambientCG',source:haven('plywood')+' '+acg('SurfaceImperfections013','Scratches005','SurfaceImperfections008'),rights:cc0,modification:'Grain, chips and grime packed by tools/assets/wear.py'}
+ if(folder==='cloth')return {author:'ambientCG',source:acg('Fabric019','Fabric036','Fabric061','Fabric062','Fabric063','Leather026','Leather030'),rights:cc0,modification:'Slope and height packed by tools/assets/detail.py'}
+ if(folder==='land')return name==='land'?{author:ours,source:'tools/assets/terrain',rights:'Original work',modification:'Index of the horizons'}:
+  {author:'Mapzen/Tilezen and its public sources (elevation), EOX IT Services GmbH (pictures)',source:'https://registry.opendata.aws/terrain-tiles https://cloudless.eox.at',
+   rights:'Terrain Tiles attribution; EOxCloudless, contains modified Copernicus Sentinel data 2016, CC BY 4.0',modification:'Horizon rendered from the survey by tools/assets/terrain/panorama.py'}
+ if(folder==='horse')return {...horse,modification:'Built by tools/assets/horse'}
+ if(folder==='rider'||folder==='crowd')return {...human,modification:folder==='rider'?'Three fictional riders with simulated cloth, tools/assets/people/dress.py':'Dressed figures pictured from several sides, tools/assets/people/crowd.py'}
+ if(folder==='stable'||folder==='venues'||id.startsWith('home-'))return {author:ours,source:'tools/shoot/shoot.mjs',rights:'Photographed in the game. Includes the horse under CC BY 4.0, "1801005 - Ping Pong" by artylobster, modified',modification:'Still from the game, WebP'}
+}

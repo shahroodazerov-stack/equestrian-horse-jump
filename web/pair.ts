@@ -26,10 +26,9 @@ import {balance,bendJoint,reach,turnAids} from './equitation'
 import {placeLeg,yieldPastern,arrivalSpeed,receivingAngle} from './limb'
 import {terrain,type Course} from '../content/courses'
 import {clone} from 'three/addons/utils/SkeletonUtils.js'
-import {V,oval,curve,loft,mesh,group,material,clip,mix,bake} from './mesh'
+import {V,loft,mesh,group,material,clip,mix} from './mesh'
 const pi=Math.PI,{sin,cos}=Math,BIT=fit.bit
 const strap=material(0x25150f,.36),brass=material(0xe3b878,.25,.72)
-const boot=material(0x161315,.29),ivory=material(0xf9f5e6,.84)
 const sx=[-1,1]
 const apply=(p:T.Vector3,m:T.Matrix4)=>p.clone().applyMatrix4(m)
 function segment(a:T.Vector3,b:T.Vector3,c:T.Vector3,d:T.Vector3){

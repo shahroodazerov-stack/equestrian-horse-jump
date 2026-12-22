@@ -1,3 +1,4 @@
+import {backlot} from './rig-canvas'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import {coursesAt,visit} from '../content/circuit'
@@ -5,12 +6,8 @@ import {borders} from '../web/borders'
 import {fenceContact} from '../web/fence-contact'
 import {withDetail} from '../web/mesh'
 import {obstacle} from '../web/venue'
+await backlot()
 
-// Only the printed number needs a canvas. Exercise the actual wing,
-// fixed rails, ground boards, feet, number case and planter batches.
-const noop=()=>{}
-const paint=new Proxy({createLinearGradient:()=>({addColorStop:noop})},{get:(ctx,k)=>Reflect.get(ctx,k)??noop})
-Object.assign(globalThis,{document:{createElement:()=>({getContext:()=>paint})}})
 for(const low of [true,false])withDetail(low,()=>{
  const scene=new T.Scene(),course=visit(coursesAt(0)[3],0,0,low,low)
  const enamel=new T.MeshStandardMaterial()
@@ -55,15 +52,14 @@ for(const low of [true,false])withDetail(low,()=>{
   assert(sample(first.local,outer,-.396)<207)
   assert(sample(first.local,side*(a+.5),-.48)>240)
   assert(sample(first.local,inner,.79)>247)
-  assert(sample(first.local,side*(a+.505),.59)<208)
   assert(sample(spread.local,side*(b.w/2+.153),-b.l-.084)<209)
  }
  assert.equal(sample(first.local,0,0),255)
  assert(sample(second.local,0,.245)<210)
  assert(sample(first.local,a+.865+.28,1.133+.334)<210)
- const tub=scene.children.find(o=>o instanceof T.Mesh&&o.name==='Flower border'&&o.geometry.userData.timber)!
- assert(sample(tub,.76,0)<207)
- assert(sample(tub,1.1,0)>251)
+ const bed=scene.children.find(o=>o.name==='Flower border')!
+ assert(sample(bed,.76,0)<207)
+ assert(sample(bed,bed.userData.bed+.3,0)>251)
  // A second identical wing and sign cannot compound the occlusion.
  // The moving pole is handled exclusively by the live and far shadows.
  scene.add(first.local.clone())

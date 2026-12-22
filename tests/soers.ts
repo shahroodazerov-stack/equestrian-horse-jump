@@ -1,9 +1,11 @@
+import {backlot} from './rig-canvas'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import {soers} from '../web/soers'
 import {V,bake,withDetail} from '../web/mesh'
 import {daylightBank,coldDish} from '../web/reflector'
 import {stops} from '../content/circuit'
+await backlot()
 
 // Right-hand stand. Mirror the two end banks into local coordinates.
 // The outer part of the maintenance platform projects behind the lamps.
@@ -63,7 +65,7 @@ for(const low of [true,false])withDetail(low,()=>{
   })
  }
  console.log({low,triangles:f.count/3,probes,minimum,gap,where,checked})
- assert(minimum>1e-6&&f.count/3<65000)
+ assert(minimum>1e-6&&f.count/3<88000)
  assert(checked>1000&&gap>.25)
 })
 

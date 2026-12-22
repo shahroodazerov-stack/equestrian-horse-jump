@@ -15,7 +15,6 @@ import {loadWear} from './wear'
 import {loadCloth} from './cloth'
 import {crosslight} from './crosslight'
 import {boom,portraitFocus,lensHeight,portraitAngle,waterLift} from './portrait-lens'
-import {loadLight} from './stadium-light'
 import {loadGround} from './ground-scan'
 import {loadBlades} from './lawn'
 import {cover} from './cover'
@@ -31,9 +30,9 @@ import {pursuit,chaseFrame} from './pursuit'
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {Course} from '../content/courses'
-import {V,clip,mix,withDetail,separate} from './mesh'
+import {V,clip,withDetail,separate} from './mesh'
 import {pair} from './pair'
-import {venue,illumination} from './venue'
+import {venue} from './venue'
 import {waterMirror} from './water-mirror'
 import {renderer} from './render'
 import {angle,currentRevision} from './sim'
@@ -50,7 +49,7 @@ export async function gameView(canvas:HTMLCanvasElement){
  let saved=false,masked=false
  const loader=new GLTFLoader()
  // The full mesh is kept for close-ups. Lower geometry density is optional.
- const [{scene:model}]=await Promise.all([loader.loadAsync('./horse/body.glb'),loadGround(),loadBlades(),loadHide(),loadTack(),loadHair(),loadRiders(),loadCrowd(),loadForest(),loadFlora(),loadWear(),loadCloth(),loadLight(),loadSkies(),loadCountry()])
+ const [{scene:model}]=await Promise.all([loader.loadAsync('./horse/body.glb'),loadGround(),loadBlades(),loadHide(),loadTack(),loadHair(),loadRiders(),loadCrowd(),loadForest(),loadFlora(),loadWear(),loadCloth(),loadSkies(),loadCountry()])
  let lightModel:T.Group|undefined
  const optional=loader.loadAsync('./horse/body-lite.glb').then(asset=>{lightModel=asset.scene}).catch(()=>{})
  if(software)await optional

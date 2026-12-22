@@ -3,13 +3,12 @@
 // coat and mane, independently of the support surface in bight.ts.
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import * as T from 'three'
 import {visit,coursesAt} from '../content/circuit'
 import {xc} from '../content/courses'
 import {Run} from '../web/run'
 import {empty} from '../web/sim'
-import './rig-canvas'
+import {mare} from './rig-canvas'
 const {pair}=await import('../web/pair')
 
 function target(obj:T.SkinnedMesh){
@@ -43,8 +42,7 @@ const wasm=new WebAssembly.Module(readFileSync('public/ride.wasm'))
 const low=!Number(process.env.FULL)
 const field=!!Number(process.env.FIELD)
 const course=field?{...JSON.parse(readFileSync('tests/traces/xc.json','utf8')),c:xc,version:21}:undefined
-const raw=readFileSync(low?'public/thalia-lite.glb':'public/thalia.glb')
-const {scene}=await new GLTFLoader().parseAsync(raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.length),'')
+const scene=await mare(low)
 for(const m of (process.env.MOUNTS||(field?'0':'0,1')).split(',').map(Number)){
  const c=field?xc:visit(coursesAt(0)[3],0,m,false)
  let run=new Run(wasm,c,0,course?.help??0,0,0,course)
@@ -96,5 +94,6 @@ for(const m of (process.env.MOUNTS||(field?'0':'0,1')).split(',').map(Number)){
  }
  console.log({m,low,min,max,change,step,clearance,checks,revisits:saved.size})
  assert(min>.46&&max<.55&&change<.009&&step<.029)
- assert(clearance.every(v=>v>0&&v<.1))
+ // The plaits stand clear of the hands, so only the neck lies below.
+ assert(clearance[0]>0&&clearance[0]<.1&&clearance[1]>0)
 }

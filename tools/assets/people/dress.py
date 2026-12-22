@@ -8,6 +8,8 @@ weights of the runtime rig in web/rider.ts.
 import json, os, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(1, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+from mend import mend
 from human import Library, axis, normals, read_obj, triangles
 from figure import FOLD, HEAD, SIDES
 from tailor import Surface, Wardrobe, compact, cut, ease, edges, laplacian, largest, ramp, remesh, shell, unit
@@ -931,7 +933,7 @@ class Outfit(Wardrobe):
         path = f"{out}/{self.F.spec['name']}.glb"
         with open(path, 'wb') as o:
             o.write(struct.pack('<4sII', b'glTF', 2, 12 + 8 + len(b) + 8 + len(blob)) + struct.pack('<I4s', len(b), b'JSON') + b + struct.pack('<I4s', len(blob), b'BIN\0') + bytes(blob))
-        print(path, os.path.getsize(path) // 1024, 'KB', tot, 'vertices'); print(json.dumps(F_))
+        mend(path); print(path, os.path.getsize(path) // 1024, 'KB', tot, 'vertices'); print(json.dumps(F_))
 
 
 def textures(o, data, out):

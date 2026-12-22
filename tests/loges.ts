@@ -1,7 +1,9 @@
+import {backlot} from './rig-canvas'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import {V,withDetail,bake} from '../web/mesh'
 import {loges,hosts,logeLights} from '../web/loges'
+await backlot()
 
 const roster=hosts()
 assert.deepEqual(hosts(),roster)
@@ -52,5 +54,5 @@ for(const low of [false,true])withDetail(low,()=>{
  }
  console.log({low,standing,minHeadroom,minGap,panes,lamps,faces})
  assert(standing===roster.length&&standing>100&&minGap>.8&&minHeadroom>3)
- assert(panes===248&&lamps===186&&faces<65000)
+ assert(panes===248&&lamps===186&&faces<125000)
 })

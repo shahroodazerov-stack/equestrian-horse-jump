@@ -4,7 +4,7 @@
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {canvasTexture} from './mesh'
-import {weave,frameOf} from './cloth'
+import {weave} from './cloth'
 import {hairMaterial} from './hair'
 import {dress,flag} from './tack'
 
@@ -30,7 +30,6 @@ export function loadRider(which:number){
  })
 }
 export const loadRiders=()=>Promise.all([0,1,2].map(loadRider)).then(()=>{})
-export const build=(which:number)=>assets[which]!.fit
 
 const bumpOf=`
  vec3 relief(vec3 N,vec3 P,float h){

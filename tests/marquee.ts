@@ -1,3 +1,4 @@
+import {backlot} from './rig-canvas'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import {coursesAt,stops} from '../content/circuit'
@@ -5,10 +6,9 @@ import {V,withDetail} from '../web/mesh'
 import {enclosure} from '../web/perimeter'
 import {marquee} from '../web/marquee'
 import type {Patron} from '../web/terrace'
-import {deckParty} from '../web/deck-party'
-import {fabrics} from '../web/season'
+await backlot()
 
-let total=0,spacing=Infinity,gap=Infinity,visitors=0,near=0,far=0
+let total=0,spacing=Infinity,gap=Infinity,visitors=0
 const eyes=V(),end=V(),ray=new T.Raycaster()
 const audited=new Set<string>()
 for(const site of [1,2,3,4,6,7,9])for(const c of coursesAt(site)){
@@ -70,32 +70,7 @@ for(const site of [1,2,3,4,6,7,9])for(const c of coursesAt(site)){
   if(low)assert.deepEqual(guests,cast)
   else cast.push(...guests)
   visitors+=guests.length
-  if(site!==4||entry!==-30)return
-  const scene=new T.Scene()
-  const animate=deckParty(scene,guests,low,fabrics(stops[site].scene),'marquee')
-  const deck=scene.getObjectByName('Hospitality guests') as T.SkinnedMesh
-  const camera=new T.PerspectiveCamera(42,16/9,.1,180)
-  const geometry=deck.geometry
-  const render=(z:number,t:number)=>{
-   animate(-12,z,t)
-   scene.updateMatrixWorld(true)
-   deck.skeleton.update()
-   camera.position.z=z
-   camera.updateMatrixWorld(true)
-   deck.onBeforeRender({domElement:{height:768}} as T.WebGLRenderer,scene,camera,geometry,deck.material as T.Material,new T.Group())
-   return deck.skeleton.boneMatrices!.slice()
-  }
-  const initial=render(55,1.23)
-  near=geometry.drawRange.count/3
-  assert.equal(geometry.drawRange.start,0)
-  assert.notDeepEqual(initial,render(-2,7.37))
-  far=geometry.drawRange.count/3
-  assert.equal(geometry.drawRange.start,near*3)
-  assert(far<near*.37)
-  assert.deepEqual(initial,render(55,1.23))
-  assert.equal(geometry.drawRange.count/3,near)
-  assert.equal(geometry.drawRange.start,0)
  })
 }
-assert(gap>4&&spacing>.742&&far>0)
-console.log({total,distinct:audited.size,gap,spacing,visitors,near,far})
+assert(gap>4&&spacing>.742)
+console.log({total,distinct:audited.size,gap,spacing,visitors})

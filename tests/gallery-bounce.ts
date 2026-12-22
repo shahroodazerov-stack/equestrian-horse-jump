@@ -1,7 +1,9 @@
+import {backlot} from './rig-canvas'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import {bake,box} from '../web/mesh'
 import {galleryBounce} from '../web/gallery-bounce'
+await backlot()
 
 // Two identical matte plinths. Only the western one sits beneath a
 // coloured canopy. Test radiosity without the direct shadow pass.
@@ -23,8 +25,8 @@ function courtyard(low:boolean,split:boolean,roof:number|null,sand=false,site=0,
  for(let i=0;i<p.count;i++){
   const value=new T.Color().fromBufferAttribute(color as T.BufferAttribute,i)
   for(const channel of value.toArray())assert.ok(Number.isFinite(channel)&&channel>=0&&channel<=1.34)
-  if(n.getY(i)===1)(p.getX(i)<u?roofSide:open).add(value)
-  if(n.getY(i)===-1&&p.getX(i)>u)down.add(value)
+  if(n.getY(i)>.9)(p.getX(i)<u?roofSide:open).add(value)
+  if(n.getY(i)<-.9&&p.getX(i)>u)down.add(value)
  }
  assert.equal(open.r,4)
  return {roofSide,open,down,stats}

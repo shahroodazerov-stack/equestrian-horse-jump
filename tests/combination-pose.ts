@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {Vector3} from 'three'
 import {visit,coursesAt} from '../content/circuit'
 import {Run} from '../web/run'
@@ -10,12 +9,11 @@ import {PoseBuffer} from '../web/pose'
 
 // Only texture painting needs a DOM. Run the unmodified rig, limb
 // solver and both passes of the tail with their actual shared buffer.
-import './rig-canvas'
+import {mare} from './rig-canvas'
 const {pair}=await import('../web/pair')
 const wasm=new WebAssembly.Module(readFileSync('public/ride.wasm'))
 const c=visit(coursesAt(0)[3],0,1,false)
-const raw=readFileSync('public/thalia-lite.glb')
-const {scene}=await new GLTFLoader().parseAsync(raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.length),'')
+const scene=await mare(true)
 const actor=pair(scene,1,c.mode,true,c),{tail,bones}=actor
 function markers(run:Run,s=run.s,ready=run.prepared){
  actor.pose(s,s[0]/120,0,run.sinceTouchdown(s),false,ready,run.leanAt(s),run.lookAt(s),18,run.shoesAt(s))

@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {joinedInstances,seat} from '../web/batches'
+import {joinedInstances,chair} from '../web/batches'
 
 // Compare every corner in submission order, including coincident points
 // at creases, tilted non-uniform scale normals and mirrored UV seams.
 let corners=0
-for(const shape of [seat(true),seat(false),seat(true,true),new T.BoxGeometry(),new T.DodecahedronGeometry(1),new T.PlaneGeometry(.21,.26).rotateX(-Math.PI/2)]){
+for(const shape of [chair(true),chair(false),new T.BoxGeometry(),new T.DodecahedronGeometry(1),new T.PlaneGeometry(.21,.26).rotateX(-Math.PI/2)]){
  const live=shape instanceof T.PlaneGeometry||!shape.index
  const maps=shape instanceof T.PlaneGeometry
  const mat=new T.MeshLambertMaterial({vertexColors:!!shape.attributes.color})

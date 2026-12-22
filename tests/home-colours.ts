@@ -1,3 +1,4 @@
+import {backlot} from './rig-canvas'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import {stops,visit} from '../content/circuit'
@@ -5,6 +6,7 @@ import {schooling} from '../content/courses'
 import {printFlag,printInk,parade} from '../web/home-colours'
 import {handFlags} from '../web/hand-flags'
 import {terraces,type Patron} from '../web/terrace'
+await backlot()
 
 const samples=new Set<string>()
 for(const [site,{scene}] of stops.entries()){
@@ -23,7 +25,7 @@ for(const [site,{scene}] of stops.entries()){
   const people:Patron[]=[5,2].map((team,i)=>({team,x:i*2,y:5,z:-4,yaw:.1,size:1,
    width:1,kind:4,phase:1,shirt:2,lean:.17,shade:.86,row:7}))
   const bays=[{x:0,z:-4,people}]
-  terraces(sc,course,low,bays)
+  terraces(bays)
   const wave=handFlags(sc,bays,course)!
   const flags=sc.getObjectByName('Hand flags') as T.Mesh<T.BufferGeometry,T.MeshLambertMaterial>
   const tex=flags.material.map!.image.data!

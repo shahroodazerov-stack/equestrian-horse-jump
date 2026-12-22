@@ -1,70 +1,89 @@
-import {readFileSync} from 'node:fs'
+// Check what ships in public/: the simulation module, every model and every
+// picture. Models are read straight from their bytes, so a broken export is
+// caught before a browser sees it. Run after changing anything in tools/assets.
+import {readFileSync,readdirSync} from 'node:fs'
 import assert from 'node:assert/strict'
-import {createHash} from 'node:crypto'
+import {credit} from './credits.mjs'
 const load=name=>readFileSync('public/'+name)
-const wasm=new WebAssembly.Module(load('ride.wasm'))
-assert.deepEqual(WebAssembly.Module.imports(wasm),[])
-assert.equal(new WebAssembly.Instance(wasm).exports.memory.buffer.byteLength,2097152)
-console.log('Simulation has no host imports and uses 2 MiB')
-for(const [name,triangles] of [['thalia.glb',80000],['thalia-lite.glb',18000]]){
- const file=load(name),u=pos=>file.readUInt32LE(pos)
- assert.equal(file.toString('ascii',0,4),'glTF')
- assert.equal(u(4),2);assert.equal(u(8),file.length);assert.equal(u(16),0x4e4f534a)
+for(const name of ['ride.wasm','ride-v4.wasm']){
+ const wasm=new WebAssembly.Module(load(name))
+ assert.deepEqual(WebAssembly.Module.imports(wasm),[])
+ assert.ok(new WebAssembly.Instance(wasm).exports.memory.buffer.byteLength<=2097152)
+}
+console.log('Simulations have no host imports and use at most 2 MiB')
+
+const files=readdirSync('public',{recursive:true,withFileTypes:true}).filter(f=>f.isFile()).map(f=>(f.parentPath+'/'+f.name).slice(7)).sort()
+const kinds={5120:[Int8Array,127],5121:[Uint8Array,255],5122:[Int16Array,32767],5123:[Uint16Array,65535],5125:[Uint32Array,1],5126:[Float32Array,1]}
+const width={SCALAR:1,VEC2:2,VEC3:3,VEC4:4,MAT4:16}
+function model(name){
+ const file=load(name),u=k=>file.readUInt32LE(k)
+ assert.equal(file.toString('ascii',0,4),'glTF');assert.equal(u(4),2);assert.equal(u(8),file.length);assert.equal(u(16),0x4e4f534a)
  const off=20+u(12),meta=JSON.parse(file.toString('utf8',20,off))
  assert.equal(u(off+4),0x004e4942)
- const a=meta.meshes[0].primitives[0]
- const col=idx=>{
-  const b=meta.accessors[idx],v=meta.bufferViews[b.bufferView]
-  const T={5121:Uint8Array,5123:Uint16Array,5126:Float32Array}[b.componentType]
-  return new T(file.buffer,file.byteOffset+off+8+v.byteOffset,v.byteLength/T.BYTES_PER_ELEMENT)
+ assert.equal(meta.extensionsRequired,undefined,name+' needs a loader extension')
+ const bin=file.subarray(off+8)
+ const read=index=>{
+  const a=meta.accessors[index],v=meta.bufferViews[a.bufferView],[T,max]=kinds[a.componentType],n=width[a.type]
+  const size=T.BYTES_PER_ELEMENT,stride=(v.byteStride??size*n)/size,start=(v.byteOffset??0)+(a.byteOffset??0)
+  assert.equal(stride%1,0)
+  const raw=bin.buffer.slice(bin.byteOffset+start,bin.byteOffset+start+size*(stride*(a.count-1)+n)),src=new T(raw),out=new Float64Array(a.count*n)
+  for(let i=0;i<a.count;i++)for(let j=0;j<n;j++)out[i*n+j]=src[i*stride+j]/(a.normalized?max:1)
+  return Object.assign(out,{n,count:a.count})
  }
- assert.equal(new Set(meta.nodes.map(n=>n.name)).size,meta.nodes.length)
- assert.ok(meta.nodes.every(n=>!n.scale||n.scale.every(v=>v>0)))
- // Matrices in the procedural rig are absolute in bind space. Skeleton
- // and mesh are siblings with identity rest transforms. No child order
- // may supply semantics at runtime.
- const {joints,skeleton,inverseBindMatrices}=meta.skins[0]
- const jointsByName=['Spine','Neck','Poll',...['LH','LF','RH','RF'].flatMap(leg=>['Upper','Lower','Cannon','Foot'].map(piece=>leg+piece)),'LFCarpus','RFCarpus']
- assert.equal(meta.nodes[skeleton].name,'Rig')
- assert.deepEqual([...meta.nodes[skeleton].children].sort(),[...joints].sort())
- assert.deepEqual(joints.map(i=>meta.nodes[i].name).sort(),jointsByName.sort())
- assert.deepEqual(meta.scenes[0].nodes.map(i=>meta.nodes[i].name).sort(),['Rig','Thalia'])
- assert.equal(inverseBindMatrices,undefined,'Expected glTF identity inverse binds')
- for(const node of meta.nodes)for(const key of ['matrix','scale','rotation','translation'])assert.equal(node[key],undefined,'Non-identity bind at '+node.name)
- console.log(name,'named skeleton, common parent and identity binds checked')
- const {POSITION:p,NORMAL:n,TEXCOORD_0:uv,WEIGHTS_0:w,JOINTS_0:j,COLOR_0:c}=Object.fromEntries(Object.entries(a.attributes).map(([k,v])=>[k,col(v)]))
- const count=p.length/3
- for(const id of ['_GROOM','_HIDE']){
-  const index=a.attributes[id],attrib=meta.accessors[index]
-  assert.ok(attrib.normalized&&attrib.type==='VEC4'&&attrib.componentType===5121)
-  const data=col(index)
-  assert.equal(data.length,count*4)
-  if(id==='_GROOM'){
-   let largest=0,err=0
-   for(let k=0;k<count;k++){
-    const [x,y,z]=data.subarray(4*k,4*k+3)
-    const dx=x/127.5-1,dy=y/127.5-1,dz=z/127.5-1
-    largest=Math.max(largest,Math.abs(dx*n[k*3]+dy*n[k*3+1]+dz*n[k*3+2]))
-    err=Math.max(err,Math.abs(1-Math.hypot(dx,dy,dz)))
-   }
-   console.log('Packed flow field maximum tangent error',largest,'unit error',err)
-   assert.ok(largest<.007&&err<.007)
-  }
- }
- assert.equal(col(a.indices).length,triangles*3);assert.ok(col(a.indices).every(i=>i<count))
- assert.equal(n.length,p.length);assert.equal(uv.length,2*count);assert.equal(c.length,p.length)
- assert.equal(w.length,count*4);assert.equal(j.length,w.length)
- assert.ok([p,n,uv,c,w].every(v=>v.every(Number.isFinite)))
- assert.ok(j.every(i=>i<joints.length));assert.ok(w.every(x=>x>=0&&x<=1))
- let high=0,largest=0
- for(let i=0;i<count;i++){
-   const a=i*4,b=i*3
-   if(p[b]>.18&&p[b]<.45)high=Math.max(high,p[b+1])
-   const err=Math.abs(w[a]+w[a+1]+w[a+2]+w[a+3]-1)
-   largest=Math.max(largest,err)
-   assert.ok(Math.abs(Math.hypot(n[b],n[b+1],n[b+2])-1)<.002,'Normal '+i)
- }
- assert.ok(largest<1e-5,'Unnormalized skin weights')
- assert.ok(Math.abs(high-1.68)<.012,'Withers outside tolerance')
- console.log(name,createHash('sha256').update(file).digest('hex'),count,'vertices',triangles,'triangles',high.toFixed(5),'m at withers, largest weight error',largest.toExponential(3))
+ return {meta,read,bytes:file.length}
 }
+let triangles=0
+for(const name of files.filter(f=>f.endsWith('.glb'))){
+ const {meta,read,bytes}=model(name)
+ let faces=0,worst=0,sum=0
+ const names=meta.nodes.map(n=>n.name).filter(Boolean)
+ assert.equal(new Set(names).size,names.length,name+' repeats a node name')
+ for(const mesh of meta.meshes)for(const [part,prim] of mesh.primitives.entries()){
+  const where=[name,mesh.name,part].filter(v=>v!==undefined).join(' '),a=Object.fromEntries(Object.entries(prim.attributes).map(([k,i])=>[k,read(i)]))
+  const index=read(prim.indices),count=a.POSITION.count
+  assert.equal(index.length%3,0)
+  assert.ok(index.every(i=>i<count),where+' index out of range')
+  for(const [k,v] of Object.entries(a)){assert.equal(v.count,count,where+' '+k);assert.ok(v.every(Number.isFinite),where+' '+k)}
+  // Unit normals. A short one turns black, or white after the lens blur.
+  const used=new Uint8Array(count);for(const i of index)used[i]=1
+  for(let i=0;i<count;i++)if(used[i]){
+   const e=Math.abs(Math.hypot(...a.NORMAL.subarray(3*i,3*i+3))-1);worst=Math.max(worst,e)
+   if(a.TANGENT)worst=Math.max(worst,Math.abs(Math.hypot(...a.TANGENT.subarray(4*i,4*i+3))-1))
+  }
+  assert.ok(worst<.03,where+' normal '+worst)
+  if(a.WEIGHTS_0){
+   const bones=meta.skins?.[0].joints.length??64
+   assert.ok(a.JOINTS_0.every(j=>j<bones),where+' joint')
+   for(let i=0;i<count;i++){let w=0;for(let j=0;j<4;j++)w+=a.WEIGHTS_0[4*i+j];sum=Math.max(sum,Math.abs(w-1))}
+   assert.ok(sum<.02,where+' weights '+sum)
+  }
+  faces+=index.length/3
+ }
+ for(const skin of meta.skins??[]){
+  assert.equal(skin.joints.length,48)
+  assert.equal(new Set(skin.joints).size,48)
+ }
+ triangles+=faces
+ console.log(name,{faces,bytes,normal:+worst.toFixed(4),weights:+sum.toFixed(4)})
+}
+// The coat, the tack and the hair must hang from one and the same skeleton.
+const rig=name=>{const {meta}=model(name);return meta.skins[0].joints.map(i=>meta.nodes[i].name)}
+for(const part of ['body-lite','tack','hair'])assert.deepEqual(rig('horse/'+part+'.glb'),rig('horse/body.glb'),part+' has another skeleton')
+
+// Decoded size of each picture, and what all of them take with mipmaps.
+let texels=0
+for(const name of files.filter(f=>f.endsWith('.webp'))){
+ const b=load(name)
+ assert.equal(b.toString('latin1',0,4)+b.toString('latin1',8,12),'RIFFWEBP',name)
+ assert.equal(b.readUInt32LE(4)+8,b.length,name+' is cut short')
+ const kind=b.toString('latin1',12,16)
+ const [w,h]=kind==='VP8X'?[1+b.readUIntLE(24,3),1+b.readUIntLE(27,3)]:kind==='VP8L'?[1+(b.readUInt32LE(21)&16383),1+(b.readUInt32LE(21)>>>14&16383)]:[b.readUInt16LE(26)&16383,b.readUInt16LE(28)&16383]
+ assert.ok(w>0&&h>0&&Math.max(w,h)<=8192,name+' '+[w,h])
+ texels+=w*h
+}
+// Everything that came from elsewhere names its author and licence.
+for(const name of files)if(/^(sky|footing|country|trees|flora|wear|cloth|land|horse|rider|crowd|stable|venues)\//.test(name)){
+ const c=credit(name)
+ assert.ok(c?.author&&c.source&&c.rights,'Missing credit '+name)
+}
+console.log({files:files.length,triangles,megapixels:Math.round(texels/1e6)})

@@ -35,7 +35,6 @@ export function easeTerminator(){
 
 const away=new T.PerspectiveCamera(1,1,.1,1),blind=new T.WebGLRenderTarget(1,1)
 away.position.set(0,6000,0);away.lookAt(0,7000,1);away.updateMatrixWorld()
-export type Distant=ReturnType<typeof distantSun>
 export function distantSun(sc:T.Scene,axis:T.Vector3,size:number,reach:{x:number,z:number,mid:number,moving:boolean}){
  const light=new T.DirectionalLight(0xffffff,0),sun=axis.clone().normalize()
  light.name='Distant shadow';light.castShadow=true

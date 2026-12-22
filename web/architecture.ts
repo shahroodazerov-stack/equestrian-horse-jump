@@ -21,7 +21,7 @@ import {glazing,pane} from './glazing'
 import {pressLip} from './arena-light'
 import * as T from 'three'
 import {stops} from '../content/circuit'
-import {V,group,box,bake,rod,oval,rand,hoop,mesh} from './mesh'
+import {V,group,box,bake,rod,rand,mesh} from './mesh'
 const {sin,cos,PI,abs}=Math
 const ivory=0xede9d9,stone=0xc5bba3,ink=0x222e36,windowBlue=0x365161,pearl=0xf8f7ed
 

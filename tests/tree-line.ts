@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import * as T from 'three'
+import {backlot} from './rig-canvas'
 import {xc,terrain,suggested} from '../content/courses'
 import {linked,singles} from '../content/field'
 import {copse,woodland} from '../web/woodland'
@@ -23,59 +24,43 @@ for(const course of [xc,...linked,...singles]){
  }
 }
 console.log({routes,close})
-assert.ok(close>30)
+assert(close>30)
+// The three habitats of Attica all have to be there, on the ground.
+const all=[...cells.values()].flat(),kinds=Object.groupBy(all,p=>p.kind)
+for(const kind of ['pine','olive','cypress','scrub'])assert(kinds[kind as 'pine']!.length>60,kind)
+for(const p of all){
+ assert([p.x,p.y,p.z,p.w,p.h,p.yaw,p.tint].every(Number.isFinite)&&p.w>0&&p.h>0)
+ assert(Math.abs(p.y+.05-terrain(p.x,-p.z))<1e-9)
+}
+assert.deepEqual(copse(3,-5),copse(3,-5))
+
+await backlot()
 for(const low of [true,false]){
- const sc=new T.Scene(),draw=woodland(sc,low,{} as HTMLImageElement)!
- const obj=sc.getObjectByName('Attica tree line') as T.Mesh,geo=obj.geometry
- const shade=(sc.getObjectByName('Attica tree line shade') as T.Mesh).geometry
- const cast=shade.attributes.position
- let lowest=Infinity,highest=-Infinity,roots=0
- const {position:p,uv,color}=geo.attributes
- let largest=0,smallest=Infinity
- const seen=new Set<number>()
+ const sc=new T.Scene(),draw=woodland(sc,low)
+ const shade=(sc.getObjectByName('Attica tree line shade') as T.Mesh).geometry,cast=shade.attributes.position
+ const crowns:T.Mesh[]=[]
+ sc.traverse(o=>{if(o instanceof T.Mesh&&o.userData.species)crowns.push(o)})
+ assert(crowns.length>=16)
  const state=new Float32Array(160)
- function visit(num:number){
+ let most=0,least=Infinity,worst=0
+ const visit=(num:number)=>{
   const g=xc.g.find(g=>g.num===num)!
   state[1]=g.p[0];state[2]=g.p[1]
   draw(state)
-  const count=geo.drawRange.count/6
-  assert.equal(shade.drawRange.count,geo.drawRange.count*4)
-  assert.ok(count>0&&count*4<=p.count)
-  largest=Math.max(largest,count)
-  smallest=Math.min(smallest,count)
-  for(let i=0;i<4*count;i+=4){
-   const x=(p.getX(i)+p.getX(i+1))*.5,z=(p.getZ(i)+p.getZ(i+1))*.5
-   const anchor=p.getY(i)*.875+p.getY(i+2)*.125+.056
-   assert.ok(Math.abs(anchor-terrain(x,-z))<1e-5)
-   const start=i/4*9
-   const h=(p.getY(i+2)-p.getY(i))/1.6
-   for(let j=0;j<9;j++){
-    const k=start+j
-    const ground=terrain(cast.getX(k),-cast.getZ(k))
-    assert.ok(Math.abs(cast.getY(k)-ground-.035)<.00001)
-    const rise=(Math.floor(j/3)*.8-.2)*h
-    const u=cast.getX(k)-x+rise*19/31,v=cast.getZ(k)-z-rise*16/31
-    assert.ok(Math.abs(19*u-16*v)<.004)
-    roots++
-   }
-   for(const l of [0,1,3,4]){
-    const a=start+l+1,b=start+l+3
-    const u=(cast.getX(a)+cast.getX(b))*.5,v=(cast.getZ(a)+cast.getZ(b))*.5
-    const gap=(cast.getY(a)+cast.getY(b))*.5-terrain(u,-v)
-    lowest=Math.min(lowest,gap);highest=Math.max(highest,gap)
-   }
-   assert.ok(color.getW(i)>=.249&&color.getW(i)<=1)
-   const tile=(j:number)=>Math.floor(uv.getY(j)*4)*4+Math.floor(uv.getX(j)*4)
-   assert.equal(tile(i),tile(i+3))
-   seen.add(tile(i))
+  let n=0
+  for(const m of crowns){
+   const g=m.geometry as T.InstancedBufferGeometry,place=g.attributes.place
+   assert(g.instanceCount<=place.count,'A species ran out of room')
+   if(!m.name.endsWith('from above'))n+=g.instanceCount
   }
-  return count
+  most=Math.max(most,n);least=Math.min(least,n)
+  // The shade lies on the slope that receives it.
+  for(let i=0;i<shade.drawRange.count/24*9;i++)worst=Math.max(worst,Math.abs(cast.getY(i)-terrain(cast.getX(i),-cast.getZ(i))-.035))
+  return crowns.map(m=>{const g=m.geometry as T.InstancedBufferGeometry;return Array.from((g.attributes.place.array as Float32Array).subarray(0,4*g.instanceCount))})
  }
- const first=visit(1),shot=[p,uv,color,cast].map(a=>a.array.slice(0,(a===cast?9:4)*first*a.itemSize))
+ const first=visit(1)
  for(let num=2;num<=35;num++)visit(num)
- assert.equal(first,visit(1))
- for(const [i,a] of [p,uv,color,cast].entries())assert.deepEqual(a.array.slice(0,(a===cast?9:4)*first*a.itemSize),shot[i])
- assert.equal(seen.size,16)
- console.log({low,largest,smallest,tiles:seen.size,lowest,highest,roots})
- assert.ok(lowest>.012&&highest<.058)
+ assert.deepEqual(visit(1),first)
+ console.log({low,most,least,worst})
+ assert(least>150&&worst<1e-4)
 }

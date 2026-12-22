@@ -47,7 +47,6 @@ const coats:Coat[]=[
  {coat:[.40,.225,.083],pale:[.60,.42,.23],dark:[.0125,.0095,.008],points:1,mealy:.75,gloss:.95,socks:[0,0,0,0]},
  {coat:[.034,.0165,.0092],pale:[.155,.064,.025],dark:[.0100,.0080,.0074],points:1,mealy:1,gloss:1.1,snip:true,socks:[.235,.165,.25,.15]}
 ]
-export const coatOf=(mount:number)=>coats[mount]
 export type Film={soil:T.Vector4,bed:T.Color}
 export function hide(mount:number,low:boolean){
  const c=coats[mount]??coats[0]

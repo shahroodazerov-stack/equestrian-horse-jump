@@ -2,7 +2,8 @@ import * as T from 'three'
 import assert from 'node:assert/strict'
 import {xc,suggested,terrain} from '../content/courses'
 import {singles,linked} from '../content/field'
-import {margin,verge,tussock} from '../web/verge'
+import {backlot} from './rig-canvas'
+import {margin,verge} from '../web/verge'
 
 let paths=0
 for(const c of [xc,...singles,...linked]){
@@ -17,35 +18,34 @@ for(const c of [xc,...singles,...linked]){
  }
  paths++
 }
+// The scanned herbs and grasses come in three levels of detail. Every one
+// has to stand on the slope, off the track and close to the horse.
+await backlot()
 for(const low of [false,true]){
- const geo=tussock(low)
- assert.ok(geo.index!.array.every(i=>i<geo.attributes.position.count))
- assert.ok(geo.attributes.position.array.every(Number.isFinite))
- assert.ok(geo.attributes.normal.array.every(Number.isFinite))
- const scene=new T.Scene(),set=verge(scene,xc,low)
- const mesh=scene.children[0] as T.InstancedMesh
- const s=new Float32Array(128),matrix=new T.Matrix4()
- const room=margin(xc)
+ const scene=new T.Scene(),plants=verge(scene,xc,low)
+ assert(plants)
+ const s=new Float32Array(128),matrix=new T.Matrix4(),lens=new T.PerspectiveCamera(46,16/9,.04,1800)
+ const room=margin(xc),drawn=()=>scene.getObjectsByProperty('isInstancedMesh',true) as T.InstancedMesh[]
+ const visit=(x:number,v:number)=>{s[1]=x;s[2]=v;plants.update(s);lens.position.set(x-5,terrain(x,v)+2.4,-v);plants.select(lens)}
  let checked=0,peak=0
  for(let k=0;k<xc.route.length;k+=200){
   const [x,v]=xc.route[k]
-  s[1]=x;s[2]=v;set(s)
-  peak=Math.max(peak,mesh.count)
-  for(let i=0;i<mesh.count;i++){
-   mesh.getMatrixAt(i,matrix)
+  visit(x,v)
+  let n=0
+  for(const mesh of drawn())for(let i=0;i<mesh.count;i++){
+   mesh.getMatrixAt(i,matrix);n++
    const [u,y,z]=matrix.elements.slice(12,15)
-   assert.ok(matrix.determinant()>0)
-   assert.ok(Math.abs(u-x)<43&&Math.abs(z+v)<43)
-   if(Math.abs(y-terrain(u,-z))>.01)continue
-   assert.ok(room(u,-z)>0)
+   assert(Number.isFinite(u+y+z)&&matrix.determinant()>0)
+   assert(Math.abs(u-x)<43&&Math.abs(z+v)<43)
+   assert(Math.abs(y-terrain(u,-z))<.16&&room(u,-z)>0)
    checked++
   }
+  peak=Math.max(peak,n)
  }
- const state=mesh.instanceMatrix.array.slice(0,mesh.count*16),color=mesh.instanceColor!.array.slice(0,mesh.count*3)
- const old=s.slice()
- s[1]+=190;s[2]-=130;set(s);set(old)
- assert.deepEqual(mesh.instanceMatrix.array.slice(0,mesh.count*16),state)
- assert.deepEqual(mesh.instanceColor!.array.slice(0,mesh.count*3),color)
- assert.ok(checked>20000)
- console.log({low,checked,paths,peak,capacity:mesh.instanceMatrix.count,triangles:peak*geo.index!.count/3})
+ const shot=()=>drawn().map(m=>Array.from(m.instanceMatrix.array.subarray(0,16*m.count)))
+ visit(...xc.route[400]);const first=shot()
+ visit(xc.route[400][0]+190,xc.route[400][1]-130);visit(...xc.route[400])
+ assert.deepEqual(shot(),first)
+ assert(checked>20000)
+ console.log({low,checked,paths,peak})
 }

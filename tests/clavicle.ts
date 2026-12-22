@@ -1,9 +1,11 @@
 import {Group,Mesh,PlaneGeometry,Vector3} from 'three'
 import assert from 'node:assert/strict'
 import {riderBack} from '../web/back'
-import {clavicle,clavicleRest} from '../web/clavicle'
+import {clavicle} from '../web/clavicle'
 
-const {forward,rise,span}=clavicleRest
+// The collar bone at rest, from the breastbone to the point of the shoulder.
+// The length was measured with the shoulders drawn further back.
+const forward=.040,rise=.012,span=Math.sqrt(.153**2+.068**2-forward**2)
 const length=Math.hypot(.068,.012,.153)
 let maximum=0,err=0,count=0
 for(const s of [-1,1])for(let i=0;i<=40;i++)for(let j=0;j<=20;j++)for(let k=0;k<=10;k++){
