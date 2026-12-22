@@ -46,8 +46,6 @@ export function coat(which:number,low:boolean){
    m.sheenColor.setHex(0xb5aa93)
   }
  }
- // The WebGPU path installs its node material in scene preparation.
- // The following shader hooks are specific to WebGL 2.
  m.onBeforeCompile=shader=>{
   if(which===3){
    shader.uniforms.roanVolume={value:dapples()}
@@ -306,7 +304,7 @@ export function floodBay(g:T.BufferGeometry,m:T.MeshStandardMaterial){
  }
 }
 
-// Tint in rest space so markings follow the skin on both rendering backends.
+// Tint in rest space so markings follow the skin.
 // Each mount owns its pigment attribute. Never edit a shared source model.
 export function pigmentFor(source:T.BufferGeometry,mount:number){
  if(!mount)return source

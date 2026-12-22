@@ -3,13 +3,12 @@ import {courtTraffic,courtShadow,previousTests} from './court-bed'
 import {bankFooting} from './fence-light'
 import {fenceContact} from './fence-contact'
 import {divots,rootWear} from './divots'
-import {litterMap,grainSlope} from './litter'
 import {mastShade} from './mast'
 import {railShade} from './rail-shadow'
 import {arenaLight,projectedRoof} from './arena-light'
 import {sward,grassBanks} from './sward'
 import {harrow,sandTraffic} from './harrow'
-import {scannedSoil,tuftContrast} from './footing-scans'
+import {photographGround} from './ground-scan'
 import * as T from 'three'
 import {clip,rand,canvasTexture} from './mesh'
 import {trackWear} from './track-wear'
@@ -19,9 +18,7 @@ import type {Course} from '../content/courses'
 
 // A single map covers the entire arena. Both the floor and the
 // replacement shoe patches use the same [0,1] UVs, including at seams.
-export const fineLayer=new WeakMap<T.Material,T.Texture>()
 export const rakedWear=new WeakMap<T.Material,T.DataTexture>()
-export const soilScan=new WeakMap<T.Material,T.Texture>()
 export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
  const floor=scene.getObjectByName('Competition surface') as T.Mesh<T.BufferGeometry,T.MeshLambertMaterial|T.MeshStandardMaterial>
  const court=c.mode===1
@@ -38,14 +35,6 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
  // For these roofs the projected shadow includes the lattice and pole.
  const mast=c.circuit?.site&&!projectedRoof(c.circuit.site)?mastShade(c.circuit.site,c.night):undefined
  const incidence=arenaLight(c.circuit?.site??0,c.night)
- const fine=low&&sand?undefined:litterMap(sand,low)
- if(fine){
-  fineLayer.set(mat,fine)
-  mat.addEventListener('dispose',()=>fine.dispose())
- }
- const banks=grassBanks(c)
- const scan=scannedSoil(mat,sand,low,banks,court)
- if(scan)soilScan.set(mat,scan.albedo)
  const seed=21337+211*(c.circuit?.site??0),r=rand(seed)
  const rake=harrow(c.circuit?.site??0)
  const {tone,cut,gain}=rollPattern(c.circuit?.site??0,!!c.night)
@@ -91,7 +80,7 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
      // Bright leaf edges and roller tracks lose contrast in the
      // diffuse light under the covered stand.
      const shadow=grass!.overcast?clip((1-incidence(x,z))*grass!.overcast):0
-     const d=l+tone(x,z,rail,thin,patch)*(1-.54*shadow)-.038*patch+(banks?-.021:.019)*clump-.066*rail+.032*rut*rail+.045*(thin-.25)-.074*bare
+     const d=l+tone(x,z,rail,thin,patch)*(1-.54*shadow)-.038*patch+.012*clump-.066*rail+.032*rut*rail+.045*(thin-.25)-.074*bare
      data[n++]=(red+dry*5+thin*12+bare*27+worn*9+hay*28-5*shadow)*d
      data[n++]=(green+dry*4+thin*3-bare*24-worn*6+hay*6)*d
      data[n++]=(blue+dry*3+thin*4+bare*5-worn*3+hay*14+3*shadow)*d
@@ -148,101 +137,18 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
   }
  })
  map.anisotropy=low?2:8
- // Preserve the fine relief in WebGPU. In WebGL, restore the high
- // frequency albedo from the same detail map at its original spacing.
- mat.map=map;mat.bumpMap=detail;mat.bumpScale=sand?.00094:.00153
- // Two different scales and a rotated sample keep a single coarse
- // texture from reading as a grid in a shallow tracking shot.
- const medium=sand?`
-   vec2 local=(vMapUv-.5)*vec2(${width}.,-${length}.);
-   float radius=length(max(abs(local)-vec2(${court?'9.,29.':'33.,48.'}),vec2(0.)));
-   float rail=smoothstep(4.,8.,radius);
-   vec2 track=mat2(harrow.x,harrow.y,harrow.y,-harrow.x)*local;
-   float drift=.24*sin(.135*track.y+harrow.w)+.079*sin(.38*track.y+.15*track.x);
-   vec2 rake=vec2(track.x+drift,track.y);
-   vec3 grains=texture2D(bumpMap,rake*.108).rgb;
-   float wear=clamp(1.15-.84*rail+.64*(grains.r-.55),.14,1.);
-   float tines=(rake.x+.008*sin(3.7*rake.y+track.x))*harrow.z;
-   vec2 historyUV=(local*4.+vec2(${width*2}.5,${length*2}.5))/vec2(${width*4+1}.,${length*4+1}.);
-   float pressure=texture2D(sandHistory,historyUV).r;
-   float imprint=smoothstep(.0003,.006,abs(sandHeight));
-   float relief=(1.-smoothstep(.9,3.8,fwidth(tines)))*wear*(1.-.94*pressure)*(1.-imprint);
-   float ridge=.043*sin(tines)+.019*cos(2.*tines);
-   diffuseColor.rgb*=1.+relief*ridge;
-   diffuseColor.rgb*=clamp(.24+.76*grains.g/.49,.59,1.43);
-  `:`
-   // Map UV increases towards -z. Looking along the nap reveals more
-   // of the pale sides of the leaves than looking back into their tips.
-   vec2 local=(vMapUv-.5)*vec2(90.,-120.);
-   vec2 run=mower.xy;
-   float across=dot(local,vec2(-run.y,run.x));
-   float lay=clamp(5.*sin(across*mower.z+mower.w),-1.,1.);
-   float wear=smoothstep(4.,8.,length(max(abs(local)-vec2(33.,48.),vec2(0.))));
-   vec3 eye=normalize(vec3(cameraPosition.xz-local,max(.2,cameraPosition.y)));
-   float shine=lay*dot(eye.xy,run)*napStrength*(1.-.87*wear);
-   diffuseColor.rgb*=1.+shine*vec3(1.06,1.,1.16);
-   vec2 crossCut=mat2(.147,.109,-.109,.147)*vBumpMapUv;
-   vec3 blades=texture2D(bumpMap,crossCut).rgb;
-   float tuft=clamp(blades.g/.258-.97,-.42,.57);
-   diffuseColor.rgb*=1.+tuft*${tuftContrast(banks).clump.toFixed(2)}*vec3(.49,.46,.36);
-  `
- const old=mat.onBeforeCompile
- mat.onBeforeCompile=(shader,renderer)=>{
-  old.call(mat,shader,renderer)
-  if(fine&&!low){
-   shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',`
-    #include <normal_fragment_maps>
-    vec2 scatter=(loose.gb-128./255.)*(closeGain*${grainSlope(sand)});
-    normal=normalize(normal-mat3(viewMatrix)*vec3(scatter.x,0.,scatter.y));
-   `)
-  }
-  if(sand){
-   shader.uniforms.sandHistory={value:rakedWear.get(mat)}
-   shader.vertexShader='varying float sandHeight;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n sandHeight=transformed.y;')
-   shader.fragmentShader='uniform sampler2D sandHistory; varying float sandHeight;\n'+shader.fragmentShader
-   shader.uniforms.harrow={value:new T.Vector4(rake.x,rake.z,rake.frequency,rake.phase)}
-   shader.fragmentShader='uniform vec4 harrow;\n'+shader.fragmentShader
-   shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',`
-    #include <normal_fragment_maps>
-    // Incline the surface across the teeth. Filter out subpixel slopes.
-    float slope=relief*(.084*cos(tines)-.043*sin(2.*tines));
-    normal=normalize(normal-mat3(viewMatrix)*vec3(harrow.x,0.,harrow.y)*slope);
-   `)
-  }else{
-   shader.uniforms.mower={value:new T.Vector4(cut.x,cut.z,cut.rate,cut.phase)}
-   shader.uniforms.napStrength={value:cut.strength*gain}
-   shader.fragmentShader='uniform vec4 mower; uniform float napStrength;\n'+shader.fragmentShader
-  }
-  if(fine){
-   shader.uniforms.looseGrain={value:fine}
-   shader.fragmentShader='uniform sampler2D looseGrain;\n'+shader.fragmentShader
-  }
-  if(scan){
-   // Use the same warped coordinates for the scan's normal and colour.
-   // Expand the normal chunk before adding the slope of the rake marks.
-   shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',
-    T.ShaderChunk.normal_fragment_maps.replaceAll('vNormalMapUv','st')
-     .replace('mapN.xy *= normalScale;',scan.normal+'\nmapN.xy *= normalScale;'))
-   shader.uniforms.surfaceColour={value:scan.albedo}
-   shader.fragmentShader='uniform sampler2D surfaceColour;\n'+shader.fragmentShader
-  }
-  shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`
-   #include <map_fragment>
-   ${medium}
-   ${fine?`
-   vec2 speck=mat2(1.69,1.04,-1.04,1.69)*local;
-   vec3 loose=texture2D(looseGrain,speck).rgb;
-   float grainValue=loose.r-.502;
-   float closeGain=1.-smoothstep(.002,.013,max(fwidth(speck.x),fwidth(speck.y)));
-   diffuseColor.rgb*=1.+grainValue*closeGain*${sand?'vec3(.92,.99,1.08)':'vec3(1.33,1.12,.84)'};
-   `:''}
-   ${scan?.fragment??''}
-   vec3 fineGround=texture2D(bumpMap,vBumpMapUv).rgb;
-   float fibre=dot(fineGround,vec3(.25,.65,.10)) / ${sand?'0.514':'0.221'};
-   diffuseColor.rgb*=clamp(.17+.83*fibre,.41,1.65);
-  `)
- }
- mat.customProgramCacheKey=()=>(court?'school-sand-1':sand?'harrowed-sand-5':banks?'mown-grass-banks':'mown-grass-5')+(scan?'-scan-diagonal':'')+(fine?low?'-loose':'-relief':'')
+ mat.map=map
+ const channel=(v:number)=>(v/255)**2.2
+ const paint=(sand?[rake.red+2,rake.green+4,rake.blue+7]:[grass!.red+3,grass!.green+2,grass!.blue+3]).map(channel) as [number,number,number]
+ const level=paint[0]*.2126+paint[1]*.7152+paint[2]*.0722
+ // The paint values were mixed for flat light. A real sward reflects
+ // about a tenth of the sun, and dry quartz sand about a third.
+ const colour=paint.map(v=>sand?.86*v:1.12*(level+(v-level)*.84)) as [number,number,number]
+ const history=rakedWear.get(mat)
+ const ground={width,length,mid:court?-30:0,sand,base:paint,colour,history,
+  mower:sand?undefined:new T.Vector4(cut.x,cut.z,cut.rate,cut.phase),nap:sand?0:cut.strength*gain*1.15,
+  harrow:sand?new T.Vector2(rake.x,-rake.z):undefined}
+ photographGround(mat,ground)
  mat.addEventListener('dispose',()=>detail.dispose())
- return grass&&{...grass,torn:roots?.at}
+ return grass&&{...grass,torn:roots?.at,map,ground}
 }

@@ -127,7 +127,6 @@ export function garden(site:number){
 // order and buffers. Only rewrite slots whose occupants actually change.
 function treeView(trees:T.InstancedMesh){
  const g=trees.geometry
- // Three wraps static instance colours in a second attribute on WebGPU.
  // Update before the draw so the first frame after a seek gets its own tint.
  trees.instanceColor!.setUsage(T.DynamicDrawUsage)
  g.computeBoundingBox()

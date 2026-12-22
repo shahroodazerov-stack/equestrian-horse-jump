@@ -9,10 +9,10 @@ import {peakShade} from './peak'
 import {saddleView} from './saddle-view'
 import {deposit} from './deposit'
 import {crosslight} from './crosslight'
-import {exposure} from './panning'
 import {boom,portraitFocus,lensHeight,portraitAngle,waterLift} from './portrait-lens'
 import {loadLight} from './stadium-light'
-import {loadFootingScans} from './footing-scans'
+import {loadGround} from './ground-scan'
+import {loadBlades} from './lawn'
 import {cover} from './cover'
 import {stops} from '../content/circuit'
 import {cinematicModel} from './detail'
@@ -38,25 +38,16 @@ export const cameras=['Follow','Tactical','Rider','Trackside','Overhead','Portra
 const {sin,cos,PI}=Math
 export async function gameView(canvas:HTMLCanvasElement){
  const {r,gpu,software,backend}=await renderer(canvas)
- const receive=backend==='WebGPU'?(await import('./gpu-riding-light')).receiveGPU:undefined
- const glass=backend==='WebGPU'?(await import('./gpu-glass')).glassGPU:undefined
- const face=backend==='WebGPU'?(await import('./gpu-face')).complexion:undefined
- const coat=backend==='WebGPU'?await import('./gpu-coat'):undefined
- const audience=backend==='WebGPU'?(await import('./gpu-terrace')).followPair:undefined
- const soil=backend==='WebGPU'?await import('./gpu-soil'):undefined
- const shelter=backend==='WebGPU'?(await import('./gpu-cover')).shelter:undefined
- const lens=backend==='WebGPU'?(await import('./gpu-lens')).lens:undefined
- let optics:ReturnType<NonNullable<typeof lens>>|undefined
- const smooth=software&&r instanceof T.WebGLRenderer
+ const smooth=software
  // The camera that takes the picture. One is kept per quality tier.
  let picture:ReturnType<typeof broadcast>|undefined
- if(r instanceof T.WebGLRenderer)tagSubject()
+ tagSubject()
  const surface=surfaceView()
  const backdrop=document.createElement('canvas');canvas.before(backdrop);backdrop.id='behind';backdrop.hidden=true
  let saved=false
  const loader=new GLTFLoader()
  // The full mesh is kept for close-ups. Lower geometry density is optional.
- const [{scene:model}]=await Promise.all([loader.loadAsync('./thalia.glb'),loadFootingScans(),loadLight(),loadSkies(),loadAnnuals(),loadCypress(),loadBrush(),loadWoodland()])
+ const [{scene:model}]=await Promise.all([loader.loadAsync('./thalia.glb'),loadGround(),loadBlades(),loadLight(),loadSkies(),loadAnnuals(),loadCypress(),loadBrush(),loadWoodland()])
  let lightModel:T.Group|undefined
  const optional=loader.loadAsync('./thalia-lite.glb').then(asset=>{lightModel=asset.scene}).catch(()=>{})
  if(software)await optional
@@ -113,9 +104,8 @@ export async function gameView(canvas:HTMLCanvasElement){
   reset=true;offset=tilt=0;saved=false
   showGhost()
   if(course===c&&h===horse&&low===perf&&rich===cinematic&&light===compactVenue){land.clear();return}
-  optics?.dispose();optics=undefined
   if(cinematic!==rich||light!==compactVenue){picture?.dispose();picture=undefined}
-  if(r instanceof T.WebGLRenderer)picture??=broadcast(r,rich,light)
+  picture??=broadcast(r,rich,light)
   if(sc){
    sc.userData.airlight?.field.dispose()
    land.border?.restore()
@@ -137,62 +127,38 @@ export async function gameView(canvas:HTMLCanvasElement){
   }
   comparison=undefined
   sc=new T.Scene();compactVenue=light;cinematic=rich;low=perf;course=c;horse=h
-  if(backend==='WebGL 2')r.shadowMap.type=T.PCFSoftShadowMap
   withDetail(perf,()=>{
    // Keep the full horse and rider in close views even on software GL.
    land=withDetail(light,()=>venue(sc,c,light,cinematic))
-   if(cinematic)traceGallery(sc,{...illumination(c),night:c.night},glass)
-   audience?.(sc)
+   if(cinematic)traceGallery(sc,{...illumination(c),night:c.night})
    streams=[]
    if(smooth&&c.mode!==2){
     for(const o of sc.children.slice())if(o instanceof T.InstancedMesh&&o.userData.cell){
      sc.remove(o);sc.add(joinedInstances(o).mesh)
     }
     const grass=land.turfLayer
-    if(grass)for(const o of [grass.clumps,grass.flat,grass.soil]){
+    if(grass)for(const o of [grass.flat,grass.soil]){
      const {mesh,write}=joinedInstances(o,true)
      sc.remove(o);sc.add(mesh);streams.push(write)
     }
    }
-   actor=pair(cinematic?(closeModel??=cinematicModel(model)):perf&&lightModel?lightModel:model,h,c.mode,perf,c,!!coat);sc.add(actor.root)
+   actor=pair(cinematic?(closeModel??=cinematicModel(model)):perf&&lightModel?lightModel:model,h,c.mode,perf,c);sc.add(actor.root)
    land.relay?.track(actor)
    if(cinematic)reflection=waterMirror(sc,land.key,actor.root,actor.rider)
    if(cinematic&&land.relay)land.relay.bind(actor.horse,(model.getObjectByName('Thalia') as T.SkinnedMesh).geometry)
    const marks=land.turfLayer?.records??land.court?.grid.impressions
    const pickup=marks&&deposit(actor.feet,!!land.court,c.circuit?.site??0)
    trackHorn=pickup&&marks?tick=>pickup(marks,tick):undefined
-   coat?.corneas(actor.head)
-   coat?.guardLight(actor.root)
-   coat?.paleLocks(actor.tail.mesh)
-   coat?.groom(actor.horse,actor.coatState,perf,c.circuit?.mount??h)
-   face?.(actor.face,land.key)
-   soil?.grain(sc,c)
-   if(shelter&&!(r instanceof T.WebGLRenderer)&&(c.mode===0||c.mode===3)&&!c.night)canopy=shelter(r,sc,actor.root,land.key,c.circuit?.site??0)
-   if(backend==='WebGL 2'&&!land.distant&&(c.mode===0||c.mode===3)&&!c.night)canopy=cover(sc,actor.root,c.circuit?.site??0,c.night)
+   if(!land.distant&&(c.mode===0||c.mode===3)&&!c.night)canopy=cover(sc,actor.root,c.circuit?.site??0,c.night)
    if(c.night&&(c.mode===0||c.mode===3)){
     const room=stops[c.circuit?.site??0].scene
-    if(room==='athens'||room==='hall')banks=crosslight(sc,actor,light,soil?.bankLight,room==='hall')
+    if(room==='athens'||room==='hall')banks=crosslight(sc,actor,light,undefined,room==='hall')
    }
-   if(backend==='WebGL 2')peakShade(actor.face)
-   if(land.indirect)restoreIndirect=r instanceof T.WebGLRenderer?receiveLight(actor.root,land.indirect):receive?.(r,actor.root,land.indirect)
+   peakShade(actor.face)
+   if(land.indirect)restoreIndirect=receiveLight(actor.root,land.indirect)
    if(smooth&&light&&!land.distant)restoreSun=daylight(sc)
-   if(r instanceof T.WebGLRenderer)subject(actor.root)
+   subject(actor.root)
    exposeUnlit(sc)
-   // The WebGPU material graph requests normals even for the
-   // unlit ridge strips, park canopies and distant colour meshes.
-   // Only fill missing attributes on these static shapes. Leave
-   // posed garments and hair to their own per-frame updates.
-   if(backend==='WebGPU')sc.traverse(o=>{
-    // Three computes the light matrix before the first shadow render
-    // changes the camera to WebGPU depth. Set the same clip range on
-    // both sides of that comparison from the first draw in each venue.
-    if(o instanceof T.DirectionalLight&&o.castShadow){
-     o.shadow.camera.coordinateSystem=T.WebGPUCoordinateSystem
-     o.shadow.camera.updateProjectionMatrix()
-    }
-    if(o instanceof T.Mesh&&o.material instanceof T.MeshBasicMaterial&&
-     o.geometry.attributes.position&&!o.geometry.attributes.normal)o.geometry.computeVertexNormals()
-   })
   })
  }
  // Keep the shadow window on the same tick as the moving geometry,
@@ -306,52 +272,40 @@ export async function gameView(canvas:HTMLCanvasElement){
   camera.near=cam===6?Math.min(2.76,.38+2.17*aspect):.04
   camera.fov=fov;camera.position.copy(pos);camera.lookAt(target);camera.updateProjectionMatrix()
   camera.updateMatrix()
+  land.blades?.update(s,camera.position)
   land.border?.select(camera,canvas.height)
   land.selectSockets(camera,canvas.height)
-  const pan=exposure(cam,comfort,s[4],s[3],camera.matrix.elements[0],camera.matrix.elements[2],pos.distanceTo(target),course.night)
   if(!home||!saved)land.relay?.update(r,actor.root,actor.rider,s[0],h,camera,travel)
   if(!home)reflection?.update(r,camera)
-  if(r instanceof T.WebGLRenderer)land.distant?.render(r,comparison?[actor.root,comparison.root]:[actor.root],x,z)
+  land.distant?.render(r,comparison?[actor.root,comparison.root]:[actor.root],x,z)
   // Software GL cannot refocus the stadium on every frame of the menu.
   // It keeps one still of the scenery behind a transparent portrait.
-  const still=home&&(software||!picture)
+  const still=home&&software
   backdrop.hidden=!still
   const shot:Shot={focus:pos.distanceTo(target),aperture:comfort?0:pupil(cam),travel:comfort||home?undefined:shutterOpen(cam,s,course.night)}
-  const take=(overlay=false)=>{
-   if(picture)picture(sc,camera,overlay?{...shot,overlay}:shot)
-   else r.render(sc,camera)
-  }
   if(still){
    const scenery=sc.children.filter(o=>o!==actor.root&&!(o instanceof T.Light))
    if(!saved){
     actor.root.visible=false
     try{
-     take()
+     picture!(sc,camera,shot)
      backdrop.width=canvas.width;backdrop.height=canvas.height
      backdrop.getContext('2d')!.drawImage(canvas,0,0)
      saved=true
     }finally{actor.root.visible=true}
    }
-   const seen=scenery.map(o=>o.visible);scenery.forEach(o=>o.visible=false);take(true)
+   const seen=scenery.map(o=>o.visible);scenery.forEach(o=>o.visible=false)
+   picture!(sc,camera,{...shot,overlay:true})
    scenery.forEach((o,j)=>o.visible=seen[j])
   }else{
-   const gl=r instanceof T.WebGLRenderer
-   try{
-    surface.begin(sc,camera,compactVenue,!gl)
-    if(picture)take()
-    else if(lens&&!gl&&(cinematic||pan&&pan.y>0)){
-     optics??=lens(r,sc,camera,!cinematic)
-     optics.render(cam===8&&!comfort?pos.distanceTo(target):0,comfort?undefined:pan)
-    }
-    else r.render(sc,camera)
-   }finally{surface.end()}
+   surface.begin(sc,camera,compactVenue,false)
+   try{picture!(sc,camera,shot)}finally{surface.end()}
   }
  }
  // Photograph the current pose from anywhere, through the same optics.
  function photograph(eye:T.PerspectiveCamera,shot:Shot){
   eye.updateMatrixWorld()
-  if(picture)picture(sc,eye,shot)
-  else r.render(sc,eye)
+  picture!(sc,eye,shot)
  }
  return {photograph,backend,gpu,software,r,get reflection(){return reflection},listener:()=>({u:camera.position.x,v:-camera.position.z,rightX:camera.matrixWorld.elements[0],rightV:-camera.matrixWorld.elements[2]}),prepare,prepareGhost,showGhost,draw,syncInstances,resize,get scale(){return scale},get scene(){return sc},get actor(){return actor},get land(){return land},rotate:(x:number,y:number)=>{offset+=x;tilt=clip(tilt+y,-1.3,5)},reset:()=>{reset=true;offset=tilt=0}}
 }

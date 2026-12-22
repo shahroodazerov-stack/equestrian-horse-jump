@@ -126,7 +126,7 @@ function relay(sc:T.Scene,c:Course,low:boolean){
  const key=new T.DirectionalLight(night?0xe7efff:0xfff4da,2.48)
  key.position.set(4,7,4);set.add(key,key.target,new T.HemisphereLight(0xebf3ff,0xd3c398,1.69))
  const frustum=new T.Frustum(),clip=new T.Matrix4()
- let last=-1,topOrigin=false
+ let last=-1
  // Cinematic subdivision keeps the sculpt's vertices first. Use its
  // original connectivity on the small video board. Share the posed
  // attributes so muscle joints, the live coat and limb folds stay in sync.
@@ -144,14 +144,6 @@ function relay(sc:T.Scene,c:Course,low:boolean){
   frustum.setFromProjectionMatrix(clip.multiplyMatrices(lens.projectionMatrix,lens.matrixWorldInverse),lens.coordinateSystem)
   if(lens.position.z<screenZ||!frustum.intersectsObject(display))return false
   if(r.getRenderTarget())return false
-  // WebGPU render targets put row zero at the top. The plane was
-  // authored for the WebGL texture origin at the lower left.
-  const flip=r.coordinateSystem===T.WebGPUCoordinateSystem
-  if(topOrigin!==flip){
-   const uv=display.geometry.attributes.uv
-   for(let i=0;i<uv.count;i++)uv.setY(i,1-uv.getY(i))
-   uv.needsUpdate=true;topOrigin=flip
-  }
   const parent=actor.parent!,visible=rider.visible,full=body?.geometry
   set.position.copy(actor.position);set.quaternion.copy(actor.quaternion)
   camera.position.set(1.2,1.55+.55*height,6.28)

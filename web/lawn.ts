@@ -1,0 +1,166 @@
+// Standing grass around the horse and the lens. Cards never move in the
+// world: the vertex shader wraps a fixed pattern around the view, so no
+// buffer is written while riding. Each root reads the tint and the wear
+// of the ring below it, and folds away under the latest hoofprints.
+import * as T from 'three'
+import {rand} from './mesh'
+import {bendAt} from './turf'
+import type {Impression} from './footing'
+import type {Ground} from './ground-scan'
+import type {Course} from '../content/courses'
+
+const prints=20
+let image:HTMLImageElement|undefined,cards:T.Texture|undefined
+export async function loadBlades(){
+ try{const img=new Image();img.src='./footing/blades.webp';await img.decode();image=img}catch{/* The scanned floor stands alone. */}
+}
+// Where the blades stand: a flat ring with its own map, or rolling
+// country with a mask of the trail. The snippets run once per blade.
+type Site={uniforms:Record<string,T.IUniform>,declare:string,place:string,key:string,height:number,layers:{span:number,density:number,wide:number}[],dispose:T.Texture[]}
+export type Lawn={update:(s:Float32Array,camera:T.Vector3)=>void,clear:()=>void,meshes:T.Mesh[]}
+export function lawn(sc:T.Scene,ring:T.Texture,g:Pick<Ground,'width'|'length'|'colour'|'base'>,
+ grows:(x:number,z:number)=>number,records:Impression[],low:boolean,sun:T.Vector3){
+ // Blade length over the ring, four samples to a metre.
+ const mw=g.width*4+1,mh=g.length*4+1,cover=new Uint8Array(mw*mh)
+ for(let j=0;j<mh;j++)for(let i=0;i<mw;i++)cover[j*mw+i]=Math.round(255*Math.min(1,Math.max(0,grows(i*.25-g.width/2,j*.25-g.length/2))))
+ const map=new T.DataTexture(cover,mw,mh,T.RedFormat)
+ map.minFilter=map.magFilter=T.LinearFilter;map.needsUpdate=true
+ return blades(sc,{height:.052,key:'ring',dispose:[map],
+  layers:low?[{span:9,density:46,wide:.17}]:[{span:9.5,density:150,wide:.135},{span:21,density:62,wide:.15}],
+  uniforms:{ring:{value:ring},cover:{value:map},extent:{value:new T.Vector2(g.width,g.length)},lawnTint:{value:new T.Vector3(...g.colour.map((v,i)=>v/g.base[i]))}},
+  declare:'uniform sampler2D ring,cover;uniform vec2 extent;uniform vec3 lawnTint;',
+  place:`
+   tall=textureLod(cover,vec2(at.x/extent.x+.5,at.y/extent.y+.5),0.).r;
+   tall*=step(abs(at.x),extent.x*.5-.05)*step(abs(at.y),extent.y*.5-.05);
+   lawnBase=textureLod(ring,vec2(at.x/extent.x+.5,.5-at.y/extent.y),1.6).rgb*lawnTint;
+  `},records,low,sun)
+}
+// Grass across the open course, kept clear of the galloping lane.
+export function meadow(sc:T.Scene,c:Course,room:(x:number,v:number)=>number,records:Impression[],low:boolean,sun:T.Vector3){
+ let x0=Infinity,x1=-Infinity,z0=Infinity,z1=-Infinity
+ for(const [x,v] of c.route){x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,-v);z1=Math.max(z1,-v)}
+ x0-=30;z0-=30;x1+=30;z1+=30
+ const cell=1.5,w=Math.ceil((x1-x0)/cell),h=Math.ceil((z1-z0)/cell),data=new Uint8Array(w*h).fill(255)
+ // Only the cells beside the lane need a distance.
+ const seen=new Set<number>()
+ for(const [x,v] of c.route)for(let j=-6;j<=6;j++)for(let i=-6;i<=6;i++)seen.add((Math.floor((-v-z0)/cell)+j)*w+Math.floor((x-x0)/cell)+i)
+ for(const g of c.g)for(let j=-9;j<=9;j++)for(let i=-9;i<=9;i++)seen.add((Math.floor((-g.p[1]-z0)/cell)+j)*w+Math.floor((g.p[0]-x0)/cell)+i)
+ for(const k of seen)if(k>=0&&k<data.length)data[k]=Math.round(255*Math.min(1,room(x0+(k%w+.5)*cell,-(z0+(Math.floor(k/w)+.5)*cell))))
+ const map=new T.DataTexture(data,w,h,T.RedFormat);map.unpackAlignment=1
+ map.minFilter=map.magFilter=T.LinearFilter;map.needsUpdate=true
+ return blades(sc,{height:.17,key:'field',dispose:[map],
+  layers:low?[{span:22,density:9,wide:.34}]:[{span:17,density:58,wide:.24},{span:52,density:14,wide:.36}],
+  uniforms:{lane:{value:map},laneBox:{value:new T.Vector4(x0,z0,w*cell,h*cell)}},
+  declare:`uniform sampler2D lane;uniform vec4 laneBox;
+   float hash2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+   float soft(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash2(i),hash2(i+vec2(1.,0.)),f.x),mix(hash2(i+vec2(0.,1.)),hash2(i+1.),f.x),f.y);}`,
+  place:`
+   vec2 laneAt=(at-laneBox.xy)/laneBox.zw;
+   float clear=textureLod(lane,laneAt,0.).r;
+   float v=-at.y;
+   ground=2.7*sin(at.x*.016)*cos(v*.011)+1.9*sin(v*.022)+.43*sin((at.x+v)*.045);
+   float rich=soft(at*.09)*.5+soft(at*.41)*.3+soft(at*1.9)*.2;
+   tall=smoothstep(.12,.9,clear)*(.34+1.15*smoothstep(.3,.75,rich));
+   float ripe=smoothstep(.35,.7,soft(at*.13+9.)*.6+soft(at*.8)*.4);
+   lawnBase=mix(vec3(.105,.135,.036),vec3(.33,.245,.115),ripe*.85);
+  `},records,low,sun)
+}
+function blades(sc:T.Scene,site:Site,records:Impression[],low:boolean,sun:T.Vector3):Lawn|undefined{
+ if(!image||typeof document==='undefined')return
+ if(!cards){
+  cards=new T.Texture(image);cards.anisotropy=4;cards.needsUpdate=true
+  cards.minFilter=T.LinearMipmapLinearFilter
+ }
+ const {layers,height}=site
+ const steps=Array.from({length:prints},()=>new T.Vector4(0,0,0,0))
+ const meshes:T.Mesh[]=[],centres:T.Vector2[]=[]
+ layers.forEach(({span,density,wide},layer)=>{
+  const n=Math.round(span*span*density),r=rand(5101+layer)
+  const geo=new T.InstancedBufferGeometry()
+  // One leaning quad with a hinge halfway up.
+  geo.setAttribute('position',new T.Float32BufferAttribute([-.5,0,0,.5,0,0,-.5,.5,0,.5,.5,0,-.5,1,0,.5,1,0],3))
+  geo.setIndex([0,1,2,1,3,2,2,3,4,3,5,4])
+  const root=new Float32Array(n*4),look=new Float32Array(n*4)
+  // A low discrepancy sequence spaces the roots evenly.
+  for(let i=0;i<n;i++){
+   root.set([((i*.7548776662+r()*.004)%1)*span,((i*.5698402910+r()*.004)%1)*span,r()*Math.PI*2,r()],4*i)
+   look.set([Math.floor(r()*4),.72+.56*r(),(r()-.5)*.9,.86+.28*r()],4*i)
+  }
+  geo.setAttribute('root',new T.InstancedBufferAttribute(root,4))
+  geo.setAttribute('look',new T.InstancedBufferAttribute(look,4))
+  geo.instanceCount=n
+  const centre=new T.Vector2();centres.push(centre)
+  const mat=new T.MeshLambertMaterial({map:cards,side:T.DoubleSide,alphaTest:low?.4:.34})
+  mat.alphaToCoverage=!low
+  mat.onBeforeCompile=shader=>{
+   Object.assign(shader.uniforms,site.uniforms,{centre:{value:centre},steps:{value:steps},toSun:{value:sun.clone().normalize()}})
+   shader.vertexShader=`
+    attribute vec4 root,look;
+    uniform vec2 centre;uniform vec4 steps[${prints}];
+    varying vec3 lawnBase;varying float bladeUp;
+    ${site.declare}
+   `+shader.vertexShader.replace('#include <uv_vertex>',`
+    vec2 card=vec2(mod(look.x,2.),floor(look.x*.5));
+    vMapUv=vec2((card.x+uv0().x)*.5,(1.-card.y+uv0().y)*.5);
+    bladeUp=position.y;
+   `).replace('void main() {','vec2 uv0(){return vec2(position.x+.5,position.y);}\nvoid main() {').replace('#include <beginnormal_vertex>',`
+    // Light falls on the lawn as a whole, not on each paper-thin card.
+    vec3 objectNormal=normalize(vec3(.28*sin(root.z),1.,.28*cos(root.z)));
+   `).replace('#include <begin_vertex>',`
+    float span=${span.toFixed(1)};
+    vec2 at=root.xy+span*floor((centre-root.xy)/span+.5);
+    vec2 away=at-centre;
+    float tall=1.,ground=0.;
+    ${site.place}
+    float edge=1.-smoothstep(span*.34,span*.49,length(away));
+    tall*=step(root.w,.25+.75*edge)*edge;
+    float load=0.;vec2 push=vec2(0.);
+    ${layer?'':`for(int i=0;i<${prints};i++){
+     vec2 d=at-steps[i].xy;float q=1.-smoothstep(.045,.115,length(d));
+     float w=q*steps[i].z;if(w>load){load=w;push=d;}
+    }`}
+    float h=${height.toFixed(4)}*look.y*tall*(1.-.88*load);
+    float c=cos(root.z),s=sin(root.z);
+    float lean=(look.z*.55+.22*sin(at.x*3.1+at.y*1.7))*position.y*h+load*.05*position.y;
+    vec3 transformed=vec3(at.x+c*position.x*${wide.toFixed(3)}-s*lean+push.x*load*.5*position.y,ground+h*position.y-.004,at.y+s*position.x*${wide.toFixed(3)}+c*lean+push.y*load*.5*position.y);
+    if(tall<.06)transformed=vec3(0.,-50.,0.);
+    lawnBase*=look.w*(1.-.35*load);
+   `)
+   shader.fragmentShader='varying vec3 lawnBase;varying float bladeUp;uniform vec3 toSun;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+    vec4 leaf=texture2D(map,vMapUv);
+    // Hold the coverage of thin leaves in the smaller mip levels.
+    leaf.a*=1.+max(0.,.5*log2(max(1.,dot(fwidth(vMapUv*vec2(1024.,512.)),vec2(.5)))))*.55;
+    diffuseColor=vec4(lawnBase*leaf.rgb*2.1,leaf.a);
+   `).replace('#include <normal_fragment_begin>','vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;')
+   .replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+    // Leaves between the lens and the sun glow with transmitted light.
+    float through=pow(max(0.,dot(normalize(vViewPosition),-normalize((viewMatrix*vec4(toSun,0.)).xyz))),2.5);
+    reflectedLight.directDiffuse*=vec3(1.)+through*bladeUp*vec3(1.5,1.35,.5);
+    reflectedLight.indirectDiffuse*=.7+.3*bladeUp;
+   `)
+  }
+  mat.customProgramCacheKey=()=>'lawn-'+site.key+layer+(low?'-low':'')
+  const m=new T.Mesh(geo,mat)
+  m.name=layer?'Distant blades':'Standing blades';m.frustumCulled=false;m.renderOrder=3;m.receiveShadow=true;m.castShadow=false
+  m.userData.noShadow=true
+  sc.add(m);meshes.push(m)
+ })
+ ;(meshes[0].material as T.Material).addEventListener('dispose',()=>site.dispose.forEach(t=>t.dispose()))
+ return {meshes,clear(){for(const s of steps)s.set(0,0,0,0)},update(s,camera){
+  // Cover the ground between the lens and the horse.
+  let dx=camera.x-s[1],dz=camera.z+s[2]
+  const d=Math.hypot(dx,dz)
+  centres.forEach((c,i)=>{
+   const reach=Math.min(d*(i?.5:.38),(i?.33:.28)*layers[i].span)/Math.max(d,.01)
+   c.set(s[1]+dx*reach,-s[2]+dz*reach)
+  })
+  let n=0
+  for(let i=records.length-1;i>=0&&n<prints;i--){
+   const m=records[i]
+   if(m.tick>s[0]+1)continue
+   if(Math.hypot(m.x-s[1],m.v-s[2])>7)break
+   steps[n++].set(m.x,-m.v,Math.min(1,1.25*bendAt(m,s[0])),m.dir)
+  }
+  for(;n<prints;n++)steps[n].set(0,0,0,0)
+ }}
+}

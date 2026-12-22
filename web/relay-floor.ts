@@ -2,7 +2,7 @@ import * as T from 'three'
 import {canvasTexture,rand,V} from './mesh'
 import {contactShade} from './sun'
 import {landmarks} from './limb'
-import {floorScan} from './footing-scans'
+import {groundImage} from './ground-scan'
 import type {pair} from './pair'
 
 type Actor=Pick<ReturnType<typeof pair>,'bones'|'feet'|'torso'>
@@ -12,7 +12,7 @@ type Actor=Pick<ReturnType<typeof pair>,'bones'|'feet'|'torso'>
 export function relayFloor(sand:boolean,night:boolean){
  const period=3*(sand?2.6:3.35)
  const map=canvasTexture(768,256,ctx=>{
-  const r=rand(217),scan=floorScan(sand)
+  const r=rand(217),scan=groundImage(sand?'sand':'turf')
   if(scan)for(let i=0;i<3;i++)ctx.drawImage(scan,i*256,0,256,256)
   const pixels=ctx.getImageData(0,0,768,256),a=pixels.data
   const mid=sand?[147,128,99]:[110,96,62],tone=sand?[212,177,132]:[126,148,74]

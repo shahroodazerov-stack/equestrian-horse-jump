@@ -1,4 +1,4 @@
-import {fineDust} from './grit'
+import {photographField} from './ground-scan'
 import {castLight} from './mast'
 import {photographed,lightVenue} from './daylit'
 import {fieldPrints} from './field-print'
@@ -32,9 +32,9 @@ import {droplets} from './droplets'
 import {ultramarine} from './courtyard'
 import {housing,results} from './lamps'
 import {coldDish,daylightBank} from './reflector'
-import {daylightAxis,mastShade} from './mast'
+import {daylightAxis} from './mast'
 import {canopyStrength,grassLight,grassBanks} from './sward'
-import {verge} from './verge'
+import {verge,margin} from './verge'
 import {surface,caustics} from './open-water'
 import {banks as waterBanks} from './oasis'
 import {pole,cup} from './poles'
@@ -71,6 +71,7 @@ import {water,wet,polePose,fall} from './impacts'
 export {water,wet} from './impacts'
 import {courtSurface,Impression} from './footing'
 import {turf} from './turf'
+import {lawn,meadow} from './lawn'
 import {clippings} from './clippings'
 import {borders} from './borders'
 import {lane} from './lane'
@@ -216,7 +217,7 @@ function landscape(sc:T.Scene,c:Course,performanceMode:boolean,photo:ReturnType<
   const trail=fieldPath(c,r)
   const tt=drySoil(true,performanceMode)
   const path=new T.MeshStandardMaterial({map:tt,color:0xfff7ed,vertexColors:true,transparent:true,depthWrite:false,side:T.DoubleSide})
-  if(!performanceMode)fineDust(path)
+  photographField(path,true)
   // One translucent surface. Rendering separate front/back passes
   // doubles work and darkens overlapping fragments at the turn.
   path.forceSinglePass=true
@@ -932,8 +933,9 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false,cinematic=false)
   return o
  })
  const guide=c.mode===0||c.mode===3?lane(sc):undefined
- const base=arenaLight(c.circuit?.site??0,c.night),mast=mastShade(c.circuit?.site??0,c.night)
- const turfLayer=guide&&!court?turf(sc,performanceMode,c.night,(x,v)=>wet(c,x,v),(x,z)=>Math.min(base(x,z),1-mast(x,z)),grass):undefined
+ const base=arenaLight(c.circuit?.site??0,c.night)
+ const turfLayer=guide&&!court?turf(sc,(x,v)=>wet(c,x,v)):undefined
+ const blades=turfLayer&&grass?lawn(sc,grass.map,grass.ground,(x,z)=>wet(c,x,-z)?0:1-.55*clip(grass.wear(x,z)*1.1)-.45*(grass.torn?.(x,z)??0),turfLayer.records,performanceMode,light.sun):c.mode===2?meadow(sc,c,margin(c),[],performanceMode,light.sun):undefined
  const spray=c.circuit?.sand&&court?sandSpray(c.circuit.site,performanceMode):undefined
  const mow=turfLayer?clippings(grass):undefined
  if(mow)fragments.name='Loose grass'
@@ -971,7 +973,7 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false,cinematic=false)
   const focal=.5*height*camera.projectionMatrix.elements[5]
   for(const o of obs)o.range?.(camera.position.distanceTo(o.local.position),focal)
  }
- return {distant:measured?.distant,key:main,indirect:arena?.indirect,border,selectSockets,crossed,load,board,relay:arena?.relay,guide,court,turfLayer,footing,clear:()=>{load(0);footing?.clear();guide?.();impacts=[];mist?.clear();fragments.count=0;waves?.clear();pools.forEach(p=>p.clear())},step:(x:number,v:number,dir:number,tick:number,limb:number,speed=3.3,mark?:Impression)=>{
+ return {distant:measured?.distant,key:main,indirect:arena?.indirect,border,selectSockets,crossed,load,board,relay:arena?.relay,guide,court,turfLayer,footing,blades,clear:()=>{load(0);blades?.clear();footing?.clear();guide?.();impacts=[];mist?.clear();fragments.count=0;waves?.clear();pools.forEach(p=>p.clear())},step:(x:number,v:number,dir:number,tick:number,limb:number,speed=3.3,mark?:Impression)=>{
   if(wet(c,x,v)){
    mist?.strike(x,field(c,x,-v)+.068,-v,dir,tick,limb,speed)
    waves?.add(x,-v,dir,tick);pools.forEach(p=>p.add(x,v,tick));return

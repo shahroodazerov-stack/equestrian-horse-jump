@@ -80,7 +80,7 @@ export function waterMirror(sc:T.Scene,key:T.DirectionalLight,actor:T.Group,ride
   const {width,height}=plane??pool.geometry.parameters
   const p=plane?.positions??position
   const n=new T.Vector3()
-  function scatter(eye:T.Vector3,flip:boolean){
+  function scatter(eye:T.Vector3){
    const e=pool.worldToLocal(eye.clone())
    if(plane)e.applyMatrix4(plane.inverse)
    const fade=plane?1-T.MathUtils.smoothstep(e.length(),32,52):1
@@ -100,7 +100,7 @@ export function waterMirror(sc:T.Scene,key:T.DirectionalLight,actor:T.Group,ride
     // of a few centimetres matters near the horse's feet.
     const offset=plane?y/Math.max(.23,e.y+y):0
     const u=x+nx*sway+dx*offset,v=z+nz*sway+dz*offset
-    uv.setXY(i,.5+u/width,.5+(flip?-v:v)/height)
+    uv.setXY(i,.5+u/width,.5+v/height)
     if(plane)colour.setXYZW(i,.79,.9,.84,weight*fade*color.getW(i))
     else colour.setXYZW(i,.74,.91,1,weight)
    }
@@ -114,11 +114,10 @@ export function waterMirror(sc:T.Scene,key:T.DirectionalLight,actor:T.Group,ride
   for(const {pool,image,copies,target,scatter,plane} of surfaces){
    image.visible=false
    pool.updateWorldMatrix(true,false)
-   camera.coordinateSystem=r.coordinateSystem
    if(plane&&pool.getWorldPosition(body.center).distanceToSquared(lens.position)>52*52)continue
    if(!frustum.intersectsObject(pool)||!poolCamera(camera,pool,lens.position,plane))continue
    if(r.getRenderTarget())continue
-   scatter(lens.position,r.coordinateSystem===T.WebGPUCoordinateSystem)
+   scatter(lens.position)
    sun.position.copy(key.position)
    sun.target.position.copy(key.target.position)
    // The pond is often in view at the far end of the course. Skip

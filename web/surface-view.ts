@@ -64,8 +64,6 @@ function strips(source:T.BufferGeometry,court:boolean,step=60){
    if(visible[j]!==keep){visible[j]=keep;changed=true}
   }
   if(changed){
-   // WebGPU promotes short indices at upload. Write through the
-   // attribute so subsequent turns update the current array.
    let length=0
    for(let j=0;j<runs.length;j++)if(visible[j]){
     const {start,end}=runs[j]

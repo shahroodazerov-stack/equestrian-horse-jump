@@ -4,7 +4,7 @@ import {Gate} from '../content/courses'
 // Preserve every outside fragment of a triangle as it crosses the four
 // sides of a flagged ditch. Work in the same (right, forward) frame as
 // the judge. This works for the translucent path and for solid ground,
-// including WebGPU, without a material-specific discard or stencil pass.
+// without a material-specific discard or stencil pass.
 export function trenchCutter(geo:T.BufferGeometry,reserve:number){
  const count=geo.attributes.position.count
  const original=geo.index!
@@ -21,8 +21,7 @@ export function trenchCutter(geo:T.BufferGeometry,reserve:number){
  const p=geo.attributes.position
  let wasCut=false
  return function cut(ditches:Gate[],x=0,z=0){
-  // WebGPU replaces the original 16-bit array at first upload. Each
-  // subsequent tile must edit the live storage, including on reset.
+  // Every tile edits the live storage, including on reset.
   const extra=index.array
   if(!ditches.length){
    if(wasCut){

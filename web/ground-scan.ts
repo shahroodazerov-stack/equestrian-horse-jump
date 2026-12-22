@@ -1,0 +1,203 @@
+// Scanned footing. Colour and relief come from photographs of a kept
+// lawn and of arena sand. The ring's own map supplies wear, damp patches
+// and mowing. Two differently turned samples hide the repeat.
+import * as T from 'three'
+
+const files=['turf','turf-n','sand','sand-groomed','sand-ridden','meadow','meadow-n','dry','dry-n','trail','trail-n'] as const
+export type Scan=typeof files[number]
+const images=new Map<Scan,HTMLImageElement>(),textures=new Map<Scan,T.Texture>()
+let pending:Promise<void>|undefined
+export function loadGround(){
+ return pending??=Promise.all(files.map(async name=>{
+  try{const img=new Image();img.src='./footing/'+name+'.webp';await img.decode();images.set(name,img)}catch{/* Flat colour remains usable. */}
+ })).then(()=>{})
+}
+export const groundImage=(name:Scan)=>images.get(name)
+// Shared by every venue for the life of the page.
+export function scan(name:Scan){
+ let t=textures.get(name)
+ const image=images.get(name)
+ if(!t&&image){
+  t=new T.Texture(image)
+  t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=12
+  if(!/-(n|groomed|ridden)$/.test(name))t.colorSpace=T.SRGBColorSpace
+  t.needsUpdate=true;textures.set(name,t)
+ }
+ return t
+}
+export const turfMean=[.1376,.2424,.0239],sandMean=[.3403,.265,.1567]
+
+export type Ground={
+ width:number,length:number,mid:number
+ sand:boolean
+ base:[number,number,number]              // linear value of the ring map where nothing happened
+ colour:[number,number,number]            // linear albedo of undisturbed footing
+ history?:T.Texture                       // hoof traffic on sand
+ mower?:T.Vector4,nap?:number             // direction, rate, phase of the rollers
+ harrow?:T.Vector2
+}
+// uv.y of the ring map runs towards negative z.
+export function photographGround(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Ground){
+ const albedo=scan(g.sand?'sand':'turf'),relief=scan(g.sand?'sand-groomed':'turf-n'),ridden=scan('sand-ridden')
+ if(!albedo||!relief||!ridden)return false
+ mat.normalMap=null;mat.bumpMap=null
+ const standard=mat instanceof T.MeshStandardMaterial
+ if(standard){mat.roughness=1;mat.metalness=0}
+ const mean=g.sand?sandMean:turfMean
+ mat.onBeforeCompile=shader=>{
+  Object.assign(shader.uniforms,{
+   groundColour:{value:albedo},groundRelief:{value:relief},ridden:{value:ridden},
+   history:{value:g.history??null},
+   groundTint:{value:new T.Vector3(...g.colour.map((v,i)=>v/mean[i]/g.base[i]))},
+   mower:{value:g.mower??new T.Vector4()},nap:{value:g.nap??0},harrowAxis:{value:g.harrow??new T.Vector2(1,0)}
+  })
+  shader.vertexShader='varying vec2 groundAt;varying float groundLift;\n'+shader.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n groundAt=(modelMatrix*vec4(transformed,1.)).xz;groundLift=transformed.y;')
+  shader.fragmentShader=`
+   varying vec2 groundAt;varying float groundLift;
+   uniform sampler2D groundColour,groundRelief,ridden${g.history?',history':''};
+   uniform vec3 groundTint;uniform vec4 mower;uniform float nap;uniform vec2 harrowAxis;
+   vec2 groundSlope;float groundCavity;
+   vec2 turn(vec2 p,vec2 r){return vec2(p.x*r.x+p.y*r.y,p.y*r.x-p.x*r.y);}
+   vec2 back(vec2 p,vec2 r){return vec2(p.x*r.x-p.y*r.y,p.y*r.x+p.x*r.y);}
+   float groundNoise(vec2 p){
+    vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+    vec4 h=fract(sin(vec4(dot(i,vec2(127.1,311.7)),dot(i+vec2(1.,0.),vec2(127.1,311.7)),dot(i+vec2(0.,1.),vec2(127.1,311.7)),dot(i+1.,vec2(127.1,311.7))))*43758.5453);
+    return mix(mix(h.x,h.y,f.x),mix(h.z,h.w,f.x),f.y);
+   }
+  `+shader.fragmentShader.replace('#include <map_fragment>',`
+   vec2 q=vec2(groundAt.x,-groundAt.y);
+   float reach=length(vViewPosition);
+   vec3 ring=texture2D(map,vMapUv,${g.sand?'1.2':'1.6'}).rgb;
+   ${g.sand?`
+   // Harrow lines remain where nobody has ridden since the drag.
+   vec2 hq=turn(q,harrowAxis)*.25;
+   float patchy=groundNoise(q*.7)*.6+groundNoise(q*2.3)*.4;
+   float worn=${g.history?`texture2D(history,vec2(groundAt.x/${g.width.toFixed(1)}+.5,(groundAt.y-${g.mid.toFixed(1)})/${g.length.toFixed(1)}+.5)).r`:'.3'};
+   worn=smoothstep(.10,.62,worn*1.35+.42*(patchy-.45));
+   vec3 a=texture2D(groundRelief,hq).xyz;
+   vec3 b=texture2D(ridden,q*.25).xyz;
+   vec3 b2=texture2D(ridden,turn(q,vec2(.342,.9397))*.21+.37).xyz;
+   float pick=smoothstep(.40,.60,groundNoise(q*.45+7.3));
+   b=mix(b,b2,pick);
+   vec2 sb=mix(b.xy*2.-1.,back(b2.xy*2.-1.,vec2(.342,.9397)),pick);
+   groundSlope=mix(back(a.xy*2.-1.,harrowAxis),sb,worn);
+   groundCavity=mix(a.z,b.z,worn);
+   // A footprint pressed by this horse replaces the older ones.
+   float fresh=smoothstep(.0004,.004,abs(groundLift));
+   groundSlope*=1.-.7*fresh;groundCavity=mix(groundCavity,.97,fresh);
+   vec3 grain=texture2D(groundColour,q*.62).rgb;
+   vec3 broad=texture2D(groundColour,turn(q,vec2(.8,.6))*.137).rgb;
+   diffuseColor.rgb*=grain*mix(vec3(1.),broad/vec3(${sandMean}),.55)*groundTint*ring;
+   // Turned-up sand is damp, and damp sand is darker.
+   diffuseColor.rgb*=mix(vec3(.66,.61,.56),vec3(1.05),smoothstep(.55,.98,groundCavity));
+   `:`
+   vec2 q2=turn(q,vec2(.777,.629));
+   float pick=smoothstep(.35,.65,groundNoise(q*.55)*.6+groundNoise(q*1.9)*.4);
+   vec3 c1=texture2D(groundColour,q*.62).rgb,c2=texture2D(groundColour,q2*.55+.31).rgb;
+   vec3 n1=texture2D(groundRelief,q*.62).xyz,n2=texture2D(groundRelief,q2*.55+.31).xyz;
+   vec3 blades=mix(c1,c2,pick);
+   groundSlope=mix(n1.xy*2.-1.,back(n2.xy*2.-1.,vec2(.777,.629)),pick)*.9;
+   groundCavity=mix(n1.z,n2.z,pick);
+   // At a distance only the clumping of the sward survives.
+   float clump=dot(texture2D(groundColour,turn(q,vec2(.28,.96))*.083).rgb,vec3(1.8,1.9,1.));
+   float clump2=dot(texture2D(groundColour,q*.021+.13).rgb,vec3(1.8,1.9,1.));
+   blades*=clamp(1.+.75*(clump/.7-1.),.6,1.5)*clamp(1.+.55*(clump2/.7-1.),.75,1.3);
+   blades*=.42+.68*groundCavity;
+   diffuseColor.rgb*=blades*groundTint*ring;
+   // The roller lays alternate strips over in opposite directions.
+   // Leaves bent away from the lens show their pale, glossy backs.
+   vec2 run=mower.xy;
+   float across=dot(groundAt,vec2(-run.y,run.x));
+   float lay=clamp(5.*sin(across*mower.z+mower.w),-1.,1.);
+   vec3 eye=normalize(vec3(cameraPosition.xz-groundAt,max(.2,cameraPosition.y)));
+   float side=lay*dot(eye.xy,run)*nap;
+   diffuseColor.rgb*=1.-side*vec3(1.1,.95,1.2);
+   `}
+  `).replace('#include <normal_fragment_maps>',`
+   {
+    float fine=1.-.35*smoothstep(12.,60.,length(vViewPosition));
+    vec2 k=groundSlope*fine;
+    normal=normalize(normal+mat3(viewMatrix)*vec3(k.x,0.,-k.y)*${g.sand?'1.15':'.62'});
+   }
+  `).replace('#include <roughnessmap_fragment>',`
+   float roughnessFactor=${g.sand?'mix(.72,.96,groundCavity)':'.78'};
+  `).replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>
+   ${g.sand?'material.specularColor*=.55;':'material.specularColor*=.42;'}
+  `).replace('#include <aomap_fragment>',`
+   reflectedLight.indirectDiffuse*=mix(1.,groundCavity,.8);
+   #ifdef STANDARD
+   reflectedLight.indirectSpecular*=groundCavity*groundCavity;
+   #endif
+  `)
+ }
+ mat.customProgramCacheKey=()=>'scanned-ground-'+(g.sand?'sand':'turf')+(g.history?'-worn':'')+(standard?'':'-flat')
+ mat.needsUpdate=true
+ return true
+}
+
+const shared=`
+ varying vec3 fieldAt;
+ vec2 groundSlope;float groundCavity;
+ vec2 turn(vec2 p,vec2 r){return vec2(p.x*r.x+p.y*r.y,p.y*r.x-p.x*r.y);}
+ vec2 back(vec2 p,vec2 r){return vec2(p.x*r.x-p.y*r.y,p.y*r.x+p.x*r.y);}
+ float groundNoise(vec2 p){
+  vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+  vec4 h=fract(sin(vec4(dot(i,vec2(127.1,311.7)),dot(i+vec2(1.,0.),vec2(127.1,311.7)),dot(i+vec2(0.,1.),vec2(127.1,311.7)),dot(i+1.,vec2(127.1,311.7))))*43758.5453);
+  return mix(mix(h.x,h.y,f.x),mix(h.z,h.w,f.x),f.y);
+ }
+`
+// Open country. Sun-bleached and green sward trade places with the
+// moisture already stored in the terrain's colour. The trail is packed
+// earth with a ragged edge where grass creeps back in.
+export function photographField(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,trail:boolean){
+ const names:Scan[]=trail?['trail','trail-n']:['dry','dry-n','meadow','meadow-n']
+ const maps=names.map(scan)
+ if(maps.some(t=>!t))return false
+ mat.bumpMap=mat.normalMap=null;mat.color.setScalar(1)
+ if(mat instanceof T.MeshStandardMaterial){mat.roughness=1;mat.metalness=0}
+ mat.onBeforeCompile=shader=>{
+  maps.forEach((t,i)=>{shader.uniforms['field'+i]={value:t}})
+  shader.vertexShader='varying vec3 fieldAt;\n'+shader.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n fieldAt=(modelMatrix*vec4(transformed,1.)).xyz;')
+  shader.fragmentShader='uniform sampler2D '+maps.map((_,i)=>'field'+i).join(',')+';\n'+shared+shader.fragmentShader.replace('#include <color_fragment>','').replace('#include <map_fragment>',`
+   vec2 q=vec2(fieldAt.x,-fieldAt.z);
+   vec2 r1=vec2(.777,.629);
+   float pick=smoothstep(.35,.65,groundNoise(q*.31)*.6+groundNoise(q*1.3)*.4);
+   ${trail?`
+   vec3 a=texture2D(field0,q*.36).rgb,b=texture2D(field0,turn(q,r1)*.27+.4).rgb;
+   vec3 na=texture2D(field1,q*.36).xyz,nb=texture2D(field1,turn(q,r1)*.27+.4).xyz;
+   groundSlope=mix(na.xy*2.-1.,back(nb.xy*2.-1.,r1),pick)*1.5;
+   groundCavity=mix(na.z,nb.z,pick);
+   float dust=groundNoise(q*.13)*.5+groundNoise(q*.7)*.3+groundNoise(q*3.1)*.2;
+   vec3 earth=mix(a,b,pick)*vec3(1.5,1.72,1.62)*mix(.80,1.22,dust);
+   diffuseColor.rgb=earth*vColor.rgb;
+   // Break the border with tufts instead of a painted fade.
+   float ragged=groundNoise(q*1.7)*.5+groundNoise(q*5.3)*.32+groundNoise(q*17.)*.18;
+   diffuseColor.a=smoothstep(.34,.56,vColor.a*1.32-.62*(ragged-.32));
+   `:`
+   vec3 dryA=texture2D(field0,q*.42).rgb,dryB=texture2D(field0,turn(q,r1)*.33+.4).rgb;
+   vec3 dn=mix(texture2D(field1,q*.42).xyz,texture2D(field1,turn(q,r1)*.33+.4).xyz,pick);
+   vec3 green=texture2D(field2,q*.55).rgb;vec3 gn=texture2D(field3,q*.55).xyz;
+   float far=dot(texture2D(field2,turn(q,r1)*.061).rgb,vec3(2.4,2.6,1.));
+   float ratio=vColor.r/max(vColor.g,.01);
+   float moist=clamp((1.074-ratio)/.36,0.,1.);
+   float patchy=groundNoise(q*.11)*.4+groundNoise(q*.53)*.35+groundNoise(q*2.7)*.25;
+   float grow=smoothstep(.28,.72,moist*.75+.62*patchy);
+   vec3 straw=mix(dryA,dryB,pick)*vec3(.52,.56,.40);
+   diffuseColor.rgb=mix(straw,green*vec3(1.02,1.0,1.25),grow*.86)*clamp(.45+.75*far,.72,1.3)*clamp(vColor.g*.98,.7,1.15);
+   groundSlope=mix(dn.xy,gn.xy,grow)*2.-1.;
+   groundCavity=mix(dn.z,gn.z,grow);
+   diffuseColor.rgb*=.55+.5*groundCavity;
+   `}
+  `).replace('#include <normal_fragment_maps>',`
+   {
+    float fine=1.-.5*smoothstep(15.,90.,length(vViewPosition));
+    normal=normalize(normal+mat3(viewMatrix)*vec3(groundSlope.x,0.,-groundSlope.y)*fine*${trail?'.75':'.7'});
+   }
+  `).replace('#include <roughnessmap_fragment>','float roughnessFactor=.92;')
+  .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.specularColor*=.45;')
+  .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=mix(1.,groundCavity,.75);')
+ }
+ mat.customProgramCacheKey=()=>'photographed-'+(trail?'trail':'pasture')
+ mat.needsUpdate=true
+ return true
+}

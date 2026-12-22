@@ -1,4 +1,5 @@
 import {pasture} from './pasture'
+import {photographField} from './ground-scan'
 import {trenchCutter} from './excavate'
 import * as T from 'three'
 import {Course,terrain} from '../content/courses'
@@ -92,6 +93,7 @@ function stitch(patch:Patch,links:number){
 }
 export function rollingField(sc:T.Scene,c:Course,tex:T.Texture,low:boolean){
  const mat=low?new T.MeshLambertMaterial({map:tex,vertexColors:true}):new T.MeshStandardMaterial({map:tex,bumpMap:tex,bumpScale:.009,roughness:.94,vertexColors:true})
+ photographField(mat,false)
  const ditches=c.g.filter(g=>g.k===6)
  const pool:Patch[]=[],fine=low?60:100
  let checkX=Infinity,checkV=Infinity,heading=Infinity,look=Infinity,question=-1

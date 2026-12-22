@@ -255,7 +255,7 @@ const shutterShader=`
   float l=length(d);
   return d*min(1.,LONGEST/max(l,.001));
  }
- float still(float a){return 1.-smoothstep(.6,.96,a);}
+ float still(float a){return 1.-smoothstep(.1,.3,abs(a-.5));}
  void main(){
   vec4 c=texture2D(src,at);
   vec2 d=sweep(at);
