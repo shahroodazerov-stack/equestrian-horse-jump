@@ -2,7 +2,7 @@ import {receiveLight} from './riding-light'
 import type {Rails} from './rail-motion'
 import {loadCountry} from './country-fence'
 import {loadSkies} from './weather'
-import {saddleView} from './saddle-view'
+import {headless,saddleView} from './saddle-view'
 import {deposit} from './deposit'
 import {loadHide} from './hide'
 import {loadTack} from './tack'
@@ -47,7 +47,7 @@ export async function gameView(canvas:HTMLCanvasElement){
  tagSubject()
  const surface=surfaceView()
  const backdrop=document.createElement('div');canvas.before(backdrop);backdrop.id='behind';backdrop.hidden=true
- let saved=false
+ let saved=false,masked=false
  const loader=new GLTFLoader()
  // The full mesh is kept for close-ups. Lower geometry density is optional.
  const [{scene:model}]=await Promise.all([loader.loadAsync('./horse/body.glb'),loadGround(),loadBlades(),loadHide(),loadTack(),loadHair(),loadRiders(),loadCrowd(),loadForest(),loadFlora(),loadWear(),loadCloth(),loadLight(),loadSkies(),loadCountry()])
@@ -104,7 +104,7 @@ export async function gameView(canvas:HTMLCanvasElement){
  function prepare(c:Course,h=0,perf=false,rich=false,reduceScenery=false){
   rich=rich&&!perf
   const light=perf||!!(reduceScenery&&software&&smooth)
-  reset=true;offset=tilt=0;saved=false
+  reset=true;offset=tilt=0;saved=masked=false
   showGhost()
   if(course===c&&h===horse&&low===perf&&rich===cinematic&&light===compactVenue){land.clear();return}
   if(cinematic!==rich||light!==compactVenue){picture?.dispose();picture=undefined}
@@ -180,7 +180,6 @@ export async function gameView(canvas:HTMLCanvasElement){
   let a=yaw+offset,dx=sin(a),dz=-cos(a),ox=-dz,oz=dx
   const pt=(d:number,l:number,side=0)=>V(x+dx*d+ox*side,y+l,z+dz*d+oz*side)
   let pos=pt(-dist,3.27+.36*h),target=pt(2.06,1.08+.28*h)
-  actor.rider.visible=cam!==2
   if(home){
    let drift=comfort?0:sin(time*.19)
    pos=pt(2.44+.028*drift,1.81+.016*drift,-2.05-.027*drift)
@@ -193,7 +192,7 @@ export async function gameView(canvas:HTMLCanvasElement){
    if(cam===2){
     const seat=saddleView(actor.face.position,h,turn,look.head,comfort)
     pos=pt(seat.forward,seat.up,seat.side)
-    target=pt(seat.forward+11.74,seat.up-.59-.25*h,seat.side+seat.look)
+    target=pt(seat.forward+11.74,seat.up-1.02-.25*h,seat.side+seat.look)
     fov=68
    }
    if(cam===3){pos=pt(1,1.25+.41*h,6.4);target=pt(.19,1.26+.74*h);fov=narrow?61:33}
@@ -269,7 +268,10 @@ export async function gameView(canvas:HTMLCanvasElement){
    pos.y=Math.max(.4+y,pos.y+tilt)
   }
   // On a tall viewport retain enough foreground to show the ground down to the controls.
-  camera.near=cam===6?Math.min(2.76,.38+2.17*aspect):.04
+  // From the saddle the near plane passes in front of the rider's own face,
+  // so the hands, the reins and the rider's shadow all stay in the picture.
+  if(masked!==(cam===2))headless(actor.rider,masked=cam===2)
+  camera.near=cam===6?Math.min(2.76,.38+2.17*aspect):cam===2?.27:.04
   camera.fov=fov;camera.position.copy(pos);camera.lookAt(target);camera.updateProjectionMatrix()
   camera.updateMatrix()
   land.blades?.update(s,camera.position)

@@ -1,3 +1,4 @@
+import {headless} from './saddle-view'
 import {relayFloor,relayShade} from './relay-floor'
 import {relayStand} from './relay-stand'
 import {collectingLane} from './collecting-ring'
@@ -144,7 +145,7 @@ function relay(sc:T.Scene,c:Course,low:boolean){
   frustum.setFromProjectionMatrix(clip.multiplyMatrices(lens.projectionMatrix,lens.matrixWorldInverse),lens.coordinateSystem)
   if(lens.position.z<screenZ||!frustum.intersectsObject(display))return false
   if(r.getRenderTarget())return false
-  const parent=actor.parent!,visible=rider.visible,full=body?.geometry
+  const parent=actor.parent!,visible=rider.visible,masked=!!rider.userData.headless,full=body?.geometry
   set.position.copy(actor.position);set.quaternion.copy(actor.quaternion)
   camera.position.set(1.2,1.55+.55*height,6.28)
   camera.quaternion.setFromRotationMatrix(clip.lookAt(camera.position,V(.11,1.4+.63*height,0),camera.up))
@@ -158,13 +159,13 @@ function relay(sc:T.Scene,c:Course,low:boolean){
    // shadow pass. A new pose must upload both bones and dynamic meshes
    // before this camera draws, even after a long or backwards seek.
    if(r instanceof T.WebGLRenderer)r.info.render.frame++
-   rider.visible=true;feed.add(actor)
+   rider.visible=true;if(masked)headless(rider,false);feed.add(actor)
    if(body&&proxy)body.geometry=proxy
    r.setRenderTarget(target);r.render(feed,camera)
    last=tick
   }finally{
    if(body&&full)body.geometry=full
-   parent.add(actor);rider.visible=visible;r.setRenderTarget(null)
+   parent.add(actor);rider.visible=visible;if(masked)headless(rider,true);r.setRenderTarget(null)
   }
   return true
  }

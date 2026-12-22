@@ -1,4 +1,4 @@
-import type {Vector3} from 'three'
+import type {Vector3,Object3D,Mesh,Material} from 'three'
 
 // The body turns and the eyes settle on the jumping line while the
 // horizon stays level. Sample the solved head in horse-local metres.
@@ -12,4 +12,13 @@ export function saddleView(eye:Vector3,h:number,turn:number,gaze:number,comfort:
  // behind the horse on a rollback. No roll, pitch swing or FOV pulse.
  const look=1.08*Math.tanh(.65*turn+1.09*gaze)
  return {forward,side,up:2.29+.85*h+rise,look}
+}
+// The lens sits where the face is. Leave the head out of that one picture;
+// its shadow comes from a material of its own and stays.
+export function headless(rider:Object3D,on:boolean){
+ rider.userData.headless=on
+ rider.traverse(o=>{
+  const m=(o as Mesh).material as Material|undefined
+  if(m&&/^Rider (skin|eye|lash|hair|shell|hard|linen|collar)$/.test(o.name))m.colorWrite=m.depthWrite=!on
+ })
 }

@@ -2,6 +2,7 @@
 // footprint. The asymmetric near plane is the waterline itself. Its
 // corners always land on the same four texels, including on camera cuts.
 import * as T from 'three'
+import {headless} from './saddle-view'
 import {fordPlane} from './ford-plane'
 import type {Renderer} from './render'
 
@@ -127,12 +128,12 @@ export function waterMirror(sc:T.Scene,key:T.DirectionalLight,actor:T.Group,ride
    body.center.copy(actor.position)
    body.center.y+=1.68
    const mounted=actor.visible&&reflected.intersectsSphere(body)
-   const parent=actor.parent!,visible=rider.visible
+   const parent=actor.parent!,visible=rider.visible,masked=!!rider.userData.headless
    const clear=r.getClearColor(Object.assign(new T.Color(),{a:0})),alpha=r.getClearAlpha()
    try{
     if(r instanceof T.WebGLRenderer)r.info.render.frame++
     for(const copy of copies)feed.add(copy)
-    if(mounted){feed.add(actor);rider.visible=true}
+    if(mounted){feed.add(actor);rider.visible=true;if(masked)headless(rider,false)}
     r.setRenderTarget(target)
     r.setClearColor(0,0)
     r.render(feed,camera)
@@ -140,7 +141,7 @@ export function waterMirror(sc:T.Scene,key:T.DirectionalLight,actor:T.Group,ride
    }finally{
     r.setClearColor(clear,alpha)
     r.setRenderTarget(null)
-    if(mounted){parent.add(actor);rider.visible=visible}
+    if(mounted){parent.add(actor);rider.visible=visible;if(masked)headless(rider,true)}
     for(const copy of copies)feed.remove(copy)
    }
   }
