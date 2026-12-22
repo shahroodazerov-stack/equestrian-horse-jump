@@ -1,8 +1,10 @@
 # The Last Stride
 
-An independent single-player equestrian game with an international Grand Prix mode and an Athens 2004 competition at Markopoulo. All riders and horses are fictional. The game uses original models, art, courses, [field recordings blended with simulated hoof impacts](docs/field-audio.md) and [selected Suno recordings](docs/sound.md). It has no official affiliation. This is a development build.
+An independent single-player equestrian game with an international Grand Prix mode and an Athens 2004 competition at Markopoulo. All riders and horses are fictional. The game uses [original and openly licensed models and pictures](docs/assets.md), original courses, [field recordings blended with simulated hoof impacts](docs/field-audio.md) and [selected Suno recordings](docs/sound.md). It has no official affiliation. This is a development build.
 
-**Development build 0.10.471** In Cinematic, the horse and rider pick up reflected light from the stands and the footing as they move, even when the source is behind the camera.
+**Development build 0.11.0** Everything on screen is new: the horses, riders, crowd, footing, fences, plants, venues, skies and the camera. The riding, courses, scoring and replays are unchanged. [What changed](docs/release.md#current-build).
+
+Build 0.10.471 In Cinematic, the horse and rider pick up reflected light from the stands and the footing as they move, even when the source is behind the camera.
 
 [Current development handoff](docs/HANDOFF.md#resume-here) · [Run the packaged game](docs/HANDOFF.md#run-it) · [Release history](docs/release.md) · [Slow-motion jump comparison](evidence/circuit/collection-470/impulse.mp4)
 
@@ -1281,29 +1283,9 @@ Use the Emscripten SDK with 4.0.15 installed and activated. With em++ on PATH, r
 
 tools/compile.sh contains the exact compiler flags. It also detects an SDK in ../emsdk. The module uses fixed 2 MiB memory and no host imports. sim/ride.cpp owns the 120 Hz movement, ground contact, course state and jumping decisions. web/sim.ts defines the boundary. web/run.ts records input changes and restores snapshots, including the dressage judge. Rebuild traces whenever inputs, movement or judging change. Incompatible recordings require a version change.
 
-## Rebuild Thalia
+## Rebuild the models and pictures
 
-The shipped GLB was generated from the editable field sculpture with Python 3.12 on x86-64 Linux. This optional operation uses substantially more memory than playing the game. Run from the project root.
-
-    python3 -m venv .venv
-    .venv/bin/python -m pip install -r tools/requirements.txt
-    export OPENBLAS_NUM_THREADS=1
-    .venv/bin/python tools/sculpt.py
-    .venv/bin/python tools/sculpt.py --lite
-    node tools/locality.mjs --write
-    node tools/audit.mjs
-    node tools/validate.mjs
-    npm run build
-
-The offline mesh optimization uses meshoptimizer 0.22.0 by Arseny Kapoulkine (MIT). Run npm ci before rebuilding. The locality script checks the two original sculpture digests and skips already optimized copies.
-
-tools/sculpt.py defines field shapes, skin weights, vertex colour and skeleton. tools/groom.py writes hair directions, local ambient visibility, curvature and skin masks. tools/forehand.py refines the shoulder weights and knee flexion. tools/fold/fit.py fits the carpal skin to the supplied reference poses. web/grip.ts builds the articulated gloves. web/terrace.ts animates front-row spectators. Model coordinates use metres, positive X forward and Y up. web/pair.ts drives the horse, rider, tack and mane. web/features.ts, web/headstall.ts and web/coat.ts build the mobile face, leatherwork and shader. web/venue.ts creates both arenas and the open course. web/audio.ts synthesizes music, effects and ambience. web/competition.ts owns the draw, progression and scoring. content/courses.ts and content/tests.ts contain the authored tracks and movement sequences.
-
-## Rebuild the 3D study
-
-After npm ci, run the command below from the source directory. It bundles the included models, font files, simulation and recorded input with the authoring page. The result is ../review/studio.html and can be kept separate from dist/.
-
-    node tools/studio.mjs
+The scripts in [tools/assets](tools/assets) made everything in `public/`. See [how they were made](docs/assets.md#how-they-were-made) for each folder, its builder and what it needs. The game runs without them.
 
 ## Inspecting the motion
 
@@ -1318,7 +1300,7 @@ The Joint measurements menu isolates each side. Jump to the apex and step one ti
 
 The first three programs need Playwright and Chromium. Set CHROME to the local executable if it is outside /usr/bin/chromium. The last program also needs FFmpeg.
 
-More tests of balance and contact are listed in [the study](docs/balance.md). npm ci installs the pinned glTF validator used by npm test.
+More tests of balance and contact are listed in [the study](docs/balance.md).
 
 New rides use revision 19. The current module also runs inputs from revisions 5 through 18. A separate version 4 module and its source handle older saved input. The game still uses the current Three.js renderer to pose those earlier rides. Both WebAssembly modules use the same version 4 input and state layout. Snapshots belong to their creating module and are rebuilt from inputs on load.
 
@@ -1334,8 +1316,6 @@ After npm run build, run **node tools/quality.mjs** to compare the distribution 
 - [Reference ledger and historical decisions](docs/reference-ledger.md)
 - [Controls and riding guide](docs/controls.md)
 
-[Orlando Stadium](https://polyhaven.com/a/orlando_stadium) by Dimitrios Savva and Greg Zaal and [Stadium 01](https://polyhaven.com/a/stadium_01) by Sergej Majboroda are CC0 lighting panoramas from Poly Haven.
+[Every model, picture and sound with its author, source and licence](docs/assets.md).
 
-[Grass Ground](https://polyhaven.com/a/grass_ground) by Charlotte Baglioni and [Dense Sand](https://polyhaven.com/a/dense_sand) by Dimitrios Savva are [CC0](https://polyhaven.com/license) textures from Poly Haven.
-
-Three.js r180 and loaders use the MIT license. Barlow Condensed by the Barlow Project Authors and Manrope by the Manrope Project Authors use the SIL Open Font License 1.1. Fonts are delivered locally via Fontsource. The three license files are included with the static distribution and in the source archive. No third-party photography, motion footage, commercial game assets or recordings are embedded. The arena branding and decorative patterns are original.
+Three.js r180 and loaders use the MIT license. Barlow Condensed by the Barlow Project Authors and Manrope by the Manrope Project Authors use the SIL Open Font License 1.1. Fonts are delivered locally via Fontsource. The three license files are included with the static distribution and in the source archive. No footage or commercial game assets are embedded. The arena branding and decorative patterns are original.

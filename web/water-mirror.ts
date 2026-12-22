@@ -2,6 +2,7 @@
 // footprint. The asymmetric near plane is the waterline itself. Its
 // corners always land on the same four texels, including on camera cuts.
 import * as T from 'three'
+import {economy} from './lite'
 import {headless} from './saddle-view'
 import {fordPlane} from './ford-plane'
 import type {Renderer} from './render'
@@ -136,7 +137,8 @@ export function waterMirror(sc:T.Scene,key:T.DirectionalLight,actor:T.Group,ride
     if(mounted){feed.add(actor);rider.visible=true;if(masked)headless(rider,false)}
     r.setRenderTarget(target)
     r.setClearColor(0,0)
-    r.render(feed,camera)
+    const brief=economy(true)
+    try{r.render(feed,camera)}finally{economy(brief)}
     image.visible=true
    }finally{
     r.setClearColor(clear,alpha)

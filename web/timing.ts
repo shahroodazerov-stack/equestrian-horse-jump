@@ -7,6 +7,7 @@ import {glazing,pane} from './glazing'
 import {fascia} from './fascia'
 import {planting,stairways} from './bank'
 import * as T from 'three'
+import {economy} from './lite'
 import {bake,box,canvasTexture,group,mesh,rand,rod,V} from './mesh'
 import type {Renderer} from './render'
 import type {Course} from '../content/courses'
@@ -161,7 +162,9 @@ function relay(sc:T.Scene,c:Course,low:boolean){
    if(r instanceof T.WebGLRenderer)r.info.render.frame++
    rider.visible=true;if(masked)headless(rider,false);feed.add(actor)
    if(body&&proxy)body.geometry=proxy
-   r.setRenderTarget(target);r.render(feed,camera)
+   r.setRenderTarget(target)
+   const brief=economy(true)
+   try{r.render(feed,camera)}finally{economy(brief)}
    last=tick
   }finally{
    if(body&&full)body.geometry=full

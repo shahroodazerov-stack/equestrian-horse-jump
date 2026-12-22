@@ -2,73 +2,67 @@
 
 ## Resume here
 
-**Development paused at 0.10.471 at the owner's request.** Start from `main`. The [playable release](https://github.com/Sazeri02/equestrian-horsey/commit/27aa36c) came from `codex/arena-realism`, starting from `fd86b17` (0.10.368). The owner requested one agent for this pass. The original 24-hour goal ended early at their request. Wait for a new task before resuming development.
+**0.11.0 replaces everything the player sees.** The horse, riders, crowd, footing, plants, fences, buildings, skies and the camera are new. The simulation, the courses and the scoring are the same as in 0.10.471, and replays from revisions 5–21 still run.
 
-[Run the packaged game](#run-it) · [Changes by version](release.md) · [Visual review](art-review.json) · [Priorities](#work-to-resume-in-priority-order) · [Previous checkpoint](checkpoint-368.md)
+[Run the packaged game](#run-it) · [Changes by version](release.md) · [Models, pictures and sounds](assets.md) · [Visual review](art-review.json) · [Priorities](#work-to-resume-in-priority-order)
 
-This is a Three.js r180 browser game with a TypeScript presentation layer and a deterministic C++ simulation compiled to WebAssembly. The owner wants substantially more lifelike movement, faces, lighting and environments across all ten venues. Modern console visuals are the reference. Hardware performance and final art quality still need independent review.
+This is a Three.js r180 browser game with a TypeScript presentation layer and a deterministic C++ simulation compiled to WebAssembly. The owner's target is a picture that looks like televised show jumping. The game needs WebGL 2. The WebGPU path was removed with the old materials.
 
-[Follow camera at the first fence](../evidence/circuit/riding-light-471/arenas.jpg) shows Athens on WebGL 2 above Geneva on WebGPU. Both use the same recorded approach at tick 748. The venues have different lighting and scenery settings, so use these as visual references only.
+**All pictures were judged on a software renderer.** No physical GPU was available, so frame rates are unknown. Measure those first.
 
 ### What to inspect first
 
-1. **Start with a ride on a physical GPU.** Record browser, adapter, driver, viewport, render scale and quality setting. Compare a cold course load with a warm replay. Record median and 95th percentile frame time during Follow, a tight combination, a camera cut, water, a landing and a floodlit turn. Use the same input and resolution for both renderers. This workspace used Chromium and SwiftShader. Its frame times cannot establish playability on the target hardware.
-2. **Check the horse from behind and in profile.** Try Thalia, Sienna and Selene over the Athens Challenge oxer. Compare [the slimmer hindquarters](../evidence/circuit/quarters-370/herd.jpg), [thigh profile](../evidence/circuit/stride-437/thalia.jpg), [hind extension over a spread](../evidence/circuit/spread-429/spread.mp4) and [front-leg fold](../evidence/circuit/carpus-459/radius.jpg). Look for a hard crease or crossing skin in extreme flexion, and a gap or slide between the shoe, ground and print. Check all three detail levels. The posed mesh still has local self-intersections in some folds.
-3. **Review the rider at playing distance and then close up.** Compare [skin tone](../evidence/circuit/complexion-465/cheeks.jpg), [nose](../evidence/circuit/bridge-467/turn.jpg), [lashes](../evidence/circuit/lashes-468/blink.png) and [Selene's coat](../evidence/circuit/dapples-469/side.jpg). Look under the visor at a blink and a turn, then watch rein tension and saddle contact in motion. The [cross-country comparison](../evidence/circuit/collection-470/impulse.mp4) isolates lift and touchdown. The [measurements](../evidence/circuit/collection-470/travel.json) cover both routes and both rig sizes.
-4. **Review lighting in motion.** Select Cinematic. Move along the stands in Athens, pass under the glass roof in Paris, then compare Geneva indoors and the dressage court. Check whether reflected colour stays on the same side of a rider during a camera cut. Look for halos at silhouettes, shadow transitions at the edge of the moving light camera and reflections that change quality at distance. Recheck all ten venues from riding height before changing shared lighting.
+1. **Ride on a physical GPU.** Record browser, adapter, viewport, quality setting, median and 95th percentile frame time. Try Follow, a camera cut, a landing, a floodlit turn at Athens and the cross-country water. A Cinematic frame draws 1.0–1.9 million triangles with four samples per pixel before the camera passes.
+2. **Watch edges in motion.** The camera gathers successive frames (see below). Look for trails behind the legs, tail and reins, and for soft detail just after a cut.
+3. **Check Auto on a modest machine.** Auto gives every hardware GPU the full picture and lowers the resolution when frames run late (`web/budget.ts`). Decide whether some machines should start lower.
 
-### What shipped in this pass
+### How the picture is made
 
-| Area | Implementation and limits |
+| Area | Where to look |
 | --- | --- |
-| Simulation | `sim/ride.cpp`, `web/sim.ts` and `web/run.ts` run at 120 Hz. New rides use revision **21**. Revision 19 moved the mean hind target back another 45 mm to 805 mm behind the body. Revision 20 corrected cross-country flight over slopes. Revision 21 adjusted hind extension for obstacle height and spread. Preserve revision-specific snapshots, the 5–20 compatibility paths and the separate v4 module. |
-| Pose and tack | `web/pair.ts` drives the shared rig. Start with `web/conformation.ts`, `web/thigh-roll.ts`, `web/thigh-line.ts`, `web/pectoral.ts` and `web/tendons.ts` for shape. `web/field-load.ts` and `web/pose.ts` smooth the visible trunk and seat over about 83 ms. Across 2,940 samples per model, all four shoe transforms matched the previous build. The shoulder stretches about 1 cm further on takeoff. Keep collision, scoring, sound and print timing tied to the simulation. |
-| Face and coat | `web/portrait.ts`, `web/mandible.ts`, `web/dermis.ts`, `web/diffusion.ts`, `web/gpu-face.ts` and `web/skin-light.ts` handle the three faces. `web/coat.ts` and `web/gpu-coat.ts` share `web/dapple.ts` for Selene. Exercise WebGL 2 and WebGPU after a shader change. |
-| Global illumination | `web/gallery-bounce.ts` traces first hits through 1 m cells in the static architecture and bakes linear colour into vertex lighting. In Cinematic, `web/riding-light.ts` and `web/gpu-riding-light.ts` transfer that environment to moving subjects. The 47 × 3 × 63 grid stores six directional RGB samples per point. It uses 28 rays per direction and three filtered lookups per shaded point. Static structures and the lit ground contribute. Moving actors and rails do not rebake the volume. Cross-country uses its own sky and terrain lighting. |
-| Ray tracing and water | `web/mirror-tree.ts`, `web/looking-glass.ts` and `web/gpu-glass.ts` trace one reflection bounce against selected static triangles for [gallery glass](../evidence/circuit/glass-387/geneva.jpg). Off-camera faces can be visible. [Water](../evidence/circuit/pool-388/athens.jpg) uses separate planar renders that include the moving pair. There is no hardware RT requirement or full-scene path tracer. |
-| Occlusion and atmosphere | `web/indirect.ts`, `web/resolve.ts` and `web/gpu-lens.ts` provide Cinematic screen-space ambient occlusion and near-field diffuse colour. These samples depend on visible depth. The [pavilion](../evidence/circuit/bounce-372/pavilion.jpg) and [Paris shafts](../evidence/circuit/airlight-433/paris.jpg) illustrate different passes. `web/airlight.ts` handles volumetric illumination. |
-| Venues | Start with `content/circuit.ts`, `web/venue.ts` and `web/scene.ts`. Venue-specific geometry includes Athens, Aachen, Calgary, Dublin, Rome, Paris, Monaco, Doha, Geneva and London. The dressage court and cross-country route have separate footing, scenery and lighting paths. Check sightlines, dropped poles, gate access, repeat seeks and detail changes as well as screenshots. |
+| Horse | `public/horse/` holds one body of 128,000 triangles (18,274 on Performance), hair and tack, on 48 joints. `web/pair.ts` poses it from the simulation. `web/coat.ts` shades the coat for each of the six horses, `web/eyes.ts` the eyes, `web/tail.ts` the tail. |
+| Riders | `public/rider/` holds Elena, Marcus and Marta, about 222,000 triangles each, with simulated clothes. `web/rider.ts` shades skin, cloth and leather, `web/hair.ts` the hair and lashes. |
+| Footing | `web/ground-scan.ts` blends scanned turf, sand and earth. `web/lawn.ts` and `web/sward.ts` place blades around the camera. `web/field-print.ts` presses the hoofprints. |
+| Sky and light | `web/photo-sky.ts` draws a photographed sky for each venue and measures its light. `web/daylit.ts` sets the sun, sky and exposure from it. `web/land.ts` raises the surveyed mountains. |
+| People and plants | `web/crowd.ts`, `web/officials.ts`, `web/plant.ts`, `web/flora.ts`, `web/woodland.ts`, `web/groves.ts`. |
+| Camera | `web/broadcast.ts`: contact shadow and bounced light, air, depth of field, frame gathering, shutter blur, lens glow, film response, grain. |
 
-### Verification at 0.10.471
+**Frame gathering.** Each frame shifts the camera by a fraction of a pixel. `settle` in `web/broadcast.ts` carries the last picture along and mixes in the new one. The horse and rider are drawn a second time at half size with their previous joints, which gives the exact motion of every limb. The history is dropped after a cut, a seek or a change of lens. It is off on software renderers, where the frames are too far apart.
 
-- `npm run build` produced the tracked `dist/` package. Manifest ID **42ae4dc8f12d9d8b** covers 71 payloads. `node tools/quality.mjs` validated them and exited 1 because the seven visual reviews for horse, feet, rider, tack, stadium, court and field are still open. Keep those findings separate from the file validation result.
-- `tests/riding-light.ts` checks the empty volume, roof attenuation, colour direction and cell boundaries. `tests/riding-light.mjs` showed the same RGB values for WebGL 2 and WebGPU on matte and standard materials. With the source walls outside the view, the red side measured (125, 110, 110), the blue side (110, 110, 125) and the open side (146, 146, 146). The direct-only control stayed unchanged.
-- The source replay check in `tests/lighting-ride.mjs` passed for Athens daylight on WebGL 2 and Geneva indoors on WebGPU. In each run, the Follow image at tick 748 matched pixel for pixel after a cut to Portrait at tick 808 and a seek back. Performance across the tour still needs a dedicated hardware run.
-- [Selene and the rider under three lighting conditions](../evidence/circuit/riding-light-471/colour.jpg) shows the same pose beside a red wall, in the open and beside a blue wall. This controlled WebGL test uses deliberately saturated panels outside the camera view. Returning to the first location reproduced the first image exactly.
-- 21 focused TypeScript tests passed on 0.10.471. These included the new indirect lighting tests, field flight and loading, fence contact, skin and eyelid geometry, coat colours, floodlights and replay compatibility. The browser check for the floodlight rays passed separately. `tests/roundtrip.ts` reproduced archived state digests for revisions 5–20 and rejected snapshots made for a different revision.
-- The packaged 0.10.471 game passed `tests/pack.mjs` in Chromium. Fullscreen entry and exit worked. A truncated response and a corrupted file each left zero cached packs. A healthy install created one cache and the game restarted offline.
-- The last complete broad regression run was on 0.10.459. Its native scenarios, TypeScript build and 225 TSX invocations completed. The follow-up run on a separate 0.10.470 snapshot passed native checks and type checking. It was stopped during the TypeScript suite when development wound down. For final coverage on the current branch, run the full `npm test` sequence below. It includes one more test for the riding light.
+**Short triangle lists.** The horse, tack, hair and riders carry a second list with a fifth of the triangles over the same vertices (`tools/assets/lite.mjs`, `web/lite.ts`). Shadows, reflections, frame gathering, distant shots and the Performance setting draw that one.
+
+**Take a photograph.** `tools/shoot/shoot.mjs` renders any venue, moment and camera without playing. The top of the file explains its options. The stills in `public/stable/`, `public/venues/` and `public/home-*.webp` come from it.
+
+### Verification at 0.11.0
+
+@@VERIFY@@
 
 ### Reproduce the release checks
 
-For a clean checkout use Node 24, npm, a C++17 compiler and Chromium. `npm ci` installs the pinned libraries. Run the first block from the repository root, then use another terminal in that directory for the second block. The browser tests use the source server. The offline check starts a separate server with its own cache.
+Use Node 24, npm, a C++17 compiler and Chromium. Set `CHROME` to the browser if it is not at `/usr/bin/chromium`.
 
 ```sh
 npm ci
-npm run dev -- --host 127.0.0.1 --port 5173 --strictPort
-```
-
-```sh
-export BASE=http://127.0.0.1:5173/
-export CHROME=/usr/bin/chromium
-node --import tsx tests/gallery-bounce.ts
-node --import tsx tests/riding-light.ts
-node --import tsx tests/field-load.ts
-node --import tsx tests/roundtrip.ts
-node tests/riding-light.mjs
-SITES=0 OUT=../review/day node tests/lighting-ride.mjs
-GPU=1 SITES=8 OUT=../review/hall node tests/lighting-ride.mjs
 npm test
 npm run build
+node tools/audit.mjs
 node tests/pack.mjs
 node tools/quality.mjs
 ```
 
-Run browser checks sequentially on software adapters. Additional focused checks include `tests/indirect.mjs`, `tests/mirrors.mjs`, `tests/portrait-studio.mjs`, `tests/coat-views.mjs` and `tests/venue-sightlines.mjs`. Most evidence links above are controlled comparisons from the build named in the directory. Re-render the current source for a new baseline.
+The browser checks need the packaged game on a server.
 
-For a simulation change, rebuild with `npm run sim` using Emscripten 4.0.15 before testing and packaging. Keep archived inputs and expected digests intact. The normal build does not recompile the simulator. For a new development release, update both package versions, rebuild the tracked distribution, record the manifest digest and accurate findings in `docs/art-review.json`, and update the release notes. Keep private reference footage, scratch exports and local review servers out of the repository.
+```sh
+npx vite preview --port 4173 --strictPort &
+export BASE=http://127.0.0.1:4173/
+for t in delivery hub circuit-ui tour-ui lesson startup live play freestyle; do node tests/$t.mjs || break; done
+```
+
+`tests/compatibility.mjs` needs Firefox. `node tools/quality.mjs` checks the files and then exits 1 while any visual review is open.
 
 ## Earlier review notes
+
+Everything below up to [Run it](#run-it) describes builds before 0.11.0. Many of the models, shaders and tests it names are gone. The same holds for the topic notes in this folder that name an older build.
 
 The following material covers earlier checkpoints through 0.10.368. References to previous teams, goals, model measurements and simulation versions describe those builds. Use the current numbers above when they differ.
 
@@ -896,13 +890,6 @@ Build **0.10.8** added [twenty local courses, skies, terrain and footing](tour.m
 
 Build **0.10.7** added [individual neck movement, turn response and leg markings](carriage.md). [Watch all six horses](../evidence/circuit/carriage.mp4).
 
-## Current priorities
-
-- **The entire environment.** Compare each approach at rider height, near the ground and from a wide broadcast angle. Use a current PS5 sports title or high-end Unreal Engine scene as a visual benchmark. This Three.js build still falls well short. The new distant ridges and clouds are static. The facades and seating still repeat. Tree silhouettes need more variety, and the grass banks are sparse. The exterior glass reflects the sky on WebGL. Add reflected surroundings and check WebGPU parity. Compare the lighting of faces under cover, stairways, grass grain, hoof contact, rake lines and moisture against the film. Improve landscape, vegetation, sky, surroundings, architecture, crowds, decoration, water, grass and sand together. Check material response, footing wear, contact shadows, reflections and atmosphere in full sun, sunset and artificial light.
-- **Course variety and fun.** Each venue has Challenge, Masters, Classic and a jump-off plus seven shared choices. Challenge introduces 9–12 m gaps, pace changes and 21–23 efforts. Test the 90 × 120 m ring with human riders, especially line visibility at crossings and whether the gold targets feel fair. Test why 6.5 m requests penalise the agile profile more than the others. Add venue-specific scenic obstacles, larger grounds and longer related distances. Combine long galloping stretches, technical lines, tight rollbacks, doubles and trebles, and optional shortcuts with clear tradeoffs. Keep abundant jumps and vary the order, pacing and visual setting of successive challenges. Verify distances, turning room, sight lines, time allowed, faults, recovery after refusals and replay. Test all three riding profiles and both surfaces. Preserve old recordings with the original course geometry.
-- **Horse and rider.** Review the coordinated movement and expression in the saddle, leg and hand contact, gait transitions and conformation on different lines. The 205-joint Cinematic horse reaches 200,001 vertex records including short hair. Check the pelvis, shoulder and tail on landing. Compare the rider face, gaze and joint motion to moving footage. Check the new hoof mix on speakers and headphones, especially the repeated sand diagonal, breathing at full pace and any lingering plastic quality. Record distinct mounted walk and canter takes on competition footing. See [audio checks](field-audio.md).
-- **Replay durability.** Exercise a refresh immediately after retirement. One packaged check failed to find the entry after reloading. Confirming the IndexedDB write first passed. Test on slow storage before treating this as resolved.
-
 ## Earlier milestones
 
 Build **0.10.6** gave [six horses different builds and selectable portraits](stable.md). Evaluate saddle contact under load, sharp turns and individual gaits on hardware. Build **0.10.5** added [a new mane, ear shaping and strand movement](mane.md). Review the tips against the shoulder in sharp turns, the gloves over the mane and the bridle behind the ears. Build **0.10.4** added [press crews and supporters](press.md). Check arm silhouettes, shade under the roof and the cost of the crowd on slower GPUs. Build **0.10.3** added [fence wings, two-sided flags and planting](wings.md). Review metal reflections and planted areas alongside the competition footage in daylight and at night. Build **0.10.2** includes the [Athens timing end and live screen](timing-end.md). Check the screen on hardware WebGL and WebGPU and review the two gate positions against other angles. Development resumed with 0.10.0. **0.10.1** adds the [press stand, lighting and foreleg study](markopoulo.md). Start with the [Grand Prix guide and open work](grand-prix.md) for the expanded scope. The material below covers the original Athens game. Final acceptance against the 27-section brief remains open. Start with the [section checklist](coverage.md#specification-checklist), [fixtures A–H](acceptance.md#fixture-checklist) and [build instructions](release.md). Older study results describe the revisions named in their headings.
@@ -918,15 +905,15 @@ The checkout includes the static game in `dist/`, Three.js and TypeScript in `we
 | Priority | Work | How to decide it is ready |
 | --- | --- | --- |
 | 1 · Frame pacing and input | Profile cold start, warm riding, grandstand, approach, landing, water, floodlights and results on integrated and discrete GPUs. Separate capture overhead. Investigate stalls before increasing detail. | Record median, p95, p99, worst frame, scene cost, memory and input delay per device. Test the 60 fps discrete 1080p and stable 30 fps integrated targets. Software WebGL runs do not establish either. |
-| 2 · Horse and rider | Check extreme stretch in Cinematic, tiny edges in Performance and the chest fold through forefoot contact. Review fetlocks, hind-leg overlap, saddle fit, rein length, boot and glove contact on grades and tight turns. Inspect the rider's eyes, lips, collar and weight transfer in motion. | Repeat the [two-lead comparison](elbow.md), including reach and recovery, at each detail level. Check intersections and silhouettes at speed and slowed down. Compare to the moving sequences in the [reference ledger](reference-ledger.md) and review the [face study](expression.md). |
+| 2 · Horse and rider | Watch real footage beside the game at normal speed. Check the chest fold as the forelegs tuck, saddle and boot contact in tight turns, rein length, the rider's face in Portrait and the hair at mid distance. | Compare matching moments with the sequences in the [reference ledger](reference-ledger.md), full screen, at each quality setting. |
 | 3 · Riding, rules and scoring | Re-approach a displaced jump, check wings, rail ends and body collisions, validate advanced dressage figures and judging with a qualified rider, then ride tired horses through alternative lines and water. | Record the precise decision, faults, finish clocks at a minute boundary, saved standings and replay after reload. Verify both leads, all three pairs and assistance levels against [fixtures B–F](acceptance.md#fixture-checklist). |
-| 4 · Venue and art | Check period sight lines and pole height conventions. Improve spectator variation, lighting, sand contact, transitions between detail levels, brush, trees and reflections. | Match dated viewpoints, compare day and night in motion and review each of the seven findings in [art-review.json](art-review.json). Keep the gate open until each group has evidence for acceptance. |
+| 4 · Venue and art | The ten venues share one layout of terraces, rails and boxes. Vary the crowd's movement, the flower beds and the roofline details. The mountains and clouds are still pictures. | Compare each venue with dated photographs and close the seven findings in [art-review.json](art-review.json) one at a time. |
 | 5 · Audio and accessibility | Listen for repeated or sharp hits and masking in walk, trot, canter, gallop and landings on grass, sand, dirt, wood and water. Test headphones, speakers, physical gamepads, vibration, keyboard focus, assistive technology and small screens. | Check audible timing against hoof events, including frame drops and replay seeks. Confirm controls, cues and menus work throughout a competition. Keep the four selected [Suno edits](sound.md). No further spending is authorized. |
-| 6 · Portability and release | Verify Safari, hardware WebGPU and WebGL parity, save migration, real storage exhaustion, offline update recovery and deterministic replays across devices. | Run [the build and browser checks](release.md), check fresh and upgraded installs, then publish a device matrix with remaining failures and current fixture evidence. Check licensing before any public distribution. No external deployment was requested. |
+| 6 · Portability and release | Verify Safari, Firefox, save migration, real storage exhaustion, offline update recovery and deterministic replays across devices. | Run [the build and browser checks](release.md), check fresh and upgraded installs, then publish a device matrix with remaining failures and current fixture evidence. Check licensing before any public distribution. No external deployment was requested. |
 
 ## What the numbers mean
 
-- The Cinematic **body** has 205 weighted joints, 175,002 shared vertices and 350,000 triangles. The 21 primary joints drive 184 corrective joints. Body and guard hairs total 200,001 vertex records and 358,333 triangles. This excludes separate attachments, rider and tack. The body alone is below 200,000 vertices. Balanced and Performance use 21 joints.
+- The horse's **body** has 48 joints, 66,940 vertices and 128,000 triangles. Performance uses 12,940 vertices and 18,274 triangles. Hair adds 77,296 triangles and tack 147,000. Each rider has about 222,000.
 - The 90 × 120 m grass arena, 40 × 80 m sand arena, 20 × 60 m dressage test and 5,570 m reference line use separate local layouts. Architecture, sight lines and surrounding scenery are reconstructions. Riders, horses and competitions are fictional.
 - `npm test` checks the simulation and selected rendering behaviour. `node tools/quality.mjs` separately validates the manifest and reports **seven unresolved groups** with exit code 1. They are horse, feet, rider, tack, stadium, court and field. Review failures individually before changing this status.
 - The two private reference videos are excluded from Git. Their time ranges and observations are in the ledger. Local caches, browser profiles and credentials are also excluded. Workspace previews are temporary. Use the Git checkout as the durable copy.

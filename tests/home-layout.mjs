@@ -1,6 +1,6 @@
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
-const b=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']})
+const b=await chromium.launch({executablePath:process.env.CHROME??'/usr/bin/chromium',args:['--no-sandbox']})
 try{
  const p=await b.newPage()
  await p.route('**/menu.html',r=>r.fulfill({contentType:'text/html',body:'<html><head><link rel="stylesheet" href="/web/style.css"></head><body><main id="ui"></main><div id="live"></div></body></html>'}))

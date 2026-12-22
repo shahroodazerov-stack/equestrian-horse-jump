@@ -3,13 +3,14 @@
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {canvasTexture} from './mesh'
+import {withLite} from './lite'
 import {weave,frameOf} from './cloth'
 
 type Part='leather'|'metal'|'cloth'|'rope'|'fleece'|'boot'|'knit'
 const parts=new Map<Part,{geometry:T.BufferGeometry,base:number}>()
 let pending:Promise<void>|undefined
 export function loadTack(){
- return pending??=new GLTFLoader().loadAsync('./horse/tack.glb').then(({scene})=>{
+ return pending??=new GLTFLoader().loadAsync('./horse/tack.glb').then(withLite).then(({scene})=>{
   scene.traverse(o=>{
    if(!(o instanceof T.Mesh))return
    const {part,base}=o.geometry.userData as {part:Part,base:number}

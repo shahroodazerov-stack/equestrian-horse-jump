@@ -964,7 +964,7 @@ class Outfit(Wardrobe):
             F = F.astype('<u2') if N < 65536 else F.astype('<u4'); g = push(F.ravel(), 34963, 'SCALAR', 5123 if N < 65536 else 5125)
             prims.append(dict(attributes=attr, indices=g, extras=dict(part=m, base=base))); print(f'{m:8s} {N:6d} vertices {len(F):6d} triangles')
         F_ = {k: (round(v, 4) if isinstance(v, float) else v) for k, v in self.F.fit.items()}
-        j = dict(asset=dict(version='2.0', generator='people/dress.py'), scene=0, scenes=[dict(nodes=[0])], nodes=[dict(mesh=0)], meshes=[dict(primitives=prims)], accessors=acc, bufferViews=views, buffers=[dict(byteLength=len(blob))], extras=dict(fit=F_, bones=BONES))
+        j = dict(extensionsUsed=['KHR_mesh_quantization'], extensionsRequired=['KHR_mesh_quantization'], asset=dict(version='2.0', generator='people/dress.py'), scene=0, scenes=[dict(nodes=[0])], nodes=[dict(mesh=0)], meshes=[dict(primitives=prims)], accessors=acc, bufferViews=views, buffers=[dict(byteLength=len(blob))], extras=dict(fit=F_, bones=BONES))
         b = json.dumps(j, separators=(',', ':')).encode(); b += b' ' * (-len(b) % 4)
         while len(blob) % 4:
             blob.append(0)

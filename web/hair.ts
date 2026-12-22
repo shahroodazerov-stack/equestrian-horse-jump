@@ -3,6 +3,7 @@
 // that has crossed it, both stretched across the direction of the hair.
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
+import {withLite} from './lite'
 import {grooming} from './groom'
 
 type Part='mane'|'forelock'|'plaits'|'thread'|'whiskers'
@@ -10,7 +11,7 @@ const parts=new Map<Part,{geometry:T.BufferGeometry,base:number}>()
 let strands:T.Texture|undefined,pending:Promise<void>|undefined
 export function loadHair(){
  return pending??=Promise.all([
-  new GLTFLoader().loadAsync('./horse/hair.glb').then(({scene})=>scene.traverse(o=>{
+  new GLTFLoader().loadAsync('./horse/hair.glb').then(withLite).then(({scene})=>scene.traverse(o=>{
    if(!(o instanceof T.Mesh))return
    const {part,base}=o.geometry.userData as {part:Part,base:number}
    parts.set(part,{geometry:o.geometry,base})

@@ -25,6 +25,10 @@ export function scan(name:Scan){
  }
  return t
 }
+// Performance reads the photographs with less care at a shallow angle.
+export function groundDetail(low:boolean){
+ for(const t of textures.values())if(t.anisotropy!==(low?3:12)){t.anisotropy=low?3:12;t.needsUpdate=true}
+}
 export const turfMean=[.1376,.2424,.0239],sandMean=[.3403,.265,.1567]
 
 export type Ground={
@@ -77,10 +81,13 @@ export function photographGround(mat:T.MeshStandardMaterial|T.MeshLambertMateria
    float patchy=groundNoise(q*.7)*.6+groundNoise(q*2.3)*.4;
    float worn=${g.history?`texture2D(history,vec2(groundAt.x/${g.width.toFixed(1)}+.5,(groundAt.y-(${g.mid.toFixed(1)}))/${g.length.toFixed(1)}+.5)).r`:'.3'};
    worn=smoothstep(.10,.62,worn*1.35+.42*(patchy-.45));
-   vec3 a=texture2D(groundRelief,hq).xyz;
-   vec3 b=texture2D(ridden,q*.25).xyz;
-   vec3 b2=texture2D(ridden,turn(q,vec2(.342,.9397))*.21+.37).xyz;
    float pick=smoothstep(.40,.60,groundNoise(q*.45+7.3));
+   // Read each photograph only where it shows.
+   vec2 at1=q*.25,at2=turn(q,vec2(.342,.9397))*.21+.37;
+   vec3 a=vec3(.5,.5,1.),b=a,b2=a;
+   if(worn<1.)a=texture2D(groundRelief,hq).xyz;
+   if(worn>0.&&pick<1.)b=texture2D(ridden,at1).xyz;
+   if(worn>0.&&pick>0.)b2=texture2D(ridden,at2).xyz;
    b=mix(b,b2,pick);
    vec2 sb=mix(b.xy*2.-1.,back(b2.xy*2.-1.,vec2(.342,.9397)),pick);
    groundSlope=mix(back(a.xy*2.-1.,harrowAxis),sb,worn);
@@ -99,8 +106,12 @@ export function photographGround(mat:T.MeshStandardMaterial|T.MeshLambertMateria
    `:`
    vec2 q2=turn(q,vec2(.777,.629));
    float pick=smoothstep(.35,.65,groundNoise(q*.55)*.6+groundNoise(q*1.9)*.4);
-   vec3 c1=texture2D(groundColour,q*.62).rgb,c2=texture2D(groundColour,q2*.55+.31).rgb;
-   vec3 n1=texture2D(groundRelief,q*.62).xyz,n2=texture2D(groundRelief,q2*.55+.31).xyz;
+   // Read each photograph only where it shows. The places are worked out
+   // beforehand, so that neighbouring pixels agree on the level of detail.
+   vec2 at1=q*.62,at2=q2*.55+.31,soil1=q*.41,soil2=q2*.33+.2;
+   vec3 c1=vec3(0.),c2=vec3(0.),n1=vec3(.5),n2=vec3(.5);
+   if(pick<1.){c1=texture2D(groundColour,at1).rgb;n1=texture2D(groundRelief,at1).xyz;}
+   if(pick>0.){c2=texture2D(groundColour,at2).rgb;n2=texture2D(groundRelief,at2).xyz;}
    vec3 blades=mix(c1,c2,pick);
    groundSlope=mix(n1.xy*2.-1.,back(n2.xy*2.-1.,vec2(.777,.629)),pick)*.9;
    groundCavity=mix(n1.z,n2.z,pick);
@@ -112,12 +123,13 @@ export function photographGround(mat:T.MeshStandardMaterial|T.MeshLambertMateria
    // Where hooves have cut through, the map turns from green to brown.
    // Show earth between the surviving blades there.
    float bare=smoothstep(1.12,2.5,ring.r/max(ring.g,.001)/pasture);
-   bare=smoothstep(.44,.80,bare*(.62+.55*groundNoise(q*6.1)+.45*groundNoise(q*23.))+.45*bare*(1.-groundCavity));
-   float shine=dot(ring,vec3(.3,.6,.1))/.32;
-   vec3 dirt=mix(texture2D(soil,q*.41).rgb,texture2D(soil,q2*.33+.2).rgb,pick)*vec3(.70,.86,.92)*clamp(shine,.55,1.15);
-   {
+   if(bare>0.)bare=smoothstep(.44,.80,bare*(.62+.55*groundNoise(q*6.1)+.45*groundNoise(q*23.))+.45*bare*(1.-groundCavity));
+   vec3 dirt=vec3(0.);
+   if(bare>0.){
+    float shine=dot(ring,vec3(.3,.6,.1))/.32;
+    dirt=mix(texture2D(soil,soil1).rgb,texture2D(soil,soil2).rgb,pick)*vec3(.70,.86,.92)*clamp(shine,.55,1.15);
     // Clods, pressed prints and the damp lip under the standing grass.
-    vec3 e1=texture2D(soilRelief,q*.41).xyz,e2=texture2D(soilRelief,q2*.33+.2).xyz;
+    vec3 e1=texture2D(soilRelief,soil1).xyz,e2=texture2D(soilRelief,soil2).xyz;
     vec2 es=mix(e1.xy*2.-1.,back(e2.xy*2.-1.,vec2(.777,.629)),pick)*2.1;float ez=mix(e1.z,e2.z,pick);
     float clod=groundNoise(q*11.)*.6+groundNoise(q*27.)*.4;
     dirt*=(.50+.62*ez)*(.72+.56*clod)*mix(.62,1.,smoothstep(.35,1.,bare));

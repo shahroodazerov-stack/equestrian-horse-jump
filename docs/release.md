@@ -1,8 +1,24 @@
-# Development release · 0.10.471
+# Development release · 0.11.0
 
 ## Current build
 
-[Development handoff](HANDOFF.md#resume-here) · [Play locally](HANDOFF.md#run-it) · [Visual review](art-review.json)
+[Development handoff](HANDOFF.md#resume-here) · [Play locally](HANDOFF.md#run-it) · [Models, pictures and sounds](assets.md) · [Visual review](art-review.json)
+
+Everything on screen is new. The simulation, courses, scoring and saved replays are unchanged.
+
+- **Horse.** One body [adapted from a detailed model](assets.md#attribution-required), with veins, skin folds, whiskers, a combed tail, plaits and stitched tack. The six horses keep their colours and markings.
+- **Riders.** Elena, Marcus and Marta have photographed skin, real hairlines, netted buns and clothes that were simulated on their bodies. The view from the saddle shows the rider's own hands and reins.
+- **Footing.** Scanned turf and sand with blades of grass near the camera, hoofprints that show earth, and worn edges around the fences.
+- **Fences and plants.** Painted timber with grain, chips and dust. Cross-country jumps of bark logs, dry stone and brush. Photographed trees, flower beds and ferns that take the light of each venue.
+- **Venues.** A photographed sky and matched sunlight for each venue, mountains raised from survey data, lit rooms behind real glass, and terraces filled with varied spectators.
+- **Camera.** High dynamic range, depth of field, motion blur, lens glow and film response. Successive frames are gathered so that edges stay clean in motion.
+- **Television.** LED walls, a lower third and a venue label. The home, loading and stable screens are photographs of the game.
+
+The game now needs WebGL 2. The WebGPU path is gone. The download grew to 71 MB. Frame rates on a physical GPU have not been measured. [What was checked](HANDOFF.md#verification-at-0110).
+
+The notes below describe the earlier look. Some of the tests they name were removed with it.
+
+## Previous build · 0.10.471
 
 [Follow camera at the first fence](../evidence/circuit/riding-light-471/arenas.jpg) shows Athens on WebGL 2 above Geneva on WebGPU. Both use the same recorded approach at tick 748. The venues have different lighting and scenery settings, so use these as visual references only.
 

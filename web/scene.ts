@@ -15,7 +15,7 @@ import {loadWear} from './wear'
 import {loadCloth} from './cloth'
 import {crosslight} from './crosslight'
 import {boom,portraitFocus,lensHeight,portraitAngle,waterLift} from './portrait-lens'
-import {loadGround} from './ground-scan'
+import {groundDetail,loadGround} from './ground-scan'
 import {loadBlades} from './lawn'
 import {cover} from './cover'
 import {stops} from '../content/circuit'
@@ -29,6 +29,7 @@ import {shutterOpen,pupil} from './lens'
 import {pursuit,chaseFrame} from './pursuit'
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
+import {economy,thrifty,withLite} from './lite'
 import {Course} from '../content/courses'
 import {V,clip,withDetail,separate} from './mesh'
 import {pair} from './pair'
@@ -49,7 +50,7 @@ export async function gameView(canvas:HTMLCanvasElement){
  let saved=false,masked=false
  const loader=new GLTFLoader()
  // The full mesh is kept for close-ups. Lower geometry density is optional.
- const [{scene:model}]=await Promise.all([loader.loadAsync('./horse/body.glb'),loadGround(),loadBlades(),loadHide(),loadTack(),loadHair(),loadRiders(),loadCrowd(),loadForest(),loadFlora(),loadWear(),loadCloth(),loadSkies(),loadCountry()])
+ const [{scene:model}]=await Promise.all([loader.loadAsync('./horse/body.glb').then(withLite),loadGround(),loadBlades(),loadHide(),loadTack(),loadHair(),loadRiders(),loadCrowd(),loadForest(),loadFlora(),loadWear(),loadCloth(),loadSkies(),loadCountry()])
  let lightModel:T.Group|undefined
  const optional=loader.loadAsync('./horse/body-lite.glb').then(asset=>{lightModel=asset.scene}).catch(()=>{})
  if(software)await optional
@@ -76,7 +77,7 @@ export async function gameView(canvas:HTMLCanvasElement){
  function prepareGhost(){
   if(comparison)return
   comparison=withDetail(true,()=>pair(lightModel||model,0,2,true,course))
-  comparison.root.visible=false
+  comparison.root.visible=false;thrifty(comparison.root)
   comparison.root.traverse(o=>{
    if(o instanceof T.Mesh){o.material=ghostInk;o.castShadow=o.receiveShadow=false}
   })
@@ -127,6 +128,7 @@ export async function gameView(canvas:HTMLCanvasElement){
    mats.forEach(m=>{if(m instanceof T.MeshStandardMaterial||m instanceof T.MeshBasicMaterial||m instanceof T.MeshLambertMaterial)m.map?.dispose();if(m instanceof T.MeshPhysicalMaterial)m.bumpMap?.dispose();m.dispose()});geos.forEach(g=>g.dispose())
   }
   comparison=undefined
+  groundDetail(perf)
   sc=new T.Scene();compactVenue=light;cinematic=rich;low=perf;course=c;horse=h
   withDetail(perf,()=>{
    // Keep the full horse and rider in close views even on software GL.
@@ -142,7 +144,7 @@ export async function gameView(canvas:HTMLCanvasElement){
      sc.remove(o);sc.add(mesh);streams.push(write)
     }
    }
-   actor=pair(perf&&lightModel?lightModel:model,h,c.mode,perf,c);separate(actor.root);sc.add(actor.root)
+   actor=pair(perf&&lightModel?lightModel:model,h,c.mode,perf,c);separate(actor.root);thrifty(actor.root);sc.add(actor.root)
    land.relay?.track(actor)
    if(cinematic)reflection=waterMirror(sc,land.key,actor.root,actor.rider)
    if(cinematic&&land.relay)land.relay.bind(actor.horse,(model.getObjectByName('Thalia') as T.SkinnedMesh).geometry)
@@ -291,9 +293,13 @@ export async function gameView(canvas:HTMLCanvasElement){
     saved=true
    }
   }else{
-   const eye=guest?.eye??camera
+   const eye=guest?.eye??camera,view={...shot,...guest?.shot}
    surface.begin(sc,eye,compactVenue,false)
-   try{picture!(sc,eye,{...shot,...guest?.shot})}finally{surface.end()}
+   // Millimetres covered by one pixel at the horse. From far away the
+   // short lists of triangles give the same picture.
+   const fine=2000*view.focus/(canvas.height*eye.projectionMatrix.elements[5])
+   economy(low||fine>14)
+   try{picture!(sc,eye,view)}finally{economy(false);surface.end()}
   }
  }
  // Another camera may take over the picture, or photograph a single pose

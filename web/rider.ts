@@ -3,6 +3,7 @@
 // the ride solves: seat, hands, irons and helmet.
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
+import {withLite} from './lite'
 import {canvasTexture} from './mesh'
 import {weave} from './cloth'
 import {hairMaterial} from './hair'
@@ -21,7 +22,7 @@ async function picture(url:string,colour:boolean){
 }
 export function loadRider(which:number){
  return waiting[which]??=Promise.all([
-  new GLTFLoader().loadAsync(`./rider/${people[which]}.glb`),picture(`./rider/${people[which]}.webp`,true),picture(`./rider/${people[which]}-lash.webp`,false)
+  new GLTFLoader().loadAsync(`./rider/${people[which]}.glb`).then(withLite),picture(`./rider/${people[which]}.webp`,true),picture(`./rider/${people[which]}-lash.webp`,false)
  ]).then(([gltf,skin,lash])=>{
   const parts=new Map<string,{geometry:T.BufferGeometry,base:number}>()
   gltf.scene.traverse(o=>{if(o instanceof T.Mesh)parts.set(o.geometry.userData.part,{geometry:o.geometry,base:o.geometry.userData.base})})

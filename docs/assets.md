@@ -27,7 +27,7 @@ Music and crowd sounds were made with Suno. See [sound.md](sound.md). Barlow Con
 
 ## How they were made
 
-The builders live in [tools/assets](../tools/assets). Each file starts with the command that runs it and the source folders it expects. They need Python with `bpy`, `numpy`, `scipy`, `trimesh`, `xatlas`, `pymeshlab` and `Pillow`. The originals are not in this repository. The game needs only what is in `public/`.
+The builders live in [tools/assets](../tools/assets). Each file starts with the command that runs it and the source folders it expects. They need the Python packages in [tools/requirements.txt](../tools/requirements.txt). The originals are not in this repository. The game needs only what is in `public/`.
 
 | Folder | Builder |
 | --- | --- |
@@ -40,4 +40,4 @@ The builders live in [tools/assets](../tools/assets). Each file starts with the 
 | `country/`, `wear/`, `cloth/` | `tools/assets/country.py`, `tools/assets/wear.py`, `tools/assets/detail.py` |
 | `stable/`, `venues/`, `home-*.webp` | Photographed in the game with `tools/shoot/shoot.mjs` |
 
-`tools/assets/mend.py` repairs triangles without area and vertices without a normal. The horse and rider exporters call it.
+`node tools/assets/lite.mjs` adds a second, shorter list of triangles to the horse and rider models. Run it after the builders. `tools/assets/mend.py` repairs triangles without area and vertices without a normal. The horse and rider exporters call it.

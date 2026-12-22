@@ -9,6 +9,7 @@ import {mkdirSync,writeFileSync} from 'node:fs'
 const [out='shots',...views]=process.argv.slice(2)
 mkdirSync(out,{recursive:true})
 const gpu=process.env.GPU==='1',W=Number(process.env.W||1280),H=Number(process.env.H||720)
+// RICH=0 draws the Balanced picture and LOW=1 the Performance one.
 const rich=process.env.RICH!=='0'
 // Pictures gather over successive frames. FRAMES=1 takes a single one.
 const frames=Number(process.env.FRAMES||12),pace=Number(process.env.PACE||2)
@@ -21,7 +22,7 @@ try{
  p.on('console',m=>{if(m.type()==='error'||m.type()==='warning')console.log(m.type(),m.text().slice(0,900))})
  await p.route('**/ride.html*',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><link rel="icon" href="data:,"><link rel="stylesheet" href="/node_modules/@fontsource/barlow-condensed/latin-600.css"><link rel="stylesheet" href="/node_modules/@fontsource/barlow-condensed/latin-700.css"><body style="margin:0"><canvas></canvas>'}))
  await p.goto((process.env.BASE||'http://127.0.0.1:5173/')+'ride.html?graphics='+(gpu?'gpu':'gl'))
- await p.evaluate(async([rich,look,frames,pace])=>{
+ await p.evaluate(async([rich,look,frames,pace,low])=>{
   const {gameView}=await import('/web/scene.ts'),{Run}=await import('/web/run.ts')
   const {visit,tracks}=await import('/content/circuit.ts'),{schooling:source,dressage,xc,terrain}=await import('/content/courses.ts')
   const {PerspectiveCamera}=await import('/tests/film-camera.ts')
@@ -49,7 +50,7 @@ try{
    if(next!==key){
     run=site===10?court:site===11?(field??=new Run(wasm,xc,0,trace.help,0,0,trace)):ring===undefined?arena:(rings[ring]??=new Run(wasm,tracks[ring],0,1))
     // Bypass the software compaction so this matches a real GPU.
-    view.prepare(site===11?xc:site===10?test.c:visit(ring===undefined?schooling:tracks[ring],site,mount,night||site>=5,night),mount%3,false,rich,false)
+    view.prepare(site===11?xc:site===10?test.c:visit(ring===undefined?schooling:tracks[ring],site,mount,night||site>=5,night),mount%3,low,rich&&!low,false)
     key=next
    }
    const t1=performance.now()
@@ -80,6 +81,7 @@ try{
    const lens=eye&&new PerspectiveCamera(eye.v[6],innerWidth/innerHeight,.03,1800)
    if(eye?.title)lens.setViewOffset(innerWidth,innerHeight,-innerWidth*(tall?.117:.191),tall?innerHeight*.248:0,innerWidth,innerHeight)
    const end=s[0],still=at_||title
+   window.again=go
    for(let f=frames-1;f>=0;f--){
     if(!still){run.seek(end-pace*f);s=run.s}
     if(eye){
@@ -96,7 +98,7 @@ try{
    const info=view.r.info.render
    return {png,prep:Math.round(t1-t0),ms:Math.round(performance.now()-t1),calls:info.drawCalls??info.calls,tris:info.triangles,horse:[s[1],s[33],-s[2],s[3]]}
   }
- },[rich,process.env.LOOK?.split(',').map(Number),frames,pace])
+ },[rich,process.env.LOOK?.split(',').map(Number),frames,pace,process.env.LOW==='1'])
  for(const v of views){
   const [name,...opts]=v.includes('@')?v.split('@'):[v.replaceAll(':','-').replaceAll('=','').replaceAll(',','_'),v]
   const parts=opts.join('@').split(':')

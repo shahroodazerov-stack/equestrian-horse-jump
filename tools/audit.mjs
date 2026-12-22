@@ -20,7 +20,8 @@ function model(name){
  assert.equal(file.toString('ascii',0,4),'glTF');assert.equal(u(4),2);assert.equal(u(8),file.length);assert.equal(u(16),0x4e4f534a)
  const off=20+u(12),meta=JSON.parse(file.toString('utf8',20,off))
  assert.equal(u(off+4),0x004e4942)
- assert.equal(meta.extensionsRequired,undefined,name+' needs a loader extension')
+ // Whole-number normals and coordinates load without a decoder.
+ assert.deepEqual(meta.extensionsRequired,['KHR_mesh_quantization'],name+' needs a loader extension')
  const bin=file.subarray(off+8)
  const read=index=>{
   const a=meta.accessors[index],v=meta.bufferViews[a.bufferView],[T,max]=kinds[a.componentType],n=width[a.type]
@@ -43,6 +44,13 @@ for(const name of files.filter(f=>f.endsWith('.glb'))){
   const index=read(prim.indices),count=a.POSITION.count
   assert.equal(index.length%3,0)
   assert.ok(index.every(i=>i<count),where+' index out of range')
+  const {lite,liteBase,base}=prim.extras??{}
+  if(lite!==undefined){
+   // The short list for shadows and distance uses the same vertices.
+   const short=read(lite),used=new Set(index)
+   assert.ok(short.length%3===0&&short.length<index.length&&short.every(i=>used.has(i)),where+' short list')
+   assert.ok(liteBase%3===0&&liteBase<=short.length&&(base===index.length||!base)===(liteBase===short.length),where+' short list split')
+  }else assert.ok(!/horse\/(body|hair|tack)\.glb|rider\//.test(name)||index.length<3*800,where+' has no short list. Run tools/assets/lite.mjs')
   for(const [k,v] of Object.entries(a)){assert.equal(v.count,count,where+' '+k);assert.ok(v.every(Number.isFinite),where+' '+k)}
   // Unit normals. A short one turns black, or white after the lens blur.
   const used=new Uint8Array(count);for(const i of index)used[i]=1

@@ -6,6 +6,7 @@
 // distant rails and the crowd. A cut or a seek starts again from a single
 // frame, and that frame depends only on the current tick.
 import * as T from 'three'
+import {economy,thrifty} from './lite'
 import {airSteps,airScale,type Airlight} from './airlight'
 
 export type Shot={
@@ -307,6 +308,7 @@ function motion(){
    twin.frustumCulled=twin.matrixAutoUpdate=twin.matrixWorldAutoUpdate=false
    scene.add(twin);parts.push({own:o,twin,anchor,bones})
   })
+  thrifty(scene)
   return true
  }
  return {
@@ -327,8 +329,9 @@ function motion(){
    }
    const alpha=renderer.getClearAlpha(),automatic=renderer.shadowMap.autoUpdate
    renderer.setClearAlpha(0);renderer.shadowMap.autoUpdate=false
+   const brief=economy(true)
    try{renderer.setRenderTarget(field);renderer.clear();renderer.render(scene,eye)}
-   finally{renderer.setClearAlpha(alpha);renderer.shadowMap.autoUpdate=automatic}
+   finally{economy(brief);renderer.setClearAlpha(alpha);renderer.shadowMap.autoUpdate=automatic}
   }
  }
 }

@@ -34,9 +34,14 @@ try{
   await p.waitForFunction(()=>document.querySelector('#clock')?.textContent>='0:00.55',null,{polling:80})
   const before=await p.evaluate(()=>{window.stallAgain=true;return document.getElementById('clock').textContent})
   await p.waitForSelector('[data-act="continue"]')
-  const panel=await p.locator('main').innerText()
-  assert.ok(panel.includes('Display interrupted')&&panel.includes(before),panel)
-  console.log('During ride delay',await p.evaluate(()=>window.lag),'ms. Clock held at',before)
+  // The ride goes on without a picture for up to three seconds. Then the
+  // guard holds the clock until the rider continues.
+  const read=async()=>(await p.locator('main').innerText()).match(/\d:\d\d\.\d\d/)[0],seconds=t=>60*Number(t[0])+Number(t.slice(2))
+  assert.ok((await p.locator('main').innerText()).includes('Display interrupted'))
+  const held=await read(),ran=seconds(held)-seconds(before)
+  assert.ok(ran>=0&&ran<3.2,'Clock ran for '+ran+' s after the picture stopped')
+  await p.waitForTimeout(700);assert.equal(await read(),held)
+  console.log('During ride delay',await p.evaluate(()=>window.lag),'ms. Clock at',before,'held at',held)
   await click('continue')
   await p.waitForFunction(()=>document.querySelector('main').innerText.toUpperCase().includes('CLEAR ROUND'))
   assert.match(await p.locator('main').innerText(),/0:06.50/)
