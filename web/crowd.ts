@@ -30,6 +30,7 @@ export function loadCrowd(){
   sheets.set(kind,{colour,relief})
  })).then(()=>{})
 }
+export const standees=()=>sheets.get('standing')?.colour
 // Members of the cast with a part to play.
 export const cast={seated:36,flags:[36,37,38,39],guests:16,wave:[16,17],cheer:[18,19,20],lens:[21,22,23],steward:[24,25,26],crew:[27,28],official:[29,30,31]}
 const shapes={

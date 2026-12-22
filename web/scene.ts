@@ -37,7 +37,6 @@ import {Course} from '../content/courses'
 import {V,clip,mix,withDetail} from './mesh'
 import {pair} from './pair'
 import {venue,illumination} from './venue'
-import {traceGallery} from './looking-glass'
 import {waterMirror} from './water-mirror'
 import {renderer} from './render'
 import {angle,currentRevision} from './sim'
@@ -136,7 +135,6 @@ export async function gameView(canvas:HTMLCanvasElement){
   withDetail(perf,()=>{
    // Keep the full horse and rider in close views even on software GL.
    land=withDetail(light,()=>venue(sc,c,light,cinematic))
-   if(cinematic)traceGallery(sc,{...illumination(c),night:c.night})
    streams=[]
    if(smooth&&c.mode!==2){
     for(const o of sc.children.slice())if(o instanceof T.InstancedMesh&&o.userData.cell){

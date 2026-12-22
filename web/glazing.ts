@@ -1,47 +1,101 @@
 import * as T from 'three'
-import {canvasTexture,rand,V,box} from './mesh'
+import {rand,V,box} from './mesh'
+import {standees} from './crowd'
 
-// Render all panes in a single batch. Keep the solid box behind each pane
-// as its dark reveal. The atlas is also the fallback on the WebGPU path.
-function interiors(night:boolean){
- const r=rand(435)
- return canvasTexture(1024,512,ctx=>{
-  for(let i=0;i<8;i++){
-   ctx.save();ctx.translate(i%4*256,i<4?0:256)
-   const lit=night&&i%3!==1
-   const glass=ctx.createLinearGradient(0,0,0,256)
-   glass.addColorStop(0,lit?'#634d37':'#14212a')
-   glass.addColorStop(.25,lit?'#e1b47d':night?'#3b4559':'#496172')
-   glass.addColorStop(.67,lit?'#997455':night?'#182139':'#223544')
-   glass.addColorStop(1,lit?'#382925':'#111b22')
-   ctx.fillStyle=glass;ctx.fillRect(0,0,256,256)
-   for(let j=0;j<3;j++){
-    const x=j*85
-    ctx.fillStyle=r()<.5?'#030d1a42':'#e5f7ff15';ctx.fillRect(x,0,85,256)
-    ctx.fillStyle='#111c2490';ctx.fillRect(x,0,4,256)
-    if(r()<.44){
-     const h=36+r()*120
-     ctx.fillStyle='#e3d8bf69';ctx.fillRect(x+4,0,81,h)
-     ctx.fillStyle='#1e1f2147'
-     for(let y=4;y<h;y+=6)ctx.fillRect(x+4,y,81,2)
-    }
-    if(r()<.64){
-     ctx.fillStyle=lit?'#fff7dabb':'#dfefff56'
-     ctx.fillRect(x+17,58+r()*8,47,4)
-    }
+// Each pane looks into a room of its own, drawn by following the line of
+// sight to its walls, with people, lamps and blinds inside. By day the room
+// is a hundredth as bright as the lawn, so mostly the sky shows, bent a
+// little differently by every sheet of glass.
+function glass(sky:Record<string,T.IUniform>|undefined,night:boolean,indoor:boolean,clear:boolean){
+ const open=!!sky?.plate&&!indoor,day=open&&!night,people=standees()
+ const m=new T.ShaderMaterial({name:'Glass',transparent:clear,depthWrite:!clear,
+  defines:{...(open?{SKY:''}:{}),...(clear?{CLEAR:''}:{}),...(people?{PEOPLE:''}:{})},
+  uniforms:{people:{value:people??null},plate:sky?.plate??{value:null},azimuth:sky?.azimuth??{value:0},bias:sky?.bias??{value:1},gain:sky?.gain??{value:0},
+   sun:sky?.sun??{value:V(0,1,0)},disc:sky?.disc??{value:0},tint:sky?.tint??{value:V(1,1,1)},
+   outside:{value:day?1.5:indoor?.55:.25},inside:{value:day?.24:indoor?.75:.62},lamp:{value:day?1.1:2.6},
+   around:{value:day?V(.075,.085,.055):V(.03,.03,.035)}},
+  vertexShader:`attribute vec4 at;attribute float kind;varying vec4 pane;varying float seed;varying vec3 along,out_,place;
+   void main(){pane=at;seed=kind;out_=normal;along=normalize(cross(vec3(0.,1.,0.),normal));vec4 w=modelMatrix*vec4(position,1.);place=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+  fragmentShader:`varying vec4 pane;varying float seed;varying vec3 along,out_,place;
+   uniform sampler2D people,plate;uniform float azimuth,bias,gain,disc,outside,inside,lamp;uniform vec3 sun,tint,around;
+   float h1(float n){return fract(sin(n*91.7+3.1)*43758.5453);}
+   float soft(float e,float w){return smoothstep(-w,w,e);}
+   vec3 heavens(vec3 d){
+    #ifdef SKY
+    float t=clamp(asin(clamp(d.y,0.,1.))/1.5707963,0.,1.),e=t/(bias*(1.-t)+1.),u=fract((atan(d.z,d.x)-azimuth)/6.2831853);
+    vec3 x=min(pow(textureLod(plate,vec2(u,max(.0008,e)),0.).rgb,vec3(2.2)),.9975);vec3 c=x/(1.-x)*gain;
+    float a=acos(clamp(dot(d,sun),-1.,1.))*57.3;
+    return c+tint*disc*(6.*smoothstep(.9,.3,a)+.12*exp(-a/2.6));
+    #else
+    return around*1.4;
+    #endif
    }
-   ctx.fillStyle='#070e19ab';ctx.fillRect(0,202,256,13)
-   for(let j=0;j<10;j++)ctx.fillRect(j*30,188-r()*48,12+r()*16,91)
-   ctx.fillStyle='#0a10154d';ctx.fillRect(0,0,256,19)
-   ctx.restore()
-  }
- })
+   void main(){
+    vec3 eye=normalize(place-cameraPosition),n=normalize(out_);
+    float k=floor(seed*1024.)+.5,front=max(.02,-dot(eye,n));
+    #ifndef CLEAR
+    // Room space: x along the wall, y up from its floor, z into the house.
+    vec3 d=vec3(dot(eye,along),eye.y,front),p=vec3(pane.xy,0.);
+    float deep=3.6+2.8*h1(k),floor_=min(.5,.25*pane.w),roof=pane.w+.35;
+    vec3 far=vec3(d.x>0.?pane.z:0.,d.y>0.?roof:-floor_,deep),t3=(far-p)/(abs(d)+1e-4)*sign(vec3(d.x,d.y,1.))*vec3(1.);
+    t3=abs((far-p)/max(abs(d),1e-4));
+    float t=min(t3.x,min(t3.y,t3.z));vec3 q=p+d*t;
+    float grey=.40+.32*h1(k+1.);vec3 wall=mix(vec3(grey),vec3(.40,.27,.16),step(.62,h1(k+2.))*.75)*vec3(1.,.97,.91),c=wall;
+    float glow=0.;
+    if(t==t3.y){
+     if(d.y>0.){vec2 g=abs(fract(vec2(q.x/1.6,q.z/1.7))-.5);glow=soft(.17-g.x,.02)*soft(.33-g.y,.02);c=vec3(.62);}
+     else c=mix(vec3(.13,.085,.055),vec3(.16,.16,.17),step(.5,h1(k+3.)))*(.8+.3*step(.5,fract(q.x*3.)));
+    }else if(t==t3.z){
+     float door=pane.z*(.2+.6*h1(k+4.));vec2 e=vec2(abs(q.x-door)-.46,q.y+floor_-2.05);
+     c=mix(c,vec3(.17,.10,.06),soft(-max(e.x,e.y),.02));
+     vec2 f=abs(vec2(q.x-pane.z*h1(k+5.),q.y+floor_-1.65))-vec2(.42,.31);
+     float pic=soft(-max(f.x,f.y),.015);c=mix(c,mix(vec3(.07),vec3(.45,.42,.34),soft(-max(f.x,f.y)-.05,.01))*(.6+.6*h1(floor(q.x*9.)+floor(q.y*7.)+k)),pic*step(.3,h1(k+6.)));
+    }
+    // Daylight falls off behind the sill. The lamps reach every corner.
+    float day=exp(-q.z*.55)*outside*.17,lit=inside*(.55+.45*q.y/roof)+day;
+    vec3 room=c*lit*vec3(1.,.93,.82)*.3183+glow*lamp*vec3(1.,.90,.74);
+    room*=mix(.30,1.,step(.22,h1(k+7.)));
+    // A table, and whoever stands behind it.
+    float zt=1.1+.8*h1(k+8.),tt=zt/d.z;vec3 b=p+d*tt;
+    #ifdef PEOPLE
+    for(int i=0;i<2;i++){
+     float f=float(i)*3.7+k,zp=zt+.5+.9*h1(f+9.);if(h1(f+10.)>.62)continue;
+     vec3 o=p+d*(zp/d.z);vec2 v=vec2((o.x-pane.z*(.12+.76*h1(f+11.)))/.977+.5,(o.y+floor_)/1.954+.02);
+     if(v.x<.02||v.x>.98||v.y<.02||v.y>.98||o.y>roof)continue;
+     float who=floor(h1(f+12.)*16.)*8.+step(.5,h1(f+13.))*(h1(f+14.)>.5?1.:7.);
+     vec4 s=texture2D(people,(vec2(mod(who,16.),floor(who/16.))+vec2(v.x,1.-v.y))*vec2(.0625));
+     float l=inside*.8+exp(-zp*.55)*outside*.2;room=mix(room,s.rgb*l*vec3(1.,.94,.84)*.3183,smoothstep(.35,.65,s.a));
+    }
+    #endif
+    float top=.74-floor_;
+    if(b.y<top&&h1(k+15.)<.7)room=mix(room,mix(vec3(.55,.53,.49),vec3(.12,.075,.045),step(.4,h1(k+16.)))*(inside*.6+exp(-zt*.55)*outside*.17)*.3183,soft(top-b.y,.02)*soft(b.y-top+.3,.02));
+    // Blinds drawn to the heights people left them at.
+    float drop=h1(k+17.)<.42?.12+.75*h1(k+18.):0.,blind=soft(pane.y/pane.w-1.+drop,.004);
+    vec3 cloth=mix(vec3(.62,.59,.52),vec3(.50,.52,.53),h1(k+19.))*(outside*.42+inside*.35)*.3183*(.90+.10*sin(pane.y*260.)*smoothstep(.012,.003,fwidth(pane.y)));
+    float side=h1(k+20.)<.35?1.:0.,folds=.8+.2*sin(pane.x*46.+2.*sin(pane.x*9.)),cur=side*soft(max(.13-pane.x/pane.z,pane.x/pane.z-.87),.004);
+    room=mix(room,cloth,blind*.94);room=mix(room,vec3(.42,.38,.33)*folds*(outside*.35+inside*.3)*.3183,cur*(1.-blind));
+    #endif
+    // Float glass is flat only on average.
+    vec3 bow=along*(h1(k+21.)-.5)*.030+vec3(0.,(h1(k+22.)-.5)*.026,0.)+along*.006*sin(pane.y*2.7+k)+vec3(0.,.006*sin(pane.x*2.1+k*1.7),0.);
+    vec3 r=reflect(eye,normalize(n+bow));
+    float f=.115+.885*pow(1.-front,5.);
+    // Below the skyline stand the far side of the ring and the ground.
+    float line=.085+.03*sin(atan(r.z,r.x)*7.)+.012*sin(atan(r.z,r.x)*31.);
+    vec3 mirror=mix(around*(r.y>0.?.62+.25*sin(atan(r.z,r.x)*83.)*sin(r.y*160.):1.55),heavens(normalize(r+vec3(0.,1e-4,0.))),smoothstep(line-.012,line+.012,r.y));
+    #ifdef CLEAR
+    gl_FragColor=vec4(mirror,clamp(f+.05,0.,1.));
+    #else
+    gl_FragColor=vec4(room*.80+mirror*f,1.);
+    #endif
+    #include <colorspace_fragment>
+   }`})
+ return m
 }
 export function pane(...args:Parameters<typeof box>){
  box(...args).userData.glazed=true
 }
 export function glazing(sc:T.Scene,root:T.Group,night:boolean,indoor:boolean,name='Gallery glazing',clear=false){
- const points:number[]=[],axis:number[]=[],uv:number[]=[],index:number[]=[],col:number[]=[]
+ const points:number[]=[],axis:number[]=[],at:number[]=[],index:number[]=[],kind:number[]=[]
  const r=rand(1753)
  root.updateWorldMatrix(true,true)
  root.traverse(o=>{
@@ -49,12 +103,11 @@ export function glazing(sc:T.Scene,root:T.Group,night:boolean,indoor:boolean,nam
   const normal=V(0,0,1).transformDirection(o.matrixWorld)
   const count=Math.max(1,Math.round(o.scale.x/4))
   for(let i=0;i<count;i++){
-   const j=points.length/3,cell=Math.floor(r()*8),d=.65+.48*r()
+   const j=points.length/3,wide=o.getWorldScale(V()),w=wide.x/count,h=wide.y,seed=r()
    for(const [u,v] of [[0,0],[1,0],[1,1],[0,1]]){
     const p=V((i+u)/count-.5,v-.5,.5+.021/o.scale.z).applyMatrix4(o.matrixWorld)
     points.push(p.x,p.y,p.z);axis.push(normal.x,normal.y,normal.z)
-    uv.push((cell%4+.02+.96*u)/4,((cell<4?1:0)+.02+.96*v)/2)
-    col.push(d,d,d)
+    at.push(u*w,v*h,w,h);kind.push(seed)
    }
    index.push(j,j+1,j+2,j,j+2,j+3)
   }
@@ -63,34 +116,11 @@ export function glazing(sc:T.Scene,root:T.Group,night:boolean,indoor:boolean,nam
  const g=new T.BufferGeometry()
  g.setAttribute('position',new T.Float32BufferAttribute(points,3))
  g.setAttribute('normal',new T.Float32BufferAttribute(axis,3))
- g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
- g.setAttribute('color',new T.Float32BufferAttribute(col,3))
+ g.setAttribute('at',new T.Float32BufferAttribute(at,4))
+ g.setAttribute('kind',new T.Float32BufferAttribute(kind,1))
  g.setIndex(index)
- // The rooms on the lower level are modelled in depth. Keep the
- // glass slightly tinted even when ray tracing is disabled.
- const map=clear?canvasTexture(1,1,ctx=>{ctx.fillStyle='#536b78';ctx.fillRect(0,0,1,1)}):interiors(night)
- const mat=new T.MeshBasicMaterial({map,vertexColors:true,transparent:clear,depthWrite:!clear,opacity:clear?.143:1})
- const sky=sc.getObjectByName('Cloud layer') as T.Mesh<T.SphereGeometry,T.MeshBasicMaterial>
- if(!indoor&&sky?.material.map){
-  mat.onBeforeCompile=shader=>{
-   shader.uniforms.dome={value:sky.material.map}
-   shader.vertexShader='varying vec3 ray;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
-    #include <begin_vertex>
-    ray=reflect(position-cameraPosition,normal);
-   `)
-   shader.fragmentShader='varying vec3 ray; uniform sampler2D dome;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
-    #include <map_fragment>
-    vec3 dir=normalize(ray);
-    float u=atan(dir.z,-dir.x)*0.15915494;
-    float v=asin(max(0.0,dir.y))*0.63661977;
-    vec3 skyLight=texture2D(dome,vec2(u,v),1.4).rgb;
-    float visible=smoothstep(0.012,0.13,dir.y);
-    float edge=pow(1.-max(abs(dir.x),abs(dir.z)),2.);
-    diffuseColor.rgb+=skyLight*visible*(.105+edge*.68);
-   `)
-  }
-  mat.customProgramCacheKey=()=>'gallery-sky-1'
- }
+ const sky=(sc.getObjectByName('Cloud layer') as T.Mesh<T.BufferGeometry,T.ShaderMaterial>|undefined)?.material.uniforms
+ const mat=glass(sky,night,indoor,clear)
  const mesh=new T.Mesh(g,mat)
  mesh.name=name
  mesh.userData.glazing=true;mesh.userData.indoor=indoor
