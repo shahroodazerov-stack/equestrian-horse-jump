@@ -41,7 +41,7 @@ type Coat={
 }
 const coats:Coat[]=[
  {coat:[.098,.0315,.0118],pale:[.205,.083,.034],dark:[.0115,.0088,.0078],points:1,mealy:.75,gloss:1,star:true,socks:[.205,0,0,0]},
- {coat:[.0165,.0122,.0098],pale:[.036,.021,.013],dark:[.0095,.0078,.0072],points:1,mealy:.8,gloss:1.15,socks:[0,0,0,0]},
+ {coat:[.0115,.0088,.0076],pale:[.036,.021,.013],dark:[.0095,.0078,.0072],points:1,mealy:.8,gloss:1.15,socks:[0,0,0,0]},
  {coat:[.185,.054,.0165],pale:[.34,.14,.055],dark:[.120,.034,.0125],points:.72,mealy:.7,gloss:1.05,stripe:true,socks:[.23,0,0,0]},
  {coat:[.40,.385,.365],pale:[.56,.54,.50],dark:[.052,.049,.050],points:.82,mealy:.8,gloss:.72,dapple:1,socks:[0,0,0,0]},
  {coat:[.40,.225,.083],pale:[.60,.42,.23],dark:[.0125,.0095,.008],points:1,mealy:.75,gloss:.95,socks:[0,0,0,0]},
@@ -55,7 +55,7 @@ export function hide(mount:number,low:boolean){
  const material:T.MeshPhysicalMaterial&{defines?:Record<string,unknown>}=new T.MeshPhysicalMaterial({
   color:0xffffff,roughness:.46,ior:1.5,
   anisotropy:.62,anisotropyRotation:Math.PI/2,
-  sheen:.55,sheenRoughness:.42,sheenColor:new T.Color().setRGB(...c.coat as [number,number,number]).lerp(new T.Color(.5,.46,.4),.22)
+  sheen:.55,sheenRoughness:.42,sheenColor:new T.Color().setRGB(...c.coat as [number,number,number]).lerp(new T.Color(.5,.46,.4),mount===1?.05:mount===5?.10:.18)
  })
  if(maps.relief&&maps.pigment){
   material.normalMap=maps.relief
@@ -109,12 +109,13 @@ export function hide(mount:number,low:boolean){
     // Warm and cool drift over the large muscles.
     dye*=1.+.20*cloudA+.10*cloudB;dye.r*=1.+.10*cloudA;
     if(reachOf.w>0.){
-     vec3 q=R*vec3(13.5,14.5,12.)+.35*vec3(cloudA,cloudB,cloudA);vec2 c=cells(q);
-     float net=1.-smoothstep(.10,.46,c.y-c.x);
-     float where=smoothstep(.72,1.02,R.y)*(1.-smoothstep(.55,1.05,R.x))*(.45+.55*smoothstep(.35,-.55,R.x));
+     vec3 q=R*vec3(15.5,16.5,14.)+.55*vec3(cloudA,cloudB,cloudA)+.25*vec3(cloudB,cloudA,cloudB);vec2 c=cells(q);
+     // Round pale centres that run together where the coat has whitened.
+     float disc=smoothstep(.62,.16,c.x+.10*cloudB)*smoothstep(.02,.30,c.y-c.x);
+     float where=smoothstep(.70,1.05,R.y)*(1.-smoothstep(.45,1.0,R.x))*(.40+.60*smoothstep(.35,-.55,R.x))*(.75+.5*cloudA);
      float leg=smoothstep(1.02,.55,R.y);
-     dye*=mix(1.12,.40,net*where*(.72+.5*cloudA));
-     dye=mix(dye,vec3(.12,.115,.118),leg*.62);
+     dye*=mix(1.06,.56+.62*disc,clamp(where,0.,1.)*.80);
+     dye=mix(dye,vec3(.12,.115,.118)*(1.+.8*cloudA),leg*.62);
      dye*=1.+.35*tone;
     }
     dye=mix(dye,darkTone*(1.+.5*cloudA),dark);
@@ -173,7 +174,7 @@ export function hide(mount:number,low:boolean){
     material.anisotropy*=furry;
     material.alphaT=mix(pow2(material.roughness),1.,pow2(material.anisotropy));
     material.specularColor*=mix(.85,1.25*reachOf.z,furry)*(1.-.35*hideWhite);
-    material.sheenColor*=furry*(1.-.6*hideSweat)*(.4+.6*hideAO);
+    material.sheenColor*=clamp(dot(hideDye,vec3(.3,.6,.1))/max(.004,dot(coatTone,vec3(.3,.6,.1))),.08,1.3)*furry*(1.-.6*hideSweat)*(.4+.6*hideAO);
     vec3 strandT=normalize(tbn[0]-normal*dot(tbn[0],normal));
     float returnWeight=furry*reachOf.z*(.55+.45*hideAO)*(1.-.5*hideWhite);
    `).replace('#include <lights_physical_pars_fragment>',`

@@ -115,7 +115,22 @@ function crochet(tone:T.Color,trimTone:T.Color){
  `,'','normal=bend(normal,-vViewPosition,at,(kn.xy*2.-1.)*1.5);')
 }
 export type Kit={team:string,number:number,cloth:T.Color,binding:T.Color,cord:T.Color,mode:number,mount:number,low:boolean,bonnet:boolean}
-const flags:Record<string,[string,string,string,boolean?]>={GRE:['#0d5eaf','#ffffff','#0d5eaf',true],GBR:['#012169','#ffffff','#c8102e'],ITA:['#009246','#ffffff','#ce2b37']}
+// Small embroidered flags, 60 by 40.
+function flag(c:CanvasRenderingContext2D,team:string){
+ const r=(k:string,x:number,y:number,w:number,h:number)=>{c.fillStyle=k;c.fillRect(x,y,w,h)}
+ c.save();c.beginPath();c.rect(0,0,60,40);c.clip()
+ if(team==='GRE'){
+  for(let i=0;i<9;i++)r(i%2?'#ffffff':'#0d5eaf',0,i*40/9,60,4.6)
+  r('#0d5eaf',0,0,22.2,22.2);r('#ffffff',8.9,0,4.4,22.2);r('#ffffff',0,8.9,22.2,4.4)
+ }else if(team==='GBR'){
+  r('#012169',0,0,60,40)
+  const line=(k:string,w:number,p:number[])=>{c.strokeStyle=k;c.lineWidth=w;c.beginPath();c.moveTo(p[0],p[1]);c.lineTo(p[2],p[3]);c.stroke()}
+  for(const p of [[0,0,60,40],[60,0,0,40]])line('#ffffff',8,p)
+  for(const p of [[0,0,60,40],[60,0,0,40]])line('#c8102e',2.8,p)
+  r('#ffffff',23.5,0,13,40);r('#ffffff',0,13.5,60,13);r('#c8102e',26,0,8,40);r('#c8102e',0,16,60,8)
+ }else if(team==='ITA'){r('#008c45',0,0,20,40);r('#f4f5f0',20,0,20,40);r('#cd212a',40,0,20,40)}
+ c.restore()
+}
 function padArt(k:Kit){
  return canvasTexture(k.low?512:1024,k.low?717:1434,c=>{
   const s=(k.low?512:1024)/1000;c.scale(s,s)
@@ -125,8 +140,7 @@ function padArt(k:Kit){
    c.save();c.translate(x,y)
    c.fillStyle='#f7f7f4';c.beginPath();c.roundRect(-62,-40,124,80,9);c.fill();c.lineWidth=2.5;c.strokeStyle='rgba(20,24,34,.85)';c.stroke()
    c.fillStyle='#14171f';c.font='bold 62px "Helvetica Neue",Arial,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(String(k.number),0,4)
-   const f=flags[k.team]
-   if(f){c.translate(0,-96);for(let i=0;i<3;i++){c.fillStyle=String(f[i]);if(f[3])c.fillRect(-30,-20+i*13.4,60,13.4);else c.fillRect(-30+20*i,-20,20,40)}}
+   c.translate(-30,-116);flag(c,k.team)
    c.restore()
   }
  })
