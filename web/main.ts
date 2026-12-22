@@ -1,3 +1,4 @@
+import {flag as paintFlag} from './tack'
 import {version as buildVersion} from '../package.json'
 import {challenge,paceSections,Pace,goldTime} from '../content/pace'
 import {builds,mounts,stops,coursesAt,visit} from '../content/circuit'
@@ -140,7 +141,7 @@ function previewArena(){
    const pose=new Run(wasm,course,horse,cfg.help,round?.fatigue||0)
    quality()
    view.reset()
-   view.land.board('0:00.00','0',pairs[horse].team+'   '+pairs[horse].bib+'   '+pairs[horse].name,'NEXT   1')
+   view.land.board('0:00.00','0',pairs[horse].team+'   '+pairs[horse].bib+'   '+pairs[horse].name+'   '+entryName(course,horse),'NEXT   1')
    if(cfg.cues&&pose.follow)view.land.guide?.(planned||pose.path,0)
    view.draw(pose.s,1/120,0,0,cfg.reduced,cfg.dist,cfg.fov)
    primed={course,horse}
@@ -211,6 +212,11 @@ let site=0,mount=0,track=3,sand=false,athensNight=false
 function challengeBest(c:Course,mount:number){
  const prefix=c.id+'m'+mount+'-'
  return Math.min(...Object.entries(disk.best).filter(([k,v])=>k.startsWith(prefix)&&v>0&&v<10000).map(([,v])=>v))
+}
+const prints=new Map<string,string>()
+function colours(team:string){
+ if(!prints.has(team)){const c=document.createElement('canvas');c.width=180;c.height=120;const x=c.getContext('2d')!;x.scale(3,3);paintFlag(x,team);prints.set(team,c.toDataURL())}
+ return prints.get(team)!
 }
 const entryName=(c:Course,h:number)=>c.circuit?mounts[c.circuit.mount][0]:pairs[h].horse
 function circuit(){
@@ -355,9 +361,11 @@ const replaySize=new ResizeObserver(([entry])=>{
 })
 const touch=[['left','◀'],['right','▶'],['down','−'],['up','+'],['jump','Effort']]
 function hudView(replay=false){
+ const p=pairs[horse]
  const buttons=challenge(course)?[...touch.slice(0,4),['long','Extend'],touch[4]]:touch
- const info=`<div class="hud" id="hud"><div class="topbar"><div class="block"><div><span class="tiny" id="clocktag">Time</span><strong id="clock"></strong></div><div><span class="tiny" id="faulttag">${run.judge?'Score':'Faults'}</span><strong id="fault"></strong></div></div><div class="block push"><div><span class="tiny" id="nextlabel"></span><strong id="next"></strong></div></div>${replay?'':only('pause','pause','Pause')}</div>
- <div id="note"></div><div class="under"><div class="block"><span class="tiny" id="speed"></span><strong id="pace"></strong><div id="pulse"><i id="beat"></i></div></div><div id="mini" class="mapbox push"><canvas id="radar" width="258" height="323" aria-label="Course map"></canvas></div></div><div id="cue"></div></div>`
+ const info=`<div class="hud" id="hud"><div class="topbar"><div class="bug"><b>${course.circuit?stops[course.circuit.site].city:'Athens 2004'}</b><span>${course.name}</span></div><div class="ahead push"><span class="tiny" id="nextlabel"></span><strong id="next"></strong></div>${replay?'':only('pause','pause','Pause')}</div>
+ <div id="note"></div><div class="under"><div class="lower"><div class="going"><strong id="pace"></strong><span class="tiny" id="speed"></span><div id="pulse"><i id="beat"></i></div></div>
+ <div class="strap"><img src="${colours(p.team)}" alt="" width="60" height="40"><span class="noc">${p.team}<small>${p.bib}</small></span><span class="who"><b>${p.name}</b><small>${entryName(course,horse)}</small></span><span class="pens" id="pens"><small id="faulttag">${run.judge?'Score':'Faults'}</small><b id="fault"></b></span><span class="time" id="timer"><small id="clocktag">Time</small><b id="clock"></b></span></div></div><div id="mini" class="mapbox push"><canvas id="radar" width="258" height="323" aria-label="Course map"></canvas></div></div><div id="cue"></div></div>`
  ui.innerHTML=(replay?`<div class="ride-ui"><div class="inline">${btn('back','Exit replay','link','back')}<span class="tiny">Replay &nbsp; / &nbsp; ${course.name}</span><span id="moment"></span><span class="push" id="replayclock"></span></div>
  <input id="seek" aria-label="Replay position" type="range" min="0" max="${run.rec.ticks}" value="0">
  <div class="inline">${only('prev','prev','Previous tick')}${only('play','pause','Play or pause')}${only('next','next','Next tick')}
@@ -382,7 +390,7 @@ function updateHud(){
  const g=course.g[s[25]<0?0:s[24]+(split&&(run.rec.wide||s[20]===s[24]+1)?1:0)]
  el('hud').hidden=!hud
  let fault=j?run.score.toFixed(1)+'%':String(+s[27].toFixed(1)),clock=time(courseTime)
- view.land.board(clock,fault,pairs[horse].team+'   '+pairs[horse].bib+'   '+pairs[horse].name,j?'MOVEMENT  '+Math.min(j.index+1,j.moves.length):s[29]===1?'FINISH':'NEXT   '+(g?label(g):'FINISH'))
+ view.land.board(clock,fault,pairs[horse].team+'   '+pairs[horse].bib+'   '+pairs[horse].name+'   '+entryName(course,horse),j?'MOVEMENT  '+Math.min(j.index+1,j.moves.length):s[29]===1?'FINISH':'NEXT   '+(g?label(g):'FINISH'))
  if(screen==='replay'){
   let at:RideEvent|undefined
   for(let i=run.rec.events.length-1;i>=0;i--){const e=run.rec.events[i];if(e.tick<=s[0]&&[3,4,5,6,7,8,9,12,14,15,16].includes(e.type)){at=e;break}}
@@ -415,6 +423,7 @@ function updateHud(){
  if(!hud)return
  el('clocktag').textContent=s[25]<0?'Before start':j?'Elapsed':(s[26]>s[31]?'Over ':'Time / ')+time(s[31]).slice(0,-3)
  el('clock').textContent=clock;el('fault').textContent=fault
+ el('pens').classList.toggle('hit',!j&&s[27]>0);el('timer').classList.toggle('late',!j&&s[31]>0&&s[26]>s[31])
  if(course.mode===2&&!run.replaying&&s[25]>=0&&!expert){
   const delta=Math.round(s[26]-progressAt(course,run.j)*s[31])
   el('clocktag').textContent=time(s[31]).slice(0,-3)+' · '+(delta===0?'On pace':Math.abs(delta)+' s '+(delta>0?'behind':'ahead'))

@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {face} from './led-wall'
 import {box,canvasTexture,mesh} from './mesh'
 import {cabinet} from './timing'
 import type {Course} from '../content/courses'
@@ -69,9 +70,9 @@ export function results(score:T.Group,course:Course){
   const title=time==='FINAL',intro=number==='MARKOPOULO'
   ctx.fillStyle=shade;ctx.fillRect(0,0,w,h)
   function line(text:string,x:number,y:number,size:number,max:number,color=lamp){
-   ctx.font='bold '+size+'px monospace'
+   ctx.font='700 '+size+'px '+face
    ctx.fillStyle=color
-   ctx.fillText(text.toUpperCase().replace(/ +/g,' '),x,y,max)
+   ctx.fillText(text.toUpperCase().split(/ {2,}/).slice(0,3).join(' '),x,y,max)
   }
   function figures(text:string,center:number,max:number){
    const width=(ch:string)=>ch==='.'||ch===':'?3:8

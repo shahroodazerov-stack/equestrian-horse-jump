@@ -4,6 +4,7 @@ import {photographed,lightVenue} from './daylit'
 import {fieldPrints} from './field-print'
 import {woodland} from './woodland'
 import {horizon} from './land'
+import {ledWall} from './led-wall'
 import {airlight,bridgeAir,floodAir} from './airlight'
 import {monitors} from './notice-board'
 import {hosts} from './loges'
@@ -583,20 +584,10 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:boolean){
  if(!relay)box(score,navy,0,9,0,17,.28,1.78)
  for(let side of [-1,1])box(score,metal,side*6.29,2,0,.45,5,.45)
  if(relay)return {indirect,seating,weather,board:results(score,c),relay}
- const board=sign(640,218,()=>{},false)
+ const {mat:board,draw:drawBoard}=ledWall(c)
  plane(score,board,16.45,5.61,0,6,.325)
  const displays=sc.getObjectByName('Ringside rooms')?.userData.displays
- if(displays)monitors(sc,displays,c,performanceMode,board as T.MeshBasicMaterial)
- let last=''
- const drawBoard=(time:string,fault:string,name:string,number:string)=>{
-  if(last===time+fault+name+number)return
-  const ctx=(board.map!.image as HTMLCanvasElement).getContext('2d')!
-  ctx.fillStyle='#10191f';ctx.fillRect(0,0,640,218)
-  ctx.fillStyle='#ffcf52';ctx.font='bold 34px monospace';ctx.fillText(name.toUpperCase(),22,52)
-  ctx.fillStyle='#f4f4ea';ctx.font='bold 58px monospace';ctx.fillText(time,22,132);ctx.fillText(fault,430,132)
-  ctx.font='bold 24px monospace';ctx.fillStyle='#89acd6';ctx.fillText((c.circuit?stop.city.toUpperCase()+' GP':'ATHENS  2004')+'    •    '+number,22,193)
-  board.map!.needsUpdate=true;last=time+fault+name+number
- }
+ if(displays)monitors(sc,displays,c,performanceMode,board)
  return {indirect,seating,weather,board:drawBoard,relay}
 }
 export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,skin?:Skins,enamel?:T.Material){

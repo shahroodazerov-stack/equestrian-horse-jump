@@ -1,0 +1,63 @@
+// The big screen beside the ring: a wall of full-colour LED cabinets fed
+// by the same graphics desk as the television picture.
+import * as T from 'three'
+import type {Course} from '../content/courses'
+import {stops} from '../content/circuit'
+import {canvasTexture} from './mesh'
+import {flag} from './tack'
+
+export const face="'Barlow Condensed','Arial Narrow',Arial,sans-serif"
+// Canvas text falls back in silence, so ask for the type before drawing.
+export const loadType=()=>typeof document==='undefined'||!document.fonts?Promise.resolve():Promise.all(['600','700'].map(w=>document.fonts.load(w+" 40px 'Barlow Condensed'",'Aa0'))).then(()=>{},()=>{})
+const hex=(n:number,k=1)=>'#'+new T.Color(n).multiplyScalar(k).getHexString()
+export function ledWall(c:Course){
+ const w=1280,h=436,stop=stops[c.circuit?.site??0]
+ const map=canvasTexture(w,h,()=>{}),ctx=(map.image as HTMLCanvasElement).getContext('2d')!
+ const mat=new T.MeshBasicMaterial({map,side:T.DoubleSide})
+ mat.onBeforeCompile=shader=>{
+  shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`
+   vec2 lamps=vMapUv*vec2(1280.,436.)*.5,cell=fract(lamps)-.5;
+   vec3 lit=texture2D(map,(floor(lamps)+.5)/(vec2(1280.,436.)*.5)).rgb;
+   // Separate diodes close to the wall. From the rail they run together.
+   float near_=1.-smoothstep(.22,.6,max(fwidth(lamps.x),fwidth(lamps.y)));
+   float diode=smoothstep(.46,.30,length(cell))*1.55;
+   vec2 tile=abs(fract(vMapUv*vec2(16.,5.5))-.5);
+   float seam=1.-.10*smoothstep(.493,.499,max(tile.x,tile.y));
+   // The black face still returns a little of the day.
+   diffuseColor.rgb*=mix(texture2D(map,vMapUv).rgb,lit*diode,near_)*seam*.94+.018;`)
+ }
+ mat.customProgramCacheKey=()=>'led-wall'
+ let last=''
+ const draw=(time:string,fault:string,name:string,number:string)=>{
+  const key=[time,fault,name,number].join('|')
+  if(last===key)return
+  last=key
+  const [team,bib,rider,horse]=name.split(/\s{2,}/),entry=/^[A-Z]{3}$/.test(team),final=time==='FINAL'
+  const back=ctx.createLinearGradient(0,0,w,h)
+  back.addColorStop(0,hex(stop.trim,.16));back.addColorStop(.55,'#05080f');back.addColorStop(1,hex(stop.trim,.34))
+  ctx.fillStyle=back;ctx.fillRect(0,0,w,h)
+  // One broad slanted band, the way sports graphics carry the house colour.
+  ctx.fillStyle=hex(stop.trim,.9);ctx.beginPath();ctx.moveTo(0,358);ctx.lineTo(w,358);ctx.lineTo(w,h);ctx.lineTo(0,h);ctx.fill()
+  ctx.fillStyle=hex(stop.gold);ctx.fillRect(0,352,w,6)
+  const text=(s:string,x:number,y:number,size:number,colour:string,align:CanvasTextAlign='left',max=1200,weight=700)=>{
+   ctx.font=weight+' '+size+'px '+face;ctx.textAlign=align;ctx.fillStyle=colour;ctx.fillText(s,x,y,max)
+   return Math.min(max,ctx.measureText(s).width)
+  }
+  text((c.circuit?stop.city:'Athens 2004').toUpperCase()+'  GRAND PRIX',44,412,48,'#ffffff','left',760)
+  text(number.replace(/\s+/g,' ').toUpperCase(),w-44,412,48,'#ffffff','right',420)
+  if(!entry){text(name.replace(/\s+/g,' ').toUpperCase(),w/2,220,150,'#ffffff','center',1180);map.needsUpdate=true;return}
+  ctx.save();ctx.translate(44,40);ctx.scale(1.86,1.86);flag(ctx,team);ctx.restore()
+  const after=176+text(team,176,104,76,'#ffffff')+26;if(rider)text(bib,after,104,76,hex(stop.gold))
+  const who=rider??bib
+  text(who.toUpperCase(),44,212,104,'#ffffff','left',560)
+  if(horse)text(horse.toUpperCase(),44,300,70,'#b9c6d8','left',560,600)
+  const faulty=!final&&parseFloat(fault)>0&&!fault.includes('%')
+  ctx.fillStyle=faulty?'#c4161c':'#ffffff1c';ctx.fillRect(1046,40,190,272)
+  text(final?'PLACE':fault.includes('%')?'SCORE':'FAULTS',1141,92,42,faulty?'#ffffff':'#b9c6d8','center',176)
+  text(fault,1141,252,fault.length>3?92:166,'#ffffff','center',176)
+  text(final?'RESULT':'TIME',1010,92,42,'#b9c6d8','right')
+  text(time,1010,252,final?130:172,'#ffffff','right',fault?370:560)
+  map.needsUpdate=true
+ }
+ return {mat,draw}
+}
