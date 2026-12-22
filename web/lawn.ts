@@ -62,7 +62,7 @@ export function meadow(sc:T.Scene,c:Course,room:(x:number,v:number)=>number,reco
    float rich=soft(at*.09)*.5+soft(at*.41)*.3+soft(at*1.9)*.2;
    tall=smoothstep(.12,.9,clear)*(.34+1.15*smoothstep(.3,.75,rich));
    float ripe=smoothstep(.35,.7,soft(at*.13+9.)*.6+soft(at*.8)*.4);
-   lawnBase=mix(vec3(.080,.112,.030),vec3(.270,.222,.128),ripe*.8);
+   lawnBase=mix(vec3(.105,.140,.040),vec3(.290,.240,.140),ripe*.8);
   `},records,low,sun)
 }
 function blades(sc:T.Scene,site:Site,records:Impression[],low:boolean,sun:T.Vector3):Lawn|undefined{

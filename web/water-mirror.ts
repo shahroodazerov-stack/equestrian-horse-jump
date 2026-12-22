@@ -101,7 +101,7 @@ export function waterMirror(sc:T.Scene,key:T.DirectionalLight,actor:T.Group,ride
     const offset=plane?y/Math.max(.23,e.y+y):0
     const u=x+nx*sway+dx*offset,v=z+nz*sway+dz*offset
     uv.setXY(i,.5+u/width,.5+v/height)
-    if(plane)colour.setXYZW(i,.79,.9,.84,weight*fade*color.getW(i))
+    if(plane)colour.setXYZW(i,.86,.88,.82,weight*fade*Math.max(0,color.getW(i)-.55)*2.2)
     else colour.setXYZW(i,.74,.91,1,weight)
    }
    uv.needsUpdate=colour.needsUpdate=true

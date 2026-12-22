@@ -67,9 +67,10 @@ export function fieldPath(c:Course,r=rand(111)){
    const [x,y]=c.route[i],a=c.route[Math.max(0,i-1)],b=c.route[Math.min(c.route.length-1,i+1)],length=len(a,b)
    const {shade,width}=wear(c.route[i])
    if(i)walked+=len(a,c.route[i])
+   const worn=clip(i/7)*clip((c.route.length-1-i)/7)
    for(let s of [-1,-.69,.69,1]){
     let w=s*(width+.18*r()),u=x+w*(b[1]-a[1])/length,v=y-w*(b[0]-a[0])/length
-    pos.push(u,terrain(u,v)+.044,-v);uv.push((s+1)/2,walked/7);tones.push(shade,shade,shade,Math.abs(s)>.7?.0:.72+r()*.16)
+    pos.push(u,terrain(u,v)+.044,-v);uv.push((s+1)/2,walked/7);tones.push(shade,shade,shade,Math.abs(s)>.7?.0:(.72+r()*.16)*worn)
    }
    let j=4*i
    if(i)for(let a=j;a<j+3;a++)idx.push(a-4,a-3,a,a,a-3,a+1)

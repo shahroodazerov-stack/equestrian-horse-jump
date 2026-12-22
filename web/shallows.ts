@@ -1,57 +1,7 @@
 import * as T from 'three'
-import {terrain,type Gate} from '../content/courses'
-import {mesh,rand} from './mesh'
+import {mesh} from './mesh'
+import {terrain} from '../content/courses'
 const {PI,sin,cos}=Math
-
-// Each bank grows from several sheltered pockets. Keep the inside four
-// metres either side of the track free even on the widest bank.
-export function shore(local:T.Group,g:Gate,low=false){
- const r=rand(1037*g.num),xyz:number[]=[],rgb:number[]=[],indices:number[]=[]
- const at=(x:number,z:number)=>terrain(g.p[0]+x*g.d[1]-z*g.d[0],g.p[1]-x*g.d[0]-z*g.d[1])-local.position.y
- const colour=new T.Color()
- function vertex(x:number,y:number,z:number,f:number){
-  xyz.push(x,y,z);rgb.push(colour.r*f,colour.g*f,colour.b*f)
- }
- for(const side of [-1,1]){
-  for(let patch=0;patch<8;patch++){
-   const cx=side*(5.35+r()*.72),cz=-.58-patch*1.78-r()*.57
-   const spread=.31+r()*.72,vigour=.48+.68*r()
-   for(let j=0;j<(low?14:23);j++){
-    const x=cx+side*(r()-.42)*spread,z=cz+(r()-.5)*spread*2.12,y=at(x,z)-.043
-    if(j<7){
-     const radius=.061+.184*r(),length=.69+r()*1.27,start=xyz.length/3,angle=r()*6.28
-     colour.set([0x736953,0x676759,0xc1af8a,0x827a65][j%4])
-     for(let i=0;i<7;i++){
-      const a=angle+2*PI*i/7,u=radius*(.67+r()*.58)*cos(a),v=length*radius*sin(a)
-      vertex(x+u,y,z+v,.47)
-      vertex(x+u*.63,y+radius*(.53+.3*r()),z+v*.62,.81+.32*r())
-      const k=start+2*i,l=start+2*((i+1)%7)
-      indices.push(k,l,k+1,l,l+1,k+1,k+1,l+1,start+14)
-     }
-     vertex(x+.14*radius,y+radius*.84,z+.06*radius,1.21)
-    }else{
-     const h=vigour*(.27+r()*.54)
-     for(let k=0;k<(low?5:9);k++){
-      const start=xyz.length/3,a=r()*6.28,dx=sin(a),dz=cos(a),bend=.078+r()*.39
-      const height=h*(.68+.41*r()),breadth=.009+.014*r()
-      colour.set([0x99a25b,0x76883a,0x7c863a,0xc6af66,0xa5a04f][Math.floor(r()*5)])
-      for(let i=0;i<4;i++){
-       const t=i/3,lean=bend*t**1.69,w=breadth*(1-.991*t**2.3)
-       for(const s of [-1,1])vertex(x+lean*dx+s*w*dz+t*t*.099,y+height*t*(1.49-.49*t*t),z+lean*dz-s*w*dx-t*t*.044,.26+.95*t)
-       const m=start+2*i
-       if(i)indices.push(m-2,m-1,m,m,m-1,m+1)
-      }
-     }
-    }
-   }
-  }
- }
- const geo=new T.BufferGeometry()
- geo.setAttribute('position',new T.Float32BufferAttribute(xyz,3))
- geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3));geo.setIndex(indices)
- const bank=mesh(local,geo,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}))
- bank.name='Limestone and sedges';bank.castShadow=false
-}
 
 // Successive arcs open out from each real contact. The outer wave is
 // displaced along the local terrain, not attached to the airborne hoof.

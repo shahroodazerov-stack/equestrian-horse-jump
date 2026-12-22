@@ -35,7 +35,7 @@ export function hairMaterial(o:Options){
  m.onBeforeCompile=shader=>{
   Object.assign(shader.uniforms,{strandMap:{value:strandMap()},rootTone:{value:o.root},tipTone:{value:o.tip},coverAt:{value:o.cover??.44},gloss0:{value:o.gloss??1}})
   if(o.sway)shader.uniforms.sway=o.sway
-  shader.vertexShader=`varying vec2 lockAt;varying vec4 lockOf;\n${o.own?'attribute vec2 uv1;':'attribute vec4 color;'}\n${o.sway?'uniform vec4 sway;':''}\n`+shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+  shader.vertexShader=`varying vec2 lockAt;varying vec4 lockOf;\n${o.own?'attribute vec2 uv1;':'attribute vec4 color;'}\n${o.sway?'uniform vec4 sway;':''}\n`+shader.vertexShader.replace('#include <shadowmap_vertex>',T.ShaderChunk.shadowmap_vertex.replace(/directionalLightShadow\.shadowNormalBias/g,'(directionalLightShadow.shadowNormalBias+.055)')).replace('#include <begin_vertex>',`#include <begin_vertex>
    ${o.own?'lockAt=uv1;lockOf=vec4(.5,uv1.y,1.,0.);':'lockAt=uv;lockOf=color;'}
    ${o.sway?`{
     // Neighbouring locks lift together, the ends a little later than the roots.

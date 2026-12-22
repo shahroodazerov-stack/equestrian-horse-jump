@@ -27,10 +27,11 @@ export function tread(fore:boolean,low:boolean){
   const norm=127/Math.hypot(dx,dv,1)
   normals.set([128+dx*norm,128+dv*norm,128+norm,255],4*k)
   const recess=clip(-depth[k]*78),dust=clip(depth[k]*150)
-  const shade=.88+.24*r()
-  const alpha=.82*clip(Math.abs(depth[k])*161)+.16*clip(Math.hypot(dx,dv)*1.6)
-  ink.set([Math.min(255,(157-61*recess+59*dust)*shade),(111-47*recess+63*dust)*shade,
-   (66-26*recess+49*dust)*shade,255*alpha],4*k)
+  const shade=.80+.36*r()
+  // Packed earth only darkens where it is pressed. The rim is loose dust.
+  const alpha=.62*clip(-depth[k]*150)+.26*clip(depth[k]*161)+.12*clip(Math.hypot(dx,dv)*1.6)
+  ink.set([(150-46*recess+34*dust)*shade,(126-41*recess+31*dust)*shade,
+   (96-34*recess+27*dust)*shade,255*alpha],4*k)
  }
  const texture=(data:Uint8Array)=>{
   const map=new T.DataTexture(data,n,n)

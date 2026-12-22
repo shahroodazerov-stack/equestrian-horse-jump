@@ -3,8 +3,9 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 
 // Beds, ferns and planters built from photographs of real plants. Every kind
 // is one instanced mesh near the camera and a lighter one further away.
-const kinds=['bed0','bed1','bed2','pot','urn','patch','brush'] as const
 export type Kind=typeof kinds[number]
+const kinds=['bed0','bed1','bed2','pot','urn','patch','brush','tall','green'] as const
+const seasonal=(k:Kind)=>k==='brush'||k==='tall'||k==='green'
 type Sown={kind:Kind,at:T.Matrix4,x:number,z:number,main:T.Color,other:T.Color}
 const shapes=new Map<string,T.BufferGeometry>()
 let sheet:T.Texture|undefined,wild:T.Texture|undefined,waiting:Promise<void>|undefined
@@ -105,8 +106,8 @@ export function flora(sc:T.Scene,low:boolean,wind:boolean){
    const g=shapes.get(kind+end)!.clone(),n=all.length
    const main=new T.InstancedBufferAttribute(new Float32Array(3*n),3),other=new T.InstancedBufferAttribute(new Float32Array(3*n),3)
    g.setAttribute('dyeMain',main);g.setAttribute('dyeOther',other)
-   if(kind==='brush')g.setAttribute('season',main)
-   const m=new T.InstancedMesh(g,kind==='brush'&&needles?needles:mat,n);m.count=0;m.name='Planting · '+kind+end;m.frustumCulled=false;m.castShadow=m.receiveShadow=true;m.customDepthMaterial=kind==='brush'?fine:cast
+   if(seasonal(kind))g.setAttribute('season',main)
+   const m=new T.InstancedMesh(g,seasonal(kind)&&needles?needles:mat,n);m.count=0;m.name='Planting · '+kind+end;m.frustumCulled=false;m.castShadow=m.receiveShadow=true;m.customDepthMaterial=seasonal(kind)?fine:cast
    sc.add(m);return {m,main,other}
   })
   return [{all,pair,near:new Uint8Array(all.length).fill(2),reach:kind.startsWith('bed')?1.2:kind==='patch'?.6:kind==='brush'?.8:.35}]

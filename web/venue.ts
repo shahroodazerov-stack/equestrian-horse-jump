@@ -63,7 +63,8 @@ import {marquee} from './marquee'
 import {enclosure,perimeter,courtFlags} from './perimeter'
 import {sections,chair} from './batches'
 import {drySoil,fieldPath} from './dryfield'
-import {countryJump,skins,markerRise,type Skins} from './country-fence'
+import {pondWater} from './pond'
+import {countryJump,skins,shore,type Skins} from './country-fence'
 import {water,wet,polePose,fall} from './impacts'
 export {water,wet} from './impacts'
 import {courtSurface,Impression} from './footing'
@@ -73,7 +74,7 @@ import {clippings} from './clippings'
 import {borders} from './borders'
 import {lane} from './lane'
 import {terraces,Bay,Patron} from './terrace'
-import {shore,wakes} from './shallows'
+import {wakes} from './shallows'
 import {fordLight,shimmer} from './ford'
 import {fieldTrees,groves} from './groves'
 import {fieldAudience,audience} from './banks'
@@ -608,7 +609,7 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,skin?:Ski
  const parts:T.Group[]=[]
  for(let side of [-1,1]){
   let x=(w+.14)*side,y=design==='aqueduct'?h+.095:k?Math.max(1.55,h+.44):2.08
-  rod(p,white,V(x,0,0),V(x,y+.29,0),.032)
+  if(c.mode!==2||!k)rod(p,white,V(x,0,0),V(x,y+.29,0),.032)
   if(!k||(c.mode!==2&&k===1))marker(p,x,y,side)
   else if(k<3){
    let flag=new T.BufferGeometry(),f=side===1?.405:.335
@@ -623,17 +624,22 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,skin?:Ski
   }
   if(k!==1){
    if(c.mode===2){
-    const h0=field(c,g.p[0]+x*g.d[1],-v+x*g.d[0])-local.position.y
-    box(p,g.alt?0xa06b21:0x264268,x,.35+h0*.5,0,.163,.92-h0,.147)
-    box(p,side>0?red:white,x,1.13,0,.095,.3,.095)
-    if(g.alt)box(p,0xffbd31,x,1.397,0,.132,.187,.132)
-    box(p,side>0?red:white,x,.802,0,.17,.16,.152)
+    const h0=field(c,g.p[0]+x*g.d[1],-v+x*g.d[0])-local.position.y,at=(y:number)=>V(x,h0*Math.max(0,1-y)+y,0)
+    // A plastic pole clipped to a driven stake, ringed for the longer way round.
+    rod(p,0x5b5148,at(-.12),at(.62),.034,.032,8);rod(p,white,at(.42),at(1.98),.021,.021,10)
+    rod(p,0x23262a,at(.44),at(.48),.039,.039,10);rod(p,0x23262a,at(.55),at(.59),.039,.039,10)
+    rod(p,side>0?red:white,at(1.36),at(1.52),.024,.024,10);if(g.alt)rod(p,0x15181b,at(1.2),at(1.30),.024,.024,10)
+    if(side>0){
+     const u=x+.34,ground=field(c,g.p[0]+u*g.d[1],-v+u*g.d[0])-local.position.y,centre=ground+.60
+     box(p,0x6a5a48,u,ground+.26,.105,.055,.72,.045)
+     box(p,g.alt?0x14181c:navy,u,centre,.135,.47,.47,.018)
+     plaque(local,label(g).replace(' • wide',' +'),u,centre,.151,.43)
+    }
+    continue
    }
    box(p,white,x,.445,0,.1,.89,.1)
    if(side>0){
-    const centre=c.mode===2?.63+markerRise(g):.6
-    if(c.mode===2)box(p,g.alt?gold:navy,x+.26,centre,.115,.726,.614,.031)
-    plaque(local,label(g).replace(' • wide',' +'),x+.26,centre,c.mode===2?.154:.1,.56)
+    plaque(local,label(g),x+.26,.6,.1,.56)
    }
    continue
   }
@@ -707,19 +713,18 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,skin?:Ski
  let wind:ReturnType<typeof shimmer>|undefined
  let pool:ReturnType<typeof surface>|undefined,ford:T.MeshStandardMaterial|undefined
  if(k===2||water(g,c)){
+  const still=k===2?undefined:pondWater()
   let l=water(g,c)?14:g.l,width=g.w+(water(g,c)?6:0)
-   let pond=mesh(local,new T.PlaneGeometry(width,l,k===2?(low?32:60):low?32:52,k===2?(low?24:46):low?46:72),new T.MeshStandardMaterial({color:0x368d99,transparent:true,opacity:.83,roughness:.18,metalness:.18,side:T.DoubleSide}))
+   let pond=mesh(local,new T.PlaneGeometry(width,l,k===2?(low?32:60):low?32:52,k===2?(low?24:46):low?46:72),still?.material??new T.MeshStandardMaterial({color:0x368d99,transparent:true,opacity:.83,roughness:.18,metalness:.18,side:T.DoubleSide}))
    pond.geometry.rotateX(-pi/2);pond.position.z=-l*.5
    let pos=pond.geometry.getAttribute('position')
    const shades=[]
-   const ripple=k===2?caustics():canvasTexture(256,256,ctx=>{
-    const rnd=rand(67);ctx.fillStyle='#729b9b';ctx.fillRect(0,0,256,256)
-    for(let j=0;j<2400;j++){ctx.fillStyle=rnd()<.5?'#cbf7fe28':'#163a511e';ctx.fillRect(rnd()*256,rnd()*256,rnd()*17+2,rnd()*.95+.45)}
-   })
-   ripple.wrapS=ripple.wrapT=T.RepeatWrapping;if(k!==2)ripple.repeat.set(2,3)
    const waterMat=pond.material as T.MeshStandardMaterial
-   waterMat.map=waterMat.bumpMap=ripple;waterMat.color.setHex(0xd0ffff);waterMat.bumpScale=.031;waterMat.vertexColors=true;waterMat.roughness=.32
-   if(k!==2){pond.castShadow=false;pond.renderOrder=2;waterMat.depthWrite=false;waterMat.roughness=.23}
+   if(still){pond.castShadow=false;pond.renderOrder=2}
+   else{
+    const ripple=caustics();ripple.wrapS=ripple.wrapT=T.RepeatWrapping
+    waterMat.map=waterMat.bumpMap=ripple;waterMat.color.setHex(0xd0ffff);waterMat.vertexColors=true
+   }
    for(let j=0;j<pos.count;j++){
     let a=pos.getX(j),b=pos.getZ(j)-l*.5
     let u=Math.abs(a)/(width/2),vEdge=Math.abs(b+l*.5)/(l*.5)
@@ -742,14 +747,13 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,skin?:Ski
    }
    pond.geometry.setAttribute('color',new T.Float32BufferAttribute(shades,4))
    pond.geometry.computeVertexNormals()
-   if(k!==2){
-    shore(local,g,low)
+   if(still){
+    shore(local,g,low,skin??=skins())
     pond.name='Crossing '+g.num
     pond.userData.crossing=true
-    wind=shimmer(pond.geometry)
+    const swell=shimmer(pond.geometry)
+    wind=tick=>{swell(tick);still.set(tick)}
     ford=waterMat
-    ford.roughness=.079;ford.bumpScale=.014;ford.metalness=.19
-    ford.color.setHex(0x87ae94);ford.envMapIntensity=1.17
    }
    else{
     pond.name='Open water'

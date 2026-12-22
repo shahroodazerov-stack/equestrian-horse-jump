@@ -197,6 +197,11 @@ export function photographField(mat:T.MeshStandardMaterial|T.MeshLambertMaterial
    groundSlope=mix(dn.xy,gn.xy,grow)*2.-1.;
    groundCavity=mix(dn.z,gn.z,grow);
    diffuseColor.rgb*=.55+.5*groundCavity;
+   // From afar the tufts merge into mottled drifts with their own shade.
+   float away=smoothstep(22.,60.,length(vViewPosition));
+   float tufts=groundNoise(q*1.15)*.45+groundNoise(q*.47+3.7)*.35+groundNoise(q*3.3)*.2*(1.-smoothstep(60.,140.,length(vViewPosition)));
+   diffuseColor.rgb*=mix(1.,.58+.86*tufts,away*.8);
+   diffuseColor.rgb=mix(diffuseColor.rgb,dot(diffuseColor.rgb,vec3(.3,.6,.1))*vec3(1.16,1.0,.66),away*.45*smoothstep(.40,.72,groundNoise(q*.21+11.)));
    `}
   `).replace('#include <normal_fragment_maps>',`
    {

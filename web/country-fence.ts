@@ -36,7 +36,7 @@ export function skins():Skins{
     normal=normalize(tbn*vec3(slope,1.));
    `).replace('#include <aomap_fragment>',`
     float cavity=smoothstep(.02,.75,texture2D(normalMap,vNormalMapUv).z);
-    reflectedLight.directDiffuse*=mix(.55,1.,cavity);reflectedLight.indirectDiffuse*=mix(.30,1.,cavity);reflectedLight.indirectSpecular*=cavity;
+    reflectedLight.directDiffuse*=mix(.68,1.,cavity);reflectedLight.indirectDiffuse*=mix(.40,1.,cavity);reflectedLight.indirectSpecular*=cavity;
    `).replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.specularColor*=.6;')
    m.customProgramCacheKey=()=>'country-'+depth
   }
@@ -48,8 +48,6 @@ export function skins():Skins{
 export function groundAt(g:Gate,x:number,z:number){
  return terrain(g.p[0]+x*g.d[1]-z*g.d[0],g.p[1]-x*g.d[0]-z*g.d[1])-terrain(...g.p)
 }
-// The board on the numbered side may stand well uphill of the centre.
-export const markerRise=(g:Gate)=>Math.max(0,groundAt(g,g.w/2+.565,-g.l*.51))
 
 class Sheet{
  pos:number[]=[];uv:number[]=[];rgb:number[]=[];index:number[]=[]
@@ -75,6 +73,16 @@ const bump=(s:number,a:number,b:number)=>.5*sin(3.1*a+s)*cos(2.3*b-s*1.7)+.3*sin
 // What stands near the ground is stained by it.
 const soiled=(y:number)=>.62+.38*clip((y+.02)/.30)
 
+// A stone with its corners knocked off.
+function rock(at:(x:number,z:number)=>number,r:()=>number,low:boolean,s:Sheet,x:number,y:number,z:number,a:number,b:number,c:number,yaw:number,light:number,sharp=6){
+ const n=low?2:4,seed=r()*60,U=r(),V=r(),cy=cos(yaw),sy=sin(yaw),warm=1+.05*(r()-.35)
+ for(let side=0;side<6;side++)s.grid(n,n,(i,j)=>{
+  const p=2*i/n-1,q=2*j/n-1,sign=side%2?1:-1,axis=side>>1,v=axis===0?[sign,p*sign,q]:axis===1?[q,sign,p*sign]:[p*sign,q,sign]
+  const f=1/Math.pow(v.reduce((t,o)=>t+Math.pow(abs(o),sharp),0),1/sharp)*(1+.055*bump(seed,v[0]*1.3+v[2],v[1]*1.7-v[2]))
+  const X=v[0]*f*a,Y=v[1]*f*b,Z=v[2]*f*c,tu=axis===0?Z:X,tv=axis===1?Z:Y
+  return [x+X*cy-Z*sy,y+Y,z+X*sy+Z*cy,U+tu/.9,V+tv/.9,light*(.9+.1*v[1]*f)*soiled(y+Y-at(x,z)),warm]
+ })
+}
 export function countryJump(node:T.Group,g:Gate,low:boolean,skin:Skins){
  const {h,l,k}=g,w=g.w/2,r=rand(33179*g.num+g.alt*1709),at=(x:number,z:number)=>groundAt(g,x,z)
  const parts={bark:new Sheet,stone:new Sheet,timber:new Sheet,slab:new Sheet,ends:new Sheet,earth:new Sheet}
@@ -100,7 +108,7 @@ export function countryJump(node:T.Group,g:Gate,low:boolean,skin:Skins){
   }
  }
  // A squared beam with worn arrises. Grain runs along its length.
- function beam(x0:number,x1:number,y0:number,y1:number,z0:number,z1:number,light=1,lift=0){
+ function beam(x0:number,x1:number,y0:number,y1:number,z0:number,z1:number,light=1,lift=0,ends=1){
   const n=low?3:12,s=parts.timber,seed=r()*30,U=r(),V=r(),c=Math.min(.022,(y1-y0)*.14),turn=.006*(r()-.5)
   const ring=[[z1-c,y0],[z1,y0+c],[z1,y1-c],[z1-c,y1],[z0+c,y1],[z0,y1-c],[z0,y0+c],[z0+c,y0],[z1-c,y0]]
   let v=0
@@ -115,19 +123,9 @@ export function countryJump(node:T.Group,g:Gate,low:boolean,skin:Skins){
   }
   for(const [x,sign] of [[x0,-1],[x1,1]] as const){
    const o=parts.ends,pick=Math.floor(r()*4),cu=.25+.5*(pick%2),cv=.25+.5*(pick>>1),n0=o.pos.length/3,Y=lift*Number(sign>0),big=Math.max(z1-z0,y1-y0)
-   for(const [z,y] of ring.slice(0,8))o.point(x,y+Y,z,cu+.31*(z-(z0+z1)/2)/big,cv+.31*(y-(y0+y1)/2)/big,light*.72)
+   for(const [z,y] of ring.slice(0,8))o.point(x,y+Y,z,cu+.31*(z-(z0+z1)/2)/big,cv+.31*(y-(y0+y1)/2)/big,light*.72*ends)
    for(let j=1;j<7;j++)if(sign>0)o.index.push(n0,n0+j+1,n0+j);else o.index.push(n0,n0+j,n0+j+1)
   }
- }
- // A stone with its corners knocked off.
- function rock(s:Sheet,x:number,y:number,z:number,a:number,b:number,c:number,yaw:number,light:number,sharp=6){
-  const n=low?2:4,seed=r()*60,U=r(),V=r(),cy=cos(yaw),sy=sin(yaw),warm=1+.05*(r()-.35)
-  for(let side=0;side<6;side++)s.grid(n,n,(i,j)=>{
-   const p=2*i/n-1,q=2*j/n-1,sign=side%2?1:-1,axis=side>>1,v=axis===0?[sign,p*sign,q]:axis===1?[q,sign,p*sign]:[p*sign,q,sign]
-   const f=1/Math.pow(v.reduce((t,o)=>t+Math.pow(abs(o),sharp),0),1/sharp)*(1+.055*bump(seed,v[0]*1.3+v[2],v[1]*1.7-v[2]))
-   const X=v[0]*f*a,Y=v[1]*f*b,Z=v[2]*f*c,tu=axis===0?Z:X,tv=axis===1?Z:Y
-   return [x+X*cy-Z*sy,y+Y,z+X*sy+Z*cy,U+tu/.9,V+tv/.9,light*(.9+.1*v[1]*f)*soiled(y+Y-at(x,z)),warm]
-  })
  }
  const stones=k===3&&g.num%3===2,sleepers=(k===3&&g.num%3===1)||k===4&&g.num%2===1||k===5&&g.num%2===0
  if(k===6){
@@ -139,7 +137,7 @@ export function countryJump(node:T.Group,g:Gate,low:boolean,skin:Skins){
   })
   for(let i=0;i<(low?14:34);i++){
    const q=r()*r()*.42*(r()<.5?-1:1),x=(r()-.5)*(g.w-.3),z=-l*(.5+q),a=.03+.075*r()*r()
-   rock(parts.slab,x,at(x,z)-.30,z,a,a*.62,a*.8,r()*6,.5+.25*r(),3)
+   rock(at,r,low,parts.slab,x,at(x,z)-.30,z,a,a*.62,a*.8,r()*6,.5+.25*r(),3)
   }
   // Follow the slope in short lengths.
   const n=low?2:4
@@ -147,11 +145,11 @@ export function countryJump(node:T.Group,g:Gate,low:boolean,skin:Skins){
    const x0=-w+g.w*i/n,x1=-w+g.w*(i+1)/n
    for(const z of [.068,-l-.068]){
     const y=at(x0,z),rise=at(x1,z)-y,light=.86+.2*r()
-    beam(x0+.002,x1-.002,y-.15,y+.075,z-.066,z+.066,light,rise)
-    beam(x0+.002,x1-.002,y-.42,y-.155,z-.058,z+.058,light*.62,rise)
+    beam(x0-.01,x1+.01,y-.15,y+.075,z-.066,z+.066,light,rise,.3)
+    beam(x0-.01,x1+.01,y-.42,y-.145,z-.058,z+.058,light*.62,rise,.2)
    }
   }
-  for(const s of [-1,1])for(const [y0,y1,t] of [[-.42,-.15,.6],[-.145,.07,.9]])log(parts.timber,new T.Vector3(s*(w+.055),at(s*w,0)+(y0+y1)/2,.07),new T.Vector3(s*(w+.055),at(s*w,-l)+(y0+y1)/2,-l-.07),(y1-y0)*.42,0,1.05,t,.004)
+  for(const s of [-1,1])for(const [y0,y1,t] of [[-.43,-.13,.6],[-.16,.07,.9]])log(parts.timber,new T.Vector3(s*(w+.055),at(s*w,0)+(y0+y1)/2,.07),new T.Vector3(s*(w+.055),at(s*w,-l)+(y0+y1)/2,-l-.07),(y1-y0)*.5,0,1.05,t,.004,false)
  }else{
   const top=k===5?h-.30:h,low0=Math.min(at(-w,0),at(w,0),at(-w,-l),at(w,-l),0)-.10
   if(stones){
@@ -170,7 +168,7 @@ export function countryJump(node:T.Group,g:Gate,low:boolean,skin:Skins){
    wall(q=>[w,-l*q,1,0],low?2:7,l,.2);wall(q=>[-w,-l+l*q,-1,0],low?2:7,l,.7)
    for(let x=-w;x<w-.02;){
     let s=.26+.34*r();if(w-x-s<.2)s=w-x
-    rock(parts.slab,x+s/2,top-cope/2+.004*(r()-.5),-l/2,s/2-.004,cope/2+.006,l/2+.012-.02*r(),.02*(r()-.5),.72+.2*r(),9);x+=s
+    rock(at,r,low,parts.slab,x+s/2,top-cope/2+.004*(r()-.5),-l/2,s/2-.004,cope/2+.006,l/2+.012-.02*r(),.02*(r()-.5),.72+.2*r(),9);x+=s
    }
   }else if(sleepers){
    const n=Math.max(3,Math.round((top-low0)/.25)),s=(top-low0)/n
@@ -200,6 +198,22 @@ export function countryJump(node:T.Group,g:Gate,low:boolean,skin:Skins){
   const o=mesh(node,s.geometry(),skin[name]);o.name=['','','','Timber','Bank','Brush','Ditch'][k]+' '+g.num+(g.alt?' • outside':'')+' '+name
  }
  return pennants(node,g,low)
+}
+// Rushes and half-sunk stones along both sides of a crossing.
+export function shore(node:T.Group,g:Gate,low:boolean,skin:Skins){
+ const r=rand(1037*g.num),s=new Sheet,at=(x:number,z:number)=>groundAt(g,x,z)
+ for(const side of [-1,1])for(let patch=0;patch<9;patch++){
+  const x=side*(5.25+r()*.75),z=.2-patch*1.62-r()*.6
+  for(let j=0;j<(low?3:6);j++){
+   const a=.06+.17*r()*r()+.03,u=x+side*(r()-.4)*1.1,v=z+(r()-.5)*1.5
+   rock(at,r,low,s,u,at(u,v)+a*.16,v,a*1.15,a*.62,a*.85,r()*6,.55+.35*r(),3.2)
+  }
+  if(r()<.86)for(let j=0;j<4;j++){
+   const u=x+side*(.1+r()*.9),v=z+(r()-.5)*1.7,k=1.5+1.4*r()
+   sow(node,j?'tall':'green',new T.Vector3(u,at(u,v)-.03,v),r()*6.28,new T.Vector3(k*.8,k*1.15,k*.8),['white','white'],.7+.25*r())
+  }
+ }
+ mesh(node,s.geometry(),skin.slab).name='Stones by the water'
 }
 // Woven flags on both uprights, moving in the prevailing wind.
 function pennants(node:T.Group,g:Gate,low:boolean){
