@@ -4,27 +4,36 @@
 import * as T from 'three'
 import type {Course} from '../content/courses'
 import type {Plate,Rig} from './photo-sky'
+import {stops} from '../content/circuit'
 
 type View={low:number,high:number}
 // How hazy the day is, against a clear one with sixty kilometres of sight.
 const places=['athens','aachen','calgary','dublin','rome','','monaco','','','sussex'],murk=[1.5,2.3,.85,3.2,1.9,1,1.25,1,1,3]
 const land=new Map<string,[HTMLImageElement,HTMLImageElement,View]>()
 let pending:Promise<void>|undefined
+const picture=async(url:string)=>{const i=new Image();i.src=url;await i.decode();return i}
+let book:Record<string,View>|undefined
+async function one(name:string){
+ if(land.has(name)||!book?.[name])return
+ try{land.set(name,[await picture(`./land/${name}.webp`),await picture(`./land/${name}-form.webp`),book[name]])}catch{/* keep the drawn hills */}
+}
+// The horizon of a surveyed venue is fetched on the way there.
+export async function loadHorizon(name:string){
+ await loadLand();await one(name)
+ const newer=[...land.keys()].filter(k=>!places.includes(k));while(newer.length>2){const k=newer.shift()!;if(k!==name)land.delete(k)}
+}
 export function loadLand(){
  if(typeof Image==='undefined')return Promise.resolve()
  return pending??=(async()=>{
   try{
-   const book=await (await fetch('./land/land.json')).json() as Record<string,View>
-   const picture=async(url:string)=>{const i=new Image();i.src=url;await i.decode();return i}
-   await Promise.all(Object.entries(book).map(async([name,view])=>{
-    try{land.set(name,[await picture(`./land/${name}.webp`),await picture(`./land/${name}-form.webp`),view])}catch{/* keep the drawn hills */}
-   }))
+   book=await (await fetch('./land/land.json')).json() as Record<string,View>
+   await Promise.all(places.filter(Boolean).map(one))
   }catch{/* keep the drawn hills */}
  })()
 }
 const HALF=6112,PAD=16
 export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:boolean){
- const site=c.circuit?.site??0,found=land.get(places[site])
+ const site=c.circuit?.site??0,found=land.get(stops[site].place??places[site])
  if(!found)return false
  const [colour,form,{low:e0,high:e1}]=found,rad=Math.PI/180
  const texture=(img:HTMLImageElement,shrink:number)=>{
@@ -39,7 +48,7 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
  g.setAttribute('position',new T.Float32BufferAttribute(at,3));g.setIndex(index)
  const m=new T.ShaderMaterial({side:T.DoubleSide,transparent:true,depthWrite:false,fog:false,
   uniforms:{map:{value:map},slope:{value:slope},plate:{value:plate},azimuth:{value:p.azimuth},bias:{value:p.bias},gain:{value:rig.sky*1.25},span:{value:new T.Vector2(e0*rad,e1*rad)},
-   sun:{value:sun.clone().normalize()},key:{value:new T.Vector3(...rig.tint).multiplyScalar(rig.sun)},fill:{value:rig.sky},murk:{value:murk[site]}},
+   sun:{value:sun.clone().normalize()},key:{value:new T.Vector3(...rig.tint).multiplyScalar(rig.sun)},fill:{value:rig.sky},murk:{value:stops[site].murk??murk[site]}},
   vertexShader:'varying vec3 ray;void main(){ray=mat3(modelMatrix)*position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:`varying vec3 ray;uniform sampler2D map,slope,plate;uniform float azimuth,bias,gain,fill,murk;uniform vec2 span;uniform vec3 sun,key;
    vec3 decode(vec3 x){x=min(pow(x,vec3(2.2)),.9975);return x/(1.-x);}

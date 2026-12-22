@@ -24,11 +24,12 @@ try{
  await p.goto((process.env.BASE||'http://127.0.0.1:5173/')+'ride.html?graphics='+(gpu?'gpu':'gl'))
  await p.evaluate(async([rich,look,frames,pace,low])=>{
   const {gameView}=await import('/web/scene.ts'),{Run}=await import('/web/run.ts')
-  const {visit,tracks}=await import('/content/circuit.ts'),{schooling:source,dressage,xc,terrain}=await import('/content/courses.ts')
+  const {visit,tracks,stops}=await import('/content/circuit.ts'),{schooling:source,dressage,xc,terrain}=await import('/content/courses.ts')
   const {PerspectiveCamera}=await import('/tests/film-camera.ts')
   const {empty}=await import('/web/sim.ts')
   const {look:grade}=await import('/web/broadcast.ts')
   if(look){grade.contrast=look[0];grade.colour=look[1]}
+  const {travel}=await import('/web/travel.ts')
   const schooling=tracks.find(t=>t.id===source.id)
   const canvas=document.querySelector('canvas'),view=await gameView(canvas)
   const wasm=await WebAssembly.compile(await (await fetch('/ride.wasm')).arrayBuffer())
@@ -51,7 +52,9 @@ try{
    if(next!==key){
     run=site===10?court:site===11?(field??=new Run(wasm,xc,0,trace.help,0,0,trace)):ring===undefined?arena:(rings[ring]??=new Run(wasm,tracks[ring],0,1))
     // Bypass the software compaction so this matches a real GPU.
-    view.prepare(site===11?xc:site===10?test.c:visit(ring===undefined?schooling:tracks[ring],site,mount,night||site>=5,night),mount%3,low,rich&&!low,false)
+    const place=site===11?xc:site===10?test.c:visit(ring===undefined?schooling:tracks[ring],site>99?site-90:site,mount,site>99?stops[site-90].sand:night||site>=5,night)
+    await travel(place)
+    view.prepare(place,mount%3,low,rich&&!low,false)
     key=next
    }
    const t1=performance.now()

@@ -1,4 +1,5 @@
 import type {Course} from '../content/courses'
+import {like} from '../content/circuit'
 
 // Approximate excess path lengths in metres from the boards, nearest
 // occupied stand, roof or opposite terrace, and back wall. Effective
@@ -18,7 +19,7 @@ const rings=[
 export function acoustic(c:Course){
  const site=c.circuit?.site??0
  const enclosed=site===5||site===8
- const [a,b,d,e,wet,cut]=rings[site]
+ const [a,b,d,e,wet,cut]=rings[like(site)]
  const gain=c.mode===2?.042:c.mode===1?.48:wet
  const paths=[a,b,d,e]
  const early=enclosed?[.142,.127,.098,.069]:[.101,.079,.049,.029]

@@ -202,6 +202,48 @@ def cypress(k):
     return t
 
 
+def fronds():
+    """The crown and the stem of the garden date palm, from palm.py."""
+    import struct
+    root = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'public', 'flora'); b = open(root + '/palm.glb', 'rb').read(); n = struct.unpack('<I', b[12:16])[0]; g = json.loads(b[20:20 + n]); a = g['meshes'][0]['primitives'][0]; im = np.asarray(Image.open(root + '/palm.webp').convert('RGBA'), 'f4') / 255; tex = np.dstack([lin(im[..., :3]), im[..., 3]]).astype('f4')
+    def take(i):
+        q = g['accessors'][i]; w = g['bufferViews'][q['bufferView']]; t = {5126: '<f4', 5125: '<u4', 5123: '<u2', 5120: 'i1', 5121: 'u1'}[q['componentType']]; k = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4}[q['type']]; z = np.dtype(t).itemsize; o = 28 + n + w.get('byteOffset', 0) + q.get('byteOffset', 0); step = w.get('byteStride', k * z); raw = np.frombuffer(b, 'u1', step * (q['count'] - 1) + k * z, o)
+        return raw[np.arange(q['count'])[:, None] * step + np.arange(k * z)].copy().view(t).reshape(-1, k)
+    v = take(a['attributes']['POSITION']).astype('f4'); f = take(a['indices']).reshape(-1, 3).astype('i4'); far = np.hypot(v[:, 0], v[:, 2])[f].max(1); y = v[:, 1][f].max(1); crown = (far > .42) | (y > 4.4); uv = take(a['attributes']['TEXCOORD_0']).astype('f4') / 65535; nrm = take(a['attributes']['NORMAL']).astype('f4') / 127
+    return [dict(v=v, n=nrm, uv=uv, f=f[k], tex=tex, leaf=l) for k, l in ((crown, True), (~crown, False))]
+
+
+def palm(k):
+    """A coconut palm leaning to the light, a straight cabbage palm and a full date palm."""
+    crown, stem = fronds(); t = Tree(); r = rng(140 + k)
+    if k == 2: return t.add([crown, stem], tint=(.92, 1, .9))
+    H = [9.6, 7.4][k]; lean = np.array([[1.5, 0, .5], [.12, 0, -.1]][k]); bark_ = stem['tex'][..., :3].reshape(-1, 3); grey = np.ones((256, 64, 4), 'f4'); rings = .8 + .2 * np.sin(np.arange(256) / 256 * 2 * np.pi * 14)[:, None] + r.normal(size=(256, 64)) * .05; grey[..., :3] = np.array([[.27, .235, .19], [.25, .21, .165]][k]) * rings[..., None]
+    t.limb(curve([0, -.3, 0], lean + [0, H, 0], -lean * .22, 18), np.interp(np.linspace(0, 1, 18), [0, .06, .2, 1], [[.30, .21, .155, .115], [.27, .23, .2, .17]][k]), grey, 12, 2.4)
+    size = [.92, .78][k]
+    for i in range(2): t.add([crown], lean + [0, H - 4.62 * size + .05 - .28 * i, 0], size * (1 - .06 * i), turn(1.1 * i + k), np.array([[.84, 1.02, .80], [.80, .92, .78]][k]) * (1 - .1 * i))
+    return t
+
+
+def gum(k):
+    """Eucalyptus: pale, smooth limbs with open, drooping olive-grey leaves."""
+    r = rng(170 + k); t = Tree(); frame = Scan('jacaranda_tree')['']; size, squash = [(.78, (.80, 1.42, .80)), (.70, (1.0, 1.22, .95))][k]; pale = [dict(p, tex=np.dstack([np.clip(p['tex'][..., :3].mean(2, keepdims=True) * 2.6 * np.array([1.06, 1, .88]), 0, .72), p['tex'][..., 3:]]).astype('f4')) for p in frame if not p['leaf']]; t.add(pale, size=size, squash=squash)
+    twigs = max(pale, key=lambda p: len(p['f']))['v'] * size * np.array(squash); twigs = twigs[twigs[:, 1] > 5.4]; at = [twigs[r.integers(len(twigs))]]
+    while len(at) < 40: c = twigs[r.integers(len(twigs), size=60)]; at.append(c[np.linalg.norm(c[:, None] - np.array(at)[None], axis=2).min(1).argmax()])
+    leafy = [[p for p in Scan(n)[''] if p['leaf']] for n in ('island_tree_01', 'island_tree_02')]
+    for i, c in enumerate(at): t.add(leafy[i % 2], c - [0, 1.7, 0], .50 + .22 * r.random(), turn(r.random() * 6.28, (r.random() - .5) * .9, (r.random() - .5) * .9), np.array([.88, .86, 1.22]) * (.85 + .3 * r.random()), squash=(.9, 1.1, .9))
+    return t
+
+
+def birch(k):
+    """A slender crown on a white stem."""
+    r = rng(190 + k); t = Tree(); white = np.ones((256, 128, 4), 'f4'); n = r.random((256, 1)) < .10; marks = np.where(n & (r.random((256, 128)) < .6), .07, .56 + .06 * r.normal(size=(256, 128))); white[..., :3] = np.clip(marks, .03, .75)[..., None] * [1, .98, .93]; H = 12.5
+    t.limb(curve([0, -.3, 0], [.4, H, .2], [.25, 0, -.2], 18), np.interp(np.linspace(0, 1, 18), [0, .1, 1], [.17, .13, .02]), white, 10, 1.4); leafy = [[p for p in Scan(m)[''] if p['leaf']] for m in ('island_tree_01', 'island_tree_02')]
+    for i in range(46):
+        q = (i + .5) / 46; y = 2.6 + 9.6 * q; d = 2.5 * np.interp(q, [0, .25, .6, 1], [.55, 1, .75, .12]) * (.45 + .6 * r.random()); a = i * 2.39996; at = np.array([np.cos(a) * d, y, np.sin(a) * d]); t.limb(curve([.3 * q, y - .9, .1], at, [0, .25, 0]), np.linspace(.035, .008, 9), white * [.5, .45, .42, 1], 5, 1.)
+        t.add(leafy[i % 2], at - [0, 1.35, 0], .36 + .16 * r.random(), turn(r.random() * 6.28, (r.random() - .5) * .8, (r.random() - .5) * .8), np.array([.86, 1.0, .72]) * (.88 + .24 * r.random()), squash=(.9, 1.15, .9))
+    return t
+
+
 def whole(name, key='', tint=(1, 1, 1)): return Tree().add(Scan(name)[key], tint=tint)
 
 
@@ -209,7 +251,8 @@ SPECIMENS = {
     'olive0': lambda: olive(0), 'olive1': lambda: olive(1), 'leaf0': lambda: whole('jacaranda_tree', tint=(.80, .92, .80)), 'leaf1': lambda: crowned(0), 'leaf2': lambda: crowned(1),
     'stone0': lambda: stone(0), 'stone1': lambda: stone(1), 'cypress0': lambda: cypress(0), 'cypress1': lambda: cypress(1),
     'fir0': lambda: whole('fir_tree_01', 'a', (.85, .95, .85)).centre(), 'fir1': lambda: whole('fir_tree_01', 'b', (.85, .95, .85)).centre(), 'pine0': lambda: whole('pine_tree_01', 'a').centre(),
-    'bush0': lambda: whole('didelta_spinosa', 'large', (.55, .72, .7)).centre(), 'bush1': lambda: whole('searsia_lucida', 'a').centre(), 'bush2': lambda: whole('searsia_burchellii', 'medium').centre(), 'small0': lambda: whole('tree_small_02')}
+    'bush0': lambda: whole('didelta_spinosa', 'large', (.55, .72, .7)).centre(), 'bush1': lambda: whole('searsia_lucida', 'a').centre(), 'bush2': lambda: whole('searsia_burchellii', 'medium').centre(), 'small0': lambda: whole('tree_small_02'),
+    'palm0': lambda: palm(0), 'palm1': lambda: palm(1), 'palm2': lambda: palm(2), 'gum0': lambda: gum(0), 'gum1': lambda: gum(1), 'birch0': lambda: birch(0)}
 SIDES = 6
 WIDE, TALL = 512, 512
 

@@ -1,6 +1,10 @@
+import {stops} from '../content/circuit'
+import {surveyed} from '../content/grounds'
 import {clip,V} from './mesh'
 
 export function daylightAxis(site:number,dress=false){
+ const place=!dress&&stops[site]?.place
+ if(place){const [x,y,z]=surveyed(place).sun;return V(44*x,44*y,44*z)}
  return V([19,-14,26,-8,-27,12,21,0,0,-24][site],
   dress?21:[31,39,16,24,11,32,28,0,0,14][site],[-16,12,9,19,-9,-14,19,0,0,14][site])
 }

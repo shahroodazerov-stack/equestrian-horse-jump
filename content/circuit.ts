@@ -2,9 +2,11 @@ import {challenges} from './challenge'
 import {finals} from './masters'
 import {tour} from './tour'
 import {Course,ring,schooling} from './courses'
+import {grounds,type Ground} from './grounds'
 
 // Stable order in stored replays. Every stop uses the same 90 × 120 m rideable footprint.
-export const stops=[
+type Stop={city:string,name:string,scene:string,seat:number,trim:number,gold:number,light:string,sand:boolean,description:string}&Partial<Ground>
+export const stops:Stop[]=[
  {city:'Athens',name:'Markopoulo',scene:'athens',seat:0x62b4ce,trim:0x0865ac,gold:0xffc044,light:'Attica sun',sand:false,description:'Blue terraces, a shaded west stand and a long flag line above the grassy banks.'},
  {city:'Aachen',name:'Hauptstadion',scene:'cable',seat:0x387055,trim:0x174c44,gold:0xd2b366,light:'Summer noon',sand:false,description:'Twin white suspension roofs sweep above emerald seating and a glazed members’ gallery.'},
  {city:'Calgary',name:'Spruce Meadows',scene:'alpine',seat:0x477458,trim:0x862e29,gold:0xe6bd7c,light:'Late sun',sand:false,description:'Timber gables, steep red roofs and a clock tower overlooking the international ring.'},
@@ -14,8 +16,12 @@ export const stops=[
  {city:'Monaco',name:'Port Hercule',scene:'harbour',seat:0xe7d5cd,trim:0xaf2936,gold:0xf5cb91,light:'Riviera sun',sand:true,description:'White yachts, high masts and terraced hotels beyond the harbour grandstand.'},
  {city:'Doha',name:'Al Shaqab',scene:'crescent',seat:0x914a5c,trim:0x791537,gold:0xd9af64,light:'Blue hour',sand:true,description:'A pearl canopy curls around the ring, with gold ribs and patterned screens under lights.'},
  {city:'Geneva',name:'Palexpo',scene:'hall',seat:0x456491,trim:0x193265,gold:0xe54445,light:'Indoor final',sand:true,description:'An enclosed exhibition hall with overhead light bridges, red banners and stacked suites.'},
- {city:'London',name:'Royal Hospital',scene:'royal',seat:0x495976,trim:0x152853,gold:0xc2a56a,light:'Evening sun',sand:true,description:'Long red-brick wings meet a pedimented portico and a lantern dome at Chelsea.'}
+ {city:'London',name:'Royal Hospital',scene:'royal',seat:0x495976,trim:0x152853,gold:0xc2a56a,light:'Evening sun',sand:true,description:'Long red-brick wings meet a pedimented portico and a lantern dome at Chelsea.'},
+ // Built from surveys of the real places. See tools/assets/places.
+ ...grounds
 ]
+// Footing, turf and acoustics of a newer venue follow one of the first ten.
+export const like=(site:number)=>stops[site].like??site
 export const mounts=[
  ['Thalia','Dark bay'],['Orion','Black'],['Sienna','Chestnut'],
  ['Selene','Dapple grey'],['Mistral','Buckskin'],['Vesper','Seal brown · white socks']
@@ -30,8 +36,9 @@ export const builds=[
 ]
 export const tracks=[...ring,schooling]
 export function coursesAt(site:number){
- if(!Number.isInteger(site)||!tour[site])throw Error('Invalid Grand Prix venue')
- return [finals[site],tour[site][1],tour[site][0],challenges[site],...tracks]
+ if(!Number.isInteger(site)||!stops[site])throw Error('Invalid Grand Prix venue')
+ const own=site%10
+ return [finals[own],tour[own][1],tour[own][0],challenges[own],...tracks]
 }
 export function visit(c:Course,site:number,mount:number,sand:boolean,floodlights=false):Course{
  if(!coursesAt(site).includes(c)||!stops[site]||!Number.isInteger(mount)||!mounts[mount]||typeof sand!=='boolean')throw Error('Invalid Grand Prix entry')

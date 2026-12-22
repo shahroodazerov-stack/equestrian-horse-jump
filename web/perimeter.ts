@@ -6,6 +6,7 @@ import {arenaLight,westLane,pavilionShadow,seatLight,terraceLight} from './arena
 import {daylightAxis} from './mast'
 import {collectingRing} from './collecting-ring'
 import type {Patron} from './terrace'
+import {tribune,footing,type Roof} from './stand-kit'
 import {stairCut,plantedSoil,thatch} from './bank'
 import {photographField} from './ground-scan'
 import {garden} from './park'
@@ -609,7 +610,8 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,gue
   cloths.push({x:-c*w-(d+depth)*s,y:.221,z:s*w-(d+depth)*c,
    turn:turn-3*PI/4,width:depth*Math.SQRT2,phase:r()*6,band:side%2?2:1})
   if(side===2)continue
-  const crest=6.96
+  if(stops[course.circuit?.site??0].sides?.[side].open)continue
+  const own=stops[course.circuit?.site??0],kit=own.place?footing(own.sides?.[side].roof as Roof):undefined,crest=kit?.y??6.96,poleZ=kit?.z??-15.62
   if(!grass){
    concourse(root,side,w,room==='glass',low)
    continue
@@ -618,11 +620,14 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,gue
    earth(green,-w-15.7,-40.3,crest,low,grass,false,soil)
    earth(green,-33.7,w+15.7,crest,low,grass,true,soil)
    box(root,shadow,-37,3.44,-13,6.71,6.93,6.7)
-  }else earth(green,-w-15.7,w+15.7,crest,low,grass,false,soil)
-  box(root,course.circuit?.site?stops[course.circuit.site].trim:0x6db0d8,0,crest+.601,-16.11,2*w+29,1.23,.16)
-  box(root,0xa7c9dc,0,crest+1.227,-16.11,2*w+29,.08,.166)
-  for(let j=-w-13;j<w+15;j+=6.03)box(root,steel,j,crest+.697,-16.01,.093,1.394,.113)
-  if(side===0)for(const j of [-1,1]){
+  }else if(own.place)tribune(sc,root,w,own.sides?.[side].roof as Roof,own.trim,own.gold,low,course.circuit!.site,guests)
+  else earth(green,-w-15.7,w+15.7,crest,low,grass,false,soil)
+  if(!own.place||!own.sides?.[side].roof){
+  box(root,course.circuit?.site?stops[course.circuit.site].trim:0x6db0d8,0,crest+.601,-16.11,own.place?2*Math.floor(w/5.25)*5.25:2*w+29,1.23,.16)
+  box(root,0xa7c9dc,0,crest+1.227,-16.11,own.place?2*Math.floor(w/5.25)*5.25:2*w+29,.08,.166)
+  for(let j=own.place?-w+3:-w-13;j<(own.place?w-2:w+15);j+=6.03)box(root,steel,j,crest+.697,-16.01,.093,1.394,.113)
+  }
+  if(side===0&&!own.place)for(const j of [-1,1]){
    box(root,0x619abf,j*60.23,crest+.623,-15.69,2.18,1.29,.124).rotation.y=-j*PI/4
   }
   if(athens&&side===0){
@@ -639,14 +644,14 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,gue
    const x=(i+.5-poles/2)*(2*w-1)/poles
    if(!course.circuit?.site&&((side===1&&Math.abs(x)<39)||(side===3&&Math.abs(x-3)<30)))continue
    const height=athens?5.94:4.82,y=crest+height,base=y-hoist-.16
-   rod(root,white,V(x,crest,-15.62),V(x,y,-15.62),.076,.044,8)
-   mesh(root,cap,0xd6b467,x,y+.014,-15.62).scale.setScalar(.73)
+   rod(root,white,V(x,crest,poleZ),V(x,y,poleZ),.076,.044,8)
+   mesh(root,cap,0xd6b467,x,y+.014,poleZ).scale.setScalar(.73)
    if(!low){
-    box(root,steel,x,crest+.16,-15.62,.192,.32,.192)
-    rod(root,0xebdfc4,V(x-.14,crest+1,-15.62),V(x-.058,y-.04,-15.62),.012,.012,4)
-    for(const h of [base,base+hoist])box(root,steel,x,h,-15.62,.126,.058,.126)
+    box(root,steel,x,crest+.16,poleZ,.192,.32,.192)
+    rod(root,0xebdfc4,V(x-.14,crest+1,poleZ),V(x-.058,y-.04,poleZ),.012,.012,4)
+    for(const h of [base,base+hoist])box(root,steel,x,h,poleZ,.126,.058,.126)
    }
-   flags.push({x:c*x-(d+15.62)*s,y:base,z:-s*x-(d+15.62)*c,turn,phase:r()*PI*2,width:flyLength,band:parade(room,course.circuit?.site??0,side,i)})
+   flags.push({x:c*x-(d-poleZ)*s,y:base,z:-s*x-(d-poleZ)*c,turn,phase:r()*PI*2,width:flyLength,band:parade(stops[course.circuit?.site??0].flag??room,course.circuit?.site??0,side,i)})
   }
  }
  if(room==='crescent')dates(sc,land)
@@ -670,7 +675,7 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,gue
  // The spatial batches share one set of vertex attributes.
  if((athens||room==='cable')&&!course.night)shadeBoundary((solid.children[0] as T.Mesh).geometry,course.circuit?.site)
  for(const o of solid.children)if(o instanceof T.Mesh){o.castShadow=false;o.receiveShadow=false}
- const atlas=indoor?undefined:colours(room)
+ const atlas=indoor?undefined:colours(stops[course.circuit?.site??0].flag??room)
  const rail=athens&&atlas?railFlags(sc,atlas.map!,course.night,low,sun):undefined
  const fly=atlas?fabric(sc,course,flags,true,low,atlas):undefined,drape=fabric(sc,course,cloths,false,low)
  // The straps move just a few centimetres. Sample them at 24 Hz even

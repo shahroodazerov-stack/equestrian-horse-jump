@@ -81,7 +81,7 @@ function printed(pixels:Uint8Array,width:number,height:number){
 }
 export function handFlags(sc:T.Scene,bays:Bay[],course?:Course){
  const colors:number[]=[],tri:number[]=[],rgb=new T.Color()
- const scene=stops[course?.circuit?.site??0].scene
+ const stop=stops[course?.circuit?.site??0],scene=stop.flag??stop.scene
  const fans=bays.flatMap(b=>b.people).flatMap(({team,grip,yaw,phase,shade})=>{
   if(team===undefined||!grip)return []
   const local=team===5

@@ -1,3 +1,4 @@
+import {like} from '../content/circuit'
 // Angle of travel in x,z, roller width in metres, phase at centre,
 // intensity of the nap. Each club has its own groundskeeping pattern.
 const plans=[
@@ -6,7 +7,7 @@ const plans=[
  [113,4.3,.22,.124],[45,5.5,.4,.091],[90,3.3,.34,.083],[-39,4,.18,.147]
 ]
 export function mowing(site:number){
- const [angle,width,offset,strength]=plans[site]
+ const [angle,width,offset,strength]=plans[like(site)]
  const x=Math.cos(angle*Math.PI/180),z=Math.sin(angle*Math.PI/180)
  const rate=Math.PI/width,phase=offset*Math.PI
  // The blade lean changes sign each pass. Slightly soften the turn
@@ -24,7 +25,7 @@ const under=[
 ]
 export function rollPattern(site:number,night:boolean){
  const cut=mowing(site)
- const [angle,width,offset,residue]=under[site]
+ const [angle,width,offset,residue]=under[like(site)]
  const a=-Math.sin(angle*Math.PI/180)/width,b=Math.cos(angle*Math.PI/180)/width
  const gain=night?.56:1
  // The wheels run inboard of the cutting ends. The turf map's mip

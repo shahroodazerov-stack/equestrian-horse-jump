@@ -1,6 +1,6 @@
 import type {Course} from '../content/courses'
 import {clip} from './mesh'
-import {stops} from '../content/circuit'
+import {like,stops} from '../content/circuit'
 import {noise} from './weather'
 
 // Base sRGB and summer stress. Independent of sun colour and cut.
@@ -22,7 +22,7 @@ export function turnScuff(dx:number,dv:number,nx:number,nv:number){
 // Keep the sand free of the grass-specific colour and drought field.
 export function groundTraffic(c:Course,grass=false){
  const site=c.circuit?.site??0
- const stress=mixes[site][3]
+ const stress=mixes[like(site)][3]
  const field=grass?noise(4431+site*187):undefined
  // Stamp a quarter-metre grid in floor coordinates. Arc points are
  // closer together than straight points, so weight by distance travelled.
@@ -103,7 +103,7 @@ export function sward(c:Course,compact=false){
  // to the four banks. Match their grass and cut ends in Athens.
  const night=grassBanks(c)
  const [red,green,blue,stress]=night?
-  (compact?[108,134,42,.21]:[93,124,26,.21]):mixes[site]
+  (compact?[108,134,42,.21]:[93,124,26,.21]):mixes[like(site)]
  const {wear}=groundTraffic(c,true)
  return {red,green,blue,stress,wear,straw:summer(site),overcast:canopyStrength(site,c.night)}
 }
@@ -125,7 +125,7 @@ export function grassLight(light:number,response:number){
 // Keep their centres in world space across course edits and replays.
 // A separate patch of ground near the takeoff may show bare soil instead.
 export function summer(site:number){
- const parched=[.64,.19,.45,.08,.8,.1,.59,.42,.06,.24][site]
+ const parched=[.64,.19,.45,.08,.8,.1,.59,.42,.06,.24][like(site)]
  const broad=noise(41934+site),edge=noise(6713+site)
  return (x:number,z:number)=>{
   const m=broad(x*.16-z*.092,z*.16+x*.092)

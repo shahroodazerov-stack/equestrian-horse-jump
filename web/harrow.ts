@@ -1,3 +1,4 @@
+import {like,stops} from '../content/circuit'
 import {groundTraffic} from './sward'
 import type {Course} from '../content/courses'
 import {clip} from './mesh'
@@ -25,7 +26,7 @@ const rings=[
  [89,2.28,.087,.55,197,169,134],[32,2.83,.116,.47,195,168,126]
 ]
 export function harrow(site:number){
- const [degrees,width,spacing,damp,red,green,blue]=rings[site]
+ const [degrees,width,spacing,damp,...own]=rings[like(site)],[red,green,blue]=stops[site].footing??own
  const theta=degrees*Math.PI/180,x=Math.cos(theta),z=Math.sin(theta)
  const frequency=2*Math.PI/spacing,phase=site*1.931
  function tracks(u:number,v:number,patch:number,clump:number,grain:number,rail:number){

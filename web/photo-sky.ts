@@ -7,11 +7,14 @@ import * as T from 'three'
 import type {Course} from '../content/courses'
 import {stops} from '../content/circuit'
 import {clip} from './mesh'
+import skies from '../content/skies.json'
 
 const {PI,sin,cos,atan2,sqrt}=Math
 export const plateWidth=4096,plateHeight=1024
 // Elevation of the sun in each source photograph, in degrees.
+const newer=skies as unknown as Record<string,{elevation:number,rig:Rig}>
 const photographed:Record<number,number>={0:53.1,1:47.9,2:28.3,3:23.1,4:12.9,5:43,6:42.9,7:12.2,9:16.3,10:37.9,11:36,12:47.9}
+for(const [id,s] of Object.entries(newer))photographed[+id]=s.elevation
 
 // Irradiance of the sun on a surface facing it, colour of that light,
 // irradiance of the sky on level ground and the exposure of the camera.
@@ -33,22 +36,31 @@ const rigs:Record<number,Rig>={
  11:{sun:0,tint:noon,sky:.018,exposure:1.41,haze:.0042,disc:false},
  12:{sun:5.5,tint:[1.05,1,.92],sky:1.12,exposure:1.66,haze:.0019,disc:true}
 }
+for(const [id,s] of Object.entries(newer))rigs[+id]=s.rig
 export function plateFor(c:Course){
  const site=c.circuit?.site??0
- return c.mode===2?12:c.mode===1?10:site===0&&c.night?11:site
+ return c.mode===2?12:c.mode===1?10:site===0&&c.night?11:stops[site].sky??site
 }
-export function rigFor(c:Course){return rigs[plateFor(c)]}
+export function rigFor(c:Course){
+ const rig=rigs[plateFor(c)],murk=stops[c.circuit?.site??0].murk
+ // The survey of a newer venue is true to scale, and so is its air.
+ return murk&&c.mode!==1&&c.mode!==2?{...rig,haze:.00022*murk}:rig
+}
 
 const plates=new Map<number,HTMLImageElement>()
 let pending:Promise<void>|undefined
 export function loadPlates(){
  if(typeof Image==='undefined')return Promise.resolve()
- return pending??=Promise.all(Object.keys(photographed).map(id=>new Promise<void>(done=>{
+ return pending??=Promise.all(Object.keys(photographed).filter(id=>+id<13).map(id=>loadPlate(+id))).then(()=>{})
+}
+export function loadPlate(id:number){
+ if(plates.has(id)||typeof Image==='undefined')return Promise.resolve()
+ return new Promise<void>(done=>{
   const img=new Image()
   img.onload=()=>{if(img.naturalWidth===plateWidth&&img.naturalHeight===plateHeight)plates.set(+id,img);done()}
   img.onerror=()=>done()
   img.src='./sky/'+id+'.webp'
- }))).then(()=>{})
+ })
 }
 
 // Slide the clouds vertically so the bright part of the sky surrounds

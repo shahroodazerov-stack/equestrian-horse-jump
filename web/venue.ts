@@ -1,4 +1,6 @@
-import {photographField} from './ground-scan'
+import {estate} from './estate'
+import {regions} from './estate-styles'
+import {scan,photographField} from './ground-scan'
 import {castLight} from './mast'
 import {photographed,lightVenue} from './daylit'
 import {fieldPrints} from './field-print'
@@ -205,7 +207,8 @@ function landscape(sc:T.Scene,c:Course,performanceMode:boolean,photo:ReturnType<
  ground.name='Competition surface';ground.castShadow=false
  ground.userData.groundGrid=true
  }
- if(!xc){
+ const stop=stops[c.circuit?.site??0],surroundings=!xc&&!dress?stop.place:undefined
+ if(!xc&&!surroundings){
   for(let j of [-1,1]){
    let offset=dress?-30:0
    box(sc,0xb5a174,(w*.5+340)*j,-.61,offset,680,1.1,1500)
@@ -254,7 +257,8 @@ function landscape(sc:T.Scene,c:Course,performanceMode:boolean,photo:ReturnType<
  }
  sky.renderOrder=20
  if(xc)fieldAudience(audience(c))
- const grove=xc?groves(sc,performanceMode):park(sc,c.circuit?.site??0,performanceMode,night,dress)
+ const show=surroundings?estate(sc,surroundings,{...regions[stop.region!],scans:{turf:scan('turf'),relief:scan('turf-n')}},light.sun,stop.murk??1,night,performanceMode):undefined
+ const grove=show?show.step:xc?groves(sc,performanceMode):park(sc,c.circuit?.site??0,performanceMode,night,dress)
  return {sky,updateGround,grove,court,wild}
 }
 // Group instances by location for view-frustum culling and shorter field submissions.
@@ -298,6 +302,7 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:boolean){
    continue
   }
   if(relay&&side===0)continue
+  if(!dress&&stop.sides?.[side].open)continue
   let sections=Math.round(w*2/11)
   if(fabric)for(let j=0;j<sections;j++){
    let x=(2*j+1)*w/sections-w

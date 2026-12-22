@@ -16,16 +16,28 @@ async function picture(url:string,srgb:boolean){
  return t
 }
 // Which specimens stand in for a species depends on the country.
-const south:Record<Species,string[]>={olive:['olive0','olive1'],pine:['stone0','stone1'],cypress:['cypress0','cypress1'],scrub:['bush1','bush2','bush0']}
-const parkland:Record<Species,string[]>={olive:['leaf1','leaf0','leaf2','small0'],pine:['leaf2','leaf1','pine0'],cypress:['fir1'],scrub:['bush0','bush2','small0']}
-const alps:Record<Species,string[]>={olive:['fir0','leaf1','fir1','pine0'],pine:['fir0','pine0','fir1'],cypress:['fir1'],scrub:['bush0','bush2']}
-function palette(site:number,field:boolean){
+const south:Record<Species,string[]>={palm:[],olive:['olive0','olive1'],pine:['stone0','stone1'],cypress:['cypress0','cypress1'],scrub:['bush1','bush2','bush0']}
+const parkland:Record<Species,string[]>={palm:[],olive:['leaf1','leaf0','leaf2','small0'],pine:['leaf2','leaf1','pine0'],cypress:['fir1'],scrub:['bush0','bush2','small0']}
+const alps:Record<Species,string[]>={palm:[],olive:['fir0','leaf1','fir1','pine0'],pine:['fir0','pine0','fir1'],cypress:['fir1'],scrub:['bush0','bush2']}
+const palm=['palm0','palm1']
+const regions:Record<string,Record<Species,string[]>>={
+ parkland,alps,south,
+ pines:{palm:[],olive:['stone0','leaf1','pine0','stone1','leaf2'],pine:['stone1','stone0','pine0'],cypress:['cypress0'],scrub:['bush0','bush1']},
+ nordic:{palm:[],olive:['leaf1','birch0','leaf2','birch0','small0'],pine:['pine0','fir0','fir1'],cypress:['fir1'],scrub:['bush0','small0']},
+ coastal:{palm:[],olive:['small0','birch0','leaf2','small0'],pine:['pine0','small0'],cypress:['pine0'],scrub:['bush1','bush2']},
+ tropics:{palm:[],olive:['palm0','leaf1','palm1','leaf2','palm0'],pine:['leaf1','palm1'],cypress:['palm1'],scrub:['bush0','bush2']},
+ gums:{palm:[],olive:['gum0','gum1','gum0','small0'],pine:['gum0','gum1'],cypress:['gum0'],scrub:['bush1','bush2']},
+ desert:{palm:[],olive:['palm2','small0','palm2'],pine:['palm2'],cypress:['palm2'],scrub:['bush1','bush2']}
+}
+for(const r of [south,parkland,alps,...Object.values(regions)])r.palm=['tropics','gums'].some(k=>regions[k]===r)?palm:['palm2','palm1']
+function palette(site:number|string,field:boolean){
  if(field)return south
+ if(typeof site==='string')return regions[site]??parkland
  const scene=stops[site].scene
  return scene==='alpine'?alps:['athens','villa','harbour','crescent'].includes(scene)?south:parkland
 }
 // Large crowns never come from a small, ancient olive.
-function specimen(p:Plant,i:number,site:number,field:boolean){
+function specimen(p:Plant,i:number,site:number|string,field:boolean){
  const set=palette(site,field)[p.kind],k=Math.floor(Math.abs(Math.sin(p.x*12.9898+p.z*78.233)*43758.5453)%1*set.length)
  if(p.kind==='olive'&&p.h>7.5&&set===south.olive)return ['leaf1','leaf2','leaf0'][i%3]
  return set[k]
@@ -74,7 +86,7 @@ export type Look={tint?:(p:Plant)=>T.Color,name:string}
 // Garden shrubs were scanned in a wet spring. Bring them to high summer.
 const season:Record<string,[number,number,number]>={bush0:[.70,.56,.74],bush1:[.74,.76,.72]}
 type Stand={name:string,place:T.InstancedBufferAttribute,shape:T.InstancedBufferAttribute,dye:T.InstancedBufferAttribute,geometries:T.InstancedBufferGeometry[],meshes:T.Mesh[],e:Entry}
-const cast=(plan:readonly Plant[],site:number,field:boolean)=>{
+const cast=(plan:readonly Plant[],site:number|string,field:boolean)=>{
  const sets=new Map<string,Plant[]>()
  plan.forEach((p,i)=>{const n=specimen(p,i,site,field);if(!sets.has(n))sets.set(n,[]);sets.get(n)!.push(p)})
  return sets
@@ -92,7 +104,7 @@ function stand(s:Stand,trees:readonly Plant[],look:Look){
  for(const m of s.meshes)m.visible=n>0
  for(const a of [place,shape,dye]){a.clearUpdateRanges();if(n)a.addUpdateRange(0,n*a.itemSize);a.needsUpdate=true}
 }
-export function forest(sc:T.Scene,plan:readonly Plant[],site:number,field:boolean,look:Look){
+export function forest(sc:T.Scene,plan:readonly Plant[],site:number|string,field:boolean,look:Look){
  const sets=cast(plan,site,field),made=plant(sc,new Map([...sets].map(([name,trees])=>[name,trees.length])),look,true)
  for(const [name,s] of made.stands)stand(s,sets.get(name)!,look)
  return made.wave

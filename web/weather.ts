@@ -1,3 +1,4 @@
+import {like} from '../content/circuit'
 import {foothills} from './foothills'
 export {loadSkies} from './sky-atlas'
 import {skyDome,type Plate,type Rig} from './photo-sky'
@@ -277,7 +278,7 @@ export function ridges(sky:T.Group,site:number,night:boolean,light:Light,low:boo
  const cool=new T.Color(light.late?0x697bab:0x749ac3)
  const direct=new T.Color(light.key)
  const mist=haze.clone().lerp(cool,night?0:light.late?.23:.30)
- const strength=[1.04,.45,1.58,.47,.72,.48,1.58,.4,.3,.25][site]
+ const strength=[1.04,.45,1.58,.47,.72,.48,1.58,.4,.3,.25][like(site)]
  const step=low?960:1740,rows=low?15:25
  const tile=hillside(site)
  for(let k=0;k<3;k++){
