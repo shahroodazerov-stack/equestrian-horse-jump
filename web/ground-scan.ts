@@ -132,7 +132,7 @@ export function photographGround(mat:T.MeshStandardMaterial|T.MeshLambertMateria
   `).replace('#include <roughnessmap_fragment>',`
    float roughnessFactor=${g.sand?'mix(.72,.96,groundCavity)':'.78'};
   `).replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>
-   ${g.sand?'material.specularColor*=.55;':'material.specularColor*=.42;'}
+   ${g.sand?'material.specularColor*=.55;material.specularF90=.45;':'material.specularColor*=.42;material.specularF90=.12;'}
   `).replace('#include <aomap_fragment>',`
    reflectedLight.indirectDiffuse*=mix(1.,groundCavity,.8);
    #ifdef STANDARD
@@ -209,7 +209,7 @@ export function photographField(mat:T.MeshStandardMaterial|T.MeshLambertMaterial
     normal=normalize(normal+mat3(viewMatrix)*vec3(groundSlope.x,0.,-groundSlope.y)*fine*${trail?'.75':'.7'});
    }
   `).replace('#include <roughnessmap_fragment>','float roughnessFactor=.92;')
-  .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.specularColor*=.45;')
+  .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.specularColor*=.45;material.specularF90=.12;')
   .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=mix(1.,groundCavity,.75);')
  }
  mat.customProgramCacheKey=()=>'photographed-'+(trail?'trail':bank?'bank':'pasture')
