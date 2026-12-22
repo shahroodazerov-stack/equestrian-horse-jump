@@ -51,3 +51,12 @@ export function pinna(a:ReturnType<typeof attention>,side:number){
  const tip=clip(-1.64*swing+.23*beat+.12*quiet*wave+(.77+.075*side)*contact,-1,1)
  return {pitch,outward:outward*side,swivel:-side*swivel,tip}
 }
+
+// A short settling movement around the bit, with a delayed response
+// to the rider taking up the reins. Evaluate from replay time on seeks.
+export function mouthing(time:number,mount:number,contact:number,collection:number){
+ const phase=1.17*mount+time
+ const relax=smooth((Math.sin(1.76*phase+.46*Math.sin(phase*.63))-.21)/.79)
+ const chew=relax*(.5+.5*Math.cos(10.4*phase+.63*Math.cos(1.97*phase)))
+ return clip(.045+(.18+.1*collection)*chew+.88*contact)
+}

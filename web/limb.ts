@@ -1,12 +1,8 @@
 import {Vector3,Matrix4} from 'three'
 import {V,clip} from './mesh'
+import {landmarks} from './anatomy'
 
-export function landmarks(i:number){
- const z=.167*(i<2?-1:1)
- return i%2?
-  [V(.569,1.238,z),V(.442,.965,z),V(.62,.544,z),V(.62,.178,z),V(.699,0,z)]:
-  [V(-.691,1.338,z),V(-.48,.943,z),V(-.858,.575,z),V(-.784,.178,z),V(-.71,0,z)]
-}
+export {landmarks}
 function ease(t:number){const u=clip(t);return u*u*(3-2*u)}
 // C1 upper bound. Holds off full extension without a snap when the
 // distal segment changes direction or a support is released.

@@ -1,5 +1,6 @@
 import {bridgeSamples} from './bridge-light'
 import * as T from 'three'
+import {fit} from './fit'
 import type {pair} from './pair'
 import {landmarks} from './limb'
 import {V,clip} from './mesh'
@@ -130,10 +131,9 @@ export function crosslight(scene:T.Scene,actor:ReturnType<typeof pair>,compact:b
   volume(1.213,1.737,0,.124,head)
   volume(1.348,1.554,0,.104,head)
   start(1.217,1.737,0,head);to(1.406,1.49,0,head);stroke(.091)
-  for(const ear of actor.ears){
-   tip.set(0,.158,0).applyQuaternion(ear.quaternion).add(ear.position)
-   start(ear.position.x,ear.position.y,ear.position.z,head)
-   to(tip.x,tip.y,tip.z,head);stroke(.036)
+  for(const side of [-1,1]){
+   const [x,y,z]=fit.ear
+   start(x,y,Math.abs(z)*side,head);to(x+.05,y+.13,.12*side,head);stroke(.03)
   }
   const hip=torso.position,hat=face.position
   start(hip.x,hip.y,hip.z);to(hat.x,hat.y,hat.z);stroke(.103)

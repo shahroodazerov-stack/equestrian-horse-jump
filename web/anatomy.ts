@@ -1,0 +1,82 @@
+import * as T from 'three'
+import {V} from './mesh'
+
+// Joint centres of the fitted body, in metres. +X to the nose, +Y up and
+// +Z to the horse's right. tools/assets/horse/body.py shares this table.
+const joints={
+ F:[V(.690,1.225,.167),V(.490,.950,.167),V(.620,.544,.167),V(.620,.178,.167),V(.699,0,.167)],
+ H:[V(-.735,1.300,.167),V(-.510,.955,.167),V(-.845,.560,.167),V(-.784,.178,.167),V(-.710,0,.167)]
+}
+export const neckRoot=V(.575,1.46,0),poll=V(1.08,1.969,0)
+export function landmarks(i:number){
+ return joints[i%2?'F':'H'].map(p=>V(p.x,p.y,i<2?-p.z:p.z))
+}
+const chain=['LH','LF','RH','RF']
+const names=(i:number)=>i%2?['Blade','Upper','Elbow','Lower','Carpus','Cannon','Fetlock','Foot']:['Hip','Upper','Stifle','Lower','Hock','Cannon','Fetlock','Foot']
+const binding=[0,1,2,3].map(landmarks)
+const p=V(),q=V(),a=new T.Quaternion(),b=new T.Quaternion(),one=V(1,1,1),scratch=new T.Matrix4()
+// A joint turned half way between its neighbours keeps the volume of the
+// skin that a straight blend of two matrices would pinch.
+function between(out:T.Matrix4,u:T.Matrix4,v:T.Matrix4,at:T.Vector3,share=.5){
+ a.setFromRotationMatrix(u);b.setFromRotationMatrix(v);a.slerp(b,share)
+ p.copy(at).applyMatrix4(u);q.copy(at).applyMatrix4(v);p.lerp(q,share)
+ out.compose(V(),a,one)
+ q.copy(at).applyMatrix4(out)
+ return out.setPosition(p.sub(q))
+}
+const lumbar=V(-.40,1.36,0),top=V(.41,1.545,0)
+export type Life={breath:number,jaw:number,flare:number,blink:number,ears:T.Euler[]}
+export type Fit={ear:number[],lid:number[],eye:number[],jaw:number[],nostril:number[]}
+export function articulate(skeleton:T.Skeleton,fit:Fit){
+ const at=new Map(skeleton.bones.map(bone=>[bone.name,bone]))
+ const bone=(name:string)=>{
+  const found=at.get(name)
+  if(!found)throw Error('Missing horse joint '+name)
+  found.matrixAutoUpdate=false
+  return found
+ }
+ const [spine,loin,pelvis,root,neck,nape,head]=['Spine','Loin','Pelvis','NeckRoot','Neck','Nape','Poll'].map(bone)
+ const legs=chain.map((l,i)=>names(i).map(k=>bone(l+k)))
+ const jaw=bone('Jaw'),sides=['L','R'].map(s=>({ear:bone(s+'Ear'),nostril:bone(s+'Nostril'),lid:bone(s+'Lid'),ribs:bone(s+'Ribs')}))
+ const inverse=new T.Matrix4(),turn=new T.Quaternion(),from=V(),to=V(),pivot=V()
+ const place=(o:T.Bone,m:T.Matrix4)=>{o.matrix.copy(m);o.matrixWorldNeedsUpdate=true}
+ // Rotate a small part about its own root in the frame of its parent.
+ function about(o:T.Bone,parent:T.Matrix4,centre:T.Vector3,r:T.Euler){
+  scratch.makeRotationFromEuler(r);p.copy(centre).applyMatrix4(scratch)
+  scratch.setPosition(q.copy(centre).sub(p));o.matrix.multiplyMatrices(parent,scratch);o.matrixWorldNeedsUpdate=true
+ }
+ const euler=new T.Euler(),V3=(v:number[],side:number)=>V(v[0],v[1],Math.abs(v[2])*side)
+ const ear=[-1,1].map(s=>V3(fit.ear,s)),eye=[-1,1].map(s=>V3(fit.eye,s)),hinge=V(...fit.jaw as [number,number,number])
+ return function set(trunk:T.Matrix4,hips:T.Matrix4,crest:T.Matrix4,face:T.Matrix4,limbs:T.Matrix4[][],shoulders:T.Vector3[],life:Life){
+  place(spine,trunk);place(pelvis,hips);place(neck,crest);place(head,face)
+  between(loin.matrix,trunk,hips,lumbar);between(root.matrix,trunk,crest,neckRoot);between(nape.matrix,crest,face,poll)
+  for(const o of [loin,root,nape])o.matrixWorldNeedsUpdate=true
+  inverse.copy(trunk).invert()
+  limbs.forEach((m,i)=>{
+   const [H,A,B,C]=binding[i],l=legs[i]
+   place(l[1],m[0]);place(l[3],m[1]);place(l[5],m[2]);place(l[7],m[3])
+   if(i%2){
+    // The blade swings about its upper border as the shoulder travels.
+    pivot.copy(top).setZ(H.z*.62)
+    from.subVectors(H,pivot);to.copy(shoulders[i]).applyMatrix4(inverse).sub(pivot)
+    const slide=to.length()-from.length()
+    turn.setFromUnitVectors(from.clone().normalize(),to.normalize())
+    scratch.compose(V(),turn,one);p.copy(pivot).applyMatrix4(scratch)
+    scratch.setPosition(q.copy(pivot).sub(p).addScaledVector(to,.8*slide))
+    l[0].matrix.multiplyMatrices(trunk,scratch)
+   }else between(l[0].matrix,hips,m[0],H)
+   between(l[2].matrix,m[0],m[1],A);between(l[4].matrix,m[1],m[2],B);between(l[6].matrix,m[2],m[3],C)
+   for(const o of l)o.matrixWorldNeedsUpdate=true
+  })
+  about(jaw,face,hinge,euler.set(0,0,-life.jaw))
+  sides.forEach((s,i)=>{
+   const side=i?1:-1
+   about(s.ear,face,ear[i],life.ears[i])
+   about(s.lid,face,eye[i],euler.set(0,0,0))
+   scratch.makeTranslation(.0016*life.flare,.0022*life.flare,.0055*side*life.flare)
+   s.nostril.matrix.multiplyMatrices(face,scratch);s.nostril.matrixWorldNeedsUpdate=true
+   scratch.makeTranslation(-.002*life.breath,-.003*life.breath,.0125*side*life.breath)
+   s.ribs.matrix.multiplyMatrices(trunk,scratch);s.ribs.matrixWorldNeedsUpdate=true
+  })
+ }
+}

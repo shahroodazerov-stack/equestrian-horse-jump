@@ -1,26 +1,11 @@
 import {fieldLoad} from './field-load'
 import {bight} from './bight'
 import {contactSeat} from './saddler'
-import {taper,openLeg} from './thigh-line'
-import {extensionSkin,trailSkin} from './trail-skin'
-import {roll as thighRoll,closure} from './thigh-roll'
 import {currentRevision} from './sim'
-import {bonnet,cotton} from './bonnet'
 import {snaffle} from './snaffle'
-import {softenWithers} from './withers'
 import {reinEnd} from './keeper'
-import {lips,chin,mouthing} from './lips'
-import {polish} from './polish'
-import {cervicalShape,extension} from './cervical'
 import {seatPanel} from './seat-panel'
 import {girth} from './girth'
-import {respiration} from './ribcage'
-import {orbitalHair,forehead,browCoat} from './orbit'
-import {thighAdvance,hamstring} from './hamstring'
-import {stifle,stifleReach} from './stifle'
-import {elbow,armReach} from './elbow'
-import {elbowFold,pectorals} from './pectoral'
-import {forearm,tendons} from './tendons'
 import {extendNeck} from './chignon'
 import {attention,pinna} from './attention'
 import {tailoring} from './stock'
@@ -28,14 +13,10 @@ import {pairs} from './competition'
 import {habit,coatButtons,tailPattern} from './habit'
 import {shelterCoat,saddlecloth,flap} from './saddlecloth'
 import {buckles} from './billets'
-import {definition,guard} from './guard'
 import {carriageHeight,carriageOffset,flightJaw,rebalance,turnLift} from './carriage'
-import {mountBody} from './conformation'
 import {throat} from './throat'
 import {crest,height as crestHeight} from './mane'
 import {shadeCrest} from './plaits'
-import {fitted} from './skin'
-import {drivers} from './muscle'
 import {clavicle,catchStride} from './clavicle'
 import {canterLength,followBit,hangingRein,spans,walkingRein,reinWave} from './rein'
 import {receivingTick,openingAt,landingInclination,landingRelease,wristTravel,lightSeat,backAngles,riderBack,landingPad,landingFlex} from './back'
@@ -43,21 +24,21 @@ import {gloveLeather,ridingGlove,ramp} from './grip'
 import {clothing,footwear,skirt} from './apparel'
 import {portrait} from './portrait'
 import * as T from 'three'
-import {earUnit,eyeUnit,muzzle} from './features'
 import {foreCarry} from './pose'
-import {hoof,breakover,bearingToe,heelRoll} from './hoof'
-import {hinge,quarters} from './pelvis'
+import {mouthing} from './attention'
+import {articulate} from './anatomy'
+import {fit} from './fit'
+import {hide,breathing} from './hide'
+import {breakover,bearingToe,heelRoll} from './hoof'
+import {quarters} from './pelvis'
 import {plume} from './tail'
 import {balance,bendJoint,reach,turnAids} from './equitation'
-import {blades,excursion} from './scapula'
 import {placeLeg,yieldPastern,arrivalSpeed,receivingAngle} from './limb'
-import {headstall,forelock} from './headstall'
-import {coat,floodBay,breathing} from './coat'
 import {terrain,type Course} from '../content/courses'
 import {clone} from 'three/addons/utils/SkeletonUtils.js'
 import {V,oval,curve,loft,mesh,group,material,clip,mix,bake} from './mesh'
 const pi=Math.PI,{sin,cos}=Math
-const hide=material(0x25150f,.36),brass=material(0xe3b878,.25,.72)
+const strap=material(0x25150f,.36),brass=material(0xe3b878,.25,.72)
 const boot=material(0x161315,.29),ivory=material(0xf9f5e6,.84)
 const eye=material(0x100906,.14),lid=0x3a1e16
 const sx=[-1,1]
@@ -89,7 +70,7 @@ function rein(parent:T.Object3D,low:boolean,side:number){
   idx.push(a,b,a+sides,b,b+sides,a+sides)
  }
  geom.setIndex(idx);geom.setAttribute('position',pos)
- const leather=mesh(parent,geom,hide)
+ const leather=mesh(parent,geom,strap)
  leather.frustumCulled=false
  const first=V(),last=V(),tangent=V(),broad=V(),thin=V(),offset=V()
  function set(start:T.Vector3,grip:T.Vector3,sag:number,bow:number,time=Infinity,speed=0){
@@ -139,89 +120,26 @@ function supportArc(tick:number,over:number){
 export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpuBreath=false){
  const root=new T.Group(),rig=clone(model),horse=rig.getObjectByName('Thalia') as T.SkinnedMesh
  root.add(rig)
- if(horse.skeleton.bones.length===21)horse.geometry=fitted(horse.geometry)
  const mount=field?.circuit?.mount??which
- horse.geometry=mountBody(horse.geometry,mount)
- const {m:coatMat,state:coatState}=coat(mount,low)
+ const {material:coatMat,state:coatState,film}=hide(mount,low)
  rig.scale.setScalar(1);horse.material=coatMat;horse.castShadow=horse.receiveShadow=true;horse.frustumCulled=false
- orbitalHair(horse.geometry,mount)
- if(!mount&&field?.night&&(mode===0||mode===3)&&(field.circuit?.site??0)===0)floodBay(horse.geometry,coatMat)
- forehead(horse.geometry,low)
- forearm(horse.geometry)
- tendons(horse.geometry)
- horse.geometry=definition(horse.geometry,low)
- browCoat(horse.geometry,low)
- if(low)softenWithers(horse.geometry)
- shelterCoat(horse.geometry)
- const flexors:ReturnType<typeof hinge>[]=[]
- const folds:ReturnType<typeof thighRoll>[]=[]
- const contours:ReturnType<typeof taper>[]=[]
- const chestFolds:ReturnType<typeof pectorals>[]=[]
- const trails:ReturnType<typeof trailSkin>[]=[]
- const thighs:ReturnType<typeof hamstring>[]=[]
- const stifles:ReturnType<typeof stifle>[]=[]
- const elbows:ReturnType<typeof elbow>[]=[]
- const shoulders:ReturnType<typeof blades>[]=[]
- const necks:ReturnType<typeof cervicalShape>[]=[]
- const lungs:ReturnType<typeof respiration>[]=[]
- function articulate(mesh:T.SkinnedMesh){
-  flexors.push(hinge(mesh))
-  shoulders.push(blades(mesh))
-  elbows.push(elbow(mesh))
-  stifles.push(stifle(mesh,low))
-  folds.push(thighRoll(mesh))
-  if(gpuBreath)lungs.push(respiration(mesh))
-  if(!low){
-   necks.push(cervicalShape(mesh))
-   thighs.push(hamstring(mesh))
-  }
-  trails.push(trailSkin(mesh))
-  contours.push(taper(mesh))
-  chestFolds.push(pectorals(mesh))
- }
- if(!low){
-  if(horse.skeleton.bones.length===205)articulate(guard(horse,coatMat.color,coatState).hair)
- }
- polish(horse.geometry)
- articulate(horse)
- const slots=['Spine','Neck','Poll',...['LH','LF','RH','RF'].flatMap(l=>['Upper','Lower','Cannon','Foot'].map(j=>l+j)),'LFCarpus','RFCarpus']
- const bones=slots.map(name=>{
-  const b=horse.skeleton.getBoneByName(name)
-  if(!b)throw Error('Missing horse joint '+name)
-  return b
- })
- const deform=drivers(horse.skeleton)
+ const flesh=articulate(horse.skeleton,fit)
+ const bones=['Spine','Neck','Poll',...['LH','LF','RH','RF'].flatMap(l=>['Upper','Lower','Cannon','Foot'].map(j=>l+j))].map(name=>horse.skeleton.getBoneByName(name)!)
  const body=group(root),head=group(root),saddle=group(body),details=group(head)
  const dress=mode===1,xc=mode===2
  const silk=material([0x12284d,0x822733,0x164744][which],.86)
  const number=pairs[which].bib
- const strap=girth(saddle,low),fasten=buckles(saddle,low)
+ const cinch=girth(saddle,low),fasten=buckles(saddle,low)
  const tack=group(saddle)
  const drawPad=saddlecloth(saddle,silk,xc?undefined:number,low,!!field?.circuit)
  const calf=contactSeat(tack,low)
  for(const side of sx)flap(tack,side,calf,low)
  bake(tack)
- const nostrils:((value:number)=>void)[]=[]
- const cover=field?.circuit&&mount===2&&!xc&&!dress?cotton(low,true):undefined
- const ears:T.Group[]=[],eyes:ReturnType<typeof eyeUnit>[]=[],nose:T.Group[]=[],feet:T.Group[]=[]
- // Head, noseband, cheekpieces, browband, two bit rings and a separate mouth line
- for(const side of sx){
-  ears.push(earUnit(head,side,low,mount,cover))
-  eyes.push(eyeUnit(head,side,low,mount))
-  const wing=muzzle(head,side,low,mount)
-  nose.push(wing.nose);nostrils.push(wing.set)
-  snaffle(details,side,low,dress)
- }
- const lip=lips(details,horse.geometry,low,mount)
- const moveChin=chin(horse)
- head.add(lip)
- headstall(details,low)
- if(cover)bonnet(details,low)
- const setForelock=cover?undefined:forelock(head,low,dress,mount)
+ const ears=[new T.Euler(),new T.Euler()]
+ for(const side of sx)snaffle(details,side,low,dress)
  bake(details)
+ const feet=[0,1,2,3].map(()=>group(root))
  const {mane,set:setMane}=crest(root,horse,dress,low,mount,mode===0)
- if(mane.getObjectByName('Button plaits'))shadeCrest(horse.geometry,crestHeight)
- for(let i=0;i<4;i++)feet.push(hoof(root,!!(i%2),(i===0&&(mount===0||mount===2))||mount===5,low))
  const tail=plume(body,low,mount)
  const rear=[V(),V(),V(),V()]
  const reins=sx.map(side=>Array.from({length:dress?2:1},()=>rein(root,low,side)))
@@ -246,7 +164,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const jacketArm=clothing(rider,side,low,'arm',(silk as T.MeshStandardMaterial).color)
   const footwearSet=footwear(rider,side,low)
   const {shoe}=footwearSet
-  const leather=loft(rider,hide,[[0,.014,.007],[1,.014,.007]])
+  const leather=loft(rider,strap,[[0,.014,.007],[1,.014,.007]])
   const hand=group(rider)
   const glove=ridingGlove(hand,side,low,dress,gloves)
   return {thigh,shin,shoe,leather,arm,sleeve,hand,glove,legFabric,bootShaft,jacketArm,footwearSet}
@@ -254,8 +172,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  function pose(s:Float32Array,clock=s[0]/120,salute=0,touchdown=Infinity,earlierSeat=false,prepared=1,turn=s[32],look={head:0,eye:0},revision=currentRevision,shoes?:number[]){
   const t=clock,phase=s[7]*2*pi,breath=breathing(t,s[7],s[4]),air=s[19]>=0,k=s[35],speed=s[4],g=s[6],bob=s[16]-s[17],active=clip(speed*.57),col=s[13]
   const landing=air?Infinity:touchdown
-  strap(breath);fasten(breath)
-  for(const draw of lungs)draw(breath)
+  cinch(breath);fasten(breath)
   coatState.set(breath,clip(s[12]*2+.12*active),speed)
   root.position.set(s[1],s[33],-s[2]);root.rotation.y=pi/2-s[3]
   let pitch=s[18]
@@ -498,30 +415,22 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const fence=air&&!xc?field?.g[s[46]||s[24]]:undefined
   const reachJaw=fence?.k===1?flightJaw(arc,mount,fence.l):0
   const lipMotion=mouthing(t,mount,mouth,col)
-  moveChin(lipMotion)
-  lip.morphTargetInfluences![0]=lipMotion
   const neckM=spine.clone().multiply(turnNeck).multiply(pivot(.575,1.46,nod+.067*rebound+counter-.315*k-.172*stretch-.119*impact-.261*catchLoad+.071*col-.065*ease(clip((speed-6.6)/1.93))-extend))
   const headM=neckM.clone().multiply(pivot(1.08,1.969,.43*k+.112*stretch+.153*catchLoad-.17*col-.106*(dress?1:0)+jaw+.234*mouth-flexion+reachJaw))
   const twist=new T.Matrix4().makeRotationY(.045*sin(.79*t)*(1-active)-.094*bend)
   headM.multiply(new T.Matrix4().makeTranslation(1.08,0,0)).multiply(twist).multiply(new T.Matrix4().makeTranslation(-1.08,0,0))
   const pelvis=quarters(s,loadBlend,push,rounding,bend)
   const hind=spine.clone().multiply(pelvis.local)
-  for(const flex of flexors)flex(pelvis.angles)
   const inverseSpine=spine.clone().invert()
-  const lengthening=extension(inverseSpine,neckM)
-  for(const respond of necks)respond(lengthening)
   move(body,spine);move(head,headM)
-  ;[spine,neckM,headM].forEach((m,i)=>move(bones[i],m))
   const focus=attention(mount,t,active,bend,bob,air?prepared:Math.min(s[36],prepared),arc,landing)
   const pollAngle=Math.atan2(headM.elements[1],headM.elements[0])
   for(let j=0;j<2;j++){
-   const {pitch,outward,swivel,tip}=pinna(focus,sx[j])
-   ears[j].rotation.set(outward,swivel,pitch)
-   for(const part of ears[j].children)(part as T.Mesh).morphTargetInfluences![0]=tip
-   eyes[j](focus.close,focus,pollAngle,field?.night)
-   const flare=clip(.15+.116*breath+.356*active+.238*active*breath+.12*k)
-   nostrils[j](flare)
+   const {pitch,outward,swivel}=pinna(focus,sx[j])
+   ears[j].set(outward-.158*sx[j],swivel+.12*sx[j],pitch+.327)
   }
+  const flare=clip(.15+.116*breath+.356*active+.238*active*breath+.12*k)
+  const limbsNow:T.Matrix4[][]=[],shoulders:T.Vector3[]=[]
   const open=xc?Number(g===4):ease(clip((speed-7.1)/.76))
   const duty=g===1?.63:g===2?.404:.295-.075*open
   const carryFore=foreCarry(s)
@@ -568,43 +477,12 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
     tail.leg(i/2,rear)
    }
    let chain=[segment(hip,A,shoulder,upper),segment(A,B,upper,knee),segment(B,C,knee,ankle),foot]
-   chain.forEach((m,j)=>move(bones[3+i*4+j],m))
-   if(!fore){
-    const extension=stifleReach(spine,chain[0],chain[1])
-    for(const set of stifles)set(side,extension)
-    const tuck=air?closure(spine,chain[0],chain[1])*ramp(arc,0,.095)*(1-ramp(arc,.917,1)):0
-    for(const set of folds)set(side,tuck)
-    const slide=air&&revision>=21&&fence?.k===1?extensionSkin(spine,chain[0],arc):0
-    for(const set of trails)set(side,slide)
-    const straight=openLeg(spine,chain[0],chain[1],speed,arc)
-    for(const set of contours)set(side,straight)
-    if(!low){
-     const roll=thighAdvance(spine,chain[0])
-     for(const set of thighs)set(side,roll)
-    }
-   }else{
-    const arm=armReach(spine,chain[0],chain[1])
-    const compression=elbowFold(spine,chain[0],chain[1])
-    for(const set of chestFolds)set(side,compression)
-    for(const set of elbows)set(side,arm)
-    const glide=excursion(inverseSpine,hip,shoulder)
-    for(const set of shoulders)set(side,glide)
-    // Distribute the bend around the carpus without changing either
-    // segment, the elbow, or the orientation of the supported shoe.
-    const middle=new T.Quaternion().setFromRotationMatrix(chain[1])
-    // The upper joint of the carpus carries slightly more skin
-    // through the fold than the start of the cannon.
-    middle.slerp(new T.Quaternion().setFromRotationMatrix(chain[2]),.5-.03*gather)
-    const arc=new T.Matrix4().makeRotationFromQuaternion(middle)
-    arc.setPosition(knee.clone().sub(apply(B,arc)))
-    move(bones[i===1?19:20],arc)
-   }
+   limbsNow.push(chain);shoulders.push(shoulder)
    move(feet[i],sole)
   }
-  deform?.(breath,k,bend,active,t,phase,air?1-ease(clip(arc/.17)):ease(clip(landing/.26)),focus.close)
+  flesh(spine,hind,neckM,headM,limbsNow,shoulders,{breath,jaw:.02+.05*lipMotion,flare,blink:focus.close,ears})
   const touch=air?(arc-1)*s[43]:landing
   setMane(t,speed,sway,touch)
-  setForelock?.(t,speed,sway,touch)
   tail.set(t,speed,phase,k,bend,seek,(g===4?.575:.48)*2*pi,air?(arc-1)*s[43]:landing,s[8],pitch,pelvis.dock,s[43],s[36],gathering)
   // The seat absorbs the horse's vertical acceleration. A longer stirrup line is used for dressage.
   const trotWeight=clip(1-Math.abs(speed-3.28)/1.04)
@@ -869,6 +747,6 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const left=limbs[0].legFabric,right=limbs[1].legFabric
   seatCloth.join(left.cloth.geometry,right.cloth.geometry,left.n)
  }
- return {root,pose,rider,back,face,horse,coatState,head,feet,limbs,torso,saddle,bones,reins,spare,tail,mane,ears,nose}
+ return {root,pose,rider,back,face,horse,coatState,head,feet,limbs,torso,saddle,bones,reins,spare,tail,mane,film}
 }
 function ease(x:number){return x*x*(3-2*x)}

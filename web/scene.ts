@@ -15,7 +15,6 @@ import {loadGround} from './ground-scan'
 import {loadBlades} from './lawn'
 import {cover} from './cover'
 import {stops} from '../content/circuit'
-import {cinematicModel} from './detail'
 import {stand,standLens} from './grandstand'
 import {daylight} from './daylight'
 import {surfaceView} from './surface-view'
@@ -47,9 +46,9 @@ export async function gameView(canvas:HTMLCanvasElement){
  let saved=false
  const loader=new GLTFLoader()
  // The full mesh is kept for close-ups. Lower geometry density is optional.
- const [{scene:model}]=await Promise.all([loader.loadAsync('./thalia.glb'),loadGround(),loadBlades(),loadLight(),loadSkies(),loadAnnuals(),loadCypress(),loadBrush(),loadWoodland()])
+ const [{scene:model}]=await Promise.all([loader.loadAsync('./horse/body.glb'),loadGround(),loadBlades(),loadLight(),loadSkies(),loadAnnuals(),loadCypress(),loadBrush(),loadWoodland()])
  let lightModel:T.Group|undefined
- const optional=loader.loadAsync('./thalia-lite.glb').then(asset=>{lightModel=asset.scene}).catch(()=>{})
+ const optional=loader.loadAsync('./horse/body-lite.glb').then(asset=>{lightModel=asset.scene}).catch(()=>{})
  if(software)await optional
  const camera=new T.PerspectiveCamera(46,innerWidth/innerHeight,.04,1800)
  let sc:T.Scene,land:ReturnType<typeof venue>,actor:ReturnType<typeof pair>,course:Course,horse=-1,low=false
@@ -97,7 +96,7 @@ export async function gameView(canvas:HTMLCanvasElement){
   camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()
  }
  resize(Math.min(1.32,devicePixelRatio));window.addEventListener('resize',()=>resize())
- let closeModel:T.Group|undefined,cinematic=false,compactVenue=false
+ let cinematic=false,compactVenue=false
  function prepare(c:Course,h=0,perf=false,rich=false,reduceScenery=false){
   rich=rich&&!perf
   const light=perf||!!(reduceScenery&&software&&smooth)
@@ -142,12 +141,12 @@ export async function gameView(canvas:HTMLCanvasElement){
      sc.remove(o);sc.add(mesh);streams.push(write)
     }
    }
-   actor=pair(cinematic?(closeModel??=cinematicModel(model)):perf&&lightModel?lightModel:model,h,c.mode,perf,c);sc.add(actor.root)
+   actor=pair(perf&&lightModel?lightModel:model,h,c.mode,perf,c);sc.add(actor.root)
    land.relay?.track(actor)
    if(cinematic)reflection=waterMirror(sc,land.key,actor.root,actor.rider)
    if(cinematic&&land.relay)land.relay.bind(actor.horse,(model.getObjectByName('Thalia') as T.SkinnedMesh).geometry)
    const marks=land.turfLayer?.records??land.court?.grid.impressions
-   const pickup=marks&&deposit(actor.feet,!!land.court,c.circuit?.site??0)
+   const pickup=marks&&deposit(actor.film,!!land.court,c.circuit?.site??0)
    trackHorn=pickup&&marks?tick=>pickup(marks,tick):undefined
    if(!land.distant&&(c.mode===0||c.mode===3)&&!c.night)canopy=cover(sc,actor.root,c.circuit?.site??0,c.night)
    if(c.night&&(c.mode===0||c.mode===3)){
