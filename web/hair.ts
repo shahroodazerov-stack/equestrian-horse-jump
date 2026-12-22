@@ -35,15 +35,15 @@ export function hairMaterial(o:Options){
  m.onBeforeCompile=shader=>{
   Object.assign(shader.uniforms,{strandMap:{value:strandMap()},rootTone:{value:o.root},tipTone:{value:o.tip},coverAt:{value:o.cover??.44},gloss0:{value:o.gloss??1}})
   if(o.sway)shader.uniforms.sway=o.sway
-  shader.vertexShader=`varying vec2 lockAt;varying vec4 lockOf;\n${o.own?'attribute vec2 uv1;':'attribute vec4 color;'}\n${o.sway?'uniform vec4 sway;':''}\n`+shader.vertexShader.replace('#include <shadowmap_vertex>',T.ShaderChunk.shadowmap_vertex.replace(/directionalLightShadow\.shadowNormalBias/g,'(directionalLightShadow.shadowNormalBias+.055)')).replace('#include <begin_vertex>',`#include <begin_vertex>
-   ${o.own?'lockAt=uv1;lockOf=vec4(.5,uv1.y,1.,0.);':'lockAt=uv;lockOf=color;'}
+  shader.vertexShader=`varying vec2 lockAt;varying vec4 lockOf;\n${o.own?'attribute vec2 uv1;attribute vec3 flow;varying vec3 flowAt;':'attribute vec4 color;'}\n${o.sway?'uniform vec4 sway;':''}\n`+shader.vertexShader.replace('#include <shadowmap_vertex>',T.ShaderChunk.shadowmap_vertex.replace(/directionalLightShadow\.shadowNormalBias/g,'(directionalLightShadow.shadowNormalBias+.055)')).replace('#include <begin_vertex>',`#include <begin_vertex>
+   ${o.own?'flowAt=normalMatrix*flow;lockAt=uv1;lockOf=vec4(.5,uv1.y,1.,0.);':'lockAt=uv;lockOf=color;'}
    ${o.sway?`{
     // Neighbouring locks lift together, the ends a little later than the roots.
     float w=color.a,ph=position.x*23.+color.r*2.4;
     float gust=.62+.38*sin(sway.w*7.3+ph)+.22*sin(sway.w*13.1-ph*1.7-2.*color.g);
     transformed+=w*(sway.xyz*gust+vec3(.0025*sin(sway.w*5.1+ph),.0015*sin(sway.w*6.7+ph*1.3),.003*sin(sway.w*4.3-ph)));
    }`:''}`)
-  shader.fragmentShader=`varying vec2 lockAt;varying vec4 lockOf;uniform sampler2D strandMap;uniform vec3 rootTone,tipTone;uniform float coverAt,gloss0;
+  shader.fragmentShader=`${o.own?'varying vec3 flowAt;':''}varying vec2 lockAt;varying vec4 lockOf;uniform sampler2D strandMap;uniform vec3 rootTone,tipTone;uniform float coverAt,gloss0;
    vec3 hairDye;float hairSky;
    vec3 fibre(vec3 L,vec3 V,vec3 N,vec3 S,float shift,float tight,float wide){
     vec3 H=normalize(L+V);vec3 a=normalize(S+N*shift);float d=dot(a,H);float s=sqrt(max(0.,1.-d*d));
@@ -51,19 +51,21 @@ export function hairMaterial(o:Options){
     return vec3(pow(s,tight),pow(s,wide),reach);}
   `+shader.fragmentShader.replace('#include <map_fragment>',`
    vec3 st=texture2D(strandMap,lockAt).rgb;
-   ${o.solid?'':`{
-    // Hold the coverage as the strands shrink below a pixel.
-    float lod=clamp(log2(max(length(dFdx(lockAt)),length(dFdy(lockAt)))*512.),0.,6.);
-    float a=st.g*(1.+.22*lod);if(a<coverAt)discard;
-   }`}
+   // Hold the coverage as the strands shrink below a pixel, and let them
+   // merge into one soft sheen in place of a glitter of separate hairs.
+   float lod=clamp(log2(max(length(dFdx(lockAt)*vec2(1.,.4)),length(dFdy(lockAt)*vec2(1.,.4)))*512.),0.,6.),merge=smoothstep(1.2,3.6,lod);
+   ${o.solid?'':'{float a=st.g*(1.+.22*lod)+merge*.5*smoothstep(0.,.12,st.g);if(a<coverAt)discard;}'}
+   st.rb=mix(st.rb,vec2(.5),merge*.75);
    float along=lockOf.g;
    vec3 dye=mix(rootTone,tipTone,smoothstep(.25,1.05,along))*(.55+.95*st.r)*(.8+.4*lockOf.r);
-   ${o.own?'dye=vColor.rgb*(.62+.85*st.r);diffuseColor.rgb=vec3(1.);':''}
+   ${o.own?'dye=vColor.rgb*(.34+1.3*dot(vColor.rgb,vec3(.3,.6,.1)));dye*=.62+.85*st.r;diffuseColor.rgb=vec3(1.);':''}
    hairDye=dye;hairSky=clamp(lockOf.b,0.,1.);diffuseColor.rgb=dye;
   `).replace('#include <color_fragment>','').replace('#include <normal_fragment_maps>',`
+   // Both faces of a lock belong to one rounded surface.
+   ${o.own?'normal=normalize(vNormal);vec3 hairT=normalize(flowAt+vec3(1e-6)),hairB=normalize(cross(hairT,normal)+vec3(1e-6));':`
    vec3 q0=dFdx(-vViewPosition),q1=dFdy(-vViewPosition);vec2 s0=dFdx(lockAt),s1=dFdy(lockAt);
    vec3 along0=cross(q1,normal)*s0.y+cross(normal,q0)*s1.y,over0=cross(q1,normal)*s0.x+cross(normal,q0)*s1.x;
-   vec3 hairT=normalize(along0+vec3(1e-9)),hairB=normalize(over0+vec3(1e-9));
+   vec3 hairT=normalize(along0+vec3(1e-9)),hairB=normalize(over0+vec3(1e-9));`}
    hairT=normalize(hairT+hairB*(st.r-.5)*.22);
    normal=normalize(normal+hairB*(st.b-.5)*1.25);
   `).replace('#include <lights_physical_fragment>',`
@@ -72,7 +74,7 @@ export function hairMaterial(o:Options){
    float glint=(st.r-.5)*.34;
   `).replace('#include <lights_fragment_begin>',`
    #undef RE_Direct
-   #define RE_Direct(L,P,N,V,C,M,R) RE_Direct_Physical(L,P,N,V,C,M,R);{vec3 f0=fibre(L.direction,V,N,hairT,-.10+glint,130.,20.),f1=fibre(L.direction,V,N,hairT,.16+glint,30.,9.);R.directSpecular+=L.color*gloss0*(vec3(.030*f0.x+.006*f0.y)*f0.z+pow(max(hairDye,vec3(0.)),vec3(.58))*(.085*f1.x+.03*f1.y)*f1.z)*(.35+.65*hairSky);R.directDiffuse+=L.color*hairDye*.318*.35*max(0.,.55-max(0.,dot(N,L.direction)))*hairSky;}
+   #define RE_Direct(L,P,N,V,C,M,R) RE_Direct_Physical(L,P,N,V,C,M,R);{vec3 f0=fibre(L.direction,V,N,hairT,-.10+glint,130.,20.),f1=fibre(L.direction,V,N,hairT,.16+glint,30.,9.);R.directSpecular+=L.color*gloss0*(vec3(.030*f0.x+.006*f0.y)*f0.z+pow(max(hairDye,vec3(0.)),vec3(.58))*(.066*f1.x+.018*f1.y)*f1.z)*(.35+.65*hairSky);R.directDiffuse+=L.color*hairDye*.318*.35*max(0.,.55-max(0.,dot(N,L.direction)))*hairSky;}
    #include <lights_fragment_begin>
    #undef RE_Direct
   `).replace('#include <aomap_fragment>',`

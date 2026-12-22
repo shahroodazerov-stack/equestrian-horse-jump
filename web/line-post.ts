@@ -1,53 +1,44 @@
 import * as T from 'three'
 import {box,canvasTexture,mesh,rod,V} from './mesh'
 
-const dark=0x14253a,slate=0x3b495b,pearl=0xfff9ed,metal=0xb8c2c6
-// A paired photocell looks across the clock line. The signs sit clear
-// of the optical axis and have independent front and reverse faces.
+const black=0x17191c,cast=0x2a2d31,steel=0xaab2b6,shell=0xf1efe8
+// One of the pair of photocells that stop the clock, at the height of a
+// horse's chest. The sign for the line stands beside it on wire legs, clear
+// of the beam, and reads from both sides.
 export function timePost(local:T.Group,p:T.Group,x:number,side:number,finish:boolean,ink:number){
- const accent=finish?0xdc962e:0x1c926c
- const axis=(a:number,b:number,r:number,s:number,c:number)=>rod(p,c,V(x,a,0),V(x,b,0),r,s,12)
- box(p,dark,x,.032,0,.44,.064,.38)
- box(p,slate,x,.079,0,.37,.03,.33)
- axis(.094,.19,.173,.106,ink)
- axis(.19,.63,.106,.086,ink)
- for(const y of [.2,.225,.59])axis(y,y+.013,.11-.05*(y-.2),.11-.05*(y-.2),pearl)
- axis(.63,.677,.096,.076,metal)
- box(p,slate,x,.773,0,.18,.206,.196)
- box(p,dark,x,.84,0,.208,.046,.219)
- for(const [a,b,r,c] of [[.09,.122,.069,metal],[.122,.159,.059,dark],[.159,.163,.042,0x194f69],[.163,.166,.029,0x061428]]){
-  rod(p,c,V(x-side*a,.766,0),V(x-side*b,.766,0),r,r,12)
- }
- for(const face of [-1,1]){
-  box(p,dark,x,.758,face*.101,.126,.073,.009)
-  box(p,0x7bd295,x-side*.026,.763,face*.107,.028,.021,.006)
-  box(p,0xd19c52,x+side*.025,.763,face*.107,.022,.021,.006)
- }
- axis(.875,1.89,.038,.038,metal)
- for(const y of [1.034,1.682])axis(y-.035,y+.035,.059,.059,ink)
- box(p,dark,x,1.355,0,.872,.566,.101)
- box(p,pearl,x,1.355,0,.85,.54,.11)
- const art=canvasTexture(512,320,c=>{
-  c.fillStyle='#f9f7ef';c.fillRect(0,0,512,320)
-  c.fillStyle='#102a49';c.fillRect(0,0,512,68)
-  c.fillStyle='#faf8f2';c.font='bold 30px sans-serif';c.textAlign='center'
-  c.fillText('T H E   L A S T   S T R I D E',256,46)
-  c.fillStyle='#0a2240';c.font='900 148px sans-serif';c.fillText(finish?'FINISH':'START',256,223,462)
-  c.fillStyle='#'+accent.toString(16);c.fillRect(0,262,512,58)
-  if(finish){
-   for(let i=0;i<16;i++)for(let j=0;j<2;j++){
-    c.fillStyle=(i+j)%2?'#102a49':'#f9f7ef';c.fillRect(i*32,262+j*29,32,29)
-   }
-  }else{
-   c.strokeStyle='#f9f7ef';c.lineWidth=9
-   for(const dx of [-62,0,62]){
-    c.beginPath();c.moveTo(234+dx,304);c.lineTo(256+dx,281);c.lineTo(278+dx,304);c.stroke()
-   }
-  }
+ const up=(a:number,b:number,r:number,s:number,c:number,n=20)=>rod(p,c,V(x,a,0),V(x,b,0),r,s,n)
+ up(0,.022,.205,.205,cast,28);up(.022,.05,.20,.115,cast,28);up(.05,.085,.040,.034,cast)
+ up(.08,.99,.0215,.0215,steel);up(.60,.655,.031,.031,black);up(.955,.985,.029,.029,black)
+ rod(p,black,V(x,.628,0),V(x,.628,.052),.010,.008,8);rod(p,black,V(x-.02,.628,.056),V(x+.02,.628,.056),.010,.010,8)
+ // The sleeve carries the colour of the ground.
+ rod(p,ink,V(x,.12,0),V(x,.58,0),.052,.052,24);for(const y of [.118,.575])rod(p,shell,V(x,y,0),V(x,y+.012,0),.0535,.0535,24)
+ // The cell: a sealed box with a hooded lens towards its partner.
+ box(p,black,x,1.055,0,.118,.150,.092);box(p,shell,x+side*.012,1.055,0,.098,.128,.0965);box(p,black,x,1.134,0,.128,.010,.104)
+ rod(p,black,V(x-side*.055,1.066,0),V(x-side*.112,1.066,0),.033,.036,20)
+ rod(p,0x0b1d3a,V(x-side*.088,1.066,0),V(x-side*.0905,1.066,0),.029,.029,20)
+ rod(p,black,V(x-side*.055,1.014,0),V(x-side*.075,1.014,0),.012,.012,12)
+ for(const f of [-1,1]){box(p,finish?0xd63a22:0x2fae58,x+side*.034,1.098,f*.0485,.010,.010,.002);box(p,cast,x+side*.012,1.045,f*.0484,.060,.038,.0016)}
+ // Cable down the pole and away over the ground.
+ const lead=[V(x+side*.03,.99,-.03),V(x+side*.034,.5,-.034),V(x+side*.04,.07,-.05),V(x+side*.21,.012,-.12),V(x+side*.75,.007,-.05)]
+ mesh(p,new T.TubeGeometry(new T.CatmullRomCurve3(lead),28,.0052,6),black).castShadow=false
+ const u=x+side*.62,W=.72,H=.30,y=.66
+ for(const s of [-1,1])rod(p,steel,V(u+s*.24,-.02,0),V(u+s*.24,y+.10,0),.0075,.0075,10)
+ box(p,shell,u,y,0,W,H,.016);box(p,cast,u,y,0,W+.012,H+.012,.010)
+ const art=canvasTexture(1024,426,c=>{
+  c.fillStyle='#f4f2ec';c.fillRect(0,0,1024,426)
+  const base='#'+ink.toString(16).padStart(6,'0')
+  c.fillStyle=base;c.fillRect(0,0,1024,74);c.fillRect(0,404,1024,22)
+  c.fillStyle='#fbfaf6';c.textBaseline='middle';c.textAlign='center';c.font='600 38px "Helvetica Neue",Arial,sans-serif';c.letterSpacing='13px'
+  c.fillText('THE LAST STRIDE',518,40);c.letterSpacing='4px'
+  c.fillStyle='#15181d';c.font='800 226px "Helvetica Neue",Arial,sans-serif';c.fillText(finish?'FINISH':'START',514,250,930);c.letterSpacing='0px'
+  if(finish)for(let i=0;i<4;i++)for(let j=0;j<2;j++)for(const at of [0,936]){c.fillStyle=(i+j)%2?'#15181d':'#f4f2ec';c.fillRect(at+j*44,102+i*70,44,70)}
+  // Rain leaves a little dust under the band and along the lower edge.
+  const dust=c.createLinearGradient(0,330,0,426);dust.addColorStop(0,'#8a775800');dust.addColorStop(1,'#8a775848');c.fillStyle=dust;c.fillRect(0,330,1024,96)
  })
- const face=new T.MeshStandardMaterial({map:art,roughness:.62})
+ art.anisotropy=8
+ const face=new T.MeshStandardMaterial({map:art,roughness:.46})
  for(const sign of [1,-1]){
-  const panel=mesh(local,new T.PlaneGeometry(.832,.52),face,x,1.355,.056*sign)
+  const panel=mesh(local,new T.PlaneGeometry(W-.012,H-.012),face,u,y,.0086*sign)
   panel.rotation.y=sign>0?0:Math.PI
   panel.name=finish?'Finish board':'Start board';panel.castShadow=false
  }

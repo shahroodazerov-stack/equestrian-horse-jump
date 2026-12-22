@@ -1,16 +1,42 @@
 import * as T from 'three'
-import type {Gate} from '../content/courses'
+import type {Course,Gate} from '../content/courses'
+import {box,V,rod} from './mesh'
+import {sow,type Kind} from './flora'
+import {stops} from '../content/circuit'
 
 type Contact={tick:number,x:number,z:number}
+const lath=0xf6f3ea
+// Everything around the pool: a clipped hedge in a low white trough to jump
+// from, white laths at the water's edge, flags at the four corners, and beds
+// of flowers along the short sides, clear of the way through.
+export function poolside(local:T.Group,p:T.Group,c:Course,g:Gate){
+ const site=c.circuit?.site??0,w=g.w/2
+ for(const z of [-g.l,0])box(p,lath,0,.034,z,g.w+.24,.068,.115)
+ for(const s of [-1,1])box(p,lath,s*(w+.06),.034,-g.l/2,.115,.068,g.l-.11)
+ box(p,lath,0,.10,.36,g.w-.10,.20,.024);box(p,lath,0,.10,.10,g.w-.10,.20,.024)
+ for(const s of [-1,1])box(p,lath,s*(w-.06),.10,.23,.024,.20,.28)
+ const cut=Math.round(g.w/.62)
+ for(let i=0;i<cut;i++)sow(local,'brush',V((i+.5)/cut*g.w-w,.37,.23),i%2?Math.PI:0,V(g.w/cut*1.03,.80,.60),['white','white'],.80+.12*Math.sin(i*2.7+site))
+ for(const s of [-1,1])for(const z of [.02,-g.l]){
+  const x=s*(w+.17)
+  rod(p,0x23262a,V(x,0,z),V(x,.05,z),.10,.085,12)
+  rod(p,lath,V(x,.04,z),V(x,1.94,z),.019,.019,10)
+ }
+ const palette=[[['white','rose'],['yellow','orange']],[['red','white'],['yellow','white']],[['red','white'],['white','red']],[['violet','white'],['lilac','pink']],[['white','pink'],['apricot','red']]] as const
+ const dye=palette[site%palette.length],gulf=['athens','villa','harbour','crescent'].includes(stops[site].scene)
+ for(const s of [-1,1]){
+  for(let j=0;j<3;j++)sow(local,'patch',V(s*(w+.79+.10*(j%2)),0,-.42-j*(g.l-.84)/2),j*2.2+s+site,V(1.02,1+.12*((j*7)%3-1),1.02),dye[(j+(s>0?1:0))%2])
+  if(gulf)sow(local,'cane',V(s*(w+1.62),0,-g.l/2-.1),s*1.3+site,.92,['white','white'])
+  else sow(local,`bed${(site+(s>0?1:0))%3}` as Kind,V(s*(w+1.78),0,-g.l/2),s*1.9+site,V(.62,.86,.72),dye[s>0?1:0])
+ }
+}
 const clamp=(x:number)=>Math.max(0,Math.min(1,x))
 // Width follows local X. Depth runs towards -Z, with the origin at
 // the middle of the pool. Derive the wave field from race time, so
 // replay can reconstruct the same normals in any frame order.
 export function surface(geometry:T.PlaneGeometry,g:Gate){
  const {position:p,normal:n,color:c}=geometry.attributes
- const rgba=c.array.slice()
- const uv=geometry.attributes.uv as T.BufferAttribute
- uv.setUsage(T.DynamicDrawUsage)
+ const foamy=c as T.BufferAttribute
  const base=new Float32Array(p.count),taper=new Float32Array(p.count)
  for(let i=0;i<p.count;i++){
   const x=p.getX(i),z=p.getZ(i)
@@ -60,62 +86,9 @@ export function surface(geometry:T.PlaneGeometry,g:Gate){
    p.setY(i,base[i]+s*Math.max(-.041,Math.min(.066,y)))
    const inv=1/Math.sqrt(1+(dx*dx+dz*dz)*s*s)
    n.setXYZ(i,-dx*s*inv,inv,-dz*s*inv)
-   // Project onto a liner about 14 cm beneath the moving surface.
-   // A broad swell advects the smaller ripples against the crosswind.
-   uv.setXY(i,(x+.17*dx+.052*Math.sin(b*.37-time)+.034*Math.cos(.24*d)+.032*time)/1.84,
-    (z+.17*dz+.036*Math.cos(a*.29+time)-.039*time)/.97)
-   const light=1+.63*s*Math.tanh(2.6*dz-1.2*dx+8*y)
-   const spark=s*(.46*clamp((dz-.049)*20)**3+clamp(foam))
-   c.setXYZW(i,rgba[i*4]*light+spark,rgba[i*4+1]*light+.83*spark,rgba[i*4+2]*light+.59*spark,.99)
+   foamy.setW(i,Math.min(1,foam*s*1.4))
   }
-  uv.needsUpdate=p.needsUpdate=n.needsUpdate=c.needsUpdate=true
+  p.needsUpdate=n.needsUpdate=c.needsUpdate=true
  }
  return {add,clear,draw}
-}
-
-// Focus refracted sunlight on the shallow blue liner. Accumulate a
-// periodic field of rays onto a lower resolution grid so a moving
-// highlight has width and does not break up in the distance.
-let liner:Uint8Array<ArrayBuffer>|undefined
-function focusRays(size:number){
- const energy=new Float32Array(size*size),samples=size*3
- const tau=2*Math.PI
- // Interfere ripples of different directions, frequencies and phases.
- // Use integer frequencies to keep the tile periodic on both axes.
- const waves=[[4,7,.62],[8,-4,.78],[1,11,.39],[13,2,.24],[6,4,.44],[3,-7,.61],[13,-7,.21],[6,13,.25],[7,-9,.32],[2,4,.73]]
- const sine=waves.map((_,k)=>Float32Array.from({length:samples},(_,n)=>Math.sin(tau*n/samples+3.74*k)))
- const index=new Int32Array(waves.length)
- for(let j=0;j<samples;j++)for(let i=0;i<samples;i++){
-  let px=(i+.5)/3,py=(j+.5)/3
-  for(let w=0;w<waves.length;w++){
-   const a=waves[w]
-   const f=sine[w][index[w]]*a[2]*.0021*size
-   px+=a[0]*f;py+=a[1]*f
-   index[w]+=a[0]
-   if(index[w]>=samples)index[w]-=samples
-   if(i===samples-1)index[w]=(index[w]+a[1]+samples)%samples
-  }
-  const k=Math.floor(px),l=Math.floor(py),s=px-k,t=py-l
-  const x0=(k+size)%size,x1=(x0+1)%size,y0=(l+size)%size,y1=(y0+1)%size
-  energy[y0*size+x0]+=(1-s)*(1-t)
-  energy[y0*size+x1]+=s*(1-t)
-  energy[y1*size+x0]+=(1-s)*t
-  energy[y1*size+x1]+=s*t
- }
- const pixels=new Uint8Array(energy.length*4)
- for(let i=0;i<energy.length;i++){
-  const gain=1-Math.exp(-energy[i]/16)
-  pixels[4*i]=107+94*gain;pixels[4*i+1]=122+73*gain
-  pixels[4*i+2]=163+47*gain;pixels[4*i+3]=255
- }
- return pixels
-}
-export function caustics(){
- const size=128
- liner??=focusRays(size)
- const texture=new T.DataTexture(liner,size,size)
- texture.wrapS=texture.wrapT=T.RepeatWrapping
- texture.magFilter=T.LinearFilter;texture.minFilter=T.LinearMipmapLinearFilter
- texture.generateMipmaps=true;texture.anisotropy=4;texture.needsUpdate=true
- return texture
 }

@@ -48,7 +48,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
   for(let j=0;j<=n;j++)for(let side=0;side<3;side++){
    const k=3*(i*(n+1)+j),a=k+side,b=k+(side+1)%3
    if(j)(i<solidCount&&j<=fadeStart?indices:shell).push(a-3,a,b,b,b-3,a-3)
-   const c=blend*(.66+.52*j/n+.1*Math.sin(8*j/n+phi))*(side===1?.8:1)
+   const c=blend*(.66+.52*j/n+.1*Math.sin(8*j/n+phi))*(side===1?.94:1)
    // Sun-bleached guard hairs are palest at the ends and outside the plume.
    // Selene has a darker dock. Pale cover hairs run down the sides
    // of the tail and pick up the sun much sooner than the undercoat.
@@ -62,7 +62,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
    const scatter=silver?clip((f-.06)*3)*(.64+.36*dist):0
    if(scatter)hair.lerp(sun,.31*scatter)
    const tone=(c+scatter*(.98-c)*.68)*(low?(outer?1.26:1):1.33)
-   const red=tone*hair.r*(1+.084*scatter),green=tone*hair.g*(1+.029*scatter),blue=tone*hair.b*(1-.143*scatter)
+   const red=tone*hair.r*(1+.02*scatter),green=tone*hair.g*(1+.01*scatter),blue=tone*hair.b*(1-.02*scatter)
    colors.push(red,green,blue)
    uv.push(.93*dist+.016*side,.98*j/n)
    // On the three faces of the outer locks, the cross section spans
@@ -115,8 +115,11 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
  geo.setDrawRange(0,indices.length)
  const nor=new T.BufferAttribute(new Float32Array(pos.count*3),3).setUsage(T.DynamicDrawUsage)
  geo.setAttribute('normal',nor)
+ // Which way the hair runs, for the glint across it.
+ const flow=new T.BufferAttribute(new Float32Array(pos.count*3),3).setUsage(T.DynamicDrawUsage)
+ geo.setAttribute('flow',flow)
  const g=new T.BufferGeometry();g.setIndex(shell)
- for(const name of ['position','uv','uv1','color','normal'])g.setAttribute(name,geo.attributes[name])
+ for(const name of ['position','uv','uv1','color','normal','flow'])g.setAttribute(name,geo.attributes[name])
  g.boundingSphere=new T.Sphere(V(-1.37,1.1,0),2.3)
  const veil=mesh(o,g,hairMaterial({root:tint,tip:tint,own:true,cover:.46,gloss}))
  veil.frustumCulled=false;veil.name='Tail guard hairs';veil.castShadow=!low;veil.customDepthMaterial=hairDepth(true)
@@ -130,7 +133,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
  }))
  const guide=bundles[0].guide
  const frames=guide.map(()=>({normal:V(),binormal:V(),fan:0,drift:0,burst:0}))
- const tangent=V(),axis=V(),edge=V()
+ const tangent=V(),axis=V(),edge=V(),run=V()
  function set(t:number,speed:number,phase:number,k:number,bend:number,seek:number,receive:number,touch=Infinity,lead=1,backPitch=0,dock=V(),flight=0,prepare=0,gathering=false){
   const drive=clip(speed/8),wind=.53*drive+.41*k,beat=drive*(1-k)
   const waveAt=(delay:number)=>Math.sin(phase-delay)*(1-seek)+Math.sin(receive-delay)*seek
@@ -279,6 +282,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
     axis.lerpVectors(guide[section],guide[section+1],a)
     edge.lerpVectors(path[section],path[section+1],a)
     axis.lerp(edge,lag)
+    run.subVectors(path[section+1],path[section])
     const curl=Math.sin(wave+8.7*h-.7*t)
     const {normal:u,binormal:b,fan,drift,burst}=frames[frame]
     // The main locks bend in groups. Finer strands at the margins
@@ -325,15 +329,16 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
      const du=r*offsets[side][0],dv=r*offsets[side][1]
      // Light the plume as one rounded body. Each lock only bends the
      // surface a little, or it would read as a bundle of cords.
-     const nu=2.2*offsets[side][0]*.42+q*plump,nv=2.2*offsets[side][1]*.42+w*plump
+     const nu=offsets[side][0]*.5+q*plump,nv=offsets[side][1]*.5+w*plump
      const nx=nu*u.x+nv*b.x,ny=nu*u.y+nv*b.y,nz=nu*u.z+nv*b.z,nl=1/Math.max(1e-6,Math.hypot(nx,ny,nz))
      nor.setXYZ(v,nx*nl,ny*nl,nz*nl)
+     flow.setXYZ(v,run.x,run.y,run.z)
      pos.setXYZ(v++,ax+du*u.x+dv*b.x,by+du*u.y+dv*b.y,c+du*u.z+dv*b.z)
     }
     if(j===n)ends[i].set(ax,by,c)
    }
   }
-  pos.needsUpdate=nor.needsUpdate=true
+  pos.needsUpdate=nor.needsUpdate=flow.needsUpdate=true
  }
  return {set,ends,mesh:o,leg}
 }

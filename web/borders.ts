@@ -3,19 +3,6 @@ import {sow,type Kind} from './flora'
 import {stops} from '../content/circuit'
 import type {Course} from '../content/courses'
 
-// Evaluate the wind at a fixed position in arena space. Both the
-// planters and the palms at the water use the same replay clock.
-export function breeze(t:number){
- return {t,yaw:1.01+.15*Math.sin(1.51*t),gust:.51+.25*Math.sin(1.92*t)+.09*Math.cos(2.3*t)}
-}
-export function bend(weights:number[],{t,yaw,gust}:ReturnType<typeof breeze>,phase:number,rotation:number){
- const d=gust+.115*Math.sin(phase-3.61*t)+.044*Math.cos(phase+5.1*t)
- const angle=yaw+rotation+.162*Math.sin(phase-2.43*t)
- weights[0]=d*Math.cos(angle)
- weights[1]=d*Math.sin(angle)
- weights[2]=.66*Math.sin(phase-6.1*t)+.33*Math.sin(.7*phase-8.8*t)
-}
-
 const palettes=[
  [['white','rose'],['yellow','orange'],['pink','white']],
  [['red','white'],['yellow','white'],['orange','yellow']],

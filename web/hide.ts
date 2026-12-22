@@ -128,11 +128,11 @@ export function hide(mount:number,low:boolean){
     float bridge=smoothstep(1.17,1.21,R.x)*step(1.4,R.y);
     float ragged=.013*cloudB+.022*tone+.010*cloudC+.012*(cloud3(R*vec3(60.,24.,60.))-.5);
     float star=length(vec2(R.z*1.15+.006,(R.y-1.925)*.62+.25*abs(R.z)))+ragged;
-    hideWhite=max(hideWhite,blaze.x*bridge*smoothstep(.0245,.0195,star));
+    hideWhite=max(hideWhite,blaze.x*bridge*smoothstep(.0265,.0175,star+.006*hideFine));
     float width=.010+.016*exp(-900.*(R.y-1.93)*(R.y-1.93))+.006*smoothstep(1.62,1.54,R.y)+.004*sin(R.y*21.);
     hideWhite=max(hideWhite,blaze.y*bridge*smoothstep(.003,-.003,abs(R.z+.004*sin(R.y*17.))-width+ragged)*smoothstep(1.985,1.955,R.y+.4*abs(R.z))*smoothstep(1.475,1.50,R.y));
     hideWhite=max(hideWhite,blaze.z*bridge*smoothstep(.0215,.017,length(vec2(R.z-.006,(R.y-1.555)*.7))+ragged));
-    dye=mix(dye,vec3(.70,.66,.59)*clamp(1.+.9*tone+.35*hideFine,.55,1.25),hideWhite);
+    dye=mix(dye,vec3(.58,.545,.49)*clamp(1.+1.1*tone+.45*hideFine,.5,1.25),hideWhite);
     // Bare skin inside the nostrils, on the lips and round the eye.
     hideBare=clamp(smoothstep(.80,1.,mask.r)*muzzle+(1.-smoothstep(.10,.32,hideAO))*step(1.2,R.x),0.,1.);
     vec3 skin=mix(vec3(.026,.021,.021),vec3(.33,.155,.125),hideWhite*.8);
@@ -157,6 +157,8 @@ export function hide(mount:number,low:boolean){
     float roughnessFactor=roughness;
     roughnessFactor+=.10*hideFine-.10*tone-.13*hideSweat+.05*cloudA+.06*pale;
     roughnessFactor=mix(roughnessFactor,.40+.12*cloudB,hideBare*.8);
+    // The rims of the lids are damp rather than mirror-bright.
+    float rim=(1.-smoothstep(.10,.42,hideAO))*step(1.2,R.x)*(1.-muzzle);roughnessFactor=mix(roughnessFactor,.62,rim);
     roughnessFactor=mix(roughnessFactor,.46+.2*cloudC,hideHorn);
     roughnessFactor=clamp(roughnessFactor,.22,.9);
    `).replace('#include <normal_fragment_maps>',`

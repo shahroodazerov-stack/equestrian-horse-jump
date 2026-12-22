@@ -356,7 +356,7 @@ const gradeShader=`
   if(overlay>.5){alpha=min(1.,c.a*2.);c.rgb/=max(alpha,.001);}
   else c.rgb=mix(c.rgb,texture2D(glow,at).rgb,.055);
   vec2 r=q*vec2(aspect,1.)/length(vec2(aspect,1.));
-  float fall=1./(1.+1.15*dot(r,r));
+  float fall=1./(1.+.72*dot(r,r));
   if(overlay<.5)c.rgb*=fall*fall;
   vec3 o=film(c.rgb*exposure*iris);
   o=mix(o*12.92,1.055*pow(max(o,.0031308),vec3(1./2.4))-.055,step(.0031308,o));
@@ -430,7 +430,7 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false):Pip
  const refocus=rich?make(focusShader,{soft:{value:null},...lens}):undefined
  const shutter=make(shutterShader,{travel:{value:travel}},{LONGEST:'26.'})
  const down=make(downShader,{}),up=make(upShader,{wide:{value:null},share:{value:.5}})
- const grade=make(gradeShader,{glow:{value:null},exposure:{value:1},aspect:{value:1},overlay:{value:0},contrast:{value:1},colour:{value:1}},{RICH:Number(rich),KEY:'.30'})
+ const grade=make(gradeShader,{glow:{value:null},exposure:{value:1},aspect:{value:1},overlay:{value:0},contrast:{value:1},colour:{value:1}},{RICH:Number(rich),KEY:'.335'})
  grade.vertexShader=meterShader
  const finish=make(finishShader,{overlay:{value:0}},{SHARP:rich?'.15':'.09'})
  const half=[rich?own(surface()):undefined,rich?own(surface()):undefined]

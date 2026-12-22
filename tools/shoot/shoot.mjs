@@ -3,7 +3,7 @@
 // Site 10 is the dressage court and 11 the cross-country field. Add
 // eye=ahead,up,side,ahead,up,side,fov for a free camera around the horse,
 // world=x,y,z,x,y,z,fov for a fixed one, or gate=n,ahead,up,side,fov to look
-// at jump n (aim at half its height). near=n,metres rides on to jump n. LOOK=contrast,colour,exposure.
+// at jump n (aim at half its height). near=n,metres rides on to jump n, ring=n takes the nth championship course. LOOK=contrast,colour,exposure.
 import {chromium} from 'playwright'
 import {mkdirSync,writeFileSync} from 'node:fs'
 const [out='shots',...views]=process.argv.slice(2)
@@ -39,13 +39,14 @@ try{
   const trace=await (await fetch('/tests/traces/xc.json')).json();trace.c=xc
   let field
   let key='',run=arena
-  window.shoot=async({site,tick,cam,night,mount,eye,near})=>{
-   const next=[site,night,mount].join()
+  const rings=[]
+  window.shoot=async({site,tick,cam,night,mount,eye,near,ring})=>{
+   const next=[site,night,mount,ring].join()
    const t0=performance.now()
    if(next!==key){
-    run=site===10?court:site===11?(field??=new Run(wasm,xc,0,trace.help,0,0,trace)):arena
+    run=site===10?court:site===11?(field??=new Run(wasm,xc,0,trace.help,0,0,trace)):ring===undefined?arena:(rings[ring]??=new Run(wasm,tracks[ring],0,1))
     // Bypass the software compaction so this matches a real GPU.
-    view.prepare(site===11?xc:site===10?test.c:visit(schooling,site,mount,night||site>=5,night),mount%3,false,rich,false)
+    view.prepare(site===11?xc:site===10?test.c:visit(ring===undefined?schooling:tracks[ring],site,mount,night||site>=5,night),mount%3,false,rich,false)
     key=next
    }
    const t1=performance.now()
@@ -56,7 +57,7 @@ try{
    // Ride on until this many metres are left to a numbered jump.
    if(near){
     const g=run.course.g[near[0]]
-    while((g.p[0]-s[1])**2+(g.p[1]-s[2])**2>near[1]**2&&s[0]<120000)run.seek(s[0]+20)
+    while((g.p[0]-s[1])**2+(g.p[1]-s[2])**2>near[1]**2&&s[0]<16000)run.seek(s[0]+20)
    }
    if(look?.[2])view.scene.userData.exposure*=look[2]/(view.scene.userData.rated??1),view.scene.userData.rated=look[2]
    view.reset();view.land.clear();run.restoreFooting(view.land.footing.stepAt)
@@ -90,6 +91,7 @@ try{
    else if(q.startsWith('m'))o.mount=Number(q.slice(1))
    else if(q.startsWith('eye='))o.eye={v:q.slice(4).split(',').map(Number)}
    else if(q.startsWith('near='))o.near=q.slice(5).split(',').map(Number)
+   else if(q.startsWith('ring='))o.ring=Number(q.slice(5))
    else if(q.startsWith('gate='))o.eye={gate:true,v:q.slice(5).split(',').map(Number)}
    else if(q.startsWith('world='))o.eye={world:true,v:q.slice(6).split(',').map(Number)}
   }

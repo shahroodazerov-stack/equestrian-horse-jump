@@ -4,14 +4,15 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 // Beds, ferns and planters built from photographs of real plants. Every kind
 // is one instanced mesh near the camera and a lighter one further away.
 export type Kind=typeof kinds[number]
-const kinds=['bed0','bed1','bed2','pot','urn','patch','brush','tall','green'] as const
+const kinds=['bed0','bed1','bed2','pot','urn','patch','brush','tall','green','date','cane'] as const
+const palms=(k:Kind)=>k==='date'||k==='cane'
 const seasonal=(k:Kind)=>k==='brush'||k==='tall'||k==='green'
 type Sown={kind:Kind,at:T.Matrix4,x:number,z:number,main:T.Color,other:T.Color}
 const shapes=new Map<string,T.BufferGeometry>()
-let sheet:T.Texture|undefined,wild:T.Texture|undefined,waiting:Promise<void>|undefined
+let sheet:T.Texture|undefined,wild:T.Texture|undefined,exotic:T.Texture|undefined,waiting:Promise<void>|undefined
 export const loadFlora=()=>waiting??=Promise.all([
- new GLTFLoader().loadAsync('./flora/flora.glb').then(({scene})=>scene.traverse(o=>{if(o instanceof T.Mesh)shapes.set(o.name,o.geometry)})),
- ...['flora','meadow'].map((name,i)=>new T.TextureLoader().loadAsync('./flora/'+name+'.webp').then(t=>{t.flipY=false;t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;if(i)wild=t;else sheet=t}))]).then(()=>{},e=>{waiting=undefined;throw e})
+ ...['flora','palm'].map(name=>new GLTFLoader().loadAsync('./flora/'+name+'.glb').then(({scene})=>scene.traverse(o=>{if(o instanceof T.Mesh)shapes.set(o.name,o.geometry)}))),
+ ...['flora','meadow','palm'].map((name,i)=>new T.TextureLoader().loadAsync('./flora/'+name+'.webp').then(t=>{t.flipY=false;t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;if(!i)sheet=t;else if(i===1)wild=t;else exotic=t}))]).then(()=>{},e=>{waiting=undefined;throw e})
 
 // Reflectance of real petals, in linear light.
 const petals={white:[.74,.72,.66],pink:[.72,.20,.36],rose:[.62,.05,.17],red:[.56,.022,.02],yellow:[.80,.49,.03],orange:[.78,.19,.012],violet:[.24,.07,.40],lilac:[.52,.34,.62],apricot:[.80,.42,.20]} as const
@@ -96,9 +97,9 @@ export function flora(sc:T.Scene,low:boolean,wind:boolean){
  const list=sown.splice(0),air={value:new T.Vector3()}
  if(!sheet||!list.length)return undefined
  const map=sheet
- const mat=leafage(map,air),needles=wild&&leafage(wild,air,true)
+ const mat=leafage(map,air),needles=wild&&leafage(wild,air,true),fronds=exotic&&leafage(exotic,air)
  const cut=(map:T.Texture)=>new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,map,alphaTest:.4,side:T.DoubleSide})
- const cast=cut(map),fine=wild&&cut(wild)
+ const cast=cut(map),fine=wild&&cut(wild),feather=exotic&&cut(exotic)
  const beds=kinds.flatMap(kind=>{
   const all=list.filter(p=>p.kind===kind)
   if(!all.length)return []
@@ -107,10 +108,10 @@ export function flora(sc:T.Scene,low:boolean,wind:boolean){
    const main=new T.InstancedBufferAttribute(new Float32Array(3*n),3),other=new T.InstancedBufferAttribute(new Float32Array(3*n),3)
    g.setAttribute('dyeMain',main);g.setAttribute('dyeOther',other)
    if(seasonal(kind))g.setAttribute('season',main)
-   const m=new T.InstancedMesh(g,seasonal(kind)&&needles?needles:mat,n);m.count=0;m.name='Planting · '+kind+end;m.frustumCulled=false;m.castShadow=m.receiveShadow=true;m.customDepthMaterial=seasonal(kind)?fine:cast
+   const m=new T.InstancedMesh(g,palms(kind)?fronds:seasonal(kind)&&needles?needles:mat,n);m.count=0;m.name='Planting · '+kind+end;m.frustumCulled=false;m.castShadow=m.receiveShadow=true;m.customDepthMaterial=palms(kind)?feather:seasonal(kind)?fine:cast
    sc.add(m);return {m,main,other}
   })
-  return [{all,pair,near:new Uint8Array(all.length).fill(2),reach:kind.startsWith('bed')?1.2:kind==='patch'?.6:kind==='brush'?.8:.35}]
+  return [{all,pair,near:new Uint8Array(all.length).fill(2),reach:kind.startsWith('bed')?1.2:kind==='date'?4.5:kind==='cane'?1.6:kind==='patch'?.6:kind==='brush'?.8:.35}]
  })
  return {
   select(camera:T.PerspectiveCamera,height:number){

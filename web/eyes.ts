@@ -33,8 +33,8 @@ function wet(){
    vec2 iq=q+bent.xy/max(.25,-bent.z)*3.4*smoothstep(19.,10.,length(q));
    float limb=length(q/vec2(17.2,14.6)),iris=length(iq/vec2(15.8,13.2)),ang=atan(iq.y,iq.x);
    float fibre=en(vec2(ang*26.,iris*3.))*.6+en(vec2(ang*61.,iris*6.))*.4;
-   vec3 sclera=mix(vec3(.10,.066,.048),vec3(.020,.013,.010),smoothstep(1.35,1.02,limb));
-   vec3 tint=mix(vec3(.052,.020,.0075),vec3(.016,.0068,.0036),smoothstep(.45,1.,iris))*(.55+.9*fibre);
+   vec3 sclera=mix(vec3(.040,.026,.019),vec3(.012,.008,.0065),smoothstep(1.35,1.02,limb));
+   vec3 tint=mix(vec3(.027,.0108,.0046),vec3(.0095,.0044,.0027),smoothstep(.40,.95,iris))*(.55+.9*fibre);
    // Horizontal pupil, with the dark granules on its upper edge.
    vec2 pq=iq-vec2(0.,.2);float bump_=1.1*en(vec2(iq.x*.9,4.))*smoothstep(0.,1.,pq.y)*smoothstep(7.,2.,abs(pq.x));
    float pupil=length(max(abs(pq)-vec2(5.4,1.),0.))-3.0-bump_;

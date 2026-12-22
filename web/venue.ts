@@ -32,8 +32,7 @@ import {coldDish,daylightBank} from './reflector'
 import {daylightAxis} from './mast'
 import {canopyStrength,grassLight,grassBanks} from './sward'
 import {verge,margin} from './verge'
-import {surface,caustics} from './open-water'
-import {banks as waterBanks} from './oasis'
+import {surface,poolside} from './open-water'
 import {pole,cup} from './poles'
 import {railFinish} from './rail-finish'
 import {pot,sown,flora} from './flora'
@@ -63,7 +62,7 @@ import {marquee} from './marquee'
 import {enclosure,perimeter,courtFlags} from './perimeter'
 import {sections,chair} from './batches'
 import {drySoil,fieldPath} from './dryfield'
-import {pondWater} from './pond'
+import {pondWater,poolWater} from './pond'
 import {countryJump,skins,shore,type Skins} from './country-fence'
 import {water,wet,polePose,fall} from './impacts'
 export {water,wet} from './impacts'
@@ -609,14 +608,16 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,skin?:Ski
  const parts:T.Group[]=[]
  for(let side of [-1,1]){
   let x=(w+.14)*side,y=design==='aqueduct'?h+.095:k?Math.max(1.55,h+.44):2.08
-  if(c.mode!==2||!k)rod(p,white,V(x,0,0),V(x,y+.29,0),.032)
+  if(k!==2&&(c.mode!==2||!k))rod(p,white,V(x,0,0),V(x,y+.29,0),.032)
   if(!k||(c.mode!==2&&k===1))marker(p,x,y,side)
   else if(k<3){
    let flag=new T.BufferGeometry(),f=side===1?.405:.335
    const pts=[0,0,0,side*f,0,0,side*f,-.224,0,0,-.224,0]
    if(side>0)pts[4]=-.112
    flag.setAttribute('position',new T.Float32BufferAttribute(pts,3));flag.setIndex(side>0?[0,3,1]:[0,1,3,1,2,3])
-   flag.computeVertexNormals();mesh(p,flag,side<0?white:red,x,y+.276,0)
+   flag.computeVertexNormals()
+   // Slim posts stand at all four corners of an open water.
+   for(const z of k===2?[.02,-g.l]:[0])mesh(p,flag,side<0?white:red,k===2?side*(w+.17):x,k===2?1.93:y+.276,z).castShadow=true
   }
   if(!k){
    timePost(local,p,x,side,!!g.num,c.circuit?stops[c.circuit.site].trim:navy)
@@ -637,9 +638,10 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,skin?:Ski
     }
     continue
    }
-   box(p,white,x,.445,0,.1,.89,.1)
    if(side>0){
-    plaque(local,label(g),x+.26,.6,.1,.56)
+    const u=side*(w+.62)
+    if(c.circuit?.site){plaque(local,label(g),u,.28,.85,.52);box(p,navy,u,.28,.815,.654,.559,.058)}
+    else numberBlock(local,label(g),u,1.02)
    }
    continue
   }
@@ -713,58 +715,41 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,skin?:Ski
  let wind:ReturnType<typeof shimmer>|undefined
  let pool:ReturnType<typeof surface>|undefined,ford:T.MeshStandardMaterial|undefined
  if(k===2||water(g,c)){
-  const still=k===2?undefined:pondWater()
-  let l=water(g,c)?14:g.l,width=g.w+(water(g,c)?6:0)
-   let pond=mesh(local,new T.PlaneGeometry(width,l,k===2?(low?32:60):low?32:52,k===2?(low?24:46):low?46:72),still?.material??new T.MeshStandardMaterial({color:0x368d99,transparent:true,opacity:.83,roughness:.18,metalness:.18,side:T.DoubleSide}))
-   pond.geometry.rotateX(-pi/2);pond.position.z=-l*.5
-   let pos=pond.geometry.getAttribute('position')
-   const shades=[]
-   const waterMat=pond.material as T.MeshStandardMaterial
-   if(still){pond.castShadow=false;pond.renderOrder=2}
-   else{
-    const ripple=caustics();ripple.wrapS=ripple.wrapT=T.RepeatWrapping
-    waterMat.map=waterMat.bumpMap=ripple;waterMat.color.setHex(0xd0ffff);waterMat.vertexColors=true
-   }
-   for(let j=0;j<pos.count;j++){
-    let a=pos.getX(j),b=pos.getZ(j)-l*.5
-    let u=Math.abs(a)/(width/2),vEdge=Math.abs(b+l*.5)/(l*.5)
-    if(k!==2){
-     a*=1+.042*sin(1.3*b)+.028*sin(2.9*b)+.019*cos(b*4.86)
-     b+=vEdge*(.21*sin(a*1.15)+.091*cos(a*3.7))
-     pos.setX(j,a);pos.setZ(j,b+l*.5)
-    }
-    let damp=k===2?0:clip((Math.max(u,vEdge)-.77)*4)
-    if(k===2){
-     const edge=clip((u-.78)/.22),rim=clip((vEdge-.88)/.12)
-     const light=1-.58*edge*edge-.17*rim
-     shades.push(.072*light,.395*light,.94*light,.99)
-    }
-    else{
-     const luma=.84+.077*sin(a*1.5+b*2)+.042*cos(7*a-b)
-     shades.push(luma+.32*damp,luma*.91-.25*damp,luma-.7*damp,.99-.79*damp)
-    }
-    pos.setY(j,.068+field(c,x+a*g.d[1]-b*g.d[0],-v+a*g.d[0]+b*g.d[1])-local.position.y+(k===2?0:.012*sin(a*4+b*4)))
-   }
-   pond.geometry.setAttribute('color',new T.Float32BufferAttribute(shades,4))
-   pond.geometry.computeVertexNormals()
+  const still=k===2?undefined:pondWater(),pool_=k===2?poolWater([g.w/2,g.l/2]):undefined
+  const l=still?14:g.l,width=g.w+(still?6:0)
+  const water_=still??pool_!
+  const pond=mesh(local,new T.PlaneGeometry(width,l,k===2?(low?32:60):low?32:52,k===2?(low?24:46):low?46:72),water_.material)
+  pond.geometry.rotateX(-pi/2);pond.position.z=-l*.5;pond.castShadow=false
+  const pos=pond.geometry.getAttribute('position'),shades:number[]=[]
+  for(let j=0;j<pos.count;j++){
+   let a=pos.getX(j),b=pos.getZ(j)-l*.5
+   const u=Math.abs(a)/(width/2),vEdge=Math.abs(b+l*.5)/(l*.5)
    if(still){
-    shore(local,g,low,skin??=skins())
-    pond.name='Crossing '+g.num
-    pond.userData.crossing=true
-    const swell=shimmer(pond.geometry)
-    wind=tick=>{swell(tick);still.set(tick)}
-    ford=waterMat
+    a*=1+.042*sin(1.3*b)+.028*sin(2.9*b)+.019*cos(b*4.86)
+    b+=vEdge*(.21*sin(a*1.15)+.091*cos(a*3.7))
+    pos.setX(j,a);pos.setZ(j,b+l*.5)
    }
-   else{
-    pond.name='Open water'
-    pond.castShadow=false
-    waterMat.roughness=.123
-    waterMat.bumpScale=.013
-    pool=surface(pond.geometry as T.PlaneGeometry,g)
-   }
-  if(k===2)for(let z of [-g.l,0])box(p,white,0,.056,z,width,.053,.132)
+   // The pond keeps its depth in the last channel, the pool its foam.
+   shades.push(1,1,1,still?.99-.79*clip((Math.max(u,vEdge)-.77)*4):0)
+   pos.setY(j,still?.068+field(c,x+a*g.d[1]-b*g.d[0],-v+a*g.d[0]+b*g.d[1])-local.position.y:.052)
+  }
+  pond.geometry.setAttribute('color',new T.Float32BufferAttribute(shades,4))
+  pond.geometry.computeVertexNormals()
+  if(still){
+   pond.renderOrder=2
+   shore(local,g,low,skin??=skins())
+   pond.name='Crossing '+g.num
+   pond.userData.crossing=true
+   const swell=shimmer(pond.geometry)
+   wind=tick=>{swell(tick);still.set(tick)}
+   ford=still.material
+  }else{
+   pond.name='Open water'
+   pool=surface(pond.geometry as T.PlaneGeometry,g)
+   wind=tick=>water_.set(tick)
+   poolside(local,p,c,g)
+  }
  }
- const edge=k===2?waterBanks(local,c,g,low):undefined
  const cloth=k>=3?countryJump(local,g,low,skin??=skins()):undefined
  const sockets=k===1?sortSockets(p):0
  bake(p,true)
@@ -776,7 +761,6 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,skin?:Ski
  for(const rail of parts)rail.userData.jumpingPole=true
  const drops=parts.map((_,j)=>fall(g,j))
  return {local,parts,pool,ford,range,update:(s:Float32Array,cam=0,rails?:Rails)=>{
-  edge?.(cam===3,s[0])
   pool?.draw(s[0])
   wind?.(s[0])
   cloth?.(s[0])

@@ -1,3 +1,4 @@
+import {sow} from './flora'
 import {majlis,screens} from './majlis'
 import {pearlCanopy} from './pearl'
 import {loges,logeLights} from './loges'
@@ -57,18 +58,7 @@ function gallery(g:T.Object3D,w:number,height:number,col:number,trim:number,leve
  box(g,ivory,0,height,-21.65,2*w+.64,.48,1.22)
 }
 function palms(st:T.Group,w:number){
- for(const x of [-w+3,-w+6.2,w-3,w-6.2]){
-  const p=group(st,x,0,-.99),h=abs(x)>w-4?2.41:1.87
-  rod(p,ivory,V(),V(0,.48),.54,.66,14)
-  rod(p,0x3d592c,V(0,.46),V(0,.68),.65,.48,12)
-  rod(p,0x745338,V(0,.49),V(0,h),.143,.092,9)
-  for(let i=0;i<17;i++){
-   const a=i*2.4,k=i%4,frond=group(p,0,h,0)
-   frond.rotation.y=a;frond.rotation.z=k*.24-.16
-   rod(frond,i%2?0x37562b:0x618033,V(),V(.69,.36),.045,.125,5)
-   rod(frond,k?0x48682b:0x2c5124,V(.69,.36),V(1.12,.07+k*.065),.129,.013,5)
-  }
- }
+ for(const x of [-w+3,-w+6.2,w-3,w-6.2])sow(st,'cane',V(x,0,-.99),x,abs(x)>w-4?1.16:.98,['white','white'])
 }
 // Two occupied levels on top of the east bank. The first row of legs
 // starts behind the last row of seats at z=-15, then rakes over the crowd.
