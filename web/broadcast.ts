@@ -315,8 +315,26 @@ export const filmCurve=`
  }`
 // Set by the vision engineer, shared by every camera and venue.
 export const look={contrast:1.4,colour:1.26}
+// The iris follows a meter weighted to the middle of the picture, where
+// the horse is. It gives way by part of what the meter asks, so shade still
+// looks like shade. Highlights count for little.
+const meterShader=`
+ varying vec2 at;varying float iris;
+ uniform sampler2D glow;uniform float exposure,overlay;
+ void main(){
+  at=position.xy*.5+.5;gl_Position=vec4(position,1.);iris=1.;
+  if(overlay<.5){
+   float sum=0.,all=0.;
+   for(int i=0;i<7;i++)for(int j=0;j<5;j++){
+    vec2 q=vec2(.14+.12*float(i),.16+.15*float(j)),d=(q-vec2(.5,.42))*vec2(1.7,1.5);
+    float l=dot(textureLod(glow,q,0.).rgb,vec3(.2126,.7152,.0722))*exposure,w=exp(-2.2*dot(d,d));
+    sum+=w*log(clamp(l,.004,.9));all+=w;
+   }
+   float ask=KEY/exp(sum/all);iris=clamp(pow(ask,ask>1.?.72:.5),.85,2.4);
+  }
+ }`
 const gradeShader=`
- varying vec2 at;
+ varying vec2 at;varying float iris;
  uniform float contrast,colour;
  uniform sampler2D src,glow;
  uniform float exposure,aspect,overlay;
@@ -336,7 +354,7 @@ const gradeShader=`
   vec2 r=q*vec2(aspect,1.)/length(vec2(aspect,1.));
   float fall=1./(1.+1.15*dot(r,r));
   if(overlay<.5)c.rgb*=fall*fall;
-  vec3 o=film(c.rgb*exposure);
+  vec3 o=film(c.rgb*exposure*iris);
   o=mix(o*12.92,1.055*pow(max(o,.0031308),vec3(1./2.4))-.055,step(.0031308,o));
   gl_FragColor=vec4(o,overlay>.5?alpha:dot(o,vec3(.299,.587,.114)));
  }`
@@ -408,7 +426,8 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false):Pip
  const refocus=rich?make(focusShader,{soft:{value:null},...lens}):undefined
  const shutter=make(shutterShader,{travel:{value:travel}},{LONGEST:'26.'})
  const down=make(downShader,{}),up=make(upShader,{wide:{value:null},share:{value:.5}})
- const grade=make(gradeShader,{glow:{value:null},exposure:{value:1},aspect:{value:1},overlay:{value:0},contrast:{value:1},colour:{value:1}},{RICH:Number(rich)})
+ const grade=make(gradeShader,{glow:{value:null},exposure:{value:1},aspect:{value:1},overlay:{value:0},contrast:{value:1},colour:{value:1}},{RICH:Number(rich),KEY:'.235'})
+ grade.vertexShader=meterShader
  const finish=make(finishShader,{overlay:{value:0}},{SHARP:rich?'.15':'.09'})
  const half=[rich?own(surface()):undefined,rich?own(surface()):undefined]
  const full=[own(surface()),own(surface())]

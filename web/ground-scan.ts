@@ -73,7 +73,7 @@ export function photographGround(mat:T.MeshStandardMaterial|T.MeshLambertMateria
    // Harrow lines remain where nobody has ridden since the drag.
    vec2 hq=turn(q,harrowAxis)*.25;
    float patchy=groundNoise(q*.7)*.6+groundNoise(q*2.3)*.4;
-   float worn=${g.history?`texture2D(history,vec2(groundAt.x/${g.width.toFixed(1)}+.5,(groundAt.y-${g.mid.toFixed(1)})/${g.length.toFixed(1)}+.5)).r`:'.3'};
+   float worn=${g.history?`texture2D(history,vec2(groundAt.x/${g.width.toFixed(1)}+.5,(groundAt.y-(${g.mid.toFixed(1)}))/${g.length.toFixed(1)}+.5)).r`:'.3'};
    worn=smoothstep(.10,.62,worn*1.35+.42*(patchy-.45));
    vec3 a=texture2D(groundRelief,hq).xyz;
    vec3 b=texture2D(ridden,q*.25).xyz;

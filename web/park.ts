@@ -1,8 +1,8 @@
-import {tracedLeaves} from './leaf-atlas'
 import {canopySun} from './park-light'
 import * as T from 'three'
-import {foliage,treeShape,type Species,type Plant} from './groves'
-import {V,rand} from './mesh'
+import type {Species,Plant} from './groves'
+import {forest} from './forest'
+import {rand} from './mesh'
 import {cornerFill} from './bank'
 import {stops} from '../content/circuit'
 
@@ -122,47 +122,6 @@ export function garden(site:number){
  }
  return plan
 }
-// A species batch spans the entire park, so its bounding sphere alone
-// cannot reject the trees behind the camera. Keep the original instance
-// order and buffers. Only rewrite slots whose occupants actually change.
-function treeView(trees:T.InstancedMesh){
- const g=trees.geometry
- // Update before the draw so the first frame after a seek gets its own tint.
- trees.instanceColor!.setUsage(T.DynamicDrawUsage)
- g.computeBoundingBox()
- // treeShape's maximum local wind displacement is .014 * 1.44,
- // with vertical and depth components .18 and -.51 times this.
- const hull=g.boundingBox!.clone().expandByVector(V(.021,.004,.011))
- const bounds:T.Box3[]=[],all=new T.Box3(),m=new T.Matrix4()
- const source=trees.instanceMatrix.array.slice(),rgb=trees.instanceColor!.array.slice()
- const slots=new Uint16Array(trees.count)
- for(let i=0;i<trees.count;i++){
-  slots[i]=i
-  const box=hull.clone().applyMatrix4(m.fromArray(source,16*i))
-  bounds.push(box);all.union(box)
- }
- // Compute before compaction. Otherwise Three could cache just the first
- // view's bounds and reject the whole batch after a turn or a replay seek.
- trees.boundingSphere=all.getBoundingSphere(new T.Sphere())
- const frustum=new T.Frustum()
- return (clip:T.Matrix4,camera:T.Camera)=>{
-  if(!trees.visible)return
-  frustum.setFromProjectionMatrix(m.multiplyMatrices(clip,trees.matrixWorld),camera.coordinateSystem,camera.reversedDepth)
-  let count=0,changed=false
-  for(let i=0;i<bounds.length;i++){
-   if(!(camera instanceof T.ArrayCamera)&&!frustum.intersectsBox(bounds[i]))continue
-   if(slots[count]!==i){
-    slots[count]=i;changed=true
-    for(let j=0;j<16;j++)trees.instanceMatrix.array[16*count+j]=source[16*i+j]
-    for(let j=0;j<3;j++)trees.instanceColor!.array[3*count+j]=rgb[3*i+j]
-   }
-   count++
-  }
-  trees.count=count
-  if(changed){trees.instanceMatrix.needsUpdate=true;trees.instanceColor!.needsUpdate=true}
- }
-}
-
 // The dressage course is centred thirty metres north of the entrance.
 // Cluster windbreaks beyond the seating, leaving a dip behind each short
 // end and a second, less regular line against the lower slopes.
@@ -202,46 +161,12 @@ export function orchard(){
  return plan
 }
 
-export function park(sc:T.Scene,site:number,low:boolean,night:boolean,dress=false){
+export function park(sc:T.Scene,site:number,_low:boolean,night:boolean,dress=false){
  const plan=dress?orchard():garden(site)
  if(!plan.length)return
- const sunlight=night?undefined:canopySun(plan,site,dress)
- const mat=new T.MeshBasicMaterial({map:foliage(low,true),vertexColors:true,alphaTest:.335,side:T.DoubleSide})
- const waves:((tick:number)=>void)[]=[]
- const views:ReturnType<typeof treeView>[]=[]
- for(const kind of ['olive','pine','cypress','scrub'] as const){
-  const specimens=plan.filter(p=>p.kind===kind)
-  const variants=kind==='scrub'||kind==='cypress'?1:3
-  for(let j=0;j<variants;j++){
-   const entries=specimens.filter((_,i)=>i%variants===j)
-   if(!entries.length)continue
-   const {geo,wind}=treeShape(kind,low,site+4+j*43,true,tracedLeaves(mat.map))
-   const trees=new T.InstancedMesh(geo,mat,entries.length)
-   trees.name='Park · '+kind
-   for(const [i,p] of entries.entries()){
-    const {x,y,z,yaw,h,w,tint}=p
-    trees.setMatrixAt(i,new T.Matrix4().makeRotationY(yaw).scale(V(w,h,w)).setPosition(x,y,z))
-    const warm=[2,4,9].includes(site)
-    const col=night?new T.Color(.25,.3,.55):warm?new T.Color(1.35,1,.72):new T.Color(.93,1,.88)
-    if(site===0&&kind==='scrub'&&y>0)col.multiply(new T.Color(.72,1.12,1.42))
-    const direct=sunlight?.get(p)??1
-    const lit=site===3?.65+.35*direct:direct
-    col.multiply(new T.Color(.33+.73*lit,.405+.655*lit,.54+.48*lit))
-    trees.setColorAt(i,col.multiplyScalar(tint))
-   }
-   sc.add(trees);waves.push(wind);views.push(treeView(trees))
-  }
- }
- // Both renderers run this after updating the camera and before uploading
- // instances. Include independent survey cameras. The trees cast no shadows,
- // so a nested WebGPU shadow render must leave the main selection intact.
- const prior=sc.onBeforeRender,clip=new T.Matrix4()
- sc.onBeforeRender=function(...args){
-  prior.apply(this,args)
-  if(sc.overrideMaterial)return
-  const camera=args[2]
-  clip.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)
-  for(const select of views)select(clip,camera)
- }
- return (s:Float32Array)=>{for(const wave of waves)wave(s[0])}
+ const shade=canopySun(plan,site,dress)
+ // Under the floodlights only the spill over the back of the stands
+ // reaches the planting. By day the taller trees shade the lower ones.
+ const wave=forest(sc,plan,dress?0:site,false,{name:'Park',tint:p=>new T.Color().setScalar(night?.42:.62+.38*(shade.get(p)??1))})
+ return (s:Float32Array)=>wave(s[0])
 }
