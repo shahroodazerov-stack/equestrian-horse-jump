@@ -28,11 +28,22 @@ export function lawn(sc:T.Scene,ring:T.Texture,g:Pick<Ground,'width'|'length'|'c
  return blades(sc,{height:.052,key:'ring',dispose:[map],
   layers:low?[{span:9,density:46,wide:.17}]:[{span:9.5,density:150,wide:.135},{span:21,density:62,wide:.15}],
   uniforms:{ring:{value:ring},cover:{value:map},extent:{value:new T.Vector2(g.width,g.length)},lawnTint:{value:new T.Vector3(...g.colour.map((v,i)=>v/g.base[i]))}},
-  declare:'uniform sampler2D ring,cover;uniform vec2 extent;uniform vec3 lawnTint;',
+  declare:`uniform sampler2D ring,cover;uniform vec2 extent;uniform vec3 lawnTint;
+   float groundNoise(vec2 p){
+    vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+    vec4 h=fract(sin(vec4(dot(i,vec2(127.1,311.7)),dot(i+vec2(1.,0.),vec2(127.1,311.7)),dot(i+vec2(0.,1.),vec2(127.1,311.7)),dot(i+1.,vec2(127.1,311.7))))*43758.5453);
+    return mix(mix(h.x,h.y,f.x),mix(h.z,h.w,f.x),f.y);
+   }`,
   place:`
-   tall=textureLod(cover,vec2(at.x/extent.x+.5,at.y/extent.y+.5),0.).r;
+   // The same torn outline as the ground underneath.
+   vec2 q=vec2(at.x,-at.y);
+   vec2 torn=(vec2(groundNoise(q*2.3),groundNoise(q*2.3+17.))-.5)*.62+(vec2(groundNoise(q*8.7+3.),groundNoise(q*8.7+29.))-.5)*.24;
+   vec2 look_=vec2(at.x+torn.x,at.y-torn.y);
+   tall=textureLod(cover,look_/extent+.5,0.).r;
    tall*=step(abs(at.x),extent.x*.5-.05)*step(abs(at.y),extent.y*.5-.05);
-   lawnBase=textureLod(ring,vec2(at.x/extent.x+.5,.5-at.y/extent.y),1.6).rgb*lawnTint;
+   lawnBase=textureLod(ring,vec2(look_.x/extent.x+.5,.5-look_.y/extent.y),1.6).rgb*lawnTint;
+   // Leaves in a worn place are dead and straw-coloured, not brown like the soil.
+   lawnBase=mix(lawnBase,dot(lawnBase,vec3(.3,.6,.1))*vec3(1.24,1.03,.55),smoothstep(1.02,1.4,lawnBase.r/max(lawnBase.g,.001)));
   `},records,low,sun)
 }
 // Grass across the open course, kept clear of the galloping lane.

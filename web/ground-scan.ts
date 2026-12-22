@@ -46,7 +46,7 @@ export function photographGround(mat:T.MeshStandardMaterial|T.MeshLambertMateria
  const mean=g.sand?sandMean:turfMean
  mat.onBeforeCompile=shader=>{
   Object.assign(shader.uniforms,{
-   soil:{value:scan('trail')??albedo},pasture:{value:g.base[0]/g.base[1]},
+   soil:{value:scan('trail')??albedo},soilRelief:{value:scan('trail-n')??relief},pasture:{value:g.base[0]/g.base[1]},
    groundColour:{value:albedo},groundRelief:{value:relief},ridden:{value:ridden},
    history:{value:g.history??null},
    groundTint:{value:new T.Vector3(...g.colour.map((v,i)=>v/mean[i]/g.base[i]))},
@@ -56,7 +56,7 @@ export function photographGround(mat:T.MeshStandardMaterial|T.MeshLambertMateria
   shader.fragmentShader=`
    varying vec2 groundAt;varying float groundLift;
    uniform sampler2D groundColour,groundRelief,ridden${g.history?',history':''};
-   uniform vec3 groundTint;uniform sampler2D soil;uniform float pasture;uniform vec4 mower;uniform float nap;uniform vec2 harrowAxis;
+   uniform vec3 groundTint;uniform sampler2D soil,soilRelief;uniform float pasture;uniform vec4 mower;uniform float nap;uniform vec2 harrowAxis;
    vec2 groundSlope;float groundCavity;
    vec2 turn(vec2 p,vec2 r){return vec2(p.x*r.x+p.y*r.y,p.y*r.x-p.x*r.y);}
    vec2 back(vec2 p,vec2 r){return vec2(p.x*r.x-p.y*r.y,p.y*r.x+p.x*r.y);}
@@ -68,7 +68,9 @@ export function photographGround(mat:T.MeshStandardMaterial|T.MeshLambertMateria
   `+shader.fragmentShader.replace('#include <map_fragment>',`
    vec2 q=vec2(groundAt.x,-groundAt.y);
    float reach=length(vViewPosition);
-   vec3 ring=texture2D(map,vMapUv,${g.sand?'1.2':'1.6'}).rgb;
+   ${g.sand?'':`// Turf tears along its roots. Nothing in the map of wear keeps a clean outline.
+   vec2 torn=(vec2(groundNoise(q*2.3),groundNoise(q*2.3+17.))-.5)*.62+(vec2(groundNoise(q*8.7+3.),groundNoise(q*8.7+29.))-.5)*.24;`}
+   vec3 ring=texture2D(map,vMapUv${g.sand?'':`+torn/vec2(${g.width.toFixed(1)},${g.length.toFixed(1)})`},${g.sand?'1.2':'1.6'}).rgb;
    ${g.sand?`
    // Harrow lines remain where nobody has ridden since the drag.
    vec2 hq=turn(q,harrowAxis)*.25;
@@ -107,9 +109,17 @@ export function photographGround(mat:T.MeshStandardMaterial|T.MeshLambertMateria
    // Where hooves have cut through, the map turns from green to brown.
    // Show earth between the surviving blades there.
    float bare=smoothstep(1.12,2.5,ring.r/max(ring.g,.001)/pasture);
-   bare=smoothstep(.44,.86,bare*(.75+.7*groundNoise(q*6.1))+.45*bare*(1.-groundCavity));
+   bare=smoothstep(.44,.80,bare*(.62+.55*groundNoise(q*6.1)+.45*groundNoise(q*23.))+.45*bare*(1.-groundCavity));
    float shine=dot(ring,vec3(.3,.6,.1))/.32;
    vec3 dirt=mix(texture2D(soil,q*.41).rgb,texture2D(soil,q2*.33+.2).rgb,pick)*vec3(.70,.86,.92)*clamp(shine,.55,1.15);
+   {
+    // Clods, pressed prints and the damp lip under the standing grass.
+    vec3 e1=texture2D(soilRelief,q*.41).xyz,e2=texture2D(soilRelief,q2*.33+.2).xyz;
+    vec2 es=mix(e1.xy*2.-1.,back(e2.xy*2.-1.,vec2(.777,.629)),pick)*2.1;float ez=mix(e1.z,e2.z,pick);
+    float clod=groundNoise(q*11.)*.6+groundNoise(q*27.)*.4;
+    dirt*=(.50+.62*ez)*(.72+.56*clod)*mix(.62,1.,smoothstep(.35,1.,bare));
+    groundSlope=mix(groundSlope,es,bare);groundCavity=mix(groundCavity,ez*(.7+.3*clod),bare);
+   }
    vec3 sward=blades*groundTint*ring;
    // Trodden grass yellows before it goes.
    sward=mix(sward,dot(sward,vec3(.3,.6,.1))*vec3(1.42,1.02,.42),smoothstep(1.05,1.9,ring.r/max(ring.g,.001)/pasture)*.8);
