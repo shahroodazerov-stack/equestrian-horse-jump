@@ -2,56 +2,7 @@ import {pasture} from './pasture'
 import * as T from 'three'
 import {terrain,suggested,type Course} from '../content/courses'
 import {rand,clip} from './mesh'
-
-// Short sunburnt grass, dry awns, and patches of deeper green around
-// the route. The strip beside the hoof line thins toward the centre.
-export function tussock(low:boolean){
- const xyz:number[]=[],rgb:number[]=[],indices:number[]=[]
- const r=rand(8441)
- function vertex(x:number,y:number,z:number,light:number){
-  xyz.push(x,y,z)
-  rgb.push(light*1.09,light,light*.76)
-  return xyz.length/3-1
- }
- for(let i=0;i<(low?12:19);i++){
-  const seed=i%6===2
-  const a=i*2.3999,u=Math.cos(a),v=Math.sin(a),d=r()*.16
-  const x=d*u,z=d*v,w=seed?.005:low?.023:.019
-  const h=(seed?.28:.107)+r()*.111,lean=seed?.05:.057+.087*r(),light=.64+.48*r()
-  const m=vertex(x+w*v,-.015,z-w*u,.18)
-  vertex(x-w*v,-.015,z+w*u,.21)
-  const far=x+lean*u+.044,deep=z+lean*v
-  if((!low&&i%4===0)||seed){
-   vertex(x+.34*lean*u+.012+w*v*.54,h*.6,z+.34*lean*v-w*u*.54,light*.74)
-   vertex(x+.34*lean*u+.012-w*v*.54,h*.6,z+.34*lean*v+w*u*.54,light*.92)
-   vertex(far,h,deep,light)
-   indices.push(m,m+1,m+2,m+1,m+3,m+2,m+2,m+3,m+4)
-  }else{
-   vertex(far,h,deep,light)
-   indices.push(m,m+1,m+2)
-  }
-  if(seed){
-   vertex(far-.02*u-.01+.011*v,h-.06,deep-.023*v-.011*u,1.28)
-   vertex(far-.02*u-.01-.011*v,h-.06,deep-.023*v+.011*u,1.56)
-   vertex(far+.014*u+.01,h+.034,deep+.01*v,1.47)
-   indices.push(m+5,m+6,m+7)
-  }
- }
- // A low dark rosette under the roots, with blades occluding the centre.
- for(let i=0;i<6;i++){
-  const a=i*Math.PI/3,u=Math.cos(a),v=Math.sin(a)
-  const m=vertex(0,.017,0,.19)
-  vertex(.085*u+.04*v,-.004,.085*v-.04*u,.33)
-  vertex(.125*u-.04*v,.003,.125*v+.04*u,.51)
-  indices.push(m,m+1,m+2)
- }
- const geo=new T.BufferGeometry()
- geo.setAttribute('position',new T.Float32BufferAttribute(xyz,3))
- geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
- geo.setIndex(indices)
- geo.computeVertexNormals()
- return geo
-}
+import {herbage} from './flora'
 
 // Index both lines by the same local grid used to fill new strips.
 // Leave room to jump through the water and across the open trenches.
@@ -101,75 +52,75 @@ export function margin(c:Course){
  return clearance
 }
 
-// Recycle a fixed neighbourhood. Jittered patches of different densities
-// prevent even rows of stalks being revealed at speed.
+// Recycle a fixed neighbourhood of tufts. Each cell draws its plants from
+// its own seed, so a rewind finds every one of them where it was.
 export function verge(scene:T.Scene,c:Course,low:boolean){
- const room=margin(c),width=10,range=low?2:3,grid=2*range+1
- const geo=tussock(low),amount=low?66:77
- const m=new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true})
- const patch=new T.InstancedMesh(geo,m,grid*grid*amount)
- patch.name='Attica verge'
- patch.receiveShadow=true
- patch.frustumCulled=false
- patch.instanceMatrix.setUsage(T.DynamicDrawUsage)
- patch.instanceColor=new T.InstancedBufferAttribute(new Float32Array(patch.count*3),3).setUsage(T.DynamicDrawUsage)
- scene.add(patch)
- const matrix=new T.Matrix4(),size=new T.Vector3(),tint=new T.Color()
- // Cache the resting transforms in world cells, packing only the
- // currently visible plants into the draw buffer.
- const capacity=patch.count
- const roots=new Float32Array(16*capacity),tints=new Float32Array(3*capacity)
+ const room=margin(c),width=10,range=low?2:3,grid=2*range+1,amount=low?60:118,capacity=grid*grid*amount
+ const wild=herbage(scene,capacity)
+ if(!wild)return undefined
+ const roots=new Float32Array(16*capacity),tints=new Float32Array(3*capacity),kind=new Uint8Array(capacity)
  const cells=Array.from({length:grid*grid},()=>({x:Infinity,v:Infinity}))
  const wrap=(n:number)=>(n%grid+grid)%grid
- let lastX=Infinity,lastV=Infinity,oldA=Infinity,oldB=Infinity
+ const matrix=new T.Matrix4(),size=new T.Vector3(),lean=new T.Matrix4()
+ let homeX=0,homeV=0,oldA=Infinity,oldB=Infinity,stale=true
+ const seen=new T.Vector3(Infinity,0,0)
  function fill(a:number,b:number){
   const index=wrap(a)*grid+wrap(b),cell=cells[index]
   if(cell.x===a&&cell.v===b)return
   cell.x=a;cell.v=b
   const r=rand(Math.imul(a,12255671)^Math.imul(b,349125177)^873851)
-  let x=0,v=0,h=0
+  let x=0,v=0,h=0,drift=0
   for(let i=0;i<amount;i++){
-   if(i%3===0){
+   // Tufts stand in loose company, with open sward between.
+   if(i%4===0){
     x=(a+r())*width;v=(b+r())*width
-    h=.77+.27*Math.sin(.73*x+.13*v)*Math.cos(.35*v-.2*x)+.35*r()
+    h=.92+.22*Math.sin(.73*x+.13*v)*Math.cos(.35*v-.2*x)+.3*r()
+    drift=.5+.5*Math.sin(.21*x+1.3*Math.sin(.13*v))*Math.cos(.17*v-.6)
    }
-   const t=index*amount+i,u=x+2.14*(r()-.5),w=v+2.14*(r()-.5)
-   const y=terrain(u,w),s=h*(.49+.96*r())*room(u,w)
-   // Avoid a singular instance transform when the root lies on the track.
-   matrix.makeRotationY(r()*6.283).scale(size.set(1.76,h*(.51+.41*r()),1.73).multiplyScalar(Math.max(.01,s)))
-   matrix.setPosition(u,y-(s<.025?.15:.003),-w)
+   const t=index*amount+i,u=x+2.4*(r()-.5),w=v+2.4*(r()-.5)
+   const y=terrain(u,w),clear=room(u,w),s=h*(.55+.75*r())*Math.min(1,.25+clear)*Number(clear>.06)
+   const slope=[(terrain(u+.3,w)-y)/.3,(terrain(u,w-.3)-y)/.3]
+   matrix.makeRotationY(r()*6.283).scale(size.set(1,.82+.5*r(),1).multiplyScalar(Math.max(.01,s)))
+   lean.set(1,0,0,0,slope[0],1,slope[1],0,0,0,1,0,0,0,0,1)
+   matrix.premultiply(lean).setPosition(u,y-(s<.025?.15:.004),-w)
    matrix.toArray(roots,16*t)
-   const tuft=clip(.38+.31*Math.cos(.4*x-.5*v)+.21*Math.sin(1.6*w)+.23*r())
-   const green=.42*tuft+.58*pasture(u,w,y)
-   tint.setRGB(.61-.37*green,.48-.145*green,.189-.11*green).multiplyScalar(.78+.42*r()).toArray(tints,t*3)
+   const green=clip(pasture(u,w,y)+.24*(r()-.5)),pick=r()
+   kind[t]=drift>.70&&pick<.62&&clear>.5?2:green>.44?pick>.90?3:0:pick>.26?1:0
+   // Straw fades towards grey, watered grass keeps its colour.
+   const light=.86+.3*r(),k=kind[t]
+   const [red,gre,blu]=k===1?[.84,.80,.70]:k===2?[1.02-.1*green,.90,.78]:[1.22-.34*green,1.02,.92]
+   tints[3*t]=red*light;tints[3*t+1]=gre*light;tints[3*t+2]=blu*light
   }
  }
- return (s:Float32Array)=>{
-  // Grow out of the ground before the boundary comes into view.
-  // Quantised at 25 cm for repeatable sampling in slow motion.
-  const x=Math.round(s[1]*4)/4,v=Math.round(s[2]*4)/4
-  if(x===lastX&&v===lastV)return
-  lastX=x;lastV=v
-  const a=Math.floor(x/width),b=Math.floor(v/width)
-  if(a!==oldA||b!==oldB){
-   oldA=a;oldB=b
-   for(let i=a-range;i<=a+range;i++)for(let j=b-range;j<=b+range;j++)fill(i,j)
+ return {
+  update(s:Float32Array){
+   const a=Math.floor(s[1]/width),b=Math.floor(s[2]/width)
+   homeX=s[1];homeV=s[2]
+   wild.step(s[0])
+   if(a!==oldA||b!==oldB){
+    oldA=a;oldB=b;stale=true
+    for(let i=a-range;i<=a+range;i++)for(let j=b-range;j<=b+range;j++)fill(i,j)
+   }
+  },
+  // Sort the plants into the three levels as the lens moves.
+  select(camera:T.PerspectiveCamera){
+   const at=camera.position
+   if(!stale&&(at.x-seen.x)**2+(at.y-seen.y)**2+(at.z-seen.z)**2<.0625)return
+   seen.copy(at);stale=false
+   const lens=1/Math.max(.35,camera.projectionMatrix.elements[5]/2.36),near=(low?0:6.5/lens)**2,mid=(low?8:15/lens)**2
+   const far=(range*width-1.5)**2,start=(range*width-9)**2,count=wild.levels.map(()=>[0,0,0])
+   for(let i=0;i<capacity;i++){
+    const o=16*i,x=roots[o+12],y=roots[o+13],z=roots[o+14]
+    const r2=(x-homeX)**2+(z+homeV)**2
+    if(r2>=far||Math.abs(roots[o+5])<.02)continue
+    const d2=(x-at.x)**2+(y-at.y)**2+(z-at.z)**2,level=d2<near?0:d2<mid?1:2,f=clip((far-r2)/(far-start)),scale=f*f*(3-2*f)
+    if(scale<.03)continue
+    const {m,season}=wild.levels[kind[i]][level],n=count[kind[i]][level]++,data=m.instanceMatrix.array
+    for(let j=0;j<12;j++)data[16*n+j]=roots[o+j]*scale
+    for(let j=12;j<16;j++)data[16*n+j]=roots[o+j]
+    for(let j=0;j<3;j++)season.array[3*n+j]=tints[3*i+j]
+   }
+   wild.levels.forEach((row,k)=>row.forEach(({m,season},j)=>{m.count=count[k][j];m.visible=m.count>0;m.instanceMatrix.needsUpdate=season.needsUpdate=true}))
   }
-  const data=patch.instanceMatrix.array,far=(range*width-1.5)**2,start=(range*width-11)**2
-  let count=0
-  const colors=patch.instanceColor!.array
-  for(let i=0;i<capacity;i++){
-   const offset=16*i,r2=(roots[offset+12]-x)**2+(roots[offset+14]+v)**2
-   if(r2>=far||roots[offset+5]<.012)continue
-   const f=clip((far-r2)/(far-start)),scale=f*f*(3-2*f)
-   if(scale<.024)continue
-   const at=count*16
-   for(let j=0;j<12;j++)data[at+j]=roots[offset+j]*scale
-   for(let j=12;j<16;j++)data[at+j]=roots[offset+j]
-   for(let j=0;j<3;j++)colors[3*count+j]=tints[3*i+j]
-   count++
-  }
-  patch.count=count
-  patch.instanceColor!.needsUpdate=patch.instanceMatrix.needsUpdate=true
  }
 }

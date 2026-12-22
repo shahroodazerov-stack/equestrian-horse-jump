@@ -5,7 +5,7 @@
 SCANS holds one folder per Poly Haven model, SOIL is a picture of earth (all
 CC0). The leaves and blooms are cut from photographs of a gazania and
 folded into cards, the ferns and clay pots are scans. Everything shares one
-sheet. OUT receives flora.webp and flora.glb, each kind at two levels.
+sheet. OUT receives flora.webp, meadow.webp and flora.glb, each kind at two or three levels.
 
 COLOR_0 holds openness to the sky, petal or not, which of the two dyes of
 a bed a bloom takes, and how freely the wind moves it.
@@ -28,10 +28,10 @@ SIZE = 2048
 
 def sheet(soil, out):
     s = np.zeros((SIZE, SIZE, 4), 'f4'); s[..., :3] = .1
-    def lay(t, x, y, w):
+    def lay(t, x, y, w, dark=-1.):
         t = np.asarray(t, 'f4')
         if t.shape[0] != w: t = np.dstack([np.asarray(Image.fromarray(t[..., i]).resize((w, w), Image.LANCZOS)) for i in range(4)])
-        c = t[..., :3].copy(); solid = t[..., 3] > .6
+        c = t[..., :3].copy(); solid = (t[..., 3] > .6) & (t[..., :3].max(-1) > dark)
         if not solid.all():  # carry the colour of the edge outwards
             i = distance_transform_edt(~solid, return_distances=False, return_indices=True); c = c[i[0], i[1]]
         s[y:y + w, x:x + w, :3] = c; s[y:y + w, x:x + w, 3] = t[..., 3]
@@ -41,10 +41,18 @@ def sheet(soil, out):
     lay(g, 0, 0, 1024); lay(Scan('fern_02')['b'][0]['tex'], 1024, 0, 1024); lay(Scan('calathea_orbifolia_01')['a'][0]['tex'], 0, 1024, 1024)
     lay(Scan('potted_plant_02')['pot'][0]['tex'], 1024, 1024, 512)
     e = np.asarray(Image.open(soil).convert('RGB').resize((512, 512), Image.LANCZOS), 'f4') / 255; e = trees.lin(e); e *= .05 / e.mean(); lay(np.dstack([e, np.ones((512, 512))]), 1536, 1024, 512)
-    lay(Scan('potted_plant_01')['pot'][0]['tex'], 1024, 1536, 512)
+    lay(Scan('potted_plant_01')['pot'][0]['tex'], 1024, 1536, 512); lay(Scan('rock_moss_set_01')['rock01'][0]['tex'] * [1.5, 1.45, 1.5, 1], 1536, 1536, 512)
+    keep(s, out)
+    # The second sheet holds what grows wild.
+    s[:] = 0; s[..., :3] = .1; lay(Scan('grass_medium_01')['mid_b'][0]['tex'], 0, 0, 1024, .025); lay(Scan('grass_medium_02')['c'][0]['tex'], 1024, 0, 1024); lay(Scan('dandelion_01')['c'][0]['tex'], 0, 1024, 1024)
+    keep(s, out.replace('flora.webp', 'meadow.webp'))
+
+
+def keep(s, out):
     Image.fromarray((np.dstack([srgb(np.clip(s[..., :3], 0, 1)), np.clip(s[..., 3], 0, 1)]) * 255 + .5).astype('u1')).save(out, quality=88, alpha_quality=85, method=6, exact=True)
 
-CELL = {'fern_02': (1024, 0, 1024), 'calathea_orbifolia_01': (0, 1024, 1024), 'potted_plant_02': (1024, 1024, 512), 'soil': (1536, 1024, 512), 'potted_plant_01': (1024, 1536, 512)}
+CELL = {'fern_02': (1024, 0, 1024), 'calathea_orbifolia_01': (0, 1024, 1024), 'potted_plant_02': (1024, 1024, 512), 'soil': (1536, 1024, 512), 'potted_plant_01': (1024, 1536, 512), 'rock_moss_set_01': (1536, 1536, 512),
+        'grass_medium_01': (0, 0, 1024), 'grass_medium_02': (1024, 0, 1024), 'dandelion_01': (0, 1024, 1024)}
 
 
 def fewer(p, n):
@@ -61,7 +69,7 @@ def fewer(p, n):
 
 class Bed:
     def __init__(self, seed, near):
-        self.r = np.random.default_rng(seed); self.near = near; self.P, self.N, self.U, self.C, self.F, self.n = [], [], [], [], [], 0
+        self.r = np.random.default_rng(seed); self.near = near == 0; self.P, self.N, self.U, self.C, self.F, self.n = [], [], [], [], [], 0
 
     def put(self, v, n, uv, f, petal=0., dye=0., sway=0.):
         k = len(v); n = np.array(n, float); n[np.linalg.norm(n, axis=1) < 1e-9] = [0, 1, 0]; self.P.append(v); self.N.append(unit(n)); self.U.append(uv); self.F.append(f + self.n); self.n += k
@@ -143,8 +151,8 @@ def write(path, meshes):
     open(path, 'wb').write(struct.pack('<4s4I', b'glTF', 2, len(doc) + len(data) + 28, len(doc), 0x4E4F534A) + doc + struct.pack('<II', len(data), 0x004E4942) + bytes(data)); print((len(doc) + len(data)) // 1024, 'KB')
 
 
-def build(kind, near):
-    b = Bed(41 + kind, near); f = lambda a, c: a if near else c
+def build(kind, level):
+    b = Bed(41 + kind, level); f = lambda a, c: c if level else a
     if kind < 3:
         g = lambda r: .20 * (1 - (r / 1.16) ** 3) - .012
         b.earth(1.10, -.016, .2)
@@ -157,12 +165,26 @@ def build(kind, near):
         b.scan('potted_plant_02', 'pot', (0, -.004, 0), .96, 0, f(1100, 260)); b.earth(.205, .262, .01); b.plants(f(6, 4), .15, lambda r: .268, .22, f(17, 13))
     if kind == 4:
         b.scan('potted_plant_01', 'pot', (0, -.002, 0), .82, 0, f(1300, 300)); b.earth(.155, .385, .01); b.plants(f(5, 4), .13, lambda r: .39, .20, f(10, 8)); b.scan('fern_02', 'a', (0, .39, 0), 1.15, .7, sway=.6)
+    if kind == 5:  # a drift of flowers edged with field stones, for the open country
+        g = lambda r: .12 * (1 - (r / .55) ** 3) - .02
+        b.earth(.55, -.05, .13); b.plants(f(17, 10), .44, g, .24, f(74, 44)); b.scan('fern_02', 'a', (0, .08, 0), 1.1, .7, sway=.6)
+        for i in range(11):
+            a = i / 11 * tau + b.r.uniform(-.1, .1); b.scan('rock_moss_set_01', f'rock0{1 + i % 6}', (.55 * np.cos(a), -.03, .55 * np.sin(a)), b.r.uniform(.055, .085), b.r.uniform(0, tau), f(170, 26))
+    if kind in (6, 7, 8, 9):  # green tufts, dry tufts, tall seeding grass, and dandelions in the green
+        pick = {6: [('grass_medium_01', k) for k in ('mid_b', 'mid_c', 'small_a', 'mid_a')], 7: [('grass_medium_02', k) for k in 'abcd'], 8: [('grass_medium_01', 'tall_a'), ('grass_medium_02', 'e'), ('grass_medium_01', 'tall_b'), ('grass_medium_01', 'tall_c'), ('grass_medium_02', 'e')], 9: [('dandelion_01', 'c'), ('grass_medium_01', 'small_a'), ('dandelion_01', 'd')]}[kind]
+        n = [6, 5, 3][level]
+        for i in range(n):
+            name, part = pick[i % len(pick)]; a = i * 2.4; q = .19 * np.sqrt((i + .3) / n) if n > 1 else 0; had = len(Scan(name)[part][0]['f']); want = {6: (330, 64, 26), 7: (300, 60, 26), 8: (290, 64, 26), 9: (700, 150, 60)}[kind][level]
+            b.scan(name, part, (q * np.cos(a), -.012, q * np.sin(a)), b.r.uniform(.85, 1.25) * [1, 1.12, 1.35][level], a * 3.1, min(had, want), sway=.75)
+        c = b.C; p = b.P
+        for i in range(len(c)): c[i][:, 3] = np.clip(p[i][:, 1] / .3, 0, 1) ** .7
     return b
 
 
 if __name__ == '__main__':
     trees.DATA, soil, out = sys.argv[1:4]
     sheet(soil, out + '/flora.webp'); res = {}
-    for k, name in enumerate(['bed0', 'bed1', 'bed2', 'pot', 'urn']):
-        res[name], m = build(k, True).done(); res[name + '-far'], _ = build(k, False).done()
+    for k, name in enumerate(['bed0', 'bed1', 'bed2', 'pot', 'urn', 'patch', 'green', 'dry', 'tall', 'wild']):
+        res[name], m = build(k, 0).done(); res[name + '-far'], _ = build(k, 1).done()
+        if k > 5: res[name + '-thin'], _ = build(k, 2).done()
     write(out + '/flora.glb', res)

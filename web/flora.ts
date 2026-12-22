@@ -3,14 +3,14 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 
 // Beds, ferns and planters built from photographs of real plants. Every kind
 // is one instanced mesh near the camera and a lighter one further away.
-const kinds=['bed0','bed1','bed2','pot','urn'] as const
+const kinds=['bed0','bed1','bed2','pot','urn','patch'] as const
 export type Kind=typeof kinds[number]
-type Sown={kind:Kind,at:T.Matrix4,x:number,z:number,main:T.Color,other:T.Color,phase:number}
+type Sown={kind:Kind,at:T.Matrix4,x:number,z:number,main:T.Color,other:T.Color}
 const shapes=new Map<string,T.BufferGeometry>()
-let sheet:T.Texture|undefined,waiting:Promise<void>|undefined
+let sheet:T.Texture|undefined,wild:T.Texture|undefined,waiting:Promise<void>|undefined
 export const loadFlora=()=>waiting??=Promise.all([
  new GLTFLoader().loadAsync('./flora/flora.glb').then(({scene})=>scene.traverse(o=>{if(o instanceof T.Mesh)shapes.set(o.name,o.geometry)})),
- new T.TextureLoader().loadAsync('./flora/flora.webp').then(t=>{t.flipY=false;t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;sheet=t})]).then(()=>{},e=>{waiting=undefined;throw e})
+ ...['flora','meadow'].map((name,i)=>new T.TextureLoader().loadAsync('./flora/'+name+'.webp').then(t=>{t.flipY=false;t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;if(i)wild=t;else sheet=t}))]).then(()=>{},e=>{waiting=undefined;throw e})
 
 // Reflectance of real petals, in linear light.
 const petals={white:[.74,.72,.66],pink:[.72,.20,.36],rose:[.62,.05,.17],red:[.56,.022,.02],yellow:[.80,.49,.03],orange:[.78,.19,.012],violet:[.24,.07,.40],lilac:[.52,.34,.62],apricot:[.80,.42,.20]} as const
@@ -24,7 +24,7 @@ export function sow(o:T.Object3D,kind:Kind,at:T.Vector3,yaw:number,size:number|T
  const s=typeof size==='number'?new T.Vector3(size,size,size):size
  const m=new T.Matrix4().compose(at,new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),yaw),s).premultiply(o.matrixWorld)
  const [main,other]=dyes(colours),e=m.elements
- sown.push({kind,at:m,x:e[12],z:e[14],main,other,phase:.29*e[12]+.47*e[14]})
+ sown.push({kind,at:m,x:e[12],z:e[14],main,other})
 }
 // A clay pot beside a jump, a letter or a gate.
 export function pot(p:T.Group,x:number,z:number,k:number){
@@ -39,7 +39,7 @@ const sway=`
   #else
   mat4 stand=mat4(1.);
   #endif
-  float loose=color.a*color.a*.05*air.y,wave=air.x*2.1+airy+dot(position.xz,vec2(1.7,2.3));
+  float loose=color.a*color.a*.05*air.y,wave=air.x*2.1+dot(stand[3].xz,vec2(.29,.47))+dot(position.xz,vec2(1.7,2.3));
   vec3 push_=vec3(cos(air.z),0.,sin(air.z))*loose*(.6+.4*sin(wave))+vec3(sin(wave*2.7),.35*sin(wave*3.3),cos(wave*2.3))*loose*.16;
   transformed+=(transpose(mat3(stand))*push_)/dot(stand[0].xyz,stand[0].xyz);
  }`
@@ -54,15 +54,19 @@ const lit=`
  #undef RE_Direct
  #define RE_Direct RE_Leaf
 `
-export function flora(sc:T.Scene,low:boolean,wind:boolean){
- const list=sown.splice(0),air={value:new T.Vector3()}
- if(!sheet||!list.length)return undefined
- const map=sheet
+// Leaves and petals cut from one sheet. Wild plants take a tint for the
+// season from each instance in place of the two dyes of a bed.
+function leafage(map:T.Texture,air:T.IUniform,season=false){
  const mat=new T.MeshStandardMaterial({map,side:T.DoubleSide,roughness:.72,vertexColors:true})
  mat.onBeforeCompile=s=>{
   s.uniforms.air=air
-  s.vertexShader='attribute vec3 dyeMain,dyeOther;attribute float airy;uniform vec3 air;varying vec4 leafy;varying vec3 petal;\n'+s.vertexShader
-   .replace('#include <color_vertex>','leafy=color;petal=mix(dyeMain,dyeOther,step(.5,color.b));')
+  s.vertexShader='#ifdef SEASON\nattribute vec3 season;\n#else\nattribute vec3 dyeMain,dyeOther;\n#endif\nuniform vec3 air;varying vec4 leafy;varying vec3 petal;\n'+s.vertexShader
+   .replace('#include <color_vertex>',`leafy=color;
+    #ifdef SEASON
+    petal=season;
+    #else
+    petal=mix(dyeMain,dyeOther,step(.5,color.b));
+    #endif`)
    .replace('#include <begin_vertex>','#include <begin_vertex>\n'+sway)
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec4 leafy;varying vec3 petal;')
    .replace('#include <lights_physical_pars_fragment>','#include <lights_physical_pars_fragment>\n'+lit)
@@ -73,24 +77,36 @@ export function flora(sc:T.Scene,low:boolean,wind:boolean){
     if((solid-.42)/max(fwidth(solid),.1)+.5<.25+.5*dither)discard;
     float bloom=step(.5,leafy.g)*smoothstep(1.45,2.3,c.r/max(c.g,.004));
     c.rgb=mix(c.rgb,petal*pow(min(1.,c.r/.80),.9)*1.12,bloom);
+    #ifdef SEASON
+    c.rgb*=petal;
+    #endif
     openness=leafy.r;thin=step(.02,leafy.a);
     diffuseColor.rgb=c.rgb;`)
    .replace('#include <color_fragment>','')
    .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(.92,.58,thin);')
    .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=openness;reflectedLight.indirectSpecular*=openness*openness;')
  }
+ if(season){Object.assign(mat,{defines:{STANDARD:'',SEASON:''}});mat.customProgramCacheKey=()=>'wild-leafage'}
+ return mat
+}
+const breeze=(air:{value:T.Vector3},t:number)=>air.value.set(t,.51+.25*Math.sin(1.92*t)+.09*Math.cos(2.3*t),1.01+.15*Math.sin(1.51*t))
+export function flora(sc:T.Scene,low:boolean,wind:boolean){
+ const list=sown.splice(0),air={value:new T.Vector3()}
+ if(!sheet||!list.length)return undefined
+ const map=sheet
+ const mat=leafage(map,air)
  const cast=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,map,alphaTest:.4,side:T.DoubleSide})
  const beds=kinds.flatMap(kind=>{
   const all=list.filter(p=>p.kind===kind)
   if(!all.length)return []
   const pair=['','-far'].map(end=>{
    const g=shapes.get(kind+end)!.clone(),n=all.length
-   const main=new T.InstancedBufferAttribute(new Float32Array(3*n),3),other=new T.InstancedBufferAttribute(new Float32Array(3*n),3),airy=new T.InstancedBufferAttribute(new Float32Array(n),1)
-   g.setAttribute('dyeMain',main);g.setAttribute('dyeOther',other);g.setAttribute('airy',airy)
+   const main=new T.InstancedBufferAttribute(new Float32Array(3*n),3),other=new T.InstancedBufferAttribute(new Float32Array(3*n),3)
+   g.setAttribute('dyeMain',main);g.setAttribute('dyeOther',other)
    const m=new T.InstancedMesh(g,mat,n);m.count=0;m.name='Planting · '+kind+end;m.frustumCulled=false;m.castShadow=m.receiveShadow=true;m.customDepthMaterial=cast
-   sc.add(m);return {m,main,other,airy}
+   sc.add(m);return {m,main,other}
   })
-  return [{all,pair,near:new Uint8Array(all.length).fill(2),reach:kind.startsWith('bed')?1.2:.35}]
+  return [{all,pair,near:new Uint8Array(all.length).fill(2),reach:kind.startsWith('bed')?1.2:kind==='patch'?.6:.35}]
  })
  return {
   select(camera:T.PerspectiveCamera,height:number){
@@ -102,13 +118,28 @@ export function flora(sc:T.Scene,low:boolean,wind:boolean){
      const v=Number(d<limit);if(v!==near[i]){near[i]=v;moved=true}
     })
     if(!moved)continue
-    pair.forEach(({m,main,other,airy},k)=>{
+    pair.forEach(({m,main,other},k)=>{
      let n=0
-     all.forEach((p,i)=>{if(near[i]===k)return;m.setMatrixAt(n,p.at);p.main.toArray(main.array,3*n);p.other.toArray(other.array,3*n);airy.setX(n++,p.phase)})
-     m.count=n;m.instanceMatrix.needsUpdate=main.needsUpdate=other.needsUpdate=airy.needsUpdate=true
+     all.forEach((p,i)=>{if(near[i]===k)return;m.setMatrixAt(n,p.at);p.main.toArray(main.array,3*n);p.other.toArray(other.array,3*n++)})
+     m.count=n;m.instanceMatrix.needsUpdate=main.needsUpdate=other.needsUpdate=true
     })
    }
   },
-  step(tick:number){if(wind){const t=tick/120;air.value.set(t,.51+.25*Math.sin(1.92*t)+.09*Math.cos(2.3*t),1.01+.15*Math.sin(1.51*t))}}
+  step(tick:number){if(wind)breeze(air,tick/120)}
  }
+}
+
+// Wild grass around the rider, thinned with distance from the lens.
+export const herbs=['green','dry','tall','wild'] as const
+export function herbage(sc:T.Scene,capacity:number){
+ if(!wild)return undefined
+ const air={value:new T.Vector3()},mat=leafage(wild,air,true)
+ const cast=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,map:wild,alphaTest:.4,side:T.DoubleSide})
+ const levels=herbs.map(kind=>['','-far','-thin'].map((end,k)=>{
+  const g=shapes.get(kind+end)!.clone(),season=new T.InstancedBufferAttribute(new Float32Array(3*capacity),3).setUsage(T.DynamicDrawUsage)
+  g.setAttribute('season',season)
+  const m=new T.InstancedMesh(g,mat,capacity);m.count=0;m.name='Wild grass · '+kind+end;m.frustumCulled=false;m.receiveShadow=true;m.castShadow=k<2;m.customDepthMaterial=cast
+  m.instanceMatrix.setUsage(T.DynamicDrawUsage);sc.add(m);return {m,season}
+ }))
+ return {levels,step:(tick:number)=>{breeze(air,tick/120)}}
 }

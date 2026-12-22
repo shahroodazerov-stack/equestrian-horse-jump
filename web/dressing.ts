@@ -1,14 +1,15 @@
 import {ropeOffset} from './banks'
+import {sow,potted} from './flora'
 import * as T from 'three'
 import {Course,Gate,terrain} from '../content/courses'
-import {V,mesh,box,rod,group,bake,rand} from './mesh'
+import {V,mesh,box,rod,group,bake} from './mesh'
 
+const drifts=[...potted,['yellow','white'],['violet','lilac']] as const
 // All village details live in fence coordinates. +X is to the right of
 // the direction of travel. Keep enough space for a run-out on either line.
-export function fieldMargin(local:T.Group,c:Course,g:Gate,low:boolean){
+export function fieldMargin(local:T.Group,c:Course,g:Gate){
  if(!g.k||g.alt)return
  const split=c.g.some(f=>f.num===g.num&&f.alt)
- const r=rand(3409+g.num*289)
  const at=(x:number,z:number)=>terrain(g.p[0]+x*g.d[1]-z*g.d[0],g.p[1]-x*g.d[0]-z*g.d[1])-local.position.y
  const ink=0x0d52a0,linen=0xfffcef
  const furniture=group(local)
@@ -51,25 +52,9 @@ export function fieldMargin(local:T.Group,c:Course,g:Gate,low:boolean){
   }
  }
  bake(furniture,true)
- // Tufts, long stems and seed heads are one coloured mesh per question.
- // Keep the entire inside of the roped track free of vegetation.
- const coords:number[]=[],tones:number[]=[],colour=new T.Color()
- for(let j=0;j<(low?320:740);j++){
-  const s=r()<.5?1:-1
-  const x=s*((split?15.4:6.96)+r()*r()*10),z=(r()-.5)*55,y=at(x,z)-.018
-  const h=.14+r()*.31
-  for(let k=0;k<5;k++){
-   const a=r()*6.28,l=.021+r()*.027,b=Math.cos(a)*l,d=Math.sin(a)*l
-   const u=x+.31*(r()-.5),v=z+.29*(r()-.5)
-   const shade=r()>.6?0xc3b170:r()<.5?0x818145:0xa49c58
-   colour.set(shade)
-   coords.push(u-b,y,v-d,u+b,y,v+d,u+2.8*b,y+h*(.5+r()*.77),v+d*2.4)
-   for(const f of [.41,.67,1.27])tones.push(colour.r*f,colour.g*f,colour.b*f)
-  }
+ // A drift of flowers held by field stones at the foot of either flag.
+ for(const side of [-1,1]){
+  const x=side*(g.w/2+.72),z=-g.l*.51
+  sow(local,'patch',V(x,at(x,z),z),1.7*g.num+side,.86+.1*Math.sin(g.num*3+side),drifts[(g.num+(side>0?2:0))%drifts.length])
  }
- const blades=new T.BufferGeometry()
- blades.setAttribute('position',new T.Float32BufferAttribute(coords,3))
- blades.setAttribute('color',new T.Float32BufferAttribute(tones,3))
- const margin=mesh(local,blades,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}))
- margin.castShadow=false
 }

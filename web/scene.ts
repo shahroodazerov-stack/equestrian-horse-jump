@@ -3,7 +3,6 @@ import {loadBrush} from './brush'
 import type {Rails} from './rail-motion'
 import {loadWoodland} from './woodland'
 import {loadCypress} from './woodwork'
-import {loadAnnuals} from './annuals'
 import {loadSkies} from './weather'
 import {saddleView} from './saddle-view'
 import {deposit} from './deposit'
@@ -53,7 +52,7 @@ export async function gameView(canvas:HTMLCanvasElement){
  let saved=false
  const loader=new GLTFLoader()
  // The full mesh is kept for close-ups. Lower geometry density is optional.
- const [{scene:model}]=await Promise.all([loader.loadAsync('./horse/body.glb'),loadGround(),loadBlades(),loadHide(),loadTack(),loadHair(),loadRiders(),loadCrowd(),loadForest(),loadFlora(),loadWear(),loadCloth(),loadLight(),loadSkies(),loadAnnuals(),loadCypress(),loadBrush(),loadWoodland()])
+ const [{scene:model}]=await Promise.all([loader.loadAsync('./horse/body.glb'),loadGround(),loadBlades(),loadHide(),loadTack(),loadHair(),loadRiders(),loadCrowd(),loadForest(),loadFlora(),loadWear(),loadCloth(),loadLight(),loadSkies(),loadCypress(),loadBrush(),loadWoodland()])
  let lightModel:T.Group|undefined
  const optional=loader.loadAsync('./horse/body-lite.glb').then(asset=>{lightModel=asset.scene}).catch(()=>{})
  if(software)await optional
@@ -276,7 +275,7 @@ export async function gameView(canvas:HTMLCanvasElement){
   camera.fov=fov;camera.position.copy(pos);camera.lookAt(target);camera.updateProjectionMatrix()
   camera.updateMatrix()
   land.blades?.update(s,camera.position)
-  land.beds?.select(camera,canvas.height)
+  land.beds.select(camera,canvas.height)
   land.selectSockets(camera,canvas.height)
   if(!home||!saved)land.relay?.update(r,actor.root,actor.rider,s[0],h,camera,travel)
   if(!home)reflection?.update(r,camera)

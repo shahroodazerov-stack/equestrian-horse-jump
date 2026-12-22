@@ -2,8 +2,6 @@ import {photographField} from './ground-scan'
 import {castLight} from './mast'
 import {photographed,lightVenue} from './daylit'
 import {fieldPrints} from './field-print'
-import {blooms} from './annuals'
-import {roadside} from './wildflowers'
 import {cuttings} from './brush'
 import {woodland} from './woodland'
 import {airlight,bridgeAir,floodAir} from './airlight'
@@ -173,7 +171,7 @@ function landscape(sc:T.Scene,c:Course,performanceMode:boolean,photo:ReturnType<
  const xc=c.mode===2,dress=c.mode===1,r=rand(111)
  const [w,l]=xc?[2280,2180]:dress?[40,80]:[90,120]
  let court:ReturnType<typeof courtSurface>|undefined
- let updateGround=(s:Float32Array)=>{}
+ let updateGround=(s:Float32Array)=>{},wild:ReturnType<typeof verge>
  if(xc){
   const tex=drySoil(false,performanceMode)
   updateGround=rollingField(sc,c,tex,performanceMode)
@@ -226,9 +224,10 @@ function landscape(sc:T.Scene,c:Course,performanceMode:boolean,photo:ReturnType<
    lane.name='Worn trail';lane.castShadow=false
    return {lane,box:piece.boundingBox!}
   })
-  const terrainStep=updateGround,grassEdge=verge(sc,c,performanceMode),trees=woodland(sc,performanceMode)
+  const terrainStep=updateGround,trees=woodland(sc,performanceMode)
+  wild=verge(sc,c,performanceMode)
   updateGround=s=>{
-   terrainStep(s);grassEdge(s);trees?.(s)
+   terrainStep(s);wild?.update(s);trees?.(s)
    // Never submit trail sections beyond the resident ground window.
    const left=(Math.floor(s[1]/cellWidth)-3)*cellWidth
    const front=(-Math.floor(s[2]/cellWidth)-4)*cellWidth
@@ -254,7 +253,7 @@ function landscape(sc:T.Scene,c:Course,performanceMode:boolean,photo:ReturnType<
  sky.renderOrder=20
  if(xc)fieldAudience(audience(c))
  const grove=xc?groves(sc,performanceMode):park(sc,c.circuit?.site??0,performanceMode,night,dress)
- return {sky,updateGround,grove,court}
+ return {sky,updateGround,grove,court,wild}
 }
 // Group instances by location for view-frustum culling and shorter field submissions.
 function cells(sc:T.Object3D,geo:T.BufferGeometry,items:number[][],size=140){
@@ -763,7 +762,6 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.M
   if(k===2)for(let z of [-g.l,0])box(p,white,0,.056,z,width,.053,.132)
  }
  const edge=k===2?waterBanks(local,c,g,low):undefined
- const plant=k>=3?roadside(local,g,low,flowers??blooms(low)):undefined
  const cloth=k>=3?fixedFence(local,g,low,wood??cypress(low),heath):undefined
  const sockets=k===1?sortSockets(p):0
  bake(p,true)
@@ -779,7 +777,6 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.M
   pool?.draw(s[0])
   wind?.(s[0])
   cloth?.(s[0])
-  plant?.(s[0])
   const tick=s[64+i]
   parts.forEach((rail,j)=>{
    const t=tick&&(j===0?tick<0:tick>0)?Math.max(0,(s[0]-Math.abs(tick))/120):0
@@ -855,16 +852,16 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false,cinematic=false)
  const photo=photographed(c),lit=!!photo&&!c.night
  castLight(lit)
  const enter=c.mode===0||c.mode===3?inGate(sc,c,performanceMode):()=>{}
- const {sky,updateGround,grove,court}=landscape(sc,c,performanceMode,photo),arena=c.mode===2?undefined:stands(sc,c,performanceMode,cinematic),board=arena?.board??(()=>{})
+ const {sky,updateGround,grove,court,wild}=landscape(sc,c,performanceMode,photo),arena=c.mode===2?undefined:stands(sc,c,performanceMode,cinematic),board=arena?.board??(()=>{})
  if(c.mode===1)rectangle(sc,performanceMode)
  const border=c.mode===0||c.mode===3?borders(sc,c):undefined
- const flowers=c.mode===2?blooms(performanceMode):undefined
  const heath=c.g.some(g=>g.k===5)?cuttings():undefined
  const wood=c.mode===2?cypress(performanceMode):undefined
  const enamel=c.mode!==1&&c.g.some(g=>g.k===1)?railFinish():undefined
- const obs=c.mode===1?[]:c.g.map((g,i)=>obstacle(sc,c,g,i,performanceMode,wood,enamel,heath,flowers))
- const beds=flora(sc,performanceMode,border!=='glass'&&border!=='hall')
- if(c.mode===2)obs.forEach((o,i)=>fieldMargin(o.local,c,c.g[i],performanceMode))
+ const obs=c.mode===1?[]:c.g.map((g,i)=>obstacle(sc,c,g,i,performanceMode,wood,enamel,heath))
+ if(c.mode===2)obs.forEach((o,i)=>fieldMargin(o.local,c,c.g[i]))
+ const planted=flora(sc,performanceMode,border!=='glass'&&border!=='hall')
+ const beds={step:(t:number)=>planted?.step(t),select(camera:T.PerspectiveCamera,height:number){planted?.select(camera,height);wild?.select(camera)}}
  const light=illumination(c)
  // Fixed casters are already in the full court projection. The light
  // travelling with the horse still handles the moving pair.
@@ -986,7 +983,7 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false,cinematic=false)
   }
   footing?.stepAt(mark||{x,v,dir,tick,limb,speed})
  },update:(s:Float32Array,cam=0,touchdown=Infinity,shoes?:number[],rails?:Rails)=>{
-  beds?.step(s[0]);turfLayer?.update(s)
+  beds.step(s[0]);turfLayer?.update(s)
   enter(s);updateGround(s);waves?.update(s[0])
   people(s,touchdown)
   if(!level||s[0]<peopleFrame||s[0]-peopleFrame>=6){

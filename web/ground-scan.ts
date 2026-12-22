@@ -184,15 +184,15 @@ export function photographField(mat:T.MeshStandardMaterial|T.MeshLambertMaterial
    float ragged=groundNoise(q*1.7)*.5+groundNoise(q*5.3)*.32+groundNoise(q*17.)*.18;
    diffuseColor.a=smoothstep(.34,.56,vColor.a*1.32-.62*(ragged-.32));
    `:`
-   vec3 dryA=texture2D(field0,q*.42).rgb,dryB=texture2D(field0,turn(q,r1)*.33+.4).rgb;
-   vec3 dn=mix(texture2D(field1,q*.42).xyz,texture2D(field1,turn(q,r1)*.33+.4).xyz,pick);
+   vec3 dryA=texture2D(field0,q*.71).rgb,dryB=texture2D(field0,turn(q,r1)*.59+.4).rgb;
+   vec3 dn=mix(texture2D(field1,q*.71).xyz,texture2D(field1,turn(q,r1)*.59+.4).xyz,pick);
    vec3 green=texture2D(field2,q*.55).rgb;vec3 gn=texture2D(field3,q*.55).xyz;
    float far=dot(texture2D(field2,turn(q,r1)*.061).rgb,vec3(2.4,2.6,1.));
    float ratio=vColor.r/max(vColor.g,.01);
    float moist=clamp((1.074-ratio)/.36,0.,1.);
    float patchy=groundNoise(q*.11)*.4+groundNoise(q*.53)*.35+groundNoise(q*2.7)*.25;
    float grow=smoothstep(.28,.72,moist*.75+.62*patchy);
-   vec3 straw=mix(dryA,dryB,pick)*vec3(.52,.56,.40);
+   vec3 straw=mix(dryA,dryB,pick)*vec3(.47,.53,.47);
    diffuseColor.rgb=mix(straw,green*vec3(1.02,1.0,1.25),grow*.86)*clamp(.45+.75*far,.72,1.3)*clamp(vColor.g*${bank?'4.4':'.98'},${bank?'.45':'.7'},1.15);
    groundSlope=mix(dn.xy,gn.xy,grow)*2.-1.;
    groundCavity=mix(dn.z,gn.z,grow);
