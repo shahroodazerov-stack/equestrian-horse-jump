@@ -1,5 +1,6 @@
 import {hindClearance} from './clearance'
-import {fibres,fringeTexture} from './mane'
+import {hairMaterial,hairDepth} from './hair'
+import {fit} from './fit'
 import {grooming} from './groom'
 import * as T from 'three'
 import {mesh,rand,clip,V} from './mesh'
@@ -7,6 +8,8 @@ import {mesh,rand,clip,V} from './mesh'
 // A shared dynamic buffer carries the long locks and fine tips.
 // The root follows the dock. Motion travels down the
 // length of the hair, reconstructed from phase and time on every seek.
+// The tail grows from the end of the dock on the fitted body.
+const DX=fit.dock[0]-.012,DY=fit.dock[1]-.022
 export function plume(parent:T.Object3D,low:boolean,which=0){
  const random=rand(20542),count=low?48:116,n=low?13:21
  const geo=new T.BufferGeometry(),indices:number[]=[],colors:number[]=[]
@@ -21,7 +24,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
  // end of a sweep. Transfer the final segments to the same pass as
  // the guard hairs. Keep adjoining sections coincident at the join.
  const fadeStart=low?10:16
- const uv:number[]=[],filament:number[]=[],wash:number[]=[],shell:number[]=[]
+ const uv:number[]=[],filament:number[]=[],shell:number[]=[]
  const locks=Array.from({length:count},(_,i)=>{
   const phi=i*2.39996323,dist=Math.sqrt(i/count),outer=i>count*.69
   const radius=(low?1.145:outer?1.095:1)*dist*(outer?.091:.067)
@@ -65,13 +68,12 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
    // half, half and all of a feathered fibre strip. Vary the starting
    // face and shear the grain slightly along each lock.
    const face=(side+i)%3
-   filament.push(face===1?.5+.047*Math.sin(13*f+phi):.5*face,f)
+   filament.push(.37*i+(outer?.10:.17)*(face===1?.5+.047*Math.sin(13*f+phi):.5*face)*(face===2?1.9:1),.06+.94*f)
    const opacity=(low?.39+.195*(1-dist):.304+.22*(1-dist))*(1-.32*(j/n)**3)
    const end=clip((j-fadeStart)/(n-fadeStart))
    // The two sides of a lock overlap. Begin with dense coverage,
    // then let the background show between separated ends.
    const alpha=outer?opacity*(silver?1+.58*dist:1):.98*(1-end**1.12)
-   wash.push(red,green,blue,alpha)
   }
   // The rest length and taper are fixed, including the small amount
   // of extrapolation at the tip of a long lock.
@@ -104,43 +106,18 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
  })
  geo.setIndex(indices.concat(shell));geo.setAttribute('position',pos);geo.setAttribute('color',new T.Float32BufferAttribute(colors,3))
  geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
- const o=mesh(parent,geo,new T.MeshStandardMaterial({vertexColors:true,map:low?null:fibres,roughness:low?.62:.73,side:T.DoubleSide}));o.frustumCulled=false
- // Both draws read the same position and normal buffers. Keep a full
- // triangle index for normal accumulation, drawing only the inner range
- // in the opaque pass. Sorting the veil at the origin of the whole horse
- // would put nearer flowers and the arena glass on the wrong side of it.
- {
-  geo.setDrawRange(0,indices.length)
-  const g=new T.BufferGeometry()
-  g.setIndex(shell)
-  g.setAttribute('position',pos)
-  g.setAttribute('uv',geo.attributes.uv)
-  g.setAttribute('uv1',new T.Float32BufferAttribute(filament,2))
-  g.setAttribute('color',new T.Float32BufferAttribute(wash,4))
-  g.boundingSphere=new T.Sphere(V(-1.37,1.1,0),2.3)
-  geo.setAttribute('normal',new T.BufferAttribute(new Float32Array(pos.count*3),3).setUsage(T.DynamicDrawUsage))
-  g.setAttribute('normal',geo.attributes.normal)
-  const cover=new T.MeshStandardMaterial({vertexColors:true,map:fibres,alphaMap:fringeTexture,transparent:true,depthWrite:false,roughness:.79,side:T.DoubleSide})
-  cover.forceSinglePass=true
-  const veil=mesh(o,g,cover)
-  veil.castShadow=false;veil.frustumCulled=false;veil.name='Tail guard hairs'
- }
- // Light can pass through pale hair to the far side of a lock.
- // Average part of the direct diffuse response around the fibre,
- // after shadowing. Retain the darker dock and the surface glint.
- if(silver)for(const part of [o,o.children[0] as T.Mesh]){
-  const mat=part.material as T.MeshStandardMaterial
-  mat.userData.paleLock=true
-  mat.onBeforeCompile=shader=>{
-   shader.fragmentShader=shader.fragmentShader.replace('#include <lights_fragment_begin>',`
-    #undef RE_Direct
-    #define RE_Direct(L,P,N,V,C,M,R) RE_Direct_Physical(L,P,N,V,C,M,R); R.directDiffuse+=L.color*BRDF_Lambert(M.diffuseColor)*lockScatter*(.415-max(0.,dot(N,L.direction)))
-    float lockScatter=.76*smoothstep(.025,.395,vColor.r);
-    #include <lights_fragment_begin>
-    #undef RE_Direct
-   `)
-  }
- }
+ // The dense core and the loose outer locks share their vertices. Only the
+ // outer ones let the background through between the strands.
+ geo.setAttribute('uv1',new T.Float32BufferAttribute(filament,2))
+ const tint=new T.Color(1,1,1),gloss=silver?.8:1
+ const o=mesh(parent,geo,hairMaterial({root:tint,tip:tint,own:true,cover:.24,gloss}));o.frustumCulled=false
+ geo.setDrawRange(0,indices.length)
+ geo.setAttribute('normal',new T.BufferAttribute(new Float32Array(pos.count*3),3).setUsage(T.DynamicDrawUsage))
+ const g=new T.BufferGeometry();g.setIndex(shell)
+ for(const name of ['position','uv','uv1','color','normal'])g.setAttribute(name,geo.attributes[name])
+ g.boundingSphere=new T.Sphere(V(-1.37,1.1,0),2.3)
+ const veil=mesh(o,g,hairMaterial({root:tint,tip:tint,own:true,cover:.46,gloss}))
+ veil.frustumCulled=false;veil.name='Tail guard hairs';veil.castShadow=!low;veil.customDepthMaterial=hairDepth(true)
  const ends=locks.map(()=>V())
  const {leg,constrain}=hindClearance()
 
@@ -330,9 +307,9 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
     // Anchor the first section to the sloping rump. A circular
     // section perpendicular to the swinging guide leaves some
     // guard hairs starting in midair when the dock points down.
-    const root=-.917+.013+1.19*Math.max(0,-q)+2.85*w*w+6*q*q
-    const ax=dock.x+(j===0?root:-.917+axis.x+q*u.x+w*b.x)
-    const by=dock.y+1.506+(j===0?-q:axis.y+q*u.y+w*b.y)
+    const root=DX+.013+1.19*Math.max(0,-q)+2.85*w*w+6*q*q
+    const ax=dock.x+(j===0?root:DX+axis.x+q*u.x+w*b.x)
+    const by=dock.y+DY+(j===0?-q:axis.y+q*u.y+w*b.y)
     // Keep the upper locks between the hocks as they trail behind
     // the saddle. Release the fan towards the tips and on landing.
     // The launch weight k must not be shadowed by the section

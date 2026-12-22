@@ -42,7 +42,7 @@ type Coat={
 const coats:Coat[]=[
  {coat:[.098,.0315,.0118],pale:[.205,.083,.034],dark:[.0115,.0088,.0078],points:1,mealy:.75,gloss:1,star:true,socks:[.205,0,0,0]},
  {coat:[.0165,.0122,.0098],pale:[.036,.021,.013],dark:[.0095,.0078,.0072],points:1,mealy:.8,gloss:1.15,socks:[0,0,0,0]},
- {coat:[.255,.078,.0225],pale:[.43,.19,.075],dark:[.165,.048,.0165],points:.72,mealy:.7,gloss:1.05,stripe:true,socks:[.23,0,0,0]},
+ {coat:[.185,.054,.0165],pale:[.34,.14,.055],dark:[.120,.034,.0125],points:.72,mealy:.7,gloss:1.05,stripe:true,socks:[.23,0,0,0]},
  {coat:[.40,.385,.365],pale:[.56,.54,.50],dark:[.052,.049,.050],points:.82,mealy:.8,gloss:.72,dapple:1,socks:[0,0,0,0]},
  {coat:[.40,.225,.083],pale:[.60,.42,.23],dark:[.0125,.0095,.008],points:1,mealy:.75,gloss:.95,socks:[0,0,0,0]},
  {coat:[.034,.0165,.0092],pale:[.155,.064,.025],dark:[.0100,.0080,.0074],points:1,mealy:1,gloss:1.1,snip:true,socks:[.235,.165,.25,.15]}

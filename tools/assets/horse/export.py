@@ -81,6 +81,25 @@ def save(path,at,idx):
     doc=json.dumps(g,separators=(',',':')).encode();doc+=b' '*(-len(doc)%4)
     open(path,'wb').write(struct.pack('<4s4I',b'glTF',2,len(doc)+len(data)+28,len(doc),0x4E4F534A)+doc+struct.pack('<II',len(data),0x004E4942)+bytes(data))
     print(path,at['POSITION'][0].shape[0],'vertices',len(idx)//3,'triangles',(len(doc)+len(data))//1024,'KB')
+def pack(path,res):
+    """One primitive for every material of the tack, on the same joints."""
+    data=bytearray();views=[];acc=[];prims=[]
+    def put(a,typ,norm=False,target=34962,span=False):
+        ct={'float32':5126,'uint8':5121,'uint16':5123,'int16':5122,'int8':5120,'uint32':5125}[str(a.dtype)];raw=a.tobytes();views.append(dict(buffer=0,byteOffset=len(data),byteLength=len(raw),target=target));data.extend(raw);data.extend(b'\0'*(-len(raw)%4))
+        e=dict(bufferView=len(views)-1,componentType=ct,count=len(a),type=typ)
+        if norm:e['normalized']=True
+        if span:e.update(min=a.min(0).tolist(),max=a.max(0).tolist())
+        acc.append(e);return len(acc)-1
+    for i,(k,d) in enumerate(res.items()):
+        j=np.argsort(-d['w'],1)[:,:4];w=np.take_along_axis(d['w'],j,1);w/=w.sum(1,keepdims=True);w=np.round(w*255).astype(int);w[:,0]+=255-w.sum(1);j=np.where(w==0,0,j)
+        at=dict(POSITION=put(d['p'].astype('f4'),'VEC3',span=True),NORMAL=put(np.c_[np.round(unit(d['n'])*127),np.zeros(len(d['n']))].astype('i1'),'VEC4',True),TEXCOORD_0=put(d['uv'].astype('f4'),'VEC2'),COLOR_0=put(np.round(np.clip(d['c'],0,1)*255).astype('u1'),'VEC4',True),JOINTS_0=put(j.astype('u1'),'VEC4'),WEIGHTS_0=put(w.astype('u1'),'VEC4',True))
+        idx=d['f'].ravel();prims.append(dict(attributes=at,indices=put(idx.astype('u4' if len(d['p'])>65535 else 'u2'),'SCALAR',False,34963),material=i,extras=dict(part=k,base=int(d['base']))))
+    n=len(JOINTS);g=dict(asset=dict(version='2.0',generator='The Last Stride tack fit'),scene=0,scenes=[dict(nodes=[0,1])],nodes=[dict(name='Tack',mesh=0,skin=0),dict(name='TackRig',children=list(range(2,n+2)))]+[dict(name=s) for s in JOINTS],skins=[dict(joints=list(range(2,n+2)),skeleton=1)],materials=[dict(name=k) for k in res],meshes=[dict(primitives=prims)],buffers=[dict(byteLength=len(data))],bufferViews=views,accessors=acc)
+    # A four-wide normal is not a valid accessor. Store three bytes at a stride of four.
+    for q in prims:
+        a=acc[q['attributes']['NORMAL']];a['type']='VEC3';views[a['bufferView']]['byteStride']=4
+    doc=json.dumps(g,separators=(',',':')).encode();doc+=b' '*(-len(doc)%4)
+    open(path,'wb').write(struct.pack('<4s4I',b'glTF',2,len(doc)+len(data)+28,len(doc),0x4E4F534A)+doc+struct.pack('<II',len(data),0x004E4942)+bytes(data));print(path,(len(doc)+len(data))//1024,'KB')
 def write(path,p,q,f,uv,W):
     """p source, q bind. Mirror, optimise the order, quantise."""
     n=normals(q,f);t0=lay(p,normals(p,f))
@@ -116,7 +135,7 @@ if __name__=='__main__':
     s=q[abs(p[:,2])<1e-6];r=p[abs(p[:,2])<1e-6];up=normals(q,f)[abs(p[:,2])<1e-6,1]>.2
     k=(r[:,0]>1.45)&(r[:,0]<2.36)&up;o=np.argsort(r[k,0]);cr=s[k][o];cx=np.linspace(cr[:,0].min(),cr[:,0].max(),16)
     k2=(r[:,0]>.36)&(r[:,0]<1.6)&up;o2=np.argsort(r[k2,0]);bk=s[k2][o2];bx=np.linspace(bk[:,0].min(),bk[:,0].max(),18)
-    fit=dict(ear=head([2.385,2.205,-.095]),eye=head(body.EYE['at']-body.EYE['out']*(body.EYE['r']-.0004)),lid=head(np.r_[body.EYE['back'],-.12])-head(np.r_[body.EYE['front'],-.12]),gaze=body.EYE['out']@T['Poll'][0].T,globe=np.array(body.EYE['r']*.935),jaw=head([2.40,2.0,0]),nostril=head([2.764,1.726,-.062]),mouth=head([2.655,1.692,-.045]),dock=body.trunk(np.array([[.395,1.715,0.]]))[0],
+    fit=dict(ear=head([2.385,2.205,-.095]),eye=head(body.EYE['at']-body.EYE['out']*(body.EYE['r']-.0004)),lid=head(np.r_[body.EYE['back'],-.12])-head(np.r_[body.EYE['front'],-.12]),gaze=body.EYE['out']@T['Poll'][0].T,globe=np.array(body.EYE['r']*.935),jaw=head([2.40,2.0,0]),nostril=head([2.764,1.726,-.062]),mouth=head([2.655,1.692,-.045]),bit=np.array([1.306,1.512,-.075]),dock=body.trunk(np.array([[.395,1.715,0.]]))[0],
      crest=np.c_[cx,np.interp(cx,cr[:,0],cr[:,1])],back=np.c_[bx,np.interp(bx,bk[:,0],bk[:,1])])
     ts='// Written by tools/assets/horse/export.py from the fitted body.\nexport const fit='+json.dumps({k:np.round(v,4).tolist() for k,v in fit.items()})+'\n'
     open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../../web/fit.ts'),'w').write(ts);print(ts)

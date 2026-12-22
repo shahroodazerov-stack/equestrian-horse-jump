@@ -1,22 +1,16 @@
 import {fieldLoad} from './field-load'
 import {bight} from './bight'
-import {contactSeat} from './saddler'
 import {currentRevision} from './sim'
-import {snaffle} from './snaffle'
 import {reinEnd} from './keeper'
 import {seatPanel} from './seat-panel'
-import {girth} from './girth'
 import {extendNeck} from './chignon'
 import {attention,pinna} from './attention'
 import {tailoring} from './stock'
 import {pairs} from './competition'
 import {habit,coatButtons,tailPattern} from './habit'
-import {shelterCoat,saddlecloth,flap} from './saddlecloth'
-import {buckles} from './billets'
 import {carriageHeight,carriageOffset,flightJaw,rebalance,turnLift} from './carriage'
 import {throat} from './throat'
-import {crest,height as crestHeight} from './mane'
-import {shadeCrest} from './plaits'
+import {crest} from './hair'
 import {clavicle,catchStride} from './clavicle'
 import {canterLength,followBit,hangingRein,spans,walkingRein,reinWave} from './rein'
 import {receivingTick,openingAt,landingInclination,landingRelease,wristTravel,lightSeat,backAngles,riderBack,landingPad,landingFlex} from './back'
@@ -30,6 +24,7 @@ import {articulate} from './anatomy'
 import {fit} from './fit'
 import {hide,breathing} from './hide'
 import {eyes} from './eyes'
+import {saddlery} from './tack'
 import {breakover,bearingToe,heelRoll} from './hoof'
 import {quarters} from './pelvis'
 import {plume} from './tail'
@@ -38,7 +33,7 @@ import {placeLeg,yieldPastern,arrivalSpeed,receivingAngle} from './limb'
 import {terrain,type Course} from '../content/courses'
 import {clone} from 'three/addons/utils/SkeletonUtils.js'
 import {V,oval,curve,loft,mesh,group,material,clip,mix,bake} from './mesh'
-const pi=Math.PI,{sin,cos}=Math
+const pi=Math.PI,{sin,cos}=Math,BIT=fit.bit
 const strap=material(0x25150f,.36),brass=material(0xe3b878,.25,.72)
 const boot=material(0x161315,.29),ivory=material(0xf9f5e6,.84)
 const sx=[-1,1]
@@ -125,28 +120,26 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  rig.scale.setScalar(1);horse.material=coatMat;horse.castShadow=horse.receiveShadow=true;horse.frustumCulled=false
  const flesh=articulate(horse.skeleton,fit)
  const bones=['Spine','Neck','Poll',...['LH','LF','RH','RF'].flatMap(l=>['Upper','Lower','Cannon','Foot'].map(j=>l+j))].map(name=>horse.skeleton.getBoneByName(name)!)
- const body=group(root),head=group(root),saddle=group(body),details=group(head)
+ const body=group(root),head=group(root),saddle=group(body)
  const dress=mode===1,xc=mode===2
- const silk=material([0x12284d,0x822733,0x164744][which],.86)
+ const silk=material([0x12284d,0x822733,0x164744][which],.86) as T.MeshStandardMaterial
  const number=pairs[which].bib
- const cinch=girth(saddle,low),fasten=buckles(saddle,low)
- const tack=group(saddle)
- const drawPad=saddlecloth(saddle,silk,xc?undefined:number,low,!!field?.circuit)
- const calf=contactSeat(tack,low)
- for(const side of sx)flap(tack,side,calf,low)
- bake(tack)
+ const bonnet=mount===1||mount===3||mount===5
+ const white=new T.Color(0xf4f3ee),gold=new T.Color(0xb89a5c),team=silk.color
+ const tack=saddlery(horse,{team:pairs[which].team,number,mode,mount,low,bonnet,
+  cloth:dress?white:team.clone(),binding:dress?team.clone():white,cord:gold})
+ root.add(tack)
  const ears=[new T.Euler(),new T.Euler()]
- for(const side of sx)snaffle(details,side,low,dress)
- bake(details)
  const sight=eyes(head,horse.skeleton,fit,low)
  const feet=[0,1,2,3].map(()=>group(root))
- const {mane,set:setMane}=crest(root,horse,dress,low,mount,mode===0)
+ const plaited=dress||mode===0&&(mount===1||mount===3||mount===0)
+ const {mane,set:setMane}=crest(root,horse,mount,plaited,bonnet)
  const tail=plume(body,low,mount)
  const rear=[V(),V(),V(),V()]
  const reins=sx.map(side=>Array.from({length:dress?2:1},()=>rein(root,low,side)))
  // Rider. Hands, feet and seat are independent targets. The helmet stays level through the fold.
  const rider=group(root),torso=group(rider),jacket=group(torso)
- const spare=dress?undefined:bight(rider,low,!!mane.getObjectByName('Button plaits'))
+ const spare=dress?undefined:bight(rider,low,plaited)
  habit(jacket,silk,xc,low,number,!!field?.circuit)
  if(dress)for(const side of sx)oval(jacket,brass,-.113,.163,.048*side,.008,.008,.008)
  if(!xc)for(const {x,y} of coatButtons())oval(jacket,brass,x+.0014,y,0,.0039,.008,.008)
@@ -173,7 +166,6 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  function pose(s:Float32Array,clock=s[0]/120,salute=0,touchdown=Infinity,earlierSeat=false,prepared=1,turn=s[32],look={head:0,eye:0},revision=currentRevision,shoes?:number[]){
   const t=clock,phase=s[7]*2*pi,breath=breathing(t,s[7],s[4]),air=s[19]>=0,k=s[35],speed=s[4],g=s[6],bob=s[16]-s[17],active=clip(speed*.57),col=s[13]
   const landing=air?Infinity:touchdown
-  cinch(breath);fasten(breath)
   coatState.set(breath,clip(s[12]*2+.12*active),speed)
   root.position.set(s[1],s[33],-s[2]);root.rotation.y=pi/2-s[3]
   let pitch=s[18]
@@ -351,7 +343,6 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const airTime=air?(arc-1)*s[43]:landing
   const loftWeight=air?ease(clip((arc-.18)/.43)):0
   const flick=airTime<.31?ramp(airTime,-.13,.067)*(1-ramp(airTime,.067,.31)):0
-  drawPad(breath,.36*loftWeight*(1-ramp(arc,.78,1))+.82*flick+.14*loadBlend*(1-diagonal),shift/.027)
   const barrel=-.79*shift,roll=incline+barrel
   const swing=new T.Matrix4().makeRotationX(barrel)
   swing.setPosition(0,1.22*(1-cos(barrel)),shift-1.22*sin(barrel))
@@ -652,7 +643,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
    if(wrist){grip.x+=wrist.x;grip.y+=wrist.y}
    grip.y+=.048*rebound+wristLift+pad+.028*k+.38*clearance-.071*give
    if(following>0){
-    const bit=apply(V(1.336,1.5,.109*side),headM)
+    const bit=apply(V(BIT[0]-.024,BIT[1]-.026,.083*side),headM)
     followBit(bit,grip,side*(.131+.027*k),lengthFor(side),following)
    }
    return grip
@@ -730,7 +721,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
    glove.pose(pressure+.14*gatherHands,j===1?ramp(salute,.43,.84):0)
    const holding=j===1&&salute?grip.clone().lerp(limbs[0].hand.position,handoff):grip
    reins[j].forEach(({set},r)=>{
-    const start=apply(V(r?1.371:1.336,r?1.472:1.5,(r?.111:.109)*side),headM)
+    const start=apply(V(BIT[0]-(r?.008:.024),BIT[1]-(r?.052:.026),.083*side),headM)
     const target=r?holding.clone().add(V(-.004,.013,0)):holding
     const bow=side*(.131+.012*r+.027*k+.077*gatherHands+.017*handoff)
     let sag=.068-.043*col+.038*r+.018*k+.024*close

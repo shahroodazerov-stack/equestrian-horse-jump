@@ -1,0 +1,124 @@
+// Mane, forelock, plaits and tail share one strand texture and one light
+// model: a white glint off the surface of the fibre and a coloured one
+// that has crossed it, both stretched across the direction of the hair.
+import * as T from 'three'
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
+import {grooming} from './groom'
+
+type Part='mane'|'forelock'|'plaits'|'thread'
+const parts=new Map<Part,{geometry:T.BufferGeometry,base:number}>()
+let strands:T.Texture|undefined,pending:Promise<void>|undefined
+export function loadHair(){
+ return pending??=Promise.all([
+  new GLTFLoader().loadAsync('./horse/hair.glb').then(({scene})=>scene.traverse(o=>{
+   if(!(o instanceof T.Mesh))return
+   const {part,base}=o.geometry.userData as {part:Part,base:number}
+   parts.set(part,{geometry:o.geometry,base})
+  })),
+  (async()=>{
+   const img=new Image();img.src='./horse/strands.webp';await img.decode()
+   strands=new T.Texture(img);strands.wrapS=T.RepeatWrapping;strands.anisotropy=8;strands.needsUpdate=true
+  })()
+ ]).then(()=>{})
+}
+let blank:T.DataTexture|undefined
+function strandMap(){
+ if(strands)return strands
+ if(!blank){blank=new T.DataTexture(new Uint8Array([128,255,128,255]),1,1);blank.needsUpdate=true}
+ return blank
+}
+export type Breeze={value:T.Vector4}                       // direction in the horse's frame, time
+type Options={root:T.Color,tip:T.Color,own?:boolean,solid?:boolean,sway?:Breeze,cover?:number,gloss?:number}
+// own: colour comes with the vertices. solid: no gaps between the strands.
+export function hairMaterial(o:Options){
+ const m=new T.MeshStandardMaterial({color:0xffffff,roughness:.62,side:T.DoubleSide,vertexColors:!!o.own})
+ m.onBeforeCompile=shader=>{
+  Object.assign(shader.uniforms,{strandMap:{value:strandMap()},rootTone:{value:o.root},tipTone:{value:o.tip},coverAt:{value:o.cover??.44},gloss0:{value:o.gloss??1}})
+  if(o.sway)shader.uniforms.sway=o.sway
+  shader.vertexShader=`varying vec2 lockAt;varying vec4 lockOf;\n${o.own?'attribute vec2 uv1;':'attribute vec4 color;'}\n${o.sway?'uniform vec4 sway;':''}\n`+shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+   ${o.own?'lockAt=uv1;lockOf=vec4(.5,uv1.y,1.,0.);':'lockAt=uv;lockOf=color;'}
+   ${o.sway?`{
+    // Neighbouring locks lift together, the ends a little later than the roots.
+    float w=color.a,ph=position.x*23.+color.r*2.4;
+    float gust=.62+.38*sin(sway.w*7.3+ph)+.22*sin(sway.w*13.1-ph*1.7-2.*color.g);
+    transformed+=w*(sway.xyz*gust+vec3(.0025*sin(sway.w*5.1+ph),.0015*sin(sway.w*6.7+ph*1.3),.003*sin(sway.w*4.3-ph)));
+   }`:''}`)
+  shader.fragmentShader=`varying vec2 lockAt;varying vec4 lockOf;uniform sampler2D strandMap;uniform vec3 rootTone,tipTone;uniform float coverAt,gloss0;
+   vec3 hairDye;float hairSky;
+   vec3 fibre(vec3 L,vec3 V,vec3 N,vec3 S,float shift,float tight,float wide){
+    vec3 H=normalize(L+V);vec3 a=normalize(S+N*shift);float d=dot(a,H);float s=sqrt(max(0.,1.-d*d));
+    float reach=smoothstep(-.35,.45,dot(N,L));
+    return vec3(pow(s,tight),pow(s,wide),reach);}
+  `+shader.fragmentShader.replace('#include <map_fragment>',`
+   vec3 st=texture2D(strandMap,lockAt).rgb;
+   ${o.solid?'':`{
+    // Hold the coverage as the strands shrink below a pixel.
+    float lod=clamp(log2(max(length(dFdx(lockAt)),length(dFdy(lockAt)))*512.),0.,6.);
+    float a=st.g*(1.+.22*lod);if(a<coverAt)discard;
+   }`}
+   float along=lockOf.g;
+   vec3 dye=mix(rootTone,tipTone,smoothstep(.25,1.05,along))*(.55+.95*st.r)*(.8+.4*lockOf.r);
+   ${o.own?'dye=vColor.rgb*(.62+.85*st.r);diffuseColor.rgb=vec3(1.);':''}
+   hairDye=dye;hairSky=clamp(lockOf.b,0.,1.);diffuseColor.rgb=dye;
+  `).replace('#include <color_fragment>','').replace('#include <normal_fragment_maps>',`
+   vec3 q0=dFdx(-vViewPosition),q1=dFdy(-vViewPosition);vec2 s0=dFdx(lockAt),s1=dFdy(lockAt);
+   vec3 along0=cross(q1,normal)*s0.y+cross(normal,q0)*s1.y,over0=cross(q1,normal)*s0.x+cross(normal,q0)*s1.x;
+   vec3 hairT=normalize(along0+vec3(1e-9)),hairB=normalize(over0+vec3(1e-9));
+   hairT=normalize(hairT+hairB*(st.r-.5)*.22);
+   normal=normalize(normal+hairB*(st.b-.5)*1.25);
+  `).replace('#include <lights_physical_fragment>',`
+   #include <lights_physical_fragment>
+   material.specularColor*=.12;
+   float glint=(st.r-.5)*.34;
+  `).replace('#include <lights_fragment_begin>',`
+   #undef RE_Direct
+   #define RE_Direct(L,P,N,V,C,M,R) RE_Direct_Physical(L,P,N,V,C,M,R);{vec3 f0=fibre(L.direction,V,N,hairT,-.10+glint,130.,20.),f1=fibre(L.direction,V,N,hairT,.16+glint,30.,9.);R.directSpecular+=L.color*gloss0*(vec3(.030*f0.x+.006*f0.y)*f0.z+pow(max(hairDye,vec3(0.)),vec3(.58))*(.085*f1.x+.03*f1.y)*f1.z)*(.35+.65*hairSky);R.directDiffuse+=L.color*hairDye*.318*.35*max(0.,.55-max(0.,dot(N,L.direction)))*hairSky;}
+   #include <lights_fragment_begin>
+   #undef RE_Direct
+  `).replace('#include <aomap_fragment>',`
+   reflectedLight.indirectDiffuse*=hairSky;reflectedLight.indirectSpecular*=hairSky*.6;
+   #if NUM_HEMI_LIGHTS>0||defined(USE_ENVMAP)
+   reflectedLight.indirectSpecular+=reflectedLight.indirectDiffuse*pow(max(hairDye,vec3(.004)),vec3(-.42))*.10;
+   #endif
+  `)
+ }
+ m.customProgramCacheKey=()=>'hair-'+[!!o.own,!!o.solid,!!o.sway].join()
+ return m
+}
+// The shadow pass needs the same gaps.
+export function hairDepth(own=false){
+ const d=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide})
+ d.onBeforeCompile=shader=>{
+  shader.uniforms.strandMap={value:strandMap()}
+  shader.vertexShader=`varying vec2 lockAt;${own?'attribute vec2 uv1;':''}\n`+shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>\n lockAt=${own?'uv1':'uv'};`)
+  shader.fragmentShader='varying vec2 lockAt;uniform sampler2D strandMap;\n'+shader.fragmentShader.replace('#include <map_fragment>','if(texture2D(strandMap,lockAt).g<.4)discard;')
+ }
+ d.customProgramCacheKey=()=>'hair-depth-'+own
+ return d
+}
+export function crest(root:T.Object3D,horse:T.SkinnedMesh,mount:number,plaited:boolean,bonnet:boolean){
+ const mane=new T.Group();mane.name='Mane';root.add(mane)
+ const {mane:base,tip}=grooming[mount],pale=mount===3||mount===2
+ const dye=new T.Color(base),end=new T.Color(tip).lerp(dye,pale?.35:.6),sway:Breeze={value:new T.Vector4()}
+ const add=(part:Part,mat:T.Material,all=true)=>{
+  const found=parts.get(part)
+  if(!found)return
+  let g=found.geometry
+  if(!all){g=g.clone();g.setDrawRange(0,found.base)}
+  const m=new T.SkinnedMesh(g,mat);m.name=part==='plaits'?'Button plaits':part;m.bind(horse.skeleton,new T.Matrix4());m.frustumCulled=false
+  m.castShadow=m.receiveShadow=true;mane.add(m)
+  return m
+ }
+ if(plaited){
+  add('plaits',hairMaterial({root:dye.clone().multiplyScalar(1.15),tip:end.clone().lerp(dye,.6),solid:true}),!bonnet)
+  add('thread',new T.MeshStandardMaterial({color:pale?0xd8d4cc:0x1a1614,roughness:.8}),!bonnet)
+  return {mane,plaited,set:()=>{}}
+ }
+ const mat=hairMaterial({root:dye,tip:end,sway}),depth=hairDepth()
+ for(const part of ['mane',...(bonnet?[]:['forelock'])] as Part[]){const m=add(part,mat);if(m)m.customDepthMaterial=depth}
+ function set(t:number,speed:number,sweep:number,touch:number){
+  const drive=T.MathUtils.clamp(speed/9,0,1),land=Math.exp(-(((touch-.09)/.12)**2))
+  sway.value.set(-.055*drive*drive-.012*drive,.030*drive*drive+.034*land+.006*sweep*drive,.012*drive+.020*land,t)
+ }
+ return {mane,plaited,set}
+}

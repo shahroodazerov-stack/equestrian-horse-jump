@@ -44,7 +44,7 @@ try{
    if(next!==key){
     run=site===10?court:site===11?(field??=new Run(wasm,xc,0,trace.help,0,0,trace)):arena
     // Bypass the software compaction so this matches a real GPU.
-    view.prepare(site===11?xc:site===10?test.c:visit(schooling,site,mount,night||site>=5,night),mount,false,rich,false)
+    view.prepare(site===11?xc:site===10?test.c:visit(schooling,site,mount,night||site>=5,night),mount%3,false,rich,false)
     key=next
    }
    const t1=performance.now()
