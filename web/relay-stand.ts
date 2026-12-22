@@ -68,7 +68,7 @@ export function relayStand(ctx:CanvasRenderingContext2D,night:boolean){
  block(0,168,768,88,'#125a9e')
  block(0,168,768,3,'#80aacc')
  ctx.fillStyle='#f6f7e2';ctx.font='bold 23px sans-serif'
- for(let i=0;i<3;i++)ctx.fillText('ATHENS  2004',49+256*i,199)
+ for(let i=0;i<3;i++)ctx.fillText('ATHENS',80+256*i,199)
  for(const y of [209,227,245]){
   block(0,y+2,768,6,'#083763')
   block(0,y,768,5,'#f6f7e2')

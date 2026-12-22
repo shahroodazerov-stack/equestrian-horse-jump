@@ -99,7 +99,7 @@ function branding(course:Course,low:boolean){
     ctx.font='bold 61px sans-serif';ctx.textAlign='center'
     ctx.fillStyle='#fffaea'
     ctx.save();ctx.translate(825,86);ctx.scale(1.73,1)
-    ctx.fillText(stop?stop.city.toUpperCase()+'   /   GRAND PRIX':'A T H E N S    2 0 0 4',0,0,674)
+    ctx.fillText(stop?stop.city.toUpperCase()+'   /   GRAND PRIX':'ATHENS   /   MARKOPOULO',0,0,674)
     ctx.restore()
    }
    for(let i=0;i<88;i++){

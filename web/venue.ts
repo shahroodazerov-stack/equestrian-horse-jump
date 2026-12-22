@@ -106,7 +106,7 @@ const stripe=(amber=false)=>sign(2048,192,c=>{
   const sun=c.createLinearGradient(0,0,2048,0);sun.addColorStop(0,'#eaa020');sun.addColorStop(.6,'#facc54');sun.addColorStop(1,'#ecae29')
   c.fillStyle=sun;c.fillRect(0,0,2048,192)
   for(let i=0;i<5;i++){c.strokeStyle='#fff2bb77';c.lineWidth=3;c.beginPath();c.moveTo(0,30+10*i);c.bezierCurveTo(780,355-i*30,1340,-10*i,2048,87);c.stroke()}
- }else{c.textAlign='center';c.fillStyle='#fff9ee';c.font='bold 82px sans-serif';c.fillText('A T H E N S    2 0 0 4',1480,121)}
+ }else{c.textAlign='center';c.fillStyle='#fff9ee';c.font='bold 82px sans-serif';c.fillText('M A R K O P O U L O',1480,121)}
  for(let i=0;i<20;i++){c.fillStyle='#ffffff15';c.fillRect(102.4*i,0,2,192)}
 })
 // The ring is built from the same seeded pixels every time. Reuse the

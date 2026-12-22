@@ -41,7 +41,7 @@ try{
    }
    if(cells.size!==10)throw Error('Ambiguous miniature score')
    const clock=['0:03.22','0','GRE   124   Elena Vardis','NEXT   1']
-   const intro=sample('0:00.00','0','ATHENS 2004','MARKOPOULO')
+   const intro=sample('0:00.00','0','ATHENS','MARKOPOULO')
    if(!intro.labels.includes(schooling.name.toUpperCase())||!intro.labels.includes('TIME ALLOWED'))throw Error('No preview')
    const wide=sample('12:59.99','123.4',clock[2],'FINISH')
    if(wide.lamps<1800)throw Error('Lost extended score')

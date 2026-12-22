@@ -56,7 +56,7 @@ export function fascia(sc:T.Scene,low:boolean){
   ctx.scale(scale,scale)
   ctx.fillStyle='#125eac';ctx.fillRect(0,0,2048,128)
   ctx.textAlign='center';ctx.fillStyle='#f5f9fc';ctx.font='bold 68px sans-serif'
-  ctx.fillText('ATHENS',856,89,286);ctx.fillText('2004',1192,89)
+  ctx.fillText('ATHENS',1024,89,420)
   for(const side of [-1,1]){
    ctx.save();ctx.translate(1024,0);ctx.scale(side,1)
    for(let i=0;i<3;i++){

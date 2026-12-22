@@ -96,7 +96,7 @@ export function results(score:T.Group,course:Course){
     x+=pitch*(n+2)
    }
   }
-  line('ATHENS 2004',24,35,24,211,dim)
+  line('MARKOPOULO',24,35,24,211,dim)
   line('JUMPING',246,35,24,132,dim)
   line(number,398,35,24,220)
   ctx.fillStyle=dim
@@ -123,6 +123,6 @@ export function results(score:T.Group,course:Course){
   screen.needsUpdate=true
   last=key
  }
- draw('0:00.00','0','ATHENS   2004','MARKOPOULO')
+ draw('0:00.00','0','ATHENS','MARKOPOULO')
  return draw
 }

@@ -165,12 +165,12 @@ function page(name:string,back='home'){
  finishPresentation();screen=name;backPage=back;input.clear();input.capture='';noticeUntil=0;modeHint='';canvas.style.cursor='';document.querySelector('.notice')?.remove()}
 function goHome(){
  page('home');round=undefined;rehearsal=false;cam=0;hud=true
- quality(true);view.prepare(schooling,0,false,cfg.quality!==1&&!view.software,view.software);view.land.board('0:00.00','0','ATHENS   2004','MARKOPOULO');menuDirty=true
+ quality(true);view.prepare(schooling,0,false,cfg.quality!==1&&!view.software,view.software);view.land.board('0:00.00','0','ATHENS','MARKOPOULO');menuDirty=true
  home(!!disk.session&&!disk.session.ended,cfg.mute,!storeOK)
 }
 function selectProgram(){
  page('comp');let d=disciplines[disc]
- panel('Competition','Markopoulo · August 2004',tabs(disciplines.map(d=>d.title),disc,'disc')+
+ panel('Competition','Markopoulo · Attica',tabs(disciplines.map(d=>d.title),disc,'disc')+
  `<div class="grid"><div><span class="tag">Championships</span>${d.programs.map(i=>choice('program'+i,programs[i].name,programs[i].desc)).join('')}${disk.session&&!disk.session.ended?choice('resume','Resume','Continue your saved championship'):disk.session?.ended?choice('standings','Final standings',programs.find(p=>p.id===disk.session!.id)!.name):''}</div><div><span class="tag">Single rounds</span>${d.courses.map((c,i)=>row('quick'+i,c.name,detail(c))).join('')}</div></div>`,'',true)
 }
 function training(){
@@ -364,7 +364,7 @@ const touch=[['left','◀'],['right','▶'],['down','−'],['up','+'],['jump','E
 function hudView(replay=false){
  const p=pairs[horse]
  const buttons=challenge(course)?[...touch.slice(0,4),['long','Extend'],touch[4]]:touch
- const info=`<div class="hud" id="hud"><div class="topbar"><div class="bug"><b>${course.circuit?stops[course.circuit.site].city:'Athens 2004'}</b><span>${course.name}</span></div><div class="ahead push"><span class="tiny" id="nextlabel"></span><strong id="next"></strong></div>${replay?'':only('pause','pause','Pause')}</div>
+ const info=`<div class="hud" id="hud"><div class="topbar"><div class="bug"><b>${course.circuit?stops[course.circuit.site].city:'Athens'}</b><span>${course.name}</span></div><div class="ahead push"><span class="tiny" id="nextlabel"></span><strong id="next"></strong></div>${replay?'':only('pause','pause','Pause')}</div>
  <div id="note"></div><div class="under"><div class="lower"><div class="going"><strong id="pace"></strong><span class="tiny" id="speed"></span><div id="pulse"><i id="beat"></i></div></div>
  <div class="strap"><img src="${colours(p.team)}" alt="" width="60" height="40"><span class="noc">${p.team}<small>${p.bib}</small></span><span class="who"><b>${p.name}</b><small>${entryName(course,horse)}</small></span><span class="pens" id="pens"><small id="faulttag">${run.judge?'Score':'Faults'}</small><b id="fault"></b></span><span class="time" id="timer"><small id="clocktag">Time</small><b id="clock"></b></span></div></div><div id="mini" class="mapbox push"><canvas id="radar" width="258" height="323" aria-label="Course map"></canvas></div></div><div id="cue"></div></div>`
  ui.innerHTML=(replay?`<div class="ride-ui"><div class="inline">${btn('back','Exit replay','link','back')}<span class="tiny">Replay &nbsp; / &nbsp; ${course.name}</span><span id="moment"></span><span class="push" id="replayclock"></span></div>
@@ -972,7 +972,7 @@ function action(a:string){
  else if(a==='prev'||a==='next'){play=false;seek(run.s[0]+(a==='next'?1:-1));ui.querySelector<HTMLElement>('[data-act="play"]')!.innerHTML=icon('ride')}
  else if(a==='play'){audio.clear();motion.reset();if(run.s[0]>=run.rec.ticks)seek(0);play=!play;ui.querySelector<HTMLElement>('[data-act="play"]')!.innerHTML=icon(play?'pause':'ride');tickTime=performance.now()}
  else if(a==='export'){
-  let link=document.createElement('a');link.href=URL.createObjectURL(new Blob([JSON.stringify(disk)],{type:'application/json'}));link.download='Athens-04-save.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),500)
+  let link=document.createElement('a');link.href=URL.createObjectURL(new Blob([JSON.stringify(disk)],{type:'application/json'}));link.download='Last-Stride-save.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),500)
  }
  else if(a==='import')el('file').click()
  else if(a==='offline')installOffline()

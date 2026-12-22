@@ -1,6 +1,6 @@
 # The Last Stride
 
-An independent single-player equestrian game with an international Grand Prix mode and an Athens 2004 competition at Markopoulo. All riders and horses are fictional. The game uses [original and openly licensed models and pictures](docs/assets.md), original courses, [field recordings blended with simulated hoof impacts](docs/field-audio.md) and [selected Suno recordings](docs/sound.md). It has no official affiliation. This is a development build.
+An independent single-player equestrian game with an international Grand Prix mode and an Athens competition at Markopoulo. All riders and horses are fictional. The game uses [original and openly licensed models and pictures](docs/assets.md), original courses, [field recordings blended with simulated hoof impacts](docs/field-audio.md) and [selected Suno recordings](docs/sound.md). It has no official affiliation. This is a development build.
 
 **Development build 0.11.0** Everything on screen is new: the horses, riders, crowd, footing, fences, plants, venues, skies and the camera. The riding, courses, scoring and replays are unchanged. [What changed](docs/release.md#current-build).
 

@@ -32,7 +32,7 @@ try{
     view.resize(.86)
     view.resize(1)
     view.prepare(schooling,0,false,false,compact)
-    view.land.board('0:00.00','0','ATHENS   2004','MARKOPOULO')
+    view.land.board('0:00.00','0','ATHENS','MARKOPOULO')
    }
    const built=performance.now()
    calls.length=0

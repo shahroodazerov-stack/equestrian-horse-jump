@@ -43,7 +43,7 @@ export function ledWall(c:Course){
    ctx.font=weight+' '+size+'px '+face;ctx.textAlign=align;ctx.fillStyle=colour;ctx.fillText(s,x,y,max)
    return Math.min(max,ctx.measureText(s).width)
   }
-  text((c.circuit?stop.city:'Athens 2004').toUpperCase()+'  GRAND PRIX',44,412,48,'#ffffff','left',760)
+  text((c.circuit?stop.city:'Athens').toUpperCase()+'  GRAND PRIX',44,412,48,'#ffffff','left',760)
   text(number.replace(/\s+/g,' ').toUpperCase(),w-44,412,48,'#ffffff','right',420)
   if(!entry){text(name.replace(/\s+/g,' ').toUpperCase(),w/2,220,150,'#ffffff','center',1180);map.needsUpdate=true;return}
   ctx.save();ctx.translate(44,40);ctx.scale(1.86,1.86);flag(ctx,team);ctx.restore()
