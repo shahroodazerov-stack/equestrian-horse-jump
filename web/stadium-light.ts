@@ -48,6 +48,9 @@ export function fieldLight(scene:T.Scene,c:Course,pos:T.Vector3){
   return
  }
  const which=stops[c.circuit?.site??0].scene
+ // Vision control opens the iris under lamps until white boards sit just
+ // below clipping.
+ scene.userData.exposure=which==='hall'?1.75:which==='glass'?1.2:c.night?1.7:1
  if(which==='glass'||which==='hall'){
   const glass=which==='glass'
   const sky=scene.children.find((o):o is T.HemisphereLight=>o instanceof T.HemisphereLight)

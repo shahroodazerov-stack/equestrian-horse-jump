@@ -2,7 +2,8 @@
 // node tools/shoot/shoot.mjs OUT_DIR "site:tick:cam[:night][:mount]" ...
 // Site 10 is the dressage court and 11 the cross-country field. Add
 // eye=ahead,up,side,ahead,up,side,fov for a free camera around the horse,
-// or world=x,y,z,x,y,z,fov for a fixed one. LOOK=contrast,colour,exposure.
+// world=x,y,z,x,y,z,fov for a fixed one, or gate=n,ahead,up,side,fov to look
+// at jump n (aim at half its height). LOOK=contrast,colour,exposure.
 import {chromium} from 'playwright'
 import {mkdirSync,writeFileSync} from 'node:fs'
 const [out='shots',...views]=process.argv.slice(2)
@@ -20,7 +21,7 @@ try{
  await p.goto((process.env.BASE||'http://127.0.0.1:5173/')+'ride.html?graphics='+(gpu?'gpu':'gl'))
  await p.evaluate(async([rich,look])=>{
   const {gameView}=await import('/web/scene.ts'),{Run}=await import('/web/run.ts')
-  const {visit,tracks}=await import('/content/circuit.ts'),{schooling:source,dressage,xc}=await import('/content/courses.ts')
+  const {visit,tracks}=await import('/content/circuit.ts'),{schooling:source,dressage,xc,terrain}=await import('/content/courses.ts')
   const {PerspectiveCamera}=await import('/tests/film-camera.ts')
   const {look:grade}=await import('/web/broadcast.ts')
   if(look){grade.contrast=look[0];grade.colour=look[1]}
@@ -57,6 +58,11 @@ try{
    view.land.board(s[26].toFixed(2),String(run.score),'GRE  124  ELENA VARDIS',run===court?'HALT AT X':'NEXT   '+s[24])
    const go=()=>view.draw(s,1/120,s[0]/120,cam,false,6.1,47,0,0,run.landingAt(s),false,false,run.prepared,run.leanAt(s),run.lookAt(),run.rec.version,run.travelAt(),run.shoesAt())
    go()
+   if(eye?.gate){
+    const [n,ahead,up,side,fov,aim=.6]=eye.v,g=run.course.g[n%run.course.g.length],[u,v]=g.d
+    const y=run===field?terrain(...g.p):0
+    eye.world=true;eye.v=[g.p[0]-u*ahead+v*side,up+y,-(g.p[1]-v*ahead-u*side),g.p[0],aim+y,-g.p[1],fov]
+   }
    if(eye){
     const e=eye.v,fx=Math.sin(s[3]),fz=-Math.cos(s[3])
     const at=(d,u,l)=>eye.world?[d,u,l]:[s[1]+fx*d-fz*l,s[33]+u,-s[2]+fz*d+fx*l]
@@ -78,6 +84,7 @@ try{
    if(q==='night')o.night=true
    else if(q.startsWith('m'))o.mount=Number(q.slice(1))
    else if(q.startsWith('eye='))o.eye={v:q.slice(4).split(',').map(Number)}
+   else if(q.startsWith('gate='))o.eye={gate:true,v:q.slice(5).split(',').map(Number)}
    else if(q.startsWith('world='))o.eye={world:true,v:q.slice(6).split(',').map(Number)}
   }
   const {png,...info}=await p.evaluate(o=>window.shoot(o),o)

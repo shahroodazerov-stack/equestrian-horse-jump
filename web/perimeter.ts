@@ -7,6 +7,7 @@ import {daylightAxis} from './mast'
 import {collectingRing} from './collecting-ring'
 import type {Patron} from './terrace'
 import {stairCut,plantedSoil,thatch} from './bank'
+import {photographField} from './ground-scan'
 import {garden} from './park'
 import {walkway} from './walkway'
 import {noise} from './weather'
@@ -409,7 +410,8 @@ export function earth(st:T.Group,a:number,b:number,cap:number,low:boolean,grass:
  if(soil)soil(st,geo)
  else geo.computeVertexNormals()
  const m=mesh(st,geo,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,map:grass}))
- m.castShadow=false;m.receiveShadow=false;m.name='Grass bank'
+ photographField(m.material as T.MeshLambertMaterial,false,true)
+ m.castShadow=false;m.receiveShadow=true;m.name='Grass bank'
 }
 
 // Behind each seating block a service floor spans the full side.

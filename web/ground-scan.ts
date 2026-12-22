@@ -46,6 +46,7 @@ export function photographGround(mat:T.MeshStandardMaterial|T.MeshLambertMateria
  const mean=g.sand?sandMean:turfMean
  mat.onBeforeCompile=shader=>{
   Object.assign(shader.uniforms,{
+   soil:{value:scan('trail')??albedo},pasture:{value:g.base[0]/g.base[1]},
    groundColour:{value:albedo},groundRelief:{value:relief},ridden:{value:ridden},
    history:{value:g.history??null},
    groundTint:{value:new T.Vector3(...g.colour.map((v,i)=>v/mean[i]/g.base[i]))},
@@ -55,7 +56,7 @@ export function photographGround(mat:T.MeshStandardMaterial|T.MeshLambertMateria
   shader.fragmentShader=`
    varying vec2 groundAt;varying float groundLift;
    uniform sampler2D groundColour,groundRelief,ridden${g.history?',history':''};
-   uniform vec3 groundTint;uniform vec4 mower;uniform float nap;uniform vec2 harrowAxis;
+   uniform vec3 groundTint;uniform sampler2D soil;uniform float pasture;uniform vec4 mower;uniform float nap;uniform vec2 harrowAxis;
    vec2 groundSlope;float groundCavity;
    vec2 turn(vec2 p,vec2 r){return vec2(p.x*r.x+p.y*r.y,p.y*r.x-p.x*r.y);}
    vec2 back(vec2 p,vec2 r){return vec2(p.x*r.x-p.y*r.y,p.y*r.x+p.x*r.y);}
@@ -103,7 +104,16 @@ export function photographGround(mat:T.MeshStandardMaterial|T.MeshLambertMateria
    float clump2=dot(texture2D(groundColour,q*.021+.13).rgb,vec3(1.8,1.9,1.));
    blades*=clamp(1.+.75*(clump/.7-1.),.6,1.5)*clamp(1.+.55*(clump2/.7-1.),.75,1.3);
    blades*=.42+.68*groundCavity;
-   diffuseColor.rgb*=blades*groundTint*ring;
+   // Where hooves have cut through, the map turns from green to brown.
+   // Show earth between the surviving blades there.
+   float bare=smoothstep(1.12,2.5,ring.r/max(ring.g,.001)/pasture);
+   bare=smoothstep(.44,.86,bare*(.75+.7*groundNoise(q*6.1))+.45*bare*(1.-groundCavity));
+   float shine=dot(ring,vec3(.3,.6,.1))/.32;
+   vec3 dirt=mix(texture2D(soil,q*.41).rgb,texture2D(soil,q2*.33+.2).rgb,pick)*vec3(.80,.86,.80)*clamp(shine,.55,1.15);
+   vec3 sward=blades*groundTint*ring;
+   // Trodden grass yellows before it goes.
+   sward=mix(sward,dot(sward,vec3(.3,.6,.1))*vec3(1.42,1.02,.42),smoothstep(1.05,1.9,ring.r/max(ring.g,.001)/pasture)*.8);
+   diffuseColor.rgb*=mix(sward,dirt,bare*.86);
    // The roller lays alternate strips over in opposite directions.
    // Leaves bent away from the lens show their pale, glossy backs.
    vec2 run=mower.xy;
@@ -149,7 +159,7 @@ const shared=`
 // Open country. Sun-bleached and green sward trade places with the
 // moisture already stored in the terrain's colour. The trail is packed
 // earth with a ragged edge where grass creeps back in.
-export function photographField(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,trail:boolean){
+export function photographField(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,trail:boolean,bank=false){
  const names:Scan[]=trail?['trail','trail-n']:['dry','dry-n','meadow','meadow-n']
  const maps=names.map(scan)
  if(maps.some(t=>!t))return false
@@ -183,7 +193,7 @@ export function photographField(mat:T.MeshStandardMaterial|T.MeshLambertMaterial
    float patchy=groundNoise(q*.11)*.4+groundNoise(q*.53)*.35+groundNoise(q*2.7)*.25;
    float grow=smoothstep(.28,.72,moist*.75+.62*patchy);
    vec3 straw=mix(dryA,dryB,pick)*vec3(.52,.56,.40);
-   diffuseColor.rgb=mix(straw,green*vec3(1.02,1.0,1.25),grow*.86)*clamp(.45+.75*far,.72,1.3)*clamp(vColor.g*.98,.7,1.15);
+   diffuseColor.rgb=mix(straw,green*vec3(1.02,1.0,1.25),grow*.86)*clamp(.45+.75*far,.72,1.3)*clamp(vColor.g*${bank?'4.4':'.98'},${bank?'.45':'.7'},1.15);
    groundSlope=mix(dn.xy,gn.xy,grow)*2.-1.;
    groundCavity=mix(dn.z,gn.z,grow);
    diffuseColor.rgb*=.55+.5*groundCavity;
@@ -197,7 +207,7 @@ export function photographField(mat:T.MeshStandardMaterial|T.MeshLambertMaterial
   .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.specularColor*=.45;')
   .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=mix(1.,groundCavity,.75);')
  }
- mat.customProgramCacheKey=()=>'photographed-'+(trail?'trail':'pasture')
+ mat.customProgramCacheKey=()=>'photographed-'+(trail?'trail':bank?'bank':'pasture')
  mat.needsUpdate=true
  return true
 }
