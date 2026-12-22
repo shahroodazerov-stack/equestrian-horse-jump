@@ -81,10 +81,12 @@ function butte(p:number[],n:number[],r:number,R:number,H:number,seed:number,at:n
  const A=low?40:84,B=low?16:34,first=p.length/3
  for(let j=0;j<=B;j++)for(let i=0;i<=A;i++){
   const a=2*PI*(i%A)/A,t=j/B,y=H*(t<.78?t/.78*.80:.80+.20*sin((t-.78)/.22*PI/2)),cx=cos(a),cz=sin(a)
-  const big=noise(cx*1.3+seed,cz*1.3,seed*.7),mid=noise(cx*3.7+seed,y/H*1.6,cz*3.7),fine=noise(cx*11+seed,y*.12,cz*11)
-  const strata=.5+.5*sin(y*.55+3*noise(cx*2,y*.05,cz*2+seed)),foot=1+.42*pow(max(0,1-t*5.5),2),cap=t<.78?1:cos((t-.78)/.22*PI/2)*.97+.03
-  const slot=max(0,.62-noise(cx*5.3+seed*3,seed,cz*5.3))*1.1
-  const q=R*(.62+.62*big+.22*mid+.05*fine-.06*strata-slot*(t<.8?1:.4))*foot*(1-.16*t)*(j===B?0:cap)
+  // Let joints and gullies wander as they climb, and break them at the harder beds.
+  const w=1.1*(noise(cx*2.1+seed,y*.055,cz*2.1)-.5)+.5*(noise(cx*4+seed,y*.17,cz*4)-.5),ux=cos(a+w),uz=sin(a+w)
+  const big=noise(cx*1.3+seed,cz*1.3,seed*.7),mid=noise(cx*3.7+seed,y/H*1.6,cz*3.7),fine=noise(ux*11+seed,y*.34,uz*11)
+  const beds=noise(seed*5,y*.23,3)*.7+noise(cx+seed,y*.85,cz)*.3,strata=.5+.5*sin(y*.55+3*noise(cx*2,y*.05,cz*2+seed)),hollow=max(0,noise(cx*4.2+seed,y*.13,cz*4.2)-.6),foot=1+.42*pow(max(0,1-t*5.5),2),cap=t<.78?1:cos((t-.78)/.22*PI/2)*.97+.03
+  const slot=max(0,.6-noise(ux*4.1+seed*3,seed+y*.03,uz*4.1))*(.35+.9*noise(ux*2+seed,y*.05,uz*2))
+  const q=R*(.62+.62*big+.22*mid+.05*fine-.05*strata-.20*beds-.42*hollow-slot*(t<.8?1:.4))*foot*(1-.16*t)*(j===B?0:cap)
   p.push(at[0]+q*cx,at[1]+y-1.5*(j===0?1:0),at[2]+q*cz);if(i&&j){const k=first+j*(A+1)+i;n.push(k-A-2,k-1,k-A-1,k-A-1,k-1,k)}
  }
 }

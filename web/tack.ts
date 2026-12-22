@@ -1,5 +1,6 @@
 // Tack fitted to the horse in tools/assets/horse/tack.py. Every part shares
 // the joints of the body, so leather and cloth travel with the skin.
+import {flag} from './flags'
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {canvasTexture} from './mesh'
@@ -123,22 +124,7 @@ function crochet(tone:T.Color,trimTone:T.Color){
  `,'','normal=bend(normal,-vViewPosition,at,(kn.xy*2.-1.)*1.5);')
 }
 export type Kit={team:string,number:number,cloth:T.Color,binding:T.Color,cord:T.Color,mode:number,mount:number,low:boolean,bonnet:boolean}
-// Small embroidered flags, 60 by 40.
-export function flag(c:CanvasRenderingContext2D,team:string){
- const r=(k:string,x:number,y:number,w:number,h:number)=>{c.fillStyle=k;c.fillRect(x,y,w,h)}
- c.save();c.beginPath();c.rect(0,0,60,40);c.clip()
- if(team==='GRE'){
-  for(let i=0;i<9;i++)r(i%2?'#ffffff':'#0d5eaf',0,i*40/9,60,4.6)
-  r('#0d5eaf',0,0,22.2,22.2);r('#ffffff',8.9,0,4.4,22.2);r('#ffffff',0,8.9,22.2,4.4)
- }else if(team==='GBR'){
-  r('#012169',0,0,60,40)
-  const line=(k:string,w:number,p:number[])=>{c.strokeStyle=k;c.lineWidth=w;c.beginPath();c.moveTo(p[0],p[1]);c.lineTo(p[2],p[3]);c.stroke()}
-  for(const p of [[0,0,60,40],[60,0,0,40]])line('#ffffff',8,p)
-  for(const p of [[0,0,60,40],[60,0,0,40]])line('#c8102e',2.8,p)
-  r('#ffffff',23.5,0,13,40);r('#ffffff',0,13.5,60,13);r('#c8102e',26,0,8,40);r('#c8102e',0,16,60,8)
- }else if(team==='ITA'){r('#008c45',0,0,20,40);r('#f4f5f0',20,0,20,40);r('#cd212a',40,0,20,40)}
- c.restore()
-}
+
 function padArt(k:Kit){
  return canvasTexture(k.low?512:1024,k.low?717:1434,c=>{
   const s=(k.low?512:1024)/1000;c.scale(s,s)

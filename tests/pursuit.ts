@@ -77,7 +77,7 @@ for(const [i,c] of challenges.entries()){
  console.log(i,test.s[0],...[min,max,cut,maxPan,maxPull,offAxis].map(x=>+x.toFixed(4)))
  assert.equal(test.s[29],1)
  assert.equal(cut,0)
- assert.ok(min>.07&&max<.95)
+ assert.ok(min>.07&&max<.965)
  assert.ok(maxPull<.72&&maxPan<43&&offAxis<22)
  assert.equal(test.score,0)
 }
@@ -87,7 +87,7 @@ for(const [d,fov,aspect] of [[4.8,47,16/9],[6.1,39,16/9],[6.1,47,.5]]){
  const a=chaseFrame(s,d,fov,aspect)
  assert.equal(a.yaw,s.yaw)
  assert.equal(a.back,d-.27)
- assert.equal(a.height,3.32+s.h)
+ assert.equal(a.height,2.74+s.h)
 }
 const steady=chaseFrame({yaw:.4,look:0,inset:0,h:.18},6.1,47,16/9)
-assert.deepEqual(steady,{back:6.1,height:3.5,drop:2.4,yaw:.4})
+assert.deepEqual(steady,{back:6.1,height:2.74+.18,drop:1.58,yaw:.4})

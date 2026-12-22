@@ -3,6 +3,7 @@ import {arc,gate,length,type Course,type Gate,type P} from './courses'
 // Each line has a south and north abscissa. Paired turns meet the
 // longitudinal lines at a vertical tangent. The middle of a line can
 // cross another line, so keep the crossings clear when placing fences.
+export type TourPlan=Plan
 type Plan=[name:string,advice:string,south:number[],north:number[],ends:number[],stations:number[][],water:number]
 const plans:Plan[]=[
  ['Attica Cup','Straighten for the early double. Look across the centre before turning for home.',[-34,-11,12,34],[-34,12,-11,34],[30,-34,30],[[-30,-12,-1,18],[17,-18],[-15,16],[17,1,-15,-26]],8],
@@ -28,7 +29,7 @@ const sprints:Plan[]=[
  ['Lac sprint','Collect through the double and accelerate past the suites.',[35,2,-21],[35,15,-33],[31,-34],[[-26,-3,8],[15,-10],[-18,0,17,28]],0],
  ['Thames sprint','Stay forward on the sweeping bend and shorten into the last double.',[-28,-4,34],[-28,2,26],[24,-30],[[-29,-9,8],[8,-14],[-15,7,18]],0]
 ]
-function build([name,question,south,north,ends,stations,water]:Plan,site:number,off:boolean):Course{
+export function build([name,question,south,north,ends,stations,water]:Plan,site:number,off:boolean):Course{
  const heights=[1.25,1.34,1.29,1.39,1.31,1.37,1.27]
  const start:P=[south[0],-47],route:P[]=[start],g:Gate[]=[gate(start,[0,1])]
  let num=0

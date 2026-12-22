@@ -17,7 +17,7 @@ export function map(canvas:HTMLCanvasElement,c:Course,s?:Float32Array,route=c.ro
  ctx.save()
  ctx.lineJoin='round';ctx.lineCap='round'
  if(!xc){
-  ctx.fillStyle=dress?'#95886c66':'#24544b94';ctx.strokeStyle='#98b0b999';ctx.lineWidth=2
+  ctx.fillStyle=full?'#ffffff0f':'#0b100d5c';ctx.strokeStyle='#ffffff8c';ctx.lineWidth=full?1.6:2.4
   let a=dress?10:45,b=dress?30:60
   ctx.fillRect(px(-a),py(Y+b),2*scale*a,2*scale*b);ctx.strokeRect(px(-a),py(Y+b),2*scale*a,2*scale*b)
  }
@@ -34,7 +34,7 @@ export function map(canvas:HTMLCanvasElement,c:Course,s?:Float32Array,route=c.ro
    if(drawing)ctx.lineTo(x,y);else ctx.moveTo(x,y)
    drawing=true
   }
-  ctx.strokeStyle=section?'#b9cfce32':masters?'#d1e0d983':'#ecc675c5';ctx.lineWidth=full?3.8:2.25;ctx.stroke()
+  ctx.strokeStyle=section?'#ffffff2e':masters?'#ffffff70':'#ffffffb8';ctx.lineWidth=full?3.8:2.25;ctx.stroke()
   if(masters){
    // Locate the previous and next gates on the route in course order.
    // At a crossing the nearest segment alone can point the wrong way.
@@ -60,8 +60,8 @@ export function map(canvas:HTMLCanvasElement,c:Course,s?:Float32Array,route=c.ro
     }
     ctx.beginPath()
     for(let i=first;i<=last;i++)ctx.lineTo(px(route[i][0]),py(route[i][1]))
-    ctx.strokeStyle='#081c28';ctx.lineWidth=full?9:5.5;ctx.stroke()
-    ctx.strokeStyle='#ffcf63';ctx.lineWidth=full?5:3;ctx.stroke()
+    ctx.strokeStyle='#0b100d';ctx.lineWidth=full?9:6;ctx.stroke()
+    ctx.strokeStyle='#fff';ctx.lineWidth=full?5:3;ctx.stroke()
    }
    if(timed&&guide){
     const zones=paceSections(c,route)
@@ -72,11 +72,11 @@ export function map(canvas:HTMLCanvasElement,c:Course,s?:Float32Array,route=c.ro
      while(i<last&&zones[i]===z){
       i++;ctx.lineTo(px(route[i][0]),py(route[i][1]))
      }
-     ctx.strokeStyle=z===Pace.Extend?'#57f3bf':'#ff905c'
+     ctx.strokeStyle=z===Pace.Extend?'#6fe3b4':'#ff9a63'
      ctx.lineWidth=full?7:3.5;ctx.stroke()
     }
    }
-   ctx.strokeStyle='#ffdf87';ctx.lineWidth=full?3:2
+   ctx.strokeStyle='#fff';ctx.lineWidth=full?2.4:2
    for(let i=first+(full?22:9);i<last-3;i+=full?40:24){
     const a=route[i-2],b=route[i+2]
     ctx.save();ctx.translate(px(route[i][0]),py(route[i][1]))
@@ -87,22 +87,22 @@ export function map(canvas:HTMLCanvasElement,c:Course,s?:Float32Array,route=c.ro
    }
   }
  }
- ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold '+(full?16:13)+'px sans-serif'
+ ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold '+(full?17:15)+"px 'Archivo Variable',Arial,sans-serif"
  if(dress){
   for(let [t,x,y] of letters){ctx.fillStyle='#fff';ctx.fillText(t,px(x*1.2),py(30+(y-30)*1.078))}
-  ctx.fillStyle='#ffcb70';ctx.fillText('X',px(0),py(30))
+  ctx.fillStyle='#fff';ctx.fillText('X',px(0),py(30))
  }else{
   c.g.forEach((g,j)=>{
    if(!selected(j))return
    let [x,y]=g.p,[a,b]=g.d,d=Math.max(g.w*scale*.5,xc?3:6),u=px(x),v=py(y)
    let active=s&&j===s[24]
    if(!g.k&&!(timed&&full)){ctx.fillStyle='#fff';if(!xc||!full)ctx.fillText(g.num?'F':'S',u+15,v)}
-   ctx.strokeStyle=active?'#ffd060':s&&j<s[24]?'#6fe6bc':'#f5f8ff';ctx.lineWidth=active?6:3;ctx.beginPath();ctx.moveTo(u-b*d,v-a*d);ctx.lineTo(u+b*d,v+a*d);ctx.stroke()
+   ctx.strokeStyle=active?'#e5483f':s&&j<s[24]?'#ffffff6b':'#fff';ctx.lineWidth=active?7:3.4;ctx.beginPath();ctx.moveTo(u-b*d,v-a*d);ctx.lineTo(u+b*d,v+a*d);ctx.stroke()
    if(full&&g.k&&!g.alt&&!timed){
     const text=label(g),x=u+(u>w*.8?-1:1)*(d+14)
     ctx.fillStyle='#fff'
     if(c.id.startsWith('masters')){
-     ctx.lineWidth=5;ctx.strokeStyle='#143638';ctx.strokeText(text,x,v)
+     ctx.lineWidth=5;ctx.strokeStyle='#0b100d';ctx.strokeText(text,x,v)
     }
     ctx.fillText(text,x,v)
    }
@@ -112,7 +112,7 @@ export function map(canvas:HTMLCanvasElement,c:Course,s?:Float32Array,route=c.ro
   // Lay labels along the fence axis, choosing a free wing and
   // leaving space for nearby rails and previously placed numbers.
   const labels:P[]=[],rails=c.g.map(g=>[px(g.p[0]),py(g.p[1])])
-  ctx.font='bold 19px sans-serif'
+  ctx.font="bold 20px 'Archivo Variable',Arial,sans-serif"
   c.g.forEach((g,j)=>{
    if(!selected(j))return
    const [u,v]=rails[j],[a,b]=g.d
@@ -127,8 +127,8 @@ export function map(canvas:HTMLCanvasElement,c:Course,s?:Float32Array,route=c.ro
    }
    labels.push([x,y])
    const t=g.k?label(g):g.num?'F':'S'
-   ctx.lineWidth=5;ctx.strokeStyle='#0a2331';ctx.strokeText(t,x,y)
-   ctx.fillStyle=g.k?'#fff':'#ffcf63';ctx.fillText(t,x,y)
+   ctx.lineWidth=5;ctx.strokeStyle='#0b100d';ctx.strokeText(t,x,y)
+   ctx.fillStyle='#fff';ctx.fillText(t,x,y)
   })
  }
  if(ghost){
@@ -140,7 +140,7 @@ export function map(canvas:HTMLCanvasElement,c:Course,s?:Float32Array,route=c.ro
  }
  if(s){
   ctx.translate(clip(px(s[1]),9,w-9),clip(py(s[2]),9,h-9));ctx.rotate(s[3])
-  ctx.beginPath();ctx.moveTo(0,-12);ctx.lineTo(8,9);ctx.lineTo(0,5);ctx.lineTo(-8,9);ctx.closePath();ctx.fillStyle='#ffbf55';ctx.strokeStyle='#081428';ctx.lineWidth=3;ctx.stroke();ctx.fill()
+  ctx.beginPath();ctx.moveTo(0,-12);ctx.lineTo(8,9);ctx.lineTo(0,5);ctx.lineTo(-8,9);ctx.closePath();ctx.fillStyle='#fff';ctx.strokeStyle='#0b100d';ctx.lineWidth=3;ctx.stroke();ctx.fill()
  }
  ctx.restore()
 }

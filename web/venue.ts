@@ -581,7 +581,7 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:boolean){
  // The jumping surface and moving subjects share the precomputed
  // daylight footprint, including beyond the rider's shadow camera.
  if(!c.night)for(const o of tower.children)o.castShadow=false
- const score=group(sc,relay?scoreOffset:0,0,z0-L-4)
+ const score=group(sc,relay?scoreOffset:stops[c.circuit?.site??0].screen??0,0,z0-L-4)
  score.userData.courtCaster=dress
  if(relay)housing(score)
  else cabinet(score,0x1c292d,0,6,.315,16.9,6.1,.63,.257)

@@ -2,8 +2,8 @@ import survey from './grounds.json'
 
 // A show ground set out from a survey. Sides run ahead, left, behind and
 // right of the entry gate. A stand has seats, an open side only its rail.
-export type Side={rows?:number,roof?:'canopy'|'canvas'|'gable'|'arch',open?:boolean,club?:boolean}
-export type Ground={place:string,like:number,region:string,sides:Side[],sky:number,murk:number,flag:string,footing?:number[]}
+export type Side={rows?:number,roof?:'canopy'|'canvas'|'timber',open?:boolean,club?:boolean}
+export type Ground={place:string,like:number,region:string,sides:Side[],sky:number,murk:number,flag:string,screen?:number,footing?:number[]}
 export type Survey={lat:number,lon:number,bearing:number,sun:number[]}
 export const surveyed=(place:string)=>(survey as unknown as Record<string,Survey>)[place]
 const open={open:true}
@@ -11,15 +11,15 @@ type Entry=Ground&{city:string,name:string,scene:string,seat:number,trim:number,
 export const grounds:Entry[]=[
  {city:'Hickstead',name:'The International Arena',scene:'survey',place:'hickstead',like:3,region:'weald',flag:'gb',sky:13,murk:2.0,sides:[open,{roof:'canopy'},{},open],
   seat:0x24456b,trim:0x173a63,gold:0xe3c26b,light:'Sussex summer',sand:false,description:'Turf on the Sussex Weald, hedgerows on every side and the South Downs along the sky.'},
- {city:'Versailles',name:'Étoile Royale',scene:'survey',place:'versailles',footing:[217,200,170],like:5,region:'ile',flag:'fr',sky:18,murk:1.7,sides:[open,{roof:'canvas'},{},{roof:'canvas'}],
+ {city:'Versailles',name:'Étoile Royale',scene:'survey',place:'versailles',screen:27,footing:[217,200,170],like:5,region:'ile',flag:'fr',sky:18,murk:1.7,sides:[open,{roof:'canvas'},{},{roof:'canvas'}],
   seat:0xe6e2d8,trim:0x21407a,gold:0xd8b45c,light:'Summer morning',sand:true,description:'Avenues of clipped trees and the Grand Canal, with the palace at the end of the water.'},
- {city:'Chantilly',name:'The Great Stables',scene:'survey',place:'chantilly',footing:[215,195,161],like:4,region:'ile',flag:'fr',sky:19,murk:1.8,sides:[open,{roof:'canvas'},{},open],
+ {city:'Chantilly',name:'The Great Stables',scene:'survey',place:'chantilly',footing:[215,195,161],like:4,region:'oise',flag:'fr',sky:19,murk:1.8,sides:[open,{roof:'canvas'},{},open],
   seat:0xece6d6,trim:0x6b2436,gold:0xd9b663,light:'June light',sand:true,description:'In front of the longest stable front in France, across the turf from the château.'},
  {city:'La Baule',name:'Stade François André',scene:'survey',place:'labaule',like:1,region:'atlantic',flag:'fr',sky:20,murk:1.6,sides:[open,{roof:'canopy'},{},{roof:'canvas'}],
   seat:0x2f6d9b,trim:0x1c5a86,gold:0xf0c969,light:'Atlantic noon',sand:false,description:'Sea air, white villas and maritime pines a short walk from the bay.'},
  {city:'Hamburg',name:'Derby Park Klein Flottbek',scene:'survey',place:'hamburg',like:1,region:'elbe',flag:'de',sky:17,murk:2.0,sides:[open,{roof:'canopy'},{},open],
   seat:0xb9302f,trim:0x8c1f27,gold:0xe9c776,light:'Bright cloud',sand:false,description:'The old derby field between tall oaks and the villas above the Elbe.'},
- {city:'Stockholm',name:'Olympic Stadium',scene:'survey',place:'stockholm',footing:[192,183,168],like:9,region:'stockholm',flag:'se',sky:13,murk:1.6,sides:[{},{},{},{}],
+ {city:'Stockholm',name:'Olympic Stadium',scene:'survey',place:'stockholm',footing:[192,183,168],like:9,region:'stockholm',flag:'se',sky:13,murk:1.6,sides:[{},{roof:'timber'},{},{roof:'timber'}],
   seat:0x2f5f96,trim:0x1d4680,gold:0xf2c640,light:'Northern afternoon',sand:true,description:'A ring of dark brick and granite from 1912, its towers above the stands.'},
  {city:'St. Gallen',name:'Gründenmoos',scene:'survey',place:'stgallen',like:8,region:'alps',flag:'ch',sky:26,murk:1.5,sides:[open,{roof:'canopy'},{},{}],
   seat:0x4b7a4a,trim:0xa32b2b,gold:0xe8c46a,light:'Clear foothills',sand:false,description:'Meadows below wooded hills, with the Alpstein behind them.'},

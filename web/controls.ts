@@ -10,6 +10,7 @@ export const keyname=(code:string)=>code.replace('Key','').replace('Digit','').r
 export class Input{
  held=new Map<string,number>();steps:number[]=[];queue=0;analog=0;pressure=0;triggers=0;pad='';prev:boolean[]=[];capture='';index=-1
  constructor(public cfg:Settings,public action:(a:string)=>void,public steerCam:(x:number,y:number)=>void){}
+ ups=()=>1 // Gait steps for one press of the key.
  clear(){this.steps.length=0;this.queue=0;this.held.clear();this.analog=this.pressure=this.triggers=0}
  find(key:string){return Object.keys(this.cfg.bindings).find(k=>this.cfg.bindings[k]===key)}
  press(k:string,on:boolean,force=false){
@@ -18,7 +19,8 @@ export class Input{
   if(toggle&&this.held.has(k)){this.held.delete(k);return}
   this.held.set(k,performance.now())
   const code=({up:1,down:2,halt:4,jump:8,lead:16,collect:32} as Record<string,number>)[k]||0
-  if(code===1||code===2||code===4)this.steps.push(code)
+  if(code===1)for(let i=this.ups();i>0;i--)this.steps.push(1)
+  else if(code===2||code===4)this.steps.push(code)
   else if(code)this.queue|=code
   if(['cam','pause','retry','hud','line','map'].includes(k))this.action(k)
  }

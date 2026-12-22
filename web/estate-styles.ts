@@ -8,7 +8,7 @@ import type {Building} from './estate'
 // A wall or roof is a photograph (see tools/assets/places/walls.py) and a tint.
 type Skin=readonly [number,number]
 export type Style={kind:number,walls:readonly Skin[],roofs:readonly Skin[],deck:Skin,trim:readonly number[],storey:number,pitch:number,parapet:number,chimneys?:number}
-export type Region={house:Partial<Style>,block:Partial<Style>,office?:Partial<Style>,hall?:Partial<Style>,barn?:Partial<Style>,church?:Partial<Style>,palace?:Partial<Style>,hut?:Partial<Style>,
+export type Region={grand?:number,house:Partial<Style>,block:Partial<Style>,office?:Partial<Style>,hall?:Partial<Style>,barn?:Partial<Style>,church?:Partial<Style>,palace?:Partial<Style>,hut?:Partial<Style>,
  shutter?:number,spires?:number,woods:string,lawn:number,field:number,earth:number,paving:number,stripes?:boolean,crag?:number,beach?:boolean,parasols?:number[],hut_?:number,surf?:number,chop?:number,fall?:number,deep?:number,shallow?:number,scans:{turf?:T.Texture,relief?:T.Texture}}
 const brick=0,stock=1,render=2,ashlar=3,concrete=4,boards=5,sheet=6,clay=7,slate=8,gravel=9,limestone=10
 const base:Style={kind:1,walls:[[render,0xe4ddcc]],roofs:[[clay,0x9a5236]],deck:[gravel,0x8f8c84],trim:[0xeeebe2],storey:3.0,pitch:.72,parapet:1}
@@ -27,6 +27,8 @@ export function styles(region:Region,b:Building):Style{
  const kind=['house','block','office','hall','barn','church','tent','stand','hut','palace','arena'][b.k]
  // A tall slab of flats is not a town house, whatever the map calls it.
  const tall=b.h>30&&(kind==='block'||kind==='house')
+ // The great house of the place stands above its neighbours.
+ if(region.grand&&b.h>=region.grand&&kind==='block')return {...base,...generic.palace,...region.palace}
  const own=tall?region.office??generic.office:(region as unknown as Record<string,Partial<Style>|undefined>)[kind]
  return {...base,...generic[kind],...own}
 }
@@ -36,6 +38,10 @@ export const regions:Record<string,Omit<Region,'scans'>>={
  weald:{...england,palace:{kind:1,walls:[[render,0xece8dc]],roofs:[[clay,0x7d4533]],trim:[0x3a3430],storey:3.1,pitch:.85,chimneys:0x8a4a3a},woods:'parkland',lawn:0x5f7a35,field:0x7d8a48,earth:0x9c8a66,paving:0x74736f,stripes:true},
  ile:{house:{walls:[[render,0xe6dac0],[limestone,0xcdbf9f],[render,0xeee6d4]],roofs:[[slate,0x555d68],[clay,0x92553d]],trim:[0xe9e1cd],pitch:.9,chimneys:0x9b6a52},
   block:{kind:2,walls:[[ashlar,0xd3c19b],[render,0xe5d8bb],[ashlar,0xcbb890]],roofs:[[slate,0x525b67]],trim:[0xe9dfc8],storey:3.3,pitch:.95,chimneys:0x9b6a52},shutter:0xb9bcb4,
+  woods:'parkland',lawn:0x667f3a,field:0x76854a,earth:0xb8a27a,paving:0x7b7973,deep:0x12251f,shallow:0x2b4030,chop:.35},
+ // The Great Stables: one order of tall arched windows below a deep slate roof.
+ oise:{grand:19,house:{walls:[[render,0xe6dac0],[limestone,0xcdbf9f],[render,0xeee6d4]],roofs:[[slate,0x555d68],[clay,0x92553d]],trim:[0xe9e1cd],pitch:.9,chimneys:0x9b6a52},
+  block:{kind:2,walls:[[ashlar,0xd3c19b],[render,0xe5d8bb]],roofs:[[slate,0x525b67]],trim:[0xe9dfc8],storey:3.3,pitch:.95,chimneys:0x9b6a52},palace:{kind:9,walls:[[ashlar,0xd2c09a]],roofs:[[slate,0x566069]],trim:[0xe8dcc2],storey:14,pitch:1.05},shutter:0xb9bcb4,
   woods:'parkland',lawn:0x667f3a,field:0x76854a,earth:0xb8a27a,paving:0x7b7973,deep:0x12251f,shallow:0x2b4030,chop:.35},
  atlantic:{house:{walls:[[render,0xeeeae0],[render,0xe9dfca],[brick,0xb0765c]],roofs:[[slate,0x4f5966],[clay,0xa95f41],[slate,0x5a626c]],trim:[0xf2efe7],pitch:.95,chimneys:0xb0765c},block:{kind:5,walls:[[render,0xefece4],[render,0xe6dfd0]],roofs:[[slate,0x565f6b]],trim:[0xf5f3ee]},shutter:0x7f97a4,
   woods:'pines',lawn:0x667f3b,field:0x7f8a4d,earth:0xc3ae84,paving:0x7c7a74,deep:0x14313a,shallow:0x47695c},

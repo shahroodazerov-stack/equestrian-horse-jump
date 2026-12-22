@@ -1,3 +1,4 @@
+import world from './world-plans.json'
 import {len,type Course,type P} from './courses'
 
 export const challenge=(c:Course)=>c.id.startsWith('challenge')
@@ -35,7 +36,8 @@ export function paceSections(c:Course,path=c.route){
 // official time allowed stays the same for all six horses.
 const gold=[
  [153,144,163],[155,145,164],[141,132,150],[155,145,165],[141,132,149],
- [139,130,148],[146,137,155],[144,135,153],[152,143,162],[136,128,144]
+ [139,130,148],[146,137,155],[144,135,153],[152,143,162],[136,128,144],
+ ...world.map(v=>v.gold)
 ]
 export function goldTime(c:Course,horse:number){
  return gold[Number(c.id.slice('challenge'.length))][horse]

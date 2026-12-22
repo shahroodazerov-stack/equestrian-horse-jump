@@ -141,9 +141,16 @@ def masks(sat, frame, H, hf, tall):
 
 def render(tiles, out, name):
     lat, lon, eye, north = PLACES[name]; N, nf = mosaic(tiles, 'dem', 13, lat, lon, 13000); F, ff = mosaic(tiles, 'dem', 11, lat, lon, 75000)
-    N = gaussian_filter(N, .9); F = gaussian_filter(F, .6); site = SITES.get(name, {}); sea = name == 'monaco' or site.get('coast', False); start = 690. if site else 190.
+    N = gaussian_filter(N, .9); F = gaussian_filter(F, .6); site = SITES.get(name, {}); sea = name == 'monaco' or site.get('coast', False); start = site.get('near', 690.) if site else 190.
     if site.get('level'): # the survey from orbit measured the roofs of the town
         k = site['level']; base_ = float(np.median(N[int(nf[1]) - 20:int(nf[1]) + 20, int(nf[0]) - 20:int(nf[0]) + 20])); N = np.where(N < .6, N, base_ + (gaussian_filter(N, 6) - base_) * k).astype(N.dtype)
+    # Lakes the radar could not read: latitude, longitude and radius in metres.
+    lakes = [((lo - lon) * 111320 * math.cos(math.radians(lat)), (la - lat) * 111320, R) for la, lo, R in site.get('lakes', [])]
+    def lake(shape, f):
+        y, x = np.mgrid[0:shape[0], 0:shape[1]].astype('f4'); e = (x - f[0]) / f[2]; n = -(y - f[1]) / f[2]; k = np.zeros(shape[:2], 'f4')
+        for X, Y, R in lakes: k = np.maximum(k, np.clip((R + 60 - np.hypot(e - X, n - Y) + 90 * np.sin(np.arctan2(n - Y, e - X) * 3)) / 60, 0, 1))
+        return k
+    if lakes: N = (N * (1 - lake(N.shape, nf)) + .4 * lake(N.shape, nf)).astype(N.dtype); F = (F * (1 - lake(F.shape, ff)) + .4 * lake(F.shape, ff)).astype(F.dtype)
     s = [mosaic(tiles, 'sat', z, lat, lon, r) for z, r in ((14, 9000), (12, 32000), (10, 85000))]
     # Light from the south-east lies on the pictures already. Take most of it out.
     def flat(img, f, H, hf):
@@ -151,7 +158,11 @@ def render(tiles, out, name):
         nx = -map_coordinates(gx, [r, c], order=1, mode='nearest'); ny = map_coordinates(gy, [r, c], order=1, mode='nearest'); l = 1 / np.sqrt(1 + nx ** 2 + ny ** 2); t = (nx * .29 - ny * .41 + .86) * l / .86
         return (img / np.clip(t * .8 + .2, .30, 1.4)[..., None] ** .8 * 1.25 * TONE.get(name, (1, 1, 1))).transpose(2, 0, 1).astype('f4').copy()
     S0, S1, S2 = flat(*s[0], N, nf), flat(*s[1], F, ff), flat(*s[2], F, ff); tall = dict(calgary=2150, monaco=1500).get(name, 5000)
-    m0 = masks(S0, s[0][1], N, nf, tall); m1 = masks(S1, s[1][1], F, ff, tall)
+    if lakes:
+        k = lake(S0.shape[1:], (*s[0][1][:2], 1 / s[0][1][3])); S0 = S0 * (1 - k) + k * np.array([.020, .046, .050], 'f4')[:, None, None]; S0 = S0.astype('f4').copy()
+    m0 = masks(S0, s[0][1], N, nf, tall)
+    if lakes: m0 = [(m * (1 - k)).astype('f4') for m in m0]
+    m1 = masks(S1, s[1][1], F, ff, tall)
     shade = 1 - np.clip((gaussian_filter(N, 7) - N) / 60, -.12, .5); shade = shade.astype('f4')
     G = tileable(2048, 1, 6, 8, True, .55); B = tileable(1024, 2, 24, 5, False, .6); C, T = crowns(1024, 3, 5200)
     tree = dict(calgary=15., athens=7., monaco=8.).get(name, 12.); arg = (N, nf, F, ff, *m0, s[0][1], *m1, s[1][1], S0, s[0][1], S1, s[1][1], S2, s[2][1], shade, G, C, B, T, tree)

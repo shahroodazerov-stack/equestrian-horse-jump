@@ -6,7 +6,9 @@ import {Mark,test,scoreMark} from '../content/tests'
 import {Step,RideEvent,hash,supportedRevision} from './sim'
 import {reduceSheet,eventKey} from './judging'
 export type Ride={id:string,c:Course,horse:number,help:number,fatigue:number,start:number,version:number,hash:number,steps:Step[],events:RideEvent[],marks:Mark[],time:number,result:Result,ticks:number,follow:boolean,wide?:boolean,choreography?:number}
-export type Disk={version:number,session?:Session,rides:Ride[],pacers?:Ride[],best:Record<string,number>}
+// The season so far. Places are the best this season for each class.
+export type Career={season:number,cash:number,places:Record<string,number>}
+export type Disk={version:number,career?:Career,session?:Session,rides:Ride[],pacers?:Ride[],best:Record<string,number>}
 export const fresh=():Disk=>({version:2,rides:[],best:{}})
 const known=[intro,...singles,...linked,...disciplines.flatMap(d=>d.courses)]
 const finite=(n:number,a=-1e7,b=1e7)=>Number.isFinite(n)&&n>=a&&n<=b
@@ -88,6 +90,11 @@ function validateRide(r:Ride){
  }
  return {...r,c,hash:hash(c),events:summary.events}
 }
+function validCareer(c:Career):Career{
+ assert(c&&int(c.season,1,9999)&&int(c.cash,0,1e12)&&c.places&&typeof c.places==='object'&&!Array.isArray(c.places)&&
+  Object.entries(c.places).every(([k,v])=>/^[a-z]+\d{1,3}[ms]?$/.test(k)&&int(v,1,99)),'Broken season')
+ return {season:c.season,cash:c.cash,places:{...c.places}}
+}
 export function checked(x:Disk){
  assert(x&&[1,2].includes(x.version)&&Array.isArray(x.rides),'Unrecognized save')
  if(x.version===1)x={...fresh(),...x,version:2}
@@ -96,7 +103,7 @@ export function checked(x:Disk){
  if(x.session)validSession(x.session)
  const pacers=x.pacers??[]
  assert(Array.isArray(pacers)&&pacers.length<=singles.length+linked.length+1&&new Set(pacers.map(r=>r.c.id)).size===pacers.length,'Invalid ghost archive')
- return {version:2,rides:x.rides.map(validateRide),pacers:pacers.map(validateRide),best:x.best,session:x.session}
+ return {version:2,rides:x.rides.map(validateRide),pacers:pacers.map(validateRide),best:x.best,session:x.session,...(x.career?{career:validCareer(x.career)}:{})}
 }
 let db:IDBDatabase|undefined
 export async function openVault(){

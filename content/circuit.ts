@@ -1,4 +1,5 @@
 import {challenges} from './challenge'
+import {world} from './world'
 import {finals} from './masters'
 import {tour} from './tour'
 import {Course,ring,schooling} from './courses'
@@ -22,6 +23,13 @@ export const stops:Stop[]=[
 ]
 // Footing, turf and acoustics of a newer venue follow one of the first ten.
 export const like=(site:number)=>stops[site].like??site
+// How the atlas of venues is divided in the menu. Some belong twice.
+export const zones:[string,number[]][]=[
+ ['Europe',[0,1,3,4,5,8,9,10,11,12,13,14,15,16,17,18,31]],
+ ['Americas',[2,19,20,21,22,23]],
+ ['Asia & Pacific',[7,24,25,26,27]],
+ ['Coast & beach',[6,13,18,20,23,28,29,30]]
+]
 export const mounts=[
  ['Thalia','Dark bay'],['Orion','Black'],['Sienna','Chestnut'],
  ['Selene','Dapple grey'],['Mistral','Buckskin'],['Vesper','Seal brown · white socks']
@@ -37,8 +45,8 @@ export const builds=[
 export const tracks=[...ring,schooling]
 export function coursesAt(site:number){
  if(!Number.isInteger(site)||!stops[site])throw Error('Invalid Grand Prix venue')
- const own=site%10
- return [finals[own],tour[own][1],tour[own][0],challenges[own],...tracks]
+ if(site>=finals.length)return [...world[site-finals.length].courses,...tracks]
+ return [finals[site],tour[site][1],tour[site][0],challenges[site],...tracks]
 }
 export function visit(c:Course,site:number,mount:number,sand:boolean,floodlights=false):Course{
  if(!coursesAt(site).includes(c)||!stops[site]||!Number.isInteger(mount)||!mounts[mount]||typeof sand!=='boolean')throw Error('Invalid Grand Prix entry')

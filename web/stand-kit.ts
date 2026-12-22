@@ -6,9 +6,9 @@ import {V,bake,box,group,rand,rod} from './mesh'
 import type {Patron} from './terrace'
 
 const crest=6.96,steel=0x9aa1a4,pale=0xe9e8e2
-export type Roof='canopy'|'canvas'|undefined
+export type Roof='canopy'|'canvas'|'timber'|undefined
 // Where the flagpoles of the back row stand.
-export const footing=(roof:Roof)=>roof==='canopy'?{y:12.94,z:-17.2}:{y:crest,z:roof?-15.72:-15.62}
+export const footing=(roof:Roof)=>roof==='canopy'?{y:12.94,z:-17.2}:roof==='timber'?{y:11.5,z:-19.7}:{y:crest,z:roof?-15.72:-15.62}
 
 function membrane(points:number[][],faces:number[][],paint:number,rough=.8){
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(points.flat(),3));g.setIndex(faces.flat())
@@ -53,6 +53,17 @@ export function tribune(sc:T.Object3D,at:T.Object3D,w:number,roof:Roof,trim:numb
   if(!low)for(let k=1;k<m;k++){const [y,z]=line(k/m,-.1);box(frame,0xaeb3b3,0,y,z,2*half+1.4,.09,.07)}
   // Speakers and floodlights under the front edge.
   for(let i=0;i<bents;i++){const x=-half+(i+.5)*2*half/bents;box(frame,0x2a2d30,x,front[0]-.42,front[1]-.5,.42,.62,.44)}
+ }
+ if(roof==='timber'){
+  // Posts, braces and boards under slate, falling from the brick wall behind.
+  const bark=0x33261d,back=[12.3,-20.4],front=[10.1,-6.2],pitch=(t:number,o=0)=>[front[0]+(back[0]-front[0])*t+o,front[1]+(back[1]-front[1])*t],run=Math.hypot(back[0]-front[0],back[1]-front[1]),tilt=Math.atan2(back[0]-front[0],-(back[1]-front[1])),bents=Math.round(2*half/5.25)
+  const slab=(t:number,o:number,t1:number,thick:number,paint:number)=>{const [y,z]=pitch((t+t1)/2,o),b=box(frame,paint,0,y,z,2*half+1.6,thick,(t1-t)*run);b.rotation.x=tilt}
+  slab(-.03,.2,1.02,.09,0x45474a);slab(-.02,.11,1,.06,0x5a4330);box(frame,bark,0,front[0]+.06,front[1]+.3,2*half+1.7,.34,.09)
+  for(const t of [.02,.34,.67,.97]){const [y,z]=pitch(t,-.12);box(frame,bark,0,y,z,2*half+1.2,.22,.18)}
+  for(let i=0;i<=bents;i++){
+   const x=-half+i*2*half/bents;const [y,z]=pitch(.5,-.02),b=box(frame,bark,x,y,z,.14,.22,run);b.rotation.x=tilt
+   if(i%2===0){const q=pitch(.34,-.2),p=1.9+(-q[1]-3.3)/12*(crest-.95);box(frame,bark,x,(q[0]+p)/2-.2,q[1],.2,q[0]-p+.6,.2);for(const s of [-1,1])rod(frame,bark,V(x,q[0]-1.35,q[1]),V(x+s*1.25,q[0]-.05,q[1]),.07,.07,6);rod(frame,bark,V(x,q[0]-1.35,q[1]),V(x,pitch(.10,-.12)[0],pitch(.10,-.12)[1]),.07,.07,6)}
+  }
  }
  if(roof==='canvas'){
   // Pagoda tents with a swept peak, a valance and clear fronts.

@@ -3,7 +3,8 @@ bearing up the ring, away from the entry gate. clear: metres kept free for
 the stands beyond the rail on the sides ahead, left, behind and right."""
 SITES = dict(
     hickstead=dict(at=(50.96290, -.19640, 268), tree=14, clear=[30, 24, 30, 24], fields=165, trees=5600, sun=(225, 46)),
-    versailles=dict(at=(48.81384, 2.08558, 111.6), tree=20, base=(0, 230, 25), sun=(222, 42), extra=[]),
+    versailles=dict(at=(48.81384, 2.08558, 111.6), tree=20, base=(0, 230, 25), sun=(222, 42), extra=[],
+        vista=[(48.80485, 2.12030, 118, 70, 27, 24, 0, 'Palace of Versailles'), (48.80560, 2.11990, 150, 24, 25, 24, 0, 'North wing'), (48.80398, 2.12055, 150, 24, 25, 24, 0, 'South wing')]),
     chantilly=dict(at=(49.1925, 2.4800, 20), tree=16, sun=(225, 38)),
     labaule=dict(at=(47.2893, -2.3995, 159), tree=14, fir=.6, sun=(225, 46), scatter=[(300, 1, 4, 420)], street=(14, 1)),
     hamburg=dict(at=(53.55616, 9.86266, 13), tree=17, sun=(225, 44)),
@@ -15,7 +16,7 @@ SITES = dict(
     miami=dict(at=(25.7970, -80.1262, 0), tree=8, flatroofs=True, coast=True, level=.12, flat=True, apron=(0, 0, 255), base=(0, 0, 255), sun=(118, 44), scatter=[(220, 2, 2, 420)], street=(12, 2)),
     newyork=dict(at=(40.6900, -74.0165, 25), tree=12, coast=True, level=.15, flat=True, flatroofs=True, sun=(215, 31), marks=[('liberty', 40.68925, -74.0445, 0, 140)]),
     mexico=dict(at=(19.42458, -99.19735, 9), tree=14, flatroofs=True, sun=(210, 48), street=(11, 0), marks=[('standard', 19.42433, -99.19665, 0, 270)]),
-    rio=dict(at=(-22.96313, -43.21415, 56), tree=13, flatroofs=True, sun=(318, 40), scatter=[(260, 2, 3, 420), (500, 0, 4, 520)], street=(13, 0), marks=[('redeemer', -22.95191, -43.21049, 700, 90)]),
+    rio=dict(at=(-22.96313, -43.21415, 56), tree=13, near=240., lakes=[(-22.9722, -43.2085, 960), (-22.9660, -43.2080, 620)],  flatroofs=True, sun=(318, 40), trees=9500, scatter=[(260, 2, 3, 420), (500, 0, 4, 520), (26000, 0, 5, 640, .2), (1500, 2, 2, 640, .2)], street=(13, 0), marks=[('redeemer', -22.95191, -43.21049, 700, 90)]),
     shanghai=dict(at=(31.18455, 121.48995, 0), tree=9, level=.1, flat=True, flatroofs=True, sun=(222, 40), scatter=[(700, 0, 5, 500)], street=(9, 0), marks=[('pavilion', 31.18638, 121.48987, 0, 180)]),
     tokyo=dict(at=(35.63776, 139.63371, 146), tree=11, level=.6, sun=(215, 36), street=(12, 0), scatter=[(260, 0, 4, 380)]),
     sydney=dict(at=(-33.85077, 150.85437, 36), tree=14, sun=(322, 32), scatter=[(1500, 0, 5, 640), (500, 3, 5, 420)]),

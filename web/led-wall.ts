@@ -4,7 +4,7 @@ import * as T from 'three'
 import type {Course} from '../content/courses'
 import {stops} from '../content/circuit'
 import {canvasTexture} from './mesh'
-import {flag} from './tack'
+import {flag} from './flags'
 
 export const face="'Barlow Condensed','Arial Narrow',Arial,sans-serif"
 // Canvas text falls back in silence, so ask for the type before drawing.

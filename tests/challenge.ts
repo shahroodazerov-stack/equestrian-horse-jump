@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {challenges} from '../content/challenge'
 import {visit,mounts,stops,coursesAt} from '../content/circuit'
 import {len} from '../content/courses'
 import {Run} from '../web/run'
 import {paceSections,Pace,goldTime} from '../content/pace'
 import {empty,nearest,followLine} from '../web/sim'
 import {checked,fresh} from '../web/vault'
+const challenges=stops.map((_,i)=>coursesAt(i)[3])
 const wasm=new WebAssembly.Module(readFileSync('public/ride.wasm'))
-assert.equal(challenges.length,10)
+assert.equal(challenges.length,stops.length)
 const routes=new Set<string>()
 for(const [i,c] of challenges.entries()){
  assert.equal(coursesAt(i)[3],c)
@@ -94,7 +94,7 @@ for(const [i,c] of challenges.entries()){
  }
  console.log(stops[i].city,Math.round(c.len),c.g.length-2,c.limit,times.map(t=>t.toFixed(2)).join('/'))
 }
-assert.equal(routes.size,10)
+assert.equal(routes.size,stops.length)
 
 // Each delay applies to both the pace and effort commands. Use the
 // Club prompt threshold and the same airborne suppression as the HUD.
@@ -125,6 +125,6 @@ for(const delay of [12,24,36,42]){
  }
  console.log({delay,req,ref,clean,wins,bad})
  assert.equal(ref,0)
- assert.equal(wins,30)
+ assert.equal(wins,challenges.length*3)
  assert.equal(req,challenges.reduce((n,c)=>n+3*c.g.filter(g=>g.k&&g.part<2).length,0))
 }

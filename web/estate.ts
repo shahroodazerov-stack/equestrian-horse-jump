@@ -200,7 +200,7 @@ const facadeMap=`
    float streak=noise(vec2(u*2.3,v*.12)+seed*57.);wall*=.86+.2*smoothstep(.25,.75,streak);
    wall*=mix(vec3(.72,.70,.66),vec3(1.),smoothstep(0.,1.4,v+.5*noise(vec2(u*.9,3.))));
    // Rows and columns of windows.
-   float pitch=style==1.?3.4:style==2.?3.3:style==3.?1.6:style==4.?1.5:style==5.?5.4:style==6.?6.:3.2;
+   float pitch=style==1.?3.4:style==2.?3.3:style==3.?1.6:style==4.?1.5:style==5.?(h1(seed*83.)>.5?7.2:5.4):style==6.?6.:style==9.?5.6:3.2;
    float rows=max(1.,floor(H/S+.3)),s=H/rows,cols=max(1.,floor((L-.9)/pitch+.35)),w=L/cols;
    float cu=floor(u/w),fu=u-(cu+.5)*w,cv=clamp(floor(v/s),0.,rows-1.),fv=v-cv*s,id=h1(cu*7.13+cv*37.7+seed*911.),id2=h1(cu*3.7+cv*11.3+seed*503.);
    float ww=.52,y0=.95,y1=2.25,frame=.055,bars=0.,recess=.16,shut=0.,blank=.0;
@@ -223,22 +223,24 @@ const facadeMap=`
     wall=mix(pane,vTrim*.55,bar*(1.-.6*far));glassy=1.-bar*(1.-.5*far);mirror=.13+.09*h1(seed*13.);lean=vec2(id-.5,id2-.5)*.035;roughly=.5;glow+=night*step(.66,id2)*(1.-span)*vec3(1.,.82,.55)*.35;
    }else if(style==5.){
     // Balconies: a pale slab edge, a rail, and shade behind.
-    float party=w*.5-.18,rec=1.5,hole=inside(max(abs(fu)-party,max(.24-fv,fv-(s-.02))),px);
-    float slab=inside(max(abs(fu)-party,fv-.24),px);
+    // Some bays carry a balcony the full width; others are plain wall with a window.
+    float flush=step(.7,h1(cu*1.71+seed*29.))*step(2.5,cols),party=flush>.5?1.05:w*.5-.14,rec=mix(1.35,.16,flush),hole=inside(max(abs(fu)-party,max(mix(.24,.95,flush)-fv,fv-(s-mix(.02,.62,flush)))),px);
+    float slab=inside(max(abs(fu)-party,fv-.24),px)*(1.-flush);
     float lit=smoothstep(-px-.05,px+.05,(s-.02)-fv-rec*drop_.y)*smoothstep(-.1,.1,party-abs(fu+rec*drop_.x));
-    float door=inside(max(abs(fu)-party*.72,fv-2.35),px);vec3 back=mix(vTint.rgb*.82,vec3(.03,.035,.04),door);
-    float cur=door*step(.45,id)*step(abs(fract(fu*.9+id)-.5),.24);back=mix(back,vec3(.42,.40,.36),cur);
-    float rail=inside(fv-1.18,px)*(1.-slab),kindr=step(.5,h1(seed*41.));
-    wall=mix(wall,back,hole);glassy=hole*door*(1.-cur)*(1.-rail);crease=mix(1.,.55,hole);sunlit*=mix(1.,lit,hole*(1.-slab));
-    vec3 screen=mix(vec3(.16,.22,.23),vTrim*.8,.35+.4*kindr);float barsr=mix(.6,.42,kindr);wall=mix(wall,screen,rail*hole*barsr);sunlit=mix(sunlit,1.*smoothstep(-.6,.6,v-shadeTop),rail*hole*barsr);
+    float door=max(flush,inside(max(abs(fu)-party*.6,fv-2.35),px));vec3 back=mix(vTint.rgb*.82,vec3(.03,.035,.04),door);
+    float cur=door*step(.45,id)*step(abs(fract(fu*.9+id)-.5),.30);back=mix(back,vec3(.42,.40,.36),cur);
+    float rail=inside(fv-1.18,px)*(1.-slab)*(1.-flush),kindr=step(.42,h1(seed*41.));
+    wall=mix(wall,back,hole);glassy=hole*door*(1.-cur)*(1.-rail);crease=mix(1.,.72,hole*(1.-flush));sunlit*=mix(1.,lit,hole*(1.-slab));
+    vec3 screen=mix(vec3(.24,.32,.33),vTrim*.95,.35+.6*kindr);float barsr=mix(.62,.9,kindr);wall=mix(wall,screen,rail*hole*barsr);sunlit=mix(sunlit,1.*smoothstep(-.6,.6,v-shadeTop),rail*hole*barsr);
     wall=mix(wall,vTrim*(.92+.16*broad),slab);sunlit=mix(sunlit,smoothstep(-.6,.6,v-shadeTop),slab);roughly=mix(.85,.5,rail*hole);
     glow+=night*hole*step(.6,id2)*vec3(1.,.78,.5)*.22;mirror=.06;
    }else if(opened>.5){
     float arch=style==8.?.6:0.;float d=max(abs(fu)-ww,max(y0-fv,fv-y1));
     if(style==8.){y0=1.6;y1=s*.72;ww=.6;d=max(max(abs(fu)-ww,y0-fv),fv>y1?length(vec2(fu,fv-y1))-ww:-1.);}
+    if(style==9.){y0=1.3;ww=1.22;y1=s*.60;d=max(max(abs(fu)-ww,y0-fv),fv>y1?length(vec2(fu,fv-y1))-ww:-1.);}
     float open_=inside(d,px);
     // Stone or timber around the opening, with its sill.
-    float around=inside(d-(style==2.||style==7.?.16:.09),px)-open_,sill=inside(max(abs(fu)-ww-.12,max(y0-.13-fv,fv-y0)),px)*(1.-open_);
+    float around=inside(d-(style==9.?.34:style==2.||style==7.?.16:.09),px)-open_,sill=inside(max(abs(fu)-ww-.12,max(y0-.13-fv,fv-y0)),px)*(1.-open_);
     wall=mix(wall,vTrim*(.88+.2*broad),clamp(around*(style==1.?.55:.85)+sill,0.,1.));
     wall*=1.-.45*inside(max(abs(fu)-ww-.1,max(fv-(y0-.13),y0-.13-.10*drop_.y-fv)),px)*(1.-open_)*step(.1,l.z);
     // Shutters folded back against the wall.
@@ -247,7 +249,7 @@ const facadeMap=`
     vec2 q=vec2(fu,fv)+recess*drop_;float litq=inside(max(abs(q.x)-ww,max(y0-q.y,q.y-y1)),px+.03);
     float hw=ww-frame,fd=max(abs(fu)-hw,max(y0+frame-fv,fv-(y1-frame)));float pane=inside(fd,px);
     float cross_=min(abs(fu),1e3);if(bars>1.5)cross_=min(cross_,abs(fv-(y1-.62)));if(bars>.5&&bars<1.5)cross_=min(cross_,min(abs(abs(fu)-ww*.5)+.012,abs(fract((fv-y0)/(y1-y0)*3.)-.5)<.5?abs(fract((fv-y0)/(y1-y0)*3.+.5)-.5)*(y1-y0)/3.+.012:1.));
-    if(style==3.)cross_=1.;if(style==7.&&low_)cross_=abs(fv-(y1-.55));
+    if(style==9.)cross_=min(min(abs(abs(fu)-ww*.42),abs(fract((fv-y0)/1.05+.5)-.5)*1.05),abs(fv-y1));if(style==3.)cross_=1.;if(style==7.&&low_)cross_=abs(fv-(y1-.55));
     float muntin=inside(cross_-.028,px)*pane;pane*=1.-muntin*(1.-.6*far);
     vec3 room=vec3(.018,.02,.022)+.03*id2*vec3(1.,.8,.6);
     float net=step(.38,id)*step(id,.62),side_=step(.62,id)*step(ww*.45,abs(fu)),blind=step(.55,id2)*step(y1-(y1-y0)*(.2+.6*id),fv);
@@ -342,6 +344,8 @@ export function estate(sc:T.Scene,name:string,region:Region,sun:T.Vector3,murk:n
      vec3 grass=vec3(.60,.62,.66)*mix(lawn,field,clamp(rough_*1.1+.45*(big-.5),0.,1.))*(.55+.45*grain)*(.80+.42*big)*(1.+mow*(1.-rough_));
      grass=mix(grass,field*.72,.5*smoothstep(.56,.8,noise(q*.17+3.)*rough_));
      grass*=mix(1.,.72+.56*(noise(q*.5)*.5+noise(q*1.7)*.5),away*(.35+.65*rough_));
+     // Clover, bent and dry tips grow in patches. No lawn is one green.
+     {float w1=noise(q*.047+11.)*.6+noise(q*.19+2.)*.4,w2=noise(q*.37+23.)*.55+noise(q*1.3+5.)*.45;grass=mix(vec3(dot(grass,vec3(.3,.6,.1))),grass,.80);grass*=mix(vec3(1.),vec3(1.38,1.04,.92),smoothstep(.40,.72,w1)*.7);grass*=.80+.40*w2;grass=mix(grass,vec3(1.05,.92,.55)*dot(grass,vec3(.35,.6,.05)),smoothstep(.62,.84,w2+.25*(w1-.5))*.38);}
      vec3 m1,m2,m3;vec3 tar=paving*tone(11.,q,m1)*(.82+.36*noise(q*.06+3.)),dirt=earth*mix(tone(12.,q,m2),tone(13.,q*1.03,m3),${region.beach?'.75':'.4'})*(.84+.3*big);
      tar*=1.-.25*smoothstep(.55,.75,noise(vec2(q.x*.11+q.y*.09,q.y*.33)));
      vec3 col=grass*green+tar*pave+dirt*sand;

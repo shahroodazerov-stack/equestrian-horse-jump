@@ -152,6 +152,12 @@ def skyline(src, name, lat, lon, bearing):
                 if len(ring) < 3: continue
                 if Polygon(ring).exterior.is_ccw: ring = ring[::-1]
                 out.append(dict(k=2, h=round(h, 1), b=round(low, 1), y=0, r=3 if t.get('roof:shape') in ('pyramidal', 'spire') else 0, c=t.get('building:colour', ''), rc='', m=t.get('building:material', ''), n=t.get('name', '')[:40], p=[round(v, 1) for q_ in ring for v in q_]))
+    # A landmark on the axis of the ring: latitude, longitude, width, depth, height and what it stands on.
+    for la, lo, w, d, h, up, turn, label in SITES[name].get('vista', []):
+        z = (la - lat) * 111320; e = (lo - lon) * 111320 * math.cos(math.radians(lat)); b = math.radians(bearing); X, Z = e * math.cos(b) - z * math.sin(b), -(e * math.sin(b) + z * math.cos(b)); t = math.radians(turn)
+        ring = [(X + sx * w / 2 * math.cos(t) - sz * d / 2 * math.sin(t), Z + sx * w / 2 * math.sin(t) + sz * d / 2 * math.cos(t)) for sx, sz in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+        if Polygon(ring).exterior.is_ccw: ring = ring[::-1]
+        out.append(dict(k=9, h=h + up, b=up, y=0, r=0, c='', rc='', m='', n=label, p=[round(v, 1) for q in ring for v in q]))
     # Only what rises above the nearer roofs can be seen.
     out.sort(key=lambda b: math.hypot(b['p'][0], b['p'][1])); top = np.zeros(1440); keep = []
     for b in out:
@@ -165,6 +171,9 @@ def survey(src, tiles, out, name, plan):
     ring = box(-W, -L, W, L); keep = s.get('clear', [22, 22, 30, 22]); clear = box(-W - keep[1], -L - keep[0], W + keep[3], L + keep[2])      # sides 0 north, 1 left, 2 south, 3 right
     H = heights(tiles, lat, lon, bearing, s.get('smooth', 28)); k = (GRID - 1) / (2 * HALF)
     if s.get('flat'): H *= 0
+    for la, lo, R_ in s.get('lakes', []):      # water the radar could not read
+        z_ = (la - lat) * 111320; e_ = (lo - lon) * 111320 * math.cos(math.radians(lat)); t_ = math.radians(bearing); X_, Z_ = e_ * math.cos(t_) - z_ * math.sin(t_), -(e_ * math.sin(t_) + z_ * math.cos(t_))
+        yy_, xx_ = np.mgrid[0:GRID, 0:GRID]; w_ = np.clip((R_ + 40 - np.hypot(xx_ / k - HALF - X_, yy_ / k - HALF - Z_)) / 80, 0, 1); H = H * (1 - w_) + np.minimum(H, 0) * w_
     ground = lambda x, z: float(map_coordinates(H, [[(z + HALF) * k], [(x + HALF) * k]], order=1, mode='nearest')[0])
     water = [sea(lines, extent)]
     for p, t in areas:
@@ -299,11 +308,12 @@ def survey(src, tiles, out, name, plan):
                         for q in np.arange(gap_ * r.random(), g_.length, gap_):
                             c = g_.interpolate(q)
                             if r.random() < .8 and not road.contains(c): wanted.append((math.hypot(c.x, c.y) * 1.05, c.x, c.y, k_, False))
-    for n_, k_, clump, far_ in s.get('scatter', []):      # single trees and groups on open ground: number, kind, group size, reach
+    for n_, k_, clump, far_, *steep_ in s.get('scatter', []):      # single trees and groups on open ground: number, kind, group size, reach
         for _ in range(int(n_ / clump)):
             q, t = 88 + (far_ - 88) * r.random() ** .75, r.uniform(0, 2 * math.pi); cx_, cy_ = q * math.cos(t), q * math.sin(t)
             for _ in range(clump):
                 a_, b_ = cx_ + r.normal(0, 2.4 + 1.7 * math.sqrt(clump)), cy_ + r.normal(0, 2.4 + 1.7 * math.sqrt(clump)); pic_ = a[min(PIX - 1, max(0, int((b_ + HALF) * px))), min(PIX - 1, max(0, int((a_ + HALF) * px)))]
+                if steep_ and math.hypot(ground(a_ + 6, b_) - ground(a_ - 6, b_), ground(a_, b_ + 6) - ground(a_, b_ - 6)) < 12 * steep_[0]: continue
                 if pic_[0] < 90 and not road.contains(Point(a_, b_)): wanted.append((q, a_, b_, k_, False))
     for p, t in areas:         # rows of vines
         if t.get('landuse') == 'vineyard' or t.get('landuse') == 'orchard' and s.get('vines'):

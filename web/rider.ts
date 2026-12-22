@@ -7,7 +7,8 @@ import {withLite} from './lite'
 import {canvasTexture} from './mesh'
 import {weave} from './cloth'
 import {hairMaterial} from './hair'
-import {dress,flag} from './tack'
+import {dress} from './tack'
+import {flag} from './flags'
 
 type P3=[number,number,number]
 export type Build={fold:number,nod:number,pitch:number,hip:number,thigh:number,shin:number,upper:number,fore:number,globe:number,face:P3,neck:P3,skull:P3}&Record<`${'shoulder'|'elbow'|'wrist'|'hip_'|'knee'|'ankle'|'grip'|'eye'|'eye_'}${'L'|'R'}`,P3>

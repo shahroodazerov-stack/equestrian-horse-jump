@@ -254,7 +254,7 @@ export async function gameView(canvas:HTMLCanvasElement){
     fov=2*Math.atan(Math.max(.70/(1-bottomInset),.9/aspect)/3.26)*180/PI
     camera.setViewOffset(innerWidth,innerHeight,0,.48*innerHeight*bottomInset,innerWidth,innerHeight)
    }
-   if(cam===0&&!narrow){pos=pt(-dist,3.42+.39*h,.52);target=pt(2.5,.96+.36*h,.47)}
+   if(cam===0&&!narrow){pos=pt(-dist,2.86+.39*h,.52);target=pt(2.5,1.42+.36*h,.47)}
    if(cam===0&&narrow){pos=pt(-dist*1.17,4.2+.38*h);fov=57}
    if(cam===0&&arena&&!narrow){
     const {back,height:high}=frame
@@ -265,7 +265,7 @@ export async function gameView(canvas:HTMLCanvasElement){
    }
    if(cam!==2&&cam!==4&&cam!==8&&course.mode!==2){
     const xbound=course.mode===1?19.35:44.7,zmin=course.mode===1?-69.45:-59.6,zmax=course.mode===1?9.5:59.6
-    if(Math.abs(pos.x)>xbound||pos.z<zmin||pos.z>zmax)pos.y=Math.max(cam===7?stand.up:3.69,pos.y)
+    if(Math.abs(pos.x)>xbound||pos.z<zmin||pos.z>zmax)pos.y=Math.max(cam===7?stand.up:cam?3.69:2.74,pos.y)
    }
    pos.y=Math.max(.4+y,pos.y+tilt)
   }

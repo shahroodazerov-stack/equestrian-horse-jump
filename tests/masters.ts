@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {finals} from '../content/masters'
 import {visit,mounts,stops,coursesAt} from '../content/circuit'
 import {len} from '../content/courses'
 import {Run} from '../web/run'
 import {empty} from '../web/sim'
 import {checked,fresh} from '../web/vault'
+const finals=stops.map((_,i)=>coursesAt(i)[0])
 const wasm=new WebAssembly.Module(readFileSync('public/ride.wasm'))
-assert.equal(finals.length,10)
+assert.equal(finals.length,stops.length)
 const routes=new Set<string>()
 for(const [i,c] of finals.entries()){
  assert.equal(coursesAt(i)[0],c)
@@ -60,4 +60,4 @@ for(const [i,c] of finals.entries()){
  assert(status!==1||score>0)
  console.log(stops[i].city,Math.round(c.len),c.g.length-2,c.limit,times.map(t=>t.toFixed(2)).join('/'),status,score)
 }
-assert.equal(routes.size,10)
+assert.equal(routes.size,stops.length)
