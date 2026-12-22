@@ -10,6 +10,8 @@ const [out='shots',...views]=process.argv.slice(2)
 mkdirSync(out,{recursive:true})
 const gpu=process.env.GPU==='1',W=Number(process.env.W||1280),H=Number(process.env.H||720)
 const rich=process.env.RICH!=='0'
+// Pictures gather over successive frames. FRAMES=1 takes a single one.
+const frames=Number(process.env.FRAMES||12),pace=Number(process.env.PACE||2)
 const flags=gpu?['--enable-unsafe-webgpu','--use-vulkan=swiftshader','--enable-features=Vulkan','--disable-features=VulkanFromANGLE']:[]
 const browser=await chromium.launch({executablePath:process.env.CHROME||'/opt/pw-browsers/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--use-angle=swiftshader',...flags]})
 try{
@@ -19,7 +21,7 @@ try{
  p.on('console',m=>{if(m.type()==='error'||m.type()==='warning')console.log(m.type(),m.text().slice(0,900))})
  await p.route('**/ride.html*',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><link rel="icon" href="data:,"><link rel="stylesheet" href="/node_modules/@fontsource/barlow-condensed/latin-600.css"><link rel="stylesheet" href="/node_modules/@fontsource/barlow-condensed/latin-700.css"><body style="margin:0"><canvas></canvas>'}))
  await p.goto((process.env.BASE||'http://127.0.0.1:5173/')+'ride.html?graphics='+(gpu?'gpu':'gl'))
- await p.evaluate(async([rich,look])=>{
+ await p.evaluate(async([rich,look,frames,pace])=>{
   const {gameView}=await import('/web/scene.ts'),{Run}=await import('/web/run.ts')
   const {visit,tracks}=await import('/content/circuit.ts'),{schooling:source,dressage,xc,terrain}=await import('/content/courses.ts')
   const {PerspectiveCamera}=await import('/tests/film-camera.ts')
@@ -70,26 +72,31 @@ try{
    view.reset();view.land.clear();run.restoreFooting(view.land.footing.stepAt)
    view.land.board(s[26].toFixed(2),String(run.score),'GRE  124  ELENA VARDIS',run===court?'HALT AT X':'NEXT   '+s[24])
    const go=()=>view.draw(s,1/120,s[0]/120,cam,false,6.1,47,0,0,run.landingAt(s),false,false,run.prepared,run.leanAt(s),run.lookAt(),run.rec.version,run.travelAt(),run.shoesAt())
-   go()
    if(eye?.gate){
     const [n,ahead,up,side,fov,aim=.6]=eye.v,g=run.course.g[n%run.course.g.length],[u,v]=g.d
     const y=run===field?terrain(...g.p):0
     eye.world=true;eye.v=[g.p[0]-u*ahead+v*side,up+y,-(g.p[1]-v*ahead-u*side),g.p[0],aim+y,-g.p[1],fov]
    }
-   if(eye){
-    const e=eye.v,fx=Math.sin(s[3]),fz=-Math.cos(s[3])
-    const at=(d,u,l)=>eye.world?[d,u,l]:[s[1]+fx*d-fz*l,s[33]+u,-s[2]+fz*d+fx*l]
-    const lens=new PerspectiveCamera(e[6],innerWidth/innerHeight,.03,1800)
-    if(eye?.title)lens.setViewOffset(innerWidth,innerHeight,-innerWidth*(tall?.117:.191),tall?innerHeight*.248:0,innerWidth,innerHeight)
-    lens.position.set(...at(e[0],e[1],e[2]));lens.lookAt(...at(e[3],e[4],e[5]));lens.updateMatrixWorld()
-    const to=at(e[3],e[4],e[5])
-    view.photograph(lens,{focus:Math.hypot(...to.map((v,i)=>v-lens.position.toArray()[i])),aperture:e[7]??.02})
+   const lens=eye&&new PerspectiveCamera(eye.v[6],innerWidth/innerHeight,.03,1800)
+   if(eye?.title)lens.setViewOffset(innerWidth,innerHeight,-innerWidth*(tall?.117:.191),tall?innerHeight*.248:0,innerWidth,innerHeight)
+   const end=s[0],still=at_||title
+   for(let f=frames-1;f>=0;f--){
+    if(!still){run.seek(end-pace*f);s=run.s}
+    if(eye){
+     const e=eye.v,fx=Math.sin(s[3]),fz=-Math.cos(s[3])
+     const at=(d,u,l)=>eye.world?[d,u,l]:[s[1]+fx*d-fz*l,s[33]+u,-s[2]+fz*d+fx*l]
+     lens.position.set(...at(e[0],e[1],e[2]));lens.lookAt(...at(e[3],e[4],e[5]))
+     const to=at(e[3],e[4],e[5])
+     view.lend(lens,{focus:Math.hypot(...to.map((v,i)=>v-lens.position.toArray()[i])),aperture:e[7]??.02,...(e[8]?{travel:undefined}:{})})
+    }
+    go()
    }
+   view.lend()
    const png=canvas.toDataURL('image/png').split(',')[1]
    const info=view.r.info.render
    return {png,prep:Math.round(t1-t0),ms:Math.round(performance.now()-t1),calls:info.drawCalls??info.calls,tris:info.triangles,horse:[s[1],s[33],-s[2],s[3]]}
   }
- },[rich,process.env.LOOK?.split(',').map(Number)])
+ },[rich,process.env.LOOK?.split(',').map(Number),frames,pace])
  for(const v of views){
   const [name,...opts]=v.includes('@')?v.split('@'):[v.replaceAll(':','-').replaceAll('=','').replaceAll(',','_'),v]
   const parts=opts.join('@').split(':')
@@ -108,5 +115,6 @@ try{
   const {png,...info}=await p.evaluate(o=>window.shoot(o),o)
   writeFileSync(out+'/'+name+'.png',Buffer.from(png,'base64'))
   console.log(name,JSON.stringify(info))
+  if(process.env.ASK)console.log(JSON.stringify(await p.evaluate(process.env.ASK)))
  }
 }finally{await browser.close()}

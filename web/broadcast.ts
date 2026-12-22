@@ -1,8 +1,10 @@
 // The outside broadcast camera. The scene is drawn as linear radiance
 // and everything between the lens and the transmitted picture happens
 // here: contact occlusion with one bounce of colour, air, focus, shutter,
-// veiling glare, exposure and the film curve. Every pass depends only on
-// the current tick, so seeking a replay always returns the same picture.
+// veiling glare, exposure and the film curve. Successive frames are taken
+// a fraction of a pixel apart and gathered into one, which settles hair,
+// distant rails and the crowd. A cut or a seek starts again from a single
+// frame, and that frame depends only on the current tick.
 import * as T from 'three'
 import {airSteps,airScale,type Airlight} from './airlight'
 
@@ -12,6 +14,8 @@ export type Shot={
  travel?:T.Vector3     // movement of the camera while the shutter is open
  overlay?:boolean      // keep the background transparent
  exposure?:number
+ pair?:T.Object3D      // horse and rider, to follow each limb between frames
+ cut?:boolean          // forget the frames before
 }
 export type Pipeline=((world:T.Scene,eye:T.PerspectiveCamera,shot:Shot,size?:{width:number,height:number})=>void)&{dispose:()=>void}
 export const levels=6
@@ -252,6 +256,160 @@ const focusShader=`
   }
   gl_FragColor=vec4(mix(c.rgb,s.rgb,k),c.a);
  }`
+// How far every limb of the pair has moved across the picture since the last
+// frame. The parts that carry the others are drawn once more, small, with the
+// bones of this frame and of the one before.
+const carriers=/^(Thalia|Rider (wool|skin|twill|boot|shell|hide|linen|hair)|Tack (boot|leather|cloth))$/
+function motion(){
+ const field=new T.WebGLRenderTarget(1,1,{type:T.HalfFloatType,minFilter:T.NearestFilter,magFilter:T.NearestFilter,colorSpace:T.LinearSRGBColorSpace}),scene=new T.Scene()
+ scene.matrixWorldAutoUpdate=false
+ const clipNow={value:new T.Matrix4()},clipThen={value:new T.Matrix4()}
+ type Part={own:T.Mesh,twin:T.Mesh,anchor:T.Matrix4,bones?:T.DataTexture}
+ let parts:Part[]=[],of:T.Object3D|undefined
+ const material=(anchorThen:T.Matrix4,boneThen?:T.DataTexture)=>new T.ShaderMaterial({side:T.DoubleSide,
+  uniforms:{clipNow,clipThen,anchorThen:{value:anchorThen},boneThen:{value:boneThen??null}},
+  vertexShader:`
+   #include <common>
+   #include <skinning_pars_vertex>
+   uniform mat4 clipNow,clipThen,anchorThen;uniform highp sampler2D boneThen;
+   varying vec4 here,there;
+   #ifdef USE_SKINNING
+   mat4 boneBefore(float i){
+    int size=textureSize(boneThen,0).x,j=int(i)*4,x=j%size,y=j/size;
+    return mat4(texelFetch(boneThen,ivec2(x,y),0),texelFetch(boneThen,ivec2(x+1,y),0),texelFetch(boneThen,ivec2(x+2,y),0),texelFetch(boneThen,ivec2(x+3,y),0));
+   }
+   #endif
+   void main(){
+    vec4 p=vec4(position,1.),world,past;
+    #ifdef USE_SKINNING
+     vec4 b=bindMatrix*p;
+     world=modelMatrix*bindMatrixInverse*(getBoneMatrix(skinIndex.x)*b*skinWeight.x+getBoneMatrix(skinIndex.y)*b*skinWeight.y+getBoneMatrix(skinIndex.z)*b*skinWeight.z+getBoneMatrix(skinIndex.w)*b*skinWeight.w);
+     past=anchorThen*(boneBefore(skinIndex.x)*b*skinWeight.x+boneBefore(skinIndex.y)*b*skinWeight.y+boneBefore(skinIndex.z)*b*skinWeight.z+boneBefore(skinIndex.w)*b*skinWeight.w);
+    #else
+     world=modelMatrix*p;past=anchorThen*p;
+    #endif
+    here=clipNow*world;there=clipThen*past;
+    gl_Position=projectionMatrix*viewMatrix*world;
+   }`,
+  fragmentShader:`
+   varying vec4 here,there;
+   void main(){gl_FragColor=vec4((there.xy/there.w-here.xy/here.w)*.5,0.,there.w>.01?1.:0.);}`})
+ const release=()=>{for(const p of parts){(p.twin.material as T.Material).dispose();p.bones?.dispose();scene.remove(p.twin)}parts=[];of=undefined}
+ const follow=(root:T.Object3D)=>{
+  if(of===root)return false
+  release();of=root
+  root.traverse(o=>{
+   if(!(o instanceof T.SkinnedMesh)||!carriers.test(o.name))return
+   const anchor=new T.Matrix4(),source=o.skeleton,size=Math.max(4,Math.ceil(Math.sqrt(source.bones.length*4)/4)*4)
+   const bones=new T.DataTexture(new Float32Array(size*size*4),size,size,T.RGBAFormat,T.FloatType)
+   const twin=new T.SkinnedMesh(o.geometry,material(anchor,bones))
+   twin.skeleton=source;twin.bindMatrix.copy(o.bindMatrix);twin.bindMode=T.DetachedBindMode
+   twin.frustumCulled=twin.matrixAutoUpdate=twin.matrixWorldAutoUpdate=false
+   scene.add(twin);parts.push({own:o,twin,anchor,bones})
+  })
+  return true
+ }
+ return {
+  field,release,follow,
+  // The pose as it was just drawn becomes the past of the next frame.
+  remember(){
+   for(const p of parts){
+    const o=p.own as T.SkinnedMesh
+    p.anchor.multiplyMatrices(o.matrixWorld,o.bindMatrixInverse)
+    ;(p.bones!.image.data as Float32Array).set(o.skeleton.boneMatrices!.subarray(0,o.skeleton.bones.length*16));p.bones!.needsUpdate=true
+   }
+  },
+  draw(renderer:T.WebGLRenderer,eye:T.Camera,now:T.Matrix4,then:T.Matrix4){
+   clipNow.value.copy(now);clipThen.value.copy(then)
+   for(const {own,twin} of parts){
+    twin.visible=own.visible;twin.matrixWorld.copy(own.matrixWorld)
+    ;(twin as T.SkinnedMesh).bindMatrixInverse.copy((own as T.SkinnedMesh).bindMatrixInverse)
+   }
+   const alpha=renderer.getClearAlpha(),automatic=renderer.shadowMap.autoUpdate
+   renderer.setClearAlpha(0);renderer.shadowMap.autoUpdate=false
+   try{renderer.setRenderTarget(field);renderer.clear();renderer.render(scene,eye)}
+   finally{renderer.setClearAlpha(alpha);renderer.shadowMap.autoUpdate=automatic}
+  }
+ }
+}
+// Gather the frames. Every surface is looked up where it stood in the last
+// picture: the ground by the movement of the camera, the pair by its own.
+// What the neighbouring pixels cannot explain, a leg that has moved on or
+// a flag that has turned, is pulled back to what is there now.
+const settleShader=`
+ varying vec2 at;
+ uniform sampler2D src,past,moves;
+ uniform vec2 pixel,shake;
+ uniform mat4 before;
+ uniform float gain,keep;
+ ${unproject}
+ // Compressed luminance and two colour differences.
+ vec3 pack(vec3 c){c=max(c,0.)*gain;vec3 y=vec3(dot(c,vec3(.25,.5,.25)),dot(c,vec3(.5,0.,-.5)),dot(c,vec3(-.25,.5,-.25)));return y/(1.+y.x);}
+ vec3 unpack(vec3 y){
+  y/=1.-min(y.x,.9995);float t=y.x-y.z;
+  return max(vec3(t+y.y,y.x+y.z,t-y.y),0.)/gain;
+ }
+ vec4 earlier(vec2 uv){
+  // Catmull-Rom in five taps, so that repeated lookups do not soften it.
+  vec2 p=uv/pixel,q=floor(p-.5)+.5,f=p-q;
+  vec2 w0=f*(-.5+f*(1.-.5*f)),w1=1.+f*f*(-2.5+1.5*f),w2=f*(.5+f*(2.-1.5*f)),w3=f*f*(-.5+.5*f);
+  vec2 w=w1+w2,m=(q+w2/w)*pixel,a=(q-1.)*pixel,b=(q+2.)*pixel;
+  vec4 sum=vec4(0.);float total=0.;
+  #define TAP(u,k) {vec4 t=texture2D(past,u);if(dot(t,t)<1e9){float g=k;sum+=vec4(pack(t.rgb),t.a)*g;total+=g;}}
+  TAP(m,w.x*w.y)
+  TAP(vec2(m.x,a.y),w.x*w0.y)
+  TAP(vec2(a.x,m.y),w0.x*w.y)
+  TAP(vec2(b.x,m.y),w3.x*w.y)
+  TAP(vec2(m.x,b.y),w.x*w3.y)
+  return total>.2?sum/total:vec4(-1.);
+ }
+ void main(){
+  vec3 mean=vec3(0.),square=vec3(0.),low=vec3(9.),high=vec3(-9.);
+  vec4 now=vec4(0.);float total=0.,front=2.,alow=1.,ahigh=0.;
+  vec2 nearest=at;
+  for(int i=0;i<9;i++){
+   vec2 k=vec2(float(i%3)-1.,float(i/3)-1.),uv=at+k*pixel;
+   vec4 c=texture2D(src,uv);
+   if(!(dot(c,c)<1e9))c=vec4(0.,0.,0.,1.);
+   vec3 y=pack(c.rgb);
+   mean+=y;square+=y*y;low=min(low,y);high=max(high,y);
+   alow=min(alow,c.a);ahigh=max(ahigh,c.a);
+   vec2 d=k-shake/pixel;float w=exp(-2.3*dot(d,d));
+   now+=vec4(y,c.a)*w;total+=w;
+   float z=texture2D(depthMap,uv).x;
+   if(z<front){front=z;nearest=uv;}
+  }
+  now/=total;
+  if(keep<.5){gl_FragColor=vec4(unpack(now.xyz),now.a);return;}
+  mean/=9.;vec3 spread=sqrt(max(square/9.-mean*mean,0.));
+  bool pair=texture2D(src,nearest).a<.97;
+  vec4 clip=before*vec4(positionAt(nearest),1.);
+  vec2 was=at+(clip.xy/clip.w*.5+.5)-(nearest-shake);
+  if(pair){
+   // Hair and buckles take the movement of what carries them.
+   vec4 m=texture2D(moves,nearest);
+   for(int i=0;i<16&&m.a<.5;i++){
+    float a=float(i)*2.399963;
+    m=texture2D(moves,nearest+vec2(cos(a),sin(a))*pixel*(2.+float(i)*1.1));
+   }
+   if(m.a>.5)was=at+m.xy;
+  }
+  if(clip.w<.01||any(lessThan(was,vec2(0.)))||any(greaterThan(was,vec2(1.)))){gl_FragColor=vec4(unpack(now.xyz),now.a);return;}
+  vec4 old=earlier(was);
+  if(old.x<0.){gl_FragColor=vec4(unpack(now.xyz),now.a);return;}
+  vec3 a=max(low,mean-1.35*spread),b=min(high,mean+1.35*spread);
+  // Pull towards the middle of the box rather than onto its nearest face.
+  vec3 centre=.5*(a+b),half_=.5*(b-a)+.0008,off=old.xyz-centre,r=abs(off/half_);
+  float beyond=max(r.x,max(r.y,r.z));
+  if(beyond>1.)old.xyz=centre+off/beyond;
+  old.a=clamp(old.a,alow,ahigh);
+  float moved=length((was-at)/pixel);
+  float share=mix(.07,.13,smoothstep(1.,14.,moved));
+  // Trust the present sooner where the past was wrong.
+  share=mix(share,.22,smoothstep(1.2,4.,beyond));
+  vec4 o=mix(old,now,share);
+  gl_FragColor=vec4(unpack(o.xyz),o.a);
+ }`
 // Points fixed to the ground sweep across the sensor while the camera
 // travels with the horse. The pair holds still and masks its samples.
 const shutterShader=`
@@ -268,23 +426,26 @@ const shutterShader=`
   float l=length(d);
   return d*min(1.,LONGEST/max(l,.001));
  }
- float still(float a){return 1.-smoothstep(.1,.3,abs(a-.5));}
+ // The share of a pixel that the pair covers.
+ float cover(float a){return clamp(2.-2.*a,0.,1.);}
  void main(){
   vec4 c=texture2D(src,at);
   if(!(dot(c,c)<1e9))c=vec4(0.,0.,0.,1.);
   vec2 d=sweep(at);
-  if(still(c.a)>.5||dot(d,d)<.6){gl_FragColor=c;return;}
+  // Where the outline crosses a pixel, its own mixture of the two stays.
+  float keep=smoothstep(0.,.4,cover(c.a));
+  if(keep>.98||dot(d,d)<.6){gl_FragColor=c;return;}
   float phase=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))-.5;
-  vec3 sum=c.rgb;
-  float total=1.;
+  vec3 sum=c.rgb*(1.05-keep);
+  float total=1.05-keep;
   for(int i=0;i<10;i++){
    vec2 to=at+d*pixel*((float(i)+.5+phase*.9)/10.-.5);
    if(any(lessThan(to,vec2(0.)))||any(greaterThan(to,vec2(1.))))continue;
    vec4 s=texture2D(src,to);
-   float w=1.-still(s.a);
+   float w=1.-cover(s.a);w*=w;
    sum+=s.rgb*w;total+=w;
   }
-  gl_FragColor=vec4(sum/total,c.a);
+  gl_FragColor=vec4(mix(sum/total,c.rgb,keep),c.a);
  }`
 const downShader=`
  varying vec2 at;
@@ -377,7 +538,7 @@ const finishShader=`
  varying vec2 at;
  uniform sampler2D src;
  uniform vec2 pixel;
- uniform float overlay;
+ uniform float overlay,single;
  vec4 tap(float x,float y){return texture2D(src,at+vec2(x,y)*pixel);}
  float hash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
  void main(){
@@ -387,7 +548,7 @@ const finishShader=`
   float high=max(m.a,max(max(n.a,s.a),max(e.a,w.a))),low=min(m.a,min(min(n.a,s.a),min(e.a,w.a)));
   vec3 c=m.rgb;
   float range=high-low;
-  if(range>max(.085,high*.2)){
+  if(single>.5&&range>max(.085,high*.2)){
    // Follow the edge a few pixels each way and blend across it.
    float nw=tap(-1.,1.).a,ne=tap(1.,1.).a,sw=tap(-1.,-1.).a,se=tap(1.,-1.).a;
    vec2 d=vec2(-((nw+ne)-(sw+se)),(nw+sw)-(ne+se));
@@ -401,7 +562,7 @@ const finishShader=`
    // Contrast adaptive detail, as added by the camera control unit.
    vec3 mx=max(m.rgb,max(max(n.rgb,s.rgb),max(e.rgb,w.rgb))),mn=min(m.rgb,min(min(n.rgb,s.rgb),min(e.rgb,w.rgb)));
    vec3 k=-sqrt(clamp(min(mn,1.-mx)/max(mx,.001),0.,1.))*SHARP;
-   c=clamp((m.rgb+(n.rgb+s.rgb+e.rgb+w.rgb)*k)/(1.+4.*k),0.,1.);
+   c=clamp((m.rgb+(n.rgb+s.rgb+e.rgb+w.rgb)*k)/(1.+4.*k),mn,mx); // no halo
   }
   // Sensor noise doubles as dither for the gradients of the sky.
   float g=hash(gl_FragCoord.xy)+hash(gl_FragCoord.yx+71.7)-1.;
@@ -409,7 +570,10 @@ const finishShader=`
   gl_FragColor=vec4(c,1.);
  }`
 
-export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false):Pipeline{
+// Halton points in bases two and three, centred on the pixel.
+const shakes=[[0,-1/6],[-1/4,1/6],[1/4,-7/18],[-3/8,-1/18],[1/8,5/18],[-1/8,-5/18],[3/8,1/18],[-7/16,7/18]]
+
+export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,steady=true):Pipeline{
  const gl=renderer.getContext() as WebGL2RenderingContext
  const float=!!(gl.getExtension('EXT_color_buffer_float')||gl.getExtension('EXT_color_buffer_half_float'))
  const wanted=light?0:4
@@ -440,21 +604,26 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false):Pip
  const bokeh=rich?make(bokehShader,{widest:lens.widest},{TAPS:44}):undefined
  const refocus=rich?make(focusShader,{soft:{value:null},...lens}):undefined
  const shutter=make(shutterShader,{travel:{value:travel}},{LONGEST:'26.'})
+ const settle=steady?make(settleShader,{past:{value:null},shake:{value:new T.Vector2()},moves:{value:null},before:{value:new T.Matrix4()},gain:{value:1},keep:{value:0}}):undefined
  const down=make(downShader,{}),up=make(upShader,{wide:{value:null},share:{value:.5}})
  const grade=make(gradeShader,{glow:{value:null},exposure:{value:1},aspect:{value:1},overlay:{value:0},contrast:{value:1},colour:{value:1}},{RICH:Number(rich),KEY:'.335'})
  grade.vertexShader=meterShader
- const finish=make(finishShader,{overlay:{value:0}},{SHARP:rich?'.15':'.09'})
+ const finish=make(finishShader,{overlay:{value:0},single:{value:1}},{SHARP:rich?'.15':'.09'})
  const half=[rich?own(surface()):undefined,rich?own(surface()):undefined]
  const full=[own(surface()),own(surface())]
+ const gathered=settle?[own(surface()),own(surface())]:[]
+ const last={frames:0,eye:new T.Matrix4(),clip:new T.Matrix4(),lens:undefined as T.Camera|undefined,fov:0},still=new T.Matrix4(),seen=new T.Matrix4()
+ const limbs=settle&&float?motion():undefined
  const chain=Array.from({length:light?4:levels},()=>own(surface())),rise=chain.slice(1).map(()=>own(surface()))
  const picture=own(surface(T.LinearFilter,T.UnsignedByteType))
  const run=(m:T.ShaderMaterial,to:T.WebGLRenderTarget|null)=>{tri.material=m;renderer.setRenderTarget(to);renderer.render(scene,cam)}
  let across=0,down_=0
  const size=(width:number,height:number)=>{
   if(width===across&&height===down_)return
-  across=width;down_=height
+  across=width;down_=height;last.frames=0
   stage.setSize(width,height);picture.setSize(width,height)
-  for(const t of full)t.setSize(width,height)
+  for(const t of [...full,...gathered])t.setSize(width,height)
+  limbs?.field.setSize(Math.ceil(width/2),Math.ceil(height/2))
   for(const t of half)t?.setSize(Math.ceil(width/2),Math.ceil(height/2))
   let w=width,h=height
   chain.forEach((t,i)=>{
@@ -468,9 +637,33 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false):Pip
   size(width,height)
   const reset=renderer.info.autoReset
   try{
-   renderer.setRenderTarget(stage);renderer.render(world,eye)
-   renderer.info.autoReset=false
-   projection.copy(eye.projectionMatrix)
+   const held=!!settle&&!shot.overlay
+   if(held){
+    if(!eye.parent)eye.updateMatrixWorld()
+    const m=eye.matrixWorld.elements,o=last.eye.elements
+    // A new lens, a jump of the camera or a turn of more than ten degrees.
+    if(shot.cut||last.lens!==eye||Math.abs(last.fov-eye.fov)>4||(m[12]-o[12])**2+(m[13]-o[13])**2+(m[14]-o[14])**2>2.2||m[8]*o[8]+m[9]*o[9]+m[10]*o[10]<.985)last.frames=0
+    still.copy(eye.projectionMatrix)
+    const n=last.frames%8,u=settle.uniforms
+    u.shake.value.set(last.frames?shakes[n][0]/width:0,last.frames?shakes[n][1]/height:0)
+    eye.projectionMatrix.elements[8]-=2*u.shake.value.x;eye.projectionMatrix.elements[9]-=2*u.shake.value.y
+    eye.projectionMatrixInverse.copy(eye.projectionMatrix).invert()
+   }
+   try{
+    renderer.setRenderTarget(stage);renderer.render(world,eye)
+    renderer.info.autoReset=false
+    if(held){
+     seen.multiplyMatrices(still,eye.matrixWorldInverse)
+     if(limbs&&shot.pair){
+      if(limbs.follow(shot.pair))last.frames=0
+      if(last.frames)limbs.draw(renderer,eye,seen,last.clip)
+      limbs.remember()
+     }
+    }
+   }finally{
+    projection.copy(eye.projectionMatrix)
+    if(held){eye.projectionMatrix.copy(still);eye.projectionMatrixInverse.copy(still).invert()}
+   }
    let image=stage,spare=0
    const next=()=>full[spare++%2]
    if(contact&&calm&&combine&&!shot.overlay){
@@ -500,6 +693,19 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false):Pip
     refocus.uniforms.src.value=image.texture;refocus.uniforms.soft.value=half[1]!.texture
     const to=next();run(refocus,to);image=to
    }
+   if(settle&&!shot.overlay){
+    const u=settle.uniforms,[from,to]=last.frames%2?gathered:[gathered[1],gathered[0]]
+    // From this view to the last picture.
+    u.before.value.multiplyMatrices(last.clip,eye.matrixWorld)
+    u.moves.value=limbs?.field.texture??null
+    u.gain.value=(world.userData.exposure??1)*(shot.exposure??1)
+    u.keep.value=Number(last.frames>0)
+    u.src.value=image.texture;u.past.value=from.texture;texel(settle,image)
+    run(settle,to);image=to
+    last.eye.copy(eye.matrixWorld);last.clip.copy(seen)
+    last.lens=eye;last.fov=eye.fov;last.frames++
+   }
+   finish.uniforms.single.value=Number(!settle||!!shot.overlay||last.frames<3)
    if(shot.travel&&!shot.overlay&&shot.travel.lengthSq()>.000004){
     travel.copy(shot.travel).applyMatrix3(view.setFromMatrix4(eye.matrixWorldInverse))
     shutter.uniforms.src.value=image.texture;texel(shutter,image)
@@ -528,7 +734,7 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false):Pip
    renderer.info.autoReset=reset
   }
  }
- render.dispose=()=>{for(const t of targets)t.dispose();for(const m of materials)m.dispose();depth.dispose();geo.dispose()}
+ render.dispose=()=>{limbs?.release();limbs?.field.dispose();for(const t of targets)t.dispose();for(const m of materials)m.dispose();depth.dispose();geo.dispose()}
  return render
 }
 

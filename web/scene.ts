@@ -107,7 +107,7 @@ export async function gameView(canvas:HTMLCanvasElement){
   showGhost()
   if(course===c&&h===horse&&low===perf&&rich===cinematic&&light===compactVenue){land.clear();return}
   if(cinematic!==rich||light!==compactVenue){picture?.dispose();picture=undefined}
-  picture??=broadcast(r,rich,light)
+  picture??=broadcast(r,rich,light,!(software&&light))
   if(sc){
    sc.userData.airlight?.field.dispose()
    land.relay?.dispose()
@@ -172,7 +172,7 @@ export async function gameView(canvas:HTMLCanvasElement){
   syncInstances(s[0])
   const aspect=camera.aspect,x=s[1],z=-s[2],y=s[33],h=s[17],home=cam===-1,narrow=aspect<1.1
   const arena=course.mode===0||course.mode===3
-  const follow=chase(s,reset,comfort,aspect)
+  const follow=chase(s,reset,comfort,aspect),cut=reset
   const frame=chaseFrame(follow,dist,fov,aspect)
   yaw=cam===0&&arena?frame.yaw:reset||comfort?s[3]:yaw+angle(s[3]-yaw)*(1-Math.exp(-dt*10))
   reset=false
@@ -283,7 +283,7 @@ export async function gameView(canvas:HTMLCanvasElement){
   // It shows the same portrait, photographed beforehand at full quality.
   const still=home&&software
   backdrop.hidden=!still
-  const shot:Shot={focus:pos.distanceTo(target),aperture:comfort?0:pupil(cam),travel:comfort||home?undefined:shutterOpen(cam,s,course.night)}
+  const shot:Shot={focus:pos.distanceTo(target),aperture:comfort?0:pupil(cam),travel:comfort||home?undefined:shutterOpen(cam,s,course.night),pair:actor.root,cut}
   if(still){
    if(!saved){
     r.setClearAlpha(0);r.setRenderTarget(null);r.clear()
@@ -292,13 +292,16 @@ export async function gameView(canvas:HTMLCanvasElement){
    }
   }else{
    surface.begin(sc,camera,compactVenue,false)
-   try{picture!(sc,camera,shot)}finally{surface.end()}
+   try{guest?picture!(sc,guest.eye,{...shot,...guest.shot}):picture!(sc,camera,shot)}finally{surface.end()}
   }
  }
- // Photograph the current pose from anywhere, through the same optics.
+ // Another camera may take over the picture, or photograph a single pose
+ // from anywhere through the same optics.
+ let guest:{eye:T.PerspectiveCamera,shot:Partial<Shot>}|undefined
+ function lend(eye?:T.PerspectiveCamera,shot:Partial<Shot>={}){eye?.updateMatrixWorld();guest=eye&&{eye,shot}}
  function photograph(eye:T.PerspectiveCamera,shot:Shot){
   eye.updateMatrixWorld()
   picture!(sc,eye,shot)
  }
- return {photograph,backend,gpu,software,r,get reflection(){return reflection},listener:()=>({u:camera.position.x,v:-camera.position.z,rightX:camera.matrixWorld.elements[0],rightV:-camera.matrixWorld.elements[2]}),prepare,prepareGhost,showGhost,draw,syncInstances,resize,get scale(){return scale},get scene(){return sc},get actor(){return actor},get land(){return land},rotate:(x:number,y:number)=>{offset+=x;tilt=clip(tilt+y,-1.3,5)},reset:()=>{reset=true;offset=tilt=0}}
+ return {photograph,lend,backend,gpu,software,r,get reflection(){return reflection},listener:()=>({u:camera.position.x,v:-camera.position.z,rightX:camera.matrixWorld.elements[0],rightV:-camera.matrixWorld.elements[2]}),prepare,prepareGhost,showGhost,draw,syncInstances,resize,get scale(){return scale},get scene(){return sc},get actor(){return actor},get land(){return land},rotate:(x:number,y:number)=>{offset+=x;tilt=clip(tilt+y,-1.3,5)},reset:()=>{reset=true;offset=tilt=0}}
 }

@@ -91,8 +91,11 @@ export function photographGround(mat:T.MeshStandardMaterial|T.MeshLambertMateria
    vec3 grain=texture2D(groundColour,q*.62).rgb;
    vec3 broad=texture2D(groundColour,turn(q,vec2(.8,.6))*.137).rgb;
    diffuseColor.rgb*=grain*mix(vec3(1.),broad/vec3(${sandMean}),.55)*groundTint*ring;
-   // Turned-up sand is damp, and damp sand is darker.
-   diffuseColor.rgb*=mix(vec3(.66,.61,.56),vec3(1.05),smoothstep(.55,.98,groundCavity));
+   // Turned-up sand is damp, and damp sand is darker: broadly along a used
+   // line, and only faintly in the prints themselves, which light and shade draw.
+   diffuseColor.rgb*=mix(vec3(1.),vec3(.90,.875,.85),worn*(.45+.75*groundNoise(q*1.7+5.)));
+   diffuseColor.rgb*=mix(vec3(.84,.81,.78),vec3(1.03),smoothstep(.40,.96,groundCavity));
+   groundCavity=mix(groundCavity,1.,.35);
    `:`
    vec2 q2=turn(q,vec2(.777,.629));
    float pick=smoothstep(.35,.65,groundNoise(q*.55)*.6+groundNoise(q*1.9)*.4);
@@ -137,7 +140,7 @@ export function photographGround(mat:T.MeshStandardMaterial|T.MeshLambertMateria
    {
     float fine=1.-.35*smoothstep(12.,60.,length(vViewPosition));
     vec2 k=groundSlope*fine;
-    normal=normalize(normal+mat3(viewMatrix)*vec3(k.x,0.,-k.y)*${g.sand?'1.15':'.62'});
+    normal=normalize(normal+mat3(viewMatrix)*vec3(k.x,0.,-k.y)*${g.sand?'1.45':'.62'});
    }
   `).replace('#include <roughnessmap_fragment>',`
    float roughnessFactor=${g.sand?'mix(.72,.96,groundCavity)':'.78'};
