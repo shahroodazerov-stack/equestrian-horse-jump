@@ -19,7 +19,7 @@ export function loadTack(){
 }
 const head=`
  attribute vec4 color;varying vec4 trim;varying vec2 at;`
-function dress(m:T.MeshStandardMaterial,key:string,uniforms:Record<string,{value:unknown}>,pars:string,colour:string,rough:string,normal:string,after=''){
+export function dress(m:T.MeshStandardMaterial,key:string,uniforms:Record<string,{value:unknown}>,pars:string,colour:string,rough:string,normal:string,after=''){
  m.onBeforeCompile=shader=>{
   Object.assign(shader.uniforms,uniforms)
   shader.vertexShader=head+"\n"+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n trim=color;at=uv;')
@@ -116,7 +116,7 @@ function crochet(tone:T.Color,trimTone:T.Color){
 }
 export type Kit={team:string,number:number,cloth:T.Color,binding:T.Color,cord:T.Color,mode:number,mount:number,low:boolean,bonnet:boolean}
 // Small embroidered flags, 60 by 40.
-function flag(c:CanvasRenderingContext2D,team:string){
+export function flag(c:CanvasRenderingContext2D,team:string){
  const r=(k:string,x:number,y:number,w:number,h:number)=>{c.fillStyle=k;c.fillRect(x,y,w,h)}
  c.save();c.beginPath();c.rect(0,0,60,40);c.clip()
  if(team==='GRE'){

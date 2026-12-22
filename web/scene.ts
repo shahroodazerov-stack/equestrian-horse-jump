@@ -5,12 +5,12 @@ import {loadWoodland} from './woodland'
 import {loadCypress} from './woodwork'
 import {loadAnnuals} from './annuals'
 import {loadSkies} from './weather'
-import {peakShade} from './peak'
 import {saddleView} from './saddle-view'
 import {deposit} from './deposit'
 import {loadHide} from './hide'
 import {loadTack} from './tack'
 import {loadHair} from './hair'
+import {loadRiders} from './rider'
 import {loadCloth} from './cloth'
 import {crosslight} from './crosslight'
 import {boom,portraitFocus,lensHeight,portraitAngle,waterLift} from './portrait-lens'
@@ -50,7 +50,7 @@ export async function gameView(canvas:HTMLCanvasElement){
  let saved=false
  const loader=new GLTFLoader()
  // The full mesh is kept for close-ups. Lower geometry density is optional.
- const [{scene:model}]=await Promise.all([loader.loadAsync('./horse/body.glb'),loadGround(),loadBlades(),loadHide(),loadTack(),loadHair(),loadCloth(),loadLight(),loadSkies(),loadAnnuals(),loadCypress(),loadBrush(),loadWoodland()])
+ const [{scene:model}]=await Promise.all([loader.loadAsync('./horse/body.glb'),loadGround(),loadBlades(),loadHide(),loadTack(),loadHair(),loadRiders(),loadCloth(),loadLight(),loadSkies(),loadAnnuals(),loadCypress(),loadBrush(),loadWoodland()])
  let lightModel:T.Group|undefined
  const optional=loader.loadAsync('./horse/body-lite.glb').then(asset=>{lightModel=asset.scene}).catch(()=>{})
  if(software)await optional
@@ -157,7 +157,6 @@ export async function gameView(canvas:HTMLCanvasElement){
     const room=stops[c.circuit?.site??0].scene
     if(room==='athens'||room==='hall')banks=crosslight(sc,actor,light,undefined,room==='hall')
    }
-   peakShade(actor.face)
    if(land.indirect)restoreIndirect=receiveLight(actor.root,land.indirect)
    if(smooth&&light&&!land.distant)restoreSun=daylight(sc)
    subject(actor.root)
