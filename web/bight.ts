@@ -71,7 +71,7 @@ function support(horse:T.SkinnedMesh,braids:boolean){
  return {fit,floor}
 }
 
-export function bight(parent:T.Group,horse:T.SkinnedMesh,low:boolean,braids:boolean){
+export function bight(parent:T.Group,horse:T.SkinnedMesh,low:boolean,braids:boolean,dark=false){
  const crest=support(horse,braids)
  const n=low?24:44,m=low?6:10
  const points=Array.from({length:n+1},()=>V())
@@ -81,7 +81,7 @@ export function bight(parent:T.Group,horse:T.SkinnedMesh,low:boolean,braids:bool
  for(let i=0;i<=n;i++)for(let j=0;j<m;j++){
   const a=i*m+j,b=i*m+(j+1)%m
   const edge=j===0||j===m/2
-  dye.setHex(edge?0x52301e:0x29170f).toArray(color,a*3)
+  dye.setHex(dark?edge?0x2b2523:0x1a1514:edge?0x52301e:0x29170f).toArray(color,a*3)
   if(i)index.push(a-m,b-m,a,b-m,b,a)
  }
  const geo=new T.BufferGeometry()

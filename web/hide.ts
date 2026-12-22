@@ -63,6 +63,9 @@ export function hide(mount:number,low:boolean){
     uniform sampler2D pigmentMap,strands;uniform vec3 hideMotion,coatTone,paleTone,darkTone,blaze,bed;uniform vec4 reachOf,socks,soil;
     float hideHorn,hideBare,hideSweat,hideWhite,hideFine,hideAO;vec3 hideDye;
     float h1(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
+    vec2 unroll(vec3 p){
+     vec2 roll=vec2(mix(.75,-.75,smoothstep(-.90,1.20,p.x)),mix(.38,-.55,smoothstep(.45,1.60,p.y)))*(p.z<0.?-1.:1.)+vec2(.13,.09);
+     return p.xy+roll*p.z;}
     float cloud3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
      return mix(mix(mix(h1(i),h1(i+vec3(1,0,0)),f.x),mix(h1(i+vec3(0,1,0)),h1(i+vec3(1,1,0)),f.x),f.y),
       mix(mix(h1(i+vec3(0,0,1)),h1(i+vec3(1,0,1)),f.x),mix(h1(i+vec3(0,1,1)),h1(i+vec3(1,1,1)),f.x),f.y),f.z);}
@@ -88,8 +91,7 @@ export function hide(mount:number,low:boolean){
       // The body is unrolled towards its midline, forwards at the quarters,
       // back at the breast and down from the topline, so that no part of
       // it stands edge-on to the pattern.
-      vec2 roll=vec2(mix(.75,-.75,smoothstep(-.45,.75,R.x)),mix(.45,-.65,smoothstep(.75,1.15,R.y)))*sign(R.z)+vec2(.13,.09);
-      vec2 flat_=(R.xy+roll*R.z)*6.8,way=normalize(lay.xy+roll*lay.z+1e-5);
+      vec2 flat_=unroll(R)*6.8,way=normalize(unroll(R+lay*.004)*6.8-flat_+1e-6);
       float hair=0.;
       for(int k=-4;k<=4;k++){
        float at=float(k),w=1.-abs(at)*.17;

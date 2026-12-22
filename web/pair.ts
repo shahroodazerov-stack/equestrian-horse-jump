@@ -1,7 +1,7 @@
 import {fieldLoad} from './field-load'
 import {bight} from './bight'
 import {currentRevision} from './sim'
-import {reinEnd} from './keeper'
+import {bridleLeather,reinEnd} from './keeper'
 import {attention,pinna} from './attention'
 import {pairs} from './competition'
 import {carriageHeight,carriageOffset,flightJaw,rebalance,turnLift} from './carriage'
@@ -29,7 +29,7 @@ import {terrain,type Course} from '../content/courses'
 import {clone} from 'three/addons/utils/SkeletonUtils.js'
 import {V,loft,mesh,group,material,clip,mix} from './mesh'
 const pi=Math.PI,{sin,cos}=Math,BIT=fit.bit
-const strap=material(0x25150f,.36),brass=material(0xe3b878,.25,.72)
+const brass=material(0xe3b878,.25,.72)
 const sx=[-1,1]
 const apply=(p:T.Vector3,m:T.Matrix4)=>p.clone().applyMatrix4(m)
 function segment(a:T.Vector3,b:T.Vector3,c:T.Vector3,d:T.Vector3){
@@ -47,8 +47,8 @@ function link(g:T.Object3D,a:T.Vector3,b:T.Vector3){
 }
 // Elliptical leather section. A single flat ribbon disappears if viewed
 // edge-on. Orient the broad face across the tangent at every point.
-function rein(parent:T.Object3D,low:boolean,side:number){
- const keeper=reinEnd(parent,side,low),next=V()
+function rein(parent:T.Object3D,low:boolean,side:number,dark:boolean){
+ const keeper=reinEnd(parent,side,low,dark),next=V()
  // Preserve the hand and bit contact centres. Give the edge-on leather
  // a little extra coverage at the smaller internal resolution.
  const thickness=low?.0064:.0042
@@ -59,7 +59,7 @@ function rein(parent:T.Object3D,low:boolean,side:number){
   idx.push(a,b,a+sides,b,b+sides,a+sides)
  }
  geom.setIndex(idx);geom.setAttribute('position',pos)
- const leather=mesh(parent,geom,strap)
+ const leather=mesh(parent,geom,bridleLeather(dark))
  leather.frustumCulled=false
  const first=V(),last=V(),tangent=V(),broad=V(),thin=V(),offset=V()
  function set(start:T.Vector3,grip:T.Vector3,sag:number,bow:number,time=Infinity,speed=0){
@@ -120,6 +120,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  const number=pairs[which].bib
  const bonnet=mount===1||mount===3||mount===5
  const white=new T.Color(0xf4f3ee),gold=new T.Color(0xb89a5c),team=silk.color
+ const dark=dress||mount===1||mount===3||mount===5
  const tack=saddlery(horse,{team:pairs[which].team,number,mode,mount,low,bonnet,
   cloth:dress?white:team.clone(),binding:dress?team.clone():white,cord:gold})
  root.add(tack)
@@ -130,18 +131,18 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  const {mane,set:setMane}=crest(root,horse,mount,plaited,bonnet)
  const tail=plume(body,low,mount)
  const rear=[V(),V(),V(),V()]
- const reins=sx.map(side=>Array.from({length:dress?2:1},()=>rein(root,low,side)))
+ const reins=sx.map(side=>Array.from({length:dress?2:1},()=>rein(root,low,side,dark)))
  // Rider. Hands, feet and seat are independent targets. The helmet stays level through the fold.
  const coatTone=dress?new T.Color([0x0c1226,0x0d0d10,0x0b1716][which]):silk.color.clone()
  const person=dressed(which,mode,low,coatTone,number),build=person.fit
  const rider=group(root),torso=group(rider),back=riderBack(group(torso)),face=group(rider)
  rider.add(person.root)
- const spare=dress?undefined:bight(rider,horse,low,plaited)
+ const spare=dress?undefined:bight(rider,horse,low,plaited,dark)
  const armLength=(build.upper+build.fore+.080)/.588,legLength=build.thigh+build.shin
  // The irons are set so that the knee closes to the same angle for every leg.
  const ironHeight=1.741-Math.sqrt((legLength*(dress?.945:xc?.79:.80))**2-.09**2-(.355-build.hip)**2)
  const limbs=sx.map(()=>({thigh:group(rider),shin:group(rider),shoe:group(rider),arm:group(rider),sleeve:group(rider),hand:group(rider),
-  wrist:V(),leather:loft(rider,strap,[[0,.0135,.0032],[1,.0135,.0032]])}))
+  wrist:V(),leather:loft(rider,bridleLeather(dark),[[0,.0135,.0032],[1,.0135,.0032]])}))
  function pose(s:Float32Array,clock=s[0]/120,salute=0,touchdown=Infinity,earlierSeat=false,prepared=1,turn=s[32],look={head:0,eye:0},revision=currentRevision,shoes?:number[]){
   const t=clock,phase=s[7]*2*pi,breath=breathing(t,s[7],s[4]),air=s[19]>=0,k=s[35],speed=s[4],g=s[6],bob=s[16]-s[17],active=clip(speed*.57),col=s[13]
   const landing=air?Infinity:touchdown

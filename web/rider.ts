@@ -230,7 +230,7 @@ function polished(tone:T.Color){
   float shaft=smoothstep(.02,.05,hgt);
   // Zip and its facing down the back, a turned band at the top.
   float teeth=step(rear,.0024)*shaft,faced=smoothstep(.0008,.0,abs(rear-.0125))*shaft;
-  float band=smoothstep(.0009,.0,abs(at.y-.052))+smoothstep(.0009,.0,abs(at.y-.0555));
+  float bw=max(.0009,fwidth(at.y)*1.2),bs=.0009/bw,band=bs*(smoothstep(bw,.0,abs(at.y-.052))+smoothstep(bw,.0,abs(at.y-.0555)));
   float worn=nn(vec3(sk*31.,2.))*.6+nn(vec3(sk*90.,5.))*.4;
   dust=smoothstep(-.035,-.078,hgt)*smoothstep(.30,.75,worn)*.55+.05*worn;
   diffuseColor.rgb=mix(tone0*(1.+.5*(tl.b-.5)),vec3(.20,.165,.125),dust*.55)*(1.-.4*faced)*(1.-.4*clamp(band,0.,1.));
@@ -238,8 +238,9 @@ function polished(tone:T.Color){
   relief_=-.0005*faced-.0004*band-.0006*teeth;
  `,'roughnessFactor+=.30*dust+.12*(tl.b-.5)+.10*(worn-.5);roughnessFactor=clamp(roughnessFactor,.18,.95);',`
   normal=relief(normal,-vViewPosition,relief_);normal=bend(normal,-vViewPosition,sk,(tl.xy*2.-1.)*.24);`,`
+  reflectedLight.indirectSpecular*=.62;
   #ifdef USE_CLEARCOAT
-   clearcoatSpecularDirect*=1.-dust;clearcoatSpecularIndirect*=(1.-dust)*open_;
+   clearcoatSpecularDirect*=1.-dust;clearcoatSpecularIndirect*=(1.-dust)*.7;
   #endif`))
 }
 function supple(glove:T.Color,strap:T.Color){

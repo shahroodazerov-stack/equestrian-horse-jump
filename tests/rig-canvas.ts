@@ -5,6 +5,7 @@ import {readFileSync} from 'node:fs'
 const noop=()=>{}
 const gradient=()=>({addColorStop:noop})
 const paint=new Proxy({
+ canvas:{width:300,height:150,dataset:{} as Record<string,string>},
  createLinearGradient:gradient,createRadialGradient:gradient,createPattern:gradient,
  measureText:(s:string)=>({width:s.length*10}),
  getImageData:(_x:number,_y:number,width:number,height:number)=>({

@@ -1,12 +1,32 @@
 import * as T from 'three'
 import {V,bake,group,box,rod,curve,oval,mesh} from './mesh'
+import {weathered} from './wear'
 
 // Local X follows the first span towards the hand. The leather
 // doubles back through the ring, with the billet held by a keeper.
-export function reinEnd(root:T.Object3D,side:number,low:boolean){
+// Bridle leather, black or havana to match the saddle. It is dyed through,
+// so handling polishes it and does not chip it as it would paint.
+const straps=new Map<boolean,T.Material>()
+export function bridleLeather(dark=false){
+ if(!straps.has(dark)){
+  const m=weathered(new T.MeshPhysicalMaterial({
+   color:dark?0x1b1716:0x2f1a11,roughness:.42,clearcoat:.16,clearcoatRoughness:.36
+  }),{chips:0,grime:.15}),wear=m.onBeforeCompile,key=m.customProgramCacheKey
+  // The horse stands between the leather and most of the bright ground.
+  m.onBeforeCompile=(shader,r)=>{
+   wear.call(m,shader,r)
+   shader.fragmentShader=shader.fragmentShader.replace('#include <aomap_fragment>',`#include <aomap_fragment>
+    reflectedLight.indirectSpecular*=.5;clearcoatSpecularIndirect*=.5;`)
+  }
+  m.customProgramCacheKey=()=>key.call(m)+'bridle'
+  straps.set(dark,m)
+ }
+ return straps.get(dark)!
+}
+export function reinEnd(root:T.Object3D,side:number,low:boolean,dark=false){
  const holder=group(root)
  holder.name='Rein billet'
- const folded=0x23130c,thread=0x7a5236,metal=0xc89e66
+ const folded=bridleLeather(dark),thread=dark?0x6b6660:0x7a5236,metal=0xc89e66
  const face=side
  const layers=low?6:12,verts:number[]=[],idx:number[]=[]
  // Carry a bevel around the U, leaving a throat for the ring wire.

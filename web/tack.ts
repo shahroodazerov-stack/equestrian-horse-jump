@@ -30,7 +30,14 @@ export function dress(m:T.MeshStandardMaterial,key:string,uniforms:Record<string
    .replace('#include <normal_fragment_maps>',normal)
    .replace('#include <aomap_fragment>',`
     float open_=clamp(trim.b,0.,1.);reflectedLight.indirectDiffuse*=open_;reflectedLight.indirectSpecular*=clamp(open_*open_*1.1,0.,1.);
-    reflectedLight.directDiffuse*=.55+.45*open_;${after}`)
+    reflectedLight.directDiffuse*=.55+.45*open_;
+    // The ground beside the horse lies partly in its shadow, so polished
+    // leather that looks down reflects less than the sunlit sand.
+    float down_=mix(1.,.34,smoothstep(.16,-.28,inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix).y));
+    reflectedLight.indirectSpecular*=down_;
+    #ifdef USE_CLEARCOAT
+     clearcoatSpecularIndirect*=down_*open_;
+    #endif${after}`)
  }
  m.customProgramCacheKey=()=>'tack-'+key
  return m

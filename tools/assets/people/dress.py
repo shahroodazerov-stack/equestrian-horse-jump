@@ -135,6 +135,11 @@ class Outfit(Wardrobe):
             for i in range(10):
                 v += near * (L @ v - v)
         print('crushed', int(bad.sum()))
+        # The back of a tailored coat is pressed. Between the shoulders and the
+        # waist only the broad shapes of the body show, and no folds.
+        back = (ramp(-R[:, 0], .0, .05) * ramp(R[:, 1], .07, .15) * (1 - ramp(R[:, 1], .40, .47)) * (1 - ramp(z['jacket_arm'], .02, .12)))[:, None]
+        for i in range(500):
+            v += (.62 if i % 2 == 0 else -.64) * back * (L @ v - v)
         self.coat_rest, self.coat_now = Surface(R, f), Surface(v, f)
         arm = z['jacket_arm']; self.C = z['cut_C']; self.top, self.low, self.waist = (float(z['cut_' + k]) for k in ('top', 'low', 'waist'))
         W = self.rig(z['jacket_W'], v)
@@ -503,6 +508,11 @@ class Outfit(Wardrobe):
         cover = (d > -.0034) & (np.linalg.norm(v - c, axis=1) < .02) & (R[:, 1] > -.13)
         v = np.where(cover[:, None], c - n * .0034, v)
         W = self.rig(z['breeches_W'], v)
+        # Inside the boot, and just above its top, the cloth goes with the shin.
+        # Otherwise a deeply bent knee pushes it out over the front of the leather.
+        for s, k in SIDES:
+            ank, kn = self.now_at('foot_' + s), self.now_at('calf_' + s); up = unit(kn - ank); h = (v - ank) @ up - np.linalg.norm(kn - ank)
+            q = (1 - ramp(h, -.046, .004)) * (np.sign(R[:, 2]) == k); W = W * (1 - q)[:, None]; W[:, K['Shin' + s.upper()]] += q
         uv = np.stack([np.arctan2(R[:, 2] - np.sign(R[:, 2]) * .10, R[:, 0]) * .08, R[:, 1]], 1)
         self.add('twill', v, f, W, uv, R)
 
@@ -525,20 +535,26 @@ class Outfit(Wardrobe):
             hs = np.linspace(tops, .115, 26)
             import trimesh
             ray = trimesh.ray.ray_pyembree.RayMeshIntersector(trimesh.Trimesh(self.now.v, self.now.f, process=False))
+            rise = lambda h: ramp(h, tops - .13, tops) * (.030 * ramp(sn * k, -.4, 1) + .012 * ramp(cs, -.2, 1))
             prof = []
             for h in hs:
-                c = ank + up * h + front * .0
+                c = ank + up * (h + rise(h))[:, None]
                 d = front * cs[:, None] + side * sn[:, None]
-                loc, i, _ = ray.intersects_location(np.repeat((c + d * .13), 1, 0), -d, multiple_hits=False)
-                r = np.full(48, .05); r[i] = np.clip(((loc - c) * d[i]).sum(1), .02, .09)
+                loc, i, _ = ray.intersects_location(c + d * .13, -d, multiple_hits=False)
+                r = np.full(48, .05); r[i] = np.clip(((loc - c[i]) * d[i]).sum(1), .02, .09)
                 prof.append(r)
             from scipy.ndimage import gaussian_filter
             prof = gaussian_filter(np.array(prof), (1.6, 1.8), mode=('nearest', 'wrap'))
-            rise = lambda h: ramp(h, tops - .13, tops) * (.030 * ramp(sn * k, -.4, 1) + .012 * ramp(cs, -.2, 1))
             for h, r in zip(hs, prof):
                 d = front * cs[:, None] + side * sn[:, None]
                 rows.append(ank + up * (h + rise(h))[:, None] + d * (r + .0052 + .0012 * ramp(h, tops - .02, tops))[:, None])
                 tag.append(L - h)
+            # The breeches end inside the shaft.
+            from scipy.ndimage import map_coordinates
+            b = self.parts['twill'][0]; q = b['p'] - ank; h = q @ up; x, y = q @ front, q @ side; j = (np.arctan2(y, x) / (2 * np.pi) * 48) % 48
+            lip = np.interp(j, np.arange(49), np.r_[hs[0] + rise(hs[0]), hs[0] + rise(hs[0])[:1]]); room = map_coordinates(np.pad(prof, ((0, 0), (0, 1)), mode='wrap'), [np.clip((hs[0] - (h - (lip - hs[0]) * ramp(h, tops - .13, tops))) / (hs[0] - hs[-1]) * 25, 0, 25), j], order=1) + .0022
+            r = np.hypot(x, y); on = (np.sign(b['r'][:, 2]) == k) & (h > .10) & (h < lip + .012); want = np.minimum(r, room + .010 * ramp(h, lip, lip + .012)); t = np.where(on, want / np.maximum(r, 1e-6), 1.) - 1
+            print('held', int((t < -.001).sum())); b['p'] = b['p'] + (front * x[:, None] + side * y[:, None]) * t[:, None]; b['n'] = normals(b['p'], b['f'])
             last = rows[-1]; F0 = ((last[0] - ank) @ fx / big, (last[0] - ank) @ fy / big); B0 = ((last[24] - ank) @ fx / big, (last[24] - ank) @ fy / big)
             w0 = np.linalg.norm(last[12] - last[36]) / 2 / big
             # Ankle and foot: each ring spans from the heel or sole to the instep.
@@ -1008,7 +1024,22 @@ class Outfit(Wardrobe):
         S = self.coat_now; e, n = edges(S.f); rim = cKDTree(S.v[np.unique(e[n == 1])])
         for b in self.parts['twill']:
             c, m, d, *_ = S.near(b['p']); under = (np.linalg.norm(b['p'] - c, axis=1) < .035) & (d < .001)
-            b['p'] = b['p'] - unit(b['n']) * (.010 * under * ramp(rim.query(c)[0], .004, .030))[:, None]; b['n'] = normals(b['p'], b['f'])
+            deep = under * ramp(rim.query(c)[0], .004, .030); L = laplacian(len(b['p']), b['f'])
+            for _ in range(8):
+                deep = .5 * deep + .5 * (L @ deep)                               # no steps, which would crease the cloth
+            b['p'] = b['p'] - unit(b['n']) * (.010 * deep)[:, None]
+            # Where the cloth was laid along the hem a few facets turned over.
+            for _ in range(20):
+                n = normals(b['p'], b['f']); fn = np.cross(b['p'][b['f'][:, 1]] - b['p'][b['f'][:, 0]], b['p'][b['f'][:, 2]] - b['p'][b['f'][:, 0]]); m = n
+                for i in range(12):
+                    m = .5 * m + .5 * (L @ m)
+                bad = np.unique(b['f'][(unit(fn) * unit(m)[b['f']].sum(1) / 3).sum(1) < .55])
+                if not len(bad):
+                    break
+                at = (1 - ramp(cKDTree(b['p'][bad]).query(b['p'])[0], .003, .016))[:, None] * .5
+                for i in range(6):
+                    b['p'] = b['p'] + at * (L @ b['p'] - b['p'])
+            print('turned', len(bad)); b['n'] = normals(b['p'], b['f'])
 
     HARD = ['steel', 'iron', 'gilt', 'button', 'sole', 'trim', 'lining', 'mesh', 'plastic']
 
