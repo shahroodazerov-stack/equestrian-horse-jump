@@ -14,7 +14,7 @@ def card(line,width,side,tone,lift0,u0,u1,mat='mane',twist=0.,free=1.):
     """A ribbon along line. side is the direction across it at the root."""
     line=np.asarray(line);n=len(line);t=unit(np.gradient(line,axis=0));c,nn,_=near(line);nn=unit(nn-t*(nn*t).sum(1)[:,None]);b=unit(np.cross(t,nn));k=np.linspace(0,1,n)
     if (b[0]@side)<0:b=-b
-    a=twist*np.sin(k*3.);b2=b*np.cos(a)[:,None]+nn*np.sin(a)[:,None];w=width*(1-.35*k**3);L=line-b2*w[:,None]/2;R_=line+b2*w[:,None]/2;m=line+nn*(.12*w)[:,None];p_=np.stack([L,m,R_],1).reshape(-1,3);uv=np.stack([np.repeat([[u0,(u0+u1)/2,u1]],n,0),np.repeat(k[:,None],3,1)],-1).reshape(-1,2)
+    a=twist*np.sin(k*3.);b2=b*np.cos(a)[:,None]+nn*np.sin(a)[:,None];w=width*(1-.35*k**3)*(np.interp(k,[0,.16],[.22,1]) if mat in('mane','forelock') else 1);L=line-b2*w[:,None]/2;R_=line+b2*w[:,None]/2;m=line+nn*(.12*w)[:,None];p_=np.stack([L,m,R_],1).reshape(-1,3);uv=np.stack([np.repeat([[u0,(u0+u1)/2,u1]],n,0),np.repeat(k[:,None],3,1)],-1).reshape(-1,2)
     nr=unit(np.stack([nn-b2*.6,nn,nn+b2*.6],1).reshape(-1,3));g=grid(n,3);f0=np.cross(p_[g[0,1]]-p_[g[0,0]],p_[g[0,2]]-p_[g[0,0]])
     if f0@nn[0]<0:g=g[:,::-1]
     col=np.stack([np.full(3*n,tone),np.repeat(k,3),np.ones(3*n),np.repeat(np.clip((k-.12)/.88,0,1)**1.5*free,3)],1);add(mat,p_,g,uv,col,weights(np.repeat(c,3,0),NECK if mat!='forelock' else HEAD),n=nr)
@@ -35,8 +35,10 @@ def mane():
         L=(.112+.030*rng.random())*(.72+.28*e);lift=.0025+.011*layer;tan=unit(crest(min(TOP,s+.01))-crest(max(0,s-.01)));d0=np.array([0,.55,.0])+[0,0,1.0+.5*rng.random()]-tan*rng.uniform(.0,.35)
         ln=drape(root,d0,L*(1.08 if layer>.8 else 1),lift,11,(-.16+rng.uniform(-.1,.1),-1,.05),.62,rng.normal()*.05);u=rng.random()*.75;w=rng.uniform(.015,.027);card(ln,w,tan,rng.random(),lift,u,u+w/.075,twist=rng.normal()*.25)
     # loose short hairs that stand off the parting
-    for i in range(110):
-        s=TOP*(.03+.95*rng.random());c=crest(s);root=near(np.array([[c[0],c[1]+.004,rng.uniform(-.018,.004)]]))[0][0];tan=unit(crest(min(TOP,s+.01))-crest(max(0,s-.01)));ln=drape(root,[rng.normal()*.3,1.2,rng.uniform(-.7,1)],rng.uniform(.03,.07),.012,6,(-.2,-.6,.5),.86);u=rng.random()*.9;card(ln,.008,tan,rng.random(),.01,u,u+.1,twist=.6,free=.7)
+    # A few at a time, thin, and combed the way the mane lies.
+    for i in range(170):
+        s=TOP*(.03+.95*rng.random());c=crest(s);root=near(np.array([[c[0],c[1]+.004,rng.uniform(-.016,.006)]]))[0][0];tan=unit(crest(min(TOP,s+.01))-crest(max(0,s-.01)))
+        ln=drape(root,[rng.normal()*.25,.75,rng.uniform(.15,1.2)],rng.uniform(.022,.055),.008,6,(-.2,-.8,.6),.80);u=rng.random()*.9;card(ln,rng.uniform(.0022,.0042),tan,rng.random(),.01,u,u+.035,free=.5)
 mane()
 def forelock():
     for i in range(74):
