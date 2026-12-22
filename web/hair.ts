@@ -5,7 +5,7 @@ import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {grooming} from './groom'
 
-type Part='mane'|'forelock'|'plaits'|'thread'
+type Part='mane'|'forelock'|'plaits'|'thread'|'whiskers'
 const parts=new Map<Part,{geometry:T.BufferGeometry,base:number}>()
 let strands:T.Texture|undefined,pending:Promise<void>|undefined
 export function loadHair(){
@@ -111,6 +111,17 @@ export function crest(root:T.Object3D,horse:T.SkinnedMesh,mount:number,plaited:b
   m.castShadow=m.receiveShadow=true;mane.add(m)
   return m
  }
+ // Feelers are finer than a pixel from the rail. Leave them out there.
+ const feelers=new T.MeshStandardMaterial({color:pale?0x8d857c:0x120e0c,roughness:.45})
+ feelers.onBeforeCompile=shader=>{shader.vertexShader='attribute vec4 color;\n'+shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+  {
+   // Never let one fall below the width of a pixel, or it breaks into dots.
+   float d_=-(modelViewMatrix*vec4(transformed,1.)).z;
+   transformed+=normal*max(0.,.27*d_/(projectionMatrix[1][1]*450.)-.0006*color.a);
+  }`).replace('#include <project_vertex>',`#include <project_vertex>
+  if(-mvPosition.z>3.2*projectionMatrix[1][1])gl_Position=vec4(0.,0.,-2.,1.);`)}
+ feelers.customProgramCacheKey=()=>'feelers'
+ const fine=add('whiskers',feelers);if(fine)fine.castShadow=false
  if(plaited){
   add('plaits',hairMaterial({root:dye.clone().multiplyScalar(1.15),tip:end.clone().lerp(dye,.6),solid:true}),!bonnet)
   add('thread',new T.MeshStandardMaterial({color:pale?0xd8d4cc:0x1a1614,roughness:.8}),!bonnet)

@@ -883,7 +883,7 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false,cinematic=false)
   })
  }
  sc.fog=measured?.fog??new T.FogExp2(c.mode===2?0xb4cade:noon?0xc1d4e6:light.fog,c.night?.0042:light.late?.00235:noon?.00271:.00185)
- main.castShadow=true;main.shadow.mapSize.setScalar(performanceMode?512:cinematic?2048:1536);Object.assign(main.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:.5,far:98})
+ main.castShadow=true;main.shadow.mapSize.setScalar(performanceMode?512:cinematic?3072:1536);Object.assign(main.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:.5,far:98})
  const sun=followSun(main,c.mode===1?21:31,light.sun)
  if(indoor)main.shadow.intensity=.71
  main.shadow.normalBias=.012;main.shadow.bias=-.00019

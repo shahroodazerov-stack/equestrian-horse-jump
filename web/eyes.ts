@@ -68,7 +68,7 @@ function lashes(fit:Eye,side:number){
   const reach=(.011+.009*r())*(.55+.45*Math.sin(Math.PI*u)),lean=(u-.5)*.7+.25*(r()-.5)
   const mid=root.clone().addScaledVector(out,reach*.62).addScaledVector(up,-reach*.34).addScaledVector(back,lean*reach*.4)
   const tip=root.clone().addScaledVector(out,reach).addScaledVector(up,-reach*.42).addScaledVector(back,lean*reach)
-  const w=.00034
+  const w=.00046
   for(const [a,b,c] of [[root,mid,1],[mid,tip,0]] as [T.Vector3,T.Vector3,number][]){
    const s=c?w:w*.7,e=c?w*.7:w*.12
    const A=a.clone().addScaledVector(back,-s),B=a.clone().addScaledVector(back,s),C=b.clone().addScaledVector(back,e),D=b.clone().addScaledVector(back,-e)

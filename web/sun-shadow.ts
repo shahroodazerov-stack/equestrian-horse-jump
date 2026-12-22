@@ -7,6 +7,7 @@ let patched=false
 export function shareSun(){
  if(patched)return
  patched=true
+ easeTerminator()
  const chunk=T.ShaderChunk.lights_fragment_begin
  const at=chunk.lastIndexOf('RE_Direct( directLight'),end=chunk.indexOf(';',at)+1
  const loop=chunk.indexOf('directionalLight = directionalLights[ i ]')
@@ -18,6 +19,18 @@ export function shareSun(){
    #endif
   #endif
  `+chunk.slice(at,end)+chunk.slice(end)
+}
+
+// Where light only grazes a rounded body, texels of the map cut the edge of
+// the shade into teeth. Read the map from further off the skin there.
+export function easeTerminator(){
+ const line='shadowWorldNormal * directionalLightShadows[ i ].shadowNormalBias',chunk=T.ShaderChunk.shadowmap_vertex
+ if(!chunk.includes(line))throw Error('Unexpected shadow coordinates')
+ T.ShaderChunk.shadowmap_vertex=chunk.replace(line,`shadowWorldNormal * directionalLightShadows[ i ].shadowNormalBias
+  #ifdef SUBJECT
+   * ( 1. + 2.6 * smoothstep( .62, .05, abs( dot( shadowWorldNormal, normalize( vec3( directionalShadowMatrix[ i ][ 0 ].z, directionalShadowMatrix[ i ][ 1 ].z, directionalShadowMatrix[ i ][ 2 ].z ) ) ) ) ) )
+  #endif
+ `)
 }
 
 const away=new T.PerspectiveCamera(1,1,.1,1),blind=new T.WebGLRenderTarget(1,1)

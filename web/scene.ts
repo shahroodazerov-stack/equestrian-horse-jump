@@ -32,7 +32,7 @@ import {pursuit,chaseFrame} from './pursuit'
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {Course} from '../content/courses'
-import {V,clip,mix,withDetail} from './mesh'
+import {V,clip,mix,withDetail,separate} from './mesh'
 import {pair} from './pair'
 import {venue,illumination} from './venue'
 import {waterMirror} from './water-mirror'
@@ -144,7 +144,7 @@ export async function gameView(canvas:HTMLCanvasElement){
      sc.remove(o);sc.add(mesh);streams.push(write)
     }
    }
-   actor=pair(perf&&lightModel?lightModel:model,h,c.mode,perf,c);sc.add(actor.root)
+   actor=pair(perf&&lightModel?lightModel:model,h,c.mode,perf,c);separate(actor.root);sc.add(actor.root)
    land.relay?.track(actor)
    if(cinematic)reflection=waterMirror(sc,land.key,actor.root,actor.rider)
    if(cinematic&&land.relay)land.relay.bind(actor.horse,(model.getObjectByName('Thalia') as T.SkinnedMesh).geometry)

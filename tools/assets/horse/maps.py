@@ -10,6 +10,7 @@ from scipy.ndimage import gaussian_filter
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import body,export
 from body import ease
+import folds
 S=int(sys.argv[3]) if len(sys.argv)>3 else 2048
 os.chdir(sys.argv[1]);out=sys.argv[2]
 d=np.load('body.npz');p,f0,q=d['p'],d['f'],d['q'];d=np.load('atlas.npz');m,tri,uv=d['m'],d['i'],d['uv'];P=p[m]
@@ -103,17 +104,22 @@ dock=ease(.20,.02,np.hypot(x-.33,y-1.62))*ease(.10,.03,abs(z))
 points=np.clip(np.maximum.reduce([dark,.96*muz,lips,.92*eye,rim,.42*top,.9*mane,.8*dock]),0,1)
 belly=ease(.25,-.75,Nl[:,1]+.22*fz)*ease(.9,1.05,y)*ease(2.06,1.82,x)
 flank=np.exp(-((x-.80)/.17)**2-((y-1.19)/.13)**2)*(z<-.08);elbow=np.exp(-((x-1.56)/.09)**2-((y-1.06)/.10)**2)*(z<-.08);groin=ease(-.10,.55,Nl[:,2])*ease(1.25,1.0,y)*ease(.55,.8,y)
-mealy=np.exp(-((x+.35*(1.75-y)-2.60)/.055)**2)*(y<1.95)*(y>1.55)*.55;socket=np.exp(-(((x-2.545)/.055)**2+((y-1.985)/.03)**2))*(z<-.07)*(y>1.8)*.4
+mealy=np.exp(-((x+.35*(1.75-y)-2.60)/.055)**2)*ease(2.03,1.86,y)*ease(1.53,1.58,y)*.55;socket=np.exp(-(((x-2.545)/.055)**2+((y-1.985)/.03)**2))*ease(-.05,-.085,z)*(y>1.8)*.4
 pale=np.clip(np.maximum.reduce([.75*belly,.7*flank,.65*elbow,.8*groin,mealy,socket])*(.85+.35*fb),0,1)*(1-points)
 tone=np.clip(.5+.115*(hair[on])+.10*fb+.05*fz-.10*(1-near),0,1)
 # relief of the strands. Horn and bare skin stay smooth.
 H=np.zeros((S,S),np.float32);H[on]=hair[on];gy,gx=np.gradient(H);Gx,Gy=gx[on],gy[on];sd=side[on];fl=flow[on]
 horn=ease(.104,.092,y-.30*(x-np.where(fore,1.60,.605)));smooth=np.clip(np.maximum.reduce([horn,.75*muz,eye,.9*ear*ease(.8,.4,near)]),0,1)
 amp=.052*(1-smooth);nx=nx*1.12-amp*.35*(Gx*fl[:,0]+Gy*fl[:,1]);ny=ny*1.12-amp*(Gx*sd[:,0]+Gy*sd[:,1])
+# veins, wrinkles and folds stand on top of the sculpt
+k_=p[:,2]<-.004;tr_=cKDTree(p[k_][:,:2]);qz=p[k_][:,2]
+def skin(l):
+    d_,i_=tr_.query(l,k=48);z_=qz[i_];o_=z_<z_.min(1,keepdims=True)+.02;w_=o_*np.exp(-(d_/.004)**2)+1e-9*o_;return gaussian_filter((z_*w_).sum(1)/w_.sum(1),14,mode='nearest')
+e_=.0006;lift=lambda D:(folds.height(X+D*e_,skin)-folds.height(X-D*e_,skin))/(2*e_);nx=nx-lift(Tl);ny=ny-lift(Bl);crease=np.clip(-folds.height(X,skin)/.0012,0,1)
 # growth rings and tubules of the horn
 ring=np.sin((y-.30*(x-np.where(fore,1.60,.605)))*2*np.pi/.0072+2.5*cloud(X,30,8))*horn;nx+=.05*np.gradient(ring)*0+.045*np.cos((y-.30*(x-np.where(fore,1.60,.605)))*2*np.pi/.0072+2.5*cloud(X,30,8))*horn
 L=np.sqrt(nx*nx+ny*ny+1);img=np.zeros((S,S,3));img[...,:2]=.5;img[...,2]=1
-vis=np.clip(sky*1.12,0,1)*(.55+.45*near);img[on]=np.stack([.5+.5*nx/L,.5+.5*ny/L,vis],1)
+vis=np.clip(sky*1.12,0,1)*(.55+.45*near)*(1-.38*crease);img[on]=np.stack([.5+.5*nx/L,.5+.5*ny/L,vis],1)
 # Carry the edge of every chart outwards so that small mips do not bleed.
 from scipy.ndimage import distance_transform_edt
 spread=distance_transform_edt(~on,return_distances=False,return_indices=True)

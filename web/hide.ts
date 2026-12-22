@@ -127,8 +127,9 @@ export function hide(mount:number,low:boolean){
     hideWhite=limb>0.?smoothstep(.004,-.004,R.y-edge)*step(R.y,.5):0.;
     float bridge=smoothstep(1.17,1.21,R.x)*step(1.4,R.y);
     float ragged=.013*cloudB+.022*tone+.010*cloudC+.012*(cloud3(R*vec3(60.,24.,60.))-.5);
-    float star=length(vec2(R.z*1.15+.006,(R.y-1.925)*.62+.25*abs(R.z)))+ragged;
-    hideWhite=max(hideWhite,blaze.x*bridge*smoothstep(.0265,.0175,star+.006*hideFine));
+    // White hairs thin out among the brown along the edge of the star.
+    float star=length(vec2(R.z*1.05+.005+.010*cloudA,(R.y-1.925)*.66+.22*abs(R.z)-.012*cloudA))+ragged*1.25+.030*tone;
+    hideWhite=max(hideWhite,blaze.x*bridge*smoothstep(.0315,.0135,star+.0085*hideFine));
     float width=.010+.016*exp(-900.*(R.y-1.93)*(R.y-1.93))+.006*smoothstep(1.62,1.54,R.y)+.004*sin(R.y*21.);
     hideWhite=max(hideWhite,blaze.y*bridge*smoothstep(.003,-.003,abs(R.z+.004*sin(R.y*17.))-width+ragged)*smoothstep(1.985,1.955,R.y+.4*abs(R.z))*smoothstep(1.475,1.50,R.y));
     hideWhite=max(hideWhite,blaze.z*bridge*smoothstep(.0215,.017,length(vec2(R.z-.006,(R.y-1.555)*.7))+ragged));
@@ -169,6 +170,15 @@ export function hide(mount:number,low:boolean){
      hairN.y+=.34*hideFine*(1.-hideHorn)*(1.-.7*hideBare);
      hairN.xy*=mix(flat_,1.,.6);
     }
+    #if HIDE_RICH==1
+    // The bare skin of the muzzle has a leathery grain with pits for hairs.
+    float close_=hideBare*(1.-smoothstep(.0005,.0014,px));
+    if(close_>.01){
+     vec3 g=R*vec3(620.,560.,620.);float e0=cloud3(g)+.55*cloud3(g*2.3);
+     vec3 d_=vec3(cloud3(g+vec3(.35,0.,0.))+.55*cloud3(g*2.3+vec3(.8,0.,0.)),cloud3(g+vec3(0.,.35,0.))+.55*cloud3(g*2.3+vec3(0.,.8,0.)),cloud3(g+vec3(0.,0.,.35))+.55*cloud3(g*2.3+vec3(0.,0.,.8)))-e0;
+     hairN.x-=close_*.62*dot(d_,normalize(restLay));hairN.y-=close_*.62*dot(d_,vec3(0.,.6,sign(R.z)*.8));
+    }
+    #endif
     normal=normalize(tbn*hairN);
    `).replace('#include <lights_physical_fragment>',`
     #include <lights_physical_fragment>

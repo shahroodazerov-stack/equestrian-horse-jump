@@ -90,7 +90,13 @@ export function bake(r:T.Object3D,vertex=false,cell=0){
  }
  return r
 }
-const plain=weathered(new T.MeshStandardMaterial({vertexColors:true,roughness:.5}),{splash:true})
+const paint=()=>weathered(new T.MeshStandardMaterial({vertexColors:true,roughness:.5}),{splash:true})
+const plain=paint(),carried=paint()
+// Give the pair its own copy of the shared paint, so that whatever is done
+// to the tack for the camera or the light leaves the scenery alone.
+export function separate(root:T.Object3D){
+ root.traverse(o=>{if(o instanceof T.Mesh&&o.material===plain)o.material=carried})
+}
 export function canvasTexture(w:number,h:number,fn:(ctx:CanvasRenderingContext2D)=>void){
  let c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d')!);let t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=compact?1:4;return t
 }

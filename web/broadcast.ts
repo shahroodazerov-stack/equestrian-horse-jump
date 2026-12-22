@@ -216,7 +216,9 @@ const bokehShader=`
   float own=centre.a,limit=widest*.5;
   vec3 sum=centre.rgb;
   float total=1.,nearest=max(0.,-own);
-  float angle=2.399963*mod(floor(gl_FragCoord.x)+2.*floor(gl_FragCoord.y),4.)*.25;
+  // Four turns of the spiral share the work. The tent in the next pass
+  // spans exactly one group of them.
+  float angle=.6*(mod(floor(gl_FragCoord.x),2.)+2.*mod(floor(gl_FragCoord.y),2.));
   for(int i=1;i<TAPS;i++){
    float k=sqrt(float(i)/float(TAPS)),a=float(i)*2.399963+angle;
    float r=k*limit;
@@ -236,9 +238,18 @@ const focusShader=`
  ${unproject}
  ${lensRadius}
  void main(){
-  vec4 c=texture2D(src,at),s=texture2D(soft,at);
+  vec4 c=texture2D(src,at);
+  vec2 q=.5/vec2(textureSize(soft,0));
+  vec4 s=.25*(texture2D(soft,at+q)+texture2D(soft,at-q)+texture2D(soft,at+vec2(q.x,-q.y))+texture2D(soft,at+vec2(-q.x,q.y)));
   float r=circle(distanceAt(at));
   float k=smoothstep(.45,1.7,r>0.?r:max(s.a,-r));
+  // The alpha of a pixel tells how much of it the pair covers. A hair or a
+  // rein thinner than the pixel keeps that share sharp over a soft field.
+  if(k>0.&&c.a>.45&&c.a<.995){
+   vec2 q1=1./vec2(textureSize(src,0));float sharp=9.;
+   for(int i=0;i<9;i++)sharp=min(sharp,abs(circle(distanceAt(at+q1*vec2(float(i%3)-1.,float(i/3)-1.)))));
+   if(sharp<.5)k*=1.-clamp((1.-c.a)*2.,0.,1.);
+  }
   gl_FragColor=vec4(mix(c.rgb,s.rgb,k),c.a);
  }`
 // Points fixed to the ground sweep across the sensor while the camera

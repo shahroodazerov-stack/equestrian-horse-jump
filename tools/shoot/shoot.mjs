@@ -3,7 +3,7 @@
 // Site 10 is the dressage court and 11 the cross-country field. Add
 // eye=ahead,up,side,ahead,up,side,fov for a free camera around the horse,
 // world=x,y,z,x,y,z,fov for a fixed one, or gate=n,ahead,up,side,fov to look
-// at jump n (aim at half its height). near=n,metres rides on to jump n, ring=n takes the nth championship course. LOOK=contrast,colour,exposure.
+// at jump n (aim at half its height). near=n,metres rides on to jump n, ring=n takes the nth championship course, title takes the picture on the home screen. LOOK=contrast,colour,exposure.
 import {chromium} from 'playwright'
 import {mkdirSync,writeFileSync} from 'node:fs'
 const [out='shots',...views]=process.argv.slice(2)
@@ -40,7 +40,7 @@ try{
   let field
   let key='',run=arena
   const rings=[]
-  window.shoot=async({site,tick,cam,night,mount,eye,near,ring})=>{
+  window.shoot=async({site,tick,cam,night,mount,eye,near,ring,title})=>{
    const next=[site,night,mount,ring].join()
    const t0=performance.now()
    if(next!==key){
@@ -53,12 +53,13 @@ try{
    view.resize(1)
    await new Promise(requestAnimationFrame)
    run.seek(tick)
-   const s=run.s
+   let s=run.s
    // Ride on until this many metres are left to a numbered jump.
    if(near){
     const g=run.course.g[near[0]]
     while((g.p[0]-s[1])**2+(g.p[1]-s[2])**2>near[1]**2&&s[0]<16000)run.seek(s[0]+20)
    }
+   if(title){s=s.slice();s.set(new Run(wasm,schooling,0,1).s);s[1]=-12;s[2]=-7;s[3]=window.heading??1.9;eye={v:[2.44,1.81,-2.05,1.161,1.795,-.02,Math.min(37,45*innerHeight/innerWidth)]}}
    if(look?.[2])view.scene.userData.exposure*=look[2]/(view.scene.userData.rated??1),view.scene.userData.rated=look[2]
    view.reset();view.land.clear();run.restoreFooting(view.land.footing.stepAt)
    view.land.board(s[26].toFixed(2),String(run.score),'GRE  124  ELENA VARDIS',run===court?'HALT AT X':'NEXT   '+s[24])
@@ -73,6 +74,7 @@ try{
     const e=eye.v,fx=Math.sin(s[3]),fz=-Math.cos(s[3])
     const at=(d,u,l)=>eye.world?[d,u,l]:[s[1]+fx*d-fz*l,s[33]+u,-s[2]+fz*d+fx*l]
     const lens=new PerspectiveCamera(e[6],innerWidth/innerHeight,.03,1800)
+    if(title)lens.setViewOffset(innerWidth,innerHeight,-innerWidth*.191,0,innerWidth,innerHeight)
     lens.position.set(...at(e[0],e[1],e[2]));lens.lookAt(...at(e[3],e[4],e[5]));lens.updateMatrixWorld()
     const to=at(e[3],e[4],e[5])
     view.photograph(lens,{focus:Math.hypot(...to.map((v,i)=>v-lens.position.toArray()[i])),aperture:e[7]??.02})
@@ -88,6 +90,7 @@ try{
   const o={site:Number(parts[0]),tick:Number(parts[1]),cam:Number(parts[2]||0),night:false,mount:0}
   for(const q of parts.slice(3)){
    if(q==='night')o.night=true
+   else if(q==='title')o.title=true
    else if(q.startsWith('m'))o.mount=Number(q.slice(1))
    else if(q.startsWith('eye='))o.eye={v:q.slice(4).split(',').map(Number)}
    else if(q.startsWith('near='))o.near=q.slice(5).split(',').map(Number)

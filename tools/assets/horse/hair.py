@@ -58,14 +58,39 @@ def button(c,tan,nup,right,size,mat='plaits',only=NECK):
     # hair drawn from both sides of the parting into the knot
     for i in range(12):
         f_=(i+.5)/12*2-1;rt=c+tan*f_*.0265*size-right*rng.uniform(.004,.020);rt=near(rt[None]+nup*.01)[0][0];e=ctr+nup*.006*size+tan*f_*.007-right*.006;m=(rt+e)/2;q_=near(m[None])[0][0];m=q_+unit(m-q_+nup*.002)*.0058;ln=spline([rt,m,e],9);card(ln,.0105*size,tan,.35+.4*rng.random(),.004,rng.random()*.8,rng.random()*.1+.9,mat,free=0.);k=parts[mat][-1];k['uv'][:,1]*=.35;k['w'][:]=w
+def tuck():
+    """The forelock, plaited down the forehead with hair taken in from both sides and rolled under at the end."""
+    x0=np.linspace(1.128,1.226,60);mid=near(np.c_[x0,np.interp(x0,[1.10,1.15,1.20,1.25],[2.084,2.078,2.06,2.02])+.004,0*x0]);path=mid[0]*[1,1,0];nr=unit(mid[1]*[1,1,0]);k=np.linspace(0,1,60);r=np.interp(k,[0,.15,1],[.0062,.0092,.0066]);path=path+nr*(r*.55)[:,None];w=weights(path[30][None],HEAD)[0]
+    braid(path,nr,r,'plaits',w,.55,3.4)
+    for sd in (-1,1):
+        for i in range(15):
+            a=(i+.5)/15;j=int(min(59,8+a*44));e=path[j]+nr[j]*.002;rt=near(np.array([[path[j][0]-.030+.012*a,path[j][1]+.026-.008*a,sd*(.030-.012*a+rng.uniform(-.003,.003))]]))[0][0];m=near(((rt+e)/2)[None]);m=m[0][0]+m[1][0]*.0052;ln=spline([rt,m,e],10);card(ln,.0098,unit(np.array([.7,-.7,0])),.35+.4*rng.random(),.004,rng.random()*.8,rng.random()*.1+.9,'plaits',free=0.);q_=parts['plaits'][-1];q_['uv'][:,1]*=.35;q_['w'][:]=w
+    # the end goes back under itself and is sewn
+    c=path[-1];tn=np.array([0,0,1.]);up=nr[-1];fw=unit(path[-1]-path[-4]);a=np.linspace(0,2*np.pi*1.25,40);R0=np.interp(a,[0,a[-1]],[.0112,.0070]);ctr=c+fw*.008+up*.003;pp=ctr+up*(np.cos(a)*R0)[:,None]+fw*(np.sin(a)*R0)[:,None]+tn*(np.linspace(-.003,.003,40))[:,None];braid(pp,unit(pp-ctr),np.interp(a,[0,a[-1]],[.0062,.0050]),'plaits',w,.5,3.4);ring(ctr+up*.002,tn,.0165,.0014,'thread',None,1.,w,24)
+WHISKERS=[(17,1.425,1.475,.045,(.018,.022,.020),.042,(.35,-.25,.5)),(6,1.400,1.530,.060,(.016,.016,.010),.030,(.3,.1,.6)),
+ (15,1.345,1.442,.030,(.028,.012,.020),.044,(.1,-.9,.25)),(4,1.330,1.500,.055,(.012,.008,.008),.036,(.2,-.4,.7)),
+ (5,1.272,1.800,.130,(.015,.008,.010),.042,(.3,-.4,.8)),(3,1.262,1.884,.125,(.014,.006,.010),.034,(.3,.6,.7))]
+def whiskers():
+    """Feelers on the lips, the chin and round the eye."""
+    eye=np.array([body.EYE['at']])
+    def one(root,n,lean,L,r0,mat='whiskers',droop=.25):
+        d=unit(n+lean);k=np.linspace(0,1,5);ln=root-n*.001+d*(k*L)[:,None]+np.array([0,-1,0])*(k**2*L*droop)[:,None];tube(ln,np.interp(k,[0,1],[r0,r0*.22]),mat,False,3,weights(root[None],None)[0],smooth_=False,shade=1.);q_=parts[mat][-1];q_['c'][:,0]=rng.random();q_['c'][:,3]=np.repeat(np.interp(k,[0,1],[r0,r0*.22]),4)/.0006
+    def sow(n,centre,spread,L,r0,lean,keep=lambda c,n:True):
+        got=0
+        while got<n:
+            c,nn,_=near((np.array(centre)+rng.normal(size=3)*spread)[None]);c,nn=c[0],nn[0]
+            if not keep(c,nn):continue
+            one(c,nn,np.array(lean)+rng.normal(size=3)*.35,L*rng.uniform(.45,1.25),r0*rng.uniform(.8,1.2));got+=1
+    for sd in (-1,1):
+        for (n,x,y,z,sp,L,lean) in WHISKERS:sow(n,(x,y,z*sd),np.array(sp),L,.00026,(lean[0],lean[1],lean[2]*sd))
 def plaits():
     n=17
     for i in range(n):
         s=TOP*(.035+.90*(i+.5)/n);c=crest(s);tan=unit(crest(s+.008)-crest(s-.008));right=np.array([0,0,1.]);nup=unit(np.cross(right,tan));nup*=np.sign(nup[1]);button(c,tan,nup,right,1.12-.14*i/n)
-    GROUP[0]=1;c=near(np.array([[1.205,2.10,.0]]))[0][0];button(c+np.array([.0,.0,0]),np.array([0,0,1.]),unit(np.array([.55,.83,0])),unit(np.array([.83,-.55,0])),1.12,only=HEAD);GROUP[0]=0
-plaits()
-order=['mane','forelock','plaits','thread'];res=collect(order)
-np.savez('hair.npz',p=np.vstack([P]+[res[k]['p'] for k in order]).astype('f'),f=np.vstack([F]+[res[k]['f']+len(P)+sum(len(res[j]['p']) for j in order[:i]) for i,k in enumerate(order) if k in sys.argv[3:]]).astype('i4'),c=np.vstack([np.tile([.52,.40,.33],(len(P),1))]+[np.tile(c,(len(res[k]['p']),1)) for k,c in zip(order,[[.1,.09,.08],[.12,.1,.08],[.12,.1,.09],[.8,.8,.8]])]).astype('f'))
+    GROUP[0]=1;tuck();GROUP[0]=0
+plaits();whiskers()
+order=['mane','forelock','plaits','thread','whiskers'];res=collect(order)
+np.savez('hair.npz',p=np.vstack([P]+[res[k]['p'] for k in order]).astype('f'),f=np.vstack([F]+[res[k]['f']+len(P)+sum(len(res[j]['p']) for j in order[:i]) for i,k in enumerate(order) if k in sys.argv[3:]]).astype('i4'),c=np.vstack([np.tile([.52,.40,.33],(len(P),1))]+[np.tile(c,(len(res[k]['p']),1)) for k,c in zip(order,[[.1,.09,.08],[.12,.1,.08],[.12,.1,.09],[.8,.8,.8],[.05,.05,.05]])]).astype('f'))
 export.pack(out+'/hair.glb',res)
 # ---- strands: tone, cover, height across the fibre
 def strands(W=512,H=512,n=190):
