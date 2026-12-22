@@ -1,0 +1,87 @@
+// Render named broadcast views of the current source at full detail.
+// node tools/shoot/shoot.mjs OUT_DIR "site:tick:cam[:night][:mount]" ...
+// Site 10 is the dressage court and 11 the cross-country field. Add
+// eye=ahead,up,side,ahead,up,side,fov for a free camera around the horse,
+// or world=x,y,z,x,y,z,fov for a fixed one. LOOK=contrast,colour,exposure.
+import {chromium} from 'playwright'
+import {mkdirSync,writeFileSync} from 'node:fs'
+const [out='shots',...views]=process.argv.slice(2)
+mkdirSync(out,{recursive:true})
+const gpu=process.env.GPU==='1',W=Number(process.env.W||1280),H=Number(process.env.H||720)
+const rich=process.env.RICH!=='0'
+const flags=gpu?['--enable-unsafe-webgpu','--use-vulkan=swiftshader','--enable-features=Vulkan','--disable-features=VulkanFromANGLE']:[]
+const browser=await chromium.launch({executablePath:process.env.CHROME||'/opt/pw-browsers/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--use-angle=swiftshader',...flags]})
+try{
+ const p=await browser.newPage({viewport:{width:W,height:H}})
+ p.setDefaultTimeout(600000)
+ p.on('pageerror',e=>console.log('PAGE',e.message))
+ p.on('console',m=>{if(m.type()==='error'||m.type()==='warning')console.log(m.type(),m.text().slice(0,900))})
+ await p.route('**/ride.html*',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><link rel="icon" href="data:,"><body style="margin:0"><canvas></canvas>'}))
+ await p.goto((process.env.BASE||'http://127.0.0.1:5173/')+'ride.html?graphics='+(gpu?'gpu':'gl'))
+ await p.evaluate(async([rich,look])=>{
+  const {gameView}=await import('/web/scene.ts'),{Run}=await import('/web/run.ts')
+  const {visit,tracks}=await import('/content/circuit.ts'),{schooling:source,dressage,xc}=await import('/content/courses.ts')
+  const {PerspectiveCamera}=await import('/tests/film-camera.ts')
+  const {look:grade}=await import('/web/broadcast.ts')
+  if(look){grade.contrast=look[0];grade.colour=look[1]}
+  const schooling=tracks.find(t=>t.id===source.id)
+  const canvas=document.querySelector('canvas'),view=await gameView(canvas)
+  const wasm=await WebAssembly.compile(await (await fetch('/ride.wasm')).arrayBuffer())
+  const rides=await (await fetch('/rounds.json')).json()
+  const data=rides.find(r=>r.id==='balanced')
+  data.c=schooling;data.version=14
+  const arena=new Run(wasm,schooling,0,data.help,0,0,data)
+  const test=rides.find(r=>r.id==='salute')
+  test.c=dressage('test','Halt at X')
+  const court=new Run(wasm,test.c,0,test.help,0,0,test)
+  window.view=view
+  const trace=await (await fetch('/tests/traces/xc.json')).json();trace.c=xc
+  let field
+  let key='',run=arena
+  window.shoot=async({site,tick,cam,night,mount,eye})=>{
+   const next=[site,night,mount].join()
+   const t0=performance.now()
+   if(next!==key){
+    run=site===10?court:site===11?(field??=new Run(wasm,xc,0,trace.help,0,0,trace)):arena
+    // Bypass the software compaction so this matches a real GPU.
+    view.prepare(site===11?xc:site===10?test.c:visit(schooling,site,mount,night||site>=5,night),mount,false,rich,false)
+    key=next
+   }
+   const t1=performance.now()
+   view.resize(1)
+   await new Promise(requestAnimationFrame)
+   run.seek(tick)
+   const s=run.s
+   if(look?.[2])view.scene.userData.exposure*=look[2]/(view.scene.userData.rated??1),view.scene.userData.rated=look[2]
+   view.reset();view.land.clear();run.restoreFooting(view.land.footing.stepAt)
+   view.land.board(s[26].toFixed(2),String(run.score),'GRE  124  ELENA VARDIS',run===court?'HALT AT X':'NEXT   '+s[24])
+   const go=()=>view.draw(s,1/120,s[0]/120,cam,false,6.1,47,0,0,run.landingAt(s),false,false,run.prepared,run.leanAt(s),run.lookAt(),run.rec.version,run.travelAt(),run.shoesAt())
+   go()
+   if(eye){
+    const e=eye.v,fx=Math.sin(s[3]),fz=-Math.cos(s[3])
+    const at=(d,u,l)=>eye.world?[d,u,l]:[s[1]+fx*d-fz*l,s[33]+u,-s[2]+fz*d+fx*l]
+    const lens=new PerspectiveCamera(e[6],innerWidth/innerHeight,.03,1800)
+    lens.position.set(...at(e[0],e[1],e[2]));lens.lookAt(...at(e[3],e[4],e[5]));lens.updateMatrixWorld()
+    const to=at(e[3],e[4],e[5])
+    view.photograph(lens,{focus:Math.hypot(...to.map((v,i)=>v-lens.position.toArray()[i])),aperture:e[7]??.02})
+   }
+   const png=canvas.toDataURL('image/png').split(',')[1]
+   const info=view.r.info.render
+   return {png,prep:Math.round(t1-t0),ms:Math.round(performance.now()-t1),calls:info.drawCalls??info.calls,tris:info.triangles,horse:[s[1],s[33],-s[2],s[3]]}
+  }
+ },[rich,process.env.LOOK?.split(',').map(Number)])
+ for(const v of views){
+  const [name,...opts]=v.includes('@')?v.split('@'):[v.replaceAll(':','-').replaceAll('=','').replaceAll(',','_'),v]
+  const parts=opts.join('@').split(':')
+  const o={site:Number(parts[0]),tick:Number(parts[1]),cam:Number(parts[2]||0),night:false,mount:0}
+  for(const q of parts.slice(3)){
+   if(q==='night')o.night=true
+   else if(q.startsWith('m'))o.mount=Number(q.slice(1))
+   else if(q.startsWith('eye='))o.eye={v:q.slice(4).split(',').map(Number)}
+   else if(q.startsWith('world='))o.eye={world:true,v:q.slice(6).split(',').map(Number)}
+  }
+  const {png,...info}=await p.evaluate(o=>window.shoot(o),o)
+  writeFileSync(out+'/'+name+'.png',Buffer.from(png,'base64'))
+  console.log(name,JSON.stringify(info))
+ }
+}finally{await browser.close()}

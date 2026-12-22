@@ -1,0 +1,82 @@
+// One sun, two shadow maps. The first follows the horse at close range.
+// The second covers the whole arena once, so grandstands, trees, masts
+// and distant fences all throw a real shadow across the footing.
+import * as T from 'three'
+
+let patched=false
+export function shareSun(){
+ if(patched)return
+ patched=true
+ const chunk=T.ShaderChunk.lights_fragment_begin
+ const at=chunk.lastIndexOf('RE_Direct( directLight'),end=chunk.indexOf(';',at)+1
+ const loop=chunk.indexOf('directionalLight = directionalLights[ i ]')
+ if(loop<0||at<loop)throw Error('Unexpected directional lighting')
+ T.ShaderChunk.lights_fragment_begin=chunk.slice(0,at)+`
+  #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 1
+   #if UNROLLED_LOOP_INDEX == 0
+   if(receiveShadow&&directionalLights[ 1 ].color.g==0.)directLight.color*=getShadow(directionalShadowMap[ 1 ],directionalLightShadows[ 1 ].shadowMapSize,directionalLightShadows[ 1 ].shadowIntensity,directionalLightShadows[ 1 ].shadowBias,directionalLightShadows[ 1 ].shadowRadius,vDirectionalShadowCoord[ 1 ]);
+   #endif
+  #endif
+ `+chunk.slice(at,end)+chunk.slice(end)
+}
+
+const away=new T.PerspectiveCamera(1,1,.1,1),blind=new T.WebGLRenderTarget(1,1)
+away.position.set(0,6000,0);away.lookAt(0,7000,1);away.updateMatrixWorld()
+export type Distant=ReturnType<typeof distantSun>
+export function distantSun(sc:T.Scene,axis:T.Vector3,size:number,reach:{x:number,z:number,mid:number,moving:boolean}){
+ const light=new T.DirectionalLight(0xffffff,0),sun=axis.clone().normalize()
+ light.name='Distant shadow';light.castShadow=true
+ light.shadow.mapSize.setScalar(size)
+ light.shadow.autoUpdate=false
+ light.shadow.normalBias=.03;light.shadow.bias=-.0002
+ const camera=light.shadow.camera
+ // Fit the box to the arena as seen from the sun.
+ const right=new T.Vector3().crossVectors(light.up,sun).normalize(),up=new T.Vector3().crossVectors(sun,right)
+ let across=0,along=0
+ for(const x of [-reach.x,reach.x])for(const z of [-reach.z,reach.z]){
+  const p=new T.Vector3(x,0,z)
+  across=Math.max(across,Math.abs(p.dot(right)));along=Math.max(along,Math.abs(p.dot(up)))
+ }
+ Object.assign(camera,{left:-across,right:across,top:along,bottom:-along,near:1,far:460})
+ camera.updateProjectionMatrix()
+ sc.add(light,light.target)
+ let cx=NaN,cz=NaN
+ const centre=(x:number,z:number)=>{
+  cx=x;cz=z
+  light.target.position.set(x,0,z)
+  light.position.copy(light.target.position).addScaledVector(sun,230)
+  light.updateMatrixWorld();light.target.updateMatrixWorld()
+  light.shadow.needsUpdate=true
+ }
+ centre(0,reach.mid)
+ const casts=(o:T.Object3D)=>{
+  if(!(o instanceof T.Mesh)||o.userData.noShadow)return false
+  const m=o.material as T.Material
+  if(o.userData.castFar)return true
+  return !(m.transparent&&!m.alphaTest)&&m.depthWrite!==false&&!o.userData.groundGrid&&!(m instanceof T.ShaderMaterial)
+ }
+ return {light,stale(){light.shadow.needsUpdate=true},
+  // Draw everything that stands still. The pair has the closer map.
+  render(r:T.WebGLRenderer,moving:T.Object3D[],x=0,z=0){
+   if(reach.moving&&!(Math.hypot(x-cx,z-cz)<reach.x*.3))centre(x,z)
+   if(!light.shadow.needsUpdate)return
+   const changed:[T.Object3D,boolean][]=[],seen=moving.map(o=>o.visible)
+   const hidden:T.Object3D[]=[]
+   for(const o of moving)o.visible=false
+   sc.traverse(o=>{
+    if(o.userData.horizon&&o.visible){o.visible=false;hidden.push(o)}
+    if(o instanceof T.Mesh){const v=casts(o);if(v!==o.castShadow){changed.push([o,o.castShadow]);o.castShadow=v}}
+   })
+   sc.updateMatrixWorld()
+   // Shadow maps are filled during a frame. Aim at empty sky so that
+   // this one submits nothing else.
+   const back=r.getRenderTarget()
+   try{r.setRenderTarget(blind);r.render(sc,away)}
+   finally{
+    r.setRenderTarget(back)
+    for(const [o,v] of changed)o.castShadow=v
+    for(const o of hidden)o.visible=true
+    moving.forEach((o,i)=>o.visible=seen[i])
+   }
+  }}
+}

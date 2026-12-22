@@ -1,0 +1,50 @@
+// Outdoor venues are lit by two things only: a sun that casts shadows
+// and the photographed sky. Both are measured in the same units, so the
+// ratio between a sunlit and a shaded flank matches a real afternoon.
+import * as T from 'three'
+import type {Course} from '../content/courses'
+import {plate,rigFor,skyProbe,diffuseProbe,horizonColour,standLine,shareDiffuse,type Plate,type Rig} from './photo-sky'
+import {illumination} from './venue'
+import {distantSun,shareSun} from './sun-shadow'
+import {stops} from '../content/circuit'
+
+export type Photo={plate:Plate,rig:Rig}
+export function photographed(c:Course):Photo|undefined{
+ if(stops[c.circuit?.site??0].scene==='hall')return
+ const p=plate(c,illumination(c).sun)
+ return p&&{plate:p,rig:rigFor(c)}
+}
+const turf:[number,number,number]=[.075,.105,.032],sand:[number,number,number]=[.40,.325,.235],dry:[number,number,number]=[.15,.135,.065]
+
+export function lightVenue(sc:T.Scene,c:Course,{plate:p,rig}:Photo,low:boolean,rich:boolean){
+ shareDiffuse();shareSun()
+ const axis=illumination(c).sun.clone().normalize()
+ const floor=c.mode===2?dry:c.mode===1||c.circuit?.sand?sand:turf
+ const total=rig.sun*axis.y+rig.sky
+ const surround=skyProbe(p,rig,axis,{ground:floor,total,stands:standLine(c)})
+ sc.environment=surround;sc.environmentIntensity=1
+ sc.add(diffuseProbe(surround,1))
+ const sun=new T.DirectionalLight(new T.Color(...rig.tint),rig.sun)
+ sc.add(sun,sun.target)
+ const xc=c.mode===2,dress=c.mode===1
+ const distant=distantSun(sc,axis,low?1536:rich?4096:2048,xc?{x:85,z:85,mid:0,moving:true}:dress?{x:42,z:62,mid:-30,moving:false}:{x:74,z:88,mid:0,moving:false})
+ if(rig.sun<1.2)distant.light.shadow.radius=3
+ const air=horizonColour(p,rig.sky)
+ sc.userData.exposure=rig.exposure
+ // Mean radiance of open sky, used to rate the light in crevices.
+ sc.userData.ambient=rig.sky/Math.PI
+ // Unlit scenery stores its colour under a white of one.
+ sc.userData.white=total/Math.PI
+ return {sun,distant,fog:new T.FogExp2(air,rig.haze)}
+}
+export function exposeUnlit(sc:T.Scene){
+ const white=sc.userData.white as number|undefined
+ if(!white)return
+ const seen=new Set<T.Material>()
+ sc.traverse(o=>{
+  if(!(o instanceof T.Mesh||o instanceof T.Sprite))return
+  const m=o.material as T.Material
+  if(seen.has(m)||m.userData.emitter||!(m instanceof T.MeshBasicMaterial||m instanceof T.SpriteMaterial))return
+  seen.add(m);m.color.multiplyScalar(white)
+ })
+}

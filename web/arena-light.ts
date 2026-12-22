@@ -4,7 +4,7 @@ import {palaceLight} from './glass-roof'
 import {stops} from '../content/circuit'
 import {clip} from './mesh'
 import {spill} from './floodlights'
-import {daylightAxis,mastShade} from './mast'
+import {castsLight,daylightAxis,mastShade} from './mast'
 
 // East stand in Athens, in metres. The fascia runs along world Z.
 // The sloping roof continues behind it beyond the playing surface.
@@ -26,10 +26,11 @@ export const pavilionShadow=projectPavilion()
 // entrance at positive z. Athens, Aachen and Paris share each roof projection on
 // both the footing and the moving pair. Other venues keep vertex light.
 export function projectedRoof(site:number){
- return site===0||site===1||site===5
+ return !castsLight()&&(site===0||site===1||site===5)
 }
 
 export function arenaLight(site:number,night:boolean){
+ if(castsLight())return ()=>1
  const scene=stops[site].scene
  const {abs,cos,sin}=Math
  const edge=(x:number)=>{const k=clip(x);return k*k*(3-2*k)}
@@ -75,7 +76,7 @@ export function westLane(){
 // Project each seated spectator toward the sun in stand coordinates.
 // Use a soft edge so seat backs and heads straddling the lip stay coherent.
 export function seatLight(style:string,side:number,x:number,row:number,sun:{x:number,y:number,z:number},night:boolean){
- if(night)return 1
+ if(night||castsLight())return 1
  const long=side%2===1,press=style==='athens'&&side===3
  const roof=press?16.63:long&&style==='cable'?eave(x):long&&style==='iron'?14.1:0
  if(!roof)return 1

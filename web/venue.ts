@@ -1,4 +1,6 @@
 import {fineDust} from './grit'
+import {castLight} from './mast'
+import {photographed,lightVenue} from './daylit'
 import {fieldPrints} from './field-print'
 import {blooms} from './annuals'
 import {roadside} from './wildflowers'
@@ -162,7 +164,7 @@ export function illumination(c:Course){
   fill:c.night?0xb4d0fc:late?0xd6deff:0xe0eeff,
   fog:c.night?0x1b2538:late?0xf4ceaf:0xdde4e5}
 }
-function landscape(sc:T.Scene,c:Course,performanceMode:boolean){
+function landscape(sc:T.Scene,c:Course,performanceMode:boolean,photo:ReturnType<typeof photographed>){
  const irradiance=arenaLight(c.circuit?.site??0,c.night)
  // The projected sunlight pass uses the full cover texture per pixel.
  // Leave vertex colour for surface variation, including the shoe inserts.
@@ -235,11 +237,11 @@ function landscape(sc:T.Scene,c:Course,performanceMode:boolean){
  // Atmosphere is fixed to the camera horizontally. Ridges are independently shaded strips.
  const sky=group(sc)
  const night=c.night,light=illumination(c),axis=light.sun.clone().normalize()
- atmosphere(sky,c.circuit?.site??0,night,light,performanceMode)
+ atmosphere(sky,c.circuit?.site??0,night,light,performanceMode,photo)
  // Continue the field haze up the three hills behind the new tree line.
  // Keep the solar disc and the cloud layer clear of terrain fog.
  if(xc)for(const part of sky.children)if(part instanceof T.Mesh&&(part.name.startsWith('Distant ridge ')||part.name==='Lower mountain woodland'))part.material.fog=true
- if(!night&&!light.soft){
+ if(!photo&&!night&&!light.soft){
   const haze=canvasTexture(256,256,ctx=>{
    const glow=ctx.createRadialGradient(128,128,0,128,128,128)
    for(const [q,col] of [[0,'#ffffff'],[.048,'#fffce3'],[.061,'#ffeed497'],[.22,'#ffe6bf54'],[1,'#ffbb8200']] as const)glow.addColorStop(q,col)
@@ -850,8 +852,10 @@ function inGate(sc:T.Scene,c:Course,low:boolean){
  }
 }
 export function venue(sc:T.Scene,c:Course,performanceMode=false,cinematic=false){
+ const photo=photographed(c),lit=!!photo&&!c.night
+ castLight(lit)
  const enter=c.mode===0||c.mode===3?inGate(sc,c,performanceMode):()=>{}
- const {sky,updateGround,attend,grove,court}=landscape(sc,c,performanceMode),arena=c.mode===2?undefined:stands(sc,c,performanceMode,cinematic),board=arena?.board??(()=>{})
+ const {sky,updateGround,attend,grove,court}=landscape(sc,c,performanceMode,photo),arena=c.mode===2?undefined:stands(sc,c,performanceMode,cinematic),board=arena?.board??(()=>{})
  if(c.mode===1)rectangle(sc,performanceMode)
  const border=c.mode===0||c.mode===3?borders(sc,c,performanceMode):undefined
  const flowers=c.mode===2?blooms(performanceMode):undefined
@@ -866,22 +870,23 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false,cinematic=false)
  if(c.mode===1)for(const root of sc.children)if(root.userData.gallerySeats||root.userData.courtCaster)
   root.traverse(o=>{if(o instanceof T.Mesh)o.castShadow=false})
  const grass=border||c.mode===1?ringSoil(sc,c,performanceMode,light.sun):undefined
+ const measured=lit&&photo?lightVenue(sc,c,photo,performanceMode,cinematic):undefined
  // Separate hard summer sun from cooler diffuse light. Limit the
  // adjustment to the three open-air midday rings.
  const noon=(c.mode===0||c.mode===3)&&!c.night&&['athens','cable','harbour'].includes(stops[c.circuit?.site??0].scene)
  const indoor=stops[c.circuit?.site??0].scene==='hall'
- const main=new T.DirectionalLight(indoor?0xf5f6ff:noon?0xfff0d8:light.key,indoor?1.09:c.night?2.42:light.soft?1.68:light.late?3.46:noon?4.04:2.88)
- sc.add(main,main.target,new T.HemisphereLight(noon?0xb9d9ff:light.fill,court?0xffdfbe:0xd4c7a6,indoor?1.35:c.night?1.21:light.soft?2.05:noon?1.22:1.47))
+ const main=measured?.sun??new T.DirectionalLight(indoor?0xf5f6ff:noon?0xfff0d8:light.key,indoor?1.09:c.night?2.42:light.soft?1.68:light.late?3.46:noon?4.04:2.88)
+ if(!measured)sc.add(main,main.target,new T.HemisphereLight(noon?0xb9d9ff:light.fill,court?0xffdfbe:0xd4c7a6,indoor?1.35:c.night?1.21:light.soft?2.05:noon?1.22:1.47))
  const rim=new T.DirectionalLight(indoor?0xffefdb:c.night?0xfff2cf:0xfff4d6,indoor?1.04:c.night?1.61:noon?.34:.7)
- if(indoor){
+ if(measured){/* The photograph supplies all of the fill. */}
+ else if(indoor){
   rim.position.copy(bridgeFill())
   const side=new T.DirectionalLight(0xe5f0ff,1.31)
   side.position.copy(bridgeRim())
   sc.add(side)
  }else if(c.night)rim.position.copy(bankAxis(-1,1))
  else rim.position.set(-light.sun.x,7,-light.sun.z*.46)
- sc.add(rim)
- fieldLight(sc,c,light.sun)
+ if(!measured){sc.add(rim);fieldLight(sc,c,light.sun)}
  if(c.mode===2&&sc.environment instanceof T.DataTexture){
   const daylight=sc.environment
   obs.forEach(({ford},i)=>{
@@ -891,8 +896,8 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false,cinematic=false)
    ford.addEventListener('dispose',()=>reflected.dispose())
   })
  }
- sc.fog=new T.FogExp2(c.mode===2?0xb4cade:noon?0xc1d4e6:light.fog,c.night?.0042:light.late?.00235:noon?.00271:.00185)
- main.castShadow=true;main.shadow.mapSize.setScalar(performanceMode?512:1536);Object.assign(main.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:.5,far:98})
+ sc.fog=measured?.fog??new T.FogExp2(c.mode===2?0xb4cade:noon?0xc1d4e6:light.fog,c.night?.0042:light.late?.00235:noon?.00271:.00185)
+ main.castShadow=true;main.shadow.mapSize.setScalar(performanceMode?512:cinematic?2048:1536);Object.assign(main.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:.5,far:98})
  const sun=followSun(main,c.mode===1?21:31,light.sun)
  if(indoor)main.shadow.intensity=.71
  main.shadow.normalBias=.012;main.shadow.bias=-.00019
@@ -966,7 +971,7 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false,cinematic=false)
   const focal=.5*height*camera.projectionMatrix.elements[5]
   for(const o of obs)o.range?.(camera.position.distanceTo(o.local.position),focal)
  }
- return {key:main,indirect:arena?.indirect,border,selectSockets,crossed,load,board,relay:arena?.relay,guide,court,turfLayer,footing,clear:()=>{load(0);footing?.clear();guide?.();impacts=[];mist?.clear();fragments.count=0;waves?.clear();pools.forEach(p=>p.clear())},step:(x:number,v:number,dir:number,tick:number,limb:number,speed=3.3,mark?:Impression)=>{
+ return {distant:measured?.distant,key:main,indirect:arena?.indirect,border,selectSockets,crossed,load,board,relay:arena?.relay,guide,court,turfLayer,footing,clear:()=>{load(0);footing?.clear();guide?.();impacts=[];mist?.clear();fragments.count=0;waves?.clear();pools.forEach(p=>p.clear())},step:(x:number,v:number,dir:number,tick:number,limb:number,speed=3.3,mark?:Impression)=>{
   if(wet(c,x,v)){
    mist?.strike(x,field(c,x,-v)+.068,-v,dir,tick,limb,speed)
    waves?.add(x,-v,dir,tick);pools.forEach(p=>p.add(x,v,tick));return

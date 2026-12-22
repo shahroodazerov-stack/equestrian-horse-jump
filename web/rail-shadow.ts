@@ -1,6 +1,7 @@
 import {stops} from '../content/circuit'
 import {enclosure} from './perimeter'
 import {arenaLight} from './arena-light'
+import {castsLight} from './mast'
 import type {Course} from '../content/courses'
 import type {Vector3} from 'three'
 
@@ -10,7 +11,7 @@ import type {Vector3} from 'three'
 export function railShade(ctx:CanvasRenderingContext2D,c:Course,sun:Vector3){
  const site=c.circuit?.site??0
  const room=stops[site].scene
- if(c.night||room==='hall'||sun.y<=0)return
+ if(castsLight()||c.night||room==='hall'||sun.y<=0)return
  const light=arenaLight(site,false)
  const dx=-sun.x/sun.y,dz=-sun.z/sun.y
  ctx.save()

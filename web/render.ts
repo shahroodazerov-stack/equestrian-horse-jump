@@ -5,7 +5,7 @@ export async function renderer(canvas:HTMLCanvasElement){
  let gpuFailed=false
  const mode=new URLSearchParams(location.search).get('graphics')
  // Check the adapter before committing the canvas. The classical GL renderer is the compatibility path.
- if(mode!=='gl'&&navigator.gpu){
+ if(mode==='gpu'&&navigator.gpu){
   try{
    const adapter=await navigator.gpu.requestAdapter({powerPreference:'high-performance'})
    if(adapter&&(!adapter.info?.isFallbackAdapter||mode==='gpu')){

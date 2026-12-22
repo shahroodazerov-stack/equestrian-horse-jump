@@ -1,0 +1,213 @@
+// Photographed skies and the light they supply. Each plate holds the
+// upper hemisphere of a high dynamic range panorama, turned so the sun
+// sits in the first column. The solar disc has been removed from the
+// plate because the scene has its own shadowed sun. A plate delivers
+// unit irradiance on level ground, so one number sets the skylight.
+import * as T from 'three'
+import type {Course} from '../content/courses'
+import {stops} from '../content/circuit'
+import {clip} from './mesh'
+
+const {PI,sin,cos,atan2,sqrt}=Math
+export const plateWidth=4096,plateHeight=1024
+// Elevation of the sun in each source photograph, in degrees.
+const photographed:Record<number,number>={0:53.1,1:47.9,2:28.3,3:23.1,4:12.9,5:43,6:42.9,7:12.2,9:16.3,10:37.9,11:36,12:47.9}
+
+// Irradiance of the sun on a surface facing it, colour of that light,
+// irradiance of the sky on level ground and the exposure of the camera.
+// Clear skies keep the measured ratio of about five to one.
+export type Rig={sun:number,tint:[number,number,number],sky:number,exposure:number,haze:number,disc:boolean}
+const noon=[1.05,1,.9] as [number,number,number]
+const rigs:Record<number,Rig>={
+ 0:{sun:5.4,tint:[1.06,1,.89],sky:1.02,exposure:1.37,haze:.0021,disc:true},
+ 1:{sun:5.1,tint:noon,sky:1.2,exposure:1.33,haze:.0021,disc:true},
+ 2:{sun:5,tint:[1.12,1,.76],sky:.86,exposure:1.63,haze:.0019,disc:true},
+ 3:{sun:.72,tint:[1.02,1,.97],sky:3,exposure:1.70,haze:.0032,disc:false},
+ 4:{sun:4.7,tint:[1.22,1,.62],sky:.86,exposure:1.82,haze:.0027,disc:true},
+ 5:{sun:3.9,tint:[1.04,1,.92],sky:1.3,exposure:1.41,haze:.0019,disc:false},
+ 6:{sun:5.4,tint:[1.06,1,.88],sky:1.05,exposure:1.19,haze:.0021,disc:true},
+ 7:{sun:0,tint:noon,sky:.2,exposure:1.41,haze:.0036,disc:false},
+ 8:{sun:0,tint:noon,sky:.1,exposure:1.41,haze:.0019,disc:false},
+ 9:{sun:4.5,tint:[1.16,1,.72],sky:.98,exposure:1.41,haze:.0025,disc:true},
+ 10:{sun:5,tint:[1.08,1,.84],sky:1.1,exposure:1.19,haze:.0023,disc:true},
+ 11:{sun:0,tint:noon,sky:.018,exposure:1.41,haze:.0042,disc:false},
+ 12:{sun:5.3,tint:noon,sky:1.12,exposure:1.37,haze:.0019,disc:true}
+}
+export function plateFor(c:Course){
+ const site=c.circuit?.site??0
+ return c.mode===2?12:c.mode===1?10:site===0&&c.night?11:site
+}
+export function rigFor(c:Course){return rigs[plateFor(c)]}
+
+const plates=new Map<number,HTMLImageElement>()
+let pending:Promise<void>|undefined
+export function loadPlates(){
+ if(typeof Image==='undefined')return Promise.resolve()
+ return pending??=Promise.all(Object.keys(photographed).map(id=>new Promise<void>(done=>{
+  const img=new Image()
+  img.onload=()=>{if(img.naturalWidth===plateWidth&&img.naturalHeight===plateHeight)plates.set(+id,img);done()}
+  img.onerror=()=>done()
+  img.src='./sky/'+id+'.webp'
+ }))).then(()=>{})
+}
+
+// Slide the clouds vertically so the bright part of the sky surrounds
+// the sun of this venue. Schlick's bias keeps the horizon and the
+// zenith fixed with a continuous slope between them.
+function elevationBias(id:number,sun:T.Vector3){
+ const a=Math.asin(clip(sun.clone().normalize().y,.02,.999))/(PI/2),b=(photographed[id]??45)/90
+ return (a/b-1)/(1-a)
+}
+
+export type Plate={id:number,image:HTMLImageElement,azimuth:number,bias:number}
+export function plate(c:Course,sun:T.Vector3):Plate|undefined{
+ const id=plateFor(c),image=plates.get(id)
+ if(!image)return
+ return {id,image,azimuth:atan2(sun.z,sun.x),bias:elevationBias(id,sun)}
+}
+
+let sampler:{id:number,data:Uint8ClampedArray,width:number,height:number}|undefined
+const linear=Float32Array.from({length:256},(_,i)=>{const x=Math.min(.9975,(i/255)**2.2);return x/(1-x)})
+function pixels(p:Plate){
+ if(sampler?.id===p.id)return sampler
+ const canvas=document.createElement('canvas'),width=canvas.width=512,height=canvas.height=128
+ const ctx=canvas.getContext('2d',{willReadFrequently:true})!
+ ctx.imageSmoothingQuality='high';ctx.drawImage(p.image,0,0,width,height)
+ return sampler={id:p.id,data:ctx.getImageData(0,0,width,height).data,width,height}
+}
+// Radiance of the plate along a world direction, before the sky gain.
+export function radiance(p:Plate,x:number,y:number,z:number,out:number[]){
+ const s=pixels(p)
+ const t=clip(Math.asin(clip(y,-1,1))/(PI/2),0,1),e=t/(p.bias*(1-t)+1)
+ const u=((atan2(z,x)-p.azimuth)/(2*PI)%1+1)%1
+ const i=Math.min(s.width-1,Math.floor(u*s.width)),j=Math.min(s.height-1,Math.floor((1-e)*s.height))
+ const k=4*(j*s.width+i)
+ out[0]=linear[s.data[k]];out[1]=linear[s.data[k+1]];out[2]=linear[s.data[k+2]]
+ return out
+}
+// Mean colour of the air a few degrees above the horizon.
+export function horizonColour(p:Plate,gain:number){
+ const c=[0,0,0],sum=new T.Color(0,0,0)
+ for(let j=0;j<6;j++)for(let i=0;i<48;i++){
+  const a=i/48*2*PI,y=.012+.018*j,r=sqrt(1-y*y)
+  radiance(p,r*cos(a),y,r*sin(a),c)
+  sum.r+=c[0];sum.g+=c[1];sum.b+=c[2]
+ }
+ return sum.multiplyScalar(gain/288)
+}
+
+export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
+ const map=new T.Texture(p.image)
+ map.colorSpace=T.NoColorSpace;map.wrapS=T.RepeatWrapping;map.wrapT=T.ClampToEdgeWrapping
+ map.minFilter=T.LinearFilter;map.magFilter=T.LinearFilter;map.generateMipmaps=false;map.needsUpdate=true
+ const mat=new T.ShaderMaterial({
+  side:T.BackSide,depthWrite:false,fog:false,
+  uniforms:{plate:{value:map},azimuth:{value:p.azimuth},bias:{value:p.bias},gain:{value:rig.sky*1.25},
+   sun:{value:sun.clone().normalize()},disc:{value:rig.disc?rig.sun:0},tint:{value:new T.Vector3(...rig.tint)}},
+  vertexShader:`varying vec3 ray;
+   void main(){ray=mat3(modelMatrix)*position;vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position=p.xyww;gl_Position.z*=.99999;}`,
+  fragmentShader:`varying vec3 ray;uniform sampler2D plate;uniform float azimuth,bias,gain,disc;uniform vec3 sun,tint;
+   vec3 decode(vec3 x){x=min(pow(x,vec3(2.2)),.9975);return x/(1.-x);}
+   void main(){
+    vec3 d=normalize(ray);
+    float t=clamp(asin(clamp(d.y,0.,1.))/1.5707963,0.,1.);
+    float e=t/(bias*(1.-t)+1.);
+    float u=fract((atan(d.z,d.x)-azimuth)/6.2831853);
+    vec3 c=decode(texture2D(plate,vec2(u,max(.0008,e))).rgb)*gain;
+    if(disc>0.){
+     // The sun covers half a degree. Limit it well above white so the
+     // camera optics can spread it without a single pixel dominating.
+     float a=acos(clamp(dot(d,sun),-1.,1.))*57.29578;
+     c+=tint*disc*(9.*smoothstep(.42,.2,a)+.16*exp(-a*a/3.4)+.05*exp(-a/3.2));
+    }
+    gl_FragColor=vec4(c,1.);
+    #include <colorspace_fragment>
+   }`
+ })
+ mat.name='Photographed sky'
+ mat.addEventListener('dispose',()=>map.dispose())
+ return mat
+}
+
+export type Surround={ground:[number,number,number],total:number,stands?:(x:number,z:number)=>number,crowd?:[number,number,number]}
+// An environment as seen from the riding line: the photographed sky,
+// a band of stands along the horizon, and footing lit by sun and sky.
+export function skyProbe(p:Plate,rig:Rig,sun:T.Vector3,s:Surround){
+ const width=256,height=128,out=new Float32Array(4*width*height),c=[0,0,0]
+ const axis=sun.clone().normalize(),lit=s.total/PI
+ for(let j=0;j<height;j++){
+  const el=((j+.5)/height-.5)*PI,y=sin(el),r=cos(el)
+  for(let i=0;i<width;i++){
+   const a=((i+.5)/width-.5)*2*PI,x=r*cos(a),z=r*sin(a),k=4*(j*width+i)
+   if(y<0){
+    // Contact with the horse darkens the patch directly underneath.
+    const open=.62+.38*Math.min(1,r*1.3)
+    for(let q=0;q<3;q++)c[q]=s.ground[q]*lit*open
+   }else if(s.stands&&el<s.stands(cos(a),sin(a))){
+    // Seats that face the sun reflect more of it.
+    const face=.34+.66*clip(.5+.62*(-axis.x*cos(a)-axis.z*sin(a)))
+    const rows=.86+.14*sin(el*210+3*sin(a*23))
+    for(let q=0;q<3;q++)c[q]=(s.crowd??[.17,.15,.14])[q]*lit*face*rows
+   }else{
+    radiance(p,x,y,z,c)
+    for(let q=0;q<3;q++)c[q]*=rig.sky
+   }
+   out[k]=c[0];out[k+1]=c[1];out[k+2]=c[2];out[k+3]=1
+  }
+ }
+ return equirect(out,width,height,'Photographed surround')
+}
+export function equirect(data:Float32Array,width:number,height:number,name:string){
+ const half=new Uint16Array(data.length)
+ for(let i=0;i<data.length;i++)half[i]=T.DataUtils.toHalfFloat(Math.min(data[i],60000))
+ const tex=new T.DataTexture(half,width,height,T.RGBAFormat,T.HalfFloatType)
+ tex.mapping=T.EquirectangularReflectionMapping;tex.minFilter=tex.magFilter=T.LinearFilter
+ tex.colorSpace=T.LinearSRGBColorSpace;tex.name=name;tex.needsUpdate=true
+ return tex
+}
+
+// Nine spherical harmonics carry the diffuse part of an environment to
+// every lit material, including those without an environment lookup.
+export function diffuseProbe(tex:T.DataTexture,intensity:number,turn=0){
+ const {data,width,height}=tex.image as {data:Uint16Array|Float32Array,width:number,height:number}
+ const read=data instanceof Uint16Array?T.DataUtils.fromHalfFloat:(v:number)=>v
+ const sh=new T.SphericalHarmonics3(),b=new Array(9).fill(0),d=new T.Vector3(),colour=new T.Vector3()
+ const step=Math.max(1,Math.floor(width/128))
+ let total=0
+ for(let j=0;j<height;j+=step){
+  const el=((j+.5*step)/height-.5)*PI,y=sin(el),r=cos(el)
+  for(let i=0;i<width;i+=step){
+   const a=((i+.5*step)/width-.5)*2*PI-turn,k=4*(j*width+i)
+   d.set(r*cos(a),y,r*sin(a));total+=r
+   colour.set(read(data[k]),read(data[k+1]),read(data[k+2]))
+   T.SphericalHarmonics3.getBasisAt(d,b as unknown as number[])
+   for(let q=0;q<9;q++)sh.coefficients[q].addScaledVector(colour,b[q]*r)
+  }
+ }
+ for(const v of sh.coefficients)v.multiplyScalar(4*PI/total)
+ const probe=new T.LightProbe(sh,intensity);probe.name='Diffuse surround'
+ return probe
+}
+
+// Height of the stands above the eye, as an elevation, around the ring.
+export function standLine(c:Course){
+ if(c.mode===2)return undefined
+ const dress=c.mode===1,scene=stops[c.circuit?.site??0].scene
+ const roof=['cable','athens','crescent'].includes(scene)
+ return (x:number,z:number)=>{
+  const long=Math.abs(x)*(dress?46:66)>Math.abs(z)*(dress?24:51)
+  const distance=long?(dress?24:51)/Math.abs(x):(dress?46:66)/Math.abs(z)
+  const height=dress?4.6:long?(x<0&&roof?14:9.5):4.4
+  return atan2(height,distance)
+ }
+}
+let shared=false
+// Standard materials would add the diffuse environment again on top of
+// the harmonics. Keep their specular lookup and drop the second copy.
+export function shareDiffuse(){
+ if(shared)return
+ shared=true
+ const chunk=T.ShaderChunk.lights_fragment_maps,line='iblIrradiance += getIBLIrradiance( geometryNormal );'
+ if(!chunk.includes(line))throw Error('Unexpected lighting shader')
+ T.ShaderChunk.lights_fragment_maps=chunk.replace(line,'')
+}

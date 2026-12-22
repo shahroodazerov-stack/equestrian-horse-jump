@@ -1,7 +1,7 @@
 import {foothills} from './foothills'
 import {slopeMap} from './relief'
 export {loadSkies} from './sky-atlas'
-import {volumeSky} from './sky-atlas'
+import {skyDome,type Plate,type Rig} from './photo-sky'
 import * as T from 'three'
 import {clip,rand,V,mesh} from './mesh'
 
@@ -244,13 +244,20 @@ export function moonlight(){
  return disc
 }
 
-export function atmosphere(sky:T.Group,site:number,night:boolean,light:Light,low:boolean){
+export function atmosphere(sky:T.Group,site:number,night:boolean,light:Light,low:boolean,photo?:{plate:Plate,rig:Rig}){
  sky.userData.horizon=true
  if(night&&site===0)sky.add(moonlight())
- const plate=volumeSky(site,night,light.sun,low)
- const width=plate?.width??(low?1536:2560)
- const tex=new T.DataTexture(plate?.rgba??skyPixels(site,night,light,width),width,width/4)
- tex.name=plate?'Volume sky '+plate.id:'Procedural sky'
+ if(photo){
+  const dome=mesh(sky,new T.SphereGeometry(1400,64,32),skyDome(photo.plate,light.sun,photo.rig))
+  dome.name='Cloud layer';dome.castShadow=dome.receiveShadow=false;dome.renderOrder=100
+  dome.userData.cloudDome=true
+  ridges(sky,site,night,light,low)
+  foothills(sky,site,night,light,low)
+  return
+ }
+ const width=low?1536:2560
+ const tex=new T.DataTexture(skyPixels(site,night,light,width),width,width/4)
+ tex.name='Procedural sky'
  tex.colorSpace=T.SRGBColorSpace;tex.wrapS=T.RepeatWrapping
  tex.magFilter=T.LinearFilter;tex.minFilter=T.LinearMipmapLinearFilter
  tex.generateMipmaps=true;tex.needsUpdate=true

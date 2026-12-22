@@ -1,0 +1,518 @@
+// The outside broadcast camera. The scene is drawn as linear radiance
+// and everything between the lens and the transmitted picture happens
+// here: contact occlusion with one bounce of colour, air, focus, shutter,
+// veiling glare, exposure and the film curve. Every pass depends only on
+// the current tick, so seeking a replay always returns the same picture.
+import * as T from 'three'
+import {airSteps,airScale,type Airlight} from './airlight'
+
+export type Shot={
+ focus:number          // distance to the subject in metres
+ aperture:number       // diameter of the entrance pupil in metres
+ travel?:T.Vector3     // movement of the camera while the shutter is open
+ overlay?:boolean      // keep the background transparent
+ exposure?:number
+}
+export type Pipeline=((world:T.Scene,eye:T.PerspectiveCamera,shot:Shot,size?:{width:number,height:number})=>void)&{dispose:()=>void}
+export const levels=6
+
+const unproject=`
+ uniform sampler2D depthMap;
+ uniform mat4 projection;
+ vec3 positionAt(vec2 uv){
+  float z=projection[3][2]/(texture2D(depthMap,uv).x*2.-1.+projection[2][2]);
+  return vec3((uv*2.-1.+projection[2].xy)*z/vec2(projection[0][0],projection[1][1]),-z);
+ }
+ float distanceAt(vec2 uv){return projection[3][2]/(texture2D(depthMap,uv).x*2.-1.+projection[2][2]);}
+`
+const vertexShader='varying vec2 at;void main(){at=position.xy*.5+.5;gl_Position=vec4(position,1.);}'
+
+// Ground truth ambient occlusion over three slices. The same rays
+// gather the light leaving nearby surfaces, so a white wing brightens
+// the turf at its foot and the turf tints the underside of the horse.
+const occlusionShader=`
+ varying vec2 at;
+ uniform sampler2D src;
+ uniform vec2 pixel;
+ uniform float reach;
+ ${unproject}
+ vec3 tangent(vec3 p,vec2 uv,vec2 d){
+  vec3 a=positionAt(uv+d)-p,b=p-positionAt(uv-d);
+  return abs(a.z)<abs(b.z)?a:b;
+ }
+ void main(){
+  vec2 uv=(floor(at/pixel*.5)*2.+.5)*pixel;
+  float raw=texture2D(depthMap,uv).x;
+  vec3 p=positionAt(uv);
+  if(raw>=1.||p.z<-150.){gl_FragColor=vec4(0.,0.,0.,1.);return;}
+  vec3 n=normalize(cross(tangent(p,uv,vec2(pixel.x,0.)),tangent(p,uv,vec2(0.,pixel.y))));
+  vec3 v=normalize(-p);
+  float metre=.5*projection[1][1]/(pixel.y*-p.z);
+  float span=clamp(reach*metre,5.,150.),radius=span/metre;
+  vec2 cell=mod(floor(gl_FragCoord.xy),4.);
+  float turn=fract(dot(cell,vec2(.4375,.1875))),shift=fract(dot(cell,vec2(.3125,.6875)));
+  float open=0.;
+  vec3 gather=vec3(0.);
+  for(int i=0;i<SLICES;i++){
+   float phi=(float(i)+turn)*3.14159265/float(SLICES);
+   vec2 axis=vec2(cos(phi),sin(phi));
+   vec3 d=vec3(axis,0.),plane=normalize(cross(d,v)),tangentAxis=d-v*dot(d,v);
+   vec3 m=n-plane*dot(n,plane);
+   float len=max(length(m),.0001),c=clamp(dot(m,v)/len,-1.,1.);
+   float tilt=sign(dot(tangentAxis,m))*acos(c);
+   for(int s=0;s<2;s++){
+    float way=s==0?-1.:1.;
+    float low=cos(tilt+way*1.5707963),h=low;
+    for(int j=0;j<STEPS;j++){
+     float t=(float(j)+shift)/float(STEPS);
+     vec2 to=uv+floor(way*axis*max(float(j)+1.,span*t*t)+.5)*pixel;
+     if(any(lessThan(to,pixel*.5))||any(greaterThan(to,1.-pixel*.5)))break;
+     vec3 ray=positionAt(to)-p;
+     float dist=length(ray)+.00001;
+     float keep=1.-smoothstep(radius*.45,radius,dist);
+     float s1=mix(low,dot(ray,v)/dist,keep);
+     if(s1>h){
+      float facing=max(0.,dot(ray,n)/dist-.04);
+      gather+=min(texture2D(src,to).rgb,vec3(6.))*(s1-h)*facing;
+      h=s1;
+     }
+    }
+    float a=way*acos(clamp(h,-1.,1.));
+    a=tilt+clamp(a-tilt,-1.5707963,1.5707963);
+    open+=len*.25*(c+2.*a*sin(tilt)-cos(2.*a-tilt));
+   }
+  }
+  float fade=1.-smoothstep(90.,150.,-p.z);
+  gl_FragColor=vec4(gather/float(SLICES)*fade,mix(1.,clamp(open/float(SLICES),0.,1.),fade));
+ }`
+// Sixteen texels cover the whole repeating pattern of ray angles.
+const smoothShader=`
+ varying vec2 at;
+ uniform sampler2D src;
+ uniform vec2 pixel;
+ ${unproject}
+ void main(){
+  float z=distanceAt(at),total=0.;
+  vec4 sum=vec4(0.);
+  for(int i=0;i<4;i++)for(int j=0;j<4;j++){
+   vec2 to=at+(vec2(float(i),float(j))-1.5)*pixel;
+   float w=exp(-abs(distanceAt(to)-z)/(.012*z+.01))+.0001;
+   sum+=texture2D(src,to)*w;total+=w;
+  }
+  gl_FragColor=sum/total;
+ }`
+const airShader=`
+ uniform mat4 airWorld;
+ uniform highp sampler3D airField;
+ uniform vec3 airSource,airDirect,airDiffuse,airStep,towers;
+ uniform float extinction;
+ vec3 atmosphere(vec2 uv,vec3 c){
+  if(extinction<=0.)return c;
+  vec3 path=mat3(airWorld)*positionAt(uv);
+  float span=length(path);
+  vec3 ray=path/max(span,.0001);
+  float stride=min(span,144.)/${airSteps}.;
+  vec3 start=airWorld[3].xyz*airStep+vec3(.5,0.,.5);
+  vec3 stepUV=ray*stride*airStep;
+  float jitter=fract(dot(mod(gl_FragCoord.xy,4.),vec2(.25,.5625)));
+  if(towers.y>0.){
+   vec4 energy=vec4(0.),moment=vec4(0.);
+   for(int i=0;i<${airSteps};i++){
+    float t=float(i)+jitter;
+    vec4 e=textureLod(airField,start+stepUV*t,0.);
+    energy+=e*e;moment+=e*e*t;
+   }
+   vec3 offset=airSource-airWorld[3].xyz;
+   vec4 x=offset.x+towers.x*vec4(-1.,-1.,1.,1.);
+   vec4 z=offset.z+towers.z*vec4(-1.,1.,-1.,1.);
+   float y=offset.y+towers.y;
+   vec4 t=moment*(stride/max(energy,vec4(.00001)));
+   x-=ray.x*t;z-=ray.z*t;
+   vec4 v=y-ray.y*t;
+   vec4 a=(x*ray.x+v*ray.y+z*ray.z)*inversesqrt(x*x+v*v+z*z+4.);
+   vec4 phase=.55+.288*pow(1.36-1.2*a,vec4(-1.5));
+   vec4 light=energy*phase/${airSteps}.;
+   vec3 total=vec3(1.,.93,.84)*(light.x+light.y)+vec3(.88,.95,1.)*(light.z+light.w);
+   float opacity=1.-exp(-extinction*stride*${airSteps}.);
+   return mix(c,airDiffuse+airDirect*total,opacity);
+  }
+  vec2 density=vec2(0.);
+  for(int i=0;i<${airSteps};i++)density+=textureLod(airField,start+stepUV*(float(i)+jitter),0.).rg;
+  float cosTheta=clamp(dot(ray,airSource),-1.,1.);
+  float phase=.56+.2176*pow(1.36-1.2*cosTheta,-1.5);
+  float opacity=1.-exp(-extinction*stride*density.y);
+  vec3 scatter=airDiffuse+airDirect*phase*(density.x/max(density.y,.0001));
+  return mix(c,scatter,opacity);
+ }`
+const combineShader=`
+ varying vec2 at;
+ uniform sampler2D src,contacts;
+ uniform vec2 pixel;
+ uniform float ambient;
+ ${unproject}
+ ${airShader}
+ void main(){
+  vec4 c=texture2D(src,at);
+  c.rgb=clamp(c.rgb,0.,4000.);
+  float raw=texture2D(depthMap,at).x;
+  if(raw<1.){
+   // Choose the half resolution samples that share this surface.
+   float z=distanceAt(at),total=0.;
+   vec4 near=vec4(0.);
+   for(int i=0;i<4;i++){
+    vec2 to=at+pixel*vec2(i%2==0?-1.:1.,i<2?-1.:1.);
+    float w=1./(abs(distanceAt(to)-z)/z+.0015);
+    near+=texture2D(contacts,to)*w;total+=w;
+   }
+   near/=total;
+   // Shade falls on skylight. What replaces it is the light that
+   // leaves the surfaces doing the shading, relative to open sky.
+   float open=near.a;
+   vec3 bounce=min(near.rgb*1.7/ambient,vec3(1.4));
+   vec3 light=open+(1.-open)*bounce*.62;
+   c.rgb*=mix(vec3(1.),light,.86);
+   c.rgb=atmosphere(at,c.rgb);
+  }
+  gl_FragColor=c;
+ }`
+
+const lensRadius=`
+ uniform float focus,strength,widest;
+ // Radius of the circle of confusion in full resolution pixels.
+ float circle(float z){return clamp(strength*(1./focus-1./z),-widest,widest);}
+`
+const halveShader=`
+ varying vec2 at;
+ uniform sampler2D src;
+ uniform vec2 pixel;
+ ${unproject}
+ ${lensRadius}
+ void main(){
+  vec4 sum=vec4(0.);
+  float total=0.,r=0.;
+  float z=distanceAt(at);
+  for(int i=0;i<4;i++){
+   vec2 to=at+pixel*.5*vec2(i%2==0?-1.:1.,i<2?-1.:1.);
+   vec3 c=texture2D(src,to).rgb;
+   // Weight by inverse brightness to stop single glints crawling.
+   float w=1./(1.+max(c.r,max(c.g,c.b)));
+   sum.rgb+=c*w;total+=w;
+   float q=circle(distanceAt(to));
+   if(i==0||abs(q)<abs(r))r=q;
+  }
+  gl_FragColor=vec4(sum.rgb/total,r);
+ }`
+// A golden spiral over the disc of the pupil. Samples in front of the
+// subject may spread over it. Samples behind it may not.
+const bokehShader=`
+ varying vec2 at;
+ uniform sampler2D src;
+ uniform vec2 pixel;
+ uniform float widest;
+ void main(){
+  vec4 centre=texture2D(src,at);
+  float own=centre.a,limit=widest*.5;
+  vec3 sum=centre.rgb;
+  float total=1.,nearest=max(0.,-own);
+  float angle=2.399963*mod(floor(gl_FragCoord.x)+2.*floor(gl_FragCoord.y),4.)*.25;
+  for(int i=1;i<TAPS;i++){
+   float k=sqrt(float(i)/float(TAPS)),a=float(i)*2.399963+angle;
+   float r=k*limit;
+   vec4 s=texture2D(src,at+vec2(cos(a),sin(a))*r*pixel);
+   float size=abs(s.a)*.5;
+   // A sharp or a nearer background sample does not spill outward.
+   if(s.a>0.)size=min(size,max(0.,own)*.5+.35);
+   float w=smoothstep(r-.75,r+.75,size);
+   sum+=mix(sum/total,s.rgb,w);total+=1.;
+   if(s.a<0.)nearest=max(nearest,-s.a*w);
+  }
+  gl_FragColor=vec4(sum/total,max(max(own,0.),nearest));
+ }`
+const focusShader=`
+ varying vec2 at;
+ uniform sampler2D src,soft;
+ ${unproject}
+ ${lensRadius}
+ void main(){
+  vec4 c=texture2D(src,at),s=texture2D(soft,at);
+  float r=circle(distanceAt(at));
+  float k=smoothstep(.45,1.7,r>0.?r:max(s.a,-r));
+  gl_FragColor=vec4(mix(c.rgb,s.rgb,k),c.a);
+ }`
+// Points fixed to the ground sweep across the sensor while the camera
+// travels with the horse. The pair holds still and masks its samples.
+const shutterShader=`
+ varying vec2 at;
+ uniform sampler2D src;
+ uniform vec2 pixel;
+ uniform vec3 travel;
+ ${unproject}
+ vec2 sweep(vec2 uv){
+  vec3 q=positionAt(uv)+travel;
+  vec4 clip=projection*vec4(q,1.);
+  if(clip.w<.05)return vec2(0.);
+  vec2 d=(uv-(clip.xy/clip.w*.5+.5))/pixel;
+  float l=length(d);
+  return d*min(1.,LONGEST/max(l,.001));
+ }
+ float still(float a){return 1.-smoothstep(.6,.96,a);}
+ void main(){
+  vec4 c=texture2D(src,at);
+  vec2 d=sweep(at);
+  if(still(c.a)>.5||dot(d,d)<.6){gl_FragColor=c;return;}
+  float phase=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))-.5;
+  vec3 sum=c.rgb;
+  float total=1.;
+  for(int i=0;i<10;i++){
+   vec2 to=at+d*pixel*((float(i)+.5+phase*.9)/10.-.5);
+   if(any(lessThan(to,vec2(0.)))||any(greaterThan(to,vec2(1.))))continue;
+   vec4 s=texture2D(src,to);
+   float w=1.-still(s.a);
+   sum+=s.rgb*w;total+=w;
+  }
+  gl_FragColor=vec4(sum/total,c.a);
+ }`
+const downShader=`
+ varying vec2 at;
+ uniform sampler2D src;
+ uniform vec2 pixel;
+ vec3 tap(float x,float y){return min(texture2D(src,at+vec2(x,y)*pixel).rgb,vec3(90.));}
+ void main(){
+  vec3 inner=tap(-1.,-1.)+tap(1.,-1.)+tap(-1.,1.)+tap(1.,1.);
+  vec3 cross_=tap(-2.,0.)+tap(2.,0.)+tap(0.,-2.)+tap(0.,2.);
+  vec3 corner=tap(-2.,-2.)+tap(2.,-2.)+tap(-2.,2.)+tap(2.,2.);
+  gl_FragColor=vec4(tap(0.,0.)*.125+inner*.125+cross_*.0625+corner*.03125,1.);
+ }`
+const upShader=`
+ varying vec2 at;
+ uniform sampler2D src,wide;
+ uniform vec2 pixel;
+ uniform float share;
+ vec3 tap(float x,float y){return texture2D(wide,at+vec2(x,y)*pixel).rgb;}
+ void main(){
+  vec3 s=tap(0.,0.)*4.+(tap(-1.,0.)+tap(1.,0.)+tap(0.,-1.)+tap(0.,1.))*2.+tap(-1.,-1.)+tap(1.,-1.)+tap(-1.,1.)+tap(1.,1.);
+  gl_FragColor=vec4(mix(texture2D(src,at).rgb,s/16.,share),1.);
+ }`
+// Troy Sobotka's AgX transform with the grade of a sports broadcast:
+// a firmer middle contrast and clean, moderately saturated colour.
+export const filmCurve=`
+ vec3 film(vec3 c){
+  const mat3 rec2020=mat3(.6274,.0691,.0164,.3293,.9195,.0880,.0433,.0113,.8956);
+  const mat3 inset=mat3(.856627153315983,.137318972929847,.11189821299995,.0951212405381588,.761241990602591,.0767994186031903,.0482516061458583,.101439036467562,.811302368396859);
+  const mat3 outset=mat3(1.1271005818144368,-.1413297634984383,-.14132976349843826,-.11060664309660323,1.157823702216272,-.11060664309660294,-.016493938717834573,-.016493938717834257,1.2519364065950405);
+  const mat3 rec709=mat3(1.6605,-.1246,-.0182,-.5876,1.1329,-.1006,-.0728,-.0083,1.1187);
+  c=inset*(rec2020*c);
+  c=clamp((log2(max(c,1e-10))+12.47393)/16.5,0.,1.);
+  vec3 a=c*c,b=a*a;
+  c=15.5*b*a-40.14*b*c+31.96*b-6.868*a*c+.4298*a+.1191*c-.00232;
+  // Grade in the logarithmic display encoding.
+  c=pow(max(c,0.),vec3(contrast));
+  float l=dot(c,vec3(.2126,.7152,.0722));
+  c=l+(c-l)*colour;
+  c=outset*c;
+  c=pow(max(c,0.),vec3(2.2));
+  return clamp(rec709*c,0.,1.);
+ }`
+// Set by the vision engineer, shared by every camera and venue.
+export const look={contrast:1.4,colour:1.26}
+const gradeShader=`
+ varying vec2 at;
+ uniform float contrast,colour;
+ uniform sampler2D src,glow;
+ uniform float exposure,aspect,overlay;
+ ${filmCurve}
+ void main(){
+  vec2 q=at-.5;
+  // Residual lateral colour of a long zoom, zero on the axis.
+  float edge=dot(q,q);
+  vec4 c=texture2D(src,at);
+  #if RICH
+  c.r=texture2D(src,at-q*edge*.0011).r;
+  c.b=texture2D(src,at+q*edge*.0011).b;
+  #endif
+  float alpha=1.;
+  if(overlay>.5){alpha=min(1.,c.a*2.);c.rgb/=max(alpha,.001);}
+  else c.rgb=mix(c.rgb,texture2D(glow,at).rgb,.055);
+  vec2 r=q*vec2(aspect,1.)/length(vec2(aspect,1.));
+  float fall=1./(1.+1.15*dot(r,r));
+  if(overlay<.5)c.rgb*=fall*fall;
+  vec3 o=film(c.rgb*exposure);
+  o=mix(o*12.92,1.055*pow(max(o,.0031308),vec3(1./2.4))-.055,step(.0031308,o));
+  gl_FragColor=vec4(o,overlay>.5?alpha:dot(o,vec3(.299,.587,.114)));
+ }`
+const finishShader=`
+ varying vec2 at;
+ uniform sampler2D src;
+ uniform vec2 pixel;
+ uniform float overlay;
+ vec4 tap(float x,float y){return texture2D(src,at+vec2(x,y)*pixel);}
+ float hash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+ void main(){
+  vec4 m=texture2D(src,at);
+  if(overlay>.5){gl_FragColor=vec4(m.rgb*m.a,m.a);return;}
+  vec4 n=tap(0.,1.),s=tap(0.,-1.),e=tap(1.,0.),w=tap(-1.,0.);
+  float high=max(m.a,max(max(n.a,s.a),max(e.a,w.a))),low=min(m.a,min(min(n.a,s.a),min(e.a,w.a)));
+  vec3 c=m.rgb;
+  float range=high-low;
+  if(range>max(.085,high*.2)){
+   // Follow the edge a few pixels each way and blend across it.
+   float nw=tap(-1.,1.).a,ne=tap(1.,1.).a,sw=tap(-1.,-1.).a,se=tap(1.,-1.).a;
+   vec2 d=vec2(-((nw+ne)-(sw+se)),(nw+sw)-(ne+se));
+   d/=min(abs(d.x),abs(d.y))+max((nw+ne+sw+se)*.03125,.0078);
+   d=clamp(d,-8.,8.);
+   vec3 a=.5*(texture2D(src,at+d*pixel*(1./3.-.5)).rgb+texture2D(src,at+d*pixel*(2./3.-.5)).rgb);
+   vec3 b=a*.5+.25*(texture2D(src,at-d*pixel*.5).rgb+texture2D(src,at+d*pixel*.5).rgb);
+   float l=dot(b,vec3(.299,.587,.114));
+   c=l<low||l>high?a:b;
+  }else{
+   // Contrast adaptive detail, as added by the camera control unit.
+   vec3 mx=max(m.rgb,max(max(n.rgb,s.rgb),max(e.rgb,w.rgb))),mn=min(m.rgb,min(min(n.rgb,s.rgb),min(e.rgb,w.rgb)));
+   vec3 k=-sqrt(clamp(min(mn,1.-mx)/max(mx,.001),0.,1.))*SHARP;
+   c=clamp((m.rgb+(n.rgb+s.rgb+e.rgb+w.rgb)*k)/(1.+4.*k),0.,1.);
+  }
+  // Sensor noise doubles as dither for the gradients of the sky.
+  float g=hash(gl_FragCoord.xy)+hash(gl_FragCoord.yx+71.7)-1.;
+  c+=g*(.0055+.007*(1.-c)*smoothstep(0.,.25,c));
+  gl_FragColor=vec4(c,1.);
+ }`
+
+export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false):Pipeline{
+ const gl=renderer.getContext() as WebGL2RenderingContext
+ const float=!!(gl.getExtension('EXT_color_buffer_float')||gl.getExtension('EXT_color_buffer_half_float'))
+ const wanted=light?0:4
+ const samples=wanted&&gl.getInternalformatParameter(gl.RENDERBUFFER,float?gl.RGBA16F:gl.RGBA8,gl.SAMPLES)?.includes(wanted)?wanted:0
+ const type=float?T.HalfFloatType:T.UnsignedByteType
+ const depth=new T.DepthTexture(1,1,T.UnsignedIntType)
+ const surface=(filter:T.MagnificationTextureFilter=T.LinearFilter,format:T.TextureDataType=type)=>new T.WebGLRenderTarget(1,1,{depthBuffer:false,type:format,minFilter:filter as T.MinificationTextureFilter,magFilter:filter,colorSpace:T.NoColorSpace})
+ const stage=new T.WebGLRenderTarget(1,1,{depthBuffer:true,depthTexture:depth,samples,type,colorSpace:T.LinearSRGBColorSpace,minFilter:T.LinearFilter,magFilter:T.LinearFilter})
+ const geo=new T.BufferGeometry()
+ geo.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3))
+ const tri=new T.Mesh(geo),scene=new T.Scene(),cam=new T.Camera()
+ tri.frustumCulled=false;scene.add(tri)
+ const materials:T.ShaderMaterial[]=[],targets:T.WebGLRenderTarget[]=[stage]
+ const projection=new T.Matrix4(),view=new T.Matrix3(),travel=new T.Vector3()
+ const make=(fragmentShader:string,uniforms:Record<string,T.IUniform>,defines:Record<string,number|string>={})=>{
+  const m=new T.ShaderMaterial({vertexShader,fragmentShader,defines,depthTest:false,depthWrite:false,
+   uniforms:{src:{value:null},pixel:{value:new T.Vector2()},depthMap:{value:depth},projection:{value:projection},...uniforms}})
+  materials.push(m);return m
+ }
+ const own=(t:T.WebGLRenderTarget)=>{targets.push(t);return t}
+ const lens={focus:{value:5},strength:{value:0},widest:{value:16}}
+ const contact=rich?make(occlusionShader,{reach:{value:.95}},{SLICES:3,STEPS:6}):undefined
+ const calm=rich?make(smoothShader,{}):undefined
+ const air={airWorld:{value:new T.Matrix4()},airStep:{value:airScale},extinction:{value:0},towers:{value:new T.Vector3()},airField:{value:null as T.Data3DTexture|null},
+  airSource:{value:new T.Vector3()},airDirect:{value:new T.Vector3()},airDiffuse:{value:new T.Vector3()}}
+ const combine=rich?make(combineShader,{contacts:{value:null},ambient:{value:.35},...air}):undefined
+ const halve=rich?make(halveShader,{...lens}):undefined
+ const bokeh=rich?make(bokehShader,{widest:lens.widest},{TAPS:44}):undefined
+ const refocus=rich?make(focusShader,{soft:{value:null},...lens}):undefined
+ const shutter=make(shutterShader,{travel:{value:travel}},{LONGEST:'26.'})
+ const down=make(downShader,{}),up=make(upShader,{wide:{value:null},share:{value:.5}})
+ const grade=make(gradeShader,{glow:{value:null},exposure:{value:1},aspect:{value:1},overlay:{value:0},contrast:{value:1},colour:{value:1}},{RICH:Number(rich)})
+ const finish=make(finishShader,{overlay:{value:0}},{SHARP:rich?'.15':'.09'})
+ const half=[rich?own(surface()):undefined,rich?own(surface()):undefined]
+ const full=[own(surface()),own(surface())]
+ const chain=Array.from({length:light?4:levels},()=>own(surface())),rise=chain.slice(1).map(()=>own(surface()))
+ const picture=own(surface(T.LinearFilter,T.UnsignedByteType))
+ const run=(m:T.ShaderMaterial,to:T.WebGLRenderTarget|null)=>{tri.material=m;renderer.setRenderTarget(to);renderer.render(scene,cam)}
+ let across=0,down_=0
+ const size=(width:number,height:number)=>{
+  if(width===across&&height===down_)return
+  across=width;down_=height
+  stage.setSize(width,height);picture.setSize(width,height)
+  for(const t of full)t.setSize(width,height)
+  for(const t of half)t?.setSize(Math.ceil(width/2),Math.ceil(height/2))
+  let w=width,h=height
+  chain.forEach((t,i)=>{
+   w=Math.max(2,Math.ceil(w/2));h=Math.max(2,Math.ceil(h/2));t.setSize(w,h)
+   rise[i]?.setSize(w,h)
+  })
+ }
+ const texel=(m:T.ShaderMaterial,t:{width:number,height:number})=>m.uniforms.pixel.value.set(1/t.width,1/t.height)
+ const render=(world:T.Scene,eye:T.PerspectiveCamera,shot:Shot,extent:{width:number,height:number}=renderer.domElement)=>{
+  const {width,height}=extent
+  size(width,height)
+  const reset=renderer.info.autoReset
+  try{
+   renderer.setRenderTarget(stage);renderer.render(world,eye)
+   renderer.info.autoReset=false
+   projection.copy(eye.projectionMatrix)
+   let image=stage,spare=0
+   const next=()=>full[spare++%2]
+   if(contact&&calm&&combine&&!shot.overlay){
+    contact.uniforms.src.value=stage.texture;texel(contact,stage)
+    contact.uniforms.reach.value=world.userData.occlusionReach??.95
+    run(contact,half[0]!)
+    calm.uniforms.src.value=half[0]!.texture;texel(calm,half[0]!)
+    run(calm,half[1]!)
+    const field=world.userData.airlight as Airlight|undefined,u=combine.uniforms
+    u.src.value=stage.texture;u.contacts.value=half[1]!.texture;texel(combine,stage)
+    u.ambient.value=world.userData.ambient??.35
+    u.airWorld.value.copy(eye.matrixWorld);u.airField.value=field?.field??null;u.extinction.value=field?.extinction??0
+    if(field){
+     if(field.towers)u.towers.value.copy(field.towers)
+     else u.towers.value.setScalar(0)
+     u.airSource.value.copy(field.towers?field.origin:field.sun)
+     u.airDirect.value.copy(field.direct);u.airDiffuse.value.copy(field.diffuse)
+    }
+    const to=next();run(combine,to);image=to
+   }
+   lens.widest.value=height*.017
+   lens.focus.value=Math.max(.3,shot.focus)
+   lens.strength.value=.25*shot.aperture*height*projection.elements[5]
+   if(halve&&bokeh&&refocus&&shot.aperture>0&&!shot.overlay&&lens.strength.value/lens.focus.value>.5){
+    halve.uniforms.src.value=image.texture;texel(halve,image);run(halve,half[0]!)
+    bokeh.uniforms.src.value=half[0]!.texture;texel(bokeh,half[0]!);run(bokeh,half[1]!)
+    refocus.uniforms.src.value=image.texture;refocus.uniforms.soft.value=half[1]!.texture
+    const to=next();run(refocus,to);image=to
+   }
+   if(shot.travel&&!shot.overlay&&shot.travel.lengthSq()>.000004){
+    travel.copy(shot.travel).applyMatrix3(view.setFromMatrix4(eye.matrixWorldInverse))
+    shutter.uniforms.src.value=image.texture;texel(shutter,image)
+    const to=next();run(shutter,to);image=to
+   }
+   if(!shot.overlay){
+    let source=image
+    for(const t of chain){down.uniforms.src.value=source.texture;texel(down,source);run(down,t);source=t}
+    for(let i=chain.length-2;i>=0;i--){
+     up.uniforms.src.value=chain[i].texture;up.uniforms.wide.value=source.texture;texel(up,source)
+     up.uniforms.share.value=.62
+     run(up,rise[i]);source=rise[i]
+    }
+    grade.uniforms.glow.value=source.texture
+   }
+   grade.uniforms.src.value=image.texture
+   grade.uniforms.exposure.value=(world.userData.exposure??1)*(shot.exposure??1)
+   grade.uniforms.aspect.value=width/height
+   grade.uniforms.overlay.value=finish.uniforms.overlay.value=Number(!!shot.overlay)
+   grade.uniforms.contrast.value=look.contrast;grade.uniforms.colour.value=look.colour
+   run(grade,picture)
+   finish.uniforms.src.value=picture.texture;texel(finish,picture)
+   run(finish,null)
+  }finally{
+   renderer.setRenderTarget(null)
+   renderer.info.autoReset=reset
+  }
+ }
+ render.dispose=()=>{for(const t of targets)t.dispose();for(const m of materials)m.dispose();depth.dispose();geo.dispose()}
+ return render
+}
+
+let tagged=false
+// Mark the pair in the alpha channel so the shutter can hold it still.
+export function tagSubject(){
+ if(tagged)return
+ tagged=true
+ T.ShaderChunk.opaque_fragment=T.ShaderChunk.opaque_fragment.trim()+`
+ #if defined(OPAQUE)&&defined(SUBJECT)
+ gl_FragColor.a=.5;
+ #endif
+ `
+}
+export function subject(root:T.Object3D){
+ root.traverse(o=>{
+  if(!(o instanceof T.Mesh))return
+  for(const m of [o.material].flat() as (T.Material&{defines?:Record<string,unknown>})[])
+   if(!m.defines||!('SUBJECT' in m.defines)){m.defines={...m.defines,SUBJECT:''};m.needsUpdate=true}
+ })
+}

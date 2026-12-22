@@ -73,7 +73,7 @@ export function airlight(light:Sky,cover:Cover,trees:Plant[]=[]):Airlight{
  const diffuse=new T.Vector3().setFromColor(new T.Color(light.sky))
  direct.multiplyScalar(light.soft?.24:light.late?.56:.44)
  diffuse.multiplyScalar(light.soft?.28:.21)
- return {field,sun,direct,diffuse,extinction:light.late?.00131:light.soft?.0012:.00087}
+ return {field,sun,direct,diffuse,extinction:light.late?.00098:light.soft?.0009:.00056}
 }
 // One channel per outdoor bank. Preserve the direction and colour of
 // each source even where all four overlap above the centre line.

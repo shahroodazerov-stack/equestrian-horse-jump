@@ -63,7 +63,9 @@ function settings(){
 }
 const budget=new FrameBudget()
 function prepareRide(c:Course,h:number){
- const cinematic=cfg.quality===3
+ // Auto gives every hardware GPU the full broadcast picture. The frame
+ // budget lowers the resolution first if a machine cannot hold it.
+ const cinematic=cfg.quality===3||cfg.quality!==1&&!view.software
  view.prepare(c,h,low(),cinematic,cinematic&&view.software)
 }
 function low(){return cfg.quality===1||cfg.quality===0&&view.software}

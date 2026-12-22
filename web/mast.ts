@@ -11,7 +11,13 @@ export function bankYaw(x:number,z:number){return Math.atan2(-x,-z)}
 // Trace a ray against the pole and the tilted 6 by 3 lamp grid.
 // Work in metres in the bank's own plane so spacing and gaps stay
 // coherent at the very different sun angles in Rome and Aachen.
+// Daylight venues with a photographed sky cast real shadows over the
+// whole arena. The painted approximations then have to stay neutral.
+let cast=false
+export function castLight(on:boolean){cast=on}
+export function castsLight(){return cast}
 export function mastShade(site:number,night:boolean){
+ if(cast)return ()=>0
  const sun=daylightAxis(site)
  if(night||site===5||site===8||site===7||sun.y<=0)return ()=>0
  const dx=-sun.x/sun.y,dz=-sun.z/sun.y
