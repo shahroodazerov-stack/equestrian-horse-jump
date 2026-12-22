@@ -82,10 +82,14 @@ export function hairMaterial(o:Options){
   `).replace('#include <lights_physical_fragment>',`
    #include <lights_physical_fragment>
    material.specularColor*=.12;
-   float glint=(st.r-.5)*.34;
+   // The strands of a lock lie together, so seen from afar each lock still
+   // catches the light at its own place and strength.
+   float lockTone=texture2D(strandMap,vec2(lockAt.x*.31+lockOf.r*3.7,lockAt.y*.045+lockOf.r),1.).r;
+   float glint=(st.r-.5)*.34+(lockTone-.5)*.42*merge+(lockOf.r-.5)*.16;
+   float gleam=mix(1.,clamp(.10+2.4*(lockTone-.18),.08,1.7),.85*merge);
   `).replace('#include <lights_fragment_begin>',`
    #undef RE_Direct
-   #define RE_Direct(L,P,N,V,C,M,R) RE_Direct_Physical(L,P,N,V,C,M,R);{vec3 f0=fibre(L.direction,V,N,hairT,-.10+glint,130.,20.),f1=fibre(L.direction,V,N,hairT,.16+glint,30.,9.);R.directSpecular+=L.color*gloss0*(vec3(.016*f0.x+.004*f0.y)*f0.z+pow(max(hairDye,vec3(0.)),vec3(.58))*(.066*f1.x+.018*f1.y)*f1.z)*(.35+.65*hairSky);R.directDiffuse+=L.color*hairDye*.318*.35*max(0.,.55-max(0.,dot(N,L.direction)))*hairSky;}
+   #define RE_Direct(L,P,N,V,C,M,R) RE_Direct_Physical(L,P,N,V,C,M,R);{vec3 f0=fibre(L.direction,V,N,hairT,-.10+glint,130.,20.),f1=fibre(L.direction,V,N,hairT,.16+glint,30.,9.);R.directSpecular+=L.color*gloss0*gleam*(vec3(.0112,.0102,.0092)*(f0.x+.2*f0.y)*f0.z+pow(max(hairDye,vec3(0.)),vec3(.58))*(.066*f1.x+.018*f1.y)*f1.z)*(.35+.65*hairSky);R.directDiffuse+=L.color*hairDye*.318*.35*max(0.,.55-max(0.,dot(N,L.direction)))*hairSky;}
    #include <lights_fragment_begin>
    #undef RE_Direct
   `).replace('#include <aomap_fragment>',`

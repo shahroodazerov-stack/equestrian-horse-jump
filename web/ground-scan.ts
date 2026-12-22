@@ -182,10 +182,10 @@ const shared=`
  }
 `
 // Open country. Sun-bleached and green sward trade places with the
-// moisture already stored in the terrain's colour. The trail is packed
-// earth with a ragged edge where grass creeps back in.
+// moisture already stored in the terrain's colour. The track is watered
+// and mown. Hooves wear it down to the earth along the line and at the jumps.
 export function photographField(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,trail:boolean,bank=false){
- const names:Scan[]=trail?['trail','trail-n']:['dry','dry-n','meadow','meadow-n']
+ const names:Scan[]=trail?['trail','trail-n','turf','turf-n']:['dry','dry-n','meadow','meadow-n']
  const maps=names.map(scan)
  if(maps.some(t=>!t))return false
  mat.bumpMap=mat.normalMap=null;mat.color.setScalar(1)
@@ -204,10 +204,31 @@ export function photographField(mat:T.MeshStandardMaterial|T.MeshLambertMaterial
    groundCavity=mix(na.z,nb.z,pick);
    float dust=groundNoise(q*.13)*.5+groundNoise(q*.7)*.3+groundNoise(q*3.1)*.2;
    vec3 earth=mix(a,b,pick)*vec3(1.5,1.72,1.62)*mix(.80,1.22,dust);
-   diffuseColor.rgb=earth*vColor.rgb;
-   // Break the border with tufts instead of a painted fade.
-   float ragged=groundNoise(q*1.7)*.5+groundNoise(q*5.3)*.32+groundNoise(q*17.)*.18;
-   diffuseColor.a=smoothstep(.34,.56,vColor.a*1.32-.62*(ragged-.32));
+   vec3 turf=mix(texture2D(field2,q*.62).rgb,texture2D(field2,turn(q,r1)*.47+.4).rgb,pick)*vec3(.79,.62,1.75);
+   vec3 blade=mix(texture2D(field3,q*.62).xyz,texture2D(field3,turn(q,r1)*.47+.4).xyz,pick);
+   float across=vMapUv.x*2.-1.,side=abs(across);
+   // The blades themselves decide where the green gives way.
+   float tuft=dot(turf,vec3(2.2,3.6,1.))-.62+.9*(blade.z-.7);
+   float drift=groundNoise(q*.07)*.35+groundNoise(q*.31+4.)*.35+groundNoise(q*1.9)*.30;
+   turf*=.80+.42*drift;turf*=1.+.05*sin(across*7.5);
+   float thirst=groundNoise(q*.19+7.)*.36+groundNoise(q*.9+2.)*.34+groundNoise(q*3.7)*.30-.30*tuft;
+   turf=mix(turf,dot(turf,vec3(.3,.6,.1))*vec3(1.36,1.13,.55),.62*smoothstep(.52,.72,thirst));
+   // From afar single tufts merge, the mower's passes and dry drifts remain.
+   float away=smoothstep(14.,50.,length(vViewPosition));
+   turf*=mix(1.,.70+.62*(groundNoise(q*vec2(1.3,1.1))*.38+groundNoise(q*.43+1.7)*.34+groundNoise(q*3.6)*.28),away);
+   turf=mix(turf,dot(turf,vec3(.3,.6,.1))*vec3(1.22,1.10,.50),.42*away);
+   // Trodden first, then bruised to straw, then bare. Horses keep to two
+   // lines a stride's width apart and leave prints on the soft ground.
+   float two=exp(-pow((side-.13+.05*sin(q.x*.31+q.y*.23))*7.,2.));
+   float tread=.16*two+.13*exp(-side*side*7.)+.44*vColor.b*exp(-side*side*4.5)
+    +.64*(groundNoise(q*.62)*.30+groundNoise(q*2.1)*.32+groundNoise(q*5.7)*.24+groundNoise(q*14.)*.14)-.26*tuft;
+   float bruised=smoothstep(.44,.64,tread),bare=smoothstep(.60,.72,tread);
+   turf=mix(turf,dot(turf,vec3(.3,.6,.1))*vec3(1.55,1.16,.60),bruised*.72);
+   groundSlope=mix((blade.xy*2.-1.)*1.25,groundSlope,bare);groundCavity=mix(blade.z,groundCavity,bare);
+   diffuseColor.rgb=mix(turf*(.42+.66*groundCavity),earth*.72,bare)*vColor.r;
+   // The mower stops short of the rough grass in a wavering line.
+   float ragged=groundNoise(q*.9)*.5+groundNoise(q*4.1)*.3+groundNoise(q*13.)*.2;
+   diffuseColor.a=smoothstep(.10,.62,vColor.a*1.25-.45*(ragged-.4));
    `:`
    vec3 dryA=texture2D(field0,q*.71).rgb,dryB=texture2D(field0,turn(q,r1)*.59+.4).rgb;
    vec3 dn=mix(texture2D(field1,q*.71).xyz,texture2D(field1,turn(q,r1)*.59+.4).xyz,pick);

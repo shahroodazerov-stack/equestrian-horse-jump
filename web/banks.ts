@@ -1,4 +1,4 @@
-import {roster} from './crowd'
+import {cast,roster} from './crowd'
 import {Course,Gate,terrain} from '../content/courses'
 import {rand} from './mesh'
 const {atan2}=Math
@@ -38,5 +38,7 @@ export function audience(c:Course){
 
 // Small groups along the ropes of a cross-country question.
 export function fieldAudience(people:ReturnType<typeof audience>){
- for(const p of people)roster.push({x:p.x,y:p.y,z:p.z,yaw:p.angle,size:p.height+.06,phase:p.phase,shade:1,stand:true})
+ // Nobody wears a suit in a field. Deal the cast out so no one stands
+ // near their double.
+ people.forEach((p,i)=>roster.push({x:p.x,y:p.y,z:p.z,yaw:p.angle,size:p.height+.06,phase:p.phase,shade:1,stand:true,who:cast.country[(i*5+Math.floor(i/12))%12],dyed:true}))
 }

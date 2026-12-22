@@ -7,7 +7,9 @@ import type {Course} from '../content/courses'
 
 export type Person={x:number,y:number,z:number,yaw:number,size:number,phase:number,shade:number,
  // Seated or standing, and an optional fixed member of the cast.
- stand?:boolean,who?:number,follow?:number}
+ stand?:boolean,who?:number,follow?:number,
+ // Clothes in other colours, for a fixed member who plays many people.
+ dyed?:boolean}
 // Everyone placed while a venue is being built.
 export const roster:Person[]=[]
 // Put someone in the frame of an object that may itself be nested.
@@ -32,7 +34,7 @@ export function loadCrowd(){
 }
 export const standees=()=>sheets.get('standing')?.colour
 // Members of the cast with a part to play.
-export const cast={seated:36,flags:[36,37,38,39],guests:16,wave:[16,17],cheer:[18,19,20],lens:[21,22,23],steward:[24,25,26],crew:[27,28],official:[29,30,31]}
+export const cast={seated:36,flags:[36,37,38,39],guests:16,country:[0,1,2,3,4,5,9,10,11,12,13,14],wave:[16,17],cheer:[18,19,20],lens:[21,22,23],steward:[24,25,26],crew:[27,28],official:[29,30,31]}
 const shapes={
  seated:{cell:[146/4096,204/4096],metres:[146/134,204/134],foot:.025,push:.24},
  standing:{cell:[128/2048,256/4096],metres:[128/131,256/131],foot:.02,push:.05}
@@ -64,7 +66,7 @@ function cards(kind:'seated'|'standing',list:Person[],live:Live,low:boolean){
   last=who
   place.set([p.x,p.y,p.z,p.yaw],i*4);trait.set([who,p.phase,p.size*(!seated&&who>=16&&who<21?131/112:1),p.follow??1],i*4)
   const h=(p.phase*5.31)%1,v=.80+.42*((p.phase*9.73)%1)
-  tone.setRGB(1,1,1);if(p.who===undefined&&h>.42)tone.setHSL((h*7.7)%1,.42,.62).multiplyScalar(1.35)
+  tone.setRGB(1,1,1);if((p.who===undefined||p.dyed)&&h>.42)tone.setHSL((h*7.7)%1,.42,.62).multiplyScalar(1.35)
   cloth.set([tone.r*v,tone.g*v,tone.b*v].map(c=>c),i*3)
   g.userData.shade??=new Float32Array(list.length);g.userData.shade[i]=p.shade
   box.expandByPoint(at.set(p.x,p.y,p.z))

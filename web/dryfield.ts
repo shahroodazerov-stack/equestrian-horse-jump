@@ -59,18 +59,34 @@ export function trackWear(c:Course){
  }
 }
 
+// How far the turf is cut up on either side of every jump.
+function trodden(c:Course){
+ const jumps=c.g.filter(g=>g.k)
+ return (x:number,v:number)=>{
+  let most=0
+  for(const g of jumps){
+   const dx=x-g.p[0],dv=v-g.p[1]
+   if(dx*dx+dv*dv>196)continue
+   const d=dx*g.d[0]+dv*g.d[1],off=Math.abs(dx*g.d[1]-dv*g.d[0])
+   most=Math.max(most,clip((off<6?1:0)*(d<0?1-Math.max(0,-d-2.4)/6:1-Math.max(0,d-(g.l??0)-3)/7)))
+  }
+  return most
+ }
+}
 export function fieldPath(c:Course,r=rand(111)){
   const pos=[],uv=[],idx=[],tones:number[]=[]
-  const wear=trackWear(c)
+  const wear=trackWear(c),cut=trodden(c)
   let walked=0
   for(let i=0;i<c.route.length;i++){
    const [x,y]=c.route[i],a=c.route[Math.max(0,i-1)],b=c.route[Math.min(c.route.length-1,i+1)],length=len(a,b)
    const {shade,width}=wear(c.route[i])
    if(i)walked+=len(a,c.route[i])
-   const worn=clip(i/7)*clip((c.route.length-1-i)/7)
+   const worn=clip(i/7)*clip((c.route.length-1-i)/7),trod=cut(x,y)
    for(let s of [-1,-.69,.69,1]){
-    let w=s*(width+.18*r()),u=x+w*(b[1]-a[1])/length,v=y-w*(b[0]-a[0])/length
-    pos.push(u,terrain(u,v)+.044,-v);uv.push((s+1)/2,walked/7);tones.push(shade,shade,shade,Math.abs(s)>.7?.0:(.72+r()*.16)*worn)
+    let w=s*(width+.09),u=x+w*(b[1]-a[1])/length,v=y-w*(b[0]-a[0])/length
+    pos.push(u,terrain(u,v)+.044,-v);uv.push((s+1)/2,walked/7);tones.push(shade,shade,trod,Math.abs(s)>.7?0:.8*worn)
+    // Everything placed after the track keeps its place.
+    r();if(Math.abs(s)<.7)r()
    }
    let j=4*i
    if(i)for(let a=j;a<j+3;a++)idx.push(a-4,a-3,a,a,a-3,a+1)
@@ -88,7 +104,7 @@ export function fieldPath(c:Course,r=rand(111)){
     for(const d of [-1,-.54,.54,1]){
      const w=d*(3.37+.22*Math.sin(i*.067)),u=x+w*(b[1]-a[1])/l,y=v-w*(b[0]-a[0])/l
      pos.push(u,terrain(u,y)+.047,-y);uv.push((d+1)/2,i*.064)
-     tones.push(.95,.99,1,Math.abs(d)===1?0:.65*clip(delta*.5))
+     tones.push(.97,.97,cut(u,y),Math.abs(d)===1?0:.8*clip(delta*.5))
     }
     if(previous>=0)for(let a=j;a<j+3;a++)idx.push(a-4,a-3,a,a,a-3,a+1)
     previous=j
