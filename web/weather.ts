@@ -244,13 +244,14 @@ export function moonlight(){
  return disc
 }
 
-export function atmosphere(sky:T.Group,site:number,night:boolean,light:Light,low:boolean,photo?:{plate:Plate,rig:Rig}){
+export function atmosphere(sky:T.Group,site:number,night:boolean,light:Light,low:boolean,photo?:{plate:Plate,rig:Rig},hills=true){
  sky.userData.horizon=true
  if(night&&site===0)sky.add(moonlight())
  if(photo){
   const dome=mesh(sky,new T.SphereGeometry(1400,64,32),skyDome(photo.plate,light.sun,photo.rig))
   dome.name='Cloud layer';dome.castShadow=dome.receiveShadow=false;dome.renderOrder=100
   dome.userData.cloudDome=true
+  if(!hills)return
   ridges(sky,site,night,light,low)
   foothills(sky,site,night,light,low)
   return

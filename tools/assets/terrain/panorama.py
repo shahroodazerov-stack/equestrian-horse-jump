@@ -1,0 +1,174 @@
+"""Render the horizon of a real place from its elevation data.
+
+    python3 -I panorama.py TILES OUT [name...]
+
+A ray for every column walks outwards over the ground and keeps what rises
+above all that came before it. Pictures from orbit give the colour of the land. Rock,
+scrub and the crowns of trees are grown at the scale the survey cannot
+resolve. The result holds reflectance, so the game can light it: NAME.webp has
+the colour and the skyline, NAME-form.webp the surface normal and the distance.
+"""
+import json, math, os, sys
+import numpy as np
+from numba import njit, prange
+from PIL import Image
+from scipy.ndimage import gaussian_filter, map_coordinates
+sys.path.insert(0, __file__.rsplit('/', 1)[0])
+from places import PLACES
+
+# The pictures were graded to please. Bring them back to measured reflectance.
+TONE = dict(athens=(.64, .76, .80), monaco=(.86, .93, .92), rome=(.9, .95, .9))
+HALF, PAD, ROWS, SS = 6112, 16, 512, 2      # half a turn, its margins, height, samples
+CIRC = 40075016.7
+lin = lambda c: np.where(c <= .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4)
+srgb = lambda c: np.where(c <= .0031308, c * 12.92, 1.055 * np.maximum(c, 1e-9) ** (1 / 2.4) - .055)
+
+
+def mosaic(tiles, kind, z, lat, lon, reach):
+    n = 2 ** z; size = CIRC * math.cos(math.radians(lat)) / n; X = (lon + 180) / 360 * n; Y = (1 - math.asinh(math.tan(math.radians(lat))) / math.pi) / 2 * n; r = reach / size
+    x0, x1, y0, y1 = int(X - r), int(X + r), int(Y - r), int(Y + r); out = np.zeros(((y1 - y0 + 1) * 256, (x1 - x0 + 1) * 256, 3), 'f4')
+    for x in range(x0, x1 + 1):
+        for y in range(y0, y1 + 1):
+            p = f'{tiles}/{kind}-{z}-{x}-{y}.' + ('png' if kind == 'dem' else 'jpg')
+            if os.path.exists(p): out[(y - y0) * 256:(y - y0) * 256 + 256, (x - x0) * 256:(x - x0) * 256 + 256] = np.asarray(Image.open(p).convert('RGB'), 'f4')
+    g = size / 256; frame = np.array([(X - x0) * 256 - .5, (Y - y0) * 256 - .5, 1 / g, g])   # column and row of the eye, pixels a metre
+    if kind == 'dem': return np.maximum(out[..., 0] * 256 + out[..., 1] + out[..., 2] / 256 - 32768, 0), frame
+    return lin(out / 255).astype('f4'), frame
+
+
+def tileable(n, seed, k0, octaves, ridged=False, gain=.5):
+    """Periodic noise on n by n cells, starting with k0 waves."""
+    r = np.random.default_rng(seed); out = np.zeros((n, n), 'f4'); w = 1.; g = np.arange(n) / n
+    for o in range(octaves):
+        k = k0 * 2 ** o
+        if k > n // 2: break
+        c = np.pad(r.normal(size=(k, k)), 3, mode='wrap'); q = g * k + 3; a = map_coordinates(c, np.meshgrid(q, q, indexing='ij'), order=3).astype('f4')
+        out += w * ((1 - np.abs(a) * 1.2) if ridged else a); w *= gain
+    return (out - out.mean()) / out.std()
+
+
+def crowns(n, seed, count):
+    """A closed wood from above: height of the canopy, and a tone for each tree."""
+    from scipy.spatial import cKDTree
+    r = np.random.default_rng(seed); p = r.random((count, 2)) * n; R = n / math.sqrt(count) * r.uniform(.55, 1.05, count); tone = r.normal(0, 1, count); t = cKDTree(p, boxsize=n)
+    g = np.stack(np.meshgrid(np.arange(n), np.arange(n), indexing='ij'), -1).reshape(-1, 2) + .5; d, i = t.query(g, 5); h = np.sqrt(np.maximum(0, 1 - (d / R[i]) ** 2)) * (.6 + .4 * (R[i] / R.max())); k = h.argmax(1); q = np.arange(len(g))
+    return h[q, k].reshape(n, n).astype('f4'), tone[i[q, k]].reshape(n, n).astype('f4')
+
+
+@njit(inline='always')
+def look(a, c, r):
+    h, w = a.shape
+    c = min(max(c, 0.), w - 1.001); r = min(max(r, 0.), h - 1.001); i = int(r); j = int(c); f = r - i; g = c - j
+    return (a[i, j] * (1 - g) + a[i, j + 1] * g) * (1 - f) + (a[i + 1, j] * (1 - g) + a[i + 1, j + 1] * g) * f
+@njit(inline='always')
+def wrap(a, x, y):
+    n = a.shape[0]; x = x % n; y = y % n; i = int(y); j = int(x); f = y - i; g = x - j; i %= n; j %= n; k = (i + 1) % n; l = (j + 1) % n
+    return (a[i, j] * (1 - g) + a[i, l] * g) * (1 - f) + (a[k, j] * (1 - g) + a[k, l] * g) * f
+@njit(inline='always')
+def smooth(a, b, x):
+    t = min(1., max(0., (x - a) / (b - a))); return t * t * (3 - 2 * t)
+
+
+@njit(inline='always')
+def ground(e, n, d, N, nf, F, ff):
+    k = smooth(10500., 12500., max(abs(e), abs(n)))
+    h = 0.
+    if k < 1: h += (1 - k) * look(N, nf[0] + e * nf[2], nf[1] - n * nf[2])
+    if k > 0: h += k * look(F, ff[0] + e * ff[2], ff[1] - n * ff[2])
+    return h
+@njit(inline='always')
+def pick(m, f, e, n): return look(m, f[0] + e * f[2], f[1] - n * f[2])
+
+
+@njit(inline='always')
+def relief(e, n, d, wood, rock, scrub, G, C, B, tree):
+    """What stands on the surveyed ground, in metres."""
+    h = 0.
+    if rock > .01:
+        h += rock * (17. * wrap(G, e / 3.1 + n * .13, n / 3.1) + 4.2 * wrap(G, n / .83, e / .83) + 1.3 * wrap(B, e / .5, n / .5))
+    if wood > .01: h += wood * tree * wrap(C, e / .62, n / .62)
+    if scrub > .01: h += scrub * 1.6 * max(0., wrap(B, e / .42, n / .42))
+    return h
+
+
+@njit(parallel=True, fastmath=True)
+def march(bearing, columns, rows, e0, e1, eye, N, nf, F, ff, wood, rock, scrub, mf, wood2, rock2, scrub2, mf2, S0, s0, S1, s1, S2, s2, shade, G, C, B, T, tree, low, high, sea):
+    A = np.zeros((rows, columns, 4), np.float32); M = np.zeros((rows, columns, 4), np.float32); de = (e1 - e0) / rows
+    base = ground(0., 0., 0., N, nf, F, ff) + eye
+    for c in prange(columns):
+        a = bearing - math.pi + (c + .5) / columns * 2 * math.pi; sa = math.sin(a); ca = math.cos(a); d = low; top = e0; row = 0; pr = 0.; pg = 0.; pb = 0.
+        while d < high and row < rows:
+            e = d * sa; n = d * ca; h0 = ground(e, n, d, N, nf, F, ff)
+            near = max(abs(e), abs(n)) < 8600.
+            if near: w = pick(wood, mf, e, n); r = pick(rock, mf, e, n); s = pick(scrub, mf, e, n)
+            else: w = pick(wood2, mf2, e, n); r = pick(rock2, mf2, e, n); s = pick(scrub2, mf2, e, n)
+            h = h0 + relief(e, n, d, w, r, s, G, C, B, tree) - d * d / 14780000.
+            t = math.atan2(h - base, d)
+            if t > top:
+                q = max(2.2, d * .0006)
+                hx = ground(e + q, n, d, N, nf, F, ff) + relief(e + q, n, d, w, r, s, G, C, B, tree) - ground(e - q, n, d, N, nf, F, ff) - relief(e - q, n, d, w, r, s, G, C, B, tree)
+                hy = ground(e, n + q, d, N, nf, F, ff) + relief(e, n + q, d, w, r, s, G, C, B, tree) - ground(e, n - q, d, N, nf, F, ff) - relief(e, n - q, d, w, r, s, G, C, B, tree)
+                nx = -hx / (2 * q); ny = -hy / (2 * q); l = 1 / math.sqrt(1 + nx * nx + ny * ny); nx *= l; ny *= l; nz = l
+                if near: m = S0; f = s0
+                elif max(abs(e), abs(n)) < 30000.: m = S1; f = s1
+                else: m = S2; f = s2
+                cr = pick(m[0], f, e, n); cg = pick(m[1], f, e, n); cb = pick(m[2], f, e, n); k = pick(shade, nf, e, n) if max(abs(e), abs(n)) < 12000. else 1.
+                if h0 < .6 and sea:
+                    cr = .012; cg = .030; cb = .042; nx = .10 * wrap(B, e / 3., n / 3.); ny = .10 * wrap(B, n / 3., e / 3.); nz = 1.; k = 1.
+                else:
+                    # Give back the grain that ten metre pixels average away.
+                    crown = wrap(C, e / .62, n / .62); u = w * (.32 + .95 * crown) * (1 + .16 * wrap(T, e / .62, n / .62)) + (1 - w)
+                    y = .3 * cr + .6 * cg + .1 * cb; beds = wrap(G, (e + n) / 9., h0 / 1.05 + 9. * wrap(G, e / 40., n / 40.)) ; v = 1 + r * (.30 * beds + .26 * wrap(B, e / .7, h / .7)) + .10 * wrap(B, e / .3, n / .3)
+                    spots = smooth(.05, .55, wrap(B, e / .55, n / .55) * .8 + wrap(B, n / .19, e / .19) * .5 + .35 * wrap(G, e / 11., n / 11.)); x = .86 * s * spots
+                    cr = (cr * (1 - .65 * w) + .65 * w * y * .80) * u * max(.3, v); cg = (cg * (1 - .65 * w) + .65 * w * y * 1.14) * u * max(.3, v); cb = (cb * (1 - .65 * w) + .65 * w * y * .44) * u * max(.3, v)
+                    cr = cr * (1 + .30 * s * (1 - spots)) * (1 - x) + x * .040; cg = cg * (1 + .30 * s * (1 - spots)) * (1 - x) + x * .045; cb = cb * (1 + .30 * s * (1 - spots)) * (1 - x) + x * .022
+                k = min(1.15, max(.35, k)); ld = math.log(d / 200.) / math.log(500.)
+                while row < rows and e0 + (row + .5) * de <= t:
+                    j = rows - 1 - row; A[j, c, 0] = cr * k; A[j, c, 1] = cg * k; A[j, c, 2] = cb * k; A[j, c, 3] = 1; M[j, c, 0] = nx; M[j, c, 1] = ny; M[j, c, 2] = nz; M[j, c, 3] = ld; row += 1
+                top = t
+            d += max(1.6, d * .00055)
+    return A, M
+
+
+def masks(sat, frame, H, hf, tall):
+    """Woodland, bare rock and open scrub, told apart by colour and steepness."""
+    y, x = np.mgrid[0:sat.shape[1], 0:sat.shape[2]].astype('f4'); e = (x - frame[0]) * frame[3]; n = -(y - frame[1]) * frame[3]; c = hf[0] + e * hf[2]; r = hf[1] - n * hf[2]
+    gy, gx = np.gradient(gaussian_filter(H, 1.2), hf[3]); s = map_coordinates(np.hypot(gx, gy), [r, c], order=1, mode='nearest'); h = map_coordinates(H, [r, c], order=1, mode='nearest')
+    R, G_, B_ = sat; Y = .3 * R + .6 * G_ + .1 * B_; green = (G_ - R) / np.maximum(Y, 1e-3); st = lambda a, b, v: (lambda t: t * t * (3 - 2 * t))(np.clip((v - a) / (b - a), 0, 1))
+    wood = st(.02, .22, green) * st(.085, .045, Y) * st(tall + 150, tall - 150, h); rock = np.maximum(st(.62, 1.05, s), st(.35, .65, s) * st(.05, .12, Y)) * (1 - .8 * wood); scrub = (1 - wood) * (1 - .7 * rock) * st(.05, .17, s) * (.45 + .55 * st(.32, .10, Y))
+    return [gaussian_filter(m, .8).astype('f4') for m in (wood, rock, scrub)]
+
+
+def render(tiles, out, name):
+    lat, lon, eye, north = PLACES[name]; N, nf = mosaic(tiles, 'dem', 13, lat, lon, 13000); F, ff = mosaic(tiles, 'dem', 11, lat, lon, 75000)
+    N = gaussian_filter(N, .9); F = gaussian_filter(F, .6); sea = name == 'monaco'
+    s = [mosaic(tiles, 'sat', z, lat, lon, r) for z, r in ((14, 9000), (12, 32000), (10, 85000))]
+    # Light from the south-east lies on the pictures already. Take most of it out.
+    def flat(img, f, H, hf):
+        y, x = np.mgrid[0:img.shape[0], 0:img.shape[1]].astype('f4'); e = (x - f[0]) * f[3]; n = -(y - f[1]) * f[3]; gy, gx = np.gradient(gaussian_filter(H, 1.), hf[3]); r = hf[1] - n * hf[2]; c = hf[0] + e * hf[2]
+        nx = -map_coordinates(gx, [r, c], order=1, mode='nearest'); ny = map_coordinates(gy, [r, c], order=1, mode='nearest'); l = 1 / np.sqrt(1 + nx ** 2 + ny ** 2); t = (nx * .29 - ny * .41 + .86) * l / .86
+        return (img / np.clip(t * .8 + .2, .30, 1.4)[..., None] ** .8 * 1.25 * TONE.get(name, (1, 1, 1))).transpose(2, 0, 1).astype('f4').copy()
+    S0, S1, S2 = flat(*s[0], N, nf), flat(*s[1], F, ff), flat(*s[2], F, ff); tall = dict(calgary=2150, monaco=1500).get(name, 5000)
+    m0 = masks(S0, s[0][1], N, nf, tall); m1 = masks(S1, s[1][1], F, ff, tall)
+    shade = 1 - np.clip((gaussian_filter(N, 7) - N) / 60, -.12, .5); shade = shade.astype('f4')
+    G = tileable(2048, 1, 6, 8, True, .55); B = tileable(1024, 2, 24, 5, False, .6); C, T = crowns(1024, 3, 5200)
+    tree = dict(calgary=15., athens=7., monaco=8.).get(name, 12.); arg = (N, nf, F, ff, *m0, s[0][1], *m1, s[1][1], S0, s[0][1], S1, s[1][1], S2, s[2][1], shade, G, C, B, T, tree)
+    A, M = march(math.radians(north), 1440, 720, math.radians(-2), math.radians(30), eye, *arg, 350., 78000., sea); high = 32 * (1 - np.argmax(A[..., 3].any(1)) / 720) - 2
+    e0, e1 = -1.2, high * 1.04 + .4; A, M = march(math.radians(north), HALF * 2 * SS, ROWS * SS, math.radians(e0), math.radians(e1), eye, *arg, 350., 78000., sea)
+    k = lambda a: a.reshape(ROWS, SS, HALF * 2, SS, 4).mean((1, 3)); cover = k(A)[..., 3]; A = k(np.dstack([A[..., :3] * A[..., 3:], A[..., 3]])); M = k(M * A.repeat(SS, 0).repeat(SS, 1)[..., 3:] ** 0 * 1.)
+    w = np.maximum(cover, 1e-3)[..., None]; rgb = A[..., :3] / w; form = M / w
+    # Let colour and distance run on past the skyline, for clean filtering.
+    solid = cover > .5; first = np.argmax(solid, 0); r = np.arange(ROWS)[:, None]; src = np.where(r < first, first, r); c = np.arange(HALF * 2)[None]; rgb = rgb[src, c]; form = form[src, c]
+    print(name, 'rises to %.1f degrees' % high, 'mean', rgb[solid].mean(0).round(3), flush=True)
+    def fold(a): a = np.concatenate([a[:, -PAD:], a, a[:, :PAD]], 1); return np.concatenate([a[:, :HALF + 2 * PAD], a[:, HALF:HALF * 2 + 2 * PAD]], 0)
+    pic = np.dstack([srgb(np.clip(rgb * 1.6, 0, 1)), cover]); Image.fromarray((fold(pic) * 255 + .5).astype('u1')).save(f'{out}/{name}.webp', quality=80, alpha_quality=90, method=6, exact=True)
+    # The normal in the frame of the arena: x to the right of north, z towards the south.
+    a = math.radians(north); x = form[..., 0] * math.cos(a) - form[..., 1] * math.sin(a); z = -(form[..., 0] * math.sin(a) + form[..., 1] * math.cos(a)); f = np.dstack([x * .5 + .5, z * .5 + .5, form[..., 3]]); f = f.reshape(ROWS // 2, 2, HALF, 2, 3).mean((1, 3))
+    g = np.concatenate([f[:, -PAD // 2:], f, f[:, :PAD // 2]], 1); g = np.concatenate([g[:, :HALF // 2 + PAD], g[:, HALF // 2:HALF + PAD]], 0)
+    Image.fromarray((np.clip(g, 0, 1) * 255 + .5).astype('u1')).save(f'{out}/{name}-form.webp', quality=84, method=6)
+    return dict(low=round(e0, 3), high=round(e1, 3))
+
+
+if __name__ == '__main__':
+    tiles, out, *names = sys.argv[1:]; os.makedirs(out, exist_ok=True); p = out + '/land.json'; book = json.load(open(p)) if os.path.exists(p) else {}
+    for name in names or PLACES: book[name] = render(tiles, out, name); json.dump(book, open(p, 'w'), indent=1)

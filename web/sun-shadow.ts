@@ -53,6 +53,8 @@ export function distantSun(sc:T.Scene,axis:T.Vector3,size:number,reach:{x:number
   if(!(o instanceof T.Mesh)||o.userData.noShadow)return false
   const m=o.material as T.Material
   if(o.userData.castFar)return true
+  // Cards placed by their own shader have no shape of their own here.
+  if((o.geometry as T.InstancedBufferGeometry).isInstancedBufferGeometry&&!(o instanceof T.InstancedMesh)&&!o.customDepthMaterial)return false
   return !(m.transparent&&!m.alphaTest)&&m.depthWrite!==false&&!o.userData.groundGrid&&!(m instanceof T.ShaderMaterial)
  }
  return {light,stale(){light.shadow.needsUpdate=true},

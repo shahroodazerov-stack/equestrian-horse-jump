@@ -46,7 +46,7 @@ const lobes=`
   vec3 l=directLight.direction,d=vec3(dot(l,across),dot(l,above),dot(l,ahead)),w=d*d;
   float front=w.x*(d.x>0.?lit0.x:lit0.y)+w.y*max(0.,sign(d.y))*lit0.z+w.z*(d.z>0.?lit1.x:0.),back=w.z*(d.z>0.?0.:lit1.y);
   // Leaves held against the sun glow yellow-green.
-  reflectedLight.directDiffuse+=directLight.color*(front+back*vec3(1.25,1.35,.62))*1.12*BRDF_Lambert(material.diffuseColor);
+  reflectedLight.directDiffuse+=directLight.color*(front+back*vec3(1.25,1.35,.62)*THROUGH)*1.12*BRDF_Lambert(material.diffuseColor);
  }
  #undef RE_Direct
  #define RE_Direct RE_Crown
@@ -114,10 +114,15 @@ export function forest(sc:T.Scene,plan:readonly Plant[],site:number,field:boolea
       lit0=mix(texture2D(sunlit,vec2(seen.x*.5,1.-seen.y)).rgb,texture2D(sunlit,vec2(seen.z*.5,1.-seen.w)).rgb,share);
       lit1=mix(texture2D(sunlit,vec2(seen.x*.5+.5,1.-seen.y)).rgb,texture2D(sunlit,vec2(seen.z*.5+.5,1.-seen.w)).rgb,share);
       lit0=lit0*lit0*page2.w+page2.z;lit1=lit1*lit1*page2.w+page2.z;
-      diffuseColor.rgb=mix(c0.rgb,c1.rgb,share)*dye;`)
+      diffuseColor.rgb=mix(c0.rgb,c1.rgb,share)*dye;
+      #if UMBRELLA
+      // Mature needles are a deep, dusty green over grey-brown plates.
+      diffuseColor.rgb=mix(vec3(dot(diffuseColor.rgb,vec3(.3,.6,.1))),diffuseColor.rgb,.62)*vec3(.70,.70,.76);
+      #endif`)
      .replace('#include <normal_fragment_begin>','vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;')
      .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=min(1.,lit1.z*1.15+.03);')
    }
+   Object.assign(mat,{defines:{THROUGH:/^(stone|fir|pine|cypress)/.test(name)?'.32':'.85',UMBRELLA:Number(name.startsWith('stone'))}})
    mat.customProgramCacheKey=()=>'crown'+roof+/^(cypress|bush|stone)/.test(name)
    const m=new T.Mesh(g,mat);m.name=look.name+' · '+name+(roof?' from above':'');m.frustumCulled=false;m.userData.trees=n;m.userData.species=name
    if(!roof){

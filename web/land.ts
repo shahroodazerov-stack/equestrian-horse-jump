@@ -1,0 +1,72 @@
+// The country beyond the arena, rendered from surveys of the real place by
+// tools/assets/terrain. The pictures hold reflectance, slope and distance,
+// so the sun of the day lights them and the air in between takes its share.
+import * as T from 'three'
+import type {Course} from '../content/courses'
+import type {Plate,Rig} from './photo-sky'
+
+type View={low:number,high:number}
+// How hazy the day is, against a clear one with sixty kilometres of sight.
+const places=['athens','aachen','calgary','dublin','rome','','monaco','','','sussex'],murk=[1.5,2.3,.85,3.2,1.9,1,1.25,1,1,3]
+const land=new Map<string,[HTMLImageElement,HTMLImageElement,View]>()
+let pending:Promise<void>|undefined
+export function loadLand(){
+ if(typeof Image==='undefined')return Promise.resolve()
+ return pending??=(async()=>{
+  try{
+   const book=await (await fetch('./land/land.json')).json() as Record<string,View>
+   const picture=async(url:string)=>{const i=new Image();i.src=url;await i.decode();return i}
+   await Promise.all(Object.entries(book).map(async([name,view])=>{
+    try{land.set(name,[await picture(`./land/${name}.webp`),await picture(`./land/${name}-form.webp`),view])}catch{/* keep the drawn hills */}
+   }))
+  }catch{/* keep the drawn hills */}
+ })()
+}
+const HALF=6112,PAD=16
+export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:boolean){
+ const site=c.circuit?.site??0,found=land.get(places[site])
+ if(!found)return false
+ const [colour,form,{low:e0,high:e1}]=found,rad=Math.PI/180
+ const texture=(img:HTMLImageElement,shrink:number)=>{
+  let source:TexImageSource=img
+  if(shrink>1){const k=document.createElement('canvas');k.width=img.naturalWidth/shrink;k.height=img.naturalHeight/shrink;const x=k.getContext('2d')!;x.imageSmoothingQuality='high';x.drawImage(img,0,0,k.width,k.height);source=k}
+  const t=new T.Texture(source);t.colorSpace=T.NoColorSpace;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.anisotropy=4;t.needsUpdate=true;return t
+ }
+ const map=texture(colour,low?2:1),slope=texture(form,low?2:1),plate=new T.Texture(p.image)
+ plate.colorSpace=T.NoColorSpace;plate.wrapS=T.RepeatWrapping;plate.minFilter=plate.magFilter=T.LinearFilter;plate.generateMipmaps=false;plate.needsUpdate=true
+ const g=new T.BufferGeometry(),at:number[]=[],index:number[]=[],n=128,r=690
+ for(let i=0;i<=n;i++){const a=i/n*2*Math.PI;for(const e of [e0,e1])at.push(r*Math.sin(a),r*Math.tan(e*rad),-r*Math.cos(a));if(i){const k=2*i;index.push(k-2,k-1,k,k,k-1,k+1)}}
+ g.setAttribute('position',new T.Float32BufferAttribute(at,3));g.setIndex(index)
+ const m=new T.ShaderMaterial({side:T.DoubleSide,transparent:true,depthWrite:false,fog:false,
+  uniforms:{map:{value:map},slope:{value:slope},plate:{value:plate},azimuth:{value:p.azimuth},bias:{value:p.bias},gain:{value:rig.sky*1.25},span:{value:new T.Vector2(e0*rad,e1*rad)},
+   sun:{value:sun.clone().normalize()},key:{value:new T.Vector3(...rig.tint).multiplyScalar(rig.sun)},fill:{value:rig.sky},murk:{value:murk[site]}},
+  vertexShader:'varying vec3 ray;void main(){ray=mat3(modelMatrix)*position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:`varying vec3 ray;uniform sampler2D map,slope,plate;uniform float azimuth,bias,gain,fill,murk;uniform vec2 span;uniform vec3 sun,key;
+   vec3 decode(vec3 x){x=min(pow(x,vec3(2.2)),.9975);return x/(1.-x);}
+   vec3 air(vec2 d,float e){float t=clamp(e/1.5707963,0.,1.);t=t/(bias*(1.-t)+1.);return decode(texture2D(plate,vec2(fract((atan(d.y,d.x)-azimuth)/6.2831853),max(.004,t))).rgb)*gain;}
+   void main(){
+    float flat_=length(ray.xz),turn=atan(ray.x,-ray.z)/6.2831853+.5,rise=(atan(ray.y/flat_)-span.x)/(span.y-span.x);
+    // The turn is cut in two and stacked. Keep the scale through the cut.
+    vec3 gx=dFdx(ray),gy=dFdy(ray);vec2 across=vec2(-ray.z,ray.x)/(flat_*flat_)/6.2831853;
+    float back=step(.5,turn),u=(fract(turn*2.)*${HALF}.+${PAD}.)/${HALF+2*PAD}.;
+    vec2 k=vec2(${(2*HALF/(HALF+2*PAD)).toFixed(6)},.5/(span.y-span.x)),at=vec2(u,1.-(back+1.-clamp(rise,.002,.998))*.5);
+    vec2 dx=vec2(dot(gx.xz,across),gx.y/flat_)*k,dy=vec2(dot(gy.xz,across),gy.y/flat_)*k;
+    vec4 c=textureGrad(map,at,dx,dy);if(c.a<.01)discard;
+    vec3 f=textureGrad(slope,at,dx,dy).rgb;
+    vec3 albedo=pow(c.rgb,vec3(2.2))/1.6,N=vec3(f.x*2.-1.,0.,f.y*2.-1.);N.y=sqrt(max(.02,1.-dot(N.xz,N.xz)));
+    float far_=200.*pow(500.,f.z);
+    // The mean of a lit and a shaded half never falls quite to nothing.
+    float face=dot(N,sun);face=face>0.?face:0.;
+    vec3 lit=albedo*.3183*(key*(face*.94+.02)+fill*vec3(.86,1.,1.22)*(.62+.38*N.y)+(key*sun.y+fill)*vec3(.050,.048,.036)*(1.-N.y));
+    vec3 through=exp(-far_*vec3(1.55,2.15,3.6)*1e-5*murk);
+    vec2 d=ray.xz/flat_;vec3 veil=air(d,.035)*.72+air(d,.10)*.18;
+    // Looking towards the sun, the near air is brighter than the sky behind.
+    veil*=1.+.35*pow(max(0.,dot(normalize(ray),sun)),6.);
+    gl_FragColor=vec4(lit*through+veil*(1.-through),c.a);
+    #include <colorspace_fragment>
+   }`})
+ m.userData.emitter=true
+ m.addEventListener('dispose',()=>{map.dispose();slope.dispose();plate.dispose()})
+ const mesh=new T.Mesh(g,m);mesh.name='Surveyed horizon';mesh.renderOrder=-20;mesh.frustumCulled=false;mesh.castShadow=mesh.receiveShadow=false
+ sky.add(mesh);return true
+}

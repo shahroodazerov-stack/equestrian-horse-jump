@@ -3,6 +3,7 @@ import {castLight} from './mast'
 import {photographed,lightVenue} from './daylit'
 import {fieldPrints} from './field-print'
 import {woodland} from './woodland'
+import {horizon} from './land'
 import {airlight,bridgeAir,floodAir} from './airlight'
 import {monitors} from './notice-board'
 import {hosts} from './loges'
@@ -236,7 +237,8 @@ function landscape(sc:T.Scene,c:Course,performanceMode:boolean,photo:ReturnType<
  // Atmosphere is fixed to the camera horizontally. Ridges are independently shaded strips.
  const sky=group(sc)
  const night=c.night,light=illumination(c),axis=light.sun.clone().normalize()
- atmosphere(sky,c.circuit?.site??0,night,light,performanceMode,photo)
+ const surveyed=!!photo&&horizon(sky,c,photo.plate,photo.rig,light.sun,performanceMode)
+ atmosphere(sky,c.circuit?.site??0,night,light,performanceMode,photo,!surveyed)
  // Continue the field haze up the three hills behind the new tree line.
  // Keep the solar disc and the cloud layer clear of terrain fog.
  if(xc)for(const part of sky.children)if(part instanceof T.Mesh&&(part.name.startsWith('Distant ridge ')||part.name==='Lower mountain woodland'))part.material.fog=true
