@@ -1,0 +1,43 @@
+# Models, pictures and sounds
+
+Everything in `public/` with its author, source and licence. The packer writes the same list per file to `dist/manifest.json` from [tools/credits.mjs](../tools/credits.mjs) and stops on a file without an entry. `node tools/audit.mjs` reads every model and picture and checks geometry, skeletons and sizes.
+
+## Attribution required
+
+| Used for | Work | Author | Licence |
+| --- | --- | --- | --- |
+| Horse | [1801005 - Ping Pong](https://sketchfab.com/3d-models/f753ec2a20c24063ac0b9bccd04329b2) | artylobster | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Adapted: retopology, new proportions, rig, coat, mane, tail and tack |
+| Horizon pictures | [EOxCloudless](https://cloudless.eox.at) | EOX IT Services GmbH. Contains modified Copernicus Sentinel data 2016 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Adapted: draped over the survey and drawn as a panorama |
+| Horizon shape | [Terrain Tiles](https://registry.opendata.aws/terrain-tiles) | Mapzen, Tilezen and the [public surveys listed there](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) | Attribution |
+
+The horse appears in the stills in `stable/`, `venues/` and `home-*.webp`, so the credit covers those too. The game shows these credits under Settings, Saves & guide.
+
+## CC0
+
+| Used for | Source |
+| --- | --- |
+| Riders, spectators, officials | [MakeHuman](http://www.makehumancommunity.org) base figure, skins, clothes and hair by its team, with community assets by toigo, Elvaerwyn, Joel Palmius, Namuhekam, cortu, jujube and AEthelraed Unraed |
+| Skies | [Poly Haven](https://polyhaven.com/hdris): pizzo_pernice (Andreas Mischok, Jarod Guest), kloofendal_48d_partly_cloudy, kloofendal_38d_partly_cloudy, rustig_koppie, table_mountain_1, qwantani_dusk_2, qwantani_night (Greg Zaal, Jarod Guest), kloofendal_overcast, kloofendal_43d_clear (Greg Zaal), sunflowers, evening_road_01 (Sergej Majboroda, Jarod Guest) |
+| Trees, shrubs, flowers | [Poly Haven](https://polyhaven.com/models): fir_tree_01, fir_sapling, pine_tree_01, pine_sapling_small, jacaranda_tree, island_tree_01, island_tree_02, fern_02, calathea_orbifolia_01, dandelion_01, grass_medium_01 (Rob Tuytel, Rico Cilliers), tree_small_02, potted_plant_01, potted_plant_02, grass_medium_02 (Rico Cilliers), flower_gazania, searsia_burchellii, searsia_lucida (James Ray Cock, Jenelle van Heerden), didelta_spinosa (Jenelle van Heerden), rock_moss_set_01 (Kless Gyzen) |
+| Bark, timber, stone, dry grass, track | [Poly Haven](https://polyhaven.com/textures): palm_bark, withered_grass (Charlotte Baglioni), pine_bark (Dimitrios Savva), rocky_trail_02, rustic_stone_wall_02 (Amal Kumar), rough_wood, sandstone_cracks, plywood (Rob Tuytel) |
+| Cloth, leather, turf, sand, scratches | [ambientCG](https://ambientcg.com): Fabric019, 036, 061, 062, 063, Leather026, 030, Grass004, 005, Ground054, Scratches005, SurfaceImperfections008, 013 |
+| Hooves and breath | Freesound recordings by craigsmith, gbnelso, Garuda1982 and mrrap4food. See [field-audio.md](field-audio.md) |
+
+Music and crowd sounds were made with Suno. See [sound.md](sound.md). Barlow Condensed and Manrope use the SIL Open Font License 1.1. Three.js uses the MIT licence.
+
+## How they were made
+
+The builders live in [tools/assets](../tools/assets). Each file starts with the command that runs it and the source folders it expects. They need Python with `bpy`, `numpy`, `scipy`, `trimesh`, `xatlas`, `pymeshlab` and `Pillow`. The originals are not in this repository. The game needs only what is in `public/`.
+
+| Folder | Builder |
+| --- | --- |
+| `horse/` | `tools/assets/horse` fits the body, unwraps it, lays the hair, sews the tack and writes the maps |
+| `rider/`, `crowd/` | `tools/assets/people` poses the figures, simulates and sews their clothes, and pictures the crowd from several sides |
+| `trees/`, `flora/` | `tools/assets/plants` |
+| `land/` | `tools/assets/terrain` |
+| `sky/` | `tools/assets/skies.py` |
+| `footing/` | `tools/assets/footing.py`, `tools/assets/blades.py` |
+| `country/`, `wear/`, `cloth/` | `tools/assets/country.py`, `tools/assets/wear.py`, `tools/assets/detail.py` |
+| `stable/`, `venues/`, `home-*.webp` | Photographed in the game with `tools/shoot/shoot.mjs` |
+
+`tools/assets/mend.py` repairs triangles without area and vertices without a normal. The horse and rider exporters call it.

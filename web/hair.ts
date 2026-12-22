@@ -28,8 +28,10 @@ function strandMap(){
  return blank
 }
 export type Breeze={value:T.Vector4}                       // direction in the horse's frame, time
-type Options={root:T.Color,tip:T.Color,own?:boolean,solid?:boolean,sway?:Breeze,cover?:number,gloss?:number}
+type Options={root:T.Color,tip:T.Color,own?:boolean,solid?:boolean,scalp?:boolean,sway?:Breeze,cover?:number,gloss?:number}
 // own: colour comes with the vertices. solid: no gaps between the strands.
+// scalp: every strand starts at its own distance from the hairline, and a net
+// holds the bun.
 export function hairMaterial(o:Options){
  const m=new T.MeshStandardMaterial({color:0xffffff,roughness:.62,side:T.DoubleSide,vertexColors:!!o.own})
  m.onBeforeCompile=shader=>{
@@ -55,10 +57,18 @@ export function hairMaterial(o:Options){
    // merge into one soft sheen in place of a glitter of separate hairs.
    float lod=clamp(log2(max(length(dFdx(lockAt)*vec2(1.,.4)),length(dFdy(lockAt)*vec2(1.,.4)))*512.),0.,6.),merge=smoothstep(1.2,3.6,lod);
    ${o.solid?'':'{float a=st.g*(1.+.22*lod)+merge*.5*smoothstep(0.,.12,st.g);if(a<coverAt)discard;}'}
+   ${o.scalp?`{
+    float own_=texture2D(strandMap,vec2(lockAt.x,.22)).r,grain_=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+    if(lockOf.g<.04+.92*mix(clamp((own_-.2)*1.7,0.,1.),grain_,.35+.65*merge))discard;
+   }`:''}
    st.rb=mix(st.rb,vec2(.5),merge*.75);
    float along=lockOf.g;
    vec3 dye=mix(rootTone,tipTone,smoothstep(.25,1.05,along))*(.55+.95*st.r)*(.8+.4*lockOf.r);
    ${o.own?'dye=vColor.rgb*(.34+1.3*dot(vColor.rgb,vec3(.3,.6,.1)));dye*=.62+.85*st.r;diffuseColor.rgb=vec3(1.);':''}
+   ${o.scalp?`if(lockOf.a>.5){
+    vec2 k_=lockAt*vec2(.9,34.);k_=vec2(k_.x+k_.y,k_.x-k_.y);vec2 e_=abs(fract(k_)-.5),y_=fwidth(k_);
+    float net=max(smoothstep(.5-.05-y_.x,.5,e_.x)*min(1.,.1/y_.x),smoothstep(.5-.05-y_.y,.5,e_.y)*min(1.,.1/y_.y));dye*=1.-.6*net;
+   }`:''}
    hairDye=dye;hairSky=clamp(lockOf.b,0.,1.);diffuseColor.rgb=dye;
   `).replace('#include <color_fragment>','').replace('#include <normal_fragment_maps>',`
    // Both faces of a lock belong to one rounded surface.
@@ -84,7 +94,7 @@ export function hairMaterial(o:Options){
    #endif
   `)
  }
- m.customProgramCacheKey=()=>'hair-'+[!!o.own,!!o.solid,!!o.sway].join()
+ m.customProgramCacheKey=()=>'hair-'+[!!o.own,!!o.solid,!!o.scalp,!!o.sway].join()
  return m
 }
 // The shadow pass needs the same gaps.

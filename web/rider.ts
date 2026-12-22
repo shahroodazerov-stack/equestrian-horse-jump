@@ -51,20 +51,23 @@ function onBody(m:T.MeshStandardMaterial){
  }
  return m
 }
-function complexion(map:T.Texture,which:number){
+function complexion(map:T.Texture,which:number,shirt:T.Color){
  const m=new T.MeshPhysicalMaterial({map,roughness:.46,ior:1.4,sheen:.12,sheenRoughness:.5,sheenColor:new T.Color(.55,.45,.40)})
  const dark=which===1
  m.onBeforeCompile=shader=>{
-  Object.assign(shader.uniforms,{tint:{value:[new T.Color(.93,.83,.76),new T.Color(1.12,1.02,.98),new T.Color(.88,.86,.84)][which]},bleed:{value:dark?new T.Vector3(.24,.10,.06):new T.Vector3(.42,.15,.08)}})
-  shader.vertexShader='attribute vec3 _rest;attribute vec4 color;varying vec3 body;varying float open_;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n body=_rest*2.;open_=color.b;')
-  shader.fragmentShader='varying vec3 body;varying float open_;uniform vec3 tint,bleed;\n'+bumpOf+shader.fragmentShader
+  Object.assign(shader.uniforms,{tint:{value:[new T.Color(.93,.83,.76),new T.Color(1.12,1.02,.98),new T.Color(.88,.86,.84)][which]},bleed:{value:dark?new T.Vector3(.24,.10,.06):new T.Vector3(.31,.12,.07)},shirt:{value:shirt}})
+  shader.vertexShader='attribute vec3 _rest;attribute vec4 color;varying vec3 body;varying float open_,under_;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n body=_rest*2.;open_=color.b;under_=color.r;')
+  shader.fragmentShader='varying vec3 body;varying float open_,under_;uniform vec3 tint,bleed,shirt;\n'+bumpOf+shader.fragmentShader
    .replace('#include <map_fragment>',`#include <map_fragment>
-    vec3 mm=body*1000.;float blotch=nn(mm*.055)*.6+nn(mm*.19)*.4;
+    vec3 mm=body*1000.;float blotch=nn(mm*.055)*.6+nn(mm*.19)*.4,mottle=nn(mm*.42)*.55+nn(mm*.95)*.45-.5,mole=smoothstep(.86,.93,nn(mm*.21+7.))*smoothstep(.35,.75,nn(mm*.7));
     // Blood lies nearer the surface over the nose, cheeks and ears.
     float az=abs(mm.z),warm=exp(-dot(vec2(az-34.,mm.y+34.)/vec2(19.,17.),vec2(az-34.,mm.y+34.)/vec2(19.,17.)))+.8*exp(-dot(vec2(az,mm.y+38.)/vec2(12.,12.),vec2(az,mm.y+38.)/vec2(12.,12.)))+smoothstep(66.,76.,az)*.8;
     diffuseColor.rgb*=tint*(.90+.20*blotch)*mix(vec3(1.),vec3(1.10,.88,.86),clamp(warm,0.,1.)*${dark?'.35':'.55'});
     float pore=smoothstep(.62,.30,nn(mm*vec3(2.1,2.1,2.1)))*exp(-max(length(fwidth(mm))*3.,0.));
-    diffuseColor.rgb*=1.-.10*pore;`)
+    diffuseColor.rgb*=1.-.10*pore;
+    // Uneven colour a few millimetres across, and the odd freckle.
+    diffuseColor.rgb*=1.+mottle*vec3(.10,.20,.20)-mole*vec3(.10,.20,.26)*${which===2?'.4':'1.'};
+    if(under_>.5)diffuseColor.rgb=shirt;`)
    .replace('#include <roughnessmap_fragment>',`float roughnessFactor=roughness;
     float shine=exp(-dot(vec2(az*.8,mm.y+20.)/vec2(16.,34.),vec2(az*.8,mm.y+20.)/vec2(16.,34.)))+.7*smoothstep(18.,34.,mm.y);
     roughnessFactor+=-.09*shine+.10*(blotch-.5)+.10*pore;`)
@@ -83,14 +86,14 @@ function complexion(map:T.Texture,which:number){
     void RE_Flesh(const in IncidentLight light,const in vec3 P,const in vec3 N,const in vec3 view,const in vec3 coatN,const in PhysicalMaterial flesh,inout ReflectedLight sum){
      RE_Direct_Physical(light,P,N,view,coatN,flesh,sum);
      float d=dot(N,light.direction);vec3 wrap=max(vec3(0.),(vec3(d)+bleed)/((1.+bleed)*(1.+bleed)));
-     sum.directDiffuse+=light.color*max(vec3(0.),wrap-max(0.,d))*flesh.diffuseColor*.31831;
+     sum.directDiffuse+=light.color*max(vec3(0.),wrap-max(0.,d))*flesh.diffuseColor*.31831*smoothstep(.15,.7,open_);
      float ear=smoothstep(68.,78.,abs(body.z)*1000.)*pow(max(0.,dot(view,-light.direction)),2.5);
      sum.directDiffuse+=light.color*ear*vec3(.10,.018,.008);
     }`)
    .replace('#include <aomap_fragment>',`
     vec3 bounce=mix(vec3(open_),vec3(1.),.35*vec3(.8,.35,.25));reflectedLight.indirectDiffuse*=bounce*open_/max(open_,.25);reflectedLight.indirectSpecular*=open_*open_;`)
  }
- m.customProgramCacheKey=()=>'complexion-'+dark
+ m.customProgramCacheKey=()=>'complexion-'+which
  return m
 }
 function eye(which:number){
@@ -171,7 +174,7 @@ function velvet(tone:T.Color){
   diffuseColor.rgb=tone0*(.72+.5*nap)*(1.-.25*hem);
  `.replace('texture2D(tile,at*24.).b','mix(.5,nn(vec3(at*700.,1.)),exp(-length(fwidth(at))*900.))'),'',''))
 }
-function linen(tone=new T.Color(.80,.80,.785)){
+function linen(tone:T.Color){
  const m=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.78,sheen:.2,sheenRoughness:.6,sheenColor:new T.Color(.6,.6,.6),side:T.DoubleSide})
  return dress(m,'shirt',{tile:{value:weave('linen')},tone0:{value:tone}},'uniform sampler2D tile;uniform vec3 tone0;vec3 tl;','tl=texture2D(tile,at*14.).rgb;diffuseColor.rgb=tone0*(1.+.12*(tl.b-.5));','','normal=bend(normal,-vViewPosition,at,(tl.xy*2.-1.)*.22);')
 }
@@ -252,12 +255,14 @@ function supple(glove:T.Color,strap:T.Color){
 }
 function shell(tone:T.Color,panel:T.Color,cover:boolean){
  const m=new T.MeshPhysicalMaterial({color:0xffffff,roughness:cover?.5:.62,clearcoat:cover?0:.10,clearcoatRoughness:.4,sheen:cover?.5:.25,sheenRoughness:.45,sheenColor:tone.clone().lerp(new T.Color(1,1,1),.3),side:T.DoubleSide})
- return onBody(dress(m,'helmet-'+cover,{tone0:{value:tone},tone1:{value:panel}},'uniform vec3 tone0,tone1;float relief_,mid;',`
-  mid=${cover?'0.':'smoothstep(.35,.65,trim.r)*(1.-trim.a)'};float fine=nn(body*2600.),rim=trim.g;
+ return onBody(dress(m,'helmet-'+cover,{tone0:{value:tone},tone1:{value:panel}},'uniform vec3 tone0,tone1;float relief_,mid,rim;',`
+  // A raised centre panel with a fine metallic piping along each side.
+  float past=abs(body.z)-trim.r*.05,up_=smoothstep(.017,.023,at.y)*(1.-trim.a)*${cover?'0.':'1.'},pw=max(fwidth(past),1e-5);
+  mid=smoothstep(.0006+pw,-.0006-pw,past)*up_;rim=smoothstep(.0011+pw,.0005,abs(past-.0014))*min(1.,.0016/pw)*up_;float fine=nn(body*2600.);
   diffuseColor.rgb=mix(tone0,tone1,mid)*(.84+.32*fine);
-  ${cover?'':'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.30,.30,.31),smoothstep(.55,.85,rim)*.9);'}
-  relief_=.00005*fine*exp(-length(fwidth(body))*1600.);
- `,'roughnessFactor=mix(roughnessFactor,.26,smoothstep(.55,.85,rim)*'+(cover?'0.':'1.')+');roughnessFactor+=.16*mid;','normal=relief(normal,-vViewPosition,relief_);'))
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.30,.30,.31),rim*.9);
+  relief_=.00005*fine*exp(-length(fwidth(body))*1600.)+(.0011*smoothstep(.0004,-.0014,past)+.0009*rim)*up_*exp(-pw*900.);
+ `,'roughnessFactor=mix(roughnessFactor,.26,rim);roughnessFactor+=.16*mid;','normal=relief(normal,-vViewPosition,relief_);'))
 }
 const palette:[number,number,number,number,number][]=[
  [.56,.55,.53,.22,1],[.40,.405,.42,.30,1],[.66,.47,.20,.25,1],[.60,.43,.17,.30,1],[.016,.015,.014,.72,0],[.012,.012,.013,.50,0],[.018,.018,.020,.95,0],[.020,.020,.022,.60,0],[.013,.013,.014,.38,0]]
@@ -280,14 +285,14 @@ export function rider(which:number,mode:number,low:boolean,coat:T.Color,number:n
  const skeleton=new T.Skeleton(bones,names.map(()=>new T.Matrix4()))
  const xc=mode===2,dressage=mode===1
  const rgb=(h:number)=>new T.Color(h)
- const hairTone=[rgb(0x2a1810),rgb(0x0d0a09),rgb(0x5a2a16)][which],tip=[rgb(0x4a2c1b),rgb(0x181210),rgb(0x8a4a26)][which]
+ const hairTone=[rgb(0x2a1810),rgb(0x0d0a09),rgb(0x432417)][which],tip=[rgb(0x4a2c1b),rgb(0x181210),rgb(0x6f4229)][which]
  const collar=dressage?coat.clone().multiplyScalar(.6):[rgb(0x14335f),rgb(0x0f1830),rgb(0x081d1b)][which]
  const front=(({elena:[.085,.285],marcus:[.07,.275],marta:[.085,.285]}) as Record<string,[number,number]>)[people[which]]
- const black=rgb(0x0e0d0d)
+ const black=rgb(0x0e0d0d),shirt=xc?coat.clone().multiplyScalar(1.15):new T.Color(.80,.80,.785)
  const make:Record<string,()=>T.Material>={
-  skin:()=>complexion(skin,which),eye:()=>eye(which),lash:()=>strands(lash,hairTone),
-  hair:()=>hairMaterial({root:hairTone,tip,solid:true,gloss:which===1?.4:.8}),
-  wool:()=>worsted(coat,fit,front,xc?1:0),collar:()=>velvet(collar),linen:()=>linen(xc?coat.clone().multiplyScalar(1.15):undefined),vest:()=>foam(rgb([0x0f1a30,0x1a1a1d,0x12201f][which]),coat.clone(),number),twill:()=>stretch(new T.Color(.76,.755,.73)),
+  skin:()=>complexion(skin,which,shirt),eye:()=>eye(which),lash:()=>strands(lash,hairTone),
+  hair:()=>hairMaterial({root:hairTone,tip,solid:true,scalp:true,gloss:which===1?.4:.8}),
+  wool:()=>worsted(coat,fit,front,xc?1:0),collar:()=>velvet(collar),linen:()=>linen(shirt),vest:()=>foam(rgb([0x0f1a30,0x1a1a1d,0x12201f][which]),coat.clone(),number),twill:()=>stretch(new T.Color(.76,.755,.73)),
   boot:()=>polished(black.clone().multiplyScalar(.8)),hide:()=>supple(dressage?new T.Color(.72,.72,.70):rgb(0x141315),rgb(0x15110f)),
   shell:()=>xc?shell(coat.clone(),coat.clone(),true):shell([rgb(0x10182b),rgb(0x101013),rgb(0x101013)][which],[rgb(0x070b16),rgb(0x08080a),rgb(0x08080a)][which],false),
   hard:()=>hardware(xc),badge:()=>crested(['GRE','GBR','ITA'][which])
