@@ -1,0 +1,114 @@
+import * as T from 'three'
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
+
+// Beds, ferns and planters built from photographs of real plants. Every kind
+// is one instanced mesh near the camera and a lighter one further away.
+const kinds=['bed0','bed1','bed2','pot','urn'] as const
+export type Kind=typeof kinds[number]
+type Sown={kind:Kind,at:T.Matrix4,x:number,z:number,main:T.Color,other:T.Color,phase:number}
+const shapes=new Map<string,T.BufferGeometry>()
+let sheet:T.Texture|undefined,waiting:Promise<void>|undefined
+export const loadFlora=()=>waiting??=Promise.all([
+ new GLTFLoader().loadAsync('./flora/flora.glb').then(({scene})=>scene.traverse(o=>{if(o instanceof T.Mesh)shapes.set(o.name,o.geometry)})),
+ new T.TextureLoader().loadAsync('./flora/flora.webp').then(t=>{t.flipY=false;t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;sheet=t})]).then(()=>{},e=>{waiting=undefined;throw e})
+
+// Reflectance of real petals, in linear light.
+const petals={white:[.74,.72,.66],pink:[.72,.20,.36],rose:[.62,.05,.17],red:[.56,.022,.02],yellow:[.80,.49,.03],orange:[.78,.19,.012],violet:[.24,.07,.40],lilac:[.52,.34,.62],apricot:[.80,.42,.20]} as const
+type Petal=keyof typeof petals
+export const dyes=([a,b]:readonly [Petal,Petal])=>[new T.Color(...petals[a]),new T.Color(...petals[b])] as const
+export const potted:readonly (readonly [Petal,Petal])[]=[['red','pink'],['rose','white'],['red','red'],['pink','white'],['orange','yellow']]
+
+export const sown:Sown[]=[]
+export function sow(o:T.Object3D,kind:Kind,at:T.Vector3,yaw:number,size:number|T.Vector3,colours:readonly [Petal,Petal]){
+ o.updateWorldMatrix(true,false)
+ const s=typeof size==='number'?new T.Vector3(size,size,size):size
+ const m=new T.Matrix4().compose(at,new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),yaw),s).premultiply(o.matrixWorld)
+ const [main,other]=dyes(colours),e=m.elements
+ sown.push({kind,at:m,x:e[12],z:e[14],main,other,phase:.29*e[12]+.47*e[14]})
+}
+// A clay pot beside a jump, a letter or a gate.
+export function pot(p:T.Group,x:number,z:number,k:number){
+ const at=new T.Vector3(x,0,z)
+ sow(p,'pot',at,x*7+k*2.1,1,potted[k%potted.length]);((p.userData.planters??=[]) as T.Vector3[]).push(at)
+}
+
+const sway=`
+ {
+  #ifdef USE_INSTANCING
+  mat4 stand=instanceMatrix;
+  #else
+  mat4 stand=mat4(1.);
+  #endif
+  float loose=color.a*color.a*.05*air.y,wave=air.x*2.1+airy+dot(position.xz,vec2(1.7,2.3));
+  vec3 push_=vec3(cos(air.z),0.,sin(air.z))*loose*(.6+.4*sin(wave))+vec3(sin(wave*2.7),.35*sin(wave*3.3),cos(wave*2.3))*loose*.16;
+  transformed+=(transpose(mat3(stand))*push_)/dot(stand[0].xyz,stand[0].xyz);
+ }`
+const lit=`
+ float openness,thin;
+ void RE_Leaf(const in IncidentLight directLight,const in vec3 geometryPosition,const in vec3 geometryNormal,const in vec3 geometryViewDir,const in vec3 geometryClearcoatNormal,const in PhysicalMaterial material,inout ReflectedLight reflectedLight){
+  IncidentLight l=directLight;l.color*=mix(1.,openness,.62);
+  RE_Direct_Physical(l,geometryPosition,geometryNormal,geometryViewDir,geometryClearcoatNormal,material,reflectedLight);
+  // Leaves and petals let light through, warmer than they reflect it.
+  reflectedLight.directDiffuse+=thin*max(0.,.15-dot(geometryNormal,l.direction))*.62*l.color*BRDF_Lambert(material.diffuseColor*vec3(1.05,1.2,.7));
+ }
+ #undef RE_Direct
+ #define RE_Direct RE_Leaf
+`
+export function flora(sc:T.Scene,low:boolean,wind:boolean){
+ const list=sown.splice(0),air={value:new T.Vector3()}
+ if(!sheet||!list.length)return undefined
+ const map=sheet
+ const mat=new T.MeshStandardMaterial({map,side:T.DoubleSide,roughness:.72,vertexColors:true})
+ mat.onBeforeCompile=s=>{
+  s.uniforms.air=air
+  s.vertexShader='attribute vec3 dyeMain,dyeOther;attribute float airy;uniform vec3 air;varying vec4 leafy;varying vec3 petal;\n'+s.vertexShader
+   .replace('#include <color_vertex>','leafy=color;petal=mix(dyeMain,dyeOther,step(.5,color.b));')
+   .replace('#include <begin_vertex>','#include <begin_vertex>\n'+sway)
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec4 leafy;varying vec3 petal;')
+   .replace('#include <lights_physical_pars_fragment>','#include <lights_physical_pars_fragment>\n'+lit)
+   .replace('#include <map_fragment>',`
+    vec4 c=texture2D(map,vMapUv);
+    vec2 span=fwidth(vMapUv)*vec2(textureSize(map,0));float level=max(0.,log2(max(span.x,span.y)));
+    float solid=c.a*(1.+.2*level),dither=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+    if((solid-.42)/max(fwidth(solid),.1)+.5<.25+.5*dither)discard;
+    float bloom=step(.5,leafy.g)*smoothstep(1.45,2.3,c.r/max(c.g,.004));
+    c.rgb=mix(c.rgb,petal*pow(min(1.,c.r/.80),.9)*1.12,bloom);
+    openness=leafy.r;thin=step(.02,leafy.a);
+    diffuseColor.rgb=c.rgb;`)
+   .replace('#include <color_fragment>','')
+   .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(.92,.58,thin);')
+   .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=openness;reflectedLight.indirectSpecular*=openness*openness;')
+ }
+ const cast=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,map,alphaTest:.4,side:T.DoubleSide})
+ const beds=kinds.flatMap(kind=>{
+  const all=list.filter(p=>p.kind===kind)
+  if(!all.length)return []
+  const pair=['','-far'].map(end=>{
+   const g=shapes.get(kind+end)!.clone(),n=all.length
+   const main=new T.InstancedBufferAttribute(new Float32Array(3*n),3),other=new T.InstancedBufferAttribute(new Float32Array(3*n),3),airy=new T.InstancedBufferAttribute(new Float32Array(n),1)
+   g.setAttribute('dyeMain',main);g.setAttribute('dyeOther',other);g.setAttribute('airy',airy)
+   const m=new T.InstancedMesh(g,mat,n);m.count=0;m.name='Planting · '+kind+end;m.frustumCulled=false;m.castShadow=m.receiveShadow=true;m.customDepthMaterial=cast
+   sc.add(m);return {m,main,other,airy}
+  })
+  return [{all,pair,near:new Uint8Array(all.length).fill(2),reach:kind.startsWith('bed')?1.2:.35}]
+ })
+ return {
+  select(camera:T.PerspectiveCamera,height:number){
+   const focal=height*.5*camera.projectionMatrix.elements[5]
+   for(const {all,pair,near,reach} of beds){
+    let moved=false
+    all.forEach((p,i)=>{
+     const d=Math.hypot(p.x-camera.position.x,p.z-camera.position.z,camera.position.y)-reach,limit=focal*reach*(low?.012:.026)*(near[i]?1.06:1)
+     const v=Number(d<limit);if(v!==near[i]){near[i]=v;moved=true}
+    })
+    if(!moved)continue
+    pair.forEach(({m,main,other,airy},k)=>{
+     let n=0
+     all.forEach((p,i)=>{if(near[i]===k)return;m.setMatrixAt(n,p.at);p.main.toArray(main.array,3*n);p.other.toArray(other.array,3*n);airy.setX(n++,p.phase)})
+     m.count=n;m.instanceMatrix.needsUpdate=main.needsUpdate=other.needsUpdate=airy.needsUpdate=true
+    })
+   }
+  },
+  step(tick:number){if(wind){const t=tick/120;air.value.set(t,.51+.25*Math.sin(1.92*t)+.09*Math.cos(2.3*t),1.01+.15*Math.sin(1.51*t))}}
+ }
+}

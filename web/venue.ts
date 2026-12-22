@@ -39,7 +39,7 @@ import {surface,caustics} from './open-water'
 import {banks as waterBanks} from './oasis'
 import {pole,cup} from './poles'
 import {railFinish} from './rail-finish'
-import {pot} from './pelargonium'
+import {pot,sown,flora} from './flora'
 import {timePost} from './line-post'
 import {aqueductPanel,coping} from './aqueduct'
 import {attend,cast,crowd,roster} from './crowd'
@@ -662,7 +662,7 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.M
    standard(p,side,w,z,top,level,paint,foot,!j||span,design!=='aqueduct',low)
    if(design==='aqueduct')box(p,metal,side*(w+.039),level-.075,z,.155,.048,.18)
   }
-  if(!design)pot(p,X,.43,style,low)
+  if(!design)pot(p,X,.43,style)
   if(side===1&&!c.circuit?.site&&c.mode!==2)numberBlock(local,label(g),X+.36,1.133)
   else if(side===1){
    const z=design?.968:.85
@@ -817,7 +817,7 @@ function rectangle(sc:T.Scene,low:boolean){
   g.rotation.y=x>0?-pi/2:x<0?pi/2:y?0:pi
   box(g,white,0,.32,0,.53,.64,.39)
   plaque(g,letter,0,.37,.198,.42)
-  pot(p,x*1.06+.56,.5-y,1,low)
+  pot(p,x*1.06+.56,.5-y,1)
  }
  bake(p,true)
 }
@@ -837,7 +837,7 @@ function inGate(sc:T.Scene,c:Course,low:boolean){
   box(building,navy,sign*2.835,.84,0,.27,1.68,.27)
   box(building,gold,sign*2.835,1.6,0,.28,.095,.28)
   for(let y of [.35,1.13])rod(building,metal,V(sign*2.71,y-.075,.05),V(sign*2.71,y+.075,.05),.033)
-  for(let n=0;n<4;n++)pot(building,sign*(3.28+.49*n),-.52,2+n,low)
+  for(let n=0;n<4;n++)pot(building,sign*(3.28+.49*n),-.52,2+n)
  }
  const gate=group(p,-2.71,0,.05)
  for(let y of [.35,.74,1.13])box(gate,white,2.71,y,0,5.42,.095,.085)
@@ -851,18 +851,19 @@ function inGate(sc:T.Scene,c:Course,low:boolean){
  }
 }
 export function venue(sc:T.Scene,c:Course,performanceMode=false,cinematic=false){
- roster.length=0
+ roster.length=0;sown.length=0
  const photo=photographed(c),lit=!!photo&&!c.night
  castLight(lit)
  const enter=c.mode===0||c.mode===3?inGate(sc,c,performanceMode):()=>{}
  const {sky,updateGround,grove,court}=landscape(sc,c,performanceMode,photo),arena=c.mode===2?undefined:stands(sc,c,performanceMode,cinematic),board=arena?.board??(()=>{})
  if(c.mode===1)rectangle(sc,performanceMode)
- const border=c.mode===0||c.mode===3?borders(sc,c,performanceMode):undefined
+ const border=c.mode===0||c.mode===3?borders(sc,c):undefined
  const flowers=c.mode===2?blooms(performanceMode):undefined
  const heath=c.g.some(g=>g.k===5)?cuttings():undefined
  const wood=c.mode===2?cypress(performanceMode):undefined
  const enamel=c.mode!==1&&c.g.some(g=>g.k===1)?railFinish(performanceMode):undefined
  const obs=c.mode===1?[]:c.g.map((g,i)=>obstacle(sc,c,g,i,performanceMode,wood,enamel,heath,flowers))
+ const beds=flora(sc,performanceMode,border!=='glass'&&border!=='hall')
  if(c.mode===2)obs.forEach((o,i)=>fieldMargin(o.local,c,c.g[i],performanceMode))
  const light=illumination(c)
  // Fixed casters are already in the full court projection. The light
@@ -973,7 +974,7 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false,cinematic=false)
   const focal=.5*height*camera.projectionMatrix.elements[5]
   for(const o of obs)o.range?.(camera.position.distanceTo(o.local.position),focal)
  }
- return {distant:measured?.distant,key:main,indirect:arena?.indirect,border,selectSockets,crossed,load,board,relay:arena?.relay,guide,court,turfLayer,footing,blades,clear:()=>{load(0);blades?.clear();footing?.clear();guide?.();impacts=[];mist?.clear();fragments.count=0;waves?.clear();pools.forEach(p=>p.clear())},step:(x:number,v:number,dir:number,tick:number,limb:number,speed=3.3,mark?:Impression)=>{
+ return {distant:measured?.distant,key:main,indirect:arena?.indirect,beds,selectSockets,crossed,load,board,relay:arena?.relay,guide,court,turfLayer,footing,blades,clear:()=>{load(0);blades?.clear();footing?.clear();guide?.();impacts=[];mist?.clear();fragments.count=0;waves?.clear();pools.forEach(p=>p.clear())},step:(x:number,v:number,dir:number,tick:number,limb:number,speed=3.3,mark?:Impression)=>{
   if(wet(c,x,v)){
    mist?.strike(x,field(c,x,-v)+.068,-v,dir,tick,limb,speed)
    waves?.add(x,-v,dir,tick);pools.forEach(p=>p.add(x,v,tick));return
@@ -985,7 +986,7 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false,cinematic=false)
   }
   footing?.stepAt(mark||{x,v,dir,tick,limb,speed})
  },update:(s:Float32Array,cam=0,touchdown=Infinity,shoes?:number[],rails?:Rails)=>{
-  border?.(cam===3,s[0]);turfLayer?.update(s)
+  beds?.step(s[0]);turfLayer?.update(s)
   enter(s);updateGround(s);waves?.update(s[0])
   people(s,touchdown)
   if(!level||s[0]<peopleFrame||s[0]-peopleFrame>=6){

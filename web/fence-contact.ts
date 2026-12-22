@@ -30,7 +30,7 @@ export function fenceContact(scene:T.Scene,data:Uint8ClampedArray,w:number,h:num
  }
  scene.traverseVisible(o=>{
   const feet=o instanceof T.Mesh?fenceFeet.get(o.geometry):undefined
-  const bed=o instanceof T.Mesh&&o.name==='Flower border'
+  const bed:number|undefined=o.userData.bed
   const number:T.Vector3|undefined=o.userData.numberFoot
   const pots:T.Vector3[]|undefined=o.parent?.userData.fence?undefined:o.userData.planters
   if(!feet&&!bed&&!number&&!pots)return
@@ -42,7 +42,7 @@ export function fenceContact(scene:T.Scene,data:Uint8ClampedArray,w:number,h:num
   if(feet)for(let i=0;i<feet.length;i+=3)point(feet[i],feet[i+2],feet[i+1])
   // Free-standing beds and number cases live outside the wing batch.
   // Include the area behind the rims for the low-resolution mip levels.
-  if(bed)point(0,0,0,o.scale.x*(o.geometry.userData.timber?.745:1.15))
+  if(bed)point(0,0,0,bed)
   if(pots)for(const {x,z} of pots)point(x,z,0,.15)
   if(number)point(number.x,number.z,0,.323)
   if(number)for(const side of [-1,1])for(let i=-9;i<=9;i++){

@@ -1,6 +1,6 @@
 import {aegean} from './aegean'
 import {anthemion} from './anthemion'
-import {myrtle} from './myrtle'
+import {sow} from './flora'
 import {pergola} from './pergola'
 import {island} from './island'
 import {caique,planks} from './caique'
@@ -311,7 +311,8 @@ export function decorateWing(local:T.Group,p:T.Group,c:Course,g:Gate,side:number
   if(!c.circuit?.site&&g.h>=1.1){
    // The tower disappears into the baked fence. Record the foot
    // in the surviving batch, including the left tower's half turn.
-   const foot=myrtle(wing,y,side,low,3*g.num+g.part)
+   const foot=V(.765,0,.59*side)
+   sow(wing,'urn',foot,g.num*1.3+side,1,g.num%2?['red','white']:['white','pink'])
    wing.updateMatrix()
    const bases:T.Vector3[]=p.userData.planters??=[]
    bases.push(foot.applyMatrix4(wing.matrix))
