@@ -43,6 +43,15 @@ function specimen(p:Plant,i:number,site:number|string,field:boolean){
  return set[k]
 }
 let pending:Promise<void>|undefined
+// Seasonal and tropical trees come with the landscape that needs them.
+export async function loadTrees(names:readonly string[]){
+ await loadForest();const list=await (await fetch('./trees/wild.json')).json() as Record<string,Entry>
+ await Promise.all(names.filter(n=>list[n]&&!ready.has(n)).map(async name=>{
+  const pair=await Promise.all([picture(`./trees/${name}.webp`,true),picture(`./trees/${name}-light.webp`,false)])
+  book![name]=list[name];ready.set(name,pair)
+ }))
+}
+export const plantRegion=(name:string,set:Record<Species,string[]>)=>{regions[name]=set}
 export function loadForest(){
  return pending??=(async()=>{
   book=await (await fetch('./trees/trees.json')).json()
@@ -164,7 +173,7 @@ function plant(sc:T.Scene,counts:Map<string,number>,look:Look,shade:boolean){
      .replace('#include <normal_fragment_begin>','vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;')
      .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=min(1.,lit1.z*1.15+.03);')
    }
-   Object.assign(mat,{defines:{THROUGH:/^(stone|fir|pine|cypress)/.test(name)?'.32':'.85',UMBRELLA:Number(name.startsWith('stone'))}})
+   Object.assign(mat,{defines:{THROUGH:/^(stone|fir|pine|cypress)/.test(name)?'.32':/^(blossom|maple|beech|oak)/.test(name)?'1.25':'.85',UMBRELLA:Number(name.startsWith('stone'))}})
    mat.customProgramCacheKey=()=>'crown'+roof+/^(cypress|bush|stone)/.test(name)
    const m=new T.Mesh(g,mat);m.name=look.name+' · '+name+(roof?' from above':'');m.frustumCulled=false;m.userData.trees=n;m.userData.species=name;s.meshes.push(m)
    if(!roof&&shade){

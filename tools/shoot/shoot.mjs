@@ -29,7 +29,7 @@ try{
   const {empty}=await import('/web/sim.ts')
   const {look:grade}=await import('/web/broadcast.ts')
   if(look){grade.contrast=look[0];grade.colour=look[1]}
-  const {travel}=await import('/web/travel.ts')
+  const {travel}=await import('/web/travel.ts'),{trails}=await import('/content/country.ts'),trails_={}
   const schooling=tracks.find(t=>t.id===source.id)
   const canvas=document.querySelector('canvas'),view=await gameView(canvas)
   const wasm=await WebAssembly.compile(await (await fetch('/ride.wasm')).arrayBuffer())
@@ -50,9 +50,9 @@ try{
    const next=[site,night,mount,ring].join()
    const t0=performance.now()
    if(next!==key){
-    run=site===10?court:site===11?(field??=new Run(wasm,xc,0,trace.help,0,0,trace)):ring===undefined?arena:(rings[ring]??=new Run(wasm,tracks[ring],0,1))
+    run=site===10?court:site===11?(field??=new Run(wasm,xc,0,trace.help,0,0,trace)):site>=200?(trails_[site]??=new Run(wasm,trails[site-200],1,1)):ring===undefined?arena:(rings[ring]??=new Run(wasm,tracks[ring],0,1))
     // Bypass the software compaction so this matches a real GPU.
-    const place=site===11?xc:site===10?test.c:visit(ring===undefined?schooling:tracks[ring],site>99?site-90:site,mount,site>99?stops[site-90].sand:night||site>=5,night)
+    const place=site>=200?trails[site-200]:site===11?xc:site===10?test.c:visit(ring===undefined?schooling:tracks[ring],site>99?site-90:site,mount,site>99?stops[site-90].sand:night||site>=5,night)
     await travel(place)
     view.prepare(place,mount%3,low,rich&&!low,false)
     key=next
@@ -70,7 +70,7 @@ try{
    // Stand the pair in stride this many metres before any jump of the field.
    if(at_){
     s=s.slice();const g=run.course.g[at_[0]],[u,v]=g.d
-    s[1]=g.p[0]-u*at_[1];s[2]=g.p[1]-v*at_[1];s[3]=Math.atan2(u,v);s[33]=run===field?terrain(s[1],s[2]):0
+    s[1]=g.p[0]-u*at_[1];s[2]=g.p[1]-v*at_[1];s[3]=Math.atan2(u,v);s[33]=run.course.mode===2?terrain(s[1],s[2]):0
    }
    if(title){s=s.slice();s.set(new Run(wasm,schooling,0,1).s);s[1]=-12;s[2]=-7;s[3]=window.heading??1.9;eye??={title,v:[2.44,1.81,-2.05,tall?1.035:1.161,1.795,-.02,tall?42:Math.min(37,45*innerHeight/innerWidth)]}}
    if(look?.[2])view.scene.userData.exposure*=look[2]/(view.scene.userData.rated??1),view.scene.userData.rated=look[2]

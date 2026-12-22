@@ -175,3 +175,23 @@ function blades(sc:T.Scene,site:Site,records:Impression[],low:boolean,sun:T.Vect
   for(;n<prints;n++)steps[n].set(0,0,0,0)
  }}
 }
+
+// Blades of a cross-country landscape: they follow its hills, thin out in
+// the shade of a wood and stop at the water and on the worn track.
+export function wildMeadow(sc:T.Scene,chart:T.Texture,ground:T.Texture,box:T.Vector4,cells:T.Vector2,look:{tall:number,cover:number,base:readonly number[],ripe:readonly number[]},records:Impression[],low:boolean,sun:T.Vector3){
+ const v3=(v:readonly number[])=>`vec3(${v.map(n=>n.toFixed(4)).join(',')})`
+ return blades(sc,{height:.155*look.tall,key:'wild'+look.base.join()+look.tall,dispose:[],
+  layers:low?[{span:22,density:9,wide:.34}]:[{span:17,density:58,wide:.24},{span:54,density:15,wide:.36}],
+  uniforms:{chart_:{value:chart},relief_:{value:ground},box_:{value:box},cells_:{value:cells}},
+  declare:`uniform sampler2D chart_,relief_;uniform vec4 box_;uniform vec2 cells_;
+   float hash2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+   float soft(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash2(i),hash2(i+vec2(1.,0.)),f.x),mix(hash2(i+vec2(0.,1.)),hash2(i+1.),f.x),f.y);}`,
+  place:`
+   vec2 uv_=(at-box_.xy)/box_.zw;vec4 ch_=textureLod(chart_,uv_,0.);vec2 hl_=textureLod(relief_,(uv_*(cells_-1.)+.5)/cells_,0.).rg;
+   ground=hl_.r;float route=ch_.r*16.,rich=soft(at*.09)*.5+soft(at*.41)*.3+soft(at*1.9)*.2;
+   float tread=smoothstep(.75,2.0,route+.8*(soft(at*1.7)-.5));
+   tall=tread*(.40+.95*smoothstep(.3,.75,rich)*smoothstep(1.4,4.2,route))*smoothstep(.02,.22,ground-hl_.g)*mix(1.,.18,smoothstep(.35,.8,ch_.g))*${look.cover.toFixed(2)};
+   float ripe=smoothstep(.35,.7,soft(at*.13+9.)*.6+soft(at*.8)*.4);
+   lawnBase=mix(${v3(look.base)},${v3(look.ripe)},ripe*.8);
+  `},records,low,sun)
+}

@@ -1,7 +1,8 @@
 import {ropeOffset} from './banks'
 import {sow,potted} from './flora'
 import * as T from 'three'
-import {Course,Gate,terrain} from '../content/courses'
+import {fordsOf,type Course,type Gate} from '../content/courses'
+import {heightOn} from './wild-relief'
 import {V,mesh,box,rod,group,bake} from './mesh'
 
 const drifts=[...potted,['yellow','white'],['violet','lilac']] as const
@@ -10,7 +11,7 @@ const drifts=[...potted,['yellow','white'],['violet','lilac']] as const
 export function fieldMargin(local:T.Group,c:Course,g:Gate){
  if(!g.k||g.alt)return
  const split=c.g.some(f=>f.num===g.num&&f.alt)
- const at=(x:number,z:number)=>terrain(g.p[0]+x*g.d[1]-z*g.d[0],g.p[1]-x*g.d[0]-z*g.d[1])-local.position.y
+ const at=(x:number,z:number)=>heightOn(c,g.p[0]+x*g.d[1]-z*g.d[0],g.p[1]-x*g.d[0]-z*g.d[1])-local.position.y
  const ink=0x0d52a0,linen=0xfffcef
  const furniture=group(local)
  for(const side of [-1,1]){
@@ -32,7 +33,7 @@ export function fieldMargin(local:T.Group,c:Course,g:Gate){
   }
  }
  // A shaded officials' station at the water and the route decisions.
- if(split||[2,11,18,26,30,35].includes(g.num)){
+ if(split||(c.land?[2,...fordsOf(c)]:[2,11,18,26,30,35]).includes(g.num)){
   const x=split?-11.4:12.7,z=-11,y=at(x,z)
   for(let a of [-1,1])for(let b of [-1,1]){
    const u=x+a*2.33,v=z+b*2.33

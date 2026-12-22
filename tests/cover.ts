@@ -39,7 +39,7 @@ for(const [site,place] of stops.entries()){
 for(const [i,venue] of stops.entries()){
  const shadow=mastShade(i,false)
  const axis=daylightAxis(i)
- const x=50*Math.sign(axis.x),z=57*Math.sign(axis.z)
+ const x=axis.x>0?50:-50,z=axis.z>0?57:-57
  if(['hall','glass','crescent'].includes(venue.scene)){
   assert.equal(shadow(0,0),0)
   continue

@@ -8,6 +8,7 @@ import type {Course} from '../content/courses'
 import {stops} from '../content/circuit'
 import {clip} from './mesh'
 import skies from '../content/skies.json'
+import {biomes} from './wild-lands'
 
 const {PI,sin,cos,atan2,sqrt}=Math
 export const plateWidth=4096,plateHeight=1024
@@ -39,9 +40,11 @@ const rigs:Record<number,Rig>={
 for(const [id,s] of Object.entries(newer))rigs[+id]=s.rig
 export function plateFor(c:Course){
  const site=c.circuit?.site??0
+ if(c.land)return biomes[c.land].plate
  return c.mode===2?12:c.mode===1?10:site===0&&c.night?11:stops[site].sky??site
 }
-export function rigFor(c:Course){
+export function rigFor(c:Course):Rig{
+ if(c.land){const b=biomes[c.land];return {...rigs[b.plate],...b.rig,haze:b.haze}}
  const rig=rigs[plateFor(c)],murk=stops[c.circuit?.site??0].murk
  // The survey of a newer venue is true to scale, and so is its air.
  return murk&&c.mode!==1&&c.mode!==2?{...rig,haze:.00022*murk}:rig

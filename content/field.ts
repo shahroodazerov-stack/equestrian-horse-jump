@@ -1,4 +1,4 @@
-import {Course,Gate,xc,sector,len,gate,length,P} from './courses'
+import {fordsOf,Course,Gate,xc,sector,len,gate,length,P} from './courses'
 
 // One ground plan, reused in connected schools and the full event. Callsigns
 // and question groupings are original to this route.
@@ -14,7 +14,7 @@ export const sectors=[
  {a:29,b:32,name:'Olive turn',cue:'Prepare for the bank at 31 before you turn towards home.'},
  {a:33,b:35,name:'Home stretch',cue:'Decide on a route before 33, then rebalance for the last two efforts.'}
 ]
-export const profile=(g:Gate)=>g.num===11||g.num===26?'Water entry':g.k===4?'Bank':g.k===5?'Brush':g.k===6?'Ditch':g.w<4?'Narrow timber':'Timber'
+export const profile=(g:Gate,c:Course=xc)=>fordsOf(c).includes(g.num)?'Water entry':g.k===4?'Bank':g.k===5?'Brush':g.k===6?'Ditch':g.w<4?'Narrow timber':'Timber'
 export const segment=(n:number)=>sectors.find(k=>k.a<=n&&n<=k.b)!
 export const fieldIndex=(n:number)=>xc.g.find(g=>g.num===n&&!g.alt)!
 

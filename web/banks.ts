@@ -1,17 +1,18 @@
 import {cast,roster} from './crowd'
-import {Course,Gate,terrain} from '../content/courses'
+import {fordsOf,type Course,type Gate} from '../content/courses'
+import {heightOn} from './wild-relief'
 import {rand} from './mesh'
 const {atan2}=Math
 
 // Coordinates here are in the local frame of each question. +f follows the
 // direction of travel. The two legal lines are on the inside of both ropes.
 export function ropeOffset(c:Course,g:Gate){
- return c.g.some(q=>q.num===g.num&&q.alt)?15.25:g.num===11||g.num===26?9:6.7
+ return c.g.some(q=>q.num===g.num&&q.alt)?15.25:fordsOf(c).includes(g.num)?9:6.7
 }
 export function audience(c:Course){
  const seats=[]
  for(const g of c.g.filter(q=>q.k&&!q.alt)){
-  const river=g.num===11||g.num===26,rope=ropeOffset(c,g)
+  const river=fordsOf(c).includes(g.num),rope=ropeOffset(c,g)
   const random=rand(13877*g.num+456)
   for(const side of [-1,1]){
    const count=river?17:6
@@ -29,7 +30,7 @@ export function audience(c:Course){
     const width=.87+.22*random(),height=.873+.17*random()
     const angle=atan2(g.p[0]-x+(river?5:1)*g.d[0],-g.p[1]-z-(river?5:1)*g.d[1])+(random()-.5)*.46
     kind=(kind+1+Math.floor(random()*6))%8
-    seats.push({gate:g.num,x,z,y:terrain(x,-z),angle,kind,width,height,phase:random()*6.28,attention:.45+.55*random(),side,f,margin})
+    seats.push({gate:g.num,x,z,y:heightOn(c,x,-z),angle,kind,width,height,phase:random()*6.28,attention:.45+.55*random(),side,f,margin})
    }
   }
  }

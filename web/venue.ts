@@ -79,6 +79,8 @@ import {lane} from './lane'
 import {terraces,Bay,Patron} from './terrace'
 import {wakes} from './shallows'
 import {fordLight,shimmer} from './ford'
+import {wildLand,landSun} from './wild'
+import {waterAt} from '../content/country'
 import {fieldTrees,groves} from './groves'
 import {fieldAudience,audience} from './banks'
 import * as T from 'three'
@@ -155,6 +157,7 @@ function soil(sand:boolean,xc:boolean){
  tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.anisotropy=8;return tex
 }
 export function illumination(c:Course){
+ if(c.land)return {sun:landSun(c.land),late:false,soft:false,sky:0xfff4d9,mid:0x88bfe9,zenith:0x245a9a,key:0xffefd6,fill:0xe0eeff,fog:0xdde4e5}
  const site=c.circuit?.site??0,scene=stops[site].scene
  const late=['alpine','villa','royal'].includes(scene),soft=scene==='iron'||scene==='glass'
  const sun=scene==='hall'?bridgeKey():c.night?bankAxis(1,-1):daylightAxis(site,c.mode===1)
@@ -175,7 +178,9 @@ function landscape(sc:T.Scene,c:Course,performanceMode:boolean,photo:ReturnType<
  const [w,l]=xc?[2280,2180]:dress?[40,80]:[90,120]
  let court:ReturnType<typeof courtSurface>|undefined
  let updateGround=(s:Float32Array)=>{},wild:ReturnType<typeof verge>
- if(xc){
+ const open=c.land?wildLand(sc,c,performanceMode):undefined
+ if(open){updateGround=open.step;wild=open.wild as ReturnType<typeof verge>}
+ else if(xc){
   const tex=drySoil(false,performanceMode)
   updateGround=rollingField(sc,c,tex,performanceMode)
  }else if(dress||c.circuit?.sand){
@@ -215,7 +220,7 @@ function landscape(sc:T.Scene,c:Course,performanceMode:boolean,photo:ReturnType<
    box(sc,0xb5a174,0,-.61,offset+(l*.5+340)*j,w,1.1,680)
   }
  }
- if(xc){
+ if(xc&&!open){
   const trail=fieldPath(c,r)
   const tt=drySoil(true,performanceMode)
   const path=new T.MeshStandardMaterial({map:tt,color:0xfff7ed,vertexColors:true,transparent:true,depthWrite:false,side:T.DoubleSide})
@@ -258,8 +263,8 @@ function landscape(sc:T.Scene,c:Course,performanceMode:boolean,photo:ReturnType<
  sky.renderOrder=20
  if(xc)fieldAudience(audience(c))
  const show=surroundings?estate(sc,surroundings,{...regions[stop.region!],scans:{turf:scan('turf'),relief:scan('turf-n')}},light.sun,stop.murk??1,night,performanceMode):undefined
- const grove=show?show.step:xc?groves(sc,performanceMode):park(sc,c.circuit?.site??0,performanceMode,night,dress)
- return {sky,updateGround,grove,court,wild}
+ const grove=show?show.step:open?undefined:xc?groves(sc,performanceMode):park(sc,c.circuit?.site??0,performanceMode,night,dress)
+ return {sky,updateGround,grove,court,wild,open}
 }
 // Group instances by location for view-frustum culling and shorter field submissions.
 function cells(sc:T.Object3D,geo:T.BufferGeometry,items:number[][],size=140){
@@ -837,7 +842,7 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false,cinematic=false)
  const photo=photographed(c),lit=!!photo&&!c.night
  castLight(lit)
  const enter=c.mode===0||c.mode===3?inGate(sc,c,performanceMode):()=>{}
- const {sky,updateGround,grove,court,wild}=landscape(sc,c,performanceMode,photo),arena=c.mode===2?undefined:stands(sc,c,performanceMode,cinematic),board=arena?.board??(()=>{})
+ const {sky,updateGround,grove,court,wild,open}=landscape(sc,c,performanceMode,photo),arena=c.mode===2?undefined:stands(sc,c,performanceMode,cinematic),board=arena?.board??(()=>{})
  if(c.mode===1)rectangle(sc,performanceMode)
  const border=c.mode===0||c.mode===3?borders(sc,c):undefined
  const skin=c.mode===2?skins():undefined
@@ -869,7 +874,7 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false,cinematic=false)
  }else if(c.night)rim.position.copy(bankAxis(-1,1))
  else rim.position.set(-light.sun.x,7,-light.sun.z*.46)
  if(!measured){sc.add(rim);fieldLight(sc,c,light.sun)}
- if(c.mode===2&&sc.environment instanceof T.DataTexture){
+ if(c.mode===2&&!c.land&&sc.environment instanceof T.DataTexture){
   const daylight=sc.environment
   obs.forEach(({ford},i)=>{
    if(!ford)return
@@ -878,6 +883,8 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false,cinematic=false)
    ford.addEventListener('dispose',()=>reflected.dispose())
   })
  }
+ if(c.mode===2&&c.land&&measured)sc.fog=measured.fog
+ open?.finish()
  sc.fog=measured?.fog??new T.FogExp2(c.mode===2?0xb4cade:noon?0xc1d4e6:light.fog,c.night?.0042:light.late?.00235:noon?.00271:.00185)
  main.castShadow=true;main.shadow.mapSize.setScalar(performanceMode?512:cinematic?3072:1536);Object.assign(main.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:.5,far:98})
  const sun=followSun(main,c.mode===1?21:31,light.sun)
@@ -916,7 +923,7 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false,cinematic=false)
  const guide=c.mode===0||c.mode===3?lane(sc):undefined
  const base=arenaLight(c.circuit?.site??0,c.night)
  const turfLayer=guide&&!court?turf(sc,(x,v)=>wet(c,x,v)):undefined
- const blades=turfLayer&&grass?lawn(sc,grass.map,grass.ground,(x,z)=>wet(c,x,-z)?0:1-.55*clip(grass.wear(x,z)*1.1)-.45*(grass.torn?.(x,z)??0),turfLayer.records,performanceMode,light.sun):c.mode===2?meadow(sc,c,margin(c),[],performanceMode,light.sun):undefined
+ const blades=turfLayer&&grass?lawn(sc,grass.map,grass.ground,(x,z)=>wet(c,x,-z)?0:1-.55*clip(grass.wear(x,z)*1.1)-.45*(grass.torn?.(x,z)??0),turfLayer.records,performanceMode,light.sun):open?open.blades?.(light.sun):c.mode===2?meadow(sc,c,margin(c),[],performanceMode,light.sun):undefined
  const spray=c.circuit?.sand&&court?sandSpray(c.circuit.site,performanceMode):undefined
  const mow=turfLayer?clippings(grass):undefined
  if(mow)fragments.name='Loose grass'
@@ -925,7 +932,7 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false,cinematic=false)
   stepAt(m:Impression){if(!wet(c,m.x,m.v)){court.stepAt(m);spray.strike(m)}},
   clear(){court.clear();spray.clear();fragments.count=0}
  }:court||turfLayer||(c.mode===2?fieldPrints(sc,c,performanceMode):undefined)
- const flung=thrown(performanceMode,c.circuit?.site??0,(x,v)=>wet(c,x,v)?{ground:'water',y:field(c,x,-v)+.062}:
+ const flung=thrown(performanceMode,c.circuit?.site??0,(x,v)=>wet(c,x,v)?{ground:'water',y:c.land?waterAt(c,x,v)!+.01:field(c,x,-v)+.062}:
   {ground:court?'sand':'turf',y:field(c,x,-v)+(c.mode===2?.045:.004)})
  sc.add(flung.mesh)
  // Every contact marks the ground and throws some of it up.

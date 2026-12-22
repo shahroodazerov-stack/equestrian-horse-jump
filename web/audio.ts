@@ -215,7 +215,7 @@ export class ArenaAudio{
    let pan=0
    for(const gate of course.g){
     const du=gate.p[0]-s[1],dv=gate.p[1]-s[2]
-    const range=gate.num===11||gate.num===26||gate.k===0?62:25
+    const range=(course.fords??[11,26]).includes(gate.num)||gate.k===0?62:25
     const dist=Math.hypot(du,dv)
     if(1-dist/range>proximity){
      proximity=1-dist/range

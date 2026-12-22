@@ -1,6 +1,6 @@
 import {pasture} from './pasture'
 import * as T from 'three'
-import {terrain,suggested,type Course} from '../content/courses'
+import {terrain,suggested,fordsOf,type Course} from '../content/courses'
 import {rand,clip} from './mesh'
 import {herbage} from './flora'
 
@@ -31,7 +31,7 @@ export function margin(c:Course){
   if(b[0]!==x||b[1]!==v)block(...b,2.93)
  }
  for(const g of c.g){
-  const wet=g.num===11||g.num===26
+  const wet=fordsOf(c).includes(g.num)
   const width=wet?g.w/2+3.72:g.w/2+.91
   for(let u=-width;u<width+.49;u+=.5)for(let l=-1;l<=(wet?15:g.l+1);l++){
    block(g.p[0]+l*g.d[0]+u*g.d[1],g.p[1]+l*g.d[1]-u*g.d[0],.95)

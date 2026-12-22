@@ -23,6 +23,8 @@ function layers(img:HTMLImageElement){
  t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true
  return t
 }
+// Walls and roofs, for the villages of the countryside.
+export async function loadWalls(){if(!sheets){const [a,b]=await Promise.all([picture('./places/walls.webp'),picture('./places/walls-n.webp')]);sheets??=[layers(a),layers(b)]}}
 export async function loadPlace(name:string){
  if(places.has(name)||typeof Image==='undefined')return
  const base='./places/'+name

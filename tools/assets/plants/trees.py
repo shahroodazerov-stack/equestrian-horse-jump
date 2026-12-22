@@ -244,6 +244,94 @@ def birch(k):
     return t
 
 
+def dyed(parts, colour, keep=.35, even=.6):
+    """The same leaves in another season: a new colour carrying the light and dark of the photograph."""
+    out = []
+    for p in parts:
+        t = p['tex'].copy(); y = t[..., :3] @ [.25, .65, .10]; m = max(1e-4, float(y[t[..., 3] > .5].mean())); q = np.clip(y / m, .25, 2.2) ** even; t[..., :3] = np.clip(q[..., None] * np.array(colour) * (1 - keep) + keep * t[..., :3] / m * np.dot(colour, [.25, .65, .1]), 0, .92); out.append(dict(p, tex=t.astype('f4')))
+    return out
+
+
+def seasonal(k, seed, colours, size, squash, sprays=60, spray=.62, keep=.2, bark_=(1.1, 1.05, 1.0)):
+    """The limbs of one scan under blossom or autumn leaves."""
+    r = rng(seed); t = Tree(); frame = Scan('jacaranda_tree')['']; t.add(frame, size=size, leaves=False, tint=bark_, squash=squash)
+    twigs = max((p for p in frame if not p['leaf']), key=lambda p: len(p['f']))['v'] * size * np.array(squash); twigs = twigs[twigs[:, 1] > 6.6 * size * squash[1]]; at = [twigs[r.integers(len(twigs))]]
+    while len(at) < sprays: c = twigs[r.integers(len(twigs), size=60)]; at.append(c[np.linalg.norm(c[:, None] - np.array(at)[None], axis=2).min(1).argmax()])
+    leafy = [[p for p in Scan(n)[''] if p['leaf']] for n in ('island_tree_01', 'island_tree_02')]; sets = [dyed(l, c, keep) for c in colours for l in leafy]
+    for i, c in enumerate(at): t.add(sets[r.integers(len(sets))], c - [0, 2.0, 0], spray + .25 * r.random(), turn(r.random() * 6.28, (r.random() - .5) * .8, (r.random() - .5) * .8), np.ones(3) * (.82 + .36 * r.random()))
+    return t
+
+
+def giant(k):
+    """A rainforest emergent: buttresses, a bare stem, a spreading crown, and lianas let down from it."""
+    r = rng(210 + k); t = Tree(); wood = Scan('pine_sapling_small')['a'][0]['tex'].copy(); g = wood[..., :3].mean(2, keepdims=True); wood[..., :3] = np.clip(g * [1.9, 1.75, 1.45], 0, .8); H = [21., 15.][k]; R = [7.4, 5.2][k]
+    t.limb(curve([0, -.4, 0], [.5, H, .3], [.35, 0, -.3], 22), np.interp(np.linspace(0, 1, 22), [0, .05, .14, .6, 1], [.95, .62, .44, .34, .24]) * [1, .72][k], wood, 16, 3.)
+    for i in range(7): a = i * .9 + r.random() * .3; d = (1.9 + .9 * r.random()) * [1, .7][k]; t.limb(curve([np.cos(a) * d, -.3, np.sin(a) * d], [0, 3.4 + r.random(), 0], [-.32 * np.cos(a) * d, -.75, -.32 * np.sin(a) * d], 8), np.linspace(.13, .26, 8), wood, 7, 2.)
+    leafy = [[p for p in Scan(n)[''] if p['leaf']] for n in ('island_tree_01', 'island_tree_02')]; green = [dyed(l, c, .5) for l in leafy for c in ([.055, .115, .022], [.080, .140, .030], [.040, .090, .024])]; tips = []
+    for i in range(11):
+        a = i * 2.4 + r.random() * .4; d = R * (.30 + .58 * ((i % 4) / 3)); y = H * (.80 + .22 * r.random()); root = np.array([.45, H * (.62 + .30 * r.random()), .25]); tip = np.array([np.cos(a) * d, y, np.sin(a) * d]); t.limb(curve(root, tip, [0, -.8 + r.random(), 0]), np.linspace(.17, .05, 9), wood, 8, 1.5); tips.append(tip)
+        for j in range(3): b = a + (j - 1) * .8; e = tip + [np.cos(b) * 1.8, .9 + .8 * r.random(), np.sin(b) * 1.8]; t.limb(curve(tip * .8 + root * .2, e, [0, -.3, 0]), np.linspace(.07, .025, 9), wood, 6, 1.); tips.append(e)
+    for i, c in enumerate(tips): t.add(green[r.integers(len(green))], c - [0, 2.4, 0], .80 + .35 * r.random(), turn(r.random() * 6.28, (r.random() - .5) * .5, (r.random() - .5) * .5), np.ones(3) * (.8 + .4 * r.random()), squash=(1.2, .82, 1.2))
+    for i in range([15, 9][k]): c = tips[r.integers(len(tips))]; low = c[1] * (.10 + .5 * r.random()); a = r.random() * 6.28; t.limb(curve(c, [c[0] * .8 + np.cos(a), low, c[2] * .8 + np.sin(a)], [np.cos(a), -1.6 * r.random(), np.sin(a)], 14), np.full(14, .022 + .02 * r.random()), wood, 5, 1.)
+    for i in range(16): y = 2 + (H * .7) * r.random(); a = r.random() * 6.28; t.add(Scan('fern_02')['a'], np.array([np.cos(a) * .38 + .3, y, np.sin(a) * .38]), 1.2 + r.random(), turn(a, .6), (.8, 1.05, .7))
+    return t
+
+
+def thicket(k):
+    """The green wall at the edge of a rainforest: broad leaves from the ground to the canopy."""
+    r = rng(230 + k); t = Tree(); wood = Scan('pine_sapling_small')['a'][0]['tex']; H = [11., 7.][k]; W = [3.6, 3.][k]
+    for i in range(4): a = i * 1.6; t.limb(curve([.5 * np.cos(a), -.3, .5 * np.sin(a)], [1.7 * np.cos(a), H * .82, 1.7 * np.sin(a)], [.3, 0, .2], 12), np.linspace(.15, .03, 12), wood, 7, 1.)
+    leafy = [[p for p in Scan(n)[''] if p['leaf']] for n in ('island_tree_01', 'island_tree_02')]; green = [dyed(l, c, .5) for l in leafy for c in ([.060, .125, .022], [.095, .165, .032], [.045, .098, .026])]; big = [dyed(Scan('pachira_aquatica_01')[q], c, .5) for q in ('leaves_c', 'leaves_d', 'leaves_a') for c in ([.075, .150, .028], [.055, .118, .024])]
+    for i in range(54): q = (i + .5) / 54; y = H * (.04 + .88 * q); d = W * np.interp(q, [0, .3, .7, 1], [.95, 1, .82, .25]) * (.45 + .5 * r.random()); a = i * 2.39996; t.add(green[r.integers(6)], [np.cos(a) * d, y - 1.3, np.sin(a) * d], .5 + .22 * r.random(), turn(r.random() * 6.28, (r.random() - .5) * .8, (r.random() - .5) * .8), np.ones(3) * (.75 + .5 * r.random()))
+    for i in range(34): q = r.random(); a = i * 2.39996; d = W * np.interp(q, [0, .3, .7, 1], [1, 1.05, .85, .3]) * .95; t.add(big[r.integers(6)], [np.cos(a) * d, H * .85 * q ** 1.4, np.sin(a) * d], 1.2 + .6 * r.random(), turn(r.random() * 6.28, .3), np.ones(3) * (.9 + .4 * r.random()))
+    return t
+
+
+def blade(n=256):
+    """A banana leaf: a pale rib, fine veins, and the tears the wind makes along them."""
+    r = rng(5); u, v = np.meshgrid(np.linspace(-1, 1, n), np.linspace(0, 1, 4 * n)); vein = .5 + .5 * np.sin((v * 150 - abs(u) * 9) * 2.2); half = np.clip(np.sin(np.pi * np.clip(v * .97 + .03, 0, 1) ** .72) ** .62, 0, 1); edge = abs(u) < half
+    base = np.stack([.075 + .02 * vein, .155 + .035 * vein, .026 + .006 * vein], -1) * (1 - .18 * abs(u))[..., None]; rib = np.exp(-(u / .035) ** 2)[..., None]; base = base * (1 - rib) + rib * [.30, .34, .11]; tip = np.clip((v - .93) / .07, 0, 1)[..., None]; base = base * (1 - .6 * tip) + .6 * tip * [.25, .17, .06]
+    for i in range(26): v0 = .12 + .82 * r.random(); s = r.choice([-1, 1]); w = .0022 + .003 * r.random(); deep = .15 + .6 * r.random(); edge &= ~((abs(v - v0 - .055 * (abs(u) - .5)) < w * (abs(u) - deep) * 3) & (np.sign(u) == s) & (abs(u) > deep))
+    return np.dstack([base, edge.astype(float)]).astype('f4')
+
+
+def banana(k):
+    r = rng(250 + k); t = Tree(); tex = blade(); stem = np.ones((64, 64, 4), 'f4'); stem[..., :3] = np.array([.17, .19, .07]) * (.8 + .4 * r.random((64, 64, 1)))
+    for q in range([1, 3][k]):
+        o = np.array([[0, 0, 0], [.9, 0, .5], [-.7, 0, .8]][q]); H = 2.4 - .5 * q * k; t.limb(curve(o - [0, .2, 0], o + [.1, H, 0], [.05, 0, 0]), np.linspace(.17, .09, 9), stem, 10, 1.)
+        for i in range(10):
+            a = i * 2.4 + q; L = (1.9 + .9 * r.random()) * (1 - .12 * q); w = .30 + .07 * r.random(); rise = 1.35 - .10 * i; droop = 1.1 + .16 * i + .3 * r.random(); s = np.linspace(0, 1, 14); ang = rise - droop * s ** 1.3; x = np.r_[0, np.cumsum(np.cos(ang[:-1]))] * L / 13; y = np.r_[0, np.cumsum(np.sin(ang[:-1]))] * L / 13; u = np.linspace(-1, 1, 5)
+            P = np.stack([np.repeat(x[:, None], 5, 1), y[:, None] + .32 * w * abs(u)[None] - .10 * w * u[None] ** 2, np.repeat((u * w)[None], 14, 0)], -1).reshape(-1, 3) @ turn(-a).T + o + [0, H - .15 + .04 * i, 0]; uv = np.stack([np.repeat((u * .5 + .5)[None], 14, 0), np.repeat(s[:, None], 5, 1)], -1).reshape(-1, 2)
+            j = np.arange(13 * 5).reshape(13, 5)[:, :4].ravel(); f = np.r_[np.c_[j, j + 1, j + 5], np.c_[j + 1, j + 6, j + 5]]; e = P[f]; n = np.zeros_like(P); c = np.cross(e[:, 1] - e[:, 0], e[:, 2] - e[:, 0]); [np.add.at(n, f[:, m], c) for m in range(3)]
+            t.items.append((dict(v=P.astype('f4'), n=unit(n).astype('f4'), uv=uv.astype('f4'), f=f.astype('i4'), tex=tex, leaf=True), np.eye(3, dtype='f4'), np.eye(3, dtype='f4'), np.zeros(3, 'f4'), (np.ones(3) * (.8 + .45 * r.random())).astype('f4')))
+    return t
+
+
+def treefern(k):
+    r = rng(260 + k); t = Tree(); wood = Scan('pine_sapling_small')['a'][0]['tex'].copy(); wood[..., :3] *= .55; H = 3.6; t.limb(curve([0, -.2, 0], [.25, H, .1], [.2, 0, 0], 12), np.linspace(.17, .12, 12), wood, 10, .7); fern = dyed(Scan('fern_02')['b'], [.085, .165, .035], .55)
+    for i in range(3): t.add(fern, [.25, H - .12 - .16 * i, .1], 3.9 - .3 * i, turn(i * 1.1 + r.random()), np.ones(3) * (1.05 - .15 * i), squash=(1, .8, 1))
+    return t
+
+
+def bamboo(k):
+    r = rng(270 + k); t = Tree(); cane = np.ones((256, 32, 4), 'f4'); ring = np.exp(-((np.arange(256) % 64 - 60) / 2.) ** 2)[:, None, None]; cane[..., :3] = np.array([.17, .24, .05]) * (.85 + .3 * r.random((256, 32, 1))) * (1 - .55 * ring) + ring * [.20, .19, .12]; leafy = dyed([p for p in Scan('island_tree_01')[''] if p['leaf']], [.13, .20, .04], .4)
+    for i in range(13):
+        a = i * 2.4; d = .28 * np.sqrt(i); H = 7.5 + 3 * r.random(); lean = np.array([np.cos(a) * (.7 + 1.3 * r.random()), 0, np.sin(a) * (.7 + 1.3 * r.random())]); foot = np.array([np.cos(a) * d, -.2, np.sin(a) * d]); t.limb(curve(foot, foot + lean + [0, H, 0], -lean * .25, 16), np.linspace(.052, .016, 16), cane, 8, 1.6)
+        for j in range(5): q = .45 + .55 * (j + r.random() * .6) / 5; c = foot + lean * q ** 1.8 + [0, H * q, 0]; t.add(leafy, c - [0, .75, 0], .26 + .12 * r.random(), turn(r.random() * 6.28, .5 * r.random(), .3), np.ones(3) * (.85 + .3 * r.random()), squash=(1.2, .8, 1.2))
+    return t
+
+
+def flowering(k):
+    """A shrub in full flower: the scan again, half of its sprays dyed."""
+    r = rng(280 + k); t = Tree(); s = Scan('didelta_spinosa')['large']; t.add(s, tint=(.50, .68, .6)); ink = [[.56, .07, .26], [.62, .60, .56], [.30, .14, .48]][k]; bright = dyed([p for p in s if p['leaf']], ink, .05, .8)
+    for p in bright:
+        c = p['v'][p['f']].mean(1); cell = np.floor(c / .11).astype(int); h = (np.sin(cell @ [12.9898, 78.233, 37.719]) * 43758.5453) % 1; high = c[:, 1] > np.quantile(c[:, 1], .25); t.items.append((dict(p, f=p['f'][(h < .46) & high]), np.eye(3, dtype='f4') * 1.03, np.eye(3, dtype='f4'), np.array([0, .015, 0], 'f4'), np.ones(3, 'f4')))
+    return t.centre()
+
+
+pink, shell, rose = [.80, .50, .57], [.86, .68, .70], [.70, .33, .44]
+gold, amber, rust, scarlet, moss = [.52, .30, .035], [.50, .19, .020], [.32, .10, .022], [.46, .050, .022], [.24, .22, .035]
+
 def whole(name, key='', tint=(1, 1, 1)): return Tree().add(Scan(name)[key], tint=tint)
 
 
@@ -252,7 +340,11 @@ SPECIMENS = {
     'stone0': lambda: stone(0), 'stone1': lambda: stone(1), 'cypress0': lambda: cypress(0), 'cypress1': lambda: cypress(1),
     'fir0': lambda: whole('fir_tree_01', 'a', (.85, .95, .85)).centre(), 'fir1': lambda: whole('fir_tree_01', 'b', (.85, .95, .85)).centre(), 'pine0': lambda: whole('pine_tree_01', 'a').centre(),
     'bush0': lambda: whole('didelta_spinosa', 'large', (.55, .72, .7)).centre(), 'bush1': lambda: whole('searsia_lucida', 'a').centre(), 'bush2': lambda: whole('searsia_burchellii', 'medium').centre(), 'small0': lambda: whole('tree_small_02'),
-    'palm0': lambda: palm(0), 'palm1': lambda: palm(1), 'palm2': lambda: palm(2), 'gum0': lambda: gum(0), 'gum1': lambda: gum(1), 'birch0': lambda: birch(0)}
+    'palm0': lambda: palm(0), 'palm1': lambda: palm(1), 'palm2': lambda: palm(2), 'gum0': lambda: gum(0), 'gum1': lambda: gum(1), 'birch0': lambda: birch(0),
+    'blossom0': lambda: seasonal(0, 300, (pink, shell, pink), .62, (1.12, .92, 1.12), 72, .62, .05, (.62, .55, .55)), 'blossom1': lambda: seasonal(1, 301, (shell, pink, rose), .52, (1., 1.05, 1.), 60, .56, .05, (.62, .55, .55)),
+    'maple0': lambda: seasonal(0, 310, (scarlet, amber, rust), .56, (1., 1.05, 1.), 62), 'beech0': lambda: seasonal(0, 311, (gold, amber, gold), .70, (.95, 1.12, .95), 72), 'beech1': lambda: seasonal(1, 312, (rust, amber, moss), .74, (1.05, .98, 1.05), 72), 'oak0': lambda: seasonal(2, 313, (moss, gold, moss), .72, (1.1, .9, 1.1), 72),
+    'giant0': lambda: giant(0), 'giant1': lambda: giant(1), 'thicket0': lambda: thicket(0), 'thicket1': lambda: thicket(1), 'banana0': lambda: banana(0), 'banana1': lambda: banana(1), 'treefern0': lambda: treefern(0), 'bamboo0': lambda: bamboo(0),
+    'flower0': lambda: flowering(0), 'flower1': lambda: flowering(1), 'flower2': lambda: flowering(2)}
 SIDES = 6
 WIDE, TALL = 512, 512
 
