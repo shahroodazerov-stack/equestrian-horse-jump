@@ -47,7 +47,7 @@ export async function gameView(canvas:HTMLCanvasElement){
  let picture:ReturnType<typeof broadcast>|undefined
  tagSubject()
  const surface=surfaceView()
- const backdrop=document.createElement('canvas');canvas.before(backdrop);backdrop.id='behind';backdrop.hidden=true
+ const backdrop=document.createElement('div');canvas.before(backdrop);backdrop.id='behind';backdrop.hidden=true
  let saved=false
  const loader=new GLTFLoader()
  // The full mesh is kept for close-ups. Lower geometry density is optional.
@@ -279,25 +279,17 @@ export async function gameView(canvas:HTMLCanvasElement){
   if(!home||!saved)land.relay?.update(r,actor.root,actor.rider,s[0],h,camera,travel)
   if(!home)reflection?.update(r,camera)
   land.distant?.render(r,comparison?[actor.root,comparison.root]:[actor.root],x,z)
-  // Software GL cannot refocus the stadium on every frame of the menu.
-  // It keeps one still of the scenery behind a transparent portrait.
+  // Software GL cannot develop the stadium on every frame of the menu.
+  // It shows the same portrait, photographed beforehand at full quality.
   const still=home&&software
   backdrop.hidden=!still
   const shot:Shot={focus:pos.distanceTo(target),aperture:comfort?0:pupil(cam),travel:comfort||home?undefined:shutterOpen(cam,s,course.night)}
   if(still){
-   const scenery=sc.children.filter(o=>o!==actor.root&&!(o instanceof T.Light))
    if(!saved){
-    actor.root.visible=false
-    try{
-     picture!(sc,camera,shot)
-     backdrop.width=canvas.width;backdrop.height=canvas.height
-     backdrop.getContext('2d')!.drawImage(canvas,0,0)
-     saved=true
-    }finally{actor.root.visible=true}
+    r.setClearAlpha(0);r.setRenderTarget(null);r.clear()
+    backdrop.classList.toggle('tall',narrow)
+    saved=true
    }
-   const seen=scenery.map(o=>o.visible);scenery.forEach(o=>o.visible=false)
-   picture!(sc,camera,{...shot,overlay:true})
-   scenery.forEach((o,j)=>o.visible=seen[j])
   }else{
    surface.begin(sc,camera,compactVenue,false)
    try{picture!(sc,camera,shot)}finally{surface.end()}

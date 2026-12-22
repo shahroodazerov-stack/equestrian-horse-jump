@@ -6,7 +6,7 @@ import {V,bake,group,box,rod,curve,oval,mesh} from './mesh'
 export function reinEnd(root:T.Object3D,side:number,low:boolean){
  const holder=group(root)
  holder.name='Rein billet'
- const folded=0x38231c,thread=0x89634a,metal=0xc89e66
+ const folded=0x23130c,thread=0x7a5236,metal=0xc89e66
  const face=side
  const layers=low?6:12,verts:number[]=[],idx:number[]=[]
  // Carry a bevel around the U, leaving a throat for the ring wire.
@@ -28,7 +28,7 @@ export function reinEnd(root:T.Object3D,side:number,low:boolean){
  loop.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(2*verts.length/3),2))
  mesh(holder,loop,folded)
  box(holder,folded,.044,0,.0042*face,.048,.018,.0046)
- box(holder,0x271610,.034,0,0,.01,.022,.016)
+ box(holder,0x1c0f09,.034,0,0,.01,.022,.016)
  if(!low){
   for(const s of [-1,1]){
    const y=.0064*s

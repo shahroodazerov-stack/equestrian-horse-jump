@@ -40,6 +40,7 @@ try{
   let field
   let key='',run=arena
   const rings=[]
+  const tall=innerWidth<innerHeight*1.1
   window.shoot=async({site,tick,cam,night,mount,eye,near,ring,title})=>{
    const next=[site,night,mount,ring].join()
    const t0=performance.now()
@@ -59,7 +60,7 @@ try{
     const g=run.course.g[near[0]]
     while((g.p[0]-s[1])**2+(g.p[1]-s[2])**2>near[1]**2&&s[0]<16000)run.seek(s[0]+20)
    }
-   if(title){s=s.slice();s.set(new Run(wasm,schooling,0,1).s);s[1]=-12;s[2]=-7;s[3]=window.heading??1.9;eye={v:[2.44,1.81,-2.05,1.161,1.795,-.02,Math.min(37,45*innerHeight/innerWidth)]}}
+   if(title){s=s.slice();s.set(new Run(wasm,schooling,0,1).s);s[1]=-12;s[2]=-7;s[3]=window.heading??1.9;eye??={title,v:[2.44,1.81,-2.05,tall?1.035:1.161,1.795,-.02,tall?42:Math.min(37,45*innerHeight/innerWidth)]}}
    if(look?.[2])view.scene.userData.exposure*=look[2]/(view.scene.userData.rated??1),view.scene.userData.rated=look[2]
    view.reset();view.land.clear();run.restoreFooting(view.land.footing.stepAt)
    view.land.board(s[26].toFixed(2),String(run.score),'GRE  124  ELENA VARDIS',run===court?'HALT AT X':'NEXT   '+s[24])
@@ -74,7 +75,7 @@ try{
     const e=eye.v,fx=Math.sin(s[3]),fz=-Math.cos(s[3])
     const at=(d,u,l)=>eye.world?[d,u,l]:[s[1]+fx*d-fz*l,s[33]+u,-s[2]+fz*d+fx*l]
     const lens=new PerspectiveCamera(e[6],innerWidth/innerHeight,.03,1800)
-    if(title)lens.setViewOffset(innerWidth,innerHeight,-innerWidth*.191,0,innerWidth,innerHeight)
+    if(eye?.title)lens.setViewOffset(innerWidth,innerHeight,-innerWidth*(tall?.117:.191),tall?innerHeight*.248:0,innerWidth,innerHeight)
     lens.position.set(...at(e[0],e[1],e[2]));lens.lookAt(...at(e[3],e[4],e[5]));lens.updateMatrixWorld()
     const to=at(e[3],e[4],e[5])
     view.photograph(lens,{focus:Math.hypot(...to.map((v,i)=>v-lens.position.toArray()[i])),aperture:e[7]??.02})

@@ -55,7 +55,7 @@ export function hide(mount:number,low:boolean){
  const material:T.MeshPhysicalMaterial&{defines?:Record<string,unknown>}=new T.MeshPhysicalMaterial({
   color:0xffffff,roughness:.46,ior:1.5,
   anisotropy:.62,anisotropyRotation:Math.PI/2,
-  sheen:.55,sheenRoughness:.42,sheenColor:new T.Color().setRGB(...c.coat as [number,number,number]).lerp(new T.Color(.5,.46,.4),mount===1?.05:mount===5?.10:.18)
+  sheen:.42,sheenRoughness:.42,sheenColor:new T.Color().setRGB(...c.coat as [number,number,number]).lerp(new T.Color(.5,.46,.4),mount===1?.05:mount===5?.10:.18)
  })
  if(maps.relief&&maps.pigment){
   material.normalMap=maps.relief
@@ -185,7 +185,9 @@ export function hide(mount:number,low:boolean){
     float furry=(1.-hideHorn)*(1.-.85*hideBare);
     material.anisotropy*=furry;
     material.alphaT=mix(pow2(material.roughness),1.,pow2(material.anisotropy));
-    material.specularColor*=mix(.85,1.25*reachOf.z,furry)*(1.-.35*hideWhite);
+    material.specularColor*=mix(.85,1.12*reachOf.z,furry)*(1.-.35*hideWhite);
+    // A polished coat glints strand by strand, not as one sheet of satin.
+    material.specularColor*=mix(1.,clamp(.86+2.4*hideFine+1.1*tone,.12,2.4),furry);
     material.sheenColor*=clamp(dot(hideDye,vec3(.3,.6,.1))/max(.004,dot(coatTone,vec3(.3,.6,.1))),.08,1.3)*furry*(1.-.6*hideSweat)*(.4+.6*hideAO);
     vec3 strandT=normalize(tbn[0]-normal*dot(tbn[0],normal));
     float returnWeight=furry*reachOf.z*(.55+.45*hideAO)*(1.-.5*hideWhite);

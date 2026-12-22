@@ -88,7 +88,7 @@ async function init(){
   view=await gameView(canvas)
   quality();el('stage').textContent='Lighting the grass arena…'
   idle=new Run(wasm,schooling,0,1).s.slice()
-  idle[1]=-12;idle[2]=-7;idle[3]=-.12
+  idle[1]=-12;idle[2]=-7;idle[3]=1.9
   goHome();drawIdle(1);el('load').remove()
   requestAnimationFrame(loop)
  }catch(error){
@@ -165,7 +165,7 @@ function page(name:string,back='home'){
  finishPresentation();screen=name;backPage=back;input.clear();input.capture='';noticeUntil=0;modeHint='';canvas.style.cursor='';document.querySelector('.notice')?.remove()}
 function goHome(){
  page('home');round=undefined;rehearsal=false;cam=0;hud=true
- quality(true);view.prepare(schooling,0,false,cfg.quality===3,view.software);view.land.board('0:00.00','0','ATHENS   2004','MARKOPOULO');menuDirty=true
+ quality(true);view.prepare(schooling,0,false,cfg.quality!==1&&!view.software,view.software);view.land.board('0:00.00','0','ATHENS   2004','MARKOPOULO');menuDirty=true
  home(!!disk.session&&!disk.session.ended,cfg.mute,!storeOK)
 }
 function selectProgram(){

@@ -54,21 +54,21 @@ function wet(){
  return m
 }
 function lashes(fit:Eye,side:number){
- const pos:number[]=[],r=rand(41),n=54
+ const pos:number[]=[],r=rand(41),n=70
  const centre=V(fit.eye[0],fit.eye[1],Math.abs(fit.eye[2])*side)
  const back=V(fit.lid[0],fit.lid[1],0),length=back.length();back.normalize()
  const out=V(fit.gaze[0],fit.gaze[1],-fit.gaze[2]*side).normalize(),up=V().crossVectors(back,out).multiplyScalar(side<0?-1:1).normalize()
  if(up.y<0)up.negate()
  for(let i=0;i<n;i++){
-  const u=(i+.5+.8*(r()-.5))/n,x=(u-.5)*length*.92,arc=Math.pow(Math.max(0,4*u*(1-u)),.62)*.0187
+  const u=(i+.5+.8*(r()-.5))/n,x=(u-.5)*length*1.04,arc=Math.pow(Math.max(0,4*u*(1-u)),.62)*.0222
   const root=centre.clone().addScaledVector(back,x).addScaledVector(up,arc-.001)
   // Follow the globe outwards at this height, just under the lid.
   const depth=Math.sqrt(Math.max(1e-6,fit.globe**2-Math.min(.9*fit.globe**2,x*x*.55+arc*arc)))
-  root.addScaledVector(out,depth+.0042)
-  const reach=(.011+.009*r())*(.55+.45*Math.sin(Math.PI*u)),lean=(u-.5)*.7+.25*(r()-.5)
-  const mid=root.clone().addScaledVector(out,reach*.62).addScaledVector(up,-reach*.34).addScaledVector(back,lean*reach*.4)
-  const tip=root.clone().addScaledVector(out,reach).addScaledVector(up,-reach*.42).addScaledVector(back,lean*reach)
-  const w=.00046
+  root.addScaledVector(out,depth+.0050)
+  const reach=(.022+.014*r())*(.5+.5*Math.sin(Math.PI*u)),lean=(u-.5)*1.05+.25*(r()-.5)
+  const mid=root.clone().addScaledVector(out,reach*.62).addScaledVector(up,-reach*.20).addScaledVector(back,lean*reach*.4)
+  const tip=root.clone().addScaledVector(out,reach).addScaledVector(up,-reach*.30).addScaledVector(back,lean*reach)
+  const w=.00055
   for(const [a,b,c] of [[root,mid,1],[mid,tip,0]] as [T.Vector3,T.Vector3,number][]){
    const s=c?w:w*.7,e=c?w*.7:w*.12
    const A=a.clone().addScaledVector(back,-s),B=a.clone().addScaledVector(back,s),C=b.clone().addScaledVector(back,e),D=b.clone().addScaledVector(back,-e)
@@ -79,7 +79,7 @@ function lashes(fit:Eye,side:number){
  return g
 }
 export function eyes(head:T.Object3D,skeleton:T.Skeleton,fit:Eye,low:boolean){
- const glass=wet(),hair=new T.MeshLambertMaterial({color:0x0a0706,side:T.DoubleSide}),shape=globe(fit)
+ const glass=wet(),hair=new T.MeshLambertMaterial({color:0x17100c,side:T.DoubleSide}),shape=globe(fit)
  return [-1,1].map(side=>{
   const ball=new T.Mesh(shape,glass),name=side<0?'LLid':'RLid'
   ball.position.set(fit.eye[0],fit.eye[1],Math.abs(fit.eye[2])*side)
