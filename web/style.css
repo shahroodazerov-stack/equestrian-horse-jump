@@ -65,6 +65,10 @@ key,kbd{display:inline-flex;min-width:1.75em;justify-content:center;align-items:
 .foot .spot{display:flex;align-items:center;gap:.91em;margin-right:.62em;color:white}
 .spot:before{content:'';height:1px;background:var(--gold);width:2.4em}
 .panel{background:linear-gradient(90deg,#05162efa 5%,#071c35f7 56%,#06142b82);display:flex;align-items:center;padding:4vh var(--edge)}
+.panel{isolation:isolate}
+.panel .ground{position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover}
+.panel:has(.ground):after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#05122af2 0%,#061730d6 46%,#06152c8c 78%,#06152c80),linear-gradient(0deg,#050f20cc,transparent 40%)}
+body.hc .panel:has(.ground):after{background:#010b18f2}
 .panel.wide{background:linear-gradient(105deg,#07172cfc 6%,#0a2544f2 80%,#06172ecf)}
 .sheet{width:min(100%,43rem);max-height:92dvh;display:flex;flex-direction:column;gap:2.3vh}
 .wide .sheet{width:min(100%,83rem)}
@@ -268,15 +272,19 @@ a.kit:hover{color:white;background:#ffffff13}
 .bow{position:absolute;bottom:5%;right:5%;pointer-events:auto}
 .tour,.cities{display:grid;grid-template-columns:1fr 1fr;gap:.65em}
 .tour{gap:2em;align-items:start}
-.cities button{background:#ffffff0a;border:1px solid #ffffff26;border-left:.38em solid var(--trim);text-align:left;padding:.74em .78em}
-.cities button[aria-pressed=true]{background:linear-gradient(115deg,var(--trim),#132841);border-color:var(--accent)}
+.cities button{position:relative;overflow:hidden;background:#0a1730;border:2px solid #ffffff1f;text-align:left;padding:1.55em .8em .6em;text-shadow:0 1px 6px #000b}
+.cities img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .3s}
+.cities button:hover img{transform:scale(1.04)}
+.cities button:before{content:'';position:absolute;inset:0;z-index:1;background:linear-gradient(0deg,#04101fe6,#04101f66 62%,transparent)}
+.cities b,.cities small{position:relative;z-index:1}
+.cities button[aria-pressed=true]{border-color:var(--gold)}
 .cities small,.cities b{display:block}
 .cities small{margin-top:.22em;color:#dae5ed;font-size:.79em}
 .tour select{display:block;margin:.35em 0 .85em;width:100%}
 .tour section{min-width:0}
 .session-light{display:flex;align-items:center;gap:.84em;margin-bottom:.7em}
 .tour .session-light select{margin:0;flex:1;min-width:0}
-@media(max-width:730px){.tour{grid-template-columns:1fr;gap:1em}.cities button{padding:.45em}}
+@media(max-width:730px){.tour{grid-template-columns:1fr;gap:1em}.cities button{padding:1em .5em .4em}}
 
 .round-settings{display:grid;gap:1em;grid-template-columns:minmax(0,2fr) minmax(6em,1fr);margin-top:.68em}
 .round-settings label,.stable button{min-width:0}

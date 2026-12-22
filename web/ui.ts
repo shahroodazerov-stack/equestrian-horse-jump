@@ -19,8 +19,10 @@ export const only=(id:string,k:string,desc:string)=>`<button class="iconbtn" dat
 export const choice=(id:string,title:string,desc:string,on=false)=>btn(id,`<div><h3>${title}</h3><small>${desc}</small></div>`,'choice'+(on?' selected':''),on?'check':'chev')
 export const row=(id:string,name:string,heading:string)=>btn(id,`<div><strong>${name}</strong><small>${heading}</small></div>`,'selectrow','chev')
 export const tabs=(arr:string[],selected:number,id:string)=>'<div class="tabs">'+arr.map((n,i)=>btn(id+i,n,'tab'+(selected===i?' active':''))).join('')+'</div>'
-export function panel(title:string,kicker:string,body:string,actions='',wide=false,back='Back'){
- ui.innerHTML=`<div class="cover panel ${wide?'wide':''}"><section class="sheet">${back?btn('back',icon('back')+back,'crumb'):''}<header><div class="kicker">${kicker}</div><h2>${title}</h2></header><div class="body click">${body}</div>${actions?'<div class="actions">'+actions+'</div>':''}</section></div>`
+// The photograph behind each page of the menu.
+const settings:Record<string,string>={Competition:'night',Training:'0','Cross-country school':'country','Choose a pair':'dressage','Start list':'1','Final standings':'1',Replays:'6'}
+export function panel(title:string,kicker:string,body:string,actions='',wide=false,back='Back',photo=settings[title]??''){
+ ui.innerHTML=`<div class="cover panel ${wide?'wide':''}">${photo?`<img class="ground" alt="" src="./venues/${photo}.webp">`:''}<section class="sheet">${back?btn('back',icon('back')+back,'crumb'):''}<header><div class="kicker">${kicker}</div><h2>${title}</h2></header><div class="body click">${body}</div>${actions?'<div class="actions">'+actions+'</div>':''}</section></div>`
  announce(title)
 }
 export function filesLink(){

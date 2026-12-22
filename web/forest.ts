@@ -40,7 +40,7 @@ export function loadForest(){
  })()
 }
 const lobes=`
- uniform sampler2D wood,sunlit;uniform vec4 page,page2;varying vec4 seen;varying float swap,steep;varying vec3 dye;varying vec3 across,above,ahead;
+ uniform sampler2D wood,sunlit;uniform vec4 page,page2;varying vec4 seen;varying float swap,steep,veil;varying vec3 dye;varying vec3 across,above,ahead;
  vec3 lit0,lit1;
  void RE_Crown(const in IncidentLight directLight,const in vec3 geometryPosition,const in vec3 geometryNormal,const in vec3 geometryViewDir,const in vec3 geometryClearcoatNormal,const in LambertMaterial material,inout ReflectedLight reflectedLight){
   vec3 l=directLight.direction,d=vec3(dot(l,across),dot(l,above),dot(l,ahead)),w=d*d;
@@ -71,32 +71,61 @@ const placing=(roof:boolean,depth:boolean)=>`
  vec2 uv0=(vec2(mod(i0,3.),floor(i0/3.))+vec2(position.x+.5,1.-position.y))*cell,uv1=(vec2(mod(i1,3.),floor(i1/3.))+vec2(position.x+.5,1.-position.y))*cell;`}
 `
 export type Look={tint?:(p:Plant)=>T.Color,name:string}
-export function forest(sc:T.Scene,plan:readonly Plant[],site:number,field:boolean,look:Look){
- const breeze={value:0},sets=new Map<string,Plant[]>(),group=new T.Group();group.name=look.name;sc.add(group)
+// Garden shrubs were scanned in a wet spring. Bring them to high summer.
+const season:Record<string,[number,number,number]>={bush0:[.70,.56,.74],bush1:[.74,.76,.72]}
+type Stand={name:string,place:T.InstancedBufferAttribute,shape:T.InstancedBufferAttribute,dye:T.InstancedBufferAttribute,geometries:T.InstancedBufferGeometry[],meshes:T.Mesh[],e:Entry}
+const cast=(plan:readonly Plant[],site:number,field:boolean)=>{
+ const sets=new Map<string,Plant[]>()
  plan.forEach((p,i)=>{const n=specimen(p,i,site,field);if(!sets.has(n))sets.set(n,[]);sets.get(n)!.push(p)})
- for(const [name,trees] of sets){
+ return sets
+}
+// Stand a list of trees in the instances of one specimen. The turn also
+// carries how far a tree has faded into the haze, in whole revolutions.
+function stand(s:Stand,trees:readonly Plant[],look:Look){
+ const c=new T.Color(),{e,place,shape,dye}=s,P=place.array as Float32Array,Q=shape.array as Float32Array,D=dye.array as Float32Array,n=Math.min(trees.length,place.count),warm=season[s.name]??[1,1,1]
+ for(let i=0;i<n;i++){
+  const p=trees[i],k=p.h/e.top,ratio=2*p.w/(e.metres[0]*k),width=e.metres[0]*k*Math.min(1.25,Math.max(.85,.6+.4*ratio))
+  P.set([p.x,p.y,p.z,(p.yaw%6.283+6.283)%6.283+6.2831853*Math.round(16*(p.fade??0))],4*i);Q.set([p.h,width,p.yaw/6.283,e.span*k*width/(e.metres[0]*k)],4*i)
+  c.setScalar(Math.min(1.2,.72+.33*p.tint));if(look.tint)c.multiply(look.tint(p));D.set([c.r*warm[0],c.g*warm[1],c.b*warm[2]],3*i)
+ }
+ for(const g of s.geometries)g.instanceCount=n
+ for(const m of s.meshes)m.visible=n>0
+ for(const a of [place,shape,dye]){a.clearUpdateRanges();if(n)a.addUpdateRange(0,n*a.itemSize);a.needsUpdate=true}
+}
+export function forest(sc:T.Scene,plan:readonly Plant[],site:number,field:boolean,look:Look){
+ const sets=cast(plan,site,field),made=plant(sc,new Map([...sets].map(([name,trees])=>[name,trees.length])),look,true)
+ for(const [name,s] of made.stands)stand(s,sets.get(name)!,look)
+ return made.wave
+}
+// The same trees for open country. The list is replaced as the rider travels.
+export function travelling(sc:T.Scene,capacity:number,look:Look){
+ const names=[...new Set([...Object.values(south).flat(),'leaf0','leaf1','leaf2'])]
+ const made=plant(sc,new Map(names.map(n=>[n,capacity])),look,false)
+ return {wave:made.wave,fill(plan:readonly Plant[]){const sets=cast(plan,0,true);for(const [name,s] of made.stands)stand(s,sets.get(name)??[],look)}}
+}
+function plant(sc:T.Scene,counts:Map<string,number>,look:Look,shade:boolean){
+ const breeze={value:0},group=new T.Group(),stands=new Map<string,Stand>();group.name=look.name;sc.add(group)
+ for(const [name,n] of counts){
   const e=book?.[name],maps=ready.get(name)
   if(!e||!maps)continue
-  const [wood,sunlit]=maps,n=trees.length,place=new Float32Array(4*n),shape=new Float32Array(4*n),dye=new Float32Array(3*n),c=new T.Color()
+  const [wood,sunlit]=maps
+  const place=new T.InstancedBufferAttribute(new Float32Array(4*n),4),shape=new T.InstancedBufferAttribute(new Float32Array(4*n),4),dye=new T.InstancedBufferAttribute(new Float32Array(3*n),3)
+  if(!shade)for(const a of [place,shape,dye])a.setUsage(T.DynamicDrawUsage)
+  const s:Stand={name,place,shape,dye,geometries:[],meshes:[],e};stands.set(name,s)
   const page=new T.Vector4(e.cell[0]/e.size[0],e.cell[1]/e.size[1],e.roof/e.size[0],e.roof/e.size[1])
-  trees.forEach((p,i)=>{
-   const k=p.h/e.top,ratio=2*p.w/(e.metres[0]*k),width=e.metres[0]*k*Math.min(1.25,Math.max(.85,.6+.4*ratio))
-   place.set([p.x,p.y,p.z,p.yaw],4*i);shape.set([p.h,width,p.yaw/6.283,e.span*k*width/(e.metres[0]*k)],4*i)
-   c.setScalar(Math.min(1.2,.72+.33*p.tint));if(look.tint)c.multiply(look.tint(p));dye.set([c.r,c.g,c.b],3*i)
-  })
   const uniforms={wood:{value:wood},sunlit:{value:sunlit},page:{value:page},// Shrubs are drawn denser than they grow. Let some light back in.
    page2:{value:new T.Vector4(e.base/e.metres[1],e.metres[1]/e.top,name.startsWith('bush')?.10:.02,name.startsWith('bush')?1.9:1.18)},breeze}
   for(const roof of [false,true]){
    const g=new T.InstancedBufferGeometry()
    g.setAttribute('position',new T.Float32BufferAttribute([-.5,0,0,.5,0,0,-.5,1,0,.5,1,0],3))
    g.setAttribute('normal',new T.Float32BufferAttribute([0,1,0,0,1,0,0,1,0,0,1,0],3));g.setIndex([0,1,2,1,3,2])
-   g.setAttribute('place',new T.InstancedBufferAttribute(place,4));g.setAttribute('shape',new T.InstancedBufferAttribute(shape,4));g.setAttribute('tone',new T.InstancedBufferAttribute(dye,3));g.instanceCount=n
-   const head='attribute vec4 place,shape;attribute vec3 tone;uniform vec4 page,page2;uniform float breeze;varying vec4 seen;varying float swap,steep;varying vec3 dye;varying vec3 across,above,ahead;\n'
+   g.setAttribute('place',place);g.setAttribute('shape',shape);g.setAttribute('tone',dye);g.instanceCount=n;s.geometries.push(g)
+   const head='attribute vec4 place,shape;attribute vec3 tone;uniform vec4 page,page2;uniform float breeze;varying vec4 seen;varying float swap,steep,veil;varying vec3 dye;varying vec3 across,above,ahead;\n'
    const mat=new T.MeshLambertMaterial({side:T.DoubleSide})
    mat.onBeforeCompile=shader=>{
     Object.assign(shader.uniforms,uniforms)
     shader.vertexShader=head+shader.vertexShader.replace('#include <beginnormal_vertex>',placing(roof,false)+`
-     seen=vec4(uv0,uv1);swap=even;steep=${roof?'high':'1.-high'};dye=tone;
+     seen=vec4(uv0,uv1);swap=even;steep=${roof?'high':'1.-high'};dye=tone;veil=floor(place.w/6.2831853+.0005)/16.;
      across=(viewMatrix*vec4(x_,0.)).xyz;above=(viewMatrix*vec4(z_,0.)).xyz;ahead=(viewMatrix*vec4(up_,0.)).xyz;
      vec3 objectNormal=normalize(up_*.45+vec3(0.,.8,0.)+x_*position.x*.8);`).replace('#include <begin_vertex>','')
     if(roof)shader.vertexShader=shader.vertexShader.replace('above=(viewMatrix*vec4(z_,0.)).xyz;ahead=(viewMatrix*vec4(up_,0.)).xyz','above=(viewMatrix*vec4(z_,0.)).xyz;ahead=(viewMatrix*vec4(0.,1.,0.,0.)).xyz')
@@ -104,7 +133,7 @@ export function forest(sc:T.Scene,plan:readonly Plant[],site:number,field:boolea
      .replace('#include <map_fragment>',`
       vec4 c0=texture2D(wood,vec2(seen.x,1.-seen.y)),c1=texture2D(wood,vec2(seen.z,1.-seen.w));
       float dither=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
-      if(steep<dither+.004)discard;
+      if(steep<min(dither+.004,.996)||dither<veil)discard;
       // Smaller mip levels thin a crown. Restore its cover before the cut.
       vec2 span=fwidth(seen.xy)*vec2(textureSize(wood,0));float level=max(0.,log2(max(span.x,span.y)));
       float solid=mix(c0.a,c1.a,swap)*(1.+.22*level),edge=(solid-${/^(cypress|bush|stone)/.test(name)?'.24':'.38'})/max(fwidth(solid),.12)+.5;
@@ -117,15 +146,16 @@ export function forest(sc:T.Scene,plan:readonly Plant[],site:number,field:boolea
       diffuseColor.rgb=mix(c0.rgb,c1.rgb,share)*dye;
       #if UMBRELLA
       // Mature needles are a deep, dusty green over grey-brown plates.
-      diffuseColor.rgb=mix(vec3(dot(diffuseColor.rgb,vec3(.3,.6,.1))),diffuseColor.rgb,.62)*vec3(.70,.70,.76);
+      float bark=smoothstep(.98,1.14,diffuseColor.r/max(diffuseColor.g,.002));
+      diffuseColor.rgb=mix(vec3(dot(diffuseColor.rgb,vec3(.3,.6,.1))),diffuseColor.rgb,.62)*mix(vec3(.80,.82,.80),vec3(2.1,1.85,1.7),bark);
       #endif`)
      .replace('#include <normal_fragment_begin>','vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;')
      .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=min(1.,lit1.z*1.15+.03);')
    }
    Object.assign(mat,{defines:{THROUGH:/^(stone|fir|pine|cypress)/.test(name)?'.32':'.85',UMBRELLA:Number(name.startsWith('stone'))}})
    mat.customProgramCacheKey=()=>'crown'+roof+/^(cypress|bush|stone)/.test(name)
-   const m=new T.Mesh(g,mat);m.name=look.name+' · '+name+(roof?' from above':'');m.frustumCulled=false;m.userData.trees=n;m.userData.species=name
-   if(!roof){
+   const m=new T.Mesh(g,mat);m.name=look.name+' · '+name+(roof?' from above':'');m.frustumCulled=false;m.userData.trees=n;m.userData.species=name;s.meshes.push(m)
+   if(!roof&&shade){
     m.castShadow=true
     const cast=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide})
     cast.onBeforeCompile=shader=>{
@@ -139,5 +169,5 @@ export function forest(sc:T.Scene,plan:readonly Plant[],site:number,field:boolea
    group.add(m)
   }
  }
- return (tick:number)=>{breeze.value=tick/120}
+ return {stands,wave:(tick:number)=>{breeze.value=tick/120}}
 }

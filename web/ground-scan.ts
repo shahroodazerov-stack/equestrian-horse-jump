@@ -202,6 +202,12 @@ export function photographField(mat:T.MeshStandardMaterial|T.MeshLambertMaterial
    float tufts=groundNoise(q*1.15)*.45+groundNoise(q*.47+3.7)*.35+groundNoise(q*3.3)*.2*(1.-smoothstep(60.,140.,length(vViewPosition)));
    diffuseColor.rgb*=mix(1.,.58+.86*tufts,away*.8);
    diffuseColor.rgb=mix(diffuseColor.rgb,dot(diffuseColor.rgb,vec3(.3,.6,.1))*vec3(1.16,1.0,.66),away*.45*smoothstep(.40,.72,groundNoise(q*.21+11.)));
+   ${bank?'':`// August in Attica. Beyond the watered track the meadow has gone to
+   // straw, green only in the hollows, with the red earth showing through.
+   float broad=groundNoise(q*.017+5.)*.5+groundNoise(q*.047+2.)*.3+groundNoise(q*.13)*.2;
+   vec3 land=mix(vec3(.118,.131,.050),vec3(.300,.236,.112),smoothstep(.34,.56,broad+.10*(tufts-.5)));
+   land=mix(land,vec3(.255,.158,.092),.7*smoothstep(.58,.74,groundNoise(q*.031+9.)*.8+.2*groundNoise(q*.6)));
+   diffuseColor.rgb=mix(diffuseColor.rgb,land*(.52+.92*tufts),smoothstep(14.,70.,length(vViewPosition))*.78);`}
    `}
   `).replace('#include <normal_fragment_maps>',`
    {

@@ -224,7 +224,7 @@ function circuit(){
  const stop=stops[site],tracks=coursesAt(site)
  const options=(a:string[],value:number)=>a.map((s,i)=>`<option value="${i}" ${i===value?'selected':''}>${s}</option>`).join('')
  panel('Grand Prix','International jumping · 10 venues',`<div class="tour">
- <div class="cities">${stops.map((q,i)=>`<button data-act="city${i}" aria-pressed="${i===site}" style="--trim:#${q.trim.toString(16).padStart(6,'0')};--accent:#${q.gold.toString(16)}"><b>${q.city}<em></em></b><small>${q.name}</small></button>`).join('')}</div>
+ <div class="cities">${stops.map((q,i)=>`<button data-act="city${i}" aria-pressed="${i===site}" style="--trim:#${q.trim.toString(16).padStart(6,'0')};--accent:#${q.gold.toString(16)}"><img alt="" loading="lazy" src="./venues/${i}-small.webp"><b>${q.city}<em></em></b><small>${q.name}</small></button>`).join('')}</div>
  <section>${site===0?`<label class="session-light">Lighting<select id="athensLight">${options(['Attica sun','Floodlights'],+athensNight)}</select></label>`:`<span class="tiny">${stop.light}</span>`}<h3>${stop.name}</h3><p>${stop.description}</p>
  <div class="round-settings"><label>Course<select id="track">${options(tracks.map((t,i)=>i===0?'Masters · '+t.name:i===1?'Jump-off · '+t.name:i===2?'Classic · '+t.name:i===3?'Challenge · '+t.name:t.name),track)}</select></label>
  <label>Footing<select id="surface">${options(['Grass','Sand'],+sand)}</select></label></div>
@@ -232,7 +232,7 @@ function circuit(){
  <label for="mount">Horse</label>
  <div class="stable" role="group" aria-label="Choose a horse">${mounts.map(([name,coat],i)=>`<button data-mount="${i}" aria-pressed="${i===mount}" aria-label="${name} · ${coat}" title="${name} · ${coat}"><img alt="" width="512" height="368" src="./stable/head-${i}.webp"><span>${name}</span></button>`).join('')}</div>
  <select id="mount" aria-describedby="build">${options(mounts.map(([n,c],i)=>n+' · '+c+' · '+['Balanced','Long stride','Agile'][i%3]),mount)}</select>
- <p id="build" aria-live="polite">${builds[mount]}</p></section></div>`,primary('enterGP','Review round'),true)
+ <p id="build" aria-live="polite">${builds[mount]}</p></section></div>`,primary('enterGP','Review round'),true,'Back',site===0&&athensNight?'night':String(site))
  const showProgress=()=>{
   const c=tracks[track],best=challengeBest(c,mount)
   let wins=0
@@ -257,9 +257,10 @@ function circuit(){
  }
  select.onchange=()=>choose(+select.value)
  portraits.forEach((button,i)=>button.onclick=()=>choose(i))
- if(site===0)el('athensLight').onchange=e=>athensNight=!!+(e.target as HTMLSelectElement).value
+ if(site===0)el('athensLight').onchange=e=>{athensNight=!!+(e.target as HTMLSelectElement).value;const g=ui.querySelector<HTMLImageElement>('.ground');if(g)g.src='./venues/'+(athensNight?'night':'0')+'.webp'}
  el('surface').onchange=e=>sand=!!+(e.target as HTMLSelectElement).value
 }
+const scenery=(c:Course)=>c.mode===2?'country':c.mode===1?'dressage':c.night?c.circuit&&c.circuit.site?String(c.circuit.site):'night':String(c.circuit?.site??0)
 function brief(){
  page('brief',briefFrom)
  const p=pairs[horse],d=course.mode===1,xc=course.mode===2
@@ -274,7 +275,7 @@ function brief(){
  <span class="tag">Riding aids</span>${tabs(assists,cfg.help,'help')}<p>${['Suggested line and automatic effort on safe approaches.','Timing cues and buffered effort requests.','No approach prediction. Set the pace by feel.'][cfg.help]}</p>
  ${xc&&course.g.some(g=>g.alt)?'<span class="tag">Suggested line at splits</span>'+tabs(['Direct','Wide'],Number(wide),'route')+'<p>Both sets of flags earn the same number. The wider approach adds distance.</p>':''}
  ${ghostControl()}<div class="coach">${help}${planned?'<br>Your adjusted line is shown in gold.':''}</div>${round?.id==='event'&&round.stage>=2?'<p>Stadium penalties add to your total. Each fallen rail costs four, plus one per started four seconds over time. '+(round.stage===3?'Team results are already final.':'The top 25 reach the individual final.')+'</p>':''}${round?btn('draw','Start list & standings','link','cup'):''}${round&&round.stage?`<p>Carried result · ${round.field.find(q=>q.player)!.total.toFixed(2)}${round.id==='dress'?'%':' penalties'}</p>`:''}</section><section class="card">${timed?`<div class="maptabs" role="group" aria-label="Show course section">${['Whole','Start','Middle','Finish'].map((name,i)=>`<button data-stage="${i}" aria-pressed="${!i}">${name}</button>`).join('')}</div>`:''}${guideCanvas}${timed?'<div class="keyline"><span>Lengthen</span><span>Settle</span></div>':''}</section></div>`,
- primary('start',course===intro?'Start riding':'Enter arena')+(!d&&!xc?btn('warm','Walk in'):'')+(course===intro?btn('quick0','Quick round'):'')+btn('guide','Course guide')+btn('controls','Controls'),true)
+ primary('start',course===intro?'Start riding':'Enter arena')+(!d&&!xc?btn('warm','Walk in'):'')+(course===intro?btn('quick0','Quick round'):'')+btn('guide','Course guide')+btn('controls','Controls'),true,'Back',scenery(course))
  const plan=el('course') as HTMLCanvasElement
  map(plan,course,undefined,route,true,true)
  const parts=ui.querySelectorAll<HTMLButtonElement>('[data-stage]')

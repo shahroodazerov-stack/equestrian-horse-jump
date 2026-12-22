@@ -7,7 +7,7 @@ import {forest} from './forest'
 const {sin,cos,PI}=Math
 
 export type Species='olive'|'cypress'|'pine'|'scrub'
-export type Plant={kind:Species,x:number,y:number,z:number,w:number,h:number,yaw:number,tint:number}
+export type Plant={kind:Species,x:number,y:number,z:number,w:number,h:number,yaw:number,tint:number,fade?:number}
 // Plant in the common world frame. A short school's straight run-in can cut
 // the inside of a bend. Reserve it even in the full event and vice versa.
 export function planting(){

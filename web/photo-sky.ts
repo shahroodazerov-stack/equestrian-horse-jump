@@ -31,7 +31,7 @@ const rigs:Record<number,Rig>={
  9:{sun:4.5,tint:[1.16,1,.72],sky:.98,exposure:1.41,haze:.0025,disc:true},
  10:{sun:5,tint:[1.08,1,.84],sky:1.1,exposure:1.19,haze:.0023,disc:true},
  11:{sun:0,tint:noon,sky:.018,exposure:1.41,haze:.0042,disc:false},
- 12:{sun:5.3,tint:noon,sky:1.12,exposure:1.37,haze:.0019,disc:true}
+ 12:{sun:5.5,tint:[1.05,1,.92],sky:1.12,exposure:1.66,haze:.0019,disc:true}
 }
 export function plateFor(c:Course){
  const site=c.circuit?.site??0

@@ -87,7 +87,7 @@ def relief(e, n, d, wood, rock, scrub, G, C, B, tree):
     if rock > .01:
         h += rock * (17. * wrap(G, e / 3.1 + n * .13, n / 3.1) + 4.2 * wrap(G, n / .83, e / .83) + 1.3 * wrap(B, e / .5, n / .5))
     if wood > .01: h += wood * tree * wrap(C, e / .62, n / .62)
-    if scrub > .01: h += scrub * 1.6 * max(0., wrap(B, e / .42, n / .42))
+    if scrub > .01: h += scrub * (.5 * max(0., wrap(B, e / .42, n / .42)) + 2.3 * wrap(C, e / .23, n / .23))
     return h
 
 
@@ -119,9 +119,9 @@ def march(bearing, columns, rows, e0, e1, eye, N, nf, F, ff, wood, rock, scrub, 
                     # Give back the grain that ten metre pixels average away.
                     crown = wrap(C, e / .62, n / .62); u = w * (.32 + .95 * crown) * (1 + .16 * wrap(T, e / .62, n / .62)) + (1 - w)
                     y = .3 * cr + .6 * cg + .1 * cb; beds = wrap(G, (e + n) / 9., h0 / 1.05 + 9. * wrap(G, e / 40., n / 40.)) ; v = 1 + r * (.30 * beds + .26 * wrap(B, e / .7, h / .7)) + .10 * wrap(B, e / .3, n / .3)
-                    spots = smooth(.05, .55, wrap(B, e / .55, n / .55) * .8 + wrap(B, n / .19, e / .19) * .5 + .35 * wrap(G, e / 11., n / 11.)); x = .86 * s * spots
+                    spots = smooth(.05, .55, wrap(B, e / .55, n / .55) * .8 + wrap(B, n / .19, e / .19) * .5 + .35 * wrap(G, e / 11., n / 11.)); bush = wrap(C, e / .23, n / .23); x = .90 * s * (.25 + .75 * spots) * smooth(.12, .5, bush * (.55 + .75 * spots))
                     cr = (cr * (1 - .65 * w) + .65 * w * y * .80) * u * max(.3, v); cg = (cg * (1 - .65 * w) + .65 * w * y * 1.14) * u * max(.3, v); cb = (cb * (1 - .65 * w) + .65 * w * y * .44) * u * max(.3, v)
-                    cr = cr * (1 + .30 * s * (1 - spots)) * (1 - x) + x * .040; cg = cg * (1 + .30 * s * (1 - spots)) * (1 - x) + x * .045; cb = cb * (1 + .30 * s * (1 - spots)) * (1 - x) + x * .022
+                    cr = cr * (1 + .30 * s * (1 - spots)) * (1 - x) + x * .046 * (.6 + .8 * bush); cg = cg * (1 + .30 * s * (1 - spots)) * (1 - x) + x * .050 * (.6 + .8 * bush); cb = cb * (1 + .30 * s * (1 - spots)) * (1 - x) + x * .024 * (.6 + .8 * bush)
                 k = min(1.15, max(.35, k)); ld = math.log(d / 200.) / math.log(500.)
                 while row < rows and e0 + (row + .5) * de <= t:
                     j = rows - 1 - row; A[j, c, 0] = cr * k; A[j, c, 1] = cg * k; A[j, c, 2] = cb * k; A[j, c, 3] = 1; M[j, c, 0] = nx; M[j, c, 1] = ny; M[j, c, 2] = nz; M[j, c, 3] = ld; row += 1
@@ -153,8 +153,8 @@ def render(tiles, out, name):
     shade = 1 - np.clip((gaussian_filter(N, 7) - N) / 60, -.12, .5); shade = shade.astype('f4')
     G = tileable(2048, 1, 6, 8, True, .55); B = tileable(1024, 2, 24, 5, False, .6); C, T = crowns(1024, 3, 5200)
     tree = dict(calgary=15., athens=7., monaco=8.).get(name, 12.); arg = (N, nf, F, ff, *m0, s[0][1], *m1, s[1][1], S0, s[0][1], S1, s[1][1], S2, s[2][1], shade, G, C, B, T, tree)
-    A, M = march(math.radians(north), 1440, 720, math.radians(-2), math.radians(30), eye, *arg, 350., 78000., sea); high = 32 * (1 - np.argmax(A[..., 3].any(1)) / 720) - 2
-    e0, e1 = -1.2, high * 1.04 + .4; A, M = march(math.radians(north), HALF * 2 * SS, ROWS * SS, math.radians(e0), math.radians(e1), eye, *arg, 350., 78000., sea)
+    A, M = march(math.radians(north), 1440, 720, math.radians(-2), math.radians(30), eye, *arg, 190., 78000., sea); high = 32 * (1 - np.argmax(A[..., 3].any(1)) / 720) - 2
+    e0, e1 = -1.2, high * 1.04 + .4; A, M = march(math.radians(north), HALF * 2 * SS, ROWS * SS, math.radians(e0), math.radians(e1), eye, *arg, 190., 78000., sea)
     k = lambda a: a.reshape(ROWS, SS, HALF * 2, SS, 4).mean((1, 3)); cover = k(A)[..., 3]; A = k(np.dstack([A[..., :3] * A[..., 3:], A[..., 3]])); M = k(M * A.repeat(SS, 0).repeat(SS, 1)[..., 3:] ** 0 * 1.)
     w = np.maximum(cover, 1e-3)[..., None]; rgb = A[..., :3] / w; form = M / w
     # Let colour and distance run on past the skyline, for clean filtering.
