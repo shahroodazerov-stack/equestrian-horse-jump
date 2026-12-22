@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {sections} from './batches'
+import {eased,lengthwise,weathered} from './wear'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 export const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
 export const mix=T.MathUtils.lerp,clip=(x:number,lo=0,hi=1)=>Math.max(lo,Math.min(hi,x))
@@ -7,7 +8,7 @@ export type M=T.Material|string|number
 const materials=new Map<M,T.Material>()
 export function material(c:M,rough=.67,metal=0){
  if(c instanceof T.Material)return c
- if(!materials.has(c))materials.set(c,new T.MeshStandardMaterial({color:c,roughness:rough,metalness:metal}))
+ if(!materials.has(c))materials.set(c,weathered(new T.MeshStandardMaterial({color:c,roughness:rough,metalness:metal}),{chips:.25,grime:.6}))
  return materials.get(c)!
 }
 export function group(parent:T.Object3D,x=0,y=0,z=0){const g=new T.Group();g.position.set(x,y,z);parent.add(g);return g}
@@ -65,9 +66,15 @@ export function bake(r:T.Object3D,vertex=false,cell=0){
   const m=object.material
   // Merging indexed primitives avoids uploading and shading repeated
   // corners. Don't weld coincident points at material or normal seams.
-  const g:T.BufferGeometry=object.geometry.clone()
+  const to=new T.Matrix4().multiplyMatrices(inv,object.matrixWorld)
+  // Nothing sawn has a perfectly sharp edge. The light it catches shows.
+  const e=to.elements,w=[0,1,2].map(i=>Math.hypot(e[4*i],e[4*i+1],e[4*i+2])),thin=Math.min(...w)
+  const ease=object.geometry===unit&&vertex&&!compact&&thin>.008&&Math.max(...w)<6
+  const g:T.BufferGeometry=ease?eased(w[0],w[1],w[2],Math.min(.007,thin*.22)):object.geometry.clone()
+  if(ease)to.scale(new T.Vector3(1/w[0],1/w[1],1/w[2]))
   if(!g.index)g.setIndex(Array.from({length:g.attributes.position.count},(_,i)=>i))
-  g.applyMatrix4(new T.Matrix4().multiplyMatrices(inv,object.matrixWorld))
+  if(vertex)g.setAttribute('along',lengthwise(g,to,g.attributes.position.count))
+  g.applyMatrix4(to)
   if(vertex&&!g.userData.preserveTint){let p=g.getAttribute('position'),arr=new Float32Array(p.count*3);for(let i=0;i<p.count;i++)m.color.toArray(arr,i*3)
    g.setAttribute('color',new T.BufferAttribute(arr,3));g.deleteAttribute('uv')}
   if(sheet&&m!==sheet)g.setAttribute('uv',new T.BufferAttribute(new Float32Array(g.attributes.position.count*2).fill(.75),2))
@@ -83,7 +90,7 @@ export function bake(r:T.Object3D,vertex=false,cell=0){
  }
  return r
 }
-const plain=new T.MeshStandardMaterial({vertexColors:true,roughness:.76})
+const plain=weathered(new T.MeshStandardMaterial({vertexColors:true,roughness:.5}),{splash:true})
 export function canvasTexture(w:number,h:number,fn:(ctx:CanvasRenderingContext2D)=>void){
  let c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d')!);let t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=compact?1:4;return t
 }
