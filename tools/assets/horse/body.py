@@ -3,18 +3,51 @@ fit it to the riding rig. Source frame in, bind frame out."""
 import os,numpy as np,sys,pymeshlab,trimesh,scipy.sparse as sp
 from scipy.sparse.linalg import splu,factorized
 ease=lambda a,b,v:(lambda t:t*t*(3-2*t))(np.clip((np.asarray(v)-a)/(b-a),0,1))
+# The left eye in the source frame: corners of the lids, outward axis and globe.
+EYE=dict(front=np.array([2.5575,2.0190]),back=np.array([2.5050,2.0300]),at=np.array([2.531,2.026,-.1447]),out=np.array([.263,-.026,-.9645]),r=.030)
+def lids(p):
+    """Distance inside the opening (positive) and height across it."""
+    a=EYE['back']-EYE['front'];L=np.linalg.norm(a);a=a/L;b=np.array([a[1],-a[0]]);b*=np.sign(b[1])
+    d=p[:,:2]-EYE['front'];u=(d@a)/L;v=d@b;k=np.clip(u,0,1);arc=np.clip(4*k*(1-k),0,1)
+    up=.0205*arc**.62*(1.06-.16*k);lo=.0165*arc**.7*(.92+.2*k);s=np.minimum(up-v,v+lo)
+    out=np.where(u<0,-u*L,np.where(u>1,(u-1)*L,0));return np.where(out>0,-np.hypot(out,np.maximum(np.abs(v)-.001,0)),s),v,u
+def refine(p,f,pick):
+    """Split the picked faces in four and bisect their neighbours, so no edge is left open."""
+    e=np.sort(np.stack([f[:,[0,1]],f[:,[1,2]],f[:,[2,0]]],1),2);u,inv=np.unique(e.reshape(-1,2),axis=0,return_inverse=True);inv=inv.reshape(-1,3)
+    cut=np.zeros(len(u),bool);cut[inv[pick].ravel()]=True
+    while True:
+        n=cut[inv].sum(1);more=inv[n==2]
+        if not len(more):break
+        cut[more.ravel()]=True
+    mid=np.full(len(u),-1);mid[cut]=len(p)+np.arange(cut.sum());P=np.vstack([p,(p[u[cut,0]]+p[u[cut,1]])/2]);n=cut[inv].sum(1)
+    a,b,c=f[n==3].T;x,y,z=mid[inv[n==3]].T;out=[f[n==0],np.c_[a,x,z],np.c_[x,b,y],np.c_[z,y,c],np.c_[x,y,z]]
+    one=np.where(n==1)[0];k=cut[inv[one]].argmax(1);r=np.arange(len(one));a,b,c=f[one][r,k],f[one][r,(k+1)%3],f[one][r,(k+2)%3];x=mid[inv[one][r,k]];out+=[np.c_[a,x,c],np.c_[x,b,c]]
+    return P,np.vstack(out)
+def open_eye(m):
+    near=lambda q,r:np.linalg.norm(q-EYE['at'],axis=1)<r
+    p,f=m.vertices.copy(),m.faces
+    for r in (.050,.042,.036):p,f=refine(p,f,near(p[f].mean(1),r))
+    m=trimesh.Trimesh(p,f,process=False);k=near(p,.055);s,v,u=lids(p[k]);n=EYE['out']
+    rim=np.exp(-((s+.0022)/.0026)**2);rim=np.where(s>-.0022,np.maximum(0,ease(.0012,-.0010,s)),rim)
+    fold=-.0014*np.exp(-((s+.0088)/.0021)**2)*(v>0)
+    p[k]+=n*((.0031*rim*np.where(v>0,1,.72)+fold-.0062*ease(-.0004,.0016,s))[:,None])
+    r=np.linalg.norm(p-EYE['at'],axis=1);p=relax(p,f,.5*ease(.050,.040,r),9)
+    return trimesh.Trimesh(p,f,process=False)
+def relax(p,f,w,n):
+    e=trimesh.Trimesh(p,f,process=False).edges_unique;A=sp.coo_matrix((np.ones(len(e)*2),(np.r_[e[:,0],e[:,1]],np.r_[e[:,1],e[:,0]])),shape=(len(p),)*2).tocsr();A=sp.diags(1/np.asarray(A.sum(1)).ravel())@A
+    for _ in range(n):p=p+w[:,None]*(A@p-p)
+    return p
 def half(target):
     d=np.load('clean.npz');m=trimesh.Trimesh(d['p'].astype(float),d['f'],process=False)
     m=trimesh.intersections.slice_mesh_plane(m,[0,0,-1],[0,0,0]);m.merge_vertices()
-    m=max(m.split(only_watertight=False),key=lambda a:len(a.faces))
+    m=max(m.split(only_watertight=False),key=lambda a:len(a.faces));m=open_eye(m)
     p=m.vertices;x,y,z=p.T
     # Spend more triangles on the face, ears and the bony lower legs.
     q=1+2.6*ease(2.18,2.4,x)*ease(1.55,1.7,y)+2.4*ease(.8,.6,y)
-    q+=5*np.exp(-((x-2.535)**2+(y-2.03)**2)/.045**2)
+    q+=26*np.exp(-(((x-2.531)**2+(y-2.026)**2)/.034**2)**2)*(z<-.05)+4*np.exp(-((x-2.76)**2+(y-1.726)**2)/.05**2)
     ms=pymeshlab.MeshSet();ms.add_mesh(pymeshlab.Mesh(vertex_matrix=p,face_matrix=m.faces,v_scalar_array=q))
     ms.meshing_decimation_quadric_edge_collapse(targetfacenum=target,qualitythr=.5,preserveboundary=True,boundaryweight=4,preservenormal=True,preservetopology=True,optimalplacement=True,planarquadric=True,planarweight=.002,qualityweight=True)
-    ms.apply_coord_taubin_smoothing(lambda_=.3,mu=-.31,stepsmoothnum=2) if False else None
-    c=ms.current_mesh();p=c.vertex_matrix().copy();f=c.face_matrix()
+    c=ms.current_mesh();p=c.vertex_matrix().copy();f=c.face_matrix();r=np.linalg.norm(p-EYE['at'],axis=1);p=relax(p,f,.5*ease(.044,.034,r),4)
     e=np.sort(np.vstack([f[:,[0,1]],f[:,[1,2]],f[:,[2,0]]]),1);u,n=np.unique(e,axis=0,return_counts=True)
     rim=np.unique(u[n==1]);print('half',len(p),len(f),'rim',len(rim),'max |z|',abs(p[rim,2]).max())
     p[rim,2]=0
@@ -109,10 +142,10 @@ def place(p,W):
     for i,k in enumerate(NAMES):
         if k in('Spine','Pelvis','Blade'):r=t
         elif k in('FFoot','HFoot'):
-            c=k[0];s=SRC[c+'C'];d=RIG[c+'C'];o=.025 if c=='F' else .022
+            c=k[0];s=SRC[c+'C'];d=RIG[c+'C'];o=.0205 if c=='F' else .0175
             u=p-s;v=u*np.array([.95,(.178)/(s[1]-o),.95])
             want=.079 if c=='F' else .074;have=((1.597 if c=='F' else .607)-s[0])*.95
-            v[:,0]+=(want-have)*np.clip(-v[:,1]/.178,0,1);r=v+d
+            v[:,0]+=(want-have)*np.clip(-v[:,1]/.178,0,1);r=v+d;r[:,1]=.0085+np.maximum(r[:,1]-.0085,0)
         else:M,b=T[k];r=p@M.T+b
         q+=W[:,i:i+1]*r
     return q

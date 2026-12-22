@@ -29,6 +29,7 @@ import {mouthing} from './attention'
 import {articulate} from './anatomy'
 import {fit} from './fit'
 import {hide,breathing} from './hide'
+import {eyes} from './eyes'
 import {breakover,bearingToe,heelRoll} from './hoof'
 import {quarters} from './pelvis'
 import {plume} from './tail'
@@ -40,7 +41,6 @@ import {V,oval,curve,loft,mesh,group,material,clip,mix,bake} from './mesh'
 const pi=Math.PI,{sin,cos}=Math
 const strap=material(0x25150f,.36),brass=material(0xe3b878,.25,.72)
 const boot=material(0x161315,.29),ivory=material(0xf9f5e6,.84)
-const eye=material(0x100906,.14),lid=0x3a1e16
 const sx=[-1,1]
 const apply=(p:T.Vector3,m:T.Matrix4)=>p.clone().applyMatrix4(m)
 function segment(a:T.Vector3,b:T.Vector3,c:T.Vector3,d:T.Vector3){
@@ -138,6 +138,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  const ears=[new T.Euler(),new T.Euler()]
  for(const side of sx)snaffle(details,side,low,dress)
  bake(details)
+ const sight=eyes(head,horse.skeleton,fit,low)
  const feet=[0,1,2,3].map(()=>group(root))
  const {mane,set:setMane}=crest(root,horse,dress,low,mount,mode===0)
  const tail=plume(body,low,mount)
@@ -481,6 +482,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
    move(feet[i],sole)
   }
   flesh(spine,hind,neckM,headM,limbsNow,shoulders,{breath,jaw:.02+.05*lipMotion,flare,blink:focus.close,ears})
+  for(const e of sight)e.follow()
   const touch=air?(arc-1)*s[43]:landing
   setMane(t,speed,sway,touch)
   tail.set(t,speed,phase,k,bend,seek,(g===4?.575:.48)*2*pi,air?(arc-1)*s[43]:landing,s[8],pitch,pelvis.dock,s[43],s[36],gathering)

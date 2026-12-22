@@ -41,6 +41,7 @@ def local(p,R):
     # below the line of the lips
     c=np.array([2.640,1.700]);d=unit(np.array([.095,-.058]));u=(x-c[0])*d[0]+(y-c[1])*d[1];v=-(x-c[0])*d[1]+(y-c[1])*d[0]
     take('Jaw',ease(.002,-.012,v)*ease(-.30,-.02,u)*(x>2.3)*(y<1.95),['Poll'])
+    s_,v,u=body.lids(p);take('LLid',ease(-.0165,-.004,s_)*(s_<.0006)*ease(-.002,.004,v)*(np.linalg.norm(p-body.EYE['at'],axis=1)<.05),['Poll'])
     d=np.linalg.norm((p-np.array([2.764,1.726,-.062]))/[.036,.042,.04],axis=1);take('LNostril',.9*ease(1.25,.35,d),['Poll'])
     d=np.sqrt(((x-1.15)/.42)**2+((y-1.30)/.27)**2);take('LRibs',.95*ease(1.15,.15,d)*ease(.03,.2,-z),['Spine'])
     return R
@@ -115,7 +116,7 @@ if __name__=='__main__':
     s=q[abs(p[:,2])<1e-6];r=p[abs(p[:,2])<1e-6];up=normals(q,f)[abs(p[:,2])<1e-6,1]>.2
     k=(r[:,0]>1.45)&(r[:,0]<2.36)&up;o=np.argsort(r[k,0]);cr=s[k][o];cx=np.linspace(cr[:,0].min(),cr[:,0].max(),16)
     k2=(r[:,0]>.36)&(r[:,0]<1.6)&up;o2=np.argsort(r[k2,0]);bk=s[k2][o2];bx=np.linspace(bk[:,0].min(),bk[:,0].max(),18)
-    fit=dict(ear=head([2.385,2.205,-.095]),eye=head([2.532,2.028,-.112]),lid=head([2.532,2.028,-.112]),jaw=head([2.40,2.0,0]),nostril=head([2.764,1.726,-.062]),mouth=head([2.655,1.692,-.045]),dock=body.trunk(np.array([[.395,1.715,0.]]))[0],
+    fit=dict(ear=head([2.385,2.205,-.095]),eye=head(body.EYE['at']-body.EYE['out']*(body.EYE['r']-.0004)),lid=head(np.r_[body.EYE['back'],-.12])-head(np.r_[body.EYE['front'],-.12]),gaze=body.EYE['out']@T['Poll'][0].T,globe=np.array(body.EYE['r']*.935),jaw=head([2.40,2.0,0]),nostril=head([2.764,1.726,-.062]),mouth=head([2.655,1.692,-.045]),dock=body.trunk(np.array([[.395,1.715,0.]]))[0],
      crest=np.c_[cx,np.interp(cx,cr[:,0],cr[:,1])],back=np.c_[bx,np.interp(bx,bk[:,0],bk[:,1])])
     ts='// Written by tools/assets/horse/export.py from the fitted body.\nexport const fit='+json.dumps({k:np.round(v,4).tolist() for k,v in fit.items()})+'\n'
     open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../../web/fit.ts'),'w').write(ts);print(ts)

@@ -32,4 +32,11 @@ ms.generate_surface_reconstruction_screened_poisson(depth=10,fulldepth=6,samples
 q=ms.current_mesh();P=q.vertex_matrix();F=q.face_matrix()
 t=trimesh.Trimesh(P,F,process=True)
 c=t.split(only_watertight=False);t=max(c,key=lambda a:len(a.faces));print('surface',len(t.vertices),len(t.faces),t.is_watertight,t.bounds)
+# Remnants of the forelock under the ears. Replace them with a surface that
+# bends smoothly from the skin around them.
+P,F=np.array(t.vertices),np.array(t.faces);x,y,z=P.T
+free=inside([(2.505,2.158),(2.412,2.150),(2.394,2.178),(2.402,2.215),(2.428,2.247),(2.452,2.243),(2.500,2.205)],x,y)&(np.abs(z)>.030)&(np.abs(z)<.135)
+e=t.edges_unique;A=sp.coo_matrix((np.ones(2*len(e)),(np.r_[e[:,0],e[:,1]],np.r_[e[:,1],e[:,0]])),shape=(len(P),)*2).tocsr();L=sp.eye(len(P))-sp.diags(1/np.asarray(A.sum(1)).ravel())@A;B=(L.T@L).tocsr()
+from scipy.sparse.linalg import spsolve
+k=np.where(free)[0];o=np.where(~free)[0];P[k]=spsolve(B[k][:,k].tocsc(),-(B[k][:,o]@P[o]));t=trimesh.Trimesh(P,F,process=False);print('healed',len(k))
 np.savez('clean.npz',p=t.vertices.astype('f'),f=t.faces.astype('i4'))

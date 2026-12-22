@@ -26,7 +26,7 @@ function between(out:T.Matrix4,u:T.Matrix4,v:T.Matrix4,at:T.Vector3,share=.5){
 }
 const lumbar=V(-.40,1.36,0),top=V(.41,1.545,0)
 export type Life={breath:number,jaw:number,flare:number,blink:number,ears:T.Euler[]}
-export type Fit={ear:number[],lid:number[],eye:number[],jaw:number[],nostril:number[]}
+export type Fit={ear:number[],lid:number[],gaze:number[],eye:number[],jaw:number[],nostril:number[]}
 export function articulate(skeleton:T.Skeleton,fit:Fit){
  const at=new Map(skeleton.bones.map(bone=>[bone.name,bone]))
  const bone=(name:string)=>{
@@ -47,6 +47,8 @@ export function articulate(skeleton:T.Skeleton,fit:Fit){
  }
  const euler=new T.Euler(),V3=(v:number[],side:number)=>V(v[0],v[1],Math.abs(v[2])*side)
  const ear=[-1,1].map(s=>V3(fit.ear,s)),eye=[-1,1].map(s=>V3(fit.eye,s)),hinge=V(...fit.jaw as [number,number,number])
+ // The upper lid turns about the line between the corners of the eye.
+ const corner=V(fit.lid[0],fit.lid[1],0).normalize(),lift=new T.Matrix4()
  return function set(trunk:T.Matrix4,hips:T.Matrix4,crest:T.Matrix4,face:T.Matrix4,limbs:T.Matrix4[][],shoulders:T.Vector3[],life:Life){
   place(spine,trunk);place(pelvis,hips);place(neck,crest);place(head,face)
   between(loin.matrix,trunk,hips,lumbar);between(root.matrix,trunk,crest,neckRoot);between(nape.matrix,crest,face,poll)
@@ -72,7 +74,8 @@ export function articulate(skeleton:T.Skeleton,fit:Fit){
   sides.forEach((s,i)=>{
    const side=i?1:-1
    about(s.ear,face,ear[i],life.ears[i])
-   about(s.lid,face,eye[i],euler.set(0,0,0))
+   lift.makeRotationAxis(corner,-side*(1.02*life.blink-.03));p.copy(eye[i]).applyMatrix4(lift)
+   lift.setPosition(q.copy(eye[i]).sub(p));s.lid.matrix.multiplyMatrices(face,lift);s.lid.matrixWorldNeedsUpdate=true
    scratch.makeTranslation(.0016*life.flare,.0022*life.flare,.0055*side*life.flare)
    s.nostril.matrix.multiplyMatrices(face,scratch);s.nostril.matrixWorldNeedsUpdate=true
    scratch.makeTranslation(-.002*life.breath,-.003*life.breath,.0125*side*life.breath)
