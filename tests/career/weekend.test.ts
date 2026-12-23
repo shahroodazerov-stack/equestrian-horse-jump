@@ -74,7 +74,7 @@ const result=(faults:number,time=62)=>({status:1,score:faults,time})
   }else ok.equal(S.startOf(c),undefined)
   const v=d.ridden(t.course,[],result(i===q?0:4,i===q?t.course.len/6.3:62),{tired:.1})!
   if(v.verdict.again)d.ridden(K.ticket(c)!.course,[],result(4,40),{tired:.1})
-  if(i===0){const l=S.learned(c,'en')!;clean(l.say);clean(S.learned(c,'de')!.say);ok.ok(l.then&&l.down>1);const f=y.visit!.done[0]!.falls[0];ok.equal(Math.max(...Object.values(f)),l.down)}
+  if(i===0){const l=S.learned(c,'en')!;clean(l.say);clean(S.learned(c,'de')!.say);ok.ok(l.down>1&&(l.then||l.asks==='plain'));const f=y.visit!.done[0]!.falls[0];ok.equal(Math.max(...Object.values(f)),l.down)}
  }
  ok.ok(S.mountFor(c,1).courage>before.courage,'It has seen the ring')
  const told=m.facts.filter(f=>f.k==='result');ok.equal(m.facts.filter(f=>f.k==='warm').length,1);ok.ok(told[0].seen&&told[0].seen.down>1&&!told[1].seen);ok.ok(told.at(-1)!.q!>0&&told.at(-1)!.start!>1&&told[0].start===undefined)
@@ -93,9 +93,9 @@ const result=(faults:number,time=62)=>({status:1,score:faults,time})
 {
  // Late starters are the good ones of the day: over many shows a clear round in
  // the qualifier starts later than none at all.
- let late=0,early=0;for(let seed=1;seed<9;seed++){const a=at('all',seed),big=W.bigOf(a.list),q=W.qualifierOf(a.list,big);a.y.visit!.next=q;a.d.enter(1);const t=K.ticket(a.c)!;let v=a.d.ridden(t.course,[],result(0,t.course.len/6.5))!;if(v.verdict.again)v=a.d.ridden(K.ticket(a.c)!.course,[],result(0,36))!
-  a.y.visit!.next=big;a.d.enter(1);late+=S.startOf(a.c)!.at;const b=at('grand',seed);K.onward(b.c);b.d.enter(1);early+=S.startOf(b.c)!.at}
- ok.ok(late>early*1.6,`${late} against ${early}`)
+ let late=0,early=0,again=0;for(let seed=1;seed<9;seed++){const a=at('all',seed),big=W.bigOf(a.list),q=W.qualifierOf(a.list,big);a.y.visit!.next=q;a.d.enter(1);const t=K.ticket(a.c)!;let v=a.d.ridden(t.course,[],result(0,t.course.len/6.5))!;if(v.verdict.again)v=a.d.ridden(K.ticket(a.c)!.course,[],result(0,36))!
+  again+=+!!S.learned(a.c)?.then;a.y.visit!.next=big;a.d.enter(1);late+=S.startOf(a.c)!.at;const b=at('grand',seed);K.onward(b.c);b.d.enter(1);early+=S.startOf(b.c)!.at}
+ ok.ok(late>early*1.6,`${late} against ${early}`);ok.ok(again>4,'Mostly the big course asks the same somewhere: '+again)
 }
 for(const l of langs){clean(T.targetText({gone:0,clear:0},l));clean(T.targetText({gone:4,clear:1,time:41.2},l));clean(T.targetText({gone:4,clear:1},l));for(const r of ['last','line','combination','spread','turn','plain'] as const)clean(T.lessonText({fence:9,part:2,down:3,of:30,asks:r,strides:4,then:{fence:4,day:4}},l))}
 ok.ok(reasonOf(asks(courseOf(shows[0],2,classes(shows[0])[0],0)).at(-1)!)==='last')

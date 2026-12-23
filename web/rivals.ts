@@ -238,6 +238,25 @@ function errand(w:World,q:Rival,seed:number,season:number,week:number,shows:read
  return list.at(-1)?.s.id
 }
 
+// --- What kind of horse and what kind of rider ----------------------------------
+// A horse of the list has one number for its quality. Around it, always the same
+// for the same name, lies what it is good at. The five add up to its quality, so
+// none is better than another of the same number, only different.
+export type Nature={power:number,care:number,courage:number,stamina:number,rideability:number}
+export const natures=['power','care','courage','stamina','rideability'] as const satisfies readonly (keyof Nature)[]
+const known=new Map<string,number[]>()
+export function natureOf(h:Mount):Nature{
+ let d=known.get(h[0]);if(!d){const r=dice(0,'nature',h[0]),v=natures.map(()=>bell(r)*7.5),m=v.reduce((a,b)=>a+b,0)/5;if(known.size>4000)known.clear();known.set(h[0],d=v.map(x=>clamp(x-m,-15,15)))}
+ return Object.fromEntries(natures.map((k,i)=>[k,clamp(whole(h[2]+d[i]),1,99)])) as Nature
+}
+// How much a rider has seen, 1 to 99: years in the saddle, and how far they came.
+export const seenOf=(q:Pick<Rival,'b'|'s'>)=>clamp(whole(4+(q.b-19)*2.1+.32*q.s),1,99)
+// How fast a pair is against the clock, about 0 to 1.
+export const swiftOf=(a:number,q:Pick<Rival,'s'|'q'>)=>clamp((a*62+q.s*.22+13+q.q*1.7)/100,0,1.05)
+// Rails of one fence for a pair of this ability at this height. `push` is 1 in a
+// jump-off, .7 against the clock and 0 where only the faults count.
+export const railOf=(a:number,tall:number,push:number,power=0,care=0)=>(rough.height*Math.exp((tall/100-reach(a+.4*power))/rough.over)+rough.always*(1.2-a)*(1-care*2.2))*(1+rough.haste*push)
+
 // One round. A rider is measured by the height they are at home at: above it
 // rails fall quickly, below it they seldom do.
 // `out` is 1 for an elimination and 2 for a rider who retired.
@@ -256,17 +275,20 @@ const reach=(a:number)=>1.164+.402*a
 const rough={height:.0282,over:.126,always:.0285,haste:.65}
 export function round(q:Rival,h:Mount,t:Task,r:Dice,falls?:Record<number,number>):Sheet{
  const a=ability(q,h,t.grass,t.big),{course:c}=t,field=t.way==='field',push=t.way==='jumpoff'?1:t.way==='clock'?.7:0
- const force=forceOf(t.level??real),rail=(rough.height*Math.exp((t.tall/100-reach(a))/rough.over)+rough.always*(1.2-a))*(1+rough.haste*push)*force.rails
+ const force=forceOf(t.level??real),z=natureOf(h),own=(k:keyof Nature)=>(z[k]-h[2])/100,rail=railOf(a,t.tall,push,own('power'),own('care'))*force.rails
+ // A horse that looks stops more often, a rider who has seen much less often. One
+ // without stamina has its rails down on the way home.
+ const stop=.055*Math.max(.15,1-own('courage')*5)*(1.5-seenOf(q)/100),home=1-own('stamina')*2.5,late=c.g.length*.6
  const load=field?undefined:loads(c)
  let faults=0,stops=0,out=0
  for(let i=1;i<c.g.length-1;i++){
   const g=c.g[i];if(g.alt||!g.k)continue
   if(field){if(r()<.011*(1.5-a)*(c.fords?.includes(g.num)?2.4:1)){stops++;faults+=stops===1?20:40}if(stops>2){out=1;break}continue}
-  const p=rail*(load!.get(i)??1)
+  const p=rail*(load!.get(i)??1)*(i>late?home:1)
   if(r()<p){faults+=4;if(falls)falls[i]=(falls[i]??0)+1}
-  if(r()<rail*.055){stops++;faults+=4;if(stops>1||r()<.3){out=stops>1?1:2;break}}
+  if(r()<rail*stop){stops++;faults+=4;if(stops>1||r()<.3){out=stops>1?1:2;break}}
  }
- const swift=clamp((a*62+q.s*.22+13+q.q*1.7)/100,0,1.05),v=stride[t.build]*force.pace
+ const swift=swiftOf(a,q)+own('rideability')*.5,v=stride[t.build]*force.pace
  let time:number
  if(field)time=c.limit*(1.075-.12*swift+bell(r)*.028)+stops*11
  else if(t.way==='allowed')time=Math.min(c.limit*(.988-.032*swift+bell(r)*.019),c.limit*1.05)+stops*9

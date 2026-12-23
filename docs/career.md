@@ -69,6 +69,25 @@ An older save has Forgiving, True to life or Hard. They are 86, 99 and 108: meas
 
 Three more ride among them and belong to the story: Halvard, Luana and Valentin. `plant()` adds them to a new world or to an old save, once. They draw from dice of their own, here and in `web/contest.ts`, and start as extra riders, so nobody else rides otherwise because they are there. Luana stands in a yard near the player's and goes to what is close and open to her. Halvard and Valentin ride the big shows and bring a young horse to a small one nearby in a third of their free weeks. No result is bent for them or against them.
 
+## Ratings
+
+`web/career/ratings.ts` gives riders precision, speed, nerve and experience, and horses power, care, courage, stamina and rideability, from 0 to 99. `tests/career/ratings.test.ts` holds each of them to its name: the same classes with the same dice, only the one number changed. For that every horse of the world list now has a nature of its own around its quality (`natureOf` in `web/rivals.ts`), and riders who have seen more have fewer stops. The five numbers of a horse add up to its quality, so the shares of clear rounds stayed where they were.
+
+Your own numbers are read off your last thirty rounds with the rule that lets the others have rails down, turned round. A rider of the list whose number is known is read back within nine points on average (30 rounds, thirty tries each). `moved()` says which number the newest rounds changed and why. Your rating never changes a ride.
+
+What a trait does in the riding of revision 22, 198 rounds each at 1.40 m with the good rider of `tools/riding`, the trait 20 below and 20 above that of a plain horse for that height:
+
+| | clear | rails a round | what else |
+| --- | --- | --- | --- |
+| Power | 20 / 64 % | 1.51 / 0.41 | |
+| Care | 31 / 71 % | 1.22 / 0.35 | |
+| Courage | 36 / 52 % | 1.09 / 0.71 | 8.3 / 3.0 fences it looks at |
+| Stamina | 32 / 59 % | 1.25 / 0.54 | rails on the last two fences in five 0.83 / 0.19 |
+| Temper (hot is high) | 50 / 42 % | 0.66 / 0.96 | |
+| Scope | 41 / 45 % | 0.90 / 0.80 | |
+| Stride | 45 / 49 % | 0.95 / 0.67 | |
+| Trust | 33 / 46 % | 1.01 / 0.75 | 7.7 / 5.6 fences it looks at |
+
 ## Where things are
 
 | File | Holds |
@@ -80,6 +99,7 @@ Three more ride among them and belong to the story: Halvard, Luana and Valentin.
 | `web/rivals.ts` | the world list and the rounds of its riders |
 | `content/strength.ts`, `web/career/level.ts` | how strong the others ride, and what the last results say about it |
 | `web/career/weekend.ts`, `showday.ts`, `ring.ts`, `content/season-weekend.ts` | the weekend: warm-up, what the ring shows, order of start |
+| `web/career/ratings.ts`, `content/season-ratings.ts` | ratings of riders, horses and yourself |
 | `content/season-shape.ts`, `web/career/plan.ts` | the five chapters, the plan and its reasons |
 | `content/money.ts` | prices and prizes for the next version, with sources |
 | `web/career.ts` | horses, week, entry rules, money, goals, winter, checks of a save |

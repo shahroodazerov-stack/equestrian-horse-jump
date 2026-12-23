@@ -18,6 +18,7 @@ import * as N from './notice'
 import * as S from './showday'
 import {courseOf} from '../contest'
 import type {Much} from '../../content/season-weekend'
+import {moved,yours} from './ratings'
 
 // Halvard, Luana and Valentin join the world, once, and the horses get their
 // names in the memory. For a new career and for one from before there was a
@@ -70,6 +71,8 @@ export function desk(c:K.Career,m:Memory,o:Options={}){
    if(seen){const track=courseOf(show,c.season,t.cls,0),i=track.g.findIndex(g=>g.k&&g.num===seen.fence&&(g.part||undefined)===seen.part);if(i>0)out.seen={spot:N.spotOf(track,i),down:seen.down,of:seen.of,...(seen.then?{then:seen.then.fence}:{})}}
    facts.push(...note([out,...N.prizeFact(m.facts,out,big)]));facts.push(...note(N.changes(was,N.still(c))));return {verdict,round,facts,result:out}
   },
+  // Your ratings, and what the last `n` rounds changed about them.
+  rating(n=0){const rounds=m.facts.filter((f):f is Round=>f.k==='round'),y=c.state!,o={total:[...y.horses,...y.gone].reduce((n,h)=>n+h.rides,0)};return {...yours(rounds,o),moved:moved(rounds,n,o)}},
   endWeek():Done{
    const eve=N.eve(c,m.ids),y=c.state!,market=y.market,since=came(),season=c.season;r.endWeek(c)
    const facts=N.weekFacts(eve,N.still(c))
