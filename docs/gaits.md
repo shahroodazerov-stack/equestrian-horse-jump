@@ -16,7 +16,7 @@ Letters in brackets are the [sources](#sources). A real range is the mean minus 
 | Trunk is highest in front at | 0.43 of the stride | 0.11 | over the first hind foot [M], 0.1 to 0.2 | right. It rocked against the legs |
 | Pelvis tilts | 2.2° | 14.7° | 15 to 16° [G] | right |
 | Neck against trunk | about 22° | 8.0° | 8 to 16° [A] | right, at the quiet end. The neck pumped |
-| Neck tilts | 23.1° | 11.7° | 5 to 11° [A] | right |
+| Neck tilts | 23.1° | 11.7° | 5 to 11° [A] | 0.7° too much |
 | Head tilts | 6.4° | 7.5° | 6 to 14° [A] | right |
 | Poll up and down | 9.9 cm | 23.9 cm | 18 to 28 cm [A] | right |
 | Withers up and down | 13.7 cm | 13.7 cm | 13 to 23 cm [A] | low end |
