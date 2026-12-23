@@ -45,15 +45,15 @@
 .test .time b i:last-child{display:none}
 /* A rail: the red runs from the faults over the name and back again. */
 .strap .me:before{content:'';position:absolute;inset:0 6.9em 0 0;background:var(--red);transform:scaleX(0);transform-origin:100% 50%}
-.strap.hit .me:before{animation:swept 1.5s cubic-bezier(.3,0,.2,1) both}
-.strap.hit .pens b{animation:plain 1.5s step-end both}
-.strap.hit .pens:after{content:attr(data-more);position:absolute;inset:0;display:grid;place-items:center;font-size:2.16em;font-weight:700;letter-spacing:-.03em}
-.strap.hit .pens:after{animation:more 1.5s step-end both}
-@keyframes swept{0%{transform:scaleX(0)}14%,66%{transform:scaleX(1)}to{transform:scaleX(0)}}
-@keyframes plain{0%{opacity:0}74%{opacity:1}}
-@keyframes more{0%{opacity:1}74%,to{opacity:0}}
-.strap.beat img{animation:beat .28s}
-@keyframes beat{from{filter:brightness(1.9)}}
+.strap.hit .me:before{animation:strap-swept 1.5s cubic-bezier(.3,0,.2,1) both}
+.strap.hit .pens b{animation:strap-plain 1.5s step-end both}
+.strap.hit .pens:after{content:attr(data-more);position:absolute;inset:0;display:grid;place-items:center;font-size:1.96em;font-weight:700;letter-spacing:-.03em}
+.strap.hit .pens:after{animation:strap-more 1.5s step-end both}
+@keyframes strap-swept{0%{transform:scaleX(0)}14%,66%{transform:scaleX(1)}to{transform:scaleX(0)}}
+@keyframes strap-plain{0%{opacity:0}74%{opacity:1}}
+@keyframes strap-more{0%{opacity:1}74%,to{opacity:0}}
+.strap.beat img{animation:strap-beat .28s}
+@keyframes strap-beat{from{filter:brightness(1.9)}}
 /* Faults and time alone. */
 .hud-minimal .strap .who,.hud-minimal .strap .above:not(.warn){display:none}
 .hud-minimal .strap .me{grid-template-columns:3em 6.9em}

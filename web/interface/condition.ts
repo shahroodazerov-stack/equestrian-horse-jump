@@ -7,7 +7,7 @@ import {St} from '../../content/ride-events'
 import {app} from '../app/state'
 import {clip} from '../mesh'
 import type {Run} from '../run'
-import {pairBox} from './beside'
+import {fenceBox,pairBox,touches} from './beside'
 import {calm} from './strap'
 export const conditionHtml='<div class="condition" id="condition" aria-hidden="true" hidden></div>'
 // low is worth a look, bad is a warning.
@@ -37,7 +37,10 @@ export function placeCondition(dt:number){
  const wide=box.offsetWidth,high=box.offsetHeight,strap=document.querySelector('.strap')?.getBoundingClientRect()
  // Without room at the left he does without: in close views and from the saddle.
  const u=horse?horse.l-wide-win.w*.022:0,v=horse?Math.min(horse.b-high*1.15,(strap?.height?strap.top:win.h)-high-win.h*.02):0
- const room=!!horse&&u>win.w*.03&&horse.r-horse.l<win.w*.4&&v>win.h*.3
+ // Nor over a fence: right after the landing its rails lie before the lens,
+ // and then nobody looks at him but at the next one.
+ const next=app.run.s[24],here={l:u,t:v,r:u+wide,b:v+high},rails=[next-1,next].some(i=>i>=0&&touches(here,fenceBox(app.course,i,app.view.camera,win)))
+ const room=!!horse&&!rails&&u>win.w*.03&&horse.r-horse.l<win.w*.4&&v>win.h*.3
  box.classList.toggle('away',!room)
  if(!room){set=false;return}
  const k=set?1-Math.exp(-dt*5):1;x+=(u-x)*(set?1-Math.exp(-dt*12):1);y+=(v-y)*k;set=true
