@@ -8,7 +8,7 @@ import {dressing,furnish,leave as leaveStable} from '../../tackroom'
 import {ui} from '../../ui'
 import {on} from '../actions'
 import {low,persist,quality} from '../apply'
-import {page} from '../flow'
+import {action,page} from '../flow'
 import {entrant,toast} from '../format'
 import {input} from '../input'
 import {gaps} from '../loop'
@@ -53,7 +53,9 @@ export function closeBarn(){
  app.barn=undefined;canvas.classList.remove('away');app.menuDirty=true
 }
 // What the buttons do.
-on('stable',()=>{app.stableFrom=app.screen==='circuit'?'circuit':'home';stable()})
+// From the first page the way leads to the yard, where the horses live. The
+// wardrobe is one step further, or right here when a pair is dressed for a show.
+on('stable',()=>{if(app.screen==='circuit'){app.stableFrom='circuit';stable()}else action('yard')})
 onScreen('stable',{open:()=>stable()})
 onScreen('stable',{frame(now,dt){
  if(input.pull)app.barn?.zoom(Math.exp(-input.pull*Math.min(dt,.05)*1.6))

@@ -6,7 +6,8 @@ import {paceSections,Pace} from '../content/pace'
 import {Run} from '../web/run'
 import {empty} from '../web/sim'
 import {landmarks} from '../web/limb'
-import {PoseBuffer,foreCarry} from '../web/pose'
+import {PoseBuffer} from '../web/pose'
+import {hoofRoom} from './horse/hoof-room'
 
 // Only texture painting needs a DOM. Run the unmodified rig, limb
 // solver and both passes of the tail with their actual shared buffer.
@@ -47,13 +48,8 @@ for(const low of [true,false]){
   })
   actor.feet.forEach(({matrix},i)=>{
    const toe=new Vector3().setFromMatrixPosition(matrix)
-   v.fromArray(s,48+4*i)
-   if(i%2&&!(s[15]&(1<<i)))v.x+=foreCarry(s)
-   // A forefoot in the swing of a canter is shown higher than the core has it
-   // (horse/gait-limb.ts). On the ground and over a fence it is exactly there.
-   const up=toe.y-v.y
-   assert(up>-1e-6&&up<=(i%2&&s[19]<0?.6*v.y:0)+1e-6)
-   v.y=toe.y;assert(toe.distanceTo(v)<1e-6)
+   // On the ground and at a rail it is exactly where the core has it.
+   hoofRoom(s,i,toe,mount,c)
    points.push(toe,landmarks(i)[2].applyMatrix4(bones[5+4*i].matrix))
   })
   return points.concat(tail.ends.map(tip=>tip.clone().applyMatrix4(bones[0].matrix)))

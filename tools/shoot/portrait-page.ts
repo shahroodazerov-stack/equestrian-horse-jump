@@ -1,0 +1,72 @@
+// The part of portrait.mjs that runs in the page: one rider in a plain
+// studio, with the skies, the lamps, the shadow map and the camera of the
+// game. No horse and no venue.
+import * as T from 'three'
+import {renderer} from '../../web/render'
+import {broadcast,tagSubject,subject} from '../../web/broadcast'
+import {loadRider,rider} from '../../web/rider'
+import {loadCloth} from '../../web/cloth'
+import {loadHair} from '../../web/hair'
+import {loadPlate,plateFor,plate,rigFor,skyProbe,diffuseProbe,shareDiffuse,skyDome} from '../../web/photo-sky'
+import {shareSun} from '../../web/sun-shadow'
+import {athensLight} from '../../web/athens-light'
+import {riderOf} from '../../content/wardrobe'
+import type {Course} from '../../content/courses'
+
+const rad=Math.PI/180
+// Sun: height above the horizon and bearing from the nose, positive to the
+// rider's right. `site` picks the photographed sky.
+const lights:Record<string,{site:number,evening?:boolean,sun:[number,number],night?:boolean}>={
+ low:{site:4,evening:true,sun:[16,62]},high:{site:0,sun:[52,38]},cloud:{site:3,sun:[44,60]},night:{site:0,night:true,sun:[21,49]}}
+// From the middle of the eyes in metres: camera, aim, field of view, aperture.
+const views:Record<string,{eye:number[],at:number[],fov:number,open:number}>={
+ front:{eye:[1.15,.0,.02],at:[0,-.035,0],fov:15.5,open:.006},
+ quarter:{eye:[.86,.02,.76],at:[-.03,-.035,.0],fov:16.5,open:.006},
+ other:{eye:[.86,.02,-.76],at:[-.03,-.035,.0],fov:16.5,open:.006},
+ profile:{eye:[-.02,.0,1.15],at:[-.035,-.035,0],fov:16.5,open:.006},
+ eye:{eye:[.225,.012,.105],at:[.0,-.002,.033],fov:15,open:.002},
+ eyes:{eye:[.40,-.004,.02],at:[0,.0,.0],fov:16,open:.002},
+ mouth:{eye:[.245,-.040,.075],at:[.012,-.068,.004],fov:16,open:.002},
+ nape:{eye:[-.13,.0,.34],at:[-.095,-.03,.06],fov:26,open:.002}}
+export async function open(W:number,H:number,which:number[]){
+ const canvas=document.querySelector('canvas')!,{r}=await renderer(canvas);r.setSize(W,H,false);tagSubject();shareDiffuse();shareSun()
+ await Promise.all([loadCloth(),loadHair(),...which.map(loadRider)])
+ const picture=broadcast(r,true),cam=new T.PerspectiveCamera(20,W/H,.02,60)
+ let key='',world=new T.Scene(),person:ReturnType<typeof rider>|undefined
+ const build=async(who:number,light:string,kit:Record<string,string>)=>{
+  world=new T.Scene();const l=lights[light],el=l.sun[0]*rad,az=l.sun[1]*rad,axis=new T.Vector3(Math.cos(el)*Math.cos(az),Math.sin(el),Math.cos(el)*Math.sin(az))
+  const c={mode:0,g:[],night:!!l.night,circuit:{site:l.site,mount:0,sand:true,...(l.evening?{hour:'evening'}:{})}} as unknown as Course
+  if(!l.night)await loadPlate(plateFor(c))
+  const lamp=(colour:T.ColorRepresentation,power:number,dir:T.Vector3,cast=false)=>{
+   const d=new T.DirectionalLight(colour,power);d.position.copy(face).addScaledVector(dir,6);d.target.position.copy(face);world.add(d,d.target)
+   if(cast){
+    // As many millimetres to a texel as the map that follows the horse.
+    d.castShadow=true;d.shadow.mapSize.setScalar(256);Object.assign(d.shadow.camera,{left:-1.17,right:1.17,top:1.17,bottom:-1.17,near:.5,far:12});d.shadow.normalBias=.012;d.shadow.bias=-.00019
+   }
+  }
+  person=rider(who,0,false,{...riderOf(undefined,who),...kit} as never);const face=new T.Vector3(...person.fit.face)
+  world.userData.face=face
+  if(l.night){
+   const env=athensLight(true);world.environment=env;world.add(diffuseProbe(env,1))
+   for(const s of [[1,1],[1,-1],[-1,1],[-1,-1]])lamp(0xe6f1ff,s[0]*s[1]>0&&s[0]>0?2.42:.9,new T.Vector3(50*s[0],19.3,57*s[1]).normalize(),s[0]>0&&s[1]>0)
+   world.userData.exposure=1.7;world.userData.ambient=.3;world.background=new T.Color(.006,.008,.014)
+  }else{
+   const rig=rigFor(c),p=plate(c,axis)!,total=rig.sun*axis.y+rig.sky,env=skyProbe(p,rig,axis,{ground:[.40,.325,.235],total,stands:()=>.10})
+   world.environment=env;world.add(diffuseProbe(env,1));lamp(new T.Color(...rig.tint),rig.sun,axis,true)
+   world.userData.exposure=rig.exposure;world.userData.ambient=rig.sky/Math.PI
+   const dome=new T.Mesh(new T.SphereGeometry(40,48,24),skyDome(p,axis,rig));dome.frustumCulled=false;world.add(dome)
+   const ground=new T.Mesh(new T.CircleGeometry(38,48).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:new T.Color(.40,.325,.235).multiplyScalar(total/Math.PI)}));ground.position.y=-1.4;world.add(ground)
+  }
+  subject(person.root);world.add(person.root)
+ }
+ return async(who:number,light:string,view:string,o:{gaze:number,raise:number,close:number,frames:number,kit:Record<string,string>})=>{
+  const next=[who,light,JSON.stringify(o.kit)].join(),t0=performance.now()
+  if(next!==key){await build(who,light,o.kit);key=next}
+  person!.look(new T.Matrix4(),o)
+  const face=world.userData.face as T.Vector3,v=views[view],to=new T.Vector3(...v.at).add(face)
+  cam.fov=v.fov;cam.position.set(v.eye[0],v.eye[1],v.eye[2]).add(face);cam.lookAt(to);cam.updateProjectionMatrix();cam.updateMatrixWorld()
+  world.updateMatrixWorld()
+  for(let f=0;f<o.frames;f++)picture(world,cam,{focus:cam.position.distanceTo(to)-.02,aperture:v.open,pair:person!.root,cut:f===0} as never)
+  return {png:canvas.toDataURL('image/png').split(',')[1],ms:Math.round(performance.now()-t0)}
+ }
+}
