@@ -19,5 +19,6 @@ export const answers:Record<string,Weight[]>={
  favour:[{cost:'fresh',warm:{luana:3},half:20},{cost:'warmth',warm:{luana:-1.2}}],
  rein:[{cost:'money',warm:{luana:3},half:20},{cost:'warmth',warm:{luana:-1.2}}],
  price:[{cost:'horse',warm:{valentin:.4}},{cost:'money',warm:{valentin:1}},{cost:'warmth',warm:{valentin:-3}}],
+ lastone:[{cost:'fresh'},{cost:'chance',warm:{hanneke:.6}}],
  question:[{cost:'money',warm:{valentin:2.5}},{cost:'horse'},{cost:'money',warm:{valentin:.4}}]
 }

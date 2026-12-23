@@ -12,6 +12,7 @@ export function number(n:number):string{
  if(n<20)return small[n]
  if(n<100)return tens[Math.floor(n/10)]+(n%10?'-'+small[n%10]:'')
  if(n<1000)return small[Math.floor(n/100)]+' hundred'+(n%100?' and '+number(n%100):'')
+ if(n>=1e6)return number(Math.floor(n/1e6))+' million'+(n%1e6?' '+number(n%1e6):'')
  return number(Math.floor(n/1000))+' thousand'+(n%1000?(n%1000<100?' and ':' ')+number(n%1000):'')
 }
 const months=['January','February','March','April','May','June','July','August','September','October','November','December']

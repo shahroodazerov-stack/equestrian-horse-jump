@@ -5,6 +5,7 @@ import {dice} from '../../content/people'
 import {Ends} from '../../content/ride-events'
 import {scenes} from '../../content/story/scenes'
 import {answers} from '../../content/story/answers'
+import {big,bigClass} from '../../content/story/found'
 import {wordsOf,textsOf} from '../../content/story/language'
 import type {Lang,Line} from '../../content/story/text'
 import type {Course} from '../../content/courses'
@@ -27,7 +28,12 @@ export type Moment={where:Where,at:number,day?:number,seed:number,horses:Stabled
  free?:Rider[]                // which of them ride nowhere this week and may come to look
  called?:boolean              // named for the team at this show
  room?:number,cash?:number    // boxes that are free, money in the account
+ side?:Side                   // the national team, at the show for which it was named
  soon?:Coming[]}              // the shows you have planned, next one first
+// The three who ride for your country with you, in the order in which they go.
+// `f` are the faults of each round that has been ridden and `out` whether it
+// ended early. `before` is how many of them go before you in this round.
+export type Side={mates:{n:string,f:number[],out:boolean[]}[],before:number}
 // What an answer does. The career carries it out, this file only says it.
 export type Effect=
  |{k:'cash',n:number}
@@ -59,11 +65,13 @@ export type Told={scene:string,who:Who,take:number,weight:number,found:Found,mom
 // --- The choice -------------------------------------------------------------------
 // At most three at a show and one in a week at home. Each one after the first
 // has to matter more, and so has everything in weeks in which much was said.
-const need=[0,48,66],apart=30
-const share=(o:Moment)=>home.includes(o.where)?o.where==='winter'?2:1:3
+// A big day has an evening before it and a way home, and may be spoken about
+// from one to the other.
+const need=[0,48,66,66,66],apart=30
+const share=(m:Memory,o:Moment)=>home.includes(o.where)?o.where==='winter'?2:1:big(m,o)||o.where==='drive'&&rounds(m,{from:o.at,to:o.at}).some(r=>bigClass(m,r))?5:3
 export function candidates(m:Memory,o:Moment):Told[]{
  const spoken=all(m,'said'),now=spoken.filter(f=>f.at===o.at),near=spoken.filter(f=>f.at>o.at-4&&f.at<o.at)
- if(now.length>=share(o))return []
+ if(now.length>=share(m,o))return []
  const out:Told[]=[],prior=now.at(-1)??near.at(-1),r=dice(o.seed,'scene',o.at,o.where)
  for(const s of scenes){
   const jitter=r()*4;if(!s.where.includes(o.where))continue

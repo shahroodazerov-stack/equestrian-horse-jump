@@ -16,6 +16,7 @@ export function number(n:number,inside=false):string{
  if(n<100)return (n%10?stem(n%10)+'und':'')+tens[Math.floor(n/10)]
  // Nobody says "einhundert", except in the middle of a longer number.
  if(n<1000)return (n<200&&!inside?'':stem(Math.floor(n/100)))+'hundert'+(n%100?number(n%100):'')
+ if(n>=1e6)return (n<2e6?'eine Million':number(Math.floor(n/1e6))+' Millionen')+(n%1e6?' '+number(n%1e6):'')
  return number(Math.floor(n/1000)).replace(/eins$/,'ein')+'tausend'+(n%1000?number(n%1000,true):'')
 }
 const months=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember']
@@ -71,6 +72,7 @@ export function wordsDe(m:Memory,f:Found,o:Moment):Record<string,string>{
  if(f.until)out.until=month(f.until)
  if(f.score){out.you=number(f.score[0]);out.they=number(f.score[1])}
  for(const [k,v] of Object.entries(f.num??{}))out[k]=k==='nth'?nth(v):k==='shows'||k==='wins'||k==='met'||k==='ahead'?times(v):['a','b','n'].includes(k)?noun(v):number(v)
+ for(const k of ['n','prev','most'])if(f.num?.[k]!==undefined)out[k+'_']=noun(f.num[k])
  Object.assign(out,f.name)
  return out
 }

@@ -11,6 +11,7 @@ import {all,checkedMemory,earnest,fear,has,keep,meetings,most,seasonOf,vows,warm
 import {candidates,hole,read,remember,scene,settle,type Moment,type Told} from '../../web/career/story'
 import {aims,said as aimLine,type Aim} from '../../web/career/aims'
 import {scenes} from '../../content/story/scenes'
+import {big,bigs} from '../../content/story/found'
 import {answers} from '../../content/story/answers'
 import {en} from '../../content/story/en'
 import {de} from '../../content/story/de'
@@ -85,7 +86,8 @@ for(let seed=from;seed<=to;seed++){
  if(seed%2===0)ok.ok(run.memory.facts.length<=most*1.35,'Forgetting year by year: '+run.memory.facts.length)
  for(const q of scenes)if(q.often==='once')ok.ok(run.said.filter(s=>s.told.scene===q.id).length<2,q.id+' is told once in a life')
  for(const [k,n] of bySeason)ok.equal(n,1,`Seed ${seed}: ${k} came twice in a season`)
- for(const [at,w] of byWeek)ok.ok(w.there<=3&&w.home<=2,`Seed ${seed}, week ${at}: ${JSON.stringify(w)}`)
+ // Three at a show. Five at one with a day in it that a rider remembers.
+ for(const [at,w] of byWeek)ok.ok(w.there<=(bigs(run.memory,at).some(r=>r.at===at)||run.said.some(q=>q.at===at&&q.told.moment.cls&&big(run.memory,q.told.moment))?5:3)&&w.home<=2,`Seed ${seed}, week ${at}: ${JSON.stringify(w)}`)
  for(let s=2;s<=10;s++){const old=new Set(run.said.filter(q=>seasonOf(q.at)<s).map(q=>q.told.scene+q.told.take));silent.push(run.said.filter(q=>seasonOf(q.at)===s&&!old.has(q.told.scene+q.told.take)).length)}
  // Warmth is always explained, and nothing else is in it.
  const now=run.said.at(-1)!.at
@@ -250,13 +252,19 @@ ok.ok(wet.length>3,JSON.stringify(wet));const water={n:5,kind:'water' as const}
  // Nobody asks about a horse that has stopped.
  result(m,round(m,{season:5,week:12,place:'rome',level:4}),{pos:3,cast:[{who:'halvard',pos:22,f:8}]});ok.ok(!candidates(m,o({where:'evening',week:12})).some(t=>t.scene==='askme'))
 }
+{ // The place of the dream, and the horse that knows the loudspeaker now.
+ const m=memory(),t=scene(m,now({where:'morning',week:3}))!,r=remember(m,t,0);m.facts.push(r.said,...r.vows);m.dream=r.dream;for(const w of [8,12])round(m,{week:w,place:'london'})
+ const show={place:'aachen',level:5},gp={cls:'grandprix' as const,tall:160,stage:0},q=round(m,{season:2,week:27,...show,cls:'grandprix',tall:160});result(m,q,{pos:0});brings('theword',m,now({season:2,week:27,show,cls:gp}),[0,1])
+ for(const [more,take] of [[{end:2,faults:8,stops:[water,water]},2],[{faults:4,rails:[{n:7,kind:'oxer' as const}]},0],[{},1]] as const){const n=structuredClone(m),s=calendar(2).find(s=>s.level===5&&classes(s).some(c=>c.kind==='grandprix'))!;const c=classes(s).find(c=>c.kind==='grandprix')!,f=round(n,{season:2,week:s.week,place:s.place,level:5,cls:'grandprix',tall:c.tall,...more} as Line_);result(n,f,{pos:9});brings('coldjacket',n,now({season:2,week:s.week,show:s,cls:{cls:'grandprix',tall:c.tall,stage:0}}),[take])}
+ m.facts.push({k:'said',at:q.at,scene:'rug',who:'tomek',h:1,take:0});brings('loudspeaker',m,now({season:2,week:35,where:'gate',show:{place:'dublin',level:5},cls:gp}),[0,1])
+}
 careers(1,4)
 for(const h of await others){h.heard.forEach(x=>heard.add(x));h.long.forEach(([k,v])=>long.set(k,v));silent.push(...h.silent);mostFacts=Math.max(mostFacts,h.mostFacts);spokenAll+=h.spokenAll}
 ok.deepEqual([...long],[],'A line grows over 120 characters when its slots are filled')
 // A take for a moment that needs more than ten careers: named here, so that nothing is forgotten.
 for(const id of Object.keys(en))en[id].forEach((_,i)=>ok.ok(heard.has(id+'/'+i),`Nothing brings out ${id}/${i}`))
 // Half of all answers come up again. These scenes look at an earlier one.
-{const src=(await import('node:fs')).readFileSync(new URL('../../content/story/scenes.ts',import.meta.url),'utf8')+(await import('node:fs')).readFileSync(new URL('../../web/career/story.ts',import.meta.url),'utf8'),again=Object.keys(answers).filter(id=>src.includes(`said(m,'${id}'`)||{note:"'clear'",water:"'low'",week:"'week'",figure:"'even'",price:"'refused'"}[id]&&src.includes({note:"'clear'",water:"'low'",week:"'week'",figure:"'even'",price:"'refused'"}[id]!));ok.ok(again.length*2>=Object.keys(answers).length,'Remembered: '+again)}
+{const fs=await import('node:fs'),at=(f:string)=>new URL('../../'+f,import.meta.url),src=[...fs.readdirSync(at('content/story/')).filter(f=>f.endsWith('.ts')).map(f=>'content/story/'+f),'web/career/story.ts'].map(f=>fs.readFileSync(at(f),'utf8')).join('\n'),again=Object.keys(answers).filter(id=>src.includes(`said(m,'${id}'`)||{note:"'clear'",water:"'low'",week:"'week'",figure:"'even'",price:"'refused'"}[id]&&src.includes({note:"'clear'",water:"'low'",week:"'week'",figure:"'even'",price:"'refused'"}[id]!));ok.ok(again.length*2>=Object.keys(answers).length,'Remembered: '+again)}
 
 // --- A broken save -----------------------------------------------------------------------
 {

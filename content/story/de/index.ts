@@ -5,4 +5,5 @@ import {philippa} from './philippa'
 import {halvard} from './halvard'
 import {luana} from './luana'
 import {valentin} from './valentin'
-export const de:Texts={...hanneke,...tomek,...philippa,...halvard,...luana,...valentin}
+import {bigday} from './bigday'
+export const de:Texts={...hanneke,...tomek,...philippa,...halvard,...luana,...valentin,...bigday}
