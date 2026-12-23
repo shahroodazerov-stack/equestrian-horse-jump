@@ -25,9 +25,11 @@ try{
  void save
  const t0=Date.now();await p.goto(base);await p.waitForSelector('.home');console.log('game open',Date.now()-t0)
  await p.evaluate(()=>window.hold());await p.waitForTimeout(150)
- await p.evaluate(async()=>{window.y=await import('/web/yard/pages/yard.ts');window.s=(await import('/web/app/state.ts')).app})
+ // After a change vite gives a file a new address, and the page has to be the same one.
+ await p.evaluate(async()=>{const own=f=>performance.getEntriesByType('resource').map(e=>e.name).find(u=>u.split('?')[0].endsWith(f))??f;window.y=await import(own('/web/yard/pages/yard.ts'));window.s=(await import(own('/web/app/state.ts'))).app})
  // The rest of the world goes on in real time: files, shaders, short waits.
- const run=async sec=>{const n=Math.max(1,Math.round(sec*30));for(let i=0;i<n;i+=6)await p.evaluate(k=>{for(let i=0;i<k;i++)tick(1000/30)},Math.min(6,n-i))}
+ // Nobody looks while time passes, so nothing is drawn until a picture is asked for.
+ const run=async sec=>{const n=Math.max(1,Math.round(sec*30));for(let i=0;i<n;i+=6)await p.evaluate(k=>{for(let i=0;i<k;i++){s.lastView=1e15;tick(1000/30)}s.lastView=0},Math.min(6,n-i))}
  const up=async()=>{const t=Date.now();for(;;){const s=await p.evaluate(()=>{tick(1);const q=window.y.peek();return q.showing||(!q.running&&q.mode==='after')});if(s)break;await p.waitForTimeout(60);if(Date.now()-t>240000)throw Error('the yard stays dark')}console.log('light after',Date.now()-t)}
  // One picture for the camera, and the end of every fade.
  const drawn=async()=>{await p.waitForTimeout(420);await p.evaluate(async()=>{for(let i=0;i<Number(6);i++){const {firstView}=await import('/web/present.ts');s.lastView=0;tick(16);const w=firstView(s.view.r);while(w.poll()==='pending')await new Promise(r=>setTimeout(r,8));w.dispose()}});await p.waitForTimeout(300)}
@@ -35,6 +37,11 @@ try{
   const [k,...rest]=step.split('='),v=rest.join('='),t=Date.now()
   if(k==='in'){await p.evaluate(()=>document.querySelector('[data-act=stable]').click());await up()}
   else if(k==='up')await up()
+  else if(k==='box'){await p.evaluate(i=>document.querySelector(`[data-act=yard-box${i}]`).click(),v);await p.waitForTimeout(300);await up()}
+  // How the horse takes you: comes, looks, waits or turns.
+  else if(k==='door'){await p.evaluate(d=>{const {life}=y.peek();life.trust={comes:88,looks:50,waits:34,turns:12}[d];life.nature.fill(50);life.drift.fill(0);life.sour=d==='turns'?60:0},v)}
+  // A career with horses of its own, so that something is saved.
+  else if(k==='career'){const act=a=>p.evaluate(a=>document.querySelector(`[data-act="${a}"]`).click(),a);await act('career');if(await p.locator('[data-act=c-found]').count()){await p.locator('#horsename').fill('Bright Harbour');await act('c-look3');await act('c-found')}await act('back');await p.waitForSelector('.home')}
   else if(k==='wait')await run(+v)
   else if(k==='real')await p.waitForTimeout(+v)
   else if(k==='point'){const [x,y]=v.split('/').map(Number);await p.mouse.move(x*W,y*H,{steps:4});await run(.1)}

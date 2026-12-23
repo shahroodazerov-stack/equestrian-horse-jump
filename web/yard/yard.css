@@ -26,6 +26,7 @@ body.in-yard canvas#arena{transition:opacity .26s}
 .yard .hung:is(:hover,:focus-visible,:active) b{color:var(--white)}
 .yard .hung:is(:hover,:focus-visible,:active) small{opacity:1}
 .yard .hung.flip small{left:auto;right:0;transform:none;text-align:right}
+.yard .hung.flop small{left:0;transform:none;text-align:left}
 .yard .hung:disabled{opacity:.45;cursor:default}
 .yard .board b{top:auto;bottom:calc(100% + .35rem)}
 .yard .hung.off{position:static;display:inline-block;visibility:hidden}
@@ -54,7 +55,7 @@ body.hc .yard .written{width:min(34rem,calc(100% - 2*var(--edge)));height:auto;m
 .written dt{width:6em;color:var(--soft)}
 .written dd{margin:0}
 body.hc .yard{text-shadow:0 0 .2em #000,0 0 .5em #000,0 0 1em #000}
-@media(max-width:700px),(max-aspect-ratio:19/20){
+@media(max-width:700px) and (max-aspect-ratio:5/4),(max-aspect-ratio:19/20){
  .yard header{top:3.4vh}
  .yard .zones{flex-wrap:nowrap;overflow-x:auto;max-width:calc(100vw - 2*var(--edge) + var(--in));scrollbar-width:none;pointer-events:auto;touch-action:pan-x}
  .yard .zones button{flex:none}
@@ -62,9 +63,20 @@ body.hc .yard{text-shadow:0 0 .2em #000,0 0 .5em #000,0 0 1em #000}
  .yard .lines{bottom:calc(3.6vh + 3.6rem)}
  .yard .hung small{width:9.5rem;font-size:.82em}
  .yard .hung[data-hung=lead]:not([style]){left:8%;top:52%}
+ .yard .hung[data-hung=lead]:not([style]) small{left:0;transform:none;text-align:left}
  .yard .hung[data-hung=groom]:not([style]){left:38%;top:52%}
  .yard .hung[data-hung=feed]:not([style]){left:68%;top:52%}
  .yard .hung[data-hung=slate]:not([style]){left:68%;top:24%}
 }
-@media(max-height:480px){.yard .said{bottom:calc(3.6vh + 3.4rem)}.yard .hung small{width:12rem}}
+/* A phone held sideways: one row for the boxes, and the names on the things. */
+@media(max-height:480px) and (min-aspect-ratio:19/20){
+ .yard .said{bottom:calc(3.6vh + 3.4rem)}
+ .yard .hung small{width:12rem}
+ .yard footer{flex-wrap:nowrap}
+ .yard .zones{flex:0 1 auto;min-width:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;pointer-events:auto;touch-action:pan-x}
+ .yard .zones button{flex:none}
+ .yard .zones button,.yard .ways,.yard .hung b{font-size:.84rem}
+ .yard .ways{flex:none}
+ .yard .hung:not(.board) b{top:auto;bottom:0}
+}
 @media(prefers-reduced-motion:reduce){.yard .lines p{animation:none;opacity:1}}

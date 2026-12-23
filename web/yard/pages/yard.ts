@@ -82,7 +82,7 @@ function render(){
  const s=stall(),n=s.horse.name,q=slate()
  ui.innerHTML=`<div class="yard ${mode}"><header><h2>${n}</h2><p role="status">${note||(now?q.standing:q.about)}</p>${all.saved?'':`<small>${tr`Without a career this lasts until you close the game.`}</small>`}</header>
  <div class="things">${hung.map(thingButton).join('')}<button class="hung board" data-act="yard-slate" data-hung="slate"><b>${tr`Slate`}</b></button></div>
- <footer>${all.list.length>1?`<div class="zones" role="group" aria-label="${tr`Boxes`}">${all.list.map((q,i)=>`<button data-act="yard-box${i}" aria-pressed="${i===at}">${q.horse.name}</button>`).join('')}</div>`:''}<div class="ways"><button class="plain" data-act="yard-dress">${tr`Dress`}</button><button class="crumb" data-act="back"><i>${legend.back}</i>${tr`Back`}</button></div></footer></div>`
+ <footer>${all.list.length>1?`<div class="zones boxes" role="group" aria-label="${tr`Boxes`}">${all.list.map((q,i)=>`<button data-act="yard-box${i}" aria-pressed="${i===at}">${q.horse.name}</button>`).join('')}</div>`:''}<div class="ways"><button class="plain" data-act="yard-dress">${tr`Dress`}</button><button class="crumb" data-act="back"><i>${legend.back}</i>${tr`Back`}</button></div></footer></div>`
  announce(now?tr`${n}. ${q.standing}`:tr`${n}. ${q.about}`);place()
 }
 function readSlate(){
@@ -176,7 +176,7 @@ function place(){
   const w=Math.max(p.w,.03),h=Math.max(p.h,.05),out=p.x-w/2>.97||p.y-h/2>.95||p.x+w/2<.02
   e.classList.toggle('off',out);if(out)continue
   e.style.cssText=`left:${(100*(p.x-w/2)).toFixed(2)}%;top:${(100*(p.y-h/2)).toFixed(2)}%;width:${(100*w).toFixed(2)}%;height:${(100*h).toFixed(2)}%`
-  e.classList.toggle('flip',p.x>.80)
+  e.classList.toggle('flip',p.x>.80);e.classList.toggle('flop',p.x<.22)
  }
 }
 onScreen('yard',{open:openYard,frame(t,dt){
