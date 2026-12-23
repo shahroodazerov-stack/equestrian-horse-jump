@@ -39,6 +39,8 @@ export function groundMaterial(r:Relief,sun:T.Vector3,focus:T.IUniform,clock:T.I
    vec3 lay_,sumC,dx3,dy3;vec2 sumN;float sumW,sumA,open_,shine,cavity;
    void lay(float w,int l,vec2 p,vec2 px,vec2 py,vec3 tint,float flat_){
     if(w<.01)return;float k=1./size_[l];vec4 c=textureGrad(sheet,vec3(p*k,float(l)),px*k,py*k);vec3 n=textureGrad(slopes,vec3(p*k,float(l)),px*k,py*k).xyz;
+    // Sand keeps its grain but not the twigs and shells of the scan, which would repeat.
+    if(l==${layer.sand}){float g=dot(c.rgb,vec3(.3,.6,.1))/dot(means[${layer.sand}],vec3(.3,.6,.1));c.rgb=mix(means[${layer.sand}]*clamp(g,.72,1.24),c.rgb,.16);}
     w=pow(w,1.4)*exp(5.*(c.a-.5)*w*(1.-w)*4.);sumC+=w*c.rgb*tint;sumN+=w*(n.xy*2.-1.)*flat_;sumA+=w*n.z;sumW+=w;}
   `+s.fragmentShader.replace('#include <map_fragment>',`{
     vec2 q=at3.xz,uv=(q-box.xy)/box.zw;vec4 ch=texture2D(chart,uv);vec2 hl=texture2D(relief_,(uv*(cells-1.)+.5)/cells).rg;
@@ -57,15 +59,15 @@ export function groundMaterial(r:Relief,sun:T.Vector3,focus:T.IUniform,clock:T.I
     float leafy=smoothstep(.22,.62,wood+.55*(n1-.5)+.18*(mid-.5))*(1.-.75*verge);
     float g_=(1.-rock)*(1.-shore)*(1.-leafy)*(1.-worn);
     vec2 q2=vec2(q.x*.777+q.y*.629,q.y*.777-q.x*.629)*.43;
-    ${b.bank===layer.sand?`lay(g_,${layer.sand},q,px,py,vec3(.60,.50,.365)/means[${layer.sand}]*(.88+.24*mid),1.);`:`lay(g_*.6,${layer.turf},q,px,py,grass/means[${layer.turf}],.8);lay(g_*.6,${layer.meadow},q2,px*.43,py*.43,grass/means[${layer.meadow}]*.95,.7);`}
+    ${b.bank===layer.sand?`lay(g_,${layer.sand},q,px,py,vec3(.65,.515,.345)/means[${layer.sand}]*(.88+.24*mid),1.);`:`lay(g_*.6,${layer.turf},q,px,py,grass/means[${layer.turf}],.8);lay(g_*.6,${layer.meadow},q2,px*.43,py*.43,grass/means[${layer.meadow}]*.95,.7);`}
     lay(leafy*(1.-rock)*(1.-shore)*(1.-worn),${b.litter},q,px,py,vec3(${b.litter===layer.moss?'.42,.50,.30':b.litter===layer.dry?'.46,.46,.36':b.litter===layer.leaves?'1.05,.88,.72':'1.15,1.1,.9'})*(.75+.5*mid),1.);
     if(rock>.01){vec2 qr=abs(N.x)>abs(N.z)?vec2(q.y,at3.y):vec2(q.x,at3.y),rx=abs(N.x)>abs(N.z)?vec2(dx3.z,dx3.y):dx3.xy,ry=abs(N.x)>abs(N.z)?vec2(dy3.z,dy3.y):dy3.xy;lay(rock*(1.-shore),${b.rock},qr,rx,ry,${b.rock===layer.cliff?`vec3(.30,.285,.26)/means[10]*(.75+.5*big)`:'vec3(.9+.3*big)'},1.1);}
-    lay(shore,${b.bank},q,px,py,${b.bank===layer.sand?'vec3(.58,.485,.355)/means['+layer.sand+']':'vec3(.92)'}*(.86+.28*mid),1.);
+    lay(shore,${b.bank},q,px,py,${b.bank===layer.sand?'vec3(.62,.495,.340)/means['+layer.sand+']':'vec3(.92)'}*(.86+.28*mid),1.);
     lay(worn*(1.-shore),${b.trail},q,px,py,vec3(${b.trailTint.map(v=>v.toFixed(3)).join(',')})${b.bank===layer.sand?`*vec3(.265,.236,.198)/means[${layer.sand}]`:''}*(.86+.28*mid)${b.trail===layer.turf?'*grass/means[0]*1.05':''},1.);
     vec3 col=sumC/sumW;vec2 slope_=sumN/sumW*(1.-.75*away);cavity=mix(sumA/sumW,1.,.6*away);
-    ${b.bank===layer.sand?`{float dune=smoothstep(.2,1.4,-depth)*smoothstep(.35,.62,noise(q*.07)*.6+noise(q*.31)*.4)*(1.-worn);col=mix(col,mix(rich,pale,mid)*.62*(.7+.5*n1),dune*.62);g_*=dune;
+    ${b.bank===layer.sand?`{float dune=smoothstep(.2,1.4,-depth)*smoothstep(.35,.62,noise(q*.07)*.6+noise(q*.31)*.4)*(1.-worn);col=mix(col,mix(vec3(.185,.185,.085),vec3(.36,.29,.165),mid)*(.7+.5*n1),dune*.50);g_*=dune*.3;
      // Wind ripples on dry sand.
-     float rip=sin(dot(q,vec2(1.1,.45))*17.+4.*noise(q*.8));slope_+=vec2(.09,.04)*rip*smoothstep(.15,.6,-depth)*(1.-away);}`:''}
+     float rip=sin(dot(q,vec2(1.1,.45))*19.+7.*noise(q*.55)+3.*noise(q*1.9));slope_+=vec2(.10,.045)*rip*smoothstep(.15,.6,-depth)*smoothstep(.42,.62,noise(q*.23+3.))*(1.-smoothstep(5.,17.,d));}`:''}
     // Flower meadows colour a hillside long before single blooms show.
     ${b.bank!==layer.sand&&b.herbs.some(h=>['alpine','meadow','heather','poppy'].includes(h[0]))?`{float f=noise(q*.045+31.)*.55+noise(q*.16+4.)*.45,bloom=smoothstep(${b.herbs[0][0]==='heather'?'.36,.58':'.52,.70'},f)*g_*(1.-verge)*(1.-wood);float speck=mix(smoothstep(.62,.80,noise(q*6.3+9.)*.6+noise(q*14.)*.4),.5,away);
      col=mix(col,${b.herbs[0][0]==='heather'?'vec3(.225,.085,.165)':b.herbs[0][0]==='poppy'?'vec3(.52,.05,.022)':'mix(vec3(.62,.46,.05),vec3(.46,.48,.40),step(.5,noise(q*.09+60.)))'}*(.6+.6*mid),bloom*speck*${b.herbs[0][0]==='heather'?'.85':'.34'});}`:''}

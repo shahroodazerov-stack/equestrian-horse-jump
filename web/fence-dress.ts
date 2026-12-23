@@ -3,7 +3,7 @@
 import * as T from 'three'
 import {rand} from './mesh'
 import {sow,type Kind} from './flora'
-import {themeOf} from '../content/country'
+import {inWater,themeOf} from '../content/country'
 import {Kit,L,lathe,houseMaterial,type C,type P} from './wild-houses'
 import type {Relief} from './wild-relief'
 
@@ -81,12 +81,12 @@ export function dressFences(root:T.Group,r:Relief,low:boolean){
   for(const side of [-1,1]){
    const edge=g.w/2+.30
    if(!wet){for(const [put,out,back,spin,up=0] of items){
-    const x=side*(edge+out),z=back-g.l*.3,[X,Z]=world(x,z);if(c.g.some(o=>o!==g&&Math.hypot(o.p[0]-X,o.p[1]+Z)<o.w/2+2.4)||r.near(X,-Z)<g.w/2+.25)continue
+    const x=side*(edge+out),z=back-g.l*.3,[X,Z]=world(x,z);if(c.g.some(o=>o!==g&&Math.hypot(o.p[0]-X,o.p[1]+Z)<o.w/2+2.4)||r.near(X,-Z)<g.w/2+.25||inWater(c,X,-Z))continue
     const k=new Kit();k.far=low;put(k,0,0,0,turn+side*spin,q);const y=r.height(X,-Z)-.015+up;for(let i=0;i<k.p.length;i+=3){p.push(k.p[i]+X,k.p[i+1]+y,k.p[i+2]+Z)}n.push(...k.n);m.push(...k.m);c4.push(...k.c)
    }}
    // A bed of flowers runs from the flag round the foot of it all.
    const run=wet?[[.55,1.1,.8],[1.35,.5,.9]]:[[.42,.62,.86],[1.30,.98,1.0],[2.25,.86,.9],[3.15,.55,.8],...(g.k===5||g.num%2?[[.55,-g.l-.9,.9],[1.6,-g.l-1.2,1.0]]:[])]
-   run.forEach(([out,z,s],i)=>{const [X,Z]=world(side*(edge+out),z);if(r.near(X,-Z)<g.w/2+.2)return;const y=r.height(X,-Z);sow(root,(i%3===1?'patch':`bed${(g.num+i)%3}`) as Kind,hold.set(X,y-.03,Z),q()*6.28,new T.Vector3(s*(.62+.12*q()),s*(.70+.18*q()),s*(.62+.12*q())),colours[(g.num+i+(side>0?1:0))%colours.length])})
+   run.forEach(([out,z,s],i)=>{const [X,Z]=world(side*(edge+out),z);if(r.near(X,-Z)<g.w/2+.2||inWater(c,X,-Z)&&!wet)return;const y=r.height(X,-Z);sow(root,(i%3===1?'patch':`bed${(g.num+i)%3}`) as Kind,hold.set(X,y+.01,Z),q()*6.28,new T.Vector3(s*(.74+.12*q()),s*(1.02+.2*q()),s*(.74+.12*q())),colours[(g.num+i+(side>0?1:0))%colours.length])})
    if(land==='jungle')for(const [a,b] of [[2.7,-.9],[3.6,.2]]){const [X,Z]=world(side*(edge+a),b);if(r.near(X,-Z)>g.w/2+1.2)sow(root,'cane',hold.set(X,r.height(X,-Z)-.05,Z),q()*6.28,.8+.3*q(),['white','white'])}
   }
  }

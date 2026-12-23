@@ -22,6 +22,7 @@ import {follow} from './wake'
 import {resting} from './flush'
 import {kickUp} from './kick-up'
 import {dressFences} from './fence-dress'
+import {sunbeams} from './sunbeams'
 import type {Impression} from './footing'
 import {settle,onRow,type Field} from './wild-homes'
 
@@ -232,7 +233,7 @@ export function wildLand(sc:T.Scene,c:Course,low:boolean){
  const litter=({autumn:'leaves',blossom:'petals',jungle:'litter',heather:'litter'} as const)[c.land as 'autumn'],kick=litter&&kickUp(root,litter,(x,v)=>r.height(x,v),sun,key,rig.sky,clock,low)
  return {root,blades,wild:plants&&{select:(camera:T.PerspectiveCamera)=>{plants.select(camera);tiles(camera.position.x,camera.position.z);life.roam(camera.position)}},
   // Water and air want the fog and sky, which are set up after the ground.
-  finish(){wildWater(sc,root,r,sun,key,rig.sky,clock,low);waterfall(root,r,key,rig.sky,clock);mist(root,r,sc,sun,key,clock,low);adrift(root,b,sun,key,rig.sky,clock,low)},
+  finish(){wildWater(sc,root,r,sun,key,rig.sky,clock,low);waterfall(root,r,key,rig.sky,clock);mist(root,r,sc,sun,key,clock,low);sunbeams(root,r,plan,sun,key,clock,({jungle:1.5,autumn:1.15,blossom:.55,heather:.7,alps:.5,bluegrass:.6} as Record<string,number>)[c.land!]??0,low);adrift(root,b,sun,key,rig.sky,clock,low)},
   // Leaves fly from the hooves.
   tread:(m:Impression)=>kick?.strike(m),settle:()=>kick?.clear(),
   step(s:Float32Array){tick=s[0];clock.value=tick/120;focus.value.set(s[1],s[33],-s[2]);follow(s);life.meet(s);flushed(s);wave(tick);plants?.update(s);homes.step?.(tick/120)}}
