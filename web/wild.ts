@@ -15,6 +15,9 @@ import type {Plant,Species} from './groves'
 import {rigFor,loadPlate} from './photo-sky'
 import {loadHorizon} from './land'
 import {loadWalls} from './estate'
+import {loadHouses} from './wild-houses'
+import {loadAnimals,pastures,wildLife} from './wild-life'
+import {wallOf,rockWall,waterfall} from './wild-falls'
 import {settle,onRow,type Field} from './wild-homes'
 
 const deg=Math.PI/180
@@ -26,13 +29,13 @@ export function loadLandscape(id:string){
  let going=under.get(id)
  if(!going){
   const b=biomes[id],names=[...new Set(Object.values(b.woods).flat())]
-  under.set(id,going=Promise.all([loadWildGround(),loadTrees(names),loadWilds(),loadPlate(b.plate),b.horizon?loadHorizon(b.horizon):undefined,loadWalls()]).then(()=>{plantRegion('wild-'+id,b.woods);ready.add(id)}).finally(()=>{under.delete(id)}))
+  under.set(id,going=Promise.all([loadWildGround(),loadTrees(names),loadWilds(),loadPlate(b.plate),b.horizon?loadHorizon(b.horizon):undefined,loadWalls(),loadHouses(),loadAnimals()]).then(()=>{plantRegion('wild-'+id,b.woods);ready.add(id)}).finally(()=>{under.delete(id)}))
  }
  return going
 }
 
 type Spot={x:number,v:number,r:number}
-function woods(r:Relief,keep:readonly Spot[],low:boolean){
+function woods(r:Relief,keep:readonly Spot[],gardens:readonly {kind:Species,x:number,v:number,h:number}[],low:boolean){
  const {b,c}=r,{f,r:river,l}=riverOf(c)!,q=rand(l.seed*977),plan:Plant[]=[],d0=b.dense,[m0,m1]=d0.mix
  const free=(x:number,v:number,w:number)=>keep.every(k=>Math.hypot(k.x-x,k.v-v)>k.r+w)
  const wet=(x:number,v:number,room:number)=>{if(l.strand)return v>l.strand-14;const [s,t]=f.local(x,v);return Math.abs(t-river.centre(s))<river.wide(s)+room}
@@ -74,6 +77,13 @@ function woods(r:Relief,keep:readonly Spot[],low:boolean){
    add(kind,x,v,size*(.8+.3*q()))
   }
  }
+ // Trees along the crest of a waterfall, growth on its ledges and at its foot.
+ const wall=wallOf(r);if(wall)for(let i=0;i<(low?90:210);i++){
+  const t=(q()-.5)*150,e=Math.abs(t),k=i%5,[x,v]=wall.at(t,k===0?-9-9*q():k===1?6+6*q():0);if(e<wall.W+(k<2?3:1.5))continue
+  if(k===0)add(q()<b.dense.mix[1]*.8?'pine':q()<.5?'olive':'scrub',x,v,(c.land==='jungle'?11:9)*(.6+.7*q()));else if(k===1)add('scrub',x,v,1.1+1.9*q(),.1)
+  else{const h=.12+.8*q(),p=wall.point(t,h);if(p)plan.push({kind:'scrub',x:p[0],y:p[1]-.35,z:p[2],h:.8+1.5*q()*(c.land==='jungle'?1.5:1),w:1.1+1.6*q(),yaw:q()*6.283,tint:.75+.5*q()})}
+ }
+ for(const g of gardens)if(!wet(g.x,g.v,2))add(g.kind,g.x,g.v,g.h)
  return plan
 }
 
@@ -136,7 +146,7 @@ function boulders(root:T.Object3D,r:Relief,keep:readonly Spot[],low:boolean){
   const side=q()<.5?-1:1,bed=q()<.34*b.water.rush+.06,w=river.wide(s),[x,v]=f.at(s,river.centre(s)+side*(bed?w*(.2+.75*q()):w+(-1.5+6*q()*q())));if(r.near(x,v)<8)continue
   put(x,v,(bed?.5+1.0*q():.28+1.15*q()*q()),bed?.05:.22)
  }
- if(b.falls)for(let i=0;i<90;i++){const s=-riverOf(c)!.f.half-b.falls.back+(-3+16*q()),t=river.centre(s)+(q()-.5)*(river.wide(s)*2+26),[x,v]=f.at(s,t);put(x,v,.7+2.3*q()*q(),.25)}
+ const wall=wallOf(r);if(wall)for(let i=0;i<150;i++){const t=(q()-.5)*110,e=Math.abs(t),[x,v]=wall.at(t,3+(e<wall.W?2+5*q():7*q()*q()));if(e<wall.W&&q()<.6)continue;put(x,v,.5+1.9*q()*q(),.3)}
  const N=Math.round(900*b.stones*(b.hills.crag+.12));for(let i=0;i<N;i++){const k=c.route[Math.floor(q()*c.route.length)],a=q()*6.283,d=9+130*q()*q(),x=k[0]+Math.cos(a)*d,v=k[1]+Math.sin(a)*d;if(r.near(x,v)<8.5||l.strand||keep.some(o=>Math.hypot(o.x-x,o.v-v)<o.r))continue;put(x,v,.25+1.35*q()**3,.25)}
  const mat=new T.MeshStandardMaterial({roughness:.9})
  mat.onBeforeCompile=s=>{
@@ -148,7 +158,7 @@ function boulders(root:T.Object3D,r:Relief,keep:readonly Spot[],low:boolean){
    vec3 N=normalize(up3),w=pow(abs(N),vec3(4.));w/=w.x+w.y+w.z;float k=.55,L=${b.rock===7?'10.':b.rock.toFixed(1)};
    vec4 a=texture(sheet,vec3(at3.zy*k,L))*w.x+texture(sheet,vec3(at3.xz*k,L))*w.y+texture(sheet,vec3(at3.xy*k,L))*w.z;vec3 n=texture(slopes,vec3(at3.zy*k,L)).xyz*w.x+texture(slopes,vec3(at3.xz*k,L)).xyz*w.y+texture(slopes,vec3(at3.xy*k,L)).xyz*w.z;
    float m=smoothstep(.45,.85,N.y+.5*(noise(at3.xz*2.3)-.5)+.25*(noise(at3.xz*9.)-.5));vec3 moss=texture(sheet,vec3(at3.xz*.8,9.)).rgb*vec3(.34,.46,.20);
-   diffuseColor.rgb=mix(a.rgb*(.75+.5*own),moss,m*${c.land==='lavender'?'.12':'.62'});bump_=n.xy*2.-1.;crev=n.z;}`)
+   ${b.rock===10?'a.rgb*=vec3(.30,.285,.26)/vec3(.524,.364,.246);':''}diffuseColor.rgb=mix(a.rgb*(.75+.5*own),moss,m*${c.land==='lavender'?'.12':'.62'});bump_=n.xy*2.-1.;crev=n.z;}`)
    .replace('#include <normal_fragment_maps>','{vec3 t_=normalize(cross(up3,vec3(.3,1.,.2))),b_=cross(normalize(up3),t_);normal=normalize(normal+mat3(viewMatrix)*(t_*bump_.x+b_*bump_.y)*.8);}')
    .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.specularColor*=.55;')
    .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=crev;reflectedLight.indirectSpecular*=crev*.5;')
@@ -193,7 +203,7 @@ function mist(root:T.Object3D,r:Relief,sc:T.Scene,sun:T.Vector3,key:T.Vector3,cl
  const q=rand(616),at:number[]=[],put=(x:number,v:number,w:number,h:number,y:number,k:number)=>at.push(x,y,-v,w,h,q(),k,0)
  const n=Math.round(b.mist*(low?46:110));for(let i=0;i<n;i++){const s=-420+840*q(),[x,v]=l.strand?[l.a[0]-100+900*q(),l.strand-60-90*q()]:f.at(s,river.centre(s)+(q()-.5)*(2*river.wide(s)+40));put(x,v,26+30*q(),4+5*q(),(l.strand?r.height(x,v):river.level(s))-.8,.16+.16*q())}
  if(c.land==='jungle')for(let i=0;i<70;i++){const k=c.route[Math.floor(q()*c.route.length)],a=q()*6.28,d=45+190*q(),x=k[0]+d*Math.cos(a),v=k[1]+d*Math.sin(a);put(x,v,60+50*q(),14+14*q(),r.height(x,v)+3,.12+.10*q())}
- if(b.falls){const s=-f.half-b.falls.back+7;for(let i=0;i<9;i++){const [x,v]=f.at(s+5*q(),river.centre(s)+(q()-.5)*16);put(x,v,16+10*q(),9+7*q(),river.level(s)-1,.34)}}
+ const wall=wallOf(r);if(wall)for(let i=0;i<26;i++){const [x,v]=wall.at((q()-.5)*wall.W*2.0,2.5+4*q());put(x,v,5+7*q(),3+7*q()*q(),wall.low-.7,.55)}
  const g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([-.5,0,0,.5,0,0,-.5,1,0,.5,1,0],3));g.setIndex([0,1,2,1,3,2])
  const data=new T.InstancedInterleavedBuffer(new Float32Array(at),8);g.setAttribute('spot',new T.InterleavedBufferAttribute(data,4,0));g.setAttribute('kind',new T.InterleavedBufferAttribute(data,4,4));g.instanceCount=at.length/8
  const fog=sc.fog as T.FogExp2,m=new T.ShaderMaterial({name:'Mist',transparent:true,depthWrite:false,uniforms:{clock,sun:{value:sun},key:{value:key},air:{value:fog.color}},
@@ -204,30 +214,17 @@ function mist(root:T.Object3D,r:Relief,sc:T.Scene,sun:T.Vector3,key:T.Vector3,cl
    }`})
  m.userData.emitter=true;const o=new T.Mesh(g,m);o.name='Mist';o.frustumCulled=false;o.renderOrder=6;root.add(o)
 }
-function waterfall(root:T.Object3D,r:Relief,key:T.Vector3,fill:number,clock:T.IUniform){
- const {b,c}=r;if(!b.falls)return
- const {f,r:river}=riverOf(c)!,s0=-f.half-b.falls.back,H=b.falls.rise,c0=river.centre(s0),W=river.wide(s0)*.95,y0=river.level(s0)-.3,p:number[]=[],uv:number[]=[],index:number[]=[],n=24,m=30
- for(let j=0;j<=m;j++)for(let i=0;i<=n;i++){const t=j/m,u=i/n*2-1,drop=t*t*.55+t*.45,out=-2.6+5.2*Math.sqrt(t)+.8*Math.sin(u*7+1)*t,wide=W*(1-.10*t+.14*Math.sin(u*5+t*2)*.2),[x,v]=f.at(s0+out-.05*Math.abs(u)*W,c0+u*wide);p.push(x,y0+H*(1-drop)+.25,-v);uv.push(u,t);if(i&&j){const k=j*(n+1)+i;index.push(k-n-2,k-n-1,k-1,k-1,k-n-1,k)}}
- const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(index)
- const mat=new T.ShaderMaterial({name:'Waterfall',transparent:true,depthWrite:false,side:T.DoubleSide,uniforms:{clock,key:{value:key},fill:{value:fill},tint:{value:new T.Color(b.water.shallow)}},vertexShader:'varying vec2 p_;void main(){p_=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:`varying vec2 p_;uniform float clock,fill;uniform vec3 key,tint;${noiseShader}
-   void main(){float v=p_.y*${H.toFixed(1)},fall=clock*7.5,k=v*.32-fall*.32/(1.+.0*v);float a=noise(vec2(p_.x*9.+.4*noise(vec2(p_.x*3.,v*.3)),k))*.5+noise(vec2(p_.x*27.,k*1.9))*.32+noise(vec2(p_.x*70.,k*3.6))*.18;
-    float split=smoothstep(.10,.34,noise(vec2(p_.x*3.3+7.,.4+p_.y*.35))),white=smoothstep(.22,.72,a+.30*p_.y);vec3 col=mix(tint*.7,vec3(.86,.89,.90),white)*.3183*(key*.62+fill);float edge=smoothstep(1.,.86,abs(p_.x)+.10*(a-.5));gl_FragColor=vec4(col,edge*mix(.50,.97,white)*mix(1.,split,.75*smoothstep(.1,.5,p_.y))*smoothstep(1.,.9,p_.y*.99));
-   #include <colorspace_fragment>
-   }`})
- mat.userData.emitter=true;const o=new T.Mesh(g,mat);o.name='Waterfall';o.frustumCulled=false;o.renderOrder=3;root.add(o)
-}
-
 export function wildLand(sc:T.Scene,c:Course,low:boolean){
  const r=relief(c)!,{b}=r,root=new T.Group(),sun=landSun(c.land!).normalize(),rig=rigFor(c),key=V(...rig.tint).multiplyScalar(rig.sun),clock={value:0},focus={value:V()};root.name='Countryside';sc.add(root)
  // People first, then the woods around them.
- const homes=settle(root,r,sun,low),plan=woods(r,homes.keep,low),{map,wood}=survey(r,[...plan.map(p=>({x:p.x,z:p.z,w:p.w,h:p.h})),...homes.solid],sun)
+ const homes=settle(root,r,sun,low),meadows=pastures(r,homes.keep),plan=woods(r,homes.keep,homes.trees,low),{map,wood}=survey(r,[...plan.map(p=>({x:p.x,z:p.z,w:p.w,h:p.h})),...homes.solid],sun)
  const tiles=groundTiles(root,r,groundMaterial(r,sun,focus,clock,low),low);tiles(c.spawn[0],-c.spawn[1])
- boulders(root,r,homes.keep,low)
+ boulders(root,r,homes.keep,low);rockWall(root,r,low);root.userData.homes=homes.homes;root.userData.herds=meadows
  const wave=forest(root as unknown as T.Scene,plan,'wild-'+c.land,false,{name:'Trees'}),plants=ground(sc,r,wood,homes.fields,low)
  const cells=new T.Vector2(r.nx,r.nz),blades=b.blade.cover>0?(sunny:T.Vector3)=>wildMeadow(sc,map,r.ground,r.box,cells,b.blade,[],low,sunny):undefined
  let tick=0
- return {root,blades,wild:plants&&{select:(camera:T.PerspectiveCamera)=>{plants.select(camera);tiles(camera.position.x,camera.position.z)}},
+ const roam=wildLife(root,r,meadows,key,rig.sky,clock,low);roam(V(c.spawn[0],2,-c.spawn[1]))
+ return {root,blades,wild:plants&&{select:(camera:T.PerspectiveCamera)=>{plants.select(camera);tiles(camera.position.x,camera.position.z);roam(camera.position)}},
   // Water and air want the fog and sky, which are set up after the ground.
   finish(){wildWater(sc,root,r,sun,key,rig.sky,clock,low);waterfall(root,r,key,rig.sky,clock);mist(root,r,sc,sun,key,clock,low);adrift(root,b,sun,key,rig.sky,clock,low)},
   step(s:Float32Array){tick=s[0];clock.value=tick/120;focus.value.set(s[1],s[33],-s[2]);wave(tick);plants?.update(s);homes.step?.(tick/120)}}
