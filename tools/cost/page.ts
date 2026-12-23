@@ -1,6 +1,6 @@
 // The part of tools/cost.mjs that runs in the page. It builds a venue, asks for
 // a Follow frame and counts every draw call on the way to the card.
-import {origin} from './origin'
+import {everyPicture,origin} from './origin'
 import * as T from 'three'
 import {open as openShoot,type Ask,type Way} from '../shoot/page'
 import {partOf,parts,type Part} from './parts'
@@ -17,6 +17,18 @@ function inside(m:T.InstancedMesh,camera:T.Camera){
  let n=0
  for(let i=0;i<m.count;i++){m.getMatrixAt(i,grid);if(cone.intersectsSphere(reach.copy(m.geometry.boundingSphere!).applyMatrix4(grid.premultiply(m.matrixWorld))))n++}
  return n/m.count
+}
+// Who made a texture, what it is called and what it is made of.
+type Kept={o:unknown,w:number,h:number,d?:number,levels:number,f:number,bytes:number}
+function named(r:T.WebGLRenderer,list:Kept[]){
+ const of=new Map<unknown,T.Texture>()
+ for(const t of everyPicture()){const on=(r.properties.get(t) as any).__webglTexture;if(on)of.set(on,t)}
+ return list.sort((a,b)=>b.bytes-a.bytes).map(q=>{
+  const t=of.get(q.o),im=(t as any)?.image??(t as any)?.source?.data,one=Array.isArray(im)?im[0]:im
+  const src=String(one?.currentSrc||one?.src||'').replace(/^.*?:\/\/[^/]+/,'').replace(/\?.*/,'')
+  const from=t?origin(t):[]
+  return {mb:+(q.bytes/1048576).toFixed(2),w:q.w,h:q.h,d:q.d,levels:q.levels,format:q.f.toString(16),name:t?.name||src||t?.type&&t.constructor.name||'?',kind:one?.constructor?.name??'?',from:from.slice(0,3)}
+ })
 }
 export async function open(){
  const {shoot,view}=await openShoot(keeper.canvas),r=view.r as T.WebGLRenderer
@@ -61,6 +73,7 @@ export async function open(){
   // Forget what is bound, so that every texture in use shows itself.
   lists.clear();r.resetState();meter.begin()
   const {rows:list,passes}=listen(()=>(window as any).again()),memory={...meter.end(),geometryBytes:[...lists].reduce((n,a)=>n+(a?.byteLength??0),0)}
+  const pictures=named(r,(meter as any).last),idle=named(r,(meter as any).idle)
   const byPart=Object.fromEntries(parts.map(p=>[p,{scene:total(list,'scene',p),shadow:total(list,'shadow',p),mirror:total(list,'mirror',p)}]))
   const far=total(first??[],'shadow'),near=total(list,'shadow')
   const {drawn,...rest}=memory
@@ -68,6 +81,6 @@ export async function open(){
    scene:total(list,'scene'),shadow:near,mirror:total(list,'mirror'),passes,parts:byPart,
    // The map of everything that stands still is drawn when the ride starts and when the window moves on.
    still:{calls:Math.max(0,far.calls-near.calls),triangles:Math.max(0,far.triangles-near.triangles)},
-   memory:rest,rows:list.sort((a,b)=>b.scene.triangles+b.shadow.triangles-a.scene.triangles-a.shadow.triangles)}
+   memory:{...rest,pictures,idle},rows:list.sort((a,b)=>b.scene.triangles+b.shadow.triangles-a.scene.triangles-a.shadow.triangles)}
  }
 }

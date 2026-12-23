@@ -7,6 +7,7 @@
 //   node tools/cost.mjs Athens Burghley 7               places by name or by site number
 //   node tools/cost.mjs Athens --preset=performance     one preset (cinematic, balanced, performance)
 //   node tools/cost.mjs Rome --detail                   also the twenty largest things, and how much of a planting is in sight
+//   node tools/cost.mjs Rome --textures                 the 25 largest pictures on the card, who made them and how
 //   node tools/cost.mjs --quick --json=before.json      keep the numbers
 //   node tools/cost.mjs --quick --against=before.json   what has changed since
 // More: --evening   --jobs=2 pages at once   --out=FILE.md   --camera=3
@@ -99,6 +100,12 @@ if(flag('detail'))for(const r of results){
  text.push('','### '+r.place+', '+r.preset+': the largest things','',...head(['Thing','Made by','Part','Scene','Shadow','Mirror']))
  for(const q of r.rows.slice(0,20))text.push(line([q.name,q.file,titles[q.part],...['scene','shadow','mirror'].map(s=>q[s].calls?k(q[s].triangles)+' / '+q[s].calls+(q[s].inside===undefined?'':', '+Math.round(100*q[s].inside/q[s].triangles)+'% inside'):'')]))
  text.push('','Largest textures: '+r.memory.largest.slice(0,8).map(t=>t.w+' x '+t.h+(t.d?' x '+t.d:'')+' '+t.mb+' MB').join(', '))
+}
+const formats={8058:'RGBA8','8c43':'sRGB8 A8',8229:'R8','822b':'RG8','881a':'RGBA16F','822d':'R16F','822f':'RG16F','8c3a':'R11G11B10F','8c4f':'BC7 sRGB','8e8d':'BC7 sRGB','8e8c':'BC7','83f0':'BC1','83f3':'BC3','8c4d':'BC1 sRGB','8c4f':'BC3 sRGB',9278:'ETC2',9279:'ETC2 sRGB',9274:'ETC2 RGB',9275:'ETC2 RGB sRGB','93b0':'ASTC','93d0':'ASTC sRGB',8814:'RGBA32F'}
+if(flag('textures'))for(const r of results){
+ const show=(title,list)=>text.push('','### '+r.place+', '+r.preset+': '+title,'',...head(['Picture','Size','Levels','Format','From','Made by','MB']),...list.map(t=>line([t.name,t.w+' x '+t.h+(t.d?' x '+t.d:''),t.levels,formats[t.format]??t.format,t.kind.replace('HTML','').replace('Element',''),t.from.join(' < '),t.mb.toFixed(1)])))
+ show('the 25 largest pictures',r.memory.pictures.slice(0,Number(value('most',25))))
+ if(r.memory.idle.length)show('on the card and not used in this frame ('+mb(r.memory.heldTextureBytes-r.memory.textureBytes)+' MB)',r.memory.idle.slice(0,8))
 }
 const against=value('against')
 if(against){

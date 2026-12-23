@@ -53,6 +53,8 @@ window.meter=(()=>{
   end(){
    const w=watch;watch=undefined
    const used=[...w.textures].filter(o=>textures.has(o)&&!targets.has(o)),all=[...textures.keys()].filter(o=>!targets.has(o)),mips=used.filter(o=>textures.get(o).levels>1)
+   const byStore=o=>({o,...textures.get(o),bytes:size(o)})
+   this.last=used.map(byStore);this.idle=all.filter(o=>!w.textures.has(o)).map(byStore)
    const packed=used.filter(o=>block[textures.get(o).f])
    return {drawn:{calls:w.calls,triangles:Math.round(w.triangles)},programs:w.programs.size,textures:used.length,textureBytes:sum(used,size),packedBytes:sum(packed,size),mipped:mips.length,heldTextures:all.length,heldTextureBytes:sum(all,size),
     targetBytes:sum([...targets].filter(o=>textures.has(o)),size)+sum(stores.values(),b=>b),bufferBytes:sum(buffers.values(),b=>b),
