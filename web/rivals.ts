@@ -223,11 +223,12 @@ export function lineups(w:World,seed:number,season:number,week:number,ranks:Rank
 // The small shows of the three. Luana stands in a yard near yours and goes by
 // lorry to what is close and open to her, about two weeks out of three. In every
 // third week without a big show Halvard and Valentin take a young horse to a
-// small one nearby, as riders of their class do. That is where you meet them
-// first: they are the same people years before you can enter where they win.
+// small one nearby, as riders of their class do. Halvard has his winter boxes in
+// your part of the world and goes nearly every week until March, to the halls
+// where a young horse learns. That is where you meet them first: they are the same people years before you can enter where they win.
 export const doors=[400,400,190,120,70,35]
 function errand(w:World,q:Rival,seed:number,season:number,week:number,shows:readonly Show[],rank:number):string|undefined{
- const r=dice(seed,'cast road',season,week,q.cast!),lu=q.cast==='luana';if(r()>(lu?.7:.36))return
+ const r=dice(seed,'cast road',season,week,q.cast!),lu=q.cast==='luana';if(r()>(lu?.7:q.cast==='halvard'&&week<13?.85:.36))return
  const home=w.near??nations[q.t].home,since=stamp(season,week)-stamp(1,opening)
  const list=shows.filter(s=>!places[s.place].land&&!s.legs.some(l=>l.endsWith('Final')||l==='championship'||l==='nationsFinal')&&(lu?s.level<2&&(!s.level||since>13||season>1)||s.level>1&&rank<=doors[s.level]:s.level<2)&&region(places[s.place].lon)===region(home[1]))
   .map(s=>({s,z:(1+travelled(home,s.place)/300)**-2*(lu?1+.6*s.level:1)})),sum=list.reduce((n,p)=>n+p.z,0)
