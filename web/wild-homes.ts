@@ -51,7 +51,10 @@ export function settle(root:T.Object3D,r:Relief,sun:T.Vector3,low:boolean){
    const g=seen/(1+fall*.12)*(1+Math.min(1,Math.max(0,Math.max(...y)-r.height(R[k][0],R[k][1]))/6)*.4);if(g>score){score=g;best=[x,v,Math.atan2(sx,sv)]}
   }
   if(!best)return;const [x,v,face]=best,y=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>r.height(x+a*m.w*.42,v+b*m.d*.42)),at={kind,x,y:Math.max(Math.min(...y)+.3,(Math.min(...y)+Math.max(...y))/2),z:-v,turn:Math.PI-face,size:1,tone:1,far:false};stands.push(at)
-  keep.push({x,v,r:room},{x:x+room*Math.sin(face),v:v+room*Math.cos(face),r:room*.75},{x:x+room*2*Math.sin(face),v:v+room*2*Math.cos(face),r:room*.5});solid.push({x,z:-v,w:Math.max(m.w,m.d)*.5,h:m.h*.7});return at
+  keep.push({x,v,r:room},{x:x+room*Math.sin(face),v:v+room*Math.cos(face),r:room*.75},{x:x+room*2*Math.sin(face),v:v+room*2*Math.cos(face),r:room*.5});solid.push({x,z:-v,w:Math.max(m.w,m.d)*.5,h:m.h*.7})
+  // The lawn between the great house and the ride belongs to the view: no tree may stand before its front.
+  if(b.village==='hamlet')for(let j=0;j<R.length;j+=10){const e=Math.hypot(R[j][0]-x,R[j][1]-v);if(e<175)for(const u of [.38,.52,.66,.80])keep.push({x:x+(R[j][0]-x)*u,v:v+(R[j][1]-v)*u,r:10})}
+  return at
  }
  // Houses along both sides of a lane.
  const lane=(at:[number,number]|undefined,n:number,gap:number,back:number,pick:(i:number)=>number,size=1)=>{
@@ -59,7 +62,7 @@ export function settle(root:T.Object3D,r:Relief,sun:T.Vector3,low:boolean){
  }
  const loose=(at:[number,number]|undefined,n:number,spread:number,pick:(i:number)=>number,size=1)=>{if(!at)return;const a=q()*6.28;for(let i=0;i<n;i++)for(let k=0;k<5;k++){const t=i*2.4+a+k*.7,d=i?spread*Math.sqrt(i/n)*(.8+.4*q()+k*.12):0;if(put(at[0]+d*Math.cos(t),at[1]+d*Math.sin(t),pick(i),undefined,size*(.94+.12*q())))break}}
  // Trees that belong to a house: orchards, cypresses by the gate, a walnut over the yard.
- const garden=(kind:Species,h:number,share:number)=>{for(const s of [...stands])if(q()<share)for(let i=0;i<3;i++){const m=made[s.kind],t=q()*6.28,d=Math.hypot(m.w,m.d)*.5*s.size+h*.22+3*q(),x=s.x+d*Math.cos(t),v=-s.z+d*Math.sin(t);if(r.near(x,v)>9&&!stands.some(o=>Math.hypot(o.x-x,-o.z-v)<Math.max(made[o.kind].w,made[o.kind].d)*.5+h*.16))trees.push({kind,x,v,h:h*(.8+.4*q())})}}
+ const garden=(kind:Species,h:number,share:number)=>{for(const s of [...stands])if(q()<share)for(let i=0;i<3;i++){const m=made[s.kind],t=q()*6.28,d=Math.hypot(m.w,m.d)*.5*s.size+h*.22+3*q(),x=s.x+d*Math.cos(t),v=-s.z+d*Math.sin(t);if(r.near(x,v)>9&&!(b.village==='hamlet'&&m.rare)&&!stands.some(o=>Math.hypot(o.x-x,-o.z-v)<Math.max(made[o.kind].w,made[o.kind].d)*.5+h*.16))trees.push({kind,x,v,h:h*(.8+.4*q())})}}
  const h=f.half,fields:Field[]=[]
  if(c.land==='lavender'){
   // Long fields beside the track, their rows running with it.
