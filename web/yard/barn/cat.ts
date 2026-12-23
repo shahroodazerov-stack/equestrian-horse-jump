@@ -35,7 +35,7 @@ const bowing:Record<string,number[]>={
 const spread=(p:Record<string,number[]>):Joints=>Object.fromEntries(Object.entries(p).flatMap(([k,[x,y,z]])=>/^t\d|pelvis|loin|chest|neck|head|nose/.test(k)?[[k,V(x,y,z)]]:[['L'+k,V(x,y,-z)],['R'+k,V(x,y,z)]]))
 const sit=spread(sitting),bow=spread(bowing)
 // The spot in the frame of the box, the way out behind your own wall, headings.
-const spot=V(3.52,0,-1.06),away=V(2.72,0,-4.6),turned=-1.86,pace=.58,stride=.30
+const spot=V(3.70,0,-1.12),away=V(2.72,0,-4.6),turned=-1.86,pace=.58,stride=.30
 
 const fur=`
  varying vec3 rest_;
@@ -51,9 +51,9 @@ function coat(){
     // A mackerel tabby with a white front and four white feet.
     vec3 p=rest_;float a=cn_(p*34.)-.5,b=cn_(p*vec3(150.,90.,150.)),c=cn_(p*vec3(420.,260.,420.));
     float trunk=step(-.205,p.x)*step(p.x,.13)*smoothstep(.150,.175,p.y),head=smoothstep(.140,.160,p.x)*smoothstep(.27,.29,p.y),tail=smoothstep(-.200,-.215,p.x);
-    float flank=smoothstep(-.15,.45,sin(p.x*165.+3.4*a+p.y*26.)),ring=smoothstep(-.1,.4,sin(p.y*260.+3.*a)),tip=smoothstep(-.1,.5,sin(p.x*135.+p.y*60.+1.2*a)),crown=smoothstep(.1,.6,sin(abs(p.z)*430.+1.5+2.*a))*smoothstep(.335,.352,p.y)+smoothstep(.2,.7,sin(p.y*330.+abs(p.z)*160.))*smoothstep(.026,.034,abs(p.z));
+    float flank=smoothstep(-.15,.45,sin(p.x*165.+5.2*a+p.y*26.)),ring=smoothstep(-.1,.4,sin(p.y*260.+3.*a)),tip=smoothstep(-.1,.5,sin(p.x*135.+p.y*60.+1.2*a)),crown=smoothstep(.1,.6,sin(abs(p.z)*430.+1.5+2.*a))*smoothstep(.335,.352,p.y)+smoothstep(.2,.7,sin(p.y*330.+abs(p.z)*160.))*smoothstep(.026,.034,abs(p.z));
     float dark=mix(mix(ring*.75,flank,trunk),tip,tail);dark=mix(dark,crown,head);dark=max(dark,trunk*smoothstep(.016,.006,abs(p.z))*smoothstep(.27,.285,p.y));dark=max(dark,smoothstep(-.455,-.465,p.x));
-    vec3 tone=mix(vec3(.235,.158,.088)*(.72+.55*b),vec3(.040,.028,.019),dark*.88)*(.80+.40*c);tone=mix(tone,tone*vec3(1.25,1.1,.95)+.012,smoothstep(.19,.16,p.y)*trunk);
+    vec3 tone=mix(vec3(.190,.138,.090)*(.66+.68*b),vec3(.050,.037,.027)*(.7+.6*b),dark*(.62+.30*cn_(p*21.+5.)))*(.78+.44*c);tone=mix(tone,tone*vec3(1.25,1.1,.95)+.012,smoothstep(.19,.16,p.y)*trunk);
     float white=max(smoothstep(.216,.226,p.x+.25*a*.02)*smoothstep(.319,.312,p.y),smoothstep(.095,.118,p.x)*smoothstep(.262,.244,p.y+.02*a)*smoothstep(.13,.16,p.y));white=max(white,smoothstep(.052,.040,p.y+.014*a)*step(-.25,p.x));
     white=max(white,head*smoothstep(.318,.306,p.y)*smoothstep(.17,.19,p.x));
     tone=mix(tone,vec3(.66,.62,.555)*(.78+.32*c),clamp(white,0.,1.));
@@ -78,7 +78,7 @@ function patch(){
  const g=new T.PlaneGeometry(2.6,1.4).rotateX(-PI/2),mesh=new T.Mesh(g,m);mesh.name='sunspot';return {mesh,u,dispose(){g.dispose();m.dispose()}}
 }
 function shade(){
- const m=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{k:{value:1}},vertexShader:'varying vec2 at;void main(){at=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 at;uniform float k;void main(){float d=length(at);gl_FragColor=vec4(.012,.009,.007,k*.78*pow(max(0.,1.-d),1.35));}'}),g=new T.PlaneGeometry(.62,.36).rotateX(-PI/2),mesh=new T.Mesh(g,m);mesh.name='shade';return {mesh,m,dispose(){g.dispose();m.dispose()}}
+ const m=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{k:{value:1}},vertexShader:'varying vec2 at;void main(){at=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 at;uniform float k;void main(){float d=length(at);gl_FragColor=vec4(.012,.009,.007,k*.90*pow(max(0.,1.-d),.95));}'}),g=new T.PlaneGeometry(.66,.42).rotateX(-PI/2),mesh=new T.Mesh(g,m);mesh.name='shade';mesh.renderOrder=2;return {mesh,m,dispose(){g.dispose();m.dispose()}}
 }
 export type Cat=ReturnType<typeof cat>
 export function cat(set:Stage,model:Model){
@@ -143,7 +143,7 @@ export function cat(set:Stage,model:Model){
   root,state:s,
   face(b:Box){box=b;b.root.add(root)},
   // The sun comes and goes with the hour and the weather.
-  light(c:readonly number[],strength:number){sun.u.sun.value.setRGB(c[0]*strength,c[1]*strength,c[2]*strength);sun.mesh.visible=strength>.02;glass.emissiveIntensity=strength>.05?.06:.22},
+  light(c:readonly number[],strength:number){sun.u.sun.value.setRGB(c[0]*strength,c[1]*strength,c[2]*strength);sun.mesh.visible=strength>.02;glass.emissiveIntensity=strength>.05?.03:.20},
   // A horse made a fuss.
   flee(){if(s.mode==='sit'||s.mode==='settle'||s.mode==='bow'){s.after='go';s.bow=0;to('rise')}},
   shown(){root.visible=true},

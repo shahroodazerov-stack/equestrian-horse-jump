@@ -112,6 +112,7 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
  // Whatever the hands and the horse do has its sound, taken from what they do.
  function listen(dt:number){
   if(!hear)return
+  hear.bed('rain',sky.wet)
   const side=(p:T.Vector3)=>clip(p.clone().project(set.camera).x*.6,-1,1)
   if(work){
    if(work.over){hear.still();return}

@@ -15,8 +15,9 @@ export function hourOf(week:number,deeds:number,seed=0):Hour{
  const n=((week%52)+52)%52,first=comes[Math.floor(chance(week,seed%97)*comes.length)],night=sets(n)+1.4
  return {at:first+(night-first)*(1-Math.exp(-.24*deeds)),wet:chance(week,seed%89+5)<.27?.55+.45*chance(week,3):0}
 }
-// Leading out ends on a field in the sun. Nobody takes a horse out at night.
-export const outside=(h:Hour):Hour=>({...h,at:clip(h.at,8,15.5)})
+// Leading out ends on a field in the sun. Nobody takes a horse out at night, and
+// one waits for the rain to stop.
+export const outside=(h:Hour):Hour=>({at:clip(h.at,8,15.5),wet:0})
 
 // The light at some moments of a day whose sun sets at 19 o'clock.
 const day:[number,Daylight][]=[
