@@ -78,8 +78,8 @@ export const talk=[
  ...caller('board',{
   ta1:['{Clears} clear from {gone}. Is that what you expected? | A few less, to be honest. They are riding it well.',{stage:'first',gone:[10,40],is:f=>f.clears!/f.gone!>.28},'tally'],
   ta2:['{Clears} clear from {gone}. Is it too hard? | It is big and it is square. That is what this class is for.',{stage:'first',tall:[145,170],gone:[10,40],is:f=>f.clears!/f.gone!<.18},'tally'],
-  ta3:['{Fallen} rails down so far. | And I would say {worstN} of those were the same mistake.',{stage:'first',fallen:[12,300],worstN:[4,60]},'fallen worst'],
-  ta4:['What is it about {worst}? | You get there with the canter you deserve.',{stage:'first',worstN:[4,60]},'worst bring!'],
+  ta3:['{Fallen} rails down so far. | And I would say {worstN} of those were the same mistake.',{stage:'first',fallen:[12,300],worstN:[4,60]},'fallen most'],
+  ta4:['What is it about {worst}? | You get there with the canter you deserve.',{stage:'first',worstN:[4,60]},'most bring!'],
   ta5:['Where would you like to see it changed? | Nowhere. If they all jumped it we would be here until Monday.',{stage:'first',gone:[8,40]},'changed!'],
   tj1:['{Leader} leads. Safe? | Nobody is safe in a jump-off. {Togo} still have a go at it.',{stage:'jumpoff',togo:[2,20],leadClear:true},'lead togo'],
   tj2:['Is {leadT} good enough to win? | It is good enough to be beaten by somebody who is very brave.',{stage:'jumpoff',togo:[1,20],leadClear:true},'lead']
@@ -101,7 +101,7 @@ export const talk=[
   ta2:['One rail. Anything you would change? | The canter to {railAt}. Nothing else.',{onlyRail:true,stage:'first'}],
   ta3:['That got away from {last}. | It did, and it started a good while before the first rail.',{faults:[12,70],stage:'first'}],
   ta4:['{Under} seconds under the time. Did {she} rush it? | No. {He} covers the ground, that is all. That is money in the jump-off.',{clean:true,under:[8,40],stage:'first'},'endtime'],
-  ta5:['Hard to watch. | Harder to ride. {She} kept {him} together and brought {him} home. That counts for something.',{faults:[16,70],stage:'first'}],
+  ta5:['Hard to watch. | Harder to ride. {She} kept {him} together and brought {him} home. That counts for something.',{time:[1,999],faults:[16,70],stage:'first'}],
   ta7:['Is that harder to take than a rail? | It is. A rail you can hear.',{timeOnly:true,stage:'first'}],
   tj1:['Is that going to be good enough? | It will take somebody very quick, or somebody very clever.',{stage:'jumpoff',clean:true,leads:true,togo:[1,20]}],
   tj2:['Where did {she} lose it? | {OffBy}. Take your pick. One turn, one landing.',{stage:'jumpoff',clean:true,leads:false,offBy:[.1,1.5]},'gap'],

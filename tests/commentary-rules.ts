@@ -301,5 +301,7 @@ export const rules=[
  rule('the others are still to jump',said(/^You can only put pressure|let them all chase|people who still have to go|one for the notebook/i),c=>c.r.sit.start.pos<c.r.sit.start.of&&(!/pressure|chase/.test(c.t)||c.r.sit.start.pos===1)),
  rule('a clear just before',said(/clear round settles|makes a clear look/i,'task'),c=>{const p=c.went.at(-1);return !!p&&!p.out&&!p.faults}),
  rule('only this stage',c=>/\b(jump-off|first round|short course|second bell|leader)\b/i.test(c.t)&&/^(?:back comes|once more|in again|a second bell|no faults the first)|short course|second bell|in a jump-off you/i.test(c.t),c=>c.r.sit.class.stage==='jumpoff'),
+ rule('got round',at(/brought \w+ home|expect four less|from a round like that|is round, with|got to the end of it/i,'end','sum'),c=>c.end?.kind==='finish'),
+ rule('the clock too early',c=>c.s.group==='time',c=>c.jumps.length>1),
  rule('the slot is filled',()=>true,c=>!/[{}|+]|undefined|NaN|Infinity|  /.test(c.t)&&!/\ba (?=[aeio]|8|11\b|18\b)(?!one\b)/i.test(c.t.replace(/\bA (?=and|element)/g,''))&&!/\ban (?![aeiouh8]|11|18|x)/i.test(c.t)&&!/\b(they|we|you) (is|was|has)\b/i.test(c.t.replace(/of them/g,'')))
 ]

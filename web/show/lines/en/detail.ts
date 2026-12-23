@@ -123,7 +123,7 @@ export const detail=[
   da3:['{Strides}, the same as nearly everybody.',{fell:false,is:f=>f.usual!==undefined&&f.strides===f.usual},'strides'],
   da4:['{UsualN} have ridden {usual} there, and now {last} makes one more.',{fell:false,is:f=>f.usual!==undefined&&f.strides===f.usual,usualN:[4,40]},'strides'],
   da5:['Straight down the line, {strides} strides, up.',{...clean,walked:[4,7]},'strides'],
-  da7:['Down the {strides}, and that is another one behind them.',{...clean,walked:[4,7]},'strides'],
+  da7:['Down the {strides}, and that is another one behind them.',{...clean,walked:[4,7],out:0,added:0},'strides'],
   da8:['{Horse} covers that in {strides}.',{fell:false,walked:[4,8]},'strides'],
   da9:['Counted {strides} there.',{fell:false,walked:[4,8]},'strides'],
   da10:['It walks {walked}, and it rides {walked}.',{fell:false,walked:[4,7],is:f=>f.strides===f.walked},'strides'],
