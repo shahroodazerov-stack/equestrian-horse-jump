@@ -1,6 +1,6 @@
 # Looking ahead to the next fence · 0.10.22
 
-[Compare three rider poses](../evidence/circuit/gaze.jpg)
+[Compare three rider poses](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/gaze.jpg)
 
 The first row shows the rider still folded at tick 1706 in the Athens Challenge. The rider looks to the left toward the next fence. In rows two and three, at ticks 3648 and 10025, the horse is travelling almost straight while the rider looks right and then left. The left column uses only the horse’s turn. The right adds the next fence. The camera and blank background isolate the same live rig and light in both columns. The crop ends at the upper body.
 

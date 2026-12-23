@@ -4,9 +4,9 @@ Compare the bay and rider over fence 11 of the Athens Challenge. In the first th
 
 | Look for | Motion | Still |
 | --- | --- | --- |
-| The small reflection under the visor as the eyes turn | [Look ahead](../evidence/circuit/landing-light-362/eye.mp4) | [Face](../evidence/circuit/landing-light-362/eye.jpg) |
-| Where the upper lip meets the mouthpiece as the jaw opens | [Mouth](../evidence/circuit/landing-light-362/bit.mp4) | [Bit](../evidence/circuit/landing-light-362/bit.jpg) |
-| The outer hair settling a little later than the heavy centre | [Tail](../evidence/circuit/landing-light-362/tail.mp4) | [Hindquarters](../evidence/circuit/landing-light-362/tail.jpg) |
+| The small reflection under the visor as the eyes turn | [Look ahead](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/landing-light-362/eye.mp4) | [Face](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/landing-light-362/eye.jpg) |
+| Where the upper lip meets the mouthpiece as the jaw opens | [Mouth](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/landing-light-362/bit.mp4) | [Bit](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/landing-light-362/bit.jpg) |
+| The outer hair settling a little later than the heavy centre | [Tail](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/landing-light-362/tail.mp4) | [Hindquarters](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/landing-light-362/tail.jpg) |
 
 ## What moves
 
@@ -16,17 +16,17 @@ The upper lip rolls as the mouth takes contact. The farthest sampled gap from th
 
 At 6 m/s in the isolated landing test, the middle 80% of the locks near the tip span 250 mm on the compact model and 253 mm on the detailed model 350 ms after contact. The previous spans were 163 and 193 mm. The lighter hair fans out, then settles back onto the original path. The integrated test also exposed a pre-existing snap during a change of lead. Reproduce it at tick 666 with a request at 638. The next step is to smooth the reversal and test clearance on both leads.
 
-The first landing contact is at tick 13258 in all four matched captures. Eye and mouth start on that tick, then sample every 10 ticks at 12 fps. The tail excerpt runs from 30 to 94 ticks after contact, sampled every eight ticks at 15 fps. The full comparisons used 33 recorded poses per build and renderer. Timing, gaze, jaw weight, yaw, stride phase and score matched. The [mean pixel differences](../evidence/circuit/landing-light-362/pairs.json) use eight-bit JPEG samples in the two rows and include the neutral background. The end of the tail excerpt matches exactly.
+The first landing contact is at tick 13258 in all four matched captures. Eye and mouth start on that tick, then sample every 10 ticks at 12 fps. The tail excerpt runs from 30 to 94 ticks after contact, sampled every eight ticks at 15 fps. The full comparisons used 33 recorded poses per build and renderer. Timing, gaze, jaw weight, yaw, stride phase and score matched. The [mean pixel differences](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/landing-light-362/pairs.json) use eight-bit JPEG samples in the two rows and include the neutral background. The end of the tail excerpt matches exactly.
 
 ## Beyond the pair
 
-[Pan across the hills](../evidence/circuit/landing-light-362/ridge.mp4) or [inspect the centre view](../evidence/circuit/landing-light-362/sky.jpg). The near ridge now has breaks for pine and cypress crowns. Warmer faces of exposed rock catch the sun above cooler valleys. The same outline recedes under lamps. Both rows here are WebGL 2, using the Athens atmosphere in isolation with a 19° lens at 2.6 m. The pan uses nine positions at six frames per second.
+[Pan across the hills](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/landing-light-362/ridge.mp4) or [inspect the centre view](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/landing-light-362/sky.jpg). The near ridge now has breaks for pine and cypress crowns. Warmer faces of exposed rock catch the sun above cooler valleys. The same outline recedes under lamps. Both rows here are WebGL 2, using the Athens atmosphere in isolation with a 19° lens at 2.6 m. The pan uses nine positions at six frames per second.
 
-[Watch the Swedish supporters](../evidence/circuit/landing-light-362/sweden.mp4) in bay 8, row 11, at night. The cloth hangs between two animated grips in the same mesh as the Danish and Brazilian flags. The one-second Performance clip uses a fixed 18° lens and ten samples from ticks 5500–5608. The crowd is visibly simplified at this range. The cloth preserves the hanging strip lengths but can stretch sideways and has no crowd collision solver.
+[Watch the Swedish supporters](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/landing-light-362/sweden.mp4) in bay 8, row 11, at night. The cloth hangs between two animated grips in the same mesh as the Danish and Brazilian flags. The one-second Performance clip uses a fixed 18° lens and ten samples from ticks 5500–5608. The crowd is visibly simplified at this range. The cloth preserves the hanging strip lengths but can stretch sideways and has no crowd collision solver.
 
 ## Listen to the approach
 
-[Grass](../evidence/circuit/landing-light-362/grass.mp3) · [Sand](../evidence/circuit/landing-light-362/sand.mp3)
+[Grass](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/landing-light-362/grass.mp3) · [Sand](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/landing-light-362/sand.mp3)
 
 Each file plays the same 12.5 seconds twice, with a 0.4-second gap. The second pass starts at 12.9 seconds. Listen for the first push into the ground and the brush behind each strike. The grass layer rounds the leading edge after saturation. The sand layer lets the heel sink before a quieter scatter at the toe. The canter still repeats individual takes too closely in some strides.
 

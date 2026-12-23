@@ -1,6 +1,6 @@
 # Horse eyes in profile · 0.10.24
 
-![The old and revised eyes on a bay, a grey and the bay blinking](../evidence/circuit/eye.jpg)
+![The old and revised eyes on a bay, a grey and the bay blinking](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/eye.jpg)
 
 The left column is 0.10.23. The right column shows the new geometry. These are matched close-ups of the three-dimensional horse in the Athens replay, with the scenery hidden and the arena lighting retained. The bottom row shows the blink at tick 135. These images magnify the eyes well beyond their size in the riding camera.
 

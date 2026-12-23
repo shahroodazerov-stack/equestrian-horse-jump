@@ -1,6 +1,6 @@
 # How the fabric bends
 
-![Left leg through takeoff and flight, with views from the opposite side](../evidence/circuit/piping.jpg)
+![Left leg through takeoff and flight, with views from the opposite side](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/piping.jpg)
 
 The side view at 83 min 25 s in the long film shows a bright thigh between two darker regions under the coat and inside the boot top. The highlights shift over a tight knee as the rider rises. At that resolution the seams are an interpretation.
 

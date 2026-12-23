@@ -1,6 +1,6 @@
 # Sand at release
 
-[Inspect the forefeet landing and leaving the surface](../evidence/circuit/sand-release.mp4). The upper view shows 0.10.89. The lower view shows the same Athens approach with finer spray. The first forefoot lands at tick 716 and releases at 727. The second lands at 723 and releases at 745. The two cameras hold the same patch of ground from 725 to 785, sampling every second simulation tick. The film plays at one third speed.
+[Inspect the forefeet landing and leaving the surface](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/sand-release.mp4). The upper view shows 0.10.89. The lower view shows the same Athens approach with finer spray. The first forefoot lands at tick 716 and releases at 727. The second lands at 723 and releases at 745. The two cameras hold the same patch of ground from 725 to 785, sampling every second simulation tick. The film plays at one third speed.
 
 The dark clusters used to read as stones. At the revised scale more small clumps break away, with a narrower range of colours around the local bed. The dampest footing retains larger aggregates. The finest particles lengthen slightly in the projected direction of travel. Both motion and tint are deterministic. The floor still deforms under the same loads.
 

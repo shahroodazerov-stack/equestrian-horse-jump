@@ -1,11 +1,12 @@
 // A camera on a tripod around the horse. The moment stands still while the
 // player chooses the angle, the lens and the depth of field.
+import {tr} from '../content/text'
 import {PerspectiveCamera,Vector3} from 'three'
 import {ui,btn,announce} from './ui'
 import {clip} from './mesh'
 import {saveFile,stamp} from './save-file'
 type View={lend:(eye?:PerspectiveCamera,shot?:object)=>void,reset:()=>void}
-const dials={lens:['Lens',24,200,1],stop:['Aperture',1.2,16,.1],roll:['Tilt',-20,20,1],lift:['Height',.2,3,.05]} as const
+const dials={lens:[tr`Lens`,24,200,1],stop:[tr`Aperture`,1.2,16,.1],roll:[tr`Tilt`,-20,20,1],lift:[tr`Height`,.2,3,.05]} as const
 type Dial=keyof typeof dials
 const show=(k:Dial,v:number)=>k==='lens'?v+' mm':k==='stop'?'f/'+v.toFixed(1):k==='roll'?v+'°':v.toFixed(2)+' m'
 export function photoMode(view:View,canvas:HTMLCanvasElement,s:()=>Float32Array,draw:()=>void,done:(msg?:string)=>void){
@@ -15,8 +16,8 @@ export function photoMode(view:View,canvas:HTMLCanvasElement,s:()=>Float32Array,
  const fingers=new Map<number,[number,number]>()
  const spread=()=>{const [a,b]=[...fingers.values()];return Math.hypot(a[0]-b[0],a[1]-b[1])}
  const panel=document.createElement('div');panel.className='photo'
- panel.innerHTML=`<div class="dials">${(Object.keys(dials) as Dial[]).map(k=>{const [name,a,b,step]=dials[k];return `<label><span>${name}</span><input type="range" data-dial="${k}" aria-label="${name}" min="${a}" max="${b}" step="${step}" value="${v[k]}"><output>${show(k,v[k])}</output></label>`}).join('')}</div><div class="actions">${btn('shutter','Save picture','primary')}${btn('back','Done')}</div>`
- ui.classList.add('framing');ui.append(panel);announce('Photo mode')
+ panel.innerHTML=`<div class="dials">${(Object.keys(dials) as Dial[]).map(k=>{const [name,a,b,step]=dials[k];return `<label><span>${name}</span><input type="range" data-dial="${k}" aria-label="${name}" min="${a}" max="${b}" step="${step}" value="${v[k]}"><output>${show(k,v[k])}</output></label>`}).join('')}</div><div class="actions">${btn('shutter',tr`Save picture`,'primary')}${btn('back',tr`Done`)}</div>`
+ ui.classList.add('framing');ui.append(panel);announce(tr`Photo mode`)
  const turn=(x:number,y:number)=>{around+=x;up=clip(up+y,-.12,1.45);dirty=9}
  const zoom=(d:number)=>{away=clip(away*Math.exp(d),1.1,42);dirty=9}
  const down=(e:PointerEvent)=>{canvas.setPointerCapture(e.pointerId);fingers.set(e.pointerId,[e.clientX,e.clientY])}
@@ -57,7 +58,7 @@ export function photoMode(view:View,canvas:HTMLCanvasElement,s:()=>Float32Array,
    const blob=await new Promise<Blob|null>(r=>canvas.toBlob(r,'image/png'))
    if(!blob)return
    const at=await saveFile('The Last Stride '+stamp()+'.png',blob)
-   done('Saved '+at)
+   done(tr`Saved ${at}`)
   },
   end(){
    canvas.removeEventListener('pointerdown',down);canvas.removeEventListener('pointermove',go);canvas.removeEventListener('lostpointercapture',release);canvas.removeEventListener('wheel',wheel)

@@ -1,13 +1,13 @@
 // Trees and shrubs. Each is a card showing a real tree from the nearest of
-// six sides, or from above for the high cameras. Baked light from every
+// six sides (eight for the grown species), or from above for the high cameras. Baked light from every
 // direction lets the sun rake, back-light and shade the crown as it would
-// the living one. The pictures are made in tools/assets/plants/trees.py.
+// the living one. The pictures are made in tools/assets/plants/trees.py and grow.py.
 import {nearTrees} from './near-trees'
 import * as T from 'three'
 import type {Plant,Species} from './groves'
 import {stops} from '../content/circuit'
 
-type Entry={size:number[],cell:number[],roof:number,metres:number[],base:number,span:number,top:number,mean:number[]}
+type Entry={size:number[],cell:number[],roof:number,metres:number[],base:number,span:number,top:number,mean:number[],sides?:number,art?:string}
 let book:Record<string,Entry>|undefined
 const ready=new Map<string,[T.Texture,T.Texture]>()
 async function picture(url:string,srgb:boolean){
@@ -33,9 +33,9 @@ const regions:Record<string,Record<Species,string[]>>={
 Object.assign(regions,{
  villa:{palm:[],olive:['stone0','leaf1','stone1','leaf2'],pine:['stone1','stone0'],cypress:['cypress0','cypress1'],scrub:['bush0','bush1']},
  foothills:{palm:[],olive:['birch0','fir0','birch0!','leaf1','birch0','birch0!'],pine:['fir0','fir1','pine0'],cypress:['fir1'],scrub:['bush0','small0','bush0']},
- // Old parks: beeches, oaks and maples among the limes, in summer leaf.
- avenue:{palm:[],olive:['leaf1','beech0+','leaf0','oak0+','leaf2','maple0+','leaf1','beech1+','small0'],pine:['leaf2','beech1+','pine0'],cypress:['fir1'],scrub:['bush0','bush2','small0','bush0']},
- september:{palm:[],olive:['leaf1','maple0+','leaf0','oak0+','leaf2','beech1+','leaf1','maple0','leaf0'],pine:['leaf2','pine0'],cypress:['fir1'],scrub:['bush0','bush2','small0']}
+ // Old parks: oaks and maples of three ages among the limes, in summer leaf.
+ avenue:{palm:[],olive:['oak0+','leaf1','maple0+','leaf0','oak2+','leaf2','maple2+','leaf1','small0'],pine:['leaf2','maple2+','pine0'],cypress:['fir1'],scrub:['bush0','bush2','small0','bush0']},
+ september:{palm:[],olive:['leaf1','maple0+','leaf0','oak0+','leaf2','oak2+','leaf1','maple0','leaf0'],pine:['leaf2','pine0'],cypress:['fir1'],scrub:['bush0','bush2','small0']}
 })
 for(const r of [south,parkland,alps,...Object.values(regions)])r.palm=['tropics','gums'].some(k=>regions[k]===r)?palm:['palm2','palm1']
 function palette(site:number|string,field:boolean){
@@ -47,19 +47,20 @@ function palette(site:number|string,field:boolean){
 // A plus stands for the summer dress of a tree pictured in autumn, a bang for
 // the first gold on one pictured in summer.
 const plain=(n:string)=>n.replace(/[+!]$/,'')
-export const borrowed=(site:string)=>[...new Set(Object.values(regions[site]??parkland).flat().filter(n=>n.endsWith('+')||n==='maple0').map(plain))]
+export const borrowed=(site:string)=>[...new Set(Object.values(regions[site]??parkland).flat().filter(n=>n.endsWith('+')||/^(maple|oak)/.test(n)))]
 // Large crowns never come from a small, ancient olive.
 function specimen(p:Plant,i:number,site:number|string,field:boolean){
  const set=palette(site,field)[p.kind],k=Math.floor(Math.abs(Math.sin(p.x*12.9898+p.z*78.233)*43758.5453)%1*set.length)
  if(p.kind==='olive'&&p.h>7.5&&set===south.olive)return ['leaf1','leaf2','leaf0'][i%3]
- return book&&!ready.has(plain(set[k]))?set[0]:set[k]
+ return book&&!ready.has(set[k])&&!ready.has(plain(set[k]))?set[0]:set[k]
 }
 let pending:Promise<void>|undefined
 // Seasonal and tropical trees come with the landscape that needs them.
 export async function loadTrees(names:readonly string[]){
  await loadForest();const list=await (await fetch('./trees/wild.json')).json() as Record<string,Entry>
- await Promise.all(names.filter(n=>list[n]&&!ready.has(n)).map(async name=>{
-  const pair=await Promise.all([picture(`./trees/${name}.webp`,true),picture(`./trees/${name}-light.webp`,false)])
+ // A summer dress of its own is better than a dyed autumn one.
+ await Promise.all([...new Set(names.map(n=>list[n]?n:plain(n)))].filter(n=>list[n]&&!ready.has(n)).map(async name=>{
+  const art=list[name].art??name,pair=await Promise.all([picture(`./trees/${art}.webp`,true),picture(`./trees/${art}-light.webp`,false)])
   book![name]=list[name];ready.set(name,pair)
  }))
 }
@@ -73,11 +74,17 @@ export function loadForest(){
  })()
 }
 const lobes=`
- uniform sampler2D wood,sunlit;uniform vec4 page,page2;varying vec4 seen;varying float swap,steep,veil;varying vec3 dye;varying vec3 across,above,ahead;
+ uniform sampler2D wood,sunlit;uniform vec4 page,page2;uniform vec2 metres;varying vec4 seen;varying float swap,steep,veil;varying vec3 dye;varying vec3 across,above,ahead;
  // The nearest of many scattered leaves: distance from its middle, its own number and the light across it.
  vec4 leaves(vec2 g){vec2 i=floor(g);vec4 r=vec4(9.,0.,0.,0.);
   for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 o=i+vec2(x,y),h=fract(sin(vec2(dot(o,vec2(127.1,311.7)),dot(o,vec2(269.5,183.3))))*43758.5453),d=o+h-g;float a=6.2832*fract(h.x*7.3+h.y*3.1);vec2 e=vec2(d.x*cos(a)+d.y*sin(a),(d.y*cos(a)-d.x*sin(a))*1.7);float k=dot(e,e)+1.5*abs(e.x*e.y)+.35*e.x*e.x;if(k<r.x)r=vec4(k,fract(h.x*17.3+h.y*9.1),.5*e.x-.25*abs(e.y),a);}
   return r;}
+ // One tree changes into another leaf by leaf, inside clumps the size of a bough. Both
+ // are fixed in the picture itself, so nothing lies on the screen and nothing crawls.
+ float lump(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);vec4 h=fract(sin(vec4(0.,1.,57.,58.)+dot(i,vec2(1.,57.)))*43758.5453);return mix(mix(h.x,h.y,f.x),mix(h.z,h.w,f.x),f.y);}
+ float turn_(vec2 q,vec2 metres,float fine){vec2 p=q*metres;float n=smoothstep(.12,.88,lump(p*.9+7.)*.62+lump(p*2.3+31.)*.38);return mix(n,leaves(p*6.5).y,.45*fine);}
+ // How much of the picture stands: all of it at one, none at zero, soft for the width of a leaf's edge.
+ float stands(float n,float k){return smoothstep(0.,.07,k*1.07-n);}
  vec3 lit0,lit1;
  void RE_Crown(const in IncidentLight directLight,const in vec3 geometryPosition,const in vec3 geometryNormal,const in vec3 geometryViewDir,const in vec3 geometryClearcoatNormal,const in LambertMaterial material,inout ReflectedLight reflectedLight){
   vec3 l=directLight.direction,d=vec3(dot(l,across),dot(l,above),dot(l,ahead)),w=d*d;
@@ -88,25 +95,25 @@ const lobes=`
  #undef RE_Direct
  #define RE_Direct RE_Crown
 `
-const placing=(roof:boolean,depth:boolean)=>`
+const placing=(roof:boolean,depth:boolean,sides:number)=>{const wide=sides>6?4:3,cell=(i:string)=>`vec2(mod(${i},${wide}.),floor(${i}/${wide}.))`;return `
  vec3 eye=${depth?'vec3(viewMatrix[0][2],viewMatrix[1][2],viewMatrix[2][2])':'cameraPosition-(place.xyz+vec3(0.,shape.x*.5,0.))'};
  eye=normalize(eye);
  float high=${depth?'0.':'smoothstep(.62,.80,eye.y)'};
  vec3 flat_=normalize(vec3(eye.x,1e-4,eye.z)*vec3(1.,0.,1.));
- float turn_=mod((atan(flat_.x,flat_.z)-place.w)/1.04719755+12.,6.),i0=floor(turn_),i1=mod(i0+1.,6.);
- float even=smoothstep(.30,.70,turn_-i0);
+ float turn_=mod((atan(flat_.x,flat_.z)-place.w)/${(2*Math.PI/sides).toFixed(8)}+${2*sides}.,${sides}.),i0=floor(turn_),i1=mod(i0+1.,${sides}.);
+ float even=smoothstep(.36,.64,turn_-i0);
  vec2 cell=page.xy;
  ${roof?`
  float cy=cos(place.w),sy=sin(place.w);
  vec3 x_=vec3(cy,0.,-sy),z_=vec3(-sy,0.,-cy),up_=vec3(0.,1.,0.);
  float on=step(.001,high);
  vec3 transformed=place.xyz+vec3(0.,shape.x*.62,0.)+(x_*position.x+z_*(position.y-.5))*shape.w*on;
- vec2 uv0=vec2(position.x+.5,1.-position.y)*page.zw+vec2(0.,2.*cell.y),uv1=uv0;even=0.;`:`
+ vec2 uv0=vec2(position.x+.5,1.-position.y)*page.zw+vec2(0.,${Math.ceil(sides/wide)}.*cell.y),uv1=uv0;even=0.;`:`
  vec3 x_=normalize(cross(vec3(0.,1.,0.),flat_)),z_=vec3(0.,1.,0.),up_=flat_;
  float bend=position.y*position.y*(sin(breeze*(.9+.3*shape.z)+shape.z*9.)+.4*sin(breeze*2.3+shape.z*31.))*.0045*shape.x;
  vec3 transformed=place.xyz+x_*(position.x*shape.y+bend)+vec3(0.,(position.y-page2.x)*page2.y*shape.x,0.);
- vec2 uv0=(vec2(mod(i0,3.),floor(i0/3.))+vec2(position.x+.5,1.-position.y))*cell,uv1=(vec2(mod(i1,3.),floor(i1/3.))+vec2(position.x+.5,1.-position.y))*cell;`}
-`
+ vec2 uv0=(${cell('i0')}+vec2(position.x+.5,1.-position.y))*cell,uv1=(${cell('i1')}+vec2(position.x+.5,1.-position.y))*cell;`}
+`}
 export type Look={tint?:(p:Plant)=>T.Color,name:string}
 // Garden shrubs were scanned in a wet spring. Bring them to high summer.
 const season:Record<string,[number,number,number]>={birch0:[.80,.72,1.02],bush0:[.70,.56,.74],bush1:[.74,.76,.72],banana0:[.66,.74,.62],banana1:[.62,.72,.60],treefern0:[.80,.84,.72],'beech0+':[.23,.52,.85],'beech1+':[.36,.80,1],'oak0+':[.29,.53,.80],'maple0+':[.29,1.05,1.2],'birch0!':[2.5,1.5,.42],thicket0:[.72,.86,.72],thicket1:[.70,.86,.70],giant0:[.84,.94,.84],giant1:[.80,.92,.80]}
@@ -121,7 +128,7 @@ const cast=(plan:readonly Plant[],site:number|string,field:boolean)=>{
 // Stand a list of trees in the instances of one specimen. The turn also
 // carries how far a tree has faded into the haze, in whole revolutions.
 function stand(s:Stand,trees:readonly Plant[],look:Look){
- const c=new T.Color(),{e,place,shape,dye}=s,P=place.array as Float32Array,Q=shape.array as Float32Array,D=dye.array as Float32Array,n=Math.min(trees.length,place.count),warm=season[s.name]??[1,1,1]
+ const c=new T.Color(),{e,place,shape,dye}=s,P=place.array as Float32Array,Q=shape.array as Float32Array,D=dye.array as Float32Array,n=Math.min(trees.length,place.count),warm=book?.[s.name]===e&&s.name!==plain(s.name)?[1,1,1]:season[s.name]??[1,1,1]
  for(let i=0;i<n;i++){
   const p=trees[i],cap=tallest[s.name],h=cap&&p.h>cap?cap*(.72+.28*Math.abs(Math.sin(p.yaw*7))):p.h,k=h/e.top,ratio=2*p.w*h/p.h/(e.metres[0]*k),width=e.metres[0]*k*Math.min(1.25,Math.max(.85,.6+.4*ratio))
   P.set([p.x,p.y,p.z,(p.yaw%6.283+6.283)%6.283+6.2831853*Math.round(16*(p.fade??0))],4*i);Q.set([h,width,p.yaw/6.283,e.span*k*width/(e.metres[0]*k)],4*i)
@@ -132,6 +139,10 @@ function stand(s:Stand,trees:readonly Plant[],look:Look){
  for(const a of [place,shape,dye]){a.clearUpdateRanges();if(n)a.addUpdateRange(0,n*a.itemSize);a.needsUpdate=true}
 }
 export function forest(sc:T.Scene,plan:readonly Plant[],site:number|string,field:boolean,look:Look){
+ // The pictures of shrubs take no cast shadow. Darken those that stand under a crown.
+ const cover=(p:Plant)=>{let d=1;if(p.h<4.5)for(const t of tall){const u=t.x-p.x,v=t.z-p.z,w=1.15*t.w;if(u*u+v*v<w*w)d=Math.min(d,.36+.64*Math.max(0,Math.sqrt(u*u+v*v)/t.w-.7)/.45)}return d}
+ const tall=plan.filter(p=>p.h>7&&p.kind!=='palm'),base=look.tint,under=new Map<Plant,number>();for(const p of plan){const d=cover(p);if(d<1)under.set(p,d)}
+ look={...look,tint:p=>(base?base(p):new T.Color(1,1,1)).multiplyScalar(under.get(p)??1)}
  const sets=cast(plan,site,field),made=plant(sc,new Map([...sets].map(([name,trees])=>[name,trees.length])),look,true)
  for(const [name,s] of made.stands)stand(s,sets.get(name)!,look)
  made.group.userData.close=nearTrees(made.group,[...made.stands.values()].filter(s=>built.test(s.name)).map(s=>({name:s.name,place:s.place,shape:s.shape,dye:s.dye,metres:s.e.metres[0],top:s.e.top,reach:s.reach!,through:lit(s.name)})),made.breeze)
@@ -154,15 +165,15 @@ export function travelling(sc:T.Scene,capacity:number,look:Look){
 function plant(sc:T.Scene,counts:Map<string,number>,look:Look,shade:boolean){
  const breeze={value:0},group=new T.Group(),stands=new Map<string,Stand>();group.name=look.name;sc.add(group)
  for(const [name,n] of counts){
-  const e=book?.[plain(name)],maps=ready.get(plain(name))
+  const e=book?.[name]??book?.[plain(name)],maps=ready.get(name)??ready.get(plain(name))
   if(!e||!maps)continue
-  const [wood,sunlit]=maps
+  const [wood,sunlit]=maps,sides=e.sides??6
   const place=new T.InstancedBufferAttribute(new Float32Array(4*n),4),shape=new T.InstancedBufferAttribute(new Float32Array(4*n),4),dye=new T.InstancedBufferAttribute(new Float32Array(3*n),3)
   if(!shade)for(const a of [place,shape,dye])a.setUsage(T.DynamicDrawUsage)
   const s:Stand={name,place,shape,dye,geometries:[],meshes:[],e};stands.set(name,s)
   const page=new T.Vector4(e.cell[0]/e.size[0],e.cell[1]/e.size[1],e.roof/e.size[0],e.roof/e.size[1])
   const uniforms={wood:{value:wood},sunlit:{value:sunlit},page:{value:page},// Shrubs are drawn denser than they grow. Let some light back in.
-   page2:{value:new T.Vector4(e.base/e.metres[1],e.metres[1]/e.top,name.startsWith('bush')?.10:.02,name.startsWith('bush')?1.9:1.18)},breeze,reach:{value:0}}
+   page2:{value:new T.Vector4(e.base/e.metres[1],e.metres[1]/e.top,name.startsWith('bush')?.10:.02,name.startsWith('bush')?1.9:1.18)},breeze,reach:{value:0},metres:{value:new T.Vector2(...e.metres)}}
   s.reach=uniforms.reach
   for(const roof of [false,true]){
    const g=new T.InstancedBufferGeometry()
@@ -173,35 +184,36 @@ function plant(sc:T.Scene,counts:Map<string,number>,look:Look,shade:boolean){
    const mat=new T.MeshLambertMaterial({side:T.DoubleSide})
    mat.onBeforeCompile=shader=>{
     Object.assign(shader.uniforms,uniforms)
-    shader.vertexShader=head+shader.vertexShader.replace('#include <beginnormal_vertex>',placing(roof,false)+`
-     seen=vec4(uv0,uv1);swap=even;steep=${roof?'high':'1.-high'};dye=tone;veil=max(floor(place.w/6.2831853+.0005)/16.,reach>0.?1.-smoothstep(reach*.82,reach,distance(cameraPosition.xz,place.xz)):0.);
+    shader.vertexShader=head+shader.vertexShader.replace('#include <beginnormal_vertex>',placing(roof,false,sides)+`
+     seen=vec4(uv0,uv1);swap=even;steep=${roof?'high':'1.-high'};dye=tone;veil=max(floor(place.w/6.2831853+.0005)/16.,reach>0.?1.-smoothstep(reach*.70,reach*.86,distance(cameraPosition.xz,place.xz)):0.);
      across=(viewMatrix*vec4(x_,0.)).xyz;above=(viewMatrix*vec4(z_,0.)).xyz;ahead=(viewMatrix*vec4(up_,0.)).xyz;
      vec3 objectNormal=normalize(up_*.45+vec3(0.,.8,0.)+x_*position.x*.8);`).replace('#include <begin_vertex>','')
     if(roof)shader.vertexShader=shader.vertexShader.replace('above=(viewMatrix*vec4(z_,0.)).xyz;ahead=(viewMatrix*vec4(up_,0.)).xyz','above=(viewMatrix*vec4(z_,0.)).xyz;ahead=(viewMatrix*vec4(0.,1.,0.,0.)).xyz')
     shader.fragmentShader=shader.fragmentShader.replace('#include <lights_lambert_pars_fragment>','#include <lights_lambert_pars_fragment>\n'+lobes)
      .replace('#include <map_fragment>',`
       vec4 c0=texture2D(wood,vec2(seen.x,1.-seen.y)),c1=texture2D(wood,vec2(seen.z,1.-seen.w));
-      float dither=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
-      if(steep<min(dither+.004,.996)||dither<veil)discard;
       // Smaller mip levels thin a crown. Restore its cover before the cut.
       vec2 span=fwidth(seen.xy)*vec2(textureSize(wood,0));float level=max(0.,log2(max(span.x,span.y)));
+      float stays=1.,mixed=swap;
+      if(steep<.999||veil>0.||swap>0.&&swap<1.){float n=turn_(fract(seen.xy/page.xy),metres,smoothstep(2.2,1.,max(span.x,span.y)*.5));mixed=clamp((swap*1.16-.08-n)/.16+.5,0.,1.);stays=stands(n,min(1.,steep*2.))*stands(1.-n,1.-veil);if(stays<=0.)discard;}
       // Up close a pixel of the picture covers several leaves. Give each its own edge and light.
       float close_=${e.metres[0]>7?'smoothstep(1.05,.30,max(span.x,span.y))':'0.'},leaf=1.;
       // Bark is one surface, dark and brown, never split into leaves.
-      {vec3 b=mix(c0.rgb,c1.rgb,swap);close_*=1.-smoothstep(.96,1.06,b.r/max(b.g,.002))*(1.-smoothstep(.17,.23,b.r));}
+      {vec3 b=mix(c0.rgb,c1.rgb,mixed);close_*=1.-smoothstep(.96,1.06,b.r/max(b.g,.002))*(1.-smoothstep(.17,.23,b.r));}
      vec2 cut_=vec2(0.);
       if(close_>0.){vec2 g=seen.xy*vec2(textureSize(wood,0))*.62;vec4 a=leaves(g),b=leaves(g*1.31+17.3);
        // Front leaves, then the darker ones between them, then the gaps.
        float front=smoothstep(.40,.30,a.x),behind=smoothstep(.46,.34,b.x);
        leaf=mix(mix(.30,.52+.34*b.y,behind),.80+.42*a.y+.55*a.z,front);leaf=mix(1.,leaf,close_);cut_.x=close_*mix(mix(-.60,-.05,behind),.16,front);}
-      float solid=(mix(c0.a,c1.a,swap)+cut_.x*step(.02,mix(c0.a,c1.a,swap)))*(1.+.22*level),edge=(solid-${/^(cypress|bush|stone)/.test(name)?'.24':'.38'})/max(fwidth(solid),.12)+.5;
-      if(edge<.25+.5*dither)discard;
-      float t0=(1.-swap)*(c0.a+1e-3),t1=swap*(c1.a+1e-3),share=t1/(t0+t1);
+      float solid=(mix(c0.a,c1.a,mixed)+cut_.x*step(.02,mix(c0.a,c1.a,mixed)))*(1.+.22*level)*mix(.3,1.,stays)*step(.001,stays),edge=(solid-${/^(cypress|bush|stone)/.test(name)?'.24':'.38'})/max(fwidth(solid),.12)+.5;
+      if(edge<.5)discard;
+      float t0=(1.-mixed)*(c0.a+1e-3),t1=mixed*(c1.a+1e-3),share=t1/(t0+t1);
       vec2 half_=vec2(.5,1.);
       lit0=mix(texture2D(sunlit,vec2(seen.x*.5,1.-seen.y)).rgb,texture2D(sunlit,vec2(seen.z*.5,1.-seen.w)).rgb,share);
       lit1=mix(texture2D(sunlit,vec2(seen.x*.5+.5,1.-seen.y)).rgb,texture2D(sunlit,vec2(seen.z*.5+.5,1.-seen.w)).rgb,share);
       lit0=lit0*lit0*page2.w+page2.z;lit1=lit1*lit1*page2.w+page2.z;
       diffuseColor.rgb=mix(c0.rgb,c1.rgb,share)*dye*leaf;
+      ${name==='bush0'?'{float hi=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)),lo=min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b));diffuseColor.rgb*=mix(vec3(1.),vec3(.50,.30,.26),smoothstep(.66,.34,(hi-lo)/max(hi,.001)));}':''}
       #if UMBRELLA
       // Mature needles are a deep, dusty green over grey-brown plates.
       float bark=smoothstep(.98,1.14,diffuseColor.r/max(diffuseColor.g,.002));
@@ -211,17 +223,17 @@ function plant(sc:T.Scene,counts:Map<string,number>,look:Look,shade:boolean){
      .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=min(1.,lit1.z*1.15+.03);')
    }
    Object.assign(mat,{defines:{THROUGH:lit(name),UMBRELLA:Number(name.startsWith('stone'))}})
-   mat.customProgramCacheKey=()=>'crown'+roof+/^(cypress|bush|stone)/.test(name)+(e.metres[0]>7)
+   mat.customProgramCacheKey=()=>'crown'+sides+roof+(name==='bush0')+/^(cypress|bush|stone)/.test(name)+(e.metres[0]>7)
    const m=new T.Mesh(g,mat);m.name=look.name+' · '+name+(roof?' from above':'');m.frustumCulled=false;m.userData.trees=n;m.userData.species=name;s.meshes.push(m)
    if(!roof&&shade){
     m.castShadow=true
     const cast=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide})
     cast.onBeforeCompile=shader=>{
      Object.assign(shader.uniforms,uniforms)
-     shader.vertexShader='attribute vec4 place,shape;uniform vec4 page,page2;uniform float breeze;varying vec4 seen;\n'+shader.vertexShader.replace('#include <begin_vertex>',placing(false,true)+'seen=vec4(uv0,uv1);')
+     shader.vertexShader='attribute vec4 place,shape;uniform vec4 page,page2;uniform float breeze;varying vec4 seen;\n'+shader.vertexShader.replace('#include <begin_vertex>',placing(false,true,sides)+'seen=vec4(uv0,uv1);')
      shader.fragmentShader='uniform sampler2D wood;varying vec4 seen;\n'+shader.fragmentShader.replace('#include <map_fragment>','if(texture2D(wood,vec2(seen.x,1.-seen.y)).a<.5)discard;')
     }
-    cast.customProgramCacheKey=()=>'crown shadow'
+    cast.customProgramCacheKey=()=>'crown shadow'+sides
     m.customDepthMaterial=cast
    }
    group.add(m)

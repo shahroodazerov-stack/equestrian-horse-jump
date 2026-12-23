@@ -1,0 +1,34 @@
+import {tr} from '../../content/text'
+import {Course} from '../../content/courses'
+import {FrameBudget} from '../budget'
+import {mirror} from '../disk'
+import {save} from '../vault'
+import {toast} from './format'
+import {input} from './input'
+import {app} from './state'
+export function persist(){mirror('progress',app.disk);save(app.disk).catch(()=>{app.storeOK=false;toast(tr`Storage unavailable. This ride remains in this tab. Export it from Settings.`)})}
+export function settings(){
+ input.cfg=app.cfg;app.audio.set(app.cfg)
+ if(app.view)Object.assign(app.view.optics,{blur:app.cfg.blur,shake:app.cfg.shake,depth:Number(app.cfg.depth)})
+ document.body.classList.toggle('hc',app.cfg.contrast)
+ document.body.style.setProperty('--hud',String(app.cfg.hudSize))
+ for(const [i,name] of ['full','minimal','off'].entries())document.body.classList.toggle('hud-'+name,app.cfg.hud===i)
+ document.documentElement.style.setProperty('--text',String(app.cfg.text))
+ mirror('settings',app.cfg)
+ try{localStorage.setItem('athens-04',JSON.stringify(app.cfg))}catch{}
+}
+export const budget=new FrameBudget()
+export function prepareRide(c:Course,h:number){
+ // Auto gives every hardware GPU the full broadcast picture. The frame
+ // budget lowers the resolution first if a machine cannot hold it.
+ const cinematic=app.cfg.quality===3||app.cfg.quality!==1&&!app.view.software
+ app.view.prepare(c,h,low(),cinematic,cinematic&&app.view.software)
+}
+export function low(){return app.cfg.quality===1||app.cfg.quality===0&&app.view.software}
+export function quality(menu=false){
+ if(!app.view)return
+ const s=(app.cfg.quality===0?Math.min(1.25,devicePixelRatio,1740/innerWidth):[1,.67,.96,Math.min(1.6,Math.max(1.17,devicePixelRatio))][app.cfg.quality])*(menu?1:app.cfg.render)
+ budget.reset(!menu&&(low()||app.cfg.quality===3&&app.view.software)?Math.min(.72,680/innerWidth):Math.min(2,Math.max(.4,s)),app.view.software)
+ app.view.resize(budget.scale)
+ app.view.land?.load(0)
+}

@@ -4,9 +4,9 @@ Compare the ground between the rider and the red rails at 1B. Follow the arcs of
 
 | 0.10.226 | 0.10.227 |
 | --- | --- |
-| [![Previous surface](../evidence/circuit/sand-227/before.jpg)](../evidence/circuit/sand-227/before.jpg) | [![Worked surface](../evidence/circuit/sand-227/after.jpg)](../evidence/circuit/sand-227/after.jpg) |
+| [![Previous surface](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/sand-227/before.jpg)](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/sand-227/before.jpg) | [![Worked surface](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/sand-227/after.jpg)](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/sand-227/after.jpg) |
 
-[WebGPU approach](../evidence/circuit/sand-227/gpu.jpg) · [WebGL 2 landing](../evidence/circuit/sand-227/landing.jpg)
+[WebGPU approach](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/sand-227/gpu.jpg) · [WebGL 2 landing](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/sand-227/landing.jpg)
 
 Earlier passes leave a pattern of repeated traffic on a quarter-metre grid. This is a visual approximation seeded by the route. A stronger concentration around the takeoffs and landings breaks up the pale top layer and reveals darker sand. The rake teeth and wheel tracks fade first there. The active horse's raised rims and hoof hollows also interrupt the rake marks. The pressed patches use the same material and arena coordinates as the undisturbed floor.
 

@@ -1,6 +1,6 @@
 # Hoof wall · 0.10.60
 
-[Compare the landing at 60% speed](../evidence/circuit/horn.mp4) and [inspect the heel and coronary band](../evidence/circuit/horn.jpg). The previous wall is above in the clip and on the left in the close view. The new shell removes the dark cylinder around the pastern and the spherical heel silhouette. Look at the shape of the toe as the leg unfolds and the gap behind the shoe as the forefoot leaves the ground.
+[Compare the landing at 60% speed](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/horn.mp4) and [inspect the heel and coronary band](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/horn.jpg). The previous wall is above in the clip and on the left in the close view. The new shell removes the dark cylinder around the pastern and the spherical heel silhouette. Look at the shape of the toe as the leg unfolds and the gap behind the shoe as the forefoot leaves the ground.
 
 The wall now grows towards the pastern in a curved profile. The coronet drops towards the heel. A pair of bulbs joins the back of the capsule. Fine growth lines vary in height and strength along each side. The colouring follows the wall, with a lighter band just below the hairline and dust near the bearing edge. The same contact coordinates drive both versions. Shoe dimensions, sole clearance, breakover, hoof events and physics remain unchanged.
 

@@ -1,6 +1,6 @@
 # A star, a blaze and a snip · 0.10.107
 
-[Compare the four heads](../evidence/circuit/blaze.jpg)
+[Compare the four heads](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/blaze.jpg)
 
 Read across from Thalia to Sienna, Vesper and Selene. The first row is the old WebGPU material, followed by the new WebGPU version and WebGL. The last row shows the revised WebGPU faces during the jump. The camera tracks the head to isolate the surface. The neutral background is part of the test scene.
 

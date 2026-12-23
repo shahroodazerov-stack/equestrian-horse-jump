@@ -1,6 +1,6 @@
 # Leg contours in motion · 0.10.53
 
-[Compare the Paris oxer](../evidence/circuit/tendons.mp4). The left view is 0.10.52 and the right view is 0.10.53. Look between the front knee and fetlock as the hoof folds under the chest, then up the back leg as the hock extends. These are matching low camera crops from Challenge fence three, ticks 904 through 964 every four ticks. Playback runs at one third speed. The captures use Cinematic skinning with compact scenery on software WebGL 2.
+[Compare the Paris oxer](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/tendons.mp4). The left view is 0.10.52 and the right view is 0.10.53. Look between the front knee and fetlock as the hoof folds under the chest, then up the back leg as the hock extends. These are matching low camera crops from Challenge fence three, ticks 904 through 964 every four ticks. Playback runs at one third speed. The captures use Cinematic skinning with compact scenery on software WebGL 2.
 
 The long competition recording at 1:24:16.5–1:24:20.8 follows a bay past the white wings, over the blue gate and onto the landing stride. The forearm narrows distinctly into a dark lower leg. The source resolves the outline better than individual tendons. The second recording at 0:36–0:39 shows a grey from behind crossing the water between planters. Check that the lower legs stay distinct as the hind pair separate.
 

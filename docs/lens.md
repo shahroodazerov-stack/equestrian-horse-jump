@@ -1,6 +1,6 @@
 # Staying with the horse · 0.10.105
 
-[Watch the Athens effort](../evidence/circuit/lens.mp4) · [Compare the camera settings](../evidence/circuit/lens.jpg)
+[Watch the Athens effort](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/lens.mp4) · [Compare the camera settings](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/lens.jpg)
 
 The first two rows compare Close-up with reduced motion enabled and disabled. The next two do the same for Trackside. In each pair, look at the white rail behind the rider, the near rein and the outlines of the legs. The clip follows a clear Athens Challenge replay around effort 3. It plays 32 software WebGPU frames at 24 samples per second of simulation. Playback speed does not measure rendering speed.
 

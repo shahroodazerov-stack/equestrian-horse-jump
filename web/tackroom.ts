@@ -1,6 +1,7 @@
 // The stable: every choice about the pair, made in front of the pair itself.
 // Colours and grooming apply at once. Equipment that is not in the tack room
 // yet is tried on first and paid for from the prize money.
+import {say,tr} from '../content/text'
 import {options,dyes,breechDyes,turnouts,listOf,horseOf,riderOf,owns,priceOf,tag,plainName,longest,highest,type Horse,type Rider,type Yard} from '../content/wardrobe'
 import {coat,coats} from '../content/coats'
 import {builds} from '../content/circuit'
@@ -15,23 +16,23 @@ type Side='horses'|'riders'
 type Field={id:string,of:Side,label:string,part:Part,kind:'list'|'dye'|'text'|'number'|'team'|'who',xc?:boolean,when?:(h:Horse,r:Rider)=>boolean}
 const f=(of:Side,kind:Field['kind'],id:string,label:string,part:Part,o:Partial<Field>={}):Field=>({id,of,label,part,kind,...o})
 const sections:[string,Field[]][]=[
- ['Horse',[
-  f('horses','text','name','Name','pair'),f('horses','list','coat','Coat','body'),f('horses','list','face','Face','face'),
-  f('horses','list','leg1','Near fore','legs'),f('horses','list','leg3','Off fore','legs'),f('horses','list','leg0','Near hind','legs'),f('horses','list','leg2','Off hind','legs'),
-  f('horses','list','mane','Mane','mane'),f('horses','list','tail','Tail','tail'),f('horses','list','clip','Clip','body'),f('horses','list','marks','Quarter marks','tail')]],
- ['Tack',[
-  f('horses','dye','pad','Saddle pad','saddle'),f('horses','dye','binding','Binding','saddle'),f('horses','dye','cord','Cord','saddle'),f('horses','list','quilt','Quilting','saddle'),
-  f('horses','list','leather','Leather','saddle'),f('horses','list','metal','Fittings','bridle'),f('horses','list','noseband','Noseband','bridle'),
-  f('horses','list','browband','Browband','face'),f('horses','dye','braid','Braid','face',{when:h=>h.browband==='braid'}),
-  f('horses','list','bonnet','Fly bonnet','head'),f('horses','dye','cap','Bonnet colour','head',{when:h=>h.bonnet!=='none'}),f('horses','dye','edge','Bonnet edge','head',{when:h=>h.bonnet!=='none'}),
-  f('horses','list','breast','Breast','chest'),f('horses','list','boots','Legs','boots'),f('horses','dye','guard','Boot colour','boots',{when:h=>h.boots!=='none'})]],
- ['Rider',[
-  f('horses','who','rider','Rides','rider'),f('riders','text','name','Name','rider'),f('riders','team','team','Nation','rider'),f('riders','number','number','Number','saddle'),
-  f('riders','list','helmet','Helmet','helmet'),f('riders','dye','shell','Helmet colour','helmet'),f('riders','dye','panel','Helmet panel','helmet'),
-  f('riders','list','hair','Hair','helmet'),f('riders','list','skin','Skin','helmet'),
-  f('riders','dye','jacket','Jacket','coat'),f('riders','dye','collar','Collar','coat'),f('riders','list','piping','Piping','coat'),f('riders','dye','pipe','Piping colour','coat',{when:(_,r)=>r.piping!=='none'}),
-  f('riders','list','buttons','Buttons','coat'),f('riders','dye','breeches','Breeches','breeches'),f('riders','list','legwear','Boots','breeches'),f('riders','dye','boot','Boot colour','breeches'),f('riders','dye','gloves','Gloves','breeches'),
-  f('riders','dye','vest','Body protector','rider',{xc:true}),f('riders','dye','silk','Cross-country shirt','rider',{xc:true})]]
+ [tr`Horse`,[
+  f('horses','text','name',tr`Name`,'pair'),f('horses','list','coat',tr`Coat`,'body'),f('horses','list','face',tr`Face`,'face'),
+  f('horses','list','leg1',tr`Near fore`,'legs'),f('horses','list','leg3',tr`Off fore`,'legs'),f('horses','list','leg0',tr`Near hind`,'legs'),f('horses','list','leg2',tr`Off hind`,'legs'),
+  f('horses','list','mane',tr`Mane`,'mane'),f('horses','list','tail',tr`Tail`,'tail'),f('horses','list','clip',tr`Clip`,'body'),f('horses','list','marks',tr`Quarter marks`,'tail')]],
+ [tr`Tack`,[
+  f('horses','dye','pad',tr`Saddle pad`,'saddle'),f('horses','dye','binding',tr`Binding`,'saddle'),f('horses','dye','cord',tr`Cord`,'saddle'),f('horses','list','quilt',tr`Quilting`,'saddle'),
+  f('horses','list','leather',tr`Leather`,'saddle'),f('horses','list','metal',tr`Fittings`,'bridle'),f('horses','list','noseband',tr`Noseband`,'bridle'),
+  f('horses','list','browband',tr`Browband`,'face'),f('horses','dye','braid',tr`Braid`,'face',{when:h=>h.browband==='braid'}),
+  f('horses','list','bonnet',tr`Fly bonnet`,'head'),f('horses','dye','cap',tr`Bonnet colour`,'head',{when:h=>h.bonnet!=='none'}),f('horses','dye','edge',tr`Bonnet edge`,'head',{when:h=>h.bonnet!=='none'}),
+  f('horses','list','breast',tr`Breast`,'chest'),f('horses','list','boots',tr`Legs`,'boots'),f('horses','dye','guard',tr`Boot colour`,'boots',{when:h=>h.boots!=='none'})]],
+ [tr`Rider`,[
+  f('horses','who','rider',tr`Rides`,'rider'),f('riders','text','name',tr`Name`,'rider'),f('riders','team','team',tr`Nation`,'rider'),f('riders','number','number',tr`Number`,'saddle'),
+  f('riders','list','helmet',tr`Helmet`,'helmet'),f('riders','dye','shell',tr`Helmet colour`,'helmet'),f('riders','dye','panel',tr`Helmet panel`,'helmet'),
+  f('riders','list','hair',tr`Hair`,'helmet'),f('riders','list','skin',tr`Skin`,'helmet'),
+  f('riders','dye','jacket',tr`Jacket`,'coat'),f('riders','dye','collar',tr`Collar`,'coat'),f('riders','list','piping',tr`Piping`,'coat'),f('riders','dye','pipe',tr`Piping colour`,'coat',{when:(_,r)=>r.piping!=='none'}),
+  f('riders','list','buttons',tr`Buttons`,'coat'),f('riders','dye','breeches',tr`Breeches`,'breeches'),f('riders','list','legwear',tr`Boots`,'breeches'),f('riders','dye','boot',tr`Boot colour`,'breeches'),f('riders','dye','gloves',tr`Gloves`,'breeches'),
+  f('riders','dye','vest',tr`Body protector`,'rider',{xc:true}),f('riders','dye','silk',tr`Cross-country shirt`,'rider',{xc:true})]]
 ]
 const every=sections.flatMap(s=>s[1])
 const css=(c:readonly number[],k=1)=>'rgb('+c.map(v=>Math.round(255*Math.pow(Math.min(1,v*k),1/2.2))).join(' ')+')'
@@ -50,7 +51,7 @@ function fromHsl(h:number,s:number,l:number){
 // A shade close to one on the card goes by its name.
 const parts=(c:string)=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16))
 function near(c:string){
- const [r,g,b]=parts(c);let name='Own mix',best=40
+ const [r,g,b]=parts(c);let name=tr`Own mix`,best=40
  for(const [d,label] of dyes){const [x,y,z]=parts(d),gap=Math.hypot(r-x,g-y,b-z);if(gap<best){best=gap;name=label}}
  return name
 }
@@ -84,24 +85,24 @@ function buy(){
  if(c.cash<price)return
  c.cash-=price;c.owned=[...c.owned??[],tag(field.id,value)]
  trial=undefined;before=undefined;store()
- announce(plain(field,value)+' bought')
+ announce(tr`${plain(field,value)} bought`)
 }
-const plain=(q:Field,v:string)=>q.kind==='dye'?near(v):q.kind==='who'?riderOf(wardrobe(),+v).name:listOf(q.id)?.find(o=>o.id===v)?.label??v
+const plain=(q:Field,v:string)=>q.kind==='dye'?say(near(v)):q.kind==='who'?riderOf(wardrobe(),+v).name:say(listOf(q.id)?.find(o=>o.id===v)?.label??v)
 
 function editor(q:Field){
  const v=valueOf(q),owned=host.disk().career?.owned
  if(q.kind==='text')return `<div class="edit"><input id="fit-text" type="text" maxlength="${longest}" value="${v.replace(/"/g,'&quot;')}" autocomplete="off" spellcheck="false" aria-label="${q.label}"></div>`
- if(q.kind==='number')return `<div class="edit"><input id="fit-text" type="number" inputmode="numeric" min="1" max="${highest}" value="${v}" aria-label="Number"></div>`
+ if(q.kind==='number')return `<div class="edit"><input id="fit-text" type="number" inputmode="numeric" min="1" max="${highest}" value="${v}" aria-label="${tr`Number`}"></div>`
  if(q.kind==='team')return `<div class="edit teams">${nations.map(n=>`<button data-act="fit-set-${n}" aria-pressed="${n===v}">${n}</button>`).join('')}</div>`
  if(q.kind==='who')return `<div class="edit list">${[0,1,2].map(i=>`<button data-act="fit-set-${i}" aria-pressed="${String(i)===v}">${riderOf(wardrobe(),i).name}</button>`).join('')}</div>`
  if(q.kind==='dye'){
-  const [h,s,l]=toHsl(v),set_=q.id==='breeches'?dyes.filter(d=>breechDyes.includes(d[0])).concat(breechDyes.filter(c=>!dyes.some(d=>d[0]===c)).map(c=>[c,'Cream'] as [string,string])):dyes
-  return `<div class="edit"><div class="dyes">${set_.map(([c,n])=>`<button data-act="fit-set-${c.slice(1)}" style="background:${c}" title="${n}" aria-label="${n}" aria-pressed="${c===v}"></button>`).join('')}</div>
-  <div class="mix">${([['Hue',h,360],['Saturation',s,100],['Lightness',l,100]] as const).map(([n,at,max],i)=>`<label>${n}<input type="range" data-mix="${i}" min="0" max="${max}" value="${at}"></label>`).join('')}</div></div>`
+  const [h,s,l]=toHsl(v),set_=q.id==='breeches'?dyes.filter(d=>breechDyes.includes(d[0])).concat(breechDyes.filter(c=>!dyes.some(d=>d[0]===c)).map(c=>[c,tr`Cream`] as [string,string])):dyes
+  return `<div class="edit"><div class="dyes">${set_.map(([c,n])=>`<button data-act="fit-set-${c.slice(1)}" style="background:${c}" title="${say(n)}" aria-label="${say(n)}" aria-pressed="${c===v}"></button>`).join('')}</div>
+  <div class="mix">${([[tr`Hue`,h,360],[tr`Saturation`,s,100],[tr`Lightness`,l,100]] as const).map(([n,at,max],i)=>`<label>${n}<input type="range" data-mix="${i}" min="0" max="${max}" value="${at}"></label>`).join('')}</div></div>`
  }
- if(q.id==='coat')return `<div class="edit">${[...new Set(Object.values(coats).map(c=>c.group))].map(g=>`<span class="tag">${g}</span><div class="list coats">${options.coat.filter(o=>o.group===g).map(o=>`<button data-act="fit-set-${o.id}" aria-pressed="${o.id===v}">${swatch(o.id)}${o.label}</button>`).join('')}</div>`).join('')}</div>`
- if(q.id==='skin')return `<div class="edit"><div class="dyes tones">${tones.map((c,i)=>`<button data-act="fit-set-${i}" style="background:${c}" aria-label="Skin ${i+1}" aria-pressed="${String(i)===v}"></button>`).join('')}</div></div>`
- return `<div class="edit list">${listOf(q.id)!.map(o=>`<button data-act="fit-set-${o.id}" aria-pressed="${o.id===v}">${o.label}${owns(owned,q.id,o.id)?'':`<small>${money(o.price!)}</small>`}</button>`).join('')}</div>`
+ if(q.id==='coat')return `<div class="edit">${[...new Set(Object.values(coats).map(c=>c.group))].map(g=>`<span class="tag">${say(g)}</span><div class="list coats">${options.coat.filter(o=>o.group===g).map(o=>`<button data-act="fit-set-${o.id}" aria-pressed="${o.id===v}">${swatch(o.id)}${say(o.label)}</button>`).join('')}</div>`).join('')}</div>`
+ if(q.id==='skin')return `<div class="edit"><div class="dyes tones">${tones.map((c,i)=>`<button data-act="fit-set-${i}" style="background:${c}" aria-label="${tr`Skin ${i+1}`}" aria-pressed="${String(i)===v}"></button>`).join('')}</div></div>`
+ return `<div class="edit list">${listOf(q.id)!.map(o=>`<button data-act="fit-set-${o.id}" aria-pressed="${o.id===v}">${say(o.label)}${owns(owned,q.id,o.id)?'':`<small>${money(o.price!)}</small>`}</button>`).join('')}</div>`
 }
 const tones=['#dcbba9','#cfab97','#c19b83','#ab8469','#94705a','#785a48','#5b4334']
 function shown(q:Field){
@@ -112,22 +113,22 @@ function shown(q:Field){
 }
 function body(){
  const {horse,rider}=look()
- if(tab===3)return `<div class="outfits">${turnouts.map((t,i)=>`<button data-act="fit-all-${i}" aria-pressed="${wears(i)}"><span>${[t.horse.pad,t.horse.binding,t.rider.jacket,t.rider.collar].map(c=>`<i style="background:${c}"></i>`).join('')}</span>${t.label}</button>`).join('')}</div>`
- return sections[tab][1].filter(q=>!q.when||q.when(horse,rider)).map(q=>`<div class="fit-row${open===q.id+q.of?' on':''}"><button data-act="fit-open-${q.id}-${q.of}" aria-expanded="${open===q.id+q.of}"><span>${q.label}</span>${shown(q)}</button>${open===q.id+q.of?editor(q):''}</div>`).join('')
+ if(tab===3)return `<div class="outfits">${turnouts.map((t,i)=>`<button data-act="fit-all-${i}" aria-pressed="${wears(i)}"><span>${[t.horse.pad,t.horse.binding,t.rider.jacket,t.rider.collar].map(c=>`<i style="background:${c}"></i>`).join('')}</span>${say(t.label)}</button>`).join('')}</div>`
+ return sections[tab][1].filter(q=>!q.when||q.when(horse,rider)).map(q=>`<div class="fit-row${open===q.id+q.of?' on':''}"><button data-act="fit-open-${q.id}-${q.of}" aria-expanded="${open===q.id+q.of}"><span>${say(q.label)}</span>${shown(q)}</button>${open===q.id+q.of?editor(q):''}</div>`).join('')
 }
 const wears=(i:number)=>{const {horse,rider}=look(),t=turnouts[i];return Object.entries(t.horse).every(([k,v])=>horse[k as keyof Horse]===v)&&Object.entries(t.rider).every(([k,v])=>rider[k as keyof Rider]===v)}
 function foot(){
  if(!trial)return ''
  const price=priceOf(trial.field.id,trial.value)
- return `<button class="primary" data-act="fit-buy" ${(host.disk().career?.cash??0)<price?'disabled':''}>Buy for ${money(price)}</button>${btn('fit-return','Put back','secondary')}`
+ return `<button class="primary" data-act="fit-buy" ${(host.disk().career?.cash??0)<price?'disabled':''}>${tr`Buy for ${money(price)}`}</button>${btn('fit-return',tr`Put back`,'secondary')}`
 }
 function render(){
  const focus=(document.activeElement as HTMLElement|null)?.dataset?.act,at=ui.querySelector('.fitting .body')?.scrollTop??0,{horse}=look()
- ui.innerHTML=`<div class="cover panel over fitting"><section class="sheet"><header><h2>${horse.name}</h2><div class="kicker">${coat(horse.coat).label}</div><span class="purse">Prize money <b>${money(host.disk().career?.cash??0)}</b></span></header>
- <div class="mounts" role="group" aria-label="Horse">${Array.from({length:limit},(_,i)=>`<button data-act="${limit===6?'mount':'horse'}${i}" aria-pressed="${i===mount}">${horseOf(wardrobe(),i).name}</button>`).join('')}</div>
- <p id="build">${builds[mount]}</p>
- <div class="tabs" role="group" aria-label="Part">${[...sections.map(s=>s[0]),'Turnouts'].map((n,i)=>btn('fit-tab-'+i,n,'tab'+(i===tab?' active':''))).join('')}</div>
- <div class="body click">${body()}</div><footer class="bar"><div class="actions">${foot()}</div><div class="legend"><span>${legend.more}</span><button class="crumb" data-act="back"><i>${legend.back}</i>Back</button></div></footer></section></div>`
+ ui.innerHTML=`<div class="cover panel over fitting"><section class="sheet"><header><h2>${horse.name}</h2><div class="kicker">${say(coat(horse.coat).label)}</div><span class="purse">${tr`Prize money`} <b>${money(host.disk().career?.cash??0)}</b></span></header>
+ <div class="mounts" role="group" aria-label="${tr`Horse`}">${Array.from({length:limit},(_,i)=>`<button data-act="${limit===6?'mount':'horse'}${i}" aria-pressed="${i===mount}">${horseOf(wardrobe(),i).name}</button>`).join('')}</div>
+ <p id="build">${say(builds[mount])}</p>
+ <div class="tabs" role="group" aria-label="${tr`Part`}">${[...sections.map(s=>s[0]),tr`Turnouts`].map((n,i)=>btn('fit-tab-'+i,n,'tab'+(i===tab?' active':''))).join('')}</div>
+ <div class="body click">${body()}</div><footer class="bar"><div class="actions">${foot()}</div><div class="legend"><span>${legend.more}</span><button class="crumb" data-act="back"><i>${legend.back}</i>${tr`Back`}</button></div></footer></section></div>`
  const box=ui.querySelector('.fitting .body')!;box.scrollTop=at
  if(focus)ui.querySelector<HTMLElement>(`[data-act="${focus}"]`)?.focus({preventScroll:true})
  const words=ui.querySelector<HTMLInputElement>('#fit-text'),q=current()

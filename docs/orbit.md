@@ -1,6 +1,6 @@
 # Eyelid and coat transition
 
-[Watch the eye during the Athens replay](../evidence/circuit/orbit.mp4) or [compare the two sides](../evidence/circuit/orbit.jpg). Earlier build on the left, revision on the right. The bay blinks in the upper row. The grey keeps its eye open during the same part of its run. The film shows ticks 119–147 at 15 fps, one eighth of simulation speed. The camera follows the head in isolation with the Cinematic rig and arena lights. These are diagnostic views on software WebGL 2.
+[Watch the eye during the Athens replay](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/orbit.mp4) or [compare the two sides](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/orbit.jpg). Earlier build on the left, revision on the right. The bay blinks in the upper row. The grey keeps its eye open during the same part of its run. The film shows ticks 119–147 at 15 fps, one eighth of simulation speed. The camera follows the head in isolation with the Cinematic rig and arena lights. These are diagnostic views on software WebGL 2.
 
 In the long competition upload at 54:58.1–55:00.3 the brow, cheek and bridle read together as the horse carries its head through successive strides. The detail of a lid is too small for direct measurement. The earlier game close-up showed a detached-looking eye with a hard edge and a dark round patch, especially on the grey.
 

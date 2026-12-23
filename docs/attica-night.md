@@ -2,7 +2,7 @@
 
 Choose Athens on the circuit, then select Floodlights. All eleven Athens layouts support the evening session on turf or sand. The selector disappears at other venues. Changing cities and returning keeps the choice within the menu. The session follows the ride into the jump-off and local replay archive. Existing day entries keep their original physics and route hashes.
 
-[Watch the approach to fence nine](../evidence/circuit/attica.mp4) on Attica Marathon. These are 21 in-engine follow-camera frames at six simulation ticks per frame, played at 20 fps. This is a sampled replay, recorded on software WebGL 2 with Cinematic actors and compact scenery. It cannot establish live frame rate.
+[Watch the approach to fence nine](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/attica.mp4) on Attica Marathon. These are 21 in-engine follow-camera frames at six simulation ticks per frame, played at 20 fps. This is a sampled replay, recorded on software WebGL 2 with Cinematic actors and compact scenery. It cannot establish live frame rate.
 
 ## What to look for
 

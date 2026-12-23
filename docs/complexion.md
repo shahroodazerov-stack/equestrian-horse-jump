@@ -1,6 +1,6 @@
 # Rider complexion · 0.10.160
 
-![Three riders before and after](../evidence/circuit/complexion.jpg)
+![Three riders before and after](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/complexion.jpg)
 
 Top row shows 0.10.159. Bottom row shows the same three riders in 0.10.160. Crops from 960 × 540 WebGL 2 diagnostic close-ups at rest make the change easy to inspect. The game uses the same materials during a round.
 

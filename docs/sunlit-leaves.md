@@ -1,6 +1,6 @@
 # Sunlight through individual blades
 
-[Landing at the first fence](../evidence/circuit/leaf-249/contact.mp4) · [Previous grass](../evidence/circuit/leaf-249/old.jpg) · [WebGL 2](../evidence/circuit/leaf-249/new.jpg) · [WebGPU](../evidence/circuit/leaf-249/gpu.jpg)
+[Landing at the first fence](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/leaf-249/contact.mp4) · [Previous grass](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/leaf-249/old.jpg) · [WebGL 2](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/leaf-249/new.jpg) · [WebGPU](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/leaf-249/gpu.jpg)
 
 The light through the tips now matches the [more distant field](sunlit-grass.md). The same view and sun directions give the same multiplier at 18 mm above the ground. Below that height the effect rolls off to zero at 1.5 mm. Pressing a blade down with a hoof therefore dims it. The thresholds are artistic choices for the cut height of this turf. Existing shadows and roof cover still control the light.
 

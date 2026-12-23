@@ -2,7 +2,7 @@
 
 In horse1.mp4 at 1:34:36–1:34:41 the glints along the dark crest change as the horse turns. The wider following shot in horse2.mp4 at 42–45 seconds shows how quickly those details merge at riding distance. The Rider camera here provides a closer inspection angle.
 
-[Jump under floodlights](../evidence/circuit/comb-283/landing.mp4) · [Daylight approach](../evidence/circuit/comb-283/day.jpg)
+[Jump under floodlights](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/comb-283/landing.mp4) · [Daylight approach](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/comb-283/day.jpg)
 
 Light now follows groups of fibres for the length of the loose mane. A shared 512 × 192 tangent normal texture varies more across the locks than along them. Wisps turn up over the crest, fade in closer to the part and fall back into the longer hair. The roots and button plaits stay in place.
 

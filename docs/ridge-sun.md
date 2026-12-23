@@ -6,11 +6,11 @@ These WebGL 2 views isolate the sky and three ranges. Compare each row at the sa
 
 | Venue | 0.10.225 | 0.10.226 |
 | --- | --- | --- |
-| Athens | ![Athens before](../evidence/circuit/ridge-226/0-old.jpg) | ![Athens after](../evidence/circuit/ridge-226/0-final.jpg) |
-| Monaco | ![Monaco before](../evidence/circuit/ridge-226/6-old.jpg) | ![Monaco after](../evidence/circuit/ridge-226/6-final.jpg) |
-| Calgary | ![Calgary before](../evidence/circuit/ridge-226/2-old.jpg) | ![Calgary after](../evidence/circuit/ridge-226/2-final.jpg) |
+| Athens | ![Athens before](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/ridge-226/0-old.jpg) | ![Athens after](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/ridge-226/0-final.jpg) |
+| Monaco | ![Monaco before](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/ridge-226/6-old.jpg) | ![Monaco after](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/ridge-226/6-final.jpg) |
+| Calgary | ![Calgary before](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/ridge-226/2-old.jpg) | ![Calgary after](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/ridge-226/2-final.jpg) |
 
-[View the Monaco approach](../evidence/circuit/ridge-226/approach.jpg) for the relative scale at riding height. Little of the range is visible over the stands from this angle. Review it from the open sides and on a longer pan. These hills remain static and the terrain is an artistic interpretation.
+[View the Monaco approach](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/ridge-226/approach.jpg) for the relative scale at riding height. Little of the range is visible over the stands from this angle. Review it from the open sides and on a longer pan. These hills remain static and the terrain is an artistic interpretation.
 
 ## Verification
 

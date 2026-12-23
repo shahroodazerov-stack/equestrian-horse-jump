@@ -4,13 +4,13 @@ The uploaded rides show outdoor competition. These halls are original designs. B
 
 ## Paris
 
-![Paris from the saddle before and after separating the glass](../evidence/circuit/glass-vault.jpg)
+![Paris from the saddle before and after separating the glass](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/glass-vault.jpg)
 
 These are two stages of this build, both with the concourse, over the same approach at tick 784. The upper image shows the problem with baking the glazing into the opaque building. Below, 40 tinted panes between each pair of ribs form 24 runs across the vault. They let the sky show through without writing depth over the clouds. The second capture also uses the new lighting.
 
 ## Geneva
 
-![Geneva from beside the combination before and after the hall changes](../evidence/circuit/palexpo.jpg)
+![Geneva from beside the combination before and after the hall changes](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/palexpo.jpg)
 
 Above is 0.10.44 and below is 0.10.46 at tick 800. The wall now extends to the roof. Hangers and cable trays support the lights. The grass wedge at left has become the face of the service corridor. The intervening physics update also affects the hind legs later in the effort.
 

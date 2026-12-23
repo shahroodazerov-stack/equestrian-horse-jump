@@ -1,14 +1,14 @@
 # Limestone at the water jump · 0.10.239
 
-In horse1.mp4 at 1:29:24.55–1:29:26.05 the bay clears the pool and the camera holds on both banks. There are dark joints between pale faces, a shaded band near the ground and short plants in the gaps. From behind the rider in horse2.mp4 at 00:36.3–00:38.3 the white edges and red flag still stand out. Use the [approach view](../evidence/circuit/stone-239/approach.jpg) to check the markers.
+In horse1.mp4 at 1:29:24.55–1:29:26.05 the bay clears the pool and the camera holds on both banks. There are dark joints between pale faces, a shaded band near the ground and short plants in the gaps. From behind the rider in horse2.mp4 at 00:36.3–00:38.3 the white edges and red flag still stand out. Use the [approach view](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/stone-239/approach.jpg) to check the markers.
 
-![Previous banks at tick 1692](../evidence/circuit/stone-239/before.jpg)
-![Updated banks on WebGL 2](../evidence/circuit/stone-239/after.jpg)
-![Updated banks on WebGPU](../evidence/circuit/stone-239/gpu.jpg)
+![Previous banks at tick 1692](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/stone-239/before.jpg)
+![Updated banks on WebGL 2](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/stone-239/after.jpg)
+![Updated banks on WebGPU](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/stone-239/gpu.jpg)
 
 A small, tileable texture modulates the limestone. Each broken face uses its widest projection so upright rocks retain the same grain as the tops. Full detail also uses that texture for surface relief. A cooler, darker lower ring breaks the line between the pale crowns and the grass. Tufts between the rows share the bank mesh and remain below the flags. The palms retain their previous random sequence and wind response.
 
-[Inspect a bank up close](../evidence/circuit/stone-239/bank.jpg)
+[Inspect a bank up close](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/stone-239/bank.jpg)
 
 ## Reproduce the review
 

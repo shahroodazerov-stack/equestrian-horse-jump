@@ -1,6 +1,6 @@
 # Athens results board · 0.10.161
 
-![Athens timing end in day and night conditions](../evidence/circuit/matrix.jpg)
+![Athens timing end in day and night conditions](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/matrix.jpg)
 
 The live competition at 1:23:09–1:23:11 in horse1.mp4 shows a high dark matrix on a blue base. The approach at 00:55.4–00:58.4 in horse2.mp4 keeps a similar shape in view behind the combination. The in-game screen uses original typography and the current ride data. The 16.45 m width is unchanged. The lit area is now 8.01 m high, up from 5.61 m. These are game dimensions estimated by eye.
 

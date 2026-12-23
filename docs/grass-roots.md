@@ -1,6 +1,6 @@
 # Grass at hoof height
 
-[Before](../evidence/circuit/leaf-249/new.jpg) · [After](../evidence/circuit/roots-250/after.jpg) · [Landing](../evidence/circuit/roots-250/contact.mp4)
+[Before](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/leaf-249/new.jpg) · [After](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/roots-250/after.jpg) · [Landing](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/roots-250/contact.mp4)
 
 The low camera at tick 748 of the schooling round revealed open patches between clumps. The most visible holes were near the lower edge of the image in the horse shadow. Each one-metre patch now starts a two-dimensional low-discrepancy sequence at a different phase. A small random offset breaks up rows. Wider spacing bands draw shorter prefixes of the same sequence. Clumps stay attached to their original roots as the horse approaches, presses the grass down and moves away. The nominal density, blade mesh, pressure response and wear signals are unchanged.
 

@@ -1,6 +1,6 @@
 # Sand under load · 0.10.52
 
-[Watch the old landing above the new one](../evidence/circuit/kick.mp4). The same Paris Challenge ride appears twice, ticks 904–964, at one third speed. Each frame advances four simulation ticks. These are 672 × 222 crops of the compact scenery view with the Cinematic horse on software WebGL 2. To recover the previous six grains per contact for the upper clip, the capture advances the last three seconds of the replay with the live step callback. The lower clip rebuilds the effect directly from the contact history.
+[Watch the old landing above the new one](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/kick.mp4). The same Paris Challenge ride appears twice, ticks 904–964, at one third speed. Each frame advances four simulation ticks. These are 672 × 222 crops of the compact scenery view with the Cinematic horse on software WebGL 2. To recover the previous six grains per contact for the upper clip, the capture advances the last three seconds of the replay with the live step callback. The lower clip rebuilds the effect directly from the contact history.
 
 ## What changed
 

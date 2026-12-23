@@ -1,6 +1,6 @@
 # Where the neck meets the shoulder
 
-[Play the two jumps together](../evidence/circuit/brachial.mp4) · [See the shoulder from both sides](../evidence/circuit/brachial.jpg)
+[Play the two jumps together](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/brachial.mp4) · [See the shoulder from both sides](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/brachial.jpg)
 
 The left side of the movie shows 0.10.167. Watch the dark line between the muscles below the rein as the horse rounds its back on the right. Compare how the shoulder rolls above the folding foreleg. Both views use the same Schooling replay at ticks 580 through 760. The three rows of stills show the old version, the new version and the reverse angle on WebGPU.
 

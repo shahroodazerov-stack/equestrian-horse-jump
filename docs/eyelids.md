@@ -1,6 +1,6 @@
 # The rider's eyes through landing · 0.10.321
 
-[Matched WebGL2 crops](../evidence/circuit/eyelids-321/lids.mp4) · [WebGPU close camera](../evidence/circuit/eyelids-321/gpu.mp4)
+[Matched WebGL2 crops](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/eyelids-321/lids.mp4) · [WebGPU close camera](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/eyelids-321/gpu.mp4)
 
 Watch the lower edge of the iris as Marcus passes the first Schooling fence. The left crop uses 0.10.320 and the right uses 0.10.321. The WebGPU clip shows the full frame with the latest expression. Both follow the Cinematic rider through ticks 711–781 in steps of seven, played at half speed. The horse touches down at 723.
 

@@ -2,7 +2,7 @@
 
 The wide view of the grey landing in horse1.mp4 at 5778.3–5781.8 s shows olive grass. The former full-detail ground had a cool cast and the fallback looked darker. Separate base colours for the scanned and compact beds bring them closer together. Grass blades and loose cuttings inherit the same palette as the bed. Athens daylight, sand, other venues and the previous traffic patterns stay unchanged.
 
-[WebGL2 compact scenery](../evidence/circuit/olive-300/side.mp4) and [WebGPU full scenery](../evidence/circuit/olive-300/gpu.mp4) follow the same Cinematic horse in Athens Challenge. Previous on the left and current on the right, half speed, 14 frames from tick 2028 to 2184.
+[WebGL2 compact scenery](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/olive-300/side.mp4) and [WebGPU full scenery](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/olive-300/gpu.mp4) follow the same Cinematic horse in Athens Challenge. Previous on the left and current on the right, half speed, 14 frames from tick 2028 to 2184.
 
 ## Colour check
 

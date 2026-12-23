@@ -1,6 +1,6 @@
 # Tracking the stands · 0.10.266
 
-[Compact screen at the feed cadence](../evidence/circuit/stand-266/chase.mp4) · [Previous and current WebGPU feeds](../evidence/circuit/stand-266/arena.mp4)
+[Compact screen at the feed cadence](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/stand-266/chase.mp4) · [Previous and current WebGPU feeds](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/stand-266/arena.mp4)
 
 In horse1.mp4 at 5529.55–5538.55 and 5554.55–5556.55 seconds the rider stays near the centre while the seats and the aisle sweep past behind her. The turn in horse2.mp4 at 61.4–64.4 shows how much the white rails, blue panels and changes of seating section contribute to that motion.
 

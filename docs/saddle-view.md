@@ -1,6 +1,6 @@
 # Over the ears · 0.10.171
 
-[Ride the first fence and a right turn](../evidence/circuit/saddle-view.mp4) · [Compare the cameras](../evidence/circuit/saddle-view.jpg)
+[Ride the first fence and a right turn](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/saddle-view.mp4) · [Compare the cameras](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/saddle-view.jpg)
 
 The rider straightens after the fence and looks into the bend before the horse changes direction. Watch the distance between the ears and the next fence. The view takes a fraction of the rider’s forward fold, rise and sideways movement. Steering and the direction of the rider’s head guide the view into the next turn. The horizon stays level and the vertical field of view stays at 68°. Reduced motion keeps the previous camera path.
 

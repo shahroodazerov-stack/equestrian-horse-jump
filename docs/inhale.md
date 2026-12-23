@@ -1,6 +1,6 @@
 # Rib movement on WebGPU · 0.10.120
 
-[Compare the breathing extremes](../evidence/circuit/inhale.jpg). From the top, Performance, regular and Cinematic. Look at the line of the belly just behind the girth. The inspection camera exaggerates its size on screen. The movement is deliberately small.
+[Compare the breathing extremes](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/inhale.jpg). From the top, Performance, regular and Cinematic. Look at the line of the belly just behind the girth. The inspection camera exaggerates its size on screen. The movement is deliberately small.
 
 The WebGL coat has a breathing displacement in its vertex shader. WebGPU skipped it, although the corrective joints of the Cinematic body already moved the flanks. The WebGPU version now includes the same expansion as a relative shape on the skin and each outer hair, with a corresponding surface normal adjustment. The rig applies it before skinning, using the breath signal already shared with the nostrils and sound. It does not change the number of joints.
 

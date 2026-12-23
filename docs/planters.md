@@ -1,6 +1,6 @@
 # Entrance and fence flowers · 0.10.110
 
-[Compare the Athens gate and a plain wing](../evidence/circuit/planters.jpg). The first row shows 0.10.109. In the second row look at the lip of the pot, the mass of the flowers and the footing below the pot on the right.
+[Compare the Athens gate and a plain wing](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/planters.jpg). The first row shows 0.10.109. In the second row look at the lip of the pot, the mass of the flowers and the footing below the pot on the right.
 
 The same pot used to be a few straight rods and flat cylinders in the collecting gate, dressage and beside the simpler jumping fences. Each now has a tapered foot, a rolled clay rim, soil, folded leaves, slender stems and clusters of tiny cups in four colours. The plants share a draw with their surroundings. The arena's wear map receives each actual base position after the wing rotates so the contact stays in place beyond the live shadow camera. This contact treatment only applies to jumping rings. The surrounding low border beds are separate and their repetitive petals are still conspicuous.
 

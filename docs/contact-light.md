@@ -1,8 +1,8 @@
 # Light at the point of contact · 0.10.25
 
-[Full trackside frame](../evidence/circuit/contact-track.jpg)
+[Full trackside frame](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/contact-track.jpg)
 
-![Trackside, landing and portrait before on the left and after on the right](../evidence/circuit/contact-pairs.jpg)
+![Trackside, landing and portrait before on the left and after on the right](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/contact-pairs.jpg)
 
 Look under the thigh, under the edge of the saddle cloth and between the folded forelegs. These are matched crops of the same Athens round. The left column shows 0.10.24. The right shows 0.10.25. The new render target also changes the way the browser resolves antialiased edges, particularly on distant rails and individual blades of grass.
 

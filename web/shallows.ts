@@ -33,7 +33,7 @@ export const wakeShader=`
    if(r>1.9*t+.7)continue;
    // A short train of waves behind the leading ring.
    float o=r-.09-1.05*t,behind=o<0.?exp(-7.*o*o):exp(-60.*o*o);
-   sum.xy+=d/r*(sin(27.*o)*behind*fade*fade*h.w*.40/(1.+1.1*r));
+   sum.xy+=d/r*(sin(27.*o)*behind*fade*sqrt(fade)*h.w*.58/(1.+.9*r));
    sum.z+=h.w*fade*fade*fade*exp(-r*r/(.012+.10*t))*smoothstep(0.,.05,t);
   }
   return sum;

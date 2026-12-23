@@ -1,6 +1,6 @@
 # Head carriage through a turn · 0.10.316
 
-[WebGL 2 comparison](../evidence/circuit/corner-316/side.mp4) · [WebGPU comparison](../evidence/circuit/corner-316/gpu.mp4)
+[WebGL 2 comparison](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/corner-316/side.mp4) · [WebGPU comparison](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/corner-316/gpu.mp4)
 
 Watch the top of the head behind the ears as the near foreleg reaches. In horse1.mp4 at 5817–5820 s the grey comes around from the coin fence and carries the head high even when the stride comes down. At 5837–5841 s the horse turns from the white rails towards the last spread. In the rear view at 31–34 s in horse2.mp4, the ears come out to one side of the rider and the shoulders stay fairly level. These are visual cues. The numbers below come from the game.
 

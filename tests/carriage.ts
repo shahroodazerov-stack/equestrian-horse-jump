@@ -19,11 +19,12 @@ for(const [mount] of mounts.entries()){
   assert.deepEqual(get(phase,-1,0),zero)
   assert.deepEqual(carriageOffset(mount,phase,0,1,0,.7,-1,Infinity),zero)
   if(!mount)assert.deepEqual(a,zero)
-  stride.push(.19*Math.cos(phase-1.15)+a.nod)
+  // The neck of a horse at the canter turns by 12 degrees, give or take 4 (docs/gaits.md).
+  stride.push(.07*Math.cos(phase+.754)+a.nod)
  }
  bends.add(get(1).yaw)
  const range=Math.max(...stride)-Math.min(...stride)
- assert.ok(range>.29&&range<.49)
+ assert.ok(range>.1&&range<.2)
  signatures.add(range.toFixed(2))
 }
 assert.equal(signatures.size,mounts.length)

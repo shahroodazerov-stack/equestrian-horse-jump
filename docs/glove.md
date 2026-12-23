@@ -1,8 +1,8 @@
 # The rider’s hands · 0.10.50
 
-[Watch the right hand transfer the reins and open for the salute](../evidence/circuit/glove.mp4). The replay advances four simulation ticks per frame, from 1705 through 1805. Playback is at half speed. The camera follows the glove, so the background moves past it. These are isolated diagnostic views of the actual rig on software WebGL 2. The competition footage shows changes of contact at 1:24:46–1:24:48.5. Neither upload resolves seams or finger shapes.
+[Watch the right hand transfer the reins and open for the salute](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/glove.mp4). The replay advances four simulation ticks per frame, from 1705 through 1805. Playback is at half speed. The camera follows the glove, so the background moves past it. These are isolated diagnostic views of the actual rig on software WebGL 2. The competition footage shows changes of contact at 1:24:46–1:24:48.5. Neither upload resolves seams or finger shapes.
 
-![Previous gloves at left and the new fit at right](../evidence/circuit/glove.jpg)
+![Previous gloves at left and the new fit at right](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/glove.jpg)
 
 The first two pairs show the schooling round. The third shows the white glove at the dressage salute. The palm now broadens over the knuckles and narrows inside a lined cuff. Seams follow the surface of the leather. Each finger still uses its original three segment lengths. The glove wraps around each bend in a circular arc tangent to both adjacent segments. On the inside of a tight grip, local thickness is limited to avoid folding the leather through itself.
 

@@ -7,7 +7,7 @@ import type {Course} from '../content/courses'
 import {riverOf,trailOf} from '../content/country'
 import {biomes,type Biome} from './wild-lands'
 import {relief,survey,smooth,hills,noise,step,type Relief} from './wild-relief'
-import {groundMaterial,groundTiles,loadWildGround,wildSheets,noiseShader} from './wild-ground'
+import {groundMaterial,groundTiles,loadWildGround,noiseShader} from './wild-ground'
 import {wildWater} from './wild-water'
 import {forest,loadTrees,plantRegion} from './forest'
 import {undergrowth,loadWilds} from './flora'
@@ -27,6 +27,7 @@ import {resting} from './flush'
 import {kickUp} from './kick-up'
 import {dressFences} from './fence-dress'
 import {sunbeams} from './sunbeams'
+import {stones} from './nature/stones'
 import type {Impression} from './footing'
 import {settle,onRow,type Field} from './wild-homes'
 
@@ -152,44 +153,6 @@ function ground(sc:T.Scene,r:Relief,wood:(x:number,v:number)=>number,fields:read
   }}
 }
 
-// Boulders by the water and in the hills, with moss on their backs.
-function boulders(root:T.Object3D,r:Relief,keep:readonly Spot[],low:boolean){
- const sheets=wildSheets()!,{b,c}=r,{f,r:river,l}=riverOf(c)!,q=rand(l.seed*4421),lists:T.Matrix4[][]=[[],[],[],[]]
- const put=(x:number,v:number,s:number,sink:number)=>{lists[Math.floor(q()*4)].push(new T.Matrix4().compose(V(x,r.height(x,v)-sink*s,-v),new T.Quaternion().setFromEuler(new T.Euler((q()-.5)*.5,q()*6.283,(q()-.5)*.5)),V(s*(1+.6*q()),s*(.55+.35*q()),s*(.8+.5*q()))))}
- if(!l.strand)for(let s=-560;s<560;s+=2.6/b.stones){
-  const side=q()<.5?-1:1,bed=q()<.34*b.water.rush+.06,w=river.wide(s),[x,v]=f.at(s,river.centre(s)+side*(bed?w*(.2+.75*q()):w+(-1.5+6*q()*q())));if(r.near(x,v)<8)continue
-  put(x,v,(bed?.5+1.0*q():.28+1.15*q()*q()),bed?.05:.22)
- }
- const wall=wallOf(r);if(wall)for(let i=0;i<150;i++){const t=(q()-.5)*110,e=Math.abs(t),[x,v]=wall.at(t,3+(e<wall.W?2+5*q():7*q()*q()));if(e<wall.W&&q()<.6)continue;put(x,v,.5+1.9*q()*q(),.3)}
- const N=Math.round(900*b.stones*(b.hills.crag+.12));for(let i=0;i<N;i++){const k=c.route[Math.floor(q()*c.route.length)],a=q()*6.283,d=9+130*q()*q(),x=k[0]+Math.cos(a)*d,v=k[1]+Math.sin(a)*d;if(r.near(x,v)<8.5||l.strand||keep.some(o=>Math.hypot(o.x-x,o.v-v)<o.r))continue;put(x,v,.25+1.35*q()**3,.25)}
- const mat=new T.MeshStandardMaterial({roughness:.9})
- mat.onBeforeCompile=s=>{
-  Object.assign(s.uniforms,{sheet:{value:sheets[0]},slopes:{value:sheets[1]}})
-  s.vertexShader='varying vec3 at3,up3;varying float own;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n{vec4 w=vec4(transformed,1.);vec3 n=normal;\n#ifdef USE_INSTANCING\nw=instanceMatrix*w;n=mat3(instanceMatrix)*n;own=fract(instanceMatrix[3].x*.37+instanceMatrix[3].z*.71);\n#endif\nat3=(modelMatrix*w).xyz;up3=mat3(modelMatrix)*n;}')
-  s.fragmentShader=`varying vec3 at3,up3;varying float own;uniform highp sampler2DArray sheet,slopes;${noiseShader}
-  vec2 bump_;float crev;
-`+s.fragmentShader.replace('#include <map_fragment>',`{
-   vec3 N=normalize(up3),w=pow(abs(N),vec3(4.));w/=w.x+w.y+w.z;float k=.55,L=${b.rock===7?'10.':b.rock.toFixed(1)};
-   vec4 a=texture(sheet,vec3(at3.zy*k,L))*w.x+texture(sheet,vec3(at3.xz*k,L))*w.y+texture(sheet,vec3(at3.xy*k,L))*w.z;vec3 n=texture(slopes,vec3(at3.zy*k,L)).xyz*w.x+texture(slopes,vec3(at3.xz*k,L)).xyz*w.y+texture(slopes,vec3(at3.xy*k,L)).xyz*w.z;
-   float m=smoothstep(.45,.85,N.y+.5*(noise(at3.xz*2.3)-.5)+.25*(noise(at3.xz*9.)-.5));vec3 moss=texture(sheet,vec3(at3.xz*.8,9.)).rgb*vec3(.34,.46,.20);
-   ${b.rock===10?'a.rgb*=vec3(.30,.285,.26)/vec3(.524,.364,.246);':''}diffuseColor.rgb=mix(a.rgb*(.75+.5*own),moss,m*${c.land==='lavender'?'.12':'.62'});bump_=n.xy*2.-1.;crev=n.z;}`)
-   .replace('#include <normal_fragment_maps>','{vec3 t_=normalize(cross(up3,vec3(.3,1.,.2))),b_=cross(normalize(up3),t_);normal=normalize(normal+mat3(viewMatrix)*(t_*bump_.x+b_*bump_.y)*.8);}')
-   .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.specularColor*=.55;')
-   .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=crev;reflectedLight.indirectSpecular*=crev*.5;')
- }
- mat.customProgramCacheKey=()=>'wild-stone'+b.rock+(c.land==='lavender')
- lists.forEach((m,i)=>{
-  if(!m.length)return
-  const g=new T.IcosahedronGeometry(1,low?3:5),p=g.getAttribute('position')
-  for(let j=0;j<p.count;j++){const x=p.getX(j),y=p.getY(j),z=p.getZ(j),o=i*13.7;let k=.72+.62*hills(x*1.1+o,y*1.1+z*.8+o)+.20*Math.abs(noise(x*2.7+z+o,y*2.7-z)-.5)
-   // Flat faces where the frost split it.
-   for(const [a,e,h,d] of [[.8,.3,.5,.74],[-.6,.5,.6,.78],[.1,-.3,-.95,.8],[-.5,.75,-.4,.72]]){const u=(x*a+y*e+z*h)*k;if(u>d)k*=1-(u-d)/u*.8}
-   p.setXYZ(j,x*k,y*k,z*k)}
-  g.deleteAttribute('uv');g.computeVertexNormals()
-  const o=new T.InstancedMesh(g,mat,m.length);m.forEach((k,j)=>o.setMatrixAt(j,k));o.name='Boulders '+i;o.castShadow=o.receiveShadow=true;o.frustumCulled=false;root.add(o)
- })
-}
-
 // Leaves, petals, seeds or fine rain in the air around the lens.
 function adrift(root:T.Object3D,b:Biome,sun:T.Vector3,key:T.Vector3,fill:number,clock:T.IUniform,low:boolean){
  if(!b.drift)return
@@ -233,7 +196,7 @@ export function wildLand(sc:T.Scene,c:Course,low:boolean){
  // People first, then the woods around them.
  const homes=settle(root,r,sun,low),meadows=pastures(r,homes.keep),plan=woods(r,homes.keep,homes.trees,low),{map,wood}=survey(r,[...plan.map(p=>({x:p.x,z:p.z,w:p.w,h:p.h})),...homes.solid],sun)
  const tiles=groundTiles(root,r,groundMaterial(r,sun,focus,clock,low),low);tiles(c.spawn[0],-c.spawn[1])
- dressFences(root,r,low);boulders(root,r,homes.keep,low);rockWall(root,r,low);const photo=b.falls?.peaks?skyPlate(c,sun):undefined,range=photo&&peaks(root,r,photo,rig,sun,low);root.userData.homes=homes.homes;root.userData.herds=meadows
+ dressFences(root,r,low);stones(root,r,homes.keep,sun,key,rig.sky,clock,low);rockWall(root,r,low);const photo=b.falls?.peaks?skyPlate(c,sun):undefined,range=photo&&peaks(root,r,photo,rig,sun,low);root.userData.homes=homes.homes;root.userData.herds=meadows
  const wave=forest(root as unknown as T.Scene,plan,'wild-'+c.land,false,{name:'Trees'}),plants=ground(sc,r,wood,homes.fields,low)
  const cells=new T.Vector2(r.nx,r.nz),blades=b.blade.cover>0?(sunny:T.Vector3)=>wildMeadow(sc,map,r.ground,r.box,cells,b.blade,[],low,sunny):undefined
  let tick=0

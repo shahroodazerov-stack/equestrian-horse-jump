@@ -1,6 +1,6 @@
 # The hind leg at full tuck
 
-[Watch the Athens takeoff](../evidence/circuit/stifle.mp4) · [Measurements per ride](../evidence/circuit/stifle.json)
+[Watch the Athens takeoff](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/stifle.mp4) · [Measurements per ride](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/stifle.json)
 
 Watch the line where the near hind leg meets the belly. The left side disables the new correction and the right side enables it. The leg draws less of the flank into a tight crease. The thigh still balloons underneath during deep flexion and there are small slits at the fold. Next, review the silhouette of the rear quarters with an equine sculptor and check how the belly slides over the inner thigh.
 

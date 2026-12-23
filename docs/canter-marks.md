@@ -6,7 +6,7 @@ Fourteen earlier rounds leave four impressions per stride on separate drifting l
 
 ## Moving comparison
 
-[WebGL2](../evidence/circuit/canter-337/ridegl.mp4) and [WebGPU](../evidence/circuit/canter-337/ridegpu.mp4) show 0.10.336 left and 0.10.337 right. Follow Selene through the second floodlit Athens Schooling bend on sand. Performance, contact replay ticks 3952–4108 by 12, 720 × 405 with the last row trimmed, SwiftShader. These are sampled at simulation speed, 10 fps, with no HUD. They do not measure live frame rate.
+[WebGL2](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/canter-337/ridegl.mp4) and [WebGPU](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/canter-337/ridegpu.mp4) show 0.10.336 left and 0.10.337 right. Follow Selene through the second floodlit Athens Schooling bend on sand. Performance, contact replay ticks 3952–4108 by 12, 720 × 405 with the last row trimmed, SwiftShader. These are sampled at simulation speed, 10 fps, with no HUD. They do not measure live frame rate.
 
 Look below and to the left of the horse. The darker patches separate into small scores as they pass under the camera. The effect is subtle at this scale. Before encoding, approximately 7.9% of pixels changed on each path. Their mean weighted RGB brightness fell from 128.3 to 124.0 on GL and 128.9 to 124.6 on GPU. Draw and triangle counts matched the baseline at every tick.
 
