@@ -18,7 +18,23 @@ import {eventKey,reduceSheet} from './judging'
 // with the ride, so a replay does not ask how the horse is today.
 export type Day={version?:number,mount?:Mount,ground?:Ground}
 export type Snapshot={plant:Plant,travel:number,advance:number,state:Uint8Array,move:number,judge?:object,prepared:number,lean:[number,number,number],sight:Sight}
+// Takes a finished ride up again at one moment and hands over the reins. The
+// horse, the ground and everything before are the same. What comes after is
+// practice: `from` says so, and it counts for no record.
+export function again(wasm:WebAssembly.Module,ride:Ride,tick:number){
+ const {c,horse,help,version,mount,ground}=ride,run=new Run(wasm,c,horse,help,ride.fatigue,ride.start,undefined,{version,mount,ground})
+ let k=0,input=empty()
+ run.follow=false
+ if(ride.wide)run.rec.wide=true
+ while(run.s[0]<tick&&!run.finished){
+  if(ride.steps[k]?.tick===run.s[0]+1)input=ride.steps[k++].input
+  run.step([...input] as Controls)
+ }
+ run.rec.follow=run.follow=ride.follow;run.from=run.s[0]
+ return run
+}
 export class Run{
+ from=0
  line?:[number,number][];sim:Sim|Core;judge?:Judge;rec:Ride;j=0;snaps:Snapshot[]=[];cursor=0;active:Controls=empty();replaying=false;follow=false;readonly version:number;attempt=0
  constructor(wasm:WebAssembly.Module,public course:Course,horse:number,help:number,fatigue=0,start=0,ride?:Ride,day:Day={}){
   this.version=ride?.version??day.version??ratedVersion
