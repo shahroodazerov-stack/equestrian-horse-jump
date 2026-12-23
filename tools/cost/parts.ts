@@ -15,7 +15,7 @@ const files=new Map<string,Part>([
 const folders:[RegExp,Part][]=[
  [/^web\/venue\/(ground|soil)/,'ground'],[/^web\/venue\/(heaven|illumination|light|shade)/,'sky'],[/^web\/venue\//,'arena'],
  [/^web\/(riders?|people|crowd)\/.*(crowd|public|people|spectator|audience|stand|official|steward|press)/,'crowd'],[/^web\/crowd\//,'crowd'],[/^web\/(horse|riders?)\//,'pair'],
- [/^web\/arenas?\//,'arena'],[/^web\/(countryside|country|plants|wild)\//,'ground'],[/^web\/(light|riding|show|sound)\//,'sky']
+ [/^web\/arenas?\//,'arena'],[/^web\/(nature|countryside|country|plants|wild)\//,'ground'],[/^web\/(light|riding|show|sound)\//,'sky']
 ]
 // These only build what another file asked them for.
 const helpers=/^web\/(mesh|batches|cells|lite|scene|view\/\w+|venue\/(kit|parts)|surface-view|strips)\.ts$/

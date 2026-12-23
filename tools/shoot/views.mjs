@@ -13,6 +13,8 @@ export function parse(v){
   if(q==='night')o.night=true
   else if(q==='evening')o.evening=true
   else if(q==='title')o.title=true
+  else if(q==='round')o.round=true
+  else if(q==='calm')o.calm=true
   else if(q.startsWith('weather='))o.weather=list(q).map(Number)
   else if(q.startsWith('m'))o.mount=Number(q.slice(1))
   else if(q.startsWith('eye='))o.eye={v:list(q).map(Number)}

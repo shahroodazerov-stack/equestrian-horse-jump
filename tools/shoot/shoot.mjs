@@ -33,6 +33,8 @@
 //   eye=ahead,up,side,ahead,up,side,fov   free camera around the horse, from and to
 //   world=x,y,z,x,y,z,fov                 fixed camera, from and to
 //   gate=n,ahead,up,side,fov              look at jump n
+//   round    the whole schooling round of 5768 ticks. Without it the ride ends six metres after jump 1
+//   calm     with reduced motion
 //   ring=n   the nth championship course  title  the picture of the home screen
 //   done=n   the crowd n seconds after a clear round
 //   home=n,far,side,fov   herd=n,far,angle,fov   flock=n,seconds,...   houses and animals of a landscape
