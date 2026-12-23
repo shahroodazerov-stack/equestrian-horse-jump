@@ -355,3 +355,23 @@ tr.me .move{color:inherit}
  .book{padding:1rem 1rem 1.2rem 1.1rem;background:#f7f0dc}
  .book li>span{position:static;display:block;text-align:left;width:auto;font-weight:600}
 }
+.rates td:last-child{text-align:right;font-weight:640}
+.ranked .rated .overall b{font-size:3.2rem}
+.ranked .rated dt small{display:none}
+.shift{display:flex;align-items:baseline;gap:.6rem;margin:.6rem 0 .1rem;font:600 1.3rem/1.2 var(--serif);color:var(--white)}
+.shift b{font-weight:600}.shift i{font:430 1rem/1 'Archivo Variable',Arial,sans-serif;color:var(--soft)}
+/* The strength of the others. */
+.strength{margin-bottom:.8rem;max-width:34rem}
+.strength .line{display:flex;align-items:baseline;gap:.7rem;margin:0}
+.strength output{font:600 2.7rem/1 var(--serif);letter-spacing:-.03em;min-width:1.9em;color:var(--white);font-variant-numeric:tabular-nums}
+.strength .line b{font:560 1.35rem/1.2 var(--serif);color:var(--white)}
+.strength input[type=range]{display:block;width:100%}
+.strength .rungs{position:relative;height:1.3rem;margin:0 .21rem;font-size:.86em;color:var(--soft)}
+.strength .rungs i{position:absolute;transform:translateX(-50%);font-style:normal}
+.strength .rungs i:before{content:'';position:absolute;left:50%;top:-.42rem;width:1px;height:.34rem;background:currentColor}
+.strength .rungs .real{font-weight:650;color:var(--white)}
+.strength .rungs i:last-child{transform:translateX(-86%)}.strength .rungs i:last-child:before{left:86%}
+.strength .about{margin:.35rem 0 .2rem;font:480 1.1rem/1.4 var(--serif);color:var(--white)}
+.advised{border-left:2px solid var(--gold,#d3ae62);padding-left:1rem;margin:0 0 1rem}
+.advised p{margin:0 0 .3rem}
+@media (max-height:800px) and (min-width:900px){.found .heads .pic{aspect-ratio:2.1}.found .strength output{font-size:2.1rem}.found .tag{margin-top:.6rem}}
