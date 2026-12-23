@@ -96,6 +96,8 @@ tr.won td{color:var(--gold)}
 .mates{white-space:normal!important;color:var(--soft);font-size:.92em}
 tr.me .mates{color:var(--ink)}
 .career .stall+.inline{margin-top:1rem}
+.career [role=group]+p{margin-top:.8em}
+.career p .fl{margin:0 .4em 0 .15em}
 .noteline{font-weight:620;color:var(--gold);margin-bottom:.4em}
 .ranks tr[data-cut] td{border-top:2px solid var(--white)}
 .move{color:var(--soft)}

@@ -2,9 +2,12 @@
 
 This is the working list for a release on Steam. The shell in `desktop/` is
 written and its parts that do not need Electron are tested
-(`tests/desktop.ts`). **The packaged program has not been run yet.** The
-machine it was written on could not fetch the Electron binary. Everything
-under "To do" is open until someone has done it on real hardware.
+(`tests/desktop.ts`). The Linux package has been built with Electron 45.8.2 and
+started under a virtual screen with a software renderer: the pages open, a new
+career is saved to disk, it is still there after a restart, the first lesson
+runs to its result page, and Quit ends the program. **It has not been tried on
+real hardware or on Windows.** Everything under "To do" is open until someone
+has done it there.
 
 ## What the shell does
 
@@ -51,7 +54,11 @@ covered by the Steamworks agreement of the publisher.
 4. **Steam pages**: app, depots for Windows and Linux, launch options
    (`The Last Stride.exe`, `the-last-stride`), achievements, cloud, pictures.
 5. **Rights.** Close every line in "Licences and names" below.
-6. **Overlay.** Check that Shift+Tab draws over the game. The shell sets the
+6. **Slow graphics cards.** Chromium restarts its graphics process when one step
+   takes too long, and the game then shows "Display interrupted" with a button
+   to start again. With the software renderer this happened on the first page.
+   Watch for it on the slowest machine that is to be supported.
+7. **Overlay.** Check that Shift+Tab draws over the game. The shell sets the
    two switches the library asks for. If frames drop with them, leave them out
    and lose the overlay only.
 
@@ -64,7 +71,7 @@ Leave the store fields empty until step 2 is done. What is known today:
 - A graphics card with WebGL 2 in hardware. A software renderer works and is
   too slow to play.
 - Disk space: print it with `npm run build -- --stage` and add about 300 MB
-  for the shell. Measure the finished folder.
+  for the shell. The unpacked Linux folder of December 2026 took about 420 MB.
 
 ### Controllers
 
@@ -103,9 +110,14 @@ The names in Steamworks are those of `web/awards.ts` in capitals.
 | PERFECT | Every distance | Clear a round of ten jumps or more with no early aid |
 | EXPERT | No marks | Clear a Grand Prix with Expert aids |
 | NIGHT | Under lights | Clear a round at night |
-| FIELD | Inside the time | Finish the cross-country clear and inside 9:46 |
+| FIELD | Inside the time | Finish the course in Attica or one of the eight landscapes clear and inside the time |
 | DRESSAGE | Seventy | Score 70 % in a dressage test |
 | PODIUM | Championship | Finish a championship in the first three |
+
+Rounds of the career count like single rides: a won Grand Prix or final, both
+rounds of a Grand Prix clear, a place on the podium of the championship, and
+every arena of the ten venues (`feats` and `arenasOf` in `web/career.ts`). The
+results page names a new achievement on every platform.
 
 Each needs a picture of 256 × 256 and a grey one.
 
@@ -113,8 +125,8 @@ Each needs a picture of 256 × 256 and a grey one.
 
 **Short description** (300 characters at most):
 
-> Ride show jumping at 32 venues, dressage under the judges and 35 fences of
-> cross-country. Every stride is simulated: find the canter, meet the fence on
+> Ride show jumping at 32 venues, dressage under the judges and cross-country
+> through eight landscapes. Every stride is simulated: find the canter, meet the fence on
 > the right distance, and ask on the last stride.
 
 **About this game:**
@@ -130,8 +142,11 @@ Each needs a picture of 256 × 256 and a grey one.
 > **Dressage.** Complete tests with piaffe, passage and flying changes, judged
 > movement by movement, and a Freestyle to music.
 >
-> **Cross-country.** Water, banks, ditches and brush over 5.6 kilometres. Ride
-> one fence, one sector or all of it.
+> **Career.** 181 shows in a season, a world ranking of some 310 riders, horses
+> that tire and learn, and a yard to pay for.
+>
+> **Cross-country.** Eight landscapes with water, banks, ditches and brush, and a
+> long course of 5.6 kilometres to ride whole or fence by fence.
 >
 > **Your way of riding.** Let the horse follow the line and jump while you set
 > the pace, ride it all yourself with marks on the ground, or ride without any

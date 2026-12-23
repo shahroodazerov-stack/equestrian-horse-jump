@@ -13,14 +13,12 @@ try {
  const failures=[]
  page.on('pageerror',error=>failures.push(error.message))
  await page.addInitScript(()=>{
-  const fill=CanvasRenderingContext2D.prototype.fillText
-  window.arenaReadout={}
-  CanvasRenderingContext2D.prototype.fillText=function(label,x,y,...args){
-   if(this.canvas.width===640&&this.canvas.height===218&&y===132){
-    if(x===22)window.arenaReadout.clock=label
-    if(x===430)window.arenaReadout.fault=label
-   }
-   return fill.call(this,label,x,y,...args)
+  // The board of the arena names what it shows. Its picture has to follow.
+  const make=document.createElement.bind(document),drawn=[]
+  document.createElement=(name,...args)=>{const el=make(name,...args);if(String(name).toLowerCase()==='canvas')drawn.push(new WeakRef(el));return el}
+  window.arenaReadout=()=>{
+   const board=drawn.map(q=>q.deref()).findLast(q=>q?.dataset.clock)
+   return board?{clock:board.dataset.clock,fault:board.dataset.faults,picture:board.toDataURL()}:{}
   }
  })
  const base=process.env.BASE||'http://localhost:5173/'
@@ -49,7 +47,7 @@ try {
    return ticks.map(t=>{
     bar.value=String(t)
     bar.dispatchEvent(new Event('input',{bubbles:true}))
-    return {tick:+bar.value,board:{...window.arenaReadout},clock:document.querySelector('#clock').textContent,fault:document.querySelector('#fault').textContent}
+    return {tick:+bar.value,board:window.arenaReadout(),clock:document.querySelector('#clock').textContent,fault:document.querySelector('#fault').textContent}
    })
   },ticks)
   for(const [n,{tick,board,clock,fault}] of readings.entries()){
@@ -59,13 +57,15 @@ try {
    const expected=Math.floor(rounded/60)+':'+(rounded%60).toFixed(2).padStart(5,'0')
    assert.equal(clock,expected,'HUD time at tick '+tick)
    assert.equal(fault,i===1&&tick>=1306?'4':'0','HUD faults at tick '+tick)
-   assert.deepEqual(board,{clock,fault},'Board vs HUD at tick '+tick)
+   assert.deepEqual({clock:board.clock,fault:board.fault},{clock,fault},'Board vs HUD at tick '+tick)
+   const last=readings[n-1]
+   if(last&&(last.clock!==clock||last.fault!==fault))assert.notEqual(board.picture,last.board.picture,'New figures on the board at tick '+tick)
   }
   if(i===2){
    assert.deepEqual(readings.slice(1,5).map(r=>r.clock),['0:59.99','1:00.00','1:00.00','1:00.01'])
    assert.equal(readings.at(-1).clock,'1:05.39')
    console.log('Night ride',readings.length,'seeks across a minute and the finish',readings.map(r=>r.clock))
-  }else console.log('Schooling ride',i,'verified',readings.length,'seeks, 10 s boundary',readings.slice(18,22).map(r=>r.clock),'finish',readings.at(-1).board)
+  }else console.log('Schooling ride',i,'verified',readings.length,'seeks, 10 s boundary',readings.slice(18,22).map(r=>r.clock),'finish',readings.at(-1).board.clock)
   await click('back')
  }
  assert.deepEqual(failures,[])

@@ -150,6 +150,7 @@ details p{margin-bottom:.6em}
 .minimap{width:min(100%,52vh);display:block}
 .grid>:last-child .minimap{margin-left:auto}
 .under{margin-top:1.2em}
+.splits{max-width:none;margin-bottom:.9em}
 .event .card{align-self:start}
 /* With its tabs above and its key below, the plan has to leave room. */
 @media(min-width:1000px) and (min-height:600px){.event .card:has(.maptabs){justify-self:end;width:min(100%,45vh)}.event .card:has(.maptabs) .minimap{width:100%}}
@@ -229,16 +230,17 @@ canvas#arena.away{opacity:0}
 .fitting .sheet{width:min(100%,29rem);pointer-events:auto;gap:1.5vh}
 .fitting header{display:flex;align-items:baseline;gap:.8em;flex-wrap:wrap}
 .fitting .kicker{margin:0}
-.fitting .bar{width:auto}
+.over.fitting .bar{width:100%}
+.fitting .legend>span:empty{display:none}
+.fitting .mounts{--in:.72rem;flex-wrap:nowrap}
 .mounts{display:flex;flex-wrap:wrap;margin-left:calc(-1*var(--in))}
 .mounts button{padding:.45em var(--in) .55em;color:var(--soft);font-weight:560}
 .mounts button[aria-pressed=true]:not(:hover,:focus-visible){color:var(--white)}
 .fitting #build{margin:0;color:var(--soft);font-size:.92em}
 .fitting .tabs{margin:0;gap:0;flex-wrap:nowrap}
-.fitting .tab{flex:1;text-align:center;padding:.6em .3em}
+.fitting .tab{padding:.6em 1em}
 .fit-row{border-bottom:1px solid var(--line)}
 .fit-row>button{display:flex;align-items:center;gap:.7em;width:100%;min-height:2.7em;padding:.35em .5em}
-.fit-row>button:hover,.edit .list button:hover,.edit.list button:hover,.teams button:hover,.outfits button:hover{background:#ffffff1c}
 .fit-row>button span{flex:1;color:var(--soft)}
 .fit-row.on>button span{color:var(--white);font-weight:620}
 .fit-row>button b{font-weight:560;text-align:right}
@@ -265,6 +267,10 @@ canvas#arena.away{opacity:0}
 .outfits button{display:flex;align-items:center;gap:1em;min-height:3.1em;padding:.4em .7em;background:#ffffff0f}
 .outfits span{display:flex}
 .outfits i{width:1.7em;height:1.7em}
+:is(.edit.list,.edit .list,.teams,.outfits) button[aria-pressed=true]{background:var(--rail) 0 100%/100% .19rem no-repeat,#ffffff24}
+:is(.fit-row>button,.edit .list button,.edit.list button,.teams button,.outfits button):is(:hover,:focus-visible){background:var(--white);color:var(--ink);outline:0}
+:is(.edit.list,.edit .list,.teams,.outfits) button[aria-pressed=true]:is(:hover,:focus-visible){background:linear-gradient(90deg,var(--ink) calc(100% - .7rem),var(--red) 0) 0 100%/100% .19rem no-repeat,var(--white)}
+:is(.fit-row>button,.edit .list button,.edit.list button):is(:hover,:focus-visible) :is(span,small){color:var(--ink)}
 .fitting .purse{margin-left:auto;color:var(--soft)}
 .fitting .purse b{color:var(--white);font-weight:620;margin-left:.35em}
 .fitting .primary:disabled{opacity:.45;cursor:default}
@@ -347,6 +353,8 @@ canvas#arena.away{opacity:0}
 #note.call{font-size:1.36em;padding:.6em 1.1em}
 #note b{margin-left:.6em}
 #note kbd{margin:0 .3em 0 .1em}
+/* On a narrow screen the hint stands below the name of the course. */
+@media (max-width:1100px){#note{top:17vh}}
 .hud-minimal .strap :is(img,.who,.tagline:not(.warn)){display:none}
 .hud-minimal .strap>span.tagline:not(.warn){display:none}
 .hud-minimal #radar,.hud-minimal #card,.hud-off #radar{display:none}
@@ -448,6 +456,7 @@ body.hc .panel:after{background:#060908f0!important}
  .ceremony{flex-direction:column;align-items:start}
  .fitting.panel{align-items:end;background:linear-gradient(0deg,#0a0f0cf2 0%,#0a0f0cd9 46%,transparent 62%)}
  .fitting .sheet{height:58vh;gap:.7em}
+ .fitting .mounts{--in:.42rem}
  .fitting #build{display:none}
  .arrive.panel:after{background:linear-gradient(0deg,#0a0f0cf2 0%,#0a0f0cb3 60%,#0a0f0c40)!important}
 }

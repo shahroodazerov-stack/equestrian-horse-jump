@@ -160,7 +160,7 @@ export function careerPages(h:Host){
    }else{
     const shut=K.classOpen(c,s,k),able=K.eligible(y,k);if(!able.some(q=>q.id===mount))mount=[...able].sort((a,b)=>b.fresh-a.fresh)[0]?.id??0
     side=`<span class="tag">${days[k.day]}</span><h3>${k.name}</h3><p>${how[k.kind]}</p>${shut?`<p>${shut}.</p>`:`<div role="group" aria-label="Horse">${y.horses.filter(q=>v!.horses.includes(q.id)).map(q=>`<button class="stall pick" ${q.grade<k.need?'disabled':''} data-act="c-mount${q.id}" aria-pressed="${q.id===mount}">${horseLine(q)}<span class="fresh"><small>Freshness</small><b>${pct(q.fresh)}</b>${bar(q.fresh,60)}</span></button>`).join('')}</div>${tiredness(y.horses.find(q=>q.id===mount)!)}`}`
-    act=(shut?'':primary('c-enter',K.feeOf(c,s,k)?'Enter for '+money(K.feeOf(c,s,k)):'Enter'))+btn('c-skip',shut?'Next class':'Leave this class out','secondary')
+    act=(shut?'':primary('c-enter',K.feeOf(c,s,k)?'Enter for '+money(K.feeOf(c,s,k)):'Enter'))+(shut?primary('c-skip',v!.next<cs.length-1?'Next class':'End the show'):btn('c-skip','Leave this class out','secondary'))
    }
   }else if(s.week<y.week||old)side=facts
   else{
@@ -243,9 +243,12 @@ export function careerPages(h:Host){
   const c=life(),y=state(),v=y.visit?.show===picked?y.visit:y.past?.show===picked?y.past:y.visit??y.past,s=v&&showOf(v.season,v.show),k=s&&classes(s)[i],d=v?.done[i]
   if(!s||!k||!d){show();return}
   picked=s.id;h.page('career','c-show');back='career'
-  const fell=Object.entries(d.falls[0]??{}).sort((a,b)=>b[1]-a[1]).slice(0,3),course=courseOf(s,v!.season,k,0),clear=d.rows.filter(q=>!q.r[0][0]&&!q.r[0][2]).length
-  const told=places[s.place].land?'':`<p>${many(clear,'clear first round')} from ${d.rows.length} starters.${fell.length?' Most rails fell at '+fell.map(([g,n])=>'fence '+label(course.g[+g])+' ('+n+')').join(', ')+'.':''}</p>`
-  frame(k.name,`${places[s.place].city} · ${days[k.day]} · ${m(k.tall)} · ${money(k.purse)}`,told+(sides(k,d.rows,k.stages-1)&&sides(k,d.rows,k.stages-1)+'<span class="tag">Riders</span>')+sheet(k,d.rows,k.stages-1,false),primary('c-show','Back to the show'),photo(s.place),'full',false)
+  const all=Object.entries(d.falls[0]??{}).sort((a,b)=>b[1]-a[1]),fell=all.slice(0,3),course=courseOf(s,v!.season,k,0),clear=d.rows.filter(q=>!q.r[0][0]&&!q.r[0][2]).length
+  // Where the rails came down, with a number only where it says something.
+  const names=fell.map(([g,n])=>label(course.g[+g])+(n>1?` (${n})`:'')),spots=(names.length>1?'fences '+names.slice(0,-1).join(', ')+' and ':'fence ')+names.at(-1)
+  const rails=!all.length?'':all.length<4?' Rails fell at '+spots+'.':all[0][1]>1?' Rails fell most often at '+spots+'.':` Rails fell at ${all.length} different fences.`
+  const told=places[s.place].land?'':`<p>${many(clear,'clear first round')} from ${d.rows.length} starters.${rails}</p>`
+  frame(k.name,`${places[s.place].city} · ${days[k.day]} · ${m(k.tall)} · ${money(k.purse)}`,told+(sides(k,d.rows,k.stages-1)&&sides(k,d.rows,k.stages-1)+'<span class="tag">Riders</span>')+sheet(k,d.rows,k.stages-1,false),'',photo(s.place),'full',false)
  }
 
  // --- Horses ------------------------------------------------------------------------

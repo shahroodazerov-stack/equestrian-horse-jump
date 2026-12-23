@@ -36,7 +36,7 @@ export function ledWall(c:Course){
  const draw=(time:string,fault:string,name:string,number:string)=>{
   const key=[time,fault,name,number,live.on.value].join('|')
   if(last===key)return
-  last=key;ctx.canvas.dataset.clock=time
+  last=key;Object.assign(ctx.canvas.dataset,{clock:time,faults:fault})
   const [team,bib,rider,horse]=name.split(/\s{2,}/),entry=/^[A-Z]{3}$/.test(team),final=time==='FINAL'
   const back=ctx.createLinearGradient(0,0,w,h)
   back.addColorStop(0,hex(stop.trim,.16));back.addColorStop(.55,'#05080f');back.addColorStop(1,hex(stop.trim,.34))
