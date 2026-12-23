@@ -3,7 +3,7 @@
 // The first time in a week counts. After that it is for pleasure, because
 // nobody should brush the same horse ten times for a number.
 import {treats} from '../../content/yard/things'
-import {clamp,feeling,heat,remember,skill,temper,tenth,write,type Life,type Moment} from './life'
+import {clamp,feeling,heat,remember,skill,temper,tenth,worked,write,type Life,type Moment} from './life'
 import type {Deed,Fed,Groomed,Led,Outcome} from './hands'
 import {itchOf,tickleOf} from './manner'
 
@@ -63,7 +63,7 @@ function led(l:Life,d:Led,at:Moment,said:Outcome['said'],found:string[]){
 // An armful of hay is worth more than a scoop of oats, but oats are what a
 // horse gallops on. Work and a thin horse ask for more of both.
 export const worthOf=([hay,oats,balancer]:Life['feed'])=>hay*2.7+oats*1.6+balancer*.4
-export const needs=(l:Life)=>9.8+.55*l.plan.filter(d=>d>1).length+(l.body.weight-50)*.09
+export const needs=(l:Life)=>9.8+.55*worked(l)+(l.body.weight-50)*.09
 export function judge(was:Life,d:Deed,at:Moment):Outcome{
  const l=structuredClone(was),said:Outcome['said']=[],found:string[]=[],again=doneThis(l,at,d.did),start=l.trust,before=l.known
  const by=d.did==='groom'?groomed(l,d,at,said,found):d.did==='feed'?fed(l,d,at,said,found):led(l,d,at,said,found)
@@ -74,7 +74,8 @@ export function judge(was:Life,d:Deed,at:Moment):Outcome{
  const shows={groom:[3,'friendly',52],feed:[0,'calm',55],lead:[1,'bold',56]}[d.did] as [number,'friendly'|'calm'|'bold',number]
  if(!(l.known>>(6+shows[0])&1)&&l.trust>shows[2]){l.known|=1<<(6+shows[0]);found.push(shows[1])}
  for(const k of found)write(l,at,'found',k)
- if(l.known===before&&!again&&by>2.2)write(l,at,'well',d.did)
+ // A good hour is written down now and then, not every time.
+ if(l.known===before&&!again&&by>2.2&&!l.diary.slice(-30).some(e=>e[1]==='well'&&at-e[0]<(e[2]===d.did?20:6)))write(l,at,'well',d.did)
  return {life:l,said,trust:tenth(l.trust-start),found}
 }
 export {skill,treats}
