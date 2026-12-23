@@ -3,7 +3,7 @@
 // the game, and a script that plays seasons hangs it into the career.
 import {closing,opening,places,showOf} from '../../content/season-plan'
 import {classes} from '../contest'
-import {ticket,type Career,type Horse,type State} from '../career'
+import {ripe,ticket,type Career,type Horse,type State} from '../career'
 import type {Course} from '../../content/courses'
 import type {Mount} from '../../content/horse'
 import type {Ride} from '../vault'
@@ -11,6 +11,7 @@ import {moment,write,type Life,type Moment} from './life'
 import {keep,lifeOf,settle} from './record'
 import {pass,ridden,type Ridden} from './week'
 import {freshest} from './training'
+import {heightOf,jumpOf,levelOf,within} from './growth'
 import {mountFor,reportOf} from './rounds'
 import {barred,passShelf,settleUp} from './shelf'
 import {ill} from './health'
@@ -45,15 +46,27 @@ export function showed(y:Pick<State,'visit'>,h:{id:number,grade:number}):Showed|
  }
  return out
 }
-// Gives back what it wrote about each horse, for the page after the week.
+// A horse that has learned its height at home is ready for it, up to what the
+// arena at home allows, and at five every horse may start at 1.10 m.
+function readied(y:State,h:Horse,l:Life){
+ if(h.age<5)return
+ const home=[125,140,150][y.works.school??0]??125,to=Math.min(h.scope,ripe(h.age),Math.max(110,Math.min(heightOf(l.skill),home)));if(to>h.grade){h.grade=to;h.good=0}
+}
+// The career moves a horse up by its rounds, five centimetres at a time, and the
+// yard counts what is in its muscles and in its head. Whoever jumps a height
+// learns it: what is missing comes within weeks, as far as age and birth allow.
+export function caughtUp(l:Life,grade:number,at:Moment):Life{
+ const gap=levelOf(grade)-jumpOf(l.skill);if(gap<=1)return l
+ const top=within(l,at),by=Math.min(1.1,gap*.14);return {...l,skill:l.skill.map((v,i)=>i===0||i===2||i===4?Math.round(Math.max(v,Math.min(top[i],v+by))*100)/100:v) as Life['skill']}
+}
 export function afterWeek(y:State,season:number,away:readonly number[]):void{
  settle(y,season);const at=moment(season,y.week),next=nextWeek(season,y.week)
  for(const h of y.horses){
   const was=lifeOf(y,h,at),s=showed(y,h),gone=away.includes(h.id),l0:Life=s?.won.length?structuredClone(was):was
   for(const [city,tall] of s?.won??[])write(l0,at,'won',city,tall)
   // A horse that went along and never came out of the lorry has had a walk.
-  const l=pass(l0,{away:gone,rounds:gone?s?.rounds??3:0,tall:s?.tall||1,plan:h.plan,vet:y.works.care??0},at)
-  keep(y,h,l,next);h.fresh=Math.min(h.fresh,freshest(l))
+  const l=pass(caughtUp(l0,h.grade,at),{away:gone,rounds:gone?s?.rounds??3:0,tall:s?.tall||1,plan:h.plan,vet:y.works.care??0,quiet:({infoal:1,foal:2,'':0} as const)[barred(y,h.id,at)]},at)
+  keep(y,h,l,next);readied(y,h,l);h.fresh=Math.min(h.fresh,freshest(l))
  }
  passShelf(y,season)
 }

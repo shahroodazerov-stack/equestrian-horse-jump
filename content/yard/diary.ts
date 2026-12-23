@@ -56,7 +56,7 @@ const lines:Record<string,Told[]>={
  born:one((n,h,q)=>tr`${n} was born at ${clock(h,q)}.`),
  stood:one((n,q)=>tr`Up after ${counted(Number(q),'minute')}, and down again, and up.`),
  named:one((n,k)=>tr`It is called ${n} from today. Somebody had to say it first.`),
- learned:one((n,k)=>tr`${lesson(k)}. ${n} has thought about it and agrees.`,(n,k)=>tr`${lesson(k)}: done, with time to spare.`,(n,k)=>tr`${n} now knows this one: ${lesson(k)}.`),
+ learned:one((n,k)=>lessonDays[String(k)]?.(n)??tr`${lesson(k)}. ${n} has thought about it and agrees.`),
  balked:one((n,k)=>tr`${lesson(k)}. ${n} said no, and was right. Too much at once.`),
  backed:one(n=>tr`Somebody sat on ${n} for the first time. An ear came round, and then the other.`),
  bought:one((n,k)=>tr`${n} came out of the lorry and called. Nobody answered yet.`),
@@ -73,7 +73,7 @@ const lines:Record<string,Told[]>={
  empty:one(n=>tr`${n} did not look up when the box was opened. The week was too long.`,n=>tr`${n} left the hay and lay down in daylight.`),
  sour:one(n=>tr`${n} put the ears back at the saddle. Not at the person, at the saddle.`,n=>tr`${n} bit the door today, slowly and on purpose.`),
  found:one((n,k)=>foundOut[String(k)]?tr`${n}: ${foundOut[String(k)]()}.`:tr`You have found something out about ${n}: ${thing(String(k))}.`),
- well:one((n,k)=>k==='feed'?tr`${n} waited for the bucket, and somebody waited with it.`:k==='lead'?tr`Out to the field on a loose rope. ${n} set the pace.`:tr`Half an hour with the brush. ${n} forgot to be a big horse.`),
+ well:one((n,k)=>goodHours[String(k)]?.[0](n)??'',(n,k)=>goodHours[String(k)]?.[1](n)??'',(n,k)=>goodHours[String(k)]?.[2](n)??''),
  seen:one((n,k,q,i)=>{const list=seen[String(k)]?.[Number(q)?0:1]??[];return list.length?list[Number(i)%list.length](n):''}),
  // --- Health
  sign:one((n,k,g)=>troubles.find(t=>t.key===k)?.sign(n,leg(g))??''),
@@ -88,6 +88,28 @@ const lines:Record<string,Told[]>={
  foaled:one((n,k,sex)=>Number(sex)===0?tr`${n} has a daughter. She let nobody near for an hour, and then everybody.`:tr`${n} has a son. She let nobody near for an hour, and then everybody.`),
  retired:one(n=>tr`The shoes came off, and ${n} went out of the gate without looking round.`),
  friend:one(n=>tr`${n} has found a friend for the field.`)
+}
+const goodHours:Record<string,Told[]>={
+ groom:[n=>tr`Half an hour with the brush. ${n} forgot to be a big horse.`,n=>tr`The brush found the place, and the lip of ${n} grew longer and longer.`,n=>tr`Dust in the light, and ${n} asleep in the middle of it, standing.`],
+ feed:[n=>tr`${n} waited for the bucket, and somebody waited with it.`,n=>tr`${n} stepped back before anybody had asked.`,n=>tr`Nothing to be heard for ten minutes but ${n} eating.`],
+ lead:[n=>tr`Out to the field on a loose rope. ${n} set the pace.`,n=>tr`${n} stopped at the gate to look at the morning, and there was time.`,n=>tr`The rope came off, and ${n} stayed a moment longer.`]
+}
+// What was learned, on the day when it went well.
+const lessonDays:Record<string,Told>={
+ touch:n=>tr`Somebody sat in the straw and did nothing. In the end there was a nose in the collar: ${n}.`,
+ halter:n=>tr`A headcollar, too large, with a knot in it. ${n} shook it once and then forgot about it.`,
+ follow:n=>tr`${n} walked to the gate and back on a rope. The dam went ahead and pretended not to look.`,
+ feet:n=>tr`Four feet up, four feet down. ${n} fell over only once.`,
+ wean:n=>tr`The first night without the dam. ${n} called until two, and the friend next door called back.`,
+ show:n=>tr`Plaited, polished, third of seven. ${n} minded the loudspeaker, not the judge.`,
+ lorry:n=>tr`The ramp was down all afternoon. At four ${n} went in by itself, for the bucket.`,
+ hack:n=>tr`A tractor, two dogs, a flapping sheet. ${n} looked at the hand on the rope and walked on.`,
+ loose:n=>tr`Free down the lane: ${n} looked, folded, and landed looking for the next one.`,
+ lunge:n=>tr`Walk, trot, and whoa. ${n} did not know that one could go in circles for a reason.`,
+ saddle:n=>tr`${n} humped the back once, thought about it, and asked for the carrot.`,
+ poles:n=>tr`Three poles on the ground. ${n} counted them, out loud, with every foot.`,
+ field:n=>tr`The first canter in the open, uphill behind the old horse. ${n} did not want it to stop.`,
+ course:n=>tr`Eight small fences in a row. ${n} was looking for a ninth.`
 }
 const single=(k:string|number)=>say(({water:'water',ditch:'ditch',bank:'bank',brush:'brush',timber:'timber',line:'combination',spread:'oxer',upright:'upright'} as Record<string,string>)[k]??'fence')
 const coolings:Record<string,Told>={

@@ -3,19 +3,20 @@
 import {bell} from '../../content/people'
 import {clamp,drawn,feeling,remember,temper,tempers,tenth,write,type Life,type Moment} from './life'
 import {needs,trusted,worthOf} from './care'
-import {heightOf,homebred} from './growth'
+import {heightOf,homebred,matured} from './growth'
 import {spared,watch} from './health'
 import {awayDays,day,eased,inHand,planFor} from './training'
 
 // What the week was, as the career knows it. `plan` is rest, flatwork or
 // jumping at home, unless the horse has a plan of your own. `rounds` were ridden
 // at a show, `tall` over this height for its grade, 1 being what it is ready
-// for. `vet` is how far the building for the care of horses has come.
-export type Week={away:boolean,rounds:number,tall:number,plan:number,vet?:number}
+// for. `vet` is how far the building for the care of horses has come. `quiet` is
+// for a mare: 1 in foal and past the fourth month, 2 with a foal at foot.
+export type Week={away:boolean,rounds:number,tall:number,plan:number,vet?:number,quiet?:0|1|2}
 export function pass(was:Life,w:Week,at:Moment):Life{
- const l=structuredClone(was),b=l.body,seen=l.did?.[0]===at?l.did[1]:0,cm=heightOf(l.skill)
+ const l=structuredClone(matured(was,at)),b=l.body,seen=l.did?.[0]===at?l.did[1]:0,cm=heightOf(l.skill)
  // --- Seven days, as planned or as the groom had to change them
- const plan=planFor(l,w.plan),days=w.away?awayDays(Math.round(w.rounds)):spared(l,eased(l,plan,w.plan),at).map(k=>[k,0] as [number,number])
+ const plan=planFor(l,w.plan),asked=w.quiet?plan.map((k,i)=>w.quiet===1&&k>1&&k!==9&&i%3===2?8:0) as typeof plan:eased(l,plan,w.plan),days=w.away?awayDays(Math.round(w.rounds)):spared(l,asked,at).map(k=>[k,0] as [number,number])
  if(l.own!==clamp(w.plan,0,2))delete l.own
  l.plan=[...plan]
  for(const [k,rounds] of days)day(l,k,at,{vet:w.vet,tall:w.tall,rounds})

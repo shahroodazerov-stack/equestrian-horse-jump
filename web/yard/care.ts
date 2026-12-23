@@ -74,7 +74,8 @@ export function judge(was:Life,d:Deed,at:Moment):Outcome{
  const shows={groom:[3,'friendly',52],feed:[0,'calm',55],lead:[1,'bold',56]}[d.did] as [number,'friendly'|'calm'|'bold',number]
  if(!(l.known>>(6+shows[0])&1)&&l.trust>shows[2]){l.known|=1<<(6+shows[0]);found.push(shows[1])}
  for(const k of found)write(l,at,'found',k)
- if(l.known===before&&!again&&by>2.2)write(l,at,'well',d.did)
+ // A good hour is written down now and then, not every time.
+ if(l.known===before&&!again&&by>2.2&&!l.diary.slice(-30).some(e=>e[1]==='well'&&at-e[0]<(e[2]===d.did?20:6)))write(l,at,'well',d.did)
  return {life:l,said,trust:tenth(l.trust-start),found}
 }
 export {skill,treats}
