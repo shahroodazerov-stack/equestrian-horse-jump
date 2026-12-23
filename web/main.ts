@@ -404,9 +404,9 @@ function brief(){
  const facts=d?stat('Movements',String(test(course.id).length))+stat('Arena','20 × 60 m'):stat(xc?jumps.length===1?'Fence':'Fences':jumps.length===1?'Effort':'Efforts',String(jumps.length))+(xc?'':stat('Height',high.toFixed(2)+' m'))+stat('Length',thousands(course.len)+' m')+stat('Time allowed',time(course.limit).slice(0,-3))
  const goal=(name:string,note:string,value:string,kind='')=>`<div class="${kind}"><b>${name}</b><small>${note}</small><strong>${value}</strong></div>`
  // No time leads the first round of a Grand Prix. Every clear round rides again.
- const opening=open&&twoRounds(course)&&!grandPrix
- const race=(timed?goal('Gold','Clear round',time(goldTime(course,horse)).slice(0,-3),'goldgoal'):'')+(open&&first&&lead&&!opening?goal(first.name,first.horse,time(lead)):'')
- const target=(race?'<div class="goals">'+race+'</div>':'')+(opening?`<p>${leader!.filter(q=>q.off).length} clear so far. A clear round goes to the jump-off.</p>`:'')
+ const openingRound=open&&twoRounds(course)&&!grandPrix
+ const race=(timed?goal('Gold','Clear round',time(goldTime(course,horse)).slice(0,-3),'goldgoal'):'')+(open&&first&&lead&&!openingRound?goal(first.name,first.horse,time(lead)):'')
+ const target=(race?'<div class="goals">'+race+'</div>':'')+(openingRound?`<p>${leader!.filter(q=>q.off).length} clear so far. A clear round goes to the jump-off.</p>`:'')
  const fresh=disk.rides.length<3
  const pressed=(k:string,verb:string)=>hint(k)&&`<span>${hint(k)}${verb}</span>`
  const keysline=!fresh?'':d?pressed('up','Trot')+pressed('halt','Halt')+pressed('jump','Salute')+pressed('line','Line help'):pressed('up',xc?'Canter, gallop':'Canter')+'<span>'+hint('left')+hint('right')+'Turn</span>'+(cfg.help?pressed('jump','Jump'):'')+pressed('long','Lengthen')+pressed('collect','Collect')
@@ -734,7 +734,8 @@ function begin(again=false){
  if(ghost)view.prepareGhost()
  if(course.mode===1)notify('Enter at A in trot',3.4)
  again=again||from==='riding'||from==='pause'
- opening=!cfg.reduced&&course.mode!==1&&!again&&lessonAt<0
+ // In a landscape the seats of that shot can stand behind a dune.
+ opening=!cfg.reduced&&course.mode!==1&&!course.land&&!again&&lessonAt<0
  if(again)el('card').hidden=true
  carry=0;startWait=true;lastView=0;tickTime=0
 }
