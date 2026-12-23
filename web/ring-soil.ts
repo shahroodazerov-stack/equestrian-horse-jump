@@ -14,9 +14,22 @@ import * as T from 'three'
 import {clip,rand,canvasTexture} from './mesh'
 import {trackWear} from './track-wear'
 import {rollPattern} from './mowing'
+import {turfAt} from './nature/show-turf'
 import {noise} from './weather'
+import {bed,site as groundSite,table} from '../content/going'
 import type {Course} from '../content/courses'
 
+// How far the horses of the day so far have cut up the turf, 0 to 1. The ride
+// takes its grip from the same rule, so the brown places are the loose ones.
+const gone=17,cell=2
+function cutUp(c:Course){
+ const b=bed(c),nx=90/cell+1,nz=120/cell+1,at=new Float32Array(nx*nz),half=table.turf.half,full=gone/(gone+half)
+ for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const n=gone*groundSite(b,i*cell-45,60-j*cell).tread;at[j*nx+i]=n/(n+half)/full}
+ return (x:number,z:number)=>{
+  const u=clip((x+45)/cell,0,nx-1.001),v=clip((z+60)/cell,0,nz-1.001),i=Math.floor(u),j=Math.floor(v),f=u-i,g=v-j,k=j*nx+i
+  return (at[k]*(1-f)+at[k+1]*f)*(1-g)+(at[k+nx]*(1-f)+at[k+nx+1]*f)*g
+ }
+}
 // A single map covers the entire arena. Both the floor and the
 // replacement shoe patches use the same [0,1] UVs, including at seams.
 export const rakedWear=new WeakMap<T.Material,T.DataTexture>()
@@ -28,6 +41,7 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3,stands
  const court=c.mode===1
  const mat=floor.material,detail=mat.map!,sand=court||!!c.circuit?.sand
  const grass=sand?undefined:sward(c,low)
+ const plot=turfAt(stops[c.circuit?.site??0].place),used=grass?cutUp(c):undefined
  const prior=court?courtTraffic():sand?sandTraffic(c):undefined
  if(prior){
   const {pixels,w,h}=prior
@@ -41,7 +55,7 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3,stands
  const incidence=arenaLight(c.circuit?.site??0,c.night)
  const seed=21337+211*(c.circuit?.site??0),r=rand(seed)
  const rake=harrow(c.circuit?.site??0)
- const {tone,cut,gain}=rollPattern(c.circuit?.site??0,!!c.night)
+ const {tone,cut}=rollPattern(c.circuit?.site??0,!!c.night)
  const field=noise(seed),density=court?low?16:32:low?12:20
  const width=court?40:90,length=court?80:120,w=width*density,h=length*density
  const shade=court?courtShadow(scene,sun,w,h):undefined
@@ -75,17 +89,17 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3,stands
      const {wear,red,green,blue}=grass!
      const worn=rail*(.52-.31*rut+.24*grain)
      const stress=wear(x,z)
-     const hay=grass!.straw(x,z)*(1-.67*clip(stress))*(1+.42*grain)
+     const hay=.30*plot.dry*grass!.straw(x,z)*(1-.67*clip(stress))*(1+.42*grain)
      // Grass goes pale before it tears. A passing hoof exposes
      // soil where the roots have already been worked loose.
-     const use=clip((stress-grass!.stress-.045)*1.79)
-     const thin=clip(stress+.24*patch+.35*clump+.29*grain)
-     const bare=.62*use*clip((thin-.57)*2.25+clump*.43+grain*.91)
+     const use=clip((stress-grass!.stress-.045)*1.79)*plot.worn*(.12+1.25*used!(x,z))
+     const thin=clip(stress+.12*patch+.22*clump+.29*grain)
+     const bare=.80*use*clip((thin-.52)*2.25+clump*.43+grain*.91)
      // Bright leaf edges and roller tracks lose contrast in the
      // diffuse light under the covered stand.
      const shadow=grass!.overcast?clip((1-incidence(x,z))*grass!.overcast):0
-     const d=l+tone(x,z,rail,thin,patch)*(1-.54*shadow)-.038*patch+.012*clump-.066*rail+.032*rut*rail+.045*(thin-.25)-.074*bare
-     data[n++]=(red+dry*5+thin*12+bare*27+worn*9+hay*28-5*shadow)*d
+     const d=1+(l-1)*(.45+.6*plot.lumps)+.4*tone(x,z,rail,thin,patch)*(1-.54*shadow)-.038*patch+.012*clump-.066*rail+.032*rut*rail+.045*(thin-.25)-.074*bare
+     data[n++]=(red+dry*3+thin*8+bare*27+worn*9+hay*28-5*shadow)*d
      data[n++]=(green+dry*4+thin*3-bare*24-worn*6+hay*6)*d
      data[n++]=(blue+dry*3+thin*4+bare*5-worn*3+hay*14+3*shadow)*d
     }
@@ -157,10 +171,10 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3,stands
  const colour=paint.map((v,i)=>v*(sand?1:[1.26,1,.60][i])).map(v=>sand?.86*v:1.16*(level+(v-level)*.84)) as [number,number,number]
  const history=rakedWear.get(mat)
  const ground={width,length,mid:court?-30:0,sand,base:paint,colour,history,
-  mower:sand?undefined:new T.Vector4(cut.x,cut.z,cut.rate,cut.phase),nap:sand?0:cut.strength*gain*2,
+  mower:sand?undefined:new T.Vector4(cut.x,cut.z,cut.rate,cut.phase),sward:sand?undefined:turfAt(stops[c.circuit?.site??0].place),sun,
   harrow:sand?new T.Vector2(rake.x,-rake.z):undefined,
   lamps:c.night&&c.mode!==1&&!!stops[c.circuit?.site??0].place}
  photographGround(mat,ground)
  mat.addEventListener('dispose',()=>detail.dispose())
- return grass&&{...grass,torn:roots?.at,map,ground,...(repaint?{renew(){repaint!();map.needsUpdate=true}}:{})}
+ return grass&&{...grass,torn:roots?.at,map,ground,plot,...(repaint?{renew(){repaint!();map.needsUpdate=true}}:{})}
 }
