@@ -11,7 +11,7 @@ import {el} from './ui'
 import {clip} from './mesh'
 import type {Approach} from './stride'
 const foot=new Vector3(),top=new Vector3()
-let x=0,y=0,stem=0,index=-1,html=''
+let x=0,y=0,stem=0,index=-1,html='',em=16
 export function hideMark(){const m=el('mark');if(m)m.hidden=true;index=-1}
 // The corner of the plate on its stick, for others who need room beside it.
 export const markAt=()=>index<0?undefined:{x,y,stem}
@@ -34,6 +34,7 @@ export function mark(c:Course,i:number,s:Float32Array,eye:PerspectiveCamera,a?:A
  else delete box.dataset.edge
  const low=clip(py,h*.13,h*.72);if(low!==py){length=Math.max(0,length+py-low);py=low}
  const jump=index!==i||box.hidden,soft=jump?1:off?.25:.6
+ if(index!==i)em=parseFloat(getComputedStyle(box).fontSize)||16
  index=i;x+=(px-x)*soft;y+=(py-y)*soft;stem+=(length-stem)*soft
  const near=!!a&&a.last&&a.strides<far,strides=near?Math.max(1,Math.ceil(a.strides-.08)):0
  const name=g.k?label(g).replace(' • wide',''):g.num?tr`Finish`:tr`Start`
@@ -42,6 +43,8 @@ export function mark(c:Course,i:number,s:Float32Array,eye:PerspectiveCamera,a?:A
  box.hidden=false
  box.classList.toggle('ready',!!a?.ready&&a.last)
  box.classList.toggle('left',!off&&!outward)
+ // On a narrow window the strides stand over the number, not beside it.
+ box.classList.toggle('tight',!off&&(outward?w-px:px)<8.6*em)
  // It gives way once the horse is under the fence.
  box.style.opacity=String(off?1:clip((away-3.4)/2.2))
  box.style.setProperty('--stem',stem.toFixed(1)+'px')

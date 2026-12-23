@@ -9,6 +9,8 @@
 #mark .pips{display:flex;gap:.3em;margin:0 .6em}
 #mark .pips i{width:.52em;height:.52em;background:#fbf6ea;box-shadow:0 0 0 1px #0b100d80,0 1px 4px #0008}
 #mark.ready b{background:#14110d;color:#fbf6ea;box-shadow:inset -.16em 0 var(--red),0 0 0 .12em #fbf6ea}
+#mark.tight :is(.pips,span){position:absolute;bottom:100%;left:0;margin:0 0 .45em}
+#mark.tight.left :is(.pips,span){left:auto;right:0}
 /* Out of sight: an arrow points the way. */
 #mark[data-edge] .stem{display:none}
 #mark[data-edge]>div{transform:translate(-50%,0);left:0;right:auto;flex-direction:column;gap:.3em}

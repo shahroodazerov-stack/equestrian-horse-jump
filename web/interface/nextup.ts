@@ -15,7 +15,8 @@ function drawing(g:Gate){
  const ground=(a:number,b:number)=>`<path class="g" d="M${a.toFixed(1)} 28H${b.toFixed(1)}"/>`
  let body=''
  if(g.k===1)body=(w?pole(x,y+1.4)+pole(z,y):pole(22,y))+ground(x-8,z+8)
- else if(g.k===2||g.k===6){const n=Math.min(34,w);body=ground(1,22-n/2)+line(`M${(22-n/2).toFixed(1)} 28q${(n/2).toFixed(1)} 11 ${n.toFixed(1)} 0`)+ground(22+n/2,43)}
+ else if(g.k===2||g.k===6){const n=Math.min(34,w);// Nothing stands up here, so the ground lies level with the words.
+  body='<g transform="translate(0 -9)">'+ground(1,22-n/2)+line(`M${(22-n/2).toFixed(1)} 28q${(n/2).toFixed(1)} 11 ${n.toFixed(1)} 0`)+ground(22+n/2,43)+'</g>'}
  else if(g.k===4)body=line(`M12 28V${y.toFixed(1)}H42`)+ground(2,12)
  else if(g.k===5)body=line(`M15 28V${(y+6).toFixed(1)}H29V28`)+[17,20.6,24,27].map(q=>line(`M${q} ${(y+6).toFixed(1)}V${(y-1).toFixed(1)}`)).join('')+ground(7,37)
  else body=line(`M15 28V${y.toFixed(1)}H29V28`)+ground(7,37)
