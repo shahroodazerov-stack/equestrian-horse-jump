@@ -76,6 +76,7 @@ X(foldHindHigh, .30f,  "m",     "and more so over high ones") \
 X(scopeFold,    .16f,  "m",     "horses with scope keep their hind legs up longer over a spread") \
 X(foldCare,     .10f,  "m",     "careful horses tuck more") \
 X(foldTipped,   .16f,  "m",     "bad balance leaves the legs hanging") \
+X(foldFull,     .16f,  "m",     "full horses fold more over high fences, empty ones hang their legs") \
 X(foldTime,     .30f,  "s",     "he folds more slowly, so a deep spot is worse") \
 X(foldTimeHind, .30f,  "s",     "the hind legs fold more slowly") \
 X(cup,          .034f, "m",     "a pole stands a harder knock") \

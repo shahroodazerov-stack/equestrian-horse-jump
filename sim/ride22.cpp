@@ -85,6 +85,7 @@ struct World{
  int active,hit,crossed,planes,signal,backing,combo,slot,jumped,sinceLanding,strides;
  int refTarget,chosen,waiting,looked,ducked,landLead,slipFoot,emptied,prompted;
  float first;                  // the first stride after the last fence, as a share of a whole one
+ float loose,wary;             // seconds that he has been hanging on, and how carefully the horse lands
  float even;                   // strides a second without that slow start
  float narrow,strike;          // hind feet nearer together, 0 to 1, and what is left of the slow start of a canter
  int held,smooth;              // waits for the beat to change between trot and canter, and has changed on it
@@ -144,7 +145,7 @@ void lead(int i){ // back to the first part of a combination
 }
 void refuse(int i,int cause=0,float side=0){
  if(w.wait>0)return;
- s.request=0;w.asked=-1;w.backing=0;w.combo=0;w.size=1;w.duck=0;s.will=1;
+ s.request=0;w.asked=-1;w.backing=0;w.combo=0;w.size=1;w.duck=0;w.backed=0;s.will=1;
  if(side==0){
   w.wait=1.1f;s.target=0;
   w.stopRate=clamp(s.speed*s.speed/(2.f*max(.36f,s.dist-1.05f)),4.8f,24.f);
@@ -329,9 +330,12 @@ void fall(int cause,float side){
 // left of his balance.
 void shake(float amount,int cause,float side,bool holds){
  if(s.down>0||amount<=0)return;
- amount*=1+.3f*(s.irons>0);
+ amount*=(1+.3f*(s.irons>0))*(1+.6f*(1-s.seat)); // who sits loosely is thrown more
  if(side==0)side=chance(int(s.tick),7)<.5f?-1:1;
- s.seat=max(helps(2)?.14f:holds?.03f:0,s.seat-amount);
+ // Nobody falls out of a clear sky. Until he has hung on with a stirrup gone for
+ // a while, he gets hold of the mane. After that the next one can throw him.
+ const bool ripe=s.irons>0&&w.loose>1.2f;
+ s.seat=max(helps(2)?.14f:holds?.03f:ripe?0:.05f,s.seat-amount);
  s.lean=clamp(s.lean+side*amount*1.7f,-1,1);
  if(amount>.13f)emit(Unseated,-1,clamp(amount*1.7f),-1,-1,0,0,cause,side);
  const int iron=side<0?1:2;
@@ -342,6 +346,7 @@ void shake(float amount,int cause,float side,bool holds){
 }
 // A few quiet strides and he sits again.
 void sit(){
+ w.loose=s.seat<.38f?w.loose+dt:s.seat>.6f?0:w.loose;
  const float quiet=1-.8f*clamp(fabsf(s.turn*s.speed)/6);
  s.seat+=dt*tune.seatBack*quiet*(s.irons>0?.55f:1)*(1-s.seat);
  s.lean=follow(s.lean,.10f*s.steer*clamp(s.speed/6),.9f);
@@ -446,7 +451,9 @@ void launch(int i,float off,float align,float will,int why){
  const float scope=.6f+.8f*w.t.scope;
  a.out=mix(a.out,s.speed,.7f*ease(0,1,off/scope))-s.speed*.07f*ease(0,-.9f,off);
  const float tuck=tune.foldCare*(own-.5f)-tune.foldTipped*sq(1-s.balance)-.05f*(1-s.tank);
- a.foldF+=tuck;a.foldH+=tuck;
+ // Who is full and in balance folds his legs over a high fence, an empty horse hangs them.
+ const float folds=tune.foldFull*(.3f+.7f*clamp(g.h-.85f))*(.75f*(s.imp-.62f)+.25f*(s.balance-.75f));
+ a.foldF+=tuck+folds;a.foldH+=tuck+folds;
  const float air=mix(tune.marginLow,tune.marginHigh,own)+hump(g);
  const float half=1-tune.halfHeart*ease(.28f,0,will);
  const float can=thrust()*half*a.worth+vault(s.speed);
@@ -525,10 +532,10 @@ void launch(int i,float off,float align,float will,int why){
 }
 // From this far off, does he go, or put in a short one first, down to half a
 // stride? The length of that stride, or 0. An aid makes him go.
-float extra(float off,float st,float most,float deep,float asked){
+float extra(float off,float st,float most,float deep,float asked,bool water){
  const float shorter=clamp(off+.86f*deep,tune.chipShort*st,most),after=off-shorter,brave=1.3f-.6f*w.t.courage;
  const float go=(off<0?sq(off/deep):brave*sq(off/tune.tooLong))-tune.askPull*asked,add=sq(after/deep)+.25f+.4f*(1-shorter/st);
- return add<go&&s.spot+after>1.1f?shorter:0;
+ return add<go&&s.spot+after>(water?.6f:1.1f)?shorter:0; // the edge of the water may be close
 }
 // Once in every stride both hind feet come under. Only then can he leave the
 // ground: now, one stride later, or after a short one.
@@ -548,7 +555,7 @@ void moment(int i,float align){
  const float urged=asked*(1-w.prompted);
  // What he thinks of is the spot he will get, be it one stride away or two, or after a short one.
  float longer=w.size*longPart(g),then=!wait?off:last?off-next:off-st*(longer+ends);
- const float added=extra(then,st,st*ends,deep,wait?0:urged);
+ const float added=extra(then,st,st*ends,deep,wait?0:urged,wet(g));
  if(wait&&!last&&added>0)longer=w.size;
  then-=added;
  const Arc a=idea(g,s.speed,1);const float above=hump(g);
@@ -566,7 +573,7 @@ void moment(int i,float align){
   return;
  }
  // Or a short one, so that he is not under the fence.
- const float shorter=extra(off,st,next,deep,urged);
+ const float shorter=extra(off,st,next,deep,urged,wet(g));
  if(shorter>0){
   w.size=shorter/st;w.backed=1;
   s.imp*=1-.4f*(1-w.size);s.balance-=.34f*(1-w.size);
@@ -941,11 +948,12 @@ void ride(){
   if(k==0)s.gait=0;
   if(s.speed>=from[k]*(was>k?.965f:was==k&&k?1.03f:1))s.gait=k+1;
  }
- if(w.jumped&&w.strides==0)s.gait=max(3.f,s.gait); // he lands in a canter, however slow
+ const bool cantering=(w.jumped&&w.strides==0)||(w.backed>0&&s.speed>2);
+ if(cantering)s.gait=max(3.f,s.gait); // he lands in a canter, however slow, and a short stride is one too
  // He strikes off, and falls back into the trot, as the outside hind foot comes
  // down. It lands in both gaits, so the beat runs on and the stride is a whole one.
  w.held=0;w.smooth=(was==1&&s.gait==2)||(was==2&&s.gait==1);
- if(was>=2&&s.gait>=2&&(was==2)!=(s.gait==2)&&!(w.jumped&&w.strides==0)){
+ if(was>=2&&s.gait>=2&&(was==2)!=(s.gait==2)&&!cantering){
   const float then=s.phase+dt*s.rate;const bool on=then>=1,half=was==2&&s.phase<.5f&&then>=.5f;
   if(was==2){
    // At 0 it is the foot for the lead he has, at .5 the one for the other. On a
@@ -995,13 +1003,14 @@ void ride(){
  if(s.tank<.22f&&!w.emptied){w.emptied=1;emit(Empty,-1,s.tank);}
 
  // A foot slides when the turn asks for more hold than the ground gives.
- const float held=tune.turnGrip*(.35f+.72f*s.grip)*(.74f+.30f*s.balance);
+ const float held=tune.turnGrip*(.30f+.86f*s.grip)*(.84f+.18f*s.balance);
  // Near the limit now and then a little, far beyond it at once.
  const float over=side/held-tune.slipFrom;
- w.slide=w.slide<0?min(0.f,w.slide+dt*(.6f+3*max(0.f,over))):max(0.f,w.slide+dt*over*4);
+ w.slide=w.slide<0?min(0.f,w.slide+dt*(.5f+1.5f*max(0.f,over))):max(0.f,w.slide+dt*over*4);
  if(w.slide>.5f&&moving&&w.slipHow<=0){
   const float how=clamp(.12f+1.1f*over);
-  w.slide=-1;w.slipHow=how;w.slipSide=-sign(s.turn);
+  w.slide=-2;w.slipHow=how; // for some seconds he takes care where he steps
+  w.slipSide=-sign(s.turn);
   w.slipFoot=s.turn>0?0:2;
   emit(Slip,-1,how,w.slipFoot,-1,0,0,Ground,w.slipSide);
   s.balance=max(.12f,s.balance-.22f*how);w.turned=max(w.turned,.35f*how);s.imp*=1-.2f*how;
@@ -1093,8 +1102,10 @@ void land(){
  emit(Landing,at);
  if(!w.signal){refuse(at);return;}
  // A tipped, tired horse or one that hit the fence goes down on his knees.
- const float trip=tune.trip*(ease(.48f,.12f,s.balance)+.35f*touched+.25f*w.deep+.2f*(1-s.tank))-.42f;
- if(trip>.1f&&s.down<=0)stumble(clamp(trip),first,touched>.4f?Touch:w.deep>.5f?Ground:s.tank<.35f?Tired:Balance);
+ // Most of them catch themselves, and all of them take care after they have tripped.
+ const float dice=chance(at,9),luck=(.32f+.88f*dice*dice*dice)*(1-.5f*w.wary);w.wary*=.5f;
+ const float trip=tune.trip*luck*(ease(.48f,.12f,s.balance)+.35f*touched+.25f*w.deep+.2f*(1-s.tank))-.46f;
+ if(trip>.1f&&s.down<=0)w.wary=1,stumble(clamp(trip),first,touched>.4f?Touch:w.deep>.5f?Ground:s.tank<.35f?Tired:Balance);
  else shake(tune.seatLand*(1.1f-s.balance)*(.4f+.6f*hard)*(1.3f-s.seat),Balance,0);
  if(wade()>.1f||(s.mode==2&&(pools[0].gate==at||pools[1].gate==at))){
   // The water takes the speed off his legs and the rider goes on.
@@ -1183,6 +1194,7 @@ ABI int sim_step(){
    s.spot=bestSpot(g,max(4.f,s.speed),align);
   }
  }
+ if(s.focus<0&&s.air<0)w.backed=0; // he turned away before the short stride was over
  bool under=false;
  if(s.air<0){
   if(w.wasGait!=int(s.gait)){
