@@ -184,7 +184,7 @@ export function bounded(m:Mood){
  for(const k of ['jaw','nostril','white','heave','puff','clamp','flag'] as const)m[k]=clip(m[k])
  return m
 }
-export type Told=Detail&{type:number,tick:number,index?:number,value?:number,limb?:number}
+export type Told=Detail&{type:number,tick:number,index?:number,value?:number,limb?:number,approach?:number[]}
 const lasts:Record<number,number>={[H.Spook]:1.4,[H.Stumble]:1.8,[H.Slip]:.9,[H.Buck]:1.3,[H.Refusal]:1.7,[H.Rattle]:.6,[H.Rail]:.6,[H.RunOut]:1.9}
 // From the events of a ride and the tick. s is its state, of which only rides from
 // revision 22 on tell of a look, of strength and of heat.
@@ -228,8 +228,10 @@ export function moodAt(events:readonly Told[],tick:number,s:Float32Array,revisio
 // asked before every pose, so that the first picture after a seek is right as well.
 // A tool or a study that has no game around it puts its own ride into `ride`. seed is a
 // number of the horse for its small habits, ease is 1 for a horse at leisure in the yard.
+// told is the ride on the picture, for the rider's side of its events. fallen says where in
+// the world a rider who has come off is, and for how many seconds: for cameras and light.
 export type Rode={events:readonly Told[],c:Course,version:number}
-export type Way={form:Readonly<Form>,manner:Readonly<Style>,mood:Readonly<Mood>,ride?:Rode,seed?:number,ease?:number,follow?:(s:Float32Array,revision:number,clock:number)=>void}
+export type Way={form:Readonly<Form>,manner:Readonly<Style>,mood:Readonly<Mood>,ride?:Rode,seed?:number,ease?:number,told?:Rode,fallen?:{at:import('three').Vector3,since:number},follow?:(s:Float32Array,revision:number,clock:number)=>void}
 const waiting:((way:Way,course?:Course)=>void)[]=[]
 export const onHorse=(f:(way:Way,course?:Course)=>void)=>{waiting.push(f)}
 export const meet=(way:Way,course?:Course)=>{for(const f of waiting)f(way,course)}
