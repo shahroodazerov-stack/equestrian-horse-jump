@@ -33,15 +33,15 @@ const scenes:Record<string,Scene>={
 }
 // What the canter does by itself is no fault of the jolt.
 const calm:Vector3[][]=[];for(let i=0;i<=300;i++){show({type:0},i/120);calm.push(joints())}
-let most=0
+let most=0,sharpest=0
 for(const [name,scene] of Object.entries(scenes)){
- let last:Vector3[]|undefined
+ let last:Vector3[]|undefined,before:Vector3[]|undefined
  for(let i=-2;i<=300;i++){
   const state=show(scene,i/120),now=joints(),base=scene.still||i<0?undefined:calm[i]
   const off=now.map((p,k)=>base?p.clone().sub(base[k]):p)
-  // The pelvis and the head may not leap. The limbs have the horse's own reaction in them as well.
-  if(last&&(base||scene.still)&&i>0)off.forEach((p,k)=>{const d=p.distanceTo(last![k])*1000;most=Math.max(most,d);assert(d<25,`${name}: joint ${k} leaps ${d.toFixed(0)} mm at ${(i/120).toFixed(3)} s`)})
-  last=base||scene.still?off:undefined;void state
+  // A head may be thrown at three metres a second, but no speed may come from nowhere.
+  if(last&&(base||scene.still)&&i>0)off.forEach((p,k)=>{const step=p.clone().sub(last![k]),d=step.length()*1000,turn=before?step.sub(last![k].clone().sub(before[k])).length()*1000:0;most=Math.max(most,d);sharpest=Math.max(sharpest,turn);assert(d<34&&turn<9,`${name}: joint ${k} leaps ${d.toFixed(0)} mm, ${turn.toFixed(0)} more than the tick before, at ${(i/120).toFixed(3)} s`)})
+  before=last;last=base||scene.still?off:undefined;void state
  }
 }
 // The bones keep their length whatever happens.
@@ -62,4 +62,4 @@ for(const [name,scene] of Object.entries(scenes)){
 // A step back shows the same rider, and without an event he sits as he always has.
 {const a=(show(scenes['a buck'],.35),joints());show(scenes['a spook to the left'],.5);show(scenes['a buck'],.35);assert.deepEqual(joints(),a)}
 {const a=(show({type:0},.4),joints());const told=actor.way;void told;show({type:H.Buck,value:1,also:[]},-.2);const b=(show({type:0},.4),joints());assert.deepEqual(b,a)}
-console.log(`Every jolt is one movement, at most ${most.toFixed(0)} mm a tick beside the canter`)
+console.log(`Every jolt is one movement, at most ${most.toFixed(0)} mm a tick beside the canter and never ${(sharpest+.5).toFixed(0)} mm faster than the tick before`)

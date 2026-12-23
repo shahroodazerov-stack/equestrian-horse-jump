@@ -117,6 +117,8 @@ export async function open(canvas:HTMLCanvasElement){
    if(!run.course.land){const above=new T.PerspectiveCamera(50,1);above.position.y=50;above.rotation.x=-Math.PI/2;view.land.beds.select(above,1e7)}
    view.scene.traverse((o:any)=>o.userData.close?.(view.camera,.5,1))
   }
+  // Falls, spooks and stops are told by the ride. The old rides of the fixed views have none.
+  view.actor.way.ride=run.version>=22?run.rec:undefined
   run.seek(tick)
   let s=run.s
   // Ride on until this many metres are left to a numbered jump.

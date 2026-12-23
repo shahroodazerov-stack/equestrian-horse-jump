@@ -78,7 +78,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
  // From the tick of the fall on he lives in the world and not on the horse: his group gets
  // the inverse of the horse's place, and every joint is given in the world.
  const idleHands=[group(root),group(root)],frame:Frame={thigh:build.thigh,shin:build.shin,upper:build.upper,fore:build.fore,hip:build.hip,shoulder:person.shoulder,nape:person.nape,face:person.face}
- const restOf=(j:number,neckM:Matrix4,phase:number,since:number)=>apply(V(GRIP[0]+.075-.03*j+.012*sin(phase),GRIP[1]+.012,sx[j]*(.052+.020*sin(phase+1)+.03*bell(since,.2,.05,.5))),neckM)
+ const restOf=(j:number,neckM:Matrix4,phase:number,since:number)=>apply(V(GRIP[0]+.10-.02*j+.012*sin(phase),GRIP[1]-.062+.035*bell(since,.12,.02,.25),sx[j]*(.084+.006*sin(phase+1)+.02*bell(since,.2,.05,.5))),neckM)
  let known:{key:string,plan:ReturnType<typeof planOf>}|undefined
  const home=new Matrix4(),unit=V(1,1,1)
  function comeOff({t,tick,start}:NonNullable<ReturnType<typeof fallOf>>,way:Way){
@@ -313,9 +313,9 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
    reins[j].forEach(({set},r)=>{
     const start=r?apply(V(BIT[0]-.008,BIT[1]-.052,.083*side),headM):starts[j],target=r?holding.clone().add(V(-.004,.013,0)):holding
     // What hangs through is what the leather is longer than the way. The neck keeps the two apart.
-    const out=side*(REIN.bow+.008*r+.077*gatherHands+.017*handoff),way=start.distanceTo(target)
+    const out=side*(REIN.bow+.008*r+.077*gatherHands+.017*handoff+.050*letGo),way=start.distanceTo(target)
     const paid=long+.004+REIN.walk*loose+.03*r,spareLength=Math.max(0,way*(paid-way)*.405+.0004)
-    const deep=REIN.deepest*(1-loose)+.15*loose+.03*r,sag=REIN.least+.012*r+deep*Math.tanh(Math.sqrt(spareLength)*(.35+.65*Math.max(loose,sit.slack))/deep)
+    const deep=REIN.deepest*(1-loose)+.15*loose+.03*r,sag=REIN.least+.012*r+deep*Math.tanh(Math.sqrt(spareLength)*(.35+.65*Math.max(loose,sit.slack,.7*letGo))/deep)
     set(start,target,sag,out,dress||xc||salute?Infinity:incoming,speed)
    })
   })

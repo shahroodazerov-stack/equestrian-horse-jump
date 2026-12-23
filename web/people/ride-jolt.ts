@@ -40,7 +40,7 @@ const sides=<T>(side:number,low:T,high:T)=>side>0?[high,low]:[low,high]
 
 // ---- One at a time ---------------------------------------------------------------
 export function unseated(t:number,a:number,side:number):Part{
- const go=bell(t,.17,.10,.50),late=bell(t-.05,.20,.16,.75),work=bell(t-.34,.18,.30,.80)
+ const go=bell(t-.05,.27,.05,.50),late=bell(t-.07,.26,.16,.75),work=bell(t-.34,.18,.30,.80)
  // He shuffles back in the beat of the canter.
  const beat=Math.sin(2*Math.PI*(t-.34)/.62)*work
  return {
@@ -53,16 +53,16 @@ export function unseated(t:number,a:number,side:number):Part{
 }
 // side is where the horse goes.
 export function spook(t:number,a:number,side:number):Part{
- const go=bell(t-.02,.14,.07,.42),back=bell(t-.38,.22,.06,.45),off=-side
+ const go=bell(t-.02,.22,.04,.40),back=bell(t-.38,.22,.06,.45),off=-side
  return {
-  across:off*a*(.080*go-.022*back),rise:.010*a*go,ahead:-.012*a*go,tip:off*a*(.36*go-.11*back),bend:off*a*(.12*go-.10*back),
-  pelvis:-.04*a*go+.05*a*back,chest:a*(.03*go+.20*back),turn:side*.14*a*go,tilt:off*.05*a*go,nod:.06*a*go,
+  across:off*a*(.080*go-.022*back),rise:.010*a*go,ahead:-.012*a*go,tip:off*a*(.32*go-.11*back),bend:off*a*(.10*go-.10*back),
+  pelvis:-.04*a*go+.05*a*back,chest:a*(.03*go+.20*back),turn:side*.14*a*go,tilt:off*.02*a*go,nod:.06*a*go,
   hold:sides(off,.75*a*bell(t-.06,.16,.18,.40),0),raise:.030*a*go,
   foot:sides(off,[.03*a*go,-.010*a*go,.055*a*go],[-.05*a*go,.055*a*go,.015*a*go]),grip:.8*a*go
  }
 }
 export function buck(t:number,a:number):Part{
- const hump=bell(t,.14,.04,.20),thrown=bell(t-.13,.15,.05,.24),back=bell(t-.36,.19,.16,.55)
+ const hump=bell(t,.14,.04,.20),thrown=bell(t-.12,.18,.04,.27),back=bell(t-.36,.25,.12,.55)
  return {
   pelvis:a*(-.22*hump+.36*thrown-.27*back),chest:a*(.13*hump+.70*thrown-.40*back),rise:a*(.018*hump+.085*thrown),ahead:a*(-.02*hump+.05*thrown-.03*back),
   nod:a*(-.20*hump-.10*thrown+.10*back),reach:a*(.05*hump+.13*thrown-.02*back),raise:a*(.03*thrown+.075*back),
@@ -78,7 +78,7 @@ export function stumble(t:number,a:number):Part{
  }
 }
 export function stop(t:number,a:number,side=0):Part{
- const go=bell(t-.05,.22,.34,.95),late=bell(t-.80,.40,.25,.60),hug=bell(t-.10,.20,.62,.70)
+ const go=bell(t-.04,.29,.28,.95),late=bell(t-.80,.40,.25,.60),hug=bell(t-.10,.20,.62,.70)
  return {
   ahead:.200*a*go,rise:a*(.065*go+.012*Math.sin(9*t)*late),pelvis:.42*a*go,chest:a*(.62*go+.06*late),reach:0,across:side*.03*a*go,tip:side*.10*a*go,bend:side*.07*a*go,
   nod:a*(.20*go+.06*late),tilt:side*.05*a*go,hold:[a*hug,a*bell(t-.07,.19,.70,.60)],foot:[[-.17*a*go,.075*a*go,.030*a*go],[-.14*a*go,.055*a*go,.030*a*go]],grip:a*go,slack:.9*a*hug
@@ -98,7 +98,7 @@ export function slip(t:number,a:number,side:number):Part{
 }
 // What stays between the events: how much is left of the balance, and where he hangs.
 export function hanging(seat:number,lean:number):Part{
- const low=smooth((.72-seat)/.55),over=Math.sign(lean)*Math.max(0,Math.abs(lean)-.16)/.84
+ const low=smooth((.72-seat)/.55),over=Math.sign(lean)*smooth((Math.abs(lean)-.16)/.84)
  return {
   pelvis:.12*low,chest:.36*low,ahead:.045*low,rise:-.004*low,across:.062*over,tip:.20*over,bend:.05*over,tilt:.09*over,nod:.05*low,
   hold:[clip(.80*low+.5*Math.max(0,-over)*low),clip(.80*low+.5*Math.max(0,over)*low)],
