@@ -116,7 +116,7 @@ def tailor(p, names):
         y = v[:, 1]; sh = near(v, rest['upperarm_l'] + [0, .02, 0], .105) + near(v, rest['upperarm_r'] + [0, .02, 0], .105)
         if low: limit = L * (.42 + .58 * ramp(y, -.02, -.16)) * (1 + .55 * ramp(y, p.floor * .55, p.floor * .92))
         else:
-            tucked = 'tucked' in name; own = L * (.72 if double and name != 'vest' else 1); limit = own * (1 - .55 * np.clip(sh, 0, 1)) * (1 + .35 * np.exp(-((y - waist) / .07) ** 2)) + (0 if tucked else .010 * ramp(y, .10, -.06)) + (.006 * ramp(y, .0, -.12) if name in JACKETS else 0)
+            tucked = 'tucked' in name; own = L * (.72 if double and name != 'vest' else 1); limit = own * (1 - .55 * np.clip(sh, 0, 1)) * (1 + .35 * np.exp(-((y - waist) / .07) ** 2)) + (0 if tucked else .016 * ramp(y, .10, -.06)) + (.006 * ramp(y, .0, -.12) if name in JACKETS else 0)
             if name in JACKETS: limit = limit + .012 * near(v, rest['neck_01'] + [.03, .02, 0], .09)     # a collar stands
         # A fold is not made by one point. Neighbours move together, and all sheets by one share.
         _, k = cKDTree(v).query(v, k=min(36, len(v))); share_ = np.minimum(1, limit / np.maximum(gap[k].max(1), 1e-4))
@@ -126,7 +126,7 @@ def tailor(p, names):
         g = q['f']; e = np.concatenate([g[:, [0, 1]], g[:, [1, 2]], g[:, [2, 0]]]); e = np.concatenate([e, e[:, ::-1]]); deg = np.maximum(np.bincount(e[:, 0], minlength=len(v)), 1); inner = ((normals(v, g) * nb).sum(1) < 0) * 1.
         for _ in range(4): inner = .5 * inner + .5 * np.bincount(e[:, 0], inner[e[:, 1]], len(v)) / deg
         shift = shift - (.009 if name in JACKETS else .0065) * np.clip(1.6 * inner - .3, 0, 1)
-        q['v'] = v + nb / (np.linalg.norm(nb, axis=1, keepdims=True) + 1e-9) * shift[:, None]; q['fold'] = .0022 if 'suit_01' in name or 'elegantsuit01' in name and 'female' not in name else min(q['fold'], .0032 if name in JACKETS else .38 * L)
+        q['out'] = nb / (np.linalg.norm(nb, axis=1, keepdims=True) + 1e-9); q['v'] = v + q['out'] * shift[:, None]; q['fold'] = .0022 if 'suit_01' in name or 'elegantsuit01' in name and 'female' not in name else min(q['fold'], .0032 if name in JACKETS else .38 * L)
 
 
 def slighter(s):
@@ -150,7 +150,8 @@ def folded(q):
     if q['fold']:
         r0 = v; w = np.sort(q['W'], 1); joint = np.clip(1.4 * (1 - w[:, -1]), 0, 1); warp = np.stack([noise(r0 * 9, 5), noise(r0 * 9, 6), noise(r0 * 9, 7)], 1) * .035; k = (r0 + warp) * [17, 46, 17]
         g = 1 - 2.2 * abs(noise(k, 1)); g2 = 1 - 2.2 * abs(noise((r0 + warp * 1.6) * [34, 60, 34], 2)); slack = .42 + .9 * joint + .35 * np.exp(-((r0[:, 1] - .10) / .10) ** 2)
-        v = v + n * (q['fold'] * slack * (.75 * g + .4 * g2 + .5 * noise(r0 * 13, 3)))[:, None]; n = normals(v, q['f'])
+        # Lining and outer sheet crease as one, or they come through each other.
+        v = v + (q['out'] if 'out' in q else n) * (q['fold'] * slack * (.75 * g + .4 * g2 + .5 * noise(r0 * 13, 3)))[:, None]; n = normals(v, q['f'])
         if q['quilt']: v = v + n * (q['quilt'] * np.sqrt(abs(np.sin(np.pi * r0[:, 1] / .062))) - .5 * q['quilt'])[:, None]; n = normals(v, q['f'])
     return v, n
 
@@ -240,7 +241,10 @@ def build(data, kind, i, shop, work):
         if 'quixote' in name:                                    # the brim has a piece cut out for a chin: to the back with it
             from scipy.spatial.transform import Rotation as Ro
             c = (v.min(0) + v.max(0)) / 2; up = np.linalg.eigh(np.cov((v - c).T))[1][:, 0]; T = Ro.from_rotvec(up * np.pi).as_matrix(); v, n = (v - c) @ T.T * 1.03 + c + [-.014, .008, 0], n @ T.T
-        hi.append(dict(name=name, v=v, n=n, f=f, uv=q['uv'], W=q['W'], tex=q['tex'], mask=q['mask'], alpha=q['alpha']))
+        tex = q['tex']
+        if name in HAIR:                                         # dyed fair, the shaded ends of a wig stay black
+            y = tex[..., :3] @ [.2126, .7152, .0722]; m = np.percentile(y[tex[..., 3] > .5], 60); tex = tex.copy(); tex[..., :3] *= (np.clip(y / m, .02, 3) ** -.5)[..., None]
+        hi.append(dict(name=name, v=v, n=n, f=f, uv=q['uv'], W=q['W'], tex=tex, mask=q['mask'], alpha=q['alpha']))
     cover = next((q for q in hi if q['name'] in HATS and 'veil' not in q['name']), None); thatch = next((q for q in hi if q['name'] in HAIR), None)
     if cover and thatch: under(thatch, cover, (h.joint('joint-l-eye') + h.joint('joint-r-eye')) / 2 + [-.085, .02, 0])
     # What blocks light and sight: everything but brows, lashes and thin hair.
@@ -476,7 +480,8 @@ def wisps(q, A, colour, eye, seed, hat):
     if len(open_) < 20: return
     at = r.choice(open_, 60 if long else 26 if tied else 52); p = v[at]; n = out[at]; crown = c + [-.02, .12, 0]; flow = (p - crown) * [1, .4, 1] / .10 + [0, -.9, 0] + r.normal(0, .45, p.shape); flow -= n * (flow * n).sum(1, keepdims=True); flow /= np.linalg.norm(flow, axis=1, keepdims=True) + 1e-9
     size = r.random((len(at), 1)) ** 1.6; reach = (.030 + .034 * r.random((len(at), 1))) if long else (.016 + .018 * r.random((len(at), 1))); lift = (.007 + .016 * size) if long else (.003 + .006 * size) if tied else (.005 + .010 * size)
-    P = np.stack([p - n * .006, p - n * .004 + flow * reach * .62, p + flow * reach + n * lift], 1).reshape(-1, 3); F = np.arange(len(P)).reshape(-1, 3)
+    low = 1 - (.68 if long or tied else .30) * np.clip((p[:, 1:2] - c[1] - .01) / .06, 0, 1)      # the crown lies flat
+    reach, lift = reach * (.4 + .6 * low), lift * low; P = np.stack([p - n * .006, p - n * .004 + flow * reach * .62, p + flow * reach + n * lift], 1).reshape(-1, 3); F = np.arange(len(P)).reshape(-1, 3)
     own = A['P'][0]; k = np.nonzero(A['kind'][0] == HAIRY)[0]; uv = A['uv'][0][k]; full = colour[np.clip(uv[:, 1].astype(int), 0, SIZE - 1), np.clip(uv[:, 0].astype(int), 0, SIZE - 1), 3] > .9; k = k[full]
     if not len(k): return
     j = k[cKDTree(own[k]).query(p)[1]]; j3 = np.repeat(j, 3); z = np.zeros((len(P), 3))

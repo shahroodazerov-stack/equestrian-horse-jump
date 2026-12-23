@@ -8,7 +8,7 @@
 // event=TYPE,SECONDS,VALUE,FENCE one event of content/ride-events.ts,
 // and cards=1 leaves everybody on their cards. LOW=1 for Performance.
 // It serves its own files and takes the render lock, like quick.mjs.
-import {writeFileSync} from 'node:fs'
+import {mkdirSync,writeFileSync} from 'node:fs'
 import {serve,start} from './host.mjs'
 import {heldByCaller,take} from './lock.mjs'
 const [out,cols,place,...views]=process.argv.slice(2),W=Number(process.env.W||800),H=Number(process.env.H||450),[site,mode='day']=place.split(':')
@@ -28,7 +28,7 @@ try{
   const [name,...rest]=v.split(':'),state={};let end,more={};for(const q of rest){const [k,x]=q.split('=');if(k==='end')end=+x;else if(/^\d+$/.test(k))state[k]=+x;else more[k]=x.split(',').map(Number)}
   const {png,...info}=await p.evaluate(a=>window.shoot(...a),[eyes[name]??name.split(',').map(Number),state,Number(process.env.FRAMES||3),end,more]);shots.push(png);console.log(v,JSON.stringify(info))
  }
- if(out.endsWith('/'))shots.forEach((s,i)=>writeFileSync(out+String(i).padStart(2,'0')+'.png',Buffer.from(s,'base64')))
+ if(out.endsWith('/')){mkdirSync(out,{recursive:true});shots.forEach((s,i)=>writeFileSync(out+String(i).padStart(2,'0')+'.png',Buffer.from(s,'base64')))}
  else{
   const n=Number(cols),sheet=await browser.newPage({viewport:{width:W*Math.min(n,shots.length),height:H*Math.ceil(shots.length/n)}})
   await sheet.setContent('<body style="margin:0;display:flex;flex-wrap:wrap">'+shots.map(s=>`<img style="display:block;width:${W}px;height:${H}px" src="data:image/png;base64,${s}">`).join(''))

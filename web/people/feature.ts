@@ -3,12 +3,12 @@
 // back the stand knows the same things at the same tick.
 import type {RideEvent} from '../sim'
 import type {Run} from '../run'
-import {told} from './crowd-mood'
+import {told,type Told} from './crowd-mood'
 
 // The test pictures (tools/shoot) load this file without the menus of the game,
 // where the state of the app would not load. A study answers for itself.
 let game:typeof import('../app/state')|undefined
-if(document.getElementById('arena'))void import('../app/state').then(m=>{game=m})
+if(typeof document!=='undefined'&&document.getElementById('arena'))void import('../app/state').then(m=>{game=m})
 function rideOf(s:Float32Array):Run|undefined{
  if(!game)return
  const {app,motion}=game
@@ -23,4 +23,5 @@ const placeIn=(run:Run)=>(e:RideEvent)=>{
  if(at)places.set(e,at)
  return at
 }
-told.of=s=>{const run=rideOf(s);return run&&{events:run.rec.events,version:run.version,at:placeIn(run)}}
+export const tellOf=(run:Run):Told=>({events:run.rec.events,version:run.version,at:placeIn(run)})
+told.of=s=>{const run=rideOf(s);return run&&tellOf(run)}

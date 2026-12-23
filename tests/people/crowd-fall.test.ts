@@ -12,9 +12,10 @@ import {unpack} from '../../web/people/crowd-pack'
 import {feel,fallLasts,sitsUp,type Told} from '../../web/people/crowd-mood'
 import {reservation} from '../../web/seating'
 import {rand} from '../../web/mesh'
-import {Core} from '../../web/ride/core'
+import {Run} from '../../web/run'
+import {tellOf} from '../../web/people/feature'
 import {neutral} from '../../content/horse'
-import {ride as ridden,rider} from '../../tools/riding/physics/lib'
+import {rider} from '../../tools/riding/physics/lib'
 import {ring} from '../../content/courses'
 import type {RideEvent} from '../../web/sim'
 import type {Person} from '../../web/crowd'
@@ -69,11 +70,16 @@ const seatedOnly=(l:Look[])=>l.filter((_,i)=>all[i].seated)
  const g=schooling.g[2],s2=state(1.3);s2[1]=g.p[0];s2[2]=g.p[1];const touch:Told={events:[event(H.Rattle,.05,2)],version:22};assert(mood.read(s2,Infinity,touch).relief.age>0);s2[66]=tick+4;const m=mood.read(s2,Infinity,touch);assert(m.relief.age<0&&m.groan.age>0)
 }
 {
- // A real ride of the newest riding with a real fall.
- const wasm=await WebAssembly.compile(readFileSync('public/ride22.wasm'));let seen=0
- for(let seed=1;seed<=6&&!seen;seed++){
-  const course=ring[0],core=new Core(wasm,course,{traits:{...neutral,power:75,scope:70,care:60,courage:60,temper:95,stride:55},seed}),e=ridden(core,rider(course,{pace:1,ask:null})).events,fall=e.find(e=>e.type===H.RiderFall);if(!fall)continue
-  seen++;const m=feel(course).read(core.state,Infinity,{events:e,version:22});assert(m.fall.power===1&&Math.abs(m.fall.age-(core.state[0]-fall.tick)/120)<.05&&m.fall.age>sitsUp);assert(e.every((q,i)=>!i||q.tick>=e[i-1].tick-240))
+ // A real ride of the newest riding with a real fall: live, shown again, and after a step back
+ // the stand feels the same at the same tick, and it knows where the rider lies.
+ const wasm=await WebAssembly.compile(readFileSync('public/ride22.wasm')),mount={...neutral,power:75,scope:70,care:60,courage:60,temper:95,stamina:60,stride:55,trust:50};let seen=0
+ for(let seed=1;seed<=12&&!seen;seed++){
+  const course=ring[0],ground={grip:1,deep:0,seed},run=new Run(wasm,course,0,0,0,3,undefined,{version:22,mount,ground}),h=rider(course,{pace:1,ask:null}),there:number[][]=[];while(!run.finished&&run.s[0]<120*200){run.step(h(run.s));there[run.s[0]]=[run.s[1],run.s[2]]}
+  const fall=run.rec.events.find(e=>e.type===H.RiderFall);if(!fall)continue
+  seen++;run.rec.ticks=run.s[0];const soul=feel(course),live=soul.read(run.s,Infinity,tellOf(run));assert(live.fall.power===1&&live.fall.age>sitsUp)
+  assert(Math.hypot(live.fall.x-there[fall.tick][0],live.fall.z+there[fall.tick][1])<2.5,'They look at the wrong place: '+[live.fall.x,live.fall.z,...there[fall.tick]])
+  const again=new Run(wasm,course,0,0,0,3,structuredClone(run.rec)),at=(t:number)=>{again.seek(t);return JSON.stringify(soul.read(again.s,Infinity,tellOf(again)))}
+  const shown=at(run.s[0]);assert.equal(shown,JSON.stringify(live),'A replay finds another stand');const early=at(fall.tick+90);at(fall.tick-600);assert.equal(at(fall.tick+90),early,'A step back finds another stand');assert(soul.read((again.seek(fall.tick-2),again.s),Infinity,tellOf(again)).fall.age<0,'They know it before it happens')
  }
  assert(seen,'No rider fell')
 }

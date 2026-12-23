@@ -15,6 +15,7 @@ import {bookings} from '../../web/season'
 import {reservation} from '../../web/seating'
 import {terraces,type Bay,type Patron} from '../../web/terrace'
 import {attend,crowd,loadCrowd,roster} from '../../web/crowd'
+import {handFlags} from '../../web/hand-flags'
 import {photographers} from '../../web/press'
 import {nearFigures} from '../../web/people/crowd-figures'
 import {told} from '../../web/people/crowd-mood'
@@ -30,13 +31,15 @@ export async function open(W:number,H:number,site:number,mode:string,low=false){
  const t0=performance.now();roster.length=0
  const w=22,side=3,ang=side*Math.PI/2,at=group(sc,45,0,0);at.rotation.y=ang
  const guests:Patron[]=[],chairs:number[][]=[],bays:Bay[]=[],r_=rand(2231),clothes=rand(77)
- const made={sc,at,w,side,low,night,trim:stop.trim,gold:stop.gold,seat:stop.seat,site,guests,chairs}
+ const made={sc,at,w,side,low,night,trim:stop.trim,gold:stop.gold,seat:stop.seat,site,guests,chairs,bays}
  const own=stop.sides?.[side]??{}
  if(own.stand)grandstand(own.stand,made);else tribune(sc,at,w,own.roof??'canopy',stop.trim,stop.gold,low,site,guests)
+ // Newer stands bring rows, rails and guests of their own.
+ const whole=guests.filter(g=>g.seated).length>200
  const structure=group(sc),st=group(structure,45,0,0);st.rotation.y=ang
  const world=(x:number,z:number)=>[45+Math.cos(ang)*x+Math.sin(ang)*z,-Math.sin(ang)*x+Math.cos(ang)*z]
- box(st,stop.trim,0,.609,-2.6,42,1.218,.24);box(st,0xf4f2ea,0,1.247,-2.57,42,.064,.26)
- for(let b=0;b<4;b++){
+ if(!whole){box(st,stop.trim,0,.609,-2.6,42,1.218,.24);box(st,0xf4f2ea,0,1.247,-2.57,42,.064,.26)}
+ for(let b=0;b<4&&!whole;b++){
   const x=(b-1.5)*10.5;for(const h of [1.735,2.515])box(st,0xc6c5b9,x,h,-3.224,10.5,.049,.049);for(let k=0;k<63;k++)box(st,0xa7a89e,x-5.25+k/6,2.125,-3.224,k%9?.021:.042,.779,.03)
   box(st,0xb8b2a4,x,.8,-3.6,10.5,1.6,.6)
   const people:Patron[]=[],tour=bookings(stop.scene,side,b+4,11,14),places=tour?.places??reservation(14,15,Math.round(210*.8),60+b),next=tour?.rng??r_
@@ -50,7 +53,7 @@ export async function open(W:number,H:number,site:number,mode:string,low=false){
  for(let i=0;i<=14;i++){const z=-21+i*3;rod(structure,0xf4f3ee,V(45.17,0,z),V(45.17,1.2,z),.06,.06,8)}for(const y of [.312,.696,1.08])box(structure,0xf4f3ee,45.1,y,0,.05,.12,42)
  box(structure,0xc9c4b8,47,-.03,0,4.6,.06,60);box(structure,stop.sand?0xd8bd90:0x5e7a35,0,-.05,0,88.4,.06,120)
  bake(structure,true,32)
- terraces(bays,guests);photographers()
+ terraces(bays,guests);photographers();const flags=handFlags(sc,bays,c)
  const lane=group(sc,46.9,0,0);lane.rotation.y=-Math.PI/2
  for(let x=-20,k=rand(5);x<20;){for(let n=1+Math.floor(k()*3.4);n>0;n--,x+=.62+.3*k())attend(lane,V(x,0,-.35*k()),(k()-.5)*.7,{stand:true,phase:k()*6.283,size:.93+.13*k(),shade:.92});x+=.5+2.6*k()*k()}
  const seats=seatShell(),tone=new T.Color(),m=new T.Matrix4()
@@ -79,7 +82,7 @@ export async function open(W:number,H:number,site:number,mode:string,low=false){
   cam.position.set(eye[0],eye[1],eye[2]);cam.fov=eye[6];cam.updateProjectionMatrix();cam.lookAt(eye[3],eye[4],eye[5]);cam.updateMatrixWorld()
   const cut=last!==eye.join();last=eye.join()
   let calls=0,tris=0
-  for(let f=0;f<frames;f++){people(s,touchdown);economy(low);picture(sc,cam,{focus:Math.hypot(eye[0]-eye[3],eye[1]-eye[4],eye[2]-eye[5]),aperture:.01,cut:cut&&!f});economy(false)}
+  for(let f=0;f<frames;f++){people(s,touchdown);flags?.(s);economy(low);picture(sc,cam,{focus:Math.hypot(eye[0]-eye[3],eye[1]-eye[4],eye[2]-eye[5]),aperture:.01,cut:cut&&!f});economy(false)}
   r.info.autoReset=false;r.info.reset();r.info.autoReset=true
   const list=sc.children.filter(o=>o instanceof T.Mesh&&(o.geometry as T.InstancedBufferGeometry).isInstancedBufferGeometry&&!(o instanceof T.InstancedMesh)) as T.Mesh[]
   for(const o of list){const g=o.geometry as T.InstancedBufferGeometry;calls++;tris+=g.instanceCount*(g.index?.count??0)/3}
