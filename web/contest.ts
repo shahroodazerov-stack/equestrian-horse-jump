@@ -6,7 +6,7 @@ import {places,type Show,type Tour} from '../content/season-plan'
 import {dice} from '../content/people'
 import type {Course} from '../content/courses'
 import {eventTest} from './competition'
-import {ability,flat,round,sizes,type Lineup,type Rival,type Sheet,type World} from './rivals'
+import {ability,flat,green,patient,pick,round,sizes,type Lineup,type Rival,type Sheet,type World} from './rivals'
 
 export type Kind='speed'|'clock'|'phases'|'jumpoff'|'grandprix'|'derby'|'bars'|'nations'|'final'|'ride'|'combined'|'championship'
 // `need` is the height a horse has to be ready for, in centimetres.
@@ -93,20 +93,22 @@ export function starters(w:World,line:Lineup,c:Class,seed:number,season:number,s
  if(c.kind==='nations'||c.kind==='championship'){const set=new Set(line.teams),n:Record<string,number>={};return field.filter(q=>set.has(q.t)&&(n[q.t]=(n[q.t]??0)+1)<=4)}
  if(c.kind==='grandprix'||c.kind==='ride'||c.kind==='combined')return field
  const share={bars:.36,derby:.6,speed:.72,clock:.8,phases:.8,jumpoff:.8}[c.kind as 'speed']??.8
- return field.filter(()=>r()<share)
+ // The three of the story draw from dice of their own, here and below, so that
+ // the others ride the same class with them or without them.
+ return field.filter(q=>(q.cast?dice(seed,'start',season,show.id,index,q.cast):r)()<share)
 }
 export function sheets(w:World,show:Show,season:number,c:Class,index:number,line:Lineup,seed:number,build=0,hard=1,quota?:number[]):Sheets{
  const at=places[show.place],grass=!at.sand&&!at.indoor,falls:Record<number,number>[]=[],big=show.level===5&&c.kind==='grandprix'||['final','championship','nations'].includes(c.kind)
  const grade=c.kind==='grandprix'||c.kind==='final'||c.kind==='championship'||c.kind==='nations'
  const r=dice(seed,'ride',season,show.id,index)
- const field=starters(w,line,c,seed,season,show,index,quota),order=field.map(q=>({q,z:r()})).sort((a,b)=>a.z-b.z).map(o=>o.q)
- const rows=order.map((q):Row=>{
+ const field=starters(w,line,c,seed,season,show,index,quota),own=(q:Rival,what:string)=>q.cast?dice(seed,what,season,show.id,index,q.cast):r,order=field.map(q=>({q,z:own(q,'draw')()})).sort((a,b)=>a.z-b.z).map(o=>({q:o.q,r:own(o.q,'ride')}))
+ const rows=order.map(({q,r}):Row=>{
   // The best horse is saved for the big class, the others do the rest.
-  const h=grade||q.h.length===1?q.h[0]:q.h[1+Math.floor(r()*(q.h.length-1))],out:Sheet[]=[]
+  const h=q.cast&&q.cast!=='luana'&&show.level<2&&!at.land?green(q):grade&&q.cast?pick(q,show.place,own(q,'mount')):grade||q.h.length===1?q.h[0]:q.h[1+Math.floor(r()*(q.h.length-1))],out:Sheet[]=[]
   for(let stage=0;stage<c.stages;stage++){
    if(c.kind==='combined'&&!stage){out.push(flat(q,h,r));continue}
    const course=courseOf(show,season,c,stage),land=!!at.land,tall=c.kind==='bars'?Math.min(200,c.tall+stage*10)-6:c.kind==='championship'?[150,155,160][stage]:c.kind==='derby'?146:c.tall
-   const way=land?'field':c.kind==='speed'||c.kind==='clock'||c.kind==='derby'||c.kind==='phases'||c.kind==='championship'&&!stage?'clock':(c.kind==='grandprix'||c.kind==='jumpoff')&&stage?'jumpoff':c.kind==='final'&&stage?'clock':'allowed'
+   const way=land?'field':patient(q,show.level)?'allowed':c.kind==='speed'||c.kind==='clock'||c.kind==='derby'||c.kind==='phases'||c.kind==='championship'&&!stage?'clock':(c.kind==='grandprix'||c.kind==='jumpoff')&&stage?'jumpoff':c.kind==='final'&&stage?'clock':'allowed'
    const split=c.kind==='phases'?1-(course.g[phaseEnd(course)]?along(course,phaseEnd(course)):.5):undefined
    const sheet=round(q,h,{course,tall,way,big,grass,build,hard,split},r,falls[stage]??={})
    out.push(sheet)
