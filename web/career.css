@@ -242,3 +242,36 @@ tr.me .move{color:inherit}
 .stops td:nth-child(3){white-space:normal;text-align:left!important}
 .stops td{vertical-align:baseline}
 .rail{margin-bottom:1rem}
+/* The report of a round, with a person on it. */
+.report .talk{margin:0 0 1.1rem}
+.report .talk h4{color:var(--gold)}
+.report .talk .mine{border-left-color:var(--gold)}
+/* The prize-giving. The leather keeps to the left, and the ribbon hangs over
+   the ground where it was won. */
+#ui .panel.giving{--flap:min(43rem,56vw)}
+#ui .panel.giving .ground{left:calc(var(--flap) - 1rem)}
+.giving .sheet{gap:1.1rem}
+.giving h2{width:max-content;max-width:100%;font:600 clamp(2.9rem,5.6vw,5.2rem)/.98 var(--serif);letter-spacing:-.022em;padding-bottom:.1em;color:transparent;background:linear-gradient(168deg,#f3dfa9 0%,#cfa75a 38%,#f0d694 52%,#b88c43 78%,#e4c67f);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 -1px 0 #0009) drop-shadow(0 1px 0 #ffe9b81f)}
+.career.giving header{display:flex;flex-direction:column-reverse;align-items:flex-start;gap:.5rem;padding-top:4vh}
+.career.giving header .kicker{margin:0;text-align:left;align-self:flex-start}
+.giving .under{font-size:1.3em;color:var(--white);margin:0 0 1.5rem}
+.giving .call{font:500 1.62em/1.32 var(--serif);letter-spacing:-.012em;color:var(--white);margin:0 0 .7rem;max-width:26em}
+.giving .sees{margin:0 0 1.2rem;max-width:44ch}
+.giving .three{width:100%;margin-top:1.4rem}
+.giving .three td:first-child{width:2em}
+.giving .three td:last-child{text-align:right}
+.giving .ribbon{position:absolute;z-index:2;left:calc(var(--flap) + (100vw - var(--flap))/2);top:50%;width:min(27rem,68vh,calc((100vw - var(--flap))*.78));transform:translate(-50%,-52%);text-align:center;filter:drop-shadow(0 1.4rem 1.6rem #0009)}
+.rosette{display:block;width:100%;height:auto;overflow:visible}
+.rosette .place{font:600 74px var(--serif);text-anchor:middle;fill:#3a2712;letter-spacing:-.03em}
+.rosette .sash{font:600 25px var(--serif);letter-spacing:.06em;fill:#2f1d0a}
+.giving .purse{position:absolute;inset:auto 0 -3.4rem;font:600 2rem/1 var(--serif);color:var(--white);text-shadow:0 2px 14px #000c,0 1px 2px #000;margin:0 auto;max-width:none}
+#ui[data-enter=in] .giving .ribbon{animation:pinned .5s cubic-bezier(.2,1.2,.35,1) .12s both}
+@keyframes pinned{from{opacity:0;transform:translate(-50%,-60%) rotate(-7deg) scale(1.16)}}
+@media (prefers-reduced-motion:reduce){#ui[data-enter=in] .giving .ribbon{animation:none}}
+@media (max-width:760px){
+ #ui .panel.giving{--flap:100vw}
+ .giving .ribbon{left:auto;right:1rem;top:1rem;width:7.4rem;transform:none}
+ .giving .purse{position:static;font-size:1.1rem;margin-top:-1.4rem}
+ .career.giving header{padding:0}
+ #ui[data-enter=in] .giving .ribbon{animation:none}
+}
