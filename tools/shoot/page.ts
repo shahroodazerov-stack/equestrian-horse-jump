@@ -128,7 +128,7 @@ export async function open(canvas:HTMLCanvasElement){
   let s=run.s
   const felt=ask.feel&&{type:ask.feel[0],value:ask.feel[1],tick:tick-Math.round(120*(ask.feel[2]??.5)),side:ask.feel[3]??1,limb:ask.feel[4]??2,index:s[24]}
   // What the horse feels and does comes from the events of the ride (web/horse/feature.ts).
-  view.scene.traverse(o=>{if(o.userData.way)o.userData.way.ride=ask.rider&&ask.rider[0]!=='old'?{events:felt?[...run.rec.events,felt].sort((a,b)=>a.tick-b.tick):run.rec.events,c:run.course,version:run.rec.version,steps:run.rec.steps}:undefined})
+  view.scene.traverse(o=>{if(o.userData.way)o.userData.way.ride=site>=200&&!ask.rider||ask.rider&&ask.rider[0]!=='old'?{events:felt?[...run.rec.events,felt].sort((a,b)=>a.tick-b.tick):run.rec.events,c:run.course,version:run.rec.version,steps:run.rec.steps}:undefined})
   study.off=!!ask.before
   // Ride on until this many metres are left to a numbered jump.
   if(near){

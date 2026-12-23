@@ -49,9 +49,9 @@ export function country(m:Mood,s:Float32Array,free:number,{c,landed=9}:Ground){
  // The fence he is coming to. He keeps what he does about it as he takes off, and free takes
  // it away in the first quarter of the arc. Who runs past it forgets it.
  const goal=air?over:next,far=goal?.k?(goal.p[0]-s[1])*goal.d[0]+(goal.p[1]-s[2])*goal.d[1]:99,ahead=far<26&&(air||far>-2.5)?free*(air?1:ramp(far,-2.5,0)):0
- // How far he has come back in front of water, and how deep he stands in it. Both take
+ // How far he has come back in front of water (some of it he gives up for the take-off), and how deep he stands in it. Both take
  // the stretch out of the gallop.
- const come=ahead&&wetBehind(c,goal!)?ramp(-far,-24,-11)*ahead:0,deep=smooth(wade(c,s[1],s[2])/.10)*free*ramp(v,.4,2)
+ const come=ahead&&wetBehind(c,goal!)?ramp(-far,-24,-11)*(1-.55*ramp(-far,-7,-2.4))*ahead:0,deep=smooth(wade(c,s[1],s[2])/.10)*free*ramp(v,.4,2)
  const run=galloping(v)*free*(1-.75*Math.max(come,deep))
  const {up,down}=slope(s[1],s[2],s[3]),going=free*ramp(v,.8,3),strong=ramp(v,3.5,8)
  if(run){
@@ -68,14 +68,14 @@ export function country(m:Mood,s:Float32Array,free:number,{c,landed=9}:Ground){
  }
  if(down){
   const w=going*down
-  m.neck+=w*(.10+.04*strong);m.head-=w*.05;m.pitch+=w*.050;m.tuck+=w*.13;m.sink+=w*.045;m.chest+=w*.020;m.flag+=.2*w
+  m.neck+=w*(.15+.07*strong);m.head-=w*.10;m.pitch+=w*.055;m.tuck+=w*.15;m.sink+=w*.060;m.chest+=w*.020;m.flag+=.2*w
  }
  // ---- Something in front of him ----
  if(ahead){
   const shy=s[St.Grip]>0?1.25-.75*clip(s[St.Trust]):.7,fall=ramp(dropOf(goal!),.10,.42),close=ramp(-far,-15,-6.5)*ahead
   if(come){
    // A check: he comes up in front and back on his hocks, both ears on it.
-   m.neck+=.25*come;m.head-=.07*come;m.tuck+=.13*come;m.sink+=.035*come;m.pitch+=.040*come;m.step+=.22*come
+   m.neck+=.37*come;m.head-=.15*come;m.tuck+=.20*come;m.sink+=.060*come;m.pitch+=.060*come;m.step+=.22*come
    m.ears[0]+=1.1*come;m.ears[1]+=1.1*come;m.flag+=.15*come;m.nostril+=.3*come
   }
   // Down goes the nose, to see the bottom of a ditch or the ground behind the edge.
@@ -83,14 +83,14 @@ export function country(m:Mood,s:Float32Array,free:number,{c,landed=9}:Ground){
   if(peer){m.neck-=.24*peer;m.head-=.16*peer;m.tuck+=.07*peer;m.sink+=.02*peer;m.ears[0]+=1.0*peer;m.ears[1]+=1.0*peer}
  }
  // ---- In the water: every foot has to come out of it, and the hind legs shove ----
- if(deep){m.step+=.55*deep;m.neck+=.17*deep;m.head-=.03*deep;m.tuck+=.07*deep;m.pitch+=.030*deep;m.up+=.024*deep*Math.cos(phase-1);m.flag+=.35*deep;m.ears[0]-=.2*deep;m.ears[1]+=.3*deep}
+ if(deep){m.step+=.55*deep;m.neck+=.30*deep;m.head-=.10*deep;m.tuck+=.11*deep;m.sink+=.030*deep;m.pitch+=.045*deep;m.up+=.024*deep*Math.cos(phase-1);m.flag+=.35*deep;m.ears[0]-=.2*deep;m.ears[1]+=.3*deep}
  // ---- In the air and after it ----
  const g=air?over:landed<1?last:undefined
  if(!g?.k)return
- const fall=Math.max(ramp(dropOf(g),.06,.42),wetBehind(c,g)?.55:0)
+ const edge=ramp(dropOf(g),.06,.42),fall=Math.max(edge,wetBehind(c,g)?.55:0)
  if(air){
   const t=s[19],down=ramp(t,.42,.86)
-  if(fall){m.neck+=fall*(-.10*smooth(t/.22)*(1-ramp(t,.3,.55))+.38*down);m.head+=fall*(.10*down-.08*smooth(t/.25)*(1-ramp(t,.3,.6)));m.pitch-=.035*fall*down;m.chest+=.020*fall*down;m.tuck+=.05*fall*down}
+  if(fall){m.neck+=.38*fall*down-.10*edge*smooth(t/.22)*(1-ramp(t,.3,.55));m.head+=.10*fall*down-.08*edge*smooth(t/.25)*(1-ramp(t,.3,.6));m.pitch-=.035*fall*down;m.chest+=.020*fall*down;m.tuck+=.05*fall*down}
   if(g.k===6){const flat=smooth(t/.25)*(1-ramp(t,.70,1));m.neck-=.17*flat;m.head+=.17*flat;m.tuck-=.10*flat;m.pitch-=.02*flat;m.flag+=.3*flat}
  }else if(fall){
   // The first stride: from the neck held up behind him into the fold, and up again.
