@@ -499,7 +499,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const touch=air?(fly-1)*s[43]:landing
   setMane(t,speed,sway,touch)
   tail.set(t,speed,phase,k,bend,seek,(g===4?.575:.48)*2*pi,air?(fly-1)*s[43]:landing,s[8],pitch,pelvis.dock,s[43],s[36],gathering)
-  sit.ride({s,t,salute,touchdown,earlierSeat,prepared,look,revision,air,fly,arc,phase,speed,k,col,landing,incoming,resume,kind,active,walk,cantering,gallop,runWeight,carriage,loadBlend,bob,pitch,rocking,sway,bend,roll,shoulderRoll,shift,barrel,drift,sink,soften,raise,yieldSeat,releaseSeat,slideBack,roundPush,interval,age,committed,before,effort,brace,impact,grade,cushionXC,nod,mouth,rebound,spine,neckM,headM})
+  sit.ride({s,t,salute,touchdown,prepared,look,revision,air,fly,arc,phase,speed,k,col,landing,incoming,resume,kind,active,walk,gallop,carriage,loadBlend,bob,pitch,rocking,sway,bend,roll,shoulderRoll,shift,barrel,drift,sink,soften,raise,yieldSeat,releaseSeat,slideBack,roundPush,interval,age,committed,before,impact,cushionXC,nod,mouth,rebound,wave:{neck:wave.neck*(1+own*(swinging-1)),face:wave.face},form:way.form,spine,neckM,headM})
   fork?.set(chest,slides)
  }
  return {root,pose,way,rider,back,face,horse,coatState,head,feet,limbs,torso,saddle,bones,reins,spare,fork,tail,mane,film,person}

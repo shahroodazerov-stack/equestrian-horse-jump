@@ -1,0 +1,99 @@
+// The seat as numbers: how far pelvis, chest and head lean, how high the rider is over the
+// leather, how much the hands give and how deep the heel is, for every gait and through
+// a jump. ride-pose.ts makes a body of it. Angles in radians, forward is above nought.
+//
+// Sources for the leans: elite riders over 1.20 m have the trunk 15 degrees in front of
+// the vertical in the approach, 56 in the air and 23 on landing, with 117, 80 and 135
+// degrees between trunk and thigh. In the canter between fences it is 10 to 20.
+import {clip,mix} from '../mesh'
+import {ramp} from '../grip'
+import type {Gaits} from '../horse/gait-trunk'
+const {sin,cos,PI}=Math,rad=PI/180
+
+// A smooth line through a table of [place, value]. It never swings past a value.
+export function curve(keys:readonly (readonly [number,number])[]){
+ const n=keys.length,x=keys.map(k=>k[0]),y=keys.map(k=>k[1]),step=x.slice(1).map((v,i)=>(y[i+1]-y[i])/(v-x[i]))
+ const slope=y.map((_,i)=>{
+  if(!i||i===n-1||step[i-1]*step[i]<=0)return 0
+  const a=x[i]-x[i-1],b=x[i+1]-x[i]
+  return 3*(a+b)/((2*b+a)/step[i-1]+(b+2*a)/step[i])
+ })
+ return (t:number)=>{
+  if(t<=x[0])return y[0]
+  if(t>=x[n-1])return y[n-1]
+  let i=0;while(t>x[i+1])i++
+  const h=x[i+1]-x[i],u=(t-x[i])/h,v=u*u*(3-2*u)
+  return y[i]*(1-v)+y[i+1]*v+h*u*(1-u)*(slope[i]*(1-u)-slope[i+1]*u)
+ }
+}
+
+// ---- The jump --------------------------------------------------------------------
+// Place 0 is the push, 1 the first forefoot on the ground. After that the same clock goes
+// on, so that every line runs through the landing without a corner.
+const LAND=.9 // seconds from 1 to 2
+const lean=curve([[0,20],[.08,26],[.20,43],[.32,53],[.44,56],[.58,55],[.72,49],[.86,38],[1,27],[1.09,23],[1.20,22],[1.34,23],[1.62,17]])
+// Hip over its place on the leather, in millimetres.
+const lift=curve([[0,16],[.12,34],[.28,74],[.45,94],[.62,95],[.80,84],[1,64],[1.10,46],[1.24,22],[1.40,12],[1.62,14]])
+const back=curve([[0,0],[.14,8],[.34,-22],[.55,-42],[.80,-40],[1,-26],[1.2,-6],[1.4,0]])
+// The hand on its way along the neck, and the leather it lets through.
+const give=curve([[0,0],[.05,.22],[.13,.78],[.24,1],[.62,1],[.80,.92],[1,.72],[1.12,.50],[1.34,.13],[1.55,0]])
+const slack=curve([[0,0],[.12,.35],[.30,1],[.60,1],[.85,.55],[1,.45],[1.12,.8],[1.3,.45],[1.55,0]])
+// The lower leg swings forward as the horse comes down.
+const swing=curve([[.38,0],[.72,1],[1,1],[1.12,.6],[1.32,0]])
+const heel=curve([[0,12],[.12,17],[.30,12],[.60,11],[.85,14],[1,19],[1.08,23],[1.24,17],[1.5,12]])
+
+// ---- The gaits -------------------------------------------------------------------
+const LEAN={stand:.045,trot:.115,canter:.19,gallop:.33}
+// Lags in radians of the stride: pelvis first, then chest, then head.
+const ROUND=.035
+const LAG={pelvis:.30,chest:.75,head:1.15}
+
+export type Riding={
+ mode:number,phase:number,gaits:Gaits
+ active:number,carriage:number,loaded:number   // weights of the moving horse, of the canter and of its feet on the ground
+ pitch:number,rocking:number,bob:number,sway:number
+ air:boolean,arc:number,since:number           // since the last landing, in seconds
+ ready:number,size:number                      // prepared for the take-off, and how big the jump is, 0 to 1
+ deep:number,long:number                       // how it went, see jump-form.ts
+}
+export type Seat={pelvis:number,chest:number,head:number,lift:number,ahead:number,give:number,slack:number,heel:number,base:number,above:number,shin:number}
+export function seatOf(r:Riding):Seat{
+ const {mode,phase,gaits,active,carriage,loaded,pitch,rocking,bob,sway,air,arc,since,ready,size}=r
+ const dress=mode===1,{walk,trot,canter,gallop}=gaits
+ // The saddle rocks once in a canter stride and twice in the walk, see gait-trunk.ts.
+ const rock=(lag:number)=>carriage*(.070+.045*gallop)*cos(phase-.754+.45*gallop-lag)
+ const step=(lag:number)=>loaded*walk*.062*cos(2*phase-.82-lag)
+ const post=loaded*trot*sin(phase),slope=.24*(pitch-(dress?0:rocking))
+ if(dress){
+  // Long leathers, upright, the loin takes the swing.
+  const upright=-.089+.06*sway*active+slope
+  return {pelvis:-(upright+.5*rock(.2)+.4*step(.2)),chest:-(upright-.12*rock(.7)),head:0,lift:-.14*bob,ahead:.012*carriage*cos(phase-3.04),give:0,slack:0,heel:.085,base:-upright,above:0,shin:0}
+ }
+ const base=LEAN.stand+LEAN.trot*trot+LEAN.canter*canter+LEAN.gallop*gallop+.055*ready-slope
+ // The leading forefoot takes the weight at .62 of the stride: ankles and knees give.
+ const fall=carriage*(.5+.5*cos(phase-2*PI*.62))
+ // The pelvis stands a little steeper than the chest, so that the loin is long and flat.
+ let pelvis=base-ROUND+.055*post-.95*rock(LAG.pelvis)-.6*step(.3),chest=base+ROUND+.045*post-.42*rock(LAG.chest)-.15*step(.8)
+ let head=.07*rock(LAG.head)
+ // Close to the leather, never through it.
+ const off=.045*trot*loaded+.045*post+.016*carriage+.074*gallop-.4*bob
+ let high=.5*(off+Math.sqrt(off*off+.000144))-.006
+ // Without the waves of the stride: where the hands find their place.
+ const stand=LEAN.stand+LEAN.trot*trot+LEAN.canter*canter+LEAN.gallop*gallop,above=.045*trot+.016*canter+.074*gallop
+ let ahead=.030*(post+trot*loaded)+.022*carriage*cos(phase-3.04)-.012*gallop,hand=0,loose=0,shin=0,sole=(6+3*trot+5*canter+gallop)*rad+.075*fall-.03*post
+ const go=(q:number,w:number)=>{
+  if(w<=0)return
+  const much=mix(.74,1,size),leanAt=(t:number)=>rad*(15+(lean(t)-15)*(lean(t)>15?much:1))
+  // Too close: thrown forward. Too far: the body stays behind and the hands slip on.
+  const early=ramp(q,.02,.20)*(1-ramp(q,.45,.80)),form=early*(.15*r.deep-.25*r.long)
+  pelvis=mix(pelvis,leanAt(q)-ROUND+.7*form,w);chest=mix(chest,leanAt(q-.035)+ROUND+form,w)
+  head*=1-w;high=mix(high,.001*lift(q)*mix(.8,1,size)-.02*early*r.long,w)
+  ahead=mix(ahead,.001*back(q)+.03*early*(r.deep-1.5*r.long),w)
+  hand=mix(hand,give(q)*mix(.8,1,size),w);loose=mix(loose,slack(q),w);shin=mix(shin,swing(q)*Math.tanh(Math.max(0,-pitch)*3),w);sole=mix(sole,heel(q)*rad,w)
+ }
+ // Out of the last landing first, then into this jump.
+ const after=1+since/LAND
+ if(after<1.63)go(after,1-ramp(after,1.14,1.62))
+ if(air)go(arc,ramp(arc,0,.22))
+ return {pelvis,chest,head,lift:high,ahead,give:hand,slack:loose,heel:sole,base:stand,above,shin}
+}
