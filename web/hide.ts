@@ -392,7 +392,10 @@ export function hide(look:Horse,low:boolean){
   if(!low){
    const hair=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.44,ior:1.5,anisotropy:.52,anisotropyRotation:Math.PI/2,side:T.DoubleSide,alphaToCoverage:true}),eye={value:new T.Vector4()}
    hair.normalMap=maps.relief;(hair as {defines?:Record<string,unknown>}).defines={...(hair as {defines?:Record<string,unknown>}).defines,HIDE_RICH:0}
-   hair.onBeforeCompile=(shader,r)=>{material.onBeforeCompile(shader,r);shader.uniforms.eye=eye;tuft(shader)}
+   // The coat's shader as it is now: a show ground adds its light to each of the
+   // two materials later, and the tufts must not get the coat's share as well.
+   const paint=material.onBeforeCompile
+   hair.onBeforeCompile=(shader,r)=>{paint.call(material,shader,r);shader.uniforms.eye=eye;tuft(shader)}
    hair.customProgramCacheKey=()=>'hide-3-fur'
    furs.set(material,{material:hair,eye})
   }
