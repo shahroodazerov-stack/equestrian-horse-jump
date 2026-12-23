@@ -16,16 +16,16 @@ export const lobes:readonly Lobe[]=[
  ['shoulder',.560,1.350,.140,.050,-45,7,0,.1,1],
  ['shoulder',.835,1.515,.200,.044,62,9,.45,-.2,1],
  // long head to the point of the elbow, side head across the upper arm, front of the forearm
- ['triceps',.478,1.215,.150,.066,-76,12,0,0,1],
- ['triceps',.575,1.128,.105,.046,30,10,0,0,1],
+ ['triceps',.470,1.225,.145,.062,-76,12,0,0,1],
+ ['triceps',.590,1.130,.095,.044,28,9,0,0,1],
  ['triceps',.628,.890,.110,.026,88,4,.5,0,1],
  ['breast',.800,1.190,.085,.062,84,12,1,-.1,.4],
  ['breast',.735,1.095,.070,.045,60,8,.7,-.3,.7],
  // splenius along the upper half, the fan before the withers
  ['neck',.830,1.755,.220,.062,44,9,0,.1,1],
  ['neck',.600,1.585,.120,.046,40,7,0,.3,1],
- ['loin',-.480,1.515,.150,.062,4,10,0,.8,.8],
- ['croup',-.640,1.475,.170,.088,-34,12,-.1,.6,1],
+ ['loin',-.450,1.520,.120,.055,4,9,0,.8,.8],
+ ['croup',-.655,1.468,.155,.085,-36,12,-.1,.6,1],
  ['croup',-.735,1.360,.090,.060,-62,7,-.2,.2,1],
  // the tight sheet from the hip to the stifle, and the four-headed muscle over the knee-cap
  ['thigh',-.505,1.285,.140,.046,-70,7,.3,0,1],
