@@ -20,6 +20,9 @@ export const mirrorShader=`
  }
  #endif
 `
+// Ripples swallow anything smaller than a hand. Buckles, reins, lashes and locks
+// stay out of the picture, which spares it more than half of its draws.
+const fine=/^$|^Rein |metal|rope|fleece|locks|hair$|lash|eye|hide|hard|vest|whiskers|forelock/
 const reach=2.9 // metres from the hooves to the top of the hat
 export function patchFor(eye:T.Vector3,x:number,z:number,level:number,out:T.Vector4){
  const h=eye.y-level,dx=eye.x-x,dz=eye.z-z,share=reach/(reach+h)*.5;return out.set(x+dx*share,z+dz*share,Math.hypot(dx,dz)*share+2.3,1)
@@ -32,7 +35,7 @@ export function under(camera:T.PerspectiveCamera,eye:T.Vector3,level:number,spot
 }
 export function pairReflection(sc:T.Scene,key:T.DirectionalLight,actor:T.Group,rider:T.Group){
  const level=sc.getObjectByName('Living water')?.userData.level as ((x:number,z:number)=>number|undefined)|undefined;if(!level)return
- const target=new T.WebGLRenderTarget(512,512,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter}),feed=new T.Scene(),camera=new T.PerspectiveCamera(),sun=new T.DirectionalLight(key.color,key.intensity),spot=pairMirror.spot.value
+ const target=new T.WebGLRenderTarget(512,512,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter}),feed=new T.Scene(),camera=new T.PerspectiveCamera(),sun=new T.DirectionalLight(key.color,key.intensity),spot=pairMirror.spot.value,small:T.Object3D[]=[]
  feed.add(sun,sun.target,new T.HemisphereLight(0xe0edff,0xbca588,1.45));pairMirror.pairMap.value=target.texture;spot.w=0
  return {
   update(r:Renderer,lens:T.PerspectiveCamera){
@@ -40,9 +43,9 @@ export function pairReflection(sc:T.Scene,key:T.DirectionalLight,actor:T.Group,r
    patchFor(lens.position,x,z,top,spot);under(camera,lens.position,top,spot);sun.position.copy(key.position);sun.target.position.copy(key.target.position)
    const parent=actor.parent!,shown=rider.visible,masked=!!rider.userData.headless,clear=r.getClearColor(Object.assign(new T.Color(),{a:0})),alpha=r.getClearAlpha()
    try{
-    r.info.render.frame++;feed.add(actor);rider.visible=true;if(masked)headless(rider,false);r.setRenderTarget(target);r.setClearColor(0,0)
+    r.info.render.frame++;feed.add(actor);rider.visible=true;if(masked)headless(rider,false);actor.traverseVisible(o=>{if(o instanceof T.Mesh&&fine.test(o.name||o.parent?.name||''))small.push(o)});for(const o of small)o.visible=false;r.setRenderTarget(target);r.setClearColor(0,0)
     const brief=economy(true);try{r.render(feed,camera)}finally{economy(brief)}
-   }finally{r.setClearColor(clear,alpha);r.setRenderTarget(null);parent.add(actor);rider.visible=shown;if(masked)headless(rider,true)}
+   }finally{for(const o of small)o.visible=true;small.length=0;r.setClearColor(clear,alpha);r.setRenderTarget(null);parent.add(actor);rider.visible=shown;if(masked)headless(rider,true)}
   },
   dispose(){target.dispose();if(pairMirror.pairMap.value===target.texture){pairMirror.pairMap.value=null;spot.w=0}}
  }
