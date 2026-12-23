@@ -33,7 +33,7 @@ views.forEach((view,row)=>times.forEach((t,k)=>{
   if(!shadow)for(let i=0;i<end;i+=3){const p=index[i]*3,q=index[i+1]*3,r=index[i+2]*3;v.fromArray(at,p);c.crossVectors(a.fromArray(at,q).sub(v),b.fromArray(at,r).sub(v));for(const j of [p,q,r]){up[j]+=c.x;up[j+1]+=c.y;up[j+2]+=c.z}}
   for(let i=0;i<end;i+=3){
    const p=index[i]*3,q=index[i+1]*3,r=index[i+2]*3,x0=seen[p],y0=seen[p+1],x1=seen[q],y1=seen[q+1],x2=seen[r],y2=seen[r+1],area=(x1-x0)*(y2-y0)-(x2-x0)*(y1-y0)
-   if(Math.abs(area)<1e-9)continue
+   if(Math.abs(area)<1e-9||Math.min(seen[p+2],seen[q+2],seen[r+2])<.1)continue // behind the camera
    for(let y=Math.max(0,Math.floor(Math.min(y0,y1,y2)));y<=Math.min(H-1,Math.ceil(Math.max(y0,y1,y2)));y++)for(let x=Math.max(0,Math.floor(Math.min(x0,x1,x2)));x<=Math.min(W-1,Math.ceil(Math.max(x0,x1,x2)));x++){
     const w0=((x1-x)*(y2-y)-(x2-x)*(y1-y))/area,w1=((x2-x)*(y0-y)-(x0-x)*(y2-y))/area,w2=1-w0-w1;if(w0<0||w1<0||w2<0)continue
     const f=((Y+y)*W*cols+X+x)*3

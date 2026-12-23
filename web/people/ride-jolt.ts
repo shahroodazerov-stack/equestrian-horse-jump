@@ -105,8 +105,6 @@ export function hanging(seat:number,lean:number):Part{
   foot:[[-.050*low,.020*low+.045*Math.max(0,over),.01*low],[-.050*low,.020*low+.045*Math.max(0,-over),.01*low]],grip:low,slack:.35*low
  }
 }
-// Two strokes on the neck with the right hand. Nought to one is one stroke.
-export const pat=(t:number)=>({over:bell(t,.40,1.15,.45),stroke:t<.35||t>1.75?0:Math.sin(Math.PI*((t-.35)/.70))**2})
 
 // ---- What is going on now ----------------------------------------------------------
 function add(m:Jolt,p:Part){

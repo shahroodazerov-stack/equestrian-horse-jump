@@ -111,8 +111,11 @@ const G=9.81,TICK=1/120
 export type Start={x:number,z:number,ground:number,yaw:number,speed:number,side:number,kind:keyof typeof ways,push:number}
 // Where the middle of the hips is at each tick, in the frame of the fall: X along the way
 // of the throw, Y up from the ground, Z to its right.
-type Plan={kind:keyof typeof ways,side:number,yaw:number,stage:(t:number)=>number,path:Float64Array,land:number,origin:Vector3,bends?:Float64Array}
+type Plan={kind:keyof typeof ways,side:number,yaw:number,stage:(t:number)=>number,path:Float64Array,land:number,origin:Vector3,bends?:Float64Array,reach?:(tick:number)=>void}
 export const ticks=400
+// The path is found step by step, and all of it at once is a dropped frame at the very moment
+// when everybody looks. So it is only worked out as far as somebody asks. What comes out is
+// the same whether it was asked for tick by tick or all at once.
 export function planOf(b:Frame,s:Start):Plan{
  // After a stop he goes over the shoulder, past the fence. In the canter he goes on beside
  // the horse, a little apart from it.
@@ -125,7 +128,9 @@ export function planOf(b:Frame,s:Start):Plan{
  const path=new Float64Array(3*(ticks+1)),at=V(0,high,0),go=V(speed,rise,kind==='off'?side*aside:0)
  let was=mass(b,trunk(kind,side,0)),down=false
  path.set([0,high,0])
- for(let i=1;i<=ticks;i++){
+ let walked=0
+ const walk=(to:number)=>{while(walked<Math.min(to,ticks)){
+  const i=++walked
   const now=mass(b,trunk(kind,side,stage(i*TICK))),floor=Math.max(...now.map(([p,r])=>r-p.y))
   go.y-=G*TICK
   const y=at.y+go.y*TICK
@@ -139,18 +144,22 @@ export function planOf(b:Frame,s:Start):Plan{
    go.x=slip.x-turn.x;go.z=slip.z-turn.z;go.y=Math.min(.35,(floor-at.y)/TICK);if(!down)go.y=Math.min(go.y,0);at.y=floor;down=true
   }else at.y=y
   at.x+=go.x*TICK;at.z+=go.z*TICK;path.set([at.x,at.y,at.z],3*i);was=now
- }
+ }}
  const plan:Plan={kind,side,yaw,stage,path,land,origin:V(s.x,s.ground,s.z)}
  // Elbows and knees that would dig in are turned up, to whichever side is nearer. Rolling
  // over them that side changes in one tick. So where they point is gone through once,
  // rounded off over a twentieth of a second and kept.
  const raw=new Float64Array(12*(ticks+1)),bends=new Float64Array(12*(ticks+1)),level:Plan={...plan,yaw:0,origin:V()},from=still(),middle=V(),out=V(),until=Math.min(ticks,Math.ceil((rest+1.6)*120))
- for(let i=0;i<=until;i++){
-  const q=fallenAt(b,level,i*TICK,from,X,()=>0,1);[[q.shoulders,q.elbows,q.wrists],[q.hips,q.knees,q.ankles]].forEach(([a,joint,end],k)=>[0,1].forEach(j=>out.subVectors(joint[j],middle.lerpVectors(a[j],end[j],.5)).normalize().toArray(raw,12*i+6*k+3*j)))
- }
  const near=Array.from({length:23},(_,k)=>Math.exp(-(((k-11)/5)**2)))
- for(let i=0;i<=ticks;i++)for(let k=0;k<12;k++){let sum=0;for(let j=0;j<23;j++)sum+=near[j]*raw[12*clip(i+j-11,0,until)+k];bends[12*i+k]=sum}
+ let felt=-1,rounded=-1
+ const feel=(to:number)=>{while(felt<Math.min(to,until)){
+  const i=++felt,q=fallenAt(b,level,i*TICK,from,X,()=>0,1);[[q.shoulders,q.elbows,q.wrists],[q.hips,q.knees,q.ankles]].forEach(([a,joint,end],k)=>[0,1].forEach(j=>out.subVectors(joint[j],middle.lerpVectors(a[j],end[j],.5)).normalize().toArray(raw,12*i+6*k+3*j)))
+ }}
  plan.bends=bends
+ plan.reach=tick=>{
+  const to=Math.min(ticks,tick);walk(to+12);feel(to+11)
+  while(rounded<to){const i=++rounded;for(let k=0;k<12;k++){let sum=0;for(let j=0;j<23;j++)sum+=near[j]*raw[12*clip(i+j-11,0,until)+k];bends[12*i+k]=sum}}
+ }
  return plan
 }
 const still=():Seated=>{const two=()=>[V(),V()],turns=()=>[new Quaternion(),new Quaternion()];return {hip:V(),turn:new Quaternion(),chest:new Quaternion(),face:new Quaternion(),head:V(),shoulders:two(),elbows:two(),wrists:two(),hands:turns(),knees:two(),ankles:two(),feet:turns()}}
@@ -178,7 +187,7 @@ function bent(a:Vector3,b:Vector3,upper:number,lower:number,pole:Vector3,floor:n
 // looks after it.
 export function fallenAt(b:Frame,plan:Plan,t:number,from:Seated,horse:Vector3,ground:(x:number,z:number)=>number,free=smooth(t/.24)):Body{
  const {kind,side,yaw,origin}=plan,w=ways[kind],p=plan.stage(Math.min(t,3.35)),q=trunk(kind,side,p,t),world=about(Y,yaw)
- const f=clip(t*120,0,ticks-.001),i=Math.floor(f),u=f-i,hip=V(...[0,1,2].map(k=>mix(plan.path[3*i+k],plan.path[3*i+3+k],u)) as [number,number,number]).applyQuaternion(world).add(origin)
+ const f=clip(t*120,0,ticks-.001),i=Math.floor(f),u=f-i;plan.reach?.(i+1);const hip=V(...[0,1,2].map(k=>mix(plan.path[3*i+k],plan.path[3*i+3+k],u)) as [number,number,number]).applyQuaternion(world).add(origin)
  // Where the elbow or the knee of this side points, from the plan once there is one.
  const bend=(k:number,j:number,own:Vector3)=>plan.bends?own.set(...[0,1,2].map(n=>mix(plan.bends![12*i+6*k+3*j+n],plan.bends![12*i+12+6*k+3*j+n],u)) as [number,number,number]).applyQuaternion(world):own,deep=plan.bends?-1e3:0
  // On a slope the ground is somewhere else.
