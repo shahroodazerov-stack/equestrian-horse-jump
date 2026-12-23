@@ -3,7 +3,7 @@
 import {layouts,type Settings} from './controls'
 type Key=Exclude<keyof Settings,'bindings'>
 type Line={key:Key,name:string,note:string,items?:string[],range?:[number,number,number],show?:(v:number)=>string}
-const percent=(v:number)=>Math.round(v*100)+' %'
+const percent=(v:number)=>Math.round(v*100)+'%'
 export const sections=['Riding','Controls','Controller','Graphics','Sound','Display','Save data','Credits']
 export const lines:Record<string,Line[]>={
  Riding:[
@@ -24,7 +24,7 @@ export const lines:Record<string,Line[]>={
   {key:'invert',name:'Invert camera tilt',note:'Push the stick up to look down.'}],
  Graphics:[
   {key:'quality',name:'Preset',note:'Auto draws the full picture and lowers the resolution when frames run late. Performance: short coats, fewer blades of grass, no reflections. Balanced: full detail at normal resolution. Cinematic: supersampled, with the longest coat, water and glass reflections.',items:['Auto','Performance','Balanced','Cinematic']},
-  {key:'render',name:'Resolution scale',note:'Pixels drawn against pixels shown. 70 % halves the work of the graphics card.',range:[.5,1.5,.05],show:percent},
+  {key:'render',name:'Resolution scale',note:'Pixels drawn against pixels shown. 70% halves the work of the graphics card.',range:[.5,1.5,.05],show:percent},
   {key:'fps',name:'Frame limit',note:'A steady lower rate looks smoother than an uneven high one and saves battery. 40 suits a display of 120 Hz.',items:['Display rate','60','40','30']},
   {key:'blur',name:'Motion blur',note:'The length of the camera exposure. The horse stays sharp while the ground sweeps by.',range:[0,1.5,.25],show:v=>v?percent(v):'Off'},
   {key:'depth',name:'Depth of field',note:'Near and far fall out of focus in the long lenses.'},

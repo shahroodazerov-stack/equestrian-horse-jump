@@ -9,16 +9,14 @@
 .figs{display:flex;flex-wrap:wrap;gap:.9rem 2.2rem;margin-bottom:1rem}
 .figs.big{gap:1.2rem 3rem;margin-bottom:1.6rem}
 .figs.big b{font-size:1.9em}
-.career .sheet>.tabs{margin:0;border-bottom:1px solid var(--line)}
-.career .sheet>.tabs .tab{background:none;padding:.6em 1.15em}
-.career .sheet>.tabs .tab.active{background:#ffffff24}
+.career .sheet>.tabs{margin-bottom:0}
 .career.panel:has(.ground):after{background:linear-gradient(90deg,#0a0f0cf2 0%,#0a0f0cdb 55%,#0a0f0cb8),linear-gradient(0deg,#0a0f0cb3,transparent 30%)}
 .career.full.panel:has(.ground):after{background:#0a0f0ce3}
 .career.show.panel:has(.ground):after{background:linear-gradient(90deg,#0a0f0ce8 0%,#0a0f0cc4 60%,#0a0f0cd6),linear-gradient(0deg,#0a0f0cb3,transparent 40%)}
 .career .body{padding-top:0;padding-right:.6rem}
 .duo{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(1.5rem,3.6vw,5rem)}
-.fl{display:inline-block;width:1.62em;height:1.08em;object-fit:cover;vertical-align:-.14em;margin-right:.6em}
-.fl.code{width:auto;height:auto;vertical-align:.12em;font-size:.72em;font-weight:620;color:var(--soft)}
+.fl{display:inline-block;width:1.62em;height:1.08em;object-fit:cover;outline:1px solid #ffffff2e;outline-offset:-1px;vertical-align:-.14em;margin-right:.6em}
+.fl.code{outline:0;width:auto;height:auto;vertical-align:.12em;font-size:.72em;font-weight:620;color:var(--soft)}
 .duo section>p,.career .body>p{margin-bottom:.75rem}
 .career .scroll+p{margin-top:.8rem}
 .duo h3+p{margin-top:.3rem}
@@ -89,7 +87,7 @@ tr.won td{color:var(--gold)}
 .classes2 td{white-space:nowrap;vertical-align:middle}
 .classes2 td b{font-weight:620}
 .classes2 td small{display:block;color:var(--soft)}
-.classes2 td:last-child{white-space:normal;max-width:11em;color:var(--soft);font-size:.92em}
+.classes2 td:last-child{white-space:normal;text-wrap:balance;max-width:11em;color:var(--soft);font-size:.92em}
 /* A national show has no points to give. */
 .plainly :is(td,th):nth-child(6){display:none}
 .classes2 tr.me td:last-child,.classes2 tr.me small{color:inherit}

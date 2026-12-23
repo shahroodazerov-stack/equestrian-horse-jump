@@ -217,4 +217,15 @@ for(const p of [weak,fair,strong]){
  const moved=JSON.parse(JSON.stringify(c));moved.state.visit.show='5nowhere';moved.state.past={...moved.state.visit};moved.state.invites=[{show:'9nowhere',why:'x'},{show:'15tokyo',why:'x'}]
  const home=checked({...fresh(),career:moved}).career!;ok.equal(home.state!.visit,undefined);ok.equal(home.state!.past,undefined);ok.equal(home.state!.invites.length,1);ok.equal(home.cash,c.cash);K.endWeek(home);ok.equal(home.state!.week,opening+1)
 }
+// --- Achievements ------------------------------------------------------------------
+{
+ const won=(kind:Class['kind'],place:number,me:Row['r'],more:Partial<K.Verdict>={})=>K.feats({cls:cls(kind,2),stage:me.length-1,rows:[row(0,...me),row(4,[0,70,0])],board:[],place,prize:0,points:0,again:false,notes:[],...more})
+ ok.deepEqual(won('grandprix',1,[[0,70,0],[0,40,0]]),['grandprix','jumpoff']);ok.deepEqual(won('grandprix',3,[[0,70,0],[0,40,0]]),['jumpoff'])
+ ok.deepEqual(won('grandprix',1,[[4,70,0]]),['grandprix']);ok.deepEqual(won('grandprix',2,[[0,70,0],[0,40,1]]),[],'A jump-off that ends early is no double clear')
+ ok.deepEqual(won('speed',1,[[0,60,0]]),[]);ok.deepEqual(won('final',1,[[4,60,0],[0,60,0]]),['grandprix']);ok.deepEqual(won('championship',3,[[0,60,0]]),['podium'])
+ ok.deepEqual(won('grandprix',1,[[0,70,0]],{again:true}),[],'Nothing counts before the jump-off is ridden')
+ const c=K.found({name:'Robin Sample',team:'BEL',rider:1,look:2,horse:'Paperboat',hard:1,seed:77},0),d=JSON.parse(JSON.stringify(c)) as K.Career,rec=(p:string,n:number)=>({s:1,w:3,p,l:0,k:'speed' as const,h:120,o:'Paperboat',n,of:20,f:0,t:60,e:0,q:0})
+ c.places={gp4s:3,masters4:9,challenge12:1};c.state!.log=[rec('paris',5),rec('dublin',0),rec('norfolk',2)];d.state!.log=[rec('paris',1),rec('tokyo',4)]
+ ok.deepEqual([...K.arenasOf([c,d])].sort((a,b)=>a-b),[4,places.paris.site,12,places.tokyo.site],'Single rides and every career count once per arena, without places and landscapes')
+}
 console.log('Career: calendar, lists, entry rules, money and saves hold.')

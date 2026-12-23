@@ -7,7 +7,7 @@ import {builds} from '../content/circuit'
 import {wardrobe,hang,change,lookOf} from './wardrobe'
 import {nations} from './flags'
 import {money} from './show'
-import {ui,btn,announce,icon} from './ui'
+import {ui,btn,announce,legend} from './ui'
 import type {Disk} from './vault'
 import type {Set as StableSet,Part} from './stable-set'
 
@@ -55,7 +55,7 @@ function near(c:string){
  return name
 }
 
-export type Host={disk:()=>Disk,keep:()=>void,close:()=>void,picked:(mount:number)=>void}
+export type Host={disk:()=>Disk,keep:()=>void,picked:(mount:number)=>void}
 let host:Host,mount=0,limit=6,tab=0,open='',trial:{field:Field,value:string}|undefined,set:StableSet|undefined
 let worn='',wearing=0
 const look=()=>lookOf(mount)
@@ -117,18 +117,17 @@ function body(){
 }
 const wears=(i:number)=>{const {horse,rider}=look(),t=turnouts[i];return Object.entries(t.horse).every(([k,v])=>horse[k as keyof Horse]===v)&&Object.entries(t.rider).every(([k,v])=>rider[k as keyof Rider]===v)}
 function foot(){
- const cash=host.disk().career?.cash??0
- if(!trial)return btn('fit-done','Done','primary','right')+`<span class="purse">Prize money <b>${money(cash)}</b></span>`
+ if(!trial)return ''
  const price=priceOf(trial.field.id,trial.value)
- return `<button class="primary" data-act="fit-buy" ${cash<price?'disabled':''}>Buy for ${money(price)}</button>${btn('fit-return','Put back')}<span class="purse">Prize money <b>${money(cash)}</b></span>`
+ return `<button class="primary" data-act="fit-buy" ${(host.disk().career?.cash??0)<price?'disabled':''}>Buy for ${money(price)}</button>${btn('fit-return','Put back','secondary')}`
 }
 function render(){
  const focus=(document.activeElement as HTMLElement|null)?.dataset?.act,at=ui.querySelector('.fitting .body')?.scrollTop??0,{horse}=look()
- ui.innerHTML=`<div class="cover panel over fitting"><section class="sheet">${btn('back',icon('back')+'Back','crumb')}<header><h2>${horse.name}</h2><div class="kicker">${coat(horse.coat).label}</div></header>
+ ui.innerHTML=`<div class="cover panel over fitting"><section class="sheet"><header><h2>${horse.name}</h2><div class="kicker">${coat(horse.coat).label}</div><span class="purse">Prize money <b>${money(host.disk().career?.cash??0)}</b></span></header>
  <div class="mounts" role="group" aria-label="Horse">${Array.from({length:limit},(_,i)=>`<button data-act="${limit===6?'mount':'horse'}${i}" aria-pressed="${i===mount}">${horseOf(wardrobe(),i).name}</button>`).join('')}</div>
  <p id="build">${builds[mount]}</p>
  <div class="tabs" role="group" aria-label="Part">${[...sections.map(s=>s[0]),'Turnouts'].map((n,i)=>btn('fit-tab-'+i,n,'tab'+(i===tab?' active':''))).join('')}</div>
- <div class="body click">${body()}</div><div class="actions">${foot()}</div></section></div>`
+ <div class="body click">${body()}</div><footer class="bar"><div class="actions">${foot()}</div><div class="legend"><span>${legend.more}</span><button class="crumb" data-act="back"><i>${legend.back}</i>Back</button></div></footer></section></div>`
  const box=ui.querySelector('.fitting .body')!;box.scrollTop=at
  if(focus)ui.querySelector<HTMLElement>(`[data-act="${focus}"]`)?.focus({preventScroll:true})
  const words=ui.querySelector<HTMLInputElement>('#fit-text'),q=current()
@@ -169,7 +168,6 @@ export function furnish(next:StableSet|undefined){set=next;worn='';if(set){dress
 export function pressed(a:string){
  const horse_=a.match(/^(?:mount|horse)(\d)$/),turn=a==='padnext'?1:a==='padprev'?3:0
  const [,verb,...rest]=horse_?['','horse',horse_[1]]:turn?['','tab',String((tab+turn)%4)]:a.split('-'),arg=rest.join('-')
- if(verb==='done'){host.close();return}
  if(verb==='horse'){drop();mount=+arg;host.picked(mount)}
  else if(verb==='tab'){drop();tab=+arg;open='';set?.look('pair')}
  else if(verb==='open'){

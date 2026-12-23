@@ -9,7 +9,7 @@ async function open(size={width:1280,height:720},more={}){
  const c=await b.newContext({viewport:size,...more}),p=await c.newPage()
  p.setDefaultTimeout(30000)
  p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,300))})
- await p.route('**/web/scene.ts*',r=>r.fulfill({contentType:'text/javascript',body:"export * from '/tests/still-view.ts'"}))
+ for(const part of ['scene','stable-set'])await p.route(`**/web/${part}.ts*`,r=>r.fulfill({contentType:'text/javascript',body:"export * from '/tests/still-view.ts'"}))
  // The clock can run faster than life, for long rounds. A pad and its motors
  // are stood in for as well.
  await p.addInitScript(()=>{
@@ -56,7 +56,7 @@ async function reach(p,name){
  // What is folded away counts as well.
  await p.evaluate(()=>document.querySelectorAll('#ui details').forEach(d=>d.open=true))
  await p.evaluate(()=>document.activeElement?.blur())
- const all=await p.evaluate(()=>{const l=[...document.querySelectorAll('#ui :is(button,summary,input:not([hidden]),select,.scroll)')].filter(e=>e.offsetWidth);l.forEach((e,i)=>e.dataset.n=i);return l.length})
+ const all=await p.evaluate(()=>{const l=[...document.querySelectorAll('#ui :is(button,summary,input:not([hidden]),select,a[href],.scroll)')].filter(e=>e.offsetWidth);l.forEach((e,i)=>e.dataset.n=i);return l.length})
  const seen=new Set()
  // Follow every direction from every control that has been reached.
  await p.keyboard.press('ArrowDown')

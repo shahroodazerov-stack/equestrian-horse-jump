@@ -12,7 +12,7 @@ export const programs=[
  {id:'short',name:'Condensed final',stages:ring.slice(3,5),desc:'Two rounds under floodlights'},
  {id:'team',name:'Team jumping',stages:[ring[0],ring[1]],desc:'Best three of four per nation'},
  {id:'dress',name:'Individual dressage',stages:[gp,special,music],desc:'Grand Prix · Special · Freestyle'},
- {id:'event',name:'Three-day event',stages:[eventTest,xc,ring[0],ring[3]],desc:'Dressage · 5,570 m · Two stadium tests'}]
+ {id:'event',name:'Three-day event',stages:[eventTest,xc,ring[0],ring[3]],desc:'Dressage · Cross-country · Two jumping rounds'}]
 export const disciplines=[
  {title:'Jumping',courses:[schooling,...ring],programs:[0,1,2]},
  {title:'Dressage',courses:[practice[1],gp,special,music],programs:[3]},

@@ -52,7 +52,8 @@ export function careerPages(h:Host){
  // Every page of the career carries the same bar: money, ranking, sections.
  function frame(title:string,kicker:string,body:string,actions:string,ground:string,kind='',bars=true){
   const c=life(),y=state(),r=y.review?y.books.at(-1)!.rank:K.rankOf(c)
-  panel(title,kicker,body,actions,true,back==='home'?'Main menu':'Back',ground,'career '+kind)
+  // More than one sentence closes with a full stop, a single phrase does not.
+  panel(title,/[a-z]\. [A-Z]/.test(kicker)?kicker+'.':kicker,body,actions,true,back==='home'?'Main menu':'Back',ground,'career '+kind)
   const head=ui.querySelector('header')!
   head.insertAdjacentHTML('beforeend',`<div class="wallet">${fig('Account',money(c.cash))}${K.licensed(y)?fig('World ranking',r?ordinal(r):'None yet'):fig('Licence',y.licence+' of 3')}</div>`)
   if(bars)head.insertAdjacentHTML('afterend',tabs(list,tab,'c-tab').replace('class="tabs"','class="tabs" data-main'))
@@ -87,7 +88,7 @@ export function careerPages(h:Host){
  const lv=(s:Show)=>s.level?levels[s.level]:'National'
  function showRow(s:Show){
   const c=life(),gate=K.admission(c,s),t=K.trip(c,s,1),at=places[s.place],{big,text}=headline(s)
-  return `<button class="showrow${gate.open?'':' shut'}" data-act="c-show${s.id}"><img alt="" src="./venues/${photo(s.place)}-small.webp"><span><b>${at.city}</b><small>${fl(at.flag)}${lv(s)} · ${text}</small></span><span class="far">${gate.open?`<b>${money(big.purse)}</b><small>${metres(t.km)} km${t.air?' by air':''}</small>`:`<small>${gate.why}</small>`}</span></button>`
+  return `<button class="showrow${gate.open?'':' shut'}" data-act="c-show${s.id}"><img alt="" src="./venues/${photo(s.place)}-small.webp"><span><b>${at.city}</b><small>${fl(at.flag)}${lv(s)} · ${text}</small></span><span class="far">${gate.open?`<b>${money(big.purse)} in prizes</b><small>${metres(t.km)} km${t.air?' by air':''}</small>`:`<small>${gate.why}</small>`}</span></button>`
  }
  function week(){
   const c=life(),y=state();tab=0
@@ -107,7 +108,7 @@ export function careerPages(h:Host){
   <small class="muted">A week at home brings ${money(K.lessons(y))} for lessons.</small>
   <span class="tag">Your trainer</span><p>${K.advice(c)}</p>
   <span class="tag">Goals this season</span><table class="ledger aims">${y.goals.map(g=>{const p=K.progress(c,g);return row([p.text.trim(),g.done?'Done':p.n>1?Math.min(p.at,p.n)+' of '+p.n:''],false).replace('<tr','<tr'+(g.done?' class="won"':''))}).join('')}</table><small class="muted">Each goal reached pays ${money(K.reward(y))} from the federation.</small></section></div>`,
-  btn('c-week','Stay at home this week','secondary')+btn('c-tab1','Whole calendar','link'),photo(best.place))
+  btn('c-week','Stay at home this week','secondary'),photo(best.place))
  }
 
  // --- Calendar --------------------------------------------------------------
@@ -148,7 +149,8 @@ export function careerPages(h:Host){
   let side='',act='',entries=''
   if(!here&&s.week===y.week&&!y.visit){
    const line=new Set(K.lineOf(c,s).riders),top=K.ranks(c).filter(q=>line.has(q.id))
-   entries=`<span class="tag">Entries · ${line.size} riders</span>${table(['Rider','Horse','>World ranking','>Head to head'],top.slice(0,5).map(q=>{const p=K.riderOf(y,q.id)!,d=y.duels[q.id];return row([fl(p.t)+p.n,p.h[0][0],q.place,d?d[0]+' : '+d[1]:''])}),'The best riders entered','entries')}`
+   const met=top.slice(0,5).some(q=>y.duels[q.id])
+   entries=`<span class="tag">Entries · ${line.size} riders</span>${table(['Rider','Horse','>World ranking',...met?['>Head to head']:[]],top.slice(0,5).map(q=>{const p=K.riderOf(y,q.id)!,d=y.duels[q.id];return row([fl(p.t)+p.n,p.h[0][0],q.place,...met?[d?d[0]+' : '+d[1]:'']:[]])}),'The best riders entered','entries')}`
   }
   if(here){
    const k=cs[v!.next]
@@ -169,7 +171,7 @@ export function careerPages(h:Host){
    <span class="tag">Journey</span><p>${metres(t.km)} km ${t.air?'by air':'by road'} from ${t.from}. ${t.lift?'You cannot pay for it, so a neighbour takes you along.':t.free?s.level===5?'The show pays for the horses.':'The federation pays.':money(t.cost)+(s.level===4?', half of it paid by the show.':!K.licensed(y)?', half of it paid by your federation.':'.')} Each horse arrives ${many(t.tired,'point')} less fresh.</p>${able?'':'<p>None of your horses is ready for the classes here.</p>'}`:''}${facts}`
    act=s.week===y.week?gate.open?primary('c-travel',t.cost?'Travel for '+money(t.cost):'Travel'):'':btn('c-until'+s.week,'Move on to week '+s.week,gate.open?'primary':'secondary')
   }
-  frame(at.city,`${fl(at.flag)}${at.name} · ${[surface(s),lv(s)==='National'?'National show':lv(s)+' show',dates(s.week,cs[0].day+2>4?3:2)].filter(Boolean).join(' · ')}`,`<div class="duo"><section>${table(['Day','Class',at.land?'>Length':'>Height','>Prizes','>Fee','>Points',''],rows,'Classes','classes2'+(cs.some(k=>k.points)?'':' plainly'))}${here?facts:entries}</section><section>${side}</section></div>`,act,photo(s.place),'show')
+  frame(at.city,`${fl(at.flag)}${at.name} · ${[surface(s),lv(s)==='National'?'National show':lv(s)+' show',dates(s.week,Math.min(...cs.map(k=>k.day))+2,Math.max(...cs.map(k=>k.day))+2)].filter(Boolean).join(' · ')}`,`<div class="duo"><section>${table(['Day','Class',at.land?'>Length':'>Height','>Prizes','>Fee','>Points',''],rows,'Classes','classes2'+(cs.some(k=>k.points)?'':' plainly'))}${here?facts:entries}</section><section>${side}</section></div>`,act,photo(s.place),'show')
  }
  const tiredness=(q?:K.Horse)=>q?`<p>${q.name} starts with ${pct(K.fatigueOf(q)*100)} fatigue. ${K.fatigueOf(q)<.12?'You will not notice it.':K.fatigueOf(q)<.3?'Balance comes back a little more slowly after each fence.':'Rails fall more easily and balance is slow to come back.'}</p>`:''
 
@@ -184,7 +186,7 @@ export function careerPages(h:Host){
   const carry=stage&&['final','nations','championship','combined'].includes(k.kind)?new Map(standings(k,list,stage-1).map(q=>[q.row.id,q.total])):undefined,board=new Map(standings(k,list.slice(0,mine),stage).map(q=>[q.row.id,q.place]))
   const timed=!flat&&!(stage&&['nations','championship','combined'].includes(k.kind))&&k.kind!=='bars'
   const rows=list.map((q,i)=>{const r=i<mine?q.r[stage]:undefined;return `<tr class="${q.id?i>mine?'wait':'':'me'}"><td>${i+1}</td><td>${fl(K.teamOf(y,q.id))}${K.nameOf(y,q.id)}</td><td>${q.h}</td><td>${rank.get(q.id)||''}</td>${carry?`<td>${carry.get(q.id)}</td>`:''}${r?r[2]?(timed?'<td></td>':'')+`<td>${r[2]>1?'Ret.':'El.'}</td>`:`<td>${r[0]}</td>${timed?`<td>${h.time(k.kind==='phases'?r[3]??r[1]:r[1])}</td>`:''}`:timed?'<td></td><td></td>':'<td></td>'}<td>${r&&board.get(q.id)||''}</td></tr>`})
-  const facts=flat?fig('Movements',String(courseMoves(course)))+fig('Arena','20 × 60 m'):fig('Height',at.land?m(Math.round(Math.max(...n.map(g=>g.h))*100)):m(k.kind==='bars'?k.tall+stage*10:Math.round(Math.max(...n.map(g=>g.h))*100)))+fig('Efforts',String(n.length))+fig('Length',metres(course.len)+' m')+(k.kind==='bars'?'':fig('Time allowed',h.time(course.limit).slice(0,-3)))
+  const facts=flat?fig('Movements',String(courseMoves(course)))+fig('Arena','20 × 60 m'):fig('Height',at.land?m(Math.round(Math.max(...n.map(g=>g.h))*100)):m(k.kind==='bars'?k.tall+stage*10:Math.round(Math.max(...n.map(g=>g.h))*100)))+fig(at.land?'Fences':'Efforts',String(n.length))+fig('Length',metres(course.len)+' m')+(k.kind==='bars'?'':fig('Time allowed',h.time(course.limit).slice(0,-3)))
   const race=lead?`<p>${K.nameOf(y,lead.id)} leads with a clear round in ${h.time(lead.time)}.</p>`:first&&(k.kind==='grandprix'||k.kind==='jumpoff')?`<p>${many(l.rows.slice(0,l.at).filter(q=>!q.r[0][0]&&!q.r[0][2]).length,'clear round')} so far. Clear rounds go to the jump-off.</p>`:''
   frame(k.name,[at.city,days[k.day],stageName(k,stage)].filter(Boolean).join(' · '),`<div class="ring"><section><div class="figs">${facts}</div><p>${how[k.kind]}</p>${race}<p>${course.question}</p>
   <div class="stall">${horseLine(t.horse)}<span class="fresh"><small>Fatigue</small><b>${pct(t.fatigue*100)}</b></span></div>
@@ -225,6 +227,7 @@ export function careerPages(h:Host){
   let part:number|undefined
   if(t.cls.kind==='phases'){const i=phaseEnd(c),e=r.events.filter(q=>q.index===i&&[4,6].includes(q.type)).at(-1);part=e&&r.result.status===1?Math.max(1,Math.round((r.ticks-e.tick)/1.2)/100):r.result.time;if(r.result.status===1)part=Math.min(part,r.result.time)}
   verdict=K.ridden(life(),{status:r.result.status,score:r.result.score,time:r.result.time,tired:tired,...(part===undefined?{}:{part})})
+  return verdict&&K.feats(verdict)
  }
  let tired=0
  function after(){
@@ -406,7 +409,7 @@ export function careerPages(h:Host){
  }
  ui.addEventListener('change',e=>{const s=e.target as HTMLSelectElement,id=Number(s.dataset?.plan);if(!s.dataset?.plan)return;const q=state().horses.find(p=>p.id===id);if(q){q.plan=+s.value;h.store()}})
  return {act,open,starting,after,
-  finished(r:Ride,c:Course,end:number){tired=end;finished(r,c)},
+  finished(r:Ride,c:Course,end:number){tired=end;return finished(r,c)??[]},
   // Time to beat in the round, for the strap.
   target(){const t=life()?.state&&K.ticket(life()),l=life()?.state?.visit?.live;return t&&l&&t.cls.kind!=='phases'?K.chase(life().state!,t.cls,l,t.stage)?.time:undefined},
   note(){const c=h.disk().career;if(!c?.state)return 'Start your first season';const v=K.visiting(c);return c.state.name+' · Season '+c.season+', '+(v?places[v.place].city:'week '+c.state.week)}}

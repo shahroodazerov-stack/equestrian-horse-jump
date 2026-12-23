@@ -83,7 +83,7 @@ a.kit{color:var(--soft);text-underline-offset:.22em}
 .over.wide.panel{background:#0a0f0ce0}
 .crumb{color:var(--soft);min-height:2.2em;padding:.2em .7em;gap:0;white-space:nowrap}
 .kicker{margin-top:.55em;color:var(--soft)}
-.body{overflow:auto;min-height:0;flex:1;margin:0 calc(-1*var(--in));padding:.2rem var(--in) .5rem;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ffffff4d transparent;touch-action:pan-y}
+.body{overflow:auto;min-height:0;flex:1;margin:0 calc(-1*var(--in));padding:.2rem var(--in) 1.4rem;-webkit-mask-image:linear-gradient(#000 calc(100% - 1.4rem),transparent);mask-image:linear-gradient(#000 calc(100% - 1.4rem),transparent);overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ffffff4d transparent;touch-action:pan-y}
 .bar{display:flex;align-items:center;gap:1rem;justify-content:space-between}
 .over:not(.wide) .bar{width:max-content;max-width:calc(100vw - 2*var(--edge))}
 .actions{display:flex;gap:.45em;align-items:center;flex-wrap:wrap}
@@ -117,6 +117,7 @@ a.kit{color:var(--soft);text-underline-offset:.22em}
 .pairrow{margin:1.5em 0 .6em}
 .pairrow img{width:5.4em;height:3.6em;object-fit:cover}
 .pairrow small{color:var(--soft)}
+.event .pairrow{max-width:31rem}
 .coach{padding:.8em var(--in);background:#ffffff14;margin:1em 0;max-width:none}
 .coach .link{margin-top:.6em}
 .goals{display:grid;max-width:31rem;margin:1.3em 0 0}
@@ -136,6 +137,7 @@ tr.me td:first-child{padding-left:.6em}
 .scroll{overflow:auto;max-height:40vh;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#ffffff4d transparent}
 .scroll th{position:sticky;top:0;background:#141a16;z-index:1}
 .grid>div>.scroll:first-child{max-height:62vh}
+.grid>section>.scroll{max-height:54vh;margin-top:.8rem}
 details{margin-top:1.6em}
 summary{font-weight:620;padding:.4em 0;list-style:none;display:flex;align-items:center;gap:.7em}
 summary::-webkit-details-marker{display:none}
@@ -149,6 +151,8 @@ details p{margin-bottom:.6em}
 .grid>:last-child .minimap{margin-left:auto}
 .under{margin-top:1.2em}
 .event .card{align-self:start}
+/* With its tabs above and its key below, the plan has to leave room. */
+@media(min-width:1000px) and (min-height:600px){.event .card:has(.maptabs){justify-self:end;width:min(100%,45vh)}.event .card:has(.maptabs) .minimap{width:100%}}
 .maptabs,.keyline{display:flex;justify-content:center}
 .maptabs{margin-bottom:.8em}
 .maptabs button{padding:.45em .95em .55em;color:var(--soft);font-weight:560}
@@ -191,7 +195,7 @@ details p{margin-bottom:.6em}
 .classes{width:min(calc(100% + 2*var(--in)),31rem);display:grid;margin-inline:calc(-1*var(--in))}
 .classes button{display:grid;grid-template-columns:1fr auto;gap:0 1em;padding:.56rem var(--in);position:relative}
 .classes button:before{content:'';position:absolute;inset:auto var(--in) 0;border-bottom:1px solid var(--line)}
-.classes button:is(:hover,:focus-visible),.zones button:is(:hover,:focus-visible),.mountchip:is(:hover,:focus-visible){background:var(--white);color:var(--ink);outline:0}
+.classes button:is(:hover,:focus-visible),:is(.zones,.mounts) button:is(:hover,:focus-visible),.mountchip:is(:hover,:focus-visible){background:var(--white);color:var(--ink);outline:0}
 .classes button:is(:hover,:focus-visible) :is(small,em){color:var(--ink)}
 .classes b{font-weight:600}
 .classes small{color:var(--soft)}
@@ -204,7 +208,7 @@ details p{margin-bottom:.6em}
 .mountchip img{width:4.4em;height:3em;object-fit:cover;display:block}
 .zones{display:flex;flex-wrap:wrap;margin-left:calc(-1*var(--in))}
 .zones button{padding:.45em var(--in) .55em;color:var(--soft);font-weight:560}
-.zones button[aria-pressed=true]{color:var(--white)}
+.zones button[aria-pressed=true]:not(:hover,:focus-visible){color:var(--white)}
 .cities{position:relative;display:flex;gap:.5rem;overflow-x:auto;scroll-snap-type:x proximity;padding:.3rem .2rem .7rem;margin:0 0 0 -.2rem;scrollbar-width:thin;scrollbar-color:#ffffff4d transparent;touch-action:pan-x}
 .cities button{flex:none;width:clamp(8.4rem,11vw,14rem);scroll-snap-align:start;position:relative}
 .cities img{display:block;width:100%;aspect-ratio:8/3.6;object-fit:cover;background:#ffffff14}
@@ -225,10 +229,10 @@ canvas#arena.away{opacity:0}
 .fitting .sheet{width:min(100%,29rem);pointer-events:auto;gap:1.5vh}
 .fitting header{display:flex;align-items:baseline;gap:.8em;flex-wrap:wrap}
 .fitting .kicker{margin:0}
-.mounts{display:flex;flex-wrap:wrap;gap:.1em 1.15em}
-.mounts button{padding:.25em 0;color:var(--soft);border-bottom:2px solid transparent}
-.mounts button:hover{color:var(--white)}
-.mounts button[aria-pressed=true]{color:var(--white);background:none;box-shadow:none;border-color:var(--red)}
+.fitting .bar{width:auto}
+.mounts{display:flex;flex-wrap:wrap;margin-left:calc(-1*var(--in))}
+.mounts button{padding:.45em var(--in) .55em;color:var(--soft);font-weight:560}
+.mounts button[aria-pressed=true]:not(:hover,:focus-visible){color:var(--white)}
 .fitting #build{margin:0;color:var(--soft);font-size:.92em}
 .fitting .tabs{margin:0;gap:0;flex-wrap:nowrap}
 .fitting .tab{flex:1;text-align:center;padding:.6em .3em}
@@ -242,9 +246,9 @@ canvas#arena.away{opacity:0}
 .edit{padding:.35em .3em 1em .5em}
 .edit .tag{margin:.9em 0 .35em;font-weight:450;font-size:.88em;color:var(--soft)}
 .edit .tag:first-child{margin-top:0}
-.list{display:grid;grid-template-columns:1fr 1fr;gap:.25em}
-.list button{display:flex;align-items:center;gap:.6em;min-height:2.5em;padding:.35em .7em;background:#ffffff0f}
-.list small{margin-left:auto;color:var(--gold);white-space:nowrap}
+:is(.edit.list,.edit .list){display:grid;grid-template-columns:1fr 1fr;gap:.25em}
+:is(.edit.list,.edit .list) button{display:flex;align-items:center;gap:.6em;min-height:2.5em;padding:.35em .7em;background:#ffffff0f}
+:is(.edit.list,.edit .list) small{margin-left:auto;color:var(--gold);white-space:nowrap}
 .dyes{display:grid;grid-template-columns:repeat(11,1fr);gap:.3em}
 .dyes.tones{grid-template-columns:repeat(7,1fr)}
 .dyes button{height:2.05em;box-shadow:inset 0 0 0 1px #ffffff2b}
@@ -267,7 +271,7 @@ canvas#arena.away{opacity:0}
 /* Field school */
 .fieldschool{display:grid;grid-template-columns:1fr 1.14fr;gap:clamp(2rem,4.4vw,6rem)}
 .fieldschool>div{min-width:0}
-.fieldschool .sectorlist{padding-inline:var(--in);margin-inline:calc(-1*var(--in));max-height:min(62vh,660px);overflow:hidden auto;scrollbar-width:thin;scrollbar-color:#ffffff4d transparent}
+.fieldschool .sectorlist{padding-inline:var(--in);margin-inline:calc(-1*var(--in))}
 .fieldschool p{margin:.8rem 0 0}
 #regionpick{display:none}
 /* In the ring. The strap keeps the bottom left corner, the plan the bottom
@@ -359,8 +363,8 @@ canvas#arena.away{opacity:0}
 .track{position:relative;padding-top:1.5em}
 .track i{position:absolute;top:0;transform:translateX(-50%);font-size:.82em;font-weight:600;line-height:1.3;color:var(--soft);padding-bottom:1.25em;background:linear-gradient(#ffffff80,#ffffff80) 50% 100%/1px .9em no-repeat}
 .track i.bad{color:#ff7a6e;background-image:linear-gradient(#ff7a6e,#ff7a6e)}
-.ride-ui~.hud :is(.strap,#radar,#prompt,#card,#mark,#rating,#note,.corner){display:none}
-.ride-ui~.hud .strap{display:flex;bottom:auto;top:max(3.4vh,14px)}
+.ride-ui~.hud .corner,.ride-ui~.hud :is(#radar,#prompt,#card,#mark,#rating,#note){display:none}
+.ride-ui~.hud .strap{bottom:auto;top:max(3.4vh,14px)}
 #moment{font-weight:640}
 .ceremony{position:absolute;bottom:6%;left:var(--edge);right:var(--edge);display:flex;gap:1.2em;padding:1em 1.4em;background:var(--plate);align-items:center;justify-content:space-between;pointer-events:auto}
 .ceremony h3{font-size:clamp(1.15em,2.4vw,2.2em)}
@@ -378,9 +382,9 @@ canvas#arena.away{opacity:0}
 .photo label output{text-align:right;font-weight:600}
 /* Results */
 .leaders{margin-top:.4em}
-.leaders td{padding:.42em .8em .42em 0}
+.leaders :is(td,th){padding:.42em .8em .42em 0}
 .leaders tr.me td:first-child{padding-left:.6em}
-.leaders img{display:inline-block;width:1.7em;height:1.13em;object-fit:cover;vertical-align:-.14em;margin-right:.7em}
+.stats+.now{margin:.6em 0 1em}
 .earned{padding-left:.8em;border-left:.2em solid var(--gold)}
 .earned b{margin-right:.8em}
 .fences{display:flex;flex-wrap:wrap;gap:.2rem;margin:.9em 0 1.3em}
@@ -444,7 +448,6 @@ body.hc .panel:after{background:#060908f0!important}
  .ceremony{flex-direction:column;align-items:start}
  .fitting.panel{align-items:end;background:linear-gradient(0deg,#0a0f0cf2 0%,#0a0f0cd9 46%,transparent 62%)}
  .fitting .sheet{height:58vh;gap:.7em}
- .fitting .crumb{position:absolute;top:2vh}
  .fitting #build{display:none}
  .arrive.panel:after{background:linear-gradient(0deg,#0a0f0cf2 0%,#0a0f0cb3 60%,#0a0f0c40)!important}
 }
@@ -453,11 +456,14 @@ body.hc .panel:after{background:#060908f0!important}
  .strap .tagline{display:none}
  .strap .tagline.warn{display:flex}
 }
-@media (max-height:590px) and (min-aspect-ratio:11/10){
+/* A phone on its side has the menu beside the name. */
+@media (max-height:499px) and (min-aspect-ratio:11/10){
  .home{background:linear-gradient(90deg,#070b09b3,#070b0980 45%,#070b09cc);grid-template:1fr auto/1fr auto;padding-block:4vh;column-gap:4vw}
  .home h1{align-self:center;margin:0}
  .mainnav{grid-column:2;grid-row:1;align-self:center;width:auto;min-width:16rem}
  .foot{grid-column:1/3;margin-top:1vh}
+}
+@media (max-height:590px) and (min-aspect-ratio:11/10){
  .panel{padding-block:max(3.4vh,14px) max(2vh,8px)}
  .stats{gap:.6em 1.8em;margin-bottom:1em}
  .sheet{gap:.6em}

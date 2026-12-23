@@ -14,7 +14,7 @@ export async function gameView(canvas:HTMLCanvasElement){
  let course:Course,scale=1
  Object.assign(window,{still:log})
  const view={
-  photograph:none,lend:none,backend:'WebGL 2',gpu:false,software:false,r:{getContext:()=>gl,domElement:canvas},reflection:undefined,camera,
+  photograph:none,lend:none,models:none,backend:'WebGL 2',gpu:false,software:false,r:{getContext:()=>gl,domElement:canvas},reflection:undefined,camera,
   optics:{blur:1,shake:.6,speed:1,depth:1,side:0},jolt:none,takeOff:(_c:unknown,_s:unknown,a?:{zone:number,left:number})=>{log.spot=a?{...a}:undefined},
   listener:()=>({u:0,v:0,rightX:1,rightV:0}),
   prepare:(c:Course,...rest:unknown[])=>{course=c;log.prepared.push(c.id+' '+rest.join(' '))},
@@ -32,4 +32,11 @@ export async function gameView(canvas:HTMLCanvasElement){
   rotate:none,reset:none,get course(){return course}
  }
  return view
+}
+// The barn without its picture: the pages of the wardrobe work, nothing is drawn.
+export type Part='pair'
+export type Set=Awaited<ReturnType<typeof stableSet>>
+export async function stableSet(){
+ const none=()=>{}
+ return {wear:none,look:none,part:'pair',turn:none,zoom:none,margin:none,draw:none,moving:false,ready:async()=>{},hold:none,portrait:()=>'',dispose:none}
 }

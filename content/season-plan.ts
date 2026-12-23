@@ -96,7 +96,7 @@ export function dateOf(week:number,day=0):{day:number,month:number}{
 }
 export function dates(week:number,from=3,to=6){
  const a=dateOf(week,from),b=dateOf(week,to)
- return a.month===b.month?a.day+'–'+b.day+' '+months[a.month]:a.day+' '+months[a.month].slice(0,3)+' – '+b.day+' '+months[b.month].slice(0,3)
+ return from===to?a.day+' '+months[a.month]:a.month===b.month?a.day+'–'+b.day+' '+months[a.month]:a.day+' '+months[a.month].slice(0,3)+' – '+b.day+' '+months[b.month].slice(0,3)
 }
 export const monthOf=(week:number)=>months[dateOf(week,3).month]
 export const levels=['National','1*','2*','3*','4*','5*']
