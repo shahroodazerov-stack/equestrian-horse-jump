@@ -10,6 +10,7 @@ import {surveyed} from '../content/grounds'
 import {clip} from './mesh'
 import skies from '../content/skies.json'
 import {biomes} from './wild-lands'
+import {moodOf,moods} from './light/moods'
 import {skyKind,closed,weatherLight,weatherPlate} from './light/skies'
 
 const {PI,sin,cos,atan2,sqrt,min,max}=Math
@@ -22,7 +23,7 @@ for(const [id,s] of Object.entries(newer))photographed[+id]=s.elevation
 // Irradiance of the sun on a surface facing it, colour of that light,
 // irradiance of the sky on level ground and the exposure of the camera.
 // Clear skies keep the measured ratio of about five to one.
-export type Rig={sun:number,tint:[number,number,number],sky:number,exposure:number,haze:number,disc:boolean,polar?:number,mist?:number}
+export type Rig={sun:number,tint:[number,number,number],sky:number,exposure:number,haze:number,disc:boolean,polar?:number,mist?:number,filter?:number}
 const noon=[1.05,1,.9] as [number,number,number]
 const rigs:Record<number,Rig>={
  0:{sun:5.4,tint:[1.06,1,.89],sky:1.02,exposure:1.37,haze:.0021,disc:true},
@@ -49,7 +50,12 @@ export function plateFor(c:Course){
  if(c.land)return biomes[c.land].plate
  return c.mode===2?12:c.mode===1?0:site===0&&c.night?11:c.circuit?.hour==='evening'?dusk(site):stops[site].sky??site
 }
-export const rigFor=(c:Course):Rig=>weatherLight(c,clearRig(c),rigs)
+export function rigFor(c:Course):Rig{
+ const rig=weatherLight(c,clearRig(c),rigs),mood=moodOf(c),polar=rig.polar??0
+ // A clear blue sky is dark enough behind its polarizing filter.
+ const filter=mood?1-(1-moods[mood].sky)*(1-.75*polar):1
+ return filter===1?rig:{...rig,filter}
+}
 function clearRig(c:Course):Rig{
  if(c.land){const b=biomes[c.land];return {...rigs[b.plate],...b.rig,haze:b.haze}}
  let rig=rigs[plateFor({...c,conditions:undefined})]
@@ -128,7 +134,7 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
  const map=plateMap(p)
  const mat=new T.ShaderMaterial({
   side:T.BackSide,depthWrite:false,fog:false,
-  uniforms:{plate:{value:map},azimuth:{value:p.azimuth},bias:{value:p.bias},gain:{value:rig.sky*1.25},
+  uniforms:{plate:{value:map},azimuth:{value:p.azimuth},bias:{value:p.bias},gain:{value:rig.sky*1.25*(rig.filter??1)},
    sun:{value:sun.clone().normalize()},disc:{value:rig.disc?rig.sun:0},polar:{value:rig.polar??0},tint:{value:new T.Vector3(...rig.tint)}},
   vertexShader:`varying vec3 ray;
    void main(){ray=mat3(modelMatrix)*position;vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position=p.xyww;gl_Position.z*=.99999;}`,
@@ -184,7 +190,7 @@ const plateMap=(p:Plate)=>{
 export function skyTurns(mat:T.ShaderMaterial,p:Plate,rig:Rig){
  const map=plateMap(p)
  mat.defines={...mat.defines,TURNS:''}
- Object.assign(mat.uniforms,{nextPlate:{value:map},nextAzimuth:{value:p.azimuth},nextBias:{value:p.bias},nextGain:{value:rig.sky*1.25},turned:{value:0},upwind:{value:new T.Vector2(0,-1)}})
+ Object.assign(mat.uniforms,{nextPlate:{value:map},nextAzimuth:{value:p.azimuth},nextBias:{value:p.bias},nextGain:{value:rig.sky*1.25*(rig.filter??1)},turned:{value:0},upwind:{value:new T.Vector2(0,-1)}})
  mat.addEventListener('dispose',()=>map.dispose());mat.needsUpdate=true
  return mat.uniforms
 }

@@ -13,7 +13,7 @@ import {skyKind} from './skies'
 
 const mix=(a:number,b:number,t:number)=>a+(b-a)*t
 export function mixMood(a:Mood,b:Mood,t:number,out:Mood):Mood{
- for(const k of ['fill','calm','cool','leaf','contrast','colour','open'] as const)out[k]=mix(a[k],b[k],t)
+ for(const k of ['fill','calm','cool','leaf','contrast','colour','open','sky'] as const)out[k]=mix(a[k],b[k],t)
  for(let i=0;i<2;i++)out.punch[i]=mix(a.punch[i],b.punch[i],t)
  for(let i=0;i<3;i++)out.balance[i]=mix(a.balance[i],b.balance[i],t)
  return out

@@ -5,7 +5,7 @@
 // haze. It lifts the dark stands behind a dark horse.
 import * as T from 'three'
 
-const veil={share:290,most:.20,reach:70}
+const veil={share:215,most:.12,reach:75}
 // A scene asks for it with a density below zero. The haze itself squares it, so
 // the sign changes nothing else. Landscapes have mist of their own.
 export const veiled=(haze:number)=>-haze
