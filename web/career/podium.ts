@@ -101,10 +101,10 @@ export function podium(m:Memory,q:Result,o:Told,heard:string[],lang:Lang):Page|u
  const n=placeOf(q);if(n<1||n>3)return
  const s=state(m,q,o),en=standOf('en'),words={en:slots(s,'en'),de:slots(s,'de')},clean=s.mine.length>0&&s.mine.every(r=>done(r)&&!r.rails?.length)
  if(places[q.place]?.indoor){words.en.hall='hall';words.de.hall='Halle'}
- const fill=(t:string,l:Lang)=>t.replace(/\{(\w+)\}/g,(whole,key:string)=>{const small=key[0].toLowerCase()+key.slice(1),v=words[l][key]??words[l][small];return v===undefined?whole:words[l][key]===undefined?v[0].toUpperCase()+v.slice(1):v})
+ const fill=(t:string,l:Lang)=>t.replace(/^[~^]/,'').replace(/\{(\w+)\}/g,(whole,key:string)=>{const small=key[0].toLowerCase()+key.slice(1),v=words[l][key]??words[l][small];return v===undefined?whole:words[l][key]===undefined?v[0].toUpperCase()+v.slice(1):v})
  type Part='call'|'page'|'see'|'line'
  const text=(p:Part,key:string,i:number,l:Lang):string[]=>{const t=standOf(l)[p][key][i] as string|readonly string[];return typeof t==='string'?[t]:p==='page'?t.filter((_,k)=>k!==1):[t[1]]}
- const fits=(p:Part,key:string,i:number)=>(['en','de'] as const).every(l=>text(p,key,i,l).every(t=>!/[{}]|undefined|NaN/.test(fill(t,l))))&&(clean||!/carry the poles/.test(text(p,key,i,'en').join()))
+ const fits=(p:Part,key:string,i:number)=>(['en','de'] as const).every(l=>text(p,key,i,l).every(t=>!/[{}]|undefined|NaN/.test(fill(t,l))))&&!(q.level>1&&text(p,key,i,'en')[0][0]==='~')&&!(q.level<3&&text(p,key,i,'en')[0][0]==='^')&&(clean||!/carry the poles/.test(text(p,key,i,'en').join()))
  // The class by its week, its day, its height and the horse. Nothing else on earth is called that.
  const id=['podium',q.at,q.day??'',q.cls,q.tall,q.h].join('.'),found=heard.find(x=>x.startsWith(id+' '))
  const show=(picked:string[]):Page=>{

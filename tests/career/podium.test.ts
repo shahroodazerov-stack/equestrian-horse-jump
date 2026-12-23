@@ -12,6 +12,7 @@ ok.deepEqual(Object.keys(de.call),Object.keys(en.call));ok.deepEqual(Object.keys
 for(const p of parts)for(const k of Object.keys(en[p])){
  ok.equal(de[p][k].length,en[p][k].length,p+' '+k)
  if(p==='page')en.page[k].forEach((t,i)=>{ok.equal(de.page[k][i][1],t[1],k+' is said by the same people');ok.equal(de.page[k][i].length,t.length,k)})
+ if(p==='see')en.see[k].forEach((t,i)=>ok.equal(/^[~^]/.exec(t)?.[0],/^[~^]/.exec(de.see[k][i])?.[0],k))
  if(p==='line')en.line[k].forEach((t,i)=>ok.equal(de.line[k][i][0],t[0],k+' is said by the same people'))
 }
 const names=(id:number)=>id?['','Louise Dervaux','Luana Prates','Halvard Nesset','Valentin Thorau'][id]??'Bram Terpstra':'Kim Rasmussen',seen=new Set<string>()
@@ -43,8 +44,8 @@ const cases:Record<string,Case[]>={
  firstgp:[{past:[...old,...wins(4,{cls:'clock'})]}],third_:[{past:[...plain,...wins(2,{place:'rome',at:at(2,46)})]}],tenth:[{past:[...old,...wins(24)]}],
  old:[{past:plain,more:{horses:{1:{name:'Paperboat',sex:0,look:0,born:-13}}}}],close:[{past:plain,q:{with:{id:1,s:.07}}}],
  firstplaced:[{past:old,q:{pos:3,with:{id:1,s:-1.2}}}],bigplaced:[{past:plain,q:{place:'geneva',level:5,pos:2,with:{id:1,s:-1.2}},r:{place:'geneva',level:5}}],
- sunday:[{past:plain,q:{q:7}}],win:[{past:[...plain,round({cls:'clock',at:at(2,20),faults:4,rails:[{n:3,kind:'oxer'}]})],q:{cls:'clock'},r:{cls:'clock'}},{past:plain,q:{cls:'clock',with:{id:1,f:4}},r:{cls:'clock'}},{past:plain,q:{cls:'clock',with:{id:1,f:4}},r:{cls:'clock',faults:4,rails:[{n:3,kind:'oxer'}]}}],
- second:[{past:plain,q:{pos:2,with:{id:1,s:-.84}}}],third:[{past:[...plain,round({at:at(2,20),faults:4,rails:[{n:3,kind:'oxer'}]})],q:{pos:3,with:{id:1,s:-.84}}}]
+ sunday:[{past:plain,q:{q:7}}],win:[{past:[...plain,round({cls:'clock',at:at(2,20),faults:4,rails:[{n:3,kind:'oxer'}]})],q:{cls:'clock'},r:{cls:'clock'}},{past:plain,q:{cls:'clock',with:{id:1,f:4}},r:{cls:'clock'}},{past:plain,q:{cls:'clock',with:{id:1,f:4}},r:{cls:'clock',faults:4,rails:[{n:3,kind:'oxer'}]}},{past:plain,q:{cls:'clock',level:1},r:{cls:'clock',level:1}}],
+ second:[{past:plain,q:{pos:2,with:{id:1,s:-.84}}}],third:[{past:[...plain,round({at:at(2,20),faults:4,rails:[{n:3,kind:'oxer'}]})],q:{pos:3,with:{id:1,s:-.84}}},{past:plain,q:{level:0,pos:3,with:{id:1,s:-.84}},r:{level:0}}]
 }
 for(const key of all){
  const list=cases[key];ok.ok(list,key+' has no day here');let once=false

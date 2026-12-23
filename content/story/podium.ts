@@ -2,7 +2,8 @@
 // is one small thing at the prize-giving, and one person says one sentence.
 // Where the two belong together they stand in `page`, sometimes with something
 // that is seen later in the evening. For the days that come often they are
-// drawn apart, from `see` and from `line`.
+// drawn apart, from `see` and from `line`. A `~` in front is for small shows only
+// and a `^` for shows from three stars up.
 import type {Who} from '../../web/career/facts'
 import type {Lang} from './text'
 import {podium as en} from './en/podium'
