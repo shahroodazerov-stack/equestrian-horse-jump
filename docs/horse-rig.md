@@ -29,11 +29,11 @@ Do it after `actor.pose(...)`. The function brings the parents up to date itself
 
 | Joint | Belongs to | Centre in the bind pose (x, y, z) | What it moves | Turns |
 | --- | --- | --- | --- | --- |
-| Spine | root | 0, 1.22, 0 | Rib cage, withers, back, saddle, girth | ±5 pitch in the canter, −29 to 22 over a fence, ±10 roll |
+| Spine | root | 0, 1.22, 0 | Rib cage, withers, back, saddle, girth | ±7 pitch in the gaits, −29 to 22 over a fence, ±10 roll |
 | Loin | Spine | −.40, 1.36, 0 | Loin and flank. Half way between Spine and Pelvis | half of the Pelvis |
-| Pelvis | Spine | −.495, 1.387, 0 | Croup, quarters, dock | ±3 pitch, ±4 roll, ±4 yaw against Spine |
+| Pelvis | Spine | −.495, 1.387, 0 | Croup, quarters, dock | ±4 pitch, ±4 roll, ±4 yaw against Spine |
 | NeckRoot | Spine | .575, 1.46, 0 | Base of the neck. Half way between Spine and Neck | half of the Neck |
-| Neck | Spine | .575, 1.46, 0 | Neck and mane | −23 to 11 in the gaits, −44 to 12 over a fence, ±8 to the side |
+| Neck | Spine | .575, 1.46, 0 | Neck and mane | −12 to 9 in the gaits, −44 to 12 over a fence, ±8 to the side |
 | Nape | Neck | 1.08, 1.969, 0 | Throat and nape. Half way between Neck and Poll | half of the Poll |
 | Poll | Neck | 1.08, 1.969, 0 | The whole head, bridle and bit | −26 to 25 against Neck |
 | Jaw | Poll | 1.1409, 1.8475, 0 | Lower jaw, chin, lower lip | 0 to 4 open |
