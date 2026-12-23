@@ -73,10 +73,12 @@ def wet():
 
 def water():
     drops = [.2, 2.985, 5.657, 8.327, 10.337, 12.771, 14.176, 15.223, 16.499, 17.808, 19.047, 5.889, 14.008, 11.56, 16.708, 15.487]
+    # A boot in a puddle is all spray. A horse displaces water: most of a real
+    # step lies below 800 Hz, so the stomps are slowed and given a body.
     for i, t in enumerate(drops):
-        yield mix((hit(SPLASH, t, .4, low=140, high=6000, hold=.12, tau=.1, speed=.86 + .06 * (i % 4), reach=.03, edge=14), 0),
-                  (hit(SPLASH, drops[(i * 5 + 3) % 16], .34, low=700, high=7000, hold=.08, tau=.11, reach=.03, edge=12), -8, 48 + 8 * (i % 4)),
-                  (thump(i, 300, .85), -9))
+        yield mix((hit(SPLASH, t, .4, low=120, high=3400, eq=[(420, 8, .8)], hold=.12, tau=.1, speed=.74 + .05 * (i % 4), reach=.03, edge=14), 0),
+                  (hit(SPLASH, drops[(i * 5 + 3) % 16], .34, low=700, high=7000, hold=.08, tau=.11, reach=.03, edge=12), -10, 48 + 8 * (i % 4)),
+                  (thump(i, 420, .9, .045), -8))
 
 
 def wood():
