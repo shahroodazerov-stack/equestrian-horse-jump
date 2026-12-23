@@ -32,7 +32,7 @@ import {thrown} from './thrown'
 import {ultramarine} from './courtyard'
 import {housing,results} from './lamps'
 import {coldDish,daylightBank} from './reflector'
-import {daylightAxis} from './mast'
+import {daylightAxis,eveningAxis} from './mast'
 import {canopyStrength,grassLight,grassBanks} from './sward'
 import {verge,margin} from './verge'
 import {surface,poolside} from './open-water'
@@ -156,9 +156,9 @@ function soil(sand:boolean,xc:boolean){
 }
 export function illumination(c:Course){
  if(c.land)return {sun:landSun(c.land),late:false,soft:false,sky:0xfff4d9,mid:0x88bfe9,zenith:0x245a9a,key:0xffefd6,fill:0xe0eeff,fog:0xdde4e5}
- const site=c.circuit?.site??0,scene=stops[site].scene
- const late=['alpine','villa','royal'].includes(scene),soft=scene==='iron'||scene==='glass'
- const sun=scene==='hall'?bridgeKey():c.night?bankAxis(1,-1):daylightAxis(site,c.mode===1)
+ const site=c.circuit?.site??0,scene=stops[site].scene,evening=c.circuit?.hour==='evening'
+ const late=evening||['alpine','villa','royal'].includes(scene),soft=!evening&&(scene==='iron'||scene==='glass')
+ const sun=scene==='hall'?bridgeKey():c.night?bankAxis(1,-1):evening?eveningAxis(site):daylightAxis(site,c.mode===1)
  return {sun,late,soft,
   sky:c.night?scene==='crescent'?0x795576:0x303960:late?0xffc286:soft?0xe2e8ee:0xfff4d9,
   mid:c.night?0x121e3b:late?0xf7c9b0:soft?0xc3d4dd:0x88bfe9,
@@ -260,7 +260,7 @@ function landscape(sc:T.Scene,c:Course,performanceMode:boolean,photo:ReturnType<
  }
  sky.renderOrder=20
  if(xc)fieldAudience(audience(c))
- const show=surroundings?estate(sc,surroundings,{...regions[stop.region!],scans:{turf:scan('turf'),relief:scan('turf-n')}},light.sun,stop.murk??1,night,performanceMode):undefined
+ const show=surroundings?estate(sc,surroundings,{...regions[stop.region!],scans:{turf:scan('turf'),relief:scan('turf-n')}},light.sun,(stop.murk??1)*(c.circuit?.hour==='evening'?1.4:1),night,performanceMode,c.circuit?.hour==='evening'):undefined
  const grove=show?show.step:open?undefined:xc?groves(sc,performanceMode):park(sc,c.circuit?.site??0,performanceMode,night,dress)
  return {sky,updateGround,grove,court,wild,open}
 }

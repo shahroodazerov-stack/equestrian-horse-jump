@@ -653,7 +653,7 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,gue
   const poles=athens?28:long?16:14
   for(let i=0;i<poles;i++){
    const x=(i+.5-poles/2)*(2*w-1)/poles
-   if(!course.circuit?.site&&((side===1&&Math.abs(x)<39)||(side===3&&Math.abs(x-3)<30)))continue
+   if(!course.circuit?.site&&((side===1&&Math.abs(x)<39)||(side===3&&i%2)))continue
    const height=athens?5.94:4.82,y=crest+height,base=y-hoist-.16
    rod(root,white,V(x,crest,poleZ),V(x,y,poleZ),.076,.044,8)
    mesh(root,cap,0xd6b467,x,y+.014,poleZ).scale.setScalar(.73)

@@ -26,7 +26,10 @@ const skies={0:['pizzo_pernice','Andreas Mischok and Jarod Guest'],1:['kloofenda
  23:['scythian_tombs','Sergej Majboroda and Jarod Guest'],
  24:['citrus_orchard','Dimitrios Savva and Jarod Guest'],
  25:['qwantani','Greg Zaal and Jarod Guest'],
- 26:['rustig_koppie','Greg Zaal and Jarod Guest']}
+ 26:['rustig_koppie','Greg Zaal and Jarod Guest'],
+ 27:['qwantani_sunset','Greg Zaal and Jarod Guest'],
+ 28:['drackenstein_quarry','Andreas Mischok and Jarod Guest'],
+ 29:['wasteland_clouds','Sergej Majboroda and Jarod Guest']}
 const footing={
  sand:['ambientCG',acg('Ground054'),'Colour levelled and tiled'],
  'sand-groomed':[ours,'tools/assets/footing.py','Harrow lines, generated'],

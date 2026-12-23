@@ -2,7 +2,7 @@ import {sow} from './flora'
 import {loges,logeLights} from './loges'
 import {standardArms} from './standards'
 import {luminaires,hallRoof} from './palexpo'
-import {barrelFrame} from './glass-roof'
+import {barrelFrame,cupola} from './glass-roof'
 import {lunette,palaisArcade} from './grand-palais'
 import {passage} from './passage'
 import {ironStand} from './boundary-house'
@@ -150,26 +150,9 @@ function pavilion(st:T.Group){
    }
   }
  }
- box(g,pearl,0,16.63,-17.9,61,.26,17.6).rotation.x=-.078
- box(g,pearl,0,pressLip.height,-pressLip.setback,pressLip.span,pressLip.rise,pressLip.depth)
- box(g,0x606771,0,17.064,-9.21,61,.072,.31)
- for(let i=0;i<6;i++)box(g,ivory,0,16.95-.194*i,-9.83-i*2.48,61,.116,.126)
- for(let x=-28;x<=28;x+=4){
-  // Wide raking piers, tapering to the roof trusses.
-  if(x%8===4||x%8===-4){
-   const pier=box(g,pearl,x,11.93,-14.07,.59,11.46,.49)
-   pier.rotation.x=.436
-   box(g,0xb3b3a9,x,11.48,-14.32,.71,.42,.61).rotation.x=.436
-   box(g,ivory,x,16.701,-11.82,.86,.34,1.09)
-  }
-  rod(g,ivory,V(x,6.62,-16.5),V(x,17.05,-11.64),.186,.136,7)
-  rod(g,ivory,V(x,14.82,-22),V(x,17.15,-9.22),.116,.092,6)
-  box(g,ivory,x,16.36,-17.91,.18,.28,17.6).rotation.x=-.078
-  for(let k=0;k<7;k++){
-   const z=-22+k*1.82
-   rod(g,0xa4a596,V(x,14.82+.332*k,z),V(x,16.16+.141*k,z+.89),.049,.049,5)
-  }
- }
+ // The roof above and its fins belong to the stand. See tribunes.ts.
+ for(const x of [-28.2,28.2])box(g,pearl,x,11,-19.3,.34,8.1,6.2)
+ box(g,pearl,0,14.95,-18.9,56.7,.3,6.6)
 }
 
 // Open ends of the collecting ring stay clear for both directions of entry.
@@ -198,7 +181,7 @@ function officials(st:T.Group,trim:number,gold:number){
 }
 function winterGarden(root:T.Group,glass:boolean){
  const panes=group(root)
- if(glass)barrelFrame(root,panes)
+ if(glass){barrelFrame(root,panes);cupola(root,panes)}
  else hallRoof(root)
  for(const j of [-1,1]){
   box(root,glass?stone:ink,j*68,glass?9:13,0,1,glass?18:26,166)

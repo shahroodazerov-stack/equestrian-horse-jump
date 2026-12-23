@@ -174,6 +174,9 @@ def survey(src, tiles, out, name, plan):
     for la, lo, R_ in s.get('lakes', []):      # water the radar could not read
         z_ = (la - lat) * 111320; e_ = (lo - lon) * 111320 * math.cos(math.radians(lat)); t_ = math.radians(bearing); X_, Z_ = e_ * math.cos(t_) - z_ * math.sin(t_), -(e_ * math.sin(t_) + z_ * math.cos(t_))
         yy_, xx_ = np.mgrid[0:GRID, 0:GRID]; w_ = np.clip((R_ + 40 - np.hypot(xx_ / k - HALF - X_, yy_ / k - HALF - Z_)) / 80, 0, 1); H = H * (1 - w_) + np.minimum(H, 0) * w_
+    for outline_, top_, edge_ in s.get('plateau', []):       # cliffs too steep for the radar: outline of the plateau, its height, width of the drop
+        yy_, xx_ = np.mgrid[0:GRID, 0:GRID]; q_ = Polygon(outline_); d_ = np.array([[q_.exterior.distance(Point(x_ / k - HALF, y_ / k - HALF)) * (1 if q_.contains(Point(x_ / k - HALF, y_ / k - HALF)) else -1) for x_ in range(GRID)] for y_ in range(GRID)])
+        w_ = np.clip(d_ / edge_ + .5, 0, 1); w_ = w_ * w_ * (3 - 2 * w_); H = np.where(H < top_, H + (top_ - H) * w_, H)
     ground = lambda x, z: float(map_coordinates(H, [[(z + HALF) * k], [(x + HALF) * k]], order=1, mode='nearest')[0])
     water = [sea(lines, extent)]
     for p, t in areas:
@@ -287,6 +290,9 @@ def survey(src, tiles, out, name, plan):
             c = l.interpolate(q); tree(c.x + r.uniform(-.3, .3), c.y + r.uniform(-.3, .3), 1.7 + 1.1 * r.random(), 3, 1.3)
         for q in np.arange(r.uniform(5, 30), l.length, 26):
             if r.random() < .7: c = l.interpolate(q + r.uniform(-8, 8)); tree(c.x, c.y, s.get('tree', 11) * (.55 + .5 * r.random()), 0, 2.2)
+    for x0_, z0_, x1_, z1_, k_, step_, tall_ in s.get('rows', []):     # planted lines the map leaves out: from, to, kind (5 is a cypress), spacing, height
+        n_ = max(1, int(math.hypot(x1_ - x0_, z1_ - z0_) / step_))
+        for i in range(n_ + 1): tree(x0_ + (x1_ - x0_) * i / n_ + r.normal(0, step_ * (.3 if k_ == 1 else .08)), z0_ + (z1_ - z0_) * i / n_ + r.normal(0, step_ * (.6 if k_ == 1 else .08)), tall_ * (.82 + .36 * r.random()), k_, 1.2)
     road = unary_union([l.buffer(ROAD.get(t.get('highway'), 0) / 2 + 1.5) for l, t in lines if t.get('highway') in ROAD]) if lines else Polygon(); road = prep(road)
     limit = s.get('trees', 4200); wanted = []
     for q, n in woods:
@@ -318,7 +324,7 @@ def survey(src, tiles, out, name, plan):
             for _ in range(clump):
                 a_, b_ = cx_ + r.normal(0, 2.4 + 1.7 * math.sqrt(clump)), cy_ + r.normal(0, 2.4 + 1.7 * math.sqrt(clump)); pic_ = a[min(PIX - 1, max(0, int((b_ + HALF) * px))), min(PIX - 1, max(0, int((a_ + HALF) * px)))]
                 if steep_ and math.hypot(ground(a_ + 6, b_) - ground(a_ - 6, b_), ground(a_, b_ + 6) - ground(a_, b_ - 6)) < 12 * steep_[0]: continue
-                if pic_[0] < 90 and not road.contains(Point(a_, b_)): wanted.append((q, a_, b_, k_, False))
+                if (steep_ or pic_[0] < 90) and not road.contains(Point(a_, b_)): wanted.append((q, a_, b_, k_, False))
     for p, t in areas:         # rows of vines
         if t.get('landuse') == 'vineyard' or t.get('landuse') == 'orchard' and s.get('vines'):
             q = p.intersection(extent); m_ = q.minimum_rotated_rectangle

@@ -9,13 +9,14 @@ import {landReady,loadLandscape} from './wild'
 
 // The dressage court and the open country have scenery of their own.
 const placeFor=(c:Course)=>c.mode===1||c.mode===2?undefined:stops[c.circuit?.site??0].place
+const key=(c:Course)=>placeFor(c)+' '+plateFor(c)
 const there=new Set<string>(),under=new Map<string,Promise<void>>()
-export const arrived=(c:Course)=>{if(c.land)return landReady(c.land);const place=placeFor(c);return !place||!!placeOf(place)&&there.has(place)}
+export const arrived=(c:Course)=>{if(c.land)return landReady(c.land);const place=placeFor(c);return !place||!!placeOf(place)&&there.has(key(c))}
 export function travel(c:Course){
  if(c.land)return loadLandscape(c.land)
  const place=placeFor(c)
  if(!place||arrived(c))return Promise.resolve()
- let going=under.get(place)
- if(!going)under.set(place,going=Promise.all([loadPlace(place),loadHorizon(place),loadPlate(plateFor(c))]).then(()=>{there.add(place)}).finally(()=>{under.delete(place)}))
+ const k=key(c);let going=under.get(k)
+ if(!going)under.set(k,going=Promise.all([loadPlace(place),loadHorizon(place),loadPlate(plateFor(c))]).then(()=>{there.add(k)}).finally(()=>{under.delete(k)}))
  return going
 }

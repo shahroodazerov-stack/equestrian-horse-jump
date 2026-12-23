@@ -1,5 +1,5 @@
 // Render named broadcast views of the current source at full detail.
-// node tools/shoot/shoot.mjs OUT_DIR "site:tick:cam[:night][:mount]" ...
+// node tools/shoot/shoot.mjs OUT_DIR "site:tick:cam[:night|:evening][:mount]" ...
 // Site 10 is the dressage court and 11 the cross-country field. Add
 // eye=ahead,up,side,ahead,up,side,fov for a free camera around the horse,
 // world=x,y,z,x,y,z,fov for a fixed one, or gate=n,ahead,up,side,fov to look
@@ -46,13 +46,13 @@ try{
   let key='',run=arena
   const rings=[]
   const tall=innerWidth<innerHeight*1.1
-  window.shoot=async({site,tick,cam,night,mount,eye,near,ring,title,at:at_})=>{
-   const next=[site,night,mount,ring].join()
+  window.shoot=async({site,tick,cam,night,evening,mount,eye,near,ring,title,at:at_})=>{
+   const next=[site,night,evening,mount,ring].join()
    const t0=performance.now()
    if(next!==key){
     run=site===10?court:site===11?(field??=new Run(wasm,xc,0,trace.help,0,0,trace)):site>=200?(trails_[site]??=new Run(wasm,trails[site-200],1,1)):ring===undefined?arena:(rings[ring]??=new Run(wasm,tracks[ring],0,1))
     // Bypass the software compaction so this matches a real GPU.
-    const place=site>=200?trails[site-200]:site===11?xc:site===10?test.c:visit(ring===undefined?schooling:tracks[ring],site>99?site-90:site,mount,site>99?stops[site-90].sand:night||site>=5,night)
+    const place=site>=200?trails[site-200]:site===11?xc:site===10?test.c:visit(ring===undefined?schooling:tracks[ring],site>99?site-90:site,mount,site>99?stops[site-90].sand:night||site>=5,night,evening)
     await travel(place)
     view.prepare(place,mount%3,low,rich&&!low,false)
     key=next
@@ -114,9 +114,10 @@ try{
  for(const v of views){
   const [name,...opts]=v.includes('@')?v.split('@'):[v.replaceAll(':','-').replaceAll('=','').replaceAll(',','_'),v]
   const parts=opts.join('@').split(':')
-  const o={site:Number(parts[0]),tick:Number(parts[1]),cam:Number(parts[2]||0),night:false,mount:0}
+  const o={site:Number(parts[0]),tick:Number(parts[1]),cam:Number(parts[2]||0),night:false,evening:false,mount:0}
   for(const q of parts.slice(3)){
    if(q==='night')o.night=true
+   else if(q==='evening')o.evening=true
    else if(q==='title')o.title=true
    else if(q.startsWith('m'))o.mount=Number(q.slice(1))
    else if(q.startsWith('eye='))o.eye={v:q.slice(4).split(',').map(Number)}

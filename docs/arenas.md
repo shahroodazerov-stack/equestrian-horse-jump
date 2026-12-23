@@ -1,0 +1,83 @@
+# The first ten arenas and the real places
+
+Every jumping arena in the game stands for a real one. The twenty-two newer venues were built from open map surveys. The first ten were drawn before the surveys existed, so several of them showed the wrong buildings, the wrong country behind them, or a stand that is not there. This page records what each place is really like, what the game had, and what it has now.
+
+Common to all ten: the rideable ring stays 90 by 120 metres, because every course and every stored ride uses it. Real rings are longer or shorter. The stands, buildings and trees are set around the ring at the distances they have around the real one.
+
+The eight outdoor venues now use the same survey as the newer ones (`tools/assets/places/sites.py`): real building outlines and heights, roads, water, relief and trees from OpenStreetMap, and a horizon rendered from elevation data at the true position. Only the stands and landmarks are drawn by hand, in `web/tribunes.ts` and `web/monuments.ts`. Photographs were used to look at, never as material.
+
+## Athens · Markopoulo
+
+Real: the permanent jumping stand lies on one long side, about 155 by 57 metres, bent in plan, with 6,000 seats, plain white lines and broadcast floors. The other sides are earth banks. The stables, with red roofs, stand to the north-west, the indoor halls behind the gate, and dry hills close the view. ([architects' project page](https://architizer.com/projects/olympic-equestrian-center), [contractor](https://avax.gr/en/?p=1301), [Wikipedia](https://en.wikipedia.org/wiki/Markopoulo_Olympic_Equestrian_Centre), [footing](https://gregori-international.com/en/achievements/markopoulo-equestrian-complex/))
+
+Was: a 61 metre pavilion in the middle of the bank, invented surroundings, hills from an approximate viewpoint, the year of the Games on boards.
+
+Now: one bent white roof 132 metres long on raking fins, upper decks on both sides of the broadcast floors, the true stables and halls, olives, stone pines and cypresses on dry ground, hills from the true position, no year anywhere. The blue terraces, the banners and the timing end stay.
+
+## Aachen · Hauptstadion
+
+Real: 40,000 places around a grass ring. Long roofed stands north and south with flat white steel roofs, an open horseshoe of terraces to the west, the judges' tower at the east end, flat wooded country with the Lousberg to one side. ([Hauptstadion](https://en.wikipedia.org/wiki/Hauptstadion), [CHIO Aachen](https://en.wikipedia.org/wiki/CHIO_Aachen), [history tour](https://www.chioaachen.de/wp-content/uploads/2021/09/HistoryTour_Flyer2021.pdf), [dressage stadium by the same office](https://www.kadawittfeldarchitektur.de/en/projekt/erweiterung-dressurstadion/))
+
+Was: one roofed stand and a row of town houses close behind the ring.
+
+Now: roofed stands on both long sides, the horseshoe, the judges' tower beside the gate, and the Soers around them.
+
+## Calgary · Spruce Meadows
+
+Real: the International Ring, "an immense clock tower flanked by sprawling grandstands and a giant natural grass bank", with a video board on the tower. Skyboxes on the west side, the Rockies far beyond them. ([building for the future](https://horsesport.com/horse-news/spruce-meadows-building-future/), [Masters](https://www.sprucemeadows.com/masters/), [skyboxes](https://www.sprucemeadows.com/skybox/), [review](https://www.metro.us/spruce-meadows-unequalled/))
+
+Was: alpine chalets in front of steep, near mountains.
+
+Now: the clock tower with its board, two storeys of skyboxes, a two-deck east stand, spruce and birch, and open foothills with the mountains where they stand, low and far to the west.
+
+## Dublin · RDS Main Arena
+
+Real: the new Anglesea Stand opened in August 2026 with 6,775 seats, no pillar in any view, a timber-lined roof with solar panels, and hospitality on three levels. Across the ring stands the old Grandstand. Brick streets of Ballsbridge on every side. ([RDS Arena](https://en.wikipedia.org/wiki/RDS_Arena), [from vision to skyline](https://www.rds.ie/about-rds/news/from-vision-to-skyline), [architects](https://grimshaw.global/projects/royal-dublin-society-anglesea-stand-redevelopment/), [opening](https://www.gov.ie/en/department-of-culture-communications-and-sport/press-releases/ministers-welcome-official-opening-of-laya-arena/), [works](https://www.rds.ie/about-rds/news/rds-begins-works-on-52-million-investment-programme-in-main-arena-regeneration))
+
+Was: the old iron stand on both sides and a red terrace of houses.
+
+Now: the new stand on the left, the old green one on the right, the real streets, halls and churches around them.
+
+## Rome · Piazza di Siena
+
+Real: an oval below the level of the park, with five or six low steps of old stone, a grass slope above, umbrella pines all round and the Casina dell'Orologio on one side. ([Turismo Roma](https://www.turismoroma.it/en/places/piazza-di-siena), [return to its roots](https://www.eurosport.co.uk/equestrian/iconic-piazza-di-siena-equestrian-site-returns-to-its-roots_sto6499954/story.shtml), [legacy](https://www.piazzadisiena.it/en/a-journey-through-time/legacy.html))
+
+Was: high plastic seating, a palace front and a balustrade.
+
+Now: the low stone steps with rounded ends, people on the grass above them, white canvas under tall pines, and the Casina.
+
+## Paris · Grand Palais
+
+Real: a nave 189 by 44 metres under glass, 42 metres high, with a dome of about 50 metres over the crossing. Since the restoration the steel has its first colour again, a pale grey-green. ([building](https://artsandculture.google.com/story/eQWhX_cZRM1qIg), [restoration](https://www.dezeen.com/?p=2076888), [history](https://archeyes.com/grand-palais-henri-deglane/), [the show](https://www.parisselectbook.com/en/2026/02/26/saut-hermes-2026-equestrian-excellence-under-the-glass-roof-of-the-grand-palais/))
+
+## Monaco · Port Hercule
+
+Real: a small sand ring on the quay. Yachts lie along one side, the Rock with the palace stands ahead, La Condamine and the towers climb the hill on the other side. ([venue](https://www.gcglobalchampions.com/en-us/news/venue-spotlight-the-port-d-hercule), [show](https://www.visitmonaco.com/en/grand-rendez-vous/7491/jumping-international-de-monte-carlo))
+
+Was: a harbour drawn from memory with a few yachts and pale blocks.
+
+Now: the real harbour basin, the Rock and 567 real buildings on their true slopes, boats stern to the quay, a terrace with parasols at the water, and a stand only on the town side.
+
+## Doha · Al Shaqab
+
+Real: a building 334 by 138 metres. Two roofs of steel, about 34 metres high, open like the halves of a clam, or like desert tents, over the outdoor ring, and meet over the indoor hall. Stone walls below, glass above. ([institute](https://wp.architecture.com.au/international/?p=1977), [project](https://architizer.com/projects/al-shaqab-equestrian-performance-arena), [building](https://www.building.co.uk/a-3000-seat-international-equestrian-centre/3054350.article), [construction](https://www.prc-magazine.com/?p=3131), [engineers](https://www.wsp.com/en-us/projects/al-shaqab-equestrian-centre), [venues](https://alshaqab.com/en/venues))
+
+Was: a crescent stand with palms and a fictional pearl-shaped roof.
+
+Now: both shells at their real size, stone galleries with lattice screens, and the great window of the indoor hall ahead.
+
+## Geneva · Palexpo
+
+Real: an exhibition hall 26 metres high with the largest indoor track in the world, nearly 5,000 square metres, and 9,500 places. ([Palexpo](https://www.wikipedia.org/wiki/Palexpo), [Geneva Arena](https://www.wikipedia.com/wiki/Geneva_Arena), [show](https://www.palexpo.ch/?p=59846))
+
+## London · Royal Hospital Chelsea
+
+Real: a sand ring on the South Grounds, open towards the hospital, whose brick wings and lantern stand on one side. The Thames and Battersea Power Station lie on the other. ([event guide](https://www.gcglobalchampions.com/en-us/schedule/2026/london/event-guide), [the hospital](https://chelsea-pensioners.co.uk/events/longines-global-champions-tour))
+
+Was: a generic brick front close to the ring.
+
+Now: the real wings, colonnade, portico and lantern across the lawn, a terrace on that side, and the power station with its four chimneys behind the stand.
+
+## Evening
+
+Every surveyed venue except the night class in Doha can also be ridden in the last hour of sun (`circuit.hour === 'evening'`, `hours(site)` in `content/circuit.ts`). The sun stands fifteen degrees high, on a bearing between south-west and north-west that a late class can really have, and among those the one from which it reaches the ring best past the stands. The skies are photographed ones.

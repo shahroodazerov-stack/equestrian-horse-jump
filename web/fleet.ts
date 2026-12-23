@@ -1,7 +1,7 @@
 // Port Hercule. Longitudinal stations run from transom to stem.
 // The deck narrows sharply forward and rises above the lounge windows.
 import * as T from 'three'
-import {bake,box,group,mesh,rod,V,rand} from './mesh'
+import {withDetail,bake,box,group,mesh,rod,V,rand} from './mesh'
 import {pane} from './glazing'
 const {PI}=Math
 const clear=0xeceae1,white=0xfffcf4,aluminium=0xb5babc,teak=0xb98953,navy=0x192736
@@ -203,9 +203,12 @@ export function moorings(root:T.Object3D,low:boolean){
  for(const s of [-1,1])for(let i=0,z=-60;z<118;i++){const f=.52+.2*r();lay(-139+s*(6+17*f),z,s>0?0:PI,f,i%3===1?3:i%2);z+=9.4*f+1.4}
  for(let i=0,x=-560;x<-210;i++){const f=1.25+.75*r();lay(x,238-18*f,PI/2+(r()-.5)*.04,f,i%3);x+=9.5*f+2.4}
  for(let i=0,x=-520;x<-240;i++){const f=.8+.6*r();lay(x,-196+18*f,-PI/2,f,i%4===3?4:(i+1)%3);x+=9.5*f+2.6}
- kinds.forEach(([num,sail],k)=>{
-  const mine=berths.filter(b=>b[4]===k);if(!mine.length)return
-  const g=group(root);vessel(g,num,0,0,1,0,sail);bake(g,true)
+ // Fittings too small to see from the ring stay off the boats further out.
+ for(const far of [false,true])kinds.forEach(([num,sail],k)=>{
+  const mine=berths.filter(b=>b[4]===k&&(b[0]<-100)===far);if(!mine.length)return
+  const g=group(root);withDetail(low||far,()=>vessel(g,num,0,0,1,0,sail))
+  if(far){g.updateWorldMatrix(true,true);const small:T.Object3D[]=[];g.traverse(o=>{if(o instanceof T.Mesh){const b=new T.Box3().setFromObject(o).getSize(V());if(Math.max(b.x*b.y,b.y*b.z,b.x*b.z)<.32)small.push(o)}});small.forEach(o=>o.removeFromParent())}
+  bake(g,true)
   g.updateWorldMatrix(true,true)
   for(const o of [...g.children])if(o instanceof T.Mesh){
    const m=new T.InstancedMesh(o.geometry,o.material,mine.length),at=new T.Matrix4(),q=new T.Quaternion()

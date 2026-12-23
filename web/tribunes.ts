@@ -12,7 +12,7 @@ export type Making={sc:T.Object3D,at:T.Object3D,w:number,side:number,low:boolean
 const pale=0xecebe5,steel=0x9ba2a5,concrete=0xb7b2a6,ink=0x222a30
 export const crest=6.96,rise=.386,run=.84
 // Where the flags of the back row stand on each of these.
-export const poles:Record<string,{y:number,z:number}>={soers:{y:16.3,z:-24.6},spruce:{y:18.2,z:-22},anglesea:{y:22.6,z:-27},iron:{y:14.6,z:-15.62},gradoni:{y:4.1,z:-13.4},shaqab:{y:11.6,z:-17}}
+export const poles:Record<string,{y:number,z:number}>={markopoulo:{y:17,z:-13},soers:{y:16.3,z:-24.6},spruce:{y:18.2,z:-22},anglesea:{y:22.6,z:-27},iron:{y:14.6,z:-15.62},gradoni:{y:4.1,z:-13.4},shaqab:{y:11.6,z:-17}}
 
 type Kit={root:T.Group,frame:T.Group,half:number,r:()=>number,person:(x:number,y:number,z:number,sit:boolean,turn?:number)=>void,chair:(x:number,y:number,z:number,turn?:number,paint?:number)=>void}
 function kit(m:Making):Kit{
@@ -100,6 +100,49 @@ function finish(m:Making,k:Kit){
  bake(k.frame,true,60)
  for(const o of k.frame.children)if(o instanceof T.Mesh)o.castShadow=o.receiveShadow=true
  return k.root
+}
+
+// ---------------------------------------------------------------- Athens
+// The permanent stand of Markopoulo: one long white roof, bent in plan so that
+// both ends turn towards the ring, on raking fins. Upper decks lie on either
+// side of the two broadcast floors, which architecture.ts builds.
+export const attica={half:66,back:-29.5,edge:-8.7,bend:2.7,high:18.7,fall:1.7,rear:16.6}
+const canopyAt=(x:number,t:number)=>{const q=(x/attica.half)**2,z=attica.edge+attica.bend*q;return {y:attica.high-attica.fall*q+(attica.rear-attica.high-.2*q)*t+.55*sin(PI*t),z:z+(attica.back-1.6-z)*t}}
+function markopoulo(m:Making){
+ const k=kit(m),{frame,half}=k,{back}=attica,L=61,white=0xf2f1ea,shade=0xd9d8d0,blue=0x2f7fb4,deck=crest+3
+ flank(k,half,back,crest+.25,white)
+ box(frame,0xb5b1a5,0,crest-.12,(back-15.2)/2,2*L,.3,-back-15.2);rail(frame,-half,-26,crest,-15.72,0x9cc4d6);rail(frame,32,half,crest,-15.72,0x9cc4d6)
+ for(const [x0,x1] of [[-half,-26.2],[32.2,half]]){
+  tier(m,k,{x0,x1,y:deck,z:-15.75,rows:8,up:.5,wall:white,full:.7})
+  box(frame,blue,(x0+x1)/2,deck+.1,-15.13,x1-x0,.34,.05)
+  front(m,k,{x0,x1,y:crest+.05,h:2.3,z:-19.4,bay:2.63,frame:0xe4e4de,deep:7})
+  for(const x of [x0,x1])k.root.add(sweep([[x,crest,-15.2],[x,deck+.6,-15.2],[x,deck+4.7,-22.6],[x,deck+4.7,back],[x,crest,back]],[[0,1,2],[0,2,4],[2,3,4]],white,.85))
+  // A walkway and a low wall behind the last row.
+  box(frame,0xb5b1a5,(x0+x1)/2,deck+3.86,-24.4,x1-x0,.24,4.4);rail(frame,x0,x1,deck+3.98,back+.6)
+  for(let i=0,q=m.low?6:22;i<q;i++)k.person(x0+1+(x1-x0-2)*k.r(),i%2?crest+.05:deck+4,i%2?-16.3-2.4*k.r():-23-2.6*k.r(),false)
+ }
+ // Towards the car parks: pale fins before blue glass, the whole length.
+ box(frame,0xcbd3d4,0,8.1,back,2*L,16.2,.4)
+ for(let i=0,n=round(2*L/3.5);i<=n;i++)box(frame,white,-L+i*2*L/n,8.3,back-.7,.3,16.6,1.2)
+ for(let i=0,n=round(2*L/3.5);i<n;i++)for(const [y,h] of [[2.6,3.6],[8.6,3],[12.7,2.6]])box(frame,0x5b87a0,-L+(i+.5)*2*L/n,y,back-.26,2.9,h,.08)
+ // Roof. Two skins with a thin white edge between them.
+ const N=m.low?22:44,M=6,skin=(o:number,paint:number,rough:number,wide=attica.half)=>{const p:number[][]=[],f:number[][]=[];for(let i=0;i<=N;i++)for(let j=0;j<=M;j++){const x=-wide+2*wide*i/N,{y,z}=canopyAt(x,j/M);p.push([x,y+o*(.45+.55*sin(PI*min(1,j/M+.12))),z]);if(i&&j){const a=i*(M+1)+j;f.push([a-M-2,a-1,a],[a-M-2,a,a-M-1])}}return sweep(p,f,paint,rough)}
+ k.root.add(skin(.34,0xdfe2e0,.45),skin(-.2,0xf1efe6,.8))
+ const strip=(at:(q:number)=>number[],n:number,h:number,paint:number,drop=0)=>{const p:number[][]=[],f:number[][]=[];for(let i=0;i<=n;i++){const [x,y,z]=at(i/n);p.push([x,y+h/2-drop,z],[x,y-h/2-drop,z]);if(i){const a=2*i;f.push([a-2,a-1,a+1],[a-2,a+1,a])}}return sweep(p,f,paint,.5)}
+ const H=attica.half,edge=(q:number)=>{const x=-H+2*H*q,{y,z}=canopyAt(x,0);return [x,y+.02,z]},tail=(q:number)=>{const x=-H+2*H*q,{y,z}=canopyAt(x,1);return [x,y+.03,z]}
+ k.root.add(strip(edge,N,.46,white),strip(q=>{const [x,y,z]=edge(q);return [x,y,z+.02]},N,.09,blue,.1),strip(tail,N,.4,white))
+ for(const s of [-1,1])k.root.add(strip(q=>{const {y,z}=canopyAt(s*H,q);return [s*H,y+.04,z]},10,.5,white))
+ // Battens under the roof follow the bend.
+ for(let j=1;j<(m.low?8:17);j++)k.root.add(strip(q=>{const x=-H+2*H*q,{y,z}=canopyAt(x,j/(m.low?8:17));return [x,y-.31,z]},m.low?12:24,.2,j%4?0xdedbd0:shade))
+ // Raking fins, each with its tapering rib and a slim tie at the back.
+ for(let i=-7;i<=7;i++){
+  const x=i*8.6,top=canopyAt(x,.23),d=.24,q=[[crest-.1,-17.5],[crest-.1,-16.1],[top.y-.4,top.z+.35],[top.y-.4,top.z-1]]
+  const p=[-d,d].flatMap(o=>q.map(([y,z])=>[x+o,y,z]));k.root.add(sweep(p,[[0,1,2],[0,2,3],[4,6,5],[4,7,6],[0,4,5],[0,5,1],[1,5,6],[1,6,2],[2,6,7],[2,7,3],[3,7,4],[3,4,0]],white,.6))
+  const n=8,r:number[][]=[],g:number[][]=[];for(let j=0;j<=n;j++){const t=.015+.97*j/n,{y,z}=canopyAt(x,t),h=.28+.95*Math.exp(-(((t-.3)/.26)**2));for(const o of [-.11,.11])r.push([x+o,y-.2,z],[x+o,y-.2-h,z]);if(j){const a=4*j;g.push([a-4,a-3,a+1],[a-4,a+1,a],[a-2,a+3,a-1],[a-2,a+2,a+3],[a-3,a-1,a+3],[a-3,a+3,a+1])}}
+  k.root.add(sweep(r,g,white,.6));const b=canopyAt(x,.93);rod(frame,white,V(x,crest,back+1.6),V(x,b.y-.3,b.z),.13,.11,10)
+ }
+ for(let i=0;i<(m.low?8:16);i++){const x=-60+i*8,{y,z}=canopyAt(x,.09);box(frame,m.night?0xffffff:0xf6f3e8,x,y-.36,z,1.9,.07,.24);if(i%3===1)box(frame,ink,x+3.2,y-.75,z-.4,.5,.9,.46)}
+ return finish(m,k)
 }
 
 // ---------------------------------------------------------------- Aachen
@@ -288,5 +331,5 @@ function shaqab(m:Making){
 }
 
 export function grandstand(kind:string,m:Making){
- return kind==='soers'?soers(m):kind==='spruce'?spruce(m):kind==='anglesea'?anglesea(m):kind==='gradoni'?gradoni(m):kind==='terrace'?terrace(m):shaqab(m)
+ return kind==='markopoulo'?markopoulo(m):kind==='soers'?soers(m):kind==='spruce'?spruce(m):kind==='anglesea'?anglesea(m):kind==='gradoni'?gradoni(m):kind==='terrace'?terrace(m):shaqab(m)
 }

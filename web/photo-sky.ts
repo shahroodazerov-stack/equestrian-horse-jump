@@ -38,16 +38,18 @@ const rigs:Record<number,Rig>={
  12:{sun:5.5,tint:[1.05,1,.92],sky:1.12,exposure:1.66,haze:.0019,disc:true}
 }
 for(const [id,s] of Object.entries(newer))rigs[+id]=s.rig
+// Three golden skies: clear with a band of smoke, broken cloud, and high wisps.
+export const dusk=(site:number)=>27+(site+2)%3
 export function plateFor(c:Course){
  const site=c.circuit?.site??0
  if(c.land)return biomes[c.land].plate
- return c.mode===2?12:c.mode===1?10:site===0&&c.night?11:stops[site].sky??site
+ return c.mode===2?12:c.mode===1?10:site===0&&c.night?11:c.circuit?.hour==='evening'?dusk(site):stops[site].sky??site
 }
 export function rigFor(c:Course):Rig{
  if(c.land){const b=biomes[c.land];return {...rigs[b.plate],...b.rig,haze:b.haze}}
- const rig=rigs[plateFor(c)],murk=stops[c.circuit?.site??0].murk
+ const rig=rigs[plateFor(c)],murk=(stops[c.circuit?.site??0].murk??1)*(c.circuit?.hour==='evening'?1.5:1)
  // The survey of a newer venue is true to scale, and so is its air.
- return murk&&c.mode!==1&&c.mode!==2?{...rig,haze:.00022*murk}:rig
+ return stops[c.circuit?.site??0].murk&&c.mode!==1&&c.mode!==2?{...rig,haze:.00022*murk}:rig
 }
 
 const plates=new Map<number,HTMLImageElement>()
