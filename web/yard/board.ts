@@ -125,8 +125,8 @@ export function news(c:Career,back=4):News[]{
  const y=c.state!,s=shelfOf(y),at=now(c),out:News[]=[],wait=(who:number,name:string,key:string,...more:(string|number)[])=>out.push({at,who,name,kind:'wait',key,text:waits[key](name,...more)})
  for(const h of y.horses){
   const l=lifeIn(c,h)
-  for(const [what,since,,choice] of signsOf(l)){const t=troubleOf(what),e=[...l.diary].reverse().find(e=>e[1]==='sign'&&e[2]===what);if(!t||choice!==undefined)continue
-   out.push({at:since,who:h.id,name:h.name,kind:'ask',key:what,text:e?sentence(e,h.name):t.sign(h.name,''),ask:[{choice:1,text:t.ease(h.name,''),price:0},{choice:2,text:t.help.says(h.name,''),price:t.help.price},{choice:0,text:t.on(h.name,''),price:0}]})}
+  for(const [what,since,leg,choice] of signsOf(l)){const t=troubleOf(what),e=[...l.diary].reverse().find(e=>e[1]==='sign'&&e[2]===what);if(!t||choice!==undefined)continue
+   out.push({at:since,who:h.id,name:h.name,kind:'ask',key:what,text:sentence(e??[since,'sign',what,leg],h.name),ask:[{choice:1,text:t.ease(h.name,''),price:0},{choice:2,text:t.help.says(h.name,''),price:t.help.price},{choice:0,text:t.on(h.name,''),price:0}]})}
   l.diary.forEach(e=>{if(loud.has(e[1])&&at-e[0]<=back)out.push({at:e[0],who:h.id,name:h.name,kind:'diary',key:e[1],text:sentence(e,h.name,h.id)})})
  }
  for(const d of s.due){

@@ -37,9 +37,10 @@ function row(career?:Career):Stalls{
 }
 export const lifeIn=(s:Stall,at:Moment)=>lifeOf(s,s.horse,at)
 export const store=(s:Stall,l:Life,at:Moment)=>{keep(s,s.horse,l,at)}
-export const papersIn=(s:Stall,at:Moment)=>papersOf(s.seed,Math.max(1,seasonOf(at)),s.own)
+// The slate of a box is read out here, so this is the horse one stands before.
+export const papersIn=(s:Stall,at:Moment)=>{front.horse=s.horse;return papersOf(s.seed,Math.max(1,seasonOf(at)),s.own)}
 // At home nobody is plaited, and nobody wears a bonnet.
-export function dressed(h:Kept,at=front.at):Horse{const w=wornBy(h,at);front.horse=h;return {...w,mane:w.mane==='hogged'?w.mane:'long',bonnet:'none'}}
+export function dressed(h:Kept,at=front.at):Horse{const w=wornBy(h,at);return {...w,mane:w.mane==='hogged'?w.mane:'long',bonnet:'none'}}
 // A horse that was bred here, or came as a youngster, has the coat it was born
 // with. The wardrobe dresses it and does not paint it.
 export type Born=Pick<Horse,'name'|'coat'|'face'|'legs'>

@@ -118,7 +118,8 @@ export function readiness(l:Life,at:Moment):Ready{
  const well=score>=66,why=[...gave].filter(q=>Math.abs(q[1])>=1.2).sort((a,b)=>Number((b[1]>0)===well)-Number((a[1]>0)===well)||Math.abs(b[1])-Math.abs(a[1])).slice(0,3).map(([k,n])=>[k,n>0] as [string,boolean])
  return {state,score,by,why}
 }
-export const sayReady=(r:Ready,name:string):string=>states[r.state](name)
+// Fair is a wide word. Its lower half has a sentence of its own.
+export const sayReady=(r:Ready,name:string):string=>states[r.state==='fair'&&r.score<63?'dull':r.state](name)
 export const sayWhy=(r:Ready,name:string):string[]=>r.why.map(([k,good])=>whys[k][good?0:1](name))
 
 // How fresh the career may call it. Its week gives back so many points whatever

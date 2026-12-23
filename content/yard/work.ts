@@ -88,9 +88,10 @@ export const boards:readonly {key:string,name:string,for:'build'|'show'|'rest',d
 
 // --- How ready it is, in one sentence ---------------------------------------------
 type Line=(name:string)=>string
-export const states:Record<'right'|'fair'|'fresh'|'rusty'|'flat'|'over'|'sore'|'soft',Line>={
+export const states:Record<'right'|'fair'|'dull'|'fresh'|'rusty'|'flat'|'over'|'sore'|'soft',Line>={
  right:n=>tr`${n} is right. Loose in the back, awake in the eye, and something left in the tank.`,
  fair:n=>tr`${n} is well. Neither more nor less.`,
+ dull:n=>tr`${n} is not at its best. Nothing is wrong, and nothing is easy.`,
  rusty:n=>tr`${n} is rested and out of practice. The first three fences will be a conversation.`,
  fresh:n=>tr`${n} is fresh. Expect a buck before the first fence and a fight after it.`,
  flat:n=>tr`${n} is flat. The work of the last days is still in the legs.`,

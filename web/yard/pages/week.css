@@ -54,6 +54,8 @@
 .week .day.looked:not(.here){background:#5a3c1417}
 .week .day.other:not(.here) :is(strong,.pic){opacity:.6}
 .week .day.here :is(b,small,.gain){color:var(--engraved-soft)}
+/* Whoever comes with keys or a pad sees that the day itself can be turned. */
+.week .byhand .day.here:before{content:'';position:absolute;z-index:2;left:50%;width:.95rem;margin-left:-.475rem;inset-block:-.8rem;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 9'%3E%3Cpath fill='%232a211a' d='M8 0l8 9H0z'/%3E%3C/svg%3E") 50% 0/100% auto no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 9'%3E%3Cpath fill='%232a211a' d='M8 9L0 0h16z'/%3E%3C/svg%3E") 50% 100%/100% auto no-repeat}
 .week .day:disabled{cursor:default;opacity:1}
 .week .short{display:none}
 .week .pic{width:3.5rem;height:2.625rem;margin:.2rem 0 .15rem;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;fill:none}
@@ -129,8 +131,14 @@ body.hc .week .chart :is(.ink,.pencil){fill:#000}
 /* Narrow: one below the other, and the whole sheet scrolls. */
 @media (max-width:1000px) and (min-aspect-ratio:11/10){
  .week .sheet{padding:.7rem 1rem .3rem;gap:.3rem;width:calc(100vw - .6rem);height:calc(100vh - .6rem);transform:none}
+ .week header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 1rem}
+ .week header>div:first-child{display:contents}
  .week h2{font-size:1.45rem}
- .week .today{font-size:.93rem;margin:0}
+ .week .today{font-size:.93rem;margin:0;grid-area:2/1/3/3}
+ .week .tabs{font-size:.9rem;grid-area:1/2}
+ .week .slip{order:-1;margin:.4rem .1rem .2rem -.3rem;padding:.9rem .7rem .3rem;font-size:.9rem;transform:none}
+ .week .slip p{font-size:.98rem;margin-bottom:.2rem}
+ .week .slip button{padding:.28rem .5rem .34rem}
  .week .sheet>.pin{display:none}
  .week .sheet>.body{grid-template:max-content max-content/minmax(0,1fr) 16.5rem;gap:.4rem 1rem;overflow:auto;scrollbar-width:thin;scrollbar-color:#2a211a55 transparent}
  .week .chart{flex:none;height:6.7rem;min-height:0}
@@ -166,6 +174,7 @@ body.hc .week .chart :is(.ink,.pencil){fill:#000}
  .week .chart{flex:none;height:9.4rem}
  .week .day{min-height:0;padding:.3rem 0 .35rem}
  .week .day :is(strong,small){display:none}
+ .week .turned .day{min-height:0}
  .week .turned .day strong{display:block;font-size:.72rem;min-height:0;hyphens:auto;overflow-wrap:anywhere}
  .week .short{display:inline}.week .long{display:none}
  .week .day .pic{width:2.7rem;height:2.02rem;margin:.15rem 0 0}
