@@ -43,6 +43,7 @@
 //   W= H=  size (1280 x 720)    FRAMES=  frames gathered into the picture (12)    PACE=  ticks between them (2)
 //   LOW=1  Performance          RICH=0   without contact shadow, beams and focus blur
 //   DRAFT=1  640 x 360, one frame, drawn once    CROP=  crop for all views    TIME=1  where the time goes, TIME=2 thing by thing
+//   PRESET=balanced  performance, balanced or cinematic, from web/view/presets.ts. The size of the picture stays yours
 //   FRESH=1  build the place again, to rule out anything left from the last view
 //   LOOK=contrast,colour,exposure    YARD=  the wardrobe of a save as JSON    ASK=  JavaScript to run in the page afterwards
 //   THREADS=  cores that draw (all). TRACE=1 and GPU=1 only in shoot.mjs, CHROME=path in both

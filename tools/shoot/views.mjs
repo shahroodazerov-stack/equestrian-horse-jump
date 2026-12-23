@@ -39,7 +39,7 @@ export function switches(env=process.env){
   fresh:env.FRESH==='1',
   W:Number(env.W||(draft?640:1280)),H:Number(env.H||(draft?360:720)),
   // RICH=0 draws the Balanced picture and LOW=1 the Performance one.
-  rich:env.RICH!=='0',low:env.LOW==='1',draft,
+  rich:env.RICH!=='0',preset:env.PRESET||undefined,low:env.LOW==='1',draft,
   // Pictures gather over successive frames. FRAMES=1 takes a single one.
   frames:Number(env.FRAMES||(draft?1:12)),pace:Number(env.PACE||2),
   look:env.LOOK?.split(',').map(Number),

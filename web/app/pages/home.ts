@@ -6,6 +6,7 @@ import {programs} from '../../competition'
 import {home,ui} from '../../ui'
 import {on} from '../actions'
 import {quality,settings} from '../apply'
+import {presets} from '../../view/presets'
 import {drawIdle} from '../boot'
 import {page} from '../flow'
 import {titleOf} from '../format'
@@ -17,7 +18,7 @@ import {pick} from './brief'
 import {career} from './career'
 export function goHome(){
  page('home');app.round=undefined;app.rehearsal=false;app.lessonAt=-1;app.cam=0;app.hud=true;app.grandPrix=undefined
- quality(true);app.view.prepare(schooling,0,false,app.cfg.quality!==1&&!app.view.software,app.view.software);app.view.land.board('0:00.00','0',tr`ATHENS`,'MARKOPOULO');app.menuDirty=true
+ quality(true);app.view.prepare(schooling,0,false,app.cfg.quality!==1&&!app.view.software,app.view.software,app.cfg.quality===2?presets.balanced:undefined);app.view.land.board('0:00.00','0',tr`ATHENS`,'MARKOPOULO');app.menuDirty=true
  front()
 }
 // The next step of the riding lesson, until all four are ridden clear.

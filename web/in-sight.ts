@@ -58,7 +58,8 @@ function sort(r:Rows,p:View,all:number,front:number,fresh:boolean){
 const listsOf=(m:T.InstancedMesh)=>[...new Set([m.instanceMatrix,m.instanceColor,...Object.values(m.geometry.attributes)])].filter((a):a is T.InstancedBufferAttribute=>a instanceof T.InstancedBufferAttribute)
 // Plants, and what else stands still in long rows: seats, walls, stones, lamps.
 export const worthy=(o:T.Object3D):o is T.InstancedMesh=>o instanceof T.InstancedMesh&&(o.userData.cell===true||/^(Planting|Undergrowth|Wild grass) · |^(Stones \d|Dry stone wall|Village lamps)$/.test(o.name))
-export function onlySeen(sc:T.Scene,key:T.DirectionalLight,wanted=worthy){
+// With light the shadows are those of the next lighter shape of the same plant.
+export function onlySeen(sc:T.Scene,key:T.DirectionalLight,light=false,wanted=worthy){
  const found:T.InstancedMesh[]=[],plants:Plant[]=[],ball=new T.Sphere(),map=key.shadow.camera
  let eye:T.Camera|undefined
  sc.updateMatrixWorld();sc.traverse(o=>{if(wanted(o))found.push(o)})
@@ -69,8 +70,9 @@ export function onlySeen(sc:T.Scene,key:T.DirectionalLight,wanted=worthy){
   m.onAfterRender=()=>{m.count=full}
   if(m.castShadow){
    // Shares every list of the plant but those with a row for each instance.
-   const g=new T.BufferGeometry();for(const [k,a] of Object.entries(m.geometry.attributes))if(!(a instanceof T.InstancedBufferAttribute))g.setAttribute(k,a)
-   g.setIndex(m.geometry.index);g.boundingSphere=m.geometry.boundingSphere
+   const lighter=light?found.find(o=>o.parent===m.parent&&(o.name===m.name+'-far'||o.name===m.name.replace(/-far$/,'-thin')&&o!==m))?.geometry??m.geometry:m.geometry
+   const g=new T.BufferGeometry();for(const [k,a] of Object.entries(lighter.attributes))if(!(a instanceof T.InstancedBufferAttribute))g.setAttribute(k,a)
+   g.setIndex(lighter.index);g.boundingSphere=m.geometry.boundingSphere
    const o=new T.InstancedMesh(g,m.material,m.instanceMatrix.count),shade:Rows={mesh:o,lists:[o.instanceMatrix],balls:new Float32Array(4*m.instanceMatrix.count),inner:Infinity,front:Infinity,all:0}
    o.name=m.name;o.customDepthMaterial=m.customDepthMaterial;o.frustumCulled=false;o.castShadow=o.receiveShadow=true;o.userData=m.userData
    o.position.copy(m.position);o.quaternion.copy(m.quaternion);o.scale.copy(m.scale);m.parent!.add(o)

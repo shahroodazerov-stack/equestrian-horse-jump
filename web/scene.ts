@@ -26,6 +26,7 @@ import {surfaceView} from './surface-view'
 import {venue} from './venue'
 import {cameraman} from './view/cameras'
 import {ghost} from './view/ghost'
+import {presetFor,type Preset} from './view/presets'
 import {loadModels} from './view/load'
 import {fitting} from './wardrobe'
 import {waterMirror} from './water-mirror'
@@ -69,13 +70,13 @@ export async function gameView(canvas:HTMLCanvasElement){
   camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()
  }
  resize(Math.min(1.32,devicePixelRatio));window.addEventListener('resize',()=>resize())
- let cinematic=false,compactVenue=false
- function prepare(c:Course,h=0,perf=false,rich=false,reduceScenery=false){
+ let cinematic=false,compactVenue=false,tier:Preset=presetFor(false)
+ function prepare(c:Course,h=0,perf=false,rich=false,reduceScenery=false,preset=presetFor(perf)){
   rich=rich&&!perf
   const light=perf||!!(reduceScenery&&software&&smooth)
   crew.reset();saved=masked=false
   rival.hide()
-  if(course===c&&h===horse&&fitted===fitting()&&low===perf&&rich===cinematic&&light===compactVenue){land.clear();return}
+  if(course===c&&h===horse&&fitted===fitting()&&low===perf&&rich===cinematic&&light===compactVenue&&preset===tier){land.clear();return}
   if(cinematic!==rich||light!==compactVenue){picture?.dispose();picture=undefined}
   picture??=broadcast(r,rich,light,!(software&&light))
   if(sc){
@@ -99,10 +100,12 @@ export async function gameView(canvas:HTMLCanvasElement){
   }
   rival.gone()
   groundDetail(perf)
-  sc=new T.Scene();compactVenue=light;cinematic=rich;low=perf;course=c;horse=h;fitted=fitting()
+  sc=new T.Scene();compactVenue=light;cinematic=rich;tier=preset;low=perf;course=c;horse=h;fitted=fitting()
   withDetail(perf,()=>{
    // Keep the full horse and rider in close views even on software GL.
    land=withDetail(light,()=>venue(sc,c,light,cinematic))
+   if(tier.nearShade)land.key.shadow.mapSize.setScalar(tier.nearShade)
+   for(const o of sc.children)if(o instanceof T.DirectionalLight&&o!==land.key&&o.shadow.mapSize.x>tier.farShade)o.shadow.mapSize.setScalar(tier.farShade)
    streams=[]
    if(smooth&&c.mode!==2){
     for(const o of sc.children.slice())if(o instanceof T.InstancedMesh&&o.userData.cell){
@@ -115,6 +118,8 @@ export async function gameView(canvas:HTMLCanvasElement){
     }
    }
    actor=pair(perf&&lightModel?lightModel:model,h,c.mode,perf,c);separate(actor.root);thrifty(actor.root);soakPair(actor.root);sc.add(actor.root)
+   // A buckle in the shade of the body needs no shadow of its own.
+   if(tier.casters)actor.root.traverse(o=>{if(o instanceof T.Mesh&&o.castShadow){if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();o.castShadow=o.geometry.boundingSphere!.radius>=tier.casters}})
    land.relay?.track(actor)
    if(cinematic)reflection=waterMirror(sc,land.key,actor.root,actor.rider)
    if(cinematic&&land.relay)land.relay.bind(actor.horse,(model.getObjectByName('Thalia') as T.SkinnedMesh).geometry)
@@ -131,7 +136,7 @@ export async function gameView(canvas:HTMLCanvasElement){
    mark=c.mode===1?undefined:spot(sc)
    subject(actor.root)
    exposeUnlit(sc)
-   sight=onlySeen(sc,land.key)
+   sight=onlySeen(sc,land.key,tier.leafShade)
   })
  }
  // Keep the shadow window on the same tick as the moving geometry,
@@ -157,7 +162,7 @@ export async function gameView(canvas:HTMLCanvasElement){
   camera.updateProjectionMatrix()
   camera.updateMatrix()
   land.blades?.update(s,camera.position)
-  land.beds.select(camera,canvas.height)
+  land.beds.select(camera,canvas.height*tier.plants)
   land.selectSockets(camera,canvas.height)
   sight?.arrange(guest?.eye??camera)
   if(!home||!saved)land.relay?.update(r,actor.root,actor.rider,s[0],h,camera,travel)
@@ -180,7 +185,7 @@ export async function gameView(canvas:HTMLCanvasElement){
    // Millimetres covered by one pixel at the horse. From far away the
    // short lists of triangles give the same picture.
    const fine=2000*view.focus/(canvas.height*eye.projectionMatrix.elements[5])
-   economy(low||fine>14)
+   economy(low||cam!==2&&fine>tier.brief)
    try{picture!(sc,eye,view)}finally{economy(false);surface.end()}
   }
  }

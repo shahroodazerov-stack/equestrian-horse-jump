@@ -12,11 +12,12 @@ import {relief} from '../../web/wild-relief'
 import {visit,tracks,stops} from '../../content/circuit'
 import {schooling as source,dressage,xc,terrain,type Course} from '../../content/courses'
 import {trails} from '../../content/country'
+import {presets} from '../../web/view/presets'
 import {cropper,regionOf} from './crop'
 
 type Eye={v:number[],world?:boolean,gate?:boolean,title?:boolean}
 export type Ask={round?:boolean,calm?:boolean,weather?:number[],site:number,tick:number,cam:number,night:boolean,evening:boolean,mount:number,eye?:Eye,near?:number[],ring?:number,title?:boolean,at?:number[],home?:number[],herd?:number[],flock?:number[],done?:number,crop?:string|number[]}
-export type Way={frames:number,pace:number,low:boolean,rich:boolean,draft?:boolean,fresh?:boolean,look?:number[],yard?:unknown,crop?:string|number[],times?:number}
+export type Way={preset?:keyof typeof presets,frames:number,pace:number,low:boolean,rich:boolean,draft?:boolean,fresh?:boolean,look?:number[],yard?:unknown,crop?:string|number[],times?:number}
 
 // Later versions of the game keep one simulation for each age of a ride.
 const cores=Object.values(import.meta.glob('../../web/riding-core.ts'))[0] as undefined|(()=>Promise<{loadCore:(version:number)=>Promise<WebAssembly.Module>,newest:number|((mode:number)=>number)}>)
@@ -71,7 +72,7 @@ export async function open(canvas:HTMLCanvasElement){
  const watch=slowest(view.r,settle)
  const shoot=async(ask:Ask,way:Way)=>{
   let {site,tick,cam,night,evening,mount,eye,near,ring,title,at:at_,home,herd,flock,done,round,calm}=ask
-  const {frames,pace,low,rich,look,draft}=way,wanted=ask.crop??way.crop
+  const preset=way.preset&&presets[way.preset],{low,rich}=preset??way,{frames,pace,look,draft}=way,wanted=ask.crop??way.crop
   const times:Record<string,number>={};let last=performance.now()
   const lap=(name:string)=>{if(way.times){settle();const t=performance.now();times[name]=(times[name]??0)+Math.round(t-last);last=t}}
   const t0=performance.now(),tall=innerWidth<innerHeight*1.1
@@ -79,7 +80,7 @@ export async function open(canvas:HTMLCanvasElement){
   const clothes=JSON.stringify(way.yard)
   if(clothes!==hung){hang(way.yard);hung=clothes;key=''}
   if(way.fresh&&key){hang(way.yard);key=''}
-  const next=[site,night,evening,mount,ring,low,rich,ask.weather,round].join()
+  const next=[site,night,evening,mount,ring,low,rich,ask.weather,round,way.preset].join()
   if(next!==key){
    key='';visited.clear()
    run=site===10?court:site===11?(field??=new Run(old,xc,0,trace.help,0,0,trace)):site>=200?(rides_[site+':'+mount]??=ridden(trails[site-200],mount%3)):ring===undefined?round?whole():arena:(rings[ring]??=new Run(wasm,tracks[ring],0,1))
@@ -92,7 +93,7 @@ export async function open(canvas:HTMLCanvasElement){
    }
    await travel(place)
    lap('load the venue')
-   view.prepare(place,mount%3,low,rich&&!low,false)
+   view.prepare(place,mount%3,low,rich&&!low,false,preset)
    lap('build the venue')
    key=next
   }
