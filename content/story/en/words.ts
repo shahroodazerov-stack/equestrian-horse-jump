@@ -29,6 +29,8 @@ export function ago(at:number,now:number){
  return years===0?'in '+month(at):years===1?'last '+month(at):'in '+month(at)+', '+number(years)+' years ago'
 }
 export function seconds(s:number){
+ // Nobody counts hundredths behind three seconds.
+ if(Math.abs(s)>=3)return 'more than '+number(Math.floor(Math.abs(s)))+' seconds'
  const c=Math.round(Math.abs(s)*100),t=c%100,part=(n:number)=>n%10?number(n)+(n===1?' hundredth':' hundredths'):number(n/10)+(n===10?' tenth':' tenths')
  return c<100?part(c):number(Math.floor(c/100))+(c<200?' second':' seconds')+(t?' and '+part(t):'')
 }
@@ -38,7 +40,7 @@ export function fence(s:Spot){
  if(s.part)return s.part===1?'the way in to number '+number(s.n):'the '+['','','second','third'][s.part]+' part of number '+number(s.n)
  return 'number '+number(s.n)+', '+({upright:'the upright',oxer:'the oxer',timber:'the timber',brush:'the brush',bank:'the bank',ford:'the ford'} as Record<string,string>)[s.kind]
 }
-const ordinal=(n:number):string=>n<20?['','first','second','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth','eleventh','twelfth','thirteenth','fourteenth','fifteenth','sixteenth','seventeenth','eighteenth','nineteenth'][n]:n%10?tens[Math.floor(n/10)]+'-'+ordinal(n%10):tens[Math.floor(n/10)].replace(/y$/,'ieth')
+const ordinal=(n:number):string=>n>99?number(n-n%100)+(n%100?' and '+ordinal(n%100):'th'):n<20?['','first','second','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth','eleventh','twelfth','thirteenth','fourteenth','fifteenth','sixteenth','seventeenth','eighteenth','nineteenth'][n]:n%10?tens[Math.floor(n/10)]+'-'+ordinal(n%10):tens[Math.floor(n/10)].replace(/y$/,'ieth')
 const he=[['she','her','her','mare'],['he','him','his','gelding'],['he','him','his','stallion']]
 export function wordsEn(m:Memory,f:Found,o:Moment):Record<string,string>{
  const out:Record<string,string>={now:month(o.at)},horse=(h:number|undefined,p:string)=>{
@@ -62,7 +64,7 @@ export function wordsEn(m:Memory,f:Found,o:Moment):Record<string,string>{
  if(f.money)out.money=number(f.money)
  if(f.less)out.less=number(f.less)
  if(f.until)out.until=month(f.until)
- if(f.score){out.you=number(f.score[0]);out.they=number(f.score[1])}
+ if(f.score){const w=Math.max(...f.score)>12?String:number;out.you=w(f.score[0]);out.they=w(f.score[1])}
  for(const [k,v] of Object.entries(f.num??{}))out[k]=k==='pos'||k==='nth'?ordinal(v):k==='shows'||k==='wins'||k==='met'||k==='ahead'?times(v):k==='rank'?number(v).replace(/^one hundred/,'hundred'):number(v)
  Object.assign(out,f.name)
  return out
@@ -118,7 +120,7 @@ export function yearEn(m:Memory,b:Beaten,prev:number|undefined,from:number):Reco
  if(b.span?.weeks)out.weeks=weeks(b.span.weeks)
  if(b.span?.from!==undefined){out.from=month(b.span.from);out.to=month(b.span.to!)}
  // A long score is read off a board, a short one is said.
- if(f.score){out.you_=number(f.score[0]);out.they_=number(f.score[1]);if(Math.max(...f.score)>12){out.you=String(f.score[0]);out.they=String(f.score[1])}}
+ if(f.score){out.you_=number(f.score[0]);out.they_=number(f.score[1])}
  if(f.gap?.s!==undefined&&Math.abs(f.gap.s)>=1)out.gap='more than '+(Math.abs(f.gap.s)<2?'a second':number(Math.floor(Math.abs(f.gap.s)))+' seconds')
  if(f.name?.who)out.whose=f.name.who+'’s'
  if(f.num?.clear!==undefined)out.clear=times(f.num.clear)

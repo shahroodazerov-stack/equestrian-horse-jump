@@ -33,6 +33,7 @@ export function ago(at:number,now:number){
  return years===0?'im '+month(at):years===1?'letztes Jahr im '+month(at):'vor '+number(years)+' Jahren im '+month(at)
 }
 export function seconds(s:number){
+ if(Math.abs(s)>=3)return 'mehr als '+number(Math.floor(Math.abs(s)))+' Sekunden'
  const c=Math.round(Math.abs(s)*100),t=c%100,part=(n:number)=>n%10?(n===1?'eine':number(n))+' Hundertstel':(n===10?'eine':number(n/10))+' Zehntel'
  return c<100?part(c):(c<200?'eine Sekunde':number(Math.floor(c/100))+' Sekunden')+(t?' und '+part(t):'')
 }
@@ -42,11 +43,11 @@ export function fence(s:Spot):[string,string,string]{
  if(s.kind==='water')return ['der Wassergraben','den Wassergraben','am Wassergraben']
  // "Die Fünf" is a noun, "Sprung fünf" is not.
  const n=number(s.n),N=noun(s.n)
- if(s.part)return s.part===1?['der Einsprung bei der '+N,'den Einsprung bei der '+N,'am Einsprung bei der '+N]:['Sprung '+n+' '+' abc'[s.part+1],'Sprung '+n+' '+' abc'[s.part+1],'an Sprung '+n+' '+' abc'[s.part+1]]
+ if(s.part)return s.part===1?['der Einsprung bei der '+N,'den Einsprung bei der '+N,'am Einsprung bei der '+N]:['Sprung '+n+' '+' abc'[s.part],'Sprung '+n+' '+' abc'[s.part],'an Sprung '+n+' '+' abc'[s.part]]
  return s.kind==='oxer'?['der Oxer an der '+N,'den Oxer an der '+N,'am Oxer an der '+N]:s.kind==='upright'?['der Steilsprung an der '+N,'den Steilsprung an der '+N,'am Steilsprung an der '+N]:['Sprung '+n,'Sprung '+n,'an Sprung '+n]
 }
 export const noun=(n:number)=>number(n).replace(/^./,c=>c.toUpperCase())
-const nth=(n:number)=>({1:'erste',3:'dritte',7:'siebte',8:'achte'} as Record<number,string>)[n]??number(n)+(n<20?'te':'ste')
+const nth=(n:number):string=>({1:'erste',3:'dritte',7:'siebte',8:'achte'} as Record<number,string>)[n]??(n>99&&n%100?number(n-n%100)+nth(n%100):number(n)+(n<20?'te':'ste'))
 const er=[['sie','sie','ihr','ihr','Stute','die','die','der'],['er','ihn','ihm','sein','Wallach','der','den','dem'],['er','ihn','ihm','sein','Hengst','der','den','dem']]
 export function wordsDe(m:Memory,f:Found,o:Moment):Record<string,string>{
  const out:Record<string,string>={now:month(o.at)},horse=(h:number|undefined,p:string)=>{
@@ -70,8 +71,8 @@ export function wordsDe(m:Memory,f:Found,o:Moment):Record<string,string>{
  if(f.money)out.money=number(f.money)
  if(f.less)out.less=number(f.less)
  if(f.until)out.until=month(f.until)
- if(f.score){out.you=number(f.score[0]);out.they=number(f.score[1])}
- for(const [k,v] of Object.entries(f.num??{}))out[k]=k==='nth'?nth(v):k==='shows'||k==='wins'||k==='met'||k==='ahead'?times(v):['a','b','n'].includes(k)?noun(v):number(v)
+ if(f.score){const w=Math.max(...f.score)>12?String:number;out.you=w(f.score[0]);out.they=w(f.score[1])}
+ for(const [k,v] of Object.entries(f.num??{}))out[k]=k==='nth'?nth(v):['shows','wins','met','ahead','front','behind'].includes(k)?times(v):['a','b','n'].includes(k)?noun(v):number(v)
  for(const k of ['n','prev','most'])if(f.num?.[k]!==undefined)out[k+'_']=noun(f.num[k])
  Object.assign(out,f.name)
  return out
@@ -141,7 +142,7 @@ export function yearDe(m:Memory,b:Beaten,prev:number|undefined,from:number):Reco
  if(f.num?.clear!==undefined)out.clear=times(f.num.clear)
  if(f.num?.n!==undefined){out.n=number(f.num.n);out.n_=noun(f.num.n)}
  if(f.num?.next!==undefined)out.next_=noun(f.num.next)
- if(f.score){out.you_=times(f.score[0]);out.they_=times(f.score[1]);if(Math.max(...f.score)>12){out.you=String(f.score[0]);out.they=String(f.score[1])}}
+ if(f.score){out.you_=times(f.score[0]);out.they_=times(f.score[1])}
  if(f.gap?.s!==undefined&&Math.abs(f.gap.s)>=1)out.gap='mehr als '+(Math.abs(f.gap.s)<2?'einer Sekunde':number(Math.floor(Math.abs(f.gap.s)))+' Sekunden')
  if(f.num?.won)out.wins=times(f.num.won)
  out.erster=h?.sex===0?'die Erste':'der Erste'

@@ -233,7 +233,7 @@ export const year:Record<string,string[]>={
  'natter.last':['The last time he stood on a start list was {place}, in {month}.'],
  'said.screws.0':['He has a field now, and a pony to be annoyed by.'],'said.screws.1':['Halvard took the name off the box door himself. It was two screws, and he has one of them in his pocket.'],
  'natter.end.gone':['Halvard still walks to the last box first.'],'natter.end':['Halvard has not said anything about next year.'],
- 'natter.you':['You were in {n} classes with Halvard that year, and in front of him in {front}.'],
+ 'natter.you':['You were in {n} classes with Halvard that year, and in front of him {times}.'],
  // --- When nothing holds it together ------------------------------------------------------------------------------------
  'plain.open':['The first round was {place}, {tall}, and {went}.','It began {inplace}, at {tall}, and {went}.'],
  'plain.count':['In between lie {starts} starts in {towns} places.','There were {starts} starts, and {towns} different taps for the bucket.'],

@@ -232,7 +232,7 @@ export const year:Record<string,string[]>={
  'natter.last':['Auf einer Startliste stand er zuletzt in {place}, im {month}.'],
  'said.screws.0':['Er hat jetzt eine Weide und ein Pony, über das er sich ärgern kann.'],'said.screws.1':['Halvard hat das Namensschild selbst von der Box abgeschraubt. Es waren zwei Schrauben, und eine davon hat er in der Tasche.'],
  'natter.end.gone':['Halvard geht immer noch zuerst zur letzten Box.'],'natter.end':['Über nächstes Jahr hat Halvard nichts gesagt.'],
- 'natter.you':['Du warst in dem Jahr in {n} Prüfungen mit Halvard und in {front} davon vor ihm.'],
+ 'natter.you':['Du warst in dem Jahr in {n} Prüfungen mit Halvard, und {times} warst du vor ihm.'],
  // --- Wenn nichts es zusammenhält ---------------------------------------------------------------------------
  'plain.open':['Die erste Runde war {place}, {tall}, und {went}.','Es fing in {place} an, bei {tall}, und {went}.'],
  'plain.count':['Dazwischen liegen {starts} Starts an {towns} Orten.','Es waren {starts} Starts und {towns} verschiedene Wasserhähne für den Eimer.'],

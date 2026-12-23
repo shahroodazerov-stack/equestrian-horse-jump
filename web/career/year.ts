@@ -265,7 +265,7 @@ function threads(m:Memory,season:number):Thread[]{
   if((off||a)&&(list.length||off))weave('natter','n',off?86:66,{who:'halvard'},{num:{age:16+season}},(add,say)=>{
    add(from,'natter.open',99,off?[off]:list.slice(0,1),{num:{age:16+season}});const win=list.find(f=>f.pos===1);if(win)add(win.at,'natter.win',76,[win],spot(win))
    const r=a&&roundAt(a.at);if(a&&r)say(a,94,{...spot(r),num:{age:16+season}},'said.askme.a'+a.answer);say(t,86);const l=theirs(m,'halvard').filter(f=>f.horse==='Nattergal'&&f.at<=to).at(-1);if(off&&l)add(Math.max(from,l.at),'natter.last',84,[l],spot(l))
-   if(meet.length>1)add(to-2,'natter.you',60,meet.map(q=>q.fact),{num:{n:meet.length,front:meet.filter(q=>q.ahead>0).length}});say(off,92);add(to,off?'natter.end.gone':'natter.end',99,off?[off]:list.slice(-1))
+   if(meet.length>1)add(to-2,'natter.you',60,meet.map(q=>q.fact),{times:meet.filter(q=>q.ahead>0).length,num:{n:meet.length}});say(off,92);add(to,off?'natter.end.gone':'natter.end',99,off?[off]:list.slice(-1))
   })
  }
  // --- When nothing holds it together ----------------------------------------------------------------------------------------

@@ -25,6 +25,7 @@ export type InClass={cls:Kind,tall:number,stage:number,big?:boolean}
 export type Moment={where:Where,at:number,day?:number,seed:number,horses:Stabled[],h?:number
  show?:{place:string,level:number},cls?:InClass
  here?:Rider[]                // which of the three ride at this show
+ with?:Rider[]                // which of them start in the class that is being ridden
  free?:Rider[]                // which of them ride nowhere this week and may come to look
  called?:boolean              // named for the team at this show
  room?:number,cash?:number    // boxes that are free, money in the account

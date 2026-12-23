@@ -9,6 +9,7 @@ import type {Effect,Found,Moment,Scene} from '../../web/career/story'
 import {all,clear,clears,done,earnest,fear,fears,firstClear,firstStart,firstWin,has,horse,meetings,notebook,open,railed,results,resultOf,rounds,said,score,seasonOf,settled,theirs,trades,vows,warmth,weekOf,courseFor} from '../../web/career/memory'
 import {around,bad,build,first,going,good,ground,here,in_,opener,other,rivers,stamp,today,todays,won,yours} from './found'
 import {bigday} from './bigday'
+import {rivals} from './rivals'
 import {inCentimetres,lastNumber,question,suits,toFinish} from './ground'
 
 export const scenes:Scene[]=[
@@ -459,7 +460,7 @@ export const scenes:Scene[]=[
    const t=trades(m).filter(f=>f.what==='sold'&&f.to==='valentin'&&o.at-f.at>90&&o.at-f.at<330&&m.horses[f.h]).at(-1);if(!t)return
    const s=said(m,'sixoclock').find(s=>s.h===t.h&&s.take===0);return {facts:[t,...(s?[s]:[])],h:t.h,then:t,num:{age:seasonOf(o.at)-m.horses[t.h].born},only:s?undefined:[0]}
   }},
- ...bigday
+ ...bigday,...rivals
 ]
 function offer(m:Memory,o:Moment,stops:boolean):Found|undefined{
  if(o.horses.filter(q=>m.horses[q.h]).length<2)return

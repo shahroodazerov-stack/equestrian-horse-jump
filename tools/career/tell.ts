@@ -60,7 +60,7 @@ export function telling(o:Telling){
  function ask(at:At,where:Where|Where[],more:Partial<Moment>={}){
   const c=at.career,y=c.state!,m=at.memory,now=stamp(c.season,y.week),v=y.visit
   const base:Omit<Moment,'where'>={at:now,seed:o.seed,horses:y.horses.map(h=>({h:h.id,fresh:Math.round(h.fresh),ready:h.grade,worth:K.valueOf(h)})),room:K.boxes(y)-y.horses.length,cash:c.cash,
-   ...(at.show?{show:{place:at.show.place,level:at.show.level}}:{}),...(v?{here:riders.filter(r=>v.line.riders.includes(m.ids[r]!)),free:idle(c,m),...(v.called?{called:true,side:side(c)}:{})}:{}),...more}
+   ...(at.show?{show:{place:at.show.place,level:at.show.level}}:{}),...(v?{here:riders.filter(r=>v.line.riders.includes(m.ids[r]!)),...(v.live?{with:riders.filter(r=>v.live!.rows.some(q=>q.id===m.ids[r]))}:{}),free:idle(c,m),...(v.called?{called:true,side:side(c)}:{})}:{}),...more}
   moments++
   const list=(Array.isArray(where)?where:[where]).map(where=>({...base,where})),t=list.length>1?nearest(m,list):scene(m,list[0]);if(!t)return
   const n=t.effects?.length,answer=n?Math.min(n-1,ways[o.level][t.scene]??Math.floor(dice(o.seed,'answer',t.scene,now)()*n)):undefined

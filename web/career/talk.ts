@@ -45,7 +45,7 @@ export function talker(h:Host){
  function moment(where:Where,more:Partial<Moment>):Moment{
   const c=h.life(),y=c.state!,m=h.memory(),v=y.visit,s=v&&showOf(v.season,v.show),soon=v?[]:stops()
   return {where,at:week(),seed:y.seed,horses:stabled(),room:K.boxes(y)-y.horses.length,cash:Math.round(c.cash),...(soon.length?{soon}:{}),
-   ...(s&&v?{show:{place:s.place,level:s.level},here:riders.filter(r=>v.line.riders.includes(m.ids[r]!)),free:free(),...(v.called?{called:true,side:side(c)}:{})}:{}),...more}
+   ...(s&&v?{show:{place:s.place,level:s.level},here:riders.filter(r=>v.line.riders.includes(m.ids[r]!)),...(v.live?{with:riders.filter(r=>v.live!.rows.some(q=>q.id===m.ids[r]))}:{}),free:free(),...(v.called?{called:true,side:side(c)}:{})}:{}),...more}
  }
  const words=(o:Open)=>read(h.memory(),o.told,lang())
  function write(o:Open,answer?:number){
