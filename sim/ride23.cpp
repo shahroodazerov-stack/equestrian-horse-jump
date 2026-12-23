@@ -158,6 +158,7 @@ void lead(int i){ // back to the first part of a combination
  }
 }
 constexpr float restAt=1.30f; // metres from his middle to the rail when he stands before it
+constexpr float closest=1.0f; // and when he walks up to it once more
 void sitDown();
 void refuse(int i,int cause=0,float side=0){
  if(w.wait>0)return;
@@ -1295,6 +1296,11 @@ ABI int sim_step(){
   if(passage)s.u=clamp(s.u,gates[0].u-2.21f,gates[0].u+2.21f);
   s.u=clamp(s.u,-44,44);s.v=clamp(s.v,passage?-78.f:-59.f,59.f);
  }
+ if(w.again&&s.air<0){
+  // The fence he stopped at is still there. In a walk nobody gets through it.
+  const Gate&g=gates[w.again];const float in=along(g,s.u,s.v)+closest,step=min(in,along(g,s.u,s.v)-along(g,u,v));
+  if(step>0&&in<closest+.6f&&fabsf(across(g,s.u,s.v))<g.width*.5f+.15f){s.u-=step*g.dx;s.v-=step*g.dv;if(sinf(s.yaw)*g.dx+cosf(s.yaw)*g.dv>.2f)s.speed=min(s.speed,.15f);}
+ }
  s.ground=terrain(s.u,s.v);
  if(s.start<0){
   const float t=cross(gates[0],u,v,s.u,s.v);
@@ -1373,7 +1379,7 @@ ABI int sim_step(){
  if(under&&s.focus>=0&&s.speed>2.6f&&!s.status&&s.down<=0){
   moment(int(s.focus),align);
  }
- if(s.air<0&&w.wait<=0&&s.focus>=0&&s.dist<(w.again==int(s.focus)?.45f:.86f+(s.speed<=2.6f?s.speed*s.speed/13:0))&&s.speed>.2f&&!s.status&&s.down<=0){
+ if(s.air<0&&w.wait<=0&&s.focus>=0&&s.dist<(w.again==int(s.focus)?closest+.12f:.86f+(s.speed<=2.6f?s.speed*s.speed/13:0))&&s.speed>.2f&&!s.status&&s.down<=0){
   // Until he has turned away from a stop it is still the same one.
   if(w.again==int(s.focus)){w.wait=.4f;s.target=0;sitDown();}
   else refuse(int(s.focus),Distance);

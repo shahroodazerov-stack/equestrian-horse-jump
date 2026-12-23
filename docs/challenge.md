@@ -2,7 +2,7 @@
 
 [Watch the opening combinations in Athens and Monaco](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/challenge.mp4) · [Study a single section on a phone](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/sector.jpg)
 
-Choose **Grand Prix → Monaco → Challenge → Review round**. The first treble has two 11 m gaps. The second opens from 9 m to 12 m. The last shortens from 10 m to 9 m. Switch between **Start**, **Middle** and **Finish** on the plan to follow the route through crossings.
+Choose **Grand Prix → Monaco → Challenge → Review round**. The first treble has two gaps of two strides each. The others change between one stride and two, short or long. [How the distances are set](distances.md). Switch between **Start**, **Middle** and **Finish** on the plan to follow the route through crossings.
 
 ![Monaco Challenge briefing with the full course on sand](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/challenge.jpg)
 
