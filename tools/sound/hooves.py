@@ -83,15 +83,15 @@ def water():
 
 def wood():
     for i, t in enumerate([5.7, 6.552, 6.976, 7.392, 8.196, 9.43, 12.108, 12.82, 13.292, 16.864, 17.292, 17.668, 19.046, 19.418, 20.716, 21.54]):
-        yield mix((hit(FLOOR, t, .38, low=75, high=6500, hold=.08, tau=.09, speed=.97 + .02 * (i % 4), edge=16), 0), (thump(i, 260, .9), -8))
+        yield mix((hit(FLOOR, t, .4, low=85, high=9000, eq=[(3200, 7, .7)], hold=.14, tau=.13, speed=1 + .02 * (i % 4), edge=16), 0), (thump(i, 260, .9), -13))
 
 
 def road():
     spots = [(ROAD, 36.517), (ROAD, 37.107), (HILL, 7.28), (ROAD, 38.009), (ROAD, 38.544), (HILL, 9.874), (ROAD, 39.141), (ROAD, 39.39), (HILL, 7.536), (ROAD, 39.696), (ROAD, 39.985), (HILL, 8.706), (ROAD, 40.989), (ROAD, 43.018), (HILL, 10.942), (ROAD, 43.874)]
     for i, (n, t) in enumerate(spots):
         # This road, or this horse's shoes, rings at 790 Hz under every step.
-        x = hit(n, t, .19, low=170, high=8500, eq=[(790, -9, 3)] if n == ROAD else (), hold=.035, tau=.045, speed=.95 + .035 * (i % 4), reach=.02)
-        yield mix((x, 0), (thump(i, 300, .95, .02), -12))
+        x = hit(n, t, .24, low=170, high=11000, eq=[(790, -9, 3), (3400, 8, .8)] if n == ROAD else [(3400, 3, .8)], hold=.05, tau=.06, speed=.95 + .035 * (i % 4), reach=.02)
+        yield mix((x, 0), (thump(i, 300, .95, .02), -16))
 
 
 def groups():
