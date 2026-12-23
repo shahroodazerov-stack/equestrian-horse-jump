@@ -74,6 +74,8 @@ try{
   // What one picture costs.
   else if(k==='cost')console.log('cost',v,JSON.stringify(await p.evaluate(async()=>{const i=s.view.r.info,auto=i.autoReset;i.autoReset=false;i.reset();y.peek().made.draw();const c={calls:i.render.calls,triangles:i.render.triangles};i.autoReset=auto;return c})))
   // The hour of the day and how wet it is: hour=19.5 or hour=9/1.
+  // The cat is there and has nothing to do elsewhere.
+  else if(k==='cat'){for(let i=0;i<200&&!(await p.evaluate(()=>!!y.peek().made.cat?.root.visible));i++){await run(.1);await p.waitForTimeout(60)}}
   else if(k==='hour'){const [at,wet]=v.split('/').map(Number);await p.evaluate(([at,wet,week])=>{const m=y.peek().made;m.noon({at,wet:wet||0})},[at,wet]);await run(.1)}
   // Ends the work and goes back to the box, with or without a page of words.
   else if(k==='done'){await p.evaluate(()=>document.querySelector('[data-act=back]').click());for(let i=0;i<100&&await p.evaluate(()=>y.peek().mode!=='box');i++){await p.waitForTimeout(100);await p.evaluate(()=>{tick(16);if(y.peek().mode==='after')document.querySelector('.after [data-act=back]')?.click()})}await p.waitForTimeout(300);await up()}
