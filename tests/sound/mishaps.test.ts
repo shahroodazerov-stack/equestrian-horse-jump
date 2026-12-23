@@ -97,6 +97,8 @@ for(const i of [1,2,8,13,17]){
   count[want[0]]=(count[want[0]]??0)+1
   for(const how of want[1])assert.equal(hits.filter(h=>h.tick===e.tick&&h.how===how).length,1,`${how} of event ${e.type} at ${e.tick}`)
  }
+ // No take sounds twice in one moment: that would only be louder.
+ const twice=new Set<string>();for(const h of hits)for(const l of layers(h,takes)){const id=h.tick+l.group+l.take;assert.ok(!twice.has(id),`${l.group} ${l.take} twice at ${h.tick}`);twice.add(id)}
  // The empty iron: once or twice a stride, never on the beat, and only while it is lost.
  const own=hits.filter(h=>h.how==='swing'&&!events.some(e=>e.tick===h.tick&&[H.Stumble,H.Unseated,H.StirrupLost,H.RiderFall].includes(e.type as never)))
  swings+=own.length;strides+=lost.size

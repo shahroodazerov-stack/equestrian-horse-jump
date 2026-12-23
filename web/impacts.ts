@@ -238,7 +238,7 @@ export class Impacts{
    // Up and over something wide. Not over every oxer, or it would be a tick.
    const g=c.g[e.index],mass=g?g.h+.6*g.l:0
    if(g?.k===1&&g.l>.8&&mass>=1.75&&(e.index===biggest(c)||shuffle(e.tick)%5<2))this.nose(s,.021+.03*clamp(mass-1.6),{how:'grunt'})
-   if(g?.k)this.say('scuff','push',s,[.05,.17],effort(g),0,{on})
+   if(g?.k)this.say('scuff','push',s,[.045,.14],effort(g),0,{on})
   }else if(e.type===12){
    const g=c.g[e.index]
    if(g?.k&&g.k!==2)this.say('scuff','land',s,[.05,.2],effort(g),0,{on})
@@ -255,7 +255,9 @@ export class Impacts{
    const f=strength.runout
    this.say('scuff','scrape',s,f.scrape,0,side,{on});this.say('leather','heave',s,f.heave,0,-side)
   }else if(e.type===H.Stumble){
-   const f=strength.stumble,at=e.limb>1?.5:-.5
+   const f=strength.stumble,at=e.limb>1?.5:-.5,land=this.hits.findIndex(h=>h.tick===e.tick&&h.how==='land')
+   // This is how he landed, not a second thing beside it.
+   if(land>=0)this.hits.splice(land,1)
    this.say('scuff','stagger',s,f.stagger,e.value,at,{on});this.say('scuff','scrape',s,f.scrape,e.value,at,{on})
    this.say('breath','grunt',s,f.grunt,e.value);this.say('leather','swing',s,f.swing,e.value,at)
   }else if(e.type===H.Slip)this.say('scuff','skid',s,strength.slip,e.value,side,{on})

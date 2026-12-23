@@ -112,7 +112,6 @@ export class ArenaAudio{
  endRide(){if(!this.applauding)this.closeRoom();this.location?.clear();this.land?.clear();if(this.a)this.amb?.gain.setTargetAtTime(.002,this.a.currentTime,.15)}
  clear(){
   this.location?.clear();this.land?.clear();this.bed?.clear();this.dismiss(.1);this.fallen=false
-  for(const o of this.cheers.splice(0))o.stop(.1)
   this.impacts.clear()
   this.barBeat=this.beat=-1;this.clock.reset();this.closeRoom()
   for(const node of this.active)try{node.stop()}catch{}
@@ -340,7 +339,7 @@ export class ArenaAudio{
  // can know, so a call within four seconds only adds the lead and the home rider.
  farewell(o:Farewell){this.applaud(o,this.parting?.seed??mix(Math.round((this.a?.currentTime??0)*120)))}
  // And softly off again, in `seconds`.
- dismiss(seconds=1.2){this.ovation?.stop(seconds);this.parting=undefined}
+ dismiss(seconds=1.2){this.ovation?.stop(seconds);for(const o of this.cheers.splice(0))o.stop(seconds);this.parting=undefined}
  closing(place:number){
   if(this.packs.count('clap')&&this.course)this.farewell({clean:place<=3,faults:place<=3?0:4,lead:place===1})
   else this.patter(64,1350)
