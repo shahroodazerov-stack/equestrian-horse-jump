@@ -2,7 +2,7 @@
 // national class and a five-star Grand Prix can share a ground plan: the
 // builder raises the cups and shortens the time allowed.
 import {gate,line,length,type Course,type Gate,type P} from './courses'
-import {cut,shortened} from './jumpoff'
+import {cut,cutBefore,shortened} from './jumpoff'
 
 // Metres a minute that the time allowed is measured with, by the height of
 // the class in centimetres.
@@ -16,6 +16,9 @@ const flip=([x,y]:P):P=>[-x,y]
 export function raised(c:Course,tall:number,turned=false):Course{
  const id=c.id+'h'+tall+(turned?'x':''),found=built.get(id)
  if(found)return found
+ const made=lift(c,id,tall,turned);built.set(id,made);return made
+}
+function lift(c:Course,id:string,tall:number,turned:boolean):Course{
  const top=Math.max(...c.g.filter(g=>g.k===1).map(g=>g.h)),wide=Math.min(1.1,.74+Math.max(0,tall-110)*.0074)
  const g=c.g.map((q):Gate=>{
   const p=turned?flip(q.p):q.p,d=turned?flip(q.d):q.d
@@ -23,9 +26,7 @@ export function raised(c:Course,tall:number,turned=false):Course{
   const h=Math.max(80,Math.round(tall-(top-q.h)*100))
   return {...q,p,d,h:Math.min(h,q.l?spread:200)/100,l:q.l?Math.round(q.l/1.04*wide*100)/100:0}
  })
- const made:Course={...c,id,g,route:turned?c.route.map(flip):c.route,spawn:turned?flip(c.spawn):c.spawn,yaw:turned?-c.yaw:c.yaw,limit:Math.ceil(c.len/pace(tall)*60)}
- built.set(id,made)
- return made
+ return {...c,id,g,route:turned?c.route.map(flip):c.route,spawn:turned?flip(c.spawn):c.spawn,yaw:turned?-c.yaw:c.yaw,limit:Math.ceil(c.len/pace(tall)*60)}
 }
 // Six uprights on one line, two strides apart, each higher than the last.
 export const bars=(tall:number)=>Array.from({length:6},(_,i)=>Math.round((tall-(5-i)*(tall>=170?8:7)))/100)
@@ -41,12 +42,13 @@ export function sixbars(tall:number):Course{
  return made
 }
 // Find the course of a stored ride again from its name.
-export function variant(id:string,tracks:readonly Course[]):Course|undefined{
+// `before`: of the courses with their fences as they were drawn, see before.ts.
+export function variant(id:string,tracks:readonly Course[],before=false):Course|undefined{
  const six=/^bars(\d{3})$/.exec(id)
  if(six){const h=+six[1];return h>=130&&h<=200&&h%5===0?sixbars(h):undefined}
  // gp5mjh120x: the jump-off of gp5m, at 1.20 m, mirrored.
  const m=/^([a-z]+\d*[ms]?)(j?)h(\d{3})(x?)$/.exec(id)
  if(!m)return
  const c=tracks.find(q=>q.id===m[1]),h=+m[3]
- return c&&h>=100&&h<=165&&h%5===0&&(!m[2]||shortened(c))?raised(m[2]?cut(c):c,h,!!m[4]):undefined
+ return c&&h>=100&&h<=165&&h%5===0&&(!m[2]||shortened(c))?before?lift(m[2]?cutBefore(c):c,id,h,!!m[4]):raised(m[2]?cut(c):c,h,!!m[4]):undefined
 }

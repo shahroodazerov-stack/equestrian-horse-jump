@@ -10,6 +10,8 @@ What is left is the question of the course: a short line asks the rider to colle
 | --- | --- | --- | --- |
 | all four courses of 32 venues, straight lines under 29.6 m | 1304 | about a third | 10 |
 
-- Rides saved before that carry their own course and play as they were. Eight tests of the way a horse moves know the landings of the old Challenge courses to the tick. They ride `tests/fixtures/earlier/challenge.ts`.
+- Rides saved before that carry their own course and play as they were. `content/before.ts` builds the courses as they were drawn, so that a save with such a ride in it is still accepted: a save is taken whole or not at all. `tests/riding/before.test.ts` keeps that.
+- Five fences of the 22 newer venues start half a metre further on (`nudges` in `content/world.ts`), because the full help did not clear the course otherwise.
+- Eight tests of the way a horse moves know the landings of the old Challenge courses to the tick. They ride `tests/fixtures/earlier/challenge.ts`.
 - `tests/riding/distances.test.ts` counts the lines. `tools/riding/unfair.ts` rides them and says which ones cost a rail for no fault of the rider.
 - After a change of the plans run `tools/courses/jumpoffs.ts`: a jump-off is made of the same fences.
