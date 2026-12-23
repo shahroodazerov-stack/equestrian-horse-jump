@@ -144,15 +144,19 @@ export function moved(b:Readonly<Build>,p:readonly number[]):[number,number,numb
 // throw it away with the horse, the next one wears it too.
 const copies=new WeakMap<T.BufferGeometry,Map<string,T.BufferGeometry>>()
 const keyOf=(b:Readonly<Build>)=>(Object.values(b) as number[]).map(v=>v.toFixed(3)).join()
-export function shaped(g:T.BufferGeometry,b:Readonly<Build>){
+// over is for what lies on the skin: the plate of the girth is stiff and spans the hollow
+// behind the elbow, so on a fuller or deeper body it needs more air under it.
+export function shaped(g:T.BufferGeometry,b:Readonly<Build>,over=false){
  if(plainBody(b)||!g.attributes.position||g.attributes.rest)return g
  const all=copies.get(g)??new Map<string,T.BufferGeometry>(),key=keyOf(b),known=all.get(key);copies.set(g,all)
  if(known)return known
  const p=g.attributes.position,n=g.attributes.normal,t=g.attributes.tangent,flow=g.attributes.flow,count=p.count
  const P=new Float32Array(3*count),N=n&&new Float32Array(3*count),Q=t&&new Float32Array(4*count),F=flow&&new Float32Array(3*count)
+ const lift=over?.016*Math.min(1,Math.abs(b.belly)+Math.abs(b.barrel)+Math.abs(b.chest)+Math.abs(b.girth)):0
  const o=new Float64Array(3),u=new Float64Array(3),v=new Float64Array(3),w=new Float64Array(3),e=.0015
  for(let i=0;i<count;i++){
-  const x=p.getX(i),y=p.getY(i),z=p.getZ(i);displace(b,x,y,z,o);P[3*i]=o[0];P[3*i+1]=o[1];P[3*i+2]=o[2]
+  const x=p.getX(i),y=p.getY(i),z=p.getZ(i);displace(b,x,y,z,o);const air=lift&&lift*S(x,.24,.32)*(1-S(x,.50,.62))*S(y,1.03,.96)*S(y,.70,.80)*(1-S(Math.abs(z),.22,.27)),far=air&&air/(Math.hypot(y-1.15,z)||1)
+  P[3*i]=o[0];P[3*i+1]=o[1]+far*(y-1.15);P[3*i+2]=o[2]+far*z
   if(!N&&!Q)continue
   // How the space round this point is stretched turns the normal and the lay of the hair.
   displace(b,x+e,y,z,u);displace(b,x,y+e,z,v);displace(b,x,y,z+e,w)
