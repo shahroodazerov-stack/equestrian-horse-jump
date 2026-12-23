@@ -111,7 +111,7 @@ const again=(act:string)=>take(q<HTMLElement>(`[data-act="${act}"]`)??q<HTMLElem
 function turn(n:number,act?:string){
  if(!mare)return
  const held=act??(document.activeElement as HTMLElement|null)?.dataset?.act??''
- at=(at+n+list.length)%list.length;settle();sound('paper');render();q('.sire')?.classList.add(n>0?'on':'over');q('.slip')?.classList.add('fresh');if(held)again(held)
+ at=(at+n+list.length)%list.length;settle();sound('paper');render();q('.sire')?.classList.add(n>0?'on':'over');q('.slip')?.classList.add('laid');if(held)again(held)
 }
 ui.addEventListener('keydown',e=>{if(app.screen!=='yard-stud'||app.photo||!mare)return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();e.stopPropagation();app.byHand=true;turn(e.key==='ArrowRight'?1:-1)}})
 let pass:typeof input.action|undefined
@@ -129,4 +129,4 @@ on('stud-sort*',i=>{by=sorts[i][0];key='';read();sound('paper');render();again('
 on('stud-road-*',(_,a)=>{road=a.slice(10) as Way;sound('press');render();again(a)})
 on('stud-lent',()=>{lent=!lent;sound('press');render();again('stud-lent')})
 on('stud-test',()=>{const no=test(c,mare.id);if(no){toast(reason(no,mare.name));return}persist();sound('paper');const k=key;list=leaves(c,mare.id,by);at=Math.max(0,list.findIndex(l=>l.s.key===k));render();again('stud-next')})
-on('stud-cover',()=>{const no=coverMare(c,mare.id,key,road,lent);if(no){toast(reason(no,mare.name));return}persist();lent=false;all=mares(c);mare=all[who];sound('paper');render();q('.slip')?.classList.add('fresh');again('back')})
+on('stud-cover',()=>{const no=coverMare(c,mare.id,key,road,lent);if(no){toast(reason(no,mare.name));return}persist();lent=false;all=mares(c);mare=all[who];sound('paper');render();q('.slip')?.classList.add('laid');again('back')})

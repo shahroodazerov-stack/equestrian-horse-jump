@@ -19,7 +19,7 @@
 .stud .pages>.mare{grid-column:1/3;width:calc(24.5rem + 10rem);max-width:100%;margin:0;padding-right:10.6rem}
 .stud .pages>.sire{grid-column:2/4;grid-row:1;margin-left:10rem;padding-left:11.4rem;border-radius:0 .2rem .2rem 0}
 .stud .slip{grid-column:2/3;grid-row:1;z-index:3;align-self:center;max-height:calc(100% - .6rem);overflow:auto;scrollbar-width:none;padding:1.15rem 1.3rem 1.1rem;background-color:#fbf6e6;transform:rotate(-.7deg);box-shadow:0 1px 2px #0007,.2rem .7rem 1.5rem #0006}
-.stud .slip.fresh{animation:slid .22s cubic-bezier(.2,.8,.3,1) both}
+.stud .slip.laid{animation:slid .22s cubic-bezier(.2,.8,.3,1) both}
 @keyframes slid{from{transform:rotate(-1.6deg) translateY(.5rem);opacity:.35}}
 .stud .sire.on{animation:leaf .24s cubic-bezier(.2,.75,.3,1) both;transform-origin:0 50%}
 .stud .sire.over{animation:leafback .24s cubic-bezier(.2,.75,.3,1) both;transform-origin:0 50%}
@@ -135,4 +135,4 @@ body.hc .stud .picks button{color:#fff}
  .stud .primary{margin-left:auto}
  .stud footer .crumb{margin-left:.2rem}
 }
-@media (prefers-reduced-motion:reduce){.stud .sire.on,.stud .sire.over,.stud .slip.fresh,#ui[data-enter] .stud .book{animation:none}}
+@media (prefers-reduced-motion:reduce){.stud .sire.on,.stud .sire.over,.stud .slip.laid,#ui[data-enter] .stud .book{animation:none}}

@@ -49,3 +49,13 @@ for(const seed of [3,8,14,21]){
  for(const q of young){const m=marks(q.life as Life,at);assert.ok(m.every((k,i)=>!i||k.cm>=m[i-1].cm)&&m[0].cm>70)}
 }
 console.log('The stud book promises what comes, names relatives first, and every foal learns in its own way')
+// A class of these pages that a general style also knows pulled the slip out of
+// shape twice. What is shared on purpose stands in the list.
+{
+ const {readFileSync:text,readdirSync}=await import('node:fs'),shared=new Set('cover paper leather foil primary secondary link plain crumb here soft'.split(' '))
+ const general=new Set<string>();for(const dir of ['web/','web/interface/'])for(const f of readdirSync(dir).filter(f=>f.endsWith('.css')))for(const m of text(dir+f,'utf8').replace(/:(?:is|not|has|where)\([^)]*\)/g,'').matchAll(/(?:^|[},\n])\s*\.([a-z_-]+)(?=\s*[{,])/g))general.add(m[1])
+ for(const f of ['stud','field']){
+  const page=text(`web/yard/pages/${f}.ts`,'utf8'),own=[...page.matchAll(/class="([a-z_ -]+)/g)].flatMap(m=>m[1].split(' ')).concat([...page.matchAll(/classList\.add\('([a-z_-]+)'/g)].map(m=>m[1])).filter(n=>n&&!shared.has(n))
+  assert.deepEqual([...new Set(own)].filter(n=>general.has(n)),[],`${f}: classes that a general style catches`)
+ }
+}
