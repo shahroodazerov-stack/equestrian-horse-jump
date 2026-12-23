@@ -206,7 +206,9 @@ export function keep(m:Memory,now:number):Memory{
   const spare=facts.filter(f=>!fresh(f)&&worth.get(f)!<8).sort((a,b)=>worth.get(a)!-worth.get(b)!||a.at-b.at),gone=new Set(spare.slice(0,facts.length-most))
   facts=facts.filter(f=>!gone.has(f))
  }
- return {...m,facts}
+ // Horses you only looked at go with the last fact that speaks of them.
+ const named=new Set(facts.map(f=>'h' in f?f.h:undefined)),horses=Object.fromEntries(Object.entries(m.horses).filter(([h])=>+h>0||named.has(+h)))
+ return {...m,horses,facts}
 }
 
 // --- From a save ------------------------------------------------------------------------
