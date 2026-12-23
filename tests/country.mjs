@@ -6,7 +6,7 @@ const fail=[]
 p.on('pageerror',e=>{console.error(e.message);fail.push(e.message)})
 p.setDefaultTimeout(45000)
 const click=id=>p.locator('[data-act="'+id+'"]').first().click({force:true})
-const capture=name=>p.screenshot({path:'../review/'+name+'.jpg',quality:92})
+const capture=name=>p.screenshot({path:(process.env.OUT||'../review')+'/'+name+'.jpg',quality:92})
 const content=()=>p.locator('main').innerText()
 try{
  await p.goto(process.env.BASE||'http://localhost:4173/')
