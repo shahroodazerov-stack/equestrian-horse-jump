@@ -313,10 +313,10 @@ export function careerPages(h:Host){
  }
  let tired=0
  function after(){
-  if(trying?.out)return {wide:false,facts:'',body:'',voice:`<div class="talk"><div><h4>Hanneke Boswinkel</h4>${trying.out.say.map(l=>`<p class="says">${l}</p>`).join('')}</div></div>`,actions:primary('c-tried',tr`Back to ${state().market[trying.i]?.name??tr`the market`}`)}
+  if(trying?.out)return {title:tr`A first look`,wide:false,facts:'',body:'',voice:`<div class="talk"><div><h4>Hanneke Boswinkel</h4>${trying.out.say.map(l=>`<p class="says">${l}</p>`).join('')}</div></div>`,actions:primary('c-tried',tr`Back to ${state().market[trying.i]?.name??tr`the market`}`)}
   if(warming?.out){
    const o=warming.out,w=warming.w
-   return {wide:false,facts:`<div class="stat"><span class="tiny">${tr`Goals`}</span><strong>${tr`${o.n} of ${o.of}`}</strong></div>`,body:'',
+   return {title:tr`${o.n} of ${o.of} goals`,wide:false,facts:'',body:'',
     voice:`<div class="talk"><div><h4>Hanneke Boswinkel</h4><p class="says">${o.say}</p><ul class="goals">${w.say.map((q,i)=>`<li class="${o.met[i].met?'met':''}"><b>${q.goal}</b><small>${o.met[i].met?tr`Done`:tr`${o.met[i].n} of ${o.met[i].of}`}</small></li>`).join('')}</ul></div></div>`,
     actions:primary('c-back',tr`To the class`)}
   }

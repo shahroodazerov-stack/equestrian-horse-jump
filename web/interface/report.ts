@@ -69,6 +69,7 @@ function sentence(q:Sheet){
 const figure=(name:string,value:string,kind='')=>stat(name,value).replace('"stat"',`"stat ${kind}"`)
 // What is true for this class, most telling first.
 function figures(q:Sheet,all:boolean,own?:ReturnType<typeof career.after>){
+ if(own?.title&&!all)return own.facts?`<div class="stats">${own.facts}</div>`:''
  const {ride,account:a}=q,r=ride.result,c=app.course,v=rivalry(),out=app.outcome,list:string[]=[],session=app.round
  const final=session?.reason==='Championship complete'?finalRank(session):0
  if(final&&final<Infinity)list.push(figure(tr`Place`,ordinal(final)))
@@ -128,7 +129,8 @@ export function report(){
  const ride=app.lastResult,c=app.course,r=ride.result,fresh=shown?.ride!==ride,q=shown=sheetOf(ride),a=q.account,session=app.round,out=app.outcome,lesson=app.lessonAt
  const own=c.entry?career.after():undefined,rounds=app.disk.rides.length
  if(fresh){whole=kept.open&&rounds>=3;part=0}
- const headline=r.status===Ends.Retired?tr`Retired`:r.status!==1?tr`Eliminated`:r.score?counted(+r.score.toFixed(2),'fault'):tr`Clear`
+ // A warm-up and a horse on trial are no class: the page is called what it was.
+ const headline=own?.title?own.title:r.status===Ends.Retired?tr`Retired`:r.status!==1?tr`Eliminated`:r.score?counted(+r.score.toFixed(2),'fault'):tr`Clear`
  const where=lesson>=0?`${lessonTitle(lesson)}. ${lessons[lesson].name}`:c.circuit||c.land?`${titleOf(c)}, ${townOf(c)}`:titleOf(c),who=entryName(c,app.horse)
  const said=sentence(q),fault=a.jumps.find(wrong),v=rivalry()
  const next=own?undefined:offer({clear:a.clear,done:a.done,time:r.time,place:v.place??0,gap:v.gap,...(fault?{fence:{index:fault.index,name:fault.fence}}:{})})
