@@ -45,5 +45,5 @@ export type Led={
 export type Deed=Groomed|Fed|Led
 // What came of it: the life afterwards, the sentences for the player as keys
 // of content/yard/words, and what was found out for the first time.
-export type Outcome={life:Life,said:[key:string,...with:(string|number)[]][],trust:number,found:string[]}
+export type Outcome={life:Life,said:[key:string,...more:(string|number)[]][],trust:number,found:string[]}
 export type Judge=(l:Life,d:Deed,at:Moment)=>Outcome

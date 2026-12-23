@@ -25,7 +25,7 @@ export type Seven=[number,number,number,number,number,number,number]
 // how it feels about it from -100 to 100, and when that last changed.
 export type Memory=[thing:string,feeling:number,at:Moment]
 // A line of the diary: when, which sentence, and what goes into it.
-export type Entry=[at:Moment,what:string,...with:(string|number)[]]
+export type Entry=[at:Moment,what:string,...more:(string|number)[]]
 export type Body={
  weight:number        // 50 is right, below 30 the ribs show, above 70 the crest is hard
  shine:number         // bloom of the coat
