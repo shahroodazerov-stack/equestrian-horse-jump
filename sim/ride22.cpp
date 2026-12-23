@@ -486,6 +486,13 @@ void launch(int i,float off,float align,float will,int why){
  shake(tune.seatSpot*(ease(.35f,1.5f,off)*(1.35f-under)+.7f*ease(.35f,1.2f,-off))+(aid<0?.05f:0),off>0&&aid<0?Aid:Distance,0,true);
  w.backed=0;
 }
+// From this far off, does he go, or put in a short one first, down to half a
+// stride? The length of that stride, or 0. An aid makes him go.
+float extra(float off,float st,float most,float deep,float asked){
+ const float shorter=clamp(off+.86f*deep,tune.chipShort*st,most),after=off-shorter,brave=1.3f-.6f*w.t.courage;
+ const float go=(off<0?sq(off/deep):brave*sq(off/tune.tooLong))-tune.askPull*asked,add=sq(after/deep)+.25f+.4f*(1-shorter/st);
+ return add<go&&s.spot+after>1.1f?shorter:0;
+}
 // Once in every stride both hind feet come under. Only then can he leave the
 // ground: now, one stride later, or after a short one.
 void moment(int i,float align){
@@ -498,8 +505,11 @@ void moment(int i,float align){
  const float deep=tune.tooDeep*(1-.45f*clamp(g.depth/1.5f)*(1-wet(g)));
  const float next=st*w.size*lastPart();
  const bool wait=off-next>-deep,last=off-next-st*lastPart()<=-deep;
- // What he thinks of is the spot he will get, be it one stride away or two.
- const float then=!wait?off:last?off-next:off-st*(w.size+lastPart());
+ // The help asks at every fence. Only a rider who asks means that he shall go from here.
+ const float urged=asked*(1-w.prompted);
+ // What he thinks of is the spot he will get, be it one stride away or two, or after a short one.
+ float then=!wait?off:last?off-next:off-st*(w.size+lastPart());
+ then-=extra(then,st,st*lastPart(),deep,wait?0:urged);
  const Arc a=idea(g,s.speed,1);const float above=hump(g);
  const float plain=needs(a,i,s.spot,align,above),real=min(plain+1,needs(a,i,s.spot+then,align,above));
  const float high=max(usual(g),mix(plain,real,.4f))/max(.1f,thrust()*a.push+vault(s.speed));
@@ -514,12 +524,9 @@ void moment(int i,float align){
   if(will<-.05f&&(last||room(g,align)))balk(i,align,d.cause);
   return;
  }
- // Or a short one, down to half a stride, so that he is not under the fence.
- const float shorter=clamp(off+.86f*deep,tune.chipShort*st,next),after=off-shorter;
- // The help asks at every fence. Only a rider who asks means that he shall go from here.
- const float brave=1.3f-.6f*w.t.courage;
- const float go=(off<0?sq(off/deep):brave*sq(off/tune.tooLong))-tune.askPull*asked*(1-w.prompted),add=sq(after/deep)+.25f+.4f*(1-shorter/st);
- if(add<go&&s.dist-shorter>1.1f){
+ // Or a short one, so that he is not under the fence.
+ const float shorter=extra(off,st,next,deep,urged);
+ if(shorter>0){
   w.size=shorter/st;w.backed=1;
   s.imp*=1-.4f*(1-w.size);s.balance-=.34f*(1-w.size);
   return;
@@ -742,15 +749,19 @@ void judgeFoot(int i,const Gate&g,Foot old,Foot f,int leg,float pu,float pv,floa
   if(a>=plane||b<plane)continue;
   const float t=(plane-a)/(b-a),toe=old.y+t*(f.y-old.y),gap=toe-railOf(g,j)-sole;
   float&least=leg%2?r.fore:r.hind;least=min(least,gap);
-  if(gap>=0||w.planes&(1<<j))continue;
-  w.planes|=1<<j;emit(Rub,i,-gap,leg,j);
-  if(gap<-tune.cup&&!w.hit){
-   w.hit=1;
-   if(g.kind==Pole){s.rails[i]=s.tick*(j?1:-1);w.release=s.tick+35;w.refTarget=i;w.chosen=leg;w.waiting=j;}
-   // A solid fence does not give way. The hind legs only drag over it, but a
-   // forearm against it turns him over.
-   else if(leg%2&&gap<(g.kind==Brush?-.55f:-.36f)){emit(HorseFall,i);end(5,s.tick);}
+  if(gap>=0)continue;
+  // Each of the four can touch each rail once, and each can throw it.
+  const int bit=1<<(4*j+leg);
+  if(w.planes&bit)continue;
+  w.planes|=bit;emit(Rub,i,-gap,leg,j);
+  if(gap>-tune.cup)continue;
+  if(g.kind==Pole){
+   if(!w.hit){s.rails[i]=s.tick*(j?1:-1);w.release=s.tick+35;w.refTarget=i;w.chosen=leg;w.waiting=j;}
   }
+  // A solid fence does not give way. The hind legs only drag over it, but a
+  // forearm against it turns him over.
+  else if(leg%2&&gap<(g.kind==Brush?-.55f:-.36f)&&!s.status){emit(HorseFall,i);end(5,s.tick);}
+  w.hit=1;
  }
 }
 
