@@ -1,0 +1,68 @@
+// Fills the ring: groups of the place between the lines, a tree beside each
+// fence, a low row along the rail. ring-plan.ts finds the ground, ring-sets.ts
+// knows the place. It all goes into the one lot of the ring.
+import * as T from 'three'
+import type {Course} from '../../content/courses'
+import {dyes} from '../flora'
+import {Craft} from './fences-craft'
+import {identity} from './identity'
+import {call,crewOf,finalDay,lenses,prizes} from './ring-life'
+import {Leaves} from './planters-leaves'
+import {ringLot} from './planters-lot'
+import {room,settle,turned,type Disc} from './ring-plan'
+import {spare,type Prop} from './ring-props'
+import {ringSets,type Item} from './ring-sets'
+// What the filling may cost, in triangles.
+export const share={high:172000,low:42000}
+const spares=[spare(1),spare(2)],press=lenses(),table=prizes()
+const {hypot,PI,abs,max,ceil,min}=Math
+// A finished piece with the ground it covers, as a row of discs.
+type Piece={k:Craft,l:Leaves,feet:Disc[],reach:number,deep:number,tris:number}
+const measure=(k:Craft,l:Leaves,p:Prop):Piece=>{
+ let X=0,Z=0,h=0;for(const [x,z] of crewOf(p)){X=max(X,abs(x)+.3);Z=max(Z,abs(z)+.3);h=1.8}
+ for(const p of [k.pos,l.pos])for(let i=0;i<p.length;i+=3){X=max(X,abs(p[i]));Z=max(Z,abs(p[i+2]));h=max(h,p[i+1])}
+ const long=X>Z,n=min(7,ceil(long?X/Z:Z/X)),step=2*(long?X:Z)/n,r=hypot(step/2,min(X,Z))*.94
+ return {k,l,feet:Array.from({length:n},(_,i)=>{const t=(i-(n-1)/2)*step;return {x:long?t:0,z:long?0:t,r,h}}),reach:max(X,Z),deep:Z,tris:k.tris+l.tris}
+}
+// The pieces of the last place are kept: its next class starts sooner.
+let kept:{site:number,low:boolean,made:Map<Prop,Piece>}={site:-1,low:false,made:new Map()}
+export function dressRing(sc:T.Scene,c:Course,low:boolean){
+ const lot=ringLot(sc);if(!lot||c.mode!==0&&c.mode!==3)return
+ const site=c.circuit?.site??0,sets=ringSets(site),at=room(c),stood:{x:number,z:number,R:number,kind?:number}[]=[],out:Disc[]=[],id=identity(site)
+ if(kept.site!==site||kept.low!==low)kept={site,low,made:new Map()}
+ const {made}=kept
+ const start=lot.craft.tris+lot.leaves.tris,limit=low?share.low:share.high*(sets.part??1),used=()=>lot.craft.tris+lot.leaves.tris-start
+ // Each piece is built once and set down as often as the ring asks for it.
+ const piece=(p:Prop)=>{let m=made.get(p);if(!m){const n=made.size*7+site,fine=low?.4:.5,k=new Craft(low,n,fine),l=new Leaves(low,n,fine);p({k,l,size:'corner',site,paint:id.paint,d:id.dyes.map(d=>[...dyes(d)]),r:l.r});m=measure(k,l,p);made.set(p,m)}return m}
+ const set=(p:Prop,x:number,z:number,ry:number,s=1)=>{const {k,l}=piece(p),m=new T.Matrix4().makeRotationY(ry).scale(new T.Vector3(s,s,s)).setPosition(x,0,z);lot.craft.take(k,m);lot.leaves.take(l,m);call(sc,p,x,z,ry,s);out.push(...feet(p,x,z,ry,s))}
+ const feet=(p:Prop,x:number,z:number,ry:number,s=1)=>turned(piece(p).feet.map(d=>({x:d.x*s,z:d.z*s,r:d.r*s,h:d.h*s})),x,z,ry),cost=(p:Prop)=>piece(p).tris
+ const clear=(p:Prop,x:number,z:number,ry:number)=>feet(p,x,z,ry).every(d=>at.free(d)>=0&&!stood.some(o=>hypot(o.x-d.x,o.z-d.z)<o.R+d.r+.4))
+ const price=(g:readonly Item[])=>g.reduce((a,[p])=>a+cost(p),0)
+ const groups=(list:readonly Item[][],n:number,part:number,first=0)=>{for(let i=0;i<n;i++){
+  const kind=first+i%list.length,g=list[i%list.length];if(used()+price(g)>limit*part)continue
+  const spot=settle(at,g.flatMap(([p,x,z,ry=0,s])=>feet(p,x,z,ry,s)),stood,(i%3)*9,kind);if(!spot)continue
+  stood.push({...spot,kind});turned(g.map(([,x,z])=>({x,z,r:0,h:0})),spot.x,spot.z,spot.ry).forEach((q,j)=>set(g[j][0],q.x,q.z,spot.ry+(g[j][3]??0),g[j][4]))
+ }}
+ // Performance leaves out what is dear, so that the ring is full there too.
+ const rich=low?[...sets.groups].sort((a,b)=>price(a)-price(b)).slice(0,ceil(sets.groups.length*.7)):sets.groups
+ const day:Item[][]=[...finalDay(c)?[[[table,0,0]]] as Item[][]:[],[[press,0,0]]]
+ groups([...rich.slice(0,2),...day,...rich.slice(2)],rich.length+day.length,.70)
+ // A tall one outside the bed of each fence, now left, now right.
+ if(sets.flank.length)c.g.filter(g=>g.k).forEach((g,i)=>{
+  if(low&&i%2)return
+  const p=sets.flank[i%sets.flank.length],{reach,tris}=piece(p),ry=Math.atan2(-g.d[0],g.d[1])
+  for(const s of i%2?[-1,1]:[1,-1]){
+   const d=s*(g.w/2+4.7+reach),x=g.p[0]+d*g.d[1],z=-g.p[1]+d*g.d[0];if(used()+tris>limit*.86||!clear(p,x,z,ry))continue
+   stood.push({x,z,R:reach});set(p,x,z,ry);if(g.num%3)break
+  }})
+ // Then what is tall and light, and more fences that wait, one after the other.
+ const wait=low?[]:[1,2].map(v=>spares[v-1]).map((p,i):Item[]=>[[p,0,0,i?-.5:.6],[sets.flank[i%sets.flank.length],i?2.9:-2.9,-1.3]])
+ groups(sets.more?sets.fill:[...sets.fill.slice(0,2),wait[0],...sets.fill.slice(2),wait[1]].filter(Boolean),sets.more??40,.93,20)
+ // Along the rail, with gaps, so that the boards still speak.
+ if(sets.edge.length){let i=0;for(const [side,half,off] of [[-1,54,0],[1,54,3],[0,38,1]] as const)for(let u=-half+off;u<=half;u+=low?17:sets.pace??8.5){
+  const p=sets.edge[i++%sets.edge.length],{deep,reach,tris}=piece(p),w=43.5-deep,x=side?side*w:u,z=side?u:-58.4+deep,ry=side?-side*PI/2:0;if(used()+tris>limit)break
+  if(clear(p,x,z,ry)){stood.push({x,z,R:reach});set(p,x,z,ry)}
+ }}
+ // For Riding, for the tests and for whoever wants to know what stands where.
+ sc.userData.ringThings={things:out,groups:stood.filter(o=>o.kind!==undefined).length,tris:used()}
+}

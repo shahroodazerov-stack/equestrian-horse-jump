@@ -4,6 +4,7 @@ import {stops} from '../../content/circuit'
 import {Course} from '../../content/courses'
 import {airlight,bridgeAir,floodAir} from '../airlight'
 import {mast,masts} from '../arena/masts'
+import {settings} from '../arena/places'
 import {whole} from '../arena/whole'
 import {architecture} from '../architecture'
 import {arenaLight,seatLight,terraceLight} from '../arena-light'
@@ -46,6 +47,8 @@ export function stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:boo
  const relay=!dress&&!c.circuit?.site?timingEnd(sc,c,performanceMode):undefined
  const posts:T.Vector3[]=[]
  const chairs:number[][]=[],boundary=dress?undefined:perimeter(sc,c,performanceMode,sun,guests,chairs,bays)
+ // The buildings that stand in this place alone.
+ if(!dress)settings[stop.place??stop.scene]?.build?.({sc,at:new T.Object3D(),w:0,side:4,low:performanceMode,night:!!c.night,trim:stop.trim,gold:stop.gold,seat:stop.seat,site:c.circuit?.site??0,guests,chairs,bays})
  for(let side=0;side<4;side++){
   const long=side%2>0,ang=side*pi/2,w=long?L:W,d=long?W:L
   // local Z points inwards

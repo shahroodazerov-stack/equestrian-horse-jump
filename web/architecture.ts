@@ -5,7 +5,6 @@ import {luminaires,hallRoof} from './palexpo'
 import {barrelFrame,cupola} from './glass-roof'
 import {lunette,palaisArcade} from './grand-palais'
 import {passage} from './passage'
-import {ironStand} from './boundary-house'
 import {glazing,pane} from './glazing'
 import {pressLip} from './arena-light'
 import * as T from 'three'
@@ -219,8 +218,7 @@ export function architecture(sc:T.Scene,site:number,night:boolean,entry=-30){
     for(const x of [-42,42])commentary(g,x,night)
    }
    if(long)palms(g,w)
-  }else if(stops[site].sides?.[side].stand==='iron')ironStand(g,trim,gold)
-  else if(glass){
+  }else if(glass){
    palaisArcade(g,long)
   }else if(hall){
    loges(g,side)
