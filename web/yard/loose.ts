@@ -15,6 +15,7 @@ import {plume} from '../tail'
 import {fit} from '../fit'
 import {V,clip,group,mix} from '../mesh'
 import {bearingToe} from '../hoof'
+import {rasped} from './hoofs'
 import type {Horse} from '../../content/wardrobe'
 
 const {PI:pi,sin,cos,floor,hypot,atan2,abs,max,min}=Math
@@ -341,7 +342,7 @@ export function loose(model:T.Object3D,{look,who,low=false,build=grown,shape=0}:
  for(const b of extra)parent.add(b)
  const first=old.bones.length,skeleton=new T.Skeleton([...old.bones,...extra],[...old.boneInverses,...extra.map(()=>new T.Matrix4())])
  const from=['NeckRoot','Neck'].map(n=>old.bones.findIndex(b=>b.name===n))
- horse.geometry=limber(horse.geometry,from,first,horse.scale)
+ horse.geometry=limber(rasped(horse.geometry,horse.scale),from,first,horse.scale)
  horse.material=material;horse.castShadow=horse.receiveShadow=true;horse.frustumCulled=false;horse.bind(skeleton,horse.bindMatrix)
  const flesh=articulate(skeleton,fit),head=group(root),body=group(root),feet=[0,1,2,3].map(()=>group(root))
  for(const g of [head,body,...feet])g.matrixAutoUpdate=false
