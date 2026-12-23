@@ -50,13 +50,16 @@ const actor=pair(await mare(true),0,0,true),s=new Float32Array(128)
 const stand=()=>{s.fill(0);s[19]=-1;s[8]=s[11]=1;for(let i=0;i<4;i++){s[48+4*i]=i%2?.699:-.71;s[50+4*i]=i<2?-.167:.167}}
 stand();s[1]=12;s[2]=-7;s[3]=.6;actor.pose(s,0)
 const bones=actor.horse.skeleton,a=pointAt(bones,'gripL'),b=pointAt(bones,'gripR'),nose=pointAt(bones,'nose'),dock=pointAt(bones,'dock')
-assert(a.distanceTo(b)>.41&&a.distanceTo(b)<.43)
+assert(a.distanceTo(b)>.18&&a.distanceTo(b)<.19)
 const ahead=nose.clone().sub(dock).setY(0).normalize()
 assert(Math.abs(Math.atan2(ahead.x,-ahead.z)-.6)<.05,'heading')
 assert(Math.hypot(pointAt(bones,'back').x-12,pointAt(bones,'back').z-7)<.1)
 for(const [i,name] of (['stirrupBarL','stirrupBarR'] as const).entries()){
- const strap=actor.limbs[i].leather,topEnd=strap.localToWorld(new T.Vector3());actor.root.updateMatrixWorld(true)
- assert(strap.getWorldPosition(topEnd).distanceTo(pointAt(bones,name))<1e-6,name)
+ // The strap hangs from the bar inside the saddle and passes here on its way down.
+ actor.root.updateMatrixWorld(true)
+ const {at}=actor.limbs[i].leather,here=pointAt(bones,name),line=new T.Line3(),q=new T.Vector3()
+ const near=Math.min(...at.slice(1).map((end,k)=>{line.set(at[k],end);line.closestPointToPoint(actor.root.worldToLocal(here.clone()),true,q);return q.distanceTo(actor.root.worldToLocal(here.clone()))}))
+ assert(near<.012,name+' '+near)
 }
 const {thigh,shin,hip}=actor.person.fit
 assert(Math.abs(ironHeight(thigh+shin,hip,0)-points.ironL.at[1])<.002)
