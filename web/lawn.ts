@@ -9,6 +9,7 @@ import type {Impression} from './footing'
 import type {Ground} from './ground-scan'
 import type {Course} from '../content/courses'
 import {wake,wakeShader} from './wake'
+import {turfShader,turfUniforms} from './nature/show-turf'
 
 const prints=20
 let image:HTMLImageElement|undefined,cards:T.Texture|undefined
@@ -17,24 +18,25 @@ export async function loadBlades(){
 }
 // Where the blades stand: a flat ring with its own map, or rolling
 // country with a mask of the trail. The snippets run once per blade.
-type Site={uniforms:Record<string,T.IUniform>,declare:string,place:string,key:string,height:number,layers:{span:number,density:number,wide:number}[],dispose:T.Texture[],wild?:readonly string[]}
+type Site={uniforms:Record<string,T.IUniform>,declare:string,place:string,key:string,height:number,layers:{span:number,density:number,wide:number}[],dispose:T.Texture[],short?:boolean,wild?:readonly string[]}
 export type Lawn={update:(s:Float32Array,camera:T.Vector3)=>void,clear:()=>void,meshes:T.Mesh[]}
-export function lawn(sc:T.Scene,ring:T.Texture,g:Pick<Ground,'width'|'length'|'colour'|'base'>,
+export function lawn(sc:T.Scene,ring:T.Texture,g:Pick<Ground,'width'|'length'|'colour'|'base'|'sward'|'mower'>,
  grows:(x:number,z:number)=>number,records:Impression[],low:boolean,sun:T.Vector3){
  // Blade length over the ring, four samples to a metre.
  const mw=g.width*4+1,mh=g.length*4+1,cover=new Uint8Array(mw*mh)
  for(let j=0;j<mh;j++)for(let i=0;i<mw;i++)cover[j*mw+i]=Math.round(255*Math.min(1,Math.max(0,grows(i*.25-g.width/2,j*.25-g.length/2))))
  const map=new T.DataTexture(cover,mw,mh,T.RedFormat)
  map.minFilter=map.magFilter=T.LinearFilter;map.needsUpdate=true
- return blades(sc,{height:.052,key:'ring',dispose:[map],
-  layers:low?[{span:9,density:46,wide:.17}]:[{span:9.5,density:150,wide:.135},{span:21,density:62,wide:.15}],
-  uniforms:{ring:{value:ring},cover:{value:map},extent:{value:new T.Vector2(g.width,g.length)},lawnTint:{value:new T.Vector3(...g.colour.map((v,i)=>v/g.base[i]))}},
+ return blades(sc,{height:.042,key:'ring',dispose:[map],short:true,
+  layers:low?[{span:9,density:46,wide:.17}]:[{span:9.5,density:150,wide:.112},{span:21,density:62,wide:.125}],
+  uniforms:{ring:{value:ring},cover:{value:map},extent:{value:new T.Vector2(g.width,g.length)},lawnTint:{value:new T.Vector3(...g.base.map(v=>1/v))},...turfUniforms(g.sward!,g.mower!,sun)},
   declare:`uniform sampler2D ring,cover;uniform vec2 extent;uniform vec3 lawnTint;
    float groundNoise(vec2 p){
     vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
     vec4 h=fract(sin(vec4(dot(i,vec2(127.1,311.7)),dot(i+vec2(1.,0.),vec2(127.1,311.7)),dot(i+vec2(0.,1.),vec2(127.1,311.7)),dot(i+1.,vec2(127.1,311.7))))*43758.5453);
     return mix(mix(h.x,h.y,f.x),mix(h.z,h.w,f.x),f.y);
-   }`,
+   }
+   ${turfShader}`,
   place:`
    // The same torn outline as the ground underneath.
    vec2 q=vec2(at.x,-at.y);
@@ -42,12 +44,14 @@ export function lawn(sc:T.Scene,ring:T.Texture,g:Pick<Ground,'width'|'length'|'c
    vec2 look_=vec2(at.x+torn.x,at.y-torn.y);
    tall=textureLod(cover,look_/extent+.5,0.).r;
    tall*=step(abs(at.x),extent.x*.5-.05)*step(abs(at.y),extent.y*.5-.05);
-   lawnBase=textureLod(ring,vec2(look_.x/extent.x+.5,.5-look_.y/extent.y),1.6).rgb*lawnTint;
-   // Leaves in a worn place are dead and straw-coloured, not brown like the soil.
-   lawnBase=mix(lawnBase,dot(lawnBase,vec3(.3,.6,.1))*vec3(1.24,1.03,.55),smoothstep(1.02,1.4,lawnBase.r/max(lawnBase.g,.001)));
-   // Lush and tired as the ground below, see ground-scan.ts.
-   lawnBase*=mix(1.,.76+.48*(groundNoise(q*.055+2.)*.46+groundNoise(q*.17+8.)*.32+groundNoise(q*.63+5.)*.22),.9);
-   lawnBase=mix(lawnBase,dot(lawnBase,vec3(.3,.6,.1))*vec3(1.25,1.12,.46),.30*smoothstep(.50,.78,groundNoise(q*.083+21.)*.6+groundNoise(q*.31+13.)*.4));
+   lawnBase=swardAt(q,textureLod(ring,vec2(look_.x/extent.x+.5,.5-look_.y/extent.y),1.6).rgb*lawnTint);
+   // The roller laid them over, and an old pasture grows in tufts.
+   combed=layAt(at,1.);
+   tall*=1.+turfWay.z*.9*(groundNoise(q*1.7)-.42);
+   vec3 eye_=normalize(vec3(cameraPosition.xz-at,max(.2,cameraPosition.y)));
+   lawnBase*=napTint(at,eye_,1.);
+   // Seen from straight above a blade is a point.
+   tall*=1.-smoothstep(.80,.96,eye_.z);
   `},records,low,sun)
 }
 // Grass across the open course, kept clear of the galloping lane.
@@ -125,7 +129,7 @@ function blades(sc:T.Scene,site:Site,records:Impression[],low:boolean,sun:T.Vect
     float span=${span.toFixed(1)};
     vec2 at=root.xy+span*floor((centre-root.xy)/span+.5);
     vec2 away=at-centre;
-    float tall=1.,ground=0.;
+    float tall=1.,ground=0.;${site.short?'float combed=0.;':''}
     ${site.place}
     float edge=1.-smoothstep(span*.34,span*.49,length(away));
     tall*=step(root.w,.25+.75*edge)*edge;
@@ -138,6 +142,7 @@ function blades(sc:T.Scene,site:Site,records:Impression[],low:boolean,sun:T.Vect
     float c=cos(root.z),s=sin(root.z);
     float lean=(look.z*.55+.22*sin(at.x*3.1+at.y*1.7))*position.y*h+load*.05*position.y;
     vec3 transformed=vec3(at.x+c*position.x*${wide.toFixed(3)}-s*lean+push.x*load*.5*position.y,ground+h*position.y-.004,at.y+s*position.x*${wide.toFixed(3)}+c*lean+push.y*load*.5*position.y);
+    ${site.short?'transformed.xz+=mower.xy*combed*.55*position.y*h;transformed.y-=.14*abs(combed)*position.y*h;':''}
     ${site.uniforms.wake?'{vec2 b_=bow(at)*position.y*h*1.5;transformed.xz+=b_;transformed.y-=dot(b_,b_)/max(h,.05)*.45;}':''}
     if(tall<.06)transformed=vec3(0.,-50.,0.);
     lawnBase*=look.w*(1.-.35*load);
@@ -151,7 +156,8 @@ function blades(sc:T.Scene,site:Site,records:Impression[],low:boolean,sun:T.Vect
     {float k_=vMapUv.x*18.+1.3*bladeUp*sin(vMapUv.x*37.),i_=floor(k_),c_=abs(fract(k_)-.5)*2.,h_=.50+.50*fract(sin(i_*91.7)*437.5);leaf.a*=smoothstep(-.12,.16,(1.-bladeUp/h_)*1.25-c_);}`:''}
     ${site.wild?`// Every blade has its own age: fresh, ripe or straw. The feet stand in each other's shade.
     vec3 hue_=leaf.rgb/max(.02,dot(leaf.rgb,vec3(.3,.6,.1)));float dry_=clamp((hue_.r-1.02)*2.6+.42*lawnAge+.25*bladeUp*bladeUp,0.,1.);
-    leaf.rgb=mix(leaf.rgb,vec3(dot(leaf.rgb,vec3(.3,.6,.1))),.45);vec3 lawnTone=mix(lawnBase,lawnDry,dry_*.72)*(.40+.82*smoothstep(-.05,.85,bladeUp));`:'vec3 lawnTone=lawnBase;'}
+    leaf.rgb=mix(leaf.rgb,vec3(dot(leaf.rgb,vec3(.3,.6,.1))),.45);vec3 lawnTone=mix(lawnBase,lawnDry,dry_*.72)*(.40+.82*smoothstep(-.05,.85,bladeUp));`:site.short?`// The scan holds dead and pale leaves. In a kept lawn they stand out less.
+    float grey_=dot(leaf.rgb,vec3(.3,.6,.1));leaf.rgb=mix(vec3(mix(.180,grey_,.40)),leaf.rgb,.16)*1.72;vec3 lawnTone=lawnBase*(.54+.68*bladeUp);`:'vec3 lawnTone=lawnBase;'}
     diffuseColor=vec4(lawnTone*leaf.rgb*2.1,leaf.a);
    `).replace('#include <normal_fragment_begin>','vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;')
    .replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
@@ -159,6 +165,7 @@ function blades(sc:T.Scene,site:Site,records:Impression[],low:boolean,sun:T.Vect
     float through=pow(max(0.,dot(normalize(vViewPosition),-normalize((viewMatrix*vec4(toSun,0.)).xyz))),2.5);
     reflectedLight.directDiffuse*=vec3(1.)+through*bladeUp*vec3(1.5,1.35,.5);
     reflectedLight.indirectDiffuse*=.7+.3*bladeUp;
+    ${site.short?'// A wet leaf stands on edge. It does not mirror the sky as a flat field would.\n    normal=normalize(normal+1.1*normalize(vViewPosition));':''}
    `)
   }
   mat.customProgramCacheKey=()=>'lawn-'+site.key+layer+(low?'-low':'')

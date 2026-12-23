@@ -2,6 +2,7 @@
 // lawn and of arena sand. The ring's own map supplies wear, damp patches
 // and mowing. Two differently turned samples hide the repeat.
 import * as T from 'three'
+import {turfShader,turfUniforms,type Turf} from './nature/show-turf'
 
 const files=['turf','turf-n','sand','sand-groomed','sand-ridden','meadow','meadow-n','dry','dry-n','trail','trail-n'] as const
 export type Scan=typeof files[number]
@@ -37,7 +38,8 @@ export type Ground={
  base:[number,number,number]              // linear value of the ring map where nothing happened
  colour:[number,number,number]            // linear albedo of undisturbed footing
  history?:T.Texture                       // hoof traffic on sand
- mower?:T.Vector4,nap?:number             // direction, rate, phase of the rollers
+ mower?:T.Vector4                        // direction, rate, phase of the rollers
+ sward?:Turf,sun?:T.Vector3               // what grows here, and where the sun stands
  harrow?:T.Vector2
  lamps?:boolean                           // the four floodlight masts are on
 }
@@ -51,17 +53,17 @@ export function photographGround(mat:T.MeshStandardMaterial|T.MeshLambertMateria
  const mean=g.sand?sandMean:turfMean
  mat.onBeforeCompile=shader=>{
   Object.assign(shader.uniforms,{
-   soil:{value:scan('trail')??albedo},soilRelief:{value:scan('trail-n')??relief},pasture:{value:g.base[0]/g.base[1]},
+   soil:{value:scan('trail')??albedo},soilRelief:{value:scan('trail-n')??relief},
    groundColour:{value:albedo},groundRelief:{value:relief},ridden:{value:ridden},
    history:{value:g.history??null},
    groundTint:{value:new T.Vector3(...g.colour.map((v,i)=>v/mean[i]/g.base[i]))},
-   mower:{value:g.mower??new T.Vector4()},nap:{value:g.nap??0},harrowAxis:{value:g.harrow??new T.Vector2(1,0)}
+   turfPaint:{value:new T.Vector3(...g.base.map(v=>1/v))},...(g.sward?turfUniforms(g.sward,g.mower??new T.Vector4(),g.sun??new T.Vector3(0,1,0)):{}),harrowAxis:{value:g.harrow??new T.Vector2(1,0)}
   })
   shader.vertexShader='varying vec2 groundAt;varying float groundLift;\n'+shader.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n groundAt=(modelMatrix*vec4(transformed,1.)).xz;groundLift=transformed.y;')
   shader.fragmentShader=`
    varying vec2 groundAt;varying float groundLift;
    uniform sampler2D groundColour,groundRelief,ridden${g.history?',history':''};
-   uniform vec3 groundTint;uniform sampler2D soil,soilRelief;uniform float pasture;uniform vec4 mower;uniform float nap;uniform vec2 harrowAxis;
+   uniform vec3 groundTint;uniform sampler2D soil,soilRelief;uniform vec3 turfPaint;uniform vec2 harrowAxis;
    vec2 groundSlope;float groundCavity,sheen_=0.;
    vec2 turn(vec2 p,vec2 r){return vec2(p.x*r.x+p.y*r.y,p.y*r.x-p.x*r.y);}
    vec2 back(vec2 p,vec2 r){return vec2(p.x*r.x-p.y*r.y,p.y*r.x+p.x*r.y);}
@@ -70,6 +72,7 @@ export function photographGround(mat:T.MeshStandardMaterial|T.MeshLambertMateria
     vec4 h=fract(sin(vec4(dot(i,vec2(127.1,311.7)),dot(i+vec2(1.,0.),vec2(127.1,311.7)),dot(i+vec2(0.,1.),vec2(127.1,311.7)),dot(i+1.,vec2(127.1,311.7))))*43758.5453);
     return mix(mix(h.x,h.y,f.x),mix(h.z,h.w,f.x),f.y);
    }
+   ${g.sand?'':turfShader}
   `+shader.fragmentShader.replace('#include <map_fragment>',`
    vec2 q=vec2(groundAt.x,-groundAt.y);
    float reach=length(vViewPosition);
@@ -123,26 +126,35 @@ export function photographGround(mat:T.MeshStandardMaterial|T.MeshLambertMateria
    float pick=smoothstep(.35,.65,groundNoise(q*.55)*.6+groundNoise(q*1.9)*.4);
    // Read each photograph only where it shows. The places are worked out
    // beforehand, so that neighbouring pixels agree on the level of detail.
-   vec2 at1=q*.62,at2=q2*.55+.31,soil1=q*.41,soil2=q2*.33+.2;
+   vec2 at1=q*.74,at2=q2*.67+.31,soil1=q*.41,soil2=q2*.33+.2;
    vec3 c1=vec3(0.),c2=vec3(0.),n1=vec3(.5),n2=vec3(.5);
    if(pick<1.){c1=texture2D(groundColour,at1).rgb;n1=texture2D(groundRelief,at1).xyz;}
    if(pick>0.){c2=texture2D(groundColour,at2).rgb;n2=texture2D(groundRelief,at2).xyz;}
-   vec3 blades=mix(c1,c2,pick);
+   // The leaves of the photograph over their own mean. The place gives the colour.
+   vec3 leaves=mix(c1,c2,pick)/vec3(${turfMean});
+   leaves=mix(vec3(dot(leaves,vec3(.3,.6,.1))),leaves,.55);
    groundSlope=mix(n1.xy*2.-1.,back(n2.xy*2.-1.,vec2(.777,.629)),pick)*.9;
    groundCavity=mix(n1.z,n2.z,pick);
-   // At a distance only the clumping of the sward survives.
-   float clump=dot(texture2D(groundColour,turn(q,vec2(.28,.96))*.083).rgb,vec3(1.8,1.9,1.));
-   float clump2=dot(texture2D(groundColour,q*.021+.13).rgb,vec3(1.8,1.9,1.));
-   blades*=clamp(1.+.75*(clump/.7-1.),.6,1.5)*clamp(1.+.55*(clump2/.7-1.),.75,1.3);
-   blades*=.42+.68*groundCavity;
-   // Where hooves have cut through, the map turns from green to brown.
-   // Show earth between the surviving blades there.
-   float bare=smoothstep(1.12,2.5,ring.r/max(ring.g,.001)/pasture);
-   if(bare>0.)bare=smoothstep(.44,.80,bare*(.62+.55*groundNoise(q*6.1)+.45*groundNoise(q*23.))+.45*bare*(1.-groundCavity));
+   leaves*=.50+.82*groundCavity;
+   vec3 paint=ring*turfPaint;float px=sqrt(length(dFdx(q))*length(dFdy(q))),fine_=1.-smoothstep(.10,.42,px);
+   vec3 sward=leaves*swardAt(q,paint);
+   // Tussocks of an old pasture have a lit and a shaded side.
+   {float e=.22,h0=groundNoise(q*1.7)+.5*groundNoise(q*4.3);vec2 up=vec2(groundNoise((q+vec2(e,0.))*1.7)+.5*groundNoise((q+vec2(e,0.))*4.3)-h0,groundNoise((q+vec2(0.,e))*1.7)+.5*groundNoise((q+vec2(0.,e))*4.3)-h0);
+    groundSlope-=up*(.10+.95*turfWay.z)*(1.-smoothstep(.10,.55,px));sward*=1.+(h0-.75)*(.05+.34*turfWay.z);}
+   // Past the standing blades every pixel still holds a few tufts, some lit
+   // and some in the shade of the next. Keep that grain at any distance.
+   {float level=log2(max(px*2.4,.03)),whole=floor(level),part=level-whole;
+    float tuft=mix(groundNoise(q*exp2(-whole)),groundNoise(q*exp2(-whole-1.)),part)*.62+mix(groundNoise(q*exp2(-whole-2.)+9.),groundNoise(q*exp2(-whole-3.)+9.),part)*.38;
+    sward*=1.+(tuft-.5)*(.24+.26*turfWay.z)*smoothstep(3.,12.,reach);}
+   vec3 eye=normalize(vec3(cameraPosition.xz-groundAt,max(.2,cameraPosition.y)));
+   sward*=napTint(groundAt,eye,fine_);
+   // Where hooves have cut through, the map turns from green to brown. Turf
+   // breaks up in clods: between the cuts the grass goes on standing.
+   float bare=smoothstep(1.45,3.1,paint.r/max(paint.g,.001));
+   if(bare>0.)bare=smoothstep(.60,.76,bare*.36+.30*groundNoise(q*5.3)+.27*groundNoise(q*17.)+.16*(1.-groundCavity));
    vec3 dirt=vec3(0.);
    if(bare>0.){
-    float shine=dot(ring,vec3(.3,.6,.1))/.32;
-    dirt=mix(texture2D(soil,soil1).rgb,texture2D(soil,soil2).rgb,pick)*vec3(.70,.86,.92)*clamp(shine,.55,1.15);
+    dirt=mix(texture2D(soil,soil1).rgb,texture2D(soil,soil2).rgb,pick)*vec3(.40,.53,.62)*clamp(dot(paint,vec3(.3,.6,.1)),.45,1.1);
     // Clods, pressed prints and the damp lip under the standing grass.
     vec3 e1=texture2D(soilRelief,soil1).xyz,e2=texture2D(soilRelief,soil2).xyz;
     vec2 es=mix(e1.xy*2.-1.,back(e2.xy*2.-1.,vec2(.777,.629)),pick)*2.1;float ez=mix(e1.z,e2.z,pick);
@@ -150,28 +162,7 @@ export function photographGround(mat:T.MeshStandardMaterial|T.MeshLambertMateria
     dirt*=(.50+.62*ez)*(.72+.56*clod)*mix(.62,1.,smoothstep(.35,1.,bare));
     groundSlope=mix(groundSlope,es,bare);groundCavity=mix(groundCavity,ez*(.7+.3*clod),bare);
    }
-   vec3 sward=blades*groundTint*ring;
-   // Trodden grass yellows before it goes.
-   sward=mix(sward,dot(sward,vec3(.3,.6,.1))*vec3(1.42,1.02,.42),smoothstep(1.05,1.9,ring.r/max(ring.g,.001)/pasture)*.8);
-   diffuseColor.rgb*=mix(sward,dirt,bare*.86);
-   // Seen across the ring, a lawn is a map of what lies below it: lush where
-   // it stays damp, tired and yellow where it drains.
-   {float lush=groundNoise(q*.055+2.)*.46+groundNoise(q*.17+8.)*.32+groundNoise(q*.63+5.)*.22,dry_=groundNoise(q*.083+21.)*.6+groundNoise(q*.31+13.)*.4;
-    diffuseColor.rgb*=mix(1.,.76+.48*lush,.9);
-    diffuseColor.rgb=mix(diffuseColor.rgb,dot(diffuseColor.rgb,vec3(.3,.6,.1))*vec3(1.25,1.12,.46),.30*smoothstep(.50,.78,dry_)*(1.-bare));
-    // Past the standing blades every pixel still holds a few tufts, some lit
-    // and some in the shade of the next. Keep that grain at any distance.
-    float px=sqrt(length(dFdx(q))*length(dFdy(q))),level=log2(max(px*2.4,.03)),whole=floor(level),part=level-whole;
-    float tuft=mix(groundNoise(q*exp2(-whole)),groundNoise(q*exp2(-whole-1.)),part)*.62+mix(groundNoise(q*exp2(-whole-2.)+9.),groundNoise(q*exp2(-whole-3.)+9.),part)*.38;
-    diffuseColor.rgb*=1.+(tuft-.5)*.62*smoothstep(4.,13.,reach)*(1.-.5*bare);}
-   // The roller lays alternate strips over in opposite directions.
-   // Leaves bent away from the lens show their pale, glossy backs.
-   vec2 run=mower.xy;
-   float across=dot(groundAt,vec2(-run.y,run.x));
-   float lay=clamp(5.*sin(across*mower.z+mower.w),-1.,1.);
-   vec3 eye=normalize(vec3(cameraPosition.xz-groundAt,max(.2,cameraPosition.y)));
-   float side=lay*dot(eye.xy,run)*nap;
-   diffuseColor.rgb*=1.-side*vec3(1.1,.95,1.2);
+   diffuseColor.rgb*=mix(sward,dirt,bare*.80);
    `}
   `).replace('#include <normal_fragment_maps>',`
    {
