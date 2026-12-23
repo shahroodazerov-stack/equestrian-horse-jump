@@ -288,7 +288,9 @@ export async function gameView(canvas:HTMLCanvasElement){
   // so the hands, the reins and the rider's shadow all stay in the picture.
   if(masked!==(cam===2))headless(actor.rider,masked=cam===2)
   camera.near=cam===6?Math.min(2.76,.38+2.17*aspect):cam===2?.27:.04
-  camera.fov=fov;camera.position.copy(pos);camera.lookAt(target);if(!home&&lens.roll)camera.rotateZ(lens.roll);camera.updateProjectionMatrix()
+  camera.fov=fov;camera.position.copy(pos);camera.lookAt(target);if(!home&&lens.roll)camera.rotateZ(lens.roll)
+  if(optics.side&&!narrow)camera.setViewOffset(innerWidth,innerHeight,-innerWidth*optics.side,0,innerWidth,innerHeight)
+  camera.updateProjectionMatrix()
   camera.updateMatrix()
   land.blades?.update(s,camera.position)
   land.beds.select(camera,canvas.height)
@@ -319,7 +321,8 @@ export async function gameView(canvas:HTMLCanvasElement){
  }
  // How the player likes the picture: length of the exposure, sway of the
  // camera, how far it opens with the pace, and the blur of near and far.
- const optics={blur:1,shake:.6,speed:1,depth:1}
+ // side moves the subject out from behind the text of a page, as a part of the width.
+ const optics={blur:1,shake:.6,speed:1,depth:1,side:0}
  // Another camera may take over the picture, or photograph a single pose
  // from anywhere through the same optics.
  let guest:{eye:T.PerspectiveCamera,shot:Partial<Shot>}|undefined

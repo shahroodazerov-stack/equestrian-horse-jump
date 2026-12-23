@@ -220,7 +220,8 @@ function page(name:string,back='home'){
  if(screen==='riding'&&['results','bow'].includes(name))audio.endRide()
  if(calibrating||name==='riding'||name==='replay'||screen==='replay'||screen==='salute'||screen==='results'||(screen==='riding'&&!['results','bow'].includes(name)))audio.clear()
  calibrating=0
- reel=undefined;opening=false;openUntil=0;directed=undefined
+ reel=undefined;if(view)view.optics.side=0
+ opening=false;openUntil=0;directed=undefined
  finishPresentation();screen=name;backPage=back;input.clear();input.capture='';noticeUntil=0;modeHint='';canvas.style.cursor='';document.querySelector('.notice')?.remove()}
 function goHome(){
  page('home');round=undefined;rehearsal=false;lessonAt=-1;cam=0;hud=true;grandPrix=undefined
@@ -998,7 +999,7 @@ function cueReel(){
 }
 function drawReel(dt:number){
  const r=reel!,s=r.run.s
- r.at+=Math.min(dt,.05)*120*.4
+ r.at+=Math.min(dt,.05)*120*.4;view.optics.side=.2
  while(s[0]<r.at&&!r.run.finished&&s[0]<r.run.rec.ticks)r.run.step(empty(),e=>{if(e.type===1)view.land.step(e.u,e.v,s[3],e.tick,e.limb,e.value,e.impression)})
  view.draw(s,dt,s[0]/120,reelCams[r.i],false,cfg.dist,cfg.fov,0,0,r.run.sinceTouchdown(),false,false,r.run.prepared,r.run.leanAt(),r.run.lookAt(),r.run.rec.version,r.run.travelAt(),r.run.shoesAt(),r.run.rails)
  if(r.at>r.ticks[r.i]+125||s[0]>=r.run.rec.ticks||r.run.finished){r.i=(r.i+1)%r.ticks.length;cueReel()}

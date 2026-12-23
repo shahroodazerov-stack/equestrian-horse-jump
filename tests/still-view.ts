@@ -15,7 +15,7 @@ export async function gameView(canvas:HTMLCanvasElement){
  Object.assign(window,{still:log})
  const view={
   photograph:none,lend:none,backend:'WebGL 2',gpu:false,software:false,r:{getContext:()=>gl,domElement:canvas},reflection:undefined,camera,
-  optics:{blur:1,shake:.6,speed:1,depth:1},jolt:none,takeOff:(_c:unknown,_s:unknown,a?:{zone:number,left:number})=>{log.spot=a?{...a}:undefined},
+  optics:{blur:1,shake:.6,speed:1,depth:1,side:0},jolt:none,takeOff:(_c:unknown,_s:unknown,a?:{zone:number,left:number})=>{log.spot=a?{...a}:undefined},
   listener:()=>({u:0,v:0,rightX:1,rightV:0}),
   prepare:(c:Course,...rest:unknown[])=>{course=c;log.prepared.push(c.id+' '+rest.join(' '))},
   prepareGhost:none,showGhost:none,syncInstances:none,
