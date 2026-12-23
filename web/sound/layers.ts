@@ -5,7 +5,7 @@ import type {Answer} from './answers'
 // What a hit sounds like in recorded takes. `level` is the loudness in dB that a
 // hit of level 1 has in the mix, whatever the take was recorded at. Hooves stay
 // where the computed ones were. The rail stands well above them: a knock is
-// 8 to 12 dB over a galloping hoof, a rub about as loud as one.
+// 5 to 12 dB over a galloping hoof, a rub 3 to 6.
 export type Layer={group:string,take:number,level:number,rate:number,after:number,cut?:number,pan?:number}
 const ratio=(v:number)=>20*Math.log10(Math.max(.001,v))
 export function layers(h:Hit,takes:Takes):Layer[]{
@@ -40,14 +40,14 @@ export function layers(h:Hit,takes:Takes):Layer[]{
  if(kind==='water')return [{group:'water',take,level:-9.5,rate,after:0}]
  // A foot set down gently, or one that is just unloading, has no edge to it.
  const cut=h.light?3200:h.rolling?2400:undefined,w=h.wet??0,list:Layer[]=[]
- if(kind==='sand')list.push({group:'sand',take,level:-13.5-2*w,rate:rate*1.03,after:0,cut})
+ if(kind==='sand')list.push({group:'sand',take,level:-13.5-4*w,rate:rate*1.03,after:0,cut})
  else{
   // A packed track is turf without the grass, with a little loose grit on it.
   const bare=kind==='earth'?1-(h.grassMix??0):0
-  list.push({group:'turf',take,level:-13.5-.6*bare-2*w,rate:rate*(1.04-.05*bare),after:0,cut:bare?Math.min(cut??9e3,7000-5200*bare):cut})
+  list.push({group:'turf',take,level:-13.5-.6*bare-4*w,rate:rate*(1.04-.05*bare),after:0,cut:bare?Math.min(cut??9e3,7000-5200*bare):cut})
   if(bare)list.push({group:'sand',take:other(7,3),level:-21+ratio(bare),rate:rate*1.12,after:0,cut})
  }
- if(w>.02)list.push({group:'wet',take:other(5,6),level:-16.5+ratio(w),rate:rate*(kind==='sand'?1.08:1),after:.003,cut})
+ if(w>.02)list.push({group:'wet',take:other(5,6),level:-13.5+ratio(w),rate:rate*(kind==='sand'?1.08:1),after:.003,cut})
  return list
 }
 // The stand answers from both sides, with different people on each. The bigger

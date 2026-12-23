@@ -25,8 +25,13 @@ export class Answers{
  private last=-Infinity
  private groan=-Infinity
  clear(){this.list.length=0;this.wait=this.reader=undefined;this.last=this.groan=-Infinity}
- event(e:RideEvent,c:Course,s:Float32Array){this.read(c).event(e,s);this.hear(c)}
+ event(e:RideEvent,c:Course,s:Float32Array){
+  // No line and no fence, no ride: a sound on its own, as in the tests of the bell.
+  if(!c.g.length)return
+  this.read(c).event(e,s);this.hear(c)
+ }
  step(c:Course,s:Float32Array){
+  if(!c.g.length)return
   this.read(c).step(s);this.hear(c)
   if(this.wait&&s[0]>=this.wait.tick){this.list.push(this.wait);this.wait=undefined}
  }

@@ -208,7 +208,7 @@ def sheet(out, refs, ours, title=''):
     down = -(-len(rows) // across)
     longest = max(len(x) / r for _, x, r, _ in rows)
     fig = plt.figure(figsize=(2.55 * across + .5, 3.1 * down + (.45 if title else .1)), facecolor='white')
-    grid = fig.add_gridspec(down * 3, across, height_ratios=[1, 2, .16] * down, hspace=.08, wspace=.12, left=.035, right=.995, top=1 - (.55 if title else .3) / (3.1 * down + .4), bottom=.03)
+    grid = fig.add_gridspec(down * 3, across, height_ratios=[1, 2, .34] * down, hspace=.08, wspace=.12, left=.035, right=.995, top=1 - (.55 if title else .3) / (3.1 * down + .4), bottom=.03)
     if title:
         fig.suptitle(title, fontsize=11, color=INK, x=.035, ha='left', y=.995)
     for i, (name, x, rate, real) in enumerate(rows):

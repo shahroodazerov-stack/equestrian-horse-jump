@@ -51,14 +51,14 @@ def sand():
     # rise than turf, twice as long, and mostly above 400 Hz. The real canter shows
     # two bursts 45 ms apart: the foot going in and the foot pushing off.
     for i in range(16):
-        grains = hit(STOMP, SANDS[(i * 5 + 3) % 18], .34, low=340, high=5200, hold=.1, tau=.08, speed=.86 + .05 * (i % 4), reach=.03, edge=14)
+        grains = hit(STOMP, SANDS[(i * 5 + 3) % 18], .34, low=360, high=8000, hold=.1, tau=.08, speed=.86 + .05 * (i % 4), reach=.03, edge=14)
         t = np.arange(len(grains)) / RATE
         grains = grains * np.minimum(1, .12 + t / .032)
-        yield mix((thump(i + 5, 420, .8 + .04 * (i % 5), .025), -10),
-                  (hit(STOMP, SANDS[i], .22, low=130, high=1700, hold=.035, tau=.045, reach=.03, edge=16), -7),
+        yield mix((thump(i + 5, 420, .8 + .04 * (i % 5), .025), -12),
+                  (tame(hit(STOMP, SANDS[i], .22, low=130, high=1700, hold=.035, tau=.045, reach=.03, edge=16), 2.4), -7),
                   (tame(grains, 2.4), 0, 4),
-                  (tame(hit(STOMP, SANDS[(i * 7 + 9) % 18], .24, low=420, high=4800, hold=.04, tau=.06, speed=.9 + .06 * (i % 3), reach=.03, edge=12), 2.2), -3, 42 + 5 * (i % 5)),
-                  (hit(SPRAY, [1.304, 3.46, 5.438, 7.362, 9.262, 11.008][i % 6], .24, low=1100, high=6500, hold=.08, tau=.08, edge=10), -11, 22 + 3 * (i % 4)))
+                  (tame(hit(STOMP, SANDS[(i * 7 + 9) % 18], .24, low=420, high=7500, hold=.04, tau=.06, speed=.9 + .06 * (i % 3), reach=.03, edge=12), 2.2), -3, 42 + 5 * (i % 5)),
+                  (hit(SPRAY, [1.304, 3.46, 5.438, 7.362, 9.262, 11.008][i % 6], .24, low=1400, high=9000, hold=.08, tau=.08, edge=10), -8, 22 + 3 * (i % 4)))
 
 
 def wet():
@@ -66,8 +66,9 @@ def wet():
     spots = [(MUD, 4.374), (MUD, 5.002), (MUD, 7.642), (MUD, 8.328), (SOAKED, .412), (SOAKED, 1.752), (MUD, 27.19), (MUD, 29.378), (SOAKED, 4.754), (MUD, 30.844), (MUD, 9.686), (SOAKED, 6.17), (MUD, 28.488), (SOAKED, 3.194), (MUD, 2.456), (MUD, 3.322)]
     for i, (n, t) in enumerate(spots):
         m, u = spots[(i * 7 + 4) % 16]
-        yield mix((hit(n, t, .17, low=260, high=4600, hold=.05, tau=.04, reach=.03, edge=12), 0),
-                  (hit(m, u, .13, low=700, high=5200, hold=.03, tau=.03, reach=.03, edge=10), -7, 62 + 7 * (i % 5)))
+        # Some begin with a pop that is over in a millisecond: rounded, or it ticks.
+        yield mix((tame(hit(n, t, .17, low=260, high=4600, hold=.05, tau=.04, reach=.03, edge=12), 2), 0),
+                  (tame(hit(m, u, .13, low=700, high=5200, hold=.03, tau=.03, reach=.03, edge=10), 2), -7, 62 + 7 * (i % 5)))
 
 
 def water():
