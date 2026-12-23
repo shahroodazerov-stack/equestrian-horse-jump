@@ -55,20 +55,26 @@ export function pastures(r:Relief,keep:Spot[]):{kind:Herd,x:number,v:number}[]{
  }
  return out
 }
+// How near a horse may come before they move off, how far they go and how long it takes.
+const shy={cow:undefined,sheep:{near:36,far:17,time:5.2,hop:.05},deer:{near:74,far:46,time:6.4,hop:.24}}
+type Beast={x:number,z:number,turn:number,size:number,herd:number,graze:boolean,late:number,veer:number}
 export function wildLife(root:T.Object3D,r:Relief,meadows:readonly {kind:Herd,x:number,v:number}[],key:T.Vector3,fill:number,clock:T.IUniform,low:boolean){
- const {c}=r,q=rand(90211),levels:{mesh:T.InstancedMesh[],at:T.Matrix4[],spot:T.Vector3[]}[]=[]
- if(shapes)for(const kind of new Set(meadows.map(m=>m.kind)))for(const pose of ['graze','stand']){
-  const at:T.Matrix4[]=[],spot:T.Vector3[]=[]
-  for(const m of meadows)if(m.kind===kind){const n=Math.round(kind.n*(pose==='graze'?.68:.32)*(low?.6:1)),lead=q()*6.283;for(let i=0;i<n;i++)for(let k=0;k<6;k++){
-   const a=q()*6.283,d=2.5+11.5*Math.sqrt(q()),x=m.x+d*Math.cos(a)*1.25,v=m.v+d*Math.sin(a);if(r.near(x,v)<(kind.kind==='sheep'?13:19)||spot.some(s=>Math.hypot(s.x-x,s.z+v)<(kind.kind==='cow'?2.6:1.3)))continue
-   const turn=q()<.6?lead+(q()-.5)*1.1:q()*6.283,s=kind.size*(.88+.2*q()),y=r.height(x,v),dx=(r.height(x+.8,v)-r.height(x-.8,v))/1.6,dz=(r.height(x,v-.8)-r.height(x,v+.8))/1.6,cs=Math.cos(turn),sn=Math.sin(turn)
-   spot.push(new T.Vector3(x,y,-v));at.push(new T.Matrix4().compose(new T.Vector3(x,y-.02,-v),new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),turn).premultiply(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(-dx*.8,1,-dz*.8).normalize())),new T.Vector3(s,s,s)));void cs;void sn;break
-  }}
-  if(!at.length)continue
+ const {c}=r,q=rand(90211),levels:{kind:Herd['kind'],mesh:T.InstancedMesh[],run:T.InstancedBufferAttribute[],all:Beast[],still:T.Matrix4[]}[]=[],left=meadows.map(()=>Infinity),way=meadows.map(()=>0)
+ const Y=new T.Vector3(0,1,0),n_=new T.Vector3(),P=new T.Vector3(),S=new T.Vector3(),Q=new T.Quaternion(),Q2=new T.Quaternion()
+ const pose=(x:number,z:number,turn:number,s:number,hop:number,rock:number,out:T.Matrix4)=>{const v=-z,y=r.height(x,v),dx=(r.height(x+.8,v)-r.height(x-.8,v))/1.6,dz=(r.height(x,v-.8)-r.height(x,v+.8))/1.6;Q.setFromAxisAngle(Y,turn);if(rock)Q.multiply(Q2.setFromAxisAngle(n_.set(0,0,1),rock));Q.premultiply(Q2.setFromUnitVectors(Y,n_.set(-dx*.8,1,-dz*.8).normalize()));return out.compose(P.set(x,y-.02+hop,z),Q,S.set(s,s,s))}
+ if(shapes)for(const kind of new Set(meadows.map(m=>m.kind))){
+  const all:Beast[]=[]
+  meadows.forEach((m,herd)=>{if(m.kind!==kind)return;const n=Math.round(kind.n*(low?.6:1)),lead=q()*6.283;for(let i=0;i<n;i++)for(let k=0;k<6;k++){
+   const a=q()*6.283,d=2.5+11.5*Math.sqrt(q()),x=m.x+d*Math.cos(a)*1.25,v=m.v+d*Math.sin(a);if(r.near(x,v)<(kind.kind==='sheep'?13:19)||all.some(s=>Math.hypot(s.x-x,s.z+v)<(kind.kind==='cow'?2.6:1.3)))continue
+   all.push({x,z:-v,turn:q()<.6?lead+(q()-.5)*1.1:q()*6.283,size:kind.size*(.88+.2*q()),herd,graze:q()<.68,late:q(),veer:(q()-.5)*.7});break
+  }})
+  if(!all.length)continue
   const mat=new T.MeshStandardMaterial({roughness:.86});mat.onBeforeCompile=s=>{
-   Object.assign(s.uniforms,{clock});s.vertexShader='attribute float open_,part,neck;varying vec3 body_;varying float part_,seed_,air_;uniform float clock;\n'+s.vertexShader.replace('#include <begin_vertex>',`vec3 transformed=position;body_=position;part_=part;air_=open_;seed_=0.;
+   Object.assign(s.uniforms,{clock});s.vertexShader='attribute float open_,part,neck,run;varying vec3 body_;varying float part_,seed_,air_;uniform float clock;\n'+s.vertexShader.replace('#include <begin_vertex>',`vec3 transformed=position;body_=position;part_=part;air_=open_;seed_=0.;
     #ifdef USE_INSTANCING
     seed_=fract(instanceMatrix[3].x*.731+instanceMatrix[3].z*.413);
+    // Legs of a running animal: fore and hind pairs reach in turn.
+    {float hip=${kind.kind==='cow'?'.86':kind.kind==='deer'?'.66':'.40'},k=max(0.,hip-position.y),w=run+(position.x>0.?0.:2.7)+(position.z>0.?.0:.65);if(run>.0&&part>-.5){transformed.x+=k*.62*sin(w);transformed.y+=k*.34*max(0.,cos(w));}}
     #endif
     {float t=clock*(.5+.4*seed_)+seed_*40.,w=neck*neck;transformed.y+=w*(.022*sin(t*5.1)+.05*smoothstep(.2,1.,sin(t*.31)));transformed.z+=w*.09*sin(t*.23+seed_*9.);
      if(position.x<${kind.kind==='cow'?'-1.03':kind.kind==='deer'?'-.72':'-9.'})transformed.z+=(${kind.kind==='cow'?'1.3':'1.05'}-position.y)*.35*sin(t*3.1)*smoothstep(-.2,.6,sin(t*.7));}`)
@@ -77,11 +83,25 @@ export function wildLife(root:T.Object3D,r:Relief,meadows:readonly {kind:Herd,x:
     .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.specularColor*=.55;')
     .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=.30+.70*air_;reflectedLight.indirectSpecular*=air_*.7;reflectedLight.directDiffuse*=.72+.28*air_;')}
   mat.customProgramCacheKey=()=>'herd-'+kind.coat
-  const mesh=[0,1].map(k=>{const o=new T.InstancedMesh(shapes!.get(`${kind.kind}-${pose}-${k}`)!,mat,at.length);o.name='Herd';o.castShadow=o.receiveShadow=true;o.frustumCulled=false;o.instanceMatrix.setUsage(T.DynamicDrawUsage);o.count=0;root.add(o);return o});levels.push({mesh,at,spot})
+  const run:T.InstancedBufferAttribute[]=[]
+  const mesh=['graze-0','graze-1','stand-0','stand-1'].map(k=>{
+   const from=shapes!.get(`${kind.kind}-${k}`)!,g=new T.BufferGeometry(),own=new T.InstancedBufferAttribute(new Float32Array(all.length),1);for(const [n,a] of Object.entries(from.attributes))g.setAttribute(n,a);g.setIndex(from.index);own.setUsage(T.DynamicDrawUsage);g.setAttribute('run',own);run.push(own)
+   const o=new T.InstancedMesh(g,mat,all.length);o.name='Herd';o.castShadow=o.receiveShadow=true;o.frustumCulled=false;o.instanceMatrix.setUsage(T.DynamicDrawUsage);o.count=0;root.add(o);return o})
+  levels.push({kind:kind.kind,mesh,run,all,still:all.map(a=>pose(a.x,a.z,a.turn,a.size,0,0,new T.Matrix4()))})
  }
- birds(root,r,key,fill,clock,low);void c
- const seen=new T.Vector3(1e9,0,0)
- return (eye:T.Vector3)=>{if(eye.distanceToSquared(seen)<9)return;seen.copy(eye);for(const {mesh,at,spot} of levels){const n=[0,0];spot.forEach((s,i)=>{const d=s.distanceTo(eye);if(d>520)return;const k=d<(low?14:44)?0:1;mesh[k].setMatrixAt(n[k]++,at[i])});mesh.forEach((m,k)=>{m.count=n[k];m.visible=n[k]>0;m.instanceMatrix.needsUpdate=true})}}
+ birds(root,r,key,fill,clock,low)
+ const seen=new T.Vector3(1e9,0,0),m4=new T.Matrix4();let tick=0,moving=false
+ return {
+  // Sheep trot off and deer run for cover when a horse comes close.
+  meet(s:Float32Array){tick=s[0];meadows.forEach((m,i)=>{const k=shy[m.kind.kind];if(!k)return;let t=left[i];if(tick<t)t=Infinity;if(t===Infinity&&Math.hypot(m.x-s[1],m.v-s[2])<k.near*(.4+.6*Math.min(1,s[4]/7))){t=tick;let b=0,far=-1;for(let a=0;a<6.28;a+=.2){const e=r.near(m.x+k.far*Math.cos(a),m.v+k.far*Math.sin(a))+.25*Math.hypot(m.x+k.far*Math.cos(a)-s[1],m.v+k.far*Math.sin(a)-s[2]);if(e>far){far=e;b=a}}way[i]=b}if(t!==left[i]){left[i]=t;moving=true}})},
+  roam(eye:T.Vector3){
+   if(!moving&&eye.distanceToSquared(seen)<9)return;seen.copy(eye);moving=false
+   for(const {kind,mesh,run,all,still} of levels){const n=[0,0,0,0],k=shy[kind];all.forEach((o,i)=>{
+    const since=left[o.herd]===Infinity||!k?-1:(tick-left[o.herd])/120-.5*o.late;let at=still[i],gait=0,stand=!o.graze
+    if(k&&since>0){const u=Math.min(1,since/k.time),w=u*u*(3-2*u),d=k.far*(.8+.4*o.late)*w,a=way[o.herd]+o.veer,face=Math.atan2(Math.sin(a),Math.cos(a)),speed=6*u*(1-u)*k.far/k.time,turn=Math.min(1,since/.5);let e=face-o.turn;e=Math.atan2(Math.sin(e),Math.cos(e));gait=u<1?.001+since*(kind==='deer'?13:15)+o.late*6:0;const lift=Math.min(1,speed/4);stand=true;if(u<1)moving=true;at=pose(o.x+d*Math.cos(a),o.z-d*Math.sin(a),o.turn+e*turn,o.size,k.hop*lift*Math.max(0,Math.sin(gait)),kind==='deer'?.16*lift*Math.cos(gait):0,m4)}
+    const e=at.elements,far=Math.hypot(e[12]-eye.x,e[13]-eye.y,e[14]-eye.z);if(far>520)return;const j=(stand?2:0)+(far<(low?14:44)?0:1);run[j].setX(n[j],gait);mesh[j].setMatrixAt(n[j]++,at)
+   });mesh.forEach((m,j)=>{m.count=n[j];m.visible=n[j]>0;m.instanceMatrix.needsUpdate=run[j].needsUpdate=true})}
+  }}
 }
 function birds(root:T.Object3D,r:Relief,key:T.Vector3,fill:number,clock:T.IUniform,low:boolean){
  const {c}=r,own=flocks[c.land!];if(!own)return

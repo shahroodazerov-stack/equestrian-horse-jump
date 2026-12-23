@@ -7,13 +7,14 @@ export type Land={id:string,city:string,region:string,flag:string,name:string,li
  // Two hollows on the river. Beach tracks follow a level strand instead.
  a:P,b:P,strand?:number,flip?:1|-1,seed:number}
 export const lands:readonly Land[]=[
- {id:'alps',city:'Mürren',region:'Bernese Oberland',flag:'ch',name:'Alpine meadows',line:'Flower meadows and dark firs below the Eiger, Mönch and Jungfrau.',length:'',a:[116,814],b:[290,516],seed:3},
- {id:'jungle',city:'Sarapiquí',region:'Costa Rica',flag:'cr',name:'Rainforest river',line:'A soft red track through giant trees, ferns and morning mist.',length:'',a:[684,1658],b:[514,1388],flip:-1,seed:11},
- {id:'shore',city:'Comporta',region:'Alentejo coast',flag:'pt',name:'Atlantic shore',line:'Open sand at the edge of the surf, then home through the dunes.',length:'',a:[1660,1942],b:[1900,1676],strand:1856.5,seed:5},
- {id:'autumn',city:'Stamford',region:'Lincolnshire',flag:'gb',name:'Autumn park',line:'Beech woods in full colour around an old stone village and its lake.',length:'',a:[278,1652],b:[110,1382],seed:21},
- {id:'blossom',city:'Oshino',region:'Yamanashi',flag:'jp',name:'Cherry valley',line:'Cherry avenues, thatched farms and Mount Fuji under snow.',length:'',a:[1094,1096],b:[1268,798],flip:-1,seed:8},
- {id:'lavender',city:'Gordes',region:'Luberon',flag:'fr',name:'Lavender hills',line:'Rows of lavender, cypresses and warm stone in the evening sun.',length:'',a:[868,224],b:[694,522],seed:14},
- {id:'heather',city:'Glen Affric',region:'Scottish Highlands',flag:'gb',name:'Heather glen',line:'Purple hillsides, old pines and a long, still loch.',length:'',a:[862,792],b:[690,1090],seed:17},
+ // Each stands on the ground of a real cross-country venue.
+ {id:'alps',city:'Kalispell',region:'Montana',flag:'us',name:'Flathead Valley',line:'Lupin meadows, a cold green river and the Rocky Mountains straight ahead.',length:'',a:[116,814],b:[290,516],seed:3},
+ {id:'jungle',city:'Deodoro',region:'Rio de Janeiro',flag:'br',name:'Atlantic forest',line:'Red earth between palms and giant trees, with the falls in your ears.',length:'',a:[684,1658],b:[514,1388],flip:-1,seed:11},
+ {id:'shore',city:'Burnham Market',region:'North Norfolk',flag:'gb',name:'Norfolk shore',line:'A gallop along the surf, then home through the dunes and pinewoods.',length:'',a:[1660,1942],b:[1900,1676],strand:1856.5,seed:5},
+ {id:'autumn',city:'Stamford',region:'Lincolnshire',flag:'gb',name:'Burghley park',line:'Great trees in full colour, a stone bridge and the old house beyond the lake.',length:'',a:[278,1652],b:[110,1382],seed:21},
+ {id:'blossom',city:'Karuizawa',region:'Nagano',flag:'jp',name:'Cherry valley',line:'Cherry avenues and thatched farms below the snows of Mount Asama.',length:'',a:[1094,1096],b:[1268,798],flip:-1,seed:8},
+ {id:'lavender',city:'Pratoni del Vivaro',region:'Lazio',flag:'it',name:'Alban hills',line:'Umbrella pines, cypresses and lavender on the slopes of an old volcano.',length:'',a:[868,224],b:[694,522],seed:14},
+ {id:'heather',city:'Blair Atholl',region:'Perthshire',flag:'gb',name:'Highland estate',line:'Purple hillsides, a still loch and a white castle among the pines.',length:'',a:[862,792],b:[690,1090],seed:17},
  {id:'bluegrass',city:'Lexington',region:'Kentucky',flag:'us',name:'Bluegrass park',line:'Board fences, great oaks and the greenest galloping turf there is.',length:'',a:[1260,1368],b:[1088,1664],seed:29}
 ]
 export const landOf=(c:Course)=>c.land?lands.find(l=>l.id===c.land):undefined
@@ -38,7 +39,20 @@ function coast(l:Land):P[]{
  const v=l.strand!,x=l.a[0],r=rand(l.seed*7919),j=(k:number)=>(r()-.5)*2*k
  return ([[-60,-236],[-196,-196+j(20)],[-262,-92],[-196,-14],[-90,0],[20,1],[130,-1],[240,1],[350,0],[460,-1],[560,-12],[640,-84],[618,-200+j(16)],[500,-250+j(20)],[384,-190+j(24)],[262,-246+j(20)],[140,-184+j(22)],[30,-250]] as P[]).map(([a,b])=>[x+a,v+b])
 }
-const titles=['Hay feeder','Trakehner','Log pile','Brush table','Birch rails','Cottage','Bank','Timber oxer','Hedge','Woodpile','Rolltop','Ditch and rail','Cordwood','Farm gate','Bullfinch','Stone wall','Arrowhead','The last brush']
+// What stands at the fences of each place: four themes, each with a name
+// for squared timber, for logs and for brush. Then the walls and tables.
+export const themes:Record<string,readonly (readonly [string,string,string])[]>={
+ alps:[['Wood yard','Lodgepole stack','Firewood brush'],['Hay feeder','Meadow log','Haymaker’s hedge'],['Trapper’s camp','Fallen spruce','Spruce brush'],['Wagon stop','Wagon load','Flower wagon']],
+ jungle:[['Fruit market','Fallen giant','Banana brush'],['Coffee store','Coffee sacks','Coffee hedge'],['Fishing jetty','The canoe','River brush'],['Orchid house','Orchid log','Orchid hedge']],
+ shore:[['Fish market','Driftwood','Marram brush'],['Lobster pots','The groyne','Samphire hedge'],['Boatyard','Slipway','Boatyard brush'],['Harbour buoys','Mooring log','Harbour hedge']],
+ autumn:[['Pumpkin patch','Pumpkin log','Harvest hedge'],['Harvest table','Straw bales','Beech hedge'],['Cider press','Oak log','Orchard brush'],['Apple store','Woodpile','Autumn brush']],
+ blossom:[['Stone lanterns','Cedar log','Azalea brush'],['Sake barrels','Barrel log','Camellia hedge'],['Tea garden','Tea house log','Tea hedge'],['Lantern walk','Shrine log','Blossom brush']],
+ lavender:[['Vineyard','Vine posts','Laurel brush'],['Lemon garden','Chestnut log','Lemon hedge'],['Wine cellar','Wine barrels','Broom hedge'],['Olive press','Olive log','Oleander brush']],
+ heather:[['Cooper’s yard','Whisky casks','Heather brush'],['Peat bank','Peat stack','Juniper hedge'],['Forester’s hut','Larch log','Larch brush'],['The still','Pine log','Bracken brush']],
+ bluegrass:[['Cooperage','Bourbon barrels','Barrel brush'],['Hay barn','Hay wagon','Paddock hedge'],['Derby roses','Rose log','Rose hedge'],['Tack room','Walnut log','Boxwood hedge']]
+}
+const walls:Record<string,readonly [string,string]>={alps:['River stones','Sawbuck table'],jungle:['Granite wall','Market table'],shore:['Flint wall','Net table'],autumn:['Limestone wall','Park bench'],blossom:['Castle stones','Tea table'],lavender:['Tufa wall','Farm table'],heather:['Drystone wall','Shooting bench'],bluegrass:['Limestone wall','Picnic table']}
+export const themeOf=(c:Course,g:Gate)=>(g.num*3+lands.findIndex(l=>l.id===c.land))%4
 function track(l:Land):Course{
  const pts=l.strand?coast(l):loop(l),n=pts.length
  // Close the loop but leave a gap between the finish and the start.
@@ -75,8 +89,7 @@ function track(l:Land):Course{
 }
 export const trails:readonly Course[]=lands.map(track)
 export const trailOf=(id:string)=>trails.find(c=>c.land===id)
-export const jumpName=(c:Course,g:Gate)=>fordName(c,g)??titles[(g.num*5+(lands.findIndex(l=>l.id===c.land)+1)*7)%titles.length]
-const fordName=(c:Course,g:Gate)=>c.fords?.includes(g.num)?'The water':g.k===4?'Bank':undefined
+export const jumpName=(c:Course,g:Gate)=>c.fords?.includes(g.num)?'The water':g.k===3&&g.num%3===2?walls[c.land!][0]:g.k===4?walls[c.land!][1]:themes[c.land!][themeOf(c,g)][g.k===5?2:g.k===3&&g.num%3===1?0:1]
 // Ground of a strand that the surf runs over.
 export const tide=-.16
 export const surf=(c:Course,x:number,v:number)=>{const l=landOf(c);return !!l?.strand&&v>l.strand-30&&terrain(x,v)<tide}

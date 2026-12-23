@@ -34,7 +34,7 @@ const art:Record<string,Draw>={
  GRE:c=>{for(let i=0;i<9;i++)r(c,i%2?'#ffffff':'#0d5eaf',0,i*40/9,60,4.6);r(c,'#0d5eaf',0,0,22.2,22.2);r(c,'#ffffff',8.9,0,4.4,22.2);r(c,'#ffffff',0,8.9,22.2,4.4)},
  GBR:union,ITA:cols('#008c45','#f4f5f0','#cd212a'),FRA:cols('#0a2a66','#ffffff','#d5202f'),BEL:cols('#171512','#f8d648','#d6303c'),IRL:cols('#16985d','#ffffff','#f08a3c'),
  GER:rows('#141414','#d0211c','#f6c913'),NED:rows('#a81d2c','#ffffff','#21468b'),AUT:rows('#d3222f','#ffffff','#d3222f'),
- POL:rows('#ffffff','#dc143c'),MON:rows('#ce1126','#ffffff'),CRC:rows('#002b7f','#ffffff','#ce1126','#ce1126','#ffffff','#002b7f'),
+ POL:rows('#ffffff','#dc143c'),MON:rows('#ce1126','#ffffff'),
  MEX:c=>{cols('#006847','#ffffff','#ce1126')(c);disc(c,'#8a6a3a',30,19,4.6);disc(c,'#ffffff',30,17.6,2.6);c.strokeStyle='#3c7a4a';c.lineWidth=1.4;c.beginPath();c.arc(30,19,6,.35,2.8);c.stroke()},
  CHN:c=>{r(c,'#ee1c25',0,0,60,40);star(c,'#ffff00',10,10,6);for(const [x,y] of [[20,4],[24,8],[24,14],[20,18]])star(c,'#ffff00',x,y,2)},
  FIN:cross('#ffffff','#002f6c'),SWE:cross('#006aa7','#fecc02'),DEN:cross('#c8102e','#ffffff'),NOR:cross('#ba0c2f','#00205b','#ffffff'),

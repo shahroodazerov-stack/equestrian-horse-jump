@@ -9,11 +9,11 @@ let sheets:[T.DataArrayTexture,T.DataArrayTexture]|undefined,going:Promise<void>
 const picture=async(url:string)=>{const i=new Image();i.src=url;await i.decode();return i}
 export const loadHouses=()=>going??=(async()=>{const [a,b]=await Promise.all([picture('./wild/homes.webp'),picture('./wild/homes-n.webp')]);sheets=[stack(a,true),stack(b,false)]})().catch(e=>{going=undefined;throw e})
 
-const L={planks:0,boards:1,black:2,plaster:3,stone:4,stucco:5,rubble:6,thatch:7,tile:8,shingle:9,slats:10,siding:11,glass:12,paper:13,bloom:14,plain:15}
-type C=readonly [number,number,number]
-type P=[number,number,number]
+export const L={planks:0,boards:1,black:2,plaster:3,stone:4,stucco:5,rubble:6,thatch:7,tile:8,shingle:9,slats:10,siding:11,glass:12,paper:13,bloom:14,plain:15}
+export type C=readonly [number,number,number]
+export type P=[number,number,number]
 const R=Math.PI/180
-class Kit{
+export class Kit{
  far=false // flowers and leaves are left out of distant houses
  p:number[]=[];n:number[]=[];m:number[]=[];c:number[]=[]
  tri(a:P,b:P,c:P,l:number,t:C,ua=[0,0],ub=[0,0],uc=[0,0],shade=1){
@@ -40,8 +40,9 @@ class Kit{
  // A tuft of leaves or flowers.
  tuft(x:number,y:number,z:number,r:number,t:C,seed:number,flat=1){
   if(this.far)return
-  const g=new T.IcosahedronGeometry(1,r>.45?2:1),p=g.getAttribute('position'),v:P[]=[]
-  for(let i=0;i<p.count;i++){const a=p.getX(i),b=p.getY(i),c=p.getZ(i),k=r*(.62+.7*noise(a*2.6+seed,b*2.6+c*1.7+seed));v.push([x+a*k,y+b*k*flat,z+c*k])}
+  if(r>.16&&r<.7&&flat!==-1){for(let i=0;i<3;i++){const a=seed*2.3+i*2.1,e=r*.42;this.tuft(x+e*Math.cos(a),y+e*.7*Math.sin(a*1.7),z+e*Math.sin(a),r*(.58+.16*Math.sin(seed+i*2)),t,seed+i*3.7,-1)}return}
+  const g=new T.IcosahedronGeometry(1,1),p=g.getAttribute('position'),v:P[]=[]
+  for(let i=0;i<p.count;i++){const a=p.getX(i),b=p.getY(i),c=p.getZ(i),k=r*(.62+.7*noise(a*2.6+seed,b*2.6+c*1.7+seed));v.push([x+a*k,y+b*k*Math.abs(flat),z+c*k])}
   for(let i=0;i<v.length;i+=3)this.tri(v[i],v[i+1],v[i+2],L.bloom,t,[v[i][0]*2+v[i][2],v[i][1]*2],[v[i+1][0]*2+v[i+1][2],v[i+1][1]*2],[v[i+2][0]*2+v[i+2][2],v[i+2][1]*2]);g.dispose()
  }
  geometry(){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(this.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(this.n,3));g.setAttribute('matter',new T.Float32BufferAttribute(this.m,3));g.setAttribute('color',new T.Float32BufferAttribute(this.c,3));return g}
@@ -80,26 +81,7 @@ const steps=(k:Kit,x:number,z:number,y:number,w:number)=>{for(let i=0;i<4;i++)k.
 const door=(k:Kit,w:number,d:number,s:number,u:number,y:number,a:number,h:number,t:C,frame:C,dx=0,dz=0)=>{const p=wall(w,d,s,u,y+h/2,.03),turn=s*Math.PI/2;k.box(p[0]+dx,p[1],p[2]+dz,a,h,.08,L.boards,t,turn);for(const i of [-1,1]){const q=wall(w,d,s,u+i*(a/2+.07),y+h/2,.05);k.box(q[0]+dx,q[1],q[2]+dz,.14,h+.14,.12,L.plain,frame,turn)}const q=wall(w,d,s,u,y+h+.07,.05);k.box(q[0]+dx,q[1],q[2]+dz,a+.28,.14,.12,L.plain,frame,turn)}
 
 const geranium:C=[.52,.035,.045],rose:C=[.62,.22,.26],leaf:C=[.060,.115,.028],white:C=[.66,.635,.57]
-type Made={w:number,d:number,h:number,build:(k:Kit)=>void}
-function chalet(i:number):Made{
- const w=10.4+1.5*i,d=9.4+.9*i,a=2.75,b=2.7,wood:C=([[.150,.078,.036],[.095,.052,.029],[.205,.112,.052]] as C[])[i],shut:C=i===1?[.045,.115,.060]:[.30,.045,.035]
- return {w:w+3,d:d+4,h:a+b+3,build(k){
-  walls(k,w,d,-2.6,.35,L.stone,[.27,.26,.24]);walls(k,w,d,.35,a,L.plaster,white);walls(k,w+.34,d+.34,a,a+b,L.siding,wood);k.face([-w/2-.17,a,-d/2-.17],[w/2+.17,a,-d/2-.17],[w/2+.17,a,d/2+.17],[-w/2-.17,a,d/2+.17],L.boards,wood,.5)
-  const top=roof(k,{w:w+.34,d:d+.34,y:a+b,pitch:23,eave:1.45,gable:1.75,thick:.24,l:L.shingle,t:i===2?[.20,.17,.14]:[.135,.122,.110],edge:wood,ends:{l:L.boards,t:wood}})
-  for(const x of [-.5,-.26,0,.26,.5]){const y=a+b+(.5-Math.abs(x))*w*Math.tan(23*R)-.14;for(const s of [-1,1])k.beam([x*w,y,s*(d/2-.2)],[x*w,y,s*(d/2+1.72)],.22,L.boards,wood,.26)}
-  for(const s of [-1,1])for(const x of [-.43,.43])k.beam([x*w,a+1.2,s*(d/2+.17)],[x*w,a+b-.02,s*(d/2+1.45)],.15,L.boards,wood)
-  // The balcony with its carved boards and flowers.
-  const bz=d/2+.17,deep=1.35,rail=(p:P,q:P)=>{const n=Math.round(Math.hypot(q[0]-p[0],q[2]-p[2])/.17),turn=Math.abs(q[0]-p[0])>.1?0:Math.PI/2;for(let j=0;j<=n;j++){const t=j/n;k.box(p[0]+(q[0]-p[0])*t,p[1]+.50,p[2]+(q[2]-p[2])*t,.125,.80,.035,L.boards,wood,turn)}k.beam([p[0],p[1]+.96,p[2]],[q[0],q[1]+.96,q[2]],.11,L.boards,wood)
-   for(let j=0;j<n*.42;j++){const t=(j+.5)/(n*.42),g=j%5===4?[.66,.60,.55] as C:j%7===3?rose:geranium;k.tuft(p[0]+(q[0]-p[0])*t,p[1]+1.02,p[2]+(q[2]-p[2])*t+(turn?0:.13),.20,g,j*1.9+i,.85);if(j%2)k.tuft(p[0]+(q[0]-p[0])*t,p[1]+.86,p[2]+(q[2]-p[2])*t+(turn?0:.16),.19,leaf,j*2.3+i,1.1)}}
-  k.box(0,a+.05,bz+deep/2,w+.34,.15,deep,L.boards,wood);rail([-w/2-.1,a+.12,bz+deep-.05],[w/2+.1,a+.12,bz+deep-.05]);for(const s of [-1,1]){rail([s*(w/2+.1),a+.12,bz],[s*(w/2+.1),a+.12,bz+deep-.05]);k.box(s*(w/2+.02),a+b/2+.1,bz+deep-.07,.16,b,.16,L.boards,wood)}
-  for(const u of [-.33,.33])pane(k,w,d,0,u*w,1.62,1.15,1.2,{shut,sill:[.4,.38,.34],box:geranium});door(k,w,d,0,0,.35,1.15,2.1,wood,[.30,.27,.22]);steps(k,0,d/2+.4,.35,1.7)
-  for(const u of [-.34,0,.34])pane(k,w+.34,d+.34,0,u*w,a+1.28,u?1.05:1.7,u?1.25:2.0,{bars:u?[2,2]:[2,3],shut:u?shut:undefined});pane(k,w+.34,d+.34,0,0,a+b+1.0,.9,.9,{box:geranium});pane(k,w+.34,d+.34,2,0,a+b+1.0,.9,.9)
-  for(const s of [1,3])for(const u of [-.3,0,.3]){pane(k,w,d,s,u*d,1.62,1.05,1.15,{shut,sill:[.4,.38,.34],box:u?undefined:geranium});pane(k,w+.34,d+.34,s,u*d,a+1.3,1,1.15,{shut,box:geranium})}
-  for(const u of [-.3,.3]){pane(k,w,d,2,u*w,1.62,1.05,1.15,{shut});pane(k,w+.34,d+.34,2,u*w,a+1.3,1,1.15,{shut})}
-  chimney(k,w*.2,-d*.18,a+b,top+.75,.8,.8,L.plaster,white)
-  for(let r=0;r<5;r++)for(let j=0;j<16;j++)k.beam([-w/2-.75,.24+r*.21,-d*.36+j*.215+(r%2)*.1],[-w/2-.12,.24+r*.21,-d*.36+j*.215+(r%2)*.1],.19,L.boards,j%3?[.28,.19,.11]:[.20,.13,.075])
- }}
-}
+type Made={w:number,d:number,h:number,rare?:boolean,build:(k:Kit)=>void}
 function minka(i:number):Made{
  const w=12.5+2.5*i,d=8,h=2.9,dark:C=[.052,.036,.025],reed:C=i?[.225,.185,.128]:[.165,.140,.105]
  return {w:w+3.4,d:d+3.4,h:h+5.4,build(k){
@@ -119,7 +101,7 @@ function minka(i:number):Made{
  }}
 }
 function mas(i:number):Made{
- const w=13+2*i,d=8.2,h=i===2?6.6:5.7,ochre=i===1,l=ochre?L.stucco:L.rubble,t:C=ochre?[.52,.375,.215]:[.47,.375,.255],shut:C=([[.175,.245,.33],[.24,.31,.22],[.30,.27,.40]] as C[])[i],tile:C=[.40,.195,.105],lime:C=[.50,.45,.36]
+ const w=13+2*i,d=8.2,h=i===2?6.6:5.7,ochre=i!==0,l=ochre?L.stucco:L.rubble,t:C=ochre?i===1?[.54,.36,.17]:[.52,.27,.19]:[.47,.375,.255],shut:C=([[.175,.245,.33],[.24,.31,.22],[.30,.27,.40]] as C[])[i],tile:C=[.40,.195,.105],lime:C=[.50,.45,.36]
  return {w:w+8,d:d+3,h:h+2,build(k){
   walls(k,w,d,-2.6,h,l,t);const o={pitch:17,eave:.42,gable:.22,thick:.16,l:L.tile,t:tile,edge:[.34,.19,.11] as C}
   const top=roof(k,{...o,w,d,y:h,turned:true,ends:{l,t}});for(const s of [0,2])for(const [y,e] of [[h-.02,.30],[h-.16,.17]]){const p=wall(w,d,s,0,y,e/2);k.box(...p,w+.1,.13,e,L.tile,tile,s*Math.PI/2)}
@@ -189,14 +171,6 @@ function farmhouse():Made{
   for(const s of [-1,1])chimney(k,s*w*.40,0,h+1.6,top+1.0,1.15,.75,L.stone,[.26,.115,.075]);for(let j=0;j<26;j++)k.tuft(-w/2+.3+(w-.6)*j/25+(Math.abs(j-12.5)<3?(j<12.5?-1.4:1.4):0),.25,z+o+.5,.46,j%4===1?[.55,.48,.56]:leaf,j*1.7,.95)
  }}
 }
-function cabana(i:number):Made{
- const w=9.5+2*i,d=5.6,h=2.7,band:C=([[.055,.16,.36],[.50,.36,.10]] as C[])[i],reed:C=[.235,.195,.135]
- return {w:w+3,d:d+5,h:h+3,build(k){
-  walls(k,w,d,-1.8,.75,L.stucco,band);walls(k,w,d,.75,h,L.stucco,[.68,.665,.62]);const o={pitch:38,eave:.55,gable:.45,thick:.30,l:L.thatch,t:reed,edge:reed};roof(k,{...o,w,d,y:h,turned:true,ends:{l:L.stucco,t:[.68,.665,.62]}})
-  const g:Pane={frame:band,shut:band,bars:[2,2]};for(const u of [-.32,.32])pane(k,w,d,0,u*w,1.6,1,1.05,g);door(k,w,d,0,0,0,1.1,2.1,band,[.6,.58,.53]);for(const u of [-.25,.25])pane(k,w,d,2,u*w,1.6,.9,1,g);for(const s of [1,3])pane(k,w,d,s,0,1.6,.9,1,g)
-  const z=d/2;for(let j=0;j<=4;j++)k.beam([-w*.48+w*.96*j/4,-.8,z+2.6],[-w*.48+w*.96*j/4,2.25,z+2.6],.15,L.boards,[.24,.18,.125]);k.beam([-w*.5,2.2,z+2.6],[w*.5,2.2,z+2.6],.14,L.boards,[.24,.18,.125]);k.face([-w*.52,2.28,z+2.9],[w*.52,2.28,z+2.9],[w*.52,2.72,z+.1],[-w*.52,2.72,z+.1],L.thatch,reed);k.face([w*.52,2.22,z+2.9],[-w*.52,2.22,z+2.9],[-w*.52,2.66,z+.1],[w*.52,2.66,z+.1],L.thatch,reed,.4);k.box(0,-.05,z+1.35,w,.12,2.8,L.boards,[.30,.24,.17])
- }}
-}
 function lodge(i:number):Made{
  const w=12+2*i,d=7,f=1.3,h=f+2.8,t:C=([[.055,.215,.205],[.44,.33,.10]] as C[])[i],trim:C=[.60,.57,.48],rust:C=[.27,.085,.050]
  return {w:w+4,d:d+5,h:h+3,build(k){
@@ -206,7 +180,90 @@ function lodge(i:number):Made{
   for(let j=0;j<7;j++)k.box(0,f-.2-.2*j-.1,D/2+.2+.28*j,1.8,.10,.32,L.boards,[.21,.14,.085]);for(let j=0;j<16;j++)k.tuft(-W/2+.6+(W-1.2)*j/15,f+1.0,D/2+.02,.26,j%2?[.55,.08,.30]:leaf,j*2.3,.9)
  }}
 }
-const kinds:Record<string,()=>Made[]>={chalets:()=>[chalet(0),chalet(1),chalet(2)],minka:()=>[minka(0),minka(1)],mas:()=>[mas(0),mas(1),mas(2)],hamlet:()=>[cottage(0),cottage(1),cottage(2)],croft:()=>[croft(0),croft(1)],farm:()=>[barn(0),farmhouse(),barn(1)],shore:()=>[cabana(0),cabana(1)],lodge:()=>[lodge(0),lodge(1)]}
+// Turned shapes: domes, turrets and mill towers.
+export function lathe(k:Kit,x:number,z:number,rows:readonly (readonly [number,number])[],n:number,l:number,t:C,from=0){
+ for(let j=1;j<rows.length;j++)for(let i=0;i<n;i++){const a=from+i/n*6.28319,b=from+(i+1)/n*6.28319,q=(r:number,y:number,w:number):P=>[x+r*Math.sin(w),y,z+r*Math.cos(w)],[r0,y0]=rows[j-1],[r1,y1]=rows[j];k.face(q(r0,y0,a),q(r0,y0,b),q(r1,y1,b),q(r1,y1,a),l,t,1,[i*6.28*r0/n,y0])}
+}
+const ogee=(k:Kit,x:number,z:number,y:number,r:number,h:number,t:C)=>{lathe(k,x,z,[[r*1.12,y],[r*1.12,y+.18],[r*.98,y+.25],[r*1.03,y+h*.22],[r*.92,y+h*.40],[r*.60,y+h*.58],[r*.28,y+h*.72],[r*.14,y+h*.86],[.05,y+h]],14,L.plain,t);k.box(x,y+h+.7,z,.07,1.5,.07,L.plain,[.34,.26,.10]);k.box(x+.35,y+h+1.05,z,.75,.42,.03,L.plain,[.46,.34,.12])}
+function ranch(i:number):Made{
+ const w=11.5+2*i,d=13,h=3.5,log:C=([[.250,.150,.082],[.170,.098,.056]] as C[])[i],tin:C=([[.055,.090,.075],[.150,.105,.075]] as C[])[i],rock:C=[.25,.235,.21]
+ return {w:w+5,d:d+7,h:h+5,build(k){
+  walls(k,w,d,-2.6,.9,L.stone,rock);walls(k,w,d,.9,h,L.siding,log);const pitch=38,top=roof(k,{w,d,y:h,pitch,eave:1.2,gable:1.9,thick:.20,l:L.shingle,t:tin,edge:[.12,.075,.045],ends:{l:L.siding,t:log}})
+  // A gable of glass between heavy posts.
+  const g:Pane={frame:[.10,.065,.04],bars:[1,2]};for(const u of [-.24,-.08,.08,.24]){pane(k,w,d,0,u*w,1.95,1.5,2.0,{...g,lit:.5});const e=(1-2*Math.abs(u))*w/2*Math.tan(pitch*R)-1.0;if(e>1)pane(k,w,d,0,u*w,h+.25+e/2,1.5,e,g)}
+  for(const s of [-1,1]){k.beam([s*w*.47,.5,d/2+1.75],[s*w*.47,h+.5,d/2+1.75],.32,L.boards,log);k.beam([s*(w/2+.9),h-.62,d/2+1.72],[0,top-.42,d/2+1.72],.26,L.boards,log,.34)}k.beam([-w*.5,h+.3,d/2+1.75],[w*.5,h+.3,d/2+1.75],.30,L.boards,log);k.beam([0,h+.3,d/2+1.75],[0,top-.5,d/2+1.75],.26,L.boards,log)
+  const z=d/2,o=3.6;k.box(0,.42,z+o/2,w+2.6,.16,o,L.boards,[.26,.17,.10]);for(let j=0;j<=6;j++)k.box(-w/2-1.1+(w+2.2)*j/6,-.8,z+o-.2,.24,2.4,.24,L.boards,log);for(const [a,b] of [[[-w/2-1.2,z+o-.1],[-1.4,z+o-.1]],[[1.4,z+o-.1],[w/2+1.2,z+o-.1]],[[-w/2-1.2,z+.1],[-w/2-1.2,z+o-.1]],[[w/2+1.2,z+.1],[w/2+1.2,z+o-.1]]] as [number,number][][]){for(const y of [.85,1.45])k.beam([a[0],y,a[1]],[b[0],y,b[1]],.10,L.boards,log);const n=Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])/.5);for(let j=0;j<=n;j++)k.box(a[0]+(b[0]-a[0])*j/n,.95,a[1]+(b[1]-a[1])*j/n,.07,1.0,.07,L.boards,log)}
+  steps(k,0,z+o+.2,.42,2.4);for(const s of [1,3])for(const u of [-.3,0,.3])pane(k,w,d,s,u*d,2.1,1.2,1.35,{frame:[.10,.065,.04],shut:i?[.05,.10,.08]:undefined});for(const u of [-.25,.25])pane(k,w,d,2,u*w,2.1,1.3,1.3,g)
+  k.box(-w/2-.55,(top-2.6)/2+.4,-d*.12,1.5,top+3.4,2.3,L.stone,rock);k.box(-w/2-.55,top+2.15,-d*.12,1.8,.2,2.6,L.stucco,[.22,.21,.19])
+  for(let j=0;j<14;j++)k.tuft(-w/2-.8+(w+1.6)*((j*.618)%1),.15,z+o+.7,.5,[[.36,.20,.46],leaf,[.62,.42,.08],leaf][j%4] as C,j*1.7+i,.9);for(let r=0;r<6;r++)for(let j=0;j<18;j++)k.beam([w/2+.12,.12+r*.21,-d*.38+j*.21],[w/2+.75,.12+r*.21,-d*.38+j*.21],.19,L.boards,j%3?[.30,.20,.12]:[.21,.135,.08])
+ }}
+}
+// Flint walls, brick dressings and pantiles.
+function flint(i:number):Made{
+ const w=12+3*i,d=6.2,h=i===2?4.9:3.3,t:C=[.235,.232,.222],brick:C=[.30,.115,.065],pan:C=([[.36,.135,.060],[.30,.115,.060],[.085,.080,.082]] as C[])[i],trim:C=([[.12,.22,.24],[.55,.53,.47],[.09,.16,.12]] as C[])[i]
+ return {w:w+1,d:d+3,h:h+4,build(k){
+  walls(k,w,d,-2.3,h,L.stone,t);walls(k,w+.06,d+.06,-.2,.45,L.plain,brick);const o={pitch:47,eave:.30,gable:.06,thick:.13,l:L.tile,t:pan,edge:brick},top=roof(k,{...o,w,d,y:h,turned:true,ends:{l:L.stone,t}})
+  for(const s of [0,1,2,3])for(const e of [-1,1]){const p=wall(w,d,s,e*(long(w,d,s)/2-.19),h/2,.02);k.box(...p,.42,h,.10,L.plain,brick,s*Math.PI/2)}for(const e of [-1,1])for(const s of [-1,1])k.beam([e*(w/2+.03),h-.1,s*d/2],[e*(w/2+.03),top-.12,0],.16,L.plain,brick,.34)
+  const g:Pane={frame:[.60,.58,.52],bars:[2,3]},dressed=(s:number,u:number,y:number,a:number,b:number,q=g)=>{for(const e of [-1,1]){const p=wall(w,d,s,u+e*(a/2+.13),y,.03);k.box(...p,.25,b+.35,.08,L.plain,brick,s*Math.PI/2)}const p=wall(w,d,s,u,y+b/2+.16,.03);k.box(...p,a+.55,.26,.09,L.plain,brick,s*Math.PI/2);pane(k,w,d,s,u,y,a,b,q)}
+  for(const u of [-.36,-.14,.16,.38]){dressed(0,u*w,1.55,1.05,1.15,{...g,box:u<0?rose:undefined});if(i===2)dressed(0,u*w,h-.75,1,1,g)}door(k,w,d,0,.02*w,-.02,1.0,2.05,trim,[.6,.58,.52]);for(const u of [-.32,0,.32])dressed(2,u*w,1.6,.95,1.05);for(const s of [1,3])dressed(s,0,h+.75,.8,.9)
+  if(i<2)for(const u of [-.24,.26]){const x=u*w,y=h+.75;k.box(x,y+.25,d/2-1.1,1.35,1.5,1.6,L.tile,pan);k.face([x-.5,y-.2,d/2-.28],[x+.5,y-.2,d/2-.28],[x+.5,y+.75,d/2-.28],[x-.5,y+.75,d/2-.28],L.glass,[.25,.6,0]);for(const j of [-1,0,1])k.box(x+j*.5,y+.28,d/2-.26,.07,1.0,.06,L.plain,[.6,.58,.52]);k.box(x,y+1.05,d/2-1.05,1.7,.12,1.95,L.tile,pan)}
+  for(const s of [-1,1])chimney(k,s*(w/2-.4),0,h+1.4,top+1.0,.7,1.0,L.plain,brick);for(let j=0;j<20;j++)k.tuft(-w/2+.4+(w-.8)*j/19,.2,d/2+.5+.1*Math.sin(j*2.7),.36,([[.20,.24,.52],leaf,[.60,.30,.40],[.30,.34,.22]] as C[])[j%4],j*2.9+i,.95)
+ }}
+}
+// A tower mill. Its sails turn, so they are kept apart.
+function mill():Made{return {w:12,d:12,h:20,rare:true,build(k){
+ const tar:C=[.050,.046,.044],white:C=[.66,.645,.60];lathe(k,0,0,[[5.0,-2.5],[4.7,.2],[3.0,13.2]],20,L.plain,tar);lathe(k,0,0,[[3.35,13.15],[3.35,13.5],[2.9,13.6]],20,L.boards,white);lathe(k,0,0,[[3.0,13.5],[3.05,14.2],[2.7,15.2],[1.9,16.1],[.9,16.8],[.3,17.4],[.05,17.9]],16,L.siding,white)
+ for(const [y,a] of [[2.6,.5],[5.6,-.4],[8.4,.6],[11,-.2],[5.6,2.4],[8.4,3.4]]){const r=4.7-1.7*y/13.2,x=r*Math.sin(a),z=r*Math.cos(a);k.box(x,y,z,1.05,1.5,.34,L.plain,white,a);k.box(x*1.045,y,z*1.045,.8,1.25,.12,L.plain,[.03,.035,.04],a);k.box(x*1.06,y,z*1.06,.06,1.25,.06,L.plain,white,a);k.box(x*1.06,y,z*1.06,.8,.06,.06,L.plain,white,a)}
+ k.box(0,1.1,4.72,1.5,2.5,.4,L.boards,[.10,.20,.22]);k.beam([0,14.6,2.2],[0,14.75,3.7],.42,L.boards,tar);k.beam([0,14.5,-2.6],[0,15.6,-5.4],.22,L.boards,white);for(let j=0;j<8;j++){const a=j/8*6.283;k.beam([0,15.7,-5.6],[1.5*Math.cos(a),15.7+1.5*Math.sin(a),-5.6],.10,L.boards,white,.5)}
+ const w=9,d=5.2;walls(k,w,d,-2,2.7,L.stone,[.235,.232,.222],[0,1,2,3],7.6,-1);roof(k,{w,d,y:2.7,pitch:46,eave:.3,gable:.05,thick:.13,l:L.tile,t:[.36,.135,.060],edge:[.30,.115,.065],turned:true,dx:7.6,dz:-1,ends:{l:L.stone,t:[.235,.232,.222]}});for(const u of [-.3,.05,.35])pane(k,w,d,0,u*w,1.45,1,1.1,{frame:[.6,.58,.52]},7.6,-1)
+}}}
+export function sails(){
+ const k=new Kit(),white:C=[.66,.645,.60];for(let j=0;j<4;j++){const a=j*Math.PI/2+.3,c=Math.cos(a),s=Math.sin(a),q=(u:number,v:number,z:number):P=>[u*c-v*s,u*s+v*c,z];k.beam(q(-.2,0,0),q(9.2,0,0),.24,L.boards,white,.20);for(let i=0;i<=17;i++)k.beam(q(1.9+i*.43,-.35,.02),q(1.9+i*.43,1.75,.16),.055,L.plain,white);for(const v of [.62,1.2,1.75])k.beam(q(1.9,v,.05+v*.07),q(9.2,v,.05+v*.07),.06,L.plain,white);k.face(q(1.9,.05,.0),q(9.2,.05,.0),q(9.2,1.72,.13),q(1.9,1.72,.13),L.slats,white);k.face(q(9.2,.05,-.02),q(1.9,.05,-.02),q(1.9,1.72,.11),q(9.2,1.72,.11),L.slats,white,.8)}k.box(0,0,.1,.9,.9,.7,L.plain,[.12,.10,.09]);return k.geometry()
+}
+// White walls, blue shutters and a deep verandah under round tiles.
+function fazenda(i:number):Made{
+ const w=17+3*i,d=9,h=3.9,t:C=([[.66,.64,.58],[.60,.46,.22]] as C[])[i],blue:C=([[.045,.13,.30],[.055,.20,.13]] as C[])[i],tile:C=[.36,.150,.070]
+ return {w:w+6,d:d+8,h:h+3.5,build(k){
+  walls(k,w,d,-2.4,.8,L.stone,[.22,.20,.175]);walls(k,w,d,.8,h,L.stucco,t);for(const s of [0,1,2,3])for(const e of [-1,1]){const p=wall(w,d,s,e*(long(w,d,s)/2-.17),(h+.8)/2,.02);k.box(...p,.36,h-.8,.10,L.plain,blue,s*Math.PI/2)}
+  roof(k,{w:w+5.4,d:d+5.4,y:h-.62,pitch:23,eave:.5,gable:.5,thick:.16,l:L.tile,t:tile,edge:[.28,.13,.07],turned:true,ends:{l:L.stucco,t}});k.box(0,.62,0,w+5.2,.36,d+5.2,L.stone,[.27,.19,.14])
+  for(const [a,b,c,e] of [[-1,1,1,1],[1,1,1,-1],[1,-1,-1,-1],[-1,-1,-1,1]]){const A:P=[a*(w/2+2.5),.8,b*(d/2+2.5)],B:P=[c*(w/2+2.5),.8,e*(d/2+2.5)],n=Math.round(Math.hypot(B[0]-A[0],B[2]-A[2])/3);for(let j=0;j<n;j++){const s=j/n,x=A[0]+(B[0]-A[0])*s,z=A[2]+(B[2]-A[2])*s;k.box(x,1.05,z,.44,.5,.44,L.stucco,t);k.box(x,(h+.8)/2,z,.24,h-.8,.24,L.boards,blue);for(const q of [-1,1])k.beam([x,h-.7,z],[x+(Math.abs(B[0]-A[0])>1?q*.6:0),h-.15,z+(Math.abs(B[2]-A[2])>1?q*.6:0)],.12,L.boards,blue)}k.beam([A[0],h-.06,A[2]],[B[0],h-.06,B[2]],.22,L.boards,blue)}
+  const g:Pane={shut:blue,frame:[.62,.60,.54],surround:blue,bars:[2,4]};for(const u of [-.40,-.24,-.09,.09,.24,.40])if(Math.abs(u)>.1)pane(k,w,d,0,u*w,2.2,1.05,1.9,g);door(k,w,d,0,0,.8,1.6,2.6,blue,[.6,.58,.52]);for(const u of [-.36,-.12,.12,.36])pane(k,w,d,2,u*w,2.2,1.05,1.7,g);for(const s of [1,3])for(const u of [-.25,.25])pane(k,w,d,s,u*d,2.2,1.05,1.8,g);steps(k,0,d/2+2.9,.72,2.6)
+  for(let j=0;j<9;j++){const x=-w/2-1.4+(w+2.8)*j/8;if(Math.abs(x)>1.5){k.tuft(x,h-1.15,d/2+2.45,.36,j%2?[.62,.06,.34]:leaf,j*2.3,.9);k.beam([x,h-1.0,d/2+2.45],[x,h-.2,d/2+2.45],.02,L.plain,[.1,.1,.1])}}for(let j=0;j<26;j++)k.tuft(-w/2-2.4+(w+4.8)*j/25+(Math.abs(j-12.5)<2.2?(j<13?-1.5:1.5):0),.25,d/2+3.3,.55,[[.62,.06,.34],leaf,[.62,.30,.05],leaf][j%4] as C,j*1.7,.95)
+ }}
+}
+// The old house beyond the lake: pale limestone, tall windows, towers with lead cupolas, chimneys like columns.
+function mansion():Made{return {w:80,d:52,h:32,rare:true,build(k){
+ const w=74,d=46,h=15.5,stone:C=[.50,.42,.295],pale:C=[.56,.485,.35],lead:C=[.165,.185,.190],g:Pane={frame:pale,bars:[3,4]};
+ const front=(W:number,D:number,s:number,u:number,ys:readonly (readonly [number,number])[],a:number,dx=0,dz=0)=>{for(const [y,b] of ys)pane(k,W,D,s,u,y,a,b,g,dx,dz)},storeys=[[2.6,3.3],[7.4,3.6],[12.1,3.0]] as const
+ walls(k,w,d,-4,h,L.stucco,stone);k.face([-w/2,h,d/2],[w/2,h,d/2],[w/2,h,-d/2],[-w/2,h,-d/2],L.plain,lead);for(const [y,b,o] of [[4.9,.34,.24],[9.8,.34,.24],[14.4,.42,.42],[h+1.15,.20,.26]])for(const s of [0,1,2,3]){const p=wall(w,d,s,0,y,o/2);k.box(...p,long(w,d,s)+o*2,b,o,L.stucco,pale,s*Math.PI/2)}
+ for(const s of [0,1,2,3]){const e=long(w,d,s),n=Math.round(e/.62);for(let j=0;j<n;j++){const p=wall(w,d,s,-e/2+e*(j+.5)/n,h+.6,-.1);k.box(...p,.24,1.0,.22,L.stucco,pale,s*Math.PI/2)}const m=Math.round(e/5.6);for(let j=0;j<m;j++){const u=-e/2+e*(j+.5)/m;if(s===0&&Math.abs(u)<6)continue;front(w,d,s,u,storeys,2.7)}}
+ const tower=(x:number,z:number,W:number,H:number)=>{walls(k,W,W,-4,H,L.stucco,stone,[0,1,2,3],x,z);for(const y of [4.9,9.8,14.4,H-.3])for(const s of [0,1,2,3]){const p=wall(W,W,s,0,y,.14);k.box(p[0]+x,p[1],p[2]+z,W+.5,.36,.28,L.stucco,pale,s*Math.PI/2)}for(const s of [0,1,2,3]){front(W,W,s,0,[...storeys,...(H>19?[[17.2,2.4]] as const:[])],W*.42,x,z)}
+  for(const a of [-1,1])for(const b of [-1,1])k.beam([x+a*W*.46,H,z+b*W*.46],[x+a*W*.46,H+2.2,z+b*W*.46],.42,L.stucco,pale);ogee(k,x,z,H+.1,W*.44,W*.92,lead)}
+ for(const a of [-1,1])for(const b of [-1,1])tower(a*(w/2-1),b*(d/2-1),8.4,20.5);
+ // The gatehouse in the middle of the front, with four turrets.
+ {const W=13,D=5,H=20,z=d/2+1.4;walls(k,W,D,-4,H,L.stucco,stone,[0,1,3],0,z);front(W,D,0,-3.4,[[7.4,3.4],[12.1,3.2],[16.8,2.6]],2.3,0,z);front(W,D,0,3.4,[[7.4,3.4],[12.1,3.2],[16.8,2.6]],2.3,0,z);front(W,D,0,0,[[7.6,3.8],[12.2,3.4],[16.9,2.8]],2.9,0,z);k.box(0,2.1,z+D/2+.05,3.2,4.4,.3,L.boards,[.10,.065,.04]);for(const s of [-1,1])k.beam([s*2.2,0,z+D/2+.3],[s*2.2,4.9,z+D/2+.3],.6,L.stucco,pale);k.box(0,5.0,z+D/2+.35,5.6,.5,.9,L.stucco,pale);for(const y of [9.8,14.4,H-.3])k.box(0,y,z+D/2+.12,W+.5,.36,.3,L.stucco,pale);for(const s of [-1,1])for(const e of [0,1]){lathe(k,s*(W/2-.2),z+D/2-.2-e*(D-.4),[[1.35,-4],[1.35,H+2.6]],12,L.stucco,stone);ogee(k,s*(W/2-.2),z+D/2-.2-e*(D-.4),H+2.6,1.3,3.6,lead)}}
+ // Pairs of columns for chimneys, and the clock spire over the court.
+ for(let j=0;j<9;j++)for(const b of [-1,1]){const x=-w/2+7+(w-14)*j/8,z=b*(d/2-7-2.5*(j%2));for(const o of [-.75,.75]){lathe(k,x+o,z,[[.62,h-.5],[.62,h+.5],[.44,h+.7],[.40,h+5.4],[.60,h+5.6],[.60,h+6]],10,L.stucco,stone)}k.box(x,h+6.15,z,2.9,.35,1.3,L.stucco,pale)}
+ walls(k,6,6,h-1,h+7,L.stucco,stone);lathe(k,0,0,[[3.3,h+7],[3.3,h+7.5],[2.5,h+7.7],[.12,h+18]],4,L.stucco,pale,Math.PI/4);k.box(0,h+19,0,.12,2,.12,L.plain,[.46,.34,.12]);const p=wall(6,6,0,0,h+4.6,.06);k.box(...p,2.5,2.5,.1,L.plain,[.05,.09,.20])
+ for(let j=0;j<40;j++)if(Math.abs(j-19.5)>4)k.box(-w/2+(w)*j/39,.35,d/2+7.5,1.7,1.5,1.2,L.bloom,[.045,.095,.028])
+}}}
+// A white castle: harled walls, crow-stepped gables and pointed turrets.
+function castle():Made{return {w:66,d:26,h:28,rare:true,build(k){
+ const t:C=[.655,.645,.605],slate:C=[.075,.080,.088],edge:C=[.50,.49,.46],g:Pane={frame:[.60,.59,.55],bars:[2,4]}
+ const range=(x:number,z:number,w:number,d:number,h:number,pitch:number,turned:boolean,n:number,floors:number)=>{
+  walls(k,w,d,-3.5,h,L.stucco,t,[0,1,2,3],x,z);const top=roof(k,{w,d,y:h,pitch,eave:.18,gable:-.25,thick:.12,l:L.shingle,t:slate,edge:slate,turned,dx:x,dz:z,ends:{l:L.stucco,t}})
+  // Steps up both gables.
+  const span=turned?d:w,run=turned?w:d,rise=span/2*Math.tan(pitch*R),m=Math.max(4,Math.round(span/1.5));for(const e of [-1,1])for(let j=0;j<=m;j++){const u=-span/2+span*j/m,y=h+rise*(1-2*Math.abs(u)/span)+.25,b=span/m+.04;if(turned)k.box(x+e*(run/2-.05),y-.45,z+u,.62,1.5,b,L.stucco,t);else k.box(x+u,y-.45,z+e*(run/2-.05),b,1.5,.62,L.stucco,t)}
+  for(const s of [0,1,2,3]){const e=long(w,d,s),c=s%2?Math.max(1,Math.round(d/4.6)):n;for(let j=0;j<c;j++)for(let f=0;f<floors;f++)pane(k,w,d,s,-e/2+e*(j+.5)/c,2+f*(h-2.2)/Math.max(1,floors-.35),1.15,f===floors-1?1.4:1.95,g,x,z)}
+  for(const e of [-.42,.42])if(turned)chimney(k,x+e*w,z,h+rise*.55,top+1.5,1.7,1.0,L.stucco,t);return top}
+ const turret=(x:number,z:number,y0:number,y1:number,r:number)=>{lathe(k,x,z,[[.25,y0-2.4],[r*.72,y0-1.0],[r,y0],[r,y1],[r+.16,y1+.05]],14,L.stucco,t);lathe(k,x,z,[[r+.24,y1],[.05,y1+r*2.7]],14,L.shingle,slate);k.box(x,y1+r*2.7+.4,z,.06,1,.06,L.plain,[.35,.27,.1])}
+ range(-6,0,40,11,11.5,44,true,9,3);range(-28,1.5,12,9.5,8.5,42,true,3,2);range(24.5,1,18,10,9,42,true,4,2)
+ // The great tower with battlements, a cap house and corner turrets.
+ {const x=9,z=2.6,W=12.5,H=20;walls(k,W,W,-3.5,H,L.stucco,t,[0,1,2,3],x,z);for(const s of [0,1,2,3]){for(let j=0;j<9;j++){const p=wall(W+.6,W+.6,s,-W/2+W*(j+.5)/9,H+1.15,-.2);k.box(p[0]+x,p[1],p[2]+z,.8,.9,.4,L.stucco,t,s*Math.PI/2)}const p=wall(W+.6,W+.6,s,0,H+.3,-.2);k.box(p[0]+x,p[1],p[2]+z,W+.6,.9,.4,L.stucco,t,s*Math.PI/2);for(let f=0;f<5;f++)for(const u of [-.26,.26])pane(k,W,W,s,u*W,2.2+f*3.9,1.15,1.9,g,x,z)}k.face([x-W/2,H,z+W/2],[x+W/2,H,z+W/2],[x+W/2,H,z-W/2],[x-W/2,H,z-W/2],L.plain,slate);range(x,z,8,6.4,H+2.6,46,true,2,1);for(const a of [-1,1])for(const b of [-1,1])turret(x+a*W/2,z+b*W/2,H-2.6,H+2.2,1.35)}
+ {const x=-14,z=4.6;range(x,z,7.6,7,16,48,false,2,4);for(const a of [-1,1])turret(x+a*3.8,z+3.5,13.6,17.2,1.05);k.box(x,1.5,z+3.6,2,3.1,.2,L.boards,[.10,.065,.04]);k.box(x,3.4,z+3.65,2.8,.5,.4,L.stucco,edge)}
+ for(const [x,z] of [[-34,6.1],[-22,6.1],[33.4,6]])turret(x,z,6.4,9.8,1.0);k.beam([9,25.5,2.6],[9,35,2.6],.14,L.plain,[.6,.6,.58]);k.face([9.1,32.4,2.6],[12.6,32.2,2.7],[12.6,34.5,2.7],[9.1,34.8,2.6],L.plain,[.05,.14,.38]);k.face([12.6,32.2,2.7],[9.1,32.4,2.6],[9.1,34.8,2.6],[12.6,34.5,2.7],L.plain,[.05,.14,.38])
+}}}
+const kinds:Record<string,()=>Made[]>={ranch:()=>[ranch(0),ranch(1),barn(1)],minka:()=>[minka(0),minka(1)],mas:()=>[mas(0),mas(1),mas(2)],hamlet:()=>[cottage(0),cottage(1),cottage(2),mansion()],croft:()=>[croft(0),croft(1),castle()],farm:()=>[barn(0),farmhouse(),barn(1)],shore:()=>[flint(0),flint(1),flint(2),mill()],fazenda:()=>[fazenda(0),fazenda(1),lodge(0)]}
 const book=new Map<string,Made[]>()
 export const housesOf=(village:string)=>{let m=book.get(village);if(!m&&kinds[village])book.set(village,m=kinds[village]());return m??[]}
 export type Stand={kind:number,x:number,y:number,z:number,turn:number,size:number,tone:number,far:boolean}
@@ -214,7 +271,7 @@ export type Stand={kind:number,x:number,y:number,z:number,turn:number,size:numbe
 // Scans at their true size, tinted to the colour of the region.
 const metres=[2,2,1.8,2,1.7,1.8,1.5,.95,2.5,3,1.5,1.6]
 export function houseMaterial(warm:number){
- const [pic,rel]=sheets!,m=new T.MeshStandardMaterial({roughness:.88,vertexColors:true})
+ const [pic,rel]=sheets!,m=new T.MeshStandardMaterial({roughness:.88,vertexColors:true,side:T.DoubleSide})
  m.onBeforeCompile=s=>{
   Object.assign(s.uniforms,{sheet:{value:pic},slopes:{value:rel}})
   s.vertexShader='attribute vec3 matter;varying vec3 mat_,at3,wide3;varying float own;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n{vec4 w=vec4(transformed,1.);vec3 n=normal;own=0.;\n#ifdef USE_INSTANCING\nw=instanceMatrix*w;n=mat3(instanceMatrix)*n;own=fract(instanceMatrix[3].x*.37+instanceMatrix[3].z*.71);\n#endif\nmat_=matter;at3=vec3(position.x,position.y,position.z);wide3=mat3(modelMatrix)*n;}')
@@ -242,8 +299,11 @@ export function houseMaterial(warm:number){
     vec2 g=abs(fract(u*vec2(4.,6.))-.5);float bar=max(smoothstep(.44,.47,g.x),smoothstep(.45,.475,g.y));bar=max(bar,step(.47,abs(u.x-.5)));bar=max(bar,step(u.y,.26)*.9);
     diffuseColor.rgb=mix(tint*(.92+.14*noise(u*17.)),vec3(.075,.045,.026),bar);glow_=(1.-bar)*${(warm*.8).toFixed(2)}*.45;
    }else if(l==14){
-    float a=noise(at3.xz*23.+at3.y*19.)*.6+noise(at3.xy*51.+at3.z*37.)*.4;vec3 green=vec3(.055,.11,.026)*(.5+1.1*a);bool leafy=tint.g>tint.r*1.2;
-    diffuseColor.rgb=leafy?tint*(.35+1.45*a):mix(green,tint*(.65+.75*a),smoothstep(.36,.52,noise(at3.xy*17.+at3.z*13.)));bump_=vec3((pn(at3.xy*29.+at3.z*21.).yz)*.35,1.);
+    // Leaves and petals: small cells with gaps between, darker within.
+    vec3 c3=at3*vec3(21.,24.,21.)+own*7.;vec2 g=vec2(c3.x+c3.z*.7,c3.y+c3.z*.45);g+=.8*vec2(noise(g*.9),noise(g*.9+5.));vec2 id=floor(g),fr=fract(g)-.5;float r1=h2(id),r2=h2(id+31.),leafy=length(fr*vec2(1.,.75+.6*r1)+.22*(vec2(r1,r2)-.5));
+    if(leafy>.46+.10*r2&&d<45.)discard;bool plant=tint.g>tint.r*1.2;vec3 green=vec3(.060,.125,.028)*(.55+.9*r1);
+    vec3 petal=tint*(.72+.62*r2);petal=mix(petal,petal*1.35,smoothstep(.22,.0,leafy));diffuseColor.rgb=plant?tint*(.55+1.15*r1):mix(green,petal,step(.40,r2));diffuseColor.rgb*=.55+.75*smoothstep(.5,.05,leafy);
+    bump_=vec3(fr*1.3,1.);crev_=.45+.55*smoothstep(.45,.1,leafy);
    }else{diffuseColor.rgb=tint*(.86+.20*noise(u*3.7+own*3.)+.06*noise(u*31.));gloss_=.62;}
   }`)
    .replace('#include <roughnessmap_fragment>','float roughnessFactor=gloss_;')

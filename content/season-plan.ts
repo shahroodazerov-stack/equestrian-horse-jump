@@ -9,7 +9,7 @@ export type Place={id:string,city:string,name:string,flag:string,lat:number,lon:
 const first:[string,string,number,number][]=[
  ['athens','GRE',37.892,23.941],['aachen','GER',50.793,6.096],['calgary','CAN',50.891,-114.099],['dublin','IRL',53.326,-6.229],['rome','ITA',41.914,12.486],
  ['paris','FRA',48.866,2.312],['monaco','MON',43.735,7.42],['doha','QAT',25.318,51.434],['geneva','SUI',46.234,6.118],['london','GBR',51.487,-.158]]
-export const codes:Record<string,string>={gb:'GBR',fr:'FRA',de:'GER',se:'SWE',ch:'SUI',nl:'NED',us:'USA',mx:'MEX',br:'BRA',cn:'CHN',jp:'JPN',au:'AUS',sa:'KSA',pt:'POR',es:'ESP',it:'ITA',cr:'CRC'}
+export const codes:Record<string,string>={gb:'GBR',fr:'FRA',de:'GER',se:'SWE',ch:'SUI',nl:'NED',us:'USA',mx:'MEX',br:'BRA',cn:'CHN',jp:'JPN',au:'AUS',sa:'KSA',pt:'POR',es:'ESP',it:'ITA'}
 const afield:Record<string,[number,number]>={alps:[48.2,-114.31],jungle:[-22.86,-43.4],shore:[52.94,.73],autumn:[52.64,-.45],blossom:[36.35,138.6],lavender:[41.75,12.77],heather:[56.77,-3.85],bluegrass:[38.05,-84.5]}
 export const places:Record<string,Place>={}
 first.forEach(([id,flag,lat,lon],site)=>{const s=stops[site];places[id]={id,city:s.city,name:s.name,flag,lat,lon,site,sand:s.sand,indoor:s.scene==='hall'||s.scene==='glass'}})
