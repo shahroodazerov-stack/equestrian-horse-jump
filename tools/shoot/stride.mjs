@@ -7,6 +7,7 @@
 // VIEW=hocks follows low behind the hind feet.
 // AT=-.1,0,.3 takes these seconds, from the take-off on in a jump, from the first
 // foot on otherwise. FORM=deep, long, tired or over draws a jump that went wrong.
+// STYLE=0 to 5 moves this horse as one of the six moves, see web/horse/style-table.ts.
 // KEEP=dir leaves the single pictures there.
 // N=12 pictures, SIDE=left looks from the other side, W and H size of one picture,
 // LENS=metres,height,field of view, BASE as in shoot.mjs, LOW=1 the lightest picture. Every picture takes three
@@ -20,6 +21,7 @@ import {Run} from '../../web/run.ts'
 import {empty} from '../../web/sim.ts'
 import {schooling} from '../../content/courses.ts'
 import {trails} from '../../content/country.ts'
+import {styles} from '../../web/horse/style-table.ts'
 
 const [out='stride.png',what='canter']=process.argv.slice(2),n=Number(process.env.N||12),W=Number(process.env.W||480),H=Number(process.env.H||360),film=process.env.FILM==='1'
 const [far,high,fov]=(process.env.LENS||(what==='jump'?'9,1.35,27':'8.5,1.2,21.5')).split(',').map(Number),side=process.env.SIDE==='left'?-1:1
@@ -59,7 +61,7 @@ const step=film?4:length/n,count=film?Math.round(length*(what==='jump'?1:2)/step
 const given=process.env.AT?.split(',').map(t=>Math.round(from+(what==='jump'?20:0)+120*t))
 const ticks=given??Array.from({length:count},(_,i)=>Math.round(from+i*step))
 // The pair keeps how a jump went and how its horse moves in userData.way of its root.
-const set={...(process.env.FORM?{form:{deep:0,long:0,tired:0,over:0,[process.env.FORM]:1}}:{}),...(process.env.STYLE?{style:process.env.STYLE}:{})}
+const set={...(process.env.FORM?{form:{deep:0,long:0,tired:0,over:0,[process.env.FORM]:1}}:{}),...(process.env.STYLE?{manner:styles[Number(process.env.STYLE)]}:{})}
 const first=process.env.FORM||process.env.STYLE?[`first@${site}:${ticks[0]}:0`]:[],ask=first.length?{ASK:`(()=>{let n=0;view.scene.traverse(o=>{if(o.userData.way){Object.assign(o.userData.way,${JSON.stringify(set)});n++}});return n})()`}:{}
 execFileSync('node',['tools/shoot/shoot.mjs',dir,...first,...ticks.map((t,i)=>`${String(i).padStart(3,'0')}@${site}:${t}:0:eye=${eye},.001`)],
  {stdio:['ignore','ignore','inherit'],env:{...process.env,...ask,W:String(W),H:String(H),FRAMES:'1'}})

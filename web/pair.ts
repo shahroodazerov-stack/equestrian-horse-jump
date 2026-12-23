@@ -28,8 +28,9 @@ import {quarters} from './pelvis'
 import {gaits,trunkWave} from './horse/gait-trunk'
 import {curl,folding,swingLift} from './horse/gait-limb'
 import {pushing,rearWave} from './horse/gait-rear'
+import {styles,plain,type Style} from './horse/style-table'
 import {supple} from './horse/rig-bend'
-import {approachShape,good,hoofForm,jumpClock,jumpShape,plain,pushFor,type Form,type Manner} from './horse/jump-form'
+import {approachShape,good,hoofForm,jumpClock,jumpShape,pushFor,type Form} from './horse/jump-form'
 import {approach} from './stride'
 import {plume} from './tail'
 import {balance,bendJoint,reach,turnAids} from './equitation'
@@ -147,9 +148,10 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  const ironHeight=ironsFor(legLength,build.hip,mode)
  const limbs=sx.map(()=>({thigh:group(rider),shin:group(rider),shoe:group(rider),arm:group(rider),sleeve:group(rider),hand:group(rider),
   wrist:V(),leather:loft(rider,bridleLeather(leather),[[0,.0135,.0032],[1,.0135,.0032]])}))
- // How this jump went and how this horse jumps. Whoever listens to the ride sets them,
- // see formOf in jump-form.ts. Left alone it is a good jump of a plain horse.
- const way:{form:Readonly<Form>,manner:Readonly<Manner>}={form:good,manner:plain}
+ // How this jump went and how this horse moves. Whoever listens to the ride sets the
+ // first, see formOf in jump-form.ts, and whoever knows the horse the second, see
+ // styleOf in horse/style-table.ts. Left alone it is a good jump of one of the six.
+ const way:{form:Readonly<Form>,manner:Readonly<Style>}={form:good,manner:styles[mount]??plain}
  root.userData.way=way
  function pose(s:Float32Array,clock=s[0]/120,salute=0,touchdown=Infinity,earlierSeat=false,prepared=1,turn=s[32],look={head:0,eye:0},revision=currentRevision,shoes?:number[]){
   const t=clock,phase=s[7]*2*pi,breath=breathing(t,s[7],s[4]),air=s[19]>=0,k=s[35],speed=s[4],g=s[6],active=clip(speed*.57),col=s[13]
@@ -347,6 +349,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const leadWave=Math.sin(phase-1.36)*(s[8]||1)*crossing
   // Quarters, ribs and shoulders each have their own way across (gait-rear.ts).
   const aft=rearWave(phase,s[8],stride,loadBlend,air?astride*(1-ease(clip(arc/.155))):astride)
+  for(const part of ['roll','yaw','tip','bend','swing','sway','ribs'] as const)aft[part]*=way.manner.back
   const shift=aft.sway+loadBlend*.016*runWeight*leadWave
   const {roll:incline,matrix,bend,neckYaw,shoulder:shoulderRoll}=balance(speed,turn,crossfall,k,col)
   // At landing the trailing corners continue upward for a few ticks.
@@ -384,10 +387,13 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const offset=carriageOffset(dress?0:mount,phase,active,stride.walk,stride.canter*(1-.41*gallop),bend,arc,resume,stride.trot)
   const baseAngle=mix(baseNod,-.016-.091*gallop,carriage)+wave.neck
   const pollLift=xc?0:turnLift(bend,beat,gallop,col,carriage,mount)
-  const nod=baseAngle+offset.nod+pollLift
+  // Its own way of going, as far as it has the freedom. In a dressage frame and over a
+  // fence every neck does the same.
+  const own=dress?0:active*(air?1-ease(clip(arc/.232)):ease(clip(resume/.42))),{neck:proud,poll:nose,nod:swinging}=way.manner
+  const nod=baseAngle+offset.nod+pollLift+own*(proud+(swinging-1)*wave.neck)
   // Keep a soft jaw as the base of the neck pivots. Let the bit
   // travel with the crest instead of swinging out on the up beat.
-  const jaw=mix(baseNod*.31,-.276+.193*gallop+.79*(.016+.091*gallop),carriage)+wave.face+offset.jaw-.68*pollLift
+  const jaw=mix(baseNod*.31,-.276+.193*gallop+.79*(.016+.091*gallop),carriage)+wave.face+offset.jaw-.68*pollLift+own*(nose-.76*proud)
   const yaw=neckYaw+offset.yaw+loadBlend*(walk*.036*sin(phase+.32)+.013*runWeight*leadWave)
   const turnNeck=new T.Matrix4().makeRotationY(yaw)
   turnNeck.setPosition(.51*(1-cos(yaw)),0,.51*sin(yaw))
@@ -431,13 +437,14 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const pollAngle=Math.atan2(headM.elements[1],headM.elements[0])
   for(let j=0;j<2;j++){
    const {pitch,outward,swivel}=pinna(focus,sx[j])
-   ears[j].set(outward-.158*sx[j],swivel+.12*sx[j],pitch+.327)
+   ears[j].set(outward-.158*sx[j],swivel+.12*sx[j],pitch+.327-(1-focus.focus)*way.manner.ears*(way.manner.ears>0?.16:.30))
   }
   const flare=clip(.15+.116*breath+.356*active+.238*active*breath+.12*k)
   const limbsNow:T.Matrix4[][]=[],shoulders:T.Vector3[]=[]
   const open=xc?Number(g===4):ease(clip((speed-7.1)/.76))
   const duty=g===1?.63:g===2?.404:.295-.075*open
-  const carryFore=foreCarry(s),knees=swingLift(stride,s[36],stay,air)
+  const carryFore=foreCarry(s),knees=swingLift(stride,s[36],stay,air,way.manner.knee),hocks=swingLift(stride,s[36],stay,air,way.manner.hock,0)
+  const thrown=air?0:way.manner.reach*stay*(stride.trot+stride.canter)*(1-ease(clip((s[36]-.5)/.4)))
   const fall=revision>=20?arrivalSpeed(s[43],s[42],incoming,xc?localHeight:undefined):0
   for(let i=0;i<4;i++){
    const fore=!!(i%2),side=i<2?-1:1,z=.167*side,l=48+i*4,toe=V(s[l],s[l+1],s[l+2]);let flex=s[l+3]*(air?1:curl(stride,fore)),carry=0
@@ -445,7 +452,11 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
     toe.x+=carryFore
     const high=Math.max(0,xc?toe.y+s[33]-localHeight(toe.x,toe.z):toe.y)
     const more=knees*folding(toe.x)
-    toe.y+=more*high;flex*=1+.4*more;carry=more/.6*ease(clip(high/.2))
+    toe.y+=more*high;flex*=1+.4*more;carry=clip(more/.6)*ease(clip(high/.2))
+    toe.x+=thrown*ease(clip((toe.x-.62)/.36))*ease(clip(high/.12))
+   }else if(hocks){
+    const high=Math.max(0,xc?toe.y+s[33]-localHeight(toe.x,toe.z):toe.y)
+    toe.y+=hocks*high;flex*=1+.4*hocks
    }
    // The toe stays where it is judged. With less curl the fetlock comes up over it, and
    // the forearm with it, to the horizontal.
