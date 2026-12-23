@@ -16,7 +16,7 @@ type P3=[number,number,number]
 // Skin from fair to deep. Each photographed face already has a tone of its
 // own, so a choice is applied as the ratio between the two.
 const flesh:P3[]=[[.70,.49,.40],[.62,.41,.31],[.53,.325,.225],[.42,.240,.155],[.30,.160,.098],[.190,.098,.060],[.105,.056,.037]],native=[2,5,1]
-export const hairs:Record<string,[number,number]>={black:[0x0d0a09,0x181210],dark:[0x1b110c,0x33211a],brown:[0x2b1c14,0x4b3325],chestnut:[0x402a1e,0x6b4a34],auburn:[0x52291a,0x854a30],blonde:[0x8a6438,0xc9a268],ash:[0x6d5a44,0xa08a6c],grey:[0x5f5c59,0x97938e],white:[0xa9a49c,0xd8d3ca]}
+export const hairs:Record<string,[number,number]>={black:[0x0d0a09,0x181210],dark:[0x1b110c,0x33211a],brown:[0x2b1c14,0x4b3325],chestnut:[0x402a1e,0x6b4a34],auburn:[0x52291a,0x854a30],blonde:[0x7f6648,0xcdb189],ash:[0x6d5a44,0xa08a6c],grey:[0x5f5c59,0x97938e],white:[0xa9a49c,0xd8d3ca]}
 
 export type Build={fold:number,nod:number,pitch:number,hip:number,thigh:number,shin:number,upper:number,fore:number,globe:number,face:P3,neck:P3,skull:P3}&Record<`${'shoulder'|'elbow'|'wrist'|'hip_'|'knee'|'ankle'|'grip'|'eye'|'eye_'}${'L'|'R'}`,P3>
 type Asset={fit:Build,bones:string[],parts:Map<string,{geometry:T.BufferGeometry,base:number}>,skin:T.Texture,lash:T.Texture}
@@ -273,7 +273,7 @@ function supple(glove:T.Color,strap:T.Color){
 }
 function shell(tone:T.Color,panel:T.Color,cover:boolean,finish:string){
  const shiny=finish==='gloss',nap=finish==='velvet'
- const m=new T.MeshPhysicalMaterial({color:0xffffff,roughness:cover?.5:shiny?.34:nap?.92:.62,clearcoat:cover?0:shiny?.9:nap?.001:.10,clearcoatRoughness:shiny?.05:.4,sheen:cover?.5:nap?.9:.25,sheenRoughness:.45,sheenColor:tone.clone().lerp(new T.Color(1,1,1),.3),side:T.DoubleSide})
+ const m=new T.MeshPhysicalMaterial({color:0xffffff,roughness:cover?.5:shiny?.34:nap?.92:.62,clearcoat:cover?0:shiny?.9:nap?.001:.10,clearcoatRoughness:shiny?.11:.4,sheen:cover?.5:nap?.9:.25,sheenRoughness:.45,sheenColor:tone.clone().lerp(new T.Color(1,1,1),.3),side:T.DoubleSide})
  return onBody(dress(m,'helmet-'+cover,{tone0:{value:tone},tone1:{value:panel},gems:{value:finish==='crystal'?1:0},grainy:{value:shiny?.15:1}},'uniform vec3 tone0,tone1;uniform float gems,grainy;float relief_,mid,rim,gem_;vec2 cut_;',`
   // A raised centre panel with a fine metallic piping along each side.
   float past=abs(body.z)-trim.r*.05,up_=smoothstep(.017,.023,at.y)*(1.-trim.a)*${cover?'0.':'1.'},pw=max(fwidth(past),1e-5);
@@ -281,7 +281,7 @@ function shell(tone:T.Color,panel:T.Color,cover:boolean,finish:string){
   diffuseColor.rgb=mix(tone0,tone1,mid)*(1.+grainy*(.32*fine-.16));
   // Small cut stones set close together in the centre panel.
   gem_=0.;cut_=vec2(0.);
-  if(gems>.5){vec2 g_=vec2(body.z,atan(body.x+.02,body.y-.02)*.13)/.0034;g_.x+=.5*mod(floor(g_.y),2.);vec2 f_=fract(g_)-.5;float r_=length(f_),far_=exp(-length(fwidth(g_))*1.6);gem_=mid*smoothstep(.46,.38,r_);float h_=hh(vec3(floor(g_),3.)),a_=floor((atan(f_.y,f_.x)+h_*6.)*1.2732)/1.2732;cut_=(vec2(cos(a_),sin(a_))*.75*step(.2,r_)+(vec2(h_,fract(h_*17.))-.5)*.35)*gem_*far_;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.36,.37,.40)*(.35+.9*h_),gem_);}
+  if(gems>.5){vec2 g_=vec2(body.z,atan(body.x+.02,body.y-.02)*.13)/.0050;g_.x+=.5*mod(floor(g_.y),2.);vec2 f_=fract(g_)-.5;float r_=length(f_),far_=exp(-length(fwidth(g_))*1.6);gem_=mid*smoothstep(.46,.38,r_);float h_=hh(vec3(floor(g_),3.)),a_=floor((atan(f_.y,f_.x)+h_*6.)*1.2732)/1.2732;cut_=(vec2(cos(a_),sin(a_))*.75*step(.2,r_)+(vec2(h_,fract(h_*17.))-.5)*.35)*gem_*far_;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.36,.37,.40)*(.35+.9*h_),gem_);}
   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.30,.30,.31),rim*.9);
   relief_=.00005*grainy*fine*exp(-length(fwidth(body))*1600.)+(.0011*smoothstep(.0004,-.0014,past)+.0009*rim)*up_*exp(-pw*900.);
  `,'roughnessFactor=mix(roughnessFactor,.26,rim);roughnessFactor+=.16*mid*grainy;roughnessFactor=mix(roughnessFactor,.08,gem_);','normal=relief(normal,-vViewPosition,relief_);if(gem_>0.)normal=normalize(normal+vec3(cut_,0.));'))

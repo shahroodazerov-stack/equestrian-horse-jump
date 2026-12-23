@@ -75,6 +75,16 @@ WB=None
 ring(c0[0]+n0[0]*.0072,n0[0],.0195,.0031,w=RING)
 s=strap([[.835,1.196,0],[.812,1.10,0],[.775,1.01,0],[.70,.93,0],[.60,.888,0],[.50,.872,0],[.41,.868,0]],.027,.0042,.0028,only=WB,step=.009,held=(RING,0));x,n,t,b=at(s,.12);buckle(x,n,t,b,.027,WB,scale=1.2);loop_(x,n,t,b,.027,.021,WB)
 strap(mirror([[.400,1.545,-.205],[.418,1.62,-.13],[.428,1.67,-.06],[.430,1.688,0]]),.018,.0036,.0024,step=.008)
+# ---- running martingale: a strap round the neck and one to the girth. The
+# fork that carries the reins hangs from the ring and is drawn in the game,
+# because its rings slide. The ring therefore belongs to the trunk alone.
+piece('martingale')
+c1,n1,_=near(np.array([[.850,1.262,0]]));RING=weights(c1,['Spine'])[0]
+s=strap(mirror([[.452,1.712,0],[.462,1.690,-.052],[.505,1.605,-.128],[.585,1.500,-.170],[.690,1.395,-.168],[.785,1.310,-.115],[.838,1.268,-.045],[.850,1.258,0]])[:-1],.021,.0040,.0024,closed=True,step=.008)
+x,n,t,b=at(s,.22);buckle(x,n,t,b,.021);loop_(x,n,t,b,.021,-.020)
+ring(c1[0]+n1[0]*.0105,n1[0],.0165,.0028,w=RING)
+s=strap([[.846,1.236,0],[.822,1.13,0],[.782,1.03,0],[.70,.935,0],[.60,.888,0],[.50,.872,0],[.41,.868,0]],.024,.0042,.0028,only=WB,step=.009,held=(RING,0));x,n,t,b=at(s,.14);buckle(x,n,t,b,.024,WB,scale=1.1);loop_(x,n,t,b,.024,.020,WB)
+print('fork',np.round(c1[0]+n1[0]*.0105,4).tolist())
 piece('',0)
 # ---- girth with a stud guard
 G=['Spine','LRibs','RRibs']
@@ -311,6 +321,6 @@ def brushing(fore):
 drop();grackle();brow()
 piece('bandage');both(lambda:wrap(True));both(lambda:wrap(False))
 piece('closed');both(lambda:brushing(True));both(lambda:brushing(False))
-order=['leather','metal','cloth','rope','fleece','boot','knit','braid','gem','wrap'];res=collect(order,choices=[[{'cavesson','flash'},{'drop'},{'grackle'}],[{'open'},{'closed'},{'bandage'}],[set(),{'braid'},{'crystal'}]])
+order=['leather','metal','cloth','rope','fleece','boot','knit','braid','gem','wrap'];res=collect(order,choices=[[{'breast'},{'martingale'}],[{'cavesson','flash'},{'drop'},{'grackle'}],[{'open'},{'closed'},{'bandage'}],[set(),{'braid'},{'crystal'}]])
 np.savez('tack.npz',p=np.vstack([P]+[res[k]['p'] for k in order]).astype('f'),f=np.vstack([F]+[res[k]['f']+len(P)+sum(len(res[j]['p']) for j in order[:i]) for i,k in enumerate(order) if k!='knit' or '--bonnet' in sys.argv]).astype('i4'),c=np.vstack([np.tile([.52,.40,.33],(len(P),1))]+[np.tile(c,(len(res[k]['p']),1)) for k,c in zip(order,[[.32,.2,.13],[.75,.75,.78],[.85,.86,.9],[.95,.95,.95],[.93,.9,.84],[.25,.25,.27],[.2,.3,.6],[.2,.3,.6],[.9,.9,1],[.9,.9,.9]])]).astype('f'))
 export.pack(out+'/tack.glb',{k:res[k] for k in order})

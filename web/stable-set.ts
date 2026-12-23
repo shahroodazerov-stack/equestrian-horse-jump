@@ -86,7 +86,7 @@ export type Set=Awaited<ReturnType<typeof stableSet>>
 export async function stableSet(r:T.WebGLRenderer,models:{full:T.Object3D,light?:T.Object3D},still:Float32Array,quality:{low:boolean,rich:boolean,software:boolean}){
  const {low,rich,software}=quality
  const map=await photograph(Math.min(r.capabilities.maxTextureSize,low?4096:6144))
- windowShade(low);shareDiffuse();shareSun()
+ const unpane=windowShade(low);shareDiffuse();shareSun()
  const world=new T.Scene(),camera=new T.PerspectiveCamera(31,1,.05,60),tripod=new T.Vector3(0,eye0,0)
  const picture=broadcast(r,rich,low,!(software&&low))
  // The photograph lights the pair. The windows are so bright that they are
@@ -144,7 +144,9 @@ export async function stableSet(r:T.WebGLRenderer,models:{full:T.Object3D,light?
     for(int i=0;i<4;i++){vec2 d=(q-vec2(i<2?.72:-.70,mod(float(i),2.)<.5?-.167:.167))*vec2(9.,11.);foot=max(foot,exp(-dot(d,d)));}
     gl_FragColor=vec4(seen(at)*DIM*mix(.30,1.,getShadowMask())*(1.-.46*under)*(1.-.62*foot),1.);
    }`,defines:{DIM:dim,HX:cos(heading).toFixed(5),HZ:(-sin(heading)).toFixed(5)}})
- const barn=shell(walls,floor);world.add(barn,sun,sun.target)
+ // A lamp that is switched off sets these shaders apart from those of a venue
+ // with the same lights, which must not carry the filter of the window.
+ const barn=shell(walls,floor),mark=new T.PointLight(0,0);world.add(barn,sun,sun.target,mark)
  let actor:ReturnType<typeof pair>|undefined
  const held=new AbortController()
  function release(old:NonNullable<typeof actor>){
@@ -256,7 +258,7 @@ export async function stableSet(r:T.WebGLRenderer,models:{full:T.Object3D,light?
    return out.toDataURL('image/webp',.84)
   },
   dispose(){
-   held.abort()
+   held.abort();unpane()
    for(const old of retired.splice(0))release(old)
    if(actor)release(actor)
    actor=undefined;picture.dispose();light.dispose();walls.dispose();floor.dispose();sun.shadow.dispose()

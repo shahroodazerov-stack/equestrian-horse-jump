@@ -98,12 +98,10 @@ export function distantSun(sc:T.Scene,axis:T.Vector3,size:number,reach:{x:number
 // A window is a wide lamp. Its shadow is sharp where a hand rests on a thigh
 // and melts away over the floor. A light asks for this with a shadow radius
 // above paneFrom: what lies over that is the size of the lamp in the map for
-// each unit of depth. Every other light keeps its filter.
+// each unit of depth. The filter is taken out again when the room closes, so
+// that no shader of the ride carries it.
 export const paneFrom=64
-let paned=false
 export function windowShade(low:boolean){
- if(paned)return
- paned=true
  const search=low?8:16,taps=low?14:36
  const chunk=T.ShaderChunk.shadowmap_pars_fragment,head='float getShadow( sampler2D shadowMap, vec2 shadowMapSize, float shadowIntensity, float shadowBias, float shadowRadius, vec4 shadowCoord ) {'
  const at=chunk.indexOf(head)
@@ -130,4 +128,5 @@ export function windowShade(low:boolean){
  `+chunk.slice(at,inside+seen.length)+`
   if(shadowRadius>${paneFrom}.)return mix(1.,paneShade(shadowMap,shadowMapSize,shadowRadius-${paneFrom}.,shadowCoord.xyz),shadowIntensity);
  `+chunk.slice(inside+seen.length)
+ return ()=>{T.ShaderChunk.shadowmap_pars_fragment=chunk}
 }

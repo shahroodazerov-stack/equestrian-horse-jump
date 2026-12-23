@@ -113,6 +113,7 @@ npx --no-install tsx tests/landing-load.ts
 npx --no-install tsx tests/field-load.ts
 npx --no-install tsx tests/sand.ts
 npx --no-install tsx tests/entries.ts
+npx --no-install tsx tests/martingale.ts
 npx --no-install tsx tests/wardrobe.ts
 npx --no-install tsx tests/turf.ts
 npx --no-install tsx tests/clippings.ts
