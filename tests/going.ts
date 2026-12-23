@@ -1,0 +1,78 @@
+// The footing: the same value on every machine, whole without weather, and
+// without a step that a hoof could fall over.
+import assert from 'node:assert/strict'
+import {bed,drying,going,goingMap,goingShader,site,soaked,table,feel,type Bed,type Site} from '../content/going'
+import {inWater,riverOf,trailOf,trails} from '../content/country'
+import {terrain,xc} from '../content/courses'
+import {tracks,visit} from '../content/circuit'
+
+const turf=visit(tracks[0],1,0,false),sand=visit(tracks[0],7,0,true),all=[...trails,xc,turf,sand]
+let points=0,steepest=0
+for(const c of all){
+ const b=bed(c),R=c.route,at=(i:number,o:number)=>{const [x,v]=R[i],[p,q]=R[Math.min(R.length-1,i+1)],n=Math.hypot(p-x,q-v)||1;return [x-(q-v)/n*o,v+(p-x)/n*o] as const}
+ for(let i=0;i<R.length-1;i+=9)for(const o of [0,1.7,-4,13,-40]){
+  const [x,v]=at(i,o),dry=going(c,x,v,0,0);points++
+  assert.equal(dry.grip,1);assert.equal(dry.depth,0)
+  let last=dry
+  for(const wet of [.1,.25,.4,.6,.8,1]){
+   const g=going(c,x,v,wet,0),worn=going(c,x,v,wet,60)
+   for(const q of [g,worn])assert.ok(q.grip>=drying.floor&&q.grip<=1&&q.depth>=0&&q.depth<=1)
+   // Rain never helps ground that nobody has ridden on. Horses never help it either.
+   assert.ok(g.grip<=last.grip+1e-12&&g.depth>=last.depth-1e-12,`${c.id}: better in more rain`)
+   assert.ok(worn.grip<=g.grip+1e-12&&worn.depth>=g.depth-1e-12,`${c.id}: better after sixty horses`);last=g
+  }
+  // Ten centimetres farther on it is nearly the same ground.
+  const g=going(c,x,v,.7,40),near=going(c,x+.08,v+.06,.7,40),d=Math.max(Math.abs(g.grip-near.grip),Math.abs(g.depth-near.depth));steepest=Math.max(steepest,d);assert.ok(d<.05,`${c.id}: a step of ${d.toFixed(3)} at ${x.toFixed(1)}, ${v.toFixed(1)}`)
+ }
+ // The short search near the route finds what the whole search finds.
+ for(let i=0;i<R.length;i+=61){const [x,v]=at(i,(i%7)-3);assert.deepEqual(going(c,x,v,.6,25),feel(b,site(b,x,v),.6,25))}
+}
+// Water is where the ride has water, but for the wash at its rim.
+for(const c of trails){let same=0,n=0;for(let i=0;i<c.route.length;i+=3){n++;if(inWater(c,...c.route[i])===(going(c,...c.route[i],.5,0).surface==='water'))same++}assert.ok(same/n>.99,`${c.id}: water in ${same} of ${n}`)}
+// Ground dries from the top down.
+assert.ok(soaked(1,.3)>2.5*soaked(0,.3));for(const h of [0,.5,1]){assert.equal(soaked(h,0),0);assert.equal(soaked(h,1),1)}
+{const c=trailOf('autumn')!,{f,r}=riverOf(c)!;let by=0,up=0,n=0;for(let s=-60;s<60;s+=10){by+=going(c,...f.at(s,r.centre(s)+r.wide(s)+2),.4,0).grip;up+=going(c,...f.at(s,r.centre(s)+r.wide(s)+45),.4,0).grip;n++}assert.ok(by/n<up/n-.04,'the bank stays wet longest')}
+// Each kind of ground has its own temper.
+const flat=(k:keyof typeof table):[Bed,Site]=>[{base:k,path:k,bare:0,hilly:false,route:[],gates:[],water:[],pools:[],strand:1e6},{path:0,water:0,hold:.5,tread:1}]
+const on=(k:keyof typeof table,wet:number,passes:number)=>feel(...flat(k),wet,passes)
+assert.ok(on('turf',.35,0).grip<.93,'wet turf loses its hold early')
+assert.ok(on('sand',.45,40).depth<on('sand',0,40).depth&&on('sand',.45,40).grip>on('sand',0,40).grip,'damp sand stands firmer than dry sand')
+assert.ok(on('sand',1,40).depth>.5,'soaked sand turns heavy');assert.ok(on('fibre',1,0).grip>.9&&on('fibre',1,40).depth<.2,'fibre hardly changes')
+assert.equal(on('strand',.4,0).grip,1);assert.equal(on('track',1,60).surface,'mud');assert.ok(on('track',1,300).grip<.45)
+// Horses wear the take-off, the landing and the turns before the straights.
+{const c=trailOf('autumn')!,g=c.g[4],p=(a:number)=>going(c,g.p[0]+a*g.d[0],g.p[1]+a*g.d[1],0,40).grip;assert.ok(p(-2.2)<p(-24)&&p(2.6)<p(24))}
+// The picture reads the same map and the same table.
+{const c=trailOf('autumn')!,[x,v]=c.route[300],m=goingMap(c,x,-v,2,2,2),s=site(bed(c),x,v);[s.path,s.water,s.hold,s.tread].forEach((q,i)=>assert.ok(Math.abs(m[i]-255*q)<=.51));assert.ok(goingShader(c).includes(table.turf.grip[2].toFixed(3)))}
+
+// For the port to C++: course, x, v, wet, passes, then what must come out, to
+// the last digit. A change here means that Riding has to change with it.
+type Line=readonly [string,number,number,number,number,string,number,number]
+const exact:readonly Line[]=[
+ ['autumn',146.94,1990.13,0.5,0,'turf',0.8049486145461657,0.1607219918084805],
+ ['autumn',146.94,1990.13,0.5,40,'turf',0.7362306603996838,0.27431700741580745],
+ ['autumn',617.78,1601.88,0.35,12,'turf',0.8507105362307149,0.1235268608199902],
+ ['autumn',276.76,1647.79,1,80,'water',0.8368632884699199,0.29784177882520046],
+ ['autumn',194,1517,0.6,0,'turf',0.6365217391304349,0.3869565217391304],
+ ['alps',19.64,792.49,0.8,40,'mud',0.48029482013150415,0.6885328695117194],
+ ['jungle',856.93,1679.03,0.95,60,'mud',0.44077403215024946,0.7706414784991151],
+ ['jungle',104.1,1461.26,0.2,5,'track',0.9565094804417473,0.03535649489587921],
+ ['shore',1505.96,1853.61,0.5,30,'strand',0.9628715508546947,0.11624038189398886],
+ ['shore',1707.03,1857.13,0,40,'strand',0.9946294618234723,0.019691973313934834],
+ ['shore',2104.8,1639.79,0.7,40,'sand',0.9154392902569708,0.23602478608695954],
+ ['shore',2130.62,1855.07,0,55,'strand',0.9794653944503897,0.07529355368190438],
+ ['blossom',868.68,757.02,0.3,0,'track',0.8242728969865738,0.14372292539353826],
+ ['lavender',556.57,-42.1,1,120,'mud',0.3607727047965822,0.9290503820096208],
+ ['heather',753.9,660.26,0.55,33,'turf',0.815008420769172,0.1456541761479258],
+ ['bluegrass',1146.46,1698.1,0.75,9,'turf',0.6640292626794926,0.3460511053525712],
+ ['xc',-6.5,22,0.5,50,'turf',0.8534545567393078,0.1029650245483313],
+ ['xc',900,400,0.4,0,'turf',0.8785410775109924,0.07980823614369931],
+ ['turf',-30,-27,0.5,40,'turf',0.8274214246747158,0.12699560799257],
+ ['turf',0,12,0.9,10,'turf',0.6225371123678458,0.4149257752643084],
+ ['sand',-30,-27,0,60,'fibre',1,0],
+ ['sand',30,24,1,60,'fibre',0.91,0.1]
+]
+const named=(id:string)=>id==='turf'?turf:id==='sand'?sand:id==='xc'?xc:trailOf(id)!
+if(process.argv.includes('--write'))for(const [id,x,v,wet,passes] of [['autumn',146.94,1990.13,0.5,0],['autumn',146.94,1990.13,0.5,40],['autumn',617.78,1601.88,0.35,12],['autumn',276.76,1647.79,1,80],['autumn',194,1517,0.6,0],['alps',19.64,792.49,0.8,40],['jungle',856.93,1679.03,0.95,60],['jungle',104.1,1461.26,0.2,5],['shore',1505.96,1853.61,0.5,30],['shore',1707.03,1857.13,0,40],['shore',2104.8,1639.79,0.7,40],['shore',2130.62,1855.07,0,55],['blossom',868.68,757.02,0.3,0],['lavender',556.57,-42.1,1,120],['heather',753.9,660.26,0.55,33],['bluegrass',1146.46,1698.1,0.75,9],['xc',-6.5,22,0.5,50],['xc',900,400,0.4,0],['turf',-30,-27,0.5,40],['turf',0,12,0.9,10],['sand',-30,-27,0,60],['sand',30,24,1,60]] as const){const g=going(named(id),x,v,wet,passes);console.log(` ['${id}',${x},${v},${wet},${passes},'${g.surface}',${g.grip},${g.depth}],`)}
+for(const [id,x,v,wet,passes,surface,grip,depth] of exact)assert.deepEqual(going(named(id),x,v,wet,passes),{surface,grip,depth},`${id} at ${x}, ${v}`)
+void terrain
+console.log(`going: ${points} points on ${all.length} courses, steepest step ${steepest.toFixed(3)} in 10 cm, ${exact.length} exact values`)

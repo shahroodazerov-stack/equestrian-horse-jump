@@ -19,6 +19,7 @@ npx --no-install tsx tests/studies/extension.ts
 npx --no-install tsx tests/variants.ts
 npx --no-install tsx tests/field.ts
 npx --no-install tsx tests/landscapes.ts
+npx --no-install tsx tests/going.ts
 npx --no-install tsx tests/near-trees.ts
 npx --no-install tsx tests/wild-sound.ts
 npx --no-install tsx tests/field-strides.ts
