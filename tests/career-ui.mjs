@@ -21,6 +21,8 @@ const sound=async name=>{
  assert.ok(right<=2&&has<=room+1,`${name} is wider than the screen: ${right.toFixed(1)}, ${has} in ${room}`)
 }
 try{
+ // Somebody who has been here before: the first minute of the game is not in question.
+ await p.addInitScript(()=>localStorage.setItem('last-stride-first','1'))
  await p.goto(process.env.BASE||'http://localhost:5330/?graphics=gl')
  // A new player has only "Ride" on the first page. The line for the career comes
  // after the first round, so here the test hangs it up.
