@@ -5,8 +5,8 @@ import * as T from 'three'
 import type {Building} from '../estate'
 import {group} from '../mesh'
 import {Body,type P3} from './body'
-import {Face,courses,hip} from './joinery'
-import {aired,ease,range} from './sward'
+import {Face,courses,hip,membrane,plan,towers,type Tier} from './joinery'
+import {aired,ease,massif,range,ripple,sandstone,skins,wilds} from './sward'
 import {paint,settle} from './surfaces'
 
 const {sin,cos,PI,abs,floor,sqrt}=Math
@@ -14,7 +14,7 @@ const dice=(n:number)=>()=>(n=n*16807%2147483647)/2147483647
 // Nothing here is drawn while the rider looks the other way.
 const seen=(o:T.Object3D)=>o.traverse(q=>{q.frustumCulled=true})
 // One mesh, seen through k times the air of its distance.
-function stand(root:T.Object3D,b:Body,name:string,murk=1,k=1){const g=group(root);b.into(g);settle(g,{cast:false});aired(g,murk,k);seen(g);g.name=name}
+export function stand(root:T.Object3D,b:Body,name:string,murk=1,k=1){const g=group(root);b.into(g);settle(g,{cast:false});aired(g,murk,k);seen(g);g.name=name}
 // Hills across the whole back, h metres at the most. cloth are the colours of the ground, wood those of its trees.
 type Ridge={name:string,h:number,z?:number,deep?:number,k?:number,murk?:number,low:boolean,wave?:number,seed?:number,cloth:string[],wood:string[],trees:number,top?:string}
 export function ridge(root:T.Object3D,o:Ridge){
@@ -130,4 +130,74 @@ export function liffey(root:T.Object3D,low:boolean){
  for(const [x,Z,h] of [[-96,268,58],[112,300,64]]){const Q=paint('stone',0x8f8878);b.slab(Q,x,h*.24,Z,8,h*.48+4,8,'b');for(const i of [-1,1])for(const j of [-1,1])b.turn(Q,x+i*3.7,Z+j*3.7,[[.9,h*.46],[.8,h*.54],[0,h*.63]],4);b.turn(Q,x,Z,[[4.3,h*.48],[.1,h]],8);for(let a=0;a<4;a++){const g=new Face(b,x,0,Z,a*PI/2);g.box(paint('render',0x34332f),-1.1,1.1,h*.33,h*.44,4,4.05,'k')}b.slab(Q,x,6,Z+18,11,18,30,'b')}
  stand(root,b,'Copper dome',1.3,1.5)
  ridge(root,{name:'Head of the bay',h:88,z:620,k:6,murk:2,low,wave:3.2,seed:47,top:'#6f5a62',cloth:['#5f7a3c','#6f8c46','#54703a','#84934f','#6a5f4c'],wood:['#34482c','#3f5533','#2e4029'],trees:2400})
+}
+
+// ---------------------------------------------------------------- Rio
+// Two peaks that lean on each other over the beach, and the white flats along it.
+export function brothers(root:T.Object3D,low:boolean){
+ const h=(x:number,z:number)=>{const a=ripple(x*.014,z*.014+3),c=ripple(x*.045+7,z*.045),p=(cx:number,cz:number,l:number,r:number,d:number,H:number,q:number)=>H*Math.exp(-Math.pow(Math.hypot((x-cx)/(x<cx?l:r),(z-cz)/d),q));return Math.max(p(-150,640,150,62,80,218,1.9),p(-262,650,80,70,70,166,2.2),p(60,690,260,240,90,74,2))*(.86+.28*a+.1*(c-.5))-3}
+ seen(massif(root,wilds(2,2.6,{rock:0xa49784,wood:0x20401f,wood2:0x4d6d2e,steep:.56,crown:11}),{x0:-460,x1:420,z0:520,z1:800,nx:low?70:180,nz:low?24:60,h,name:'Two brothers'}))
+}
+
+// ---------------------------------------------------------------- Mexico City
+// A parish church of rose stone: two carved towers, a front like an altar, a
+// dome in blue and yellow tiles. Behind it the dark ridge south of the valley.
+export function parish(root:T.Object3D,low:boolean){
+ const b=new Body(),S=paint('stone',0xc99a80),L=paint('stone',0xe9d8bd),D=paint('render',0x43352d),z=196,f=new Face(b,26,0,z,PI-.1),n=low?10:20,tiles=[0x2f6fa3,0xe9b93a,0xf0e8d2].map(c=>paint('brick',c))
+ const hole=(g:Face,u:number,v:number,w:number,h:number)=>{const m=low?4:8,q=(t:number)=>g.at(u-w/2*cos(PI*t),v+h-w/2+w/2*sin(PI*t),.2);b.quad(D,g.at(u-w/2,v,.2),g.at(u+w/2,v,.2),g.at(u+w/2,v+h-w/2,.2),g.at(u-w/2,v+h-w/2,.2));for(let i=1;i<m;i++)b.tri(D,q(0),q((i+1)/m),q(i/m))}
+ f.box(S,-9,9,-3,24,-42,0,'b');f.box(S,-19,-9,-3,15,-40,-6,'b');f.box(S,9,19,-3,15,-40,-6,'b')
+ // The front in three storeys between carved pillars, a shell over the door.
+ for(const [v0,v1] of [[8.6,9.5],[17,17.9],[23.8,25]])f.box(L,-9.6,9.6,v0,v1,-.2,1.1);for(let j=0;j<3;j++)for(const u of [-7.6,-4.4,4.4,7.6]){const p=f.at(u,0,.7),y=[0,9.5,17.9][j],h=[8.6,7.5,5.9][j];b.turn(L,p[0],p[2],[[.7,y],[.5,y+.6],[.62,y+h*.3],[.4,y+h*.42],[.6,y+h*.6],[.42,y+h*.88],[.72,y+h]],low?6:10)}
+ hole(f,0,0,4.2,7.4);hole(f,0,10.6,3,5.2);hole(f,0,18.8,2,3.6);const P=(u:number,v:number)=>f.at(u,v,.4);for(let i=0;i<8;i++){const q=(t:number)=>P(-9*cos(PI*t),25+4.6*sin(PI*t)**.8);b.quad(L,P(-9*cos(PI*i/8),24.6),P(-9*cos(PI*(i+1)/8),24.6),q((i+1)/8),q(i/8))}
+ for(const s of [-1,1]){const u=s*13.4;f.box(S,u-4.6,u+4.6,-3,22,-9.4,.4,'b');f.box(L,u-5,u+5,21.6,22.6,-9.8,.8);let v=22.6;for(const [w,h] of [[3.9,9],[3,7.4]]){f.box(S,u-w,u+w,v,v+h,-4.5-w,-4.5+w,'b');f.box(L,u-w-.5,u+w+.5,v+h,v+h+.8,-5-w,-4+w);const c=f.at(u,0,-4.5);for(let a=0;a<4;a++){const g=new Face(b,c[0]+w*sin(PI-.1+a*PI/2),0,c[2]+w*cos(PI-.1+a*PI/2),PI-.1+a*PI/2);hole(g,-w*.45,v+1.2,w*.6,h-2.4);hole(g,w*.45,v+1.2,w*.6,h-2.4);for(const e of [-.94,0,.94])g.box(L,e*w-.24,e*w+.24,v,v+h,0,.4,'k')}v+=h+.8}
+  const c=f.at(u,0,-4.5);b.turn(tiles[0],c[0],c[2],[[2.6,v],[2.7,v+.6],[2.5,v+2.2],[1.5,v+3.8],[.5,v+4.4]],n);b.turn(L,c[0],c[2],[[.55,v+4.2],[.55,v+6],[.12,v+7],[.08,v+9.4]],8)}
+ // Drum and dome over the crossing: stars of blue and yellow tile.
+ {const c=f.at(0,0,-29);b.turn(S,c[0],c[2],[[8,20],[8,30],[8.8,30.4],[8.8,31.2]],8);for(let i=0;i<8;i++)hole(new Face(b,c[0]+7.4*sin(PI/8+i*PI/4),0,c[2]+7.4*cos(PI/8+i*PI/4),PI/8+i*PI/4),0,23,1.8,5.4);const N=low?6:11;for(let j=0;j<N;j++){const t0=j/N*1.42,t1=(j+1)/N*1.42;for(let i=0;i<16;i++){const zig=(i%2?j:j+1)%4;b.turn(tiles[zig<2?0:zig===2?1:2],c[0],c[2],[[8.2*cos(t0),31.2+9.6*sin(t0)],[8.2*cos(t1),31.2+9.6*sin(t1)]],2,[0,1,0],undefined,i*PI/8,(i+1)*PI/8)}}for(let i=0;i<8;i++){const a=i*PI/4;b.pipe(L,Array.from({length:7},(_,j)=>{const t=j/6*1.4;return [c[0]+8.35*cos(t)*sin(a),31.2+9.75*sin(t),c[2]+8.35*cos(t)*cos(a)] as P3}),.26,4)}b.turn(L,c[0],c[2],[[1.6,40.4],[1.5,44],[2,44.3],[1.4,45.6],[.15,46.6],[.1,49.6]],8)}
+ stand(root,b,'Parish church',2,1.4)
+ ridge(root,{name:'Ridge of the south',h:128,z:640,k:7,murk:2.4,low,wave:5.3,seed:83,cloth:['#4c5f3c','#5b6c44','#435536','#6f7450','#7d7a58'],wood:['#2c3f2a','#354a30','#273824'],trees:4200})
+}
+
+// ---------------------------------------------------------------- Miami Beach
+// A great hotel swept in a curve round its garden, fourteen floors, with the
+// towers of the lower beach behind it.
+export function crescent(root:T.Object3D,low:boolean){
+ const [cx,cz]=[-14,330],R=132,D=15,n=low?14:34,a0=PI-.62,a1=PI+.5,at=(r:number,a:number):[number,number]=>[cx+r*sin(a),cz+r*cos(a)],arc=(r0:number,r1:number)=>[...Array.from({length:n+1},(_,i)=>at(r0,a0+(a1-a0)*i/n)),...Array.from({length:n+1},(_,i)=>at(r1,a1-(a1-a0)*i/n))].flat(),list:Tier[]=[],W=0xfaf3e4
+ list.push({p:arc(R,R-D),b:-2,h:7,glass:0x4f8f98,wall:0xf6c6b8,way:0,storey:9,bay:3},{p:arc(R,R-D),b:7,h:47,glass:0x5a9aa4,wall:W,way:1,storey:3.35,bay:3.6},{p:arc(R+1.2,R-D-1),b:47,h:48.4,glass:0,wall:0xffffff,way:4})
+ for(const [q,h,w] of [[.5,62,7],[.12,54,5]]){const p=at(R-D/2,a0+(a1-a0)*q);list.push({p:plan(p[0],p[1],w,w+3,4,0),b:0,h,glass:0x7fc4c2,wall:0xf9c4b4,way:3,storey:3.35,bay:2.4},{p:plan(p[0],p[1],w*.6,w*.7,4,0),b:h,h:h+6,glass:0,wall:W,way:4},{p:plan(p[0],p[1],.5,.5,6),b:h+6,h:h+17,glass:0,wall:W,way:4})}
+ for(const [x,z,w,h,c] of [[-168,430,15,92,0xf6e4d0],[-120,520,17,118,0xf4f1e6],[86,430,15,84,0xf2d3c4],[128,540,16,108,0xf7f0e0],[-226,460,17,76,0xdcebe4],[40,560,14,128,0xe9efec]])list.push({p:plan(x,z,w,w*.7,16),b:-2,h,glass:0x5f9aa6,wall:c,way:1,round:true,storey:3.4},{p:plan(x,z,w*.5,w*.35,12),b:h,h:h+6,glass:0,wall:c,way:4,round:true})
+ seen(towers(root,list,{murk:1.4,k:1.8,name:'Crescent hotel'}))
+}
+
+// ---------------------------------------------------------------- Shanghai
+// Nine floors of red timber on a white stone foot, each under its own swept
+// roof with eight flying corners, a gilded mast of rings above.
+export function pagoda(root:T.Object3D,low:boolean){
+ const b=new Body(),x=18,z=176,G=paint('stone',0x4a5153),R=paint('timber',0x93301f),W=paint('render',0xf1ead9),D=paint('render',0x3b2a22),A=paint('zinc',0xd3a243),L=paint('stone',0xd9d3c4)
+ b.turn(L,x,z,[[17,-2],[17,2.6],[17.4,2.8],[17.4,3.2],[11,3.2]],8);let y=3.2;const corner=(a:number)=>{const t=((a/(PI/4))%1+1)%1;return abs(t-.5)*2}
+ for(let i=0;i<9;i++){const r=9.4-.66*i,h=6-.27*i,s=r+3.3-.12*i,m=low?16:32
+  b.turn(W,x,z,[[r,y],[r,y+h]],8);for(let a=0;a<8;a++){const c=a*PI/4,p=[x+r*1.01*sin(c),z+r*1.01*cos(c)];b.pipe(R,[[p[0],y,p[1]],[p[0],y+h,p[1]]],.34,low?5:8);const f=new Face(b,x+r*cos(PI/8)*sin(c+PI/8),y,z+r*cos(PI/8)*cos(c+PI/8),c+PI/8),w=r*.3;f.box(D,-w,w,.4,h*.72,.1,.16,'k');for(const e of [-1,-.33,.33,1])f.box(R,e*w-.09,e*w+.09,.4,h*.72,.16,.3,'k');f.box(R,-r*.39,r*.39,h*.74,h*.82,.05,.35,'k');f.balustrade(R,-r*.46,r*.46,0,1.5,1,true,.5,3)}
+  // The eave: low between the corners, swept up at each of them.
+  const P=(u:number,v:number):P3=>{const a=2*PI*u,k=corner(a),q=1/Math.cos((((a%(PI/4))+PI/4)%(PI/4))-PI/8)*cos(PI/8),e=(r*.96+(s-r*.96)*v)*q;return [x+e*sin(a),y+h+1.7*Math.max(0,1-v)**1.6-.25+1.5*k**4*v**1.5,z+e*cos(a)]};membrane(b,G,(u,v)=>P(u,1-v),m,low?2:4,false,'v');membrane(b,R,(u,v)=>{const p=P(1-u,1-v);return [p[0],p[1]-.24,p[2]]},m,2,false,'v')
+  for(let j=0;j<m;j++)b.bar(A,P(j/m,1),P((j+1)/m,1),.16,.22,false);if(!low)for(let a=0;a<8;a++)b.pipe(G,[0,.35,.7,1,1.12].map(v=>{const p=P(a/8+1e-5,v);return [p[0],p[1]+.12+(v>1?.35:0),p[2]] as P3}),.22,4)
+  y+=h+.9}
+ b.turn(A,x,z,[[1.6,y],[1.4,y+1],[.5,y+1.6],[.3,y+11],[.02,y+13]],8);for(let i=0;i<6;i++){const q=1.5-.17*i,v=y+2.4+i*1.25;b.turn(A,x,z,[[q*.7,v-.16],[q,v],[q*.7,v+.16]],low?8:14)}
+ // A long hall at its foot.
+ {const f=new Face(b,-34,0,z+4,PI);f.box(W,-24,24,-2,7,-14,0,'b');f.box(L,-26,26,-2,1,-16,3,'b');for(let i=0;i<=8;i++){const p=f.at(-23+i*5.75,0,1.6);b.pipe(R,[[p[0],1,p[2]],[p[0],7.4,p[2]]],.36,low?6:9)}const n=low?16:30,H=(u:number,v:number):P3=>f.at(-27+54*u,7.2+5.4*(v**1.6)+2.2*Math.pow(max2(0,abs(2*u-1)-.6)/.4,2.2)*(1-v),3.6-10.6*v);membrane(b,G,H,n,low?3:6,false,'v');membrane(b,R,(u,v)=>{const p=H(1-u,v);return [p[0],p[1]-.25,p[2]]},n,3,false,'v');b.bar(G,f.at(-26,13,-7),f.at(26,13,-7),.6,.9)}
+ stand(root,b,'Pagoda',2.6,1.4)
+ const T:Tier[]=[];for(const [X,Z,w,h,c,g] of [[-150,620,18,150,0xd9d3c6,0x7f99a0],[-96,700,17,196,0xcfc7b6,0x6d8892],[-40,660,19,132,0xd6cebc,0x5f7a84],[110,680,18,178,0xdcd8ce,0x86a0a6],[160,620,17,140,0xc9bfac,0x68838d],[214,700,20,212,0xd9d6cc,0x7b969d],[-214,680,20,168,0xd3ccbe,0x74909a]])T.push({p:plan(X,Z,w,w*.8,4,X),b:-2,h,glass:g,wall:c,way:(w%4) as 0|1|2|3,storey:4.2,bay:2.4},{p:plan(X,Z,w*.6,w*.5,4,X),b:h,h:h*1.07,glass:g,wall:c,way:2,bay:3});seen(towers(root,T,{murk:3.4,k:9,name:'City behind'}))
+}
+const max2=Math.max
+
+// ---------------------------------------------------------------- AlUla
+// The rock that the wind made into a beast: a huge body, a head and a trunk
+// that reaches the ground, the sky between them. Mesas behind it.
+export function elephant(root:T.Object3D,low:boolean){
+ const [cx,cz]=[-8,205],body=(u:number,v:number):P3=>{const a=2*PI*u,c=Math.cos(a),s=sin(a),y=40*(v<.72?v/.72*.78:.78+.22*sin((v-.72)/.28*PI/2)),n=ripple(2*c+3,2*s+y*.04),e=ripple(5*c,5*s+y*.2),bed=ripple(1.7,y*.35),r=(17+7*(n-.5)+3*(e-.5)-1.6*bed+2.2*sin(v*2.6))*(v<.72?1:sqrt(Math.max(.0004,1-((v-.72)/.28)**2.3)))+3*Math.exp(-y*.4);return [cx+15+r*1.25*s,y-2,cz+r*.72*c]}
+ // Forehead, then the trunk down to the sand.
+ const line:[number,number,number][]=[[cx+4,30,9],[cx-8,33,9.4],[cx-18,31,8.8],[cx-25,24.5,7],[cx-28.4,16,5.4],[cx-29.6,8,4.9],[cx-30.6,-2,6.6]],trunk=(u:number,v:number):P3=>{const t=v*(line.length-1),i=Math.min(line.length-2,floor(t)),f=t-i,q=(j:number)=>line[Math.max(0,Math.min(line.length-1,j))],m=(k:number)=>{const [a,b,c,d]=[q(i-1)[k],q(i)[k],q(i+1)[k],q(i+2)[k]];return b+.5*f*(c-a+f*(2*a-5*b+4*c-d+f*(3*(b-c)+d-a)))},m2=(k:number)=>{const g=.02;return q(i+1)[k]-q(i)[k]+g*0},dx=m2(0),dy=m2(1),l=Math.hypot(dx,dy),a=2*PI*u,n=ripple(v*7,2*Math.cos(a)+4),r=m(2)*(.86+.34*n)*(1-.08*ripple(v*22,1));return [m(0)+(-dy/l)*r*Math.cos(a),m(1)+(dx/l)*r*Math.cos(a),cz+r*.8*sin(a)]}
+ // It stands on a table of the same rock, so that the light comes through under the trunk.
+ const plinth=(u:number,v:number):P3=>{const a=2*PI*u,c=Math.cos(a),s=sin(a),n=ripple(3*c+3,3*s),y=-11+11.4*Math.min(1,v/.7)+.9*(ripple(v*9,n*4)-.5),r=v<.7?1-.12*v+.05*ripple(1,v*14):.92*(1-(v-.7)/.3);return [cx-4+44*(.85+.3*n)*r*s,y,cz+25*(.85+.3*n)*r*c]}
+ const e=skins(root,sandstone(1.5,1.3,{bed:1.8}),[{P:body,nu:low?36:80,nv:low?16:44,loop:true},{P:(u,v)=>trunk(1-u,v),nu:low?14:30,nv:low?20:52,loop:true},{P:plinth,nu:low?32:80,nv:low?6:14,loop:true}],'Elephant of rock'),q=1.45;e.scale.setScalar(q);e.position.set(cx*(1-q),13,cz*(1-q));e.castShadow=false;e.userData.noShadow=true
+ const h=(x:number,z:number)=>{const a=ripple(x*.007+9,z*.007+4),b2=ripple(x*.022,z*.022);return (84*ease(.4,.52,a+.1*(b2-.5))+44*ease(.62,.68,a)+12*b2)*ease(560,680,z)*ease(1080,960,z)*ease(-900,-760,x)*ease(900,760,x)-3}
+ seen(massif(root,sandstone(1.6,4.4,{bed:9,light:0xc98a62,deep:0x8a4c36}),{x0:-900,x1:900,z0:540,z1:1080,nx:low?80:200,nz:low?18:46,h,name:'Mesas behind'}))
 }

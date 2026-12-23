@@ -4,19 +4,30 @@ import type {Fair} from '../village'
 import type {Region} from '../estate-styles'
 import type {Making} from '../tribunes'
 import type {Open} from './surfaces'
+import {alula} from './alula'
 import {athens} from './athens'
 import {calgary} from './calgary'
+import {chantilly} from './chantilly'
 import {doha} from './doha'
 import {dublin} from './dublin'
 import {geneva} from './geneva'
+import {hamburg} from './hamburg'
 import {hickstead} from './hickstead'
+import {london} from './london'
+import {mexico} from './mexico'
+import {miami} from './miami'
+import {monaco} from './monaco'
 import {newyork} from './newyork'
 import {paris} from './paris'
+import {rio} from './rio'
 import {rome} from './rome'
+import {shanghai} from './shanghai'
+import {stockholm} from './stockholm'
+import {versailles} from './versailles'
 
 // A roof over one side. way names the make of the rows in rows.ts.
 export type Roofed={build:(m:Making)=>unknown,way?:string,open?:(half:number)=>Open,full?:number,paint?:(x:number,row:number)=>number}
 export type Setting={roofs?:Record<number,Roofed>,fair?:Partial<Fair>,land?:Partial<Pick<Region,'keep'|'plants'|'town'|'built'|'mark'|'quay'>>,build?:(m:Making)=>unknown}
 // A place by its survey, a hall by its scene.
-export const settings:Record<string,Setting>={athens,calgary,doha,dublin,glass:paris,hall:geneva,hickstead,newyork,rome}
+export const settings:Record<string,Setting>={athens,calgary,chantilly,doha,dublin,glass:paris,hall:geneva,hamburg,hickstead,london,newyork,rome,rio,stockholm,versailles,mexico,miami,monaco,shanghai,alula}
 export const roofed:Record<string,Record<number,Roofed>|undefined>=Object.fromEntries(Object.entries(settings).map(([k,v])=>[k,v.roofs]))
