@@ -1202,7 +1202,8 @@ function perform(a:string){
  else if(a==='gl'){let url=new URL(location.href);url.searchParams.set('graphics','gl');location.replace(url.href)}
  else if(a==='full'){if(window.desktop)window.desktop.fullscreen();else if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen?.().catch(()=>toast('Full screen unavailable in this view.'))}
  else if(a==='mute'){cfg.mute=!cfg.mute;settings();front();ui.querySelector<HTMLElement>('[data-act=mute]')?.focus()}
- else if(a==='circuit')circuit()
+ else if(a==='circuit'){if(screen==='home')wild=-1;circuit()}
+ else if(a==='trails'){wild=Math.max(0,wild);circuit()}
  else if(a.startsWith('city')){
   site=id;wild=-1;sand=stops[id].sand;circuit()
   ui.querySelector<HTMLButtonElement>('.cities [aria-pressed=true]')?.focus({preventScroll:true})
