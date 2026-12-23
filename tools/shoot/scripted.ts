@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs'
 import {Run} from '../../web/run'
 import {empty} from '../../web/sim'
 import {Rider,skills} from '../riding/players'
-import {schooling} from '../../content/courses'
+import {schooling,xc} from '../../content/courses'
 import {tracks} from '../../content/circuit'
 import {traitsOf} from '../../content/horses'
 import {trails} from '../../content/country'
@@ -12,7 +12,7 @@ import {packAssists} from '../../content/ride-events'
 import {neutral} from '../../content/horse'
 import {help,place,teach} from './school'
 // "guided" with "land" is the guided gallop over a track of the country on the riding that the
-// country still has (21), tick for tick the one of quick.mjs without rider=.
+// country still has (21), or over Attica with "land":11, tick for tick the one of quick.mjs without rider=.
 // "paces" is no round but the riding school (school.ts).
 export type Ask={rider?:string,seed?:number|string,ring?:number,land?:number,most?:number}
 export function ridden({rider='good',seed='1',ring,land,most=1e9}:Ask){
@@ -35,7 +35,7 @@ function paces(){
  d.c=c;return new Run(wasm,c,0,d.help,0,0,d)
 }
 function guided(land:number){
- const wasm=new WebAssembly.Module(readFileSync('public/ride.wasm')),c=trails[land-200],r=new Run(wasm,c,0,0)
+ const wasm=new WebAssembly.Module(readFileSync('public/ride.wasm')),c=land===11?xc:trails[land-200],r=new Run(wasm,c,0,0)
  while(!r.finished&&r.s[0]<120*c.limit*1.8){const m=empty();m[6]=0;if(r.s[0]<4)m[5]=1;m[1]=.12;r.step(m)}
  const d=structuredClone(r.rec);d.c=c;d.ticks=r.s[0];return new Run(wasm,c,0,0,0,0,d)
 }

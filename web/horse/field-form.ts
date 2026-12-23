@@ -35,11 +35,21 @@ export function slope(x:number,v:number,heading:number){
 }
 // How far the ground lies lower where he lands than where he takes off, in metres.
 export function dropOf(g:Gate,reach=2.9){return terrain(g.p[0]-g.d[0]*reach*.8,g.p[1]-g.d[1]*reach*.8)-terrain(g.p[0]+g.d[0]*(g.l+reach),g.p[1]+g.d[1]*(g.l+reach))}
-// Depth of the water under him, and nought on dry ground.
-export const wade=(c:Course,x:number,v:number)=>Math.max(0,(waterAt(c,x,v)??-1e3)-terrain(x,v))
+// Depth of the water under him, and nought on dry ground. In Attica it is a pool of fourteen
+// metres behind the fence.
+export function wade(c:Course,x:number,v:number){
+ if(c.land)return Math.max(0,(waterAt(c,x,v)??-1e3)-terrain(x,v))
+ let deep=0
+ for(const num of fordsOf(c)){
+  const g=c.g.find(g=>g.num===num&&!g.alt);if(!g)continue
+  const x0=x-g.p[0],v0=v-g.p[1],on=x0*g.d[0]+v0*g.d[1],off=Math.abs(x0*g.d[1]-v0*g.d[0])
+  deep=Math.max(deep,.12*ramp(on,.3,2.5)*(1-ramp(on,12,14))*(1-ramp(off,6,9)))
+ }
+ return deep
+}
 
 // A fence with water behind it.
-const wetBehind=(c:Course,g:Gate)=>fordsOf(c).includes(g.num)&&waterAt(c,g.p[0]+g.d[0]*7,g.p[1]+g.d[1]*7)!==undefined
+const wetBehind=(c:Course,g:Gate)=>fordsOf(c).includes(g.num)&&(!c.land||waterAt(c,g.p[0]+g.d[0]*7,g.p[1]+g.d[1]*7)!==undefined)
 
 export type Ground={c:Course,landed?:number}
 export function country(m:Mood,s:Float32Array,free:number,{c,landed=9}:Ground){
