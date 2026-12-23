@@ -3,6 +3,7 @@
 // Needs the development server: DEV=http://127.0.0.1:5173/ node tests/pages.mjs
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
+import {spawnSync} from 'node:child_process'
 const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--no-sandbox','--autoplay-policy=no-user-gesture-required']})
 const base=process.env.DEV||'http://127.0.0.1:5173/',errors=[]
 // `fresh` is a player who has never been here: for them there is no first page
@@ -125,10 +126,19 @@ const routes={
  ...Object.fromEntries(['Riding','Controls','Controller','Graphics','Sound','Display','Save data','Credits'].map((n,i)=>['Settings, '+n,['settings','tab'+i]]))
 }
 // Last, because from here on there is a career.
-Object.assign(routes,{'The week':['found','stable','yard-week'],'The week that was':['found','stable','yard-week','week-turn']})
+Object.assign(routes,{'The week':['found','stable','yard-week'],'The week that was':['found','stable','yard-week','week-turn'],'A light in the box':['foaled','stable','yard-night'],'The name of a foal':['foaled','stable','yard-night','night-on']})
+// Another save: a mare has foaled this week, and there is a light in her box.
+const born=JSON.parse(spawnSync('node_modules/.bin/tsx',['tools/yard/foaled.ts'],{encoding:'utf8',maxBuffer:1e8}).stdout)
+async function foaled(p){
+ if(!await p.evaluate(()=>window.founded==='foal')){
+  await p.evaluate(disk=>new Promise((done,no)=>{const q=indexedDB.open('stride_athens');q.onerror=no;q.onsuccess=()=>{const tx=q.result.transaction('progress','readwrite'),s=tx.objectStore('progress');s.clear();s.put(disk,'now');tx.oncomplete=()=>{q.result.close();done()};tx.onerror=no}}),born)
+  await p.reload();await p.waitForSelector('.home');await p.evaluate(()=>{window.founded='foal'})
+ }
+ await hub(p)
+}
 async function visit(p,path){
  for(let i=0;i<9&&!await p.locator('.home').count();i++){await p.keyboard.press('Escape');await p.waitForTimeout(30)}
- for(const a of path){await (a==='else'?hub(p):a==='found'?found(p):act(p,a));await p.waitForTimeout(40)}
+ for(const a of path){await (a==='else'?hub(p):a==='found'?found(p):a==='foaled'?foaled(p):act(p,a));await p.waitForTimeout(40)}
  await p.waitForTimeout(240)
 }
 try{
@@ -211,7 +221,13 @@ try{
   await p.evaluate(()=>{pad.connected=false})
   await act(p,'week-turn');assert.equal(await at(p),'week-turn');await p.keyboard.press('Escape');assert.equal(await p.locator('.week .chart').count(),1,'Back from the back of the sheet is its front')
   for(let i=0;i<9&&!await p.locator('.home').count();i++){await p.keyboard.press('Escape');await p.waitForTimeout(30)}
-  console.log('Keyboard: menu, settings, rebinding and reset, and a week written in the yard')
+  // The first night: one press gives the name, and then the light is out.
+  await visit(p,['foaled','stable','yard-night','night-on']);const name=await p.locator('#foalname').inputValue();assert.ok(name.length>2,'A name is suggested');await plate(p,'The name of a foal')
+  await p.locator('#foalname').focus();await p.keyboard.press('Enter');assert.match(await p.locator('.night .lines').innerText(),new RegExp('^'+name),'Enter in the field is enough')
+  await p.keyboard.press('Escape');await p.waitForSelector('.yard.box');assert.equal(await p.locator('[data-act=yard-night]').count(),0,'No light when everybody has a name')
+  await p.reload();await p.waitForSelector('.home');await p.evaluate(()=>{window.founded='foal'});await visit(p,['foaled','stable']);assert.equal(await p.locator('[data-act=yard-night]').count(),0,'The name is saved')
+  for(let i=0;i<9&&!await p.locator('.home').count();i++){await p.keyboard.press('Escape');await p.waitForTimeout(30)}
+  console.log('Keyboard: menu, settings, rebinding and reset, a week written in the yard, and a foal with a name')
   await p.context().close()
  }
  if(!only||only==='pad'){

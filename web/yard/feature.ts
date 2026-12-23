@@ -9,6 +9,7 @@ import {keep,lifeOf} from './record'
 import {afterRide,afterWeek,kept,settleUp} from './calendar'
 import './pages/yard'
 import './pages/week'
+import './pages/night'
 
 // The yard has no season of its own to ask for, so it counts the years behind it.
 const seasonOf=(y:{books?:unknown[]})=>Math.max(1,y.books?.length??1)
