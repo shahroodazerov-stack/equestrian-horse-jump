@@ -1,0 +1,67 @@
+// The ridden line through a landscape. Hundreds of horses have gone before:
+// their shoes have cut the soil, turf stands a hand's breadth higher at both
+// sides, loose stones lie about, and after rain water stands in the prints.
+// How deep and how wet it is comes from content/going.ts, so what the eye sees
+// is what the hooves will feel.
+import * as T from 'three'
+import {rand,clip} from '../mesh'
+import {goingMap,goingShader} from '../../content/going'
+import type {Relief} from '../wild-relief'
+
+// Rain on the ground from 0 (dry) to 1 (soaked), and the horses that have gone
+// round so far. Whoever keeps the weather sets it; until then the day is dry.
+export const weather={value:new T.Vector2(0,0)}
+let made:T.DataTexture|undefined
+// Prints of shoes on 3.1 metres of soil, tiling: slope in red and green, height
+// in blue (untouched soil is .62), crumbs in alpha.
+export function treads(){
+ if(made)return made
+ const n=512,m=n-1,q=rand(2741),px=n/3.1,h=new Float32Array(n*n).fill(.62),crumb=new Float32Array(n*n)
+ for(let o=0,cells=6,w=.11;o<6;o++,cells*=2,w*=.80){const v=Array.from({length:cells*cells},q);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const X=x/n*cells,Y=y/n*cells,a=Math.floor(X),b=Math.floor(Y),f=(X-a)*(X-a)*(3-2*(X-a)),g=(Y-b)*(Y-b)*(3-2*(Y-b)),c=(a+1)%cells,e=(b+1)%cells,k=(v[b*cells+a]*(1-f)+v[b*cells+c]*f)*(1-g)+(v[e*cells+a]*(1-f)+v[e*cells+c]*f)*g-.5;h[y*n+x]+=w*k;if(o>3)crumb[y*n+x]+=k}}
+ const rough=h.slice()
+ for(let i=0;i<460;i++){
+  // A shoe is 13 cm long. The toe digs deepest and throws a clod out behind
+  // it; the edge crumbles, and later horses tread most of it shut again.
+  const cx=q()*n,cy=q()*n,a=q()*6.28,ca=Math.cos(a),sa=Math.sin(a),old=1-i/460*.9,r=px*(.058+.012*q()),deep=(.10+.30*q()*q())*(1.15-.6*old),R=Math.ceil(r*1.9),slip=1+.7*q()*q(),soft=2.2+5*(1-old),clod=q()*6.28,X0=Math.floor(cx),Y0=Math.floor(cy)
+  for(let y=-R;y<=R;y++)for(let x=-R;x<=R;x++){
+   const k=(Y0+y&m)*n+(X0+x&m),torn=(rough[(k*7+i*977)%(n*n)]-.62)*.25+(rough[k]-.62)*1.9,u=(x*ca+y*sa)/r/slip,v=(y*ca-x*sa)/r/.92,d=Math.hypot(u,v)+torn
+   if(d<1.1){const in_=clip((1.06-d)*soft),wall=clip((d-.62)*4)*clip((1.02-d)*7)*clip((u+.9)*2);h[k]=h[k]*(1-in_*.86)+in_*.86*(.585-deep*(.62+.38*u)+(rough[k]-.62)*.65)-wall*deep*.22}
+   else if(d<1.8)h[k]+=deep*.55*clip((1.8-d)*1.5)*clip((d-1.02)*5)*clip(.5+.8*Math.cos(Math.atan2(v,u)-clod)+torn*2)
+  }
+ }
+ const out=new Uint8Array(4*n*n)
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=y*n+x,dx=h[y*n+(x+1&m)]-h[y*n+(x-1&m)],dy=h[(y+1&m)*n+x]-h[(y-1&m)*n+x];out[4*i]=clip(.5+dx*1.3)*255+.5;out[4*i+1]=clip(.5+dy*1.3)*255+.5;out[4*i+2]=clip(h[i])*255;out[4*i+3]=clip(.5+crumb[i]*4)*255}
+ const t=new T.DataTexture(out,n,n,T.RGBAFormat);t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true
+ return made=t
+}
+// The four numbers of the footing on a grid of two metres. Away from the route
+// nobody rides, so only the strip along it is worked out.
+export function lieMap(r:Relief){
+ const {cx,cz,x0,z0}=r,row=new Uint8Array(cx*cz*4),step=2
+ for(let j=0;j<cz;j++)for(let i=0;i<cx;i++){
+  if(r.near(x0+i*step,-(z0+j*step))>11){row[4*(j*cx+i)+2]=115;continue}
+  let e=i;while(e<cx&&r.near(x0+e*step,-(z0+j*step))<=11)e++
+  row.set(goingMap(r.c,x0+i*step,z0+j*step,step,e-i,1),4*(j*cx+i));i=e-1
+ }
+ const t=new T.DataTexture(row,cx,cz,T.RGBAFormat);t.minFilter=t.magFilter=T.LinearFilter;t.needsUpdate=true;return t
+}
+// ridden: how far the point belongs to the line; out_: unit vector away from
+// the line; over: metres beyond its ragged edge (negative inside).
+export const trackShader=(r:Relief,low:boolean)=>`
+ uniform sampler2D treadMap,lieMap;uniform vec2 weather;
+ ${goingShader(r.c)}
+ struct Trod{vec2 lean;float dark,shut,pool,soak,bare_;};
+ Trod trodden(vec2 q,vec2 uv,float ridden,vec2 out_,float over,float n1,float d){
+  vec4 lie=texture2D(lieMap,uv);vec3 go=goingAt(lie,weather.x,weather.y);float press=clamp(.42+.55*lie.w+1.1*go.y,0.,1.5)*ridden;
+  vec4 a=texture2D(treadMap,q/3.1);${low?'float h=a.z;vec2 s=a.xy-.502;':'vec2 q2=vec2(q.x*.743+q.y*.669,q.y*.743-q.x*.669);vec4 b=texture2D(treadMap,q2/4.3+.37);float h=min(a.z,b.z+.06);vec2 s=(a.xy-.502)+(b.xy-.502)*mat2(.743,-.669,.669,.743)*.7;'}
+  Trod o;o.lean=s*vec2(-1.,1.)*4.2*press;o.bare_=smoothstep(.62,.34,h)*min(1.,press*1.1)*.75+(.30+.45*lie.w)*smoothstep(-.1,-.7,over)*smoothstep(.3,.62,n1+.2*lie.w);
+  // The line itself is a shallow trough. Turf breaks off along its rim.
+  float lip=smoothstep(-.16,-.02,over)*smoothstep(.15,.03,over),foot=smoothstep(-.34,-.06,over)*smoothstep(.05,-.04,over);
+  o.lean-=out_*vec2(1.,-1.)*(.95*lip+.10*ridden*smoothstep(-1.4,-.2,over));
+  o.shut=mix(1.,.30+1.10*h,min(1.,press))*(1.-.42*foot);o.dark=mix(1.,.52+.74*h,min(1.,press));
+  // Rain gathers in the prints first, then joins up in the hollows between.
+  float hollow=noise(q*.31+12.)*.6+noise(q*.83+4.)*.4;o.soak=max(go.z,.0);
+  o.pool=smoothstep(.0,.07,(o.soak-.45)*1.15-(h-.42)*.55-(hollow-.38)*.95)*step(.02,weather.x)*ridden*(1.-lie.y);
+  o.lean*=1.-o.pool;return o;
+ }
+`
