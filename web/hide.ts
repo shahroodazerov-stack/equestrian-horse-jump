@@ -400,7 +400,9 @@ export function hide(look:Horse,low:boolean,built=false){
     vec3 open3=pow(vec3(max(hideAO,.02)),1.-.35*sqrt(hideDye));
     reflectedLight.indirectDiffuse*=open3;
     float seen=clamp(pow2(max(0.,dot(normal,normalize(vViewPosition))+hideAO))-1.+hideAO,0.,1.);
-    reflectedLight.indirectSpecular*=mix(seen,1.,.12)*mix(1.,.72,furry)*(1.-.72*hideVelvet*(1.-hideHorn));
+    // Behind the nostril the hair is too short to mirror a blue line of sky.
+    float nose_=smoothstep(1.22,1.33,restAt.x)*step(1.35,restAt.y);
+    reflectedLight.indirectSpecular*=mix(seen,1.,.12)*mix(1.,.72,furry)*(1.-.72*hideVelvet*(1.-hideHorn))*(1.-.6*nose_);
     // Every hair is a small bent mirror. Together they hand on a pale, broad
     // piece of the sky from the back and the tops of the muscles, most where
     // the eye skims over them. In the shade only the depth of the pigment is left.
@@ -410,7 +412,7 @@ export function hide(look:Horse,low:boolean,built=false){
      // What shines up from the ground is mostly lost between the hairs.
      reflectedLight.indirectSpecular*=mix(1.,smoothstep(-.9,.3,upward)*.7+.3,furry);upward=smoothstep(.05,1.,upward);
      // Black hair takes in most of the sky and stays black.
-     float pour=mix(.42,1.,smoothstep(.0,.035,dot(hideDye,vec3(.3,.6,.1))))*furry*reachOf.z*hideAO*(1.-.75*hideWhite)*(1.-.6*hideShorn)*(1.-.8*hideFoam)*(1.+1.2*hideTuft+1.2*tone)*hidePatch*(1.+.6*hideSweat)*mix(.35,1.,smoothstep(.55,1.05,R.y))*(1.-.90*hideVelvet)*(1.-.55*smoothstep(1.08,1.20,restAt.x)*step(1.4,restAt.y));
+     float pour=mix(.42,1.,smoothstep(.0,.035,dot(hideDye,vec3(.3,.6,.1))))*furry*reachOf.z*hideAO*(1.-.75*hideWhite)*(1.-.6*hideShorn)*(1.-.8*hideFoam)*(1.+1.2*hideTuft+1.2*tone)*hidePatch*(1.+.6*hideSweat)*mix(.35,1.,smoothstep(.55,1.05,R.y))*(1.-.90*hideVelvet)*(1.-.55*smoothstep(1.08,1.20,restAt.x)*step(1.4,restAt.y))*(1.-.75*nose_);
      vec3 through=mix(vec3(.95,.98,1.02),sqrt(hideDye/max(.004,max(hideDye.r,max(hideDye.g,hideDye.b)))),.45);
      reflectedLight.indirectSpecular+=radiance*through*max(0.,pour)*mix(.006+.026*upward*upward,.003+.034*pow(upward,4.),.85*hideInk)*(.30+2.1*skim*skim*skim);
     }
