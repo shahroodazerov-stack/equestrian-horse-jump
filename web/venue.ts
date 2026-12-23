@@ -52,6 +52,7 @@ import {photographers} from './press'
 import {handFlags} from './hand-flags'
 import {decorateWing,filler,marker,wingStyle} from './wings'
 import {cabinet,scoreOffset,timingEnd} from './timing'
+import {switchOn} from './bulbs'
 import {clearance,fairs,openSides} from './fairs'
 import {arenaLight,projectedRoof,seatLight,terraceLight} from './arena-light'
 import {galleryShade} from './gallery-shade'
@@ -528,6 +529,7 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:boolean,cr
  if(dress)judgesBoxes(structure,performanceMode)
  glazing(sc,structure,c.night,stop.scene==='hall'||stop.scene==='glass','Broadcast windows')
  bake(structure,true,32)
+ switchOn(sc,c.night)
  let indirect:T.Data3DTexture|undefined
  structure.userData.gallerySeats=true
  {

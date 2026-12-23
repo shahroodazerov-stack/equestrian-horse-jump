@@ -2,6 +2,7 @@
 // Calgary, Dublin, Rome and Doha. Local x runs along the rail and negative z
 // away from it. The lower rows belong to venue.ts. Everything behind and
 // above them, with the people up there, is built here.
+import {lamp} from './bulbs'
 import * as T from 'three'
 import {V,bake,box,group,rand,rod} from './mesh'
 import type {Patron} from './terrace'
@@ -141,7 +142,7 @@ function markopoulo(m:Making){
   const n=8,r:number[][]=[],g:number[][]=[];for(let j=0;j<=n;j++){const t=.015+.97*j/n,{y,z}=canopyAt(x,t),h=.28+.95*Math.exp(-(((t-.3)/.26)**2));for(const o of [-.11,.11])r.push([x+o,y-.2,z],[x+o,y-.2-h,z]);if(j){const a=4*j;g.push([a-4,a-3,a+1],[a-4,a+1,a],[a-2,a+3,a-1],[a-2,a+2,a+3],[a-3,a-1,a+3],[a-3,a+3,a+1])}}
   k.root.add(sweep(r,g,white,.6));const b=canopyAt(x,.93);rod(frame,white,V(x,crest,back+1.6),V(x,b.y-.3,b.z),.13,.11,10)
  }
- for(let i=0;i<(m.low?8:16);i++){const x=-60+i*8,{y,z}=canopyAt(x,.09);box(frame,m.night?0xffffff:0xf6f3e8,x,y-.36,z,1.9,.07,.24);if(i%3===1)box(frame,ink,x+3.2,y-.75,z-.4,.5,.9,.46)}
+ for(let i=0;i<(m.low?8:16);i++){const x=-60+i*8,{y,z}=canopyAt(x,.09);lamp(frame,x,y-.36,z,1.9,.07,.24);if(i%3===1)box(frame,ink,x+3.2,y-.75,z-.4,.5,.9,.46)}
  return finish(m,k)
 }
 
@@ -172,7 +173,7 @@ function soers(m:Making){
  }
  for(let j=1;j<(m.low?6:11);j++){const [y,z]=line(j/(m.low?6:11));box(frame,0xd3d4cf,0,y+.1,z,2*L,.12,.1)}
  // Loudspeakers and lamps under the roof.
- for(let i=0;i<n;i++){const x=-half+(i+.5)*2*half/n;box(frame,ink,x,nose[0]-.45,-3.3,.55,.8,.5);for(const z of [-9,-14.5]){box(frame,m.night?0xffffff:0xf5f3ea,x-2.6,line((z+2.2)/(back+.8))[0]-.3,z,1.4,.07,.2);box(frame,m.night?0xffffff:0xf5f3ea,x+2.6,line((z+2.2)/(back+.8))[0]-.3,z,1.4,.07,.2)}}
+ for(let i=0;i<n;i++){const x=-half+(i+.5)*2*half/n;box(frame,ink,x,nose[0]-.45,-3.3,.55,.8,.5);for(const z of [-9,-14.5]){for(const s of [-1,1])lamp(frame,x+s*2.6,line((z+2.2)/(back+.8))[0]-.3,z,1.4,.07,.2)}}
  // Boxes of flowers and the guests on the promenade.
  for(let i=0;i<n*2;i++){const x=-half+(i+.5)*half/n;box(frame,0xe9e6dc,x,crest+.24,-15.95,3.6,.42,.5);for(let q=0;q<(m.low?6:14);q++)box(frame,[0x3f6a2f,0x4f7a36,0xc8333c,0xe8e3d6,0xd9627a][floor(k.r()*5)],x+(k.r()-.5)*3.4,crest+.52+.14*k.r(),-15.95+(k.r()-.5)*.4,.26,.24,.24)}
  for(let i=0,q=m.low?30:110;i<q;i++)k.person((k.r()-.5)*2*(half-1),i%3?crest+.05:floorY+3.98,-16.4-(i%3?1.8:2.2)*k.r(),false)
@@ -250,7 +251,7 @@ function anglesea(m:Making){
  for(const s of [-1,1]){box(frame,panel,s*(L+2.4),(top+1)/2,-24,4.8,top+1,12);for(let j=0;j<5;j++)box(frame,0x8fa6ac,s*(L+2.4),2.5+j*3.1,-17.95,3.4,2.3,.12);k.root.add(sweep([[s*L,crest,-16],[s*L,y+rows*.5,z-rows*.86],[s*L,top+3,back],[s*L,0,back],[s*L,0,-18]],[[0,1,4],[1,2,3],[1,3,4]],panel,.7))}
  for(let i=0,q=m.low?30:120;i<q;i++)k.person((k.r()-.5)*2*(half-1),i%3?crest+.04:top+.04,i%3?-16.1-1.8*k.r():z-rows*.86-.6-.7*k.r(),false)
  // Lamps and speakers in the edge of the roof.
- for(let i=0,n=round(2*half/7);i<n;i++)box(frame,m.night?0xffffff:0xf4f1e6,-half+(i+.5)*2*half/n,front_[0]-.12,front_[1]-.9,2.2,.05,.22)
+ for(let i=0,n=round(2*half/7);i<n;i++)lamp(frame,-half+(i+.5)*2*half/n,front_[0]-.12,front_[1]-.9,2.2,.05,.22)
  return finish(m,k)
 }
 
