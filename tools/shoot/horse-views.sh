@@ -1,5 +1,5 @@
 #!/bin/bash
-# The eight fixed viewpoints by which the horse is judged. Never move them.
+# The ten fixed viewpoints by which the horse is judged. Never move them.
 # tools/shoot/horse-views.sh OUT_DIR [yard|ring|field|all]
 # Needs a running dev server, BASE=http://127.0.0.1:5173/ by default.
 # W, H and FRAMES as in shoot.mjs; the yard is always drawn at 1200 x 900.
@@ -19,7 +19,9 @@ if [ "$what" = ring ] || [ "$what" = all ];then
   "4-follow@0:600:0" \
   "5-takeoff@0:781:0:eye=0.3,1.2,6.5,0.3,1.35,0,40" \
   "6-apex@0:828:0:eye=0.3,1.2,6.5,0.3,1.35,0,40" \
-  "7-landing@0:880:0:eye=0.3,1.2,6.5,0.3,1.35,0,40"
+  "7-landing@0:880:0:eye=0.3,1.2,6.5,0.3,1.35,0,40" \
+  "9-behind@0:470:0:eye=-4.6,2.1,0.25,1,1.25,0,30" \
+  "10-quarter@0:470:0:eye=-3.4,1.9,2.3,-0.2,1.2,0,34"
 fi
 if [ "$what" = field ] || [ "$what" = all ];then
  W=$W H=$H FRAMES=$FRAMES run node tools/shoot/shoot.mjs "$out" \
