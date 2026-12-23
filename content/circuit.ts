@@ -1,6 +1,7 @@
 import {challenges} from './challenge'
 import {world} from './world'
 import {finals} from './masters'
+import {variant} from './classes'
 import {tour} from './tour'
 import {Course,ring,schooling} from './courses'
 import {grounds,type Ground} from './grounds'
@@ -48,8 +49,11 @@ export function coursesAt(site:number){
  if(site>=finals.length)return [...world[site-finals.length].courses,...tracks]
  return [finals[site],tour[site][1],tour[site][0],challenges[site],...tracks]
 }
+// Any course of a venue by its name, whether as planned or built to the
+// height of a career class.
+export const courseAt=(site:number,id:string)=>coursesAt(site).find(c=>c.id===id)??variant(id,coursesAt(site))
 export function visit(c:Course,site:number,mount:number,sand:boolean,floodlights=false):Course{
- if(!coursesAt(site).includes(c)||!stops[site]||!Number.isInteger(mount)||!mounts[mount]||typeof sand!=='boolean')throw Error('Invalid Grand Prix entry')
+ if(courseAt(site,c.id)!==c||!stops[site]||!Number.isInteger(mount)||!mounts[mount]||typeof sand!=='boolean')throw Error('Invalid Grand Prix entry')
  if(typeof floodlights!=='boolean'||(floodlights&&site!==0))throw Error('Invalid Athens lighting option')
  const place=stops[site]
  const circuit={site,mount,sand,...(floodlights?{floodlights:true as const}:{})}
