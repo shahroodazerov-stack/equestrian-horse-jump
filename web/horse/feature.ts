@@ -7,8 +7,9 @@ import {recordFor} from '../career'
 import type {Run} from '../run'
 import type {Ride} from '../vault'
 import {good} from './jump-form'
-import {calm,follow,onHorse} from './reactions'
-import {styleOf,styles,plain,type Style} from './style-table'
+import {follow,idle} from './life'
+import {calm,onHorse,type Way} from './reactions'
+import {styleOf,styles,plain} from './style-table'
 
 // The test pictures (tools/shoot) load this file without the menus of the game. There a
 // tool says itself which ride it draws (way.ride), and the state of the app would not load.
@@ -25,26 +26,27 @@ function rideOf(s:Float32Array):Run|undefined{
 }
 // A horse of the career by its name on the start list. One that has been sold since
 // still moves like itself in an old replay if the ride has kept its figures.
-function mannerOf(c:Ride['c'],mount?:Ride['mount'],horse=0):Readonly<Style>{
+function mannerOf(way:Way,c:Ride['c'],mount?:Ride['mount'],horse=0){
  const e=c.entry
- if(!e)return styles[c.circuit?.mount??horse]??plain
+ if(!e){const n=c.circuit?.mount??horse;way.seed=n;way.manner=styles[n]??plain;return}
  const disk=game?.app.disk
  for(const k of disk?[disk.career,...disk.parked??[]]:[]){
   const y=k?.state,h=y?.horses.find(h=>h.name===e.horse&&h.look===e.mount)
-  if(y&&h){const record=recordFor(y,h);return styleOf(mount??mountOf(record),record.id)}
+  if(y&&h){const record=recordFor(y,h);way.seed=record.id;way.manner=styleOf(mount??mountOf(record),record.id);return}
  }
- const id=[...e.horse].reduce((n,a)=>n*31+a.charCodeAt(0)|0,7)
- return styleOf(mount??mountOf(recordOf({id,name:e.horse,look:e.mount,sex:0,age:8})),id)
+ way.seed=[...e.horse].reduce((n,a)=>n*31+a.charCodeAt(0)|0,7)%9973
+ way.manner=styleOf(mount??mountOf(recordOf({id:way.seed,name:e.horse,look:e.mount,sex:0,age:8})),way.seed)
 }
 onHorse((way,course)=>{
- if(course?.entry)way.manner=mannerOf(course)
+ if(course?.entry)mannerOf(way,course)
  let known:Ride|undefined
- way.follow=s=>{
-  if(way.ride){follow(way,way.ride,s);return}
+ way.follow=(s,_,clock)=>{
+  if(way.ride){follow(way,way.ride,s,clock);return}
   const run=rideOf(s)
-  // At home, on the podium and in the walk round a course nobody has anything on his mind.
-  if(!run){way.form=good;way.mood=calm;return}
-  if(known!==run.rec)way.manner=mannerOf(run.rec.c,run.rec.mount,(known=run.rec).horse)
-  follow(way,run.rec,s)
+  // At home, on the podium and in the walk round a course he has nothing on his mind and
+  // does what horses do when they stand.
+  if(!run){way.form=good;way.mood=s[4]<.05?idle(clock,way.seed??0,way.ease??0):calm;return}
+  if(known!==run.rec)mannerOf(way,(known=run.rec).c,run.rec.mount,run.rec.horse)
+  follow(way,run.rec,s,clock)
  }
 })

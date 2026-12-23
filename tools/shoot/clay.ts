@@ -21,7 +21,8 @@ import {schooling} from '../../content/courses'
 import {St,stateSize} from '../../content/ride-events'
 import {styles} from '../../web/horse/style-table'
 import {good} from '../../web/horse/jump-form'
-import {calm,follow,type Told} from '../../web/horse/reactions'
+import {follow,idle} from '../../web/horse/life'
+import {calm,type Told} from '../../web/horse/reactions'
 
 const {pair}=await import('../../web/pair')
 const [out='clay.png',what='jump',view='side',more='{}']=process.argv.slice(2),o=JSON.parse(more)
@@ -39,7 +40,7 @@ const feel:Told|undefined=o.feel&&{tick:begin,value:.8,...o.feel}
 const dips:Record<number,(a:number)=>number[]>={25:a=>[-.15*a,-.19*a,.34+.5*a],26:a=>[-.06*a,.05*a,.42],31:a=>[.07*a,-.20*a,.5]}
 function frame(t:number):Frame{
  if(told){const f=told.frames[Math.round(told.e.tick+120*t)-told.from];return {...f,touch:f.touch??Infinity,s:Float32Array.from(f.s),version:told.version}}
- run.seek(Math.round(begin+(feel?(t%.625+.625)%.625:t)*120))
+ run.seek(Math.round(begin+(o.idle!==undefined?0:feel?(t%.625+.625)%.625:t)*120))
  const s=new Float32Array(stateSize);s.set(run.s);s[St.Tank]=o.tank??1;s[St.Heat]=o.heat??.2;s[St.Hand]=o.hand??.3;s[St.LookHow]=o.look??0;s[St.Seat]=1
  if(feel){
   s[0]=begin+t*120
@@ -62,9 +63,10 @@ const sun=new T.Vector3(from==='behind'||from==='quarter'?-.6:.25,.75,from==='be
 times.forEach((t,k)=>{
  const {s,touch,prepared,turn,look,shoes,version}=frame(t),X=k%cols*W,Y=(row*deep+Math.floor(k/cols))*H,near=new Float32Array(W*H).fill(1e9)
  if(told||feel||o.look||o.tank!==undefined||o.heat)follow(actor.way,told?{events:told.events,c:course,version}:{events:feel?[feel]:[],c:course,version:22},s)
+ if(o.idle!==undefined)actor.way.mood=idle(t,o.idle)
  if(o.say)console.log(t,actor.way.form,s[19].toFixed(2),(s[18]*57.3).toFixed(1))
  if(o.plain)actor.way.mood=calm
- actor.pose(s,s[0]/120,0,touch,false,prepared,turn,look,version,shoes)
+ actor.pose(s,o.idle===undefined?s[0]/120:t,0,touch,false,prepared,turn,look,version,shoes)
  actor.root.position.set(0,0,0);actor.root.rotation.set(0,0,0);actor.root.updateMatrixWorld(true)
  const dot=(x:number,y:number,z:number,r:number,gr:number,bl:number)=>{if(x<0||y<0||x>=W||y>=H||near[y*W+x]<=z)return;near[y*W+x]=z;const i=((Y+y)*W*cols+X+x)*3;img[i]=r;img[i+1]=gr;img[i+2]=bl}
  for(let i=0;i<n;i++){actor.horse.getVertexPosition(i,v).toArray(at,3*i);const z=-a.copy(v).applyMatrix4(cam.matrixWorldInverse).z;v.project(cam);seen[3*i]=(v.x+1)/2*W;seen[3*i+1]=(1-v.y)/2*H;seen[3*i+2]=z}

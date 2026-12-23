@@ -24,7 +24,7 @@
 //  run-out   the neck is bent towards the hand that holds and the shoulder escapes the
 //            other way.
 import {clip} from '../mesh'
-import {formAt,good,type Form,type Shape} from './jump-form'
+import type {Form,Shape} from './jump-form'
 import type {Style} from './style-table'
 import {Happens as H,St,type Detail} from '../../content/ride-events'
 import type {Course} from '../../content/courses'
@@ -184,7 +184,7 @@ export type Told=Detail&{type:number,tick:number,index?:number,value?:number,lim
 const lasts:Record<number,number>={[H.Spook]:1.4,[H.Stumble]:1.8,[H.Slip]:.9,[H.Buck]:1.3,[H.Refusal]:1.7,[H.Rattle]:.6,[H.Rail]:.6,[H.RunOut]:1.9}
 // From the events of a ride and the tick. s is its state, of which only rides from
 // revision 22 on tell of a look, of strength and of heat.
-export function moodAt(events:readonly Told[],tick:number,s:Float32Array,revision:number,clock=tick/120):Readonly<Mood>{
+export function moodAt(events:readonly Told[],tick:number,s:Float32Array,revision:number,clock=tick/120,alive?:(m:Mood,free:number)=>void):Readonly<Mood>{
  const m=blank(),now=revision>=22;let any=false,landed=Infinity,looked:Told|undefined
  // The latest of each kind and limb is enough: what is older has faded.
  for(let i=events.length-1;i>=0;i--){
@@ -207,28 +207,25 @@ export function moodAt(events:readonly Told[],tick:number,s:Float32Array,revisio
   }else if(e.type===H.Rattle||e.type===H.Rail)add(m,flinch(t,e.type===H.Rail?.9:.55,limb>=0&&limb%2===0))
   any=true
  }
+ // Over a fence every neck does the same: what stays is taken off and comes back.
+ const free=s[19]>=0?1-smooth(s[19]/.23):smooth(landed/.42)
  if(now){
-  // Over a fence every neck does the same: what stays is taken off and comes back.
-  const free=s[19]>=0?1-smooth(s[19]/.23):smooth(landed/.42),how=s[St.LookHow]
+  const how=s[St.LookHow]
   if(how>0&&free>0){add(m,look(looked?(tick-looked.tick)/120:9,how,looked?.value??how),free);any=true}
   const empty=clip((.46-s[St.Tank])/.34),hot=clip((s[St.Heat]-.40)/.45)
   if(empty||hot){add(m,state(clock,empty,hot,s[St.Hand]),free);m.heave=Math.max(m.heave,smooth(empty));any=true}
  }
+ if(alive){alive(m,free);any=true}
  return any?bounded(m):calm
 }
 
 // ---- Who fills it in -------------------------------------------------------------
 // Every horse that is made carries one of these in userData.way of its root. follow is
 // asked before every pose, so that the first picture after a seek is right as well.
-// A tool or a study that has no game around it puts its own ride into `ride`.
+// A tool or a study that has no game around it puts its own ride into `ride`. seed is a
+// number of the horse for its small habits, ease is 1 for a horse at leisure in the yard.
 export type Rode={events:readonly Told[],c:Course,version:number}
-export type Way={form:Readonly<Form>,manner:Readonly<Style>,mood:Readonly<Mood>,ride?:Rode,follow?:(s:Float32Array,revision:number,clock:number)=>void}
+export type Way={form:Readonly<Form>,manner:Readonly<Style>,mood:Readonly<Mood>,ride?:Rode,seed?:number,ease?:number,follow?:(s:Float32Array,revision:number,clock:number)=>void}
 const waiting:((way:Way,course?:Course)=>void)[]=[]
 export const onHorse=(f:(way:Way,course?:Course)=>void)=>{waiting.push(f)}
 export const meet=(way:Way,course?:Course)=>{for(const f of waiting)f(way,course)}
-// All of it for one moment of a ride, from its events alone. Nothing is remembered
-// between two pictures, so forwards, backwards and slowly give the same horse.
-export function follow(way:Way,{events,c,version}:Rode,s:Float32Array,clock=s[0]/120){
- way.form=version<22?good:formAt(events,s[0],i=>c.g[i]?.h??1,s[St.Tank])
- way.mood=moodAt(events,s[0],s,version,clock)
-}
