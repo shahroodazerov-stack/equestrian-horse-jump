@@ -119,7 +119,7 @@ const placing=(roof:boolean,depth:boolean,sides:number)=>{const wide=sides>6?4:3
 `}
 export type Look={tint?:(p:Plant)=>T.Color,name:string}
 // Garden shrubs were scanned in a wet spring. Bring them to high summer.
-const season:Record<string,[number,number,number]>={birch0:[.80,.72,1.02],bush0:[.70,.56,.74],bush1:[.74,.76,.72],banana0:[.66,.74,.62],banana1:[.62,.72,.60],treefern0:[.80,.84,.72],'beech0+':[.23,.52,.85],'beech1+':[.36,.80,1],'spruce1!':[1.30,1.06,.70],'maple1!':[.80,.40,.92],'oak0!':[.62,.44,.90],'oak0+':[.29,.53,.80],'maple0+':[.29,1.05,1.2],'birch0!':[2.5,1.5,.42],thicket0:[.72,.86,.72],thicket1:[.70,.86,.70],giant0:[.84,.94,.84],giant1:[.80,.92,.80]}
+const season:Record<string,[number,number,number]>={birch0:[.80,.72,1.02],bush0:[.70,.56,.74],bush1:[.74,.76,.72],banana0:[.66,.74,.62],banana1:[.62,.72,.60],treefern0:[.80,.84,.72],'beech0+':[.23,.52,.85],'beech1+':[.36,.80,1],'spruce1!':[1.02,1.0,.80],bamboo0:[.62,.70,.80],'maple1!':[.80,.40,.92],'oak0!':[.62,.44,.90],'oak0+':[.29,.53,.80],'maple0+':[.29,1.05,1.2],'birch0!':[2.5,1.5,.42],thicket0:[.72,.86,.72],thicket1:[.70,.86,.70],giant0:[.84,.94,.84],giant1:[.80,.92,.80]}
 // Plants that never grow into trees, in metres.
 const tallest:Record<string,number>={banana0:5.6,banana1:6.4,treefern0:5.2,flower0:2.6,flower1:2.8,flower2:2.2}
 type Stand={name:string,place:T.InstancedBufferAttribute,shape:T.InstancedBufferAttribute,dye:T.InstancedBufferAttribute,geometries:T.InstancedBufferGeometry[],meshes:T.Mesh[],e:Entry,reach?:T.IUniform<number>}
@@ -233,7 +233,7 @@ function plant(sc:T.Scene,counts:Map<string,number>,look:Look,shade:boolean){
       diffuseColor.rgb=mix(vec3(dot(diffuseColor.rgb,vec3(.3,.6,.1))),diffuseColor.rgb,.62)*mix(vec3(.80,.82,.80),vec3(2.1,1.85,1.7),bark);
       #endif`)
      .replace('#include <normal_fragment_begin>','vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;')
-     .replace('#include <aomap_fragment>',petals(name)?'reflectedLight.indirectDiffuse*=min(1.,lit1.z*1.05)+.20*vec3(1.12,.93,.93);':'reflectedLight.indirectDiffuse*=min(1.,lit1.z*1.15+.03);')
+     .replace('#include <aomap_fragment>',petals(name)?'reflectedLight.indirectDiffuse*=(min(1.,lit1.z*1.05)+.18)*vec3(1.17,.95,.87);':'reflectedLight.indirectDiffuse*=min(1.,lit1.z*1.15+.03);')
    }
    Object.assign(mat,{defines:{THROUGH:petals(name)?'vec3(1.10,.98,1.03)':`(vec3(1.25,1.35,.62)*${lit(name)})`,UMBRELLA:Number(name.startsWith('stone'))}})
    mat.customProgramCacheKey=()=>'crown'+sides+roof+petals(name)+(name==='bush0')+/^(maple|oak).*!$/.test(name)+/^(cypress|bush|stone)/.test(name)+(e.metres[0]>7)

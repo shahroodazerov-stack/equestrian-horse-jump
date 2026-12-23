@@ -69,8 +69,8 @@ export const planters:Record<string,(s:Site)=>readonly [string,number]>={
  // them so that the white has something to stand against, a red pine here and there, bamboo in thickets.
  blossom:({x,v,edge,crest,d,q})=>{
   const dark=noise(x*.017+23,v*.017+5)*.68+noise(x*.055,v*.055+17)*.32+.035*clip(crest)+.09*smooth(24,70,d)
-  if(dark>.62)return deal(q(),['spruce1!',.80,21],['pine2',.20,13])
-  if(noise(x*.031+71,v*.031+2)*.8+noise(x*.11,v*.11+6)*.2>.665&&d>17)return ['bamboo0',9.5]
+  if(dark>.635)return deal(q(),['spruce1!',.62,22],['spruce1!',.20,15],['pine2',.18,13])
+  if(noise(x*.031+71,v*.031+2)*.8+noise(x*.11,v*.11+6)*.2>.715&&d>17)return ['bamboo0',8.5]
   if(edge<.42)return deal(q(),['cherry0',.74,9.2],['cherry1',.18,10],['pine2',.08,12])
   return deal(q(),['cherry0',.44,9.2],['cherry1',.46,10.4],['cherry2',.04,8],['spruce1!',.06,20])
  },
@@ -92,7 +92,7 @@ const banks:Record<string,readonly (readonly [string,number,number])[]>={autumn:
 // One old tree alone on a rise, seen from the ride a hundred metres before: where along the route (0..1), which side.
 const lone:Record<string,{name:string,h:number,at:readonly number[]}>={blossom:{name:'cherry0',h:11.4,at:[.10,.27,.46,.63,.86]}}
 // And one beside the ride that holds a bough across the way.
-const across:Record<string,{name:string,h:number,side:number,at:readonly number[]}>={blossom:{name:'cherry0',h:12.2,side:8.6,at:[.05,.19,.36,.55,.74,.92]}}
+const across:Record<string,{name:string,h:number,side:number,at:readonly number[]}>={blossom:{name:'cherry0',h:12.2,side:8.6,at:[.035,.155,.30,.44,.60,.735,.865]}}
 // One kind of tree for each stretch of an avenue.
 // The kinds that a row of trees is made of, and the one that has taken the place of a lost tree.
 const avenues:Record<string,readonly (readonly [string,number,string,number])[]>={autumn:[['beech0',17.5,'oak1+',16],['oak0',16.5,'maple1!',14.5],['maple0',15.5,'birch1',14],['oak1',17,'oak1+',16],['beech1',19,'maple1!',15],['oak1+',16.5,'maple0',15]],blossom:[['cherry1',10.4,'cherry0',9.2],['cherry0',9.6,'cherry1',10],['cherry0',9.4,'cherry0',9.8],['cherry1',10,'cherry2',8.2]]}
@@ -105,7 +105,7 @@ export function woods(r:Relief,keep:readonly Spot[],gardens:readonly {kind:Speci
  const jumps=c.g.filter(g=>g.k>0),runIn=(x:number,v:number)=>r.near(x,v)<12.4&&jumps.some(g=>{const a=x-g.p[0],e=v-g.p[1];return a*a+e*e<64*64})
  const planter=planters[c.land!] as typeof planters[string]|undefined,avenue=avenues[c.land!] as typeof avenues[string]|undefined
  const crest=(x:number,v:number)=>r.height(x,v)-(r.height(x+45,v)+r.height(x-45,v)+r.height(x,v+45)+r.height(x,v-45))/4
- const add=(kind:Species,x:number,v:number,h:number,sink=.12,name?:string)=>(kind==='scrub'||!runIn(x,v))&&plan.push({kind,...(name?{name}:{}),x,y:r.height(x,v)-sink-h*.004,z:-v,h,w:h*(name?.startsWith('cherry')?.78:name?.startsWith('spruce')?.22:kind==='cypress'?.2:kind==='scrub'?.62:kind==='palm'?.32:.40)*(.88+.3*q()),yaw:q()*6.283,tint:.75+.5*q()})
+ const add=(kind:Species,x:number,v:number,h:number,sink=.12,name?:string,sure=false)=>(sure||kind==='scrub'||!runIn(x,v))&&plan.push({kind,...(name?{name}:{}),x,y:r.height(x,v)-sink-h*.004,z:-v,h,w:h*(name?.startsWith('cherry')?.78:name?.startsWith('spruce')?.22:kind==='cypress'?.2:kind==='scrub'?.62:kind==='palm'?.32:.40)*(.88+.3*q()),yaw:q()*6.283,tint:.75+.5*q()})
  // Who stands where, in squares of eight metres.
  const cells=new Map<number,[number,number,number][]>(),cell=(x:number,v:number)=>Math.floor(x/8)*4096+Math.floor(v/8)
  const taken=(x:number,v:number,own:number)=>{const k=cell(x,v);if(!cells.has(k))cells.set(k,[]);cells.get(k)!.push([x,v,own])}
@@ -153,10 +153,12 @@ export function woods(r:Relief,keep:readonly Spot[],gardens:readonly {kind:Speci
  const R=c.route,metres=[0];for(let i=1;i<R.length;i++)metres.push(metres[i-1]+Math.hypot(R[i][0]-R[i-1][0],R[i][1]-R[i-1][1]))
  const along=(m:number)=>{let i=metres.findIndex(k=>k>=m);i=Math.min(R.length-3,Math.max(2,i));const dx=R[i+2][0]-R[i-2][0],dv=R[i+2][1]-R[i-2][1],n=Math.hypot(dx,dv)||1;return [R[i][0],R[i][1],dx/n,dv/n] as const},whole=metres[metres.length-1]
  const quiet=(x:number,v:number,far:number)=>c.g.every(g=>!g.k||Math.hypot(g.p[0]-x,g.p[1]-v)>far)
- const bough=across[c.land!];if(bough)for(const [k,at] of bough.at.entries())for(let j=0;j<24;j++){
-  const [x,v,dx,dv]=along(at*whole+j*9),side=(j+k)%2?1:-1,px=x+dv*side*bough.side,pv=v-dx*side*bough.side
-  if(!quiet(px,pv,74)||runIn(px,pv)||wet(px,pv,2.5)||!free(px,pv,3)||r.near(px,pv)<bough.side-.8)continue
-  clear_(px,pv,7.4);add('olive',px,pv,bough.h,.12,bough.name);break
+ // The ways that lead to a fence. A bough may hang over the ride behind the last one, long before the next.
+ const leads=across[c.land!]?jumps.flatMap(g=>{let k=0,best=1e9;R.forEach((p,i)=>{const e=(p[0]-g.p[0])**2+(p[1]-g.p[1])**2;if(e<best){best=e;k=i}});let i=k;while(i>0&&metres[k]-metres[i]<64)i--;return R.slice(i,k+1)}):[]
+ const bough=across[c.land!];if(bough)for(const [k,at] of bough.at.entries())for(let j=0;j<40;j++){
+  const [x,v,dx,dv]=along(at*whole+j*4),side=(j+k)%2?1:-1,px=x+dv*side*bough.side,pv=v-dx*side*bough.side
+  if(!quiet(px,pv,21)||leads.some(p=>(p[0]-px)**2+(p[1]-pv)**2<12.8*12.8)||wet(px,pv,2.5)||!free(px,pv,3)||r.near(px,pv)<bough.side-.8)continue
+  clear_(px,pv,7.4);add('olive',px,pv,bough.h,.12,bough.name,true);break
  }
  const alone=lone[c.land!];if(alone)for(const at of alone.at){
   let best=-1e9,spot:readonly [number,number]|undefined
@@ -235,10 +237,10 @@ function ground(sc:T.Scene,r:Relief,wood:(x:number,v:number)=>number,fields:read
   select(camera:T.PerspectiveCamera){
    const at=camera.position;if(!stale&&(at.x-seen.x)**2+(at.y-seen.y)**2+(at.z-seen.z)**2<.0625)return
    seen.copy(at);stale=false
-   const lens=1/Math.max(.35,camera.projectionMatrix.elements[5]/2.36),near=(low?0:6/lens)**2,mid=(low?8:16/lens)**2,far=(range*width-1.5)**2,start=(range*width-13)**2,count=live.levels.map(()=>[0,0,0])
+   const lens=1/Math.max(.35,camera.projectionMatrix.elements[5]/2.36),near=(low?0:(planned?6:3.9)/lens)**2,mid=(low?(planned?8:6):(planned?16:10.5)/lens)**2,far=(range*width-1.5)**2,start=(range*width-13)**2,count=live.levels.map(()=>[0,0,0])
    for(let i=0;i<capacity;i++){
     const o=16*i,x=roots[o+12],y=roots[o+13],z=roots[o+14],r2=(x-hx)**2+(z+hv)**2;if(r2>=far||Math.abs(roots[o+5])<.04)continue
-    const d2=(x-at.x)**2+(y-at.y)**2+(z-at.z)**2,level=d2<near?0:d2<mid?1:2,g=clip((far-r2)/(far-start)),thin=planned&&level===2&&d2>30*30?1:0,k=g*g*(3-2*g)*(thin?1.22:1);if(k<.03||thin&&i%5>2)continue
+    const d2=(x-at.x)**2+(y-at.y)**2+(z-at.z)**2,level=d2<near?0:d2<mid?1:2,g=clip((far-r2)/(far-start)),thin=level===2&&d2>(planned?900:400)?1:0,k=g*g*(3-2*g)*(thin?planned?1.22:1.34:1);if(k<.03||thin&&i%5>(planned?2:1))continue
     const {m,season}=live.levels[kind[i]][level],n=count[kind[i]][level]++,data=m.instanceMatrix.array
     for(let j=0;j<12;j++)data[16*n+j]=roots[o+j]*k
     for(let j=12;j<16;j++)data[16*n+j]=roots[o+j]
@@ -251,18 +253,18 @@ function ground(sc:T.Scene,r:Relief,wood:(x:number,v:number)=>number,fields:read
 // Leaves, petals, seeds or fine rain in the air around the lens.
 function adrift(root:T.Object3D,b:Biome,sun:T.Vector3,key:T.Vector3,fill:number,clock:T.IUniform,low:boolean){
  if(!b.drift)return
- const mode=['leaves','petals','pollen','mist','spray'].indexOf(b.drift),n=Math.round([240,620,420,380,240][mode]*(low?.4:1)),g=new T.InstancedBufferGeometry(),q=rand(515),a=new Float32Array(4*n)
+ const mode=['leaves','petals','pollen','mist','spray'].indexOf(b.drift),n=Math.round([240,1150,420,380,240][mode]*(low?.4:1)),g=new T.InstancedBufferGeometry(),q=rand(515),a=new Float32Array(4*n)
  for(let i=0;i<4*n;i++)a[i]=q()
  g.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,1,-1,0,-1,1,0,1,1,0],3));g.setIndex([0,1,2,1,3,2]);g.setAttribute('seed',new T.InstancedBufferAttribute(a,4));g.instanceCount=n
  const ink=[[V(.36,.135,.030),V(.50,.33,.045)],[V(.86,.62,.68),V(.90,.78,.80)],[V(.9,.82,.55),V(.95,.92,.8)],[V(.8,.85,.85),V(.7,.8,.6)],[V(.85,.88,.9),V(.85,.88,.9)]][mode]
  const m=new T.ShaderMaterial({name:'Adrift',transparent:true,depthWrite:false,side:T.DoubleSide,uniforms:{clock,sun:{value:sun},key:{value:key},fill:{value:fill},one:{value:ink[0]},two:{value:ink[1]}},
   vertexShader:`attribute vec4 seed;uniform float clock;varying vec2 p_;varying float tone,face,near_;uniform vec3 sun;
-   void main(){vec3 box=vec3(${mode<2?'34.,13.,34.':'26.,8.,26.'});float t=clock*(.7+.6*seed.w);
+   void main(){vec3 box=vec3(${mode===1?'44.,13.,44.':mode<2?'34.,13.,34.':'26.,8.,26.'});float t=clock*(.7+.6*seed.w);
     vec3 at=seed.xyz*box+vec3(${mode<2?'.9':'.25'}*t+.7*sin(t*.9+seed.w*40.),${mode<2?'-.62':mode===3?'-.05':'.06'}*t+.25*sin(t*1.7+seed.x*30.),.45*t+.6*cos(t*.7+seed.y*37.));
     vec3 c=cameraPosition;at=mod(at-c+box*.5,box)-box*.5+c;vec4 v=viewMatrix*vec4(at,1.);
-    float s=${['.027','.014','.0065','.0055','.006'][mode]}*(.7+.6*seed.w);float a=t*${mode<2?'2.6':'.3'}+seed.x*6.28,e=t*${mode<2?'1.9':'.2'}+seed.y*6.28;vec2 o=position.xy*vec2(1.,${mode===0?'.8':mode===1?'.7':'1.'});
+    float s=${['.027','.0165','.0065','.0055','.006'][mode]}*(.7+.6*seed.w);float a=t*${mode<2?'2.6':'.3'}+seed.x*6.28,e=t*${mode<2?'1.9':'.2'}+seed.y*6.28;vec2 o=position.xy*vec2(1.,${mode===0?'.8':mode===1?'.7':'1.'});
     ${mode<2?'vec3 u=vec3(cos(a),sin(a)*cos(e),sin(a)*sin(e)),w=vec3(-sin(a),cos(a)*cos(e),cos(a)*sin(e));v.xyz+=(u*o.x+w*o.y)*s;face=abs(dot(normalize(cross(u,w)),(viewMatrix*vec4(sun,0.)).xyz));':'v.xy+=o*s;face=pow(max(0.,dot(normalize(at-c),sun)),3.);'}
-    p_=position.xy;tone=seed.z;near_=smoothstep(.5,1.6,-v.z)*smoothstep(${mode<2?'17.,11.':'13.,8.'},-v.z);gl_Position=projectionMatrix*v;}`,
+    p_=position.xy;tone=seed.z;near_=smoothstep(.5,1.6,-v.z)*smoothstep(${mode===1?'22.,14.':mode<2?'17.,11.':'13.,8.'},-v.z);gl_Position=projectionMatrix*v;}`,
   fragmentShader:`varying vec2 p_;varying float tone,face,near_;uniform vec3 key,one,two;uniform float fill;
    void main(){${mode===0?`// Lobes along both sides, a stalk, a dark vein down the middle.
     float t_=p_.x*.5+.5,wide_=.52*pow(max(0.,sin(3.14*pow(t_,.8))),.7)*(1.+.24*sin(t_*25.+tone*9.)*step(.4,fract(tone*7.)))+.03,r=abs(p_.y)/wide_;if(r>1.)discard;`:'float r=length(p_);if(r>1.)discard;'}vec3 c=mix(one,two,tone)*${mode===0?'(.55+.6*fract(tone*13.))*(1.-.35*smoothstep(.12,.0,r))':'1.'}*.3183*(key*${mode<2?'(.25+.9*face)':'(.10+3.2*face)'}+fill);gl_FragColor=vec4(c,${mode<2?'smoothstep(1.,.8,r)':'smoothstep(1.,.1,r)*'+['0','0','.75','.5','.45'][mode]}*near_);

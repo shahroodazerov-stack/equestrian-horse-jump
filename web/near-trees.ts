@@ -65,7 +65,7 @@ const light=(leaf:boolean,through:string,stem=false,petal=through.startsWith('ve
  void RE_Near(const in IncidentLight directLight,const in vec3 geometryPosition,const in vec3 geometryNormal,const in vec3 geometryViewDir,const in vec3 geometryClearcoatNormal,const in LambertMaterial material,inout ReflectedLight reflectedLight){
   vec3 l=directLight.direction,d=vec3(dot(l,across),dot(l,above),dot(l,ahead)),w=d*d;float c=dot(geometryNormal,l),pass=w.x*(d.x>0.?g0.x:g0.y)+w.y*(d.y>0.?g0.z:0.)+w.z*(d.z>0.?g0.w:g1.x);
   ${leaf?stem?`// Leaf by leaf: each turns its own way, shades the ones behind it, and shines a little.
-  vec3 face=vec3(${petal?'.26+.80*max(c,0.)':'.07+1.02*max(c,0.)'})+max(-c,0.)*${petal?through:`vec3(.80,.86,.38)*${through}`};face*=mix(${petal?'.46':'.26'},1.08,deep_);sheen_+=directLight.color*pass*deep_*(${petal?'.004':'.016'}*pow(max(0.,dot(geometryNormal,normalize(l+geometryViewDir))),18.));`:`vec3 face=vec3(.20+.80*max(c,0.))+max(-c,0.)*vec3(.80,.86,.38)*${through};face*=mix(.42,1.,deep_);`:'vec3 face=vec3(max(0.,.12+.88*c));'}
+  vec3 face=vec3(${petal?'.26+.80*max(c,0.)':'.07+1.02*max(c,0.)'})+max(-c,0.)*${petal?through:`vec3(.80,.86,.38)*${through}`};face*=mix(${petal?'.58':'.26'},1.08,deep_);sheen_+=directLight.color*pass*deep_*(${petal?'.004':'.016'}*pow(max(0.,dot(geometryNormal,normalize(l+geometryViewDir))),18.));`:`vec3 face=vec3(.20+.80*max(c,0.))+max(-c,0.)*vec3(.80,.86,.38)*${through};face*=mix(.42,1.,deep_);`:'vec3 face=vec3(max(0.,.12+.88*c));'}
   reflectedLight.directDiffuse+=directLight.color*pass*face*1.32*BRDF_Lambert(material.diffuseColor);
  }
  #undef RE_Direct
@@ -73,7 +73,7 @@ const light=(leaf:boolean,through:string,stem=false,petal=through.startsWith('ve
 `
 const shade='reflectedLight.indirectDiffuse*=min(1.,(g1.y*1.18+.02)*1.15+.03)*mix(.55,1.,deep_);'
 // White petals throw the light on, so that the inside of a cherry is never dark.
-const glow='reflectedLight.indirectDiffuse*=(min(1.,g1.y*1.05)+.26*vec3(1.12,.93,.93))*mix(.74,1.,deep_);'
+const glow='reflectedLight.indirectDiffuse*=(min(1.,g1.y*1.05)+.24)*vec3(1.14,.95,.89)*mix(.78,1.,deep_);'
 function timber(m:Model,u:Record<string,T.IUniform>){
  const mat=new T.MeshLambertMaterial({name:'Bark'})
  mat.onBeforeCompile=s=>{

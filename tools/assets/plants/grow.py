@@ -421,7 +421,7 @@ def bud(colour, leaf=False):
 def cherry_leaves(season):
     """Flowers as they open, rose in the bud and nearly white when full, and the first bronze leaves. No season has another dress."""
     def pool(tint, open_, buds, green, k): return [blossom(k + i, np.array(tint) * q) for i, q in zip(range(open_), (1, .97, 1.03, .95, 1., 1.02, .98, 1.))] + [blossom(k + 20 + i, np.array(tint) * .93, 1.0) for i in range(4)] + [bud([.62, .22, .31]) for _ in range(buds)] + [bud([.24, .115, .045], True) for _ in range(green)]
-    return [pool([.88, .725, .775], 9, 2, 1, 300), pool([.90, .795, .825], 11, 1, 1, 340)]
+    return [pool([.90, .700, .760], 9, 2, 1, 300), pool([.92, .785, .820], 11, 1, 1, 340)]
 
 
 def spruce_leaves(season):
