@@ -49,7 +49,7 @@ export class Lines{
  draw(eye:PerspectiveCamera,tick:number,shot:string,bar:number){
   const d=this.d;if(!d)return
   const {effort:e,take,apex,hoof}=d.study,g=this.film.course.g[e.gate],film=this.film
-  const words=this.plate.getBoundingClientRect()
+  this.speak(tick);const words=this.plate.getBoundingClientRect()
   const line=(id:string,cls:string,on:boolean,pts:()=>At[])=>{
    let pair=this.strokes.get(id)
    if(!pair){if(!on)return;pair=['under '+cls.replace(/gold|red|dash/g,''),cls].map(c=>{const p=document.createElementNS(xml,'path');p.setAttribute('class',c);this.svg.append(p);return p}) as [SVGPathElement,SVGPathElement];this.strokes.set(id,pair)}
@@ -101,7 +101,6 @@ export class Lines{
    line('gap','fine '+cls,there&&near,()=>[[at[0],at[1]-.046,at[2]],[at[0],at[1]-.046-hoof.air,at[2]]])
    tip('hoof',hoof.touched?'bad':'gold',there,at,`<b>${limbs[hoof.limb]()}</b><span>${sum(hoof.air)}</span>`,1,near?-1:1)
   }
-  this.speak(tick)
  }
  // The words come one after the other, each when the picture shows it.
  private speak(tick:number){
