@@ -79,10 +79,20 @@ let byHand=false
 const title=(c:Course)=>c.mode===2?'Cross-country':c.mode===1?'Dressage':'Show jumping'
 const detail=(c:Course)=>c.mode===1?test(c.id).length+' movements · 20 × 60 m':c.g.filter(g=>g.k&&!g.alt).length+(c.id==='intro'?' effort · ':' efforts · ')+Math.round(c.len).toLocaleString('en-US')+' m · '+time(c.limit).slice(0,-3)
 const guideCanvas='<canvas class="minimap" id="course" width="972" height="1140" aria-label="Plan of the course"></canvas>'
-const rules=`<span class="tag">Game rules · 04</span><p>The centre of the horse’s trunk triggers each line. Cross the start once in the direction shown. The clock stays live if you circle back. Take each number in order with red triangles on your right. A fallen top pole or foot in open water costs four. The first refusal costs four, the second ends the round. Re-enter a refused combination at A. The clock continues. Each started four seconds over time adds one, or each started second in the jump-off. Twice the allowance ends your ride.</p>
-<span class="tag">Dressage</span><p>Marks out of ten are weighted by coefficient. The judge uses line (30%), rhythm (25%), execution (20%), balance (15%) and transitions (10%). A missed movement earns zero. In Freestyle, phrasing contributes 14% of the mark. Hold the requested position before saluting.</p>
-<span class="tag">Eventing</span><p>Dressage penalties are 1.5 times the difference from 100%, rounded to tenths. Cross-country adds 0.4 per started second past 9:46. Refusals cost 20, then 40. A third ends the test. Take either flagged route at a split. The best three finishers of five count. The team result closes after stadium jumping. The first 25 ride again for individual places.</p>
-<span class="tag">Championship</span><p>Jumping qualifiers admit the top 45 with a maximum of three per nation. Scores reset for Final A. The best 20 and ties continue to B. Combined penalties decide places, then last-round time to hundredths. Exact ties share a place. Team jumping counts the best three cumulative records of four. Dressage ranks by the mean of three percentages, then the final percentage. These are adapted rules and original courses.</p>`
+const ruleset:Record<string,[string,string][]>={
+ 'Jumping faults':[['Rail down, or a foot in the water','4'],['First refusal','4'],['Second refusal','Out'],['Time, each 4 s over','1'],['Twice the time allowed','Out']],
+ 'Dressage marks':[['Line','30 %'],['Rhythm','25 %'],['Execution','20 %'],['Balance','15 %'],['Transitions','10 %'],['Missed movement','0']],
+ 'Cross-country penalties':[['First refusal','20'],['Second refusal','40'],['Third refusal','Out'],['Time, each second over','0.4']]
+}
+const notes:Record<string,string>={
+ jump:'After three rounds the best 45 go on, at most three from each nation. Final A begins from zero and the best 20 reach Final B. Equal faults are placed by time.',
+ short:'Both rounds count. Equal faults are placed by the time of the second.',
+ team:'Four riders, and the best three count.',
+ dress:'The mean of three tests decides, then the last test.',
+ event:'Dressage counts as 1.5 times the distance from 100 %. The best three of five count for the team. The best 25 jump again for the individual places.'
+}
+// The rules that matter on this course, as the judges would list them.
+const rules=()=>`<table class="rules"><tbody>${ruleset[Object.keys(ruleset)[course.mode===3?0:course.mode]].map(([a,b])=>`<tr><td>${course.mode===3?a.replace('4 s','second'):a}</td><td>${b}</td></tr>`).join('')}</tbody></table><p>${course.mode===1?'Movements are weighted by their coefficient.'+(course.id==='music'?' In the Freestyle, moving with the music is 14 % of each mark.':''):'Pass every fence with the red flag on your right. After a refusal in a combination, start it again from A. The clock keeps running.'}</p>${round?`<p>${notes[round.id]}</p>`:''}`
 function toast(txt:string){
  document.querySelector('.notice')?.remove()
  let d=document.createElement('div');d.className='notice';d.textContent=txt;document.body.append(d)
@@ -361,7 +371,8 @@ function guide(){
   const straight=i&&last.k&&g.k&&last.d[0]*g.d[0]+last.d[1]*g.d[1]>.96&&course.mode!==2
   const count=straight?Math.max(0,(distance-last.l-3.6)/stride):0
   return `<tr><td>${g.k?label(g):''}</td><td>${g.k?['',g.l?'Oxer':'Vertical','Open water','Timber','Bank','Brush','Ditch'][g.k]:label(g)}</td><td>${g.h&&g.k!==2?g.h.toFixed(2):''}</td><td>${g.k&&g.l?g.l.toFixed(2):''}</td><td>${distance?distance.toFixed(1)+' m':''}</td><td>${count?count.toFixed(1):''}</td></tr>`}),'Fences')
- panel('Course guide',titleOf(course),`<div class="grid"><div><div class="card">${guideCanvas}</div><p class="under">${d?'Enter at A and ride towards C. X, in the middle, is marked on the plan only.':course.mode===2?'Where a fence has two pairs of flags, jump either one.':entryName(course,horse)+' covers '+stride.toFixed(2)+' m in a canter stride, with 1.80 m to land and 1.80 m to take off. Strides are counted on straight lines only.'}</p></div><div>${entries}<details><summary>Rules</summary>${rules}</details></div></div>`,(!d?btn('walk','Walk the course'):'')+(!d&&course.mode!==2&&guideFrom==='brief'?btn('design','Plan the turns'):'')+btn('controls','Controls'),true)
+ panel('Course guide',titleOf(course),`<div class="grid"><div><div class="card">${guideCanvas}</div><p class="under">${d?'Enter at A and ride towards C. X, in the middle, is marked on the plan only.':course.mode===2?'Where a fence has two pairs of flags, jump either one.':entryName(course,horse)+' covers '+stride.toFixed(2)+' m in a canter stride, with 1.80 m to land and 1.80 m to take off. Strides are counted on straight lines only.'}</p></div><div>${entries}<details><summary>Rules</summary>${rules()}</details></div></div>`,(!d?btn('walk','Walk the course'):'')+(!d&&course.mode!==2&&guideFrom==='brief'?btn('design','Plan the turns'):'')+btn('controls','Controls'),true)
+ ui.querySelector('details')!.ontoggle=e=>(e.target as HTMLDetailsElement).open&&(e.target as HTMLElement).scrollIntoView({block:'nearest',behavior:cfg.reduced?'auto':'smooth'})
  map(el('course') as HTMLCanvasElement,course,guideFrom==='pause'?run.s:undefined,d?moves.flatMap(m=>m.path):planned||suggested(course,wide),true,true)
 }
 function design(){
