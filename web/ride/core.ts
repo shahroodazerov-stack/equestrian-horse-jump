@@ -1,0 +1,85 @@
+// The riding simulation from version 22 on, wrapped for the page and for the
+// scripts. sim/ride22.cpp is the ride itself, sim/tuning.h its numbers.
+import {hash,type Controls} from '../sim'
+import type {Course} from '../../content/courses'
+import {calls,causes,stateSize,type Jump,type RideMoment} from './events'
+import {plainHorse,traitNames,type Traits} from './traits'
+
+export const coreVersion=22
+export type Ground={grip:number,deep:number} // 0 to 1: hold of the ground, and how deep it is
+export type Setup={traits?:Traits,fatigue?:number,start?:number,ground?:Ground,seed?:number}
+export type Knob={name:string,unit:string,feel:string,value:number}
+// Values that only the scripts need, behind those of events.ts.
+export const Dev={
+ Spot:144,  // metres from the front rail to the best spot, measured at the middle of the body
+ Off:145,   // how far from it he left the ground
+ Can:146,   // speed upwards he could give at the last take-off
+ Need:147,  // and what he thought he needed
+ Will:148,Doubt:149,
+ Under:150, // what the aid was worth
+ Push:151   // seconds on the hind feet
+} as const
+
+const wordsPerEvent=12,wordsPerReport=18
+const reader=new TextDecoder()
+export class Core{
+ state:Float32Array
+ knobs:Knob[]
+ private a:any;private mem:ArrayBuffer
+ private input:Float32Array;private buttons:Uint32Array;private events:Float32Array;private reports:Float32Array;private values:Float32Array
+ constructor(wasm:WebAssembly.Module,public course:Course,public setup:Setup={}){
+  const a:any=this.a=new WebAssembly.Instance(wasm,{}).exports;a._initialize();this.mem=a.memory.buffer
+  if(a.sim_create()!==coreVersion)throw Error('Incompatible riding module')
+  this.state=new Float32Array(this.mem,a.sim_get_state(),stateSize)
+  this.input=new Float32Array(this.mem,a.sim_input(),9)
+  this.buttons=new Uint32Array(this.mem,a.sim_input(),9)
+  this.events=new Float32Array(this.mem,a.sim_read_events(),24*wordsPerEvent)
+  this.reports=new Float32Array(this.mem,a.sim_reports(),2*wordsPerReport)
+  this.values=new Float32Array(this.mem,a.sim_knobs(),a.sim_knob_count())
+  const bytes=new Uint8Array(this.mem),from=a.sim_knob_text()
+  const text=reader.decode(bytes.slice(from,bytes.indexOf(0,from)))
+  this.knobs=text.trim().split('\n').map((l,i)=>{const [name,unit,feel]=l.split('|');return {name,unit,feel,value:this.values[i]}})
+  this.load()
+ }
+ // Back to the start. The knobs keep what tune() gave them.
+ load(){
+  const {course:c,setup:o}=this,t=o.traits??plainHorse,g=o.ground??{grip:1,deep:0}
+  const settings=new Float32Array(this.mem,this.a.sim_config(),32)
+  settings.fill(0)
+  settings.set([...c.spawn,c.yaw,o.start??3,c.mode,c.limit,0,o.fatigue??0,hash(c),coreVersion,...traitNames.map(k=>t[k]/100),g.grip,g.deep,o.seed??0])
+  new Float32Array(this.mem,this.a.sim_course(),c.g.length*12).set(c.g.flatMap(g=>[...g.p,...g.d,g.w,g.h,g.l,g.k,g.num,g.part,g.alt,g.style]))
+  if(!this.a.sim_load_course(c.g.length,coreVersion))throw Error('Invalid course data')
+ }
+ step(c:Controls,cb:(e:RideMoment)=>void){
+  this.input[0]=this.state[0]+1;this.input.set(c,1);this.buttons[6]=c[5];this.buttons[7]=c[6]
+  const n=this.a.sim_step(),e=this.events
+  if(n<0)throw Error('Invalid input sequence')
+  for(let j=0;j<n*wordsPerEvent;j+=wordsPerEvent){
+   const m:RideMoment={tick:e[j],type:e[j+1],index:e[j+2],value:e[j+3],limb:e[j+4],plane:e[j+5],u:e[j+6],v:e[j+7]}
+   if(e[j+8])m.cause=e[j+8]
+   if(e[j+9])m.side=e[j+9]
+   if(e[j+10]>=0)m.jump=this.report(e[j+10])
+   cb(m)
+  }
+ }
+ private report(slot:number):Jump{
+  const r=this.reports.subarray(slot*wordsPerReport)
+  return {index:r[0],call:calls[r[1]],off:r[2],cause:causes[r[3]],forward:r[4],up:r[5],takeOff:r[6],landing:r[7],peak:r[8],top:r[9],fore:r[10],hind:r[11],impulsion:r[12],balance:r[13],landed:r[14],aid:r[15]<-8?null:r[15],strides:r[16],saved:!!r[17]}
+ }
+ snapshot(){const n=this.a.sim_snapshot();return new Uint8Array(this.mem,this.a.sim_buffer(),n).slice()}
+ restore(b:Uint8Array){
+  if(b.length!==this.a.sim_snapshot())throw Error('Incompatible ride (Snapshot length)')
+  new Uint8Array(this.mem,this.a.sim_buffer(),b.length).set(b)
+  if(!this.a.sim_restore(b.length))throw Error('Incompatible ride')
+ }
+ // For the test scripts only. Holds for this Core until it is changed again.
+ tune(values:Record<string,number>){
+  for(const [name,x] of Object.entries(values)){
+   const i=this.knobs.findIndex(k=>k.name===name)
+   if(i<0)throw Error('No knob '+name)
+   this.values[i]=x
+  }
+ }
+}
+// Names, units, meaning and shipped values of all knobs.
+export const knobs=(wasm:WebAssembly.Module,c:Course)=>new Core(wasm,c).knobs
