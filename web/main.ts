@@ -32,7 +32,7 @@ import {photoMode,type Photo} from './photo'
 import {film,canFilm} from './clip'
 import {saveFile,stamp} from './save-file'
 import {mirror,recall,rides} from './disk'
-import {award} from './awards'
+import {award,awards,type Award} from './awards'
 import {Disk,fresh,Ride,openVault,save,checked} from './vault'
 import {ArenaAudio} from './audio'
 import {map} from './map'
@@ -802,6 +802,8 @@ function pulse(){
  strap?.classList.remove('beat');void (strap as HTMLElement)?.offsetWidth;strap?.classList.add('beat')
 }
 let bowStart=0
+let earned:Award[]=[]
+const earn=(id:Award)=>{if(award(id))earned.push(id)}
 function endRide(retired=false){
  lastResult=run.finish(retired?6:0)
  const r=lastResult.result
@@ -814,15 +816,16 @@ function endRide(retired=false){
   }
  }
  if(course.mode===2&&r.status===1)keepBest(disk,lastResult)
+ earned=[]
  honours(r)
  if(round){advance(round,r,run.s[12]);disk.session=round}
  outcome=course.circuit?classResult(r):undefined
  if(outcome&&!outcome.waiting&&twoRounds(outcome.class)){
-  if(outcome.place===1)award('grandprix')
-  if(outcome.class!==course&&r.status===1&&!r.score)award('jumpoff')
+  if(outcome.place===1)earn('grandprix')
+  if(outcome.class!==course&&r.status===1&&!r.score)earn('jumpoff')
  }
- if(round?.reason==='Championship complete'&&finalRank(round)<=3)award('podium')
- if(new Set(Object.keys(disk.career?.places??{}).map(k=>k.replace(/\D/g,''))).size>=10)award('tour10')
+ if(round?.reason==='Championship complete'&&finalRank(round)<=3)earn('podium')
+ if(new Set(Object.keys(disk.career?.places??{}).map(k=>k.replace(/\D/g,''))).size>=10)earn('tour10')
  persist()
  if(!retired&&!cfg.reduced&&run.judge?.saluteTick===run.s[0]){
   // Results and championship state are committed before the presentation.
@@ -834,15 +837,15 @@ function endRide(retired=false){
 function honours(r:{status:number,score:number,time:number}){
  if(r.status!==1)return
  const clear=course.mode!==1&&!r.score
- if(clear)award('first')
- if(nextLesson()<0)award('lesson')
- if(clear&&course.night)award('night')
- if(clear&&challenge(course)&&r.time<=goldTime(course,horse))award('gold')
- if(clear&&course.circuit&&run.rec.help===2)award('expert')
- if(clear&&course.id==='xc'&&r.time<=course.limit)award('field')
- if(course.mode===1&&r.score>=70)award('dressage')
+ if(clear)earn('first')
+ if(nextLesson()<0)earn('lesson')
+ if(clear&&course.night)earn('night')
+ if(clear&&challenge(course)&&r.time<=goldTime(course,horse))earn('gold')
+ if(clear&&course.circuit&&run.rec.help===2)earn('expert')
+ if(clear&&course.id==='xc'&&r.time<=course.limit)earn('field')
+ if(course.mode===1&&r.score>=70)earn('dressage')
  const lifts=run.rec.events.filter(e=>e.type===3)
- if(clear&&run.rec.help>0&&lifts.length>=10&&lifts.every(e=>judgeJump(e.approach,course.g[e.index].w).grade>=2))award('perfect')
+ if(clear&&run.rec.help>0&&lifts.length>=10&&lifts.every(e=>judgeJump(e.approach,course.g[e.index].w).grade>=2))earn('perfect')
 }
 // Where this round leaves the class. A clear first round of a Grand Prix
 // waits for the jump-off, and the best placing of a season is paid once.
@@ -942,7 +945,7 @@ function results(){
  const takeoff=miss&&r.events.find(e=>e.type===3&&e.attempt===miss.attempt)
  const approach=takeoff?.approach||miss?.approach
  const late=miss?.type===6&&approach&&approach[4]>.25&&approach[1]>=.72
- const reason=!miss?'':miss.type===7?({pace:'He was too slow. Build a steady canter first.',line:'He came in beside the middle. Aim for the centre earlier.',angle:'He came in at an angle. Leave room to straighten after the turn.',request:'No aid at the spot. Ask on the last stride, '+(course.mode===2?'6–10':challenge(course)?'4–5.5':'3–6')+' m out.'} as Record<string,string>)[miss.decision||'request']:
+ const reason=!miss?'':miss.type===7?({pace:'He was too slow. Build a steady canter first.',line:'He came in beside the middle. Aim for the centre earlier.',angle:'He came in at an angle. Leave room to straighten after the turn.',request:'No aid at the spot. '+(r.help<2&&course.mode!==2?'Ask when his feet reach the white mark.':'Ask on the last stride, '+(course.mode===2?'6–10':challenge(course)?'4–5.5':'3–6')+' m out.')} as Record<string,string>)[miss.decision||'request']:
  miss.type===6?(approach&&approach[1]<.72?'He lost his balance in the turn. Collect before it.':late?'The aid came a stride too soon. Wait for the last stride.':'Let the canter settle and ask a little later.'):
  miss.type===8?'Keep the canter forward to the far edge.':'Jump the fences in order, with the red flag on your right.'
  const musical=d&&course.id==='music'&&r.marks.length?stat('Timing',(100*r.marks.reduce((total,m)=>total+m.metrics[5]*m.coef,0)/r.marks.reduce((total,m)=>total+m.coef,0)).toFixed(1)+'%'):''
@@ -954,7 +957,7 @@ function results(){
  const clear=res.status===1&&!res.score,after=lesson>=0&&clear?lesson+1:lesson
  const go=lesson>=0?after===course4.length?primary('circuit','Enter a Grand Prix')+btn('train','Training'):after>lesson?primary('lesson'+after,'Next: '+course4[after].name)+btn('start','Ride again'):primary('start','Try again')+btn('train','Training'):
  (out?.waiting?primary('jumpOff','Ride the jump-off'):q?.reason==='Championship complete'?primary('salute','Closing salute'):q&&!q.ended?primary('resume','Next round'):!q?primary('start','Ride again'):primary('comp','Championships'))+(course.circuit?btn('circuit','Choose a class'):'')+(rehearsal&&course.mode===2?btn('practicebrief','Practice options'):'')
- panel(headline,(lesson>=0?lessonTitle(lesson)+' · ':'')+titleOf(course)+' · '+entryName(course,horse),`<div class="${q?'grid':''}"><div>${reward?`<div class="goldgoal">${reward}</div>`:''}<div class="stats">${facts}</div>${coaching}${analysis}${course.mode===2?fieldReport(r):''}${out?leaders(out):''}</div>${q?standings(q):''}</div>`,
+ panel(headline,(lesson>=0?lessonTitle(lesson)+' · ':'')+titleOf(course)+' · '+entryName(course,horse),`<div class="${q?'grid':''}"><div>${reward?`<div class="goldgoal">${reward}</div>`:''}<div class="stats">${facts}</div>${window.desktop?'':earned.map(id=>`<p class="earned"><b>${awards[id][0]}</b>${awards[id][1]}</p>`).join('')}${coaching}${analysis}${course.mode===2?fieldReport(r):''}${out?leaders(out):''}</div>${q?standings(q):''}</div>`,
  go+(r.steps.length?btn('last','Replay'):'')+btn('home','Main menu'),!!q||d||course.mode===2,'')
  if(!view.software&&!cfg.reduced&&!d&&r.steps.length)rollReel(jumps)
 }

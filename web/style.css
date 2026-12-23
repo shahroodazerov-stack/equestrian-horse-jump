@@ -336,6 +336,8 @@ details p{margin-bottom:.6em}
 .leaders td{padding:.42em .8em .42em 0}
 .leaders tr.me td:first-child{padding-left:.6em}
 .leaders img{display:inline-block;width:1.7em;height:1.13em;object-fit:cover;vertical-align:-.14em;margin-right:.7em}
+.earned{padding-left:.8em;border-left:.2em solid var(--gold)}
+.earned b{margin-right:.8em}
 .fences{display:flex;flex-wrap:wrap;gap:.2rem;margin:.9em 0 1.3em}
 .fences button{min-width:3.4em;padding:.36em .5em .34em;text-align:center;background:#ffffff14;font-weight:620;border-bottom:.2em solid #ffffff3d}
 .fences button:is(:hover,:focus-visible){background:var(--white);color:var(--ink);outline:0}
