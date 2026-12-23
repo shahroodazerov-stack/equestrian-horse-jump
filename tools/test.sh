@@ -19,6 +19,7 @@ npx --no-install tsx tests/studies/extension.ts
 npx --no-install tsx tests/variants.ts
 npx --no-install tsx tests/field.ts
 npx --no-install tsx tests/landscapes.ts
+npx --no-install tsx tests/near-trees.ts
 npx --no-install tsx tests/field-strides.ts
 npx --no-install tsx tests/field-flight.ts
 npx --no-install tsx tests/expert.ts
@@ -131,6 +132,7 @@ npx --no-install tsx tests/sound-load.ts
 npx --no-install tsx tests/verge-audio.ts
 npx --no-install tsx tests/bell.ts
 npx --no-install tsx tests/championships.ts
+npx --no-install tsx tests/career.ts
 npx --no-install tsx tests/roundtrip.ts
 npx --no-install tsx tests/follow-through.ts
 npx --no-install tsx tests/backrail.ts

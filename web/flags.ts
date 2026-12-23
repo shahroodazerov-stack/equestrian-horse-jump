@@ -34,7 +34,10 @@ const art:Record<string,Draw>={
  GRE:c=>{for(let i=0;i<9;i++)r(c,i%2?'#ffffff':'#0d5eaf',0,i*40/9,60,4.6);r(c,'#0d5eaf',0,0,22.2,22.2);r(c,'#ffffff',8.9,0,4.4,22.2);r(c,'#ffffff',0,8.9,22.2,4.4)},
  GBR:union,ITA:cols('#008c45','#f4f5f0','#cd212a'),FRA:cols('#0a2a66','#ffffff','#d5202f'),BEL:cols('#171512','#f8d648','#d6303c'),IRL:cols('#16985d','#ffffff','#f08a3c'),
  GER:rows('#141414','#d0211c','#f6c913'),NED:rows('#a81d2c','#ffffff','#21468b'),AUT:rows('#d3222f','#ffffff','#d3222f'),
- SWE:cross('#006aa7','#fecc02'),DEN:cross('#c8102e','#ffffff'),NOR:cross('#ba0c2f','#00205b','#ffffff'),
+ POL:rows('#ffffff','#dc143c'),MON:rows('#ce1126','#ffffff'),
+ MEX:c=>{cols('#006847','#ffffff','#ce1126')(c);disc(c,'#8a6a3a',30,19,4.6);disc(c,'#ffffff',30,17.6,2.6);c.strokeStyle='#3c7a4a';c.lineWidth=1.4;c.beginPath();c.arc(30,19,6,.35,2.8);c.stroke()},
+ CHN:c=>{r(c,'#ee1c25',0,0,60,40);star(c,'#ffff00',10,10,6);for(const [x,y] of [[20,4],[24,8],[24,14],[20,18]])star(c,'#ffff00',x,y,2)},
+ FIN:cross('#ffffff','#002f6c'),SWE:cross('#006aa7','#fecc02'),DEN:cross('#c8102e','#ffffff'),NOR:cross('#ba0c2f','#00205b','#ffffff'),
  ESP:c=>{r(c,'#aa151b',0,0,60,40);r(c,'#f1bf00',0,10,60,20);r(c,'#a3262b',15,15.5,6,9.5);r(c,'#c99a1c',16.4,12.6,3.2,2.6)},
  POR:c=>{r(c,'#da291c',0,0,60,40);r(c,'#046a38',0,0,24,40);disc(c,'#f3d02f',24,20,8.4);r(c,'#da291c',19.6,15,8.8,9);r(c,'#ffffff',21.4,16.4,5.2,6.2)},
  SUI:c=>{r(c,'#da291c',0,0,60,40);r(c,'#ffffff',26.2,8,7.6,24);r(c,'#ffffff',18,16.2,24,7.6)},
@@ -55,3 +58,4 @@ export function flag(c:Pen,team:string){
  c.restore()
 }
 export const nations=Object.keys(art)
+export const drawn=(team:string)=>!!art[team]

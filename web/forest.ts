@@ -2,6 +2,7 @@
 // six sides, or from above for the high cameras. Baked light from every
 // direction lets the sun rake, back-light and shade the crown as it would
 // the living one. The pictures are made in tools/assets/plants/trees.py.
+import {nearTrees} from './near-trees'
 import * as T from 'three'
 import type {Plant,Species} from './groves'
 import {stops} from '../content/circuit'
@@ -100,7 +101,7 @@ export type Look={tint?:(p:Plant)=>T.Color,name:string}
 const season:Record<string,[number,number,number]>={bush0:[.70,.56,.74],bush1:[.74,.76,.72],banana0:[.66,.74,.62],banana1:[.62,.72,.60],treefern0:[.80,.84,.72],thicket0:[.72,.86,.72],thicket1:[.70,.86,.70],giant0:[.84,.94,.84],giant1:[.80,.92,.80]}
 // Plants that never grow into trees, in metres.
 const tallest:Record<string,number>={banana0:5.6,banana1:6.4,treefern0:5.2,flower0:2.6,flower1:2.8,flower2:2.2}
-type Stand={name:string,place:T.InstancedBufferAttribute,shape:T.InstancedBufferAttribute,dye:T.InstancedBufferAttribute,geometries:T.InstancedBufferGeometry[],meshes:T.Mesh[],e:Entry}
+type Stand={name:string,place:T.InstancedBufferAttribute,shape:T.InstancedBufferAttribute,dye:T.InstancedBufferAttribute,geometries:T.InstancedBufferGeometry[],meshes:T.Mesh[],e:Entry,reach?:T.IUniform<number>}
 const cast=(plan:readonly Plant[],site:number|string,field:boolean)=>{
  const sets=new Map<string,Plant[]>()
  plan.forEach((p,i)=>{const n=specimen(p,i,site,field);if(!sets.has(n))sets.set(n,[]);sets.get(n)!.push(p)})
@@ -122,7 +123,16 @@ function stand(s:Stand,trees:readonly Plant[],look:Look){
 export function forest(sc:T.Scene,plan:readonly Plant[],site:number|string,field:boolean,look:Look){
  const sets=cast(plan,site,field),made=plant(sc,new Map([...sets].map(([name,trees])=>[name,trees.length])),look,true)
  for(const [name,s] of made.stands)stand(s,sets.get(name)!,look)
+ made.group.userData.close=nearTrees(made.group,[...made.stands.values()].filter(s=>built.test(s.name)).map(s=>({name:s.name,place:s.place,shape:s.shape,dye:s.dye,metres:s.e.metres[0],top:s.e.top,reach:s.reach!,through:lit(s.name)})),made.breeze)
  return made.wave
+}
+// Species that have a built form for the lens. Shrubs and palms keep their pictures.
+const built=/^(leaf|beech|maple|oak|blossom|stone|pine|fir|birch|olive|small|gum|giant|thicket)/
+const lit=(name:string)=>/^(stone|fir|pine|cypress)/.test(name)?'.32':/^(blossom|maple|beech|oak)/.test(name)?'1.25':'.85'
+const known=new WeakMap<T.Object3D,((camera:T.Camera,limit:number,most:number)=>void)[]>()
+export function closeTrees(root:T.Object3D,camera:T.Camera,limit:number,most:number){
+ if(!known.has(root)){const l:((camera:T.Camera,limit:number,most:number)=>void)[]=[];root.traverse(o=>{if(o.userData.close)l.push(o.userData.close)});known.set(root,l)}
+ for(const f of known.get(root)!)f(camera,limit,most)
 }
 // The same trees for open country. The list is replaced as the rider travels.
 export function travelling(sc:T.Scene,capacity:number,look:Look){
@@ -141,18 +151,19 @@ function plant(sc:T.Scene,counts:Map<string,number>,look:Look,shade:boolean){
   const s:Stand={name,place,shape,dye,geometries:[],meshes:[],e};stands.set(name,s)
   const page=new T.Vector4(e.cell[0]/e.size[0],e.cell[1]/e.size[1],e.roof/e.size[0],e.roof/e.size[1])
   const uniforms={wood:{value:wood},sunlit:{value:sunlit},page:{value:page},// Shrubs are drawn denser than they grow. Let some light back in.
-   page2:{value:new T.Vector4(e.base/e.metres[1],e.metres[1]/e.top,name.startsWith('bush')?.10:.02,name.startsWith('bush')?1.9:1.18)},breeze}
+   page2:{value:new T.Vector4(e.base/e.metres[1],e.metres[1]/e.top,name.startsWith('bush')?.10:.02,name.startsWith('bush')?1.9:1.18)},breeze,reach:{value:0}}
+  s.reach=uniforms.reach
   for(const roof of [false,true]){
    const g=new T.InstancedBufferGeometry()
    g.setAttribute('position',new T.Float32BufferAttribute([-.5,0,0,.5,0,0,-.5,1,0,.5,1,0],3))
    g.setAttribute('normal',new T.Float32BufferAttribute([0,1,0,0,1,0,0,1,0,0,1,0],3));g.setIndex([0,1,2,1,3,2])
    g.setAttribute('place',place);g.setAttribute('shape',shape);g.setAttribute('tone',dye);g.instanceCount=n;s.geometries.push(g)
-   const head='attribute vec4 place,shape;attribute vec3 tone;uniform vec4 page,page2;uniform float breeze;varying vec4 seen;varying float swap,steep,veil;varying vec3 dye;varying vec3 across,above,ahead;\n'
+   const head='attribute vec4 place,shape;attribute vec3 tone;uniform vec4 page,page2;uniform float breeze;varying vec4 seen;varying float swap,steep,veil;varying vec3 dye;varying vec3 across,above,ahead;uniform float reach;\n'
    const mat=new T.MeshLambertMaterial({side:T.DoubleSide})
    mat.onBeforeCompile=shader=>{
     Object.assign(shader.uniforms,uniforms)
     shader.vertexShader=head+shader.vertexShader.replace('#include <beginnormal_vertex>',placing(roof,false)+`
-     seen=vec4(uv0,uv1);swap=even;steep=${roof?'high':'1.-high'};dye=tone;veil=floor(place.w/6.2831853+.0005)/16.;
+     seen=vec4(uv0,uv1);swap=even;steep=${roof?'high':'1.-high'};dye=tone;veil=max(floor(place.w/6.2831853+.0005)/16.,reach>0.?1.-smoothstep(reach*.82,reach,distance(cameraPosition.xz,place.xz)):0.);
      across=(viewMatrix*vec4(x_,0.)).xyz;above=(viewMatrix*vec4(z_,0.)).xyz;ahead=(viewMatrix*vec4(up_,0.)).xyz;
      vec3 objectNormal=normalize(up_*.45+vec3(0.,.8,0.)+x_*position.x*.8);`).replace('#include <begin_vertex>','')
     if(roof)shader.vertexShader=shader.vertexShader.replace('above=(viewMatrix*vec4(z_,0.)).xyz;ahead=(viewMatrix*vec4(up_,0.)).xyz','above=(viewMatrix*vec4(z_,0.)).xyz;ahead=(viewMatrix*vec4(0.,1.,0.,0.)).xyz')
@@ -164,7 +175,10 @@ function plant(sc:T.Scene,counts:Map<string,number>,look:Look,shade:boolean){
       // Smaller mip levels thin a crown. Restore its cover before the cut.
       vec2 span=fwidth(seen.xy)*vec2(textureSize(wood,0));float level=max(0.,log2(max(span.x,span.y)));
       // Up close a pixel of the picture covers several leaves. Give each its own edge and light.
-      float close_=${e.metres[0]>7?'smoothstep(1.05,.30,max(span.x,span.y))':'0.'},leaf=1.;vec2 cut_=vec2(0.);
+      float close_=${e.metres[0]>7?'smoothstep(1.05,.30,max(span.x,span.y))':'0.'},leaf=1.;
+      // Bark is one surface, dark and brown, never split into leaves.
+      {vec3 b=mix(c0.rgb,c1.rgb,swap);close_*=1.-smoothstep(.96,1.06,b.r/max(b.g,.002))*(1.-smoothstep(.17,.23,b.r));}
+     vec2 cut_=vec2(0.);
       if(close_>0.){vec2 g=seen.xy*vec2(textureSize(wood,0))*.62;vec4 a=leaves(g),b=leaves(g*1.31+17.3);
        // Front leaves, then the darker ones between them, then the gaps.
        float front=smoothstep(.40,.30,a.x),behind=smoothstep(.46,.34,b.x);
@@ -185,7 +199,7 @@ function plant(sc:T.Scene,counts:Map<string,number>,look:Look,shade:boolean){
      .replace('#include <normal_fragment_begin>','vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;')
      .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=min(1.,lit1.z*1.15+.03);')
    }
-   Object.assign(mat,{defines:{THROUGH:/^(stone|fir|pine|cypress)/.test(name)?'.32':/^(blossom|maple|beech|oak)/.test(name)?'1.25':'.85',UMBRELLA:Number(name.startsWith('stone'))}})
+   Object.assign(mat,{defines:{THROUGH:lit(name),UMBRELLA:Number(name.startsWith('stone'))}})
    mat.customProgramCacheKey=()=>'crown'+roof+/^(cypress|bush|stone)/.test(name)+(e.metres[0]>7)
    const m=new T.Mesh(g,mat);m.name=look.name+' · '+name+(roof?' from above':'');m.frustumCulled=false;m.userData.trees=n;m.userData.species=name;s.meshes.push(m)
    if(!roof&&shade){
@@ -202,5 +216,5 @@ function plant(sc:T.Scene,counts:Map<string,number>,look:Look,shade:boolean){
    group.add(m)
   }
  }
- return {stands,wave:(tick:number)=>{breeze.value=tick/120}}
+ return {stands,group,breeze,wave:(tick:number)=>{breeze.value=tick/120}}
 }

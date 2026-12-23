@@ -169,7 +169,7 @@ function lavender(root:T.Object3D,r:Relief,fields:readonly Field[]){
   s.vertexShader='varying vec3 at3;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nat3=(modelMatrix*vec4(transformed,1.)).xyz;')
   s.fragmentShader='varying vec3 at3;'+noiseShader+'vec2 nap;\n'+s.fragmentShader.replace('#include <color_fragment>',`{
    vec2 q=at3.xz;float up=vColor.r,d=length(vViewPosition),away=smoothstep(14.,90.,d);vec3 a=pn(q*7.),e=pn(q*19.+at3.y*30.);nap=(a.yz*.35+e.yz*.45)*(1.-.7*away);
-   float spike=mix(smoothstep(.25,.75,a.x*.45+e.x*.55),.55,away),bloom=smoothstep(.10,.62,up+.5*(a.x-.5));vec3 leaf=vec3(.085,.105,.052)*(.6+.7*e.x),purple=mix(vec3(.105,.050,.165),vec3(.310,.180,.385),spike)*(.85+.3*vColor.b);
+   float spike=mix(smoothstep(.25,.75,a.x*.45+e.x*.55),.55,away),bloom=smoothstep(.10,.62,up+.5*(a.x-.5));vec3 leaf=vec3(.085,.105,.052)*(.6+.7*e.x),purple=mix(vec3(.085,.034,.165),vec3(.255,.125,.400),spike)*(.85+.3*vColor.b);
    diffuseColor.rgb=mix(leaf,purple,bloom)*(.45+.55*smoothstep(-.05,.5,up));}`)
    .replace('#include <normal_fragment_maps>','normal=normalize(normal-mat3(viewMatrix)*vec3(nap.x,0.,nap.y)*.8);').replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.specularColor*=.3;')
  }

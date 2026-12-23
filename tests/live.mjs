@@ -18,6 +18,7 @@ const shotName=id=>out+'/'+id+version.replace(/^0[.]/,'').replaceAll('.','')+'.p
 const ctx=await browser.newContext({viewport:size,recordVideo:{dir:out+'/live-recordings',size}})
 try{
  const page=await ctx.newPage(),video=page.video(),errors=[]
+ page.setDefaultTimeout(+process.env.TIMEOUT||30000)
  page.on('pageerror',e=>errors.push(e.message))
  const click=id=>page.locator('[data-act="'+id+'"]').first().click({force:true})
  // Mirror the real output bus to a recorder in this test page only. No

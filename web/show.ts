@@ -1,5 +1,4 @@
-// An open class at one venue: the riders you meet there, how they go, and
-// what the places pay. The field is fixed for a course and a season, so the
+// An open class at one venue: the riders you meet there and how they go. The field is fixed for a course and a season, so the
 // time to beat is the same each time you come back to it.
 import {rand} from './mesh'
 import {challenge,goldTime} from '../content/pace'
@@ -68,11 +67,8 @@ export function toBeat(rows:Line[]){
  const best=ranked(rows).find(q=>!q.you)
  return best&&!best.out&&!best.faults?best.off&&!best.off.faults?best.off.time:best.time:undefined
 }
-// Twelve places are paid, as in most international classes.
-const shares=[.25,.2,.15,.1,.08,.06,.045,.035,.025,.02,.0175,.0175]
-export const purse=(c:Course)=>[...twoRounds(c)?[500000]:challenge(c)?[150000]:c.mode===3?[60000]:[90000]][0]
-export const prize=(c:Course,place:number)=>Math.round(purse(c)*(shares[place-1]??0)/50)*50
-export const money=(n:number)=>'€'+Math.round(n).toLocaleString('en-US').replace(/,/g,' ')
+export const thousands=(n:number)=>Math.round(n).toLocaleString('en-US').replace(/,/g,'\u00a0')
+export const money=(n:number)=>(n<0?'−€':'€')+thousands(Math.abs(n))
 
 // How the horse left the ground, from the same risk that decides whether a
 // hind foot clears the rail. 3 is perfect and 0 will often cost a fence.

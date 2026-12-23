@@ -28,6 +28,13 @@ export function relabel(back:string,more:string){
 }
 // The photograph behind each page of the menu. A page without one lies
 // over the arena itself.
+// A photograph that is not in the package gives way to a general one.
+ui.addEventListener('error',e=>{
+ const i=e.target as HTMLImageElement,at=/venues\/(land-)?.*?(-small)?\.webp$/.exec(i.getAttribute?.('src')??'')
+ if(!at)return
+ if(i.dataset.spare)i.style.visibility='hidden'
+ else{i.dataset.spare='1';i.src='./venues/'+(at[1]?'country':'0'+(at[2]??''))+'.webp'}
+},true)
 const settings:Record<string,string>={Championships:'night',Training:'0','Cross-country school':'country',Stable:'dressage','Start list':'1','Final standings':'1',Replays:'6'}
 export function panel(title:string,kicker:string,body:string,actions='',wide=false,back='Back',photo=settings[title]??'',kind=''){
  const foot=back||actions?`<footer class="bar"><div class="actions">${actions}</div><div class="legend"><span>${legend.more}</span>${back?`<button class="crumb" data-act="back"><i>${legend.back}</i>${back}</button>`:''}</div></footer>`:''
@@ -37,9 +44,9 @@ export function panel(title:string,kicker:string,body:string,actions='',wide=fal
 export function filesLink(){
  return document.documentElement.dataset.kit && navigator.onLine ? '<a href="./kit/" target="_blank" class="kit" rel="noopener">Game files ↗</a>' : ''
 }
-export type Front={first?:string,quick?:string,quit?:boolean}
+export type Front={first?:string,career?:string,quick?:string,quit?:boolean}
 export function home(active:string,mute:boolean,nosave:boolean,front:Front={}){
  const nav=(id:string,name:string,note='')=>btn(id,name+(note?`<small>${note}</small>`:''),'navitem')
- ui.innerHTML=`<div class="cover home"><h1>The Last Stride</h1><nav class="mainnav" aria-label="Main menu">${active?nav('resume','Continue',active):''}${front.first?nav('lesson',front.first):''}${nav('circuit','Grand Prix')}${nav('ride','Quick ride',front.quick)}${nav('comp','Championships')}${nav('stable','Stable')}${nav('train','Training')}${nav('archive','Replays')}${nav('settings','Settings')}${front.quit?nav('quit','Quit'):''}</nav><div class="foot"><button data-act="mute">${mute?'Sound off':'Sound on'}</button><button data-act="full">Full screen</button>${filesLink()}${nosave?'<span>Progress cannot be saved in this browser.</span>':''}</div></div>`
+ ui.innerHTML=`<div class="cover home"><h1>The Last Stride</h1><nav class="mainnav" aria-label="Main menu">${active?nav('resume','Continue',active):''}${front.first?nav('lesson',front.first):''}${nav('career','Career',front.career)}${nav('circuit','Grand Prix')}${nav('ride','Quick ride',front.quick)}${nav('comp','Championships')}${nav('stable','Stable')}${nav('train','Training')}${nav('archive','Replays')}${nav('settings','Settings')}${front.quit?nav('quit','Quit'):''}</nav><div class="foot"><button data-act="mute">${mute?'Sound off':'Sound on'}</button><button data-act="full">Full screen</button>${filesLink()}${nosave?'<span>Progress cannot be saved in this browser.</span>':''}</div></div>`
  announce('The Last Stride. Main menu.')
 }

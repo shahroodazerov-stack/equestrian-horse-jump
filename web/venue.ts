@@ -1,4 +1,5 @@
 import {estate} from './estate'
+import {closeTrees} from './forest'
 import {regions} from './estate-styles'
 import {scan,photographField} from './ground-scan'
 import {castLight} from './mast'
@@ -850,7 +851,7 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false,cinematic=false)
  const obs=c.mode===1?[]:c.g.map((g,i)=>obstacle(sc,c,g,i,performanceMode,skin,enamel))
  if(c.mode===2)obs.forEach((o,i)=>fieldMargin(o.local,c,c.g[i]))
  const planted=flora(sc,performanceMode,border!=='glass'&&border!=='hall')
- const beds={step:(t:number)=>planted?.step(t),select(camera:T.PerspectiveCamera,height:number){planted?.select(camera,height);wild?.select(camera)}}
+ const beds={step:(t:number)=>planted?.step(t),select(camera:T.PerspectiveCamera,height:number){planted?.select(camera,height);wild?.select(camera);closeTrees(sc,camera,performanceMode?0:cinematic?36:24,cinematic?26:12)}}
  const light=illumination(c)
  // Fixed casters are already in the full court projection. The light
  // travelling with the horse still handles the moving pair.

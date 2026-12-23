@@ -2,6 +2,7 @@ import {flag as paintFlag} from './flags'
 import {version as buildVersion} from '../package.json'
 import {challenge,paceSections,Pace,goldTime} from '../content/pace'
 import {builds,mounts,stops,zones,coursesAt,visit} from '../content/circuit'
+import {trails,landOf} from '../content/country'
 import {arrived,travel} from './travel'
 import {saluteAt} from './grip'
 import './style.css'
@@ -39,7 +40,8 @@ import {map} from './map'
 import {planner} from './planner'
 import {phrase} from './score'
 import {linked,singles,sectors,segment} from '../content/field'
-import {field,ranked,placed,toBeat,twoRounds,purse,prize,money,judgeJump,styleScore,type Line,type Mark} from './show'
+import {careerPages} from './career-pages'
+import {field,ranked,placed,toBeat,twoRounds,thousands,judgeJump,styleScore,type Line,type Mark} from './show'
 import {Ghost,keepBest,personal,splitSheet} from './field'
 let region=0,withGhost=false,ghost:Ghost|undefined,ghostPose:Float32Array|undefined
 let view:Awaited<ReturnType<typeof gameView>>,wasm:WebAssembly.Module,idle:Float32Array
@@ -200,7 +202,7 @@ function previewArena(){
    const pose=new Run(wasm,course,horse,cfg.help,round?.fatigue||0)
    quality()
    view.reset()
-   view.land.board('0:00.00','0',pairs[horse].team+'   '+pairs[horse].bib+'   '+pairs[horse].name+'   '+entryName(course,horse),'NEXT   1')
+   view.land.board('0:00.00','0',entrant().team+'   '+entrant().bib+'   '+entrant().name+'   '+entryName(course,horse),'NEXT   1')
    if(cfg.cues&&pose.follow)view.land.guide?.(planned||pose.path,0)
    view.draw(pose.s,1/120,0,0,cfg.reduced,cfg.dist,cfg.fov)
    primed={course,horse}
@@ -212,6 +214,13 @@ function previewArena(){
   prepare()
  },1050)
 }
+let tiredFrom=0
+const career=careerPages({
+ disk:()=>disk,store:persist,page,home:goHome,toast,time,colours,head:i=>`<img alt="" src="./stable/head-${i}.webp">`,coat:i=>mounts[i][1],aids:assists,help:()=>cfg.help,preview:previewArena,
+ setHelp(n){cfg.help=n;settings()},
+ prime(c,h){round=undefined;grandPrix=undefined;rehearsal=false;wide=false;planned=undefined;withGhost=false;course=c;horse=h;briefFrom='career'},
+ ride(c,fatigue,from){tiredFrom=fatigue;rideStart=from;begin()}
+})
 let calibrating=0
 function page(name:string,back='home'){
  leave(screen);photo?.end();photo=undefined;if(filming)void saveClip()
@@ -237,7 +246,7 @@ let lessonAt=-1
 const quickCourse=()=>disk.rides[0]?.c??intro
 function front(){
  const n=nextLesson(),last=disk.rides[0]
- home(resumable(),cfg.mute,!storeOK,{first:n<0||disk.rides.some(r=>r.c.circuit)?'':n?'Riding lesson':'Learn to ride',quick:last&&last.c!==intro?(last.c.circuit?stops[last.c.circuit.site].city+', ':'')+titleOf(last.c):'',quit:!!window.desktop})
+ home(resumable(),cfg.mute,!storeOK,{career:career.note(),first:n<0||disk.rides.some(r=>r.c.circuit)?'':n?'Riding lesson':'Learn to ride',quick:last&&last.c!==intro?(last.c.circuit?stops[last.c.circuit.site].city+', ':'')+titleOf(last.c):'',quit:!!window.desktop})
  relabelPage()
 }
 function startLesson(n:number){
@@ -297,9 +306,12 @@ function colours(team:string){
  if(!prints.has(team)){const c=document.createElement('canvas');c.width=180;c.height=120;const x=c.getContext('2d')!;x.scale(3,3);paintFlag(x,team);prints.set(team,c.toDataURL())}
  return prints.get(team)!
 }
-const entryName=(c:Course,h:number)=>c.circuit?mounts[c.circuit.mount][0]:pairs[h].horse
+// The pair in the ring: one of the three stock pairs, or the career's own.
+const entrant=()=>course.entry?{...pairs[horse],...course.entry,bib:pairs[course.entry.rider].bib}:pairs[horse]
+const entryName=(c:Course,h:number)=>c.entry?c.entry.horse:c.circuit?mounts[c.circuit.mount][0]:pairs[h].horse
 // At a venue the city is shown on its own, so leave it out of the title.
-const titleOf=(c:Course)=>c.circuit?c.name.slice(stops[c.circuit.site].city.length+3):c.name
+const townOf=(c:Course)=>landOf(c)?.city??stops[c.circuit?.site??0].city
+const titleOf=(c:Course)=>c.name.startsWith(townOf(c)+' · ')?c.name.slice(townOf(c).length+3):c.name
 const classes=['Grand Prix','Speed class','Classic','Challenge']
 const kindOf=(c:Course)=>classes[coursesAt(c.circuit!.site).findIndex(q=>q.id===c.id)]??'Class'
 function resumable(){
@@ -312,30 +324,34 @@ function stable(){
  panel('Stable','',`<div class="mounts" role="group" aria-label="Horse">${mounts.map(([name,coat],i)=>`<button data-act="mount${i}" aria-pressed="${i===mount}"><img alt="" width="512" height="368" src="./stable/head-${i}.webp"><b>${name}</b><small>${coat}</small></button>`).join('')}</div><p id="build">${builds[mount]}</p>`,primary('back','Done'),true)
 }
 let zone=0
+// One of the landscapes, while the single rides show no stadium.
+let wild=-1
 function circuit(){
  page('circuit')
  grandPrix=undefined
- if(!zones[zone][1].includes(site))zone=zones.findIndex(z=>z[1].includes(site))
- const stop=stops[site],tracks=coursesAt(site)
- panel(stop.city,stop.name,`<div class="stop"><p>${stop.description}</p>
+ if(wild>=0)zone=zones.length
+ else if(!zones[zone]?.[1].includes(site))zone=zones.findIndex(z=>z[1].includes(site))
+ const stop=stops[site],tracks=coursesAt(site),trail=trails[wild],land=trail&&landOf(trail)!,ridden=trail?Math.min(...Object.entries(disk.best).filter(([k])=>k.startsWith(trail.id+'-')).map(([,v])=>v)):0
+ const atlas=`<div class="atlas"><div class="zones" role="group" aria-label="Part of the world">${[...zones.map(z=>z[0]),'Cross-country'].map((n,i)=>`<button data-act="zone${i}" aria-pressed="${i===zone}">${n}</button>`).join('')}</div>
+ <div class="cities">${stops.map((q,i)=>`<button ${zones[zone]?.[1].includes(i)?'':'hidden'} data-act="city${i}" aria-pressed="${wild<0&&i===site}"><img alt="" loading="lazy" src="./venues/${i}-small.webp"><em></em><b>${q.city}</b><small>${q.name}</small></button>`).join('')}${trails.map((t,i)=>{const l=landOf(t)!;return `<button ${zone===zones.length?'':'hidden'} data-act="land${i}" aria-pressed="${i===wild}"><img alt="" loading="lazy" src="./venues/land-${l.id}-small.webp"><b>${l.name}</b><small>${thousands(t.len)} m · ${t.g.filter(g=>g.k&&!g.alt).length} fences</small></button>`}).join('')}</div></div>`
+ if(trail&&land)panel(land.name,land.city+', '+land.region,`<div class="stop"><p>${trail.question}</p>
+ <div class="stats">${stat('Length',thousands(trail.len)+' m')}${stat('Fences',String(trail.g.filter(g=>g.k&&!g.alt).length))}${stat('Time allowed',time(trail.limit).slice(0,-3))}${isFinite(ridden)?stat('Your best',ridden<10000?'Clear, '+time(ridden):+(Math.floor(ridden/10000)).toFixed(1)+' penalties'):''}</div>
+ <div class="actions">${primary('enterLand','Enter')}</div></div>${atlas}`,'',true,'Back','land-'+land.id,'arrive')
+ else panel(stop.city,stop.name,`<div class="stop"><p>${stop.description}</p>
  <div class="classes" role="group" aria-label="Class">${[0,2,1,3].map(i=>`<button data-act="class${i}" aria-pressed="${i===track}"><b>${tracks[i].name}</b><small>${classes[i]} · ${detail(tracks[i])}</small><em></em></button>`).join('')}</div>
- <div class="fit">${btn('stable',`<img alt="" src="./stable/head-${mount}.webp"><b>${mounts[mount][0]}</b>`,'mountchip')}${tabs(['Grass','Sand'],+sand,'footing')}${site===0?tabs(['Daylight','Floodlights'],+athensNight,'lights'):''}</div>
- <div class="actions">${primary('enterGP','Enter')}</div></div>
- <div class="atlas"><div class="zones" role="group" aria-label="Part of the world">${zones.map(([n],i)=>`<button data-act="zone${i}" aria-pressed="${i===zone}">${n}</button>`).join('')}</div>
- <div class="cities">${stops.map((q,i)=>`<button ${zones[zone][1].includes(i)?'':'hidden'} data-act="city${i}" aria-pressed="${i===site}"><img alt="" loading="lazy" src="./venues/${i}-small.webp"><em></em><b>${q.city}</b><small>${q.name}</small></button>`).join('')}</div></div>`,'',true,'Back',site===0&&athensNight?'night':String(site),'arrive')
+ <div class="fit">${primary('enterGP','Enter')}${btn('stable',`<img alt="" src="./stable/head-${mount}.webp"><b>${mounts[mount][0]}</b>`,'mountchip')}${tabs(['Grass','Sand'],+sand,'footing')}${site===0?tabs(['Daylight','Floodlights'],+athensNight,'lights'):''}</div></div>${atlas}`,'',true,'Back',site===0&&athensNight?'night':String(site),'arrive')
  const best=(c:Course)=>challengeBest(c,mount)
  ui.querySelectorAll<HTMLElement>('.classes button').forEach(b=>{
   const c=tracks[+b.dataset.act!.slice(5)],t=challenge(c)?best(c):Infinity,place=disk.career?.places[c.id]
-  b.querySelector('em')!.textContent=isFinite(t)?t<=goldTime(c,mount%3)?'Gold':time(t):place?ordinal(place):money(purse(c))
+  b.querySelector('em')!.textContent=isFinite(t)?t<=goldTime(c,mount%3)?'Gold':time(t):place?ordinal(place):''
  })
- ui.querySelectorAll<HTMLElement>('.cities button').forEach((b,i)=>{
-  const c=coursesAt(i)[3]
-  b.querySelector('em')!.textContent=best(c)<=goldTime(c,mount%3)?'Gold':''
-  if(i===site){const strip=b.parentElement!;strip.scrollLeft=b.offsetLeft-(strip.clientWidth-b.offsetWidth)/2}
- })
+ stops.forEach((_,i)=>{const c=coursesAt(i)[3];if(best(c)<=goldTime(c,mount%3))ui.querySelector('[data-act=city'+i+'] em')!.textContent='Gold'})
+ const b=ui.querySelector<HTMLElement>('.cities [aria-pressed=true]')
+ if(b)b.parentElement!.scrollLeft=b.offsetLeft-(b.parentElement!.clientWidth-b.offsetWidth)/2
 }
-const scenery=(c:Course)=>c.mode===2?'country':c.mode===1?'dressage':c.night?c.circuit&&c.circuit.site?String(c.circuit.site):'night':String(c.circuit?.site??0)
+const scenery=(c:Course)=>c.land?'land-'+c.land:c.mode===2?'country':c.mode===1?'dressage':c.night?c.circuit&&c.circuit.site?String(c.circuit.site):'night':String(c.circuit?.site??0)
 function brief(){
+ if(course.entry)return career.starting()
  page('brief',briefFrom)
  const p=pairs[horse],d=course.mode===1,xc=course.mode===2,open=!!course.circuit
  const stage=open?stops[course.circuit!.site].city+' · '+kindOf(course)+' · '+(course.circuit!.sand?'Sand':'Grass')+(course.circuit!.floodlights?' · Floodlights':''):round?programs.find(a=>a.id===round!.id)!.name+' · Round '+(round.stage+1):title(course)
@@ -468,9 +484,9 @@ const replaySize=new ResizeObserver(([entry])=>{
 })
 const touch=[['left','◀'],['right','▶'],['down','−'],['up','+'],['collect','Collect'],['jump','Jump']]
 function hudView(replay=false){
- const p=pairs[horse],rec=run.rec,end=Math.max(1,rec.ticks)
+ const p=entrant(),rec=run.rec,end=Math.max(1,rec.ticks)
  const buttons=challenge(course)?[...touch.slice(0,4),['long','Lengthen'],...touch.slice(4)]:touch,button=([id,name]:string[])=>'<button data-held="'+id+'">'+(id==='jump'&&run.judge?'Prepare':name)+'</button>'
- const venue=course.circuit?stops[course.circuit.site].city:lessonAt>=0?lessonTitle(lessonAt):course.mode===2?'Attica':'Athens'
+ const venue=lessonAt>=0?lessonTitle(lessonAt):course.mode===2&&!landOf(course)?'Attica':townOf(course)
  const info=`<div class="hud" id="hud">${replay?'':`<div class="corner">${only('pause','pause','Pause')}</div><div id="card"><b>${venue}</b><span>${titleOf(course)}</span></div>`}
  <div id="note"></div><div id="mark" hidden aria-hidden="true"></div><div id="rating" aria-hidden="true"></div>
  <div id="prompt"><div id="cue"></div><div id="bar" hidden><i></i></div></div>
@@ -513,7 +529,7 @@ function updateHud(){
  screenHud.hidden=!hud||live&&cfg.hud===2
  screenHud.dataset.pace=s[4].toFixed(1)
  let fault=j?j.marks.length?run.score.toFixed(1)+'%':'–':String(+s[27].toFixed(1)),clock=time(courseTime)
- view.land.board(clock,fault,pairs[horse].team+'   '+pairs[horse].bib+'   '+pairs[horse].name+'   '+entryName(course,horse),j?'MOVEMENT  '+Math.min(j.index+1,j.moves.length):s[29]===1?'FINISH':'NEXT   '+(g?label(g):'FINISH'))
+ view.land.board(clock,fault,entrant().team+'   '+entrant().bib+'   '+entrant().name+'   '+entryName(course,horse),j?'MOVEMENT  '+Math.min(j.index+1,j.moves.length):s[29]===1?'FINISH':'NEXT   '+(g?label(g):'FINISH'))
  if(screen==='replay')replayMoment()
  near=j?undefined:approach(course,s)
  if(screenHud.hidden)return
@@ -648,11 +664,11 @@ function rate(txt:string,kind='',note=''){
 let journey=0
 function arrive(c:Course,then:()=>void){
  if(arrived(c))return then()
- const ticket=++journey,note=document.createElement('div')
+ const ticket=++journey,note=document.createElement('div'),town=townOf(c)
  document.getElementById('preparing')?.remove()
- note.id='preparing';note.setAttribute('role','status');note.textContent='Travelling to '+stops[c.circuit!.site].city+'…'
+ note.id='preparing';note.setAttribute('role','status');note.textContent='Travelling to '+town+'…'
  document.body.append(note)
- travel(c).then(()=>{note.remove();if(ticket===journey)then()},()=>{note.remove();if(ticket===journey)toast('Unable to load '+stops[c.circuit!.site].city+'. Check the connection and try again.')})
+ travel(c).then(()=>{note.remove();if(ticket===journey)then()},()=>{note.remove();if(ticket===journey)toast('Unable to load '+town+'. Check the connection and try again.')})
 }
 // A restart goes straight back to the start. The opening shot is for the
 // first look at a course.
@@ -660,13 +676,13 @@ function begin(again=false){
  grace=0
  if(!arrived(course)){arrive(course,()=>begin(again));return}
  const from=screen
- page('riding');pausedSteps=[];run=new Run(wasm,course,horse,lessonAt>=0?1:cfg.help,round?.fatigue||0,rideStart)
+ page('riding');pausedSteps=[];run=new Run(wasm,course,horse,lessonAt>=0?1:cfg.help,course.entry?tiredFrom:round?.fatigue||0,rideStart)
  // Guided dressage follows the pattern, so the player can learn the aids.
  if(run.judge&&cfg.help===0)run.follow=true
  if(wide)run.rec.wide=true
  if(planned)run.line=planned
  modeHint='';streak=0;asked=-1;aidOn=carried();quality();prepareRide(course,horse);cam=0;hud=true;view.reset()
- target=course.circuit&&(!twoRounds(course)||grandPrix)?toBeat(rivals()):undefined
+ target=course.entry?career.target():course.circuit&&(!twoRounds(course)||grandPrix)?toBeat(rivals()):undefined
  hudView()
  const best=rehearsal&&withGhost?personal(disk,course):undefined
  ghost=best?new Ghost(wasm,best):undefined;ghostPose=undefined
@@ -768,7 +784,7 @@ function pause(reason=''){
  const d=run.judge
  panel('Paused',titleOf(course),`<div class="stats">${stat('Time',time(run.s[26]))}${stat(d?'Score':'Faults',d?run.score.toFixed(2)+'%':String(+run.s[27].toFixed(1)))}</div>
  ${reason?'<p>'+reason+'</p>':''}${d&&!d.done?'<p>'+d.m.name+'. '+spoken(d.m.aid)+'</p>':''}
- <div class="list">${row('retry','Restart','')}${row('guide','Course guide','')}${row('line',run.follow?'Steer it yourself':'Follow the line for me','')}${d?row('omit','Skip this movement','Scores zero'):''}${row('photo','Photo mode','')}${row('settings','Settings','')}${lessonAt<0?row('retire','Retire',''):''}${row('leave','Main menu','')}</div>`,primary('continue','Continue'),false,'')
+ <div class="list">${course.entry?'':row('retry','Restart','')}${row('guide','Course guide','')}${row('line',run.follow?'Steer it yourself':'Follow the line for me','')}${d?row('omit','Skip this movement','Scores zero'):''}${row('photo','Photo mode','')}${row('settings','Settings','')}${lessonAt<0?row('retire','Retire',''):''}${course.entry?'':row('leave','Main menu','')}</div>`,primary('continue','Continue'),false,'')
 }
 // Back in the saddle at a canter: three counts to find the reins again.
 let grace=0
@@ -838,7 +854,8 @@ function endRide(retired=false){
  earned=[]
  honours(r)
  if(round){advance(round,r,run.s[12]);disk.session=round}
- outcome=course.circuit?classResult(r):undefined
+ if(course.entry)career.finished(lastResult,course,run.s[12])
+ outcome=course.circuit&&!course.entry?classResult(r):undefined
  if(outcome&&!outcome.waiting&&twoRounds(outcome.class)){
   if(outcome.place===1)earn('grandprix')
   if(outcome.class!==course&&r.status===1&&!r.score)earn('jumpoff')
@@ -867,8 +884,9 @@ function honours(r:{status:number,score:number,time:number}){
  if(clear&&run.rec.help>0&&lifts.length>=10&&lifts.every(e=>judgeJump(e.approach,course.g[e.index].w).grade>=2))earn('perfect')
 }
 // Where this round leaves the class. A clear first round of a Grand Prix
-// waits for the jump-off, and the best placing of a season is paid once.
-type Outcome={rows:Line[],place:number,won:number,waiting:boolean,class:Course}
+// waits for the jump-off. Single rides keep the best place of each class and
+// pay nothing: money is earned in the career.
+type Outcome={rows:Line[],place:number,waiting:boolean,class:Course}
 let outcome:Outcome|undefined,grandPrix:{course:Course,line:Line}|undefined
 const season=()=>disk.career?.season??1
 const jumpOffCourse=(c:Course)=>visit(coursesAt(c.circuit!.site)[1],c.circuit!.site,c.circuit!.mount,c.circuit!.sand,!!c.circuit!.floodlights)
@@ -881,15 +899,13 @@ function classResult(r:{status:number,score:number,time:number}):Outcome{
  if(twoRounds(course)&&done&&!r.score){
   grandPrix={course,line:me}
   const first=rows.map(({off,...q})=>q)
-  return {rows:[...first,me],place:0,won:0,waiting:true,class:course}
+  return {rows:[...first,me],place:0,waiting:true,class:course}
  }
  if(of!==course){me={...grandPrix!.line,off:{faults:done?r.score:99,time:r.time}};grandPrix=undefined}
  rows.push(me)
- const place=me.out?0:placed(rows),career=disk.career??={season:1,cash:0,places:{}}
- const old=career.places[of.id]??0
- let won=0
- if(place&&(!old||place<old)){won=prize(of,place)-prize(of,old);career.cash+=won;career.places[of.id]=place}
- return {rows,place,won,waiting:false,class:of}
+ const place=me.out?0:placed(rows),career=disk.career??={season:1,cash:0,places:{}},old=career.places[of.id]
+ if(place&&(!old||place<old))career.places[of.id]=place
+ return {rows,place,waiting:false,class:of}
 }
 function table(headers:string[],rows:string[],name='Results'){
  return `<div class="scroll" tabindex="0" role="region" aria-label="${name}"><table><thead><tr>${headers.map(h=>'<th>'+h+'</th>').join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`
@@ -948,14 +964,14 @@ function fieldReport(ride:Ride){
  if(rows.length<2)return ''
  const lines=rows.map(v=>{
   const path=v.wide.map(i=>'Wide '+i).concat(v.stops.map(i=>'Refusal '+i)).join(' · ')
-  return '<tr><td>'+btn('moment'+Math.max(0,v.tick-210),v.first===v.last?'Fence '+v.first:v.name,'link')+'</td><td>'+time(v.duration)+'</td><td>'+Math.round(v.pace)+'</td><td>'+(v.load===undefined?'—':Math.round(v.load*100)+'%')+'</td><td>'+v.penalty+'</td><td>'+(path||'Direct')+'</td></tr>'
+  return '<tr><td>'+btn('moment'+Math.max(0,v.tick-210),v.first===v.last?'Fence '+v.first:ride.c.land?'Fences '+v.first+' to '+v.last:v.name,'link')+'</td><td>'+time(v.duration)+'</td><td>'+Math.round(v.pace)+'</td><td>'+(v.load===undefined?'—':Math.round(v.load*100)+'%')+'</td><td>'+v.penalty+'</td><td>'+(path||'Direct')+'</td></tr>'
  })
  const header='<span class="tag">Sectors</span><p>Speed counts the measured distance, so a circle lowers it. Load is the effort in the horse’s legs at the end of the sector.</p>'
  return header+table(['Sector','Split','m/min','Load','Faults','Line'],lines,'Cross-country sector splits')
 }
 function results(){
  page('results')
- const r=lastResult,d=course.mode===1,res=r.result,q=round,out=outcome,lesson=lessonAt
+ const r=lastResult,d=course.mode===1,res=r.result,q=round,out=outcome,lesson=lessonAt,own=course.entry?career.after():undefined
  const sheet=reduceSheet(r.events,r.marks,d)
  const miss=sheet.events.find(e=>[6,7,8,14,15].includes(e.type))
  const jumps=d?[]:jumpMarks(r)
@@ -973,13 +989,13 @@ function results(){
  const reward=gold&&!res.score?res.time<=gold?'Gold':(res.time-gold).toFixed(2)+' s from gold':''
  const headline=res.status!==1?endings[res.status]:d?res.score.toFixed(2)+'%':res.score?+res.score.toFixed(2)+(res.score===1?' fault':' faults'):'Clear'
  const final=q?.reason==='Championship complete'?finalRank(q):out?.place??0
- const facts=(final&&final<Infinity?stat('Place',ordinal(final)):'')+stat('Time',time(res.time))+(out?.won?stat('Prize money',money(out.won)):'')+(jumps.length?stat('Style',String(styleScore(jumps.map(q=>q.grade)))):'')+musical+(course.id==='event'?stat('Eventing penalties',String(convert(res.score))):'')+(!d&&res.status===1&&res.score&&sheet.timeFaults?stat('Time faults',String(sheet.timeFaults)):'')
+ const facts=(own?.facts??'')+(final&&final<Infinity?stat('Place',ordinal(final)):'')+stat('Time',time(res.time))+(jumps.length?stat('Style',String(styleScore(jumps.map(q=>q.grade)))):'')+musical+(course.id==='event'?stat('Eventing penalties',String(convert(res.score))):'')+(!d&&res.status===1&&res.score&&sheet.timeFaults?stat('Time faults',String(sheet.timeFaults)):'')
  const sectorsRidden=course.mode===2?fieldReport(r):''
  const clear=res.status===1&&!res.score,after=lesson>=0&&clear?lesson+1:lesson
- const go=lesson>=0?after===course4.length?primary('circuit','Enter a Grand Prix')+btn('train','Training'):after>lesson?primary('lesson'+after,'Next: '+course4[after].name)+btn('start','Ride again'):primary('start','Try again')+btn('train','Training'):
+ const go=own?own.actions:lesson>=0?after===course4.length?primary('circuit','Enter a Grand Prix')+btn('train','Training'):after>lesson?primary('lesson'+after,'Next: '+course4[after].name)+btn('start','Ride again'):primary('start','Try again')+btn('train','Training'):
  (out?.waiting?primary('jumpOff','Ride the jump-off'):q?.reason==='Championship complete'?primary('salute','Closing salute'):q&&!q.ended?primary('resume','Next round'):!q?primary('start','Ride again'):primary('comp','Championships'))+(course.circuit?btn('circuit','Choose a class'):'')+(rehearsal&&course.mode===2?btn('practicebrief','Practice options'):'')
- panel(headline,(lesson>=0?lessonTitle(lesson)+' · ':'')+titleOf(course)+' · '+entryName(course,horse),`<div class="${q?'grid':''}"><div>${reward?`<div class="goldgoal">${reward}</div>`:''}<div class="stats">${facts}</div>${window.desktop?'':earned.map(id=>`<p class="earned"><b>${awards[id][0]}</b>${awards[id][1]}</p>`).join('')}${coaching}${analysis}${sectorsRidden}${out?leaders(out):''}</div>${q?standings(q):''}</div>`,
- go+(r.steps.length?btn('last','Replay'):'')+btn('home','Main menu'),!!q||d||!!sectorsRidden,'')
+ panel(headline,(lesson>=0?lessonTitle(lesson)+' · ':'')+titleOf(course)+' · '+entryName(course,horse),`<div class="${q?'grid':''}"><div>${reward?`<div class="goldgoal">${reward}</div>`:''}<div class="stats">${facts}</div>${window.desktop?'':earned.map(id=>`<p class="earned"><b>${awards[id][0]}</b>${awards[id][1]}</p>`).join('')}${coaching}${analysis}${own?.body??''}${sectorsRidden}${out?leaders(out):''}</div>${q?standings(q):''}</div>`,
+ go+(r.steps.length?btn('last','Replay'):'')+(own?'':btn('home','Main menu')),!!q||d||!!sectorsRidden||!!own?.wide,'')
  if(!view.software&&!cfg.reduced&&!d&&r.steps.length)rollReel(jumps)
 }
 type JumpMark=Mark&{fence:string,tick:number,name:string,height:number}
@@ -1000,7 +1016,7 @@ function leaders(out:Outcome){
  const rows=ranked(out.rows),mine=rows.findIndex(q=>q.you),two=twoRounds(out.class)&&!out.waiting
  const shown=rows.map((q,i)=>({q,i})).filter(({i})=>i<(mine<8?8:7)||i===mine)
  const cell=(faults:number,t:number)=>`<td>${faults===99?'':faults}</td><td>${faults===99?'Eliminated':time(t)}</td>`
- return table(['','Rider','Horse',...two?['Round','','Jump-off','']:['Faults','Time'],...out.waiting?[]:['Prize']],shown.map(({q,i})=>`<tr class="${q.you?'me':''}"><td>${q.out?'':i+1}</td><td><img alt="" src="${colours(q.team)}">${q.name}</td><td>${q.horse}</td>${q.out?'<td></td><td>Eliminated</td>'+(two?'<td></td><td></td>':''):cell(q.faults,q.time)+(two?q.off?cell(q.off.faults,q.off.time):'<td></td><td></td>':'')}${out.waiting?'':`<td>${q.out||!prize(out.class,i+1)?'':money(prize(out.class,i+1))}</td>`}</tr>`),'Standings').replace('class="scroll"','class="scroll leaders"')
+ return table(['','Rider','Horse',...two?['Round','','Jump-off','']:['Faults','Time']],shown.map(({q,i})=>`<tr class="${q.you?'me':''}"><td>${q.out?'':i+1}</td><td><img alt="" src="${colours(q.team)}">${q.name}</td><td>${q.horse}</td>${q.out?'<td></td><td>Eliminated</td>'+(two?'<td></td><td></td>':''):cell(q.faults,q.time)+(two?q.off?cell(q.off.faults,q.off.time):'<td></td><td></td>':'')}</tr>`),'Standings').replace('class="scroll"','class="scroll leaders"')
 }
 // The best and worst jumps run in slow motion behind the result.
 let reel:{run:Run,ticks:number[],i:number,at:number}|undefined
@@ -1062,6 +1078,8 @@ function go(name:string){
  else if(name==='results')results()
  else if(name==='brief')brief()
  else if(name==='circuit')circuit()
+ else if(name==='career')career.open()
+ else if(name.startsWith('c-'))career.act(name)
  else if(name==='stable')stable()
  else if(name==='comp')selectProgram()
  else if(name==='train')training()
@@ -1119,6 +1137,7 @@ function perform(a:string){
   if(['back','sheet','enter','padstart','pause'].includes(a))results()
   return
  }
+ if(career.act(a))return
  let id=parseInt(a.match(/\d+$/)?.[0]||'0')
  if(a==='enter'){
   let b=document.activeElement as HTMLElement
@@ -1142,13 +1161,17 @@ function perform(a:string){
  else if(a==='mute'){cfg.mute=!cfg.mute;settings();front();ui.querySelector<HTMLElement>('[data-act=mute]')?.focus()}
  else if(a==='circuit')circuit()
  else if(a.startsWith('city')){
-  site=id;sand=stops[id].sand;circuit()
+  site=id;wild=-1;sand=stops[id].sand;circuit()
+  ui.querySelector<HTMLButtonElement>('.cities [aria-pressed=true]')?.focus({preventScroll:true})
+ }
+ else if(a.startsWith('land')){
+  wild=id;circuit()
   ui.querySelector<HTMLButtonElement>('.cities [aria-pressed=true]')?.focus({preventScroll:true})
  }
  else if(a.startsWith('zone')){
   zone=id
   ui.querySelectorAll<HTMLElement>('.zones button').forEach((q,i)=>q.setAttribute('aria-pressed',String(i===id)))
-  ui.querySelectorAll<HTMLElement>('.cities button').forEach((q,i)=>q.hidden=!zones[id][1].includes(i))
+  ui.querySelectorAll<HTMLElement>('.cities button').forEach((q,i)=>q.hidden=i<stops.length?!zones[id]?.[1].includes(i):id!==zones.length)
  }
  else if(/^(class|footing|lights|mount)\d$/.test(a)){
   if(a.startsWith('class'))track=id
@@ -1165,6 +1188,7 @@ function perform(a:string){
   track=1;horse=mount%3
   pick(visit(coursesAt(site)[track],site,mount,sand,!site&&athensNight),'circuit')
  }
+ else if(a==='enterLand')pick(trails[wild],'circuit')
  else if(a==='enterGP'){horse=mount%3;pick(visit(coursesAt(site)[track],site,mount,sand,!site&&athensNight),'circuit')}
  else if(a==='ride'){
   const c=quickCourse(),at=c.circuit
@@ -1228,6 +1252,7 @@ function perform(a:string){
  else if(a==='continue')resume()
  else if(a==='pause'||a==='lost')pause(a==='lost'?'Controller disconnected. Continue on the keyboard or reconnect.':'')
  else if(a==='retry'){
+  if(course.entry){notify('A round of the career cannot be ridden again.');return}
   // Only a championship round is worth a question.
   if(screen==='results'){if(!round&&!outcome?.waiting)begin(true)}
   else if(rehearsal||!round)begin(true)
@@ -1235,10 +1260,10 @@ function perform(a:string){
  }
  else if(a==='leave'){
   // Only a round that has cost some time is worth a question.
-  if(!round&&run.s[26]<20)goHome()
+  if(!round&&!course.entry&&run.s[26]<20)goHome()
   else confirmation('leave','Leave the arena?','This attempt is discarded.','home','Leave')
  }
- else if(a==='retire')confirmation('retire','Retire?',round?'This ends the championship.':'The round ends here.','retired','Retire')
+ else if(a==='retire')confirmation('retire','Retire?',course.entry?'The round counts as retired. You keep your other results.':round?'This ends the championship.':'The round ends here.','retired','Retire')
  else if(a==='retired')endRide(true)
  else if(a==='cam'){nextCamera()}
  else if(a==='hud'){hud=!hud;updateHud();if(el('lesson'))el('lesson').classList.toggle('below',hud)}
