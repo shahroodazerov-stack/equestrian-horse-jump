@@ -128,7 +128,8 @@ export function hide(look:Horse,low:boolean){
     // The back is darker than the barrel, hair by hair.
     dye*=mix(vec3(1.),vec3(.47,.41,.38),clamp(sooty*(1.+.7*tone+.30*hideFine),0.,1.));
     // Hair parts over a ridge and closes in a groove, where it looks deeper and redder.
-    dye*=mix(vec3(.79,.71,.67),vec3(1.10,1.12,1.14),smoothstep(-.80,.80,hideForm));
+    // Pale hair lets the light through and hides most of it.
+    dye*=mix(vec3(1.),mix(vec3(.79,.71,.67),vec3(1.10,1.12,1.14),smoothstep(-.80,.80,hideForm)),mix(1.,.40,smoothstep(.08,.42,dot(dye,vec3(.3,.6,.1)))));
     // Warm and cool drift over the large muscles.
     dye*=1.+.24*cloudA+.12*cloudB;dye.r*=1.+.10*cloudA;
     if(reachOf.w>0.){
@@ -242,19 +243,20 @@ export function hide(look:Horse,low:boolean){
      // Later round the saddle pad, on the barrel and on the quarters.
      at_=max(at_,max(.62*smoothstep(1.02,1.12,R.y)*smoothstep(1.05,.55,abs(R.x)),.34*smoothstep(.55,.9,R.y)));
      float runs=cloud3(R*vec3(34.,6.,34.))-.5;
-     hideSweat=smoothstep(0.,.20,at_+.23*cloudA+.13*cloudB+.14*runs-1.06+heat*1.02)*smoothstep(.04,.30,heat);
+     hideSweat=smoothstep(0.,.20,at_+.23*cloudA+.13*cloudB+.14*runs-1.0+heat*.98)*smoothstep(.04,.30,heat);
      hideSweat=max(hideSweat,soak*clamp(.72+.8*runs+.5*cloudA+.4*sooty,0.,1.))*(1.-hideHorn);
      // Wet hairs stick together in tufts with skin between them.
      hideClump=clamp(.5+2.6*tone+.9*cloudC,0.,1.)-.5;
      dye*=mix(vec3(1.),vec3(.50,.45,.43)*(1.+.55*hideClump),hideSweat*(1.-.35*hideWhite));
      // Where rein, breastplate and girth rub, it is beaten to a lather.
-     float rein_=abs(R.y-(1.770-.36*(R.x-.60))+.020*cloudA)+smoothstep(.62,.52,R.x)+smoothstep(.92,1.0,R.x);
+     // The rein never lies twice in the same place, so it leaves a broad, thin smear.
+     float rein_=length(vec2((R.x-.84)*.32,R.y-1.60+.42*(R.x-.84))+.02*vec2(cloudA,cloudB));
      float band_=abs(R.y-(1.505-.71*(R.x-.49))+.016*cloudB)+smoothstep(.52,.44,R.x)+smoothstep(.80,.86,R.x);
      float girth_=abs(R.x-.315)+smoothstep(1.16,1.22,R.y)+step(R.y,.80);
      float thigh_=.6*length((R.xy-vec2(-.74,1.02))*vec2(1.,.6))+smoothstep(.05,.12,abs(R.z));
-     float rub=max(max(smoothstep(.030,.0,rein_),.9*smoothstep(.026,.0,band_)),max(smoothstep(.050,.030,girth_)*smoothstep(.018,.034,girth_),.8*smoothstep(.06,.02,thigh_)));
-     hideFoam=rub*smoothstep(.70,1.,heat)*(1.-soak)*smoothstep(.02,.42,.7*cloudB+.75*cloudC+.7*cloudA+.40*hideFine+.5*tone-.12+.34*rub);
-     dye=mix(dye,vec3(.62,.60,.565)*(1.+.5*cloudC),clamp(hideFoam*.72,0.,.7));
+     float rub=max(max(.55*smoothstep(.075,.0,rein_),.8*smoothstep(.026,.0,band_)),max(smoothstep(.050,.030,girth_)*smoothstep(.018,.034,girth_),.8*smoothstep(.06,.02,thigh_)));
+     hideFoam=rub*smoothstep(.70,1.,heat)*(1.-soak)*smoothstep(-.10,.60,.7*cloudB+.5*cloudC+.6*cloudA+.40*hideFine+1.1*tone-.06+.34*rub);
+     dye=mix(dye,vec3(.62,.60,.565)*(1.+.5*cloudC),clamp(hideFoam*.62,0.,.55));
     }
     // Horn: tubules down the wall, growth rings, paler under a sock.
     {
@@ -342,7 +344,7 @@ export function hide(look:Horse,low:boolean){
     vec3 hue=hideDye/max(.004,max(hideDye.r,max(hideDye.g,hideDye.b)));
     // Light from all sides goes from hair to hair before it comes out again, more
     // so where the hair stands over a muscle, and is lost in the grooves.
-    reflectedLight.indirectDiffuse*=mix(vec3(1.),sqrt(hue),.16*furry)*(1.+furry*(.38+.32*hideForm+.5*tone)*(1.-.7*hideWhite));
+    reflectedLight.indirectDiffuse*=mix(vec3(1.),sqrt(hue),.16*furry)*(1.+furry*(.38+.32*hideForm*(1.-smoothstep(.08,.42,dot(hideDye,vec3(.3,.6,.1))))+.5*tone)*(1.-.7*hideWhite));
    `)
   }
   material.customProgramCacheKey=()=>'hide-3'+(low?'-low':'')

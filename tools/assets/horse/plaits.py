@@ -44,7 +44,9 @@ def knot(neck,c,axis,down,right,size,w,mat='plaits',turns=1.45):
     wob=1+.10*np.sin(2*a+rng.random()*6.3);path=c+e1*(np.cos(ph)*R0*wob)[:,None]+e2*(np.sin(ph)*R0*1.12*wob)[:,None]+axis*(np.linspace(-.0042,.0042,n)*size*rng.choice([-1,1]))[:,None]
     k=np.linspace(0,1,7)[:,None];path=np.vstack([neck*(1-k[:-1])+path[0]*k[:-1],path]);nr=unit(path-c);m=len(path);r=np.interp(np.linspace(0,1,m),[0,.12,.5,.93,1],[.0050,.0058,.0060,.0046,.0008])*size;braid(path,nr,r,mat,w,.42+.25*rng.random(),3.6*turns*rng.uniform(.92,1.08))
     return e1,e2
-def wrap(c,axis,r,w,t=.0006,flat=1.):ring(c,axis,r,t,'thread',None,flat,w,20)
+def wrap(c,axis,r,w,t=.0006,flat=1.):
+    """One turn of the thread. Four sides are enough for what is thinner than a match."""
+    axis=unit(np.asarray(axis,float));a=unit(np.cross([0,1.,0],axis));b=np.cross(axis,a);th=np.linspace(0,2*np.pi,15,endpoint=False)[:,None];tube(np.asarray(c)+r*(a*np.cos(th)*flat+b*np.sin(th)),t,'thread',True,4,w,smooth_=False)
 def bunch(i,s,width,size):
     c=crest(s);tan=unit(crest(s+.008)-crest(s-.008));right=np.array([0,0,1.]);up=unit(np.cross(right,tan));up*=np.sign(up[1]);w=weights(c[None],NECK)[0]
     lean=rng.normal()*.19;a=np.linspace(0,2*np.pi,33);sq=lambda v:np.sign(v)*np.abs(v)**.55
