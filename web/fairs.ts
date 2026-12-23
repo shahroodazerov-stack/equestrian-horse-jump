@@ -2,8 +2,12 @@
 // canvas and where the cameras stand. A park in the middle of a city has no
 // field of lorries, and nobody drives onto a beach.
 import type {Fair} from './village'
+import {stops} from '../content/circuit'
 
 const front:Fair['cameras']=[[-51.5,-66.8,0],[51.2,-66.5,1],[51.8,68.5,0]],gate:Fair['cameras']=[[51.8,68.5,0],[-51.5,68.5,1]]
+// Sides with only a rail, and the side of the gate. Athens keeps its old
+// collecting ring there.
+export const openSides=(site:number)=>[0,1,2,3].map(i=>i===2?site>0:!!stops[site].sides?.[i].open&&!stops[site].sides?.[i].stand)
 export const fairs:Record<string,Partial<Fair>>={
  athens:{cloth:0xf6f3ea,second:0x4d93c6,timber:0x9a7a52,sand:0xcdb184,cars:46,cameras:gate},
  aachen:{second:0xefe6c4,timber:0x7d5f42,halls:6,shops:5,cameras:gate},

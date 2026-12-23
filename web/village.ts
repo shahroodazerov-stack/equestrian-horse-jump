@@ -9,7 +9,7 @@ import {sow,potted} from './flora'
 import {ponies} from './ponies'
 import type {Place} from './estate'
 
-export type Fair={cloth?:number,trim:number,second?:number,timber?:number,halls?:number,shops?:number,lorries?:number,boxes?:number,cars?:number,warm?:number[],sand?:number,palms?:boolean,hedges?:boolean,cameras?:[number,number,number][]}
+export type Fair={cloth?:number,trim:number,second?:number,timber?:number,halls?:number,shops?:number,lorries?:number,boxes?:number,cars?:number,warm?:number[],sand?:number,palms?:boolean,hedges?:boolean,cameras?:[number,number,number][],open?:boolean[],axis?:boolean}
 type Ground={height:(x:number,z:number)=>number,wet:(x:number,z:number)=>number,paved:(x:number,z:number)=>number,inside:(q:number[],x:number,z:number)=>boolean}
 export type Light={sun:T.Vector3,night:boolean,evening:boolean,low:boolean,white:number}
 type Spot={x:number,z:number,yaw:number,y:number,drop:number,w:number,deep:number}
@@ -18,8 +18,8 @@ const steel=0x8f989c,pale=0xe7e4da,dark=0x23292d,glow=new T.Color(1,.66,.34)
 
 // ---------------------------------------------------------------- open ground
 const cell=2,reach=190,N=2*reach/cell
-function plot(d:Place,g:Ground){
- const busy=new Uint8Array(N*N),trees=new Uint8Array(N*N),paved=new Uint8Array(N*N),[c0,c1,c2,c3]=d.clear??[22,22,30,22]
+function plot(d:Place,g:Ground,clear:number[]){
+ const busy=new Uint8Array(N*N),trees=new Uint8Array(N*N),paved=new Uint8Array(N*N),[c0,c1,c2,c3]=clear
  const at=(v:number)=>floor((v+reach)/cell),X=(i:number)=>-reach+(i+.5)*cell
  for(let j=0;j<N;j++)for(let i=0;i<N;i++){
   const x=X(i),z=X(j),k=j*N+i
@@ -63,7 +63,9 @@ function plot(d:Place,g:Ground){
   return best
  }
  const block=(x0:number,x1:number,z0:number,z1:number)=>{taken.push([x0,x1,z0,z1]);for(let v=z0;v<=z1;v+=cell)for(let u=x0;u<=x1;u+=cell){const i=at(u),j=at(v);if(i>=0&&j>=0&&i<N&&j<N)busy[j*N+i]=1}}
- return {find,block,free:(x:number,z:number)=>{const i=at(x),j=at(z);return i>=0&&j>=0&&i<N&&j<N&&!busy[j*N+i]},taken}
+ // Nothing is built on a line of sight, but its trees may stay.
+ const bar=(x0:number,x1:number,z0:number,z1:number)=>{for(let v=z0;v<=z1;v+=cell)for(let u=x0;u<=x1;u+=cell){const i=at(u),j=at(v);if(i>=0&&j>=0&&i<N&&j<N)busy[j*N+i]=1}}
+ return {find,block,bar,free:(x:number,z:number)=>{const i=at(x),j=at(z);return i>=0&&j>=0&&i<N&&j<N&&!busy[j*N+i]},taken}
 }
 
 // ---------------------------------------------------------------- canvas
@@ -348,15 +350,50 @@ function birds(root:T.Group,gulls:boolean,low:boolean){
 }
 
 // ---------------------------------------------------------------- the plan
+// The rail of an open side: guests leaning on it, flowers at its foot, tables
+// under parasols, and a hedge with flags and lights at their back. The side
+// with the gate leaves a lane for the horses.
+function ringside(b:Bench,ground:Ground,side:number){
+ const {r,fair}=b,{low}=b.light,gate=side===2,w=side%2?59:44,edge=side%2?45:60,g=group(b.g,side===1?-edge:side===3?edge:0,0,side===0?-edge:side===2?edge:0),hedges:number[][]=[]
+ g.rotation.y=[0,PI/2,PI,-PI/2][side];g.updateWorldMatrix(true,true)
+ const at=(x:number,z:number)=>{const p=world(g,x,0,z);return {x:p.x,z:p.z,y:ground.height(p.x,p.z)-.07,dry:ground.wet(p.x,p.z)<-3}},clear=(x:number)=>!gate||abs(x)>7.6
+ for(let x=-w+1+r();x<w-1;){
+  // People come in twos and threes, and leave room between.
+  for(let n=1+floor(r()*3.4);n>0&&x<w-1;n--,x+=.62+.3*r()){const p=at(x,-1.95);if(clear(x)&&p.dry&&(!low||r()<.5))crowdAt(b,g,x,p.y,-1.9-.35*r(),(r()-.5)*.7)}
+  x+=.5+2.6*r()*r()
+ }
+ for(let x=-w+3;x<w-2;x+=6.4)if(clear(x-1.2)&&clear(x+1.2)&&at(x,-1.1).dry)for(let i=-1;i<=1;i++)sow(g,'patch',V(x+i*1.02,at(x,-1.1).y,-1.05-.1*(i&1)),r()*6,V(.92,1,.8),potted[(round(x/6.4)+i+20)%potted.length])
+ const step=(2*w-6)/round((2*w-6)/7.4);let k=0
+ for(let x=-w+3;x<w-2.9;x+=step,k++){
+  const p=at(x,-5.3),q=at(x+step/2,-8.6);if(!clear(x)||!p.dry)continue
+  if(k%3!==2){parasol(b,g,x,-5.3,p.y,k%2?fair.cloth??0xf4f1e8:fair.trim);table(b,g,x+.8,-5.1,p.y);if(r()<.7)table(b,g,x-.85,-5.6,p.y)}
+  else{for(let n=0;n<4;n++){box(g,fair.timber??0xa98a63,x-1.5+n,p.y+.45,-4.9,.44,.05,.42);box(g,fair.timber??0xa98a63,x-1.5+n,p.y+.78,-5.12,.44,.36,.04);for(const [u,v] of [[-.18,-.16],[.18,-.16],[-.18,.16],[.18,.16]])box(g,dark,x-1.5+n+u,p.y+.22,-4.9+v,.03,.44,.03)}}
+  if(x+step/2>w-2||!clear(x+step/2)||!q.dry)continue
+  const a=at(x+step/2-2.5,-8.6),c=at(x+step/2+2.5,-8.6);hedges.push([a.x,a.z,c.x,c.z,min(a.y,c.y)-.03,1.15,.8])
+  for(const e of [-1,1])sow(g,'urn',V(x+step/2+e*3.1,q.y,-8.5),r()*6,1.2,potted[(k+3)%potted.length])
+  // Tall flags stand behind the hedge, with a string of lights between them.
+  const f=at(x,-9.5),h=7.4;rod(g,0xe9ebe8,V(x,f.y,-9.5),V(x,f.y+h,-9.5),.055,.03,8);rod(g,0xd2ae62,V(x,f.y+h,-9.5),V(x,f.y+h+.12,-9.5),.06,.03,8);b.flags.push([...world(g,x,f.y+h-.08,-9.5).toArray(),1.9,1.2,k%2?fair.trim:fair.second??0xf4f1e8])
+  if(clear(x+step)&&x+step<w-2.8)festoon(b,g,V(x,f.y+3.5,-9.45),V(x+step,at(x+step,-9.5).y+3.5,-9.45),.5,.72)
+  const l=world(g,x,f.y+.05,-7.4);b.pools.push([l.x,l.y,l.z,4.4])
+ }
+ if(gate)for(const e of [-1,1]){
+  // The lane to the gate runs between clipped hedges.
+  for(const z of [-4.2,-9.4]){const a=at(e*5.6,z+2.2),c=at(e*5.6,z-2.2);if(a.dry&&c.dry)hedges.push([a.x,a.z,c.x,c.z,min(a.y,c.y)-.03,1.05,.75])}
+  for(const z of [-1.7,-6.8,-11.9]){const p=at(e*5.6,z);if(p.dry)sow(g,'urn',V(e*5.6,p.y,z),r()*6,1.35,potted[1])}
+ }
+ return fair.hedges===false?[]:hedges
+}
 export function village(sc:T.Scene,parent:T.Group,d:Place,fair:Fair,ground:Ground,light:Light){
- const g=group(parent),r=rand(6301),b:Bench={g,cloth:new Canvas(),r,light,fair,bulbs:[],pools:[],flags:[],horses:[]},map=plot(d,ground),{low}=light
+ const g=group(parent),r=rand(6301),b:Bench={g,cloth:new Canvas(),r,light,fair,bulbs:[],pools:[],flags:[],horses:[]},clear=(d.clear??[22,22,30,22]).map((v,i)=>fair.open?.[i]?min(v,13):v),map=plot(d,ground,clear),{low}=light
  g.name='Show village'
- const [c0,c1,c2,c3]=d.clear??[22,22,30,22],E=46+c3,W=-46-c1,S=61+c2,F=-61-c0,hedges:number[][]=[]
+ const [c0,c1,c2,c3]=clear,E=46+c3,W=-46-c1,S=61+c2,F=-61-c0,hedges:number[][]=[]
  const put=(s:Spot)=>{const o=group(g,s.x,s.y,s.z);o.rotation.y=s.yaw;o.updateWorldMatrix(true,true);return o}
  // Where the riders wait, near the gate.
  const [wx,wz]=fair.warm??[E*.55,S+26],warm=map.find(46,28,wx,wz,90,{hard:-1,slope:1.3})??map.find(36,22,wx,wz,110,{slope:1.8,wood:2});if(warm)warmUp(b,warm,warm.w,warm.deep,fair.sand??0xc6a878)
  // Hospitality on the corners first, then wherever the ring can be seen.
- const wishes=[[W-8,F-4],[E+8,F-4],[E+10,S-12],[W-10,S-12],[W-14,0],[E+14,0],[0,F-14]]
+ // An open side first: that is where the ring is looked at from a table.
+ if(fair.open?.[0]||fair.axis)map.bar(-15,15,F-110,F+2)
+ const wishes=[...fair.open?.[0]?[[-33,F-12],[33,F-12]]:[],...fair.open?.[3]?[[E+12,-20],[E+12,26]]:[],...fair.open?.[1]?[[W-12,-20],[W-12,26]]:[],[W-8,F-4],[E+8,F-4],[E+10,S-12],[W-10,S-12],[W-14,0],[E+14,0],[0,F-14]]
  for(let i=0,n=fair.halls??5;i<n;i++){const [x,z]=wishes[i%wishes.length],w=[25,20,30,15,20][i%5],s=map.find(w,17.5,x,z,46,{slope:1.4})??map.find(15,16.5,x,z,60,{slope:1.8});if(s)hall(b,s,s.w,10,i%2===0)}
  // A street of traders with lights strung across.
  for(let k=0,n=fair.shops??3;k<n;k++){
@@ -369,6 +406,7 @@ export function village(sc:T.Scene,parent:T.Group,d:Place,fair:Fair,ground:Groun
  for(let k=0,n=fair.boxes??2;k<n;k++){const s=map.find(33,12,[E+30,W-30][k%2],S+44,120,{slope:2,hard:-.3});if(s)stables(b,s,30,8)}
  for(let k=0,left=fair.lorries??10;left>0&&k<4;k++){const s=map.find(38,17,[W-30,E+30,0,W-60][k],S+30,130,{hard:.8,slope:2.2,wood:3});if(!s)continue;const o=put(s);for(let i=0;i<5&&left>0;i++,left--){lorry(b,o,-15.2+i*7.4,0,(r()-.5)*1.2,-PI/2,[0xe9e8e3,0x22384f,0xd9d7cf,0x2b2f33,0x6d1f22,0xe9e8e3,0x234233][floor(r()*7)],[fair.trim,0xb59a5b,0x2f5f8a,0x9b2f2d][floor(r()*4)],r()<.6);if(r()<.7){const p=world(o,-15.2+i*7.4+3.4,0,-3-3*r());b.horses.push({x:p.x,y:p.y,z:p.z,yaw:r()*6.28,coat:r(),gait:'stand'});crowdAt(b,o,-15.2+i*7.4+2.3,0,-3.4,r()*6,cast.crew[i%2])}}}
  for(let k=0,left=fair.cars??60;left>0&&k<6;k++){const s=map.find(32,17,[W-50,E+50,E+50,W-50,0,0][k],[S+20,S+20,F-20,F-20,F-60,S+90][k],110,{hard:1,slope:2.4,wood:2,margin:1});if(!s)continue;const o=put(s);for(const z of [-5.6,5.6])for(let i=0;i<11&&left>0;i++,left--)if(r()<.88)car(b,o,-14.2+i*2.84+(r()-.5)*.2,0,z+(r()-.5)*.5,(z<0?PI/2:-PI/2)+(r()-.5)*.05,coats[floor(r()*coats.length)],r()<.45)}
+ for(const [i,o] of (fair.open??[]).entries())if(o)hedges.push(...ringside(b,ground,i))
  // Television has its towers and a crane at the corners of the ring.
  for(const [x,z,crane] of fair.cameras??[])lens(b,x,z,!!crane)
  // Single tents, lamps, planters and flags in what is left around the ring.
