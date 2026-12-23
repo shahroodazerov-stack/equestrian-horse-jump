@@ -2,8 +2,10 @@
 import {readFileSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import {Core,type Ground} from '../../web/ride/core'
-import {Ev,St,causeOf,packAssists,type Assists,type Cause,type Jump} from '../../web/ride/events'
-import {plainHorse,traitNames,type Traits} from '../../web/ride/traits'
+import {Happens,St,causeOf,packAssists,type Assists,type Cause,type Jump} from '../../content/ride-events'
+import {neutral,traitNames as bred} from '../../content/horse'
+import type {Ridden as Traits} from '../../web/ride/core'
+const traitNames=[...bred,'trust'] as const
 import {coursesAt,stops,tracks} from '../../content/circuit'
 import {raised} from '../../content/classes'
 import type {Course,Gate} from '../../content/courses'
@@ -38,7 +40,7 @@ export type Horse=Partial<Traits>
 export type Ask={traits?:Horse,start?:number,seed?:number,fatigue?:number,tune?:Record<string,number>,ground?:Ground,fast?:number,help?:Assists,act?:(s:Float32Array,m:number[],sim:Core)=>void,slip?:Rider['slip']}
 export const clear=(r:Round)=>r.status===1&&!r.faults
 export function round(c:Course,skill:Skill,a:Ask={}):Round{
- const sim=new Core(wasm(),c,{traits:{...plainHorse,...a.traits},fatigue:a.fatigue??0,start:a.start??3,ground:a.ground??{grip:1,deep:0},seed:a.seed??1})
+ const sim=new Core(wasm(),c,{traits:{...neutral,...a.traits},fatigue:a.fatigue??0,start:a.start??3,ground:a.ground??{grip:1,deep:0},seed:a.seed??1})
  if(trial||a.tune)sim.tune({...trial,...a.tune})
  const s=sim.state,who=new Rider(c,a.help?{...skill,help:a.help}:skill,a.seed??1,a.fast);who.slip=a.slip
  const fences:Fence[]=c.g.map((g,i)=>({i,g,tries:0,aim:0,look:0,heat:0,tank:1,trust:0,seat:1,can:0,need:0,speed:0,rail:false,rub:false,wet:false,stop:'',more:''}))
@@ -54,21 +56,21 @@ export function round(c:Course,skill:Skill,a:Ask={}):Round{
   sim.step(m,e=>{
    const g=fences[e.index]
    switch(e.type){
-    case Ev.TakeOff:g.tries++;g.jump=e.jump;g.heat=s[St.Heat];g.tank=s[St.Tank];g.trust=s[St.Trust];g.seat=s[St.Seat];g.can=s[146];g.need=s[147];g.speed=s[4];break
-    case Ev.Jumped:g.jump=e.jump??g.jump;break
-    case Ev.Rub:g.rub=true;break
-    case Ev.Rail:g.rail=true;out.rails++;break
-    case Ev.Water:g.wet=true;out.rails++;break
-    case Ev.Refusal:out.stops++;if(e.side)out.runouts++;if(g)g.stop=causeOf(e);break
-    case Ev.TimeFaults:out.clock+=e.value;break
-    case Ev.HorseFall:out.falls++;note(e.index,'horse falls');break
-    case Ev.RiderFall:out.falls++;note(-1,'rider falls');break
-    case Ev.Stumble:note(-1,'stumble '+e.value.toFixed(1));break
-    case Ev.StirrupLost:note(-1,'stirrup lost');break
-    case Ev.Unseated:note(-1,'thrown about '+e.value.toFixed(1));break
-    case Ev.Slip:note(-1,'slip '+e.value.toFixed(1));break
-    case Ev.Buck:note(-1,'buck');break
-    case Ev.Spook:note(-1,'spook');break
+    case Happens.TakeOff:g.tries++;g.jump=e.jump;g.heat=s[St.Heat];g.tank=s[St.Tank];g.trust=s[St.Trust];g.seat=s[St.Seat];g.can=s[146];g.need=s[147];g.speed=s[4];break
+    case Happens.Jumped:g.jump=e.jump??g.jump;break
+    case Happens.Rattle:g.rub=true;break
+    case Happens.Rail:g.rail=true;out.rails++;break
+    case Happens.Water:g.wet=true;out.rails++;break
+    case Happens.Refusal:out.stops++;if(e.side)out.runouts++;if(g)g.stop=causeOf(e);break
+    case Happens.TimeFaults:out.clock+=e.value;break
+    case Happens.Solid:out.falls++;note(e.index,'horse falls');break
+    case Happens.RiderFall:out.falls++;note(-1,'rider falls');break
+    case Happens.Stumble:note(-1,'stumble '+e.value.toFixed(1));break
+    case Happens.StirrupLost:note(-1,'stirrup lost');break
+    case Happens.Unseated:note(-1,'thrown about '+e.value.toFixed(1));break
+    case Happens.Slip:note(-1,'slip '+e.value.toFixed(1));break
+    case Happens.Buck:note(-1,'buck');break
+    case Happens.Spook:note(-1,'spook');break
    }
   })
  }

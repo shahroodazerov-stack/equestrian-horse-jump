@@ -1,7 +1,7 @@
 // The promises to the picture and to the replays, over whole rounds: no hoof
 // slides, no foot or body jumps, the same inputs give the same ride, and a ride
 // goes on from any snapshot as if nothing had happened.
-import {Core,module,plainHorse,ride,rider,row,head,type Hand} from './lib'
+import {Core,module,neutral,ride,rider,row,head,type Hand} from './lib'
 import {ring,schooling} from '../../../content/courses'
 import type {Controls} from '../../../web/sim'
 const wasm=await module()

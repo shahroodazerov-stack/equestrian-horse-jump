@@ -3,11 +3,15 @@ import {coursesAt,visit} from '../../../content/circuit'
 import {Course,label} from '../../../content/courses'
 import {lessons as course4} from '../../../content/lessons'
 import {challenge,goldTime} from '../../../content/pace'
+import {Happens} from '../../../content/ride-events'
 import {awards} from '../../awards'
 import {lessonTitle} from '../../coach'
 import {convert} from '../../competition'
 import {splitSheet} from '../../field'
 import {reduceSheet} from '../../judging'
+import {coreVersion} from '../../ride/core'
+import {stepOf} from '../../ride/help'
+import {advice,distance,markOf,whyAt} from '../../ride/words'
 import {coreOf} from '../../riding-core'
 import {Run} from '../../run'
 import {field,judgeJump,placed,ranked,styleScore,twoRounds,type Line,type Mark} from '../../show'
@@ -56,14 +60,15 @@ export function results(){
  page('results',app.course.entry?'career':'home')
  const r=app.lastResult,d=app.course.mode===1,res=r.result,q=app.round,out=app.outcome,lesson=app.lessonAt,own=app.course.entry?career.after():undefined
  const sheet=reduceSheet(r.events,r.marks,d)
- const miss=sheet.events.find(e=>[6,7,8,14,15].includes(e.type))
+ const miss=sheet.events.find(e=>[6,7,8,14,15,Happens.RiderFall].includes(e.type))
  const jumps=d?[]:jumpMarks(r)
  const analysis=d?!r.marks.length?'':table([tr`Movement`,tr`Coef.`,tr`Mark`,tr`Notes`],r.marks.map(m=>`<tr><td>${btn('moment'+Math.max(0,m.tick-450),m.name,'link')}</td><td>${m.coef}</td><td>${m.mark.toFixed(1)}</td><td>${say(m.reason)}</td></tr>`),tr`Test marks`):
  jumps.length?`<div class="fences" role="group" aria-label="${tr`Fences. Select one to watch it.`}">${jumps.map(q=>`<button class="g${q.grade}" data-act="moment${Math.max(0,q.tick-160)}">${q.fence}<small>${q.name}</small></button>`).join('')}</div>`:''
  const takeoff=miss&&r.events.find(e=>e.type===3&&e.attempt===miss.attempt)
  const approach=takeoff?.approach||miss?.approach
  const late=miss?.type===6&&approach&&approach[4]>.25&&approach[1]>=.72
- const reason=!miss?'':miss.type===7?({pace:tr`Too slow. Build a steady canter first.`,line:tr`Too far from the middle. Aim for the centre earlier.`,angle:tr`Too much of an angle. Leave room to straighten after the turn.`,request:tr`No aid at the spot. ${(r.help<2&&app.course.mode!==2?tr`Ask when the front feet reach the white mark.`:tr`Ask on the last stride, ${(app.course.mode===2?'6–10':challenge(app.course)?'4–5.5':'3–6')} m out.`)}`} as Record<string,string>)[miss.decision||'request']:
+ const why=miss&&r.version>=coreVersion&&[6,7,8,Happens.RiderFall].includes(miss.type)?whyAt(r.events,miss):undefined
+ const reason=!miss?'':why?advice(why.cause,why.off):miss.type===7?({pace:tr`Too slow. Build a steady canter first.`,line:tr`Too far from the middle. Aim for the centre earlier.`,angle:tr`Too much of an angle. Leave room to straighten after the turn.`,request:tr`No aid at the spot. ${(stepOf(r)<2&&app.course.mode!==2?tr`Ask when the front feet reach the white mark.`:tr`Ask on the last stride, ${(app.course.mode===2?'6–10':challenge(app.course)?'4–5.5':'3–6')} m out.`)}`} as Record<string,string>)[miss.decision||'request']:
  miss.type===6?(approach&&approach[1]<.72?tr`The balance went in the turn. Collect before it.`:late?tr`The aid came a stride too soon. Wait for the last stride.`:tr`Let the canter settle and ask a little later.`):
  miss.type===8?tr`Keep the canter forward to the far edge.`:tr`Jump the fences in order, with the red flag on your right.`
  const musical=d&&app.course.id==='music'&&r.marks.length?stat(tr`Timing`,(100*r.marks.reduce((total,m)=>total+m.metrics[5]*m.coef,0)/r.marks.reduce((total,m)=>total+m.coef,0)).toFixed(1)+'%'):''
@@ -88,7 +93,8 @@ function jumpMarks(r:Ride):JumpMark[]{
   if(!g.k)return
   const lift=r.events.filter(e=>e.type===3&&e.index===i).at(-1),bad=r.events.find(e=>[6,7,8,14].includes(e.type)&&e.index===i)
   if(!lift&&!bad)return
-  const mark=lift?judgeJump(lift.approach,g.w):{label:tr`Refusal`,grade:0}
+  const landed=r.version>=coreVersion?r.events.filter(e=>e.type===Happens.Jumped&&e.index===i).at(-1):undefined
+  const mark=landed?markOf(landed):lift?.jump?distance(lift.jump):lift?judgeJump(lift.approach,g.w):{label:tr`Refusal`,grade:0}
   if(bad){mark.grade=0;mark.label=({6:tr`Rail`,7:tr`Refusal`,8:tr`Water`,14:tr`Hit`} as Record<number,string>)[bad.type]}
   list.push({...mark,fence:label(g),tick:(bad??lift)!.tick,name:mark.label,height:g.h})
  })

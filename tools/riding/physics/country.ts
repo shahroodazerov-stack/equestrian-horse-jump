@@ -2,15 +2,15 @@
 // and is the picture still sound on hills. A name shows one ride as a story.
 // Every hand rides both horses: only rows of the same horse can be compared.
 // npx tsx tools/riding/physics/country.ts [course id] [hand] [bold|plain] [seed]
-import {Core,Ev,helped,module,plainHorse,ride,rider,row,head,type Hand,type Traits} from './lib'
-import {causeOf} from '../../../web/ride/events'
+import {Core,Happens,helped,module,neutral,ride,rider,row,head,type Hand,type Traits} from './lib'
+import {causeOf} from '../../../content/ride-events'
 import {xc,type Course} from '../../../content/courses'
 import {trails} from '../../../content/country'
 import {smooth} from './steady'
 const wasm=await module(),[want,way,which,seed='2']=process.argv.slice(2)
-const name=Object.fromEntries(Object.entries(Ev).map(([k,v])=>[v,k]))
+const name=Object.fromEntries(Object.entries(Happens).map(([k,v])=>[v,k]))
 const bold:Traits={power:75,scope:75,care:55,courage:85,temper:60,stamina:85,stride:60,trust:75}
-const horses={plain:plainHorse,bold}
+const horses={plain:neutral,bold}
 type Way=Hand&{gallop:boolean,setup?:boolean}
 const ways:Record<string,Way>={
  'canter, nothing else':{gallop:false,ask:null},
@@ -40,17 +40,17 @@ if(want){
  {
   const core=new Core(wasm,c,{traits:horses[which as 'bold']??bold,seed:+seed}),r=ride(core,guide(c,ways[way]??ways['good hand']))
   console.log(head('fence','call','off','aid','impulse','balance','up','on','fore','hind','landed','cause'))
-  const all=r.events.filter(e=>e.jump&&(e.type===Ev.Jumped||e===r.events.filter(q=>q.jump).at(-1))).map(e=>e.jump!)
+  const all=r.events.filter(e=>e.jump&&(e.type===Happens.Jumped||e===r.events.filter(q=>q.jump).at(-1))).map(e=>e.jump!)
   for(const j of all){const g=c.g[j.index];console.log(row(`${g.num} kind ${g.k} ${g.h.toFixed(2)}${g.l?'×'+g.l:''}`,j.call,j.off,j.aid??'–',j.impulsion,j.balance,j.up,j.forward,(j.fore*100).toFixed(0),(j.hind*100).toFixed(0),j.landed,j.cause))}
-  console.log(r.events.filter(e=>e.type>4&&![Ev.Landing,Ev.Jumped,Ev.LeadChange].includes(e.type as never)).map(e=>`${(e.tick/120).toFixed(1)} s ${name[e.type]}${e.index>=0?' at '+c.g[e.index]?.num:''} ${e.value.toFixed(2)}${e.cause?' '+causeOf(e):''}`).join('\n'))
+  console.log(r.events.filter(e=>e.type>4&&![Happens.Landing,Happens.Jumped,Happens.LeadChange].includes(e.type as never)).map(e=>`${(e.tick/120).toFixed(1)} s ${name[e.type]}${e.index>=0?' at '+c.g[e.index]?.num:''} ${e.value.toFixed(2)}${e.cause?' '+causeOf(e):''}`).join('\n'))
  }
 }else{
  console.log(head('course','horse','hand','time','status','faults','stops','touched','stumbles','unseated','left at 1/4','1/2','3/4','end','empty at','slip mm','foot step cm','height cm'))
  for(const c of [xc,...trails.slice(0,4)])for(const [horse,traits] of Object.entries(horses))for(const [w,o] of Object.entries(ways)){
   const core=new Core(wasm,c,{traits,seed:+seed}),h=guide(c,o),left:number[]=[];let empty='–'
   const {r,most}=smooth(core,s=>{const at=s[24]/(c.g.length-1);if(left.length<3&&at>(left.length+1)/4)left.push(s[140]);return h(s)})
-  for(const e of r.events)if(e.type===Ev.Empty)empty=(100*r.events.filter(q=>q.type===Ev.Over&&q.tick<e.tick).length/(c.g.filter(g=>g.k&&!g.alt).length)).toFixed(0)+' %'
+  for(const e of r.events)if(e.type===Happens.Empty)empty=(100*r.events.filter(q=>q.type===Happens.Cleared&&q.tick<e.tick).length/(c.g.filter(g=>g.k&&!g.alt).length)).toFixed(0)+' %'
   const n=(...k:number[])=>String(r.events.filter(e=>k.includes(e.type)).length)
-  console.log(row(c.id,horse,w,`${r.time.toFixed(0)} of ${c.limit}`,String(r.status),r.faults.toFixed(1),n(Ev.Refusal),n(Ev.Rub),n(Ev.Stumble),n(Ev.Unseated),left[0],left[1],left[2],core.state[140],empty,(most.slip*1000).toFixed(1),(most.step*100).toFixed(1),(most.height*100).toFixed(1)))
+  console.log(row(c.id,horse,w,`${r.time.toFixed(0)} of ${c.limit}`,String(r.status),r.faults.toFixed(1),n(Happens.Refusal),n(Happens.Rattle),n(Happens.Stumble),n(Happens.Unseated),left[0],left[1],left[2],core.state[140],empty,(most.slip*1000).toFixed(1),(most.step*100).toFixed(1),(most.height*100).toFixed(1)))
  }
 }

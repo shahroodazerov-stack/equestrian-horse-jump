@@ -4,7 +4,7 @@
 import {fork} from 'node:child_process'
 import {appendFileSync,existsSync,writeFileSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
-import {presets,type Cause} from '../../web/ride/events'
+import {presets,type Cause} from '../../content/ride-events'
 import {horseNamed} from '../../content/horses'
 import {skills} from './players'
 import {clear,entitled,round,rounds,topHorse,type Round} from './round'

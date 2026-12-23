@@ -1,6 +1,6 @@
 # Ride events, for everyone who shows or sounds a ride
 
-The names and numbers are in [`web/ride/events.ts`](../web/ride/events.ts), the traits of a horse in [`web/ride/traits.ts`](../web/ride/traits.ts). Use the names, not the numbers. Both only grow: nothing in them is renamed or taken away. They hold from ride version 22 on. Older rides send types 1 to 19 as before and have no state above 127.
+The names and numbers are in [`content/ride-events.ts`](../content/ride-events.ts), the traits of a horse in [`content/horse.ts`](../content/horse.ts). Use the names, not the numbers. Both only grow: nothing in them is renamed or taken away. They hold from ride version 22 on. Older rides send types 1 to 19 as before and have no state above 127.
 
 ## Rules that always hold
 

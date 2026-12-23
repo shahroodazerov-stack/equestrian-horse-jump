@@ -1,6 +1,6 @@
 // Single questions to the simulation. npx tsx tools/riding/checks.ts aid|mistakes|hold|same|walk
 import type {Core} from '../../web/ride/core'
-import {Ev,St,type Jump} from '../../web/ride/events'
+import {Happens,St,type Jump} from '../../content/ride-events'
 import {empty,followLine,nearest,type Controls} from '../../web/sim'
 import {horses} from '../../content/horses'
 import {raised} from '../../content/classes'
@@ -18,7 +18,7 @@ function over(sim:Core,path:[number,number][],j:number,at:number|null,held:Contr
   m[0]=followLine(s,path,k)
   const left=s[St.Left]/Math.max(1.2,s[10])
   if(at!==null&&!asked&&s[St.Left]>=0&&left<=at){m[5]=8;asked=true}
-  sim.step(m,e=>{if(e.type===Ev.Jumped)jump=e.jump;if(e.type===Ev.Rail)rail=true;if(e.type===Ev.Refusal)stop=true})
+  sim.step(m,e=>{if(e.type===Happens.Jumped)jump=e.jump;if(e.type===Happens.Rail)rail=true;if(e.type===Happens.Refusal)stop=true})
  }
  return {jump,rail,stop}
 }

@@ -3,7 +3,7 @@
 // read a number that the game neither shows nor lets you feel: no traits, no
 // doubt, no spread that the horse will add. What they read is listed in `seen`.
 import {dice,type Dice} from '../../content/people'
-import {St,packAssists,presets,type Assists} from '../../web/ride/events'
+import {St,packAssists,presets,type Assists} from '../../content/ride-events'
 import {empty,followLine,nearest,ahead,angle,type Controls} from '../../web/sim'
 import {len,type Course,type P} from '../../content/courses'
 import {walk,type Stop,type Walk} from './walk'

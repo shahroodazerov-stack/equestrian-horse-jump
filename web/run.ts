@@ -4,21 +4,29 @@ import {aim,newSight,trackSight,type Sight} from './sight'
 import type {Impression} from './footing'
 import {Course,suggested} from '../content/courses'
 import {unpackAssists} from '../content/ride-events'
-import {newest} from './riding-core'
+import {neutral,type Mount} from '../content/horse'
+import {Core,coreVersion} from './ride/core'
+import {ratedVersion} from './riding-core'
 import {Sim,Controls,RideEvent,empty,hash,nearest,followLine} from './sim'
 import {Judge} from './dressage'
-import {Ride} from './vault'
+import type {Ground,Ride} from './vault'
 import {clip} from './mesh'
 import {eventKey,reduceSheet} from './judging'
 // `wasm` is the module of the ride's own revision, see coreOf in riding-core.ts.
+// Without a version it is the rated riding, which stills and studies use.
+// What a ride of revision 22 and up needs beside the course. All of it is saved
+// with the ride, so a replay does not ask how the horse is today.
+export type Day={version?:number,mount?:Mount,ground?:Ground}
 export type Snapshot={plant:Plant,travel:number,advance:number,state:Uint8Array,move:number,judge?:object,prepared:number,lean:[number,number,number],sight:Sight}
 export class Run{
- line?:[number,number][];sim:Sim;judge?:Judge;rec:Ride;j=0;snaps:Snapshot[]=[];cursor=0;active:Controls=empty();replaying=false;follow=false;readonly version:number;attempt=0
- constructor(wasm:WebAssembly.Module,public course:Course,horse:number,help:number,fatigue=0,start=0,ride?:Ride){
-  this.sim=new Sim(wasm,course,horse,start,fatigue,this.version=ride?.version??newest(course.mode))
+ line?:[number,number][];sim:Sim|Core;judge?:Judge;rec:Ride;j=0;snaps:Snapshot[]=[];cursor=0;active:Controls=empty();replaying=false;follow=false;readonly version:number;attempt=0
+ constructor(wasm:WebAssembly.Module,public course:Course,horse:number,help:number,fatigue=0,start=0,ride?:Ride,day:Day={}){
+  this.version=ride?.version??day.version??ratedVersion
+  const mount=ride?ride.mount:day.mount??neutral,ground=ride?ride.ground:day.ground??{grip:1,deep:0,seed:hash(course)&0xffff}
+  this.sim=this.version<coreVersion?new Sim(wasm,course,horse,start,fatigue,this.version):new Core(wasm,course,{traits:mount,ground,seed:ground?.seed,fatigue,start})
   if(course.mode===1)this.judge=new Judge(course.id,ride?ride.choreography??1:2)
   this.follow=(this.version<22?help===0:unpackAssists(help).eye===2)&&!this.judge
-  this.rec=ride||{id:Date.now().toString(36),c:course,horse,help,version:this.version,choreography:2,hash:hash(course),fatigue,start,steps:[],marks:[],events:[],result:{time:0,score:0,status:0},time:Date.now(),ticks:0,follow:this.follow}
+  this.rec=ride||{id:Date.now().toString(36),c:course,horse,help,version:this.version,choreography:2,hash:hash(course),fatigue,start,steps:[],marks:[],events:[],result:{time:0,score:0,status:0},time:Date.now(),ticks:0,follow:this.follow,...(this.version<coreVersion?{}:{mount:{...mount!},ground:{...ground!}})}
   this.replaying=!!ride;this.checkpoint()
  }
  // Transient view data. Replaying from a checkpoint may visit a tick
@@ -144,7 +152,8 @@ export class Run{
     if([9,11].includes(e.type)){e.elapsed=s[26];e.status=s[29]}
     if([3,7].includes(e.type)){
      e.approach=[s[4],s[11],s[21],s[22],s[44],s[8],s[9]]
-     if(e.type===7){
+     // From 22 on the horse gives his own reason, in `cause`.
+     if(e.type===7&&this.version<coreVersion){
       const g=this.course.g[e.index]
       e.decision=s[4]<(g.k===2?5.25:4.03)?'pace':Math.abs(s[22])>g.w*.5-.17?'line':Math.cos(s[3])*g.d[1]+Math.sin(s[3])*g.d[0]<.775?'angle':'request'
      }

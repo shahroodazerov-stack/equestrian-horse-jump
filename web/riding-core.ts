@@ -3,11 +3,15 @@
 // To add a new riding, put it at the end of `cores` and raise `newest`.
 const cores:{last:number,file:string}[]=[
  {last:4,file:'ride-v4.wasm'},
- {last:21,file:'ride.wasm'}
+ {last:21,file:'ride.wasm'},
+ {last:22,file:'ride22.wasm'}
 ]
 // The version that a new ride is ridden with. Dressage (mode 1) has its own
 // line, because it stays on revision 21 when jumping goes on.
-export const newest=(mode:number)=>mode===1?21:21
+export const newest=(mode:number)=>mode===1?21:22
+// Championships and the career keep the riding that their rivals were measured
+// against until those are set against the new one.
+export const ratedVersion=21
 // Versions from 5 on that a save may hold.
 export const supported=(version:number)=>Number.isInteger(version)&&version>=5&&version<=Math.max(newest(0),newest(1))
 export const coreFile=(version:number)=>{
@@ -33,5 +37,5 @@ export function coreOf(version:number){
  if(!core)throw Error('Riding '+version+' is not loaded')
  return core
 }
-// The module for a new ride.
-export const liveCore=(mode:number)=>coreOf(newest(mode))
+// The module for a rated ride, and for a pose that nobody rides.
+export const liveCore=(_mode?:number)=>coreOf(ratedVersion)

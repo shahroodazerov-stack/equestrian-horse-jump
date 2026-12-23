@@ -12,6 +12,7 @@ import {cameras} from '../../scene'
 import {phrase} from '../../score'
 import {RideEvent,gait} from '../../sim'
 import {approach} from '../../stride'
+import {stepOf} from '../../ride/help'
 import {announce,btn,el,only,ui} from '../../ui'
 import {on} from '../actions'
 import {boardLine,colours,entrant,entryName,eventLabel,hint,spoken,time,titleOf,townOf} from '../format'
@@ -56,7 +57,7 @@ export function caption(txt:string){
 }
 let near:ReturnType<typeof approach>
 // Who the aids are for: the lesson is always ridden with the marks on.
-export const aids=()=>app.run.replaying?app.run.rec.help:app.lessonAt>=0?1:app.cfg.help
+export const aids=()=>app.run.replaying?stepOf(app.run.rec):app.lessonAt>=0?1:app.cfg.help
 export function updateHud(){
  if(!el('hud'))return
  const s=app.run.s,j=app.run.judge,courseTime=s[26],live=!app.run.replaying,marks=live&&aids()<2&&app.cfg.cues

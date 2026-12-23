@@ -35,7 +35,7 @@ float hermite(float a,float da,float b,float db,float T,float t){
 
 enum Kind{Plain,Pole,Water,Timber,Bank,Brush,Ditch};
 enum Cause{None,Distance,Impulsion,Balance,Line,Fast,Slow,Tired,Aid,Ground,Height,Sight,Trust,Rider,Heat,Touch};
-enum Ev{Footfall=1,Start,TakeOff,Over,Rub,Rail,Refusal,Wet,Finish,TimeFaults,Out,Landing,LeadChange,HorseFall,WrongFence,EarlyFinish,
+enum Happens{Footfall=1,Start,TakeOff,Over,Rub,Rail,Refusal,Wet,Finish,TimeFaults,Out,Landing,LeadChange,HorseFall,WrongFence,EarlyFinish,
  Look=20,Spook,Chip,LongSpot,RunOut,Stumble,Slip,StirrupLost,StirrupFound,Unseated,RiderFall,Buck,Jumped,Empty};
 struct Gate{float u,v,dx,dv,width,h,depth,kind,number,part,alt,style;};
 struct Event{float tick,type,index,value,limb,plane,u,v,cause,side,report,spare;};

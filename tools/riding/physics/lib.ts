@@ -2,12 +2,14 @@
 // them, a simple hand that rides it, and tables.
 import {readFileSync} from 'node:fs'
 import {Core,Dev,type Setup} from '../../../web/ride/core'
-import {Ev,St,type Jump,type RideMoment} from '../../../web/ride/events'
-import {plainHorse,type Traits} from '../../../web/ride/traits'
+import {Happens,St,type Jump} from '../../../content/ride-events'
+import type {RideEvent} from '../../../web/sim'
+import {neutral} from '../../../content/horse'
+import type {Ridden as Traits} from '../../../web/ride/core'
 import {gate,line,type Course,type Gate,type P} from '../../../content/courses'
 import type {Controls} from '../../../web/sim'
-export {Core,Dev,Ev,St,plainHorse}
-export type {Jump,RideMoment,Traits}
+export {Core,Dev,Happens,St,neutral}
+export type {Jump,RideEvent,Traits}
 export const module=()=>WebAssembly.compile(readFileSync(process.env.RIDE??'public/ride22.wasm'))
 export const quiet=():Controls=>[0,0,0,0,0,0,0,0]
 
@@ -19,7 +21,7 @@ export function straight(fences:[number,number,number?][],mode=0,kind=1):Course{
  return {id:'test',name:'test',mode,night:false,question:'',g,route,spawn:[0,v0-6],yaw:0,len:last,limit:300}
 }
 export type Try={off:number,h:number,l?:number,imp?:number,speed?:number,aid?:number|null,align?:number,traits?:Traits,setup?:Setup,tune?:Record<string,number>,say?:boolean,pace?:number,hand?:number,assist?:number}
-export type Tried=Try&{jump?:Jump,events:RideMoment[],gap:number}
+export type Tried=Try&{jump?:Jump,events:RideEvent[],gap:number}
 // One fence under set conditions. The horse is held at the pace and impulsion
 // asked for, he never says no, and the fence is moved until he meets it at the
 // wanted spot. With say:true he has his own opinion.
@@ -33,7 +35,7 @@ export function single(wasm:WebAssembly.Module,o:Try):Tried{
   sim.tune({eyeOff:0,...o.say?{}:{tooDeep:o.off<0?2.4:1.45,tooLong:4,boldBase:6,shyOften:0},...o.tune})
   if(o.speed)sim.tune({canter:o.speed,quicken:9,steady:9})
   if(o.imp!==undefined)sim.tune({ownLow:o.imp,ownHigh:o.imp,fade:9})
-  const events:RideMoment[]=[];let jump:Jump|undefined
+  const events:RideEvent[]=[];let jump:Jump|undefined
   const start=sim.snapshot()
   // First without an aid to see when the last stride ends, then with it.
   let end=0
@@ -43,8 +45,8 @@ export function single(wasm:WebAssembly.Module,o:Try):Tried{
     const k=quiet();k[1]=o.pace??0;k[3]=o.hand??0;k[6]=o.assist??0
     if(aid!==undefined&&s[0]+1===aid)k[5]=8
     const air=s[19]
-    sim.step(k,e=>{events.push(e);if(e.type===Ev.TakeOff&&!end)end=e.tick;if(e.jump&&e.type===Ev.Jumped)jump=e.jump;if(e.type===Ev.TakeOff&&!jump)jump=e.jump})
-    if(events.some(e=>e.type===Ev.Jumped||e.type===Ev.Refusal))break
+    sim.step(k,e=>{events.push(e);if(e.type===Happens.TakeOff&&!end)end=e.tick;if(e.jump&&e.type===Happens.Jumped)jump=e.jump;if(e.type===Happens.TakeOff&&!jump)jump=e.jump})
+    if(events.some(e=>e.type===Happens.Jumped||e.type===Happens.Refusal))break
    }
   }
   ride()
@@ -53,7 +55,7 @@ export function single(wasm:WebAssembly.Module,o:Try):Tried{
   out={...o,jump,events:[...events],gap:jump?Math.min(jump.fore,jump.hind):NaN}
   if(!jump){at+=.9;end=0;continue}
   const miss=jump.off-o.off
-  const chip=events.some(e=>e.type===Ev.Chip&&jump!.off>-.44&&jump!.strides>2)&&o.off>-.4
+  const chip=events.some(e=>e.type===Happens.Chip&&jump!.off>-.44&&jump!.strides>2)&&o.off>-.4
   if(!chip&&Math.abs(miss)<.004)break
   at-=chip?1.1:miss;end=0
  }
@@ -64,13 +66,13 @@ export const row=(...c:(string|number)[])=>'| '+c.map(x=>typeof x==='number'?(Nu
 export const head=(...c:string[])=>row(...c)+'\n|'+' --- |'.repeat(c.length)
 export const happened=(t:Tried)=>{
  const has=(k:number)=>t.events.some(e=>e.type===k)
- return has(Ev.Refusal)?'stop':has(Ev.Rail)||t.gap<-.034?'rail':has(Ev.Rub)?'rub':'clear'
+ return has(Happens.Refusal)?'stop':has(Happens.Rail)||t.gap<-.034?'rail':has(Happens.Rattle)?'rub':'clear'
 }
 
 // A plain hand for whole rounds. It follows the line, holds a pace, mends the
 // distance with Q and E when it can count, and asks in time.
 import {followLine,nearest} from '../../../web/sim'
-import {packAssists} from '../../../web/ride/events'
+import {packAssists} from '../../../content/ride-events'
 export type Hand={pace?:number,hand?:number,fill?:boolean,mend?:boolean,ask?:number|null,assist?:number}
 export const helped=packAssists({eye:2,takeOff:true,balance:true,seat:true})
 export function rider(c:Course,o:Hand={}){
@@ -94,9 +96,9 @@ export function rider(c:Course,o:Hand={}){
   return k
  }
 }
-export type Round={events:RideMoment[],jumps:Jump[],faults:number,time:number,status:number,ticks:number}
+export type Round={events:RideEvent[],jumps:Jump[],faults:number,time:number,status:number,ticks:number}
 export function ride(core:Core,hand:(s:Float32Array)=>Controls,each?:(s:Float32Array,k:Controls)=>void):Round{
- const s=core.state,events:RideMoment[]=[],jumps:Jump[]=[]
- while(!s[29]&&s[0]<120*(core.course.mode===2?1200:400)){const k=hand(s);core.step(k,e=>{events.push(e);if(e.type===Ev.Jumped&&e.jump)jumps.push(e.jump)});each?.(s,k)}
+ const s=core.state,events:RideEvent[]=[],jumps:Jump[]=[]
+ while(!s[29]&&s[0]<120*(core.course.mode===2?1200:400)){const k=hand(s);core.step(k,e=>{events.push(e);if(e.type===Happens.Jumped&&e.jump)jumps.push(e.jump)});each?.(s,k)}
  return {events,jumps,faults:s[27],time:s[26],status:s[29],ticks:s[0]}
 }

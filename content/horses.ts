@@ -1,18 +1,20 @@
-// The horses, one by one. Traits run from 0 to 100, see web/ride/traits.ts, and
+// The horses, one by one. Traits run from 0 to 100, see content/horse.ts, and
 // follow the build: long quarters push, a long back carries a long stride, a
 // compact horse is quick to turn and quick to boil. None is good at everything:
 // each has something you ride for and something you ride around.
 import type {CoatId} from './coats'
-import type {Traits} from '../web/ride/traits'
+import type {Traits} from './horse'
+// Bred and trusted. What work has taught him comes from the yard.
+type Character=Traits&{trust:number}
 export type HorseSheet={
  name:string
  look:number    // which of the six bodies in `mounts`
  coat:CoatId
  says:string    // what a rider says who knows this horse
- traits:Traits
+ traits:Character
  price?:number  // for the four that a career has to buy, in dollars
 }
-const t=(power:number,scope:number,care:number,courage:number,temper:number,stamina:number,stride:number,trust:number):Traits=>({power,scope,care,courage,temper,stamina,stride,trust})
+const t=(power:number,scope:number,care:number,courage:number,temper:number,stamina:number,stride:number,trust:number):Character=>({power,scope,care,courage,temper,stamina,stride,trust})
 export const horses:readonly HorseSheet[]=[
  {name:'Thalia',look:0,coat:'darkbay',traits:t(66,60,60,64,46,68,50,70),
   says:'She will carry you out of a mistake. One. Then it is your turn.'},

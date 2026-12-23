@@ -1,14 +1,17 @@
 // The riding simulation from version 22 on, wrapped for the page and for the
 // scripts. sim/ride22.cpp is the ride itself, sim/tuning.h its numbers.
-import {hash,type Controls} from '../sim'
+import {hash,type Controls,type RideEvent} from '../sim'
 import {fordsOf,type Course} from '../../content/courses'
 import {inWater} from '../../content/country'
-import {calls,causes,stateSize,type Jump,type RideMoment} from './events'
-import {plainHorse,traitNames,type Traits} from './traits'
+import {calls,causes,stateSize,type Jump} from '../../content/ride-events'
+import {neutral,type Traits,type Training} from '../../content/horse'
 
 export const coreVersion=22
 export type Ground={grip:number,deep:number} // 0 to 1: hold of the ground, and how deep it is
-export type Setup={traits?:Traits,fatigue?:number,start?:number,ground?:Ground,seed?:number}
+// What the simulation reads of a horse. A Mount fits, and a script may leave out
+// what work has taught him.
+export type Ridden=Traits&{trust:number}&Partial<Training>
+export type Setup={traits?:Ridden,fatigue?:number,start?:number,ground?:Ground,seed?:number}
 export type Knob={name:string,unit:string,feel:string,value:number}
 // Values that only the scripts need, behind those of events.ts.
 export const Dev={
@@ -33,6 +36,14 @@ function pools(c:Course){
   return wet.length?[num,wet[0],wet[wet.length-1]]:[0,0,0]
  })
 }
+// The simulation knows eight things about a horse. What work has taught him
+// lifts or lowers the ones it shows in: a strong horse pushes harder and lasts
+// longer, a schooled one keeps his head and minds his legs.
+const share=(n:number)=>Math.min(1,Math.max(0,n/100))
+export function felt(h:Ridden){
+ const over=(k:keyof Training)=>(h[k]??50)-50,strong=over('strength'),supple=over('suppleness'),kind=over('rideability'),taught=over('technique')
+ return [h.power+.24*strong,h.scope+.12*taught+.12*supple,h.care+.16*taught,h.courage,h.temper-.2*kind,h.stamina+.24*strong,h.stride+.1*supple,h.trust+.12*kind].map(share)
+}
 const wordsPerEvent=12,wordsPerReport=18
 const reader=new TextDecoder()
 export class Core{
@@ -56,19 +67,19 @@ export class Core{
  }
  // Back to the start. The knobs keep what tune() gave them.
  load(){
-  const {course:c,setup:o}=this,t=o.traits??plainHorse,g=o.ground??{grip:1,deep:0}
+  const {course:c,setup:o}=this,t=o.traits??neutral,g=o.ground??{grip:1,deep:0}
   const settings=new Float32Array(this.mem,this.a.sim_config(),32)
   settings.fill(0)
-  settings.set([...c.spawn,c.yaw,o.start??3,c.mode,c.limit,0,o.fatigue??0,hash(c),coreVersion,...traitNames.map(k=>t[k]/100),g.grip,g.deep,o.seed??0,...pools(c)])
+  settings.set([...c.spawn,c.yaw,o.start??3,c.mode,c.limit,0,o.fatigue??0,hash(c),coreVersion,...felt(t),g.grip,g.deep,o.seed??0,...pools(c)])
   new Float32Array(this.mem,this.a.sim_course(),c.g.length*12).set(c.g.flatMap(g=>[...g.p,...g.d,g.w,g.h,g.l,g.k,g.num,g.part,g.alt,g.style]))
   if(!this.a.sim_load_course(c.g.length,coreVersion))throw Error('Invalid course data')
  }
- step(c:Controls,cb:(e:RideMoment)=>void){
+ step(c:Controls,cb:(e:RideEvent)=>void){
   this.input[0]=this.state[0]+1;this.input.set(c,1);this.buttons[6]=c[5];this.buttons[7]=c[6]
   const n=this.a.sim_step(),e=this.events
   if(n<0)throw Error('Invalid input sequence')
   for(let j=0;j<n*wordsPerEvent;j+=wordsPerEvent){
-   const m:RideMoment={tick:e[j],type:e[j+1],index:e[j+2],value:e[j+3],limb:e[j+4],plane:e[j+5],u:e[j+6],v:e[j+7]}
+   const m:RideEvent={tick:e[j],type:e[j+1],index:e[j+2],value:e[j+3],limb:e[j+4],plane:e[j+5],u:e[j+6],v:e[j+7]}
    if(e[j+8])m.cause=e[j+8]
    if(e[j+9])m.side=e[j+9]
    if(e[j+10]>=0)m.jump=this.report(e[j+10])
