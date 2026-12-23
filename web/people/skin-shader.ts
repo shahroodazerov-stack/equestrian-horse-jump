@@ -41,26 +41,28 @@ const pars=`
  vec3 terminator(vec3 c,vec3 w){vec3 x=c/w;return c/(1.+exp(-1.6*x-.07*x*x*x))+w*.3989*exp(-.5*x*x);}
  float lobe(float a,float nh,float nv,float nl){float a2=a*a,d=nh*nh*(a2-1.)+1.;return .31831*a2/(d*d)*.5/max(mix(2.*nl*nv,nl+nv,a),1e-4);}
  // The edges between which the sun reaches this point, for one of twelve bearings.
- vec2 arc(float k){vec2 t=vec2(mod(k,6.),floor(k/6.)),u=clamp(at_,vec2(.0015),vec2(.9985));vec2 a=vec2((t.x+u.x)/6.,1.-(t.y+1.-u.y)/4.);return vec2(texture2D(sun,a).r,texture2D(sun,a-vec2(0.,.5)).r);}
+ vec2 arc(float k){vec2 t=vec2(mod(k,6.),floor(k/6.)),u=clamp(at_,vec2(.006),vec2(.994));vec2 a=vec2((t.x+u.x)/6.,1.-(t.y+1.-u.y)/4.);return vec2(texture2D(sun,a,1.3).r,texture2D(sun,a-vec2(0.,.5),1.3).r);}
  // The shade of peak, nose, chin and strap, drawn for this head alone. The
  // shadow picture of the ring is far too coarse for a face.
  float reach(vec3 L){
   if(meat_>.5)return .1;
   vec3 h=transpose(frame_)*L;h=normalize(h);float e=asin(clamp(h.y,-1.,1.))*.31831+.5,az=mod(atan(h.z,h.x)*1.909859+12.,12.),k=floor(az);
-  vec2 g=mix(arc(k),arc(mod(k+1.,12.)),az-k);float soft=mix(.040,.013,smoothstep(.0,.42,dot(Ng_,L)));return smoothstep(-soft,soft,e-g.x)*smoothstep(-soft,soft,g.y-e);
+  vec2 g=mix(arc(k),arc(mod(k+1.,12.)),az-k);float soft=mix(.085,.024,smoothstep(.0,.5,dot(Ng_,L)));
+  // Slits of sun between peak and nose are narrower than twelve bearings can tell.
+  return smoothstep(-soft,soft,e-g.x)*smoothstep(-soft,soft,g.y-e)*smoothstep(.05,.24,g.y-g.x);
  }
  void flesh(vec3 L,vec3 full,vec3 lit,vec3 V,vec3 N,float rough,inout ReflectedLight sum){
   float shadow=clamp(max(lit.r,max(lit.g,lit.b))/max(max(full.r,max(full.g,full.b)),1e-5),0.,1.);
   float own=reach(L);shadow*=own;lit*=own;
   vec3 soft=clamp(vec3(pow(shadow,.80),pow(shadow,.97),shadow),0.,1.);
   vec3 c=vec3(dot(normalize(mix(N,Ng_,.86)),L),dot(normalize(mix(N,Ng_,.52)),L),dot(normalize(mix(N,Ng_,.30)),L));
-  vec3 w=clamp(vec3(3.7,1.35,.80)*curve_,vec3(.05,.02,.012),vec3(.62,.34,.22))*(1.-.45*deep);
+  vec3 w=clamp(vec3(3.7,1.35,.80)*curve_,vec3(.05,.02,.012),vec3(.42,.25,.17))*(1.-.45*deep);
   // Skin that a strap or a helmet covers sees little of the lamp's halo either.
   vec3 wrap=mix(vec3(max(dot(N,L),0.)),terminator(c,w),smoothstep(.10,.55,open2_));
   sum.directDiffuse+=full*soft*wrap*albedo_*.31831*mix(.06,1.,smoothstep(.08,.44,open2_));
   // Light that has crossed an ear or the wing of the nose.
   float back=max(0.,-dot(Ng_,L));float out_=smoothstep(-.45,.15,dot(normalize(vec3(L.x,L.y,L.z)),normalize(bent_)));
-  sum.directDiffuse+=full*thin_*thin_*(back*.85+.03)*out_*open2_*vec3(.34,.055,.022)*(1.-.75*deep);
+  sum.directDiffuse+=full*thin_*thin_*(back*.85+.03)*out_*open2_*vec3(.20,.040,.018)*(1.-.75*deep);
   float nl=max(dot(N,L),0.),nv=max(dot(N,V),1e-3);vec3 H=normalize(L+V);float nh=max(dot(N,H),0.),lh=max(dot(L,H),0.);
   float f=.028+.972*pow(1.-lh,5.),a=rough*rough;
   // A film of oil over a rougher skin.
@@ -101,7 +103,7 @@ export function skinMaterial({maps,tone,shirt,roots}:SkinLook){
     vec3 brown_=vec3(.30,.56,.88)*(.62+.38*deep),blood_=vec3(.055,.34,.27)*(1.-.45*deep);
     vec3 lips=mix(vec3(.34,.82,.64),vec3(.06,.24,.16),deep);
     // Past a certain depth it is no longer pigment but the roots of hairs, and those are plain dark.
-    albedo_=tone_*exp(-brown_*min(brown,1.4)-1.5*roots*max(brown-1.2,0.)-blood_*blood-lips*red_*(1.+.35*brown));
+    albedo_=tone_*exp(-brown_*min(brown,1.4)-1.5*roots*max(brown-1.2,0.)-blood_*blood-.78*lips*red_*(1.+.35*brown));
     albedo_=clamp(albedo_,0.,.92);
     diffuseColor.rgb=albedo_;`)
    .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(.62,.40,oil_);roughnessFactor=mix(roughnessFactor,.36,red_*.8);if(shut_>0.)roughnessFactor=.30;')
