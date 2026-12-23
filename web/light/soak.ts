@@ -1,0 +1,236 @@
+// One way to make any lit material wet.
+//
+//   soak(material,'leather')       // where the material is made, whatever the weather
+//   soakFor(course,low)            // once for each place, before its first frame
+//   soakWith(now,seconds)          // once a frame, with what weatherAt wrote
+//
+// If no water falls or lies during the ride, a material stays as it was: the
+// same program, the same pixels, no cost. Otherwise the shader of the material gets
+// three short pieces, behind whatever others have done to it. They work out how
+// much water this point holds, darken what has soaked it up, lay a film over it
+// and fill the hollows of level ground.
+//
+// Darkening is Lekner and Dorf's (Applied Optics 27, 1988): light that a wet
+// surface scatters is partly turned back inside by the film and meets the
+// pigment again. Dark colours lose more than light ones, so a wet thing is
+// darker and more saturated, and white stays white. The film and the puddles
+// follow Sebastien Lagarde's articles on wet surfaces.
+import * as T from 'three'
+import type {Course} from '../../content/courses'
+import {conditionsOf,everWet,type Weather} from './conditions'
+
+// How each stuff takes water. Adding a kind is adding a row.
+//  back   how much light the film turns back into it: 0 no darkening, .6 a great deal
+//  fill   the wetness at which its pores are full. Less is sooner
+//  film   how far a film covers it when soaked
+//  gloss  roughness of that film. Water itself is .05, grains and hairs reach through
+//  water  how far its own reflectance gives way to that of water
+//  hold   how much of its level ground lies under puddles in standing water
+//  run    how clearly water runs down it in streaks
+//  under  how much later the sides that look down get wet: 0 at once, .8 hardly ever
+type Row={back:number,fill:number,film:number,gloss:number,water:number,hold:number,run:number,under:number}
+const row=(back:number,fill:number,film:number,gloss:number,water:number,hold:number,run:number,under:number):Row=>({back,fill,film,gloss,water,hold,run,under})
+export const kinds={
+ //          back fill film gloss water hold run under
+ sand:    row(.62,.38,.90,.27,1,  .52,0,  0),
+ turf:    row(.38,.45,.45,.46,1,  .45,0,  0),
+ soil:    row(.60,.35,.85,.27,1,  .56,0,  0),
+ leather: row(.16,.60,.42,.24,.3, 0,  .3, .55),
+ coat:    row(.74,.55,.52,.25,.15,0,  .5, .70),
+ cloth:   row(.52,.50,.30,.50,.4, 0,  .2, .60),
+ skin:    row(.08,.50,.80,.22,.6, 0,  .3, .50),
+ wood:    row(.50,.45,.60,.30,1,  0,  .7, .50),
+ painted: row(.06,.50,.90,.12,1,  0,  .6, .50),
+ stone:   row(.44,.40,.65,.26,1,  0,  .6, .40),
+ paving:  row(.30,.35,.80,.18,1,  .45,0,  0),
+ metal:   row(0,  .50,.80,.14,0,  0,  .5, .50),
+ foliage: row(.22,.45,.60,.32,1,  0,  0,  .45)
+} satisfies Record<string,Row>
+export type Kind=keyof typeof kinds
+
+// Shared by everything that is wet: wetness, rain, seconds, gusts in metres a second.
+const now={value:new T.Vector4()}
+// Where a roof keeps the rain off: a map from above whose red is the height of
+// the underside of whatever covers a spot, in parts of `top` metres, and 0 under
+// the open sky. `area` is the middle and the size of the map in the world, x and z.
+export type Shelter={map:T.Texture,area:[number,number,number,number],top:number}
+const roof={map:{value:null as T.Texture|null},area:{value:new T.Vector4()},top:{value:1}}
+let active=false,light=false,covered=false
+// Everything that can get wet, without keeping any of it alive.
+const known=new WeakSet<T.Material>(),alive=new Set<WeakRef<T.Material>>()
+const label=()=>active?'-soak'+(light?'-low':'')+(covered?'-roof':''):''
+
+// Once for each place. Returns whether anything will be wet there.
+export function soakFor(c:Course,low:boolean,shelter?:Shelter){
+ const was=label()
+ active=everWet(conditionsOf(c));light=low;covered=!!shelter
+ if(shelter){roof.map.value=shelter.map;roof.area.value.set(...shelter.area);roof.top.value=shelter.top}
+ now.value.set(0,0,0,0)
+ // Materials made before this, or kept from the last place, follow.
+ for(const ref of alive){const m=ref.deref();if(!m)alive.delete(ref);else if(label()!==was)m.needsUpdate=true}
+ return active
+}
+export function soakWith(w:Weather,seconds:number){now.value.set(w.wet,w.rain,seconds%4096,w.gust)}
+
+const pars=(low:boolean,rich:boolean,rooms:boolean)=>`
+ uniform vec4 soakNow;
+ float soakDamp=0.,soakFilm=0.,soakPool=0.;
+ float soakHash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+ float soakNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+  return mix(mix(soakHash(i),soakHash(i+vec2(1.,0.)),f.x),mix(soakHash(i+vec2(0.,1.)),soakHash(i+1.),f.x),f.y);}
+ vec3 soakDark(vec3 a,float back){return a*.96*(1.-back)/(1.-back*min(a,vec3(1.)));}
+ ${rooms?`uniform sampler2D soakRoof;uniform vec4 soakArea;uniform float soakTop;
+ float soakOpen(vec3 p){vec2 q=(p.xz-soakArea.xy)/soakArea.zw+.5;
+  if(any(lessThan(q,vec2(0.)))||any(greaterThan(q,vec2(1.))))return 1.;
+  float under=texture2D(soakRoof,q).r*soakTop;return under<.05?1.:smoothstep(-.1,.1,p.y-under);}`:''}
+ ${rich&&!low?`// Slope of the rings that drops leave on standing water. Each cell of eighteen
+ // centimetres holds one drop at a time, somewhere else every time.
+ vec2 soakRings(vec2 p,float t,float rain){
+  vec2 s=vec2(0.);
+  for(int k=0;k<2;k++){
+   vec2 q=p*5.5+float(k)*vec2(3.7,1.9),c=floor(q);
+   float life=t*(1.9+.5*float(k))+7.*soakHash(c+31.*float(k)),n=floor(life),a=life-n;vec2 h=c+n*vec2(5.3,9.7);
+   if(soakHash(h+2.7)<.25+.75*rain){
+    vec2 d=q-c-.32-.36*vec2(soakHash(h),soakHash(h+11.3));float r=length(d),x=(r-.32*a)*27.;
+    s+=d/max(r,.02)*sin(x)*exp(-x*x*.10)*(1.-a)*(1.-smoothstep(.22,.32,r));
+   }
+  }
+  return s*smoothstep(0.,.12,rain);}`:''}
+`
+// Runs once colour, roughness and normal are known and before the light is worked out.
+function surface(k:Row,source:string,ground:boolean,kind:Kind,low:boolean,rooms:boolean){
+ const n=(v:number)=>v.toFixed(3),standard=source.includes('roughnessFactor'),flat=source.includes('nonPerturbedNormal')||source.includes('#include <normal_fragment_begin>')
+ // What moves must carry its pattern along. The horse and the rider know where
+ // each point lies on the standing body, tack knows its place on the pattern.
+ const rest=/varying vec3 restAt/.test(source)?'restAt':/varying vec3 body[,;]/.test(source)?'body':/varying vec2 at;/.test(source)?'vec3(at,0.)':'soakAt'
+ const hair=kind==='coat'&&rest==='restAt',relief=/\bgroundCavity\b/.test(source)?'groundCavity':'.75'
+ // Grass stands up through its puddles, sand only frays their edge.
+ const fray=kind==='turf'?.42:.32
+ return `
+ if(soakNow.x>0.){
+  vec3 soakAt=cameraPosition-vViewPosition*mat3(viewMatrix),soakUp=inverseTransformDirection(${flat?'nonPerturbedNormal':'normal'},viewMatrix);
+  float level=soakNow.x${rooms?'*soakOpen(soakAt)':''},px=length(fwidth(soakAt.xz));
+  ${ground?`
+  vec2 p=soakAt.xz;
+  float broad=${low?'soakNoise(p*.42+3.)':'soakNoise(p*.27+3.)*.62+soakNoise(p*1.1+11.)*.38'},hollow=mix(clamp(1.35-${relief}*1.1,0.,1.),.45,smoothstep(.003,.02,px));
+  // The first rain falls in spots and the low places fill first.
+  float full=clamp(level/${n(k.fill)},0.,1.);
+  soakDamp=clamp(full+(broad*.9+hollow*.5-.62)*full*(1.-full)*3.2,0.,1.);
+  // Puddles rise out of the low places of the ground. Its grain only frays their edge.
+  float lie=broad*${n(low?1-fray:.80-fray)}${low?'':'+soakNoise(p*2.9+23.)*.20'}+(1.-hollow)*${n(fray)},rise=level>.42?smoothstep(.42,1.,level)*${n(k.hold)}-lie+.02-(1.-soakUp.y)*6.:-1.;
+  soakPool=smoothstep(0.,.022+px*.4,rise);
+  soakDamp=max(soakDamp,smoothstep(-.12,0.,rise));
+  soakFilm=${n(k.film)}*smoothstep(.30,.95,level)*mix(.30,1.,max(hollow*hollow,smoothstep(-.20,-.01,rise)))*soakDamp;
+  `:`
+  vec3 r=${rest};float late=${n(k.under)}*(1.-smoothstep(-.75,.30,soakUp.y));
+  ${hair?`// From the topline down, with a ragged edge where the water has got to. What
+  // looks down comes later, the inside of the legs last.
+  float ragged=soakNoise(vec2(r.x*17.+3.*r.z,r.y*2.6))*.6+soakNoise(vec2(r.x*41.-5.*r.z,r.y*5.))*.4;
+  float limb=smoothstep(1.0,.84,r.y),order=.70*clamp((1.60-r.y)/.62,0.,1.)-.22*max(0.,soakUp.y)+.45*late*(1.-limb)+.20*limb*smoothstep(.185,.10,abs(r.z));
+  float here=smoothstep(-.05,.09,level*1.14-order-.34*(ragged-.5))*smoothstep(0.,.30,level);`:`
+  float here=clamp((level-late*.8)/max(.08,1.-late),0.,1.);`}
+  soakDamp=smoothstep(0.,${n(k.fill)},here);soakFilm=${n(k.film)}*smoothstep(.25,.85,here);
+  ${k.run&&rest==='soakAt'?`// Water gathers on an upright surface and runs down in streaks.
+  float steep=1.-smoothstep(.35,.75,abs(soakUp.y));
+  if(steep>0.){vec2 along=vec2(-soakUp.z,soakUp.x)/max(length(soakUp.xz),.01);float across_=dot(soakAt.xz,along);
+   float thread=soakNoise(vec2(across_*34.,soakAt.y*1.3+soakNow.z*.35*step(.01,soakNow.y)))*.65${low?'+.17':'+soakNoise(vec2(across_*83.,soakAt.y*2.9+soakNow.z*.6*step(.01,soakNow.y)))*.35'};
+   thread=smoothstep(.42,.70,thread);soakFilm*=mix(1.,.45+.75*thread,steep*${n(k.run)});soakDamp*=mix(1.,.62+.38*thread,steep*${n(k.run)}*(1.-soakDamp*soakDamp));}`:''}
+  `}
+  diffuseColor.rgb=mix(diffuseColor.rgb,soakDark(diffuseColor.rgb,${n(k.back)}),soakDamp);
+  ${hair?`// Between wet hairs the dark skin shows. On a pale horse it is what one sees first.
+  {float pale=dot(diffuseColor.rgb,vec3(.3,.6,.1));diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.62,.60,.61)+vec3(.004),soakDamp*smoothstep(.05,.30,pale)*(.55+.45*ragged));}
+  // Hair clumps into locks that point down and lies flat between them.
+  {float far=smoothstep(.003,.012,px),lock=mix(soakNoise(vec2(r.x*130.+40.*r.z,r.y*34.))*.6+soakNoise(vec2(r.x*52.-17.*r.z,r.y*11.))*.4,soakNoise(vec2(r.x*23.+9.*r.z,r.y*8.)),far*.7)-.5;
+   normal=normalize(normal+lock*.26*soakFilm*(1.-.5*far)*normalize(cross(normal,mat3(viewMatrix)[1].xyz)+1e-5));
+   diffuseColor.rgb*=1.+.34*lock*soakDamp;soakFilm*=clamp(.25+.85*ragged+.9*lock,.10,1.);}hideDye=diffuseColor.rgb;`:''}
+  ${ground?`
+  // Standing water: level, clear at the edge and clouded by what it lies on.
+  if(soakPool>0.){
+   vec3 top=normalize(mat3(viewMatrix)[1]);vec2 wave=vec2(soakNoise(p*9.+soakNow.z*.9),soakNoise(p*9.+40.-soakNow.z*.8))-.5;
+   wave*=.004+.0022*min(soakNow.w,9.);
+   ${low?'':'if(soakNow.y>0.&&px<.09)wave+=soakRings(p,soakNow.z,soakNow.y)*.13*(1.-smoothstep(.02,.09,px));'}
+   vec3 water=normalize(top+mat3(viewMatrix)*vec3(wave.x,0.,wave.y));
+   normal=normalize(mix(normal,water,soakPool));
+   diffuseColor.rgb*=1.-soakPool*.30*smoothstep(0.,.14,rise);
+  }
+  soakFilm=max(soakFilm,soakPool);
+  ${relief==='groundCavity'?'// The shade in the hollows gives way to what the water shows.\n  groundCavity=mix(groundCavity,1.,soakFilm*.6+soakPool*.4);':''}
+  // Water fills the grain and lies smoother than what it covers.
+  normal=normalize(mix(normal,${flat?'nonPerturbedNormal':'normal'},soakFilm*${kind==='turf'?'.15':'.50'}*(1.-soakPool)));
+  float gloss=mix(${n(k.gloss)}+.16*smoothstep(.004,.05,px)*(1.-soakPool),.05+.10*soakNow.y*smoothstep(.01,.06,px),soakPool);
+  `:`float gloss=${n(k.gloss)};`}
+  ${standard?`#ifndef USE_CLEARCOAT
+   roughnessFactor=mix(roughnessFactor,min(roughnessFactor,gloss),soakFilm);
+  #endif`:'soakGloss=gloss;'}
+ }`
+}
+// The film itself, once the reflectance of what lies under it is known.
+const film=(k:Row,hair:boolean)=>`
+ if(soakFilm>0.){
+  float grazing=1.-saturate(dot(normal,normalize(vViewPosition))),passed=1.-soakFilm*(.02+.98*grazing*grazing*grazing*grazing*grazing);
+  material.specularColor=mix(material.specularColor,vec3(.0204),soakFilm*${k.water.toFixed(3)}*(1.-metalnessFactor));
+  material.specularF90=mix(material.specularF90,${hair?'.55':'1.'},soakFilm);
+  material.diffuseColor*=passed;
+  #ifdef USE_CLEARCOAT
+   material.clearcoat=max(material.clearcoat,soakFilm);material.clearcoatRoughness=mix(material.clearcoatRoughness,${Math.max(.0525,k.gloss*.7).toFixed(3)},soakFilm);
+  #endif
+  #ifdef USE_SHEEN
+   material.sheenColor*=1.-.85*soakDamp;
+  #endif
+  ${hair?'material.specularColor*=1.+1.1*soakFilm;returnWeight*=1.-.62*soakFilm;':''}
+ }`
+// Lambert materials have no reflection of their own. The sky comes from the light
+// probe, the sun from the light that already reached the surface, shadow included.
+const lambert=`
+ if(soakFilm>0.){
+  vec3 view=normalize(vViewPosition);float facing=saturate(dot(normal,view)),fresnel=(.02+.98*pow(1.-facing,5.))*soakFilm;
+  reflectedLight.directDiffuse*=1.-fresnel;reflectedLight.indirectDiffuse*=1.-fresnel;
+  #if defined(USE_LIGHT_PROBES)
+   totalEmissiveRadiance+=getLightProbeIrradiance(lightProbe,reflect(-view,normal))*RECIPROCAL_PI*fresnel;
+  #endif
+  #if NUM_DIR_LIGHTS>0
+  {vec3 L=directionalLights[0].direction,H=normalize(L+view);float toLight=saturate(dot(normal,L)),a=max(soakGloss,.10);a*=a;
+   float reached=clamp(reflectedLight.directDiffuse.g/max(1e-4,diffuseColor.g*RECIPROCAL_PI*directionalLights[0].color.g*toLight),0.,1.);
+   float nh=saturate(dot(normal,H)),d=nh*nh*(a*a-1.)+1.,f=.02+.98*pow(1.-saturate(dot(view,H)),5.);
+   totalEmissiveRadiance+=directionalLights[0].color*soakFilm*reached*toLight*min(f*a*a/(d*d*12.566*max(.08,facing*toLight)),6.);}
+  #endif
+ }
+`
+const before=(source:string,anchors:string[],text:string)=>{for(const a of anchors){const i=source.indexOf(a);if(i>=0)return source.slice(0,i)+text+'\n'+source.slice(i)}}
+// Goes after everything else that changes the shader. What is wrapped later still
+// works, as long as it keeps the includes it finds.
+export function soak<M extends T.Material>(m:M,kind:Kind):M{
+ if(known.has(m)||!(m instanceof T.MeshStandardMaterial||m instanceof T.MeshLambertMaterial))return m
+ known.add(m);alive.add(new WeakRef(m))
+ const compile=m.onBeforeCompile,key=m.customProgramCacheKey,id=key.call(m),k=kinds[kind]
+ m.customProgramCacheKey=()=>id+(active?label()+'-'+kind:'')
+ m.onBeforeCompile=(shader,r)=>{
+  compile.call(m,shader,r)
+  // A copy of a wet material that calls the first one's shader is wet already.
+  if(!active||shader.fragmentShader.includes('soakNow'))return
+  const standard=m instanceof T.MeshStandardMaterial,source=shader.fragmentShader,ground=k.hold>0,hair=kind==='coat'&&source.includes('returnWeight')
+  let text=before(source,['void main()'],pars(light,ground,covered)+(standard?'':' float soakGloss=.5;\n'))
+  text=text&&before(text,standard?['#include <lights_physical_fragment>']:['#include <lights_lambert_fragment>'],surface(k,source+(standard?'roughnessFactor':''),ground,kind,light,covered))
+  text=text&&(standard?before(text,['#include <lights_fragment_begin>','vec3 geometryPosition = - vViewPosition;'],film(k,hair)):before(text,['vec3 outgoingLight ='],lambert))
+  if(!text){console.warn('A material stays dry: '+(m.name||id));return}
+  shader.uniforms.soakNow=now
+  if(covered)Object.assign(shader.uniforms,{soakRoof:roof.map,soakArea:roof.area,soakTop:roof.top})
+  shader.fragmentShader=text
+ }
+ if(active)m.needsUpdate=true
+ return m
+}
+
+// The horse, its tack and its rider, by what their materials are called. For
+// Horse and Riders to replace with a soak() where they make each material.
+const wears:[RegExp,Kind][]=[[/^(hide|hair)-/,'coat'],[/^tack-(leather|guard)/,'leather'],[/^tack-steel/,'metal'],[/^tack-/,'cloth'],[/^complexion/,'skin'],[/^(rider-eye|brow)/,'skin']]
+const parts:[RegExp,Kind][]=[[/boot|leather|glove|rein/i,'leather'],[/shell|visor/i,'painted'],[/wool|twill|linen|cloth/i,'cloth'],[/hair|mane|tail/i,'coat'],[/skin/i,'skin']]
+export function soakPair(root:T.Object3D){
+ root.traverse(o=>{
+  if(!(o instanceof T.Mesh))return
+  for(const m of [o.material].flat() as T.Material[]){
+   const id=m.customProgramCacheKey(),kind=(wears.find(([re])=>re.test(id))??parts.find(([re])=>re.test(o.name)||re.test(m.name)))?.[1]
+   if(kind)soak(m,kind)
+  }
+ })
+}
