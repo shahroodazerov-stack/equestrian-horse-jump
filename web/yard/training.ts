@@ -2,7 +2,7 @@
 // Two curves run through everything: fitness, which comes and goes slowly, and
 // tiredness, which comes and goes in days. A third one remembers what the legs
 // are used to. The sources and what is ours stand in content/yard/work.ts.
-import {boards,presets,quickly,round,slow,states,whys,work,type Felt,type Seven,type Work} from '../../content/yard/work'
+import {boards,mornings,others,presets,quickly,round,slow,states,whys,work,type Felt,type Seven,type Work} from '../../content/yard/work'
 import {troubleOf} from '../../content/yard/health'
 import {clamp,heat,skills,temper,type Life,type Moment,type Six} from './life'
 import {within} from './growth'
@@ -118,7 +118,10 @@ export function readiness(l:Life,at:Moment):Ready{
  const well=score>=66,why=[...gave].filter(q=>Math.abs(q[1])>=1.2).sort((a,b)=>Number((b[1]>0)===well)-Number((a[1]>0)===well)||Math.abs(b[1])-Math.abs(a[1])).slice(0,3).map(([k,n])=>[k,n>0] as [string,boolean])
  return {state,score,by,why}
 }
-export const sayReady=(r:Ready,name:string):string=>states[r.state](name)
+// Fair is a wide word. Its lower half has a sentence of its own.
+const stateOf=(r:Ready):State=>r.state==='fair'&&r.score<63?'dull':r.state
+export const sayReady=(r:Ready,name:string,turn=0):string=>{const k=stateOf(r),all=[states[k],...(others[k]??[])];return all[Math.abs(turn)%all.length](name)}
+export const sayToday=(r:Ready,name:string):string=>mornings[stateOf(r)](name)
 export const sayWhy=(r:Ready,name:string):string[]=>r.why.map(([k,good])=>whys[k][good?0:1](name))
 
 // How fresh the career may call it. Its week gives back so many points whatever

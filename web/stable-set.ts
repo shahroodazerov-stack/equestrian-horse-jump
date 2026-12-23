@@ -10,6 +10,9 @@ import {clip,separate,withDetail} from './mesh'
 import {windowShade,shareSun,paneFrom} from './sun-shadow'
 import {shareDiffuse,diffuseProbe} from './photo-sky'
 import type {Look} from './wardrobe'
+import {buildOf} from './horse/build'
+import {styleOf} from './horse/style-table'
+import {mountOf,type HorseRecord} from '../content/horse'
 
 export type Part='pair'|'head'|'face'|'mane'|'body'|'legs'|'tail'|'saddle'|'bridle'|'chest'|'boots'|'rider'|'coat'|'breeches'|'helmet'
 const {PI,sin,cos,atan2,hypot}=Math,rad=PI/180
@@ -40,8 +43,16 @@ const views:Record<Part,View>={
 
 const decode=`vec3 light(vec4 s){vec3 k=pow(s.rgb,vec3(2.2));return k/max(vec3(.0085),1.-k);}`
 const lookup=`
- uniform sampler2D plate;uniform vec3 tripod;
+ uniform sampler2D plate;uniform vec3 tripod,toneAt,paneAt,lampTone;uniform vec4 lampAt;
  ${decode}
+ // The hour. The photograph was taken at noon. What is brighter than any wall
+ // is a window and has the colour of the sky, everything else that of the light
+ // that comes in. A lamp shines on what is near it.
+ vec3 lit(vec3 s,vec3 at){
+  float bright=dot(s,vec3(.2126,.7152,.0722)),pane=smoothstep(2.2,7.,bright);s=mix(s,vec3(bright),pane*clamp(1.-paneAt.g,0.,1.));vec3 d=lampAt.xyz-at;
+  // The shade keeps its light from the roof.
+  float fall=lampAt.w*smoothstep(-.12,.42,d.y/length(d))/(1.+.60*dot(d,d));
+  return s*(mix(toneAt,paneAt,pane)+(1.-pane)*fall*lampTone);}
  vec3 seen(vec3 at){
   vec3 d=normalize(at-tripod);vec2 uv=vec2(atan(d.z,d.x)*.15915494,.5+asin(clamp(d.y,-1.,1.))*.31830989);
   // Behind the seam of the picture the derivative jumps. Take the smaller.
@@ -50,6 +61,8 @@ const lookup=`
   return light(textureGrad(plate,vec2(a,uv.y),dx,dy));}
 `
 let plate:Promise<T.Texture>|undefined
+// Unpacks the barn while nobody waits for it.
+export const unpack=(most:number,low:boolean)=>photograph(Math.min(most,low?4096:6144)).then(()=>{})
 function photograph(limit:number){
  return plate??=(async()=>{
   const img=new Image();img.src='./stable/loft.webp';await img.decode()
@@ -82,6 +95,11 @@ function shell(material:T.Material,floor:T.Material){
  set.add(ground)
  return set
 }
+// Factors on the light of the photograph: the walls, the windows, what comes from
+// all sides, the sun, then how far the sun has gone round in degrees and how high
+// it stands, and how bright the lamp is.
+type Three=[number,number,number]
+export type Daylight={tone:Three,pane:Three,around:Three,sun:Three,from:[turned:number,high:number],lamp:number}
 export type Set=Awaited<ReturnType<typeof stableSet>>
 export async function stableSet(r:T.WebGLRenderer,models:{full:T.Object3D,light?:T.Object3D},still:Float32Array,quality:{low:boolean,rich:boolean,software:boolean}){
  const {low,rich,software}=quality
@@ -118,14 +136,15 @@ export async function stableSet(r:T.WebGLRenderer,models:{full:T.Object3D,light?
  // where the middle of it lies along the wall, half its width, its height. Then
  // the direction of the sun outside and how bright its patch on the floor is.
  const way={gateAt:{value:new T.Vector4(room.gable,0,0,0)},beamAt:{value:new T.Vector4(0,1,0,0)}},out={OUT_X:cos(axis).toFixed(6),OUT_Z:sin(axis).toFixed(6),OUT:'OUT_X,OUT_Z'}
- const uniforms={plate:{value:map},tripod:{value:tripod},...way}
+ const hour={toneAt:{value:new T.Vector3(1,1,1)},paneAt:{value:new T.Vector3(1,1,1)},lampAt:{value:new T.Vector4(0,3,0,0)},lampTone:{value:new T.Vector3(1,.64,.32)}}
+ const uniforms={plate:{value:map},tripod:{value:tripod},...way,...hour}
  const walls=new T.ShaderMaterial({uniforms,vertexShader:'varying vec3 at;void main(){vec4 p=modelMatrix*vec4(position,1.);at=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
   fragmentShader:`varying vec3 at;uniform vec4 gateAt;${lookup}
    void main(){
     // The way out is cut into the gable. Without one the opening has no width.
     vec2 g=vec2(dot(at.xz,vec2(OUT)),dot(at.xz,vec2(-OUT_Z,OUT_X)));
     if(gateAt.z>0.&&g.x>gateAt.x-.05&&abs(g.y-gateAt.y)<gateAt.z&&at.y<gateAt.w)discard;
-    gl_FragColor=vec4(seen(at)*DIM,1.);
+    gl_FragColor=vec4(lit(seen(at),at)*DIM,1.);
    }`,defines:{DIM:dim,...out}})
  // The floor keeps its photographed light and only gives up what the pair hides.
  const floor=new T.ShaderMaterial({lights:true,uniforms:{...T.UniformsUtils.merge([T.UniformsLib.lights]),...uniforms},
@@ -160,7 +179,7 @@ export async function stableSet(r:T.WebGLRenderer,models:{full:T.Object3D,light?
      sun=smoothstep(-e,e,gateAt.z-abs(g.y+t*d.y-gateAt.y))*smoothstep(-e,e,gateAt.w-y)*beamAt.w;
      glow=.9*beamAt.w*exp(-.16*dot(g-vec2(gateAt.x,gateAt.y),g-vec2(gateAt.x,gateAt.y)));
     }
-    gl_FragColor=vec4(seen(at)*DIM*((mix(.30,1.,getShadowMask())+glow)*(1.-.46*under)+vec3(1.10,.96,.76)*sun*mix(.05,1.,getShadowMask()))*(1.-.62*foot),1.);
+    gl_FragColor=vec4(lit(seen(at),at)*DIM*((mix(.30,1.,getShadowMask())+glow)*(1.-.46*under)+vec3(1.10,.96,.76)*sun*mix(.05,1.,getShadowMask()))*(1.-.62*foot),1.);
    }`,defines:{DIM:dim,...out}})
  // Where the horse stands on the photographed floor, and its four feet. The
  // yard moves them when it leads a horse through the barn.
@@ -169,6 +188,18 @@ export async function stableSet(r:T.WebGLRenderer,models:{full:T.Object3D,light?
  // A lamp that is switched off sets these shaders apart from those of a venue
  // with the same lights, which must not carry the filter of the window.
  const barn=shell(walls,floor),mark=new T.PointLight(0,0);world.add(barn,sun,sun.target,mark)
+ // The light of another hour. Nothing is built again and no shader changes.
+ const noon={sh:probe.sh.coefficients.map(c=>c.clone()),sun:sun.color.clone(),at:sun.position.clone(),env:world.environmentIntensity,ambient:world.userData.ambient as number}
+ function shine(k?:Daylight){
+  const {tone,pane,around,sun:beam,from,lamp}=k??{tone:[1,1,1],pane:[1,1,1],around:[1,1,1],sun:[1,1,1],from:[0,1],lamp:0} as Daylight,grey=.2126*around[0]+.7152*around[1]+.0722*around[2]
+  hour.toneAt.value.set(...tone);hour.paneAt.value.set(...pane)
+  probe.sh.coefficients.forEach((c,i)=>c.set(noon.sh[i].x*around[0],noon.sh[i].y*around[1],noon.sh[i].z*around[2]))
+  world.environmentIntensity=noon.env*grey;world.userData.ambient=noon.ambient*grey
+  sun.color.setRGB(noon.sun.r*beam[0],noon.sun.g*beam[1],noon.sun.b*beam[2]);sun.position.copy(noon.at).applyAxisAngle(new T.Vector3(0,1,0),-from[0]*rad);sun.position.y=noon.at.y*from[1]
+  hour.lampAt.value.w=1.7*lamp;mark.color.setRGB(1,.62,.30);mark.intensity=lamp*13
+ }
+ // Where the lamp hangs, in the world.
+ const hangLamp=(at:T.Vector3)=>{mark.position.copy(at);hour.lampAt.value.set(at.x,at.y,at.z,hour.lampAt.value.w)}
  let actor:ReturnType<typeof pair>|undefined
  const held=new AbortController()
  function release(old:NonNullable<typeof actor>){
@@ -182,9 +213,12 @@ export async function stableSet(r:T.WebGLRenderer,models:{full:T.Object3D,light?
    for(const m of [o.material].flat() as T.Material[])if(!m.userData.kept)m.dispose()
   })
  }
- function wear(look:Look,mode=0){
+ // A horse of the career is led in with its record: then it has its own body and
+ // stands in its own manner.
+ function wear(look:Look,mode=0,record?:HorseRecord){
   const last=actor
-  actor=withDetail(low,()=>pair(low&&models.light?models.light:models.full,look.mount%3,mode,low,undefined,false,look))
+  actor=withDetail(low,()=>pair(low&&models.light?models.light:models.full,look.mount%3,mode,low,undefined,false,record?{...look,build:buildOf(record)}:look))
+  if(record)Object.assign(actor.way,{seed:record.id,ease:1,manner:styleOf(mountOf(record),record.id)})
   separate(actor.root);thrifty(actor.root);subject(actor.root);world.add(actor.root)
   // Draw once with both before letting go, so that no shader is thrown away
   // that the new pair is about to use.
@@ -219,7 +253,7 @@ export async function stableSet(r:T.WebGLRenderer,models:{full:T.Object3D,light?
   camera.fov=now.fov;camera.aspect=aspect;camera.lookAt(target)
  }
  return {
-  world,camera,stood,picture,sun,heading,way,out:{axis,wall:room.gable},
+  world,camera,stood,picture,sun,heading,way,shine,hangLamp,out:{axis,wall:room.gable},
   get actor(){return actor},
   wear,
   look(next:Part,cut=false){part=next;turned=lifted=0;nearer=1;if(cut)fresh=true},

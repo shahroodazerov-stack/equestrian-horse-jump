@@ -54,10 +54,12 @@ The builders live in [tools/assets](../tools/assets). Each file starts with the 
 | `horse/` | `tools/assets/horse` fits the body, unwraps it, lays the hair, sews the tack and writes the maps |
 | `horse/form.webp`, `horse/pigment.webp`, `horse/plaits.glb` | `muscle.py`, `pigment.py` and `plaits.py` in `tools/assets/horse`, from the finished body (`bound.py` reads it back) |
 | `rider/`, `crowd/` | `tools/assets/people` poses the figures, simulates and sews their clothes, paints the skin of the riders (`skin.py`), and pictures the crowd from several sides. The riders are fictional. No face follows a real person |
+| `crowd/near.bin` | `tools/assets/people/crowd_near.py` builds the people of the cards once more as figures of 2,800 triangles with 26 bones, for the guests nearest to the camera |
 | `crowd/horses*` | `tools/assets/horse/cards.mjs` pictures the game’s horses from twelve sides in each beat of the walk, trot and canter |
 | `trees/`, `flora/` | `tools/assets/plants` |
 | `trees/near/` | `tools/assets/plants/near.py` with `near.mjs`: the same scans as `trees/`, built for the trees beside the horse |
 | `trees/oak*`, `trees/maple*`, `trees/beech*`, `trees/birch1`, `trees/birch2`, `trees/pine1`, `trees/pine2`, also in `near/` | `tools/assets/plants/grow.py`: grown by the habit of the species, with scanned leaves and bark |
+| `trees/cherry0` to `cherry2`, `trees/spruce0`, `trees/spruce1`, also in `near/` | `tools/assets/plants/grow.py`: grown by the habit of the species. Flowers, needles and both barks are painted there, no scan |
 | `flora/park.webp`, `flora/park.glb` | `tools/assets/plants/park.py`: fallen leaves, bracken, dock, nettle, thistle and rush |
 | `land/` | `tools/assets/terrain` |
 | `sky/` | `tools/assets/skies.py`, `tools/assets/places/skies.py` |
@@ -71,6 +73,8 @@ The builders live in [tools/assets](../tools/assets). Each file starts with the 
 | `stable/yard.glb`, `stable/boards*`, `stable/straw*`, `stable/field.webp` | `tools/assets/yard`: `props.py` models what a hand meets in the yard, `surfaces.py` prepares boards and lays straw, `field.py` encodes the field. The glove is the rider’s own |
 | `stable/hands.glb` | `tools/assets/yard/hands.py` poses the hand of the MakeHuman base mesh (CC0: `base.obj`, `default.mhskel`, `default_weights.mhw`) and makes it a work glove. It takes the place of the hands in `yard.glb` |
 | `stable/yard.mp3` | `tools/assets/yard/sounds.py` cuts it from CC0 recordings on Freesound: 223358 by ldezem (brush, blowing), 542122 by bruno.auzet (chewing), 611286 by miacx (sniffing), 715659 (bolt) and 577498 (wind in a barn) by TRP. `web/yard/barn/sound.ts` plays it |
+| `stable/cat.glb` | `tools/assets/yard/cat.py` melts the cat together out of round cones and gives it bones. Our own, no scan. `web/yard/barn/cat.ts` moves it |
+| `stable/still-*.webp` | The empty box, photographed in the game with `tools/shoot/yard-still.mjs` and packed by `tools/assets/yard/stills.py`. It stands there while the barn is fetched |
 | `stable/head-*.webp`, `venues/`, `home-*.webp` | Photographed in the game with `tools/shoot/shoot.mjs` |
 
 `node tools/assets/lite.mjs` adds a second, shorter list of triangles to the horse and rider models. Run it after the builders. `tools/assets/mend.py` repairs triangles without area and vertices without a normal. The horse and rider exporters call it.

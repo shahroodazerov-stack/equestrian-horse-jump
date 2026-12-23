@@ -23,6 +23,8 @@ export const beyond=`#include <shadowmap_vertex>
   {mat4 m_=directionalShadowMatrix[0];vDirectionalShadowCoord[0].z-=.32*length(vec3(m_[0].z,m_[1].z,m_[2].z));}
  #endif`
 // In the loop over the suns the colour before the shadow is still at hand.
+// The distant light gives none: its colour, below zero in green, says where the
+// clouds are (web/light/clouds.ts), and read as light it makes a face glow red.
 export function lamps(call:string){
  let chunk=T.ShaderChunk.lights_fragment_begin
  const from=chunk.indexOf('directionalLight = directionalLights[ i ]'),at=chunk.lastIndexOf('RE_Direct( directLight')
@@ -62,7 +64,7 @@ const pars=`
   sum.directDiffuse+=full*soft*wrap*albedo_*.31831*mix(.06,1.,smoothstep(.08,.44,open2_));
   // Light that has crossed an ear or the wing of the nose.
   float back=max(0.,-dot(Ng_,L));float out_=smoothstep(-.45,.15,dot(normalize(vec3(L.x,L.y,L.z)),normalize(bent_)));
-  sum.directDiffuse+=full*thin_*thin_*(back*.85+.03)*out_*open2_*vec3(.20,.040,.018)*(1.-.75*deep);
+  sum.directDiffuse+=full*thin_*thin_*(back*.85+.03)*out_*open2_*vec3(.055,.012,.006)*(1.-.75*deep);
   float nl=max(dot(N,L),0.),nv=max(dot(N,V),1e-3);vec3 H=normalize(L+V);float nh=max(dot(N,H),0.),lh=max(dot(L,H),0.);
   float f=.028+.972*pow(1.-lh,5.),a=rough*rough;
   // A film of oil over a rougher skin.
@@ -121,7 +123,7 @@ export function skinMaterial({maps,tone,shirt,roots}:SkinLook){
      // How tightly the head itself is rounded, one over millimetres.
      curve_=clamp(round_,.006,.33);
     }`)
-   .replace('#include <lights_fragment_begin>',lamps('flesh(directLight.direction,directionalLight.color,directLight.color,geometryViewDir,normal,material.roughness,reflectedLight);')
+   .replace('#include <lights_fragment_begin>',lamps('flesh(directLight.direction,directionalLight.color.g<0.?vec3(0.):directionalLight.color,directLight.color,geometryViewDir,normal,material.roughness,reflectedLight);')
     .replace('irradiance += getLightProbeIrradiance( lightProbe, geometryNormal );',// The less it sees, the more the light leans away from what stands in the way.
      'irradiance+=mix(soft_(Ng_),soft_(normalize(Nb_+(Nb_-Ng_)*(1.-open2_)*1.3)),clamp(1.45-open2_,0.,1.));'))
    .replace('#include <aomap_fragment>',`

@@ -4,7 +4,7 @@
 // worth it for long, and a hasty one goes to the face of nobody.
 import * as T from 'three'
 import {V,clip,mix} from '../../mesh'
-import {ease,lips,type Loose,type Temper,type Wish} from '../loose'
+import {ease,type Loose,type Temper,type Wish} from '../loose'
 import type {Manner} from '../hands'
 import {greeting,type Box} from './door'
 import {settle} from './settle'
@@ -32,7 +32,7 @@ export function meeting(b:Box,l:Loose,m:Manner,who:Temper,began=0){
  function step(dt:number,you:T.Vector3,o:Offer){
   s.t+=dt
   const hi=greeting(b,m,you,s.t),free=ease((s.t-feel.arrive+.9)/1.2)
-  if(pose)nose.copy(lips).applyMatrix4(pose.face).applyMatrix4(pose.root);else nose.copy(b.at(.3,1.4,.8))
+  if(pose)nose.copy(l.lips).applyMatrix4(pose.face).applyMatrix4(pose.root);else nose.copy(b.at(.3,1.4,.8))
   // The hand is as deep in the picture as the nose, never through the door.
   const deep=clip(spare.subVectors(nose,o.ray.origin).dot(o.ray.direction)-.03,.7,3.4);hand.copy(o.ray.origin).addScaledVector(o.ray.direction,deep)
   s.off=o.on?hand.distanceTo(nose):9

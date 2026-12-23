@@ -144,6 +144,7 @@ class Outfit(Wardrobe):
         back = (ramp(-R[:, 0], .0, .05) * ramp(R[:, 1], .07, .15) * (1 - ramp(R[:, 1], .40, .47)) * (1 - ramp(z['jacket_arm'], .02, .12)))[:, None]
         for i in range(500):
             v += (.62 if i % 2 == 0 else -.64) * back * (L @ v - v)
+        v = self.loosen(v, R, z['jacket_arm'])
         self.coat_rest, self.coat_now = Surface(R, f), Surface(v, f)
         arm = z['jacket_arm']; self.C = z['cut_C']; self.top, self.low, self.waist = (float(z['cut_' + k]) for k in ('top', 'low', 'waist'))
         W = self.rig(z['jacket_W'], v)
@@ -166,6 +167,31 @@ class Outfit(Wardrobe):
         # The cloth turns under at every edge.
         self.add('wool', v, f, W, uv, R, col)
         self.coat_W, self.coat_R = W, R
+
+    def loosen(self, v, R, arm, much=.55, sectors=40, low=-.03, high=.43):
+        """A show coat is cut to the waist but it is no second skin. Cloth spans the hollow of the
+        loin and the place under the breast, from shoulder blade to seat and from chest to belly."""
+        from scipy.ndimage import gaussian_filter, maximum_filter
+        q = (np.c_[v, np.ones(len(v))] @ self.trunk.T)[:, :3]; h = q[:, 1]; m = (arm < .06) & (h > low - .02) & (h < high + .02)
+        x0 = .5 * (np.quantile(q[m, 0], .02) + np.quantile(q[m, 0], .98)); a = np.arctan2(q[:, 2], q[:, 0] - x0); r = np.hypot(q[:, 0] - x0, q[:, 2])
+        rows = int(round((high - low) / .012)); u = (a / (2 * np.pi) % 1) * sectors; t = (h - low) / (high - low) * rows
+        big = np.zeros((rows + 1, sectors)); i, j = np.clip(np.round(t[m]).astype(int), 0, rows), np.floor(u[m]).astype(int) % sectors
+        num = np.zeros_like(big); np.add.at(big, (i, j), r[m]); np.add.at(num, (i, j), 1)
+        fill = gaussian_filter(num, (1.2, .8), mode=('nearest', 'wrap')); big = gaussian_filter(big, (1.2, .8), mode=('nearest', 'wrap')) / np.maximum(fill, 1e-6)
+        hull = big.copy(); y = np.arange(rows + 1)
+        for s in range(sectors):
+            keep = []
+            for k in y:
+                while len(keep) > 1 and (big[keep[-1], s] - big[keep[-2], s]) * (k - keep[-1]) <= (big[k, s] - big[keep[-1], s]) * (keep[-1] - keep[-2]):
+                    keep.pop()
+                keep.append(k)
+            hull[:, s] = np.interp(y, keep, big[keep, s])
+        gap = gaussian_filter(np.maximum(hull - big, 0), (1.5, 1.2), mode=('nearest', 'wrap')); print('coat stands off by', (much * gap.max() * 1000).round(1), 'mm at most')
+        i0 = np.clip(np.floor(t).astype(int), 0, rows - 1); s_ = np.clip(t - i0, 0, 1); j0 = np.floor(u - .5).astype(int); w = u - .5 - j0; j0 %= sectors; j1 = (j0 + 1) % sectors
+        d = (gap[i0, j0] * (1 - w) + gap[i0, j1] * w) * (1 - s_) + (gap[i0 + 1, j0] * (1 - w) + gap[i0 + 1, j1] * w) * s_
+        d *= much * (1 - .5 * np.sin(a) ** 2) * (1 - .25 * ramp(np.cos(a), -.2, .5)) * (1 - ramp(arm, .02, .10)) * ramp(h, low, low + .05) * (1 - ramp(h, high - .06, high))
+        out = np.stack([(q[:, 0] - x0) / np.maximum(r, 1e-6), np.zeros(len(v)), q[:, 2] / np.maximum(r, 1e-6)], 1) * d[:, None]
+        return v + out @ np.linalg.inv(self.trunk)[:3, :3].T
 
     def lining(self, v, f, W, R):
         """A turned edge gives the coat its thickness where it hangs open."""

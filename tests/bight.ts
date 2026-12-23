@@ -93,7 +93,8 @@ for(const m of (process.env.MOUNTS||(field?'0':'0,1')).split(',').map(Number)){
   assert.deepEqual(p.array,expected)
  }
  console.log({m,low,min,max,change,step,clearance,checks,revisits:saved.size})
- assert(min>.46&&max<.55&&change<.009&&step<.029)
+ // The fists are a hand's breadth apart, not 42 cm, so less leather hangs between them.
+ assert(min>.34&&max<.41&&change<.009&&step<.029)
  // The plaits stand clear of the hands, so only the neck lies below.
  assert(clearance[0]>0&&clearance[0]<.1&&clearance[1]>0)
 }
