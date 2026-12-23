@@ -2,7 +2,6 @@
 // beside the box. There is no menu here: the barn is the page, and what is
 // written over it is no more than what somebody would say who stood there.
 import './../yard.css'
-import {front} from './stalls'
 import {tr} from '../../../content/text'
 import {after,live,nameThing} from '../../../content/yard/words'
 import {begin,besideLine,foundLine,hung,nameOfHung,slateOf,type Hung} from '../../../content/yard/box'
@@ -20,6 +19,7 @@ import {onScreen,screenOf} from '../../app/screens'
 import {app,canvas} from '../../app/state'
 import {land} from '../../focus'
 import {firstView} from '../../present'
+import {front} from './stalls'
 import {announce,legend,ui} from '../../ui'
 import {input as handOf,type Input} from '../barn/input'
 import {ears,type Ears} from '../barn/sound'
