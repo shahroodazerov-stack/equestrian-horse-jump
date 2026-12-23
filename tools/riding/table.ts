@@ -11,17 +11,17 @@ import {clear,entitled,round,rounds,topHorse,type Round} from './round'
 
 export type Who=keyof typeof skills
 export type Job={who:Who,tall:number,n:number,tune?:Record<string,number>,horse?:string,help?:string,fast?:number,pace?:number,hold?:number}
-export type Cell={n:number,clear:number,rails:number,stops:number,runouts:number,falls:number,late:number,out:number,fences:number,time:number,faults:number,why:Record<string,number>,call:Record<string,number>,four:number}
+export type Cell={n:number,clear:number,rails:number,stops:number,runouts:number,falls:number,late:number,out:number,fences:number,time:number,faults:number,why:Record<string,number>,call:Record<string,number>,four:number,few:number}
 export const target:Record<string,number[]>={pace:[30,5,0],good:[75,45,20],near:[95,80,55]}
 export const talls=[110,140,160]
-const blank=():Cell=>({n:0,clear:0,rails:0,stops:0,runouts:0,falls:0,late:0,out:0,fences:0,time:0,faults:0,why:{},call:{},four:0})
+const blank=():Cell=>({n:0,clear:0,rails:0,stops:0,runouts:0,falls:0,late:0,out:0,fences:0,time:0,faults:0,why:{},call:{},four:0,few:0})
 const run=(who:Who,tall:number,job:Job)=>{
  const traits=job.horse?horseNamed(job.horse)?.traits??(job.horse==='plain'?undefined:topHorse):who==='near'?topHorse:entitled(tall)
  return (e:ReturnType<typeof rounds>[number])=>round(e.course,job.pace===undefined?skills[who]:{...skills[who],pace:job.pace,hold:job.hold},{seed:e.seed,traits,tune:job.tune,fast:job.fast,help:job.help?presets[job.help as 'guided']:undefined})
 }
 function add(c:Cell,r:Round){
  c.n++;c.clear+=+clear(r);c.rails+=r.rails;c.stops+=r.stops;c.runouts+=r.runouts;c.falls+=r.falls;c.late+=+(r.clock>0);c.out+=+(r.status!==1)
- c.fences+=r.efforts;c.time+=r.status===1?r.time/r.limit:0;c.faults+=r.faults;c.four+=+(r.status===1&&r.faults>0&&r.faults<=4)
+ c.fences+=r.efforts;c.time+=r.status===1?r.time/r.limit:0;c.faults+=r.faults;c.four+=+(r.status===1&&r.faults>0&&r.faults<=4);c.few+=+(r.status===1&&r.rails>0&&r.rails<3)
  for(const f of r.fences){
   if(f.rail||f.wet){const k=f.jump?.cause??'none';c.why[k]=(c.why[k]??0)+1}
   if(f.stop){const k='stop '+f.stop;c.why[k]=(c.why[k]??0)+1}

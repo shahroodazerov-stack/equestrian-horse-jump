@@ -69,11 +69,13 @@ export async function open(canvas:HTMLCanvasElement){
  // The arena rides above end after the first jump. This one is a whole schooling round.
  const whole=()=>{const d=rides[0];d.c=schooling;return rides_.round??=new Run(wasm,schooling,0,d.help,0,0,d)}
  // The same course by a scripted rider on the newest riding, who makes his own way.
- const played:Record<string,Run>={},play=async(c:any,mount:number,[who,seed='1']:string[])=>{
-  const version=typeof riding!.newest==='function'?riding!.newest(0):riding!.newest,skill=skills[who as 'good'],wasm=await core(version)
+ const played:Record<string,Run>={},play=async(c:any,mount:number,[who,seed='1',of]:string[])=>{
+  const version=of?+of:typeof riding!.newest==='function'?riding!.newest(0):riding!.newest,skill=skills[(who==='stop'?'near':who) as 'good'],wasm=await core(version)
   if(who==='old')return ridden(c,mount%3)
-  const r=new Run(wasm,c,mount%3,packAssists(skill.help),0,3,undefined,{version,mount:{...neutral,...traitsOf(mount)}}),rider=new Rider(c,skill,seed)
-  while(!r.finished&&r.s[0]<120*c.limit*1.8)r.step(rider.ride(r.s))
+  const r=new Run(wasm,c,mount%3,packAssists(skill.help),0,3,undefined,{version,mount:{...neutral,...who==='stop'?{courage:5,trust:15}:traitsOf(mount)}}),rider=new Rider(c,skill,seed)
+  // `stop` is a rider on a timid horse who takes all pace away before the third fence.
+  const m=()=>{const k=rider.ride(r.s);if(who==='stop'&&r.s[24]===3&&r.s[21]<13&&r.s[19]<0){k[1]=-1;k[2]=0;k[3]=0;k[5]=r.s[21]<7&&r.s[5]>2?2:0}return k}
+  while(!r.finished&&r.s[0]<120*c.limit*1.8)r.step(m())
   const d=structuredClone(r.finish(r.finished?0:6));d.c=c
   return new Run(wasm,c,mount%3,d.help,0,3,d)
  }

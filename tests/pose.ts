@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {visit,coursesAt} from '../content/circuit'
+import {challengeBefore} from './fixtures/earlier/challenge'
 import {empty} from '../web/sim'
 import {Run} from '../web/run'
 import {PoseBuffer} from '../web/pose'
@@ -8,7 +8,7 @@ import {PoseBuffer} from '../web/pose'
 // Reach both leads in the first Athens combination. Include ordinary
 // canter wraps before asking for each change on the landing stride.
 const wasm=new WebAssembly.Module(readFileSync('public/ride.wasm'))
-const run=new Run(wasm,visit(coursesAt(0)[3],0,0,false),0,0)
+const run=new Run(wasm,challengeBefore(0,0,false),0,0)
 const motion=new PoseBuffer(),before=motion.previous,now=run.s
 let regular=0,changes=0
 for(let tick=1;tick<=890;tick++){
@@ -44,7 +44,7 @@ console.log('Grounded canter wraps',{regular,changes})
 
 // Orion reaches gallop twelve ticks before the first launch, then
 // returns to canter after the rail. Neither change of gait resets the beat.
-const orion=new Run(wasm,visit(coursesAt(0)[3],0,1,false),1,0)
+const orion=new Run(wasm,challengeBefore(0,1,false),1,0)
 const pace=orion.s,transitions=[]
 for(let tick=1;tick<=610;tick++){
  const cmd=empty();cmd[6]=0;cmd[2]=Number(tick>406&&tick<500)
