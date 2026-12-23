@@ -98,8 +98,14 @@ function leafage(map:T.Texture,air:T.IUniform,season=false){
     vec2 span=fwidth(vMapUv)*vec2(textureSize(map,0));float level=max(0.,log2(max(span.x,span.y)));
     float solid=c.a*(1.+.2*level),dither=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
     if((solid-.42)/max(fwidth(solid),.1)+.5<.25+.5*dither)discard;
-    float bloom=step(.5,leafy.g)*smoothstep(1.45,2.3,c.r/max(c.g,.004));
-    c.rgb=mix(c.rgb,petal*pow(min(1.,c.r/.80),.9)*1.12,bloom);
+    #ifdef SEASON
+    const float off_=0.;
+    #else
+    // Far off a petal and the leaf behind it share one texel. Keep the petal.
+    float off_=clamp((level-1.2)/2.6,0.,1.);
+    #endif
+    float bloom=step(.5,leafy.g)*mix(smoothstep(1.45,2.3,c.r/max(c.g,.004)),.94,off_);
+    c.rgb=mix(c.rgb,petal*pow(min(1.,mix(c.r/.80,.86,.62*off_)),.9)*1.12,bloom);
     #ifdef SEASON
     c.rgb*=petal;
     #endif
