@@ -83,7 +83,7 @@ export function roundFact(w:Where,c:Course,events:readonly Seen[],q:{status:numb
 }
 
 // --- A class ------------------------------------------------------------------
-const cents=(n:number)=>Math.round(n*100)/100
+const cents=(n:number)=>Math.round(n*100)/100||0
 // What decided between two of a class, from the side of the first: seconds or
 // faults, above zero if the first was better. Nothing where one of them did not
 // finish, because then no number tells the story.
