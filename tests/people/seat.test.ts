@@ -40,7 +40,7 @@ const want:Record<'halt'|'walk'|'trot'|'canter'|'gallop',Record<'knee'|'calf'|'t
  halt:{knee:[-22,4],calf:[-8,8],trunk:[0,8],elbow:[95,130],line:[0,12]},
  walk:{knee:[-22,4],calf:[-8,8],trunk:[2,11],elbow:[95,130],line:[0,30]},
  trot:{knee:[-22,6],calf:[-8,8],trunk:[5,20],elbow:[92,130],line:[0,20]},
- canter:{knee:[-22,6],calf:[-8,8],trunk:[10,21],elbow:[92,132],line:[0,26]},
+ canter:{knee:[-22,6],calf:[-8,8],trunk:[10,22],elbow:[92,132],line:[0,26]},
  gallop:{knee:[-10,24],calf:[-15,4],trunk:[25,43],elbow:[92,140],line:[0,30]}
 }
 const span=(list:number[])=>[Math.min(...list),Math.max(...list)] as Band,show=([a,b]:Band)=>(a.toFixed(0)+'..'+b.toFixed(0)).padStart(9)

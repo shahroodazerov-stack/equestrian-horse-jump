@@ -45,7 +45,7 @@ const swing=curve([[.38,0],[.72,1],[1,1],[1.12,.6],[1.32,0]])
 const heel=curve([[0,12],[.12,17],[.30,12],[.60,11],[.85,14],[1,19],[1.08,23],[1.24,17],[1.5,12]])
 
 // ---- The gaits -------------------------------------------------------------------
-const LEAN={stand:.045,trot:.115,canter:.19,gallop:.33}
+const LEAN={stand:.045,trot:.115,canter:.21,gallop:.33}
 // Lags in radians of the stride: pelvis first, then chest, then head.
 const ROUND=.035
 const LAG={pelvis:.30,chest:.75,head:1.15}
