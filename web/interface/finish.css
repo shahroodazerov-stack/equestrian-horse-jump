@@ -1,0 +1,60 @@
+/* Television after the round: the strap in large, in the same corner, on the
+   same near-black. Flat, quick, no texture. */
+.tele{position:absolute;inset:0;--pad:clamp(14px,2.6vw,60px);--tv:#0b0d0ce0;--tv2:#0b0d0cb8;font-size:calc(.9rem*var(--hud,1));font-stretch:88%;color:var(--white);line-height:1;pointer-events:none}
+@media (min-aspect-ratio:21/10){.tele{--pad:calc((100vw - 200vh)/2 + 2vh)}}
+/* The whole picture is the button. It has no plate: this is television. */
+.tele .tvnext{position:absolute;inset:0;width:100%;height:100%;outline:0!important;pointer-events:auto}
+.tele .tvnext{z-index:0!important}
+.tele .tvnext:after,.tele .tvnext:before{content:none!important}
+.tvresult{position:absolute;left:var(--pad);bottom:max(4vh,16px);width:34em;max-width:calc(100vw - 2*var(--pad));white-space:nowrap;animation:tele-in .3s cubic-bezier(.2,.8,.3,1) backwards}
+@keyframes tele-in{from{opacity:0;transform:translateX(-1.4rem)}}
+.tvwho{display:flex;align-items:center;gap:.7em;height:2.9em;padding:0 1.3em;background:var(--tv2);box-shadow:inset 0 -1px #fbf6ea1f}
+.tvwho img{width:1.65em;height:1.1em;object-fit:cover}
+.tvwho b{font:560 1.45em/1.2 var(--serif);letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis}
+.tvwho span{margin-left:auto;font-size:1.1em;font-weight:480;color:#d9d1c1}
+.tvsum{display:flex;align-items:stretch;background:var(--tv);height:7.2em}
+.tvtime{flex:1;align-self:center;padding:0 .1em .03em .23em;font-size:5.3em;font-weight:680;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+.tvsum>span{display:grid;align-content:center;justify-items:center;gap:.35em;min-width:5.7em;padding:0 .9em;box-shadow:inset 1px 0 #fbf6ea1f}
+.tvsum>span b{font-size:3em;font-weight:640;letter-spacing:-.02em}
+.tvsum>span small{font-size:1.12em;font-weight:500;color:#e6dfd0}
+.tvfaults.some{background:var(--red)}
+.tvfaults.some small{color:#fff}
+.tvresult p{margin:0;max-width:none;padding:.78em 1.1em .86em;background:var(--tv);box-shadow:inset 0 1px #fbf6ea1f;color:var(--white);font-size:1.32em;font-weight:560;line-height:1.25;white-space:normal;text-wrap:pretty}
+.tvresult>*{transition:height .28s cubic-bezier(.4,0,.2,1)}
+/* The standings: the places stand, the names move. */
+.tvboard{position:absolute;left:var(--pad);bottom:calc(max(4vh,16px) + 14.6em);--row:2.72em;width:34em;max-width:calc(100vw - 2*var(--pad));white-space:nowrap;animation:tele-in .28s cubic-bezier(.2,.8,.3,1) backwards}
+.tvhead,.tvrow{display:grid;grid-template-columns:1.6em minmax(0,auto) minmax(0,1fr) 3em 5.4em;column-gap:.65em;align-items:center}
+.tvhead{height:2.1em;padding:0 1.1em 0 1.3em;background:var(--tv2);color:#e6dfd0;box-shadow:inset 0 -1px #fbf6ea1f}
+.tvhead span{font-size:1.05em;font-weight:520}
+.tvhead span:first-child{grid-column:1/4;font-weight:640;color:var(--white)}
+.tvhead span:nth-child(n+2){justify-self:end}
+.tvrows{position:relative;height:calc(var(--row)*var(--rows));background:var(--tv);overflow:hidden}
+.tvno{position:absolute;z-index:2;left:0;top:calc(var(--row)/1.1*var(--slot));width:2.8em;height:calc(var(--row)/1.1);display:grid;place-items:center end;padding-right:.55em;font-weight:660;font-size:1.1em;font-style:normal;color:#fff;mix-blend-mode:difference}
+.tvrow{position:absolute;inset:0 0 auto;height:var(--row);padding:0 1.1em 0 3.5em;transform:translateY(calc(var(--row)*var(--slot)));transition:transform .5s cubic-bezier(.5,0,.15,1);box-shadow:inset 0 -1px #fbf6ea14}
+.tvrow .flag{display:contents}
+.tvrow img{width:1.5em;height:1em;object-fit:cover}
+.tvrow b{font:540 1.2em/1.25 var(--serif);letter-spacing:-.008em;overflow:hidden;text-overflow:ellipsis}
+.tvrow .horse{color:#d9d1c1;overflow:hidden;text-overflow:ellipsis;font-weight:470}
+.tvrow :is(.n,.t){justify-self:end;font-size:1.2em;font-weight:600;font-variant-numeric:tabular-nums}
+/* Yours is chalk on black turned round, the one light line on the board. */
+.tvrow.me{z-index:1;background:var(--white);color:#14100c;box-shadow:none}
+.tvrow.me .horse{color:#4d4338}
+.tvrow.me{transform:translate(-102%,calc(var(--row)*var(--slot)))}
+.placed .tvrow{transform:translateY(calc(var(--row)*var(--to)))}
+.placed .tvrow.me{animation:tele-place .82s cubic-bezier(.4,0,.15,1) both}
+@keyframes tele-place{0%{transform:translate(-102%,calc(var(--row)*var(--slot)))}38%{transform:translate(0,calc(var(--row)*var(--slot)))}to{transform:translate(0,calc(var(--row)*var(--to)))}}
+/* After it the report is laid down as ever. */
+#ui .report .sheet.late{animation:laid .22s cubic-bezier(.2,.7,.3,1) both}
+/* The voices have the other corner. */
+body.hc .tele .tvnext{background:none!important}
+body.hc .tele{--tv:#000;--tv2:#000}
+body.hc :is(.tvresult,.tvboard){outline:.13rem solid #fff}
+@media (max-width:760px){
+ .tvresult,.tvboard{width:auto;right:var(--pad)}
+ .tvtime{font-size:4.1em}.tvsum{height:5.6em}.tvsum>span{min-width:4.4em}.tvsum>span b{font-size:2.3em}
+ .tvboard{bottom:calc(max(4vh,16px) + 15em)}
+ .tvrow .horse{display:none}.tvrow{grid-template-columns:1.6em minmax(0,1fr) 0 3em 5.4em}
+}
+/* A low window has room for one of the two. */
+@media (max-height:560px){.tele:has(.tvboard) .tvresult{opacity:0;transition:opacity .2s}.tvboard{bottom:max(4vh,16px)}}
+@media (prefers-reduced-motion:reduce){.tvresult,.tvboard,.placed .tvrow.me,#ui .report .sheet.late{animation:none}.tvrow{transition:none}.tvrow.me{transform:translateY(calc(var(--row)*var(--to)))}}
