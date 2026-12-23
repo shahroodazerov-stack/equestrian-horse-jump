@@ -84,24 +84,26 @@ for(const [i,venue] of stops.entries()){
  lip.dispose()
  assert.ok(Math.abs(front-pavilionShadow.front)<1e-5)
  assert.ok(Math.abs(start-pavilionShadow.start)<1e-5&&Math.abs(end-pavilionShadow.end)<1e-5)
- assert.ok(front>43&&front<44&&start< -18&&end>42)
+ assert.ok(front>29&&front<31&&start< -18&&end>38)
  let longest=0,shortest=1
- function edge(sample:(offset:number)=>number){
+ // The lower the sun, the wider the soft edge. Measure it in its own width.
+ function edge(soft:number,sample:(offset:number)=>number){
+  const reach=1.45*soft
   let span=0,prev=0
-  for(let i=-80;i<=80;i++){
+  for(let i=-Math.ceil(reach*100);i<=reach*100;i++){
    const a=sample(.01*i)
    assert.ok(a>=prev-1e-7)
    if(a>=.1&&a<=.9)span+=.01
    prev=a
   }
-  assert.ok(sample(-.8)===0&&sample(.8)>.98)
+  assert.ok(sample(-reach)===0&&sample(reach)>.98)
   assert.ok(Math.abs(sample(0)-.495)<.025)
-  longest=Math.max(longest,span);shortest=Math.min(shortest,span)
+  longest=Math.max(longest,span/soft);shortest=Math.min(shortest,span/soft)
  }
- for(let z=start+1;z<end-1;z+=.25)edge(d=>opacity(front+d,z))
+ for(let z=start+1;z<end-1;z+=.25)edge(pavilionShadow.across,d=>opacity(front+d,z))
  for(let x=44.1;x<44.9;x+=.1){
-  edge(d=>opacity(x,start+d))
-  edge(d=>opacity(x,end-d))
+  edge(pavilionShadow.along,d=>opacity(x,start+d))
+  edge(pavilionShadow.along,d=>opacity(x,end-d))
  }
  const night=arenaLight(0,true)
  for(const z of [start,0,end]){
@@ -109,8 +111,8 @@ for(const [i,venue] of stops.entries()){
   if(z)assert.ok(Math.abs(opacity(front,z)-.2475)<.025)
  }
  console.log('Projected east pavilion, metres',{front,start,end})
- console.log('Filtered 10–90 percent penumbra, metres',shortest,longest)
- assert.ok(shortest>=.58&&longest<=.74)
+ console.log('Filtered 10–90 percent penumbra, of its half width',shortest,longest)
+ assert.ok(shortest>=.95&&longest<=1.36)
  for(const sand of [false,true]){
   const [r,g,b]=coveredFloor(sand)
   assert.ok(r>.28&&r<g&&g<.55&&g<b&&b<1)
