@@ -5,34 +5,36 @@ import {raised} from '../../content/classes'
 import type {Course,Gate} from '../../content/courses'
 import {named,title,walk} from './walk'
 
-// Metres from the back rail to where the first new stride begins, and from the
-// last take-off to the front rail. Measured in rides, see runs of checks.ts.
-export const land=(g:Gate)=>+(process.env.LAND??1.9)+.25*((g.k===2?1:g.h)-1.2)
-export const take=(g:Gate)=>+(process.env.TAKE??1.9)+.25*((g.k===2?1:g.h)-1.2)
+// Metres that landing and take-off take, measured at 5.9 m/s with doubles.ts of
+// the physics: 11.2 m over 1.30 ride as two strides. A spread is landed from
+// sooner, and water sooner still. The first and the last stride are short.
+const high=(g:Gate)=>g.k===2?1.1:g.h
+export const both=(a:Gate,b:Gate)=>5.7+.95*(high(a)+high(b)-2.6)-(a.k===2?2:a.l?.35:0)-(b.k===2?.8:0)
+const less=.42
 export type Line={course:Course,from:Gate,to:Gate,gap:number,strides:number,need:number,count:number}
 const reach=.12,room=.3 // what he can do to a stride, and what doesn't matter at take-off
 // How much each stride has to change for the best whole number of strides.
 export function fit(ground:number,stride:number){
- let best={count:0,need:Infinity}
- for(const n of [Math.floor(ground/stride),Math.ceil(ground/stride)])if(n>0){
-  const off=ground-n*stride,need=Math.sign(off)*Math.max(0,Math.abs(off)-room)/n/stride
+ let best={count:0,need:Infinity};const near=ground/stride+less
+ for(const n of [Math.floor(near),Math.ceil(near)])if(n>0){
+  const off=ground-(n-less)*stride,need=Math.sign(off)*Math.max(0,Math.abs(off)-room)/(n-less)/stride
   if(Math.abs(need)<Math.abs(best.need))best={count:n,need}
  }
  return best
 }
-export function related(c:Course,stride=3.6):Line[]{
+export function related(c:Course,stride=3.47):Line[]{
  const w=walk(c),out:Line[]=[]
  for(let i=2;i<w.stops.length-1;i++){
   const a=w.stops[i-1],b=w.stops[i];if(b.bend>25||b.gap>31)continue
-  const ground=b.gap-land(a.g)-take(b.g),f=fit(ground,stride)
-  out.push({course:c,from:a.g,to:b.g,gap:b.gap,strides:ground/stride,...f})
+  const ground=b.gap-both(a.g,b.g),f=fit(ground,stride)
+  out.push({course:c,from:a.g,to:b.g,gap:b.gap,strides:ground/stride+less,...f})
  }
  return out
 }
 const [tall='140',all='']=process.argv.slice(2)
 if(process.argv[1]?.endsWith('lines.ts')){
  const set=stops.flatMap((_,i)=>[0,1,2].map(k=>raised(coursesAt(i)[k],+tall))),kinds=['Grand Prix','jump-off','classic']
- for(const stride of [3.35,3.6,3.95]){
+ for(const stride of [3.25,3.47,3.78]){
   const l=set.flatMap(c=>related(c,stride)),bad=l.filter(x=>Math.abs(x.need)>reach)
   console.log(`Stride ${stride}: ${l.length} related distances, ${bad.length} (${(100*bad.length/l.length).toFixed(0)} %) fit no number of strides`)
  }

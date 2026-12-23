@@ -105,7 +105,7 @@ X(doubtHigh,    .55f,  "",      "a fence near his limit worries him more") \
 X(doubtSpot,    .45f,  "",      "a bad distance worries him more") \
 X(doubtLine,    1.10f,  "",      "a slanted line worries him more") \
 X(doubtSlow,    .55f,  "",      "he stops sooner when he is slow") \
-X(doubtLook,    .50f,  "",      "what he looks at worries him more") \
+X(doubtLook,    .65f,  "",      "what he looks at worries him more") \
 X(look,         1.25f,  "",      "horses look at more things") \
 X(lookBack,     .14f,  "share", "he slows down more when he looks") \
 X(calmLeg,      .75f,  "1/s",   "the leg answers a look sooner") \
