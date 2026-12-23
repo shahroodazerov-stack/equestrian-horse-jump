@@ -115,7 +115,7 @@ function leafage(map:T.Texture,air:T.IUniform,season=false){
     openness=leafy.r;thin=step(.02,leafy.a);
     diffuseColor.rgb=c.rgb;`)
    .replace('#include <color_fragment>','')
-   .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(.92,.58,thin);')
+   .replace('#include <roughnessmap_fragment>',season?'float roughnessFactor=mix(.96,.84,thin);':'float roughnessFactor=mix(.92,.58,thin);')
    .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=openness;reflectedLight.indirectSpecular*=openness*openness;')
  }
  if(season){Object.assign(mat,{defines:{STANDARD:'',SEASON:''}});mat.customProgramCacheKey=()=>'wild-leafage'}

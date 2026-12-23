@@ -77,13 +77,13 @@ def dock(seed):
 def nettle(seed):
     """Urtica: square stem, crossed pairs of toothed leaves that yellow from below, strings of seed."""
     p = Pen(128, 512, seed); r = p.r; H = 7.6; p.line([[0, 0], [.05, 3], [0, H]], [.10, .085, .032], .06); y = .9; i = 0; rows = []
-    while y < H - .25: rows.append((y, i)); y += .62 * (1 - .55 * y / H); i += 1
+    while y < H - .25: rows.append((y, i)); y += .86 * (1 - .50 * y / H); i += 1
     for y, i in rows[::-1]:
-        t = y / H; L = (.98 if i % 2 else .55) * (1 - .62 * t)
+        t = y / H; L = (.98 if i % 2 else .74) * (1 - .66 * t)
         for q in (-1, 1):
-            for k in range(3): a = [q * .03, y + .05]; b = [q * r.uniform(.12, .5) * L, y - r.uniform(.25, .6)]; [p.leaf(np.array(a) + (np.array(b) - a) * u, r.normal(size=2), .06, .05, np.array([.17, .14, .06]) * r.uniform(.7, 1.3)) for u in np.linspace(.2, 1, 9)]
-            if r.random() < .18 + .4 * (1 - t) ** 2: continue
-            f = np.clip(1.25 - 1.5 * t + r.normal() * .2, 0, 1); p.leaf([q * .06, y], [q, .25 + r.normal() * .15], L * .92, L * .44, np.array([.048, .078, .020]) * (1 - f) + np.array([.20, .155, .030]) * f, np.array([.10, .11, .04]), .20, .62, r.uniform(.35, .8))
+            for k in range(3): a = [q * .03, y + .05]; b = [q * r.uniform(.12, .42) * L, y - r.uniform(.15, .38)]; [p.leaf(np.array(a) + (np.array(b) - a) * u, r.normal(size=2), .05, .04, np.array([.17, .14, .06]) * r.uniform(.7, 1.3)) for u in np.linspace(.2, 1, 9)]
+            if r.random() < .12 + .5 * (1 - t) ** 2: continue
+            f = np.clip(1.45 - 1.4 * t + r.normal() * .25, 0, 1); p.leaf([q * .06, y], [q, -.18 + r.normal() * .22], L * .95, L * .40, np.array([.052, .070, .019]) * (1 - f) + np.array([.20, .155, .030]) * f, np.array([.10, .11, .04]), .20, .62, r.uniform(.35, .8))
     return p.done()
 
 
@@ -165,7 +165,7 @@ def build(kind, level):
     if kind == 'thistle':
         for i in range(f(3, 2, 2)): strip(b, ring(i, 3, .22), i * 2.3, 'thistle', r.uniform(.70, 1.10), f(.42, .44, .48), (r.uniform(-.06, .06), r.uniform(.0, .22)), f(3, 2, 1), cross=level < 2)
     if kind == 'nettle':
-        for i in range(f(9, 7, 4)): strip(b, ring(i, 9, .40), i * G * 2, 'nettle', r.uniform(.55, 1.0), f(.20, .22, .30), (r.uniform(-.08, .08), r.uniform(.05, .40)), f(3, 2, 1), cross=level < 2)
+        for i in range(f(9, 7, 4)): strip(b, ring(i, 9, .40), i * G * 2, 'nettle', r.uniform(.42, 1.0), f(.21, .21, .20), (r.uniform(-.12, .12), r.uniform(.12, .75)), f(3, 2, 2), cross=level < 2)
     if kind == 'rush':
         for i in range(f(8, 6, 4)): a = -i * G; strip(b, ring(i, 8, .15), a, 'rush', r.uniform(.60, .95), f(.36, .38, .44), (r.uniform(.02, .16), r.uniform(.12, .62)), f(3, 2, 1), roll=r.uniform(-.5, .5))
     for i in range(len(b.C)): b.C[i][:, 3] = np.clip(b.P[i][:, 1] / .8, 0, 1) ** .8
