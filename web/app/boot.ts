@@ -1,6 +1,7 @@
 import {schooling} from '../../content/courses'
 import {defaultKeys,defaults} from '../controls'
 import {recall,rides} from '../disk'
+import {openCores} from '../riding-core'
 import {Run} from '../run'
 import {gameView} from '../scene'
 import {btn,el,filesLink} from '../ui'
@@ -23,9 +24,7 @@ async function init(){
   hang(app.disk.yard)
   settings()
   el('stage').textContent='Bringing the horses in…'
-  const res=await fetch('./ride.wasm')
-  if(!res.ok)throw Error('Missing ride.wasm')
-  app.wasm=await WebAssembly.compile(await res.arrayBuffer())
+  app.wasm=await openCores()
   app.view=await gameView(canvas)
   settings();quality();el('stage').textContent='Opening the arena…'
   app.idle=new Run(app.wasm,schooling,0,1).s.slice()

@@ -1,17 +1,22 @@
 import {courseAt,visit} from '../content/circuit'
 import {trails} from '../content/country'
-import {nations} from '../content/people'
-import {linked,singles} from '../content/field'
 import {Course,intro} from '../content/courses'
+import {linked,singles} from '../content/field'
+import {checkedMount,type Mount} from '../content/horse'
 import {lessons} from '../content/lessons'
-import {Result,Session,create,disciplines,programs} from './competition'
-import {Mark,test,scoreMark} from '../content/tests'
-import {Step,RideEvent,hash,supportedRevision} from './sim'
-import {reduceSheet,eventKey} from './judging'
+import {nations} from '../content/people'
+import {lastEnd,lastHappening} from '../content/ride-events'
+import {Mark,scoreMark,test} from '../content/tests'
 import {checkedOwned,checkedYard,highest,plainName,type Yard} from '../content/wardrobe'
-import {nations as flags} from './flags'
 import {checkedState,type Career} from './career'
-export type Ride={id:string,c:Course,horse:number,help:number,fatigue:number,start:number,version:number,hash:number,steps:Step[],events:RideEvent[],marks:Mark[],time:number,result:Result,ticks:number,follow:boolean,wide?:boolean,choreography?:number}
+import {Result,Session,create,disciplines,programs} from './competition'
+import {nations as flags} from './flags'
+import {eventKey,reduceSheet} from './judging'
+import {RideEvent,Step,hash,supportedRevision} from './sim'
+export type Ride={id:string,c:Course,horse:number,help:number,fatigue:number,start:number,version:number,hash:number,steps:Step[],events:RideEvent[],marks:Mark[],time:number,result:Result,ticks:number,follow:boolean,wide?:boolean,choreography?:number,mount?:Mount,ground?:Ground}
+// The day of the ride, for revisions that ask: how the ground is, by number of
+// the riding, and the seed of its chances.
+export type Ground={footing:number,seed:number}
 // `parked` holds the careers that are not being played.
 export type Disk={version:number,career?:Career,parked?:Career[],yard?:Yard,session?:Session,rides:Ride[],pacers?:Ride[],best:Record<string,number>}
 export const fresh=():Disk=>({version:2,rides:[],best:{}})
@@ -19,7 +24,7 @@ const known=[intro,...lessons,...singles,...linked,...disciplines.flatMap(d=>d.c
 const finite=(n:number,a=-1e7,b=1e7)=>Number.isFinite(n)&&n>=a&&n<=b
 const int=(n:number,a=0,b=1e7)=>Number.isInteger(n)&&finite(n,a,b)
 const text=(s:string,max=180)=>typeof s==='string'&&s.length<=max&&!/[<>&\0]/.test(s)
-const validResult=(r:Result)=>r&&int(r.status,1,7)&&finite(r.score,0)&&finite(r.time,0)
+const validResult=(r:Result)=>r&&int(r.status,1,lastEnd)&&finite(r.score,0)&&finite(r.time,0)
 function assert(valid:unknown,why:string):asserts valid {if(!valid)throw Error(why)}
 function validSession(q:Session){
  const p=programs.find(row=>row.id===q.id)
@@ -82,11 +87,14 @@ function validateRide(r:Ride){
  }
  assert(Array.isArray(r.events)&&r.events.length<=r.ticks*24&&Array.isArray(r.marks),'Missing decisions')
  for(const e of r.events){
-  assert(int(e.tick,1,r.ticks)&&int(e.index,-1,c.g.length)&&int(e.type,2,19)&&finite(e.value)&&int(e.limb,-1,3)&&int(e.plane,-1,1)&&
-   (!e.id||e.id===eventKey(e))&&(e.status===undefined||int(e.status,1,7))&&(e.elapsed===undefined||finite(e.elapsed,0)),'Inconsistent decision')
+  assert(int(e.tick,1,r.ticks)&&int(e.index,-1,c.g.length)&&int(e.type,2,lastHappening)&&finite(e.value)&&int(e.limb,-1,3)&&int(e.plane,-1,1)&&
+   (!e.id||e.id===eventKey(e))&&(e.status===undefined||int(e.status,1,lastEnd))&&(e.elapsed===undefined||finite(e.elapsed,0)),'Inconsistent decision')
   assert(e.workload===undefined||finite(e.workload,0,1),'Invalid workload')
+  assert((e.cause===undefined||finite(e.cause))&&(e.side===undefined||e.side===1||e.side===-1)&&(e.jump===undefined||e.jump&&['pace','line','balance','distance','scope'].every(k=>finite(e.jump![k as 'pace'],-1000,1000))),'Invalid detail')
   if(e.approach)assert(Array.isArray(e.approach)&&e.approach.length===7&&e.approach.every(x=>finite(x)),'Invalid approach')
  }
+ assert(r.mount===undefined||checkedMount(r.mount),'Invalid horse')
+ assert(r.ground===undefined||finite(r.ground.footing,0,100)&&int(r.ground.seed,0,0xffffffff),'Invalid ground')
  assert(r.choreography===undefined||int(r.choreography,1,2),'Unsupported movement sheet')
  const sheet=c.mode===1?test(c.id,r.choreography??1):[]
  assert(r.marks.length<=sheet.length,'Invalid marks')

@@ -163,3 +163,5 @@ npx --no-install tsx tests/ground-light.ts
 npx --no-install tsx tests/sky-probe.ts
 npx --no-install tsx tests/harrow.ts
 npx --no-install tsx tests/spray.ts
+npx --no-install tsx tests/old-rides.ts
+npx --no-install tsx tests/horse-record.ts

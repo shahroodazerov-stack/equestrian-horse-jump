@@ -8,6 +8,7 @@ import {Judge} from './dressage'
 import {Ride} from './vault'
 import {clip} from './mesh'
 import {eventKey,reduceSheet} from './judging'
+// `wasm` is the module of the ride's own revision, see coreOf in riding-core.ts.
 export type Snapshot={plant:Plant,travel:number,advance:number,state:Uint8Array,move:number,judge?:object,prepared:number,lean:[number,number,number],sight:Sight}
 export class Run{
  line?:[number,number][];sim:Sim;judge?:Judge;rec:Ride;j=0;snaps:Snapshot[]=[];cursor=0;active:Controls=empty();replaying=false;follow=false;attempt=0

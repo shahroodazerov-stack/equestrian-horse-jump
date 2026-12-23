@@ -2,6 +2,7 @@ import {film} from '../../clip'
 import {camAt,cuts} from '../../director'
 import {cycleCamera} from '../../grandstand'
 import {photoMode} from '../../photo'
+import {coreOf} from '../../riding-core'
 import {Run} from '../../run'
 import {saveFile,stamp} from '../../save-file'
 import {cameras} from '../../scene'
@@ -27,7 +28,7 @@ export function replay(r:Ride,tick=0,comparison?:Ride[]):Promise<void>{
  // A whole round is cut like a broadcast. A moment keeps the side view.
  app.directed=!tick&&!comparison&&!r.id.startsWith('demo')?cuts(r):undefined
  if(app.directed)app.cam=app.directed[0].cam
- app.run=new Run(r.version===4?app.previousCore!:app.wasm,app.course,app.horse,r.help,r.fatigue,r.start,r)
+ app.run=new Run(coreOf(r.version),app.course,app.horse,r.help,r.fatigue,r.start,r)
  quality();prepareRide(app.course,app.horse);app.view.reset();hudView(true);seek(tick);app.startWait=true
  return Promise.resolve()
 }

@@ -2,9 +2,10 @@ import {stops} from '../../../content/circuit'
 import {dressage,ring,schooling} from '../../../content/courses'
 import {linked} from '../../../content/field'
 import {practice} from '../../competition'
+import {coreOf,loadCore} from '../../riding-core'
 import {Run} from '../../run'
 import {cameras} from '../../scene'
-import {currentRevision,hash} from '../../sim'
+import {hash} from '../../sim'
 import {announce,btn,choice,el,panel,ui} from '../../ui'
 import {Ride} from '../../vault'
 import {on} from '../actions'
@@ -24,11 +25,7 @@ export function archive(){
  ui.querySelector('details')!.ontoggle=e=>{if(slowed!==(slowed=(e.target as HTMLDetailsElement).open))reveal(e)}
 }
 export async function watchArchive(r:Ride){
- if(r.version===4&&!app.previousCore){
-  try{
-   app.previousCore=await WebAssembly.compile(await (await fetch('./ride-v4.wasm')).arrayBuffer())
-  }catch{toast('The earlier replay module could not be loaded.');return}
- }
+ try{await loadCore(r.version)}catch{toast('The earlier replay module could not be loaded.');return}
  if(app.screen==='archive')replay(r)
 }
 const lessons=['Balanced','Deep','Late']
@@ -43,7 +40,7 @@ export function lessonToolbar(names=lessons){
 export function selectAttempt(i:number,tick:number){
  if(!app.lesson||!app.lesson[i]||app.screen!=='replay')return
  const clip=app.lesson[i]
- app.run=new Run(app.wasm,clip.c,clip.horse,clip.help,clip.fatigue,clip.start,clip)
+ app.run=new Run(coreOf(clip.version),clip.c,clip.horse,clip.help,clip.fatigue,clip.start,clip)
  actionStop()
  document.querySelectorAll('#lesson button').forEach((b,j)=>{
   b.classList.toggle('active',j===i)
@@ -94,8 +91,8 @@ on('salutestudy',()=>{
 on('extension',()=>{
  fetch('./extension.json').then(q=>q.json()).then(async d=>{
   if(app.screen!=='archive')return
-  if(d.hash!==hash(ring[0])||d.version!==currentRevision||d.ticks!==585)throw Error('Missing gallop replay')
-  const clips:Ride[]=[currentRevision,14].map(version=>({...d,id:'extension',version,c:ring[0],horse:1,help:0,
+  if(d.hash!==hash(ring[0])||d.version!==21||d.ticks!==585)throw Error('Missing gallop replay')
+  const clips:Ride[]=[21,14].map(version=>({...d,id:'extension',version,c:ring[0],horse:1,help:0,
    fatigue:0,start:0,follow:true,time:0,marks:[],result:{time:0,score:0,status:0}}))
   await replay(clips[0],425,clips)
   lessonToolbar(['Current','Earlier'])

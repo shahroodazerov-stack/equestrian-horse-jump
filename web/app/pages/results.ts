@@ -7,6 +7,7 @@ import {lessonTitle} from '../../coach'
 import {convert} from '../../competition'
 import {splitSheet} from '../../field'
 import {reduceSheet} from '../../judging'
+import {coreOf} from '../../riding-core'
 import {Run} from '../../run'
 import {field,judgeJump,placed,ranked,styleScore,twoRounds,type Line,type Mark} from '../../show'
 import {empty} from '../../sim'
@@ -102,7 +103,7 @@ const reelCams=[3,7,5]
 function rollReel(jumps:JumpMark[]){
  if(!jumps.length)return
  const order=[...jumps].sort((a,b)=>Number(b.grade===0)-Number(a.grade===0)||b.height-a.height).slice(0,3)
- app.reel={run:new Run(app.wasm,app.course,app.horse,app.lastResult.help,app.lastResult.fatigue,app.lastResult.start,app.lastResult),ticks:order.map(q=>q.tick),i:0,at:0}
+ app.reel={run:new Run(coreOf(app.lastResult.version),app.course,app.horse,app.lastResult.help,app.lastResult.fatigue,app.lastResult.start,app.lastResult),ticks:order.map(q=>q.tick),i:0,at:0}
  cueReel()
 }
 function cueReel(){

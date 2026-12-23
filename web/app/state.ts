@@ -21,7 +21,7 @@ export const motion=new PoseBuffer()
 export const canvas=el('arena') as HTMLCanvasElement
 export const assists=['Guided','Club','Expert']
 const qualities=['Auto','Performance','Balanced','Cinematic']
-export const endings=['Riding','Complete','Disobedience limit','Wrong fence or direction','Time limit','Unsafe contact','Retired','Withdrawn']
+export const endings=['Riding','Complete','Disobedience limit','Wrong fence or direction','Time limit','Unsafe contact','Retired','Withdrawn','Fall of the rider']
 // Where this round leaves the class. A clear first round of a Grand Prix
 // waits for the jump-off. Single rides keep the best place of each class and
 // pay nothing: money is earned in the career.
@@ -102,7 +102,6 @@ export type State={
  streak:number
  asked:number
  aidOn:(c: Course, s: Float32Array<ArrayBufferLike>, actions: number) => number
- previousCore:WebAssembly.Module|undefined
  lesson:Ride[]|undefined
  directed:Cut[]|undefined
  pausedSteps:number[]
@@ -194,7 +193,6 @@ export const app:State={
  streak:0,
  asked:-1,
  aidOn:carried(),
- previousCore:undefined,
  lesson:undefined,
  directed:undefined,
  pausedSteps:[],

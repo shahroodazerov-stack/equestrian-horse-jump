@@ -6,6 +6,7 @@ import {advance} from '../../competition'
 import {Ghost,keepBest,personal,splitSheet} from '../../field'
 import {saluteAt} from '../../grip'
 import {rumble} from '../../haptics'
+import {coreOf} from '../../riding-core'
 import {Run} from '../../run'
 import {judgeJump,toBeat,twoRounds} from '../../show'
 import {RideEvent,empty} from '../../sim'
@@ -25,6 +26,7 @@ import {classResult,results,rivals} from '../pages/results'
 import {onScreen} from '../screens'
 import {app,motion} from '../state'
 import {aids,caption,hudView,notify,rate} from './hud'
+import {tell} from './listen'
 import {groundEvent} from './replay'
 // A restart goes straight back to the start. The opening shot is for the
 // first look at a course.
@@ -41,8 +43,9 @@ export function begin(again=false){
  app.target=app.course.entry?career.target():app.course.circuit&&(!twoRounds(app.course)||app.grandPrix)?toBeat(rivals()):undefined
  hudView()
  const best=app.rehearsal&&app.withGhost?personal(app.disk,app.course):undefined
- app.ghost=best?new Ghost(app.wasm,best):undefined;app.ghostPose=undefined
+ app.ghost=best?new Ghost(coreOf(best.version),best):undefined;app.ghostPose=undefined
  if(app.ghost)app.view.prepareGhost()
+ tell.begin(app.run,app.course)
  if(app.course.mode===1)notify('Enter at A in trot',3.4)
  again=again||from==='riding'||from==='pause'
  // In a landscape the seats of that shot can stand behind a dune.
@@ -82,6 +85,7 @@ function countIn(ms:number){
 function record(e:RideEvent){
  const s=app.run.s
  groundEvent(e)
+ tell.event(e,app.run)
  if(e.type===6||e.type===5||e.type===14)app.view.jolt(e.type===5?.35:e.type===6?.8:1)
  if(!app.run.replaying){
   if(e.type===1&&s[6]>=3&&e.limb%2){rumble(input.index,(e.limb===3)===(s[8]>0)?'lead':'hoof',app.cfg.rumble);if((e.limb===3)===(s[8]>0))pulse()}
@@ -118,6 +122,7 @@ function pulse(){
 const earn=(id:Award)=>{if(award(id))app.earned.push(id)}
 export function endRide(retired=false){
  app.lastResult=app.run.finish(retired?6:0)
+ tell.end(app.lastResult,app.run)
  const r=app.lastResult.result
  if(app.lastResult.steps.length){
   app.disk.rides.unshift(app.lastResult);app.disk.rides.length=Math.min(8,app.disk.rides.length)

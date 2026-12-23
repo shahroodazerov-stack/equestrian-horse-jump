@@ -10,6 +10,7 @@ import {results} from './pages/results'
 import {calibrate} from './pages/settings'
 import {closeBarn} from './pages/stable'
 import {cancelPreview,discardDraw,finishPresentation} from './preview'
+import {tell} from './ride/listen'
 import {saveClip,seek} from './ride/replay'
 import {stopPulse} from './ride/ride'
 import {screenOf} from './screens'
@@ -24,6 +25,7 @@ export function page(name:string,back='home'){
  if(app.screen==='riding'&&['results','bow'].includes(name))app.audio.endRide()
  if(app.calibrating||name==='riding'||name==='replay'||app.screen==='replay'||app.screen==='salute'||app.screen==='results'||(app.screen==='riding'&&!['results','bow'].includes(name)))app.audio.clear()
  app.calibrating=0
+ if(['riding','replay'].includes(app.screen)&&!['pause','riding'].includes(name))tell.leave()
  app.reel=undefined;if(app.view)app.view.optics.side=0
  app.opening=false;app.openUntil=0;app.directed=undefined
  finishPresentation();app.screen=name;app.backPage=back;input.clear();input.capture='';app.noticeUntil=0;app.modeHint='';canvas.style.cursor='';document.querySelector('.notice')?.remove()}
