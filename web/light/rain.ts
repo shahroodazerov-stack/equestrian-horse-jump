@@ -13,7 +13,7 @@ import * as T from 'three'
 import type {Course} from '../../content/courses'
 import {rand} from '../mesh'
 import {landing} from './landing'
-import {blown,conditionsOf,everFalls,weather,weatherAt} from './conditions'
+import {blown,conditionsOf,everFalls,turnedAt,weather,weatherAt} from './conditions'
 
 export type Lens={focus:number,strength:number,widest:number,calm:boolean}
 export type Fall={
@@ -108,21 +108,21 @@ export function rainfall(sc:T.Scene,c:Course,low:boolean,key:T.DirectionalLight)
  const g=new T.InstancedBufferGeometry()
  g.setAttribute('position',new T.Float32BufferAttribute([-1,0,0,1,0,0,-1,1,0,1,1,0],3));g.setIndex([0,1,2,1,3,2])
  g.setAttribute('luck',new T.InstancedBufferAttribute(luck,4));g.setAttribute('kind',new T.InstancedBufferAttribute(kind,2));g.instanceCount=n
- const u={blow:{value:new T.Vector4()},wind:{value:new T.Vector3()},pace:{value:new T.Vector3()},lens:{value:new T.Vector3(5,0,16)},frame:{value:new T.Vector2(1,1)},base:{value:0},calm:{value:0},taste:{value:new T.Vector3(...taste)},
+ const u={blow:{value:new T.Vector4()},wind:{value:new T.Vector3()},pace:{value:new T.Vector3()},lens:{value:new T.Vector3(5,0,16)},frame:{value:new T.Vector2(1,1)},base:{value:0},steam:{value:0},calm:{value:0},taste:{value:new T.Vector3(...taste)},
   depthMap:{value:null as T.Texture|null},clipZ:{value:new T.Vector4()},air:{value:new T.Color()},lamp:{value:new T.Color()}}
  const m=new T.ShaderMaterial({name:'Rain in the air',uniforms:u,vertexShader:streak,fragmentShader:drop,transparent:true,depthTest:false,depthWrite:false,side:T.DoubleSide,
   // The alpha of the picture says where the pair is. Rain leaves it alone.
   blending:T.CustomBlending,blendSrc:T.SrcAlphaFactor,blendDst:T.OneMinusSrcAlphaFactor,blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor})
  const o=new T.Mesh(g,m);o.frustumCulled=false;o.name='Rain in the air'
  const world=new T.Scene();world.add(o)
- const splashes=low?undefined:landing(w.seed,u,c.mode===2?[2.7,-1.4]:[2.6,-.12])
+ const splashes=low?undefined:landing(w.seed,u,c.mode===2?[2.7,-1.4]:[2.6,-.12],c.mode===2?[]:c.g)
  if(splashes)world.add(splashes.mesh)
  const now=weather(),fog=sc.fog as T.FogExp2|null
  let drawn=false
  const fall:Fall={
   taste:u.taste.value,glass:new T.Vector4(),
   // The first picture stands behind the loading screen and draws it in any case, so that a shower to come has its shader.
-  falling:()=>!drawn||now.rain>.004,
+  falling:()=>!drawn||now.rain>.004||u.steam.value>.01,
   draw(renderer,eye,to,depth,lens){
    const e=eye.projectionMatrix.elements
    drawn=true
@@ -147,6 +147,9 @@ export function rainfall(sc:T.Scene,c:Course,low:boolean,key:T.DirectionalLight)
   const v=cam===9?0:s[4]
   u.pace.value.set(v*Math.sin(s[3]),0,-v*Math.cos(s[3]))
   u.base.value=s[33]
+  // The sun comes back on wet ground.
+  const k=w.change
+  u.steam.value=k&&k.rain<w.rain&&k.cloud<.75?turnedAt(w,t)*Math.max(0,1-now.rain*3)*Math.min(1,now.wet*1.4)*Math.exp(-Math.max(0,t-k.to)/90):0
   splashes?.pair.set(s[1],s[33]+s[17],-s[2],s[3])
   u.air.value.copy(fog?.color??sc.userData.white??new T.Color(.5,.5,.5))
   u.lamp.value.copy(key.color).multiplyScalar(key.intensity*.05)

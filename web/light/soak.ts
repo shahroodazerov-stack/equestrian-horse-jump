@@ -95,7 +95,7 @@ export function puddleAt(x:number,z:number,wet:number,kind:'sand'|'turf'){
 
 const pars=(low:boolean,rich:boolean,rooms:boolean)=>`
  uniform vec4 soakNow;
- float soakDamp=0.,soakFilm=0.,soakPool=0.;
+ float soakDamp=0.,soakFilm=0.,soakPool=0.,soakGlint=0.;
  float soakHash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
  float soakNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
   return mix(mix(soakHash(i),soakHash(i+vec2(1.,0.)),f.x),mix(soakHash(i+vec2(0.,1.)),soakHash(i+1.),f.x),f.y);}
@@ -152,7 +152,7 @@ function surface(k:Row,source:string,ground:boolean,kind:Kind,low:boolean,rooms:
   float limb=smoothstep(1.0,.84,r.y),order=.70*clamp((1.60-r.y)/.62,0.,1.)-.22*max(0.,soakUp.y)+.45*late*(1.-limb)+.20*limb*smoothstep(.185,.10,abs(r.z));
   float here=smoothstep(-.14,.22,level*1.14-order-.34*(ragged-.5))*smoothstep(0.,.30,level);`:`
   float here=clamp((level-late*.8)/max(.08,1.-late),0.,1.);`}
-  soakDamp=smoothstep(0.,${n(k.fill)},here);soakFilm=${n(k.film)}*smoothstep(.25,.85,here)${hair?'*(1.-.72*smoothstep(.10,.85,soakUp.y))':''};
+  soakDamp=smoothstep(0.,${n(k.fill)},here);soakFilm=${n(k.film)}*smoothstep(.25,.85,here)${hair?'*(1.-.62*smoothstep(.10,.85,soakUp.y))':''};
   ${k.run&&rest==='soakAt'?`// Water gathers on an upright surface and runs down in streaks.
   float steep=1.-smoothstep(.35,.75,abs(soakUp.y));
   if(steep>0.){vec2 along=vec2(-soakUp.z,soakUp.x)/max(length(soakUp.xz),.01);float across_=dot(soakAt.xz,along);
@@ -170,7 +170,7 @@ function surface(k:Row,source:string,ground:boolean,kind:Kind,low:boolean,rooms:
    normal=normalize(normal+lock*.26*soakFilm*(1.-.5*far)*normalize(cross(normal,mat3(viewMatrix)[1].xyz)+1e-5));
    diffuseColor.rgb*=1.+.34*lock*soakDamp;soakFilm*=clamp(.10+.85*ragged+1.1*lock,.04,1.);
    // Here and there water stands on the hair, and only there it shines hard.
-   float stood=smoothstep(.66,.80,soakNoise(vec2(r.x*47.+21.*r.z,r.y*15.)))*smoothstep(-.02,.22,lock)*soakDamp*(1.-.7*far);soakFilm=max(soakFilm,.62*stood);}hideDye=diffuseColor.rgb;`:''}
+   float stood=smoothstep(.66,.80,soakNoise(vec2(r.x*47.+21.*r.z,r.y*15.)))*smoothstep(-.02,.22,lock)*soakDamp*(1.-.7*far);soakFilm=max(soakFilm,.95*stood);soakGlint=stood;}hideDye=diffuseColor.rgb;`:''}
   ${ground?`
   // Standing water: level, clear at the edge and clouded by what it lies on.
   if(soakPool>0.){
@@ -186,7 +186,7 @@ function surface(k:Row,source:string,ground:boolean,kind:Kind,low:boolean,rooms:
   // Water fills the grain and lies smoother than what it covers.
   normal=normalize(mix(normal,${flat?'nonPerturbedNormal':'normal'},soakFilm*${kind==='turf'?'.15':'.50'}*(1.-soakPool)));
   float gloss=mix(${n(k.gloss)}+.16*smoothstep(.004,.05,px)*(1.-soakPool),.05+.10*soakNow.y*smoothstep(.01,.06,px),soakPool);
-  `:`float gloss=${n(k.gloss)};`}
+  `:`float gloss=mix(${n(k.gloss)},.13,soakGlint);`}
   ${standard?`#ifndef USE_CLEARCOAT
    roughnessFactor=mix(roughnessFactor,min(roughnessFactor,gloss),soakFilm);
   #endif`:'soakGloss=gloss;'}
@@ -205,7 +205,7 @@ const film=(k:Row,hair:boolean)=>`
   #ifdef USE_SHEEN
    material.sheenColor*=1.-.85*soakDamp;
   #endif
-  ${hair?'material.specularColor*=1.+1.1*soakFilm;returnWeight*=1.-.62*soakFilm;':''}
+  ${hair?'material.specularColor*=1.+1.1*soakFilm+3.*soakGlint;returnWeight*=1.-.62*soakFilm;':''}
  }`
 // Lambert materials have no reflection of their own. The sky comes from the light
 // probe, the sun from the light that already reached the surface, shadow included.

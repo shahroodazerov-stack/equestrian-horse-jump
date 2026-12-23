@@ -45,7 +45,7 @@ export function moodFor(c:Course):Mood|undefined{
  // Wet ground is dark, and the camera leaves it dark: it would open and make dry
  // sand of it again. Rain takes the colour out of what lies behind it.
  if(mood&&(rain||wet)){
-  mood.open*=1-.20*wet-.12*rain;mood.colour*=1-.16*rain
+  mood.open*=1-.14*wet-.10*rain;mood.colour*=1-.16*rain
   mood.balance=mood.balance.map((v,i)=>v+([.985,1,1.02][i]-v)*.8*rain) as Mood['balance']
  }
  return mood
