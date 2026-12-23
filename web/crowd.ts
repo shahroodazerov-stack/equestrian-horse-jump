@@ -39,11 +39,23 @@ const shapes={
  seated:{cell:[146/4096,204/4096],metres:[146/134,204/134],foot:.025,push:.24},
  standing:{cell:[128/2048,256/4096],metres:[128/131,256/131],foot:.02,push:.05}
 }
-export type Live={competitor:{value:T.Vector4},applause:{value:number},fall:{value:T.Vector4}}
+export type Live={competitor:{value:T.Vector4},applause:{value:number},fall:{value:T.Vector4},joy:{value:T.Vector4}}
 const common=`
  attribute vec4 place;attribute vec4 trait;attribute vec3 cloth;
- uniform vec4 competitor;uniform float applause;uniform vec4 fall;
+ uniform vec4 competitor;uniform float applause;uniform vec4 fall,joy;
  varying vec4 frame;varying vec3 wash;varying vec3 across,ahead;varying float swap;
+ // Hands go up for a fence jumped clear, soonest and most of all beside it.
+ float delight(vec3 at,float phase){
+  float d=distance(joy.xy,vec2(at.x,-at.z)),t=joy.z-.10-d*.006-.45*fract(phase*3.7);
+  return step(fract(phase*7.13),.92*exp(-d*d/2600.)+.10)*step(0.,t)*step(t,1.25+1.1*fract(phase*5.3));
+ }
+ // After a clear round the stands leap up, and a wave runs once round the ring.
+ float leap(vec3 at,float phase){
+  float t=applause-.35-.7*fract(phase*1.9);if(joy.w<.5||t<=0.)return 0.;
+  float hop=step(fract(phase*4.7),.55)*abs(sin(t*(7.+2.*fract(phase*2.3))))*.17*(1.-smoothstep(2.2,4.4,t));
+  float turn=fract(atan(at.z,at.x)/6.2831853+.25),lap=(applause-3.4)/4.2;float w=(lap-turn)*9.;
+  return hop+.30*step(0.,w)*step(w,1.)*sin(3.14159*clamp(w,0.,1.));
+ }
  float reaction(float age,float metres,float phase){
   float t=age-.124-metres*.0073-.154*(.5+.5*sin(phase*4.));
   if(t<=0.||t>=1.76)return 0.;
@@ -84,12 +96,13 @@ function cards(kind:'seated'|'standing',list:Person[],live:Live,low:boolean){
    float who=trait.x,first=who<35.5?who*15.:540.+(who-36.)*5.;
    // Two pictures of a clap alternate while the round is being applauded.
    float keen=step(fract(trait.y*3.17),.86)*smoothstep(0.,.5,applause-.2-1.1*fract(trait.y*1.7))*(1.-smoothstep(5.,9.,applause-3.*fract(trait.y)));
-   if(keen>.5&&who<35.5)first+=5.+5.*step(.5,fract(applause*(3.1+1.2*fract(trait.y*2.3))+trait.y));
+   keen=max(keen,delight(place.xyz,trait.y));
+   if(keen>.5&&who<35.5)first+=5.+5.*step(.5,fract(competitor.y*(3.1+1.2*fract(trait.y*2.3))+trait.y));
    vec2 cells=vec2(28.,20.);`:`
    float turn=mod(a/.785398+8.,8.);float i0=floor(turn),i1=mod(i0+1.,8.),w=turn-i0;
    float first=trait.x*8.;vec2 cells=vec2(16.,16.);`
  m.onBeforeCompile=shader=>{
-  Object.assign(shader.uniforms,{competitor:live.competitor,applause:live.applause,fall:live.fall,people:{value:sheet.colour},relief:{value:sheet.relief}})
+  Object.assign(shader.uniforms,{competitor:live.competitor,applause:live.applause,fall:live.fall,joy:live.joy,people:{value:sheet.colour},relief:{value:sheet.relief}})
   shader.vertexShader='attribute float shade;varying float lit;varying vec4 cellAt;'+common+'\n'+shader.vertexShader
    .replace('#include <beginnormal_vertex>',`
     vec3 facing=vec3(sin(place.w),0.,cos(place.w)),right=vec3(-facing.z,0.,facing.x);
@@ -110,9 +123,10 @@ function cards(kind:'seated'|'standing',list:Person[],live:Live,low:boolean){
     vec2 card=vec2(position.x,position.y);
     float lean=reaction(fall.z,distance(fall.xy,vec2(place.x,-place.z)),trait.y)*fall.w;
     float breath=sin(competitor.y*(1.1+.5*fract(trait.y*2.))+trait.y*7.);
+    float up_=leap(place.xyz,trait.y);
     float upper=smoothstep(${seated?'.42,1.':'.50,1.'},card.y);
     vec3 transformed=place.xyz+eye*${shape.push.toFixed(3)}+across*(card.x*${shape.metres[0].toFixed(4)}*trait.z+upper*.006*breath)
-     +vec3(0.,(card.y*${shape.metres[1].toFixed(4)}-${shape.foot})*trait.z+upper*.004*breath,0.)+facing*(upper*.15*lean)-vec3(0.,upper*.035*lean,0.);
+     +vec3(0.,(card.y*${shape.metres[1].toFixed(4)}-${shape.foot})*trait.z+upper*.004*breath+up_,0.)+facing*(upper*.15*lean)-vec3(0.,upper*.035*lean,0.);
     frame=vec4(cellAt.xy+vec2(uv.x,1.-uv.y)*cell,cellAt.zw+vec2(uv.x,1.-uv.y)*cell);`)
   shader.fragmentShader='uniform sampler2D people,relief;varying float lit;varying vec4 frame;varying vec3 wash;varying vec3 across,ahead;varying float swap;vec3 form;\n'+shader.fragmentShader
    .replace('#include <map_fragment>',`
@@ -158,17 +172,31 @@ function shadows(list:Person[],sun:T.Vector3,strength:number){
  const mesh=new T.Mesh(g,m);mesh.name='Public shadows';mesh.frustumCulled=false;mesh.renderOrder=1
  return mesh
 }
+// What there is to cheer for: the last fence jumped clear and how long ago,
+// and whether everything is still standing. Reads the ride, never feeds back.
+export function applaud(course:Course){
+ let next=-1,at=-Infinity,fence=-1
+ return (s:Float32Array)=>{
+  const clear=!Array.from(s.subarray(64,64+course.g.length)).some(Boolean)
+  if(s[0]<at){fence=-1;at=-Infinity}
+  if(s[24]!==next){if(s[24]===next+1&&next>=0&&!s[64+next]){fence=next;at=s[0]}next=s[24]}
+  if(fence>=0&&s[64+fence])fence=-1
+  return {fence,age:(s[0]-at)/120,clear}
+ }
+}
 export function crowd(sc:T.Scene,people:Person[],course:Course|undefined,low:boolean,sun?:T.Vector3,strength=.62){
  // Light bounced off the floodlit ring reaches faces the masts miss.
  if(course?.night)for(const p of people)p.shade*=1.5
- const live:Live={competitor:{value:new T.Vector4()},applause:{value:0},fall:{value:new T.Vector4(0,0,-1,0)}}
+ const live:Live={competitor:{value:new T.Vector4()},applause:{value:0},fall:{value:new T.Vector4(0,0,-1,0)},joy:{value:new T.Vector4(0,0,-1,0)}}
  const seated=people.filter(p=>!p.stand),standing=people.filter(p=>p.stand)
  if(seated.length)sc.add(cards('seated',seated,live,low))
  if(standing.length){
   sc.add(cards('standing',standing,live,low))
   if(sun&&sun.y>.04&&strength>0)sc.add(shadows(standing.filter(p=>p.shade>.7),sun,strength))
  }
+ const watch=course&&course.mode!==1?applaud(course):undefined
  return (s:Float32Array,touchdown=Infinity)=>{
+  if(watch){const {fence,age,clear}=watch(s);if(fence<0)live.joy.value.set(0,0,-1,clear?1:0);else live.joy.value.set(course!.g[fence].p[0],course!.g[fence].p[1],age,clear?1:0)}
   live.competitor.value.set(s[1],s[0]/120,-s[2],0)
   if(!course)return
   live.applause.value=(course.mode===0||course.mode===3)&&s[19]<0&&s[24]===course.g.length-1&&Number.isFinite(touchdown)?touchdown:0

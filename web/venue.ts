@@ -42,6 +42,7 @@ import {pot,sown,flora} from './flora'
 import {timePost} from './line-post'
 import {aqueductPanel,coping} from './aqueduct'
 import {attend,cast,crowd,roster} from './crowd'
+import {answers} from './answer'
 import {colour as meanderColour} from './meander'
 import {sandSpray} from './spray'
 import {fieldLight} from './stadium-light'
@@ -598,8 +599,8 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:boolean,cr
  if(!relay)box(score,navy,0,9,0,17,.28,1.78)
  if(!high)for(let side of [-1,1])box(score,metal,side*6.29,2,0,.45,5,.45)
  if(relay)return {indirect,seating,weather,board:results(score,c),relay}
- const {mat:board,draw:drawBoard}=ledWall(c)
- plane(score,board,16.45,5.61,0,6,.325)
+ const {mat:board,draw:drawBoard,tune}=ledWall(c)
+ tune(plane(score,board,16.45,5.61,0,6,.325))
  const displays=sc.getObjectByName('Ringside rooms')?.userData.displays
  if(displays)monitors(sc,displays,c,performanceMode,board)
  return {indirect,seating,weather,board:drawBoard,relay}
@@ -941,6 +942,8 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false,cinematic=false)
  sc.add(flung.mesh)
  // Every contact marks the ground and throws some of it up.
  const footing=print&&{stepAt(m:Impression){print.stepAt(m);flung.strike(m)},clear(){print.clear();flung.clear()}}
+ const lenses=roster.filter(p=>p.stand&&cast.lens.includes(p.who??-1)),seats=roster.filter(p=>!p.stand)
+ const reply=answers(sc,c,{press:lenses.map(p=>({x:p.x,y:p.y+1.52,z:p.z})),crowd:seats.filter((_,i)=>i%Math.max(1,Math.round(seats.length/260))===0).map(p=>({x:p.x,y:p.y+.95,z:p.z})),night:c.night,low:performanceMode,open:!c.night&&!['hall','glass'].includes(stops[c.circuit?.site??0].scene),light:(sc.userData.white as number|undefined)??1})
  const people=crowd(sc,roster.splice(0),c,performanceMode,c.night||light.soft?undefined:light.sun)
  let level=0,peopleFrame=-Infinity,treeFrame=-Infinity
  function load(pressure:number){
@@ -983,7 +986,7 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false,cinematic=false)
  },update:(s:Float32Array,cam=0,touchdown=Infinity,shoes?:number[],rails?:Rails)=>{
   beds.step(s[0]);turfLayer?.update(s)
   enter(s);updateGround(s);waves?.update(s[0])
-  people(s,touchdown)
+  people(s,touchdown);reply(s,touchdown)
   if(!level||s[0]<peopleFrame||s[0]-peopleFrame>=6){
    arena?.seating(s);arena?.weather?.(s[0]);peopleFrame=s[0]
   }

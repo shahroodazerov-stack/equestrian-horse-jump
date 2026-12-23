@@ -40,6 +40,9 @@ export function pot(p:T.Group,x:number,z:number,k:number){
  sow(p,'pot',at,x*7+k*2.1,1,potted[k%potted.length]);((p.userData.planters??=[]) as T.Vector3[]).push(at)
 }
 
+// The air a horse drags along and the thump of a landing, for all plants near by.
+// A landing holds its place, age in seconds and weight; a pass the place and speed.
+export const stirred={landed:{value:new T.Vector4(0,0,-1,0)},passing:{value:new T.Vector4()}}
 const sway=`
  {
   #ifdef USE_INSTANCING
@@ -49,6 +52,8 @@ const sway=`
   #endif
   float loose=color.a*color.a*.05*air.y,wave=air.x*2.1+dot(stand[3].xz,vec2(.29,.47))+dot(position.xz,vec2(1.7,2.3));
   vec3 push_=vec3(cos(air.z),0.,sin(air.z))*loose*(.6+.4*sin(wave))+vec3(sin(wave*2.7),.35*sin(wave*3.3),cos(wave*2.3))*loose*.16;
+  {vec2 r_=stand[3].xz+(mat3(stand)*position).xz-passing.xy;float k_=color.a*color.a*exp(-dot(r_,r_)/6.5);push_+=vec3(passing.z,0.,passing.w)*k_*(.013+.007*sin(wave*7.));
+   vec2 g_=stand[3].xz+(mat3(stand)*position).xz-landed.xy;float d_=length(g_);if(landed.z>=0.)push_+=vec3(g_.x,.35*d_,g_.y)/max(d_,.3)*color.a*color.a*landed.w*.11*exp(-d_*d_/16.-landed.z*2.5)*sin(landed.z*21.-d_*1.7);}
   transformed+=(transpose(mat3(stand))*push_)/dot(stand[0].xyz,stand[0].xyz);
  }`
 const lit=`
@@ -67,8 +72,8 @@ const lit=`
 function leafage(map:T.Texture,air:T.IUniform,season=false){
  const mat=new T.MeshStandardMaterial({map,side:T.DoubleSide,roughness:.72,vertexColors:true})
  mat.onBeforeCompile=s=>{
-  s.uniforms.air=air
-  s.vertexShader='#ifdef SEASON\nattribute vec3 season;\n#else\nattribute vec3 dyeMain,dyeOther;\n#endif\nuniform vec3 air;varying vec4 leafy;varying vec3 petal;\n'+s.vertexShader
+  Object.assign(s.uniforms,{air,...stirred})
+  s.vertexShader='#ifdef SEASON\nattribute vec3 season;\n#else\nattribute vec3 dyeMain,dyeOther;\n#endif\nuniform vec3 air;uniform vec4 landed,passing;varying vec4 leafy;varying vec3 petal;\n'+s.vertexShader
    .replace('#include <color_vertex>',`leafy=color;
     #ifdef SEASON
     petal=season;

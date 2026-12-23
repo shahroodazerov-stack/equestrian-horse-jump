@@ -758,6 +758,8 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
    if(!shot.overlay){
     let source=image
     for(const t of chain){down.uniforms.src.value=source.texture;texel(down,source);run(down,t);source=t}
+    // The big screens in the venue carry the same pictures, one frame later.
+    world.userData.feed=chain[0].texture
     for(let i=chain.length-2;i>=0;i--){
      up.uniforms.src.value=chain[i].texture;up.uniforms.wide.value=source.texture;texel(up,source)
      up.uniforms.share.value=.62
