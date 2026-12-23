@@ -5,6 +5,8 @@
 body.barn #barn{display:block}
 body.barn canvas#arena{opacity:0;transition:none!important}
 body.barn.barn-alive canvas#arena{opacity:1;transition:opacity 1.1s ease-in-out,transform .2s cubic-bezier(.2,.75,.3,1)!important}
+/* Beside a broad flap his whole head stays in what is left of the picture. */
+@media (min-width:761px) and (min-aspect-ratio:10/11){body.barn:has(#ui:not([data-page=guide],[data-page=design])>.over.wide) :is(canvas#arena,#barn){transform:translateX(calc(.45*(min(56rem,88vw) - var(--flap))))}}
 /* On the sign of the load: one true sentence above what is being done. */
 #load p{margin:auto 0 1.1rem;max-width:21rem;font:480 1.32rem/1.36 var(--serif);letter-spacing:-.008em;color:var(--white);text-wrap:pretty}
 @media (max-aspect-ratio:11/10),(max-height:430px){#load p{display:none}}
