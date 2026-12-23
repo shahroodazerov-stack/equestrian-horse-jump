@@ -31,7 +31,10 @@ const regions:Record<string,Record<Species,string[]>>={
 }
 Object.assign(regions,{
  villa:{palm:[],olive:['stone0','leaf1','stone1','leaf2'],pine:['stone1','stone0'],cypress:['cypress0','cypress1'],scrub:['bush0','bush1']},
- foothills:{palm:[],olive:['birch0','fir0','leaf1','birch0'],pine:['fir0','fir1','pine0'],cypress:['fir1'],scrub:['bush0','small0']}
+ foothills:{palm:[],olive:['birch0','fir0','birch0!','leaf1','birch0','birch0!'],pine:['fir0','fir1','pine0'],cypress:['fir1'],scrub:['bush0','small0','bush0']},
+ // Old parks: beeches, oaks and maples among the limes, in summer leaf.
+ avenue:{palm:[],olive:['leaf1','beech0+','leaf0','oak0+','leaf2','maple0+','leaf1','beech1+','small0'],pine:['leaf2','beech1+','pine0'],cypress:['fir1'],scrub:['bush0','bush2','small0','bush0']},
+ september:{palm:[],olive:['leaf1','maple0+','leaf0','oak0+','leaf2','beech1+','leaf1','maple0','leaf0'],pine:['leaf2','pine0'],cypress:['fir1'],scrub:['bush0','bush2','small0']}
 })
 for(const r of [south,parkland,alps,...Object.values(regions)])r.palm=['tropics','gums'].some(k=>regions[k]===r)?palm:['palm2','palm1']
 function palette(site:number|string,field:boolean){
@@ -40,11 +43,15 @@ function palette(site:number|string,field:boolean){
  const scene=stops[site].scene
  return scene==='alpine'?alps:['athens','villa','harbour','crescent'].includes(scene)?south:parkland
 }
+// A plus stands for the summer dress of a tree pictured in autumn, a bang for
+// the first gold on one pictured in summer.
+const plain=(n:string)=>n.replace(/[+!]$/,'')
+export const borrowed=(site:string)=>[...new Set(Object.values(regions[site]??parkland).flat().filter(n=>n.endsWith('+')||n==='maple0').map(plain))]
 // Large crowns never come from a small, ancient olive.
 function specimen(p:Plant,i:number,site:number|string,field:boolean){
  const set=palette(site,field)[p.kind],k=Math.floor(Math.abs(Math.sin(p.x*12.9898+p.z*78.233)*43758.5453)%1*set.length)
  if(p.kind==='olive'&&p.h>7.5&&set===south.olive)return ['leaf1','leaf2','leaf0'][i%3]
- return set[k]
+ return book&&!ready.has(plain(set[k]))?set[0]:set[k]
 }
 let pending:Promise<void>|undefined
 // Seasonal and tropical trees come with the landscape that needs them.
@@ -97,7 +104,7 @@ const placing=(roof:boolean,depth:boolean)=>`
 `
 export type Look={tint?:(p:Plant)=>T.Color,name:string}
 // Garden shrubs were scanned in a wet spring. Bring them to high summer.
-const season:Record<string,[number,number,number]>={bush0:[.70,.56,.74],bush1:[.74,.76,.72],banana0:[.66,.74,.62],banana1:[.62,.72,.60],treefern0:[.80,.84,.72]}
+const season:Record<string,[number,number,number]>={bush0:[.70,.56,.74],bush1:[.74,.76,.72],banana0:[.66,.74,.62],banana1:[.62,.72,.60],treefern0:[.80,.84,.72],'beech0+':[.23,.52,.85],'beech1+':[.36,.80,1],'oak0+':[.29,.53,.80],'maple0+':[.29,1.05,1.2],'birch0!':[2.5,1.5,.42]}
 // Plants that never grow into trees, in metres.
 const tallest:Record<string,number>={banana0:5.6,banana1:6.4,treefern0:5.2,flower0:2.6,flower1:2.8,flower2:2.2}
 type Stand={name:string,place:T.InstancedBufferAttribute,shape:T.InstancedBufferAttribute,dye:T.InstancedBufferAttribute,geometries:T.InstancedBufferGeometry[],meshes:T.Mesh[],e:Entry}
@@ -133,7 +140,7 @@ export function travelling(sc:T.Scene,capacity:number,look:Look){
 function plant(sc:T.Scene,counts:Map<string,number>,look:Look,shade:boolean){
  const breeze={value:0},group=new T.Group(),stands=new Map<string,Stand>();group.name=look.name;sc.add(group)
  for(const [name,n] of counts){
-  const e=book?.[name],maps=ready.get(name)
+  const e=book?.[plain(name)],maps=ready.get(plain(name))
   if(!e||!maps)continue
   const [wood,sunlit]=maps
   const place=new T.InstancedBufferAttribute(new Float32Array(4*n),4),shape=new T.InstancedBufferAttribute(new Float32Array(4*n),4),dye=new T.InstancedBufferAttribute(new Float32Array(3*n),3)
@@ -185,7 +192,7 @@ function plant(sc:T.Scene,counts:Map<string,number>,look:Look,shade:boolean){
      .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=min(1.,lit1.z*1.15+.03);')
    }
    Object.assign(mat,{defines:{THROUGH:/^(stone|fir|pine|cypress)/.test(name)?'.32':/^(blossom|maple|beech|oak)/.test(name)?'1.25':'.85',UMBRELLA:Number(name.startsWith('stone'))}})
-   mat.customProgramCacheKey=()=>'crown'+roof+/^(cypress|bush|stone)/.test(name)
+   mat.customProgramCacheKey=()=>'crown'+roof+/^(cypress|bush|stone)/.test(name)+(e.metres[0]>7)
    const m=new T.Mesh(g,mat);m.name=look.name+' · '+name+(roof?' from above':'');m.frustumCulled=false;m.userData.trees=n;m.userData.species=name;s.meshes.push(m)
    if(!roof&&shade){
     m.castShadow=true

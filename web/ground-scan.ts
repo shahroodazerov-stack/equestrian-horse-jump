@@ -61,7 +61,7 @@ export function photographGround(mat:T.MeshStandardMaterial|T.MeshLambertMateria
    varying vec2 groundAt;varying float groundLift;
    uniform sampler2D groundColour,groundRelief,ridden${g.history?',history':''};
    uniform vec3 groundTint;uniform sampler2D soil,soilRelief;uniform float pasture;uniform vec4 mower;uniform float nap;uniform vec2 harrowAxis;
-   vec2 groundSlope;float groundCavity;
+   vec2 groundSlope;float groundCavity,sheen_=0.;
    vec2 turn(vec2 p,vec2 r){return vec2(p.x*r.x+p.y*r.y,p.y*r.x-p.x*r.y);}
    vec2 back(vec2 p,vec2 r){return vec2(p.x*r.x-p.y*r.y,p.y*r.x+p.x*r.y);}
    float groundNoise(vec2 p){
@@ -102,6 +102,16 @@ export function photographGround(mat:T.MeshStandardMaterial|T.MeshLambertMateria
    // line, and only faintly in the prints themselves, which light and shade draw.
    diffuseColor.rgb*=mix(vec3(1.),vec3(.90,.875,.85),worn*(.45+.75*groundNoise(q*1.7+5.)));
    diffuseColor.rgb*=mix(vec3(.84,.81,.78),vec3(1.03),smoothstep(.40,.96,groundCavity));
+   // The water cart leaves the ring damp in lanes and hollows, and the wind
+   // dries the crests to a pale crust. No two passes of the drag lie alike.
+   {vec2 hp=turn(q,harrowAxis);
+    float wide=groundNoise(q*.041+3.)*.48+groundNoise(q*.12+9.)*.32+groundNoise(q*.47)*.20,wander=1.3*groundNoise(vec2(hp.x*.05,hp.y*.02)+4.);
+    float pass=sin(hp.y*1.21+wander*2.),damp_=smoothstep(.36,.70,wide+.055*pass*(1.-worn)+.10*worn*(groundNoise(q*.9)-.2));
+    diffuseColor.rgb*=mix(vec3(1.13,1.11,1.08),vec3(.73,.675,.61),damp_);
+    vec3 eye=normalize(vec3(cameraPosition.xz-groundAt,max(.2,cameraPosition.y)));
+    diffuseColor.rgb*=1.+.085*clamp(3.*pass,-1.,1.)*(1.-worn)*dot(eye.xy,vec2(harrowAxis.x,-harrowAxis.y));
+    float tone=dot(diffuseColor.rgb,vec3(.3,.6,.1));diffuseColor.rgb=max(vec3(0.),mix(vec3(tone),diffuseColor.rgb,1.12));
+    sheen_=damp_;}
    groundCavity=mix(groundCavity,1.,.35);
    `:`
    vec2 q2=turn(q,vec2(.777,.629));
@@ -139,6 +149,11 @@ export function photographGround(mat:T.MeshStandardMaterial|T.MeshLambertMateria
    // Trodden grass yellows before it goes.
    sward=mix(sward,dot(sward,vec3(.3,.6,.1))*vec3(1.42,1.02,.42),smoothstep(1.05,1.9,ring.r/max(ring.g,.001)/pasture)*.8);
    diffuseColor.rgb*=mix(sward,dirt,bare*.86);
+   // Seen across the ring, a lawn is a map of what lies below it: lush where
+   // it stays damp, tired and yellow where it drains.
+   {float lush=groundNoise(q*.055+2.)*.46+groundNoise(q*.17+8.)*.32+groundNoise(q*.63+5.)*.22,dry_=groundNoise(q*.083+21.)*.6+groundNoise(q*.31+13.)*.4;
+    diffuseColor.rgb*=mix(1.,.76+.48*lush,.9);
+    diffuseColor.rgb=mix(diffuseColor.rgb,dot(diffuseColor.rgb,vec3(.3,.6,.1))*vec3(1.36,1.10,.44),.42*smoothstep(.50,.78,dry_)*(1.-bare));}
    // The roller lays alternate strips over in opposite directions.
    // Leaves bent away from the lens show their pale, glossy backs.
    vec2 run=mower.xy;
@@ -155,7 +170,7 @@ export function photographGround(mat:T.MeshStandardMaterial|T.MeshLambertMateria
     normal=normalize(normal+mat3(viewMatrix)*vec3(k.x,0.,-k.y)*${g.sand?'1.45':'.62'});
    }
   `).replace('#include <roughnessmap_fragment>',`
-   float roughnessFactor=${g.sand?'mix(.72,.96,groundCavity)':'.78'};
+   float roughnessFactor=${g.sand?'mix(.72,.96,groundCavity)-.16*sheen_':'.78'};
   `).replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>
    ${g.sand?'material.specularColor*=.55;material.specularF90=.45;':'material.specularColor*=.42;material.specularF90=.12;'}
   `).replace('#include <aomap_fragment>',`
