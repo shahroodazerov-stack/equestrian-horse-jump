@@ -537,7 +537,7 @@ const meterShader=`
  }`
 const gradeShader=`
  varying vec2 at;varying float iris;
- uniform float contrast,colour;
+ uniform float contrast,colour;uniform vec2 punch;
  uniform sampler2D src,glow;
  uniform float exposure,aspect,overlay;
  ${filmCurve}
@@ -560,6 +560,8 @@ const gradeShader=`
   if(overlay<.5)c.rgb*=vec3(1.045,1.,.945); // The cameras are balanced a little warm.
   vec3 o=film(c.rgb*exposure*iris);
   o=mix(o*12.92,1.055*pow(max(o,.0031308),vec3(1./2.4))-.055,step(.0031308,o));
+  // Deep shade and clear whites, as far as the place asks for them.
+  if(overlay<.5){o=clamp(o,0.,1.);o=mix(o,o*o*(3.-2.*o),punch.x);o=max(o-punch.y,0.)/(1.-punch.y);}
   gl_FragColor=vec4(o,overlay>.5?alpha:dot(o,vec3(.299,.587,.114)));
  }`
 const finishShader=`
@@ -636,7 +638,7 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
  const shutter=make(shutterShader,{travel:{value:travel}},{LONGEST:'26.'})
  const settle=steady?make(settleShader,{past:{value:null},shake:{value:new T.Vector2()},moves:{value:null},before:{value:new T.Matrix4()},gain:{value:1},keep:{value:0}}):undefined
  const down=make(downShader,{}),up=make(upShader,{wide:{value:null},share:{value:.5}})
- const grade=make(gradeShader,{glow:{value:null},exposure:{value:1},aspect:{value:1},overlay:{value:0},contrast:{value:1},colour:{value:1}},{RICH:Number(rich),KEY:'.43'})
+ const grade=make(gradeShader,{glow:{value:null},exposure:{value:1},aspect:{value:1},overlay:{value:0},contrast:{value:1},colour:{value:1},punch:{value:new T.Vector2()}},{RICH:Number(rich),KEY:'.43'})
  grade.vertexShader=meterShader
  const finish=make(finishShader,{overlay:{value:0},single:{value:1}},{SHARP:rich?'.15':'.09'})
  const half=[rich?own(surface()):undefined,rich?own(surface()):undefined]
@@ -771,7 +773,7 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
    grade.uniforms.exposure.value=(world.userData.exposure??1)*(shot.exposure??1)
    grade.uniforms.aspect.value=width/height
    grade.uniforms.overlay.value=finish.uniforms.overlay.value=Number(!!shot.overlay)
-   grade.uniforms.contrast.value=look.contrast;grade.uniforms.colour.value=look.colour
+   grade.uniforms.contrast.value=look.contrast;grade.uniforms.colour.value=look.colour;grade.uniforms.punch.value.fromArray((world.userData.punch as number[]|undefined)??[0,0])
    run(grade,picture)
    finish.uniforms.src.value=picture.texture;texel(finish,picture)
    run(finish,null)

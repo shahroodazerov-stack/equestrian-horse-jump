@@ -46,11 +46,11 @@ export function perches(c:Course){
  return out
 }
 function pigeons(sc:T.Scene,spots:{x:number,z:number}[],low:boolean,light:number){
- const per=low?9:19,n=spots.length*per;if(!n)return undefined
+ const per=low?6:11,n=spots.length*per;if(!n)return undefined
  const r=rand(2207),home=new Float32Array(4*n),look=new Float32Array(4*n),coat=new Float32Array(3*n),c=new T.Color()
  for(let i=0;i<n;i++){
   const s=spots[floor(i/per)],a=r()*2*PI,d=.4+3.2*Math.sqrt(r());home.set([s.x+d*cos(a),.012,s.z+d*sin(a)*.8,floor(i/per)],4*i);look.set([r(),r(),r(),.80+.18*r()],4*i)
-  c.set([0x6d747c,0x7b8288,0x565c64,0xe9e8e4,0xf1f0ec,0x8a6f5e][floor(r()*6)]).toArray(coat,3*i)
+  c.set([0x5a6169,0x666d75,0x4a5057,0x70777e,0x8d9298,0x6f5a4d][floor(r()*6)]).toArray(coat,3*i)
  }
  // Body, neck and head, tail, and a wing of two joints on each side.
  const v:number[]=[],w:number[]=[],tri=(a:number[],b:number[],d:number[],k:number[])=>{v.push(...a,...b,...d);w.push(...k)}

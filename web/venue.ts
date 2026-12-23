@@ -859,6 +859,7 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false,cinematic=false)
  const planted=flora(sc,performanceMode,border!=='glass'&&border!=='hall')
  const colours=jumpFlags(sc,border!=='glass'&&border!=='hall'),beds={step:(t:number)=>{planted?.step(t);colours?.step(t)},select(camera:T.PerspectiveCamera,height:number){planted?.select(camera,height);wild?.select(camera)}}
  const light=illumination(c)
+ sc.userData.punch=c.mode===2?undefined:c.night?[.3,.012]:[.5,.03]
  // Fixed casters are already in the full court projection. The light
  // travelling with the horse still handles the moving pair.
  if(c.mode===1)for(const root of sc.children)if(root.userData.gallerySeats||root.userData.courtCaster)
