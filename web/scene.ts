@@ -25,6 +25,7 @@ import {spot} from './spot'
 import {surfaceView} from './surface-view'
 import {venue} from './venue'
 import {cameraman,type Optics} from './view/cameras'
+import type {Fallen} from './view/fallen'
 import {ghost} from './view/ghost'
 import {presetFor,type Preset} from './view/presets'
 import {loadModels} from './view/load'
@@ -152,13 +153,15 @@ export async function gameView(canvas:HTMLCanvasElement){
  function draw(s:Float32Array,dt:number,time:number,cam:number,comfort=false,dist=6.1,fov=47,salute=0,bottomInset=0,touchdown=Infinity,hindLens=false,earlierSeat=false,prepared=1,turn=s[32],look={head:0,eye:0},revision=currentRevision,travel=0,shoes?:number[],rails?:Rails){
   actor.pose(s,time,salute,touchdown,earlierSeat,prepared,turn,look,revision,shoes);land.update(s,cam,touchdown,shoes,rails)
   syncInstances(s[0])
-  const {pos,target,home,narrow,cut,h,x,z,lens,fov:angle_}=crew.frame(course,actor,{s,dt,time,cam,comfort,dist,fov,bottomInset,touchdown,hindLens,turn,look})
+  const {pos,target,home,narrow,cut,h,x,z,lens,rest,fov:angle_}=crew.frame(course,actor,{s,dt,time,cam,comfort,dist,fov,bottomInset,touchdown,hindLens,turn,look})
   fov=angle_
   const aspect=camera.aspect
   // On a tall viewport retain enough foreground to show the ground down to the controls.
   // From the saddle the near plane passes in front of the rider's own face,
   // so the hands, the reins and the rider's shadow all stay in the picture.
-  if(masked!==(cam===2))headless(actor.rider,masked=cam===2)
+  // Who has fallen off is seen from outside, with a head, once the lens is clear of it.
+  const saddle=cam===2&&!((actor.way as {fallen?:Fallen}).fallen?.since!>.45)
+  if(masked!==saddle)headless(actor.rider,masked=saddle)
   camera.near=cam===6?Math.min(2.76,.38+2.17*aspect):cam===2?.27:.04
   camera.fov=fov;camera.position.copy(pos);camera.lookAt(target);if(!home&&lens.roll)camera.rotateZ(lens.roll)
   if(optics.side&&!narrow)camera.setViewOffset(innerWidth,innerHeight,-innerWidth*optics.side,0,innerWidth,innerHeight)
@@ -175,7 +178,7 @@ export async function gameView(canvas:HTMLCanvasElement){
   // It shows the same portrait, photographed beforehand at full quality.
   const still=home&&software
   backdrop.hidden=!still
-  const shot:Shot={focus:pos.distanceTo(target),aperture:comfort?0:pupil(cam)*optics.depth,travel:comfort||home||!optics.blur?undefined:shutterOpen(cam,s,course.night)?.multiplyScalar(optics.blur),pair:actor.root,cut,dt:optics.still||guest?0:dt}
+  const shot:Shot={focus:pos.distanceTo(target),aperture:comfort?0:pupil(cam)*optics.depth,travel:comfort||home||!optics.blur?undefined:shutterOpen(cam,s,course.night)?.multiplyScalar(optics.blur*(1-rest)),pair:actor.root,cut,dt:optics.still||guest?0:dt}
   if(still){
    if(!saved){
     r.setClearAlpha(0);r.setRenderTarget(null);r.clear()
