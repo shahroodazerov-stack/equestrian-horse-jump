@@ -42,6 +42,8 @@ try{
   const court=new Run(wasm,test.c,0,test.help,0,0,test)
   window.view=view
   const trace=await (await fetch('/tests/traces/xc.json')).json();trace.c=xc
+  // A guided round of a cross-country track, recorded so that any moment can be shown.
+  const ridden=(c,mount)=>{const r=new Run(wasm,c,mount,0);while(!r.finished&&r.s[0]<120*c.limit*1.8){const m=empty();m[6]=0;if(r.s[0]<4)m[5]=1;m[1]=.12;r.step(m)}const d=structuredClone(r.rec);d.c=c;d.ticks=r.s[0];return new Run(wasm,c,mount,0,0,0,d)}
   let field
   let key='',run=arena
   const rings=[]
@@ -50,7 +52,7 @@ try{
    const next=[site,night,mount,ring].join()
    const t0=performance.now()
    if(next!==key){
-    run=site===10?court:site===11?(field??=new Run(wasm,xc,0,trace.help,0,0,trace)):site>=200?(trails_[site]??=new Run(wasm,trails[site-200],1,1)):ring===undefined?arena:(rings[ring]??=new Run(wasm,tracks[ring],0,1))
+    run=site===10?court:site===11?(field??=new Run(wasm,xc,0,trace.help,0,0,trace)):site>=200?(trails_[site+':'+mount]??=ridden(trails[site-200],mount%3)):ring===undefined?arena:(rings[ring]??=new Run(wasm,tracks[ring],0,1))
     // Bypass the software compaction so this matches a real GPU.
     const place=site>=200?trails[site-200]:site===11?xc:site===10?test.c:visit(ring===undefined?schooling:tracks[ring],site>99?site-90:site,mount,site>99?stops[site-90].sand:night||site>=5,night)
     await travel(place)
@@ -65,7 +67,7 @@ try{
    // Ride on until this many metres are left to a numbered jump.
    if(near){
     const g=run.course.g[near[0]]
-    while((g.p[0]-s[1])**2+(g.p[1]-s[2])**2>near[1]**2&&s[0]<16000)run.seek(s[0]+20)
+    while((g.p[0]-s[1])**2+(g.p[1]-s[2])**2>near[1]**2&&s[0]<run.rec.ticks-20)run.seek(s[0]+20)
    }
    // Stand the pair in stride this many metres before any jump of the field.
    if(at_){

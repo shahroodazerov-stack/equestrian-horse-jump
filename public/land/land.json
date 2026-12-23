@@ -114,5 +114,25 @@
  "barcelona": {
   "low": -1.2,
   "high": 11.447
+ },
+ "bernese": {
+  "low": -1.2,
+  "high": 22.956
+ },
+ "barva": {
+  "low": -1.2,
+  "high": 7.426
+ },
+ "luberon": {
+  "low": -1.2,
+  "high": 3.959
+ },
+ "affric": {
+  "low": -1.2,
+  "high": 9.968
+ },
+ "oshino": {
+  "low": -1.2,
+  "high": 12.094
  }
 }
