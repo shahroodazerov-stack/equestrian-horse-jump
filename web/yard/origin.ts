@@ -52,7 +52,7 @@ export function lifeFor(h:Before,seed:number,at:Moment):Life{
  const own=dice(seed,'life',h.id),number=Math.floor(own()*1e9),r=dice(number,'origin'),look=clamp(Math.round(h.look),0,5),known=sixth({...h,look}),coat=h.coat as CoatId
  const born=moment(seasonOf(at)-h.age,6+Math.floor(r()*18)),year=seasonOf(born),kind=known?'warmblood':kindOf(coat,r)
  // --- Parents, and genes that those parents could have given
- const draw=dice(number,'genes'),list=known?[known.by,...sires(kind,year,r)]:sires(kind,year,r),paint=()=>genesFor(coat,draw,{kind,age:h.age,face:h.face,legs:h.legs})
+ const draw=dice(number,'genes'),all=sires(kind,year,r),list=known&&1-stallion(known.by)!.age+3<=year?[known.by,...all]:all,paint=()=>genesFor(coat,draw,{kind,age:h.age,face:h.face,legs:h.legs})
  let genes=paint(),sire=''
  search:for(const k of [...list,'hart','wolk'])for(let i=0;i<8;i++){const g=paint(),f=fathered(g,k);if(f){genes=f;sire=k;break search}}
  const lost=!known&&h.scope<=140&&r()<.18

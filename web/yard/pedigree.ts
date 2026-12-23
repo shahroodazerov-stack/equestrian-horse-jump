@@ -26,8 +26,14 @@ function damOf(child:string,by:readonly string[]){
  const r=dice('dam',child,by.join('/'));return mareKey(pickOf(r,fillies),by,markOf(r))
 }
 
+// The papers of the book never change, so they are worked out once.
+const papers=new Map<string,[string,string]>()
 export function parentsOf(key:string,own:Register={}):[sire:string,dam:string]{
  const mine=own[key];if(mine)return [mine[1],mine[2]]
+ let p=papers.get(key);if(!p){if(papers.size>20000)papers.clear();papers.set(key,p=printed(key))}
+ return p
+}
+function printed(key:string):[string,string]{
  const s=sires.get(key);if(s)return [s.by,mareKey(s.dam,s.out)]
  const e=elders[key];if(e)return [e[2],damOf(key,e.slice(3))]
  if(key.startsWith(marePrefix)){const [name,by='',...rest]=key.slice(1).split(':');return [by,damOf(name+':'+by,rest)]}
