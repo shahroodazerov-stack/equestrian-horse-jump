@@ -12,7 +12,7 @@ export type Tool='dandy'|'body'|'pick'|'hand'
 const held:Record<Tool,{palm:[number,number,number],turn:[number,number,number],lift:number}>={
  dandy:{palm:[.002,.034,.020],turn:[0,.42,0],lift:.044},
  body:{palm:[.002,.040,.014],turn:[0,.30,0],lift:.019},
- pick:{palm:[0,.020,.0],turn:[0,0,0],lift:.02},
+ pick:{palm:[.004,.019,.004],turn:[.10,0,0],lift:.004},
  hand:{palm:[0,.034,.0],turn:[.16,0,0],lift:0}
 }
 // Where the arm leaves the glove, in the frame of the hand, and which way.
@@ -79,7 +79,12 @@ export function grip(world:T.Object3D){
   // Fingers across the thing, the back of the hand away from the horse.
   hand.quaternion.setFromRotationMatrix(m.makeBasis(V(0,0,1),V(1,0,0),V(0,1,0)))
   for(const [k,a] of h.turn.entries())if(a)hand.quaternion.premultiply(q.setFromAxisAngle(V(+(k===0),+(k===1),+(k===2)),a))
-  if(t==='pick'){const g=tools.get(t)!;g.rotation.set(0,0,Math.PI/2);g.position.set(.0,.006,.004)}
+// The tip of the hook is where the pointer is. The handle lies beside it,
+  // a little towards the elbow, and leaves the fist on the side of the thumb.
+  if(t==='pick'){
+   const g=tools.get(t)!;q.setFromAxisAngle(V(0,1,0),.55);g.quaternion.setFromRotationMatrix(m.makeBasis(V(0,-1,0),V(-1,0,0),V(0,0,-1))).premultiply(q);g.position.set(.124,.037,0).applyQuaternion(q)
+   hand.position.add(V(.124,.037,0)).applyQuaternion(q);hand.quaternion.premultiply(q)
+  }
  }
  take(tool)
  return {

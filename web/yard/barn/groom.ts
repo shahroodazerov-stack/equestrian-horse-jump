@@ -20,7 +20,7 @@ const feel={
  brush:{dandy:.072,body:.080,hand:.05,pick:.02} as Record<Tool,number>,
  firm:{dandy:1,body:.72,hand:.12,pick:0} as Record<Tool,number>,
  light:.42,                   // slower than this over a ticklish place is gentle, in metres a second
- itch:2.2,cool:4.5,           // seconds on the place it likes until the lip goes long, and to forget it
+ itch:2.6,cool:4.5,near:.7,   // seconds at the place it likes until the lip goes long, to forget it, and between two strokes
  bite:.021,                   // metres of stroke that take a fifth of the dust
  clean:.16,                   // less dust than this is clean
  lift:1.1,pick:1.15           // seconds to lift a foot, metres of picking until it is clean
@@ -30,7 +30,7 @@ export type GroomSay='itch'|'tickle'|'against'|'leg'|'foot'|'clean'
 export function groom(set:Stage,l:Loose,light:T.Object3D,m:Manner,{soil=.8,seed=1,shine=.2,heading=-256*Math.PI/180,place=V(),side=-1,say=()=>{}}:{soil?:number,seed?:number,shine?:number,heading?:number,place?:T.Vector3,side?:1|-1,say?:(what:GroomSay,at?:Region|number)=>void}={}){
  const coat=dusty(l,soil,seed,shine),body=touch(l,light,l.limber),hand=grip(set.world),air=motes(set.world,set.sun),r=rand(seed*31+5)
  const count={with:0,all:0,soft:0,hard:0},feet:[number,number,number,number]=[0,0,0,0],felt=[1,1,1,1],told=new Set<string>()
- const s={itch:0,cross:0,sore:0,calm:0,twitch:0,stamp:0,lifted:0,holding:-1,turn:0,itched:false,time:0,along:.80,bent:0,goal:-1,press:0,speed:0}
+ const s={itch:0,there:0,cross:0,sore:0,calm:0,twitch:0,stamp:0,lifted:0,holding:-1,turn:0,itched:false,time:0,along:.80,bent:0,goal:-1,press:0,speed:0}
  const calm=settle(9),ticks=ticking();let last:Hit|undefined,now:Hit|undefined,lens:Lens={from:V(),to:V(),fov:40,open:.012},pose:ReturnType<Loose['pose']>|undefined,stamp=0,tool:Tool='dandy',flank=side
  const ray=new T.Raycaster(),normal=V(0,0,-1),spot=V(),shoulder=V(),elbow=V(),way=V(),lift=V(),up=V(0,.8,0),root=new T.Matrix4(),sole=new T.Matrix4(),tell=(k:GroomSay,at?:Region|number)=>{const key=k+(at??'');if(!told.has(key)){told.add(key);say(k,at)}}
  const world=(x:number,y:number,z:number)=>V(x,y,z).applyMatrix4(root)
@@ -80,7 +80,7 @@ export function groom(set:Stage,l:Loose,light:T.Object3D,m:Manner,{soil=.8,seed=
   }else s.speed*=Math.exp(-dt*6)
   last=h.down?now:undefined
   // What the horse makes of it.
-  s.itch=clip(s.itch+(itching?dt/feel.itch:-dt/feel.cool));if(s.itch>.93&&!s.itched){s.itched=true;tell('itch',m.itch)}
+  s.there=itching?feel.near:Math.max(0,s.there-dt);s.itch=clip(s.itch+(s.there>0?dt/feel.itch:-dt/feel.cool));if(s.itch>.93&&!s.itched){s.itched=true;tell('itch',m.itch)}
   if(ticklish){if(s.sore<.35)coat.twitch.value.set(now!.rest.x,now!.rest.y,now!.rest.z,1);s.sore=Math.min(1,s.sore+dt*(.9+1.3*m.lively));tell('tickle',m.tickle)}else s.sore=Math.max(0,s.sore-dt*.55)
   if(s.cross>.6)tell('against');s.cross=Math.max(0,s.cross-dt*.35)
   coat.twitch.value.w=Math.max(0,coat.twitch.value.w-dt*1.5)*(ticklish?1.02:1);coat.clock.value=s.time

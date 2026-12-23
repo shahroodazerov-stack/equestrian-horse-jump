@@ -15,7 +15,7 @@ export function regionOf(p:T.Vector3):Region{
  if(y<.86&&Math.abs(p.z)>.04)return 'legs'
  if(Math.hypot(x-1.06,(y-2.03)*1.1)<.13)return 'poll'
  if(x>1.05-.45*(y-1.75)&&y>1.36&&x>.98)return 'face'
- if(x>.18&&x<.56&&y>1.52)return 'withers'
+ if(x>.16&&x<.58&&y>1.46)return 'withers'
  if(x>.42+.55*Math.max(0,1.62-y)&&y>1.33)return 'neck'
  if(x>.30)return 'shoulder'
  if(x<-.46)return 'croup'
