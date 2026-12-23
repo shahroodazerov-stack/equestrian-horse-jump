@@ -6,7 +6,7 @@ import {layer} from './wild-lands'
 
 let sheets:[T.DataArrayTexture,T.DataArrayTexture]|undefined,going:Promise<void>|undefined
 const picture=async(url:string)=>{const i=new Image();i.src=url;await i.decode();return i}
-function stack(img:HTMLImageElement,srgb:boolean){
+export function stack(img:HTMLImageElement,srgb:boolean){
  const n=img.naturalWidth/4,rows=Math.round(img.naturalHeight/n),c=document.createElement('canvas');c.width=n;c.height=n
  const x=c.getContext('2d',{willReadFrequently:true})!,data=new Uint8Array(n*n*4*4*rows)
  for(let i=0;i<4*rows;i++){x.clearRect(0,0,n,n);x.drawImage(img,i%4*n,(i>>2)*n,n,n,0,0,n,n);data.set(x.getImageData(0,0,n,n).data,i*n*n*4)}
@@ -22,8 +22,8 @@ export const noiseShader=`
   return vec3(a+(b-a)*u.x+(c-a)*u.y+(a-b-c+e)*u.x*u.y,d*(vec2(b-a,c-a)+(a-b-c+e)*u.yx));}
 `
 // Mean of each scan in linear light, so a tint can set its colour.
-const mean=[[.131,.231,.025],[.118,.152,.030],[.413,.295,.192],[.169,.096,.030],[.059,.037,.014],[.151,.146,.095],[.213,.178,.141],[.222,.170,.106],[.245,.149,.084],[.282,.242,.110],[.226,.141,.081],[.190,.150,.104]]
-const size=[2.1,2.4,3,2.6,2.2,3.6,2.6,3.4,2.4,2.6,5.5,3]
+const mean=[[.131,.231,.025],[.118,.152,.030],[.413,.295,.192],[.169,.096,.030],[.059,.037,.014],[.151,.146,.095],[.213,.178,.141],[.222,.170,.106],[.245,.149,.084],[.282,.242,.110],[.524,.364,.246],[.190,.150,.104]]
+const size=[2.1,2.4,3,2.6,2.2,3.6,2.6,3.4,2.4,2.6,8.5,3]
 const N=64,LOD=[1,2,4,8]
 export function groundMaterial(r:Relief,sun:T.Vector3,focus:T.IUniform,clock:T.IUniform,low:boolean){
  const {b}=r,[pic,rel]=sheets!,colour=(h:number)=>new T.Color(h)
@@ -59,7 +59,7 @@ export function groundMaterial(r:Relief,sun:T.Vector3,focus:T.IUniform,clock:T.I
     vec2 q2=vec2(q.x*.777+q.y*.629,q.y*.777-q.x*.629)*.43;
     ${b.bank===layer.sand?`lay(g_,${layer.sand},q,px,py,vec3(.52,.435,.325)/means[${layer.sand}]*(.86+.28*mid),1.);`:`lay(g_*.6,${layer.turf},q,px,py,grass/means[${layer.turf}],.8);lay(g_*.6,${layer.meadow},q2,px*.43,py*.43,grass/means[${layer.meadow}]*.95,.7);`}
     lay(leafy*(1.-rock)*(1.-shore)*(1.-worn),${b.litter},q,px,py,vec3(${b.litter===layer.moss?'.42,.50,.30':b.litter===layer.dry?'.46,.46,.36':b.litter===layer.leaves?'1.05,.88,.72':'1.15,1.1,.9'})*(.75+.5*mid),1.);
-    if(rock>.01){vec2 qr=abs(N.x)>abs(N.z)?vec2(q.y,at3.y):vec2(q.x,at3.y),rx=abs(N.x)>abs(N.z)?vec2(dx3.z,dx3.y):dx3.xy,ry=abs(N.x)>abs(N.z)?vec2(dy3.z,dy3.y):dy3.xy;lay(rock*(1.-shore),${b.rock},qr,rx,ry,vec3(.9+.3*big),1.1);}
+    if(rock>.01){vec2 qr=abs(N.x)>abs(N.z)?vec2(q.y,at3.y):vec2(q.x,at3.y),rx=abs(N.x)>abs(N.z)?vec2(dx3.z,dx3.y):dx3.xy,ry=abs(N.x)>abs(N.z)?vec2(dy3.z,dy3.y):dy3.xy;lay(rock*(1.-shore),${b.rock},qr,rx,ry,${b.rock===layer.cliff?`vec3(.30,.285,.26)/means[10]*(.75+.5*big)`:'vec3(.9+.3*big)'},1.1);}
     lay(shore,${b.bank},q,px,py,${b.bank===layer.sand?'vec3(1.86,1.66,1.36)':'vec3(.92)'}*(.86+.28*mid),1.);
     lay(worn*(1.-shore),${b.trail},q,px,py,vec3(${b.trailTint.map(v=>v.toFixed(3)).join(',')})*(.86+.28*mid)${b.trail===layer.turf?'*grass/means[0]*1.05':''},1.);
     vec3 col=sumC/sumW;vec2 slope_=sumN/sumW*(1.-.75*away);cavity=mix(sumA/sumW,1.,.6*away);
@@ -70,7 +70,10 @@ export function groundMaterial(r:Relief,sun:T.Vector3,focus:T.IUniform,clock:T.I
     ${b.bank!==layer.sand&&b.herbs.some(h=>['alpine','meadow','heather','poppy'].includes(h[0]))?`{float f=noise(q*.045+31.)*.55+noise(q*.16+4.)*.45,bloom=smoothstep(.52,.70,f)*g_*(1.-verge)*(1.-wood);float speck=mix(smoothstep(.62,.80,noise(q*6.3+9.)*.6+noise(q*14.)*.4),.5,away);
      col=mix(col,${b.herbs[0][0]==='heather'?'vec3(.255,.085,.200)':b.herbs[0][0]==='poppy'?'vec3(.52,.05,.022)':'mix(vec3(.62,.46,.05),vec3(.55,.56,.60),step(.5,noise(q*.09+60.)))'}*(.6+.6*mid),bloom*speck*${b.herbs[0][0]==='heather'?'.78':'.42'});}`:''}
     // Crowns of grass far away keep the light and shade of tussocks.
-    col*=mix(1.,.70+.6*(noise(q*.5)*.5+noise(q*1.7)*.5),away*g_);
+    {float t1_=noise(q*.42)*.5+noise(q*1.35+3.)*.5,t2=noise(q*.061+11.)*.6+noise(q*.17+2.)*.4,lie=noise(vec2(dot(q,vec2(.8,.6))*.05,dot(q,vec2(-.6,.8))*.33)+17.);
+     col*=mix(1.,(.58+.84*t1_)*(.80+.40*lie),away*g_);col=mix(col,col*mix(vec3(.74,.96,.70),vec3(1.34,1.10,.86),smoothstep(.36,.64,t2)),.8*g_*(1.-verge));
+     // Grass between the lens and the sun lets the light through.
+     vec3 look_=normalize(at3-cameraPosition);float thru=pow(max(0.,dot(normalize(look_.xz),normalize(sunAt.xz))),3.)*(1.-abs(look_.y))*(1.-.6*sunAt.y);col*=1.+vec3(.95,.85,.25)*thru*g_*smoothstep(4.,30.,d);}
     // Wet ground by the water, and the bed seen through it.
     float damp=smoothstep(-.55,.02,depth+.18*(n1-.5));damp=max(damp,worn*.5*smoothstep(.62,.8,noise(q*.13+40.)));col*=mix(vec3(1.),vec3(.52,.49,.46),damp);shine=damp*(1.-.5*away);
     if(depth>0.){float path=depth*(1.+.55/max(.18,normalize(cameraPosition-at3).y));vec3 through=exp(-path*${(1.15/b.water.clear).toFixed(3)}*vec3(1.6,.62,.72));

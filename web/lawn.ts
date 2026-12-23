@@ -181,10 +181,10 @@ function blades(sc:T.Scene,site:Site,records:Impression[],low:boolean,sun:T.Vect
 
 // Blades of a cross-country landscape: they follow its hills, thin out in
 // the shade of a wood and stop at the water and on the worn track.
-export function wildMeadow(sc:T.Scene,chart:T.Texture,ground:T.Texture,box:T.Vector4,cells:T.Vector2,look:{tall:number,cover:number,base:readonly number[],ripe:readonly number[]},records:Impression[],low:boolean,sun:T.Vector3){
+export function wildMeadow(sc:T.Scene,chart:T.Texture,ground:T.Texture,box:T.Vector4,cells:T.Vector2,look:{tall:number,cover:number,base:readonly number[],ripe:readonly number[],above?:number},records:Impression[],low:boolean,sun:T.Vector3){
  const v3=(v:readonly number[])=>`vec3(${v.map(n=>n.toFixed(4)).join(',')})`
- return blades(sc,{height:.225*look.tall,key:'wild'+look.base.join()+look.tall,dispose:[],
-  layers:low?[{span:22,density:9,wide:.34}]:[{span:17,density:60,wide:.20},{span:54,density:16,wide:.30}],
+ return blades(sc,{height:.225*look.tall,key:'wild'+look.base.join()+look.tall+(look.above??''),dispose:[],
+  layers:low?[{span:22,density:9,wide:.34}]:[{span:17,density:60,wide:.20},{span:54,density:16,wide:.30},{span:176,density:3.6,wide:.66}],
   uniforms:{chart_:{value:chart},relief_:{value:ground},box_:{value:box},cells_:{value:cells}},
   declare:`uniform sampler2D chart_,relief_;uniform vec4 box_;uniform vec2 cells_;
    float hash2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
@@ -194,6 +194,7 @@ export function wildMeadow(sc:T.Scene,chart:T.Texture,ground:T.Texture,box:T.Vec
    ground=hl_.r;float route=ch_.r*16.,rich=soft(at*.09)*.5+soft(at*.41)*.3+soft(at*1.9)*.2;
    float tread=smoothstep(.75,2.0,route+.8*(soft(at*1.7)-.5));
    tall=tread*(.40+.95*smoothstep(.3,.75,rich)*smoothstep(1.4,4.2,route))*smoothstep(.02,.22,ground-hl_.g)*mix(1.,.18,smoothstep(.35,.8,ch_.g))*${look.cover.toFixed(2)};
+   ${look.above===undefined?'':`tall*=smoothstep(${look.above.toFixed(2)},${(look.above+1.4).toFixed(2)},ground)*smoothstep(.36,.60,soft(at*.16+4.)*.6+soft(at*.55)*.4)*1.5;`}
    tall=tall<.30?0.:tall;
    float ripe=smoothstep(.35,.7,soft(at*.13+9.)*.6+soft(at*.8)*.4);
    lawnBase=mix(${v3(look.base)},${v3(look.ripe)},ripe*.8);

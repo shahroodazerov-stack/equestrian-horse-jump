@@ -48,7 +48,7 @@ try{
   let key='',run=arena
   const rings=[]
   const tall=innerWidth<innerHeight*1.1
-  window.shoot=async({site,tick,cam,night,evening,mount,eye,near,ring,title,at:at_})=>{
+  window.shoot=async({site,tick,cam,night,evening,mount,eye,near,ring,title,at:at_,home,herd})=>{
    const next=[site,night,evening,mount,ring].join()
    const t0=performance.now()
    if(next!==key){
@@ -83,6 +83,15 @@ try{
     const [n,ahead,up,side,fov,aim=.6]=eye.v,g=run.course.g[n%run.course.g.length],[u,v]=g.d
     const y=run===field?terrain(...g.p):0
     eye.world=true;eye.v=[g.p[0]-u*ahead+v*side,up+y,-(g.p[1]-v*ahead-u*side),g.p[0],aim+y,-g.p[1],fov]
+   }
+   if(herd){
+    const h=view.scene.getObjectByName('Countryside').userData.herds[herd[0]],n=herd[1]??18,{relief}=await import('/web/wild-relief.ts'),R_=relief(run.course),a=herd[2]??0,x=h.x+n*Math.cos(a),v=h.v+n*Math.sin(a);eye={world:true,v:[x,R_.height(x,v)+1.7,-v,h.x,R_.height(h.x,h.v)+.8,-h.v,herd[3]??38]}
+   }
+   if(home){
+    // Stand in front of a house beside the track: which one, how far off, how far to the side.
+    const R=run.course.route,list=view.scene.getObjectByName('Countryside').userData.homes.map(h=>{let d=1e9,at;for(const [x,v] of R){const q=Math.hypot(x-h.x,v+h.z);if(q<d){d=q;at=[x,-v]}}return {...h,d,at}}).sort((a,b)=>a.d-b.d)
+    const h=list[home[0]],n=home[1]??26,o=home[2]??8,ux=Math.sin(h.turn),uz=Math.cos(h.turn),x=h.x+ux*n-uz*o,z=h.z+uz*n+ux*o,{relief}=await import('/web/wild-relief.ts'),R_=relief(run.course)
+    eye={world:true,v:[x,R_.height(x,-z)+1.9,z,h.x,h.y+3,h.z,home[3]??52]}
    }
    const lens=eye&&new PerspectiveCamera(eye.v[6],innerWidth/innerHeight,.03,1800)
    if(eye?.title)lens.setViewOffset(innerWidth,innerHeight,-innerWidth*(tall?.117:.191),tall?innerHeight*.248:0,innerWidth,innerHeight)
@@ -125,6 +134,8 @@ try{
    else if(q.startsWith('eye='))o.eye={v:q.slice(4).split(',').map(Number)}
    else if(q.startsWith('near='))o.near=q.slice(5).split(',').map(Number)
    else if(q.startsWith('at='))o.at=q.slice(3).split(',').map(Number)
+   else if(q.startsWith('herd='))o.herd=q.slice(5).split(',').map(Number)
+   else if(q.startsWith('home='))o.home=q.slice(5).split(',').map(Number)
    else if(q.startsWith('ring='))o.ring=Number(q.slice(5))
    else if(q.startsWith('gate='))o.eye={gate:true,v:q.slice(5).split(',').map(Number)}
    else if(q.startsWith('world='))o.eye={world:true,v:q.slice(6).split(',').map(Number)}
