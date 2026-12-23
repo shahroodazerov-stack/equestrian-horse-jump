@@ -286,6 +286,19 @@ export const swans=(t:C=[.74,.73,.69]):Wing=>s=>{
  })
  s.put(3.35,.1,0,k=>{for(let i=0;i<14;i++){const a=i*2.4,x=.42*cos(a)*Math.sqrt(i/14),z=.42*sin(a)*Math.sqrt(i/14),h=1.3+.7*s.q();k.beam([x,-.2,z],[x*1.5,h,z*1.4],.022,L.plain,[.12,.15,.04]);if(i%2)turned(k,x*1.5,z*1.4,[[.035,h-.28],[.045,h-.2],[.045,h-.05],[.02,h]],6,L.plain,[.16,.075,.03])}})
 }
+// Anchors of the old herring fleet, set upright: black iron, an oak stock, a ring as wide as a wheel.
+export const anchors=(t:C=[.022,.024,.028],stock:C=[.40,.27,.14],buoys:readonly C[]=[[.62,.10,.02],[.66,.63,.55]]):Wing=>s=>{
+ const n=n_(s,9,6),m=n_(s,12,7),one=(k:Kit)=>{
+  sweep(k,[[0,.35],[0,1.6],[0,3.0],[0,3.75]],[[.20,.17],[.16,.14],[.125,.115],[.10,.10]],n,L.plain,t,2);for(let i=0;i<m*2;i++){const a=i/m*PI,b=(i+1)/m*PI;k.beam([.40*sin(a),4.10-.40*cos(a),0],[.40*sin(b),4.10-.40*cos(b),0],.10,L.plain,t)}
+  // The arms rise to both sides and end in flukes like spades.
+  for(const f of [-1,1]){const p=(u:number):[number,number]=>[f*1.42*sin(u*1.18),.42+1.42*(1-cos(u*1.18))*1.18];for(let i=0;i<m;i++){const [x0,y0]=p(i/m),[x1,y1]=p((i+1)/m);k.beam([x0,y0,0],[x1,y1,0],.30-.012*i*12/m,L.plain,t,.26)}const [x,y]=p(1);board(k,f>0?[[x-.62,y-.52],[x-.10,y-.42],[x+.20,y+.42],[x-.44,y-.06]]:[[x+.62,y-.52],[x+.44,y-.06],[x-.20,y+.42],[x+.10,y-.42]],.50,L.plain,t)}
+  const o=new Kit();turned(o,0,0,[[.05,-1.35],[.13,-1.30],[.19,-.2],[.19,.2],[.13,1.30],[.05,1.35]],n,L.boards,stock);for(let i=0;i<o.p.length;i+=3){k.p.push(o.p[i+2]*.35+o.p[i+1]*.94,3.28+o.p[i],o.p[i+2]*.94-o.p[i+1]*.35);k.n.push(o.n[i+2]*.35+o.n[i+1]*.94,o.n[i],o.n[i+2]*.94-o.n[i+1]*.35)}k.m.push(...o.m);k.c.push(...o.c);for(const u of [-.55,.55])k.box(u*.94,3.28,-u*.35,.12,.46,.46,L.plain,t,.36)
+  k.box(0,.05,0,1.7,.62,1.0,L.stucco,[.40,.37,.31]);k.box(0,.40,0,1.35,.14,.80,L.stucco,[.44,.41,.34])
+ };s.put(1.72,0,.10,k=>one(k));s.put(3.95,-.45,-.16,k=>one(k),{size:.66})
+ // Its chain lies in the sand, with buoys that were washed up.
+ s.put(2.4,1.15,0,k=>{for(let i=0;i<(s.low?7:15);i++){const x=-1.7+3.4*i/(s.low?7:15),z=.34*sin(x*2.1);k.box(x,.10,z,.30,i%2?.07:.17,i%2?.17:.07,L.plain,t,-.5*cos(x*2.1))}});for(const [x,z,r,i] of [[.75,1.0,.30,0],[2.95,.75,.36,1],[4.9,.6,.32,0]] as const)s.put(x,z,0,k=>{round_(k,0,r*.86,0,r,r,r,L.plain,buoys[i],n_(s,14,8),n_(s,9,6));turned(k,0,0,[[.05,r*1.8],[.05,r*2.1],[.01,r*2.12]],6,L.plain,t)})
+ for(let i=0;i<3;i++)s.bed(1.0+i*1.2,1.55,.75)
+}
 // Pumpkins for a giant's harvest supper.
 export const pumpkins=(c:readonly C[]=[[.70,.205,.018],[.74,.30,.030],[.66,.15,.012]]):Wing=>s=>{
  const one=(k:Kit,r:number,t:C)=>{const n=n_(s,40,20),m=n_(s,12,8),from=k.p.length/3,v=(i:number,j:number):P=>{const a=i/n*tau,b=j/m*PI,rib=1-.12*abs(cos(a*5))**1.6,w=max(0,sin(b))**.78*rib*r,h=r*.76*(1-cos(b))*(1-.13*Math.exp(-((b-PI)**2)*4))*(.95+.05*rib);return [w*sin(a),h,w*cos(a)]};for(let i=0;i<n;i++)for(let j=0;j<m;j++)k.face(v(i,j),v(i+1,j),v(i+1,j+1),v(i,j+1),L.plain,t,.66+.44*abs(sin((i+.5)/n*tau*5)));soft(k,from,.3);k.beam([0,r*1.30,0],[r*.05,r*1.56,.03],r*.17,L.boards,[.15,.14,.055]);k.beam([r*.05,r*1.52,.03],[r*.26,r*1.72,.08],r*.12,L.boards,[.15,.14,.055])}
