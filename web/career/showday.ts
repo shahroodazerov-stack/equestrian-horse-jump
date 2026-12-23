@@ -22,7 +22,7 @@ import * as K from '../career'
 import {courseOf,type Class} from '../contest'
 import type {Memory,Round} from './facts'
 import * as W from './weekend'
-import {older,versionFor} from './riding'
+import {older,strain,versionFor} from './riding'
 
 type Lang=T.Lang
 const here=(c:K.Career)=>{const v=c.state!.visit,s=K.visiting(c);return v&&s?{v,s,list:K.classes(s)}:undefined}
@@ -79,9 +79,9 @@ export function mountFor(c:K.Career,h:number):Mount{
 export type Today={version:number,mount:Mount,fatigue:number}
 export function today(c:K.Career,name?:string):Today|undefined{
  const y=c.state,t=y&&K.ticket(c);if(!y)return
- if(t)return {version:Math.min(versionFor(t.course.mode),y.visit!.live!.v??older),mount:mountFor(c,t.horse.id),fatigue:t.fatigue}
+ if(t){const version=Math.min(versionFor(t.course.mode),y.visit!.live!.v??older);return {version,mount:mountFor(c,t.horse.id),fatigue:version===older?t.fatigue:strain(t.fatigue)}}
  const own=y.horses.find(h=>h.name===name),h=own??y.market.find(h=>h.name===name)
- return h&&{version:versionFor(0),mount:own?mountFor(c,own.id):K.bodyOf(y,h),fatigue:own?K.fatigueOf(own):0}
+ return h&&{version:versionFor(0),mount:own?mountFor(c,own.id):K.bodyOf(y,h),fatigue:own?strain(K.fatigueOf(own)):0}
 }
 
 // --- What the classes give to each other ------------------------------------------

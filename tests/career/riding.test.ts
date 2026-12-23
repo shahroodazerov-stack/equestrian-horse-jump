@@ -7,7 +7,7 @@ import {mountNames} from '../../content/horse'
 import {coreAt,ridden} from '../../tools/career/saddle'
 import * as K from '../../web/career'
 import {courseOf} from '../../web/contest'
-import {measured,older} from '../../web/career/riding'
+import {measured,older,strain} from '../../web/career/riding'
 import {mountFor,today} from '../../web/career/showday'
 import {supported} from '../../web/riding-core'
 import {Run} from '../../web/run'
@@ -19,7 +19,7 @@ const disk=(c:K.Career,rides:Ride[]=[])=>JSON.parse(JSON.stringify({...fresh(),c
 ok.ok(supported(measured)&&measured>older)
 // --- The horse from the yard, on its own riding ------------------------------------
 {
- const t=K.ticket(c)!,d=today(c)!;ok.equal(d.version,measured);ok.deepEqual(d.mount,mountFor(c,1));ok.equal(d.fatigue,t.fatigue);ok.ok(mountNames.every(k=>Number.isFinite(d.mount[k])))
+ const t=K.ticket(c)!,d=today(c)!;ok.equal(d.version,measured);ok.deepEqual(d.mount,mountFor(c,1));ok.equal(d.fatigue,strain(t.fatigue));ok.ok(strain(.1)<.04&&strain(.3)>.1&&strain(.85)>.8,'An ordinary week is not felt, two shows too many are');ok.ok(mountNames.every(k=>Number.isFinite(d.mount[k])))
  h.shaken=1;ok.ok(today(c)!.mount.courage<d.mount.courage,'After a fall it looks twice');delete h.shaken
  const course=K.rideOf(c,t),r=ridden(course,d,'good',{seed:2});ok.ok(r.version===measured&&r.result.status===1,'It gets round');ok.deepEqual(r.mount,d.mount)
  // The round is kept with the horse in it and comes out of the save the same.
