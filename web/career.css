@@ -64,6 +64,7 @@
 .letter .link{display:inline-flex}
 .letter .inline{margin-top:.6em}
 .letter b{color:var(--white)}
+.market small i{display:none;font-style:normal}
 .plain{font-size:.95em}
 .plain td{padding:.42em .7em .42em 0;color:var(--soft)}
 .plain td:last-child{text-align:right;padding-right:.2em}
@@ -174,10 +175,17 @@ tr.me .move{color:inherit}
  .classend .duo{grid-template-columns:minmax(0,1fr)}
  .leaders:not(.squads) :is(td,th):nth-child(3),.order :is(td,th):nth-child(3),.world :is(td,th):is(:nth-child(4),:nth-child(6)){display:none}
  .career :is(td,th),.classend :is(td,th){padding-left:.42em;padding-right:.42em}
+ .career .plain td{padding:.42em .4em .42em 0;vertical-align:top}
+ .career .plain td:last-child{white-space:normal}
  .horse .figs{grid-template-columns:repeat(3,1fr)}
  .trails .when{min-width:7em}
  .ranked>section{overflow:visible}
- .ranked>section:last-child{order:-1}
+ .ranked.chosen>section:last-child{order:-1}
+ .winners td:last-child,.market :is(td,th):is(:nth-child(2),:nth-child(3),:nth-child(4),:nth-child(5),:nth-child(6)),.works :is(td,th):nth-child(2){display:none}
+ .market small i{display:inline}
+ .market small,.works td{white-space:normal}
+ .supporters td:nth-child(2),.supporters td:nth-child(5){display:none}
+ .supporters td{white-space:normal}
  .year th:first-child{width:4.6em}
  .year tbody th small{display:block}
  .ev i,.ev .fl{display:none}

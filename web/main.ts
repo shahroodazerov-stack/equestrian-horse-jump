@@ -761,7 +761,7 @@ function fieldReport(ride:Ride){
  if(!rows.length)return ''
  const lines=rows.map(v=>{
   const path=v.wide.map(i=>'Wide '+i).concat(v.stops.map(i=>'Refusal '+i)).join(' · ')
-  return '<tr><td>'+btn('moment'+Math.max(0,v.tick-210),v.first===v.last?'Fence '+v.first:v.name,'link')+'</td><td>'+time(v.duration)+'</td><td>'+Math.round(v.pace)+'</td><td>'+(v.load===undefined?'—':Math.round(v.load*100)+'%')+'</td><td>'+v.penalty+'</td><td>'+(path||'Direct')+'</td></tr>'
+  return '<tr><td>'+btn('moment'+Math.max(0,v.tick-210),v.first===v.last?'Fence '+v.first:ride.c.land?'Fences '+v.first+' to '+v.last:v.name,'link')+'</td><td>'+time(v.duration)+'</td><td>'+Math.round(v.pace)+'</td><td>'+(v.load===undefined?'—':Math.round(v.load*100)+'%')+'</td><td>'+v.penalty+'</td><td>'+(path||'Direct')+'</td></tr>'
  })
  const header='<span class="tag">Sector performance</span><p>Speed uses the reference distance, including time spent circling. Load shows accumulated effort at the last fence in each sector. Select a sector to review its final effort.</p>'
  return header+table(['Sector','Split','m/min','Load','Faults','Line'],lines,'Cross-country sector splits')+'<span class="tag">Question by question</span>'
@@ -785,7 +785,7 @@ function results(){
  const reward=gold&&!res.score?res.time<=gold?'Gold':(res.time-gold).toFixed(2)+' s from gold':''
  const headline=res.status!==1?endings[res.status]:d?res.score.toFixed(2)+'%':res.score?+res.score.toFixed(2)+(res.score===1?' fault':' faults'):'Clear'
  const facts=(own?.facts??'')+(out?.place?stat('Place',ordinal(out.place)):'')+stat('Time',time(res.time))+(jumps.length?stat('Style',String(styleScore(jumps.map(q=>q.grade)))):'')+musical+(course.id==='event'?stat('Eventing penalties',String(convert(res.score))):'')+(!d&&res.status===1&&res.score&&sheet.timeFaults?stat('Time faults',String(sheet.timeFaults)):'')
- panel(headline,titleOf(course)+' · '+entryName(course,horse),`<div class="${q?'grid':''}"><div>${reward?`<div class="goldgoal">${reward}</div>`:''}<div class="stats">${facts}</div>${coaching}${analysis}${course.mode===2?fieldReport(r):''}${out?leaders(out):own?.body??''}</div>${q?standings(q):''}</div>`,
+ panel(headline,titleOf(course)+' · '+entryName(course,horse),`<div class="${q?'grid':''}"><div>${reward?`<div class="goldgoal">${reward}</div>`:''}<div class="stats">${facts}</div>${coaching}${analysis}${own?.body??''}${course.mode===2?fieldReport(r):''}${out?leaders(out):''}</div>${q?standings(q):''}</div>`,
  own?own.actions+(r.steps.length?btn('last','Replay'):''):(out?.waiting?primary('jumpOff','Ride the jump-off'):q?.reason==='Championship complete'?primary('salute','Closing salute'):q&&!q.ended?primary('resume','Next round'):course===intro&&res.status===1?primary('school1','Schooling round'):!q?primary('start','Ride again'):primary('comp','Championships'))+(course.circuit?btn('circuit','Choose a class'):'')+(rehearsal&&course.mode===2?btn('practicebrief','Practice options'):'')+(r.steps.length?btn('last','Replay'):'')+btn('home','Main menu'),!!q||d||course.mode===2||!!own?.wide,'')
  if(!view.software&&!cfg.reduced&&!d&&r.steps.length)rollReel(jumps)
 }
