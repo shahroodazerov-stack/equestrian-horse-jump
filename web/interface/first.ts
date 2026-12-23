@@ -33,7 +33,9 @@ const note=(mark:string)=>{seen=mark==='1';try{localStorage.setItem(place,mark)}
 export const firstTime=()=>!seen&&!app.disk.rides.length&&!app.disk.career&&!app.disk.session&&!Object.keys(app.disk.best).length
 export function startFirst(){
  first.on=first.waiting=was=true;ask='';app.horse=0;if(!seen)note('0')
- barn.open();first.barn=barn.on
+ // The photograph of the barn is there at once. The living one comes after the
+ // arena, because both draw on the same canvas and share their shaders.
+ first.barn=!!document.getElementById('barn')
  if(first.barn){
   document.body.classList.add('barn');document.getElementById('load')?.remove()
   // Something to read before the ride is there. begin() puts its own in this place.
@@ -59,8 +61,7 @@ function indoors(now:number){
   const n=document.getElementById('note'),line=spoken(beckon());if(n&&n.innerHTML!==line){n.innerHTML=line;n.classList.add('call')}
   firstFrame()
  }
- // The living one would take the graphics card from the arena that is being built.
- if(ready()||app.screen==='pause')barn.frame(now,dt)
+ if(ready()){if(!barn.on)barn.open();barn.frame(now,dt)}
  requestAnimationFrame(indoors)
 }
 export function take(){
