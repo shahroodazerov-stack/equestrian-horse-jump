@@ -89,13 +89,13 @@ The table names the left leg of each pair and its mirror. Hooves stand at x = .6
 | mouthL, mouthR | Poll | 1.3271 | 1.504 | ∓0.0423 | Corner of the lips |
 | bitL, bitR | Poll | 1.306 | 1.512 | ∓0.075 | Centre of the bit ring |
 | reinL, reinR | Poll | 1.282 | 1.486 | ∓0.083 | Where the rein leaves the ring |
-| gripL, gripR | Neck | 0.405 | 1.818 | ∓0.209 | The rider's hand on the rein, at rest |
+| gripL, gripR | Neck | 0.405 | 1.818 | ∓0.092 | The rider's hand on the rein, at rest |
 | saddle | Spine | 0.05 | 1.653 | 0 | Deepest point of the seat, on the leather |
 | pommel | Spine | 0.275 | 1.707 | 0 | Head of the saddle |
 | cantle | Spine | -0.28 | 1.721 | 0 | Back edge of the saddle |
 | seat | Spine | -0.034 | 1.733 | 0 | Middle of the rider's hips, sitting |
-| stirrupBarL, stirrupBarR | Spine | 0.036 | 1.531 | ∓0.269 | Where the leather comes out under the skirt |
-| ironL, ironR | Spine | 0.059 | 1.131 | ∓0.355 | The rider's ankle over the iron, for the first rider in jumping length |
+| stirrupBarL, stirrupBarR | Spine | 0.036 | 1.531 | ∓0.205 | Where the leather comes out under the skirt |
+| ironL, ironR | Spine | 0.059 | 1.142 | ∓0.380 | The rider's ankle over the iron, for the first rider in jumping length |
 | foreHoofL, foreHoofR | LFFoot, RFFoot | 0.699 | 0 | ∓0.167 | Middle of the front shoe, on the ground |
 | hindHoofL, hindHoofR | LHFoot, RHFoot | -0.71 | 0 | ∓0.167 | Middle of the hind shoe, on the ground |
 

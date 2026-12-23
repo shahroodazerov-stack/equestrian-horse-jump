@@ -97,7 +97,8 @@ export function bight(parent:T.Group,horse:T.SkinnedMesh,low:boolean,braids:bool
   const space=(a.y+b.y)*.5-crest.floor((a.x+b.x)*.5-.062,(a.z+b.z)*.5)
   const sweep=(1-ramp(space,.076,.23))*ramp(space,-.084,.01)
   const drift=.048+.061*(1-(1-turn)*(1-sweep))+.006*Math.sin(clock*6.6)*swing
-  const radius=.138-.013*close+.003*Math.sin(clock*11)*swing
+  // The spare rein keeps its length when the hands go apart or come together.
+  const radius=Math.sqrt(Math.max(.004,.0216-.232*Math.min(.0625,a.distanceToSquared(b))))+.003*Math.sin(clock*11)*swing
   const drop=Math.sqrt(Math.max(.0025,radius*radius-drift*drift))
   let size=0
   // Subtract the freely hanging parabola. The shortest lift that
@@ -110,7 +111,7 @@ export function bight(parent:T.Group,horse:T.SkinnedMesh,low:boolean,braids:bool
    p.y-=drop*bow
    // A soft transition into contact rounds the tension change
    // over several ticks. The correction vanishes at each hand.
-   const clearance=crest.floor(p.x,p.z)+.006-p.y
+   const clearance=crest.floor(p.x,p.z)+.009-p.y
    gap[i]=i===1||i===n-1?0:.5*(clearance+Math.sqrt(clearance*clearance+.0004*bow))
    while(size>=2){
     const l=hull[size-2],j=hull[size-1]

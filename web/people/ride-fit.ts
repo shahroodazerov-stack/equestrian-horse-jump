@@ -25,6 +25,7 @@ const side=[
  [149,131,125,101,47,37,40,12,-20]
 ]
 const rows=side.length,cols=side[0].length
+export const knots={x0:X0,y0:Y0,step:STEP,rows,cols}
 // Metres from the middle of the horse to its outside at this length and height.
 export function flank(x:number,y:number){
  const u=clip((x-X0)/STEP+1,1,cols-2.001),v=clip((y-Y0)/STEP+1,1,rows-2.001),i=Math.floor(u),j=Math.floor(v),s=u-i,t=v-j

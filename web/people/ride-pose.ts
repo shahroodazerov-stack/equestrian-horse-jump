@@ -160,9 +160,9 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins}
    const flex=Math.atan2(shank.x,shank.y)+sole,excess=Math.max(0,flex-.60)
    shoe.rotation.z=sole-excess+.17*Math.tanh(excess/.17)
    link(thigh,hip,knee);link(shin,knee,heel);shoe.position.copy(heel)
-   const eye=person.eyelet[j].clone().applyQuaternion(shoe.quaternion).add(heel).applyMatrix4(inverse),top=flank(BAR[0],BAR[1])+.004
+   const eye=person.eyelet[j].clone().applyQuaternion(shoe.quaternion).add(heel).applyMatrix4(inverse),top=flank(BAR[0],BAR[1])-.014
    for(let i=0;i<LINKS;i++){
-    const u=i/(LINKS-1),x=mix(BAR[0],eye.x,u),y=mix(BAR[1],eye.y,u),free=mix(top,side*eye.z,u),lie=flank(x,y)+.004
+    const u=i/(LINKS-1),x=mix(BAR[0],eye.x,u),y=mix(BAR[1],eye.y,u),free=mix(top,side*eye.z,u),lie=flank(x,y)+.004-.018*ramp(y,1.488,1.520)
     strap.at[i].set(x,y,side*(i===LINKS-1?free:.5*(free+lie+Math.sqrt((free-lie)**2+.00004)))).applyMatrix4(spine)
    }
    strap.lay()
@@ -195,7 +195,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins}
    const cue=aids[i],apart=(REIN.apart+.026*sit.give+.75*cue.handOut)*side
    const grip=apply(V(fist.x-.02*col+cue.handForward,fist.y+cue.handUp,apart),spine).addScaledVector(stir,follow)
    // Over a fence the hands go along the neck.
-   if(sit.give>0)grip.lerp(apply(V(GRIP[0]+REIN.along*sit.give,GRIP[1]-REIN.sink*sit.give+nod*.076,apart),neckM),ramp(sit.give,0,.6))
+   if(sit.give>0)grip.lerp(apply(V(GRIP[0]+REIN.along*sit.give,GRIP[1]-REIN.sink*sit.low+nod*.076,apart),neckM),ramp(sit.give,0,.8))
    if(cushionXC){
     // The grip already expects the lift. Take out the extra motion of its anchor.
     grip.x+=cushionXC.angle*.59
