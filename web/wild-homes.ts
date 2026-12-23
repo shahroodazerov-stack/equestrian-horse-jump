@@ -9,7 +9,8 @@ import {regions} from './estate-styles'
 import {skins} from './country-fence'
 import {scatter} from './cells'
 import {noise,type Relief} from './wild-relief'
-import {noiseShader} from './wild-ground'
+import {noiseShader,seat} from './wild-ground'
+import {walk} from './nature/stones'
 import {Kit,L,housesOf,houseMaterial,raise,sails,type C,type Stand} from './wild-houses'
 import type {Species} from './groves'
 import {park,clearings,parish} from './nature/park'
@@ -161,7 +162,7 @@ export function settle(root:T.Object3D,r:Relief,sun:T.Vector3,low:boolean){
  }
  // The woods stand back from the fences. Houses and walls have found their own distance.
  keep.push(...clearings(r))
- return {keep,solid,fields,trees,homes:stands,step:(t:number)=>{flutter.value=t;if(turning)turning.rotation.z=-t*.75}}
+ return {keep,solid,fields,trees,homes:stands,step:(t:number)=>{flutter.value=t;const p=seat.at?.value;if(p)walk.step?.(p.x,p.z);if(turning)turning.rotation.z=-t*.75}}
 }
 
 // Clipped rows, mounded and close. Single plants stand on them near the lens.
