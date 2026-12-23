@@ -38,7 +38,7 @@ const seen:Record<string,Heard>={
 for(const key of Object.keys(en).filter(k=>!/^(over|luana|halvard|valentin)/.test(k))){
  const q=seen[key];ok.ok(q,key+' has no round here')
  const m=memory();if(['win','winclose'].includes(key))m.facts.push({...result(1),at:at-9})
- if(['clear','oxer','upright','rails','again'].includes(key))Object.assign(q.round,{best:spot('oxer',{n:3}),saved:[spot('upright',{n:4})],fright:[spot('water',{n:6})],lost:spot('combination',{n:7,part:2})})
+ if(['clear','oxer','upright','rails','again','win','placed'].includes(key))Object.assign(q.round,{best:spot('oxer',{n:3}),saved:[spot('upright',{n:4})],fright:[spot('water',{n:6})],lost:spot('combination',{n:7,part:2})})
  m.facts.push(q.round);if(q.result)m.facts.push(q.result)
  ok.equal(keyOf(m,q),key)
  // A real course under it, a clear run before it and a round here a year ago.

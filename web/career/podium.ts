@@ -99,6 +99,14 @@ function slots({m,q,o,past,mine,n}:State,l:Lang):Record<string,string>{
  out.imevent=q.cls==='grandprix'?'im Großen Preis von '+city:q.cls==='final'?'im Finale':q.cls==='championship'?'im Championat':q.cls==='derby'?'im Derby':q.cls==='bars'?'im Springen über sechs Barren':['ride','combined'].includes(q.cls)?'in '+city:'im Springen über '+tall.replace('.',',')+' Meter'
  return out
 }
+// What was chosen, as it stands in `heard`: the class in eight letters, then the
+// key and the number of the words. A career keeps no entry over forty letters.
+const idOf=(q:Result)=>'p.'+Math.floor(dice('podium',q.at,q.day??0,q.cls,q.tall,q.h)()*36**6).toString(36)
+export function chosen(entry:string):string[]{
+ const [,call,shown]=entry.split(' '),[key,i,j]=(shown??'').split('/')
+ return ['call/'+call,...(j===undefined?['page/'+shown]:['see/'+key+'/'+i,...(j?['line/'+key+'/'+j]:[])])]
+}
+const short=(id:string,call:string,[a,b]:string[])=>[id,call.slice(5),a.startsWith('page/')?a.slice(5):a.slice(4)+'/'+(b?.split('/')[2]??'')].join(' ')
 export function podium(m:Memory,q:Result,o:Told,heard:string[],lang:Lang):Page|undefined{
  const n=placeOf(q);if(n<1||n>3)return
  const s=state(m,q,o,heard),en=standOf('en'),words={en:slots(s,'en'),de:slots(s,'de')},clean=s.mine.length>0&&s.mine.every(r=>done(r)&&!r.rails?.length)
@@ -107,8 +115,8 @@ export function podium(m:Memory,q:Result,o:Told,heard:string[],lang:Lang):Page|u
  type Part='call'|'page'|'see'|'line'
  const text=(p:Part,key:string,i:number,l:Lang):string[]=>{const t=standOf(l)[p][key][i] as string|readonly string[];return typeof t==='string'?[t]:p==='page'?t.filter((_,k)=>k!==1):[t[1]]}
  const fits=(p:Part,key:string,i:number)=>(['en','de'] as const).every(l=>text(p,key,i,l).every(t=>!/[{}]|undefined|NaN/.test(fill(t,l))))&&!(q.level>1&&text(p,key,i,'en')[0][0]==='~')&&!(q.level<3&&text(p,key,i,'en')[0][0]==='^')&&(clean||!/carry the poles/.test(text(p,key,i,'en').join()))
- // The class by its week, its day, its height and the horse. Nothing else on earth is called that.
- const id=['podium',q.at,q.day??'',q.cls,q.tall,q.h].join('.'),found=heard.find(x=>x.startsWith(id+' '))
+ // The class by its week, its day, its height and the horse. An entry from words that are no longer there is chosen again.
+ const id=idOf(q),there=(t:string)=>{const [p,k,i]=t.split('/');return !!en[p as Part]?.[k]?.[+i]&&fits(p as Part,k,+i)},at=heard.findIndex(x=>x.startsWith(id+' ')),found=at<0?undefined:chosen(heard[at])
  const show=(picked:string[]):Page=>{
   const out:Page={key:'',call:'',see:''}
   for(const t of picked){
@@ -120,8 +128,9 @@ export function podium(m:Memory,q:Result,o:Told,heard:string[],lang:Lang):Page|u
   }
   return out
  }
- if(found)return show(found.slice(id.length+1).split(' '))
- const r=dice(o.seed,'podium',id),before=heard.filter(x=>x.startsWith('podium.')).map(x=>x.split(' ')),last=(t:string)=>before.reduce((n,x,i)=>x.includes(t)?i:n,-1)
+ if(found?.every(there))return show(found)
+ if(at>=0)heard.splice(at,1)
+ const r=dice(o.seed,'podium',id),before=heard.filter(x=>x.startsWith('p.')).map(chosen),last=(t:string)=>before.reduce((n,x,i)=>x.includes(t)?i:n,-1)
  const draw=(p:Part,key:string,fresh=false):string|undefined=>(en[p][key]??[]).map((_,i)=>({i,t:p+'/'+key+'/'+i,z:r()})).filter(q=>fits(p,key,q.i)&&!(fresh&&last(q.t)>=0)).sort((a,b)=>last(a.t)-last(b.t)||a.z-b.z)[0]?.t
  const call=calls(s).map(k=>draw('call',k,k==='again')).find(Boolean)
  let shown:string[]=[]
@@ -133,6 +142,6 @@ export function podium(m:Memory,q:Result,o:Told,heard:string[],lang:Lang):Page|u
  // Every page of a kind was used not long ago: then the one that rested longest.
  if(!shown.length){const k=keys(s)[0],page=draw('page',k);if(page)shown=[page]}
  if(!call||!shown.length)return
- heard.push([id,call,...shown].join(' '));trim(heard)
+ heard.push(short(id,call,shown));trim(heard)
  return show([call,...shown])
 }
