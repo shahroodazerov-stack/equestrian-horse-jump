@@ -158,7 +158,7 @@ export const podium:Stand={
    'Der Fotograf bittet dich, etwas näher heranzukommen. Dann nimmt er den ersten Platz allein auf.',
    '{Horse} probiert die Siegerblumen, während keiner hinsieht.',
    'Ihr gebt euch über zwei Pferdehälse hinweg die Hand. {Horse} nimmt dem anderen Pferd die Decke übel.',
-   'In der Ehrenrunde reitest du als Zweites. {Horse} findet, das ist noch nicht entschieden.',
+   'In der Ehrenrunde reitest du an zweiter Stelle. {Horse} findet, das ist noch nicht entschieden.',
    'Die zweite Schleife ist so groß wie die erste. Man muss dicht davorstehen, um den Unterschied zu sehen.'],
   third:[
    '~Es ist eine Decke zu wenig da. {Horse} bekommt einen Klaps auf den Hals, von einem Mann mit Krawatte.',
