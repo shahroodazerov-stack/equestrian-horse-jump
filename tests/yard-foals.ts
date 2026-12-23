@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import {dice,horseNames,pickOf} from '../content/people'
 import {coats} from '../content/coats'
 import {options} from '../content/wardrobe'
-import {ages,empties,fillies,lessons,losses} from '../content/yard/names'
+import {ages,colts,empties,fillies,lessons,losses} from '../content/yard/names'
 import {books,elders,heredity,newcomer,six,stallions,type Stallion} from '../content/yard/stallions'
 import {coatOf,copies,exactCoat,read,write} from '../web/yard/genes'
 import {costOf,inbredOf,inbreeding,keyOf,nameOf,parentsOf,sayLine,shared,stallion,treeOf,type Register,type Tree} from '../web/yard/pedigree'
@@ -124,6 +124,32 @@ const breed=(s:Stallion|string,i:number,seed:number,at=moment(1,16)):Born=>birth
  const rows=[...stallions].map(s=>{const f=Array.from({length:200},(_,i)=>breed(s,i,i*17+3).life);return '| '+s.name+' | '+(heightOf(s.can)/100).toFixed(2)+' | '+(mean(f.map(l=>heightOf(l.cap)))/100).toFixed(2)+' ± '+(wide(f.map(l=>heightOf(l.cap)))/100).toFixed(2)+' | '+[1,2,0].map(k=>mean(f.map(l=>l.nature[k])).toFixed(0)).join(' | ')+' | '+mean(f.map(l=>l.size)).toFixed(0)+' |'})
  say('## Two hundred foals of each stallion','','Out of sixty mares for 1.35 m to 1.50 m. Bold, careful and calm as means, 50 is ordinary.','','| Stallion | He could | His foals can, m | Bold | Careful | Calm | cm |','| --- | ---: | ---: | ---: | ---: | ---: | ---: |',...rows,'',
   'Of 6,000 foals by all 24: '+pct(big/6000)+' for 1.60 m or more, '+pct(both/6000,2)+' both bold and careful at 75 or more. The most complete one has '+best+' of its weakest trait when fully trained.','')
+}
+
+// --- The book in later seasons ------------------------------------------------------------------------
+{
+ // No young stallion shares his name with a horse that one meets elsewhere.
+ const names=Object.values(colts).flat(),taken=new Set([...horseNames,...stallions.map(s=>s.name),...Object.values(elders).map(e=>e[0]),...fillies]);assert.equal(new Set(names).size,names.length);for(const n of names)assert.ok(!taken.has(n),n)
+ for(const seed of [4,5,6]){
+  const {list,own}=bookAt(seed,30),young=list.filter(s=>s.key[0]==='y'),houses=new Map<string,number>();for(const s of young)houses.set(s.book,(houses.get(s.book)??0)+1)
+  assert.ok(list.length>=20&&houses.size===6&&Math.max(...houses.values())<young.length*.4,'Every book has its turn: '+[...houses]);assert.equal(new Set(young.flatMap(s=>[s.known,s.fault])).size,young.length*2,'No sentence twice')
+  for(const s of young){assert.ok(inbredOf(s.key,own)<=.0626,s.name+' is inbred');assert.ok(![...s.can,...s.nature].every(v=>v>=85));assert.ok(nameOf(s.by,own)&&s.fee>=600)}
+ }
+}
+
+// --- Bred at home --------------------------------------------------------------------------------------
+// Sires and dams of the yard itself, over many generations and near relatives
+// among them. Every foal has to fit into the save, with names in its papers.
+{
+ const r=dice('home'),pick=<T>(a:readonly T[])=>a[Math.floor(r()*a.length)],reg:Register={},yard:{l:Life,k:string}[]=[]
+ for(let i=0;i<10;i++){const l=from(300+i,145,i%6,pick(['black','palomino','dapple','cremello','piebald','dun','blueroan']));yard.push({l:{...l,sex:i%2?2:0},k:keyOf(i)});reg[keyOf(i)]=['Horse '+i,l.sire,l.dam]}
+ for(let i=0;i<400;i++){
+  const m=pick(yard.filter(q=>q.l.sex===0)),s=pick(yard.filter(q=>q.l.sex===2)),at=moment(4+Math.floor(i/20),8+i%22),dam=parentOf(m.l,m.k,at),c=JSON.parse(JSON.stringify(cover(parentOf(s.l,s.k,at),at,i*31+7))) as ReturnType<typeof cover>
+  const b=birth(c,dam,reg),k=keyOf(100+i),saved=JSON.parse(JSON.stringify(b.life));if(!lives(b.life.genes))continue
+  assert.ok(sound(saved),'The save refuses '+JSON.stringify(saved));assert.deepEqual(saved,b.life);reg[k]=['Foal '+i,b.life.sire,b.life.dam]
+  assert.ok(nameOf(b.life.sire,reg)&&nameOf(b.life.dam,reg));for(const q of portrait(b,reg,[shown(s.l),shown(m.l)]))assert.ok(!/undefined|NaN|\{|\}/.test(q),q)
+  if(yard.length<40)yard.push({l:b.life,k});else yard[10+Math.floor(r()*30)]={l:b.life,k}
+ }
 }
 
 // --- Growing up --------------------------------------------------------------------------------------

@@ -10,7 +10,7 @@ export const colts:Record<string,string[]>={
  weser:list('Kaltenbach, Kahnfahrt, Karstadler, Kienspan, Kieselgrund, Klosterhof, Kreuzweg, Kupferdach, Kuckucksruf, Sandregen, Saatkrähe, Schieferdach, Schleusenwart, Senfkorn, Spätlese, Stallfunken, Steinpilz, Strandhafer'),
  bocage:list('Beaufroid, Bigarreau, Blé Noir, Bouton d’Or, Brin d’Osier, Broussaille, Buissonnier, Vagabondage, Valsonne, Vent d’Autan, Verdoyant, Verre d’Eau, Vieux Moulin, Vive Eau, Chemin Creux, Clou de Girofle, Pain Perdu, Pied Marin'),
  polder:list('Waterwolf, Weerlicht, Wierook, Winterkoning, Witlof, Woelwater, Wolkbreuk, Woudreus, Wijnrank, Duinpan, Ebstroom, Hooiberg, Kiekendief, Mistbank, Poldermolen, Schemerlamp, Stuifzand, Zandplaat'),
- liffey:list('Lantern Fly, Larch Gate, Lobster Pot, Long Acre, Lucky Heel, Lurcher, Lych Gate, Lighthouse Keeper, Ashen Key, Counting House, Dovecote, Far Paddock, Grindstone, Ironmonger, Mill Race, Orchard Wall, Penny Whistle, Turf Stack'),
+ liffey:list('Lantern Fly, Larch Gate, Lobster Pot, Lodging House, Lucky Heel, Lurcher, Lych Gate, Lighthouse Keeper, Ashen Key, Counting House, Dovecote, Far Paddock, Grindstone, Ironmonger, Mill Race, Orchard Wall, Penny Whistle, Turf Stack'),
  belt:list('Strandskade, Fyrtårn, Vesterlys, Stenbider, Skovsneppe, Regnbyge, Månesten, Høststorm, Klitvej, Rugbrød, Tordensky, Isfugl, Lygtemand, Bølgebryder, Kornmod, Havgus, Sivsko, Tangrose')
 }
 
