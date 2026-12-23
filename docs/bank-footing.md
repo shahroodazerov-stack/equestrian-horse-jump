@@ -1,6 +1,6 @@
 # Athens under floodlights · 0.10.329
 
-[WebGL2](../evidence/circuit/bank-footing-329/gl.mp4) · [WebGPU](../evidence/circuit/bank-footing-329/gpu.mp4)
+[WebGL2](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/bank-footing-329/gl.mp4) · [WebGPU](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/bank-footing-329/gpu.mp4)
 
 In horse1.mp4 at 3241–3244.5 seconds the mounted pair casts shadows in several directions. At 5927.02–5928.32 the feet of the orange wings sit against a darker patch of footing. In our Follow view on bright sand one edge of each jump looked suspended.
 

@@ -1,10 +1,10 @@
 # Thalia over the first fence · 0.10.14
 
-[Watch the four-second comparison](../evidence/circuit/blade.mp4)
+[Watch the four-second comparison](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/blade.mp4)
 
 Look just ahead of the rider’s knee as the near foreleg comes forward. The skin slides forward below the shoulder blade, then draws back when the foot passes under the chest. The narrow patch of light at the top of the blade moves the other way. The saddle now has a leather panel under the pommel and a broad girth with seams and an open brass buckle.
 
-![Thalia approaching the fence before and after the shoulder and saddle changes](../evidence/circuit/blade.jpg)
+![Thalia approaching the fence before and after the shoulder and saddle changes](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/blade.jpg)
 
 The silent clip pairs the previous shoulder and tack on the left with the new ones on the right. Both use the same school replay, fixed lights, tracking camera and Cinematic horse. The left view disables the two new shape controls with the original saddle in place. The 96 frames cover ticks 389 to 864 in steps of five at 24 fps. The first takeoff is at tick 629. The close framing holds the horse in place so you can compare the moving skin with the edge of the girth.
 

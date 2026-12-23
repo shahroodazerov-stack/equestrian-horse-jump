@@ -1,6 +1,6 @@
 # Inside the hind leg · 0.10.331
 
-[WebGL2 comparison](../evidence/circuit/hind-fold-331/gl.mp4) · [WebGPU comparison](../evidence/circuit/hind-fold-331/gpu.mp4)
+[WebGL2 comparison](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/hind-fold-331/gl.mp4) · [WebGPU comparison](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/hind-fold-331/gpu.mp4)
 
 At 5983.55–5984.55 seconds in horse1.mp4 the bay's trailing legs unfold during the landing. At 55.3–59.3 in horse2.mp4 the grey changes from a tuck to a push and back again. Watch where the inner thigh meets the narrower leg. In the Performance mesh a few edges nearly disappeared during that fold.
 

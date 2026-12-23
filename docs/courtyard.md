@@ -1,6 +1,6 @@
 # The courtyard gate
 
-[Watch the approach and landing](../evidence/circuit/gate.mp4) or [compare the riding and three-quarter views](../evidence/circuit/gate.jpg).
+[Watch the approach and landing](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/gate.mp4) or [compare the riding and three-quarter views](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/gate.jpg).
 
 At 5173–5178 seconds in horse1.mp4, the camera sees the horse through an open blue fence. White walls with recessed blue windows and pink flowers frame the rail. On the far side the low sun picks out the bars against the grass. The Athens version has open window reveals, a stepped return on each wall, two climbing stems per face and a separate round pole in the cups. The gate hangs on the approach side, leaving a clear path for the top pole to fall behind it.
 

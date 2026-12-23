@@ -5,6 +5,7 @@ import {visit,coursesAt} from '../content/circuit'
 import {Run} from '../web/run'
 import {empty} from '../web/sim'
 import {landmarks} from '../web/limb'
+import {sides} from '../web/horse/rein-strap'
 
 // Only texture painting needs a DOM. Run the unmodified rig, limb
 // solver and both passes of the tail with their actual shared buffer.
@@ -55,10 +56,10 @@ for(const low of [true,false]){
    foreCount++
    rise+=Math.abs(knee.y-elbow.y)
    const pos=actor.reins[leg===1?0:1][0].leather.geometry.attributes.position
-   for(let j=0;j<pos.count;j+=6){
+   for(let j=0;j<pos.count;j+=sides){
     span.end.setScalar(0)
-    for(let k=0;k<6;k++)span.end.add(v.fromBufferAttribute(pos,j+k))
-    span.end.divideScalar(6)
+    for(let k=0;k<sides;k++)span.end.add(v.fromBufferAttribute(pos,j+k))
+    span.end.divideScalar(sides)
     if(j>0)clearance=Math.min(clearance,span.closestPointToPoint(knee,true,near).distanceTo(knee))
     span.start.copy(span.end)
    }

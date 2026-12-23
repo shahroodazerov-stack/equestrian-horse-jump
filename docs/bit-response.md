@@ -1,6 +1,6 @@
 # Taking contact after landing
 
-[Watch the bay through the first second after touchdown](../evidence/circuit/bit-response.mp4). This WebGL 2 close-up samples the guided Athens Challenge at fence 11 from tick 13258 to 13378, every five ticks at 24 fps. Compare the [previous right profile](../evidence/circuit/bit-223/0_35_1.jpg).
+[Watch the bay through the first second after touchdown](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/bit-response.mp4). This WebGL 2 close-up samples the guided Athens Challenge at fence 11 from tick 13258 to 13378, every five ticks at 24 fps. Compare the [previous right profile](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/bit-223/0_35_1.jpg).
 
 Watch the line from the ring towards the nose. The lower edge rolls away and the pad beneath it drops as the rider gathers the reins. The response peaks about two thirds of a second after landing and settles again. A quieter movement occasionally breaks the stillness between efforts. The side view in horse1.mp4 around 5175.85–5177.85 seconds and the landing and recovery in horse2.mp4 around 58.4–63.4 seconds informed the motion. The timing is an approximation.
 

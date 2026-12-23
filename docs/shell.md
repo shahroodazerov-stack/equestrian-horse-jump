@@ -2,7 +2,7 @@
 
 The WebGPU main camera can now skip hidden runs of triangles in both the architectural shell and the seating structure. A roof or post behind the camera can still cast a shadow in view. The selector retains anything in the shadow camera as well as the viewing camera. It falls back to the full seating structure unless there is exactly one shadow light. The scoreboard relay has its own view and draws first. The original geometry returns at the end of each pass.
 
-The [west stand replay](../evidence/circuit/eaves-323/gpu.mp4) shows the reference on the right. All 14 new WebGPU frames matched the corresponding 0.10.323 PNGs exactly. These [measurements](../evidence/circuit/shell-324/motion.json) cover the rail strike through recovery, with 6,657,244 triangles before and 6,453,548 after, a 3.06% drop. The camera is Trackside at 720 × 405 on Performance. The first sample is tick 1199 of tests/traces/contact.json, advancing 12 ticks per sample.
+The [west stand replay](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/eaves-323/gpu.mp4) shows the reference on the right. All 14 new WebGPU frames matched the corresponding 0.10.323 PNGs exactly. These [measurements](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/shell-324/motion.json) cover the rail strike through recovery, with 6,657,244 triangles before and 6,453,548 after, a 3.06% drop. The camera is Trackside at 720 × 405 on Performance. The first sample is tick 1199 of tests/traces/contact.json, advancing 12 ticks per sample.
 
 ## Timing correction
 
@@ -16,11 +16,11 @@ All 35 pairs matched exactly. WebGL2 already applied this selection and provides
 
 | Setting | Before | Filtered | Saved |
 | --- | ---: | ---: | ---: |
-| [WebGPU Performance](../evidence/circuit/shell-324/union.json) | 3,102,337 | 2,996,841 | 3.40% |
-| [WebGPU Quality](../evidence/circuit/shell-324/union.json) | 12,748,360 | 12,615,968 | 1.04% |
-| [WebGPU Cinematic](../evidence/circuit/shell-324/cinema.json) | 16,586,691 | 16,454,299 | 0.80% |
-| [WebGL2 Performance](../evidence/circuit/shell-324/gl.json) | 2,321,605 | 2,270,717 | 2.19% |
-| [WebGL2 Quality](../evidence/circuit/shell-324/gl.json) | 9,814,357 | 9,750,197 | 0.65% |
+| [WebGPU Performance](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/shell-324/union.json) | 3,102,337 | 2,996,841 | 3.40% |
+| [WebGPU Quality](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/shell-324/union.json) | 12,748,360 | 12,615,968 | 1.04% |
+| [WebGPU Cinematic](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/shell-324/cinema.json) | 16,586,691 | 16,454,299 | 0.80% |
+| [WebGL2 Performance](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/shell-324/gl.json) | 2,321,605 | 2,270,717 | 2.19% |
+| [WebGL2 Quality](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/shell-324/gl.json) | 9,814,357 | 9,750,197 | 0.65% |
 
 Run `node tests/gallery-bounds.mjs` for the shell geometry tests and `npx tsx tests/surface-view.ts` for moving light and terrain checks. The geometry tests examined 6,701,200 triangles across 200 views of all ten venues at both detail levels and both clip depth conventions. Every omitted triangle was outside the viewing volume. The moving light check retained an off-screen caster, dropped it as the light moved away and restored it on return. TypeScript passed. The full npm suite passed on 0.10.322.
 

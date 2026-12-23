@@ -1,6 +1,6 @@
 # Tail ends after landing · 0.10.268
 
-[Bay in Follow, before and after](../evidence/circuit/tips-268/tips.mp4) · [Grey in Follow](../evidence/circuit/tips-268/silver.mp4)
+[Bay in Follow, before and after](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/tips-268/tips.mp4) · [Grey in Follow](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/tips-268/silver.mp4)
 
 The rear view in horse1.mp4 at 5557.25–5558.25 seconds shows darker bundles just below the dock separating into loose wisps past the hocks. In horse2.mp4 at 58.6–60.6 the grey lands over the black and yellow poles with a soft outline against the grass. In our Follow camera the ends of dark locks separated into isolated black pixels during the fast sweep towards 1B.
 

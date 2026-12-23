@@ -1,6 +1,6 @@
 # The front of the chest
 
-[Watch the takeoff, fold and recovery](../evidence/circuit/pectoral.mp4) on the first Athens fence. The horse and rider are isolated against a plain background and the camera follows the trunk. The bit and jaw obscure part of the chest during the fold. The 32 frames were rendered on WebGL 2 in software and encoded at 24 fps. The run in tests/chest-film.mjs checks a clear round before replaying ticks 710 to 865.
+[Watch the takeoff, fold and recovery](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/pectoral.mp4) on the first Athens fence. The horse and rider are isolated against a plain background and the camera follows the trunk. The bit and jaw obscure part of the chest during the fold. The 32 frames were rendered on WebGL 2 in software and encoded at 24 fps. The run in tests/chest-film.mjs checks a clear round before replaying ticks 710 to 865.
 
 The earlier chest flowed in one broad curve across the sternum. In the competition approach in horse1.mp4 around 1:22:21–1:22:22 the two shoulders read separately as the horse turns. The new surface rolls in at the sternum, out over each muscle and back at the groove towards the shoulder. A small amount of shading follows these folds in the skin. The form is an approximation. The clip does not establish millimetre dimensions.
 

@@ -1,6 +1,6 @@
 # Skin over the last ribs · 0.10.36
 
-[Compare one landing at 24 fps](../evidence/circuit/flank.mp4)
+[Compare one landing at 24 fps](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/flank.mp4)
 
 The upper image is the previous build. The lower image uses the revised skin. Watch just behind the saddle pad and above the stifle as the forefeet land. These are 28 frames from Athens Challenge ticks 815–950, shown at simulation speed. The clip uses the Footwork camera, a Cinematic bay and compact scenery on software WebGL 2. It is silent. The render time per frame exceeds the playback interval on this machine.
 

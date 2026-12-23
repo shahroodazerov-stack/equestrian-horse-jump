@@ -1,6 +1,6 @@
 # Reflected outdoor light · 0.10.125
 
-[Compare cross-country and dressage](../evidence/circuit/sky-probe.jpg). The first two rows show WebGL before and after, then the same pair on WebGPU. Look for reflected daylight along the neck, jacket sleeves, cheekpieces and boots. The daylight stadium system already supplies the Grand Prix ring. These two courses previously used a hemisphere and direct lights alone.
+[Compare cross-country and dressage](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/sky-probe.jpg). The first two rows show WebGL before and after, then the same pair on WebGPU. Look for reflected daylight along the neck, jacket sleeves, cheekpieces and boots. The daylight stadium system already supplies the Grand Prix ring. These two courses previously used a hemisphere and direct lights alone.
 
 The renderer samples the cloud dome in linear colour and reads the silhouettes and colours at the outer edge of all three ridge meshes. A 256 × 128 floating-point map wraps this sky around the horse. The dressage rectangle receives a warmer reflection from the sand and a strip of shadow from the stands. Cross-country uses ochre earth and scrub colours. The strongest lobe is a broad glow aligned to the direct sun. A smaller hemisphere contribution keeps shaded details legible. Each map is disposed when leaving its scene.
 

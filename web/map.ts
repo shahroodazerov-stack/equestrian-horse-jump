@@ -1,3 +1,4 @@
+import {tr} from '../content/text'
 import {challenge,paceSections,Pace} from '../content/pace'
 import {Course,P,label,len} from '../content/courses'
 import {letters} from './venue'
@@ -128,7 +129,7 @@ export function map(canvas:HTMLCanvasElement,c:Course,s?:Float32Array,route=c.ro
   ctx.font=`680 ${small?13:15}px 'Archivo Variable',Arial,sans-serif`
   c.g.forEach((g,j)=>{
    if(!selected(j)||g.alt&&xc)return
-   const text=g.k?label(g).replace(' • wide',''):g.num?'Finish':'Start',wide=ctx.measureText(text).width+(g.k?10:4)
+   const text=g.k?label(g).replace(' • wide',''):g.num?tr`Finish`:tr`Start`,wide=ctx.measureText(text).width+(g.k?10:4)
    const [u,v]=[px(g.p[0]),py(g.p[1])],[a,b]=g.d,reach=Math.max(g.w*scale*.5,xc?3:6)+wide*.5*Math.abs(b)+tall*.5*Math.abs(a)+5
    let best=Infinity,x=u,y=v
    for(const out of [1,-1,1.35,-1.35,1.8,-1.8])for(const along of [0,12,-12,24,-24,36,-36]){

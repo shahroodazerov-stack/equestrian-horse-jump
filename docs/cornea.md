@@ -1,6 +1,6 @@
 # Light under the upper eyelid · 0.10.109
 
-[Compare both eyes and a blink](../evidence/circuit/cornea.jpg)
+[Compare both eyes and a blink](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/cornea.jpg)
 
 The upper strip shows the previous WebGPU replay. In the lower strip, look at the pale band across the upper iris and how it disappears as the eyelashes descend. The last two panels look across from the opposite side. The highlight moves as the poll rotates. It can be quite faint at grazing angles.
 

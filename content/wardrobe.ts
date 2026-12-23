@@ -110,6 +110,8 @@ function tidy<T extends Horse|Rider>(from:unknown,base:T,teams?:readonly string[
  }
  return out as Partial<T>
 }
+// The looks of one horse of its own, over those of the shape it is drawn with.
+export const checkedLooks=(v:unknown,shape:number):Partial<Horse>=>tidy(v,stock.horses[shape]??stock.horses[0])
 // Keeps only what differs from the stock and is valid, so a damaged or older
 // file falls back to the horse as it came.
 export function checkedYard(v:unknown,teams?:readonly string[]):Yard|undefined{

@@ -1,6 +1,6 @@
 # Athens fence numbers · 0.10.328
 
-[WebGL2 comparison](../evidence/circuit/numbers-328/gl.mp4) · [WebGPU comparison](../evidence/circuit/numbers-328/gpu.mp4) · [Floodlit sand](../evidence/circuit/numbers-328/sand.mp4)
+[WebGL2 comparison](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/numbers-328/gl.mp4) · [WebGPU comparison](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/numbers-328/gpu.mp4) · [Floodlit sand](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/numbers-328/sand.mp4)
 
 Watch the blue cap just outside the orange wing in horse1.mp4 at 5927.02–5928.32 seconds. There is another view near the scrolls at 5938.55–5941.55. The markers look like tapered white blocks. The chase view in horse2.mp4 at 60–64 seconds shows how quickly objects at the edge of the screen leave the frame. Printing each of the four faces helps on the turn.
 

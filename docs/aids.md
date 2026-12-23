@@ -1,6 +1,6 @@
 # Opening the rein in a turn
 
-[Watch a right bend from Follow](../evidence/circuit/aids.mp4) · [Inspect the hand, elbow, heel and stirrup](../evidence/circuit/aids.jpg)
+[Watch a right bend from Follow](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/aids.mp4) · [Inspect the hand, elbow, heel and stirrup](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/aids.jpg)
 
 Replay the Athens Schooling round from tick 1696 to 2032. Compare the first row of the stills at tick 1815, before and after. Look just above the left stirrup and at the glove beyond the neck. The second row looks back at the inside hand from the opposite side on WebGPU. The last row shows what is visible in Follow. The steering cues are deliberately small.
 

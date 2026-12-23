@@ -6,7 +6,7 @@ The Performance grass shader now samples a single-channel texture of 15,700 shor
 
 ## Comparison
 
-[WebGL2](../evidence/circuit/cuttings-347/ridegl.mp4) and [WebGPU](../evidence/circuit/cuttings-347/ridegpu.mp4) show 0.10.346 on the left and 0.10.347 on the right. Thalia approaches the first Athens Schooling fence in daylight. A 26° close camera follows the right forefoot after the Footwork pass. The HUD is hidden. Each half is 720 × 405 cropped to 404 high. The contact replay runs at normal speed, ticks 566–650 by six at 20 fps.
+[WebGL2](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/cuttings-347/ridegl.mp4) and [WebGPU](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/cuttings-347/ridegpu.mp4) show 0.10.346 on the left and 0.10.347 on the right. Thalia approaches the first Athens Schooling fence in daylight. A 26° close camera follows the right forefoot after the Footwork pass. The HUD is hidden. Each half is 720 × 405 cropped to 404 high. The contact replay runs at normal speed, ticks 566–650 by six at 20 fps.
 
 The change is subtle in motion. Fine highlights appear between shoots and disappear as the foot lifts. Both final frames matched exactly on each renderer. The 15 pairs matched in draw and triangle counts. The flat floor and thin patches remain visible.
 

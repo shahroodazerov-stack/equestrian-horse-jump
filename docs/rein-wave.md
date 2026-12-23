@@ -1,6 +1,6 @@
 # Slack leather on landing
 
-[Inspect rein movement](../evidence/circuit/rein-wave.mp4) on the Athens Challenge. The upper view is the previous movement, with the revised movement below. Both use the Cinematic horse. A 40 fps sequence at riding speed is followed by a slower repeat. The inspection lens follows the line between the rider's near hand and the bit.
+[Inspect rein movement](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/rein-wave.mp4) on the Athens Challenge. The upper view is the previous movement, with the revised movement below. Both use the Cinematic horse. A 40 fps sequence at riding speed is followed by a slower repeat. The inspection lens follows the line between the rider's near hand and the bit.
 
 In horse1.mp4 at 54:03.9–54:08.6, the pair turns in, jumps the aqueduct, lands and turns again. The rider stays low as the neck reaches, then recovers. The source supports the timing of that recovery. The thin strap and the amount of slack cannot be measured precisely at this distance.
 

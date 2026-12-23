@@ -1,6 +1,6 @@
 # Under the west canopy · 0.10.323
 
-[Trackside on WebGL2](../evidence/circuit/eaves-323/gl.mp4) · [Trackside on WebGPU](../evidence/circuit/eaves-323/gpu.mp4)
+[Trackside on WebGL2](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/eaves-323/gl.mp4) · [Trackside on WebGPU](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/eaves-323/gpu.mp4)
 
 The left half shows 0.10.322. Look above the rider and behind the stairs on the right. Daylight now comes through a narrow opening under the roof. The supports descend behind the upper tier. Previously the columns passed through the seating area at −14 m in stand coordinates. The new piers sit at −15.63 m between the seat backs and the perimeter wall. Braces carry the lower truss ends back to the piers. The seven bays share the transverse beam. Service portals remain open.
 

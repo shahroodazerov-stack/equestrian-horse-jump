@@ -4,7 +4,7 @@ In horse1.mp4 around 1:21:56 the turf loses much of its yellow as the horse ride
 
 Outdoor daylight now uses the local loss of direct light to shift the grass base and the near blades towards a cooler green. Where the light is diffuse, the baked contrast from rolling is reduced by up to 54%. Sand, floodlights and the diffuse indoor fields bypass this adjustment. The light field is still an approximation of the roof. This adds a sample per grass map texel during preparation and does not model moving cloud shadows.
 
-![Old and new turf at the edge and under cover](../evidence/circuit/canopy-grass.jpg)
+![Old and new turf at the edge and under cover](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/canopy-grass.jpg)
 
 Each pair of rows shows the earlier build above the revision. WebGL appears first and WebGPU second. Left is the canopy edge, right is full shade. These are controlled poses from tests/cover.mjs at tick 748 with the side camera. The horse was moved laterally for this test.
 

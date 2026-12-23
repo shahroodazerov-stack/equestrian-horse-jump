@@ -6,4 +6,4 @@
 import {fileURLToPath} from 'node:url'
 const root=fileURLToPath(new URL('..',import.meta.url)),outDir=process.env.TARGET
 if(!outDir)throw Error('Set TARGET to a folder outside dist')
-export default {root,base:'./',build:{outDir,emptyOutDir:true,chunkSizeWarningLimit:9999},plugins:[{name:'still',enforce:'pre',resolveId:(id,from)=>/\/scene(\.ts)?$/.test(id)&&from?.includes('/web/')?root+'tests/still-view.ts':undefined}]}
+export default {root,base:'./',build:{outDir,emptyOutDir:true,chunkSizeWarningLimit:9999},plugins:[{name:'still',enforce:'pre',resolveId:(id,from)=>/\/(scene|stable-set)(\.ts)?$/.test(id)&&from?.includes('/web/')?root+'tests/still-view.ts':undefined}]}

@@ -1,6 +1,6 @@
 # Saddle pad and tail root · 0.10.330
 
-[WebGL2](../evidence/circuit/shelter-330/gl.mp4) · [WebGPU](../evidence/circuit/shelter-330/gpu.mp4)
+[WebGL2](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/shelter-330/gl.mp4) · [WebGPU](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/shelter-330/gpu.mp4)
 
 At 60–64.4 seconds in horse2.mp4 the grey turns and its tail swings clear of a shaded area between the thighs. In horse1.mp4 at 5959–5962 and 5968–5969.5 seconds the bay carries the tail well clear of the hind legs. The darkest area near the root stays narrow. Watch the saddle cloth against the back, too.
 

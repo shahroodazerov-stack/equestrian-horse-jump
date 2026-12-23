@@ -1,6 +1,6 @@
 # Detail in direct sun · 0.10.38
 
-[Watch the landing](../evidence/circuit/exposure-ride.mp4) · [Compare the collar](../evidence/circuit/collar.jpg)
+[Watch the landing](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/exposure-ride.mp4) · [Compare the collar](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/collar.jpg)
 
 The top view is 0.10.37 and the bottom is 0.10.38. The shirt and breeches keep a little more colour and shading. Watch the saddle pad, the white rail ends and the rider’s thigh as she sits back. The trackside difference is subtle. The movie plays 30 frames at 24 fps, sampled five simulation ticks apart in Athens Challenge with compact scenery. The replay is silent and does not measure real-time performance.
 

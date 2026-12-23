@@ -1,6 +1,6 @@
 # The timing bell · 0.10.81
 
-[Listen to the isolated signals](../evidence/circuit/bell.mp3). The old start and finish are followed by the new start and finish, at 1.8-second intervals. [Listen in the arena](../evidence/circuit/bell-live.mp3) for both crossings, the landing, the breath and the response at the line. Both files use three times the captured gain for review.
+[Listen to the isolated signals](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/bell.mp3). The old start and finish are followed by the new start and finish, at 1.8-second intervals. [Listen in the arena](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/bell-live.mp3) for both crossings, the landing, the breath and the response at the line. Both files use three times the captured gain for review.
 
 The old timing signal swept downward in pitch like an electronic notification. The new sound models a struck brass shell. Nine pairs of fixed frequencies decay at different rates. The initial impact lasts a few milliseconds. A softer second strike signals the finish. The signals still follow the real timing events, have their own volume control and stop on a replay reset. A small amount reaches the existing arena reflections. This is a synthesized timing cue. It makes no claim about the equipment or rules at a particular event. No Suno credits were used.
 

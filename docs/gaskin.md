@@ -1,6 +1,6 @@
 # Hock clearance in flight
 
-[Watch the Athens jump from Trackside](../evidence/circuit/gaskin-ride.mp4) · [Follow the hind leg in close-up](../evidence/circuit/gaskin.mp4)
+[Watch the Athens jump from Trackside](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/gaskin-ride.mp4) · [Follow the hind leg in close-up](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/gaskin.mp4)
 
 In each clip the previous version is above, the new one below. Look for the bend immediately behind the rump when the rider starts to sit up. The two clips show the same clear Athens Challenge effort, first in the arena and then against a plain background. Both run at half speed. Each frame advances the replay by five ticks at 120 Hz, played back at 12 fps. The close view follows the midpoint between hip and hock, so the crop can shift slightly.
 

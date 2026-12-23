@@ -1,6 +1,6 @@
 # The first stride away · 0.10.262
 
-[Matched side views](../evidence/circuit/balance-262/balance.mp4) · [Athens on grass](../evidence/circuit/balance-262/field.mp4) · [WebGPU on sand](../evidence/circuit/balance-262/sand.jpg)
+[Matched side views](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/balance-262/balance.mp4) · [Athens on grass](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/balance-262/field.mp4) · [WebGPU on sand](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/balance-262/sand.jpg)
 
 Watch the blue jacket in horse1.mp4 at 5494.36–5496.6 seconds. The rider is still forward as the horse takes its first stride after the white and blue rails. The hips move under the shoulders over several beats. The closing line at 5501.5–5507 seconds shows the same rider on a much shorter interval. The grey in horse2.mp4, particularly the turn at 61.5–64.5 seconds, gives a rear view of a steadier seat.
 

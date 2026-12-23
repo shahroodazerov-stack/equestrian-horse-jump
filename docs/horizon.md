@@ -6,8 +6,8 @@ The [moving ridge selection](ridges.md) and [sky and flag checks](sky-flag-view.
 
 Set BASE to the development server with a trailing slash. Run `node tests/sky-flag-frame.mjs --gpu` and repeat without the option for WebGL2. The test uses the Schooling replay, 680 × 384 in Chromium on SwiftShader. It compares uncompressed captures in the same browser with clipping switched off and on, including a return to the starting view. The WebGPU test resets the per-frame counters before each draw.
 
-- [WebGPU counts](../evidence/circuit/horizon-305/visibility.json) fell from 2,930,033 to 2,310,185 triangles over seven Performance views, a reduction of 21.15%. All seven PNG pairs matched. Savings ranged from 82,236 on approach to 100,556 from the grandstand.
-- [WebGL2 controls](../evidence/circuit/horizon-305/gl.json) toggle the dome and flags with the existing ridge selection enabled in both runs. All fourteen PNG pairs matched across the two scenery settings.
+- [WebGPU counts](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/horizon-305/visibility.json) fell from 2,930,033 to 2,310,185 triangles over seven Performance views, a reduction of 21.15%. All seven PNG pairs matched. Savings ranged from 82,236 on approach to 100,556 from the grandstand.
+- [WebGL2 controls](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/horizon-305/gl.json) toggle the dome and flags with the existing ridge selection enabled in both runs. All fourteen PNG pairs matched across the two scenery settings.
 - The geometry tests checked 42 sky views and 33 surface cases, including camera changes and full mesh restoration. TypeScript passed.
 
 ## Live rides

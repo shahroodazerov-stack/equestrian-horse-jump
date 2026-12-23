@@ -10,8 +10,8 @@ Comparison films put 352 on the left and 353 on the right. Matches cover 15 game
 
 | Camera and surface | Fewer triangles per frame | Mean share of RGB pixels changed |
 | --- | ---: | ---: |
-| [WebGPU Balanced Follow on sand](../evidence/circuit/sockets-353/playgpu.mp4) | 18,540–19,980 | 0.0081% |
-| [WebGL2 Performance Trackside on grass](../evidence/circuit/sockets-353/playgl.mp4) | 0 | 0.00016% |
+| [WebGPU Balanced Follow on sand](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/sockets-353/playgpu.mp4) | 18,540–19,980 | 0.0081% |
+| [WebGL2 Performance Trackside on grass](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/sockets-353/playgl.mp4) | 0 | 0.00016% |
 
 The narrow side view keeps the visible support close. The new order of the merged faces can affect a few pixels even with the full index range. Heading, score and draw calls matched. Counts include renderer passes. Test sustained hardware frame times and watch for popping on long zooms. Each frame uses the main camera's choice for the auxiliary views.
 

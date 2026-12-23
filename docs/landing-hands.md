@@ -1,6 +1,6 @@
 # Following the mouth on descent · 0.10.233
 
-[Watch at half speed](../evidence/circuit/reach-233/compare.mp4) or inspect the landing [before](../evidence/circuit/reach-233/before.jpg) and [after](../evidence/circuit/reach-233/after.jpg). The left view shows 0.10.232. Watch the elbow on the right open as the front legs extend and close again as Selene lifts her neck.
+[Watch at half speed](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/reach-233/compare.mp4) or inspect the landing [before](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/reach-233/before.jpg) and [after](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/reach-233/after.jpg). The left view shows 0.10.232. Watch the elbow on the right open as the front legs extend and close again as Selene lifts her neck.
 
 I reviewed the grey in horse1.mp4 at 1:27:15.1–1:27:17.4 and 1:27:46.5–1:27:48.5, then the bay at 1:28:40.4–1:28:42.1. The rider's hands follow the crest down as the shoulders rise away from it. The elbows bend again on the first stride out. In the following view of horse2.mp4 at 0:58.4–1:00.5 the rider comes back up quickly. The rear view helps with the timing of the torso but hides the hands. The angles below come from the game.
 
@@ -35,4 +35,4 @@ The median hand position change at landing was 36.83 mm. The smoother transition
 
 The silent clip shows ticks 985–1100 of Aegean lines, sampled every five ticks at 120 Hz and played at 12 fps. It uses crops of software WebGL 2 gameplay frames from the Grandstand view. For the new version I re-rendered the three samples around contact after the wrist correction. The other samples fall outside its time window. Live performance on native hardware still needs testing.
 
-I checked the same three samples on software WebGPU. [Inspect the landing frame](../evidence/circuit/reach-233/webgpu.jpg) alongside the WebGL 2 capture. The separate rein check covered 22 landings at each of three detail levels. It includes reverse seeks and measures the actual strap mesh.
+I checked the same three samples on software WebGPU. [Inspect the landing frame](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/reach-233/webgpu.jpg) alongside the WebGL 2 capture. The separate rein check covered 22 landings at each of three detail levels. It includes reverse seeks and measures the actual strap mesh.

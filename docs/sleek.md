@@ -1,6 +1,6 @@
 # Shoulder and hip highlights · 0.10.325
 
-[WebGL2](../evidence/circuit/sleek-325/gl.mp4) · [WebGPU](../evidence/circuit/sleek-325/gpu.mp4)
+[WebGL2](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/sleek-325/gl.mp4) · [WebGPU](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/sleek-325/gpu.mp4)
 
 In horse1.mp4 at 5900.55–5904.55 seconds watch the small highlight on the upper thigh as the bay turns and extends. In horse2.mp4 at 61–64 seconds the rump of the grey is lightest across the top. The colours and viewing angles differ but the shape of the muscle affects how the light travels across it.
 

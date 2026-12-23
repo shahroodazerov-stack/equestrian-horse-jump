@@ -1,10 +1,10 @@
 # Masters rounds and horse movement · 0.10.10
 
-[Watch two jumps with hoof sound](../evidence/circuit/masters.mp4) · [Listen to the four gaits](../evidence/circuit/footsteps.mp3) · [Compare five views](../evidence/circuit/cover.jpg)
+[Watch two jumps with hoof sound](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/masters.mp4) · [Listen to the four gaits](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/footsteps.mp3) · [Compare five views](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/cover.jpg)
 
 Choose **Grand Prix → Monaco → Masters → Review round**. Ride the first treble in a steady canter. The second and third efforts come 11 metres apart. Look across the ring for the next pair before taking the left bend. On Club, tap **W** three times and ask with **Space** near 5–6 m on a centred approach. On Guided the game handles the line and requests. The radar highlights the current leg in gold at crossings. Expert hides the radar and distance. A clear Masters or Classic round opens the venue's existing jump-off.
 
-![Monaco course briefing with the route and jumping order](../evidence/circuit/monaco-masters.jpg)
+![Monaco course briefing with the route and jumping order](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/monaco-masters.jpg)
 
 ## Ten longer courses
 
@@ -39,7 +39,7 @@ The Cinematic rig has **205 weighted joints**. Its 21 primary transforms include
 
 The figures exclude mane, ears, tail, separate hoof meshes, tack and rider. The coat follows the groom direction, skin weights and breath. The six rest shapes passed orientation checks. Across 44 sampled replay poses, all 184 corrective joints moved, no sampled body triangle fell below 0.01 mm², and rein grip, primary bones and shoe transforms matched the lighter rig. At worst 1.61% of the sampled edges fell outside half to 1.5 times their rest length. Inspect the shoulder, stifle, trunk and hind-leg overlap in longer motion. The 18 mount and detail combinations also passed the attachment checks.
 
-The [comparison](../evidence/circuit/cover.jpg) shows 0.10.9 on the left and 0.10.10 on the right. The first three rows use replay poses. Check the helmet and eye, quilted pad, shoulder, grass and grey horse in flight. The last two rows hold one pose and deliberately translate it to the lip of the roof shadow and then into shelter. WebGL projects the floor light field along the sun ray onto the pair and obstacles. This approximates occlusion with a filtered map. Night, dressage, cross-country and WebGPU do not use the new projection.
+The [comparison](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/cover.jpg) shows 0.10.9 on the left and 0.10.10 on the right. The first three rows use replay poses. Check the helmet and eye, quilted pad, shoulder, grass and grey horse in flight. The last two rows hold one pose and deliberately translate it to the lip of the roof shadow and then into shelter. WebGL projects the floor light field along the sun ray onto the pair and obstacles. This approximates occlusion with a filtered map. Night, dressage, cross-country and WebGPU do not use the new projection.
 
 ## Motion references and audio
 
@@ -47,7 +47,7 @@ In the uploaded **horse1.mp4**, the 1:28:01–1:28:03.5 sequence shows the grey 
 
 The five-second game video contains 120 consecutive rendered frames at 24 fps from two clear Performance runs. The first half follows Selene over 2A in Athens on grass. The second follows Thalia from the side over the third element in Monaco on sand. The chase view still shows a more rigid pelvis and a narrower tail than the second reference. The side view shows a high tail on landing and less muscle movement than the competition. Close skin, ears, jacket, crowd, trees and distant buildings remain visibly synthetic. The clip uses an offline stereo render of game contact events without crowd, reverb or music. It does not measure live frame rate.
 
-The [audio comparison](../evidence/circuit/footsteps.mp3) plays the earlier sound then the new sound for each gait. Both have the same 10 dB playback boost. Walk starts at 0 s, trot at 7.8 s, canter at 15.6 s and gallop at 23.4 s. Dry footing now uses independent heel, toe, soil and fibre excitation, a softer onset, less buckle noise and load variation with lead and pace. Across the six-second uncompressed test mixes the proportion of energy above 900 Hz fell by 7.4, 5.5, 7.8 and 6.5 dB respectively. The result is still synthesized. Listen for residual repetition, dullness on small speakers and plastic-sounding landings. Naturalness remains open.
+The [audio comparison](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/footsteps.mp3) plays the earlier sound then the new sound for each gait. Both have the same 10 dB playback boost. Walk starts at 0 s, trot at 7.8 s, canter at 15.6 s and gallop at 23.4 s. Dry footing now uses independent heel, toe, soil and fibre excitation, a softer onset, less buckle noise and load variation with lead and pace. Across the six-second uncompressed test mixes the proportion of energy above 900 Hz fell by 7.4, 5.5, 7.8 and 6.5 dB respectively. The result is still synthesized. Listen for residual repetition, dullness on small speakers and plastic-sounding landings. Naturalness remains open.
 
 ## Recheck
 

@@ -2,7 +2,7 @@
 
 A rigid transform used to carry both the shoe and the fetlock. The new rig lets the pastern rotate back as the body passes over a planted foot. The leg IK solves to that moving joint. The rigid shoe stays on its existing support, including the toe pivot on cross-country ground. This is an estimate of loading from reach, clearance and speed. It does not compute tendon forces.
 
-![The earlier and revised loading above, followed by Footwork below](../evidence/circuit/pastern.jpg)
+![The earlier and revised loading above, followed by Footwork below](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/pastern.jpg)
 
 The first two rows follow the leading forefoot at ticks 723, 734 and 742 in a diagnostic WebGL 2 close-up. The lower row uses the WebGPU Footwork camera at the same ticks. Both are Cinematic Athens Schooling replays on SwiftShader. Watch the joint travel down and back over the fixed shoe. The hard boundary between the hair and horn is still visible.
 
