@@ -14,6 +14,7 @@ export function parse(v){
   else if(q==='evening')o.evening=true
   else if(q==='title')o.title=true
   else if(q==='before')o.before=true
+  else if(q.startsWith('feel='))o.feel=list(q).map(Number)
   else if(q.startsWith('weather='))o.weather=list(q).map(Number)
   else if(q.startsWith('rider='))o.rider=list(q)
   else if(q.startsWith('m'))o.mount=Number(q.slice(1))

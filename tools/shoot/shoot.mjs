@@ -31,6 +31,8 @@
 //                  and a seed). rider=old is the guided round of the riding before it, for comparison,
 //                  rider=paces the riding school of school.ts: every change of pace, both hands, no fence
 //   before            the horse without what web/horse/pace-change.ts does
+//   feel=type,value,ago,side,limb   an event of the ride by its number in content/ride-events.ts, so many
+//                  seconds ago (with rider=): 20 a look, 21 a spook, 26 a slip, and how it shows from here
 //   weather=wet,rain,cloud,mist,wind   each from 0 to 1, the wind in metres a second. weather=.9,.5 is steady rain
 //   crop=x,y,w,h      fractions of the frame, from the top left
 //   crop=NAME         head neck shoulder quarters front hind hoofs horse rider face fence, or a joint like LFFoot

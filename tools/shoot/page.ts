@@ -21,7 +21,7 @@ import * as school from './school'
 import {study} from '../../web/horse/pace-change'
 
 type Eye={v:number[],world?:boolean,gate?:boolean,title?:boolean}
-export type Ask={weather?:number[],rider?:string[],site:number,tick:number,cam:number,night:boolean,evening:boolean,mount:number,eye?:Eye,near?:number[],ring?:number,title?:boolean,before?:boolean,at?:number[],home?:number[],herd?:number[],flock?:number[],done?:number,crop?:string|number[]}
+export type Ask={weather?:number[],rider?:string[],site:number,tick:number,cam:number,night:boolean,evening:boolean,mount:number,eye?:Eye,near?:number[],ring?:number,title?:boolean,before?:boolean,feel?:number[],at?:number[],home?:number[],herd?:number[],flock?:number[],done?:number,crop?:string|number[]}
 export type Way={frames:number,pace:number,low:boolean,rich:boolean,draft?:boolean,fresh?:boolean,look?:number[],yard?:unknown,crop?:string|number[],times?:number}
 
 // Later versions of the game keep one simulation for each age of a ride.
@@ -126,8 +126,9 @@ export async function open(canvas:HTMLCanvasElement){
   }
   run.seek(tick)
   let s=run.s
+  const felt=ask.feel&&{type:ask.feel[0],value:ask.feel[1],tick:tick-Math.round(120*(ask.feel[2]??.5)),side:ask.feel[3]??1,limb:ask.feel[4]??2,index:s[24]}
   // What the horse feels and does comes from the events of the ride (web/horse/feature.ts).
-  view.scene.traverse(o=>{if(o.userData.way)o.userData.way.ride=ask.rider&&ask.rider[0]!=='old'?{events:run.rec.events,c:run.course,version:run.rec.version,steps:run.rec.steps}:undefined})
+  view.scene.traverse(o=>{if(o.userData.way)o.userData.way.ride=ask.rider&&ask.rider[0]!=='old'?{events:felt?[...run.rec.events,felt].sort((a,b)=>a.tick-b.tick):run.rec.events,c:run.course,version:run.rec.version,steps:run.rec.steps}:undefined})
   study.off=!!ask.before
   // Ride on until this many metres are left to a numbered jump.
   if(near){
@@ -148,7 +149,7 @@ export async function open(canvas:HTMLCanvasElement){
    s[1]=g.p[0]-u*at_[1];s[2]=g.p[1]-v*at_[1];s[3]=Math.atan2(u,v);s[33]=run.course.mode===2?terrain(s[1],s[2]):0
   }
   // Pretend that the round ended clear this many seconds ago.
-  const over=(v:Float32Array)=>{if(done===undefined)return v;v=v.slice();v[24]=run.course.g.length-1;v[19]=-1;v.fill(0,64,64+run.course.g.length);return v};s=over(s)
+  const over=(v:Float32Array)=>{if(felt?.type===20){v=v.slice();v[135]=felt.value};if(done===undefined)return v;v=v.slice();v[24]=run.course.g.length-1;v[19]=-1;v.fill(0,64,64+run.course.g.length);return v};s=over(s)
   if(title){s=s.slice();s.set(new Run(wasm,schooling,0,1).s);s[1]=-12;s[2]=-7;s[3]=(window as any).heading??1.9;eye??={title,v:[2.44,1.81,-2.05,tall?1.035:1.161,1.795,-.02,tall?42:Math.min(37,45*innerHeight/innerWidth)]}}
   const light=view.scene.userData,lit=look?.[2]??1
   if(lit!==(light.rated??1)){light.exposure*=lit/(light.rated??1);light.rated=lit}

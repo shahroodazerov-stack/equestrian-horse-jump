@@ -34,6 +34,8 @@ const {pair}=await import('../../web/pair')
 const [out='clay.png',what='jump',view='side',more='{}']=process.argv.slice(2),o=JSON.parse(more)
 type Frame={s:Float32Array,touch:number,prepared:number,turn:number,look:{head:number,eye:number},shoes:number[],version:number}
 study.off=!!o.before
+// Another file with the reactions of an earlier day, for a picture of before.
+const earlier=o.reactions?await import(o.reactions):undefined
 const live=o.rider?ridden(o):undefined
 if(live&&o.list){for(const e of live.rec.events)if(e.type!==1)console.log(e.tick,Object.entries(Happens).find(([,n])=>n===e.type)?.[0],e.index,(e.value??0).toFixed(2),e.side??'',e.limb??'');process.exit()}
 const told=o.ride?JSON.parse(readFileSync(o.ride,'utf8')):undefined,course=live?.course??told?.course??schooling
@@ -78,6 +80,7 @@ times.forEach((t,k)=>{
  if(o.idle!==undefined)actor.way.mood=idle(t,o.idle)
  if(o.say)console.log(t,actor.way.form,s[19].toFixed(2),(s[18]*57.3).toFixed(1))
  if(o.plain)actor.way.mood=calm
+ if(earlier)actor.way.mood=earlier.moodAt(live?live.rec.events:told?told.events:feel?[feel]:[],s[0],s,22)
  actor.pose(s,o.idle===undefined?s[0]/120:t,0,touch,false,prepared,turn,look,version,shoes)
  actor.root.position.set(0,0,0);actor.root.rotation.set(0,0,0);actor.root.updateMatrixWorld(true)
  const dot=(x:number,y:number,z:number,r:number,gr:number,bl:number)=>{if(x<0||y<0||x>=W||y>=H||near[y*W+x]<=z)return;near[y*W+x]=z;const i=((Y+y)*W*cols+X+x)*3;img[i]=r;img[i+1]=gr;img[i+2]=bl}
