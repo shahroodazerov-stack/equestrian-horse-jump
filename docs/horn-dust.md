@@ -1,6 +1,6 @@
 # Sand on the hoof
 
-[Watch the landing and release](../evidence/circuit/horn-dust.mp4). The earlier shoe is above and the revised one below. Look just above the metal rim when the hoof leaves the ground. [Compare the same change from Follow](../evidence/circuit/horn-distance.jpg). The effect is barely visible at this distance.
+[Watch the landing and release](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/horn-dust.mp4). The earlier shoe is above and the revised one below. Look just above the metal rim when the hoof leaves the ground. [Compare the same change from Follow](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/horn-distance.jpg). The effect is barely visible at this distance.
 
 The compact wall now has 36 points around the toe instead of 12. More height samples follow the growth of the wall towards the heel. The shoe and its bearing points are unchanged. Each foot picks up traces of the arena material from its own accepted contacts. There is a six-tick rise and a gradual loss over the next few strides. The tint comes from local sand colour and dampness on sand and a fixed loam on turf. The marks stay in local coordinates while the hoof rolls, and rewinding rebuilds them from the same impressions.
 

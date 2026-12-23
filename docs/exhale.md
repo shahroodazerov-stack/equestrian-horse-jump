@@ -1,6 +1,6 @@
 # The rider's landing breath · 0.10.318
 
-[WebGL 2 comparison](../evidence/circuit/exhale-318/compare.mp4) · [WebGPU profile](../evidence/circuit/exhale-318/gpu.mp4)
+[WebGL 2 comparison](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/exhale-318/compare.mp4) · [WebGPU profile](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/exhale-318/gpu.mp4)
 
 After the last timber spread the rider in red looks back and breathes with the lips visibly apart in horse1.mp4 at 5844.9–5849.6 s. In the rear camera of horse2.mp4 at 39–41 s, the face is hidden by the helmet. The close camera is the place to see the change in the game. The films show Marcus, a fictional rider, at the first Schooling fence. The mouth shapes and timing are artistic choices.
 

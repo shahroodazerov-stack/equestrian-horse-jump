@@ -1,6 +1,6 @@
 # Spectators and photographers · 0.10.4
 
-[View the comparison sheet](../evidence/circuit/press.jpg). The first two rows compare 0.10.3 on the left with 0.10.4 on the right in Performance. The bottom row shows Cinematic in the current build under floodlights and in Rider view. The close shots use inspection cameras placed in the rendered arena.
+[View the comparison sheet](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/press.jpg). The first two rows compare 0.10.3 on the left with 0.10.4 on the right in Performance. The bottom row shows Cinematic in the current build under floodlights and in Rider view. The close shots use inspection cameras placed in the rendered arena.
 
 To see the changes while playing, select **Grand Prix → Athens → Schooling round**, switch to **Rider** and look down the long stands on the approach to the second jump. Use **Trackside** in the replay to watch the press crews turn. All ten jumping venues share the press lane, detailing on the front barrier and groups of supporters.
 

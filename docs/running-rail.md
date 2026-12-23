@@ -1,10 +1,10 @@
 # Grandstand shadow at the finish
 
-![Before above, after below](../evidence/circuit/rail-256/comparison.jpg)
+![Before above, after below](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/rail-256/comparison.jpg)
 
 Compare the light across the finish marker and the ball on the nearest post. At around 1:31:11 in horse1.mp4 the bay crosses a distinct boundary between stand shadow and direct sunlight at the water. The grey in horse2.mp4 at 14–17 seconds shows how much of the perimeter remains in view during a turn.
 
-[Previous chase view](../evidence/circuit/bit-255/0-985.jpg) · [Revised chase view](../evidence/circuit/rail-256/0-985.jpg) · [WebGL sequence](../evidence/circuit/rail-256/gl.jpg) · [WebGPU sequence](../evidence/circuit/rail-256/webgpu.jpg)
+[Previous chase view](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/bit-255/0-985.jpg) · [Revised chase view](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/rail-256/0-985.jpg) · [WebGL sequence](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/rail-256/gl.jpg) · [WebGPU sequence](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/rail-256/webgpu.jpg)
 
 In daytime Athens the three white boards now darken at different points along the rail. Six extra sections per long board follow the projected sunlight at each end of the roof. The press walkway samples across tile joints. The posts and printed panels take a cooler tint from the same footprint. The cloth uses its initial shape for this approximation. These changes happen when the arena loads.
 

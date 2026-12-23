@@ -1,6 +1,6 @@
 # Palms at Athens combinations · 0.10.276
 
-[Before and after](../evidence/circuit/tubs-276/pair.jpg) · [Grass on Cinematic WebGL 2](../evidence/circuit/tubs-276/grass.mp4) · [Sand on Performance WebGPU](../evidence/circuit/tubs-276/sand.mp4)
+[Before and after](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/tubs-276/pair.jpg) · [Grass on Cinematic WebGL 2](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/tubs-276/grass.mp4) · [Sand on Performance WebGPU](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/tubs-276/sand.mp4)
 
 In horse1.mp4 at 5611–5616 seconds the camera pans past a cluster of palms, each with a short white timber surround and leaves trailing over the edge. At 7.6–11.6 seconds in horse2.mp4 the grey passes lower, broader beds. The game now uses the two shapes to distinguish Athens combinations from individual fences. Placement follows the existing clear areas beside the wings. The broadcast plants are in a looser group.
 

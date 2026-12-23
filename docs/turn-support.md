@@ -6,7 +6,7 @@ Previously the centre of a planted shoe stayed fixed while the toe and heel foll
 
 ## Motion comparison
 
-[WebGL2](../evidence/circuit/plant-345/ridegl.mp4) and [WebGPU](../evidence/circuit/plant-345/ridegpu.mp4) show 0.10.344 on the left and 0.10.345 on the right. The camera follows Thalia’s right front hoof on Athens Schooling grass in daylight at Performance quality. It tracks with the turning body, so the ground turns in the frame. Watch the three nail ends relative to the nearest grass. The local angle reaches −6.19 degrees at tick 3654, then the shoe lifts and straightens. The sequences cover ticks 3634–3662 every two ticks at a third of normal speed. Each half is 720 × 405 cropped to 404 high. The camera is an inspection view after the Footwork pass.
+[WebGL2](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/plant-345/ridegl.mp4) and [WebGPU](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/plant-345/ridegpu.mp4) show 0.10.344 on the left and 0.10.345 on the right. The camera follows Thalia’s right front hoof on Athens Schooling grass in daylight at Performance quality. It tracks with the turning body, so the ground turns in the frame. Watch the three nail ends relative to the nearest grass. The local angle reaches −6.19 degrees at tick 3654, then the shoe lifts and straightens. The sequences cover ticks 3634–3662 every two ticks at a third of normal speed. Each half is 720 × 405 cropped to 404 high. The camera is an inspection view after the Footwork pass.
 
 ## Checks and limits
 

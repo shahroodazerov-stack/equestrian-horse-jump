@@ -1,5 +1,10 @@
 // Who made what ships in public/. One entry per folder or file, used by the
 // packer for dist/manifest.json. docs/assets.md is the version for readers.
+// New files: a department writes tools/credits/<department>.mjs with
+//   export default id=>id.startsWith('yard/')?{author,source,rights,modification}:undefined
+import {existsSync,readdirSync} from 'node:fs'
+const extra=new URL('./credits/',import.meta.url)
+const more=await Promise.all((existsSync(extra)?readdirSync(extra):[]).filter(f=>f.endsWith('.mjs')).sort().map(async f=>(await import(new URL(f,extra))).default))
 const haven=(...names)=>names.map(n=>'https://polyhaven.com/a/'+n).join(' ')
 const acg=(...ids)=>ids.map(n=>'https://ambientcg.com/a/'+n).join(' ')
 const cc0='CC0 1.0',ours='The Last Stride'
@@ -48,6 +53,7 @@ const grown=['island_tree_01','island_tree_02','jacaranda_tree'],exotic=['pine_s
 const trees={blossom:grown,maple:grown,beech:grown,oak:grown,giant:exotic,thicket:exotic,treefern:exotic,bamboo:['island_tree_01'],banana:['pine_sapling_small'],flower:['didelta_spinosa'],birch:['island_tree_01','island_tree_02'],gum:['jacaranda_tree','island_tree_01','island_tree_02'],palm:['palm_bark'],bush:['searsia_burchellii','searsia_lucida','didelta_spinosa'],cypress:['fir_sapling','pine_sapling_small'],fir:['fir_tree_01'],
  leaf:['jacaranda_tree','island_tree_01','island_tree_02'],olive:['island_tree_01','island_tree_02'],pine:['pine_tree_01'],small:['tree_small_02'],stone:['pine_sapling_small']}
 export function credit(id){
+ for(const own of more){const c=own(id);if(c)return c}
  const [folder,file='']=id.split('/'),name=file.replace(/\.\w+$/,'')
  if(folder==='sky'){
   const [plate,author]=skies[name]??[]

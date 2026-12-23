@@ -1,6 +1,6 @@
 # The venue light · 0.10.178
 
-[The First Fence on both rendering paths](../evidence/circuit/sun-link.jpg). WebGL 2 is on the left and WebGPU on the right. The top row shows the starting gates. The bottom row shows the score after the keyboard ride.
+[The First Fence on both rendering paths](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/sun-link.jpg). WebGL 2 is on the left and WebGPU on the right. The top row shows the starting gates. The bottom row shows the score after the keyboard ride.
 
 During the clothing review a development server loaded the main scene and the WebGPU lighting code with different Three.js constructors. Looking for the shadow light by constructor returned no match. The first outdoor draw then failed when projecting the shadows of the fences. A separate development cache worked. The venue now passes its own directional light to the WebGPU shaders for both the rider's face and the canopy, so the lookup is unnecessary.
 

@@ -1,6 +1,6 @@
 # The rolled visor · 0.10.334
 
-[WebGL2](../evidence/circuit/brim-334/gl.mp4) · [WebGPU](../evidence/circuit/brim-334/gpu.mp4)
+[WebGL2](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/brim-334/gl.mp4) · [WebGPU](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/brim-334/gpu.mp4)
 
 In the competition close-up at 5995–5999 seconds of horse1.mp4 the peak becomes a thin line as the rider turns. Its lower edge crosses the eyes as the head dips. From the following camera in horse2.mp4 the change is largely hidden.
 

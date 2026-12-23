@@ -1,6 +1,6 @@
 # Crossing the cut
 
-[Compare the approach and turn](../evidence/circuit/mowing.mp4). The left half shows 0.10.73 and the right half shows 0.10.74. Look across the turf as the first blue fence gets closer, then follow the bands towards the rail. Each half is an 800 × 450 WebGL 2 render using Compact scenery. The two sequences run at 80% speed, with one frame every six simulation ticks at 16 fps. These are replay samples. They cannot establish performance in real time.
+[Compare the approach and turn](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/mowing.mp4). The left half shows 0.10.73 and the right half shows 0.10.74. Look across the turf as the first blue fence gets closer, then follow the bands towards the rail. Each half is an 800 × 450 WebGL 2 render using Compact scenery. The two sequences run at 80% speed, with one frame every six simulation ticks at 16 fps. These are replay samples. They cannot establish performance in real time.
 
 In the short upload at 21.5–23.5 seconds, wide lanes frame the approach as the rider turns. At 53:21–53:24 in the long competition recording the field looks much quieter behind and below the jumping pair. Those views informed the difference in contrast between the day and floodlit cuts. The source footage cannot tell us the dimensions of the machines or the precise angles of the passes.
 

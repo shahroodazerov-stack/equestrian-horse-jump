@@ -1,6 +1,6 @@
 # Rider close-ups and hoof balance · 0.10.18
 
-[Compare the stock at rest and over a fence](../evidence/circuit/rider-front.jpg) · [Compare the other jackets and Performance view](../evidence/circuit/rider-compact.jpg) · [Listen to the four gaits](../evidence/circuit/hoof-balance.mp3) · [View the levels](../evidence/circuit/hoof-levels.json)
+[Compare the stock at rest and over a fence](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/rider-front.jpg) · [Compare the other jackets and Performance view](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/rider-compact.jpg) · [Listen to the four gaits](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/hoof-balance.mp3) · [View the levels](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/hoof-levels.json)
 
 ## The rider
 

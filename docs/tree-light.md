@@ -1,6 +1,6 @@
 # Shade in the olive groves · 0.10.126
 
-[Look along the right side of the trail](../evidence/circuit/tree-light.jpg). The first pair shows WebGL and the second WebGPU. In each pair the older version is above the revised version. Pines, olive trees, cypresses and scrub now have individual patterns of crown shade. A darker contact patch and a narrow line from the base of each tree lead into softer overlapping clusters of leaves. The projection points away from the Attica sun.
+[Look along the right side of the trail](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/tree-light.jpg). The first pair shows WebGL and the second WebGPU. In each pair the older version is above the revised version. Pines, olive trees, cypresses and scrub now have individual patterns of crown shade. A darker contact patch and a narrow line from the base of each tree lead into softer overlapping clusters of leaves. The projection points away from the Attica sun.
 
 Each tree uses a plane tangent to the hillside, pivoted around the foot of the trunk. Its 37 mm lift keeps the surface visible over low resolution terrain. Run tests/tree-light.ts with tsx to check 3,478 placements. The test sampled 170,422 points on each of three terrain grids. None of these samples fell below the interpolated surface. Minimum clearance was 2.12 mm. The check excludes tile transitions, water and excavations.
 

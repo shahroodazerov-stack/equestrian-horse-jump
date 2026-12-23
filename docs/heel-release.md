@@ -1,6 +1,6 @@
 # Loose sand at the heel · 0.10.272
 
-[WebGL 2, previous above and revised below](../evidence/circuit/scuff-272/heels.mp4) · [WebGPU](../evidence/circuit/scuff-272/sand.mp4)
+[WebGL 2, previous above and revised below](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/scuff-272/heels.mp4) · [WebGPU](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/scuff-272/sand.mp4)
 
 The first forefoot receives the weight, the heel lifts and the grains disperse. Look at the rear edge of the dark impression under the belly as the next leg passes it. The shoe now pulls a shallow groove and leaves a ridge of sand behind it. The change develops over nine simulation ticks, following the same release time, heading and relative fore and hind strength as the visible spray. The front of the print holds its shape. The effect fades into the existing distant shoe decals. Dressage keeps its own surface response.
 

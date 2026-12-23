@@ -1,6 +1,6 @@
 # Balance over the first forefoot · 0.10.55
 
-[Compare the rider in Athens](../evidence/circuit/receiving.mp4). The previous rider is on the left, the new one on the right. Watch the relationship between the shoulder and the pommel, then look at the bend in the elbows. Both are cropped from the same Athens Challenge jump on Cinematic software WebGL 2 with compact scenery. The 14 poses are spaced 50 ms apart and play at half speed.
+[Compare the rider in Athens](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/receiving.mp4). The previous rider is on the left, the new one on the right. Watch the relationship between the shoulder and the pommel, then look at the bend in the elbows. Both are cropped from the same Athens Challenge jump on Cinematic software WebGL 2 with compact scenery. The 14 poses are spaced 50 ms apart and play at half speed.
 
 The riders in horse1.mp4 use different approaches. At 1:19:59.16–1:20:00.46 one opens early, takes the landing and folds forward again. At 1:24:19.05–1:24:20.45 the second stays closer to the neck as the bay comes over the forefeet. The horse in the game was pitching forward while the rider sat up almost straight, then closed the hip abruptly.
 

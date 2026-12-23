@@ -2,11 +2,11 @@
 
 On Performance, WebGPU now checks short runs of terrain triangles against the camera before submitting the visible parts. Scoring, contact tests, shadows and pressed sand patches retain the full source geometry. Only marked non-casting ground meshes enter this path. The WebGL 2 path continues to select terrain, distant ridges and gallery sections.
 
-The [Trackside comparison at ditch 13](../evidence/circuit/ground-frame.png) caught two independent problems during development. Multiple poses in a single browser animation frame left the horse skin behind because Three updates the skeleton once per frame. The comparison now waits for the next frame for every draw. A strip of terrain still disappeared on returning to a recycled tile. Both the visibility test and the renderer now use the current index arrays after promotion from 16 to 32 bits. The earlier version could test bounds using a retired array.
+The [Trackside comparison at ditch 13](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/ground-frame.png) caught two independent problems during development. Multiple poses in a single browser animation frame left the horse skin behind because Three updates the skeleton once per frame. The comparison now waits for the next frame for every draw. A strip of terrain still disappeared on returning to a recycled tile. Both the visibility test and the renderer now use the current index arrays after promotion from 16 to 32 bits. The earlier version could test bounds using a retired array.
 
 ## Measured cost
 
-With BASE set to the development server address, run node tests/ground-frame.mjs. This uses recorded playback in Chromium with SwiftShader at 680 × 384 and compares the lossless canvas after restoring the camera. The counters reset on every draw and include the rest of the scene. All thirteen pairs were identical. See [the frame counts](../evidence/circuit/ground-frame.json).
+With BASE set to the development server address, run node tests/ground-frame.mjs. This uses recorded playback in Chromium with SwiftShader at 680 × 384 and compares the lossless canvas after restoring the camera. The counters reset on every draw and include the rest of the scene. All thirteen pairs were identical. See [the frame counts](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/ground-frame.json).
 
 | Recording | Views | Full | Selected | Reduction |
 |---|---:|---:|---:|---:|

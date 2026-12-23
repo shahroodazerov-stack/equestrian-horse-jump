@@ -1,6 +1,6 @@
 # Following the neck on descent · 0.10.80
 
-[Compare the two landing poses in motion](../evidence/circuit/follow.mp4). The left column is 0.10.79 and the right is 0.10.80. Watch the helmet and the bend of the near arm. The two cameras track the saddle from the side and front quarter at number eight in Attica Marathon. These are 31 recorded poses at three-tick spacing, played at half speed under fixed study lights. The diagnostic cameras omit the stadium. The live performance issue in [the previous ride](pulse.md) is still open.
+[Compare the two landing poses in motion](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/follow.mp4). The left column is 0.10.79 and the right is 0.10.80. Watch the helmet and the bend of the near arm. The two cameras track the saddle from the side and front quarter at number eight in Attica Marathon. These are 31 recorded poses at three-tick spacing, played at half speed under fixed study lights. The diagnostic cameras omit the stadium. The live performance issue in [the previous ride](pulse.md) is still open.
 
 ## Posture
 

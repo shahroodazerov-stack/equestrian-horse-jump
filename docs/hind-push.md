@@ -1,6 +1,6 @@
 # Lifting into the blue gate
 
-[Watch the takeoff](../evidence/circuit/hind-push.mp4) over fence 11 in the Athens Challenge. These 23 WebGL 2 replay frames span ticks 13133–13177 in steps of two, played at one third speed. The clip shows the loaded hind legs driving up beneath the rider. Compare the approach and rise in horse1.mp4 at 5175.2–5177.65 seconds and the combination from 5181–5186 seconds.
+[Watch the takeoff](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/hind-push.mp4) over fence 11 in the Athens Challenge. These 23 WebGL 2 replay frames span ticks 13133–13177 in steps of two, played at one third speed. The clip shows the loaded hind legs driving up beneath the rider. Compare the approach and rise in horse1.mp4 at 5175.2–5177.65 seconds and the combination from 5181–5186 seconds.
 
 The previous animation held the trunk at its initial height and pitch through the first tick of flight. The next step lifted the poll abruptly. A small portion of the rise now starts during the final support phase of prepared arena jumps. The rider follows through the seat and wrists. The scored flight path and the foot targets are unchanged.
 

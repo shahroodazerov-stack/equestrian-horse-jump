@@ -1,6 +1,6 @@
 # Footfalls at the edge of the trail
 
-[Listen to the gallop](../evidence/circuit/verge-audio.mp3) starting on pasture and reaching the track about 2.7 seconds in. This is the straight acceleration in tests/gaits.ts and tests/mix.mjs --gaits with fivefold listening gain. It omits the ambience bus. Some takes still have a repeating low thump. The gap between contacts sounds clearer on earth.
+[Listen to the gallop](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/verge-audio.mp3) starting on pasture and reaching the track about 2.7 seconds in. This is the straight acceleration in tests/gaits.ts and tests/mix.mjs --gaits with fivefold listening gain. It omits the ambience bus. Some takes still have a repeating low thump. The gap between contacts sounds clearer on earth.
 
 In cross-country, the grass placement map now also controls the sound of the shoe. At each contact the model samples the planted hoof, including on the alternate routes. It uses that position again for the smaller sound as the hoof leaves the surface. There are three intermediate blends over the metre between bare ground and full grass. The blend uses the same take number to avoid an extra attack. Water takes priority. The grass near a flag can be sparse, so the change in sound may be difficult to place at speed. The emergency synthesizer selects grass or earth without the intermediate blends. No new audio was downloaded.
 

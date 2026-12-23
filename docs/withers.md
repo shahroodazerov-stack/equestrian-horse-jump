@@ -1,6 +1,6 @@
 # A highlight ahead of the saddle · 0.10.210
 
-[Compare the light on the withers](../evidence/circuit/withers.jpg). In the earlier images at left, the glint just forward of the saddlecloth has several hard points even after the [cast shadow correction](shadow-steps.md). The upper rows show WebGPU on approach and 102 ticks after takeoff at Athens Challenge fence seven. The bottom row shows WebGL 2 at the second pose. These are enlargements from the 800 × 450 software inspection camera.
+[Compare the light on the withers](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/withers.jpg). In the earlier images at left, the glint just forward of the saddlecloth has several hard points even after the [cast shadow correction](shadow-steps.md). The upper rows show WebGPU on approach and 102 ticks after takeoff at Athens Challenge fence seven. The bottom row shows WebGL 2 at the second pose. These are enlargements from the 800 × 450 software inspection camera.
 
 The Performance horse has long irregular triangles through the transition from shoulder to neck. The new pass averages the directions used for lighting among adjacent vertices three times at load. Closer neighbours have more influence. The effect tapers away from the withers and across sharp folds. Positions, motion, skin weights and pigment stay unchanged. The denser meshes use their existing normals.
 

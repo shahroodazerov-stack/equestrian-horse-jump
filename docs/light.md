@@ -39,7 +39,7 @@ Across the three schooling views the median fell from 97.2 to 90.4 ms and the sl
 
 ## Reproduce
 
-Use the current checkout and the previous version from git commit 6b9ccad. You can also extract the new source ZIP and studies/source-0.9.36.zip from the workspace review. [Test reports](../evidence/checks/) are available directly in the repository. In each source directory install dependencies with npm ci. Use npm run dev -- --port 5356 --strictPort for 0.9.36 and npm run dev -- --port 5330 --strictPort for 0.9.37. From the new directory, with Chromium, FFmpeg, Python 3, NumPy and Pillow available, run
+Use the current checkout and the previous version from git commit 6b9ccad. You can also extract the new source ZIP and studies/source-0.9.36.zip from the workspace review. [Test reports](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/checks/) are available directly in the repository. In each source directory install dependencies with npm ci. Use npm run dev -- --port 5356 --strictPort for 0.9.36 and npm run dev -- --port 5330 --strictPort for 0.9.37. From the new directory, with Chromium, FFmpeg, Python 3, NumPy and Pillow available, run
 
     npx --no-install tsx tests/daylight.ts
     node tests/light-film.mjs

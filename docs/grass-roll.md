@@ -1,6 +1,6 @@
 # The brush of grass under each hoof
 
-[Listen to matched pairs](../evidence/circuit/grass-roll.mp3). Each pair starts with the earlier mix. The second pass uses identical timing, sample selections, playback rates and gain. Each excerpt runs for 3.5 seconds with half a second of silence between takes.
+[Listen to matched pairs](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/grass-roll.mp3). Each pair starts with the earlier mix. The second pass uses identical timing, sample selections, playback rates and gain. Each excerpt runs for 3.5 seconds with half a second of silence between takes.
 
 | Ride | Earlier | Revised | Listening gain |
 | --- | ---: | ---: | ---: |
@@ -34,4 +34,4 @@ The windows compare 50–100 ms after contact with the first 50 ms when no furth
 
 ## Live check
 
-[Starting gates and results](../evidence/circuit/grass-live.jpg) show WebGL 2 above and WebGPU below. A keyboard ride in Chromium through The First Fence on automatic graphics finished in 6.50 s with no faults on both paths. The browser used SwiftShader at 720 × 405 with a 0.72 render scale. With the regression suite and other work running, WebGL 2 submitted 10 draws in 8.72 s and WebGPU submitted five in 8.60 s from the keyboard sequence through results. These are submission counts. Actual presentation timing and audio sync on hardware still need verification. The slow software runs make it difficult to judge foot placement by ear.
+[Starting gates and results](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/grass-live.jpg) show WebGL 2 above and WebGPU below. A keyboard ride in Chromium through The First Fence on automatic graphics finished in 6.50 s with no faults on both paths. The browser used SwiftShader at 720 × 405 with a 0.72 render scale. With the regression suite and other work running, WebGL 2 submitted 10 draws in 8.72 s and WebGPU submitted five in 8.60 s from the keyboard sequence through results. These are submission counts. Actual presentation timing and audio sync on hardware still need verification. The slow software runs make it difficult to judge foot placement by ear.

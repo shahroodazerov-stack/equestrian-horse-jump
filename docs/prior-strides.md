@@ -1,6 +1,6 @@
 # Ground worn by previous rounds · 0.10.273
 
-[Grass in WebGL 2](../evidence/circuit/divots-273/grass.mp4) · [Sand in WebGPU](../evidence/circuit/divots-273/sand.mp4) · [Previous and revised grass](../evidence/circuit/divots-273/wear-grass.jpg)
+[Grass in WebGL 2](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/divots-273/grass.mp4) · [Sand in WebGPU](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/divots-273/sand.mp4) · [Previous and revised grass](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/divots-273/wear-grass.jpg)
 
 Follow the ground between the feet, then look at the worn strip after the tail passes. On grass, the old continuous brown patch breaks into green and pale areas with darker cuts along the line of travel. Sand shows pale displaced edges at different angles. The clips show Athens Schooling at ticks 716–824 every 12 ticks through a diagnostic lens at 8 fps, 80% of simulation speed. The comparison uses tick 824.
 

@@ -1,0 +1,62 @@
+// What lies around the ring: the ground itself, the sky, the show ground or the open country.
+import * as T from 'three'
+import {stops} from '../../content/circuit'
+import {Course} from '../../content/courses'
+import {audience,fieldAudience} from '../banks'
+import {sections} from '../batches'
+import {photographed} from '../daylit'
+import {drySoil,fieldPath} from '../dryfield'
+import {estate} from '../estate'
+import {regions} from '../estate-styles'
+import {clearance,fairs,openSides} from '../fairs'
+import {cellWidth} from '../ground'
+import {photographField,scan} from '../ground-scan'
+import {groves} from '../groves'
+import {box,mesh,rand} from '../mesh'
+import {park} from '../park'
+import {verge} from '../verge'
+import {woodland} from '../woodland'
+import {ground} from './ground'
+import {heaven} from './heaven'
+export function landscape(sc:T.Scene,c:Course,performanceMode:boolean,photo:ReturnType<typeof photographed>){
+ const xc=c.mode===2,dress=c.mode===1,r=rand(111)
+ const [w,l]=xc?[2280,2180]:dress?[40,80]:[90,120]
+ const surface=ground(sc,c,performanceMode,r),{court,open}=surface
+ let {updateGround,wild}=surface
+ const stop=stops[c.circuit?.site??0],surroundings=!xc&&!dress?stop.place:undefined
+ if(!xc&&!surroundings){
+  for(let j of [-1,1]){
+   let offset=dress?-30:0
+   box(sc,0xb5a174,(w*.5+340)*j,-.61,offset,680,1.1,1500)
+   box(sc,0xb5a174,0,-.61,offset+(l*.5+340)*j,w,1.1,680)
+  }
+ }
+ if(xc&&!open){
+  const trail=fieldPath(c,r)
+  const tt=drySoil(true,performanceMode)
+  const path=new T.MeshStandardMaterial({map:tt,color:0xfff7ed,vertexColors:true,transparent:true,depthWrite:false,side:T.DoubleSide})
+  photographField(path,true)
+  // One translucent surface. Rendering separate front/back passes
+  // doubles work and darkens overlapping fragments at the turn.
+  path.forceSinglePass=true
+  const strips=sections(trail,cellWidth).map(piece=>{
+   const lane=mesh(sc,piece,path)
+   lane.name='Worn trail';lane.castShadow=false
+   return {lane,box:piece.boundingBox!}
+  })
+  const terrainStep=updateGround,trees=woodland(sc,performanceMode)
+  wild=verge(sc,c,performanceMode)
+  updateGround=s=>{
+   terrainStep(s);wild?.update(s);trees?.(s)
+   // Never submit trail sections beyond the resident ground window.
+   const left=(Math.floor(s[1]/cellWidth)-3)*cellWidth
+   const front=(-Math.floor(s[2]/cellWidth)-4)*cellWidth
+   for(const {lane,box} of strips)lane.visible=box.max.x>=left&&box.min.x<=left+7*cellWidth&&box.max.z>=front&&box.min.z<=front+7*cellWidth
+  }
+ }
+ const {sky,light,night,axis}=heaven(sc,c,performanceMode,photo)
+ if(xc)fieldAudience(audience(c))
+ const show=surroundings?estate(sc,surroundings,{...regions[stop.region!],fair:{trim:stop.trim,...fairs[surroundings],open:openSides(c.circuit?.site??0),clear:clearance(c.circuit?.site??0)},scans:{turf:scan('turf'),relief:scan('turf-n')}},light.sun,(stop.murk??1)*(c.circuit?.hour==='evening'?1.4:1),night,performanceMode,c.circuit?.hour==='evening',photo&&!night?(photo.rig.sun*axis.y+photo.rig.sky)/Math.PI:.8):undefined
+ const grove=show?show.step:open?undefined:xc?groves(sc,performanceMode):park(sc,c.circuit?.site??0,performanceMode,night,dress)
+ return {sky,updateGround,grove,court,wild,open,crowns:show?.plan.filter(p=>Math.abs(p.x)<92&&Math.abs(p.z)<108)}
+}

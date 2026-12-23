@@ -1,6 +1,6 @@
 # Rolling the boot shaft into the heel
 
-[Inspect the join](../evidence/circuit/ankle.jpg) during the Athens Challenge approach, ascent and descent at fence seven. Top row shows the previous WebGL 2 fit. The next two rows show the revised boot in WebGL 2 and WebGPU. A diagnostic camera moves with the saddle. The images use software rendering and hide most scenery.
+[Inspect the join](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/ankle.jpg) during the Athens Challenge approach, ascent and descent at fence seven. Top row shows the previous WebGL 2 fit. The next two rows show the revised boot in WebGL 2 and WebGPU. A diagnostic camera moves with the saddle. The images use software rendering and hide most scenery.
 
 Previously the ankle ended in a distinct point over the heel. The fold above the ankle now narrows as the leather turns down the heel counter. The toe side rolls forward over the instep. The lowest ring ends inside the shoe. The underlying boot also narrows above the ankle, leaving the foot target, stirrup and sole unchanged.
 

@@ -6,7 +6,7 @@ Each tuft now starts higher up the pastern, curves over the sloping horn and tap
 
 ## In motion
 
-[WebGL2](../evidence/circuit/fringe-346/ridegl.mp4) and [WebGPU](../evidence/circuit/fringe-346/ridegpu.mp4) show the previous edge on the left and the new one on the right. Thalia approaches the first Schooling fence on Athens grass in daylight. Both sides use the Performance Footwork pass and a close camera on the right forefoot, without the HUD. Each half is 720 × 405 cropped to 404 high. The samples cover ticks 566–650 by six, played at simulation speed at 20 fps. The earlier capture is from 0.10.344. The intervening shoe rotation stays zero on this straight.
+[WebGL2](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/fringe-346/ridegl.mp4) and [WebGPU](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/fringe-346/ridegpu.mp4) show the previous edge on the left and the new one on the right. Thalia approaches the first Schooling fence on Athens grass in daylight. Both sides use the Performance Footwork pass and a close camera on the right forefoot, without the HUD. Each half is 720 × 405 cropped to 404 high. The samples cover ticks 566–650 by six, played at simulation speed at 20 fps. The earlier capture is from 0.10.344. The intervening shoe rotation stays zero on this straight.
 
 The difference is easiest to see as the toe points down. The transition is wider, though some tips form dark triangular points. The fringe moves with the rigid wall and can intersect the bending leg. Check pale socks at close range in a tight turn.
 

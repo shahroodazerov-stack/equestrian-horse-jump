@@ -1,6 +1,6 @@
 # Sunlight on brushed hair
 
-[Compare the jump at simulation speed](../evidence/circuit/coat-241/light.mp4) · [WebGL 2 landing](../evidence/circuit/coat-241/gl.jpg) · [WebGPU landing](../evidence/circuit/coat-241/gpu.jpg)
+[Compare the jump at simulation speed](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/coat-241/light.mp4) · [WebGL 2 landing](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/coat-241/gl.jpg) · [WebGPU landing](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/coat-241/gpu.jpg)
 
 Watch the shoulder and the top of the hindquarters. The left crop is 0.10.240. The right crop adds a broader, warmer reflection alongside the sharp glint already in the coat. Both show the 205-joint bay over Athens Challenge 7, ticks 6845–6965 at five-tick intervals. The silent clip uses compact scenery and software WebGL 2. The low-angle stills use full scenery.
 

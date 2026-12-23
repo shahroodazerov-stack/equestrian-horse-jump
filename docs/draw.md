@@ -1,6 +1,6 @@
 # Ground in view · 0.9.36
 
-Open [the comparison](http://127.0.0.1:8008/kit/#drawRide) after [restoring the review](../evidence/README.md), or open review/compare.html in the review download. The counter below the clip reports triangles submitted for each frame. Choose Hooves to magnify the ground or use the frame controls to pause on the bank. The clips play at simulation speed with cuts at frames 40 and 80. [The live ride](http://127.0.0.1:8008/kit/#arenaRide936) preserves the timing and audio from the recorded browser session.
+Open [the comparison](http://127.0.0.1:8008/kit/#drawRide) after [restoring the review](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/README.md), or open review/compare.html in the review download. The counter below the clip reports triangles submitted for each frame. Choose Hooves to magnify the ground or use the frame controls to pause on the bank. The clips play at simulation speed with cuts at frames 40 and 80. [The live ride](http://127.0.0.1:8008/kit/#arenaRide936) preserves the timing and audio from the recorded browser session.
 
 ## What changed
 

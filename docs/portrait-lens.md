@@ -1,6 +1,6 @@
 # The second fence in Rome · 0.10.39
 
-[Watch the approach](../evidence/circuit/rome-camera.mp4) · [Compare the view at tick 845](../evidence/circuit/rome-camera.jpg)
+[Watch the approach](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/rome-camera.mp4) · [Compare the view at tick 845](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/rome-camera.jpg)
 
 Watch the white arch approach from the left in the top half (0.10.38). The camera goes through the wing just before takeoff. In the bottom half (0.10.39), the flag crosses a leg while the head, chest and rider stay visible. The new angle trades some of the view of the grandstand for more ground and a clearer view of the next effort. Both halves show the same buckskin on sand at simulation ticks 755–910. The silent clip plays 32 sampled frames at 24 fps. Rendering used compact scenery and Cinematic WebGL 2 on Chromium SwiftShader.
 

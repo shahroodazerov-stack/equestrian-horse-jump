@@ -6,8 +6,8 @@ The earlier build is on the left of each pair. The right side shows 0.10.366.
 
 | View | Grass under WebGL | Sand under WebGPU |
 | --- | --- | --- |
-| Rail, first jump, approach to 1B | [Daylight on grass](../evidence/circuit/press-shadow-366/grass.jpg) | [Daylight on sand](../evidence/circuit/press-shadow-366/sand.jpg) |
-| Tail after the first landing | [Tick 638](../evidence/circuit/press-shadow-366/grassmane.jpg) | [Tick 638](../evidence/circuit/press-shadow-366/sandmane.jpg) |
+| Rail, first jump, approach to 1B | [Daylight on grass](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/press-shadow-366/grass.jpg) | [Daylight on sand](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/press-shadow-366/sand.jpg) |
+| Tail after the first landing | [Tick 638](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/press-shadow-366/grassmane.jpg) | [Tick 638](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/press-shadow-366/sandmane.jpg) |
 
 All ten grass and sand comparisons matched simulation pose, score and draw count. The number of triangles submitted either stayed the same or fell by up to 598, depending on the view. These samples use the regular horse. The portrait sequence below uses Cinematic.
 
@@ -25,13 +25,13 @@ With both changes installed, the hock profile check measured minimum clearance o
 
 An earlier attempt made the hair flare out too far in a separate profile test. At 150 ms after landing, the middle 80% of the locks at 86% of their length spanned 255 mm at full detail and 248 mm at compact detail. Reducing the difference in lift near the dock brought both spans to 227 mm. The original limits of 190–240 mm still apply.
 
-The [rider’s mouth](../evidence/circuit/press-shadow-366/mouth.jpg) and [slow exhale](../evidence/circuit/press-shadow-366/exhale.mp4) use a tighter inspection lens over the landing at fence 11. The new expression connects the lip corners and cheeks. CPU checks across three riders and both detail levels show 0.94–1.10 mm downward movement in the sampled cheek landmarks over the first 200 ms. There is still no detailed mouth interior. These changes are subtle in Trackside and largely hidden in Follow.
+The [rider’s mouth](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/press-shadow-366/mouth.jpg) and [slow exhale](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/press-shadow-366/exhale.mp4) use a tighter inspection lens over the landing at fence 11. The new expression connects the lip corners and cheeks. CPU checks across three riders and both detail levels show 0.94–1.10 mm downward movement in the sampled cheek landmarks over the first 200 ms. There is still no detailed mouth interior. These changes are subtle in Trackside and largely hidden in Follow.
 
 ## Listen to the different footfalls
 
 In the long competition recording, listen around 1h44m31.5s through 1h44m35.4s. Breath, shorter contacts and one heavy strike arrive at very different levels before the applause. The shorter reference gives a rear view through a comparable recovery at 58.6–63.5 seconds. The recordings guide the work and stay outside the repository.
 
-[Grass](../evidence/circuit/press-shadow-366/grass.mp3) and [sand](../evidence/circuit/press-shadow-366/sand.mp3) each play the same eight-second gallop twice. The first pass uses the previous release, followed by a short pause and the new version. Each passage has 64 impacts and 64 releases at 7.86 m/s. The mono mixes include the stands and hillside. Breathing, tack and stereo room are excluded for comparison.
+[Grass](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/press-shadow-366/grass.mp3) and [sand](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/press-shadow-366/sand.mp3) each play the same eight-second gallop twice. The first pass uses the previous release, followed by a short pause and the new version. Each passage has 64 impacts and 64 releases at 7.86 m/s. The mono mixes include the stands and hillside. Breathing, tack and stereo room are excluded for comparison.
 
 The game uses the horse’s carriage, stride, lead and location to shift emphasis from one supporting foot to another. Light gallop contacts use a softer rolling version of the same recording. Canter still has the paired diagonal. Ground variation is an approximation. There is no measurement of physical pressure under individual hooves. The lazy cache can hold up to about 1.86 MiB of additional mono samples.
 
@@ -40,7 +40,7 @@ The game uses the horse’s carriage, stride, lead and location to shift emphasi
 | Mixed grass | 0.71 | 0.47 |
 | Mixed sand | 0.75 | 0.36 |
 
-The [measurements](../evidence/circuit/press-shadow-366/beats.json) use correlation between 5 ms RMS windows in seconds 1.50 to 5.25. This checks whether successive strides repeat the same volume pattern. The direct level across eight seconds changed by less than 0.3 dB on each surface. A lower correlation alone cannot certify a natural sound.
+The [measurements](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/press-shadow-366/beats.json) use correlation between 5 ms RMS windows in seconds 1.50 to 5.25. This checks whether successive strides repeat the same volume pattern. The direct level across eight seconds changed by less than 0.3 dB on each surface. A lower correlation alone cannot certify a natural sound.
 
 ## Repeat the inspection
 

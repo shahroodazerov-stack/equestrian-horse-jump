@@ -1,8 +1,12 @@
-#!/bin/bash
-set -eu
-outdir="$(mktemp -d)"
-g++ -std=c++17 -ffp-contract=off -O2 tests/native.cpp -o "$outdir/native"
-"$outdir/native"
+# The list of tests that tools/tests.mjs runs, one command a line, in any order.
+# New tests go to tests/<department>/<name>.test.ts instead and need no line here.
+# The long ones come first.
+npx --no-install tsx tests/venues.ts 1/4
+npx --no-install tsx tests/venues.ts 2/4
+npx --no-install tsx tests/venues.ts 3/4
+npx --no-install tsx tests/venues.ts 4/4
+npx --no-install tsx tests/challenge.ts
+bash tools/native.sh
 npx --no-install tsc
 npx --no-install tsx tests/accept.ts
 npx --no-install tsx tests/contact.ts
@@ -38,7 +42,6 @@ npx --no-install tsx tests/banks.ts
 npx --no-install tsx tests/groves.ts
 npx --no-install tsx tests/answer.ts
 npx --no-install tsx tests/thrown.ts
-npx --no-install tsx tests/venues.ts
 npx --no-install tsx tests/tree-line.ts
 npx --no-install tsx tests/ford.ts
 npx --no-install tsx tests/verge.ts
@@ -153,7 +156,6 @@ npx --no-install tsx tests/carriage.ts
 npx --no-install tsx tests/tour.ts
 npx --no-install tsx tests/masters.ts
 npx --no-install tsx tests/masters-aids.ts
-npx --no-install tsx tests/challenge.ts
 npx --no-install tsx tests/weather.ts
 npx --no-install tsx tests/attica-ridge.ts
 npx --no-install tsx tests/bank.ts
@@ -163,3 +165,5 @@ npx --no-install tsx tests/ground-light.ts
 npx --no-install tsx tests/sky-probe.ts
 npx --no-install tsx tests/harrow.ts
 npx --no-install tsx tests/spray.ts
+npx --no-install tsx tests/old-rides.ts
+npx --no-install tsx tests/horse-record.ts
