@@ -19,7 +19,8 @@ const ages={halvard:47,luana:21,nattergal:16}
 const nattergal=(m:Memory)=>theirs(m,'halvard').filter(f=>f.horse==='Nattergal').at(-1)
 // They do not all arrive in the same year. Before this one nobody says it.
 const from:Record<string,number>={notmentioned:5,caught:5,hurryup:5,askedafter:6,thewind:6,counthorses:6,thedrawers:6,therein:5,wrongend:7,stillthere:7,firstpage:7,herlorry:7,watch:8,newone:8,lasttime:8,underpaint:8,stillno:5,atsix:7,high:4,samering:4,thebicycle:4,glasses:4,forme:6,thread:4,idarides:7,
- bythetap:3,nolonger:3,behind:5,bluebucket:6,allafraid:6,firstname:6,nextyear:6,herboots:8,theprize:6,pronounced:8,onepage:8,mistake:8}
+ bythetap:3,nolonger:3,behind:5,bluebucket:6,allafraid:6,firstname:6,nextyear:6,herboots:8,theprize:6,pronounced:8,onepage:8,mistake:8,
+ tenyears:10,bycar:9,lastyear:9,herfather:9,wellridden:9,thefold:9,whichdrawer:9,undercup:9,themirror:9,stillseven:10}
 const list:Scene[]=[
  // --- Hanneke ---------------------------------------------------------------------
  {id:'seventy',who:'hanneke',where:['morning','plan'],often:'season',weight:84,
@@ -165,6 +166,29 @@ const list:Scene[]=[
   find:(m,o)=>{const f=rounds(m)[0];return f&&{facts:[f],h:first(m,o)}}},
  {id:'mistake',who:'valentin',where:['arrive','evening','letter'],often:'once',weight:79,
   find:(m,o)=>{const q=met(m,'valentin');return q&&(o.where==='letter'||here(o,'valentin'))?{facts:[q.fact],h:first(m,o)}:undefined}},
+ // --- Nine years and more: what they were afraid of, and what became of it ----------------------
+ {id:'tenyears',who:'hanneke',where:['morning','plan'],often:'once',weight:89,
+  find:(m,o)=>{const f=rounds(m)[0];return f&&weekOf(o.at)>=weekOf(f.at)?{facts:[f],h:first(m,o),then:f,tall:f.tall,num:{faults:f.faults,years:years(o,f)}}:undefined}},
+ {id:'whichdrawer',who:'hanneke',where:['winter','morning'],often:'once',weight:90,
+  find:(m,o)=>{const s=said(m,'tureluur')[0];return s&&years(o,s)>2?{facts:[s],h:first(m,o)}:undefined}},
+ {id:'stillseven',who:'hanneke',where:['morning'],often:'season',weight:76,
+  find:(m,o)=>{const f=rounds(m)[0];return f&&{facts:[f],h:first(m,o),num:{years:years(o,f)}}}},
+ {id:'bycar',who:'tomek',where:['morning','plan'],often:'once',weight:84,
+  find:(m,o)=>{const s=said(m,'thebicycle')[0];return s&&years(o,s)>3?{facts:[s],h:first(m,o),num:{years:years(o,s)}}:undefined}},
+ {id:'undercup',who:'tomek',where:['winter','morning'],often:'once',weight:91,
+  find:(m,o)=>{const h=old(m,o,15);return h!==undefined&&years(o,firstStart(m,h)!)>5?{facts:[firstStart(m,h)!],h,num:{age:age(m,o,h),years:years(o,firstStart(m,h)!)}}:undefined}},
+ {id:'themirror',who:'tomek',where:['drive'],often:'once',weight:82,
+  find:(m,o)=>{const f=rounds(m)[0];return f&&{facts:[f],h:first(m,o),num:{years:years(o,f)}}}},
+ {id:'lastyear',who:'halvard',where:['arrive','evening','letter'],often:'once',weight:83,after:'buckets apple',
+  find:(m,o)=>{const q=met(m,'halvard');return q&&(o.where==='letter'||here(o,'halvard'))?{facts:[q.fact],h:first(m,o),num:{age:ages.halvard+season(o)}}:undefined}},
+ {id:'herfather',who:'luana',where:['arrive','evening'],often:'once',weight:83,after:'onenil',
+  find:(m,o)=>{const q=met(m,'luana'),s=said(m,'hundredths').find(s=>s.take===2);return q&&here(o,'luana')?{facts:[s??q.fact],h:first(m,o),only:s?[0,1]:[0]}:undefined}},
+ {id:'wellridden',who:'valentin',where:['arrive','evening','letter'],often:'once',weight:85,
+  find:(m,o)=>{
+   const f=[...theirs(m,'valentin',o.at-14).map(f=>({f,pos:f.pos})),...meetings(m,'valentin',o.at-14,o.at).map(q=>({f:q.fact,pos:q.they}))].filter(q=>q.pos===1&&q.f.at<o.at).sort((a,b)=>a.f.at-b.f.at).at(-1)?.f
+   return f&&(o.where==='letter'||here(o,'valentin'))?{facts:[f],h:first(m,o),then:f}:undefined}},
+ {id:'thefold',who:'philippa',where:['letter','arrive','evening'],often:'once',weight:88,
+  find:(m,o)=>{const s=said(m,'note')[0];return s&&years(o,s)>4?{facts:[s],h:first(m,o),num:{years:years(o,s)}}:undefined}},
 ]
 export const later:Scene[]=list.map(s=>from[s.id]?{...s,find:(m,o)=>season(o)<from[s.id]?undefined:s.find(m,o)}:s)
 export type {Round}

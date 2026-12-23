@@ -97,7 +97,8 @@ for(let seed=from;seed<=to;seed++){
   const w=warmth(run.memory,who,now);ok.ok(w.n>=-10&&w.n<=10)
   ok.ok(w.why.every(r=>run.memory.facts.includes(r.fact)&&r.why&&r.n),who+' has a reason for everything')
   ok.ok(Math.abs(w.why.reduce((n,r)=>n+r.n,0)-w.n)<.06*w.why.length+.06||Math.abs(w.n)===10,who+' feels nothing without a reason')
-  ok.ok(Math.abs(warmth(run.memory,who,now+520).n)<=Math.abs(w.n)+.5||w.n<0,who+' lets go in time')
+  // Two feelings can hold each other in balance, so each of them is looked at by itself. A promise that is late weighs more with time.
+  for(const r of warmth(run.memory,who,now+520).why.filter(r=>r.why!=='late')){const was=w.why.find(q=>q.fact===r.fact&&q.why===r.why);ok.ok(was&&Math.abs(r.n)<=Math.abs(was.n)*.75+.05,who+' lets go of '+r.why+' in time')}
  }
  // Forgetting.
  const kept=keep(run.memory,now),left=new Set(kept.facts),from=(seasonOf(now)-1)*52;mostFacts=Math.max(mostFacts,kept.facts.length)
@@ -146,7 +147,7 @@ const wet=calendar(1).flatMap(s=>s.level<2?classes(s).map(c=>({season:1,week:s.w
 ok.ok(wet.length>3,JSON.stringify(wet));const water={n:5,kind:'water' as const}
 { // Every aim has its sentence, in both languages, and each names a horse, a place or a person.
  const m=memory(),at={place:'hickstead',at:stamp(1,20)},all_:Aim[]=[...(['water','combination','oxer','upright','timber','brush','bank','ford'] as const).map(kind=>({k:'over' as const,h:1,kind,...at})),{k:'finish',h:1,...at},{k:'back',h:1,...at},
-  ...[undefined,-.19,-1.4].flatMap(s=>(['halvard','luana','valentin'] as const).map(who=>({k:'ahead' as const,who,h:1,s,...at}))),{k:'height',h:1,tall:130,...at},...(['combination','oxer','upright'] as const).map(kind=>({k:'leave' as const,h:1,kind,...at})),{k:'new',h:2,...at},{k:'home',h:2},{k:'start',h:1,...at},{k:'start',h:2,...at},
+  ...[undefined,-.19,-1.4].flatMap(s=>(['halvard','luana','valentin'] as const).map(who=>({k:'ahead' as const,who,h:1,s,...at}))),{k:'height',h:1,tall:130,...at},...(['combination','oxer','upright'] as const).map(kind=>({k:'leave' as const,h:1,kind,...at})),{k:'new',h:2,...at},{k:'home',h:2},{k:'start',h:1,...at},{k:'start',h:2,...at,row:3},{k:'none',h:1},...([{n:7,kind:'oxer'},{n:2,kind:'combination',part:2},{n:5,kind:'water'},{n:9,kind:'upright',last:1}] as const).flatMap(spot=>['hickstead','rome'].map(place=>({k:'start' as const,h:1,...at,was:{spot,place,at:stamp(1,3)}}))),
   {k:'dublin',h:2,at:stamp(1,34)},{k:'dublin',h:2,at:stamp(1,34),tall:140},{k:'even',at:stamp(1,34)},{k:'licence',h:1},{k:'level',h:1,level:2,...at},{k:'summer',h:1,tall:145},...[[3,3],[2,4],[4,2]].flatMap(([you,they])=>(['luana','halvard'] as const).map(who=>({k:'duel' as const,who,you,they}))),
   ...[0,1,2,3].map(left=>({k:'aachen' as const,h:1,level:5,left})),{k:'aachendone',h:1},{k:'own',h:1,tall:150,years:9},{k:'own',h:2,tall:150,years:0},{k:'owndone',h:1},{k:'best',you:0,they:0},{k:'best',you:1,they:4},{k:'bestdone',you:3,they:1},{k:'bestdone',you:0,they:0},{k:'none'}]
  for(const a of all_)for(const l of ['en','de'] as const){const line=aimLine(m,a,{at:stamp(1,10),horses:[]},l);ok.ok(line.length>12&&line.length<=120&&/^[A-ZÄÖÜ]/.test(line)&&line.endsWith('.')&&!/undefined|NaN|[{}!]/.test(line)&&/Paperboat|Quiet Lantern|Hickstead|Aachen|Halvard|Hanneke|Philippa|Luana|Valentin|Dublin/.test(line),`${l} ${a.k}: ${line}`)}
@@ -301,6 +302,15 @@ ok.ok(wet.length>3,JSON.stringify(wet));const water={n:5,kind:'water' as const}
  // A horse that was sold to nobody she knows, and one that Valentin rides.
  {const m=memory();for(const w of [8,10,12,14,16])round(m,{week:w,place:'london'});m.facts.push({k:'trade',at:stamp(1,17),what:'sold',h:1,price:20000});brings('inthepost',m,now({where:'letter',week:30,h:2,horses:[{h:2,fresh:90,ready:120}]}),[0,1,2]);brings('seen',m,now({season:2,where:'arrive',week:8,h:2,horses:[{h:2,fresh:90,ready:120}],show:{place:'rome',level:2}}),[1,2])}
  {const m=memory();round(m,{week:8,place:'london'});m.facts.push({k:'trade',at:stamp(1,17),what:'sold',h:1,price:20000,to:'valentin'},{k:'theirs',at:stamp(1,29),place:'rome',level:3,cls:'grandprix',tall:150,who:'valentin',pos:3,of:40,horse:'Paperboat'});brings('inthelist',m,now({where:'morning',week:30,h:2,horses:[{h:2,fresh:90,ready:120}]}),[0,1,2])}
+}
+{ // A leg of a horse that never had a date, and Luana when nothing is won.
+ const m=memory();m.horses[3]={name:'Waveney',sex:0,look:1,born:-6,from:'philippa',owner:'philippa'};m.facts.push({k:'said',at:stamp(1,9),scene:'note',who:'philippa',answer:0,take:0},{k:'body',at:stamp(1,28),h:3,what:'hurt',weeks:14},{k:'said',at:stamp(1,28),scene:'bill',who:'tomek',h:3,take:1});brings('thecost',m,now({where:'letter',week:30,h:3,horses:[{h:1,fresh:90,ready:130},{h:3,fresh:12,ready:140}]}),[2])
+ const n=known(memory());result(n,round(n,{week:20,place:'versailles'}),{pos:4,cast:[{who:'luana',pos:7,s:.4}]});brings('stuck',n,now({season:5,where:'arrive',week:9,here:['luana']}),[0]);n.facts.push({k:'theirs',who:'luana',horse:'Fandango',at:stamp(3,20),place:'rome',level:1,cls:'grandprix',tall:140,pos:1,of:40});brings('stuck',n,now({season:5,where:'arrive',week:9,here:['luana']}),[0,1])
+ // Nine years and more.
+ const old=(more:Partial<Moment>&{week:number})=>now({season:11,here:['luana','halvard','valentin'],...more}),z=known(memory());z.horses[1].born=-5;result(z,round(z,{week:20,place:'versailles',level:3,faults:4}),{pos:4,cast:[{who:'luana',pos:7,s:.4},{who:'halvard',pos:2,s:-1},{who:'valentin',pos:9,s:3}]})
+ for(const [scene,who,take] of [['tureluur','hanneke',0],['thebicycle','tomek',0],['note','philippa',0],['hundredths','luana',2]] as const)z.facts.push({k:'said',at:stamp(scene==='thebicycle'?4:2,9),scene,who,take})
+ brings('tenyears',z,old({where:'morning',week:22}),[0,1]);brings('whichdrawer',z,old({where:'winter',week:50}),[0,1]);brings('stillseven',z,old({where:'morning',week:22}));brings('bycar',z,old({where:'morning',week:22}));brings('undercup',z,old({where:'morning',week:22}));brings('themirror',z,old({where:'drive',week:22}))
+ brings('lastyear',z,old({where:'letter',week:22}));brings('herfather',z,old({where:'arrive',week:22}),[0,1]);brings('thefold',z,old({where:'letter',week:22}));z.facts.push({k:'theirs',who:'valentin',horse:'Fandango',at:stamp(11,18),place:'rome',level:4,cls:'grandprix',tall:150,pos:1,of:40});brings('wellridden',z,old({where:'letter',week:22}))
 }
 careers(1,2)
 for(const h of await others){h.heard.forEach(x=>heard.add(x));h.long.forEach(([k,v])=>long.set(k,v));silent.push(...h.silent);mostFacts=Math.max(mostFacts,h.mostFacts);spokenAll+=h.spokenAll}

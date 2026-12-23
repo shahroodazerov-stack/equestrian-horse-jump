@@ -104,7 +104,7 @@ export function entries(m:Memory,h:number):Entry[]{
   if(broke)add(at,'streak.end',66,[broke],{then,num:{run:peak}})
   else if(run>=4&&run0<Math.floor(run/3)*3)add(at,'streak',60+run,[...rs.filter(r=>r.at<=at&&!r.stage).slice(-run)].slice(-6),{then,num:{run}})
   // A long day.
-  const sunday=ends.at(-1)!;if(!fell&&(sunday.faults>11||!done(sunday))&&sunday.end!==Ends.Retired)add(at,'bucket',60,[sunday],{then,num:{faults:Math.round(sunday.faults)}})
+  const sunday=ends.at(-1)??last;if(!fell&&(sunday.faults>11||!done(sunday))&&sunday.end!==Ends.Retired)add(at,'bucket',60,[sunday],{then,num:{faults:Math.round(sunday.faults)}})
   else if(done(sunday)&&clear(sunday)&&sunday.tall>=120)add(at,'bucket.empty',30,[sunday],{then})
   const up=list.find(r=>r.end===Ends.Retired);if(up)add(at,'retired',66,[up],{then})
   const four=[...new Set(prior.filter(r=>r.at>at-7).map(r=>r.at))],tired=list.find(r=>r.fresh<60&&!r.stage)

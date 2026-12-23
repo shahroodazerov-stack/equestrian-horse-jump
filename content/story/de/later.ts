@@ -438,5 +438,93 @@ export const later:Texts={
    'Sie hat es sich notiert. Dass man sich daran gewöhnt, hätte ich noch sagen sollen.']},
   {lines:[
    'Der Herr neben mir fand es schade. Ich habe gesagt: vier Fehler, und die Wendung war richtig.',
-   'Dann musste ich mich kurz setzen. Vor {years} Jahren hätte ich ihn gefragt.']}]
+   'Dann musste ich mich kurz setzen. Vor {years} Jahren hätte ich ihn gefragt.']}],
+ tenyears:[
+  {lines:[
+   'Vor zehn Jahren bist du in {place} geritten, über {tall}, mit {faults} Fehlern.',
+   'Abends bin ich nach Hause gefahren und habe zur Katze gesagt: vielleicht.',
+   see('Von einer Katze hörst du zum ersten Mal.')]},
+  {lines:[
+   see('Auf dem Tisch liegen zehn Startlisten, aus jedem Jahr eine. Hanneke hat sie Kante auf Kante gelegt.'),
+   'Welche würdest du wegwerfen?',
+   see('Du siehst sie dir lange an.'),
+   'Ja. Ich konnte es auch nicht.']}],
+ whichdrawer:[
+  {lines:[
+   see('Hanneke legt etwas Kleines, Flaches neben deine Tasse. Es ist eine Medaille mit einem Gummiband darum.'),
+   'Ich habe eine Batterie gesucht.',
+   'Wenn du sie gesehen hast, leg sie zurück. Zweite Schublade links.']},
+  {lines:[
+   'Die Medaille liegt in der zweiten Schublade, bei der Schnur und den Kerzen.',
+   'Du hast mich einmal danach gefragt. Ich musste erst überlegen, wem ich es sage.',
+   see('Bevor du etwas sagen kannst, ist sie draußen.')]}],
+ stillseven:[
+  {lines:[
+   see('Es ist fünf vor sieben. Hanneke steht am Tor, und du stehst schon da.'),
+   'Du bist zu früh.',
+   'Seit {years} Jahren warte ich darauf, das zu sagen.']},
+  {lines:[
+   'In einer Zeitschrift steht, ich hätte dich entdeckt.',
+   'Ich habe niemanden entdeckt. Du kamst um sieben, und ich war da.']}],
+ bycar:[
+  {lines:[
+   'Ida ist heute mit dem Auto gekommen. Sie hat die Prüfung bestanden.',
+   'Es steht da, wo immer das Fahrrad steht. Zur Hälfte steht es in der Hecke.']},
+  {lines:[
+   'Ida hat jetzt ein Auto. Das Fahrrad ist noch hier.',
+   'Sie sagt, es kann bleiben. Vielleicht wohnt noch jemand elf Kilometer weit weg.',
+   see('Tomek hat die Reifen aufgepumpt.')]}],
+ undercup:[
+  {lines:[
+   see('Auf Tomeks Regal stehen alle Hefte. Das von {horse} nicht. Es liegt offen auf dem Tisch, unter einer Tasse.'),
+   '{Er} ist {age}. Ich schreib noch.']},
+  {lines:[
+   'Ich hab nachgesehen, wie die anderen aufhören. Es ist immer ein Montag.',
+   see('In dem von {horse} blättert er um. Es ist das vierte Heft.'),
+   '{Er} ist {age}. Gestern hat {er} sich gewälzt, beide Seiten.']}],
+ themirror:[
+  {lines:[
+   'An der zweiten Brücke schaust du in den Spiegel.',
+   'Das mach ich seit {years} Jahren. Ich wusste nicht, dass man das sieht.']},
+  {lines:[
+   see('Tomek schläft, den Kopf am Fenster. In {years} Jahren hat er auf der Heimfahrt noch nie geschlafen.'),
+   see('{Horse} ist wach. Du sagst {ihm}, wie weit es noch ist.'),
+   'Dritte Ausfahrt.',
+   see('Die Augen macht er dabei nicht auf.')]}],
+ lastyear:[
+  {lines:[
+   'Meine Frau hat gefragt, welches Jahr das richtige zum Aufhören gewesen wäre. Ich habe gesagt: letztes.',
+   'Jetzt eilt es also nicht mehr.',
+   see('Er setzt sich auf einen Strohballen. Er ist {age}, und du hast ihn noch nie sitzen sehen.')]},
+  {lines:[
+   'Früher hatte ich Angst, dass ich den richtigen Tag verpasse.',
+   'Ich glaube, ich habe ihn verpasst. Es war ein Dienstag, ich habe gerade gemistet.',
+   'Seitdem ist es sehr angenehm.']}],
+ herfather:[
+  {lines:[
+   'Der Mann da drüben, der das Programm falsch herum hält, ist mein Vater.',
+   see('Er trägt ihren gelben Schal. Es sind achtundzwanzig Grad.'),
+   'Er hat gesagt: das ist es also. Das sagt er seit heute früh um sechs.']},
+  {lines:[
+   'Mein Vater ist da. Er wollte wissen, wer du bist.',
+   'Ich hab gesagt: die Sache mit der Sekunde.',
+   see('Ein alter Mann an der Bande hebt den Hut und zeigt dir einen Finger. Eine Sekunde.')]}],
+ wellridden:[
+  {lines:[
+   'Ich habe in {place} gewonnen. Mein Vater hat mir geschrieben.',
+   see('Es ist ein Bogen schweres Papier, und darauf stehen zwei Wörter: „Gut geritten.“'),
+   'Ich habe ihn umgedreht. Auf der Rückseite steht nichts.']},
+  {lines:[
+   'Nach {place} hat mein Vater angerufen. Er hat gefragt, wie es war.',
+   'Bisher hat er immer gefragt, was es gekostet hat.',
+   see('Valentin hat vergessen, die Handschuhe wieder anzuziehen.')]}],
+ thefold:[
+  {lines:[
+   'Georges Zettel ist heute früh am Knick auseinandergegangen. Jetzt habe ich zwei Hälften.',
+   see('Auf der einen steht „Dublin, wenn man“. Auf der anderen „ihr Zeit lässt“.'),
+   'Die erste habe ich in die Schublade gelegt. Die zweite brauche ich.']},
+  {lines:[
+   'Seit {years} Jahren steckt Georges Zettel in diesem Mantel. Am Freitag war der in der Reinigung.',
+   see('Sie zeigt dir eine kleine weiße Kugel aus Papier.'),
+   'Ich habe gemerkt, dass ich nichts nachschlagen musste.']}]
 }

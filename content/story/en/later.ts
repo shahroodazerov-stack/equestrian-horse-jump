@@ -437,5 +437,93 @@ export const later:Texts={
    'She wrote it down. I should have told her that one gets used to it.']},
   {lines:[
    'The man beside me said it was a pity. I said: four faults, and the turn was right.',
-   'Then I had to sit down for a moment. {Years} years ago I’d have asked him.']}]
+   'Then I had to sit down for a moment. {Years} years ago I’d have asked him.']}],
+ tenyears:[
+  {lines:[
+   'Ten years ago you rode {inplace}, at {tall}, with {faults} faults.',
+   'In the evening I went home and said to the cat: perhaps.',
+   see('It’s the first you have heard of a cat.')]},
+  {lines:[
+   see('Ten start lists are lying on the table, one from each year. Hanneke has lined up the edges.'),
+   'Which one would you throw away?',
+   see('You look for a long time.'),
+   'Yes. I could not do it either.']}],
+ whichdrawer:[
+  {lines:[
+   see('Hanneke puts something small and flat beside your cup. It is a medal, with a rubber band round it.'),
+   'I was looking for a battery.',
+   'When you have seen it, put it back. The second drawer, on the left.']},
+  {lines:[
+   'The medal is in the second drawer, with the string and the candles.',
+   'You asked me once. I had to think first about whom I tell.',
+   see('She has gone before you can say anything.')]}],
+ stillseven:[
+  {lines:[
+   see('It is five to seven. Hanneke is standing at the gate, and you are standing there already.'),
+   'You are early.',
+   'For {years} years I have been waiting to say that.']},
+  {lines:[
+   'It says in a magazine that I discovered you.',
+   'I did not discover anybody. You came at seven, and I was there.']}],
+ bycar:[
+  {lines:[
+   'Ida came by car today. She’s passed her test.',
+   'She’s parked it where the bicycle always goes. It’s half in the hedge.']},
+  {lines:[
+   'Ida’s got a car now. The bicycle is still here.',
+   'She says it can stay. There might be somebody else who lives eleven kilometres away.',
+   see('Tomek has pumped up the tyres.')]}],
+ undercup:[
+  {lines:[
+   see('All the notebooks are standing on Tomek’s shelf. {Horse}’s isn’t. It’s open on the table, under a cup.'),
+   '{He}’s {age}. I’m still writing.']},
+  {lines:[
+   'I had a look at how the others end. It’s always a Monday.',
+   see('He turns a page in {horse}’s. It’s the fourth book.'),
+   '{He}’s {age}. Yesterday {he} rolled, both sides.']}],
+ themirror:[
+  {lines:[
+   'At the second bridge you look in the mirror.',
+   'I’ve done that for {years} years. I didn’t know that people could see it.']},
+  {lines:[
+   see('Tomek is asleep against the window. In {years} years he has never slept on the way home.'),
+   see('{Horse} is awake. You tell {him} how far it still is.'),
+   'Third exit.',
+   see('He says it without opening his eyes.')]}],
+ lastyear:[
+  {lines:[
+   'My wife asked me when the right year to stop would have been. I said: last year.',
+   'So now there’s no hurry any more.',
+   see('He sits down on a bale of straw. He is {age}, and you have never seen him sit down.')]},
+  {lines:[
+   'I used to be afraid that I’d miss the right day.',
+   'I think I have. It was a Tuesday, I was mucking out.',
+   'It’s been very pleasant since.']}],
+ herfather:[
+  {lines:[
+   'The man over there with the programme upside down is my father.',
+   see('He is wearing her yellow scarf. It is twenty-eight degrees.'),
+   'He said: so this is it. He’s been saying it since six this morning.']},
+  {lines:[
+   'My father’s here. He asked me who you were.',
+   'I said: the one with the second.',
+   see('An old man at the rail lifts his hat to you and shows you one finger. One second.')]}],
+ wellridden:[
+  {lines:[
+   'I won {inplace}. My father has written to me.',
+   see('It’s a sheet of heavy paper with two words on it: “Well ridden.”'),
+   'I turned it over. There is nothing on the back.']},
+  {lines:[
+   'After {place} my father rang. He asked what it was like.',
+   'He has always asked what it cost.',
+   see('Valentin has forgotten to put his gloves back on.')]}],
+ thefold:[
+  {lines:[
+   'George’s note came apart at the fold this morning. I have two halves now.',
+   see('“Dublin, if she” is one. “Is allowed to take her time” is the other.'),
+   'I’ve put the first one in the drawer. The second I need.']},
+  {lines:[
+   'I’ve had George’s note in this coat for {years} years. It went to the cleaner’s on Friday.',
+   see('She shows you a small white ball of paper.'),
+   'I found I didn’t have to look anything up.']}]
 }
