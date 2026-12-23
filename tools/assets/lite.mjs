@@ -27,7 +27,7 @@ for(const file of process.argv.slice(2)){
  const chunks=[bin];let length=bin.length,before=0,after=0
  const push=bytes=>{const pad=-length&3;if(pad){chunks.push(Buffer.alloc(pad));length+=pad}const at=length;chunks.push(bytes);length+=bytes.length;return at}
  for(const mesh of doc.meshes)for(const p of mesh.primitives){
-  delete p.extras?.lite;delete p.extras?.liteBase
+  delete p.extras?.lite;delete p.extras?.liteBase;delete p.extras?.litePieces
   if(p.indices===undefined)continue
   const index=Uint32Array.from(read(p.indices).raw),position=read(p.attributes.POSITION);before+=index.length/3
   if(index.length<3*400){after+=index.length/3;continue}
@@ -46,14 +46,18 @@ for(const file of process.argv.slice(2)){
   // stay at the end of the short one.
   const cut=p.extras?.base>0&&p.extras.base<index.length?p.extras.base:index.length
   const shrink=list=>list.length?MeshoptSimplifier.simplifyWithAttributes(list,position.out,3,all,stride,weights,null,Math.floor(list.length*SHARE/3)*3,ERROR,['ErrorAbsolute'])[0]:list
-  const first=shrink(index.slice(0,cut)),rest=shrink(index.slice(cut)),short=new Uint32Array(first.length+rest.length)
-  short.set(first);short.set(rest,first.length)
+  // Pieces that can be worn one by one are shortened one by one.
+  const runs=p.extras?.pieces?.map(([name,from,count])=>[name,shrink(index.slice(from,from+count))])??[['',shrink(index.slice(0,cut))],['',shrink(index.slice(cut))]]
+  const short=new Uint32Array(runs.reduce((n,[,list])=>n+list.length,0)),litePieces=[]
+  let base=0;{let at=0;for(const [name,list] of runs){short.set(list,at);litePieces.push([name,at,list.length]);at+=list.length}}
+  if(p.extras?.pieces)for(const [i,[,from]] of p.extras.pieces.entries()){if(from<cut)base+=runs[i][1].length}
+  else base=runs[0][1].length
   after+=short.length/3
   if(short.length>.8*index.length)continue
   const wide=position.count>65535,list=wide?short:Uint16Array.from(short),at=push(Buffer.from(list.buffer,list.byteOffset,list.byteLength))
   doc.bufferViews.push({buffer:0,byteOffset:at,byteLength:list.byteLength,target:34963})
   doc.accessors.push({bufferView:doc.bufferViews.length-1,componentType:wide?5125:5123,count:list.length,type:'SCALAR'})
-  p.extras={...p.extras,lite:doc.accessors.length-1,liteBase:first.length}
+  p.extras={...p.extras,lite:doc.accessors.length-1,liteBase:base,...(p.extras?.pieces?{litePieces}:{})}
   if(process.env.SAY)console.log(' ',p.extras.part??mesh.name??'',index.length/3,'to',short.length/3)
  }
  push(Buffer.alloc(0));doc.buffers[0].byteLength=length

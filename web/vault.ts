@@ -5,10 +5,13 @@ import {Result,Session,create,disciplines,programs} from './competition'
 import {Mark,test,scoreMark} from '../content/tests'
 import {Step,RideEvent,hash,supportedRevision} from './sim'
 import {reduceSheet,eventKey} from './judging'
+import {checkedOwned,checkedYard,highest,plainName,type Yard} from '../content/wardrobe'
+import {nations} from './flags'
 export type Ride={id:string,c:Course,horse:number,help:number,fatigue:number,start:number,version:number,hash:number,steps:Step[],events:RideEvent[],marks:Mark[],time:number,result:Result,ticks:number,follow:boolean,wide?:boolean,choreography?:number}
 // The season so far. Places are the best this season for each class.
-export type Career={season:number,cash:number,places:Record<string,number>}
-export type Disk={version:number,career?:Career,session?:Session,rides:Ride[],pacers?:Ride[],best:Record<string,number>}
+// Owned holds the equipment bought so far, as field:item.
+export type Career={season:number,cash:number,places:Record<string,number>,owned?:string[]}
+export type Disk={version:number,career?:Career,yard?:Yard,session?:Session,rides:Ride[],pacers?:Ride[],best:Record<string,number>}
 export const fresh=():Disk=>({version:2,rides:[],best:{}})
 const known=[intro,...singles,...linked,...disciplines.flatMap(d=>d.courses)]
 const finite=(n:number,a=-1e7,b=1e7)=>Number.isFinite(n)&&n>=a&&n<=b
@@ -20,7 +23,9 @@ function validSession(q:Session){
  const p=programs.find(row=>row.id===q.id)
  assert(p&&int(q.stage,0,p.stages.length)&&int(q.horse,0,2)&&int(q.seed,0,0xffffffff)&&
     typeof q.ended==='boolean'&&(q.ended||q.stage<p.stages.length)&&text(q.reason)&&finite(q.fatigue,0,1),'Incompatible championship')
- const draw=create(q.id,q.horse,q.seed)
+ const e=q.entrant
+ assert(e===undefined||e&&plainName(e.name)===e.name&&e.name&&nations.includes(e.team)&&int(e.bib,1,highest),'Incompatible entrant')
+ const draw=create(q.id,q.horse,q.seed,e)
  assert(Array.isArray(q.field)&&q.field.length===draw.field.length&&Array.isArray(q.teams)&&q.teams.length<=18,'Missing start list')
  for(const [j,r] of q.field.entries()){
   const ref=draw.field[j]
@@ -93,7 +98,8 @@ function validateRide(r:Ride){
 function validCareer(c:Career):Career{
  assert(c&&int(c.season,1,9999)&&int(c.cash,0,1e12)&&c.places&&typeof c.places==='object'&&!Array.isArray(c.places)&&
   Object.entries(c.places).every(([k,v])=>/^[a-z]+\d{1,3}[ms]?$/.test(k)&&int(v,1,99)),'Broken season')
- return {season:c.season,cash:c.cash,places:{...c.places}}
+ const owned=checkedOwned(c.owned)
+ return {season:c.season,cash:c.cash,places:{...c.places},...(owned?{owned}:{})}
 }
 export function checked(x:Disk){
  assert(x&&[1,2].includes(x.version)&&Array.isArray(x.rides),'Unrecognized save')
@@ -103,7 +109,8 @@ export function checked(x:Disk){
  if(x.session)validSession(x.session)
  const pacers=x.pacers??[]
  assert(Array.isArray(pacers)&&pacers.length<=singles.length+linked.length+1&&new Set(pacers.map(r=>r.c.id)).size===pacers.length,'Invalid ghost archive')
- return {version:2,rides:x.rides.map(validateRide),pacers:pacers.map(validateRide),best:x.best,session:x.session,...(x.career?{career:validCareer(x.career)}:{})}
+ const yard=checkedYard(x.yard,nations)
+ return {version:2,rides:x.rides.map(validateRide),pacers:pacers.map(validateRide),best:x.best,session:x.session,...(x.career?{career:validCareer(x.career)}:{}),...(yard?{yard}:{})}
 }
 let db:IDBDatabase|undefined
 export async function openVault(){

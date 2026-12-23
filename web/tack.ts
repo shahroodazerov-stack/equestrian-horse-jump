@@ -4,10 +4,12 @@ import {flag} from './flags'
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {canvasTexture} from './mesh'
-import {withLite} from './lite'
+import {pick,withLite} from './lite'
 import {weave,frameOf} from './cloth'
+import {hides} from './keeper'
+import type {Horse} from '../content/wardrobe'
 
-type Part='leather'|'metal'|'cloth'|'rope'|'fleece'|'boot'|'knit'
+type Part='leather'|'metal'|'cloth'|'rope'|'fleece'|'boot'|'knit'|'braid'|'gem'|'wrap'
 const parts=new Map<Part,{geometry:T.BufferGeometry,base:number}>()
 let pending:Promise<void>|undefined
 export function loadTack(){
@@ -69,8 +71,8 @@ export function sewn(tone:T.Color,thread:T.Color,rough=.42,grain=9){
   vec2 bump_=(tile_.xy*2.-1.)*.55;normal=bend(normal,-vViewPosition,at,bump_);
  `)
 }
-function steel(){
- const m=new T.MeshStandardMaterial({color:new T.Color().setRGB(.60,.59,.565),roughness:.2,metalness:1})
+function steel(brass:boolean){
+ const m=new T.MeshStandardMaterial({color:brass?new T.Color().setRGB(.72,.50,.20):new T.Color().setRGB(.60,.59,.565),roughness:brass?.24:.2,metalness:1})
  return dress(m,'steel',{},'float wn(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}','','roughnessFactor+=.12*wn(floor(at*900.));','')
 }
 function quilt(map:T.Texture,trim:T.Color){
@@ -123,12 +125,30 @@ function crochet(tone:T.Color,trimTone:T.Color){
   diffuseColor.rgb=mix(tone0*(.55+.9*kn.b),mix(tone1,tone1*.55,smoothstep(.35,.0,abs(tw-.5)-.15)),cord);
  `,'','normal=bend(normal,-vViewPosition,at,(kn.xy*2.-1.)*1.5);')
 }
-export type Kit={team:string,number:number,cloth:T.Color,binding:T.Color,cord:T.Color,mode:number,mount:number,low:boolean,bonnet:boolean}
+// Polo bandages: brushed fleece wound in turns, each lying on the last.
+function wound(tone:T.Color){
+ const m=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.95,sheen:.7,sheenRoughness:.6,sheenColor:tone.clone().lerp(new T.Color(1,1,1),.4)})
+ return dress(m,'wrap',{plush:{value:weave('plush')},tone0:{value:tone},soilTone:{value:new T.Color(0x6b553b)}},'uniform sampler2D plush;uniform vec3 tone0,soilTone;vec3 pl;',`
+  pl=texture2D(plush,at*14.).rgb;float edge=trim.r*.02,lip=smoothstep(.0016,.0,edge);
+  float dust=smoothstep(.36,.12,at.y)*smoothstep(.35,.8,texture2D(plush,at*2.3).b+.2*pl.b);
+  diffuseColor.rgb=mix(tone0*clamp(.86+.5*(pl.b-.5),.4,1.2)*(1.-.42*lip),soilTone*.6,.16*dust);
+ `,'','normal=bend(normal,-vViewPosition,at,(pl.xy*2.-1.)*.75);')
+}
+// Two colours of leather plaited over the browband.
+function plaitedBand(tone:T.Color){
+ const m=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.42,clearcoat:.2,clearcoatRoughness:.35})
+ return dress(m,'braid',{a0:{value:tone},a1:{value:new T.Color(.62,.60,.56)}},'uniform vec3 a0,a1;','diffuseColor.rgb=mix(a0,a1,step(.75,trim.r))*(.8+.2*trim.b);','','')
+}
+function stones(){
+ const m=new T.MeshPhysicalMaterial({color:new T.Color(.50,.52,.56),roughness:.06,metalness:.55,clearcoat:1,clearcoatRoughness:.02,envMapIntensity:1.5,flatShading:true})
+ return dress(m,'gem',{},'','diffuseColor.rgb*=.45+1.1*trim.a;','','')
+}
+export type Kit={turnout:Horse,leather:string,team:string,number:number,mode:number,low:boolean}
 
-function padArt(k:Kit){
+function padArt(k:Kit,cloth:T.Color){
  return canvasTexture(k.low?512:1024,k.low?717:1434,c=>{
   const s=(k.low?512:1024)/1000;c.scale(s,s)
-  c.fillStyle='#'+k.cloth.getHexString();c.fillRect(0,0,1000,1400)
+  c.fillStyle='#'+cloth.getHexString();c.fillRect(0,0,1000,1400)
   // Number and flag behind the flap, upright on both sides.
   for(const [x,y] of [[178,440],[822,1140]]){
    c.save();c.translate(x,y)
@@ -141,23 +161,25 @@ function padArt(k:Kit){
 }
 export function saddlery(horse:T.SkinnedMesh,k:Kit){
  const root=new T.Group();root.name='Tack'
- const havana=new T.Color().setRGB(.040,.0165,.0085),black=new T.Color().setRGB(.0115,.0098,.0092)
- const dark=k.mode===1||k.mount===1||k.mount===3||k.mount===5
- const leather=dark?black:havana
+ const o=k.turnout,dress=k.mode===1,black=new T.Color().setRGB(...hides.black.tone)
+ // White under the saddle for dressage, edged in the colour of the yard.
+ const cloth=new T.Color(dress?'#f4f3ee':o.pad),binding=new T.Color(dress?o.pad:o.binding),cord=new T.Color(o.cord),cap=new T.Color(dress?'#f4f3ee':o.cap),guards=new T.Color(o.guard)
+ const {tone,seam}=hides[k.leather]
  const make:Record<Part,()=>T.Material>={
-  leather:()=>sewn(leather,dark?new T.Color().setRGB(.10,.095,.088):new T.Color().setRGB(.26,.15,.075)),
-  metal:steel,
-  cloth:()=>quilt(padArt(k),k.binding),
-  rope:()=>twisted(k.cord,k.binding),
-  fleece:()=>fleece(k.mode===1?new T.Color().setRGB(.74,.73,.70):new T.Color().setRGB(.70,.665,.60)),
-  boot:()=>guard(k.mode===2?k.cloth.clone().lerp(black,.35):black.clone().multiplyScalar(k.mount===2?1:1.35)),
-  knit:()=>crochet(k.cloth.clone(),k.cord)
+  leather:()=>sewn(new T.Color().setRGB(...tone),new T.Color().setRGB(...seam)),
+  metal:()=>steel(o.metal==='brass'),
+  cloth:()=>quilt(padArt(k,cloth),binding),
+  rope:()=>twisted(cord,binding),
+  fleece:()=>fleece(dress?new T.Color().setRGB(.74,.73,.70):new T.Color().setRGB(.70,.665,.60)),
+  boot:()=>guard(k.mode===2?guards.getHex()===0x151313?cloth.clone().lerp(black,.35):guards:guards.getHex()===0x151313?black.clone().multiplyScalar(1.35):guards),
+  knit:()=>crochet(cap,new T.Color(o.edge)),
+  braid:()=>plaitedBand(new T.Color(o.braid)),gem:stones,wrap:()=>wound(guards)
  }
- for(const [part,{geometry,base}] of parts){
-  if(k.mode===1&&(part==='boot'))continue
-  if(part==='knit'&&!k.bonnet)continue
-  let g=geometry
-  if(k.mode===1&&base<(geometry.index?.count??0)){g=geometry.clone();g.setDrawRange(0,base)}
+ const worn=['','halter',...o.noseband==='flash'?['cavesson','flash']:[o.noseband],...dress||o.breast==='none'?[]:['breast'],...dress?[]:[o.boots],o.browband]
+ for(const [part,{geometry}] of parts){
+  if(part==='knit'&&o.bonnet==='none')continue
+  const g=pick(geometry,worn)
+  if(!g)continue
   const m=new T.SkinnedMesh(g,make[part]())
   m.name='Tack '+part;m.bind(horse.skeleton,new T.Matrix4());m.frustumCulled=false
   m.castShadow=m.receiveShadow=true

@@ -26,10 +26,13 @@ def weights(x,only=None,near_=8):
     if only:
         k=np.array([J[a] for a in only]);keep=np.zeros_like(r);keep[:,k]=r[:,k];rest=1-keep.sum(1);keep[:,k[0]]+=rest;r=keep
     return r
-parts={};GROUP=[0]
+parts={};GROUP=[0];PIECE=['']
+def piece(name,group=2):
+    """What follows can be left off by itself. Group 2 is only worn by choice."""
+    PIECE[0]=name;GROUP[0]=group
 def add(mat,p,f,uv,col,w,smooth=True,n=None):
     p=np.asarray(p,float);f=np.asarray(f);n=export.normals(p,f) if n is None else n
-    parts.setdefault(mat,[]).append(dict(p=p,f=f,uv=np.asarray(uv,float),c=np.asarray(col,float),w=w,n=n,g=GROUP[0]))
+    parts.setdefault(mat,[]).append(dict(p=p,f=f,uv=np.asarray(uv,float),c=np.asarray(col,float),w=w,n=n,g=GROUP[0],s=PIECE[0]))
 def both(fn):
     """Build the left piece and mirror it."""
     n0={k:len(v) for k,v in parts.items()};fn()
@@ -38,7 +41,7 @@ def both(fn):
             w=np.zeros_like(a['w'])
             for j,i in J.items():
                 o=J['R'+j[1:]] if j[0]=='L' and 'R'+j[1:] in J else J['L'+j[1:]] if j[0]=='R' and j[1:] in LEFT else i;w[:,o]+=a['w'][:,i]
-            parts[k].append(dict(p=a['p']*M,f=a['f'][:,::-1],uv=a['uv'],c=a['c'],w=w,n=a['n']*M,g=a['g']))
+            parts[k].append(dict(p=a['p']*M,f=a['f'][:,::-1],uv=a['uv'],c=a['c'],w=w,n=a['n']*M,g=a['g'],s=a['s']))
 LEFT={k[1:] for k in J if k[0]=='L' and 'R'+k[1:] in J}
 def spline(pts,n=None,step=.006,closed=False):
     pts=np.asarray(pts,float)
@@ -123,7 +126,15 @@ def collect(order,shade=True):
     """Join the pieces of every material, base pieces first, and shade them."""
     occlude=occluder() if shade else None;res={}
     for k in order:
-        a=sorted(parts[k],key=lambda b:b['g']);n=np.cumsum([0]+[len(b['p']) for b in a]);d={j:np.vstack([b[j] for b in a]) for j in 'p n uv c w'.split()};d['f']=np.vstack([b['f']+o for b,o in zip(a,n)]);d['base']=3*sum(len(b['f']) for b in a if b['g']==0)
+        names=list(dict.fromkeys(b['s'] for b in parts[k]));a=sorted(parts[k],key=lambda b:(b['g'],names.index(b['s'])));n=np.cumsum([0]+[len(b['p']) for b in a]);d={j:np.vstack([b[j] for b in a]) for j in 'p n uv c w'.split()};d['f']=np.vstack([b['f']+o for b,o in zip(a,n)]);d['base']=3*sum(len(b['f']) for b in a if b['g']==0)
+        # Where each piece lies in the list of triangles: name, start, count.
+        runs=[];o=0
+        for b in a:
+            c=3*len(b['f'])
+            if runs and runs[-1][0]==b['s']:runs[-1][2]+=c
+            else:runs.append([b['s'],o,c])
+            o+=c
+        d['pieces']=runs
         if shade:d['c'][:,2]*=occlude(d['p'],d['n'])
         res[k]=d;print(k,len(d['p']),'vertices',len(d['f']),'triangles')
     return res

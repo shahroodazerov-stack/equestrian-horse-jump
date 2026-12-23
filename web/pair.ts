@@ -3,7 +3,7 @@ import {bight} from './bight'
 import {currentRevision} from './sim'
 import {bridleLeather,reinEnd} from './keeper'
 import {attention,pinna} from './attention'
-import {pairs} from './competition'
+import {lookOf,type Look} from './wardrobe'
 import {carriageHeight,carriageOffset,flightJaw,rebalance,turnLift} from './carriage'
 import {crest} from './hair'
 import {clavicle,catchStride} from './clavicle'
@@ -47,8 +47,8 @@ function link(g:T.Object3D,a:T.Vector3,b:T.Vector3){
 }
 // Elliptical leather section. A single flat ribbon disappears if viewed
 // edge-on. Orient the broad face across the tangent at every point.
-function rein(parent:T.Object3D,low:boolean,side:number,dark:boolean){
- const keeper=reinEnd(parent,side,low,dark),next=V()
+function rein(parent:T.Object3D,low:boolean,side:number,leather:string){
+ const keeper=reinEnd(parent,side,low,leather),next=V()
  // Preserve the hand and bit contact centres. Give the edge-on leather
  // a little extra coverage at the smaller internal resolution.
  const thickness=low?.0064:.0042
@@ -59,8 +59,8 @@ function rein(parent:T.Object3D,low:boolean,side:number,dark:boolean){
   idx.push(a,b,a+sides,b,b+sides,a+sides)
  }
  geom.setIndex(idx);geom.setAttribute('position',pos)
- const leather=mesh(parent,geom,bridleLeather(dark))
- leather.frustumCulled=false
+ const strap=mesh(parent,geom,bridleLeather(leather))
+ strap.frustumCulled=false
  const first=V(),last=V(),tangent=V(),broad=V(),thin=V(),offset=V()
  function set(start:T.Vector3,grip:T.Vector3,sag:number,bow:number,time=Infinity,speed=0){
   first.copy(start);last.copy(grip)
@@ -84,7 +84,7 @@ function rein(parent:T.Object3D,low:boolean,side:number,dark:boolean){
   }
   pos.needsUpdate=true;geom.computeVertexNormals()
  }
- return {first,last,set,leather}
+ return {first,last,set,leather:strap}
 }
 // Millimetres of vertical displacement at the withers and croup.
 // End values vanish. Blend the two fractional endpoints, then evaluate
@@ -106,43 +106,38 @@ function supportArc(tick:number,over:number){
  const release=sample(pollRelease)+over*carry(kneeFlex)
  return {chest,hip,release,seat:carry(kneeFlex)}
 }
-export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpuBreath=false){
+export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpuBreath=false,look?:Look){
  const root=new T.Group(),rig=clone(model),horse=rig.getObjectByName('Thalia') as T.SkinnedMesh
  root.add(rig)
- const mount=field?.circuit?.mount??which
- const {material:coatMat,state:coatState,film}=hide(mount,low)
+ const mount=field?.circuit?.mount??which,{horse:turnout,rider:kit,who}=look??lookOf(mount)
+ const {material:coatMat,state:coatState,film}=hide(turnout,low)
  rig.scale.setScalar(1);horse.material=coatMat;horse.castShadow=horse.receiveShadow=true;horse.frustumCulled=false
  const flesh=articulate(horse.skeleton,fit)
  const bones=['Spine','Neck','Poll',...['LH','LF','RH','RF'].flatMap(l=>['Upper','Lower','Cannon','Foot'].map(j=>l+j))].map(name=>horse.skeleton.getBoneByName(name)!)
  const body=group(root),head=group(root),saddle=group(body)
  const dress=mode===1,xc=mode===2
- const silk=material([0x101f3d,0x6e1019,0x10382f][which],.86) as T.MeshStandardMaterial
- const number=pairs[which].bib
- const bonnet=mount===1||mount===3||mount===5
- const white=new T.Color(0xf4f3ee),gold=new T.Color(0xb89a5c),team=silk.color
- const dark=dress||mount===1||mount===3||mount===5
- const tack=saddlery(horse,{team:pairs[which].team,number,mode,mount,low,bonnet,
-  cloth:dress?white:team.clone(),binding:dress?team.clone():white,cord:gold})
+ const bonnet=turnout.bonnet!=='none',leather=dress?'black':turnout.leather
+ const tack=saddlery(horse,{turnout,leather,team:kit.team,number:kit.number,mode,low})
  root.add(tack)
  const ears=[new T.Euler(),new T.Euler()]
  const sight=eyes(head,horse.skeleton,fit,low)
  const feet=[0,1,2,3].map(()=>group(root))
- const plaited=dress||mode===0&&(mount===1||mount===3||mount===0)
- const {mane,set:setMane}=crest(root,horse,mount,plaited,bonnet)
- const tail=plume(body,low,mount)
+ // Nobody plaits for the cross-country. A hogged mane has nothing to plait.
+ const plaited=turnout.mane!=='hogged'&&(dress||mode!==2&&turnout.mane==='plaited')
+ const {mane,set:setMane}=crest(root,horse,turnout,plaited,bonnet)
+ const tail=plume(body,low,mount,turnout)
  const rear=[V(),V(),V(),V()]
- const reins=sx.map(side=>Array.from({length:dress?2:1},()=>rein(root,low,side,dark)))
+ const reins=sx.map(side=>Array.from({length:dress?2:1},()=>rein(root,low,side,leather)))
  // Rider. Hands, feet and seat are independent targets. The helmet stays level through the fold.
- const coatTone=dress?new T.Color([0x0c1226,0x0d0d10,0x0b1716][which]):silk.color.clone()
- const person=dressed(which,mode,low,coatTone,number),build=person.fit
+ const person=dressed(who,mode,low,kit),build=person.fit
  const rider=group(root),torso=group(rider),back=riderBack(group(torso)),face=group(rider)
  rider.add(person.root)
- const spare=dress?undefined:bight(rider,horse,low,plaited,dark)
+ const spare=dress?undefined:bight(rider,horse,low,plaited,leather)
  const armLength=(build.upper+build.fore+.080)/.588,legLength=build.thigh+build.shin
  // The irons are set so that the knee closes to the same angle for every leg.
  const ironHeight=1.741-Math.sqrt((legLength*(dress?.945:xc?.79:.80))**2-.09**2-(.355-build.hip)**2)
  const limbs=sx.map(()=>({thigh:group(rider),shin:group(rider),shoe:group(rider),arm:group(rider),sleeve:group(rider),hand:group(rider),
-  wrist:V(),leather:loft(rider,bridleLeather(dark),[[0,.0135,.0032],[1,.0135,.0032]])}))
+  wrist:V(),leather:loft(rider,bridleLeather(leather),[[0,.0135,.0032],[1,.0135,.0032]])}))
  function pose(s:Float32Array,clock=s[0]/120,salute=0,touchdown=Infinity,earlierSeat=false,prepared=1,turn=s[32],look={head:0,eye:0},revision=currentRevision,shoes?:number[]){
   const t=clock,phase=s[7]*2*pi,breath=breathing(t,s[7],s[4]),air=s[19]>=0,k=s[35],speed=s[4],g=s[6],bob=s[16]-s[17],active=clip(speed*.57),col=s[13]
   const landing=air?Infinity:touchdown
