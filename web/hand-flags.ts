@@ -2,8 +2,12 @@ import {printFlag} from './home-colours'
 import {stops} from '../content/circuit'
 import * as T from 'three'
 import {response,type Bay} from './terrace'
+import {sitsUp} from './people/crowd-mood'
+import {signs} from './people/crowd-signs'
+import {St} from '../content/ride-events'
 import type {Course} from '../content/courses'
 
+const smooth=(x:number)=>{const k=Math.max(0,Math.min(1,x));return k*k*(3-2*k)}
 // The flag, its staff and the banner use independent quads with a
 // single diagonal. Only that diagonal shares normals. Keep the same
 // Float32 rounding as the two indexed triangles in computeVertexNormals.
@@ -82,8 +86,13 @@ function printed(pixels:Uint8Array,width:number,height:number){
 export function handFlags(sc:T.Scene,bays:Bay[],course?:Course){
  const colors:number[]=[],tri:number[]=[],rgb=new T.Color()
  const stop=stops[course?.circuit?.site??0],scene=stop.flag??stop.scene
- const fans=bays.flatMap(b=>b.people).flatMap(({team,grip,yaw,phase,shade})=>{
-  if(team===undefined||!grip)return []
+ // Where many wave, a few girls have brought a picture instead, close to the ring where it
+ // can be seen. (The second of the cast that holds a flag, see terrace.ts.)
+ const bearers=bays.flatMap(b=>b.people).filter(p=>p.team!==undefined&&p.grip&&!((p.rise??0)>.3)),painted:typeof bearers=[]
+ if(bearers.length>=16)for(const p of bearers.filter(p=>p.team===5&&Math.floor((p.phase*7.31%1)*3)===1).sort((a,b)=>a.y-b.y))if(painted.length<4&&painted.every(q=>Math.hypot(p.x-q.x,p.z-q.z)>15))painted.push(p)
+ const fans=bays.flatMap(b=>b.people).flatMap(p=>{
+  const {team,grip,yaw,phase,shade}=p
+  if(team===undefined||!grip||painted.includes(p))return []
   const local=team===5
   const width=team===4?9:team===3?18:14,rows=local?5:team===4?7:team===2?9:team===3?6:3,start=colors.length/3
   const quad=(col:number)=>{
@@ -158,15 +167,16 @@ export function handFlags(sc:T.Scene,bays:Bay[],course?:Course){
  flags.receiveShadow=true
  flags.userData.banners=banners.length
  flags.name='Hand flags';flags.userData.count=fans.length;sc.add(flags)
- const update=(seconds:number,lift:number,age=Infinity,point?:number[],xHorse=Infinity,zHorse=Infinity)=>{
+ const update=(seconds:number,lift:number,age=Infinity,point?:number[],xHorse=Infinity,zHorse=Infinity,still=0)=>{
   for(const {span,height,width,rows,start,grip,phase,s,c} of fans){
    // Wave in short, staggered bursts. Acceleration travels down the free edge.
    const t=seconds*(5.2+.39*phase)+phase
    const reaction=point?response(age,Math.hypot(grip.x-point[0],grip.z+point[1]),phase):0
    const burst=Math.pow(.5+.5*Math.sin(seconds*.94+phase*5),3)
    const nearby=1/(1+((xHorse-grip.x)**2+(zHorse-grip.z)**2)/625)
-   const amplitude=.09+.46*burst+nearby*(.116+.158*lift)+.24*reaction
-   const swing=.16+amplitude*Math.sin(t)+.069*Math.sin(.61*t+phase)
+   let amplitude=.09+.46*burst+nearby*(.116+.158*lift)+.24*reaction
+   amplitude*=1-.93*still
+   const swing=.16+.42*still+amplitude*Math.sin(t)+.069*Math.sin(.61*t+phase)
    const u=Math.cos(swing),v=Math.sin(swing)
    let i=start
    const place=(x:number,h:number,z:number)=>{
@@ -263,6 +273,7 @@ export function handFlags(sc:T.Scene,bays:Bay[],course?:Course){
   shadeQuads(p.array as Float32Array,normal.array as Float32Array)
   p.needsUpdate=true;normal.needsUpdate=true
  }
+ const show=painted.length?signs(sc,painted.map(p=>({grip:p.grip!,yaw:p.yaw,phase:p.phase,shade:p.shade}))):undefined
  update(0,0)
  g.computeBoundingSphere();g.boundingSphere!.radius+=2
  return (s:Float32Array)=>{
@@ -271,6 +282,8 @@ export function handFlags(sc:T.Scene,bays:Bay[],course?:Course){
    const hit=Math.abs(s[64+j]),dt=(s[0]-hit)/120
    if(hit>0&&dt>=0&&dt<age&&dt<2.7){age=dt;point=course.g[j].p}
   }
-  update(s[0]/120,Math.min(1,s[17]),age,point,s[1],-s[2])
+  // While a rider lies on the ground nobody waves.
+  const down=s.length>St.Down?s[St.Down]:0,still=down>0?smooth((down-.35)/.6)*(1-smooth((down-sitsUp-.7)/1.1)):0
+  update(s[0]/120,Math.min(1,s[17]),age,point,s[1],-s[2],still);show?.(s[0]/120,Math.min(1,s[17]),still)
  }
 }
