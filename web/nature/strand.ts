@@ -28,25 +28,36 @@ export function ribs(){
 // Seconds between two waves, the slope of the bed, and how long a sheet of
 // water lies on the sand.
 const every=8.2,slope=.045,lies=6.6
+// pace: seconds that a wave takes for the square root of a metre of its way in.
+export const surf={every,slope,pace:2/Math.sqrt(9.81*slope)}
 // All of it hangs on D, the metres of still water over a spot (less than nothing
 // on dry sand). Waves slow down as the bed rises, so they close up on the shore.
 export const surfShader=`
  #ifndef SURF_
  #define SURF_
+ // No front runs straight along a beach: long bends and small tongues.
+ float surfWander(float x){return .55*windPatch(vec2(x*.016,3.))+.22*windPatch(vec2(x*.061,7.))+.045*windPatch(vec2(x*.23,11.))+.016*windPatch(vec2(x*.9,13.));}
+ // Metres of still water, on a bed that is never quite even.
+ float tongues(float D,vec2 q){return D+(.060*(windPatch(q*vec2(.17,.29)+3.)-.5)+.030*(windPatch(q*vec2(.7,1.0))-.5)+.012*(windPatch(q*3.7)-.5))*smoothstep(.35,.05,abs(D));}
  // Which wave (floor) and how long since its front came by (fraction).
- float surfPhase(float D,vec2 q,float t){float R=max(D,0.)/${slope};return (t+${(2/Math.sqrt(9.81*slope)).toFixed(3)}*(sqrt(R+2.)-1.414))/${every.toFixed(1)}+.55*windPatch(vec2(q.x*.016,3.))+.22*windPatch(vec2(q.x*.061,7.));}
- float surfSize(float ph,vec2 q){return .42+.95*windPatch(vec2(q.x*.021+floor(ph)*5.3,floor(ph)*3.7));}
+ float surfPhase(float D,vec2 q,float t){float R=max(D,0.)/${slope};return (t+${(2/Math.sqrt(9.81*slope)).toFixed(3)}*(sqrt(R+2.)-1.414))/${every.toFixed(1)}+surfWander(q.x);}
+ float surfHeight(float n,float x){return .42+.95*windPatch(vec2(x*.021+n*5.3,n*3.7));}
+ float surfSize(float ph,vec2 q){return surfHeight(floor(ph),q.x);}
+ // How far a front has gone over: less than nothing while it stands, 1 when it is all
+ // foam. It breaks where the bed is too shallow for its height, here sooner, there later.
+ float breakAt(float D,float size,float n,float x){return (1.35-D/(.55+.5*size))/.62+1.25*(windPatch(vec2(x*.052+n*7.1,n*2.3))-.5)+.40*(windPatch(vec2(x*.21,n*1.7))-.5);}
  // Height of the water above the tide, and the share of the wave that is breaking.
  vec2 surfAt(float D,vec2 q,float t){
   float ph=surfPhase(D,q,t),s=fract(ph),size=surfSize(ph,q),near_=smoothstep(2.6,.9,D);
   float bore=smoothstep(0.,.055,s)*exp(-4.6*s)*1.35,round_=pow(.5+.5*cos(6.2831853*(s-.09)),1.6);
   float tall=size*(.13+.44*smoothstep(3.8,1.0,D))*smoothstep(-.02,.62,D),shape=mix(round_,bore,near_);
-  return vec2(tall*(shape-.18),smoothstep(1.35,.75,D/(.55+.5*size))*smoothstep(-.02,.06,D));
+  return vec2(tall*(shape-.18),smoothstep(.20,.95,breakAt(D,size,floor(ph),q.x))*smoothstep(-.02,.06,D));
  }
  // The sheet on the sand: metres from here to its edge (more than nothing where
  // it lies), and how wet the last one has left the sand (1 a mirror, 0 drained).
  vec2 swashAt(float D,vec2 q,float t){
-  float r=-D/${slope},ph=surfPhase(0.,q,t),film=0.,edge=-99.;
+  // Water runs up in lobes, faster over the hollows between two ribs.
+  float r=-D/${slope}+.9*(windPatch(q*vec2(.42,.30))-.5)+.34*(windPatch(q*1.9)-.5),ph=surfPhase(0.,q,t),film=0.,edge=-99.;
   for(int i=0;i<2;i++){
    float n=floor(ph)-float(i),s=(ph-n)*${every.toFixed(1)}/${lies.toFixed(1)},L=3.2+8.6*windPatch(vec2(q.x*.027+n*5.3,n*3.7))+1.6*windPatch(vec2(q.x*.31,n));
    if(s<1.)edge=max(edge,L*4.*s*(1.-s)-r);
