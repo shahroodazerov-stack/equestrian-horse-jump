@@ -11,6 +11,9 @@ const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
 // A walking horse carries its feet low and flat: the fetlock moves through 58
 // degrees in front and 60 behind, not through the 85 that the core's curl gives.
 export const curl=(gaits:Gaits,fore:boolean)=>1-(fore?.52:.24)*gaits.walk
+// The leg folds as it leaves the ground behind and opens again as it reaches
+// forward. x is where the foot is, .699 m stands under the shoulder.
+export const folding=(x:number)=>1-.72*smooth((x-.72)/.42)
 export function swingLift(gaits:Gaits,preparation:number,loaded:number,air:boolean){
  return air?0:.6*gaits.canter*(1-.6*gaits.gallop)*loaded*(1-smooth((preparation-.5)/.4))
 }

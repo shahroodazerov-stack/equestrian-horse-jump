@@ -16,7 +16,8 @@ export function quarters(s:Float32Array,load:number,push:number,rounding:number,
  const yaw=load*(.053*split-.031*bend)
  // At the canter the loin does most of the work of the whole back: the
  // hips tuck under for both hind feet and open again behind the push.
- const pitch=load*(.035+.033*canter)*gather-.037*push+.046*rounding
+ // Over a fence they open with the push and round over the rail.
+ const pitch=load*(.035+.033*canter)*gather-.055*push+.112*rounding
  const angles=V(roll,yaw,pitch)
  const local=new T.Matrix4().makeRotationFromEuler(new T.Euler(roll,yaw,pitch))
  local.setPosition(pivot.clone().sub(pivot.clone().applyMatrix4(local)))

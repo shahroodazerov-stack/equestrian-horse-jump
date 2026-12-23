@@ -26,7 +26,7 @@ import {saddlery} from './tack'
 import {breakover,bearingToe,heelRoll} from './hoof'
 import {quarters} from './pelvis'
 import {gaits,trunkWave} from './horse/gait-trunk'
-import {curl,swingLift} from './horse/gait-limb'
+import {curl,folding,swingLift} from './horse/gait-limb'
 import {plume} from './tail'
 import {balance,bendJoint,reach,turnAids} from './equitation'
 import {placeLeg,yieldPastern,arrivalSpeed,receivingAngle} from './limb'
@@ -407,7 +407,8 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
    if(fore){
     toe.x+=carryFore
     const high=Math.max(0,xc?toe.y+s[33]-localHeight(toe.x,toe.z):toe.y)
-    toe.y+=knees*high;flex*=1+.4*knees;carry=knees/.6*ease(clip(high/.2))
+    const more=knees*folding(toe.x)
+    toe.y+=more*high;flex*=1+.4*more;carry=more/.6*ease(clip(high/.2))
    }
    // Estimate a support plane from the four extremities of the shoe. Use
    // the same local frame for the hoof mesh and the lowest skinned bone.
