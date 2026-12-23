@@ -13,7 +13,7 @@ export const valentin:Texts={
     {say:'Nein. {Er} ist noch nicht fertig.',reply:[see('Er zieht die Handschuhe wieder an, einen Finger nach dem anderen.'),'Das ist ein Grund. Meistens nennt man mir eine Zahl.']},
     {say:'Kauft dein Vater die im Dutzend?',reply:[see('Er rückt seine Manschette gerade. Sie war gerade.'),'Er hat mich noch nie gefragt, wie sie heißen.']}]},
   {lines:[
-   'Ich möchte dir ein Angebot für {horse} machen. Ich sage es dir zuerst, damit du es nicht von deinem Pfleger hörst.',
+   'Ich möchte dir ein Angebot für {horse} machen. Du sollst es von mir hören und nicht von deinem Pfleger.',
    '{Money}.',
    see('Er senkt die Stimme nicht. Zwei Leute drehen sich um.')],
    answers:[
@@ -37,8 +37,8 @@ export const valentin:Texts={
     {say:'Ob {er} zu verkaufen ist. Ist {er} nicht.',reply:['Damit hätte ich anfangen sollen.']}]}],
  corrected:[
   {lines:[
-   '{When} habe ich dir {money} für {horse} geboten. Seitdem hat {er} {wins} gewonnen.',
-   'Heute müsste ich {less} sagen.',
+   '{When} habe ich dir {money} für {horse} geboten.',
+   'Seitdem hat {er} {wins} gewonnen. Heute müsste ich {less} sagen.',
    'Ich sage es nicht. Du solltest nur wissen, dass ich es ausgerechnet habe.']},
   {lines:[
    'Ich habe dir {when} {money} für {horse} geboten. Du hast Nein gesagt.',

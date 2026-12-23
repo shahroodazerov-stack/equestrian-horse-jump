@@ -1,0 +1,235 @@
+// The memory of a career and the people who speak from it. Ten careers of ten
+// seasons are played, and what is said in them is held against the rules of
+// web/career/story.ts. What does not happen there is brought about by hand.
+import {strict as ok} from 'node:assert'
+import {fork} from 'node:child_process'
+import {fileURLToPath} from 'node:url'
+import {calendar} from '../content/season-plan'
+import {classes} from '../web/contest'
+import {cast,blank,type Fact,type Memory,type Result,type Round} from '../web/career/facts'
+import {all,checkedMemory,fear,has,keep,most,seasonOf,vows,warmth} from '../web/career/memory'
+import {candidates,hole,read,remember,scene,settle,type Moment,type Told} from '../web/career/story'
+import {aims,said as aimLine} from '../web/career/aims'
+import {scenes} from '../content/story/scenes'
+import {answers} from '../content/story/answers'
+import {en} from '../content/story/en'
+import {de} from '../content/story/de'
+import type {Line} from '../content/story/text'
+import {number as wordsEn,seconds} from '../content/story/en/words'
+import {number as wordsDe} from '../content/story/de/words'
+import {telling} from '../tools/career/tell'
+import type {Level} from '../tools/career/play'
+
+const started=Date.now(),langs={en,de},text=(l:Line)=>typeof l==='string'?l:l.see
+// --- The words --------------------------------------------------------------
+ok.deepEqual(Object.keys(en).sort(),scenes.map(s=>s.id).sort(),'Words for every scene, and a scene for all words')
+ok.deepEqual(Object.keys(de).sort(),Object.keys(en).sort(),'German has the same scenes')
+ok.ok(scenes.length>=20&&new Set(scenes.flatMap(s=>s.where)).size>=8&&new Set(scenes.map(s=>s.id)).size===scenes.length)
+for(const w of cast)ok.ok(scenes.filter(s=>s.who===w).length>1,w+' has more than one thing to say')
+const lines=(l:'en'|'de')=>Object.entries(langs[l]).flatMap(([id,takes])=>takes.flatMap((t,i)=>[...t.lines,...(t.answers??[]).flatMap(a=>[a.say,...a.reply??[]])].map(line=>({id:id+'/'+i,line:text(line)}))))
+for(const l of ['en','de'] as const){
+ for(const {id,line} of lines(l)){
+  ok.ok(!line.includes('!'),`${l} ${id} shouts: ${line}`)
+  ok.ok(line.length<=120,`${l} ${id} has ${line.length} characters: ${line}`)
+  ok.ok(!/champion|journey|believe|give it your all|never give up|dream big|\bReise\b|glaub an dich/i.test(line),`${l} ${id} is from another game: ${line}`)
+  ok.ok(!/['"]/.test(line),`${l} ${id} needs real quotation marks: ${line}`)
+ }
+ for(const [id,takes] of Object.entries(langs[l])){
+  ok.ok(takes.length>1,id+' has only one way to be told')
+  takes.forEach((t,i)=>{
+   ok.ok(t.lines.length>0&&t.lines.length<6,`${id}/${i} has ${t.lines.length} lines`)
+   ok.equal(t.answers?.length??0,answers[id]?.length??0,`${l} ${id}/${i} offers what answers.ts weighs`)
+     })
+  ok.equal(takes.length,en[id].length,id+' has as many takes in both languages')
+ }
+}
+ok.deepEqual([wordsEn(85000),wordsEn(1),wordsEn(48),wordsEn(8500),wordsEn(101),seconds(.2),seconds(-.19),seconds(1.4),seconds(.01)],['eighty-five thousand','one','forty-eight','eight thousand five hundred','one hundred and one','two tenths','nineteen hundredths','one second and four tenths','one hundredth'])
+ok.deepEqual([wordsDe(85000),wordsDe(21),wordsDe(101000),wordsDe(1)],['fünfundachtzigtausend','einundzwanzig','einhunderteinstausend','eins'].map(s=>s.replace('einstausend','eintausend')))
+
+// --- Ten careers of ten seasons -------------------------------------------------
+const heard=new Set<string>(),levels:Level[]=['weak','fair','strong'],silent:number[]=[]
+const long=new Map<string,string>()
+let mostFacts=0,spokenAll=0
+// Everything a found scene could say, in both languages.
+function readable(m:Memory,t:Told){
+ for(const take of t.found.only??en[t.scene].map((_,i)=>i)){
+  heard.add(t.scene+'/'+take)
+  for(const l of ['en','de'] as const){
+   const r=read(m,{...t,take},l);ok.ok(!hole(r),`${l} ${t.scene}/${take} has a hole: ${JSON.stringify(r)}`)
+   for(const x of [...r.lines,...r.answers.flatMap(a=>[a.say,...a.reply])])if(text(x).length>120&&!long.has(l+' '+t.scene+'/'+take))long.set(l+' '+t.scene+'/'+take,text(x).length+': '+text(x))
+  }
+ }
+}
+function paid(t:Told){
+ const list=answers[t.scene];if(!list){ok.ok(!t.effects?.some(e=>e.length));return}
+ ok.equal(t.effects!.length,list.length,t.scene)
+ list.forEach((a,i)=>{
+  const e=t.effects![i],kinds=e.map(q=>q.k)
+  // What is written on the price tag is really paid.
+  const pays={promise:kinds.includes('vow'),money:e.some(q=>q.k==='cash'&&q.n<0||q.k==='refuse'||q.k==='sell'),fresh:e.some(q=>q.k==='fresh'&&q.n<0),horse:kinds.includes('sell'),warmth:Object.values(a.warm??{}).some(n=>n<0),chance:kinds.includes('scratch')||kinds.includes('rest')||!e.length}[a.cost]
+  ok.ok(pays,`${t.scene} answer ${i} says it costs ${a.cost}`)
+ })
+}
+function careers(from:number,to:number){
+for(let seed=from;seed<=to;seed++){
+ const run=telling({seed,level:levels[seed%3],seasons:10,forget:seed%2===0}),bySeason=new Map<string,number>(),byWeek=new Map<number,{home:number,there:number}>()
+ for(const s of run.said){
+  const t=s.told,key=seasonOf(s.at)+' '+t.scene;bySeason.set(key,(bySeason.get(key)??0)+1);spokenAll++
+  if(t.scene!=='dream')ok.ok(t.found.facts.length&&t.found.facts.every(f=>f&&f.k&&f.at<=s.at),t.scene+' speaks from facts')
+  // Every fact is one that the memory held at that moment.
+  for(const f of t.found.facts)ok.ok(s.memory.facts.includes(f),t.scene+' invents a fact')
+  readable(s.memory,t);paid(t)
+  const w=byWeek.get(s.at)??{home:0,there:0};if(s.place)w.there++;else w.home++;byWeek.set(s.at,w)
+ }
+ // Who forgets at the end of each year still tells nothing twice that is told once.
+ if(seed%2===0)ok.ok(run.memory.facts.length<=most*1.35,'Forgetting year by year: '+run.memory.facts.length)
+ for(const q of scenes)if(q.often==='once')ok.ok(run.said.filter(s=>s.told.scene===q.id).length<2,q.id+' is told once in a life')
+ for(const [k,n] of bySeason)ok.equal(n,1,`Seed ${seed}: ${k} came twice in a season`)
+ for(const [at,w] of byWeek)ok.ok(w.there<=3&&w.home<=2,`Seed ${seed}, week ${at}: ${JSON.stringify(w)}`)
+ for(let s=2;s<=10;s++){const old=new Set(run.said.filter(q=>seasonOf(q.at)<s).map(q=>q.told.scene+q.told.take));silent.push(run.said.filter(q=>seasonOf(q.at)===s&&!old.has(q.told.scene+q.told.take)).length)}
+ // Warmth is always explained, and nothing else is in it.
+ const now=run.said.at(-1)!.at
+ for(const who of cast){
+  const w=warmth(run.memory,who,now);ok.ok(w.n>=-10&&w.n<=10)
+  ok.ok(w.why.every(r=>run.memory.facts.includes(r.fact)&&r.why&&r.n),who+' has a reason for everything')
+  ok.ok(Math.abs(w.why.reduce((n,r)=>n+r.n,0)-w.n)<.06*w.why.length+.06||Math.abs(w.n)===10,who+' feels nothing without a reason')
+  ok.ok(Math.abs(warmth(run.memory,who,now+520).n)<=Math.abs(w.n)+.5||w.n<0,who+' lets go in time')
+ }
+ // Forgetting.
+ const kept=keep(run.memory,now),left=new Set(kept.facts),from=(seasonOf(now)-1)*52;mostFacts=Math.max(mostFacts,kept.facts.length)
+ ok.ok(kept.facts.length<=most,`${kept.facts.length} facts after ten seasons`)
+ for(const f of run.memory.facts){
+  if(f.at>=from)ok.ok(left.has(f),'The last two seasons stay whole')
+  if(f.k==='kept'||f.k==='broke'){ok.ok(left.has(f));ok.ok(kept.facts.some(v=>v.k==='vow'&&v.id===f.vow),'A promise that was kept is still known')}
+  if(f.k==='said')ok.ok(kept.facts.some(q=>q.k==='said'&&q.scene===f.scene&&q.h===f.h&&q.at>=f.at),f.scene+' would be told as if it were new')
+  if(f.k==='said'&&f.answer!==undefined){ok.ok(left.has(f),'An answer is not forgotten');if(f.h!==undefined)for(const q of run.memory.facts)if('h' in q&&q.h===f.h&&q.at===f.at&&q.k!=='said')ok.ok(left.has(q),'Nor what it was about')}
+ }
+ ok.ok(keep(kept,now).facts.length>=kept.facts.length-20,'Forgetting twice forgets hardly more')
+ // Nobody notices that something was forgotten.
+ for(const who of cast)ok.ok(Math.abs(warmth(kept,who,now).n-warmth(run.memory,who,now).n)<1.2,who+' feels much the same afterwards')
+ ok.deepEqual(checkedMemory(JSON.parse(JSON.stringify(kept))),JSON.parse(JSON.stringify(kept)),'A memory survives the save')
+ for(const lang of ['en','de'] as const){
+  const y=run.career.state!,a=aims(run.memory,{at:now,horses:y.horses.map(h=>({h:h.id,fresh:h.fresh,ready:h.grade})),soon:[{at:now+1,place:'rome',level:2}],licensed:true})
+  for(const k of ['near','season','dream'] as const){const line=aimLine(run.memory,a[k],{at:now,horses:[]},lang);ok.ok(line.length>12&&line.length<=120&&!/undefined|NaN|[{}!]/.test(line)&&/Rom|Aachen|Halvard|Hanneke|Philippa|Luana|Valentin|Dublin/.test(line)||Object.values(run.memory.horses).some(h=>line.includes(h.name)),`${lang} ${k}: ${line}`)}
+ }
+}
+}
+// The other half is played beside this one, to be done in half the time.
+type Half={heard:string[],long:[string,string][],silent:number[],mostFacts:number,spokenAll:number}
+if(process.send){careers(6,10);process.send({heard:[...heard],long:[...long],silent,mostFacts,spokenAll} satisfies Half,()=>process.exit(0));await new Promise(()=>{})}
+const other=new Promise<Half>((yes,no)=>{const c=fork(fileURLToPath(import.meta.url),[],{execArgv:process.execArgv});c.once('message',m=>yes(m as Half));c.once('error',no);c.once('exit',n=>n&&no(new Error('The other half failed')))})
+other.catch(()=>{})
+{ // The same career tells the same story.
+ const [a,b]=[0,1].map(()=>telling({seed:4,level:'fair',seasons:1}));ok.deepEqual(a.said.map(s=>[s.at,s.told.scene,s.told.take,s.answer]),b.said.map(s=>[s.at,s.told.scene,s.told.take,s.answer]))
+}
+
+// --- What the ten careers did not bring ----------------------------------------------
+type Line_=Partial<Round>&{season?:number,week:number,place:string}
+const stamp=(s:number,w:number)=>s*52+w
+function memory(sex=0,look=0):Memory{const m=blank();m.horses[1]={name:'Paperboat',sex,look,born:-7,from:'home'};m.horses[2]={name:'Quiet Lantern',sex:1,look:2,born:-6,from:'market'};return m}
+const round=(m:Memory,q:Line_):Round=>{const {season=1,week,...more}=q,f:Round={k:'round',at:stamp(season,week),day:2,level:0,cls:'speed',tall:110,stage:0,h:1,fresh:90,end:1,faults:0,time:60,limit:70,...more};m.facts.push(f);return f}
+const result=(m:Memory,r:Round,q:Partial<Result>={}):Result=>{const f:Result={k:'result',at:r.at,day:r.day,place:r.place,level:r.level,cls:r.cls,tall:r.tall,h:r.h,pos:3,of:20,prize:0,points:0,...q};m.facts.push(f);return f}
+const now=(q:Partial<Moment>&{season?:number,week:number}):Moment=>{const {season=1,week,...more}=q;return {where:'after',at:stamp(season,week),day:2,seed:5,h:1,horses:[{h:1,fresh:90,ready:130,worth:40000},{h:2,fresh:90,ready:120,worth:9000}],...more}}
+function brings(id:string,m:Memory,o:Moment,takes?:number[]){
+ const t=candidates(m,o).find(t=>t.scene===id);ok.ok(t,id+' does not come: '+candidates(m,o).map(t=>t.scene)+' '+scenes.find(s=>s.id===id)!.where+' '+JSON.stringify(cast.map(w=>[w,warmth(m,w,o.at).n])))
+ if(takes)ok.deepEqual(t.found.only??en[id].map((_,i)=>i),takes,id)
+ const s=scenes.find(s=>s.id===id)!,full={...t,...(s.effects?{effects:s.effects(m,o,t.found)}:{})};readable(m,full);paid(full);return full
+}
+// A class with open water in it, and one without, as they stand in the calendar.
+const wet=calendar(1).flatMap(s=>s.level<2?classes(s).map(c=>({season:1,week:s.week,place:s.place,level:s.level,cls:c.kind,tall:c.tall,day:c.day})):[]).filter(q=>has({at:stamp(1,q.week),...q},'water').length&&!['ride','combined'].includes(q.cls)).reduce((list,q)=>list.some(p=>p.place===q.place||q.week-p.week<3)?list:[...list,q],[] as {season:number,week:number,place:string,level:number,cls:Round['cls'],tall:number,day:number}[])
+ok.ok(wet.length>3,JSON.stringify(wet));const water={n:5,kind:'water' as const}
+{ // The horse that stops at water, and one day does not.
+ const m=memory(),[a,b,c,d]=wet;ok.ok(a.week<b.week&&b.week<c.week&&c.week<d.week,'Four shows with water')
+ round(m,{...a,stops:[water],faults:4});round(m,{...b,stops:[water],faults:4})
+ brings('puddle',m,now({where:'evening',week:b.week,day:b.day}))
+ brings('water',m,now({where:'morning',week:b.week+1}))
+ brings('farside',m,now({where:'walk',week:c.week,day:c.day,show:c,cls:{cls:c.cls,tall:c.tall,stage:0}}),[1,2])
+ const r=round(m,{...c});ok.equal(fear(m,1,'water').healed,r)
+ brings('healed',m,now({week:c.week,day:c.day}));brings('farside',m,now({where:'walk',week:d.week,day:d.day,show:d,cls:{cls:d.cls,tall:d.tall,stage:0}}))
+ // A round that ended before the water has not been over it.
+ const n=memory();round(n,{...a,stops:[water]});round(n,{...b,stops:[water]});round(n,{...c,end:6});ok.equal(fear(n,1,'water').healed,undefined)
+}
+{ // The tired horse, and what Hanneke did once.
+ const m=memory(1),big=calendar(1).find(s=>s.week===12&&s.place==='wellington')!,c=classes(big).find(c=>c.kind==='grandprix')!
+ for(const w of [8,9,10,11])round(m,{week:w,place:'barcelona'})
+ const o=now({where:'eve',week:12,day:3,show:big,cls:{cls:c.kind,tall:c.tall,stage:0},horses:[{h:1,fresh:51,ready:130},{h:2,fresh:90,ready:120}]}),t=brings('dontask',m,o)
+ for(const yes of [0,1]){
+  const n:Memory=structuredClone(m);n.facts.push({...remember(n,t,yes).said})
+  const r=round(n,{week:12,place:'wellington',fresh:yes?70:51})
+  if(!yes)brings('polite',n,now({where:'evening',week:12}),[2])
+  // She only tells it to somebody she has begun to like again.
+  if(!yes){ok.ok(!candidates(n,now({where:'winter',week:50})).some(t=>t.scene==='tureluur'));for(const w of [38,42,45,47])n.facts.push({k:'home',at:stamp(2,w),rested:[1],open:'rome'})}
+  brings('tureluur',n,now({season:yes?1:2,where:'winter',week:50}),[yes]);ok.ok(r)
+ }
+ const n=memory();round(n,{week:12,place:'wellington',fresh:51});brings('polite',n,now({where:'evening',week:12}),[0,1])
+}
+{ // Aachen, the first time at the big one and the first time at the small one.
+ const m=memory(),t=scene(m,now({where:'morning',week:3}))!;ok.equal(t.scene,'dream')
+ const r=remember(m,t,0);m.facts.push(r.said,...r.vows);m.dream=r.dream;ok.equal(m.dream,'aachen');ok.equal(r.vows[0].until,stamp(3,27))
+ round(m,{week:9,place:'london'})
+ brings('aachen',m,now({season:2,where:'arrive',week:27,show:{place:'aachen',level:5}}),[0,1]);brings('aachen',m,now({season:2,where:'arrive',week:33,show:{place:'aachen',level:0}}),[2,3])
+ ok.deepEqual(settle(m,stamp(4,30)),[],'A dream is late and not broken');round(m,{season:4,week:27,place:'aachen',level:5,tall:145});m.facts.push(...settle(m,stamp(4,27)));ok.equal(all(m,'kept','broke').length,1)
+}
+{ // Halvard walks a line, and asks what you saw.
+ let lines_=0
+ for(const look of [0,1,2])for(const s of calendar(2).filter(s=>s.level>1&&s.level<5).slice(0,40))for(const c of classes(s)){
+  const m=memory(0,look),r=round(m,{season:1,week:40,place:'rome',level:3});result(m,r,{pos:9,cast:[{who:'halvard',pos:2,s:-1.1}]})
+  const o=now({season:2,where:'walk',week:s.week,day:c.day,show:s,here:['halvard'],cls:{cls:c.kind,tall:c.tall,stage:0}}),t=candidates(m,o).find(t=>t.scene==='line');if(t){readable(m,t);lines_++}
+ }
+ ok.ok(lines_>30,'There is a line to talk about at most shows: '+lines_)
+ const m=memory(),r=round(m,{week:30,place:'hickstead',level:4,cls:'grandprix',tall:150,faults:4,rails:[{n:7,kind:'oxer'}]});result(m,r,{pos:8,cast:[{who:'halvard',pos:1,f:-4}]})
+ brings('lookedup',m,now({week:30}),[2,3]);const n=memory(),q=round(n,{week:30,place:'hickstead',level:4,best:{n:3,kind:'oxer'}});result(n,q,{pos:8,cast:[{who:'halvard',pos:1,s:-2}]});brings('lookedup',n,now({week:30}),[0,1])
+ result(m,round(m,{week:35,place:'calgary',level:4,cls:'grandprix'}),{pos:5,cast:[{who:'halvard',pos:21,f:12}]})
+ const t=brings('askme',m,now({where:'evening',week:35}),[0,1])
+ for(const yes of [0,1]){const n:Memory=structuredClone(m),r=remember(n,t,yes);n.facts.push(r.said,...r.vows);brings('told',n,now({where:'winter',week:50}),yes?[2,3]:[0,1])}
+}
+{ // Luana sits on her suitcase, and the first score is even.
+ const m=memory(),a=round(m,{week:20,place:'versailles'});result(m,a,{pos:4,cast:[{who:'luana',pos:0}]});round(m,{week:24,place:'rotterdam',end:2,stops:[water,water],faults:8})
+ brings('suitcase',m,now({week:24,here:['luana']}),[0,1])
+ const n=memory();result(n,round(n,{week:20,place:'versailles'}),{pos:4,cast:[{who:'luana',pos:7,s:.4}]});result(n,round(n,{week:20,place:'versailles',cls:'clock',day:3}),{pos:9,cast:[{who:'luana',pos:2,s:-.4}]});brings('onenil',n,now({week:20,day:3}),[4])
+}
+{ // Valentin names a price, and remembers it.
+ const m=memory();for(const w of [5,8,11,14,17,20,23,26])result(m,round(m,{week:w,place:'cascais',tall:120,cls:'clock'}),{pos:w>20?1:2})
+ const o=now({where:'evening',week:26,here:['valentin']}),t=brings('price',m,o);ok.equal(t.effects![0][0].k,'sell')
+ for(const [worth,takes] of [[80000,[0,1]],[20000,[2,3]]] as const){
+  const n:Memory=structuredClone(m);n.facts.push(remember(n,t,1).said,{k:'trade',at:stamp(1,26),what:'refused',h:1,price:t.found.money,to:'valentin'});result(n,round(n,{season:2,week:9,place:'london'}),{pos:1})
+  const s=brings('corrected',n,now({season:2,where:'arrive',week:15,horses:[{h:1,fresh:90,ready:135,worth}]}),[...takes]);ok.equal(s.found.money,t.found.money)
+ }
+ // The same horse stops at water. Say so, or don't.
+ const w=structuredClone(m);for(const q of [wet[0],wet[1]])round(w,{...q,stops:[water],faults:4});w.facts.sort((a,b)=>a.at-b.at)
+ const q=brings('question',w,o);ok.equal(q.effects![0][0].k==='sell'&&q.effects![1][0].k==='sell'&&q.effects![0][0].price<q.effects![1][0].price,true,'The truth costs a quarter')
+ for(const yes of [0,1]){const n:Memory=structuredClone(w);n.facts.push(remember(n,q,yes).said,{k:'trade',at:stamp(1,27),what:'sold',h:1,price:30000,to:'valentin'});brings('ditch',n,now({where:'letter',week:36,h:2,horses:[{h:2,fresh:90,ready:120}]}),yes?[0,1]:[2,3]);const v=warmth(n,'valentin',stamp(1,36)).n;ok.ok(yes?v<0:v>0,'He does not forget what he was not told: '+v)}
+ ok.ok(warmth(w,'tomek',stamp(1,30)).n>warmth({...w,facts:[...w.facts,{k:'trade',at:stamp(1,27),what:'sold',h:1}]},'tomek',stamp(1,30)).n)
+}
+{ // Dublin, promised and kept, or not.
+ for(const good of [true,false]){
+  const m=memory();m.horses[1].owner='philippa';m.facts.push({k:'vow',at:stamp(1,10),id:1,to:'philippa',what:'clear',until:stamp(1,34),h:1,place:'dublin'});m.next=2
+  round(m,{week:18,place:'dublin',faults:4});ok.deepEqual(settle(m,stamp(1,18)),[]);round(m,{week:28,place:'dublin',level:1,faults:good?0:4});m.facts.push(...settle(m,stamp(1,good?28:36)))
+  ok.equal(all(m,'kept','broke')[0]?.k,good?'kept':'broke');if(good)brings('slowly',m,now({week:28}));else brings('september',m,now({where:'letter',week:36}))
+  ok.ok(good?warmth(m,'philippa',stamp(1,36)).n>2:warmth(m,'philippa',stamp(1,36)).n<-2)
+ }
+}
+careers(1,5)
+{const h=await other;h.heard.forEach(x=>heard.add(x));h.long.forEach(([k,v])=>long.set(k,v));silent.push(...h.silent);mostFacts=Math.max(mostFacts,h.mostFacts);spokenAll+=h.spokenAll}
+ok.deepEqual([...long],[],'A line grows over 120 characters when its slots are filled')
+// A take for a moment that needs more than ten careers: named here, so that nothing is forgotten.
+for(const id of Object.keys(en))en[id].forEach((_,i)=>ok.ok(heard.has(id+'/'+i),`Nothing brings out ${id}/${i}`))
+// Half of all answers come up again. These scenes look at an earlier one.
+{const src=(await import('node:fs')).readFileSync(new URL('../content/story/scenes.ts',import.meta.url),'utf8')+(await import('node:fs')).readFileSync(new URL('../web/career/story.ts',import.meta.url),'utf8'),again=Object.keys(answers).filter(id=>src.includes(`said(m,'${id}'`)||{note:"'clear'",water:"'low'",week:"'week'",figure:"'even'",price:"'refused'"}[id]&&src.includes({note:"'clear'",water:"'low'",week:"'week'",figure:"'even'",price:"'refused'"}[id]!));ok.ok(again.length*2>=Object.keys(answers).length,'Remembered: '+again)}
+
+// --- A broken save -----------------------------------------------------------------------
+{
+ const good=telling({seed:3,level:'fair',seasons:1}).memory,s=JSON.stringify(good);let seed=9
+ const r=()=>(seed=Math.imul(seed^seed>>>15,2246822519)+0x9e3779b9|0,(seed>>>0)/4294967296),junk=[null,-1,NaN,'x',{},[],1e99,true,'<b>',undefined]
+ for(const x of [undefined,null,0,'',[],{},{facts:7},{facts:[null,1,'a',{},{k:'round'},{k:'toString',at:1},{k:'constructor',at:1}],horses:[],ids:null},{v:9,horses:{a:1,2:null}}])ok.deepEqual(checkedMemory(x).facts,[])
+ for(let i=0;i<400;i++){
+  const m=JSON.parse(s) as Memory,spoil=(o:any,depth:number):void=>{const keys=Object.keys(o);if(!keys.length)return;const k=keys[Math.floor(r()*keys.length)];if(depth&&o[k]&&typeof o[k]==='object')spoil(o[k],depth-1);else o[k]=junk[Math.floor(r()*junk.length)]}
+  for(let n=0;n<6;n++)spoil(m,Math.floor(r()*4))
+  const c=checkedMemory(m),at=stamp(2,4);ok.ok(c.facts.length<=good.facts.length)
+  for(const where of ['morning','arrive','evening','winter'] as const)scene(c,{where,at,seed:1,horses:Object.keys(c.horses).map(h=>({h:+h,fresh:50,ready:130,worth:30000})),here:['luana','halvard','valentin'],show:{place:'rome',level:2}})
+  for(const w of cast)ok.ok(Number.isFinite(warmth(c,w,at).n));keep(c,at);settle(c,at);aims(c,{at,horses:[]})
+ }
+}
+const mean=silent.reduce((n,v)=>n+v,0)/silent.length
+console.log(`Story: ${scenes.length} scenes, ${lines('en').length} lines in each language, ${spokenAll} told in 100 seasons, ${mostFacts} facts at most after ten seasons, ${mean.toFixed(1)} new ones a season, ${Math.round((Date.now()-started)/1000)} s`)
+export {vows,type Fact}

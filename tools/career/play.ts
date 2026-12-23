@@ -45,7 +45,7 @@ export type On={
  week?(facts:Fact[],at:At):void       // everything that the end of the week brought
  season?(at:At,season:number):void    // called in the winter, with the year already booked
 }
-export type Options={seed:number,level:Level,seasons:number,team?:string,name?:string,horse?:string,look?:number,hard?:number,shows?:number,on?:On}
+export type Options={seed:number,level:Level,seasons:number,team?:string,name?:string,horse?:string,look?:number,hard?:number,shows?:number,rash?:number,on?:On}
 
 // What each horse is like, always the same for one career. Fear is the chance
 // of a stop at that kind of fence. It fades with every clean jump.
@@ -131,7 +131,7 @@ export function play(o:Options){
   if(c.cash<-6000&&y.horses.length>1){const out=y.horses.filter(h=>!on.theirs?.(h)).sort((a,b)=>K.valueOf(b)-K.valueOf(a))[0];if(out)act(()=>K.sell(c,out.id))}
   if(y.offer)K.answer(c,true)
   // --- Which show -----------------------------------------------------------
-  const rash=r()<.12,ready=y.horses.filter(h=>h.fresh>(rash?45:74)&&!on.home?.(h)),due=y.week-last>=2+Math.floor(r()*3)||rash
+  const rash=r()<(o.rash??.12),ready=y.horses.filter(h=>h.fresh>(rash?45:74)&&!on.home?.(h)),due=y.week-last>=2+Math.floor(r()*3)||rash
   const open=ready.length&&due?inWeek(season,y.week).filter(s=>K.admission(c,s).open&&(!places[s.place].land||y.week>8&&!y.log.some(q=>q.s===season&&places[q.p].land)&&r()<.3)&&classes(s).some(k=>!K.classOpen(c,s,k)&&ready.some(h=>h.grade>=k.need)))
    .map(s=>({s,z:s.level*3+(places[s.place].land?6:0)-K.trip(c,s,1).cost/900+r()})).filter(q=>K.trip(c,q.s,1).cost<Math.max(900,c.cash*.35+400)).sort((a,b)=>b.z-a.z)[0]?.s:undefined
   if(open){

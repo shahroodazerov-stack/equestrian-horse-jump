@@ -1,0 +1,32 @@
+// The three aims in English. Each names a horse, a place or a person.
+import type {Aim} from '../../../web/career/aims'
+import type {Memory} from '../../../web/career/facts'
+import {inside,month,number,seconds} from './words'
+import {levels} from '../../season-plan'
+
+const people={halvard:'Halvard',luana:'Luana',valentin:'Valentin'}
+const metres=(cm:number)=>(cm/100).toFixed(2)
+const over={water:'over the water',combination:'through the combination',oxer:'over the oxers',upright:'over the uprights',timber:'over the timber',brush:'over the brush',bank:'over the bank',ford:'through the ford'}
+export function aimsEn(m:Memory,a:Aim,now:number):string{
+ const h='h' in a&&a.h!==undefined?m.horses[a.h]?.name??'':'',in_='place' in a&&a.place?inside(a.place):''
+ switch(a.k){
+  case 'over':return `Clear ${over[a.kind]} ${in_} with ${h}.`
+  case 'finish':return `Ride ${h} to the finish ${in_}, and not to the last fence.`
+  case 'back':return `See the finish ${in_} this time, with ${h}.`
+  case 'ahead':return `${a.s!==undefined?seconds(a.s)[0].toUpperCase()+seconds(a.s).slice(1)+' faster than last time, and ':'Be '}${a.s!==undefined?`you are in front of ${people[a.who]}`:`in front of ${people[a.who]}`} ${in_}.`
+  case 'height':return `The first clear round at ${metres(a.tall)} with ${h}, ${in_}.`
+  case 'home':return `A week in the field for ${h}.`
+  case 'start':return `Take ${h} round ${in_} and bring ${m.horses[a.h]?.sex===0?'her':'him'} home happy.`
+  case 'dublin':return `Clear in Dublin with ${h}, by ${month(a.at)}. Philippa has it in pencil.`
+  case 'even':return `Out of the red by ${month(a.at)}. Philippa would like to see a nought.`
+  case 'licence':return `Three good rounds at 1.30 with ${h}, and the gates abroad are open.`
+  case 'level':return `With ${h} ${in_} in ${month(a.at)}, the first ${levels[a.level]} show.`
+  case 'summer':return `${h} at ${metres(a.tall)} before the winter, without hurrying.`
+  case 'duel':return `${a.you===a.they?`Settle it with ${people[a.who]}. It stands ${number(a.you)} all.`:a.you<a.they?`Catch ${people[a.who]}. It stands ${number(a.they)}–${number(a.you)}.`:`Stay in front of ${people[a.who]}. It stands ${number(a.you)}–${number(a.they)}, and not the way ${a.who==='luana'?'she says':'he says'}.`}`
+  case 'aachen':return a.left>0?`The big ring at Aachen. ${a.left===1?'One summer':number(a.left)[0].toUpperCase()+number(a.left).slice(1)+' summers'} left on Hanneke’s calendar.`:'The big ring at Aachen. Hanneke has drawn the ring round July again.'
+  case 'aachendone':return 'Aachen again. The first time was for looking.'
+  case 'own':return `${h}${a.years?`, ${number(a.years)} years old,`:''} clear at ${metres(a.tall)}, and made by nobody but you.`
+  case 'best':return a.you+a.they?`Three times in front of Halvard in one year. So far ${number(a.you)}–${number(a.they)}.`:'Three times in front of Halvard Nesset in one year. He would have to see you first.'
+  case 'none':return now?'No plan yet. Hanneke has put the calendar on the table.':''
+ }
+}

@@ -12,7 +12,7 @@ import type {Class} from '../../web/contest'
 import {dice} from '../../content/people'
 import {lineups,stamp} from '../../web/rivals'
 import {riders,type Fact,type Memory,type Rider,type Who} from '../../web/career/facts'
-import {seasonOf,warmth,weekOf} from '../../web/career/memory'
+import {keep,seasonOf,warmth,weekOf} from '../../web/career/memory'
 import {read,remember,scene,settle,type Effect,type Moment,type Told,type Where} from '../../web/career/story'
 import {nearest} from '../../web/career/story'
 import type {Lang} from '../../content/story/text'
@@ -29,7 +29,7 @@ const ways:Record<Level,Record<string,number>>={
  fair:{dream:0,water:1,double:1,dontask:1,phone:0,note:0,askme:0,favour:1,rein:0,price:1,question:0,week:0,figure:0},
  strong:{dream:2,water:0,double:0,dontask:0,phone:2,note:0,askme:0,favour:0,rein:0,price:0,question:2,week:1}}
 export type Spoken={told:Told,answer?:number,memory:Memory,at:number,where:Where,place?:string}
-export type Telling={seed:number,level:Level,seasons:number,team?:string,horse?:string,on?:(s:Spoken)=>void}
+export type Telling={seed:number,level:Level,seasons:number,team?:string,horse?:string,forget?:boolean,on?:(s:Spoken)=>void}
 export function telling(o:Telling){
  const said:Spoken[]=[],resting=new Map<number,number>(),sales:{h:number,price:number}[]=[]
  let year=1,dawn=false,scratched=false,moments=0
@@ -78,7 +78,7 @@ export function telling(o:Telling){
  }
  const open=(at:At)=>{if(!dawn){dawn=true;const {show,...rest}=at;ask(rest,'morning')}}
  const inClass=(k:Class,stage:number)=>({cls:k.kind,tall:k.tall,stage})
- const run=play({seed:o.seed,level:o.level,seasons:o.seasons,...(o.team?{team:o.team}:{}),...(o.horse?{horse:o.horse}:{}),on:{
+ const run=play({rash:{weak:.3,fair:.12,strong:.2}[o.level],seed:o.seed,level:o.level,seasons:o.seasons,...(o.team?{team:o.team}:{}),...(o.horse?{horse:o.horse}:{}),on:{
   home:h=>(resting.get(h.id)??0)>0&&resting.get(h.id)!>=nowOf(),
   theirs:h=>!!memory?.horses[h.id]?.owner,
   arrive(at){memory=at.memory;career=at.career;open(at);ask(at,'arrive')},
@@ -98,6 +98,8 @@ export function telling(o:Telling){
   week(_,at){memory=at.memory;career=at.career;open(at);if(at.career.season===year)morning(at)},
   season(at,season){
    const y=at.career.state!,then={career:{...at.career,season,state:{...y,week:50}},memory:at.memory};ask(then,'winter');ask(then,'winter');year=at.career.season
+   // What nobody would still talk about is forgotten at the end of a year.
+   if(o.forget){const left=keep(at.memory,stamp(year,1)).facts;at.memory.facts.splice(0,Infinity,...left)}
    if(year<=o.seasons)morning(at)
   }
  }})

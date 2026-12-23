@@ -68,7 +68,7 @@ export function candidates(m:Memory,o:Moment):Told[]{
   const jitter=r()*4;if(!s.where.includes(o.where))continue
   const before=said(m,s.id)
   // Nothing twice in a season, and nothing in January that was said in November.
-  if(before.some(f=>s.often==='once'||f.at>o.at-apart||seasonOf(f.at)===seasonOf(o.at)))continue
+  if(before.some(f=>s.often==='once'||f.at>o.at-(s.often==='season'&&s.weight<60?75:apart)||seasonOf(f.at)===seasonOf(o.at)))continue
   // Small things that come every year stop being noticed. A third of them sit a season out.
   if(s.often==='season'&&s.weight<72&&spoken.some(f=>f.at>o.at-5)&&dice(o.seed,'out',s.id,seasonOf(o.at))()<.34)continue
   let found:Found|undefined;try{found=s.find(m,o)}catch{found=undefined}
@@ -134,11 +134,14 @@ export function settle(m:Memory,now:number):Kept[]{
    case 'clear':{const r=since.find(r=>r.place===v.place&&!r.stage&&clear(r)&&r.at<=v.until);return r?end('kept',r.at,r.day):now>v.until?end('broke',v.until+1):[]}
    // No water above this height until then.
    case 'low':{const r=since.find(r=>r.at<=v.until&&r.tall>(v.n??0)&&has(r,'water').length);return r?end('broke',r.at,r.day):now>v.until?end('kept',v.until+1):[]}
+   // The week after the next show belongs to the horse. That week is `until`.
+   case 'week':{const r=since.find(r=>r.at===v.until);return r?end('broke',r.at,r.day):now>v.until?end('kept',v.until+1):[]}
    case 'rest':{const r=since.find(r=>r.at>v.at&&r.at<=v.until);return r?end('broke',r.at,r.day):now>v.until?end('kept',v.until+1):[]}
    // Out of the red by then.
    case 'even':{const f=all(m,'money').find(f=>f.what==='even'&&f.at>v.at&&f.at<=v.until);return f?end('kept',f.at):now>v.until?end('broke',v.until+1):[]}
    case 'aachen':{const r=since.find(r=>r.place==='aachen'&&r.level===5);return r?end('kept',r.at,r.day):[]}
-   case 'own':{const w=all(m,'result').find(f=>f.at>=v.at&&f.pos===1&&f.tall>=150&&f.at-(rounds(m,{h:f.h})[0]?.at??f.at)>90);return w?end('kept',w.at,w.day):[]}
+   // Clear at 1.50 m on a horse that began with you at 1.30 m or below.
+   case 'own':{const w=rounds(m,{from:v.at}).find(r=>r.tall>=150&&!r.stage&&clear(r)&&rounds(m,{h:r.h})[0].tall<=130);return w?end('kept',w.at,w.day):[]}
    case 'best':{const q=meetings(m,'halvard',v.at).find((q,_,list)=>{const s=score(list.filter(p=>seasonOf(p.fact.at)===seasonOf(q.fact.at)&&p.fact.at<=q.fact.at));return s.you>=3&&s.you>s.they});return q?end('kept',q.fact.at,q.fact.day):[]}
    default:return now>v.until?end('kept',v.until+1):[]
   }

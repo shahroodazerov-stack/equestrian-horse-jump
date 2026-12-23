@@ -13,7 +13,7 @@ export const valentin:Texts={
     {say:'No. {He} isn’t finished yet.',reply:[see('He puts his gloves back on, one finger at a time.'),'That is a reason. People usually tell me a number.']},
     {say:'Does your father buy them by the dozen?',reply:[see('He straightens his cuff. It was straight.'),'He has never asked me what they are called.']}]},
   {lines:[
-   'I should like to make you an offer for {horse}. I am telling you first, so that you don’t hear it from your groom.',
+   'I would like to make an offer for {horse}. You should hear it from me, and not from your groom.',
    '{Money}.',
    see('He doesn’t lower his voice. Two people turn round.')],
    answers:[

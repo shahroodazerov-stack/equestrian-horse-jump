@@ -139,7 +139,7 @@ export const scenes:Scene[]=[
  {id:'chairs',who:'hanneke',where:['arrive','walk'],often:'season',weight:66,
   find:(m,o)=>{
    if(!o.show)return
-   const r=rounds(m,{place:o.show.place,from:o.at-60,to:o.at-40}).filter(r=>!done(r)&&r.end!==Ends.Retired&&(r.fell||r.stops?.length)).at(-1),s=r&&(r.fell??r.stops!.at(-1)!);return r&&s?{facts:[r],h:first(m,o),then:r,spot:s,num:{n:s.n}}:undefined
+   const r=rounds(m,{place:o.show.place,from:stamp(seasonOf(o.at)-1,1),to:stamp(seasonOf(o.at),1)}).filter(r=>!done(r)&&r.end!==Ends.Retired&&(r.fell||r.stops?.length)).at(-1),s=r&&(r.fell??r.stops!.at(-1)!);return r&&s?{facts:[r],h:first(m,o),then:r,spot:s,num:{n:s.n}}:undefined
   }},
  {id:'anthem',who:'hanneke',where:['after'],often:'season',weight:80,
   find:(m,o)=>{const q=won(m,o);return q&&q.pos===1&&(q.cls==='grandprix'||q.cls==='final')&&!results(m,{to:o.at}).some(f=>f!==q&&f.pos===1&&f.cls===q.cls&&f.level>=q.level)?{facts:[q],h:q.h,then:q}:undefined}},
@@ -235,7 +235,7 @@ export const scenes:Scene[]=[
  {id:'oldbox',who:'tomek',where:['arrive','evening'],often:'season',weight:56,
   find:(m,o)=>{
    if(!o.show)return
-   for(const q of o.horses){const r=rounds(m,{h:q.h,place:o.show.place,from:o.at-70,to:o.at-30}).at(-1);if(r)return {facts:[r],h:q.h,then:r}}
+   for(const q of o.horses){const r=rounds(m,{h:q.h,place:o.show.place,from:stamp(seasonOf(o.at)-1,1),to:stamp(seasonOf(o.at),1)}).at(-1);if(r)return {facts:[r],h:q.h,then:r}}
   }},
  {id:'phone',who:'tomek',where:['evening'],often:'season',weight:84,
   find:(m,o)=>{
@@ -255,8 +255,9 @@ export const scenes:Scene[]=[
  {id:'heard',who:'philippa',where:['letter','arrive'],often:'season',weight:80,
   find:(m,o)=>{
    const r=rounds(m,{from:o.at-4,to:o.at-1}).filter(r=>m.horses[r.h]?.owner==='philippa'&&bad(r)).at(-1);if(!r)return
-   const told=said(m,'phone').find(s=>s.h===r.h&&s.at===r.at);if(told?.answer===0)return
-   return {facts:[r,...(told?[told]:[])],h:r.h,then:r,num:{faults:Math.round(r.faults)},name:{letter:r.end===Ends.Retired?'R':'E'},only:done(r)?[2]:[0,1]}
+   // Only if you had the telephone in front of you and did not ring.
+   const told=said(m,'phone').find(s=>s.h===r.h&&s.at===r.at);if(!told||told.answer===0)return
+   return {facts:[r,told],h:r.h,then:r,num:{faults:Math.round(r.faults)},name:{letter:r.end===Ends.Retired?'R':'E'},only:done(r)?[2]:[0,1]}
   }},
  {id:'august',who:'philippa',where:['letter','arrive'],often:'season',weight:72,
   find:(m,o)=>{
@@ -291,7 +292,7 @@ export const scenes:Scene[]=[
  {id:'apple',who:'halvard',where:['after','evening'],often:'season',weight:60,
   find:(m,o)=>{
    if(!around(o,'halvard'))return
-   const r=todays(m,o).filter(r=>done(r)&&r.saved?.length).at(-1),s=r?.saved!.find(s=>!r.rails?.length||s.kind!=='combination');return r&&s?{facts:[r],h:r.h,then:r,spot:s,only:said(m,'buckets').length||meetings(m,'halvard').length>2?undefined:[2]}:undefined
+   const r=todays(m,o).filter(r=>done(r)&&r.saved?.length).at(-1),s=r?.saved!.find(s=>!r.rails?.length||s.kind!=='combination');return r&&s?{facts:[r],h:r.h,then:r,spot:s,only:said(m,'buckets').length||meetings(m,'halvard').length>2?[0,1]:[2]}:undefined
   }},
  {id:'line',who:'halvard',where:['walk'],often:'season',weight:52,
   find:(m,o)=>{
@@ -352,7 +353,7 @@ export const scenes:Scene[]=[
  {id:'timers',who:'luana',where:['arrive','gate'],often:'season',weight:70,
   find:(m,o)=>{
    if(!here(o,'luana')||!o.show)return
-   const q=meetings(m,'luana',o.at-60,o.at-40).filter(q=>q.fact.place===o.show!.place&&q.ahead>0&&q.s!==undefined&&q.s>0&&q.s<1.5&&!q.f).sort((a,b)=>a.s!-b.s!)[0];return q&&{facts:[q.fact],h:first(m,o),then:q.fact,gap:{s:q.s}}
+   const q=meetings(m,'luana',stamp(seasonOf(o.at)-1,1),stamp(seasonOf(o.at),1)).filter(q=>q.fact.place===o.show!.place&&q.ahead>0&&q.s!==undefined&&q.s>0&&q.s<1.5&&!q.f).sort((a,b)=>a.s!-b.s!)[0];return q&&{facts:[q.fact],h:first(m,o),then:q.fact,gap:{s:q.s}}
   }},
  {id:'favour',who:'luana',where:['gate'],often:'season',weight:58,
   find:(m,o)=>{
@@ -366,7 +367,7 @@ export const scenes:Scene[]=[
   },effects:()=>[[{k:'cash',n:-140}],[]]},
  {id:'quits',who:'luana',where:['walk'],often:'season',weight:70,
   find:(m,o)=>{
-   const s=[...said(m,'favour',0),...said(m,'rein',0)].filter(s=>o.at-s.at>2&&o.at-s.at<40).sort((a,b)=>a.at-b.at).at(-1);if(!s||!here(o,'luana')||o.h===undefined)return
+   const s=[...said(m,'favour',0),...said(m,'rein',0)].filter(s=>o.at-s.at>2&&o.at-s.at<40&&(s.scene==='rein'||!said(m,'quits').some(q=>q.at>s.at))).sort((a,b)=>a.at-b.at).at(-1);if(!s||!here(o,'luana')||o.h===undefined)return
    const c=ground(o),q=c&&question(c),then=results(m,{from:s.at,to:s.at})[0]??rounds(m,{from:s.at,to:s.at})[0];if(!q||!then)return
    const mine=suits(q,build(m,o.h));return {facts:[s,then],h:o.h,then,num:{a:q.a,b:q.b,yours:mine,theirs:mine===q.less?q.more:q.less},only:s.scene==='rein'?[2,3]:[0,1]}
   }},

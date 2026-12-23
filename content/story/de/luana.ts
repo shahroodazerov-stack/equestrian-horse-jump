@@ -75,7 +75,8 @@ export const luana:Texts={
    'Es hat schon jemand angerufen und gefragt, was {ride} kostet.']}],
  timers:[
   {lines:[
-   'Ich weiß genau, wo ich hier stehe. {Gap}, letztes Jahr im {month}, da vorn an der Lichtschranke.',
+   'Ich weiß genau, wo ich hier stehe.',
+   '{Gap}, letztes Jahr im {month}. Da vorn, an der Lichtschranke.',
    'Bin ich drüber weg.',
    see('Sie geht um die Lichtschranke herum, nicht hindurch.')]},
   {lines:[

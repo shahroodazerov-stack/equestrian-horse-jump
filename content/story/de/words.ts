@@ -14,7 +14,7 @@ export function number(n:number):string{
  if(n<20)return small[n]
  if(n<100)return (n%10?stem(n%10)+'und':'')+tens[Math.floor(n/10)]
  if(n<1000)return stem(Math.floor(n/100))+'hundert'+(n%100?number(n%100):'')
- return stem(Math.floor(n/1000))+'tausend'+(n%1000?number(n%1000):'')
+ return number(Math.floor(n/1000)).replace(/eins$/,'ein')+'tausend'+(n%1000?number(n%1000):'')
 }
 const months=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember']
 export const month=(at:number)=>months[dateOf(weekOf(at),3).month]
@@ -66,7 +66,7 @@ export function wordsDe(m:Memory,f:Found,o:Moment):Record<string,string>{
  if(f.less)out.less=number(f.less)
  if(f.until)out.until=month(f.until)
  if(f.score){out.you=number(f.score[0]);out.they=number(f.score[1])}
- for(const [k,v] of Object.entries(f.num??{}))out[k]=k==='nth'?nth(v):k==='shows'||k==='wins'||k==='met'?times(v):number(v)
+ for(const [k,v] of Object.entries(f.num??{}))out[k]=k==='nth'?nth(v):k==='shows'||k==='wins'||k==='met'?times(v):k==='rank'?number(v).replace(/^einhundert/,'hundert'):number(v)
  Object.assign(out,f.name)
  return out
 }

@@ -35,7 +35,13 @@ export function spots(c:Course):Spot[]{
  const list=c.g.filter(g=>g.k&&!g.alt)
  return list.map((g,i)=>({n:g.num,kind:kindOf(g),...(g.part?{part:g.part}:{}),...(i?{}:{first:1 as const}),...(i===list.length-1?{last:1 as const}:{})}))
 }
-export const has=(f:{at:number,place:string,cls:string,tall:number,stage?:number},kind:FenceKind)=>{const c=courseFor(f);return c&&c.mode!==2?spots(c).filter(s=>s.kind===kind):[]}
+// Asked again and again about the same rounds, so what stood there is remembered.
+const stood=new Map<string,Spot[]>()
+export function has(f:{at:number,place:string,cls:string,tall:number,stage?:number},kind:FenceKind){
+ const key=[f.at,f.place,f.cls,f.tall,f.stage??0].join();let list=stood.get(key)
+ if(!list){const c=f.cls==='ride'?undefined:courseFor(f);list=c&&c.mode!==2?spots(c):[];if(stood.size>4000)stood.clear();stood.set(key,list)}
+ return list.filter(s=>s.kind===kind)
+}
 const hit=(list:Spot[]|undefined,s:Spot)=>!!list?.some(q=>q.n===s.n&&(q.part??0)===(s.part??0))
 // How far a round got. Who retires without a stop has ridden to an unknown fence.
 const reached=(r:Round,s:Spot)=>done(r)||(r.stops?.length?s.n<=Math.max(...r.stops.map(q=>q.n)):false)
@@ -163,13 +169,15 @@ function lasting(m:Memory){
   case 'door':case 'year':case 'kept':case 'broke':mark(f,9);break
   case 'vow':mark(f,10);break
   // What you answered, and what a person says once in a life.
-  case 'said':mark(f,f.answer!==undefined?8:3);break
+  case 'said':mark(f,f.answer!==undefined?8:0);break
   case 'trade':mark(f,f.what==='offer'?0:8);break
   case 'body':mark(f,f.what==='hurt'?6:0);break
   case 'raised':mark(f,3);break
   case 'result':if(f.pos===1)mark(f,2+f.level);if(f.pos&&f.pos<4&&['championship','final','nations'].includes(f.cls))mark(f,9);if(f.led)mark(f,3);break
   case 'round':if(f.fell)mark(f,6);break
  }
+ // The last time each thing was said, so that nobody tells it for the first time twice.
+ for(const s of new Map(all(m,'said').map(s=>[s.scene+' '+s.h,s])).values())mark(s,8)
  for(const v of all(m,'vow'))if(!settledVows.has(v.id))mark(v,10)
  for(const h of [undefined,...Object.keys(m.horses).map(Number)]){
   mark(firstStart(m,h),5);mark(firstWin(m,h),7);mark(results(m,{h}).at(-1),4)
@@ -180,7 +188,7 @@ function lasting(m:Memory){
  for(const w of riders)mark(closest(meetings(m,w))?.fact,6)
  for(const q of railed(m,{last:true}))mark(q.round,4),mark(q.result,4)
  // A sentence somebody has said about a horse needs what it was about.
- for(const s of all(m,'said'))if(s.h!==undefined)for(const f of m.facts)if('h' in f&&f.h===s.h&&f.at===s.at&&f.k!=='said')mark(f,s.answer!==undefined?8:5)
+ for(const s of all(m,'said'))if(s.h!==undefined&&keep.get(s))for(const f of m.facts)if('h' in f&&f.h===s.h&&f.at===s.at&&f.k!=='said')mark(f,s.answer!==undefined?8:5)
  for(const f of m.facts)if(f.k==='round'&&keep.has(f)){const r=resultOf(m,f);if(r)mark(r,keep.get(f)!-1||1)}
  return keep
 }

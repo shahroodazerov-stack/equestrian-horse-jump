@@ -65,7 +65,8 @@ export const hanneke:Texts={
  farside:[
   {lines:[
    'Die {n} ist Wasser.',
-   '{Horse} ist {times} am Wasser stehen geblieben, und in {clean} ist {er} gesprungen. An eins davon darfst du denken.',
+   '{Horse} ist {times} am Wasser stehen geblieben. In {clean} ist {er} gesprungen.',
+   'An eins davon darfst du denken.',
    see('Sie geht weiter.')]},
   {lines:[
    see('Hanneke geht am Wassergraben vorbei, ohne langsamer zu werden, und bleibt erst dahinter stehen.'),

@@ -65,7 +65,8 @@ export const hanneke:Texts={
  farside:[
   {lines:[
    'Number {n} is water.',
-   '{Horse} has stopped at water {times}, and {he} has jumped it {inclean}. You can think about one of them.',
+   '{Horse} has stopped at water {times}. {He} has jumped it {inclean}.',
+   'You can think about one of them.',
    see('She walks on.')]},
   {lines:[
    see('Hanneke walks past the water without slowing down and stops on the far side of it.'),
