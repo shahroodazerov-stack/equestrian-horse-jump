@@ -11,15 +11,25 @@ const show=(k:Dial,v:number)=>k==='lens'?v+' mm':k==='stop'?'f/'+v.toFixed(1):k=
 export function photoMode(view:View,canvas:HTMLCanvasElement,s:()=>Float32Array,draw:()=>void,done:(msg?:string)=>void){
  const eye=new PerspectiveCamera(30,innerWidth/innerHeight,.03,1800)
  const v={lens:50,stop:2.8,roll:0,lift:1.1}
- let around=-1.1,up=.12,away=7.8,dirty=9,drag=-1
+ let around=-1.1,up=.12,away=7.8,dirty=9
+ const fingers=new Map<number,[number,number]>()
+ const spread=()=>{const [a,b]=[...fingers.values()];return Math.hypot(a[0]-b[0],a[1]-b[1])}
  const panel=document.createElement('div');panel.className='photo'
  panel.innerHTML=`<div class="dials">${(Object.keys(dials) as Dial[]).map(k=>{const [name,a,b,step]=dials[k];return `<label><span>${name}</span><input type="range" data-dial="${k}" aria-label="${name}" min="${a}" max="${b}" step="${step}" value="${v[k]}"><output>${show(k,v[k])}</output></label>`}).join('')}</div><div class="actions">${btn('shutter','Save picture','primary')}${btn('back','Done')}</div>`
  ui.classList.add('framing');ui.append(panel);announce('Photo mode')
  const turn=(x:number,y:number)=>{around+=x;up=clip(up+y,-.12,1.45);dirty=9}
  const zoom=(d:number)=>{away=clip(away*Math.exp(d),1.1,42);dirty=9}
- const down=(e:PointerEvent)=>{drag=e.pointerId;canvas.setPointerCapture(drag)}
- const go=(e:PointerEvent)=>{if(e.pointerId===drag)turn(-e.movementX*.005,e.movementY*.004)}
- const release=()=>{drag=-1}
+ const down=(e:PointerEvent)=>{canvas.setPointerCapture(e.pointerId);fingers.set(e.pointerId,[e.clientX,e.clientY])}
+ // One finger or the mouse walks round the horse, two fingers go nearer.
+ const go=(e:PointerEvent)=>{
+  const from=fingers.get(e.pointerId)
+  if(!from)return
+  if(fingers.size===1)turn((from[0]-e.clientX)*.005,(e.clientY-from[1])*.004)
+  const before=fingers.size===2?spread():0
+  fingers.set(e.pointerId,[e.clientX,e.clientY])
+  if(before)zoom(Math.log(before/Math.max(1,spread())))
+ }
+ const release=(e:PointerEvent)=>{fingers.delete(e.pointerId)}
  const wheel=(e:WheelEvent)=>{e.preventDefault();zoom(e.deltaY*.0012)}
  const dial=(e:Event)=>{
   const t=e.target as HTMLInputElement,k=t.dataset.dial as Dial|undefined
