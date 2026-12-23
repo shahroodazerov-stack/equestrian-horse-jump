@@ -83,7 +83,7 @@ a.kit{color:var(--soft);text-underline-offset:.22em}
 .over.wide.panel{background:#0a0f0ce0}
 .crumb{color:var(--soft);min-height:2.2em;padding:.2em .7em;gap:0;white-space:nowrap}
 .kicker{margin-top:.55em;color:var(--soft)}
-.body{overflow:auto;min-height:0;flex:1;margin:0 calc(-1*var(--in));padding:.2rem var(--in) .5rem;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ffffff4d transparent;touch-action:pan-y}
+.body{overflow:auto;min-height:0;flex:1;margin:0 calc(-1*var(--in));padding:.2rem var(--in) 1.4rem;-webkit-mask-image:linear-gradient(#000 calc(100% - 1.4rem),transparent);mask-image:linear-gradient(#000 calc(100% - 1.4rem),transparent);overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ffffff4d transparent;touch-action:pan-y}
 .bar{display:flex;align-items:center;gap:1rem;justify-content:space-between}
 .over:not(.wide) .bar{width:max-content;max-width:calc(100vw - 2*var(--edge))}
 .actions{display:flex;gap:.45em;align-items:center;flex-wrap:wrap}
@@ -117,6 +117,7 @@ a.kit{color:var(--soft);text-underline-offset:.22em}
 .pairrow{margin:1.5em 0 .6em}
 .pairrow img{width:5.4em;height:3.6em;object-fit:cover}
 .pairrow small{color:var(--soft)}
+.event .pairrow{max-width:31rem}
 .coach{padding:.8em var(--in);background:#ffffff14;margin:1em 0;max-width:none}
 .coach .link{margin-top:.6em}
 .goals{display:grid;max-width:31rem;margin:1.3em 0 0}
@@ -136,6 +137,7 @@ tr.me td:first-child{padding-left:.6em}
 .scroll{overflow:auto;max-height:40vh;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#ffffff4d transparent}
 .scroll th{position:sticky;top:0;background:#141a16;z-index:1}
 .grid>div>.scroll:first-child{max-height:62vh}
+.grid>section>.scroll{max-height:54vh;margin-top:.8rem}
 details{margin-top:1.6em}
 summary{font-weight:620;padding:.4em 0;list-style:none;display:flex;align-items:center;gap:.7em}
 summary::-webkit-details-marker{display:none}
@@ -149,6 +151,9 @@ details p{margin-bottom:.6em}
 .grid>:last-child .minimap{margin-left:auto}
 .under{margin-top:1.2em}
 .event .card{align-self:start}
+/* With its tabs above and its key below, the plan has to leave room. */
+.event .card:has(.maptabs){justify-self:end;width:min(100%,45vh)}
+.event .card:has(.maptabs) .minimap{width:100%}
 .maptabs,.keyline{display:flex;justify-content:center}
 .maptabs{margin-bottom:.8em}
 .maptabs button{padding:.45em .95em .55em;color:var(--soft);font-weight:560}
@@ -204,7 +209,7 @@ details p{margin-bottom:.6em}
 .mountchip img{width:4.4em;height:3em;object-fit:cover;display:block}
 .zones{display:flex;flex-wrap:wrap;margin-left:calc(-1*var(--in))}
 .zones button{padding:.45em var(--in) .55em;color:var(--soft);font-weight:560}
-.zones button[aria-pressed=true]{color:var(--white)}
+.zones button[aria-pressed=true]:not(:hover,:focus-visible){color:var(--white)}
 .cities{position:relative;display:flex;gap:.5rem;overflow-x:auto;scroll-snap-type:x proximity;padding:.3rem .2rem .7rem;margin:0 0 0 -.2rem;scrollbar-width:thin;scrollbar-color:#ffffff4d transparent;touch-action:pan-x}
 .cities button{flex:none;width:clamp(8.4rem,11vw,14rem);scroll-snap-align:start;position:relative}
 .cities img{display:block;width:100%;aspect-ratio:8/3.6;object-fit:cover;background:#ffffff14}
@@ -267,7 +272,7 @@ canvas#arena.away{opacity:0}
 /* Field school */
 .fieldschool{display:grid;grid-template-columns:1fr 1.14fr;gap:clamp(2rem,4.4vw,6rem)}
 .fieldschool>div{min-width:0}
-.fieldschool .sectorlist{padding-inline:var(--in);margin-inline:calc(-1*var(--in));max-height:min(62vh,660px);overflow:hidden auto;scrollbar-width:thin;scrollbar-color:#ffffff4d transparent}
+.fieldschool .sectorlist{padding-inline:var(--in);margin-inline:calc(-1*var(--in))}
 .fieldschool p{margin:.8rem 0 0}
 #regionpick{display:none}
 /* In the ring. The strap keeps the bottom left corner, the plan the bottom
@@ -380,7 +385,6 @@ canvas#arena.away{opacity:0}
 .leaders{margin-top:.4em}
 .leaders td{padding:.42em .8em .42em 0}
 .leaders tr.me td:first-child{padding-left:.6em}
-.leaders img{display:inline-block;width:1.7em;height:1.13em;object-fit:cover;vertical-align:-.14em;margin-right:.7em}
 .earned{padding-left:.8em;border-left:.2em solid var(--gold)}
 .earned b{margin-right:.8em}
 .fences{display:flex;flex-wrap:wrap;gap:.2rem;margin:.9em 0 1.3em}

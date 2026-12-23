@@ -9,9 +9,7 @@
 .figs{display:flex;flex-wrap:wrap;gap:.9rem 2.2rem;margin-bottom:1rem}
 .figs.big{gap:1.2rem 3rem;margin-bottom:1.6rem}
 .figs.big b{font-size:1.9em}
-.career .sheet>.tabs{margin:0;border-bottom:1px solid var(--line)}
-.career .sheet>.tabs .tab{background:none;padding:.6em 1.15em}
-.career .sheet>.tabs .tab.active{background:#ffffff24}
+.career .sheet>.tabs{margin-bottom:0}
 .career.panel:has(.ground):after{background:linear-gradient(90deg,#0a0f0cf2 0%,#0a0f0cdb 55%,#0a0f0cb8),linear-gradient(0deg,#0a0f0cb3,transparent 30%)}
 .career.full.panel:has(.ground):after{background:#0a0f0ce3}
 .career.show.panel:has(.ground):after{background:linear-gradient(90deg,#0a0f0ce8 0%,#0a0f0cc4 60%,#0a0f0cd6),linear-gradient(0deg,#0a0f0cb3,transparent 40%)}

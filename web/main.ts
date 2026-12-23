@@ -1,4 +1,4 @@
-import {flag as paintFlag} from './flags'
+import {drawn as hasFlag,flag as paintFlag} from './flags'
 import {version as buildVersion} from '../package.json'
 import {challenge,paceSections,Pace,goldTime} from '../content/pace'
 import {builds,mounts,stops,zones,coursesAt,visit} from '../content/circuit'
@@ -46,6 +46,7 @@ import {planner} from './planner'
 import {phrase} from './score'
 import {linked,singles,sectors,segment} from '../content/field'
 import {careerPages} from './career-pages'
+import {arenasOf} from './career'
 import {field,ranked,placed,toBeat,twoRounds,thousands,judgeJump,styleScore,type Line,type Mark} from './show'
 import {Ghost,keepBest,personal,splitSheet} from './field'
 let region=0,withGhost=false,ghost:Ghost|undefined,ghostPose:Float32Array|undefined
@@ -84,7 +85,7 @@ function relabelPage(){
 // The cursor follows keys and controller. A mouse needs none.
 let byHand=false
 const title=(c:Course)=>c.mode===2?'Cross-country':c.mode===1?'Dressage':'Show jumping'
-const detail=(c:Course)=>c.mode===1?test(c.id).length+' movements · 20 × 60 m':c.g.filter(g=>g.k&&!g.alt).length+(c.id==='intro'?' effort · ':' efforts · ')+Math.round(c.len).toLocaleString('en-US')+' m · '+time(c.limit).slice(0,-3)
+const detail=(c:Course)=>c.mode===1?test(c.id).length+' movements · 20 × 60 m':c.g.filter(g=>g.k&&!g.alt).length+(c.mode===2?' fences · ':c.id==='intro'?' effort · ':' efforts · ')+thousands(c.len)+' m · '+time(c.limit).slice(0,-3)
 const guideCanvas='<canvas class="minimap" id="course" width="972" height="1140" aria-label="Plan of the course"></canvas>'
 const ruleset:Record<string,[string,string][]>={
  'Jumping faults':[['Rail down, or a foot in the water','4'],['First refusal','4'],['Second refusal','Out'],['Time, each 4 s over','1'],['Twice the time allowed','Out']],
@@ -400,7 +401,7 @@ function brief(){
  const timed=challenge(course),leader=open?rivals():undefined,lead=leader&&toBeat(leader),first=leader&&ranked(leader)[0]
  const route=d?test(course.id).flatMap(m=>m.path):planned||suggested(course,wide)
  const jumps=course.g.filter(g=>g.k&&!g.alt),high=Math.max(...jumps.map(g=>g.h))
- const facts=d?stat('Movements',String(test(course.id).length))+stat('Arena','20 × 60 m'):stat(jumps.length===1?'Effort':'Efforts',String(jumps.length))+(xc?'':stat('Height',high.toFixed(2)+' m'))+stat('Length',Math.round(course.len).toLocaleString('en-US')+' m')+stat('Time allowed',time(course.limit).slice(0,-3))
+ const facts=d?stat('Movements',String(test(course.id).length))+stat('Arena','20 × 60 m'):stat(xc?jumps.length===1?'Fence':'Fences':jumps.length===1?'Effort':'Efforts',String(jumps.length))+(xc?'':stat('Height',high.toFixed(2)+' m'))+stat('Length',thousands(course.len)+' m')+stat('Time allowed',time(course.limit).slice(0,-3))
  const goal=(name:string,note:string,value:string,kind='')=>`<div class="${kind}"><b>${name}</b><small>${note}</small><strong>${value}</strong></div>`
  const race=(timed?goal('Gold','Clear round',time(goldTime(course,horse)).slice(0,-3),'goldgoal'):'')+(open&&first&&lead?goal(first.name,first.horse,time(lead)):'')
  const target=(race?'<div class="goals">'+race+'</div>':'')+(open&&first&&twoRounds(course)&&!grandPrix?`<p>${leader!.filter(q=>q.off).length} clear so far. A clear round goes to the jump-off.</p>`:'')
@@ -408,7 +409,7 @@ function brief(){
  const pressed=(k:string,verb:string)=>hint(k)&&`<span>${hint(k)}${verb}</span>`
  const keysline=!fresh?'':d?pressed('up','Trot')+pressed('halt','Halt')+pressed('jump','Salute')+pressed('line','Line help'):pressed('up',xc?'Canter, gallop':'Canter')+'<span>'+hint('left')+hint('right')+'Turn</span>'+(cfg.help?pressed('jump','Jump'):'')+pressed('long','Lengthen')+pressed('collect','Collect')
  panel(titleOf(course),stage,`<div class="grid event"><section><div class="stats">${facts}</div><p>${course.question}</p>${target}
- <div class="pairrow"><img alt="" src="./stable/head-${open?course.circuit!.mount:horse}.webp"><div><h3>${p.name} &amp; ${entryName(course,horse)}</h3><small>${p.team} ${p.bib}</small></div>${open?btn('circuit','Change','link push'):round&&round.stage?'':btn('pair','Change','link push')}</div>
+ <div class="pairrow">${headOf(mountOf(course,horse))}<div><h3>${p.name} &amp; ${entryName(course,horse)}</h3><small>${p.team} ${p.bib}</small></div>${open?btn('circuit','Change','link push'):round&&round.stage?'':btn('pair','Change','link push')}</div>
  <span class="tag">Riding aids</span>${tabs(assists,cfg.help,'help')}<p>${d?['The horse follows the pattern. You ask for the gaits and movements.','You ride the pattern. Prompts name each aid.','No prompts.'][cfg.help]:['The horse follows the line and jumps. You set the pace.','You steer and ask for each jump. A white mark shows the spot.','No marks, no plan.'][cfg.help]}</p>
  ${xc&&course.g.some(g=>g.alt)?'<span class="tag">At split fences</span>'+tabs(['Direct','Wide'],Number(wide),'route'):''}
  ${ghostControl()}${keysline?`<div class="keys">${keysline}</div>`:''}${round?btn('draw','Start list and standings','link'):''}${round&&round.stage?`<p>Carried score ${round.field.find(q=>q.player)!.total.toFixed(2)}${round.id==='dress'?'%':''}</p>`:''}</section><section class="card">${timed?`<div class="maptabs" role="group" aria-label="Show course section">${['Whole','Start','Middle','Finish'].map((name,i)=>`<button data-stage="${i}" aria-pressed="${!i}">${name}</button>`).join('')}</div>`:''}${guideCanvas}${timed?'<div class="keyline"><span>Lengthen</span><span>Settle</span></div>':''}</section></div>`,
@@ -439,7 +440,7 @@ function guide(){
 function design(){
  page('design','guide')
  const path=(planned||course.route).slice(),pace=canter(horse).toFixed(1)
- panel('Plan the turns',titleOf(course),`<div class="grid"><div class="card">${guideCanvas}</div><section><p>Drag the line sideways to widen or tighten a turn. The last metres in front of a fence stay straight. Guided aids and the marks follow your line.</p><label class="opt" for="designpace"><span>Speed</span><input id="designpace" type="range" min="4" max="9" step=".1" value="${pace}"></label><p id="radius" class="coach"></p><p>The dashed circle is the tightest turn at this speed. Orange parts need more room or less pace.</p></section></div>`,primary('back','Use this line')+btn('redraw','Reset')+btn('walk','Walk the course'),true)
+ panel('Plan the turns',titleOf(course),`<div class="grid"><div class="card">${guideCanvas}</div><section><p>Drag the line sideways to widen or tighten a turn. The last metres in front of a fence stay straight. Guided aids and the marks follow your line.</p><label class="opt" for="designpace"><span>Speed</span><input id="designpace" type="range" min="4" max="9" step=".1" value="${pace}"></label><p id="radius" class="coach"></p><p>The dashed circle is the tightest turn at this speed. Orange parts need more room or less pace.</p></section></div>`,primary('back','Use this line')+btn('redraw','Reset')+btn('walk','Walk the course'),true,'')
  planner(course,path,horse,()=>planned=path)
 }
 function preferences(){
@@ -450,7 +451,7 @@ function preferences(){
  name==='Controller'?`<p id="pad" class="under">${padName()}</p><div class="padmap">${padTable()}</div>`:
  name==='Sound'?`<label class="opt" data-delay><span>Freestyle music advance</span><input type="range" data-pref="offsetMs" aria-label="Freestyle music advance" min="-100" max="100" step="5" value="${cfg.offsetMs}"><output>${cfg.offsetMs} ms</output></label><div class="opt"><span>Four beats to compare</span>${btn('calibrate','Play','keycap')}<output id="pulse" role="status">Ready</output></div>`:
  name==='Save data'?savePage():name==='Credits'?creditsPage():''
- panel('Settings','',tabs(sections,settingTab,'tab',true)+(list?`<div class="options"><div>${rows}${extra}</div><aside id="about"></aside></div>`:extra),primary('back','Done')+(list?btn('reset','Reset '+name.toLowerCase()):''),true)
+ panel('Settings','',tabs(sections,settingTab,'tab',true)+(list?`<div class="options"><div>${rows}${extra}</div><aside id="about"></aside></div>`:extra),list?btn('reset','Reset '+name.toLowerCase()):'',true)
  if(list)explain(ui.querySelector<HTMLElement>('[data-line]')!)
  if(name==='Save data'&&import.meta.env.PROD){
   const pack=el('pack')
@@ -896,14 +897,14 @@ function endRide(retired=false){
  earned=[]
  honours(r)
  if(round){advance(round,r,run.s[12]);disk.session=round}
- if(course.entry)career.finished(lastResult,course,run.s[12])
+ if(course.entry)career.finished(lastResult,course,run.s[12]).forEach(earn)
  outcome=course.circuit&&!course.entry?classResult(r):undefined
  if(outcome&&!outcome.waiting&&twoRounds(outcome.class)){
   if(outcome.place===1)earn('grandprix')
   if(outcome.class!==course&&r.status===1&&!r.score)earn('jumpoff')
  }
  if(round?.reason==='Championship complete'&&finalRank(round)<=3)earn('podium')
- if(new Set(Object.keys(disk.career?.places??{}).map(k=>k.replace(/\D/g,''))).size>=10)earn('tour10')
+ if(arenasOf([...disk.career?[disk.career]:[],...disk.parked??[]]).size>=10)earn('tour10')
  persist()
  if(!retired&&!cfg.reduced&&run.judge?.saluteTick===run.s[0]){
   // Results and championship state are committed before the presentation.
@@ -949,15 +950,16 @@ function classResult(r:{status:number,score:number,time:number}):Outcome{
  if(place&&(!old||place<old))career.places[of.id]=place
  return {rows,place,waiting:false,class:of}
 }
+const teamFlag=(team:string)=>!hasFlag(team)?'':`<img class="fl" alt="" src="${colours(team)}">`
 function table(headers:string[],rows:string[],name='Results'){
  return `<div class="scroll" tabindex="0" role="region" aria-label="${name}"><table><thead><tr>${headers.map(h=>'<th>'+h+'</th>').join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`
 }
 function standings(q:Session){
  const ranked=order(q),p=ranked.find(a=>a.player)!,place=placeOf(q,ranked,p)
  return `<div><span class="tag">Individual · ${p.out?'Not advancing':place+' of '+ranked.filter(a=>!a.out).length}</span><p>${q.reason}</p>${p.results.length?'<div class="stages">'+p.results.map((value,i)=>'<div><span class="tiny">'+programs.find(a=>a.id===q.id)!.stages[i].name+'</span><strong>'+(value.status===1?value.score.toFixed(2)+(q.id==='dress'?'%':''):endings[value.status])+'</strong></div>').join('')+'</div>':''}`+
- table(['Place','Rider','Team','Total'],ranked.map((a,i)=>`<tr class="${a.player?'me':''}"><td>${a.out?'—':placeOf(q,ranked,a)}</td><td>${a.name}</td><td>${a.team}</td><td>${a.total.toFixed(2)}${q.id==='dress'?'%':''}</td></tr>`),'Individual standings')+
+ table(['Place','Rider','Team','Total'],ranked.map((a,i)=>`<tr class="${a.player?'me':''}"><td>${a.out?'—':placeOf(q,ranked,a)}</td><td>${teamFlag(a.team)}${a.name}</td><td>${a.team}</td><td>${a.total.toFixed(2)}${q.id==='dress'?'%':''}</td></tr>`),'Individual standings')+
  (q.teams.length?`<span class="tag">Teams · ${q.id==='event'&&q.stage>=3||q.ended?'Final':'Provisional'}</span><p>Three counting scores per nation. Your team’s omitted scores are from ${q.teams.find(t=>t.team===p.team)?.drop.join(', ')||'no riders'}.</p>`+
- table(['Place','Team','Total','Counting riders'],q.teams.map((t,i)=>`<tr class="${t.team===p.team?'me':''}"><td>${t.total>=99999?'—':1+q.teams.findIndex(a=>Math.abs(a.total-t.total)<.001)}</td><td>${t.team}</td><td>${t.total>=99999?'Incomplete':t.total.toFixed(2)}</td><td>${t.names.join(' · ')}</td></tr>`),'Team standings'):'')+'</div>'
+ table(['Place','Team','Total','Counting riders'],q.teams.map((t,i)=>`<tr class="${t.team===p.team?'me':''}"><td>${t.total>=99999?'—':1+q.teams.findIndex(a=>Math.abs(a.total-t.total)<.001)}</td><td>${teamFlag(t.team)}${t.team}</td><td>${t.total>=99999?'Incomplete':t.total.toFixed(2)}</td><td>${t.names.join(' · ')}</td></tr>`),'Team standings'):'')+'</div>'
 }
 function drawList(){
  const q=round!
@@ -965,10 +967,10 @@ function drawList(){
  const riders=q.field.filter(row=>!row.out)
  const current=riders.findIndex(row=>row.player)+1
  panel('Start list',programs.find(p=>p.id===q.id)!.name,
-  `<div class="grid"><section><h3>Drawn ${current} of ${riders.length}</h3><p>Order for ${course.name}. Completed rounds stay on your record.</p>`+
-  table(['Order','Rider','Team','No.'],riders.map((r,i)=>`<tr class="${r.player?'me':''}"><td>${i+1}</td><td>${r.name}</td><td>${r.team}</td><td>${r.bib}</td></tr>`),'Starting order')+'</section>'+
-  (q.stage?standings(q):'<section><h3>Riding for '+entrant(q,q.horse).team+'</h3><p>'+riders.filter(r=>r.team===entrant(q,q.horse).team).map(r=>'№ '+r.bib+' &nbsp; '+r.name).join('<br>')+'</p><p>Fictional field. Other riders’ scores are simulated from course difficulty, pace and individual tendencies.</p></section>')+'</div>',
-  primary('back','Return to briefing')+btn('withdraw','Withdraw'),true)
+  `<div class="grid"><section><h3>${course.name}</h3><p>You start ${ordinal(current)} of ${riders.length}.</p>`+
+  table(['','Rider','Team','No.'],riders.map((r,i)=>`<tr class="${r.player?'me':''}"><td>${i+1}</td><td>${teamFlag(r.team)}${r.name}</td><td>${r.team}</td><td>${r.bib}</td></tr>`),'Starting order')+'</section>'+
+  (q.stage?standings(q):'<section><h3>Team '+entrant(q,q.horse).team+'</h3>'+table(['No.','Rider'],riders.filter(r=>r.team===entrant(q,q.horse).team).map(r=>`<tr class="${r.player?'me':''}"><td>${r.bib}</td><td>${r.name}</td></tr>`),'Your team')+'</section>')+'</div>',
+  btn('withdraw','Withdraw'),true)
 }
 function classification(){
  const q=disk.session!
@@ -1058,7 +1060,7 @@ function leaders(out:Outcome){
  const rows=ranked(out.rows),mine=rows.findIndex(q=>q.you),two=twoRounds(out.class)&&!out.waiting
  const shown=rows.map((q,i)=>({q,i})).filter(({i})=>i<(mine<8?8:7)||i===mine)
  const cell=(faults:number,t:number)=>`<td>${faults===99?'':faults}</td><td>${faults===99?'Eliminated':time(t)}</td>`
- return table(['','Rider','Horse',...two?['Round','','Jump-off','']:['Faults','Time']],shown.map(({q,i})=>`<tr class="${q.you?'me':''}"><td>${q.out?'':i+1}</td><td><img alt="" src="${colours(q.team)}">${q.name}</td><td>${q.horse}</td>${q.out?'<td></td><td>Eliminated</td>'+(two?'<td></td><td></td>':''):cell(q.faults,q.time)+(two?q.off?cell(q.off.faults,q.off.time):'<td></td><td></td>':'')}</tr>`),'Standings').replace('class="scroll"','class="scroll leaders"')
+ return table(['','Rider','Horse',...two?['Round','','Jump-off','']:['Faults','Time']],shown.map(({q,i})=>`<tr class="${q.you?'me':''}"><td>${q.out?'':i+1}</td><td>${teamFlag(q.team)}${q.name}</td><td>${q.horse}</td>${q.out?'<td></td><td>Eliminated</td>'+(two?'<td></td><td></td>':''):cell(q.faults,q.time)+(two?q.off?cell(q.off.faults,q.off.time):'<td></td><td></td>':'')}</tr>`),'Standings').replace('class="scroll"','class="scroll leaders"')
 }
 // The best and worst jumps run in slow motion behind the result.
 let reel:{run:Run,ticks:number[],i:number,at:number}|undefined

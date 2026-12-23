@@ -264,6 +264,14 @@ export function chase(y:State,k:Class,l:Live,stage:number):{id:number,time:numbe
 }
 export type Ridden={status:number,score:number,time:number,tired:number,part?:number}
 export type Verdict={cls:Class,stage:number,rows:Row[],board:Standing[],place:number,prize:number,points:number,again:boolean,teams?:Team[],team?:number,notes:string[]}
+// What a round of the career adds to the achievements of the player.
+export function feats(v:Verdict){
+ if(v.again)return []
+ const mine=v.rows.find(r=>!r.id)?.r??[],grand=v.cls.kind==='grandprix'
+ return [...(grand||v.cls.kind==='final')&&v.place===1?['grandprix' as const]:[],...grand&&mine.length>1&&mine.every(r=>!r[0]&&!r[2])?['jumpoff' as const]:[],...v.cls.kind==='championship'&&v.place>0&&v.place<4?['podium' as const]:[]]
+}
+// The arenas where a class was finished, in single rides and in every career.
+export const arenasOf=(all:Career[])=>new Set(all.flatMap(c=>[...Object.keys(c.places).map(k=>Number(k.replace(/\D/g,''))),...(c.state?.log??[]).filter(q=>q.n).map(q=>places[q.p]?.site)]).filter(n=>n!==undefined))
 export function ridden(c:Career,q:Ridden):Verdict|undefined{
  const t=ticket(c);if(!t)return
  const y=c.state!,v=y.visit!,l=v.live!,{cls,stage,horse,show,course}=t,out=q.status===1?0:q.status===6?2:1,flatwork=course.mode===1
