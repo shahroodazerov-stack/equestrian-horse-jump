@@ -95,3 +95,16 @@ The first seconds of a class are a crane shot (`web/crane.ts`) that rises beside
 ## Evening
 
 Every surveyed venue except the night class in Doha can also be ridden in the last hour of sun (`circuit.hour === 'evening'`, `hours(site)` in `content/circuit.ts`). The sun stands thirteen to twenty-three degrees high, on a bearing between south-west and north-west that a late class can really have. `tools/assets/places/evening.ts` looks along the light past stands, houses, trees and hills and keeps the lowest sun that still reaches most of the footing. The skies are photographed ones, with the depth of the blue and the gold and rose of the horizon given back (`tools/assets/places/skies.py`). Lamps under the stands, in the marquees, along the paths and behind the windows are alight (`web/bulbs.ts`, `web/glazing.ts`).
+
+The night class at Athens has a moonlit sky with a low glow over Attica (`tools/assets/places/night.py`), the lights of the towns on the hills (`web/land.ts`), and four masts whose light streaks across damp sand or wet turf (`lamps` in `web/ground-scan.ts`).
+
+## A venue that answers the ride
+
+Nothing here is written back to the simulation, and a replay shows the same answers as the round did. `tests/answer.ts` checks the rules.
+
+- The people nearest a fence clap as soon as it is jumped clear, and gasp at a rail. After a clear round six in ten are on their feet, some hop, and a wave runs once round the ring (`web/crowd.ts`).
+- Photographers fire at the fences they came for: the triple bar, the water, a combination and the last one. Phones light up in the stands for a clear round (`web/answer.ts`).
+- Pigeons pick at the open ground off the line, take off ahead of the horse, circle and come back.
+- The big screen carries the picture that is on air beside the clock (`web/led-wall.ts`). It is the last frame, already made small for the bloom, so it costs one texture read.
+- The flags at the jumps are cloth. They stream after the horse and snap when it lands (`web/jump-flags.ts`), and the flowers beside the fence shake with them (`web/flora.ts`).
+- Four pairs of the ring crew stand at the rail. After the round they jog to the fences that are down.
