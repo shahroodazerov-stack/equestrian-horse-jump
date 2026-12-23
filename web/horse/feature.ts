@@ -1,0 +1,60 @@
+// The door of the horse department. It knows which ride is on the screen and whose
+// horse is in it, and tells the picture before every pose: how this jump went, whose
+// way of going this is, what the horse feels. All of it comes from the events of the
+// ride and the tick, so a replay, slow motion and a seek backwards agree.
+import {mountOf,recordOf} from '../../content/horse'
+import {recordFor} from '../career'
+import type {Run} from '../run'
+import type {Ride} from '../vault'
+import {buildOf,onBody} from './build'
+import {good} from './jump-form'
+import {follow,idle} from './life'
+import {calm,onHorse,type Way} from './reactions'
+import {styleOf,styles,plain} from './style-table'
+
+// The test pictures (tools/shoot) load this file without the menus of the game. There a
+// tool says itself which ride it draws (way.ride), and the state of the app would not load.
+let game:typeof import('../app/state')|undefined
+if(document.getElementById('arena'))void import('../app/state').then(m=>{game=m})
+// Whose state this is: the ride, its slow motion behind the results, or the ghost. The
+// display draws between two ticks and has a buffer of its own for that.
+function rideOf(s:Float32Array):Run|undefined{
+ if(!game)return
+ const {app,motion}=game
+ if(app.ghost?.run.s===s)return app.ghost.run
+ if(app.reel?.run.s===s)return app.reel.run
+ return app.run&&(app.run.s===s||motion.display===s&&app.screen!=='boot')?app.run:undefined
+}
+// A horse of the career by its name on the start list. One that has been sold since
+// still moves like itself in an old replay if the ride has kept its figures.
+type Entry=NonNullable<Ride['c']['entry']>
+function recordIn(e:Entry){
+ const disk=game?.app.disk
+ for(const k of disk?[disk.career,...disk.parked??[]]:[]){
+  const y=k?.state,h=y?.horses.find(h=>h.name===e.horse&&h.look===e.mount)
+  if(y&&h)return recordFor(y,h)
+ }
+}
+// Somebody else's horse has no record. Its name stands for one, always the same.
+const strangerOf=(e:Entry)=>recordOf({id:[...e.horse].reduce((n,a)=>n*31+a.charCodeAt(0)|0,7)%9973,name:e.horse,look:e.mount,sex:0,age:8})
+function mannerOf(way:Way,c:Ride['c'],mount?:Ride['mount'],horse=0){
+ const e=c.entry
+ if(!e){const n=c.circuit?.mount??horse;way.seed=n;way.manner=styles[n]??plain;return}
+ const record=recordIn(e)??strangerOf(e)
+ way.seed=record.id;way.manner=styleOf(mount??mountOf(record),record.id)
+}
+// The same horse has the same body wherever it is ridden.
+onBody(({entry})=>entry?buildOf(recordIn(entry as Entry)??strangerOf(entry as Entry)):undefined)
+onHorse((way,course)=>{
+ if(course?.entry)mannerOf(way,course)
+ let known:Ride|undefined
+ way.follow=(s,_,clock)=>{
+  if(way.ride){follow(way,way.ride,s,clock);return}
+  const run=rideOf(s)
+  // At home, on the podium and in the walk round a course he has nothing on his mind and
+  // does what horses do when they stand.
+  if(!run){way.form=good;way.mood=s[4]<.05?idle(clock,way.seed??0,way.ease??0):calm;return}
+  if(known!==run.rec)mannerOf(way,(known=run.rec).c,run.rec.mount,run.rec.horse)
+  follow(way,run.rec,s,clock)
+ }
+})
