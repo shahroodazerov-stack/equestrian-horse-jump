@@ -8,7 +8,7 @@ import {neutral,type Mount} from '../content/horse'
 import {Core,coreVersion} from './ride/core'
 import {ratedVersion} from './riding-core'
 import {Sim,Controls,RideEvent,empty,hash,nearest,followLine} from './sim'
-import {Judge} from './dressage'
+import {Judge,judging} from './dressage'
 import type {Ground,Ride} from './vault'
 import {clip} from './mesh'
 import {eventKey,reduceSheet} from './judging'
@@ -24,9 +24,9 @@ export class Run{
   this.version=ride?.version??day.version??ratedVersion
   const mount=ride?ride.mount:day.mount??neutral,ground=ride?ride.ground:day.ground??{grip:1,deep:0,seed:hash(course)&0xffff}
   this.sim=this.version<coreVersion?new Sim(wasm,course,horse,start,fatigue,this.version):new Core(wasm,course,{traits:mount,ground,seed:ground?.seed,fatigue,start})
-  if(course.mode===1)this.judge=new Judge(course.id,ride?ride.choreography??1:2)
+  if(course.mode===1)this.judge=new Judge(course.id,ride?ride.choreography??1:judging)
   this.follow=(this.version<22?help===0:unpackAssists(help).eye===2)&&!this.judge
-  this.rec=ride||{id:Date.now().toString(36),c:course,horse,help,version:this.version,choreography:2,hash:hash(course),fatigue,start,steps:[],marks:[],events:[],result:{time:0,score:0,status:0},time:Date.now(),ticks:0,follow:this.follow,...(this.version<coreVersion?{}:{mount:{...mount!},ground:{...ground!}})}
+  this.rec=ride||{id:Date.now().toString(36),c:course,horse,help,version:this.version,choreography:judging,hash:hash(course),fatigue,start,steps:[],marks:[],events:[],result:{time:0,score:0,status:0},time:Date.now(),ticks:0,follow:this.follow,...(this.version<coreVersion?{}:{mount:{...mount!},ground:{...ground!}})}
   this.replaying=!!ride;this.checkpoint()
  }
  // Transient view data. Replaying from a checkpoint may visit a tick
