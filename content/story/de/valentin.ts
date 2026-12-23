@@ -103,7 +103,7 @@ export const valentin:Texts={
    'Meins war deutlich teurer. Ich sage es, bevor es die anderen tun.']}],
  notforsale:[
   {lines:[
-   'Mein Vater hat gefragt, was {horse} noch bringen würde. {Er} ist {age}.',
+   'Mein Vater hat gefragt, was {horse} bringen würde. {Er} ist {age}.',
    'Ich habe gesagt, {er} sei nicht zu verkaufen.',
    'Das hatte ich noch nie gesagt. Es war ganz angenehm.']},
   {lines:[

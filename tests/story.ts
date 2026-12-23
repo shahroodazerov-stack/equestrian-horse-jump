@@ -195,8 +195,8 @@ ok.ok(wet.length>3,JSON.stringify(wet));const water={n:5,kind:'water' as const}
 }
 { // Halvard has only come to look.
  const m=known(memory()),off={kind:'oxer' as const,n:5};round(m,{week:9,place:'rome',end:2,fell:off});brings('clapped',m,now({where:'gate',week:11,free:['halvard']}),[0])
- round(m,{week:10,place:'cascais',end:2,fell:off});const t=brings('clapped',m,now({where:'gate',week:11,free:['halvard']}),[0,1]);ok.equal(t.found.num!.count,2)
- result(m,round(m,{week:12,place:'dublin',cls:'clock',tall:120}));brings('quiet',m,now({where:'letter',week:13}))
+ round(m,{week:48,place:'cascais',end:2,fell:off});m.facts.push({k:'said',at:stamp(1,11),scene:'clapped',who:'halvard',take:0});const t=brings('clapped',m,now({season:2,where:'gate',week:3,free:['halvard']}),[1]);ok.equal(t.found.num!.count,2)
+ result(m,round(m,{season:2,week:12,place:'dublin',cls:'clock',tall:120}));brings('quiet',m,now({season:2,where:'letter',week:13}))
 }
 { // Luana sits on her suitcase, and the first score is even.
  const m=known(memory()),a=round(m,{week:20,place:'versailles'});result(m,a,{pos:4,cast:[{who:'luana',pos:0}]});round(m,{week:24,place:'rotterdam',end:2,stops:[water,water],faults:8})

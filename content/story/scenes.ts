@@ -129,7 +129,7 @@ export const scenes:Scene[]=[
  {id:'dreamyear',who:'hanneke',where:['winter'],often:'season',weight:82,
   find:(m,o)=>{
    const s=said(m,'dream')[0],v=vows(m,'hanneke').find(v=>v.what===m.dream),y=seasonOf(o.at),now=stamp(y,1);if(!m.dream||!s||!v||settled(m,v))return
-   if(m.dream==='aachen'){const left=seasonOf(v.until)-y;return {facts:[s,v],h:first(m,o),only:[left>1?0:left===1?1:2]}}
+   if(m.dream==='aachen'){const left=seasonOf(v.until)-y;return left<0?undefined:{facts:[s,v],h:first(m,o),only:[left>1?0:left===1?1:2]}}
    if(m.dream==='own'){
     const q=o.horses.map(q=>({h:q.h,ups:all(m,'raised').filter(f=>f.h===q.h)})).filter(q=>q.ups.length>1).sort((a,b)=>b.ups.length-a.ups.length)[0];if(!q)return
     const steps=q.ups.map((f,i)=>f.at-(q.ups[i-1]?.at??firstStart(m,q.h)?.at??f.at)),rest=Math.max(...steps)>9
@@ -302,7 +302,9 @@ export const scenes:Scene[]=[
   find:(m,o)=>{
    if(!o.free?.includes('halvard'))return
    const off=rounds(m,{to:o.at-1}).filter(r=>r.fell),r=off.at(-1);if(!r||o.at-r.at>9)return
-   return {facts:off.slice(-4),h:r.h,then:r,num:{count:off.length},only:off.length>1&&off.length<10?undefined:[0]}
+   // His mother clapped once, in one place.
+   const again=said(m,'clapped').length>0;if(again&&(off.length<2||off.length>9))return
+   return {facts:off.slice(-4),h:r.h,then:r,num:{count:off.length},only:[again?1:0]}
   }},
  // He reads the small shows first, and asks about them.
  {id:'quiet',who:'halvard',where:['letter'],often:'season',weight:58,
@@ -456,7 +458,7 @@ export const scenes:Scene[]=[
   }},
  {id:'habit',who:'philippa',where:['letter'],often:'season',weight:66,
   find:(m,o)=>{
-   const v=vows(m,'philippa','clear').find(v=>settled(m,v)?.k==='kept'),k=v&&settled(m,v),w=weekOf(o.at),y=seasonOf(o.at);if(!v||!k||seasonOf(k.at)>=y||w<35||w>40)return
+   const v=vows(m,'philippa','clear').find(v=>settled(m,v)?.k==='kept'),k=v&&settled(m,v),w=weekOf(o.at),y=seasonOf(o.at);if(!v||!k||seasonOf(k.at)>=y||w<36||w>41)return
    if(rounds(m,{place:'dublin',from:stamp(y,1)}).length||!calendar(y).some(s=>s.place==='dublin'&&s.week>31&&s.week<35))return
    return {facts:[v,k],h:first(m,o)}
   }},
