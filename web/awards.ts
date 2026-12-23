@@ -13,7 +13,7 @@ export const awards={
  expert:['No marks','Clear a Grand Prix with Expert aids'],
  night:['Under lights','Clear a round at night'],
  field:['Inside the time','Finish the cross-country clear and inside 9:46'],
- dressage:['Seventy','Score 70 % in a dressage test'],
+ dressage:['Seventy','Score 70% in a dressage test'],
  podium:['Championship','Finish a championship in the first three']
 } satisfies Record<string,[string,string]>
 export type Award=keyof typeof awards

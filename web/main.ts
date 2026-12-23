@@ -89,7 +89,7 @@ const detail=(c:Course)=>c.mode===1?test(c.id).length+' movements · 20 × 60 m'
 const guideCanvas='<canvas class="minimap" id="course" width="972" height="1140" aria-label="Plan of the course"></canvas>'
 const ruleset:Record<string,[string,string][]>={
  'Jumping faults':[['Rail down, or a foot in the water','4'],['First refusal','4'],['Second refusal','Out'],['Time, each 4 s over','1'],['Twice the time allowed','Out']],
- 'Dressage marks':[['Line','30 %'],['Rhythm','25 %'],['Execution','20 %'],['Balance','15 %'],['Transitions','10 %'],['Missed movement','0']],
+ 'Dressage marks':[['Line','30%'],['Rhythm','25%'],['Execution','20%'],['Balance','15%'],['Transitions','10%'],['Missed movement','0']],
  'Cross-country penalties':[['First refusal','20'],['Second refusal','40'],['Third refusal','Out'],['Time, each second over','0.4']]
 }
 const notes:Record<string,string>={
@@ -97,7 +97,7 @@ const notes:Record<string,string>={
  short:'Both rounds count. Equal faults are placed by the time of the second.',
  team:'Four riders, and the best three count.',
  dress:'The mean of three tests decides, then the last test.',
- event:'Dressage counts as 1.5 times the distance from 100 %. The best three of five count for the team. The best 25 jump again for the individual places.'
+ event:'Dressage counts as 1.5 times the distance from 100%. The best three of five count for the team. The best 25 jump again for the individual places.'
 }
 // A fold that opens below the edge of its page comes into view.
 const reveal=(e:Event)=>{const d=e.target as HTMLDetailsElement;if(d.open)d.scrollIntoView({block:'nearest',behavior:cfg.reduced?'auto':'smooth'})}

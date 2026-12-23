@@ -104,7 +104,7 @@ export function classOpen(c:Career,s:Show,k:Class):string{
  if((k.kind==='nations'||k.kind==='championship')&&!called(c,s))return 'Team riders only'
  return readyFor(y,k.need)?'':'No horse ready for '+metres(k.need)
 }
-export const metres=(cm:number)=>(cm/100).toFixed(2)+' m'
+export const metres=(cm:number)=>(cm/100).toFixed(2)+'\u00a0m'
 
 // --- Horses ----------------------------------------------------------------
 // What a horse of this age may be asked to jump.

@@ -149,7 +149,8 @@ export function careerPages(h:Host){
   let side='',act='',entries=''
   if(!here&&s.week===y.week&&!y.visit){
    const line=new Set(K.lineOf(c,s).riders),top=K.ranks(c).filter(q=>line.has(q.id))
-   entries=`<span class="tag">Entries · ${line.size} riders</span>${table(['Rider','Horse','>World ranking','>Head to head'],top.slice(0,5).map(q=>{const p=K.riderOf(y,q.id)!,d=y.duels[q.id];return row([fl(p.t)+p.n,p.h[0][0],q.place,d?d[0]+' : '+d[1]:''])}),'The best riders entered','entries')}`
+   const met=top.slice(0,5).some(q=>y.duels[q.id])
+   entries=`<span class="tag">Entries · ${line.size} riders</span>${table(['Rider','Horse','>World ranking',...met?['>Head to head']:[]],top.slice(0,5).map(q=>{const p=K.riderOf(y,q.id)!,d=y.duels[q.id];return row([fl(p.t)+p.n,p.h[0][0],q.place,...met?[d?d[0]+' : '+d[1]:'']:[]])}),'The best riders entered','entries')}`
   }
   if(here){
    const k=cs[v!.next]
