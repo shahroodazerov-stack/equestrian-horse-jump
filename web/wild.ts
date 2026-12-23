@@ -59,6 +59,8 @@ export const planters:Record<string,(s:Site)=>readonly [string,number]>={
   if(pines>.635)return deal(q(),['pine1',.62,22],['pine2',.38,17])
   if(edge<.42&&d>24)return deal(q(),['oak0',.34,16.5],['oak1',.20,17.5],['oak1+',.20,17],['oak3',.16,15.5],['beech0',.10,17])
   if(slope>.13&&q()<.55||edge<.62&&q()<.42)return deal(q(),['birch1',.6,14.5],['birch2',.4,11.5])
+  // The front row is what a rider sees. There the kinds mix, so that gold stands before green and red before gold.
+  if(d<44&&q()<.46)return deal(q(),['oak1+',.32,16.5],['birch1',.24,14.5],['maple1!',.17,14.5],['pine1',.13,20.5],['oak3',.14,15.5])
   if(beech>.53)return deal(q(),['beech0',.42,18.5],['beech1',.42,20.5],['birch1',.05,14.5],['maple1!',.05,15],['oak1+',.06,17.5])
   return deal(q(),['oak0',.25,16],['oak1',.18,17.5],['oak1+',.15,17],['oak3',.10,15.5],['maple0',.17,15],['maple1!',.07,15.5],['birch1',.08,14])
  },
@@ -68,7 +70,8 @@ export const planters:Record<string,(s:Site)=>readonly [string,number]>={
  heather:({x,v,edge,slope,crest,q})=>noise(x*.016+7,v*.016+3)*.7+noise(x*.05,v*.05)*.3+.05*clip(crest)-.10*slope+.06*edge>.50?deal(q(),['pine1',.52,16.5],['pine2',.40,13.5],['birch2',.08,9]):deal(q(),['birch1',.44,11.5],['birch2',.42,9],['pine2',.14,12])
 }
 // One kind of tree for each stretch of an avenue.
-const avenues:Record<string,readonly (readonly [string,number])[]>={autumn:[['beech0',17.5],['oak0',16.5],['maple0',15.5],['oak1',17],['beech1',19],['oak1+',16.5]]}
+// The kinds that a row of trees is made of, and the one that has taken the place of a lost tree.
+const avenues:Record<string,readonly (readonly [string,number,string,number])[]>={autumn:[['beech0',17.5,'oak1+',16],['oak0',16.5,'maple1!',14.5],['maple0',15.5,'birch1',14],['oak1',17,'oak1+',16],['beech1',19,'maple1!',15],['oak1+',16.5,'maple0',15]]}
 export function woods(r:Relief,keep:readonly Spot[],gardens:readonly {kind:Species,x:number,v:number,h:number}[],low:boolean){
  const {b,c}=r,{f,r:river,l}=riverOf(c)!,q=rand(l.seed*977),plan:Plant[]=[],d0=b.dense,[m0,m1]=d0.mix
  const free=(x:number,v:number,w:number)=>keep.every(k=>Math.hypot(k.x-x,k.v-v)>k.r+w)
@@ -109,7 +112,7 @@ export function woods(r:Relief,keep:readonly Spot[],gardens:readonly {kind:Speci
    const line=avenue?.[Math.floor(noise(i*.0043+l.seed*.7,8.6)*17)%avenue.length]
    for(const side of [-1,1]){const o=side*(off+.8*q()),x=R[i][0]+dv/n*o,v=R[i][1]-dx/n*o;if(r.near(x,v)<off-1.2||wet(x,v,3)||!free(x,v,2)||c.g.some(g=>g.k&&Math.hypot(g.p[0]-x,g.p[1]-v)<9))continue
     for(let j=plan.length-1;j>=0;j--)if(Math.hypot(plan[j].x-x,plan[j].z+v)<(plan[j].kind==='scrub'?1.5:gap*.55))plan.splice(j,1)
-    line?add(kind,x,v,line[1]*(.88+.26*q()),.12,line[0]):add(kind,x,v,size*(.88+.26*q()))}
+    if(line){const n=q()<.30?2:0;add(kind,x,v,(line[n+1] as number)*(.88+.26*q()),.12,line[n] as string)}else add(kind,x,v,size*(.88+.26*q()))}
   }
   if(!l.strand&&(c.land==='blossom'||c.land==='autumn'))for(let s=-430;s<430;s+=10.5)for(const side of [-1,1]){
    if(q()<.3)continue
