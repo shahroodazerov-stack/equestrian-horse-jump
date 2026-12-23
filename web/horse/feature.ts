@@ -4,16 +4,21 @@
 // ride and the tick, so a replay, slow motion and a seek backwards agree.
 import {mountOf,recordOf} from '../../content/horse'
 import {recordFor} from '../career'
-import {app,motion} from '../app/state'
 import type {Run} from '../run'
 import type {Ride} from '../vault'
 import {good} from './jump-form'
 import {calm,follow,onHorse} from './reactions'
 import {styleOf,styles,plain,type Style} from './style-table'
 
+// The test pictures (tools/shoot) load this file without the menus of the game. There a
+// tool says itself which ride it draws (way.ride), and the state of the app would not load.
+let game:typeof import('../app/state')|undefined
+if(document.getElementById('arena'))void import('../app/state').then(m=>{game=m})
 // Whose state this is: the ride, its slow motion behind the results, or the ghost. The
 // display draws between two ticks and has a buffer of its own for that.
 function rideOf(s:Float32Array):Run|undefined{
+ if(!game)return
+ const {app,motion}=game
  if(app.ghost?.run.s===s)return app.ghost.run
  if(app.reel?.run.s===s)return app.reel.run
  return app.run&&(app.run.s===s||motion.display===s&&app.screen!=='boot')?app.run:undefined
@@ -23,7 +28,8 @@ function rideOf(s:Float32Array):Run|undefined{
 function mannerOf(c:Ride['c'],mount?:Ride['mount'],horse=0):Readonly<Style>{
  const e=c.entry
  if(!e)return styles[c.circuit?.mount??horse]??plain
- for(const k of [app.disk.career,...app.disk.parked??[]]){
+ const disk=game?.app.disk
+ for(const k of disk?[disk.career,...disk.parked??[]]:[]){
   const y=k?.state,h=y?.horses.find(h=>h.name===e.horse&&h.look===e.mount)
   if(y&&h){const record=recordFor(y,h);return styleOf(mount??mountOf(record),record.id)}
  }
