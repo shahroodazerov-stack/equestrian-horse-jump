@@ -2,6 +2,8 @@
 // and is the picture still sound on hills. A name shows one ride as a story.
 // Every hand rides both horses: only rows of the same horse can be compared.
 // npx tsx tools/riding/physics/country.ts [course id] [hand] [bold|plain] [seed]
+// One ride a row says little about falls: country.ts many [seeds=8] counts them over
+// every course and both horses.
 import {Core,Happens,helped,module,neutral,ride,rider,row,head,type Hand,type Traits} from './lib'
 import {causeOf} from '../../../content/ride-events'
 import {xc,type Course} from '../../../content/courses'
@@ -35,7 +37,17 @@ const guide=(c:Course,o:Way)=>{
   return k
  }
 }
-if(want){
+if(want==='many'){
+ console.log(head('hand','rides','home','rider off','horse down','touched a ride','stumbles a ride','stops a ride'))
+ for(const [w,o] of Object.entries(ways)){
+  let n=0,home=0,off=0,down=0,touched=0,stumbles=0,stops=0
+  for(let i=1;i<=+(way??8);i++)for(const c of [xc,...trails.slice(0,4)])for(const traits of Object.values(horses)){
+   const r=ride(new Core(wasm,c,{traits,seed:i}),guide(c,o)),k=(t:number)=>r.events.filter(e=>e.type===t).length,fell=k(Happens.RiderFall)>0
+   n++;home+=+(r.status===1);off+=+fell;down+=+(r.status===5&&!fell);touched+=k(Happens.Rattle);stumbles+=k(Happens.Stumble);stops+=k(Happens.Refusal)
+  }
+  console.log(row(w,String(n),String(home),String(off),String(down),(touched/n).toFixed(1),stumbles/n,stops/n))
+ }
+}else if(want){
  const c=[xc,...trails].find(c=>c.id===want)!
  {
   const core=new Core(wasm,c,{traits:horses[which as 'bold']??bold,seed:+seed}),r=ride(core,guide(c,ways[way]??ways['good hand']))
