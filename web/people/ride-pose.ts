@@ -19,7 +19,7 @@ import {V,clip,group,loft,mix} from '../mesh'
 import {rider as dressed,type Limb} from '../rider'
 import type {Rider} from '../../content/wardrobe'
 import {bendJoint,reach,turnAids} from './joints'
-import {flank,ironOf,kneeOn} from './ride-fit'
+import {flank,ironOf,kneeOf} from './ride-fit'
 import {seatOf} from './ride-seat'
 const pi=Math.PI,{sin,cos}=Math,BIT=fit.bit,sx=[-1,1]
 // Fixed points of the horse, named in docs/horse-rig.md.
@@ -137,7 +137,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins}
   const lateral=V(0,0,1).transformDirection(spine),inverse=spine.clone().invert()
   const hipAxis=V(0,0,1).applyAxisAngle(V(1,0,0),roll)
   if(inside)hipAxis.set(sin(sweep)*cos(cant),-sin(cant),cos(sweep)*cos(cant)).transformDirection(spine)
-  const contact=dress?0:loadBlend*(1-.68*ready),aids=sx.map(side=>turnAids(side,bend,contact)),own=V(0,0,1)
+  const contact=dress?0:loadBlend*(1-.68*ready),aids=sx.map(side=>turnAids(side,bend,contact))
   limbs.forEach(({thigh,shin,shoe,leather:strap},j)=>{
    const side=sx[j],hip=seat.clone().addScaledVector(hipAxis,build.hip*side),h=apply(hip,inverse);h.z*=side
    // The foot stands on the iron with its ball. As the horse comes down the lower leg comes
@@ -146,13 +146,8 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins}
    const foot=V(iron[0]+.125*sit.shin+aids[j].heelForward-c*BALL[0]+n*BALL[1],iron[1]-n*BALL[0]-c*BALL[1],iron[2])
    reach(h,foot,(build.thigh+build.shin)*.992,.034)
    // Knee on the flap, calf on the horse.
-   let wide=.285,knee=V()
-   for(let i=0;i<4;i++){
-    knee=bendJoint(h,foot,build.thigh,build.shin,1,V(.21,1.365,wide),own)
-    const on=kneeOn(room,[h.x,h.y,h.z],[knee.x,knee.y,knee.z],[foot.x,foot.y,foot.z]);wide=on.z
-    // Where the calf would lift the knee off the flap, the iron swings out a little.
-    foot.z=iron[2]+.024*Math.tanh((foot.z-iron[2]+1.2*(on.z-on.saddle))/.024)
-   }
+   // Where the calf would lift it off, the iron swings out a little.
+   const {knee}=kneeOf(room,build,h,foot,4,lift=>{foot.z=iron[2]+.024*Math.tanh((foot.z-iron[2]+1.2*lift)/.024)})
    for(const p of [knee,foot])p.z*=side
    const heel=apply(foot,spine);knee.applyMatrix4(spine)
    // The toe looks out a little and the outer edge of the foot is up, as the leg slopes.

@@ -68,7 +68,7 @@ export function seatOf(r:Riding):Seat{
  const post=loaded*trot*sin(phase),slope=.24*(pitch-(dress?0:rocking))
  if(dress){
   // Long leathers, upright, the loin takes the swing.
-  const upright=-.089+.06*sway*active+slope
+  const upright=-.045+.06*sway*active+slope
   return {pelvis:-(upright+.5*rock(.2)+.4*step(.2)),chest:-(upright-.12*rock(.7)),head:0,lift:-.14*bob,ahead:.012*carriage*cos(phase-3.04),give:0,low:0,slack:0,heel:.085,base:-upright,above:0,shin:0}
  }
  const base=LEAN.stand+LEAN.trot*trot+LEAN.canter*canter+LEAN.gallop*gallop+.055*ready-slope

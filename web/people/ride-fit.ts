@@ -1,7 +1,9 @@
 // How a leg fits on a saddled horse: the shape of the horse's side with cloth and flap,
 // what the calf gives when it lies on it, and how much room each rider's leg needs.
 import type {BufferGeometry} from 'three'
-import {clip} from '../mesh'
+import type {Vector3} from 'three'
+import {V,clip} from '../mesh'
+import {bendJoint} from './joints'
 
 // ---- The side of the horse -------------------------------------------------------
 // Millimetres from the middle to the outside of horse, cloth and flap, as the knots of a
@@ -107,19 +109,31 @@ export function kneeOn(room:Room,hip:P3,knee:P3,foot:P3){
  press(knee,foot,room.shin,PRESS.shin,true)
  return {z,saddle}
 }
+// The knee between hip and ankle. Each turn of the loop brings it closer to where the
+// leg asks for it. lift says how far the calf keeps it off the saddle, and short how far
+// leg and joint are from reaching that place.
+export type Lengths={thigh:number,shin:number,hip:number}
+const forward=V(0,0,1)
+export function kneeOf(room:Room,leg:Lengths,hip:Vector3,foot:Vector3,turns=4,follow?:(lift:number)=>void){
+ let wide=.285,knee=V(),lift=0
+ for(let i=0;i<turns;i++){
+  knee=bendJoint(hip,foot,leg.thigh,leg.shin,1,V(.21,1.365,wide),forward)
+  const on=kneeOn(room,[hip.x,hip.y,hip.z],[knee.x,knee.y,knee.z],[foot.x,foot.y,foot.z])
+  wide=on.z;lift=on.z-on.saddle;follow?.(lift)
+ }
+ return {knee,lift,short:wide-knee.z}
+}
 // The iron hangs where the leather leaves the horse's side. The ankle must be so far out
 // that knee and calf can both touch: with a wide horse the lower leg points outwards a
 // little. Height as before: the leather is as long as the leg asks for in this seat.
 const share=[.80,.945,.79]
-export function ironOf(room:Room,leg:{thigh:number,shin:number,hip:number},mode:number,x:number,seat:readonly [number,number]):[number,number,number]{
+export function ironOf(room:Room,leg:Lengths,mode:number,x:number,seat:readonly [number,number]):[number,number,number]{
  const whole=leg.thigh+leg.shin
- let z=.36,y=1.15
- for(let i=0;i<40;i++){
+ let z=.35,y=1.15
+ for(;z<.44;z+=.002){
   y=seat[1]+.008-Math.sqrt((whole*share[mode])**2-(x-seat[0])**2-(z-leg.hip)**2)
-  // The knee with the hip on the leather, as it lies seen from the side.
-  const k=kneeOn(room,[seat[0],seat[1]+.01,leg.hip],[.24,mode===1?1.42:1.51,.28],[x,y,z])
-  if(k.z-k.saddle<.008||z>.43)break
-  z+=.002
+  const {lift,short}=kneeOf(room,leg,V(seat[0],seat[1]+.01,leg.hip),V(x,y,z),6)
+  if(lift<.010&&short<.006)break
  }
  return [x,y,z]
 }
