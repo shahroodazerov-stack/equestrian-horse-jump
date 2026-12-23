@@ -70,7 +70,7 @@ export function country(m:Mood,s:Float32Array,free:number,{c,landed=9}:Ground){
   const pump=Math.cos(phase+.55),fold=Math.cos(phase+.35)
   m.neck+=run*(-.185+.068*pump);m.head+=run*(.33-.085*Math.cos(phase+.1));m.chest+=run*.014*pump
   m.tuck+=run*(.012+.090*fold);m.arch+=run*(.008+.016*fold);m.up-=.035*run
-  m.flag+=.38*run;m.ears[0]-=.22*run;m.ears[1]-=.22*run;m.nostril+=.40*run
+  m.flag+=.22*run;m.ears[0]-=.22*run;m.ears[1]-=.22*run;m.nostril+=.40*run
  }
  if(up){
   const w=going*up
