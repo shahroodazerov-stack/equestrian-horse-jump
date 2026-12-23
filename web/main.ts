@@ -1017,7 +1017,8 @@ function fieldReport(ride:Ride){
  return header+table(['Sector','Split','m/min','Load','Faults','Line'],lines,'Cross-country sector splits')
 }
 function results(){
- page('results')
+ // After a career round Esc leads back to the show, not out of the career.
+ page('results',course.entry?'career':'home')
  const r=lastResult,d=course.mode===1,res=r.result,q=round,out=outcome,lesson=lessonAt,own=course.entry?career.after():undefined
  const sheet=reduceSheet(r.events,r.marks,d)
  const miss=sheet.events.find(e=>[6,7,8,14,15].includes(e.type))
