@@ -37,8 +37,8 @@ export type Form={
 export const good:Readonly<Form>=Object.freeze({deep:0,long:0,tired:0,over:0})
 // Which number comes from where:
 //  deep   Jumped or TakeOff .jump.off below 0, all of it at 0.70 m too close; at least
-//         .5 after the event Chip
-//  long   .jump.off above 0, all of it at 0.80 m too far; at least .5 after LongSpot
+//         .5 after the event Chip if that was 0.30 m or more
+//  long   .jump.off above 0, all of it at 0.80 m too far; at least .5 after such a LongSpot
 //  tired  state St.Tank from .45 down to .10, and .jump.impulsion below .35
 //  over   .jump.up against the speed that this fence needs, all of it at 1 m/s more.
 //         A horse that has just touched a rail (Rattle, Rail) adds .4 for one fence
@@ -55,22 +55,23 @@ export function formOf(jump:Partial<Jump>|undefined,tank=1,height=1,shy=false):F
 // The same for any moment of a ride or a replay, from what has happened up to it.
 // Take-off 3, rail touched 5, rail down 6, a short stride put in 22, one left out 23.
 // Rides before 22 tell nothing of this and get a good jump.
-type Told={type:number,tick:number,index?:number,jump?:Partial<Jump>}
+type Told={type:number,tick:number,index?:number,value?:number,jump?:Partial<Jump>}
 export function formAt(events:readonly Told[],tick:number,height:(gate:number)=>number,tank=1):Form{
  let i=events.length-1
  while(i>=0&&(events[i].tick>tick||events[i].type!==3))i--
  if(i<0||!events[i].jump)return good
- const e=events[i];let shy=false,short=false,left=false
+ const e=events[i];let shy=false,short=0,left=0
  for(let k=i-1;k>=0&&events[k].type!==3;k--)shy||=events[k].type===5||events[k].type===6
  // The core tells of a short stride or of one left out in the tick of the take-off, right
  // after it. The one of the fence before is none of this jump's business.
  for(let k=Math.max(0,i-4);k<events.length&&k<i+5;k++){
-  const {type,tick:at,index}=events[k]
+  const {type,tick:at,index,value}=events[k]
   if(at>tick||Math.abs(at-e.tick)>40||index!==e.index)continue
-  short||=type===22;left||=type===23
+  // A horse that fits one in and still comes right shows nothing: its value is metres.
+  if(type===22)short=.5*clip((value??1)/.30);if(type===23)left=.5*clip((value??1)/.30)
  }
  const f=formOf(e.jump,tank,height(e.index??0),shy)
- return {...f,deep:Math.max(f.deep,short?.5:0),long:Math.max(f.long,left?.5:0)}
+ return {...f,deep:Math.max(f.deep,short),long:Math.max(f.long,left)}
 }
 
 // ---- Which horse ---------------------------------------------------------------
