@@ -2,6 +2,7 @@
 /* The big screens beside the ring are set in Barlow Condensed. */
 @import '@fontsource/barlow-condensed/latin-600.css';
 @import '@fontsource/barlow-condensed/latin-700.css';
+@import './interface/materials.css';
 :root{color-scheme:dark;--ink:#0b100d;--white:#fbfaf5;--soft:#d3d8d0;--dim:#a3aca3;--red:#d2342a;--gold:#f0c355;--line:#ffffff24;--plate:#0b100de8;--edge:clamp(20px,4.6vw,104px);--in:1rem;--rail:linear-gradient(90deg,var(--white) calc(100% - .7rem),var(--red) 0);font:450 calc(clamp(14px,min(1.04vw,1.85vh),21px)*var(--text,1))/1.45 'Archivo Variable',Arial,sans-serif;color:var(--white);font-variant-numeric:tabular-nums}
 *{box-sizing:border-box}
 body{overflow:hidden;overscroll-behavior:none;user-select:none}
