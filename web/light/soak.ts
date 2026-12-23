@@ -120,6 +120,8 @@ function surface(k:Row,source:string,ground:boolean,kind:Kind,low:boolean,rooms:
   float lie=broad*${n(low?1-fray:.80-fray)}${low?'':'+soakNoise(p*2.9+23.)*.20'}+(1.-hollow)*${n(fray)},rise=level>.42?smoothstep(.42,1.,level)*${n(k.hold)}-lie+.02-(1.-soakUp.y)*6.:-1.;
   soakPool=smoothstep(0.,.022+px*.4,rise);
   soakDamp=max(soakDamp,smoothstep(-.12,0.,rise));
+  ${kind==='turf'?`// Grass stands through its puddles: between the blades there is only half a mirror.
+  soakPool*=mix(smoothstep(.30,.62,soakNoise(p*vec2(41.,33.))),.52,smoothstep(.006,.03,px));`:''}
   soakFilm=${n(k.film)}*smoothstep(.30,.95,level)*mix(.30,1.,max(hollow*hollow,smoothstep(-.20,-.01,rise)))*soakDamp;
   `:`
   vec3 r=${rest};float late=${n(k.under)}*(1.-smoothstep(-.75,.30,soakUp.y));

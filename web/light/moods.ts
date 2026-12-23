@@ -18,9 +18,9 @@ export type Mood={
 const row=(fill:number,curve:number,black:number,calm:number,cool:number,leaf:number,contrast:number,colour:number,open:number,balance:Mood['balance']):Mood=>({fill,punch:[curve,black],calm,cool,leaf,contrast,colour,open,balance})
 export const moods={
  //          fill curve black calm cool leaf contrast colour open  white
- midday: row(.80, .70, .030, .30, .08, .28, 1.05,   1.04,  1.2,  [1.045,1,.945]),
+ midday: row(.80, .75, .035, .30, .08, .28, 1.10,   1.08,  1.22, [1.045,1,.945]),
  late:   row(.25, .60, .030, .10, .04, .10, 1,      1.02,  1.05, [1.045,1,.945]),
- country:row(.50, .45, .015, .15, .05, .15, 1.06,   1.05,  1.12, [1.045,1,.945]),
+ country:row(.62, .45, .015, .15, .05, .15, 1.06,   1.05,  1.12, [1.045,1,.945]),
  grey:   row(.32, .60, .028, .10, .03, .20, 1.10,   1.10,  1.12, [1.02,1,.98])
 }
 export type MoodName=keyof typeof moods
