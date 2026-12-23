@@ -223,6 +223,9 @@ ok.ok(wet.length>3,JSON.stringify(wet));const water={n:5,kind:'water' as const}
  for(const yes of [0,1]){const n:Memory=structuredClone(w);n.facts.push(remember(n,q,yes).said,{k:'trade',at:stamp(1,27),what:'sold',h:1,price:30000,to:'valentin'});brings('ditch',n,now({where:'letter',week:36,h:2,horses:[{h:2,fresh:90,ready:120}]}),yes?[0,1]:[2,3]);const v=warmth(n,'valentin',stamp(1,36)).n;ok.ok(yes?v<0:v>0,'He does not forget what he was not told: '+v)}
  ok.ok(warmth(w,'tomek',stamp(1,30)).n>warmth({...w,facts:[...w.facts,{k:'trade',at:stamp(1,27),what:'sold',h:1}]},'tomek',stamp(1,30)).n)
 }
+{ // What is in the bank, and what is in the box.
+ const m=memory();m.facts.push({k:'said',at:stamp(1,5),scene:'note',who:'philippa',answer:0});result(m,round(m,{week:8,place:'london'}));brings('bank',m,now({where:'plan',week:12,cash:1840}),[0,1]);ok.ok(!candidates(m,now({where:'plan',week:12,cash:9000})).some(t=>t.scene==='bank'))
+}
 { // Dublin, promised and kept, or not.
  for(const good of [true,false]){
   const m=memory();m.horses[1].owner='philippa';m.facts.push({k:'vow',at:stamp(1,10),id:1,to:'philippa',what:'clear',until:stamp(1,34),h:1,place:'dublin'});m.next=2

@@ -284,6 +284,12 @@ export const scenes:Scene[]=[
    return {facts:[d],h:q.h,money:Math.round(-o.cash!/100)*100,until:o.at+14,only:o.where==='plan'?undefined:[0]}
   },
   effects:(m,o,f)=>[[{k:'cash',n:1800},{k:'vow',to:'philippa',what:'even',until:f.until!}],[]]},
+ // The horse in the box is worth twenty times what is in the bank.
+ {id:'bank',who:'philippa',where:['plan','evening'],often:'season',weight:58,after:'note',
+  find:(m,o)=>{
+   const q=[...o.horses].filter(q=>q.worth&&yours(m,q.h)).sort((a,b)=>b.worth!-a.worth!)[0],r=q&&results(m,{h:q.h}).at(-1);if(!q||!r||(o.cash??0)<500||q.worth!<30000||q.worth!<o.cash!*12)return
+   return {facts:[r],h:q.h,num:{cash:Math.round(o.cash!/100)*100,worth:good(q.worth!)}}
+  }},
  {id:'september',who:'philippa',where:['letter','arrive'],often:'season',weight:90,
   find:(m,o)=>{
    const v=vows(m,'philippa','clear').find(v=>v.until<o.at-1&&o.at-v.until<9&&settled(m,v)?.k!=='kept');return v&&{facts:[v],h:v.h,then:v,place:v.place}

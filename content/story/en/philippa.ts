@@ -84,5 +84,14 @@ export const philippa:Texts={
    'I stayed until the last class. One gets into the habit.']},
   {lines:[
    'Dublin was very good this year. I understood nearly all of it.',
-   'There was nobody there to tell.']}]
+   'There was nobody there to tell.']}],
+ bank:[
+  {lines:[
+   '{Cash} in the bank, and {worth} in the box.',
+   see('{Horse} is scratching {himself} on the door.'),
+   'We had seven of those. The bank never understood it either.']},
+  {lines:[
+   'If you sold {horse}, you would never have to put off a bill again.',
+   see('She looks at {him} for a while.'),
+   'I can see that it isn’t a solution.']}]
 }

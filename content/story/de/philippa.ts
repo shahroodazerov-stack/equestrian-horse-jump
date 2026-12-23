@@ -84,5 +84,14 @@ export const philippa:Texts={
    'Ich bin bis zur letzten Prüfung geblieben. Man gewöhnt sich das an.']},
   {lines:[
    'Dublin war sehr gut in diesem Jahr. Ich habe fast alles verstanden.',
-   'Es war nur niemand da, dem ich es sagen konnte.']}]
+   'Es war nur niemand da, dem ich es sagen konnte.']}],
+ bank:[
+  {lines:[
+   '{Cash} auf der Bank und {worth} in der Box.',
+   see('{Horse} schubbert sich an der Tür.'),
+   'Wir hatten sieben davon. Die Bank hat es auch nie verstanden.']},
+  {lines:[
+   'Wenn du {horse} verkaufst, musst du nie wieder eine Rechnung liegen lassen.',
+   see('Sie schaut {ihn} eine Weile an.'),
+   'Ich sehe schon, dass das keine Lösung ist.']}]
 }
