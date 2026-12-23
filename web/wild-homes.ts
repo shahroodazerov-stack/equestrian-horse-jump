@@ -11,7 +11,7 @@ import {noise,type Relief} from './wild-relief'
 import {noiseShader} from './wild-ground'
 import {Kit,L,housesOf,houseMaterial,raise,sails,type C,type Stand} from './wild-houses'
 import type {Species} from './groves'
-import {park,clearings} from './nature/park'
+import {park,clearings,parish} from './nature/park'
 
 type Spot={x:number,v:number,r:number}
 export type Field={x:number,v:number,c:number,s:number,w:number,l:number}
@@ -76,7 +76,11 @@ export function settle(root:T.Object3D,r:Relief,sun:T.Vector3,low:boolean){
  park(root,r,keep,solid,trees,low)
  if(b.village==='ranch'){loose(seek(38,85,-h*.7,h*.7),3,36,i=>[0,2,1][i]);for(let i=0;i<3;i++)loose(seek(100,320,-300,300,.2),3,40,V3);garden('cypress',17,.6)}
  if(b.village==='hamlet'){
-  const at=seek(70,140,-h*.6,h*.6);if(at){house(at[0]+30,at[1]+34,9,22,12,.2,{k:9,c:'#b9ab8c'});house(at[0]+30-14.5*Math.sin(.2),at[1]+34-14.5*Math.cos(.2)*-1,7,7,31,.2,{k:9,r:2,c:'#b9ab8c'})}
+  const at=seek(70,140,-h*.6,h*.6);if(at){
+   // The church has the best place near the lane: dry ground, room for its yard, and close enough to the ride to be looked up at.
+   let best=1e9,x=0,v=0;for(let i=0;i<72;i++){const a=i*.262,l=34+12*(i%3),u=at[0]+l*Math.cos(a),w=at[1]+l*Math.sin(a),n=r.near(u,w),[s,t]=f.local(u,w);if(n<30||Math.abs(t-river.centre(s))<river.wide(s)+24||keep.some(k=>Math.hypot(k.x-u,k.v-w)<k.r+14))continue;const y=[0,1,2,3].map(j=>r.height(u+13*Math.cos(j*1.57),w+13*Math.sin(j*1.57))),e=n*.6+(Math.max(...y)-Math.min(...y))*7+l*.2;if(e<best){best=e;x=u;v=w}}
+   if(best<1e9){parish(root,r,x,v,low);keep.push({x,v,r:21});solid.push({x,z:-v,w:15,h:16})}
+  }
   lane(at,12,17,11.5,i=>(i*7+(i>>2))%3);loose(seek(38,80,-h,h),3,26,i=>i);loose(seek(120,330,-280,280),4,34,V3);garden('olive',11,.8)
  }
  if(b.village==='minka'){loose(seek(36,80,-h*.7,h*.7),4,31,i=>i%2);for(let i=0;i<3;i++)loose(seek(100,300,-280,280,.16),5,36,V3);garden('olive',8,.9)}

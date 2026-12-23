@@ -160,6 +160,42 @@ void yew
 
 // Where each stands: metres along the track, metres to the right of it (left is
 // negative), turned from the ride, and how much room the woods leave it.
+// A window with a pointed head in a wall that looks towards 'turn'.
+function lancet(k:Kit,x:number,y:number,z:number,turn:number,a:number,h:number,bars:number,low:boolean,glass:C=[.020,.024,.030]){
+ const o=new Kit(),n=low?3:7,head=(w:number,e:number)=>{const p:[number,number][]=[[-w/2,-h/2-e],[w/2,-h/2-e],[w/2,h/2-w*.5]];for(let i=1;i<=2*n;i++){const u=i/n-1,b=(1-abs(u))*PI/2.6;p.push([-Math.sign(u||1)*(u===0?0:w/2-(w*.9)*(1-cos(b))*1.02)*(abs(u)<1e-6?0:1),h/2-w*.5+w*.98*sin(b)*(u===0?1.02:1)])}return p}
+ board(o,head(a+.44,.14),.16,L.stucco,lime);board(o,head(a,0),.26,L.plain,glass);for(let i=1;i<bars;i++)o.box(-a/2+a*i/bars,-.06,.14,.11,h*.92,.10,L.stucco,lime);if(bars>1)o.box(0,h*.16,.14,a*.96,.10,.10,L.stucco,lime);o.box(0,-h/2-.12,.14,a+.6,.16,.30,L.stucco,lime)
+ const c=cos(turn),e=sin(turn);for(let i=0;i<o.p.length;i+=3){k.p.push(x+o.p[i]*c+o.p[i+2]*e,y+o.p[i+1],z-o.p[i]*e+o.p[i+2]*c);k.n.push(o.n[i]*c+o.n[i+2]*e,o.n[i+1],-o.n[i]*e+o.n[i+2]*c)}k.m.push(...o.m);k.c.push(...o.c)
+}
+// The parish church: a tower of pale stone with louvres, a clock and a gilded cock, a long nave under stone slates.
+const parishBuild:Build=({k,low})=>{
+ const s:C=[.45,.385,.265],lead:C=[.17,.175,.18],slate:C=[.225,.200,.155],w=6.6,h=19.5,z=13.2,ends={l:L.rubble,t:s}
+ // Nave, aisles, chancel and porch.
+ for(const [x,y0,y1,b,d,e] of [[0,-3,8.4,8.2,20,0],[-6,-3,4.3,4.2,18.6,0],[6,-3,4.3,4.2,18.6,0],[0,-3,6.0,6.8,10,-14.6]] as const)k.box(x,(y0+y1)/2,e,b,y1-y0,d,L.rubble,s)
+ roof(k,{w:8.2,d:20,y:8.4,pitch:42,eave:.35,gable:.20,thick:.22,l:L.shingle,t:slate,edge:[.20,.17,.12],ends});roof(k,{w:6.8,d:10,y:6.0,pitch:46,eave:.35,gable:.20,thick:.22,l:L.shingle,t:slate,edge:[.20,.17,.12],dz:-14.6,ends});roof(k,{w:3.4,d:3.6,y:3.1,pitch:46,eave:.30,gable:.25,thick:.18,l:L.shingle,t:slate,edge:[.20,.17,.12],turned:true,dx:9.4,dz:3.4,ends});k.box(9.4,.6,3.4,3.6,5.0,3.4,L.rubble,s)
+ lancet(k,11.22,1.5,3.4,PI/2,1.5,2.7,1,low,[.05,.032,.02])
+ for(const a of [-1,1]){k.face(...(a>0?[[8.35,4.2,9.4],[8.35,4.2,-9.4],[4.0,6.2,-9.4],[4.0,6.2,9.4]]:[[-8.35,4.2,-9.4],[-8.35,4.2,9.4],[-4.0,6.2,9.4],[-4.0,6.2,-9.4]]) as [P,P,P,P],L.shingle,slate);for(const e of [-9.3,9.3])k.tri(...((a*e>0?[[a*4.0,4.2,e],[a*8.1,4.2,e],[a*4.0,6.1,e]]:[[a*8.1,4.2,e],[a*4.0,4.2,e],[a*4.0,6.1,e]]) as [P,P,P]),L.rubble,s,[0,0],[4,0],[0,2])
+  for(let i=0;i<4;i++){const e=-7+i*4.6;if(!(a>0&&i>1&&i<3))lancet(k,a*8.12,2.1,e,a*PI/2,1.5,2.6,2,low);lancet(k,a*4.12,7.35,e,a*PI/2,1.1,1.35,1,low);k.box(a*8.45,1.0,e+2.3,.9,5.0,.62,L.stucco,s);k.box(a*8.30,3.7,e+2.3,.55,.9,.58,L.stucco,s,0,1.1)}
+  for(const e of [-11.5,-16.4])lancet(k,a*3.42,3.4,e,a*PI/2,1.0,2.9,1,low);k.box(a*4.3,8.62,0,.3,.40,20.3,L.stucco,lime);for(let i=0;i<(low?0:14);i++)k.box(a*4.3,9.0,-9.6+i*1.48,.30,.45,.78,L.stucco,s)}
+ lancet(k,0,3.7,-19.62,PI,3.0,4.6,3,low)
+ // The tower stands at the west end, its corners stepped.
+ k.box(0,h/2-2,z,w,h+4,w,L.rubble,s);k.box(0,.3,z,w+.7,1.2,w+.7,L.stucco,s,0,.95);for(const y of [5.6,11.0,h-.15])k.box(0,y,z,w+.42,.24,w+.42,L.stucco,lime);for(const a of [-1,1])for(const b of [-1,1]){for(const [e,t] of [[.72,5.4],[.48,10.7],[.26,16.4]] as const){k.box(a*(w/2-.42),t/2-1,z+b*(w/2+e/2),.95,t+2,e,L.stucco,s,0,1.04);k.box(a*(w/2+e/2),t/2-1,z+b*(w/2-.42),e,t+2,.95,L.stucco,s,0,1.04)}
+  k.box(a*w/2,h+.95,z+b*w/2,.72,2.3,.72,L.stucco,s,0,1.05);turned(k,a*w/2,z+b*w/2,[[.44,h+2.05],[.34,h+2.2],[.03,h+3.7]],low?4:8,L.stucco,lime)}
+ for(let j=0;j<4;j++){const a=j*PI/2,X=sin(a),Z=cos(a),p=(u:number,o:number)=>[X*(w/2+o)+Z*u,z+Z*(w/2+o)-X*u] as const;k.box(...((q)=>[q[0],h+.42,q[1]] as const)(p(0,-.12)),w,.80,.32,L.stucco,s,a);for(let i=-2;i<3;i++){const q=p(i*1.12,-.12);k.box(q[0],h+1.12,q[1],.64,.70,.34,L.stucco,s,a,1.04)}
+  // Bells behind louvres, two windows a side.
+  for(const u of [-1.12,1.12]){const q=p(u,.02);lancet(k,q[0],14.4,q[1],a,1.25,4.0,1,low,[.035,.030,.024]);if(!low)for(let i=0;i<8;i++){const e=p(u,.18);k.box(e[0],12.75+i*.40,e[1],1.1,.07,.16,L.boards,[.22,.18,.13],a)}}
+  if(j!==2){const n=low?10:26,q=p(0,.13);for(const [r,o,t] of [[1.18,.0,gold],[1.06,.04,[.014,.018,.035]]] as const)for(let i=0;i<n;i++){const e=i/n*tau,f=(i+1)/n*tau,g=(b:number):P=>[q[0]+Z*r*cos(b)+X*o,9.3+r*sin(b),q[1]-X*r*cos(b)+Z*o];k.tri(g(0).map((_,m)=>[q[0]+X*o,9.3,q[1]+Z*o][m]) as P,g(e),g(f),L.plain,t)}
+   for(const [b,l] of [[.9,.84],[2.5,.56]] as const)k.beam([q[0]+X*.09,9.3,q[1]+Z*.09],[q[0]+Z*l*cos(b)+X*.09,9.3+l*sin(b),q[1]-X*l*cos(b)+Z*.09],.09,L.plain,gold);if(!low)for(let i=0;i<12;i++){const e=i/12*tau;k.beam([q[0]+Z*.84*cos(e)+X*.08,9.3+.84*sin(e),q[1]-X*.84*cos(e)+Z*.08],[q[0]+Z*.99*cos(e)+X*.08,9.3+.99*sin(e),q[1]-X*.99*cos(e)+Z*.08],.06,L.plain,gold)}}}
+ lancet(k,0,1.75,z+w/2+.06,0,2.0,3.6,1,low,[.075,.045,.026])
+ // A short spike of lead with the cock on it.
+ turned(k,0,z,[[2.6,h+.1],[2.3,h+.7],[.05,h+5.6]],low?6:8,L.stucco,lead,.9);k.beam([0,h+5.4,z],[0,h+7.6,z],.08,L.plain,iron);board_(k,z,h+7.35)
+}
+const board_=(k:Kit,z:number,y:number)=>{const o=new Kit();board(o,[[-.62,.10],[-.20,-.16],[.22,-.14],[.42,.12],[.66,.06],[.54,.30],[.34,.42],[.22,.18],[-.12,.14],[-.42,.52]],.05,L.plain,gold);for(let i=0;i<o.p.length;i+=3){k.p.push(o.p[i],y+o.p[i+1],z+o.p[i+2])}k.n.push(...o.n);k.m.push(...o.m);k.c.push(...o.c)}
+export function parish(root:T.Object3D,r:Relief,x:number,v:number,low:boolean){
+ let b=r.c.route[0],e=1e9;for(const p of r.c.route){const d=hypot(p[0]-x,p[1]-v);if(d<e){e=d;b=p}}
+ const face=Math.atan2(b[0]-x,-(b[1]-v))+.55,cs=cos(face),sn=sin(face),k=new Kit();k.far=low;parishBuild({k,low,q:rand(5),at:()=>0});const y0=min(...[[0,0],[0,14],[0,-16],[7,0],[-7,0]].map(([a,b])=>r.height(x+a*cs+b*sn,-(-v-a*sn+b*cs))))+.25
+ for(let i=0;i<k.p.length;i+=3){const a=k.p[i],b=k.p[i+2],e=k.n[i],f=k.n[i+2];k.p[i]=x+a*cs+b*sn;k.p[i+1]+=y0;k.p[i+2]=-v-a*sn+b*cs;k.n[i]=e*cs+f*sn;k.n[i+2]=-e*sn+f*cs}
+ const g=k.geometry(),o=new T.Mesh(g,houseMaterial(.25));o.name='Park · Parish church';o.castShadow=o.receiveShadow=true;g.computeBoundingSphere();o.userData.far=low?700:1100;root.add(o)
+}
 export type Mark={name:string,at:number,side:number,turn?:number,room:number,build:Build,gate?:number,tree?:number,far?:number,tall:number,look?:boolean}
 export const marks:Record<string,readonly Mark[]>={autumn:[
  {name:'Seat round the great oak',at:58,side:14.5,room:6,build:seat,tree:23,tall:2},
