@@ -1,0 +1,91 @@
+// One round by a scripted rider, written down the way a trainer would.
+import {readFileSync} from 'node:fs'
+import {fileURLToPath} from 'node:url'
+import {Core,type Ground} from '../../web/ride/core'
+import {Ev,St,causeOf,packAssists,type Assists,type Cause,type Jump} from '../../web/ride/events'
+import {plainHorse,traitNames,type Traits} from '../../web/ride/traits'
+import {coursesAt,stops,tracks} from '../../content/circuit'
+import {raised} from '../../content/classes'
+import type {Course,Gate} from '../../content/courses'
+import {Rider,type Skill} from './players'
+
+const root=fileURLToPath(new URL('../../',import.meta.url))
+export const wasmPath=()=>process.env.RIDE22??root+'public/ride22.wasm'
+let compiled:WebAssembly.Module|undefined
+export const wasm=()=>compiled??=new WebAssembly.Module(readFileSync(wasmPath()))
+
+export type Fence={
+ i:number,g:Gate,tries:number
+ jump?:Jump                 // from the last take-off
+ aim:number                 // what the marks said four strides out: metres too close or too far
+ look:number                // how hard he looked at it
+ heat:number,tank:number,trust:number,seat:number
+ rail:boolean,rub:boolean,wet:boolean,stop:Cause|''
+ more:string                // stumble, lost stirrup, buck and so on
+}
+export type Round={
+ course:Course,faults:number,time:number,limit:number,status:number
+ rails:number,stops:number,runouts:number,falls:number,clock:number,efforts:number
+ fences:Fence[]
+}
+export type Horse=Partial<Traits>
+export type Ask={traits?:Horse,start?:number,seed?:number,fatigue?:number,tune?:Record<string,number>,ground?:Ground,fast?:number,help?:Assists,act?:(s:Float32Array,m:number[],sim:Core)=>void,slip?:Rider['slip']}
+export const clear=(r:Round)=>r.status===1&&!r.faults
+export function round(c:Course,skill:Skill,a:Ask={}):Round{
+ const sim=new Core(wasm(),c,{traits:{...plainHorse,...a.traits},fatigue:a.fatigue??0,start:a.start??3,ground:a.ground??{grip:1,deep:0},seed:a.seed??1})
+ if(a.tune)sim.tune(a.tune)
+ const s=sim.state,who=new Rider(c,a.help?{...skill,help:a.help}:skill,a.seed??1,a.fast);who.slip=a.slip
+ const fences:Fence[]=c.g.map((g,i)=>({i,g,tries:0,aim:0,look:0,heat:0,tank:1,trust:0,seat:1,rail:false,rub:false,wet:false,stop:'',more:''}))
+ const out:Round={course:c,faults:0,time:0,limit:c.limit,status:0,rails:0,stops:0,runouts:0,falls:0,clock:0,efforts:0,fences:[]}
+ const note=(i:number,t:string)=>{const f=fences[i>=0?i:Math.max(0,s[24]-1)];if(f&&!f.more.includes(t))f.more+=(f.more?', ':'')+t}
+ while(!s[29]&&s[0]<120*c.limit*2.4){
+  const m=who.ride(s),i=s[24],f=fences[i]
+  a.act?.(s,m,sim)
+  if(f){
+   if(s[St.Left]>=3.5&&s[20]===i)f.aim=s[St.Miss]
+   if(s[St.LookAt]===i)f.look=Math.max(f.look,s[St.LookHow])
+  }
+  sim.step(m,e=>{
+   const g=fences[e.index]
+   switch(e.type){
+    case Ev.TakeOff:g.tries++;g.jump=e.jump;g.heat=s[St.Heat];g.tank=s[St.Tank];g.trust=s[St.Trust];g.seat=s[St.Seat];break
+    case Ev.Jumped:g.jump=e.jump??g.jump;break
+    case Ev.Rub:g.rub=true;break
+    case Ev.Rail:g.rail=true;out.rails++;break
+    case Ev.Water:g.wet=true;out.rails++;break
+    case Ev.Refusal:out.stops++;if(e.side)out.runouts++;if(g)g.stop=causeOf(e);break
+    case Ev.TimeFaults:out.clock+=e.value;break
+    case Ev.HorseFall:out.falls++;note(e.index,'horse falls');break
+    case Ev.RiderFall:out.falls++;note(-1,'rider falls');break
+    case Ev.Stumble:note(-1,'stumble '+e.value.toFixed(1));break
+    case Ev.StirrupLost:note(-1,'stirrup lost');break
+    case Ev.Unseated:note(-1,'thrown about '+e.value.toFixed(1));break
+    case Ev.Slip:note(-1,'slip '+e.value.toFixed(1));break
+    case Ev.Buck:note(-1,'buck');break
+    case Ev.Spook:note(-1,'spook');break
+   }
+  })
+ }
+ return {...out,faults:s[27],time:s[26],status:s[29],efforts:s[30],fences:fences.filter((f,i)=>i&&i<c.g.length-1)}
+}
+
+// A horse that is entitled to the class: strong enough for the height, plain
+// in everything else. Nobody brings a 1.20 m horse to a five-star Grand Prix.
+export const entitled=(tall:number):Traits=>{
+ const p=Math.round(50+Math.max(0,tall-110)*.6),q=Math.round(50+Math.max(0,tall-110)*.36)
+ return {power:p,scope:p,care:q,courage:q,temper:50,stamina:q,stride:50,trust:q}
+}
+export const topHorse:Traits={power:92,scope:88,care:80,courage:74,temper:55,stamina:80,stride:55,trust:80}
+
+// Grands Prix and classics of all venues, the courses that a career rides at
+// these heights, both ways round. The first n of them, spread over the world.
+export type Entry={course:Course,seed:number}
+export function rounds(tall:number,n=264):Entry[]{
+ const plans:Course[]=[];for(const k of [0,2])stops.forEach((_,i)=>plans.push(coursesAt(i)[k]))
+ plans.push(tracks[0],tracks[1])
+ const all:Entry[]=[]
+ for(let seed=1;all.length<n;seed++)for(const p of plans)if(all.length<n)all.push({course:raised(p,tall,seed%2===0),seed})
+ return all
+}
+export const short=(t:Traits)=>traitNames.map(k=>k[0]+t[k]).join(' ')
+export {packAssists}
