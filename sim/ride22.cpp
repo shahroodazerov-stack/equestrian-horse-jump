@@ -61,6 +61,7 @@ struct Arc{
  float foldF,foldH,timeF,timeH,receive;// legs, and height of the body when the first forefoot lands
 };
 struct Traits{float power,scope,care,courage,temper,stamina,stride,trust;};
+struct Bump{float height,pitch,roll,at,span;};
 struct World{
  State s;Traits t;Arc a;Report report[2];
  float anchor[4][2],hash,seed,grip,deep;
@@ -78,7 +79,7 @@ struct World{
  float full,size,quick;              // length of a whole stride at this canter, and what part of it this one is
  float endTick,release,wait,stopRate;
  float calm,fright,spareCare,search,slide,rush,steerWas,turned; // see where they are used
- float bumpAt,bumpFor,bump[3];                  // a dip of the body: height, pitch, roll
+ Bump bumps[3];                // dips of the body that are under way
  float shyAt,shySide,shyHow,buckAt,duck,duckAt,slipSide,slipHow;
  int active,hit,crossed,planes,signal,backing,combo,slot,jumped,sinceLanding,strides;
  int refTarget,chosen,waiting,looked,ducked,landLead,slipFoot,emptied;
@@ -291,7 +292,8 @@ bool helps(int bit){return (input.assist/3)>>bit&1;} // 0 take-off, 1 balance, 2
 // ---- The rider -----------------------------------------------------------
 float sign(float x){return x<0?-1:1;}
 void bump(float height,float pitch,float roll,float seconds){
- w.bump[0]=height;w.bump[1]=pitch;w.bump[2]=roll;w.bumpAt=0;w.bumpFor=seconds;
+ // A slip can come before the stumble ahead of it is over. Both go on to their end.
+ for(Bump&b:w.bumps)if(b.span<=0){b={height,pitch,roll,0,seconds};return;}
 }
 void fall(int cause,float side){
  if(s.down>0)return;
@@ -1186,11 +1188,12 @@ ABI int sim_step(){
  }
  w.moving[0]=(s.height-wasHeight)/dt;w.moving[1]=(s.pitch-wasPitch)/dt;w.plain[0]=s.height;w.plain[1]=s.pitch;
  s.roll=-.123f*s.steer*clamp(s.speed/6);
- if(w.bumpFor>0){
-  w.bumpAt+=dt;const float x=w.bumpAt/w.bumpFor;
-  if(x>=1)w.bumpFor=0;
-  else{const float h=sq(wave(x));s.height+=h*w.bump[0];s.pitch+=h*w.bump[1];s.roll+=h*w.bump[2];}
+ for(Bump&b:w.bumps)if(b.span>0){
+  b.at+=dt;const float x=b.at/b.span;
+  if(x>=1)b.span=0;
+  else{const float h=sq(wave(x));s.height+=h*b.height;s.pitch+=h*b.pitch;s.roll+=h*b.roll;}
  }
+
 s.reach=s.air<0?0:wave(s.air);
  feet();
  // Feet are measured in the air, and after a landing on top of the fence

@@ -65,14 +65,15 @@ check('only hooves drop poles',()=>{
  }
 })
 check('hooves stand, and nothing leaps in the picture',()=>{
- for(const c of [schooling,ring[3],trails[0]])for(const [n,traits] of [plainHorse,top,{...top,temper:98,courage:20}].entries())for(let seed=1;seed<4;seed++){
+ for(const c of [schooling,ring[3],trails[0]])for(const [n,traits] of [plainHorse,{power:95,scope:90,care:90,courage:20,temper:98,stamina:20,stride:95,trust:10},top].entries())for(let seed=1;seed<7;seed++){
   let j=0
-  const core=new Core(wasm,c,{traits,seed,ground:{grip:1-seed*.25,deep:seed*.2}})
-  const hand=seed===1?rider(c,{fill:true,mend:true}):wild(seed+10*n,s=>{j=nearest(c.route,s[1],s[2],j);return followLine(s,c.route,j)})
+  const core=new Core(wasm,c,{traits,seed,ground:{grip:1-seed%5*.22,deep:seed%3*.45}})
+  const hand=seed===1?rider(c,{fill:true,mend:true}):wild(seed+100*n,s=>{j=nearest(c.route,s[1],s[2],j);return followLine(s,c.route,j)})
   const {most}=smooth(core,hand)
   assert.ok(most.slip<.001,`${c.id}: a standing hoof slid ${most.slip} m`)
   assert.ok(most.step<.26,`${c.id}: a foot leapt ${most.step} m in a tick`)
-  assert.ok(most.height<.035&&most.pitch<.045&&most.kink<.7,`${c.id}: the trunk leapt ${most.height} ${most.pitch} ${most.kink}`)
+  // He falls from a metre and a quarter at the most, which is 5 metres a second. A leap shows as a change of that speed.
+  assert.ok(most.height<.042&&most.pitch<.045&&most.kink<.7,`${c.id}: the trunk leapt ${most.height} ${most.pitch} ${most.kink}`)
   assert.ok(core.state.every(Number.isFinite))
  }
 })
