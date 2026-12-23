@@ -387,6 +387,8 @@ canvas#arena.away{opacity:0}
    nextup.css, the number at the fence is marker.css. One short call at a time
    stands beside the horse. */
 .hud{position:absolute;inset:0;pointer-events:none;font-size:calc(.9rem*var(--hud,1));--pad:clamp(14px,2.6vw,60px);font-stretch:88%}
+/* On a very wide screen the corners lie outside of what one glance takes in. */
+@media (min-aspect-ratio:21/10){.hud{--pad:calc((100vw - 200vh)/2 + 2vh)}}
 .hud .corner{position:absolute;top:max(3vh,14px);left:calc(var(--pad) - .7em);opacity:0;transition:opacity .3s}
 .hud .corner svg{filter:drop-shadow(0 1px 3px #000b)}
 .awake .hud .corner,.hud .corner:focus-visible{opacity:1}
