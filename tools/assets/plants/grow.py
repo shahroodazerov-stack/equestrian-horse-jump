@@ -356,7 +356,7 @@ beech = dict(shoot=beech_shoot, leaves=beech_leaves, bark='beech', wood=(.098, .
 birch = dict(shoot=birch_shoot, leaves=birch_leaves, bark='birch', wood=(.40, .385, .350), twig=(.060, .042, .036), tile=.9, size=.95, sprays=2500, tilt=(.25, .75), light=.44, even=(.90, .95), crook=.075, way=.26, rise=58, firm=.55, flare=.22, belly=.36, skirt=-.62, square=2.1, taper=.42, ragged=.20, bough=1.05, clumps=6, clump=.62, twigs=6.5, holes=.20, weep=1.25, fine=(.030, .20))
 pine = dict(shoot=pine_shoot, leaves=pine_leaves, bark='pine_bark', wood=(.092, .070, .055), twig=(.070, .050, .036), tile=1.2, size=.96, sprays=1250, tilt=(.70, .45), light=.30, even=(.92, .92), crook=.050, way=.20, rise=14, firm=.60, flare=.22, belly=.40, skirt=-.70, square=2.1, taper=.30, ragged=.30, bough=1.15, clumps=6, clump=.50, twigs=3.4, holes=.18, turn=.5)
 SPECIES = {
-    'beech0': dict(beech, height=18.5, width=17.5, bole=2.8, low=1.6, lead=.70, trunk=.48, boughs=36, heart=5, lean=(.3, .2), seed=71, turn=.50),
+    'beech0': dict(beech, quality=70, height=18.5, width=17.5, bole=2.8, low=1.6, lead=.70, trunk=.48, boughs=36, heart=5, lean=(.3, .2), seed=71, turn=.50),
     'beech1': dict(beech, height=21.0, width=14.0, bole=4.6, low=3.0, lead=.82, trunk=.42, boughs=36, heart=5, lean=(-.2, .3), seed=83, turn=.66, ragged=.18),
     'birch1': dict(birch, height=15.5, width=7.6, bole=2.8, low=2.2, lead=.95, trunk=.15, boughs=26, heart=3, lean=(.5, -.2), seed=97, turn=.62),
     'birch2': dict(birch, height=12.0, width=6.4, bole=1.9, low=1.6, lead=.94, trunk=.11, boughs=20, heart=2, lean=(-.4, .3), seed=101, turn=.44),
@@ -478,7 +478,7 @@ def pack(views, info, name, even, quality=80):
 def one(job):
     """Everything the game loads for one tree in one season."""
     name, season, sides, side = job; key = name + ('+' if season == 'summer' else ''); file = name + ('-summer' if season == 'summer' else ''); sheet = f'{kind(name)}-{season}'; g, tree, art, w, cloud, s = build(name, season); info, views = pictures(name, w, cloud, g['light'], sides, side); views.append(trees.picture(w, cloud, 0, np.pi / 2, info['roof'], info['roof'], info['roof'] / info['span'], info['span'] / 2, 2, g['light']))
-    entry = pack(views, info, file, g['even'][season == 'summer']); built, kb = near(name, season, art, g, tree, cloud, g['light'], s, name, sheet)
+    entry = pack(views, info, file, g['even'][season == 'summer'], g.get('quality', 80)); built, kb = near(name, season, art, g, tree, cloud, g['light'], s, name, sheet)
     if not os.path.exists(f'{OUT}/near/{sheet}.webp') or os.environ.get('SHEET'):
         q = art.sheet()
         def whole(im, p, **k): im.save(f'{OUT}/near/.{os.getpid()}.webp', method=6, **k); os.replace(f'{OUT}/near/.{os.getpid()}.webp', f'{OUT}/near/{p}.webp')           # two bakes may want the same sheet

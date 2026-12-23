@@ -55,8 +55,8 @@ export const planters:Record<string,(s:Site)=>readonly [string,number]>={
  // An English park: beech in stands, birch where light reaches the ground, pines in dark groups on the crests,
  // old oaks alone in the open, some of them still green, some already half bare.
  autumn:({x,v,edge,slope,crest,d,q})=>{
-  const beech=noise(x*.0125+5,v*.0125+17)*.7+noise(x*.041+3,v*.041)*.3,pines=noise(x*.019+61,v*.019+9)*.65+noise(x*.06,v*.06+33)*.35+.05*clip(crest)+.05*smooth(60,170,d)
-  if(pines>.62)return deal(q(),['pine1',.62,22],['pine2',.38,17])
+  const beech=noise(x*.0125+5,v*.0125+17)*.7+noise(x*.041+3,v*.041)*.3,pines=noise(x*.019+61,v*.019+9)*.65+noise(x*.06,v*.06+33)*.35+.05*clip(crest)+.03*smooth(60,170,d)
+  if(pines>.635)return deal(q(),['pine1',.62,22],['pine2',.38,17])
   if(edge<.42&&d>24)return deal(q(),['oak0',.34,16.5],['oak1',.20,17.5],['oak1+',.20,17],['oak3',.16,15.5],['beech0',.10,17])
   if(slope>.13&&q()<.55||edge<.62&&q()<.42)return deal(q(),['birch1',.6,14.5],['birch2',.4,11.5])
   if(beech>.53)return deal(q(),['beech0',.42,18.5],['beech1',.42,20.5],['birch1',.05,14.5],['maple1!',.05,15],['oak1+',.06,17.5])
