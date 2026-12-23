@@ -128,8 +128,8 @@ export function groundMaterial(r:Relief,sun:T.Vector3,focus:T.IUniform,clock:T.I
      vec2 z=q/3.3+.10*vec2(noise(q*.21),noise(q*.21+9.));vec4 rib=texture2D(ribMap,z);float big_=texture2D(ribMap,q/71.).a,own_=texture2D(ribMap,q/23.+.4).a;
      float ribbed=low_*smoothstep(.10,.32,up+.10*own_)*smoothstep(.22,.46,own_+.25*(big_-.5));slope_=mix(slope_,(rib.xy-.502)*1.5,ribbed*.9);
      // Water stands where the sand lies lowest: first between the ribs, then over them.
-     float stand=smoothstep(.40,.60,big_*.62+own_*.42)*low_*smoothstep(.10,.26,up)*smoothstep(.75,.45,up),pool=smoothstep(.04,-.10,rib.z*ribbed*.9-stand*1.25+.10);
-     damp=max(low_*clamp(mix(1.,.34,smoothstep(.18,.80,up))-.30*ribbed*rib.z+.35*stand,0.,1.),.98*last.y);film=max(max(pool,last.y*smoothstep(-.9,-.2,-up)*(1.-.0*up)),smoothstep(.0,.25,last.x));mirror_=film;slope_*=1.-.94*film;col*=mix(1.,.90+.16*rib.z,ribbed);}`
+     float stand=smoothstep(.36,.56,big_*.62+own_*.42)*low_*smoothstep(.10,.26,up)*smoothstep(.75,.45,up),pool=smoothstep(.04,-.10,rib.z*ribbed*.9-stand*1.25+.10);
+     damp=max(low_*clamp(mix(1.,.52,smoothstep(.28,1.05,up))-.34*ribbed*rib.z+.45*stand,0.,1.),.98*last.y);film=max(max(pool,last.y*smoothstep(-.9,-.2,-up)),smoothstep(.0,.25,last.x));mirror_=film;slope_*=1.-.94*film;col*=mix(1.,.90+.16*rib.z,ribbed);}`
     :`{// Water climbs a hand's breadth between the stones. The last wave leaves its mark and a line of leaves and foam.
      float up=-still-.06*(n1-.5);damp=smoothstep(.34,.05,up);film=smoothstep(.15,.07,up);damp=max(damp*.5,film);
      float mark=smoothstep(.045,.0,abs(up-.115-.05*(texture2D(laceMap,q*.071).b-.5)))*smoothstep(.42,.62,texture2D(laceMap,q*.37).r+.25*texture2D(laceMap,q*.05).b)*(1.-away)*(1.-rock)*step(-.5,still);
