@@ -14,8 +14,8 @@ export function wallOf(r:Relief):Wall|undefined{
  const line=(t:number)=>f.at(s0+ledge(c0+t,c0,W),c0+t),out=(t:number)=>{const a=line(t-1.5),b_=line(t+1.5),x=b_[0]-a[0],v=b_[1]-a[1],n=Math.hypot(x,v),k=(-v*f.at(s0+1,c0)[0]+v*f.at(s0,c0)[0]+x*(f.at(s0+1,c0)[1]-f.at(s0,c0)[1]))<0?-1:1;return [-v/n*k,x/n*k]}
  const at=(t:number,d:number):[number,number]=>{const p=line(t),n=out(t);return [p[0]+n[0]*d,p[1]+n[1]*d]}
  // The lip is worn unevenly, and blocks that the flood never moved divide the river.
- const blocks=[[-.50,.13,1.5],[-.13,.075,.8],[.21,.15,2.1],[.60,.08,.9]].map(([a,b,h],i)=>[W*(a+.10*(noise(i*3.1,o)-.5)),W*b*(.8+.5*noise(i*5.7,o+2)),h*(.75+.5*noise(i*2.3,o+5))])
- const near=(t:number)=>blocks.reduce((q,k)=>Math.abs(t-k[0])/k[1]<Math.abs(t-q[0])/q[1]?k:q),split=(t:number,down:number)=>{const k=near(t);return 1-smooth(.62,1.05,Math.abs(t-k[0])/(k[1]*(1-.75*down)))},rise=(t:number)=>near(t)[2]*(.6+.8*noise(t*1.1,o+1))
+ const blocks=(c.land==='jungle'?[[-.40,.10,.8],[.27,.19,1.3]]:[[-.50,.13,1.1],[-.13,.075,.5],[.21,.17,1.5],[.60,.08,.6]]).map(([a,b,h],i)=>[W*(a+.10*(noise(i*3.1,o)-.5)),W*b*(.8+.5*noise(i*5.7,o+2)),h*(.75+.5*noise(i*2.3,o+5))])
+ const near=(t:number)=>blocks.reduce((q,k)=>Math.abs(t-k[0])/k[1]<Math.abs(t-q[0])/q[1]?k:q),split=(t:number,down:number)=>{const k=near(t);return 1-smooth(.62,1.05,Math.abs(t-k[0])/(k[1]*(1.02-down)))},rise=(t:number)=>near(t)[2]*(.6+.8*noise(t*1.1,o+1))
  const dip=(t:number)=>(.10+1.7*noise(t*.24+o,6.3)**1.5+.35*noise(t*.9,o))*smooth(W+1,W-2.5,Math.abs(t))
  const foot=(t:number)=>Math.min(r.height(...at(t,2)),r.height(...at(t,5)))-1,crown=(t:number)=>{const e=Math.abs(t),y=r.height(...at(t,-8.5))+.25;if(e>=W+2)return y;const lip=low+H-.2-dip(t),k=split(t,0);return Math.min(lip,y+4*smooth(W+2,W-1,e))*(1-k)+(lip+dip(t)+rise(t))*k}
  // How far the rock stands out: beds of unequal strength, clefts and buttresses.
@@ -87,7 +87,7 @@ export function waterfall(root:T.Object3D,r:Relief,key:T.Vector3,fill:number,clo
     while(next<=rows&&lip-y>=drop*next/rows){line.push({d,y:lip-drop*next/rows,k:struck,s:run});next++}
    }
    while(line.length<rows+9)line.push({...line[line.length-1]})
-   line.forEach((e,j)=>{const k=j<9?0:(j-8)/rows,[x,v]=w.at(c0+u*half*(1+.16*k)+.35*(noise(j*.16,t0*.6)-.5)*k,e.d+.12*Math.sin(j*.9+t0*3));p.push(x,e.y,-v);uv.push(t0,e.s);hit.push(Math.min(1,e.k),k,u,share*(main?1-w.split(t0,k*1.6>1?1:k*1.6):1));if(i&&j){const n=base+i*(rows+9)+j,c=rows+9;index.push(n-c-1,n-c,n-1,n-1,n-c,n)}})
+   line.forEach((e,j)=>{const k=j<9?0:(j-8)/rows,[x,v]=w.at(c0+u*half*(1+.16*k)+.35*(noise(j*.16,t0*.6)-.5)*k,e.d+.12*Math.sin(j*.9+t0*3));p.push(x,e.y,-v);uv.push(t0,e.s);hit.push(Math.min(1,e.k),k,u,share*(main?1-w.split(t0,smooth(.02,.50+.25*own,k)):1));if(i&&j){const n=base+i*(rows+9)+j,c=rows+9;index.push(n-c-1,n-c,n-1,n-1,n-c,n)}})
   }
  }
  ribbon(0,W*.80,top,110,1);const side=b.falls!.rise>19?5:3

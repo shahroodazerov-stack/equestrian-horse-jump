@@ -33,7 +33,7 @@ Everything on screen is new. The simulation, courses, scoring and saved replays 
 - **Camera.** High dynamic range, depth of field, motion blur, lens glow and film response. Successive frames are gathered so that edges stay clean in motion.
 - **Television.** LED walls, a lower third and a venue label. The home, loading and stable screens are photographs of the game.
 
-The game now needs WebGL 2. The WebGPU path is gone. The download grew to 71 MB. Frame rates on a physical GPU have not been measured. [What was checked](HANDOFF.md#verification-at-0110).
+The game now needs WebGL 2. The WebGPU path is gone. The download grew to 71 MB. Frame rates on a physical GPU have not been measured.
 
 The notes below describe the earlier look. Some of the tests they name were removed with it.
 

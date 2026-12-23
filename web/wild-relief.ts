@@ -2,7 +2,7 @@
 // exactly the ground of the simulation. From there it eases into hills, a
 // river bed, a lake or dunes. One grid serves drawing, planting and water.
 import * as T from 'three'
-import {terrain,type Course} from '../content/courses'
+import {terrain,len,type Course,type P} from '../content/courses'
 import {riverOf,tide,inWater} from '../content/country'
 import {biomes,type Biome} from './wild-lands'
 
@@ -38,8 +38,11 @@ export function relief(c:Course):Relief|undefined{
  // Distance to the track, exact near it and by sweeps farther out.
  const at=(x:number,v:number)=>Math.round((-v-z0)/step)*nx+Math.round((x-x0)/step)
  const reach=Math.ceil(30/step)
- for(let k=0;k<c.route.length;k+=2){
-  const [x,v]=c.route[k],ci=Math.round((x-x0)/step),cj=Math.round((-v-z0)/step)
+ // The pair waits fourteen metres before the start and pulls up after the
+ // finish, so the level strip runs on for thirty metres at both ends.
+ const last=c.route.length-1,on=(p:P,q:P):P[]=>{const l=len(p,q);return Array.from({length:12},(_,i)=>[p[0]+(p[0]-q[0])*(i+1)*2.5/l,p[1]+(p[1]-q[1])*(i+1)*2.5/l] as P)}
+ for(const [x,v] of [...c.route.filter((_,k)=>k%2===0),...on(c.route[0],c.route[8]),...on(c.route[last],c.route[last-8])]){
+  const ci=Math.round((x-x0)/step),cj=Math.round((-v-z0)/step)
   for(let j=-reach;j<=reach;j++)for(let i=-reach;i<=reach;i++){const n=(cj+j)*nx+ci+i,d=Math.hypot(x0+(ci+i)*step-x,z0+(cj+j)*step+v);if(d<route[n])route[n]=d}
  }
  {const a=step,d=step*Math.SQRT2

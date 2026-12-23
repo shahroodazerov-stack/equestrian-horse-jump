@@ -2,9 +2,9 @@
 
 ## Resume here
 
-**0.11.0 replaces everything the player sees.** The horse, riders, crowd, footing, plants, fences, buildings, skies and the camera are new. The simulation, the courses and the scoring are the same as in 0.10.471, and replays from revisions 5–21 still run.
+**0.12.0 turns the demo into a game.** It adds a career, 32 arenas after real show grounds, eight cross-country landscapes, a wardrobe for horse and rider, a new interface and a desktop program for Steam. The simulation and the scoring are those of 0.10.471, and replays from revisions 5–21 still run.
 
-[Run the packaged game](#run-it) · [Changes by version](release.md) · [Career](career.md) · [Models, pictures and sounds](assets.md) · [Visual review](art-review.json) · [Priorities](#work-to-resume-in-priority-order)
+[Run the packaged game](#run-it) · [Changes by version](release.md) · [Career](career.md) · [Models, pictures and sounds](assets.md) · [Arenas](arenas.md) · [Landscapes](landscapes.md) · [Visual review](art-review.json) · [What the game has to become](goal.md) · [Priorities](#work-to-resume-in-priority-order)
 
 This is a Three.js r180 browser game with a TypeScript presentation layer and a deterministic C++ simulation compiled to WebAssembly. The owner's target is a picture that looks like televised show jumping. The game needs WebGL 2. The WebGPU path was removed with the old materials.
 
@@ -12,7 +12,7 @@ This is a Three.js r180 browser game with a TypeScript presentation layer and a 
 
 ### What to inspect first
 
-1. **Ride on a physical GPU.** Record browser, adapter, viewport, quality setting, median and 95th percentile frame time. Try Follow, a camera cut, a landing, a floodlit turn at Athens and the cross-country water. A Cinematic frame draws 1.0–1.9 million triangles with four samples per pixel before the camera passes.
+1. **Ride on a physical GPU.** Record browser, adapter, viewport, quality setting, median and 95th percentile frame time. Try Follow, a camera cut, a landing, a floodlit turn at Athens, the autumn park and the lake below the alpine falls. The landscapes are the heaviest pictures: up to 3.3 million triangles on Cinematic. A Cinematic frame draws 1.0–1.9 million triangles with four samples per pixel before the camera passes.
 2. **Watch edges in motion.** The camera gathers successive frames (see below). Look for trails behind the legs, tail and reins, and for soft detail just after a cut.
 3. **Check Auto on a modest machine.** Auto gives every hardware GPU the full picture and lowers the resolution when frames run late (`web/budget.ts`). Decide whether some machines should start lower.
 
@@ -24,6 +24,7 @@ This is a Three.js r180 browser game with a TypeScript presentation layer and a 
 | Aids | `web/controls.ts` holds keys, controller layouts, stick curve and touch. `web/glyph.ts` draws the key or button that the player is using. `web/haptics.ts` holds the vibration for each event. |
 | Take-off | `web/stride.ts` works out the take-off point from the figures of the simulation. `web/spot.ts` draws the white mark, `web/marker.ts` the number over the next fence. `tests/stride.ts` compares them with real jumps. |
 | Lesson | `content/lessons.ts` holds the four courses, `web/coach.ts` the sentences. |
+| Career | `web/career.ts` holds the rules, `content/season-plan.ts` the calendar, `web/career-pages.ts` the pages. See [Career](career.md). |
 | Settings | `web/options.ts` is the list of every choice, its range and its one-sentence note. |
 | After the ride | `web/director.ts` cuts the replay, `web/photo.ts` is the photo mode, `web/clip.ts` records the video. |
 | Desktop | `desktop/` is the program for Steam, `web/disk.ts` mirrors the save to it, `web/awards.ts` names the achievements. See [Steam](steam.md). |
@@ -38,6 +39,8 @@ This is a Three.js r180 browser game with a TypeScript presentation layer and a 
 | Stable | `content/wardrobe.ts` lists everything that can be changed, with prices, and checks what a save holds. `web/wardrobe.ts` answers what a horse and rider wear now. `web/tackroom.ts` is the page, `web/stable-set.ts` the barn behind it. See [the wardrobe](stable.md#wardrobe). |
 | Riders | `public/rider/` holds Elena, Marcus and Marta, about 222,000 triangles each, with simulated clothes. `web/rider.ts` shades skin, cloth and leather, `web/hair.ts` the hair and lashes. |
 | Footing | `web/ground-scan.ts` blends scanned turf, sand and earth. `web/lawn.ts` and `web/sward.ts` place blades around the camera. `web/field-print.ts` presses the hoofprints. |
+| Arenas | `content/grounds.ts` describes each show ground, `web/estate.ts`, `web/landmarks.ts` and `web/village.ts` build it. See [Arenas](arenas.md). |
+| Landscapes | `content/country.ts` lays the tracks, `web/wild*.ts` build the land, water, trees, houses, animals and sound. See [Landscapes](landscapes.md). |
 | Sky and light | `web/photo-sky.ts` draws a photographed sky for each venue and measures its light. `web/daylit.ts` sets the sun, sky and exposure from it. `web/land.ts` raises the surveyed mountains. |
 | People and plants | `web/crowd.ts`, `web/officials.ts`, `web/plant.ts`, `web/flora.ts`, `web/woodland.ts`, `web/groves.ts`. |
 | Camera | `web/broadcast.ts`: contact shadow and bounced light, air, depth of field, frame gathering, shutter blur, lens glow, film response, grain. |
@@ -50,7 +53,7 @@ This is a Three.js r180 browser game with a TypeScript presentation layer and a 
 
 **Photograph the pair at home.** `tools/shoot/stable.mjs` draws any look in the stable from any side, many in one run. The top of the file explains its options.
 
-### Verification at 0.11.0
+### Verification at 0.12.0
 
 @@VERIFY@@
 

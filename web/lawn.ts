@@ -64,7 +64,7 @@ export function meadow(sc:T.Scene,c:Course,room:(x:number,v:number)=>number,reco
  const map=new T.DataTexture(data,w,h,T.RedFormat);map.unpackAlignment=1
  map.minFilter=map.magFilter=T.LinearFilter;map.needsUpdate=true
  return blades(sc,{height:.17,key:'field',dispose:[map],
-  layers:low?[{span:22,density:9,wide:.34}]:[{span:17,density:58,wide:.24},{span:52,density:14,wide:.36}],
+  layers:low?[{span:13,density:50,wide:.16},{span:34,density:10,wide:.24}]:[{span:17,density:58,wide:.24},{span:52,density:14,wide:.36}],
   uniforms:{lane:{value:map},laneBox:{value:new T.Vector4(x0,z0,w*cell,h*cell)}},
   declare:`uniform sampler2D lane;uniform vec4 laneBox;
    float hash2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
@@ -145,7 +145,10 @@ function blades(sc:T.Scene,site:Site,records:Impression[],low:boolean,sun:T.Vect
    shader.fragmentShader='varying vec3 lawnBase;varying float bladeUp;uniform vec3 toSun;\n'+(site.wild?`varying float lawnAge;const vec3 lawnDry=vec3(${site.wild.join(',')});\n`:'')+shader.fragmentShader.replace('#include <map_fragment>',`
     vec4 leaf=texture2D(map,vMapUv);
     // Hold the coverage of thin leaves in the smaller mip levels.
-    leaf.a*=1.+max(0.,.5*log2(max(1.,dot(fwidth(vMapUv*vec2(1024.,512.)),vec2(.5)))))*${site.wild?'.42':'.55'};
+    leaf.a*=1.+max(0.,.5*log2(max(1.,dot(fwidth(vMapUv*vec2(1024.,512.)),vec2(.5)))))*${site.wild?low?'.20':'.42':'.55'};
+    ${low&&site.height>.1?`// Without several samples a small card would fill up to a solid mat. Cut the
+    // outline of the tuft as separate pointed blades of unequal height.
+    {float k_=vMapUv.x*18.+1.3*bladeUp*sin(vMapUv.x*37.),i_=floor(k_),c_=abs(fract(k_)-.5)*2.,h_=.50+.50*fract(sin(i_*91.7)*437.5);leaf.a*=smoothstep(-.12,.16,(1.-bladeUp/h_)*1.25-c_);}`:''}
     ${site.wild?`// Every blade has its own age: fresh, ripe or straw. The feet stand in each other's shade.
     vec3 hue_=leaf.rgb/max(.02,dot(leaf.rgb,vec3(.3,.6,.1)));float dry_=clamp((hue_.r-1.02)*2.6+.42*lawnAge+.25*bladeUp*bladeUp,0.,1.);
     leaf.rgb=mix(leaf.rgb,vec3(dot(leaf.rgb,vec3(.3,.6,.1))),.45);vec3 lawnTone=mix(lawnBase,lawnDry,dry_*.72)*(.40+.82*smoothstep(-.05,.85,bladeUp));`:'vec3 lawnTone=lawnBase;'}
@@ -190,7 +193,7 @@ export function wildMeadow(sc:T.Scene,chart:T.Texture,ground:T.Texture,box:T.Vec
  const v3=(v:readonly number[])=>`vec3(${v.map(n=>n.toFixed(4)).join(',')})`
  return blades(sc,{height:.225*look.tall,key:'wild'+look.base.join()+look.tall+(look.above??''),dispose:[],
   wild:look.ripe.map(v=>(v*1.12).toFixed(4)),
-  layers:low?[{span:22,density:9,wide:.34}]:[{span:17,density:84,wide:.17},{span:54,density:21,wide:.27},{span:176,density:4.2,wide:.60}],
+  layers:low?[{span:13,density:62,wide:.15},{span:36,density:11,wide:.24}]:[{span:17,density:84,wide:.17},{span:54,density:21,wide:.27},{span:176,density:4.2,wide:.60}],
   uniforms:{wake,chart_:{value:chart},relief_:{value:ground},box_:{value:box},cells_:{value:cells}},
   declare:`${wakeShader}uniform sampler2D chart_,relief_;uniform vec4 box_;uniform vec2 cells_;
    float hash2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
