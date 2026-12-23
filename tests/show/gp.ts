@@ -18,7 +18,8 @@ import {again,ride} from './rides'
 
 export type Entry={rider:Situation['rider'],horse:Situation['horse'],build:number,able:number}
 export type Round={entry:Entry,sit:Situation,course:Course,ride:Ride,reader:Reader,talk:Commentary,before:Memory,seed:number}
-export type Class={name:string,show:Situation['show'],rounds:Round[],opening:Commentary,board:Went[],off:Went[]}
+// `made` when the rides were changed afterwards and cannot be ridden again.
+export type Class={name:string,show:Situation['show'],rounds:Round[],opening:Commentary,board:Went[],off:Went[],made?:true}
 // Seconds of talk after a round. The end of the class gets more.
 export const rest=(s:Situation)=>s.start.pos===s.start.of?22:12
 export type Plan={site:number,seed:number,tall?:number,count?:number,light?:'day'|'evening'|'night',weather?:Weather,tight?:number}

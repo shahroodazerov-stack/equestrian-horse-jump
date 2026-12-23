@@ -198,7 +198,7 @@ export const rules=[
  rule('there is a turn',said(/\bturn\b|corner/i,'next','turn'),c=>!c.next||Math.abs(c.next.turn)>50||/no turn|out of the turn/.test(c.t)),
  rule('half a circle',said(/half a circle|end of the ring|roll-back/i,'turn'),c=>!c.next||Math.abs(c.next.turn)>(/More than half/.test(c.t)?190:135)&&(!/roll-back/.test(c.t)||c.next.radius<11)),
  rule('change of rein',said(/change the rein|change of rein|Still on the/i,'turn'),c=>!c.next||!c.last||(Math.sign(c.next.turn)===Math.sign(c.last.turn))===/Still/.test(c.t)),
- rule('a tight one',said(/tight, this one|sharp one/i,'turn'),c=>!c.next||c.next.radius<11),
+ rule('a tight one',said(/tight, this one|sharp one/i,'turn'),c=>!c.next||!!c.cls.made||c.next.radius<11),
  // The jump that has just been.
  rule('praise for one that stayed up',c=>['neat','jump','rub'].includes(c.s.group),c=>!!c.last&&!c.last.down&&!c.last.wet),
  rule('over the water',said(/feet dry|dry feet|splash|puddle|\bwater\b|Rode for it|^Bold\.|Now come back/i,'neat','jump'),c=>c.last?.kind==='water'),
@@ -251,7 +251,7 @@ export const rules=[
  rule('it was up to him to win',said(/lead gone|the win\. It|sit back down/i,'rail'),c=>c.went.some(q=>!q.out&&!q.faults)),
  rule('how many touches',at(new RegExp(`^${N} rubs|^${N} times (?:he|she|it|the horse) has touched|^${N} touches|one of them (was) touched`,'i')),(c,x)=>c.jumps.filter(j=>j.touched&&!j.down).length===(x[4]?1:num(x.slice(1).find(Boolean)!))),
  rule('the round is still clear',said(/clear round is still alive|on course for a clear|jump-off in sight|chance\.$|Zero on the board|Nothing on the floor|All of it up|every one so far|still clear against/i,'rub','run'),c=>!c.down.length&&!c.jumps.some(j=>j.wet)),
- rule('two in that line',said(/both on the ground|two down in that|two in a row|eight faults in the space|cost .* eight faults|both parts of/i,'recap'),c=>c.down.length>1&&c.down.slice(-2).every(j=>j.land>c.s.at-120*16)),
+ rule('two in that line',said(/both on the ground|two down in that|two in a row|eight faults in the space|cost .* eight faults|both parts of/i,'recap'),c=>{const [a,b]=c.down.slice(-2);return !!b&&c.jumps.filter(j=>j.land>a.land&&j.land<=b.land).every(j=>j.related)}),
  rule('named rails',c=>c.s.group==='recap'?[...c.t.matchAll(/\b(\d+[A-C]?)\b/g)].map(q=>q[1]) as unknown as RegExpExecArray:null,(c,x)=>x.every(v=>c.down.some(j=>j.label===v)||c.jumps.some(j=>j.wet&&j.label===v))),
  rule('rails at the end',at(new RegExp(`with ${N} rails? behind|^${N} rails to put|^(Two) down\\. Eight|^(Three) down for|^(Two) rails too many|hits ${N} does`,'i'),'end','sum','why'),(c,x)=>c.down.length===num(x.slice(1).find(Boolean)!)),
  rule('one rail and no more',said(/One rail\.|Just \S+\. Four|that did it|one rail short|all at \d|everything else stayed|one mistake in|one down, and out|four faults in it|^One fence\. |clear all the way to|only the last/i,'end','sum'),c=>c.down.length===1&&c.end!.faults===4&&(!/(?:Just|was|all at|ride) \d/.test(c.t)||c.t.includes(c.down[0].label))&&(!/the last/.test(c.t)||c.down[0].last)),

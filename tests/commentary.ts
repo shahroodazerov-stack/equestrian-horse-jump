@@ -7,6 +7,7 @@ import {pronounOf} from '../web/show/pronouns'
 import {Reader,type Moment} from '../web/show/moments'
 import {again} from './show/rides'
 import {grandPrix,rest,type Class,type Plan} from './show/gp'
+import {upset} from './show/upset'
 import {share} from './show/print-class'
 import {empty} from '../web/sim'
 import {pages,shown} from '../web/show/reading'
@@ -72,7 +73,7 @@ function check(cls:Class){
   for(const j of r.reader.jumps)if(j.down||j.wet)falls[stage][j.gate]=(falls[stage][j.gate]??0)+1
   if(end?.kind==='finish')shares.push(share(r))
   // The same seed and the same moments, all at once and tick by tick.
-  if(r.sit.start.pos%6===1){
+  if(r.sit.start.pos%6===1&&!cls.made){
    const copy=comment(en,r.course,r.sit,r.seed,ms,structuredClone(r.before),14,rest(r.sit));assert.deepEqual(copy.said,r.talk.said)
    const run=again(r.ride),live=new Reader(r.course),talk=new Commentary(en,r.course,r.sit,r.seed,structuredClone(r.before));talk.enter(14)
    while(!run.finished&&run.s[0]<r.ride.ticks){run.step(empty(),e=>live.event(e,run.s));live.step(run.s);talk.hear(live.take(),run.s[0])}
@@ -87,6 +88,8 @@ for(const p of process.env.FULL?plans:plans.slice(0,3)){
  const c=grandPrix(en,p),{mean,shares,used}=check(c),low=shares.filter(v=>v<.25).length
  console.log(`${c.name}: ${c.rounds.length} rounds, ${c.off.length} in the jump-off, ${used} lines, speech ${Math.round(mean*100)}% (${Math.round(Math.min(...shares)*100)} to ${Math.round(Math.max(...shares)*100)}), below a quarter ${low}`)
  sure(mean>.33&&mean<.5,`Share of speech ${mean}`);sure(low<=4,`${low} silent rounds`)
+ // The same class with other things going wrong.
+ const u=check(upset(en,c,p.seed));console.log(` upset: ${u.used} lines, speech ${Math.round(u.mean*100)}%`)
 }
 // How often every rule had something to look at.
 if(process.env.SAY)console.log(Object.fromEntries(rules.map(q=>[q.name,ran[q.name]??0])))

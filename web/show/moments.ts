@@ -81,6 +81,8 @@ export type Moment={
  // How many jumps are behind him, how many are left, stops so far.
  done:number,left:number,stops:number
  jump?:Jump
+ // Metres a second at that moment, and with `approach` the metres to the take-off.
+ speed?:number,room?:number
  // Of a stop: why. Of an end: the status of the result. Of the later kinds:
  // −1 for the left side and 1 for the right, the leg, and the cause.
  why?:string,status?:number,side?:number,limb?:number,cause?:Cause
@@ -130,7 +132,7 @@ export class Reader{
  take(){const list=this.fresh;this.fresh=[];return list}
  private say(kind:Kind,s:Float32Array,gate:number,o:Partial<Moment>={}){
   const clock=s[25]<0?0:s[26],next=Math.min(s[24]||1,this.c.g.length-1)
-  const m:Moment={tick:s[0],kind,gate,value:0,faults:this.faults,clock,pace:this.behind(s),done:s[30],left:this.efforts.filter(i=>i>=next).length,stops:this.stops,...(this.jump?{jump:this.jump}:{}),...o}
+  const m:Moment={tick:s[0],kind,gate,value:0,faults:this.faults,clock,pace:this.behind(s),done:s[30],left:this.efforts.filter(i=>i>=next).length,stops:this.stops,speed:s[4],...(this.jump?{jump:this.jump}:{}),...o}
   this.moments.push(m);this.fresh.push(m)
  }
  // Seconds behind an even pace round the measured track.
@@ -206,7 +208,7 @@ export class Reader{
   const i=s[20]
   if(i>0&&i!==this.told&&s[19]<0&&i===s[24]&&s[21]-takeOff(c.g[i],Math.max(3,s[4]))<seen*Math.max(1.5,s[9])){
    this.told=i;this.jump=undefined
-   this.say('approach',s,i)
+   this.say('approach',s,i,{room:Math.max(0,s[21]-takeOff(c.g[i],Math.max(3,s[4])))})
   }
   if(!this.homeward&&s[24]===this.efforts.at(-1)&&s[19]<0){this.homeward=true;this.jump=undefined;this.say('home',s,s[24])}
   // Past half way, and an even pace from here no longer reaches the time.

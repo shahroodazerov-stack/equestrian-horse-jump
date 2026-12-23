@@ -186,9 +186,9 @@ export class Commentary{
   switch(m.kind){
    case 'start':this.began=t;this.busy=Math.min(this.busy,t);this.lift=t+this.ahead(-1,6.8)*rate;this.on='start';this.gate=0;this.cue='start';this.think=t+20;break
    case 'approach':{
-    // Four strides out. Whoever is still talking about something else stops.
-    const v=this.jump?.speed??6;this.lift=Math.min(this.lift,t+Math.round(16/v*rate));this.gate=m.gate
-    if(this.halted){this.halted=0;this.lift=t+Math.round(16/v*rate)}
+    // Four strides out. Whoever would still be talking at the fence stops.
+    const near=t+Math.round((m.room??15.5)/Math.max(3,m.speed??this.jump?.speed??6)*rate);this.lift=this.halted?near:Math.min(this.lift,near);this.halted=0;this.gate=m.gate
+    if(this.busy>this.lift-.55*rate)this.hush(t)
     break
    }
    case 'takeoff':this.quiet=true;this.think=Infinity;this.cue=undefined;this.gate=m.gate;if(m.jump)this.jump=m.jump;break
@@ -226,12 +226,12 @@ export class Commentary{
  }
  private landing(m:Moment,j:Jump){
   const t=m.tick;this.prior=this.done_;this.done_=j;this.jump=j;this.landed=t;this.quiet=false;this.on=m.kind;this.gate=j.gate
-  if(!j.related)this.line=[];this.line.push(j)
+  if(!j.related){this.line=[];this.owed=[]}this.line.push(j)
   if(j.down)this.rails.push(j);if(j.wet)this.wets.push(j.gate);if(j.kind==='vertical'||j.kind==='oxer')this.airs.push(j.touched||j.air>9?0:Math.round(j.air*100));if(j.touched&&!j.down)this.rubs++
   this.streak=j.touched||j.wet?0:this.streak+1
-  this.lift=t+Math.round(this.ahead(j.gate,j.speed)*rate)
+  this.lift=t+Math.round(this.ahead(j.gate,m.speed??j.speed)*rate)
   const room=(this.lift-t)/rate-.65,fell=j.down||j.wet
-  if(fell)this.owed.push(j)
+  if(j.down)this.owed.push(j)
   if(j.down){this.now=t;this.open_={jump:j,own:this.jumped(j)}}
   this.owed=this.owed.filter(q=>t-q.land<7*rate)
   this.think=t+8+(fell||j.touched?0:Math.round(66*this.roll('wait',t)))

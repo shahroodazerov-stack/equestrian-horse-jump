@@ -55,7 +55,7 @@ export const trouble=[
   e4:['{Here} riders now have had {at} on the floor.',{here:[4,30],elem:0}],
   e5:['The first anybody has had at {at}.',{here:1,gone:[6,40]}],
   e6:['{Gone} have gone, and that is the first time {at} has come down.',{here:1,gone:[10,40]}],
-  e7:['Nobody else has touched that one.',{here:1,gone:[8,40]}],
+  e7:['It had stood there all day, that one.',{here:1,gone:[8,40]}],
   e8:['{At}. Of course it is {at}.',{here:[5,30]}],
   e12:['Everybody saw that coming, and it came. {At}.',{here:[7,40]}],
   e13:['{Here} rails at {at} now.',{here:[6,40]}],
