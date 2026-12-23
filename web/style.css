@@ -50,6 +50,7 @@ small{font-size:.86em}
 [aria-pressed=true],.selected,.tab.active{background:var(--rail) 0 100%/100% .19rem no-repeat;color:var(--white)}
 .tab.active:hover,.tab.active:focus-visible,.selected:is(:hover,:focus-visible){background:var(--rail) 0 100%/100% .19rem no-repeat,var(--white);background-image:linear-gradient(90deg,var(--ink) calc(100% - .7rem),var(--red) 0),linear-gradient(var(--white),var(--white));background-size:100% .19rem,100% 100%;color:var(--ink)}
 kbd{display:inline-flex;min-width:1.75em;height:1.7em;justify-content:center;align-items:center;padding:0 .45em;font:640 .82em/1 'Archivo Variable',Arial,sans-serif;font-stretch:90%;border-radius:.2em;background:var(--white);color:var(--ink);margin:0 .5em 0 0;vertical-align:.04em;text-shadow:none;white-space:nowrap}
+:is(p,td) kbd{margin:0 .1em}
 kbd.pad{border-radius:.5em}
 kbd.face{border-radius:50%;padding:0;width:1.75em}
 kbd svg{width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-width:2.6}
@@ -98,6 +99,7 @@ a.kit{color:var(--soft);text-underline-offset:.22em}
 .choice small{color:var(--soft);font-size:.92em}
 .selectrow small{color:var(--soft)}
 .selectrow strong{font-weight:600}
+.list .selectrow strong{font-size:1.16em;font-weight:580}
 .choice em,.selectrow em{margin-left:auto;white-space:nowrap;color:var(--soft);font-weight:560}
 .setting{display:flex;align-items:center;justify-content:space-between;gap:1rem;width:100%;padding:.62rem 0;border-bottom:1px solid var(--line)}
 .setting span{color:var(--soft)}
@@ -138,7 +140,10 @@ tr.me td:first-child{padding-left:.6em}
 .scroll th{position:sticky;top:0;background:#141a16;z-index:1}
 .grid>div>.scroll:first-child{max-height:62vh}
 details{margin-top:1.6em}
-summary{font-weight:620;padding:.4em 0}
+summary{font-weight:620;padding:.4em 0;list-style:none;display:flex;align-items:center;gap:.7em}
+summary::-webkit-details-marker{display:none}
+summary:after{content:'';width:.5rem;height:.5rem;border:solid currentColor;border-width:0 .14rem .14rem 0;transform:translateY(-.15rem) rotate(45deg)}
+[open]>summary:after{transform:translateY(.1rem) rotate(225deg)}
 details p{margin-bottom:.6em}
 .minimap{width:min(100%,52vh);display:block;margin:0 auto}
 .under{margin-top:1.2em}
@@ -298,7 +303,8 @@ details p{margin-bottom:.6em}
 .ride-ui input{width:100%;margin:.2em 0}
 .ride-ui .inline{gap:.35em .3em}
 .ride-ui .inline:first-child{gap:.9em;font-weight:560}
-.ride-ui select{max-width:16em;margin:0 .4em}
+.ride-ui select{max-width:16em;margin-right:.4em}
+.ride-ui select:not(.push){margin-left:.4em}
 .ride-ui .iconbtn{width:2.4em;height:2.4em;background:transparent}
 .ride-ui .plain{gap:0}
 .ride-ui .live{background:var(--red);color:#fff}
@@ -342,21 +348,27 @@ details p{margin-bottom:.6em}
 @media (pointer:coarse){
  .hud .corner{opacity:.85}
  .legend kbd{display:none}
- .touch{display:flex;position:absolute;bottom:2vh;left:3%;width:94%;align-items:center;gap:.5em}
- .touch button{padding:.8em 1.1em;font-weight:620;background:#0b100dc4;min-height:52px;min-width:52px;text-align:center;touch-action:none}
+ .touch{display:flex;position:absolute;bottom:2.4vh;inset-inline:max(3%,env(safe-area-inset-left));align-items:end;justify-content:space-between}
+ .touch>div{display:flex;gap:.4em;flex-wrap:wrap}
+ .touch>div:last-child{display:grid;grid-template-columns:auto auto}
+ .touch button{padding:.5em .7em;font-weight:620;font-stretch:88%;background:var(--plate);height:54px;min-width:54px;text-align:center;touch-action:none}
  .touch button:active{background:var(--white);color:var(--ink)}
- .touch button:last-of-type{margin-left:auto;background:var(--red)}
- .strap,#radar{bottom:calc(2vh + 66px)}
- #prompt{bottom:calc(4vh + 130px)}
- #rating{bottom:calc(6vh + 172px)}
+ .touch [data-held=jump]{background:var(--red)}
+ .touch [data-held=long]{grid-column:1/3}
+ .strap{bottom:calc(2.4vh + 68px)}
+ #radar{bottom:auto;top:calc(max(3vh,14px) + 3.6em)}
+ #prompt{bottom:calc(4vh + 134px)}
+ #rating{bottom:calc(6vh + 178px)}
 }
-@media (pointer:coarse) and (max-width:520px){.touch:has([data-held=long]){gap:.22em}.touch:has([data-held=long]) button{padding:.75em .5em;min-width:46px}}
+@media (pointer:coarse) and (min-aspect-ratio:11/10){.strap{bottom:2.4vh;left:50%;transform:translateX(-50%)}.touch>div:nth-child(2){position:absolute;bottom:62px;left:0}.strap img,.strap .tagline:not(.warn),.who small{display:none}#prompt{bottom:22vh}#rating{bottom:36vh}}
 body.hc{--soft:#fff;--dim:#fff;--gold:#ffd75e;--line:#ffffff80;--plate:#000}
 body.hc .panel:after{background:#060908f0!important}
 @media (prefers-reduced-motion:reduce){.sheet,.notice,#preparing,.strap .pens.hit{animation-duration:.01s}#rating.show{animation-timing-function:step-end}#card{animation-timing-function:step-end}}
 @media (max-width:760px),(max-aspect-ratio:10/11){
  .home{background:linear-gradient(0deg,#070b09f2 0%,#070b09b3 38%,transparent 66%);padding-top:4vh}
  .panel{padding:3vh var(--edge) 2.2vh}
+ .over.panel,.over.wide.panel{background:#0a0f0cd9}
+ .leaders :is(td,th):nth-child(3){display:none}
  .grid,.fieldschool,.options{grid-template-columns:1fr;gap:1.6rem}
  .credits{columns:1}
  #about{display:none}
@@ -374,6 +386,7 @@ body.hc .panel:after{background:#060908f0!important}
  .who b{font-size:1.1em}
  .strap .time{min-width:6.6em}
  #radar{width:84px}
+ #note{top:25vh;max-width:88vw}
  #note.call{font-size:1.2em}
  .ride-ui{inset:auto 0 0;padding:.8em}
  .ride-ui .inline:first-child>.tiny{display:none}
@@ -387,11 +400,12 @@ body.hc .panel:after{background:#060908f0!important}
  .strap .tagline.warn{display:flex}
 }
 @media (max-height:590px) and (min-aspect-ratio:11/10){
- .home{grid-template:1fr auto/1fr auto;padding-block:4vh;column-gap:4vw}
+ .home{background:linear-gradient(90deg,#070b09b3,#070b0980 45%,#070b09cc);grid-template:1fr auto/1fr auto;padding-block:4vh;column-gap:4vw}
  .home h1{align-self:center;margin:0}
  .mainnav{grid-column:2;grid-row:1;align-self:center;width:auto;min-width:16rem}
  .foot{grid-column:1/3;margin-top:1vh}
- .panel{padding-block:2.4vh 1.6vh}
+ .panel{padding-block:max(3.4vh,14px) max(2vh,8px)}
+ .stats{gap:.6em 1.8em;margin-bottom:1em}
  .sheet{gap:.6em}
  .hud{font-size:calc(.82rem*var(--hud,1))}
  #radar{width:70px}

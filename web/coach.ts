@@ -7,7 +7,7 @@ export const lessonTitle=(n:number)=>'Lesson '+(n+1)+' of 4'
 export function coach(step:number,c:Course,s:Float32Array):string{
  const next=s[24],started=s[25]>=0,canter=s[6]>=3,near=approach(c,s),fence=c.g[next]?.k?next:0
  if(s[29])return ''
- if(s[28]&&!canter&&s[4]<1.2)return 'Hold {back} to step back a few metres, then canter at the fence again.'
+ if(s[28]&&!canter&&s[4]<1.2)return 'Hold {down} to step back a few metres, then canter at the fence again.'
  if(step===0){
   if(!canter)return s[4]<.2?'{up} sends the horse forward. The clock starts at the flags.':''
   if(!fence)return 'Clear. Ride on through the finish.'

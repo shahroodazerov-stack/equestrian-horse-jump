@@ -57,7 +57,7 @@ const hint=(k:string)=>aid(input,k)
 // Aids are written into the texts by name or by their first keys. Show the
 // ones that are in force on the player's own device.
 const letters:Record<string,string>={V:'latR',Z:'latL',E:'long',X:'lead',Space:'jump',Shift:'collect'}
-const spoken=(text:string)=>text.replace(/\{(\w+)\}/g,(_,k)=>hint(k)||keys[k as keyof typeof keys][1].split(',')[0].toLowerCase())
+const spoken=(text:string)=>text.replace(/\{(\w+)\}/g,(_,k)=>hint(k)||keys[k as keyof typeof keys][1].split(',')[0].toLowerCase()).replace(/^[a-z]/,c=>c.toUpperCase())
  .replace(/\b(Hold|with|Use|Touch|press|by) (V|Z|E|X|Space|Shift)\b/g,(_,verb,k)=>verb+' '+hint(letters[k]))
 const stat=(k:string,v:string)=>`<div class="stat"><span class="tiny">${k}</span><strong>${v}</strong></div>`
 const flag=(on:boolean)=>on?'checked':''
@@ -65,6 +65,7 @@ const input=new Input(cfg,action,(x,y)=>{if((x||y)&&view)view.rotate(x,y*(cfg.in
 // One tap from a halt asks for canter. In a dressage test each gait counts.
 input.ups=()=>screen!=='riding'||course.mode===1?1:Math.max(1,3-run.s[5])
 input.halted=()=>screen==='riding'&&run.s[4]<.3
+input.reverses=()=>course.mode!==1
 input.changed=()=>relabelPage()
 function relabelPage(){
  const pad=input.device==='pad'
@@ -76,7 +77,7 @@ function relabelPage(){
 let byHand=false
 const title=(c:Course)=>c.mode===2?'Cross-country':c.mode===1?'Dressage':'Show jumping'
 const detail=(c:Course)=>c.mode===1?test(c.id).length+' movements · 20 × 60 m':c.g.filter(g=>g.k&&!g.alt).length+(c.id==='intro'?' effort · ':' efforts · ')+Math.round(c.len).toLocaleString('en-US')+' m · '+time(c.limit).slice(0,-3)
-const guideCanvas='<canvas class="minimap" id="course" width="486" height="570" aria-label="Plan of the course"></canvas>'
+const guideCanvas='<canvas class="minimap" id="course" width="972" height="1140" aria-label="Plan of the course"></canvas>'
 const rules=`<span class="tag">Game rules · 04</span><p>The centre of the horse’s trunk triggers each line. Cross the start once in the direction shown. The clock stays live if you circle back. Take each number in order with red triangles on your right. A fallen top pole or foot in open water costs four. The first refusal costs four, the second ends the round. Re-enter a refused combination at A. The clock continues. Each started four seconds over time adds one, or each started second in the jump-off. Twice the allowance ends your ride.</p>
 <span class="tag">Dressage</span><p>Marks out of ten are weighted by coefficient. The judge uses line (30%), rhythm (25%), execution (20%), balance (15%) and transitions (10%). A missed movement earns zero. In Freestyle, phrasing contributes 14% of the mark. Hold the requested position before saluting.</p>
 <span class="tag">Eventing</span><p>Dressage penalties are 1.5 times the difference from 100%, rounded to tenths. Cross-country adds 0.4 per started second past 9:46. Refusals cost 20, then 40. A third ends the test. Take either flagged route at a split. The best three finishers of five count. The team result closes after stadium jumping. The first 25 ride again for individual places.</p>
@@ -231,7 +232,7 @@ function startLesson(n:number){
 function selectProgram(){
  page('comp');const d=disciplines[disc],q=disk.session
  panel('Championships','',tabs(disciplines.map(d=>d.title),disc,'disc',true)+
- `<div class="grid"><div>${q&&!q.ended?choice('resume','Continue · '+programs.find(p=>p.id===q.id)!.name,resumable()):q?.ended?choice('standings','Final standings',programs.find(p=>p.id===q.id)!.name):''}${d.programs.map(i=>choice('program'+i,programs[i].name,programs[i].desc)).join('')}</div><div><span class="tag">Single rounds</span>${d.courses.map((c,i)=>row('quick'+i,c.name,detail(c))).join('')}</div></div>`,'',true)
+ `<div class="grid"><div><span class="tag">Full competition</span>${q&&!q.ended?choice('resume','Continue · '+programs.find(p=>p.id===q.id)!.name,resumable()):q?.ended?choice('standings','Final standings',programs.find(p=>p.id===q.id)!.name):''}${d.programs.map(i=>choice('program'+i,programs[i].name,programs[i].desc)).join('')}</div><div><span class="tag">Single round</span>${d.courses.map((c,i)=>row('quick'+i,c.name,detail(c))).join('')}</div></div>`,'',true)
 }
 function training(){
  page('train')
@@ -242,16 +243,16 @@ function training(){
 function fieldSchool(){
  page('field','train')
  const section=sectors[region],part=linked[region]
- const card=singleCard(part,'chain'+region)
+ const card=singleCard(part,'chain'+region,'Fences '+section.a+'–'+section.b)
  const all=sectors.map((d,i)=>choice('region'+i,d.name,'Fences '+d.a+'–'+d.b+' · '+Math.round(linked[i].len)+' m',region===i)).join('')
  const list=singles.slice(section.a-1,section.b).map((c,k)=>singleCard(c,'single'+(section.a-1+k))).join('')
  panel('Cross-country school','',`<div class="fieldschool"><div><select id="regionpick" aria-label="Practice sector">${sectors.map((q,i)=>'<option value="'+i+'" '+(i===region?'selected':'')+'>'+q.a+'–'+q.b+' · '+q.name+'</option>').join('')}</select><div class="sectorlist">${all}</div></div><div>${card}<p>${section.cue}</p><span class="tag">One fence at a time</span>${list}</div></div>`,btn('school5','Ride all 35'),true)
  const b=ui.querySelector<HTMLElement>('[data-act="region'+region+'"]')!
  if(b.offsetHeight){b.scrollIntoView({block:'nearest',inline:'center'});b.focus({preventScroll:true})}
  else el('regionpick').focus({preventScroll:true})
- function singleCard(c:Course,id:string){
+ function singleCard(c:Course,id:string,name=c.name){
   const best=personal(disk,c)
-  return row(id,c.name,Math.round(c.len)+' m'+(c.g.some(g=>g.alt)?' · two lines':'')+(best?' · Best '+time(best.result.time)+' · '+best.result.score+' pen.':''))
+  return row(id,name,Math.round(c.len)+' m'+(c.g.some(g=>g.alt)?' · two lines':'')+(best?' · Best '+time(best.result.time)+' · '+best.result.score+' pen.':''))
  }
 }
 function ghostControl(){
@@ -330,7 +331,7 @@ function brief(){
  const race=(timed?goal('Gold','Clear round',time(goldTime(course,horse)).slice(0,-3),'goldgoal'):'')+(open&&first&&lead?goal(first.name,first.horse,time(lead)):'')
  const target=(race?'<div class="goals">'+race+'</div>':'')+(open&&first&&twoRounds(course)&&!grandPrix?`<p>${leader!.filter(q=>q.off).length} clear so far. A clear round goes to the jump-off.</p>`:'')
  const fresh=disk.rides.length<3
- const pressed=(k:string,verb:string)=>`<span>${hint(k)}${verb}</span>`
+ const pressed=(k:string,verb:string)=>hint(k)&&`<span>${hint(k)}${verb}</span>`
  const keysline=!fresh?'':d?pressed('up','Trot')+pressed('halt','Halt')+pressed('jump','Salute')+pressed('line','Line help'):pressed('up',xc?'Canter, gallop':'Canter')+'<span>'+hint('left')+hint('right')+'Turn</span>'+(cfg.help?pressed('jump','Jump'):'')+pressed('long','Lengthen')+pressed('collect','Collect')
  panel(titleOf(course),stage,`<div class="grid event"><section><div class="stats">${facts}</div><p>${course.question}</p>${target}
  <div class="pairrow"><img alt="" src="./stable/head-${open?course.circuit!.mount:horse}.webp"><div><h3>${p.name} &amp; ${entryName(course,horse)}</h3><small>${p.team} ${p.bib}</small></div>${open?btn('circuit','Change','link push'):round&&round.stage?'':btn('pair','Change','link push')}</div>
@@ -350,14 +351,14 @@ function brief(){
 function guide(){
  page('guide',guideFrom)
  const d=course.mode===1,moves=d?test(course.id):[],stride=canter(horse)*.6
- const entries=d?table(['','Movement','Aid','×'],moves.map((m,i)=>`<tr><td>${i+1}</td><td>${m.name}</td><td>${spoken(m.aid)}</td><td>${m.coef}</td></tr>`),'Movements'):table(['','Fence','Height','Spread','From the last','Strides'],course.g.map((g,i)=>{
+ const entries=d?table(['','Movement','Aid','Coef.'],moves.map((m,i)=>`<tr><td>${i+1}</td><td>${m.name}</td><td>${spoken(m.aid)}</td><td>${m.coef}</td></tr>`),'Movements'):table(['','Fence','Height','Spread','From the last','Strides'],course.g.map((g,i)=>{
   let prev=i-1
   while(prev>0&&(course.g[prev].num===g.num&&g.alt||course.g[prev].alt&&!wide))prev--
   const last=course.g[prev],distance=i?len(last.p,g.p):0
   const straight=i&&last.k&&g.k&&last.d[0]*g.d[0]+last.d[1]*g.d[1]>.96&&course.mode!==2
   const count=straight?Math.max(0,(distance-last.l-3.6)/stride):0
   return `<tr><td>${g.k?label(g):''}</td><td>${g.k?['',g.l?'Oxer':'Vertical','Open water','Timber','Bank','Brush','Ditch'][g.k]:label(g)}</td><td>${g.h&&g.k!==2?g.h.toFixed(2):''}</td><td>${g.k&&g.l?g.l.toFixed(2):''}</td><td>${distance?distance.toFixed(1)+' m':''}</td><td>${count?count.toFixed(1):''}</td></tr>`}),'Fences')
- panel('Course guide',titleOf(course),`<div class="grid"><div><div class="card">${guideCanvas}</div><p class="under">${d?'Enter at A and ride towards C. X, in the middle, is marked on the plan only.':course.mode===2?'The preferred line is gold. At a split both pairs of flags count.':entryName(course,horse)+' covers '+stride.toFixed(2)+' m in a canter stride, with 1.80 m to land and 1.80 m to take off. Strides are counted on straight lines only.'}</p></div><div>${entries}<details><summary>Rules</summary>${rules}</details></div></div>`,(!d?btn('walk','Walk the course'):'')+(!d&&course.mode!==2&&guideFrom==='brief'?btn('design','Plan the turns'):'')+btn('controls','Controls'),true)
+ panel('Course guide',titleOf(course),`<div class="grid"><div><div class="card">${guideCanvas}</div><p class="under">${d?'Enter at A and ride towards C. X, in the middle, is marked on the plan only.':course.mode===2?'Where a fence has two pairs of flags, jump either one.':entryName(course,horse)+' covers '+stride.toFixed(2)+' m in a canter stride, with 1.80 m to land and 1.80 m to take off. Strides are counted on straight lines only.'}</p></div><div>${entries}<details><summary>Rules</summary>${rules}</details></div></div>`,(!d?btn('walk','Walk the course'):'')+(!d&&course.mode!==2&&guideFrom==='brief'?btn('design','Plan the turns'):'')+btn('controls','Controls'),true)
  map(el('course') as HTMLCanvasElement,course,guideFrom==='pause'?run.s:undefined,d?moves.flatMap(m=>m.path):planned||suggested(course,wide),true,true)
 }
 function design(){
@@ -444,22 +445,22 @@ const replaySize=new ResizeObserver(([entry])=>{
   lastView=0
  }
 })
-const touch=[['left','◀'],['right','▶'],['down','−'],['up','+'],['jump','Jump']]
+const touch=[['left','◀'],['right','▶'],['down','−'],['up','+'],['collect','Collect'],['jump','Jump']]
 function hudView(replay=false){
  const p=pairs[horse],rec=run.rec,end=Math.max(1,rec.ticks)
- const buttons=challenge(course)?[...touch.slice(0,4),['long','Extend'],touch[4]]:touch
+ const buttons=challenge(course)?[...touch.slice(0,4),['long','Lengthen'],...touch.slice(4)]:touch,button=([id,name]:string[])=>'<button data-held="'+id+'">'+(id==='jump'&&run.judge?'Prepare':name)+'</button>'
  const venue=course.circuit?stops[course.circuit.site].city:lessonAt>=0?lessonTitle(lessonAt):course.mode===2?'Attica':'Athens'
  const info=`<div class="hud" id="hud">${replay?'':`<div class="corner">${only('pause','pause','Pause')}</div><div id="card"><b>${venue}</b><span>${titleOf(course)}</span></div>`}
  <div id="note"></div><div id="mark" hidden aria-hidden="true"></div><div id="rating" aria-hidden="true"></div>
  <div id="prompt"><div id="cue"></div><div id="bar" hidden><i></i></div></div>
  <div class="strap"><img src="${colours(p.team)}" alt="${p.team}" width="60" height="40"><span class="who"><b>${p.name}</b><small>${entryName(course,horse)}</small></span><span class="pens" id="pens"><span class="sr">${run.judge?'Score':'Faults'}</span><b id="fault"></b></span><span class="time" id="timer"><span class="sr">Time</span><b id="clock"></b></span><span class="tagline" id="clocktag"></span></div>
  <div id="caption" aria-hidden="true"></div><canvas id="radar" width="258" height="323" aria-label="Course map"></canvas></div>`
- const ticks=rec.events.filter(e=>e.type===3||e.type===7).map(e=>`<i style="left:${(100*e.tick/end).toFixed(2)}%"${rec.events.some(q=>[6,7,8,14].includes(q.type)&&q.index===e.index&&Math.abs(q.tick-e.tick)<140)?' class="bad"':''}>${course.g[e.index]?label(course.g[e.index]).replace(' • wide',''):''}</i>`).join('')
+ const ticks=rec.events.filter(e=>e.type===3||e.type===7).map(e=>`<i style="left:${(100*e.tick/end).toFixed(2)}%"${rec.events.some(q=>[6,7,8,14].includes(q.type)&&q.index===e.index&&Math.abs(q.tick-e.tick)<140)?' class="bad"':''}>${course.g[e.index]?.part<2?course.g[e.index].num||'':''}</i>`).join('')
  ui.innerHTML=(replay?`<div class="ride-ui"><div class="inline"><b id="moment"></b><span class="tiny">${titleOf(course)}</span><span class="push" id="replayclock"></span></div>
  <div class="track">${ticks}<input id="seek" aria-label="Replay position" type="range" min="0" max="${rec.ticks}" value="0"></div>
  <div class="inline">${only('prev','prev','Previous tick')}${only('play','pause','Play or pause')}${only('next','next','Next tick')}
  <select id="speedplay" aria-label="Playback speed">${[.05,.25,.5,1,2].map(v=>'<option '+(v===1?'selected':'')+' value="'+v+'">'+v+'×</option>').join('')}</select>${btn('cam','<kbd>C</kbd><span id="camname">'+camName()+'</span>','plain')}${btn('hud','<kbd>U</kbd>Graphics','plain')}${btn('photo','<kbd>P</kbd>Photo','plain')}${canFilm()?btn('clip','Save clip','plain'):''}
- <select class="push" aria-label="Jump to moment" id="bookmark"><option value="-1">Moments</option>${rec.id==='salute'?['Gather reins','Hand over','Salute','Retake'].map((m,i)=>'<option value="'+(rec.marks[1].tick+[0,34,86,161][i])+'">'+m+'</option>').join(''):''}${rec.events.filter(e=>[2,3,5,6,7,8,9,12,15].includes(e.type)).map(e=>'<option value="'+Math.max(0,e.tick-(e.type===12?4:45))+'">'+eventLabel(e)+'</option>').join('')}${rec.marks.map(m=>'<option value="'+Math.max(0,m.tick-300)+'">'+m.name+'</option>').join('')}</select>${btn('back','<kbd>Esc</kbd>Back','plain')}</div></div>`:'')+info+(replay?'':`<div class="touch">${buttons.map(([id,name])=>'<button data-held="'+id+'" class="'+(id==='down'?'push':'')+'">'+(id==='jump'&&run.judge?'Prepare':name)+'</button>').join('')}</div>`)
+ <select class="push" aria-label="Jump to moment" id="bookmark"><option value="-1">Moments</option>${rec.id==='salute'?['Gather reins','Hand over','Salute','Retake'].map((m,i)=>'<option value="'+(rec.marks[1].tick+[0,34,86,161][i])+'">'+m+'</option>').join(''):''}${rec.events.filter(e=>[2,3,5,6,7,8,9,12,15].includes(e.type)).map(e=>'<option value="'+Math.max(0,e.tick-(e.type===12?4:45))+'">'+eventLabel(e)+'</option>').join('')}${rec.marks.map(m=>'<option value="'+Math.max(0,m.tick-300)+'">'+m.name+'</option>').join('')}</select>${btn('back','<kbd>Esc</kbd>Back','plain')}</div></div>`:'')+info+(replay?'':`<div class="touch"><div>${buttons.slice(0,2).map(button).join('')}</div><div>${buttons.slice(2,4).map(button).join('')}</div><div>${buttons.slice(4).map(button).join('')}</div></div>`)
  replaySize.disconnect();bottomInset=0;shown='';hideMark()
  if(replay)replaySize.observe(ui.querySelector('.ride-ui')!)
  canvas.style.cursor='grab'
@@ -490,7 +491,7 @@ function updateHud(){
  const screenHud=el('hud')
  screenHud.hidden=!hud||live&&cfg.hud===2
  screenHud.dataset.pace=s[4].toFixed(1)
- let fault=j?run.score.toFixed(1)+'%':String(+s[27].toFixed(1)),clock=time(courseTime)
+ let fault=j?j.marks.length?run.score.toFixed(1)+'%':'–':String(+s[27].toFixed(1)),clock=time(courseTime)
  view.land.board(clock,fault,pairs[horse].team+'   '+pairs[horse].bib+'   '+pairs[horse].name+'   '+entryName(course,horse),j?'MOVEMENT  '+Math.min(j.index+1,j.moves.length):s[29]===1?'FINISH':'NEXT   '+(g?label(g):'FINISH'))
  if(screen==='replay')replayMoment()
  near=j?undefined:approach(course,s)
@@ -505,15 +506,16 @@ function updateHud(){
  if(j)tag=course.id==='music'&&s[25]>=0?[phrase(Math.floor(s[26]/.625)).part.title,'96 BPM']:['Movement '+Math.min(j.index+1,j.moves.length)+' of '+j.moves.length,(j.m?.name||'Salute').replace(/^.* · /,'')]
  else if(live&&course.mode===2&&s[25]>=0&&aids()<2){
   const delta=Math.round(s[26]-progressAt(course,run.j)*s[31])
-  tag=[delta===0?'On':delta>0?'Behind':'Ahead of',delta===0?'pace':Math.abs(delta)+' s']
+  tag=['Pace',delta===0?'On time':Math.abs(delta)+' s '+(delta>0?'behind':'ahead')]
  }else if(limit&&late>0)tag=['Over time','+'+(course.mode===2?(.4*Math.ceil(late)).toFixed(1):Math.ceil(late/(course.mode===3?1:4))),true]
  else if(limit&&limit-courseTime<10)tag=['Allowed',Math.ceil(limit-courseTime)+' s left',true]
  else if(live&&target&&!s[27])tag=['To beat',time(target)]
  else if(limit)tag=['Allowed',time(limit).slice(0,-3)]
  const line=tag?`<small>${tag[0]}</small> <b>${tag[1]}</b>`:''
  if(line!==shownTag){el('clocktag').innerHTML=shownTag=line;el('clocktag').classList.toggle('warn',!!tag?.[2])}
+ const call=live&&lessonAt>=0?coach(lessonAt,course,s):''
  const cue:[string,string,boolean?]|undefined=!live?undefined:j?aids()<2?testCue():undefined:marks&&g?rideCue(g):undefined
- const ready=!!cue?.[2],words=cue?(cue[0]?hint(cue[0]):'')+cue[1]:''
+ const ready=!!cue?.[2],words=cue&&!call.includes('{'+cue[0]+'}')?(cue[0]?hint(cue[0]):'')+cue[1]:''
  if(words!==shown){el('cue').innerHTML=words;el('cue').className=ready?'ready':'';shown=words}
  // Balance, against the line it has to reach before the fence.
  const low=cue?.[0]==='collect'
@@ -522,9 +524,8 @@ function updateHud(){
  const reached=marks&&!!near?.ready&&near.last&&aids()===1
  if(reached&&!lastReady){if(cfg.beeps)audio.note(793,.036,.131);rumble(input.index,'spot',cfg.rumble)}
  lastReady=Number(reached)
- const call=live&&lessonAt>=0?spoken(coach(lessonAt,course,s)):''
- const note=performance.now()<noticeUntil?modeHint:call
- if(note!==shownNote){el('note').innerHTML=shownNote=note;el('note').classList.toggle('call',note===call&&!!call)}
+ const note=performance.now()<noticeUntil?modeHint:spoken(call)
+ if(note!==shownNote){el('note').innerHTML=shownNote=note;el('note').classList.toggle('call',!!call&&performance.now()>=noticeUntil)}
  if(captionUntil&&performance.now()>captionUntil){el('caption').textContent='';captionUntil=0}
  const radar=el('radar'),plan=cfg.map&&aids()<2&&cfg.hud===0&&lessonAt<0
  radar.hidden=!plan
@@ -564,7 +565,7 @@ let streak=0
 function rideCue(g:Course['g'][number]):[string,string,boolean?]|undefined{
  const s=run.s,xc=course.mode===2,timed=challenge(course)
  if(s[19]>=0||!(s[2]>-61||xc)||s[29])return
- if(s[28]&&s[5]===0&&s[21]<3.2)return ['back','Step back']
+ if(s[28]&&s[5]===0&&s[21]<3.2)return ['down','Hold to step back']
  if(s[5]<3)return ['up','Canter']
  if(xc&&s[5]===3&&s[21]>18)return ['up','Gallop']
  const zone=timed&&s[25]>=0?paceSections(course,run.path)[run.j]:Pace.Cruise
@@ -768,7 +769,7 @@ function record(e:RideEvent){
    streak=0;rate(e.type===6?'Rail':e.type===7?'Refusal':'Water','fault','+'+(+e.value.toFixed(1)));announce(eventLabel(e)+', '+e.value+' faults')
    caption(e.type===6?'Rail falls':e.type===7?'Horse stops':'Splash')
    rumble(input.index,e.type===6?'rail':'stop',cfg.rumble)
-   if(e.type===7&&lessonAt<0&&aids()<2)notify('Hold '+hint('back')+' to step back, then ride at it again.',3.4)
+   if(e.type===7&&lessonAt<0&&aids()<2)notify('Hold '+hint('down')+' to step back, then ride at it again.',3.4)
   }
   if(e.type===4&&course.mode===2&&course.id==='xc'&&segment(course.g[e.index].num).b===course.g[e.index].num){
    const name=segment(course.g[e.index].num).name
@@ -1004,8 +1005,8 @@ async function saveClip(){
  b?.classList.add('live');if(b)b.textContent='Stop and save'
  if(!play)action('play')
 }
-function confirmation(name:string,title:string,desc:string,act:string,back='pause'){
- page(name,back);panel(title,course.name,'<p>'+desc+'</p>',primary(act,'Confirm')+btn('back','Cancel'),false,'')
+function confirmation(name:string,title:string,desc:string,act:string,yes:string,back='pause'){
+ page(name,back);panel(title,'','<p>'+desc+'</p>',primary(act,yes)+btn('back','Cancel'),false,'')
 }
 function go(name:string){
  if(name==='home')goHome()
@@ -1129,7 +1130,7 @@ function perform(a:string){
  else if(a==='draw')drawList()
  else if(a==='standings')classification()
  else if(a==='salute')salute()
- else if(a==='withdraw')confirmation('withdraw','Withdraw from the competition','Close the championship before starting this round? Your earlier scores will remain on the sheet.','withdrawn','draw')
+ else if(a==='withdraw')confirmation('withdraw','Withdraw?','The championship ends here. Your scores so far stay on the sheet.','withdrawn','Withdraw','draw')
  else if(a==='withdrawn'&&round){
   advance(round,{score:0,time:0,status:7},round.fatigue)
   disk.session=round;persist();classification()
@@ -1156,7 +1157,7 @@ function perform(a:string){
  else if(a.startsWith('quick'))pick(disciplines[screen==='brief'?0:disc].courses[id],screen==='brief'?'home':'comp')
  else if(a.startsWith('school'))pick([intro,...practice][id],'train',true)
  else if(a.startsWith('program')){
-  if(disk.session&&!disk.session.ended)confirmation('replace','New championship','Completing a round in the new championship will replace the saved campaign. Your replay archive stays intact.','new'+id,'comp')
+  if(disk.session&&!disk.session.ended)confirmation('replace','Start again?','The first round you finish replaces the championship you have saved.','new'+id,'Start','comp')
   else action('new'+id)
  }
  else if(a.startsWith('new'))pick(programs[id].stages[0],'comp',false,create(programs[id].id,horse))
@@ -1180,10 +1181,14 @@ function perform(a:string){
   // Only a championship round is worth a question.
   if(screen==='results'){if(!round&&!outcome?.waiting)begin(true)}
   else if(rehearsal||!round)begin(true)
-  else{if(screen==='riding')pause();confirmation('restart','Restart the round','This attempt is discarded. Earlier championship scores stay.','start')}
+  else{if(screen==='riding')pause();confirmation('restart','Restart?','This attempt is discarded. Earlier scores stay.','start','Restart')}
  }
- else if(a==='leave')confirmation('leave','Leave the arena','Discard this attempt and return to the main menu. Your last completed round remains saved.','home')
- else if(a==='retire')confirmation('retire','Retire from this round','Retirement ends the current attempt and any active championship.','retired')
+ else if(a==='leave'){
+  // Only a round that has cost some time is worth a question.
+  if(!round&&run.s[26]<20)goHome()
+  else confirmation('leave','Leave the arena?','This attempt is discarded.','home','Leave')
+ }
+ else if(a==='retire')confirmation('retire','Retire?',round?'This ends the championship.':'The round ends here.','retired','Retire')
  else if(a==='retired')endRide(true)
  else if(a==='cam'){nextCamera()}
  else if(a==='hud'){hud=!hud;updateHud();if(el('lesson'))el('lesson').classList.toggle('below',hud)}
@@ -1397,7 +1402,7 @@ ui.addEventListener('change',async e=>{
  if(b.id==='regionpick'){region=+b.value;fieldSchool()}
  if(b.id==='file'&&b.files?.length){
   pending=undefined
-  try{pending=checked(JSON.parse(await b.files[0].text()));confirmation('import','Import progress','Replace this browser’s archive with '+pending.rides.length+' saved rides?','commit','settings')}
+  try{pending=checked(JSON.parse(await b.files[0].text()));confirmation('import','Replace the save?','The file holds '+(pending.rides.length===1?'one ride':pending.rides.length+' rides')+'. It replaces everything saved here.','commit','Replace','settings')}
   catch{toast('This archive is damaged or belongs to another game version.')}
  }
 })

@@ -2,24 +2,41 @@ import {challenge,paceSections,Pace} from '../content/pace'
 import {Course,P,label,len} from '../content/courses'
 import {letters} from './venue'
 import {clip} from './mesh'
+// How a plan sits on its canvas. The full plan is drawn on a sheet 486 wide,
+// whatever the pixels, and moves in on the part of the arena the course uses.
+export function sheet(canvas:HTMLCanvasElement,c:Course,s?:Float32Array,full=false){
+ const unit=full?canvas.width/486:1,w=canvas.width/unit,h=canvas.height/unit,dress=c.mode===1,xc=c.mode===2
+ let size=[104,135],X=0,Y=0
+ if(dress){size=[33,74];Y=30}
+ else if(xc&&!full&&s){X=s[1];Y=s[2];size=[190,230]}
+ else{
+  const xs=c.route.map(a=>a[0]),ys=c.route.map(a=>a[1]),l=Math.min(...xs),r=Math.max(...xs),b=Math.min(...ys),t=Math.max(...ys)
+  if(xc){X=(l+r)*.5;Y=(b+t)*.5;size=[(r-l)*1.16,(t-b)*1.16]}
+  else if(full){
+   // Keep a drag of six metres and the numbers beside the fences in view.
+   size=[Math.max(52,Math.min(94,r-l+22)),Math.max(61,Math.min(124,t-b+20))]
+   const grow=Math.max(size[0]/w,size[1]/h),side=Math.max(0,47-w*grow/2),end=Math.max(0,62-h*grow/2)
+   X=clip((l+r)*.5,-side,side);Y=clip((b+t)*.5,-end,end)
+  }
+ }
+ const scale=Math.min(w/size[0],h/size[1])
+ return {unit,w,h,scale,px:(x:number)=>w*.5+(x-X)*scale,py:(y:number)=>h*.5-(y-Y)*scale,X,Y}
+}
 export function map(canvas:HTMLCanvasElement,c:Course,s?:Float32Array,route=c.route,guide=true,full=false,ghost?:Float32Array,section=0){
  if(!canvas)return
  const ctx=canvas.getContext('2d')!,dress=c.mode===1,xc=c.mode===2
- const w=canvas.width,h=canvas.height
- ctx.clearRect(0,0,w,h)
- const size=dress?[33,74]:xc?[2000,1750]:[104,135]
- let X=0,Y=dress?30:0
- if(xc&&(!s||full)){let xs=c.route.map(a=>a[0]),ys=c.route.map(a=>a[1]),l=Math.min(...xs),r=Math.max(...xs),t=Math.max(...ys),b=Math.min(...ys)
-  X=(l+r)*.5;Y=(t+b)*.5;size[0]=(r-l)*1.16;size[1]=(t-b)*1.16
- }
- if(xc&&!full&&s){X=s[1];Y=s[2];size[0]=190;size[1]=230}
- const scale=Math.min(w/size[0],h/size[1]),px=(x:number)=>w*.5+(x-X)*scale,py=(y:number)=>h*.5-(y-Y)*scale
- ctx.save()
+ // A cross-country loop decides the shape of its own sheet.
+ if(xc&&full){const ys=c.route.map(a=>a[1]),xs=c.route.map(a=>a[0]);canvas.height=Math.min(1240,Math.round(canvas.width*(Math.max(...ys)-Math.min(...ys))/(Math.max(...xs)-Math.min(...xs))))}
+ const {unit,w,h,scale,px,py,X,Y}=sheet(canvas,c,s,full)
+ ctx.clearRect(0,0,canvas.width,canvas.height)
+ ctx.save();ctx.scale(unit,unit)
  ctx.lineJoin='round';ctx.lineCap='round'
+ if(xc&&!full){ctx.fillStyle='#0b100d5c';ctx.fillRect(0,0,w,h)}
  if(!xc){
-  ctx.fillStyle=full?'#ffffff0f':'#0b100d5c';ctx.strokeStyle='#ffffff8c';ctx.lineWidth=full?1.6:2.4
+  ctx.fillStyle=full?'#0b100db3':'#0b100d5c';ctx.strokeStyle='#ffffff8c';ctx.lineWidth=full?1.6:2.4
   let a=dress?10:45,b=dress?30:60
-  ctx.fillRect(px(-a),py(Y+b),2*scale*a,2*scale*b);ctx.strokeRect(px(-a),py(Y+b),2*scale*a,2*scale*b)
+  const middle=dress?30:0
+  ctx.fillRect(px(-a),py(middle+b),2*scale*a,2*scale*b);ctx.strokeRect(px(-a),py(middle+b),2*scale*a,2*scale*b)
  }
  const timed=challenge(c),masters=c.id.startsWith('masters')||timed
  // Split on fence numbers so an entire combination stays together.
@@ -96,39 +113,39 @@ export function map(canvas:HTMLCanvasElement,c:Course,s?:Float32Array,route=c.ro
    if(!selected(j))return
    let [x,y]=g.p,[a,b]=g.d,d=Math.max(g.w*scale*.5,xc?3:6),u=px(x),v=py(y)
    let active=s&&j===s[24]
-   if(!g.k&&!(timed&&full)){ctx.fillStyle='#fff';if(!xc||!full)ctx.fillText(g.num?'F':'S',u+15,v)}
+   if(!g.k&&!full&&!xc){ctx.fillStyle='#fff';ctx.fillText(g.num?'F':'S',u+15,v)}
    ctx.strokeStyle=active?'#e5483f':s&&j<s[24]?'#ffffff6b':'#fff';ctx.lineWidth=active?7:3.4;ctx.beginPath();ctx.moveTo(u-b*d,v-a*d);ctx.lineTo(u+b*d,v+a*d);ctx.stroke()
-   if(full&&g.k&&!g.alt&&!timed){
-    const text=label(g),x=u+(u>w*.8?-1:1)*(d+14)
-    ctx.fillStyle='#fff'
-    if(c.id.startsWith('masters')){
-     ctx.lineWidth=5;ctx.strokeStyle='#0b100d';ctx.strokeText(text,x,v)
-    }
-    ctx.fillText(text,x,v)
-   }
   })
  }
- if(timed&&full){
-  // Lay labels along the fence axis, choosing a free wing and
-  // leaving space for nearby rails and previously placed numbers.
-  const labels:P[]=[],rails=c.g.map(g=>[px(g.p[0]),py(g.p[1])])
-  ctx.font="bold 20px 'Archivo Variable',Arial,sans-serif"
+ if(full&&!dress){
+  // Number plates stand beside the right wing where there is room, clear of
+  // the rails, the line and each other. A combination keeps its letters.
+  const put:number[][]=[],rails=c.g.flatMap((g,j)=>selected(j)?[-.8,0,.8].map(t=>[px(g.p[0]+g.d[1]*g.w*.5*t),py(g.p[1]-g.d[0]*g.w*.5*t)]):[])
+  const line=route.filter((_,i)=>i%2===0).map(a=>[px(a[0]),py(a[1])])
+  const small=xc||c.g.length>18,tall=small?17:20
+  ctx.font=`680 ${small?13:15}px 'Archivo Variable',Arial,sans-serif`
   c.g.forEach((g,j)=>{
-   if(!selected(j))return
-   const [u,v]=rails[j],[a,b]=g.d
+   if(!selected(j)||g.alt&&xc)return
+   const text=g.k?label(g).replace(' • wide',''):g.num?'Finish':'Start',wide=ctx.measureText(text).width+(g.k?10:4)
+   const [u,v]=[px(g.p[0]),py(g.p[1])],[a,b]=g.d,reach=Math.max(g.w*scale*.5,xc?3:6)+wide*.5*Math.abs(b)+tall*.5*Math.abs(a)+5
    let best=Infinity,x=u,y=v
-   for(const d of [30,-30,42,-42])for(const off of [0,15,-15,27,-27]){
-    const q=u+b*d+a*off,r=v+a*d-b*off
-    if(q<19||r<12||q>w-19||r>h-12)continue
-    let cost=Math.abs(d)+Math.abs(off)
-    for(const [l,t] of labels)if(Math.abs(l-q)<40&&Math.abs(t-r)<23)cost+=1000
-    for(const [l,t] of rails)if(Math.abs(l-q)<26&&Math.abs(t-r)<16)cost+=100
+   for(const out of [1,-1,1.35,-1.35,1.8,-1.8])for(const along of [0,12,-12,24,-24,36,-36]){
+    const q=u+b*reach*out+a*along,r=v+a*reach*out-b*along
+    if(q<wide*.5+2||r<tall*.5+2||q>w-wide*.5-2||r>h-tall*.5-2)continue
+    const hits=(l:number,t:number,more=0,room=2)=>Math.abs(l-q)<(wide+more)*.5+room&&Math.abs(t-r)<tall*(more?1:.5)+room
+    let cost=Math.abs(out)*8+(out<0?5:0)+Math.abs(along)*.4
+    for(const [l,t,o] of put)if(hits(l,t,o))cost+=1000
+    for(const [l,t] of rails)if(hits(l,t))cost+=90
+    for(const [l,t] of line)if(hits(l,t,0,0))cost+=9
     if(cost<best){x=q;y=r;best=cost}
    }
-   labels.push([x,y])
-   const t=g.k?label(g):g.num?'F':'S'
-   ctx.lineWidth=5;ctx.strokeStyle='#0b100d';ctx.strokeText(t,x,y)
-   ctx.fillStyle='#fff';ctx.fillText(t,x,y)
+   put.push([x,y,wide])
+   const active=s&&j===s[24]
+   if(g.k){
+    ctx.fillStyle=active?'#d2342a':'#fbfaf5';ctx.fillRect(x-wide*.5,y-tall*.5,wide,tall)
+    ctx.fillStyle=active?'#fff':'#0b100d'
+   }else ctx.fillStyle='#fff'
+   ctx.fillText(text,x,y+1)
   })
  }
  if(ghost){

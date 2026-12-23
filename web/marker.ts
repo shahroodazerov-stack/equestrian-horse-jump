@@ -18,7 +18,7 @@ export function mark(c:Course,i:number,s:Float32Array,eye:PerspectiveCamera,a?:A
  at.applyMatrix4(eye.matrixWorldInverse)
  const behind=at.z>-.5
  at.applyMatrix4(eye.projectionMatrix)
- const w=innerWidth,h=innerHeight,pad=Math.min(w,h)*.075
+ const w=innerWidth,h=innerHeight,pad=Math.max(48,Math.min(w,h)*.075)
  let px=(at.x*.5+.5)*w,py=(.5-at.y*.5)*h
  const off=behind||px<pad||px>w-pad
  if(off){const right=behind?at.x<0:px>w/2;px=right?w-pad:pad;py=h*.42;box.dataset.edge=right?'right':'left'}

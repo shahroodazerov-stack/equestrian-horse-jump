@@ -16,12 +16,13 @@ export function button(id:string,i:number){
  if(!name)return ''
  return `<kbd class="pad${i<4?' face':''}">${shapes[name]?`<svg viewBox="0 0 24 24" aria-label="${name}"><path d="${shapes[name]}"/></svg>`:name}</kbd>`
 }
+const touch:Record<string,string>={up:'+',down:'−',left:'◀',right:'▶'}
 // What to press for a riding aid.
 export function aid(input:Input,k:string){
  if(input.device==='pad'){
   if(k==='left'||k==='right')return `<kbd class="pad">${input.cfg.layout===2?'RS':'LS'} ${k==='left'?'←':'→'}</kbd>`
   return button(input.pad,buttonFor(input.cfg.layout,k))
  }
- if(input.device==='touch')return ''
+ if(input.device==='touch')return touch[k]?'<kbd>'+touch[k]+'</kbd>':''
  return '<kbd>'+keyname(input.cfg.bindings[k])+'</kbd>'
 }

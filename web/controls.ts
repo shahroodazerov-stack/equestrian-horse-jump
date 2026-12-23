@@ -32,11 +32,12 @@ export type Device='keys'|'pad'|'touch'
 const directions:[number,number,string][]=[[12,-1,'go-up'],[13,1,'go-down'],[14,-1,'go-left'],[15,1,'go-right']]
 export class Input{
  held=new Map<string,number>();steps:number[]=[];queue=0;analog=0;pressure=0;triggers=0;pad='';prev:boolean[]=[];capture='';index=-1
- device:Device='keys'
- private repeat=0;private heading='';private pulled=false
+ device:Device=matchMedia('(pointer:coarse)').matches?'touch':'keys'
+ private repeat=0;private heading='';private pulled=false;private backing=false
  constructor(public cfg:Settings,public action:(a:string)=>void,public steerCam:(x:number,y:number)=>void){}
  ups=()=>1 // Gait steps for one press of the key.
  halted=()=>false
+ reverses=()=>false // Holding the lower gait at a halt steps back, as after a refusal.
  changed=()=>{} // The player took up another device.
  use(d:Device){if(d!==this.device){this.device=d;this.changed()}}
  clear(){this.steps.length=0;this.queue=0;this.held.clear();this.analog=this.pressure=this.triggers=0}
@@ -64,12 +65,13 @@ export class Input{
  }
  read(spec:number):Controls{
   const now=performance.now()
+  this.backing=this.held.has('down')&&(this.backing||this.halted()&&this.reverses()&&now-this.held.get('down')!>420)
   let c=empty(),h=(k:string)=>this.held.has(k)?1:0,long=(k:string)=>h(k)&&now-this.held.get(k)!>320?1:0
   // Steps of a 64th keep a recorded round small and lose nothing by hand.
   c[0]=Math.round(clip((this.rein('right',now)-this.rein('left',now)+this.analog)*this.cfg.sensitivity,-1,1)*64)/64
   c[1]=.68*(long('up')-long('down'))+this.triggers;c[2]=h('long')-h('short')
   c[3]=Math.max(h('collect'),this.pressure);c[4]=h('latR')-h('latL')
-  c[5]=(this.steps.shift()||0)|this.queue|(h('back')?64:0);this.queue=0
+  c[5]=(this.steps.shift()||0)|this.queue|(h('back')||this.backing?64:0);this.queue=0
   c[6]=this.cfg.help;c[7]=(spec===4||Math.abs(spec)===5)?spec:h('jump')&&spec>0&&spec<=3?spec:0
   return c
  }
