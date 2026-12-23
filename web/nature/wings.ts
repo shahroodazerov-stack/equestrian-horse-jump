@@ -209,6 +209,18 @@ export const owls=(t:C=[.40,.27,.145],face:C=[.66,.53,.34],stump:C=bark):Wing=>s
  };s.put(1.12,0,.28,k=>owl(k,1));s.put(2.95,-.35,-.1,k=>owl(k,.58));s.put(2.35,1.15,1.1,k=>trunk(k,[0,.26,-.65],[0,.26,.65],.27,12));for(let i=0;i<3;i++)s.bed(.5+i*1.2,1.25,.75)
 }
 const disc_=(k:Kit,y:number,r:number,n:number,t:C)=>{for(let i=0;i<n;i++){const a=i/n*tau,b=(i+1)/n*tau;k.tri([0,y,0],[r*sin(a),y,r*cos(a)],[r*sin(b),y,r*cos(b)],L.cut,t,[0,0],[r*sin(a),r*cos(a)],[r*sin(b),r*cos(b)])}}
+// A red squirrel with its acorn, carved for a giant: the tail is what is seen from far away.
+export const squirrels=(t:C=[.30,.090,.030],belly:C=[.72,.62,.46],tail:C=[.42,.150,.052]):Wing=>s=>{
+ const n=n_(s,18,11),m=n_(s,12,8),e_=(k:Kit,x:number,y:number,z:number,a:number,b:number,c:number,q=t)=>round_(k,x,y,z,a,b,c,L.boards,q,n,m),one=(k:Kit)=>{
+  turned(k,0,0,[[1.18,-.35],[1.0,.05],[.90,.46]],n,L.boards,bark);disc_(k,.47,.89,n,fresh)
+  e_(k,.12,.96,0,.52,.50,.44);e_(k,-.08,1.44,0,.35,.62,.34);e_(k,-.20,1.36,0,.30,.52,.355,belly);e_(k,-.27,2.08,0,.34,.28,.26);e_(k,-.55,2.01,0,.19,.15,.15);e_(k,-.53,1.95,0,.15,.12,.13,belly);e_(k,-.73,2.03,0,.045,.045,.06,[.02,.015,.012])
+  for(const z of [-1,1]){turned(k,-.17,z*.14,[[.10,2.28],[.085,2.45],[.012,2.78]],7,L.boards,t);e_(k,-.41,2.13,z*.215,.055,.06,.035,[.008,.007,.007]);e_(k,-.20,.57,z*.24,.44,.11,.14);for(let i=0;i<4;i++){const u=i/4,v=(i+1)/4,q=(u:number):P=>[-.22-.52*u,1.66-.16*sin(u*PI),z*(.30-.17*u)];k.beam(q(u),q(v),.17-.04*u,L.boards,t)}}
+  round_(k,-.86,1.62,0,.17,.25,.17,L.plain,[.50,.30,.075],n,m);turned(k,-.86,0,[[.02,2.02],[.03,1.93],[.14,1.88],[.205,1.76],[.20,1.69],[.12,1.68]],n,L.boards,[.13,.085,.035])
+  // The tail: rings along a line that climbs, leans to the back and rolls over at its tip.
+  const c=[[.42,.66,.14],[.80,.72,.26],[1.08,1.02,.36],[1.12,1.44,.41],[.93,1.84,.42],[.80,2.24,.42],[.90,2.62,.38],[1.20,2.80,.29],[1.45,2.68,.17],[1.52,2.52,.03]] as const,w=n_(s,14,9),ring=(j:number,i:number):P=>{const a=c[max(0,j-1)],b=c[min(c.length-1,j+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1]),g=i/w*tau,[x,y,r]=c[j];return [x+(b[1]-a[1])/l*r*cos(g),y-(b[0]-a[0])/l*r*cos(g),r*.66*sin(g)]}
+  for(let j=0;j<c.length-1;j++)for(let i=0;i<w;i++)k.face(ring(j,i+1),ring(j,i),ring(j+1,i),ring(j+1,i+1),L.boards,tail,.84+.22*((i+j)%2))
+ };s.put(1.62,0,.06,k=>one(k));s.put(4.05,-.35,-.10,k=>one(k),{size:.62});s.put(3.0,1.05,1.2,k=>trunk(k,[0,.30,-.8],[0,.30,.8],.31,12));for(let i=0;i<4;i++)s.bed(.6+i*.95,1.45,.80)
+}
 // Straw bee skeps the height of a rider.
 export const skeps=(t:C=[.64,.475,.205]):Wing=>s=>{
  const n=n_(s,22,13),skep=(k:Kit,r:number)=>{
@@ -221,15 +233,27 @@ export const trunks=(skin:C=bark,sawn:C=[.64,.475,.265],r=.50):Wing=>s=>{
  s.put(.34,0,0,k=>{const n=n_(s,20,12);for(let j=0;j<3;j++)for(let i=0;i<3-j;i++){const e=r*(.90+.12*s.q()),z=.95+.14*(s.q()-.5);trunk(k,[r+i*2*r+j*r,r*.94+j*r*1.70,-z],[r+i*2*r+j*r,r*.94+j*r*1.70,z],e,n,skin,[sawn[0]*(.9+.2*s.q()),sawn[1]*(.88+.2*s.q()),sawn[2]*(.85+.2*s.q())])}for(const x of [-.10,6*r+.10])for(const z of [-.55,.55])turned(k,x,z,[[.09,-.4],[.08,1.35],[.01,1.37]],8,L.boards,fresh)});for(let i=0;i<4;i++)s.bed(.6+i*.85,1.45,.72)
 }
 // A stag and a hind of thick oak board, looking at the fence.
-export const stags=(t:C=[.54,.415,.255],antlered=true):Wing=>s=>{
- s.put(1.95,0,.06,k=>{
-  const e=1.16,m=(p:readonly (readonly [number,number])[])=>p.map(([x,y])=>[x*e,y*e] as const),st=antlered&&s.side>0,d=.17
+const stag=(k:Kit,s:Site,t:C,antlered:boolean,horn:C=[.70,.56,.36])=>{
+  const e=1.16,m=(p:readonly (readonly [number,number])[])=>p.map(([x,y])=>[x*e,y*e] as const),st=antlered,d=.17
   board(k,m([[.92,1.52],[.98,1.30],[.90,1.02],[.62,.88],[.10,.84],[-.42,.90],[-.66,1.02],[-.74,1.24],[-.72,1.50],[-.50,1.56],[0,1.50],[.55,1.58],[.80,1.60]]),d,L.boards,t)
   board(k,m([[-.36,1.50],[-.70,1.08],[-.86,1.30],[-.92,1.66],[-1.00,1.94],[-1.22,1.86],[-1.32,1.90],[-1.33,2.00],[-1.12,2.16],[-.98,2.24],[-.84,2.22],[-.74,2.02],[-.58,1.76]]),d,L.boards,t);board(k,m([[-.92,2.16],[-.80,2.20],[-.58,2.38],[-.70,2.16]]),d*.6,L.boards,t)
   for(const [x,y,b] of [[-.62,1.10,0],[-.40,1.0,.10],[.60,1.02,0],[.82,1.20,-.02]] as const){const h=x>.5?1:0;board(k,m([[x-.12,y],[x+.12,y],[x+.08+b+(h?.05:0),.55],[x+.055+b,.10],[x+.09+b,-.12],[x-.07+b,-.12],[x-.035+b,.10],[x-.03+b+(h?.05:0),.55]]),d*.8,L.boards,t,(b?-1:1)*.05)}board(k,m([[.90,1.55],[1.04,1.42],[1.02,1.22],[.94,1.30]]),d*.7,L.boards,t)
-  if(st)for(const z of [-1,1]){const p=(x:number,y:number,o:number):P=>[x*e,y*e,z*o],b:[P,P,number][]=[[p(-.86,2.20,.04),p(-.62,2.52,.22),.10],[p(-.62,2.52,.22),p(-.60,2.92,.38),.09],[p(-.60,2.92,.38),p(-.80,3.30,.46),.075],[p(-.84,2.22,.05),p(-1.18,2.46,.14),.065],[p(-.66,2.48,.20),p(-1.02,2.74,.28),.06],[p(-.60,2.80,.34),p(-.92,3.02,.42),.055],[p(-.62,2.98,.40),p(-.42,3.36,.50),.06],[p(-.74,3.20,.45),p(-.96,3.36,.44),.05]];for(const [a,c,w] of b)k.beam(a,c,w*1.7,L.boards,[.70,.56,.36])}
+  if(st)for(const z of [-1,1]){const p=(x:number,y:number,o:number):P=>[x*e,y*e,z*o],b:[P,P,number][]=[[p(-.86,2.20,.04),p(-.62,2.52,.22),.10],[p(-.62,2.52,.22),p(-.60,2.92,.38),.09],[p(-.60,2.92,.38),p(-.80,3.30,.46),.075],[p(-.84,2.22,.05),p(-1.18,2.46,.14),.065],[p(-.66,2.48,.20),p(-1.02,2.74,.28),.06],[p(-.60,2.80,.34),p(-.92,3.02,.42),.055],[p(-.62,2.98,.40),p(-.42,3.36,.50),.06],[p(-.74,3.20,.45),p(-.96,3.36,.44),.05]];for(const [a,c,w] of b)k.beam(a,c,w*1.7,L.boards,horn)}
+}
+export const stags=(t:C=[.54,.415,.255],antlered=true):Wing=>s=>{
+ s.put(1.95,0,.06,k=>{
+  stag(k,s,t,antlered&&s.side>0)
   k.box(0,-.10,0,2.5,.34,.5,L.boards,dark)
  });s.put(3.35,.35,0,k=>{for(let i=0;i<9;i++){const a=i*.7;k.beam([.12*cos(a),0,.12*sin(a)],[.62*cos(a*1.7),1.3+.5*sin(i*2.1),.45*sin(a*1.7)],.035,L.boards,[.20,.12,.05])}});for(let i=0;i<4;i++)s.bed(.7+i*.8,.80,.8)
+}
+// The gate of a deer park: a stag on one pier and a hind on the other, high enough to stand against the sky.
+export const stagPiers=(stone:C=lime,t:C=[.085,.066,.042]):Wing=>s=>{
+ s.put(1.62,0,0,k=>{
+  k.box(0,-.1,0,2.42,1.0,1.42,L.stucco,stone);k.box(0,.46,0,2.54,.14,1.54,L.stucco,stone,0,1.12);k.box(0,1.36,0,2.02,1.80,1.04,L.rubble,stone);for(const a of [-1,1])for(const b of [-1,1])for(let j=0;j<5;j++)k.box(a*.90,.70+.37*j,b*.41,j%2?.28:.42,.33,j%2?.40:.28,L.stucco,stone,0,1.10)
+  k.box(0,1.42,.53,.98,.92,.05,L.stucco,stone,0,1.14);k.box(0,2.30,0,2.26,.14,1.26,L.stucco,stone,0,1.12);k.box(0,2.44,0,2.46,.13,1.46,L.stucco,stone,0,1.18);k.box(0,2.55,0,2.10,.12,.92,L.stucco,stone)
+ });s.put(1.62,0,0,k=>stag(k,s,t,true,t),{up:2.70,size:.86})
+ for(let i=0;i<6;i++)s.put(3.10+i*.62,-.06*i*i,.10*i,k=>{const h=1.75-.17*i;k.box(0,h/2-.3,0,.66,h+.6,.50,L.rubble,stone,0,.95);k.box(0,h+.07,0,.68,.14,.64,L.stucco,stone,0,1.12)})
+ for(let i=0;i<4;i++)s.bed(.75+i*.85,1.05-i*i*.05,.95)
 }
 // Round towers with battlements, and the wall that is left between them.
 export const turrets=(stone:C=[.48,.405,.285],flag:C=[.05,.10,.28]):Wing=>s=>{

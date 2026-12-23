@@ -232,8 +232,10 @@ export function clearings(r:Relief):Spot[]{
  for(const g of c.g){
   if(!g.k)continue
   let k=0,best=1e9;for(let i=0;i<R.length;i++){const e=hypot(R[i][0]-g.p[0],R[i][1]-g.p[1]);if(e<best){best=e;k=i}}
-  let run=0;for(let i=k;i>=0&&run<66;i--){if(i<k)run+=hypot(R[i][0]-R[i+1][0],R[i][1]-R[i+1][1]);if(out.length&&i<k&&hypot(out.at(-1)!.x-R[i][0],out.at(-1)!.v-R[i][1])<3.4)continue;out.push({x:R[i][0],v:R[i][1],r:run<16?18-run*.2:max(10.6,14.8-(run-16)*.13)})}
+  let run=0,from=R[k];for(let i=k;i>=0&&run<66;i--){if(i<k)run+=hypot(R[i][0]-R[i+1][0],R[i][1]-R[i+1][1]);from=R[i];if(out.length&&i<k&&hypot(out.at(-1)!.x-R[i][0],out.at(-1)!.v-R[i][1])<3.4)continue;out.push({x:R[i][0],v:R[i][1],r:run<16?18-run*.2:max(10.6,14.8-(run-16)*.13)})}
   for(const e of [5,11])out.push({x:g.p[0]+g.d[0]*e,v:g.p[1]+g.d[1]*e,r:16-e*.3})
+  // And a gap in the trees beyond it, as the rider looks: wings against the sky, not against a crown as tall as they are.
+  const fx=g.p[0]-from[0],fv=g.p[1]-from[1],fl=hypot(fx,fv)||1;for(const e of [24,38,54,72])out.push({x:g.p[0]+fx/fl*e,v:g.p[1]+fv/fl*e,r:10+e*.07})
  }
  return out
 }
