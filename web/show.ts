@@ -25,12 +25,18 @@ const cents=(t:number)=>Math.round(t*100)/100
 export function par(c:Course,build:number){
  return challenge(c)?goldTime(c,build):c.len/[6.46,6.86,6.09][build]
 }
+// How often a rider has one fence down, by the height of the course in metres.
+// Each has a height at home, and above it rails fall quickly. At 1.40 m a good
+// quarter of the field is clear, at 1.25 m half of it.
+export const railAt=(tall:number,skill:number)=>.061*Math.exp((tall-1.05-.4*skill)/.22)
+const height=(c:Course)=>Math.max(1,...c.g.filter(g=>g.k===1&&!g.alt).map(g=>g.h))
 function round(q:Rider,c:Course,build:number,r:()=>number,forward:number){
  const base=par(c,build)
  let faults=0
+ const down=railAt(height(c),q.skill)*(1+forward*.45)
  const effort=c.g.filter(g=>g.k&&!g.alt).length
  // Better riders leave the rails up more often. Speed costs a little care.
- for(let i=0;i<effort;i++)if(r()<(.072-.056*q.skill)*(1+forward*.7))faults+=4
+ for(let i=0;i<effort;i++)if(r()<down)faults+=4
  const out=r()<.05-.045*q.skill
  const time=cents(base*(1.104-.098*q.skill*(.45+forward*.55)+.052*r()))
  const over=Math.max(0,Math.ceil(time-c.limit))
