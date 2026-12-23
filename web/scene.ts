@@ -122,7 +122,7 @@ export async function gameView(canvas:HTMLCanvasElement){
    canopy?.release();canopy=undefined
    let mats=new Set<T.Material>(),geos=new Set<T.BufferGeometry>()
    sc.traverse(o=>{
-    if(o instanceof T.Mesh){mats.add(o.material);geos.add(o.geometry);if(o instanceof T.InstancedMesh)o.dispose()}
+    if(o instanceof T.Mesh||o instanceof T.Line){mats.add(o.material);geos.add(o.geometry);if(o instanceof T.InstancedMesh)o.dispose()}
     if(o instanceof T.DirectionalLight)o.shadow.dispose()
     if(o instanceof T.SkinnedMesh)o.skeleton.dispose()
     if(o instanceof T.Sprite){o.material.map?.dispose();o.material.dispose()}
