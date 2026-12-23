@@ -12,13 +12,16 @@ export function takeOff(g:Gate,speed:number,align=1){
 }
 // An aid given within half a second of take-off gets the full push.
 export const inTime=.54
+// From revision 22 on the state tells more: the horse counts his own strides.
+// A buffer of the picture is always long, so its length says nothing. The ground
+// under a horse of the new riding always has some hold.
+const counts=(s:Float32Array)=>s[St.Grip]>0
 // The fence the horse is running to: metres and strides left to take-off, and
 // whether an aid given now would be on time.
 export type Approach={index:number,left:number,strides:number,zone:number,ready:boolean,last:boolean}
 export function approach(c:Course,s:Float32Array):Approach|undefined{
  const i=s[20]
- // From revision 22 on the horse counts his own strides to the spot.
- if(s.length>128){
+ if(counts(s)){
   if(s[19]>=0||i<0||s[St.Left]<0)return
   const left=s[21]-s[Dev.Spot],zone=.4*s[4]
   return {index:i,left,strides:s[St.Left],zone,ready:left<=zone&&left>-.13,last:s[24]===i}
@@ -30,7 +33,7 @@ export function approach(c:Course,s:Float32Array):Approach|undefined{
 }
 // How full the canter is for this fence, from 0 to 1 = enough. Always enough
 // before revision 22, which knew no impulsion.
-export const power=(g:Gate,s:Float32Array)=>s.length>128&&g.k===1?Math.min(1,s[St.Impulsion]/Math.min(.95,Math.max(.4,.55+.9*(g.h-1)))):1
+export const power=(g:Gate,s:Float32Array)=>counts(s)&&g.k===1?Math.min(1,s[St.Impulsion]/Math.min(.95,Math.max(.4,.55+.9*(g.h-1)))):1
 // Pace for the canter of each build, in metres a second.
 export const canter=(horse:number)=>6*[1,1.074,.943][horse]
 // An aid given a stride too soon would lapse before the spot and the horse
@@ -39,7 +42,7 @@ export const canter=(horse:number)=>6*[1,1.074,.943][horse]
 export function carried(){
  let held=false
  return (c:Course,s:Float32Array,actions:number)=>{
-  if(s.length>128)return actions // he remembers the aid himself
+  if(counts(s))return actions // he remembers the aid himself
   const a=approach(c,s)
   if(!a||!a.last){held=false;return actions}
   if(actions&8)held=a.left>.98*s[4]&&a.strides<6
