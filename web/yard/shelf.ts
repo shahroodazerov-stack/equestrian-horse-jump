@@ -8,6 +8,7 @@ import {barredFrom,most,prices,reason} from '../../content/yard/breeding'
 import {stallions,type Stallion} from '../../content/yard/stallions'
 import {fillies} from '../../content/yard/names'
 import {recordOf} from '../../content/horse'
+import {checkedLooks} from '../../content/wardrobe'
 import type {Career,Horse,State} from '../career'
 import {clamp,moment,seasonOf,sound,tenth,weekOf,write,type Life,type Moment,ageOf} from './life'
 import {anyGenes,carries,coatOf,lociOf,oddsOf,read,sheetOf,write as writeGenes} from './genes'
@@ -191,7 +192,7 @@ export function moveIn(c:Career,id:number):string{
  const s=shelfOf(y),q=s.young.find(q=>q.id===id)!,l=write(structuredClone(q.life),at,'moved');if(!q.name)nameFoal(c,id,freeName(y,id))
  const age=ageOf(l,at),scope=heightOf(l.cap),h:Horse={id,name:q.name,look:l.frame,sex:l.sex,age,grade:clamp(heightOf(l.skill),100,Math.min(scope,Math.max(100,ripeAt(Math.max(5,age))))),scope,good:0,fresh:100,fit:clamp(Math.round(38+l.skill[1]*.4),25,80),plan:1,paid:q.paid,form:'',rides:0,clear:0,wins:0,won:0,since:c.season}
  l.plan=[0,2,8,0,4,2,0];l.feed=[3,1,1];l.own=1;l.field=1
- h.record={...recordOf(h,y.seed),genes:lociOf(l.genes),looks:{coat:coatOf(l.genes,(at-l.born)/52),face:l.face,legs:l.legs}};delete (h.record as {life?:unknown}).life
+ h.record={...recordOf(h,y.seed),genes:lociOf(l.genes),looks:checkedLooks({coat:coatOf(l.genes,(at-l.born)/52),face:l.face,legs:l.legs},l.frame)};delete (h.record as {life?:unknown}).life
  keep(y,h,l,at);y.horses.push(h);s.young=s.young.filter(o=>o!==q);enrol(s,{id,name:q.name,life:l});return ''
 }
 

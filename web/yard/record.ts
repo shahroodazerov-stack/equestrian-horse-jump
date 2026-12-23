@@ -2,7 +2,9 @@
 // the slot `life` of its record, and everything else in the record that belongs
 // to the yard is worked out from it here and nowhere else.
 import {recordOf,type HorseRecord,type Slot} from '../../content/horse'
-import {horseOf} from '../../content/wardrobe'
+import {horseOf,type Horse as Wear} from '../../content/wardrobe'
+import {coatOf} from './genes'
+import {homebred} from './growth'
 import {wardrobe} from '../wardrobe'
 import {buildOf,clamp,moment,sound,traitsOf,type Life,type Moment} from './life'
 import {lifeFor} from './origin'
@@ -17,6 +19,13 @@ export function lifeOf(y:{seed:number},h:Kept,at:Moment):Life{
  if(sound(own))return own
  const wear={...horseOf(wardrobe(),h.look),...h.record?.looks}
  return lifeFor({...h,coat:wear.coat,face:wear.face,legs:wear.legs},y.seed,at)
+}
+// What a horse wears. One that was bred or bought young has the coat of its
+// genes, whatever the wardrobe has done to the horse whose shape it shares, and
+// a grey gets lighter every year. All others wear what the player gave them.
+export function wornBy(h:Kept,at:Moment):Wear{
+ const wear={...horseOf(wardrobe(),h.look),...h.record?.looks},l=h.record?.life
+ return sound(l)&&homebred(l)?{...wear,coat:coatOf(l.genes,(at-l.born)/52),face:l.face as Wear['face'],legs:l.legs as Wear['legs']}:wear
 }
 const whole=(n:number)=>Math.round(clamp(n))
 // What it was born with stands under traits, what it has learned under training.

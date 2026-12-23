@@ -57,8 +57,9 @@ export function afterWeek(y:State,season:number,away:readonly number[]):void{
  }
  passShelf(y,season)
 }
-// Why a horse may not go to a show, or nothing: in foal, a foal at foot, or ill.
-export function kept(y:State,h:Horse,season:number):''|'infoal'|'foal'|'ill'{
- const at=moment(season,y.week);return ill(lifeOf(y,h,at),at)?'ill':barred(y,h.id,at)
+// Why a horse may not go to a show, or nothing: too young, in foal, a foal at
+// foot, or ill.
+export function kept(y:State,h:Horse,season:number):''|'infoal'|'foal'|'ill'|'young'{
+ const at=moment(season,y.week);return h.age<5?'young':ill(lifeOf(y,h,at),at)?'ill':barred(y,h.id,at)
 }
 export {settleUp}
