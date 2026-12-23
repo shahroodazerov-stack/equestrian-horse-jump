@@ -80,7 +80,7 @@ for (i,j),c in joint.items():
     d=rest-c;own=np.linalg.norm(d,axis=1)<.017;e=unit((joint[i,j+1] if j<3 else tip[i])-c);s=d@e;crease=np.maximum(crease,own*np.exp(-(s/.0065)**2)*(.55 if j==1 else 1))
 # The heel of the thumb and the lines of the palm, where leather folds first.
 back=nr[:,2]*.5+.5
-def glove(group,P,to,shift,hem=-.046):
+def glove(group,P,to,shift,hem=-.033):
     p,_=finer(P);n=normals(p,f);keep=(rest[f][:,:,0]>hem).all(1);g=f[keep]
     use=np.unique(g);k=-np.ones(len(p),int);k[use]=np.arange(len(use));g=k[g]
     # Leather is thicker than skin and gathers at the wrist.

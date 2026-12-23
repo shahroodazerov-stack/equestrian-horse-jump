@@ -53,6 +53,8 @@ The builders live in [tools/assets](../tools/assets). Each file starts with the 
 | `country/`, `wear/`, `cloth/` | `tools/assets/country.py`, `tools/assets/wear.py`, `tools/assets/detail.py` |
 | `stable/loft.webp` | `tools/assets/barn.py` encodes the panorama. `web/stable-set.ts` lays it back onto the walls it was taken from |
 | `stable/yard.glb`, `stable/boards*`, `stable/straw*`, `stable/field.webp` | `tools/assets/yard`: `props.py` models what a hand meets in the yard, `surfaces.py` prepares boards and lays straw, `field.py` encodes the field. The glove is the rider’s own |
+| `stable/hands.glb` | `tools/assets/yard/hands.py` poses the hand of the MakeHuman base mesh (CC0: `base.obj`, `default.mhskel`, `default_weights.mhw`) and makes it a work glove. It takes the place of the hands in `yard.glb` |
+| `stable/yard.mp3` | `tools/assets/yard/sounds.py` cuts it from CC0 recordings on Freesound: 223358 by ldezem (brush, blowing), 542122 by bruno.auzet (chewing), 611286 by miacx (sniffing), 715659 (bolt) and 577498 (wind in a barn) by TRP. `web/yard/barn/sound.ts` plays it |
 | `stable/head-*.webp`, `venues/`, `home-*.webp` | Photographed in the game with `tools/shoot/shoot.mjs` |
 
 `node tools/assets/lite.mjs` adds a second, shorter list of triangles to the horse and rider models. Run it after the builders. `tools/assets/mend.py` repairs triangles without area and vertices without a normal. The horse and rider exporters call it.

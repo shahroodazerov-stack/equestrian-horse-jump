@@ -65,7 +65,7 @@ export function feed(set:Stage,l:Loose,m:Manner,{heading=set.heading,at=V(),seed
   const c=set.camera;c.position.copy(lens.from);c.fov=lens.fov;c.aspect=width/height;c.lookAt(lens.to);c.updateProjectionMatrix();c.updateMatrixWorld()
   ray.setFromCamera(new T.Vector2(h.x,h.y),c)
   // The hand runs over the things, a little above whatever is there.
-  const o=ray.ray.origin,d=ray.ray.direction;let y=.80;for(let k=0;k<4;k++){aim.copy(o).addScaledVector(d,(y-o.y)/min(-.05,d.y));y=.86;for(const [k_,p] of Object.entries(spots)){const e=exp(-(((aim.x-p.x)**2+(aim.z-p.z)**2)/.045));y=mix(y,p.y+(k_==='hay'?.12:.02),e)}y=mix(y,1.0,exp(-(((aim.x-trough.x)**2+(aim.z-trough.z)**2)/.09)))}
+  const o=ray.ray.origin,d=ray.ray.direction;let y=.80;for(let k=0;k<4;k++){aim.copy(o).addScaledVector(d,(y-o.y)/min(-.05,d.y));y=s.carry?1.0:.90;for(const [k_,p] of Object.entries(spots)){const e=exp(-(((aim.x-p.x)**2+(aim.z-p.z)**2)/.045));y=mix(y,p.y+(k_==='hay'?.12:.02),e)}y=mix(y,1.03,exp(-(((aim.x-trough.x)**2+(aim.z-trough.z)**2)/.09)))}
   aim.y=y
   // A treat is held up to the nose, wherever that is.
   if(s.carry==='treat'&&pose){const n=q.copy(lips).applyMatrix4(pose.face).applyMatrix4(pose.root);aim.copy(o).addScaledVector(d,clip(n.sub(o).dot(d)-.05,.5,2.6))}
@@ -137,8 +137,8 @@ export function feed(set:Stage,l:Loose,m:Manner,{heading=set.heading,at=V(),seed
     lock.position.copy(hand).add(V(0,-.115-.35*ease(s.pour/.55),0)).addScaledVector(cam(-1,0,-.6),.055);lock.rotation.y=heading+.5
    }
    m.elements[15]=1;(open?palm:fist).matrixWorldNeedsUpdate=true
-   const cuff=open?V(-.097,-.004,0):V(...cuffAt),to=open?V(-1,-.04,0):V(...cuffTo),shoulder=lens.from.clone().add(open?cam(.46,-.52,-.34):cam(.66,-.66,-.50)),w=cuff.applyMatrix4(m)
-   arm.reach(w,w.clone().lerp(shoulder,.50).add(V(0,open?-.03:-.04,0)),shoulder,to.transformDirection(m))
+   const cuff=open?V(-.097,-.004,0):V(...cuffAt),to=open?V(-1,-.04,0):V(...cuffTo),shoulder=lens.from.clone().add(open?cam(.46,-.52,-.34):cam(.68,-.56,-.44)),w=cuff.applyMatrix4(m)
+   arm.reach(w,w.clone().lerp(shoulder,.50).add(V(0,open?-.03:.01,0)),shoulder,to.transformDirection(m))
   }
   // The trough.
   bed.visible=shown[0]>.04;bed.scale.set(1.02,.16+.21*sqrt(max(0,shown[0])),.96)
