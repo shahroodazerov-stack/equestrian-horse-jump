@@ -613,7 +613,7 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,gue
   if(side===2)continue
   const own=stops[course.circuit?.site??0],built=own.sides?.[side].stand
   if(own.sides?.[side].open){
-   if(built)grandstand(built,{sc,at:root,w,side,low,night:!!course.night,trim:own.trim,gold:own.gold,seat:own.seat,site:course.circuit!.site,guests,chairs})
+   if(built)grandstand(built,{sc,at:root,w,side,low,night:!!course.night,trim:own.trim,gold:own.gold,seat:own.seat,site:course.circuit?.site??0,guests,chairs})
    continue
   }
   const kit=built?standPoles[built]:own.place&&!athens?footing(own.sides?.[side].roof as Roof):undefined,crest=kit?.y??6.96,poleZ=kit?.z??-15.62
@@ -627,9 +627,9 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,gue
    box(root,shadow,-37,3.44,-13,6.71,6.93,6.7)
   }else if(built==='iron')earth(green,-w-3,w+3,6.96,low,grass,false,soil)
   else if(built){
-   const m={sc,at:root,w,side,low,night:!!course.night,trim:own.trim,gold:own.gold,seat:own.seat,site:course.circuit!.site,guests,chairs}
+   const m={sc,at:root,w,side,low,night:!!course.night,trim:own.trim,gold:own.gold,seat:own.seat,site:course.circuit?.site??0,guests,chairs}
    grandstand(built,m)
-  }else if(own.place&&!athens)tribune(sc,root,w,own.sides?.[side].roof as Roof,own.trim,own.gold,low,course.circuit!.site,guests)
+  }else if(own.place&&!athens)tribune(sc,root,w,own.sides?.[side].roof as Roof,own.trim,own.gold,low,(course.circuit?.site??0),guests)
   else earth(green,-w-15.7,w+15.7,crest,low,grass,false,soil)
   if(room==='cable'&&side===0)horseshoe({sc,at:root,w,side,low,night:!!course.night,trim:own.trim,gold:own.gold,seat:own.seat,site:1,guests,chairs})
   if(!built&&(!own.place||athens||!own.sides?.[side].roof)){

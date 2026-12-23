@@ -4,6 +4,7 @@
 import * as T from 'three'
 import {noise} from './wild-relief'
 import {stack,noiseShader} from './wild-ground'
+import {scatter} from './cells'
 
 let sheets:[T.DataArrayTexture,T.DataArrayTexture]|undefined,going:Promise<void>|undefined
 const picture=async(url:string)=>{const i=new Image();i.src=url;await i.decode();return i}
@@ -315,12 +316,11 @@ export function houseMaterial(warm:number){
  m.customProgramCacheKey=()=>'wild-houses'+warm;return m
 }
 export function raise(root:T.Object3D,village:string,list:readonly Stand[],warm:number){
- const made=housesOf(village),mat=houseMaterial(warm),at=new T.Matrix4(),turn=new T.Quaternion(),up=new T.Vector3(0,1,0),tone=new T.Color()
+ const made=housesOf(village),mat=houseMaterial(warm),turn=new T.Quaternion(),up=new T.Vector3(0,1,0)
  made.forEach((m,i)=>{
   for(const far of [false,true]){
   const own=list.filter(s=>s.kind===i&&s.far===far);if(!own.length)continue
-  const k=new Kit();k.far=far;m.build(k);const o=new T.InstancedMesh(k.geometry(),mat,own.length);own.forEach((s,j)=>{o.setMatrixAt(j,at.compose(new T.Vector3(s.x,s.y,s.z),turn.setFromAxisAngle(up,s.turn),new T.Vector3(s.size,s.size,s.size)));o.setColorAt(j,tone.setScalar(s.tone))})
-  o.name='Village · '+village+' '+i;o.castShadow=o.receiveShadow=true;o.frustumCulled=false;root.add(o)}
+  const k=new Kit();k.far=far;m.build(k);scatter(root,k.geometry(),mat,own.map(s=>new T.Matrix4().compose(new T.Vector3(s.x,s.y,s.z),turn.setFromAxisAngle(up,s.turn),new T.Vector3(s.size,s.size,s.size))),'Village · '+village+' '+i,90,Infinity,own.map(s=>new T.Color().setScalar(s.tone)))}
  })
 }
 const means=[[.122,.113,.088],[.080,.057,.043],[.008,.008,.008],[.407,.366,.351],[.160,.135,.113],[.424,.418,.400],[.244,.174,.105],[.089,.080,.067],[.285,.080,.024],[.279,.238,.179],[.171,.066,.021],[.072,.046,.032]]

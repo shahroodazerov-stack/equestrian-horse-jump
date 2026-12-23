@@ -6,6 +6,7 @@ import {riverOf} from '../content/country'
 import {buildings,type Building} from './estate'
 import {regions} from './estate-styles'
 import {skins} from './country-fence'
+import {scatter} from './cells'
 import {noise,type Relief} from './wild-relief'
 import {noiseShader} from './wild-ground'
 import {housesOf,houseMaterial,raise,sails,type Stand} from './wild-houses'
@@ -92,7 +93,7 @@ export function settle(root:T.Object3D,r:Relief,sun:T.Vector3,low:boolean){
  raise(root,b.village??'',stands,b.rig.sun!>4?.10:.55)
  let turning:T.Mesh|undefined;if(mark&&b.village==='shore'){const g=new T.Group();turning=new T.Mesh(sails(),houseMaterial(.1));turning.name='Mill sails';turning.castShadow=true;turning.position.set(0,14.75,3.9);g.position.set(mark.x,mark.y,mark.z);g.rotation.y=mark.turn;g.add(turning);root.add(g)}
  if(list.length)buildings(root,list,regions[b.style??'weald'] as never,sun,1,false,'Farms and villages')
- const skin=skins(),set=(g:T.BufferGeometry,m:T.Material,at:T.Matrix4[],name:string)=>{if(!at.length)return;const o=new T.InstancedMesh(g,m,at.length);at.forEach((k,i)=>o.setMatrixAt(i,k));o.name=name;o.castShadow=o.receiveShadow=true;o.frustumCulled=false;root.add(o);return o}
+ const skin=skins(),set=(g:T.BufferGeometry,m:T.Material,at:T.Matrix4[],name:string)=>scatter(root,g,m,at,name,60,name==='Dry stone wall'||name==='Rails'||name==='Posts'?low?180:420:Infinity)
  const tinted=(g:T.BufferGeometry,l=1)=>{const n=g.getAttribute('position').count;g.setAttribute('color',new T.Float32BufferAttribute(new Float32Array(3*n).fill(l),3));return g}
  const between=(a:T.Vector3,e:T.Vector3,y=1,z=1)=>{const d=e.clone().sub(a),m=new T.Matrix4().makeBasis(d.clone().normalize(),V(0,1,0).cross(d.clone().normalize()).normalize().cross(d.clone().normalize()).negate(),V());const x=d.clone().normalize(),w=x.clone().cross(V(0,1,0)).normalize(),u=w.clone().cross(x);return m.makeBasis(x.multiplyScalar(d.length()),u.multiplyScalar(y),w.multiplyScalar(z)).setPosition(a.clone().add(e).multiplyScalar(.5))}
  // Fences and walls keep an even distance from the track for long stretches.

@@ -137,21 +137,25 @@ export function flora(sc:T.Scene,low:boolean,wind:boolean){
    const m=new T.InstancedMesh(g,palms(kind)?fronds:seasonal(kind)&&needles?needles:mat,n);m.count=0;m.name='Planting · '+kind+end;m.frustumCulled=false;m.castShadow=m.receiveShadow=true;m.customDepthMaterial=palms(kind)?feather:seasonal(kind)?fine:cast
    sc.add(m);return {m,main,other}
   })
-  return [{all,pair,near:new Uint8Array(all.length).fill(2),reach:kind.startsWith('bed')?1.2:kind==='date'?4.5:kind==='cane'?1.6:kind==='patch'?.6:kind==='brush'?.8:.35}]
+  return [{all,pair,near:new Uint8Array(all.length).fill(9),reach:kind.startsWith('bed')?1.2:kind==='date'?4.5:kind==='cane'?1.6:kind==='patch'?.6:kind==='brush'?.8:.35}]
  })
  return {
   select(camera:T.PerspectiveCamera,height:number){
-   const focal=height*.5*camera.projectionMatrix.elements[5]
+   camera.updateMatrixWorld()
+   const focal=height*.5*camera.projectionMatrix.elements[5],m=camera.matrixWorld.elements
    for(const {all,pair,near,reach} of beds){
     let moved=false
+    // A plant a few pixels wide, or well behind the lens, is not drawn at all.
+    const sight=Math.max(low?70:110,focal*reach*(low?.15:.27))
     all.forEach((p,i)=>{
      const d=Math.hypot(p.x-camera.position.x,p.z-camera.position.z,camera.position.y)-reach,limit=focal*reach*(low?.012:.026)*(near[i]?1.06:1)
-     const v=Number(d<limit);if(v!==near[i]){near[i]=v;moved=true}
+     const gone=d>sight*(near[i]===2?.95:1)||d>34&&-(p.x-camera.position.x)*m[8]-(p.z-camera.position.z)*m[10]<-(near[i]===2?.12:.25)*d
+     const v=gone?2:Number(d<limit);if(v!==near[i]){near[i]=v;moved=true}
     })
     if(!moved)continue
     pair.forEach(({m,main,other},k)=>{
      let n=0
-     all.forEach((p,i)=>{if(near[i]===k)return;m.setMatrixAt(n,p.at);p.main.toArray(main.array,3*n);p.other.toArray(other.array,3*n++)})
+     all.forEach((p,i)=>{if(near[i]!==1-k)return;m.setMatrixAt(n,p.at);p.main.toArray(main.array,3*n);p.other.toArray(other.array,3*n++)})
      m.count=n;m.instanceMatrix.needsUpdate=main.needsUpdate=other.needsUpdate=true
     })
    }

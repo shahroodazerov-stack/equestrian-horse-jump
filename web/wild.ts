@@ -16,6 +16,7 @@ import type {Plant,Species} from './groves'
 import {rigFor,loadPlate,plate as skyPlate} from './photo-sky'
 import {peaks} from './wild-peaks'
 import {tune} from './wild-sound'
+import {sight} from './cells'
 import {loadHorizon} from './land'
 import {loadWalls} from './estate'
 import {loadHouses} from './wild-houses'
@@ -238,7 +239,8 @@ export function wildLand(sc:T.Scene,c:Course,low:boolean){
  let tick=0
  const life=wildLife(root,r,meadows,key,rig.sky,clock,low),flushed=resting(root,r,clock,low,[...homes.keep,...meadows.map(m=>({x:m.x,v:m.v,r:15}))]);life.roam(V(c.spawn[0],2,-c.spawn[1]))
  const litter=({autumn:'leaves',blossom:'petals',jungle:'litter',heather:'litter'} as const)[c.land as 'autumn'],kick=litter&&kickUp(root,litter,(x,v)=>r.height(x,v),sun,key,rig.sky,clock,low)
- return {root,blades,wild:plants&&{select:(camera:T.PerspectiveCamera)=>{plants.select(camera);tiles(camera.position.x,camera.position.z);life.roam(camera.position)}},
+ const see=sight(root)
+ return {root,blades,wild:plants&&{select:(camera:T.PerspectiveCamera)=>{see(camera.position);plants.select(camera);tiles(camera.position.x,camera.position.z);life.roam(camera.position)}},
   // Water and air want the fog and sky, which are set up after the ground.
   finish(){wildWater(sc,root,r,sun,key,rig.sky,clock,low,range);waterfall(root,r,key,rig.sky,clock);mist(root,r,sc,sun,key,clock,low);sunbeams(root,r,plan,sun,key,clock,({jungle:1.5,autumn:1.15,blossom:.55,heather:.7,alps:.5,bluegrass:.6} as Record<string,number>)[c.land!]??0,low);adrift(root,b,sun,key,rig.sky,clock,low)},
   // Leaves fly from the hooves.

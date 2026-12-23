@@ -73,9 +73,10 @@ type Bloom=Parameters<typeof sow>[5]
 const beds:Record<string,readonly Bloom[]>={alps:[['yellow','white'],['violet','white'],['white','yellow'],['violet','lilac']],jungle:[['pink','violet'],['orange','red'],['rose','pink'],['red','yellow']],shore:[['white','lilac'],['pink','white'],['violet','white'],['white','yellow']],autumn:[['orange','yellow'],['red','orange'],['apricot','orange'],['yellow','apricot']],blossom:[['pink','white'],['rose','pink'],['white','pink'],['pink','lilac']],lavender:[['violet','lilac'],['lilac','violet'],['violet','violet'],['red','pink']],heather:[['violet','lilac'],['lilac','pink'],['violet','rose'],['lilac','white']],bluegrass:[['red','red'],['white','violet'],['red','white'],['rose','red']]}
 export function dressFences(root:T.Group,r:Relief,low:boolean){
  const {c}=r,land=c.land!,own=sets[land];if(!own)return
- const p:number[]=[],n:number[]=[],m:number[]=[],c4:number[]=[],hold=new T.Vector3()
+ const hold=new T.Vector3();let skin:T.Material|undefined
  for(const g of c.g){
   if(!g.num||g===c.g.at(-1))continue
+  const p:number[]=[],n:number[]=[],m:number[]=[],c4:number[]=[]
   const wet=c.fords?.includes(g.num),q=rand(g.num*7919+31),items=own[themeOf(c,g)],turn=Math.atan2(-g.d[0],g.d[1]),cs=Math.cos(turn),sn=Math.sin(turn),colours=beds[land]
   const world=(x:number,z:number)=>[g.p[0]+x*cs+z*sn,-g.p[1]-x*sn+z*cs] as const
   for(const side of [-1,1]){
@@ -89,8 +90,8 @@ export function dressFences(root:T.Group,r:Relief,low:boolean){
    run.forEach(([out,z,s],i)=>{const [X,Z]=world(side*(edge+out),z);if(r.near(X,-Z)<g.w/2+.2||inWater(c,X,-Z)&&!wet)return;const y=r.height(X,-Z);sow(root,(i%3===1?'patch':`bed${(g.num+i)%3}`) as Kind,hold.set(X,y+.01,Z),q()*6.28,new T.Vector3(s*(.74+.12*q()),s*(1.02+.2*q()),s*(.74+.12*q())),colours[(g.num+i+(side>0?1:0))%colours.length])})
    if(land==='jungle')for(const [a,b] of [[2.7,-.9],[3.6,.2]]){const [X,Z]=world(side*(edge+a),b);if(r.near(X,-Z)>g.w/2+1.2)sow(root,'cane',hold.set(X,r.height(X,-Z)-.05,Z),q()*6.28,.8+.3*q(),['white','white'])}
   }
+  if(!p.length)continue
+  const own_=new T.BufferGeometry();own_.setAttribute('position',new T.Float32BufferAttribute(p,3));own_.setAttribute('normal',new T.Float32BufferAttribute(n,3));own_.setAttribute('matter',new T.Float32BufferAttribute(m,3));own_.setAttribute('color',new T.Float32BufferAttribute(c4,3))
+  const o=new T.Mesh(own_,skin??=houseMaterial(.25));o.name='Fence dressing';o.castShadow=o.receiveShadow=true;own_.computeBoundingSphere();o.userData.far=low?160:420;root.add(o)
  }
- if(!p.length)return
- const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));g.setAttribute('matter',new T.Float32BufferAttribute(m,3));g.setAttribute('color',new T.Float32BufferAttribute(c4,3))
- const o=new T.Mesh(g,houseMaterial(.25));o.name='Fence dressing';o.castShadow=o.receiveShadow=true;o.frustumCulled=false;root.add(o)
 }
