@@ -5,7 +5,7 @@ import {margin} from './verge'
 import {breathing} from './coat'
 import type {Gate,Course} from '../content/courses'
 import type {RideEvent} from './sim'
-import {Answers} from './sound/answers'
+import {Answers,biggest} from './sound/answers'
 import {mix as shuffle} from './sound/takes'
 import {bridge,road} from './sound/surface'
 
@@ -34,7 +34,10 @@ export type Timbre=typeof timbres[number]
 export type Hit={tick:number,kind:Timbre,level:number,sample:number,pan:number,limb:number,rate:number,light?:boolean,turf?:boolean,grassMix?:number,rolling?:boolean,yielding?:number,
  // For the recorded takes in web/sound: how hard, whether the rail comes down,
  // which rail of the two, which bounce of the pole and what it lands on.
- force?:number,down?:boolean,back?:boolean,nth?:number,last?:boolean,on?:'grass'|'sand',met?:boolean,wet?:number,base?:'bridge'|'road',cut?:number}
+ force?:number,down?:boolean,back?:boolean,nth?:number,last?:boolean,on?:'grass'|'sand',met?:boolean,wet?:number,base?:'bridge'|'road',cut?:number,
+ // A breath that is something else, how hard the horse is working, 0 to 1, and
+ // tack that takes the weight of a landing.
+ how?:'snort'|'grunt',work?:number,landed?:boolean}
 type Listener={u:number,v:number,rightX:number,rightV:number}
 export function space(l:Listener,x:number,v:number,near:boolean){
  const dx=x-l.u,dv=v-l.v,d=Math.hypot(dx,dv)
@@ -80,10 +83,11 @@ export class Impacts{
  private air=0
  private touch=-Infinity
  private lastBreath=-Infinity
+ private sat=-Infinity
  private collection=false
  private listener?:Listener
  listen(l?:Listener){this.listener=l}
- clear(){this.answers.clear();this.feet=[];this.hits.length=0;this.last.clear();this.collection=false;this.air=0;this.touch=-Infinity;this.lastBreath=-Infinity}
+ clear(){this.answers.clear();this.feet=[];this.hits.length=0;this.last.clear();this.collection=false;this.air=0;this.touch=this.sat=this.lastBreath=-Infinity}
  private add(kind:Timbre,s:Float32Array,x:number,v:number,level:number,limb=-1,speed=1,turf=false,more?:Partial<Hit>){
   const tick=s[0],hash=(Math.imul(tick+limb*13+17,2654435761)>>>0)
   const light=s[4]<3.85
@@ -165,9 +169,24 @@ export class Impacts{
     foot.level*=1+gallop*(spread*Math.sqrt(bearing)-1)
     if(split&&bearing<.8&&(kind==='grass'||kind==='sand'))foot.rolling=true
    }
-   if(e.limb===1||landing)this.add('leather',s,s[1],s[2],load*.084,e.limb)
+   if(e.limb===1||landing){
+    // Two forelegs land one after the other, but the rider sits down once.
+    const landed=!!landing&&e.tick-this.sat>40
+    if(landed)this.sat=e.tick
+    this.add('leather',s,s[1],s[2],load*(landing&&!landed?.05:.084),e.limb,1,false,{landed})
+   }
    if(e.limb===3&&s[6]>=2)this.add('buckle',s,s[1],s[2],.0021,e.limb)
-  }else if(e.type===5){
+   // At a canter the gut swings with the stride and works the lungs like a
+   // bellows: out as the leading foreleg takes the weight, once in every stride.
+   if(s[6]>=3&&e.limb===(s[8]>0?3:1)&&e.tick-this.lastBreath>=30)this.exhale(s,!!landing)
+  }else if(e.type===3){
+   // Up and over something wide. Not over every oxer, or it would be a tick.
+   const g=c.g[e.index],mass=g?g.h+.6*g.l:0
+   if(g?.k===1&&g.l>.8&&mass>=1.75&&(e.index===biggest(c)||shuffle(e.tick)%5<2))this.nose(s,.021+.03*clamp(mass-1.6),{how:'grunt'})
+  }else if(e.type===7)this.nose(s,.05,{how:'snort'})
+  // Something at the fence, and he jumps aside.
+  else if(e.type===21)this.nose(s,.036,{how:'snort'})
+  else if(e.type===5){
    const g=c.g[e.index],d=e.plane?g.l:0,x=g.p[0]+g.d[0]*d,v=g.p[1]+g.d[1]*d
    // A rail comes down from 3 cm of overlap on. Above that most blows lie within
    // the next 12.
@@ -177,25 +196,30 @@ export class Impacts{
    if(how.down)this.add('cup',s,x,v,.154,-1,1,false,how)
   }
  }
+ // A sound from the nostrils, 1.3 m ahead of the saddle.
+ private nose(s:Float32Array,level:number,more:Partial<Hit>,pitch=1){this.add('breath',s,s[1]+1.3*Math.sin(s[3]),s[2]+1.3*Math.cos(s[3]),level,-1,pitch,false,more)}
+ private exhale(s:Float32Array,down=false){
+  const work=clamp((s[4]-1)/8)
+  // Keep the exhale locked to the falling rib cage, but vary the
+  // pressure across consecutive strides. A tucked head over a rail
+  // damps the puff, with a stronger release on the recovery stride.
+  const t=s[0]/120
+  const cycle=.51*Math.sin(2.38*t+.52*Math.sin(1.63*t))+.33*Math.cos(4.81*t+.17)+.16*Math.sin(8.22*t)
+  const airTime=s[19]>=0&&!down
+  const landing=down?1:airTime?0:clamp(1-(s[0]-this.touch)/62)
+  // A course costs breath. The last fences of a long one can be heard.
+  const spent=clamp(1.5*s[12]+.45*s[30]/14)
+  const pressure=.8+.31*cycle+.29*landing-(airTime?.24:0)+.42*spent
+  const pitch=.89+.264*work+.057*Math.sin(3.56*t)+.038*cycle
+  this.nose(s,(.016+.021*work)*pressure,{work:clamp(.55*work+.45*spent+.25*landing)},pitch)
+  this.lastBreath=s[0]
+ }
  step(c:Course,s:Float32Array,rails?:Rails){
   this.answers.step(c,s)
-  // Trigger on the same descending breath as the rib cage. A seek
-  // starts with an empty history, so it cannot emit a partial breath.
+  // Standing, at a walk and at a trot he breathes in his own time, with the rib
+  // cage. A seek starts with an empty history, so it cannot emit a partial breath.
   const air=breathing(s[0]/120,s[7],s[4])
-  if(this.air>=.35&&air<.35&&s[0]-this.lastBreath>=47){
-   const work=clamp((s[4]-1)/8)
-   // Keep the exhale locked to the falling rib cage, but vary the
-   // pressure across consecutive strides. A tucked head over a rail
-   // damps the puff, with a stronger release on the recovery stride.
-   const t=s[0]/120
-   const cycle=.51*Math.sin(2.38*t+.52*Math.sin(1.63*t))+.33*Math.cos(4.81*t+.17)+.16*Math.sin(8.22*t)
-   const airTime=s[19]>=0
-   const landing=airTime?0:clamp(1-(s[0]-this.touch)/62)
-   const pressure=.84+.31*cycle+.29*landing-(airTime?.24:0)
-   const pitch=.89+.264*work+.057*Math.sin(3.56*t)+.038*cycle
-   this.add('breath',s,s[1]+1.3*Math.sin(s[3]),s[2]+1.3*Math.cos(s[3]),(.016+.021*work)*pressure,-1,pitch)
-   this.lastBreath=s[0]
-  }
+  if(s[6]<3&&this.air>=.35&&air<.35&&s[0]-this.lastBreath>=47)this.exhale(s)
   this.air=air
   if(!this.collection&&s[13]>.27)this.add('leather',s,s[1],s[2],.083,0,.84)
   this.collection=s[13]>.19

@@ -1,0 +1,40 @@
+// After the finish the horse canters on, comes back to a walk and meets nothing.
+// The ride that was scored does not change by a single bit.
+import {strict as assert} from 'node:assert'
+import {readFileSync} from 'node:fs'
+import {neutral} from '../../content/horse'
+import {coursesAt,stops,visit} from '../../content/circuit'
+import {Run} from '../../web/run'
+import {RideOut,room,seconds,tripod} from '../../web/show/way-out'
+import {again,klass} from './rides'
+import {empty} from '../../web/sim'
+
+let rides=0,seen=0,tight=99,slow=0
+const one=(run:Run,name:string)=>{
+ while(run.replaying&&!run.finished&&run.s[0]<run.rec.ticks)run.step(empty())
+ if(run.s[29]!==1)return
+ const kept=run.rec,before=JSON.stringify(kept),out=new RideOut(run,run.course),feet:number[]=[],told:number[]=[],eye=tripod(run.course,out.path)
+ const time=run.s[26],from=run.s[0]
+ while(out.at<seconds){
+  out.tick(e=>{if(e.type===1)feet.push(e.tick);else told.push(e.type)})
+  assert.equal(run.s[29],1,`${name}: not finished any more`);assert.equal(run.s[26],time);assert.equal(run.s[27],kept.result.score)
+  tight=Math.min(tight,room(run.course,[run.s[1],run.s[2]]))
+  if(eye&&out.at>2.3)assert.ok(Math.hypot(run.s[1]-eye.at[0],run.s[2]+eye.at[2])>6,`${name}: he runs into the camera`)
+  assert.ok(Math.abs(run.s[1])<43.9&&Math.abs(run.s[2])<58.9,`${name}: against the boards at ${out.at.toFixed(1)} s`)
+ }
+ assert.ok(!told.some(t=>[3,5,6,7,8,14,15,16].includes(t)),`${name}: ${told} after the finish`)
+ assert.ok(run.s[4]<2.4&&run.s[4]>.8,`${name}: ${run.s[4].toFixed(2)} m/s at the end, he should walk`);slow+=run.s[4]
+ assert.ok(feet.length>30,`${name}: ${feet.length} hoofbeats`);assert.equal(run.s[0]-from,seconds*120)
+ assert.equal(JSON.stringify(kept),before,`${name}: the stored ride has changed`);rides++;if(eye)seen++
+}
+for(const site of stops.keys())for(const r of klass(site,site%4,3,site+3))one(again(r),`${r.c.name}`)
+// And on the riding of today, with every help.
+const wasm=new WebAssembly.Module(readFileSync(new URL('../../public/ride22.wasm',import.meta.url)))
+let newer=0
+for(const [site,k] of [[1,0],[5,1],[9,2],[20,1],[27,2],[30,0]]){
+ const c=visit(coursesAt(site)[k],site,0,stops[site].sand),run=new Run(wasm,c,site%3,23,0,0,undefined,{version:22,mount:neutral}),was=rides;run.follow=true
+ while(!run.finished&&run.s[0]<30000){const m=empty();m[6]=23;if(run.s[5]<3&&run.s[0]%8===0)m[5]=1;run.step(m)}
+ run.finish(run.finished?0:6);one(run,`${c.name}, 22`);newer+=rides-was
+}
+assert.ok(newer>=4,`only ${newer} rides of revision 22 got home`)
+assert.ok(rides>=60&&tight>1);assert.ok(seen/rides>.95,`${rides-seen} rides without a camera`);console.log('ride out ok,',rides,'rides, nearest fence',tight.toFixed(1),'m, walks at',(slow/rides).toFixed(1),'m/s,',seen,'with a camera on the ground')

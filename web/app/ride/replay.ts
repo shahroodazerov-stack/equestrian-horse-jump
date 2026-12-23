@@ -1,6 +1,6 @@
 import {tr} from '../../../content/text'
 import {film} from '../../clip'
-import {camAt,cuts} from '../../director'
+import {camAt} from '../../director'
 import {cycleCamera} from '../../grandstand'
 import {photoMode} from '../../photo'
 import {coreOf} from '../../riding-core'
@@ -8,6 +8,7 @@ import {Run} from '../../run'
 import {saveFile,stamp} from '../../save-file'
 import {cameras} from '../../scene'
 import {RideEvent,empty} from '../../sim'
+import {again,button,fence,load,over,roundCuts,sought} from '../../show/replay/film'
 import {arrived} from '../../travel'
 import {el,icon,ui} from '../../ui'
 import {Ride} from '../../vault'
@@ -27,10 +28,10 @@ export function replay(r:Ride,tick=0,comparison?:Ride[]):Promise<void>{
  app.replayFrom=app.screen==='results'?'results':'archive'
  page('replay',app.replayFrom);app.course=r.c;app.horse=r.horse;app.cam=3;app.hud=false;app.seekSpeed=1;app.play=true
  // A whole round is cut like a broadcast. A moment keeps the side view.
- app.directed=!tick&&!comparison&&!r.id.startsWith('demo')?cuts(r):undefined
+ app.directed=load(r,!tick&&!comparison&&!r.id.startsWith('demo'))
  if(app.directed)app.cam=app.directed[0].cam
  app.run=new Run(coreOf(r.version),app.course,app.horse,r.help,r.fatigue,r.start,r)
- quality();prepareRide(app.course,app.horse);app.view.reset();hudView(true);seek(tick);app.startWait=true
+ quality();prepareRide(app.course,app.horse);app.view.reset();hudView(true);button();seek(tick);app.startWait=true
  return Promise.resolve()
 }
 export function groundEvent(e:RideEvent){
@@ -39,7 +40,7 @@ export function groundEvent(e:RideEvent){
  else if(e.type===8)app.view.land.crossed(s,e.index,e.limb,e.plane)
 }
 export function seek(t:number){
- app.audio.clear()
+ sought();app.audio.clear()
  motion.reset()
  app.view.reset();app.view.land.clear()
  // Replay recent hoof contacts to restore marks and deterministic particle ages
@@ -55,7 +56,7 @@ export function seek(t:number){
 export function nextCamera(){
  if(app.screen==='replay'&&!app.lesson){
   if(app.directed){app.directed=undefined;app.cam=0}
-  else if(app.cam===7&&app.run.rec.id!=='salute')app.directed=cuts(app.run.rec)
+  else if(app.cam===7&&app.run.rec.id!=='salute')app.directed=roundCuts()
   else app.cam=app.visorStudy?(app.cam===8?3:8):cycleCamera(app.cam,true)
  }else app.cam=app.visorStudy&&app.screen==='replay'?(app.cam===8?3:8):cycleCamera(app.cam,app.screen==='replay')
  if(app.directed)app.cam=camAt(app.directed,app.run.s[0])
@@ -85,8 +86,12 @@ export function actionStop(){app.audio.clear();app.play=false;app.lastView=0;ui.
 on('photo',()=>takePhoto())
 on('clip',()=>{void saveClip()})
 on('cam',()=>{nextCamera()})
+// A fence of the result sheet is shown like the decisive one. The numbers are
+// ticks a little before it, see jumpMarks and coaching in pages/results.ts.
+const before={moment:160,inspect:125}
 on('last moment* inspect*',(id,a)=>{
- void replay(app.lastResult,id).then(()=>{if(a.startsWith('inspect')){app.seekSpeed=.5;(el('speedplay') as HTMLSelectElement).value='0.5'}})
+ const kind=a.startsWith('inspect')?'inspect':a.startsWith('moment')?'moment':undefined
+ void replay(app.lastResult,id).then(()=>{if(kind&&app.course.mode!==1&&(kind==='inspect'||app.course.mode!==2))fence(id+before[kind],true)})
 })
 on('prev next',(_,a)=>{app.play=false;seek(app.run.s[0]+(a==='next'?1:-1));ui.querySelector<HTMLElement>('[data-act="play"]')!.innerHTML=icon('ride')})
-on('play',()=>{app.audio.clear();motion.reset();if(app.run.s[0]>=app.run.rec.ticks)seek(0);app.play=!app.play;ui.querySelector<HTMLElement>('[data-act="play"]')!.innerHTML=icon(app.play?'pause':'ride');app.tickTime=performance.now()})
+on('play',()=>{app.audio.clear();motion.reset();if(over())again();else if(app.run.s[0]>=app.run.rec.ticks)seek(0);app.play=!app.play;ui.querySelector<HTMLElement>('[data-act="play"]')!.innerHTML=icon(app.play?'pause':'ride');app.tickTime=performance.now()})
