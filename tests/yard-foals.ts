@@ -178,7 +178,7 @@ function decade(way:'careful'|'greedy'|'random',run:number){
  return rows
 }
 {
- const runs=20,ways=['careful','greedy','random'] as const,all=Object.fromEntries(ways.map(w=>[w,Array.from({length:runs},(_,i)=>decade(w,i))])) as Record<(typeof ways)[number],ReturnType<typeof decade>[]>,at=(w:(typeof ways)[number],g:number,k:keyof ReturnType<typeof decade>[number])=>mean(all[w].map(q=>q[g][k]))
+ const runs=16,ways=['careful','greedy','random'] as const,all=Object.fromEntries(ways.map(w=>[w,Array.from({length:runs},(_,i)=>decade(w,i))])) as Record<(typeof ways)[number],ReturnType<typeof decade>[]>,at=(w:(typeof ways)[number],g:number,k:keyof ReturnType<typeof decade>[number])=>mean(all[w].map(q=>q[g][k]))
  say('## Ten generations, twelve foals each','','Means of '+runs+' yards that start with four mares for 1.40 m to 1.50 m. A generation is four seasons, and each season one young stallion comes into the book.','','| Breeder | Generation | Foals can, m | Best foal, m | All round | Careful | Courage | Inbreeding | Sires | Coats |','| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |')
  for(const w of ways)for(const g of [0,2,4,6,9])say('| '+[w,g+1,(at(w,g,'jump')/100).toFixed(2),(at(w,g,'best')/100).toFixed(2),at(w,g,'whole').toFixed(1),at(w,g,'care').toFixed(0),at(w,g,'heart').toFixed(0),pct(at(w,g,'f')),at(w,g,'sires').toFixed(1),at(w,g,'coats').toFixed(1)].join(' | ')+' |')
  say('')

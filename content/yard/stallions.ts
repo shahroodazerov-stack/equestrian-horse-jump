@@ -158,18 +158,27 @@ export const stallions:readonly Stallion[]=[
 ]
 
 // What is said of a stallion who has just been licensed, by the best and by
-// the weakest thing in his blood.
-export const newcomer:{known:Record<string,string>,fault:Record<string,string>}={
+// the weakest thing that the judges saw. No two in one book get the same line.
+export const newcomer:{known:Record<string,string[]>,fault:Record<string,string[]>}={
  known:{
-  strength:'Licensed for his hind leg. The judges stood up when he left the ground.',stamina:'Never blew once in seventy days of testing.',supple:'Uses his back like a cat on a fence.',
-  rideable:'The test rider asked whether he was for sale.',technique:'Folds his forelegs as if they were on hinges.',courage:'Walked past the brass band and asked for more.',
-  calm:'Fell asleep between the judges.',bold:'Jumped the wall of the lane as well. Nobody had asked him to.',careful:'Rubbed a pole once, in March, and still thinks about it.',
-  friendly:'Has to be led away from the children.',quick:'Learned the test in a week and began to improve on it.'},
+  strength:['Licensed for his hind leg. The judges stood up when he left the ground.','Left the lane with so much room that they measured the fence again.','A hind leg like a crossbow, and he knows when to let go.'],
+  stamina:['Never blew once in seventy days of testing.','Came back from the gallop as if he had been to the letterbox.','The last of the group to sweat, every single day.'],
+  supple:['Uses his back like a cat on a fence.','Turned on a tablecloth in the second round, without being asked twice.','A canter that you could pour into a jug.'],
+  rideable:['The test rider asked whether he was for sale.','Three strange riders on one morning, and he was polite to all of them.','Goes in a thread, and the thread stays slack.'],
+  technique:['Folds his forelegs as if they were on hinges.','Knees level, back round, and nobody had taught him yet.','Photographed over the last fence, and the picture hangs in the office of the stud book.'],
+  courage:['Walked past the brass band and asked for more.','Saw water for the first time on the day of the test, and jumped it twice.','Took the double from an impossible distance and looked pleased.'],
+  calm:['Fell asleep between the judges.','Ate his hay through the fire alarm.','Loaded, driven, unloaded, tested, and yawned.'],
+  bold:['Jumped the wall of the lane as well. Nobody had asked him to.','Went first into the dark hall, and eleven others followed him.','Pulled towards every fence with his ears forward.'],
+  careful:['Rubbed a pole once, in March, and still thinks about it.','Jumped a hand higher after his only mistake, and for the rest of the week.','Lifts his feet over the painted line on the road.'],
+  friendly:['Has to be led away from the children.','His groom would not let anybody else brush him.','Puts his head under the arm of whoever stands still.'],
+  quick:['Learned the test in a week and began to improve on it.','Knew the way to the ring after one visit, and the way to the oats after none.','Counts strides better than two of the test riders.']},
  fault:{
-  strength:'Light in the quarters. He needs a mare with an engine.',stamina:'Stops for breath. Give him blood.',supple:'Stiff in the back, and it takes a long warm-up.',
-  rideable:'Has ideas of his own about where to turn.',technique:'Lets a foreleg hang when he is tired.',courage:'Looked twice at every ditch.',
-  calm:'Sweats at the sound of a loudspeaker.',bold:'Waits for somebody else to go first.',careful:'Touches a pole and does not mind.',
-  friendly:'Bites the brush.',quick:'Needs to be told three times.'}
+  strength:['Light in the quarters. He needs a mare with an engine.','Has to work for his height, and it shows on the third day.'],stamina:['Stops for breath. Give him blood.','A horse for one round. The jump-off is another matter.'],
+  supple:['Stiff in the back, and it takes a long warm-up.','Turns in two pieces.'],rideable:['Has ideas of his own about where to turn.','Strong in the hand, and stronger on the way home.'],
+  technique:['Lets a foreleg hang when he is tired.','Jumps with his neck like a giraffe and gets away with it.'],courage:['Looked twice at every ditch.','Needs a lead past the flower boxes.'],
+  calm:['Sweats at the sound of a loudspeaker.','Walked his box all night before the test.','Hot. Breed him to a mare that sleeps well.','Two people to lead him, and one of them is tired.'],bold:['Waits for somebody else to go first.','Goes where he is told and not a step further.','Stood at the door of the hall and thought about it.'],
+  careful:['Touches a pole and does not mind.','Rattles the cups and goes on.','Brave enough to leave a leg.'],friendly:['Bites the brush.','Pins his ears at the feed trolley.','Keeps people at the distance of one hind leg.','Wants to be admired and not touched.'],
+  quick:['Needs to be told three times.','Forgets on Monday what he knew on Friday.','Kind and slow. Bring patience.']}
 }
 
 // --- The six horses of the game -----------------------------------------------------

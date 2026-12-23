@@ -156,21 +156,29 @@ export function bookAt(seed:number,season:number):Book{
  const key=seed+'/'+season,had=shelves.get(key);if(had)return had
  const before=season>1?bookAt(seed,season-1):{list:stallions.map(s=>({...s,born:1-s.age})),own:{}},list=[...before.list],own={...before.own}
  if(season>1){
-  const r=dice(seed,'licensed',season),day=moment(season-3,16),warm=list.filter(s=>books[s.book].kind==='warmblood'&&season-s.born>6&&season-s.born<=oldest),dearest=[...warm].sort((a,b)=>b.fee-a.fee),s=dearest[Math.min(dearest.length-1,Math.floor(Math.abs(bell(r))*4))]
+  const r=dice(seed,'licensed',season),day=moment(season-3,16),warm=list.filter(s=>books[s.book].kind==='warmblood'&&season-s.born>6&&season-s.born<=oldest)
+  // The book with the fewest young stallions has its turn. It likes sires of its
+  // own, and it borrows from the neighbours, as all of them do.
+  const young=(k:string)=>list.filter(s=>s.book===k&&season-s.born<14).length+r()*1.5,book=Object.keys(colts).map(k=>[k,young(k)] as const).sort((x,y)=>x[1]-y[1])[0][0]
+  const home=warm.filter(q=>q.book===book),dearest=(home.length>1&&r()<.55?home:warm).sort((a,b)=>b.fee-a.fee),s=dearest[Math.min(dearest.length-1,Math.floor(Math.abs(bell(r))*4))]
   // The mares of the country get better too, year by year and ever more slowly.
   const better=6+7*(1-Math.exp(-season/18))
   let best:Born|undefined,mark=-1
-  const by=[pickOf(r,warm),pickOf(r,warm)].map(q=>q.key),mare:Parent={key:mareKey(pickOf(r,fillies),[by[0],by[1]].filter(k=>stallion(k)),markOf(r)),genes:'',frame:Math.floor(r()*6)}
+  let by=['','',''],mare:Parent={key:'',genes:'',frame:Math.floor(r()*6)}
+  // No commission licenses the son of near relatives.
+  for(let i=0;i<20;i++){by=[pickOf(r,warm),pickOf(r,warm),pickOf(r,warm)].map(q=>q.key);mare={...mare,key:mareKey(pickOf(r,fillies),by,markOf(r))};if(inbreeding(s.key,mare.key,own)<=freeOf)break}
   for(let i=0;i<20;i++){
    const blood=heredity.map(q=>Math.round(clamp(q.mean+(q.key==='size'?1:q.key==='bold'||q.key==='careful'?better*.4:['stride','calm','friendly','quick'].includes(q.key)?0:better)+bell(r)*Math.sqrt(q.herits)*q.spread*.9))),dam={...mare,genes:write({...read(anyGenes(r))!,blood})},b=birth(cover(sireOfAny(s),day,Math.floor(r()*1e9)),dam,own)
    const v=b.life.cap.reduce((n,x)=>n+x,0)/6+b.life.nature[2]*.25+b.life.nature[1]*.15;if(b.life.sex===2&&lives(b.life.genes)&&v>mark){best=b;mark=v}
   }
   if(best){
-   const l=best.life,k='y'+season,g=l.genes.split(' '),taken=new Set(list.map(q=>q.name)),unused=(k:string)=>(colts[k]??[]).filter(n=>!taken.has(n)),pool=unused(s.name[0]),name=pickOf(r,pool.length?pool:Object.keys(colts).flatMap(unused))
+   const l=best.life,k='y'+season,g=l.genes.split(' '),taken=new Set(list.map(q=>q.name)),pool=colts[book].filter(n=>!taken.has(n)),name=pool.length?pickOf(r,pool):pickOf(r,colts[book])+' II'
    own[k]=[name,l.sire,l.dam]
-   const blood=read(l.genes)!.blood!,top=['strength','stamina','supple','rideable','technique','courage','calm','bold','careful','friendly','quick'],rank=top.map((q,i)=>[q,(blood[i]-heredity[i].mean)/heredity[i].spread] as [string,number]).sort((x,y)=>y[1]-x[1])
-   list.push({key:k,name,book:s.book,by:l.sire,dam:nameOf(mare.key),out:['','',''],age:3,born:season-3,genes:g.slice(0,-2).join(' '),shades:g.at(-2)!,size:l.size,frame:l.frame,stride:l.stride,can:l.cap,nature:l.nature,gives:{},
-    fee:Math.round(clamp(900+(mark-88)*230,600,5400)/50)*50,fertile:Math.round((.9+r()*.1)*100)/100,known:newcomer.known[rank[0][0]],fault:newcomer.fault[rank.at(-1)![0]]})
+   // The judges compare him with the other young stallions, who can all jump.
+   const saw=shown(l),rank=heredity.map((q,i)=>[q.key,(saw[i]-q.mean-(i<6?better+3:0))/q.spread] as [string,number]).filter(q=>newcomer.known[q[0]]).sort((x,y)=>y[1]-x[1])
+   const used=new Set(list.flatMap(q=>[q.known,q.fault])),line=(from:string[])=>{const fresh=from.filter(q=>!used.has(q));return fresh.length?pickOf(r,fresh):''},say=(of:'known'|'fault',order:[string,number][])=>{for(const [q] of order){const v=line(newcomer[of][q]);if(v)return v}return newcomer[of][order[0][0]][0]}
+   list.push({key:k,name,book,by:l.sire,dam:nameOf(mare.key),out:[by[0],by[1],by[2]],age:3,born:season-3,genes:g.slice(0,-2).join(' '),shades:g.at(-2)!,size:l.size,frame:l.frame,stride:l.stride,can:l.cap,nature:l.nature,gives:{},
+    fee:Math.round(clamp(900+(mark-88)*230,600,5400)/50)*50,fertile:Math.round((.9+r()*.1)*100)/100,known:say('known',rank),fault:say('fault',[...rank].reverse())})
    studs.set(k+'/'+seed,{key:k,genes:l.genes,frame:l.frame,fertile:.96})
   }
  }

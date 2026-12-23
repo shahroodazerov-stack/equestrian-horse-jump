@@ -2,19 +2,16 @@
 // that nobody meets a grandmother in the start list.
 export const marePrefix='~'
 export const fillies:readonly string[]=`Abendruhe Ackerwinde Adelheide Akelei Almrausch Amselruf Apfelblüte Bachstelze Birkenlicht Blaumeise Brombeere Buchenlaub Distelfee Dornbusch Edelraute Elsbeere Espenlaub Federwolke Feldrose Fingerhut Fliederduft Freesie Ginsterkatze Glockenheide Goldammer Haselnuss Heideblume Herbstzeit Himbeere Holunder Immortelle Kamille Kastanie Kleeblatt Klettrose Lavendula Lerchenau Lindenblüte Maiglocke Malve Margerite Mohnblume Nachtviole Perlgras Pfingstrose Quellwasser Ringelblume Rotbuche Schafgarbe Schleierkraut Schneeball Seerose Sommerflieder Steinnelke Sumpfdotter Tausendschön Veilchen Vogelbeere Wacholder Waldmeister Weidenkatze Wiesenknopf Zaunwinde Zitronelle Aubépine Belladone Bruyère Centaurée Clairière Digitale Églantine Fougère Giroflée Hirondelle Jonquille Lavande Libellule Marjolaine Mésange Myosotis Noisette Pâquerette Pervenche Primevère Réséda Rivière Sauterelle Tourterelle Valériane Boterbloem Dotterbloem Heideroos Kamperfoelie Klaproos Lisdodde Madelief Meidoorn Rietgors Sleutelbloem Vlinder Watermunt Wilgenkatje Bindweed Bluebell Bog_Myrtle Burnet Chaffinch Cowslip Eyebright Fennel Heartsease Honesty Ladysmock Linnet Meadow_Rue Milkwort Moonwort Pipistrelle Ragged_Robin Samphire Scabious Sea_Pink Self_Heal Silverweed Spindleberry Stitchwort Tansy Teasle Tormentil Whitethorn Wren Yellowhammer`.split(' ').map(s=>s.replace('_',' '))
-// Young stallions that come into the book in later seasons, by the letter of
-// their sire. Every other breeder of the country names them like this.
+// Young stallions that come into the book in later seasons, by the stud book
+// that licenses them. Each country has its own idea of what a horse is called.
 const list=(s:string)=>s.split(', ')
 export const colts:Record<string,string[]>={
- T:list('Tidenhuf, Taubenschlag, Tagpfau, Torfmoos, Treibholz, Turmuhr, Talwind, Tannenhäher, Tintenfass, Trittstein'),
- H:list('Hafenlicht, Hagelkorn, Haubentaucher, Herdfeuer, Himmelsleiter, Hochmoor, Holzapfel, Hopfengold, Hufnagel, Hüterbube'),
- K:list('Kaltenbach, Kahnfahrt, Karstadler, Kienspan, Kieselgrund, Klosterhof, Kreuzweg, Kupferdach, Kuckucksruf, Küstennebel'),
- S:list('Sandregen, Saatkrähe, Schieferdach, Schleusenwart, Seefahrer, Senfkorn, Spätlese, Stallfunken, Steinpilz, Strandhafer'),
- B:list('Beaufroid, Bigarreau, Blé Noir, Boisjoli, Bonne Aventure, Bouton d’Or, Brasero, Brin d’Osier, Broussaille, Buissonnier'),
- V:list('Vagabondage, Valsonne, Vent d’Autan, Verdoyant, Verre d’Eau, Vieux Moulin, Villanelle, Vive Eau, Voltigeur, Voyou'),
- W:list('Waterwolf, Weerlicht, Westkapel, Wierook, Winterkoning, Witlof, Woelwater, Wolkbreuk, Woudreus, Wijnrank'),
- L:list('Lantern Fly, Larch Gate, Lead On, Lobster Pot, Long Acre, Low Tide, Lucky Heel, Lurcher, Lych Gate, Lighthouse Keeper'),
- other:list('Ashen Key, Counting House, Dovecote, Easterly, Far Paddock, Grindstone, Ironmonger, Mill Race, Orchard Wall, Penny Whistle')
+ geest:list('Tidenhuf, Taubenschlag, Tagpfau, Torfmoos, Treibholz, Turmuhr, Talwind, Tannenhäher, Tintenfass, Trittstein, Hafenlicht, Hagelkorn, Haubentaucher, Herdfeuer, Himmelsleiter, Hochmoor, Hufnagel, Hüterbube'),
+ weser:list('Kaltenbach, Kahnfahrt, Karstadler, Kienspan, Kieselgrund, Klosterhof, Kreuzweg, Kupferdach, Kuckucksruf, Sandregen, Saatkrähe, Schieferdach, Schleusenwart, Senfkorn, Spätlese, Stallfunken, Steinpilz, Strandhafer'),
+ bocage:list('Beaufroid, Bigarreau, Blé Noir, Bouton d’Or, Brin d’Osier, Broussaille, Buissonnier, Vagabondage, Valsonne, Vent d’Autan, Verdoyant, Verre d’Eau, Vieux Moulin, Vive Eau, Chemin Creux, Clou de Girofle, Pain Perdu, Pied Marin'),
+ polder:list('Waterwolf, Weerlicht, Wierook, Winterkoning, Witlof, Woelwater, Wolkbreuk, Woudreus, Wijnrank, Duinpan, Ebstroom, Hooiberg, Kiekendief, Mistbank, Poldermolen, Schemerlamp, Stuifzand, Zandplaat'),
+ liffey:list('Lantern Fly, Larch Gate, Lobster Pot, Long Acre, Lucky Heel, Lurcher, Lych Gate, Lighthouse Keeper, Ashen Key, Counting House, Dovecote, Far Paddock, Grindstone, Ironmonger, Mill Race, Orchard Wall, Penny Whistle, Turf Stack'),
+ belt:list('Strandskade, Fyrtårn, Vesterlys, Stenbider, Skovsneppe, Regnbyge, Månesten, Høststorm, Klitvej, Rugbrød, Tordensky, Isfugl, Lygtemand, Bølgebryder, Kornmod, Havgus, Sivsko, Tangrose')
 }
 
 // --- Growing up -------------------------------------------------------------------

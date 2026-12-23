@@ -9,7 +9,7 @@ import {fillies} from '../../content/yard/names'
 import {clamp,moment,seasonOf,traitsOf,type Five,type Life,type Memory,type Moment,type Six} from './life'
 import {genesFor,read,write} from './genes'
 import {inbreeding,mareKey,markOf,stallion,traitIndex} from './pedigree'
-import {bloodFrom,nightOf,shown,things,three} from './foal'
+import {bloodFrom,bookAt,nightOf,shown,things,three,type Book} from './foal'
 import {jumpOf,levelOf} from './growth'
 
 // What the career and the stable know about a horse. The last three help to
@@ -33,17 +33,18 @@ function jumping(cm:number,lean:readonly [number,number,number]):[number,number,
 const kindOf=(coat:string,r:Dice):Kind=>coat==='dun'||coat==='blue'?(r()<.55?'american':'pony'):coat==='cremello'||coat==='palomino'||coat==='buckskin'?(['warmblood','iberian','pony','american'] as const)[Math.floor(r()*4)]:/roan/.test(coat)?'american':r()<.8?'warmblood':r()<.5?'thoroughbred':'pony'
 
 // Sires that were old enough when this horse was born, those of its own kind
-// first. Elders count for as long as anybody remembers them.
-function sires(kind:Kind,born:number,r:Dice):string[]{
- const alive=stallions.filter(s=>1-s.age+3<=born&&born-(1-s.age)<=22),fit=alive.filter(s=>books[s.book].kind===kind),gone=['tall','trom','hart','korn','silb','bris','verj','wolk','lark','wild','noon','quill'].filter(k=>books[elders[k][1]].kind===kind||kind!=='thoroughbred')
+// first. In a long career these are more and more the young stallions of the
+// book. The elders count for as long as anybody has frozen semen of them.
+function sires(kind:Kind,born:number,r:Dice,list:Book['list']):string[]{
+ const alive=list.filter(s=>born-s.born>=3&&born-s.born<=22),fit=alive.filter(s=>books[s.book].kind===kind),gone=['tall','trom','hart','korn','silb','bris','verj','wolk','lark','wild','noon','quill'].filter(k=>(born<6||!fit.length)&&(books[elders[k][1]].kind===kind||kind!=='thoroughbred'))
  const bag=[...fit.map(s=>s.key),...fit.map(s=>s.key),...gone,...(kind==='warmblood'?[]:alive.filter(s=>books[s.book].kind==='warmblood').map(s=>s.key))]
  for(let i=bag.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]]}
  return [...new Set(bag)]
 }
 // Can this sire be the father? One letter of every pair must be his. If so the
 // pairs are turned so that his letter stands first.
-function fathered(genes:string,sire:string):string|undefined{
- const s=stallion(sire);if(!s)return genes
+function fathered(genes:string,s?:{genes:string}):string|undefined{
+ if(!s)return genes
  const g=read(genes)!,his=s.genes.split(' '),pairs=g.pairs.map((p,i)=>his[i].includes(p[0])?p:his[i].includes(p[1])?p[1]+p[0]:'')
  return pairs.includes('')?undefined:write({...g,pairs})
 }
@@ -51,20 +52,22 @@ function fathered(genes:string,sire:string):string|undefined{
 export function lifeFor(h:Before,seed:number,at:Moment):Life{
  const own=dice(seed,'life',h.id),number=Math.floor(own()*1e9),r=dice(number,'origin'),look=clamp(Math.round(h.look),0,5),known=sixth({...h,look}),coat=h.coat as CoatId
  const born=moment(seasonOf(at)-h.age,6+Math.floor(r()*18)),year=seasonOf(born),kind=known?'warmblood':kindOf(coat,r)
+ // The stud book of the season in which it was born, with the papers of its young stallions.
+ const book=bookAt(seed,Math.max(1,year)),papers=book.own,sireOf=(k:string)=>book.list.find(s=>s.key===k)??stallion(k)
  // --- Parents, and genes that those parents could have given
- const draw=dice(number,'genes'),all=sires(kind,year,r),list=known&&1-stallion(known.by)!.age+3<=year?[known.by,...all]:all,paint=()=>genesFor(coat,draw,{kind,age:h.age,face:h.face,legs:h.legs})
+ const draw=dice(number,'genes'),all=sires(kind,year,r,book.list),list=known&&1-stallion(known.by)!.age+3<=year?[known.by,...all]:all,paint=()=>genesFor(coat,draw,{kind,age:h.age,face:h.face,legs:h.legs})
  let genes=paint(),sire=''
- search:for(const k of [...list,'hart','wolk'])for(let i=0;i<8;i++){const g=paint(),f=fathered(g,k);if(f){genes=f;sire=k;break search}}
+ search:for(const k of [...list,'hart','wolk'])for(let i=0;i<8;i++){const g=paint(),f=fathered(g,sireOf(k));if(f){genes=f;sire=k;break search}}
  const lost=!known&&h.scope<=140&&r()<.18
  let dam=''
  if(known&&sire===known.by)dam=mareKey(known.dam,known.out)
  else{
-  const lines=Object.keys(elders).filter(k=>elders[k][1]!=='slieve'&&elders[k][1]!=='mesa'||kind!=='warmblood')
-  for(let i=0;i<12;i++){dam=mareKey(pickOf(r,fillies),[pickOf(r,lines),pickOf(r,lines),pickOf(r,lines)],markOf(r));if(inbreeding(sire,dam)<=.04)break}
+  const lines=year<8?Object.keys(elders).filter(k=>elders[k][1]!=='slieve'&&elders[k][1]!=='mesa'||kind!=='warmblood'):book.list.filter(s=>year-s.born>8&&(books[s.book].kind==='warmblood'||books[s.book].kind===kind)).map(s=>s.key)
+  for(let i=0;i<12;i++){dam=mareKey(pickOf(r,fillies),[pickOf(r,lines),pickOf(r,lines),pickOf(r,lines)],markOf(r));if(inbreeding(sire,dam,papers)<=.04)break}
  }
  if(lost){sire='';dam=''}
  // --- Character. A horse by a bold sire is more often bold.
- const from=stallion(sire),pull=(k:string,i:number,of?:readonly number[])=>of?(of[i]-fromMean(k).mean)*fromMean(k).herits*.5:0
+ const from=sireOf(sire),pull=(k:string,i:number,of?:readonly number[])=>of?(of[i]-fromMean(k).mean)*fromMean(k).herits*.5:0
  const nature=(known?known.nature:(['calm','bold','careful','friendly','quick'] as const).map((k,i)=>Math.round(clamp(fromMean(k).mean+pull(k,i,from?.nature)+bell(r)*fromMean(k).spread,4,96)))) as Five
  // --- Ceilings that meet the scope, and what has been learned of them
  const lean=known?known.lean:[bell(r)*7,0,bell(r)*7,0,bell(r)*7,0],level=levelOf(h.scope),kin=(k:string,i:number)=>fromMean(k).mean+pull(k,i,from?.can)+(level-60)*.22+bell(r)*fromMean(k).spread*.9
