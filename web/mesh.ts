@@ -57,6 +57,10 @@ export function loft(r:T.Object3D,c:M,sections:number[][],n=24){
 // opaque surfaces to the white square on their sheet, including the
 // hardware that has to stay at the end of the index buffer.
 export const cutoutSheet=new WeakMap<T.Object3D,T.MeshStandardMaterial>()
+// web/arena/surfaces.ts may take a part over while it is merged: it writes the
+// finish into the geometry and answers with its own material. Without it, or
+// for a part that names no finish, nothing changes.
+export const finishing:{dress?:(g:T.BufferGeometry,m:T.MeshStandardMaterial,low:boolean)=>T.Material|undefined}={}
 export function bake(r:T.Object3D,vertex=false,cell=0){
  const sheet=vertex?cutoutSheet.get(r):undefined
  let sets=new Map<T.Material,T.BufferGeometry[]>()
@@ -78,7 +82,7 @@ export function bake(r:T.Object3D,vertex=false,cell=0){
   if(vertex&&!g.userData.preserveTint){let p=g.getAttribute('position'),arr=new Float32Array(p.count*3);for(let i=0;i<p.count;i++)m.color.toArray(arr,i*3)
    g.setAttribute('color',new T.BufferAttribute(arr,3));g.deleteAttribute('uv')}
   if(sheet&&m!==sheet)g.setAttribute('uv',new T.BufferAttribute(new Float32Array(g.attributes.position.count*2).fill(.75),2))
-  const key=vertex?sheet??plain:m
+  const own=vertex&&!sheet?finishing.dress?.(g,m,compact):undefined,key=own??(vertex?sheet??plain:m)
   if(!sets.has(key))sets.set(key,[])
   sets.get(key)!.push(g)
  })

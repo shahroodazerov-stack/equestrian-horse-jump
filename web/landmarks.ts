@@ -3,7 +3,8 @@
 import * as T from 'three'
 import {V,bake,box,group,mesh,rand,rod} from './mesh'
 import {moorings} from './fleet'
-import {battersea,chateau,clockTower,hospital,judgesTower,shells} from './monuments'
+import {battersea,chateau,clockTower,hospital,shells} from './monuments'
+import {judges} from './arena/aachen'
 
 export type Mark={k:string,x:number,y:number,z:number,yaw?:number,s?:number}
 type Air={sun:T.Vector3,murk:number}
@@ -185,7 +186,7 @@ export function landmarks(root:T.Object3D,marks:Mark[],air:Air,sheet:[T.DataArra
   else if(m.k==='freedom')freedom(g,air,k)
   else if(m.k==='pavilion')pavilion(g,air,k)
   else if(m.k==='standard')steps.push(standard(g,air,k))
-  else if(m.k==='judges')judgesTower(g,night)
+  else if(m.k==='judges')judges(g,night)
   else if(m.k==='clock')clockTower(g,night)
   else if(m.k==='hospital')hospital(g,p=>hazed(p,air.murk,k))
   else if(m.k==='chateau')chateau(g,p=>hazed(p,air.murk,k))

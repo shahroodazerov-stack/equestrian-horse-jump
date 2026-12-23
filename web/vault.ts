@@ -10,6 +10,7 @@ import {lastEnd,lastHappening,mostHelp,validDetail} from '../content/ride-events
 import {Mark,scoreMark,test} from '../content/tests'
 import {checkedOwned,checkedYard,highest,plainName,type Yard} from '../content/wardrobe'
 import {checkedState,type Career} from './career'
+import {judging} from './dressage'
 import {Result,Session,create,disciplines,programs} from './competition'
 import {nations as flags} from './flags'
 import {eventKey,reduceSheet} from './judging'
@@ -100,13 +101,13 @@ function validateRide(r:Ride){
  }
  assert(r.mount===undefined||checkedMount(r.mount),'Invalid horse')
  assert(r.ground===undefined||finite(r.ground.grip,0,1)&&finite(r.ground.deep,0,1)&&int(r.ground.seed,0,0xffffffff),'Invalid ground')
- assert(r.choreography===undefined||int(r.choreography,1,2),'Unsupported movement sheet')
- const sheet=c.mode===1?test(c.id,r.choreography??1):[]
- assert(r.marks.length<=sheet.length,'Invalid marks')
+ assert(r.choreography===undefined||int(r.choreography,1,judging),'Unsupported movement sheet')
+ const movements=c.mode===1?test(c.id,r.choreography??1):[]
+ assert(r.marks.length<=movements.length,'Invalid marks')
  for(let i=0;i<r.marks.length;i++){
   const mark=r.marks[i]
   assert(int(mark.tick,1,r.ticks)&&Array.isArray(mark.metrics)&&mark.metrics.length===6&&mark.metrics.every(x=>finite(x,-1,2)),'Invalid mark')
-  const expected=scoreMark(sheet[i],mark.metrics,mark.tick,mark.reason==='Omitted',c.id==='music')
+  const expected=scoreMark(movements[i],mark.metrics,mark.tick,mark.reason==='Omitted',c.id==='music')
   assert(expected.name===mark.name&&expected.reason===mark.reason&&expected.coef===mark.coef&&Math.abs(expected.mark-mark.mark)<.0001,'Inconsistent sheet')
  }
  const summary=reduceSheet(r.events,r.marks,c.mode===1)

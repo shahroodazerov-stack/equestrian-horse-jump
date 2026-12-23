@@ -4,7 +4,8 @@ import type {RideEvent} from './sim'
 import type {Result} from './competition'
 import {pct,type Mark} from '../content/tests'
 
-export const eventKey=(e:RideEvent)=>[e.tick,e.type,e.index,e.limb,e.plane].join('-')
+// Both stirrups can go in one tick, so the side belongs to the name.
+export const eventKey=(e:RideEvent)=>[e.tick,e.type,e.index,e.limb,e.plane,...e.side?[e.side>0?'r':'l']:[]].join('-')
 export const timed=(v:number)=>Math.round(v*100)
 export const point=(v:number)=>Math.round(10*v)/10
 export const overTime=(seconds:number,allow:number,mode:number)=>{

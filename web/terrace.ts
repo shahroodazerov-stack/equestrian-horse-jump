@@ -17,7 +17,7 @@ export type Bay={x:number,z:number,people:Patron[]}
 
 // Hands closed round a staff, seated and standing: ahead, up from the
 // tread and to the right, in metres.
-const seatedGrip=[.124,1.45,.32],standingGrip=[.14,1.92,.31]
+const seatedGrip=[.11,1.385,.327],standingGrip=[.14,1.92,.31]
 export function terraces(bays:Bay[],guests:Patron[]=[],balconies:Patron[]=[]){
  for(const {people} of bays)for(const p of people){
   const stand=(p.rise??0)>.3,holds=p.team!==undefined||p.corner!==undefined

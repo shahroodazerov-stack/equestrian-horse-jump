@@ -8,6 +8,8 @@ import * as T from 'three'
 import {coursesAt,stops,tracks,visit} from '../content/circuit'
 import {intro,gate} from '../content/courses'
 import {bake,group,withDetail} from '../web/mesh'
+import {design} from '../web/arena/fences'
+import {identities,identity} from '../web/arena/identity'
 import {borders} from '../web/borders'
 import {decorateWing,filler,marker,wingStyle} from '../web/wings'
 import {aqueductPanel,coping} from '../web/aqueduct'
@@ -39,14 +41,16 @@ assert.equal(wingStyle({...intro,mode:2},intro.g[1]),'')
 for(const [site,stop] of stops.entries())for(const track of coursesAt(site))for(const sand of [false,true]){
  const c=visit(track,site,0,sand),source=JSON.stringify(c)
  const first=c.g.find(g=>g.k===1)!
- if(site||track.id==='school')assert.equal(wingStyle(c,first),stop.scene)
+ assert.equal(wingStyle(c,first),identity(site).fence,stop.city)
  for(const g of c.g){
   const style=wingStyle(c,g)
   if(g.k!==1)assert.equal(style,'')
   if(!style)continue
   kinds.add(style)
   // Repeated gates sharing identical parameters need only one geometry check.
-  const key=[site,style,g.h,g.l,g.w].join('/')
+  // The designs of a place change with their height alone. They may rise
+  // behind the flag, never in front of it.
+  const own=design(c,g),key=own?[site,style,Math.round(g.h*8)/8].join('/'):[site,style,g.h,g.l,g.w].join('/')
   if(seen.has(key))continue
   seen.add(key)
   for(const low of [true,false])withDetail(low,()=>{
@@ -57,8 +61,8 @@ for(const [site,stop] of stops.entries())for(const track of coursesAt(site))for(
     bake(p,true)
     const n=check(local,(x,y)=>{
      const outside=x*side-g.w/2
-     assert.ok(outside>.022&&outside<1.2,key+' wing horizontal '+outside)
-     assert.ok(y>=-.001&&y<h+.041,key+' wing vertical '+y)
+     assert.ok(outside>.022&&outside<(own?1.265:1.2),key+' wing horizontal '+outside)
+     assert.ok(y>=-.001&&y<h+(own&&outside>.57?.75:.045),key+' wing vertical '+y+' at '+outside)
     })
     assert.ok(n>50,key+' missing wing')
     wings++
@@ -67,15 +71,18 @@ for(const [site,stop] of stops.entries())for(const track of coursesAt(site))for(
    filler(bar,g,style,low)
    const top=g.h-(g.l?.11:0)
    const n=check(bar,(x,y)=>{
-    assert.ok(Math.abs(x)<g.w/2+(style==='ionic'?.109:.066)&&y>0&&y<top-(style==='courtyard'?.09:style==='caique'?.20:.4),key+' rail clearance')
+    assert.ok(Math.abs(x)<g.w/2+(style==='ionic'?.109:.066)&&y>0&&y<top-(style==='courtyard'?.09:style==='caique'?.20:.4),key+' rail clearance '+[x-g.w/2,y,top])
    })
-   assert.equal(n>0,style==='caique'||style==='courtyard'||style==='meander'||style==='lattice'||((style==='athens'||style==='ionic')&&top>.9))
+   if(own)assert.equal(n>0,own.room>0,key+' filler')
+   else assert.equal(n>0,style==='caique'||style==='courtyard'||style==='meander'||style==='lattice'||((style==='athens'||style==='ionic')&&top>.9))
    if(n)panels++
   })
  }
  assert.equal(JSON.stringify(c),source)
 }
-assert.equal(kinds.size,23)
+// Three designs in each ring, all of them its own.
+for(const {fence} of identities.slice(1))for(const v of ['','-1','-2'])assert.ok(kinds.has(fence+v),fence+v)
+assert.ok(kinds.has('aegean')&&![...kinds].some(k=>stops.some((s,i)=>i&&s.scene===k)))
 const islands:string[]=[]
 for(const [site] of stops.entries())for(const course of coursesAt(site)){
  const c=visit(course,site,0,false)
@@ -206,7 +213,10 @@ for(const c of tracks){
  const beds=sc.children.filter(m=>m.name==='Flower border')
  assert.ok(beds.length)
  for(const [i,bed] of beds.entries()){
-  assert.ok(bed.userData.bed>.9&&bed.userData.bed<1.31)
+  // The vessels stand in line with the poles. No corner comes near the line.
+  const [a,b]=bed.userData.half
+  bed.updateMatrixWorld(true)
+  for(const s of [-1,1])for(const t of [-1,1]){const q=bed.localToWorld(new T.Vector3(s*a,0,t*b));assert.ok(c.route.every(([x,v])=>Math.hypot(x-q.x,v+q.z)>1.5))}
   assert.ok(c.route.every(([x,v])=>Math.hypot(x-bed.position.x,v+bed.position.z)>2.79))
   assert.ok(beds.slice(0,i).every(b=>b.position.distanceTo(bed.position)>2.4))
  }

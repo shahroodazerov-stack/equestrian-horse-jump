@@ -1,0 +1,75 @@
+// What a horse shows from behind: how the pelvis rolls, turns and tips, how the
+// back bends to the side and how the quarters swing across, over one stride.
+// The curves are those of two studies with cameras (docs/gaits.md, G and N), read
+// off their pictures as sums of a few waves and enlarged from the mean curve of
+// all horses to the range of a single one. In short:
+//  walk    as a hind foot leaves the ground its side of the croup drops, quickly,
+//          and comes up again under load. That side of the pelvis goes forward with
+//          the leg and the ribs swing away from it.
+//  trot    the same, once for each diagonal, half as wide, with a small dip as the
+//          hind foot takes the weight.
+//  canter  the quarters swing across once in a stride and the back bends over the
+//          leading hind foot. The roll follows the feet, because it is widest where
+//          a flying change swaps the legs.
+// Angles are in radians. roll above nought lowers the right side, yaw turns the nose
+// to the left, bend is hollow on the right. Phase nought is the left hind at walk and
+// trot and the first hind foot at the canter, left and right swap with the lead.
+import {clip} from '../mesh'
+import type {Gaits} from './gait-trunk'
+
+const deg=Math.PI/180
+const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
+// [harmonic, cosine, sine] in degrees.
+type Wave=[number,number,number][]
+const at=(w:Wave,p:number)=>w.reduce((a,[n,c,s])=>a+c*Math.cos(n*p)+s*Math.sin(n*p),0)*deg
+const WALK={
+ roll:[[1,-.68,3.65],[3,-1.33,-.56],[5,.12,-.37]] as Wave,
+ yaw:[[1,-4.15,-.17],[3,0,-.21]] as Wave,
+ bend:[[1,-5.4,1.44],[3,-.35,-.28]] as Wave,
+ dock:[[2,-1.4,2.6]] as Wave,
+ swing:[[1,.55,-.28],[3,-.75,1.12]] as Wave
+}
+const TROT={
+ roll:[[1,-.33,3.5],[3,1.42,-.33],[5,.36,.05]] as Wave,
+ yaw:[[1,-1.62,-1.32]] as Wave,
+ bend:[[1,-3.1,-1.15],[3,-.17,-.46]] as Wave,
+ dock:[[2,-3.2,-.27]] as Wave
+}
+// For the right lead.
+const CANTER={
+ yaw:[[1,-.24,.70],[2,1.38,-.46],[3,-1.08,-.12]] as Wave,
+ bend:[[1,.45,1.64],[2,1.56,-.47],[3,-1.25,-.03]] as Wave,
+ swing:[[1,-.53,-1.83],[2,-.53,-.51]] as Wave
+}
+export type Rear={roll:number,yaw:number,tip:number,bend:number,swing:number,sway:number,ribs:number,load:number}
+export function rearWave(phase:number,lead:number,gaits:Gaits,loaded:number,astride:number):Rear{
+ const walk=loaded*gaits.walk,trot=loaded*gaits.trot*(1-gaits.walk),canter=astride*gaits.canter
+ // The lead changes where the phase wraps. The waves of the canter are small there
+ // and are taken to nothing, so that nothing jumps when the sign does.
+ const turn=phase/(2*Math.PI),side=(lead||1)*smooth(Math.min(turn,1-turn)/.10)*canter,quick=1-.35*gaits.gallop
+ const bend=walk*at(WALK.bend,phase)+trot*at(TROT.bend,phase)+side*quick*at(CANTER.bend,phase)
+ return {
+  roll:walk*at(WALK.roll,phase)+trot*at(TROT.roll,phase),
+  yaw:walk*at(WALK.yaw,phase)+trot*at(TROT.yaw,phase)+side*quick*at(CANTER.yaw,phase)
+   // The inside hip is carried forward for the whole of the stride.
+   +side*.038*(.5-.5*Math.cos(phase)),
+  // The studies count the dock upwards, we count the nose.
+  tip:-walk*at(WALK.dock,phase)-trot*at(TROT.dock,phase),
+  bend,
+  // The whole body turns a little about its middle, quarters one way and shoulders
+  // the other. Printed with the quarters to the left above nought.
+  swing:-walk*at(WALK.swing,phase)-side*quick*at(CANTER.swing,phase),
+  // The weight goes over to the side whose two feet carry it at the walk.
+  sway:walk*.012*Math.cos(phase-5.78)+trot*.004*Math.cos(phase-.2),
+  // The middle of the back stands out where the bend is round: half the angle over
+  // the two halves of the back, .31 and .37 m long.
+  ribs:-.25*bend,load:canter
+ }
+}
+
+// How hard each side of the quarters pushes, 0 to 1: the foot is down and has
+// passed under the hip. In the air and in the swing the muscle hangs loose.
+export function pushing(x:number,y:number,speed:number){
+ const down=1-smooth((y-.004)/.05),behind=smooth((.10-(x+.71))/.42)
+ return down*(.25+.75*behind)*smooth(speed/1.2)
+}

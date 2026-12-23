@@ -2,15 +2,22 @@
 // deck along the top, and over it a cantilever roof or a row of white pagoda
 // tents. Local z runs outwards from the rail as a negative number.
 import * as T from 'three'
-import {V,bake,box,group,rand,rod} from './mesh'
+import {V,box,group,rand,rod} from './mesh'
 import type {Patron} from './terrace'
 import {lamp} from './bulbs'
+import {settle,shelter,type Finish,type Open} from './arena/surfaces'
 
 const crest=6.96,steel=0x9aa1a4,pale=0xe9e8e2
+const made:Record<number,Finish>={0x8b8171:'timber',[steel]:'zinc',0x7d8386:'zinc',0xd5d8d7:'sheet',0xc3c7c6:'sheet',0x33261d:'timber',0x5a4330:'timber',0x45474a:'stone',0xf6f5f0:'canvas',0xdedacf:'canvas',0x3b4a50:'glass',0x9fb3b6:'glass',0x6b4f38:'timber'}
 export type Roof='canopy'|'canvas'|'timber'|undefined
 // Where the flagpoles of the back row stand.
 export const footing=(roof:Roof)=>roof==='canopy'?{y:12.94,z:-17.2}:roof==='timber'?{y:11.5,z:-19.7}:{y:crest,z:roof?-15.72:-15.62}
 
+// The light that is left under each roof.
+export function cover(roof:Roof,half:number):Open|undefined{
+ const [a,b]=roof==='canopy'?[[10.65,-3.1],[12.6,-18.9]]:roof==='timber'?[[10,-6.2],[12.2,-20.4]]:[];if(!a||!b)return
+ return shelter(a,[1.6,-3.3],b[1],half,(_,z)=>a[0]+(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+(roof==='canopy'?.5:0))
+}
 function membrane(points:number[][],faces:number[][],paint:number,rough=.8){
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(points.flat(),3));g.setIndex(faces.flat())
  const flat=g.toNonIndexed();flat.computeVertexNormals()
@@ -100,7 +107,7 @@ export function tribune(sc:T.Object3D,at:T.Object3D,w:number,roof:Roof,trim:numb
    guests.push({x:at.position.x+c*x+s*z,y:at.position.y+crest,z:at.position.z-s*x+c*z,yaw:y+(r()-.5)*1.5+(r()<.2?Math.PI*.8:0),size:.93+.13*r(),width:.86+.2*r(),kind:Math.floor(r()*8),shirt:Math.floor(r()*3),phase:r()*6.283,lean:0,shade:1.02-.2*r(),row:0})
   }
  }
- bake(frame,true,110)
- for(const o of frame.children)if(o instanceof T.Mesh)o.castShadow=o.receiveShadow=true
+ for(const o of [...root.children])if(o instanceof T.Mesh&&!(o.material as T.MeshStandardMaterial).emissive.getHex())frame.add(o)
+ settle(frame,{cell:110,made:{...made,[scrim]:'canvas',[trim]:roof==='canvas'?'canvas':'steel',[gold]:'steel'},open:cover(roof,half)})
  return root
 }

@@ -1,6 +1,7 @@
 // The dressage court and the gate through which a jumping ring is entered.
 import * as T from 'three'
 import {Course} from '../../content/courses'
+import {gateLane} from '../arena/ringside'
 import {attend,cast} from '../crowd'
 import {pot} from '../flora'
 import {bake,box,clip,group,mesh,rod,V} from '../mesh'
@@ -36,22 +37,27 @@ export function inGate(sc:T.Scene,c:Course,low:boolean){
  const apron=mesh(p,floor,new T.MeshStandardMaterial({map:soilMat,vertexColors:!!floor.attributes.color}),0,-.005,13)
  apron.castShadow=false
  apron.rotation.x=-pi/2
- for(const sign of [-1,1]){
-  for(let j=0;j<=7;j++){
-   box(building,white,sign*2.86,.67,3*j,.17,1.34,.17)
-   if(j<7)for(let k of [.53,1.11])box(building,white,sign*2.86,k,3*j+1.5,.13,.12,2.97)
-  }
-  box(building,navy,sign*2.835,.84,0,.27,1.68,.27)
-  box(building,gold,sign*2.835,1.6,0,.28,.095,.28)
-  for(let y of [.35,1.13])rod(building,metal,V(sign*2.71,y-.075,.05),V(sign*2.71,y+.075,.05),.033)
-  for(let n=0;n<4;n++)pot(building,sign*(3.28+.49*n),-.52,2+n)
- }
  const gate=group(p,-2.71,0,.05)
- for(let y of [.35,.74,1.13])box(gate,white,2.71,y,0,5.42,.095,.085)
- for(let x of [.095,2.71,5.3])box(gate,navy,x,.74,0,.118,1.1,.13)
- box(gate,metal,5.3,1.08,.084,.21,.047,.06)
+ const site=c.circuit?.site
+ if(site!==undefined){
+  gateLane(building,gate,site)
+ }else{
+  for(const sign of [-1,1]){
+   for(let j=0;j<=7;j++){
+    box(building,white,sign*2.86,.67,3*j,.17,1.34,.17)
+    if(j<7)for(let k of [.53,1.11])box(building,white,sign*2.86,k,3*j+1.5,.13,.12,2.97)
+   }
+   box(building,navy,sign*2.835,.84,0,.27,1.68,.27)
+   box(building,gold,sign*2.835,1.6,0,.28,.095,.28)
+   for(let y of [.35,1.13])rod(building,metal,V(sign*2.71,y-.075,.05),V(sign*2.71,y+.075,.05),.033)
+   for(let n=0;n<4;n++)pot(building,sign*(3.28+.49*n),-.52,2+n)
+  }
+  for(let y of [.35,.74,1.13])box(gate,white,2.71,y,0,5.42,.095,.085)
+  for(let x of [.095,2.71,5.3])box(gate,navy,x,.74,0,.118,1.1,.13)
+  box(gate,metal,5.3,1.08,.084,.21,.047,.06)
+ }
  attend(p,V(2.37,0,1.42),Math.PI-.5,{who:cast.steward[1],phase:2.1,stand:true})
- bake(building,true);bake(gate,true)
+ if(site===undefined){bake(building,true);bake(gate,true)}
  return (s:Float32Array)=>{
   const t=clip((s[2]+71)/7),open=t*t*(3-2*t)
   gate.rotation.y=open*Math.PI/2

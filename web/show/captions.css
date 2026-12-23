@@ -1,0 +1,32 @@
+/* The voices beside the ring. A dark plate like the strap below it, and the name
+   on a small white one that ends in red, as everything the player reads. The
+   expert has the same plate in gold. It ends well before the middle, where the
+   fence and the calls to the rider stand. */
+#spoken{position:absolute;left:var(--pad);bottom:calc(max(4vh,16px) + 4.3em);width:max-content;max-width:min(29em,50vw - var(--pad) - 8.5em);display:grid;justify-items:start;color:var(--white)}
+#spoken b{font:700 .98em/1 'Barlow Condensed','Arial Narrow',Arial,sans-serif;letter-spacing:.035em;text-transform:uppercase;background:var(--white);color:var(--ink);padding:.3em .85em .28em .6em;box-shadow:inset -.24em 0 var(--red)}
+#spoken[data-voice=expert] b{background:var(--gold)}
+#spoken p{max-width:none;background:var(--plate);color:var(--white);font-size:max(1.22em,15px);font-weight:560;font-stretch:92%;line-height:1.3;padding:.45em .75em .5em .52em;text-wrap:balance}
+#spoken.in b{animation:spoken .26s both cubic-bezier(.2,.7,.2,1)}
+#spoken.in p{animation:spoken .34s both cubic-bezier(.2,.7,.2,1)}
+@keyframes spoken{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+/* The caption for sounds has this place. It moves above the voices. */
+.hud:has(>#spoken:not([hidden])) #caption{bottom:calc(max(4vh,16px) + 4.6em + var(--spoken,0px))}
+.hud-off #spoken{display:none}
+/* In a replay the strap is at the top and the bar for the time at the bottom. */
+.ride-ui~.hud #spoken{left:var(--edge);bottom:calc(var(--bar,30vh) + .6em)}
+/* On a touch screen the lower corners belong to the thumbs. The voices go to the
+   upper left, below the name of the show and beside the map. */
+@media (pointer:coarse){
+ #spoken{bottom:auto;top:calc(max(3.6vh,14px) + 6.2em);max-width:min(27em,100vw - 2*var(--pad) - max(84px,clamp(6em,10vw,12em)) - .8em)}
+ .hud:has(>#spoken:not([hidden])) #caption{bottom:calc(max(4vh,16px) + 4.3em)}
+ .ride-ui~.hud #spoken{top:auto;bottom:calc(var(--bar,30vh) + .6em)}
+}
+@media (pointer:coarse) and (min-aspect-ratio:11/10){#spoken{top:calc(17vh + 4.4em);max-width:min(25em,42vw)}}
+/* A small window with a mouse has the strap, the call and the voices above one
+   another. */
+@media (pointer:fine) and (max-width:900px){#spoken{bottom:auto;top:calc(max(3.6vh,14px) + 6.2em);max-width:min(27em,100vw - 2*var(--pad))}}
+/* Beside the results, over the part of the picture they leave free. Where they
+   fill the window the screen reader still gets the words. */
+.beside #spoken{left:auto;right:var(--pad);bottom:max(5vh,20px);max-width:min(26em,38vw);justify-items:end}
+@media (max-width:1000px),(max-aspect-ratio:13/10){.beside #spoken{display:none}}
+@media (prefers-reduced-motion:reduce){#spoken.in b,#spoken.in p{animation:none}}

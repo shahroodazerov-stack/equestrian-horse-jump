@@ -65,7 +65,8 @@ export function ironHeight(leg:number,hip:number,mode:number,body:Body='warmbloo
 // The point in world space as the horse stands now. All joints rest at
 // identity, so a joint carries a point by its matrix alone.
 export function pointAt(skeleton:T.Skeleton,name:PointName,out=new T.Vector3(),body:Body='warmblood'){
- const {joint,at}=rigPoints(body)[name],bone=skeleton.getBoneByName(joint)
+ // The breast goes with the front of the back, once the horse has that joint (rig-bend.ts).
+ const {joint,at}=rigPoints(body)[name],bone=(name==='breast'?skeleton.getBoneByName('Chest'):undefined)??skeleton.getBoneByName(joint)
  if(!bone)throw Error('Missing horse joint '+joint)
  bone.updateWorldMatrix(true,false)
  return out.set(at[0],at[1],at[2]).applyMatrix4(bone.matrixWorld)

@@ -28,6 +28,21 @@ async function open(size={width:1280,height:720},more={}){
  return p
 }
 const act=(p,a)=>p.locator(`[data-act="${a}"]`).first().click()
+// The way to a page behind "Everything else". A new player has only "Ride" on
+// the first page, so there the test hangs up the line that comes later.
+async function hub(p){
+ if(await p.locator('.home').count()&&!await p.locator('.home [data-act=else]').count())await p.evaluate(()=>{const b=document.createElement('button');b.dataset.act='else';b.textContent='Everything else';document.querySelector('.home nav').append(b)})
+ await act(p,'else')
+}
+// The brass plate is the cursor: one on every page, never two, never none, on
+// the control that has the focus and inside the window.
+async function plate(p,name){
+ const bad=await p.evaluate(()=>{
+  const all=[...document.querySelectorAll('.here,.rim')],e=document.activeElement,r=all[0]?.getBoundingClientRect()
+  return all.length!==1?all.length+' plates':!all[0].contains(e)?'the plate is not where the focus is: '+e.outerHTML.slice(0,80):r.bottom<=0||r.top>=innerHeight||r.right<=0||r.left>=innerWidth?'the plate lies outside the window: '+all[0].textContent.slice(0,30):''
+ })
+ assert.equal(bad,'',name)
+}
 const at=p=>p.evaluate(()=>document.activeElement?.dataset?.act||document.activeElement?.dataset?.pref||document.activeElement?.dataset?.step||'')
 const heading=p=>p.locator('h1,h2').first().innerText()
 const tap=async(p,i)=>{
@@ -38,16 +53,19 @@ const tap=async(p,i)=>{
   await p.waitForTimeout(60)
  }
 }
+// A page of leather needs a moment to come in, longer on a busy machine.
+const still=p=>p.evaluate(()=>Promise.all(document.getAnimations().filter(a=>a.effect?.target?.matches?.('.sheet')).map(a=>a.finished.catch(()=>{}))).then(()=>{}))
 // Nothing runs off the page or under the footer, and every control in sight
 // can be reached with the arrows.
 async function sound(p,name){
+ await still(p)
  const bad=await p.evaluate(()=>{
   const list=[],body=document.querySelector('.body')
   if(document.documentElement.scrollWidth>innerWidth+1)list.push('page wider than the window')
   if(body&&body.scrollWidth>body.clientWidth+1)list.push('body scrolls sideways')
   for(const e of document.querySelectorAll('#ui :is(h1,h2,h3,button,strong,small)')){
    const r=e.getBoundingClientRect()
-   if(!r.width||e.closest('.scroll,.cities,.tabs[data-main],.sr'))continue
+   if(!r.width||e.closest('.scroll,.cities,.zones,.boxes,.tabs[data-main],.sr'))continue
    if(r.left<-1||r.right>innerWidth+1)list.push('cut off: '+e.textContent.slice(0,30))
    if(e.matches('.bar button')&&r.bottom>innerHeight+1)list.push('below the window: '+e.textContent)
   }
@@ -88,14 +106,14 @@ async function reach(p,name){
 }
 // Pages and the way to each from the main menu.
 const routes={
- 'Main menu':[],Training:['train'],'Cross-country school':['train','field'],Championships:['comp'],'Grand Prix':['circuit'],Stable:['stable'],Replays:['archive'],
- 'Grand Prix briefing':['circuit','enterGP'],'Course guide':['circuit','enterGP','guide'],'Plan the turns':['circuit','enterGP','guide','design'],
- 'Dressage briefing':['comp','disc1','quick0'],'Dressage guide':['comp','disc1','quick0','guide'],'Cross-country briefing':['train','school5'],'Championship briefing':['comp','disc0','program0'],'Start list':['comp','disc0','program0','draw'],
+ 'Main menu':[],'Everything else':['else'],Training:['else','train'],'Cross-country school':['else','train','field'],Championships:['else','comp'],'Grand Prix':['else','circuit'],'Cross-country':['else','trails'],Stable:['else','stable'],Replays:['else','archive'],
+ 'Grand Prix briefing':['else','circuit','enterGP'],'Course guide':['else','circuit','enterGP','guide'],'Plan the turns':['else','circuit','enterGP','guide','design'],
+ Assists:['else','circuit','enterGP','aids'],'Dressage briefing':['else','comp','disc1','quick0'],'Dressage guide':['else','comp','disc1','quick0','guide'],'Cross-country briefing':['else','train','school5'],'Championship briefing':['else','comp','disc0','program0'],'Start list':['else','comp','disc0','program0','draw'],
  ...Object.fromEntries(['Riding','Controls','Controller','Graphics','Sound','Display','Save data','Credits'].map((n,i)=>['Settings, '+n,['settings','tab'+i]]))
 }
 async function visit(p,path){
  for(let i=0;i<9&&!await p.locator('.home').count();i++){await p.keyboard.press('Escape');await p.waitForTimeout(30)}
- for(const a of path){await act(p,a);await p.waitForTimeout(40)}
+ for(const a of path){await (a==='else'?hub(p):act(p,a));await p.waitForTimeout(40)}
  await p.waitForTimeout(240)
 }
 try{
@@ -103,7 +121,7 @@ try{
  for(const [w,h,touch] of [[1920,1080],[1280,720],[844,390,true],[390,844,true]].filter(q=>!only||only===String(q[0]))){
   const p=await open({width:w,height:h},touch?{hasTouch:true,isMobile:true}:{})
   for(const [name,path] of Object.entries(routes)){
-   await visit(p,path);await sound(p,`${name} at ${w} × ${h}`)
+   await visit(p,path);await sound(p,`${name} at ${w} × ${h}`);await plate(p,`${name} at ${w} × ${h}`)
    if(w===1280)await reach(p,name)
   }
   console.log(Object.keys(routes).length+' pages fit '+w+' × '+h+(w===1280?', every control within reach of the arrows':''))
@@ -131,9 +149,9 @@ try{
   // Keyboard alone, from the menu to a changed setting and back to the line
   // the player came from.
   const p=await open()
-  await p.keyboard.press('ArrowDown')
-  assert.equal(await at(p),'lesson','A new player starts on the lesson')
-  for(let i=0;await at(p)!=='settings'&&i<12;i++)await p.keyboard.press('ArrowDown')
+  assert.deepEqual(await p.locator('.home nav button').allInnerTexts(),['Ride'],'The first start has one thing to do')
+  assert.equal(await at(p),'lesson','The plate waits on it without a key');await plate(p,'First start')
+  for(let i=0;await at(p)!=='settings'&&i<12;i++){await p.keyboard.press('ArrowDown');await plate(p,'First page')}
   await p.keyboard.press('Enter');assert.equal(await heading(p),'Settings')
   for(let i=0;i<3;i++)await p.keyboard.press('KeyE')
   assert.match(await p.locator('.tab.active').innerText(),/Graphics/)
@@ -147,6 +165,19 @@ try{
   await act(p,'tab1');await act(p,'bind-jump');await p.keyboard.press('KeyJ')
   assert.equal((await p.locator('[data-act=bind-jump]').innerText()).trim(),'J')
   await p.keyboard.press('Escape');assert.equal(await at(p),'settings','The cursor returns to its line')
+  // Through the second page and back out the same way. A page opens on its
+  // main control, and the way back leads to where one was.
+  await hub(p);assert.equal(await at(p),'circuit','Everything else starts on the Grand Prix')
+  await p.keyboard.press('Enter');assert.equal(await at(p),'enterGP');assert.match(await p.locator('.classes [aria-pressed=true]').innerText(),/Grand Prix/,'Grand Prix opens a Grand Prix')
+  await act(p,'class2');assert.equal(await at(p),'class2');await plate(p,'After a choice on the same page')
+  await p.keyboard.press('Escape');assert.equal(await heading(p),'Everything else');assert.equal(await at(p),'circuit')
+  // The mouse takes the same plate along, but only when it moves.
+  await still(p)
+  const box=await p.locator('[data-act=train]').boundingBox()
+  await p.mouse.move(box.x+20,box.y+12);await p.mouse.move(box.x+24,box.y+14);assert.equal(await at(p),'train');await plate(p,'Under the mouse')
+  await p.mouse.move(1200,300);assert.equal(await at(p),'train','The plate stays when the mouse leaves it')
+  await p.keyboard.press('ArrowUp');assert.notEqual(await at(p),'train','Keys go on from where the mouse was')
+  await p.keyboard.press('Escape');await p.waitForSelector('.home')
   await p.reload();await p.waitForSelector('.home');await act(p,'settings');await act(p,'tab1')
   assert.equal((await p.locator('[data-act=bind-jump]').innerText()).trim(),'J','Keys are kept')
   await act(p,'reset');assert.equal((await p.locator('[data-act=bind-jump]').innerText()).trim(),'Space')
@@ -156,7 +187,7 @@ try{
  if(!only||only==='pad'){
   // The same with a controller, through the first round.
   const p=await open()
-  await tap(p,13);assert.equal(await at(p),'lesson')
+  assert.equal(await at(p),'lesson');await tap(p,13);assert.notEqual(await at(p),'lesson');await plate(p,'Controller')
   assert.match(await p.evaluate(()=>document.body.className),/\bpad\b/)
   for(let i=0;await at(p)!=='settings'&&i<12;i++)await tap(p,13)
   await tap(p,0);assert.equal(await heading(p),'Settings')
@@ -192,15 +223,27 @@ try{
    await p.locator('.stats .stat').first().waitFor({timeout:60000});await p.evaluate(()=>{window.warp=1})
    assert.equal(await heading(p),'Clear','Lesson '+(n+1))
    await sound(p,'Lesson result '+(n+1))
-   if(n<3)await act(p,'lesson'+(n+1))
+   // What she says, one press for the rest of it, and every fence on it.
+   assert.match(await p.locator('.report blockquote').innerText(),/\d|jumps/)
+   if(n===3){
+    await act(p,'whole');assert.equal(await p.locator('.fencerow').count(),8);assert.equal(await p.locator('.courseplan .jump').count(),10)
+    await sound(p,'The whole report');await reach(p,'The whole report')
+    await act(p,'part1');assert.ok(await p.locator('.timerow').count()>5);await sound(p,'Where the time went')
+    await act(p,'part0');await p.locator('.fencerow').first().click();await p.waitForSelector('#seek')
+    await p.keyboard.press('Escape');assert.equal(await p.locator('.report.whole .fencerow').count(),8,'Back from the replay the report lies open as before')
+    await act(p,'whole')
+   }
+   // The plate has the cursor: from the finish to the next start it is one key.
+   if(n<3){assert.equal(await at(p),'lesson'+(n+1));await p.keyboard.press('Enter')}
   }
   assert.ok(await p.locator('[data-act=circuit]').count(),'The lesson ends at the Grand Prix')
   assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem('last-stride-awards')).sort()),['first','lesson'])
   await act(p,'home');assert.equal(await p.locator('[data-act=lesson]').count(),0,'The lesson leaves the menu once it is done')
+  assert.equal(await p.locator('.home nav button').count(),3,'Three lines, not more')
   assert.match(await p.locator('[data-act=ride]').innerText(),/Schooling round/)
   console.log('Lesson: four clear rounds on the marks')
   // Restarting is immediate and costs one key.
-  await act(p,'train');await act(p,'school7').catch(()=>{});await visit(p,['comp','quick0']);await act(p,'start')
+  await visit(p,['else','comp','quick0']);await act(p,'start')
   await p.waitForFunction(()=>window.still.draws>5&&document.querySelector('#hud'))
   await p.keyboard.press('KeyW');await p.waitForFunction(()=>Number(document.querySelector('#hud').dataset.pace)>3)
   const took=await p.evaluate(()=>new Promise(done=>{const t=performance.now();dispatchEvent(new KeyboardEvent('keydown',{code:'KeyR',key:'r',bubbles:true}));const look=()=>Number(document.querySelector('#hud')?.dataset.pace)===0?done(performance.now()-t):requestAnimationFrame(look);look()}))
@@ -209,7 +252,7 @@ try{
   // Off, minimal and full graphics.
   const cfg=v=>p.evaluate(v=>{const c=JSON.parse(localStorage.getItem('athens-04')||'{}');localStorage.setItem('athens-04',JSON.stringify({...c,hud:v}))},v)
   for(const [v,strap,name] of [[1,true,false],[2,false,false],[0,true,true]]){
-   await cfg(v);await p.reload();await p.waitForSelector('.home');await act(p,'comp');await act(p,'quick0');await act(p,'start')
+   await cfg(v);await p.reload();await p.waitForSelector('.home');await hub(p);await act(p,'comp');await act(p,'quick0');await act(p,'start')
    await p.waitForFunction(()=>window.still.draws>5&&document.querySelector('#hud'))
    assert.equal(await p.locator('#clock').isVisible(),strap);assert.equal(await p.locator('.who').isVisible(),name)
   }
@@ -244,7 +287,7 @@ try{
    // At six times the speed a stall of the machine counts as an interruption, and the game holds the ride.
    while(await p.locator('[data-act=continue]').count()){await act(p,'continue');await p.locator('.stats .stat').first().waitFor()}
   }
-  await act(p,'ride');await act(p,'help0')
+  await visit(p,['else','comp','quick0']);await act(p,'help0')
   await p.evaluate(()=>{window.warp=6})
   // The archive keeps eight rides, so it has to be full before the count.
   for(let i=0;i<10;i++)await round()
