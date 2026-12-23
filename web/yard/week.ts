@@ -5,7 +5,7 @@ import {clamp,drawn,feeling,remember,temper,tempers,tenth,write,type Life,type M
 import {needs,trusted,worthOf} from './care'
 import {heightOf,homebred,matured} from './growth'
 import {spared,watch} from './health'
-import {awayDays,day,eased,inHand,planFor} from './training'
+import {awayDays,day,eased,inHand,planFor,readiness} from './training'
 
 // What the week was, as the career knows it. `plan` is rest, flatwork or
 // jumping at home, unless the horse has a plan of your own. `rounds` were ridden
@@ -52,11 +52,15 @@ export function ridden(was:Life,q:Ridden,at:Moment):Life{
  const l=structuredClone(was)
  // The first class of a horse that was brought up here is a day for the diary.
  if(q.where&&homebred(l)&&!l.diary.some(e=>e[1]==='first'))write(l,at,'first',q.where,q.tall??0)
+ // A horse that is asked to go when it has nothing left goes, and remembers who
+ // asked. No clear round makes up for that.
+ const spent=['over','sore'].includes(readiness(l,at).state)
+ if(spent){trusted(l,q.kind===1?-.4:-1.2);l.sour=tenth(clamp(l.sour+2.5));if(!l.diary.slice(-6).some(e=>e[1]==='spent'))write(l,at,'spent')}
  if(q.falls){trusted(l,-5);write(l,at,'fell')}
- else if(q.kind===1)trusted(l,q.done?.35:0)
+ else if(q.kind===1)trusted(l,q.done&&!spent?.35:0)
  else if(q.stops.length){trusted(l,-.9*Math.min(3,q.stops.length));write(l,at,'stopped',q.stops[0],q.stops.length)}
- else if(q.done&&!q.faults){trusted(l,1.3);write(l,at,'clear',...(q.where?[q.where,q.tall??0]:[]))}
- else if(q.done)trusted(l,.35)
+ else if(q.done&&!q.faults){trusted(l,spent?0:1.3);write(l,at,'clear',...(q.where?[q.where,q.tall??0]:[]))}
+ else if(q.done&&!spent)trusted(l,.35)
  // Fear of a kind of fence grows with a stop and heals with every quiet jump.
  for(const k of new Set(q.stops))remember(l,k,-16-(50-temper(l,'bold'))*.12-(q.falls?14:0),at)
  for(const k of new Set(q.over))if(!q.stops.includes(k)&&(l.fears.includes(k)||l.memory.some(m=>m[0]===k&&m[1]<0))){

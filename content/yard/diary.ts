@@ -71,6 +71,7 @@ const lines:Record<string,Told[]>={
  fell:one(n=>tr`The rider got up first. ${n} waited beside the fence with a trailing rein.`,n=>tr`Sand in the boots. ${n} came home without a passenger and looked for one.`),
  // --- How it is
  empty:one(n=>tr`${n} did not look up when the box was opened. The week was too long.`,n=>tr`${n} left the hay and lay down in daylight.`),
+ spent:one(n=>tr`${n} went, because somebody asked. There was nothing left to go with.`,n=>tr`Three fences before the end ${n} was still jumping, and no longer looking.`),
  sour:one(n=>tr`${n} put the ears back at the saddle. Not at the person, at the saddle.`,n=>tr`${n} bit the door today, slowly and on purpose.`),
  found:one((n,k)=>foundOut[String(k)]?tr`${n}: ${foundOut[String(k)]()}.`:tr`You have found something out about ${n}: ${thing(String(k))}.`),
  well:one((n,k)=>goodHours[String(k)]?.[0](n)??'',(n,k)=>goodHours[String(k)]?.[1](n)??'',(n,k)=>goodHours[String(k)]?.[2](n)??''),
