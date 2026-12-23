@@ -11,7 +11,7 @@ Everything in `public/` with its author, source and licence. The packer writes t
 | Horizon shape | [Terrain Tiles](https://registry.opendata.aws/terrain-tiles) | Mapzen, Tilezen and the [public surveys listed there](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) | Attribution |
 | Ground plans of 22 venues in `places/` | [OpenStreetMap](https://www.openstreetmap.org/copyright) | © OpenStreetMap contributors | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Adapted: buildings, water and trees around each arena, simplified and redrawn |
 
-The horse appears in the stills in `stable/`, `venues/` and `home-*.webp`, so the credit covers those too. The game shows these credits under Settings, Saves & guide.
+The horse appears in the stills in `stable/`, `venues/` and `home-*.webp`, so the credit covers those too. The game shows these credits under Settings, Credits.
 
 ## CC0
 

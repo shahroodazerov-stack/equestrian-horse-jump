@@ -3,6 +3,7 @@ import {trails} from '../content/country'
 import {nations} from '../content/people'
 import {linked,singles} from '../content/field'
 import {Course,intro} from '../content/courses'
+import {lessons} from '../content/lessons'
 import {Result,Session,create,disciplines,programs} from './competition'
 import {Mark,test,scoreMark} from '../content/tests'
 import {Step,RideEvent,hash,supportedRevision} from './sim'
@@ -12,7 +13,7 @@ export type Ride={id:string,c:Course,horse:number,help:number,fatigue:number,sta
 // `parked` holds the careers that are not being played.
 export type Disk={version:number,career?:Career,parked?:Career[],session?:Session,rides:Ride[],pacers?:Ride[],best:Record<string,number>}
 export const fresh=():Disk=>({version:2,rides:[],best:{}})
-const known=[intro,...singles,...linked,...disciplines.flatMap(d=>d.courses),...trails]
+const known=[intro,...lessons,...singles,...linked,...disciplines.flatMap(d=>d.courses),...trails]
 const finite=(n:number,a=-1e7,b=1e7)=>Number.isFinite(n)&&n>=a&&n<=b
 const int=(n:number,a=0,b=1e7)=>Number.isInteger(n)&&finite(n,a,b)
 const text=(s:string,max=180)=>typeof s==='string'&&s.length<=max&&!/[<>&\0]/.test(s)

@@ -15,9 +15,17 @@ export const el=(q:string)=>document.getElementById(q)!
 export const announce=(txt:string)=>{live.textContent=txt}
 export const btn=(id:string,txt:string,cl='secondary',ico='')=>`<button class="${cl}" data-act="${id}">${txt}${ico?icon(ico):''}</button>`
 export const only=(id:string,k:string,desc:string)=>`<button class="iconbtn" data-act="${id}" title="${desc}" aria-label="${desc}">${icon(k)}</button>`
-export const choice=(id:string,title:string,desc:string,on=false)=>btn(id,`<div><h3>${title}</h3><small>${desc}</small></div>`,'choice'+(on?' selected':''),on?'check':'chev')
-export const row=(id:string,name:string,heading:string)=>btn(id,`<div><strong>${name}</strong><small>${heading}</small></div>`,'selectrow','chev')
-export const tabs=(arr:string[],selected:number,id:string)=>'<div class="tabs">'+arr.map((n,i)=>btn(id+i,n,'tab'+(selected===i?' active':''))).join('')+'</div>'
+export const choice=(id:string,title:string,desc:string,on=false,side='')=>btn(id,`<div><h3>${title}</h3><small>${desc}</small></div>${side?`<em>${side}</em>`:''}`,'choice'+(on?' selected':''))
+export const row=(id:string,name:string,heading:string,side='')=>btn(id,`<div><strong>${name}</strong>${heading?`<small>${heading}</small>`:''}</div>${side?`<em>${side}</em>`:''}`,'selectrow')
+export const tabs=(arr:string[],selected:number,id:string,main=false)=>`<div class="tabs"${main?' data-main':''}>`+arr.map((n,i)=>`<button class="tab${selected===i?' active':''}" data-act="${id+i}" aria-pressed="${selected===i}">${n}</button>`).join('')+'</div>'
+// What the buttons in reach do on this page. The marks follow the device in
+// the player's hands.
+export const legend={back:'<kbd>Esc</kbd>',more:''}
+export function relabel(back:string,more:string){
+ legend.back=back;legend.more=more
+ ui.querySelectorAll('.crumb i').forEach(e=>e.innerHTML=back)
+ ui.querySelectorAll('.legend>span').forEach(e=>e.innerHTML=more)
+}
 // The photograph behind each page of the menu. A page without one lies
 // over the arena itself.
 // A photograph that is not in the package gives way to a general one.
@@ -29,16 +37,16 @@ ui.addEventListener('error',e=>{
 },true)
 const settings:Record<string,string>={Championships:'night',Training:'0','Cross-country school':'country',Stable:'dressage','Start list':'1','Final standings':'1',Replays:'6'}
 export function panel(title:string,kicker:string,body:string,actions='',wide=false,back='Back',photo=settings[title]??'',kind=''){
- ui.innerHTML=`<div class="cover panel ${wide?'wide':''} ${photo?'':'over'} ${kind}">${photo?`<img class="ground" alt="" src="./venues/${photo}.webp">`:''}<section class="sheet">${back?btn('back',icon('back')+back,'crumb'):''}<header><h2>${title}</h2>${kicker?`<div class="kicker">${kicker}</div>`:''}</header><div class="body click">${body}</div>${actions?'<div class="actions">'+actions+'</div>':''}</section></div>`
+ const foot=back||actions?`<footer class="bar"><div class="actions">${actions}</div><div class="legend"><span>${legend.more}</span>${back?`<button class="crumb" data-act="back"><i>${legend.back}</i>${back}</button>`:''}</div></footer>`:''
+ ui.innerHTML=`<div class="cover panel ${wide?'wide':''} ${photo?'':'over'} ${kind}">${photo?`<img class="ground" alt="" src="./venues/${photo}.webp">`:''}<section class="sheet"><header><h2>${title}</h2>${kicker?`<div class="kicker">${kicker}</div>`:''}</header><div class="body click">${body}</div>${foot}</section></div>`
  announce(title)
 }
 export function filesLink(){
  return document.documentElement.dataset.kit && navigator.onLine ? '<a href="./kit/" target="_blank" class="kit" rel="noopener">Game files ↗</a>' : ''
 }
-// What the career entry of the front page says about itself.
-export const front={career:''}
-export function home(active:string,mute:boolean,nosave:boolean){
+export type Front={first?:string,career?:string,quick?:string,quit?:boolean}
+export function home(active:string,mute:boolean,nosave:boolean,front:Front={}){
  const nav=(id:string,name:string,note='')=>btn(id,name+(note?`<small>${note}</small>`:''),'navitem')
- ui.innerHTML=`<div class="cover home"><h1>The Last Stride</h1><nav class="mainnav" aria-label="Main menu">${nav('career','Career',front.career)}${active?nav('resume','Continue',active):''}${nav('circuit','Grand Prix')}${nav('ride','Quick ride')}${nav('comp','Championships')}${nav('stable','Stable')}${nav('train','Training')}${nav('archive','Replays')}${nav('settings','Settings')}</nav><div class="foot">${only('mute',mute?'mute':'sound',mute?'Unmute':'Mute')}${only('full','full','Full screen')}${filesLink()}${nosave?'<span>Progress cannot be saved in this browser.</span>':''}</div></div>`
+ ui.innerHTML=`<div class="cover home"><h1>The Last Stride</h1><nav class="mainnav" aria-label="Main menu">${active?nav('resume','Continue',active):''}${front.first?nav('lesson',front.first):''}${nav('career','Career',front.career)}${nav('circuit','Grand Prix')}${nav('ride','Quick ride',front.quick)}${nav('comp','Championships')}${nav('stable','Stable')}${nav('train','Training')}${nav('archive','Replays')}${nav('settings','Settings')}${front.quit?nav('quit','Quit'):''}</nav><div class="foot"><button data-act="mute">${mute?'Sound off':'Sound on'}</button><button data-act="full">Full screen</button>${filesLink()}${nosave?'<span>Progress cannot be saved in this browser.</span>':''}</div></div>`
  announce('The Last Stride. Main menu.')
 }

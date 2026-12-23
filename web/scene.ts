@@ -34,6 +34,8 @@ import {economy,thrifty,withLite} from './lite'
 import {Course} from '../content/courses'
 import {V,clip,withDetail,separate} from './mesh'
 import {pair} from './pair'
+import {spot} from './spot'
+import {ridingLens,still as steadyLens,type Lens} from './feel'
 import {venue} from './venue'
 import {waterMirror} from './water-mirror'
 import {renderer} from './render'
@@ -91,6 +93,9 @@ export async function gameView(canvas:HTMLCanvasElement){
  let restoreSun:(()=>void)|undefined
  let trackHorn:((tick:number)=>void)|undefined
  let streams:(()=>void)[]=[]
+ let mark:ReturnType<typeof spot>|undefined
+ const feel=ridingLens()
+ let lens:Lens=steadyLens
  let yaw=0,reset=true,scale=1,offset=0,tilt=0
  const resize=(s=scale)=>{
   const w=Math.round(innerWidth*s),h=Math.round(innerHeight*s)
@@ -159,6 +164,7 @@ export async function gameView(canvas:HTMLCanvasElement){
    }
    if(land.indirect)restoreIndirect=receiveLight(actor.root,land.indirect)
    if(smooth&&light&&!land.distant)restoreSun=daylight(sc)
+   mark=c.mode===1?undefined:spot(sc)
    subject(actor.root)
    exposeUnlit(sc)
   })
@@ -267,6 +273,14 @@ export async function gameView(canvas:HTMLCanvasElement){
     const xbound=course.mode===1?19.35:44.7,zmin=course.mode===1?-69.45:-59.6,zmax=course.mode===1?9.5:59.6
     if(Math.abs(pos.x)>xbound||pos.z<zmin||pos.z>zmax)pos.y=Math.max(cam===7?stand.up:cam?3.69:2.74,pos.y)
    }
+   if(cam===0||cam===2){
+    // Behind the horse the lens opens and drops back with the pace.
+    const near=cam===2?.35:1
+    lens=comfort?steadyLens:feel.sample(s,touchdown,optics.shake*(cam===2?.6:1))
+    fov+=lens.wide*optics.speed*near
+    pos.x-=dx*lens.back*optics.speed*near;pos.z-=dz*lens.back*optics.speed*near
+    pos.y+=lens.up;target.y+=lens.up*.4+lens.tilt*pos.distanceTo(target)
+   }else lens=steadyLens
    pos.y=Math.max(.4+y,pos.y+tilt)
   }
   // On a tall viewport retain enough foreground to show the ground down to the controls.
@@ -274,7 +288,9 @@ export async function gameView(canvas:HTMLCanvasElement){
   // so the hands, the reins and the rider's shadow all stay in the picture.
   if(masked!==(cam===2))headless(actor.rider,masked=cam===2)
   camera.near=cam===6?Math.min(2.76,.38+2.17*aspect):cam===2?.27:.04
-  camera.fov=fov;camera.position.copy(pos);camera.lookAt(target);camera.updateProjectionMatrix()
+  camera.fov=fov;camera.position.copy(pos);camera.lookAt(target);if(!home&&lens.roll)camera.rotateZ(lens.roll)
+  if(optics.side&&!narrow)camera.setViewOffset(innerWidth,innerHeight,-innerWidth*optics.side,0,innerWidth,innerHeight)
+  camera.updateProjectionMatrix()
   camera.updateMatrix()
   land.blades?.update(s,camera.position)
   land.beds.select(camera,canvas.height)
@@ -286,7 +302,7 @@ export async function gameView(canvas:HTMLCanvasElement){
   // It shows the same portrait, photographed beforehand at full quality.
   const still=home&&software
   backdrop.hidden=!still
-  const shot:Shot={focus:pos.distanceTo(target),aperture:comfort?0:pupil(cam),travel:comfort||home?undefined:shutterOpen(cam,s,course.night),pair:actor.root,cut}
+  const shot:Shot={focus:pos.distanceTo(target),aperture:comfort?0:pupil(cam)*optics.depth,travel:comfort||home||!optics.blur?undefined:shutterOpen(cam,s,course.night)?.multiplyScalar(optics.blur),pair:actor.root,cut}
   if(still){
    if(!saved){
     r.setClearAlpha(0);r.setRenderTarget(null);r.clear()
@@ -303,6 +319,10 @@ export async function gameView(canvas:HTMLCanvasElement){
    try{picture!(sc,eye,view)}finally{economy(false);surface.end()}
   }
  }
+ // How the player likes the picture: length of the exposure, sway of the
+ // camera, how far it opens with the pace, and the blur of near and far.
+ // side moves the subject out from behind the text of a page, as a part of the width.
+ const optics={blur:1,shake:.6,speed:1,depth:1,side:0}
  // Another camera may take over the picture, or photograph a single pose
  // from anywhere through the same optics.
  let guest:{eye:T.PerspectiveCamera,shot:Partial<Shot>}|undefined
@@ -311,5 +331,5 @@ export async function gameView(canvas:HTMLCanvasElement){
   eye.updateMatrixWorld()
   picture!(sc,eye,shot)
  }
- return {photograph,lend,backend,gpu,software,r,get reflection(){return reflection},listener:()=>({u:camera.position.x,v:-camera.position.z,rightX:camera.matrixWorld.elements[0],rightV:-camera.matrixWorld.elements[2]}),prepare,prepareGhost,showGhost,draw,syncInstances,resize,get scale(){return scale},get scene(){return sc},get actor(){return actor},get land(){return land},rotate:(x:number,y:number)=>{offset+=x;tilt=clip(tilt+y,-1.3,5)},reset:()=>{reset=true;offset=tilt=0}}
+ return {optics,jolt:feel.jolt,takeOff:(...of:Parameters<NonNullable<typeof mark>>)=>mark?.(...of),get camera(){return camera},photograph,lend,backend,gpu,software,r,get reflection(){return reflection},listener:()=>({u:camera.position.x,v:-camera.position.z,rightX:camera.matrixWorld.elements[0],rightV:-camera.matrixWorld.elements[2]}),prepare,prepareGhost,showGhost,draw,syncInstances,resize,get scale(){return scale},get scene(){return sc},get actor(){return actor},get land(){return land},rotate:(x:number,y:number)=>{offset+=x;tilt=clip(tilt+y,-1.3,5)},reset:()=>{reset=true;offset=tilt=0}}
 }

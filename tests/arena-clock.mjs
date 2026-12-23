@@ -30,7 +30,7 @@ try {
  // Use a fresh browser profile and the public save importer for a longer ride.
  const path='tests/traces/legacy-rides.json'
  await click('settings')
- await click('tab3')
+ await click('tab6')
  await page.locator('#file').setInputFiles(path)
  await click('commit')
  await click('back')

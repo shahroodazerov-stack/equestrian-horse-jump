@@ -1,5 +1,6 @@
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
+const out=process.env.OUT||'..'
 const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader']})
 const base=process.env.BASE||'http://localhost:3000/game/'
 const profile={viewport:{width:390,height:844},hasTouch:true,deviceScaleFactor:1.25}
@@ -18,12 +19,12 @@ try{
  await ctx.addInitScript(()=>{Object.defineProperty(navigator,'gpu',{value:undefined})})
  let p=await load(ctx)
  let click=a=>p.locator('[data-act="'+a+'"]').first().click()
- let capture=name=>p.screenshot({path:'../'+name+'.png'})
+ let capture=name=>p.screenshot({path:out+'/'+name+'.png'})
  let fits=async()=>assert.ok(await p.evaluate(()=>Array.from(document.querySelectorAll('.actions button,.mainnav button')).every(t=>t.getBoundingClientRect().bottom<=innerHeight+1&&t.getBoundingClientRect().right<=innerWidth+1)))
  await capture('phone');await fits()
  await click('ride');await fits();await capture('phone-brief')
  console.log('nested site loaded with no WebGPU, narrow home and briefing fit')
- await click('back');await click('settings');await click('tab3')
+ await click('back');await click('settings');await click('tab6')
  await p.waitForFunction(()=>document.querySelector('#pack')?.textContent.includes('MB'))
  console.log('Pack size',await p.locator('#pack').innerText())
  await click('offline')

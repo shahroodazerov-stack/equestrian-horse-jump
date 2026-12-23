@@ -1,5 +1,6 @@
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
+const out=process.env.OUT||'..'
 const browser=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader']})
 const p=await browser.newPage({viewport:{width:1200,height:760}})
 p.setDefaultTimeout(+process.env.TIMEOUT||40000)
@@ -20,7 +21,7 @@ try{
  await p.keyboard.press('l');await p.keyboard.press('w');await p.keyboard.press('w')
  await p.waitForFunction(()=>document.querySelector('#clocktag')?.textContent?.includes('96 BPM'))
  await p.waitForTimeout(1450)
- await p.screenshot({path:'../freestyle.png'})
+ await p.screenshot({path:out+'/freestyle.png'})
  await p.keyboard.press('Escape')
  await click('guide')
  assert.match(await p.locator('main').innerText(),/Right pirouette/)

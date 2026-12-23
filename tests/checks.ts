@@ -133,7 +133,7 @@ let calls:string[]=[]
 const input=new Input(defaults,a=>calls.push(a),()=>{})
 function tap(i:number,ride=false){pad.buttons[i].pressed=true;input.poll(ride,.01);pad.buttons[i].pressed=false;input.poll(ride,.01)}
 tap(13);tap(0);tap(12,true);tap(12,true);ok.equal(input.read(0)[5],1);ok.equal(input.read(0)[5],1)
-pad=null;input.poll(true,.01);ok.deepEqual(calls,['downnav','enter','lost'])
+pad=null;input.poll(true,.01);ok.deepEqual(calls,['go-down','enter','lost'])
 console.log('Simulated standard controller navigation, two gait requests and disconnect passed')
 // Enter B, reverse at E, then ride the full circuit. The return along the same
 // arc should unwind the accumulated angle instead of earning a circle twice.

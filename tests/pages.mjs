@@ -1,0 +1,239 @@
+// Every page of the interface by keyboard, controller and touch, on the still
+// picture of still-view.ts. The rounds are ridden in the real simulation.
+// Needs the development server: DEV=http://127.0.0.1:5173/ node tests/pages.mjs
+import {chromium} from 'playwright'
+import assert from 'node:assert/strict'
+const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--no-sandbox','--autoplay-policy=no-user-gesture-required']})
+const base=process.env.DEV||'http://127.0.0.1:5173/',errors=[]
+async function open(size={width:1280,height:720},more={}){
+ const c=await b.newContext({viewport:size,...more}),p=await c.newPage()
+ p.setDefaultTimeout(30000)
+ p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,300))})
+ await p.route('**/web/scene.ts*',r=>r.fulfill({contentType:'text/javascript',body:"export * from '/tests/still-view.ts'"}))
+ // The clock can run faster than life, for long rounds. A pad and its motors
+ // are stood in for as well.
+ await p.addInitScript(()=>{
+  window.warp=1
+  const now=performance.now.bind(performance),raf=requestAnimationFrame.bind(window)
+  let last=now(),t=last
+  const at=()=>{const n=now();t+=(n-last)*window.warp;last=n;return t}
+  performance.now=at;window.requestAnimationFrame=f=>raf(()=>f(at()))
+  window.buzz=[]
+  window.pad={id:'Xbox Wireless Controller (STANDARD GAMEPAD Vendor: 045e)',index:0,connected:false,mapping:'standard',axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0})),vibrationActuator:{playEffect:async(_,o)=>{window.buzz.push(o)}}}
+  navigator.getGamepads=()=>window.pad.connected?[window.pad]:[]
+  // Ask when the mark says so. The signal is the same one a player has.
+  window.ride=()=>{let down=false;const look=()=>{const on=!!document.querySelector('#cue.ready,#mark.ready');if(on!==down){down=on;dispatchEvent(new KeyboardEvent(on?'keydown':'keyup',{code:'Space',key:' ',bubbles:true}))}requestAnimationFrame(look)};look()}
+ })
+ await p.goto(base);await p.waitForSelector('.home')
+ return p
+}
+const act=(p,a)=>p.locator(`[data-act="${a}"]`).first().click()
+const at=p=>p.evaluate(()=>document.activeElement?.dataset?.act||document.activeElement?.dataset?.pref||document.activeElement?.dataset?.step||'')
+const heading=p=>p.locator('h1,h2').first().innerText()
+const tap=async(p,i)=>{
+ await p.evaluate(i=>{pad.connected=true;pad.buttons[i]={pressed:true,value:1}},i);await p.waitForTimeout(60)
+ await p.evaluate(i=>{pad.buttons[i]={pressed:false,value:0}},i);await p.waitForTimeout(60)
+}
+// Nothing runs off the page or under the footer, and every control in sight
+// can be reached with the arrows.
+async function sound(p,name){
+ const bad=await p.evaluate(()=>{
+  const list=[],body=document.querySelector('.body')
+  if(document.documentElement.scrollWidth>innerWidth+1)list.push('page wider than the window')
+  if(body&&body.scrollWidth>body.clientWidth+1)list.push('body scrolls sideways')
+  for(const e of document.querySelectorAll('#ui :is(h1,h2,h3,button,strong,small)')){
+   const r=e.getBoundingClientRect()
+   if(!r.width||e.closest('.scroll,.cities,.tabs[data-main],.sr'))continue
+   if(r.left<-1||r.right>innerWidth+1)list.push('cut off: '+e.textContent.slice(0,30))
+   if(e.matches('.bar button')&&r.bottom>innerHeight+1)list.push('below the window: '+e.textContent)
+  }
+  if(document.querySelector('#ui')?.innerText.match(/undefined|NaN|\[object/))list.push('broken text')
+  return list
+ })
+ assert.deepEqual(bad,[],name)
+}
+async function reach(p,name){
+ // What is folded away counts as well.
+ await p.evaluate(()=>document.querySelectorAll('#ui details').forEach(d=>d.open=true))
+ await p.evaluate(()=>document.activeElement?.blur())
+ const all=await p.evaluate(()=>{const l=[...document.querySelectorAll('#ui :is(button,summary,input:not([hidden]),select,.scroll)')].filter(e=>e.offsetWidth);l.forEach((e,i)=>e.dataset.n=i);return l.length})
+ const seen=new Set()
+ // Follow every direction from every control that has been reached.
+ await p.keyboard.press('ArrowDown')
+ const queue=[await p.evaluate(()=>document.activeElement?.dataset.n)]
+ for(;queue.length&&seen.size<all;){
+  const n=queue.shift()
+  if(n===undefined||seen.has(n))continue
+  seen.add(n)
+  for(const way of ['ArrowDown','ArrowUp','ArrowRight','ArrowLeft']){
+   const next=await p.evaluate(({n,way})=>{
+    const e=document.querySelector(`[data-n="${n}"]`)
+    if(!e)return
+    if((way==='ArrowLeft'||way==='ArrowRight')&&(e.matches('input,select')||e.dataset.step))return
+    e.scrollIntoView({block:'nearest'})
+    e.focus()
+    // A list scrolls to its end first.
+    for(let i=0;i<40&&document.activeElement===e;i++)e.dispatchEvent(new KeyboardEvent('keydown',{key:way,code:way,bubbles:true}))
+    return document.activeElement?.dataset.n
+   },{n,way})
+   if(next!==undefined&&!seen.has(next))queue.push(next)
+  }
+ }
+ const missed=await p.evaluate(seen=>[...document.querySelectorAll('#ui [data-n]')].filter(e=>!seen.includes(e.dataset.n)).map(e=>e.textContent.trim().slice(0,24)||e.outerHTML.slice(0,60)),[...seen])
+ assert.deepEqual(missed,[],name+': out of reach of the arrows')
+}
+// Pages and the way to each from the main menu.
+const routes={
+ 'Main menu':[],Training:['train'],'Cross-country school':['train','field'],Championships:['comp'],'Grand Prix':['circuit'],Stable:['stable'],Replays:['archive'],
+ 'Grand Prix briefing':['circuit','enterGP'],'Course guide':['circuit','enterGP','guide'],'Plan the turns':['circuit','enterGP','guide','design'],
+ 'Dressage briefing':['comp','disc1','quick0'],'Dressage guide':['comp','disc1','quick0','guide'],'Cross-country briefing':['train','school5'],'Championship briefing':['comp','disc0','program0'],'Start list':['comp','disc0','program0','draw'],
+ ...Object.fromEntries(['Riding','Controls','Controller','Graphics','Sound','Display','Save data','Credits'].map((n,i)=>['Settings, '+n,['settings','tab'+i]]))
+}
+async function visit(p,path){
+ for(let i=0;i<9&&!await p.locator('.home').count();i++){await p.keyboard.press('Escape');await p.waitForTimeout(30)}
+ for(const a of path){await act(p,a);await p.waitForTimeout(40)}
+ await p.waitForTimeout(240)
+}
+try{
+ const only=process.env.ONLY||'' // One part, to look into a failure.
+ if(!only)for(const [w,h,touch] of [[1920,1080],[1280,720],[844,390,true],[390,844,true]]){
+  const p=await open({width:w,height:h},touch?{hasTouch:true,isMobile:true}:{})
+  for(const [name,path] of Object.entries(routes)){
+   await visit(p,path);await sound(p,`${name} at ${w} × ${h}`)
+   if(w===1280)await reach(p,name)
+  }
+  console.log(Object.keys(routes).length+' pages fit '+w+' × '+h+(w===1280?', every control within reach of the arrows':''))
+  await p.context().close()
+ }
+ if(!only||only==='keys'){
+  // Keyboard alone, from the menu to a changed setting and back to the line
+  // the player came from.
+  const p=await open()
+  await p.keyboard.press('ArrowDown')
+  assert.equal(await at(p),'lesson','A new player starts on the lesson')
+  for(let i=0;await at(p)!=='settings'&&i<12;i++)await p.keyboard.press('ArrowDown')
+  await p.keyboard.press('Enter');assert.equal(await heading(p),'Settings')
+  for(let i=0;i<3;i++)await p.keyboard.press('KeyE')
+  assert.match(await p.locator('.tab.active').innerText(),/Graphics/)
+  await p.locator('[data-step=quality]').focus()
+  await p.keyboard.press('ArrowRight');assert.match(await p.locator('[data-step=quality] output').innerText(),/Performance/)
+  assert.match(await p.locator('#about').innerText(),/Preset/)
+  await p.keyboard.press('ArrowDown');assert.equal(await at(p),'render')
+  await p.keyboard.press('ArrowLeft');assert.notEqual(await p.locator('[data-pref=render]').inputValue(),'1')
+  await act(p,'reset');assert.equal(await p.locator('[data-pref=render]').inputValue(),'1')
+  // Give Jump the J key. The key moves over and the prompt follows.
+  await act(p,'tab1');await act(p,'bind-jump');await p.keyboard.press('KeyJ')
+  assert.equal((await p.locator('[data-act=bind-jump]').innerText()).trim(),'J')
+  await p.keyboard.press('Escape');assert.equal(await at(p),'settings','The cursor returns to its line')
+  await p.reload();await p.waitForSelector('.home');await act(p,'settings');await act(p,'tab1')
+  assert.equal((await p.locator('[data-act=bind-jump]').innerText()).trim(),'J','Keys are kept')
+  await act(p,'reset');assert.equal((await p.locator('[data-act=bind-jump]').innerText()).trim(),'Space')
+  console.log('Keyboard: menu, settings, rebinding and reset')
+  await p.context().close()
+ }
+ if(!only||only==='pad'){
+  // The same with a controller, through the first round.
+  const p=await open()
+  await tap(p,13);assert.equal(await at(p),'lesson')
+  assert.match(await p.evaluate(()=>document.body.className),/\bpad\b/)
+  for(let i=0;await at(p)!=='settings'&&i<12;i++)await tap(p,13)
+  await tap(p,0);assert.equal(await heading(p),'Settings')
+  assert.match(await p.locator('.crumb').innerText(),/^B/)
+  await tap(p,5);await tap(p,5);assert.match(await p.locator('#pad').innerText(),/Xbox Wireless Controller/)
+  await tap(p,1);await p.waitForSelector('.home')
+  for(let i=0;await at(p)!=='lesson'&&i<12;i++)await tap(p,12)
+  await tap(p,0);await p.waitForSelector('#hud')
+  assert.match(await p.locator('#note').innerText(),/RT|↑/,'The prompt names the button in use')
+  // Half a pull on the trigger is enough to set off in canter.
+  await p.waitForFunction(()=>window.still.draws>5)
+  await p.evaluate(()=>{pad.buttons[7]={pressed:true,value:.6}});await p.waitForTimeout(500);await p.evaluate(()=>{pad.buttons[7]={pressed:false,value:0}})
+  await p.waitForFunction(()=>Number(document.querySelector('#hud').dataset.pace)>4)
+  await p.waitForFunction(()=>document.querySelector('#cue.ready,#mark.ready'))
+  await tap(p,0)
+  await p.locator('.stats .stat').first().waitFor();assert.equal(await heading(p),'Clear')
+  assert.ok((await p.evaluate(()=>window.buzz.length))>8,'Footfalls, take-off and landing are felt')
+  await p.evaluate(()=>{pad.connected=false});await p.waitForTimeout(80)
+  console.log('Controller: menu, settings and a clear first round')
+  await p.context().close()
+ }
+ if(!only||only==='lesson'){
+  // A new player's first minutes: four rounds on the marks alone. Steering is
+  // left to the horse, so this checks the timing the marks teach.
+  const p=await open()
+  await p.evaluate(()=>window.ride())
+  await act(p,'lesson')
+  for(let n=0;n<4;n++){
+   await p.waitForFunction(()=>window.still.draws>5&&document.querySelector('#hud'))
+   if(await p.locator('#card').count())assert.match(await p.locator('#card').textContent(),new RegExp('Lesson '+(n+1)))
+   await p.keyboard.press('KeyW');await p.keyboard.press('KeyL')
+   await p.evaluate(()=>{window.warp=3})
+   await p.locator('.stats .stat').first().waitFor({timeout:60000});await p.evaluate(()=>{window.warp=1})
+   assert.equal(await heading(p),'Clear','Lesson '+(n+1))
+   await sound(p,'Lesson result '+(n+1))
+   if(n<3)await act(p,'lesson'+(n+1))
+  }
+  assert.ok(await p.locator('[data-act=circuit]').count(),'The lesson ends at the Grand Prix')
+  assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem('last-stride-awards')).sort()),['first','lesson'])
+  await act(p,'home');assert.equal(await p.locator('[data-act=lesson]').count(),0,'The lesson leaves the menu once it is done')
+  assert.match(await p.locator('[data-act=ride]').innerText(),/Schooling round/)
+  console.log('Lesson: four clear rounds on the marks')
+  // Restarting is immediate and costs one key.
+  await act(p,'train');await act(p,'school7').catch(()=>{});await visit(p,['comp','quick0']);await act(p,'start')
+  await p.waitForFunction(()=>window.still.draws>5&&document.querySelector('#hud'))
+  await p.keyboard.press('KeyW');await p.waitForFunction(()=>Number(document.querySelector('#hud').dataset.pace)>3)
+  const took=await p.evaluate(()=>new Promise(done=>{const t=performance.now();dispatchEvent(new KeyboardEvent('keydown',{code:'KeyR',key:'r',bubbles:true}));const look=()=>Number(document.querySelector('#hud')?.dataset.pace)===0?done(performance.now()-t):requestAnimationFrame(look);look()}))
+  assert.ok(took<400,'Restart took '+Math.round(took)+' ms')
+  console.log('Restart in '+Math.round(took)+' ms')
+  // Off, minimal and full graphics.
+  const cfg=v=>p.evaluate(v=>{const c=JSON.parse(localStorage.getItem('athens-04')||'{}');localStorage.setItem('athens-04',JSON.stringify({...c,hud:v}))},v)
+  for(const [v,strap,name] of [[1,true,false],[2,false,false],[0,true,true]]){
+   await cfg(v);await p.reload();await p.waitForSelector('.home');await act(p,'comp');await act(p,'quick0');await act(p,'start')
+   await p.waitForFunction(()=>window.still.draws>5&&document.querySelector('#hud'))
+   assert.equal(await p.locator('#clock').isVisible(),strap);assert.equal(await p.locator('.who').isVisible(),name)
+  }
+  // Photo mode from the pause menu, with the picture handed over as a file.
+  await p.keyboard.press('Escape');await act(p,'photo');await p.waitForSelector('.photo')
+  const saved=p.waitForEvent('download');await act(p,'shutter');assert.match((await saved).suggestedFilename(),/\.png$/)
+  await p.keyboard.press('Escape');assert.equal(await heading(p),'Paused')
+  await p.keyboard.press('Escape');await p.waitForSelector('#hud')
+  // Back at a canter, the ride and its clock wait for a count of three.
+  await p.keyboard.press('KeyW');await p.waitForFunction(()=>document.getElementById('clock').textContent>'0:00.40')
+  await p.keyboard.press('Escape');await p.waitForSelector('.stats .stat');await p.keyboard.press('Escape')
+  await p.waitForSelector('#count');const held=await p.locator('#clock').innerText();await p.waitForTimeout(300)
+  assert.equal(await p.locator('#count').count(),1);assert.equal(await p.locator('#clock').innerText(),held)
+  await p.waitForFunction(t=>!document.getElementById('count')&&document.getElementById('clock').textContent>t,held)
+  console.log('Graphics settings, photo mode, pause and the count back in')
+  await p.context().close()
+ }
+ if(!only||only==='many'){
+  // Many rounds in one sitting leave nothing behind.
+  const p=await open(),cdp=await p.context().newCDPSession(p)
+  await cdp.send('Performance.enable')
+  const measure=async()=>{
+   await cdp.send('HeapProfiler.collectGarbage');await p.waitForTimeout(120);await cdp.send('HeapProfiler.collectGarbage')
+   const m=Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map(q=>[q.name,q.value]))
+   return {heap:m.JSHeapUsedSize/1e6,nodes:m.Nodes,listeners:m.JSEventListeners}
+  }
+  const rounds=Number(process.env.ROUNDS||40)
+  // Guided, so that a slow machine cannot miss a jump.
+  const round=async()=>{
+   await act(p,'start');await p.locator('#hud').waitFor({state:'attached'});await p.waitForTimeout(40)
+   await p.keyboard.press('KeyW');await p.locator('.stats .stat').first().waitFor()
+   // At six times the speed a stall of the machine counts as an interruption, and the game holds the ride.
+   while(await p.locator('[data-act=continue]').count()){await act(p,'continue');await p.locator('.stats .stat').first().waitFor()}
+  }
+  await act(p,'ride');await act(p,'help0')
+  await p.evaluate(()=>{window.warp=6})
+  // The archive keeps eight rides, so it has to be full before the count.
+  for(let i=0;i<10;i++)await round()
+  const before=await measure()
+  for(let i=0;i<rounds;i++)await round()
+  const after=await measure()
+  console.log(rounds+' rounds: heap '+before.heap.toFixed(1)+' to '+after.heap.toFixed(1)+' MB, nodes '+before.nodes+' to '+after.nodes+', listeners '+before.listeners+' to '+after.listeners)
+  assert.ok(after.heap-before.heap<4,'The heap grew');assert.ok(after.nodes-before.nodes<400,'Page elements were left behind');assert.ok(after.listeners-before.listeners<40,'Listeners were left behind')
+  await p.context().close()
+ }
+ assert.deepEqual([...new Set(errors)],[])
+ console.log('No errors in the console')
+}catch(e){console.error(e);console.error([...new Set(errors)].slice(0,6));process.exitCode=1}
+finally{await b.close()}

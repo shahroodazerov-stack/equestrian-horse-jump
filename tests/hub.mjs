@@ -3,6 +3,7 @@ import {chromium} from 'playwright'
 import {readFile} from 'node:fs/promises'
 import {createHash} from 'node:crypto'
 import assert from 'node:assert/strict'
+const out=process.env.OUT||'..'
 const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader']})
 const base=process.env.BASE||'http://localhost:3000/'
 const page=await b.newPage({viewport:{width:1180,height:740}})
@@ -10,7 +11,7 @@ const errors=[]
 page.setDefaultTimeout(+process.env.TIMEOUT||50000)
 page.on('pageerror',error=>{errors.push(error);console.log('ERROR',error.message)})
 const click=async k=>page.locator('[data-act="'+k+'"]').first().click({force:true})
-const capture=name=>page.screenshot({path:'../'+name+'.png'})
+const capture=name=>page.screenshot({path:out+'/'+name+'.png'})
 try{
  await page.goto(base)
  await page.waitForSelector('.home')
@@ -20,7 +21,7 @@ try{
   const k=await opened
   await k.waitForSelector('a.dl')
   await k.evaluate(()=>document.fonts.ready)
-  await k.screenshot({path:'../kit-desktop.png'})
+  await k.screenshot({path:out+'/kit-desktop.png'})
   const hashes=await (await k.request.get(new URL('./sha256.txt',k.url()).href)).text()
   for(const a of await k.locator('a.dl').all()){
    const wait=k.waitForEvent('download')
@@ -172,7 +173,7 @@ try{
  await click('hud');await capture('hud-on');await click('hud');await capture('hud-off')
  console.log('First refusal and slow-motion coaching verified')
  await click('back');await click('home')
- await click('settings');await click('tab3')
+ await click('settings');await click('tab6')
  const exported=page.waitForEvent('download')
  await click('export')
  const file=await exported

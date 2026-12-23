@@ -1,19 +1,53 @@
 import {Controls,empty} from './sim'
 import {clip} from './mesh'
 export const keys={
- up:['KeyW','Gait up / hold for pace'],down:['KeyS','Gait down / ease pace'],left:['KeyA','Bend left'],right:['KeyD','Bend right'],short:['KeyQ','Shorten stride'],long:['KeyE','Lengthen stride'],collect:['ShiftLeft','Half-halt / collect'],jump:['Space','Effort / salute / prepare'],lead:['KeyX','Change lead'],halt:['KeyH','Halt'],back:['KeyB','Back from halt'],latL:['KeyZ','Left lateral aid'],latR:['KeyV','Right lateral aid'],cam:['KeyC','Change camera'],pause:['Escape','Pause'],retry:['KeyR','Retry'],hud:['KeyU','Toggle HUD'],line:['KeyL','Line assistance'],map:['KeyM','Course guide']
+ up:['KeyW','Canter, hold for more pace'],down:['KeyS','Slower gait, hold for less pace'],left:['KeyA','Turn left'],right:['KeyD','Turn right'],jump:['Space','Jump, salute'],collect:['ShiftLeft','Collect'],long:['KeyE','Lengthen the stride'],short:['KeyQ','Shorten the stride'],lead:['KeyX','Change lead'],halt:['KeyH','Halt'],back:['KeyB','Step back from a halt'],latL:['KeyZ','Leg-yield left'],latR:['KeyV','Leg-yield right'],cam:['KeyC','Change camera'],retry:['KeyR','Restart'],pause:['Escape','Pause'],hud:['KeyU','Hide graphics'],line:['KeyL','Follow the line for me'],map:['KeyM','Course guide']
 }
-export type Settings={bindings:Record<string,string>,help:number,quality:number,contrast:boolean,text:number,reduced:boolean,hold:boolean,fx:number,horseMix:number,groundMix:number,spaceMix:number,bellMix:number,cueMix:number,quiet:boolean,haptic:boolean,beeps:boolean,offsetMs:number,music:number,mute:boolean,map:boolean,cues:boolean,dist:number,fov:number,sensitivity:number,deadzone:number,invert:boolean,cap:boolean}
+export type Settings={bindings:Record<string,string>,help:number,quality:number,render:number,fps:number,blur:number,depth:boolean,shake:number,hud:number,hudSize:number,captions:boolean,contrast:boolean,text:number,reduced:boolean,hold:boolean,master:number,fx:number,horseMix:number,groundMix:number,spaceMix:number,bellMix:number,cueMix:number,quiet:boolean,rumble:number,layout:number,curve:number,beeps:boolean,offsetMs:number,music:number,mute:boolean,map:boolean,cues:boolean,dist:number,fov:number,sensitivity:number,deadzone:number,invert:boolean}
 export const defaultKeys=()=>Object.fromEntries(Object.entries(keys).map(([a,v])=>[a,v[0]]))
-export const defaults:Settings={bindings:defaultKeys(),help:1,quality:0,contrast:false,text:1,reduced:false,hold:false,fx:.8,horseMix:1,groundMix:1,spaceMix:1,bellMix:1,cueMix:1,quiet:false,haptic:false,beeps:true,offsetMs:0,music:.32,mute:false,map:true,cues:true,dist:6.1,fov:47,sensitivity:1,deadzone:.15,invert:false,cap:false}
-export const keyname=(code:string)=>code.replace('Key','').replace('Digit','').replace('ShiftLeft','Shift').replace('Arrow','').replace('Escape','Esc')
+export const defaults:Settings={bindings:defaultKeys(),help:1,quality:0,render:1,fps:0,blur:1,depth:true,shake:.6,hud:0,hudSize:1,captions:false,contrast:false,text:1,reduced:false,hold:false,master:1,fx:.8,horseMix:1,groundMix:1,spaceMix:1,bellMix:1,cueMix:1,quiet:false,rumble:.7,layout:0,curve:.5,beeps:false,offsetMs:0,music:.32,mute:false,map:true,cues:true,dist:6.1,fov:47,sensitivity:1,deadzone:.12,invert:false}
+const named:Record<string,string>={ShiftLeft:'Shift',ShiftRight:'R Shift',ControlLeft:'Ctrl',AltLeft:'Alt',Escape:'Esc',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',Backquote:'`',Minus:'-',Equal:'=',BracketLeft:'[',BracketRight:']',Semicolon:';',Quote:"'",Comma:',',Period:'.',Slash:'/',Backslash:'\\',Backspace:'⌫',Enter:'Enter',Tab:'Tab'}
+export const keyname=(code:string)=>named[code]??code.replace(/^(Key|Digit)/,'').replace('Numpad','Num ')
+// The arrow keys always steer, whatever the letters are set to.
+const spare:Record<string,string>={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'}
+
+// Buttons by their number in the standard layout. "go" and "steady" are
+// read as triggers: a light squeeze gives a light aid.
+type Layout={name:string,buttons:Record<number,string>,go:number,steady:number,steer:number,look:number}
+const common={3:'cam',8:'retry',9:'pause',11:'centre',12:'up',13:'down',14:'latL',15:'latR'}
+export const layouts:Layout[]=[
+ {name:'Standard',buttons:{...common,0:'jump',1:'stop',2:'lead',4:'short',5:'long'},go:7,steady:6,steer:0,look:2},
+ {name:'Jump on the trigger',buttons:{...common,7:'jump',1:'stop',2:'lead',4:'short',5:'long',0:'up'},go:-1,steady:6,steer:0,look:2},
+ {name:'Left-handed',buttons:{...common,0:'jump',1:'stop',2:'lead',4:'long',5:'short'},go:6,steady:7,steer:2,look:0}
+]
+// Which button of a layout gives an aid, for the prompts.
+export function buttonFor(layout:number,aid:string){
+ const l=layouts[layout]??layouts[0]
+ if(aid==='up'&&l.go>=0)return l.go
+ if(aid==='collect')return l.steady
+ if(aid==='halt'||aid==='back')aid='stop'
+ return Number(Object.entries(l.buttons).find(([,v])=>v===aid)?.[0]??-1)
+}
+export type Device='keys'|'pad'|'touch'
+const directions:[number,number,string][]=[[12,-1,'go-up'],[13,1,'go-down'],[14,-1,'go-left'],[15,1,'go-right']]
 export class Input{
  held=new Map<string,number>();steps:number[]=[];queue=0;analog=0;pressure=0;triggers=0;pad='';prev:boolean[]=[];capture='';index=-1
+ device:Device=globalThis.matchMedia?.('(pointer:coarse)').matches?'touch':'keys'
+ private repeat=0;private heading='';private pulled=false;private backing=false
  constructor(public cfg:Settings,public action:(a:string)=>void,public steerCam:(x:number,y:number)=>void){}
  ups=()=>1 // Gait steps for one press of the key.
+ halted=()=>false
+ reverses=()=>false // Holding the lower gait at a halt steps back, as after a refusal.
+ changed=()=>{} // The player took up another device.
+ use(d:Device){if(d!==this.device){this.device=d;this.changed()}}
  clear(){this.steps.length=0;this.queue=0;this.held.clear();this.analog=this.pressure=this.triggers=0}
- find(key:string){return Object.keys(this.cfg.bindings).find(k=>this.cfg.bindings[k]===key)}
+ find(key:string){return Object.keys(this.cfg.bindings).find(k=>this.cfg.bindings[k]===key)??spare[key]}
  press(k:string,on:boolean,force=false){
+  if(k==='stop'){
+   // One button brings the horse back to a halt and then steps him back.
+   if(!on){this.held.delete('back');return}
+   k=this.halted()?'back':'halt'
+  }
   const toggle=this.cfg.hold&&['short','long','collect','latL','latR','back'].includes(k)&&!force
   if(!on){if(!toggle)this.held.delete(k);return}
   if(toggle&&this.held.has(k)){this.held.delete(k);return}
@@ -22,31 +56,56 @@ export class Input{
   if(code===1)for(let i=this.ups();i>0;i--)this.steps.push(1)
   else if(code===2||code===4)this.steps.push(code)
   else if(code)this.queue|=code
-  if(['cam','pause','retry','hud','line','map'].includes(k))this.action(k)
+  if(['cam','pause','retry','hud','line','map','centre'].includes(k))this.action(k)
+ }
+ // A tap on a key is a touch on the rein. The turn grows while it is held.
+ private rein(k:string,now:number){
+  const from=this.held.get(k)
+  return from===undefined?0:.45+.55*clip((now-from)/190)
  }
  read(spec:number):Controls{
-  let c=empty(),h=(k:string)=>this.held.has(k)?1:0,long=(k:string)=>h(k)&&performance.now()-this.held.get(k)!>320?1:0
-  c[0]=clip((h('right')-h('left')+this.analog)*this.cfg.sensitivity,-1,1)
+  const now=performance.now()
+  this.backing=this.held.has('down')&&(this.backing||this.halted()&&this.reverses()&&now-this.held.get('down')!>420)
+  let c=empty(),h=(k:string)=>this.held.has(k)?1:0,long=(k:string)=>h(k)&&now-this.held.get(k)!>320?1:0
+  // Steps of a 64th keep a recorded round small and lose nothing by hand.
+  c[0]=Math.round(clip((this.rein('right',now)-this.rein('left',now)+this.analog)*this.cfg.sensitivity,-1,1)*64)/64
   c[1]=.68*(long('up')-long('down'))+this.triggers;c[2]=h('long')-h('short')
   c[3]=Math.max(h('collect'),this.pressure);c[4]=h('latR')-h('latL')
-  c[5]=(this.steps.shift()||0)|this.queue|(h('back')?64:0);this.queue=0
+  c[5]=(this.steps.shift()||0)|this.queue|(h('back')||this.backing?64:0);this.queue=0
   c[6]=this.cfg.help;c[7]=(spec===4||Math.abs(spec)===5)?spec:h('jump')&&spec>0&&spec<=3?spec:0
   return c
  }
+ // Past the dead zone the stick starts from nothing. The curve gives fine
+ // turns near the middle and still reaches full bend at the rim.
+ stick(x:number,y:number){
+  const r=Math.hypot(x,y),d=this.cfg.deadzone
+  if(r<=d)return [0,0]
+  const push=clip((r-d)/(.96-d)),bend=push**(1+this.cfg.curve*1.4)
+  return [x/r*bend,y/r*bend]
+ }
  poll(ride:boolean,dt:number){
   const pad=navigator.getGamepads?.()?.find(g=>g?.connected)
-  if(!pad){if(this.pad){this.pad='';this.clear();this.prev=[];if(ride)this.action('lost')}return}
+  if(!pad){if(this.pad){this.pad='';this.index=-1;this.clear();this.prev=[];this.use('keys');if(ride)this.action('lost')}return}
   this.pad=pad.id;this.index=pad.index
-  const axis=(x:number)=>Math.sign(x)*clip((Math.abs(x)-this.cfg.deadzone)/(1-this.cfg.deadzone))
-  const v=pad.buttons.map(b=>b.pressed)
+  const v=pad.buttons.map(b=>b.pressed),l=layouts[this.cfg.layout]??layouts[0]
+  if(v.some((on,i)=>on&&!this.prev[i])||Math.hypot(pad.axes[0]||0,pad.axes[1]||0)>.5)this.use('pad')
   if(ride){
-   this.analog=axis(pad.axes[0]||0);this.triggers=(pad.buttons[7]?.value||0)-(pad.buttons[6]?.value||0)
-   this.pressure=pad.buttons[2]?.value||0
-   this.steerCam(axis(pad.axes[2]||0)*dt*2.3,axis(pad.axes[3]||0)*dt*3)
-   for(let [i,k] of Object.entries({0:'jump',1:'lead',2:'collect',3:'cam',4:'short',5:'long',9:'pause',12:'up',13:'down',14:'latL',15:'latR'})){
-    if(!!v[+i]!==!!this.prev[+i])this.press(k,!!v[+i],true)
-   }
-  }else for(let j of [0,1,9,12,13,14,15])if(v[j]&&!this.prev[j])this.action(['enter','back'][j]||(j===9?'padstart':j===12||j===14?'upnav':'downnav'))
+   const [steer]=this.stick(pad.axes[l.steer]||0,pad.axes[l.steer+1]||0),[x,y]=this.stick(pad.axes[l.look]||0,pad.axes[l.look+1]||0)
+   const go=l.go<0?0:pad.buttons[l.go]?.value||0
+   this.analog=steer;this.triggers=Math.round(go*32)/32
+   this.pressure=Math.round((pad.buttons[l.steady]?.value||0)*32)/32
+   this.steerCam(x*dt*2.3,y*dt*3)
+   // The first pull on the trigger asks for canter, as the W key does.
+   if(go>.4!==this.pulled){this.pulled=go>.4;if(this.pulled&&this.ups()>1){this.steps.push(...Array(this.ups()).fill(1))}}
+   for(const [i,k] of Object.entries(l.buttons))if(!!v[+i]!==!!this.prev[+i])this.press(k,!!v[+i],true)
+  }else{
+   for(const [i,k] of [[0,'enter'],[1,'back'],[4,'tab-prev'],[5,'tab-next'],[9,'padstart'],[3,'pad-y'],[2,'pad-x']] as const)if(v[i]&&!this.prev[i])this.action(k)
+   const sx=pad.axes[0]||0,sy=pad.axes[1]||0
+   const way=directions.find(([i,sign,k])=>v[i]||(k==='go-up'||k==='go-down'?Math.abs(sy)>=Math.abs(sx)&&sy*sign>.55:Math.abs(sx)>Math.abs(sy)&&sx*sign>.55))?.[2]??''
+   const now=performance.now()
+   if(way!==this.heading){this.heading=way;this.repeat=now+380;if(way)this.action(way)}
+   else if(way&&now>this.repeat){this.repeat=now+95;this.action(way)}
+  }
   this.prev=v
  }
 }

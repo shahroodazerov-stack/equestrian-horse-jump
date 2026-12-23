@@ -23,7 +23,7 @@ try{
   if(!offline)await page.route('**/sound/stride.wav',r=>r.abort())
   await page.goto(base)
   if(offline){
-   await click('settings');await click('tab3');await click('offline')
+   await click('settings');await click('tab6');await click('offline')
    await page.waitForFunction(()=>document.querySelector('#pack')?.textContent.includes('verified'))
    await context.setOffline(true)
    await page.reload()

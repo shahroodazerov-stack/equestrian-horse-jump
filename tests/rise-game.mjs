@@ -9,7 +9,7 @@ try{
  await p.goto(process.env.BASE||'http://localhost:5173/')
  const click=name=>p.locator('[data-act="'+name+'"]').first().click()
  if(process.argv.includes('--offline')){
-  await click('settings');await click('tab3')
+  await click('settings');await click('tab6')
   await p.waitForFunction(()=>document.querySelector('#pack')?.textContent.includes('MB'))
   await click('offline')
   await p.waitForFunction(()=>document.querySelector('#pack')?.textContent.includes('verified')&&!!navigator.serviceWorker.controller)
@@ -18,7 +18,7 @@ try{
   await p.waitForSelector('.home')
   console.log('Offline pack contains the first vertical. Reloaded with networking disabled.')
  }
- await click('archive');await click('rise')
+ await click('archive');await p.locator('summary').click();await click('rise')
  await p.waitForSelector('#seek')
  const tick=async t=>{
   await p.waitForFunction(n=>document.querySelector('#seek')?.value===String(n),t)

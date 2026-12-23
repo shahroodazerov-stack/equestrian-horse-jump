@@ -2,9 +2,11 @@ import {readFileSync,writeFileSync,readdirSync,copyFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {gzipSync} from 'node:zlib'
 import {credit} from './credits.mjs'
+// GAME names another folder for a build that is not to be shipped.
+const dist=process.env.GAME||'dist'
 let hash=d=>createHash('sha256').update(d).digest('hex')
-for(let [source,name] of [['@fontsource/barlow-condensed/LICENSE','Barlow'],['@fontsource-variable/archivo/LICENSE','Archivo'],['three/LICENSE','Three']])copyFileSync('node_modules/'+source,'dist/'+name+'-license.txt')
-let files=readdirSync('dist',{recursive:true,withFileTypes:true}).filter(f=>f.isFile()).map(f=>(f.parentPath+'/'+f.name).slice(5)).filter(name=>name!=='sw.js'&&name!=='manifest.json').sort()
+for(let [source,name] of [['@fontsource/barlow-condensed/LICENSE','Barlow'],['@fontsource-variable/archivo/LICENSE','Archivo'],['three/LICENSE','Three']])copyFileSync('node_modules/'+source,dist+'/'+name+'-license.txt')
+let files=readdirSync(dist,{recursive:true,withFileTypes:true}).filter(f=>f.isFile()).map(f=>(f.parentPath+'/'+f.name).slice(dist.length+1)).filter(name=>name!=='sw.js'&&name!=='manifest.json').sort()
 // A picture takes four bytes a pixel on the card, plus its smaller copies.
 function resident(id,b){
  if(!id.endsWith('.webp'))return b.length
@@ -13,7 +15,7 @@ function resident(id,b){
  return Math.ceil(w*h*4*(/^(stable|venues|home)/.test(id)?1:4/3))
 }
 let manifest=files.map(id=>{
- const buf=readFileSync('dist/'+id)
+ const buf=readFileSync(dist+'/'+id)
  const made=credit(id)
  if(made)return {id,...made,status:'runtime',bytes:buf.length,gzip:gzipSync(buf).length,sha256:hash(buf),estimatedResident:resident(id,buf)}
  if(/^(sky|footing|country|trees|flora|wear|cloth|wild|land|horse|rider|crowd|stable|venues|places)\//.test(id))throw Error('Missing credit '+id)
@@ -28,10 +30,10 @@ let manifest=files.map(id=>{
  const rights=author.includes('Project')?'OFL 1.1':author.includes('Three')?'MIT':'Original work with bundled dependencies credited in licenses'
  return {id,author,source,rights,status:'runtime',bytes:buf.length,gzip:gzipSync(buf).length,sha256:hash(buf),modification:'See build recipe',estimatedResident:buf.length}
 })
-writeFileSync('dist/manifest.json',JSON.stringify(manifest,null,2))
+writeFileSync(dist+'/manifest.json',JSON.stringify(manifest,null,2))
 let version=hash(JSON.stringify(manifest)).slice(0,16)
 console.log({version,bytes:manifest.reduce((n,f)=>n+f.bytes,0),gzip:manifest.reduce((n,f)=>n+f.gzip,0)})
 // Staging adds a private link to index.html, all package data and scripts stay identical.
 const records=manifest.map(m=>['./'+m.id,m.id==='index.html'?null:m.sha256])
-records.push(['./manifest.json',hash(readFileSync('dist/manifest.json'))])
-writeFileSync('dist/sw.js',`const version='${version}', files=${JSON.stringify(records)}\n`+readFileSync('tools/worker.js','utf8'))
+records.push(['./manifest.json',hash(readFileSync(dist+'/manifest.json'))])
+writeFileSync(dist+'/sw.js',`const version='${version}', files=${JSON.stringify(records)}\n`+readFileSync('tools/worker.js','utf8'))

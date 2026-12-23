@@ -2,6 +2,7 @@ import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 import {mkdirSync,writeFileSync,readFileSync} from 'node:fs'
 import {execFileSync} from 'node:child_process'
+const out=process.env.OUT||'..'
 // Wall-clock browser output. Preserve repeated frames and elapsed time even on
 // a slow machine. No game state injection, scripted camera or input playback.
 const browser=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader']})
@@ -13,8 +14,8 @@ const side=stand||process.argv.includes('--trackside')
 const file=stand?'live-grandstand':field==='timber'?'live-timber':side?'live-trackside':stadium?'live-stadium':field?'live-'+field:'live'
 const size={width:960,height:540}
 const version=JSON.parse(readFileSync(new URL('../package.json',import.meta.url),'utf8')).version
-const shotName=id=>'../'+id+version.replace(/^0[.]/,'').replaceAll('.','')+'.png'
-const ctx=await browser.newContext({viewport:size,recordVideo:{dir:'../live-recordings',size}})
+const shotName=id=>out+'/'+id+version.replace(/^0[.]/,'').replaceAll('.','')+'.png'
+const ctx=await browser.newContext({viewport:size,recordVideo:{dir:out+'/live-recordings',size}})
 try{
  const page=await ctx.newPage(),video=page.video(),errors=[]
  page.setDefaultTimeout(+process.env.TIMEOUT||30000)
@@ -108,7 +109,7 @@ try{
   console.log('Field school',sheet.slice(0,225))
   await page.screenshot({path:shotName('timber-sheet')})
  }
- assert.match(sheet,/CLEAR ROUND/)
+ assert.match(sheet,/^Clear$/m)
  await page.waitForTimeout(1100)
  const data=await page.evaluate(()=>window.intervals)
  const sorted=[...data].sort((a,b)=>a-b)
@@ -116,16 +117,16 @@ try{
  console.log(JSON.stringify(result))
  assert.ok(data.length>2)
  assert.deepEqual(errors,[])
- mkdirSync('../review',{recursive:true});mkdirSync('../footage',{recursive:true})
- writeFileSync('../review/'+file+'.json',JSON.stringify({...result,data},null,2))
+ mkdirSync(out+'/review',{recursive:true});mkdirSync(out+'/footage',{recursive:true})
+ writeFileSync(out+'/review/'+file+'.json',JSON.stringify({...result,data},null,2))
  const audio=await page.evaluate(()=>window.saveMix())
- const mix='../live-recordings/'+file+'-audio.webm'
+ const mix=out+'/live-recordings/'+file+'-audio.webm'
  writeFileSync(mix,Buffer.from(audio,'base64'))
  await ctx.close()
  const filename=await video.path()
  const duration=file=>+execFileSync('ffprobe',['-v','error','-show_entries','format=duration','-of','csv=p=0',file],{encoding:'utf8'}).trim()
  // Browser MediaRecorder WebM may omit duration. Decode the mix once.
- const wav='../live-recordings/'+file+'-audio.wav'
+ const wav=out+'/live-recordings/'+file+'-audio.wav'
  execFileSync('ffmpeg',['-loglevel','error','-y','-i',mix,'-ar','48000',wav])
  const samples=execFileSync('ffmpeg',['-loglevel','error','-i',wav,'-f','s16le','-ac','1','-ar','8000','-'],{maxBuffer:8e6})
  let sq=0,peak=0
@@ -137,6 +138,6 @@ try{
  const rms=Math.sqrt(sq*2/samples.length)
  const offset=Math.max(0,duration(filename)-duration(wav))
  console.log('Video s',duration(filename),'game audio s',duration(wav),'estimated start offset s',offset,'mono peak',peak.toFixed(4),'RMS',rms.toFixed(4))
- execFileSync('ffmpeg',['-loglevel','error','-y','-i',filename,'-itsoffset',offset.toFixed(3),'-i',wav,'-map','0:v','-map','1:a','-c:a','aac','-b:a','144k','-c:v','libx264','-preset','fast','-crf','19','-pix_fmt','yuv420p','-movflags','+faststart','../footage/'+file+'.mp4'])
+ execFileSync('ffmpeg',['-loglevel','error','-y','-i',filename,'-itsoffset',offset.toFixed(3),'-i',wav,'-map','0:v','-map','1:a','-c:a','aac','-b:a','144k','-c:v','libx264','-preset','fast','-crf','19','-pix_fmt','yuv420p','-movflags','+faststart',out+'/footage/'+file+'.mp4'])
  console.log('Wall-clock capture saved. Timing includes capture overhead and startup.')
 }finally{await ctx.close();await browser.close()}

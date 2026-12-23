@@ -78,6 +78,13 @@ export class ArenaAudio{
   this.active.clear()
   if(this.a){this.amb?.gain.setTargetAtTime(.002,this.a.currentTime,.017);this.send?.gain.setTargetAtTime(0,this.a.currentTime,.01)}
  }
+ // The mix as it leaves the game, for a clip of a replay.
+ private out?:MediaStreamAudioDestinationNode
+ tap(){
+  if(!this.a||!this.compressor)return
+  if(!this.out){this.out=this.a.createMediaStreamDestination();this.compressor.connect(this.out)}
+  return this.out.stream
+ }
  async unlock(){
   try{
    if(!this.a){
@@ -106,7 +113,7 @@ export class ArenaAudio{
   if(!this.a||!this.compressor)return
   const now=this.a.currentTime
   const change=(node:GainNode,v:number)=>node.gain.setTargetAtTime(v,now,.018)
-  change(this.fx!,c.mute?0:c.fx*.86);change(this.music!,c.mute?0:c.music*.56)
+  change(this.fx!,c.mute?0:c.master*c.fx*.86);change(this.music!,c.mute?0:c.master*c.music*.56)
   for(const key of Object.keys(this.channels) as Bus[])change(this.channels[key],c[`${key}Mix`])
   this.compressor.threshold.setTargetAtTime(c.quiet?-24:-8,now,.02)
   this.compressor.ratio.setTargetAtTime(c.quiet?9:5,now,.02)

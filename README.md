@@ -961,9 +961,9 @@ For the **web distribution**, extract the archive and run the following command 
 
     python3 -m http.server 8008 --bind 127.0.0.1
 
-The static files can also be served in a subfolder. Keep assets/ and sound/ beside index.html. Use HTTP or HTTPS so the browser can load modules, the horse and WebAssembly. No account or gameplay server is needed. On localhost or HTTPS, Settings → Saves & guide → Install or check offline copy caches the distribution at that address. Use the same address and browser for your progress. Export a save before clearing site data or changing hosts.
+The static files can also be served in a subfolder. Keep assets/ and sound/ beside index.html. Use HTTP or HTTPS so the browser can load modules, the horse and WebAssembly. No account or gameplay server is needed. On localhost or HTTPS, Settings → Save data → Install or check caches the distribution at that address. Use the same address and browser for your progress. Export a save before clearing site data or changing hosts.
 
-Start with **Ride → Guided → Start riding**. Tap **W** three times. The line aid steers to the centre and requests the effort on a good approach. Use **A / D** to steer yourself. For Club, ask with **Space** about 3–7 metres before the first vertical. **Esc** pauses. In Replays, compare the two schooling rounds from the Trackside camera. The second catches the back rail of the spread. See [Controls](docs/controls.md).
+Start with **Learn to ride**: four short rounds that teach the take-off, the turn and balance. **W** canters, **A / D** turn, **Space** jumps when the horse reaches the white mark, **Esc** pauses. A controller works throughout. See [Riding](docs/controls.md).
 
 ## New in 0.9.58
 
