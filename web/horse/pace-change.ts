@@ -66,7 +66,7 @@ export function manage(m:Mood,s:Float32Array,free:number,{next,steps,changed=9,s
  // Up into the canter. The first two strides after 4.32 m/s are over at about 5.6.
  if(goal>=3&&v>2.6&&v<6){
   const up=w*ramp(v,3.75,4.45)*(1-ramp(v,4.75,5.85))
-  m.neck+=.13*up;m.head-=.05*up;m.pitch+=.055*up;m.tuck+=.10*up;m.sink+=.034*up;m.chest+=.02*up;m.step+=.18*up;m.flag+=.25*up;m.ears[0]-=.25*up;m.ears[1]-=.25*up
+  m.neck+=.13*up;m.head-=.05*up;m.pitch+=.055*up;m.tuck+=.14*up;m.sink+=.050*up;m.chest+=.02*up;m.step+=.18*up;m.flag+=.25*up;m.ears[0]-=.25*up;m.ears[1]-=.25*up
  }
  // And from a halt into the walk he leans into it.
  if(goal>=1&&v<1.5&&gait<=1&&v>0){const off=w*bump(v,.5,.15,.8);m.neck-=.09*off;m.head+=.04*off;m.pitch-=.012*off}
@@ -75,7 +75,7 @@ export function manage(m:Mood,s:Float32Array,free:number,{next,steps,changed=9,s
  if(goal===0||above>.05){
   // He does not spring up again as the last hoof stops: he sits, and then he lets go.
   const held=w*asked*smooth(above/1.6),settle=v>.05?1:1-smooth((stood-.10)/.60),end=goal===0?w*asked*settle*(1-ramp(v,.9,2.4)):0,sit=Math.min(1,held*.75+end*.75)
-  m.neck+=.17*sit;m.head-=.15*sit;m.tuck+=.22*sit;m.sink+=.062*sit;m.pitch+=.055*sit;m.arch+=.008*sit;m.up-=.012*sit;m.chest+=.018*sit
+  m.neck+=.17*sit;m.head-=.15*sit;m.tuck+=.23*sit;m.sink+=.080*sit;m.pitch+=.065*sit;m.arch+=.008*sit;m.up-=.012*sit;m.chest+=.018*sit
   m.jaw+=.18*sit;m.ears[0]-=.35*sit;m.ears[1]-=.35*sit;m.step+=.10*held;m.clamp+=.2*sit
  }
  // Backwards. The core walks the feet in pairs while the speed stays at nought. The croup
