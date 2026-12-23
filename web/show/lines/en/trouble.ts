@@ -199,7 +199,7 @@ export const trouble=[
   z6:['Do not look back. It is not going to climb up again.',{...down,left:[2,14]},'look'],
   z7:['Now ride the next one. People have two down because they are still thinking about the first.',{...down,rails:1,left:[2,14]},'wise look'],
   z8:['You feel that rail in your stomach before you hear it.',{...down,rails:1},'wise feel'],
-  z9:['A second one, and now you have to look after the horse. Get {him} home with a good jump.',{...down,rails:[2,5],left:[2,10]},'care'],
+  z9:['A second one, and now you have to look after the horse. Get {him} home with a good jump.',{...down,rails:2,left:[2,10]},'care'],
   z10:['At this point I would circle, touch my hat and save {him} for another day.',{...down,rails:[4,12],stage:'first'},'care'],
   z11:['I am thinking about tomorrow now. A horse who hits {rails} does not come out the same.',{...down,rails:[3,12]},'care'],
   z12:['Everybody has trouble at {at}, and {last} knew that when {she} walked in.',{...down,here:[4,30]},'fence'],
