@@ -2,6 +2,7 @@
 // national class and a five-star Grand Prix can share a ground plan: the
 // builder raises the cups and shortens the time allowed.
 import {gate,line,length,type Course,type Gate,type P} from './courses'
+import {respaced} from './distances'
 import {cut,cutBefore,shortened} from './jumpoff'
 
 // Metres a minute that the time allowed is measured with, by the height of
@@ -17,10 +18,9 @@ const flip=([x,y]:P):P=>[-x,y]
 // `tall` is the highest fence in centimetres. `turned` mirrors the plan, so the
 // same venue asks a different question the next time.
 export function raised(c:Course,tall:number,turned=false):Course{
- if(old.has(c.id))c=respaced(c)
  const id=c.id+'h'+tall+(turned?'x':''),found=built.get(id)
  if(found)return found
- const made=lift(c,id,tall,turned);built.set(id,made);return made
+ const made=lift(old.has(c.id)?respaced(c):c,id,tall,turned);built.set(id,made);return made
 }
 function lift(c:Course,id:string,tall:number,turned:boolean):Course{
  const top=Math.max(...c.g.filter(g=>g.k===1).map(g=>g.h)),wide=Math.min(1.1,.74+Math.max(0,tall-110)*.0074)

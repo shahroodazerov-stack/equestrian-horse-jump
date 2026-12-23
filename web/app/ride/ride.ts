@@ -44,8 +44,8 @@ export function begin(again=false){
  app.grace=0
  if(!arrived(app.course)){arrive(app.course,()=>begin(again));return}
  const from=app.screen
- // The rivals of a championship and of the career were measured on the older riding.
- const version=app.course.entry||app.round?ratedVersion:newest(app.course.mode)
+ // The rivals of the career were measured on the older riding.
+ const version=app.course.entry?ratedVersion:newest(app.course.mode)
  const mount={...neutral,...app.lessonAt>=0?schoolmaster:traitsOf(app.course.circuit?.mount??app.horse)}
  page('riding');app.pausedSteps=[];app.run=new Run(coreOf(version),app.course,app.horse,app.lessonAt>=0?helpAt(1,version):helpFor(app.cfg,version),app.course.entry?app.tiredFrom:app.round?.fatigue||0,app.rideStart,undefined,{version,mount,ground:groundOf(app.course)})
  if(app.lessonAt<0)steer(app.run,app.cfg)
