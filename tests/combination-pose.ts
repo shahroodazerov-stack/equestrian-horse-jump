@@ -6,6 +6,7 @@ import {Run} from '../web/run'
 import {empty} from '../web/sim'
 import {landmarks} from '../web/limb'
 import {PoseBuffer} from '../web/pose'
+import {hoofRoom} from './horse/hoof-room'
 
 // Only texture painting needs a DOM. Run the unmodified rig, limb
 // solver and both passes of the tail with their actual shared buffer.
@@ -28,11 +29,9 @@ function markers(run:Run,s=run.s,ready=run.prepared){
  }
  actor.feet.forEach(({matrix},i)=>{
   const toe=new Vector3().setFromMatrixPosition(matrix)
-  // A forefoot in the swing of a canter is shown higher than the core has it
-  // (horse/gait-limb.ts). On the ground and over a fence it is exactly there.
-  const core=new Vector3().fromArray(s,48+4*i),up=toe.y-core.y
-  assert(up>-1e-6&&up<=(i%2&&s[19]<0?.6*core.y:0)+1e-6)
-  core.y=toe.y;assert(toe.distanceTo(core)<1e-6)
+  // Orion skims the grass and throws his forefeet on. At a rail and on the ground
+  // every hoof is where the core has it (tests/horse/hoof-room.ts).
+  hoofRoom(s,i,toe,1,c)
   points.push(toe,landmarks(i)[2].applyMatrix4(bones[5+4*i].matrix))
  })
  return points.concat(tail.ends.map(p=>p.clone().applyMatrix4(bones[0].matrix)))
