@@ -30,6 +30,7 @@ import {curl,folding,swingLift} from './horse/gait-limb'
 import {pushing,rearWave} from './horse/gait-rear'
 import {styles,plain} from './horse/style-table'
 import {supple} from './horse/rig-bend'
+import {exert} from './horse/muscles'
 import {bodyFor,fitOf,shaped,wear,type Build} from './horse/build'
 import {approachShape,good,hoofForm,jumpClock,jumpShape,pushFor,railGap} from './horse/jump-form'
 import {calm,meet,type Way} from './horse/reactions'
@@ -122,7 +123,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  const kit=entry?{...own.rider,team:entry.team}:own.rider,who=entry?.rider??own.who
  // Its own body. Everything that lies on it goes through the same bend.
  const build_=look?.build??bodyFor(field,look?.mount??mount),fit_=fitOf(build_),BIT=fit_.bit
- const {material:coatMat,state:coatState,film}=hide(turnout,low,fit_!==fit)
+ const {material:coatMat,state:coatState,film,work}=hide(turnout,low,fit_!==fit)
  rig.scale.setScalar(1);horse.material=coatMat;horse.castShadow=horse.receiveShadow=true;horse.frustumCulled=false
  const flesh=articulate(horse.skeleton,fit_)
  supple(horse);horse.geometry=shaped(horse.geometry,build_);wear(horse.skeleton,build_)
@@ -526,6 +527,9 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   }
   flesh(spine,hind,neckM,headM,limbsNow,shoulders,{breath:breath*(1+.55*mood.heave)-.9*mood.puff,jaw:.02+.05*lipMotion+.13*mood.jaw,flare,blink:clip(focus.close+mood.lid,-.25),ears,
    work:[0,2].map(i=>active*pushing(s[48+4*i],s[49+4*i],speed))},chest,form.arch)
+  // How hard each muscle works and what shakes with the blows (muscles.ts), for the coat.
+  exert(work,{phase:s[7],rate:s[10],speed,lead:s[8],gaits:stride,changed:way.changed??Infinity,on:active*astride,since:air?fly*s[43]:s[43]+landing,until:air?(1-fly)*s[43]:-landing,
+   push:shove,size:(s[43]-.45)/.4,ready:Math.min(s[36],prepared),grade,brake:clip((speed-s[5])/3+.35*col),turn,held:mood.neck})
   for(const e of sight)e.follow()
   const touch=air?(fly-1)*s[43]:landing
   setMane(t,speed,sway,touch)
@@ -792,6 +796,6 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   person.drive(torso,back.lumbar,back.thoracic,face,limbs as Limb[],{gaze:.42*clip(bend+2.35*(look.eye-.68*scan),-1,1),raise:.05+.10*k,close:blink,
    swing:-.10*clip(bob,-1,1)-.22*(air?sin(pi*arc)**2:0)+.10*impact})
  }
- return {root,pose,way,rider,back,face,horse,coatState,head,feet,limbs,torso,saddle,bones,reins,spare,fork,tail,mane,film,person}
+ return {root,pose,way,work,rider,back,face,horse,coatState,head,feet,limbs,torso,saddle,bones,reins,spare,fork,tail,mane,film,person}
 }
 function ease(x:number){return x*x*(3-2*x)}
