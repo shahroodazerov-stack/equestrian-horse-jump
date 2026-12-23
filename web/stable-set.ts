@@ -131,7 +131,7 @@ export async function stableSet(r:T.WebGLRenderer,models:{full:T.Object3D,light?
     #include <shadowmap_vertex>
     at=(modelMatrix*vec4(position,1.)).xyz;
    }`,
-  fragmentShader:`varying vec3 at;
+  fragmentShader:`varying vec3 at;uniform vec4 underAt;uniform vec3 feetAt[4];
    #include <common>
    #include <packing>
    #include <lights_pars_begin>
@@ -140,10 +140,14 @@ export async function stableSet(r:T.WebGLRenderer,models:{full:T.Object3D,light?
    ${lookup}
    void main(){
     // Four feet and a belly keep the windows off the ground between them.
-    vec2 q=mat2(HX,HZ,-HZ,HX)*at.xz;float under=exp(-dot(q*vec2(.80,1.75),q*vec2(.80,1.75))),foot=0.;
-    for(int i=0;i<4;i++){vec2 d=(q-vec2(i<2?.72:-.70,mod(float(i),2.)<.5?-.167:.167))*vec2(9.,11.);foot=max(foot,exp(-dot(d,d)));}
+    vec2 q=mat2(underAt.z,underAt.w,-underAt.w,underAt.z)*(at.xz-underAt.xy),b=q*vec2(.80,1.75);float under=exp(-dot(b,b)),foot=0.;
+    for(int i=0;i<4;i++){vec2 d=(q-feetAt[i].xy)*vec2(9.,11.);foot=max(foot,exp(-dot(d,d))*feetAt[i].z);}
     gl_FragColor=vec4(seen(at)*DIM*mix(.30,1.,getShadowMask())*(1.-.46*under)*(1.-.62*foot),1.);
-   }`,defines:{DIM:dim,HX:cos(heading).toFixed(5),HZ:(-sin(heading)).toFixed(5)}})
+   }`,defines:{DIM:dim}})
+ // Where the horse stands on the photographed floor, and its four feet. The
+ // yard moves them when it leads a horse through the barn.
+ const stood={underAt:{value:new T.Vector4(0,0,cos(heading),-sin(heading))},feetAt:{value:[[.72,-.167],[.72,.167],[-.70,-.167],[-.70,.167]].map(([x,z])=>new T.Vector3(x,z,1))}}
+ Object.assign(floor.uniforms,stood)
  // A lamp that is switched off sets these shaders apart from those of a venue
  // with the same lights, which must not carry the filter of the window.
  const barn=shell(walls,floor),mark=new T.PointLight(0,0);world.add(barn,sun,sun.target,mark)
@@ -197,7 +201,7 @@ export async function stableSet(r:T.WebGLRenderer,models:{full:T.Object3D,light?
   camera.fov=now.fov;camera.aspect=aspect;camera.lookAt(target)
  }
  return {
-  world,camera,
+  world,camera,stood,picture,sun,heading,
   get actor(){return actor},
   wear,
   look(next:Part,cut=false){part=next;turned=lifted=0;nearer=1;if(cut)fresh=true},

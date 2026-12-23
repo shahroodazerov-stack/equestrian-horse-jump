@@ -1,0 +1,314 @@
+// A horse at liberty: no saddle, no rider, nobody telling it what to do. It is
+// put together from the same body, coat, mane, tail and eyes as the pair, and
+// posed by another hand. Everything it does by itself is a function of the
+// clock and of who it is. The scene adds a `Wish`: what it attends to, what it
+// reaches for, which foot is held. Nothing is remembered between two calls, so
+// any picture can be taken again.
+import * as T from 'three'
+import {clone} from 'three/addons/utils/SkeletonUtils.js'
+import {articulate,landmarks} from '../anatomy'
+import {eyes} from '../eyes'
+import {crest} from '../hair'
+import {hide} from '../hide'
+import {placeLeg} from '../limb'
+import {plume} from '../tail'
+import {fit} from '../fit'
+import {V,clip,group,mix} from '../mesh'
+import {bearingToe} from '../hoof'
+import type {Horse} from '../../content/wardrobe'
+
+const {PI:pi,sin,cos,floor,hypot,atan2,abs,max,min}=Math
+export const ease=(x:number)=>{const u=clip(x);return u*u*(3-2*u)}
+const soft=(x:number)=>{const u=clip(x);return u*u*u*(u*(6*u-15)+10)}
+export const chance=(n:number,s:number)=>{const x=sin(n*127.1+s*311.7+17.3)*43758.5453;return x-floor(x)}
+// A stretch of time with a number of its own, and how long it has lasted.
+const spell=(t:number,length:number,seed:number)=>{const u=t/length+chance(seed,3.1),n=floor(u);return {n,age:(u-n)*length}}
+// Up, stay, down.
+const pulse=(t:number,up:number,stay:number,down:number)=>ease(t/up)*(1-ease((t-up-stay)/down))
+// Slow wandering without a period anyone would notice.
+const drift=(t:number,s:number)=>.5*sin(t*.61+s*5.1)+.31*sin(t*1.07+s*9.7)+.19*sin(t*1.93+s*2.3)
+
+// --- Limits and habits, in metres, radians and seconds ----------------------
+export const limits={
+ neckDown:-2.15,neckUp:.34,neckYaw:1.62,neckRoll:.30,     // all joints from the withers to the poll together
+ headDown:-.95,headUp:.95,headYaw:.62,headRoll:.42,       // at the poll alone
+ jaw:.20,ear:2.6
+}
+const habit={
+ stance:[13,21],shiftSide:.032,shiftDrift:.006,hipDrop:.085,restFlex:.66,restAhead:.085,restIn:.018,
+ level:8.5,glance:6.3,flick:[2.3,3.4],blink:3.1,sigh:37,twitch:5.2
+}
+// The neck bends in its bones, which run deep between the shoulder blades and
+// rise to the poll. The body has one joint there. These seven take its place.
+const run=new T.CatmullRomCurve3([V(.530,1.270,0),V(.655,1.415,0),V(.790,1.585,0),V(.925,1.765,0),V(1.080,1.969,0)])
+const links=7,bones=Array.from({length:links+1},(_,k)=>run.getPointAt(k/links))
+const names=bones.map((_,k)=>'Cervical'+k)
+// How the bend is shared. Lowering starts at the base, turning is spread out.
+const lowering=bones.map((_,k)=>(1-Math.exp(-2.5*k/links))/(1-Math.exp(-2.5)))
+const turning=bones.map((_,k)=>{const u=k/links;return .55*u+.45*ease(u)})
+export const lips=V(1.405,1.455,0),pollAt=V(1.080,1.969,0)
+
+// Hand the weight of the neck to the seven links. Mane and coat share the rule,
+// so hair and skin stay together however far the head goes down.
+const supple=new WeakMap<T.BufferGeometry,T.BufferGeometry>()
+function limber(g:T.BufferGeometry,from:number[],first:number,scale:T.Vector3){
+ const known=supple.get(g);if(known)return known
+ const out=new T.BufferGeometry(),at=g.attributes.position,index=g.attributes.skinIndex,weight=g.attributes.skinWeight,n=at.count
+ const I=new Uint8Array(4*n),W=new Float32Array(4*n),p=V(),q=V()
+ for(let v=0;v<n;v++){
+  let neck=0;const rest:[number,number][]=[]
+  for(let k=0;k<4;k++){const j=index.getComponent(v,k),w=weight.getComponent(v,k);if(w<=0)continue;if(from.includes(j))neck+=w;else rest.push([j,w])}
+  if(neck>0){
+   p.fromBufferAttribute(at,v).multiply(scale);p.z=0
+   // Nearest place along the bones, smoothly.
+   let best=0,far=1e9
+   for(let k=0;k<links;k++){
+    q.subVectors(bones[k+1],bones[k]);const l=q.lengthSq(),s=clip(p.clone().sub(bones[k]).dot(q)/l),d=q.multiplyScalar(s).add(bones[k]).distanceToSquared(p)
+    if(d<far){far=d;best=k+s}
+   }
+   const k=min(links-1,floor(best)),s=best-k
+   rest.push([first+k,neck*(1-s)],[first+k+1,neck*s])
+  }
+  rest.sort((a,b)=>b[1]-a[1]);rest.length=min(4,rest.length)
+  const sum=rest.reduce((a,b)=>a+b[1],0)||1
+  rest.forEach(([j,w],k)=>{I[4*v+k]=j;W[4*v+k]=w/sum})
+ }
+ for(const [name,a] of Object.entries(g.attributes))if(name!=='skinIndex'&&name!=='skinWeight')out.setAttribute(name,a)
+ out.setAttribute('skinIndex',new T.BufferAttribute(I,4));out.setAttribute('skinWeight',new T.BufferAttribute(W,4))
+ out.setIndex(g.index);out.boundingSphere=g.boundingSphere;out.boundingBox=g.boundingBox;out.userData={...g.userData}
+ out.setDrawRange(g.drawRange.start,g.drawRange.count)
+ supple.set(g,out);return out
+}
+
+// --- What the horse is asked, by the scene that it stands in ----------------
+export type Foot={at:T.Vector3,flex:number,yaw:number}   // toe on the ground, heel lifted by flex
+export type Wish={
+ place?:T.Vector3,heading?:number     // where it stands, as a turn about the vertical
+ look?:T.Vector3,heed?:number         // a point in the world it attends to, and how much
+ reach?:T.Vector3,near?:number        // a point in the world its lips go to, and how far they have come
+ level?:number                        // -1 asleep, 0 as it likes, 1 head high
+ pin?:number                          // ears flat back
+ hark?:[T.Vector3|undefined,T.Vector3|undefined]  // a sound for the left and the right ear
+ lip?:number,chew?:number,open?:number            // long upper lip, chewing 0 to 1, mouth open
+ doze?:number,flare?:number,blow?:number          // lids half shut, nostrils wide, breath faster
+ held?:[leg:number,amount:number]                 // a foot in the hand
+ stamp?:[leg:number,amount:number]
+ lean?:number                         // towards the hand on its side, -1 left to 1 right
+ stretch?:number                      // the neck goes long and low and tips over: scratched where it itches
+ still?:number                        // 1 keeps the feet where they are
+ feet?:[Foot,Foot,Foot,Foot],sway?:[x:number,y:number,z:number,roll:number,pitch:number,yaw:number]  // from a walk
+}
+export type Temper={seed:number,lively:number}
+// Scale of each part, for foals and youngsters. 1 everywhere is a grown horse.
+export type Build={trunk:[long:number,deep:number,wide:number],neck:number,head:number,ear:number,leg:number,bone:number}
+export const grown:Build={trunk:[1,1,1],neck:1,head:1,ear:1,leg:1,bone:1}
+
+const stand=(i:number,x=0,z=0):Foot=>({at:V((i%2?.699:-.710)+bearingToe+x,0,(i<2?-1:1)*((i%2?.158:.150)+z)),flex:0,yaw:0})
+// Which hind leg rests, and where the forefeet are, in each spell of standing.
+function posture(n:number,seed:number){
+ const r=chance(n,seed+.7),rest=r<.40?0:r<.80?2:-1
+ // The forefeet step only now and then. Look back to the last time they did.
+ const fore=[0,1].map(k=>{for(let m=n;m>n-9;m--)if(chance(m,seed+4.1+k)>.66)return .11*(chance(m,seed+8.3+k)-.45);return 0})
+ return {rest,fore}
+}
+const settled={limits,habit}
+export {settled}
+
+// Everything the horse decides by itself at one moment. No screen needed.
+export function idle(t:number,{seed,lively}:Temper,w:Wish={}){
+ const long=mix(habit.stance[1],habit.stance[0],lively),{n,age}=spell(t,long,seed+11),was=posture(n-1,seed),now=posture(n,seed)
+ // A foot comes down, then the weight goes over, then the other foot lets go.
+ const down=soft(age/.75),over=soft((age-.35)/1.65),up=soft((age-1.35)/.95)
+ const rest=(leg:number)=>(was.rest===leg?1-(now.rest===leg?0:down):0)+(now.rest===leg?(was.rest===leg?0:up):0)
+ const hips=[0,2].map(leg=>was.rest===now.rest?Number(now.rest===leg):mix(Number(was.rest===leg),Number(now.rest===leg),over))
+ const feet=[0,1,2,3].map(i=>{
+  if(i%2){
+   const k=(i-1)/2,a=was.fore[k],b=now.fore[k],s=soft((age-2.6-1.1*k)/.8),f=stand(i,mix(a,b,s))
+   f.at.y=abs(b-a)>.004?.045*sin(pi*s):0;f.flex=abs(b-a)>.004?.55*sin(pi*s):0;return f
+  }
+  const r=rest(i),s=r*(1-r)*4,f=stand(i,habit.restAhead*r,-habit.restIn*r)
+  // Going to rest, the foot is lifted, brought forward and set on its toe.
+  f.at.y=.030*s;f.flex=habit.restFlex*r+.16*s;f.yaw=(i?-1:1)*.05*r;return f
+ }) as [Foot,Foot,Foot,Foot]
+ const side=hips[0]-hips[1]                                   // 1 rests the left, the weight is on the right
+ const shift=habit.shiftSide*side+habit.shiftDrift*drift(t*.8,seed),ahead=.008*drift(t*.57,seed+3)
+ // Height of the neck, a new idea every few seconds.
+ const l=spell(t,habit.level,seed+21),want=(n:number)=>-.16-.34*chance(n,seed+5.5)*(1-.45*lively)
+ const level=mix(want(l.n-1),want(l.n),soft(l.age/2.7))
+ const g=spell(t,habit.glance,seed+31),turn=(n:number)=>chance(n,seed+2.2)>.42?(chance(n,seed+6.6)-.5)*(.5+.5*lively):.06*(chance(n,seed+7.7)-.5)
+ const glance=mix(turn(g.n-1),turn(g.n),soft(g.age/1.25))
+ const breath=sin(2*pi*t/(3.9-.7*lively)+.12*sin(.83*t)+seed)
+ // A deep breath in, held for a moment, and let go through the nose.
+ const s=spell(t,habit.sigh,seed+41),sigh=pulse(s.age-6,1.7,.35,1.9),let_=pulse(s.age-8.1,.25,.55,1.3)
+ // Lids: a blink every few seconds, sometimes twice.
+ const b=spell(t,habit.blink,seed+51),when=.4+1.5*chance(b.n,seed+1.9),shut=pulse(b.age-when,.075,.03,.15)
+ const twice=chance(b.n,seed+3.7)>.72?pulse(b.age-when-.36,.075,.02,.15):0
+ // One ear goes to something nobody else has heard. The other stays.
+ const ear=[0,1].map(k=>{
+  const q=spell(t,mix(habit.flick[1],habit.flick[0],lively)*(1+.31*k),seed+61+k),r=chance(q.n,seed+9.1+k)
+  const go=r>.34?pulse(q.age-.5*chance(q.n,seed+k),.17,.35+1.1*chance(q.n,seed+2.4+k),.42):0
+  return go*(.45+.75*chance(q.n,seed+1.3+k))
+ })
+ const f=spell(t,habit.twitch,seed+71),fly=chance(f.n,seed+4.4)>.5?pulse(f.age-1,.05,.12,.22)*sin(58*f.age):0
+ return {feet,hips,side,shift,ahead,level,glance,breath,sigh,let:let_,blink:max(shut,twice),ear,fly}
+}
+
+const q0=new T.Quaternion(),q1=new T.Quaternion(),m0=new T.Matrix4(),one=V(1,1,1),euler=new T.Euler()
+const rigid=(p:T.Vector3,q:T.Quaternion,about:T.Vector3)=>new T.Matrix4().compose(p.clone().sub(about.clone().applyQuaternion(q)),q,one)
+function between(a:T.Vector3,b:T.Vector3,c:T.Vector3,d:T.Vector3){
+ const q=new T.Quaternion().setFromUnitVectors(b.clone().sub(a).normalize(),d.clone().sub(c).normalize())
+ return rigid(c,q,a)
+}
+type Bend={pitch:number,yaw:number,roll:number,nod:number,twist:number,tilt:number,long:number}
+// Walk up the bones of the neck from the trunk to the poll.
+export function neckline(trunk:T.Matrix4,b:Bend){
+ const base=new T.Quaternion().setFromRotationMatrix(trunk),p=bones[0].clone().applyMatrix4(trunk),out:T.Matrix4[]=[],q=new T.Quaternion(),mid=new T.Quaternion(),d=V()
+ const at=(k:number,out:T.Quaternion)=>out.copy(base).multiply(q1.setFromEuler(euler.set(b.roll*turning[k],b.yaw*turning[k],b.pitch*lowering[k],'YZX')))
+ for(let k=0;k<=links;k++){
+  at(k,q);out.push(rigid(p,q,bones[k]))
+  if(k<links){mid.copy(q);at(k+1,q0);mid.slerp(q0.clone(),.5);p.add(d.subVectors(bones[k+1],bones[k]).multiplyScalar(1+b.long).applyQuaternion(mid))}
+ }
+ q.multiply(q1.setFromEuler(euler.set(b.tilt,b.twist,b.nod,'YZX')))
+ return {links:out,face:rigid(p,q,pollAt)}
+}
+const keep=(b:Bend):Bend=>({...b,pitch:clip(b.pitch,limits.neckDown,limits.neckUp),yaw:clip(b.yaw,-limits.neckYaw,limits.neckYaw),roll:clip(b.roll,-limits.neckRoll,limits.neckRoll),
+ nod:clip(b.nod,limits.headDown,limits.headUp),twist:clip(b.twist,-limits.headYaw,limits.headYaw),tilt:clip(b.tilt,-limits.headRoll,limits.headRoll)})
+// Bring the lips to a point. Always from the same start, so the same point
+// gives the same neck.
+function reaching(trunk:T.Matrix4,to:T.Vector3,start:Bend){
+ const local=to.clone().applyMatrix4(m0.copy(trunk).invert()),d=local.clone().sub(bones[0])
+ const away=atan2(-d.z,max(.12,d.x)),flat=hypot(d.x,d.z),low=ease((1.35-local.y)/1.1)
+ let b:Bend={...start,yaw:away*.80,twist:away*.24,roll:0,tilt:0,pitch:mix(-.35,-1.7,low),nod:mix(.10,.25,low),long:.02+.03*low}
+ const p=V(),at=(x:Bend)=>{p.copy(lips).applyMatrix4(neckline(trunk,x).face).sub(to);return p}
+ for(let i=0;i<9;i++){
+  b=keep(b);const e=at(b).clone(),h=.01
+  const J=(['pitch','nod','yaw'] as const).map(k=>at({...b,[k]:b[k]+h}).clone().sub(e).divideScalar(h))
+  // Damped least squares. The head keeps to its natural angle where it can.
+  const A=new T.Matrix3(),g=J.map(v=>v.dot(e)),damp=[.004,.012,.004]
+  A.set(J[0].dot(J[0])+damp[0],J[0].dot(J[1]),J[0].dot(J[2]),J[0].dot(J[1]),J[1].dot(J[1])+damp[1],J[1].dot(J[2]),J[0].dot(J[2]),J[1].dot(J[2]),J[2].dot(J[2])+damp[2])
+  const s=V(g[0],g[1],g[2]).applyMatrix3(A.invert());b.pitch-=clip(s.x,-.5,.5);b.nod-=clip(s.y,-.5,.5);b.yaw-=clip(s.z,-.5,.5)
+ }
+ void flat
+ return keep(b)
+}
+const lerpBend=(a:Bend,b:Bend,u:number):Bend=>({pitch:mix(a.pitch,b.pitch,u),yaw:mix(a.yaw,b.yaw,u),roll:mix(a.roll,b.roll,u),nod:mix(a.nod,b.nod,u),twist:mix(a.twist,b.twist,u),tilt:mix(a.tilt,b.tilt,u),long:mix(a.long,b.long,u)})
+
+// The joints of one moment, before any mesh is moved.
+export function carriage(t:number,who:Temper,w:Wish={}){
+ const i=idle(t,who,w),still=w.still??0,near=w.near??0,heed=w.heed??0,held=w.held??[0,0],stamp=w.stamp??[0,0],stretch=w.stretch??0
+ const heading=w.heading??0,place=w.place??V(),root=new T.Matrix4().makeRotationY(heading).setPosition(place),inverse=root.clone().invert()
+ const feet=w.feet??i.feet,walk=w.sway??[0,0,0,0,0,0],go=w.sway?1:0
+ const target=w.reach?.clone().applyMatrix4(inverse)
+ // The chest goes down with the head, by the angle of the shoulder.
+ const dip=target?near*ease((.95-target.y)/.95):0
+ const aside=w.lean??0
+ const shift=mix(i.shift,0,go)+.012*aside,ahead=mix(i.ahead,0,go)+.012*dip
+ // A held foot takes its share of the weight away, and the horse makes room.
+ const lift=held[1],heldSide=held[0]<2?1:-1,hind=held[0]%2===0
+ const swell=.0035*(i.breath+1.6*i.sigh)
+ const roll=.010*i.side*(1-go)+.010*aside+.012*heldSide*lift+walk[3]
+ const pitch=-.030*dip+.0016*i.breath+walk[4]-(hind?0:.012)*lift
+ const y=-.052*dip+swell*.5-.004*lift+walk[1]-.004*abs(i.side)*(1-go)
+ const turn=walk[5]
+ q0.setFromEuler(euler.set(roll,turn,pitch,'YZX'));const middle=V(0,1.22,0)
+ const trunk=rigid(middle.clone().add(V(ahead+walk[0],y,shift*.62+.020*heldSide*lift+walk[2])),q0,middle)
+ // The croup sinks on the side that rests and slides over the leg that carries.
+ const drop=i.side*habit.hipDrop*(1-go),pelvisAt=V(-.495,1.387,0)
+ const hips=trunk.clone().multiply(rigid(pelvisAt.clone().add(V(0,-.008*abs(drop)/.085,shift*.55)),q0.setFromEuler(euler.set(-drop-(hind?.05*heldSide*lift:0)+(go?walk[3]*1.6:0),.35*drop,-.014*dip,'YZX')),pelvisAt))
+ // --- the neck: what it would do, what it looks at, what it reaches for
+ const calm=w.level??0,doze=w.doze??0
+ let bend:Bend={pitch:mix(i.level,calm>0?.10:-.80,abs(calm))-.10*doze+.006*i.breath+.05*i.sigh-.16*i.let,yaw:i.glance*.62*(1-doze),roll:0,nod:0,twist:i.glance*.38*(1-doze),tilt:.05*drift(t*.7,who.seed+8),long:.01}
+ bend.nod=-.48*bend.pitch-.10+.03*drift(t*.9,who.seed+6)+.10*i.let
+ if(w.look&&heed>0){
+  const p=w.look.clone().applyMatrix4(inverse),d=p.clone().sub(V(1.05,1.75,0)),far=hypot(d.x,d.z)
+  // It has eyes on both sides. The nose comes most of the way, not all of it.
+  let yaw=atan2(-d.z,d.x);yaw=clip(yaw,-2.5,2.5)*.80
+  const rise=clip(atan2(d.y,far),-.7,.5),up=.12+.30*rise+.10*calm
+  const b:Bend={pitch:up-.10*abs(yaw),yaw:yaw*.66,roll:-.10*yaw,nod:-.10+.34*rise-.48*(up-.12),twist:yaw*.34,tilt:.13*yaw,long:.01}
+  bend=lerpBend(bend,keep(b),heed)
+ }
+ if(stretch>0){
+  // Neck long, poll over, nose out: nothing else in the world matters.
+  const b:Bend={pitch:-.62,yaw:-.34*(aside||1),roll:.24*(aside||1),nod:.46,twist:-.12*(aside||1),tilt:.36*(aside||1)+.03*sin(9*t),long:.045}
+  bend=lerpBend(bend,b,stretch)
+ }
+ if(target&&near>0)bend=lerpBend(bend,reaching(trunk,target,bend),near)
+ bend.pitch+=go*walk[4]*-2.2
+ bend=keep(bend)
+ const {links:neck,face}=neckline(trunk,bend)
+ // --- the legs
+ const limbs:T.Matrix4[][]=[],shoulders:T.Vector3[]=[],soles:T.Matrix4[]=[],points:T.Vector3[][]=[]
+ const apart=w.feet?inverse:undefined
+ for(let k=0;k<4;k++){
+  const fore=k%2===1,f=feet[k],at=apart?f.at.clone().applyMatrix4(apart):f.at.clone();let {flex}=f;const yaw=apart?f.yaw-heading:f.yaw
+  // Grazing, one forefoot goes ahead.
+  if(held[0]===k&&held[1]>0){const u=held[1];at.lerp(fore?V(.36,.46,at.z*.80):V(-.90,.44,at.z*.92),u);flex=mix(flex,fore?1.72:1.35,u)}
+  if(stamp[0]===k&&stamp[1]>0){at.y+=.10*stamp[1];at.x+=.05*stamp[1];flex+=.65*stamp[1]}
+  // The toe stays where it is and the heel comes up about it.
+  const sole=new T.Matrix4().makeRotationY(yaw).multiply(new T.Matrix4().makeRotationZ(-flex)).multiply(new T.Matrix4().makeTranslation(-bearingToe,0,0));sole.premultiply(new T.Matrix4().makeTranslation(at.x,at.y,at.z))
+  const bind=landmarks(k),foot=sole.clone().multiply(new T.Matrix4().makeTranslation(-bind[4].x,0,-bind[4].z))
+  const {points:p}=placeLeg(k,fore?trunk:hips,foot,flex*.55),[H,A,B,C]=bind
+  limbs.push([between(H,A,p[0],p[1]),between(A,B,p[1],p[2]),between(B,C,p[2],p[3]),foot]);shoulders.push(p[0]);soles.push(sole);points.push([...p,at])
+ }
+ // --- the face
+ const chew=w.chew??0,grind=.5+.5*sin(2*pi*1.35*t),lip=w.lip??0
+ const jaw=clip(.012+.016*max(0,drift(t*1.7,who.seed+12))+chew*(.030+.085*grind)+(w.open??0)*limits.jaw+.02*lip,0,limits.jaw)
+ const heads=[-1,1].map(s=>{
+  const k=s<0?0:1,sound=w.hark?.[k],pin=w.pin??0
+  // 0 opens to the front, 1 to the side, 2 behind.
+  let open=.24+.09*drift(t*.8,who.seed+k*3)+1.0*i.ear[k]*(1-heed*.7)+.55*doze
+  const facing=(p:T.Vector3)=>{const d=p.clone().applyMatrix4(inverse).applyMatrix4(m0.copy(face).invert()).sub(V(1.16,2.04,0)),a=atan2(d.z*s,d.x);return clip(a<-.6?.1:a/1.45,0,2)}
+  if(w.look)open=mix(open,.02+.75*facing(w.look),heed*(1-.55*i.ear[k]))
+  if(sound)open=mix(open,facing(sound),.9)
+  const back=.085+.20*open*open*.5+.30*doze
+  const wide=.02+.22*Math.sin(clip(open,0,2)*pi/2)+.24*doze
+  const o=mix(wide,.10,pin),v=mix(1.18*open,1.55,pin),p=mix(back,1.12,pin)
+  return new T.Euler(o*s,-s*clip(v,0,limits.ear),p)
+ })
+ const life={breath:clip(i.breath*(1+.4*(w.blow??0))+1.5*i.sigh,-1.4,2.4),jaw,flare:clip(.14+.12*i.breath+.55*i.let+(w.flare??0)*.9+.18*heed,0,1.3),blink:clip(max(i.blink*(1-.7*heed),.62*doze+.22*stretch),0,1),ears:heads}
+ return {root,trunk,hips,neck,face,limbs,shoulders,soles,points,life,bend,idle:i,chew:chew*grind,lip}
+}
+export type Carriage=ReturnType<typeof carriage>
+
+// --- The horse on the screen -------------------------------------------------
+export type Loose=ReturnType<typeof loose>
+export function loose(model:T.Object3D,{look,who,low=false,build=grown,shape=0}:{look:Horse,who:Temper,low?:boolean,build?:Build,shape?:number}){
+ const root=new T.Group(),rig=clone(model),horse=rig.getObjectByName('Thalia') as T.SkinnedMesh
+ root.add(rig);root.matrixAutoUpdate=false
+ const {material,state,film}=hide(look,low)
+ // Seven more joints for the neck, on the same skeleton.
+ const old=horse.skeleton,extra=names.map(name=>{const b=new T.Bone();b.name=name;b.matrixAutoUpdate=false;return b}),parent=old.bones[0].parent!
+ for(const b of extra)parent.add(b)
+ const first=old.bones.length,skeleton=new T.Skeleton([...old.bones,...extra],[...old.boneInverses,...extra.map(()=>new T.Matrix4())])
+ const from=['NeckRoot','Neck'].map(n=>old.bones.findIndex(b=>b.name===n))
+ horse.geometry=limber(horse.geometry,from,first,horse.scale)
+ horse.material=material;horse.castShadow=horse.receiveShadow=true;horse.frustumCulled=false;horse.bind(skeleton,horse.bindMatrix)
+ const flesh=articulate(skeleton,fit),head=group(root),body=group(root),feet=[0,1,2,3].map(()=>group(root))
+ for(const g of [head,body,...feet])g.matrixAutoUpdate=false
+ const sight=eyes(head,skeleton,fit,low)
+ const {mane,set:setMane}=crest(root,horse,look,false,false)
+ mane.traverse(o=>{if(o instanceof T.SkinnedMesh){o.geometry=limber(o.geometry,from,first,one);o.bind(skeleton,o.bindMatrix)}})
+ const tail=plume(body,low,shape,look),rear=[V(),V(),V(),V()],inverse=new T.Matrix4(),dock=V(),gaze=sight.map(()=>new T.Quaternion())
+ const nostrils=['LNostril','RNostril'].map(n=>skeleton.getBoneByName(n)!)
+ void build
+ function pose(t:number,w:Wish={}){
+  const c=carriage(t,who,w)
+  root.matrix.copy(c.root);root.matrixWorldNeedsUpdate=true
+  for(const [g,m] of [[head,c.face],[body,c.trunk],...feet.map((f,k)=>[f,c.soles[k]])] as [T.Group,T.Matrix4][]){g.matrix.copy(m);g.matrixWorldNeedsUpdate=true}
+  flesh(c.trunk,c.hips,c.neck[links],c.face,c.limbs,c.shoulders,c.life)
+  extra.forEach((b,k)=>{b.matrix.copy(c.neck[k]);b.matrixWorldNeedsUpdate=true})
+  // The upper lip goes long and trembles.
+  if(c.lip>0)nostrils.forEach((b,k)=>{b.matrix.multiply(m0.makeTranslation(.010*c.lip+.0022*c.lip*sin(31*t+k),-.016*c.lip+.0030*c.lip*sin(37*t+2*k),0))})
+  state.set(c.life.breath,0,0)
+  inverse.copy(c.trunk).invert()
+  for(const k of [0,2]){for(let j=0;j<3;j++)rear[j].copy(c.points[k][j+1]).applyMatrix4(inverse);rear[3].copy(c.points[k][4]).applyMatrix4(inverse);tail.leg(k/2,rear)}
+  // The pupil stays level with the ground however the head is held.
+  const level=atan2(c.face.elements[1],c.face.elements[0])
+  sight.forEach((e,k)=>{e.ball.quaternion.copy(e.rest).multiply(gaze[k].setFromEuler(euler.set(.10*drift(t*.6,who.seed+2),.16*drift(t*.45,who.seed+1),clip(level,-1.1,.5)*(k?1:-1)*.85)));e.follow()})
+  setMane(t,0,0,9)
+  const d=V(-.917,1.506,0),moved=d.clone().applyMatrix4(c.hips).applyMatrix4(inverse).sub(d);dock.copy(moved)
+  tail.set(t,0,0,0,0,0,0,Infinity,1,0,dock)
+  return c
+ }
+ return {root,horse,head,body,feet,skeleton,mane,tail:tail.mesh,material,state,film,pose,who,look}
+}

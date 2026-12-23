@@ -1,0 +1,40 @@
+// The barn of the first page, lent to the yard: its light, its walls and its
+// camera, with a horse at liberty in place of the pair.
+import * as T from 'three'
+import {stableSet} from '../../stable-set'
+import {thrifty,economy} from '../../lite'
+import {withDetail} from '../../mesh'
+import {subject} from '../../broadcast'
+import {loose,type Build,type Loose,type Temper,type Wish} from '../loose'
+import type {Horse} from '../../../content/wardrobe'
+
+export type Models={full:T.Object3D,light?:T.Object3D}
+export type Lens={from:T.Vector3,to:T.Vector3,fov:number,open:number}
+export type Stage=Awaited<ReturnType<typeof stage>>
+export async function stage(r:T.WebGLRenderer,models:Models,still:Float32Array,quality:{low:boolean,rich:boolean,software:boolean}){
+ const {low}=quality,barn=await stableSet(r,models,still,quality),{world,camera}=barn,horses:Loose[]=[]
+ const target=new T.Vector3()
+ return {
+  world,camera,low,horses,sun:barn.sun,heading:-barn.heading,
+  // A second horse shares the maps of the first and nothing else.
+  add(look:Horse,who:Temper,build?:Build,shape=0){
+   const h=withDetail(low,()=>loose(low&&models.light?models.light:models.full,{look,who,low,build,shape}))
+   thrifty(h.root);subject(h.root);world.add(h.root);horses.push(h);return h
+  },
+  // Four feet and a belly take the light of the windows off the floor.
+  ground(h:Loose,c:ReturnType<Loose['pose']>){
+   const e=c.root.elements;barn.stood.underAt.value.set(e[12],e[14],e[0],e[2])
+   c.soles.forEach((m,k)=>barn.stood.feetAt.value[k].set(m.elements[12],m.elements[14],Math.exp(-Math.max(0,m.elements[13])*22)))
+   void h
+  },
+  draw(lens:Lens,width:number,height:number,cut=false){
+   camera.position.copy(lens.from);camera.fov=lens.fov;camera.aspect=width/height;camera.clearViewOffset();camera.lookAt(target.copy(lens.to))
+   camera.updateProjectionMatrix();camera.updateMatrixWorld()
+   const was=economy(low)
+   try{barn.picture(world,camera,{focus:lens.from.distanceTo(lens.to),aperture:lens.open,pair:horses[0]?.root,...(cut?{cut:true}:{})})}
+   finally{economy(was)}
+  },
+  dispose(){for(const h of horses.splice(0))world.remove(h.root);barn.dispose()}
+ }
+}
+export type {Wish}
