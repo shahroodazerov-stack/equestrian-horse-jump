@@ -127,7 +127,7 @@ export const stallions:readonly Stallion[]=[
  {key:'lisf',name:'Lisfannon Lad',book:'liffey',by:'lark',dam:'Bog Cotton',out:['quill','helle','gale'],age:18,
   genes:'Ee Aa nn dd Gn nn nn nf nn nn',shades:'4850455050',size:166,frame:3,stride:44,can:[78,84,74,72,72,88],nature:[62,82,60,76,64],gives:{courage:7,stamina:4},fee:1800,fertile:.86,
   known:'Fifth leg. When you are wrong they find one more, and forgive you for it.',fault:'Plain in the canter, and small. The judges will not turn their heads.'},
- {key:'laver',name:'Laverock',book:'liffey',by:'lark',dam:'Half a Crown',out:['trom','gale','liff'],age:10,
+ {key:'lime',name:'Limestone Wall',book:'liffey',by:'lark',dam:'Half a Crown',out:['trom','gale','liff'],age:10,
   genes:'ee AA nn dd nn nW nn nf nn nn',shades:'5450505060',size:165,frame:5,stride:28,can:[70,80,78,74,74,80],nature:[50,78,64,70,72],gives:{quick:5,size:-2},fee:900,fertile:1,
   known:'Quick feet, quick mind, cheap to use. Good ponies grow up to be like this.',fault:'Few of them grow past sixteen hands, and few jump past 1.45 m.'},
  {key:'skerry',name:'Sundskerry',book:'belt',by:'silb',dam:'Vestervig',out:['wolk','trom','klab'],age:11,
