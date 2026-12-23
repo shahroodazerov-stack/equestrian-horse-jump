@@ -2,7 +2,7 @@
 // control in the direction pressed takes the focus, as on a console.
 import {ui} from './ui'
 const usable='button:not(:disabled),summary,input:not([hidden]),select,a[href],[tabindex="0"]'
-const all=()=>Array.from(ui.querySelectorAll<HTMLElement>(usable)).filter(e=>e.offsetWidth&&e.offsetHeight&&!e.closest('[inert]'))
+const all=()=>Array.from(ui.querySelectorAll<HTMLElement>(usable)).filter(e=>e.offsetWidth&&e.offsetHeight&&!e.closest('[inert]')&&!e.matches('details:not([open])>:not(summary),details:not([open])>:not(summary) *'))
 const current=()=>{const e=document.activeElement as HTMLElement;return ui.contains(e)?e:undefined}
 // A slider counts as the whole line it stands on.
 const box=(e:HTMLElement)=>(e.closest('.opt')??e).getBoundingClientRect()

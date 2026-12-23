@@ -218,7 +218,7 @@ let tiredFrom=0
 const career=careerPages({
  disk:()=>disk,store:persist,page,home:goHome,toast,time,colours,head:i=>`<img alt="" src="./stable/head-${i}.webp">`,coat:i=>mounts[i][1],aids:assists,help:()=>cfg.help,preview:previewArena,
  setHelp(n){cfg.help=n;settings()},
- prime(c,h){round=undefined;grandPrix=undefined;rehearsal=false;wide=false;planned=undefined;withGhost=false;course=c;horse=h;briefFrom='career'},
+ prime(c,h){lessonAt=-1;round=undefined;grandPrix=undefined;rehearsal=false;wide=false;planned=undefined;withGhost=false;course=c;horse=h;briefFrom='career'},
  ride(c,fatigue,from){tiredFrom=fatigue;rideStart=from;begin()}
 })
 let calibrating=0
