@@ -13,6 +13,7 @@ import {checkedState,type Career} from './career'
 import {Result,Session,create,disciplines,programs} from './competition'
 import {nations as flags} from './flags'
 import {eventKey,reduceSheet} from './judging'
+import {checkedConditions} from './light/conditions'
 import {RideEvent,Step,hash} from './sim'
 import {supported} from './riding-core'
 export type Ride={id:string,c:Course,horse:number,help:number,fatigue:number,start:number,version:number,hash:number,steps:Step[],events:RideEvent[],marks:Mark[],time:number,result:Result,ticks:number,follow:boolean,wide?:boolean,choreography?:number,mount?:Mount,ground?:Ground}
@@ -76,6 +77,8 @@ function validateRide(r:Ride){
   assert(int(mount,0,5)&&mount%3===r.horse&&(!r.c.circuit||r.c.circuit.mount===mount)&&int(rider,0,2)&&text(name,40)&&text(horse,40)&&!!nations[team],'Incompatible career entry')
   c={...c,entry:{mount,rider,name,team,horse}}
  }
+ const weather=checkedConditions(r.c.conditions)
+ if(weather)c={...c,conditions:weather}
  // Restore authoritative dimensions, title, spawn and centreline from local content.
  assert(text(r.id,50)&&int(r.horse,0,2)&&int(r.help,0,mostHelp(r.version))&&int(r.start,0,4)&&finite(r.fatigue,0,1)&&
   int(r.ticks,1,500000)&&typeof r.follow==='boolean'&&(r.wide===undefined||typeof r.wide==='boolean')&&validResult(r.result),'Invalid ride')

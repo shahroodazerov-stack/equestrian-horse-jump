@@ -1,0 +1,77 @@
+// Over the door. The horse has seen you, and from then on it has an opinion.
+// The ears are there first, then the eyes, and the head comes when it is worth
+// the trouble. An open hand is worth it. A hand with nothing in it is not
+// worth it for long, and a hasty one goes to the face of nobody.
+import * as T from 'three'
+import {V,clip,mix} from '../../mesh'
+import {ease,lips,type Loose,type Temper,type Wish} from '../loose'
+import type {Manner} from '../hands'
+import {greeting,type Box} from './door'
+import {settle} from './settle'
+
+const feel={
+ arrive:3.4,                  // seconds until it has looked at you and is free to look elsewhere
+ near:.60,                    // a hand so close to the nose is meant for it, in metres
+ touch:.085,                  // and so close it has arrived
+ late:[.30,.13],              // seconds before a slow and a quick horse turn to something
+ patience:[10,5],             // seconds of nothing until it looks elsewhere
+ hasty:[1.5,4.2],             // pictures a second that a shy and an easy horse stand from a hand
+ smell:[1.7,3.4]              // seconds it smells an empty hand, the greedy one longer
+}
+// The hand on its way over the picture, and what it is pointing at.
+export type Offer={ray:T.Ray,on:boolean,speed:number,thing?:{at:T.Vector3,kind:string}}
+export type Meeting=ReturnType<typeof meeting>
+export function meeting(b:Box,l:Loose,m:Manner,who:Temper,began=0){
+ const calm=settle(6.5,13),willing={comes:1,looks:.82,waits:.45,turns:0}[m.door],lively=who.lively
+ const s={t:began,mind:1,idle:0,near:0,close:0,smelled:0,had:0,shy:0,stroke:0,calm:0,off:9,contact:false,blew:0}
+ const past:{t:number,p:T.Vector3}[]=[],hand=V(),nose=V(),target=V(),look=V(),ears=V(),spare=V();let pose:ReturnType<Loose['pose']>|undefined
+ const late=mix(feel.late[0],feel.late[1],lively),patience=mix(feel.patience[0],feel.patience[1],lively)
+ // Where it looks when nobody gives it a reason to look at them.
+ const about=[b.at(-3.4,1.3,2.2),b.at(3.6,1.2,2.6),b.at(.5,.2,1.7),b.at(-1.6,1.7,5),b.at(2.2,1.6,5.5)]
+ const back=(sec:number)=>{for(let i=past.length-1;i>=0;i--)if(past[i].t<=s.t-sec)return past[i].p;return past[0].p}
+ function step(dt:number,you:T.Vector3,o:Offer){
+  s.t+=dt
+  const hi=greeting(b,m,you,s.t),free=ease((s.t-feel.arrive+.9)/1.2)
+  if(pose)nose.copy(lips).applyMatrix4(pose.face).applyMatrix4(pose.root);else nose.copy(b.at(.3,1.4,.8))
+  // The hand is as deep in the picture as the nose, never through the door.
+  const deep=clip(spare.subVectors(nose,o.ray.origin).dot(o.ray.direction)-.03,.7,3.4);hand.copy(o.ray.origin).addScaledVector(o.ray.direction,deep)
+  s.off=o.on?hand.distanceTo(nose):9
+  const moving=o.on&&o.speed>.03
+  s.idle=moving||o.thing?0:s.idle+dt;s.mind=clip(s.mind+(moving?dt*1.5:o.thing?dt*.8:s.idle>patience*.55?-dt/(patience*.6):0))
+  // A quick hand in front of the face of a horse that does not know you.
+  if(s.off<.75&&o.speed>mix(feel.hasty[0],feel.hasty[1],m.ease*(.35+.65*willing)))s.shy=1
+  s.shy=Math.max(0,s.shy-dt/mix(2.8,1.1,m.ease));s.had=Math.max(0,s.had-dt)
+  // How long the hand has been there and asks.
+  const asks=o.on&&!o.thing&&s.off<feel.near+.45*s.near&&s.shy<.2&&s.had===0&&free>.6;s.close=asks?s.close+dt:Math.max(0,s.close-dt*2)
+  const waits={comes:.05,looks:.7,waits:1.9,turns:99}[m.door],goes=asks&&s.close>waits
+  s.near=clip(s.near+(goes?dt*mix(1.0,2.2,lively)*(.5+.5*willing):-dt*2.2),0,mix(.86,1,ease(willing*1.2)))
+  s.contact=goes&&s.near>.75&&s.off<feel.touch+.05
+  if(s.contact){
+   // Rubbed gently it stays. An empty hand that only hangs there is boring.
+   const rubs=o.speed>.05&&o.speed<1.6;s.stroke=clip(s.stroke+(rubs?dt/1.6:-dt/2.5));if(!rubs)s.smelled+=dt
+   if(s.smelled>mix(feel.smell[0],feel.smell[1],m.greed)&&s.stroke<.2){s.had=mix(5.5,3,m.greed);s.smelled=0;s.mind=.18;s.blew=1}
+  }else{s.stroke=Math.max(0,s.stroke-dt/1.2);s.smelled=Math.max(0,s.smelled-dt*.4)}
+  s.blew=Math.max(0,s.blew-dt/1.5);s.calm=clip(s.calm+(s.stroke>.5?dt/4:-dt/6))
+  // What is worth looking at: the thing you point at, your hand while it moves, you.
+  const elsewhere=about[Math.floor(s.t/mix(6.5,4.2,lively)+who.seed)%about.length]
+  if(o.thing)target.copy(o.thing.at);else if(o.on&&(s.idle<1.3||s.off<.7))target.copy(hand);else target.copy(you)
+  past.push({t:s.t,p:target.clone()});while(past.length>2&&past[1].t<s.t-1)past.shift()
+  ears.copy(back(late*.35));look.copy(back(late));const away=1-ease((s.mind-.12)/.3);if(away>0)look.lerp(elsewhere,away)
+  // A greedy horse knows what the bucket means.
+  const hope=o.thing?.kind==='feed'?m.greed:o.thing?.kind==='lead'?.35+.4*lively:0
+  const attends=m.door==='turns'?.16+.34*ease((s.close-1)/2)*(1-ease((s.close-5)/1.5)):mix(.50,.80,willing)*mix(1,.62,away)
+  const w:Wish={...hi,look:u(hi.look,look,free),heed:mix(hi.heed??0,clip(attends+.15*hope),free),eye:s.off<1.4&&o.on?hand.clone():back(late*.2).clone(),watch:free*(1-.85*away)*(m.door==='turns'?.4:1),
+   level:(hi.level??0)+free*(.40*s.shy+.18*hope-.42*s.calm-.10*away),flare:Math.max(hi.flare??0,.75*(s.contact?1:0)*(1-s.stroke),.55*s.shy,s.blew,.45*hope),blow:Math.max(s.contact?.8:0,s.blew,.5*s.shy),
+   doze:.42*s.calm+.10*away*(1-lively),lip:s.contact?mix(.32,.55,m.greed)*(1-.5*s.stroke)+.35*s.calm:.15*hope,pin:m.door==='turns'?.35*ease((.8-s.off)/.4):m.door==='waits'?.22*s.shy:0
+  }
+  // One ear stays with you, the other with whatever it is.
+  w.hark=away>.6?[undefined,undefined]:[ears.clone(),lively>.4||s.near>.2?ears.clone():you]
+  const rest=hi.reach!,n0=(hi.near??0)*(1-s.shy)*(1-.3*away)
+  // Towards the bucket it stretches a little, as if that would help.
+  if(hope>.4&&s.near<.05){rest.lerp(o.thing!.at,.16*hope)}
+  w.reach=rest.clone().lerp(spare.copy(hand).add(V(0,.02,0)),ease(s.near*1.15));w.near=Math.max(n0*(1-ease(s.near*1.4)),0)+ease(s.near)*(willing>.9?1:mix(.72,.96,willing))
+  pose=l.pose(s.t,calm(dt,w));return pose
+ }
+ const u=(a:T.Vector3|undefined,c:T.Vector3,k:number)=>(a??c).clone().lerp(c,k)
+ return {step,get state(){return s},hand,nose,get pose(){return pose}}
+}

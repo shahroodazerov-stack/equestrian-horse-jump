@@ -13,7 +13,7 @@ export type Models={full:T.Object3D,light?:T.Object3D}
 export type Lens={from:T.Vector3,to:T.Vector3,fov:number,open:number,bright?:number}
 export type Stage=Awaited<ReturnType<typeof stage>>
 export async function stage(r:T.WebGLRenderer,models:Models,still:Float32Array,quality:{low:boolean,rich:boolean,software:boolean}){
- const {low}=quality,barn=await stableSet(r,models,still,quality),{world,camera}=barn,horses:Loose[]=[]
+ const {low}=quality,barn=await stableSet(r,models,still,quality),{world,camera}=barn,horses:Loose[]=[],gone:Loose[]=[]
  const target=new T.Vector3()
  return {
   world,camera,low,horses,light:models.light,sun:barn.sun,way:barn.way,out:barn.out,heading:-barn.heading,
@@ -22,6 +22,11 @@ export async function stage(r:T.WebGLRenderer,models:Models,still:Float32Array,q
    const h=withDetail(low,()=>loose(low&&models.light?models.light:models.full,{look,who,low,build,shape}))
    thrifty(h.root);subject(h.root);world.add(h.root);horses.push(h);return h
   },
+  // Off it goes. What it wore is let go only after the next picture, so that no
+  // shader is thrown away that the next horse is about to use.
+  remove(h:Loose){world.remove(h.root);const i=horses.indexOf(h);if(i>=0)horses.splice(i,1);gone.push(h)},
+  // Compile everything before it is shown.
+  ready:()=>barn.ready(),
   // Four feet and a belly take the light of the windows off the floor.
   ground(h:Loose,c:ReturnType<Loose['pose']>){
    // A foal is smaller, and so is the shade it makes.
@@ -34,8 +39,9 @@ export async function stage(r:T.WebGLRenderer,models:Models,still:Float32Array,q
    const was=economy(low)
    try{barn.picture(world,camera,{focus:lens.from.distanceTo(lens.to),aperture:lens.open,exposure:lens.bright??1,pair:horses[0]?.root,...(cut?{cut:true}:{})})}
    finally{economy(was)}
+   for(const h of gone.splice(0))h.dispose()
   },
-  dispose(){for(const h of horses.splice(0))world.remove(h.root);barn.dispose()}
+  dispose(){for(const h of [...horses.splice(0),...gone.splice(0)]){world.remove(h.root);h.dispose()}barn.dispose()}
  }
 }
 export type {Wish}

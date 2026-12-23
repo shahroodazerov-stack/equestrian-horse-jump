@@ -149,6 +149,9 @@ export async function lead(set:Stage,l:Loose,m:Manner,{field=0,say=()=>{}}:{fiel
   step(dt:number,h:Hand){ticks(dt,h,tick);hold();if(pose)set.ground(l,pose)},
   draw(width:number,height:number,cut=false){set.draw(lens,width,height,cut)},
   get lens(){return lens},
+  get begun(){return s.way>.5},
+  // It is out there, and the rope is in your hand.
+  get free(){return s.phase==='free'||s.phase==='gone'},
   deed():Led{const met=frights.filter(f=>f.met);return {did:'lead',slack:s.way?s.loose/s.way:1,let:met.length?met.filter(f=>f.pulled<feel.pulled).length/met.length:1,frights:met.map(f=>f.id),field,seconds:Math.round(s.time)}},
   dispose(){for(const f of frights)if(f.thing){set.world.remove(f.thing.root);f.thing.dispose()}b.dispose();g.dispose();rope.dispose();air.dispose();set.world.remove(hand,snap,arm.mesh);arm.mesh.geometry.dispose()}
  }

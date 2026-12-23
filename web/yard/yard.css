@@ -1,0 +1,82 @@
+/* The yard. Everything is written straight onto the dark of the barn. */
+body.in-yard{background:#0c0906}
+body.in-yard #behind{visibility:hidden}
+body.in-yard canvas#arena{transition:opacity .26s}
+.yard{position:absolute;inset:0;pointer-events:none;color:var(--white);text-shadow:0 1px 2px #000c,0 0 1.2em #000a}
+.yard header{position:absolute;left:var(--edge);top:5.4vh;max-width:min(24rem,58vw)}
+.yard h2{font-size:clamp(1.7rem,2.9vw,3.6rem)}
+.yard header p{margin-top:.55em;color:var(--white)}
+.yard header small{display:block;margin-top:.45em;color:var(--soft)}
+.yard footer{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:flex-end;justify-content:space-between;gap:1rem 2rem;padding:0 var(--edge) 3.6vh;flex-wrap:wrap-reverse}
+/* A little night at the lower edge, where the words are. */
+.yard:before{content:'';position:absolute;inset:auto 0 0;height:26vh;background:linear-gradient(0deg,#080604c4,transparent)}
+.yard .zones button{padding-block:.6em .7em;color:var(--soft)}
+.yard .zones button[aria-pressed=true]{color:var(--white)}
+.yard .zones button:is(:hover,:focus-visible){background-color:var(--white);color:var(--ink);text-shadow:none;outline:0}
+.yard .ways{display:flex;align-items:center;gap:.4rem;margin-left:auto;margin-right:-.7em}
+.yard :is(.plain,.crumb){min-height:2.6em;color:var(--white)}
+.yard :is(.plain,.crumb):is(:hover,:focus-visible){color:var(--ink);text-shadow:none}
+/* A thing beside the box. The button lies over it and has no body of its own. */
+.yard .hung{position:absolute;display:block;min-width:2.8rem;min-height:2.8rem}
+.yard .hung:focus-visible{outline:2px solid var(--white);outline-offset:.35rem}
+.yard .hung b,.yard .hung small{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;text-align:center}
+.yard .hung b{top:calc(100% + .1rem);font-weight:600;color:var(--soft);transition:color .15s}
+.yard .hung small{top:calc(100% + 1.65rem);white-space:normal;width:15rem;line-height:1.35;color:var(--white);opacity:0;transition:opacity .15s}
+.yard .hung:is(:hover,:focus-visible){z-index:2}
+.yard .hung:is(:hover,:focus-visible,:active) b{color:var(--white)}
+.yard .hung:is(:hover,:focus-visible,:active) small{opacity:1}
+.yard .hung.flip small{left:auto;right:0;transform:none;text-align:right}
+.yard .hung.flop small{left:0;transform:none;text-align:left}
+.yard .hung:disabled{opacity:.45;cursor:default}
+.yard .board b{top:auto;bottom:calc(100% + .35rem)}
+.yard .hung.off{position:static;display:inline-block;visibility:hidden}
+/* Where they are when there is no picture to lie on. */
+.yard .hung[data-hung=groom]{left:58%;top:58%}
+.yard .hung[data-hung=feed]{left:76%;top:62%}
+.yard .hung[data-hung=lead]{left:60%;top:24%}
+.yard .hung[data-hung=slate]{left:78%;top:26%}
+/* While the hands are busy. */
+.yard .said{position:absolute;left:var(--edge);right:var(--edge);bottom:calc(3.6vh + 4.4rem);max-width:none;text-align:center;color:var(--white);font-size:1.12rem;opacity:0;transition:opacity .35s}
+.yard .said.on{opacity:1}
+/* What came of it. */
+.yard .lines{position:absolute;left:var(--edge);bottom:calc(3.6vh + .4rem);max-width:min(34rem,calc(100vw - 2*var(--edge)));display:grid;gap:.42em}
+.yard .lines p{color:var(--white);font-size:1.12rem;line-height:1.4;opacity:0;animation:line .7s calc(var(--n)*.75s) forwards}
+.yard .lines .found{font-weight:620}
+.yard .lines .stands{margin-top:.5em}
+.yard .lines span{white-space:nowrap;color:var(--soft);margin-left:.4em}
+.yard.after:before{height:48vh}
+@keyframes line{from{opacity:0;transform:translateY(.35em)}to{opacity:1;transform:none}}
+/* The slate says it itself. Whoever needs larger or stronger letters, or has no
+   picture, gets them as text. */
+.yard .written{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+body.hc .yard .written{width:min(34rem,calc(100% - 2*var(--edge)));height:auto;max-height:84vh;overflow:auto;clip-path:none;left:var(--edge);top:4vh;padding:1.2em 1.4em;background:#000;pointer-events:auto}
+.written dl{margin:.8em 0}
+.written dl div{display:flex;gap:1em;padding:.22em 0}
+.written dt{width:6em;color:var(--soft)}
+.written dd{margin:0}
+body.hc .yard{text-shadow:0 0 .2em #000,0 0 .5em #000,0 0 1em #000}
+@media(max-width:700px) and (max-aspect-ratio:5/4),(max-aspect-ratio:19/20){
+ .yard header{top:3.4vh}
+ .yard .zones{flex-wrap:nowrap;overflow-x:auto;max-width:calc(100vw - 2*var(--edge) + var(--in));scrollbar-width:none;pointer-events:auto;touch-action:pan-x}
+ .yard .zones button{flex:none}
+ .yard footer{flex-direction:column;align-items:stretch;flex-wrap:nowrap}
+ .yard .lines{bottom:calc(3.6vh + 3.6rem)}
+ .yard .hung small{width:9.5rem;font-size:.82em}
+ .yard .hung[data-hung=lead]:not([style]){left:8%;top:52%}
+ .yard .hung[data-hung=lead]:not([style]) small{left:0;transform:none;text-align:left}
+ .yard .hung[data-hung=groom]:not([style]){left:38%;top:52%}
+ .yard .hung[data-hung=feed]:not([style]){left:68%;top:52%}
+ .yard .hung[data-hung=slate]:not([style]){left:68%;top:24%}
+}
+/* A phone held sideways: one row for the boxes, and the names on the things. */
+@media(max-height:480px) and (min-aspect-ratio:19/20){
+ .yard .said{bottom:calc(3.6vh + 3.4rem)}
+ .yard .hung small{width:12rem}
+ .yard footer{flex-wrap:nowrap}
+ .yard .zones{flex:0 1 auto;min-width:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;pointer-events:auto;touch-action:pan-x}
+ .yard .zones button{flex:none}
+ .yard .zones button,.yard .ways,.yard .hung b{font-size:.84rem}
+ .yard .ways{flex:none}
+ .yard .hung:not(.board) b{top:auto;bottom:0}
+}
+@media(prefers-reduced-motion:reduce){.yard .lines p{animation:none;opacity:1}}
