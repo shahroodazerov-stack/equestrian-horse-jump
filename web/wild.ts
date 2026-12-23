@@ -102,13 +102,25 @@ function woods(r:Relief,keep:readonly Spot[],gardens:readonly {kind:Species,x:nu
  return plan
 }
 
+// Why a plant stands where it stands: how likely it is at a place, from 0 to 1.
+// `wood` is the cover of crowns, `d` metres to the ride, `wet` metres above the river, `slope` the fall of the land.
+const stand:Record<string,(x:number,v:number,wood:number,d:number,wet:number,slope:number)=>number>={
+ // Bracken takes whole banks at the edge of a wood and leaves the closed shade and the mown ride alone.
+ bracken:(x,v,wood,d,wet,slope)=>smooth(.55,.66,noise(x*.031+40,v*.031)*.7+noise(x*.11,v*.11+8)*.3+.16*Math.min(1,slope*4)+.10*smooth(.05,.3,wood)-.10*smooth(.5,.85,wood))*smooth(5.5,9,d)*smooth(.6,1.6,wet),
+ // Dock follows wheels and hooves, nettles the rich soil under the first trees and along walls.
+ dock:(x,v,wood,d)=>smooth(.60,.74,noise(x*.09+3,v*.09+51)*.6+noise(x*.33,v*.33)*.4)*smooth(3.2,4.6,d)*smooth(20,9,d)*(1-smooth(.3,.6,wood)),
+ nettle:(x,v,wood,d)=>smooth(.60,.72,noise(x*.07+77,v*.07)*.65+noise(x*.27,v*.27+5)*.35)*smooth(.08,.25,wood)*smooth(5,8,d),
+ thistle:(x,v,wood,d)=>smooth(.62,.78,noise(x*.055+13,v*.055+29)*.6+noise(x*.3+9,v*.3)*.4)*smooth(4.4,7,d)*(1-smooth(.1,.35,wood)),
+ rush:(x,v,wood,d,wet)=>smooth(2.6,.7,wet)*smooth(-.05,.12,wet)*smooth(.36,.55,noise(x*.13+21,v*.13))*smooth(4,6,d)*(1-.7*smooth(.4,.8,wood))
+}
 // Plants around the rider in three levels of detail.
 function ground(sc:T.Scene,r:Relief,wood:(x:number,v:number)=>number,fields:readonly Field[],low:boolean){
  const {b,c}=r,kinds:string[]=[...new Set(b.herbs.map(h=>h[0])),...(fields.length?['lavender']:[])],rows=kinds.length-1,width=9,range=low?3:5,grid=2*range+1,amount=low?52:c.land==='shore'?78:116,capacity=grid*grid*amount
  const live=undergrowth(sc,kinds,capacity);if(!live)return
  const roots=new Float32Array(16*capacity),tints=new Float32Array(3*capacity),kind=new Uint8Array(capacity),cells=Array.from({length:grid*grid},()=>({x:Infinity,v:Infinity})),wrap=(n:number)=>(n%grid+grid)%grid
  const matrix=new T.Matrix4(),size=new T.Vector3(),lean=new T.Matrix4(),seen=new T.Vector3(Infinity,0,0);let hx=0,hv=0,oa=Infinity,ob=Infinity,stale=true
- const {r:river,f,l}=riverOf(c)!,reeds=kinds.indexOf('tall')
+ const {r:river,f,l}=riverOf(c)!,reeds=kinds.indexOf(kinds.includes('rush')?'rush':'tall'),planned=b.herbs.some(h=>stand[h[0]]),
+  high=(x:number,v:number)=>r.height(x,v)-r.level[Math.min(r.h.length-1,Math.max(0,Math.round((-v-r.z0)/step)*r.nx+Math.round((x-r.x0)/step)))]
  function fill(a:number,e:number){
   const index=wrap(a)*grid+wrap(e),cell=cells[index];if(cell.x===a&&cell.v===e)return
   cell.x=a;cell.v=e
@@ -117,20 +129,22 @@ function ground(sc:T.Scene,r:Relief,wood:(x:number,v:number)=>number,fields:read
    if(i%5===0){
     // One kind leads in every drift, others mix in.
     x=(a+q())*width;v=(e+q())*width
-    const shade=wood(x,v),w=b.herbs.map(([,share,,at],k)=>share*Math.max(.04,1-1.5*Math.abs(at-shade))*(.12+2.2*smooth(.36,.74,noise(x*.075+k*31.7,v*.075+k*7.1))));let p=q()*w.reduce((m,n)=>m+n,0);main=0
-    while(main<w.length-1&&(p-=w[main])>0)main++
+    const shade=wood(x,v),near_=planned?c.g.reduce((m,g)=>g.k?Math.min(m,Math.hypot(x-g.p[0],v-g.p[1])):m,99):99,off=planned?r.near(x,v)*smooth(9,17,near_):0,wet=planned?high(x,v):0,fall=planned?Math.hypot(r.height(x+2,v)-r.height(x-2,v),r.height(x,v+2)-r.height(x,v-2))/4:0
+    const w=b.herbs.map(([kind,share,,at],k)=>stand[kind]?share*1.25*stand[kind](x,v,shade,off,l.strand?9:wet,fall):share*Math.max(.04,1-1.5*Math.abs(at-shade))*(.12+2.2*smooth(.36,.74,noise(x*.075+k*31.7,v*.075+k*7.1))));let p=q()*Math.max(w.reduce((m,n)=>m+n,0),planned?.22:0);main=0
+    while(main<w.length&&(p-=w[main])>0)main++
+    if(main===w.length)main=planned?-1:main-1
    }
    const t=index*amount+i;let u=x+3*(q()-.5),o=v+3*(q()-.5);const row=fields.length?onRow(fields,u,o):undefined;if(row)[u,o]=row
-   const y=r.height(u,o),d=r.near(u,o);let k=q()<.82?main:Math.floor(q()*b.herbs.length)
-   const wild=.6+.4*noise(u*.11+3,o*.11),open=c.land==='shore'?smooth(4.5,9,d):smooth(2.15,3.6,d+.7*(noise(u*.9,o*.9)-.5));let s=b.herbs[k][2]*(.62+.66*q())*wild*Math.min(1,.35+open*.75)*Number(open>.08)
-   if(!l.strand){const [m,n]=f.local(u,o),far=Math.abs(n-river.centre(m))-river.wide(m);if(y<r.level[Math.round((-o-r.z0)/step)*r.nx+Math.round((u-r.x0)/step)]+.05)s=0;else if(far<3.2&&reeds>=0&&q()<.6&&d>7){k=reeds;s=1.35+.5*q()}}
+   const y=r.height(u,o),d=r.near(u,o);let k=q()<.82||planned?main:Math.floor(q()*b.herbs.length);const none=k<0;if(none)k=0
+   const wild=.6+.4*noise(u*.11+3,o*.11),open=none?0:c.land==='shore'?smooth(4.5,9,d):smooth(2.15,3.6,d+.7*(noise(u*.9,o*.9)-.5));let s=b.herbs[k][2]*(.62+.66*q())*wild*Math.min(1,.35+open*.75)*Number(open>.08)
+   if(!l.strand){const [m,n]=f.local(u,o),far=Math.abs(n-river.centre(m))-river.wide(m);if(y<r.level[Math.round((-o-r.z0)/step)*r.nx+Math.round((u-r.x0)/step)]+.05)s=0;else if(far<3.2&&reeds>=0&&q()<.6&&d>7){k=reeds;s=kinds[reeds]==='rush'?.9+.5*q():1.35+.5*q()}}
    else{const sea=o-l.strand;if(sea>-15||y<.35)s=0;if(noise(u*.05,o*.05+5)<.46)s*=Number(q()<.1)}
-   for(const g of c.g)if(g.k&&Math.abs(u-g.p[0])<4&&Math.abs(o-g.p[1])<4)s=0
+   if(r.kept(u,o)>.2)s=0
    if(row)s=open>.5?.82+.35*q():0
    const sx=(r.height(u+.4,o)-y)/.4,sz=(r.height(u,o-.4)-y)/.4,flat=b.herbs[k][0]==='leaves'||b.herbs[k][0]==='petals'
    matrix.makeRotationY(q()*6.283).scale(size.set(1,flat?1:.82+.42*q(),1).multiplyScalar(Math.max(.01,s)))
    lean.set(1,0,0,0,sx,1,sz,0,0,0,1,0,0,0,0,1);matrix.premultiply(lean).setPosition(u,y-(s<.05?.4:.006),-o);matrix.toArray(roots,16*t)
-   kind[t]=row?rows:s>1.3&&k===reeds&&!l.strand?k:kinds.indexOf(b.herbs[k][0]);const z=.80+.36*q(),w1=.94+.12*q();tints.set([z*w1,z,z/w1],3*t)
+   kind[t]=row?rows:kinds.indexOf(b.herbs[k][0]);const z=.80+.36*q(),w1=.94+.12*q();tints.set([z*w1,z,z/w1],3*t)
   }
  }
  return {update(s:Float32Array){
@@ -159,7 +173,7 @@ function adrift(root:T.Object3D,b:Biome,sun:T.Vector3,key:T.Vector3,fill:number,
  const mode=['leaves','petals','pollen','mist','spray'].indexOf(b.drift),n=Math.round([240,620,420,380,240][mode]*(low?.4:1)),g=new T.InstancedBufferGeometry(),q=rand(515),a=new Float32Array(4*n)
  for(let i=0;i<4*n;i++)a[i]=q()
  g.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,1,-1,0,-1,1,0,1,1,0],3));g.setIndex([0,1,2,1,3,2]);g.setAttribute('seed',new T.InstancedBufferAttribute(a,4));g.instanceCount=n
- const ink=[[V(.44,.055,.022),V(.52,.27,.03)],[V(.86,.62,.68),V(.90,.78,.80)],[V(.9,.82,.55),V(.95,.92,.8)],[V(.8,.85,.85),V(.7,.8,.6)],[V(.85,.88,.9),V(.85,.88,.9)]][mode]
+ const ink=[[V(.36,.135,.030),V(.50,.33,.045)],[V(.86,.62,.68),V(.90,.78,.80)],[V(.9,.82,.55),V(.95,.92,.8)],[V(.8,.85,.85),V(.7,.8,.6)],[V(.85,.88,.9),V(.85,.88,.9)]][mode]
  const m=new T.ShaderMaterial({name:'Adrift',transparent:true,depthWrite:false,side:T.DoubleSide,uniforms:{clock,sun:{value:sun},key:{value:key},fill:{value:fill},one:{value:ink[0]},two:{value:ink[1]}},
   vertexShader:`attribute vec4 seed;uniform float clock;varying vec2 p_;varying float tone,face,near_;uniform vec3 sun;
    void main(){vec3 box=vec3(${mode<2?'34.,13.,34.':'26.,8.,26.'});float t=clock*(.7+.6*seed.w);

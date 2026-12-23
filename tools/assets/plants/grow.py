@@ -108,6 +108,41 @@ def maple_shoot(r):
     s.leaf(main[-1], [0, 1, .1], [0, -.3, 1], .16); return s
 
 
+def beech_shoot(r):
+    """Fagus sylvatica: zigzag twigs that lie in one plane, leaves in two ranks, all turned up to the light."""
+    s = Shoot(r); main = s.twig([0, 0, 0], [0, 1, 0], r.uniform(.74, .84), .0065, .12, 9)
+    def ranks(P, size, first=0):
+        for i in range(first, len(P)): d = unit(P[min(i + 1, len(P) - 1)] - P[max(i - 1, 0)]); side = unit(np.cross(d, [0, 0, 1.])) * (1 if i % 2 else -1); s.leaf(P[i], side * r.uniform(.7, 1.0) + d * r.uniform(.45, .8) + [0, 0, r.normal() * .16 - .06], [r.normal() * .22, r.normal() * .22, 1], size * r.uniform(.72, 1.15))
+        s.leaf(P[-1], unit(P[-1] - P[-2]), [r.normal() * .2, r.normal() * .2, 1], size)
+    for i in range(1, 9):
+        t = i / 9; q = 1 if i % 2 else -1; a = np.radians(r.uniform(44, 62)); k = s.twig(main[i], [q * np.sin(a), np.cos(a), r.normal() * .12], (.46 - .26 * t) * r.uniform(.7, 1.2), .0035, .13, 6); ranks(k, .088, 1)
+        if t < .6: m = s.twig(k[2], [q * .35, 1, r.normal() * .25], (.24 - .1 * t) * r.uniform(.7, 1.2), .0028, .13, 4); ranks(m, .080, 1)
+    ranks(main, .088, 3); return s
+
+
+def birch_shoot(r):
+    """Betula pendula: long threads of twigs with small diamond leaves far apart, so that the sky shows through."""
+    s = Shoot(r); main = s.twig([0, 0, 0], [0, 1, 0], r.uniform(.80, .88), .0045, .10, 9)
+    def thread(P, first=1):
+        for i in range(first, len(P)):
+            for _ in range(2 if r.random() < .55 else 1): d = unit(P[i] - P[i - 1]); a = r.uniform(0, 2 * np.pi); s.leaf(P[i] + r.normal(size=3) * .012, unit(d * r.uniform(.3, 1.) + np.array([np.cos(a), 0, np.sin(a) * .7]) * .9), [r.normal() * .5, r.normal() * .4, 1], .052 * r.uniform(.7, 1.2))
+    for i in range(1, 9):
+        q = 1 if i % 2 else -1; a = np.radians(r.uniform(18, 48)); k = s.twig(main[i], [q * np.sin(a), np.cos(a), r.normal() * .35], (.55 - .045 * i) * r.uniform(.6, 1.1), .0022, .10, 7); thread(k)
+        if i < 6: m = s.twig(k[3], [q * r.uniform(-.1, .5), 1, r.normal() * .3], .26 * r.uniform(.6, 1.1), .0018, .1, 4); thread(m)
+    thread(main, 3); return s
+
+
+def pine_shoot(r):
+    """Pinus nigra: stiff candles in whorls, each a brush of needles that points forward and up."""
+    s = Shoot(r); main = s.twig([0, 0, 0], [0, 1, 0], r.uniform(.62, .72), .010, .06, 6)
+    def brush(a, b, n):
+        d = unit(b - a)
+        for i in range(n): t = 1 - .62 * i / n; f = r.uniform(0, 2 * np.pi); u = np.array([np.cos(f), .3 * np.sin(f), .8 + .5 * np.sin(f)]); s.leaf(a + (b - a) * t, unit(d + r.normal(size=3) * .22), u, .235 * r.uniform(.75, 1.15))
+    for i in (2, 3, 4, 5):
+        for q in (-1, 1): e = np.radians(r.uniform(38, 62)); k = s.twig(main[i], [q * np.sin(e), np.cos(e), r.uniform(-.4, .5)], (.36 - .045 * i) * r.uniform(.7, 1.2), .006, .08, 3); brush(k[0] + (k[-1] - k[0]) * .25, k[-1], 4)
+    brush(main[3], main[-1], 6); return s
+
+
 def dressed(s, sheets, shapes, bark_, fine):
     """The shoot as surfaces: every leaf a bent, folded blade. Also the place and area of each leaf."""
     n = len(s.leaves); u, v = np.meshgrid([-1., 0, 1], [0, .45, 1.]); u, v = u.ravel(), v.ravel(); V, N, U = np.zeros((n, 9, 3)), np.zeros((n, 9, 3)), np.zeros((n, 9, 2)); C, A = np.zeros((n, 3)), np.zeros(n); r = np.random.default_rng(n)
@@ -238,14 +273,14 @@ def tube(P, w, sides, tile, flare=None):
 
 def timber(tree, g, most, seed):
     """The limbs as one mesh in about so many triangles, thickest first."""
-    V, N, U, F = [], [], [], []; at = used = 0
+    V, N, U, F, K = [], [], [], [], []; at = used = 0
     for i, (P, w) in enumerate(tree.limbs()):
         trunk = i == 0; k = spare(P, w, .010 if most > 1e5 else .012 if w.max() > .1 else .030, .05 if trunk else .10)
         if trunk: k |= (P[:, 1] < 2.4)
         P, w = P[k], w[k]; s = 22 if trunk else 10 if w[1] > .16 else 8 if w[1] > .09 else 6 if w[1] > .045 else 4 if w[1] > .02 else 3; cost = 2 * s * (len(P) - 1)
         if used + cost > most: continue
-        used += cost; v, n, u, f = tube(P, w, s, g['tile'], (g['flare'], seed) if trunk else None); V.append(v); N.append(n); U.append(u); F.append(f + at); at += len(v)
-    return np.concatenate(V), np.concatenate(N), np.concatenate(U), np.concatenate(F)
+        used += cost; v, n, u, f = tube(P, w, s, g['tile'], (g['flare'], seed) if trunk else None); V.append(v); N.append(n); U.append(u); F.append(f + at); at += len(v); K.append(np.repeat(w < g['fine'][0] if 'fine' in g else np.zeros(len(w), bool), s + 1))
+    return np.concatenate(V), np.concatenate(N), np.concatenate(U), np.concatenate(F), np.concatenate(K)
 
 
 # Species ---------------------------------------------------------------------
@@ -264,9 +299,70 @@ def maple_leaves(season):
     return [at(green, range(4), [.12, .165, .026]) + at(many, range(4), [.24, .22, .028]), at(green, range(4), [.28, .23, .020], .7) + at(warm, range(5), [.43, .28, .018]) + at(pale, range(4), [.44, .295, .025], .8), at(warm, range(10), [.47, .235, .014]) + at(green, range(2), [.46, .25, .018], .6), at(warm, range(6, 14), [.43, .145, .014]) + at(many, range(5), [.40, .120, .015])]
 
 
+def beech_leaves(season):
+    """Copper outside, still green where the sun does not reach: one crown holds both."""
+    pool = cut('L015', 0, 4)[1:] + cut('L011', 0, 3)[::2]
+    if season == 'summer': return [[dye(l, c, k) for l in pool for k in (.5, .3)] for c in ([.050, .088, .020], [.066, .108, .022], [.085, .125, .026], [.055, .092, .022])]
+    mix = lambda *q: [dye(l, c, k) for c, k in q for l in pool]
+    return [mix(([.080, .118, .022], .4), ([.125, .145, .024], .4)), mix(([.21, .175, .020], .5), ([.34, .215, .020], .5), ([.15, .150, .022], .4)), mix(([.37, .175, .018], .6), ([.33, .135, .018], .6), ([.42, .235, .022], .6)), mix(([.27, .092, .018], .6), ([.20, .070, .018], .7), ([.33, .125, .020], .6))]
+
+
+def birch_leaves(season):
+    pool = cut('L007', 1, 6)
+    if season == 'summer': return [[dye(l, c, k) for l in pool for k in (.5, .3)] for c in ([.070, .110, .024], [.090, .135, .028], [.110, .150, .030], [.080, .120, .026])]
+    mix = lambda *q: [dye(l, c, k) for c, k in q for l in pool]
+    return [mix(([.16, .19, .028], .5), ([.27, .25, .030], .6)), mix(([.42, .33, .026], .8), ([.34, .29, .028], .6)), mix(([.52, .38, .024], .9), ([.47, .32, .022], .8)), mix(([.50, .32, .022], .8), ([.40, .21, .024], .8))]
+
+
+def pine_leaves(season):
+    """A brush of needles, drawn: pairs of stiff needles 12 cm long around the end of a candle."""
+    from PIL import ImageDraw
+    pools = []
+    for deep, tip in (([.034, .060, .029], [.092, .140, .062]), ([.042, .074, .032], [.110, .162, .068]), ([.050, .086, .034], [.132, .184, .070]), ([.058, .082, .034], [.155, .178, .066])):
+        pool = []
+        for k in range(8):
+            r = np.random.default_rng(900 + k); n = 512; im = Image.new('RGBA', (n, n), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+            for i in range(58): t = r.random() ** .8; a = r.normal() * (.62 + .35 * t) * .95; o = np.array([n / 2 + r.normal() * 4, n - 14 - t * n * .52]); l = n * r.uniform(.34, .46); e = o + l * np.array([np.sin(a), -np.cos(a)]) + [np.sin(a) * abs(np.sin(a)) * 20, 0]; f = r.random(); c = np.array(deep) * (1 - f) + np.array(tip) * f; c = [.16, .105, .035] if r.random() < .035 else c; m = (o + e) / 2 + [r.normal() * 7, 0]; d.line([tuple(o), tuple(m), tuple(e)], fill=tuple(im8(srgb(np.array(c)))) + (255,), width=7, joint='curve')
+            d.line([(n / 2, n), (n / 2, n * .52)], fill=(74, 56, 40, 255), width=11); a = np.asarray(im, 'f4') / 255; t = np.dstack([lin(a[..., :3]), a[..., 3]]); i = distance_transform_edt(t[..., 3] < .5, return_distances=False, return_indices=True); t[..., :3] = t[..., :3][i[0], i[1]]; pool.append((t.astype('f4'), .5))
+        pools.append(pool)
+    return pools
+
+
+# Barks that no scan gives --------------------------------------------------------
+def soft(r, n, w, h):
+    """Noise that closes on itself: blots so wide and so high in pixels, from about -1 to 1."""
+    g = gaussian_filter(r.normal(size=(n, n)), (h, w), mode='wrap'); return g / g.std() / 2
+
+
+def beech_bark(n=512):
+    """Smooth and grey like an elephant: fine wrinkles across, pale blots of lichen."""
+    r = np.random.default_rng(1); a = .5 * soft(r, n, 40, 26) + .35 * soft(r, n, 12, 3) + .15 * soft(r, n, 3, 1); pale = np.clip(soft(r, n, 9, 7) * 2.2 - 1.1, 0, 1)[..., None]; green = np.clip(soft(r, n, 26, 40) * 1.4 - .3, 0, 1)[..., None]
+    b = np.array([.15, .148, .132]) * (1 + .34 * a)[..., None]; b = b * (1 - green * .5) + np.array([.115, .130, .078]) * green * .5; b = b * (1 - pale * .55) + np.array([.27, .275, .235]) * pale * .55; return b, .72 + .14 * a
+
+
+def birch_bark(n=512):
+    """White paper with dark dashes across it and black scars where branches were."""
+    r = np.random.default_rng(2); a = .55 * soft(r, n, 30, 5) + .45 * soft(r, n, 60, 60); b = np.array([.60, .575, .52]) * (1 + .16 * a)[..., None]; warm = np.clip(soft(r, n, 40, 12) * 1.5 - .5, 0, 1)[..., None]; b = b * (1 - warm * .5) + np.array([.50, .36, .25]) * warm * .5; dark = np.zeros((n, n)); y, x = np.mgrid[:n, :n]
+    for i in range(170): cx, cy, w, h = r.integers(n), r.integers(n), r.uniform(6, 34), r.uniform(1., 2.6); dx = (x - cx + n / 2) % n - n / 2; dy = (y - cy + n / 2) % n - n / 2; dark = np.maximum(dark, np.clip(1.4 - (dx / w) ** 2 - (dy / h) ** 2, 0, 1) * r.uniform(.4, .85))
+    for i in range(9): cx, cy, w = r.integers(n), r.integers(n), r.uniform(20, 58); dx = abs((x - cx + n / 2) % n - n / 2); dy = (y - cy + n / 2) % n - n / 2; h = w * .55; dark = np.maximum(dark, np.clip(1.6 - dx / w * 1.6 - abs(dy + dx * .35) / h * 2.2 + soft(r, n, 5, 3) * .5, 0, 1))
+    k = dark[..., None]; return b * (1 - k) + np.array([.035, .030, .026]) * k, .85 - .45 * dark
+
+
+PAINTED = {'beech': beech_bark, 'birch': birch_bark}
+
 oak = dict(shoot=oak_shoot, leaves=oak_leaves, bark='tree_bark_03', wood=(.047, .039, .031), twig=(.075, .060, .048), tile=1.0, size=.82, sprays=3800, tilt=(.45, .75), light=.54, even=(.80, .90), crook=.17, way=.42, rise=22, firm=.22, flare=.62, belly=.36, skirt=-.72, square=2.7, taper=0, ragged=.13, bough=2.1, clumps=10, clump=.80, twigs=8.5, holes=.12)
 maple = dict(shoot=maple_shoot, leaves=maple_leaves, bark='japanese_camphor_bark', wood=(.055, .046, .037), twig=(.085, .062, .048), tile=1.3, size=.80, sprays=3800, tilt=(.75, .45), light=.56, even=(.80, .92), crook=.085, way=.30, rise=48, firm=.55, flare=.42, belly=.34, skirt=-.75, square=2.4, taper=.12, ragged=.10, bough=1.6, clumps=7, clump=.82, twigs=8.5, holes=.08)
+beech = dict(shoot=beech_shoot, leaves=beech_leaves, bark='beech', wood=(.098, .094, .082), twig=(.075, .058, .046), tile=1.6, size=1.0, sprays=3800, tilt=(.82, .42), light=.50, even=(.84, .92), crook=.060, way=.44, rise=52, firm=.62, flare=.50, belly=.38, skirt=-.80, square=2.5, taper=.14, ragged=.12, bough=1.9, clumps=9, clump=.86, twigs=8.0, holes=.05)
+birch = dict(shoot=birch_shoot, leaves=birch_leaves, bark='birch', wood=(.40, .385, .350), twig=(.060, .042, .036), tile=.9, size=.95, sprays=2500, tilt=(.25, .75), light=.44, even=(.90, .95), crook=.075, way=.26, rise=58, firm=.55, flare=.22, belly=.36, skirt=-.62, square=2.1, taper=.42, ragged=.20, bough=1.05, clumps=6, clump=.62, twigs=6.5, holes=.20, weep=1.25, fine=(.030, .20))
+pine = dict(shoot=pine_shoot, leaves=pine_leaves, bark='pine_bark', wood=(.092, .070, .055), twig=(.070, .050, .036), tile=1.2, size=.96, sprays=1250, tilt=(.70, .45), light=.30, even=(.92, .92), crook=.050, way=.20, rise=14, firm=.60, flare=.22, belly=.40, skirt=-.70, square=2.1, taper=.30, ragged=.30, bough=1.15, clumps=6, clump=.50, twigs=3.4, holes=.18, turn=.5)
 SPECIES = {
+    'beech0': dict(beech, height=18.5, width=17.5, bole=2.8, low=1.6, lead=.70, trunk=.48, boughs=36, heart=5, lean=(.3, .2), seed=71, turn=.50),
+    'beech1': dict(beech, height=21.0, width=14.0, bole=4.6, low=3.0, lead=.82, trunk=.42, boughs=36, heart=5, lean=(-.2, .3), seed=83, turn=.66, ragged=.18),
+    'birch1': dict(birch, height=15.5, width=7.6, bole=2.8, low=2.2, lead=.95, trunk=.15, boughs=26, heart=3, lean=(.5, -.2), seed=97, turn=.62),
+    'birch2': dict(birch, height=12.0, width=6.4, bole=1.9, low=1.6, lead=.94, trunk=.11, boughs=20, heart=2, lean=(-.4, .3), seed=101, turn=.44),
+    'pine1': dict(pine, height=23.0, width=11.0, bole=9.4, low=8.4, lead=.93, trunk=.29, boughs=25, heart=3, lean=(.3, .1), seed=113),
+    'pine2': dict(pine, height=18.0, width=8.4, bole=4.6, low=3.8, lead=.95, trunk=.22, boughs=30, heart=3, lean=(-.2, .2), seed=127, taper=.55, belly=.28),
+    'oak3': dict(oak, height=15.0, width=16.5, bole=2.9, low=2.0, lead=.58, trunk=.50, boughs=27, heart=3, lean=(.2, .5), seed=131, turn=.80, ragged=.22, holes=.10, sprays=2100, bare=.50, limbs=11000, light=.52),
     'oak0': dict(oak, height=13.6, width=18.5, bole=2.6, low=1.5, lead=.50, trunk=.54, boughs=28, heart=3, lean=(.5, -.3), seed=11, turn=.50),
     'oak1': dict(oak, height=16.5, width=16.0, bole=3.5, low=2.3, lead=.62, trunk=.47, boughs=27, heart=3, lean=(-.4, .5), seed=23, turn=.72, ragged=.20, holes=.16),
     'oak2': dict(oak, height=10.6, width=12.4, bole=2.1, low=1.4, lead=.55, trunk=.29, boughs=18, heart=2, lean=(.3, .2), seed=37, turn=.36, bough=2.0),
@@ -283,7 +379,7 @@ class Art:
     """What all trees of a species share: their bark, and six shoots in four stages of colour."""
 
     def __init__(self, g, season):
-        r = np.random.default_rng(5); load = lambda k, m: np.asarray(Image.open(f"{BARK}/{g['bark']}_{k}.jpg").convert(m).resize((512, 512), Image.LANCZOS), 'f4'); b = lin(load('diff', 'RGB') / 255); h = load('disp', 'L'); lo, hi = np.percentile(h, [3, 90])
+        r = np.random.default_rng(5); painted = PAINTED.get(g['bark']); load = lambda k, m: np.asarray(Image.open(f"{BARK}/{g['bark']}_{k}.jpg").convert(m).resize((512, 512), Image.LANCZOS), 'f4'); b, h = painted() if painted else (lin(load('diff', 'RGB') / 255), load('disp', 'L')); lo, hi = (0, 1) if painted else np.percentile(h, [3, 90])
         # No light reaches the bottom of a crack. The game also reads the depth from this dark.
         b = b * (.12 + .88 * np.clip((h - lo) / (hi - lo), 0, 1.15) ** 1.3)[..., None]; self.bark = np.dstack([b, np.ones(b.shape[:2])]).astype('f4'); self.tint = np.array(g['wood'], 'f4') / b.mean((0, 1)); twig = np.ones((8, 8, 4), 'f4'); twig[..., :3] = g['twig']
         shoots = [g['shoot'](np.random.default_rng(100 + i)) for i in range(VARIANTS)]; self.fine, self.far, self.C, self.A = [], [], [], []
@@ -330,16 +426,21 @@ def dress(g, tree, art):
     # The thinnest twigs are not built, so a tuft all alone would hang in the air.
     from scipy.spatial import cKDTree
     near_ = cKDTree(at); company = np.array([len(q) for q in near_.query_ball_point(at, 1.0)]) >= 7; at, axis, bough, size, first = at[company], axis[company], bough[company], size[company], first[company]
-    if len(at) > g['sprays']: keep = np.zeros(len(at), bool); keep[np.argsort(r.random(len(at)) + ~first)[:g['sprays']]] = True   # every tip keeps its leaves
+    # A tree that has lost half its leaves keeps those on the low and sheltered boughs.
+    if 'bare' in g: high = (at[:, 1] - at[:, 1].min()) / np.ptp(at[:, 1]); own = r.normal(size=bough.max() + 1); rank = r.random(len(at)) * .7 + g['bare'] * high + .30 * own[bough]; keep = np.zeros(len(at), bool); keep[np.argsort(rank)[:g['sprays']]] = True
+    elif len(at) > g['sprays']: keep = np.zeros(len(at), bool); keep[np.argsort(r.random(len(at)) + ~first)[:g['sprays']]] = True   # every tip keeps its leaves
     else: keep = np.ones(len(at), bool)
-    at, axis, bough, size = at[keep], axis[keep], bough[keep], size[keep] * g['size'] * r.uniform(.82, 1.16, keep.sum()); lift, out_ = g['tilt']; out = unit(at - tree.centre * [1, .75, 1]); axis = unit(axis + .30 * out + r.normal(size=axis.shape) * .15); Z = lift * np.array([0, 1., 0]) + out_ * out + r.normal(size=out.shape) * .30; Z = unit(Z - axis * (Z * axis).sum(1, keepdims=True)); X = np.cross(axis, Z); R = np.stack([X, axis, Z], 2)
+    at, axis, bough, size = at[keep], axis[keep], bough[keep], size[keep] * g['size'] * r.uniform(.82, 1.16, keep.sum()); lift, out_ = g['tilt']; out = unit(at - tree.centre * [1, .75, 1]); axis = unit(axis + .30 * out + r.normal(size=axis.shape) * .15 - np.array([0, g.get('weep', 0), 0])); Z = lift * np.array([0, 1., 0]) + out_ * out + r.normal(size=out.shape) * .30; Z = unit(Z - axis * (Z * axis).sum(1, keepdims=True)); X = np.cross(axis, Z); R = np.stack([X, axis, Z], 2)
     high = (at[:, 1] - at[:, 1].min()) / np.ptp(at[:, 1]); far = np.linalg.norm((at - tree.centre) / [g['width'] / 2, g['height'] * .6, g['width'] / 2], axis=1); own = r.normal(size=bough.max() + 1); wave = np.sin(at @ np.array([.55, .35, -.45]) + 1) * .5; turned = np.clip(g['turn'] + .34 * (high - .5) + .55 * (far - .72) + .13 * own[bough] + .10 * wave + r.normal(size=len(at)) * .11, 0, .999)
     stage = (turned * 4).astype(int); tile = stage * VARIANTS + r.integers(VARIANTS, size=len(at)); tone = np.exp(r.normal(size=(len(at), 1)) * .09 + .07 * own[bough][:, None]) * (1 + r.normal(size=(len(at), 3)) * .035); return at, axis, Z, R, size, tile, np.clip(tone, .72, 1.38), out
 
 
 def build(name, season, SIDES=8, WIDE=512, TALL=512):
     g = SPECIES[name]; tree = Grown(g, g['seed']); art = Art(g, season); at, axis, Z, R, size, tile, tone, out = dress(g, tree, art); stems = timber(tree, g, 1e9, g['seed']); w = trees.Tree()
-    w.items.append((dict(v=stems[0], n=stems[1], uv=stems[2], f=stems[3], tex=art.bark, leaf=False), np.eye(3, dtype='f4'), np.eye(3, dtype='f4'), np.zeros(3, 'f4'), art.tint)); C, A = [], []
+    thin = stems[4][stems[3]].all(1)                                              # young wood is darker than the white of an old birch
+    for part, tint in ((stems[3][~thin], art.tint), (stems[3][thin], art.tint * g.get('fine', (0, 1))[1])):
+        if len(part): w.items.append((dict(v=stems[0], n=stems[1], uv=stems[2], f=part, tex=art.bark, leaf=False), np.eye(3, dtype='f4'), np.eye(3, dtype='f4'), np.zeros(3, 'f4'), tint.astype('f4')))
+    C, A = [], []
     for i in range(len(at)):
         M = R[i].astype('f4')
         for p in art.far[tile[i]]: w.items.append((p, M * size[i], M, at[i].astype('f4'), tone[i].astype('f4')))
@@ -354,8 +455,8 @@ def pictures(name, w, cloud, light, sides, side=512, ss=3):
 
 def near(name, season, art, g, tree, cloud, light, s, file, sheet):
     """The built tree in the format of near.py, with the way each spray grows and the light at its foot and at its end."""
-    at, axis, Z, R, size, tile, tone, out = s; V, W, U, F = timber(tree, g, WOOD, g['seed']); shine = through(cloud, light); q8 = lambda P: np.clip(np.round(np.sqrt(np.clip(shine(P), 0, 1)) * 255), 0, 255).astype('u1')
-    lit = q8(at + axis * size[:, None] * .15 + out * .05); tip = q8(at + axis * size[:, None] * .80 + out * .15); shade = q8(V + W * .12); lo = min(V.min(), at.min()); span = max(V.max(), at.max()) - lo; q16 = lambda p: np.clip(np.round((p - lo) / span * 65535), 0, 65535).astype('<u2'); s8 = lambda x: np.clip(np.round(x * 127), -127, 127).astype('i1'); pad = lambda n, t='u1': np.zeros((n, 1), t); n, m = len(V), len(at)
+    at, axis, Z, R, size, tile, tone, out = s; V, W, U, F, K = timber(tree, g, g.get('limbs', WOOD), g['seed']); shine = through(cloud, light); q8 = lambda P: np.clip(np.round(np.sqrt(np.clip(shine(P), 0, 1)) * 255), 0, 255).astype('u1')
+    lit = q8(at + axis * size[:, None] * .15 + out * .05); tip = q8(at + axis * size[:, None] * .80 + out * .15); shade = q8(V + W * .12); shade[K] = (shade[K] * np.sqrt(g.get('fine', (0, 1))[1])).astype('u1'); lo = min(V.min(), at.min()); span = max(V.max(), at.max()) - lo; q16 = lambda p: np.clip(np.round((p - lo) / span * 65535), 0, 65535).astype('<u2'); s8 = lambda x: np.clip(np.round(x * 127), -127, 127).astype('i1'); pad = lambda n, t='u1': np.zeros((n, 1), t); n, m = len(V), len(at)
     blocks = [np.c_[q16(V), np.zeros(n, '<u2')], np.c_[s8(W), pad(n, 'i1')], shade[:, :4], np.c_[shade[:, 4:], pad(n), pad(n)], U.astype('<f4'), F.astype('<u2' if n < 65536 else '<u4'), np.c_[q16(at), tile.astype('<u2')], np.c_[s8(Z), pad(m, 'i1')], lit[:, :4], np.c_[lit[:, 4:], im8(size[:, None] / 1.5), pad(m)], np.c_[im8(tone / 1.5), pad(m)], np.c_[s8(axis), pad(m, 'i1')], tip[:, :4], np.c_[tip[:, 4:], pad(m), pad(m)]]
     raw = b''; where = []
     for b in blocks: raw += b'\0' * (-len(raw) % 4); where.append(len(raw)); raw += np.ascontiguousarray(b).tobytes()

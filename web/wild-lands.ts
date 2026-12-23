@@ -3,7 +3,7 @@
 import type {Rig} from './photo-sky'
 import type {Species} from './groves'
 
-export type Herb='fern'|'broad'|'meadow'|'poppy'|'alpine'|'lavender'|'heather'|'reed'|'dune'|'weeds'|'leaves'|'petals'|'green'|'dry'|'tall'|'wild'
+export type Herb='fern'|'broad'|'meadow'|'poppy'|'alpine'|'lavender'|'heather'|'reed'|'dune'|'weeds'|'leaves'|'petals'|'green'|'dry'|'tall'|'wild'|'bracken'|'dock'|'thistle'|'rush'|'nettle'
 // Layers of the ground sheet, in the order of tools/assets/wildground.py.
 export const layer={turf:0,meadow:1,dry:2,leaves:3,litter:4,mossy:5,pebbles:6,sand:7,trail:8,moss:9,cliff:10,gravel:11}
 export type Biome={
@@ -53,7 +53,7 @@ export const biomes:Record<string,Biome>={
   water:{deep:0x1c2c28,shallow:0x5b6248,clear:.6,rush:.05},
   woods:{...none,olive:['oak0','maple0','oak1','maple1','oak2','maple0'],pine:['maple1','maple2','oak2'],cypress:['birch0','small0'],palm:['maple2'],scrub:['bush0','small0']},wood:[.36,.165,.030],
   dense:{near:.42,inside:.16,hills:.62,clear:13,shrubs:.07,size:16,mix:[.74,.20,.06]},
-  herbs:[['leaves',.34,1.15,.9],['green',.26,1,0],['tall',.12,1,0],['fern',.14,.95,.8],['wild',.14,.95,.3]],
+  herbs:[['bracken',.40,1,.5],['nettle',.13,1,.4],['dock',.09,.95,.1],['thistle',.06,.95,0],['rush',.14,1,0]],
   canvas:0x5d3a20,
   blade:{tall:1,cover:.9,base:[.110,.145,.036],ripe:[.24,.20,.08]},drift:'leaves',mist:.5,village:'hamlet',style:'weald',stones:.35,fence:'wall',span:'stone',rows:{kind:'olive',gap:11.5,off:12.5,share:.42,size:17}},
  blossom:{plate:26,sun:[27,140],rig:{sun:4.9,tint:[1.10,1,.82],sky:1.15,exposure:1.44,disc:true},haze:.00085,horizon:'asama',murk:2.0,view:[340,40,.10],
@@ -77,7 +77,7 @@ export const biomes:Record<string,Biome>={
   water:{deep:0x14262c,shallow:0x4a5444,clear:.55,rush:.35},
   woods:{...none,olive:['pine0','birch0','pine0'],pine:['pine0'],cypress:['birch0'],palm:['birch0'],scrub:['bush1','small0']},wood:[.030,.038,.018],
   dense:{near:.12,inside:.10,hills:.30,clear:13,shrubs:.04,size:13,mix:[.8,.12,.08]},
-  herbs:[['heather',.62,.86,0],['fern',.12,.95,.4],['dry',.14,.9,0],['tall',.18,.95,0]],
+  herbs:[['heather',.58,.86,0],['bracken',.22,1,.3],['dry',.10,.9,0],['tall',.12,.95,0],['rush',.10,1,0]],
   canvas:0x2d4840,
   blade:{tall:1,cover:.7,base:[.115,.125,.040],ripe:[.24,.185,.085]},drift:'pollen',mist:.6,village:'croft',style:'weald',stones:1.4,fence:'wall',span:'stone'},
  bluegrass:{plate:19,sun:[24,276],rig:{sun:5,tint:[1.16,1,.74],sky:1.0,exposure:1.50,disc:true},haze:.0009,horizon:'wellington',murk:2,
