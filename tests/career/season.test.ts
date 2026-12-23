@@ -1,5 +1,5 @@
 // The season without a screen: facts out of real rides, the three rivals in
-// the world, the plan of a year. Run: npx tsx tests/season.ts
+// the world, the plan of a year. Run: npx tsx tests/career/season.test.ts
 import {strict as ok} from 'node:assert'
 import {calendar,places,showOf} from '../../content/season-plan'
 import type {Course} from '../../content/courses'

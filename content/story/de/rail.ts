@@ -15,7 +15,7 @@ export const rail:Rail={
  win:[
   ['hanneke','{Gap} Vorsprung. Nächstes Mal darfst du langsamer reiten und besser schlafen.'],
   ['tomek','{Er} trägt die Ohren wie einen neuen Hut.'],
-  ['hanneke','Es kam keiner in die Nähe. Zur Zeit habe ich also nichts zu sagen. Zu deinen Absätzen schon, aber zu Hause.'],
+  ['hanneke','Es kam keiner in die Nähe. Zur Zeit sage ich also nichts. Zu deinen Absätzen schon, aber zu Hause.'],
   ['tomek','Ich habe die Decke, die Schleife und eine Karotte. {Er} nimmt die Karotte.'],
   ['hanneke','Erster Platz. Das Pferd weiß es schon. Jetzt Schritt, zwanzig Minuten.']],
  near:[
@@ -24,7 +24,7 @@ export const rail:Rail={
   ['tomek','{Gap}. So lange brauche ich zum Atmen.'],
   ['hanneke','{Gap}. Du weißt, wo. Ich höre dich im Kopf noch einmal reiten.']],
  placed:[
-  ['hanneke','Das ist etwas für die Wand. {Who} war um {gap} besser, und damit wissen wir, was wir diese Woche tun.'],
+  ['hanneke','Etwas für die Wand. {Who} war um {gap} besser. Das ist unsere Arbeit für diese Woche.'],
   ['tomek','Schleife ist Schleife. Die Farbe sieht {er} sowieso nicht.'],
   ['hanneke','Unter den ersten drei. Schau nicht so überrascht, einer muss es ja sein.']],
  againfirst:[
@@ -49,7 +49,7 @@ export const rail:Rail={
   ['hanneke','Null ist der Boden. Darauf kann man bauen.'],
   ['tomek','Null. {Er} schaut sich nach dir um, und du sitzt noch oben.']],
  off:[
-  ['hanneke','Ein Stechen ohne Risiko ist nur ein zweiter Umlauf. {Fence} war der Preis.'],
+  ['hanneke','Ein Stechen ohne Risiko ist nur ein zweiter Umlauf. Eine Stange war der Preis.'],
   ['hanneke','{Fence}. Du hast es versucht. Ich hätte es auch versucht.'],
   ['tomek','{Er} war schnell. Die Stange war noch nicht so weit.']],
  last:[
@@ -92,7 +92,7 @@ export const rail:Rail={
   ['hanneke','Das Wasser. Das Pferd hat hineingeschaut, und du auch. Nächstes Mal nur einer von euch.'],
   ['tomek','Aus dem Eimer trinkt {er} es. Mit Flaggen daran traut {er} ihm nicht.']],
  out:[
-  ['hanneke','{Fence} war heute das Ende. Am Dienstag steht er hinter der Scheune, vierzig Zentimeter hoch.'],
+  ['hanneke','{Fence}. Das war es für heute. Am Dienstag steht so etwas hinter der Scheune, vierzig Zentimeter hoch.'],
   ['tomek',see('Tomek hat den Gurt schon gelockert.'),'Komm heute Abend vorbei. {Er} vergisst es schneller als du.'],
   ['hanneke','Dreimal nein. Das glaube ich. Jetzt finden wir heraus, wie die Frage war.']],
  fell:[

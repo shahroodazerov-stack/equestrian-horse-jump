@@ -49,9 +49,9 @@ export const rail:Rail={
   ['hanneke','Clear is the floor. On that we can build.'],
   ['tomek','Clear. {He} looks round for you and you are still on top.']],
  off:[
-  ['hanneke','A jump-off without risk is only a second round. {Fence} was the price.'],
+  ['hanneke','A jump-off without risk is only a second round. One pole was the price.'],
   ['hanneke','{Fence}. You went for it. I would have gone too.'],
-  ['tomek','{He} was fast. {Fence} was not ready.']],
+  ['tomek','{He} was fast. The pole was not ready.']],
  last:[
   ['hanneke','The last. A round is always one fence longer than you think.'],
   ['tomek','The last one. {He} was already telling me about dinner.'],
@@ -61,7 +61,7 @@ export const rail:Rail={
   ['tomek','Number one. {He} was still looking at the people. I was too.']],
  combination:[
   ['hanneke','{Fence}. A combination is ridden on the way in. On the way out you are a passenger.'],
-  ['tomek','Fences so near to each other. {He} asks who does that.'],
+  ['tomek','Two fences so near to each other. {He} asks who builds such a thing.'],
   ['hanneke','{Fence}. The distance has not changed since you walked it. The canter has.']],
  oxer:[
   ['hanneke','{Fence}. Wide wants forward. You rode it high.'],
@@ -69,7 +69,7 @@ export const rail:Rail={
  upright:[
   ['hanneke','{Fence}. An upright wants patience, and you had none with you.'],
   ['hanneke','{Fence}. One. Everything else stayed where they had put it.'],
-  ['tomek','{He} heard it too. One ear went back to {fence}.']],
+  ['tomek','{He} heard it too. One ear went back once more.']],
  wet:[
   ['tomek','Now {he} has one clean foot.'],
   ['hanneke','A foot in the water. It is ten centimetres deep and costs as much as a wall.']],
@@ -92,12 +92,12 @@ export const rail:Rail={
   ['hanneke','The water. {He} looked down and you looked down. Next time only one of you.'],
   ['tomek','{He} drinks it from a bucket. With flags on it {he} does not trust it.']],
  out:[
-  ['hanneke','{Fence} was the end of it today. On Tuesday it stands behind the barn, forty centimetres high.'],
+  ['hanneke','{Fence}. That was all for today. On Tuesday it stands behind the barn, forty centimetres high.'],
   ['tomek',see('Tomek has already loosened the girth.'),'Come by tonight. {He} forgets it quicker than you do.'],
   ['hanneke','Three times no. I believe {him}. Now we find out what the question was.']],
  fell:[
   ['tomek','Show me your hands. Both. Good. Now {him}.'],
-  ['hanneke',see('She looks into your eyes first, one and then the other. Then at the horse.'),'Does anything hurt? Then we talk about {fence} on Monday.'],
+  ['hanneke',see('She looks into your eyes first, one and then the other. Then at the horse.'),'Does anything hurt? Then we talk about it on Monday.'],
   ['tomek','{He} came straight to me. Then {he} looked round for you.']],
  retired:[
   ['hanneke','You put your hand up. That is riding too.'],

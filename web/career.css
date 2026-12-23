@@ -189,7 +189,8 @@ tr.me .move{color:inherit}
  .ranked>section{overflow:visible}
  .ranked.chosen>section:last-child{order:-1}
  .entries :is(td,th):nth-child(2),.winners td:last-child,.market :is(td,th):is(:nth-child(2),:nth-child(3),:nth-child(4),:nth-child(5),:nth-child(6)),.works :is(td,th):nth-child(2){display:none}
- .classes2 table{font-size:.88em}
+ .classes2 table,.classend table{font-size:.88em}
+ .classend th{white-space:normal;vertical-align:bottom}
  .classes2 :is(td,th){padding-left:.25em;padding-right:.25em}
  .classes2 td:nth-child(2){white-space:normal}
  .market small i{display:inline}

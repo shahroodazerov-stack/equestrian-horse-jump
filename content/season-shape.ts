@@ -47,7 +47,7 @@ export function because(w:Why,q:Names,l:Lang):string{
   case 'door':return de?`Dein erstes Turnier mit ${count(w.level,l)==='ein'?'einem Stern':count(w.level,l)+' Sternen'}.`:`Your first ${w.level}* show.`
   case 'surface':return de?`${w.sand?'Sand':'Gras'}. Darauf war ${q.horse(w.h)} in ${w.clear} von ${w.of} Prüfungen null, auf ${w.sand?'Gras':'Sand'} in ${w.clear2} von ${w.of2}.`:`${w.sand?'Sand':'Grass'}. ${q.horse(w.h)} was clear in ${w.clear} of ${w.of} classes on it, on ${w.sand?'grass':'sand'} in ${w.clear2} of ${w.of2}.`
   case 'back':return w.pos===1?de?'Hier hast du schon einmal gewonnen.':'You have won here before.':de?`Hier warst du schon einmal auf Platz ${count(w.pos,l)}.`:`You have been ${nth(w.pos)} here before.`
-  case 'near':return de?`${w.km} Kilometer. Am Sonntagabend seid ihr wieder zu Hause.`:`${w.km} kilometres. Home again on Sunday night.`
+  case 'near':if(w.km<30)return de?'Zu Hause. Der Lastwagen bleibt im Hof.':'At home. The lorry stays in the yard.';return de?`${w.km} Kilometer. Am Sonntagabend seid ihr wieder zu Hause.`:`${w.km} kilometres. Home again on Sunday night.`
   case 'indoor':return de?'Halle. Kurze Wege, enge Wendungen, kein Wetter.':'Indoors. Short lines, tight turns, no weather.'
   case 'purse':return de?`${w.fee}\u00a0€ Nenngeld für alles, und zwölf Plätze verdienen.`:`€${w.fee} to enter everything, and twelve places are paid.`
   case 'big':return de?`Das stärkste Feld, das dich in diesen Wochen nimmt.`:`The strongest field that will have you in these weeks.`
@@ -58,7 +58,7 @@ export function because(w:Why,q:Names,l:Lang):string{
 export function aimText(a:Aim,q:Names,l:Lang):string{
  const de=l==='de'
  switch(a.k){
-  case 'raise':return de?`${q.horse(a.h)} ist so weit für ${high(a.tall,l)}`:`${q.horse(a.h)} is ready for ${high(a.tall,l)}`
+  case 'raise':return de?`${q.horse(a.h)} bereit für ${high(a.tall,l)}`:`${q.horse(a.h)} ready for ${high(a.tall,l)}`
   case 'licence':return de?'Drei gute Runden über 1,30\u00a0m für die Lizenz':'Three good rounds at 1.30\u00a0m for the licence'
   case 'door':return de?`Das erste Turnier mit ${a.level===1?'einem Stern':count(a.level,l)+' Sternen'}`:`The first ${a.level}* show`
   case 'rank':return de?`Unter die ersten ${a.n} der Weltrangliste`:`Among the first ${a.n} of the world ranking`

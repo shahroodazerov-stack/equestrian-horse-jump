@@ -24,14 +24,14 @@ export function weekPage(c:K.Career,m:Memory,p:Plan,q:Parts):{body:string,action
  const tired=[...y.horses].sort((a,b)=>a.fresh-b.fresh)[0]
  // Why the show of the plan has to do without you, or you without it.
  const off=d&&d.why?{tired:tr`${tired.name} is at ${Math.round(tired.fresh)} per cent. This week belongs to the field.`,money:tr`The account does not reach that far this week.`,shut:tr`The planned show does not take you yet. This one does.`,horse:tr`None of the horses is ready for that show yet.`}[d.why]:''
- const big=show&&[...classes(show)].filter(k=>!K.classOpen(c,show,k)).sort((a,b)=>b.tall-a.tall)[0],t=show&&K.trip(c,show,1),away=show?show.week-y.week:0
+ const big=show&&[...classes(show)].filter(k=>!K.classOpen(c,show,k)).sort((a,b)=>b.tall-a.tall||b.purse-a.purse)[0],t=show&&K.trip(c,show,1),away=show?show.week-y.week:0
  const why=show?reasons(c,p,show.id,m).slice(0,2):[]
  const card=show?`<button class="nextshow" data-act="c-show${show.id}"><img alt="" src="./venues/${q.photo(show.place)}.webp"><span class="name"><b>${places[show.place].city}</b><small>${q.flag(places[show.place].flag)}${say(level(show))}</small></span><span class="when"><b>${away?tr`In ${counted(away,'week')}`:tr`This week`}</b><small>${dates(show.week)}</small></span></button>
  ${off?`<p>${off}</p>`:''}${why.map((s,i)=>`<p class="${i?'':'says'}">${s}</p>`).join('')}
- <p class="muted">${big?tr`Up to ${K.metres(big.tall)}, ${money(big.purse)} in prizes.`:''} ${t?t.km<30?tr`Ten minutes from the yard.`:t.air?tr`${thousands(t.km)} km by air.`:tr`${thousands(t.km)} km by road.`:''}</p>`:`<p>${off||tr`Nothing more is planned this season.`}</p>`
+ <p class="muted">${big?tr`Up to ${K.metres(big.tall)}, ${money(big.purse)} in prizes.`:''} ${t?t.km<30?'':t.air?tr`${thousands(t.km)} km by air.`:tr`${thousands(t.km)} km by road.`:''}</p>`:`<p>${off||tr`Nothing more is planned this season.`}</p>`
  const list=late.length?`<table class="ledger stops"><tbody>${late.map(s=>{const w=showOf(c.season,s.show)!;return `<tr class="to" data-act="c-show${s.show}" tabindex="0" role="button"><td>${tr`Week ${s.week}`}</td><td>${q.flag(places[w.place].flag)}${places[w.place].city}</td><td>${s.why[0]?because(s.why[0],namesOf(c,m),lang()):''}</td></tr>`}).join('')}</tbody></table>`:''
  const body=`<div class="duo athome"><section>${q.talk}<dl class="ridefor">${q.aims.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>${q.letters}${q.stable}</section>
- <section>${card}<h4 class="chapter">${chapter.name[lang()]}</h4><p>${chapter.about[lang()]}${aim?` ${aimText(aim,namesOf(c,m),lang())}.`:''}</p>${list}</section></div>`
+ <section>${card}<h4 class="chapter">${chapter.name[lang()]}</h4><p>${chapter.about[lang()]}${aim?' '+tr`The aim: ${aimText(aim,namesOf(c,m),lang())}.`:''}</p>${list}</section></div>`
  const weeks=stop&&!here?stop.week-y.week:0,go=here?btn('c-show'+here.id,tr`To ${places[here.place].city}`,'primary'):weeks>1?btn('c-pass',tr`On to ${places[show!.place].city}, week ${stop!.week}`,'primary'):btn('c-week',tr`On to week ${y.week+1}`,'primary')
  return {body,actions:go+(here||weeks>1?btn('c-week',tr`Stay at home this week`,'secondary'):'')+btn('c-all',tr`All shows this week`,'secondary'),ground:q.photo(show?.place??[...inWeekOf(c)][0]??'dublin')}
 }

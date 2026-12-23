@@ -283,14 +283,21 @@ const aimOf=(c:K.Career,ch:Chapter,q:Now,goal:number,before:readonly Stop[]):Aim
  return {chapter,k:'top',level:goal}
 }
 // Reasons grow old: a horse is ready, a round for the licence is ridden. The
-// shows stay as they are, only what speaks for them is asked for again.
+// shows stay as they are. What no longer holds goes, and only a show that has
+// nothing left to speak for it is asked again.
 export function renew(c:K.Career,m:Memory|undefined,p:Plan):Plan{
- const y=c.state!,q=start(c),goal=goalOf(q),now=chapterAt(y.week),stops=p.stops.map((s):Stop=>{
+ const y=c.state!,q=start(c),goal=goalOf(q),now=chapterAt(y.week),said=new Set<string>()
+ const holds=(w:Why)=>{
+  if(w.k==='licence')return q.licence<3
+  if(w.k!=='raise')return w.k!=='door'||!y.log.some(r=>r.l>=w.level)
+  const h=q.horses.find(h=>h.id===w.h),key=w.h+'/'+w.tall;return !!h&&w.tall>h.grade&&!said.has(key)&&!!said.add(key)
+ }
+ const stops=p.stops.map((s):Stop=>{
   if(s.week<y.week)return s
-  const why=weigh({c,m,q:copy(q),taken:[],goal},showOf(c.season,s.show)!,chapterAt(s.week))?.why.filter(w=>w.k!=='tour'||w.need);return why?.length?{...s,why}:s
- }),late=stops.filter(s=>s.week>=y.week)
- foresee(c,late);spread(late)
- return {...p,stops,aims:p.aims.flatMap(a=>a.chapter===now.id?named(c,aimOf(c,now,q,goal,late),stops):[a])}
+  const old=s.why.filter(holds);if(old.length)return {...s,why:old}
+  const why=weigh({c,m,q:copy(q),taken:[],goal},showOf(c.season,s.show)!,chapterAt(s.week))?.why.filter(w=>w.k!=='tour'||w.need).filter(holds);return why?.length?{...s,why}:s
+ })
+ return {...p,stops,aims:p.aims.flatMap(a=>a.chapter===now.id?named(c,aimOf(c,now,q,goal,stops.filter(s=>s.week>=y.week)),stops):[a])}
 }
 // A clear round somewhere is an aim only with a name.
 const named=(c:K.Career,a:Aim,stops:Stop[]):Aim[]=>{if(a.k!=='clear')return [a];const p=stops.filter(p=>chapterAt(p.week).id===a.chapter).at(-1);return p?[{...a,place:showOf(c.season,p.show)!.place}]:[]}

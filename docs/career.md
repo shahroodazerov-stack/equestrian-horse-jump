@@ -21,6 +21,18 @@ A season has 47 weeks, from the winter shows in January to the World Final in De
 
 `content/money.ts` is a table of prices and prizes with its sources for the next version of the money rules. Nothing in the game uses it yet. `npx tsx tools/career/money.ts sum` rides the same careers with today's rules and with the table.
 
+## Who speaks
+
+Six people have something to do with you: Hanneke the trainer, Tomek the groom, Philippa who owns a horse, Valentin who deals in them, and two riders who start in your classes, Halvard Nesset and Luana Prates. How warmly each of them speaks is worked out from what happened and is never stored.
+
+- **Scenes** are rare and have a reason that goes back: a fence that a horse stopped at twice, a promise, a rival beaten by two tenths. `content/story/scenes.ts` says when one fits, `content/story/en` and `de` hold the words, `web/career/story.ts` chooses, `web/career/talk.ts` draws it, keeps it open until it is answered and carries out what was agreed.
+- **The rail** speaks after every round, in one breath and only about that round (`web/career/rail.ts`, `content/story/*/rail.ts`). A scene goes first where there is one. Of the sentences that fit, the one that was heard the longest time ago is said.
+- **What you ride for** stands on the page of the week: the next thing, this year, one day (`web/career/aims.ts`).
+
+## The jump-off
+
+A jump-off is the course that was just ridden with fences taken out. `content/jumpoff.ts` cuts it, `content/jumpoffs.json` holds which fences stay and the way between them for all 64 courses, and `npx tsx tools/courses/jumpoffs.ts` looks for them again after a course has changed. A cut is only kept if a horse has ridden it clear three times. National shows end with a Small Grand Prix at 1.20 m, open to horses up to 1.25 m, so that a first show has a Sunday.
+
 ## What a horse is in the game
 
 The simulation knows two things about a horse, and the career uses only these: the build (even, long or short stride) and the fatigue at the start. Each point of freshness that is missing puts 0.8 points of fatigue on the start. Fitness decides how much a round costs and how fast a horse recovers. The height a horse is ready for is an entry rule and not a change to the way it jumps. The pages say so in the same words.
@@ -47,4 +59,4 @@ Three more ride among them and belong to the story: Halvard, Luana and Valentin.
 
 `disk.career` keeps `season`, `cash`, `places` and `owned` as before and adds `state`, which carries its own version. Older saves load unchanged. Up to three more careers wait in `disk.parked`. The class in progress is saved before every round, so a crash costs the round and nothing else.
 
-`tests/career-ui.mjs` opens every page at three sizes, enters a class, retires and reloads. `tests/career.ts` checks the calendar, the courses, ranking, standings, order of start, entry rules, money over many seasons with a weak, a fair and a strong model of a rider, and saves. `tests/season.ts` checks facts against real rides, the three riders, the plans of thirty careers, the table of money and the memory in a save. `tools/career/play.ts` plays seasons without a screen, `tools/career/season.ts` prints how many hours a season takes and how often the three are met.
+`tests/career-ui.mjs` opens every page at three sizes, enters a class, retires and reloads. `tests/career.ts` checks the calendar, the courses, ranking, standings, order of start, entry rules, money over many seasons with a weak, a fair and a strong model of a rider, and saves. `tests/career/season.test.ts` checks facts against real rides, the three riders, the plans of thirty careers, the table of money and the memory in a save. `tests/career/story.test.ts` holds what is said in ten careers against the rules, `rail.test.ts` says every sentence of the rail once, and `jumpoff.test.ts` rides every jump-off. `tools/career/play.ts` plays seasons without a screen, `tools/career/season.ts` prints how many hours a season takes and how often the three are met.
