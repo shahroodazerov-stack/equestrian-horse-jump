@@ -71,7 +71,7 @@ export type Told={scene:string,who:Who,take:number,weight:number,found:Found,mom
 // has to matter more, and so has everything in weeks in which much was said.
 // A big day has an evening before it and a way home, and may be spoken about
 // from one to the other.
-const need=[0,48,66,66,66],apart=30
+const need=[0,48,66,66,66],apart=30,stale=9
 const share=(m:Memory,o:Moment)=>home.includes(o.where)?o.where==='winter'?2:1:big(m,o)||o.where==='drive'&&rounds(m,{from:o.at,to:o.at}).some(r=>bigClass(m,r))?5:3
 export function candidates(m:Memory,o:Moment):Told[]{
  const spoken=all(m,'said'),now=spoken.filter(f=>f.at===o.at),near=spoken.filter(f=>f.at>o.at-4&&f.at<o.at)
@@ -87,13 +87,15 @@ export function candidates(m:Memory,o:Moment):Told[]{
   if(s.often==='season'&&s.weight<72&&spoken.some(f=>f.at>o.at-5)&&dice(o.seed,'out',s.id,seasonOf(o.at))()<.34)continue
   let found:Found|undefined;try{found=s.find(m,o)}catch{found=undefined}
   if(!found||s.often==='horse'&&before.some(f=>f.h===found!.h))continue
-  const weight=s.weight+(found.much??0)+(found.facts.some(f=>f.at===o.at)?8:0)-(prior?.who===s.who?now.length?14:5:0)+jitter
-  if(weight<need[now.length]+Math.max(0,near.length-2)*7||s.weight<40&&near.some(f=>f.at>o.at-2))continue
   const used=before.map(f=>f.take??0),order=dice(o.seed,'takes',s.id),list=textsOf('en')[s.id].map((_,i)=>({i,z:order()})).filter(q=>!found!.only||found!.only.includes(q.i))
   // The one that was heard least often, then the longest ago.
   list.sort((a,b)=>used.filter(k=>k===a.i).length-used.filter(k=>k===b.i).length||used.lastIndexOf(a.i)-used.lastIndexOf(b.i)||a.z-b.z)
+  if(!list.length)continue
+  // Something that was never said goes before something that was.
+  const again=used.filter(k=>k===list[0].i).length,weight=s.weight-Math.min(2,again)*stale+(found.much??0)+(found.facts.some(f=>f.at===o.at)?8:0)-(prior?.who===s.who?now.length?14:5:0)+jitter
+  if(weight<need[now.length]+Math.max(0,near.length-2)*7||s.weight<40&&near.some(f=>f.at>o.at-2))continue
   // The same words two years running are worse than none.
-  if(list.length&&!before.some(f=>f.take===list[0].i&&f.at>o.at-110))out.push({scene:s.id,who:s.who,take:list[0].i,weight,found,moment:o})
+  if(!before.some(f=>f.take===list[0].i&&f.at>o.at-110))out.push({scene:s.id,who:s.who,take:list[0].i,weight,found,moment:o})
  }
  return out.sort((a,b)=>b.weight-a.weight)
 }

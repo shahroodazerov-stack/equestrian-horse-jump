@@ -118,10 +118,10 @@ for(let seed=from;seed<=to;seed++){
  }
 }
 }
-// Played in three processes, to be done within a minute.
+// Played in four processes, to be done within a minute.
 type Part={heard:string[],long:[string,string][],silent:number[],mostFacts:number,spokenAll:number}
 if(process.send){careers(+process.argv[2],+process.argv[3]);process.send({heard:[...heard],long:[...long],silent,mostFacts,spokenAll} satisfies Part,()=>process.exit(0));await new Promise(()=>{})}
-const others=Promise.all([[5,7],[8,10]].map(p=>new Promise<Part>((yes,no)=>{const c=fork(fileURLToPath(import.meta.url),p.map(String),{execArgv:process.execArgv});c.once('message',m=>yes(m as Part));c.once('error',no);c.once('exit',n=>n&&no(new Error('The seeds '+p+' failed')))})))
+const others=Promise.all([[3,5],[6,8],[9,10]].map(p=>new Promise<Part>((yes,no)=>{const c=fork(fileURLToPath(import.meta.url),p.map(String),{execArgv:process.execArgv});c.once('message',m=>yes(m as Part));c.once('error',no);c.once('exit',n=>n&&no(new Error('The seeds '+p+' failed')))})))
 others.catch(()=>{})
 { // The same career tells the same story.
  const [a,b]=[0,1].map(()=>telling({seed:4,level:'fair',seasons:1}));ok.deepEqual(a.said.map(s=>[s.at,s.told.scene,s.told.take,s.answer]),b.said.map(s=>[s.at,s.told.scene,s.told.take,s.answer]))
@@ -298,11 +298,11 @@ ok.ok(wet.length>3,JSON.stringify(wet));const water={n:5,kind:'water' as const}
  {const m=memory();for(const w of [8,10,12,14,16])round(m,{week:w,place:'london'});m.facts.push({k:'trade',at:stamp(1,17),what:'sold',h:1,price:20000});brings('inthepost',m,now({where:'letter',week:30,h:2,horses:[{h:2,fresh:90,ready:120}]}),[0,1,2]);brings('seen',m,now({season:2,where:'arrive',week:8,h:2,horses:[{h:2,fresh:90,ready:120}],show:{place:'rome',level:2}}),[1,2])}
  {const m=memory();round(m,{week:8,place:'london'});m.facts.push({k:'trade',at:stamp(1,17),what:'sold',h:1,price:20000,to:'valentin'},{k:'theirs',at:stamp(1,29),place:'rome',level:3,cls:'grandprix',tall:150,who:'valentin',pos:3,of:40,horse:'Paperboat'});brings('inthelist',m,now({where:'morning',week:30,h:2,horses:[{h:2,fresh:90,ready:120}]}),[0,1,2])}
 }
-careers(1,4)
+careers(1,2)
 for(const h of await others){h.heard.forEach(x=>heard.add(x));h.long.forEach(([k,v])=>long.set(k,v));silent.push(...h.silent);mostFacts=Math.max(mostFacts,h.mostFacts);spokenAll+=h.spokenAll}
 ok.deepEqual([...long],[],'A line grows over 120 characters when its slots are filled')
 // A take for a moment that needs more than ten careers: named here, so that nothing is forgotten.
-for(const id of Object.keys(en))en[id].forEach((_,i)=>ok.ok(heard.has(id+'/'+i),`Nothing brings out ${id}/${i}`))
+{const never=Object.keys(en).flatMap(id=>en[id].map((_,i)=>id+'/'+i)).filter(k=>!heard.has(k));ok.deepEqual(never,[],'Nothing brings these out')}
 // Half of all answers come up again. These scenes look at an earlier one.
 {const fs=await import('node:fs'),at=(f:string)=>new URL('../../'+f,import.meta.url),src=[...fs.readdirSync(at('content/story/')).filter(f=>f.endsWith('.ts')).map(f=>'content/story/'+f),'web/career/story.ts'].map(f=>fs.readFileSync(at(f),'utf8')).join('\n'),again=Object.keys(answers).filter(id=>src.includes(`said(m,'${id}'`)||{note:"'clear'",water:"'low'",week:"'week'",figure:"'even'",price:"'refused'"}[id]&&src.includes({note:"'clear'",water:"'low'",week:"'week'",figure:"'even'",price:"'refused'"}[id]!));ok.ok(again.length*2>=Object.keys(answers).length,'Remembered: '+again)}
 
