@@ -4,6 +4,7 @@
 // horses share one set of maps.
 import * as T from 'three'
 import {slack} from './horse/muscles'
+import {swell} from './horse/flex'
 import {rand} from './mesh'
 import {coat as coatOf,patches} from '../content/coats'
 import type {Horse} from '../content/wardrobe'
@@ -52,6 +53,9 @@ export const patchesOf=(n:number)=>(patches[n-1]??patches[0]).map(p=>new T.Vecto
 type Fur={material:T.Material,eye:{value:T.Vector4}}
 const furs=new WeakMap<T.Material,Fur>()
 export const furOf=(coat:T.Material)=>furs.get(coat)
+// The 24 numbers of horse/muscles.ts that a coat is drawn with, for what lies on it.
+const works=new WeakMap<T.Material,Float32Array>()
+export const workOf=(coat:T.Material)=>works.get(coat)
 export type Film={soil:T.Vector4,bed:T.Color,water:T.Vector2}
 // Turns the shader of the coat into one for tufts. Every tuft has the colour of
 // the place where it grows. It leaves the skin at a flat angle, the way the coat
@@ -110,9 +114,12 @@ export function hide(look:Horse,low:boolean,built=false){
     groomed:{value:new T.Vector2(clips[look.clip]??0,brushes[look.marks]??0)},patchAt:{value:patchesOf(pied)},
     socks:{value:new T.Vector4(...look.legs.map((l,i)=>(heights[l]??heights.none)[i%2]) as [number,number,number,number])},blaze:{value:new T.Vector4(...faces[look.face]??faces.none)},
     soil:{value:film.soil},bed:{value:film.bed}})
-   shader.vertexShader=(built?'attribute vec3 rest;':'')+'varying vec3 restAt,restLay;varying float rainOn;uniform vec4 soakNow;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n rainOn=smoothstep(.12,.55,soakNow.x);restAt='+(built?'rest':'position')+';restLay=tangent.xyz;')
+   const place=built?'rest':'position'
+   shader.vertexShader=(built?'attribute vec3 rest;':'')+'varying vec3 restAt,restLay;varying float rainOn,tense_;uniform vec4 soakNow;'+swell+'\n'+shader.vertexShader
+    .replace('#include <beginnormal_vertex>',`#include <beginnormal_vertex>\n swell(${place},objectNormal);objectNormal=flexN;tense_=flexAt;`)
+    .replace('#include <begin_vertex>',`#include <begin_vertex>\n transformed+=flexMove;rainOn=smoothstep(.12,.55,soakNow.x);restAt=${place};restLay=tangent.xyz;`)
    shader.fragmentShader=`
-    varying vec3 restAt,restLay;varying float rainOn;
+    varying vec3 restAt,restLay;varying float rainOn,tense_;
     uniform sampler2D pigmentMap,formMap,strands;uniform vec2 water,shadeOf;uniform vec3 hideMotion,coatTone,paleTone,darkTone,bed;uniform vec4 reachOf,socks,soil,blaze,mixOf;uniform vec2 dapples,groomed;
     float hideHorn,hideBare,hideSweat,hideWhite,hideFine,hideAO,hideShorn,hideBrush,hideForm,hideThin,hideVelvet,hidePatch,hideFoam,hideClump,hideTuft,hideInk;vec3 hideDye;vec2 hideRise;${patchwork}
     float h1(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
@@ -174,11 +181,13 @@ export function hide(look:Horse,low:boolean,built=false){
     float pale=clamp(shade_*reachOf.y,0.,1.),sooty=clamp(-shade_*shadeOf.x,0.,1.);
     // The slopes of the muscles, and how far a place stands out from what is round it.
     vec3 form=texture2D(formMap,vNormalMapUv).rgb*2.-1.;hideForm=form.b;
+    // Where a muscle works at this moment the grooves round it draw in and the veins fill.
+    float work_=clamp(tense_,0.,1.);hideForm*=1.+work_*mix(.75,.20,step(0.,hideForm));
     // A horse at work has harder muscles and fuller veins. Skin and sinew lie
     // tight over forearm and gaskin and round their furrows off.
     // Pale hair scatters the light and rounds every form off.
     float light_=dot(coatTone,vec3(.3,.6,.1));
-    hideRise=form.xy*.42*(.80+.34*clamp(hideMotion.y,0.,1.))*mix(.58,1.,smoothstep(.84,1.14,R.y))*mix(1.,.46,smoothstep(.05,.30,light_))*mix(1.,1.22,smoothstep(1.10,1.18,R.x)*step(1.4,R.y));
+    hideRise=form.xy*.42*(.80+.34*clamp(hideMotion.y,0.,1.)+.80*work_)*mix(.58,1.,smoothstep(.84,1.14,R.y))*mix(1.,.46,smoothstep(.05,.30,light_))*mix(1.,1.22,smoothstep(1.10,1.18,R.x)*step(1.4,R.y));
     // Where the hair is pale it is also short and thin.
     hideThin=pale*(1.-dark);hideTuft=.30*tone+.10*hideFine+.16*cloudB;
     // The shine gathers on the ridges. Between them the colour is clear.
@@ -431,7 +440,7 @@ export function hide(look:Horse,low:boolean,built=false){
     reflectedLight.indirectDiffuse*=mix(vec3(1.),sqrt(hue),.16*furry)*(1.+furry*(.38+.32*hideForm*(1.-smoothstep(.08,.42,dot(hideDye,vec3(.3,.6,.1))))+.5*tone)*(1.-.7*hideWhite));
    `)
   }
-  material.customProgramCacheKey=()=>'hide-6'+(low?'-low':'')+(built?'-built':'')
+  material.customProgramCacheKey=()=>'hide-7'+(low?'-low':'')+(built?'-built':'')
   if(!low){
    const hair=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.44,ior:1.5,anisotropy:.52,anisotropyRotation:Math.PI/2,side:T.DoubleSide,alphaToCoverage:true}),eye={value:new T.Vector4()}
    hair.normalMap=maps.relief;(hair as {defines?:Record<string,unknown>}).defines={...(hair as {defines?:Record<string,unknown>}).defines,HIDE_RICH:0}
@@ -439,9 +448,10 @@ export function hide(look:Horse,low:boolean,built=false){
    // two materials later, and the tufts must not get the coat's share as well.
    const paint=material.onBeforeCompile
    hair.onBeforeCompile=(shader,r)=>{paint.call(material,shader,r);shader.uniforms.eye=eye;tuft(shader)}
-   hair.customProgramCacheKey=()=>'hide-6-fur'+(built?'-built':'')
+   hair.customProgramCacheKey=()=>'hide-7-fur'+(built?'-built':'')
    furs.set(material,{material:hair,eye})
   }
  }
+ works.set(material,work)
  return {material,state,film,work}
 }

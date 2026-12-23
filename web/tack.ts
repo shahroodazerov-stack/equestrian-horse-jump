@@ -9,6 +9,8 @@ import {weave,frameOf} from './cloth'
 import {hides} from './keeper'
 import type {Horse} from '../content/wardrobe'
 import {capOn} from './horse/cap-fit'
+import {swell} from './horse/flex'
+import {workOf} from './hide'
 
 type Part='leather'|'metal'|'cloth'|'rope'|'fleece'|'boot'|'knit'|'braid'|'gem'|'wrap'
 const parts=new Map<Part,{geometry:T.BufferGeometry,base:number}>()
@@ -44,6 +46,14 @@ export function dress(m:T.MeshStandardMaterial,key:string,uniforms:Record<string
     #endif${after}`)
  }
  m.customProgramCacheKey=()=>'tack-'+key
+ return m
+}
+// Breastplate, martingale and their buckles ride on the muscles of shoulder and breast.
+function onSkin(m:T.Material,work:Float32Array|undefined,built:boolean){
+ if(!work)return m
+ const old=m.onBeforeCompile.bind(m),key=m.customProgramCacheKey()+'-skin'+(built?'-built':''),place=built?'rest':'position'
+ m.onBeforeCompile=(shader,r)=>{old(shader,r);shader.uniforms.muscleWork={value:work};shader.vertexShader=(built?'attribute vec3 rest;':'')+swell+'\n'+shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>\n swell(${place},vec3(0.));transformed+=flexMove;`)}
+ m.customProgramCacheKey=()=>key
  return m
 }
 // Sewn leather. The first colour channel is the distance to the cut edge.
@@ -197,7 +207,7 @@ export function saddlery(horse:T.SkinnedMesh,k:Kit){
   if(part==='knit'&&o.bonnet==='none')continue
   const own=pick(geometry,worn),g=own&&part==='knit'?capOn(own,horse.geometry):own
   if(!g)continue
-  const m=new T.SkinnedMesh(g,make[part]())
+  const stuff=make[part](),m=new T.SkinnedMesh(g,part==='leather'||part==='metal'?onSkin(stuff,workOf(horse.material as T.Material),!!horse.geometry.attributes.rest):stuff)
   m.name='Tack '+part;m.bind(horse.skeleton,new T.Matrix4());m.frustumCulled=false
   m.castShadow=m.receiveShadow=true
   root.add(m)
