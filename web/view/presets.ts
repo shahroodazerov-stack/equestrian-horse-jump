@@ -4,7 +4,7 @@
 // finer step adds a column and reads it from presetOf.
 // How often the passes of the lens look at the picture.
 export type Passes={
- samples:number, // for each pixel along an edge
+ samples:number, // for each pixel along an edge. With 2 the grass before the lens turns harder
  arcs:number,    // contact shade: directions
  steps:number,   // and how far apart along each
  blur:number,    // points in the blur of near and far
@@ -25,7 +25,7 @@ export type Preset={
  passes:Passes
 }
 const performance:Preset={name:'performance',low:true,rich:false,scale:[.67,.67],nearShade:0,farShade:1536,pictures:1024,plants:.55,leafShade:true,brief:0,casters:.24,passes:{samples:0,arcs:0,steps:0,blur:0,beams:0}}
-const balanced:Preset={name:'balanced',low:false,rich:true,scale:[.96,.96],nearShade:2048,farShade:3072,pictures:2048,plants:.62,leafShade:true,brief:5,casters:0,passes:{samples:2,arcs:2,steps:5,blur:28,beams:16}}
+const balanced:Preset={name:'balanced',low:false,rich:true,scale:[.96,.96],nearShade:2048,farShade:3072,pictures:2048,plants:.62,leafShade:true,brief:5,casters:0,passes:{samples:4,arcs:2,steps:5,blur:28,beams:16}}
 const cinematic:Preset={name:'cinematic',low:false,rich:true,scale:[1.17,1.6],nearShade:0,farShade:4096,pictures:0,plants:1,leafShade:false,brief:14,casters:0,passes:{samples:4,arcs:3,steps:6,blur:44,beams:26}}
 export const presets={performance,balanced,cinematic}
 // Without a graphics card Balanced has never had the effects of the lens.
