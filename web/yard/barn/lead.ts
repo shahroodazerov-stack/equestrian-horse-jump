@@ -7,6 +7,7 @@ import {ease,type Loose,type Wish} from '../loose'
 import type {Led,Manner} from '../hands'
 import type {Lens,Stage} from './stage'
 import {ticking,type Hand} from './input'
+import {startling} from './fright'
 import {box,doorLens,greeting} from './door'
 import {gate} from './gate'
 import {cuffAt,cuffTo,sleeve} from './grip'
@@ -38,8 +39,9 @@ export async function lead(set:Stage,l:Loose,m:Manner,{field=0,say=()=>{}}:{fiel
  // Where the way reaches the door.
  let door=0,near=1e9;for(let s=0;s<way.length;s+=.02){const d=way.at(s).distanceTo(from(-1.75,.32).setY(0));if(d<near){near=d;door=s}}
  door=halt(door)
- const spots=[{at:door-1.15,look:from(9,-3.5).setY(.5)},{at:door*.52,look:V(-2.1,.8,-5.6)},{at:door*.76,look:from(-.2,-3.1).setY(.9)}]
- const frights=m.startles.slice(0,3).map((id,i)=>({id,...spots[i],hard:1-i*.35,seen:0,pulled:0,met:false,done:false})).sort((a,c)=>a.at-c.at)
+ const spots=[{at:door-1.15,look:from(3.3,-1.55).setY(.5)},{at:door*.52,look:V(-2.1,.8,-5.6)},{at:door*.76,look:from(-2.75,-1.35).setY(.4)}]
+ const frights=m.startles.slice(0,3).map((id,i)=>({id,...spots[i],hard:1-i*.35,seen:0,pulled:0,met:false,done:false,thing:startling(id)})).sort((a,c)=>a.at-c.at)
+ for(const f of frights)if(f.thing){f.thing.root.position.copy(f.look).setY(0);f.thing.root.rotation.y=2.2-f.at*.6;f.look=f.look.clone().setY(.25);f.thing.step(0,0);set.world.add(f.thing.root)}
  const own=mix(feel.own[0],feel.own[1],.55*m.lively+.45*m.pull),ahead=(m.pull-.5)*.42
  const s={time:0,phase:'box' as 'box'|'walk'|'door'|'free'|'gone',open:0,horse:0,pace:0,me:0,mine:0,going:0,stood:9,square:1,tight:0,loose:0,way:0,held:0,free:0,trot:0,head:0,sway:0}
  const hand=thing('hand'),snap=thing('snap'),arm=sleeve(),rope=lay(set.world);hand.matrixAutoUpdate=snap.matrixAutoUpdate=false;set.world.add(hand,snap,arm.mesh)
@@ -92,6 +94,7 @@ export async function lead(set:Stage,l:Loose,m:Manner,{field=0,say=()=>{}}:{fiel
   s.sway+=s.mine*dt*2*PI/1.45
   pose=l.pose(s.time,calm(dt,wish()));ring.copy(chin).applyMatrix4(pose.face).applyMatrix4(pose.root)
   lens=view();g.light(p.setFromMatrixPosition(pose.root));g.eye(lens.from);b.open(ease(s.open)*1.5);air.step(dt,s.time)
+  for(const f of frights)f.thing?.step(s.time,clip(1.2-Math.hypot(pose.root.elements[12]-f.look.x,pose.root.elements[14]-f.look.z)/5))
  }
  // The horse stops only where all its feet are on the ground.
  function move(dt:number,want:number){
@@ -147,7 +150,7 @@ export async function lead(set:Stage,l:Loose,m:Manner,{field=0,say=()=>{}}:{fiel
   draw(width:number,height:number,cut=false){set.draw(lens,width,height,cut)},
   get lens(){return lens},
   deed():Led{const met=frights.filter(f=>f.met);return {did:'lead',slack:s.way?s.loose/s.way:1,let:met.length?met.filter(f=>f.pulled<feel.pulled).length/met.length:1,frights:met.map(f=>f.id),field,seconds:Math.round(s.time)}},
-  dispose(){b.dispose();g.dispose();rope.dispose();air.dispose();set.world.remove(hand,snap,arm.mesh);arm.mesh.geometry.dispose()}
+  dispose(){for(const f of frights)if(f.thing){set.world.remove(f.thing.root);f.thing.dispose()}b.dispose();g.dispose();rope.dispose();air.dispose();set.world.remove(hand,snap,arm.mesh);arm.mesh.geometry.dispose()}
  }
 }
 void sign
