@@ -20,7 +20,9 @@ export function limber(skeleton:T.Skeleton){
  const at=skeleton.bones.findIndex(b=>b.name==='Spine')
  if(skeleton.bones.some(b=>b.name===CHEST)||at<0)return skeleton
  const chest=new T.Bone();chest.name=CHEST;skeleton.bones[at].parent?.add(chest)
- skeleton.bones.push(chest);skeleton.boneInverses.push(skeleton.boneInverses[at].clone());skeleton.init()
+ // A copied skeleton shares its list of inverses with the model it came from, so the list
+ // is made anew. The list of bones is its own.
+ skeleton.bones.push(chest);skeleton.boneInverses=[...skeleton.boneInverses,skeleton.boneInverses[at].clone()];skeleton.init()
  return skeleton
 }
 // Once for each geometry, however many horses share it.

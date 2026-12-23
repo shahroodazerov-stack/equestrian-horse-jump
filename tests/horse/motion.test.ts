@@ -110,8 +110,12 @@ for(let seed=0;seed<300;seed++){
 // The back has a joint more than the file, and every point of skin still has all of
 // its weight. What lies under the saddle stays with the saddle.
 for(const low of [true,false]){
- const {horse}=pair(await mare(low),0,0,low,schooling) as unknown as {horse:SkinnedMesh},names=horse.skeleton.bones.map(b=>b.name),{position:p,skinIndex:j,skinWeight:w}=horse.geometry.attributes
+ const model=await mare(low)
+ const {horse}=pair(model,0,0,low,schooling) as unknown as {horse:SkinnedMesh},names=horse.skeleton.bones.map(b=>b.name),{position:p,skinIndex:j,skinWeight:w}=horse.geometry.attributes
  assert.equal(names.filter(n=>n===CHEST).length,1)
+ // The model stays as it was, for the next pair made from it.
+ const {bones,boneInverses}=(model.getObjectByName('Thalia') as SkinnedMesh).skeleton
+ assert.equal(bones.length,48);assert.equal(boneInverses.length,48)
  const spine=names.indexOf('Spine'),chest=names.indexOf(CHEST);let front=0
  for(let i=0;i<p.count;i++){
   let sum=0
