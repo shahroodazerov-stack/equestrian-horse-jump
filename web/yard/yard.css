@@ -2,6 +2,8 @@
 body.in-yard{background:#0c0906}
 body.in-yard #behind{visibility:hidden}
 body.in-yard canvas#arena{transition:opacity .26s}
+.yard :is(header,.things,.zones),.yard:before{transition:opacity .5s .12s}
+body.yard-dark .yard :is(header,.things,.zones),body.yard-dark .yard:before{opacity:0;transition:none}
 .yard{position:absolute;inset:0;pointer-events:none;color:var(--white);text-shadow:0 1px 2px #000c,0 0 1.2em #000a}
 .yard header{position:absolute;left:var(--edge);top:5.4vh;max-width:min(24rem,58vw)}
 .yard h2{font-size:clamp(1.7rem,2.9vw,3.6rem)}
@@ -12,19 +14,22 @@ body.in-yard canvas#arena{transition:opacity .26s}
 .yard:before{content:'';position:absolute;inset:auto 0 0;height:26vh;background:linear-gradient(0deg,#080604c4,transparent)}
 .yard .zones button{padding-block:.6em .7em;color:var(--soft)}
 .yard .zones button[aria-pressed=true]{color:var(--white)}
-.yard .zones button:is(:hover,:focus-visible){background-color:var(--white);color:var(--ink);text-shadow:none;outline:0}
 .yard .ways{display:flex;align-items:center;gap:.4rem;margin-left:auto;margin-right:-.7em}
 .yard :is(.plain,.crumb){min-height:2.6em;color:var(--white)}
-.yard :is(.plain,.crumb):is(:hover,:focus-visible){color:var(--ink);text-shadow:none}
-/* A thing beside the box. The button lies over it and has no body of its own. */
+/* A thing beside the box. The button lies over it and has no body of its own.
+   Its name hangs there on a tag of leather, and where you are the tag is brass:
+   the plate of the interface, on the name and not on the thing. */
 .yard .hung{position:absolute;display:block;min-width:2.8rem;min-height:2.8rem}
-.yard .hung:focus-visible{outline:2px solid var(--white);outline-offset:.35rem}
+.yard .hung.here{isolation:auto;--white:#fbf6ea;--soft:#cdc2ae}
+.yard .hung.here:after{content:none}
 .yard .hung b,.yard .hung small{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;text-align:center}
-.yard .hung b{top:calc(100% + .1rem);font-weight:600;color:var(--soft);transition:color .15s}
-.yard .hung small{top:calc(100% + 1.65rem);white-space:normal;width:15rem;line-height:1.35;color:var(--white);opacity:0;transition:opacity .15s}
-.yard .hung:is(:hover,:focus-visible){z-index:2}
-.yard .hung:is(:hover,:focus-visible,:active) b{color:var(--white)}
-.yard .hung:is(:hover,:focus-visible,:active) small{opacity:1}
+.yard .hung b{top:calc(100% + .1rem);padding:.2em .7em .26em;font-weight:600;color:#ecdcba;text-shadow:0 -1px 0 #000a;background:linear-gradient(0deg,#0006,#fff1),url(../interface/material/hide.webp) 0 0/14rem var(--havana);border-radius:.14em;box-shadow:inset 0 0 0 1px #0007,inset 0 1px 0 1px #ffe9c81f,0 2px 5px #000a}
+.yard .hung.here b{color:var(--engraved);text-shadow:0 1px 0 #ffeebc80;background:none;box-shadow:none;border:1px solid #0000;border-image:url(../interface/material/plate.webp) 51 fill/1.133rem/.533rem}
+body.hc .yard .hung b{background:#000;color:#fff}
+body.hc .yard .hung.here b{background:#ffd75e;color:#000;border-image:none;text-shadow:none}
+.yard .hung small{top:calc(100% + 2.25rem);white-space:normal;width:15rem;line-height:1.35;color:var(--white);text-shadow:0 1px 2px #000c,0 0 1.2em #000a;opacity:0;transition:opacity .15s}
+.yard .hung:is(:hover,:focus-visible,.here){z-index:2}
+.yard .hung:is(:hover,:focus-visible,:active,.here) small{opacity:1}
 .yard .hung.flip small{left:auto;right:0;transform:none;text-align:right}
 .yard .hung.flop small{left:0;transform:none;text-align:left}
 .yard .hung:disabled{opacity:.45;cursor:default}
@@ -61,6 +66,8 @@ body.hc .yard{text-shadow:0 0 .2em #000,0 0 .5em #000,0 0 1em #000}
  .yard .zones button{flex:none}
  .yard footer{flex-direction:column;align-items:stretch;flex-wrap:nowrap}
  .yard .lines{bottom:calc(3.6vh + 3.6rem)}
+ /* Two rows of buttons stand below it here. */
+ .yard .said{bottom:calc(3.6vh + 8.1rem);text-wrap:balance}
  .yard .hung small{width:9.5rem;font-size:.82em}
  .yard .hung[data-hung=lead]:not([style]){left:8%;top:52%}
  .yard .hung[data-hung=lead]:not([style]) small{left:0;transform:none;text-align:left}

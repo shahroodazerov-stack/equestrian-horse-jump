@@ -247,8 +247,11 @@ export async function stableSet(r:T.WebGLRenderer,models:{full:T.Object3D,light?
   async ready(){
    aim(0,innerWidth/innerHeight);camera.updateProjectionMatrix()
    const room_=new T.WebGLRenderTarget(2,2,{type:T.HalfFloatType}),was=r.getRenderTarget()
-   r.setRenderTarget(room_);const done=r.compileAsync(world,camera);r.setRenderTarget(was)
-   await done.catch(()=>{});room_.dispose()
+   r.setRenderTarget(room_);r.compile(world,camera);r.setRenderTarget(was);room_.dispose()
+   // compileAsync asks every material, and one that is let go in the meantime
+   // makes it fail for good. The programs themselves can always be asked.
+   const late=performance.now()+20000,done=()=>(r.info.programs??[]).every(p=>(p as unknown as {isReady?():boolean}).isReady?.()??true)
+   while(!done()&&performance.now()<late)await new Promise(go=>setTimeout(go,10))
   },
   // Drag, pinch, wheel and keys walk round the horse.
   hold(canvas:HTMLCanvasElement){

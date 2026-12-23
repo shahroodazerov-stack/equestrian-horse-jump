@@ -69,6 +69,51 @@ export const standing:[number,Line][]=[
  [101,n=>tr`${n} will go where you look.`]
 ]
 export const standingOf=(trust:number,name:string)=>standing.find(([to])=>trust<to)![1](name)
+// The first line over a box: what can be seen from where you stand, and no
+// verdict. Each has to be true of the picture that web/yard/barn/door.ts makes.
+export type Door='comes'|'looks'|'waits'|'turns'
+export const greets:Record<Door,readonly Line[]>={
+ comes:[
+  n=>tr`${n} is at the door before you are, both ears forward.`,
+  n=>tr`First a nose over the door, then the rest of ${n}.`,
+  n=>tr`${n} leaves the hay and comes to see what you have brought.`,
+  n=>tr`${n} was listening. The head is out before you say a word.`
+ ],
+ looks:[
+  n=>tr`The head goes up, the ears go forward. ${n} has a look at you.`,
+  n=>tr`${n} watches you come and stays a step behind the door.`,
+  n=>tr`Two ears above the door, then two eyes. ${n} takes note.`,
+  n=>tr`${n} stops chewing until it is clear who you are.`
+ ],
+ waits:[
+  n=>tr`One ear turns to you. ${n} stays where the straw is deep.`,
+  n=>tr`${n} has seen you and does not move a foot.`,
+  n=>tr`${n} keeps half a box between the two of you.`,
+  n=>tr`${n} looks. You may come closer, but nobody will meet you.`
+ ],
+ turns:[
+  n=>tr`One ear came round and went back. ${n} shows you the tail.`,
+  n=>tr`${n} heard you, and goes on looking into the corner.`,
+  n=>tr`You get to see the tail of ${n}, and that is all.`,
+  n=>tr`${n} knows that somebody is there. The head stays down.`
+ ]
+}
+// When you come back to it from work, with the hands still smelling of it.
+export const again:Record<Door,Line>={
+ comes:n=>tr`${n} comes along as far as the door and leans over it.`,
+ looks:n=>tr`${n} watches you hang everything up again.`,
+ waits:n=>tr`${n} has gone back to the deep straw. One ear stays with you.`,
+ turns:n=>tr`${n} has had enough of hands for today.`
+}
+// A strong temper shows at the door, too: how it looks from outside, on its
+// low side and on its high side.
+export const shows:Record<string,readonly [()=>string,()=>string]>={
+ calm:[()=>tr`Those ears are never still.`,()=>tr`The breath goes slow and deep.`],
+ bold:[()=>tr`Every sound in the roof has to be looked at.`,()=>tr`The roof creaks, and not an eyelid moves.`],
+ careful:[()=>tr`There is hay in the water again.`,()=>tr`The straw lies as neat as it was laid.`],
+ friendly:[()=>tr`Your hand may wait.`,()=>tr`That nose would like to know every pocket.`],
+ quick:[()=>tr`It takes a while until a new sound has a name.`,()=>tr`The eyes go to the bolt, then to your hand.`]
+}
 // Each side of a temper in one plain word, for what you have found out.
 export const natures:Record<string,[string,string,string]>={calm:['hot','even','calm'],bold:['timid','sensible','bold'],careful:['careless','fair','careful'],friendly:['proud','civil','friendly'],quick:['slow to learn','willing','quick to learn']}
 export const natureOf=(k:string,n:number)=>say(natures[k][n<40?0:n<62?1:2])

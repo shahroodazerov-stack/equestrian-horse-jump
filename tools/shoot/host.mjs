@@ -22,7 +22,7 @@ export async function serve(say,port=5190){
  return {vite,base:'http://127.0.0.1:'+vite.httpServer.address().port+'/'}
 }
 const fonts=['600','700'].map(w=>`<link rel="stylesheet" href="/node_modules/@fontsource/barlow-condensed/latin-${w}.css">`).join('')
-export const page=body=>'<!doctype html><link rel="icon" href="data:,">'+fonts+'<body style="margin:0">'+body
+export const page=body=>'<!doctype html><link rel="icon" href="data:,">'+fonts+'<body style="margin:0"><main id="ui" hidden></main><div id="live" hidden></div>'+body
 export const start=()=>{
  const gpu=process.env.GPU==='1'
  const flags=gpu?['--enable-unsafe-webgpu','--use-vulkan=swiftshader','--enable-features=Vulkan','--disable-features=VulkanFromANGLE']:[]

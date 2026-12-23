@@ -40,6 +40,8 @@ export function turnLight(sc:T.Scene,c:Course,sun:T.DirectionalLight){
  if(same&&from.rig.haze===to.rig.haze&&from.rig.sky===to.rig.sky)return
  const a=from.rig,b=to.rig,v=new T.Vector3(),tint=(r:typeof a)=>new T.Vector3(...r.tint).multiplyScalar(r.sun),k0=tint(a),k1=tint(b)
  const {surround,total}=surroundOf(after,to),first=sc.environment
+ // Prepared behind the loading screen, see web/view/warm.ts.
+ sc.userData.nextEnvironment=surround
  const probe=sc.getObjectByName('Diffuse surround') as T.LightProbe|undefined,next=diffuseProbe(surround,0)
  next.name='Diffuse surround to come';sc.add(next)
  const dome=(sc.getObjectByName('Cloud layer') as T.Mesh<T.BufferGeometry,T.ShaderMaterial>|undefined)?.material

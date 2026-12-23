@@ -9,7 +9,7 @@ import {scatter} from './cells'
 let sheets:[T.DataArrayTexture,T.DataArrayTexture]|undefined,going:Promise<void>|undefined
 export const loadHouses=()=>going??=twelve('wild/homes').then(p=>{sheets=p}).catch(e=>{going=undefined;throw e})
 
-export const L={planks:0,boards:1,black:2,plaster:3,stone:4,stucco:5,rubble:6,thatch:7,tile:8,shingle:9,slats:10,siding:11,glass:12,paper:13,bloom:14,plain:15}
+export const L={planks:0,boards:1,black:2,plaster:3,stone:4,stucco:5,rubble:6,thatch:7,tile:8,shingle:9,slats:10,siding:11,glass:12,paper:13,bloom:14,plain:15,hedge:16,wicker:17,cut:18}
 export type C=readonly [number,number,number]
 export type P=[number,number,number]
 const R=Math.PI/180
@@ -64,7 +64,7 @@ function pane(k:Kit,w:number,d:number,s:number,u:number,y:number,a:number,h:numb
 }
 // Two slopes. The ridge runs along z, or along x when turned.
 type Roof={w:number,d:number,y:number,pitch:number,eave:number,gable:number,thick:number,l:number,t:C,edge:C,turned?:boolean,dx?:number,dz?:number,ends?:{l:number,t:C}|undefined}
-function roof(k:Kit,o:Roof){
+export function roof(k:Kit,o:Roof){
  const {y,eave,gable,thick}=o,span=(o.turned?o.d:o.w)/2,run=(o.turned?o.w:o.d)/2,tan=Math.tan(o.pitch*R),top=y+span*tan,c=Math.cos(o.pitch*R),q=(a:number,h:number,b:number):P=>o.turned?[b+(o.dx??0),h,-a+(o.dz??0)]:[a+(o.dx??0),h,b+(o.dz??0)]
  const x=span+eave,low=y-eave*tan,z=run+gable,up=thick/c
  for(const s of [-1,1]){
@@ -271,7 +271,7 @@ export type Stand={kind:number,x:number,y:number,z:number,turn:number,size:numbe
 // Scans at their true size, tinted to the colour of the region.
 const metres=[2,2,1.8,2,1.7,1.8,1.5,.95,2.5,3,1.5,1.6]
 export function houseMaterial(warm:number){
- const [pic,rel]=sheets!,m=new T.MeshStandardMaterial({roughness:.88,vertexColors:true,side:T.DoubleSide})
+ const [pic,rel]=sheets??[null,null],m=new T.MeshStandardMaterial({roughness:.88,vertexColors:true,side:T.DoubleSide})
  m.onBeforeCompile=s=>{
   Object.assign(s.uniforms,{sheet:{value:pic},slopes:{value:rel}})
   s.vertexShader='attribute vec3 matter;varying vec3 mat_,at3,wide3;varying float own;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n{vec4 w=vec4(transformed,1.);vec3 n=normal;own=0.;\n#ifdef USE_INSTANCING\nw=instanceMatrix*w;n=mat3(instanceMatrix)*n;own=fract(instanceMatrix[3].x*.37+instanceMatrix[3].z*.71);\n#endif\nmat_=matter;at3=vec3(position.x,position.y,position.z);wide3=mat3(modelMatrix)*n;}')
@@ -304,6 +304,21 @@ export function houseMaterial(warm:number){
     if(leafy>.46+.10*r2&&d<45.)discard;bool plant=tint.g>tint.r*1.2;vec3 green=vec3(.060,.125,.028)*(.55+.9*r1);
     vec3 petal=tint*(.72+.62*r2);petal=mix(petal,petal*1.35,smoothstep(.22,.0,leafy));diffuseColor.rgb=plant?tint*(.55+1.15*r1):mix(green,petal,step(.40,r2));diffuseColor.rgb*=.55+.75*smoothstep(.5,.05,leafy);
     bump_=vec3(fr*1.3,1.);crev_=.45+.55*smoothstep(.45,.1,leafy);
+   }else if(l==16){
+    // A clipped hedge: closed all over, each leaf a little lighter or darker, soft shade where the shears went deeper.
+    // The leaves lie on the face itself, so the pattern is taken from the two directions the face runs in.
+    vec3 w_=abs(normalize(wide3));vec2 g=(w_.y>.6?at3.xz:w_.x>w_.z?at3.zy:at3.xy)*vec2(21.,23.);g+=.9*vec2(noise(g*.6),noise(g*.6+5.));vec2 id=floor(g),fr=fract(g)-.5;float r1=h2(id),r2=h2(id+31.),a_=r2*6.28;fr+=.22*(vec2(r1,h2(id+7.))-.5);vec2 le=vec2(fr.x*cos(a_)+fr.y*sin(a_),fr.y*cos(a_)-fr.x*sin(a_));float leafy=length(le*vec2(1.,1.7)),fine=1.-smoothstep(11.,46.,d);
+    float dip=noise(g*.10+3.)*.6+noise(g*.31+9.)*.4,rib=smoothstep(.05,.0,abs(le.y))*.18;
+    diffuseColor.rgb=tint*mix(1.,(.55+.95*r1)*(1.30-1.15*smoothstep(.22,.66,leafy)+rib),fine)*(.66+.70*dip);bump_=vec3((le.y*1.8+(r1-.5))*fine,(r2-.5)*1.1*fine,1.);crev_=.40+.60*mix(.8,smoothstep(.66,.25,leafy),fine);
+   }else if(l==17){
+    // Split willow, woven over and under upright stakes.
+    float row=floor(u.y/.036),k=u.x/.115+.5*mod(row,2.),v=fract(u.y/.036)-.5,over=.5+.5*cos(6.2832*k),fine=1.-smoothstep(14.,50.,d),q=noise(vec2(row*7.3,floor(u.x*1.7)));
+    diffuseColor.rgb=tint*mix(1.,(.46+.78*over)*(1.22-2.6*v*v)*(.74+.52*q),fine);bump_=vec3(-sin(6.2832*k)*.55*fine,v*1.7*fine,1.);crev_=mix(.8,.35+.65*over*(1.-2.4*v*v),fine);gloss_=.72;
+   }else if(l==18){
+    // The sawn end of a trunk: year rings round the pith, a darker heart, cracks that opened as it dried.
+    float e=length(u),a=atan(u.y,u.x),wob=.012*sin(a*3.+own*9.)+.02*(noise(u*4.)-.5),ring=.5+.5*sin((e+wob)*260.),slow=noise(vec2((e+wob)*21.,3.3)),fine=1.-smoothstep(5.,20.,d);
+    float crack=smoothstep(.10,.0,abs(fract(a*.955+.17*noise(vec2(e*9.,1.)))-.5)*e*5.)*smoothstep(.05,.2,e)*step(.55,noise(vec2(floor(a*.955)*3.7,2.)));
+    diffuseColor.rgb=tint*(.80+.34*slow)*mix(1.,.86+.24*ring,fine)*(1.-.55*crack)*(.86+.2*noise(u*11.));gloss_=.8;
    }else{diffuseColor.rgb=tint*(.86+.20*noise(u*3.7+own*3.)+.06*noise(u*31.));gloss_=.62;}
   }`)
    .replace('#include <roughnessmap_fragment>','float roughnessFactor=gloss_;')

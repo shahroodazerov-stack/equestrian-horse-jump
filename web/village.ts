@@ -100,7 +100,7 @@ class Canvas{
 }
 type Bench={g:T.Group,cloth:Canvas,r:()=>number,light:Light,fair:Fair,bulbs:number[],pools:number[][],flags:number[][],horses:Pony[]}
 export type Pony={x:number,y:number,z:number,yaw:number,coat:number,gait:'stand'|'walk'|'trot'|'canter',track?:{x:number,z:number,a:number,b:number,yaw:number,speed:number,phase:number}}
-const world=(g:T.Object3D,x:number,y:number,z:number)=>V(x,y,z).applyMatrix4(g.matrixWorld)
+const world=(g:T.Object3D,x:number,y:number,z:number)=>{g.updateWorldMatrix(true,false);return V(x,y,z).applyMatrix4(g.matrixWorld)}
 function lantern(b:Bench,g:T.Group,x:number,y:number,z:number,size=.07,pool=0){const p=world(g,x,y,z);b.bulbs.push(p.x,p.y,p.z,size);if(pool)b.pools.push([p.x,world(g,x,0,z).y+.05,p.z,pool])}
 // A string of bulbs hung between two points.
 function festoon(b:Bench,g:T.Group,a:T.Vector3,c:T.Vector3,sag=.7,gap=.75){

@@ -1,0 +1,55 @@
+// Bodies are bent out of one sculpture. What the simulation and the rider count on
+// must not move, and what lies on the horse must go along.
+import '../rig-canvas'
+import assert from 'node:assert/strict'
+import * as T from 'three'
+import {blend,breeds,buildOf,builds,displace,fitOf,moved,plainBody,shaped,standard,type Build} from '../../web/horse/build'
+import {fit} from '../../web/fit'
+import {recordOf} from '../../content/horse'
+import {pointAt,rigPoints} from '../../web/horse/rig-points'
+import {schooling} from '../../content/courses'
+import {mare} from '../rig-canvas'
+
+const far=(a:readonly number[],b:readonly number[])=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])
+// The horse the game began with: same objects, so the same pixels.
+const box=new T.BoxGeometry()
+assert.equal(shaped(box,standard),box);assert.equal(fitOf(standard),fit);assert.ok(plainBody(builds[0]))
+assert.equal(builds.length,6)
+const all:[string,Readonly<Build>][]=[...Object.entries(breeds),...builds.map((b,i)=>['mount '+i,b] as [string,Readonly<Build>])]
+for(let i=0;i<60;i++)all.push(['career '+i,buildOf({...recordOf({id:i,name:'x',look:i%6,sex:i%3,age:3+i%24}),health:{condition:i%5*25,soundness:100,feet:100}})])
+const q=rigPoints(),model=await mare(false),skin=(model.getObjectByName('Thalia') as T.SkinnedMesh).geometry.attributes.position
+for(const [name,b] of all){
+ // Seat, leathers and the soles stay to the millimetre.
+ for(const k of ['saddle','seat','pommel','cantle','stirrupBarL','stirrupBarR','back','foreHoofL','hindHoofR'] as const)
+  assert.ok(far(moved(b,q[k].at),q[k].at)<.004,`${name}: ${k} moves by ${(1e3*far(moved(b,q[k].at),q[k].at)).toFixed(1)} mm`)
+ // Where the rider's leg lies the barrel keeps its width.
+ for(const [x,y] of [[.0,1.2],[.1,1.3],[.2,1.15],[-.1,1.45]])for(const side of [-1,1])assert.ok(far(moved(b,[x,y,.30*side]),[x,y,.30*side])<.006,name+': the barrel under the leg moves')
+ // Left and right are the same, and nothing on the skin folds over or is squeezed flat.
+ const o=[0,0,0],r=[0,0,0],e=.002
+ for(let i=0;i<skin.count;i+=37){
+  const x=skin.getX(i),y=skin.getY(i),z=skin.getZ(i)
+  displace(b,x,y,z,o);displace(b,x,y,-z,r);assert.ok(Math.abs(o[0]-r[0])+Math.abs(o[1]-r[1])+Math.abs(o[2]+r[2])<1e-12)
+  assert.ok(far(o,[x,y,z])<.17,`${name} moves ${x.toFixed(2)} ${y.toFixed(2)} by ${far(o,[x,y,z]).toFixed(3)}`)
+  const J=[[x+e,y,z],[x,y+e,z],[x,y,z+e]].map(p=>{const v=[0,0,0];displace(b,p[0],p[1],p[2],v);return v.map((c,k)=>(c-o[k])/e)})
+  const det=new T.Matrix3().set(...J.flat() as [number,number,number,number,number,number,number,number,number]).determinant()
+  assert.ok(det>.25&&det<2.6,`${name} folds at ${x.toFixed(2)} ${y.toFixed(2)} ${z}: ${det.toFixed(2)}`)
+ }
+}
+// The three frames differ where a horse person looks.
+const at=(b:Readonly<Build>,x:number,y:number,z=0)=>moved(b,[x,y,z]),{thoroughbred:light,pony:cob}=breeds
+assert.ok(at(light,-.38,.98)[1]-at(cob,-.38,.98)[1]>.09,'flank');assert.ok(at(light,1.08,2.08)[0]-at(cob,1.08,2.08)[0]>.07,'length of the neck')
+assert.ok(at(cob,-.72,1.2,.3)[2]-at(light,-.72,1.2,.3)[2]>.05,'width of the quarters')
+assert.deepEqual(blend(standard,cob,1),{...cob})
+// The same horse is always the same, and two of one shape are not.
+const rec=(id:number,age=8)=>recordOf({id,name:'x',look:1,sex:1,age})
+assert.deepEqual(buildOf(rec(4)),buildOf(rec(4)));assert.notDeepEqual(buildOf(rec(4)),buildOf(rec(5)))
+assert.ok(buildOf(rec(4,24)).age>.9&&buildOf(rec(4,9)).age===0)
+// On a whole pair: one copy of a geometry for each body, points and eyes go along.
+const {pair}=await import('../../web/pair')
+const [plain,one,two]=[0,4,4].map(i=>pair(model,i,0,true,schooling))
+assert.ok(!plain.horse.geometry.attributes.rest,'the first horse is not a copy');assert.equal(one.horse.geometry,two.horse.geometry);assert.notEqual(one.horse.geometry,plain.horse.geometry)
+assert.equal(one.horse.geometry.attributes.skinWeight,plain.horse.geometry.attributes.skinWeight)
+for(const o of [plain,one])o.root.updateMatrixWorld(true)
+const nose=[plain,one].map(o=>pointAt(o.horse.skeleton,'nose')),seat=[plain,one].map(o=>pointAt(o.horse.skeleton,'seat'))
+assert.ok(nose[0].distanceTo(nose[1])>.01&&seat[0].distanceTo(seat[1])<1e-6)
+console.log('Bodies hold saddle and soles, never fold, and carry points and tack along.')

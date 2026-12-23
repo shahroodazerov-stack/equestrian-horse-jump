@@ -30,6 +30,7 @@ The horse appears in the stills in `stable/`, `venues/` and `home-*.webp`, so th
 | Field behind the barn door | [Poly Haven](https://polyhaven.com/a/lilienstein): lilienstein (Andreas Mischok) |
 | Trees, shrubs, flowers | [Poly Haven](https://polyhaven.com/models): fir_tree_01, fir_sapling, pine_tree_01, pine_sapling_small, jacaranda_tree, island_tree_01, island_tree_02, fern_02, calathea_orbifolia_01, dandelion_01, grass_medium_01 (Rob Tuytel, Rico Cilliers), tree_small_02, potted_plant_01, potted_plant_02, grass_medium_02 (Rico Cilliers), flower_gazania, searsia_burchellii, searsia_lucida (James Ray Cock, Jenelle van Heerden), didelta_spinosa (Jenelle van Heerden), rock_moss_set_01 (Kless Gyzen) |
 | Oaks and maples | [ambientCG](https://ambientcg.com): LeafSet010, 012, 016, 021, 027, 028. [Poly Haven](https://polyhaven.com/textures): tree_bark_03 (Rob Tuytel), japanese_camphor_bark (Charlotte Baglioni) |
+| Beeches, birches, tall pines, fallen leaves, bracken and dock | [ambientCG](https://ambientcg.com): LeafSet007, 011, 012, 015, 016, 028. [Poly Haven](https://polyhaven.com): pine_bark (Dimitrios Savva), weed_plant_02 (Rob Tuytel, Rico Cilliers). Pine needles, beech and birch bark, bracken, nettle, thistle and rush are drawn by the builders |
 | Bark, timber, stone, dry grass, track | [Poly Haven](https://polyhaven.com/textures): palm_bark, withered_grass (Charlotte Baglioni), pine_bark (Dimitrios Savva), rocky_trail_02, rustic_stone_wall_02 (Amal Kumar), rough_wood, sandstone_cracks, plywood (Rob Tuytel) |
 | Forest floor, banks, cliffs of the landscapes | [Poly Haven](https://polyhaven.com/textures): leaves_forest_ground, forest_leaves_03, mossy_rock, ganges_river_pebbles, coast_sand_01, forrest_ground_01, marble_cliff_04, river_small_rocks (Rob Tuytel, Dario Barresi, Dimitrios Savva, Amal Kumar, Rico Cilliers) |
 | Walls and roofs of the villages | [Poly Haven](https://polyhaven.com/textures): dark_planks, roof_slates_02, roof_planks, thatch_roof_angled (Rob Tuytel); weathered_planks (Dario Barresi, Dimitrios Savva); japanese_wooden_wall (Charlotte Baglioni); painted_plaster_wall, stone_wall_04, rustic_stone_wall_02, clay_roof_tiles_02 (Amal Kumar); white_stucco_02, weathered_plank_siding (Dimitrios Savva) |
@@ -56,7 +57,8 @@ The builders live in [tools/assets](../tools/assets). Each file starts with the 
 | `crowd/horses*` | `tools/assets/horse/cards.mjs` pictures the game’s horses from twelve sides in each beat of the walk, trot and canter |
 | `trees/`, `flora/` | `tools/assets/plants` |
 | `trees/near/` | `tools/assets/plants/near.py` with `near.mjs`: the same scans as `trees/`, built for the trees beside the horse |
-| `trees/oak*`, `trees/maple*`, also in `near/` | `tools/assets/plants/grow.py`: grown by the habit of the species, with scanned leaves and bark |
+| `trees/oak*`, `trees/maple*`, `trees/beech*`, `trees/birch1`, `trees/birch2`, `trees/pine1`, `trees/pine2`, also in `near/` | `tools/assets/plants/grow.py`: grown by the habit of the species, with scanned leaves and bark |
+| `flora/park.webp`, `flora/park.glb` | `tools/assets/plants/park.py`: fallen leaves, bracken, dock, nettle, thistle and rush |
 | `land/` | `tools/assets/terrain` |
 | `sky/` | `tools/assets/skies.py`, `tools/assets/places/skies.py` |
 | `places/` | `tools/assets/places/survey.py` |
@@ -67,6 +69,8 @@ The builders live in [tools/assets](../tools/assets). Each file starts with the 
 | `country/`, `wear/`, `cloth/` | `tools/assets/country.py`, `tools/assets/wear.py`, `tools/assets/detail.py` |
 | `stable/loft.webp` | `tools/assets/barn.py` encodes the panorama. `web/stable-set.ts` lays it back onto the walls it was taken from |
 | `stable/yard.glb`, `stable/boards*`, `stable/straw*`, `stable/field.webp` | `tools/assets/yard`: `props.py` models what a hand meets in the yard, `surfaces.py` prepares boards and lays straw, `field.py` encodes the field. The glove is the rider’s own |
+| `stable/hands.glb` | `tools/assets/yard/hands.py` poses the hand of the MakeHuman base mesh (CC0: `base.obj`, `default.mhskel`, `default_weights.mhw`) and makes it a work glove. It takes the place of the hands in `yard.glb` |
+| `stable/yard.mp3` | `tools/assets/yard/sounds.py` cuts it from CC0 recordings on Freesound: 223358 by ldezem (brush, blowing), 542122 by bruno.auzet (chewing), 611286 by miacx (sniffing), 715659 (bolt) and 577498 (wind in a barn) by TRP. `web/yard/barn/sound.ts` plays it |
 | `stable/head-*.webp`, `venues/`, `home-*.webp` | Photographed in the game with `tools/shoot/shoot.mjs` |
 
 `node tools/assets/lite.mjs` adds a second, shorter list of triangles to the horse and rider models. Run it after the builders. `tools/assets/mend.py` repairs triangles without area and vertices without a normal. The horse and rider exporters call it.
