@@ -19,7 +19,8 @@ export function besideLine(k:Hung,l:Life,at:Moment,n:string):string{
  return doneThis(l,at,'lead')?tr`${n} was out this week.`:l.sour>28?tr`${n} has looked at this wall for too long.`:l.field===2?tr`${n} lives out and comes in for work.`:l.field?tr`${n} goes out by day.`:tr`${n} has not been out.`
 }
 const grade=(n:number,steps:readonly [number,string][])=>say(steps.find(([to])=>n<to)![1])
-const list=(all:string[],more:boolean)=>!all.length?tr`Not known yet`:all.join(', ')+(more?', …':'')
+const upper=(t:string)=>t.charAt(0).toUpperCase()+t.slice(1)
+const list=(all:string[],more:boolean)=>!all.length?tr`Not known yet`:upper(all.join(', '))+(more?', …':'')
 export type Slate={name:string,about:string,blood:string,rows:[label:string,text:string,number:string][],found:[label:string,text:string][],standing:string,trust:number}
 export function slateOf(h:{name:string,sex:number,age?:number},l:Life,at:Moment,papers:Register={}):Slate{
  const b=l.body,shoes=Math.max(0,at-b.shod),loves=l.likes.filter((_,i)=>knows(l,i)).map(nameThing),fears=l.fears.filter((_,i)=>knows(l,3+i)).map(nameThing),own=tempers.filter((_,i)=>knows(l,6+i)).map(k=>natureOf(k,temper(l,k))),whole=Math.round

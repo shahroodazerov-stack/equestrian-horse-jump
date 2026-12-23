@@ -23,11 +23,11 @@ function chalk_(){
   // A line that is too long is written smaller, as anybody would.
   const line=(t:string,at:number,y:number,px:number,weight=500,most=right-at,align:CanvasTextAlign='left')=>{font(px,weight);const w=q.measureText(t).width;if(w>most)font(px*Math.max(.62,most/w),weight);q.textAlign=align;q.save();q.translate(at,y);q.rotate((r()-.5)*.006);q.fillText(t,0,0,most);q.restore()}
   const rule=(y:number)=>{q.strokeStyle=`rgba(${chalk},.75)`;q.lineWidth=3.5;q.beginPath();q.moveTo(left,y+2*r());q.bezierCurveTo(W*.3,y-3*r(),W*.7,y+4*r(),right,y-2*r());q.stroke()}
-  let y=146;line(s.name,left-4,y,128,680);y+=66;line(s.about,left,y,45);y+=56;line(s.blood,left,y,41,430);y+=42;rule(y);y+=72
-  for(const [k,v,n] of s.rows){line(k,left,y,45,430);line(v,left+205,y,47,600,right-left-205-(n?96:0));if(n)line(n,right,y,45,430,90,'right');y+=69}
-  y-=22;rule(y);y+=70
-  for(const [k,v] of s.found){line(k,left,y,45,430);line(v,left+205,y,45,560);y+=66}
-  y-=20;rule(y);y+=74;line(s.standing,left,y,45,560,right-left-150);line(String(s.trust),right,y+6,76,660,140,'right')
+  let y=176;line(s.name,left-5,y,158,680);y+=84;line(s.about,left,y,55);y+=68;line(s.blood,left,y,49,430);y+=50;rule(y);y+=86
+  for(const [k,v,n] of s.rows){line(k,left,y,53,430);line(v,left+226,y,55,600,right-left-226-(n?108:0));if(n)line(n,right,y,53,430,96,'right');y+=83}
+  if(s.rows.length){y-=30;rule(y);y+=84}
+  for(const [k,v] of s.found){line(k,left,y,53,430);line(v,left+226,y,53,560,right-left-226);y+=80}
+  if(s.found.length){y-=28;rule(y)}y+=94;line(s.standing,left,y,53,560,right-left-150);line(String(s.trust),right,y+10,96,660,140,'right')
   // The stone shows through where the stick skipped.
   q.globalCompositeOperation='destination-out'
   for(let i=0;i<26000;i++){q.fillStyle=`rgba(0,0,0,${.25+.6*r()})`;q.fillRect(r()*W,r()*H,1+2.2*r(),1+1.6*r())}

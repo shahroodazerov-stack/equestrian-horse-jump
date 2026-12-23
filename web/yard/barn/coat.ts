@@ -88,7 +88,11 @@ export function dusty(l:Loose,soil:number,seed=1,shine=.2){
     }
    }
    #include <clearcoat_normal_fragment_begin>`).replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>
-   material.specularColor*=(1.-.80*dust_)*(1.+.85*max(0.,laid_))*(1.-.45*max(0.,-laid_));material.sheenColor*=1.+.25*dust_;`)
+   material.specularColor*=(1.-.80*dust_)*(1.+.85*max(0.,laid_))*(1.-.45*max(0.,-laid_));
+#ifdef USE_SHEEN
+    material.sheenColor*=1.+.25*dust_;
+#endif
+`)
  }
  material.customProgramCacheKey=()=>key()+'-dusty';material.needsUpdate=true
  const at=(x:number,y:number,side:number)=>{const [u,v]=cell(x,y),i=Math.round(u),j=Math.round(v);return i<0||j<0||i>=W||j>=H?-1:4*(j*W+i)+(side<0?0:2)}
