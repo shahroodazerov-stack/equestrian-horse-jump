@@ -22,11 +22,12 @@ for(const [site,place] of stops.entries()){
  }
  assert(lo===0&&(hi>.2||site>9&&hi===0))
  if(!site){
-  const row=Math.floor(47*height/120)
-  const trace=[26,34.9,39,44.16].map(x=>pixels[row*width+Math.floor((x+45)*width/90)])
+  // In the afternoon the shade of the east roof ends 30 metres from the middle.
+  const row=Math.floor(47*height/120),shaded=31
+  const trace=[14,20,27,shaded].map(x=>pixels[row*width+Math.floor((x+45)*width/90)])
   assert.deepEqual(trace.slice(0,3),[0,0,0])
   assert.ok(trace[3]>245)
-  const sun=daylightAxis(0),helmet=44.16-2.5*sun.x/sun.y
+  const sun=daylightAxis(0),helmet=shaded-2.5*sun.x/sun.y
   const raised=Math.floor((47-2.5*sun.z/sun.y)*height/120)
   assert(pixels[raised*width+Math.floor((helmet+45)*width/90)]<35)
  }
