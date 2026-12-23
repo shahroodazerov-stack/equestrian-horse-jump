@@ -72,6 +72,19 @@ export function finish(){
  announce(tr`${time(app.lastResult.result.time)}. ${said}`)
  roll();requestAnimationFrame(turn)
 }
+// In a ring the horse canters on after the line, the stand claps and the voices
+// speak. The same picture stands over it, and `away` says when the page comes.
+export function verdict(){
+ const host=document.getElementById('verdict');if(!host)return
+ began=performance.now();part='result';board=standing()
+ const {said,html}=result()
+ host.className='tele';host.innerHTML=html
+ announce(tr`${time(app.lastResult.result.time)}. ${said}`)
+ requestAnimationFrame(turn)
+}
+// How far the pair moves to the right in the picture, as a share of half its
+// width, so that no leg is behind the board.
+export const aside=()=>innerWidth>innerHeight*1.25?.3:0
 export const televised=()=>app.lessonAt<0&&app.course.mode!==1&&app.lastResult.result.status===1&&app.lastResult.steps.length>0
 // They cross the line once more, then the fence that decided, or the last one.
 function roll(){
@@ -81,12 +94,12 @@ function roll(){
  const q=app.reel;q.at=Math.max(1,q.ticks[0]-85);q.run.seek(q.at);app.view.reset();app.view.land.clear()
 }
 function turn(){
- if(!part||app.screen!=='results'||!ui.querySelector('.tele')){part='';return}
- const age=performance.now()-began
- if(part==='result'&&age>beat.result){if(board&&board.rows.length>1){part='board';began=performance.now();list()}else{show();return}}
+ if(!part||!['results','away'].includes(app.screen)||!document.querySelector('.tele')){part='';return}
+ const age=performance.now()-began,here=app.screen==='away'
+ if(part==='result'&&age>beat.result){if(board&&board.rows.length>1){part='board';began=performance.now();list()}else if(!here){show();return}}
  else if(part==='board'){
-  if(age>beat.board){show();return}
-  if(age>650)ui.querySelector('.tvboard')?.classList.add('placed')
+  if(age>beat.board&&!here){show();return}
+  if(age>650)document.querySelector('.tvboard')?.classList.add('placed')
  }
  requestAnimationFrame(turn)
 }
@@ -97,7 +110,7 @@ function list(){
  const title=board!.waiting?tr`Through to the jump-off`:board!.open?tr`After this round`:tr`Standings`
  box.innerHTML=`<div class="tvhead"><span>${title}</span><span>${board!.points?tr`Total`:tr`Faults`}</span><span>${tr`Time`}</span></div><div class="tvrows">${shown.map((r,i)=>`<i class="tvno" style="--slot:${i}">${board!.waiting?'':r.place||''}</i>`).join('')}${rest.map((r,i)=>line(r,i).replace('style="',`data-to="${i<mine?i:i+1}" style="`)).join('')}${line(me,shown.length-1).replace('style="',`data-to="${mine}" style="`)}</div>`
  for(const e of box.querySelectorAll<HTMLElement>('[data-to]'))e.style.setProperty('--to',e.dataset.to!)
- ui.querySelector('.tele')?.append(box);ui.querySelector('.tvresult')?.classList.add('small')
+ document.querySelector('.tele')?.append(box);document.querySelector('.tvresult')?.classList.add('small')
 }
 function show(){
  if(!part)return

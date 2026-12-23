@@ -32,9 +32,10 @@ import {career} from '../pages/career'
 import {finalRank} from '../pages/championships'
 import {goHome,nextLesson} from '../pages/home'
 import {classResult,results,rivals} from '../pages/results'
+import {rideAway} from '../../show/away'
 import {onScreen} from '../screens'
 import {app,motion} from '../state'
-import {finish,televised} from '../../interface/finish'
+import {finish,televised,verdict} from '../../interface/finish'
 import {aids,caption,hudView,notify} from './hud'
 import {tell} from './listen'
 import {groundEvent} from './replay'
@@ -167,7 +168,8 @@ export function endRide(retired=false){
   page('bow','results')
   ui.innerHTML=`<div class="bow">${btn('sheet',tr`View marks`)}</div>`
   app.bowStart=performance.now();app.lastView=0
- }else if(!retired&&televised())finish()
+ }else if(!retired&&rideAway())verdict()
+ else if(!retired&&televised())finish()
  else results()
 }
 function honours(r:{status:number,score:number,time:number}){

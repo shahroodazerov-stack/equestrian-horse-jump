@@ -7,7 +7,8 @@
 // Beside OUT.mp3 it writes OUT.txt, one line per sound with time, take, level,
 // place and bus, between the moments of the ride, and OUT.wav with --wav.
 // More to set: "wetness" 0 to 1, "packs":false for the computed sounds alone,
-// "solo":"ground" for one bus, "from" and "to" in seconds for a part of the ride,
+// "solo":"ground" for one bus, "bare":true without wind and hillside, "from" and "to" in seconds for a part of the ride,
+// "end":{"lead":true,"home":true} for what the game adds to the applause,
 // "behind" for the listener in metres, "round":8 for the ninth of the class
 // whatever happens in it, "trace":"xc" for a ride in tests/traces.
 // A server on port 5181 is used if one runs. To render several at once, start it
@@ -57,17 +58,18 @@ async function render({ride,site,course,o}){
   audio.impacts.listen({u:s[1]-o.behind*Math.sin(yaw),v:s[2]-o.behind*Math.cos(yaw),rightX:Math.cos(yaw),rightV:-Math.sin(yaw)})
   run.step(empty(),e=>{
    audio.impacts.event(e,c,s);reader.event(e,s)
-   if([2,7,9].includes(e.type))signals.push({e:{...e},s:s.slice()})
+   if([2,9,11,17].includes(e.type))signals.push({e:{...e},s:s.slice()})
   })
   reader.step(s);audio.impacts.step(c,s,run.rails)
   if(s[0]%12===0)states.push(s.slice())
  }
  const kept=list=>list.filter(x=>x.tick>=o.from*120),time=x=>x.tick/120-o.from
- const seconds=s[0]/120-o.from+(run.finished?4:1),rate=44100,a=new OfflineAudioContext(2,Math.ceil(seconds*rate),rate),lines=[]
+ const seconds=s[0]/120-o.from+(run.finished?11:1),rate=44100,a=new OfflineAudioContext(2,Math.ceil(seconds*rate),rate),lines=[]
  const note=(at,...cells)=>lines.push([at,cells.join('  ')])
  audio.heard=h=>note(h.at,h.sound.padEnd(14),(h.db.toFixed(1)+' dB').padStart(9),('pan '+h.pan.toFixed(2)).padStart(10),h.bus.padEnd(7),'rate '+h.rate.toFixed(2))
  if(!o.packs)audio.packs.load=()=>Promise.resolve()
  await audio.build(a);await audio.location.preload()
+ if(o.bare){audio.amb.disconnect();audio.location.sustain=()=>{}}
  audio.set(o.solo?{...defaults,...Object.fromEntries(['horse','ground','space','bell','cue'].map(k=>[k+'Mix',k===o.solo?1:0]))}:defaults)
  audio.enter(c)
  const hits=kept(audio.impacts.hits),answers=kept(audio.impacts.answers.list)
@@ -77,7 +79,7 @@ async function render({ride,site,course,o}){
  // What follows the clock instead of a tick: beds ten times a second, and the bell.
  const jobs=new Map(),at=(t,f)=>{const frame=Math.ceil(t*rate/128);if(!jobs.has(frame))jobs.set(frame,[]);jobs.get(frame).push(f)}
  for(const x of states)if(x[0]>=o.from*120)at(x[0]/120-o.from,()=>audio.loop(false,x,false,c))
- for(const x of signals)if(x.e.tick>=o.from*120)at(time(x.e),()=>{note(a.currentTime,(x.e.type===7?'snort':'bell').padEnd(14));audio.signal(x.e,c,x.s)})
+ for(const x of signals)if(x.e.tick>=o.from*120)at(time(x.e),()=>{if([2,9].includes(x.e.type))note(a.currentTime,'bell'.padEnd(14));audio.signal(x.e,c,x.s);if(o.end&&x.e.type!==2)audio.farewell({clean:x.e.type===9&&!x.s[27],faults:x.s[27],out:x.e.type!==9,...o.end})})
  for(const [frame,list] of jobs)a.suspend(frame*128/rate).then(()=>{for(const f of list)f();a.resume()})
  const sound=await a.startRendering()
  // Everything that was counted, and what the ride says happened.

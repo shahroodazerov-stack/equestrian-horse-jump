@@ -60,3 +60,9 @@ body.hc :is(.tvresult,.tvboard){outline:.13rem solid #fff}
 /* A low window has room for one of the two. */
 @media (max-height:560px){.tele:has(.tvboard) .tvresult{opacity:0;transition:opacity .2s}.tvboard{bottom:max(4vh,16px)}}
 @media (prefers-reduced-motion:reduce){.tvresult,.tvboard,.placed .tvrow.me,#ui .report .sheet.late{animation:none}.tvrow{transition:none}.tvrow.me{transform:translateY(calc(var(--row)*var(--to)))}}
+/* After the finish in a ring it stands in the display of the ride. The strap
+   gives it the corner, and the voices speak on the other side. */
+.away #verdict{pointer-events:none}
+.away:has(#verdict.tele) .strap{display:none}
+.away:has(#verdict.tele) #spoken{left:auto;right:var(--pad);top:auto;bottom:calc(max(4vh,16px) + 3.6em);max-width:min(27em,38vw)}
+@media (max-width:900px),(max-aspect-ratio:13/10){.away:has(#verdict.tele) #spoken{right:auto;left:var(--pad);bottom:auto;top:calc(max(3.6vh,14px) + 1em);max-width:calc(100vw - 2*var(--pad))}}
