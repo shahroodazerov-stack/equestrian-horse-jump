@@ -146,7 +146,7 @@ def horizon(part, V, F, at, f):
     a, b, c = (q[f[t, k], :2] for k in range(3)); p = loc[:, :2]; cr = lambda u, v: u[:, 0] * v[:, 1] - u[:, 1] * v[:, 0]; A = cr(b - a, c - a); B = np.stack([cr(b - p, c - p), cr(c - p, a - p), cr(a - p, b - p)], 1) / A[:, None]
     P, N = ((part[k][f[t]] * B[..., None]).sum(1) for k in ('p', 'n')); N /= np.linalg.norm(N, axis=1, keepdims=True)
     on = np.zeros(w_ * h_, bool); on[i] = True; on = on.reshape(h_, w_); from scipy.ndimage import distance_transform_edt; near = distance_transform_edt(~on, return_distances=False, return_indices=True)
-    ray = RayMeshIntersector(trimesh.Trimesh(V, F, process=False)); org = P + N * .0009; n = len(P); el = np.radians(np.arange(-60, 91, 7.5)); m = len(el); out = np.zeros((2, BEARINGS, h_, w_))
+    ray = RayMeshIntersector(trimesh.Trimesh(V, F, process=False)); org = P + N * .0009; n = len(P); el = np.radians(np.arange(-15, 91, 5.25)); m = len(el); out = np.zeros((2, BEARINGS, h_, w_))
     way = lambda az, e: np.stack([np.cos(e) * np.cos(az), np.sin(e), np.cos(e) * np.sin(az)], -1); free = lambda o, d: ~ray.intersects_any(o, d)
     for k in range(BEARINGS):
         az = 2 * np.pi * k / BEARINGS; D = way(az, el); face = N @ D.T; seen = np.zeros((n, m), bool)
@@ -155,15 +155,17 @@ def horizon(part, V, F, at, f):
         blind = face <= .03                                                # turned away: the light itself decides there
         best, lo, hi, now, start = np.zeros(n), np.zeros(n, int) - 1, np.zeros(n, int) - 1, np.zeros(n), np.full(n, -1)
         for j in range(m):                                                 # the brightest unbroken stretch of the arc
-            ok = seen[:, j] | blind[:, j]; start = np.where(ok & (start < 0), j, start); now = np.where(ok, now + seen[:, j] * np.maximum(face[:, j], 0) * np.cos(el[j]) + 1e-6, 0); better = ok & (now > best); best[better] = now[better]; lo[better] = start[better]; hi[better] = j; start = np.where(ok, start, -1)
-        edge = []
+            ok = seen[:, j] | blind[:, j]; start = np.where(ok & (start < 0), j, start); now = np.where(ok, now + seen[:, j] * np.maximum(face[:, j], 0) * np.exp(-((el[j] - .6) / .5) ** 2) + 1e-6, 0); better = ok & (now > best); best[better] = now[better]; lo[better] = start[better]; hi[better] = j; start = np.where(ok, start, -1)
+        none = (lo < 0) | (el[np.clip(hi, 0, m - 1)] < .2); lo[none] = hi[none] = -1; edge = []          # one arc for each point, so that no light leaks where two would meet
         for at_, step in ((lo, -1), (hi, 1)):
             end = (at_ + step < 0) | (at_ + step >= m) | (at_ < 0); good, bad = el[np.clip(at_, 0, m - 1)].copy(), el[np.clip(at_ + step, 0, m - 1)].copy(); g = ~end
             for _ in range(4):
                 e = (good + bad) / 2; s = free(org[g], way(np.full(int(g.sum()), az), e[g])); good[g] = np.where(s, e[g], good[g]); bad[g] = np.where(s, bad[g], e[g])
-            e = (good + bad) / 2; e[end] = step * np.pi / 2; edge.append(np.where(at_ < 0, -step * .35, e))
+            e = (good + bad) / 2; e[end] = step * np.pi / 2; edge.append(e)
+        # A point the sun never reaches closes the arc in the middle of its neighbours'.
+        ok = np.zeros(w_ * h_, bool); ok[i[~none]] = True; idx = distance_transform_edt(~ok.reshape(h_, w_), return_distances=False, return_indices=True); mid = np.zeros(w_ * h_); mid[i] = (np.maximum(edge[0], -.2) + np.minimum(edge[1], 1.3)) / 2; mid = mid.reshape(h_, w_)[idx[0], idx[1]].ravel()[i]
         for s in (0, 1):
-            z = np.zeros(w_ * h_); z[i] = edge[s] / np.pi + .5; z = z.reshape(h_, w_); out[s, k] = blur(median_filter(z[near[0], near[1]], 7), 1.2)
+            z = np.zeros(w_ * h_); z[i] = np.where(none, mid + (.09 if s == 0 else -.09), edge[s]) / np.pi + .5; z = z.reshape(h_, w_); out[s, k] = blur(median_filter(z[near[0], near[1]], 7), 1.2)
     return np.vstack([np.hstack([out[s, r * 6 + c] for c in range(6)]) for s in (0, 1) for r in (0, 1)])
 
 
@@ -233,7 +235,7 @@ def maps(part, parts, name, fit, data, out, brow=None):
     brown += 1.5 * upper
     # Skin darkens where the hair begins.
     if 'line' in part:
-        d = S.bake(part['line']) * 1000 + 1.2 * n2; brown += .75 * smooth(d, -8, 1) * (side > 25) * (P[..., 1] > -75) * (1 - .8 * ears)
+        d = S.bake(part['line']) * 1000 + 1.2 * n2; brown += .30 * smooth(d, -6, 1) * (side > 25) * (P[..., 1] > -75) * (1 - .8 * ears)
     red_lip = smooth(lip + (.10 * n2 + .08 * n3) * (lip > .02) * (lip < .98), .12, .80); red_lip = blur(red_lip, 2.4)
 
     # Relief, in millimetres ----------------------------------------------

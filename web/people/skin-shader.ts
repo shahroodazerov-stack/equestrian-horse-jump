@@ -47,7 +47,7 @@ const pars=`
  float reach(vec3 L){
   if(meat_>.5)return .1;
   vec3 h=transpose(frame_)*L;h=normalize(h);float e=asin(clamp(h.y,-1.,1.))*.31831+.5,az=mod(atan(h.z,h.x)*1.909859+12.,12.),k=floor(az);
-  vec2 g=mix(arc(k),arc(mod(k+1.,12.)),az-k);return smoothstep(-.014,.014,e-g.x)*smoothstep(-.014,.014,g.y-e);
+  vec2 g=mix(arc(k),arc(mod(k+1.,12.)),az-k);float soft=mix(.040,.013,smoothstep(.0,.42,dot(Ng_,L)));return smoothstep(-soft,soft,e-g.x)*smoothstep(-soft,soft,g.y-e);
  }
  void flesh(vec3 L,vec3 full,vec3 lit,vec3 V,vec3 N,float rough,inout ReflectedLight sum){
   float shadow=clamp(max(lit.r,max(lit.g,lit.b))/max(max(full.r,max(full.g,full.b)),1e-5),0.,1.);

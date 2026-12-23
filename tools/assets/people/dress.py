@@ -1090,9 +1090,9 @@ class Outfit(Wardrobe):
         """Single fine hairs along the hairline and a few long loose ones: no hairline is ever clean."""
         rng = np.random.default_rng(31 + ord(self.F.spec['name'][3])); s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(H, axis=0), axis=1))]
         for k in (-1, 1):
-            n = 590 if long else 440; at = np.stack([np.interp(rng.uniform(.045, .235, n), s, H[:, i]) for i in (0, 1)], 1); free = rng.random(n) < (.03 if long else .0)
+            n = 500 if long else 360; at = np.stack([np.interp(rng.uniform(.113, .240, n), s, H[:, i]) for i in (0, 1)], 1); free = rng.random(n) < (.03 if long else .0)
             # Loose ones start in front of the ear and at the nape.
-            m = int(free.sum()); at[free] = np.stack([np.interp(np.where(rng.random(m) < .6, rng.uniform(.055, .080, m), rng.uniform(.19, .225, m)), s, H[:, i]) for i in (0, 1)], 1)
+            m = int(free.sum()); at[free] = np.stack([np.interp(np.where(rng.random(m) < .5, rng.uniform(.116, .134, m), rng.uniform(.19, .225, m)), s, H[:, i]) for i in (0, 1)], 1)
             at += rng.normal(0, .0016, (n, 2)); over = (at[:, 0] > -.004) & (at[:, 0] < .034) & ~free; at[over, 1] -= rng.uniform(0, .0062, int(over.sum())); x = np.c_[at[:, 0] + ear[0] + E[0], at[:, 1] + E[1], np.full(n, k * (abs(ear[2]) - .018))]
             x = skull.near(x)[0]; back = at[:, 0] < -.006
             to = unit(E + tail - x) if long else np.tile(unit(np.array([[-.75, -.62, 0.]])), (n, 1)); down = free | (back & (rng.random(n) < (.35 if long else .8))); to = np.where(down[:, None], unit(np.stack([np.where(back, -.25, -.30), np.full(n, -1.), 0 * at[:, 0]], 1)), to)
