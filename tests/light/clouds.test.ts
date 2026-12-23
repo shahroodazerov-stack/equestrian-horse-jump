@@ -26,7 +26,7 @@ for(const [site,s] of stops.entries()){
  assert.ok(steepest<.02,s.city+' flickers: '+steepest)
 }
 assert.equal(cloudsOf(day(4,true)),undefined,'the evening keeps its clear low sun')
-assert.equal(moodOf(day(4,true)),undefined)
+assert.equal(moodOf(day(4,true)),'late')
 assert.ok(moods[moodOf(day(1))!])
 // What travels in the colour of the light comes out again as it went in, in 32 bits.
 {

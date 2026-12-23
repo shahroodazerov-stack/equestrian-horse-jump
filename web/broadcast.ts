@@ -562,9 +562,9 @@ const gradeShader=`
   if(overlay<.5)c.rgb*=fall*fall;
   if(overlay<.5)c.rgb*=balance;
   c.rgb*=exposure*iris;
-  // The camera opens the shade by some stops, most of it three stops under
-  // the middle. What is really black stays black.
-  if(overlay<.5&&fill>0.){float e=log2(max(dot(c.rgb,vec3(.2126,.7152,.0722)),1e-6)/.18)+2.9;c.rgb*=exp2(fill*exp(-e*e*.17));}
+  // The camera opens the shade, most of it two and a half stops under the
+  // middle. What is really black, a coat or the space under a roof, stays so.
+  if(overlay<.5&&fill>0.){float e=log2(max(dot(c.rgb,vec3(.2126,.7152,.0722)),1e-6)/.18)+2.6;c.rgb*=exp2(fill*exp(-e*e*(e<0.?.34:.17)));}
   vec3 o=film(c.rgb);
   o=mix(o*12.92,1.055*pow(max(o,.0031308),vec3(1./2.4))-.055,step(.0031308,o));
   // Deep shade and clear whites, as far as the place asks for them.

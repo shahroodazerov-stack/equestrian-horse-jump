@@ -6,13 +6,15 @@
 import * as T from 'three'
 
 const veil={share:290,most:.20,reach:70}
+// A scene asks for it with a density below zero. The haze itself squares it, so
+// the sign changes nothing else. Landscapes have mist of their own.
+export const veiled=(haze:number)=>-haze
 let hung=false
 export function nearAir(){
  if(hung)return
  hung=true
  const line='float fogFactor = 1.0 - exp( - fogDensity * fogDensity * vFogDepth * vFogDepth );',chunk=T.ShaderChunk.fog_fragment
  if(!chunk.includes(line))throw Error('Unexpected fog shader')
- // Landscapes have ten times this density and are left as they are.
  T.ShaderChunk.fog_fragment=chunk.replace(line,`${line}
-  if(fogDensity<.0012)fogFactor=1.-(1.-fogFactor)*(1.-min(fogDensity*${veil.share}.,${veil.most.toFixed(2)})*(1.-exp(-vFogDepth*${(1/veil.reach).toFixed(5)})));`)
+  if(fogDensity<0.)fogFactor=1.-(1.-fogFactor)*(1.-min(-fogDensity*${veil.share}.,${veil.most.toFixed(2)})*(1.-exp(-vFogDepth*${(1/veil.reach).toFixed(5)})));`)
 }

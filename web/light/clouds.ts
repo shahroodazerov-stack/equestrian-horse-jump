@@ -12,6 +12,7 @@ import type * as T from 'three'
 import type {Course} from '../../content/courses'
 import {plateFor} from '../photo-sky'
 import {conditionsOf} from './conditions'
+import {closed,skyKind} from './skies'
 
 export type Clouds={
  cover:number                      // share of the ground in shade, about: .35 is a fair summer sky
@@ -53,11 +54,14 @@ export function placeClouds(light:T.DirectionalLight,k:Clouds,seconds:number){
 const skies:Record<number,[number,number]>={
  0:[.34,.70],1:[.40,.72],14:[.36,.70]
 }
+// After a shower the sun comes through in pieces.
+const torn:[number,number]=[.42,.74]
 const fair:[number,number]=[.36,.70]
 export function cloudsOf(c:Course):Clouds|undefined{
- if(c.night||c.circuit?.hour==='evening'||c.mode===1)return
+ const kind=skyKind(c)
+ if(c.night||c.circuit?.hour==='evening'||c.mode===1||closed(kind))return
  const w=conditionsOf(c),id=c.circuit?.site??0
- const [cover,depth]=skies[plateFor(c)]??fair
+ const [some,depth]=kind?torn:skies[plateFor(c)]??fair,cover=Math.max(some,.1+.7*w.cloud)
  const r=(k:number)=>{const v=sin((w.seed%9973+17*id+(c.land?.length??0)*3.7+1)*k)*4373.13;return v-floor(v)}
  // Up there it blows harder than in the ring, and never not at all.
  const speed=3.4+1.1*w.wind[0],heading=w.wind[0]?w.wind[1]:6.2832*r(12.98)
