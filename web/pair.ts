@@ -769,7 +769,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
     set(start,target,sag,bow,dress||xc||salute?Infinity:incoming,speed)
    })
   })
-  fork?.set(spine,slides)
+  fork?.set(chest,slides)
   spare?.pose(limbs[0].hand,limbs[1].hand,t,close,active)
   // A blink every few seconds, held back over a fence.
   const beatOf=t/3.4,slot=Math.floor(beatOf),since_=(beatOf-slot-.2-.6*((slot*.61803)%1))*3.4
