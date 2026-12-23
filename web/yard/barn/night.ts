@@ -152,7 +152,7 @@ export function night(set:Stage,light:T.Object3D,o:{mare:Who,foal:Who,trust:numb
   box:b,dam,foal,spot,get state(){return s},get lens(){return lens},get foalPose(){return foalPose},get damPose(){return damPose},get last(){return last},
   step(dt:number,h:Hand,w:number,H:number,calm=false){for(let left=min(dt,.25);left>1e-5;left-=1/30)tick(min(left,1/30),h,w,H,calm);if(foalPose)set.ground(foal,foalPose)},
   // To a moment of the night, for whoever has seen it before or does not want to wait.
-  to(t:number){s.t=t;s.tall=moment(t,goal).front;s.came=9;s.thump=9;s.lean=s.mind=0},
+  to(t:number){s.t=t;s.tall=moment(t,goal).front;s.came=9;s.thump=9;s.lean=s.mind=s.aside=0},
   wet:o.wet??0,get rubbing(){return !!last&&s.steps>.6&&h_>.12},
   get over(){return s.t>moments.drinks+6},
   // How well you behaved, from 0 to 1, and how much of it is dry.
