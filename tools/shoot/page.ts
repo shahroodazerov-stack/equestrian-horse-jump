@@ -1,0 +1,190 @@
+// The part of shoot.mjs and quick.mjs that runs in the page. It asks the game
+// for one state and one camera and hands back the finished picture.
+import * as T from 'three'
+import {gameView} from '../../web/scene'
+import {Run} from '../../web/run'
+import {empty} from '../../web/sim'
+import {look as grade} from '../../web/broadcast'
+import {travel} from '../../web/travel'
+import {hang} from '../../web/wardrobe'
+import {nearSettled} from '../../web/near-trees'
+import {relief} from '../../web/wild-relief'
+import {visit,tracks,stops} from '../../content/circuit'
+import {schooling as source,dressage,xc,terrain} from '../../content/courses'
+import {trails} from '../../content/country'
+import {cropper,regionOf} from './crop'
+
+type Eye={v:number[],world?:boolean,gate?:boolean,title?:boolean}
+export type Ask={site:number,tick:number,cam:number,night:boolean,evening:boolean,mount:number,eye?:Eye,near?:number[],ring?:number,title?:boolean,at?:number[],home?:number[],herd?:number[],flock?:number[],done?:number,crop?:string|number[]}
+export type Way={frames:number,pace:number,low:boolean,rich:boolean,draft?:boolean,fresh?:boolean,look?:number[],yard?:unknown,crop?:string|number[],times?:number}
+
+// Later versions of the game keep one simulation for each age of a ride.
+const cores=Object.values(import.meta.glob('../../web/riding-core.ts'))[0] as undefined|(()=>Promise<{loadCore:(version:number)=>Promise<WebAssembly.Module>,newest:number}>)
+const plain=async()=>WebAssembly.compile(await (await fetch('/ride.wasm')).arrayBuffer())
+
+// Finish every single draw and add up what each thing has cost. Slower than the
+// picture itself, because nothing runs side by side any more.
+function slowest(r:any,settle:()=>void){
+ return ()=>{
+  const sums:Record<string,[number,number]>={},draw=r.renderBufferDirect,shadow=r.shadowMap.render;let pass='picture'
+  const add=(k:string,t:number)=>{const q=sums[k]??=[0,0];q[0]+=t;q[1]++}
+  r.shadowMap.render=(...a:unknown[])=>{const was=pass;pass='shadow';try{shadow.apply(r.shadowMap,a)}finally{pass=was}}
+  r.renderBufferDirect=(camera:any,scene:any,geometry:any,material:any,object:any,group:any)=>{
+   settle();const t=performance.now();draw.call(r,camera,scene,geometry,material,object,group);settle()
+   let name=object.name;for(let q=object.parent;!name&&q;q=q.parent)name=q.name
+   const screen=!name&&material.uniforms?.src
+   add(screen?'screen '+(Object.keys(material.uniforms).filter(k=>!/^(src|pixel|depthMap|projection)$/.test(k)).join(' ')||'plain'):pass+' '+(name||material.name||material.type),performance.now()-t)
+  }
+  return {stop(){r.renderBufferDirect=draw;r.shadowMap.render=shadow},list:()=>Object.entries(sums).sort((a,b)=>b[1][0]-a[1][0]).slice(0,24).map(([k,[t,n]])=>k+' '+Math.round(t)+' ms in '+n)}
+ }
+}
+
+export async function open(canvas:HTMLCanvasElement){
+ // Lettering on boards waits for its typeface, or the first picture differs.
+ await Promise.all([600,700].map(w=>document.fonts.load(w+' 20px "Barlow Condensed"').catch(()=>[])))
+ const view=await gameView(canvas),cut=cropper(view)
+ const {contrast,colour}=grade
+ const riding=await cores?.(),wasm=riding?await riding.loadCore(riding.newest):await plain()
+ const core=async(version:number)=>riding?riding.loadCore(version):wasm
+ const schooling=tracks.find(t=>t.id===source.id)!
+ const rides=await (await fetch('/rounds.json')).json() as any[]
+ const data=rides.find(r=>r.id==='balanced')
+ data.c=schooling;data.version=14
+ const arena=new Run(await core(14),schooling,0,data.help,0,0,data)
+ const test=rides.find(r=>r.id==='salute')
+ test.c=dressage('test','Halt at X')
+ const court=new Run(await core(test.version??0),test.c,0,test.help,0,0,test)
+ const trace=await (await fetch('/tests/traces/xc.json')).json();trace.c=xc
+ const old=await core(trace.version??0)
+ // A guided round of a cross-country track, recorded so that any moment can be shown.
+ const ridden=(c:any,mount:number)=>{const r=new Run(wasm,c,mount,0);while(!r.finished&&r.s[0]<120*c.limit*1.8){const m=empty();m[6]=0;if(r.s[0]<4)m[5]=1;m[1]=.12;r.step(m)}const d=structuredClone(r.rec);d.c=c;d.ticks=r.s[0];return new Run(wasm,c,mount,0,0,0,d)}
+ let field:Run|undefined,key='',run=arena,hung:string|undefined
+ const rings:Run[]=[],rides_:Record<string,Run>={},visited=new Set<string>()
+ // One pixel read back waits for everything that was asked before it.
+ const gl=view.r.getContext() as WebGL2RenderingContext,dot=new Uint8Array(4)
+ const settle=()=>{const was=gl.getParameter(gl.READ_FRAMEBUFFER_BINDING);gl.bindFramebuffer(gl.READ_FRAMEBUFFER,null);gl.finish();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,dot);gl.bindFramebuffer(gl.READ_FRAMEBUFFER,was)}
+ const watch=slowest(view.r,settle)
+ const shoot=async(ask:Ask,way:Way)=>{
+  let {site,tick,cam,night,evening,mount,eye,near,ring,title,at:at_,home,herd,flock,done}=ask
+  const {frames,pace,low,rich,look,draft}=way,wanted=ask.crop??way.crop
+  const times:Record<string,number>={};let last=performance.now()
+  const lap=(name:string)=>{if(way.times){settle();const t=performance.now();times[name]=(times[name]??0)+Math.round(t-last);last=t}}
+  const t0=performance.now(),tall=innerWidth<innerHeight*1.1
+  grade.contrast=look?.[0]??contrast;grade.colour=look?.[1]??colour
+  const clothes=JSON.stringify(way.yard)
+  if(clothes!==hung){hang(way.yard);hung=clothes;key=''}
+  if(way.fresh&&key){hang(way.yard);key=''}
+  const next=[site,night,evening,mount,ring,low,rich].join()
+  if(next!==key){
+   key='';visited.clear()
+   run=site===10?court:site===11?(field??=new Run(old,xc,0,trace.help,0,0,trace)):site>=200?(rides_[site+':'+mount]??=ridden(trails[site-200],mount%3)):ring===undefined?arena:(rings[ring]??=new Run(wasm,tracks[ring],0,1))
+   // Bypass the software compaction so this matches a real GPU.
+   const place=site>=200?trails[site-200]:site===11?xc:site===10?test.c:visit(ring===undefined?schooling:tracks[ring],site>99?site-90:site,mount,site>99?stops[site-90].sand:night||site>=5,night,evening)
+   await travel(place)
+   lap('load the venue')
+   view.prepare(place,mount%3,low,rich&&!low,false)
+   lap('build the venue')
+   key=next
+  }
+  const t1=performance.now(),known=visited.has(key)
+  view.resize(1)
+  await new Promise(requestAnimationFrame)
+  if(known){
+   // Trees and flower beds change their detail a little late, so that nothing
+   // flickers in a ride. The last camera must not decide what this one gets.
+   if(!run.course.land){const above=new T.PerspectiveCamera(50,1);above.position.y=50;above.rotation.x=-Math.PI/2;view.land.beds.select(above,1e7)}
+   view.scene.traverse((o:any)=>o.userData.close?.(view.camera,.5,1))
+  }
+  run.seek(tick)
+  let s=run.s
+  // Ride on until this many metres are left to a numbered jump.
+  if(near){
+   const g=run.course.g[near[0]]
+   while((g.p[0]-s[1])**2+(g.p[1]-s[2])**2>near[1]**2&&s[0]<run.rec.ticks-20)run.seek(s[0]+20)
+  }
+  // Ride on until a flock takes off, then for this many seconds. A negative time looks at it at rest.
+  let stride=pace
+  const country=()=>view.scene.getObjectByName('Countryside')!.userData
+  if(flock){
+   const k=country().flocks[flock[0]];if(!k)throw Error('There is no such flock here.')
+   if(flock[1]>=0){run.seek(0);s=run.s;while(Math.hypot(k.x-s[1]-.9*s[4]*Math.sin(s[3]),k.v-s[2]-.9*s[4]*Math.cos(s[3]))>k.alarm*.8&&s[0]<run.rec.ticks-20){run.seek(s[0]+8);s=run.s};stride=Math.round(flock[1]*120/(frames-1));run.seek(s[0]+stride*(frames-1));s=run.s}
+   else{const n=flock[2]??5,a=flock[3]??0,R_=relief(run.course),x=k.x+n*Math.cos(a),v=k.v+n*Math.sin(a);at_??=[14,20];eye={world:true,v:[x,Math.max(R_.height(x,v),-.1)+1.2,-v,k.x,Math.max(R_.height(k.x,k.v),-.1)+.2,-k.v,flock[4]??40]}}
+  }
+  // Stand the pair in stride this many metres before any jump of the field.
+  if(at_){
+   s=s.slice();const g=run.course.g[at_[0]],[u,v]=g.d
+   s[1]=g.p[0]-u*at_[1];s[2]=g.p[1]-v*at_[1];s[3]=Math.atan2(u,v);s[33]=run.course.mode===2?terrain(s[1],s[2]):0
+  }
+  // Pretend that the round ended clear this many seconds ago.
+  const over=(v:Float32Array)=>{if(done===undefined)return v;v=v.slice();v[24]=run.course.g.length-1;v[19]=-1;v.fill(0,64,64+run.course.g.length);return v};s=over(s)
+  if(title){s=s.slice();s.set(new Run(wasm,schooling,0,1).s);s[1]=-12;s[2]=-7;s[3]=(window as any).heading??1.9;eye??={title,v:[2.44,1.81,-2.05,tall?1.035:1.161,1.795,-.02,tall?42:Math.min(37,45*innerHeight/innerWidth)]}}
+  const light=view.scene.userData,lit=look?.[2]??1
+  if(lit!==(light.rated??1)){light.exposure*=lit/(light.rated??1);light.rated=lit}
+  view.reset();view.land.clear();run.restoreFooting(view.land.footing!.stepAt)
+  view.land.board(s[26].toFixed(2),String(run.score),'GRE  124  ELENA VARDIS',run===court?'HALT AT X':'NEXT   '+s[24])
+  const go=()=>view.draw(s,1/120,s[0]/120,cam,false,6.1,47,0,0,done??run.landingAt(s),false,false,run.prepared,run.leanAt(s),run.lookAt(),run.rec.version,run.travelAt(),run.shoesAt())
+  if(eye?.gate){
+   const [n,ahead,up,side,fov,aim=.6]=eye.v,g=run.course.g[n%run.course.g.length],[u,v]=g.d
+   const y=run===field?terrain(g.p[0],g.p[1]):0
+   eye={world:true,v:[g.p[0]-u*ahead+v*side,up+y,-(g.p[1]-v*ahead-u*side),g.p[0],aim+y,-g.p[1],fov]}
+  }
+  if(herd){
+   const h=country().herds[herd[0]],n=herd[1]??18,R_=relief(run.course),a=herd[2]??0,x=h.x+n*Math.cos(a),v=h.v+n*Math.sin(a);eye={world:true,v:[x,R_.height(x,v)+1.7,-v,h.x,R_.height(h.x,h.v)+.8,-h.v,herd[3]??38]}
+  }
+  if(home){
+   // Stand in front of a house beside the track: which one, how far off, how far to the side.
+   const R=run.course.route!,list=country().homes.map((h:any)=>{let d=1e9,at;for(const [x,v] of R){const q=Math.hypot(x-h.x,v+h.z);if(q<d){d=q;at=[x,-v]}}return {...h,d,at}}).sort((a:any,b:any)=>a.d-b.d)
+   const h=list[home[0]],n=home[1]??26,o=home[2]??8,ux=Math.sin(h.turn),uz=Math.cos(h.turn),x=h.x+ux*n-uz*o,z=h.z+uz*n+ux*o,R_=relief(run.course)
+   eye={world:true,v:[x,R_.height(x,-z)+1.9,z,h.x,h.y+3,h.z,home[3]??52]}
+  }
+  const lens=eye&&new T.PerspectiveCamera(eye.v[6],innerWidth/innerHeight,.03,1800)
+  if(eye?.title)lens!.setViewOffset(innerWidth,innerHeight,-innerWidth*(tall?.117:.191),tall?innerHeight*.248:0,innerWidth,innerHeight)
+  const end=s[0],still=at_||title
+  const aim=()=>{
+   if(!eye||!lens)return
+   const e=eye.v,fx=Math.sin(s[3]),fz=-Math.cos(s[3])
+   const at=(d:number,u:number,l:number):[number,number,number]=>eye!.world?[d,u,l]:[s[1]+fx*d-fz*l,s[33]+u,-s[2]+fz*d+fx*l]
+   lens.position.set(...at(e[0],e[1],e[2]));lens.lookAt(...at(e[3],e[4],e[5]))
+   const to=at(e[3],e[4],e[5])
+   view.lend(lens,{focus:Math.hypot(...to.map((v,i)=>v-lens.position.toArray()[i])),aperture:e[7]??.02,...(e[8]?{travel:undefined}:{})})
+  }
+  Object.assign(window,{again:go,view})
+  let part:ReturnType<typeof regionOf>|undefined
+  const top=way.times===2?watch():undefined
+  try{
+   if(wanted!==undefined){
+    // A small picture of the whole view comes first. It tells where the
+    // subject is, how bright the view is, and what glows outside the part.
+    aim();if(!known){go();await nearSettled()}
+    view.resize(.5);cut.measure(go);part=regionOf(view,lens??view.camera,wanted,run,s);view.resize(1)
+    cut.begin(part)
+    lap('measure the whole view')
+    aim();view.reset();go();await new Promise(requestAnimationFrame)
+   }else if(!draft||!known){
+    // The trees beside the horse arrive after the first look at them.
+    go();lap('first draw');await nearSettled();await new Promise(requestAnimationFrame)
+   }
+   for(let f=frames-1;f>=0;f--){
+    if(!still){
+     run.seek(end-stride*f)
+     // Water, sand and turf thrown up in the last half second.
+     if(f===frames-1){
+      const to=run.s[0];run.seek(Math.max(0,to-66))
+      while(run.s[0]<to)run.step(empty(),e=>{if(e.type===1)view.land.step(e.u,e.v,run.s[3],e.tick,e.limb,e.value,e.impression)})
+     }
+     s=over(run.s)
+    }
+    aim()
+    go()
+    lap('frames')
+   }
+  }finally{view.lend();cut.end();top?.stop()}
+  visited.add(key)
+  const png=part?cut.read(part):canvas.toDataURL('image/png').split(',')[1]
+  lap('png')
+  const info=view.r.info.render as any
+  return {png,prep:Math.round(t1-t0),ms:Math.round(performance.now()-t1),calls:info.drawCalls??info.calls,tris:info.triangles,horse:[s[1],s[33],-s[2],s[3]],...(part?{crop:[part.x,part.y,part.w,part.h]}:{}),...(way.times?{times}:{}),...(top?{slowest:top.list()}:{})}
+ }
+ Object.assign(window,{view,shoot})
+ return {shoot,view}
+}
