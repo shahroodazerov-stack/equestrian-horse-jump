@@ -38,6 +38,13 @@ export function cardHtml(){
  const town=c.mode===2&&!c.land?tr`Attica`:townOf(c),{horse,done}=pair()
  return `<div id="card"><div class="top"><span>${town}</span><span>${titleOf(c)}</span></div><div class="main"><img src="${colours(p.team)}" alt="${p.team}" width="60" height="40"><b>${p.name}</b><span>${horse}</span></div><div class="facts" data-done="${done.replace(/"/g,'')}"></div></div>`
 }
+// The large name moves onto the small one. Without a strap the card just goes.
+function settle(e:HTMLElement){
+ const from=e.querySelector<HTMLElement>('.main b'),to=document.querySelector<HTMLElement>('.strap .who b')
+ if(!from||!to?.offsetWidth||app.lessonAt>=0){e.classList.add('gone');return}
+ const a=from.getBoundingClientRect(),b=to.getBoundingClientRect(),o=e.getBoundingClientRect(),k=parseFloat(getComputedStyle(to).fontSize)/parseFloat(getComputedStyle(from).fontSize)
+ e.style.transform=`translate(${(b.left-o.left-(a.left-o.left)*k).toFixed(1)}px,${(b.top+b.height/2-o.top-(a.top+a.height/2-o.top)*k).toFixed(1)}px) scale(${k.toFixed(4)})`
+}
 let since=0
 export function freshCard(){since=0}
 export function card(){
@@ -53,5 +60,5 @@ export function card(){
   since=performance.now()
  }
  const age=performance.now()-since,s=app.run.s
- if(!e.classList.contains('leave')&&(age>5200||age>700&&s[4]>1.1)){e.classList.add('leave');hud.classList.remove('carded');setTimeout(()=>{e.hidden=true},app.cfg.reduced?0:340)}
+ if(!e.classList.contains('leave')&&(age>5200||age>700&&s[4]>1.1)){settle(e);e.classList.add('leave');hud.classList.remove('carded');setTimeout(()=>{e.hidden=true},app.cfg.reduced?0:380)}
 }
