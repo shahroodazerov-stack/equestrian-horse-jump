@@ -114,11 +114,11 @@ for(let seed=from;seed<=to;seed++){
  }
 }
 }
-// The other half is played beside this one, to be done in half the time.
-type Half={heard:string[],long:[string,string][],silent:number[],mostFacts:number,spokenAll:number}
-if(process.send){careers(6,10);process.send({heard:[...heard],long:[...long],silent,mostFacts,spokenAll} satisfies Half,()=>process.exit(0));await new Promise(()=>{})}
-const other=new Promise<Half>((yes,no)=>{const c=fork(fileURLToPath(import.meta.url),[],{execArgv:process.execArgv});c.once('message',m=>yes(m as Half));c.once('error',no);c.once('exit',n=>n&&no(new Error('The other half failed')))})
-other.catch(()=>{})
+// Played in three processes, to be done within a minute.
+type Part={heard:string[],long:[string,string][],silent:number[],mostFacts:number,spokenAll:number}
+if(process.send){careers(+process.argv[2],+process.argv[3]);process.send({heard:[...heard],long:[...long],silent,mostFacts,spokenAll} satisfies Part,()=>process.exit(0));await new Promise(()=>{})}
+const others=Promise.all([[5,7],[8,10]].map(p=>new Promise<Part>((yes,no)=>{const c=fork(fileURLToPath(import.meta.url),p.map(String),{execArgv:process.execArgv});c.once('message',m=>yes(m as Part));c.once('error',no);c.once('exit',n=>n&&no(new Error('The seeds '+p+' failed')))})))
+others.catch(()=>{})
 { // The same career tells the same story.
  const [a,b]=[0,1].map(()=>telling({seed:4,level:'fair',seasons:1}));ok.deepEqual(a.said.map(s=>[s.at,s.told.scene,s.told.take,s.answer]),b.said.map(s=>[s.at,s.told.scene,s.told.take,s.answer]))
 }
@@ -214,8 +214,8 @@ ok.ok(wet.length>3,JSON.stringify(wet));const water={n:5,kind:'water' as const}
   ok.ok(good?warmth(m,'philippa',stamp(1,36)).n>2:warmth(m,'philippa',stamp(1,36)).n<-2)
  }
 }
-careers(1,5)
-{const h=await other;h.heard.forEach(x=>heard.add(x));h.long.forEach(([k,v])=>long.set(k,v));silent.push(...h.silent);mostFacts=Math.max(mostFacts,h.mostFacts);spokenAll+=h.spokenAll}
+careers(1,4)
+for(const h of await others){h.heard.forEach(x=>heard.add(x));h.long.forEach(([k,v])=>long.set(k,v));silent.push(...h.silent);mostFacts=Math.max(mostFacts,h.mostFacts);spokenAll+=h.spokenAll}
 ok.deepEqual([...long],[],'A line grows over 120 characters when its slots are filled')
 // A take for a moment that needs more than ten careers: named here, so that nothing is forgotten.
 for(const id of Object.keys(en))en[id].forEach((_,i)=>ok.ok(heard.has(id+'/'+i),`Nothing brings out ${id}/${i}`))

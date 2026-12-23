@@ -102,6 +102,10 @@ export function pick(q:Rival,place:string,r:Dice):Mount{
  if(q.cast==='halvard'&&a[0]===nattergal)return region(places[place].lon)===1&&n<.75?a:b
  return q.cast==='valentin'&&n>.6?b:a
 }
+// At a small show both ride the horse that is still learning. Halvard does not
+// race with it: he goes for the round and leaves the clock to the others.
+export const green=(q:Rival):Mount=>q.h.filter(h=>h[0]!==nattergal).at(-1)??q.h[0]
+export const patient=(q:Rival,level:number)=>q.cast==='halvard'&&level<2
 // How good a horse of the market is, in the measure of this list.
 export const qualityOf=(h:{scope:number,grade:number})=>clamp(whole(94-(165-h.scope)*1.3-(h.scope-h.grade)*.15),30,96)
 // The horse you could not pay for is in his yard afterwards, and he rides it.
@@ -189,7 +193,9 @@ export function lineups(w:World,seed:number,season:number,week:number,ranks:Rank
    for(const q of four)for(const p of q.top){list.push(p.id);busy.add(p.id)}
   }
   const size=field?22:s.legs.some(l=>l.endsWith('Final'))?sizes[s.level]:sizes[s.level]+Math.floor(r()*5)-2
+  // Whoever of your nation is not in the team stays away, or it would have five.
   const weigh=(q:Rival)=>{
+   if(cup&&q.t===you)return 0
    const at=place.get(q.id)!,fit=at<lo||at>hi?0:1,home=region(nations[q.t].home[1])
    return fit*(home===reg?1:s.level===5?.55:s.level===4?.3:.07)*(q.t===where.flag?1.6:1)*(s.level<2?(1+travelled(nations[q.t].home,s.place)/500)**-1.7*60:1)*(s.level>=4?1.3-at/220:1)
   }
@@ -211,12 +217,13 @@ export function lineups(w:World,seed:number,season:number,week:number,ranks:Rank
  return out
 }
 // The small shows of the three. Luana stands in a yard near yours and goes by
-// lorry to what is close and open to her, about two weeks out of three. Valentin
-// takes a young horse to a small show now and then.
+// lorry to what is close and open to her, about two weeks out of three. In every
+// third week without a big show Halvard and Valentin take a young horse to a
+// small one nearby, as riders of their class do. That is where you meet them
+// first: they are the same people years before you can enter where they win.
 export const doors=[400,400,190,120,70,35]
 function errand(w:World,q:Rival,seed:number,season:number,week:number,shows:readonly Show[],rank:number):string|undefined{
- const r=dice(seed,'cast road',season,week,q.cast!),lu=q.cast==='luana';if(!lu&&q.cast!=='valentin')return
- if(r()>(lu?.7:.12))return
+ const r=dice(seed,'cast road',season,week,q.cast!),lu=q.cast==='luana';if(r()>(lu?.7:.36))return
  const home=w.near??nations[q.t].home,since=stamp(season,week)-stamp(1,opening)
  const list=shows.filter(s=>!places[s.place].land&&!s.legs.some(l=>l.endsWith('Final')||l==='championship'||l==='nationsFinal')&&(lu?s.level<2&&(!s.level||since>13||season>1)||s.level>1&&rank<=doors[s.level]:s.level<2)&&region(places[s.place].lon)===region(home[1]))
   .map(s=>({s,z:(1+travelled(home,s.place)/300)**-2*(lu?1+.6*s.level:1)})),sum=list.reduce((n,p)=>n+p.z,0)
