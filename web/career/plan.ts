@@ -201,7 +201,7 @@ export function propose(c:K.Career,m?:Memory,o:Keep={}):Plan{
   if(ch.to<y.week)continue
   const goal=goalOf(q),before=copy(q),from=Math.max(ch.from,y.week),share=(ch.to-from+1)/(ch.to-ch.from+1),had=[...ridden].filter(w=>w>=ch.from&&w<=ch.to).length,own=mine.filter(p=>p.week>=ch.from&&p.week<=ch.to)
   const want=Math.max(share>.3||ch.id==='final'&&!had?1:0,Math.round((o.shows?ch.shows[1]*o.shows/14:ch.shows[1])*share-had*.5))-own.length
-  aims.push(aimOf(c,ch,q,goal))
+  aims.push(aimOf(c,ch,q,goal,stops))
   const weeks:Pick[][]=[]
   for(let w=from;w<=ch.to;w++){
    if(own.some(p=>Math.abs(p.week-w)<2)||w-last<2&&last>0)continue
@@ -262,16 +262,17 @@ function foresee(c:K.Career,stops:Stop[]){
   if(then)p.why.splice(p.why[0]?.k==='vow'||p.why[0]?.k==='final'?1:0,0,{k:'water',tall:low,then:then.place,high:waterIn(then,c.season)})
  }
 }
-// The strongest reason goes first, and no reason more than three times in a
-// year while there is another true one.
+// The strongest reason goes first, and no reason leads more than three times in
+// a year while there is another true one. What was said twice is left out where
+// it would only be the second or third reason.
 function spread(stops:Stop[]){
- const used:Record<string,number>={},heavy=['final','vow','team','door','dream','last','hope']
+ const used:Record<string,number>={},told:Record<string,number>={},heavy=['final','vow','team','door','dream','last','hope']
  for(const p of stops){
-  const at=p.why.findIndex(w=>heavy.includes(w.k)||(used[w.k]??0)<2),k=Math.max(0,at),[w]=p.why.splice(k,1);p.why=[w,...p.why].slice(0,3);used[w.k]=(used[w.k]??0)+1
+  const at=p.why.findIndex(w=>heavy.includes(w.k)||(used[w.k]??0)<2),k=Math.max(0,at),[w]=p.why.splice(k,1);p.why=[w,...p.why.filter(q=>heavy.includes(q.k)||(told[q.k]??0)<2)].slice(0,3);used[w.k]=(used[w.k]??0)+1;for(const q of p.why)told[q.k]=(told[q.k]??0)+1
  }
 }
-const aimOf=(c:K.Career,ch:Chapter,q:Now,goal:number):Aim=>{
- const y=c.state!,h=best(q)[0],ridden=Math.max(0,...y.log.map(r=>r.l)),chapter=ch.id,tour:Tour=goal<2?'bronze':goal<4?'silver':'gold',grow=h.grade<h.cap
+const aimOf=(c:K.Career,ch:Chapter,q:Now,goal:number,before:readonly Stop[]):Aim=>{
+ const y=c.state!,h=best(q)[0],ridden=Math.max(0,...y.log.map(r=>r.l),...before.map(p=>showOf(c.season,p.show)!.level)),chapter=ch.id,tour:Tour=goal<2?'bronze':goal<4?'silver':'gold',grow=h.grade<h.cap
  const raise:Aim={chapter,k:'raise',h:h.id,tall:Math.min(h.cap,h.grade+(ch.id==='winter'?5:10))}
  if(ch.id==='final')return {chapter,k:K.qualified(y,tour)?'final':'clear',tour,place:''} as Aim
  if(q.licence<3)return h.grade<130&&grow?raise:{chapter,k:'licence'}

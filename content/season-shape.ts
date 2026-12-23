@@ -28,15 +28,15 @@ export type Aim={chapter:ChapterId}&({k:'raise',h:number,tall:number}|{k:'licenc
 export type Names={horse:(id:number)=>string,place:(id:string)=>string}
 const high=(cm:number,l:Lang)=>(cm/100).toFixed(2).replace('.',l==='de'?',':'.')+'\u00a0m',tours:Record<Tour,string>={bronze:'Bronze Tour',silver:'Silver Tour',gold:'Gold Tour'}
 const count=(n:number,l:Lang)=>(l==='de'?['kein','ein','zwei','drei','vier','fünf','sechs','sieben','acht','neun','zehn','elf','zwölf']:['no','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'])[n]??String(n)
-const up=(s:string)=>s[0].toUpperCase()+s.slice(1),nth=(n:number,l:Lang)=>(l==='de'?['','Erster','Zweiter','Dritter']:['','first','second','third'])[n]??n+(l==='de'?'.':'th')
+const up=(s:string)=>s[0].toUpperCase()+s.slice(1),nth=(n:number)=>['','first','second','third'][n]??n+'th',some=(n:number)=>n===1?'eins':count(n,'de')
 export function because(w:Why,q:Names,l:Lang):string{
  const de=l==='de'
  switch(w.k){
   case 'final':return de?`Das Finale der ${tours[w.tour]}. Du bist dabei.`:`The final of the ${tours[w.tour]}. You are in it.`
-  case 'last':return de?`Der letzte Große Preis vor dem Finale der ${tours[w.tour]}, den du erreichst. Bisher hast du ${count(w.have,l)} von ${count(w.need,l)} Ergebnissen.`:`The last Grand Prix in reach before the final of the ${tours[w.tour]}. So far you have ${count(w.have,l)} of ${count(w.need,l)} results.`
+  case 'last':return de?`Der letzte Große Preis vor dem Finale der ${tours[w.tour]}, den du erreichst. Bisher hast du ${some(w.have)} von ${count(w.need,l)} Ergebnissen.`:`The last Grand Prix in reach before the final of the ${tours[w.tour]}. So far you have ${count(w.have,l)} of ${count(w.need,l)} results.`
   case 'hope':return de?`Hier ist das Finale der ${tours[w.tour]}. Die ersten ${w.need} reiten es.`:`The final of the ${tours[w.tour]} is here. The first ${w.need} ride it.`
   case 'tour':if(!w.have)return de?`Zählt für die ${tours[w.tour]}. Die besten ${count(w.need,l)} Ergebnisse kommen in die Wertung.`:`Counts for the ${tours[w.tour]}. The best ${count(w.need,l)} results are added up.`
-   return de?`Zählt für die ${tours[w.tour]}. Bisher hast du ${count(w.have,l)} von ${count(w.need,l)} Ergebnissen.`:`Counts for the ${tours[w.tour]}. You have ${count(w.have,l)} of ${count(w.need,l)} results.`
+   return de?`Zählt für die ${tours[w.tour]}. Bisher hast du ${some(w.have)} von ${count(w.need,l)} Ergebnissen.`:`Counts for the ${tours[w.tour]}. You have ${count(w.have,l)} of ${count(w.need,l)} results.`
   case 'team':return de?`Du reitest für die Mannschaft.`:`You ride for ${w.country}.`
   case 'vow':return de?`Versprochen ist versprochen: ${up(w.to)} rechnet damit.`:`${up(w.to)} counts on it. You gave your word.`
   case 'dream':return de?'Eine kleine Prüfung auf dem Platz, von dem du redest.':'A small class on the ground you talk about.'
@@ -46,7 +46,7 @@ export function because(w:Why,q:Names,l:Lang):string{
   case 'licence':return de?`1,30\u00a0m am Sonntag. Für die Lizenz ${w.left===1?'fehlt noch eine gute Runde':'fehlen noch '+count(w.left,l)+' gute Runden'}.`:`1.30\u00a0m on Sunday. ${up(count(w.left,l))} good ${w.left===1?'round is':'rounds are'} missing for the licence.`
   case 'door':return de?`Dein erstes Turnier mit ${count(w.level,l)==='ein'?'einem Stern':count(w.level,l)+' Sternen'}.`:`Your first ${w.level}* show.`
   case 'surface':return de?`${w.sand?'Sand':'Gras'}. Darauf war ${q.horse(w.h)} in ${w.clear} von ${w.of} Prüfungen null, auf ${w.sand?'Gras':'Sand'} in ${w.clear2} von ${w.of2}.`:`${w.sand?'Sand':'Grass'}. ${q.horse(w.h)} was clear in ${w.clear} of ${w.of} classes on it, on ${w.sand?'grass':'sand'} in ${w.clear2} of ${w.of2}.`
-  case 'back':return de?`Hier warst du schon einmal ${w.pos<4?nth(w.pos,l):'auf Platz '+w.pos}.`:`You were ${nth(w.pos,l)} here before.`
+  case 'back':return w.pos===1?de?'Hier hast du schon einmal gewonnen.':'You have won here before.':de?`Hier warst du schon einmal auf Platz ${count(w.pos,l)}.`:`You have been ${nth(w.pos)} here before.`
   case 'near':return de?`${w.km} Kilometer. Am Sonntagabend seid ihr wieder zu Hause.`:`${w.km} kilometres. Home again on Sunday night.`
   case 'indoor':return de?'Halle. Kurze Wege, enge Wendungen, kein Wetter.':'Indoors. Short lines, tight turns, no weather.'
   case 'purse':return de?`${w.fee}\u00a0€ Nenngeld für alles, und zwölf Plätze verdienen.`:`€${w.fee} to enter everything, and twelve places are paid.`

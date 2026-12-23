@@ -15,6 +15,9 @@ import * as P from '../web/career/plan'
 import {aimText,because} from '../content/season-shape'
 import {saddle} from '../tools/career/saddle'
 import {play} from '../tools/career/play'
+import {ride} from '../tools/career/money'
+import {fare,purseOf} from '../tools/career/purse'
+import * as M from '../content/money'
 
 const began=performance.now(),said=(what:string)=>console.log(what+' ('+Math.round((performance.now()-began)/100)/10+' s)')
 // --- Facts out of real rides ------------------------------------------------------
@@ -169,5 +172,23 @@ said('The three ride in the world, once, and nobody else rides otherwise')
  while(!P.due(c,p)?.show)P.pass(c,m,p,undefined,5)
  const was=c.state!.week;ok.equal(was,p.stops[0].week);const quiet=P.pass(c,m,p);ok.ok(quiet.weeks>1&&quiet.for==='show'||['offer','invited'].includes(quiet.for),'The weeks pass until the next show');ok.ok(quiet.facts.length&&quiet.facts.every(f=>f.at>=stamp(1,was)))
 }
+// --- The table of money -----------------------------------------------------------------
+{
+ for(const [name,[value,unit,basis,from,says]] of Object.entries(M.figures))ok.ok(value>0&&unit&&(basis==='decided'?!from:from in M.sources&&says),name+' says where it comes from')
+ // One quiet year with one horse: what the yard costs against what lessons bring.
+ const weeks=Array.from({length:47},(_,i)=>i+3),yard=(n:number)=>weeks.reduce((t,w)=>t+M.total(M.bills(w,n)),0),taught=(rep:number,shows:number)=>weeks.reduce((t,_,i)=>t+M.lessons(rep,i<shows),0)
+ ok.ok(taught(0,14)>yard(1),'Lessons keep one horse');ok.ok(taught(0,14)<yard(3),'They do not keep three');ok.equal(M.bills(3,4)[0].what,'wages','Tomek is paid first')
+ ok.ok(M.lessons(0)+M.ways.dealer.sum-M.total(M.bills(3,1))>150,'Even a week with the farrier in it can be earned')
+ // Prizes start small and never fall with the stars, and the first of a small Grand Prix does not pay the way there.
+ for(let l=1;l<6;l++)for(let i=0;i<3;i++)ok.ok(M.purses[l][i]>=M.purses[l-1][i])
+ const c=K.found(setup(4)),s=calendar(1).find(s=>!s.level&&!places[s.place].land)!,gp=classes(s).find(k=>k.kind==='grandprix')!;ok.ok(purseOf(s,gp)*.25<fare(c,s,1).cost)
+ // The weak one struggles and lives, the strong one goes on wishing.
+ for(const seed of [2,5]){const r=ride('weak',seed,5);ok.ok(r.low>=M.limit&&r.horses.every(h=>h),'Never beyond the bank');ok.ok(r.cash.every(n=>n<12000),'And never rich: '+r.cash);ok.ok(r.red<80&&r.dealer>5,r.red+' weeks in the red, '+r.dealer+' at the dealer')}
+ {const r=ride('strong',3,7);ok.ok(r.cash[0]<30000,'The first year makes nobody rich');ok.ok(r.next.every(n=>Number.isFinite(n))&&r.left.every((n,i)=>n>r.cash[i]*2),'There is always more to want than money')}
+ // From the end of the overdraft back above nothing within a year, with one horse that is never lost.
+ for(const seed of [1,4]){let up=0,n=0;const r=play({seed,level:'weak',seasons:1,money:'new',extra:-17900,on:{week(_,at){n++;if(!up&&at.career.cash>0)up=n}}});ok.ok(up&&r.bank.halves===1&&r.career.state!.horses.some(h=>h.id===1),'Half of the horse is sold and the horse stays')}
+ // Trying it out leaves nothing behind.
+ ok.deepEqual(play({seed:7,level:'fair',seasons:1}).cash,play({seed:7,level:'fair',seasons:1,money:'old'}).cash);said('A weak rider lives on the new table and a strong one goes on wishing')
+}
 // Everything again with the same seed.
-{const run=()=>JSON.stringify(play({seed:5,level:'fair',seasons:2}).memory);ok.ok(run()===run(),'The same seed plays the same career');said('Plans hold, and the same seed gives the same years')}
+{const run=()=>JSON.stringify(play({seed:5,level:'fair',seasons:2,money:'new'}).memory);ok.ok(run()===run(),'The same seed plays the same career');said('Plans hold, and the same seed gives the same years')}
