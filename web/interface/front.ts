@@ -41,7 +41,7 @@ function now():Line{
 const both=()=>riding()&&!!resumable()
 export function front(){
  const lines=fresh()?[{act:'lesson',name:tr`Ride`}]:[season(),both()?{act:'resume',name:tr`Continue the championship`,fact:resumable()}:now(),{act:'else',name:tr`Everything else`,fact:tr`Shows, championships, training, stable`}]
- ui.innerHTML=`<div class="cover home${fresh()?' fresh':''}"><section class="sheet"><h1 class="foil">The Last Stride</h1><nav class="mainnav" aria-label="${tr`Main menu`}">${lines.map(line).join('')}</nav><div class="foot">${small('settings',tr`Settings`)}${small('mute',app.cfg.mute?tr`Sound off`:tr`Sound on`)}${small('full',tr`Full screen`)}${window.desktop?small('quit',tr`Quit`):''}${filesLink()}${app.storeOK?'':`<span>${tr`Progress cannot be saved in this browser.`}</span>`}</div></section></div>`
+ ui.innerHTML=`<div class="cover home${fresh()?' firsthour':''}"><section class="sheet"><h1 class="foil">The Last Stride</h1><nav class="mainnav" aria-label="${tr`Main menu`}">${lines.map(line).join('')}</nav><div class="foot">${small('settings',tr`Settings`)}${small('mute',app.cfg.mute?tr`Sound off`:tr`Sound on`)}${small('full',tr`Full screen`)}${window.desktop?small('quit',tr`Quit`):''}${filesLink()}${app.storeOK?'':`<span>${tr`Progress cannot be saved in this browser.`}</span>`}</div></section></div>`
  announce(tr`The Last Stride. Main menu.`)
  relabelPage()
 }

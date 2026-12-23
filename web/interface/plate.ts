@@ -54,7 +54,7 @@ export function settle(){
   shown=page;last=undefined
   ui.dataset.page=page
   // The leather of the first page hangs there since the game began to load.
-  if(first)delete ui.dataset.enter;else ui.dataset.enter=back&&!inside?'back':'in'
+  if(first||app.cfg.reduced)delete ui.dataset.enter;else ui.dataset.enter=back&&!inside?'back':'in'
   if(!bare.includes(page))sound(back?'back':papers.includes(page)?'paper':'page')
  }else delete ui.dataset.enter
  if(bare.includes(page)){here?.classList.remove('here','rim');here=undefined;return}

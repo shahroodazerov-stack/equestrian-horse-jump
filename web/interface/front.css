@@ -9,7 +9,7 @@
 .home .foot button{padding:.3em 0}
 .home .foot .here:after{inset:-.1em -.75em}
 /* The first start has one word to say. */
-.fresh .navitem{font-size:1.9rem;padding-block:1rem 1.05rem}
+.firsthour .navitem{font-size:1.9rem;padding-block:1rem 1.05rem}
 /* A plate of this size is held by two rivets. */
 :is(.riveted,[data-page=pause] .primary).here:before{content:'';position:absolute;z-index:0;inset:0;pointer-events:none;background:url(./material/rivet.webp) .42rem 50%/.74rem no-repeat,url(./material/rivet.webp) calc(100% - .42rem) 50%/.74rem no-repeat}
 body.hc .here:before{background:none!important}

@@ -39,11 +39,16 @@ const keep=()=>{try{localStorage.setItem(place,JSON.stringify(kept))}catch{}}
 type Sheet={ride:Ride,account:Account,said?:Said,filed?:boolean}
 // Only the sheet on the table is kept.
 let shown:Sheet|undefined,whole=false,part=0
+// How much of the picture the paper covers. The reel keeps the pair beside it.
+export let cover=0
 const plus=(n:number,d=2)=>(n<0?'−':'+')+Math.abs(n).toFixed(d)
 // The leader and the next one behind, as far as faults and times compare.
-type Rivalry={place?:number,name?:string,faults?:number,gap?:number,lead?:number,pace?:number}
+// In the career only the time to beat is known, that of the best before you.
+type Rivalry={place?:number,name?:string,faults?:number,gap?:number,lead?:number,pace?:number,then?:boolean}
 function rivalry():Rivalry{
- const out=app.outcome;if(!out||out.waiting)return {}
+ const out=app.outcome,r=app.lastResult.result
+ if(app.course.entry&&app.target&&r.status===1&&!r.score){const gap=r.time-app.target;return {then:true,...(gap>0?{gap,pace:app.course.len/app.target}:{lead:-gap})}}
+ if(!out||out.waiting)return {}
  const rows=ranked(out.rows),me=rows.findIndex(q=>q.you),mine=rows[me]
  if(!mine||mine.out)return {place:0}
  const last=(q:typeof mine)=>q.off??q,first=rows[me?0:1]
@@ -72,7 +77,7 @@ function figures(q:Sheet,all:boolean,own?:ReturnType<typeof career.after>){
  else if(out?.waiting)list.push(figure(tr`In the jump-off`,counted(out.rows.filter(k=>!k.out&&!k.faults).length,'rider')))
  if(own?.facts)list.push(own.facts)
  if(r.time)list.push(figure(tr`Time`,time(r.time)))
- if(v.gap!==undefined)list.push(figure(tr`To the leader`,tr`${plus(v.gap)} s`))
+ if(v.gap!==undefined)list.push(figure(v.then?tr`To beat`:tr`To the leader`,tr`${plus(v.gap)} s`))
  else if(v.faults)list.push(figure(tr`To the leader`,counted(v.faults,'fault')))
  else if(v.lead!==undefined)list.push(figure(tr`Ahead by`,tr`${v.lead.toFixed(2)} s`,'better'))
  if(a.clear&&challenge(c)){const g=r.time-goldTime(c,app.horse);list.push(g>0?figure(tr`To gold`,tr`${plus(g)} s`):figure(tr`Gold`,tr`${(-g).toFixed(2)} s inside`,'better'))}
@@ -143,7 +148,7 @@ export function report(){
  const top=`<header><div><h2>${headline}</h2><p class="kicker">${where}. ${who}.</p></div>`
  ui.innerHTML=`<div class="cover panel over report${whole?' whole':''}"><section class="sheet paper">${whole?`${top}${figures(q,true,own)}${words}</header><div class="body evidence">${c.mode===1||!a.line.length?'':drawing(q)}<div class="columns">${parts.length>1?`<div class="tabs" data-main>${parts.map((k,i)=>`<button class="tab${i===part?' active':''}" data-act="part${i}" aria-pressed="${i===part}">${k[0]}</button>`).join('')}</div>`:''}<div class="column">${parts[part]?.[1]??''}</div></div></div>`:`${top}${figures(q,false,own)}</header><div class="body">${words}</div>`}<footer class="bar"><div class="actions">${offered}</div><div class="also">${small}${leave}</div></footer></section></div>`
  announce([headline,where,said?.text].filter(Boolean).join('. '))
- point();unroll()
+ point();unroll();cover=(ui.querySelector('.report .sheet')?.getBoundingClientRect().right??0)/innerWidth
  if(!app.view.software&&!app.cfg.reduced&&ride.steps.length&&!app.reel)rollReel(a.jumps.map(j=>({grade:wrong(j)?0:judgeJump(j.lift?.approach,c.g[j.index].w).grade||1,tick:j.tick,height:c.g[j.index].h})))
 }
 // The fence of the row in focus is marked on the plan.
@@ -174,6 +179,7 @@ export async function reportOf(ride:Ride){
   page('results','archive');shown={...sheetOf(ride),filed:true};whole=true;part=0;report()
  })
 }
-on('whole',()=>{whole=!whole;kept.open=whole;keep();report();take(ui.querySelector<HTMLElement>('[data-act=whole]'))})
+// Opened, the cursor lies on the fence that matters: one more press shows it.
+on('whole',()=>{whole=!whole;kept.open=whole;keep();report();take(ui.querySelector<HTMLElement>(whole?'.fencerow.bad':'[data-act=whole]')??ui.querySelector<HTMLElement>('.fencerow.odd,.fencerow')??ui.querySelector<HTMLElement>('[data-act=whole]'))})
 on('part*',id=>{part=id;report();take(ui.querySelector<HTMLElement>(`[data-act=part${id}]`))})
 on('report*',id=>{const r=app.disk.rides[id];if(r)void reportOf(r)})

@@ -318,6 +318,13 @@ details p{margin-bottom:.6em}
 /* Stable. The pair stands in the free part of the picture. */
 canvas#arena{transition:opacity .5s}
 canvas#arena.away{opacity:0}
+/* A wide flap would lie over the face of the horse. The picture gives way. */
+@media (min-width:761px) and (min-aspect-ratio:10/11){
+ body:has(#ui>.over.wide) canvas#arena{transform:translateX(calc(.72*(min(56rem,88vw) - var(--flap))))}
+ body:has(#ui>.hub) canvas#arena{transform:translateX(calc(.5*(min(44rem,50vw) - var(--flap))))}
+ body:has(#ui[data-enter]) canvas#arena{transition:opacity .5s,transform .2s cubic-bezier(.2,.75,.3,1)}
+}
+@media (prefers-reduced-motion:reduce){body:has(#ui[data-page]) canvas#arena{transition:opacity .5s}}
 .fitting.panel{pointer-events:none}
 .fitting{--flap:min(31rem,50vw)}
 .fitting .sheet{pointer-events:auto;gap:1.5vh;padding-right:2.9rem}

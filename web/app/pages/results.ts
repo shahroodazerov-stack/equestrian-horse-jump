@@ -11,7 +11,7 @@ import {coreOf} from '../../riding-core'
 import {Run} from '../../run'
 import {field,judgeJump,placed,ranked,styleScore,twoRounds,type Line,type Mark} from '../../show'
 import {empty} from '../../sim'
-import {report} from '../../interface/report'
+import {cover,report} from '../../interface/report'
 import {btn,panel} from '../../ui'
 import {Ride} from '../../vault'
 import {page} from '../flow'
@@ -118,7 +118,7 @@ function cueReel(){
 }
 export function drawReel(dt:number){
  const r=app.reel!,s=r.run.s
- r.at+=Math.min(dt,.05)*120*.4;app.view.optics.side=.2
+ r.at+=Math.min(dt,.05)*120*.4;app.view.optics.side=Math.min(.4,cover/2)
  while(s[0]<r.at&&!r.run.finished&&s[0]<r.run.rec.ticks)r.run.step(empty(),e=>{if(e.type===1)app.view.land.step(e.u,e.v,s[3],e.tick,e.limb,e.value,e.impression)})
  app.view.draw(s,dt,s[0]/120,reelCams[r.i],false,app.cfg.dist,app.cfg.fov,0,0,r.run.sinceTouchdown(),false,false,r.run.prepared,r.run.leanAt(),r.run.lookAt(),r.run.rec.version,r.run.travelAt(),r.run.shoesAt(),r.run.rails)
  if(r.at>r.ticks[r.i]+125||s[0]>=r.run.rec.ticks||r.run.finished){r.i=(r.i+1)%r.ticks.length;cueReel()}
