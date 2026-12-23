@@ -181,13 +181,14 @@ export function hide(look:Horse,low:boolean,built=false){
     float pale=clamp(shade_*reachOf.y,0.,1.),sooty=clamp(-shade_*shadeOf.x,0.,1.);
     // The slopes of the muscles, and how far a place stands out from what is round it.
     vec3 form=texture2D(formMap,vNormalMapUv).rgb*2.-1.;hideForm=form.b;
-    // Where a muscle works at this moment the grooves round it draw in and the veins fill.
-    float work_=clamp(tense_,0.,1.);hideForm*=1.+work_*mix(.75,.20,step(0.,hideForm));
+    // Where a muscle works at this moment the skin is stretched over it: the large form is that
+    // of the swelling (horse/flex.ts) and the small dents of the slack muscle go.
+    float work_=clamp(tense_,0.,1.);hideForm*=1.-.30*work_;
     // A horse at work has harder muscles and fuller veins. Skin and sinew lie
     // tight over forearm and gaskin and round their furrows off.
     // Pale hair scatters the light and rounds every form off.
     float light_=dot(coatTone,vec3(.3,.6,.1));
-    hideRise=form.xy*.42*(.80+.34*clamp(hideMotion.y,0.,1.)+.80*work_)*mix(.58,1.,smoothstep(.84,1.14,R.y))*mix(1.,.46,smoothstep(.05,.30,light_))*mix(1.,1.22,smoothstep(1.10,1.18,R.x)*step(1.4,R.y));
+    hideRise=form.xy*.42*(.80+.34*clamp(hideMotion.y,0.,1.))*(1.-.38*work_)*mix(.58,1.,smoothstep(.84,1.14,R.y))*mix(1.,.46,smoothstep(.05,.30,light_))*mix(1.,1.22,smoothstep(1.10,1.18,R.x)*step(1.4,R.y));
     // Where the hair is pale it is also short and thin.
     hideThin=pale*(1.-dark);hideTuft=.30*tone+.10*hideFine+.16*cloudB;
     // The shine gathers on the ridges. Between them the colour is clear.

@@ -1,8 +1,8 @@
 // How a working muscle shows. For each of the 24 numbers in muscles.ts this file knows a
 // place on the standing horse and draws it in the vertex shader: the skin over the belly
-// of the muscle rises along its normal, with a crown that is nearly flat and an edge that
-// falls away within a few centimetres, and the normal leans with the slope, or nobody
-// would see it. What shakes is carried as a whole. Skin, short hair and the leather that
+// of the muscle rises along its normal and the normal leans with the slope, or nobody would
+// see it. One muscle is one broad form that runs out softly: several small ones with a rim
+// round each looked like a quilt and left a dent in the shape of a ring on the croup. What shakes is carried as a whole. Skin, short hair and the leather that
 // lies on it go through the same function (swell in glsl, and the same in numbers for
 // tests), so a strap neither sinks in nor floats. Under saddle, pad and girth nothing moves.
 import {groups,shakeAt,size,type Group,type Shake} from './muscles'
@@ -11,31 +11,23 @@ import {groups,shakeAt,size,type Group,type Shake} from './muscles'
 // height in millimetres when it works as hard as it can, and the way it faces: ahead, up, out.
 type Lobe=readonly [Group,number,number,number,number,number,number,number,number,number]
 export const lobes:readonly Lobe[]=[
- // before and behind the spine of the blade, and the long muscle from the jaw to the arm
- ['shoulder',.665,1.385,.150,.044,-47,8,.25,0,1],
- ['shoulder',.560,1.350,.140,.050,-45,7,0,.1,1],
- ['shoulder',.835,1.515,.200,.044,62,9,.45,-.2,1],
- // long head to the point of the elbow, side head across the upper arm, front of the forearm
- ['triceps',.470,1.225,.145,.062,-76,12,0,0,1],
- ['triceps',.590,1.130,.095,.044,28,9,0,0,1],
- ['triceps',.628,.890,.110,.026,88,4,.5,0,1],
- ['breast',.800,1.190,.085,.062,84,12,1,-.1,.4],
- ['breast',.735,1.095,.070,.045,60,8,.7,-.3,.7],
- // splenius along the upper half, the fan before the withers
- ['neck',.830,1.755,.220,.062,44,9,0,.1,1],
- ['neck',.600,1.585,.120,.046,40,7,0,.3,1],
- ['loin',-.450,1.520,.120,.055,4,9,0,.8,.8],
- ['croup',-.655,1.468,.155,.085,-36,12,-.1,.6,1],
- ['croup',-.735,1.360,.090,.060,-62,7,-.2,.2,1],
- // the tight sheet from the hip to the stifle, and the four-headed muscle over the knee-cap
- ['thigh',-.505,1.285,.140,.046,-70,7,.3,0,1],
- ['thigh',-.585,1.120,.130,.066,-78,11,.3,0,1],
- ['thigh',-.690,.815,.090,.030,56,4,.4,0,1],
- // two long bellies down the back of the quarter and the calf that ends in the hock
- ['ham',-.800,1.225,.200,.060,87,11,-.3,0,1],
- ['ham',-.908,1.200,.170,.038,96,12,-1,0,.6],
- ['ham',-.725,1.040,.090,.060,40,7,-.1,0,1],
- ['ham',-.780,.790,.085,.026,60,5,-.6,0,1]
+ // the blade with all that lies on it, and the long muscle from the jaw to the arm
+ ['shoulder',.620,1.370,.205,.105,-46,9,.2,.05,1],
+ ['shoulder',.850,1.535,.240,.074,60,7,.45,-.2,1],
+ // from the back of the blade to the point of the elbow, and the front of the forearm
+ ['triceps',.505,1.195,.175,.098,-68,12,0,0,1],
+ ['triceps',.630,.890,.130,.044,88,3.5,.5,0,1],
+ ['breast',.785,1.155,.130,.098,76,11,1,-.15,.6],
+ // splenius along the upper half of the neck
+ ['neck',.795,1.725,.280,.092,43,8,0,.15,1],
+ ['loin',-.450,1.520,.150,.080,4,8,0,.8,.8],
+ ['croup',-.690,1.435,.215,.140,-42,12,-.1,.45,1],
+ // from the hip down to the knee-cap, and the front of the gaskin
+ ['thigh',-.560,1.165,.210,.092,-76,10,.3,0,1],
+ ['thigh',-.690,.815,.105,.046,56,3.5,.4,0,1],
+ // down the back of the quarter as one, and the calf that ends in the hock
+ ['ham',-.840,1.165,.235,.094,88,12,-.55,0,1],
+ ['ham',-.780,.790,.105,.042,60,4.5,-.6,0,1]
 ]
 // Where flesh hangs loose: middle, how far it reaches ahead and up. A shake above nought
 // lifts it, that of bellySide pushes it to the right of the horse.
@@ -56,10 +48,9 @@ const lobe=(l:Lobe)=>{
 export const swell=`
  uniform float muscleWork[${size}];vec3 flexMove,flexN;float flexAt,flexUp;vec2 flexSlope;
  void lobe_(vec3 R,vec2 c,vec4 ax,float work,float high,float faces){
-  vec2 d=R.xy-c,q=vec2(dot(d,ax.xy),dot(d,ax.zw));float e=dot(q,q);if(e>7.||work<=0.)return;
-  // Round the belly the skin is drawn in by a millimetre or two.
-  float on=work*smoothstep(-.15,.45,faces),g=exp(-.75*e*e),moat=.3*exp(-1.2*e);
-  flexUp+=high*on*(g-moat*e*e);flexSlope-=high*on*(3.*e*g+moat*(4.*e-2.4*e*e))*(q.x*ax.xy+q.y*ax.zw);flexAt+=on*exp(-.42*e);}
+  vec2 d=R.xy-c,q=vec2(dot(d,ax.xy),dot(d,ax.zw));float e=dot(q,q);if(e>6.||work<=0.)return;
+  float on=work*smoothstep(-.25,.60,faces),g=exp(-1.15*e);
+  flexUp+=high*on*g;flexSlope-=high*on*2.3*g*(q.x*ax.xy+q.y*ax.zw);flexAt+=on*exp(-.6*e);}
  float loose_(vec3 R,vec2 c,vec2 r){vec2 q=(R.xy-c)/r;return exp(-dot(q,q));}
  void swell(vec3 R,vec3 N){
   flexUp=flexAt=0.;flexSlope=vec2(0.);flexMove=vec3(0.);flexN=N;
@@ -85,7 +76,7 @@ export function swelling(work:ArrayLike<number>,x:number,y:number,right:boolean)
  for(const l of lobes){
   if(l[1]>0?x<=.38:x>=-.3)continue
   const {x:cx,y:cy,a,b}=axes(l),dx=x-cx,dy=y-cy,e=(dx*a[0]+dy*a[1])**2+(dx*b[0]+dy*b[1])**2
-  if(e<=7)up+=l[6]*.001*work[2*groups.indexOf(l[0])+ +right]*(Math.exp(-.75*e*e)-.3*e*e*Math.exp(-1.2*e))
+  if(e<=6)up+=l[6]*.001*work[2*groups.indexOf(l[0])+ +right]*Math.exp(-1.15*e)
  }
  return up*Math.max(step(.415,.475,x),step(-.365,-.43,x),step(1.05,1,y)*step(.2,.1,x))
 }
