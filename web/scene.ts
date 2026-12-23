@@ -12,6 +12,7 @@ import {deposit} from './deposit'
 import {groundDetail} from './ground-scan'
 import {pupil,shutterOpen} from './lens'
 import {economy,thrifty} from './lite'
+import {soakPair} from './light/soak'
 import {separate,withDetail} from './mesh'
 import {pair} from './pair'
 import type {Rails} from './rail-motion'
@@ -111,7 +112,7 @@ export async function gameView(canvas:HTMLCanvasElement){
      sc.remove(o);sc.add(mesh);streams.push(write)
     }
    }
-   actor=pair(perf&&lightModel?lightModel:model,h,c.mode,perf,c);separate(actor.root);thrifty(actor.root);sc.add(actor.root)
+   actor=pair(perf&&lightModel?lightModel:model,h,c.mode,perf,c);separate(actor.root);thrifty(actor.root);soakPair(actor.root);sc.add(actor.root)
    land.relay?.track(actor)
    if(cinematic)reflection=waterMirror(sc,land.key,actor.root,actor.rider)
    if(cinematic&&land.relay)land.relay.bind(actor.horse,(model.getObjectByName('Thalia') as T.SkinnedMesh).geometry)
@@ -156,7 +157,7 @@ export async function gameView(canvas:HTMLCanvasElement){
   land.beds.select(camera,canvas.height)
   land.selectSockets(camera,canvas.height)
   if(!home||!saved)land.relay?.update(r,actor.root,actor.rider,s[0],h,camera,travel)
-  if(!home)reflection?.update(r,camera)
+  if(!home)reflection?.update(r,guest?.eye??camera)
   land.distant?.render(r,rival.root?[actor.root,rival.root]:[actor.root],x,z)
   // Software GL cannot develop the stadium on every frame of the menu.
   // It shows the same portrait, photographed beforehand at full quality.
@@ -189,6 +190,7 @@ export async function gameView(canvas:HTMLCanvasElement){
  function lend(eye?:T.PerspectiveCamera,shot:Partial<Shot>={}){eye?.updateMatrixWorld();guest=eye&&{eye,shot}}
  function photograph(eye:T.PerspectiveCamera,shot:Shot){
   eye.updateMatrixWorld()
+  reflection?.update(r,eye)
   picture!(sc,eye,shot)
  }
  return {optics,jolt:crew.jolt,takeOff:(...of:Parameters<NonNullable<typeof mark>>)=>mark?.(...of),get camera(){return camera},photograph,lend,models:()=>({full:model as T.Object3D,light:lightModel as T.Object3D|undefined}),backend,gpu,software,r,get reflection(){return reflection},listener:()=>({u:camera.position.x,v:-camera.position.z,rightX:camera.matrixWorld.elements[0],rightV:-camera.matrixWorld.elements[2]}),prepare,prepareGhost,showGhost,draw,syncInstances,resize,get scale(){return scale},get scene(){return sc},get actor(){return actor},get land(){return land},rotate:crew.rotate,reset:crew.reset}
