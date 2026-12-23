@@ -1,0 +1,55 @@
+// Works out which fences of a course stay for its jump-off, and rides each one
+// before it is accepted. Writes content/jumpoffs.json. Two minutes on three cores.
+//   npx tsx tools/courses/jumpoffs.ts [picture.svg]
+import {spawn} from 'node:child_process'
+import {readFileSync,writeFileSync} from 'node:fs'
+import {coursesAt,stops} from '../../content/circuit'
+import {build,groups} from '../../content/jumpoff'
+import type {Course} from '../../content/courses'
+import {empty} from '../../web/sim'
+import {Run} from '../../web/run'
+
+const wasm=new WebAssembly.Module(readFileSync(new URL('../../public/ride.wasm',import.meta.url)))
+// One round without touching the pace, and one that asks for more all the way.
+export function rides(c:Course):{calm:number,quick:number,time:number}{
+ let calm=0,quick=0,time=0
+ for(const horse of [0,1,2])for(const push of [false,true]){
+  const run=new Run(wasm,c,horse,0)
+  for(let i=0;i<c.limit*170&&!run.finished;i++){const cmd=empty();cmd[6]=0;if(i<3)cmd[5]=1;if(push&&horse!==1&&Math.abs(run.s[32])<.25)cmd[2]=1;run.step(cmd)}
+  const r=run.finish().result,ok=r.status===1&&!r.score;if(push){quick+=Number(ok);time+=r.time/3}else calm+=Number(ok)
+ }
+ return {calm,quick,time}
+}
+// Nothing for a ground plan that leaves no good way round: the sprint of the
+// venue takes its place.
+function choose(c:Course):number[]|undefined{
+ const all=groups(c),n=all.length,list:{z:number,keep:number[]}[]=[]
+ const look=(keep:number[],efforts:number)=>{
+  if(efforts>=6&&keep.length>4){
+   const gates=keep.flatMap(i=>all[i].g),turns=keep.filter((k,i)=>i&&k>keep[i-1]+1).length,linked=gates.filter(g=>g.part===1).length,last=gates.at(-1)!
+   list.push({keep,z:-Math.abs(efforts-7)*1.1+Math.min(turns,3)*1.6+(linked===1?2.2:linked===2?.6:0)+(keep.at(-1)===n-1?1:0)+(last.l&&last.k===1?.7:0)-(gates.some(g=>g.k===2)?.8:0)})
+  }
+  if(efforts<8)for(let j=keep.at(-1)!+1;j<n&&j<keep.at(-1)!+5;j++)if(efforts+all[j].g.length<10)look([...keep,j],efforts+all[j].g.length)
+ }
+ look([0],all[0].g.length)
+ // Two thirds of the first round, and turns that were not there before.
+ const built=list.flatMap(q=>{const j=build(c,q.keep,all);return j?[{keep:q.keep,j,z:q.z-Math.abs(j.len/c.len-.63)*14}]:[]}).sort((a,b)=>b.z-a.z)
+ let spare:typeof built[number]|undefined
+ for(const q of built.slice(0,120)){const r=rides(q.j);if(r.calm===3&&r.quick>=2)return q.keep;if(r.calm===3)spare??=q}
+ return spare?.keep
+}
+const self=process.argv[1]?.endsWith('jumpoffs.ts'),part=process.env.PART
+if(self&&part!==undefined){for(const site of stops.keys())if(site%3===+part)for(const k of [0,2]){const c=coursesAt(site)[k];const keep=choose(c);if(keep)console.log(JSON.stringify([c.id,keep]))}}
+else if(self){
+ const parts=await Promise.all([0,1,2].map(PART=>new Promise<string>((done,no)=>{let text='';const p=spawn('npx',['tsx',process.argv[1]],{env:{...process.env,PART:String(PART)},stdio:['ignore','pipe','inherit']});p.stdout.on('data',d=>text+=d);p.on('exit',code=>code?no(Error('Part '+PART)):done(text))})))
+ const found=Object.fromEntries(parts.flatMap(t=>t.trim().split('\n').map(l=>JSON.parse(l) as [string,number[]]))),out:Record<string,number[]>={},svg:string[]=[]
+ for(const site of stops.keys())for(const k of [0,2]){
+  const c=coursesAt(site)[k],keep=found[c.id],j=keep&&build(c,keep),d=(r:Course['route'])=>r.map(p=>p[0].toFixed(1)+' '+(-p[1]).toFixed(1)).join('L')
+  if(!j){console.log(c.id+' has none');continue}
+  out[c.id]=keep
+  console.log(c.id.padEnd(10),j.g.length-2,Math.round(j.len)+' m of '+Math.round(c.len),j.question)
+  svg.push(`<g transform="translate(${svg.length%11*96+48},${Math.floor(svg.length/11)*126+63})"><path d="M${d(c.route)}" fill="none" stroke="#bbb" stroke-width=".7"/><path d="M${d(j.route)}" fill="none" stroke="#c22"/>${c.g.filter(g=>g.k).map(g=>`<path d="M${g.p[0]-g.d[1]*g.w/2} ${-g.p[1]-g.d[0]*g.w/2}L${g.p[0]+g.d[1]*g.w/2} ${-g.p[1]+g.d[0]*g.w/2}" stroke="${j.g.includes(g)?'#000':'#aaa'}" stroke-width="1.6"/><text x="${g.p[0]+3}" y="${-g.p[1]}" font-size="4">${g.num}</text>`).join('')}<text x="-43" y="58" font-size="5">${c.id}</text></g>`)
+ }
+ writeFileSync(new URL('../../content/jumpoffs.json',import.meta.url),'{\n'+Object.entries(out).map(([k,v])=>` "${k}":[${v}]`).join(',\n')+'\n}\n')
+ if(process.argv[2])writeFileSync(process.argv[2],`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 ${126*Math.ceil(svg.length/11)}" width="2120"><rect width="100%" height="100%" fill="#fff"/>${svg.join('')}</svg>`)
+}

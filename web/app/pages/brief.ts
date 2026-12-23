@@ -19,6 +19,7 @@ import {page} from '../flow'
 import {entrant,entryName,guideCanvas,hint,kindOf,mountOf,primary,reveal,rules,scenery,spoken,stat,table,time,title,titleOf,toast,townOf} from '../format'
 import {previewArena} from '../preview'
 import {pause} from '../ride/ride'
+import {aidsOf,presetAids,presetNames,presetOf,setAids} from '../../interface/aids'
 import {onScreen} from '../screens'
 import {app,assists} from '../state'
 import {career} from './career'
@@ -44,12 +45,12 @@ export function brief(){
  const openingRound=open&&twoRounds(app.course)&&!app.grandPrix
  const race=(timed?goal(tr`Gold`,tr`Clear round`,time(goldTime(app.course,app.horse)).slice(0,-3),'goldgoal'):'')+(open&&first&&lead&&!openingRound?goal(first.name,first.horse,time(lead)):'')
  const target=(race?'<div class="goals">'+race+'</div>':'')+(openingRound?`<p>${tr`${leader!.filter(q=>q.off).length} clear so far. A clear round goes to the jump-off.`}</p>`:'')
- const fresh=app.disk.rides.length<3
+ const fresh=app.disk.rides.length<3,own=!d&&!presetOf(aidsOf(app.cfg))
  const pressed=(k:string,verb:string)=>hint(k)&&`<span>${hint(k)}${verb}</span>`
  const keysline=!fresh?'':d?pressed('up',tr`Trot`)+pressed('halt',tr`Halt`)+pressed('jump',tr`Salute`)+pressed('line',tr`Line help`):`${pressed('up',xc?tr`Canter, gallop`:tr`Canter`)}<span>${tr`${hint('left')}${hint('right')}Turn`}</span>${(app.cfg.help?pressed('jump',tr`Jump`):'')}${pressed('long',tr`Lengthen`)}${pressed('collect',tr`Collect`)}`
  panel(titleOf(app.course),stage,`<div class="grid event"><section><div class="stats">${facts}</div><p>${say(app.course.question)}</p>${target}
  <div class="pairrow">${headOf(mountOf(app.course,app.horse))}<div><h3>${p.name} &amp; ${entryName(app.course,app.horse)}</h3><small>${p.team} ${p.bib}</small></div>${open?btn('circuit',tr`Change`,'link push'):app.round&&app.round.stage?'':btn('pair',tr`Change`,'link push')}</div>
- <span class="tag">${tr`Riding aids`}</span>${tabs(assists,app.cfg.help,'help')}<p>${d?[tr`The horse follows the pattern. You ask for the gaits and movements.`,tr`You ride the pattern. Prompts name each aid.`,tr`No prompts.`][app.cfg.help]:[tr`The horse follows the line and jumps. You set the pace.`,tr`You steer and ask for each jump. A white mark shows the spot.`,tr`No marks, no plan.`][app.cfg.help]}</p>
+ <span class="tag">${tr`Riding aids`}</span>${tabs(assists,own?-1:app.cfg.help,'help')}<p>${own?tr`Your own choice of assists.`:d?[tr`The horse follows the pattern. You ask for the gaits and movements.`,tr`You ride the pattern. Prompts name each aid.`,tr`No prompts.`][app.cfg.help]:[tr`The horse follows the line and jumps. You set the pace.`,tr`You steer and ask for each jump. A white mark shows the spot.`,tr`No marks, no plan.`][app.cfg.help]}${d?'':' '+btn('aids',tr`Each assist`,'link')}</p>
  ${xc&&app.course.g.some(g=>g.alt)?`<span class="tag">${tr`At split fences`}</span>${tabs([tr`Direct`,tr`Wide`],Number(app.wide),'route')}`:''}
  ${ghostControl()}${keysline?`<div class="keys">${keysline}</div>`:''}${app.round?btn('draw',tr`Start list and standings`,'link'):''}${app.round&&app.round.stage?`<p>${tr`Carried score ${app.round.field.find(q=>q.player)!.total.toFixed(2)}${app.round.id==='dress'?'%':''}`}</p>`:''}</section><section class="card">${timed?`<div class="maptabs" role="group" aria-label="${tr`Show course section`}">${[tr`Whole`,tr`Start`,tr`Middle`,tr`Finish`].map((name,i)=>`<button data-stage="${i}" aria-pressed="${!i}">${name}</button>`).join('')}</div>`:''}${guideCanvas}${timed?`<div class="keyline"><span>${tr`Lengthen`}</span><span>${tr`Settle`}</span></div>`:''}</section></div>`,
  primary('start',tr`Ride`)+(!d&&!xc?btn('warm',tr`Walk in`):'')+btn('guide',tr`Course guide`)+btn('controls','Controls'),true,tr`Back`,scenery(app.course))
@@ -109,7 +110,7 @@ export function arrive(c:Course,then:()=>void){
 // What the buttons do.
 on('pair',()=>pairing())
 on('route*',id=>{app.wide=!!id;brief()})
-on('help*',id=>{app.cfg.help=id;settings();brief()})
+on('help*',id=>{setAids(app.cfg,presetAids[presetNames[id]]);settings();brief()})
 on('guide map',()=>{if(app.screen==='riding')pause();app.guideFrom=app.screen;guide()})
 on('walk',()=>walk())
 on('design',()=>design())

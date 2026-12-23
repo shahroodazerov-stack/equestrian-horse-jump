@@ -20,22 +20,6 @@ function clocks(root:T.Object3D,map:T.Texture,r:number,y:number,half:number,nigh
  const m=new T.MeshStandardMaterial({map,roughness:.5,emissive:0xffffff,emissiveMap:map,emissiveIntensity:night?.9:.0})
  for(let i=0;i<sides;i++){const o=new T.Mesh(new T.CircleGeometry(r,40),m),a=i*PI/2;o.position.set(half*sin(a),y,half*cos(a));o.rotation.y=a;root.add(o)}
 }
-// Aachen. Glazed decks one above the other for the judges, the course
-// designer and the broadcasters, and a clock that the whole ring can read.
-export function judgesTower(root:T.Object3D,night:boolean){
- const g=group(root),white=0xefeee8,frame=0x4a545a,glass=0x3b5560
- box(g,0xcfccc2,-4.6,9.4,-3.5,4.2,18.8,5.4);box(g,0xb9b5a9,0,1.6,0,12.6,3.2,11)
- for(let i=0;i<4;i++){
-  const y=3.4+i*3.6,w=12.6-i*.5,d=11.4-i*.4
-  box(g,white,.6,y,.3,w+1.8,.4,d+2);box(g,glass,.6,y+1.85,.3,w-.5,3.1,d-.4)
-  for(let q=0;q<=8;q++)for(const s of [-1,1]){box(g,frame,.6-w/2+.25+q*(w-.5)/8,y+1.85,.3+s*(d/2-.18),.09,3.1,.1);box(g,frame,.6+s*(w/2-.23),y+1.85,.3-d/2+.2+q*(d-.4)/8,.1,3.1,.09)}
-  box(g,night?0xffe2ae:0x9aa39c,.6,y+3.36,.3,w-1.2,.05,d-1.2)
-  for(const h of [.6,1.1])for(const s of [-1,1]){rod(g,0xc9cdcd,V(.6-w/2-.8,y+h,.3+s*(d/2+.9)),V(.6+w/2+.8,y+h,.3+s*(d/2+.9)),.028,.028,5);rod(g,0xc9cdcd,V(.6+s*(w/2+.8),y+h,.3-d/2-.9),V(.6+s*(w/2+.8),y+h,.3+d/2+.9),.028,.028,5)}
- }
- box(g,white,.6,17.95,.3,14.6,.5,13.6);box(g,0x174c44,.6,17.95,.3,14.7,.26,13.7);box(g,white,-4.6,21.6,-3.5,4.8,5.4,5.2);rod(g,0xd9dcdc,V(-4.6,24,-3.5),V(-4.6,33,-3.5),.11,.05,8)
- close(g);const face=group(root,-4.6,0,-3.5);clocks(face,dial('#f7f6f0','#1b2a2c','#174c44'),2.05,21.7,2.72,night)
- for(let i=0;i<4;i++)face.children[i].position.x*=2.42/2.72
-}
 // Calgary. Plaster and dark timber, a video board across the shaft, clocks
 // under four gables and a steep green roof.
 export function clockTower(root:T.Object3D,night:boolean){

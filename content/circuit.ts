@@ -14,7 +14,7 @@ type Stop={city:string,name:string,scene:string,seat:number,trim:number,gold:num
 export const stops:Stop[]=[
  {city:'Athens',name:'Markopoulo',scene:'athens',seat:0x62b4ce,trim:0x0865ac,gold:0xffc044,light:'Attica sun',sand:false,place:'athens',region:'attica',murk:1.35,flag:'athens',sides:[{},{},{},{stand:'markopoulo'}],
   description:'Blue terraces and a long flag line among olives and dry grass, under the hills of the Mesogeia.'},
- {city:'Aachen',name:'Hauptstadion',scene:'cable',seat:0x387055,trim:0x174c44,gold:0xd2b366,light:'Summer noon',sand:false,place:'aachen',region:'soers',murk:1.7,flag:'cable',sides:[{},{stand:'soers'},{},{stand:'soers'}],
+ {city:'Aachen',name:'Hauptstadion',scene:'cable',screen:{x:-43,y:5.6,z:-84},seat:0x2a55b8,trim:0x174c44,gold:0xd2b366,light:'Summer noon',sand:false,place:'aachen',region:'soers',murk:1.7,flag:'cable',sides:[{},{stand:'soers'},{},{stand:'soers'}],
   description:'Long white roofs on either side, a horseshoe of open terraces and the judges’ tower in the Soers.'},
  {city:'Calgary',name:'Spruce Meadows',scene:'alpine',seat:0x477458,trim:0x862e29,gold:0xe6bd7c,light:'Late sun',sand:false,place:'calgary',region:'foothills',murk:.9,flag:'alpine',screen:{x:0,y:15.4,z:-80},sides:[{},{stand:'spruce'},{},{stand:'spruce'}],
   description:'The clock tower above the International Ring, skyboxes to the west and the Rockies behind them.'},

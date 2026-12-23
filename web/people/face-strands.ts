@@ -1,0 +1,37 @@
+// Lashes, brows and loose hairs: single tapered hairs, turned to the lens.
+// One thinner than a pixel is drawn a pixel wide and lets the rest through.
+import * as T from 'three'
+import {around,lamps} from './skin-shader'
+
+export function strandMaterial(hair:T.Color,tip:T.Color,low:boolean){
+ const m=new T.MeshStandardMaterial({color:0xffffff,roughness:.5,side:T.DoubleSide,alphaToCoverage:!low})
+ m.onBeforeCompile=shader=>{
+  Object.assign(shader.uniforms,{hair0:{value:hair},tip0:{value:tip}})
+  shader.vertexShader='attribute vec4 color;varying float cover_,t_,kind_,tone_,open_;varying vec3 along_;\n'+shader.vertexShader
+   .replace('#include <project_vertex>',`#include <project_vertex>
+    {along_=normalize(transformedNormal);vec3 s=normalize(cross(along_,mvPosition.xyz));
+     // Half a pixel at this distance, for a picture of about a thousand lines.
+     float px=-mvPosition.z/(projectionMatrix[1][1]*900.),w=color.g*.0004*mix(1.,.16,pow(uv.y,1.6))*mix(.75,1.,smoothstep(0.,.12,uv.y));
+     cover_=pow(clamp(w/px,0.,1.),color.r<.25?.55:.70);mvPosition.xyz+=s*(uv.x*2.-1.)*max(w,px);mvPosition.z+=.0002;
+     gl_Position=projectionMatrix*mvPosition;t_=uv.y;kind_=color.r;tone_=color.a;open_=color.b;}`)
+  shader.fragmentShader='varying float cover_,t_,kind_,tone_,open_;varying vec3 along_;\n'+shader.fragmentShader
+   .replace('#include <lights_physical_pars_fragment>',`#include <lights_physical_pars_fragment>
+    ${around}
+    uniform vec3 hair0,tip0;vec3 dye_;
+    float grain(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
+    void strand(vec3 L,vec3 lit,vec3 V,inout ReflectedLight sum){
+     vec3 a=normalize(along_),H=normalize(L+V);float s=sqrt(max(0.,1.-pow(dot(a,L),2.))),h=sqrt(max(0.,1.-pow(dot(a,H),2.)));
+     sum.directDiffuse+=lit*dye_*.31831*s*.8;sum.directSpecular+=lit*(vec3(.010)*pow(h,70.)+dye_*.10*pow(h,16.))*s;}`)
+   .replace('#include <map_fragment>',`
+    float g_=grain(gl_FragCoord.xy);
+    ${low?'if(cover_*1.05<g_)discard;':'diffuseColor.a=clamp(cover_+(fract(g_+tone_*7.3+kind_*.37)-.5)*.55*(1.-abs(2.*cover_-1.)),0.,1.);if(diffuseColor.a<.03)discard;'}
+    dye_=mix(mix(hair0,tip0,t_*.55+.35*(tone_-.5))*(.9+.7*tone_),mix(vec3(.007,.005,.004),hair0*.30,.35)*(.7+.6*t_),step(.75,kind_));diffuseColor.rgb=dye_;`)
+   .replace('#include <normal_fragment_maps>','normal=normalize(vViewPosition);')
+   .replace('#include <lights_fragment_begin>',lamps('strand(directLight.direction,directLight.color,geometryViewDir,reflectedLight);').replace('irradiance += getLightProbeIrradiance( lightProbe, geometryNormal );','irradiance+=vec3(0.);'))
+   .replace('#include <lights_fragment_maps>','')
+   .replace('#include <lights_fragment_end>',`{vec3 a=normalize(along_),n=normalize(geometryViewDir-a*dot(a,geometryViewDir));reflectedLight.indirectDiffuse+=.5*(soft_(n)+soft_((viewMatrix*vec4(0.,.3,0.,0.)).xyz))*.31831*dye_*mix(.35,1.,open_);}`)
+   .replace('#include <aomap_fragment>','')
+ }
+ m.customProgramCacheKey=()=>'strands-'+low
+ return m
+}

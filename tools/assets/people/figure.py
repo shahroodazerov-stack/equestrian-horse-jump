@@ -8,13 +8,49 @@ from scipy.spatial.transform import Rotation as Ro, Slerp
 from human import Human, about, axis, skin, triangles
 
 SIDES = (('l', -1), ('r', 1))
+
+
+def both(**w):
+    """The same feature on both sides, or a pair (left, right) where a face is uneven."""
+    return [(f"{k.split('__')[0]}/{s}-{k.split('__')[1].replace('_', '-')}", x[i] if isinstance(x, tuple) else x) for k, x in w.items() for i, s in enumerate('lr')]
+
+
+# What makes each face known again. Skull and crown stay, because the helmet
+# is built on them. Every face keeps the vertices of the base figure.
+FACES = dict(
+    # A long straight nose with a little bone in it, high cheeks, a narrow jaw.
+    elena=both(cheek__cheek_bones_incr=(.25, .20), cheek__cheek_volume_incr=(.10, .05), cheek__cheek_trans_up=.18,
+               eyes__eye_scale_incr=.55, eyes__eye_height2_incr=(.46, .38), eyes__eye_corner1_up=(.55, .40), eyes__eye_push1_out=.35, eyes__eye_bag_decr=.4)
+    + [('nose/nose-greek-incr', .45), ('nose/nose-hump-incr', .30), ('nose/nose-curve-convex', .22), ('nose/nose-width1-decr', .55), ('nose/nose-width2-decr', .55), ('nose/nose-width3-decr', .42), ('nose/nose-point-width-decr', .5),
+       ('nose/nose-flaring-decr', .35), ('nose/nose-point-up', .25), ('nose/nose-scale-depth-incr', .14),
+       ('chin/chin-bones-decr', .75), ('chin/chin-width-decr', .75), ('chin/chin-triangle', .10), ('chin/chin-height-decr', .22), ('mouth/mouth-trans-up', .22), ('chin/chin-prominent-incr', .10), ('chin/chin-jaw-drop-decr', .8), ('head/head-fat-decr', .55), ('head/head-invertedtriangular', .35),
+       ('mouth/mouth-upperlip-volume-incr', .55), ('mouth/mouth-lowerlip-volume-incr', .40), ('mouth/mouth-cupidsbow-incr', .55), ('mouth/mouth-upperlip-height-incr', .55), ('mouth/mouth-scale-horiz-decr', .12), ('mouth/mouth-angles-up', .10),
+       ('faceunits/eyeBlinkLeft', .13), ('faceunits/eyeBlinkRight', .15), ('faceunits/eyeSquintLeft', .40), ('faceunits/eyeSquintRight', .34), ('eyebrows/eyebrows-trans-up', .40), ('eyebrows/eyebrows-trans-backward', .45), ('eyebrows/eyebrows-angle-up', .20), ('neck/neck-scale-horiz-decr', .60), ('neck/neck-scale-depth-decr', .45), ('neck/neck-double-decr', .5),
+       ('asym/asym-nose-1-l', .32), ('asym/asym-jaw-3-r', .12), ('asym/asym-mouth-1-l', .40), ('asym/asym-brown-1-l', .22)],
+    # Broad cheekbones and a strong brow, a flat bridge, a full mouth, ears that stand out a little.
+    marcus=both(cheek__cheek_bones_incr=(.34, .42), cheek__cheek_volume_decr=(.38, .28), cheek__cheek_inner_decr=.1,
+                eyes__eye_height2_incr=(.35, .48), eyes__eye_corner1_up=.35, eyes__eye_bag_incr=.12, eyes__eye_scale_incr=.2, ears__ear_wing_incr=(.10, .18), ears__ear_scale_decr=.3)
+    + [('nose/nose-width3-decr', .30), ('nose/nose-flaring-decr', .35), ('nose/nose-point-width-incr', .5), ('nose/nose-scale-vert-decr', .22), ('nose/nose-hump-decr', .4), ('nose/nose-base-up', .25),
+       ('chin/chin-width-incr', .16), ('chin/chin-prominent-incr', .22), ('chin/chin-bones-incr', .12), ('chin/chin-cleft-incr', .35), ('head/head-fat-decr', .6), ('head/head-diamond', .06),
+       ('mouth/mouth-upperlip-height-incr', .45), ('mouth/mouth-cupidsbow-incr', .45), ('mouth/mouth-lowerlip-volume-decr', .35), ('mouth/mouth-scale-horiz-incr', .10),
+       ('faceunits/eyeBlinkLeft', .04), ('faceunits/eyeBlinkRight', .02), ('faceunits/eyeSquintLeft', .75), ('faceunits/eyeSquintRight', .82), ('faceunits/browInnerUp', .12), ('eyebrows/eyebrows-trans-forward', .10), ('neck/neck-scale-horiz-decr', .25), ('neck/neck-double-decr', .6),
+       ('asym/asym-nose-1-r', .38), ('asym/asym-jaw-3-l', .14), ('asym/asym-mouth-1-r', .45), ('asym/asym-brown-1-r', .18)],
+    # Longer face, a round tip to a slightly turned-up nose, a wide thin mouth, laughter in the cheeks.
+    marta=both(cheek__cheek_bones_incr=(.12, .18), cheek__cheek_volume_incr=(.12, .18), cheek__cheek_inner_incr=(.16, .22),
+               eyes__eye_scale_incr=.35, eyes__eye_height2_incr=(.35, .48), eyes__eye_eyefold_down=(.35, .25), eyes__eye_corner1_down=.25, eyes__eye_bag_incr=.16, eyes__eye_trans_out=.18)
+    + [('nose/nose-curve-concave', .40), ('nose/nose-point-up', .70), ('nose/nose-point-width-incr', .7), ('nose/nose-width2-incr', .2), ('nose/nose-width3-decr', .12), ('nose/nose-scale-depth-decr', .10),
+       ('chin/chin-height-incr', .06), ('chin/chin-width-decr', .20), ('chin/chin-prominent-incr', .12), ('chin/chin-bones-decr', .75), ('chin/chin-jaw-drop-decr', .6), ('head/head-fat-decr', .20), ('head/head-oval', .12), ('head/head-age-incr', .25),
+       ('mouth/mouth-scale-horiz-incr', .26), ('mouth/mouth-lowerlip-volume-incr', .25), ('mouth/mouth-upperlip-height-incr', .15), ('mouth/mouth-cupidsbow-width-incr', .4), ('mouth/mouth-laugh-lines-in', .32), ('mouth/mouth-angles-up', .16), ('mouth/mouth-philtrum-volume-incr', .4),
+       ('faceunits/eyeBlinkLeft', .20), ('faceunits/eyeBlinkRight', .18), ('faceunits/eyeSquintLeft', .42), ('faceunits/eyeSquintRight', .48), ('eyebrows/eyebrows-trans-up', .42), ('eyebrows/eyebrows-trans-backward', .5), ('neck/neck-scale-horiz-decr', .50), ('neck/neck-scale-depth-decr', .35),
+       ('asym/asym-nose-1-r', .25), ('asym/asym-jaw-3-l', .16), ('asym/asym-mouth-2-l', .25), ('asym/asym-cheek-2-l', .14)])
+
 RIDERS = [
     dict(name='elena', skin='sys/skins/young_caucasian_female/young_lightskinned_female_diffuse.png',
-         body=dict(gender=0, age=.53, muscle=.66, weight=.41, height=.585, proportions=.88, race=(.92, 0, .08), cup=.36, firmness=.8)),
+         body=dict(gender=0, age=.53, muscle=.66, weight=.41, height=.585, proportions=.88, race=(.92, 0, .08), cup=.36, firmness=.8), face=FACES['elena']),
     dict(name='marcus', skin='sys/skins/young_african_male/young_darkskinned_male_diffuse.png',
-         body=dict(gender=1, age=.57, muscle=.60, weight=.42, height=.47, proportions=.88, race=(.22, .78, 0))),
+         body=dict(gender=1, age=.57, muscle=.60, weight=.42, height=.47, proportions=.88, race=(.22, .78, 0)), face=FACES['marcus']),
     dict(name='marta', skin='skins/skins/toigo_light_skin_female_ginger/young_lightskinned_female_diffuse_ginger.png',
-         body=dict(gender=0, age=.58, muscle=.62, weight=.44, height=.57, proportions=.85, race=(1, 0, 0), cup=.42, firmness=.75)),
+         body=dict(gender=0, age=.58, muscle=.62, weight=.44, height=.57, proportions=.85, race=(1, 0, 0), cup=.42, firmness=.75), face=FACES['marta']),
 ]
 FOLD = -.42                                            # trunk, radians about +z
 HEAD = -.03
@@ -37,7 +73,7 @@ def bend(a, b, la, lb, pole):
 class Figure:
     def __init__(self, lib, which):
         self.lib, self.spec = lib, RIDERS[which]
-        h = self.h = Human(lib, **self.spec['body'])
+        h = self.h = Human(lib, **self.spec['body'], more=self.spec.get('face', ()))
         J = lambda n: h.joint('joint-' + n)
         self.root = (J('l-upper-leg') + J('r-upper-leg')) / 2
         h.v -= self.root; h.root = self.root

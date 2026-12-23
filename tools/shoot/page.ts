@@ -12,10 +12,14 @@ import {relief} from '../../web/wild-relief'
 import {visit,tracks,stops} from '../../content/circuit'
 import {schooling as source,dressage,xc,terrain,type Course} from '../../content/courses'
 import {trails} from '../../content/country'
+import {neutral} from '../../content/horse'
+import {traitsOf} from '../../content/horses'
+import {packAssists} from '../../content/ride-events'
+import {Rider,skills} from '../riding/players'
 import {cropper,regionOf} from './crop'
 
 type Eye={v:number[],world?:boolean,gate?:boolean,title?:boolean}
-export type Ask={weather?:number[],site:number,tick:number,cam:number,night:boolean,evening:boolean,mount:number,eye?:Eye,near?:number[],ring?:number,title?:boolean,at?:number[],home?:number[],herd?:number[],flock?:number[],done?:number,crop?:string|number[]}
+export type Ask={weather?:number[],rider?:string[],site:number,tick:number,cam:number,night:boolean,evening:boolean,mount:number,eye?:Eye,near?:number[],ring?:number,title?:boolean,at?:number[],home?:number[],herd?:number[],flock?:number[],done?:number,crop?:string|number[]}
 export type Way={frames:number,pace:number,low:boolean,rich:boolean,draft?:boolean,fresh?:boolean,look?:number[],yard?:unknown,crop?:string|number[],times?:number}
 
 // Later versions of the game keep one simulation for each age of a ride.
@@ -47,7 +51,7 @@ export async function open(canvas:HTMLCanvasElement){
  for(const [file,load] of Object.entries(added))try{await load()}catch(e){console.error(file.slice(6)+' is missing in this picture: '+(e as Error).message)}
  const view=await gameView(canvas),cut=cropper(view)
  const {contrast,colour}=grade
- const riding=await cores?.(),wasm=riding?await riding.loadCore(typeof riding.newest==='function'?riding.newest(0):riding.newest):await plain()
+ const riding=await cores?.(),wasm=riding?await riding.loadCore(riding.ratedVersion??(typeof riding.newest==='function'?riding.newest(0):riding.newest)):await plain()
  const core=async(version:number)=>riding?riding.loadCore(version):wasm
  const schooling=tracks.find(t=>t.id===source.id)!
  const rides=await (await fetch('/rounds.json')).json() as any[]
@@ -61,6 +65,15 @@ export async function open(canvas:HTMLCanvasElement){
  const old=await core(trace.version??0)
  // A guided round of a cross-country track, recorded so that any moment can be shown.
  const ridden=(c:any,mount:number)=>{const r=new Run(wasm,c,mount,0);while(!r.finished&&r.s[0]<120*c.limit*1.8){const m=empty();m[6]=0;if(r.s[0]<4)m[5]=1;m[1]=.12;r.step(m)}const d=structuredClone(r.rec);d.c=c;d.ticks=r.s[0];return new Run(wasm,c,mount,0,0,0,d)}
+ // The same course by a scripted rider on the newest riding, who makes his own way.
+ const played:Record<string,Run>={},play=async(c:any,mount:number,[who,seed='1']:string[])=>{
+  const version=typeof riding!.newest==='function'?riding!.newest(0):riding!.newest,skill=skills[who as 'good'],wasm=await core(version)
+  if(who==='old')return ridden(c,mount%3)
+  const r=new Run(wasm,c,mount%3,packAssists(skill.help),0,3,undefined,{version,mount:{...neutral,...traitsOf(mount)}}),rider=new Rider(c,skill,seed)
+  while(!r.finished&&r.s[0]<120*c.limit*1.8)r.step(rider.ride(r.s))
+  const d=structuredClone(r.finish(r.finished?0:6));d.c=c
+  return new Run(wasm,c,mount%3,d.help,0,3,d)
+ }
  let field:Run|undefined,key='',run=arena,hung:string|undefined
  const rings:Run[]=[],rides_:Record<string,Run>={},visited=new Set<string>()
  // One pixel read back waits for everything that was asked before it.
@@ -77,10 +90,11 @@ export async function open(canvas:HTMLCanvasElement){
   const clothes=JSON.stringify(way.yard)
   if(clothes!==hung){hang(way.yard);hung=clothes;key=''}
   if(way.fresh&&key){hang(way.yard);key=''}
-  const next=[site,night,evening,mount,ring,low,rich,ask.weather].join()
+  const next=[site,night,evening,mount,ring,low,rich,ask.weather,ask.rider].join()
   if(next!==key){
    key='';visited.clear()
    run=site===10?court:site===11?(field??=new Run(old,xc,0,trace.help,0,0,trace)):site>=200?(rides_[site+':'+mount]??=ridden(trails[site-200],mount%3)):ring===undefined?arena:(rings[ring]??=new Run(wasm,tracks[ring],0,1))
+   if(ask.rider)run=played[[ring,mount,ask.rider].join()]??=await play(ring===undefined?schooling:tracks[ring],mount,ask.rider)
    // Bypass the software compaction so this matches a real GPU.
    let place:Course=site>=200?trails[site-200]:site===11?xc:site===10?test.c:visit(ring===undefined?schooling:tracks[ring],site>99?site-90:site,mount,site>99?stops[site-90].sand:night||site>=5,night,evening)
    // The weather hangs on the course. A ride without water is built as ever.
