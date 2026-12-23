@@ -6,7 +6,8 @@ import {forecast,dry} from '../../web/light/conditions'
 import {moodOf,moods,type Mood} from '../../web/light/moods'
 import {mistHaze} from '../../web/light/skies'
 import {afterTurn,mixMood} from '../../web/light/turn'
-import {plateFor,rigFor} from '../../web/photo-sky'
+import {ShaderChunk} from 'three'
+import {plateFor,rigFor,shareDiffuse} from '../../web/photo-sky'
 
 const at=(site:number,evening:boolean,conditions?:Conditions)=>visit(tracks[0],site,0,stops[site].sand,false,evening,conditions)
 const like=(o:Partial<Conditions>):Conditions=>({...dry,hour:14,wind:[4,.6],...o})
@@ -39,4 +40,8 @@ assert.equal(plateFor(night),plateFor(visit(tracks[0],7,0,true)))
 }
 // Every sky that a forecast can bring exists.
 for(const site of [0,1,3,11,27])for(let seed=0;seed<300;seed++){const c=at(site,seed%2>0,forecast(at(site,seed%2>0),seed));assert.ok(rigFor(c).exposure>1);const d=afterTurn(c);if(d)assert.ok(rigFor(d).exposure>1)}
+// A hall looks the same before and after a sunny ring: only a scene with a
+// light probe leaves out the diffuse part of its surround.
+shareDiffuse()
+assert.match(ShaderChunk.lights_fragment_maps,/#ifndef USE_LIGHT_PROBES\s+iblIrradiance \+= getIBLIrradiance\( geometryNormal \);\s+#endif/)
 console.log('Skies: dry is as before, rain has no sun, a turn ends where the other weather starts')

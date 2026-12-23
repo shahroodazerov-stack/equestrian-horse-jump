@@ -270,11 +270,13 @@ export function standLine(c:Course){
 }
 let shared=false
 // Standard materials would add the diffuse environment again on top of
-// the harmonics. Keep their specular lookup and drop the second copy.
+// the harmonics. Keep their specular lookup and drop the second copy. The
+// halls and the floodlit nights have no harmonics: there it stays, also after
+// a visit to the stable or to a sunny ring.
 export function shareDiffuse(){
  if(shared)return
  shared=true
  const chunk=T.ShaderChunk.lights_fragment_maps,line='iblIrradiance += getIBLIrradiance( geometryNormal );'
  if(!chunk.includes(line))throw Error('Unexpected lighting shader')
- T.ShaderChunk.lights_fragment_maps=chunk.replace(line,'')
+ T.ShaderChunk.lights_fragment_maps=chunk.replace(line,`\n#ifndef USE_LIGHT_PROBES\n${line}\n#endif\n`)
 }
