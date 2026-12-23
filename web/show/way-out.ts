@@ -4,7 +4,9 @@
 import type {Course,P} from '../../content/courses'
 import type {Run} from '../run'
 import {empty,type RideEvent} from '../sim'
-const {sin,cos,hypot,min,abs}=Math
+import {sight} from './replay/shots'
+import type {At} from './replay/stock'
+const {sin,cos,hypot,min,abs,PI}=Math
 export const step=.5
 // A bend, by radius and by how far it turns. Straight on comes first, tight bends last.
 const bends=[{k:0,long:0},...[34,24,17,13,10,8.5,7.4].flatMap(r=>[1,-1].flatMap(side=>[45,70,90,110,135,165].map(turn=>({k:side/r,long:turn*Math.PI/180*r}))))]
@@ -36,6 +38,25 @@ export function wayOut(c:Course,u:number,v:number,yaw:number,long=48):{path:P[],
   if(value>worth){worth=value;best={path,room:space}}
  }
  return best!
+}
+
+// --- The camera on the ground ------------------------------------------------------
+// It stands inside the ring where he comes towards it and then goes by, never so
+// near that the picture loses his head, and nothing is in front of it.
+export type Tripod={at:At,near:number}
+export function tripod(c:Course,path:readonly P[]):Tripod|undefined{
+ const way=[32,38,44,50,56,60].map(i=>path[i]).filter(Boolean),mid=way[2]
+ let best:Tripod|undefined,cost=1e9
+ for(const far of [11,13,9.5,15.5,18])for(let k=0;k<20;k++){
+  const a=k*PI/10,x=mid[0]+far*sin(a),v=mid[1]+far*cos(a);if(abs(x)>40||abs(v)>53)continue
+  const near=min(...way.map(p=>hypot(p[0]-x,p[1]-v)));if(near<7||room(c,[x,v])<1.2)continue
+  const at:At=[x,1.55,-v];if(way.some(p=>sight(c,at,[p[0],1.3,-p[1]])<.1))continue
+  // From the front at first: the way he goes against the way to the lens.
+  const seen=(i:number)=>{const p=way[i],q=way[i+1],d=hypot(x-p[0],v-p[1]);return ((q[0]-p[0])*(x-p[0])+(q[1]-p[1])*(v-p[1]))/3/d}
+  const price=abs(far-12)*.12+2.4*abs(seen(0)-.86)+1.3*abs(seen(3)-.45)
+  if(price<cost){cost=price;best={at,near}}
+ }
+ return best
 }
 
 // --- The ride goes on -----------------------------------------------------------

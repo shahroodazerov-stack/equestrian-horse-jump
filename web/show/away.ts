@@ -11,17 +11,16 @@ import {onScreen} from '../app/screens'
 import {app,motion} from '../app/state'
 import {canDraw,discardDraw} from '../app/preview'
 import {firstView} from '../present'
-import {corner,type Shot} from './replay/shots'
 import {through} from './replay/film'
 import type {At} from './replay/stock'
-import {RideOut,seconds} from './way-out'
+import {RideOut,seconds,tripod,type Tripod} from './way-out'
 import './away.css'
 
 // What the stand knows about the rider. The commentary fills it in at the start.
 export const stand={home:false}
 // The camera of the ride goes along through the bend, then one on a tripod takes over.
 const cutAt=2.3
-let out:RideOut|undefined,carry=0,shot:Shot|undefined
+let out:RideOut|undefined,carry=0,shot:Tripod|undefined
 const eye=new PerspectiveCamera(30,1,.04,1800)
 
 const leads=(faults:number,time:number)=>{
@@ -33,18 +32,15 @@ const leads=(faults:number,time:number)=>{
 export function rideAway(){
  const run=app.run,r=app.lastResult.result
  if(r.status!==1||app.lessonAt>=0||app.rehearsal||app.course.mode!==0&&app.course.mode!==3||app.course.land)return false
- const pose=app.lastResult
  page('away','results')
  out=new RideOut(run,app.course);carry=0;app.hud=true
  hudView();el('hud').classList.add('away')
  el('hud').insertAdjacentHTML('beforeend',`<div id="verdict"></div><div class="on">${btn('sheet',tr`Continue`)}</div>`)
  app.lastView=0;app.tickTime=performance.now()
  if(!app.cfg.reduced){
-  // Where he will be while that camera has him.
-  const way=[30,36,42,50,58].map(i=>out!.path[i]).filter(Boolean).map(([u,v])=>[u,1.3,-v] as At)
-  const found=corner(app.course,way,['behind'],1.9);shot=found.room>.1?found.shot:undefined
+  shot=tripod(app.course,out.path)
  }else shot=undefined
- app.audio.farewell({clean:!r.score,faults:r.score,lead:leads(r.score,pose.result.time),home:stand.home})
+ app.audio.farewell({clean:!r.score,faults:r.score,lead:leads(r.score,r.time),home:stand.home})
  return true
 }
 const stop=()=>{out=undefined;shot=undefined;app.view.lend();results()}
@@ -69,10 +65,12 @@ onScreen('away',{open:goOn,frame(now,dt){
  if(!canDraw())return
  discardDraw()
  const at=motion.sample(s,carry)
- if(shot?.eye&&out.at>=cutAt){
-  const e=shot.eye([at[1],at[33]+1.24+at[17],-at[2]],innerWidth/innerHeight,0)
+ if(shot&&out.at>=cutAt){
+  // The lens keeps the pair at the same size and looks a little ahead of them.
+  const to:At=[at[1]+.5*Math.sin(at[3]),1.42+at[33],-at[2]-.5*Math.cos(at[3])],away=Math.hypot(to[0]-shot.at[0],to[2]-shot.at[2])
+  const e={at:shot.at,to,fov:Math.min(34,2*Math.atan(1.95/away)*180/Math.PI),open:.03}
   through(eye,e,0)
-  app.view.lend(eye,{focus:Math.hypot(...e.to.map((v,i)=>v-e.at[i])),aperture:e.open*Number(app.cfg.depth),travel:undefined})
+  app.view.lend(eye,{focus:away,aperture:e.open*Number(app.cfg.depth),travel:undefined})
  }
  app.view.draw(at,dt,at[0]/120,app.cam,app.cfg.reduced,app.cfg.dist,app.cfg.fov,0,0,run.sinceTouchdown(at),false,false,run.prepared,run.leanAt(at),run.lookAt(at),run.rec.version,run.travelAt(at),run.shoesAt(at),run.rails)
  app.lastView=now
