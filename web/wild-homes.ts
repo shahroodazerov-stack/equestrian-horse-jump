@@ -8,7 +8,7 @@ import {regions} from './estate-styles'
 import {skins} from './country-fence'
 import {noise,type Relief} from './wild-relief'
 import {noiseShader} from './wild-ground'
-import {housesOf,raise,type Stand} from './wild-houses'
+import {housesOf,houseMaterial,raise,sails,type Stand} from './wild-houses'
 import type {Species} from './groves'
 
 type Spot={x:number,v:number,r:number}
@@ -38,6 +38,19 @@ export function settle(root:T.Object3D,r:Relief,sun:T.Vector3,low:boolean){
   stands.push({kind,x,y:Math.max(lo+.1,Math.min(lo+1.05*size,(lo+hi)/2)),z:-v,turn:Math.PI-face,size,tone:.86+.24*q(),far:r.near(x,v)>150})
   keep.push({x,v,r:Math.hypot(w,d)*.52+1.5});solid.push({x,z:-v,w:Math.max(w,d)*.55,h:m.h*.8});return true
  }
+ // The landmark of a place stands where the rider looks at it for longest.
+ const landmark=(near:number,far:number,room:number):Stand|undefined=>{
+  const kind=made.findIndex(m=>m.rare);if(kind<0)return;const m=made[kind];let best:[number,number,number]|undefined,score=0
+  for(let i=0;i<700;i++){
+   const k=Math.floor(q()*R.length),a=q()*6.283,d=near+(far-near)*q(),x=R[k][0]+d*Math.cos(a),v=R[k][1]+d*Math.sin(a);if(r.near(x,v)<near*.8||l.strand!==undefined&&v>l.strand-60||keep.some(o=>Math.hypot(o.x-x,o.v-v)<o.r+room))continue
+   const [s,t]=f.local(x,v);if(l.strand===undefined&&Math.abs(t-river.centre(s))<river.wide(s)+room*.8)continue
+   const y=[[-1,-1],[1,-1],[1,1],[-1,1],[0,0]].map(([a,b])=>r.height(x+a*m.w*.42,v+b*m.w*.42)),fall=Math.max(...y)-Math.min(...y);if(fall>5)continue
+   let seen=0,sx=0,sv=0;for(let j=8;j<R.length-8;j+=9){const dx=x-R[j][0],dv=v-R[j][1],e=Math.hypot(dx,dv);if(e>330)continue;const hx=R[j+6][0]-R[j-6][0],hv=R[j+6][1]-R[j-6][1],c=(dx*hx+dv*hv)/e/Math.hypot(hx,hv);if(c<.78)continue;const w=(c-.78)*Math.min(1,140/e);seen+=w;sx-=dx/e*w;sv-=dv/e*w}
+   const g=seen/(1+fall*.12)*(1+Math.min(1,Math.max(0,Math.max(...y)-r.height(R[k][0],R[k][1]))/6)*.4);if(g>score){score=g;best=[x,v,Math.atan2(sx,sv)]}
+  }
+  if(!best)return;const [x,v,face]=best,y=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>r.height(x+a*m.w*.42,v+b*m.d*.42)),at={kind,x,y:Math.max(Math.min(...y)+.3,(Math.min(...y)+Math.max(...y))/2),z:-v,turn:Math.PI-face,size:1,tone:1,far:false};stands.push(at)
+  keep.push({x,v,r:room},{x:x+room*Math.sin(face),v:v+room*Math.cos(face),r:room*.75},{x:x+room*2*Math.sin(face),v:v+room*2*Math.cos(face),r:room*.5});solid.push({x,z:-v,w:Math.max(m.w,m.d)*.5,h:m.h*.7});return at
+ }
  // Houses along both sides of a lane.
  const lane=(at:[number,number]|undefined,n:number,gap:number,back:number,pick:(i:number)=>number,size=1)=>{
   if(!at)return;const a=q()*6.28,cs=Math.cos(a),sn=Math.sin(a);for(let i=0;i<n;i++){const s=i%2?-1:1,u=((i>>1)-(n>>1)/2)*gap+(q()-.5)*gap*.3,o=s*(back+(q()-.5)*3),bend=2.4*Math.sin(u*.045);put(at[0]+u*cs-(o+bend)*sn,at[1]+u*sn+(o+bend)*cs,pick(i),Math.atan2(s*sn,-s*cs)+(q()-.5)*.22,size*(.94+.12*q()))}
@@ -56,12 +69,8 @@ export function settle(root:T.Object3D,r:Relief,sun:T.Vector3,low:boolean){
   }
   lavender(root,r,fields)
  }
- const V3=()=>Math.floor(q()*made.length)
- if(b.village==='chalets'){
-  loose(seek(38,85,-h*.7,h*.7),3,34,i=>i%3);for(let i=0;i<3;i++)loose(seek(110,330,-300,300,.2),5,40,V3);loose(seek(60,150,-h,h,.2),2,26,V3)
-  const at=seek(60,190,-h,h);if(at){house(at[0],at[1],8.5,15,11,.4,{k:9,c:'#ece7d9'});house(at[0]+7*Math.cos(1.97),at[1]-7*Math.sin(1.97)-1,5,5,25,.4,{k:9,r:2,c:'#ece7d9'})}
-  garden('cypress',17,.6)
- }
+ const common=made.filter(m=>!m.rare).length,V3=()=>Math.floor(q()*common),mark=b.village==='hamlet'?landmark(95,175,52):b.village==='croft'?landmark(85,170,42):b.village==='shore'?landmark(48,110,14):undefined
+ if(b.village==='ranch'){loose(seek(38,85,-h*.7,h*.7),3,36,i=>[0,2,1][i]);for(let i=0;i<3;i++)loose(seek(100,320,-300,300,.2),3,40,V3);garden('cypress',17,.6)}
  if(b.village==='hamlet'){
   const at=seek(70,140,-h*.6,h*.6);if(at){house(at[0]+30,at[1]+34,9,22,12,.2,{k:9,c:'#b9ab8c'});house(at[0]+30-14.5*Math.sin(.2),at[1]+34-14.5*Math.cos(.2)*-1,7,7,31,.2,{k:9,r:2,c:'#b9ab8c'})}
   lane(at,12,17,11.5,i=>(i*7+(i>>2))%3);loose(seek(38,80,-h,h),3,26,i=>i);loose(seek(120,330,-280,280),4,34,V3);garden('olive',11,.8)
@@ -73,7 +82,7 @@ export function settle(root:T.Object3D,r:Relief,sun:T.Vector3,low:boolean){
  }
  if(b.village==='croft'){loose(seek(36,90,-h*.9,h*.9),2,26,i=>i%2);for(let i=0;i<3;i++)loose(seek(110,310,-280,280,.2),2,30,V3)}
  if(b.village==='farm'){for(const at of [seek(45,100,-h*.7,h*.7),seek(110,300,-280,280),seek(110,300,-280,280)])loose(at,4,48,i=>[1,0,2,2][i]);garden('olive',15,.7)}
- if(b.village==='lodge'){loose(seek(34,75,-h*.7,h*.7,.2),2,30,i=>i%2);loose(seek(60,200,-h,h,.25),3,38,V3)}
+ if(b.village==='fazenda'){loose(seek(34,75,-h*.7,h*.7,.2),2,30,i=>i%2);loose(seek(60,200,-h,h,.25),3,38,V3)}
  if(b.village==='shore'){
   // A row of striped huts at the foot of the dunes, cabanas behind them.
   const hut=[['#2f6f9f'],['#f2efe6'],['#c8553d'],['#f2efe6'],['#3d7f5f'],['#e0b040']]
@@ -81,6 +90,7 @@ export function settle(root:T.Object3D,r:Relief,sun:T.Vector3,low:boolean){
   loose(seek(36,90,-300,300),4,30,i=>i%2);loose(seek(80,200,-300,300),6,46,V3)
  }
  raise(root,b.village??'',stands,b.rig.sun!>4?.10:.55)
+ let turning:T.Mesh|undefined;if(mark&&b.village==='shore'){const g=new T.Group();turning=new T.Mesh(sails(),houseMaterial(.1));turning.name='Mill sails';turning.castShadow=true;turning.position.set(0,14.75,3.9);g.position.set(mark.x,mark.y,mark.z);g.rotation.y=mark.turn;g.add(turning);root.add(g)}
  if(list.length)buildings(root,list,regions[b.style??'weald'] as never,sun,1,false,'Farms and villages')
  const skin=skins(),set=(g:T.BufferGeometry,m:T.Material,at:T.Matrix4[],name:string)=>{if(!at.length)return;const o=new T.InstancedMesh(g,m,at.length);at.forEach((k,i)=>o.setMatrixAt(i,k));o.name=name;o.castShadow=o.receiveShadow=true;o.frustumCulled=false;root.add(o);return o}
  const tinted=(g:T.BufferGeometry,l=1)=>{const n=g.getAttribute('position').count;g.setAttribute('color',new T.Float32BufferAttribute(new Float32Array(3*n).fill(l),3));return g}
@@ -135,7 +145,7 @@ export function settle(root:T.Object3D,r:Relief,sun:T.Vector3,low:boolean){
   for(const t of [-w-3,w+3]){const [x,v]=f.at(s0,c0+t);keep.push({x,v,r:6})}
  }
  void low
- return {keep,solid,fields,trees,homes:stands,step:undefined as ((t:number)=>void)|undefined}
+ return {keep,solid,fields,trees,homes:stands,step:turning&&((t:number)=>{turning!.rotation.z=-t*.75})}
 }
 
 // Clipped rows, mounded and close. Single plants stand on them near the lens.

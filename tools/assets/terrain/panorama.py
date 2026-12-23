@@ -166,7 +166,7 @@ def render(tiles, out, name):
     S0, S1, S2 = flat(*s[0], N, nf), flat(*s[1], F, ff), flat(*s[2], F, ff); tall = dict(calgary=2150, monaco=1500).get(name, 5000)
     if lakes:
         k = lake(S0.shape[1:], (*s[0][1][:2], 1 / s[0][1][3])); S0 = S0 * (1 - k) + k * np.array([.020, .046, .050], 'f4')[:, None, None]; S0 = S0.astype('f4').copy()
-    if name in ('bernese', 'oshino'): tall = 2050
+    if name in ('flathead', 'asama'): tall = 1900
     m0 = masks(S0, s[0][1], N, nf, tall)
     if lakes: m0 = [(m * (1 - k)).astype('f4') for m in m0]
     m1 = masks(S1, s[1][1], F, ff, tall)

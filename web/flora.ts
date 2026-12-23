@@ -1,3 +1,4 @@
+import {wake,wakeShader} from './wake'
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 
@@ -49,6 +50,10 @@ const sway=`
   #endif
   float loose=color.a*color.a*.05*air.y,wave=air.x*2.1+dot(stand[3].xz,vec2(.29,.47))+dot(position.xz,vec2(1.7,2.3));
   vec3 push_=vec3(cos(air.z),0.,sin(air.z))*loose*(.6+.4*sin(wave))+vec3(sin(wave*2.7),.35*sin(wave*3.3),cos(wave*2.3))*loose*.16;
+  #ifdef SEASON
+  // Stems give way to a passing horse.
+  {vec2 b=bow(stand[3].xz)*clamp(position.y*length(stand[1].xyz),0.,1.2)*.9;push_.xz+=b;push_.y-=dot(b,b)*.5;}
+  #endif
   transformed+=(transpose(mat3(stand))*push_)/dot(stand[0].xyz,stand[0].xyz);
  }`
 const lit=`
@@ -67,8 +72,8 @@ const lit=`
 function leafage(map:T.Texture,air:T.IUniform,season=false){
  const mat=new T.MeshStandardMaterial({map,side:T.DoubleSide,roughness:.72,vertexColors:true})
  mat.onBeforeCompile=s=>{
-  s.uniforms.air=air
-  s.vertexShader='#ifdef SEASON\nattribute vec3 season;\n#else\nattribute vec3 dyeMain,dyeOther;\n#endif\nuniform vec3 air;varying vec4 leafy;varying vec3 petal;\n'+s.vertexShader
+  s.uniforms.air=air;if(season)s.uniforms.wake=wake
+  s.vertexShader=(season?wakeShader:'')+'#ifdef SEASON\nattribute vec3 season;\n#else\nattribute vec3 dyeMain,dyeOther;\n#endif\nuniform vec3 air;varying vec4 leafy;varying vec3 petal;\n'+s.vertexShader
    .replace('#include <color_vertex>',`leafy=color;
     #ifdef SEASON
     petal=season;

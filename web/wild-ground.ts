@@ -39,6 +39,8 @@ export function groundMaterial(r:Relief,sun:T.Vector3,focus:T.IUniform,clock:T.I
    vec3 lay_,sumC,dx3,dy3;vec2 sumN;float sumW,sumA,open_,shine,cavity;
    void lay(float w,int l,vec2 p,vec2 px,vec2 py,vec3 tint,float flat_){
     if(w<.01)return;float k=1./size_[l];vec4 c=textureGrad(sheet,vec3(p*k,float(l)),px*k,py*k);vec3 n=textureGrad(slopes,vec3(p*k,float(l)),px*k,py*k).xyz;
+    // Sand keeps its grain but not the twigs and shells of the scan, which would repeat.
+    if(l==${layer.sand}){float g=dot(c.rgb,vec3(.3,.6,.1))/dot(means[${layer.sand}],vec3(.3,.6,.1));c.rgb=mix(means[${layer.sand}]*clamp(g,.72,1.24),c.rgb,.16);}
     w=pow(w,1.4)*exp(5.*(c.a-.5)*w*(1.-w)*4.);sumC+=w*c.rgb*tint;sumN+=w*(n.xy*2.-1.)*flat_;sumA+=w*n.z;sumW+=w;}
   `+s.fragmentShader.replace('#include <map_fragment>',`{
     vec2 q=at3.xz,uv=(q-box.xy)/box.zw;vec4 ch=texture2D(chart,uv);vec2 hl=texture2D(relief_,(uv*(cells-1.)+.5)/cells).rg;
@@ -57,25 +59,25 @@ export function groundMaterial(r:Relief,sun:T.Vector3,focus:T.IUniform,clock:T.I
     float leafy=smoothstep(.22,.62,wood+.55*(n1-.5)+.18*(mid-.5))*(1.-.75*verge);
     float g_=(1.-rock)*(1.-shore)*(1.-leafy)*(1.-worn);
     vec2 q2=vec2(q.x*.777+q.y*.629,q.y*.777-q.x*.629)*.43;
-    ${b.bank===layer.sand?`lay(g_,${layer.sand},q,px,py,vec3(.52,.435,.325)/means[${layer.sand}]*(.86+.28*mid),1.);`:`lay(g_*.6,${layer.turf},q,px,py,grass/means[${layer.turf}],.8);lay(g_*.6,${layer.meadow},q2,px*.43,py*.43,grass/means[${layer.meadow}]*.95,.7);`}
+    ${b.bank===layer.sand?`lay(g_,${layer.sand},q,px,py,vec3(.65,.515,.345)/means[${layer.sand}]*(.88+.24*mid),1.);`:`lay(g_*.6,${layer.turf},q,px,py,grass/means[${layer.turf}],.8);lay(g_*.6,${layer.meadow},q2,px*.43,py*.43,grass/means[${layer.meadow}]*.95,.7);`}
     lay(leafy*(1.-rock)*(1.-shore)*(1.-worn),${b.litter},q,px,py,vec3(${b.litter===layer.moss?'.42,.50,.30':b.litter===layer.dry?'.46,.46,.36':b.litter===layer.leaves?'1.05,.88,.72':'1.15,1.1,.9'})*(.75+.5*mid),1.);
     if(rock>.01){vec2 qr=abs(N.x)>abs(N.z)?vec2(q.y,at3.y):vec2(q.x,at3.y),rx=abs(N.x)>abs(N.z)?vec2(dx3.z,dx3.y):dx3.xy,ry=abs(N.x)>abs(N.z)?vec2(dy3.z,dy3.y):dy3.xy;lay(rock*(1.-shore),${b.rock},qr,rx,ry,${b.rock===layer.cliff?`vec3(.30,.285,.26)/means[10]*(.75+.5*big)`:'vec3(.9+.3*big)'},1.1);}
-    lay(shore,${b.bank},q,px,py,${b.bank===layer.sand?'vec3(1.86,1.66,1.36)':'vec3(.92)'}*(.86+.28*mid),1.);
-    lay(worn*(1.-shore),${b.trail},q,px,py,vec3(${b.trailTint.map(v=>v.toFixed(3)).join(',')})*(.86+.28*mid)${b.trail===layer.turf?'*grass/means[0]*1.05':''},1.);
+    lay(shore,${b.bank},q,px,py,${b.bank===layer.sand?'vec3(.62,.495,.340)/means['+layer.sand+']':'vec3(.92)'}*(.86+.28*mid),1.);
+    lay(worn*(1.-shore),${b.trail},q,px,py,vec3(${b.trailTint.map(v=>v.toFixed(3)).join(',')})${b.bank===layer.sand?`*vec3(.265,.236,.198)/means[${layer.sand}]`:''}*(.86+.28*mid)${b.trail===layer.turf?'*grass/means[0]*1.05':''},1.);
     vec3 col=sumC/sumW;vec2 slope_=sumN/sumW*(1.-.75*away);cavity=mix(sumA/sumW,1.,.6*away);
-    ${b.bank===layer.sand?`{float dune=smoothstep(.2,1.4,-depth)*smoothstep(.35,.62,noise(q*.07)*.6+noise(q*.31)*.4)*(1.-worn);col=mix(col,mix(rich,pale,mid)*.62*(.7+.5*n1),dune*.55);
+    ${b.bank===layer.sand?`{float dune=smoothstep(.2,1.4,-depth)*smoothstep(.35,.62,noise(q*.07)*.6+noise(q*.31)*.4)*(1.-worn);col=mix(col,mix(vec3(.185,.185,.085),vec3(.36,.29,.165),mid)*(.7+.5*n1),dune*.50);g_*=dune*.3;
      // Wind ripples on dry sand.
-     float rip=sin(dot(q,vec2(1.1,.45))*17.+4.*noise(q*.8));slope_+=vec2(.09,.04)*rip*smoothstep(.15,.6,-depth)*(1.-away);}`:''}
+     float rip=sin(dot(q,vec2(1.1,.45))*19.+7.*noise(q*.55)+3.*noise(q*1.9));slope_+=vec2(.10,.045)*rip*smoothstep(.15,.6,-depth)*smoothstep(.42,.62,noise(q*.23+3.))*(1.-smoothstep(5.,17.,d));}`:''}
     // Flower meadows colour a hillside long before single blooms show.
-    ${b.bank!==layer.sand&&b.herbs.some(h=>['alpine','meadow','heather','poppy'].includes(h[0]))?`{float f=noise(q*.045+31.)*.55+noise(q*.16+4.)*.45,bloom=smoothstep(.52,.70,f)*g_*(1.-verge)*(1.-wood);float speck=mix(smoothstep(.62,.80,noise(q*6.3+9.)*.6+noise(q*14.)*.4),.5,away);
-     col=mix(col,${b.herbs[0][0]==='heather'?'vec3(.255,.085,.200)':b.herbs[0][0]==='poppy'?'vec3(.52,.05,.022)':'mix(vec3(.62,.46,.05),vec3(.55,.56,.60),step(.5,noise(q*.09+60.)))'}*(.6+.6*mid),bloom*speck*${b.herbs[0][0]==='heather'?'.78':'.42'});}`:''}
+    ${b.bank!==layer.sand&&b.herbs.some(h=>['alpine','meadow','heather','poppy'].includes(h[0]))?`{float f=noise(q*.045+31.)*.55+noise(q*.16+4.)*.45,bloom=smoothstep(${b.herbs[0][0]==='heather'?'.36,.58':'.52,.70'},f)*g_*(1.-verge)*(1.-wood);float speck=mix(smoothstep(.62,.80,noise(q*6.3+9.)*.6+noise(q*14.)*.4),.5,away);
+     col=mix(col,${b.herbs[0][0]==='heather'?'vec3(.225,.085,.165)':b.herbs[0][0]==='poppy'?'vec3(.52,.05,.022)':'mix(vec3(.62,.46,.05),vec3(.46,.48,.40),step(.5,noise(q*.09+60.)))'}*(.6+.6*mid),bloom*speck*${b.herbs[0][0]==='heather'?'.85':'.34'});}`:''}
     // Crowns of grass far away keep the light and shade of tussocks.
     {float t1_=noise(q*.42)*.5+noise(q*1.35+3.)*.5,t2=noise(q*.061+11.)*.6+noise(q*.17+2.)*.4,lie=noise(vec2(dot(q,vec2(.8,.6))*.05,dot(q,vec2(-.6,.8))*.33)+17.);
      col*=mix(1.,(.58+.84*t1_)*(.80+.40*lie),away*g_);col=mix(col,col*mix(vec3(.74,.96,.70),vec3(1.34,1.10,.86),smoothstep(.36,.64,t2)),.8*g_*(1.-verge));
      // Grass between the lens and the sun lets the light through.
      vec3 look_=normalize(at3-cameraPosition);float thru=pow(max(0.,dot(normalize(look_.xz),normalize(sunAt.xz))),3.)*(1.-abs(look_.y))*(1.-.6*sunAt.y);col*=1.+vec3(.95,.85,.25)*thru*g_*smoothstep(4.,30.,d);}
     // Wet ground by the water, and the bed seen through it.
-    float damp=smoothstep(-.55,.02,depth+.18*(n1-.5));damp=max(damp,worn*.5*smoothstep(.62,.8,noise(q*.13+40.)));col*=mix(vec3(1.),vec3(.52,.49,.46),damp);shine=damp*(1.-.5*away);
+    float damp=smoothstep(-.55,.02,depth+.18*(n1-.5));${b.bank===layer.sand?'damp=max(damp,.35*smoothstep(-1.1,-.4,depth+.5*(noise(q*.11)-.5)));':'damp=max(damp,worn*.5*smoothstep(.62,.8,noise(q*.13+40.)));'}col*=mix(vec3(1.),vec3(.52,.49,.46),damp);shine=damp*(1.-.5*away);
     if(depth>0.){float path=depth*(1.+.55/max(.18,normalize(cameraPosition-at3).y));vec3 through=exp(-path*${(1.15/b.water.clear).toFixed(3)}*vec3(1.6,.62,.72));
      float web=0.;{vec2 w=q*.9;float a=noise(w+vec2(clock*.35,0.)),e=noise(w*1.9-vec2(0.,clock*.5));web=pow(1.-abs(2.*fract(a+e*.6)-1.),5.)*exp(-depth*1.4)*(1.-away);}
      vec3 body=mix(shallow,deep,1.-exp(-depth*1.3));col=mix(body*.75,col*(1.+1.6*web),through);slope_*=exp(-depth*2.);cavity=mix(cavity,1.,.7);shine=0.;}
@@ -83,7 +85,7 @@ export function groundMaterial(r:Relief,sun:T.Vector3,focus:T.IUniform,clock:T.I
     float dist=length(q-focus.xz);open_=mix(1.,.12+.88*ch.b,smoothstep(${(far*.72).toFixed(1)},${far.toFixed(1)},dist));cavity*=mix(1.,.40,wood);
     diffuseColor.rgb=max(col,vec3(.004));sumN=slope_;
    }`)
-   .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(.95,.34,shine);')
+   .replace('#include <roughnessmap_fragment>',`float roughnessFactor=mix(.95,${b.bank===layer.sand?'.15':'.34'},shine);`)
    .replace('#include <normal_fragment_maps>','normal=normalize(normal+mat3(viewMatrix)*vec3(sumN.x,0.,-sumN.y));')
    .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.specularColor*=mix(.42,.9,shine);material.specularF90=mix(.14,.8,shine);')
    .replace('#include <aomap_fragment>','reflectedLight.directDiffuse*=open_;reflectedLight.directSpecular*=open_;reflectedLight.indirectDiffuse*=cavity;reflectedLight.indirectSpecular*=cavity*mix(.45,1.,shine);')
@@ -111,5 +113,5 @@ export function groundTiles(sc:T.Object3D,r:Relief,material:T.Material,low:boole
   const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('normal',new T.BufferAttribute(n,3,true));g.setIndex(index[3]);g.computeBoundingSphere()
   const m=new T.Mesh(g,material);m.name='Countryside';m.receiveShadow=true;m.castShadow=false;m.userData.groundGrid=true;sc.add(m);tiles.push({m,x:x0+(a+.5)*w,z:z0+(b+.5)*w})
  }
- return (x:number,z:number)=>{for(const t of tiles){const d=Math.max(0,Math.hypot(t.x-x,t.z-z)-w*.7);t.m.geometry.setIndex(index[d<(low?20:70)?0:d<(low?90:190)?1:d<420?2:3])}}
+ return (x:number,z:number)=>{for(const t of tiles){const d=Math.max(0,Math.hypot(t.x-x,t.z-z)-w*.7);t.m.geometry.setIndex(index[d<(low?20:150)?0:d<(low?90:330)?1:d<560?2:3])}}
 }

@@ -22,6 +22,8 @@ The horse appears in the stills in `stable/`, `venues/` and `home-*.webp`, so th
 | Hay barn behind the pair in the stable | [Poly Haven](https://polyhaven.com/a/hayloft): hayloft (Adrian Kubasa) |
 | Trees, shrubs, flowers | [Poly Haven](https://polyhaven.com/models): fir_tree_01, fir_sapling, pine_tree_01, pine_sapling_small, jacaranda_tree, island_tree_01, island_tree_02, fern_02, calathea_orbifolia_01, dandelion_01, grass_medium_01 (Rob Tuytel, Rico Cilliers), tree_small_02, potted_plant_01, potted_plant_02, grass_medium_02 (Rico Cilliers), flower_gazania, searsia_burchellii, searsia_lucida (James Ray Cock, Jenelle van Heerden), didelta_spinosa (Jenelle van Heerden), rock_moss_set_01 (Kless Gyzen) |
 | Bark, timber, stone, dry grass, track | [Poly Haven](https://polyhaven.com/textures): palm_bark, withered_grass (Charlotte Baglioni), pine_bark (Dimitrios Savva), rocky_trail_02, rustic_stone_wall_02 (Amal Kumar), rough_wood, sandstone_cracks, plywood (Rob Tuytel) |
+| Forest floor, banks, cliffs of the landscapes | [Poly Haven](https://polyhaven.com/textures): leaves_forest_ground, forest_leaves_03, mossy_rock, ganges_river_pebbles, coast_sand_01, forrest_ground_01, marble_cliff_04, river_small_rocks (Rob Tuytel, Dario Barresi, Dimitrios Savva, Amal Kumar, Rico Cilliers) |
+| Walls and roofs of the villages | [Poly Haven](https://polyhaven.com/textures): dark_planks, roof_slates_02, roof_planks, thatch_roof_angled (Rob Tuytel); weathered_planks (Dario Barresi, Dimitrios Savva); japanese_wooden_wall (Charlotte Baglioni); painted_plaster_wall, stone_wall_04, rustic_stone_wall_02, clay_roof_tiles_02 (Amal Kumar); white_stucco_02, weathered_plank_siding (Dimitrios Savva) |
 | Cloth, leather, turf, sand, scratches | [ambientCG](https://ambientcg.com): Fabric019, 036, 061, 062, 063, Leather026, 030, Grass004, 005, Ground054, Scratches005, SurfaceImperfections008, 013 |
 | Hooves and breath | Freesound recordings by craigsmith, gbnelso, Garuda1982 and mrrap4food. See [field-audio.md](field-audio.md) |
 
@@ -40,6 +42,7 @@ The builders live in [tools/assets](../tools/assets). Each file starts with the 
 | `sky/` | `tools/assets/skies.py`, `tools/assets/places/skies.py` |
 | `places/` | `tools/assets/places/survey.py` |
 | `footing/` | `tools/assets/footing.py`, `tools/assets/blades.py`, `tools/assets/thrown.py` |
+| `wild/` | `tools/assets/wildground.py`, `tools/assets/homesheet.py`, `tools/assets/animals.py` |
 | `country/`, `wear/`, `cloth/` | `tools/assets/country.py`, `tools/assets/wear.py`, `tools/assets/detail.py` |
 | `stable/loft.webp` | `tools/assets/barn.py` encodes the panorama. `web/stable-set.ts` lays it back onto the walls it was taken from |
 | `stable/head-*.webp`, `venues/`, `home-*.webp` | Photographed in the game with `tools/shoot/shoot.mjs` |
