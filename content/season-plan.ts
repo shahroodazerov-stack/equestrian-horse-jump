@@ -13,7 +13,7 @@ export const codes:Record<string,string>={gb:'GBR',fr:'FRA',de:'GER',se:'SWE',ch
 const afield:Record<string,[number,number]>={alps:[48.2,-114.31],jungle:[-22.86,-43.4],shore:[52.94,.73],autumn:[52.64,-.45],blossom:[36.35,138.6],lavender:[41.75,12.77],heather:[56.77,-3.85],bluegrass:[38.05,-84.5]}
 export const places:Record<string,Place>={}
 first.forEach(([id,flag,lat,lon],site)=>{const s=stops[site];places[id]={id,city:s.city,name:s.name,flag,lat,lon,site,sand:s.sand,indoor:s.scene==='hall'||s.scene==='glass'}})
-stops.forEach((s,site)=>{if(!s.place)return;const at=surveyed(s.place),id=s.place==='ramatuelle'?'sttropez':s.place;places[id]={id,city:s.city,name:s.name,flag:codes[s.flag!]??'',lat:at.lat,lon:at.lon,site,sand:s.sand,indoor:false}})
+stops.forEach((s,site)=>{if(!s.place||first[site])return;const at=surveyed(s.place),id=s.place==='ramatuelle'?'sttropez':s.place;places[id]={id,city:s.city,name:s.name,flag:codes[s.flag!]??'',lat:at.lat,lon:at.lon,site,sand:s.sand,indoor:false}})
 lands.forEach(l=>{const [lat,lon]=afield[l.id];places[l.id]={id:l.id,city:l.city,name:l.name,flag:codes[l.flag]??'',lat,lon,land:l.id,sand:false,indoor:false}})
 export const placeAt=(site:number)=>Object.values(places).find(p=>p.site===site)!
 

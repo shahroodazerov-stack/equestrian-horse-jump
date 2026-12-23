@@ -13,6 +13,7 @@ import {checked,fresh} from '../web/vault'
 import {Run} from '../web/run'
 
 // --- Calendar ---------------------------------------------------------------
+for(const p of Object.values(places))ok(/^[A-Z]{3}$/.test(p.flag),p.city+' has no nation')
 for(const season of [1,2,5,9,40]){
  const list=calendar(season),seen=new Set<string>()
  ok.equal(new Set(list.map(s=>s.id)).size,list.length,'Every show has its own id')
