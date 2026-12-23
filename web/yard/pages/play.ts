@@ -1,0 +1,121 @@
+// The yard in three dimensions: one barn, one box, one horse at a time, and
+// what is done with it. The page beside this file knows the player and the
+// save. Here are only the horse, the hand and the camera.
+import * as T from 'three'
+import {V,clip,mix} from '../../mesh'
+import type {Horse} from '../../../content/wardrobe'
+import type {Hung,Slate} from '../../../content/yard/box'
+import type {Deed} from '../hands'
+import {ease,type Loose} from '../loose'
+import {box,type Box} from '../barn/door'
+import {feed} from '../barn/feed'
+import {groom} from '../barn/groom'
+import {hang,type Hanging} from '../barn/hung'
+import type {Hand} from '../barn/input'
+import {lead} from '../barn/lead'
+import {meeting,type Meeting} from '../barn/meet'
+import {openHand} from '../barn/palm'
+import {stage,type Lens,type Models} from '../barn/stage'
+import {loadThings,restThings,thing} from '../barn/things'
+import type {Mood} from './stalls'
+
+export type Guest={look:Horse,mood:Mood,slate:Slate,away?:boolean,dirt:number,shine:number,weight:number}
+export type Way='in'|'left'|'right'|'back'
+type Work={kind:Hung,scene:ReturnType<typeof groom>|ReturnType<typeof feed>|Awaited<ReturnType<typeof lead>>,over:number}
+const {PI}=Math,ends=1e3
+export type Yard=Awaited<ReturnType<typeof yard>>
+export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,quality:{low:boolean,rich:boolean,software:boolean},size:()=>[number,number]){
+ // What is already there is used while the rest is on its way.
+ const [set]=await Promise.all([stage(r,models,idle,quality),loadThings()])
+ let stall:Box|undefined,things:Hanging|undefined,horse:Loose|undefined,meet:Meeting|undefined,work:Work|undefined,guest:Guest|undefined,narrow=false
+ let clock=0,walked=0,way:Way='in',reads=0,reading=false,shown=0,cut=true,pointed:Hung|undefined
+ const palm=openHand(set.world),was={x:0,y:0},ray=new T.Raycaster(),lens:Lens={from:V(),to:V(),fov:33,open:.016,bright:1.4},hand={x:0,y:0,on:false,down:false};let speed=0
+ const leather=()=>guest?.look.leather==='black'?'black':'oak'
+ // Where one stands in front of the box. Wide pictures have the head on the
+ // left and the wall with everything on the right.
+ function stand():Lens{
+  const [w,h]=size(),a=w/h,b=stall!
+  if(narrow){const fov=52,near=clip(.60/(Math.tan(fov*PI/360)*a),1.7,3.4);return {from:b.at(-.10,1.60,near+.45),to:b.at(.02,1.30,.2),fov,open:.012,bright:1.42}}
+  // The narrower the picture, the farther back.
+  const far=mix(3.35,2.75,clip((a-1.25)/.75));return {from:b.at(-.62,1.60,far),to:b.at(.47,1.47,.15),fov:mix(41,36,clip((a-1.25)/.75)),open:.016,bright:1.42}
+ }
+ function view(dt:number,calm:boolean){
+  const at=stand(),b=stall!,long={in:2.9,left:1.5,right:1.5,back:1.0}[way];walked=calm?long:Math.min(long,walked+dt)
+  const u=walked/long,k=1-(1-u)**2.6,left=1-k
+  // The last steps up to the box. One slows down and does not stop dead.
+  if(left>0){
+   const step=way==='in'?[-1.5,0,2.3]:way==='back'?[.10,-.02,.55]:[way==='left'?-1.5:1.5,0,.35],p=b.at(step[0],step[1],step[2]).sub(b.at(0,0,0)).multiplyScalar(left);at.from.add(p)
+   if(way==='in'){at.to.add(b.at(.9,.05,0).sub(b.at(0,0,0)).multiplyScalar(left*left));at.from.y+=.018*Math.sin(walked*7.4)*left*(1-left)*4}
+   if(way==='left'||way==='right')at.to.add(p.multiplyScalar(.8))
+  }
+  // Half dark at first. The eye gets used to it.
+  at.bright=(at.bright??1)*mix(way==='in'?.30:.55,1,ease(u*1.15))
+  // Nobody stands like a tripod, and a pointer at the edge turns the head.
+  if(!calm){const n=clock;at.from.add(V(.006*Math.sin(n*.71),.005*Math.sin(n*1.13+1),.006*Math.sin(n*.57+2)));if(hand.on)at.to.add(b.at(.10*hand.x,.05*hand.y,0).sub(b.at(0,0,0)))}
+  reads=calm?+reading:clip(reads+(reading?dt:-dt)/.85)
+  if(reads>0&&things){const q=ease(reads),s=things.reading(size()[0]/size()[1]);at.from.lerp(s.from,q);at.to.lerp(s.to,q);at.fov=mix(at.fov,s.fov,q);at.open=mix(at.open,s.open,q);at.bright=mix(at.bright!,s.bright,q)}
+  Object.assign(lens,at)
+ }
+ function clear(){
+  work?.scene.dispose();work=undefined;meet=undefined;things?.dispose();things=undefined;stall?.dispose();stall=undefined
+ }
+ function drop(){if(horse){set.remove(horse);horse=undefined}}
+ const collar=()=>horse?.head.getObjectByName('collar')
+ function stood(){
+  const [w,h]=size();narrow=w<h*.95;stall=box(set);if(horse)stall.shade(horse)
+  stall.open(guest?.away?.85:0);things=hang(stall,narrow,leather());things.write(guest!.slate)
+  if(horse){const c=collar();if(c)horse.head.remove(c)}
+ }
+ // Somebody steps up to a box: from the yard, from the next box, or after work.
+ function show(g:Guest,from:Way){
+  clear();const same=guest?.look===g.look&&!!horse;guest=g;if(!same)drop()
+  if(!horse&&!g.away)horse=set.add(g.look,{seed:g.mood.seed,lively:g.mood.lively})
+  stood();way=from;walked=0;reads=0;reading=false;cut=true;shown=0
+  // The one you come back to knows already who it is.
+  if(horse)meet=meeting(stall!,horse,g.mood.manner,{seed:g.mood.seed,lively:g.mood.lively},from==='back'?1.6:from==='in'?-.35:.1)
+  set.ready().catch(()=>{});view(0,false)
+ }
+ async function begin(kind:Hung,say:(key:string)=>void,treats=true){
+  if(!horse||!guest)return
+  void treats;const g=guest,l=horse,m=g.mood.manner;clear();if(!collar())l.head.add(thing('collar',leather()))
+  const light=set.light??models.full
+  if(kind==='groom')work={kind,over:0,scene:groom(set,l,light,m,{soil:clip(.10+g.dirt/52),shine:clip(g.shine/130),seed:g.mood.seed,say})}
+  else if(kind==='feed')work={kind,over:0,scene:feed(set,l,m,{seed:g.mood.seed,say})}
+  else{const scene=await lead(set,l,m,{field:1,say});work={kind,over:0,scene};things=hang(scene.box,false,leather(),'lead');things.write(g.slate)}
+  cut=true;step(1/60,{x:.9,y:-.6,down:false,on:false},false)
+ }
+ // One picture further. `calm` is for people who get sick of moving cameras.
+ function step(dt:number,h:Hand,calm:boolean,thingAt?:Hung){
+  dt=Math.min(dt,.25);clock=(clock+dt)%ends;const [w,H]=size()
+  Object.assign(hand,h);speed+=(Math.hypot((h.x-was.x)*w/H,h.y-was.y)/Math.max(dt,1/120)-speed)*Math.min(1,dt*9);was.x=h.x;was.y=h.y;pointed=thingAt
+  if(work){
+   // When it is over the hand goes down and one looks at the horse.
+   const end=work.over>0;if(end)work.over+=dt
+   work.scene.step(dt,end?{x:.98,y:-.98,down:false,on:false}:h,w,H);return
+  }
+  if(!stall)return
+  view(dt,calm);const c=set.camera;c.position.copy(lens.from);c.fov=lens.fov;c.aspect=w/H;c.lookAt(lens.to);c.updateProjectionMatrix();c.updateMatrixWorld()
+  ray.setFromCamera(new T.Vector2(h.x,h.y),c)
+  if(meet&&horse){
+   for(let left=dt;left>1e-5;left-=1/30)set.ground(horse,meet.step(Math.min(left,1/30),lens.from,{ray:ray.ray,on:h.on&&reads<.3,speed,...(pointed&&things?{thing:{at:things.middle(pointed),kind:pointed}}:reading&&things?{thing:{at:things.slate(),kind:'slate'}}:{})}))
+   const wants=h.on&&!pointed&&reads<.1&&walked>1&&meet.state.off<.85&&guest?.mood.manner.door!=='turns';shown=clip(shown+(wants?dt/.35:-dt/.3));palm.hold(meet.hand,shown,c)
+  }
+ }
+ const box_=(p:T.Vector3,half:readonly [number,number])=>{
+  // The part of the page, from 0 to 1, that a thing in the barn covers.
+  const c=set.camera,m=p.clone().project(c),far=p.distanceTo(c.position),k=1/(far*Math.tan(c.fov*PI/360)),[w,h]=size();return {x:.5+m.x/2,y:.5-m.y/2,w:half[0]*k*h/w,h:half[1]*k,seen:m.z<1}
+ }
+ return {
+  set,show,begin,step,
+  get work(){return work},get meet(){return meet},get horse(){return horse},get lens(){return work?work.scene.lens:lens},get settled(){return walked>.99*({in:2.9,left:1.5,right:1.5,back:1.0}[way])},
+  get reading(){return reads},read(on:boolean){reading=on},
+  resized(){const [w,h]=size();if(stall&&!work&&w<h*.95!==narrow){const m=meet;things?.dispose();narrow=w<h*.95;things=hang(stall,narrow,leather());things.write(guest!.slate);meet=m}},
+  write(s:Slate){if(guest)guest.slate=s;things?.write(s)},
+  spot(k:Hung){return things&&!work?box_(things.middle(k),things.half[k]):undefined},
+  slate(){return things&&!work?box_(things.slate(),[.24,.33]):undefined},
+  // The hand goes down. What was done so far is what was done.
+  stop():Deed|undefined{if(!work||work.over)return undefined;work.over=1e-3;palm.hold(V(),0,set.camera);return work.scene.begun?work.scene.deed():undefined},
+  draw(){const [w,h]=size();if(work)work.scene.draw(w,h,cut);else set.draw(lens,w,h,cut);cut=false},
+  dispose(){clear();drop();palm.dispose();set.dispose();restThings()}
+ }
+}

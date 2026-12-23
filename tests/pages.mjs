@@ -68,7 +68,7 @@ async function sound(p,name){
   if(body&&body.scrollWidth>body.clientWidth+1)list.push('body scrolls sideways')
   for(const e of document.querySelectorAll('#ui :is(h1,h2,h3,button,strong,small)')){
    const r=e.getBoundingClientRect()
-   if(!r.width||e.closest('.scroll,.cities,.zones,.tabs[data-main],.sr'))continue
+   if(!r.width||e.closest('.scroll,.cities,.zones,.boxes,.tabs[data-main],.sr'))continue
    if(r.left<-1||r.right>innerWidth+1)list.push('cut off: '+e.textContent.slice(0,30))
    if(e.matches('.bar button')&&r.bottom>innerHeight+1)list.push('below the window: '+e.textContent)
   }

@@ -1,0 +1,94 @@
+// The jump-off is ridden over fences of the round before it. The builder takes
+// some of them away and leaves the others where they stand, with the numbers
+// they had, so that a rider who was awake in the first round knows every one.
+// What is new are the turns between them.
+//
+// Which fences stay is worked out once by tools/courses/jumpoffs.ts, which rides
+// every jump-off before it accepts it, and is kept in jumpoffs.json.
+import {gate,length,len,type Course,type Gate,type P} from './courses'
+import plans from './jumpoffs.json'
+
+const pi=Math.PI,round2=2*pi,turnIn=(a:number)=>(a%round2+round2)%round2
+type Pose={p:P,a:number}
+const step=.45
+const ahead=(p:P,d:P,n:number):P=>[p[0]+d[0]*n,p[1]+d[1]*n]
+// The shortest way from one line to the next with turns of one radius: a turn,
+// a straight, a turn (Dubins 1957). `s` and `e` are the hands of the two turns.
+function between(from:Pose,to:Pose,r:number,s:1|-1,e:1|-1):P[]|undefined{
+ const c1:P=[from.p[0]-s*r*Math.sin(from.a),from.p[1]+s*r*Math.cos(from.a)],c2:P=[to.p[0]-e*r*Math.sin(to.a),to.p[1]+e*r*Math.cos(to.a)]
+ const d=len(c1,c2),bear=Math.atan2(c2[1]-c1[1],c2[0]-c1[0]);let a=bear,run=d
+ if(s!==e){if(d<2*r)return;run=Math.sqrt(d*d-4*r*r);a=bear+s*Math.asin(2*r/d)}
+ const first=turnIn(s*(a-from.a)),last=turnIn(e*(to.a-a));if(first>1.75*pi||last>1.75*pi)return
+ const out:P[]=[],arc=(c:P,hand:number,at:number,sweep:number)=>{const n=Math.ceil(sweep*r/step),t0=at-hand*pi/2;for(let i=1;i<=n;i++){const t=t0+hand*sweep*i/n;out.push([c[0]+r*Math.cos(t),c[1]+r*Math.sin(t)])}}
+ arc(c1,s,from.a,first)
+ const at=out.at(-1)??from.p,n=Math.ceil(run/step);for(let i=1;i<=n;i++)out.push([at[0]+Math.cos(a)*run*i/n,at[1]+Math.sin(a)*run*i/n])
+ arc(c2,e,a,last);return out
+}
+// A combination is one question and stays whole.
+export type Group={g:Gate[],from:number,to:number}
+export function groups(c:Course):Group[]{
+ const out:Group[]=[];let k=0
+ for(const g of c.g){
+  if(!g.k)continue
+  let best=k,near=Infinity;for(let i=k;i<c.route.length-1;i++){const p=c.route[i],q=c.route[i+1],d=len(p,g.p);if(d<near-.01&&(q[0]-p[0])*g.d[0]+(q[1]-p[1])*g.d[1]>.7*len(p,q)){near=d;best=i}}
+  k=best;const last=out.at(-1);if(g.part>1&&last){last.g.push(g);last.to=k}else out.push({g:[g],from:k,to:k})
+ }
+ return out
+}
+const leave=8.5,wing=3.7
+const fits=(way:readonly P[])=>way.every(([x,y])=>Math.abs(x)<41&&Math.abs(y)<54)
+// Nothing that still stands is ridden into on the way.
+const free=(way:readonly P[],gates:readonly Gate[])=>gates.every(g=>way.every(p=>len(p,g.p)>g.w/2+wing))
+const straight=(from:P,to:P,d:P):P[]=>{const m=len(from,to),k=Math.ceil(m/step);return Array.from({length:Math.max(0,k-1)},(_,i)=>ahead(from,d,m*(i+1)/k))}
+// All ways from one group to another. Next to each other in the first round, it
+// is the way they know.
+const known=new WeakMap<readonly Group[],Map<number,P[][]>>()
+export function ways(c:Course,all:readonly Group[],i:number,j:number):P[][]{
+ let m=known.get(all);if(!m)known.set(all,m=new Map())
+ let w=m.get(i*99+j);if(!w)m.set(i*99+j,w=find(c,all,i,j));return w
+}
+function find(c:Course,all:readonly Group[],i:number,j:number):P[][]{
+ if(j===i+1)return [c.route.slice(all[i].to+1,all[j].from)]
+ const a=all[i].g.at(-1)!,b=all[j].g[0],from:Pose={p:ahead(a.p,a.d,leave),a:Math.atan2(a.d[1],a.d[0])},list:P[][]=[]
+ // A combination wants a longer straight in front of it than a single fence.
+ for(const meet of all[j].g.length>1?[21,17]:[17,13]){
+ const to:Pose={p:ahead(b.p,b.d,-meet),a:Math.atan2(b.d[1],b.d[0])}
+  for(const r of [16,13,11.5,10])for(const s of [1,-1] as const)for(const e of [1,-1] as const){const w=between(from,to,r,s,e);if(w&&fits(w))list.push([...straight(a.p,from.p,a.d),from.p,...w,...straight(to.p,b.p,b.d)])}
+ }
+ return list.sort((p,q)=>length(p)-length(q))
+}
+// Every fence is passed once, by its middle, and so are the start and the finish.
+export const once=(route:readonly P[],gates:readonly Gate[])=>gates.every(g=>{let n=0,inside=false;for(const p of route){const near=len(p,g.p)<g.w/2+3.6;if(near&&!inside)n++;inside=near}return n===1})
+// The course with these groups left, or nothing if there is no way round it.
+export function build(c:Course,keep:readonly number[],all=groups(c)):Course|undefined{
+ const gates=keep.flatMap(i=>all[i].g),route=c.route.slice(0,all[keep[0]].to+1)
+ for(let k=1;k<keep.length;k++){
+  const i=keep[k-1],j=keep[k],a=all[i].g.at(-1)!,b=all[j].g[0]
+  const w=ways(c,all,i,j).find(w=>free(w,gates.filter(g=>g!==a&&g!==b))&&free(w.filter(p=>len(p,a.p)>12&&len(p,b.p)>12),[a,b]));if(!w)return
+  route.push(...w,...c.route.slice(all[j].from,all[j].to+1))
+ }
+ const at=keep.at(-1)!,end=gates.at(-1)!;route.push(...at===all.length-1?c.route.slice(all[at].to+1):[...straight(end.p,ahead(end.p,end.d,16),end.d),ahead(end.p,end.d,16)])
+ // Where two pieces meet at a fence, no step may go back.
+ for(let i=2;i<route.length;i++){const [p,q,r]=[route[i-2],route[i-1],route[i]];if((q[0]-p[0])*(r[0]-q[0])+(q[1]-p[1])*(r[1]-q[1])<=0)route.splice(--i,1)}
+ const last=route.at(-1)!,[x,y]=route.at(-2)!,m=len([x,y],last),g=[c.g[0],...gates,gate(last,[(last[0]-x)/m,(last[1]-y)/m],end.num+1)]
+ if(!fits(route)||!once(route,g))return
+ const metres=length(route)
+ return {...c,id:c.id+'j',mode:3,g,route,len:metres,limit:Math.ceil(metres*c.limit/c.len),question:tip(c,gates,route)}
+}
+const made=new Map<string,Course>()
+export const shortened=(c:Course)=>c.id in plans
+export function cut(c:Course):Course{
+ const had=made.get(c.id);if(had)return had
+ const keep=(plans as Record<string,number[]>)[c.id],out=keep&&build(c,keep);if(!out)throw Error('No jump-off for '+c.id)
+ made.set(c.id,out);return out
+}
+// The turn that saves the most ground against the round before.
+export function shortcut(c:Course,j:Pick<Course,'g'|'route'>):{from:number,to:number,metres:number}|undefined{
+ const near=(r:readonly P[],q:Gate)=>r.reduce((b,p,i)=>len(p,q.p)<len(r[b],q.p)?i:b,0),way=(r:readonly P[],a:Gate,b:Gate)=>length(r.slice(near(r,a),near(r,b)+1)),g=j.g.filter(q=>q.k)
+ return g.slice(1).flatMap((b,i)=>b.num>g[i].num+1?[{from:g[i].num,to:b.num,metres:way(c.route,g[i],b)-way(j.route,g[i],b)}]:[]).sort((p,q)=>q.metres-p.metres)[0]
+}
+// What is worth knowing on the way in: which fences are left, and that turn.
+function tip(c:Course,g:Gate[],route:P[]):string{
+ const nums=[...new Set(g.map(q=>q.num))],turn=shortcut(c,{g,route})
+ return `Fences ${nums.slice(0,-1).join(', ')} and ${nums.at(-1)} are left.`+(turn?` The time is won between ${turn.from} and ${turn.to}.`:'')
+}

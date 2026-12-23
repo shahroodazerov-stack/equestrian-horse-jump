@@ -54,6 +54,7 @@ export const lines:Record<string,Line[]>={
   {key:'hudSize',name:tr`Size while riding`,note:tr`Scales everything that stands in the picture while you ride.`,range:[.8,1.5,.05],show:percent},
   {key:'text',name:tr`Text size in menus`,note:tr`Scales every page.`,range:[.95,1.35,.05],show:percent},
   {key:'contrast',name:tr`High contrast`,note:tr`Solid plates and white text throughout.`},
+  {key:'commentary',name:tr`Commentary`,note:tr`Two voices call your round, as captions beside the ring.`},
   {key:'captions',name:tr`Captions for sounds`,note:tr`Names the bell, a rail, a refusal and the applause as they are heard, and marks each stride of the canter.`},
   {key:'reduced',name:tr`Reduced motion`,note:tr`A steady camera, sharp background and no opening shots.`}]
 }

@@ -20,7 +20,8 @@ import {stand} from '../../interface/tell'
 import {cameras} from '../../scene'
 import {phrase} from '../../score'
 import {RideEvent,gait} from '../../sim'
-import {approach} from '../../stride'
+import {approach,power} from '../../stride'
+import {stepOf} from '../../ride/help'
 import {announce,btn,el,only,ui} from '../../ui'
 import {on} from '../actions'
 import {onRide} from './listen'
@@ -68,7 +69,7 @@ export function caption(txt:string){
 }
 let near:ReturnType<typeof approach>
 // Who the aids are for: the lesson is always ridden with the marks on.
-export const aids=()=>app.run.replaying?app.run.rec.help:app.lessonAt>=0?1:app.cfg.help
+export const aids=()=>app.run.replaying?stepOf(app.run.rec):app.lessonAt>=0?1:app.cfg.help
 export function updateHud(){
  if(!el('hud'))return
  const s=app.run.s,j=app.run.judge,courseTime=s[26],live=!app.run.replaying,marks=live&&aids()<2&&app.cfg.cues
@@ -96,7 +97,7 @@ export function updateHud(){
  // Balance, against the line it has to reach before the fence.
  const low=cue?.[0]==='collect'
  el('bar').hidden=!low
- if(low)el('bar').style.setProperty('--v',(100*clip(s[11])).toFixed(0)+'%')
+ if(low)el('bar').style.setProperty('--v',(100*(filling<1?filling:clip(s[11]))).toFixed(0)+'%')
  const reached=marks&&!!near?.ready&&near.last&&aids()===1
  if(reached&&!app.lastReady){if(app.cfg.beeps)app.audio.note(793,.036,.131);rumble(input.index,'spot',app.cfg.rumble)}
  app.lastReady=Number(reached)
@@ -157,9 +158,11 @@ function testCue():[string,string,boolean?]|undefined{
  if(!j.still&&j.moves[j.index+1]?.gait===0&&j.progress>.72&&len([s[1],s[2]],j.m.path.at(-1)!)<Math.max(1.75,s[4]*s[4]/9.4+.92))cue=['halt',tr`Halt at X`]
  return [cue[0],cue[1],j.still&&j.hold>=j.holdGoal]
 }
+let filling=1 // how full the canter is for the next fence
 function rideCue(g:Course['g'][number]):[string,string,boolean?]|undefined{
  const s=app.run.s,xc=app.course.mode===2,timed=challenge(app.course)
  if(s[19]>=0||!(s[2]>-61||xc)||s[29])return
+ filling=1
  if(s[28]&&s[5]===0&&s[21]<3.2)return ['down',tr`Hold to step back`]
  if(s[5]<3)return ['up',tr`Canter`]
  if(xc&&s[5]===3&&s[21]>18)return ['up',tr`Gallop`]
@@ -174,6 +177,8 @@ function rideCue(g:Course['g'][number]):[string,string,boolean?]|undefined{
   if(aids()===0||s[23]>0||app.streak>2)return
   return ['jump',tr`Jump`,near.ready]
  }
+ // Leg and hand together fill the canter. That is what clears a big fence.
+ if(near?.last&&near.strides<7&&(filling=power(g,s))<1)return ['collect',hint('up')+tr`Build power`]
  const held=input.held.has('long')||input.triggers>.5
  if(zone===Pace.Extend)return held?undefined:['long',tr`Lengthen`]
  if(zone===Pace.Settle)return held?['long',tr`Release`]:undefined

@@ -1,4 +1,7 @@
 import {say,tr} from '../../../content/text'
+import {schoolmaster,traitsOf} from '../../../content/horses'
+import {neutral} from '../../../content/horse'
+import {Happens} from '../../../content/ride-events'
 import {bestKey} from '../../vault'
 import {segment} from '../../../content/field'
 import {challenge,goldTime} from '../../../content/pace'
@@ -8,9 +11,11 @@ import {advance} from '../../competition'
 import {Ghost,keepBest,personal,splitSheet} from '../../field'
 import {saluteAt} from '../../grip'
 import {rumble} from '../../haptics'
+import {coreVersion} from '../../ride/core'
+import {asksHimself,helpAt} from '../../ride/help'
 import {helpFor,helpNow,steer} from '../../interface/aids'
 import {aidsName} from '../../interface/aids-page'
-import {coreOf,liveCore,newest} from '../../riding-core'
+import {coreOf,newest,ratedVersion} from '../../riding-core'
 import {Run} from '../../run'
 import {judgeJump,toBeat,twoRounds} from '../../show'
 import {RideEvent,empty} from '../../sim'
@@ -38,7 +43,10 @@ export function begin(again=false){
  app.grace=0
  if(!arrived(app.course)){arrive(app.course,()=>begin(again));return}
  const from=app.screen
- page('riding');app.pausedSteps=[];app.run=new Run(liveCore(app.course.mode),app.course,app.horse,app.lessonAt>=0?1:helpFor(app.cfg,newest(app.course.mode)),app.course.entry?app.tiredFrom:app.round?.fatigue||0,app.rideStart)
+ // The rivals of a championship and of the career were measured on the older riding.
+ const version=app.course.entry||app.round?ratedVersion:newest(app.course.mode)
+ const mount={...neutral,...app.lessonAt>=0?schoolmaster:traitsOf(app.course.circuit?.mount??app.horse)}
+ page('riding');app.pausedSteps=[];app.run=new Run(coreOf(version),app.course,app.horse,app.lessonAt>=0?helpAt(1,version):helpFor(app.cfg,version),app.course.entry?app.tiredFrom:app.round?.fatigue||0,app.rideStart,undefined,{version,mount})
  if(app.lessonAt<0)steer(app.run,app.cfg)
  // Guided dressage follows the pattern, so the player can learn the aids.
  if(app.run.judge&&app.cfg.help===0)app.run.follow=true
@@ -64,7 +72,7 @@ function aidsNow(){
  const c=input.read(app.run.judge?.m?.special||0)
  c[6]=helpNow(app.run)
  if(c[5]&8){app.asked=app.run.s[0]}
- if(c[6]===1&&!app.run.judge)c[5]=app.aidOn(app.course,app.run.s,c[5])
+ if(app.run.version<coreVersion&&c[6]===1&&!app.run.judge)c[5]=app.aidOn(app.course,app.run.s,c[5])
  return c
 }
 export function pause(reason=''){
@@ -88,6 +96,9 @@ function countIn(ms:number){
  const n=app.grace>1500?'':String(Math.ceil(app.grace/500))
  if(e.textContent!==n)e.textContent=n
 }
+// A fence met well enough that nobody has to say anything.
+const wellMet=(e:RideEvent)=>e.jump?Math.abs(e.jump.off??0)<.36:judgeJump(e.approach,app.course.g[e.index].w).grade>=2
+const jolts:number[]=[Happens.Stumble,Happens.Unseated,Happens.Spook,Happens.Buck]
 function record(e:RideEvent){
  const s=app.run.s
  groundEvent(e)
@@ -97,7 +108,7 @@ function record(e:RideEvent){
   if(e.type===1&&s[6]>=3&&e.limb%2){rumble(input.index,(e.limb===3)===(s[8]>0)?'lead':'hoof',app.cfg.rumble);if((e.limb===3)===(s[8]>0))pulse()}
   if(e.type===2||e.type===9){caption(e.type===2?tr`Bell`:tr`Bell and applause`);rumble(input.index,'bell',app.cfg.rumble)}
   if(e.type===3&&app.course.mode!==1){
-   app.streak=judgeJump(e.approach,app.course.g[e.index].w).grade>=2?app.streak+1:0
+   app.streak=wellMet(e)?app.streak+1:0
    rumble(input.index,'takeoff',app.cfg.rumble)
   }
   if(e.type===12)rumble(input.index,app.course.g[e.index]?.k===2?'water':'land',app.cfg.rumble)
@@ -113,7 +124,8 @@ function record(e:RideEvent){
    if(split)notify(tr`${name} · ${time(split.duration)} · ${Math.round(split.pace)} m/min`,3)
   }
   if(e.type===4&&app.course.mode===2&&(app.course.g[e.index].alt||app.course.g[e.index+1]?.alt))notify(tr`Fence ${app.course.g[e.index].num} · ${(e.value?tr`Wide`:tr`Direct`)} · ${time(s[26])}`)
-  if([14,15,16].includes(e.type))notify(eventLabel(e),2)
+  if([14,15,16,Happens.StirrupLost,Happens.StirrupFound,Happens.RiderFall].includes(e.type))notify(eventLabel(e),2)
+  if(jolts.includes(e.type)&&e.value>.25)rumble(input.index,'stop',app.cfg.rumble)
  }
  if(!app.run.replaying||app.seekSpeed===1)app.audio.play(e,app.course,s,app.horse)
 }
@@ -163,11 +175,11 @@ function honours(r:{status:number,score:number,time:number}){
  if(nextLesson()<0)earn('lesson')
  if(clear&&app.course.night)earn('night')
  if(clear&&challenge(app.course)&&r.time<=goldTime(app.course,app.horse))earn('gold')
- if(clear&&app.course.circuit&&app.run.rec.help===2)earn('expert')
+ if(clear&&app.course.circuit&&app.run.rec.help===helpAt(2,app.run.version))earn('expert')
  if(clear&&(app.course.id==='xc'||app.course.land)&&r.time<=app.course.limit)earn('field')
  if(app.course.mode===1&&r.score>=70)earn('dressage')
  const lifts=app.run.rec.events.filter(e=>e.type===3)
- if(clear&&app.run.rec.help>0&&lifts.length>=10&&lifts.every(e=>judgeJump(e.approach,app.course.g[e.index].w).grade>=2))earn('perfect')
+ if(clear&&asksHimself(app.run.rec)&&lifts.length>=10&&lifts.every(wellMet))earn('perfect')
 }
 // Advance the authoritative 120 Hz simulation between slow presents.
 // The display and the timer consume one elapsed-time accumulator on the
@@ -185,6 +197,7 @@ export function advanceRide(live:boolean){
    if(app.carry<2)motion.previous.set(s)
    const prev=app.run.judge?.index
    app.run.step(rep?empty():aidsNow(),record)
+   tell.step(app.run)
    if(audible)app.audio.impacts.step(app.course,s,app.run.rails)
    if(live&&app.run.judge&&app.run.judge.index!==prev){let a=app.run.judge.marks.at(-1)!;notify(say(a.name)+' <b>'+a.mark.toFixed(1)+'</b>',1.9)}
    app.carry--
