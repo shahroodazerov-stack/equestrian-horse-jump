@@ -22,8 +22,8 @@ try{
   assert.ok(image.length>20000,name+' is empty')
  }
  await picture('home')
- // Through the menu as a player goes.
- for(const a of ['ride','start'])await p.locator(`[data-act="${a}"]`).first().evaluate(e=>e.click())
+ // A new player has one button: it starts the first lesson.
+ await p.locator('[data-act="lesson"]').first().evaluate(e=>e.click())
  await p.waitForSelector('#hud',{state:'attached'});said('Round begins')
  // Without a graphics card a frame can take seconds. The game then holds the
  // ride and says so, and the player goes on.

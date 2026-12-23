@@ -1,20 +1,18 @@
 import {tr} from '../../../content/text'
-import {coursesAt,stops} from '../../../content/circuit'
+import {coursesAt} from '../../../content/circuit'
 import {Course,intro,schooling} from '../../../content/courses'
 import {lessons as course4} from '../../../content/lessons'
 import {programs} from '../../competition'
-import {home,ui} from '../../ui'
+import {front} from '../../interface/front'
+import {ui} from '../../ui'
 import {on} from '../actions'
 import {quality,settings} from '../apply'
 import {drawIdle} from '../boot'
 import {page} from '../flow'
-import {titleOf} from '../format'
-import {relabelPage} from '../input'
 import {begin} from '../ride/ride'
 import {onScreen} from '../screens'
 import {app} from '../state'
 import {pick} from './brief'
-import {career} from './career'
 export function goHome(){
  page('home');app.round=undefined;app.rehearsal=false;app.lessonAt=-1;app.cam=0;app.hud=true;app.grandPrix=undefined
  quality(true);app.view.prepare(schooling,0,false,app.cfg.quality!==1&&!app.view.software,app.view.software);app.view.land.board('0:00.00','0',tr`ATHENS`,'MARKOPOULO');app.menuDirty=true
@@ -24,11 +22,6 @@ export function goHome(){
 export const passed=(c:Course)=>Object.entries(app.disk.best).some(([k,v])=>k.startsWith(c.id+'-')&&v>=0&&v<10000)
 export const nextLesson=()=>course4.findIndex(c=>!passed(c))
 export const quickCourse=()=>app.disk.rides[0]?.c??intro
-export function front(){
- const n=nextLesson(),last=app.disk.rides[0]
- home(resumable(),app.cfg.mute,!app.storeOK,{career:career.note(),first:n<0||app.disk.rides.some(r=>r.c.circuit)?'':n?tr`Riding lesson`:tr`Learn to ride`,quick:last&&last.c!==intro?(last.c.circuit?stops[last.c.circuit.site].city+', ':'')+titleOf(last.c):'',quit:!!window.desktop})
- relabelPage()
-}
 export function startLesson(n:number){
  app.lessonAt=n
  app.round=undefined;app.course=course4[n];app.briefFrom='train';app.rehearsal=true
