@@ -29,7 +29,7 @@ export const spots:Record<string,Spot>={
  // High thin cloud: a soft sun, the whole bowl evenly lit.
  aachen:{plate:10,rig:s(3.6,[1.05,1,.90],1.95,1.30,.0004),clouds:[.44,.34],mood:{fill:.80,contrast:1.04,sky:.9,balance:[1.03,1,.965]}},
  // The sun is low on the left, behind the mountains it is cold.
- calgary:{plate:2,sun:[-66,24],rig:s(5.3,[1.24,1,.58],.92,1.62,.00026,{polar:.3}),clouds:false,row:'late',mood:{fill:.42,cool:.09}},
+ calgary:{plate:2,sun:[-128,33],rig:s(5.3,[1.24,1,.58],.92,1.62,.00026,{polar:.3}),clouds:false,row:'late',mood:{fill:.42,cool:.09}},
  // A shower has passed. Dark cloud over the town, and the sun is through.
  dublin:{plate:30,rig:s(4.8,[1.12,1,.78],1.0,1.40,.0005,{polar:0}),clouds:[.50,.75],damp:.30,mood:{contrast:1.08,open:1.42,fill:.74,balance:[1.01,1,.985]}},
  // Six in the evening under the pines.
