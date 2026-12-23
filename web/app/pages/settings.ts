@@ -3,7 +3,7 @@ import {version as buildVersion} from '../../../package.json'
 import {buttonFor,defaultKeys,defaults,keyname,keys} from '../../controls'
 import {button} from '../../glyph'
 import {rumble} from '../../haptics'
-import {lines,row as optionRow,sections,turn as turnOption} from '../../options'
+import {lines,row as optionRow,sections,titles,turn as turnOption,valueOf} from '../../options'
 import {btn,el,filesLink,panel,tabs,ui} from '../../ui'
 import {on} from '../actions'
 import {persist,prepareRide,quality,settings} from '../apply'
@@ -20,7 +20,7 @@ export function preferences(){
  name==='Controller'?`<p id="pad" class="under">${padName()}</p><div class="padmap">${padTable()}</div>`:
  name==='Sound'?`<label class="opt" data-delay><span>${tr`Freestyle music advance`}</span><input type="range" data-pref="offsetMs" aria-label="${tr`Freestyle music advance`}" min="-100" max="100" step="5" value="${app.cfg.offsetMs}"><output>${tr`${app.cfg.offsetMs} ms`}</output></label><div class="opt"><span>${tr`Four beats to compare`}</span>${btn('calibrate',tr`Play`,'keycap')}<output id="pulse" role="status">${tr`Ready`}</output></div>`:
  name==='Save data'?savePage():name==='Credits'?creditsPage():''
- panel(tr`Settings`,'',tabs(sections,app.settingTab,'tab',true)+(list?`<div class="options"><div>${rows}${extra}</div><aside id="about"></aside></div>`:extra),list?btn('reset',tr`Reset ${name.toLowerCase()}`):'',true)
+ panel(tr`Settings`,'',tabs(sections.map(k=>titles[k]),app.settingTab,'tab',true)+(list?`<div class="options"><div>${rows}${extra}</div><aside id="about"></aside></div>`:extra),list?btn('reset',tr`Reset ${titles[name].toLowerCase()}`):'',true)
  if(list)explain(ui.querySelector<HTMLElement>('[data-line]')!)
  if(name==='Save data'&&import.meta.env.PROD&&!window.desktop){
   const pack=el('pack')
@@ -81,9 +81,13 @@ export async function calibrate(){
  meter()
 }
 export function stepOption(line:HTMLElement,by:number){
- const key=line.dataset.step as Parameters<typeof turnOption>[1],{value}=turnOption(app.cfg,key,by)
- line.querySelector('output')!.textContent=value
- line.setAttribute('aria-label',line.querySelector('span')!.textContent+': '+value)
+ const key=line.dataset.step as Parameters<typeof turnOption>[1]
+ turnOption(app.cfg,key,by)
+ // One choice can change what the lines beside it stand at.
+ for(const l of lines[sections[app.settingTab]]??[]){
+  const e=ui.querySelector<HTMLElement>(`[data-step="${l.key}"]`),value=valueOf(app.cfg,l)
+  if(e&&e.querySelector('output')!.textContent!==value){e.querySelector('output')!.textContent=value;e.setAttribute('aria-label',l.name+': '+value)}
+ }
  applied(key);explain(line)
 }
 // What the buttons do.
@@ -93,9 +97,10 @@ on('bind-*',(_,a)=>{input.capture=a.slice(5);const target=ui.querySelector('[dat
 on('reset',()=>{
  const name=sections[app.settingTab]
  for(const l of lines[name]??[])Object.assign(app.cfg,{[l.key]:defaults[l.key]})
+ if(name==='Display')app.cfg.map=true
  if(name==='Controls')app.cfg.bindings=defaultKeys()
  if(name==='Sound')app.cfg.offsetMs=0
- settings();quality();preferences();toast(tr`${name} reset`)
+ settings();quality();preferences();toast(tr`${titles[name]} reset`)
 })
 on('export',()=>{
  let link=document.createElement('a');link.href=URL.createObjectURL(new Blob([JSON.stringify(app.disk)],{type:'application/json'}));link.download='Last-Stride-save.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),500)

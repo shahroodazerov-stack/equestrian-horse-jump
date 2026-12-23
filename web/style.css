@@ -254,6 +254,10 @@ details p{margin-bottom:.6em}
 .options{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:clamp(1.6rem,3vw,4rem)}
 .opt{display:grid;grid-template-columns:1fr auto auto auto;align-items:center;gap:.8rem;width:calc(100% + 2*var(--in));margin-inline:calc(-1*var(--in));padding:.4rem var(--in);min-height:2.75rem;position:relative}
 .opt>span{font-weight:540}
+/* The parts of the display belong to the line above them. */
+.opt.part{padding-block:.16rem;min-height:2.3rem}
+.opt.part>span{padding-left:1.1em;color:var(--soft)}
+.opt.part.here>span{color:inherit}
 .opt output{min-width:8.6rem;text-align:right;font-weight:600}
 .opt input[type=range]{width:clamp(5rem,10vw,12rem)}
 .opt input[type=range]+output{min-width:4.6rem}

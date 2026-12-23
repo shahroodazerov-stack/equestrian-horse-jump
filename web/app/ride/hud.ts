@@ -79,12 +79,12 @@ export function updateHud(){
  if(app.screen==='replay')replayMoment()
  near=j?undefined:approach(app.course,s)
  if(screenHud.hidden)return
- screenHud.classList.toggle('no-strap',!shows('strap'));screenHud.classList.toggle('no-word',!shows('word'))
+ screenHud.classList.toggle('no-strap',!shows('strap',app.cfg));screenHud.classList.toggle('no-word',!shows('word',app.cfg))
  const limit=!j&&s[31]>0?s[31]:0,late=limit?courseTime-limit:0,going=s[25]>=0
  strap({seconds:courseTime,running:live&&!s[29]&&going,minutes:app.course.mode===2,fault,points:j?0:s[27],score:!!j,
   ...(limit?{left:clip(1-courseTime/limit)}:{}),hurry:!!limit&&limit-courseTime<10,late:late>0,line:above(limit,late)})
- nextup(app.course,next,app.horse,!!app.run.rec.wide,live&&shows('next')&&aids()<2&&app.course.g.length>4&&!s[29])
- condition(app.run,live&&shows('horse'))
+ nextup(app.course,next,app.horse,!!app.run.rec.wide,live&&shows('next',app.cfg)&&aids()<2&&app.course.g.length>4&&!s[29])
+ condition(app.run,live&&shows('horse',app.cfg))
  const call=live&&app.lessonAt>=0?coach(app.lessonAt,app.course,s):''
  const cue:[string,string,boolean?]|undefined=!live?undefined:j?aids()<2?testCue():undefined:marks&&g?rideCue(g):undefined
  const ready=!!cue?.[2],words=cue&&!call.includes('{'+cue[0]+'}')?(cue[0]?hint(cue[0]):'')+cue[1]:''
@@ -99,7 +99,7 @@ export function updateHud(){
  const note=performance.now()<app.noticeUntil?app.modeHint:spoken(call)
  if(note!==shownNote){el('note').innerHTML=shownNote=note;el('note').classList.toggle('call',!!call&&performance.now()>=app.noticeUntil)}
  if(captionUntil&&performance.now()>captionUntil){el('caption').textContent='';captionUntil=0}
- const radar=el('radar'),plan=mapOn(app.course.mode)&&aids()<2&&app.lessonAt<0
+ const radar=el('radar'),plan=mapOn(app.course.mode,app.cfg)&&aids()<2&&app.lessonAt<0
  radar.hidden=!plan
  if(plan){
   // On the straight to a fence the eyes belong on the fence.
@@ -114,7 +114,7 @@ export function drawMarks(dt:number){
  const s=app.run.s,on=app.screen==='riding'&&app.hud&&app.cfg.cues&&aids()<2&&!app.run.judge&&!app.photo
  const wide=app.opening&&s[5]===0
  app.view.takeOff(app.course,s,on&&aids()===1?near:undefined,dt)
- if(!on||!shows('number')||wide||s[29]||app.cam===4){hideMark();return}
+ if(!on||!shows('number',app.cfg)||wide||s[29]||app.cam===4){hideMark();return}
  const split=s[25]>=0&&app.course.g[s[24]+1]?.alt
  const i=s[25]<0?0:s[24]+(split&&(app.run.rec.wide||s[20]===s[24]+1)?1:0)
  if(s[19]>.05&&s[19]<.75&&s[24]===s[34]){hideMark();return}
@@ -129,7 +129,7 @@ function above(limit:number,late:number):Line|undefined{
   if(app.course.id==='music'&&s[25]>=0)return {text:phrase(Math.floor(s[26]/.625)).part.title,value:'96 BPM'}
   return {text:tr`Movement ${Math.min(j.index+1,j.moves.length)} of ${j.moves.length}`,value:(j.m?.name||tr`Salute`).replace(/^.* · /,''),wide:true}
  }
- const gap=live&&shows('gap')?gapLine():undefined
+ const gap=live&&shows('gap',app.cfg)?gapLine():undefined
  if(gap)return gap
  if(limit&&late>0)return {tone:'warn',text:tr`Over the time`,value:'+'+(xc?(.4*Math.ceil(late)).toFixed(1):Math.ceil(late/(app.course.mode===3?1:4)))}
  if(limit&&limit-s[26]<10&&!s[29])return {tone:'warn',text:tr`Time allowed`,value:tr`${Math.ceil(limit-s[26])} s left`}

@@ -19,6 +19,7 @@
 .time b{display:flex}
 .time b i.gone{display:none}
 .time b:not(.stands) i:last-child{visibility:hidden}
+.time b.whole:not(.stands) i:last-child{display:none}
 /* The time allowed runs out as a line under the time. */
 .time .left{position:absolute;left:.4em;right:.95em;bottom:.42em;height:.2em;background:linear-gradient(90deg,var(--chalk) calc(100%*var(--left,0)),#fbf6ea38 0)}
 .time.open .left{display:none}

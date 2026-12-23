@@ -35,10 +35,12 @@ export function strap(r:Reading){
  if(!clock)return
  // The hundredths run too fast to be read. They keep their place and appear
  // when the clock stands.
- const ticks=Math.round(r.seconds*100),m=Math.floor(ticks/6000),s=String(Math.floor(ticks%6000/100)).padStart(m||r.minutes?2:1,'0'),[min,sec,hun]=clock.children
- put(min,m+':');put(sec,s+'.'+Math.floor(ticks%100/10));put(hun,String(ticks%10))
- min.classList.toggle('gone',!m&&!r.minutes)
- clock.classList.toggle('stands',!r.running)
+ const ticks=Math.round(r.seconds*100),m=Math.floor(ticks/6000),n=Math.floor(ticks%6000/100),bare=!m&&!r.minutes,zero=n<10?'0':'',[min,sec,hun]=clock.children
+ put(min,m+':'+(bare?zero:''));const part=String(ticks%100).padStart(2,'0')
+ // Across country whole seconds are enough.
+ put(sec,(bare?'':zero)+n+(r.minutes?'':'.'+part[0]));put(hun,r.minutes?'.'+part:part[1])
+ min.classList.toggle('gone',bare)
+ clock.classList.toggle('stands',!r.running);clock.classList.toggle('whole',r.minutes)
  const time=el('timer')
  time.classList.toggle('late',r.late);time.classList.toggle('hurry',r.hurry&&!r.late)
  time.classList.toggle('open',r.left===undefined)

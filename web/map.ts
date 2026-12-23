@@ -32,7 +32,7 @@ let facing=0,drawnAt=0
 const chalk='#fbf6ea',night='#0b0d0c'
 export function pocket(canvas:HTMLCanvasElement,c:Course,s:Float32Array,route:P[],ghost?:Float32Array,wide=false){
  const ctx=canvas.getContext('2d')!,w=canvas.width,h=canvas.height,k=w/300,cx=w*.5,cy=h*.74
- const small=c.len<700,scale=(small?2.3:1.42)*k
+ const small=c.len<700,scale=(small?2.4:1.8)*k
  // The way he looks, with a soft hand, and at once after a jump in time.
  const now=s[0],turn=Math.atan2(Math.sin(s[3]-facing),Math.cos(s[3]-facing));facing+=now-drawnAt>60||now<drawnAt?turn:turn*(1-Math.exp(-(now-drawnAt)/38));drawnAt=now
  const co=Math.cos(facing),si=Math.sin(facing)
