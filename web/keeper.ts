@@ -6,11 +6,17 @@ import {weathered} from './wear'
 // doubles back through the ring, with the billet held by a keeper.
 // Bridle leather, black or havana to match the saddle. It is dyed through,
 // so handling polishes it and does not chip it as it would paint.
-const straps=new Map<boolean,T.Material>()
-export function bridleLeather(dark=false){
- if(!straps.has(dark)){
+export const hides:Record<string,{strap:number,thread:number,tone:[number,number,number],seam:[number,number,number],top:number,rim:number}>={
+ havana:{strap:0x2f1a11,thread:0x7a5236,tone:[.040,.0165,.0085],seam:[.26,.15,.075],top:0x29170f,rim:0x52301e},
+ black:{strap:0x1b1716,thread:0x6b6660,tone:[.0115,.0098,.0092],seam:[.10,.095,.088],top:0x1a1514,rim:0x2b2523},
+ london:{strap:0x6e3a1c,thread:0xc9a77a,tone:[.170,.062,.0205],seam:[.60,.45,.27],top:0x67361a,rim:0x935832},
+ oak:{strap:0x4b2714,thread:0xa07850,tone:[.088,.0320,.0125],seam:[.42,.28,.15],top:0x452412,rim:0x74432a}
+}
+const straps=new Map<string,T.Material>()
+export function bridleLeather(kind='havana'){
+ if(!straps.has(kind)){
   const m=weathered(new T.MeshPhysicalMaterial({
-   color:dark?0x1b1716:0x2f1a11,roughness:.42,clearcoat:.16,clearcoatRoughness:.36
+   color:hides[kind].strap,roughness:.42,clearcoat:.16,clearcoatRoughness:.36
   }),{chips:0,grime:.15}),wear=m.onBeforeCompile,key=m.customProgramCacheKey
   // The horse stands between the leather and most of the bright ground.
   m.onBeforeCompile=(shader,r)=>{
@@ -19,14 +25,14 @@ export function bridleLeather(dark=false){
     reflectedLight.indirectSpecular*=.5;clearcoatSpecularIndirect*=.5;`)
   }
   m.customProgramCacheKey=()=>key.call(m)+'bridle'
-  straps.set(dark,m)
+  m.userData.kept=true;straps.set(kind,m)
  }
- return straps.get(dark)!
+ return straps.get(kind)!
 }
-export function reinEnd(root:T.Object3D,side:number,low:boolean,dark=false){
+export function reinEnd(root:T.Object3D,side:number,low:boolean,kind='havana'){
  const holder=group(root)
  holder.name='Rein billet'
- const folded=bridleLeather(dark),thread=dark?0x6b6660:0x7a5236,metal=0xc89e66
+ const folded=bridleLeather(kind),thread=hides[kind].thread,metal=0xc89e66
  const face=side
  const layers=low?6:12,verts:number[]=[],idx:number[]=[]
  // Carry a bevel around the U, leaving a throat for the ring wire.

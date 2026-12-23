@@ -26,10 +26,13 @@ def weights(x,only=None,near_=8):
     if only:
         k=np.array([J[a] for a in only]);keep=np.zeros_like(r);keep[:,k]=r[:,k];rest=1-keep.sum(1);keep[:,k[0]]+=rest;r=keep
     return r
-parts={};GROUP=[0]
+parts={};GROUP=[0];PIECE=['']
+def piece(name,group=2):
+    """What follows can be left off by itself. Group 2 is only worn by choice."""
+    PIECE[0]=name;GROUP[0]=group
 def add(mat,p,f,uv,col,w,smooth=True,n=None):
     p=np.asarray(p,float);f=np.asarray(f);n=export.normals(p,f) if n is None else n
-    parts.setdefault(mat,[]).append(dict(p=p,f=f,uv=np.asarray(uv,float),c=np.asarray(col,float),w=w,n=n,g=GROUP[0]))
+    parts.setdefault(mat,[]).append(dict(p=p,f=f,uv=np.asarray(uv,float),c=np.asarray(col,float),w=w,n=n,g=GROUP[0],s=PIECE[0]))
 def both(fn):
     """Build the left piece and mirror it."""
     n0={k:len(v) for k,v in parts.items()};fn()
@@ -38,7 +41,7 @@ def both(fn):
             w=np.zeros_like(a['w'])
             for j,i in J.items():
                 o=J['R'+j[1:]] if j[0]=='L' and 'R'+j[1:] in J else J['L'+j[1:]] if j[0]=='R' and j[1:] in LEFT else i;w[:,o]+=a['w'][:,i]
-            parts[k].append(dict(p=a['p']*M,f=a['f'][:,::-1],uv=a['uv'],c=a['c'],w=w,n=a['n']*M,g=a['g']))
+            parts[k].append(dict(p=a['p']*M,f=a['f'][:,::-1],uv=a['uv'],c=a['c'],w=w,n=a['n']*M,g=a['g'],s=a['s']))
 LEFT={k[1:] for k in J if k[0]=='L' and 'R'+k[1:] in J}
 def spline(pts,n=None,step=.006,closed=False):
     pts=np.asarray(pts,float)
@@ -108,10 +111,12 @@ def ring(c,axis,r,t,mat='metal',only=None,flat=1.,w=None,n=36,up=(0,1,0)):
     axis=unit(np.asarray(axis,float));a=unit(np.cross(up,axis));b=np.cross(axis,a);th=np.linspace(0,2*np.pi,n,endpoint=False)[:,None];return tube(np.asarray(c)+r*(a*np.cos(th)*flat+b*np.sin(th)),t,mat,True,8,w,only,smooth_=False)
 HEAD=['Poll']
 fit=json.loads(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../../web/fit.ts')).read().split('fit=')[1])
-def occluder(extra=()):
+def occluder(away=()):
     allp=[P];allf=[F];o=len(P)
     for k in parts:
-        for a in parts[k]:allp.append(a['p']);allf.append(a['f']+o);o+=len(a['p'])
+        for a in parts[k]:
+            if k in away or a['s'] in away:continue
+            allp.append(a['p']);allf.append(a['f']+o);o+=len(a['p'])
     ray=trimesh.ray.ray_pyembree.RayMeshIntersector(trimesh.Trimesh(np.vstack(allp),np.vstack(allf),process=False));rng=np.random.default_rng(5)
     def occlude(p,n,k=40,reach=.10):
         acc=np.zeros(len(p));t=unit(np.cross(n,np.where(abs(n[:,1:2])<.9,[[0,1.,0]],[[1.,0,0]])));b=np.cross(n,t)
@@ -119,11 +124,31 @@ def occluder(extra=()):
             u=(i+rng.random(len(p)))/k;a=rng.random(len(p))*2*np.pi;r=np.sqrt(u);dr=t*(r*np.cos(a))[:,None]+b*(r*np.sin(a))[:,None]+n*np.sqrt(1-u)[:,None];org=p+n*.0012;loc,ri,_=ray.intersects_location(org,dr,multiple_hits=False);d=np.full(len(p),9.);d[ri]=np.linalg.norm(loc-org[ri],axis=1);acc+=np.clip(d/reach,0,1)**.6
         return acc/k
     return occlude
-def collect(order,shade=True):
-    """Join the pieces of every material, base pieces first, and shade them."""
-    occlude=occluder() if shade else None;res={}
+def collect(order,shade=True,choices=()):
+    """Join the pieces of every material, base pieces first, and shade them.
+
+    choices lists what is never worn at once, stock first. Nothing is shaded
+    by a piece that stands in for it, and shared pieces only by the stock."""
+    known={};res={}
+    def occlude(name,p,n):
+        away=set()
+        for slot in choices:
+            own=next((o for o in slot if name in o),slot[0]);away|=set().union(*slot)-set(own)
+        key=tuple(sorted(away))
+        if key not in known:known[key]=occluder(away)
+        return known[key](p,n)
     for k in order:
-        a=sorted(parts[k],key=lambda b:b['g']);n=np.cumsum([0]+[len(b['p']) for b in a]);d={j:np.vstack([b[j] for b in a]) for j in 'p n uv c w'.split()};d['f']=np.vstack([b['f']+o for b,o in zip(a,n)]);d['base']=3*sum(len(b['f']) for b in a if b['g']==0)
-        if shade:d['c'][:,2]*=occlude(d['p'],d['n'])
+        names=list(dict.fromkeys(b['s'] for b in parts[k]));a=sorted(parts[k],key=lambda b:(b['g'],names.index(b['s'])));n=np.cumsum([0]+[len(b['p']) for b in a]);d={j:np.vstack([b[j] for b in a]) for j in 'p n uv c w'.split()};d['f']=np.vstack([b['f']+o for b,o in zip(a,n)]);d['base']=3*sum(len(b['f']) for b in a if b['g']==0)
+        # Where each piece lies in the list of triangles: name, start, count.
+        runs=[];o=0
+        for b in a:
+            c=3*len(b['f'])
+            if runs and runs[-1][0]==b['s']:runs[-1][2]+=c
+            else:runs.append([b['s'],o,c])
+            o+=c
+        d['pieces']=runs
+        if shade:
+            for i,b in enumerate(a):
+                at=slice(n[i],n[i+1]);d['c'][at,2]*=occlude(b['s'] or k,d['p'][at],d['n'][at])
         res[k]=d;print(k,len(d['p']),'vertices',len(d['f']),'triangles')
     return res

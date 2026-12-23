@@ -1,7 +1,8 @@
 import {hindClearance} from './clearance'
 import {hairMaterial,hairDepth} from './hair'
 import {fit} from './fit'
-import {grooming} from './groom'
+import {coat} from '../content/coats'
+import type {Horse} from '../content/wardrobe'
 import * as T from 'three'
 import {mesh,rand,clip,V} from './mesh'
 
@@ -10,13 +11,14 @@ import {mesh,rand,clip,V} from './mesh'
 // length of the hair, reconstructed from phase and time on every seek.
 // The tail grows from the end of the dock on the fitted body.
 const DX=fit.dock[0]-.012,DY=fit.dock[1]-.022
-export function plume(parent:T.Object3D,low:boolean,which=0){
+export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse){
  const random=rand(20542),count=low?48:250,n=low?13:21
  const geo=new T.BufferGeometry(),indices:number[]=[],colors:number[]=[]
  const pos=new T.BufferAttribute(new Float32Array(3*count*(n+1)*3),3).setUsage(T.DynamicDrawUsage)
- const {tail:palette,tip}=grooming[which]
- const sun=new T.Color(tip),hair=new T.Color()
- const silver=which===3
+ const {hair:{tail:palette,tip,silver=false},pied}=coat(look?.coat??'darkbay')
+ const sun=new T.Color(tip),hair=new T.Color(),snow=new T.Color(0xd6cfc2)
+ // A tail cut level hangs in one straight line above the fetlocks.
+ const level=look?.tail==='banged',full=look?.tail==='full'?1.17:1
  // Keep a dense, shadow-casting core. Wider translucent flyaways
  // remain visible when their physical diameter falls below a pixel.
  const outerFrom=low?.69:.46
@@ -30,17 +32,19 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
  const uv:number[]=[],filament:number[]=[],shell:number[]=[]
  const locks=Array.from({length:count},(_,i)=>{
   const phi=i*2.39996323,dist=Math.sqrt(i/count),outer=i>count*outerFrom
-  const radius=(low?1.145:outer?1.095:1)*dist*(outer?.091:.067)
-  const width=(low?outer?.0043+.0063*random():.0205+.0158*random():outer?.0042+.0042*random():.0078+.0072*random())
+  const radius=(low?1.145:outer?1.095:1)*dist*(outer?.091:.067)*full
+  const width=full*(low?outer?.0043+.0063*random():.0205+.0158*random():outer?.0042+.0042*random():.0078+.0072*random())
   // Short cover hairs break up the edge. Keep the dense centre long.
-  const reach=Math.min(1.041,.94+.118*random()-.224*dist**3*random()+.105*dist**3*Math.cos(phi*7))
+  const grown=Math.min(1.041,.94+.118*random()-.224*dist**3*random()+.105*dist**3*Math.cos(phi*7)),reach=level?.79+.012*Math.sin(83.367*i):grown
   // Break up the blunt dark line where the central locks used to
   // finish together. Shorten neighbouring bundles by different amounts
   // only over the last third. Keep their anchor, middle and guide.
-  const cut=i===0?0:outer?.023*(1+Math.cos(13.1*i)):
+  const cut=i===0||level?0:outer?.023*(1+Math.cos(13.1*i)):
    .013+.048*(.5+.5*Math.sin(phi*5.1))+.089*(.5+.5*Math.sin(83.367*i))**2
   const group=i===0?0:1+Math.floor(6*((phi/(2*Math.PI)+.46*dist)%1))
   const tint=new T.Color(palette[i%6])
+  // On a coloured horse white hair falls from the sides of the dock.
+  if(pied&&Math.sin(phi+.6*dist)>(pied===2?.35:-.25))tint.copy(snow)
   // Rotate each section independently to break up parallel specular edges.
   const offsets=Array.from({length:3},(_,j)=>{
    const a=2*Math.PI*j/3+.73*phi
@@ -79,7 +83,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
    const h=f*reach-cut*split,s=h*fine,index=Math.min(fine-1,Math.floor(s))
    const feather=clip((j-fadeStart)/(n-fadeStart))
    const core=low && dist<.48 ? 1+.25*Math.sin(Math.PI*f) : 1
-   const r=core*(1-.31*dist*f*f)*width*(.7+.3*clip(h*5))*(j<3?[.1,.5,.8][j]:1)*Math.pow(1-f,.39+.34*dist**3)
+   const r=core*(1-.31*dist*f*f)*width*(.7+.3*clip(h*5))*(j<3?[.1,.5,.8][j]:1)*Math.pow(1-f,level?.13:.39+.34*dist**3)
    // Keep the base tight. The longer undercoat carries the volume
    // through the lower bend while finer cover hairs escape at the edge.
    const volume=1+(.31+.32*Number(!outer))*Math.sin(f*2.66)*clip(6*f)
@@ -88,7 +92,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
     split*(i===0?0:outer?.046:.032)*Math.sin(phi*13.33+f*5.12)
    // A denser skirt below the dock. Keep the bone guide, anchored
    // roots and the taper to a point at every tip.
-   const skirt=silver?1+(outer?.56:.21)*clip((f-.29)*3.8)+
+   const skirt=which===3?1+(outer?.56:.21)*clip((f-.29)*3.8)+
     (outer?.53:.36)*clip((f-.41)*3.6):1
    // These profile terms depend on the groom, never the gait.
    const joint=clip(1-h/.218),crown=joint*joint*(3-2*joint)
@@ -201,7 +205,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
   // Selene flags her tail on a driving turn. Fade the gesture
   // through the approach and keep it out of the landing flick.
   // Use the smoothed steering aid and continuous canter phase.
-  const turn=silver?ramp((Math.abs(bend)-.32)/.415)*ramp((speed-4.4)/1.59)
+  const turn=which===3?ramp((Math.abs(bend)-.32)/.415)*ramp((speed-4.4)/1.59)
    *ramp((touch-.49)/.51)*(1-ramp(prepare*1.51))*(1-k)
    *(.72+.28*Math.cos(2.32*t+2.7*Math.sin(t*.73))):0
   // The muscular dock leads the flick. The dense hair next to it

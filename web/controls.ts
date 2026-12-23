@@ -31,7 +31,7 @@ export function buttonFor(layout:number,aid:string){
 export type Device='keys'|'pad'|'touch'
 const directions:[number,number,string][]=[[12,-1,'go-up'],[13,1,'go-down'],[14,-1,'go-left'],[15,1,'go-right']]
 export class Input{
- held=new Map<string,number>();steps:number[]=[];queue=0;analog=0;pressure=0;triggers=0;pad='';prev:boolean[]=[];capture='';index=-1
+ held=new Map<string,number>();steps:number[]=[];queue=0;analog=0;pressure=0;triggers=0;pull=0;pad='';prev:boolean[]=[];capture='';index=-1
  device:Device=globalThis.matchMedia?.('(pointer:coarse)').matches?'touch':'keys'
  private repeat=0;private heading='';private pulled=false;private backing=false
  constructor(public cfg:Settings,public action:(a:string)=>void,public steerCam:(x:number,y:number)=>void){}
@@ -99,6 +99,8 @@ export class Input{
    if(go>.4!==this.pulled){this.pulled=go>.4;if(this.pulled&&this.ups()>1){this.steps.push(...Array(this.ups()).fill(1))}}
    for(const [i,k] of Object.entries(l.buttons))if(!!v[+i]!==!!this.prev[+i])this.press(k,!!v[+i],true)
   }else{
+   const [x,y]=this.stick(pad.axes[2]||0,pad.axes[3]||0)
+   this.pull=(pad.buttons[7]?.value||0)-(pad.buttons[6]?.value||0);this.steerCam(x*dt*2.3,y*dt*3)
    for(const [i,k] of [[0,'enter'],[1,'back'],[4,'tab-prev'],[5,'tab-next'],[9,'padstart'],[3,'pad-y'],[2,'pad-x']] as const)if(v[i]&&!this.prev[i])this.action(k)
    const sx=pad.axes[0]||0,sy=pad.axes[1]||0
    const way=directions.find(([i,sign,k])=>v[i]||(k==='go-up'||k==='go-down'?Math.abs(sy)>=Math.abs(sx)&&sy*sign>.55:Math.abs(sx)>Math.abs(sy)&&sx*sign>.55))?.[2]??''

@@ -36,3 +36,28 @@ export function thrifty(root:T.Object3D){
   o.onAfterShadow=o.onAfterRender=()=>use(false)
  })
 }
+
+// A geometry that shows only some of its pieces, on the same vertices.
+type Runs=[string,number,number][]
+const picked=new WeakMap<T.BufferGeometry,Map<string,T.BufferGeometry>>()
+const gather=(index:T.BufferAttribute,runs:Runs)=>{
+ const list=new (index.array.constructor as Uint32ArrayConstructor)(runs.reduce((n,r)=>n+r[2],0));let at=0
+ for(const [,from,count] of runs){list.set((index.array as Uint32Array).subarray(from,from+count),at);at+=count}
+ return new T.BufferAttribute(list,1)
+}
+export function pick(g:T.BufferGeometry,names:readonly string[]){
+ const {pieces,litePieces,lite}=g.userData as {pieces?:Runs,litePieces?:Runs,lite?:T.BufferAttribute}
+ if(!pieces||!g.index)return g
+ const wanted=pieces.filter(q=>names.includes(q[0])),key=wanted.map(q=>q[0]).join()
+ const known=picked.get(g)??new Map<string,T.BufferGeometry>();picked.set(g,known)
+ let out=known.get(key)
+ if(!out){
+  out=new T.BufferGeometry()
+  for(const [name,a] of Object.entries(g.attributes))out.setAttribute(name,a)
+  out.setIndex(gather(g.index,wanted));out.boundingSphere=g.boundingSphere;out.boundingBox=g.boundingBox
+  out.userData={part:g.userData.part}
+  if(lite?.isBufferAttribute&&litePieces)out.userData.lite=gather(lite,litePieces.filter(q=>names.includes(q[0])))
+  known.set(key,out)
+ }
+ return out.index!.count?out:undefined
+}

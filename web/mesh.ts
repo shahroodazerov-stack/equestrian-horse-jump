@@ -93,6 +93,7 @@ export function bake(r:T.Object3D,vertex=false,cell=0){
 const plain=weathered(new T.MeshStandardMaterial({vertexColors:true,roughness:.5}),{splash:true})
 // Tack is wiped down before the ring. No soil from the ground, no chips.
 const carried=weathered(new T.MeshStandardMaterial({vertexColors:true,roughness:.42}),{chips:0,grime:.12})
+plain.userData.kept=carried.userData.kept=true
 // Give the pair its own copy of the shared paint, so that whatever is done
 // to the tack for the camera or the light leaves the scenery alone.
 export function separate(root:T.Object3D){

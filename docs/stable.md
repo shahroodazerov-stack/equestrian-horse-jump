@@ -19,6 +19,21 @@ All six shapes use a common warmblood rig. The build controls modify the visible
 
 Values are millimetres on the resting Cinematic mesh. Width uses twice the greatest lateral distance aft of x = −0.48 m and above y = 1.1 m. Croup height is the maximum height behind x = −0.45 m. Belly height uses the underside between x = −0.31 and −0.12 m. The numbers describe original design choices for the game. Broadcast lenses and gait phases preclude reliable measurements of the real horses.
 
+## Wardrobe
+
+**Stable** on the main menu shows the pair in a hay barn. The page changes the horse (coat, face and leg markings, mane, tail, clip, quarter marks, name), the tack and the rider (clothes, helmet, hair, skin, name, nation, number). The choices show in every ride, replay and list. They do not touch the riding.
+
+| To add | Where |
+| --- | --- |
+| A coat | One row in `content/coats.ts`: body, soft parts and points as linear reflectances, then dapples, white hairs, flecks, a back stripe or patches, and the colours of mane and tail |
+| A choice or a price | `options` in `content/wardrobe.ts`. A list without a price is free. What is bought is kept as `field:item` in `career.owned` and fits the whole yard |
+| A whole turnout | `turnouts` in the same file. Uses free equipment only |
+| A piece of tack | `piece('name')` in `tools/assets/horse/tack.py` before the parts that belong to it, then name it in `worn` in `web/tack.ts`. List it under `choices` at the end of the script if something else stands in for it, or the two shade each other |
+
+A save holds only what differs from the horse as it came. An unknown or damaged entry falls back to that horse. Equipment that is tried on and not paid for is never saved.
+
+The barn is one photograph laid back onto the walls it was taken from. It also lights the pair, with the windows as a single lamp and a white sheet opposite. The set is built when the page opens and released when it closes.
+
 ## What the films showed
 
 These observations used sequential frame samples directly from the uploaded MP4s. See the [competition review](grand-prix.md) for wider coverage.

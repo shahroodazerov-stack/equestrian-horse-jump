@@ -11,6 +11,7 @@ mkdirSync(out,{recursive:true})
 const gpu=process.env.GPU==='1',W=Number(process.env.W||1280),H=Number(process.env.H||720)
 // RICH=0 draws the Balanced picture and LOW=1 the Performance one.
 const rich=process.env.RICH!=='0'
+// YARD holds the wardrobe of a save as JSON, so that :m0 to :m5 show six looks.
 // Pictures gather over successive frames. FRAMES=1 takes a single one.
 const frames=Number(process.env.FRAMES||12),pace=Number(process.env.PACE||2)
 const flags=gpu?['--enable-unsafe-webgpu','--use-vulkan=swiftshader','--enable-features=Vulkan','--disable-features=VulkanFromANGLE']:[]
@@ -23,7 +24,8 @@ try{
  p.on('console',m=>{if(m.type()==='error'||m.type()==='warning')console.log(m.type(),m.text().slice(0,900))})
  await p.route('**/ride.html*',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><link rel="icon" href="data:,"><link rel="stylesheet" href="/node_modules/@fontsource/barlow-condensed/latin-600.css"><link rel="stylesheet" href="/node_modules/@fontsource/barlow-condensed/latin-700.css"><body style="margin:0"><canvas></canvas>'}))
  await p.goto((process.env.BASE||'http://127.0.0.1:5173/')+'ride.html?graphics='+(gpu?'gpu':'gl'))
- await p.evaluate(async([rich,look,frames,pace,low])=>{
+ await p.evaluate(async([rich,look,frames,pace,low,yard])=>{
+  if(yard)(await import('/web/wardrobe.ts')).hang(yard)
   const {gameView}=await import('/web/scene.ts'),{Run}=await import('/web/run.ts')
   const {visit,tracks,stops}=await import('/content/circuit.ts'),{schooling:source,dressage,xc,terrain}=await import('/content/courses.ts')
   const {PerspectiveCamera}=await import('/tests/film-camera.ts')
@@ -131,7 +133,7 @@ try{
    const info=view.r.info.render
    return {png,prep:Math.round(t1-t0),ms:Math.round(performance.now()-t1),calls:info.drawCalls??info.calls,tris:info.triangles,horse:[s[1],s[33],-s[2],s[3]]}
   }
- },[rich,process.env.LOOK?.split(',').map(Number),frames,pace,process.env.LOW==='1'])
+ },[rich,process.env.LOOK?.split(',').map(Number),frames,pace,process.env.LOW==='1',process.env.YARD&&JSON.parse(process.env.YARD)])
  for(const v of views){
   const [name,...opts]=v.includes('@')?v.split('@'):[v.replaceAll(':','-').replaceAll('=','').replaceAll(',','_'),v]
   const parts=opts.join('@').split(':')

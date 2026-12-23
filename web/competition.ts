@@ -20,20 +20,24 @@ export const disciplines=[
 export type Result={status:number,score:number,time:number}
 export type Rival={name:string,team:string,bib:number,risk:number,results:Result[],out:boolean,total:number,player:boolean}
 export type Standing={team:string,total:number,names:string[],drop:string[]}
-export type Session={id:string,horse:number,stage:number,seed:number,field:Rival[],teams:Standing[],ended:boolean,reason:string,fatigue:number}
+export type Entrant={name:string,team:string,bib:number}
+export type Session={id:string,horse:number,entrant?:Entrant,stage:number,seed:number,field:Rival[],teams:Standing[],ended:boolean,reason:string,fatigue:number}
 const first=['Clara','Noah','Julia','Iris','Jo','Lina','Max','Fiona','Kara','Hugo','Ivo','Nina','Dani','Maya','Ana','Alix','Theo','Lucas','Nora','Luis','Dario']
 const teams=['GRE','ITA','GBR','GER','USA','CAN','NZL','AUT','BRA','FRA','ESP','BEL','SWE','DEN','AUS','SUI','NED','IRL']
 const last=['Asteri','Fiore','Vale','Heller','Castro','Page','Winter','Hart','Freire','Legrand','Rosa','Delcourt','Sund','Holm','Lane','Berger','Vos','Quill']
-export function create(id:string,horse:number,seed=20482):Session{
- let field:Rival[]=[],p=pairs[horse],r=rand(seed)
- teams.forEach((team,i)=>{
+// The rider is declared under their own name and nation at the draw. A nation
+// without a team of its own takes the place of the last one.
+export function create(id:string,horse:number,seed=20482,entrant?:Entrant):Session{
+ let field:Rival[]=[],p=entrant??pairs[horse],r=rand(seed)
+ const nations=teams.includes(p.team)?teams:[...teams.slice(0,-1),p.team]
+ nations.forEach((team,i)=>{
   for(let j=0;j<(id==='event'?5:4);j++){
    const player=team===p.team&&j===0
    field.push({team,bib:player?p.bib:401+field.length,name:player?p.name:first[(j*3+i)%first.length]+' '+last[i],results:[],risk:r(),total:0,player,out:false})
   }
  })
  for(let j=field.length-1;j>0;j--){let k=Math.floor(r()*(j+1));[field[j],field[k]]=[field[k],field[j]]}
- return {id,horse,stage:0,seed,field,teams:[],ended:false,reason:'',fatigue:0}
+ return {id,horse,...(entrant?{entrant}:{}),stage:0,seed,field,teams:[],ended:false,reason:'',fatigue:0}
 }
 export const convert=(score:number)=>Math.round((100-score)*15)/10
 export const mean=(r:Result[])=>r.reduce((s,v)=>s+v.score,0)/r.length

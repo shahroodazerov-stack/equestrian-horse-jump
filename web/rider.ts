@@ -9,8 +9,15 @@ import {weave} from './cloth'
 import {hairMaterial} from './hair'
 import {dress} from './tack'
 import {flag} from './flags'
+import type {Rider} from '../content/wardrobe'
 
 type P3=[number,number,number]
+
+// Skin from fair to deep. Each photographed face already has a tone of its
+// own, so a choice is applied as the ratio between the two.
+const flesh:P3[]=[[.70,.49,.40],[.62,.41,.31],[.53,.325,.225],[.42,.240,.155],[.30,.160,.098],[.190,.098,.060],[.105,.056,.037]],native=[2,5,1]
+export const hairs:Record<string,[number,number]>={black:[0x0d0a09,0x181210],dark:[0x1b110c,0x33211a],brown:[0x2b1c14,0x4b3325],chestnut:[0x402a1e,0x6b4a34],auburn:[0x52291a,0x854a30],blonde:[0x7f6648,0xcdb189],ash:[0x6d5a44,0xa08a6c],grey:[0x5f5c59,0x97938e],white:[0xa9a49c,0xd8d3ca]}
+
 export type Build={fold:number,nod:number,pitch:number,hip:number,thigh:number,shin:number,upper:number,fore:number,globe:number,face:P3,neck:P3,skull:P3}&Record<`${'shoulder'|'elbow'|'wrist'|'hip_'|'knee'|'ankle'|'grip'|'eye'|'eye_'}${'L'|'R'}`,P3>
 type Asset={fit:Build,bones:string[],parts:Map<string,{geometry:T.BufferGeometry,base:number}>,skin:T.Texture,lash:T.Texture}
 const people=['elena','marcus','marta'] as const,assets:(Asset|undefined)[]=[]
@@ -53,11 +60,13 @@ function onBody(m:T.MeshStandardMaterial){
  }
  return m
 }
-function complexion(map:T.Texture,which:number,shirt:T.Color){
+function complexion(map:T.Texture,which:number,shirt:T.Color,skin:number){
  const m=new T.MeshPhysicalMaterial({map,roughness:.46,ior:1.4,sheen:.12,sheenRoughness:.5,sheenColor:new T.Color(.55,.45,.40)})
- const dark=which===1
+ const dark=which===1,own=[new T.Color(.93,.83,.76),new T.Color(1.12,1.02,.98),new T.Color(.88,.86,.84)][which],from=flesh[native[which]],to=flesh[skin]??from
+ own.setRGB(own.r*to[0]/from[0],own.g*to[1]/from[1],own.b*to[2]/from[2])
+ const depth=T.MathUtils.clamp((.53-to[0])/.34,0,1)
  m.onBeforeCompile=shader=>{
-  Object.assign(shader.uniforms,{tint:{value:[new T.Color(.93,.83,.76),new T.Color(1.12,1.02,.98),new T.Color(.88,.86,.84)][which]},bleed:{value:dark?new T.Vector3(.24,.10,.06):new T.Vector3(.31,.12,.07)},shirt:{value:shirt}})
+  Object.assign(shader.uniforms,{tint:{value:own},bleed:{value:new T.Vector3(.31,.12,.07).lerp(new T.Vector3(.24,.10,.06),depth)},shirt:{value:shirt}})
   shader.vertexShader='attribute vec3 _rest;attribute vec4 color;varying vec3 body;varying float open_,under_;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n body=_rest*2.;open_=color.b;under_=color.r;')
   shader.fragmentShader='varying vec3 body;varying float open_,under_;uniform vec3 tint,bleed,shirt;\n'+bumpOf+shader.fragmentShader
    .replace('#include <map_fragment>',`#include <map_fragment>
@@ -136,12 +145,12 @@ function strands(map:T.Texture,hair:T.Color,low:boolean){
 }
 // Fine worsted. Seams, the front edge and topstitching are drawn from the
 // flat pattern, so they stay sharp at any distance.
-function worsted(tone:T.Color,fit:Build,front:[number,number],plain=0){
+function worsted(tone:T.Color,fit:Build,front:[number,number],plain=0,pipe?:T.Color){
  const m=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.84,sheen:.30,sheenRoughness:.5,sheenColor:tone.clone().lerp(new T.Color(1,1,1),.30),side:T.DoubleSide})
  const s=new T.Vector3(...fit.shoulderR),c=Math.cos(-fit.fold),n=Math.sin(-fit.fold)
  const shoulder=new T.Vector2(s.x*n+s.y*c,s.z)
- return onBody(dress(m,'worsted-'+plain,{tile:{value:weave('wool')},tone0:{value:tone},joint:{value:shoulder},opening:{value:new T.Vector2(...front)}},`
-  uniform sampler2D tile;uniform vec3 tone0;uniform vec2 joint,opening;vec3 tl;float relief_;
+ return onBody(dress(m,'worsted-'+plain,{tile:{value:weave('wool')},tone0:{value:tone},pipe:{value:pipe??tone},piped:{value:pipe?1:0},joint:{value:shoulder},opening:{value:new T.Vector2(...front)}},`
+  uniform sampler2D tile;uniform vec3 tone0,pipe;uniform float piped;uniform vec2 joint,opening;vec3 tl;float relief_;
  `,`
   tl=texture2D(tile,at*16.).rgb;float edge=trim.r*.1;vec3 q=body;float az=abs(q.z),arm=(trim.g-.2)*.8;
   ${plain?'if(arm<.03&&q.y<joint.x-.045||trim.a>.5)discard;':''}
@@ -163,6 +172,10 @@ function worsted(tone:T.Color,fit:Build,front:[number,number],plain=0){
   float broad=nn(q*vec3(26.,17.,26.))-.5;
   diffuseColor.rgb=tone0*(1.+.55*(tl.b-.5)+.10*broad)*(1.-.50*line_)*(1.-.22*hem);
   relief_=lap*.0007-.0008*line_-.0004*hem;
+  // A corded edge along the hems, the cuffs and the front.
+  float cord_=piped*smoothstep(.0030+fwidth(edge),.0028,edge)*step(.0001,trim.r);
+  if(piped>.5&&trim.a<.25&&arm<.02&&q.x>.02&&q.y<opening.y&&q.y>opening.x-.03)cord_=max(cord_,smoothstep(.0014+w_,.0010,abs(q.z+.0130)));
+  diffuseColor.rgb=mix(diffuseColor.rgb,pipe*(1.+.3*(tl.b-.5)),cord_);relief_+=.0009*cord_;
  `,'roughnessFactor+=.10*(tl.b-.5);',`
   normal=relief(normal,-vViewPosition,relief_);
   normal=bend(normal,-vViewPosition,at,(tl.xy*2.-1.)*.42*exp(-length(fwidth(at))*420.));
@@ -188,6 +201,7 @@ function foam(tone:T.Color,second:T.Color,number:number){
   c.fillStyle='#0b4ea2';c.fillRect(0,0,512,66);c.fillStyle='#fff';c.font='700 38px Arial, sans-serif';c.fillText('CROSS-COUNTRY',256,35)
  })
  const m=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.74,sheen:.3,sheenRoughness:.5,sheenColor:tone.clone().lerp(new T.Color(1,1,1),.3),side:T.DoubleSide})
+ m.addEventListener('dispose',()=>art.dispose())
  return onBody(dress(m,'vest',{tile:{value:weave('knit')},art:{value:art},tone0:{value:tone},tone1:{value:second}},'uniform sampler2D tile,art;uniform vec3 tone0,tone1;vec3 tl;float relief_,number_;',`
   tl=texture2D(tile,at*22.).rgb;vec3 q=body;float az=abs(q.z),edge=trim.r*.1;bool front=q.x>-.005;
   // Foam blocks between sewn channels, with a zip down the front.
@@ -224,9 +238,9 @@ function stretch(tone:T.Color){
  `,'roughnessFactor-=.16*grip_;',`
   normal=relief(normal,-vViewPosition,relief_);normal=bend(normal,-vViewPosition,at,(tl.xy*2.-1.)*.26*exp(-length(fwidth(at))*420.));`))
 }
-function polished(tone:T.Color){
+function polished(tone:T.Color,finish:string){
  const m=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.36,clearcoat:.55,clearcoatRoughness:.16,side:T.DoubleSide})
- return onBody(dress(m,'boot',{tile:{value:weave('leather')},tone0:{value:tone}},'uniform sampler2D tile;uniform vec3 tone0;vec3 tl;float dust,relief_;vec2 sk;',`
+ return onBody(dress(m,'boot',{tile:{value:weave('leather')},tone0:{value:tone},tone1:{value:new T.Color().setRGB(.150,.060,.0235)},topped:{value:finish==='tops'?1:0},lacquer:{value:finish==='patent'?1:0}},'uniform sampler2D tile;uniform vec3 tone0,tone1;uniform float topped,lacquer;float turned;vec3 tl;float dust,relief_;vec2 sk;',`
   sk=vec2(at.x*.36,at.y);tl=texture2D(tile,sk*13.).rgb;float hgt=body.x,rear=abs(at.x-.5)*.36;
   float shaft=smoothstep(.02,.05,hgt);
   // Zip and its facing down the back, a turned band at the top.
@@ -234,11 +248,12 @@ function polished(tone:T.Color){
   float bw=max(.0009,fwidth(at.y)*1.2),bs=.0009/bw,band=bs*(smoothstep(bw,.0,abs(at.y-.052))+smoothstep(bw,.0,abs(at.y-.0555)));
   float worn=nn(vec3(sk*31.,2.))*.6+nn(vec3(sk*90.,5.))*.4;
   dust=smoothstep(-.035,-.078,hgt)*smoothstep(.30,.75,worn)*.55+.05*worn;
-  diffuseColor.rgb=mix(tone0*(1.+.5*(tl.b-.5)),vec3(.20,.165,.125),dust*.55)*(1.-.4*faced)*(1.-.4*clamp(band,0.,1.));
+  dust*=1.-.8*lacquer;turned=topped*smoothstep(.0835,.0825,at.y)*shaft;
+  diffuseColor.rgb=mix(mix(tone0,tone1,turned)*(1.+.5*(tl.b-.5)*(1.-lacquer)),vec3(.20,.165,.125),dust*.55)*(1.-.4*faced)*(1.-.4*clamp(band,0.,1.));
   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.030)*(.4+.9*step(.5,fract(at.y/.0030))),teeth);
   relief_=-.0005*faced-.0004*band-.0006*teeth;
- `,'roughnessFactor+=.30*dust+.12*(tl.b-.5)+.10*(worn-.5);roughnessFactor=clamp(roughnessFactor,.18,.95);',`
-  normal=relief(normal,-vViewPosition,relief_);normal=bend(normal,-vViewPosition,sk,(tl.xy*2.-1.)*.24);`,`
+ `,'roughnessFactor+=.30*dust+.12*(tl.b-.5)+.10*(worn-.5)-.14*lacquer;roughnessFactor=clamp(roughnessFactor,.12,.95);',`
+  normal=relief(normal,-vViewPosition,relief_);normal=bend(normal,-vViewPosition,sk,(tl.xy*2.-1.)*.24*(1.-.9*lacquer));`,`
   reflectedLight.indirectSpecular*=.62;
   #ifdef USE_CLEARCOAT
    clearcoatSpecularDirect*=1.-dust;clearcoatSpecularIndirect*=(1.-dust)*.7;
@@ -256,50 +271,60 @@ function supple(glove:T.Color,strap:T.Color){
   }else{float edge=trim.r*.1;float st=smoothstep(.0008,.0,abs(edge-.0025));diffuseColor.rgb*=1.-.3*st;}
  `,'roughnessFactor+=.22*(tl.b-.5);','normal=relief(normal,-vViewPosition,relief_);normal=bend(normal,-vViewPosition,at,(tl.xy*2.-1.)*.42);'))
 }
-function shell(tone:T.Color,panel:T.Color,cover:boolean){
- const m=new T.MeshPhysicalMaterial({color:0xffffff,roughness:cover?.5:.62,clearcoat:cover?0:.10,clearcoatRoughness:.4,sheen:cover?.5:.25,sheenRoughness:.45,sheenColor:tone.clone().lerp(new T.Color(1,1,1),.3),side:T.DoubleSide})
- return onBody(dress(m,'helmet-'+cover,{tone0:{value:tone},tone1:{value:panel}},'uniform vec3 tone0,tone1;float relief_,mid,rim;',`
+function shell(tone:T.Color,panel:T.Color,cover:boolean,finish:string){
+ const shiny=finish==='gloss',nap=finish==='velvet'
+ const m=new T.MeshPhysicalMaterial({color:0xffffff,roughness:cover?.5:shiny?.34:nap?.92:.62,clearcoat:cover?0:shiny?.9:nap?.001:.10,clearcoatRoughness:shiny?.11:.4,sheen:cover?.5:nap?.9:.25,sheenRoughness:.45,sheenColor:tone.clone().lerp(new T.Color(1,1,1),.3),side:T.DoubleSide})
+ return onBody(dress(m,'helmet-'+cover,{tone0:{value:tone},tone1:{value:panel},gems:{value:finish==='crystal'?1:0},grainy:{value:shiny?.15:1}},'uniform vec3 tone0,tone1;uniform float gems,grainy;float relief_,mid,rim,gem_;vec2 cut_;',`
   // A raised centre panel with a fine metallic piping along each side.
   float past=abs(body.z)-trim.r*.05,up_=smoothstep(.017,.023,at.y)*(1.-trim.a)*${cover?'0.':'1.'},pw=max(fwidth(past),1e-5);
   mid=smoothstep(.0006+pw,-.0006-pw,past)*up_;rim=smoothstep(.0011+pw,.0005,abs(past-.0014))*min(1.,.0016/pw)*up_;float fine=nn(body*2600.);
-  diffuseColor.rgb=mix(tone0,tone1,mid)*(.84+.32*fine);
+  diffuseColor.rgb=mix(tone0,tone1,mid)*(1.+grainy*(.32*fine-.16));
+  // Small cut stones set close together in the centre panel.
+  gem_=0.;cut_=vec2(0.);
+  if(gems>.5){vec2 g_=vec2(body.z,atan(body.x+.02,body.y-.02)*.13)/.0050;g_.x+=.5*mod(floor(g_.y),2.);vec2 f_=fract(g_)-.5;float r_=length(f_),far_=exp(-length(fwidth(g_))*1.6);gem_=mid*smoothstep(.46,.38,r_);float h_=hh(vec3(floor(g_),3.)),a_=floor((atan(f_.y,f_.x)+h_*6.)*1.2732)/1.2732;cut_=(vec2(cos(a_),sin(a_))*.75*step(.2,r_)+(vec2(h_,fract(h_*17.))-.5)*.35)*gem_*far_;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.36,.37,.40)*(.35+.9*h_),gem_);}
   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.30,.30,.31),rim*.9);
-  relief_=.00005*fine*exp(-length(fwidth(body))*1600.)+(.0011*smoothstep(.0004,-.0014,past)+.0009*rim)*up_*exp(-pw*900.);
- `,'roughnessFactor=mix(roughnessFactor,.26,rim);roughnessFactor+=.16*mid;','normal=relief(normal,-vViewPosition,relief_);'))
+  relief_=.00005*grainy*fine*exp(-length(fwidth(body))*1600.)+(.0011*smoothstep(.0004,-.0014,past)+.0009*rim)*up_*exp(-pw*900.);
+ `,'roughnessFactor=mix(roughnessFactor,.26,rim);roughnessFactor+=.16*mid*grainy;roughnessFactor=mix(roughnessFactor,.08,gem_);','normal=relief(normal,-vViewPosition,relief_);if(gem_>0.)normal=normalize(normal+vec3(cut_,0.));'))
 }
-const palette:[number,number,number,number,number][]=[
+const pal:[number,number,number,number,number][]=[
  [.56,.55,.53,.22,1],[.40,.405,.42,.30,1],[.66,.47,.20,.25,1],[.60,.43,.17,.30,1],[.016,.015,.014,.72,0],[.012,.012,.013,.50,0],[.018,.018,.020,.95,0],[.020,.020,.022,.60,0],[.013,.013,.014,.38,0]]
-function hardware(xc:boolean){
+const studs:Record<string,[number,number,number,number,number]>={silver:[.56,.55,.53,.22,1],dark:[.014,.013,.013,.32,0]}
+function hardware(xc:boolean,buttons:string){
+ const palette=pal.map((p,i)=>i===3&&studs[buttons]||p)
  const m=new T.MeshStandardMaterial({color:0xffffff,roughness:.4,metalness:1,side:T.DoubleSide})
  return dress(m,'hardware-'+xc,{pal:{value:palette.map(p=>new T.Vector4(p[0],p[1],p[2],p[3]))},metal:{value:palette.map(p=>p[4])}},'uniform vec4 pal[9];uniform float metal[9];int pick_;',
   'pick_=int(trim.a*16.);'+(xc?'if(pick_==3||pick_==2)discard;':'')+'diffuseColor.rgb=pal[pick_].rgb;','roughnessFactor=pal[pick_].a;','metalnessFactor=metal[pick_];')
 }
 function crested(team:string){
  const map=canvasTexture(192,128,c=>{c.scale(3.2,3.2);flag(c,team)})
- return new T.MeshStandardMaterial({map,roughness:.8})
+ const m=new T.MeshStandardMaterial({map,roughness:.8});m.addEventListener('dispose',()=>map.dispose())
+ return m
 }
 
 const V=(p:P3)=>new T.Vector3(...p),one=new T.Vector3(1,1,1)
 export type Limb={thigh:T.Object3D,shin:T.Object3D,shoe:T.Object3D,arm:T.Object3D,sleeve:T.Object3D,hand:T.Object3D,wrist:T.Vector3}
-export function rider(which:number,mode:number,low:boolean,coat:T.Color,number:number){
+export function rider(which:number,mode:number,low:boolean,kit:Rider){
  const {fit,bones:names,parts,skin,lash}=assets[which]!,root=new T.Group();root.name='Rider'
  const bones=names.map(n=>{const b=new T.Bone();b.name=n;b.matrixAutoUpdate=false;root.add(b);return b})
  const at=Object.fromEntries(names.map((n,i)=>[n,bones[i]])) as Record<string,T.Bone>
  const skeleton=new T.Skeleton(bones,names.map(()=>new T.Matrix4()))
  const xc=mode===2,dressage=mode===1
  const rgb=(h:number)=>new T.Color(h)
- const hairTone=[rgb(0x2a1810),rgb(0x0d0a09),rgb(0x432417)][which],tip=[rgb(0x4a2c1b),rgb(0x181210),rgb(0x6f4229)][which]
- const collar=dressage?coat.clone().multiplyScalar(.6):[rgb(0x14335f),rgb(0x0f1830),rgb(0x081d1b)][which]
+ const [hairTone,tip]=(hairs[kit.hair]??hairs.brown).map(rgb),ink=(h:string)=>new T.Color(h)
+ // A tailcoat is dark whatever the colours of the yard.
+ const coat=ink(kit.jacket)
+ if(dressage){const l=Math.max(coat.r,coat.g,coat.b);coat.lerp(rgb(0x0c0d12),.45).multiplyScalar(Math.min(1,.030/Math.max(.001,l)))}
+ const silk=ink(kit.silk),collar=dressage?coat.clone().multiplyScalar(.6):ink(kit.collar),fair=hairTone.r+hairTone.g>.12
  const front=(({elena:[.085,.285],marcus:[.07,.275],marta:[.085,.285]}) as Record<string,[number,number]>)[people[which]]
- const black=rgb(0x0e0d0d),shirt=xc?coat.clone().multiplyScalar(1.15):new T.Color(.80,.80,.785)
+ const shirt=xc?silk.clone().multiplyScalar(1.15):new T.Color(.80,.80,.785),gloss=fair?.55:kit.hair==='black'?.4:.8
  const make:Record<string,()=>T.Material>={
-  skin:()=>complexion(skin,which,shirt),eye:()=>eye(which),lash:()=>strands(lash,hairTone,low),
-  hair:()=>hairMaterial({root:hairTone,tip,solid:true,scalp:true,gloss:which===1?.4:.8}),
-  locks:()=>hairMaterial({root:hairTone,tip,fine:!low,gloss:which===1?.4:.8}),
-  wool:()=>worsted(coat,fit,front,xc?1:0),collar:()=>velvet(collar),linen:()=>linen(shirt),vest:()=>foam(rgb([0x0f1a30,0x1a1a1d,0x12201f][which]),coat.clone(),number),twill:()=>stretch(new T.Color(.76,.755,.73)),
-  boot:()=>polished(black.clone().multiplyScalar(.8)),hide:()=>supple(dressage?new T.Color(.72,.72,.70):rgb(0x141315),rgb(0x15110f)),
-  shell:()=>xc?shell(coat.clone(),coat.clone(),true):shell([rgb(0x10182b),rgb(0x101013),rgb(0x101013)][which],[rgb(0x070b16),rgb(0x08080a),rgb(0x08080a)][which],false),
-  hard:()=>hardware(xc),badge:()=>crested(['GRE','GBR','ITA'][which])
+  skin:()=>complexion(skin,which,shirt,Number(kit.skin)),eye:()=>eye(which),lash:()=>strands(lash,hairTone.clone().multiplyScalar(fair?.45:1),low),
+  hair:()=>hairMaterial({root:hairTone,tip,solid:true,scalp:true,gloss}),
+  locks:()=>hairMaterial({root:hairTone,tip,fine:!low,gloss}),
+  wool:()=>worsted(xc?silk:coat,fit,front,xc?1:0,kit.piping==='piped'?ink(kit.pipe):undefined),collar:()=>velvet(collar),linen:()=>linen(shirt),vest:()=>foam(ink(kit.vest),silk.clone(),kit.number),twill:()=>stretch(ink(dressage?'#e2e0da':kit.breeches)),
+  boot:()=>polished(ink(kit.boot).multiplyScalar(.8),dressage?'plain':kit.legwear),hide:()=>supple(dressage?new T.Color(.72,.72,.70):ink(kit.gloves),rgb(0x15110f)),
+  shell:()=>xc?shell(silk.clone(),silk.clone(),true,'silk'):shell(ink(kit.shell),ink(kit.panel),false,kit.helmet),
+  hard:()=>hardware(xc,kit.buttons),badge:()=>crested(kit.team)
  }
  for(const [name,{geometry}] of parts){
   if(!make[name]||name==='vest'&&!xc||xc&&(name==='collar'||name==='badge'))continue

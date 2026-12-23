@@ -14,10 +14,10 @@ def card(line,width,side,tone,lift0,u0,u1,mat='mane',twist=0.,free=1.):
     """A ribbon along line. side is the direction across it at the root."""
     line=np.asarray(line);n=len(line);t=unit(np.gradient(line,axis=0));c,nn,_=near(line);nn=unit(nn-t*(nn*t).sum(1)[:,None]);b=unit(np.cross(t,nn));k=np.linspace(0,1,n)
     if (b[0]@side)<0:b=-b
-    a=twist*np.sin(k*3.);b2=b*np.cos(a)[:,None]+nn*np.sin(a)[:,None];w=width*(1-.35*k**3)*(np.interp(k,[0,.16],[.22,1]) if mat in('mane','forelock') else 1);L=line-b2*w[:,None]/2;R_=line+b2*w[:,None]/2;m=line+nn*(.12*w)[:,None];p_=np.stack([L,m,R_],1).reshape(-1,3);uv=np.stack([np.repeat([[u0,(u0+u1)/2,u1]],n,0),np.repeat(k[:,None],3,1)],-1).reshape(-1,2)
+    a=twist*np.sin(k*3.);b2=b*np.cos(a)[:,None]+nn*np.sin(a)[:,None];w=width*(1-.35*k**3)*(np.interp(k,[0,.16],[.22,1]) if mat in('mane','forelock','long','lock') else 1);L=line-b2*w[:,None]/2;R_=line+b2*w[:,None]/2;m=line+nn*(.12*w)[:,None];p_=np.stack([L,m,R_],1).reshape(-1,3);uv=np.stack([np.repeat([[u0,(u0+u1)/2,u1]],n,0),np.repeat(k[:,None],3,1)],-1).reshape(-1,2)
     nr=unit(np.stack([nn-b2*.6,nn,nn+b2*.6],1).reshape(-1,3));g=grid(n,3);f0=np.cross(p_[g[0,1]]-p_[g[0,0]],p_[g[0,2]]-p_[g[0,0]])
     if f0@nn[0]<0:g=g[:,::-1]
-    col=np.stack([np.full(3*n,tone),np.repeat(k,3),np.ones(3*n),np.repeat(np.clip((k-.12)/.88,0,1)**1.5*free,3)],1);add(mat,p_,g,uv,col,weights(np.repeat(c,3,0),NECK if mat!='forelock' else HEAD),n=nr)
+    col=np.stack([np.full(3*n,tone),np.repeat(k,3),np.ones(3*n),np.repeat(np.clip((k-.12)/.88,0,1)**1.5*free,3)],1);add(mat,p_,g,uv,col,weights(np.repeat(c,3,0),NECK if mat not in('forelock','lock') else HEAD),n=nr)
 def drape(root,d0,length,lift,seg=11,grav=(-.10,-1,.0),stiff=.55,curl=0.):
     """March down from the root, falling over the skin at the given height."""
     h=length/(seg-1);p_=np.array(root,float);d=unit(np.asarray(d0,float));o=[p_.copy()];ph=rng.random()*6.3
@@ -91,8 +91,31 @@ def plaits():
         s=TOP*(.035+.90*(i+.5)/n);c=crest(s);tan=unit(crest(s+.008)-crest(s-.008));right=np.array([0,0,1.]);nup=unit(np.cross(right,tan));nup*=np.sign(nup[1]);button(c,tan,nup,right,1.12-.14*i/n)
     GROUP[0]=1;tuck();GROUP[0]=0
 plaits();whiskers()
-order=['mane','forelock','plaits','thread','whiskers'];res=collect(order)
-np.savez('hair.npz',p=np.vstack([P]+[res[k]['p'] for k in order]).astype('f'),f=np.vstack([F]+[res[k]['f']+len(P)+sum(len(res[j]['p']) for j in order[:i]) for i,k in enumerate(order) if k in sys.argv[3:]]).astype('i4'),c=np.vstack([np.tile([.52,.40,.33],(len(P),1))]+[np.tile(c,(len(res[k]['p']),1)) for k,c in zip(order,[[.1,.09,.08],[.12,.1,.08],[.12,.1,.09],[.8,.8,.8],[.05,.05,.05]])]).astype('f'))
+# ---- a full mane, left to grow, and the forelock that goes with it
+def long():
+    count=430
+    for i in range(count):
+        s=TOP*.022+(TOP*.962)*(i+rng.random())/count;layer=rng.random();c=crest(s);e=np.sin(np.pi*np.clip(s/TOP,0,1))**.45;z=rng.uniform(-.017,.011);root=near(np.array([[c[0],c[1]+.004,z]]))[0][0]
+        L=(.27+.11*rng.random())*(.60+.40*e)*(1-.30*(rng.random()<.22));lift=.003+.017*layer;tan=unit(crest(min(TOP,s+.01))-crest(max(0,s-.01)));d0=np.array([0,.55,.0])+[0,0,1.0+.5*rng.random()]-tan*rng.uniform(.0,.35)
+        ln=drape(root,d0,L,lift,19,(-.20+rng.uniform(-.14,.10)+.05*np.sin(s*23.),-1,.05),.66,rng.normal()*.09);u=rng.random()*.72;w=rng.uniform(.017,.030);card(ln,w,tan,rng.random(),lift,u,u+w/.085,mat='long',twist=rng.normal()*.35)
+    # some of it falls on the near side of the withers
+    for i in range(34):
+        s=TOP*rng.uniform(.02,.16);c=crest(s);root=near(np.array([[c[0],c[1]+.004,-.010]]))[0][0];tan=unit(crest(min(TOP,s+.01))-crest(max(0,s-.01)));ln=drape(root,np.array([0,.5,-1.])-tan*.2,rng.uniform(.12,.20),.006,13,(-.2,-1,-.05),.62,rng.normal()*.06);u=rng.random()*.72;w=rng.uniform(.015,.024);card(ln,w,tan,rng.random(),.01,u,u+w/.085,mat='long')
+    for i in range(96):
+        z=rng.uniform(-.030,.030);x0=1.125+rng.uniform(-.018,.030);root=near(np.array([[x0,2.12,z]]))[0][0];L=rng.uniform(.20,.315);ln=drape(root,[1.0,.45,z*7+rng.normal()*.1],L,.003+.016*rng.random(),17,(.42,-1,z*3+.10+rng.normal()*.16),.62,rng.normal()*.06);u=rng.random()*.72;w=rng.uniform(.015,.026);card(ln,w,[0,0,1],rng.random(),.01,u,u+w/.085,mat='lock',twist=rng.normal()*.35)
+# ---- a mane shaved to a brush that stands up along the crest
+def hogged():
+    for i in range(1500):
+        s=TOP*.02+(TOP*.965)*(i+rng.random())/1500;c=crest(s);e=np.sin(np.pi*np.clip(s/TOP,0,1))**.5;z=rng.uniform(-.0135,.0135);tan=unit(crest(min(TOP,s+.01))-crest(max(0,s-.01)));root=near(np.array([[c[0],c[1]+.004,z]]))[0][0]-[0,.002,0]
+        up=np.cross([0,0,1.],tan);up=up*np.sign(up[1]);h=(.021+.011*e)*(1-.30*(z/.0135)**2)*rng.uniform(.93,1.05);d_=unit(up+np.array([0,0,z*16])+tan*rng.normal()*.10);k=np.linspace(0,1,4)[:,None];ln=root+d_*h*k+np.array([0,0,1.])*(z*.25*k**2);across=unit(np.cross(d_,[0,0,1.])) if rng.random()<.6 else np.array([0,0,1.]);u=rng.random()*.86;w=rng.uniform(.007,.013)
+        b=across;n_=unit(np.cross(b,d_));n_=n_*np.sign((n_@np.array([0,.2,z*60+rng.normal()*.2])) or 1);P2=np.stack([ln-b*w/2,ln,ln+b*w/2],1).reshape(-1,3);uv=np.stack([np.repeat([[u,u+.5*w/.075,u+w/.075]],4,0),np.repeat(k*.52,3,1)],-1).reshape(-1,2);col=np.stack([np.full(12,rng.random()),np.repeat(k[:,0]*.8,3),np.repeat(.45+.55*k[:,0],3),np.zeros(12)],1)
+        nn=unit(np.array([0,.55,0])+np.array([0,0,np.clip(z/.0135,-1,1)*.75])+n_*.12);add('hogged',P2,grid(4,3),uv,col,weights(np.repeat(root[None],12,0),NECK),n=np.repeat(nn[None],12,0))
+# Their own dice, so that everything else stays as it was cut.
+kept,rng=rng,np.random.default_rng(401)
+long();hogged()
+rng=kept
+order=['mane','forelock','plaits','thread','whiskers','long','lock','hogged'];res=collect(order,choices=[[{'mane','forelock'},{'plaits','thread'},{'long','lock'},{'hogged'}]])
+np.savez('hair.npz',p=np.vstack([P]+[res[k]['p'] for k in order]).astype('f'),f=np.vstack([F]+[res[k]['f']+len(P)+sum(len(res[j]['p']) for j in order[:i]) for i,k in enumerate(order) if k in sys.argv[3:]]).astype('i4'),c=np.vstack([np.tile([.52,.40,.33],(len(P),1))]+[np.tile(c,(len(res[k]['p']),1)) for k,c in zip(order,[[.1,.09,.08],[.12,.1,.08],[.12,.1,.09],[.8,.8,.8],[.05,.05,.05],[.1,.09,.08],[.12,.1,.08],[.1,.09,.08]])]).astype('f'))
 export.pack(out+'/hair.glb',res)
 # ---- strands: tone, cover, height across the fibre
 def strands(W=512,H=512,n=190):

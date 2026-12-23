@@ -34,7 +34,8 @@ This is a Three.js r180 browser game with a TypeScript presentation layer and a 
 
 | Area | Where to look |
 | --- | --- |
-| Horse | `public/horse/` holds one body of 128,000 triangles (18,274 on Performance), hair and tack, on 48 joints. `web/pair.ts` poses it from the simulation. `web/coat.ts` shades the coat for each of the six horses, `web/eyes.ts` the eyes, `web/tail.ts` the tail. |
+| Horse | `public/horse/` holds one body of 128,000 triangles (18,274 on Performance), hair and tack, on 48 joints. `web/pair.ts` poses it from the simulation. `web/hide.ts` shades the coat from the colours in `content/coats.ts`, `web/eyes.ts` the eyes, `web/tail.ts` the tail. |
+| Stable | `content/wardrobe.ts` lists everything that can be changed, with prices, and checks what a save holds. `web/wardrobe.ts` answers what a horse and rider wear now. `web/tackroom.ts` is the page, `web/stable-set.ts` the barn behind it. See [the wardrobe](stable.md#wardrobe). |
 | Riders | `public/rider/` holds Elena, Marcus and Marta, about 222,000 triangles each, with simulated clothes. `web/rider.ts` shades skin, cloth and leather, `web/hair.ts` the hair and lashes. |
 | Footing | `web/ground-scan.ts` blends scanned turf, sand and earth. `web/lawn.ts` and `web/sward.ts` place blades around the camera. `web/field-print.ts` presses the hoofprints. |
 | Sky and light | `web/photo-sky.ts` draws a photographed sky for each venue and measures its light. `web/daylit.ts` sets the sun, sky and exposure from it. `web/land.ts` raises the surveyed mountains. |
@@ -46,6 +47,8 @@ This is a Three.js r180 browser game with a TypeScript presentation layer and a 
 **Short triangle lists.** The horse, tack, hair and riders carry a second list with a fifth of the triangles over the same vertices (`tools/assets/lite.mjs`, `web/lite.ts`). Shadows, reflections, frame gathering, distant shots and the Performance setting draw that one.
 
 **Take a photograph.** `tools/shoot/shoot.mjs` renders any venue, moment and camera without playing. The top of the file explains its options. The stills in `public/stable/`, `public/venues/` and `public/home-*.webp` come from it.
+
+**Photograph the pair at home.** `tools/shoot/stable.mjs` draws any look in the stable from any side, many in one run. The top of the file explains its options.
 
 ### Verification at 0.11.0
 

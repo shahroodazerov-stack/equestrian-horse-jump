@@ -4,9 +4,11 @@
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {withLite} from './lite'
-import {grooming} from './groom'
+import {coat} from '../content/coats'
+import type {Horse} from '../content/wardrobe'
+import {patchwork,patchesOf} from './hide'
 
-type Part='mane'|'forelock'|'plaits'|'thread'|'whiskers'
+type Part='mane'|'forelock'|'plaits'|'thread'|'whiskers'|'long'|'lock'|'hogged'
 const parts=new Map<Part,{geometry:T.BufferGeometry,base:number}>()
 let strands:T.Texture|undefined,pending:Promise<void>|undefined
 export function loadHair(){
@@ -29,7 +31,7 @@ function strandMap(){
  return blank
 }
 export type Breeze={value:T.Vector4}                       // direction in the horse's frame, time
-type Options={root:T.Color,tip:T.Color,own?:boolean,solid?:boolean,scalp?:boolean,sway?:Breeze,cover?:number,gloss?:number,fine?:boolean}
+type Options={root:T.Color,tip:T.Color,own?:boolean,solid?:boolean,scalp?:boolean,sway?:Breeze,cover?:number,gloss?:number,fine?:boolean,pied?:number}
 // own: colour comes with the vertices. solid: no gaps between the strands.
 // scalp: every strand starts at its own distance from the hairline, and a net
 // holds the bun. fine: edges fade over a pixel by multisampled coverage.
@@ -39,7 +41,10 @@ export function hairMaterial(o:Options){
  m.onBeforeCompile=shader=>{
   Object.assign(shader.uniforms,{strandMap:{value:strandMap()},rootTone:{value:o.root},tipTone:{value:o.tip},coverAt:{value:o.cover??.44},gloss0:{value:o.gloss??1}})
   if(o.sway)shader.uniforms.sway=o.sway
-  shader.vertexShader=`varying vec2 lockAt;varying vec4 lockOf;\n${o.own?'attribute vec2 uv1;attribute vec3 flow;varying vec3 flowAt;':'attribute vec4 color;'}\n${o.sway?'uniform vec4 sway;':''}\n`+shader.vertexShader.replace('#include <shadowmap_vertex>',T.ShaderChunk.shadowmap_vertex.replace(/directionalLightShadow\.shadowNormalBias/g,'(directionalLightShadow.shadowNormalBias+.055)')).replace('#include <begin_vertex>',`#include <begin_vertex>
+  if(o.pied)shader.uniforms.patchAt={value:patchesOf(o.pied)}
+  shader.vertexShader=`varying vec2 lockAt;varying vec4 lockOf;${o.sway?'varying float under_;':''}${o.pied?'varying float bare_;'+patchwork:''}\n${o.own?'attribute vec2 uv1;attribute vec3 flow;varying vec3 flowAt;':'attribute vec4 color;'}\n${o.sway?'uniform vec4 sway;':''}\n`+shader.vertexShader.replace('#include <shadowmap_vertex>',T.ShaderChunk.shadowmap_vertex.replace(/directionalLightShadow\.shadowNormalBias/g,'(directionalLightShadow.shadowNormalBias+.055)')).replace('#include <begin_vertex>',`#include <begin_vertex>
+   ${o.sway?'under_=position.x-.497+.2*max(0.,1.65-position.y);':''}
+   ${o.pied?'bare_=dyed(position,.05*sin(position.x*31.+color.r*4.));':''}
    ${o.own?'flowAt=normalMatrix*flow;lockAt=uv1;lockOf=vec4(.5,uv1.y,1.,0.);':'lockAt=uv;lockOf=color;'}
    ${o.sway?`{
     // Neighbouring locks lift together, the ends a little later than the roots.
@@ -47,7 +52,7 @@ export function hairMaterial(o:Options){
     float gust=.62+.38*sin(sway.w*7.3+ph)+.22*sin(sway.w*13.1-ph*1.7-2.*color.g);
     transformed+=w*(sway.xyz*gust+vec3(.0025*sin(sway.w*5.1+ph),.0015*sin(sway.w*6.7+ph*1.3),.003*sin(sway.w*4.3-ph)));
    }`:''}`)
-  shader.fragmentShader=`${o.own?'varying vec3 flowAt;':''}varying vec2 lockAt;varying vec4 lockOf;uniform sampler2D strandMap;uniform vec3 rootTone,tipTone;uniform float coverAt,gloss0;
+  shader.fragmentShader=`${o.sway?'varying float under_;':''}${o.pied?'varying float bare_;':''}${o.own?'varying vec3 flowAt;':''}varying vec2 lockAt;varying vec4 lockOf;uniform sampler2D strandMap;uniform vec3 rootTone,tipTone;uniform float coverAt,gloss0;
    vec3 hairDye;float hairSky;
    vec3 fibre(vec3 L,vec3 V,vec3 N,vec3 S,float shift,float tight,float wide){
     vec3 H=normalize(L+V);vec3 a=normalize(S+N*shift);float d=dot(a,H);float s=sqrt(max(0.,1.-d*d));
@@ -55,6 +60,7 @@ export function hairMaterial(o:Options){
     return vec3(pow(s,tight),pow(s,wide),reach);}
   `+shader.fragmentShader.replace('#include <map_fragment>',`
    vec3 st=texture2D(strandMap,lockAt).rgb;
+   ${o.sway?'// The end of the mane lies under the saddle pad.\n   if(under_<.008*(st.r-.5))discard;':''}
    // Hold the coverage as the strands shrink below a pixel, and let them
    // merge into one soft sheen in place of a glitter of separate hairs.
    float lod=clamp(log2(max(length(dFdx(lockAt)*vec2(1.,.4)),length(dFdy(lockAt)*vec2(1.,.4)))*512.),0.,6.),merge=smoothstep(1.2,3.6,lod);
@@ -65,20 +71,30 @@ export function hairMaterial(o:Options){
     // Hairs thinner than a pixel cover their share of it.
     float a=st.g+.05*lod,e=max(fwidth(a),.05);a=clamp((a-coverAt)/e+.5,0.,1.);a=mix(a,st.g,.8*smoothstep(1.,3.,lod));a*=smoothstep(1.,.86,lockAt.y)*.25+.75;
     if(a<.03)discard;diffuseColor.a=a;
-   }`:o.solid?'':'{float a=st.g*(1.+.22*lod)+merge*.5*smoothstep(0.,.12,st.g);if(a<coverAt)discard;}'}
+   }`:o.solid?'':`
+   // From afar the hairs gather into a few thicker strands, each with an end
+   // of its own.
+   vec3 wide=texture2D(strandMap,vec2(lockAt.x*.55+lockOf.r*3.1,lockAt.y)).rgb;
+   if(mix(st.g*(1.+.22*lod),wide.g*(1.+.12*lod),merge)<coverAt)discard;`}
    ${o.scalp?`{
     float own_=texture2D(strandMap,vec2(lockAt.x,.22)).r,grain_=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
     if(lockOf.g<.04+.92*mix(clamp((own_-.2)*1.7,0.,1.),grain_,.35+.65*merge))discard;
    }`:''}
-   st.rb=mix(st.rb,vec2(.5),merge*.75);
    float along=lockOf.g;
+   ${o.own||o.solid||o.fine?'st.rb=mix(st.rb,vec2(.5),merge*.75);':`{
+    st.rb=mix(st.rb,wide.rb,merge*.85);
+   }`}
    vec3 dye=mix(rootTone,tipTone,smoothstep(.25,1.05,along))*(.55+.95*st.r)*(.8+.4*lockOf.r);
+   ${o.pied?'dye=mix(dye,vec3(.50,.465,.41)*(.62+.8*st.r)*(.86+.28*lockOf.r),smoothstep(-.02,.03,bare_+.05*(st.r-.5)));':''}
    ${o.own?'dye=vColor.rgb*(.34+1.3*dot(vColor.rgb,vec3(.3,.6,.1)));dye*=.62+.85*st.r;diffuseColor.rgb=vec3(1.);':''}
    ${o.scalp?`if(lockOf.a>.5){
     vec2 k_=lockAt*vec2(.9,34.);k_=vec2(k_.x+k_.y,k_.x-k_.y);vec2 e_=abs(fract(k_)-.5),y_=fwidth(k_);
     float net=max(smoothstep(.5-.05-y_.x,.5,e_.x)*min(1.,.1/y_.x),smoothstep(.5-.05-y_.y,.5,e_.y)*min(1.,.1/y_.y));dye*=1.-.6*net;
    }`:''}
-   hairDye=dye;hairSky=clamp(lockOf.b,0.,1.);diffuseColor.rgb=dye;
+   hairDye=dye;
+   // The bake took every lock for solid. Light finds its way through, and
+   // pale hair hands it on from strand to strand.
+   hairSky=pow(clamp(lockOf.b,.004,1.),mix(1.,.62,clamp(1.4*sqrt(dot(dye,vec3(.25,.65,.10))),0.,1.)));diffuseColor.rgb=dye;
   `).replace('#include <color_fragment>','').replace('#include <normal_fragment_maps>',`
    // Both faces of a lock belong to one rounded surface.
    ${o.own?'normal=normalize(vNormal);vec3 hairT=normalize(flowAt+vec3(1e-6)),hairB=normalize(cross(hairT,normal)+vec3(1e-6));':`
@@ -107,7 +123,7 @@ export function hairMaterial(o:Options){
    #endif
   `)
  }
- m.customProgramCacheKey=()=>'hair-'+[!!o.own,!!o.solid,!!o.scalp,!!o.sway,!!o.fine].join()
+ m.customProgramCacheKey=()=>'hair-'+[!!o.own,!!o.solid,!!o.scalp,!!o.sway,!!o.fine,...(o.pied?['pied']:[])].join()
  return m
 }
 // The shadow pass needs the same gaps.
@@ -121,9 +137,9 @@ export function hairDepth(own=false){
  d.customProgramCacheKey=()=>'hair-depth-'+own
  return d
 }
-export function crest(root:T.Object3D,horse:T.SkinnedMesh,mount:number,plaited:boolean,bonnet:boolean){
+export function crest(root:T.Object3D,horse:T.SkinnedMesh,look:Horse,plaited:boolean,bonnet:boolean){
  const mane=new T.Group();mane.name='Mane';root.add(mane)
- const {mane:base,tip}=grooming[mount],pale=mount===3||mount===2
+ const {pied,hair}=coat(look.coat),{mane:base,tip}=hair,pale=new T.Color(base).getHSL({h:0,s:0,l:0}).l>.2
  const dye=new T.Color(base),end=new T.Color(tip).lerp(dye,pale?.35:.6),sway:Breeze={value:new T.Vector4()}
  const add=(part:Part,mat:T.Material,all=true)=>{
   const found=parts.get(part)
@@ -146,12 +162,12 @@ export function crest(root:T.Object3D,horse:T.SkinnedMesh,mount:number,plaited:b
  feelers.customProgramCacheKey=()=>'feelers'
  const fine=add('whiskers',feelers);if(fine)fine.castShadow=false
  if(plaited){
-  add('plaits',hairMaterial({root:dye.clone().multiplyScalar(1.15),tip:end.clone().lerp(dye,.6),solid:true}),!bonnet)
+  add('plaits',hairMaterial({root:dye.clone().multiplyScalar(1.15),tip:end.clone().lerp(dye,.6),solid:true,pied}),!bonnet)
   add('thread',new T.MeshStandardMaterial({color:pale?0xd8d4cc:0x1a1614,roughness:.8}),!bonnet)
   return {mane,plaited,set:()=>{}}
  }
- const mat=hairMaterial({root:dye,tip:end,sway}),depth=hairDepth()
- for(const part of ['mane',...(bonnet?[]:['forelock'])] as Part[]){const m=add(part,mat);if(m)m.customDepthMaterial=depth}
+ const mat=hairMaterial({root:dye,tip:end,sway,pied}),depth=hairDepth(),styles={pulled:['mane','forelock'],long:['long','lock'],hogged:['hogged']} as Record<string,Part[]>
+ for(const part of (styles[look.mane]??styles.pulled).slice(0,bonnet?1:2)){const m=add(part,mat);if(m)m.customDepthMaterial=depth}
  function set(t:number,speed:number,sweep:number,touch:number){
   const drive=T.MathUtils.clamp(speed/9,0,1),land=Math.exp(-(((touch-.09)/.12)**2))
   sway.value.set(-.055*drive*drive-.012*drive,.030*drive*drive+.034*land+.006*sweep*drive,.012*drive+.020*land,t)

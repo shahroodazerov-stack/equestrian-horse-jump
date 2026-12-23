@@ -39,6 +39,7 @@ import {ridingLens,still as steadyLens,type Lens} from './feel'
 import {venue} from './venue'
 import {waterMirror} from './water-mirror'
 import {renderer} from './render'
+import {fitting} from './wardrobe'
 import {angle,currentRevision} from './sim'
 export const cameras=['Follow','Tactical','Rider','Trackside','Overhead','Portrait','Footwork','Grandstand','Close-up']
 const {sin,cos,PI}=Math
@@ -58,7 +59,7 @@ export async function gameView(canvas:HTMLCanvasElement){
  const optional=loader.loadAsync('./horse/body-lite.glb').then(asset=>{lightModel=asset.scene}).catch(()=>{})
  if(software)await optional
  const camera=new T.PerspectiveCamera(46,innerWidth/innerHeight,.04,1800)
- let sc:T.Scene,land:ReturnType<typeof venue>,actor:ReturnType<typeof pair>,course:Course,horse=-1,low=false
+ let sc:T.Scene,land:ReturnType<typeof venue>,actor:ReturnType<typeof pair>,course:Course,horse=-1,low=false,fitted=-1
  let reflection:ReturnType<typeof waterMirror>
  let comparison:ReturnType<typeof pair>|undefined
  const ghostInk=new T.MeshBasicMaterial({color:0x87f7fc,transparent:true,opacity:.27,depthWrite:false})
@@ -112,7 +113,7 @@ export async function gameView(canvas:HTMLCanvasElement){
   const light=perf||!!(reduceScenery&&software&&smooth)
   reset=true;offset=tilt=0;saved=masked=false
   showGhost()
-  if(course===c&&h===horse&&low===perf&&rich===cinematic&&light===compactVenue){land.clear();return}
+  if(course===c&&h===horse&&fitted===fitting()&&low===perf&&rich===cinematic&&light===compactVenue){land.clear();return}
   if(cinematic!==rich||light!==compactVenue){picture?.dispose();picture=undefined}
   picture??=broadcast(r,rich,light,!(software&&light))
   if(sc){
@@ -135,7 +136,7 @@ export async function gameView(canvas:HTMLCanvasElement){
   }
   comparison=undefined
   groundDetail(perf)
-  sc=new T.Scene();compactVenue=light;cinematic=rich;low=perf;course=c;horse=h
+  sc=new T.Scene();compactVenue=light;cinematic=rich;low=perf;course=c;horse=h;fitted=fitting()
   withDetail(perf,()=>{
    // Keep the full horse and rider in close views even on software GL.
    land=withDetail(light,()=>venue(sc,c,light,cinematic))
@@ -331,5 +332,5 @@ export async function gameView(canvas:HTMLCanvasElement){
   eye.updateMatrixWorld()
   picture!(sc,eye,shot)
  }
- return {optics,jolt:feel.jolt,takeOff:(...of:Parameters<NonNullable<typeof mark>>)=>mark?.(...of),get camera(){return camera},photograph,lend,backend,gpu,software,r,get reflection(){return reflection},listener:()=>({u:camera.position.x,v:-camera.position.z,rightX:camera.matrixWorld.elements[0],rightV:-camera.matrixWorld.elements[2]}),prepare,prepareGhost,showGhost,draw,syncInstances,resize,get scale(){return scale},get scene(){return sc},get actor(){return actor},get land(){return land},rotate:(x:number,y:number)=>{offset+=x;tilt=clip(tilt+y,-1.3,5)},reset:()=>{reset=true;offset=tilt=0}}
+ return {optics,jolt:feel.jolt,takeOff:(...of:Parameters<NonNullable<typeof mark>>)=>mark?.(...of),get camera(){return camera},photograph,lend,models:()=>({full:model as T.Object3D,light:lightModel as T.Object3D|undefined}),backend,gpu,software,r,get reflection(){return reflection},listener:()=>({u:camera.position.x,v:-camera.position.z,rightX:camera.matrixWorld.elements[0],rightV:-camera.matrixWorld.elements[2]}),prepare,prepareGhost,showGhost,draw,syncInstances,resize,get scale(){return scale},get scene(){return sc},get actor(){return actor},get land(){return land},rotate:(x:number,y:number)=>{offset+=x;tilt=clip(tilt+y,-1.3,5)},reset:()=>{reset=true;offset=tilt=0}}
 }
