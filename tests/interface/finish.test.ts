@@ -15,6 +15,12 @@ assert.equal(say([row(1,'Clara Heller',0,59),row(2,'You',1,61,true)]),'1 fault. 
 assert.equal(say([row(0,'Clara Heller',0,59),row(0,'Noah Delcourt',4,59),row(0,'You',0,61,true)],{waiting:true}),'Clear, and in the jump-off with 1 other.')
 assert.equal(say([row(1,'Clara Heller',2,59),row(2,'You',6,61,true)],{points:true,open:true}),'2nd of 2, 4 behind Clara Heller.')
 assert.equal(say([row(1,'You',2,59,true),row(2,'Clara Heller',6,61)],{points:true,open:true}),'In front, 4 ahead of Clara Heller.')
+// The page of the career shows seven riders, so nobody counts how many there were.
+const seven=[row(1,'Clara Heller',0,59),...Array.from({length:5},(_,i)=>row(i+2,'R'+i,0,60+i)),row(15,'You',4,61,true)]
+assert.equal(say(seven,{cut:true}),'4 faults. 15th.')
+assert.equal(say(seven.map((r,i)=>({...r,faults:0,place:i+1})),{cut:true,waiting:true}),'Clear, and in the jump-off.')
+assert.equal(say(seven.map((r,i)=>({...r,faults:i>1&&!r.you?4:0,place:i+1})),{cut:true,waiting:true}),'Clear, and in the jump-off with 2 others.')
+assert.equal(say([row(1,'Clara Heller',2,59),row(12,'You',6,61,true)],{cut:true,points:true}),'12th, 4 behind Clara Heller.')
 assert.equal(meaning({score:0,time:61.5,limit:70}),'Clear, 8.50 s inside the time allowed.')
 assert.equal(meaning({score:5,time:71.5,limit:70}),'5 faults, and 1.50 s over the time allowed.')
 // Five around you. At both ends the list stands still.

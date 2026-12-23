@@ -21,7 +21,7 @@ import {boardOf,meaning,type Row,type Standing} from './finish-words'
 import './finish.css'
 
 const beat={result:2900,board:5600}
-let began=0,part:''|'result'|'board'='',board:Standing|undefined,held=new Set<string>()
+let began=0,part:''|'result'|'board'='',board:Standing|undefined
 export const finishing=()=>part!==''
 // The standings of this ride, wherever it counts. The career hands out its own
 // table, and what stands in it is read off it.
@@ -35,12 +35,23 @@ function standing():Standing|undefined{
   const all=order(q),name=entryName(app.course,app.horse)
   return {open:!q.ended,points:true,rows:all.map((r):Row=>({place:placeOf(q,all,r),team:r.team,name:r.name,horse:r.player?name:'',...(r.out?{}:{faults:+r.total.toFixed(2),time:r.results.at(-1)?.time}),you:r.player}))}
  }
- if(app.course.entry){
-  const box=document.createElement('template');box.innerHTML=career.after().body
-  const heads=[...box.content.querySelectorAll('.scroll th')].map(h=>h.textContent??''),lines=[...box.content.querySelector('.scroll tbody')?.children??[]],t=heads.lastIndexOf('>'+tr`Time`)>=0?heads.lastIndexOf('>'+tr`Time`):heads.lastIndexOf(tr`Time`)
-  if(t<4||lines.length<2)return
-  return {open:false,rows:lines.map((l):Row=>{const c=[...l.children],f=c[t-1]?.textContent??'',img=c[1]?.querySelector('img');return {place:+(c[0].textContent||0),flag:img?img.outerHTML:'',name:c[1].textContent??'',horse:c[2].textContent??'',...(/^\d/.test(f)?{faults:+f}:{}),clock:c[t]?.textContent??'',you:l.className==='me'}})}
- }
+ if(app.course.entry)return ownStanding(career.after())
+}
+// The table the career shows on its own page. Two columns count: the faults of
+// the last round somebody rode with the time beside them, or the total. The
+// page shows seven riders at most, so nobody says how many there were.
+export function ownStanding(q:{body:string,actions:string}):Standing|undefined{
+ const box=document.createElement('template');box.innerHTML=q.body+q.actions
+ const heads=[...box.content.querySelectorAll('.leaders:not(.squads) th')].map(h=>(h.textContent??'').replace(/^>/,'')),lines=[...box.content.querySelector('.leaders:not(.squads) tbody')?.children??[]]
+ const t=heads.lastIndexOf(tr`Time`),sum=heads.lastIndexOf(tr`Total`);if(sum<0&&t<4||lines.length<2)return
+ const next=box.content.querySelector('[data-act="c-next"]'),rows=lines.map((l):Row=>{
+  const c=[...l.children],text=(i:number)=>c[i]?.textContent?.trim()??'',img=c[1]?.querySelector('img,svg')
+  let f=sum<0?text(t-1):text(sum);const clock=sum<0?text(t):'',at=/^(?:(\d+):)?(\d+[.,]\d+)$/.exec(clock),more=t>4&&sum<0
+  // Not in the jump-off: the first round stands.
+  if(sum<0&&!f&&!clock)for(let i=t-2;i>2&&!f;i--)f=/^\d/.test(text(i))?text(i):''
+  return {place:+text(0)||0,flag:img?img.outerHTML:'',name:text(1),horse:text(2),...(/^\d/.test(f)?{faults:+f}:{}),clock:at?clock:'',...(at?{time:60*+(at[1]??0)+ +at[2].replace(',','.')}:{}),off:more&&!!at,you:l.classList.contains('me')}
+ })
+ return {open:!!next,waiting:next?.textContent===tr`To the jump-off`,points:sum>=0,cut:rows.length>6,rows}
 }
 const clock=(r:Row)=>r.clock??(r.time===undefined?'':time(r.time))
 function line(r:Row,slot:number){
@@ -55,7 +66,7 @@ function result(){
 // Called at the finish in place of the report. Whatever is no ordinary finish
 // goes straight on: a lesson, a round that ended early, a test in the dressage.
 export function finish(){
- page('results','verdict');began=performance.now();part='result';board=standing();held=down()
+ page('results','verdict');began=performance.now();part='result';board=standing()
  const {said,html}=result()
  ui.innerHTML=`<div class="tele"><button class="tvnext" data-act="verdict" data-first aria-label="${tr`To the report`}"></button>${html}</div>`
  announce(tr`${time(app.lastResult.result.time)}. ${said}`)
@@ -71,8 +82,7 @@ function roll(){
 }
 function turn(){
  if(!part||app.screen!=='results'||!ui.querySelector('.tele')){part='';return}
- const age=performance.now()-began,now=down()
- for(const k of held)if(!now.has(k))held.delete(k)
+ const age=performance.now()-began
  if(part==='result'&&age>beat.result){if(board&&board.rows.length>1){part='board';began=performance.now();list()}else{show();return}}
  else if(part==='board'){
   if(age>beat.board){show();return}
@@ -94,8 +104,6 @@ function show(){
  part='';app.backPage=app.course.entry?'career':'home';report()
  ui.querySelector('.report .sheet')?.classList.add('late')
 }
-// What was already held when they crossed the line is no answer to anything.
-const down=()=>{const all=new Set<string>();for(const g of navigator.getGamepads?.()??[])g?.buttons.forEach((b,i)=>{if(b.pressed)all.add('b'+i)});return all}
 window.addEventListener('keydown',e=>{
  if(!part||app.screen!=='results'||e.repeat||e.metaKey||e.ctrlKey||e.altKey)return
  if(['Shift','Control','Alt','Tab'].includes(e.key))return
