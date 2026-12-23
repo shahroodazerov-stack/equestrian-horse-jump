@@ -37,15 +37,21 @@ if(what==='aid')for(const tall of [110,140,160]){
  console.log('\n'+(tall/100).toFixed(2)+' m   aid s   fore hind  up/s  rails stops long  (per 100, '+sum[0].n+' approaches)')
  at.forEach((a,k)=>{const q=sum[k],n=q.n-q.stop||1;console.log('         '+(a===null?'none':a.toFixed(2)).padEnd(6),cm(q.fore/n),cm(q.hind/n),(q.up/n).toFixed(2).padStart(6),(100*q.rail/q.n).toFixed(0).padStart(5),(100*q.stop/q.n).toFixed(0).padStart(5),(100*q.long/q.n).toFixed(0).padStart(4))})
 }
-// Three small mistakes in a row, by somebody who rides well otherwise.
+// Three small mistakes in a row, by somebody who rides well otherwise: a third
+// of a stride too far, the next one asked for late and without sitting up, the
+// third a little too near and not filled. Beside it the same round without them.
 if(what==='mistakes')for(const tall of [110,140,160]){
- const count:Record<string,number>={},small=[{eye:.3},{late:.13},{skip:'sit',eye:-.25}];let n=0
- for(const e of rounds(tall,66)){
-  const from=4+e.seed%3,r=round(e.course,skills.near,{seed:e.seed,traits:entitled(tall),slip:i=>small[i-from]})
-  const hit=r.fences.filter(f=>f.i>=from&&f.i<=from+4),k=r.status!==1?'out':hit.some(f=>f.stop)?'a stop':hit.filter(f=>f.rail||f.wet).length+' down'
-  count[k]=(count[k]??0)+1;n++
+ const small=[{eye:.35},{late:-.18,skip:'sit'},{eye:-.3,skip:'fill'}],line:string[]=[]
+ for(const many of [0,1,2,3]){
+  const count:Record<string,number>={};let n=0
+  for(const e of rounds(tall,66)){
+   const from=4+e.seed%3,r=round(e.course,skills.near,{seed:e.seed,traits:entitled(tall),slip:i=>i-from<many?small[i-from]:undefined})
+   const hit=r.fences.filter(f=>f.i>=from&&f.i<=from+4),k=r.status!==1?'out':hit.some(f=>f.stop)?'a stop':hit.filter(f=>f.rail||f.wet).length+' down'
+   count[k]=(count[k]??0)+1;n++
+  }
+  line.push(many+' mistakes: '+Object.entries(count).sort().map(([k,v])=>k+' '+(100*v/n).toFixed(0)+' %').join(', '))
  }
- console.log((tall/100).toFixed(2),Object.entries(count).sort().map(([k,v])=>k+' '+(100*v/n).toFixed(0)+' %').join(', '))
+ console.log((tall/100).toFixed(2)+' m, five fences from the first one on.  '+line.join('  |  '))
 }
 // Every way to hold the same leg and hand from start to finish, with all help on.
 if(what==='hold'){

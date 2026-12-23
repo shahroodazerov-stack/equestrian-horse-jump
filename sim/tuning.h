@@ -46,10 +46,10 @@ X(trip,         1.0f,  "",      "he stumbles more often and worse") \
 X(slipFrom,     .80f,  "share", "turns can be tighter before a foot slides") \
 /* Take-off: what he can */ \
 X(thrustLow,    16.2f, "m/s2",  "horses without power jump higher") \
-X(thrustHigh,   19.0f, "m/s2",  "horses full of power jump higher") \
+X(thrustHigh,   19.2f, "m/s2",  "horses full of power jump higher") \
 X(thrustEmpty,  .72f,  "share", "less depends on impulsion") \
 X(thrustTipped, .80f,  "share", "less depends on balance") \
-X(thrustTired,  .24f,  "share", "a tired horse jumps lower") \
+X(thrustTired,  .28f,  "share", "a tired horse jumps lower") \
 X(thrustSlip,   .26f,  "share", "bad ground costs more height") \
 X(thrustDeep,   .10f,  "share", "deep ground costs more height") \
 X(thrustBend,   .16f,  "share", "taking off out of a turn costs more height") \
@@ -66,7 +66,7 @@ X(readHigh,     .80f,  "share", "horses with scope make up more of a wrong dista
 X(habit,        2.30f, "m/s",   "every fence is jumped higher, up from a metre") \
 X(habitRise,    .85f,  "1/s",   "and higher ones much higher") \
 X(rockBack,     .085f, "share", "he gives up more speed for height") \
-X(save,         .28f,  "m/s",   "a careful horse saves you from bigger mistakes") \
+X(save,         .22f,  "m/s",   "a careful horse saves you from bigger mistakes") \
 X(readSpare,    1.f,   "share", "a fence far below his limit forgives a bad distance more") \
 /* Legs */ \
 X(foldFore,     .57f,  "m",     "the forefeet come up higher over every fence") \
@@ -132,7 +132,7 @@ X(tireCanter,   .0011f,"1/s",   "every second of canter tires him") \
 X(tireGallop,   .54f,  "share", "a whole country course at a gallop takes more of his strength") \
 X(tireHill,     2.5f,  "",      "climbing tires him more") \
 X(emptySlow,    .28f,  "share", "an empty horse is slower") \
-X(tireFill,     .006f, "1/s",   "holding him together tires him") \
+X(tireFill,     .010f, "1/s",   "holding him together tires him") \
 X(tireJump,     .0085f,"",      "every fence tires him") \
 X(staminaTrait, .55f,  "share", "stamina matters more")
 struct Tuning{
