@@ -140,6 +140,8 @@ export function maneStrands(parent:T.Object3D,horse:T.SkinnedMesh,style:ManeStyl
  ribbons.name='Mane locks';hairs.name='Mane strands';ribbons.customDepthMaterial=strandDepth({...strand,ribbon:true})
  for(const m of [ribbons,hairs]){m.frustumCulled=false;m.receiveShadow=true;parent.add(m)}
  ribbons.castShadow=true
+ // The picture goes with the horse.
+ hairs.material.addEventListener('dispose',()=>curves.dispose())
  // The rain that hair is drawn with is known to its shader (web/light/soak.ts).
  let program:{uniforms:Record<string,{value:unknown}>}|undefined
  const first=hairs.material.onBeforeCompile;hairs.material.onBeforeCompile=function(shader,renderer){first.call(this,shader,renderer);program=shader}

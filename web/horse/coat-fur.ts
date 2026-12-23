@@ -15,7 +15,10 @@ const ramp=(x:number,a:number,b:number)=>{const u=clip((x-a)/(b-a));return u*u*(
 // Length in millimetres and how thickly the tufts stand, at a place of the body at rest.
 function lay(x:number,y:number,z:number,ny:number,nx:number,feather:number):[number,number]{
  const a=Math.abs(z)
- if(y<.085)return [0,0]
+ // The last hairs over the hoof stand thick and fall over the edge of the horn.
+ const horn=.070+.30*(x-(x>0?.699:-.710))
+ if(y<horn-.001||y<.045)return [0,0]
+ if(y<horn+.016)return [13,3.2]
  if(x>1.10&&y>1.25){
   // The face is as short as velvet. The jaw is trimmed, but never quite.
   if(y>2.03)return [6,2.2]                                             // the ears

@@ -64,7 +64,7 @@ function build(line:[number,number,number][],bones:{jaw:number,skull:number}){
  const put=(x:number,y:number,z:number,c:readonly number[],shade:number,jaw:number)=>{
   pos.push(x,y,z);col.push(c[0]*shade,c[1]*shade,c[2]*shade);si.push(bones.jaw,bones.skull,0,0);sw.push(jaw,1-jaw,0,0);return pos.length/3-1
  }
- const gum=[.175,.074,.066],palate=[.205,.112,.096],enamel=[.36,.295,.185],tongue=[.235,.098,.090],lip=[.030,.022,.021]
+ const gum=[.165,.066,.050],palate=[.190,.100,.080],enamel=[.37,.30,.185],tongue=[.225,.088,.072],lip=[.030,.022,.021]
  const own=(x:number,low:boolean)=>{const h=.5+.5*Math.max(ramp(x,CORNER,FREE),ramp(x,1.302,1.275));return low?h:1-h}
  const back=1.225,front=end[0]-.0035
  // Palate and floor, a sheet each, from lip to lip and shut at the back.
@@ -72,20 +72,20 @@ function build(line:[number,number,number][],bones:{jaw:number,skull:number}){
   const nx=26,nz=14,at=pos.length/3
   for(let i=0;i<=nx;i++)for(let k=0;k<=nz;k++){
    const x=back+(front-back)*i/nx,s=2*k/nz-1,[y,z]=on(x),shut=ramp(x,back,back+.05),edge=1-Math.abs(s)**3
-   const half=x<CORNER?Math.min(z,.052+.017*ramp(x,1.285,CORNER)):z,h=(low?-(.0075+.0125*ramp(x,1.345,1.300)):.024)*edge*shut*ramp(front-x,-.004,.022)
+   const half=x<CORNER?Math.min(z,.052+.017*ramp(x,1.285,CORNER)):z,h=(low?-(.0095+.0105*ramp(x,1.345,1.300)):.024)*edge*shut*ramp(front-x,-.004,.022)
    // Dark at the back: little light finds its way in between the cheeks.
-   const shade=(.10+.90*ramp(x,1.27,1.375))*(.35+.65*(1-edge*.8)),rim=ramp(Math.abs(s),.80,.93),flesh=low||Math.abs(s)>.72?gum:palate,c=flesh.map((v,q)=>v+(lip[q]-v)*rim)
+   const shade=(.10+.90*ramp(x,1.27,1.375))*(.35+.65*(1-edge*.8)),rim=Math.max(ramp(Math.abs(s),.80,.93),ramp(x,front-.013,front-.005)),flesh=low||Math.abs(s)>.72?gum:palate,c=flesh.map((v,q)=>v+(lip[q]-v)*rim)
    put(x+n.x*h,y+n.y*h,half*s*.955,c,shade*(low?.8:1)*(low?1:1-.16*Math.max(0,Math.sin(x*900))*edge),own(x,low))
   }
   for(let i=0;i<nx;i++)for(let k=0;k<nz;k++){const a=at+i*(nz+1)+k,b=a+nz+1;if(low)idx.push(a,b,a+1,b,b+1,a+1);else idx.push(a,a+1,b,b,a+1,b+1)}
  }
  // Six front teeth above and six below, in a bow, each a rounded block that leans ahead.
  for(const low of [false,true])for(let i=0;i<6;i++){
-  const a=(i-2.5)*.34,cx=front-.036+.0235*Math.cos(a),cz=.0235*Math.sin(a)*1.05,[y]=on(cx),sign=low?-1:1
+  const a=(i-2.5)*.34,cx=front-.037+.0258*Math.cos(a),cz=.0258*Math.sin(a)*1.05,[y]=on(cx),sign=low?-1:1
   const along=new T.Vector3(t.x*Math.cos(a),t.y*Math.cos(a),Math.sin(a)),across=new T.Vector3(-t.x*Math.sin(a),-t.y*Math.sin(a),Math.cos(a)),at=pos.length/3,rings=5,sides=8
   for(let r=0;r<=rings;r++){
    // From below the gum to the biting edge, where the rows meet.
-   const f=r/rings,h=sign*(.0165-.0160*f)+(low?-.0010:.0008),ahead=.0018*f,wide=(.0038+.0004*f)*(r===rings?.80:1),deep=(.0034-.0008*f)*(r===rings?.7:1)
+   const f=r/rings,h=sign*(.0180-.0180*f)+(low?.0010:.0018),ahead=.0018*f,wide=(.0043+.0005*f)*(r===rings?.80:1),deep=(.0040-.0008*f)*(r===rings?.7:1)
    for(let k=0;k<sides;k++){
     const q=k/sides*2*Math.PI,cu=Math.cos(q),su=Math.sin(q),pw=(v:number)=>Math.sign(v)*Math.abs(v)**.62,u=pw(cu)*wide,v=pw(su)*deep+ahead
     const root=1-ramp(f,.12,.30),shade=(low?.80:.92)*(su<-.3?.45:1)*(.82+.18*Math.sin(i*2.3+q*2))
@@ -117,7 +117,7 @@ export function mouth(horse:T.SkinnedMesh){
  if(jaw<0||skull<0||!g.index||!g.attributes.skinWeight)return
  const cut=part(g,jaw,skull);if(!cut)return
  inside??=build(cut.line,{jaw,skull})
- const m=new T.SkinnedMesh(inside,new T.MeshStandardMaterial({vertexColors:true,roughness:.30,side:T.DoubleSide,envMapIntensity:.35}))
+ const m=new T.SkinnedMesh(inside,new T.MeshStandardMaterial({vertexColors:true,roughness:.30,side:T.DoubleSide,envMapIntensity:.22}))
  m.name='Mouth';m.bind(horse.skeleton,new T.Matrix4());m.frustumCulled=false;m.receiveShadow=true
  return m
 }
