@@ -18,7 +18,7 @@ function along(s:number){
  const a=raw(s-20),b=raw(s+20),dx=b[0]-a[0],dz=b[1]-a[1],l=hypot(dx,dz)||1
  return {x,z,u:-dz/l,v:dx/l}
 }
-const wallFoot=(s:number)=>43+5*noise(s*.013,3)+(s>560?-min(16,(s-560)*.16):0)
+const wallFoot=(s:number)=>45.5+3*noise(s*.05,3)+5.5*Math.min(1,max(0,(noise(s*.011,5)-.42)*5))+(s>560?-min(16,(s-560)*.16):0)
 // How far the face stands out from the edge at a height.
 function face(s:number,y:number){
  const w=wallFoot(s);if(y>=w)return 12+(top-y)*.09
@@ -44,9 +44,9 @@ export function theRock(root:T.Object3D,sheet:[T.DataArrayTexture,T.DataArrayTex
    float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+1.),f.x),f.y);}
    vec3 three(highp sampler2DArray t,float s,float k,vec3 w){return texture(t,vec3(at3.zy/s,k)).rgb*w.x+texture(t,vec3(at3.xz/s,k)).rgb*w.y+texture(t,vec3(at3.xy/s,k)).rgb*w.z;}\n`+s.fragmentShader
    .replace('#include <map_fragment>',`{vec3 w=pow(abs(n3),vec3(4.));w/=w.x+w.y+w.z;float run=at3.x+at3.z*.4;
-     if(made_>.5){vec3 t=three(walls,made_>1.5?5.:4.2,made_>1.5?9.:3.,w),m=three(wallsN,made_>1.5?5.:4.2,made_>1.5?9.:3.,w);
-      float wet=ns(vec2(run*.35,at3.y*.05)),drip=smoothstep(.5,.85,wet)*(1.-w.y);
-      diffuseColor.rgb=mix(vec3(.50,.43,.33),vec3(.60,.55,.46),ns(vec2(run*.07,at3.y*.2)))*(.35+1.5*dot(t,vec3(.33)))*(1.-.38*drip);bump_=vec3(m.x*2.-1.,m.y*2.-1.,0.);dark_=m.z*(.72+.28*smoothstep(40.,50.,at3.y));
+     if(made_>.5){vec3 t=mix(three(walls,made_>1.5?5.:4.2,made_>1.5?9.:3.,w),three(walls,made_>1.5?17.:15.7,made_>1.5?9.:3.,w),.45),m=three(wallsN,made_>1.5?5.:4.2,made_>1.5?9.:3.,w);
+      float wet=ns(vec2(run*.35,at3.y*.05)),drip=smoothstep(.42,.8,wet)*(1.-w.y),age=ns(vec2(run*.045,at3.y*.09))*.6+ns(vec2(run*.19,at3.y*.31))*.4;
+      diffuseColor.rgb=mix(vec3(.50,.43,.33),vec3(.60,.55,.46),ns(vec2(run*.07,at3.y*.2)))*(.35+1.5*dot(t,vec3(.33)))*(1.-.42*drip)*(.68+.62*age);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.10,.12,.055),smoothstep(.62,.8,age)*smoothstep(52.,44.,at3.y)*.6);bump_=vec3(m.x*2.-1.,m.y*2.-1.,0.);dark_=m.z*(.72+.28*smoothstep(40.,50.,at3.y));
      }else{vec3 t=three(walls,6.3,15.,w),t2=three(walls,27.,15.,w),m=three(wallsN,6.3,15.,w);
       float l=dot(t,vec3(.33)),l2=dot(t2,vec3(.33)),bed=ns(vec2(at3.y*.34+1.8*ns(at3.xz*.04),run*.012)),fine=ns(vec2(at3.y*1.6+.3*run,run*.2)),stain=ns(vec2(run*.16,at3.y*.035)),moss=ns(at3.xy*.09+3.)*.6+ns(vec2(run,at3.y)*.33)*.4;
       vec3 rock=mix(vec3(.27,.255,.225),vec3(.52,.485,.415),bed*.6+fine*.4);rock=mix(rock,vec3(.44,.31,.19),smoothstep(.55,.8,ns(vec2(run*.05+9.,at3.y*.07)))*.5);rock=mix(rock,vec3(.085,.085,.08),smoothstep(.58,.84,stain)*.6*(1.-w.y));

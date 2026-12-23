@@ -34,12 +34,12 @@ const rigs:Record<number,Rig>={
  8:{sun:0,tint:noon,sky:.1,exposure:1.41,haze:.0019,disc:false},
  9:{sun:4.5,tint:[1.16,1,.72],sky:.98,exposure:1.41,haze:.0025,disc:true},
  10:{sun:5,tint:[1.08,1,.84],sky:1.1,exposure:1.19,haze:.0023,disc:true},
- 11:{sun:0,tint:noon,sky:.018,exposure:1.41,haze:.0042,disc:false},
+ 11:{sun:0,tint:noon,sky:.052,exposure:1.41,haze:.0042,disc:false},
  12:{sun:5.5,tint:[1.05,1,.92],sky:1.12,exposure:1.66,haze:.0019,disc:true}
 }
 for(const [id,s] of Object.entries(newer))rigs[+id]=s.rig
 // Three golden skies: clear with a band of smoke, broken cloud, and high wisps.
-export const dusk=(site:number)=>27+(site+2)%3
+export const dusk=(site:number)=>site===4?28:27+(site+2)%3
 export function plateFor(c:Course){
  const site=c.circuit?.site??0
  if(c.land)return biomes[c.land].plate

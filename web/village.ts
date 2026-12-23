@@ -9,7 +9,7 @@ import {sow,potted} from './flora'
 import {ponies} from './ponies'
 import type {Place} from './estate'
 
-export type Fair={cloth?:number,trim:number,second?:number,timber?:number,halls?:number,shops?:number,lorries?:number,boxes?:number,cars?:number,warm?:number[],sand?:number,palms?:boolean,hedges?:boolean,cameras?:[number,number,number][],open?:boolean[],clear?:number[],axis?:boolean,rows?:Row[]}
+export type Fair={cloth?:number,trim:number,second?:number,timber?:number,halls?:number,shops?:number,lorries?:number,boxes?:number,cars?:number,warm?:number[],sand?:number,palms?:boolean,hedges?:boolean,cameras?:[number,number,number][],open?:boolean[],clear?:number[],axis?:boolean,rows?:Row[],under?:number}
 // Trees set out along the ring: kind, height, spacing and distance from the rail.
 export type Row={kind:'pine'|'olive'|'cypress'|'palm',h:number,gap:number,off:number,sides:number[]}
 type Ground={height:(x:number,z:number)=>number,wet:(x:number,z:number)=>number,paved:(x:number,z:number)=>number,inside:(q:number[],x:number,z:number)=>boolean}
