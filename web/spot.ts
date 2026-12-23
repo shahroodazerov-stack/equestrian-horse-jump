@@ -10,7 +10,7 @@ export function spot(sc:T.Scene){
  const paint=canvasTexture(256,256,c=>{
   // The line lies along the bottom of the picture, nearest the fence.
   const fade=c.createLinearGradient(0,0,0,256)
-  fade.addColorStop(0,'#fff0');fade.addColorStop(.12,'#ffffff38');fade.addColorStop(.86,'#ffffff80');fade.addColorStop(.861,'#fff0')
+  fade.addColorStop(0,'#fff0');fade.addColorStop(.2,'#ffffff12');fade.addColorStop(.86,'#ffffff52');fade.addColorStop(.861,'#fff0')
   c.fillStyle=fade;c.fillRect(20,0,216,256)
   c.fillStyle='#fff';c.fillRect(8,232,240,17)
   c.fillRect(8,150,11,99);c.fillRect(237,150,11,99)
@@ -26,7 +26,7 @@ export function spot(sc:T.Scene){
  let show=0,shown=-1,near=0
  return (c?:Course,s?:Float32Array,a?:Approach,dt=0)=>{
   const want=c&&s&&a&&a.last&&a.strides<5.5?a.ready?1:.5*clip((5.5-a.strides)/1.2):0
-  show=want>show?Math.min(want,show+dt*5):Math.max(want,show-dt*7)
+  show=want>show?Math.min(want,show+dt*5):Math.max(want,show-dt*11)
   const m=mesh.material
   mesh.visible=show>.01;m.opacity=show
   if(!c||!s||!a||!a.last)return

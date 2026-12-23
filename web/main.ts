@@ -953,7 +953,8 @@ function results(){
  const gold=challenge(course)&&res.status===1?goldTime(course,horse):0
  const reward=gold&&!res.score?res.time<=gold?'Gold':(res.time-gold).toFixed(2)+' s from gold':''
  const headline=res.status!==1?endings[res.status]:d?res.score.toFixed(2)+'%':res.score?+res.score.toFixed(2)+(res.score===1?' fault':' faults'):'Clear'
- const facts=(out?.place?stat('Place',ordinal(out.place)):'')+stat('Time',time(res.time))+(out?.won?stat('Prize money',money(out.won)):'')+(jumps.length?stat('Style',String(styleScore(jumps.map(q=>q.grade)))):'')+musical+(course.id==='event'?stat('Eventing penalties',String(convert(res.score))):'')+(!d&&res.status===1&&res.score&&sheet.timeFaults?stat('Time faults',String(sheet.timeFaults)):'')
+ const final=q?.reason==='Championship complete'?finalRank(q):out?.place??0
+ const facts=(final&&final<Infinity?stat('Place',ordinal(final)):'')+stat('Time',time(res.time))+(out?.won?stat('Prize money',money(out.won)):'')+(jumps.length?stat('Style',String(styleScore(jumps.map(q=>q.grade)))):'')+musical+(course.id==='event'?stat('Eventing penalties',String(convert(res.score))):'')+(!d&&res.status===1&&res.score&&sheet.timeFaults?stat('Time faults',String(sheet.timeFaults)):'')
  const clear=res.status===1&&!res.score,after=lesson>=0&&clear?lesson+1:lesson
  const go=lesson>=0?after===course4.length?primary('circuit','Enter a Grand Prix')+btn('train','Training'):after>lesson?primary('lesson'+after,'Next: '+course4[after].name)+btn('start','Ride again'):primary('start','Try again')+btn('train','Training'):
  (out?.waiting?primary('jumpOff','Ride the jump-off'):q?.reason==='Championship complete'?primary('salute','Closing salute'):q&&!q.ended?primary('resume','Next round'):!q?primary('start','Ride again'):primary('comp','Championships'))+(course.circuit?btn('circuit','Choose a class'):'')+(rehearsal&&course.mode===2?btn('practicebrief','Practice options'):'')
