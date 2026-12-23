@@ -1,3 +1,4 @@
+import {tr} from '../../../content/text'
 import {film} from '../../clip'
 import {camAt,cuts} from '../../director'
 import {cycleCamera} from '../../grandstand'
@@ -70,13 +71,13 @@ export function takePhoto(){
 export async function saveClip(){
  const b=ui.querySelector<HTMLElement>('[data-act=clip]')
  if(app.filming){
-  const f=app.filming;app.filming=undefined;b?.classList.remove('live');if(b)b.textContent='Save clip'
+  const f=app.filming;app.filming=undefined;b?.classList.remove('live');if(b)b.textContent=tr`Save clip`
   const {blob,ending}=await f.stop()
-  if(blob.size)toast('Saved '+await saveFile('The Last Stride '+stamp()+'.'+ending,blob))
+  if(blob.size)toast(tr`Saved ${await saveFile(`The Last Stride ${stamp()}.${ending}`,blob)}`)
   return
  }
- try{app.filming=film(canvas,app.audio.tap())}catch{toast('This browser cannot save video.');return}
- b?.classList.add('live');if(b)b.textContent='Stop and save'
+ try{app.filming=film(canvas,app.audio.tap())}catch{toast(tr`This browser cannot save video.`);return}
+ b?.classList.add('live');if(b)b.textContent=tr`Stop and save`
  if(!app.play)action('play')
 }
 export function actionStop(){app.audio.clear();app.play=false;app.lastView=0;ui.querySelector<HTMLElement>('[data-act="play"]')!.innerHTML=icon('ride');app.carry=0}

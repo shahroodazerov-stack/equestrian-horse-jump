@@ -1,3 +1,4 @@
+import {tr} from '../../content/text'
 import {Input} from '../controls'
 import {button} from '../glyph'
 import {relabel,ui} from '../ui'
@@ -12,6 +13,6 @@ input.changed=()=>relabelPage()
 export function relabelPage(){
  const pad=input.device==='pad'
  document.body.classList.toggle('pad',pad)
- relabel(pad?button(input.pad,1):'<kbd>Esc</kbd>',pad?'<span>'+button(input.pad,0)+'Select</span>'+(ui.querySelector('.tabs[data-main],.zones')?'<span>'+button(input.pad,4)+button(input.pad,5)+'Section</span>':''):'')
+ relabel(pad?button(input.pad,1):`<kbd>${tr`Esc`}</kbd>`,pad?`<span>${tr`${button(input.pad,0)}Select`}</span>${(ui.querySelector('.tabs[data-main],.zones')?`<span>${tr`${button(input.pad,4)}${button(input.pad,5)}Section`}</span>`:'')}`:'')
  app.shown=''
 }

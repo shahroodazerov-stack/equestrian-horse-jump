@@ -1,3 +1,4 @@
+import {tr} from '../../../content/text'
 import {coursesAt,stops} from '../../../content/circuit'
 import {Course,intro,schooling} from '../../../content/courses'
 import {lessons as course4} from '../../../content/lessons'
@@ -16,7 +17,7 @@ import {pick} from './brief'
 import {career} from './career'
 export function goHome(){
  page('home');app.round=undefined;app.rehearsal=false;app.lessonAt=-1;app.cam=0;app.hud=true;app.grandPrix=undefined
- quality(true);app.view.prepare(schooling,0,false,app.cfg.quality!==1&&!app.view.software,app.view.software);app.view.land.board('0:00.00','0','ATHENS','MARKOPOULO');app.menuDirty=true
+ quality(true);app.view.prepare(schooling,0,false,app.cfg.quality!==1&&!app.view.software,app.view.software);app.view.land.board('0:00.00','0',tr`ATHENS`,'MARKOPOULO');app.menuDirty=true
  front()
 }
 // The next step of the riding lesson, until all four are ridden clear.
@@ -25,7 +26,7 @@ export const nextLesson=()=>course4.findIndex(c=>!passed(c))
 export const quickCourse=()=>app.disk.rides[0]?.c??intro
 export function front(){
  const n=nextLesson(),last=app.disk.rides[0]
- home(resumable(),app.cfg.mute,!app.storeOK,{career:career.note(),first:n<0||app.disk.rides.some(r=>r.c.circuit)?'':n?'Riding lesson':'Learn to ride',quick:last&&last.c!==intro?(last.c.circuit?stops[last.c.circuit.site].city+', ':'')+titleOf(last.c):'',quit:!!window.desktop})
+ home(resumable(),app.cfg.mute,!app.storeOK,{career:career.note(),first:n<0||app.disk.rides.some(r=>r.c.circuit)?'':n?tr`Riding lesson`:tr`Learn to ride`,quick:last&&last.c!==intro?(last.c.circuit?stops[last.c.circuit.site].city+', ':'')+titleOf(last.c):'',quit:!!window.desktop})
  relabelPage()
 }
 export function startLesson(n:number){
