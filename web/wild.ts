@@ -11,7 +11,7 @@ import {groundMaterial,groundTiles,loadWildGround,noiseShader} from './wild-grou
 import {wildWater} from './wild-water'
 import {forest,loadTrees,plantRegion} from './forest'
 import {undergrowth,loadWilds} from './flora'
-import {wildMeadow} from './lawn'
+import {standing} from './nature/grass-tufts'
 import type {Plant,Species} from './groves'
 import {rigFor,loadPlate,plate as skyPlate} from './photo-sky'
 import {peaks} from './wild-peaks'
@@ -28,6 +28,7 @@ import {kickUp} from './kick-up'
 import {dressFences} from './fence-dress'
 import {sunbeams} from './sunbeams'
 import {stones} from './nature/stones'
+import {haze} from './nature/haze'
 import type {Impression} from './footing'
 import {settle,onRow,type Field} from './wild-homes'
 
@@ -46,11 +47,41 @@ export function loadLandscape(id:string){
 }
 
 type Spot={x:number,v:number,r:number}
-function woods(r:Relief,keep:readonly Spot[],gardens:readonly {kind:Species,x:number,v:number,h:number}[],low:boolean){
+// Which tree a wood sends to a place. `edge` is 0 in the open and 1 deep in the wood, `slope` the fall of the
+// land, `crest` how far the place stands above the land around it in metres, `d` the way to the ride, `q` chance.
+type Site={x:number,v:number,edge:number,slope:number,crest:number,d:number,q:()=>number}
+const deal=(q:number,...list:readonly (readonly [string,number,number])[]):readonly [string,number]=>{let k=q*list.reduce((m,l)=>m+l[1],0);for(const [n,w,h] of list)if((k-=w)<=0)return [n,h];return [list[0][0],list[0][2]]}
+// Names and the height of a full-grown tree. The same places always get the same tree.
+export const planters:Record<string,(s:Site)=>readonly [string,number]>={
+ // An English park: beech in stands, birch where light reaches the ground, pines in dark groups on the crests,
+ // old oaks alone in the open, some of them still green, some already half bare.
+ autumn:({x,v,edge,slope,crest,d,q})=>{
+  const beech=noise(x*.0125+5,v*.0125+17)*.7+noise(x*.041+3,v*.041)*.3,pines=noise(x*.019+61,v*.019+9)*.65+noise(x*.06,v*.06+33)*.35+.05*clip(crest)+.03*smooth(60,170,d)
+  if(pines>.635)return deal(q(),['pine1',.62,22],['pine2',.38,17])
+  if(edge<.42&&d>24)return deal(q(),['oak0',.34,16.5],['oak1',.20,17.5],['oak1+',.20,17],['oak3',.16,15.5],['beech0',.10,17])
+  if(slope>.13&&q()<.55||edge<.62&&q()<.42)return deal(q(),['birch1',.6,14.5],['birch2',.4,11.5])
+  // The front row is what a rider sees. There the kinds mix, so that gold stands before green and red before gold.
+  if(d<44&&q()<.46)return deal(q(),['oak1+',.32,16.5],['birch1',.24,14.5],['maple1!',.17,14.5],['pine1',.13,20.5],['oak3',.14,15.5])
+  if(beech>.53)return deal(q(),['beech0',.42,18.5],['beech1',.42,20.5],['birch1',.05,14.5],['maple1!',.05,15],['oak1+',.06,17.5])
+  return deal(q(),['oak0',.25,16],['oak1',.18,17.5],['oak1+',.15,17],['oak3',.10,15.5],['maple0',.17,15],['maple1!',.07,15.5],['birch1',.08,14])
+ },
+ // Holkham: Corsican pines planted behind the dunes to hold the sand, a dark wall towards the land, birch at its foot.
+ shore:({edge,d,q})=>edge<.35?deal(q(),['pine2',.62,10.5],['birch2',.22,8],['pine1',.16,14]):deal(q(),['pine1',.66,19.5],['pine2',.30,14.5],['birch2',.04,d>200?11:9]),
+ // The last of the old pine wood of the Highlands, birch along the burns and in the hollows.
+ heather:({x,v,edge,slope,crest,q})=>noise(x*.016+7,v*.016+3)*.7+noise(x*.05,v*.05)*.3+.05*clip(crest)-.10*slope+.06*edge>.50?deal(q(),['pine1',.52,16.5],['pine2',.40,13.5],['birch2',.08,9]):deal(q(),['birch1',.44,11.5],['birch2',.42,9],['pine2',.14,12])
+}
+// One kind of tree for each stretch of an avenue.
+// The kinds that a row of trees is made of, and the one that has taken the place of a lost tree.
+const avenues:Record<string,readonly (readonly [string,number,string,number])[]>={autumn:[['beech0',17.5,'oak1+',16],['oak0',16.5,'maple1!',14.5],['maple0',15.5,'birch1',14],['oak1',17,'oak1+',16],['beech1',19,'maple1!',15],['oak1+',16.5,'maple0',15]]}
+export function woods(r:Relief,keep:readonly Spot[],gardens:readonly {kind:Species,x:number,v:number,h:number}[],low:boolean){
  const {b,c}=r,{f,r:river,l}=riverOf(c)!,q=rand(l.seed*977),plan:Plant[]=[],d0=b.dense,[m0,m1]=d0.mix
  const free=(x:number,v:number,w:number)=>keep.every(k=>Math.hypot(k.x-x,k.v-v)>k.r+w)
  const wet=(x:number,v:number,room:number)=>{if(l.strand)return v>l.strand-14;const [s,t]=f.local(x,v);return Math.abs(t-river.centre(s))<river.wide(s)+room}
- const add=(kind:Species,x:number,v:number,h:number,sink=.12)=>plan.push({kind,x,y:r.height(x,v)-sink-h*.004,z:-v,h,w:h*(kind==='cypress'?.2:kind==='scrub'?.62:kind==='palm'?.32:.40)*(.88+.3*q()),yaw:q()*6.283,tint:.75+.5*q()})
+ // Nobody plants a trunk into the last sixty metres before a fence.
+ const jumps=c.g.filter(g=>g.k>0),runIn=(x:number,v:number)=>r.near(x,v)<12.4&&jumps.some(g=>{const a=x-g.p[0],e=v-g.p[1];return a*a+e*e<64*64})
+ const planter=planters[c.land!] as typeof planters[string]|undefined,avenue=avenues[c.land!] as typeof avenues[string]|undefined
+ const crest=(x:number,v:number)=>r.height(x,v)-(r.height(x+45,v)+r.height(x-45,v)+r.height(x,v+45)+r.height(x,v-45))/4
+ const add=(kind:Species,x:number,v:number,h:number,sink=.12,name?:string)=>(kind==='scrub'||!runIn(x,v))&&plan.push({kind,...(name?{name}:{}),x,y:r.height(x,v)-sink-h*.004,z:-v,h,w:h*(kind==='cypress'?.2:kind==='scrub'?.62:kind==='palm'?.32:.40)*(.88+.3*q()),yaw:q()*6.283,tint:.75+.5*q()})
  const x1=r.box.x+r.box.z,z1=r.box.y+r.box.w
  for(const [gap,from,to] of [[d0.size>12?7.6:5.6,0,120],[11,120,270],[low?22:15,270,1e4]] as const){
   for(let z=r.box.y+4;z<z1-4;z+=gap)for(let x=r.box.x+4;x<x1-4;x+=gap){
@@ -61,6 +92,7 @@ function woods(r:Relief,keep:readonly Spot[],gardens:readonly {kind:Species,x:nu
    const p=smooth(1-share-.16,1-share+.16,patch);if(pick>p*(d>270?.94:.80)||!free(px,pv,4))continue
    const slope=Math.hypot(r.h[n+1]-r.h[n-1],r.h[n+r.nx]-r.h[n-r.nx])/(2*step);if(slope>.95)continue
    const kind:Species=turn<m0?'olive':turn<m0+m1?'pine':'cypress',edge=.72+.28*smooth(.2,.9,p)
+   if(planter){const [name,h]=planter({x:px,v:pv,edge:p,slope,crest:crest(px,pv),d,q});add(name.startsWith('pine')?'pine':'olive',px,pv,h*(.72+.44*q())*(edge*.5+.5),.12,name);continue}
    add(kind,px,pv,d0.size*(.68+.62*q())*edge*(d>270?1.12:1)*(kind==='cypress'&&c.land==='jungle'?.36:kind==='pine'&&c.land==='jungle'?.62:1))
   }
  }
@@ -78,14 +110,15 @@ function woods(r:Relief,keep:readonly Spot[],gardens:readonly {kind:Species,x:nu
    run+=Math.hypot(R[i][0]-R[i-1][0],R[i][1]-R[i-1][1]);if(run<gap)continue
    run=0;k++;if(noise(i*.0021*3+l.seed,4.2)<1-share-.08)continue
    const dx=R[i+2][0]-R[i-1][0],dv=R[i+2][1]-R[i-1][1],n=Math.hypot(dx,dv)
+   const line=avenue?.[Math.floor(noise(i*.0043+l.seed*.7,8.6)*17)%avenue.length]
    for(const side of [-1,1]){const o=side*(off+.8*q()),x=R[i][0]+dv/n*o,v=R[i][1]-dx/n*o;if(r.near(x,v)<off-1.2||wet(x,v,3)||!free(x,v,2)||c.g.some(g=>g.k&&Math.hypot(g.p[0]-x,g.p[1]-v)<9))continue
     for(let j=plan.length-1;j>=0;j--)if(Math.hypot(plan[j].x-x,plan[j].z+v)<(plan[j].kind==='scrub'?1.5:gap*.55))plan.splice(j,1)
-    add(kind,x,v,size*(.88+.26*q()))}
+    if(line){const n=q()<.30?2:0;add(kind,x,v,(line[n+1] as number)*(.88+.26*q()),.12,line[n] as string)}else add(kind,x,v,size*(.88+.26*q()))}
   }
   if(!l.strand&&(c.land==='blossom'||c.land==='autumn'))for(let s=-430;s<430;s+=10.5)for(const side of [-1,1]){
    if(q()<.3)continue
    const [x,v]=f.at(s+3*q(),river.centre(s)+side*(river.wide(s)+6.5+2*q()));if(r.near(x,v)<14||!free(x,v,3))continue
-   add(kind,x,v,size*(.8+.3*q()))
+   if(planter){const [name,h]=deal(q(),['birch1',.45,14],['oak1+',.2,15],['birch2',.2,11.5],['maple1!',.15,14]);add(kind,x,v,h*(.8+.3*q()),.12,name)}else add(kind,x,v,size*(.8+.3*q()))
   }
  }
  // Trees along the crest of a waterfall, growth on its ledges and at its foot.
@@ -102,35 +135,53 @@ function woods(r:Relief,keep:readonly Spot[],gardens:readonly {kind:Species,x:nu
  return plan
 }
 
+// Why a plant stands where it stands: how likely it is at a place, from 0 to 1.
+// `wood` is the cover of crowns, `d` metres to the ride, `wet` metres above the river, `slope` the fall of the land.
+const stand:Record<string,(x:number,v:number,wood:number,d:number,wet:number,slope:number)=>number>={
+ // Bracken takes whole banks at the edge of a wood and leaves the closed shade and the mown ride alone.
+ bracken:(x,v,wood,d,wet,slope)=>smooth(.55,.66,noise(x*.031+40,v*.031)*.7+noise(x*.11,v*.11+8)*.3+.16*Math.min(1,slope*4)+.10*smooth(.05,.3,wood)-.10*smooth(.5,.85,wood))*smooth(5.5,9,d)*smooth(.6,1.6,wet),
+ // Dock follows wheels and hooves, nettles the rich soil under the first trees and along walls.
+ dock:(x,v,wood,d)=>smooth(.66,.80,noise(x*.09+3,v*.09+51)*.55+noise(x*.33,v*.33)*.45)*smooth(3.2,4.6,d)*smooth(20,9,d)*(1-smooth(.3,.6,wood)),
+ nettle:(x,v,wood,d)=>smooth(.60,.72,noise(x*.07+77,v*.07)*.65+noise(x*.27,v*.27+5)*.35)*smooth(.08,.25,wood)*smooth(5,8,d),
+ thistle:(x,v,wood,d)=>smooth(.62,.78,noise(x*.055+13,v*.055+29)*.6+noise(x*.3+9,v*.3)*.4)*smooth(4.4,7,d)*(1-smooth(.1,.35,wood)),
+ // Ling lies over a moor in mats as wide as a room, with grass between them.
+ heather:(x,v,wood,d,wet)=>1.7*smooth(.49,.57,noise(x*.036+9,v*.036)*.62+noise(x*.13,v*.13+4)*.38)*smooth(4.2,7,d)*(1-smooth(.45,.8,wood))*smooth(.4,1.1,wet),
+ rush:(x,v,wood,d,wet)=>smooth(2.6,.7,wet)*smooth(-.05,.12,wet)*smooth(.36,.55,noise(x*.13+21,v*.13))*smooth(4,6,d)*(1-.7*smooth(.4,.8,wood))
+}
 // Plants around the rider in three levels of detail.
 function ground(sc:T.Scene,r:Relief,wood:(x:number,v:number)=>number,fields:readonly Field[],low:boolean){
  const {b,c}=r,kinds:string[]=[...new Set(b.herbs.map(h=>h[0])),...(fields.length?['lavender']:[])],rows=kinds.length-1,width=9,range=low?3:5,grid=2*range+1,amount=low?52:c.land==='shore'?78:116,capacity=grid*grid*amount
  const live=undergrowth(sc,kinds,capacity);if(!live)return
  const roots=new Float32Array(16*capacity),tints=new Float32Array(3*capacity),kind=new Uint8Array(capacity),cells=Array.from({length:grid*grid},()=>({x:Infinity,v:Infinity})),wrap=(n:number)=>(n%grid+grid)%grid
  const matrix=new T.Matrix4(),size=new T.Vector3(),lean=new T.Matrix4(),seen=new T.Vector3(Infinity,0,0);let hx=0,hv=0,oa=Infinity,ob=Infinity,stale=true
- const {r:river,f,l}=riverOf(c)!,reeds=kinds.indexOf('tall')
+ const {r:river,f,l}=riverOf(c)!,reeds=kinds.indexOf(kinds.includes('rush')?'rush':'tall'),moor=c.land==='heather',habit=(k:string)=>k==='heather'&&!moor?undefined:stand[k],planned=b.herbs.some(h=>habit(h[0])),
+  high=(x:number,v:number)=>r.height(x,v)-r.level[Math.min(r.h.length-1,Math.max(0,Math.round((-v-r.z0)/step)*r.nx+Math.round((x-r.x0)/step)))]
  function fill(a:number,e:number){
   const index=wrap(a)*grid+wrap(e),cell=cells[index];if(cell.x===a&&cell.v===e)return
   cell.x=a;cell.v=e
   const q=rand(Math.imul(a,12255671)^Math.imul(e,349125177)^l.seed*7717);let x=0,v=0,main=0
   for(let i=0;i<amount;i++){
    if(i%5===0){
-    // One kind leads in every drift, others mix in.
+    // One kind leads in every drift, others mix in. The straight way to a fence stays as open as the ride.
     x=(a+q())*width;v=(e+q())*width
-    const shade=wood(x,v),w=b.herbs.map(([,share,,at],k)=>share*Math.max(.04,1-1.5*Math.abs(at-shade))*(.12+2.2*smooth(.36,.74,noise(x*.075+k*31.7,v*.075+k*7.1))));let p=q()*w.reduce((m,n)=>m+n,0);main=0
-    while(main<w.length-1&&(p-=w[main])>0)main++
+    const shade=wood(x,v),near_=planned?c.g.reduce((m,g)=>g.k?Math.min(m,Math.hypot(x-g.p[0],v-g.p[1])):m,99):99,lane=planned?c.g.reduce((m,g)=>{if(!g.k)return m;const a=x-g.p[0],e=v-g.p[1],k=-(a*g.d[0]+e*g.d[1]);return k>0&&k<58?Math.min(m,Math.abs(a*g.d[1]-e*g.d[0])+3*smooth(42,58,k)):m},99):99,off=planned?Math.min(r.near(x,v),lane)*smooth(9,17,near_):0,wet=planned?high(x,v):0,fall=planned?Math.hypot(r.height(x+2,v)-r.height(x-2,v),r.height(x,v+2)-r.height(x,v-2))/4:0
+    const w=b.herbs.map(([kind,share,,at],k)=>habit(kind)?share*1.25*habit(kind)!(x,v,shade,off,l.strand?9:wet,fall):share*Math.max(.04,1-1.5*Math.abs(at-shade))*(.12+2.2*smooth(.36,.74,noise(x*.075+k*31.7,v*.075+k*7.1))));let p=q()*Math.max(w.reduce((m,n)=>m+n,0),planned?.22:0);main=0
+    while(main<w.length&&(p-=w[main])>0)main++
+    if(main===w.length)main=planned?-1:main-1
    }
-   const t=index*amount+i;let u=x+3*(q()-.5),o=v+3*(q()-.5);const row=fields.length?onRow(fields,u,o):undefined;if(row)[u,o]=row
-   const y=r.height(u,o),d=r.near(u,o);let k=q()<.82?main:Math.floor(q()*b.herbs.length)
-   const wild=.6+.4*noise(u*.11+3,o*.11),open=c.land==='shore'?smooth(4.5,9,d):smooth(2.15,3.6,d+.7*(noise(u*.9,o*.9)-.5));let s=b.herbs[k][2]*(.62+.66*q())*wild*Math.min(1,.35+open*.75)*Number(open>.08)
-   if(!l.strand){const [m,n]=f.local(u,o),far=Math.abs(n-river.centre(m))-river.wide(m);if(y<r.level[Math.round((-o-r.z0)/step)*r.nx+Math.round((u-r.x0)/step)]+.05)s=0;else if(far<3.2&&reeds>=0&&q()<.6&&d>7){k=reeds;s=1.35+.5*q()}}
+   const t=index*amount+i;const loose=main<0||['bracken','thistle'].includes(b.herbs[main]?.[0])||!planned?3:1.5;let u=x+loose*(q()+q()-1),o=v+loose*(q()+q()-1);const row=fields.length?onRow(fields,u,o):undefined;if(row)[u,o]=row
+   const y=r.height(u,o),d=r.near(u,o);let k=q()<.82||planned?main:Math.floor(q()*b.herbs.length);const none=k<0;if(none)k=0
+   const wild=.6+.4*noise(u*.11+3,o*.11),open=none?0:c.land==='shore'?smooth(4.5,9,d):smooth(2.15,3.6,d+.7*(noise(u*.9,o*.9)-.5));let s=b.herbs[k][2]*(.62+.66*q())*wild*Math.min(1,.35+open*.75)*Number(open>.08)
+   if(!l.strand){const [m,n]=f.local(u,o),far=Math.abs(n-river.centre(m))-river.wide(m);if(y<r.level[Math.round((-o-r.z0)/step)*r.nx+Math.round((u-r.x0)/step)]+.05)s=0;else if(far<3.2&&reeds>=0&&q()<.6&&d>7){k=reeds;s=kinds[reeds]==='rush'?.9+.5*q():1.35+.5*q()}}
    else{const sea=o-l.strand;if(sea>-15||y<.35)s=0;if(noise(u*.05,o*.05+5)<.46)s*=Number(q()<.1)}
-   for(const g of c.g)if(g.k&&Math.abs(u-g.p[0])<4&&Math.abs(o-g.p[1])<4)s=0
+   if(r.kept(u,o)>.2)s=0
    if(row)s=open>.5?.82+.35*q():0
    const sx=(r.height(u+.4,o)-y)/.4,sz=(r.height(u,o-.4)-y)/.4,flat=b.herbs[k][0]==='leaves'||b.herbs[k][0]==='petals'
    matrix.makeRotationY(q()*6.283).scale(size.set(1,flat?1:.82+.42*q(),1).multiplyScalar(Math.max(.01,s)))
    lean.set(1,0,0,0,sx,1,sz,0,0,0,1,0,0,0,0,1);matrix.premultiply(lean).setPosition(u,y-(s<.05?.4:.006),-o);matrix.toArray(roots,16*t)
-   kind[t]=row?rows:s>1.3&&k===reeds&&!l.strand?k:kinds.indexOf(b.herbs[k][0]);const z=.80+.36*q(),w1=.94+.12*q();tints.set([z*w1,z,z/w1],3*t)
+   kind[t]=row?rows:kinds.indexOf(b.herbs[k][0]);const z=.80+.36*q(),w1=.94+.12*q();tints.set([z*w1,z,z/w1],3*t)
+   // Ling late in its season: mauve, and brown where it has gone over.
+   if(moor&&b.herbs[k][0]==='heather'&&!row){const over=smooth(.42,.70,noise(u*.16+31,o*.16)*.7+.3*q());tints.set([z*(.56-.04*over),z*(.74+.12*over),z*(.70-.32*over)],3*t)}
   }
  }
  return {update(s:Float32Array){
@@ -143,7 +194,7 @@ function ground(sc:T.Scene,r:Relief,wood:(x:number,v:number)=>number,fields:read
    const lens=1/Math.max(.35,camera.projectionMatrix.elements[5]/2.36),near=(low?0:6/lens)**2,mid=(low?8:16/lens)**2,far=(range*width-1.5)**2,start=(range*width-13)**2,count=live.levels.map(()=>[0,0,0])
    for(let i=0;i<capacity;i++){
     const o=16*i,x=roots[o+12],y=roots[o+13],z=roots[o+14],r2=(x-hx)**2+(z+hv)**2;if(r2>=far||Math.abs(roots[o+5])<.04)continue
-    const d2=(x-at.x)**2+(y-at.y)**2+(z-at.z)**2,level=d2<near?0:d2<mid?1:2,g=clip((far-r2)/(far-start)),k=g*g*(3-2*g);if(k<.03)continue
+    const d2=(x-at.x)**2+(y-at.y)**2+(z-at.z)**2,level=d2<near?0:d2<mid?1:2,g=clip((far-r2)/(far-start)),thin=planned&&level===2&&d2>30*30?1:0,k=g*g*(3-2*g)*(thin?1.22:1);if(k<.03||thin&&i%5>2)continue
     const {m,season}=live.levels[kind[i]][level],n=count[kind[i]][level]++,data=m.instanceMatrix.array
     for(let j=0;j<12;j++)data[16*n+j]=roots[o+j]*k
     for(let j=12;j<16;j++)data[16*n+j]=roots[o+j]
@@ -159,37 +210,21 @@ function adrift(root:T.Object3D,b:Biome,sun:T.Vector3,key:T.Vector3,fill:number,
  const mode=['leaves','petals','pollen','mist','spray'].indexOf(b.drift),n=Math.round([240,620,420,380,240][mode]*(low?.4:1)),g=new T.InstancedBufferGeometry(),q=rand(515),a=new Float32Array(4*n)
  for(let i=0;i<4*n;i++)a[i]=q()
  g.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,1,-1,0,-1,1,0,1,1,0],3));g.setIndex([0,1,2,1,3,2]);g.setAttribute('seed',new T.InstancedBufferAttribute(a,4));g.instanceCount=n
- const ink=[[V(.44,.055,.022),V(.52,.27,.03)],[V(.86,.62,.68),V(.90,.78,.80)],[V(.9,.82,.55),V(.95,.92,.8)],[V(.8,.85,.85),V(.7,.8,.6)],[V(.85,.88,.9),V(.85,.88,.9)]][mode]
+ const ink=[[V(.36,.135,.030),V(.50,.33,.045)],[V(.86,.62,.68),V(.90,.78,.80)],[V(.9,.82,.55),V(.95,.92,.8)],[V(.8,.85,.85),V(.7,.8,.6)],[V(.85,.88,.9),V(.85,.88,.9)]][mode]
  const m=new T.ShaderMaterial({name:'Adrift',transparent:true,depthWrite:false,side:T.DoubleSide,uniforms:{clock,sun:{value:sun},key:{value:key},fill:{value:fill},one:{value:ink[0]},two:{value:ink[1]}},
   vertexShader:`attribute vec4 seed;uniform float clock;varying vec2 p_;varying float tone,face,near_;uniform vec3 sun;
    void main(){vec3 box=vec3(${mode<2?'34.,13.,34.':'26.,8.,26.'});float t=clock*(.7+.6*seed.w);
     vec3 at=seed.xyz*box+vec3(${mode<2?'.9':'.25'}*t+.7*sin(t*.9+seed.w*40.),${mode<2?'-.62':mode===3?'-.05':'.06'}*t+.25*sin(t*1.7+seed.x*30.),.45*t+.6*cos(t*.7+seed.y*37.));
     vec3 c=cameraPosition;at=mod(at-c+box*.5,box)-box*.5+c;vec4 v=viewMatrix*vec4(at,1.);
-    float s=${['.030','.014','.0065','.0055','.006'][mode]}*(.7+.6*seed.w);float a=t*${mode<2?'2.6':'.3'}+seed.x*6.28,e=t*${mode<2?'1.9':'.2'}+seed.y*6.28;vec2 o=position.xy*vec2(1.,${mode===0?'.8':mode===1?'.7':'1.'});
+    float s=${['.027','.014','.0065','.0055','.006'][mode]}*(.7+.6*seed.w);float a=t*${mode<2?'2.6':'.3'}+seed.x*6.28,e=t*${mode<2?'1.9':'.2'}+seed.y*6.28;vec2 o=position.xy*vec2(1.,${mode===0?'.8':mode===1?'.7':'1.'});
     ${mode<2?'vec3 u=vec3(cos(a),sin(a)*cos(e),sin(a)*sin(e)),w=vec3(-sin(a),cos(a)*cos(e),cos(a)*sin(e));v.xyz+=(u*o.x+w*o.y)*s;face=abs(dot(normalize(cross(u,w)),(viewMatrix*vec4(sun,0.)).xyz));':'v.xy+=o*s;face=pow(max(0.,dot(normalize(at-c),sun)),3.);'}
     p_=position.xy;tone=seed.z;near_=smoothstep(.5,1.6,-v.z)*smoothstep(${mode<2?'17.,11.':'13.,8.'},-v.z);gl_Position=projectionMatrix*v;}`,
   fragmentShader:`varying vec2 p_;varying float tone,face,near_;uniform vec3 key,one,two;uniform float fill;
-   void main(){float r=length(p_*vec2(1.,${mode===0?'1.+.4*abs(p_.x)':'1.'}));if(r>1.)discard;vec3 c=mix(one,two,tone)*.3183*(key*${mode<2?'(.25+.9*face)':'(.10+3.2*face)'}+fill);gl_FragColor=vec4(c,${mode<2?'smoothstep(1.,.8,r)':'smoothstep(1.,.1,r)*'+['0','0','.75','.5','.45'][mode]}*near_);
+   void main(){${mode===0?`// Lobes along both sides, a stalk, a dark vein down the middle.
+    float t_=p_.x*.5+.5,wide_=.52*pow(max(0.,sin(3.14*pow(t_,.8))),.7)*(1.+.24*sin(t_*25.+tone*9.)*step(.4,fract(tone*7.)))+.03,r=abs(p_.y)/wide_;if(r>1.)discard;`:'float r=length(p_);if(r>1.)discard;'}vec3 c=mix(one,two,tone)*${mode===0?'(.55+.6*fract(tone*13.))*(1.-.35*smoothstep(.12,.0,r))':'1.'}*.3183*(key*${mode<2?'(.25+.9*face)':'(.10+3.2*face)'}+fill);gl_FragColor=vec4(c,${mode<2?'smoothstep(1.,.8,r)':'smoothstep(1.,.1,r)*'+['0','0','.75','.5','.45'][mode]}*near_);
    #include <colorspace_fragment>
    }`})
  m.userData.emitter=true;const o=new T.Mesh(g,m);o.name='Adrift';o.frustumCulled=false;o.renderOrder=8;root.add(o)
-}
-// Low mist over the water and in the hollows.
-function mist(root:T.Object3D,r:Relief,sc:T.Scene,sun:T.Vector3,key:T.Vector3,clock:T.IUniform,low:boolean){
- const {b,c}=r,{f,r:river,l}=riverOf(c)!;if(b.mist<.05)return
- const q=rand(616),at:number[]=[],put=(x:number,v:number,w:number,h:number,y:number,k:number)=>at.push(x,y,-v,w,h,q(),k,0)
- const n=Math.round(b.mist*(low?46:110));for(let i=0;i<n;i++){const s=-420+840*q(),[x,v]=l.strand?[l.a[0]-100+900*q(),l.strand-60-90*q()]:f.at(s,river.centre(s)+(q()-.5)*(2*river.wide(s)+40));put(x,v,26+30*q(),4+5*q(),(l.strand?r.height(x,v):river.level(s))-.8,.16+.16*q())}
- if(c.land==='jungle')for(let i=0;i<70;i++){const k=c.route[Math.floor(q()*c.route.length)],a=q()*6.28,d=45+190*q(),x=k[0]+d*Math.cos(a),v=k[1]+d*Math.sin(a);put(x,v,60+50*q(),14+14*q(),r.height(x,v)+3,.12+.10*q())}
- const wall=wallOf(r);if(wall)for(let i=0;i<34;i++){const [x,v]=wall.at((q()-.5)*wall.W*2.1,2.5+5*q());put(x,v,5+7*q(),3+7*q()*q(),wall.low-.7,.55)}
- const g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([-.5,0,0,.5,0,0,-.5,1,0,.5,1,0],3));g.setIndex([0,1,2,1,3,2])
- const data=new T.InstancedInterleavedBuffer(new Float32Array(at),8);g.setAttribute('spot',new T.InterleavedBufferAttribute(data,4,0));g.setAttribute('kind',new T.InterleavedBufferAttribute(data,4,4));g.instanceCount=at.length/8
- const fog=sc.fog as T.FogExp2,m=new T.ShaderMaterial({name:'Mist',transparent:true,depthWrite:false,uniforms:{clock,sun:{value:sun},key:{value:key},air:{value:fog.color}},
-  vertexShader:`attribute vec4 spot,kind;varying vec2 p_;varying float own,dens,glow;uniform vec3 sun;void main(){vec3 e=cameraPosition-spot.xyz;float d=length(e.xz);vec3 side=normalize(vec3(e.z,0.,-e.x));vec3 w=spot.xyz+side*position.x*spot.w+vec3(0.,position.y*kind.x,0.);p_=vec2(position.x+.5,position.y);own=kind.y;dens=kind.z*smoothstep(9.,34.,d)*smoothstep(620.,300.,d);glow=pow(max(0.,dot(normalize(w-cameraPosition),sun)),4.);gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
-  fragmentShader:`varying vec2 p_;varying float own,dens,glow;uniform float clock;uniform vec3 key,air;${noiseShader}
-   void main(){vec2 q=p_*vec2(3.2,1.3)+own*47.+vec2(clock*.03,0.);float n=noise(q)*.55+noise(q*2.3+9.)*.3+noise(q*5.1)*.15,a=smoothstep(.0,.3,p_.x)*smoothstep(1.,.7,p_.x)*smoothstep(.0,.35,p_.y)*smoothstep(1.,.35,p_.y)*smoothstep(.28,.72,n)*dens;gl_FragColor=vec4(air*1.05+key*glow*.16,a);
-   #include <colorspace_fragment>
-   }`})
- m.userData.emitter=true;const o=new T.Mesh(g,m);o.name='Mist';o.frustumCulled=false;o.renderOrder=6;root.add(o)
 }
 export function wildLand(sc:T.Scene,c:Course,low:boolean){
  const r=relief(c)!,{b}=r,root=new T.Group(),sun=landSun(c.land!).normalize(),rig=rigFor(c),key=V(...rig.tint).multiplyScalar(rig.sun),clock={value:0},focus={value:V()};root.name='Countryside';sc.add(root)
@@ -198,16 +233,16 @@ export function wildLand(sc:T.Scene,c:Course,low:boolean){
  const tiles=groundTiles(root,r,groundMaterial(r,sun,focus,clock,low),low);tiles(c.spawn[0],-c.spawn[1])
  dressFences(root,r,low);stones(root,r,homes.keep,sun,key,rig.sky,clock,low);rockWall(root,r,low);const photo=b.falls?.peaks?skyPlate(c,sun):undefined,range=photo&&peaks(root,r,photo,rig,sun,low);root.userData.homes=homes.homes;root.userData.herds=meadows
  const wave=forest(root as unknown as T.Scene,plan,'wild-'+c.land,false,{name:'Trees'}),plants=ground(sc,r,wood,homes.fields,low)
- const cells=new T.Vector2(r.nx,r.nz),blades=b.blade.cover>0?(sunny:T.Vector3)=>wildMeadow(sc,map,r.ground,r.box,cells,b.blade,[],low,sunny):undefined
+ const hoofs:Impression[]=[],blades=b.blade.cover>0?(sunny:T.Vector3)=>standing(sc,r,hoofs,low,sunny):undefined;void map
  let tick=0
  const life=wildLife(root,r,meadows,key,rig.sky,clock,low),flushed=resting(root,r,clock,low,[...homes.keep,...meadows.map(m=>({x:m.x,v:m.v,r:15}))]);life.roam(V(c.spawn[0],2,-c.spawn[1]))
  const litter=({autumn:'leaves',blossom:'petals',jungle:'litter',heather:'litter'} as const)[c.land as 'autumn'],kick=litter&&kickUp(root,litter,(x,v)=>r.height(x,v),sun,key,rig.sky,clock,low)
  const see=sight(root)
  return {root,blades,wild:plants&&{select:(camera:T.PerspectiveCamera)=>{see(camera.position);plants.select(camera);tiles(camera.position.x,camera.position.z);life.roam(camera.position)}},
   // Water and air want the fog and sky, which are set up after the ground.
-  finish(){wildWater(sc,root,r,sun,key,rig.sky,clock,low,range);waterfall(root,r,key,rig.sky,clock);mist(root,r,sc,sun,key,clock,low);sunbeams(root,r,plan,sun,key,clock,({jungle:1.5,autumn:1.15,blossom:.55,heather:.7,alps:.5,bluegrass:.6} as Record<string,number>)[c.land!]??0,low);adrift(root,b,sun,key,rig.sky,clock,low)},
-  // Leaves fly from the hooves.
-  tread:(m:Impression)=>kick?.strike(m),settle:()=>kick?.clear(),
+  finish(){wildWater(sc,root,r,sun,key,rig.sky,clock,low,range);waterfall(root,r,key,rig.sky,clock);haze(root,r,sc,sun,key,clock,low);sunbeams(root,r,plan,sun,key,clock,({jungle:1.5,autumn:1.15,blossom:.55,heather:.7,alps:.5,bluegrass:.6} as Record<string,number>)[c.land!]??0,low);adrift(root,b,sun,key,rig.sky,clock,low)},
+  // Leaves fly from the hooves, and the grass goes down under them.
+  tread(m:Impression){kick?.strike(m);hoofs.push(m);if(hoofs.length>400)hoofs.splice(0,200)},settle(){kick?.clear();hoofs.length=0},
   step(s:Float32Array){tick=s[0];clock.value=tick/120;focus.value.set(s[1],s[33],-s[2]);follow(s);life.meet(s);flushed(s);wave(tick);plants?.update(s);homes.step?.(tick/120)}}
 }
 void trailOf

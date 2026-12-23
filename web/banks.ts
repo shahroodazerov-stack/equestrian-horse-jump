@@ -16,7 +16,8 @@ export function audience(c:Course){
   const river=fordsOf(c).includes(g.num),rope=ropeOffset(c,g)
   const random=rand(13877*g.num+456)
   for(const side of [-1,1]){
-   const count=river?c.land?34:17:6
+   // At the fences of a landscape people stand in groups of their own (nature/landmarks.ts).
+   const count=river?c.land?34:17:c.land?0:6
    let f=river?c.land?-19:-6.65:-3.5,group=0,kind=Math.floor(random()*8)
    for(let i=0;i<count;i++){
     if(i===group){

@@ -5,7 +5,7 @@ import * as T from 'three'
 import {rand} from './mesh'
 import type {Impression} from './footing'
 
-const looks={leaves:{size:.036,drop:1.05,ink:['.40,.045,.018','.50,.25,.025','.19,.085,.030'],each:13},petals:{size:.016,drop:.75,ink:['.84,.56,.63','.90,.76,.79','.80,.46,.55'],each:20},litter:{size:.040,drop:1.15,ink:['.115,.060,.026','.20,.115,.045','.060,.090,.022'],each:8}}
+const looks={leaves:{size:.036,drop:1.05,ink:['.33,.135,.035','.46,.29,.045','.17,.085,.036'],each:13},petals:{size:.016,drop:.75,ink:['.84,.56,.63','.90,.76,.79','.80,.46,.55'],each:20},litter:{size:.040,drop:1.15,ink:['.115,.060,.026','.20,.115,.045','.060,.090,.022'],each:8}}
 export function kickUp(root:T.Object3D,look:keyof typeof looks,height:(x:number,v:number)=>number,sun:T.Vector3,key:T.Vector3,fill:number,clock:T.IUniform,low:boolean){
  const {size,drop,ink,each}=looks[look],n=low?Math.ceil(each/2):each,ring=56,g=new T.InstancedBufferGeometry()
  g.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,1,-1,0,-1,1,0,1,1,0],3));g.setIndex([0,1,2,1,3,2])

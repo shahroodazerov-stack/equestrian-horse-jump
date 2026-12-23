@@ -9,8 +9,9 @@ import {skins} from './country-fence'
 import {scatter} from './cells'
 import {noise,type Relief} from './wild-relief'
 import {noiseShader} from './wild-ground'
-import {housesOf,houseMaterial,raise,sails,type Stand} from './wild-houses'
+import {Kit,L,housesOf,houseMaterial,raise,sails,type C,type Stand} from './wild-houses'
 import type {Species} from './groves'
+import {park,clearings,parish} from './nature/park'
 
 type Spot={x:number,v:number,r:number}
 export type Field={x:number,v:number,c:number,s:number,w:number,l:number}
@@ -50,7 +51,10 @@ export function settle(root:T.Object3D,r:Relief,sun:T.Vector3,low:boolean){
    const g=seen/(1+fall*.12)*(1+Math.min(1,Math.max(0,Math.max(...y)-r.height(R[k][0],R[k][1]))/6)*.4);if(g>score){score=g;best=[x,v,Math.atan2(sx,sv)]}
   }
   if(!best)return;const [x,v,face]=best,y=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>r.height(x+a*m.w*.42,v+b*m.d*.42)),at={kind,x,y:Math.max(Math.min(...y)+.3,(Math.min(...y)+Math.max(...y))/2),z:-v,turn:Math.PI-face,size:1,tone:1,far:false};stands.push(at)
-  keep.push({x,v,r:room},{x:x+room*Math.sin(face),v:v+room*Math.cos(face),r:room*.75},{x:x+room*2*Math.sin(face),v:v+room*2*Math.cos(face),r:room*.5});solid.push({x,z:-v,w:Math.max(m.w,m.d)*.5,h:m.h*.7});return at
+  keep.push({x,v,r:room},{x:x+room*Math.sin(face),v:v+room*Math.cos(face),r:room*.75},{x:x+room*2*Math.sin(face),v:v+room*2*Math.cos(face),r:room*.5});solid.push({x,z:-v,w:Math.max(m.w,m.d)*.5,h:m.h*.7})
+  // The lawn between the great house and the ride belongs to the view: no tree may stand before its front.
+  if(b.village==='hamlet')for(let j=0;j<R.length;j+=10){const e=Math.hypot(R[j][0]-x,R[j][1]-v);if(e<175)for(const u of [.38,.52,.66,.80])keep.push({x:x+(R[j][0]-x)*u,v:v+(R[j][1]-v)*u,r:10})}
+  return at
  }
  // Houses along both sides of a lane.
  const lane=(at:[number,number]|undefined,n:number,gap:number,back:number,pick:(i:number)=>number,size=1)=>{
@@ -58,7 +62,7 @@ export function settle(root:T.Object3D,r:Relief,sun:T.Vector3,low:boolean){
  }
  const loose=(at:[number,number]|undefined,n:number,spread:number,pick:(i:number)=>number,size=1)=>{if(!at)return;const a=q()*6.28;for(let i=0;i<n;i++)for(let k=0;k<5;k++){const t=i*2.4+a+k*.7,d=i?spread*Math.sqrt(i/n)*(.8+.4*q()+k*.12):0;if(put(at[0]+d*Math.cos(t),at[1]+d*Math.sin(t),pick(i),undefined,size*(.94+.12*q())))break}}
  // Trees that belong to a house: orchards, cypresses by the gate, a walnut over the yard.
- const garden=(kind:Species,h:number,share:number)=>{for(const s of [...stands])if(q()<share)for(let i=0;i<3;i++){const m=made[s.kind],t=q()*6.28,d=Math.hypot(m.w,m.d)*.5*s.size+h*.22+3*q(),x=s.x+d*Math.cos(t),v=-s.z+d*Math.sin(t);if(r.near(x,v)>9&&!stands.some(o=>Math.hypot(o.x-x,-o.z-v)<Math.max(made[o.kind].w,made[o.kind].d)*.5+h*.16))trees.push({kind,x,v,h:h*(.8+.4*q())})}}
+ const garden=(kind:Species,h:number,share:number)=>{for(const s of [...stands])if(q()<share)for(let i=0;i<3;i++){const m=made[s.kind],t=q()*6.28,d=Math.hypot(m.w,m.d)*.5*s.size+h*.22+3*q(),x=s.x+d*Math.cos(t),v=-s.z+d*Math.sin(t);if(r.near(x,v)>9&&!(b.village==='hamlet'&&m.rare)&&!stands.some(o=>Math.hypot(o.x-x,-o.z-v)<Math.max(made[o.kind].w,made[o.kind].d)*.5+h*.16))trees.push({kind,x,v,h:h*(.8+.4*q())})}}
  const h=f.half,fields:Field[]=[]
  if(c.land==='lavender'){
   // Long fields beside the track, their rows running with it.
@@ -71,9 +75,15 @@ export function settle(root:T.Object3D,r:Relief,sun:T.Vector3,low:boolean){
   lavender(root,r,fields)
  }
  const common=made.filter(m=>!m.rare).length,V3=()=>Math.floor(q()*common),mark=b.village==='hamlet'?landmark(95,175,52):b.village==='croft'?landmark(85,170,42):b.village==='shore'?landmark(48,110,14):undefined
+ // The house of the place has the first choice, then temples, gates and fallen trees. Farms and walls keep clear of them.
+ park(root,r,keep,solid,trees,low)
  if(b.village==='ranch'){loose(seek(38,85,-h*.7,h*.7),3,36,i=>[0,2,1][i]);for(let i=0;i<3;i++)loose(seek(100,320,-300,300,.2),3,40,V3);garden('cypress',17,.6)}
  if(b.village==='hamlet'){
-  const at=seek(70,140,-h*.6,h*.6);if(at){house(at[0]+30,at[1]+34,9,22,12,.2,{k:9,c:'#b9ab8c'});house(at[0]+30-14.5*Math.sin(.2),at[1]+34-14.5*Math.cos(.2)*-1,7,7,31,.2,{k:9,r:2,c:'#b9ab8c'})}
+  const at=seek(70,140,-h*.6,h*.6);if(at){
+   // The church has the best place near the lane: dry ground, room for its yard, and close enough to the ride to be looked up at.
+   let best=1e9,x=0,v=0;for(let i=0;i<72;i++){const a=i*.262,l=34+12*(i%3),u=at[0]+l*Math.cos(a),w=at[1]+l*Math.sin(a),n=r.near(u,w),[s,t]=f.local(u,w);if(n<30||Math.abs(t-river.centre(s))<river.wide(s)+24||keep.some(k=>Math.hypot(k.x-u,k.v-w)<k.r+14))continue;const y=[0,1,2,3].map(j=>r.height(u+13*Math.cos(j*1.57),w+13*Math.sin(j*1.57))),e=n*.6+(Math.max(...y)-Math.min(...y))*7+l*.2;if(e<best){best=e;x=u;v=w}}
+   if(best<1e9){parish(root,r,x,v,low);keep.push({x,v,r:21});solid.push({x,z:-v,w:15,h:16})}
+  }
   lane(at,12,17,11.5,i=>(i*7+(i>>2))%3);loose(seek(38,80,-h,h),3,26,i=>i);loose(seek(120,330,-280,280),4,34,V3);garden('olive',11,.8)
  }
  if(b.village==='minka'){loose(seek(36,80,-h*.7,h*.7),4,31,i=>i%2);for(let i=0;i<3;i++)loose(seek(100,300,-280,280,.16),5,36,V3);garden('olive',8,.9)}
@@ -109,7 +119,7 @@ export function settle(root:T.Object3D,r:Relief,sun:T.Vector3,low:boolean){
      const e=last
      if(b.fence==='board')for(const y of [.38,.72,1.06,1.40])bars.push(between(e.clone().setY(e.y+y),p.clone().setY(p.y+y),.15,.032))
      else if(b.fence==='rail')for(const y of [.45,.95])bars.push(between(e.clone().setY(e.y+y+.06*(q()-.5)),p.clone().setY(p.y+y+.06*(q()-.5)),.12+.03*q(),.10))
-     else for(let k=0;k<5;k++){const y=.10+k*.205,w=(k===4?.30:.46-.05*k);bars.push(between(e.clone().lerp(p,-.04+(k%2)*.12).setY(e.y+y),p.clone().lerp(e,-.04+(k%2)*-.12).setY(p.y+y),.20+.04*q(),w*(.9+.2*q())))}
+     else bars.push(between(e.clone().lerp(p,-.02),p.clone().lerp(e,-.02)))
     }
     if(b.fence!=='wall')posts.push(new T.Matrix4().makeRotationFromEuler(new T.Euler((q()-.5)*.05,q()*.2+Math.atan2(dx,dv),(q()-.5)*.05)).setPosition(p.x,p.y+(b.fence==='board'?.62:.42),p.z))
     last=p;run++
@@ -118,7 +128,10 @@ export function settle(root:T.Object3D,r:Relief,sun:T.Vector3,low:boolean){
   }
   const wood=b.fence==='board'?new T.MeshStandardMaterial({color:0xe9e7df,roughness:.62}):skin.timber
   if(b.fence==='wall'){
-   const g=new T.BoxGeometry(1,1,1,3,2,2),p=g.getAttribute('position');for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=.90+.2*noise(x*3.1+y*5+7,z*4+y*2);p.setXYZ(i,x*(1-.05*k),y*k,z*k)}g.computeVertexNormals();set(tinted(g,.85),skin.slab,bars,'Dry stone wall')
+   // A yard of dry limestone: laid courses that lean in, and a row of stones on edge along the top.
+   // Old stone in the shade of trees is grey and mossy, a good deal darker than grass in the sun.
+   const k=new Kit(),t:C=[.205,.185,.142],top=.98;for(const e of [-1,1])k.face([-.5*e,-.35,.27*e],[.5*e,-.35,.27*e],[.5*e,top,.19*e],[-.5*e,top,.19*e],L.rubble,t);k.face([-.5,top,.19],[.5,top,.19],[.5,top,-.19],[-.5,top,-.19],L.stucco,t)
+   for(let i=0;i<7;i++){const w=noise(i*3.7,2.2),h=.17+.13*w,v=.72+.62*noise(i*5.1,7.3);k.box(-.5+(i+.5)/7,top+h/2-.02,.02*(w-.5),.128+.02*w,h,.36+.10*w,L.stucco,[t[0]*v,t[1]*v,t[2]*v*(.92+.12*w)],.10*(w-.5))}set(k.geometry(),houseMaterial(0),bars,'Dry stone wall')
   }else{set(tinted(new T.BoxGeometry(1,1,1),.9),wood,bars,'Rails');set(tinted(new T.BoxGeometry(.13,b.fence==='board'?1.7:1.35,.13),.85),wood,posts,'Posts')}
  }
  // One bridge upstream or downstream of a crossing, in sight of it.
@@ -145,7 +158,8 @@ export function settle(root:T.Object3D,r:Relief,sun:T.Vector3,low:boolean){
   const o=new T.Mesh(g,material);o.name='Bridge';o.castShadow=o.receiveShadow=true;root.add(o)
   for(const t of [-w-3,w+3]){const [x,v]=f.at(s0,c0+t);keep.push({x,v,r:6})}
  }
- void low
+ // The woods stand back from the fences. Houses and walls have found their own distance.
+ keep.push(...clearings(r))
  return {keep,solid,fields,trees,homes:stands,step:turning&&((t:number)=>{turning!.rotation.z=-t*.75})}
 }
 
