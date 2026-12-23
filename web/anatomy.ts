@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {V} from './mesh'
+import {CHEST,limber} from './horse/rig-bend'
 
 // Joint centres of the fitted body, in metres. +X to the nose, +Y up and
 // +Z to the horse's right. tools/assets/horse/body.py shares this table.
@@ -25,9 +26,10 @@ function between(out:T.Matrix4,u:T.Matrix4,v:T.Matrix4,at:T.Vector3,share=.5){
  return out.setPosition(p.sub(q))
 }
 const lumbar=V(-.40,1.36,0),top=V(.41,1.545,0)
-export type Life={breath:number,jaw:number,flare:number,blink:number,ears:T.Euler[]}
+export type Life={breath:number,jaw:number,flare:number,blink:number,ears:T.Euler[],work?:number[]}
 export type Fit={ear:number[],lid:number[],gaze:number[],eye:number[],jaw:number[],nostril:number[]}
 export function articulate(skeleton:T.Skeleton,fit:Fit){
+ limber(skeleton)
  const at=new Map(skeleton.bones.map(bone=>[bone.name,bone]))
  const bone=(name:string)=>{
   const found=at.get(name)
@@ -35,7 +37,7 @@ export function articulate(skeleton:T.Skeleton,fit:Fit){
   found.matrixAutoUpdate=false
   return found
  }
- const [spine,loin,pelvis,root,neck,nape,head]=['Spine','Loin','Pelvis','NeckRoot','Neck','Nape','Poll'].map(bone)
+ const [spine,loin,pelvis,root,neck,nape,head,front]=['Spine','Loin','Pelvis','NeckRoot','Neck','Nape','Poll',CHEST].map(bone)
  const legs=chain.map((l,i)=>names(i).map(k=>bone(l+k)))
  const jaw=bone('Jaw'),sides=['L','R'].map(s=>({ear:bone(s+'Ear'),nostril:bone(s+'Nostril'),lid:bone(s+'Lid'),ribs:bone(s+'Ribs')}))
  const inverse=new T.Matrix4(),turn=new T.Quaternion(),from=V(),to=V(),pivot=V()
@@ -49,11 +51,14 @@ export function articulate(skeleton:T.Skeleton,fit:Fit){
  const ear=[-1,1].map(s=>V3(fit.ear,s)),eye=[-1,1].map(s=>V3(fit.eye,s)),hinge=V(...fit.jaw as [number,number,number])
  // The upper lid turns about the line between the corners of the eye.
  const corner=V(fit.lid[0],fit.lid[1],0).normalize(),lift=new T.Matrix4()
- return function set(trunk:T.Matrix4,hips:T.Matrix4,crest:T.Matrix4,face:T.Matrix4,limbs:T.Matrix4[][],shoulders:T.Vector3[],life:Life){
-  place(spine,trunk);place(pelvis,hips);place(neck,crest);place(head,face)
-  between(loin.matrix,trunk,hips,lumbar);between(root.matrix,trunk,crest,neckRoot);between(nape.matrix,crest,face,poll)
+ return function set(trunk:T.Matrix4,hips:T.Matrix4,crest:T.Matrix4,face:T.Matrix4,limbs:T.Matrix4[][],shoulders:T.Vector3[],life:Life,chest=trunk,arch=0){
+  place(spine,trunk);place(front,chest);place(pelvis,hips);place(neck,crest);place(head,face)
+  between(loin.matrix,trunk,hips,lumbar);between(root.matrix,chest,crest,neckRoot)
+  // A back that rounds stands higher between its two ends than a hinge would.
+  if(arch)loin.matrix.multiply(scratch.makeTranslation(0,arch,0))
+  ;between(nape.matrix,crest,face,poll)
   for(const o of [loin,root,nape])o.matrixWorldNeedsUpdate=true
-  inverse.copy(trunk).invert()
+  inverse.copy(chest).invert()
   limbs.forEach((m,i)=>{
    const [H,A,B,C]=binding[i],l=legs[i]
    place(l[1],m[0]);place(l[3],m[1]);place(l[5],m[2]);place(l[7],m[3])
@@ -65,8 +70,15 @@ export function articulate(skeleton:T.Skeleton,fit:Fit){
     turn.setFromUnitVectors(from.clone().normalize(),to.normalize())
     scratch.compose(V(),turn,one);p.copy(pivot).applyMatrix4(scratch)
     scratch.setPosition(q.copy(pivot).sub(p).addScaledVector(to,.8*slide))
-    l[0].matrix.multiplyMatrices(trunk,scratch)
-   }else between(l[0].matrix,hips,m[0],H)
+    l[0].matrix.multiplyMatrices(chest,scratch)
+   }else{
+    between(l[0].matrix,hips,m[0],H)
+    // The pushing quarter draws together and stands out, the resting one hangs.
+    const work=life.work?.[i/2]??.4,side=i?1:-1,full=(work-.4)
+    scratch.makeScale(1-.05*full,1+.03*full,1+.30*full)
+    scratch.setPosition(-.70*.05*full,-1.38*.03*full+.010*full,-side*.12*.30*full)
+    l[0].matrix.multiply(scratch)
+   }
    between(l[2].matrix,m[0],m[1],A);between(l[4].matrix,m[1],m[2],B);between(l[6].matrix,m[2],m[3],C)
    for(const o of l)o.matrixWorldNeedsUpdate=true
   })
