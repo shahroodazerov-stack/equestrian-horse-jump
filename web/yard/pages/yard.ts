@@ -27,7 +27,7 @@ import type {Deed} from '../hands'
 import type {Life} from '../life'
 import {treats} from '../care'
 import {yard,type Way,type Yard} from './play'
-import {dressed,firstLine,lifeIn,moodOf,papersIn,stalls,store,type Stall,type Stalls} from './stalls'
+import {dressed,firstLine,front,lifeIn,moodOf,papersIn,stalls,store,type Stall,type Stalls} from './stalls'
 
 type Mode='box'|'slate'|'work'|'after'
 let made:Yard|undefined,turn=0,from='home',mode:Mode='box',at=0,all:Stalls,now:Life|undefined,kind:Hung|undefined
@@ -40,6 +40,8 @@ const hush=()=>{for(const t of timers.splice(0))clearTimeout(t)}
 export function openYard(){
  watch()
  all=stalls(app.disk.career);at=Math.min(at,all.list.length-1)
+ // Whoever has turned the sheets in the tack room comes back to the horse of the last one.
+ const last=all.list.findIndex(q=>q.horse===front.horse);if(last>=0)at=last
  page('yard','yard-out');quality(true)
  mode='box';note='';worked=false;pointed=undefined;hush()
  document.body.classList.add('in-yard');canvas.classList.add('away')

@@ -13,7 +13,7 @@ import type {Career,Horse} from '../career'
 import {ageOf,skills,type Life,type Moment} from './life'
 import {answer,ill,signsOf} from './health'
 import {asDone} from './week'
-import {advise,day,daysOf,eased,inHand,lastDays,planFor,readiness,sayReady,sayToday,sayWhy,write7,type Ready,type Seven} from './training'
+import {advise,day,daysOf,eased,formOf,inHand,lastDays,planFor,readiness,sayReady,sayToday,sayWhy,write7,type Ready,type Seven} from './training'
 import {keep,lifeOf} from './record'
 import {learned} from './growth'
 import {keyOf} from './pedigree'
@@ -70,14 +70,18 @@ function notesOn(n:string,l:Life,then:Life,asked:Seven,real:Seven,eases:Seven,ma
  if(!out.length)out.push(load<150?r.little(n,at):r.good(n,at))
  return out.slice(0,3)
 }
+// What a horse has behind it is guessed from its plan as long as nobody has
+// watched it for a week. So the guess is kept before the plan changes: what you
+// write for the days to come does not change the days before.
+const settled=(l:Life):Life=>({...l,form:formOf(l)})
 // Writes. One day of the week, or all seven. The plan is your own from then on.
 export function setWeek(c:Career,h:Horse,days:readonly number[]):void{
- const at=now(c),[l,plan]=write7(lifeIn(c,h),[0,1,2,3,4,5,6].map(i=>kinds[days[i]]?days[i]:0) as Seven);h.plan=plan;keep(c.state!,h,l,at)
+ const at=now(c),[l,plan]=write7(settled(lifeIn(c,h)),[0,1,2,3,4,5,6].map(i=>kinds[days[i]]?days[i]:0) as Seven);h.plan=plan;keep(c.state!,h,l,at)
 }
 export function setDay(c:Career,h:Horse,i:number,kind:number):void{const days=[...planFor(lifeIn(c,h),h.plan)];days[i]=kind;setWeek(c,h,days)}
 // Writes. Back to one of the three words that the groom understands: rest,
 // flatwork, jumping. He makes a week of it himself.
-export function leaveIt(c:Career,h:Horse,plan:number):void{const l=structuredClone(lifeIn(c,h));delete l.own;h.plan=Math.min(2,Math.max(0,plan));l.plan=[...presets[h.plan]] as Seven;keep(c.state!,h,l,now(c))}
+export function leaveIt(c:Career,h:Horse,plan:number):void{const l=structuredClone(settled(lifeIn(c,h)));delete l.own;h.plan=Math.min(2,Math.max(0,plan));l.plan=[...presets[h.plan]] as Seven;keep(c.state!,h,l,now(c))}
 // Remembers what stands there now, and gives back a way to write it again. Only
 // the plan goes back, not what has happened to the horse since.
 export function remember(c:Career,h:Horse):()=>void{

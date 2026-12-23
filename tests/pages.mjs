@@ -203,6 +203,9 @@ try{
   await p.keyboard.press('Enter');assert.match(await at(p),/^week-kind/,'Enter goes to what the day can be');await p.keyboard.press('ArrowRight');await p.keyboard.press('Enter');assert.equal(await at(p),'week-day2','and a choice leads back to the day')
   const chosen=await day(2);await p.keyboard.press('Escape');await act(p,'yard-week');assert.equal(await day(2),chosen,'What was written still stands there')
   await act(p,'week-groom');assert.equal(await day(2),before[0],'The groom writes his own week again')
+  // The same with a controller.
+  await tap(p,15);assert.equal(await at(p),'week-day3','A pad goes through the days');await tap(p,13);assert.equal(await at(p),'week-day3');assert.notEqual(await day(3),'Field','and through what they can be')
+  await p.evaluate(()=>{pad.connected=false})
   await act(p,'week-turn');assert.equal(await at(p),'week-turn');await p.keyboard.press('Escape');assert.equal(await p.locator('.week .chart').count(),1,'Back from the back of the sheet is its front')
   for(let i=0;i<9&&!await p.locator('.home').count();i++){await p.keyboard.press('Escape');await p.waitForTimeout(30)}
   console.log('Keyboard: menu, settings, rebinding and reset, and a week written in the yard')

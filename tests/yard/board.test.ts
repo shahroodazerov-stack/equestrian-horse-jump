@@ -50,6 +50,8 @@ const best=weeksFor(c,h);whole(best);assert.ok(best[0].best&&best.filter(b=>b.be
  assert.ok(!a.locked&&[...up,...tired].every(v=>v>=0&&v<=100));const g=ahead(c,h,[3,0,0,0,0,0,0]).line;assert.ok(g.tired[1]>g.tired[0]&&g.tired[7]<g.tired[1],'A gallop tires, and the field gives it back')}
 {const was=ahead(c,h),back=remember(c,h);setWeek(c,h,[6,6,6,6,6,6,6]);assert.ok(ahead(c,h).own);const legs=life(h);legs.body.legs-=7;keep(y,h,legs,at());back()
  const now=ahead(c,h);assert.deepEqual([now.own,h.plan,now.days.map(d=>d.kind)],[was.own,1,was.days.map(d=>d.kind)],'The plan is what it was');assert.equal(life(h).body.legs,legs.body.legs,'and what has happened to the horse since stays');legs.body.legs+=7;keep(y,h,legs,at())}
+// The days to come do not change the days before, not even for a horse that nobody has watched for a week yet.
+{const n=K.found({name:'Robin Sample',team:'BEL',rider:1,look:2,horse:'Paperboat',hard:1,seed:5},60000),q=n.state!.horses[0],today=ready(n,q).score;setWeek(n,q,[6,3,6,3,6,3,6]);assert.equal(ready(n,q).score,today);leaveIt(n,q,2);assert.equal(ready(n,q).score,today)}
 assert.equal(coming(c,h),undefined,'Without a plan of the season there is no show')
 {const show=calendar(c.season).find(s=>s.week>y.week+1)!;(y as {plan?:unknown}).plan={v:1,season:c.season,made:y.week,stops:[{show:show.id,week:show.week,h:[h.id],why:[]}],aims:[]};const to=coming(c,h)!;assert.equal(to.weeks,show.week-y.week);whole(leads('Thalia',to));whole(leads('Thalia'));delete (y as {plan?:unknown}).plan}
 

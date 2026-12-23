@@ -19,6 +19,7 @@ import {money} from '../../show'
 import {announce,legend,ui} from '../../ui'
 import type {Career,Horse} from '../../career'
 import {ahead,behind,choices,coming,leaveIt,news,nothingNew,nothingYet,pages,ready,remember,reply,setDay,setWeek,weeksFor,type Ahead,type Change,type News} from '../board'
+import {front} from './stalls'
 import {mark,pen,ring,soft,strokes,type Dot} from './marks'
 
 type Aim='build'|'show'|'rest'
@@ -134,8 +135,8 @@ function chart(){
  // The words stand where nothing runs through them. They look at where the
  // line is going, so that they move once and not with it.
  const to=soft(dots((goal??cur).ready)),edge=soft(dots((goal??cur).tired,T)),was=ghost?soft(dots(ghost)):[]
- const under=edge[12],near:Dot=[under[0],Math.min(h-6,under[1]+Math.max(20,h*.13))]
- const through=(l:Dot[],x:number,y:number,wide:number)=>l.filter(p=>p[0]>x-4&&p[0]<x+wide+4&&p[1]>y-em*.95&&p[1]<y+5).length
+  const through=(l:Dot[],x:number,y:number,wide:number)=>l.filter(p=>p[0]>x-4&&p[0]<x+wide+4&&p[1]>y-em*.95&&p[1]<y+5).length
+ const near=edge.filter((p,i)=>i>8&&p[0]<w-em*9).map(([x,y],i):[number,Dot]=>{const at:Dot=[x,Math.min(h-6,y+Math.max(20,h*.13))];return [through([...to,...was],at[0],at[1],em*4.8)+i*.05,at]}).reduce((a,b)=>b[0]<a[0]?b:a)[1]
  const crossed=(x:number,y:number,wide:number)=>through([...to,...was],x,y,wide)+through(edge,x,y,wide)*.7+(right>y-em&&right<y+3?3:0)+(y<em*2.4&&x+wide>w-em*9?9:0)+(y<em?9:0)+(Math.abs(x-near[0])<em*6&&Math.abs(y-near[1])<em*1.5?12:0)
  const room=(l:Dot[],wide:number)=>l.map((p,i):[number,Dot]=>[crossed(p[0],p[1],wide)+i*.04,p]).reduce((a,b)=>b[0]<a[0]?b:a)[1]
  const y0=Y(first),today=room([[em*.8,y0+em*1.25],[em*.8,y0-em*.7],[em*.8,y0+em*2],[em*.8,y0-em*1.4]],em*4.6),taken=today[0]+em*4.8
@@ -143,7 +144,7 @@ function chart(){
  box.innerHTML=`<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><defs><clipPath id="weary"><path d="${area}"/></clipPath></defs>
  ${stands.locked?'':`<rect class="look" x="${sel*day}" y="0" width="${day}" height="${h}"/>`}
  <path class="rules" d="${Array.from({length:6},(_,i)=>`M${((i+1)*day).toFixed(1)} 6V${h}`).join('')}"/>
- <rect class="zone" x="0" y="0" width="${w}" height="${right.toFixed(1)}"/><path class="right" d="M0 ${right.toFixed(1)}H${w}"/><text class="soft" x="${(w-end*2.6).toFixed(1)}" y="${(em*1.05).toFixed(1)}" text-anchor="end">${show?.weeks===1?tr`right for ${show.city}`:tr`right for a show`}</text>
+ ${stands.locked?'':`<rect class="zone" x="0" y="0" width="${w}" height="${right.toFixed(1)}"/><path class="right" d="M0 ${right.toFixed(1)}H${w}"/><text class="soft" x="${(w-end*2.6).toFixed(1)}" y="${(em*1.05).toFixed(1)}" text-anchor="end">${show?.weeks===1?tr`right for ${show.city}`:tr`right for a show`}</text>`}
  <g clip-path="url(#weary)"><path class="hatch" d="${strokes(w,h,8*k)}"/></g><path class="pencil" d="${pen(tired,1.3*k,5)}"/>
  ${ghost?`<path class="was" d="M${soft(dots(ghost)).map(p=>p.map(n=>n.toFixed(1)).join(' ')).join('L')}"/>`:''}
  <path class="ink" d="${pen(ink.filter((p,i)=>i<9||Math.hypot((p[0]-x1)/1.12,p[1]-yE)>end*.97),2.7*k,1)}"/><path class="ink" d="${pen(Array.from({length:12},(_,i):Dot=>{const a=i*.62;return [5+2*k*Math.cos(a),Y(cur!.ready[0])+2*k*Math.sin(a)]}),2*k,3)}"/>
@@ -214,8 +215,9 @@ onScreen('yard-week',{open:()=>openWeek(horse?.id),frame(_,dt){
  moved=Math.min(1,moved+dt/.26);const t=1-(1-moved)**3;cur={ready:mix(start.ready,goal.ready,t),tired:mix(start.tired,goal.tired,t)};if(moved===1){cur=goal;start=undefined}chart()
 }})
 onScreen('week-front',{open(){turned=false;app.backPage=from;render();again('week-turn')}})
-on('yard-week',()=>openWeek())
-on('week-horse*',i=>{if(i===at)return;at=i;read();render();again('week-horse'+i)})
+// From the yard it is the sheet of the horse one stands before.
+on('yard-week',()=>openWeek(app.screen==='yard'?front.horse?.id:undefined))
+on('week-horse*',i=>{if(i===at)return;at=i;read();front.horse=horse;render();again('week-horse'+i)})
 on('week-day*',i=>{const same_=sel===i;look(i);if(app.byHand&&same_)take(q<HTMLElement>(`[data-act=week-kind${stands.days[i].kind}]`))})
 on('week-kind*',k=>{put(sel,k);tried='k'+k;if(app.byHand)take(all('.day')[sel])})
 on('week-by*',i=>{setWeek(c,horse,offers[i].days);tried='w'+i;changed()})
