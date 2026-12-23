@@ -384,6 +384,7 @@ canvas#arena.away{opacity:0}
 .leaders{margin-top:.4em}
 .leaders :is(td,th){padding:.42em .8em .42em 0}
 .leaders tr.me td:first-child{padding-left:.6em}
+.stats+.now{margin:.6em 0 1em}
 .earned{padding-left:.8em;border-left:.2em solid var(--gold)}
 .earned b{margin-right:.8em}
 .fences{display:flex;flex-wrap:wrap;gap:.2rem;margin:.9em 0 1.3em}

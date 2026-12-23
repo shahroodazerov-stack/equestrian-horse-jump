@@ -15,8 +15,8 @@
 .career.show.panel:has(.ground):after{background:linear-gradient(90deg,#0a0f0ce8 0%,#0a0f0cc4 60%,#0a0f0cd6),linear-gradient(0deg,#0a0f0cb3,transparent 40%)}
 .career .body{padding-top:0;padding-right:.6rem}
 .duo{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(1.5rem,3.6vw,5rem)}
-.fl{display:inline-block;width:1.62em;height:1.08em;object-fit:cover;vertical-align:-.14em;margin-right:.6em}
-.fl.code{width:auto;height:auto;vertical-align:.12em;font-size:.72em;font-weight:620;color:var(--soft)}
+.fl{display:inline-block;width:1.62em;height:1.08em;object-fit:cover;outline:1px solid #ffffff2e;outline-offset:-1px;vertical-align:-.14em;margin-right:.6em}
+.fl.code{outline:0;width:auto;height:auto;vertical-align:.12em;font-size:.72em;font-weight:620;color:var(--soft)}
 .duo section>p,.career .body>p{margin-bottom:.75rem}
 .career .scroll+p{margin-top:.8rem}
 .duo h3+p{margin-top:.3rem}

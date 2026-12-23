@@ -1,6 +1,25 @@
-# Development release · 0.11.0
+# Releases
 
-## Current build
+[Development handoff](HANDOFF.md#resume-here) · [Build and test](building.md) · [Models, pictures and sounds](assets.md)
+
+## 0.12.0
+
+The simulation, the scoring and saved replays are unchanged. Saves of 0.11.0 load.
+
+- **Career.** A season of 47 weeks and 181 shows from national classes to five stars, with a world ranking, three tours with finals, the Nations Trophy and a championship. Some 310 other riders ride the real courses. Entries, travel, prize money, a yard of horses that tire, learn and can be bought and sold. [How it works](career.md).
+- **Venues.** 32 arenas, up from ten, each with four courses of its own. [Arenas](arenas.md).
+- **Cross-country.** Eight landscapes with 16 to 25 fences over two to three kilometres: mountain valley, tropical forest, shore, park, cherry orchards, volcanic hills, highland and bluegrass. The trees beside the horse are built from scans.
+- **Stable.** The pair stands in a hay barn and can be turned. 23 coats, face and leg markings, manes, tails, clips, saddlery, and the clothes, helmet, hair and skin of the rider. The choices show in every ride, replay and list. [Wardrobe](stable.md#wardrobe).
+- **Riding.** A new interface with the look of a broadcast. A white mark on the ground at the take-off, a word after every jump, three levels of help, prompts for the key or button in use, three controller layouts and touch.
+- **Replays.** A director cuts between cameras, clips can be saved as video, and photo mode frees the camera and the lens.
+- **Settings.** Seven pages: display, picture, sound, controls, controller, comfort and save data.
+- **Desktop.** A program for Windows and Linux with saves as files, three older copies of each, full screen, and twelve achievements ready for Steam. The Linux package was started under a virtual screen. It has not been tried on real hardware. [Desktop build and Steam](steam.md).
+- **Achievements** for a Grand Prix, a double clear, a championship and ten venues now count career rounds as well as single rides.
+- **Finish.** One set of tabs and one set of numbers on all pages. Course plans fit their page, buttons that did the same thing twice are gone, and flags stand in every list.
+
+Frame rates on real graphics hardware have not been measured.
+
+## 0.11.0
 
 [Development handoff](HANDOFF.md#resume-here) · [Play locally](HANDOFF.md#run-it) · [Models, pictures and sounds](assets.md) · [Visual review](art-review.json)
 
@@ -4159,6 +4178,40 @@ The Firefox commands show the test environment’s browser directory. Substitute
 The --baseline measurement was recorded from the earlier Performance renderer. Repeating the baseline flag runs the current renderer. The second gallery and motion capture used a separate Vite server on port 5191 started with npm run dev -- --port 5191. The ordinary development server on 5173 is also supported. The movie capture requires FFmpeg with libx264. It renders ticks 1072 through 1428 at intervals of four ticks, for clean and faulted runs in that order. It plays the 180 captured frames at 15 fps for half-speed analysis. It has no sound. The gallery records a full-detail frame at each camera bookmark. The performance run predates the final landing adjustment. The test machine produced a display-interruption pause when two graphics suites competed at once. The isolated entrance test then passed.
 
 The authoring environment installed the packages in tools/requirements.txt into ../deps. The README gives the portable virtual environment equivalent. The ordinary build uses the existing GLB and WASM. The SDK, compiler and Python libraries are separate build dependencies.
+
+## Changes in 0.9.11
+
+Choose **Training → Cross-country school → Water complex → Fence 10** for the painted bank, or **Ditch and fork → Fence 4** for the excavated ditch. Choose Guided, start and tap W four times. See [Reading the fence](woodwork.md) for the tests and caveats. The review archive includes a six-second replay and ten matched views in **review/compare.html#timber**. The keyboard recordings are motion/live911.mp4, motion/live-bank911.mp4 and motion/live-ditch911.mp4.
+
+## Changes in 0.9.10
+
+Watch the shoulders and neck on the way down, then the tail after the first shoe lands. Compare the same ride from two angles in **review/compare.html#reach** in the review archive. The [jump study](reach.md) records the two MP4 sequences reviewed, how to reproduce the checks and what remains different. For the continuous browser recording use motion/live910.mp4.
+
+## Changes in 0.9.9
+
+Listen to the release of a back pole, its impact and the smaller rebound. The footfalls, tack, turf and water sounds follow real contact events. Choose Settings → Audio to set individual levels, reduce the dynamic range, test the musical offset or enable optional controller feedback. See [Footfalls and a falling pole](acoustics.md) for the event timeline and the sound study. The review archive includes review/compare.html#listen, the replay study motion/pole.mp4 and the full-speed browser capture motion/live99.mp4. The previous clips remain for comparison.
+
+## Changes in 0.9.8
+
+Groomed sand, shallow hoof hollows, compressed grass and hind scuffs persist in the stadium and on the dressage court. Scrubbing reconstructs earlier tracks. See [Grass and sand](footing.md) for reproduction and measurements. Open review/compare.html#footing in the extracted review archive to move a divider across 15 pairs of game images. The updated live keyboard recording is motion/live98.mp4. The faster silent film motion/ride.mp4 documents the camera and movement changes in 0.9.7.
+
+## Changes in 0.9.7
+
+The two uploaded MP4s are the primary references for this pass. See the [reference ledger](reference-ledger.md) for shot times, observations and limitations. The uploaded files are excluded from the distribution.
+
+Choose **Ride → Guided** to see the first approach. For turns use **Replays → Clear schooling round** and cycle **C** to Follow. The first right bend starts around 14 seconds on the replay timeline. The new paired dashes appear during live Guided jumping with line assistance, cues and HUD on. Use **U** to hide the HUD. Camera motion reduction suppresses the turn offset. The 4:3 and landscape follow views use a critically damped heading, vertical response and speed adjustment. Portrait framing remains wider. The rising tail, neck yield and rider recovery use the original simulation and landing events. The horse, surfaces and broadcast styling remain artistic reconstructions. The decorative flower beds have no collision behaviour. The Trackside view omits palm fronds to keep the front legs visible. On the dressage court the halt cue now uses distance to X and current speed.
+
+To render the 11.4-second silent study from source, run the following after installing the dependencies. Leave the server running in the first terminal.
+
+    npm run dev -- --port 5197
+
+In another terminal in the source directory run the following. The capture needs Chromium, FFmpeg and a writable parent directory. Set CHROME if Chromium is installed outside /usr/bin/chromium.
+
+    MOVIE=1 OUT=../motion node tests/reference.mjs
+    BASE=http://localhost:5197/ VERSION=ref97 node tests/rig.mjs
+    DENSE=1 CLEAR=1 VERSION=ref97 node tests/hem.mjs
+
+The study at motion/ride.mp4 uses 342 frames at four simulation ticks per frame. The script renders each pose to completion. Playback at 30 fps does not measure performance. The older review studies remain dated to the builds they tested.
 
 ## Halt at X, the knees and the stands in 0.9.6
 

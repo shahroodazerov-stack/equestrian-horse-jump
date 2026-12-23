@@ -426,13 +426,13 @@ function brief(){
 function guide(){
  page('guide',guideFrom)
  const d=course.mode===1,moves=d?test(course.id):[],stride=canter(horse)*.6
- const entries=d?table(['','Movement','Aid','Coef.'],moves.map((m,i)=>`<tr><td>${i+1}</td><td>${m.name}</td><td>${spoken(m.aid)}</td><td>${m.coef}</td></tr>`),'Movements'):table(['','Fence','Height','Spread','From the last','Strides'],course.g.map((g,i)=>{
+ const entries=d?table(['','Movement','Aid','Coef.'],moves.map((m,i)=>`<tr><td>${i+1}</td><td>${m.name}</td><td>${spoken(m.aid)}</td><td>${m.coef}</td></tr>`),'Movements'):table(['','Fence','Height','Spread','From the last',...course.mode===2?[]:['Strides']],course.g.map((g,i)=>{
   let prev=i-1
   while(prev>0&&(course.g[prev].num===g.num&&g.alt||course.g[prev].alt&&!wide))prev--
   const last=course.g[prev],distance=i?len(last.p,g.p):0
   const straight=i&&last.k&&g.k&&last.d[0]*g.d[0]+last.d[1]*g.d[1]>.96&&course.mode!==2
   const count=straight?Math.max(0,(distance-last.l-3.6)/stride):0
-  return `<tr><td>${g.k?label(g):''}</td><td>${g.k?['',g.l?'Oxer':'Vertical','Open water','Timber','Bank','Brush','Ditch'][g.k]:label(g)}</td><td>${g.h&&g.k!==2?g.h.toFixed(2):''}</td><td>${g.k&&g.l?g.l.toFixed(2):''}</td><td>${distance?distance.toFixed(1)+' m':''}</td><td>${count?count.toFixed(1):''}</td></tr>`}),'Fences')
+  return `<tr><td>${g.k?label(g):''}</td><td>${g.k?['',g.l?'Oxer':'Vertical','Open water','Timber','Bank','Brush','Ditch'][g.k]:label(g)}</td><td>${g.h&&g.k!==2?g.h.toFixed(2):''}</td><td>${g.k&&g.l?g.l.toFixed(2):''}</td><td>${distance?distance.toFixed(1)+' m':''}</td>${course.mode===2?'':`<td>${count?count.toFixed(1):''}</td>`}</tr>`}),'Fences')
  panel('Course guide',titleOf(course),`<div class="grid"><div><div class="card">${guideCanvas}</div><p class="under">${d?'Enter at A and ride towards C. X, in the middle, is marked on the plan only.':course.mode===2?'Where a fence has two pairs of flags, jump either one.':entryName(course,horse)+' covers '+stride.toFixed(2)+' m in a canter stride, with 1.80 m to land and 1.80 m to take off. Strides are counted on straight lines only.'}</p></div><div>${entries}<details><summary>Rules</summary>${rules()}</details></div></div>`,(!d?btn('walk','Walk the course'):'')+(!d&&course.mode!==2&&guideFrom==='brief'?btn('design','Plan the turns'):'')+btn('controls','Controls'),true)
  ui.querySelector('details')!.ontoggle=reveal
  map(el('course') as HTMLCanvasElement,course,guideFrom==='pause'?run.s:undefined,d?moves.flatMap(m=>m.path):planned||suggested(course,wide),true,true)
@@ -826,7 +826,7 @@ function pause(reason=''){
  page('pause','riding')
  const d=run.judge
  panel('Paused',titleOf(course),`<div class="stats">${stat('Time',time(run.s[26]))}${stat(d?'Score':'Faults',d?run.score.toFixed(2)+'%':String(+run.s[27].toFixed(1)))}</div>
- ${reason?'<p>'+reason+'</p>':''}${d&&!d.done?'<p>'+d.m.name+'. '+spoken(d.m.aid)+'</p>':''}
+ ${reason?'<p>'+reason+'</p>':''}${d&&!d.done?'<p class="now">'+d.m.name+'. '+spoken(d.m.aid)+'.</p>':''}
  <div class="list">${course.entry?'':row('retry','Restart','')}${row('guide','Course guide','')}${row('line',run.follow?'Steer it yourself':'Follow the line for me','')}${d?row('omit','Skip this movement','Scores zero'):''}${row('photo','Photo mode','')}${row('settings','Settings','')}${lessonAt<0?row('retire','Retire',''):''}${course.entry?'':row('leave','Main menu','')}</div>`,primary('continue','Continue'),false,'')
 }
 // Back in the saddle at a canter: three counts to find the reins again.
@@ -1019,7 +1019,7 @@ function results(){
  const sheet=reduceSheet(r.events,r.marks,d)
  const miss=sheet.events.find(e=>[6,7,8,14,15].includes(e.type))
  const jumps=d?[]:jumpMarks(r)
- const analysis=d?table(['Movement','×','Mark','Notes'],r.marks.map(m=>`<tr><td>${btn('moment'+Math.max(0,m.tick-450),m.name,'link')}</td><td>${m.coef}</td><td>${m.mark.toFixed(1)}</td><td>${m.reason}</td></tr>`),'Test marks'):
+ const analysis=d?!r.marks.length?'':table(['Movement','Coef.','Mark','Notes'],r.marks.map(m=>`<tr><td>${btn('moment'+Math.max(0,m.tick-450),m.name,'link')}</td><td>${m.coef}</td><td>${m.mark.toFixed(1)}</td><td>${m.reason}</td></tr>`),'Test marks'):
  jumps.length?'<div class="fences" role="group" aria-label="Fences. Select one to watch it.">'+jumps.map(q=>`<button class="g${q.grade}" data-act="moment${Math.max(0,q.tick-160)}">${q.fence}<small>${q.name}</small></button>`).join('')+'</div>':''
  const takeoff=miss&&r.events.find(e=>e.type===3&&e.attempt===miss.attempt)
  const approach=takeoff?.approach||miss?.approach
@@ -1038,7 +1038,7 @@ function results(){
  const clear=res.status===1&&!res.score,after=lesson>=0&&clear?lesson+1:lesson
  const go=own?own.actions:lesson>=0?after===course4.length?primary('circuit','Enter a Grand Prix')+btn('train','Training'):after>lesson?primary('lesson'+after,'Next: '+course4[after].name)+btn('start','Ride again'):primary('start','Try again')+btn('train','Training'):
  (out?.waiting?primary('jumpOff','Ride the jump-off'):q?.reason==='Championship complete'?primary('salute','Closing salute'):q&&!q.ended?primary('resume','Next round'):!q?primary('start','Ride again'):primary('comp','Championships'))+(course.circuit?btn('circuit','Choose a class'):'')+(rehearsal&&course.mode===2?btn('practicebrief','Practice options'):'')
- panel(headline,(lesson>=0?lessonTitle(lesson)+' · ':'')+titleOf(course)+' · '+entryName(course,horse),`<div class="${q?'grid':''}"><div>${reward?`<div class="goldgoal">${reward}</div>`:''}<div class="stats">${facts}</div>${window.desktop?'':earned.map(id=>`<p class="earned"><b>${awards[id][0]}</b>${awards[id][1]}</p>`).join('')}${coaching}${analysis}${own?.body??''}${sectorsRidden}${out?leaders(out):''}</div>${q?standings(q):''}</div>`,
+ panel(headline,(lesson>=0?lessonTitle(lesson)+' · ':'')+titleOf(course)+' · '+entryName(course,horse),`<div class="${q?'grid':''}"><div>${reward?`<div class="goldgoal">${reward}</div>`:''}<div class="stats">${facts}</div>${earned.map(id=>`<p class="earned"><b>${awards[id][0]}</b>${awards[id][1]}</p>`).join('')}${coaching}${analysis}${own?.body??''}${sectorsRidden}${out?leaders(out):''}</div>${q?standings(q):''}</div>`,
  go+(r.steps.length?btn('last','Replay'):'')+(own?'':btn('home','Main menu')),!!q||d||!!sectorsRidden||!!own?.wide,'')
  if(!view.software&&!cfg.reduced&&!d&&r.steps.length)rollReel(jumps)
 }
@@ -1579,7 +1579,7 @@ function suspend(){
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend();else if(audio.a)unlock()});window.addEventListener('blur',suspend)
 window.addEventListener('resize',()=>{menuDirty=true;lastView=0;if(screen==='riding'||screen==='replay')quality();if(screen==='replay')bottomInset=clip(1-ui.querySelector('.ride-ui')!.getBoundingClientRect().top/innerHeight,0,.52)})
-canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();suspend();page('lost');panel('Display interrupted','Graphics recovery','<p>Reload to recover your last saved round.</p>',primary('gl','Restart in WebGL 2'),false,'')})
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();suspend();page('lost');panel('Display interrupted','','<p>The graphics card stopped answering. What was saved is safe.</p>',primary('gl','Restart'),false,'')})
 // Advance the authoritative 120 Hz simulation between slow presents.
 // The display and the timer consume one elapsed-time accumulator on the
 // same thread. Neither predicts hoof events or advances a paused ride.

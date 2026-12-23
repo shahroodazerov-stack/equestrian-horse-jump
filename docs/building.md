@@ -1,0 +1,52 @@
+# Building and testing
+
+## The game
+
+Node 24 and npm are enough. The horse, the compiled simulation and every picture and sound are in `public/`.
+
+    npm ci
+    npm run dev                 # http://localhost:5173, reloads while you edit
+    npm run build               # checks the types, writes dist/, lists every file with its hash
+    npm run serve               # shows dist/ on http://localhost:3000
+
+`dist/` is the whole release. It can be served from any folder of a web server. Keep `assets/` and `sound/` beside `index.html`. The game asks for WebGL 2 and WebAssembly. No account and no game server is needed.
+
+The desktop program for Windows and Linux is built from `dist/`: see [Steam](steam.md#build).
+
+## Tests
+
+    npm test                    # rules, courses, career, saves and models, without a browser
+    node tests/pages.mjs        # every page at four sizes, by keyboard, controller and touch
+    node tests/play.mjs         # one round in the real picture
+
+`npm test` also needs Bash and a C++17 compiler named g++. The browser tests need Playwright and Chromium and the development server in another terminal. They read `BASE` or `DEV` (address of the game, see the head of each file), `CHROME` (path of the browser), `OUT` (folder for pictures) and `TIMEOUT` (milliseconds). Without a graphics card a single one can take many minutes.
+
+`tests/still-view.ts` stands in for the picture. The tests that use it (`pages`, `career-ui`, `shell`) run in a few minutes.
+
+## The simulation
+
+`sim/ride.cpp` moves the horse at 120 steps a second and decides ground contact, take-off, rails and refusals. It is compiled to `public/ride.wasm` with Emscripten 4.0.15. With `em++` on the path, or an SDK in `../emsdk`:
+
+    npm run sim
+    npm test
+    npx tsx tests/accept.ts --traces
+    npx tsx tests/line.ts --traces
+    npx tsx tests/return.ts --fixture
+    node tools/demo.mjs
+    npm run build
+
+`tools/compile.sh` holds the exact flags. `web/sim.ts` is the border between the two sides. `web/run.ts` records the inputs and restores snapshots. Build the traces again whenever inputs, movement or judging change. Recordings that would no longer play the same need a new revision. Rides of older revisions are still replayed: 5 and later by the current module, older ones by `public/ride-v4.wasm`.
+
+## Models and pictures
+
+The scripts in [tools/assets](../tools/assets) made what is in `public/`. [How they were made](assets.md#how-they-were-made) names the builder of each folder and what it needs. `node tools/audit.mjs` reads every model and picture and checks geometry, skeletons and sizes.
+
+## Watching the motion
+
+With the development server running, open `http://localhost:5173/tests/lab.html`. Drag the timeline or play at full or quarter speed. Four trails follow the hooves, squares show load, and the grid is 0.5 m wide. **Joint measurements** isolates one side.
+
+`node tests/rig.mjs`, `rigshots.mjs`, `bends.mjs` and `lab.mjs` check the same picture. The last one also needs FFmpeg. [The study of balance](balance.md) lists more.
+
+## Review of a release
+
+After a build, `node tools/quality.mjs` compares `dist/` with [the art inventory](art-review.json) and checks every hash. It returns an error for as long as a finding is open. That is on purpose and is not part of `npm test`.
