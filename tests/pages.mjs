@@ -205,7 +205,18 @@ try{
    await p.locator('.stats .stat').first().waitFor({timeout:60000});await p.evaluate(()=>{window.warp=1})
    assert.equal(await heading(p),'Clear','Lesson '+(n+1))
    await sound(p,'Lesson result '+(n+1))
-   if(n<3)await act(p,'lesson'+(n+1))
+   // What she says, one press for the rest of it, and every fence on it.
+   assert.match(await p.locator('.report blockquote').innerText(),/\d|jumps/)
+   if(n===3){
+    await act(p,'whole');assert.equal(await p.locator('.fencerow').count(),8);assert.equal(await p.locator('.courseplan .jump').count(),10)
+    await sound(p,'The whole report');await reach(p,'The whole report')
+    await act(p,'part1');assert.ok(await p.locator('.timerow').count()>5);await sound(p,'Where the time went')
+    await act(p,'part0');await p.locator('.fencerow').first().click();await p.waitForSelector('#seek')
+    await p.keyboard.press('Escape');assert.equal(await p.locator('.report.whole .fencerow').count(),8,'Back from the replay the report lies open as before')
+    await act(p,'whole')
+   }
+   // The plate has the cursor: from the finish to the next start it is one key.
+   if(n<3){assert.equal(await at(p),'lesson'+(n+1));await p.keyboard.press('Enter')}
   }
   assert.ok(await p.locator('[data-act=circuit]').count(),'The lesson ends at the Grand Prix')
   assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem('last-stride-awards')).sort()),['first','lesson'])

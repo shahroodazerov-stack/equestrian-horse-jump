@@ -52,7 +52,8 @@ export function stand(dt:number){
  const hud=document.getElementById('hud'),run=app.run
  if(!hud||hud.hidden)return
  const w=document.getElementById('word'),prompt=document.getElementById('prompt'),text=document.getElementById('cue')?.innerHTML??''
- if(left>0){left-=dt;if(left<=0)hush()}
+ // A picture that hangs for a second does not take the word with it.
+ if(left>0){left-=Math.min(dt,.1);if(left<=0)hush()}
  const talking=!!w&&left>0,asking=!!prompt&&!!text
  if(!talking&&!asking){if(!asking)cue.free();cueText='';return}
  const win={w:innerWidth,h:innerHeight},s=run.s,eye=app.view.camera

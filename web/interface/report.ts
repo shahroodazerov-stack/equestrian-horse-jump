@@ -5,8 +5,10 @@
 import {lessons} from '../../content/lessons'
 import {challenge,goldTime} from '../../content/pace'
 import {on} from '../app/actions'
+import {prepareRide,quality} from '../app/apply'
 import {page} from '../app/flow'
 import {entryName,ordinal,stat,table,time,titleOf,townOf} from '../app/format'
+import {arrive} from '../app/pages/brief'
 import {career} from '../app/pages/career'
 import {finalRank,standings} from '../app/pages/championships'
 import {fieldReport,leaders,rollReel} from '../app/pages/results'
@@ -14,8 +16,9 @@ import {Ends,Happens} from '../../content/ride-events'
 import {app} from '../app/state'
 import {awards} from '../awards'
 import {lessonTitle} from '../coach'
-import {convert} from '../competition'
+import {convert,order,placeOf} from '../competition'
 import {take} from '../focus'
+import {loadCore} from '../riding-core'
 import {judgeJump,ranked} from '../show'
 import {announce,btn,legend,ui} from '../ui'
 import type {Ride} from '../vault'
@@ -33,7 +36,7 @@ type Kept={open:boolean,said:string[]}
 let kept:Kept={open:false,said:[]}
 try{const q=JSON.parse(localStorage.getItem(place)??'{}');kept={open:q.open===true,said:Array.isArray(q.said)?q.said.filter((s:unknown)=>typeof s==='string').slice(-24):[]}}catch{}
 const keep=()=>{try{localStorage.setItem(place,JSON.stringify(kept))}catch{}}
-type Sheet={ride:Ride,account:Account,said?:Said}
+type Sheet={ride:Ride,account:Account,said?:Said,filed?:boolean}
 // Only the sheet on the table is kept.
 let shown:Sheet|undefined,whole=false,part=0
 const plus=(n:number,d=2)=>(n<0?'−':'+')+Math.abs(n).toFixed(d)
@@ -65,6 +68,7 @@ function figures(q:Sheet,all:boolean,own?:ReturnType<typeof career.after>){
  const final=session?.reason==='Championship complete'?finalRank(session):0
  if(final&&final<Infinity)list.push(figure(tr`Place`,ordinal(final)))
  else if(v.place)list.push(figure(tr`Place`,ordinal(v.place)))
+ else if(session){const all=order(session),me=all.find(k=>k.player)!;if(!me.out)list.push(figure(tr`Place so far`,tr`${ordinal(placeOf(session,all,me))} of ${all.filter(k=>!k.out).length}`))}
  else if(out?.waiting)list.push(figure(tr`In the jump-off`,counted(out.rows.filter(k=>!k.out&&!k.faults).length,'rider')))
  if(own?.facts)list.push(own.facts)
  if(r.time)list.push(figure(tr`Time`,time(r.time)))
@@ -125,17 +129,19 @@ export function report(){
  const next=own?undefined:offer({clear:a.clear,done:a.done,time:r.time,place:v.place??0,gap:v.gap,...(fault?{fence:{index:fault.index,name:fault.fence}}:{})})
  const more=next&&another(next)
  // The career keeps its own buttons and tells its news above them.
- const notes=(own?.body.match(/<p class="noteline">.*?<\/p>/g)??[]).join(''),body=own?.body.replace(/<p class="noteline">.*?<\/p>/g,'')
- const board=session?standings(session):out?leaders(out):body??''
+ const notes=(own?.body.match(/<p class="noteline">.*?<\/p>/g)??[]).join('')
+ const board=session?standings(session):out?leaders(out):own?.body??''
  const parts:[string,string][]=[[tr`Fences`,a.jumps.length?rows(a,ride.version):''],[tr`Time`,c.mode===2?fieldReport(ride)||clock(a):clock(a)],[session||out||own?tr`Standings`:'',board]].filter((q):q is [string,string]=>!!q[0]&&!!q[1])
  part=Math.min(part,Math.max(0,parts.length-1))
  const speech=said?`<blockquote>${said.text}<cite>${tr`${trainer}, trainer`}</cite></blockquote>`:''
- const earned=app.earned.map(id=>`<p class="earned"><b>${awards[id][0]}</b>${awards[id][1]}</p>`).join('')
- const leave=c.entry?'':btn('home',`<i>${legend.back}</i>${tr`Main menu`}`,'crumb')
+ const earned=app.earned.map(id=>`<p class="earned"><b>${awards[id][0]}</b>${awards[id][1]}</p>`).join(''),words=`<div class="spoken">${speech}${notes&&!whole?notes:''}${earned}</div>`
+ // Out of the archive the way back leads there, also after a replay.
+ const filed=!!q.filed;if(filed)app.backPage='archive'
+ const leave=c.entry?'':btn(filed?'back':'home',`<i>${legend.back}</i>${filed?tr`Replays`:tr`Main menu`}`,'crumb')
  const small=(more?btn(more,tr`Ride again`,'link'):'')+(parts.length?btn('whole',whole?tr`Less`:tr`The whole report`,'link'):'')+(ride.steps.length?btn('last',tr`Replay`,'link'):'')+(app.rehearsal&&c.mode===2&&!own?btn('practicebrief',tr`Practice options`,'link'):'')+(c.circuit&&!own?btn('circuit',tr`Choose a class`,'link'):'')
  const offered=own?own.actions:`<button class="primary" data-act="${next!.act}" data-first>${next!.text}</button>`
  const top=`<header><div><h2>${headline}</h2><p class="kicker">${where}. ${who}.</p></div>`
- ui.innerHTML=`<div class="cover panel over report${whole?' whole':''}"><section class="sheet paper">${whole?`${top}${figures(q,true,own)}${speech}</header><div class="body evidence">${c.mode===1||!a.line.length?'':drawing(q)}<div class="columns">${parts.length>1?`<div class="tabs" data-main>${parts.map((k,i)=>`<button class="tab${i===part?' active':''}" data-act="part${i}" aria-pressed="${i===part}">${k[0]}</button>`).join('')}</div>`:''}<div class="column">${parts[part]?.[1]??''}</div></div></div>`:`${top}${figures(q,false,own)}</header><div class="body">${speech}${notes}${earned}</div>`}<footer class="bar"><div class="actions">${offered}</div><div class="also">${small}${leave}</div></footer></section></div>`
+ ui.innerHTML=`<div class="cover panel over report${whole?' whole':''}"><section class="sheet paper">${whole?`${top}${figures(q,true,own)}${words}</header><div class="body evidence">${c.mode===1||!a.line.length?'':drawing(q)}<div class="columns">${parts.length>1?`<div class="tabs" data-main>${parts.map((k,i)=>`<button class="tab${i===part?' active':''}" data-act="part${i}" aria-pressed="${i===part}">${k[0]}</button>`).join('')}</div>`:''}<div class="column">${parts[part]?.[1]??''}</div></div></div>`:`${top}${figures(q,false,own)}</header><div class="body">${words}</div>`}<footer class="bar"><div class="actions">${offered}</div><div class="also">${small}${leave}</div></footer></section></div>`
  announce([headline,where,said?.text].filter(Boolean).join('. '))
  point();unroll()
  if(!app.view.software&&!app.cfg.reduced&&ride.steps.length&&!app.reel)rollReel(a.jumps.map(j=>({grade:wrong(j)?0:judgeJump(j.lift?.approach,c.g[j.index].w).grade||1,tick:j.tick,height:c.g[j.index].h})))
@@ -160,11 +166,14 @@ function unroll(){
 }
 // A ride out of the archive, on the same paper. It brings its own course and
 // horse, and stands outside every class.
-export function reportOf(ride:Ride){
- Object.assign(app,{lastResult:ride,course:ride.c,horse:ride.horse,outcome:undefined,round:undefined,lessonAt:-1,earned:[],grandPrix:undefined})
- kept.open=true;page('results','archive');report()
+export async function reportOf(ride:Ride){
+ await loadCore(ride.version)
+ arrive(ride.c,()=>{
+  Object.assign(app,{lastResult:ride,course:ride.c,horse:ride.horse,outcome:undefined,round:undefined,lessonAt:-1,earned:[],grandPrix:undefined})
+  quality();prepareRide(ride.c,ride.horse);app.view.reset()
+  page('results','archive');shown={...sheetOf(ride),filed:true};whole=true;part=0;report()
+ })
 }
-export const shownSheet=()=>shown
 on('whole',()=>{whole=!whole;kept.open=whole;keep();report();take(ui.querySelector<HTMLElement>('[data-act=whole]'))})
 on('part*',id=>{part=id;report();take(ui.querySelector<HTMLElement>(`[data-act=part${id}]`))})
-on('report*',id=>{const r=app.disk.rides[id];if(r)reportOf(r)})
+on('report*',id=>{const r=app.disk.rides[id];if(r)void reportOf(r)})
