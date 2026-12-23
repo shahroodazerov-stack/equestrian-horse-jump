@@ -23,12 +23,12 @@ export const stops:Stop[]=[
  {city:'Rome',name:'Piazza di Siena',scene:'villa',seat:0xd3b499,trim:0x74313a,gold:0xe1af66,light:'Golden hour',sand:false,place:'rome',region:'borghese',murk:1.6,flag:'villa',sky:25,screen:{x:-37,y:2.2,z:-69.6},sides:[{stand:'gradoni',rows:5},{stand:'gradoni',rows:5},{},{stand:'gradoni',rows:5}],
   description:'Low steps of old stone around the oval, and the tall umbrella pines of the Villa Borghese.'},
  {city:'Paris',name:'Grand Palais',scene:'glass',seat:0x486966,trim:0x2f5f56,gold:0xd9ac5d,light:'Glass daylight',sand:true,screen:{x:-27,y:8.3,z:-76.2},description:'The great nave under its glass vault and dome, all pale green steel and stone.'},
- {city:'Monaco',name:'Port Hercule',scene:'harbour',seat:0xe7d5cd,trim:0xaf2936,gold:0xf5cb91,light:'Riviera sun',sand:true,place:'monaco',region:'riviera',murk:1.25,flag:'harbour',screen:27,sides:[open,terrace,{},{roof:'canopy'}],
+ {city:'Monaco',name:'Port Hercule',scene:'harbour',seat:0xe7d5cd,trim:0xaf2936,gold:0xf5cb91,light:'Riviera sun',sand:true,place:'monaco',region:'riviera',murk:1.25,flag:'harbour',screen:{x:36,y:.2,z:-68},sides:[open,open,{},{roof:'canopy'}],
   description:'A small ring on the quay, yachts at the rail, the Rock ahead and La Condamine rising behind the stand.'},
  {city:'Doha',name:'Al Shaqab',scene:'crescent',seat:0x914a5c,trim:0x791537,gold:0xd9af64,light:'Blue hour',sand:true,place:'doha',region:'rayyan',murk:1.8,flag:'crescent',sides:[{stand:'shaqab'},{stand:'shaqab'},{},{stand:'shaqab'}],
   description:'Two great shells of steel, drawn like a desert tent over the stands of Al Shaqab, under lights.'},
  {city:'Geneva',name:'Palexpo',scene:'hall',seat:0x456491,trim:0x193265,gold:0xe54445,light:'Indoor final',sand:true,description:'An enclosed exhibition hall with overhead light bridges, red banners and stacked suites.'},
- {city:'London',name:'Royal Hospital',scene:'royal',seat:0x495976,trim:0x152853,gold:0xc2a56a,light:'London summer',sand:true,place:'london',region:'chelsea',murk:1.9,flag:'royal',sky:13,screen:27,sides:[{roof:'canopy'},terrace,{},terrace],
+ {city:'London',name:'Royal Hospital',scene:'royal',seat:0x495976,trim:0x152853,gold:0xc2a56a,light:'London summer',sand:true,place:'london',region:'chelsea',murk:1.9,flag:'royal',sky:13,screen:{x:-37,y:.2,z:-67},sides:[open,{roof:'canopy'},{},terrace],
   description:'On the South Grounds, before the brick wings and lantern of the Royal Hospital, with the Thames behind.'},
  // Built from surveys of the real places. See tools/assets/places.
  ...grounds

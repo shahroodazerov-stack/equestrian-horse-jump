@@ -1,0 +1,66 @@
+// The nearest guests leave their cards and become figures. Everybody is there
+// exactly once, as a card, as a figure, or as so much of one and the rest of
+// the other. And what a figure does follows from the ride alone.
+import assert from 'node:assert/strict'
+import {readFileSync,statSync} from 'node:fs'
+import * as T from 'three'
+import {schooling} from '../../content/courses'
+import {visit} from '../../content/circuit'
+import {invite,pairFrom} from '../../web/people/crowd-parties'
+import {actor,bearing,natures,railActs,seatedActs,standingActs} from '../../web/people/crowd-acting'
+import {near,neighbourhood,share,type Lens} from '../../web/people/crowd-near'
+import {railKit,seatedKit} from '../../web/people/crowd-wardrobe'
+import {carrier,unpack} from '../../web/people/crowd-pack'
+import {feel} from '../../web/people/crowd-mood'
+import {reservation} from '../../web/seating'
+import {rand} from '../../web/mesh'
+import type {Person} from '../../web/crowd'
+
+const people:Person[]=[],r=rand(9)
+for(let b=0;b<9;b++)for(const {row,col} of reservation(14,15,196,b+3))people.push({x:49.1+row*.84,y:1.59+row*.386,z:(b-4)*10.5-4.6+col*.614,yaw:-Math.PI/2+(r()-.5)*.3,size:1,phase:r()*6.283,shade:1})
+for(let z=-55;z<55;z+=.7+1.6*r()*r())people.push({x:46.9,y:0,z,yaw:-Math.PI/2,size:1,phase:r()*6.283,shade:1,stand:true})
+const list=invite(people,visit(schooling,1,0,false)),choose=neighbourhood(list)
+const eye=new T.PerspectiveCamera(),m=new T.Matrix4(),f=new T.Frustum()
+function lens(from:number[],to:number[],fov:number):Lens{
+ eye.fov=fov;eye.aspect=16/9;eye.updateProjectionMatrix();eye.position.fromArray(from);eye.lookAt(to[0],to[1],to[2]);eye.updateMatrixWorld();f.setFromProjectionMatrix(m.multiplyMatrices(eye.projectionMatrix,eye.matrixWorldInverse))
+ const planes=new Float32Array(16);f.planes.slice(0,4).forEach((p,i)=>planes.set([p.normal.x,p.normal.y,p.normal.z,p.constant],i*4))
+ return {x:from[0],y:from[1],z:from[2],zoom:2.7475/eye.projectionMatrix.elements[5],planes}
+}
+const point=new T.Vector3(),away=(i:number,l:Lens)=>Math.hypot(list[i].x-l.x,list[i].y+.8-l.y,list[i].z-l.z)*l.zoom
+let last=NaN,most=0,slowest=0
+for(let k=0;k<=400;k++){
+ // Along the rail, in to the front row, and once with a long lens from far across.
+ const u=k/400,l=k<200?lens([41+4*u,2.4,-40+80*u],[52,3.5,-36+80*u],42):lens([-30+76*(u-.5)*2,2.2,-6],[52,3.6,-8],12+60*(u-.5))
+ const t=performance.now(),q=choose(l,near.most);slowest=Math.max(slowest,k>40?performance.now()-t:0)
+ assert(q.count<=near.most+6,'Too many figures: '+q.count);most=Math.max(most,q.count)
+ const figure=new Map<number,number>();for(let j=0;j<q.count;j++){assert(!figure.has(q.who[j]),'Someone is there twice');figure.set(q.who[j],share(q.distance[j],q.edge,q.band))}
+ for(let i=0;i<list.length;i++){
+  // What the card leaves out, as crowd.ts works it out on the graphics card.
+  const gone=Math.min(1,Math.max(0,(q.edge-away(i,l))/q.band)),there=figure.get(i)??0
+  if(there>0||gone===0)assert(Math.abs(there-gone)<2e-3,'Guest '+i+' is '+there+' of a figure and '+(1-gone)+' of a card')
+  else assert(!f.containsPoint(point.set(list[i].x,list[i].y+.8,list[i].z)),'Guest '+i+' is neither card nor figure')
+ }
+ if(k&&k!==200)assert(Math.abs(q.edge-last)<1.3,'The edge jumps from '+last+' to '+q.edge);last=q.edge
+}
+assert(most>.95*near.most);assert.equal(choose(lens([0,6000,0],[1,7000,0],50),near.most).count,0)
+{const t=performance.now();const l=lens([43,2.4,-6],[52,3.6,-8],42);for(let i=0;i<200;i++)choose(l,near.most);const ms=(performance.now()-t)/200;assert(ms<.3,'Choosing takes '+ms.toFixed(2)+' ms');console.log({figures:most,choosing:+ms.toFixed(3),slowest:+slowest.toFixed(2)})}
+// The file.
+const raw=readFileSync('public/crowd/near.bin'),pack=await unpack(raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.length) as ArrayBuffer)
+assert(statSync('public/crowd/near.bin').size<6e6);assert.equal(carrier.length,26);carrier.forEach((c,i)=>assert(c<i))
+for(const [kind,n] of [['seated',31],['standing',32],['rail',24]] as const)for(let i=0;i<n;i++){
+ const q=pack.people.get(kind+i);assert(q,'No figure for '+kind+' '+i);const {shape:s}=q
+ assert(s.full.length/3<4200&&s.lite.length<s.full.length*.75,kind+i+' has '+s.full.length/3+' triangles');for(const k of s.full)assert(k<s.n);for(const k of s.lite)assert(k<s.n);assert(s.poses[0]===0)
+ let tall=0;for(let v=0;v<s.n;v++)tall=Math.max(tall,s.position[v*4+1]/6000-s.floor);assert(tall>1.2&&tall<2.15,kind+i+' is '+tall+' m tall')
+}
+assert.equal(pack.couples.size,8);assert.equal(seatedActs.length,31);assert.equal(standingActs.length,32);assert.equal(railActs.length,24);assert.equal(railKit.length,pairFrom+8);assert.equal(seatedKit.length,28)
+// Behaviour: a function of the ride at one tick, and different people do different things.
+{
+ const all=natures(list),act=actor(pack.poses),mood=feel(schooling),s=new Float32Array(200),o=bearing(),g=schooling.g[2];s[19]=-1;s[24]=3;s[4]=6;s[1]=g.p[0];s[2]=g.p[1]
+ const at=(tick:number,rail:number,over=Infinity)=>{s[0]=tick;s[64+2]=rail;s[24]=Number.isFinite(over)?schooling.g.length-1:3;const m_=mood.read(s,over);return all.map(n=>{act(n,tick/120,m_,1,o);let best=0,sum=0;const w:number[]=[];for(let i=0;i<o.count;i++){sum+=o.weight[i];w[o.pose[i]]=(w[o.pose[i]]??0)+o.weight[i]}for(const k in w)if(w[k]>(w[best]??0))best=+k;assert(Math.abs(sum-1)<1e-5&&o.weight.every(x=>x>=0&&Number.isFinite(x)));return pack.poses[best]+(o.dismay>.15?' dismay':'')+(o.cheer>.5?' cheer':'')})}
+ const count=(l:string[],w:string)=>l.filter(x=>x.includes(w)).length/l.length
+ const quiet=at(3000,0),fall=at(3090,3000),clear=at(3000,0,3.2),late=at(3000,0,30);assert.deepEqual(at(3000,0),quiet,'A second look found other people')
+ assert(new Set(quiet).size>8,'Everybody sits alike');assert(count(fall,'dismay')>.4&&count(quiet,'dismay')===0);assert(count(clear,'cheer')>.8&&count(clear,'watch')<.2&&count(late,'cheer')<.1)
+ assert(all.filter(n=>n.side).length>.5*all.length);for(const n of all)if(n.side)assert.equal(all.filter(q=>q.pair===n.pair).length,2)
+ const show=(l:string[])=>Object.entries(l.reduce((a,x)=>{a[x]=(a[x]??0)+1;return a},{} as Record<string,number>)).sort((a,b)=>b[1]-a[1]).slice(0,9).map(([k,v])=>k+' '+v).join(', ')
+ console.log('Waiting:',show(quiet));console.log('A rail:',show(fall));console.log('Clear:',show(clear))
+}
