@@ -291,7 +291,8 @@ tr.me .move{color:inherit}
 .scales .far :is(b,small){white-space:nowrap}
 .ring .stall{gap:1rem}
 .ring .stall .fresh{margin-left:auto;flex:none;width:auto;display:grid;grid-template-columns:auto auto;gap:0 .6rem}
-@media (max-width:1500px){.entry .order :is(td,th):nth-child(4){display:none}}
+/* The page grows with the window, so the place in the world never has room here. */
+.entry .order :is(td,th):nth-child(4){display:none}
 /* A horse on its own page: its numbers on the left, the book about it on the
    right. The book is ruled, and the months stand in its margin. */
 .ownhorse{align-items:start}
