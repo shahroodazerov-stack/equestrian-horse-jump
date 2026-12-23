@@ -154,7 +154,7 @@ export function photographGround(mat:T.MeshStandardMaterial|T.MeshLambertMateria
    if(bare>0.)bare=smoothstep(.60,.76,bare*.36+.30*groundNoise(q*5.3)+.27*groundNoise(q*17.)+.16*(1.-groundCavity));
    vec3 dirt=vec3(0.);
    if(bare>0.){
-    dirt=mix(texture2D(soil,soil1).rgb,texture2D(soil,soil2).rgb,pick)*vec3(.40,.53,.62)*clamp(dot(paint,vec3(.3,.6,.1)),.45,1.1);
+    dirt=mix(texture2D(soil,soil1).rgb,texture2D(soil,soil2).rgb,pick)*vec3(.25,.37,.48)*clamp(dot(paint,vec3(.3,.6,.1)),.45,1.1);
     // Clods, pressed prints and the damp lip under the standing grass.
     vec3 e1=texture2D(soilRelief,soil1).xyz,e2=texture2D(soilRelief,soil2).xyz;
     vec2 es=mix(e1.xy*2.-1.,back(e2.xy*2.-1.,vec2(.777,.629)),pick)*2.1;float ez=mix(e1.z,e2.z,pick);

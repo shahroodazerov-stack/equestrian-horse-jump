@@ -124,7 +124,7 @@ function blades(sc:T.Scene,site:Site,records:Impression[],low:boolean,sun:T.Vect
     bladeUp=position.y;
    `).replace('void main() {','vec2 uv0(){return vec2(position.x+.5,position.y);}\nvoid main() {').replace('#include <beginnormal_vertex>',`
     // Light falls on the lawn as a whole, not on each paper-thin card.
-    vec3 objectNormal=normalize(vec3(.28*sin(root.z),1.,.28*cos(root.z)));
+    ${site.short?'// A low sun would light one card and leave the next one black, so short grass leans less.\n    vec3 objectNormal=normalize(vec3(.09*sin(root.z),1.,.09*cos(root.z)));':'vec3 objectNormal=normalize(vec3(.28*sin(root.z),1.,.28*cos(root.z)));'}
    `).replace('#include <begin_vertex>',`
     float span=${span.toFixed(1)};
     vec2 at=root.xy+span*floor((centre-root.xy)/span+.5);
@@ -157,13 +157,13 @@ function blades(sc:T.Scene,site:Site,records:Impression[],low:boolean,sun:T.Vect
     ${site.wild?`// Every blade has its own age: fresh, ripe or straw. The feet stand in each other's shade.
     vec3 hue_=leaf.rgb/max(.02,dot(leaf.rgb,vec3(.3,.6,.1)));float dry_=clamp((hue_.r-1.02)*2.6+.42*lawnAge+.25*bladeUp*bladeUp,0.,1.);
     leaf.rgb=mix(leaf.rgb,vec3(dot(leaf.rgb,vec3(.3,.6,.1))),.45);vec3 lawnTone=mix(lawnBase,lawnDry,dry_*.72)*(.40+.82*smoothstep(-.05,.85,bladeUp));`:site.short?`// The scan holds dead and pale leaves. In a kept lawn they stand out less.
-    float grey_=dot(leaf.rgb,vec3(.3,.6,.1));leaf.rgb=mix(vec3(mix(.180,grey_,.40)),leaf.rgb,.16)*1.72;vec3 lawnTone=lawnBase*(.54+.68*bladeUp);`:'vec3 lawnTone=lawnBase;'}
+    float grey_=dot(leaf.rgb,vec3(.3,.6,.1));leaf.rgb=mix(vec3(mix(.180,grey_,${low?'.10':'.36'})),leaf.rgb,${low?'.05':'.14'})*${low?'1.95':'1.80'};vec3 lawnTone=lawnBase*(${low?'.84+.18':'.64+.52'}*bladeUp);`:'vec3 lawnTone=lawnBase;'}
     diffuseColor=vec4(lawnTone*leaf.rgb*2.1,leaf.a);
    `).replace('#include <normal_fragment_begin>','vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;')
    .replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
     // Leaves between the lens and the sun glow with transmitted light.
     float through=pow(max(0.,dot(normalize(vViewPosition),-normalize((viewMatrix*vec4(toSun,0.)).xyz))),2.5);
-    reflectedLight.directDiffuse*=vec3(1.)+through*bladeUp*vec3(1.5,1.35,.5);
+    reflectedLight.directDiffuse*=vec3(1.)+through*bladeUp*${site.short?'vec3(.62,.56,.18)':'vec3(1.5,1.35,.5)'};
     reflectedLight.indirectDiffuse*=.7+.3*bladeUp;
     ${site.short?'// A wet leaf stands on edge. It does not mirror the sky as a flat field would.\n    normal=normalize(normal+1.1*normalize(vViewPosition));':''}
    `)
