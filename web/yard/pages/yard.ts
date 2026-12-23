@@ -26,11 +26,11 @@ import type {Deed} from '../hands'
 import type {Life} from '../life'
 import {treats} from '../care'
 import {yard,type Way,type Yard} from './play'
-import {dressed,lifeIn,moodOf,papersIn,stalls,store,type Stall,type Stalls} from './stalls'
+import {dressed,firstLine,lifeIn,moodOf,papersIn,stalls,store,type Stall,type Stalls} from './stalls'
 
 type Mode='box'|'slate'|'work'|'after'
 let made:Yard|undefined,turn=0,from='home',mode:Mode='box',at=0,all:Stalls,now:Life|undefined,kind:Hung|undefined
-let hands:Input|undefined,pointed:Hung|undefined,showing=false,running=false,steer:typeof input.steerCam|undefined,acts:typeof input.action|undefined,note='',timers:number[]=[],told=new Set<string>(),field:1|2=1
+let hands:Input|undefined,pointed:Hung|undefined,showing=false,running=false,steer:typeof input.steerCam|undefined,acts:typeof input.action|undefined,note='',timers:number[]=[],worked=false,told=new Set<string>(),field:1|2=1
 const stall=():Stall=>all.list[at],life=()=>now!
 const later=(ms:number,f:()=>void)=>{const t=turn;timers.push(window.setTimeout(()=>{if(t===turn&&app.screen==='yard')f()},ms))}
 const hush=()=>{for(const t of timers.splice(0))clearTimeout(t)}
@@ -39,7 +39,7 @@ const hush=()=>{for(const t of timers.splice(0))clearTimeout(t)}
 export function openYard(){
  all=stalls(app.disk.career);at=Math.min(at,all.list.length-1)
  page('yard','yard-out');quality(true)
- mode='box';note='';pointed=undefined;hush()
+ mode='box';note='';worked=false;pointed=undefined;hush()
  document.body.classList.add('in-yard');canvas.classList.add('away')
  now=stall().away?undefined:lifeIn(stall(),all.at)
  hands?.dispose();hands=handOf(canvas);steer??=input.steerCam;acts??=input.action
@@ -79,11 +79,11 @@ new MutationObserver(()=>{if(app.screen!=='yard'&&document.body.classList.contai
 // --- What is written over the picture ----------------------------------------
 const thingButton=(k:Hung)=>`<button class="hung" data-act="yard-do-${k}" data-hung="${k}"${k==='groom'?' data-first':''}${now?'':' disabled'}><b>${nameOfHung(k)}</b><small>${now?besideLine(k,now,all.at,stall().horse.name):''}</small></button>`
 function render(){
- const s=stall(),n=s.horse.name,q=slate()
- ui.innerHTML=`<div class="yard ${mode}"><header><h2>${n}</h2><p role="status">${note||(now?q.standing:q.about)}</p>${all.saved?'':`<small>${tr`Without a career this lasts until you close the game.`}</small>`}</header>
+ const s=stall(),n=s.horse.name,q=slate(),line=now?firstLine(all,at,worked):q.about
+ ui.innerHTML=`<div class="yard ${mode}"><header><h2>${n}</h2><p role="status">${note||line}</p>${all.saved?'':`<small>${tr`Without a career this lasts until you close the game.`}</small>`}</header>
  <div class="things">${hung.map(thingButton).join('')}<button class="hung board" data-act="yard-slate" data-hung="slate"><b>${tr`Slate`}</b></button></div>
  <footer>${all.list.length>1?`<div class="zones boxes" role="group" aria-label="${tr`Boxes`}">${all.list.map((q,i)=>`<button data-act="yard-box${i}" aria-pressed="${i===at}">${q.horse.name}</button>`).join('')}</div>`:''}<div class="ways"><button class="plain" data-act="yard-dress">${tr`Dress`}</button><button class="crumb" data-act="back"><i>${legend.back}</i>${tr`Back`}</button></div></footer></div>`
- announce(now?tr`${n}. ${q.standing}`:tr`${n}. ${q.about}`);place()
+ announce(tr`${n}. ${line}`);place()
 }
 function readSlate(){
  const q=slate();mode='slate';app.backPage='yard-box';made?.read(true)
@@ -156,13 +156,13 @@ function settleDeed(deed:Deed){
 }
 // Back at the box. It has not forgotten what happened a minute ago.
 function back_(){
- const worked=mode==='after'||mode==='work';hush();mode='box';kind=undefined;app.backPage='yard-out';hands?.dispose();hands=handOf(canvas);if(acts)input.action=acts
- if(!worked){made?.read(false);render();if(app.byHand)land('yard');return}
- dip(()=>{render();step_('back');if(app.byHand)land('yard');if(note)later(7000,()=>{note='';const p=ui.querySelector('.yard.box header p');if(p)p.textContent=slate().standing})})
+ const was=mode==='after'||mode==='work';worked||=was;hush();mode='box';kind=undefined;app.backPage='yard-out';hands?.dispose();hands=handOf(canvas);if(acts)input.action=acts
+ if(!was){made?.read(false);render();if(app.byHand)land('yard');return}
+ dip(()=>{render();step_('back');if(app.byHand)land('yard');if(note)later(7000,()=>{note='';const p=ui.querySelector('.yard.box header p');if(p)p.textContent=firstLine(all,at,true)})})
 }
 function walkTo(i:number){
  if(mode!=='box'||i===at||!all.list[i])return
- const way=i>at?'right':'left';at=i;note='';now=stall().away?undefined:lifeIn(stall(),all.at);pointed=undefined
+ const way=i>at?'right':'left';at=i;note='';worked=false;now=stall().away?undefined:lifeIn(stall(),all.at);pointed=undefined
  hush();render();dip(()=>step_(way))
  ui.querySelector<HTMLElement>(`[data-act=yard-box${i}]`)?.focus({preventScroll:true})
 }
