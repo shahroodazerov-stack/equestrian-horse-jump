@@ -159,3 +159,13 @@ export function advise(l:Life,at:Moment,aim:'build'|'show'|'rest'='build'):{key:
  }
  return best!
 }
+
+// --- What a week did -----------------------------------------------------------------------
+// Ten numbers: the six skills, legs, mood, trust and weight. A week is counted
+// from where the last one ended, so what you did with it on the days between,
+// and what it learned at a show, is in it as well.
+export const marks=(l:Life):number[]=>[...l.skill,l.body.legs,100-l.sour,l.trust,l.body.weight].map(two)
+export function noted(l:Life,was:Life,asked:readonly number[],away:boolean,at:Moment):Life{
+ const stood=marks(l),from=was.last?.[4]??marks(was);l.last=[at,asked.map(letter).join(''),Number(away),stood.map((n,i)=>two(n-from[i])||0),stood];return l
+}
+export const daysOf=(s:string)=>[...s].map(c=>parseInt(c,36)).map(k=>work[k]?k:0)

@@ -65,6 +65,7 @@ export type Life={
  fed?:string[]                    // treats it has been offered
  form?:[fit:number,tired:number,used:number,days:string]  // from web/yard/training: two curves, what the legs are used to, the last fourteen days
  own?:number                      // the plan is your own, written while the career stood on this one of its three
+ last?:[at:Moment,asked:string,away:number,by:number[],stood:number[]]  // the last week, from web/yard/training: seven days as they were asked for, what changed, and where it stood at the end. See `marks`
  signs?:[what:string,since:Moment,leg:number,choice?:number][]  // from web/yard/health: what can be seen, and what you said about it
 }
 
@@ -151,6 +152,6 @@ export function sound(l:unknown):l is Life{
   &&Array.isArray(q.memory)&&q.memory.length<=16&&q.memory.every(m=>Array.isArray(m)&&word(m[0])&&num(m[1],-100,100)&&num(m[2],-52*40,52*400))
   &&Array.isArray(q.diary)&&q.diary.length<=200&&q.diary.every(e=>Array.isArray(e)&&num(e[0],-52*40,52*400)&&word(e[1])&&e.slice(2).every(a=>typeof a==='number'?Number.isFinite(a):word(a)))
   &&(q.did===undefined||Array.isArray(q.did)&&q.did.length===2&&num(q.did[0],-52*40,52*400)&&num(q.did[1],0,7))&&(q.fed===undefined||Array.isArray(q.fed)&&q.fed.length<=12&&q.fed.every(k=>word(k)))
-  &&(q.form===undefined||Array.isArray(q.form)&&q.form.length===4&&q.form.slice(0,3).every(n=>num(n,0,400))&&word(q.form[3],14))&&(q.own===undefined||num(q.own,0,2))
+  &&(q.form===undefined||Array.isArray(q.form)&&q.form.length===4&&q.form.slice(0,3).every(n=>num(n,0,400))&&word(q.form[3],14))&&(q.own===undefined||num(q.own,0,2))&&(q.last===undefined||Array.isArray(q.last)&&q.last.length===5&&num(q.last[0],-52*40,52*400)&&word(q.last[1],7)&&num(q.last[2],0,1)&&row(q.last[3],10,-100,100)&&row(q.last[4],10,0,100))
   &&(q.signs===undefined||Array.isArray(q.signs)&&q.signs.length<=4&&q.signs.every(g=>Array.isArray(g)&&word(g[0])&&num(g[1],-52*40,52*400)&&num(g[2],-1,3)&&(g[3]===undefined||num(g[3],0,2))))
 }

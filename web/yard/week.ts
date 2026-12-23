@@ -5,7 +5,7 @@ import {clamp,drawn,feeling,remember,temper,tempers,tenth,write,type Life,type M
 import {needs,trusted,worthOf} from './care'
 import {heightOf,homebred,matured} from './growth'
 import {spared,watch} from './health'
-import {awayDays,day,eased,inHand,planFor,readiness} from './training'
+import {awayDays,day,eased,inHand,noted,planFor,readiness,type Seven} from './training'
 
 // What the week was, as the career knows it. `plan` is rest, flatwork or
 // jumping at home, unless the horse has a plan of your own. `rounds` were ridden
@@ -13,10 +13,13 @@ import {awayDays,day,eased,inHand,planFor,readiness} from './training'
 // for. `vet` is how far the building for the care of horses has come. `quiet` is
 // for a mare: 1 in foal and past the fourth month, 2 with a foal at foot.
 export type Week={away:boolean,rounds:number,tall:number,plan:number,vet?:number,quiet?:0|1|2}
+// What the groom makes of a plan: field and hedges for a mare in foal, a gentle
+// start after a long rest, and nothing that a sign speaks against.
+export const asDone=(l:Life,plan:Seven,kind:number,quiet:0|1|2,at:Moment):Seven=>quiet?plan.map((k,i)=>quiet===1&&k>1&&k!==9&&i%3===2?8:0) as Seven:spared(l,eased(l,plan,kind),at)
 export function pass(was:Life,w:Week,at:Moment):Life{
  const l=structuredClone(matured(was,at)),b=l.body,seen=l.did?.[0]===at?l.did[1]:0,cm=heightOf(l.skill)
  // --- Seven days, as planned or as the groom had to change them
- const plan=planFor(l,w.plan),asked=w.quiet?plan.map((k,i)=>w.quiet===1&&k>1&&k!==9&&i%3===2?8:0) as typeof plan:eased(l,plan,w.plan),days=w.away?awayDays(Math.round(w.rounds)):spared(l,asked,at).map(k=>[k,0] as [number,number])
+ const plan=planFor(l,w.plan),days=w.away?awayDays(Math.round(w.rounds)):asDone(l,plan,w.plan,w.quiet??0,at).map(k=>[k,0] as [number,number])
  if(l.own!==clamp(w.plan,0,2))delete l.own
  l.plan=[...plan]
  for(const [k,rounds] of days)day(l,k,at,{vet:w.vet,tall:w.tall,rounds})
@@ -35,7 +38,7 @@ export function pass(was:Life,w:Week,at:Moment):Life{
  if(inHand(l)<-.5&&!l.diary.slice(-6).some(e=>e[1]==='empty'))write(l,at,'empty')
  if(l.sour>62&&!l.diary.slice(-6).some(e=>e[1]==='sour'))write(l,at,'sour')
  observe(l,at)
- return l
+ return noted(l,was,plan,w.away,at)
 }
 // About once in five weeks somebody notices something about this horse, and what
 // it is comes from its character: the further from the middle, the more often.
