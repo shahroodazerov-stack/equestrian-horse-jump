@@ -15,7 +15,7 @@ import {career} from '../../app/pages/career'
 import {goHome} from '../../app/pages/home'
 import {stable} from '../../app/pages/stable'
 import {canDraw,discardDraw} from '../../app/preview'
-import {onScreen} from '../../app/screens'
+import {onScreen,screenOf} from '../../app/screens'
 import {app,canvas} from '../../app/state'
 import {land} from '../../focus'
 import {firstView} from '../../present'
@@ -38,6 +38,7 @@ const hush=()=>{for(const t of timers.splice(0))clearTimeout(t)}
 
 // --- Coming and going ---------------------------------------------------------
 export function openYard(){
+ watch()
  all=stalls(app.disk.career);at=Math.min(at,all.list.length-1)
  page('yard','yard-out');quality(true)
  mode='box';note='';worked=false;pointed=undefined;hush()
@@ -47,8 +48,11 @@ export function openYard(){
  app.audio.clear();hear??=ears(app.audio,()=>app.cfg.horseMix)
  hands?.dispose();hands=handOf(canvas);steer??=input.steerCam;acts??=input.action
  input.steerCam=(x,y)=>{if(mode!=='box'||!hands)return;const h=hands.hand;h.on=true;h.x=Math.max(-1,Math.min(1,h.x+x*.8));h.y=Math.max(-1,Math.min(1,h.y-y))}
+ // The words wait for the light. If it takes too long they come alone.
+ if(app.view.models()){document.body.classList.add('yard-dark');later(9000,light)}
  render();if(made)step_('in');else void build()
 }
+const light=()=>document.body.classList.remove('yard-dark')
 async function build(){
  const mine=++turn,models=app.view.models()
  // Without a picture the page still answers, as in the tests of the interface.
@@ -58,7 +62,7 @@ async function build(){
   const got=await yard(v.r,models,app.idle,{low:low(),rich:cinematic,software:v.software},()=>[innerWidth,innerHeight],hear)
   if(mine!==turn||app.screen!=='yard'){got.dispose();return}
   made=got;step_('in')
- }catch(error){console.error(error);if(mine===turn)toast(tr`The yard could not be shown. The groom looks after the horses.`)}
+ }catch(error){console.error(error);light();if(mine===turn)toast(tr`The yard could not be shown. The groom looks after the horses.`)}
 }
 const guest=()=>{const s=stall(),l=now;return {look:looks(s),mood:l?moodOf(l,all.at):{manner:{} as never,seed:1,lively:.5},slate:slate(),away:!l,dirt:l?.body.dirt??0,shine:l?.body.shine??50,weight:l?.body.weight??50}}
 // The same clothes stay the same object, so that nobody is built twice.
@@ -74,10 +78,19 @@ function step_(way:Way){
 function leaveYard(){
  turn++;hush();hands?.dispose();hands=undefined;made?.dispose();made=undefined;hear?.dispose();hear=undefined;kind=undefined;showing=running=false
  if(steer){input.steerCam=steer;steer=undefined}if(acts){input.action=acts;acts=undefined}
- document.body.classList.remove('in-yard');canvas.classList.remove('away');app.menuDirty=true;app.lastView=0
+ document.body.classList.remove('in-yard','yard-dark');canvas.classList.remove('away');app.menuDirty=true;app.lastView=0
 }
 // Whatever other page comes to the front, the barn is taken down.
-new MutationObserver(()=>{if(app.screen!=='yard'&&document.body.classList.contains('in-yard'))leaveYard()}).observe(ui,{childList:true})
+let watched=false
+function watch(){
+ if(watched)return
+ watched=true
+ new MutationObserver(()=>{if(app.screen!=='yard'&&document.body.classList.contains('in-yard'))leaveYard()}).observe(ui,{childList:true})
+ for(const [kind_,go] of [['pointerover',1],['focusin',1],['pointerout',0],['focusout',0]] as const)ui.addEventListener(kind_,e=>{
+  if(app.screen!=='yard'||mode!=='box')return
+  const k=(e.target as HTMLElement).closest<HTMLElement>('[data-hung]')?.dataset.hung;if(k&&k!=='slate')pointed=go?k as Hung:pointed===k?undefined:pointed
+ })
+}
 
 // --- What is written over the picture ----------------------------------------
 const thingButton=(k:Hung)=>`<button class="hung" data-act="yard-do-${k}" data-hung="${k}"${k==='groom'?' data-first':''}${now?'':' disabled'}><b>${nameOfHung(k)}</b><small>${now?besideLine(k,now,all.at,stall().horse.name):''}</small></button>`
@@ -194,16 +207,16 @@ onScreen('yard',{open:openYard,frame(t,dt){
  if(!showing){
   if(!app.pendingDraw){made.draw();app.pendingDraw=firstView(app.view.r);return}
   if(!canDraw())return
-  discardDraw();showing=true;canvas.classList.remove('away');app.lastView=0
+  discardDraw();showing=true;canvas.classList.remove('away');light();app.lastView=0
  }
  if(t-app.lastView<(software?40:gaps[app.cfg.fps]-1.5)||!canDraw())return
  discardDraw();made.draw();app.lastView=t;place()
  if(software)app.pendingDraw=firstView(app.view.r)
 }})
-onScreen('yard-out',{open(){leaveYard();if(from==='career')career.open();else goHome()}})
+onScreen('yard-out',{open(){leaveYard();if(from==='career')career.open();else if(from==='else')screenOf('else')!.open!();else goHome()}})
 onScreen('yard-box',{open:back_})
 onScreen('yard-done',{open:finish})
-on('yard',()=>{from=app.screen==='career'?'career':'home';openYard()})
+on('yard',()=>{from=['career','else'].includes(app.screen)?app.screen:'home';openYard()})
 on('yard-do-*',(_,a)=>start(a.slice(8) as Hung))
 on('yard-slate',readSlate)
 on('yard-box*',walkTo)
@@ -212,10 +225,6 @@ on('yard-treat*',offer)
 on('yard-field*',setField)
 on('yard-side',()=>scene()?.cross?.())
 on('yard-dress',()=>{const look=stall().horse.look;leaveYard();app.mount=look;app.stableFrom='yard';stable()})
-for(const [kind_,go] of [['pointerover',1],['focusin',1],['pointerout',0],['focusout',0]] as const)ui.addEventListener(kind_,e=>{
- if(app.screen!=='yard'||mode!=='box')return
- const k=(e.target as HTMLElement).closest<HTMLElement>('[data-hung]')?.dataset.hung;if(k&&k!=='slate')pointed=go?k as Hung:pointed===k?undefined:pointed
-})
 addEventListener('resize',()=>{if(app.screen==='yard'){made?.resized();app.lastView=0}})
 
 // For the tests: what stands where at the moment.

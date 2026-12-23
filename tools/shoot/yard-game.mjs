@@ -39,9 +39,11 @@ try{
  const up=async()=>{const t=Date.now();for(;;){const s=await p.evaluate(()=>{tick(1);const q=window.y.peek();return q.showing||(!q.running&&q.mode==='after')});if(s)break;await p.waitForTimeout(60);if(Date.now()-t>240000)throw Error('the yard stays dark')}console.log('light after',Date.now()-t)}
  // One picture for the camera, and the end of every fade.
  const drawn=async()=>{await p.waitForTimeout(420);await p.evaluate(async()=>{for(let i=0;i<Number(6);i++){const {firstView}=await import('/web/present.ts');s.lastView=0;tick(16);const w=firstView(s.view.r);while(w.poll()==='pending')await new Promise(r=>setTimeout(r,8));w.dispose()}});await p.waitForTimeout(300)}
+ // A new player has only one plate on the first page. What comes later is hung up here.
+ const act=a=>p.evaluate(a=>{let b=document.querySelector(`[data-act="${a}"]`);if(!b){if(!document.querySelector('.home'))throw Error('No button '+a);b=document.createElement('button');b.dataset.act=a;document.querySelector('.home nav').append(b)}b.click()},a)
  for(const step of steps){
   const [k,...rest]=step.split('='),v=rest.join('='),t=Date.now()
-  if(k==='in'){await p.evaluate(()=>document.querySelector('[data-act=stable]').click());await up()}
+  if(k==='in'){await act('stable');await up()}
   else if(k==='up')await up()
   else if(k==='box'){await p.evaluate(i=>document.querySelector(`[data-act=yard-box${i}]`).click(),v);await p.waitForTimeout(300);await up()}
   // How the horse takes you: comes, looks, waits or turns.
@@ -51,7 +53,7 @@ try{
    const i=await p.evaluate(()=>y.peek().at);for(const n of [i?0:1,i]){await p.evaluate(n=>document.querySelector(`[data-act=yard-box${n}]`).click(),n);await p.waitForTimeout(300);await up()}
   }
   // A career with horses of its own, so that something is saved.
-  else if(k==='career'){const act=a=>p.evaluate(a=>document.querySelector(`[data-act="${a}"]`).click(),a);await act('career');if(await p.locator('[data-act=c-found]').count()){await p.locator('#horsename').fill('Bright Harbour');await act('c-look3');await act('c-found')}await act('back');await p.waitForSelector('.home')}
+  else if(k==='career'){await act('career');if(await p.locator('[data-act=c-found]').count()){await p.locator('#horsename').fill('Bright Harbour');await act('c-look3');await act('c-found')}await act('back');await p.waitForSelector('.home')}
   else if(k==='wait')await run(+v)
   else if(k==='real')await p.waitForTimeout(+v)
   else if(k==='point'){const [x,y]=v.split('/').map(Number);await p.mouse.move(x*W,y*H,{steps:4});await run(.1)}
@@ -74,7 +76,7 @@ try{
   // Ends the work and goes back to the box, with or without a page of words.
   else if(k==='done'){await p.evaluate(()=>document.querySelector('[data-act=back]').click());for(let i=0;i<100&&await p.evaluate(()=>y.peek().mode!=='box');i++){await p.waitForTimeout(100);await p.evaluate(()=>{tick(16);if(y.peek().mode==='after')document.querySelector('.after [data-act=back]')?.click()})}await p.waitForTimeout(300);await up()}
   else if(k==='key')await p.keyboard.press(v)
-  else if(k==='act')await p.evaluate(a=>{const b=document.querySelector(`[data-act="${a}"]`);if(!b)throw Error('No button '+a);b.click()},v)
+  else if(k==='act')await act(v)
   else if(k==='focus')await p.evaluate(a=>document.querySelector(`[data-act="${a}"]`).focus(),v)
   else if(k==='eval')console.log(JSON.stringify(await p.evaluate(v)))
   else if(k==='shot'){await drawn();await p.screenshot({path:out+v+'.png'})}
