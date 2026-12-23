@@ -79,7 +79,7 @@ import {wakes} from './shallows'
 import {fordLight,shimmer} from './ford'
 import {wildLand,landSun} from './wild'
 import {waterAt} from '../content/country'
-import {fieldTrees,groves} from './groves'
+import {fieldTrees,groves,type Plant} from './groves'
 import {fieldAudience,audience} from './banks'
 import * as T from 'three'
 import {fieldMargin} from './dressing'
@@ -260,9 +260,9 @@ function landscape(sc:T.Scene,c:Course,performanceMode:boolean,photo:ReturnType<
  }
  sky.renderOrder=20
  if(xc)fieldAudience(audience(c))
- const show=surroundings?estate(sc,surroundings,{...regions[stop.region!],scans:{turf:scan('turf'),relief:scan('turf-n')}},light.sun,(stop.murk??1)*(c.circuit?.hour==='evening'?1.4:1),night,performanceMode,c.circuit?.hour==='evening'):undefined
+ const show=surroundings?estate(sc,surroundings,{...regions[stop.region!],scans:{turf:scan('turf'),relief:scan('turf-n')}},light.sun,(stop.murk??1)*(c.circuit?.hour==='evening'?1.4:1),night,performanceMode,c.circuit?.hour==='evening',photo&&!night?(photo.rig.sun*axis.y+photo.rig.sky)/Math.PI:.8):undefined
  const grove=show?show.step:open?undefined:xc?groves(sc,performanceMode):park(sc,c.circuit?.site??0,performanceMode,night,dress)
- return {sky,updateGround,grove,court,wild,open}
+ return {sky,updateGround,grove,court,wild,open,crowns:show?.plan.filter(p=>Math.abs(p.x)<92&&Math.abs(p.z)<108)}
 }
 // Group instances by location for view-frustum culling and shorter field submissions.
 function cells(sc:T.Object3D,geo:T.BufferGeometry,items:number[][],size=140){
@@ -281,7 +281,7 @@ function instances(sc:T.Object3D,geo:T.BufferGeometry,items:number[][]){
  })
  sc.add(m);return m
 }
-function stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:boolean){
+function stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:boolean,crowns?:Plant[]){
  const dress=c.mode===1,z0=dress?-30:0,W=dress?20:45,L=dress?40:60,publicRows=rand(227),clothes=rand(24319)
  const stop=stops[c.circuit?.site??0],sun=illumination(c).sun
  const evening=!dress&&stop.scene==='athens'&&c.night
@@ -531,7 +531,7 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:boolean){
  {
   const roots=dress?[structure]:[structure,architecture(sc,c.circuit?.site??0,c.night,c.g[0].p[0])]
   const {cover}=galleryShade(roots,sun,illumination(c).soft,c.night,performanceMode)
-  if(cinematic&&!c.night&&sun.y>0&&stop.scene!=='hall')sc.userData.airlight=airlight(illumination(c),cover,dress?orchard():garden(c.circuit?.site??0))
+  if(cinematic&&!c.night&&sun.y>0&&stop.scene!=='hall')sc.userData.airlight=airlight(illumination(c),cover,crowns??(dress?orchard():garden(c.circuit?.site??0)),c.circuit?.hour==='evening')
   if(cinematic&&c.night&&outdoor)sc.userData.airlight=floodAir(mastX,mastZ,z0)
   if(cinematic&&stop.scene==='hall')sc.userData.airlight=bridgeAir()
   indirect=galleryBounce(roots,{...illumination(c),site:c.circuit?.site??0,sand:dress||!!c.circuit?.sand,night:c.night,low:performanceMode,cover},
@@ -841,7 +841,7 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false,cinematic=false)
  const photo=photographed(c),lit=!!photo&&!c.night
  castLight(lit)
  const enter=c.mode===0||c.mode===3?inGate(sc,c,performanceMode):()=>{}
- const {sky,updateGround,grove,court,wild,open}=landscape(sc,c,performanceMode,photo),arena=c.mode===2?undefined:stands(sc,c,performanceMode,cinematic),board=arena?.board??(()=>{})
+ const {sky,updateGround,grove,court,wild,open,crowns}=landscape(sc,c,performanceMode,photo),arena=c.mode===2?undefined:stands(sc,c,performanceMode,cinematic,crowns),board=arena?.board??(()=>{})
  if(c.mode===1)rectangle(sc,performanceMode)
  const border=c.mode===0||c.mode===3?borders(sc,c):undefined
  const skin=c.mode===2?skins():undefined

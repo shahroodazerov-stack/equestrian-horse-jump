@@ -18,7 +18,7 @@ Now: one bent white roof 132 metres long on raking fins, upper decks on both sid
 
 Real: 40,000 places around a grass ring. Long roofed stands north and south with flat white steel roofs, an open horseshoe of terraces to the west, the judges' tower at the east end, flat wooded country with the Lousberg to one side. ([Hauptstadion](https://en.wikipedia.org/wiki/Hauptstadion), [CHIO Aachen](https://en.wikipedia.org/wiki/CHIO_Aachen), [history tour](https://www.chioaachen.de/wp-content/uploads/2021/09/HistoryTour_Flyer2021.pdf), [dressage stadium by the same office](https://www.kadawittfeldarchitektur.de/en/projekt/erweiterung-dressurstadion/))
 
-Was: one roofed stand and a row of town houses close behind the ring.
+Was: a roof hung from a cable mast, which Aachen never had, and villas close behind the ring.
 
 Now: roofed stands on both long sides, the horseshoe, the judges' tower beside the gate, and the Soers around them.
 
@@ -26,7 +26,7 @@ Now: roofed stands on both long sides, the horseshoe, the judges' tower beside t
 
 Real: the International Ring, "an immense clock tower flanked by sprawling grandstands and a giant natural grass bank", with a video board on the tower. Skyboxes on the west side, the Rockies far beyond them. ([building for the future](https://horsesport.com/horse-news/spruce-meadows-building-future/), [Masters](https://www.sprucemeadows.com/masters/), [skyboxes](https://www.sprucemeadows.com/skybox/), [review](https://www.metro.us/spruce-meadows-unequalled/))
 
-Was: alpine chalets in front of steep, near mountains.
+Was: red-roofed timber chalets close behind the stands, in front of steep, near mountains.
 
 Now: the clock tower with its board, two storeys of skyboxes, a two-deck east stand, spruce and birch, and open foothills with the mountains where they stand, low and far to the west.
 
@@ -34,7 +34,7 @@ Now: the clock tower with its board, two storeys of skyboxes, a two-deck east st
 
 Real: the new Anglesea Stand opened in August 2026 with 6,775 seats, no pillar in any view, a timber-lined roof with solar panels, and hospitality on three levels. Across the ring stands the old Grandstand. Brick streets of Ballsbridge on every side. ([RDS Arena](https://en.wikipedia.org/wiki/RDS_Arena), [from vision to skyline](https://www.rds.ie/about-rds/news/from-vision-to-skyline), [architects](https://grimshaw.global/projects/royal-dublin-society-anglesea-stand-redevelopment/), [opening](https://www.gov.ie/en/department-of-culture-communications-and-sport/press-releases/ministers-welcome-official-opening-of-laya-arena/), [works](https://www.rds.ie/about-rds/news/rds-begins-works-on-52-million-investment-programme-in-main-arena-regeneration))
 
-Was: the old iron stand on both sides and a red terrace of houses.
+Was: one old iron stand and rows of brick terraces.
 
 Now: the new stand on the left, the old green one on the right, the real streets, halls and churches around them.
 
@@ -42,7 +42,7 @@ Now: the new stand on the left, the old green one on the right, the real streets
 
 Real: an oval below the level of the park, with five or six low steps of old stone, a grass slope above, umbrella pines all round and the Casina dell'Orologio on one side. ([Turismo Roma](https://www.turismoroma.it/en/places/piazza-di-siena), [return to its roots](https://www.eurosport.co.uk/equestrian/iconic-piazza-di-siena-equestrian-site-returns-to-its-roots_sto6499954/story.shtml), [legacy](https://www.piazzadisiena.it/en/a-journey-through-time/legacy.html))
 
-Was: high plastic seating, a palace front and a balustrade.
+Was: high plastic seating in front of a palace with arcades.
 
 Now: the low stone steps with rounded ends, people on the grass above them, white canvas under tall pines, and the Casina.
 
@@ -50,19 +50,23 @@ Now: the low stone steps with rounded ends, people on the grass above them, whit
 
 Real: a nave 189 by 44 metres under glass, 42 metres high, with a dome of about 50 metres over the crossing. Since the restoration the steel has its first colour again, a pale grey-green. ([building](https://artsandculture.google.com/story/eQWhX_cZRM1qIg), [restoration](https://www.dezeen.com/?p=2076888), [history](https://archeyes.com/grand-palais-henri-deglane/), [the show](https://www.parisselectbook.com/en/2026/02/26/saut-hermes-2026-equestrian-excellence-under-the-glass-roof-of-the-grand-palais/))
 
+Was: dark green steel and a plain barrel of glass, without the dome.
+
+Now: the pale steel, and the dome with its ribs, hoops and lantern over the crossing. The galleries, the clock and the stair were right and stay.
+
 ## Monaco · Port Hercule
 
 Real: a small sand ring on the quay. Yachts lie along one side, the Rock with the palace stands ahead, La Condamine and the towers climb the hill on the other side. ([venue](https://www.gcglobalchampions.com/en-us/news/venue-spotlight-the-port-d-hercule), [show](https://www.visitmonaco.com/en/grand-rendez-vous/7491/jumping-international-de-monte-carlo))
 
-Was: a harbour drawn from memory with a few yachts and pale blocks.
+Was: stepped towers of no real place behind the stands.
 
-Now: the real harbour basin, the Rock and 567 real buildings on their true slopes, boats stern to the quay, a terrace with parasols at the water, and a stand only on the town side.
+Now: the real harbour basin, the Rock and 567 real buildings on their true slopes, boats stern to the quay, a terrace with parasols at the water, and a stand only on the town side. The elevation data rounds the Rock off, so its plateau, 55 metres high with a steep edge, is drawn in by hand.
 
 ## Doha · Al Shaqab
 
 Real: a building 334 by 138 metres. Two roofs of steel, about 34 metres high, open like the halves of a clam, or like desert tents, over the outdoor ring, and meet over the indoor hall. Stone walls below, glass above. ([institute](https://wp.architecture.com.au/international/?p=1977), [project](https://architizer.com/projects/al-shaqab-equestrian-performance-arena), [building](https://www.building.co.uk/a-3000-seat-international-equestrian-centre/3054350.article), [construction](https://www.prc-magazine.com/?p=3131), [engineers](https://www.wsp.com/en-us/projects/al-shaqab-equestrian-centre), [venues](https://alshaqab.com/en/venues))
 
-Was: a crescent stand with palms and a fictional pearl-shaped roof.
+Was: one waving crescent of a roof over stone arcades.
 
 Now: both shells at their real size, stone galleries with lattice screens, and the great window of the indoor hall ahead.
 
@@ -70,13 +74,19 @@ Now: both shells at their real size, stone galleries with lattice screens, and t
 
 Real: an exhibition hall 26 metres high with the largest indoor track in the world, nearly 5,000 square metres, and 9,500 places. ([Palexpo](https://www.wikipedia.org/wiki/Palexpo), [Geneva Arena](https://www.wikipedia.com/wiki/Geneva_Arena), [show](https://www.palexpo.ch/?p=59846))
 
+The hall in the game, with its space frame, gantries and full stands, already stood for the real one and was left as it was.
+
 ## London · Royal Hospital Chelsea
 
 Real: a sand ring on the South Grounds, open towards the hospital, whose brick wings and lantern stand on one side. The Thames and Battersea Power Station lie on the other. ([event guide](https://www.gcglobalchampions.com/en-us/schedule/2026/london/event-guide), [the hospital](https://chelsea-pensioners.co.uk/events/longines-global-champions-tour))
 
-Was: a generic brick front close to the ring.
+Was: brick fronts close to the ring on two sides.
 
 Now: the real wings, colonnade, portico and lantern across the lawn, a terrace on that side, and the power station with its four chimneys behind the stand.
+
+## The show village
+
+`web/village.ts` fills the ground between the stands and the town in every surveyed venue: a warm-up ring with riders, grooms and practice fences, marquees with lit rooms and terraces, a street of traders, stables, lorries, cars, camera towers, lamps, hedges and flower tubs. It reads the survey and only uses open, level, dry ground outside the clear strip of the ring, so the same few parts lie differently in every place. The horses there are cards with pictures of the game's own horse (`tools/assets/horse/cards.mjs`).
 
 ## Evening
 

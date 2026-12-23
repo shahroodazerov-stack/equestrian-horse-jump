@@ -6,10 +6,11 @@ import {V,rand,clip} from './mesh'
 import {styles,type Style,type Region} from './estate-styles'
 import {forest} from './forest'
 import type {Plant} from './groves'
+import {village} from './village'
 import {landmarks,beachClub,type Mark} from './landmarks'
 
 export type Building={k:number,h:number,b:number,y:number,r:number,c:string,rc:string,m:string,n:string,p:number[],s?:number[]}
-export type Place={name:string,half:number,grid:number,relief:number[],level:number,sun:[number,number,number],water:{v:number[],i:number[]},buildings:Building[],far:Building[],trees:number[],marks?:Mark[]}
+export type Place={name:string,half:number,grid:number,relief:number[],level:number,sun:[number,number,number],water:{v:number[],i:number[]},buildings:Building[],far:Building[],trees:number[],marks?:Mark[],clear?:number[]}
 type Loaded={data:Place,cover:HTMLImageElement,shade:HTMLImageElement}
 const places=new Map<string,Loaded>()
 let sheets:[T.DataArrayTexture,T.DataArrayTexture]|undefined
@@ -165,7 +166,7 @@ function raise(out:Buffers,b:Building,style:Style,r:()=>number,scale=1){
  if(b.k===5&&b.n!=='-'&&h<34*scale&&area>120*scale*scale){const w=Math.min(6.5*scale,wide*.5),[x,z]=at(lo[0]+w*.6,mid),H=h*1.7;wallbox(x,z,w,w,y,y+H,tint,wall[0],-7)
   const c=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,e])=>[x+(a*ax-e*az)*w*.54,z+(a*az+e*ax)*w*.54]);for(let i=0;i<4;i++){const j=(i+1)%4;slope([[c[i][0],y+H,c[i][1]],[c[j][0],y+H,c[j][1]],[x,y+H+w*2.1,z]],[c[j][0]-c[i][0],c[j][1]-c[i][1]])}}
 }
-function within(q:number[],x:number,z:number){let c=false;for(let i=0,n=q.length/2,j=n-1;i<n;j=i++)if(q[2*i+1]>z!==q[2*j+1]>z&&x<(q[2*j]-q[2*i])*(z-q[2*i+1])/(q[2*j+1]-q[2*i+1])+q[2*i])c=!c;return c}
+export function within(q:number[],x:number,z:number){let c=false;for(let i=0,n=q.length/2,j=n-1;i<n;j=i++)if(q[2*i+1]>z!==q[2*j+1]>z&&x<(q[2*j]-q[2*i])*(z-q[2*i+1])/(q[2*j+1]-q[2*i+1])+q[2*i])c=!c;return c}
 
 const facade=`
  varying vec4 vAt;varying vec4 vKind;varying vec4 vTint;varying vec3 vTrim;varying float spread;varying vec3 place_;varying vec3 wallN;
@@ -308,8 +309,14 @@ function beach(img:HTMLImageElement,half:number){
  const a=x.getImageData(0,0,n,n).data,at=(i:number,j:number)=>{const s=(a[4*(clip(j,0,n-1)*n+clip(i,0,n-1))+2]/255-.5)*2;return Math.sign(s)*s*s*100}
  return (X:number,Z:number)=>{const u=(X/(2*half)+.5)*n-.5,v=(Z/(2*half)+.5)*n-.5,i=Math.floor(u),j=Math.floor(v),f=u-i,g=v-j;return (at(i,j)*(1-f)+at(i+1,j)*f)*(1-g)+(at(i,j+1)*(1-f)+at(i+1,j+1)*f)*g}
 }
+// One channel of a picture of the ground, from nought to one.
+function channel(img:HTMLImageElement,half:number,k:number){
+ const n=512,c=document.createElement('canvas');c.width=c.height=n
+ const x=c.getContext('2d',{willReadFrequently:true})!;x.drawImage(img,0,0,n,n);const a=x.getImageData(0,0,n,n).data
+ return (X:number,Z:number)=>a[4*(clip(Math.floor((Z/(2*half)+.5)*n),0,n-1)*n+clip(Math.floor((X/(2*half)+.5)*n),0,n-1))+k]/255
+}
 function plain(img:HTMLImageElement,srgb=false){const t=new T.Texture(img);t.colorSpace=srgb?T.SRGBColorSpace:T.NoColorSpace;t.anisotropy=8;t.flipY=false;t.needsUpdate=true;return t}
-export function estate(sc:T.Scene,name:string,region:Region,sun:T.Vector3,murk:number,night:boolean,low:boolean,evening=false){
+export function estate(sc:T.Scene,name:string,region:Region,sun:T.Vector3,murk:number,night:boolean,low:boolean,evening=false,white=1){
  const found=places.get(name);if(!found||!sheets)return
  const {data:d}=found,root=new T.Group();root.name='Show ground';sc.add(root)
  const cover=plain(found.cover),shade=plain(found.shade),sheet=sheets,axis=sun.clone().normalize()
@@ -350,6 +357,8 @@ export function estate(sc:T.Scene,name:string,region:Region,sun:T.Vector3,murk:n
      {float w1=noise(q*.047+11.)*.6+noise(q*.19+2.)*.4,w2=noise(q*.37+23.)*.55+noise(q*1.3+5.)*.45;grass=mix(vec3(dot(grass,vec3(.3,.6,.1))),grass,.80);grass*=mix(vec3(1.),vec3(1.38,1.04,.92),smoothstep(.40,.72,w1)*.7);grass*=.80+.40*w2;grass=mix(grass,vec3(1.05,.92,.55)*dot(grass,vec3(.35,.6,.05)),smoothstep(.62,.84,w2+.25*(w1-.5))*.38);}
      vec3 m1,m2,m3;vec3 tar=paving*tone(11.,q,m1)*(.82+.36*noise(q*.06+3.)),dirt=earth*mix(tone(12.,q,m2),tone(13.,q*1.03,m3),${region.beach?'.75':'.4'})*(.84+.3*big);
      tar*=1.-.25*smoothstep(.55,.75,noise(vec2(q.x*.11+q.y*.09,q.y*.33)));
+     // Leaves, twigs and bare soil lie where the crowns keep the light off.
+     float under=smoothstep(.13,.27,textureLod(shade,uv,1.5).g+.10*(n1-.5)+.06*(big-.5))*green;{vec2 w=q*7.+vec2(noise(q*3.),noise(q*3.+9.))*2.;float leaf=noise(w)*.6+noise(w*2.7)*.4;grass=mix(grass,mix(vec3(.030,.021,.012),vec3(.135,.082,.036),leaf)*(.7+.6*grain),under*${region.beach?'.45':'.72'}*smoothstep(.25,.6,big+.25));}
      vec3 col=grass*green+tar*pave+dirt*sand;
      vec3 gn=texture2D(turfN,q*.62).xyz;slope_=((gn.xy*2.-1.)*green*.7+(m1.xy*2.-1.)*pave*.5+(m3.xy*2.-1.)*sand*.8)*(1.-away*.8);cavity=mix(mix(gn.z,1.,away*.7),1.,1.-green*.8);
      // Damp towards the water, dark below it.
@@ -376,14 +385,22 @@ export function estate(sc:T.Scene,name:string,region:Region,sun:T.Vector3,murk:n
  const water=d.water.i.length?sea(sc,root,d,shade,region,murk,axis,night):undefined
  // Trees where the map has them. Performance keeps the nearer half.
  const plan:Plant[]=[],r=rand(977),t=d.trees,count=t.length/5
+ const shore=d.water.i.length?beach(found.shade,d.half):()=>-999,pave=channel(found.cover,d.half,0)
+ const fair=region.fair===null?undefined:village(sc,root,d,{trim:0x2c4a6b,...region.fair},{height:(x,z)=>height(d,x,z),wet:shore,paved:pave,inside:within},{sun:axis,night,evening,low,white})
+ const free=(x:number,z:number)=>!fair?.taken.some(([a,b,c,e])=>x>a&&x<b&&z>c&&z<e)
  for(let i=0;i<count;i++){
-  const [x,y,z,h,k]=t.slice(5*i,5*i+5);if(low&&Math.hypot(x,z)>260&&i%2)continue
+  const [x,y,z,h,k]=t.slice(5*i,5*i+5);if(low&&Math.hypot(x,z)>260&&i%2||!free(x,z))continue
   plan.push({kind:k===3?'scrub':k===1?'pine':k===2?'palm' as Plant['kind']:k===5?'cypress':region.spires&&r()<region.spires?'cypress':'olive',x,y:y-.12,z,w:h*(k===1?.24:k===2?.3:k===3?.62:k===5?.21:.40)*(.85+.35*r()),h,yaw:r()*6.283,tint:.72+r()*.5})
+  // Shrubs and saplings gather round the foot of the older trees.
+  if(!low&&k<2&&Math.hypot(x,z)<210)for(let n=r()<.62?1+Math.floor(r()*2.6):0;n>0;n--){
+   const a=r()*6.283,d=1+r()*2.6,X=x+d*Math.cos(a),Z=z+d*Math.sin(a),H=.6+1.7*r()*r()+.2*r();if(pave(X,Z)<.3&&shore(X,Z)<-3&&free(X,Z))plan.push({kind:'scrub',x:X,y:height(found.data,X,Z)-.15,z:Z,w:H*(.55+.3*r()),h:H,yaw:r()*6.283,tint:.62+r()*.5})
+  }
  }
  const stir=landmarks(root,d.marks??[],{sun:axis,murk},sheet,low,night)
  if(region.surf&&region.parasols)beachClub(root,beach(found.shade,d.half),low,region.parasols,region.hut_??0)
  const wave=forest(root as unknown as T.Scene,plan,region.woods,false,{name:'Trees'})
- return {root,step(s:Float32Array){wave(s[0]);stir(s[0]/120);water?.(s[0]/120)},dispose(){cover.dispose();shade.dispose()}}
+ const fete=fair?.finish()
+ return {root,plan,step(s:Float32Array){wave(s[0]);stir(s[0]/120);fete?.(s[0]/120);water?.(s[0]/120)},dispose(){cover.dispose();shade.dispose()}}
 }
 
 // ---------------------------------------------------------------- water

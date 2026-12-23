@@ -388,7 +388,7 @@ def survey(src, tiles, out, name, plan):
         if isinstance(m, dict): marks.append(dict(k=m['k'], x=m['x'], y=m.get('up', 0), z=m['z'], yaw=round(math.radians(m.get('turn', 0)), 3), s=m.get('s', 1))); continue      # placed by eye beside the ring
         x, z = local(m[1], m[2]); marks.append(dict(k=m[0], x=round(x, 1), y=m[3], z=round(z, 1), yaw=round(math.pi - math.radians(m[4] - bearing), 3) if len(m) > 4 else 0, s=m[5] if len(m) > 5 else 1))
     for x, z, R_, H_ in s.get('rocks', []): marks.append(dict(k='butte', x=x, y=round(ground(x, z) - 1, 1), z=z, s=R_, yaw=H_))
-    data['marks'] = marks
+    data['marks'] = marks; data['clear'] = keep
     os.makedirs(out, exist_ok=True); json.dump(data, open(f'{out}/{name}.json', 'w'), separators=(',', ':'), ensure_ascii=False)
     Image.fromarray(np.clip(a, 0, 255).astype('u1')).save(f'{out}/{name}.webp', quality=82, method=6)
     p = f'{os.path.dirname(os.path.abspath(__file__))}/../../../content/grounds.json'; g_ = json.load(open(p)) if os.path.exists(p) else {}; g_[name] = dict(lat=lat, lon=lon, bearing=bearing, sun=data['sun']); open(p, 'w').write('{\n' + ',\n'.join(f'{json.dumps(k)}:{json.dumps(v)}' for k, v in sorted(g_.items())) + '\n}\n')

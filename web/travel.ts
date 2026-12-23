@@ -3,6 +3,7 @@
 import type {Course} from '../content/courses'
 import {stops} from '../content/circuit'
 import {loadPlace,placeOf} from './estate'
+import {loadPonies} from './ponies'
 import {loadHorizon} from './land'
 import {loadPlate,plateFor} from './photo-sky'
 import {landReady,loadLandscape} from './wild'
@@ -17,6 +18,6 @@ export function travel(c:Course){
  const place=placeFor(c)
  if(!place||arrived(c))return Promise.resolve()
  const k=key(c);let going=under.get(k)
- if(!going)under.set(k,going=Promise.all([loadPlace(place),loadHorizon(place),loadPlate(plateFor(c))]).then(()=>{there.add(k)}).finally(()=>{under.delete(k)}))
+ if(!going)under.set(k,going=Promise.all([loadPlace(place),loadHorizon(place),loadPlate(plateFor(c)),loadPonies()]).then(()=>{there.add(k)}).finally(()=>{under.delete(k)}))
  return going
 }
