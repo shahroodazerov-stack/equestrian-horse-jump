@@ -13,7 +13,7 @@ const title=(s:string)=>/^the /i.test(s)?'the'+s.slice(3):/^(Final|Against|Schoo
 // Less than a second is spoken in tenths. `:gap` brings its own unit.
 const short=(v:number)=>{const n=Math.round(v*10)/10;return Number.isInteger(n)&&n<=12?word(n):String(n)}
 const tenths=(v:number)=>{const n=Math.round(v*10);return n===5?'half a second':n===1?'a tenth':small[n]+' tenths'}
-export const say:Tongue['say']=(key,v,form,first)=>typeof v==='string'?key==='cls'?title(v):v.replace(' + ',' and '):(key==='up'||key==='down')&&v<1?tenths(v):form==='th'?nth(v):form==='gap'?(v<1?tenths(v)+(/tenth/.test(tenths(v))?' of a second':''):v.toFixed(1)+' seconds'):form==='one'?short(v):exact.has(key)?v.toFixed(2):figure.has(key)?String(v):metre.has(key)?(v/100).toFixed(2)+' m':Number.isInteger(v)&&(first||inWords.has(key)||v<=12)?word(v):String(v)
+export const say:Tongue['say']=(key,v,form,first)=>typeof v==='string'?key==='cls'?title(v):v.split(' + ').join(', ').replace(/, ([^,]+)$/,v.includes(' + ')?' and $1':', $1'):(key==='up'||key==='down')&&v<1?tenths(v):form==='th'?nth(v):form==='gap'?(v<1?tenths(v)+(/tenth/.test(tenths(v))?' of a second':''):v.toFixed(1)+' seconds'):form==='one'?short(v):exact.has(key)?v.toFixed(2):figure.has(key)?String(v):metre.has(key)?(v/100).toFixed(2)+' m':Number.isInteger(v)&&(first||inWords.has(key)||v<=12)?word(v):String(v)
 
 // {she} {her} {hers} speak of the rider, {hers} stands before a noun, {s} and
 // {es} end a verb. {he} {him} {his} are the horse.

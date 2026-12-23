@@ -62,7 +62,9 @@ export type Facts={
  nin?:number,nin2?:number,tshape?:Shape,tnum?:number,twalk?:number,tdist?:'long'|'short'|'fair'
  // Later kinds: how strong, which side, and the cause.
  force?:number,side?:'left'|'right',cause?:string,stopWhy?:string
- // The end of the round.
+ // The end of the round. `downAt` names every fence that fell, `root` is the
+ // reason when all of them fell for the same one, `roots` how many reasons.
+ downAt?:string,root?:Why,roots?:number,hinds?:boolean
  time?:number,over?:number,under?:number,place?:number,leads?:boolean,leadBy?:number,offBy?:number,tied?:boolean,onlyLast?:boolean,onlyRail?:boolean,through?:boolean,retired?:boolean,allClear?:boolean
 }
 export type Key=keyof Facts

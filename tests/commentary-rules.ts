@@ -198,7 +198,7 @@ export const rules=[
  rule('the last line',said(/last line|turning for home|home from here|the way home/i,'next'),c=>{const e=efforts(c);return chain(c,ahead(c))===e.length-e.indexOf(ahead(c))}),
  rule('off which rein',at(/off the (left|right) rein|(left|right)-handed/i,'next','turn','detail','why','later'),(c,x)=>{const j=c.s.group==='next'||c.s.group==='turn'?c.next:c.of??c.last;return !j||(j.turn<0?'left':'right')===(x[1]??x[2]).toLowerCase()}),
  rule('there is a turn',said(/\bturn\b|corner/i,'next','turn'),c=>!c.next||Math.abs(c.next.turn)>50||/no turn|out of the turn/.test(c.t)),
- rule('half a circle',said(/half a circle|end of the ring|roll-back/i,'turn'),c=>!c.next||Math.abs(c.next.turn)>(/More than half/.test(c.t)?190:135)&&(!/roll-back/.test(c.t)||c.next.radius<11)),
+ rule('half a circle',said(/half a circle|end of the ring|roll-back/i,'turn'),c=>!c.next||Math.abs(c.next.turn)>(/More than half/.test(c.t)?190:135)&&(!/roll-back/.test(c.t)||!!c.cls.made||c.next.radius<11)),
  rule('change of rein',said(/change the rein|change of rein|Still on the/i,'turn'),c=>!c.next||!c.last||(Math.sign(c.next.turn)===Math.sign(c.last.turn))===/Still/.test(c.t)),
  rule('a tight one',said(/tight, this one|sharp one/i,'turn'),c=>!c.next||!!c.cls.made||c.next.radius<11),
  // The jump that has just been.
@@ -253,17 +253,25 @@ export const rules=[
  rule('it was up to him to win',said(/lead gone|the win\. It|sit back down/i,'rail'),c=>c.went.some(q=>!q.out&&!q.faults)),
  rule('how many touches',at(new RegExp(`^${N} rubs|^${N} times (?:he|she|it|the horse) has touched|^${N} touches|one of them (was) touched`,'i')),(c,x)=>c.jumps.filter(j=>j.touched&&!j.down).length===(x[4]?1:num(x.slice(1).find(Boolean)!))),
  rule('the round is still clear',said(/clear round is still alive|on course for a clear|jump-off in sight|chance\.$|Zero on the board|Nothing on the floor|All of it up|every one so far|still clear against/i,'rub','run'),c=>!c.down.length&&!c.jumps.some(j=>j.wet)),
- rule('two in that line',said(/both on the ground|two down in that|two in a row|eight faults in the space|cost .* eight faults|both parts of/i,'recap'),c=>{const [a,b]=c.down.slice(-2);return !!b&&c.jumps.filter(j=>j.land>a.land&&j.land<=b.land).every(j=>j.related)}),
+ rule('two in that line',said(/both down|two gone|both of them\.|both on the ground|two down in that|two in a row|eight faults in the space|cost .* eight faults|both parts of/i,'recap'),c=>{const [a,b]=c.down.slice(-2);return !!b&&c.jumps.filter(j=>j.land>a.land&&j.land<=b.land).every(j=>j.related)}),
  rule('named rails',c=>c.s.group==='recap'?[...c.t.matchAll(/\b(\d+[A-C]?)\b/g)].map(q=>q[1]) as unknown as RegExpExecArray:null,(c,x)=>x.every(v=>c.down.some(j=>j.label===v)||c.jumps.some(j=>j.wet&&j.label===v))),
  rule('rails at the end',at(new RegExp(`with ${N} rails? behind|^${N} rails to put|^(Two) down\\. Eight|^(Three) down for|^(Two) rails too many|hits ${N} does`,'i'),'end','sum','why'),(c,x)=>c.down.length===num(x.slice(1).find(Boolean)!)),
  rule('one rail and no more',said(/One rail\.|Just \S+\. Four|that did it|one rail short|all at \d|everything else stayed|one mistake in|one down, and out|four faults in it|^One fence\. |clear all the way to|only the last/i,'end','sum'),c=>c.down.length===1&&c.end!.faults===4&&(!/(?:Just|was|all at|ride) \d/.test(c.t)||c.t.includes(c.down[0].label))&&(!/the last/.test(c.t)||c.down[0].last)),
  rule('nothing touched',said(/nothing touched|every rail that|no rescue|never once had to|round to copy|very good horse|how the course was meant/i,'end','sum'),c=>!c.jumps.some(j=>j.touched)),
  rule('only the clock',said(/time fault\.|slow round them|No rails, but|All up, and still|every fence up and|there is your fault|over the time in the/i,'end','sum'),c=>!c.down.length&&c.end!.clock>c.r.course.limit),
  rule('in hand at the end',at(new RegExp(`${N} seconds (?:to spare|inside(?! the time, without)|under the time|inside the time)|but ${N} over the time`,'i'),'end','sum'),(c,x)=>num(x[1]??x[2])===(x[1]?Math.floor(c.r.course.limit-c.end!.clock):Math.ceil(c.end!.clock-c.r.course.limit))),
- rule('the place for now',at(new RegExp(`and ${O} (?:for now|place)|on the floor\\. ${O}|clear\\. ${O}, with`,'i'),'end'),(c,x)=>num(x[1]??x[2]??x[3])===1+c.r.sit.went.filter(q=>!q.out&&(q.faults<c.end!.faults||q.faults===c.end!.faults&&q.time<c.end!.clock-.004)).length),
+ rule('the place for now',at(new RegExp(`and ${O} (?:for now|place)|on the floor\\. ${O}|clear\\. ${O}, with|\\d\\. ${O}\\.$|^${O}, \\S+ behind`,'i'),'end'),(c,x)=>num(x.slice(1).find(Boolean)!)===1+c.r.sit.went.filter(q=>!q.out&&(q.faults<c.end!.faults||q.faults===c.end!.faults&&q.time<c.end!.clock-.004)).length),
  rule('the win',said(/^It is .*It is over|wins it from the last|that winner|and that wins it|quick enough\. .* has won|has won\.$/,'end','sum'),c=>c.r.sit.start.pos===c.r.sit.start.of),
  rule('out',said(/eliminated|The bell|Twice is too|Two stops|second refusal/i,'out'),c=>c.r.reader.moments.filter(m=>m.kind==='stop').length>=2),
  rule('after two stops',said(/After the second one|Something was not right|Go home, jump something small/,'sum'),c=>c.r.reader.moments.filter(m=>m.kind==='stop').length>=2),
+ // What all the rails of a round have in common.
+ rule('which ones fell',at(/^(\d\S*(?:, \d\S*)*(?: and \d\S*)?)(?=\. (?:Eight|Twelve)|\.? (?:were the|down))|finishes\. (\d.*) down, the rest|for \S+, from (\d.*)\.|^Twelve\. (\d.*)\./,'end'),(c,x)=>{const n=x.slice(1).find(Boolean)!.replace(/\.$/,'').split(/, | and /);return n.length===c.down.length&&n.every(v=>c.down.some(j=>j.label===v))}),
+ rule('all in the turns',said(/both of them came out of a turn|The turns cost|cut the turns and you pay/,'sum'),c=>c.down.length>1&&c.down.every(j=>j.radius<13&&j.balance<.57)),
+ rule('all too early',said(/Both times the leg/,'sum'),c=>c.down.length===2&&c.down.every(j=>j.aid<.4)),
+ rule('two reasons',said(/two different reasons/,'sum'),c=>c.down.length===2&&(c.down[0].aid<.4)!==(c.down[1].aid<.4)||c.down.length===2&&c.down.some(j=>j.balance>=.55||j.radius>=13)),
+ rule('a flat canter all round',said(/It was a flat canter|through twenty turns|comes from the same thing|so much balance/,'sum'),c=>c.down.length>0&&c.down.every(j=>j.balance<.57)),
+ rule('all of them behind',said(/Every one of those went behind/),c=>c.down.length>1&&c.down.every(legs)),
+ rule('beaten',said(/Clear twice, and beaten|half second back/),c=>c.end!.faults===0&&c.r.sit.went.some(q=>!q.out&&!q.faults&&q.time<c.end!.clock)),
  // Words that only fit one kind of moment.
  rule('what comes next',c=>c.s.group==='next'&&!/after|behind it|later|on to the double|, \w+ strides|then a|ones|jumps|in this line/i.test(c.t)?/\b(double|treble|water|oxer|spread|wide one|vertical|upright|one pole)\b/i.exec(c.t):null,(c,x)=>shape(c,ahead(c))===({spread:'oxer','wide one':'oxer',upright:'vertical','one pole':'vertical'} as Record<string,string>)[x[1].toLowerCase()]||shape(c,ahead(c))===x[1].toLowerCase()||x[1].toLowerCase()==='oxer'&&c.next?.kind==='oxer'||/vertical|upright/i.test(x[1])&&c.next?.kind==='vertical'),
  rule('good boy, good girl',at(/^Good (boy|girl)\.|^Get (him|her) back\./,'neat'),(c,x)=>(horse(c).sex==='mare')===(x[1]==='girl'||x[2]==='her')),
@@ -293,5 +301,5 @@ export const rules=[
  rule('the others are still to jump',said(/^You can only put pressure|let them all chase|people who still have to go|one for the notebook/i),c=>c.r.sit.start.pos<c.r.sit.start.of&&(!/pressure|chase/.test(c.t)||c.r.sit.start.pos===1)),
  rule('a clear just before',said(/clear round settles|makes a clear look/i,'task'),c=>{const p=c.went.at(-1);return !!p&&!p.out&&!p.faults}),
  rule('only this stage',c=>/\b(jump-off|first round|short course|second bell|leader)\b/i.test(c.t)&&/^(?:back comes|once more|in again|a second bell|no faults the first)|short course|second bell|in a jump-off you/i.test(c.t),c=>c.r.sit.class.stage==='jumpoff'),
- rule('the slot is filled',()=>true,c=>!/[{}|]|undefined|NaN|Infinity|  /.test(c.t)&&!/\ba (?=[aeio]|8|11\b|18\b)(?!one\b)/i.test(c.t.replace(/\bA (?=and|element)/g,''))&&!/\ban (?![aeiouh8]|11|18|x)/i.test(c.t)&&!/\b(they|we|you) (is|was|has)\b/i.test(c.t.replace(/of them/g,'')))
+ rule('the slot is filled',()=>true,c=>!/[{}|+]|undefined|NaN|Infinity|  /.test(c.t)&&!/\ba (?=[aeio]|8|11\b|18\b)(?!one\b)/i.test(c.t.replace(/\bA (?=and|element)/g,''))&&!/\ban (?![aeiouh8]|11|18|x)/i.test(c.t)&&!/\b(they|we|you) (is|was|has)\b/i.test(c.t.replace(/of them/g,'')))
 ]

@@ -6,7 +6,7 @@
 import {dice} from '../../content/people'
 import type {Course} from '../../content/courses'
 import {takeOff} from '../stride'
-import {boardFacts,better,compareFacts,courseFacts,jumpFacts,nextFacts,pairFacts,ranking,sinceFacts,ways,type Facts,type Key,type Way} from './facts'
+import {boardFacts,better,compareFacts,courseFacts,jumpFacts,nextFacts,pairFacts,ranking,reason,sinceFacts,ways,type Facts,type Key,type Way} from './facts'
 import type {Jump,Kind,Moment} from './moments'
 import {pronounOf} from './pronouns'
 import type {Pronoun,Situation} from './situation'
@@ -335,6 +335,11 @@ export class Commentary{
   if(out)return f
   const mine={faults:m.faults,time},board=ranking(this.sit.went),lead=board[0],place=1+this.sit.went.filter(q=>better(q,mine)<0).length,s=this.sit.class.stage
   f.time=time;if(time>limit)f.over=Math.ceil(time-limit);else f.under=Math.floor(limit-time)
+  if(this.rails.length){
+   const why=new Set(this.rails.map(j=>reason(j,this.judged.has(j.gate))))
+   f.downAt=this.rails.map(j=>j.label).join(' + ');f.hinds=this.rails.every(j=>j.leg===0||j.leg===2)
+   if(!why.has(undefined)){f.roots=why.size;if(why.size===1)f.root=[...why][0]}
+  }
   f.timeOnly=m.faults>0&&!this.rails.length&&!m.stops&&!this.wets.length
   f.onlyRail=this.rails.length===1&&m.faults===4;f.onlyLast=f.onlyRail&&this.rails[0].last
   f.place=place;f.leads=place===1
