@@ -18,12 +18,12 @@ const regions:readonly Region[]=['face','poll','neck','withers','shoulder','back
 const feel={
  bright:1.16,                 // the lens opened for the darker side of the barn
  arm:1.40,                    // how far you stand, in metres
- brush:{dandy:.072,body:.080,hand:.05,pick:.02} as Record<Tool,number>,
+ brush:{dandy:.105,body:.112,hand:.05,pick:.02} as Record<Tool,number>,
  firm:{dandy:1,body:.72,hand:.12,pick:0} as Record<Tool,number>,
  light:.42,                   // slower than this over a ticklish place is gentle, in metres a second
  itch:2.6,cool:4.5,near:.7,   // seconds at the place it likes until the lip goes long, to forget it, and between two strokes
- bite:.021,                   // metres of stroke that take a fifth of the dust
- clean:.16,                   // less dust than this is clean
+ bite:.014,                   // metres of stroke that take a fifth of the dust
+ clean:.20,                   // less dust than this is clean
  lift:1.1,pick:1.15           // seconds to lift a foot, metres of picking until it is clean
 }
 export type Groom=ReturnType<typeof groom>
