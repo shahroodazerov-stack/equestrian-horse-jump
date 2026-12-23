@@ -1,5 +1,6 @@
 // What people have built in each landscape: farms and villages, bridges,
 // walls, fences and boats. All of it stands clear of the track.
+import {flutter} from './nature/banners'
 import * as T from 'three'
 import {V,rand} from './mesh'
 import {riverOf} from '../content/country'
@@ -160,7 +161,7 @@ export function settle(root:T.Object3D,r:Relief,sun:T.Vector3,low:boolean){
  }
  // The woods stand back from the fences. Houses and walls have found their own distance.
  keep.push(...clearings(r))
- return {keep,solid,fields,trees,homes:stands,step:turning&&((t:number)=>{turning!.rotation.z=-t*.75})}
+ return {keep,solid,fields,trees,homes:stands,step:(t:number)=>{flutter.value=t;if(turning)turning.rotation.z=-t*.75}}
 }
 
 // Clipped rows, mounded and close. Single plants stand on them near the lens.
