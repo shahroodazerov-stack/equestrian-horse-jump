@@ -85,7 +85,11 @@ export const rail:Rail={
  off:[
   ['hanneke','{Fence}, und davor war alles richtig. Ich würde es wieder so reiten.'],
   ['hanneke','{Fence}. Du hast es versucht. Ich hätte es auch versucht.'],
-  ['tomek','{Er} war so schnell, dass ich nur die Stange gesehen habe und nicht das Bein.']],
+  ['tomek','{Er} war so schnell, dass ich nur die Stange gesehen habe und nicht das Bein.'],
+  ['hanneke','{Fence}. Ohne den wäre es die Zeit gewesen, die ich im Kopf hatte.'],
+  ['hanneke','{Fence}. In der ersten Runde hast du dem einen Galoppsprung mehr gegeben. Das ist der Unterschied.'],
+  ['tomek','Eine Stange, aber gewendet hat {er} wie eine Katze. Vom Wenden erzähl ich {ihm}.'],
+  ['tomek','Ich kann nur eins auf einmal, hinschauen oder hoffen. Ich hab hingeschaut.']],
  last:[
   ['hanneke','Der letzte. Morgen reiten wir zehn Meter darüber hinaus, jedes Mal, bis du es mir glaubst.'],
   ['hanneke','Der letzte. Dort schauen alle auf die Uhr, und das Pferd schaut, wohin du schaust.'],
@@ -98,11 +102,16 @@ export const rail:Rail={
   ['tomek','Bis dahin hab ich mitgezählt. Wie weit ich war, sag ich nicht.']],
  first:[
   ['hanneke','Die Eins. Dieser Sprung gehört zum Abreiten. Wir reiten zwei Minuten länger ab.'],
-  ['tomek','Die Eins. {Er} hat noch die Leute angeschaut. Ich auch.']],
+  ['tomek','Die Eins. {Er} hat noch die Leute angeschaut. Ich auch.'],
+  ['hanneke','Die Eins. Danach war es gut geritten. Nächstes Mal fängst du mit der Null an, auf dem Abreiteplatz.'],
+  ['tomek','Bei der Eins ist {er} aufgewacht. Von da an war {er} sehr gut.']],
  combination:[
   ['hanneke','{Fence}. Morgen legen wir zu Hause zwei Stangen hin, und du zählst laut.'],
   ['tomek','Zwischen den beiden ist nicht viel Platz. {Er} hätte gern etwas mehr gehabt.'],
-  ['hanneke','{Fence}. Heute früh bist du es abgegangen. Sag mir, was du gezählt hast, und dann, was du geritten bist.']],
+  ['hanneke','{Fence}. Heute früh bist du es abgegangen. Sag mir, was du gezählt hast, und dann, was du geritten bist.'],
+  ['hanneke','{Fence}. In der Kombination sieht man am letzten Teil, was du vor dem ersten gemacht hast.'],
+  ['hanneke','{Fence}. Am Mittwoch reiten wir nur das, mit Stangen am Boden, bis {er} sich langweilt.'],
+  ['tomek','{Er} hat beide angeschaut. Ich glaube, das war einer zu viel.']],
  oxer:[
   ['hanneke','{Fence}. Breit will vorwärts. Du bist ihn hoch geritten.'],
   ['tomek','{Fence}. Ein Fuß von vieren. Die anderen drei waren sehr gut.'],
@@ -160,11 +169,15 @@ export const rail:Rail={
  clock:[
   ['hanneke','Gefallen ist nichts. Nur die Zeit. Der innere Weg kostet nichts, weißt du.'],
   ['tomek','{Er} hatte es nicht eilig. Das hat {er} nie. Ich mag das.'],
-  ['hanneke','Alles liegen geblieben, und zu spät. Das war ein großer Bogen zu viel.']],
+  ['hanneke','Alles liegen geblieben, und zu spät. Das war ein großer Bogen zu viel.'],
+  ['hanneke','Kein Abwurf, aber Zeit. Nächstes Mal siehst du einmal auf die große Uhr, bei der Fünf.'],
+  ['tomek','Nichts gefallen. {Er} wäre schon schneller gegangen. {Er} sagt, es hat {ihm} keiner gesagt.']],
  stop:[
   ['hanneke','{Fence}. Die Frage kam vom Pferd, deine Antwort kam spät. Aber sie kam.'],
   ['tomek','{Er} steht da und denkt nach. Dann geht {er}. Den zweiten Teil mag ich.'],
-  ['hanneke','{Fence}. Ein Nein, und danach seid ihr beide weitergeritten. Das Weiterreiten habe ich gesehen.']],
+  ['hanneke','{Fence}. Ein Nein, und danach seid ihr beide weitergeritten. Das Weiterreiten habe ich gesehen.'],
+  ['hanneke','{Fence}. Beim zweiten Mal hattest du die Augen oben. Du weißt also, wie es geht.'],
+  ['tomek','{Er} wollte erst schauen. Dann ist {er} gegangen. Bei neuen Boxen bin ich auch so.']],
  stopwater:[
   ['hanneke','Das Wasser. Das Pferd hat hineingeschaut, und du auch. Nächstes Mal nur einer von euch.'],
   ['tomek','Aus dem Eimer trinkt {er} es. Mit Flaggen daran traut {er} ihm nicht.']],
@@ -178,7 +191,9 @@ export const rail:Rail={
   ['tomek','{Er} kam gleich zu mir. Dann hat {er} sich nach dir umgeschaut.']],
  retired:[
   ['hanneke','Du hast die Hand gehoben. Auch das ist Reiten.'],
-  ['tomek','Danke. {Er} sagt es auch, auf {sein}e Art.']],
+  ['tomek','Danke. {Er} sagt es auch, auf {sein}e Art.'],
+  ['hanneke','Gut, dass du herausgekommen bist. Wir sehen es uns zu Hause an, wo keiner eine Liste hat.'],
+  ['tomek','{Er} kam im Schritt heraus, mit tiefem Kopf. Das war der richtige Moment.']],
  many:[
   ['hanneke','Sag mir eine Sache, die du anders machen würdest. Nur eine.'],
   ['tomek','Da drin war es laut. Zu Hause ist es still.'],

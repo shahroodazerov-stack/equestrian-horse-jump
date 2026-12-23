@@ -85,7 +85,11 @@ export const rail:Rail={
  off:[
   ['hanneke','{Fence}, and everything before it was right. I would ride it the same way again.'],
   ['hanneke','{Fence}. You went for it. I would have gone too.'],
-  ['tomek','{He} was so fast that I only saw the pole and not the leg.']],
+  ['tomek','{He} was so fast that I only saw the pole and not the leg.'],
+  ['hanneke','{Fence}. Without it, it would have been the time I had in mind.'],
+  ['hanneke','{Fence}. In the first round you gave that one a stride more. That is the difference.'],
+  ['tomek','One pole, but {he} turned like a cat. I’ll tell {him} about the turning.'],
+  ['tomek','I can only do one thing at a time, look or hope. I looked.']],
  last:[
   ['hanneke','The last. Tomorrow we ride ten metres past it, every time, until you believe me.'],
   ['hanneke','The last. Everybody looks at the clock there, and the horse looks where you look.'],
@@ -98,11 +102,16 @@ export const rail:Rail={
   ['tomek','Until there I had counted along. I’m not saying how far.']],
  first:[
   ['hanneke','Number one. That fence belongs to the warm-up. We warm up two minutes longer.'],
-  ['tomek','Number one. {He} was still looking at the people. I was too.']],
+  ['tomek','Number one. {He} was still looking at the people. I was too.'],
+  ['hanneke','Number one. After that it was well ridden. Next time you begin with number zero, in the warm-up.'],
+  ['tomek','{He} woke up at number one. From there on {he} was very good.']],
  combination:[
   ['hanneke','{Fence}. Tomorrow we lay two poles at home and you count out loud.'],
   ['tomek','There isn’t much room between the two. {He} would have liked a bit more.'],
-  ['hanneke','{Fence}. You walked it in the morning. Tell me what you counted, and then what you rode.']],
+  ['hanneke','{Fence}. You walked it in the morning. Tell me what you counted, and then what you rode.'],
+  ['hanneke','{Fence}. In a combination the last part shows what you did in front of the first.'],
+  ['hanneke','{Fence}. On Wednesday we ride only that, with the poles on the ground, until {he} is bored.'],
+  ['tomek','{He} looked at both of them. I think that was one too many.']],
  oxer:[
   ['hanneke','{Fence}. Wide wants forward. You rode it high.'],
   ['tomek','{Fence}. One foot of four. The other three were very good.'],
@@ -160,11 +169,15 @@ export const rail:Rail={
  clock:[
   ['hanneke','Nothing fell. Only the time. The inside line costs nothing, you know.'],
   ['tomek','{He} was not in a hurry. {He} never is. I like that about {him}.'],
-  ['hanneke','All up, and too late. That was one big circle too many.']],
+  ['hanneke','All up, and too late. That was one big circle too many.'],
+  ['hanneke','No pole, but time. Next time you look at the big clock once, at number five.'],
+  ['tomek','Nothing down. {He} would have gone faster. {He} says nobody told {him}.']],
  stop:[
   ['hanneke','{Fence}. {He} asked, and you answered late. But you answered.'],
   ['tomek','{He} stands there and thinks. Then {he} goes. I like the second part.'],
-  ['hanneke','{Fence}. One no, and after that you both went on. The going on is what I saw.']],
+  ['hanneke','{Fence}. One no, and after that you both went on. The going on is what I saw.'],
+  ['hanneke','{Fence}. The second time you had your eyes up. So you know how it is done.'],
+  ['tomek','{He} wanted to see it first. Then {he} went. I’m like that with new boxes too.']],
  stopwater:[
   ['hanneke','The water. {He} looked down and you looked down. Next time only one of you.'],
   ['tomek','{He} drinks it from a bucket. With flags on it {he} does not trust it.']],
@@ -178,7 +191,9 @@ export const rail:Rail={
   ['tomek','{He} came straight to me. Then {he} looked round for you.']],
  retired:[
   ['hanneke','You put your hand up. That is riding too.'],
-  ['tomek','Thank you. {He} says it as well, in {his} way.']],
+  ['tomek','Thank you. {He} says it as well, in {his} way.'],
+  ['hanneke','Good that you came out. We look at it at home, where nobody has a list.'],
+  ['tomek','{He} came out walking and with {his} head down low. That was the right time.']],
  many:[
   ['hanneke','Tell me one thing that you would do differently. Only one.'],
   ['tomek','It was loud in there. At home it is quiet.'],
