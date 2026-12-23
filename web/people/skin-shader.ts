@@ -23,6 +23,8 @@ export const beyond=`#include <shadowmap_vertex>
   {mat4 m_=directionalShadowMatrix[0];vDirectionalShadowCoord[0].z-=.32*length(vec3(m_[0].z,m_[1].z,m_[2].z));}
  #endif`
 // In the loop over the suns the colour before the shadow is still at hand.
+// The distant light gives none: its colour, below zero in green, says where the
+// clouds are (web/light/clouds.ts), and read as light it makes a face glow red.
 export function lamps(call:string){
  let chunk=T.ShaderChunk.lights_fragment_begin
  const from=chunk.indexOf('directionalLight = directionalLights[ i ]'),at=chunk.lastIndexOf('RE_Direct( directLight')
@@ -121,7 +123,7 @@ export function skinMaterial({maps,tone,shirt,roots}:SkinLook){
      // How tightly the head itself is rounded, one over millimetres.
      curve_=clamp(round_,.006,.33);
     }`)
-   .replace('#include <lights_fragment_begin>',lamps('flesh(directLight.direction,directionalLight.color,directLight.color,geometryViewDir,normal,material.roughness,reflectedLight);')
+   .replace('#include <lights_fragment_begin>',lamps('flesh(directLight.direction,directionalLight.color.g<0.?vec3(0.):directionalLight.color,directLight.color,geometryViewDir,normal,material.roughness,reflectedLight);')
     .replace('irradiance += getLightProbeIrradiance( lightProbe, geometryNormal );',// The less it sees, the more the light leans away from what stands in the way.
      'irradiance+=mix(soft_(Ng_),soft_(normalize(Nb_+(Nb_-Ng_)*(1.-open2_)*1.3)),clamp(1.45-open2_,0.,1.));'))
    .replace('#include <aomap_fragment>',`

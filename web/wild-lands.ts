@@ -3,7 +3,7 @@
 import type {Rig} from './photo-sky'
 import type {Species} from './groves'
 
-export type Herb='fern'|'broad'|'meadow'|'poppy'|'alpine'|'lavender'|'heather'|'reed'|'dune'|'weeds'|'leaves'|'petals'|'green'|'dry'|'tall'|'wild'
+export type Herb='fern'|'broad'|'meadow'|'poppy'|'alpine'|'lavender'|'heather'|'reed'|'dune'|'weeds'|'leaves'|'petals'|'green'|'dry'|'tall'|'wild'|'bracken'|'dock'|'thistle'|'rush'|'nettle'
 // Layers of the ground sheet, in the order of tools/assets/wildground.py.
 export const layer={turf:0,meadow:1,dry:2,leaves:3,litter:4,mossy:5,pebbles:6,sand:7,trail:8,moss:9,cliff:10,gravel:11}
 export type Biome={
@@ -43,7 +43,7 @@ export const biomes:Record<string,Biome>={
  shore:{plate:9,sun:[16.3,304],rig:{sun:5.0,tint:[1.18,1,.74],sky:1.12,exposure:1.42,disc:true},haze:.0011,
   hills:{rise:12,near:40,far:260,knoll:4.6,crag:0},rich:0x8d9250,pale:0xb9a670,litter:layer.dry,rock:layer.sand,bank:layer.sand,trail:layer.sand,trailTint:[2.02,1.76,1.40],bare:1,
   water:{deep:0x23474b,shallow:0x8d9c80,clear:.55,rush:0,surf:1},
-  woods:{...none,olive:['pine0','stone0','pine0'],pine:['pine0','stone1'],cypress:['bush1'],palm:['pine0'],scrub:['bush1','bush2']},wood:[.026,.040,.018],
+  woods:{...none,olive:['pine1','pine2'],pine:['pine1','pine2'],cypress:['pine2'],palm:['birch2'],scrub:['bush1','bush2']},wood:[.026,.040,.018],
   dense:{near:.0,inside:.0,hills:.42,clear:16,shrubs:.16,size:11,mix:[.6,.4,0]},
   herbs:[['dune',.36,.95,0],['dry',.40,.85,0],['weeds',.06,.7,0],['heather',.18,.7,0]],
   canvas:0x2b6d86,
@@ -51,9 +51,9 @@ export const biomes:Record<string,Biome>={
  autumn:{plate:4,sun:[19,226],rig:{sun:4.7,tint:[1.20,1,.66],sky:.95,exposure:1.66,disc:true},haze:.0011,horizon:'hickstead',murk:2.2,
   hills:{rise:24,near:60,far:460,knoll:3.2,crag:0},rich:0x6d8230,pale:0xa09a4c,litter:layer.leaves,rock:layer.mossy,bank:layer.gravel,trail:layer.trail,trailTint:[.94,.92,.88],bare:.42,
   water:{deep:0x1c2c28,shallow:0x5b6248,clear:.6,rush:.05},
-  woods:{...none,olive:['oak0','maple0','oak1','maple1','oak2','maple0'],pine:['maple1','maple2','oak2'],cypress:['birch0','small0'],palm:['maple2'],scrub:['bush0','small0']},wood:[.36,.165,.030],
+  woods:{...none,olive:['oak0','maple0','oak1','beech0','oak1+'],pine:['beech1','oak3'],cypress:['birch1','birch2'],palm:['pine1','pine2','maple1'],scrub:['bush0','small0']},wood:[.36,.165,.030],
   dense:{near:.42,inside:.16,hills:.62,clear:13,shrubs:.07,size:16,mix:[.74,.20,.06]},
-  herbs:[['leaves',.34,1.15,.9],['green',.26,1,0],['tall',.12,1,0],['fern',.14,.95,.8],['wild',.14,.95,.3]],
+  herbs:[['bracken',.40,1,.5],['nettle',.10,1,.4],['dock',.07,.95,.1],['thistle',.045,.95,0],['rush',.14,1,0]],
   canvas:0x5d3a20,
   blade:{tall:1,cover:.9,base:[.110,.145,.036],ripe:[.24,.20,.08]},drift:'leaves',mist:.5,village:'hamlet',style:'weald',stones:.35,fence:'wall',span:'stone',rows:{kind:'olive',gap:11.5,off:12.5,share:.42,size:17}},
  blossom:{plate:26,sun:[27,140],rig:{sun:4.9,tint:[1.10,1,.82],sky:1.15,exposure:1.44,disc:true},haze:.00085,horizon:'asama',murk:2.0,view:[340,40,.10],
@@ -75,9 +75,9 @@ export const biomes:Record<string,Biome>={
  heather:{plate:18,sun:[22,196],rig:{sun:4.3,tint:[1.12,1,.80],sky:1.35,exposure:1.55,disc:true},haze:.00066,horizon:'atholl',murk:2.0,dye:[1.35,.92,1.02],view:[226,50,.22],
   hills:{rise:84,near:54,far:430,knoll:4.6,crag:.5},rich:0x6f7d38,pale:0x9c8d52,litter:layer.moss,rock:layer.mossy,bank:layer.pebbles,trail:layer.trail,trailTint:[.72,.68,.64],bare:.45,
   water:{deep:0x14262c,shallow:0x4a5444,clear:.55,rush:.35},
-  woods:{...none,olive:['pine0','birch0','pine0'],pine:['pine0'],cypress:['birch0'],palm:['birch0'],scrub:['bush1','small0']},wood:[.030,.038,.018],
+  woods:{...none,olive:['pine1','birch1','pine2'],pine:['pine1','pine2'],cypress:['birch1'],palm:['birch2'],scrub:['bush1','small0']},wood:[.030,.038,.018],
   dense:{near:.12,inside:.10,hills:.30,clear:13,shrubs:.04,size:13,mix:[.8,.12,.08]},
-  herbs:[['heather',.62,.86,0],['fern',.12,.95,.4],['dry',.14,.9,0],['tall',.18,.95,0]],
+  herbs:[['heather',.66,1.02,0],['bracken',.24,1,.3],['rush',.12,1,0]],
   canvas:0x2d4840,
   blade:{tall:1,cover:.7,base:[.115,.125,.040],ripe:[.24,.185,.085]},drift:'pollen',mist:.6,village:'croft',style:'weald',stones:1.4,fence:'wall',span:'stone'},
  bluegrass:{plate:19,sun:[24,276],rig:{sun:5,tint:[1.16,1,.74],sky:1.0,exposure:1.50,disc:true},haze:.0009,horizon:'wellington',murk:2,
@@ -85,7 +85,7 @@ export const biomes:Record<string,Biome>={
   water:{deep:0x1b3630,shallow:0x5d7455,clear:.55,rush:.05},
   woods:{...none,olive:['oak0+','maple0+','oak1+','maple1+','oak2+'],pine:['maple2+','oak2+'],cypress:['small0'],palm:['maple2+'],scrub:['bush0','small0']},wood:[.026,.044,.014],
   dense:{near:.10,inside:.08,hills:.40,clear:15,shrubs:.03,size:17,mix:[.86,.10,.04]},
-  herbs:[['green',.42,.95,0],['meadow',.30,.95,0],['wild',.18,.9,.2],['tall',.10,.9,0]],
+  herbs:[['meadow',.22,.95,0],['dock',.07,.95,.1],['thistle',.06,.95,0],['nettle',.07,1,.4],['wild',.03,.9,.3]],
   canvas:0x1c3a63,
   blade:{tall:.80,cover:.95,base:[.088,.146,.038],ripe:[.150,.170,.062]},drift:'pollen',mist:.4,village:'farm',style:'cumberland',stones:.12,fence:'board',rows:{kind:'olive',gap:14,off:13.5,share:.40,size:18}}
 }

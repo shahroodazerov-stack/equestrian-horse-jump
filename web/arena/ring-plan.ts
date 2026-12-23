@@ -1,0 +1,64 @@
+// Where a ring has room between its lines, for any course. All in ring metres:
+// x across, z towards the gate. Nothing here knows what will stand there.
+import type {Course} from '../../content/courses'
+const {abs,min,max,atan2,round,sqrt,PI}=Math
+// Math.hypot guards against overflow and takes ten times as long.
+const hypot=(a:number,b:number)=>sqrt(a*a+b*b)
+// A horse on its line keeps this much of the ground for itself.
+export const berth=2.8
+export type Disc={x:number,z:number,r:number,h:number}
+const near=(x:number,z:number,a:number[],b:number[])=>{const dx=b[0]-a[0],dz=b[1]-a[1],t=max(0,min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1)));return hypot(x-a[0]-t*dx,z-a[1]-t*dz)}
+const W=91,H=121
+// Where the fixed pictures of every ring are taken from, see the notes of the department.
+const stations=[[-14,34],[6,-20],[24,6]]
+// Two maps of the ring: how far a thing may reach at a place, and the same for
+// a thing that is taller than a pole and could hide the next fence.
+export function room(c:Course){
+ const low=new Float32Array(W*H).fill(99),tall=new Float32Array(W*H),way=c.route.filter((_,i)=>i%2===0||i===c.route.length-1).map(p=>[p[0],-p[1]]),gx=c.g[0].p[0]
+ const boxes:{x:number,z:number,dx:number,dz:number,l:number,w:number}[]=[],lines:[number[],number[],number][]=[]
+ for(const g of c.g){
+  const [x,z]=[g.p[0],-g.p[1]],[dx,dz]=[g.d[0],-g.d[1]],mid=(s:number)=>({x:x+dx*s,z:z+dz*s,dx,dz})
+  // Start and finish have a sign on either side.
+  if(!g.k){boxes.push({...mid(0),l:3.5,w:g.w/2+2.6});continue}
+  // The fence with its wings and beds, and the ground of take-off and landing.
+  boxes.push({...mid(-g.l/2+g.l),l:g.l/2+1.5,w:g.w/2+4.5},{...mid(g.l/2),l:g.l/2+11,w:g.w/2+1.2})
+ }
+ const jumps=c.g.filter(g=>g.k)
+ jumps.forEach((g,i)=>{
+  const to=[g.p[0],-g.p[1]],before=jumps[i-1]
+  if(before)lines.push([[before.p[0]+before.d[0]*4,-before.p[1]-before.d[1]*4],to,g.w/2+.6])
+  // What the rider sees on the way out of the turn.
+  let j=0,best=1e9;c.route.forEach((p,k)=>{const d=hypot(p[0]-g.p[0],p[1]-g.p[1]);if(d<best-1e-6){best=d;j=k}})
+  let run=0;for(let k=j,next=10;k>0&&next<=30;k--){run+=hypot(c.route[k][0]-c.route[k-1][0],c.route[k][1]-c.route[k-1][1]);if(run>=next){lines.push([[c.route[k-1][0],-c.route[k-1][1]],to,1.7]);next+=7}}
+ })
+ for(let j=0;j<H;j++)for(let i=0;i<W;i++){
+  const x=i-45,z=j-60;let d=min(43.7-abs(x),58.6-abs(z))
+  // The corners have their own gardens, the gate its swing and its way in.
+  d=min(d,hypot(42-abs(x),57-abs(z))-2.7,near(x,z,[gx,60],[gx,50])-3.4,hypot(x-gx+1,z-58)-5)
+  for(const [a,b] of stations)d=min(d,hypot(x-a,z-b)-4.6)
+  for(const p of way){const q=hypot(x-p[0],z-p[1])-berth;if(q<d)d=q}
+  for(const b of boxes){const u=abs((x-b.x)*b.dx+(z-b.z)*b.dz)-b.l,v=abs((x-b.x)*b.dz-(z-b.z)*b.dx)-b.w,q=u>0&&v>0?hypot(u,v):max(u,v);if(q<d)d=q}
+  low[j*W+i]=d;for(const [a,b,w] of lines)d=min(d,near(x,z,a,b)-w);tall[j*W+i]=d
+ }
+ const at=(m:Float32Array,x:number,z:number)=>{const u=max(0,min(W-1.001,x+45)),v=max(0,min(H-1.001,z+60)),i=u|0,j=v|0,a=u-i,b=v-j,k=j*W+i;return (m[k]*(1-a)+m[k+1]*a)*(1-b)+(m[k+W]*(1-a)+m[k+W+1]*a)*b}
+ return {gx,free:(d:Disc)=>at(d.h>.95?tall:low,d.x,d.z)-d.r}
+}
+export type Room=ReturnType<typeof room>
+export const turned=(items:readonly Disc[],x:number,z:number,ry:number)=>{const c=Math.cos(ry),s=Math.sin(ry);return items.map(d=>({x:x+d.x*c+d.z*s,z:z-d.x*s+d.z*c,r:d.r,h:d.h}))}
+// The best ground for a group of things. It turns to the gate, fills the view
+// from there first and keeps away from the groups that stand already.
+export function settle(at:Room,items:readonly Disc[],stood:readonly {x:number,z:number,R:number,kind?:number}[],bias=0,kind=-1){
+ let best=-1e9,out:{x:number,z:number,ry:number}|undefined
+ const R=max(...items.map(d=>hypot(d.x,d.z)+d.r)),tall=max(...items.map(d=>d.h))
+ for(let z=-55;z<=55;z+=2)for(let x=-41;x<=41;x+=2){
+  if(at.free({x,z,r:0,h:0})<.8)continue
+  let gap=1e3,twin=0;for(const o of stood){const d=hypot(o.x-x,o.z-z);gap=min(gap,d-o.R-R);if(o.kind===kind)twin=max(twin,Math.exp(-((d/34)**2)))};if(gap<.7)continue
+  const dx=at.gx-x,dz=64-z,far=hypot(dx,dz),side=abs(atan2(-dx,dz)-.25)
+  // Near the gate the low things, further off the tall ones.
+  const score=min(gap,11)*.55+7*Math.exp(-(((far-26-tall*2-bias)/22)**2))-6*max(0,side-.62)-.02*far-9*twin
+  if(score<=best)continue
+  const face=atan2(dx,dz)
+  for(const turn of [0,.45,-.45,.9,-.9,PI/2]){const ry=round((face+turn)*100)/100;if(turned(items,x,z,ry).every(d=>at.free(d)>.1)){best=score;out={x,z,ry};break}}
+ }
+ return out&&{...out,R}
+}

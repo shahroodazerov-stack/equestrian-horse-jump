@@ -9,6 +9,7 @@ import {movers} from './people/crowd-motion'
 import * as T from 'three'
 import {economy,thrifty} from './lite'
 import {airSteps,airScale,type Airlight} from './airlight'
+import type {Mood} from './light/moods'
 
 export type Shot={
  focus:number          // distance to the subject in metres
@@ -519,6 +520,8 @@ export const filmCurve=`
  }`
 // Set by the vision engineer, shared by every camera and venue.
 export const look={contrast:1.31,colour:1.29}
+// The cameras are balanced a little warm.
+const warm=[1.045,1,.945]
 // The iris follows a meter weighted to the middle of the picture, where
 // the horse is. It gives way by part of what the meter asks, so shade still
 // looks like shade. Highlights count for little.
@@ -539,7 +542,7 @@ const meterShader=`
  }`
 const gradeShader=`
  varying vec2 at;varying float iris;
- uniform float contrast,colour;uniform vec2 punch;
+ uniform float contrast,colour,fill,leaf;uniform vec2 punch;uniform vec4 shade;uniform vec3 balance;
  uniform sampler2D src,glow;
  uniform float exposure,aspect,overlay;
  ${filmCurve}
@@ -559,11 +562,35 @@ const gradeShader=`
   vec2 r=q*vec2(aspect,1.)/length(vec2(aspect,1.));
   float fall=1./(1.+.72*dot(r,r));
   if(overlay<.5)c.rgb*=fall*fall;
-  if(overlay<.5)c.rgb*=vec3(1.045,1.,.945); // The cameras are balanced a little warm.
-  vec3 o=film(c.rgb*exposure*iris);
+  if(overlay<.5)c.rgb*=balance;
+  c.rgb*=exposure*iris;
+  // The camera opens the shade, most of it two and a half stops under the
+  // middle. What is really black, a coat or the space under a roof, stays so.
+  if(overlay<.5&&fill>0.){float e=log2(max(dot(c.rgb,vec3(.2126,.7152,.0722)),1e-6)/.18)+2.6;c.rgb*=exp2(fill*exp(-e*e*(e<0.?.34:.17)));}
+  vec3 o=film(c.rgb);
   o=mix(o*12.92,1.055*pow(max(o,.0031308),vec3(1./2.4))-.055,step(.0031308,o));
   // Deep shade and clear whites, as far as the place asks for them.
-  if(overlay<.5){o=clamp(o,0.,1.);o=mix(o,o*o*(3.-2.*o),punch.x);o=max(o-punch.y,0.)/(1.-punch.y);}
+  if(overlay<.5){
+   o=clamp(o,0.,1.);
+   if(shade.w<.5){o=mix(o,o*o*(3.-2.*o),punch.x);o=max(o-punch.y,0.)/(1.-punch.y);}
+   else{
+    // The same curve on the brightness alone. Channel by channel it would
+    // drive the colour of dark grass up to pure green.
+    float l=max(dot(o,vec3(.2126,.7152,.0722)),1e-4),k=mix(l,l*l*(3.-2.*l),punch.x);
+    k=max(k-punch.y,0.)/(1.-punch.y);
+    vec3 even=o*(k/l);o=mix(o,o*o*(3.-2.*o),punch.x);o=max(o-punch.y,0.)/(1.-punch.y);
+    o=mix(even,o,.25);
+    // Shade sees only the sky: less colour, and a trace of blue.
+    // A brown coat keeps its warmth, or the horse turns grey with the grass.
+    float dark=(1.-smoothstep(.06,.46,k))*smoothstep(1.45,1.05,o.r/max(o.g,.001));
+    o=k+(o-k)*(1.-shade.x*dark);o+=dark*k*vec3(-shade.y,0.,shade.y*1.6);
+    // Leaves hold back their yellow. Only what is too green gives way.
+    float s=1.-o.b/max(o.g,.001),key=smoothstep(1.22,1.02,o.r/max(o.g,.001))*smoothstep(.02,.10,o.g-o.b),over=max(0.,s-.30);
+    vec3 calm=vec3(o.r,o.g,o.b+o.g*over*leaf);calm.r*=1.-.10*leaf*key*smoothstep(.80,1.,o.r/max(o.g,.001));
+    o=mix(o,calm*(l>0.?dot(o,vec3(.2126,.7152,.0722))/max(dot(calm,vec3(.2126,.7152,.0722)),1e-4):1.),key);
+    o=clamp(o,0.,1.);
+   }
+  }
   gl_FragColor=vec4(o,overlay>.5?alpha:dot(o,vec3(.299,.587,.114)));
  }`
 const finishShader=`
@@ -640,7 +667,7 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
  const shutter=make(shutterShader,{travel:{value:travel}},{LONGEST:'26.'})
  const settle=steady?make(settleShader,{past:{value:null},shake:{value:new T.Vector2()},moves:{value:null},before:{value:new T.Matrix4()},gain:{value:1},keep:{value:0}}):undefined
  const down=make(downShader,{}),up=make(upShader,{wide:{value:null},share:{value:.5}})
- const grade=make(gradeShader,{glow:{value:null},exposure:{value:1},aspect:{value:1},overlay:{value:0},fixed_:{value:0},contrast:{value:1},colour:{value:1},punch:{value:new T.Vector2()}},{RICH:Number(rich),KEY:'.43'})
+ const grade=make(gradeShader,{glow:{value:null},exposure:{value:1},aspect:{value:1},overlay:{value:0},fixed_:{value:0},contrast:{value:1},colour:{value:1},punch:{value:new T.Vector2()},fill:{value:0},leaf:{value:0},shade:{value:new T.Vector4()},balance:{value:new T.Vector3(1.045,1,.945)}},{RICH:Number(rich),KEY:'.43'})
  grade.vertexShader=meterShader
  const finish=make(finishShader,{overlay:{value:0},single:{value:1}},{SHARP:rich?'.15':'.09'})
  const half=[rich?own(surface()):undefined,rich?own(surface()):undefined]
@@ -777,7 +804,9 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
    grade.uniforms.fixed_.value=Number(!!world.userData.studio)
    grade.uniforms.aspect.value=width/height
    grade.uniforms.overlay.value=finish.uniforms.overlay.value=Number(!!shot.overlay)
-   grade.uniforms.contrast.value=look.contrast;grade.uniforms.colour.value=look.colour;grade.uniforms.punch.value.fromArray((world.userData.punch as number[]|undefined)??[0,0])
+   const mood=world.userData.mood as Mood|undefined,g=grade.uniforms
+   g.contrast.value=look.contrast*(mood?.contrast??1);g.colour.value=look.colour*(mood?.colour??1);g.punch.value.fromArray(mood?.punch??(world.userData.punch as number[]|undefined)??[0,0])
+   g.fill.value=mood?.fill??0;g.leaf.value=mood?.leaf??0;g.shade.value.set(mood?.calm??0,mood?.cool??0,0,Number(!!mood));g.balance.value.fromArray(mood?.balance??warm).multiplyScalar(mood?.open??1)
    run(grade,picture)
    finish.uniforms.src.value=picture.texture;texel(finish,picture)
    run(finish,null)

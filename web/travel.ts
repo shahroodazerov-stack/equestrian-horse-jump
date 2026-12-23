@@ -7,19 +7,23 @@ import {regions} from './estate-styles'
 import {borrowed,loadTrees} from './forest'
 import {loadPonies} from './ponies'
 import {loadHorizon} from './land'
-import {loadPlate,plateFor} from './photo-sky'
+import {afterTurn} from './light/turn'
+import {loadPlate,plateFor,plateReady} from './photo-sky'
 import {landReady,loadLandscape} from './wild'
 
 // The dressage court and the open country have scenery of their own.
 const placeFor=(c:Course)=>c.mode===1||c.mode===2?undefined:stops[c.circuit?.site??0].place
-const key=(c:Course)=>placeFor(c)+' '+plateFor(c)
+// A ride whose weather turns needs the sky it turns to as well.
+const platesFor=(c:Course)=>{const after=afterTurn(c);return [...new Set([plateFor(c),...(after?[plateFor(after)]:[])])]}
+const loadPlates=(c:Course)=>Promise.all(platesFor(c).map(loadPlate))
+const key=(c:Course)=>placeFor(c)+' '+platesFor(c)
 const there=new Set<string>(),under=new Map<string,Promise<void>>()
-export const arrived=(c:Course)=>{if(c.land)return landReady(c.land);const place=placeFor(c);return !place||!!placeOf(place)&&there.has(key(c))}
+export const arrived=(c:Course)=>{if(c.land)return landReady(c.land)&&platesFor(c).every(plateReady);const place=placeFor(c);return !place||!!placeOf(place)&&there.has(key(c))}
 export function travel(c:Course){
- if(c.land)return loadLandscape(c.land)
+ if(c.land)return Promise.all([loadLandscape(c.land),loadPlates(c)]).then(()=>{})
  const place=placeFor(c)
  if(!place||arrived(c))return Promise.resolve()
  const k=key(c);let going=under.get(k)
- if(!going)under.set(k,going=Promise.all([loadPlace(place),loadHorizon(place),loadPlate(plateFor(c)),loadPonies(),loadTrees(borrowed(regions[stops[c.circuit?.site??0].region!].woods))]).then(()=>{there.add(k)}).finally(()=>{under.delete(k)}))
+ if(!going)under.set(k,going=Promise.all([loadPlace(place),loadHorizon(place),loadPlates(c),loadPonies(),loadTrees(borrowed(regions[stops[c.circuit?.site??0].region!].woods))]).then(()=>{there.add(k)}).finally(()=>{under.delete(k)}))
  return going
 }
