@@ -4,6 +4,7 @@
 // reads the ride. Nothing is written back.
 import * as T from 'three'
 import type {Course} from '../content/courses'
+import {stops} from '../content/circuit'
 import {applaud,cast,standees,walkers} from './crowd'
 import {stirred} from './flora'
 import {celebrate} from './celebrate'
@@ -47,14 +48,8 @@ export function perches(c:Course){
  }
  return out
 }
-function pigeons(sc:T.Scene,spots:{x:number,z:number}[],low:boolean,light:number){
- const per=low?6:11,n=spots.length*per;if(!n)return undefined
- const r=rand(2207),home=new Float32Array(4*n),look=new Float32Array(4*n),coat=new Float32Array(3*n),c=new T.Color()
- for(let i=0;i<n;i++){
-  const s=spots[floor(i/per)],a=r()*2*PI,d=.4+3.2*Math.sqrt(r());home.set([s.x+d*cos(a),.012,s.z+d*sin(a)*.8,floor(i/per)],4*i);look.set([r(),r(),r(),.80+.18*r()],4*i)
-  c.set([0x5a6169,0x666d75,0x4a5057,0x70777e,0x8d9298,0x6f5a4d][floor(r()*6)]).toArray(coat,3*i)
- }
- // Body, neck and head, tail, and a wing of two joints on each side.
+// Body, neck and head, tail, and a wing of two joints on each side.
+function bird(){
  const v:number[]=[],w:number[]=[],tri=(a:number[],b:number[],d:number[],k:number[])=>{v.push(...a,...b,...d);w.push(...k)}
  const ring=[[.155,.035,.018],[.10,.055,.045],[0,.05,.062],[-.10,.04,.04],[-.17,.035,.016]],seg=6
  for(let j=0;j<4;j++)for(let i=0;i<seg;i++){const p=(j:number,i:number)=>{const [x,y,q]=ring[j],a=2*PI*i/seg;return [x,y+q*.92*sin(a),q*cos(a)]};tri(p(j,i),p(j+1,i),p(j+1,i+1),[0,0,0]);tri(p(j,i),p(j+1,i+1),p(j,i+1),[0,0,0])}
@@ -62,7 +57,34 @@ function pigeons(sc:T.Scene,spots:{x:number,z:number}[],low:boolean,light:number
  tri([-.15,.038,-.018],[-.15,.038,.018],[-.29,.03,.045],[0,0,0]);tri([-.15,.038,-.018],[-.29,.03,.045],[-.29,.03,-.045],[0,0,0])
  for(const s of [-1,1]){const q=[[.085,.07,.03],[-.085,.06,.03],[.10,.07,.17],[-.06,.06,.17],[.01,.065,.345]].map(([x,y,z])=>[x,y,z*s]);tri(q[0],q[2],q[1],[1,1.5,1]);tri(q[1],q[2],q[3],[1,1.5,1.5]);tri(q[2],q[4],q[3],[1.5,2,1.5])}
  const g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('wing',new T.Float32BufferAttribute(w,1))
- g.setAttribute('home',new T.InstancedBufferAttribute(home,4));g.setAttribute('look',new T.InstancedBufferAttribute(look,4));g.setAttribute('coat',new T.InstancedBufferAttribute(coat,3));g.instanceCount=n
+ return g
+}
+// Gulls by the sea, swallows inland, turning high over the ring all day.
+function circling(sc:T.Scene,c:Course,low:boolean,light:number){
+ const place=stops[c.circuit?.site??0].place??'',gulls=['monaco','miami','ramatuelle','cascais','falsterbo','labaule','sydney','newyork','rio','rotterdam'].includes(place),n=low?6:gulls?13:18,r=rand(9907),g=bird(),path=new Float32Array(4*n),own=new Float32Array(4*n)
+ for(let i=0;i<n;i++){path.set([-46+92*r(),-70+95*r(),gulls?11+20*r():7+17*r(),gulls?17+22*r():9+17*r()],4*i);own.set([r()*6.28,(r()<.3?-1:1)*(gulls?6.5+2*r():9+4*r()),r(),gulls?2.5+.7*r():.62+.12*r()],4*i)}
+ g.setAttribute('path',new T.InstancedBufferAttribute(path,4));g.setAttribute('own',new T.InstancedBufferAttribute(own,4));g.instanceCount=n
+ const time={value:0},m=new T.ShaderMaterial({name:'Circling birds',side:T.DoubleSide,uniforms:{time,light:{value:light}},vertexShader:`attribute float wing;attribute vec4 path,own;uniform float time;varying vec3 at_,tone_;
+   vec3 way(float t){float a=own.x+t*own.y/path.z;vec2 drift=9.*vec2(sin(t*.11+own.x*3.),cos(t*.09+own.x*5.));return vec3(path.x+drift.x+path.z*cos(a),path.w+2.6*sin(t*.23+own.x*7.)+${gulls?'.0':'1.6*sin(t*1.1+own.x*9.)'},path.y+drift.y+path.z*sin(a)*.8);}
+   void main(){vec3 c=way(time),f=normalize(way(time+.05)-c),s=normalize(cross(f,vec3(0.,1.,0.))),u=cross(s,f),q=position;
+    float work=smoothstep(.35,.6,sin(time*${gulls?'.5':'1.3'}+own.z*20.)),beat=sin(time*${gulls?'11.':'38.'}+own.z*30.)*work,o=wing>=1.&&wing<2.5?1.:0.,h=max(0.,wing-1.)*o;
+    q.z*=1.+o*${gulls?'.55':'.75'};q.x-=o*h*h*${gulls?'.05':'.16'};q.y+=o*abs(q.z)*(${gulls?'.16':'.06'}+.62*beat-h*(.12+.3*beat));
+    float bank=.5*sign(own.y);vec3 s2=s*cos(bank)+u*sin(bank),u2=u*cos(bank)-s*sin(bank);vec3 p=c+(f*q.x+u2*q.y+s2*q.z)*own.w;at_=p;
+    tone_=${gulls?'mix(vec3(.80,.81,.82),vec3(.10),step(1.8,wing)*step(wing,2.4))':'mix(vec3(.05,.06,.09),vec3(.55,.5,.44),step(position.y,.03)*(1.-o))'};gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
+  fragmentShader:`varying vec3 at_,tone_;uniform float light;void main(){vec3 n=normalize(cross(dFdx(at_),dFdy(at_)));gl_FragColor=vec4(tone_*(.44+.5*abs(n.y))*light,1.);
+   #include <colorspace_fragment>
+  }`})
+ m.userData.emitter=true;const o=new T.Mesh(g,m);o.name='Circling birds';o.frustumCulled=false;sc.add(o)
+ return (tick:number)=>{time.value=tick/120}
+}
+function pigeons(sc:T.Scene,spots:{x:number,z:number}[],low:boolean,light:number){
+ const per=low?6:11,n=spots.length*per;if(!n)return undefined
+ const r=rand(2207),home=new Float32Array(4*n),look=new Float32Array(4*n),coat=new Float32Array(3*n),c=new T.Color()
+ for(let i=0;i<n;i++){
+  const s=spots[floor(i/per)],a=r()*2*PI,d=.4+3.2*Math.sqrt(r());home.set([s.x+d*cos(a),.012,s.z+d*sin(a)*.8,floor(i/per)],4*i);look.set([r(),r(),r(),.80+.18*r()],4*i)
+  c.set([0x5a6169,0x666d75,0x4a5057,0x70777e,0x8d9298,0x6f5a4d][floor(r()*6)]).toArray(coat,3*i)
+ }
+ const g=bird();g.setAttribute('home',new T.InstancedBufferAttribute(home,4));g.setAttribute('look',new T.InstancedBufferAttribute(look,4));g.setAttribute('coat',new T.InstancedBufferAttribute(coat,3));g.instanceCount=n
  const live={time:{value:0},up:{value:new T.Vector3(-1,-1,-1)},off:{value:[0,1,2].map(()=>new T.Vector2(1,0))}}
  const m=new T.ShaderMaterial({name:'Pigeons',side:T.DoubleSide,uniforms:{...live,light:{value:light}},vertexShader:`attribute float wing;attribute vec4 home,look;attribute vec3 coat;uniform float time;uniform vec3 up;uniform vec2 off[3];varying vec3 at_,tone_;
    vec3 course(float t,vec2 away){
@@ -117,6 +139,7 @@ export function answers(sc:T.Scene,c:Course,at:{press:Spot[],crowd:Spot[],night:
  const jumping=c.mode===0||c.mode===3,worth=prized(c),watch=applaud(c)
  const flash=jumping&&!at.low?flashes(sc,at.press,at.crowd,at.night):undefined
  const flock=at.open&&jumping?pigeons(sc,perches(c),at.low,at.light):undefined
+ const birds=at.open?circling(sc,c,at.low,at.light):undefined
  const party=jumping?celebrate(sc,c,at):undefined,jets=fountains(sc,c,at.light,at.late)
  const crew=jumping?ringCrew(sc,c,at.low):undefined
  let up=-Infinity,which=-1,landed=-Infinity,before=-1,air=false,x=0,z=0
@@ -129,6 +152,7 @@ export function answers(sc:T.Scene,c:Course,at:{press:Spot[],crowd:Spot[],night:
   const done=jumping&&s[19]<0&&s[24]===c.g.length-1&&Number.isFinite(touchdown),{clear,fence,age}=watch(s)
   stirred.landed.value.set(x,z,now-landed<3?now-landed:-1,1);stirred.passing.value.set(s[1],-s[2],sin(s[3])*s[4],-cos(s[3])*s[4])
   if(flash){const t=now-up,busy=t<1.6||done&&clear;flash.show(busy);if(busy){flash.live.press.value.set(t,which<0?0:worth[which]);flash.live.phones.value=done&&clear?touchdown:-1}}
+  birds?.(s[0])
   party?.(done&&clear?touchdown-.8:-1)
   jets?.(s,fence<0?-1:age,done&&clear?touchdown:-1)
   crew?.(s,done&&touchdown>1.4?touchdown-1.4:-1)
