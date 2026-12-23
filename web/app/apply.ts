@@ -6,6 +6,7 @@ import {save} from '../vault'
 import {toast} from './format'
 import {input} from './input'
 import {app} from './state'
+import {presetOf,sharpness} from '../view/presets'
 export function persist(){mirror('progress',app.disk);save(app.disk).catch(()=>{app.storeOK=false;toast(tr`Storage unavailable. This ride remains in this tab. Export it from Settings.`)})}
 export function settings(){
  input.cfg=app.cfg;app.audio.set(app.cfg)
@@ -19,15 +20,15 @@ export function settings(){
 }
 export const budget=new FrameBudget()
 export function prepareRide(c:Course,h:number){
- // Auto gives every hardware GPU the full broadcast picture. The frame
- // budget lowers the resolution first if a machine cannot hold it.
- const cinematic=app.cfg.quality===3||app.cfg.quality!==1&&!app.view.software
- app.view.prepare(c,h,low(),cinematic,cinematic&&app.view.software)
+ // What a preset is made of stands in web/view/presets.ts. The frame budget
+ // of Auto lowers the resolution if a machine cannot hold the full picture.
+ const preset=presetOf(app.cfg.quality,app.view.software)
+ app.view.prepare(c,h,preset.low,preset.rich,preset.rich&&app.view.software,preset)
 }
-export function low(){return app.cfg.quality===1||app.cfg.quality===0&&app.view.software}
+export function low(){return presetOf(app.cfg.quality,app.view.software).low}
 export function quality(menu=false){
  if(!app.view)return
- const s=(app.cfg.quality===0?Math.min(1.25,devicePixelRatio,1740/innerWidth):[1,.67,.96,Math.min(1.6,Math.max(1.17,devicePixelRatio))][app.cfg.quality])*(menu?1:app.cfg.render)
+ const s=(app.cfg.quality===0?Math.min(1.25,devicePixelRatio,1740/innerWidth):sharpness(presetOf(app.cfg.quality,app.view.software),devicePixelRatio))*(menu?1:app.cfg.render)
  budget.reset(!menu&&(low()||app.cfg.quality===3&&app.view.software)?Math.min(.72,680/innerWidth):Math.min(2,Math.max(.4,s)),app.view.software)
  app.view.resize(budget.scale)
  app.view.land?.load(0)

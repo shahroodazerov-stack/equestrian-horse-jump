@@ -4,8 +4,26 @@ import type * as T from 'three'
 import {weather as trodden} from '../nature/track'
 import {onVenue} from '../venue/parts'
 import {conditionsOf,weather,weatherAt} from './conditions'
+import {moodOf,moods} from './moods'
+import {driftClouds,turnLight} from './turn'
 import {soak,soakFor,soakWith,type Kind} from './soak'
 
+onVenue('mood',({scene,course})=>{
+ const name=moodOf(course)
+ scene.userData.mood=name&&moods[name]
+ return undefined
+})
+// Shadows of clouds drift over the place, wherever a photographed sky lights it.
+onVenue('clouds',({scene,course})=>{
+ const light=scene.getObjectByName('Distant shadow') as T.DirectionalLight|undefined,drift=light&&driftClouds(light,course)
+ drift?.(0)
+ return drift&&{update:s=>drift(s[0]/120)}
+})
+// A shower that comes or goes during the ride takes the light with it.
+onVenue('turn',({scene,course,sun})=>{
+ const turn=turnLight(scene,course,sun)
+ return turn&&{update:s=>turn.update(s[0]/120),dispose:turn.dispose}
+})
 onVenue('wet',({scene,course,low})=>{
  const wet=soakFor(course,low)
  const skin=(name:string,kind:Kind)=>{const o=scene.getObjectByName(name) as T.Mesh|undefined;if(o)soak(o.material as T.Material,kind)}

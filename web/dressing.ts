@@ -23,10 +23,11 @@ export function fieldMargin(local:T.Group,c:Course,g:Gate){
   // Rope hangs from the post caps and follows each slope.
   for(let k=-5;k<=4;k++){
    const z=k*4.8,x=offset,y=at(x,z)
-   if(!dry(x,z))continue
+   // In a landscape the wings of the fence take the place of the rope.
+   const wing=c.land&&!fordsOf(c).includes(g.num);if(!dry(x,z)||wing&&k===0)continue
    box(furniture,linen,x,y+.412,z,.062,.89,.062)
    box(furniture,ink,x,y+.76,z,.067,.082,.067)
-   if(k<4&&dry(x,z+4.8)){
+   if(k<4&&dry(x,z+4.8)&&!(wing&&k===-1)){
     const end=at(x,z+4.8),mid=V(x,(y+end)/2+.59,z+2.4)
     rod(furniture,linen,V(x,y+.8,z),mid,.018,.018,4)
     rod(furniture,linen,mid,V(x,end+.8,z+4.8),.018,.018,4)

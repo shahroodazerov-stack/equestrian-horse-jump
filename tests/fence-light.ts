@@ -37,7 +37,9 @@ const width=1440
 const pixels=new Uint8Array(width*1920)
 const sample=(x:number,z:number)=>Math.floor((60+z)*16)*width+Math.floor((45+x)*16)
 imprint(pixels,width,sun,rail)
-assert.equal(pixels[sample(2-1.5*19/31,1+1.5*16/31)],255)
+// How far a shadow lands from what throws it, for each metre of height.
+const across=sun.x/sun.y,along=sun.z/sun.y
+assert.equal(pixels[sample(2-1.5*across,1-1.5*along)],255)
 assert.equal(pixels[sample(2,1)],0)
 const mask=fenceLight(scene,key,0)!
 const bytes=()=>new Uint8Array(mask.map.image.data)
@@ -49,8 +51,8 @@ rail.position.set(0,resting.y,-resting.slide)
 mask.update()
 const after=bytes()
 assert.ok(after[sample(0,1)])
-assert.equal(after[sample(2,1.77)],0)
-assert.ok(after[sample(2,.68)])
+assert.equal(after[sample(2-1.5*across,1-1.5*along)],0)
+assert.ok(after[sample(2-resting.y*across,1-resting.slide-resting.y*along)])
 const rev=mask.map.version
 mask.update()
 assert.equal(mask.map.version,rev)
