@@ -17,7 +17,7 @@ export async function loadBlades(){
 }
 // Where the blades stand: a flat ring with its own map, or rolling
 // country with a mask of the trail. The snippets run once per blade.
-type Site={uniforms:Record<string,T.IUniform>,declare:string,place:string,key:string,height:number,layers:{span:number,density:number,wide:number}[],dispose:T.Texture[]}
+type Site={uniforms:Record<string,T.IUniform>,declare:string,place:string,key:string,height:number,layers:{span:number,density:number,wide:number}[],dispose:T.Texture[],wild?:readonly string[]}
 export type Lawn={update:(s:Float32Array,camera:T.Vector3)=>void,clear:()=>void,meshes:T.Mesh[]}
 export function lawn(sc:T.Scene,ring:T.Texture,g:Pick<Ground,'width'|'length'|'colour'|'base'>,
  grows:(x:number,z:number)=>number,records:Impression[],low:boolean,sun:T.Vector3){
@@ -109,7 +109,7 @@ function blades(sc:T.Scene,site:Site,records:Impression[],low:boolean,sun:T.Vect
    shader.vertexShader=`
     attribute vec4 root,look;
     uniform vec2 centre;uniform vec4 steps[${prints}];
-    varying vec3 lawnBase;varying float bladeUp;
+    varying vec3 lawnBase;varying float bladeUp;${site.wild?'varying float lawnAge;':''}
     ${site.declare}
    `+shader.vertexShader.replace('#include <uv_vertex>',`
     vec2 card=vec2(mod(look.x,2.),floor(look.x*.5));
@@ -139,11 +139,14 @@ function blades(sc:T.Scene,site:Site,records:Impression[],low:boolean,sun:T.Vect
     if(tall<.06)transformed=vec3(0.,-50.,0.);
     lawnBase*=look.w*(1.-.35*load);
    `)
-   shader.fragmentShader='varying vec3 lawnBase;varying float bladeUp;uniform vec3 toSun;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+   shader.fragmentShader='varying vec3 lawnBase;varying float bladeUp;uniform vec3 toSun;\n'+(site.wild?`varying float lawnAge;const vec3 lawnDry=vec3(${site.wild.join(',')});\n`:'')+shader.fragmentShader.replace('#include <map_fragment>',`
     vec4 leaf=texture2D(map,vMapUv);
     // Hold the coverage of thin leaves in the smaller mip levels.
-    leaf.a*=1.+max(0.,.5*log2(max(1.,dot(fwidth(vMapUv*vec2(1024.,512.)),vec2(.5)))))*.55;
-    diffuseColor=vec4(lawnBase*leaf.rgb*2.1,leaf.a);
+    leaf.a*=1.+max(0.,.5*log2(max(1.,dot(fwidth(vMapUv*vec2(1024.,512.)),vec2(.5)))))*${site.wild?'.42':'.55'};
+    ${site.wild?`// Every blade has its own age: fresh, ripe or straw. The feet stand in each other's shade.
+    vec3 hue_=leaf.rgb/max(.02,dot(leaf.rgb,vec3(.3,.6,.1)));float dry_=clamp((hue_.r-1.02)*2.6+.42*lawnAge+.25*bladeUp*bladeUp,0.,1.);
+    leaf.rgb=mix(leaf.rgb,vec3(dot(leaf.rgb,vec3(.3,.6,.1))),.45);vec3 lawnTone=mix(lawnBase,lawnDry,dry_*.72)*(.40+.82*smoothstep(-.05,.85,bladeUp));`:'vec3 lawnTone=lawnBase;'}
+    diffuseColor=vec4(lawnTone*leaf.rgb*2.1,leaf.a);
    `).replace('#include <normal_fragment_begin>','vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;')
    .replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
     // Leaves between the lens and the sun glow with transmitted light.
@@ -183,7 +186,8 @@ function blades(sc:T.Scene,site:Site,records:Impression[],low:boolean,sun:T.Vect
 export function wildMeadow(sc:T.Scene,chart:T.Texture,ground:T.Texture,box:T.Vector4,cells:T.Vector2,look:{tall:number,cover:number,base:readonly number[],ripe:readonly number[],above?:number},records:Impression[],low:boolean,sun:T.Vector3){
  const v3=(v:readonly number[])=>`vec3(${v.map(n=>n.toFixed(4)).join(',')})`
  return blades(sc,{height:.225*look.tall,key:'wild'+look.base.join()+look.tall+(look.above??''),dispose:[],
-  layers:low?[{span:22,density:9,wide:.34}]:[{span:17,density:60,wide:.20},{span:54,density:16,wide:.30},{span:176,density:3.6,wide:.66}],
+  wild:look.ripe.map(v=>(v*1.12).toFixed(4)),
+  layers:low?[{span:22,density:9,wide:.34}]:[{span:17,density:84,wide:.17},{span:54,density:21,wide:.27},{span:176,density:4.2,wide:.60}],
   uniforms:{wake,chart_:{value:chart},relief_:{value:ground},box_:{value:box},cells_:{value:cells}},
   declare:`${wakeShader}uniform sampler2D chart_,relief_;uniform vec4 box_;uniform vec2 cells_;
    float hash2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
@@ -196,6 +200,6 @@ export function wildMeadow(sc:T.Scene,chart:T.Texture,ground:T.Texture,box:T.Vec
    ${look.above===undefined?'':`tall*=smoothstep(${look.above.toFixed(2)},${(look.above+1.4).toFixed(2)},ground)*smoothstep(.36,.60,soft(at*.16+4.)*.6+soft(at*.55)*.4)*1.5;`}
    tall=tall<.30?0.:tall;
    float ripe=smoothstep(.35,.7,soft(at*.13+9.)*.6+soft(at*.8)*.4);
-   lawnBase=mix(${v3(look.base)},${v3(look.ripe)},ripe*.8);
+   lawnBase=mix(${v3(look.base)},${v3(look.ripe)},ripe*.45);lawnAge=ripe+(root.w-.5)*.8;
   `},records,low,sun)
 }

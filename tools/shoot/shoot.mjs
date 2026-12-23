@@ -18,6 +18,7 @@ const browser=await chromium.launch({executablePath:process.env.CHROME||'/opt/pw
 try{
  const p=await browser.newPage({viewport:{width:W,height:H}})
  p.setDefaultTimeout(600000)
+ if(process.env.TRACE)await p.addInitScript(()=>{const e=console.error;console.error=(...a)=>e(a.map(String).join(' '),new Error().stack.split('\n').slice(2,9).join(' | '))})
  p.on('pageerror',e=>console.log('PAGE',e.message))
  p.on('console',m=>{if(m.type()==='error'||m.type()==='warning')console.log(m.type(),m.text().slice(0,900))})
  await p.route('**/ride.html*',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><link rel="icon" href="data:,"><link rel="stylesheet" href="/node_modules/@fontsource/barlow-condensed/latin-600.css"><link rel="stylesheet" href="/node_modules/@fontsource/barlow-condensed/latin-700.css"><body style="margin:0"><canvas></canvas>'}))

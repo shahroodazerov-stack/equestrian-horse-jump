@@ -2,7 +2,7 @@ import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 const browser=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader']})
 const p=await browser.newPage({viewport:{width:1200,height:760}})
-p.setDefaultTimeout(40000)
+p.setDefaultTimeout(+process.env.TIMEOUT||40000)
 const errors=[]
 p.on('pageerror',e=>{errors.push(e.message);console.error(e)})
 const click=k=>p.locator('[data-act="'+k+'"]').first().click({force:true})
