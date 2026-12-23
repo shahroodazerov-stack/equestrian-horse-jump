@@ -18,7 +18,7 @@ export const compare={off:false}
 // Metres of room round what is seen. Within it nothing has to be sorted again
 // when the camera turns, and wind and hoofs may bend a plant beyond its ball.
 const room=1.2,bend=.35
-const grid=new T.Matrix4(),sun=new T.Vector3(),frustum=new T.Frustum(),spare=new Float32Array(16)
+const grid=new T.Matrix4(),sun=new T.Vector3(),frustum=new T.Frustum(),spare=new Float32Array(16),whole=new Float32Array(4)
 const view=():View=>({planes:new Float32Array(24),reach:new Float32Array(6)})
 const lens=view(),box=view(),thrown=view()
 function look(camera:T.Camera,to:View){
@@ -56,8 +56,9 @@ function sort(r:Rows,p:View,all:number,front:number,fresh:boolean){
  return i
 }
 const listsOf=(m:T.InstancedMesh)=>[...new Set([m.instanceMatrix,m.instanceColor,...Object.values(m.geometry.attributes)])].filter((a):a is T.InstancedBufferAttribute=>a instanceof T.InstancedBufferAttribute)
-export const planted=(o:T.Object3D):o is T.InstancedMesh=>o instanceof T.InstancedMesh&&/^(Planting|Undergrowth|Wild grass) · /.test(o.name)
-export function onlySeen(sc:T.Scene,key:T.DirectionalLight,wanted=planted){
+// Plants, and what else stands still in long rows: seats, walls, stones, lamps.
+export const worthy=(o:T.Object3D):o is T.InstancedMesh=>o instanceof T.InstancedMesh&&(o.userData.cell===true||/^(Planting|Undergrowth|Wild grass) · |^(Stones \d|Dry stone wall|Village lamps)$/.test(o.name))
+export function onlySeen(sc:T.Scene,key:T.DirectionalLight,wanted=worthy){
  const found:T.InstancedMesh[]=[],plants:Plant[]=[],ball=new T.Sphere(),map=key.shadow.camera
  let eye:T.Camera|undefined
  sc.updateMatrixWorld();sc.traverse(o=>{if(wanted(o))found.push(o)})
@@ -92,6 +93,11 @@ export function onlySeen(sc:T.Scene,key:T.DirectionalLight,wanted=planted){
     const {own,shade}=plant,m=own.mesh,n=m.count
     if(shade)shade.mesh.visible=m.visible&&n>0
     if(!m.visible||!n)continue
+    // three leaves the whole mesh out by itself.
+    if(m.frustumCulled&&m.boundingSphere&&!shade){
+     ball.copy(m.boundingSphere).applyMatrix4(m.matrixWorld);whole.set([ball.center.x,ball.center.y,ball.center.z,ball.radius])
+     if(depth(lens,whole,0)<0)continue
+    }
     const a=m.instanceMatrix,fresh=a.version!==plant.version||n!==own.all
     if(fresh){
      own.all=n
