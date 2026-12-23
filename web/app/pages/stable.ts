@@ -15,6 +15,7 @@ import {gaps} from '../loop'
 import {canDraw,discardDraw} from '../preview'
 import {onScreen} from '../screens'
 import {app,canvas} from '../state'
+import {presetOf} from '../../view/presets'
 let barnTurn=0
 // The pair is dressed in the stable itself. The set is built while the page
 // already answers, and taken down when the player leaves.
@@ -28,7 +29,7 @@ async function openBarn(){
  const turn=++barnTurn
  canvas.classList.add('away')
  try{
-  const cinematic=app.cfg.quality===3||app.cfg.quality!==1&&!app.view.software
+  const cinematic=presetOf(app.cfg.quality,app.view.software).rich
   const made=await stableSet(app.view.r,app.view.models(),app.idle,{low:low(),rich:cinematic,software:app.view.software})
   if(turn!==barnTurn){made.dispose();return}
   app.barn=made;furnish(made);made.hold(canvas);await made.ready()

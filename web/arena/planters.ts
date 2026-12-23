@@ -11,16 +11,16 @@ import {Leaves,loadGreens,type Sprig} from './planters-leaves'
 import {closeLot,openLot,ringLot} from './planters-lot'
 const {PI,sin,cos,min,max,round,sqrt}=Math
 export type Size='wing'|'bed'|'corner'
-type G={k:Craft,l:Leaves,size:Size,site:number,paint:[number,number,number],d:T.Color[][],r:()=>number}
+export type G={k:Craft,l:Leaves,size:Size,site:number,paint:[number,number,number],d:T.Color[][],r:()=>number}
 const C=(h:number)=>new T.Color(h),leafy=M('hedge',0x43602a,{rough:.7,wear:0}),deep=M('hedge',0x1d3014,{rough:1,wear:0}),wood=M('bark',0x7d6248,{wear:.1}),soil=M('soil',undefined,{wear:0})
 
 // ---- what a gardener does ----
-const earth=({k}:G,x:number,y:number,z:number,rx:number,rz=rx,m=soil)=>k.turn(m,[[1,0],[.55,.018],[0,.03]],x,y,z,{n:14,s:[rx,1,rz]})
+export const earth=({k}:G,x:number,y:number,z:number,rx:number,rz=rx,m=soil)=>k.turn(m,[[1,0],[.55,.018],[0,.03]],x,y,z,{n:14,s:[rx,1,rz]})
 const bed=({k}:G,x:number,y:number,z:number,w:number,d:number,m=soil)=>k.box(m,x,y,z,w,.03,d,{b:0})
 // Box, clipped: the mass is cut, the last growth stands out from it.
 const cut=new T.Color(1.25,1.3,1.1)
-const ball=({k,l}:G,x:number,y:number,z:number,r:number,m=leafy)=>{k.ball(m,x,y,z,r,16);l.dome('box',[x,y,z],[r*1.0,r*1.0,r*1.0],round(60+620*r*r),.085+.05*r,{from:-.8,shade:.55,sway:.08,tint:cut})}
-const cone=({k,l}:G,x:number,y:number,z:number,r:number,h:number,leaf:Sprig='box',m=leafy)=>{
+export const ball=({k,l}:G,x:number,y:number,z:number,r:number,m=leafy)=>{k.ball(m,x,y,z,r,16);l.dome('box',[x,y,z],[r*1.0,r*1.0,r*1.0],round(60+620*r*r),.085+.05*r,{from:-.8,shade:.55,sway:.08,tint:cut})}
+export const cone=({k,l}:G,x:number,y:number,z:number,r:number,h:number,leaf:Sprig='box',m=leafy)=>{
  k.turn(m,[[r*.92,0],[r,.05],[r*.86,h*.2],[.03,h*.97],[0,h]],x,y,z,{n:16});const s=sqrt(h*h+r*r)
  l.skin(leaf,round(60+190*r*h),.12,(a,b)=>{const t=1-sqrt(1-b*.98),q=r*(1-t),g=a*2*PI;return {p:[x+q*cos(g),y+.03+t*h,z+q*sin(g)],n:[cos(g)*h/s,r/s,sin(g)*h/s]}})
 }
@@ -29,51 +29,51 @@ const hedge=({k,l}:G,x:number,y:number,z:number,w:number,h:number,d:number,ry=0,
  l.skin(leaf,round(150*S*n),.085,(a,b)=>{const t=a*S;if(t<A)return {p:P((t/A-.5)*w,h,(b-.5)*d),n:[0,1,0]};if(t<A+B){const u=(t-A)/B*2,f=u<1?1:-1;return {p:P((u%1-.5)*w,b*h,f*d/2),n:[f*s,0,f*c]}}const u=(t-A-B)/E*2,f=u<1?1:-1;return {p:P(f*w/2,b*h,(u%1-.5)*d),n:[f*c,0,-f*s]}})
 }
 // Leaves below, flowers above: density 1 covers about two thirds.
-const bush=({l}:G,p:P3,q:P3,leaf:Sprig,flower:Sprig|undefined,d:T.Color[]|undefined,n:number,ls:number,fs=ls,k=1,tint?:T.Color)=>{
+export const bush=({l}:G,p:P3,q:P3,leaf:Sprig,flower:Sprig|undefined,d:T.Color[]|undefined,n:number,ls:number,fs=ls,k=1,tint?:T.Color)=>{
  l.dome(leaf,p,q,n,ls,{from:-.15,tint,shade:.4});if(flower&&d)l.dome(flower,[p[0],p[1]+.015,p[2]],[q[0]*1.04,q[1]*1.06,q[2]*1.04],round(n*.62*k),fs,{from:.02,bloom:true,tints:[d[0],d[0],d[1]],shade:.62})
 }
-const trunk=({k}:G,x:number,y:number,z:number,h:number,r:number,m=wood,lean=0)=>k.rod(m,[x,y,z],[x+lean,y+h,z],r,r*.72,8)
+export const trunk=({k}:G,x:number,y:number,z:number,h:number,r:number,m=wood,lean=0)=>k.rod(m,[x,y,z],[x+lean,y+h,z],r,r*.72,8)
 // A crown on a stem, with fruit if it has any.
-const tree=(g:G,x:number,y:number,z:number,h:number,r:number,leaf:Sprig,o:{fruit?:Mat,n?:number,size?:number,tint?:T.Color,flower?:[Sprig,T.Color[]],flat?:number,core?:boolean}={})=>{
+export const tree=(g:G,x:number,y:number,z:number,h:number,r:number,leaf:Sprig,o:{fruit?:Mat,n?:number,size?:number,tint?:T.Color,flower?:[Sprig,T.Color[]],flat?:number,core?:boolean}={})=>{
  const {k,l}=g,c=y+h,f=o.flat??1;trunk(g,x,y,z,h-r*.3,.022+r*.045)
  if(o.core!==false)k.ball(deep,x,c,z,[r*.70,r*.70*f,r*.70],10)
  l.dome(leaf,[x,c,z],[r,r*f,r],o.n??round(110*(r/.35)**2),o.size??.20,{from:-.8,shade:.42,tint:o.tint});if(o.flower)l.dome(o.flower[0],[x,c,z],[r*1.05,r*f*1.05,r*1.05],round((o.n??110)*.4),(o.size??.2)*.8,{from:-.5,bloom:true,tints:o.flower[1],shade:.6})
  if(o.fruit)for(let i=0,n=round(14*(r/.35)**1.5);i<n;i++){const h=-.55+1.3*(i+.5)/n,a=i*2.4,q=sqrt(1-h*h)*r*1.02;k.ball(o.fruit,x+q*cos(a),c+h*r*f,z+q*sin(a),.034,8)}
 }
 // A thick leaf with a gutter, a spine at its end and a pale edge.
-const blade=(k:Craft,m:Mat,x:number,y:number,z:number,yaw:number,rise:number,len:number,w:number,curl:number)=>k.in(x,y,z,()=>k.skin(m,4,6,(u,v)=>{const s=(u-.5)*2,q=w*sin(PI*min(1,.16+v*.86))**.8*(v>.97?.12:1),a=rise+curl*v;return [s*q*.5,len*v*sin(a)+.18*w*s*s,.03+len*v*cos(a)]},{t:.012,scale:[w,len],shade:(u,v)=>.62+.38*v+.18*Math.abs(u-.5)}),{ry:yaw})
-const agave=({k,r}:G,x:number,y:number,z:number,s:number,m=M('glaze',0x8fb0a4,{rough:.55,wear:.05}),n=20)=>{for(let i=0;i<n;i++){const t=i/n;blade(k,m,x,y,z,i*2.39996,.25+1.12*t,s*(.95-.28*t)*(.92+.16*r()),s*.23*(1-.35*t),.12-.25*t)}}
-const palm=({k,l,r}:G,x:number,y:number,z:number,h:number,s:number,n=13,lean=.04)=>{
+export const blade=(k:Craft,m:Mat,x:number,y:number,z:number,yaw:number,rise:number,len:number,w:number,curl:number)=>k.in(x,y,z,()=>k.skin(m,4,6,(u,v)=>{const s=(u-.5)*2,q=w*sin(PI*min(1,.16+v*.86))**.8*(v>.97?.12:1),a=rise+curl*v;return [s*q*.5,len*v*sin(a)+.18*w*s*s,.03+len*v*cos(a)]},{t:.012,scale:[w,len],shade:(u,v)=>.62+.38*v+.18*Math.abs(u-.5)}),{ry:yaw})
+export const agave=({k,r}:G,x:number,y:number,z:number,s:number,m=M('glaze',0x8fb0a4,{rough:.55,wear:.05}),n=20)=>{for(let i=0;i<n;i++){const t=i/n;blade(k,m,x,y,z,i*2.39996,.25+1.12*t,s*(.95-.28*t)*(.92+.16*r()),s*.23*(1-.35*t),.12-.25*t)}}
+export const palm=({k,l,r}:G,x:number,y:number,z:number,h:number,s:number,n=13,lean=.04)=>{
  k.turn(M('bark',0x8b7760,{wear:.05}),Array.from({length:7},(_,i):P2=>[.055+.05*(1-i/6)+(i%2)*.012,h*i/6]),x,y,z,{n:9,rz:-lean});const X=x+h*lean
- for(let i=0;i<n;i++){const t=i/n;l.frond('frond',X,y+h-.02,z,s*(.85+.3*r()),s*.44,i*2.4+r()*.4,1.25-1.15*t,1.35+.5*t,{ao:.62+.38*(1-t)})}
+ for(let i=0;i<n;i++){const t=i/n;l.frond('frond',X,y+h-.02,z,s*(.85+.3*r()),s*.44,i*2.4+r()*.4,1.25-1.15*t,1.35+.5*t,{ao:.62+.38*(1-t),dull:.24})}
 }
-const tufts=({l,r}:G,name:Sprig,x:number,y:number,z:number,w:number,d:number,n:number,s:number,h:number,o:Parameters<Leaves['tuft']>[7]={},cards=3)=>{for(let i=0;i<n;i++){const u=((i+.5)*.618034)%1-.5,v=(i+.5)/n-.5;l.tuft(name,x+u*w,y,z+v*d,s*(.85+.3*r()),h*(.82+.32*r()),cards,o)}}
+export const tufts=({l,r}:G,name:Sprig,x:number,y:number,z:number,w:number,d:number,n:number,s:number,h:number,o:Parameters<Leaves['tuft']>[7]={},cards=3)=>{for(let i=0;i<n;i++){const u=((i+.5)*.618034)%1-.5,v=(i+.5)/n-.5;l.tuft(name,x+u*w,y,z+v*d,s*(.85+.3*r()),h*(.82+.32*r()),cards,o)}}
 
 // African lily: a round head of small bells on every stalk, over a fountain of
 // straps. The colour of blue glaze.
 const bells=[C(0x5670d6),C(0x8ea2ee)]
-const lilies=(g:G,x:number,y:number,z:number,w:number,d:number,n:number,s:number)=>{
+export const lilies=(g:G,x:number,y:number,z:number,w:number,d:number,n:number,s:number)=>{
  const {k,l,r}=g;tufts(g,'strap',x,y,z,w,d,max(3,round(n*.5)),.62*s,.46*s,{},3)
  for(let i=0;i<n;i++){const u=x+((i*.618)%1-.5)*w,v=z+((i*.755)%1-.5)*d,h=s*(.62+.30*r()),a=(u-x)*.5+.10*(r()-.5),b=(v-z)*.5+.08*(r()-.5),q=s*(.082+.024*r());k.rod(M('glaze',0x5f7f3a,{rough:.6,wear:0}),[u,y,v],[u+a,y+h,v+b],.006,.005,5);l.knob('geraniums',u+a,y+h+q*.3,v+b,q,[a*1.5,1,b*1.5+.25],{tint:bells[i%3===1?1:0],sway:.4,whole:true})}
 }
 
 // ---- vessels ----
-const pot=(k:Craft,m:Mat,x:number,z:number,r:number,h:number,y=0,rim=.10)=>k.turn(m,[[r*.66,0],[r*.70,.012],[r*.86,h*.55],[r*.94,h*(1-rim)],[r*1.06,h*(1-rim)],[r*1.08,h*(1-rim*.5)],[r*1.06,h],[r*.92,h],[r*.90,h*.93]],x,y,z,{n:20})
+export const pot=(k:Craft,m:Mat,x:number,z:number,r:number,h:number,y=0,rim=.10)=>k.turn(m,[[r*.66,0],[r*.70,.012],[r*.86,h*.55],[r*.94,h*(1-rim)],[r*1.06,h*(1-rim)],[r*1.08,h*(1-rim*.5)],[r*1.06,h],[r*.92,h],[r*.90,h*.93]],x,y,z,{n:20})
 const amphora=(k:Craft,x:number,y:number,z:number,s:number,o:{rx?:number,rz?:number,ry?:number}={},c=0xc07a4b)=>k.in(x,y,z,()=>{
  const m=M('clay',c,{rough:.75,wear:.35});k.turn(m,[[.05,0],[.075,.02],[.06,.05],[.13,.18],[.205,.40],[.215,.52],[.18,.64],[.10,.73],[.075,.78],[.078,.86],[.105,.885],[.105,.91],[.08,.915],[.062,.87]],0,0,0,{n:22})
  for(const e of [-1,1])k.bar(m,[[e*.078,.865],[e*.15,.862],[e*.185,.80],[e*.178,.70],[e*.165,.655]],0,.030,.034)
  for(const [h,q] of [[.50,.217],[.47,.216]])k.turn(painted(0x2a2320,{rough:.7}),[[q+.001,h-.009],[q+.001,h+.009]],0,0,0,{n:22})
 },{s,...o})
 // Planks on a frame with corner posts; open on top.
-const crate=(k:Craft,m:Mat,x:number,y:number,z:number,w:number,h:number,d:number,o:{post?:Mat,rows?:number,cap?:number,foot?:number}={})=>k.in(x,y,z,()=>{
+export const crate=(k:Craft,m:Mat,x:number,y:number,z:number,w:number,h:number,d:number,o:{post?:Mat,rows?:number,cap?:number,foot?:number}={})=>k.in(x,y,z,()=>{
  const f=o.foot??0,n=o.rows??max(2,round((h-f)/.12)),p=(h-f)/n
  for(let i=0;i<n;i++){for(const s of [-1,1])k.box(m,0,f+p*(i+.5),s*(d/2-.012),w-.01,p-.006,.024);for(const s of [-1,1])k.box(m,s*(w/2-.012),f+p*(i+.5),0,.024,p-.006,d-.05)}
  if(o.post)for(const s of [-1,1])for(const q of [-1,1])k.box(o.post,s*(w/2-.01),(h+(o.cap??0))/2,q*(d/2-.01),.05,h+(o.cap??0),.05)
 })
-const chest=(k:Craft,m:Mat,x:number,y:number,z:number,w:number,h:number,d:number,t=.03,ry=0)=>k.in(x,y,z,()=>{
+export const chest=(k:Craft,m:Mat,x:number,y:number,z:number,w:number,h:number,d:number,t=.03,ry=0)=>k.in(x,y,z,()=>{
  for(const s of [-1,1]){k.box(m,0,h/2,s*(d-t)/2,w,h,t);k.box(m,s*(w-t)/2,h/2,0,t,h,d-2*t)}
 },{ry})
-const caisse=(g:G,x:number,z:number,s:number,m:Mat)=>g.k.in(x,0,z,()=>{
+export const caisse=(g:G,x:number,z:number,s:number,m:Mat)=>g.k.in(x,0,z,()=>{
  // The box of the orangery: iron corners, a frame, a ball on every post.
  const {k}=g,f=iron(0x23372f)
  for(let i=0;i<4;i++)k.in(0,0,0,()=>{for(let j=0;j<4;j++)k.box(m,(j-1.5)*.118,.27,.222,.114,.40,.02);for(const y of [.10,.44])k.box(m,0,y,.238,.47,.05,.02);k.box(f,0,.27,.236,.018,.36,.008);k.box(m,.235,.27,.235,.06,.54,.06);k.ball(m,.235,.575,.235,.035,9);k.box(f,.205,.27,.25,.05,.05,.006)},{ry:i*PI/2})
@@ -393,7 +393,7 @@ export function closeRing(root:T.Object3D){
 // The same vessel for someone who builds it into a larger piece.
 export const vessel=(site:number,size:Size,k:Craft,l:Leaves)=>{const id=identity(site);makes[id.vessel]({k,l,size,site,paint:id.paint,d:id.dyes.map(p=>[...dyes(p)]),r:l.r})}
 export function planter(parent:T.Object3D,site:number,{x,z,y=0,yaw=0,size='wing',seed=1,low=false,fine=1}:Place){
- if(low)fine=min(fine,.5)
+ if(low)fine=min(fine,.3)
  const k=new Craft(low,seed*13+site,fine),l=new Leaves(low,seed*17+site,fine)
  vessel(site,size,k,l)
  const at=new T.Matrix4().makeRotationY(yaw).setPosition(x,y,z);parent.updateWorldMatrix(true,false)

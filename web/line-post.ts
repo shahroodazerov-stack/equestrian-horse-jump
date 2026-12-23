@@ -3,9 +3,10 @@ import {box,canvasTexture,mesh,rod,V} from './mesh'
 
 const black=0x17191c,cast=0x2a2d31,steel=0xaab2b6,shell=0xf1efe8
 // One of the pair of photocells that stop the clock, at the height of a
-// horse's chest. The sign for the line stands beside it on wire legs, clear
-// of the beam, and reads from both sides.
-export function timePost(local:T.Group,p:T.Group,x:number,side:number,finish:boolean,ink:number){
+// horse's chest. Where the place has no sign of its own for the line, see
+// web/arena/ring-line.ts, a board stands beside it on wire legs, clear of the
+// beam, and reads from both sides.
+export function timePost(local:T.Group,p:T.Group,x:number,side:number,finish:boolean,ink:number,board=true){
  const up=(a:number,b:number,r:number,s:number,c:number,n=20)=>rod(p,c,V(x,a,0),V(x,b,0),r,s,n)
  up(0,.022,.205,.205,cast,28);up(.022,.05,.20,.115,cast,28);up(.05,.085,.040,.034,cast)
  up(.08,.99,.0215,.0215,steel);up(.60,.655,.031,.031,black);up(.955,.985,.029,.029,black)
@@ -21,6 +22,7 @@ export function timePost(local:T.Group,p:T.Group,x:number,side:number,finish:boo
  // Cable down the pole and away over the ground.
  const lead=[V(x+side*.03,.99,-.03),V(x+side*.034,.5,-.034),V(x+side*.04,.07,-.05),V(x+side*.21,.012,-.12),V(x+side*.75,.007,-.05)]
  mesh(p,new T.TubeGeometry(new T.CatmullRomCurve3(lead),28,.0052,6),black).castShadow=false
+ if(!board)return
  const u=x+side*.62,W=.72,H=.30,y=.66
  for(const s of [-1,1])rod(p,steel,V(u+s*.24,-.02,0),V(u+s*.24,y+.10,0),.0075,.0075,10)
  box(p,shell,u,y,0,W,H,.016);box(p,cast,u,y,0,W+.012,H+.012,.010)
