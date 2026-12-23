@@ -60,7 +60,7 @@ def groans():
             n, a, b = GROANS[(k * 4 + j * 3) % len(GROANS)]
             up = .95 + .13 * r.random()
             x = glide(people(n, a, b, 1, 130, 5200, 400), up, up * (.86 + .06 * r.random()))
-            parts.append((swell(x, .22 + .14 * r.random(), .8, 1.5), -4 * r.random(), 110 * r.random() * (j > 0)))
+            parts.append((swell(x, .13 + .09 * r.random(), .6, 2.3), -4 * r.random(), 80 * r.random() * (j > 0)))
         yield level(mix(*parts), 0, 400)
 
 
@@ -71,7 +71,7 @@ def stands():
     for k, a in enumerate([40.1, 46.1, 110.0, 184.0, 235.0]):
         up = .97 + .02 * k
         x = glide(people(829456, a, a + 2.7, 1, 150, 4200, 400), up, up * .9)
-        yield level(swell(x, .34 + .04 * (k % 3), 1.1, 1.7), 0, 400)
+        yield level(swell(x, .22 + .04 * (k % 3), .9, 2.4), 0, 400)
 
 
 def groups():

@@ -1,0 +1,54 @@
+import type {Course} from '../../content/courses'
+import {stops} from '../../content/circuit'
+import type {RideEvent} from '../sim'
+import {Reader} from '../show/moments'
+import {mix} from './takes'
+// The stand answers a rail: a breath in when it only moved, a groan when it
+// falls. It takes people a quarter to half a second, and they do it once. Two
+// rails in a double are one groan and, if they are far enough apart, a sigh.
+export type Answer={tick:number,kind:'gasp'|'groan',size:number,force:number,again:boolean}
+// How full a place sounds, 1 for a stadium or a hall and near 0 for a field.
+// From the four sides of the ring as the venue describes them. A hall has none
+// of its own: it is closed all round.
+export function people(c:Course){
+ if(c.mode===2)return .12
+ if(!c.circuit)return .2
+ const sides=stops[c.circuit.site].sides
+ if(!sides)return 1
+ return Math.min(1,.05+sides.reduce((n,s)=>n+(s.stand==='terrace'?.55:s.stand?1:s.open?.12:s.roof?.4:.8),0)/4)
+}
+export class Answers{
+ // Due now. The engine plays and empties it.
+ list:Answer[]=[]
+ private wait?:Answer
+ private reader?:Reader
+ private last=-Infinity
+ private groan=-Infinity
+ clear(){this.list.length=0;this.wait=this.reader=undefined;this.last=this.groan=-Infinity}
+ event(e:RideEvent,c:Course,s:Float32Array){this.read(c).event(e,s);this.hear(c)}
+ step(c:Course,s:Float32Array){
+  this.read(c).step(s);this.hear(c)
+  if(this.wait&&s[0]>=this.wait.tick){this.list.push(this.wait);this.wait=undefined}
+ }
+ private read(c:Course){return this.reader?.c===c?this.reader:this.reader=new Reader(c)}
+ private hear(c:Course){
+  for(const m of this.reader!.take()){
+   const late=mix(m.tick),size=people(c)
+   const gasp=(force:number)=>{
+    if(this.wait||m.tick-this.last<150)return
+    this.last=m.tick
+    this.wait={tick:m.tick+30+late%22,kind:'gasp',size,force,again:false}
+   }
+   if(m.kind==='rub')gasp(Math.min(1,m.value/.06))
+   // Close enough for the stand to have seen it go.
+   else if(m.kind==='clear'&&m.jump&&!m.jump.touched&&m.jump.air>0&&m.jump.air<.012)gasp(.15)
+   else if(m.kind==='knock'){
+    const since=m.tick-this.groan
+    if(since<110)continue
+    // A breath not yet drawn turns into the groan.
+    this.groan=this.last=m.tick
+    this.wait={tick:m.tick+36+late%30,kind:'groan',size,force:1,again:since<380}
+   }
+  }
+ }
+}

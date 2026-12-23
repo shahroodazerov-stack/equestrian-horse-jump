@@ -60,7 +60,7 @@ def rubs():
     # A soft touch and a short brush. No low body: the pole has not moved yet.
     taps = [32.03, 30.98, 29.29, 33.35, 36.4, 31.0, 25.0, 34.47, 30.98, 32.03, 29.29, 33.35]
     for i, (n, a, b) in enumerate(SLIDES):
-        x = piece(n, a, b, 420, 2300 if n == 701275 else 3400, into=.012 + .004 * (i % 3), out=.075)
+        x = piece(n, a, b, 420, 2300 if n == 701275 else 3400, into=.005 + .003 * (i % 3), out=.075)
         x = pole(x, .1 + .07 * (i % 5), .9 + .05 * (i % 4), 9)
         tap = pole(dry(taps[i], low=230, high=1500, tau=.018, hold=.008, length=.12, speed=1.1 + .04 * (i % 4)), .07 * i % .5, .95 + .03 * (i % 3), 10)
         # Every third one brushes first and touches last, as a trailing toe does.

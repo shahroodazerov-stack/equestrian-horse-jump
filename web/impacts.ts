@@ -5,6 +5,9 @@ import {margin} from './verge'
 import {breathing} from './coat'
 import type {Gate,Course} from '../content/courses'
 import type {RideEvent} from './sim'
+import {Answers} from './sound/answers'
+import {mix as shuffle} from './sound/takes'
+import {bridge,road} from './sound/surface'
 
 // A landscape draws its own river. Older tracks have a pool at two jumps.
 export function water(g:Gate,c:Course){return c.mode===2&&!c.land&&(g.num===11||g.num===26)&&g.k}
@@ -28,7 +31,10 @@ export function polePose(f:ReturnType<typeof fall>,t:number){
 }
 export const timbres=['grass','sand','earth','water','wood','cup','pole','scuff','leather','buckle','breath'] as const
 export type Timbre=typeof timbres[number]
-export type Hit={tick:number,kind:Timbre,level:number,sample:number,pan:number,limb:number,rate:number,light?:boolean,turf?:boolean,grassMix?:number,rolling?:boolean,yielding?:number}
+export type Hit={tick:number,kind:Timbre,level:number,sample:number,pan:number,limb:number,rate:number,light?:boolean,turf?:boolean,grassMix?:number,rolling?:boolean,yielding?:number,
+ // For the recorded takes in web/sound: how hard, whether the rail comes down,
+ // which rail of the two, which bounce of the pole and what it lands on.
+ force?:number,down?:boolean,back?:boolean,nth?:number,last?:boolean,on?:'grass'|'sand',met?:boolean,wet?:number,base?:'bridge'|'road',cut?:number}
 type Listener={u:number,v:number,rightX:number,rightV:number}
 export function space(l:Listener,x:number,v:number,near:boolean){
  const dx=x-l.u,dv=v-l.v,d=Math.hypot(dx,dv)
@@ -56,7 +62,7 @@ function pasture(c:Course,x:number,v:number){
 // within a set, advancing on the simulation clock so a seek needs no
 // prior feet. Skip a set occasionally to break lock with a steady trot.
 const hoofTakes=[6,11,9,12,13,10,1,14,0,8,7,3,5,4,15,2]
-function hoofTake(tick:number,limb:number){
+export function hoofTake(tick:number,limb:number){
  // A 47-tick window is shorter than one gallop stride. An odd
  // multiplier permutes all four limbs without duplicating a take.
  const slot=Math.floor(tick/47),set=(slot+(slot>>3))&3
@@ -66,6 +72,9 @@ function hoofTake(tick:number,limb:number){
 }
 export class Impacts{
  hits:Hit[]=[]
+ answers=new Answers()
+ // 0 for dry ground to 1 for standing wet. The weather sets it.
+ wetness=0
  private feet:(RideEvent|undefined)[]=[]
  private last=new Map<Timbre,number>()
  private air=0
@@ -74,8 +83,8 @@ export class Impacts{
  private collection=false
  private listener?:Listener
  listen(l?:Listener){this.listener=l}
- clear(){this.feet=[];this.hits.length=0;this.last.clear();this.collection=false;this.air=0;this.touch=-Infinity;this.lastBreath=-Infinity}
- private add(kind:Timbre,s:Float32Array,x:number,v:number,level:number,limb=-1,speed=1,turf=false){
+ clear(){this.answers.clear();this.feet=[];this.hits.length=0;this.last.clear();this.collection=false;this.air=0;this.touch=-Infinity;this.lastBreath=-Infinity}
+ private add(kind:Timbre,s:Float32Array,x:number,v:number,level:number,limb=-1,speed=1,turf=false,more?:Partial<Hit>){
   const tick=s[0],hash=(Math.imul(tick+limb*13+17,2654435761)>>>0)
   const light=s[4]<3.85
   const count=kind==='breath'?4:kind==='grass'||kind==='earth'||kind==='sand'?16:6
@@ -89,9 +98,10 @@ export class Impacts{
   this.last.set(kind,sample)
   const point=this.listener||{u:s[1],v:s[2],rightX:Math.cos(s[3]),rightV:-Math.sin(s[3])}
   const {gain,pan}=space(point,x,v,limb>=0)
-  this.hits.push({kind,tick,limb,pan,sample,light,turf,level:gain*level*(.948+.104*(hash&255)/255),rate:speed*(.975+.05*((hash>>>8)&255)/255)})
+  this.hits.push({kind,tick,limb,pan,sample,light,turf,level:gain*level*(.948+.104*(hash&255)/255),rate:speed*(.975+.05*((hash>>>8)&255)/255),...more})
  }
  event(e:RideEvent,c:Course,s:Float32Array,horse=0){
+  this.answers.event(e,c,s)
   if(e.type===12)this.touch=e.tick
   if(e.type===1){
    if(!(s[15]&(1<<e.limb)))return
@@ -122,6 +132,10 @@ export class Impacts{
     pace-(landing?.085:0)+.048*change-.017*outside*gallop)
    const foot=this.hits[this.hits.length-1]
    if(kind==='earth'&&mix>0)foot.grassMix=mix
+   if(kind!=='water'){
+    if(this.wetness>0)foot.wet=clamp(this.wetness)
+    if(bridge(c,e.u,e.v))foot.base='bridge';else if(road(c,e.u,e.v))foot.base='road'
+   }
    const softGround=kind==='earth'?mix:kind==='water'?0:1
    if(!landing&&softGround&&(s[6]===1||s[6]===2)){
     // A trotting diagonal takes weight together, but each hoof lands
@@ -155,11 +169,13 @@ export class Impacts{
    if(e.limb===3&&s[6]>=2)this.add('buckle',s,s[1],s[2],.0021,e.limb)
   }else if(e.type===5){
    const g=c.g[e.index],d=e.plane?g.l:0,x=g.p[0]+g.d[0]*d,v=g.p[1]+g.d[1]*d
-   this.add('wood',s,x,v,.09+.19*clamp(e.value/.065))
-   if(s[64+e.index]===(e.plane?e.tick:-e.tick))this.add('cup',s,x,v,.154)
+   const how={limb:e.limb,force:clamp(e.value/.065),down:s[64+e.index]===(e.plane?e.tick:-e.tick),back:!!e.plane}
+   this.add('wood',s,x,v,.09+.19*how.force,-1,1,false,how)
+   if(how.down)this.add('cup',s,x,v,.154,-1,1,false,how)
   }
  }
  step(c:Course,s:Float32Array,rails?:Rails){
+  this.answers.step(c,s)
   // Trigger on the same descending breath as the rib cage. A seek
   // starts with an empty history, so it cannot emit a partial breath.
   const air=breathing(s[0]/120,s[7],s[4])
@@ -204,7 +220,10 @@ export class Impacts{
   for(let i=0;i<c.g.length;i++){
    const t=s[64+i],age=s[0]-Math.abs(t)
    if(!t||age<1||age>120)continue
-   const g=c.g[i],p=t>0?1:0
+   const g=c.g[i],p=t>0?1:0,on=c.circuit?.sand?'sand' as const:'grass' as const
+   // Every second front rail of an oxer meets a pole on its way down, and one in
+   // five of the others. The motion does not know of it: only the ear does.
+   const met=shuffle(Math.abs(t))%10<(!p&&g.l>.01?5:2)
    const motion=rails?.get(t)
    if(motion){
     const sand=c.circuit?.sand
@@ -212,7 +231,8 @@ export class Impacts{
      const d=(p?g.l:0)+hit.advance
      const x=g.p[0]+g.d[0]*d+g.d[1]*hit.across
      const v=g.p[1]+g.d[1]*d-g.d[0]*hit.across
-     this.add('pole',s,x,v,.077*hit.speed*(sand?.74:1),-1,(hit===motion.sounds[0]?1:1.13)*(sand?.89:1))
+     this.add('pole',s,x,v,.077*hit.speed*(sand?.74:1),-1,(hit===motion.sounds[0]?1:1.13)*(sand?.89:1),false,
+      {nth:motion.sounds.indexOf(hit),last:hit===motion.sounds.at(-1),on,met,back:!!p})
     }
     continue
    }
@@ -222,7 +242,7 @@ export class Impacts{
    const d=(p?g.l:0)+polePose(f,age/120).slide
    const sand=c.circuit?.sand
    const level=(first?.077*f.velocity:.092*f.rebound)*(sand?.74:1)
-   this.add('pole',s,g.p[0]+g.d[0]*d,g.p[1]+g.d[1]*d,level,-1,(first?1:1.13)*(sand?.89:1))
+   this.add('pole',s,g.p[0]+g.d[0]*d,g.p[1]+g.d[1]*d,level,-1,(first?1:1.13)*(sand?.89:1),false,{nth:first?0:1,last:!first||f.rebound<=.79,on,met,back:!!p})
   }
  }
 }
