@@ -76,5 +76,6 @@ The builders live in [tools/assets](../tools/assets). Each file starts with the 
 | `stable/cat.glb` | `tools/assets/yard/cat.py` melts the cat together out of round cones and gives it bones. Our own, no scan. `web/yard/barn/cat.ts` moves it |
 | `stable/still-*.webp` | The empty box, photographed in the game with `tools/shoot/yard-still.mjs` and packed by `tools/assets/yard/stills.py`. It stands there while the barn is fetched |
 | `stable/head-*.webp`, `venues/`, `home-*.webp` | Photographed in the game with `tools/shoot/shoot.mjs` |
+| `stable/stud-*.webp`, `stable/coat-*.webp` | Photographed in the game with `tools/shoot/stable.mjs`: the horse, its coat and the barn are those of the game |
 
 `node tools/assets/lite.mjs` adds a second, shorter list of triangles to the horse and rider models. Run it after the builders. `tools/assets/mend.py` repairs triangles without area and vertices without a normal. The horse and rider exporters call it.

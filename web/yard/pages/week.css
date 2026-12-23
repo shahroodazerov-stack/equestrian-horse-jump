@@ -72,7 +72,7 @@
 .week .about p{max-width:none}
 .week .does{color:var(--paper-soft);font-size:.95rem}
 .week .about .does{grid-column:1/3;min-height:1.4em}
-.week .sunday .does{margin-top:.4rem}
+.week .sunday .means{margin-top:.4rem;font-weight:560;text-wrap:pretty}
 .week .does span{margin-right:.9rem;white-space:nowrap}
 .week .does b{font-weight:640;color:var(--paper-ink)}
 .week .kinds{display:grid;grid-template-columns:repeat(10,minmax(0,1fr))}

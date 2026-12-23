@@ -126,7 +126,9 @@ const routes={
  ...Object.fromEntries(['Riding','Controls','Controller','Graphics','Sound','Display','Save data','Credits'].map((n,i)=>['Settings, '+n,['settings','tab'+i]]))
 }
 // Last, because from here on there is a career.
-Object.assign(routes,{'The week':['found','stable','yard-week'],'The week that was':['found','stable','yard-week','week-turn'],'A light in the box':['foaled','stable','yard-night'],'The name of a foal':['foaled','stable','yard-night','night-on']})
+Object.assign(routes,{'The week':['found','stable','yard-week'],'The week that was':['found','stable','yard-week','week-turn'],
+ 'The stud book':['found','stable','yard-stud'],'The field':['found','stable','yard-field-page'],'Other fields':['found','stable','yard-field-page','field-others'],'A youngster':['found','stable','yard-field-page','field-others','field-buy']})
+Object.assign(routes,{'A light in the box':['foaled','stable','yard-night'],'The name of a foal':['foaled','stable','yard-night','night-on']})
 // Another save: a mare has foaled this week, and there is a light in her box.
 const born=JSON.parse(spawnSync('node_modules/.bin/tsx',['tools/yard/foaled.ts'],{encoding:'utf8',maxBuffer:1e8}).stdout)
 async function foaled(p){
