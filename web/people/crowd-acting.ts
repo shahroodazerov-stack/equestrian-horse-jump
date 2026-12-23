@@ -28,11 +28,11 @@ export type Bearing={count:number,pose:Int16Array,weight:Float32Array,
 export const bearing=():Bearing=>({count:0,pose:new Int16Array(10),weight:new Float32Array(10),lean:0,twist:0,lift:0,bounce:0,sway:0,look:0,yaw:0,pitch:0,cheer:0,dismay:0,tied:0})
 
 // Company within an arm's reach on the same level.
-export function natures(list:Guest[]):Nature[]{
+export function natures(list:Guest[],acts:(string|undefined)[]=[]):Nature[]{
  const cells=new Map<string,number[]>(),key=(x:number,z:number)=>floor(x)+','+floor(z)
  list.forEach((p,i)=>{const k=key(p.x,p.z),l=cells.get(k);if(l)l.push(i);else cells.set(k,[i])})
  const all=list.map((g,i):Nature=>{
-  const seated=g.sheet==='seated',who=g.who??0,act=(seated?seatedActs:g.sheet==='rail'?railActs:standingActs)[who]??'hang',p=g.phase
+  const seated=g.sheet==='seated',who=g.who??0,act=acts[i]??(seated?seatedActs:g.sheet==='rail'?railActs:standingActs)[who]??'hang',p=g.phase
   return {guest:g,seated,act,fixed:act==='flag'||act==='lens',child:seated&&(seatedKit[who]??'').includes('K'),a:part(p*7.13),b:part(p*5.31),c:part(p*2.93),h:[0,1,2,3,4,5,6,7].map(k=>loop(p+g.x*.37+g.z*.61,k+1)),side:0,pair:i,first:true}
  })
  all.forEach((n,i)=>{
@@ -64,7 +64,7 @@ export function actor(poses:string[]){
   over(o,standing?N.sclapA:N.clapA,w);over(o,standing?N.sclapB:N.clapB,w*close)
  }
  const idle:Record<string,string[]>={
-  lap:['lap','thighs','fold','chin','watch','thighs'],fold:['fold','lap','chin','thighs','watch'],read:['read','lap','thighs'],knees:['knees','clasp','thighs','chin','watch'],cup:['cup','drink','lap','watch'],cupleft:['lap','fold','watch'],phone:['thighs','lap','watch'],
+  lap:['lap','thighs','fold','chin','watch','thighs','lap'],fold:['fold','lap','chin','thighs','watch'],read:['read','lap','thighs'],knees:['knees','thighs','chin','watch','knees'],cup:['cup','drink','lap','watch'],cupleft:['lap','fold','watch'],phone:['thighs','lap','watch'],
   hang:['watch','sfold','watch','stand'],behind:['watch','stand','sfold'],pocket:['watch','stand','sfold'],talk:['watch','stand'],rail:['watch'],raise:['watch']}
  return (n:Nature,now:number,m:Mood,free:number,o:Bearing)=>{
   const {a,b,c,h,seated}=n,g=n.guest;o.count=1;o.pose[0]=N.watch;o.weight[0]=1;o.lean=o.twist=o.lift=o.bounce=o.look=o.yaw=o.pitch=o.cheer=o.dismay=o.tied=0
@@ -88,7 +88,7 @@ export function actor(poses:string[]){
   const tense=ease((m.hush-.45-.35*h[4])/.22),film=h[3]<.13&&n.act!=='rail'&&!n.child
   o.lean-=(seated?.085:.035)*m.hush*(.5+h[5])+.03*m.breath*free;o.lift+=.5*m.breath*free;o.cheer*=calm_
   if(film)over(o,seated?N.phone:N.sphone,free*tense)
-  else if(seated)over(o,h[5]<.17?N.clasp:h[5]<.34?N.knees:h[5]<.44?N.mouth:n.act==='read'||n.act==='phone'?N.thighs:undefined,free*tense)
+  else if(seated)over(o,h[5]<.05?N.clasp:h[5]<.24?N.knees:h[5]<.31?N.mouth:h[5]<.37?N.chin:n.act==='read'||n.act==='phone'?N.thighs:undefined,free*tense)
   else if(n.act!=='rail'&&h[5]<.25)over(o,h[5]<.10?N.smouth:N.sfold,free*tense)
   // A touch: a sharp breath, a hand to the mouth.
   let t=since(m.gasp,.18,n);const shock=near(m.gasp,30,g)

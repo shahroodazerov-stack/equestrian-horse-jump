@@ -44,6 +44,7 @@ The builders live in [tools/assets](../tools/assets). Each file starts with the 
 | `horse/` | `tools/assets/horse` fits the body, unwraps it, lays the hair, sews the tack and writes the maps |
 | `horse/form.webp`, `horse/pigment.webp`, `horse/plaits.glb` | `muscle.py`, `pigment.py` and `plaits.py` in `tools/assets/horse`, from the finished body (`bound.py` reads it back) |
 | `rider/`, `crowd/` | `tools/assets/people` poses the figures, simulates and sews their clothes, paints the skin of the riders (`skin.py`), and pictures the crowd from several sides. The riders are fictional. No face follows a real person |
+| `crowd/near.bin` | `tools/assets/people/crowd_near.py` builds the people of the cards once more as figures of 2,800 triangles with 26 bones, for the guests nearest to the camera |
 | `crowd/horses*` | `tools/assets/horse/cards.mjs` pictures the game’s horses from twelve sides in each beat of the walk, trot and canter |
 | `trees/`, `flora/` | `tools/assets/plants` |
 | `trees/near/` | `tools/assets/plants/near.py` with `near.mjs`: the same scans as `trees/`, built for the trees beside the horse |

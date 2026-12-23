@@ -14,10 +14,23 @@ export type Shape={n:number,position:Int16Array,uv:Int16Array,skin:Uint8Array,fa
  turns:Float32Array,// a quaternion for each bone in each pose, against its carrier
  poses:Int16Array,// where to find a pose by its number, -1 if this person does not know it
  floor:number}
+// Two people who share a card: which figures they are, how both stand, and the
+// quiet colour of the second.
+export type Couple={of:[number,number],quiet:number,acts:[string,string],turns:[Float32Array,Float32Array]}
 export type Folk={key:string,shape:Shape,colour:Blob,slope:Blob}
-export const unit=24000,shift=2000
+export const unit=6000,shift=2000
 const root=Math.SQRT2
 async function inflate(b:Uint8Array){return new Uint8Array(await new Response(new Blob([b as BlobPart]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer())}
+// A turn in 32 bits: which part is the largest, and the other three.
+function turnsOf(view:DataView,from:number,n:number){
+ const turns=new Float32Array(n*4)
+ for(let i=0;i<n;i++,from+=4){
+  const w=view.getUint32(from,true),big=w>>>30,v=[w>>>20&1023,w>>>10&1023,w&1023].map(q=>(q/1023-.5)*root)
+  let k=0,sum=0;for(let c=0;c<4;c++)if(c!==big){turns[i*4+c]=v[k];sum+=v[k]*v[k];k++}
+  turns[i*4+big]=Math.sqrt(Math.max(0,1-sum))
+ }
+ return turns
+}
 export function shapeOf(row:Row,data:Uint8Array,names:number):Shape{
  let from=0
  // Low bytes and high bytes apart, each value as the difference to the last.
@@ -29,7 +42,9 @@ export function shapeOf(row:Row,data:Uint8Array,names:number):Shape{
   from+=n*wide
   return out
  }
- const P=read(row.points,3,2),S=read(row.points,6,1),M=read(row.faces,6,1),own=read(row.n,1,2),U=read(row.n,2,2),full=read(row.full,3,2) as Uint16Array,lite=read(row.lite,3,2) as Uint16Array
+ // Each number as the distance to the highest one so far.
+ const behind=(n:number)=>{const out=new Uint16Array(n);let top=0;for(let i=0;i<n;i++){const k=top-(data[from+i]+(data[from+n+i]<<8));out[i]=k;if(k===top)top++}from+=n*2;return out}
+ const P=read(row.points,3,2),S=read(row.points,6,1),M=read(row.faces,6,1),U=read(row.n,2,2),own=behind(row.n),full=behind(row.full*3),lite=read(row.lite*3,1,2) as Uint16Array
  const position=new Int16Array(row.n*4),uv=new Int16Array(row.n*2),skin=new Uint8Array(row.n*8),face=new Int8Array(row.n*8),place=new Int32Array(row.points).fill(-1)
  for(let i=0,k=0;i<row.points;i++)if(S[i*6+5]&8)place[i]=k++
  for(let i=0;i<row.n;i++){
@@ -40,22 +55,18 @@ export function shapeOf(row:Row,data:Uint8Array,names:number):Shape{
   if(place[p]>=0)for(let k=0;k<3;k++){face[i*8+k]=M[place[p]*6+k];face[i*8+4+k]=M[place[p]*6+3+k]}
  }
  const view=new DataView(data.buffer,data.byteOffset),joints=new Float32Array(78);for(let i=0;i<78;i++,from+=2)joints[i]=view.getInt16(from,true)/unit
- const turns=new Float32Array(row.poses.length*104)
- for(let i=0;i<row.poses.length*26;i++,from+=4){
-  const w=view.getUint32(from,true),big=w>>>30,v=[w>>>20&1023,w>>>10&1023,w&1023].map(q=>(q/1023-.5)*root)
-  let k=0,sum=0;for(let c=0;c<4;c++)if(c!==big){turns[i*4+c]=v[k];sum+=v[k]*v[k];k++}
-  turns[i*4+big]=Math.sqrt(Math.max(0,1-sum))
- }
+ const turns=turnsOf(view,from,row.poses.length*26)
  const poses=new Int16Array(names).fill(-1);row.poses.forEach((p,i)=>poses[p]=i)
  return {n:row.n,position,uv,skin,face,full,lite,joints,turns,poses,floor:row.floor}
 }
 export async function unpack(file:ArrayBuffer){
- const view=new DataView(file),head=view.getUint32(0,true),table=JSON.parse(new TextDecoder().decode(new Uint8Array(file,4,head))) as {poses:string[],people:Row[]},base=4+head
+ const view=new DataView(file),head=view.getUint32(0,true),table=JSON.parse(new TextDecoder().decode(new Uint8Array(file,4,head))) as {poses:string[],people:Row[],pairs?:{who:number,of:[number,number],quiet:number,acts:[string,string],at:[number,number]}[]},base=4+head
  const part=([a,n]:[number,number])=>new Uint8Array(file,base+a,n)
  const people=new Map<string,Folk>()
  await Promise.all(table.people.map(async row=>{
   const key=row.kind+row.who,shape=shapeOf(row,await inflate(part(row.at[0])),table.poses.length),webp={type:'image/webp'}
   people.set(key,{key,shape,colour:new Blob([part(row.at[1]) as BlobPart],webp),slope:new Blob([part(row.at[2]) as BlobPart],webp)})
  }))
- return {poses:table.poses,people}
+ const couples=new Map((table.pairs??[]).map(p=>[p.who,{of:p.of,quiet:p.quiet,acts:p.acts,turns:[turnsOf(view,base+p.at[0],26),turnsOf(view,base+p.at[0]+104,26)]} as Couple]))
+ return {poses:table.poses,people,couples}
 }

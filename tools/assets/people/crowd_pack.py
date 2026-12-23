@@ -10,7 +10,7 @@ import numpy as np
 from PIL import Image
 
 ORDER = {'watch': 0}
-UNIT, SHIFT = 24000., 2000.                              # positions and movements of the face, steps a metre
+UNIT, SHIFT = 6000., 2000.                              # positions and movements of the face, steps a metre
 
 
 def squeeze(a):
@@ -29,24 +29,50 @@ def small3(q):
     rest = np.array([[1, 2, 3], [0, 2, 3], [0, 1, 3], [0, 1, 2]])[k]; v = np.take_along_axis(q, rest, -1); v = np.round((v * np.sqrt(2) * .5 + .5) * 1023).astype('u4'); return (out << 30) | (v[..., 0] << 20) | (v[..., 1] << 10) | v[..., 2]
 
 
+def walk(lists):
+    """Neighbouring triangles follow each other, so that their numbers and places are close."""
+    import subprocess, tempfile
+    with tempfile.TemporaryDirectory() as d:
+        np.concatenate([[len(lists)]] + [np.concatenate([[a.size], a.ravel()]) for a in lists]).astype('<u4').tofile(d + '/a'); subprocess.run(['node', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'crowd-order.mjs'), d + '/a', d + '/b'], check=True); raw = np.fromfile(d + '/b', '<u4').astype(int)
+    at = np.cumsum([0] + [a.size for a in lists]); return [raw[at[i]:at[i + 1]].reshape(-1, 3) for i in range(len(lists))]
+
+
+def behind(a):
+    """Each index as the distance to the highest one so far: mostly nothing or very little."""
+    a = a.ravel(); top = np.maximum.accumulate(np.concatenate([[-1], a]))[:-1] + 1; b = (top - a).astype('<u2'); return b.view('u1').reshape(-1, 2).T.tobytes()
+
+
+def calm(c, used):
+    """Fill what no triangle shows with something smooth. It costs nothing to store."""
+    c = c.astype('f4'); w = used.astype('f4')[..., None]; levels = [(c * w, w)]
+    while levels[-1][0].shape[0] > 2: a, b = levels[-1]; h = a.shape[0] // 2; levels.append(tuple(q.reshape(h, 2, h, 2, -1).sum((1, 3)) for q in (a, b)))
+    out = levels[-1][0] / np.maximum(levels[-1][1], 1e-6)
+    for a, b in levels[-2::-1]: up = np.repeat(np.repeat(out, 2, 0), 2, 1); k = np.minimum(b, 1); out = (a / np.maximum(b, 1e-6)) * k + up * (1 - k)
+    return np.where(used[..., None], c, out).clip(0, 255).astype('u1')
+
+
 def one(a):
-    work, kind, i = a; z = np.load(f'{work}/{kind}-{i:02d}.npz'); full, lite = z['full'], z['lite']
+    work, kind, i = a; z = np.load(f'{work}/{kind}-{i:02d}.npz'); full, lite = walk([z['full'], z['lite']])
     # Vertices in the order in which the triangles ask for them.
     u, first = np.unique(full.ravel(), return_index=True); order = u[np.argsort(first)]; new = np.full(len(z['P']), -1); new[order] = np.arange(len(order)); full, lite = new[full], new[lite]; assert lite.min() >= 0
     P, uv, W, M0, M1, K = (z[k][order] for k in ('P', 'uv', 'W', 'M0', 'M1', 'thing'))
     # A seam of the picture splits a point of the surface. Its place and its bones are written once.
     raw = np.hstack([np.round(P * UNIT), np.round(M0 * SHIFT), np.round(M1 * SHIFT), K[:, None], z['kind'][order][:, None]]).astype('i8'); _, at, own = np.unique(raw, axis=0, return_index=True, return_inverse=True); own = own.ravel(); turn = np.argsort(at); back = np.empty_like(turn); back[turn] = np.arange(len(turn)); at, own = at[turn], back[own]
     top = np.argsort(-W, 1)[:, :3]; w = np.take_along_axis(W, top, 1); w /= w.sum(1, keepdims=True); w5 = np.floor(w * 63).astype(int); w5[:, 0] += 63 - w5.sum(1); top = np.where(w5 > 0, top, 0); face = np.abs(raw[:, 3:9]).sum(1) > 0; f = at[face[at]]
-    streams = [raw[at, :3].astype('i2'), np.hstack([top, w5[:, 1:], z['kind'][order][:, None] + 16 * K[:, None] + 8 * face[:, None]])[at].astype('u1').astype('i1'), np.clip(raw[f, 3:9], -127, 127).astype('i1'), own[:, None].astype('i2'), np.round(np.clip(uv, 0, 511.9) * 4).astype('i2'), full.astype('i2'), lite.astype('i2')]
-    body = b''.join(squeeze(s) for s in streams) + np.round(z['joints'] * UNIT).astype('<i2').tobytes() + small3(z['turns']).astype('<u4').tobytes()
-    q, r = int(os.environ.get('Q', 64)), int(os.environ.get('R', 64)); slope = z['slope'].astype('f4'); slope = slope.reshape(256, 2, 256, 2, 4).mean((1, 3)); n = slope[..., :3] / 127.5 - 1; n /= np.linalg.norm(n, axis=2, keepdims=True) + 1e-6; slope = np.dstack([n * 127.5 + 127.5, np.where(slope[..., 3] > 190, 255, 128)]).clip(0, 255).astype('u1')
+    streams = [raw[at, :3].astype('i2'), np.hstack([top, w5[:, 1:], z['kind'][order][:, None] + 16 * K[:, None] + 8 * face[:, None]])[at].astype('u1').astype('i1'), np.clip(raw[f, 3:9], -127, 127).astype('i1'), np.round(np.clip(uv, 0, 511.9) * 2).astype('i2')]
+    body = b''.join(squeeze(s) for s in streams) + behind(own) + behind(full) + squeeze(lite.ravel()[:, None].astype('i2')) + np.round(z['joints'] * UNIT).astype('<i2').tobytes() + small3(z['turns']).astype('<u4').tobytes()
+    from crowd_near import paint
+    from scipy.ndimage import binary_dilation
+    used = paint(z['uv'], z['full'], 512, 512)[0] >= 0; used = binary_dilation(used, iterations=2); used[471:] = True; colour = calm(z['colour'], used); colour[..., 3] = np.where(used, z['colour'][..., 3], 255)
+    q, r = int(os.environ.get('Q', 58)), int(os.environ.get('R', 58)); slope = calm(z['slope'], used).astype('f4'); slope[..., 3] = z['slope'][..., 3]; slope = slope.reshape(256, 2, 256, 2, 4).mean((1, 3)); n = slope[..., :3] / 127.5 - 1; n /= np.linalg.norm(n, axis=2, keepdims=True) + 1e-6; slope = np.dstack([n * 127.5 + 127.5, np.where(slope[..., 3] > 190, 255, 128)]).clip(0, 255).astype('u1')
     parts = [zlib.compress(squeeze(s), 9) for s in streams]; os.environ.get('DEBUG') and print([len(p) for p in parts], len(at), len(P))
-    return dict(kind=kind, who=i, n=len(P), points=len(at), faces=int(len(f)), full=len(full), lite=len(lite), floor=round(float(z['floor']), 4), poses=[str(p) for p in z['poses']]), [zlib.compress(body, 9), image(z['colour'], q), image(slope, r)]
+    return dict(kind=kind, who=i, n=len(P), points=len(at), faces=int(len(f)), full=len(full), lite=len(lite), floor=round(float(z['floor']), 4), poses=[str(p) for p in z['poses']]), [zlib.compress(body, 9), image(colour, q), image(slope, r)]
 
 
 def pack(work, out, people):
     from multiprocessing import Pool
-    people = [(k, i) for k, i in people if os.path.exists(f'{work}/{k}-{i:02d}.npz')]; table, data, at, names = [], [], 0, []
+    import glob
+    people = [(k, i) for k, i in people if k != 'pair' and os.path.exists(f'{work}/{k}-{i:02d}.npz')]; table, data, at, names = [], [], 0, []
     with Pool(2) as pool:
         for row, blobs in pool.imap(one, [(work, k, i) for k, i in people]):
             for p in row['poses']:
@@ -54,6 +80,9 @@ def pack(work, out, people):
             row['poses'] = [names.index(p) for p in row['poses']]; row['at'] = []
             for b in blobs: row['at'].append([at, len(b)]); data.append(b); at += len(b)
             table.append(row)
-    head = json.dumps(dict(poses=names, people=table), separators=(',', ':')).encode(); os.makedirs(os.path.dirname(out) or '.', exist_ok=True)
+    pairs = []
+    for f in sorted(glob.glob(f'{work}/pair-*.npz')):
+        z = np.load(f); b = small3(z['turns']).astype('<u4').tobytes(); pairs.append(dict(who=int(f[-6:-4]), of=z['who'].tolist(), quiet=int(z['quiet']), acts=z['acts'].tolist(), at=[at, len(b)])); data.append(b); at += len(b)
+    head = json.dumps(dict(poses=names, people=table, pairs=pairs), separators=(',', ':')).encode(); os.makedirs(os.path.dirname(out) or '.', exist_ok=True)
     open(out, 'wb').write(struct.pack('<I', len(head)) + head + b''.join(data)); size = lambda k: sum(r['at'][k][1] for r in table) / 1e6
     print(f'{len(table)} people, {os.path.getsize(out) / 1e6:.2f} MB: shape and bearing {size(0):.2f}, colour {size(1):.2f}, slopes {size(2):.2f}. {sum(r["full"] for r in table) / len(table):.0f} and {sum(r["lite"] for r in table) / len(table):.0f} triangles, {sum(r["n"] for r in table) / len(table):.0f} vertices each')

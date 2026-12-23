@@ -92,7 +92,7 @@ export function invite(people:Person[],course?:Course):Guest[]{
   })
  })
  const strolling=(p:Person,r:()=>number,near:'standing'|'rail'='standing')=>guest(p,near,r)
- out.push(...atTheRail(upright,strolling,lists.rail))
+ out.push(...atTheRail(upright,strolling,lists.rail,sold))
  // Stairs are never empty: somebody is late, or fetches coffee.
  out.push(...stairs(seated,r0).map(p=>strolling(p,rand(place(p)))))
  return out
@@ -101,7 +101,7 @@ export function invite(people:Person[],course?:Course):Guest[]{
 // both feet half a metre further back, in the gaps between the flowers.
 const lane={foot:.60,bed:6.4,ends:{long:59,short:44}},leaning=[0,1,2,3,4,5],leaningPairs=[28,29,31],pairs=[24,25,26,27,30]
 export const pairFrom=24
-function atTheRail(people:Person[],guest:(p:Person,r:()=>number,near?:'standing'|'rail')=>Guest,weights:number[]){
+function atTheRail(people:Person[],guest:(p:Person,r:()=>number,near?:'standing'|'rail')=>Guest,weights:number[],sold:number){
  const out:Guest[]=[],used=new Set<string>(),choose=(from:number[],r:()=>number)=>{const w=from.map(i=>weights[i]??0);return w.some(v=>v>0)?from[draw(w,r())]:undefined}
  const side=(p:Person)=>p.y>1?-1:abs(p.x)>46.4&&abs(p.x)<47.7&&abs(p.z)<59.5?p.x>0?3:1:abs(p.z)>61.4&&abs(p.z)<62.7&&abs(p.x)<44.5?p.z>0?2:0:-1
  for(const run of rows(people,1.06)){
@@ -132,6 +132,21 @@ function atTheRail(people:Person[],guest:(p:Person,r:()=>number,near?:'standing'
      const q=guest(g.people[i],r,r()<.7?'rail':'standing'),a=i/n*2*PI+r()*.7,wide=n===1?0:.34+.10*n;if(q.sheet==='rail'&&leaning.includes(q.who!))q.who=choose([6,7,9,10,12,17,18],r)??10
      const u=u0+wide*cos(a)*1.25,v=v0+wide*sin(a)*.8;set(q,u,max(.95,min(2.35,v)));q.yaw=n===1?yaw+(r()-.5)*.8:yaw+(r()<.55?atan2(-cos(a),-sin(a)*-1)*.8:(r()-.5)*.7);out.push(q)
     }
+   }
+  }
+ }
+ // The best places fill first: where people stand about, somebody has long
+ // since taken the rail in front of them.
+ const sides=people.map(p=>({k:side(p),p})).filter(q=>q.k>=0)
+ for(let k=0;k<4;k++){
+  const yaw=[0,PI/2,PI,-PI/2][k],s=sin(yaw),c=cos(yaw),edge=k%2?45:60,end=k%2?lane.ends.long:lane.ends.short,here=sides.filter(q=>q.k===k).map(q=>q.p.x*c-q.p.z*s)
+  if(!here.length)continue
+  for(let bed=0;-end+3+lane.bed*(bed+.5)<end-3;bed++){
+   const middle=-end+3+lane.bed*(bed+.5),r=rand(k*7919+bed*131+5);if(used.has(k+':'+bed)||!here.some(u=>abs(u-middle)<4.2)||r()>.80*sold+.12)continue
+   let u=middle-.95+.5*r();for(let n=2+floor(2.4*r());n>0;n--){
+    const two=n>1&&r()<.4?choose(leaningPairs,r):undefined,who=two??choose(leaning,r);if(who===undefined)break
+    const q=guest({x:c*u-s*edge,y:here.length?sides.find(q=>q.k===k)!.p.y:0,z:-s*u-c*edge,yaw,size:.95+.1*r(),phase:r()*6.283,shade:.92,stand:true},r,'rail');q.who=who
+    if(two!==undefined){u+=.24;q.size=1}q.x=c*u-s*(edge+lane.foot-.06*r());q.z=-s*u-c*(edge+lane.foot-.06*r());q.yaw=yaw+(r()-.5)*.35;u+=.56+.18*r()+(two!==undefined?.46:0);if(two!==undefined)n--;out.push(q)
    }
   }
  }

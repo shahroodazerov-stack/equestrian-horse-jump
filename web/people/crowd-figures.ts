@@ -6,7 +6,7 @@ import * as T from 'three'
 import {actor,bearing,natures,tie,type Nature} from './crowd-acting'
 import {crowdLight} from './crowd-light'
 import {near,neighbourhood,share,type Lens} from './crowd-near'
-import {carrier,unpack,type Shape} from './crowd-pack'
+import {carrier,unpack,type Couple,type Shape} from './crowd-pack'
 import type {Mood} from './crowd-mood'
 import type {Guest} from './crowd-parties'
 
@@ -14,25 +14,26 @@ import type {Guest} from './crowd-parties'
 export const nearFigures={on:true}
 type Member={shape:Shape,colour:HTMLImageElement,slope:HTMLImageElement}
 let poses:string[]=[],loading:Promise<void>|undefined
-const members=new Map<string,Member>()
+const members=new Map<string,Member>();let couples=new Map<number,Couple>()
 export function loadFigures(){
  return loading??=(async()=>{
   const file=await fetch('./crowd/near.bin');if(!file.ok)return
-  const pack=await unpack(await file.arrayBuffer());poses=pack.poses;tie(poses)
+  const pack=await unpack(await file.arrayBuffer());poses=pack.poses;couples=pack.couples;tie(poses)
   const picture=async(b:Blob)=>{const i=new Image();i.src=URL.createObjectURL(b);await i.decode();return i}
   await Promise.all([...pack.people.values()].map(async f=>{const [colour,slope]=await Promise.all([picture(f.colour),picture(f.slope)]);members.set(f.key,{shape:f.shape,colour,slope})}))
  })().catch(e=>console.warn('No near figures: '+(e as Error).message))
 }
-export const hasFigure=(g:Guest)=>nearFigures.on&&members.has(g.sheet+g.who)
+const twoOf=(g:Guest)=>g.sheet==='rail'?couples.get(g.who??0):undefined
+export const hasFigure=(g:Guest)=>{const two=twoOf(g);return nearFigures.on&&(two?two.of.every(k=>members.has('rail'+k)):members.has(g.sheet+g.who))}
 const wide=64,{sin,cos,atan2,sqrt,hypot,min,max,abs,PI}=Math
 const bind=`
  #define SLOT(i) texelFetch(stage,ivec2(i,slot_),0)
  uniform highp sampler2D stage;
  attribute vec4 limb,pull,faceA,faceB;
- varying vec3 at_;varying vec4 turn_;varying vec2 on_;varying vec4 around;flat varying int slot_;flat varying float layer_,kind_;
+ varying vec3 at_,rest_;varying vec4 turn_;varying vec2 on_;varying vec4 around;flat varying int slot_;flat varying float layer_,kind_;
  vec3 posed(){
-  slot_=int(getIndirectIndex(gl_DrawID));vec4 mood_=SLOT(55),set_=SLOT(54);layer_=set_.x;kind_=limb.w;on_=uv/2048.;
-  vec3 p=position/24000.+(faceA.xyz*mood_.y+faceB.xyz*mood_.z)/2000.;
+  slot_=int(getIndirectIndex(gl_DrawID));vec4 mood_=SLOT(55),set_=SLOT(54);layer_=set_.x;kind_=limb.w;on_=uv/1024.;
+  rest_=position/6000.;vec3 p=rest_+(faceA.xyz*mood_.y+faceB.xyz*mood_.z)/2000.;
   float thing=floor(pull.w*255.+.5);if(thing>.5){vec3 hand=SLOT(57).xyz;p=hand+(p-hand)*(thing<1.5?SLOT(56).x:thing<2.5?SLOT(56).y:SLOT(56).z);}
   ivec3 b=ivec3(limb.xyz+.5)*2;
   vec4 q=SLOT(b.x)*pull.x+SLOT(b.y)*pull.y+SLOT(b.z)*pull.z,d=SLOT(b.x+1)*pull.x+SLOT(b.y+1)*pull.y+SLOT(b.z+1)*pull.z;float l=1./length(q);q*=l;d*=l;
@@ -59,10 +60,17 @@ class Company extends T.Mesh{
 }
 const order=(n:number)=>{const w=Math.ceil(sqrt(n)),t=new T.DataTexture(new Uint32Array(w*w),w,w,T.RedIntegerFormat,T.UnsignedIntType);t.needsUpdate=true;return t}
 
-export function figures(sc:T.Scene,list:Guest[],live:{nearTo:{value:T.Vector4},nearEdge:{value:T.Vector2},seatGlow:{value:T.Vector3},beamed:{value:number}},most:number){
- const present=[...new Set(list.map(g=>g.sheet+g.who))].filter(k=>members.has(k))
+export function figures(sc:T.Scene,list:Guest[],live:{nearTo:{value:T.Vector4},nearEdge:{value:T.Vector2},seatGlow:{value:T.Vector3},ringGlow:{value:T.Vector3},beamed:{value:number}},most:number){
+ // A card with two people on it becomes two figures, each at half an arm from the middle.
+ const crew:Guest[]=[],turnsOf:(Float32Array|undefined)[]=[],acts:(string|undefined)[]=[],firstOf=new Int32Array(list.length+1)
+ list.forEach((g,i)=>{
+  firstOf[i]=crew.length;if(!g.near)return
+  const two=twoOf(g);if(!two){crew.push(g);return}
+  for(const k of [0,1]){const way=(k?1:-1)*.225*g.size*(g.mirror?-1:1);turnsOf[crew.length]=two.turns[k];acts[crew.length]=two.acts[k];crew.push({...g,x:g.x-Math.cos(g.yaw)*way,z:g.z+Math.sin(g.yaw)*way,who:two.of[k],phase:g.phase+k*1.7,cloth:k?two.quiet:g.cloth})}
+ });firstOf[list.length]=crew.length
+ const present=[...new Set(crew.map(g=>g.sheet+g.who))]
  if(!present.length||most<=0)return undefined
- const slots=most+8,known=new Map(present.map((k,i)=>[k,i])),team=present.map(k=>members.get(k)!)
+ const slots=most+40,known=new Map(present.map((k,i)=>[k,i])),team=present.map(k=>members.get(k)!)
  // Everybody who may come, one after the other in the same buffers.
  const verts=team.reduce((n,m)=>n+m.shape.n,0),index=new Uint32Array(team.reduce((n,m)=>n+m.shape.full.length+m.shape.lite.length,0)),position=new Int16Array(verts*4),uv=new Int16Array(verts*2),skin=new Uint8Array(verts*8),face=new Int8Array(verts*8),runs:number[][]=[]
  let v=0,k=0
@@ -84,8 +92,10 @@ export function figures(sc:T.Scene,list:Guest[],live:{nearTo:{value:T.Vector4},n
   q.fragmentShader=`
  #define SLOT(i) texelFetch(stage,ivec2(i,slot_),0)
  uniform highp sampler2D stage;uniform mediump sampler2DArray tiles,slopes;
- varying vec3 at_;varying vec4 turn_;varying vec2 on_;flat varying int slot_;flat varying float layer_,kind_;
+ varying vec3 at_,rest_;varying vec4 turn_;varying vec2 on_;flat varying int slot_;flat varying float layer_,kind_;
  vec3 lean_;float shut_;
+ // Locks of hair, falling from the crown. The baked picture is too coarse for them.
+ float lock(float x){float i=floor(x),f=x-i;f*=f*(3.-2.*f);return mix(fract(sin(i*91.17)*437.5),fract(sin((i+1.)*91.17)*437.5),f);}
 ${crowdLight}
  // An arm across the chest, a head above the shoulders: what they take of the sky.
  float hides(vec3 p,vec3 n,vec3 a,vec3 b,float r){vec3 k=b-a,d=a+k*clamp(dot(p-a,k)/max(1e-5,dot(k,k)),0.,1.)-p;float l=length(d);return max(0.,dot(n,d)/l)*min(1.,r/l)*smoothstep(r*1.02,r*1.45,l)*smoothstep(.42,.10,l);}
@@ -95,7 +105,14 @@ ${crowdLight}
   vec4 c_=texture(tiles,vec3(on_,layer_));if(clamp((c_.a-.5)/max(fwidth(c_.a),.08)+.5,0.,1.)<.5)discard;
   vec4 s_=texture(slopes,vec3(on_,layer_));vec4 dye=SLOT(53);
   diffuseColor.rgb=c_.rgb*mix(vec3(.88),dye.rgb,smoothstep(.62,.82,s_.a))*SLOT(54).y;
-  vec4 q_=normalize(turn_);lean_=normalize(s_.xyz*2.-1.);lean_+=2.*cross(q_.xyz,cross(q_.xyz,lean_)+q_.w*lean_);
+  vec4 q_=normalize(turn_);lean_=normalize(s_.xyz*2.-1.);
+  if(kind_>1.5&&kind_<2.5){
+   vec3 h_=rest_-SLOT(63).xyz;h_.x+=.014;float a_=atan(h_.z,h_.x)+layer_,x_=a_*10.+.55*sin(h_.y*34.+a_*3.),y_=a_*43.+1.6*sin(h_.y*21.+a_*7.),near_=1.-smoothstep(.35,1.1,fwidth(x_)),fine_=1.-smoothstep(.35,1.1,fwidth(y_));
+   // A fringe ends at the brows, whatever the wig wants. Nobody hides from a camera that close.
+   if(h_.x>.040&&abs(h_.z)<.050+.018*lock(h_.y*70.+layer_)&&h_.y<.040+.026*lock(x_*1.7)+.05*h_.z*h_.z/.0025*.2)discard;
+   diffuseColor.rgb*=1.+near_*(.95*lock(x_)-.50)+fine_*(.70*lock(y_)-.35);
+   lean_=normalize(lean_+normalize(vec3(-h_.z,.02,h_.x))*(near_*.9*(lock(x_-.25)-lock(x_+.25))+fine_*.35*(lock(y_-.3)-lock(y_+.3))));
+  }lean_+=2.*cross(q_.xyz,cross(q_.xyz,lean_)+q_.w*lean_);
   vec4 e0=SLOT(58),w0=SLOT(59),e1=SLOT(60),w1=SLOT(61),h0=SLOT(62);
   shut_=(1.-.80*hides(at_,lean_,e0.xyz,w0.xyz,.046))*(1.-.80*hides(at_,lean_,e1.xyz,w1.xyz,.046))*(1.-.55*hides(at_,lean_,h0.xyz,h0.xyz+vec3(0.,.02,0.),.105)*step(at_.y,h0.y-.06));`)
    .replace('#include <roughnessmap_fragment>','float roughnessFactor=kind_<.5?.9:kind_<1.5?.52:kind_<2.5?.58:kind_<3.5?.55:kind_<4.5?.22:.40;')
@@ -103,7 +120,11 @@ ${crowdLight}
   {vec4 pl=SLOT(52);float s=sin(pl.w),c=cos(pl.w),flip=sign(SLOT(53).w);vec3 n=lean_;if(gl_FrontFacing==(flip<0.))n=-n;
    normal=normalize((viewMatrix*vec4(vec3(s,0.,c)*n.x+vec3(0.,n.y,0.)+vec3(-c,0.,s)*n.z*flip,0.)).xyz);}`)
    .replace('#include <aomap_fragment>',`#include <aomap_fragment>
-  crowdShade(reflectedLight.directDiffuse,reflectedLight.indirectDiffuse,reflectedLight.indirectSpecular);
+  crowdShade(reflectedLight.directDiffuse,reflectedLight.indirectDiffuse,reflectedLight.indirectSpecular,normal);
+  #if NUM_DIR_LIGHTS>0
+  // Light goes under the skin and comes out red where the sun only grazes it.
+  if(kind_>.5&&kind_<1.5)reflectedLight.directDiffuse*=vec3(1.)+vec3(.60,.10,-.04)*exp(-5.*max(0.,dot(normal,directionalLights[0].direction)));
+  #endif
   reflectedLight.indirectDiffuse*=shut_;reflectedLight.indirectSpecular*=shut_;`)
  }
  m.customProgramCacheKey=()=>'crowd-figure'
@@ -112,9 +133,9 @@ ${crowdLight}
  const picked=mesh._indirectTexture,cast=order(slots),starts=[mesh._multiDrawStarts,new Int32Array(slots)],counts=[mesh._multiDrawCounts,new Int32Array(slots)],shown=[0,0]
  mesh.addEventListener('dispose' as never,()=>{});g.addEventListener('dispose',()=>{for(const t of [tiles,slopes,stage.value,picked,cast,mesh._matricesTexture])t.dispose();depth.dispose()})
  // Who they are.
- const nature=natures(list),choose=neighbourhood(list),act=actor(poses),o=bearing(),tone=new T.Color(),own=list.map(q=>q.near?known.get(q.sheet+q.who)??-1:-1)
+ const nature=natures(crew,acts),choose=neighbourhood(list),act=actor(poses),o=bearing(),tone=new T.Color(),own=crew.map(q=>known.get(q.sheet+q.who)!)
  const has=(n:string)=>poses.indexOf(n),phones=new Set([has('phone'),has('sphone')]),cups=new Set([has('cup'),has('drink'),has('sdrink')]),papers=new Set([has('read')]),upright=new Set(['up','stand','sclapA','sclapB','raise_','pump','shead','smouth','sphone','hug','wave','sfold','stalk','spoint','sdrink'].map(has)),risen=has('rise')
- const Q=new Float32Array(26*4),A=new Float32Array(26*3),W=new Float32Array(10),R=new Int32Array(10)
+ const Q=new Float32Array(26*4),A=new Float32Array(26*3),W=new Float32Array(10),R=new Int32Array(10),S:Float32Array[]=[]
  const lens:Lens={x:0,y:1e9,z:0,zoom:1,planes:new Float32Array(16)},clipM=new T.Matrix4(),state={now:0,x:0,z:0,mood:undefined as Mood|undefined},cost={ms:0,figures:0,triangles:0,shadow:0}
  // Turn what hangs on a bone by an angle about one axis of the body.
  const twist=(b:number,axis:0|1|2,angle:number)=>{
@@ -124,24 +145,24 @@ ${crowdLight}
   else{Q[i]=c*x-s*y;Q[i+1]=c*y+s*x;Q[i+2]=c*z+s*w;Q[i+3]=c*w-s*z}
  }
  const pose=(slot:number,i:number,far:number,k:number,edge:number,band:number)=>{
-  const n=nature[i],p=list[i],q=team[own[i]].shape,flip=p.mirror?-1:1,free=Math.min(1,max(0,(edge-band-far)/3)),m_=state.mood!,now=state.now
+  const n=nature[i],p=crew[i],q=team[own[i]].shape,flip=p.mirror?-1:1,free=Math.min(1,max(0,(edge-band-far)/3)),m_=state.mood!,now=state.now
   act(n,now,m_,free*free*(3-2*free),o)
   let count=0,sum=0,rx=0,ry=0,phone=0,cup=0,paper=0
   for(let j=0;j<o.count;j++){
    const w=o.weight[j],a=q.poses[o.pose[j]];if(w<.002||a<0)continue
-   const id=o.pose[j];W[count]=w;R[count++]=a*104;sum+=w
+   const id=o.pose[j];W[count]=w;const own_=id===0?turnsOf[i]:undefined;S[count]=own_??q.turns;R[count++]=own_?0:a*104;sum+=w
    const stands=!n.seated||upright.has(id);rx+=w*(n.seated?stands?.16:id===risen?.09:0:0);ry+=w*(stands?-q.floor:id===risen?.72:.53)
    if(phones.has(id)||id===0&&n.act==='phone')phone+=w;if(cups.has(id)||id===0&&n.act==='cup')cup+=w;if(papers.has(id)||id===0&&n.act==='read')paper+=w
   }
   rx/=sum;ry/=sum;ry+=o.bounce
   // Where the horse is, as on the cards: shoulders give way a little, the head does the rest.
   const s=sin(p.yaw),c=cos(p.yaw),dx=state.x-p.x,dz=state.z-p.z,gap=hypot(dx,dz)||1,seen=atan2(-dx*c+dz*s,dx*s+dz*c)*flip,e4=p.phase*4.7-Math.floor(p.phase*4.7),keen=(.30+.55*e4)*(1-m_.hush)+(.94+.12*e4)*m_.hush,heed=min(1,max(0,(150-gap)/115)),reach=(p.follow??1)*keen*heed*heed*(3-2*heed),aim=min(1.3,max(-1.3,seen))
-  const tied=min(1,o.tied),idle=.055*(1-m_.hush)*sin(now*.7+p.phase*9)*flip,turned=aim*(.24+((n.seated?.66:.80)-.24)*tied)*reach+idle,lift=o.lift,t0=q.turns
+  const tied=min(1,o.tied),idle=.055*(1-m_.hush)*sin(now*.7+p.phase*9)*flip,turned=aim*(.24+((n.seated?.66:.80)-.24)*tied)*reach+idle,lift=o.lift,t0=S[0]
   const breath=sin(now*(1.1+.5*(p.phase*2-Math.floor(p.phase*2)))+p.phase*7)*(1-.75*m_.breath)
   const D=data,row=slot*wide*4;let lx=0,lz=0
   for(let b=0;b<26;b++){
    let x=0,y=0,z=0,w=0;const r0=R[0]+b*4
-   for(let j=0;j<count;j++){const r=R[j]+b*4,g_=W[j]*(t0[r]*t0[r0]+t0[r+1]*t0[r0+1]+t0[r+2]*t0[r0+2]+t0[r+3]*t0[r0+3]<0?-1:1);x+=t0[r]*g_;y+=t0[r+1]*g_;z+=t0[r+2]*g_;w+=t0[r+3]*g_}
+   for(let j=0;j<count;j++){const r=R[j]+b*4,t=S[j],g_=W[j]*(t[r]*t0[r0]+t[r+1]*t0[r0+1]+t[r+2]*t0[r0+2]+t[r+3]*t0[r0+3]<0?-1:1);x+=t[r]*g_;y+=t[r+1]*g_;z+=t[r+2]*g_;w+=t[r+3]*g_}
    const l=1/sqrt(x*x+y*y+z*z+w*w);x*=l;y*=l;z*=l;w*=l
    const u=carrier[b],i4=b*4,i3=b*3,J=q.joints
    if(u<0){Q[i4]=x;Q[i4+1]=y;Q[i4+2]=z;Q[i4+3]=w;A[0]=J[0]+rx;A[1]=J[1]+ry;A[2]=J[2]}
@@ -174,7 +195,7 @@ ${crowdLight}
   }
   const put=(t:number,a:number,b:number,c_:number,d:number)=>{const r=row+t*4;D[r]=a;D[r+1]=b;D[r+2]=c_;D[r+3]=d},v_=.76+.24*((p.phase*9.73%1+1)%1),soft=(w:number)=>{const x=min(1,max(0,(w-.3)/.35));return x*x*(3-2*x)}
   tone.setHex(p.cloth);put(52,p.x,p.y,p.z,p.yaw);put(53,tone.r*v_,tone.g*v_,tone.b*v_,p.size*flip);put(54,own[i],p.shade,p.sky,p.packed);put(55,k,o.cheer,o.dismay,0);put(56,soft(phone),soft(cup),soft(paper),0)
-  const h3=(b:number,t:number,out=0)=>put(t,A[b*3],A[b*3+1]+out,A[b*3+2],0),J=q.joints;put(57,J[39],J[40],J[41],0);h3(10,58);h3(12,59);h3(11,60);h3(13,61);h3(5,62,.09)
+  const h3=(b:number,t:number,out=0)=>put(t,A[b*3],A[b*3+1]+out,A[b*3+2],0),J=q.joints;put(57,J[39],J[40],J[41],0);h3(10,58);h3(12,59);h3(11,60);h3(13,61);h3(5,62,.09);put(63,J[15],J[16],J[17],0)
  }
  const fill=(r:T.WebGLRenderer)=>{
   filled=true;const to=new T.Vector3(),last=team.length-1,back=r.getRenderTarget()
@@ -194,10 +215,11 @@ ${crowdLight}
   const found=choose(lens,most),t1=performance.now();let slot=0,tri=0;const ids=picked.image.data as unknown as Uint32Array
   live.nearTo.value.set(lens.x,lens.y,lens.z,lens.zoom);live.nearEdge.value.set(found.edge,found.band)
   for(let j=0;j<found.count&&slot<slots;j++){
-   const i=found.who[j];if(own[i]<0)continue
    const k=share(found.distance[j],found.edge,found.band);if(k<=0)continue
-   pose(slot,i,found.distance[j],k,found.edge,found.band);const run=runs[own[i]],lite=found.distance[j]>near.sharp?2:0
-   ids[slot]=slot;starts[0][slot]=run[lite]*4;counts[0][slot]=run[lite+1];tri+=run[lite+1]/3;who[slot]=i;slot++
+   for(let i=firstOf[found.who[j]];i<firstOf[found.who[j]+1]&&slot<slots;i++){
+    pose(slot,i,found.distance[j],k,found.edge,found.band);const run=runs[own[i]],lite=found.distance[j]>found.sharp?2:0
+    ids[slot]=slot;starts[0][slot]=run[lite]*4;counts[0][slot]=run[lite+1];tri+=run[lite+1]/3;who[slot]=i;slot++
+   }
   }
   shown[0]=slot;if(slot){if(!filled)fill(r as T.WebGLRenderer);stage.value.needsUpdate=picked.needsUpdate=true;mesh.visible=true}
   Object.assign(cost,{choose:t1-t0,ms:performance.now()-t0,figures:slot,triangles:tri,edge:found.edge})
@@ -208,7 +230,7 @@ ${crowdLight}
  // Only those in the small picture of the sun that follows the pair throw a shadow of their own.
  mesh.onBeforeShadow=(_r,_o,_eye,sun)=>{
   let n=0,tri=0;const ids=cast.image.data as unknown as Uint32Array;clipM.multiplyMatrices(sun.projectionMatrix,sun.matrixWorldInverse)
-  for(let j=0;j<shown[0];j++){const p=list[who[j]];P.set(p.x,p.y+.9,p.z,1).applyMatrix4(clipM);if(abs(P.x)>1.08||abs(P.y)>1.08||abs(P.z)>1)continue;const run=runs[own[who[j]]];ids[n]=j;starts[1][n]=run[2]*4;counts[1][n]=run[3];tri+=run[3]/3;n++}
+  for(let j=0;j<shown[0];j++){const p=crew[who[j]];P.set(p.x,p.y+.9,p.z,1).applyMatrix4(clipM);if(abs(P.x)>1.08||abs(P.y)>1.08||abs(P.z)>1)continue;const run=runs[own[who[j]]];ids[n]=j;starts[1][n]=run[2]*4;counts[1][n]=run[3];tri+=run[3]/3;n++}
   shown[1]=n;cast.needsUpdate=true;cost.shadow=tri;use(1)
  }
  sc.add(mesh);mesh.userData.cost=cost;mesh.visible=false

@@ -86,7 +86,7 @@ def row_of(kind, i):
         if i < len(SEATED): return dressed(i, SEATED[i])
         who, head, up = FANS[i - len(SEATED)]; row = list(SEATED[who]); row[6], row[8] = up, head; return dressed(i, row)
     return dressed(i + (100 if kind == 'standing' else 200), (STANDING if kind == 'standing' else RAIL)[i])
-def everyone(): return [('seated', i) for i in range(len(SEATED) + len(FANS))] + [('standing', i) for i in range(len(STANDING))] + [('rail', i) for i in range(len(RAIL))]
+def everyone(): return [('seated', i) for i in range(len(SEATED) + len(FANS))] + [('standing', i) for i in range(len(STANDING))] + [('rail', i) for i in range(len(RAIL))] + [('pair', i) for i in range(len(C.PAIRS))]
 
 
 # Building --------------------------------------------------------------------
@@ -181,7 +181,9 @@ def build(data, kind, i, shop, work):
     head_y = rest['neck_01'][1]; hi = []
     for q, name in zip(p.parts, names):
         v, n = folded(q); f = q['f']
-        if name in ('skin', 'eyes') or q['solid']: pass
+        if 'quixote' in name:                                    # the brim has a piece cut out for a chin: to the back with it
+            from scipy.spatial.transform import Rotation as Ro
+            c = (v.min(0) + v.max(0)) / 2; up = np.linalg.eigh(np.cov((v - c).T))[1][:, 0]; T = Ro.from_rotvec(up * np.pi).as_matrix(); v, n = (v - c) @ T.T * 1.03 + c + [-.014, .008, 0], n @ T.T
         hi.append(dict(name=name, v=v, n=n, f=f, uv=q['uv'], W=q['W'], tex=q['tex'], mask=q['mask'], alpha=q['alpha']))
     cover = next((q for q in hi if q['name'] in HATS and 'veil' not in q['name']), None); thatch = next((q for q in hi if q['name'] in HAIR), None)
     if cover and thatch: under(thatch, cover, (h.joint('joint-l-eye') + h.joint('joint-r-eye')) / 2 + [-.085, .02, 0])
@@ -222,7 +224,7 @@ def build(data, kind, i, shop, work):
             want = 1080 + (150 if bare > .1 else 0)
         elif name == 'eyes': want = 40
         elif name in HAIR: want = 430 if name != 'short01' else 300
-        elif name in HATS: want = 210 if 'veil' in name or 'quixote' in name else 130
+        elif name in HATS: want = 340 if 'quixote' in name else 210 if 'veil' in name else 220 if 'fedora' in name else 130
         elif name.startswith('shoes'): want = 110
         elif 'boots' in name: want = 170
         else: want = int(np.clip(560 * area / 1.0, 170, 620))
@@ -272,16 +274,27 @@ def build(data, kind, i, shop, work):
     print(f'{kind} {i:2d} {len(P):5d} vertices {len(full):5d} / {len(lite):5d} triangles, {charts} charts, {t:.0f} texels a metre, 4th weight {top[:, 3].max():.2f}', flush=True)
 
 
+def window(at, eye):
+    """How much a place on the head belongs to the open face, from the brows down."""
+    ramp = lambda t: np.clip(t, 0, 1); return ramp((eye[1] + .040 - at[:, 1]) / .012) * ramp((.060 - np.abs(at[:, 2] - eye[2])) / .012) * ramp((at[:, 0] - eye[0] + .060) / .020)
+
+
 def bake(hi, everything, P, N, F, part, uv, s, hair, eye, head_y):
     H = SIZE; ss = 2; T, B = paint(uv * ss, F, SIZE * ss, H * ss); y, x = np.nonzero(T >= 0); t = T[y, x]; b1, b2 = B[y, x].T.astype(float); b0 = 1 - b1 - b2; f = F[t]
     mix = lambda a: a[f[:, 0]] * b0[:, None] + a[f[:, 1]] * b1[:, None] + a[f[:, 2]] * b2[:, None]
     pos, nor = mix(P), mix(N); nor /= np.linalg.norm(nor, axis=1, keepdims=True) + 1e-9; rgb = np.zeros((len(t), 3)); alpha = np.ones(len(t)); wash = np.zeros(len(t)); real = nor.copy(); where = pos.copy(); pt = part[t]
     hats = any(q['name'] in HATS for q in hi); hue = hexa(s['hair'])
     for k in np.unique(pt):
-        m = np.nonzero(pt == k)[0]; q = hi[k]; ray = tracer(q['v'], q['f']); far = np.full(len(m), 9.); tri = np.full(len(m), -1); loc = np.zeros((len(m), 3)); reach = .004 if q['name'] in HAIR else .022
-        for sign in (1, -1):
-            for off in (0.,):
-                d = nor[m] * -sign; o = pos[m] + nor[m] * (sign * .0006); L, r, j = ray.intersects_location(o, d, multiple_hits=False); dist = np.linalg.norm(L - o[r], axis=1); good = dist < np.minimum(far[r], reach); r, j, L, dist = r[good], j[good], L[good], dist[good]; far[r] = dist; tri[r] = j; loc[r] = L
+        m = np.nonzero(pt == k)[0]; q = hi[k]; ray = tracer(q['v'], q['f']); far = np.full(len(m), 9.); tri = np.full(len(m), -1); loc = np.zeros((len(m), 3))
+        def nearest(o, d, reach, outward):
+            L, r, j = ray.intersects_location(o, d, multiple_hits=outward); dist = np.linalg.norm(L - o[r], axis=1); good = dist < reach
+            if outward: good &= (ray.mesh.triangles_cross[j] * nor[m[r]]).sum(1) > 0
+            r, j, L, dist = r[good], j[good], L[good], dist[good]; order = np.lexsort((dist, r)); r, j, L, dist = r[order], j[order], L[order], dist[order]; first = np.unique(r, return_index=True)[1]
+            r, j, L, dist = r[first], j[first], L[first], dist[first]; on = dist < far[r]; r, j, L, dist = r[on], j[on], L[on], dist[on]; far[r] = dist; tri[r] = j; loc[r] = L
+        if q['name'] in HAIR:
+            for sign in (1, -1): nearest(pos[m] + nor[m] * (sign * .0006), nor[m] * -sign, .004, False)
+        else:                                                    # cloth is sewn double: take the outer sheet, seen from outside
+            out = .003 if q['name'] in ('skin', 'eyes') else .010; nearest(pos[m] + nor[m] * out, -nor[m], out + (.008 if q['name'] in ('skin', 'eyes') else .016), True)
         lost = tri < 0
         if lost.any():
             c = q['v'][q['f']].mean(1); j = cKDTree(c).query(pos[m[lost]])[1]; tri[lost] = j; loc[lost] = c[j]
@@ -299,12 +312,13 @@ def bake(hi, everything, P, N, F, part, uv, s, hair, eye, head_y):
                 rgb[near[r]] = rgb[near[r]] * (1 - a) + (e[:, :3] * .8 + rgb[near[r]] * .12) * a
             if hair is not None:                               # skin under the hair takes its colour
                 sk = m[up]; rh = tracer(hair['v'], hair['f']); L, r, j = rh.intersects_location(pos[sk] + nor[sk] * .0005, nor[sk], multiple_hits=False); d = np.full(len(sk), 1.); d[r] = np.linalg.norm(L - pos[sk][r], axis=1); k_ = np.clip((.030 - d) / .012, 0, 1)[:, None] * .93
+                k_ *= 1 - window(pos[sk], eye)[:, None]          # but not the face behind a long fringe: the game parts it there
                 rgb[sk] = rgb[sk] * (1 - k_) + (hue * .55 + rgb[sk] * .06) * k_
     # Sky light in folds, under a collar or a chin. What arms and laps take away is worked out in the game.
     ao, tot, r = np.zeros(len(t)), 0, np.random.default_rng(6); half = np.arange(len(t)); K = 14
     for i in range(K):
         d = cosine(real, r, i, K); L, j, _ = everything.intersects_location(where + real * .0025, d, multiple_hits=False); q = np.full(len(t), 9.); q[j] = np.linalg.norm(L - where[j], axis=1); w = .6 + .4 * d[:, 1]; ao += w * np.clip(q / .11, 0, 1) ** .6; tot = tot + w
-    ao /= tot; shape = (H * ss, SIZE * ss); full = np.zeros((*shape, 8), 'f4'); cover = np.zeros(shape, 'f4'); A = np.zeros(shape, 'f4'); A[y, x] = ao; cover[y, x] = 1
+    ao /= tot; ao = np.where(np.isin(pt, [k for k, q in enumerate(hi) if q['name'] in HAIR]), .5 + .5 * ao, .22 + .78 * ao); inside = window(pos, eye) * (pt == next(k for k, q in enumerate(hi) if q['name'] == 'skin')) * .75; ao = ao * (1 - inside) + (.45 + .55 * ao) * inside; shape = (H * ss, SIZE * ss); full = np.zeros((*shape, 8), 'f4'); cover = np.zeros(shape, 'f4'); A = np.zeros(shape, 'f4'); A[y, x] = ao; cover[y, x] = 1
     import cv2
     A = cv2.GaussianBlur(A, (0, 0), 1.6) / np.maximum(cv2.GaussianBlur(cover, (0, 0), 1.6), 1e-4)
     full[y, x, :3] = rgb * A[y, x][:, None]; full[y, x, 3] = np.clip((alpha - .10) / .55, 0, 1); full[y, x, 4:7] = real; full[y, x, 7] = wash
@@ -324,14 +338,15 @@ def extras(p, s, A, colour, slope, top, eye):
     def add(P, F, uv, bone, kind, thing=0, N=None):
         P = np.asarray(P, float); F = np.asarray(F); W = np.zeros((len(P), len(BONES))); W[:, B[bone]] = 1
         A['P'].append(P); A['F'].append(F); A['uv'].append(np.asarray(uv, float)); A['W'].append(W); A['kind'].append(np.full(len(P), kind)); A['thing'].append(np.full(len(P), thing)); z = np.zeros((len(P), 3)); A['M0'].append(z); A['M1'].append(z); A['N'].append(normals(P, F) if N is None else np.broadcast_to(np.asarray(N, float), P.shape))
+    def back(P, bone, M): return (np.asarray(P, float) - M[:3, 3]) @ M[:3, :3]
     y0 = top + 1; yy, xx = np.mgrid[0:STRIP - 2, 0:SIZE]
     # A mouth: teeth above, dark below. It stands behind the lips.
     spot(0, y0, 40, 38, hexa(0x2a0d0c)); spot(0, y0, 40, 13, hexa(0x8f877a)); spot(0, y0 + 12, 40, 3, hexa(0x4a1c1a)); spot(6, y0 + 28, 28, 10, hexa(0x6a2a28))
     ul, ll = lipline(p); m = (ul.mean(0) + ll.mean(0)) / 2; front = max(ul[:, 0].max(), ll[:, 0].max()); wide = np.percentile(abs(np.vstack([ul, ll])[:, 2]), 95) * .78; lib = p.h.lib
     S = np.array([[0., 0, 1], [0, 1, 0], [-1, 0, 0]]) * .1; own = lib.faces[lib.group == 'body']; near = np.unique(own); q = near[np.argsort(np.linalg.norm(p.h.v[near] - ll.mean(0), axis=1))[:14]]; drop = [sum(lib.target('faceunits/' + n)[q].mean(0) * w for n, w in FACE[k]) @ S.T for k in ('cheer', 'dismay')]
     P, uv, F, M0, M1 = [], [], [], [], []
-    for r, (dy, back, k) in enumerate(((.010, .0185, 0.), (-.0005, .0185, 0.), (-.004, .0200, 1.))):
-        for z in (-1, -.5, 0, .5, 1): P.append([front - back - .026 * z * z, m[1] + dy - (.0035 * (1 - z * z) if r == 1 else 0), m[2] + z * wide]); uv.append([3 + 34 * (z + 1) / 2, y0 + (1, 13, 37)[r]]); M0.append(drop[0] * k); M1.append(drop[1] * k)
+    for r, (dy, deep, k) in enumerate(((.010, .0185, 0.), (-.0005, .0185, 0.), (-.004, .0200, 1.))):
+        for z in (-1, -.5, 0, .5, 1): P.append([front - deep - .026 * z * z, m[1] + dy - (.0035 * (1 - z * z) if r == 1 else 0), m[2] + z * wide]); uv.append([3 + 34 * (z + 1) / 2, y0 + (1, 13, 37)[r]]); M0.append(drop[0] * k); M1.append(drop[1] * k)
     for r in range(2):
         for c in range(4): a = r * 5 + c; F += [[a, a + 1, a + 6], [a, a + 6, a + 5]]
     add(P, F, uv, 'head', EYE, N=[1, 0, 0]); A['M0'][-1], A['M1'][-1] = np.array(M0), np.array(M1)
@@ -348,8 +363,14 @@ def extras(p, s, A, colour, slope, top, eye):
             for a in ([cx - .010, cy + .009, cz + k * .026], [cx - .010, cy + .004, cz + k * .026], [cx - .105, cy + .010, cz + k * .044], [cx - .105, cy + .005, cz + k * .044]): P.append(a); uv.append([110, y0 + 10 + (len(P) % 2) * 8])
             F += [[o, o + 1, o + 3], [o, o + 3, o + 2]]
         add(P, F, uv, 'head', THING, N=[1, 0, 0])
+    if s['act'] == 'tele':                                  # the camera with its long lens and the pole beneath
+        one_ = p.tube; p.tube = lambda a, b, r_, c, n=8, r2=None: one_(a, b, r_, c, 8 if r_ > .02 else 5, r2); p.pose(arms='tele', legs='stand', nod=-.05, lean=-.05, rng=np.random.default_rng(1)); M = p.M['head']; ink = {}
+        for q in p.props('tele'):
+            c = q['tex'][0, 0, :3]; key = tuple(np.round(c, 3))
+            if key not in ink: ink[key] = 350 + 14 * len(ink); spot(ink[key], y0, 12, 38, np.clip(c, .010, 1))
+            v_ = back(q['v'], 'head', M); add(v_, q['f'], np.tile([ink[key] + 6, y0 + 19], (len(v_), 1)), 'head', THING, N=q['n'] @ M[:3, :3])
+        del p.tube
     # In the right hand or both: placed in the pose that uses them, brought back to rest.
-    def back(P, bone, M): return (np.asarray(P, float) - M[:3, 3]) @ M[:3, :3]
     def box(c, size, R): v_ = np.array([[x, y, z] for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)]) * np.array(size) / 2; return v_ @ R.T + c
     faces = [[0, 1, 3, 2], [4, 6, 7, 5], [0, 4, 5, 1], [2, 3, 7, 6], [0, 2, 6, 4], [1, 5, 7, 3]]
     def solidbox(c, size, R, M, bone, thing, uvs):
@@ -421,11 +442,24 @@ def proof(work, out, people, opts):
     Image.fromarray((S * 255).astype('u1')).save(out)
 
 
+def couple(i, shop, work):
+    """Two people on one card: the bearing of each, on the figures they already have."""
+    from scipy.spatial.transform import Rotation as Ro
+    a_, b_, *k, when = C.PAIRS[i]; out = []
+    for n, act, yaw in ((a_, k[0], k[2]), (b_, k[1], k[3])):
+        p = Person(*shop, dressed(n + 200, RAIL[n])); reach = 'rail' in act
+        p.pose(arms=act, legs='stand', yaw=0 if act in ('tele', 'phone', 'read') else yaw, twist=0 if reach else yaw * .25, nod=-.38 if act == 'read' else -.05, lean=-.34 if act == 'rail' else 0, rng=np.random.default_rng(700 + i + len(RAIL) + n))
+        R = {b: p.R[SOURCE[b]] for b in BONES}; out.append(Ro.from_matrix(np.stack([(R[b] if UP[b] is None else R[UP[b]].T @ R[b]) for b in BONES])).as_quat())
+    j = len(RAIL) + i; quiet = [0xd3cfc4, 0x2c3850, 0x8298ae, 0x6d2f36, 0x3b4438, 0xc9c5ba, 0x4a5260, 0x9aa5ad][j % 8]
+    np.savez_compressed(f'{work}/pair-{j:02d}.npz', who=[a_, b_], turns=np.array(out), quiet=quiet, acts=np.array([str(k[0][-1]) if isinstance(k[0], tuple) else k[0], str(k[1][-1]) if isinstance(k[1], tuple) else k[1]])); print('pair', j, flush=True)
+
+
 def one(a):
     data, work, kind, i = a; global SHOP
     try: SHOP
     except NameError: SHOP = (Library(data + '/mpfb/data', data + '/sys'), Closet(data))
-    try: build(data, kind, i, SHOP, work)
+    if len(SHOP[1].cache) > 60: SHOP[1].cache.clear()          # two of these run beside a browser in 15 GB
+    try: couple(i, SHOP, work) if kind == 'pair' else build(data, kind, i, SHOP, work)
     except Exception as e:
         import traceback; traceback.print_exc(); print('FAILED', kind, i, e, flush=True)
 

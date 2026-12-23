@@ -7,7 +7,9 @@ export type Lens={x:number,y:number,z:number,
  zoom:number,// how much nearer a long lens brings things: 1 at 40 degrees
  planes:Float32Array}// four sides of the picture, a b c d each, inside is positive
 export const cellSize=4,reachMost=80
-export const near={reach:24,sharp:12,most:140}
+export const near={reach:24,sharp:12,most:140,
+ // How many of them get every triangle. The rest have a third.
+ fine:60}
 // How much of a person is a figure at this distance. The rest is the card.
 export function share(distance:number,edge:number,band:number){const k=(edge-distance)/band;return k<=0?0:k>=1?1:k}
 export const bandOf=(edge:number)=>Math.min(2.4,.18*edge)
@@ -21,7 +23,7 @@ export function neighbourhood(people:{x:number,y:number,z:number}[]){
   cells.push({x,y,z,r,list:Int32Array.from(list)})
  }
  const bins=new Int32Array(97),found=new Int32Array(n),far=new Float32Array(n)
- const out={edge:0,band:1,count:0,who:new Int32Array(n),distance:new Float32Array(n)}
+ const out={edge:0,band:1,sharp:0,count:0,who:new Int32Array(n),distance:new Float32Array(n)}
  // Distances here are those of the eye behind the lens: metres times zoom.
  return (lens:Lens,most:number)=>{
   out.count=0;out.edge=0;out.band=1
@@ -40,8 +42,8 @@ export function neighbourhood(people:{x:number,y:number,z:number}[]){
    }
   }
   // The distance within which the wanted number stands. It moves as smoothly as the camera.
-  let edge=limit,sum=0;for(let b=0;b<96;b++){if(sum+bins[b]>most){edge=step*(b+(most-sum)/bins[b]);break}sum+=bins[b]}
-  edge=Math.min(edge,metres*zoom);out.edge=edge;out.band=bandOf(edge)
+  const within=(wanted:number)=>{let sum=0;for(let b=0;b<96;b++){if(sum+bins[b]>wanted)return step*(b+(wanted-sum)/bins[b]);sum+=bins[b]}return limit}
+  const edge=Math.min(within(most),metres*zoom);out.edge=edge;out.sharp=Math.min(near.sharp,within(near.fine));out.band=bandOf(edge)
   for(let k=0;k<m;k++)if(far[k]<edge){out.who[out.count]=found[k];out.distance[out.count++]=far[k]}
   return out
  }

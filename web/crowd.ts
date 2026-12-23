@@ -5,7 +5,8 @@
 import * as T from 'three'
 import {stops} from '../content/circuit'
 import type {Course} from '../content/courses'
-import {crowdLight,openness,shadowOf} from './people/crowd-light'
+import {prams} from './people/crowd-pram'
+import {crowdLight,openness,shadowOf,ringLight} from './people/crowd-light'
 import {figures,hasFigure,loadFigures} from './people/crowd-figures'
 import {feel,type Happened} from './people/crowd-mood'
 import {near} from './people/crowd-near'
@@ -60,7 +61,7 @@ const shapes={
 }
 // Waving arms and two people in one cell were pictured from further away.
 const scaleOf=(p:Guest)=>p.size*(p.sheet==='standing'&&p.who!>=16&&p.who!<21||p.sheet==='rail'&&p.who!>=pairFrom?131/112:1)
-const calm=()=>({ride:{value:new T.Vector4()},mood:{value:new T.Vector4()},gasp:{value:new T.Vector4(0,0,-1,0)},groan:{value:new T.Vector4(0,0,-1,0)},relief:{value:new T.Vector4(0,0,-1,0)},seatGlow:{value:new T.Vector3()},beamed:{value:1},nearTo:{value:new T.Vector4(0,1e9,0,1)},nearEdge:{value:new T.Vector2(0,1)}})
+const calm=()=>({ride:{value:new T.Vector4()},mood:{value:new T.Vector4()},gasp:{value:new T.Vector4(0,0,-1,0)},groan:{value:new T.Vector4(0,0,-1,0)},relief:{value:new T.Vector4(0,0,-1,0)},seatGlow:{value:new T.Vector3()},ringGlow:{value:new T.Vector3()},beamed:{value:1},nearTo:{value:new T.Vector4(0,1e9,0,1)},nearEdge:{value:new T.Vector2(0,1)}})
 export type Live=ReturnType<typeof calm>
 const common=(kind:Kind)=>`
  attribute vec4 place;  // where, and which way they face
@@ -159,7 +160,7 @@ ${crowdLight}
     diffuseColor.rgb=mix(body,vec3(dot(body,vec3(.2126,.7152,.0722))),.26*smoothstep(18.,75.,around.w));`)
    .replace('#include <normal_fragment_maps>',`
     normal=normalize((viewMatrix*vec4(normalize(across*form.x+vec3(0.,form.y,0.)+ahead*form.z),0.)).xyz);`)
-   .replace('#include <aomap_fragment>','#include <aomap_fragment>\ncrowdShade(reflectedLight.directDiffuse,reflectedLight.indirectDiffuse,reflectedLight.indirectSpecular);')
+   .replace('#include <aomap_fragment>','#include <aomap_fragment>\ncrowdShade(reflectedLight.directDiffuse,reflectedLight.indirectDiffuse,reflectedLight.indirectSpecular,normal);')
  }
  m.customProgramCacheKey=()=>'crowd-'+kind+low
  const mesh=new T.Mesh(g,m);mesh.name=seated?'Seated public':kind==='rail'?'Public at the rail':'Standing public';mesh.userData.patrons=n;mesh.frustumCulled=true
@@ -239,7 +240,7 @@ export function crowd(sc:T.Scene,people:Person[],course:Course|undefined,low:boo
  // Light bounced off the floodlit ring reaches faces the masts miss.
  if(course?.night)for(const p of list)p.shade*=stops[course.circuit?.site??0].scene==='crescent'?1.25:.92
  for(const p of list)p.near=!low&&hasFigure(p)
- live.seatGlow.value.set(tint.r,tint.g,tint.b);live.beamed.value=fixed?0:1
+ live.seatGlow.value.set(tint.r,tint.g,tint.b);live.ringGlow.value.copy(ringLight(!!stops[course?.circuit?.site??0].sand,!!sun,!!course?.night));live.beamed.value=fixed?0:1
  for(const kind of ['seated','standing','rail'] as const){
   const some=list.filter(p=>p.sheet===kind);if(!some.length)continue
   const mesh=cards(kind,some,live,low);mesh.userData.above=above;sc.add(mesh)
@@ -247,6 +248,7 @@ export function crowd(sc:T.Scene,people:Person[],course:Course|undefined,low:boo
   if(kind!=='seated'&&!fixed&&sun&&sun.y>.04&&strength>0)sc.add(shadows(some.filter(p=>p.shade>.7),sun,strength,kind))
  }
  const upright=list.filter(p=>p.sheet!=='seated');if(upright.length&&!low)sc.add(footing(upright))
+ if(!low){const parked=prams(list);if(parked)sc.add(parked)}
  const soul=feel(course),close=figures(sc,list,live,low?0:near.most)
  // Ride events come in through hear(). `guests` are those who really came.
  return Object.assign((s:Float32Array,touchdown=Infinity)=>{
