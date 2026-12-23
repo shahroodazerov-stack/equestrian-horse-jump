@@ -25,6 +25,10 @@ import {settle} from './career/story'
 import {talker} from './career/talk'
 import {passedText,reasons,weekPage} from './career/week'
 import {prizePage,ribbon,type Prize} from './career/pages/prize'
+import {back as harmed} from './career/harm'
+import {setback} from './career/setback'
+import {wayOn,wentWrong} from './career/pages/setback'
+import {lineOf,lines} from '../content/season-ledger'
 import * as L from './career/level'
 import {advised,dial,turned as dialled} from './career/pages/strength'
 import {yearStory} from './career/pages/year'
@@ -77,13 +81,18 @@ export function careerPages(h:Host){
  // Your numbers, with what the rounds of the last show changed about them.
  const mine=()=>{const all=memory().facts.filter(f=>f.k==='round'),last=all.at(-1);return now().rating(last?all.filter(f=>f.at===last.at).length:0)}
  const shift=()=>{const q=mine().moved;return q?`<p class="shift"><b>${ratingName[q.key][tongue()]}</b><span>${q.from}</span><i>${q.to>q.from?tr`up to`:tr`down to`}</i><span>${q.to}</span></p><p>${whyMoved(q.why)}</p>`:''}
+ // What is wrong and what can be done. An old flaw of a horse is not told every
+ // week: it stands on the page of that horse, where `asked` looks at it alone.
+ let asked=0
+ const wrong=(id=0)=>{asked=id;const c=life(),y=state(),at=K.now(c),hide=(q:K.Horse)=>!id&&q.flaw?.out&&q.flaw.at!==undefined&&at-q.flaw.at>2?{...q,flaw:undefined}:id&&id!==q.id?{...q,flaw:undefined,hurt:undefined,shaken:undefined}:q
+  return setback({...c,state:{...y,...(id?{hurt:undefined}:{}),horses:y.horses.map(hide)}} as K.Career,plan())}
  const talk=talker({life,memory,store:h.store,redraw:()=>again2(redraw)})
  const fl=(team:string)=>drawn(team)?`<img class="fl" alt="${team}" src="${h.colours(team)}">`:`<span class="fl code">${team}</span>`
  const row=(cells:(string|number)[],me=false,act='')=>`<tr${me?' class="me"':act?' class="to"':''}${act?` data-act="${act}" tabindex="0" role="button"`:''}>${cells.map(c=>'<td>'+c+'</td>').join('')}</tr>`
  // A head that begins with > sets its column flush right, as figures are.
  const table=(heads:string[],rows:string[],name:string,kind='')=>`<div class="scroll ${kind}" tabindex="0" role="region" aria-label="${name}"><table class="${heads.map((t,i)=>t[0]==='>'?'r'+(i+1):'').filter(Boolean).join(' ')}"><thead><tr>${heads.map(t=>'<th>'+t.replace(/^>/,'')+'</th>').join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`
  const bar=(n:number,low=0)=>`<span class="gauge${n<low?' low':''}" style="--v:${Math.round(n)}%"></span>`
- const spent=(a:Record<string,number>)=>{const names:Record<string,string>={prize:tr`Prize money`,lessons:tr`Lessons`,sponsors:tr`Supporters`,federation:tr`Federation`,fees:tr`Entry fees`,travel:tr`Travel`,keep:tr`Upkeep`,horses:tr`Horses`,works:tr`Buildings`,tack:tr`Equipment`};return `<div class="figs sums">${Object.keys(names).filter(k=>a[k]).map(k=>fig(names[k],(a[k]>0?'+':'')+money(a[k]))).join('')}</div>`}
+ const spent=(a:Record<string,number>)=>`<div class="figs sums">${[...lines,'tack' as const].filter(k=>a[k]).map(k=>fig(lineOf(k),(a[k]>0?'+':'')+money(a[k]))).join('')}</div>`
  const fig=(k:string,v:string,note='')=>`<div class="fig"><span>${k}</span><b>${v}</b>${note?`<small>${note}</small>`:''}</div>`
  const primary=(a:string,text:string)=>btn(a,text,'primary')
  // Every page of the career carries the same bar: money, ranking, sections.
@@ -97,7 +106,7 @@ export function careerPages(h:Host){
  }
  const season=(c:K.Career)=>tr`Season ${c.season}`
  const head=(look:number)=>`<span class="pic">${h.head(look)}</span>`
- const horseLine=(q:K.Horse)=>`<span class="hl">${head(q.look)}<span><b>${q.name}</b><small>${tr`Ready for ${m(q.grade)}`}</small></span></span>`
+ const horseLine=(q:K.Horse)=>`<span class="hl">${head(q.look)}<span><b>${q.name}</b><small>${q.hurt?tr`Out until week ${harmed(q.hurt.until)}`:tr`Ready for ${m(q.grade)}`}</small></span></span>`
 
  // --- Founding -------------------------------------------------------------
  function founding(from='home'){
@@ -136,7 +145,7 @@ export function careerPages(h:Host){
   if(y.visit){picked=y.visit.show;show();return}
   back='home';h.page('career','home')
   if(y.review){review();return}
-  memory();const p=plan(),voice=talk.at(['morning','plan','letter','market']),page=weekPage(c,memory(),p,{talk:voice||talk.quiet(K.advice(c)),aims:talk.aims(),stable:stable(),letters:letters(),photo,flag:fl})
+  memory();const p=plan(),voice=talk.at(['morning','plan','letter','market']),page=weekPage(c,memory(),p,{talk:(voice||talk.quiet(K.advice(c)))+wayOn(c,wrong(),sure),aims:talk.aims(),stable:stable(),letters:letters(),photo,flag:fl})
   frame(tr`Week ${y.week}`,`${dates(y.week)} · ${season(c)}`,page.body,page.actions,page.ground)
  }
  // Every show of the week, the next ones, last week's winners and the goals.
@@ -296,7 +305,7 @@ export function careerPages(h:Host){
   }
   const q=verdict;if(!q)return {facts:'',body:'',voice:'',wide:false,actions:primary('c-show',tr`Back to the show`)}
   const y=state(),v=y.visit!,done=v.done.at(v.next-1),stat=(k:string,b:string)=>`<div class="stat"><span class="tiny">${k}</span><strong>${b}</strong></div>`
-  redraw=()=>{};const scene=done&&!q.again?talk.at('after',{h:done.horse,day:q.cls.day,cls:{cls:q.cls.kind,tall:q.cls.tall,stage:0}}):'',voice=scene||rail(q)
+  redraw=()=>{};const scene=done&&!q.again?talk.at('after',{h:done.horse,day:q.cls.day,cls:{cls:q.cls.kind,tall:q.cls.tall,stage:0}}):'',voice=(scene||rail(q))+(y.hurt||v.fell!==undefined&&v.fell===q.cls.day?wentWrong(wrong()):'')
   const last=v.done.filter(Boolean).length&&!q.again?done:undefined,side=sides(q.cls,q.rows,q.stage,false)
   // Riders and teams beside each other need the whole width.
   return {wide:!!side,facts:(q.again?stat(tr`Standing`,q.place?ordinal(q.place):''):q.place?stat(tr`Place`,ordinal(q.place)):'')+(q.team?stat(tr`Team`,ordinal(q.team)):'')+(q.prize?stat(tr`Prize money`,money(q.prize)):'')+(q.points?stat(tr`Ranking points`,String(q.points)):''),
@@ -354,10 +363,10 @@ export function careerPages(h:Host){
  function ownPage(){
   const y=state(),q=y.horses.find(h=>h.id===own);if(!q){horses();return}
   tab=2;back='career';h.page('career','c-sub0');redraw=ownPage
-  const m2=memory(),known=m2.horses[q.id],last=[...y.log].reverse().filter(r=>r.o===q.name).slice(0,6),wins=y.log.filter(r=>r.o===q.name&&r.n===1&&(r.k==='grandprix'||r.k==='final')).length
+  const wrongHere=wrong(q.id),m2=memory(),known=m2.horses[q.id],last=[...y.log].reverse().filter(r=>r.o===q.name).slice(0,6),wins=y.log.filter(r=>r.o===q.name&&r.n===1&&(r.k==='grandprix'||r.k==='final')).length
   const facts=[tr`${q.age} years, ${K.sexes[q.sex]}`,known?.owner?tr`Belongs to ${people[known.owner].name}`:'',q.rides?tr`${many(q.rides,'round')}, ${q.clear} clear, ${many(q.wins,'win')}`:tr`Not started yet`].filter(Boolean).join('. ')
   frame(q.name,facts,`<div class="duo ownhorse"><section><div class="stand">${head(q.look)}<div class="figs">${fig(tr`Ready for`,m(q.grade))}${fig(tr`Outlook`,K.outlook(q))}${q.won?fig(tr`Prize money`,money(q.won)):''}${wins?fig(tr`Grands Prix won`,String(wins)):''}<div class="fig"><span>${tr`Freshness`}</span><b>${pct(q.fresh)}</b>${bar(q.fresh,60)}</div><div class="fig"><span>${tr`Fitness`}</span><b>${pct(q.fit)}</b>${bar(q.fit)}</div></div></div>
-  ${rated(horseOf(K.recordFor(y,q)),horseKeys)}
+  ${wrongHere?wayOn(life(),wrongHere,sure,false):''}${rated(horseOf(K.recordFor(y,q)),horseKeys)}
   ${last.length?`<span class="tag">${tr`Last results`}</span><table class="ledger lasts">${last.map(r=>row([fl(flagOf(r.p))+places[r.p].city,kinds[r.k],m(r.h),r.n?`<b>${ordinal(r.n)}</b>`:tr`Out`])).join('')}</table>`:''}</section>${book(m2,q.id,y.seed,leaf)}</div>`,btn('yard',tr`To the yard`,'primary'),'12','full')
  }
 
@@ -522,6 +531,15 @@ export function careerPages(h:Host){
    else if(is('build')){if(wasSure===x){now().build(x.slice(5));go(()=>again2(horses))}else{sure=x;again2(horses)}}
    else if(is('who')){rider=n;sure='kept';again2(rankings);const b=ui.querySelector('.body');if(b&&b.scrollHeight>b.clientHeight+1)b.scrollTop=0}
    else if(x==='older'||x==='newer'){page+=x==='older'?1:-1;record()}
+   else if(is('step')){
+    const q=wrong(asked)?.steps[n];if(!q){go(redraw);return true}
+    if(q.way){now().take(q.way);go(redraw)}
+    else if(q.k==='market'){sub[2]=1;horses()}
+    else if((q.k==='treat'||q.k==='sell')&&wasSure!==x){sure=x;again2(redraw)}
+    else if(q.k==='treat'){const t=now().treat(q.h!).say;go(redraw);if(t)h.toast(t)}
+    else if(q.k==='sell'){now().sell(q.h!);go(redraw)}
+   }
+   else if(is('way')){const w=K.ways(c)[n];if(!w)go(redraw);else if(wasSure!==x&&w.k!=='dealer'){sure=x;again2(redraw)}else{now().take(w);go(redraw)}}
    else if(is('level')){L.setLevel(c,n);go(redraw)}
    else if(x==='later'){L.later(c);go(redraw)}
    else if(x==='new')founding('career')
