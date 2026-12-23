@@ -42,7 +42,9 @@
 .stall{display:flex;align-items:center;justify-content:space-between;gap:.6rem 1.2rem;width:100%;padding:.32rem .7rem .42rem .3rem;border-bottom:1px solid var(--line)}
 .stall .hl{flex:1}
 .saved .hl small{white-space:normal}.stall.saved .hl{flex-basis:14em}
-.stall select,.deal select{padding:.4em .5em;max-width:12.4em}
+/* Wide enough for "Flatwork and gallops". */
+.career.career :is(.stall,.deal) select{padding:.4em .5em;width:12.6em;flex:none}
+.career.career .deal select{width:11.4em}
 .pick:hover:not(:disabled){background:#ffffff1c}
 .pick:disabled{opacity:.42;cursor:default}
 .fresh{display:grid;grid-template-columns:auto auto;gap:0 .6em;width:7.7em;align-items:baseline}
@@ -331,7 +333,6 @@ tr.me .move{color:inherit}
 .rated .overall b{color:var(--white)}
 .career.full .gauge{background:linear-gradient(90deg,var(--white) var(--v),var(--line) var(--v))}
 .career.full .gauge.low{background:linear-gradient(90deg,#b8402f var(--v),var(--line) var(--v))}
-.deal select{max-width:15em}
 .career.full .talk h4{color:var(--gold)}
 /* The year, told. */
 .yearstory{display:grid;grid-template-columns:clamp(11rem,20vw,21rem) minmax(0,1fr);gap:0 clamp(1.4rem,2.6vw,3rem);align-items:start;margin-bottom:1.6rem}
