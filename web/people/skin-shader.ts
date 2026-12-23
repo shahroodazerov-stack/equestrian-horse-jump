@@ -36,20 +36,23 @@ const pars=`
  float lobe(float a,float nh,float nv,float nl){float a2=a*a,d=nh*nh*(a2-1.)+1.;return .31831*a2/(d*d)*.5/max(mix(2.*nl*nv,nl+nv,a),1e-4);}
  void flesh(vec3 L,vec3 full,vec3 lit,vec3 V,vec3 N,float rough,inout ReflectedLight sum){
   float shadow=clamp(max(lit.r,max(lit.g,lit.b))/max(max(full.r,max(full.g,full.b)),1e-5),0.,1.);
+  // Where the light only grazes, the edge of the light tells the story and the
+  // coarse shadow picture would only make spots.
+  shadow=mix(1.,shadow,smoothstep(.0,.58,dot(Ng_,L)));
   vec3 soft=clamp(vec3(pow(shadow,.74),pow(shadow,.96),shadow),0.,1.);
   vec3 c=vec3(dot(normalize(mix(N,Ng_,.86)),L),dot(normalize(mix(N,Ng_,.52)),L),dot(normalize(mix(N,Ng_,.30)),L));
   vec3 w=clamp(vec3(3.7,1.35,.80)*curve_,vec3(.05,.02,.012),vec3(.62,.34,.22))*(1.-.45*deep);
   // Skin that a strap or a helmet covers sees little of the lamp's halo either.
   vec3 wrap=mix(vec3(max(dot(N,L),0.)),terminator(c,w),smoothstep(.10,.55,open2_));
-  sum.directDiffuse+=full*soft*wrap*albedo_*.31831;
+  sum.directDiffuse+=full*soft*wrap*albedo_*.31831*mix(.2,1.,smoothstep(.06,.42,open2_));
   // Light that has crossed an ear or the wing of the nose.
   float back=max(0.,-dot(Ng_,L));float out_=smoothstep(-.45,.15,dot(normalize(vec3(L.x,L.y,L.z)),normalize(bent_)));
-  sum.directDiffuse+=full*thin_*thin_*(back*.8+.06)*mix(1.,out_,.5)*vec3(.34,.055,.022)*(1.-.75*deep);
+  sum.directDiffuse+=full*thin_*thin_*(back*.85+.03)*out_*open2_*vec3(.34,.055,.022)*(1.-.75*deep);
   float nl=max(dot(N,L),0.),nv=max(dot(N,V),1e-3);vec3 H=normalize(L+V);float nh=max(dot(N,H),0.),lh=max(dot(L,H),0.);
   float f=.028+.972*pow(1.-lh,5.),a=rough*rough;
   // A film of oil over a rougher skin.
   float wet=max(red_*.55,shut_);
-  float s=mix(lobe(clamp(a*1.45,.05,1.),nh,nv,nl),lobe(clamp(a*.42,.012,1.),nh,nv,nl),.20+.22*oil_+.28*wet);
+  float s=mix(lobe(clamp(a*1.4,.05,1.),nh,nv,nl),lobe(clamp(a*.50,.012,1.),nh,nv,nl),.14+.20*oil_+.34*wet);
   sum.directSpecular+=lit*nl*f*s*(1.-.55*under_);
   // Down on the cheek catches light along the outline.
   float rim=pow(1.-nv,3.5)*(.35+.65*max(0.,dot(N,L)))*smoothstep(-.35,.35,dot(N,L));
@@ -66,6 +69,8 @@ export function skinMaterial({maps,tone,shirt}:SkinLook){
     {vec3 keep=objectNormal;objectNormal=_bent;
      #include <skinnormal_vertex>
      bent_=normalMatrix*objectNormal;objectNormal=keep;}`)
+   // The shadow picture is coarse for a face, so its hollows would shade themselves.
+   .replace('#include <shadowmap_vertex>','#ifdef USE_SHADOWMAP\n worldPosition.xyz+=inverseTransformDirection(transformedNormal,viewMatrix)*.011;\n#endif\n#include <shadowmap_vertex>')
    .replace('#include <begin_vertex>','#include <begin_vertex>\n body=_rest*2.;at_=uv;under_=color.r;meat_=1.-color.a;round_=color.g*.33;')
   shader.fragmentShader='varying vec3 body;\n'+shader.fragmentShader
    .replace('#include <lights_physical_pars_fragment>','#include <lights_physical_pars_fragment>\n'+pars)
@@ -78,7 +83,8 @@ export function skinMaterial({maps,tone,shirt}:SkinLook){
     // blood less and its lips keep more brown.
     vec3 brown_=vec3(.30,.56,.88)*(.62+.38*deep),blood_=vec3(.055,.34,.27)*(1.-.45*deep);
     vec3 lips=mix(vec3(.34,.82,.64),vec3(.06,.24,.16),deep);
-    albedo_=tone_*exp(-brown_*brown-blood_*blood-lips*red_*(1.+.35*brown));
+    // Past a certain depth it is no longer pigment but the roots of hairs, and those are plain dark.
+    albedo_=tone_*exp(-brown_*min(brown,1.4)-1.5*max(brown-1.2,0.)-blood_*blood-lips*red_*(1.+.35*brown));
     albedo_=clamp(albedo_,0.,.92);
     diffuseColor.rgb=albedo_;`)
    .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(.62,.40,oil_);roughnessFactor=mix(roughnessFactor,.36,red_*.8);if(shut_>0.)roughnessFactor=.30;')
@@ -97,12 +103,12 @@ export function skinMaterial({maps,tone,shirt}:SkinLook){
      curve_=clamp(round_,.006,.33);
     }`)
    .replace('#include <lights_fragment_begin>',lamps('flesh(directLight.direction,directionalLight.color,directLight.color,geometryViewDir,normal,material.roughness,reflectedLight);')
-    .replace('irradiance += getLightProbeIrradiance( lightProbe, geometryNormal );','irradiance+=mix(soft_(Ng_),soft_(Nb_),clamp(1.25-open2_,0.,.9));'))
+    .replace('irradiance += getLightProbeIrradiance( lightProbe, geometryNormal );','irradiance+=mix(soft_(Ng_),soft_(Nb_),clamp(1.45-open2_,0.,1.));'))
    .replace('#include <aomap_fragment>',`
     // Light that is thrown about in a hollow of skin comes out redder.
-    {float a=clamp(open2_,.02,1.);vec3 k=clamp(albedo_*1.1,0.,1.);vec3 many=a/(1.-k*(1.-a)*.85);
+    {float a=clamp(open2_,.02,1.);vec3 k=clamp(albedo_*.8,0.,1.);vec3 many=a/(1.-k*(1.-a)*.85);
      // Light from all round has crossed more skin than light from one lamp.
-     reflectedLight.indirectDiffuse*=many*mix(vec3(1.13,.975,.91),vec3(1.04,1.,.97),deep);
+     reflectedLight.indirectDiffuse*=many*mix(vec3(1.06,.985,.955),vec3(1.03,1.,.98),deep);
      float nv=clamp(dot(normal,geometryViewDir),0.,1.);vec3 r_=reflect(-geometryViewDir,normal);
      float seen=smoothstep(-.35,.55,dot(r_,Nb_))*mix(a*a,1.,.25*a);
      reflectedLight.indirectSpecular*=seen*.9;

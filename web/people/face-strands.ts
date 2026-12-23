@@ -12,7 +12,7 @@ export function strandMaterial(hair:T.Color,tip:T.Color,low:boolean){
     {along_=normalize(transformedNormal);vec3 s=normalize(cross(along_,mvPosition.xyz));
      // Half a pixel at this distance, for a picture of about a thousand lines.
      float px=-mvPosition.z/(projectionMatrix[1][1]*900.),w=color.g*.0004*mix(1.,.16,pow(uv.y,1.6))*mix(.75,1.,smoothstep(0.,.12,uv.y));
-     cover_=pow(clamp(w/px,0.,1.),.72);mvPosition.xyz+=s*(uv.x*2.-1.)*max(w,px);mvPosition.z+=.0002;
+     cover_=pow(clamp(w/px,0.,1.),color.r<.25?.55:.70);mvPosition.xyz+=s*(uv.x*2.-1.)*max(w,px);mvPosition.z+=.0002;
      gl_Position=projectionMatrix*mvPosition;t_=uv.y;kind_=color.r;tone_=color.a;open_=color.b;}`)
   shader.fragmentShader='varying float cover_,t_,kind_,tone_,open_;varying vec3 along_;\n'+shader.fragmentShader
    .replace('#include <lights_physical_pars_fragment>',`#include <lights_physical_pars_fragment>
@@ -25,7 +25,7 @@ export function strandMaterial(hair:T.Color,tip:T.Color,low:boolean){
    .replace('#include <map_fragment>',`
     float g_=grain(gl_FragCoord.xy);
     ${low?'if(cover_*1.05<g_)discard;':'diffuseColor.a=clamp(cover_+(fract(g_+tone_*7.3+kind_*.37)-.5)*.8*(1.-abs(2.*cover_-1.)),0.,1.);if(diffuseColor.a<.03)discard;'}
-    dye_=mix(mix(hair0,tip0,t_*.55+.35*(tone_-.5))*(.7+.6*tone_),mix(vec3(.007,.005,.004),hair0*.30,.35)*(.7+.6*t_),step(.75,kind_));diffuseColor.rgb=dye_;`)
+    dye_=mix(mix(hair0,tip0,t_*.55+.35*(tone_-.5))*(.9+.7*tone_),mix(vec3(.007,.005,.004),hair0*.30,.35)*(.7+.6*t_),step(.75,kind_));diffuseColor.rgb=dye_;`)
    .replace('#include <normal_fragment_maps>','normal=normalize(vViewPosition);')
    .replace('#include <lights_fragment_begin>',lamps('strand(directLight.direction,directLight.color,geometryViewDir,reflectedLight);').replace('irradiance += getLightProbeIrradiance( lightProbe, geometryNormal );','irradiance+=vec3(0.);'))
    .replace('#include <lights_fragment_maps>','')

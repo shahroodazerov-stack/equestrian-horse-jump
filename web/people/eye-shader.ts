@@ -12,7 +12,7 @@ export const eyeState=():EyeState=>({turn:{value:new T.Matrix3()},shut:{value:0}
 export type Iris={outer:readonly [number,number,number],inner:readonly [number,number,number],ring:number}
 export const irises:Iris[]=[
  {outer:[.046,.023,.010],inner:[.135,.066,.024],ring:.62},                  // hazel brown
- {outer:[.026,.012,.006],inner:[.060,.026,.011],ring:.5},                 // dark brown
+ {outer:[.018,.0085,.0045],inner:[.052,.022,.0085],ring:.5},                 // dark brown
  {outer:[.060,.092,.098],inner:[.135,.135,.088],ring:.70}]                  // grey green
 
 const shape=`
@@ -24,13 +24,13 @@ export function eyeMaterial(o:{iris:Iris,lids:[Lids,Lids],globe:number,brim:read
  const R=.0086/o.globe,x0=Math.cos(.375)-Math.sqrt(R*R-Math.sin(.375)**2)
  m.onBeforeCompile=shader=>{
   Object.assign(shader.uniforms,{outer:{value:new T.Vector3(...o.iris.outer)},inner:{value:new T.Vector3(...o.iris.inner)},ring:{value:o.iris.ring},lids:{value:[...o.lids[0],...o.lids[1]]},turn:o.state.turn,shut:o.state.shut,
-   dome:{value:R},far_:{value:x0},brim:{value:new T.Vector3(...o.brim)},flesh_:{value:new T.Vector3(...o.skin)}})
-  shader.vertexShader='attribute vec3 _rest,_bent;attribute vec4 color;varying vec3 ball,ve,bent_;varying float side_,open_;varying mat3 frame_;\n'+shader.vertexShader
+   dome:{value:R},far_:{value:x0},brim:{value:new T.Vector3(...o.brim)},flesh_:{value:new T.Vector3(...o.skin)},ball_:{value:o.globe}})
+  shader.vertexShader='attribute vec3 _rest,_bent;attribute vec4 color;varying vec3 ball,ve,bent_;varying float side_,open_;varying mat3 frame_;uniform float shut,ball_;'+shape+'\n'+shader.vertexShader
    .replace('#include <defaultnormal_vertex>',`#include <defaultnormal_vertex>
     {vec3 keep=objectNormal;objectNormal=_bent;
      #include <skinnormal_vertex>
      bent_=normalMatrix*objectNormal;objectNormal=keep;}`)
-   .replace('#include <begin_vertex>','#include <begin_vertex>\n ball=_rest*2.;side_=color.r>.5?1.:-1.;open_=color.b;')
+   .replace('#include <begin_vertex>','#include <begin_vertex>\n ball=_rest*2.;side_=color.r>.5?1.:-1.;open_=color.b;\n // A closing lid presses the clear front back into its socket.\n transformed-=normalize(normal)*(max(0.,ballR(acos(clamp(normalize(_rest).x,-1.,1.)))-1.)*ball_+.0003)*smoothstep(.12,.5,shut);')
    .replace('#include <project_vertex>',`#include <project_vertex>
     #ifdef USE_SKINNING
      frame_=mat3(modelViewMatrix)*mat3(skinMatrix);
@@ -69,7 +69,7 @@ export function eyeMaterial(o:{iris:Iris,lids:[Lids,Lids],globe:number,brim:read
      // The brightest patch of sky under the peak, on the side of the sun: the light in the eye.
      #if NUM_DIR_LIGHTS>0
       vec3 s_=turn*(transpose(frame_)*directionalLights[0].direction);vec3 g_=normalize(vec3(1.,tan(top-.13),.42*sign(s_.z)));float spot=acos(clamp(dot(h,g_),-1.,1.));
-      sky+=smoothstep(.115,.075,spot)*soft_((viewMatrix*vec4(0.,1.,0.,0.)).xyz)*7.;
+      sky+=smoothstep(.115,.075,spot)*soft_((viewMatrix*vec4(0.,1.,0.,0.)).xyz)*9.;
      #endif
      return mix(sky,flesh_*ground*1.2,smoothstep(-.75,-1.15,el+.35*max(0.,-az)));
     }`)
@@ -95,15 +95,15 @@ export function eyeMaterial(o:{iris:Iris,lids:[Lids,Lids],globe:number,brim:read
     float pupil=.285+.012*(nn(vec3(dir_*4.,9.))-.5);iris=mix(vec3(.0025),iris,smoothstep(pupil-.02-px,pupil+.03+px,rho));
     // The white is warm, bluish where it is thin beside the iris, pink towards the corners.
     float out_=smoothstep(.50,1.05,abs(t_)),thin=exp(-pow((th-LIM-.03)/.10,2.));
-    vec3 white=mix(vec3(.50,.455,.41),vec3(.43,.44,.455),.6*thin);white=mix(white,vec3(.56,.36,.30),.62*out_);
-    float vein=smoothstep(.030,.0,abs(nn(b_*vec3(9.,31.,13.)+2.5*nn(b_*9.))-.5))*smoothstep(.55,1.05,th)*exp(-length(fwidth(b_))*38.);
-    white=mix(white,vec3(.50,.13,.09),.42*vein);white*=(.94+.10*nn(b_*17.))*mix(vec3(1.),vec3(.80,.72,.62),clamp((.45-flesh_.r)*2.6,0.,1.));
+    vec3 white=mix(vec3(.50,.45,.40),vec3(.37,.375,.385),.6*thin);white=mix(white,vec3(.56,.36,.30),.62*out_);
+    float vein=smoothstep(.030,.0,abs(nn(b_*vec3(9.,31.,13.)+2.5*nn(b_*9.))-.5))*smoothstep(.48,.95,th)*exp(-length(fwidth(b_))*30.);
+    white=mix(white,vec3(.46,.10,.07),.55*vein);white*=(.94+.10*nn(b_*17.))*mix(vec3(1.),vec3(.62,.53,.43),clamp((.50-flesh_.r)*3.,0.,1.));
     // The small pink mound in the inner corner.
     float mound=smoothstep(-.80,-.93,t_+.05*(nn(b_*40.)-.5));white=mix(white,vec3(.52,.20,.155),mound);
     iris_=smoothstep(1.06,.94,th/LIM+.05*(nn(b_*23.)-.5));tone_=mix(white,iris,iris_);
     bowl_=normalize(frame_*normalize(vec3(1.,-i_*.42)));
     // Shade of the upper lid and its lashes, and a little from the lower one.
-    lid_=mix(.20,1.,smoothstep(-.03,.26,du))*mix(.62,1.,smoothstep(-.02,.09,dd))*mix(1.,.62,smoothstep(.72,1.,abs(t_)));
+    lid_=mix(.12,1.,smoothstep(-.03,.32,du))*mix(.55,1.,smoothstep(-.02,.11,dd))*mix(1.,.62,smoothstep(.72,1.,abs(t_)));
     wet_=smoothstep(.0,.045,du)*mix(.4,1.,smoothstep(.0,.02,dd));
     tear_=smoothstep(.034,.016,dd)*smoothstep(-.012,.006,dd)*w_;
     diffuseColor.rgb=tone_;`)
@@ -117,7 +117,7 @@ export function eyeMaterial(o:{iris:Iris,lids:[Lids,Lids],globe:number,brim:read
      // What enters by the clear front gathers in the iris.
      reflectedLight.indirectDiffuse+=all_*.31831*tone_*lid_*mix(vec3(.98,.95,.93),vec3(1.5),iris_);
      vec3 r=reflect(-geometryViewDir,clear_);float f=.026+.974*pow(1.-max(0.,dot(clear_,geometryViewDir)),5.);
-     reflectedLight.indirectSpecular+=mirror(r,geometryViewDir,.03)*f*wet_*2.4;
+     reflectedLight.indirectSpecular+=mirror(r,geometryViewDir,.03)*f*wet_*1.7;
      // The tears along the lower lid stand up and catch the light from in front.
      vec3 n=normalize(clear_+.75*normalize(frame_*(transpose(turn)*vec3(0.,1.,0.))));
      reflectedLight.indirectSpecular+=mirror(reflect(-geometryViewDir,n),geometryViewDir,.10)*tear_*.34;}`)

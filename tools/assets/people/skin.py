@@ -151,7 +151,8 @@ def maps(part, parts, name, fit, data, out, brow=None):
     # The red of the lips as five photographs agree on it. It follows the ridge of the figure's mouth.
     raws = [np.asarray(Image.open(os.path.normpath(f'{data}/sys/skins/{n}.png')).convert('RGB')).astype(float) for n in RED]; im = np.mean(raws, 0); H_, W_ = im.shape[:2]
     rosy = [map_coordinates(im[..., k], [(1 - UV[..., 1]) * H_ - .5, UV[..., 0] * W_ - .5], order=1, mode='nearest') for k in (0, 1)]; rosy = blur(np.log(np.maximum(rosy[0], 1) / np.maximum(rosy[1], 1)), 1.6)
-    lip = smooth(rosy, .235, .43) * smooth(lip, .45, .8); part['lip'] = map_coordinates(lip, [at[:, 1] - .5, at[:, 0] - .5], order=1) * (part['lip'] > .4)
+    from scipy.ndimage import grey_closing
+    lip = grey_closing(smooth(rosy, .235, .43) * smooth(lip, .45, .8), (21, 21)); part['lip'] = map_coordinates(lip, [at[:, 1] - .5, at[:, 0] - .5], order=1) * (part['lip'] > .4)
     mid = abs(r[:, 2]) < 14; tip = r[np.argmax(np.where(mid & (r[:, 1] > -60), r[:, 0], -99))]; lips = r[(part['lip'] > .5) & head]; mouth = np.array([lips[:, 0].max(), lips[:, 1].mean(), lips[:, 2].mean()]); half = np.ptp(lips[:, 2]) / 2
     ear = r[np.argmax(np.where(r[:, 1] > -60, r[:, 2], 0))]; low = r[mid & (r[:, 0] > mouth[0] - 25)][:, 1].min(); print('nose', tip.round(), 'mouth', mouth.round(), half.round(), 'chin', round(low), 'ear', ear.round())
     side = abs(P[..., 2]); p2 = np.stack([side, P[..., 1]], -1); front = smooth(P[..., 0], mouth[0] - 75, mouth[0] - 45)
@@ -171,9 +172,9 @@ def maps(part, parts, name, fit, data, out, brow=None):
     n1, n2, n3 = value(P / 9., 1), value(P / 3.1, 2), value(P / 1.15, 3)
     nose = blob(p2, [0, tip[1] + 1], [13, 10]); wing = blob(p2, [16, tip[1] - 3], [6, 8]); cheek = blob(p2, [37, tip[1] + 2], [20, 17]); chin = blob(p2, [0, low + 12], [15, 10]); ears = smooth(side, ear[2] - 12, ear[2] - 4) * smooth(P[..., 1], -48, -40)
     under = blob(p2, [30, -15], [15, 6]); lidup = blob(p2, [31, 8], [17, 6]) ; brow_ = blob(p2, [0, 48], [60, 26]); jaw = smooth(P[..., 1], low + 26, low + 2) * front; around = np.clip(blob(p2, [0, mouth[1]], [32, 15]) - lip, 0, 1)
-    blood = .55 * red0 + .55 * veins + life['blood'] * (.55 * nose + .45 * wing + .42 * cheek * (1 + .35 * n1) + .22 * chin + .75 * ears + .20 * lidup + .18 * under) - .22 * brow_ - .16 * jaw - .10 * around + .10 * n1 + .13 * n2 + .11 * n3
-    edge = np.exp(-(L / 1.5) ** 2); blood += .8 * edge; upper = np.exp(-(L / .9) ** 2) * (P[..., 1] > 0)
-    brown = .75 * fine * life['patch'] + .06 * n1 + .05 * n2 + .05 * n3 + .22 * under + .16 * lidup + .14 * around - .10 * cheek + .10 * brow_ * .5
+    blood = .55 * red0 + .55 * veins + life['blood'] * (.55 * nose + .45 * wing + .42 * cheek * (1 + .35 * n1) + .22 * chin + .75 * ears + .12 * lidup + .20 * under) - .22 * brow_ - .16 * jaw - .10 * around + .10 * n1 + .13 * n2 + .11 * n3
+    edge = np.exp(-(L / 1.5) ** 2); blood += .15 * edge; upper = np.exp(-(L / .9) ** 2) * (P[..., 1] > 0)
+    brown = .75 * fine * life['patch'] + .06 * n1 + .05 * n2 + .05 * n3 + .10 * under + .04 * lidup + .14 * around - .10 * cheek + .10 * brow_ * .5
     # Freckles: many small ones where the sun falls, a few moles.
     tri = np.linalg.norm(np.cross(r[f[:, 1]] - r[f[:, 0]], r[f[:, 2]] - r[f[:, 0]]), axis=1) * (at[f].max(1) - at[f].min(1) > 0).all(1)
     def strew(n, chance):
@@ -182,15 +183,18 @@ def maps(part, parts, name, fit, data, out, brow=None):
     spots = np.zeros(on.shape); q, a = strew(int(9000 * life['freckle']), sun); n = len(q)
     if n: pits(spots, a, np.clip(rng.lognormal(np.log(.62), .38, n), .3, 1.9), rng.uniform(.15, .8, n), mx, my)
     q, a = strew(150, lambda q: np.where(q[:, 1] < 40, .11, 0)); pits(spots, a, np.clip(rng.lognormal(np.log(.8), .3, len(q)), .5, 1.6), rng.uniform(.8, 1.9, len(q)), mx, my)
-    brown += np.clip(-spots, 0, 2.2) * (1 - lip) * .9
+    brown += np.clip(-spots, 0, 2.2) * (1 - lip) * (.9 + .8 * (life['freckle'] > .9))
     # The hairs of a shaved beard lie under the skin and darken it.
     beard = life['beard'] * np.clip(smooth(P[..., 1], mouth[1] + 16, mouth[1] - 4) * smooth(side, 78, 58) * front - .0 + blob(p2, [0, mouth[1] + 11], [24, 6]), 0, 1) * (1 - smooth(lip, .0, .3)) * smooth(P[..., 1], low - 34, low - 8)
     if life['beard']:
-        stub = np.zeros(on.shape); q, a = strew(60000, lambda q: (q[:, 1] < mouth[1] + 18) * 1.); pits(stub, a, rng.uniform(.13, .20, len(q)), rng.uniform(.5, 1.1, len(q)), mx, my); brown += beard * (.34 + .8 * np.clip(-stub, 0, 1.3))
+        stub = np.zeros(on.shape); q, a = strew(60000, lambda q: (q[:, 1] < mouth[1] + 18) * 1.); pits(stub, a, rng.uniform(.13, .20, len(q)), rng.uniform(.5, 1.1, len(q)), mx, my); brown += beard * (.55 + 1.15 * np.clip(-stub, 0, 1.3))
     # A darker ground under the hairs of the brow, and scalp under the hair.
     if brow is not None:
-        t = cKDTree(np.vstack([brow[:, :3], brow[:, 3:]])); w = (P[..., 1] > 2) & (P[..., 1] < 60) & (side < 75) & on; d = np.full(on.shape, 99.); d[w] = t.query(P[w] / 1000)[0] * 1000; brown += .85 * np.exp(-(d / 1.5) ** 2) * (.72 + .28 * n3)
-    brown += .9 * upper
+        t = cKDTree(np.vstack([brow[:, :3], brow[:, 3:]])); w = (P[..., 1] > 2) & (P[..., 1] < 60) & (side < 75) & on; d = np.full(on.shape, 99.); d[w] = t.query(P[w] / 1000)[0] * 1000; brown += life.get('brows', 1.8) * np.exp(-(d / 1.35) ** 2) * (.80 + .30 * n3)
+    brown += 1.5 * upper
+    # Skin darkens where the hair begins.
+    if 'line' in part:
+        d = S.bake(part['line']) * 1000 + 1.2 * n2; brown += .75 * smooth(d, -8, 1) * (side > 25) * (P[..., 1] > -75) * (1 - .8 * ears)
     red_lip = smooth(lip + (.10 * n2 + .08 * n3) * (lip > .02) * (lip < .98), .12, .80); red_lip = blur(red_lip, 2.4)
 
     # Relief, in millimetres ----------------------------------------------
@@ -200,10 +204,10 @@ def maps(part, parts, name, fit, data, out, brow=None):
     seeds, _ = strew(150000, lambda q: (q[:, 0] > -95) * 1.); t = cKDTree(seeds); w = on & (P[..., 0] > mouth[0] - 110); d, _ = t.query(P[w], k=2, workers=2); g = np.zeros(on.shape); g[w] = np.exp(-((d[:, 1] - d[:, 0]) / .16) ** 2); h -= .020 * g * (1 - red_lip) * (.7 + .3 * value(P / 14., 9))
     q, a = strew(130000, lambda q: (q[:, 0] > mouth[0] - 85) * np.clip(.28 + .72 * np.clip(blob(np.c_[abs(q[:, 2]), q[:, 1]], [16, tip[1] + 4], [24, 22]) + .5 * blob(np.c_[abs(q[:, 2]), q[:, 1]], [0, 42], [45, 26]) + .5 * blob(np.c_[abs(q[:, 2]), q[:, 1]], [0, low + 12], [16, 11]), 0, 1), 0, 1))
     z = np.clip(blob(np.c_[abs(q[:, 2]), q[:, 1]], [10, tip[1] + 2], [17, 15]) + .7 * blob(np.c_[abs(q[:, 2]), q[:, 1]], [26, tip[1] + 4], [14, 14]), 0, 1); shy = np.exp(-(lids.query(q / 1000)[0] * 1000 / 7) ** 2)
-    pits(h, a, (.13 + .13 * z) * rng.uniform(.75, 1.35, len(q)), life['pores'] * (.026 + .050 * z) * rng.uniform(.4, 1.5, len(q)) * (1 - .8 * shy), mx, my)
+    pits(h, a, (.15 + .15 * z) * rng.uniform(.75, 1.35, len(q)), life['pores'] * (.036 + .085 * z) * rng.uniform(.4, 1.5, len(q)) * (1 - .8 * shy), mx, my)
     # Lines that photographs of older faces show in the same places: at the eye, beside the nose, across the brow.
-    lum = calm(np.log(np.maximum(photo(life['old']).mean(-1), .003)), 14) * 1.; crease = np.clip(-band(lum, 1.1, 7.), 0, .5); old = blur(crease, .8) * smooth(P[..., 0], mouth[0] - 80, mouth[0] - 60) * (1 - smooth(lip, 0, .2)) * smooth(L, 1., 3.) * (1 - .8 * ears)
-    h -= life['lines'] * 1.1 * old
+    lum = calm(np.log(np.maximum(photo(life['old']).mean(-1), .003)), 14) * 1.; crease = np.clip(-band(lum, 1.4, 8.) - .03, 0, .15); old = blur(crease, 1.7) * (1 - smooth(P[..., 1], 26, 40) * smooth(side, 40, 52)) * smooth(P[..., 1], -34, -20) * smooth(P[..., 0], mouth[0] - 80, mouth[0] - 60) * (1 - smooth(lip, 0, .2)) * smooth(L, 1., 3.) * (1 - .8 * ears)
+    h -= life['lines'] * .9 * old
     # Lines made by squinting into the sun: a fan from the outer corner, two folds under the lid.
     for k in (-1, 1):
         q = part['rim']; q = q[np.sign(q[:, 2]) == k] * 1000; o = q[np.argmax(abs(q[:, 2]))]; u, v = (side - abs(o[2])), P[..., 1] - o[1]; own = (np.sign(P[..., 2]) == k) & (u > -26) & (u < 30) & (abs(v) < 30)
@@ -213,7 +217,7 @@ def maps(part, parts, name, fit, data, out, brow=None):
         for dv, dp in ((5.6, .8), (8.8, .6)):
             y0 = -dv - 3.2 * np.sqrt(np.clip(1 - ((u + 15) / 17) ** 2, 0, 1)); h -= own * life['lines'] * .075 * dp * np.exp(-((v - y0) / .42) ** 2) * smooth(abs(u + 15), 16, 9)
     # Rings of the neck.
-    for y0, dp in ((low - 26, .10), (low - 47, .08)): h -= dp * np.exp(-((P[..., 1] - y0 - .10 * side + 1.6 * n1) / 1.5) ** 2) * smooth(P[..., 1], low - 8, low - 18) * (.5 + .5 * n1)
+    for y0, dp in ((low - 26, .06), (low - 47, .05)): h -= dp * np.exp(-((P[..., 1] - y0 - .10 * side + 1.6 * n1) / 1.5) ** 2) * smooth(P[..., 1], low - 8, low - 18) * (.5 + .5 * n1)
     # Lips: creases run from the wet line out to the edge, deeper on the lower lip.
     hz = P[..., 2] - mouth[2]; lower = smooth(P[..., 1], mouth[1] + 1.5, mouth[1] - 1.5); s = hz * (1 - .10 * (P[..., 1] - mouth[1]) / 6 * np.sign(.5 - lower)) + .35 * value(P / 2.2, 11); one = lambda x, k: value(np.stack([x, x * 0 + k, x * 0 + .5], -1), 12)
     c1 = np.exp(-(one(s / 1.25, 3.) / .20) ** 2); c2 = np.exp(-(one(s / .62, 7.) / .24) ** 2); body = red_lip * smooth(abs(hz), half + 1, half - 7)
@@ -221,7 +225,7 @@ def maps(part, parts, name, fit, data, out, brow=None):
     if life['beard']: h += beard * .05 * np.clip(-stub, 0, 1.2)
     h *= 3.; h = h * on + blur(h, 3) * ~on; across = np.gradient(h, axis=1) / mx; up = -np.gradient(h, axis=0) / my; far = ~on & (blur(on * 1., 2) < .02); across[far] = up[far] = 0
     print('slope', np.percentile(abs(across[on]), [50, 90, 99]).round(3), 'height', np.percentile(h[on], [1, 50, 99]).round(3))
-    hollow = np.clip(-band(h, .6, 5.), 0, .12) / .12
+    hollow = np.clip(-band(h, .6, 5.), 0, .12) / .12 * smooth(P[..., 1], low - 12, low + 6)
 
     # Shade ----------------------------------------------------------------
     Q = Sheet(at, f, 4); p, nrm = Q.bake(part['p']), Q.bake(part['n']); nrm /= np.maximum(np.linalg.norm(nrm, axis=-1, keepdims=True), 1e-9); import trimesh
@@ -247,7 +251,7 @@ def maps(part, parts, name, fit, data, out, brow=None):
     to8 = lambda *a: (np.clip(np.stack(a, -1), 0, 1) * 255 + .5).astype('u1'); fill = lambda a: a[S.near[0], S.near[1]]
     scale = lambda a, k: fill(.5 + a * k)
     os.makedirs(out, exist_ok=True)
-    Image.fromarray(to8(scale(brown, .22), scale(blood, .22), fill(red_lip * .9 + .0 * hollow))).save(f'{out}/{name}.webp', quality=92, method=6)
+    Image.fromarray(to8(scale(brown + (hollow - .2) * .50 * (1 - red_lip), .22), scale(blood + (hollow - .2) * .12, .22), fill(red_lip * .9))).save(f'{out}/{name}.webp', quality=92, method=6)
     Image.fromarray(np.hstack([to8(.5 + across * .625)[..., 0], to8(.5 + up * .625)[..., 0]])).save(f'{out}/{name}-relief.webp', quality=88, method=6)
     Image.fromarray(to8(grow(open_), grow(np.clip(thin * 1.25, 0, 1)), less(oil))).save(f'{out}/{name}-shade.webp', quality=88, method=6)
     part['uv'] = np.stack([at[:, 0] / WIDE, 1 - at[:, 1] / HIGH], 1)
