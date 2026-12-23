@@ -39,7 +39,11 @@ try{
  await p.setViewportSize({width:1280,height:720})
  await act('c-tab0')
  const [cash]=(await p.locator('.wallet').innerText()).match(/€[\d\s]+/)
+ // The week names a person, what the season is for, and the next show with its reason.
+ assert.match(await p.locator('.talk h4').first().innerText(),/Hanneke Boswinkel/)
+ assert.equal(await p.locator('.ridefor div').count(),3);assert.ok((await p.locator('.nextshow~p').first().innerText()).length>10,'The next show has a reason')
  // The first show of the week that a new rider may enter.
+ await act('c-all')
  await p.locator('.showrow:not(.shut)').first().click()
  assert.equal(await p.locator('.entries tbody tr').count(),5)
  const [best]=await p.locator('.entries tbody td:first-child').allInnerTexts()
@@ -61,6 +65,7 @@ try{
  await act('retire');await act('retired')
  assert.match(await title(),/Retired/)
  assert.match(await p.locator('.classend .me').innerText(),/Ret\./)
+ assert.ok((await p.locator('.talk p').first().innerText()).length>5,'Somebody says something about the round')
  await act('c-back')
  assert.match(await p.locator('.classes2 tbody tr').first().innerText(),/Retired/)
  // Every step is saved, so a reload comes back to the same show.
