@@ -127,7 +127,7 @@ export const walk=[
   a10:['{Hage}, and the back end of {horse} is still filling out. Give {him} a year.',{hage:[7,8]},'hage'],
   b1:['With a mare you ask. If you have asked nicely she will jump the moon.',{sex:'mare'},'wise sex'],
   b2:['Mares fight for you, once they are on your side.',{sex:'mare'},'wise sex'],
-  b3:['Tell a gelding, ask a mare, discuss it with a stallion. This one is for discussing.',{sex:'stallion'},'wise sex'],
+  b3:['Tell a gelding, ask a stallion, discuss it with a mare. This one is for discussing.',{sex:'mare'},'wise sex'],
   b4:['You ride a stallion with your legs shut and your mouth shut.',{sex:'stallion'},'wise sex'],
   b5:['A mare. If she takes against a fence you will not change her mind in one afternoon.',{sex:'mare'},'wise sex'],
   b6:['Geldings are the honest workers of this job. Nobody writes songs about them.',{sex:'gelding'},'wise sex'],

@@ -61,7 +61,7 @@ export const place=[
   g3:['Good evening from {city}.',{light:'evening',opener:true},'hello!',4],
   g4:['Under the lights in {city}.',{light:'night'},'light!'],
   g5:['The sun is low now, and it is straight in their eyes at one end.',{light:'evening',indoor:false,sky:['dry','heat','wind']},'light!'],
-  g6:['Indoors tonight, so no wind and no excuses.',{indoor:true},'light!'],
+  g6:['Indoors, so no wind and no excuses.',{indoor:true},'light!'],
   g7:['It is on sand here.',{sand:true},'ground!'],
   g8:['On grass today.',{sand:false},'ground!'],
   g9:['It is raining on them.',{sky:'rain'},'sky!'],

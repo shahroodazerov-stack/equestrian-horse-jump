@@ -33,7 +33,7 @@ function field(p:Plan,nation:string){
  return drawn.map(({q},i):Entry=>{
   const [horse,age,quality]=q.h[0],faults=[0,0,0,4,4,4,8,8,12,16][Math.floor(r()*10)],out=r()<.05,k=Math.floor(r()*6)
   return {able:ability(q,q.h[0],!stops[p.site].sand,true)+(quality-60)/900,build:k%3,
-   rider:{name:q.n,nation:q.t,country:nations[q.t].country,rank:place.get(q.id)!,age:q.b,form:q.f,quick:q.q,grass:q.g,champion:i===holder,...(i===holder||r()<.05?{wins:1+Math.floor(r()*2)}:{})},
+   rider:{name:q.n,nation:q.t,country:nations[q.t].country,rank:place.get(q.id)!,age:q.b,form:q.f||Math.round((r()-.5)*18),quick:q.q,grass:q.g,champion:i===holder,...(i===holder||r()<.05?{wins:1+Math.floor(r()*2)}:{})},
    horse:{name:horse,age,sex:(['mare','gelding','stallion','gelding','mare'] as const)[Math.floor(r()*5)],colour:colours[k],...(r()<.8?{last:{city:cities[Math.floor(r()*cities.length)],faults,out,...(faults<8&&!out?{place:1+Math.floor(r()*(faults?20:9))}:{})}}:{})}}
  })
 }
@@ -43,7 +43,7 @@ export function grandPrix(tongue:Tongue,p:Plan):Class{
  const first=build(grand),short=build(sprint),entries=field(p,at.flag),memory=fresh(),rounds:Round[]=[],board:Went[]=[],off:Went[]=[],falls:Record<number,number>={},r=dice('ride',p.seed)
  let opening:Commentary|undefined
  const go=(e:Entry,c:Course,stage:'first'|'jumpoff',pos:number,of:number,went:Went[],down:Record<number,number>)=>{
-  const a=Math.max(.4,Math.min(1,e.able)),push=stage==='jumpoff'?.28+.2*r()+.02*(e.rider.quick??0):0
+  const a=Math.max(.4,Math.min(1,e.able)),push=stage==='jumpoff'?.14+.2*r()+.02*(e.rider.quick??0):0
   const pace=[.1,-.12,.24][e.build]+.34*r()+.012*(e.rider.quick??0)+push,seed=p.seed*1000+rounds.length
   const run=ride(c,e.build,{eye:.2-.13*a,hand:.2-.1*a,pace,nerve:.05+.2*(1-a)},seed),reader=read(again(run),empty)
   const mine=board.find(q=>q.name===e.rider.name),sit:Situation={show,class:{name:c.name.replace(/^.* · /,''),kind:'grandprix',tall,stage,purse:500000},start:{pos,of},went:went.slice(),falls:{...down},rider:e.rider,horse:e.horse,...(stage==='jumpoff'&&mine?{first:{time:mine.time,limit:first.limit}}:{})}

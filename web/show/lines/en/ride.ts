@@ -76,7 +76,7 @@ export const ride=[
   d5:['{Before} have had this oxer down. Not {horse}.',{...clean,kind:'oxer',before:[3,30]},'before'],
   e1:['{High}, that vertical, and {he} went up and looked over it.',{...clean,kind:'vertical',high:[155,170],air:[22,60]},'upright'],
   e2:['One metre sixty, and room to spare.',{...clean,kind:'vertical',high:160,air:[18,60]},'upright'],
-  e3:['That is the biggest vertical on the course, and it is still up.',{...clean,kind:'vertical',is:f=>f.high===f.tall},'upright'],
+  e3:['There is nothing higher than that one out there, and it is still up.',{...clean,kind:'vertical',is:f=>f.high===f.tall},'upright'],
   e4:['The upright at {at} stands.',{...clean,kind:'vertical',elem:0},'upright'],
   e5:['The plain vertical at {at}. Not plain to {before} of them today.',{...clean,kind:'vertical',elem:0,before:[3,30]},'before'],
   f1:['{At} has been down {before} times. It is still up.',{...clean,before:[4,40]},'before'],

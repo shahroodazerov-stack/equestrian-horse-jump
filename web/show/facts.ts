@@ -24,8 +24,10 @@ export type Facts={
  // round, `run` how many clears came one after the other, `lead` the best so far.
  pos?:number,of?:number,gone?:number,togo?:number,opener?:boolean,closer?:boolean,half?:boolean
  clears?:number,dry?:number,run?:number,fours?:number,outs?:number,leader?:string,leadHorse?:string,leadF?:number,leadT?:number,leadClear?:boolean,second?:number,late?:number,prev?:string,prevHorse?:string,prevF?:number,prevClear?:boolean,prevOut?:boolean
- // Fences by what they have cost today: the worst, the runner-up, all rails.
- worst?:string,worstKind?:Shape,worstN?:number,worst2?:string,worst2N?:number,fallen?:number,waterN?:number,trebleN?:number,lastN?:number,firstN?:number
+ // Fences by what they have cost today: the worst, the runner-up, all rails. A
+ // foot in the water is no rail. `peak` is the most at one fence, shared or not,
+ // `margin` how many more than at the runner-up.
+ peak?:number,margin?:number,worst?:string,worstKind?:Shape,worstN?:number,worst2?:string,worst2N?:number,fallen?:number,waterN?:number,trebleN?:number,lastN?:number,firstN?:number
  // The pair.
  rider?:string,last?:string,you?:boolean,nation?:string,country?:string,home?:boolean,rank?:number,age?:number,form?:'up'|'down',wins?:number,champion?:boolean,quick?:boolean,grass?:boolean
  horse?:string,sex?:'mare'|'gelding'|'stallion',hage?:number,colour?:string,lastCity?:string,lastF?:number,lastClear?:boolean,lastOut?:boolean,lastPlace?:number,firstT?:number,firstIn?:number
@@ -113,8 +115,8 @@ export function boardFacts(s:Situation,all:Way[],limit:number):Facts{
   f.late=went.filter(q=>!q.out&&q.time>limit).length
  }
  // Rails at each element. A fence only leads the list when it leads alone.
- const n=all.map(w=>({w,n:s.falls[w.i]??0})).sort((a,b)=>b.n-a.n),sum=n.reduce((q,o)=>q+o.n,0),of=(k:(w:Way)=>boolean)=>all.filter(k).reduce((q,w)=>q+(s.falls[w.i]??0),0)
- f.fallen=sum
+ const n=all.filter(w=>w.kind!=='water').map(w=>({w,n:s.falls[w.i]??0})).sort((a,b)=>b.n-a.n),of=(k:(w:Way)=>boolean)=>all.filter(k).reduce((q,w)=>q+(s.falls[w.i]??0),0)
+ f.fallen=n.reduce((q,o)=>q+o.n,0);f.peak=n[0]?.n??0;f.margin=f.peak-(n[1]?.n??0)
  if(n[0]?.n){f.worst=n[0].w.label;f.worstN=n[0].n;f.worstKind=n[0].w.shape;if(n[0].n===n[1]?.n){delete f.worst;delete f.worstN;delete f.worstKind}else if(n[1]?.n&&n[1].n!==n[2]?.n){f.worst2=n[1].w.label;f.worst2N=n[1].n}}
  if(all.some(w=>w.shape==='water'))f.waterN=of(w=>w.shape==='water')
  if(all.some(w=>w.shape==='treble'))f.trebleN=of(w=>w.shape==='treble')

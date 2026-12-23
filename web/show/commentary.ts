@@ -144,8 +144,11 @@ export class Commentary{
  // The first minutes of a class, before anybody is in the ring.
  open(length:number){this.plan('open',length,step=>step?{place:3.4,course:4.2}:{place:6})}
  // The walk in. It ends at tick 0, when the ride begins, so its ticks are below 0.
+ // Who it is comes first. In a jump-off, and for the first and the last to go,
+ // what they have to do matters more than who they are.
  enter(length:number){
-  this.plan('enter',length,step=>step===0?{who:9}:step===1?{pair:6,board:this.base.opener?0:2.4}:step===2?{task:6,board:3,course:3,pair:1.5}:{task:4,pair:3,board:3,course:3,place:1})
+  const b=this.base,off=this.sit.class.stage==='jumpoff',goal=off||b.opener||b.closer
+  this.plan('enter',length,step=>step===0?{who:9}:step===1?goal?{task:8,pair:3}:{pair:6,task:4.3,board:3}:step===2?goal?{pair:5,task:4,board:4,course:b.opener?4:1}:{task:6,board:3.4,course:3,pair:2}:{task:4,pair:3,board:3,course:3,place:1})
  }
  // After the finish, until the next pair is called.
  after(length:number){

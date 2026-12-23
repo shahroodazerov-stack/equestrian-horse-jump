@@ -136,7 +136,7 @@ export const trouble=[
   b3:['The canter had gone flat by then, and a flat canter makes a flat jump.',{...down,why:['balance','turn'],kind:'vertical'},'flat'],
   b4:['Sit up. If {she} sit{s} up two strides before, {he} comes up with {her}.',{...down,why:['balance','turn'],stage:'first'},'sit'],
   b5:['Long and low to an upright. You get away with that once.',{...down,why:['balance','turn'],kind:'vertical'},'flat'],
-  b6:['Nobody lost that at the fence. It went three strides earlier, when the balance did.',{...down,why:'balance'},'balance'],
+  b6:['That was not lost at the fence. It went three strides earlier, with the balance.',{...down,why:'balance'},'balance'],
   b7:['{He} has got strong, and {last} is riding {him} with the hand now. That never makes them careful.',{...down,why:['balance','turn'],tempo:'quick',rails:[1,9]},'strong'],
   b8:['No time to balance {him} between the two. {He} landed running and jumped running.',{...down,why:'balance',strides:[1,3]},'balance'],
   b9:['The first part was fine and the landing was not. So the second part falls.',{...down,why:'balance',elem:2,is:f=>f.pair===1||f.rails===1},'balance'],

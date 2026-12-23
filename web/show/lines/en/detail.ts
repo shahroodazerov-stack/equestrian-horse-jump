@@ -72,7 +72,7 @@ export const detail=[
   dc3:['{Horse} is up and over {at}. That one is {high}.',{...clean,kind:'vertical',high:[155,170]},'upright'],
   dc4:['{At}, the oxer, {wide} from front to back. No bother.',{...clean,kind:'oxer',wide:[100,200],air:[10,60]},'oxer'],
   dc6:['A fence that has had {before} rails off it, and {last} has just gone over the top.',{...clean,before:[3,40]},'before'],
-  dc8:['Second fence, no harm done.',{...clean,num:2},'second'],
+  dc8:['Second fence, no harm done.',{...clean,num:2,elem:0},'second'],
   dc9:['Two jumped, and the canter is under way now.',{...clean,num:2,elem:0},'second'],
   dc10:['{Last} is through {at} and on to the {nhand} rein.',{...clean,nhand:['left','right'],nturn:[80,300]},'rein']
  }),
