@@ -93,3 +93,14 @@ export const St={
  DownSide:143,   // to which side
 } as const
 export const stateSize=192
+
+// Help is a set of switches over one and the same simulation. They travel in
+// the seventh control as one number and may change during a ride.
+export type Assists={eye:0|1|2,takeOff:boolean,balance:boolean,seat:boolean}
+export const packAssists=(a:Assists)=>a.eye+3*+a.takeOff+6*+a.balance+12*+a.seat
+export const unpackAssists=(n:number):Assists=>({eye:n%3 as 0|1|2,takeOff:Math.floor(n/3)%2===1,balance:Math.floor(n/6)%2===1,seat:n>=12})
+export const presets:Record<'guided'|'club'|'expert',Assists>={
+ guided:{eye:2,takeOff:true,balance:true,seat:true},
+ club:{eye:1,takeOff:false,balance:false,seat:true},
+ expert:{eye:0,takeOff:false,balance:false,seat:false}
+}
