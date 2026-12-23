@@ -5,39 +5,76 @@ import type {Course} from '../../content/courses'
 import {St} from '../../content/ride-events'
 import {counts,power,type Approach} from '../stride'
 
-export type Ask=''|'back'|'canter'|'gallop'|'left'|'right'|'forward'|'soon'|'jump'|'power'|'collect'
+export type Ask=''|'back'|'canter'|'gallop'|'forward'|'soon'|'jump'|'power'|'collect'
 export type Cue={
  ask:Ask
  way:-1|0|1  // shorten or lengthen, besides what is asked
+ side:-1|0|1 // steer to the left or right, besides it too: the legs go on
  fill:number // how far the thing asked for has come, 1 = enough
 }
-// Which way the canter has to change to meet the fence. From six strides out,
-// and until little is left of the error: whoever has begun goes on, because half
-// a stride too far is half a stride too close as well.
-export function stretch(s:Float32Array,held=0):-1|0|1{
- const left=s[St.Left],miss=s[St.Miss]
- if(!counts(s)||s[19]>=0||s[20]!==s[24]||left<1.2||left>6.5)return 0
- if(held&&Math.abs(miss)>.3*s[9])return held>0?1:-1
- return Math.abs(miss)>(held?.12:.3)?miss>0?1:-1:0
+// What the player has been taught. A lesson asks for nothing it has not explained.
+export type Taught={collect:boolean,power:boolean,stretch:boolean}
+const everything:Taught={collect:true,power:true,stretch:true}
+// Sees the distance, as a trainer at the rail would, and says it once. The mark
+// "miss" speaks of the canter of this moment and jumps by a metre while he still
+// finds his feet after a fence, or while leg and hand take hold. So the eye waits
+// for a canter that is steady, works out how long he has to hold a longer or a
+// shorter stride, and counts along while he does. It takes the horse half a
+// second to take up another stride and as long to come back from it.
+const change=.12,quick=1.8 // lengthen in sim/tuning.h, and how fast he takes it up
+// How much a horse mends by himself, as a share of each stride (eyeOff,
+// eyeLittle and eyeFull in sim/tuning.h).
+const himself=[.012,.07,.09]
+export class Eye{
+ way:-1|0|1=0     // what he should do: ride shorter, leave it, ride longer
+ private at=0     // how far the horse is with it, -1 to 1
+ private need=0   // seconds of a full change that are missing
+ private tick=0;private speed=0;private calm=0;private next=-1
+ // Once a picture. `held` is what the rider does with the stride, `help` how
+ // much the horse helps with the distance (Assists.eye).
+ look(s:Float32Array,held:number,help=1):-1|0|1{
+  const dt=(s[0]-this.tick)/120,left=s[St.Left];this.tick=s[0]
+  if(dt<0||dt>1||s[24]!==this.next){this.next=s[24];this.at=this.way=this.calm=0;this.speed=s[4]}
+  if(dt<=0||dt>1)return this.way
+  this.at+=Math.min(quick*dt,Math.max(-quick*dt,held-this.at))
+  this.speed+=(s[4]-this.speed)*Math.min(1,dt/.12)
+  const ready=counts(s)&&s[19]<0&&s[5]===3&&s[20]===s[24]&&left>1.2&&left<6.5
+  this.calm=ready&&Math.abs(s[4]-this.speed)<.05&&!this.at?this.calm+dt:0
+  if(!ready)return this.way=0
+  if(this.way){
+   // Letting go takes him a moment, and the horse gives back the rest by himself.
+   const on=this.at*this.way;this.need-=on*dt
+   if(this.need<=(on>0?on*on/(2*quick)+.28*on:0))this.way=0
+  }else if(this.calm>.12&&left>1.7){
+   const way=(left-.9)*s[9],miss=s[St.Miss],more=miss>0?1:-1,alone=himself[help]*way*.85
+   // What he can still change after he has found the key. Half a stride too far
+   // is half a stride too close, so there is a second choice. When neither fits
+   // the horse is better left alone: he puts in a short one.
+   const room=change*(way-.6*s[4])+.6,first=Math.abs(miss)-alone,second=s[9]-Math.abs(miss)-alone
+   const [turn,much]=first<=room?[more,first]:second<=room?[-more,second]:[0,0]
+   if(much>.35){this.way=turn as -1|1;this.need=Math.max(.45,much/(change*s[4]))}
+  }
+  return this.way
+ }
 }
-// `held` is what he does with the stride just now, `filling` whether he holds
-// leg and hand together. Who does is told to go on, who does not and has power
+// `way` is what the eye says about the distance, `filling` whether he holds leg
+// and hand together. Who does is told to go on, who does not and has power
 // enough all the same is left alone.
-export function cueOf(c:Course,s:Float32Array,near:Approach|undefined,next:number,held=0,filling=false):Cue{
- const cue:Cue={ask:'',way:0,fill:1},g=c.g[next],xc=c.mode===2,own=counts(s)
+export function cueOf(c:Course,s:Float32Array,near:Approach|undefined,next:number,way:-1|0|1=0,filling=false,taught=everything):Cue{
+ const cue:Cue={ask:'',way:0,side:0,fill:1},g=c.g[next],xc=c.mode===2,own=counts(s)
  const say=(ask:Ask,fill=1)=>{cue.ask=ask;cue.fill=fill;return cue}
  if(!g||s[19]>=0||s[29])return cue
  if(s[28]&&s[5]===0&&s[21]<3.2)return say('back')
  if(s[5]<3)return say('canter')
  if(xc&&s[5]===3&&s[21]>18)return say('gallop')
- cue.way=stretch(s,held)
+ if(taught.stretch)cue.way=way
  if(near?.last&&near.strides<3.4){
   const side=s[22],free=c.g[near.index].w*.5-.17
-  if(Math.abs(side)>free*.8)return say(side>0?'left':'right')
+  if(Math.abs(side)>free*.8)cue.side=side>0?-1:1
   if(s[4]<4.2)return say('forward')
  }
  if(near?.last&&near.left<near.zone+.16*s[4])return say(near.ready?'jump':'soon')
- if(near?.last&&near.strides<7){
+ if(near?.last&&near.strides<7&&taught.power){
   // Leg and hand together fill the canter. That is what clears a big fence.
   const full=power(g,s)
   if(full<(filling?1:.99))return say('power',full)
@@ -45,6 +82,6 @@ export function cueOf(c:Course,s:Float32Array,near:Approach|undefined,next:numbe
  }
  // The hand alone costs pace, and pace is distance: only when balance is gone.
  const low=own?.6:.8
- if(g.k&&s[11]<low&&(s[20]===s[24]&&s[21]<22||Math.abs(s[32])>.3))return say('collect',s[11]/low)
+ if(taught.collect&&g.k&&s[11]<low&&(s[20]===s[24]&&s[21]<22||Math.abs(s[32])>.3))return say('collect',s[11]/low)
  return cue
 }

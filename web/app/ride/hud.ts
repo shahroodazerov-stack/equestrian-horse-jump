@@ -4,6 +4,7 @@ import {Course,label,len,progressAt} from '../../../content/courses'
 import {Pace,challenge,paceSections} from '../../../content/pace'
 import {canFilm} from '../../clip'
 import {coach,lessonTitle} from '../../coach'
+import {unpackAssists} from '../../../content/ride-events'
 import {rumble} from '../../haptics'
 import {map} from '../../map'
 import {hideMark,mark} from '../../marker'
@@ -14,7 +15,7 @@ import {cameras} from '../../scene'
 import {phrase} from '../../score'
 import {RideEvent,gait} from '../../sim'
 import {approach} from '../../stride'
-import {cueOf} from '../../ride/cue'
+import {Eye,cueOf} from '../../ride/cue'
 import {stepOf} from '../../ride/help'
 import {announce,btn,el,only,ui} from '../../ui'
 import {on} from '../actions'
@@ -140,26 +141,30 @@ function testCue():[string,string,boolean?]|undefined{
  if(!j.still&&j.moves[j.index+1]?.gait===0&&j.progress>.72&&len([s[1],s[2]],j.m.path.at(-1)!)<Math.max(1.75,s[4]*s[4]/9.4+.92))cue=['halt',tr`Halt at X`]
  return [cue[0],cue[1],j.still&&j.hold>=j.holdGoal]
 }
+let eyes=new Eye(),eyeOf:unknown // sees the distance, one for each round
 let filling=1 // how far the thing asked for has come
 function rideCue(g:Course['g'][number]):[string,string,boolean?]|undefined{
  const s=app.run.s,xc=app.course.mode===2,timed=challenge(app.course)
  if(!(s[2]>-61||xc))return
  const long=input.held.has('long')||input.triggers>.5,held=long?1:input.held.has('short')?-1:0
- const {ask,way,fill}=cueOf(app.course,s,near,app.course.g.indexOf(g),held,(input.held.has('up')||input.triggers>0)&&(input.held.has('collect')||input.pressure>0))
+ if(eyeOf!==app.run){eyeOf=app.run;eyes=new Eye()}
+ const hands=(input.held.has('up')||input.triggers>0)&&(input.held.has('collect')||input.pressure>0)
+ const {ask,way,side,fill}=cueOf(app.course,s,near,app.course.g.indexOf(g),eyes.look(s,held,unpackAssists(app.run.rec.help).eye),hands)
  const zone=timed&&s[25]>=0?paceSections(app.course,app.run.path)[app.run.j]:Pace.Cruise
  if(ask==='back')return ['down',tr`Hold to step back`]
  if(ask==='canter')return ['up',tr`Canter`]
  if(ask==='gallop')return ['up',tr`Gallop`]
- // A screen without keys has nothing to change the stride with.
- const other=way&&!timed&&input.device!=='touch'?hint(way>0?'long':'short')+(way>0?tr`Lengthen`:tr`Shorten`):'',both=(text:string):[string,string]=>['',other+(other?'&emsp;':'')+text]
- if(ask==='left'||ask==='right')return aids()===0&&app.run.follow?undefined:both(hint(ask)+tr`Straighten`)
  if(timed&&(s[20]>0&&s[20]!==s[24]&&s[21]<7||g.part>1))return
  if(ask==='jump'||ask==='soon')return aids()===0||s[23]>0||app.streak>2?undefined:['jump',tr`Jump`,ask==='jump']
  filling=fill
- const power=ask==='power'?fill<.99?tr`Build power`:tr`Hold it`:''
- if(power)return both(hint('up')+hint('collect')+power)
- if(ask==='forward')return both(hint('up')+tr`Forward`)
- if(other)return ['',other]
+ // At most two things at once: the line first, then the distance, then the power.
+ const parts:string[]=[],steer=side<0?'left':side>0?'right':''
+ if(steer&&!(aids()===0&&app.run.follow))parts.push(hint(steer)+tr`Straighten`)
+ // A screen without keys has nothing to change the stride with.
+ if(way&&!timed&&input.device!=='touch')parts.push(hint(way>0?'long':'short')+(way>0?tr`Lengthen`:tr`Shorten`))
+ if(ask==='power')parts.push(hint('up')+hint('collect')+(fill<.99?tr`Build power`:tr`Hold it`))
+ if(ask==='forward')parts.push(hint('up')+tr`Forward`)
+ if(parts.length)return ['',parts.slice(0,2).join('&emsp;')]
  if(zone===Pace.Extend)return long?undefined:['long',tr`Lengthen`]
  if(zone===Pace.Settle)return long?['long',tr`Release`]:undefined
  if(ask==='collect')return ['collect',tr`Collect`]
