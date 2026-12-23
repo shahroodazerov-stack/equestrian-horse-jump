@@ -12,7 +12,7 @@ You keep the canter, choose the line and ask for the jump. The horse is simulate
 
 **Career.** A season has 47 weeks and 181 shows, from national classes at 1.10 m to five-star Grands Prix at 1.60 m and the World Final. You start with one horse and little money. Some 310 other riders from 26 nations ride the same courses, move up and down the world ranking and retire. You pay for entries, travel and the yard, train and buy horses, and ride for your nation when you are among its best four.
 
-**Show jumping.** 32 arenas on five continents, on grass, sand and the beach, by day and under lights. Each has four courses of its own, 8 to 23 jumps long, and seven more can be ridden anywhere. Speed classes, jump-offs, six bars, derby, team classes, finals over two rounds.
+**Show jumping.** 32 arenas on five continents, on grass, sand and the beach, by day, in the evening and under lights. Each has four courses of its own, 8 to 23 jumps long, and seven more can be ridden anywhere. Speed classes, jump-offs, six bars, derby, team classes, finals over two rounds.
 
 **Cross-country.** Eight landscapes with 16 to 25 fences over two to three kilometres, among them the surf of Norfolk, a cherry valley in Japan and a park in Kentucky. The long course in Attica has 35 fences over 5.6 kilometres and can be ridden in parts.
 
@@ -36,7 +36,7 @@ You need [Node 24](https://nodejs.org) and a browser with WebGL 2.
     npm run build
     npm run serve
 
-Open http://localhost:3000. **Learn to ride** on the first page takes about five minutes.
+Open http://localhost:3000. **Learn to ride** on the first page takes a few minutes.
 
 | Key | Controller | |
 | --- | --- | --- |

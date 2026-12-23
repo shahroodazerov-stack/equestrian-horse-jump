@@ -7,12 +7,12 @@
 The simulation, the scoring and saved replays are unchanged. Saves of 0.11.0 load.
 
 - **Career.** A season of 47 weeks and 181 shows from national classes to five stars, with a world ranking, three tours with finals, the Nations Trophy and a championship. Some 310 other riders ride the real courses. Entries, travel, prize money, a yard of horses that tire, learn and can be bought and sold. [How it works](career.md).
-- **Venues.** 32 arenas, up from ten, each with four courses of its own. [Arenas](arenas.md).
+- **Venues.** 32 arenas, up from ten, each with four courses of its own. Most can be ridden by day and in the evening, Athens and Doha under floodlights. [Arenas](arenas.md).
 - **Cross-country.** Eight landscapes with 16 to 25 fences over two to three kilometres: mountain valley, tropical forest, shore, park, cherry orchards, volcanic hills, highland and bluegrass. The trees beside the horse are built from scans.
 - **Stable.** The pair stands in a hay barn and can be turned. 23 coats, face and leg markings, manes, tails, clips, saddlery, and the clothes, helmet, hair and skin of the rider. The choices show in every ride, replay and list. [Wardrobe](stable.md#wardrobe).
 - **Riding.** A new interface with the look of a broadcast. A white mark on the ground at the take-off, a word after every jump, three levels of help, prompts for the key or button in use, three controller layouts and touch.
 - **Replays.** A director cuts between cameras, clips can be saved as video, and photo mode frees the camera and the lens.
-- **Settings.** Seven pages: display, picture, sound, controls, controller, comfort and save data.
+- **Settings.** Eight pages: riding, controls, controller, graphics, sound, display, save data and credits.
 - **Desktop.** A program for Windows and Linux with saves as files, three older copies of each, full screen, and twelve achievements ready for Steam. The Linux package was started under a virtual screen. It has not been tried on real hardware. [Desktop build and Steam](steam.md).
 - **Achievements** for a Grand Prix, a double clear, a championship and ten venues now count career rounds as well as single rides.
 - **Finish.** One set of tabs and one set of numbers on all pages. Course plans fit their page, buttons that did the same thing twice are gone, and flags stand in every list.
