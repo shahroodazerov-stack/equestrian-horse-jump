@@ -98,7 +98,7 @@ The names in Steamworks are those of `web/awards.ts` in capitals.
 | LESSON | Ready to compete | Ride all four parts of the lesson clear |
 | GOLD | Gold time | Beat the gold time in a Challenge |
 | GRANDPRIX | Grand Prix | Win a Grand Prix |
-| JUMPOFF | Against the clock | Win a jump-off |
+| JUMPOFF | Double clear | Clear both rounds of a Grand Prix |
 | TOUR10 | On the road | Finish a class at ten venues |
 | PERFECT | Every distance | Clear a round of ten jumps or more with no early aid |
 | EXPERT | No marks | Clear a Grand Prix with Expert aids |
