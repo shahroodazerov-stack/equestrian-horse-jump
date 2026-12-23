@@ -4,7 +4,7 @@ import {buttonFor,keyname,type Input} from './controls'
 const shapes:Record<string,string>={cross:'M7 7l10 10M17 7 7 17',circle:'M12 6.2a5.8 5.8 0 1 1-.01 0Z',square:'M7 7h10v10H7z',triangle:'M12 6l6 10.6H6z'}
 type Family='xbox'|'sony'|'nintendo'
 export function family(id:string):Family{
- return /054c|dualsense|dualshock|playstation|wireless controller/i.test(id)?'sony':/057e|nintendo|switch|joy-con/i.test(id)?'nintendo':'xbox'
+ return /xbox|045e|xinput/i.test(id)?'xbox':/054c|dualsense|dualshock|playstation|^wireless controller/i.test(id)?'sony':/057e|nintendo|switch|joy-con/i.test(id)?'nintendo':'xbox'
 }
 const faces:Record<Family,string[]>={
  xbox:['A','B','X','Y','LB','RB','LT','RT','View','Menu','LS','RS','↑','↓','←','→'],
