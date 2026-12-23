@@ -43,7 +43,7 @@ export const dusk=(site:number)=>site===4?28:27+(site+2)%3
 export function plateFor(c:Course){
  const site=c.circuit?.site??0
  if(c.land)return biomes[c.land].plate
- return c.mode===2?12:c.mode===1?10:site===0&&c.night?11:c.circuit?.hour==='evening'?dusk(site):stops[site].sky??site
+ return c.mode===2?12:c.mode===1?0:site===0&&c.night?11:c.circuit?.hour==='evening'?dusk(site):stops[site].sky??site
 }
 export function rigFor(c:Course):Rig{
  if(c.land){const b=biomes[c.land];return {...rigs[b.plate],...b.rig,haze:b.haze}}
