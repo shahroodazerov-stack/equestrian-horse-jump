@@ -5,7 +5,7 @@ import {calendar,places,showOf} from '../content/season-plan'
 import type {Course} from '../content/courses'
 import {trails} from '../content/country'
 import {classes,courseOf,settle,sheets,standings,type Class,type Row} from '../web/contest'
-import {castIds,castOf,lineups,nattergal,newYear,people,plant,ranking,stamp,takes} from '../web/rivals'
+import {castIds,castOf,companion,green,lineups,nattergal,newYear,people,plant,ranking,stamp,takes} from '../web/rivals'
 import * as K from '../web/career'
 import {inWeek,opening} from '../content/season-plan'
 import {checked,fresh} from '../web/vault'
@@ -96,6 +96,7 @@ function setup(seed:number,team='BEL'):K.Setup{return {name:'Robin Sample',team,
  const place=(id:number)=>K.ranks(c).find(q=>q.id===id)!.place;ok.ok(place(h.id)<20&&place(v.id)<70)
  while(c.season<2)K.endWeek(c)
  ok.ok(castOf(y.world,'halvard')!.h.some(q=>q[0]===nattergal&&q[1]===18),'Nattergal does not vanish at seventeen');ok.ok(l.p.length>5,'Luana has points of her own')
+ ok.equal(companion(castOf(y.world,'halvard')!,0),nattergal);ok.equal(companion(castOf(y.world,'halvard')!,3),'');ok.notEqual(green(castOf(y.world,'halvard')!)[0],nattergal,'The young one starts at a small show')
  ok.deepEqual(castIds(y.world),ids,'The same numbers a year later')
  checked({...fresh(),career:copy(c)})
  for(let s=2;s<14;s++)newYear(y.world,11,s);ok.equal(y.world.riders.filter(q=>q.cast).length,3);ok.ok(!ranking(y.world,stamp(14,20)).some(q=>q.id===ids.halvard),'Halvard has stopped and is still known');ok.equal(castOf(y.world,'halvard')!.b,58)

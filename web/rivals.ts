@@ -105,6 +105,10 @@ export function pick(q:Rival,place:string,r:Dice):Mount{
 // At a small show both ride the horse that is still learning. Halvard does not
 // race with it: he goes for the round and leaves the clock to the others.
 export const green=(q:Rival):Mount=>q.h.filter(h=>h[0]!==nattergal).at(-1)??q.h[0]
+// Nattergal comes along to a small show and does not start. An old horse that
+// has seen everything keeps a young one quiet on the lorry. '' once he has
+// stopped.
+export const companion=(q:Rival,level:number)=>q.cast==='halvard'&&level<2&&q.h.some(h=>h[0]===nattergal)?nattergal:''
 export const patient=(q:Rival,level:number)=>q.cast==='halvard'&&level<2
 // How good a horse of the market is, in the measure of this list.
 export const qualityOf=(h:{scope:number,grade:number})=>clamp(whole(94-(165-h.scope)*1.3-(h.scope-h.grade)*.15),30,96)
