@@ -47,7 +47,7 @@ export function plateFor(c:Course){
 }
 export function rigFor(c:Course):Rig{
  if(c.land){const b=biomes[c.land];return {...rigs[b.plate],...b.rig,haze:b.haze}}
- const rig=rigs[plateFor(c)],murk=(stops[c.circuit?.site??0].murk??1)*(c.circuit?.hour==='evening'?1.5:1)
+ const rig=rigs[plateFor(c)],murk=(stops[c.circuit?.site??0].murk??1)*(c.circuit?.hour==='evening'?1.2:1)
  // The survey of a newer venue is true to scale, and so is its air.
  return stops[c.circuit?.site??0].murk&&c.mode!==1&&c.mode!==2?{...rig,haze:.00022*murk,polar:c.night||c.circuit?.hour==='evening'?0:1}:rig
 }

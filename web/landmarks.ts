@@ -167,6 +167,8 @@ export function landmarks(root:T.Object3D,marks:Mark[],air:Air,sheet:[T.DataArra
   else if(m.k==='battersea')battersea(g,p=>hazed(p,air.murk,k))
   else if(m.k==='moorings')moorings(g,low)
   else if(m.k==='shell')shells(g,night,low)
+  // One mesh for each colour, however many beams it has.
+  if(['pavilion','battersea'].includes(m.k)){bake(g);for(const o of g.children)o.castShadow=k===1}
   if(k<1)g.traverse(o=>{if(o instanceof T.Mesh)o.frustumCulled=false})
  }
  if(rocks.length)outcrops(root,rocks,air,sheet,low,'Sandstone')
