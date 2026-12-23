@@ -8,6 +8,7 @@ import {box,doorLens,greeting,type Box} from '../../web/yard/barn/door'
 import {thing,loadThings} from '../../web/yard/barn/things'
 import type {Manner} from '../../web/yard/hands'
 import {groom,type Groom} from '../../web/yard/barn/groom'
+const clamp=(x:number)=>Math.max(0,Math.min(1,x))
 type Fields=Record<string,string>
 type Show=(t:number,cut:boolean)=>Lens
 export async function fixed(set:Stage){
@@ -29,6 +30,9 @@ export async function fixed(set:Stage){
  // shoulder, with the hair, lifted on the way back.
  const strokes=(where:string,t:number)=>{
   const lanes:Record<string,number[][]>={neck:[[1.00,1.93,.72,1.62],[.98,1.80,.74,1.46],[.86,1.80,.60,1.50],[.84,1.62,.60,1.28],[.66,1.62,.44,1.34],[.62,1.40,.50,1.05]],withers:[[.62,1.66,.30,1.55],[.52,1.63,.22,1.52]],belly:[[.30,1.10,-.10,1.02],[.10,1.06,-.35,1.02]],back:[[.25,1.48,-.35,1.44],[.15,1.36,-.40,1.34]]}
+  // Pick out a foot: short scrapes from heel to toe.
+  if(where.startsWith('foot')){const k=Number(where[4]),u=(t/.55)%1,fore=k%2===1;return {p:V((fore?.70:-.70)+(t<2.2?0:.04-.09*u),t<2.2?.22:0,(k<2?-1:1)*.15),down:true}}
+  if(where.startsWith('leg')){const k=Number(where[3]),u=clamp((t-1.6)/2.4);return {p:V((k%2?.66:-.78),.80-.72*u,(k<2?-1:1)*.19),down:true}}
   const own=lanes[where]??lanes.neck,beat=.80,n=Math.floor(t/beat),u=t/beat-n,[x0,y0,x1,y1]=own[Math.floor(n/2)%own.length],on=u<.68,k=on?u/.68:1-(u-.68)/.32,e=k*k*(3-2*k)
   return {p:V(x0+(x1-x0)*e,y0+(y1-y0)*e,-.22),down:on}
  }
@@ -37,8 +41,9 @@ export async function fixed(set:Stage){
    const l=bring(look,f),g:Groom=groom(set,l,set.light!,manner(f),{soil:Number(f.soil??.8),...(f.bearing?{heading:-Number(f.bearing)*Math.PI/180}:{})}),hand={x:0,y:0,down:false,on:true};work=g;g.take((f.tool??'dandy') as never)
    let clock=0
    return t=>{
-    while(clock<t-1e-4){const q=strokes(f.where??'neck',clock),b=f.back==='1';if(clock===0)g.step(1/60,hand,16,9);const [x,y]=g.screen(b?strokes(f.where??'neck',1e3-clock).p:q.p);hand.x=x;hand.y=y;hand.down=q.down;g.step(1/60,hand,16,9);clock+=1/60}
+    while(clock<t-1e-4){const q=strokes(f.where??'neck',clock),b=f.back==='1';if(clock===0)g.step(1/60,hand,16,9);const [x,y]=g.screen(b?strokes(f.where??'neck',1e3-clock).p:q.p);hand.x=Math.max(-.99,Math.min(.99,x));hand.y=Math.max(-.99,Math.min(.99,y));hand.down=q.down&&Math.abs(x)<1&&Math.abs(y)<1;g.step(1/60,hand,16,9);clock+=1/60;if(f.log==='2'&&Math.round(clock*60)%12===1)console.log(JSON.stringify([+clock.toFixed(2),[x,y].map(v=>+v.toFixed(2)),g.state.holding,g.state.region,g.state.lifted,g.last?.rest.toArray().map(v=>+v.toFixed(2)),g.last?.leg]))}
     if(f.log)console.log(JSON.stringify([hand,g.state,g.deed(),g.hand.root.visible,g.hand.root.matrix.elements.slice(12,15)]))
+    if(f.close){const at=V(0,.03,0).applyMatrix4(g.hand.root.matrix),e=g.hand.root.matrix.elements,out=V(e[4],e[5],e[6]),up=V(-e[8],-e[9],-e[10]),by=V(e[0],e[1],e[2]),a=Number(f.close)*Math.PI/180;return {from:at.clone().addScaledVector(out,.38).addScaledVector(up,.30*Math.cos(a)).addScaledVector(by,.30*Math.sin(a)),to:at,fov:34,open:.002}}
     return {...g.lens,from:g.lens.from.clone(),to:g.lens.to.clone()}
    }
   },

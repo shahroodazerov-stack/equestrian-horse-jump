@@ -19,7 +19,7 @@ const feel={
  brush:{dandy:.072,body:.080,hand:.05,pick:.02} as Record<Tool,number>,
  firm:{dandy:1,body:.72,hand:.12,pick:0} as Record<Tool,number>,
  light:.42,                   // slower than this over a ticklish place is gentle, in metres a second
- itch:2.4,cool:1.8,           // seconds on the place it likes until the lip goes long, and to forget it
+ itch:2.2,cool:4.5,           // seconds on the place it likes until the lip goes long, and to forget it
  clean:.16,                   // less dust than this is clean
  lift:1.1,pick:1.15           // seconds to lift a foot, metres of picking until it is clean
 }
@@ -28,9 +28,9 @@ export type GroomSay='itch'|'tickle'|'against'|'leg'|'foot'|'clean'
 export function groom(set:Stage,l:Loose,light:T.Object3D,m:Manner,{soil=.8,seed=1,shine=.2,heading=-256*Math.PI/180,place=V(),side=-1,say=()=>{}}:{soil?:number,seed?:number,shine?:number,heading?:number,place?:T.Vector3,side?:1|-1,say?:(what:GroomSay,at?:Region|number)=>void}={}){
  const coat=dusty(l,soil,seed,shine),body=touch(l,light,l.limber),hand=grip(set.world),air=motes(set.world,set.sun),r=rand(seed*31+5)
  const count={with:0,all:0,soft:0,hard:0},feet:[number,number,number,number]=[0,0,0,0],felt=[1,1,1,1],told=new Set<string>()
- const s={itch:0,cross:0,sore:0,calm:0,twitch:0,stamp:0,lifted:0,holding:-1,turn:0,itched:false,time:0,along:side<0?.80:.80,press:0,speed:0}
+ const s={itch:0,cross:0,sore:0,calm:0,twitch:0,stamp:0,lifted:0,holding:-1,turn:0,itched:false,time:0,along:.80,bent:0,goal:-1,press:0,speed:0}
  let last:Hit|undefined,now:Hit|undefined,lens:Lens={from:V(),to:V(),fov:40,open:.012},pose:ReturnType<Loose['pose']>|undefined,stamp=0,tool:Tool='dandy',flank=side
- const ray=new T.Raycaster(),normal=V(0,0,-1),spot=V(),shoulder=V(),elbow=V(),way=V(),root=new T.Matrix4(),tell=(k:GroomSay,at?:Region|number)=>{const key=k+(at??'');if(!told.has(key)){told.add(key);say(k,at)}}
+ const ray=new T.Raycaster(),normal=V(0,0,-1),spot=V(),shoulder=V(),elbow=V(),way=V(),lift=V(),up=V(0,.8,0),root=new T.Matrix4(),sole=new T.Matrix4(),tell=(k:GroomSay,at?:Region|number)=>{const key=k+(at??'');if(!told.has(key)){told.add(key);say(k,at)}}
  const world=(x:number,y:number,z:number)=>V(x,y,z).applyMatrix4(root)
  function view(){
   // At arm's length, a little behind the shoulder, so that its face is in sight.
@@ -39,7 +39,8 @@ export function groom(set:Stage,l:Loose,light:T.Object3D,m:Manner,{soil=.8,seed=
    const fore=s.holding%2===1,z=(s.holding<2?-1:1),u=ease(s.lifted),far=V(fore?.02:-1.32,1.02,z*.62),at=V(fore?.33:-.93,.47,z*.16),home=V(a-.34,1.60,flank*(.24+feel.arm)),to=V(a+.06,1.42,flank*.12)
    return {from:world(...home.lerp(far,u).toArray()),to:world(...to.lerp(at,u).toArray()),fov:mix(44,38,u),open:.010}
   }
-  return {from:world(a-.34,mix(1.52,1.60,front),flank*(.24+feel.arm)),to:world(a+mix(-.02,.06,front),mix(1.24,1.46,front),flank*.12),fov:44,open:.010}
+  const b=ease(s.bent)
+  return {from:world(a-mix(.34,.16,b),mix(mix(1.52,1.60,front),1.12,b),flank*(.24+feel.arm+.10*b)),to:world(a+mix(mix(-.02,.06,front),0,b),mix(mix(1.24,1.46,front),.50,b),flank*.12),fov:44,open:.010}
  }
  // Everything that happens in one sixtieth of a second.
  function tick(dt:number,h:Hand,width:number,height:number){
@@ -48,13 +49,16 @@ export function groom(set:Stage,l:Loose,light:T.Object3D,m:Manner,{soil=.8,seed=
   const c=set.camera;c.position.copy(lens.from);c.fov=lens.fov;c.aspect=width/height;c.lookAt(lens.to);c.updateProjectionMatrix();c.updateMatrixWorld()
   ray.setFromCamera(new T.Vector2(h.x,h.y),c);now=h.on?body.hit(ray.ray,stamp):undefined
   // The edge of the picture leads along the horse.
-  if(h.on&&Math.abs(h.x)>.78&&s.holding<0)s.along=clip(s.along-flank*-1*Math.sign(h.x)*-1*dt*.9*(Math.abs(h.x)-.78)/.22,-.75,.86)
+  if(h.on&&Math.abs(h.x)>.78&&s.holding<0)s.along=clip(s.along+flank*Math.sign(h.x)*dt*.9*(Math.abs(h.x)-.78)/.22,-.75,.86)
+  // Down at the lower edge one bends the knees, at the upper edge one stands up.
+  if(h.on&&Math.abs(h.y)>.74&&s.holding<0)s.bent=clip(s.bent-Math.sign(h.y)*dt*1.3*(Math.abs(h.y)-.74)/.26)
+  if(s.goal>=0){s.bent+=Math.sign(s.goal-s.bent)*Math.min(Math.abs(s.goal-s.bent),dt*1.3);if(s.bent===s.goal)s.goal=-1}
   s.press+=((h.down&&now?1:0)-s.press)*Math.min(1,dt*14)
   let itching=false,ticklish=false
   if(now){
    spot.copy(now.at);normal.lerp(now.normal,Math.min(1,dt*13)).normalize()
    // The elbow hangs below and beside the hand, the shoulder is beside the lens.
-   shoulder.set(.52,-.46,-.42).applyQuaternion(c.quaternion).add(lens.from);elbow.set(.17,-.27,.20).applyQuaternion(c.quaternion).add(spot).lerp(shoulder,.12)
+   shoulder.set(.46,-.66,-.40).applyQuaternion(c.quaternion).add(lens.from);elbow.set(.12,-.30,.20).applyQuaternion(c.quaternion).add(spot).lerp(shoulder,.12)
    if(last&&h.down&&last.rest.distanceTo(now.rest)<.35){
     way.subVectors(now.at,last.at);const far=way.length(),v=far/dt;s.speed+=(v-s.speed)*Math.min(1,dt*9)
     if(tool==='pick'){if(s.holding>=0&&s.lifted>.9&&now.leg===s.holding&&now.rest.y<.2)scrape(far)}
@@ -79,15 +83,22 @@ export function groom(set:Stage,l:Loose,light:T.Object3D,m:Manner,{soil=.8,seed=
   coat.twitch.value.w=Math.max(0,coat.twitch.value.w-dt*1.5)*(ticklish?1.02:1);coat.clock.value=s.time
   const pleased=h.down&&tool!=='pick'&&!ticklish&&s.cross<.2&&s.speed>.04;s.calm=clip(s.calm+(pleased?dt*(.05+.10*m.ease):-dt*.03))
   if(s.sore>.7&&s.stamp<=0)s.stamp=1;s.stamp=Math.max(0,s.stamp-dt/.75)
-  if(tool==='pick'&&now?.leg!==undefined&&now.leg>=0&&h.down&&s.holding<0&&feet[now.leg]<1){s.holding=now.leg;s.along=now.leg%2?.62:-.62}
+  if(tool==='pick'&&now?.leg!==undefined&&now.leg>=0&&h.down&&s.holding<0){
+   // Only the feet on this side. For the others one goes round.
+   const k=now.leg%2+(flank<0?0:2);if(feet[k]<1)s.holding=k
+  }
+  if(s.holding>=0)s.along+=((s.holding%2?.62:-.62)-s.along)*Math.min(1,dt*3)
   s.lifted=clip(s.lifted+(s.holding>=0&&feet[s.holding]<1?dt/feel.lift:-dt/.8));if(s.holding>=0&&s.lifted===0)s.holding=-1
   s.turn+=((now?1:0)-s.turn)*Math.min(1,dt*3)
   air.step(dt,s.time)
-  hand.show(!!now||s.press>.05);if(now||s.press>.05)hand.lay(spot,normal,elbow,shoulder,s.press,tool==='hand'?.1:0)
+  hand.show(!!now||s.press>.05);if(now||s.press>.05)hand.lay(spot,tool==='pick'?lift.copy(lens.from).sub(spot).normalize().multiplyScalar(.5).addScaledVector(normal,.3).add(up).normalize():normal,elbow,shoulder,s.press,tool==='hand'?.1:0)
   pose=l.pose(s.time,wish())
+  // The other hand carries the foot.
+  if(s.holding>=0&&s.lifted>.25){sole.multiplyMatrices(root,pose.soles[s.holding]);hand.hold(sole,s.holding<2?1:-1,elbow.set(-.16,-.30,.14).applyQuaternion(c.quaternion).add(spot.setFromMatrixPosition(sole)),shoulder.set(-.46,-.62,-.30).applyQuaternion(c.quaternion).add(lens.from))}
+  else hand.hold()
  }
  function scrape(far:number){
-  const k=s.holding;feet[k]=Math.min(1,feet[k]+far/feel.pick);if(r()<.5)air.puff(spot,V(0,-1,0),V(0,-.6,0),5)
+  const k=s.holding;feet[k]=Math.min(1,feet[k]+far/feel.pick);if(r()<.5)air.puff(spot,V(0,-1,0),V(0,-.6,0),1.1)
   if(feet[k]>=1)tell('foot',k)
  }
  function wish():Wish{
@@ -102,13 +113,13 @@ export function groom(set:Stage,l:Loose,light:T.Object3D,m:Manner,{soil=.8,seed=
  }
  function share(){const out:Partial<Record<Region,number>>={};for(const k of regions){const p=body.samples[k];if(p?.length)out[k]=p.filter(q=>coat.dust(q)<feel.clean).length/p.length}return out}
  return {
-  coat,hand,take(t:Tool){tool=t;hand.take(t);if(t!=='pick'&&s.holding>=0){feet[s.holding]=Math.min(feet[s.holding],.999);s.holding=s.lifted>0?s.holding:-1}},
+  coat,hand,take(t:Tool){s.goal=t==='pick'?1:-1;tool=t;hand.take(t);if(t!=='pick'&&s.holding>=0){feet[s.holding]=Math.min(feet[s.holding],.999);s.holding=s.lifted>0?s.holding:-1}},
   // Round to the other side, the way one goes: past the head.
   cross(){flank=flank<0?1:-1},
   get state(){return {...s,tool,region:now?.region,feet:[...feet]}},
   step(dt:number,h:Hand,width:number,height:number){for(let left=Math.min(dt,.1);left>1e-5;left-=1/60)tick(Math.min(left,1/60),h,width,height);if(pose)set.ground(l,pose)},
   draw(width:number,height:number,cut=false){set.draw(lens,width,height,cut)},
-  get lens(){return lens},
+  get lens(){return lens},get last(){return now},
   // Where a point of the standing body is in the picture now.
   screen(p:T.Vector3){const q=body.carried(p).applyMatrix4(root).project(set.camera);return [q.x,q.y] as const},
   share,

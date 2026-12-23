@@ -49,13 +49,27 @@ const lowering=bones.map((_,k)=>(.20+.80*(1-Math.exp(-2.2*k/links))/(1-Math.exp(
 const turning=bones.map((_,k)=>{const u=k/links;return .55*u+.45*ease(u)})
 export const lips=V(1.405,1.455,0),pollAt=V(1.080,1.969,0)
 
+// Which link a point beside the neck belongs to, as a number with a fraction.
+// The nearest place on the bones would jump where they bend, so all places
+// near by have a say.
+const spots=Array.from({length:85},(_,k)=>{
+ const u=(k-14)/8,e=clip(u,0,links),p=run.getPointAt(e/links),d=run.getTangentAt(e/links);return {u,x:p.x+d.x*(u-e)*run.getLength()/links,y:p.y+d.y*(u-e)*run.getLength()/links}
+})
+function along(x:number,y:number){
+ let near=1e9;for(const s of spots)near=min(near,(s.x-x)**2+(s.y-y)**2)
+ let sum=0,all=0;for(const s of spots){const w=Math.exp(-((s.x-x)**2+(s.y-y)**2-near)/.0072);sum+=w;all+=w*s.u}
+ // It ends softly at both ends.
+ const u=all/sum,soft=(v:number)=>v<-.6?0:v>.6?v:(v+.6)**2/2.4
+ return links-soft(links-soft(u))
+}
+
 // Hand the weight of the neck to the seven links. Mane and coat share the rule,
 // so hair and skin stay together however far the head goes down.
 const supple=new WeakMap<T.BufferGeometry,T.BufferGeometry>()
 function limber(g:T.BufferGeometry,from:number[],first:number,scale:T.Vector3){
  const known=supple.get(g);if(known)return known
  const out=new T.BufferGeometry(),at=g.attributes.position,index=g.attributes.skinIndex,weight=g.attributes.skinWeight,n=at.count
- const I=new Uint8Array(4*n),W=new Float32Array(4*n),p=V(),q=V()
+ const I=new Uint8Array(4*n),W=new Float32Array(4*n)
  for(let v=0;v<n;v++){
   let neck=0;const rest:[number,number][]=[]
   for(let k=0;k<4;k++){const j=index.getComponent(v,k),w=weight.getComponent(v,k);if(w<=0)continue;
@@ -64,15 +78,10 @@ function limber(g:T.BufferGeometry,from:number[],first:number,scale:T.Vector3){
    if(j===0&&at.getX(v)*scale.x>.90)continue;
    if(from.includes(j))neck+=w;else rest.push([j,w])}
   if(neck>0){
-   p.fromBufferAttribute(at,v).multiply(scale);p.z=0
-   // Nearest place along the bones, smoothly.
-   let best=0,far=1e9
-   for(let k=0;k<links;k++){
-    q.subVectors(bones[k+1],bones[k]);const l=q.lengthSq(),s=clip(p.clone().sub(bones[k]).dot(q)/l),d=q.multiplyScalar(s).add(bones[k]).distanceToSquared(p)
-    if(d<far){far=d;best=k+s}
-   }
-   const k=min(links-1,floor(best)),s=best-k
-   rest.push([first+k,neck*(1-s)],[first+k+1,neck*s])
+   const u=along(at.getX(v)*scale.x,at.getY(v)*scale.y),k=min(links,max(0,Math.round(u))),d=clip(u-k,-.5,.5)
+   // Three links share each hair, so that no crease runs across the neck
+   // where one bone ends and the next begins.
+   for(const [j,w] of [[k-1,.5*(.5-d)**2],[k,.75-d*d],[k+1,.5*(.5+d)**2]]){const own=first+min(links,max(0,j)),had=rest.find(r=>r[0]===own);if(had)had[1]+=neck*w;else rest.push([own,neck*w])}
   }
   rest.sort((a,b)=>b[1]-a[1]);rest.length=min(4,rest.length)
   const sum=rest.reduce((a,b)=>a+b[1],0)||1

@@ -28,14 +28,15 @@ export function dusty(l:Loose,soil:number,seed=1,shine=.2){
  map.magFilter=map.minFilter=T.LinearFilter
  // It lay on one side. There the dust is thick, with a cake of mud at the
  // hip, the elbow and the hock.
- const cakes=Array.from({length:9},(_,i)=>{const side=r()<.72?1:0,spot=[[-.72,1.22,.17],[-.60,.98,.13],[.30,.98,.14],[.55,1.10,.11],[-.80,.62,.09],[-.15,.98,.20],[.75,1.45,.09],[-.86,1.02,.10],[.60,.60,.07]][i];return {side,x:spot[0]+.1*(r()-.5),y:spot[1]+.1*(r()-.5),r:spot[2]*(.6+.7*r())}})
+ const cakes=Array.from({length:9},(_,i)=>{const side=r()<.72?1:0,spot=[[-.72,1.22,.17],[-.60,.98,.13],[.30,.98,.14],[.50,1.08,.11],[-.80,.62,.09],[-.15,.98,.20],[.62,1.30,.08],[-.86,1.02,.10],[.60,.60,.07]][i];return {side,x:spot[0]+.1*(r()-.5),y:spot[1]+.1*(r()-.5),r:spot[2]*(.6+.7*r())}})
  const grid=Array.from({length:80*80},r),noise=(x:number,y:number)=>{const i=Math.floor(x),j=Math.floor(y),f=ease(x-i),g=ease(y-j),at=(a:number,b:number)=>grid[((a%80+80)%80)*80+(b%80+80)%80];return (at(i,j)*(1-f)+at(i+1,j)*f)*(1-g)+(at(i,j+1)*(1-f)+at(i+1,j+1)*f)*g}
  for(let j=0;j<H;j++)for(let i=0;i<W;i++){
-  const x=i/scale+left,y=j/scale,k=4*(j*W+i),n=.55*noise(x*9,y*9)+.3*noise(x*23+7,y*23)+.15*noise(x*61,y*61+3)
+  const x=i/scale+left,y=j/scale,k=4*(j*W+i),a=.8*x+.6*y,b=.8*y-.6*x,n=.55*noise(a*9,b*9)+.3*noise(a*23+7,b*23)+.15*noise(b*61,a*61+3)
   for(let s=0;s<2;s++){
    let d=.16+.40*clip((y-1.35)/.35)+.22*clip((1.0-y)/.6)+(s?.22:0)
    // In drifts, as the straw let go of it.
-   d*=clip(-.55+2.9*n,.10,1.7)
+   d*=clip(-1.05+3.9*n,.06,1.7)
+   d=Math.min(d,.60)
    for(const c of cakes)if(c.side===s)d+=.75*ease(1.25-Math.hypot(x-c.x,(y-c.y)*.8)/c.r+.9*(n-.5))
    data[k+2*s]=Math.round(255*clip(d*soil*(x>1.0?.45:1)));data[k+2*s+1]=Math.round(128+100*shine)
   }
@@ -48,7 +49,7 @@ export function dusty(l:Loose,soil:number,seed=1,shine=.2){
   s.vertexShader='varying vec3 dustAt;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n dustAt=position;')
   s.fragmentShader=`varying vec3 dustAt;uniform sampler2D coatMap;uniform vec4 twitch_;uniform float clock_;float dust_,laid_,cake_,grit_;
    float dh_(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
-   float dn_(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(dh_(i),dh_(i+vec3(1,0,0)),f.x),mix(dh_(i+vec3(0,1,0)),dh_(i+vec3(1,1,0)),f.x),f.y),mix(mix(dh_(i+vec3(0,0,1)),dh_(i+vec3(1,0,1)),f.x),mix(dh_(i+vec3(0,1,1)),dh_(i+vec3(1,1,1)),f.x),f.y),f.z);}
+   float dn_(vec3 p){p=vec3(.80*p.x-.36*p.y+.48*p.z,.60*p.x+.48*p.y-.64*p.z,.80*p.y+.60*p.z);vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(dh_(i),dh_(i+vec3(1,0,0)),f.x),mix(dh_(i+vec3(0,1,0)),dh_(i+vec3(1,1,0)),f.x),f.y),mix(mix(dh_(i+vec3(0,0,1)),dh_(i+vec3(1,0,1)),f.x),mix(dh_(i+vec3(0,1,1)),dh_(i+vec3(1,1,1)),f.x),f.y),f.z);}
   `+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
    {
     vec4 c_=texture2D(coatMap,vec2((dustAt.x+1.08)/2.70,dustAt.y/2.26));vec2 own_=mix(c_.ba,c_.rg,smoothstep(.02,-.02,dustAt.z));
@@ -57,18 +58,20 @@ export function dusty(l:Loose,soil:number,seed=1,shine=.2){
     float n_=dn_(dustAt*31.)*.6+dn_(dustAt*83.)*.4;
     laid_=own_.y*2.-1.;dust_=clamp(own_.x*1.15-.25*(n_-.4)*step(.02,own_.x),0.,1.);
     // Dust sits on the tips of the hair. Mud holds them together in scales.
-    cake_=smoothstep(.62,.86,dust_+.42*(n_-.5));
+    float m_=dn_(dustAt*19.+2.5*n_)*.5+dn_(dustAt*47.)*.3+dn_(dustAt*120.)*.2;cake_=smoothstep(.62,1.02,dust_+.70*(m_-.5));
     float shows_=dust_*mix(.38+.95*grit_,1.,far_*.6);
-    vec3 tone_=mix(vec3(.300,.240,.172),vec3(.170,.122,.078)*(.72+.6*n_),cake_);
+    vec3 tone_=mix(vec3(.246,.224,.160),vec3(.170,.122,.078)*(.72+.6*n_),cake_);
     float light_=dot(diffuseColor.rgb,vec3(.3,.6,.1));tone_=mix(tone_,tone_*.62,smoothstep(.2,.45,light_));
-    diffuseColor.rgb=mix(diffuseColor.rgb,tone_,clamp(shows_*.60+cake_*.34,0.,.92));
+    diffuseColor.rgb=mix(diffuseColor.rgb,tone_,clamp(shows_*.54+cake_*.34,0.,.92));
     // Brushed the wrong way the roots show, and they are darker and duller.
     diffuseColor.rgb*=1.-.22*max(0.,-laid_)*(.6+.8*grit_);
+    // Clean and laid flat, the coat is deeper in colour than on the tray.
+    diffuseColor.rgb=mix(diffuseColor.rgb,pow(diffuseColor.rgb,vec3(1.06))*vec3(1.06,.98,.92),max(0.,laid_)*(1.-dust_));
     #ifdef HIDE_RICH
      hideDye=diffuseColor.rgb;
     #endif
    }`).replace('#include <metalnessmap_fragment>',`#include <metalnessmap_fragment>
-   roughnessFactor=clamp(roughnessFactor+.42*dust_+.16*max(0.,-laid_)-.13*max(0.,laid_)*(1.-dust_),.2,1.);
+   roughnessFactor=clamp(roughnessFactor+.42*dust_+.16*max(0.,-laid_)-.18*max(0.,laid_)*(1.-dust_),.2,1.);
    `).replace('#include <clearcoat_normal_fragment_begin>',`
    {
     // Ruffled hair stands in tufts. A twitch runs over the skin in rings.
@@ -81,7 +84,7 @@ export function dusty(l:Loose,soil:number,seed=1,shine=.2){
     }
    }
    #include <clearcoat_normal_fragment_begin>`).replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>
-   material.specularColor*=(1.-.80*dust_)*(1.+.55*max(0.,laid_))*(1.-.45*max(0.,-laid_));material.sheenColor*=1.+.25*dust_;`)
+   material.specularColor*=(1.-.80*dust_)*(1.+.85*max(0.,laid_))*(1.-.45*max(0.,-laid_));material.sheenColor*=1.+.25*dust_;`)
  }
  material.customProgramCacheKey=()=>key()+'-dusty';material.needsUpdate=true
  const at=(x:number,y:number,side:number)=>{const [u,v]=cell(x,y),i=Math.round(u),j=Math.round(v);return i<0||j<0||i>=W||j>=H?-1:4*(j*W+i)+(side<0?0:2)}

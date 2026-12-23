@@ -104,11 +104,11 @@ function straw(){
  `,'','normal=bend(normal,-vViewPosition,at,(sn_.xy*2.-1.)*1.3);'),'straw')
 }
 function glove(){
- const m=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.72,sheen:.35,sheenRoughness:.55,sheenColor:new T.Color(.30,.21,.13)})
+ const m=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.72,sheen:.35,sheenRoughness:.55,sheenColor:new T.Color(.17,.11,.07)})
  return placed(dress(m,'x',{tile:{value:weave('leather')}},'uniform sampler2D tile;vec3 tl_;',`
   tl_=texture2D(tile,at*7.).rgb;float w_=nn_(on_*46.),k_=nn_(on_*vec3(190.));
   // Roughout leather, darkest where it grips.
-  diffuseColor.rgb=vec3(.205,.118,.058)*(.62+.40*w_+.45*(tl_.b-.5)+.12*k_);
+  diffuseColor.rgb=vec3(.082,.043,.022)*(.62+.40*w_+.45*(tl_.b-.5)+.12*k_);
   diffuseColor.rgb*=mix(.55,1.,smoothstep(.1,.8,trim.b));
  `,'roughnessFactor+=.2*(tl_.b-.5)-.12*w_;','normal=bend(normal,-vViewPosition,at,(tl_.xy*2.-1.)*.55);'),'glove')
 }
