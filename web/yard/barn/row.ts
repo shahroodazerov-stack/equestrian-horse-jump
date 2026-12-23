@@ -18,10 +18,10 @@ export type Neighbour={look:Horse,mood:{manner:Manner,seed:number,lively:number}
 type Seat={who:Neighbour,horse:Loose,calm:ReturnType<typeof settle>,t:number,up:number,until:number,out:boolean,wait:number,plane:{value:T.Vector4},beside:{value:T.Vector4},n:number}
 export type Row=ReturnType<typeof row>
 export function row(set:Stage){
- const root=new T.Group(),shell=new T.MeshBasicMaterial({color:new T.Color(.0095,.0070,.0050),side:T.BackSide}),inside=new T.BoxGeometry(3.96,2.42,3).translate(0,1.23,-1.56)
+ const root=new T.Group(),shell=new T.MeshBasicMaterial({color:new T.Color(.0095,.0070,.0050),side:T.BackSide}),inside=new T.BoxGeometry(3.96,2.42,2.1).translate(0,1.23,-1.12)
  const places=doors.map(([x,z])=>{const g=new T.Group();g.position.set(x,0,z);g.rotation.y=faces;g.add(thing('front'),thing('door'),new T.Mesh(inside,shell));root.add(g);return g})
  root.name='row';root.traverse(o=>{o.castShadow=false})
- const seats:(Seat|undefined)[]=[],you=V(),look=V(),hay=V();let home:Box|undefined,wants:Neighbour[]=[],clock=0,shown=true,pending=false,turn=0
+ const seats:(Seat|undefined)[]=[],you=V(),look=V(),hay=V(),nose=V();let home:Box|undefined,wants:Neighbour[]=[],clock=0,shown=true,pending=false,turn=0
  const at=(k:number,x:number,y:number,z:number)=>places[k].localToWorld(V(x,y,z))
  const drop=(k:number)=>{const s=seats[k];if(s)set.remove(s.horse);seats[k]=undefined}
  // Head down at the hay, behind a door of its own and in a dark of its own.
@@ -31,7 +31,7 @@ export function row(set:Stage){
  }
  function seat(k:number,who:Neighbour){
   const horse=set.beside(who.look,{seed:who.mood.seed,lively:who.mood.lively}),s={who,horse,t:7*chance(who.mood.seed,k),plane:{value:new T.Vector4()},beside:{value:new T.Vector4()},n:0} as Seat
-  indoors(horse.root,s.plane,s.beside);settleIn(k,s);seats[k]=s
+  indoors(horse.root,s.plane,s.beside);settleIn(k,s);seats[k]=s;pose(k,s,1e-3)
   // It is shown when the graphics card knows it, and until then its door is empty.
   void set.ready().catch(()=>{}).then(()=>{if(s.horse===horse&&seats.includes(s))horse.root.visible=shown})
  }
@@ -42,8 +42,8 @@ export function row(set:Stage){
    s.until=s.out?mix(3.2,7.5,r)*(shy?.6:1):mix(9,24,r)*mix(1.2,.7,mood.lively)
   }
   s.up=clip(s.up+(s.out?dt/mix(1.7,1.0,mood.lively):-dt/2.2));const u=ease(s.up),place=at(k,.04,0,-mix(1.62,shy?1.18:.96,u))
-  hay.copy(at(k,.22,.42,-.42));look.copy(hay).lerp(you,u)
-  s.horse.pose(s.t,s.calm(dt,{place,heading:faces-Math.PI/2+home!.root.rotation.y,look,heed:.62*u,level:mix(-.85,mix(-.02,.25,mood.lively),u),reach:hay,near:.96*(1-u),hark:u>.3?[you,you]:[u>.05?you:undefined,undefined],chew:u<.3?.9:s.t%9<3?.55:0}))
+  hay.copy(at(k,.22,.42,-.42));look.copy(hay).lerp(you,u);nose.copy(hay).lerp(at(k,-.10+.03*Math.sin(s.t*.6),1.50+.03*Math.sin(s.t*.8),.92),u)
+  s.horse.pose(s.t,s.calm(dt,{place,heading:faces-Math.PI/2+home!.root.rotation.y,look,heed:.62*u,level:mix(-.85,mix(-.02,.25,mood.lively),u),reach:nose,near:shy?.96*(1-u):mix(.96,.84,u),hark:u>.3?[you,you]:[u>.05?you:undefined,undefined],chew:u<.3?.9:s.t%9<3?.55:0}))
  }
  return {
   root,

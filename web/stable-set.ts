@@ -46,8 +46,10 @@ const lookup=`
  // is a window and has the colour of the sky, everything else that of the light
  // that comes in. A lamp shines on what is near it.
  vec3 lit(vec3 s,vec3 at){
-  float pane=smoothstep(2.2,7.,dot(s,vec3(.2126,.7152,.0722)));vec3 d=lampAt.xyz-at;
-  return s*(mix(toneAt,paneAt,pane)+(1.-pane)*lampAt.w/(1.+.42*dot(d,d))*lampTone);}
+  float bright=dot(s,vec3(.2126,.7152,.0722)),pane=smoothstep(2.2,7.,bright);s=mix(s,vec3(bright),pane*clamp(1.-paneAt.g,0.,1.));vec3 d=lampAt.xyz-at;
+  // The shade keeps its light from the roof.
+  float fall=lampAt.w*smoothstep(-.12,.42,d.y/length(d))/(1.+.60*dot(d,d));
+  return s*(mix(toneAt,paneAt,pane)+(1.-pane)*fall*lampTone);}
  vec3 seen(vec3 at){
   vec3 d=normalize(at-tripod);vec2 uv=vec2(atan(d.z,d.x)*.15915494,.5+asin(clamp(d.y,-1.,1.))*.31830989);
   // Behind the seam of the picture the derivative jumps. Take the smaller.
@@ -191,7 +193,7 @@ export async function stableSet(r:T.WebGLRenderer,models:{full:T.Object3D,light?
   probe.sh.coefficients.forEach((c,i)=>c.set(noon.sh[i].x*around[0],noon.sh[i].y*around[1],noon.sh[i].z*around[2]))
   world.environmentIntensity=noon.env*grey;world.userData.ambient=noon.ambient*grey
   sun.color.setRGB(noon.sun.r*beam[0],noon.sun.g*beam[1],noon.sun.b*beam[2]);sun.position.copy(noon.at).applyAxisAngle(new T.Vector3(0,1,0),-from[0]*rad);sun.position.y=noon.at.y*from[1]
-  hour.lampAt.value.w=2.1*lamp;mark.color.setRGB(1,.62,.30);mark.intensity=lamp*13
+  hour.lampAt.value.w=1.7*lamp;mark.color.setRGB(1,.62,.30);mark.intensity=lamp*13
  }
  // Where the lamp hangs, in the world.
  const hangLamp=(at:T.Vector3)=>{mark.position.copy(at);hour.lampAt.value.set(at.x,at.y,at.z,hour.lampAt.value.w)}

@@ -29,6 +29,7 @@ import {treats} from '../care'
 import {yard,type Way,type Yard} from './play'
 import {besides,dressed,firstLine,lifeIn,moodOf,papersIn,spent,stalls,store,type Stall,type Stalls} from './stalls'
 import {hourOf} from '../barn/hour'
+import {hideStill,showStill,whileNobodyWaits} from '../barn/still'
 
 type Mode='box'|'slate'|'work'|'after'
 let made:Yard|undefined,turn=0,from='home',mode:Mode='box',at=0,all:Stalls,now:Life|undefined,kind:Hung|undefined
@@ -50,12 +51,17 @@ export function openYard(){
  hands?.dispose();hands=handOf(canvas);steer??=input.steerCam;acts??=input.action
  input.steerCam=(x,y)=>{if(mode!=='box'||!hands)return;const h=hands.hand;h.on=true;h.x=Math.max(-1,Math.min(1,h.x+x*.8));h.y=Math.max(-1,Math.min(1,h.y-y))}
  // The words wait for the light. If it takes too long they come alone.
- if(app.view.models()){document.body.classList.add('yard-dark');later(9000,light)}
- render();if(made)step_('in');else void build()
+ // Until then the empty box stands there, and somebody is at the hay in it.
+ const models=app.view.models(),mine=++turn;if(models){document.body.classList.add('yard-dark','yard-far');later(9000,()=>{light();document.body.classList.remove('yard-far')})}
+ render();if(made)step_('in');else if(models){void showStill(...hour()).then(()=>build(mine));knock()}
 }
+const hour=()=>[hourOf(weekOf(all.at),spent(all),all.list[0]?.seed),weekOf(all.at)] as const
+function knock(){later(140,()=>hear?.play('bolt1',1,.25));const munch=()=>{if(showing||mode!=='box'||stall().away)return;hear?.bed('chew',.7);hear?.bed('wind',.5);later(200,munch)};later(700,munch)}
 const light=()=>document.body.classList.remove('yard-dark')
-async function build(){
- const mine=++turn,models=app.view.models()
+// The files of the barn come while the first page stands still.
+whileNobodyWaits({home:()=>app.screen==='home'&&!!app.view,heavy:()=>app.cfg.quality!==1,hour:()=>{const all=stalls(app.disk.career);return [hourOf(weekOf(all.at),spent(all),all.list[0]?.seed),weekOf(all.at)]},texture:()=>app.view.r.capabilities.maxTextureSize,low})
+async function build(mine:number){
+ const models=app.view.models();if(mine!==turn||app.screen!=='yard')return
  // Without a picture the page still answers, as in the tests of the interface.
  if(!models)return
  try{
@@ -63,9 +69,9 @@ async function build(){
   const got=await yard(v.r,models,app.idle,{low:low(),rich:cinematic,software:v.software},()=>[innerWidth,innerHeight],hear)
   if(mine!==turn||app.screen!=='yard'){got.dispose();return}
   made=got;step_('in')
- }catch(error){console.error(error);light();if(mine===turn)toast(tr`The yard could not be shown. The groom looks after the horses.`)}
+ }catch(error){console.error(error);light();document.body.classList.remove('yard-far');if(mine===turn)toast(tr`The yard could not be shown. The groom looks after the horses.`)}
 }
-const guest=()=>{const s=stall(),l=now;return {look:looks(s),mood:l?moodOf(l,all.at):{manner:{} as never,seed:1,lively:.5},slate:slate(),away:!l,dirt:l?.body.dirt??0,shine:l?.body.shine??50,weight:l?.body.weight??50,beside:besides(all,at,looks),week:weekOf(all.at),hour:hourOf(weekOf(all.at),spent(all),all.list[0]?.seed)}}
+const guest=()=>{const s=stall(),l=now;return {look:looks(s),mood:l?moodOf(l,all.at):{manner:{} as never,seed:1,lively:.5},slate:slate(),away:!l,dirt:l?.body.dirt??0,shine:l?.body.shine??50,weight:l?.body.weight??50,beside:besides(all,at,looks),week:hour()[1],hour:hour()[0]}}
 // The same clothes stay the same object, so that nobody is built twice.
 const worn=new WeakMap<object,{key:string,look:ReturnType<typeof dressed>}>()
 function looks(s:Stall){const look=dressed(s.horse),key=JSON.stringify(look),had=worn.get(s.horse);if(had?.key===key)return had.look;worn.set(s.horse,{key,look});return look}
@@ -79,7 +85,7 @@ function step_(way:Way){
 function leaveYard(){
  turn++;hush();hands?.dispose();hands=undefined;made?.dispose();made=undefined;hear?.dispose();hear=undefined;kind=undefined;showing=running=false
  if(steer){input.steerCam=steer;steer=undefined}if(acts){input.action=acts;acts=undefined}
- document.body.classList.remove('in-yard','yard-dark');canvas.classList.remove('away');app.menuDirty=true;app.lastView=0
+ hideStill(true);document.body.classList.remove('in-yard','yard-dark','yard-far');canvas.classList.remove('away');app.menuDirty=true;app.lastView=0
 }
 // Whatever other page comes to the front, the barn is taken down.
 let watched=false
@@ -208,10 +214,10 @@ onScreen('yard',{open:openYard,frame(t,dt){
  if(!showing){
   if(!app.pendingDraw){made.draw();app.pendingDraw=firstView(app.view.r);return}
   if(!canDraw())return
-  discardDraw();showing=true;canvas.classList.remove('away');light();app.lastView=0
+  discardDraw();showing=true;canvas.classList.remove('away');light();hideStill();app.lastView=0
  }
  if(t-app.lastView<(software?40:gaps[app.cfg.fps]-1.5)||!canDraw())return
- discardDraw();made.draw();app.lastView=t;place()
+ discardDraw();made.draw();app.lastView=t;place();document.body.classList.toggle('yard-far',mode==='box'&&!made.near)
  if(software)app.pendingDraw=firstView(app.view.r)
 }})
 onScreen('yard-out',{open(){leaveYard();if(from==='career')career.open();else if(from==='else')screenOf('else')!.open!();else goHome()}})

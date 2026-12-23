@@ -39,6 +39,8 @@ export async function stage(r:T.WebGLRenderer,models:Models,still:Float32Array,q
    const e=c.root.elements,k=Math.hypot(e[0],e[2]);barn.stood.underAt.value.set(e[12],e[14],e[0]/k,-e[2]/k)
    h.feet.forEach((f,i)=>{const m=f.matrix.elements;barn.stood.feetAt.value[i].set(m[12]*k,m[14]*k,Math.exp(-Math.max(0,m[13])*22))})
   },
+  // Nobody stands there.
+  bare(){barn.stood.underAt.value.set(99,99,1,0);for(const f of barn.stood.feetAt.value)f.z=0},
   draw(lens:Lens,width:number,height:number,cut=false){
    camera.position.copy(lens.from);camera.fov=lens.fov;camera.aspect=width/height;camera.clearViewOffset();camera.lookAt(target.copy(lens.to))
    camera.updateProjectionMatrix();camera.updateMatrixWorld()

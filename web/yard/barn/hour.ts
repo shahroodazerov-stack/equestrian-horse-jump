@@ -21,13 +21,13 @@ export const outside=(h:Hour):Hour=>({...h,at:clip(h.at,8,15.5)})
 // The light at some moments of a day whose sun sets at 19 o'clock.
 const day:[number,Daylight][]=[
  [6.2,{tone:[.50,.56,.70],pane:[.42,.50,.70],around:[.44,.50,.66],sun:[.45,.42,.45],from:[-16,.62],lamp:.55}],
- [7.6,{tone:[.88,.88,.92],pane:[1.05,.94,.80],around:[.80,.85,.98],sun:[1.12,.90,.64],from:[-15,.70],lamp:0}],
- [10,{tone:[.98,.99,1.02],pane:[1,1,1],around:[.96,.98,1.04],sun:[1.04,.99,.92],from:[-6,.92],lamp:0}],
+ [7.6,{tone:[.70,.76,.90],pane:[1.10,1.0,.90],around:[.74,.84,1.06],sun:[1.22,.98,.70],from:[-17,.62],lamp:0}],
+ [10,{tone:[.94,.97,1.03],pane:[1,1,1],around:[.96,.98,1.04],sun:[1.04,.99,.92],from:[-6,.92],lamp:0}],
  [13,{tone:[1,1,1],pane:[1,1,1],around:[1,1,1],sun:[1,1,1],from:[0,1],lamp:0}],
  [16.4,{tone:[1.05,.94,.80],pane:[1.10,.90,.66],around:[.98,.93,.84],sun:[1.14,.88,.60],from:[12,.78],lamp:0}],
- [18.2,{tone:[.96,.74,.54],pane:[1.10,.62,.28],around:[.76,.66,.58],sun:[1.22,.64,.28],from:[20,.52],lamp:.12}],
- [19.4,{tone:[.36,.35,.42],pane:[.20,.23,.38],around:[.36,.36,.44],sun:[.20,.20,.28],from:[22,.6],lamp:.85}],
- [20.4,{tone:[.115,.125,.175],pane:[.010,.014,.030],around:[.20,.195,.235],sun:[.050,.065,.12],from:[10,1],lamp:1}]
+ [18.2,{tone:[.82,.54,.33],pane:[1.15,.56,.20],around:[.66,.56,.52],sun:[1.42,.66,.24],from:[22,.46],lamp:.10}],
+ [19.4,{tone:[.24,.23,.32],pane:[.16,.19,.36],around:[.32,.31,.42],sun:[.20,.20,.28],from:[22,.6],lamp:.85}],
+ [20.4,{tone:[.056,.060,.092],pane:[.005,.007,.016],around:[.175,.165,.205],sun:[.050,.065,.12],from:[10,1],lamp:1}]
 ]
 const blend=(a:Daylight,b:Daylight,u:number)=>Object.fromEntries(Object.entries(a).map(([k,v])=>{const w=b[k as keyof Daylight];return [k,Array.isArray(v)?v.map((x,i)=>mix(x,(w as number[])[i],u)):mix(v as number,w as number,u)]})) as unknown as Daylight
 export function daylight({at,wet}:Hour,week=12):Daylight{

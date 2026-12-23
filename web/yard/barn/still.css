@@ -1,0 +1,10 @@
+/* The barn before the barn is there: a photograph of the game, taken from where
+   you come in. It lies under the canvas, and the real picture grows out of it. */
+#yard-still{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;user-select:none;opacity:1}
+#yard-still.early{filter:brightness(.90) saturate(.86) hue-rotate(6deg)}
+#yard-still.wet{filter:brightness(.78) saturate(.72)}
+body.in-yard.yard-first canvas#arena{transition:opacity .9s cubic-bezier(.45,0,.4,1)}
+/* On the way to the box the names of the things wait until one can read them. */
+.yard.box .things{transition:opacity .6s}
+body.yard-far .yard.box .things{opacity:0;transition:none}
+@media(prefers-reduced-motion:reduce){body.in-yard.yard-first canvas#arena{transition:opacity .2s}}

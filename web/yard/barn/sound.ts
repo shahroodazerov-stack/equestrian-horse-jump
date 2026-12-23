@@ -15,13 +15,14 @@ const lies:Record<Cue|Bed,[number,number]>={
 const loud:Record<Cue|Bed,number>={bolt1:.20,bolt2:.24,blow:.20,sniff1:.46,sniff2:.46,sniff3:.46,sniff4:.46,dandy:1.05,body:.95,chew:.95,wind:.42},swell:Record<Bed,[number,number]>={dandy:[.020,.055],body:[.030,.080],chew:[.25,.30],wind:[1.6,.5]}
 let data:AudioBuffer|undefined,pending:Promise<void>|undefined
 // Decoded once for the whole game. Under three megabytes in memory.
+export const fetchSound=()=>load()
 function load(){
  return pending??=fetch('./stable/yard.mp3').then(r=>{if(!r.ok)throw Error('No sound of the yard');return r.arrayBuffer()}).then(b=>new OfflineAudioContext(1,1,32000).decodeAudioData(b)).then(b=>{data=b}).catch(()=>{})
 }
 export type Ears=ReturnType<typeof ears>
 export function ears(audio:{a?:AudioContext,fx?:GainNode},share:()=>number){
  type Running={node:AudioBufferSourceNode,gain:GainNode,level:number,rate:number}
- const beds=new Map<Bed,Running>(),once=new Set<AudioBufferSourceNode>(),played:string[]=[];let out:GainNode|undefined,over=false,nth=0
+ const beds=new Map<Bed,Running>(),once=new Set<AudioBufferSourceNode>(),played:string[]=[],when=new Map<Cue,number>();let out:GainNode|undefined,over=false,nth=0
  const ready=()=>!over&&!!data&&audio.a?.state==='running'&&!!audio.fx
  const door=()=>{const a=audio.a!;if(!out){out=a.createGain();out.connect(audio.fx!)}out.gain.value=share();return out}
  void load()
@@ -31,8 +32,10 @@ export function ears(audio:{a?:AudioContext,fx?:GainNode},share:()=>number){
    if(!ready())return false
    const a=audio.a!,node=a.createBufferSource(),gain=a.createGain(),side=a.createStereoPanner(),[from,long]=lies[cue]
    node.buffer=data!;node.playbackRate.value=rate;gain.gain.value=loud[cue]*level;side.pan.value=clip(pan,-1,1);node.connect(gain).connect(side).connect(door())
-   once.add(node);node.onended=()=>{once.delete(node);node.disconnect();gain.disconnect();side.disconnect()};node.start(0,from,long);played.push(cue);if(played.length>20)played.shift();return true
+   once.add(node);node.onended=()=>{once.delete(node);node.disconnect();gain.disconnect();side.disconnect()};node.start(0,from,long);when.set(cue,a.currentTime);played.push(cue);if(played.length>20)played.shift();return true
   },
+  // Whether it has sounded in the last quarter of a minute.
+  lately:(cue:Cue)=>when.has(cue)&&(audio.a?.currentTime??0)-when.get(cue)!<15,
   sniff(level=1,pan=0){return this.play(('sniff'+(1+nth++%4)) as Cue,level,pan,.95+.1*((nth*.618)%1))},
   // A sound that lasts, as loud as whatever makes it is busy. Ask every picture.
   bed(name:Bed,level:number,rate=1){
