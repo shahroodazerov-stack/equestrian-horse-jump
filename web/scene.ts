@@ -11,6 +11,7 @@ import {exposeUnlit} from './daylit'
 import {deposit} from './deposit'
 import {groundDetail} from './ground-scan'
 import {pupil,shutterOpen} from './lens'
+import {onlySeen} from './in-sight'
 import {economy,thrifty} from './lite'
 import {soakPair} from './light/soak'
 import {separate,withDetail} from './mesh'
@@ -56,6 +57,7 @@ export async function gameView(canvas:HTMLCanvasElement){
  let trackHorn:((tick:number)=>void)|undefined
  let streams:(()=>void)[]=[]
  let mark:ReturnType<typeof spot>|undefined
+ let sight:ReturnType<typeof onlySeen>|undefined
  let scale=1
  const crew=cameraman(camera,()=>optics)
  const resize=(s=scale)=>{
@@ -129,6 +131,7 @@ export async function gameView(canvas:HTMLCanvasElement){
    mark=c.mode===1?undefined:spot(sc)
    subject(actor.root)
    exposeUnlit(sc)
+   sight=onlySeen(sc,land.key)
   })
  }
  // Keep the shadow window on the same tick as the moving geometry,
@@ -156,6 +159,7 @@ export async function gameView(canvas:HTMLCanvasElement){
   land.blades?.update(s,camera.position)
   land.beds.select(camera,canvas.height)
   land.selectSockets(camera,canvas.height)
+  sight?.arrange(guest?.eye??camera)
   if(!home||!saved)land.relay?.update(r,actor.root,actor.rider,s[0],h,camera,travel)
   if(!home)reflection?.update(r,guest?.eye??camera)
   land.distant?.render(r,rival.root?[actor.root,rival.root]:[actor.root],x,z)
