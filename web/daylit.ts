@@ -33,6 +33,8 @@ export function lightVenue(sc:T.Scene,c:Course,{plate:p,rig}:Photo,low:boolean,r
  if(rig.sun<1.2)distant.light.shadow.radius=3
  const air=horizonColour(p,rig.sky)
  sc.userData.exposure=rig.exposure
+ // Low sun in moist air makes beams between the trees and stands.
+ if(rig.disc&&rig.sun>2)sc.userData.shafts={sun:axis,key:new T.Vector3(...rig.tint).multiplyScalar(rig.sun*(.022+.034*Math.max(0,1-axis.y*1.6))*Math.min(1.5,.55+rig.haze*320))}
  // Mean radiance of open sky, used to rate the light in crevices.
  sc.userData.ambient=rig.sky/Math.PI
  // Unlit scenery stores its colour under a white of one.

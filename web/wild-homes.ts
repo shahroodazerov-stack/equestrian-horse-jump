@@ -18,7 +18,7 @@ export function onRow(fields:readonly Field[],x:number,v:number):[number,number]
 }
 const plan=(x:number,z:number,w:number,d:number,a:number)=>{const c=Math.cos(a),s=Math.sin(a);return [[-w/2,-d/2],[w/2,-d/2],[w/2,d/2],[-w/2,d/2]].flatMap(([p,q])=>[x+p*c-q*s,z+p*s+q*c])}
 export function settle(root:T.Object3D,r:Relief,sun:T.Vector3,low:boolean){
- const {b,c}=r,{f,r:river,l}=riverOf(c)!,q=rand(l.seed*6151),keep:Spot[]=[],solid:{x:number,z:number,w:number,h:number}[]=[],list:Building[]=[]
+ const {b,c}=r,{f,r:river,l}=riverOf(c)!,q=rand(l.seed*6151),keep:Spot[]=[{x:c.spawn[0]-7*c.g[0].d[0],v:c.spawn[1]-7*c.g[0].d[1],r:15}],solid:{x:number,z:number,w:number,h:number}[]=[],list:Building[]=[]
  const house=(x:number,v:number,w:number,d:number,h:number,a:number,o:Partial<Building>={})=>{
   if(r.near(x,v)<Math.hypot(w,d)/2+11)return
   const y=Math.min(...[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>r.height(x+i*w*.4,v+j*d*.4)));list.push({k:0,h,b:0,y:y-.25,r:1,c:'',rc:'',m:'',n:'',p:plan(x,-v,w,d,a),...o});keep.push({x,v,r:Math.hypot(w,d)*.62+2});solid.push({x,z:-v,w:Math.max(w,d)*.55,h:h*.8})

@@ -14,7 +14,7 @@ from numba import njit, prange
 from PIL import Image
 from scipy.ndimage import gaussian_filter, map_coordinates
 sys.path.insert(0, __file__.rsplit('/', 1)[0])
-from places import PLACES, SITES
+from places import PLACES, SITES, LANDS
 
 # The pictures were graded to please. Bring them back to measured reflectance.
 TONE = dict(athens=(.64, .76, .80), monaco=(.86, .93, .92), rome=(.9, .95, .9))
@@ -92,13 +92,15 @@ def relief(e, n, d, wood, rock, scrub, G, C, B, tree):
 
 
 @njit(parallel=True, fastmath=True)
-def march(bearing, columns, rows, e0, e1, eye, N, nf, F, ff, wood, rock, scrub, mf, wood2, rock2, scrub2, mf2, S0, s0, S1, s1, S2, s2, shade, G, C, B, T, tree, low, high, sea):
+def march(bearing, columns, rows, e0, e1, eye, N, nf, F, ff, wood, rock, scrub, mf, wood2, rock2, scrub2, mf2, S0, s0, S1, s1, S2, s2, shade, G, C, B, T, tree, low, high, sea, snow0, snow1, clear):
     A = np.zeros((rows, columns, 4), np.float32); M = np.zeros((rows, columns, 4), np.float32); de = (e1 - e0) / rows
     base = ground(0., 0., 0., N, nf, F, ff) + eye
     for c in prange(columns):
         a = bearing - math.pi + (c + .5) / columns * 2 * math.pi; sa = math.sin(a); ca = math.cos(a); d = low; top = e0; row = 0; pr = 0.; pg = 0.; pb = 0.
         while d < high and row < rows:
             e = d * sa; n = d * ca; h0 = ground(e, n, d, N, nf, F, ff)
+            # The landscape of the game lies here. Its own hills take over.
+            if d < clear * 3.6: h0 = min(h0, base - eye) + max(0., h0 - base + eye) * smooth(clear, clear * 3.6, d)
             near = max(abs(e), abs(n)) < 8600.
             if near: w = pick(wood, mf, e, n); r = pick(rock, mf, e, n); s = pick(scrub, mf, e, n)
             else: w = pick(wood2, mf2, e, n); r = pick(rock2, mf2, e, n); s = pick(scrub2, mf2, e, n)
@@ -122,6 +124,10 @@ def march(bearing, columns, rows, e0, e1, eye, N, nf, F, ff, wood, rock, scrub, 
                     spots = smooth(.05, .55, wrap(B, e / .55, n / .55) * .8 + wrap(B, n / .19, e / .19) * .5 + .35 * wrap(G, e / 11., n / 11.)); bush = wrap(C, e / .23, n / .23); x = .90 * s * (.25 + .75 * spots) * smooth(.12, .5, bush * (.55 + .75 * spots))
                     cr = (cr * (1 - .65 * w) + .65 * w * y * .80) * u * max(.3, v); cg = (cg * (1 - .65 * w) + .65 * w * y * 1.14) * u * max(.3, v); cb = (cb * (1 - .65 * w) + .65 * w * y * .44) * u * max(.3, v)
                     cr = cr * (1 + .30 * s * (1 - spots)) * (1 - x) + x * .046 * (.6 + .8 * bush); cg = cg * (1 + .30 * s * (1 - spots)) * (1 - x) + x * .050 * (.6 + .8 * bush); cb = cb * (1 + .30 * s * (1 - spots)) * (1 - x) + x * .024 * (.6 + .8 * bush)
+                if h0 > snow0 - 300. and snow0 > 0.:
+                    # Snow keeps off the steep faces and runs far down the gullies.
+                    lie = smooth(snow0, snow1, h0 + 210. * wrap(G, e / 9., n / 9.) + 120. * wrap(B, e / 2.1, n / 2.1) - 260. * w) * smooth(.40, .66, nz + .10 * wrap(G, n / 2.6, e / 2.6) + .05 * wrap(B, e / .8, n / .8))
+                    cr = cr * (1 - lie) + .575 * lie; cg = cg * (1 - lie) + .590 * lie; cb = cb * (1 - lie) + .615 * lie
                 k = min(1.15, max(.35, k)); ld = math.log(d / 200.) / math.log(500.)
                 while row < rows and e0 + (row + .5) * de <= t:
                     j = rows - 1 - row; A[j, c, 0] = cr * k; A[j, c, 1] = cg * k; A[j, c, 2] = cb * k; A[j, c, 3] = 1; M[j, c, 0] = nx; M[j, c, 1] = ny; M[j, c, 2] = nz; M[j, c, 3] = ld; row += 1
@@ -141,7 +147,7 @@ def masks(sat, frame, H, hf, tall):
 
 def render(tiles, out, name):
     lat, lon, eye, north = PLACES[name]; N, nf = mosaic(tiles, 'dem', 13, lat, lon, 13000); F, ff = mosaic(tiles, 'dem', 11, lat, lon, 75000)
-    N = gaussian_filter(N, .9); F = gaussian_filter(F, .6); site = SITES.get(name, {}); sea = name == 'monaco' or site.get('coast', False); start = site.get('near', 690.) if site else 190.
+    N = gaussian_filter(N, .9); F = gaussian_filter(F, .6); site = LANDS.get(name) or SITES.get(name, {}); snow = site.get('snow', (0., 0.)); sea = name == 'monaco' or site.get('coast', False); start = site.get('near', 690.) if site else 190.
     if site.get('level'): # the survey from orbit measured the roofs of the town
         k = site['level']; base_ = float(np.median(N[int(nf[1]) - 20:int(nf[1]) + 20, int(nf[0]) - 20:int(nf[0]) + 20])); N = np.where(N < .6, N, base_ + (gaussian_filter(N, 6) - base_) * k).astype(N.dtype)
     # Lakes the radar could not read: latitude, longitude and radius in metres.
@@ -160,14 +166,15 @@ def render(tiles, out, name):
     S0, S1, S2 = flat(*s[0], N, nf), flat(*s[1], F, ff), flat(*s[2], F, ff); tall = dict(calgary=2150, monaco=1500).get(name, 5000)
     if lakes:
         k = lake(S0.shape[1:], (*s[0][1][:2], 1 / s[0][1][3])); S0 = S0 * (1 - k) + k * np.array([.020, .046, .050], 'f4')[:, None, None]; S0 = S0.astype('f4').copy()
+    if name in ('bernese', 'oshino'): tall = 2050
     m0 = masks(S0, s[0][1], N, nf, tall)
     if lakes: m0 = [(m * (1 - k)).astype('f4') for m in m0]
     m1 = masks(S1, s[1][1], F, ff, tall)
     shade = 1 - np.clip((gaussian_filter(N, 7) - N) / 60, -.12, .5); shade = shade.astype('f4')
     G = tileable(2048, 1, 6, 8, True, .55); B = tileable(1024, 2, 24, 5, False, .6); C, T = crowns(1024, 3, 5200)
     tree = dict(calgary=15., athens=7., monaco=8.).get(name, 12.); arg = (N, nf, F, ff, *m0, s[0][1], *m1, s[1][1], S0, s[0][1], S1, s[1][1], S2, s[2][1], shade, G, C, B, T, tree)
-    A, M = march(math.radians(north), 1440, 720, math.radians(-2), math.radians(30), eye, *arg, start, 78000., sea); high = 32 * (1 - np.argmax(A[..., 3].any(1)) / 720) - 2
-    e0, e1 = -1.2, high * 1.04 + .4; A, M = march(math.radians(north), HALF * 2 * SS, ROWS * SS, math.radians(e0), math.radians(e1), eye, *arg, start, 78000., sea)
+    A, M = march(math.radians(north), 1440, 720, math.radians(-2), math.radians(30), eye, *arg, start, 78000., sea, *map(float, snow), float(site.get('clear', 0))); high = 32 * (1 - np.argmax(A[..., 3].any(1)) / 720) - 2
+    e0, e1 = -1.2, high * 1.04 + .4; A, M = march(math.radians(north), HALF * 2 * SS, ROWS * SS, math.radians(e0), math.radians(e1), eye, *arg, start, 78000., sea, *map(float, snow), float(site.get('clear', 0)))
     k = lambda a: a.reshape(ROWS, SS, HALF * 2, SS, 4).mean((1, 3)); cover = k(A)[..., 3]; A = k(np.dstack([A[..., :3] * A[..., 3:], A[..., 3]])); M = k(M * A.repeat(SS, 0).repeat(SS, 1)[..., 3:] ** 0 * 1.)
     w = np.maximum(cover, 1e-3)[..., None]; rgb = A[..., :3] / w; form = M / w
     # Let colour and distance run on past the skyline, for clean filtering.

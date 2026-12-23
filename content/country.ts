@@ -7,11 +7,11 @@ export type Land={id:string,city:string,region:string,flag:string,name:string,li
  // Two hollows on the river. Beach tracks follow a level strand instead.
  a:P,b:P,strand?:number,flip?:1|-1,seed:number}
 export const lands:readonly Land[]=[
- {id:'alps',city:'Lauterbrunnen',region:'Bernese Oberland',flag:'ch',name:'Alpine valley',line:'Flower meadows, dark firs and a river the colour of glacier ice.',length:'',a:[116,814],b:[290,516],seed:3},
+ {id:'alps',city:'Mürren',region:'Bernese Oberland',flag:'ch',name:'Alpine meadows',line:'Flower meadows and dark firs below the Eiger, Mönch and Jungfrau.',length:'',a:[116,814],b:[290,516],seed:3},
  {id:'jungle',city:'Sarapiquí',region:'Costa Rica',flag:'cr',name:'Rainforest river',line:'A soft red track through giant trees, ferns and morning mist.',length:'',a:[684,1658],b:[514,1388],flip:-1,seed:11},
  {id:'shore',city:'Comporta',region:'Alentejo coast',flag:'pt',name:'Atlantic shore',line:'Open sand at the edge of the surf, then home through the dunes.',length:'',a:[1660,1942],b:[1900,1676],strand:1856.5,seed:5},
  {id:'autumn',city:'Stamford',region:'Lincolnshire',flag:'gb',name:'Autumn park',line:'Beech woods in full colour around an old stone village and its lake.',length:'',a:[278,1652],b:[110,1382],seed:21},
- {id:'blossom',city:'Yoshino',region:'Nara',flag:'jp',name:'Cherry valley',line:'Ten thousand cherry trees, a red bridge and petals on the water.',length:'',a:[1094,1096],b:[1268,798],flip:-1,seed:8},
+ {id:'blossom',city:'Oshino',region:'Yamanashi',flag:'jp',name:'Cherry valley',line:'Cherry avenues, thatched farms and Mount Fuji under snow.',length:'',a:[1094,1096],b:[1268,798],flip:-1,seed:8},
  {id:'lavender',city:'Gordes',region:'Luberon',flag:'fr',name:'Lavender hills',line:'Rows of lavender, cypresses and warm stone in the evening sun.',length:'',a:[868,224],b:[694,522],seed:14},
  {id:'heather',city:'Glen Affric',region:'Scottish Highlands',flag:'gb',name:'Heather glen',line:'Purple hillsides, old pines and a long, still loch.',length:'',a:[862,792],b:[690,1090],seed:17},
  {id:'bluegrass',city:'Lexington',region:'Kentucky',flag:'us',name:'Bluegrass park',line:'Board fences, great oaks and the greenest galloping turf there is.',length:'',a:[1260,1368],b:[1088,1664],seed:29}
