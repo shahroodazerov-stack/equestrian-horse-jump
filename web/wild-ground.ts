@@ -102,7 +102,7 @@ export function groundMaterial(r:Relief,sun:T.Vector3,focus:T.IUniform,clock:T.I
       vec4 a=crowns(q,8.,0.,mat2(1.),L,te,.95*near_*(.4+.6*grown)),c=crowns(${bend('q')},31.,.37,mat2(.829,-.559,.559,.829),${bend('L')},te,.62),e=texture2D(moorMap,q.yx/163.+.71);raked.xy+=(e.yx-.502)*vec2(-.35,.35);
       // Crowns carry straw, the lanes between them stay green and dark.
       float top=mix(.45,a.z,near_)*.55+c.z*.45,straw=clamp(mix(.35,a.a,near_)*.6+c.a*.5+.9*(t2-.5)+.5*(e.z-.4),0.,1.);
-      vec3 tuft=mix(vec3(.70,.86,.62),vec3(${r.c.land==='alps'?'1.16,1.06,.98':'1.46,1.20,.94'}),straw)*(.42+1.22*top);
+      vec3 tuft=mix(vec3(.70,.86,.62),vec3(${r.c.land==='alps'?'1.12,1.05,.96':'1.26,1.13,.92'}),straw)*(.42+1.22*top);
       ${wild.bracken?`// Bracken in stands, with ragged edges that follow the hummocks.
       float stand_=smoothstep(.60,.72,e.z*.55+noise(q*.028+51.)*.62+.16*(c.z-.5)+.10*(a.z-.5)*near_)*smoothstep(7.,16.,route)*smoothstep(.7,1.6,-depth)*${wild.bracken.toFixed(2)};col=mix(col,vec3(${wild.fern.join(',')})*(.55+1.1*a.a)*(.7+.6*mid),stand_);raked.xy*=1.+.5*stand_;tuft=mix(tuft,vec3(.35+1.4*top),stand_);`:''}
       col*=mix(vec3(1.),tuft,rough*grown);slope_+=raked.xy*rough*(.35+.65*grown)*1.9;open_=1.-(1.-raked.z)*rough*grown;cavity*=mix(1.,.42+.86*top,rough*grown);

@@ -38,7 +38,7 @@ export const grazed:Record<string,{rough:number,paths:number,bracken:number,fern
  autumn:{rough:.5,paths:.5,bracken:.42,fern:[.165,.086,.034],scree:0,moles:.8},
  blossom:{rough:.45,paths:.4,bracken:.12,fern:[.10,.15,.03],scree:0,moles:.8},
  lavender:{rough:.75,paths:.6,bracken:.0,fern:[.17,.13,.05],scree:.8,moles:0},
- heather:{rough:1,paths:1,bracken:.7,fern:[.165,.082,.032],scree:.9,moles:0},
+ heather:{rough:.8,paths:1,bracken:.6,fern:[.112,.098,.036],scree:.9,moles:0},
  bluegrass:{rough:.4,paths:.3,bracken:.0,fern:[.10,.15,.03],scree:0,moles:1},
 }
 // needs: noise(), pn(), h2(). Colour, slope and shade of rough grass at a point.

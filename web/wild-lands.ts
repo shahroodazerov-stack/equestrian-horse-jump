@@ -26,7 +26,7 @@ const none={palm:[],cypress:[],pine:[],olive:[],scrub:[]} as Record<Species,stri
 export const biomes:Record<string,Biome>={
  alps:{plate:14,sun:[31,118],rig:{sun:5.2,tint:[1.10,1,.80],sky:1.05,exposure:1.42,disc:true},haze:.00042,horizon:'flathead',murk:1.15,view:[320,62,.10],
   hills:{rise:92,near:46,far:420,knoll:3.4,crag:.62},rich:0x6f9a34,pale:0xa7ab52,litter:layer.moss,rock:layer.mossy,bank:layer.pebbles,trail:layer.trail,trailTint:[1.02,.96,.86],bare:.5,
-  water:{deep:0x0f5c62,shallow:0x4fa79a,clear:1.1,rush:.9},
+  water:{deep:0x0f6e76,shallow:0x4fb3aa,clear:.72,rush:.9},
   woods:{...none,olive:['fir0','fir1','pine0'],pine:['fir1','fir0'],cypress:['leaf1','birch0'],scrub:['bush0','small0'],palm:['leaf2']},wood:[.020,.040,.014],
   dense:{near:.10,inside:.10,hills:.72,clear:16,shrubs:.06,size:15,mix:[.86,.08,.06]},
   herbs:[['alpine',.24,.82,0],['meadow',.32,1.05,0],['green',.26,.95,0],['fern',.08,.8,1],['wild',.10,.9,.4]],
