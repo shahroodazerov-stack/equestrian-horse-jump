@@ -24,6 +24,7 @@ import type {RideEvent} from '../../web/sim'
 import {blank,type Fact,type FenceKind,type Memory,type Result,type Round} from '../../web/career/facts'
 import * as N from '../../web/career/notice'
 import * as P from '../../web/career/plan'
+import type {Due,Plan} from '../../web/career/plan'
 import {chapterAt} from '../../content/season-shape'
 
 export type Level='weak'|'fair'|'strong'
@@ -36,7 +37,9 @@ export const skills:Record<Level,Skill>={
  strong:{rail:.013,gain:.05,stop:.002,miss:.025,fall:.0005,eye:76}}
 export type At={career:K.Career,memory:Memory,show?:Show}
 export type On={
- arrive?(at:At,show:Show):void
+ plan?(plan:Plan,at:At):void          // a new plan, at the start of each chapter
+ arrive?(at:At,show:Show,horses:number[]):void
+ missed?(at:At,due:Due):void          // a show of the plan that could not be ridden, and why
  round?(f:Round,at:At):void
  result?(f:Result,at:At):void
  leave?(at:At,show:Show):void         // the show is over, the week is not
@@ -110,7 +113,7 @@ export function play(o:Options){
  const rides:{season:number,seconds:number}[]=[],cash:number[]=[],done:{season:number,shows:number,classes:number,rounds:number}[]=[]
  // Halvard, Luana and Valentin. The game does the same when a career is opened.
  m.ids=plant(c.state!.world,o.seed,c.season,c.state!.week,nations[c.state!.team].home);note([])
- let plan:P.Plan|undefined;const propose=P.propose
+ let plan:Plan|undefined
  let last=-9,looked:{i:number,h:K.Horse}[]=[],since=stamp(c.season,c.state!.week)
  while(c.season<=o.seasons){
   const y=c.state!,season=c.season,sum=done.find(q=>q.season===season)??(done.push({season,shows:0,classes:0,rounds:0}),done.at(-1)!)
@@ -132,14 +135,15 @@ export function play(o:Options){
   // --- Which show -----------------------------------------------------------
   // The plan of the trainer is asked for again at the start of each chapter.
   // Now and then this rider goes to one more show with a horse that is not rested.
-  if(!o.busy&&(!plan||plan.season!==season||chapterAt(y.week).from===y.week))plan=propose(c,m,{keep:plan?.season===season?plan.stops:[]})
+  if(!o.busy&&(!plan||plan.season!==season||chapterAt(y.week).from===y.week)){plan=P.propose(c,m,{keep:plan?.season===season?plan.stops:[]});on.plan?.(plan,at())}
   const set=plan&&P.due(c,plan),rash=r()<(o.busy?.12:.06),ready=y.horses.filter(h=>h.fresh>(rash?45:74)),due=o.busy?y.week-last>=2+Math.floor(r()*3)||rash:rash
+  if(set?.why)on.missed?.(at(),set)
   const open=set?.show??(ready.length&&due&&!set?inWeek(season,y.week).filter(s=>K.admission(c,s).open&&(!places[s.place].land||y.week>8&&!y.log.some(q=>q.s===season&&places[q.p].land)&&r()<.3)&&classes(s).some(k=>!K.classOpen(c,s,k)&&ready.some(h=>h.grade>=k.need)))
    .map(s=>({s,z:s.level*3+(places[s.place].land?6:0)-K.trip(c,s,1).cost/900+r()})).filter(q=>K.trip(c,q.s,1).cost<Math.max(900,c.cash*.35+400)).sort((a,b)=>b.z-a.z)[0]?.s:undefined)
   if(open){
    const go=set?.show?y.horses.filter(h=>set.h.includes(h.id)):[...ready].sort((a,b)=>b.grade-a.grade).slice(0,3),t=K.trip(c,open,go.length)
    if(act(()=>K.arrive(c,open.id,go.map(h=>h.id)),t.lift?{lift:{km:t.km}}:{})===''){
-    last=y.week;sum.shows++;on.arrive?.(at(open),open)
+    last=y.week;sum.shows++;on.arrive?.(at(open),open,go.map(h=>h.id))
     for(const k of classes(open)){
      const h=K.classOpen(c,open,k)?undefined:K.eligible(y,k).filter(h=>h.fresh>(rash?38:52)).sort((a,b)=>k.kind==='grandprix'?b.grade-a.grade||b.fresh-a.fresh:b.fresh-a.fresh)[0]
      if(!h||K.enter(c,h.id)){K.skip(c);continue}

@@ -1,7 +1,7 @@
 // The season without a screen: facts out of real rides, the three rivals in
 // the world, the plan of a year. Run: npx tsx tests/season.ts
 import {strict as ok} from 'node:assert'
-import {calendar,places} from '../content/season-plan'
+import {calendar,places,showOf} from '../content/season-plan'
 import type {Course} from '../content/courses'
 import {trails} from '../content/country'
 import {classes,courseOf,settle,sheets,standings,type Class,type Row} from '../web/contest'
@@ -11,7 +11,10 @@ import {inWeek,opening} from '../content/season-plan'
 import {checked,fresh} from '../web/vault'
 import * as N from '../web/career/notice'
 import {blank,type Fact,type Result} from '../web/career/facts'
+import * as P from '../web/career/plan'
+import {aimText,because} from '../content/season-shape'
 import {saddle} from '../tools/career/saddle'
+import {play} from '../tools/career/play'
 
 const began=performance.now(),said=(what:string)=>console.log(what+' ('+Math.round((performance.now()-began)/100)/10+' s)')
 // --- Facts out of real rides ------------------------------------------------------
@@ -120,3 +123,51 @@ for(const seed of [3,4,5]){
  takes(now.state!.world,'valentin',{name:'Blue Ferry',age:9,scope:160,grade:150});ok.ok(castOf(now.state!.world,'valentin')!.h.some(h=>h[0]==='Blue Ferry'))
 }
 said('The three ride in the world, once, and nobody else rides otherwise')
+// --- The plan ---------------------------------------------------------------------------
+{
+ const seen=new Map<string,number>();let shows=0,plans=0,off=0
+ for(const level of ['weak','fair','strong'] as const)for(let seed=1;seed<=10;seed++){
+  let first:P.Plan|undefined,at=0,rode=0;const teams=['BEL','GER','USA','ITA','SWE','ESP','MEX','GBR','AUS','FRA']
+  play({seed,level,seasons:seed<4?2:1,team:teams[seed-1],on:{
+   plan(p,{career:c,memory:m}){
+    plans++;if(c.state!.week===opening){first=p;rode=0;ok.ok(p.stops.length>=10&&p.stops.length<=14,`${level} ${seed}: ${p.stops.length} shows`)}
+    ok.deepEqual(p.stops.map(q=>q.week),[...p.stops.map(q=>q.week)].sort((a,b)=>a-b));for(const [i,q] of p.stops.entries())ok.ok(!i||q.week-p.stops[i-1].week>1,'A week at home between two shows')
+    ok.deepEqual([...new Set(p.aims.map(a=>a.chapter))].length,p.aims.length,'One aim for each chapter')
+    const look=P.outlook(c,p.stops);ok.ok(look.least>=-12000,'The money lasts: '+look.least);for(const l of look.legs){ok.ok(l.classes>0,l.show);for(const f of Object.values(l.fresh))ok.ok(f>=62,`${level} ${seed} ${l.show}: ${f}`)}
+    for(const q of p.stops){
+     const s=showOf(c.season,q.show)!;ok.ok(q.why.length,'A reason for '+q.show);ok.ok(K.admission(c,s).open||q.or,'A door that is shut has a small show beside it')
+     for(const w of q.why){
+      seen.set(w.k,(seen.get(w.k)??0)+1)
+      if(w.k==='near')ok.ok(w.km<=350);if(w.k==='indoor')ok.ok(places[s.place].indoor)
+      if(w.k==='water')ok.ok(P.waterIn(s,c.season)===w.tall&&w.high>w.tall&&p.stops.some(r=>r.week>q.week&&showOf(c.season,r.show)!.place===w.then))
+      if(w.k==='again')ok.ok(m.facts.some(f=>f.k==='round'&&f.h===w.h&&f.place===w.at&&f.stops?.some(r=>r.kind==='water')))
+      if(w.k==='back')ok.ok(c.state!.log.some(r=>r.p===s.place&&r.n===w.pos));if(w.k==='door')ok.ok(!c.state!.log.some(r=>r.l>=w.level))
+      if(w.k==='surface')ok.equal(c.state!.log.filter(r=>r.o===c.state!.horses.find(h=>h.id===w.h)!.name&&!places[r.p].land&&(places[r.p].sand||places[r.p].indoor)===w.sand&&r.c).length,w.clear)
+      for(const l of ['en','de'] as const){const t=because(w,{horse:()=>'Paperboat',place:id=>places[id].city},l);ok.ok(t.length>8&&t.length<150&&!/undefined|NaN|!|\bno of|kein von/.test(t),t)}
+     }
+     if(q.or)ok.equal(K.admission(c,showOf(c.season,q.or)!).open,true)
+    }
+    for(const a of p.aims)for(const l of ['en','de'] as const){const t=aimText(a,{horse:()=>'Paperboat',place:id=>places[id]?.city??'?'},l);ok.ok(!/undefined|\?/.test(t),t)}
+   },
+   arrive({career:c}){shows++;rode++;ok.ok(c.cash>=-12000);at=c.state!.week},
+   missed(_,d){if(!d.show)off++}}})
+  ok.ok(first&&rode>8,`${level} ${seed} rides ${rode} shows`)
+ }
+ ok.ok(off<shows*.04,`Shows of a plan that could not be ridden: ${off} of ${shows}`)
+ said(`${plans} plans, ${shows} shows ridden, ${off} of the plan missed. Reasons: ${[...seen].sort((a,b)=>b[1]-a[1]).map(q=>q.join(' ')).join(', ')}`)
+}
+// The player changes the plan and hears what it costs.
+{
+ const c=K.found(setup(7)),m=blank(),p=P.propose(c,m),free=calendar(1).filter(s=>!s.level&&!places[s.place].land&&!p.stops.some(q=>Math.abs(q.week-s.week)<1)),next=p.stops[3]
+ same(P.propose(c,m),p,'The same career gets the same plan')
+ const more=P.add(c,p,free.find(s=>s.week===next.week+1)!.id),cost=P.price(c,p,more);ok.equal(more.stops.length,p.stops.length+1);ok.ok(cost.money<0,'One more show costs money: '+cost.money)
+ const less=P.drop(p,next.show),gain=P.price(c,p,less);ok.equal(less.stops.length,p.stops.length-1);ok.ok(gain.money>0)
+ const far=calendar(1).find(s=>s.level===4)!,bold=P.price(c,p,P.swap(c,p,next.show,far.id));ok.equal(bold.shut?.show,far.id,'A door that is shut is said to be shut')
+ ok.ok(P.propose(c,m,{keep:more.stops}).stops.some(s=>s.mine&&s.week===next.week+1),'What the player chose stays')
+ const crowd=[4,5,6,7].reduce((q,w)=>P.add(c,q,inWeek(1,w).find(s=>!s.level&&!places[s.place].land)!.id),p);ok.ok(P.price(c,p,crowd).tired!.fresh<P.rested,'Five weeks in a row are too many')
+ const d=P.due(c,p);ok.ok(p.stops[0].week>c.state!.week?!d:d!.show)
+ while(!P.due(c,p)?.show)P.pass(c,m,p,undefined,5)
+ const was=c.state!.week;ok.equal(was,p.stops[0].week);const quiet=P.pass(c,m,p);ok.ok(quiet.weeks>1&&quiet.for==='show'||['offer','invited'].includes(quiet.for),'The weeks pass until the next show');ok.ok(quiet.facts.length&&quiet.facts.every(f=>f.at>=stamp(1,was)))
+}
+// Everything again with the same seed.
+{const run=()=>JSON.stringify(play({seed:5,level:'fair',seasons:2}).memory);ok.ok(run()===run(),'The same seed plays the same career');said('Plans hold, and the same seed gives the same years')}

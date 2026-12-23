@@ -166,8 +166,9 @@ function weigh({c,m,q,taken,goal}:Ask,s:Show,ch:Chapter):Pick|undefined{
  why.sort((a,b)=>b.z-a.z)
  const again=taken.filter(p=>showOf(c.season,p.show)!.place===s.place).length,rode=y.log.some(r=>r.s===c.season&&r.p===s.place)
  const z=why.reduce((n,p,i)=>n+p.z/(i+1),0)-(goal-s.level)*(s.level<goal?1.5:0)-t.km/1200-cost/Math.max(1500,q.cash*.12)-again*3.5-(rode?2:0)
- const level=K.admission(c,s).open?undefined:inWeek(c.season,s.week).filter(p=>p.level===0&&!wild(p)).sort((a,b)=>road(c,a,q,1).km-road(c,b,q,1).km)[0]?.id
- return {s,z,why:why.map(p=>p.w),...(level?{or:level}:{})}
+ // A door that is shut today needs another show in the same week that is open.
+ const shut=!K.admission(c,s).open,small=shut?inWeek(c.season,s.week).filter(p=>p.level<2&&!wild(p)&&K.admission(c,p).open).sort((a,b)=>road(c,a,q,1).km-road(c,b,q,1).km)[0]?.id:undefined
+ return shut&&!small?undefined:{s,z,why:why.map(p=>p.w),...(small?{or:small}:{})}
 }
 // How far into the red a plan may lead. Whoever is there already gets the
 // cheapest shows, because staying at home pays less than twelve places do.
@@ -179,7 +180,7 @@ export type Keep={keep?:readonly Stop[],shows?:number}
 // business. What the player chose is kept.
 export function propose(c:K.Career,m?:Memory,o:Keep={}):Plan{
  const y=c.state!,mine=(o.keep??[]).filter(p=>p.mine&&p.week>=y.week&&showOf(c.season,p.show)),stops:Stop[]=[...mine],q=start(c),aims:Aim[]=[]
- const ridden=new Set(y.log.filter(r=>r.s===c.season).map(r=>r.w)),last=Math.max(-9,...ridden)
+ const ridden=new Set(y.log.filter(r=>r.s===c.season).map(r=>r.w)),last=Math.max(-9,...ridden),been=ridden.size
  for(const ch of chapters){
   if(ch.to<y.week)continue
   const goal=goalOf(q),before=copy(q),from=Math.max(ch.from,y.week),share=(ch.to-from+1)/(ch.to-ch.from+1),had=[...ridden].filter(w=>w>=ch.from&&w<=ch.to).length,own=mine.filter(p=>p.week>=ch.from&&p.week<=ch.to)
@@ -195,7 +196,7 @@ export function propose(c:K.Career,m?:Memory,o:Keep={}):Plan{
   const past=stops.filter(p=>p.week<from).map(p=>p.week).concat(last).reduce((a,b)=>Math.max(a,b),-9)
   let sets:{z:number,list:Pick[]}[]=[]
   const go=(i:number,list:Pick[],z:number)=>{
-   if(list.length===want||i===weeks.length){if(list.length)sets.push({z:z-(want-list.length)*2,list});if(list.length===want)return}
+   if(list.length===want||i===weeks.length){if(list.length)sets.push({z:z-(want-list.length)*4,list});if(list.length===want)return}
    for(let j=i;j<weeks.length;j++)for(const p of weeks[j]){
     const gap=p.s.week-(list.at(-1)?.s.week??past);if(gap<2)continue
     if(list.some(r=>r.s.place===p.s.place))continue
@@ -210,8 +211,16 @@ export function propose(c:K.Career,m?:Memory,o:Keep={}):Plan{
   }
   const line=took.sort((a,b)=>a.week-b.week);ahead(c,q,line,ch.to,true);for(const p of line)if(!stops.includes(p))stops.push(p)
  }
+ // A yard far from everything gets its ten shows as well, if the money allows
+ // it: the cheapest that fit between the others.
+ for(let w=y.week,late=stops.length+been<10;late&&w<=closing&&stops.length+been<10;w++){
+  if(stops.some(p=>Math.abs(p.week-w)<2)||w-last<2&&last>0)continue
+  const goal=goalOf(start(c)),p=inWeek(c.season,w).flatMap(s=>{const p=weigh({c,m,q:start(c),taken:[],goal},s,chapterAt(w));return p?[p]:[]}).sort((a,b)=>b.z-a.z)[0];if(!p)continue
+  const more=[...stops,{show:p.s.id,week:w,h:best(start(c)).slice(0,1).map(h=>h.id),why:p.why,...(p.or?{or:p.or}:{})}].sort((a,b)=>a.week-b.week),look=outlook(c,more)
+  if(look.least>-4000&&look.legs.every(l=>Object.values(l.fresh).every(f=>f>=rested)))stops.push(more.find(q=>q.week===w)!)
+ }
  stops.sort((a,b)=>a.week-b.week);foresee(c,stops);spread(stops)
- return {v:1,season:c.season,made:y.week,stops,aims:aims.map(a=>named(c,a,stops))}
+ return {v:1,season:c.season,made:y.week,stops,aims:aims.flatMap(a=>named(c,a,stops))}
 }
 const copy=<X>(x:X):X=>structuredClone(x)
 // Rides a part of the plan in the head. True if every horse is fresh enough and
@@ -257,7 +266,7 @@ const aimOf=(c:K.Career,ch:Chapter,q:Now,goal:number):Aim=>{
  return {chapter,k:'top',level:goal}
 }
 // A clear round somewhere is an aim only with a name.
-const named=(c:K.Career,a:Aim,stops:Stop[]):Aim=>{if(a.k!=='clear')return a;const p=stops.filter(p=>chapterAt(p.week).id===a.chapter).at(-1),s=p&&showOf(c.season,p.show);return {...a,place:s?.place??stops.at(-1)?.show.replace(/^\d+/,'')??''}}
+const named=(c:K.Career,a:Aim,stops:Stop[]):Aim[]=>{if(a.k!=='clear')return [a];const p=stops.filter(p=>chapterAt(p.week).id===a.chapter).at(-1);return p?[{...a,place:showOf(c.season,p.show)!.place}]:[]}
 
 // --- Changes by the player ---------------------------------------------------------
 const stopFor=(c:K.Career,id:string,h?:number[]):Stop=>{
@@ -273,7 +282,7 @@ export const swap=(c:K.Career,p:Plan,out:string,id:string,h?:number[]):Plan=>add
 export type Cost={money:number,least:number,low?:{h:number,fresh:number,week:number},tired?:{h:number,fresh:number,show:string},shut?:{show:string,why:string},tour?:{tour:Tour,have:number,had:number},water?:{show:string,high:number},broke?:string,words:number}
 export function price(c:K.Career,was:Plan,now:Plan):Cost{
  const a=outlook(c,was.stops),b=outlook(c,now.stops),added=now.stops.filter(p=>!was.stops.some(q=>q.show===p.show)),out:Cost={money:b.cash-a.cash,least:b.least,...(b.low?{low:b.low}:{}),words:0}
- const tired=b.legs.flatMap(l=>Object.entries(l.fresh).map(([h,fresh])=>({h:+h,fresh,show:l.show}))).filter(p=>p.fresh<62&&!a.legs.some(l=>l.show===p.show&&(l.fresh[p.h]??100)<62)).sort((p,q)=>p.fresh-q.fresh)[0];if(tired)out.tired=tired
+ const tired=b.legs.flatMap(l=>Object.entries(l.fresh).map(([h,fresh])=>({h:+h,fresh,show:l.show}))).filter(p=>p.fresh<rested&&!a.legs.some(l=>l.show===p.show&&(l.fresh[p.h]??100)<rested)).sort((p,q)=>p.fresh-q.fresh)[0];if(tired)out.tired=tired
  const shut=added.map(p=>({p,g:K.admission(c,showOf(c.season,p.show)!)})).find(q=>!q.g.open);if(shut)out.shut={show:shut.p.show,why:shut.g.why}
  const legs=(o:Outlook,t:Tour)=>o.legs.filter(l=>l.open&&classes(showOf(c.season,l.show)!).some(k=>k.tour===t)).length+(c.state!.tours[t][0]?.length??0)
  for(const tour of ['gold','silver','bronze'] as const)if(legs(b,tour)<legs(a,tour)&&legs(b,tour)<series[tour].best){out.tour={tour,have:legs(b,tour),had:legs(a,tour)};break}
