@@ -6,6 +6,7 @@ import type {Course,Gate} from '../../content/courses'
 import {answers} from '../../content/story/answers'
 import {classes,courseOf,kinds,type Class} from '../contest'
 import {pages} from './notebook'
+import {year} from './year'
 import {blank,cast,riders,type Fact,type FactOf,type FenceKind,type Known,type Memory,type Result,type Rider,type Round,type Said,type Spot,type Theirs,type Trade,type Vow,type Who} from './facts'
 
 // --- Time --------------------------------------------------------------------
@@ -200,6 +201,8 @@ function lasting(m:Memory){
  // stays, and what the book says about them stays longest.
  for(const f of m.facts)if((f.k==='round'||f.k==='result'||f.k==='raised'||f.k==='body'||f.k==='home')&&!keep.has(f))mark(f,1)
  for(const h of Object.keys(m.horses).map(Number))if(h>0)for(const p of pages(m,h))for(const f of p.facts)mark(f,4)
+ // And what the page of a winter has told stays as long as anything.
+ {const a=m.facts[0],z=m.facts.at(-1);if(a&&z)for(let s=seasonOf(a.at);s<=seasonOf(z.at);s++)for(const l of year(m,s)?.lines??[])for(const f of l.facts)mark(f,8)}
  // The last time each thing was said, so that nobody tells it for the first time twice.
  for(const s of new Map(all(m,'said').map(s=>[s.scene+' '+s.h,s])).values())mark(s,8)
  for(const v of all(m,'vow'))if(!settledVows.has(v.id))mark(v,10)

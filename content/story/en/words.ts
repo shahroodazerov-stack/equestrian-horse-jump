@@ -91,3 +91,35 @@ export function noteEn(m:Memory,e:Noted,was?:{at:number,place?:string}):Record<s
  if(f.num?.wins_!==undefined)out.wins=f.num.wins_?number(f.num.wins_):'none'
  return out
 }
+// --- For the year -------------------------------------------------------------------------
+// Everything a sentence of the winter page can ask for beyond the usual words.
+// `prev` is the week of the sentence before it, `from` the first week of the year.
+export type Beaten={at:number,f:Found,round?:Round,show?:boolean,span?:{years?:number,weeks?:number,from?:number,to?:number}}
+const where=(s:Spot)=>s.last?'at the last':s.kind==='water'?'at the water':s.part?'in the combination':'at number '+number(s.n)
+export function wentEn(r:Round,he:string){
+ const n=r.stops?.length??0
+ if(r.fell)return 'you fell off '+where(r.fell)
+ if(r.end===Ends.Retired)return n?he+' stopped '+where(r.stops![0])+', and you put your hand up':'you put your hand up before the end'
+ if(n&&!(r.end===Ends.Complete))return he+' stopped '+where(r.stops!.at(-1)!)+' and you were out'
+ if(r.end===Ends.WrongFence)return 'you jumped the wrong fence'
+ if(r.end===Ends.TimeLimit)return 'the time ran out'
+ if(r.end!==Ends.Complete)return 'you did not get to the finish'
+ if(n)return he+' stopped '+(n>1?'twice':'once, '+where(r.stops![0]))
+ if(r.rails?.length)return r.rails.length===1?'one rail fell':number(r.rails.length)+' rails fell'
+ return r.faults?'nothing fell, and you were too slow':'nothing fell'
+}
+export function yearEn(m:Memory,b:Beaten,prev:number|undefined,from:number):Record<string,string>{
+ const {f}=b,out:Record<string,string>={},h=f.h===undefined?undefined:m.horses[f.h],n=prev===undefined||prev<from?undefined:b.at-prev
+ out.when=n===undefined||n>8||n<0?'in '+month(b.at):n===0?b.show?'the same weekend':'the same week':n===1?'a week later':number(n)+' weeks later'
+ out.month=month(f.then?.at??b.at)
+ if(b.round){const w=wentEn(b.round,h?(he[h.sex]??he[1])[0]:'the horse');out.went=w;out.went_=w;out.tall=(b.round.tall/100).toFixed(2)}
+ if(b.span?.years)out.years=b.span.years===1?'one year':number(b.span.years)+' years'
+ if(b.span?.weeks)out.weeks=weeks(b.span.weeks)
+ if(b.span?.from!==undefined){out.from=month(b.span.from);out.to=month(b.span.to!)}
+ // A long score is read off a board, a short one is said.
+ if(f.score){out.you_=number(f.score[0]);out.they_=number(f.score[1]);if(Math.max(...f.score)>12){out.you=String(f.score[0]);out.they=String(f.score[1])}}
+ if(f.gap?.s!==undefined&&Math.abs(f.gap.s)>=1)out.gap='more than '+(Math.abs(f.gap.s)<2?'a second':number(Math.floor(Math.abs(f.gap.s)))+' seconds')
+ if(f.name?.who)out.whose=f.name.who+'’s'
+ if(f.num?.clear!==undefined)out.clear=times(f.num.clear)
+ return out
+}

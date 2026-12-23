@@ -180,7 +180,7 @@ export const notebook:Notes={
   '{Place}. {Amfence} geblieben. Die Füße standen falsch, alle vier.',
   'Einmal gestanden, {place}. Hat sich umgeguckt, als hätte {ihn} jemand gerufen.'],
  'stop.2':[
-  '{Place}. {Amfence}. Das ist der Zweite von der Sorte. Der andere war in {wasplace}.',
+  '{Place}. {Amfence}. Nicht das erste Nein von der Sorte. In {wasplace} gab es auch eins.',
   '{Place}. {Amfence} gestanden. Nach den Beinen geguckt. Nichts. Nach den Zähnen. Nichts.',
   'Wieder nein, {place}, {amfence}. Den Sattler angerufen.',
   '{Place}. Nein {amfence}. {Wasplace} war im {wasmonth}. {Er} führt Kalender.',
@@ -193,7 +193,7 @@ export const notebook:Notes={
   '{Place}. {Amfence} war Schluss. Mit tiefem Kopf an allen vorbei zurück. Aber gefressen.',
   'Raus {amfence}, {place}. Heim hätte {er} allein gefunden, den Weg kennt {er}.',
   '{Place}. Dreimal nein {amfence}. Beine abgespritzt. {Er} hielt eins nach dem anderen hin.',
-  '{Place}. Bis {demfence}, dann heim. Die Zöpfe waren gut.',
+  '{Place}. Bis {zumfence}, dann heim. Die Zöpfe waren gut.',
   '{Amfence}, {place}. Nein, nein, nein. {Er} war nass, also hat {er} es sich überlegt.'],
  // --- Gewonnen und nicht --------------------------------------------------------------
  'win.first':[
@@ -272,7 +272,7 @@ export const notebook:Notes={
  'fell.2':[
   '{Place}. Wieder allein, wie in {wasplace}. Wo das Tor ist, weiß {er} jetzt.',
   'Wieder ohne Reiter, {place}. Diesmal gleich zum Handtuch.',
-  '{Place}. Jemand hat {ihn} an der Hecke eingefangen. {Er} war dabei, sie zu fressen.',
+  '{Place}. Jemand hat {ihn} an der Hecke eingefangen. Ein Stück Hecke fehlt.',
   'Der Sattel war leer, {place}. Zwei Stück Zucker mitgebracht. Eins war für {ihn}.',
   '{Place}. Allein, zwei Runden, sehr elegant. Dann hat es {ihm} leidgetan.',
   back('fell#0','{Place}. Wieder allein am Tor. {Er} hat gewartet, wie in {wasplace}.')],
@@ -338,7 +338,7 @@ export const notebook:Notes={
   '{Place}. Letztes Jahr kam {er} hier allein aus dem Ring. Diesmal zu zweit.',
   '{Place}. Hier lief {er} allein herum, letztes Jahr im {wasmonth}. Heute ist {er} beim Sattel geblieben.',
   '{Place}. {Er} hat hingeguckt, wo es war, letztes Jahr im {wasmonth}. Dann zum nächsten Sprung.',
-  '{Place}. Die Hecke steht noch, die vom {wasmonth}. {Er} ist dran vorbei, mit jemandem oben drauf.',
+  '{Place}. Das Tor, aus dem {er} allein kam, letztes Jahr im {wasmonth}. {Er} hat den Kopf nicht gedreht.',
   '{Place}. Dreimal nachgegurtet. Wegen {wasmonth}. {Er} kam mit allem drauf wieder raus.',
   '{Place}, und kein leerer Sattel. Das war anders als im {wasmonth}.'],
  'place.out':[
@@ -384,7 +384,7 @@ export const notebook:Notes={
   '{Place}. {Amfence} hat die Distanz nicht gepasst. Dafür einen Apfel, für die Reparatur.',
   '{Amfence}, {place}. Das hat {er} allein gemacht. Geholfen hat keiner.',
   '{Place}. {Amfence} musste {er} klettern. Nach den Knien geguckt. Alle da.',
-  '{Place}. Zu {demfence} ist {er} im Nachbardorf abgesprungen. Angekommen.',
+  '{Place}. {Zumfence} ist {er} im Nachbardorf abgesprungen. Angekommen.',
   '{Amfence}, {place}. Jemand hat sich verzählt. {Er} hat in der Luft nachgezählt.',
   '{Place}. {Amfence} war ein Bein schon woanders. Es kam mit.',
   '{Place}. {Amfence} musste {er} schnell überlegen. Das kann {er}, wenn es nicht um Wasser geht.',
@@ -417,7 +417,7 @@ export const notebook:Notes={
   '{Place}. Nichts gefallen, nichts dick, nichts übrig.'],
  'stirrup':[
   '{Place}. Ab {demfence} hing ein Bügel lose. {Er} ging herum, als wäre es Glas.',
-  'Ein Bügel von {demfence} bis ins Ziel, {place}. Die andere Seite hat {er} mitgetragen.',
+  'Von {demfence} bis ins Ziel nur ein Bügel, {place}. Die andere Seite hat {er} mitgetragen.',
   '{Place}. Nach {demfence} war ein Bügel leer. {Er} hat bei jedem Sprung gewartet, bis es passte.'],
  'apple':[
   'Der große Norweger kam mit einem Apfel. Wegen {demfence}. {Er} hat ihn mit Stiel gefressen.',

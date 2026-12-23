@@ -99,6 +99,7 @@ export function noteDe(m:Memory,e:Noted,was?:{at:number,place?:string}):Record<s
  out.erster=mare?'Erste':'Erster';out.zweiter=mare?'Zweite':'Zweiter'
  if(f.gap?.s!==undefined)out.gap=digits(f.gap.s)
  if(f.spot)[out.fence,out.denfence,out.amfence,out.demfence]=short(f.spot)
+ if(out.demfence)out.zumfence=out.demfence.replace(/^dem /,'zum ').replace(/^der /,'zur ')
  if(was){out.wasmonth=month(was.at);out.then=month(was.at);if(was.place)out.wasplace=place(was.place)}
  if(e.old)out.old=brief(e.old);if(e.now)out.new=brief(e.now)
  if(f.num?.rails)out.down=poles(f.num.rails)
@@ -109,5 +110,38 @@ export function noteDe(m:Memory,e:Noted,was?:{at:number,place?:string}):Record<s
  if(f.heights?.peak)out.peak=(f.heights.peak/100).toFixed(2).replace('.',',')
  if(f.num?.starts!==undefined)out.starts=f.num.starts===1?'ein':number(f.num.starts)
  if(f.num?.clear!==undefined)out.clear=f.num.clear===1?'ein':number(f.num.clear)
+ return out
+}
+// --- Für das Jahr --------------------------------------------------------------------------
+type Beaten={at:number,f:Found,round?:Round,show?:boolean,span?:{years?:number,weeks?:number,from?:number,to?:number}}
+const where=(s:Spot)=>s.last?'am letzten Sprung':s.kind==='water'?'am Wasser':s.part?'in der Kombination':'an Nummer '+number(s.n)
+// Wie eine Runde war, einmal mit dem Subjekt vorn und einmal mit dem Verb.
+export function wentDe(r:Round,er:string):[string,string]{
+ const n=r.stops?.length??0
+ if(r.fell)return ['du bist '+where(r.fell)+' heruntergefallen','bist du '+where(r.fell)+' heruntergefallen']
+ if(r.end===Ends.Retired)return n?[er+' blieb '+where(r.stops![0])+' stehen, und du hast die Hand gehoben','blieb '+er+' '+where(r.stops![0])+' stehen, und du hast die Hand gehoben']:['du hast vor dem Ende die Hand gehoben','hast du vor dem Ende die Hand gehoben']
+ if(n&&r.end!==Ends.Complete)return [er+' blieb '+where(r.stops!.at(-1)!)+' stehen, und ihr wart draußen','blieb '+er+' '+where(r.stops!.at(-1)!)+' stehen, und ihr wart draußen']
+ if(r.end===Ends.WrongFence)return ['du bist den falschen Sprung gesprungen','bist du den falschen Sprung gesprungen']
+ if(r.end===Ends.TimeLimit)return ['die Zeit lief ab','lief die Zeit ab']
+ if(r.end!==Ends.Complete)return ['du kamst nicht ins Ziel','kamst du nicht ins Ziel']
+ if(n){const k=n>1?'zweimal stehen':'einmal stehen, '+where(r.stops![0]);return [er+' blieb '+k,'blieb '+er+' '+k]}
+ if(r.rails?.length)return r.rails.length===1?['eine Stange fiel','fiel eine Stange']:[number(r.rails.length)+' Stangen fielen','fielen '+number(r.rails.length)+' Stangen']
+ return r.faults?['es fiel nichts, und du warst zu langsam','fiel nichts, und du warst zu langsam']:['es fiel nichts','fiel nichts']
+}
+export function yearDe(m:Memory,b:Beaten,prev:number|undefined,from:number):Record<string,string>{
+ const {f}=b,out:Record<string,string>={},h=f.h===undefined?undefined:m.horses[f.h],n=prev===undefined||prev<from?undefined:b.at-prev
+ out.when=n===undefined||n>8||n<0?'im '+month(b.at):n===0?b.show?'am selben Wochenende':'in derselben Woche':n===1?'eine Woche später':number(n)+' Wochen später'
+ out.month=month(f.then?.at??b.at)
+ if(b.round){const [w,v]=wentDe(b.round,h?(er[h.sex]??er[1])[0]:'das Pferd');out.went=w;out.went_=w;out.war=v;out.tall=(b.round.tall/100).toFixed(2).replace('.',',')}
+ if(b.span?.years){out.years=b.span.years===1?'ein Jahr':number(b.span.years)+' Jahre';out.years_=b.span.years===1?'einem Jahr':number(b.span.years)+' Jahren'}
+ if(b.span?.weeks)out.weeks=weeks(b.span.weeks)
+ if(b.span?.from!==undefined){out.from=month(b.span.from);out.to=month(b.span.to!)}
+ if(f.num?.clear!==undefined)out.clear=times(f.num.clear)
+ if(f.num?.n!==undefined){out.n=number(f.num.n);out.n_=noun(f.num.n)}
+ if(f.num?.next!==undefined)out.next_=noun(f.num.next)
+ if(f.score){out.you_=times(f.score[0]);out.they_=times(f.score[1]);if(Math.max(...f.score)>12){out.you=String(f.score[0]);out.they=String(f.score[1])}}
+ if(f.gap?.s!==undefined&&Math.abs(f.gap.s)>=1)out.gap='mehr als '+(Math.abs(f.gap.s)<2?'einer Sekunde':number(Math.floor(Math.abs(f.gap.s)))+' Sekunden')
+ if(f.num?.won)out.wins=times(f.num.won)
+ out.erster=h?.sex===0?'die Erste':'der Erste'
  return out
 }

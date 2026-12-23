@@ -180,7 +180,7 @@ export const notebook:Notes={
   '{Place}. Stopped at {fence}. The feet were in the wrong place, all four.',
   'Stopped once, {inplace}. Looked round, as if somebody had called {him}.'],
  'stop.2':[
-  '{Place}. {Fence}. That is the second one of that kind. The other was {wasplace}.',
+  '{Place}. {Fence}. Not the first one of that kind. There was one in {wasplace} too.',
   '{Place}. Stopped at {fence}. Looked at the legs. Nothing. Looked at the teeth. Nothing.',
   'No again, {inplace}, at {fence}. Asked for the saddler.',
   '{Place}. No at {fence}. {Wasplace} was {wasmonth}. {He} has a calendar.',
@@ -272,7 +272,7 @@ export const notebook:Notes={
  'fell.2':[
   '{Place}. Alone again, like {wasplace}. {He} knows where the gate is now.',
   'Loose again, {inplace}. {He} came straight to the towel this time.',
-  '{Place}. Somebody caught {him} at the hedge. {He} was eating it.',
+  '{Place}. Somebody caught {him} at the hedge. A piece of the hedge is missing.',
   'The saddle was empty, {place}. Brought two sugars. One was for {him}.',
   '{Place}. Loose, two rounds, very elegant. Then {he} was sorry.',
   back('fell#0','{Place}. Alone at the gate again. {He} waited, like {wasplace}.')],
@@ -338,7 +338,7 @@ export const notebook:Notes={
   '{Place}. Last year {he} came out of that ring alone. This time two came out.',
   '{Place}. Here {he} was loose, last {wasmonth}. Today {he} stayed with the saddle.',
   '{Place}. {He} looked at the place where it was, last {wasmonth}. Then at the next fence.',
-  '{Place}. The hedge is still there, the one from last {wasmonth}. {He} went past it with somebody on top.',
+  '{Place}. The gate where {he} came out alone, last {wasmonth}. {He} did not turn {his} head.',
   '{Place}. Checked the girth three times. Because of last {wasmonth}. {He} came out with everything on.',
   '{Place}, and no empty saddle. That is what was different from last {wasmonth}.'],
  'place.out':[

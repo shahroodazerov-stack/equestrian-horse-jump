@@ -1,4 +1,4 @@
-// Tomek's notebook, and the year of the rider.
+// Tomek's notebook. The year of the rider is in year.ts.
 //
 // `pages(memory,horse,lang)` is what he has written about one horse: a line
 // for a day that mattered, at most one a week and about eighteen a year. He
@@ -229,4 +229,5 @@ export function cover(m:Memory,h:number,seed:number,lang:Lang='en'):{name:string
  const k=m.horses[h],[name,en,de]=nick(m,h,seed),told=said(m,'notebook').some(s=>s.h===h);return {name:told?name:k.name,...(told?{means:lang==='de'?de:en}:{}),horse:k.name}
 }
 export type {Result,Spot,Trade}
+export {year,type YearPage} from './year'
 export {roundsOf,resultOf}

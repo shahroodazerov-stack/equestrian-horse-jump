@@ -4,8 +4,10 @@ import type {Found,Moment} from '../../web/career/story'
 import type {Lang,Notes,Texts} from './text'
 import {notebook as notesEn} from './en/notebook'
 import {notebook as notesDe} from './de/notebook'
-import {wordsEn,noteEn} from './en/words'
-import {wordsDe,noteDe} from './de/words'
+import {year as yearsEn} from './en/year'
+import {year as yearsDe} from './de/year'
+import {wordsEn,noteEn,yearEn} from './en/words'
+import {wordsDe,noteDe,yearDe} from './de/words'
 import {en} from './en'
 import {de} from './de'
 
@@ -14,3 +16,5 @@ export const wordsOf=(l:Lang):((m:Memory,f:Found,o:Moment)=>Slots)=>l==='de'?wor
 export const textsOf=(l:Lang):Texts=>l==='de'?de:en
 export const notesOf=(l:Lang):Notes=>l==='de'?notesDe:notesEn
 export const noteSlots=(l:Lang)=>l==='de'?noteDe:noteEn
+export const yearOf=(l:Lang):Record<string,string[]>=>l==='de'?yearsDe:yearsEn
+export const yearSlots=(l:Lang)=>l==='de'?yearDe:yearEn
