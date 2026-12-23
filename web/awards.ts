@@ -5,7 +5,7 @@ import {tr} from '../content/text'
 import {announce} from './ui'
 export const awards={
  first:[tr`First clear`,tr`Finish any round without a fault`],
- lesson:[tr`Ready to compete`,tr`Ride all four parts of the lesson clear`],
+ lesson:[tr`Ready to compete`,tr`Ride all eight lessons clear`],
  gold:[tr`Gold time`,tr`Beat the gold time in a Challenge`],
  grandprix:[tr`Grand Prix`,tr`Win a Grand Prix`],
  jumpoff:[tr`Double clear`,tr`Clear both rounds of a Grand Prix`],

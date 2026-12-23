@@ -25,14 +25,30 @@ export function box(set:Stage){
   dispose(){doorway.value.set(0,0,0,99);set.world.remove(root)}
  }
 }
+// Where it stands in its box and which way it faces, metres and radians.
+const stands={
+ comes:{x:.02,back:.97,turn:.02},      // chest against the door, neck over it
+ looks:{x:.10,back:1.12,turn:.10},     // a step behind the door
+ waits:{x:-.52,back:1.72,turn:.86},    // half turned, well back
+ turns:{x:-.04,back:1.56,turn:2.52}     // the tail to you and the head in the corner
+}
 // What the horse does from the moment the yard door creaks. Seconds since then.
 export function greeting(b:Box,m:Manner,you:T.Vector3,t:number):Wish{
- const quick=mix(1.5,.8,m.lively),u=ease((t-.5*quick)/(1.6*quick)),stays=m.door==='waits'?.25:m.door==='turns'?0:m.door==='looks'?.72:1
- const stand=b.at(m.door==='turns'?.35:.03,0,-place.behind-(m.door==='waits'?.75:m.door==='turns'?.95:0)),heading=b.heading+(m.door==='turns'?1.15:.03)
+ const quick=mix(1.5,.8,m.lively)*{comes:.75,looks:1.1,waits:1.5,turns:1.7}[m.door],u=ease((t-.5*quick)/(1.6*quick)),at=stands[m.door],place=b.at(at.x,0,-at.back),heading=b.heading+at.turn
  // At first it looks at the back wall and one ear knows already.
- const wall=b.at(-1.1,1.1,-1.9),look=wall.lerp(you,u)
- return {place:stand,heading,look,heed:mix(.62,m.door==='turns'?.35:.62,u),level:mix(-.45,mix(-.35,.45,m.lively)*stays,u),
-  // A friendly one brings its nose over the door and a little to one side.
-  reach:b.at(.30,1.40+.03*Math.sin(t*.9),.86),near:.62*u*(m.door==='comes'?1:m.door==='looks'?.35:0),hark:[u<1?you:undefined,undefined],flare:.5*ease((t-1.8)/.8)*(1-ease((t-3.4)/1.2))}
+ const wall=b.at(-1.1,1.1,-1.9),smell=.5*ease((t-1.8)/.8)*(1-ease((t-3.4)/1.2))
+ if(m.door==='comes')
+  // The nose comes over the door and on towards you, both ears in front of it.
+  return {place,heading,look:wall.lerp(you,u),heed:.70,level:mix(-.35,mix(.02,.30,m.lively),u),reach:b.at(-.06+.02*Math.sin(t*.7),1.52+.03*Math.sin(t*.9),1.04),near:.92*u,hark:u<.4?[you,undefined]:[you,you],flare:smell}
+ if(m.door==='looks')
+  // The head goes up behind the door. It has seen you, and that will do.
+  return {place,heading,look:wall.lerp(you,u),heed:.62,level:mix(-.40,mix(.15,.50,m.lively),u),reach:b.at(.2,1.5,.3),near:0,hark:[you,u>.7?you:undefined],flare:smell}
+ if(m.door==='waits')
+  // It stays where it stands and turns no more than the head and one ear.
+  return {place,heading,look:wall.lerp(you,u),heed:mix(.4,.60,u),level:mix(-.45,-.02,u),reach:b.at(.2,1.4,.2),near:0,hark:[u>.2?you:undefined,undefined],pin:.16*u}
+ // It hears you. The head lifts by a hand, an ear comes round, and then it has
+ // heard enough and is alone again.
+ const hears=ease((t-1.3*quick)/.9)*(1-ease((t-2.9*quick)/1.6))
+ return {place,heading,look:b.at(1.6,.4,-3.4),heed:.35,level:mix(-.62,-.30,hears),reach:b.at(.4,.9,-3),near:0,hark:[hears>.4?you:undefined,undefined],pin:.42*(1-hears),doze:.35*(1-hears)}
 }
 export function doorLens(b:Box):Lens{return {from:b.at(-.95,place.eye-.06,2.42),to:b.at(.06,1.52,.42),fov:33,open:.017,bright:1.42}}

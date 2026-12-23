@@ -9,7 +9,6 @@ import {landingFlex,landingPad,riderBack,wristTravel} from '../back'
 import {bight} from '../bight'
 import {catchStride,clavicle} from '../clavicle'
 import type {fieldLoad} from '../field-load'
-import {fit} from '../fit'
 import {ramp} from '../grip'
 import {gaits} from '../horse/gait-trunk'
 import type {Form} from '../horse/jump-form'
@@ -21,7 +20,7 @@ import type {Rider} from '../../content/wardrobe'
 import {bendJoint,reach,turnAids} from './joints'
 import {flank,ironOf,kneeOf} from './ride-fit'
 import {seatOf} from './ride-seat'
-const pi=Math.PI,{sin,cos}=Math,BIT=fit.bit,sx=[-1,1]
+const pi=Math.PI,{sin,cos}=Math,sx=[-1,1]
 // Fixed points of the horse, named in docs/horse-rig.md.
 const {gripR:{at:GRIP},ironR:{at:IRON},seat:{at:SEAT}}=rigPoints()
 // The leather is buckled to the bar under the skirt and comes out at its lower edge.
@@ -39,7 +38,7 @@ export type Rein={set(start:Vector3,grip:Vector3,sag:number,bow:number,time?:num
 // What the pair knows about the horse at this moment. The names are those of pair.ts.
 export type Moment={s:Float32Array,look:{head:number,eye:number},cushionXC:ReturnType<typeof fieldLoad>,spine:Matrix4,neckM:Matrix4,headM:Matrix4,air:boolean,kind:number|undefined,form:Readonly<Form>}&
  Record<'t'|'salute'|'touchdown'|'prepared'|'revision'|'fly'|'arc'|'phase'|'speed'|'k'|'col'|'landing'|'incoming'|'resume'|'active'|'walk'|'gallop'|'carriage'|'loadBlend'|'bob'|'pitch'|'rocking'|'sway'|'bend'|'roll'|'shoulderRoll'|'shift'|'barrel'|'drift'|'sink'|'soften'|'raise'|'yieldSeat'|'releaseSeat'|'slideBack'|'roundPush'|'interval'|'age'|'committed'|'before'|'impact'|'nod'|'mouth'|'rebound',number>&{wave:{neck:number,face:number}}
-export type Saddled={root:Group,horse:SkinnedMesh,who:number,mode:number,mount:number,low:boolean,plaited:boolean,leather:string,kit:Rider,reins:Rein[][]}
+export type Saddled={root:Group,horse:SkinnedMesh,who:number,mode:number,mount:number,low:boolean,plaited:boolean,leather:string,kit:Rider,reins:Rein[][],bit:readonly number[]}
 // The stirrup leather lies on the flap from the bar down and hangs free below it.
 const LINKS=11
 function leatherOf(rider:Group,kind:string){
@@ -57,7 +56,7 @@ function leatherOf(rider:Group,kind:string){
   p.needsUpdate=true;m.geometry.computeVertexNormals()
  }}
 }
-export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins}:Saddled){
+export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,bit:BIT}:Saddled){
  const dress=mode===1,xc=mode===2
  const person=dressed(who,mode,low,kit),build=person.fit,{room}=person
  const rider=group(root),torso=group(rider),back=riderBack(group(torso)),face=group(rider)
