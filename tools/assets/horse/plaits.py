@@ -83,7 +83,7 @@ def feelers():
         while got<n:
             c,nn,_=near((np.array(centre)*[1,1,sd]+rng.normal(size=3)*spread)[None]);c,nn=c[0],nn[0]
             if nn@np.array([lean[0],lean[1],lean[2]*sd])<-.2:continue
-            hair(c-nn*.0008,nn+np.array(lean)*[1,1,sd]+rng.normal(size=3)*.28,L*rng.uniform(.35,1.2),r0*rng.uniform(.75,1.2),'whiskers',weights(c[None])[0],.38,rng.normal()*.16,7);got+=1
+            hair(c-nn*.0008,nn+np.array(lean)*[1,1,sd]+rng.normal(size=3)*.28,L*rng.uniform(.4,1.3),r0*rng.uniform(1.0,1.6),'whiskers',weights(c[None])[0],.38,rng.normal()*.16,7);got+=1
     for sd in (-1,1):
         for q in ((13,(1.425,1.478,.045),(.018,.020,.018),.026,.00015,(.35,-.35,.5)),(5,(1.400,1.530,.060),(.016,.016,.010),.022,.00014,(.3,.0,.6)),(14,(1.340,1.440,.028),(.026,.010,.018),.027,.00016,(.1,-.9,.2)),(4,(1.330,1.495,.055),(.012,.008,.008),.022,.00013,(.2,-.5,.6)),(4,(1.272,1.800,.130),(.015,.008,.010),.030,.00015,(.3,-.4,.8)),(3,(1.262,1.884,.125),(.014,.006,.010),.026,.00015,(.3,.6,.7))):sow(*q,sd)
     # The beard of short soft hair under the chin.
