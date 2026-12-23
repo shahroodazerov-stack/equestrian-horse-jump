@@ -47,3 +47,22 @@ export function firstLine(all:Stalls,i:number,worked=false):string{
  const trait=seen&&!(beside?.key===seen.key&&beside.up===seen.up)?' '+shows[seen.key][+seen.up]():''
  return lines[(before+all.at+(all.list[0]?.seed??0))%lines.length](n)+trait
 }
+// Whoever else stands in the yard: your own horses first, the next boxes before
+// the far ones. If there are too few, the other doors belong to somebody else.
+export type Beside={look:Horse,mood:Mood}
+const strangers=six.map((q,look)=>({name:q.name,look}))
+const lodgers=new Map<number,Beside>()
+export function besides(all:Stalls,i:number,looks:(s:Stall)=>Horse,most=2):Beside[]{
+ const n=all.list.length,out:Beside[]=[]
+ for(let k=1;k<n&&out.length<most;k++){const s=all.list[(i+k)%n];if(!s.away)out.push({look:looks(s),mood:moodOf(lifeIn(s,all.at),all.at)})}
+ for(const q of strangers){
+  if(out.length>=most)break
+  if(all.list.some(s=>s.horse.look===q.look))continue
+  let b=lodgers.get(q.look);if(!b){const h={id:0,name:q.name,look:q.look,sex:1,age:9,grade:140,scope:160,rides:12,clear:5,fit:70} as Kept,s={horse:h,seed:6011+q.look*17};b={look:dressed(h),mood:moodOf(lifeIn(s,all.at),all.at)};lodgers.set(q.look,b)}
+  out.push(b)
+ }
+ return out
+}
+// How much of the day is gone: every deed of this week with every horse. To the
+// field and back takes the longest.
+export const spent=(all:Stalls)=>all.list.reduce((n,s)=>{const l=s.away?undefined:lifeIn(s,all.at),d=l?.did&&l.did[0]===all.at?l.did[1]:0;return n+(d&1)+(d>>1&1)+6*(d>>2&1)},0)
