@@ -185,7 +185,7 @@ const ranks=(p:ReturnType<typeof play>)=>p.c.state!.books.slice(1).map(b=>b.rank
 console.log('Weak rider  ',ranks(weak).join(' '),'cash',weak.cash.join(' '),'rides',weak.rides)
 console.log('Fair rider  ',ranks(fair).join(' '),'cash',fair.cash.join(' '),'rides',fair.rides,'first star after',fair.first)
 console.log('Strong rider',ranks(strong).join(' '),'cash',strong.cash.join(' '),'rides',strong.rides,'first star after',strong.first)
-ok.ok(weak.low>-13000,'A weak season never ends the game: '+weak.low);ok.ok(weak.c.state!.log.length>60,'A weak rider keeps riding')
+ok.ok(weak.low>=-12000,'A weak season never ends the game: '+weak.low);ok.ok(weak.c.state!.log.length>60,'A weak rider keeps riding')
 ok.ok(fair.first>8&&fair.first<45,'The first star comes within the first hours, not at once: '+fair.first)
 ok.ok(Math.min(...ranks(fair).filter(n=>n))<130,'A fair rider climbs');ok.ok(ranks(fair)[0]>110,'and not in one season')
 ok.ok(ranks(strong).at(-1)!<40&&ranks(strong)[0]>60,'A strong rider needs years for the top');ok.ok(strong.cash[0]<150000,'Money stays tight in the first season')
@@ -194,6 +194,7 @@ for(const p of [weak,fair,strong]){
  const y=p.c.state!,at=K.now(p.c);ok.equal(K.ranks(p.c).length,y.world.riders.length+1)
  ok.ok(y.books.length===p.cash.length+1&&JSON.stringify(p.c).length<420000,'Size of the save: '+JSON.stringify(p.c).length)
  for(const b of y.books.slice(1))ok.equal(y.log.filter(q=>q.s===b.s&&q.c).length,b.clear,'Clear first rounds of a season');ok.ok(!y.offer||y.offer.until>=p.c.season,'No contract for a year that is over')
+ for(const b of y.books.slice(1)){ok.equal(b.acc!.tack,0,'Every euro of the season is booked');ok.ok(b.acc!.prize===b.prize&&b.acc!.fees<=0&&b.acc!.travel<=0&&b.acc!.keep<=0&&b.acc!.lessons>=0)}
  ok.ok(y.p.every(v=>Math.floor(v/10000)<=at));ok.ok(y.world.riders.every(q=>q.p.length<70))
 }
 

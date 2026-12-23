@@ -9,7 +9,7 @@ A season has 47 weeks, from the winter shows in January to the World Final in De
 - **Tours.** Bronze (national and 1* Grands Prix), Silver (2* and 3*) and Gold (twelve 5* Grands Prix). The best eight, eight and seven results count, and the first 20, 20 and 16 ride the finals.
 - **Entries.** The page of a show names its best riders before the journey is paid, so a rider can choose the weaker field. The list is the one that rides.
 - **Classes.** Speed class, two phases, clear round against the clock, jump-off class, Grand Prix with a jump-off, derby, six bars, two-round final, team class over two rounds, three-day championship, cross-country, and dressage with cross-country. A jump-off keeps the draw. Finals and championships start in reverse order of standing, and the start list only shows the results of those who have gone.
-- **Money.** Entry fees, travel by distance, upkeep of the yard, prize money for twelve places, goals of the trainer, and supporters. A rider who cannot pay for the journey to a national show is taken along. The single rides of the main menu pay nothing.
+- **Money.** Entry fees, travel by distance, upkeep of the yard, prize money for twelve places, lessons given in a week at home, goals of the trainer, and supporters. The overdraft ends at −€12 000. A rider who cannot pay for the journey to a national show is taken along, and one who has reached the end of the overdraft starts there without a fee, so no career ends for want of money. The accounts of each season are on the Record page and in the review. What was spent in the stable on equipment shows there as the rest. The single rides of the main menu pay nothing.
 
 ## What a horse is in the game
 

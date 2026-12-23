@@ -18,8 +18,8 @@ export type Visit={show:string,season:number,from:string,horses:number[],line:{r
 export type Goal={k:string,n:number,l?:number,done?:1}
 export type Sponsor={name:string,trade:string,week:number,podium:number,starts:number,until:number,seen:number}
 export type Winner={w:number,p:string,l:number,c:string,i:number,n:string,t:string,h:string}
-export type Season={s:number,rank:number,points:number,starts:number,wins:number,top3:number,clear:number,prize:number,cash:number,world:[string,string,number][],tours:Record<Tour,[string,string,number][]>,finals:Record<string,[string,string,string][]>,teams:string[],goals:number,best?:Rec}
-export type State={v:1,seed:number,name:string,team:string,rider:number,hard:number,week:number,horses:Horse[],works:Record<string,number>,gone:{name:string,look:number,rides:number,wins:number,won:number,why:string}[],nextHorse:number,market:Horse[],world:World,p:number[],tours:Record<Tour,Record<number,number[]>>,rep:number,licence:number,visit?:Visit,past?:Visit,log:Rec[],goals:Goal[],sponsors:Sponsor[],offer?:Sponsor,invites:{show:string,why:string}[],books:Season[],duels:Record<number,[number,number]>,news:Winner[],honours:Record<string,[string,string,string,number]>,finals:Record<string,[string,string,string][]>,medals:[number,number,number],titles:{s:number,what:string,p:string,o:string,n:number}[],sums:Record<string,number>,was:number,review?:1,started:number}
+export type Season={s:number,rank:number,points:number,starts:number,wins:number,top3:number,clear:number,prize:number,cash:number,world:[string,string,number][],tours:Record<Tour,[string,string,number][]>,finals:Record<string,[string,string,string][]>,teams:string[],goals:number,best?:Rec,acc?:Record<string,number>}
+export type State={v:1,seed:number,name:string,team:string,rider:number,hard:number,week:number,horses:Horse[],works:Record<string,number>,gone:{name:string,look:number,rides:number,wins:number,won:number,why:string}[],nextHorse:number,market:Horse[],world:World,p:number[],tours:Record<Tour,Record<number,number[]>>,rep:number,licence:number,visit?:Visit,past?:Visit,log:Rec[],goals:Goal[],sponsors:Sponsor[],offer?:Sponsor,invites:{show:string,why:string}[],books:Season[],duels:Record<number,[number,number]>,news:Winner[],honours:Record<string,[string,string,string,number]>,finals:Record<string,[string,string,string][]>,medals:[number,number,number],titles:{s:number,what:string,p:string,o:string,n:number}[],sums:Record<string,number>,was:number,review?:1,started:number,open?:number}
 export type Career={season:number,cash:number,places:Record<string,number>,owned?:string[],state?:State}
 
 const clamp=(n:number,a:number,b:number)=>Math.min(b,Math.max(a,n)),whole=Math.round,tenth=(n:number)=>Math.round(n*10)/10
@@ -48,7 +48,7 @@ export function found(o:Setup,cash=0,owned?:string[],places:Record<string,number
  newYear(world,o.seed,0,[o.name])
  y.market=market(y,1);y.goals=goalsFor(y,1)
  const c:Career={season:1,cash:cash+start,places,...(owned?{owned}:{}),state:y}
- y.was=rankOf(c)
+ y.was=rankOf(c);y.open=c.cash
  return c
 }
 
@@ -212,17 +212,19 @@ export function skip(c:Career){
  const list=classes(visiting(c)!),day=list[v.next]?.day??0;v.next++
  if(list[v.next])overnight(y,list[v.next].day-day)
 }
+// A national show lets a rider start who has reached the end of the overdraft.
+export const feeOf=(c:Career,s:Show,k:Class)=>s.level?k.fee:clamp(k.fee,0,Math.max(0,c.cash-credit))
 export function enter(c:Career,horse:number):string{
  const y=c.state!,v=y.visit!,s=visiting(c)!,i=v.next,k=classes(s)[i],h=y.horses.find(q=>q.id===horse)
  if(v.live)return ''
  if(!k||!h||!v.horses.includes(horse)||h.grade<k.need)return 'This horse is not ready for '+metres(k?.need??0)+'.'
  const shut=classOpen(c,s,k);if(shut)return shut
- if(s.level>1&&c.cash<k.fee)return 'Your account does not cover the entry fee.'
- c.cash-=k.fee;tally(y,'fees',-k.fee)
+ const fee=feeOf(c,s,k);if(s.level>1&&c.cash<fee||c.cash-fee<credit)return 'Your account does not cover the entry fee.'
+ c.cash-=fee;tally(y,'fees',-fee)
  const quota=k.final?quotaOf(y,k.final).filter(id=>id):undefined
  const {rows,falls}=sheets(y.world,s,c.season,k,i,v.line,y.seed,buildOf(h),y.hard,quota)
  const at=Math.floor((.25+.6*dice(y.seed,'draw',c.season,s.id,i)())*rows.length)
- v.live={i,horse,at,rows,me:[],carry:0,falls,fee:k.fee}
+ v.live={i,horse,at,rows,me:[],carry:0,falls,fee}
  return ''
 }
 export type Ticket={show:Show,cls:Class,stage:number,course:Course,horse:Horse,fatigue:number}
@@ -361,6 +363,17 @@ function finish(y:State,season:number,week:number,played:Played[]){
  for(const q of y.world.riders)if(q.p.length>12)q.p=q.p.filter(v=>Math.floor(v/10000)>at-52)
 }
 export const upkeep=(y:State)=>240+230*y.horses.length
+// A rider at home teaches, and a known one is paid better.
+export const lessons=(y:State)=>700+whole(y.rep/10)*150
+// Where the money of this year came from and went. What was not booked by the
+// career was spent in the stable.
+export const ledger=['prize','lessons','sponsors','federation','fees','travel','keep','horses','works'] as const
+export function accounts(c:Career):Record<string,number>{
+ const y=c.state!,out:Record<string,number>={};let rest=c.cash-(y.open??c.cash)
+ for(const k of ledger){out[k]=y.sums[k]??0;rest-=out[k]}
+ if(y.open!==undefined)out.tack=rest
+ return out
+}
 export function endWeek(c:Career){
  const y=c.state!,v=y.visit
  if(v?.live)return
@@ -373,6 +386,7 @@ export function endWeek(c:Career){
   h.fit=tenth(clamp(h.fit+(away?1.4:h.plan===0?-1.8:h.plan===1?4.4*[1,1.25,1.5][step(y,'gallop')]*(1-h.fit/112):1.2),25,top))
   if(!away&&h.plan===2&&h.grade<Math.min([125,140,150][step(y,'school')],h.scope,ripe(h.age))&&dice(y.seed,'school',c.season,y.week,h.id)()<.5){h.good++;if(h.good>=roundsFor(h.grade)){h.good=0;h.grade+=5}}
  }
+ if(!v){const n=lessons(y);c.cash+=n;tally(y,'lessons',n)}
  // The yard waits for its money while the account is overdrawn.
  if(c.cash>0){const n=Math.min(c.cash,upkeep(y));c.cash-=n;tally(y,'keep',-n)}
  for(const s of y.sponsors){c.cash+=s.week;tally(y,'sponsors',s.week)}
@@ -432,7 +446,7 @@ function book(y:State,season:number,cash:number,rank=0,points=0):Season{
 }
 function winter(c:Career){
  const y=c.state!,rank=rankOf(c),points=worth(y.p,now(c))
- y.books.push(book(y,c.season,c.cash,rank,points));if(y.books.length>60)y.books.splice(0,1)
+ y.books.push({...book(y,c.season,c.cash,rank,points),acc:accounts(c)});y.open=c.cash;if(y.books.length>60)y.books.splice(0,1)
  newYear(y.world,y.seed,c.season,[y.name])
  y.tours={bronze:{},silver:{},gold:{}};y.finals={};y.sums={};y.invites=[];y.sponsors=y.sponsors.filter(s=>s.until>c.season&&s.seen>=s.starts*.6).map(s=>({...s,seen:0}))
  for(const h of [...y.horses]){
@@ -460,6 +474,8 @@ export function advice(c:Career):string{
  const rank=rankOf(c),rung=[2,3,4,5].find(l=>!rank||rank>gates[l])
  if(best.grade<cap)return count(left,'good round')+' at '+metres(best.grade-10)+' or higher and '+best.name+' moves up to '+metres(best.grade+5)+'.'
  if(best.grade>=best.scope&&y.horses.every(h=>h.scope<=best.scope)&&best.scope<160)return best.name+' has reached the height that suits this horse. For '+(best.scope<150?'1.50 m':'the largest classes at 1.60 m')+' you will need another one.'
+ const next=best.scope<160&&best.grade>=best.scope?[...y.horses].sort((a,b)=>b.scope-a.scope||b.grade-a.grade)[0]:undefined
+ if(next&&next.scope>best.scope)return next.name+' can jump more than '+best.name+(next.grade>=ripe(next.age)?', but not before next year.':'. '+count(roundsFor(next.grade)-next.good,'good round')+' at '+metres(next.grade-10)+' or higher and '+next.name+' moves up to '+metres(next.grade+5)+'.')
  if(rung)return 'World ranking '+gates[rung]+' opens the '+['','','2*','3*','4*','5*'][rung]+' shows. The Grand Prix brings most of the points.'
  return best.name+' may jump '+metres(cap)+' this year. Choose the shows that count.'
 }

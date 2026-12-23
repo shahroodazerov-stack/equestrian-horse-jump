@@ -46,6 +46,7 @@ export function careerPages(h:Host){
  // A head that begins with > sets its column flush right, as figures are.
  const table=(heads:string[],rows:string[],name:string,kind='')=>`<div class="scroll ${kind}" tabindex="0" role="region" aria-label="${name}"><table class="${heads.map((t,i)=>t[0]==='>'?'r'+(i+1):'').filter(Boolean).join(' ')}"><thead><tr>${heads.map(t=>'<th>'+t.replace(/^>/,'')+'</th>').join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`
  const bar=(n:number,low=0)=>`<span class="gauge${n<low?' low':''}" style="--v:${Math.round(n)}%"></span>`
+ const spent=(a:Record<string,number>)=>{const names:Record<string,string>={prize:'Prize money',lessons:'Lessons',sponsors:'Supporters',federation:'Federation',fees:'Entry fees',travel:'Travel',keep:'Upkeep',horses:'Horses',works:'Buildings',tack:'Equipment'};return `<div class="figs sums">${Object.keys(names).filter(k=>a[k]).map(k=>fig(names[k],(a[k]>0?'+':'')+money(a[k]))).join('')}</div>`}
  const fig=(k:string,v:string,note='')=>`<div class="fig"><span>${k}</span><b>${v}</b>${note?`<small>${note}</small>`:''}</div>`
  const primary=(a:string,text:string)=>btn(a,text,'primary')
  // Every page of the career carries the same bar: money, ranking, sections.
@@ -103,6 +104,7 @@ export function careerPages(h:Host){
   ${y.news.length?`<span class="tag">Last week</span><table class="ledger winners">${y.news.slice().sort((a,b)=>b.l-a.l).slice(0,5).map(q=>row([levels[q.l]==='National'?'Nat.':levels[q.l],places[q.p].city,fl(q.t)+q.n,q.h,q.c],q.i===0)).join('')}</table>`:''}</section>
   <section>${letters.length?'<span class="tag">Letters</span>'+letters.join(''):''}
   <span class="tag">Horses</span>${y.horses.map(q=>`<div class="stall">${horseLine(q)}<span class="fresh"><small>Freshness</small><b>${pct(q.fresh)}</b>${bar(q.fresh,60)}</span><select data-plan="${q.id}" aria-label="Week at home for ${q.name}">${K.plans.map((p,i)=>`<option value="${i}"${i===q.plan?' selected':''}>${p}</option>`).join('')}</select></div>`).join('')}
+  <small class="muted">A week at home brings ${money(K.lessons(y))} for lessons.</small>
   <span class="tag">Your trainer</span><p>${K.advice(c)}</p>
   <span class="tag">Goals this season</span><table class="ledger aims">${y.goals.map(g=>{const p=K.progress(c,g);return row([p.text.trim(),g.done?'Done':p.n>1?Math.min(p.at,p.n)+' of '+p.n:''],false).replace('<tr','<tr'+(g.done?' class="won"':''))}).join('')}</table><small class="muted">Each goal reached pays ${money(K.reward(y))} from the federation.</small></section></div>`,
   btn('c-week','Stay at home this week','secondary')+btn('c-tab1','Whole calendar','link'),photo(best.place))
@@ -156,7 +158,7 @@ export function careerPages(h:Host){
    }else{
     const shut=K.classOpen(c,s,k),able=K.eligible(y,k);if(!able.some(q=>q.id===mount))mount=[...able].sort((a,b)=>b.fresh-a.fresh)[0]?.id??0
     side=`<span class="tag">${days[k.day]}</span><h3>${k.name}</h3><p>${how[k.kind]}</p>${shut?`<p>${shut}.</p>`:`<div role="group" aria-label="Horse">${y.horses.filter(q=>v!.horses.includes(q.id)).map(q=>`<button class="stall pick" ${q.grade<k.need?'disabled':''} data-act="c-mount${q.id}" aria-pressed="${q.id===mount}">${horseLine(q)}<span class="fresh"><small>Freshness</small><b>${pct(q.fresh)}</b>${bar(q.fresh,60)}</span></button>`).join('')}</div>${tiredness(y.horses.find(q=>q.id===mount)!)}`}`
-    act=(shut?'':primary('c-enter',k.fee?'Enter for '+money(k.fee):'Enter'))+btn('c-skip',shut?'Next class':'Leave this class out','secondary')
+    act=(shut?'':primary('c-enter',K.feeOf(c,s,k)?'Enter for '+money(K.feeOf(c,s,k)):'Enter'))+btn('c-skip',shut?'Next class':'Leave this class out','secondary')
    }
   }else if(s.week<y.week||old)side=facts
   else{
@@ -310,8 +312,8 @@ export function careerPages(h:Host){
    <span class="tag">Best Grand Prix by venue · ${wins} of ${stops.length} won</span><div class="venues">${stops.map(p=>{const q=gp.get(p.id);return `<div class="${q?.n===1?'won':q?'':'none'}">${fl(p.flag)}<span>${p.city}</span><b>${q?ordinal(q.n):''}</b><small>${q?q.l?levels[q.l]:'Nat.':''}</small></div>`}).join('')}</div>
    ${y.titles.length?`<span class="tag">${y.titles.length>20?'The last twenty titles of '+y.titles.length:'Titles'}</span>${table(['Season','Title','Show','Horse','>Place'],y.titles.slice(-20).reverse().map(t=>row([t.s,t.what,fl(flagOf(t.p))+places[t.p].city,t.o,ordinal(t.n)])),'Titles')}`:''}`}
   const seasons=()=>{
-   const own=y.books.filter(b=>b.s)
-   return (own.length?table(['Season','>Ranking','>Points','>Classes','>Wins','>First three','>Clear','>Prize money','>Account','>Goals'],[...own].reverse().map(b=>row([b.s,b.rank?ordinal(b.rank):'',b.points||'',b.starts,b.wins,b.top3,b.clear,money(b.prize),money(b.cash),b.goals+' of 4'])),'Your seasons')+'':'')+
+   const own=y.books.filter(b=>b.s),acc=K.accounts(c)
+   return (Object.values(acc).some(Boolean)?`<span class="tag">Account this season</span>${spent(acc)}`:'')+(own.length?table(['Season','>Ranking','>Points','>Classes','>Wins','>First three','>Clear','>Prize money','>Account','>Goals'],[...own].reverse().map(b=>row([b.s,b.rank?ordinal(b.rank):'',b.points||'',b.starts,b.wins,b.top3,b.clear,money(b.prize),money(b.cash),b.goals+' of 4'])),'Your seasons')+'':'')+
    `<span class="tag">Winners</span>`+table(['Season','World number one','World Final','Silver Tour Final','Bronze Tour Final','The Championship','Nations Trophy'],[...y.books].reverse().map(b=>{const w=(q?:[string,string,string])=>q?fl(q[1])+q[0]:'';return row([b.s||'Before',fl(b.world[0][1])+b.world[0][0],w(b.finals.gold?.[0]),w(b.finals.silver?.[0]),w(b.finals.bronze?.[0]),w(b.finals.championship?.[0]),b.finals.nations?.[0]?fl(b.finals.nations[0][1])+b.finals.nations[0][0].replace(/^the /,''):''])}),'Roll of honour')}
   const careers=()=>{const all=h.disk().parked??[],line=(q:K.Career,i:number)=>`<div class="stall saved"><span class="hl">${fl(q.state!.team)}<span><b>${q.state!.name}</b><small>Season ${q.season}, week ${q.state!.week}. ${K.rankOf(q)?'World ranking '+K.rankOf(q):'No ranking yet'}. ${money(q.cash)}.</small></span></span><span class="inline">${i<0?'<small>Now riding</small>':btn('c-switch'+i,'Ride on','secondary')+btn('c-drop'+i,sure==='drop'+i?'Delete for good?':'Delete','link')}</span></div>`
    return `${line(c,-1)}${all.map(line).join('')}<div class="inline">${all.length<3?btn('c-new','Start another career','secondary'):'<small>Three careers can wait beside this one.</small>'}</div>
@@ -327,7 +329,7 @@ export function careerPages(h:Host){
   frame('Season '+b.s,'The year in review',`<div class="figs big">${fig('World ranking',b.rank?ordinal(b.rank):'None yet',change?change>0?change+' places up':-change+' places down':'')}${fig('Classes',String(b.starts))}${fig('Wins',String(b.wins))}${fig('First three',String(b.top3))}${fig('Clear first rounds',b.starts?pct(100*b.clear/b.starts):'0%')}${fig('Prize money',money(b.prize))}${fig('Goals',b.goals+' of 4')}</div>
   <div class="duo"><section>${b.best?`<span class="tag">Result of the year</span><p>${b.best.n?ordinal(b.best.n):'A start'} in ${places[b.best.p].city} with ${b.best.o}. ${b.best.k==='final'?['','Bronze Tour Final','','Silver Tour Final','','World Final'][b.best.l]:kinds[b.best.k]}, ${m(b.best.h)}${b.best.e?', '+money(b.best.e):''}.</p>`:''}
   <span class="tag">Winners of the season</span><table class="ledger">${w('World Final',b.finals.gold?.[0])}${w('The Championship',b.finals.championship?.[0])}${w('Silver Tour Final',b.finals.silver?.[0])}${w('Bronze Tour Final',b.finals.bronze?.[0])}${b.finals.nations?.[0]?row(['Nations Trophy',fl(b.finals.nations[0][1])+b.finals.nations[0][0].replace(/^the /,''),'']):''}</table>
-  <span class="tag">Next season</span><table class="ledger aims">${y.goals.map(g=>row([K.progress(c,g).text.trim(),''])).join('')}</table></section>
+  <span class="tag">Next season</span><table class="ledger aims">${y.goals.map(g=>row([K.progress(c,g).text.trim(),''])).join('')}</table>${b.acc?`<span class="tag">Account</span>${spent(b.acc)}`:''}</section>
   <section><span class="tag">World ranking at the end of the year</span>${table(['>','Rider','>Points'],b.world.map((q,i)=>row([i+1,fl(q[1])+q[0],q[2].toFixed(1)],q[0]===y.name)),'Top ten')}<span class="tag">The horses</span>${y.horses.map(q=>`<div class="stall">${horseLine(q)}</div>`).join('')}</section></div>`,primary('c-year','Start season '+c.season),'8','full',false)
  }
 
