@@ -14,6 +14,7 @@ import {halt,track,trot,walk} from './gait'
 import {lay} from './rope'
 import {chin,thing} from './things'
 import {motes} from './motes'
+import {settle} from './settle'
 
 const {PI,sin,abs,sign,exp,min,max}=Math
 const feel={
@@ -44,7 +45,7 @@ export async function lead(set:Stage,l:Loose,m:Manner,{field=0,say=()=>{}}:{fiel
  const hand=thing('hand'),snap=thing('snap'),arm=sleeve(),rope=lay(set.world);hand.matrixAutoUpdate=snap.matrixAutoUpdate=false;set.world.add(hand,snap,arm.mesh)
  let lens:Lens=doorLens(b),fright:(typeof frights)[number]|undefined,stop=-1,pose:ReturnType<Loose['pose']>|undefined
  const eye=V(),target=V(),p=V(),q=V(),turn=new T.Quaternion(),basis=new T.Matrix4(),told=new Set<string>(),tell=(k:LeadSay,at?:string)=>{const key=k+(at??'');if(!told.has(key)){told.add(key);say(k,at)}}
- const ring=V(),palm=V(),lag=V(),swing=V()
+ const calm=settle(),ring=V(),palm=V(),lag=V(),swing=V()
  // How far in front of the middle of the horse you walk, and how far beside it.
  const place=(at:number)=>{const k=ease((at-.5)/3.1);return {front:mix(3.25,.02,k),side:mix(.42,1.02,k),k:ease((at-1.2)/3.6)}}
  function view():Lens{
@@ -89,7 +90,7 @@ export async function lead(set:Stage,l:Loose,m:Manner,{field=0,say=()=>{}}:{fiel
    s.free+=dt;s.mine*=exp(-dt*4);const wait=mix(2.4,1.1,m.lively);s.trot=ease((s.free-wait-mix(3.2,1.7,m.lively))/.9);move(dt,s.free<wait?0:mix(1.45,mix(2.9,3.6,m.lively),s.trot));if(s.free>11)s.phase='gone'
   }
   s.sway+=s.mine*dt*2*PI/1.45
-  pose=l.pose(s.time,wish());ring.copy(chin).applyMatrix4(pose.face).applyMatrix4(pose.root)
+  pose=l.pose(s.time,calm(dt,wish()));ring.copy(chin).applyMatrix4(pose.face).applyMatrix4(pose.root)
   lens=view();g.light(p.setFromMatrixPosition(pose.root));g.eye(lens.from);b.open(ease(s.open)*1.5);air.step(dt,s.time)
  }
  // The horse stops only where all its feet are on the ground.
@@ -105,7 +106,7 @@ export async function lead(set:Stage,l:Loose,m:Manner,{field=0,say=()=>{}}:{fiel
  }
  function wish():Wish{
   const w=walk(way,s.horse,s.going,s.square),t=s.time,look=fright?.look??(s.phase==='door'||s.phase==='free'?from(12,-6).setY(.8):undefined),seen=fright?ease(fright.seen/.5+.4)*(1-.55*ease((fright.seen-1.2)/2)):s.phase==='door'?.75*ease(s.stood/1.2):s.phase==='free'?.6*(1-s.trot):0
-  s.head+=(seen-s.head)*.09
+  s.head+=(seen-s.head)*.14
   if(s.trot>0){const r=walk(way,s.horse*1,1,0,trot);w.feet.forEach((f,k)=>{f.at.lerp(r.feet[k].at,s.trot);f.flex=mix(f.flex,r.feet[k].flex,s.trot)});w.sway=w.sway.map((x,k)=>mix(x,r.sway[k],s.trot)) as typeof w.sway}
   const base:Wish={...w,look:look??last,heed:s.head,level:mix(-.22,.75,s.head)+.55*s.trot,flare:.9*s.head+.3*s.trot,blow:s.head,hark:s.head>.3?undefined:[lens.from,undefined]}
   if(look)last=look

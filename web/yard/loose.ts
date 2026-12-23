@@ -103,6 +103,7 @@ export type Wish={
  level?:number                        // -1 asleep, 0 as it likes, 1 head high
  pin?:number                          // ears flat back
  hark?:[T.Vector3|undefined,T.Vector3|undefined]  // a sound for the left and the right ear
+ harken?:[number,number]              // and how much each ear minds it, 1 if nothing is said
  lip?:number,chew?:number,open?:number            // long upper lip, chewing 0 to 1, mouth open
  doze?:number,flare?:number,blow?:number          // lids half shut, nostrils wide, breath faster
  held?:[leg:number,amount:number]                 // a foot in the hand
@@ -284,7 +285,7 @@ export function carriage(t:number,who:Temper,w:Wish={}){
   let open=.24+.09*drift(t*.8,who.seed+k*3)+1.0*i.ear[k]*(1-heed*.7)+.55*doze
   const facing=(p:T.Vector3)=>{const d=p.clone().applyMatrix4(inverse).applyMatrix4(m0.copy(face).invert()).sub(V(1.16,2.04,0)),a=atan2(d.z*s,d.x);return clip(a<-.6?.1:a/1.45,0,2)}
   if(w.look)open=mix(open,.02+.75*facing(w.look),heed*(1-.55*i.ear[k]))
-  if(sound)open=mix(open,facing(sound),.9)
+  if(sound)open=mix(open,facing(sound),.9*(w.harken?.[k]??1))
   const back=.085+.20*open*open*.5+.30*doze
   const wide=.02+.22*Math.sin(clip(open,0,2)*pi/2)+.24*doze
   const o=mix(wide,.10,pin),v=mix(1.18*open,1.55,pin),p=mix(back,1.12,pin)

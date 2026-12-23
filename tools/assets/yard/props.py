@@ -203,6 +203,88 @@ gate();shade(['gate'],.5,40,True)
 tube([[0,.004,0],[.0085,-.001,0],[.0115,-.012,0],[.0105,-.026,0],[.0045,-.034,0]],.0027,'brass',group='snap',sides=10,wear=.9);tube([[-.0040,-.034,0],[-.0095,-.026,0],[-.0098,-.012,0],[-.0060,-.001,0],[0,.004,0]],.0021,'brass',group='snap',sides=10,wear=.9)
 lathe([[.0001,-.032],[.0062,-.033],[.0070,-.036],[.0070,-.050],[.0060,-.053],[.0042,-.055],[.0042,-.060],[.0066,-.061],[.0066,-.066],[.0001,-.067]],'brass',24,group='snap',wear=.7);tube([[.0055,-.042,0],[.0105,-.041,0]],.0019,'brass',group='snap',sides=8)
 a=np.linspace(0,2*np.pi,24,endpoint=False);tube(np.stack([.0105*np.cos(a),-.0775+.0115*np.sin(a),0*a],1),.0026,'brass',True,9,smooth=False,group='snap');shade(['snap'],.03,32,False)
+# ---------------------------------------------------------------- feed
+def stalks(n,place,long,wide,g,seed,curl=.25,lift=0.):
+    """Loose hay: flat stalks and blades, thrown and pressed by their own weight."""
+    q=np.random.default_rng(seed);p0,side=place(q,n);L=long*(.45+.75*q.random(n));a=q.random(n)*2*np.pi;up=q.normal(lift,.20,n);d=np.stack([np.cos(a),up,np.sin(a)],1)+side*.35;d=unit(d);b=q.normal(0,curl,(n,3))*[1,.5,1];w=wide*(.4+1.1*q.random(n)**2);tone=q.random(n);k=5;t=np.linspace(-.5,.5,k)
+    x=p0[:,None]+d[:,None]*(t*1)[None,:,None]*L[:,None,None]+b[:,None]*((t**2)[None,:,None]*4-.3)*L[:,None,None]*.5;x[:,:,1]-=.35*L[:,None]*t[None]**2;tg=unit(np.gradient(x,axis=1));s=unit(np.cross(tg,np.stack([q.normal(0,.45,n),np.ones(n),q.normal(0,.45,n)],1)[:,None]));taper=np.array([.55,1,1,.9,.35]);l=x-s*(w[:,None]*taper)[...,None];r=x+s*(w[:,None]*taper)[...,None];nn=unit(np.cross(s,tg));nn=np.where(nn[...,1:2]<0,-nn,nn)
+    v=np.stack([l,r],2).reshape(n,-1,3);N=np.repeat(nn[:,:,None],2,2).reshape(n,-1,3);f=[]
+    for i in range(k-1):f+=[[2*i,2*i+1,2*i+3],[2*i,2*i+3,2*i+2]]
+    f=(np.array(f)[None]+(np.arange(n)*2*k)[:,None,None]).reshape(-1,3);v=v.reshape(-1,3);m=len(v);uv=np.stack([np.tile(np.repeat(t+.5,2),n),np.tile([0.,1.],n*k)],1)
+    add('hay',v,f,uv,np.stack([np.repeat(q.random(n),2*k),np.repeat(tone,2*k),np.ones(m),np.repeat(q.random(n),2*k)],1),N.reshape(-1,3),group=g)
+def heap(L,B,H):
+    """Points in a heap in a trough, thicker at the skin than inside."""
+    def place(q,n):
+        x=q.uniform(-1,1,n);z=q.uniform(-1,1,n);top=H*np.clip(1-.55*x**4-.35*z**4,.1,1)*(1+.0*x);u=1-.55*q.random(n)**2;return np.stack([x*L/2,top*u+.022*q.normal(0,1,n),z*B/2],1),np.stack([x,0*x,z],1)*0
+    return place
+stalks(2300,heap(.92,.36,.20),.20,.0016,'hay',3,.30);stalks(260,heap(.98,.44,.23),.26,.0011,'hay',4,.45,.25)
+shade(['hay'],.09,20,False)
+def tuft(q,n):
+    a=q.normal(0,1,(n,3));return a*[.010,.012,.026],np.tile([0.,0,2.6],(n,1))*np.sign(q.random((n,1))-.5)
+stalks(95,tuft,.19,.0014,'wisp',6,.35)
+def grains(n,R,dome,size,g,mat,seed,round_=False):
+    q=np.random.default_rng(seed);r=R*np.sqrt(q.random(n));a=q.random(n)*2*np.pi;h=dome*(1-(r/R)**2)+q.normal(0,size[1]*.5,n);c=np.stack([r*np.cos(a),h,r*np.sin(a)],1);yaw=q.random(n)*2*np.pi;tip=q.normal(0,.35,n);d=np.stack([np.cos(yaw)*np.cos(tip),np.sin(tip),np.sin(yaw)*np.cos(tip)],1);s=unit(np.cross(d,[0,1.,0]));u=np.cross(s,d);sc=(.85+.3*q.random(n))[:,None,None]
+    if round_:prof=[(-1,.0),(-1,.95),(1,.95),(1,0.)]
+    else:prof=[(-1,.0),(-.70,.66),(-.05,1.),(.62,.60),(1,0.)]
+    m=5 if not round_ else 6;V=[];N=[]
+    for t,w in prof:
+        for k in range(m):
+            b=2*np.pi*k/m;o=s*np.cos(b)*size[1]*w+u*np.sin(b)*size[1]*w*(1 if round_ else .72);V.append(c+d*size[0]*t*sc[:,0]+o*sc[:,0]);N.append(unit(s*np.cos(b)+u*np.sin(b)+d*(.9*t if abs(t)>.5 else .2*t)))
+    v=np.stack(V,1);nn=np.stack(N,1);f=[]
+    for i in range(len(prof)-1):
+        for k in range(m):A,B=i*m+k,i*m+(k+1)%m;f+=[[A,B,B+m],[A,B+m,A+m]]
+    f=np.array(f);e=np.cross(v[0][f[m,1]]-v[0][f[m,0]],v[0][f[m,2]]-v[0][f[m,0]])
+    if e@nn[0][f[m,0]]<0:f=f[:,::-1]
+    k=len(prof)*m;ff=(f[None]+(np.arange(n)*k)[:,None,None]).reshape(-1,3);t=np.repeat(q.random(n),k);groove=np.tile(np.array([.5+.5*np.cos(3*2*np.pi*j/m) for _ in prof for j in range(m)]),n)
+    add(mat,v.reshape(-1,3),ff,np.stack([np.tile(np.repeat(np.linspace(0,1,len(prof)),m),n),groove],1),np.stack([groove,t,np.ones(n*k),np.repeat(q.random(n),k)],1),nn.reshape(-1,3),group=g)
+grains(1250,.128,.020,(.0052,.0016),'oats','grain',11);grains(430,.092,.012,(.0056,.0027),'pellets','pellet',12,True)
+for g in ('oats','pellets'):shade([g],.012,20,False)
+# Something from the pocket: a carrot and a small apple. UV carries the way
+# from the root to the tip, the channels are those of everything else.
+y=np.linspace(0,1,34);rr=.0145*(1-y)**.55*(1+.05*np.sin(y*60)+.04*np.sin(y*23+1))+.0012;rr[0]=.0001;rr[1]=.0085;rr[-1]=.0001;lathe(np.stack([rr,-.075+.15*y],1),'carrot',22,(0,.013,0),rotz(np.pi/2)@roty(.3),'carrot',.5)
+t=np.linspace(0,np.pi,26);lathe(np.stack([.0335*np.sin(t)*(1+.10*np.sin(t)**2),-.031*np.cos(t)-.011*np.exp(-((t-np.pi)/.42)**2)+.007*np.exp(-(t/.42)**2)],1),'apple',30,(0,.028,0),rotx(.35),'apple',.5);tube([[0,.045,.012],[.001,.057,.018],[.004,.066,.021]],.0012,'beech',group='apple',sides=6)
+for g in ('carrot','apple'):shade([g],.03,24,False)
+# A scoop of beech with a turned handle. It lies along +X, open to the top.
+x=np.linspace(0,.185,22);th=np.linspace(0,np.pi,18);cut=np.interp(x,[0,.12,.185],[0,.0,.62]);P0=[]
+for o in (0,.0032):
+    r=.052-o;P0.append(np.stack([np.stack([np.full(18,xx),-r*np.sin(cc+(np.pi-2*cc)*th/np.pi),r*np.cos(cc+(np.pi-2*cc)*th/np.pi)],1) for xx,cc in zip(x,cut)]))
+for k,q_ in enumerate(P0):
+    q=q_.reshape(-1,3);f=grid(22,18);n=normals(q,f);want=np.stack([0*q[:,0],q[:,1],q[:,2]],1)*(1 if k==0 else -1)
+    if (n*want).sum()<0:f=f[:,::-1];n=-n
+    add('beech',q,f,np.stack([.10+q[:,2]*.4,q[:,0]/1.5+.2],1),np.tile([.6,.5,1,.6],(len(q),1)),n,group='scoop')
+rim=np.vstack([P0[0][:,0],P0[0][-1,1:-1],P0[0][::-1,-1]]);tube(rim,.0021,'beech',False,8,.006,group='scoop',wear=.9)
+a=np.linspace(0,np.pi,18);bk=np.vstack([[[0,0,0]],np.stack([0*a,-.052*np.sin(a),.052*np.cos(a)],1)]);add('beech',bk,np.array([[0,i+1,i+2] for i in range(17)]+[[0,i+2,i+1] for i in range(17)]),np.stack([.10+bk[:,2]*.4,.2+bk[:,1]*.3],1),np.tile([.3,.5,1,.5],(19,1)),np.tile([-1.,0,0],(19,1)),group='scoop')
+lathe([[.0001,.0],[.012,.002],[.0135,.010],[.0115,.022],[.0125,.055],[.0140,.085],[.0120,.105],[.0060,.113],[.0001,.114]],'beech',28,(-.001,-.020,0),rotz(np.pi/2),'scoop',.9);shade(['scoop'],.06,32,False)
+# A low bench of planks, where the buckets stand while the feed is measured.
+for z in (-.105,.105):board((1.02,.034,.20),(0,.50,z),along=0,cut=.08,bevel=.006,wear=.7,group='bench')
+for s_ in (-1,1):
+    for z in (-.15,.15):board((.062,.485,.062),(s_*.42,.2425,z),cut=.08,bevel=.007,wear=.3,group='bench')
+    board((.05,.09,.36),(s_*.42,.44,0),along=2,bevel=.005,wear=.3,group='bench')
+board((.80,.06,.035),(0,.16,0),along=0,cut=.1,bevel=.005,group='bench',wear=.3);shade(['bench'],.35,40,True)
+# ---------------------------------------------------------------- an open hand
+def flat_hand(g='palm'):
+    """A glove held flat, thumb laid alongside, as a treat is given. Fingers
+    along +X, the palm looks up along +Y, the thumb is on the side of -Z."""
+    mb=bpy.data.metaballs.new('palm');mb.resolution=mb.render_resolution=.0024;mb.threshold=.35;ob=bpy.data.objects.new('palm',mb);bpy.context.scene.collection.objects.link(ob)
+    def ball(p,r):e=mb.elements.new(type='BALL');e.co=p;e.radius=r*1.62;e.stiffness=2.2
+    def finger(pts,rs):
+        x=spline(pts,.0040);s=np.linspace(0,1,len(x))
+        for p,r in zip(x,np.interp(s,np.linspace(0,1,len(rs)),rs)):ball(p,r)
+    for z,l,x0,r in ((-.0315,.073,.044,.0096),(-.0105,.081,.047,.0100),(.0105,.075,.045,.0096),(.0300,.058,.037,.0086)):
+        finger([[x0-.02,-.001,z*.96],[x0+l*.35,-.004,z*1.04],[x0+l*.7,-.0035,z*1.06],[x0+l,.0005,z*1.05]],[r*1.02,r*1.05,r*.98,r*.90])
+    for x in np.arange(-.046,.040,.0075):
+        for z in np.linspace(-1,1,9):
+            w=np.interp(x,[-.05,-.02,.04],[.0255,.034,.036]);ball([x,-.004-.003*np.cos(z*1.5)+(.0022*abs(z)**2),z*w],.0118)
+    finger([[-.036,.002,-.024],[-.014,.003,-.040],[.010,.001,-.0455],[.030,-.001,-.0465]],[.0145,.0125,.0105,.0095])
+    for x in np.arange(-.115,-.040,.007):
+        for z in (-1,-.4,.4,1):ball([x,-.004,z*np.interp(x,[-.115,-.05],[.0175,.020])],.0135)
+    dg=bpy.context.evaluated_depsgraph_get();me=bpy.data.meshes.new_from_object(ob.evaluated_get(dg));me.calc_loop_triangles();v=np.array([w.co[:] for w in me.vertices]);f=np.array([t.vertices[:] for t in me.loop_triangles]);n=normals(v,f)
+    if (n*(v-v.mean(0))).sum()<0:f=f[:,::-1];n=-n
+    print('palm',len(v),v.min(0).round(3),v.max(0).round(3));keep=(v[f][:,:,0]>-.106).all(1);f=f[keep]
+    # Creases where the leather folds, and seams along the sides of the fingers.
+    p=v;d=.0009*np.exp(-((p[:,0]-.038)/.0022)**2)*(p[:,1]>-.004)+.0008*np.exp(-((p[:,0]-.070)/.0018)**2)*(p[:,1]>-.004)+.0010*np.exp(-((p[:,0]+.004+.35*(p[:,2]+.02))/.0022)**2)*(p[:,1]>0);v=v-n*(d+.0005*noise(p*260,2)+.0008*noise(p*70,3))[:,None];n=normals(v,f)
+    add('glove',v,f,np.stack([v[:,0]/.35,v[:,2]/.35+.3*(v[:,1]>-.004)],1),np.tile([.5,.5,1,.5],(len(v),1)),n,group=g)
+flat_hand();shade(['palm'],.03,40,False)
 # ------------------------------------------- the hand, from the rider's own glove
 j,acc=read(HERE+'/public/rider/marta.glb')
 for me,p in [(m_,q) for m_ in j['meshes'] for q in m_['primitives']]:

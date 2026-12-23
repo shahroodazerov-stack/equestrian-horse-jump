@@ -5,6 +5,8 @@ import * as T from 'three'
 import {carriage,idle,limits,lips,type Temper,type Wish} from '../web/yard/loose'
 import {bearingToe} from '../web/hoof'
 import {landmarks} from '../web/anatomy'
+import {gait,halt,track,trot,walk} from '../web/yard/barn/gait'
+import {settle} from '../web/yard/barn/settle'
 
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),dt=1/60,horses:Temper[]=[{seed:3,lively:.5},{seed:8,lively:.05},{seed:21,lively:.95}]
 const at=(m:T.Matrix4)=>V().setFromMatrixPosition(m)
@@ -65,5 +67,33 @@ const rests=horses.map(h=>{let n=0,change=0,was=9;for(let t=0;t<600;t+=1){const 
 for(const [share,changes] of rests){assert(share>.35&&share<.98,'it rests a hind leg '+share);assert(changes>6,'and changes over '+changes)}
 let same=0;for(let t=0;t<300;t++)if(Math.abs(idle(t,horses[0]).side-idle(t,horses[1]).side)<.1)same++
 assert(same<240,'two horses move as one')
+// In hand: out of the box, round the bend, a halt, the feet put together, on
+// again. No foot slides, every foot stays on its leg, and it stops only where
+// all four are on the ground.
+const way=track([[.776,.429],[-.81,-1.93],[-1.6,-3.1],[-2.9,-3.2],[-3.7,-1.6],[-3.65,.5],[-4.1,2.5],[-4.47,4.46]]),led={slide:0,gap:0,turn:0,hoof:0,up:0}
+{
+ let s=0,v=0,going=0,square=1,stop=-1,last:ReturnType<typeof carriage>|undefined,held=0
+ const since:(T.Vector3|undefined)[]=[],calm=settle()
+ for(let t=0;t<26;t+=dt){
+  const stand=t<1||t>8&&t<13||t>20;if(stand&&v>0&&stop<0)stop=halt(s+v*v*.16+.04);if(!stand)stop=-1
+  let want=stand?0:1.35;if(!stand&&square>0){square=Math.max(0,square-dt/.7);if(square>.25)want=0}
+  if(stop>=0){const left=stop-s;v=Math.min(Math.max(v,.12),Math.sqrt(Math.max(0,2.2*left))+.04);if(left<=v*dt+1e-4){s=stop;v=0;stop=-1}}else v+=Math.min(1.5*dt,Math.max(-1.6*dt,want-v))
+  s+=v*dt;going+=(Math.min(1,v/.75)-going)*Math.min(1,dt*9);held=v>0?0:held+dt;if(v===0&&held>1.4)square=Math.min(1,square+dt/2.2)
+  const w=walk(way,s,going,square),c=carriage(t,horses[0],calm(dt,{...w,level:-.2,look:V(-9,.5,9),heed:t>8.5&&t<11?1:0}))
+  let down=0
+  for(let k=0;k<4;k++){
+   const p=toe(c.soles[k]).applyMatrix4(c.root),q=c.points[k];if(p.y<.0006){down++;since[k]??=p.clone();led.slide=Math.max(led.slide,p.distanceTo(since[k]!))}else since[k]=undefined
+   led.gap=Math.max(led.gap,landmarks(k)[3].clone().applyMatrix4(c.limbs[k][3]).distanceTo(q[3]),...[0,1,2].map(j=>Math.abs(q[j].distanceTo(q[j+1])-lengths[k][j])))
+   if(last)for(let j=0;j<4;j++){const a=angle(last.limbs[k][j],c.limbs[k][j])/dt;if(j===3)led.hoof=Math.max(led.hoof,a);else led.turn=Math.max(led.turn,a)}
+  }
+  if(v===0&&going<.02&&(square===0||square===1))led.up=Math.max(led.up,4-down)
+  if(last)for(const [a,b] of [[last.trunk,c.trunk],[last.face,c.face],...c.neck.map((m,k)=>[last!.neck[k],m])] as [T.Matrix4,T.Matrix4][])led.turn=Math.max(led.turn,angle(a,b)/dt)
+  last=c
+ }
+ assert(led.slide<.01,'a foot slides in hand by '+led.slide);assert(led.gap<.012,'a foot leaves its leg by '+led.gap)
+ assert(led.up===0,led.up+' feet in the air at a halt');assert(led.hoof<24,'a hoof turns at '+led.hoof+' rad/s');assert(led.turn<13,'a joint turns at '+led.turn+' rad/s in hand')
+ // The same metre is the same step.
+ assert.equal(JSON.stringify(walk(way,3.3,1)),JSON.stringify(walk(way,3.3,1)));assert(trot.stride>gait.stride)
+}
 const show=(n:number)=>Number(n.toFixed(4))
-console.log('yard-loose',JSON.stringify({alone:Object.fromEntries(Object.entries(alone).map(([k,v])=>[k,show(v)])),asked:Object.fromEntries(Object.entries(worst).map(([k,v])=>[k,show(v)])),rests}))
+console.log('yard-loose',JSON.stringify({alone:Object.fromEntries(Object.entries(alone).map(([k,v])=>[k,show(v)])),asked:Object.fromEntries(Object.entries(worst).map(([k,v])=>[k,show(v)])),led:Object.fromEntries(Object.entries(led).map(([k,v])=>[k,show(v)])),rests}))

@@ -4,12 +4,13 @@
 // leg, and four feet to pick out.
 import * as T from 'three'
 import {V,clip,mix,rand} from '../../mesh'
-import {ease,limits,type Loose,type Wish} from '../loose'
+import {ease,type Loose,type Wish} from '../loose'
 import type {Groomed,Manner,Region} from '../hands'
 import type {Lens,Stage} from './stage'
 import {dusty} from './coat'
 import {grip,type Tool} from './grip'
 import {motes} from './motes'
+import {settle} from './settle'
 import {touch,type Hit} from './touch'
 import type {Hand} from './input'
 
@@ -29,7 +30,7 @@ export function groom(set:Stage,l:Loose,light:T.Object3D,m:Manner,{soil=.8,seed=
  const coat=dusty(l,soil,seed,shine),body=touch(l,light,l.limber),hand=grip(set.world),air=motes(set.world,set.sun),r=rand(seed*31+5)
  const count={with:0,all:0,soft:0,hard:0},feet:[number,number,number,number]=[0,0,0,0],felt=[1,1,1,1],told=new Set<string>()
  const s={itch:0,cross:0,sore:0,calm:0,twitch:0,stamp:0,lifted:0,holding:-1,turn:0,itched:false,time:0,along:.80,bent:0,goal:-1,press:0,speed:0}
- let last:Hit|undefined,now:Hit|undefined,lens:Lens={from:V(),to:V(),fov:40,open:.012},pose:ReturnType<Loose['pose']>|undefined,stamp=0,tool:Tool='dandy',flank=side
+ const calm=settle(9);let last:Hit|undefined,now:Hit|undefined,lens:Lens={from:V(),to:V(),fov:40,open:.012},pose:ReturnType<Loose['pose']>|undefined,stamp=0,tool:Tool='dandy',flank=side
  const ray=new T.Raycaster(),normal=V(0,0,-1),spot=V(),shoulder=V(),elbow=V(),way=V(),lift=V(),up=V(0,.8,0),root=new T.Matrix4(),sole=new T.Matrix4(),tell=(k:GroomSay,at?:Region|number)=>{const key=k+(at??'');if(!told.has(key)){told.add(key);say(k,at)}}
  const world=(x:number,y:number,z:number)=>V(x,y,z).applyMatrix4(root)
  function view(){
@@ -92,7 +93,7 @@ export function groom(set:Stage,l:Loose,light:T.Object3D,m:Manner,{soil=.8,seed=
   s.turn+=((now?1:0)-s.turn)*Math.min(1,dt*3)
   air.step(dt,s.time)
   hand.show(!!now||s.press>.05);if(now||s.press>.05)hand.lay(spot,tool==='pick'?lift.copy(lens.from).sub(spot).normalize().multiplyScalar(.5).addScaledVector(normal,.3).add(up).normalize():normal,elbow,shoulder,s.press,tool==='hand'?.1:0)
-  pose=l.pose(s.time,wish())
+  pose=l.pose(s.time,calm(dt,wish()))
   // The other hand carries the foot.
   if(s.holding>=0&&s.lifted>.25){sole.multiplyMatrices(root,pose.soles[s.holding]);hand.hold(sole,s.holding<2?1:-1,elbow.set(-.16,-.30,.14).applyQuaternion(c.quaternion).add(spot.setFromMatrixPosition(sole)),shoulder.set(-.46,-.62,-.30).applyQuaternion(c.quaternion).add(lens.from))}
   else hand.hold()
@@ -129,4 +130,3 @@ export function groom(set:Stage,l:Loose,light:T.Object3D,m:Manner,{soil=.8,seed=
   dispose(){hand.dispose();air.dispose();coat.dispose()}
  }
 }
-void limits

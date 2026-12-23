@@ -9,8 +9,8 @@ import {hides} from '../../keeper'
 import {weave} from '../../cloth'
 import {V} from '../../mesh'
 
-export type Thing='collar'|'door'|'front'|'room'|'manger'|'bucket'|'dandy'|'body'|'pick'|'hand'|'gate'|'snap'
-type Stuff='wood'|'iron'|'leather'|'brass'|'bristle'|'beech'|'zinc'|'straw'|'glove'
+export type Thing='collar'|'door'|'front'|'room'|'manger'|'bucket'|'dandy'|'body'|'pick'|'hand'|'gate'|'snap'|'hay'|'wisp'|'oats'|'pellets'|'scoop'|'palm'|'bench'|'carrot'|'apple'
+type Stuff='wood'|'iron'|'leather'|'brass'|'bristle'|'beech'|'zinc'|'straw'|'glove'|'hay'|'grain'|'pellet'|'carrot'|'apple'
 const parts=new Map<Thing,Map<Stuff,T.BufferGeometry>>(),maps=new Map<string,T.Texture>()
 let pending:Promise<void>|undefined
 async function picture(name:string,colour:boolean){
@@ -78,7 +78,7 @@ function metal(kind:'brass'|'zinc'){
  return placed(dress(m,'x',{},'',kind==='brass'?`
   float a_=nn_(on_*330.),c_=nn_(on_*90.);diffuseColor.rgb=mix(vec3(.62,.40,.145),vec3(.24,.135,.055),smoothstep(.45,.8,c_)*.55*(1.-trim.b*.4))*(.9+.2*a_);
  `:`
-  float a_=nn_(on_*vec3(120.,60.,120.)),c_=nn_(on_*vec3(23.));diffuseColor.rgb=vec3(.40,.41,.42)*(.55+.6*c_)*(.85+.3*a_);
+  float a_=nn_(on_*vec3(120.,60.,120.)),c_=nn_(on_*vec3(23.));diffuseColor.rgb=vec3(.33,.34,.35)*(.55+.6*c_)*(.85+.3*a_);
  `,kind==='brass'?'roughnessFactor+=.16*a_*c_;':'roughnessFactor+=.22*(c_-.4)+.1*a_;',kind==='brass'?'':'normal=bend(normal,-vViewPosition,at,vec2(c_-.5,a_-.5)*.12);'),kind)
 }
 function beech(){
@@ -103,6 +103,31 @@ function straw(){
   diffuseColor.rgb=texture2D(scan,at/1.2).rgb*mix(vec3(.78,.66,.50),vec3(1.18,1.12,1.0),w_)*.95;
  `,'','normal=bend(normal,-vViewPosition,at,(sn_.xy*2.-1.)*1.3);'),'straw')
 }
+// Meadow hay, still green in the middle of the bale. Stalks are straw, blades
+// are not, and light comes through both.
+function hay(){
+ const m=new T.MeshStandardMaterial({color:0xffffff,roughness:.62,side:T.DoubleSide})
+ return placed(dress(m,'x',{},'',`
+  float a_=trim.g,s_=trim.a;vec3 dry=vec3(.46,.355,.165),green=vec3(.205,.235,.075),old=vec3(.27,.185,.085);
+  diffuseColor.rgb=mix(mix(green,dry,smoothstep(.25,.75,a_)),old,step(.86,s_)*.8)*(.72+.5*trim.r)*mix(.25,1.12,trim.b);
+ `,'',''),'hay')
+}
+function grain(kind:'grain'|'pellet'){
+ const m=new T.MeshStandardMaterial({color:0xffffff,roughness:kind==='grain'?.48:.66})
+ return placed(dress(m,'x',{},'',kind==='grain'?`
+  diffuseColor.rgb=mix(vec3(.50,.345,.150),vec3(.66,.51,.275),trim.g)*(.70+.30*trim.r)*mix(.22,1.1,trim.b);
+ `:`
+  float k_=nn_(on_*900.);diffuseColor.rgb=mix(vec3(.115,.085,.040),vec3(.205,.160,.080),trim.g*.7+.3*k_)*mix(.25,1.1,trim.b);
+ `,'',''),kind)
+}
+function garden(kind:'carrot'|'apple'){
+ const m=new T.MeshPhysicalMaterial({color:0xffffff,roughness:kind==='carrot'?.55:.34,clearcoat:kind==='carrot'?0:.3,clearcoatRoughness:.3})
+ return placed(dress(m,'x',{},'',kind==='carrot'?`
+  float r_=nn_(vec3(on_.x*620.,1.,1.)),e_=nn_(on_*140.);diffuseColor.rgb=vec3(.62,.185,.022)*(.72+.35*e_)*(1.-.45*smoothstep(.72,.86,r_));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.17,.12,.06),smoothstep(.066,.076,abs(on_.x))*.7+.18*smoothstep(.55,.8,e_));
+ `:`
+  float s_=nn_(vec3(atan(on_.x,on_.z)*9.,on_.y*30.,2.)),e_=nn_(on_*38.),d_=nn_(on_*520.);diffuseColor.rgb=mix(vec3(.42,.36,.07),vec3(.40,.030,.022),smoothstep(.28,.62,.55*s_+.55*e_))*(.8+.3*s_)+vec3(.12)*smoothstep(.80,.92,d_);
+ `,'',''),kind)
+}
 function glove(){
  const m=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.72,sheen:.35,sheenRoughness:.55,sheenColor:new T.Color(.17,.11,.07)})
  return placed(dress(m,'x',{tile:{value:weave('leather')}},'uniform sampler2D tile;vec3 tl_;',`
@@ -123,6 +148,10 @@ function stuff(kind:Stuff,leather:string):T.Material{
   case 'beech':return kept('beech',beech)
   case 'bristle':return kept('bristle',bristle)
   case 'straw':return kept('straw',straw)
+  case 'hay':return kept('hay',hay)
+  case 'grain':return kept('grain',()=>grain('grain'))
+  case 'pellet':return kept('pellet',()=>grain('pellet'))
+  case 'carrot':case 'apple':return kept(kind,()=>garden(kind))
   case 'glove':return kept('glove',glove)
   default:return kept('leather-'+leather,()=>sewn(tone(h.tone),tone(h.seam),.44,11))
  }

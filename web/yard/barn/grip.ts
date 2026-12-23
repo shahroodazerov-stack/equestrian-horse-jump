@@ -23,7 +23,7 @@ function knitted(){
  const m=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.92,sheen:.6,sheenRoughness:.6,sheenColor:new T.Color(.16,.19,.20)})
  wool=dress(m,'yard-sleeve',{tile:{value:weave('knit')}},'uniform sampler2D tile;vec3 tl_;',`
   tl_=texture2D(tile,at*vec2(9.,9.)).rgb;float rib_=smoothstep(.075,.070,at.y)*(.5+.5*sin(at.x*760.));
-  diffuseColor.rgb=vec3(.060,.098,.108)*(.42+1.05*tl_.b)*(1.-.35*rib_);
+  diffuseColor.rgb=vec3(.105,.160,.172)*(.36+1.10*tl_.b)*(1.-.35*rib_);
  `,'','normal=bend(normal,-vViewPosition,at,(tl_.xy*2.-1.)*1.3);')
  return wool
 }
@@ -35,7 +35,7 @@ const bump=(h:number,a:number)=>.5*Math.sin(h*1.7+2.1*Math.cos(a)+.6)+.3*Math.si
 export function sleeve(){
  const nv=(rows+1)*(ring+1),pos=new T.BufferAttribute(new Float32Array(3*nv),3).setUsage(T.DynamicDrawUsage),nor=new T.BufferAttribute(new Float32Array(3*nv),3).setUsage(T.DynamicDrawUsage),uv:number[]=[],col:number[]=[],idx:number[]=[],size:number[]=[]
  for(let i=0;i<=rows;i++){
-  const h=long*(i/rows)**1.25,cuff=h<.072,R=cuff?.0312+.0062*ease_(h/.05):.041+.024*Math.min(1,(h-.072)/.30)+.0060*Math.exp(-(((h-.085)/.018)**2))
+  const h=long*(i/rows)**1.25,cuff=h<.072,R=cuff?.0312+.0062*ease_(h/.05):.040+.017*Math.min(1,(h-.072)/.30)+.0060*Math.exp(-(((h-.085)/.018)**2))
   for(let j=0;j<=ring;j++){
    const a=j/ring*2*Math.PI,inner=.5+.5*Math.cos(a-2.2),wave=Math.sin(h*71+1.3*Math.sin(a+.7)+6*bump(h*7,a))
    const fold=cuff?.0006*Math.sin(24*a):(.0036*Math.max(-.35,wave)*(.20+.80*Math.exp(-((h-.125)**2)/.003)+.9*inner*Math.exp(-((h-.30)**2)/.005))+.0050*bump(h*11+3,a)+.0022*bump(h*27,a*2))

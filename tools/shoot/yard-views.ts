@@ -11,6 +11,7 @@ import {groom,type Groom} from '../../web/yard/barn/groom'
 const clamp=(x:number)=>Math.max(0,Math.min(1,x))
 import {gate,type Gate} from '../../web/yard/barn/gate'
 import {lead} from '../../web/yard/barn/lead'
+import {feed} from '../../web/yard/barn/feed'
 type Fields=Record<string,string>
 type Show=(t:number,cut:boolean)=>Lens
 export async function fixed(set:Stage){
@@ -19,7 +20,7 @@ export async function fixed(set:Stage){
  const world=(p:T.Vector3)=>p.applyAxisAngle(V(0,1,0),h)
  let horse:Loose|undefined,stall:Box|undefined,work:{dispose:()=>void}|undefined
  await loadThings()
- const manner=(f:Fields):Manner=>({itch:'withers',tickle:'belly',door:(f.door??'comes') as Manner['door'],lively:Number(f.lively??.5),greed:.6,pull:.5,ease:.5,startles:f.startles?f.startles.split('+'):[],...(f.pull?{pull:Number(f.pull)}:{}),...(f.itch?{itch:f.itch as Manner['itch']}:{}),...(f.tickle?{tickle:f.tickle as Manner['tickle']}:{})})
+ const manner=(f:Fields):Manner=>({itch:'withers',tickle:'belly',door:(f.door??'comes') as Manner['door'],lively:Number(f.lively??.5),greed:Number(f.greed??.6),pull:.5,ease:.5,startles:f.startles?f.startles.split('+'):[],...(f.pull?{pull:Number(f.pull)}:{}),...(f.itch?{itch:f.itch as Manner['itch']}:{}),...(f.tickle?{tickle:f.tickle as Manner['tickle']}:{})})
  const bring=(look:Horse,f:Fields)=>{
   if(horse){set.world.remove(horse.root);set.horses.length=0}
   stall?.dispose();stall=undefined;work?.dispose();work=undefined
@@ -52,6 +53,21 @@ export async function fixed(set:Stage){
   async door(look:Horse,f:Fields):Promise<Show>{
    const l=bring(look,f),b=stall=box(set),m=manner(f),lens=doorLens(b);b.shade(l);b.open(Number(f.open??0))
    return t=>{set.ground(l,l.pose(t,greeting(b,m,lens.from,Number(f.since??t))));return {...lens,from:lens.from.clone(),to:lens.to.clone()}}
+  },
+  async feed(look:Horse,f:Fields):Promise<Show>{
+   const l=bring(look,f),g=feed(set,l,manner(f),{...(f.bearing?{heading:-Number(f.bearing)*Math.PI/180}:{})}),hand={x:0,y:0,down:false,on:true};work=g;let clock=0
+   // Two armfuls of hay, two scoops of oats, one of balancer.
+   const plan=(f.plan??'hay+hay+oats+oats+balancer').split('+') as ('hay'|'oats'|'balancer')[],each=2.1
+   return t=>{
+    while(clock<t-1e-4){
+     const n=Math.floor((clock-.5)/each),u=((clock-.5)/each-n)*each,k=clock>.5?plan[n]:undefined
+     if(k){const a=g.spots[k],b=g.spots.manger,v=clamp((u-.55)/.75),p=a.clone().lerp(b,v*v*(3-2*v)),[x,y]=g.screen(p);hand.x=x;hand.y=y;hand.down=u>.3&&u<1.45}else if(!(f.treat&&clock>Number(f.at??20))){hand.down=false;hand.x+=(.9-hand.x)*.05;hand.y+=(-.9-hand.y)*.05}
+     if(f.treat&&clock>Number(f.at??20)){if(!g.state.treat)g.offer(f.treat);const [x,y]=g.screen(g.nose());hand.x+=(x-hand.x)*.05;hand.y+=(y-hand.y)*.05}
+     g.step(1/60,hand,16,9);clock+=1/60
+    }
+    if(f.log)console.log(JSON.stringify([g.state,g.deed()]))
+    return {...g.lens,from:g.lens.from.clone(),to:g.lens.to.clone()}
+   }
   },
   async lead(look:Horse,f:Fields):Promise<Show>{
    const l=bring(look,f),g=await lead(set,l,manner(f)),hand={x:0,y:Number(f.y??.1),down:true,on:true};work=g;let clock=0
