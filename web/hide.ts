@@ -4,6 +4,7 @@
 // horses share one set of maps.
 import * as T from 'three'
 import {rand} from './mesh'
+import {picture} from './view/textures'
 import {coat as coatOf,patches} from '../content/coats'
 import type {Horse} from '../content/wardrobe'
 
@@ -11,8 +12,7 @@ const maps:Partial<Record<'relief'|'pigment'|'form',T.Texture>>={}
 let pending:Promise<void>|undefined
 export function loadHide(){
  return pending??=Promise.all((['relief','pigment','form'] as const).map(async name=>{
-  const img=new Image();img.src='./horse/'+name+'.webp';await img.decode()
-  const t=maps[name]=new T.Texture(img);t.anisotropy=8;t.needsUpdate=true
+  maps[name]=await picture('horse/'+name,{near:true})
  })).then(()=>{})
 }
 // One tile of white noise. Short strokes along the coat are integrated

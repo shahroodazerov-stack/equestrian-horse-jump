@@ -16,7 +16,10 @@ window.meter=(()=>{
  gl.bindTexture=(t,o)=>{(at[unit]??={})[t]=o;if(watch&&o)watch.textures.add(o);own('bindTexture')(t,o)}
  const face=t=>t>=gl.TEXTURE_CUBE_MAP_POSITIVE_X&&t<=gl.TEXTURE_CUBE_MAP_NEGATIVE_Z?gl.TEXTURE_CUBE_MAP:t
  const bound=t=>at[unit]?.[face(t)]
- const note=(o,part,b,info)=>{if(!o)return;const q=textures.get(o)??{parts:{}};Object.assign(q,info);q.parts[part]=b;textures.set(o,q)}
+ // Everything that is made or sent anew while somebody listens, for tools/cost-hitches.mjs.
+ let log
+ const sent=(kind,o)=>{if(log&&o)log.push({kind,o})}
+ const note=(o,part,b,info)=>{if(!o)return;if(!textures.has(o))sent('new',o);const q=textures.get(o)??{parts:{}};Object.assign(q,info);q.parts[part]=b;textures.set(o,q)}
  gl.texStorage2D=(t,levels,f,w,h)=>{let b=0;for(let i=0;i<levels;i++)b+=bytes(f,Math.max(1,w>>i),Math.max(1,h>>i));note(bound(t),'all',b*(t===gl.TEXTURE_CUBE_MAP?6:1),{w,h,levels,f})}
  gl.texStorage3D=(t,levels,f,w,h,d)=>{let b=0;for(let i=0;i<levels;i++)b+=bytes(f,Math.max(1,w>>i),Math.max(1,h>>i))*(t===gl.TEXTURE_3D?Math.max(1,d>>i):d);note(bound(t),'all',b,{w,h,d,levels,f})}
  const wide=(f,type)=>type===gl.HALF_FLOAT?2*texel.get(f):type===gl.FLOAT?4*texel.get(f):texel.get(f)
@@ -37,7 +40,9 @@ window.meter=(()=>{
  const count=(mode,n,times=1)=>{if(watch){watch.calls++;if(mode===gl.TRIANGLES)watch.triangles+=n/3*times}}
  gl.drawArrays=(m,a,n)=>count(m,n);gl.drawElements=(m,n)=>count(m,n);gl.drawRangeElements=(m,a,b,n)=>count(m,n)
  gl.drawArraysInstanced=(m,a,n,k)=>count(m,n,k);gl.drawElementsInstanced=(m,n,t,o,k)=>count(m,n,k)
- for(const n of ['clear','clearBufferfv','clearBufferiv','clearBufferuiv','clearBufferfi','blitFramebuffer','invalidateFramebuffer','texSubImage2D','texSubImage3D','copyTexSubImage2D','copyTexSubImage3D','copyTexImage2D','compressedTexSubImage2D','compressedTexSubImage3D','bufferSubData','readPixels','framebufferRenderbuffer','finish','flush','drawBuffers','readBuffer','bindFramebuffer'])gl[n]=()=>{}
+ for(const n of ['clear','clearBufferfv','clearBufferiv','clearBufferuiv','clearBufferfi','blitFramebuffer','invalidateFramebuffer','copyTexSubImage2D','copyTexSubImage3D','copyTexImage2D','bufferSubData','readPixels','framebufferRenderbuffer','finish','flush','drawBuffers','readBuffer','bindFramebuffer'])gl[n]=()=>{}
+ for(const n of ['texSubImage2D','texSubImage3D','compressedTexSubImage2D','compressedTexSubImage3D'])gl[n]=(t,level)=>{if(!level)sent('sent',bound(t))}
+ const link=gl.linkProgram.bind(gl);gl.linkProgram=p=>{sent('shader',p);link(p)}
  gl.checkFramebufferStatus=()=>gl.FRAMEBUFFER_COMPLETE
  gl.getError=()=>0
  const use=gl.useProgram
@@ -49,6 +54,8 @@ window.meter=(()=>{
  const sum=(list,f)=>{let n=0;for(const o of list)n+=f(o);return n}
  return {
   begin(){watch={textures:new Set(),programs:new Set(),calls:0,triangles:0}},
+  // What came since the last question: new textures and shaders, and pictures sent again.
+  heard(){const l=log??[],fresh=new Set(l.filter(q=>q.kind==='new').map(q=>q.o));log=[];return {shaders:l.filter(q=>q.kind==='shader').length,made:[...fresh].filter(o=>textures.has(o)&&!targets.has(o)).map(o=>({o,...textures.get(o),bytes:size(o)})),again:[...new Set(l.filter(q=>q.kind==='sent'&&!fresh.has(q.o)).map(q=>q.o))].filter(o=>textures.has(o)&&!targets.has(o)).map(o=>({o,...textures.get(o),bytes:size(o)})),targets:[...fresh].filter(o=>targets.has(o)).length}},
   // Bytes. Pictures are what was loaded or painted, targets what is drawn into.
   end(){
    const w=watch;watch=undefined

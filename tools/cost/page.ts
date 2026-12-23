@@ -20,7 +20,7 @@ function inside(m:T.InstancedMesh,camera:T.Camera){
 }
 // Who made a texture, what it is called and what it is made of.
 type Kept={o:unknown,w:number,h:number,d?:number,levels:number,f:number,bytes:number}
-function named(r:T.WebGLRenderer,list:Kept[]){
+export function named(r:T.WebGLRenderer,list:Kept[]){
  const of=new Map<unknown,T.Texture>()
  for(const t of everyPicture()){const on=(r.properties.get(t) as any).__webglTexture;if(on)of.set(on,t)}
  return list.sort((a,b)=>b.bytes-a.bytes).map(q=>{

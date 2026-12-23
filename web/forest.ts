@@ -6,16 +6,12 @@ import {nearTrees} from './near-trees'
 import * as T from 'three'
 import type {Plant,Species} from './groves'
 import {stops} from '../content/circuit'
+import {picture} from './view/textures'
 
 type Entry={size:number[],cell:number[],roof:number,metres:number[],base:number,span:number,top:number,mean:number[],sides?:number,art?:string}
 let book:Record<string,Entry>|undefined
 const ready=new Map<string,[T.Texture,T.Texture]>()
-async function picture(url:string,srgb:boolean){
- const img=new Image();img.src=url;await img.decode()
- const t=new T.Texture(img);t.anisotropy=4;t.needsUpdate=true
- if(srgb)t.colorSpace=T.SRGBColorSpace
- return t
-}
+const pictures=(name:string):Promise<[T.Texture,T.Texture]>=>Promise.all([picture('trees/'+name,{srgb:true,anisotropy:4}),picture('trees/'+name+'-light',{anisotropy:4})])
 // Which specimens stand in for a species depends on the country.
 const south:Record<Species,string[]>={palm:[],olive:['olive0','olive1'],pine:['stone0','stone1'],cypress:['cypress0','cypress1'],scrub:['bush1','bush2','bush0']}
 const parkland:Record<Species,string[]>={palm:[],olive:['leaf1','leaf0','leaf2','small0'],pine:['leaf2','leaf1','pine0'],cypress:['fir1'],scrub:['bush0','bush2','small0']}
@@ -60,7 +56,7 @@ export async function loadTrees(names:readonly string[]){
  await loadForest();const list=await (await fetch('./trees/wild.json')).json() as Record<string,Entry>
  // A summer dress of its own is better than a dyed autumn one.
  await Promise.all([...new Set(names.map(n=>list[n]?n:plain(n)))].filter(n=>list[n]&&!ready.has(n)).map(async name=>{
-  const art=list[name].art??name,pair=await Promise.all([picture(`./trees/${art}.webp`,true),picture(`./trees/${art}-light.webp`,false)])
+  const art=list[name].art??name,pair=await pictures(art)
   book![name]=list[name];ready.set(name,pair)
  }))
 }
@@ -69,7 +65,7 @@ export function loadForest(){
  return pending??=(async()=>{
   book=await (await fetch('./trees/trees.json')).json()
   await Promise.all(Object.keys(book!).map(async name=>{
-   ready.set(name,await Promise.all([picture(`./trees/${name}.webp`,true),picture(`./trees/${name}-light.webp`,false)]))
+   ready.set(name,await pictures(name))
   }))
  })()
 }

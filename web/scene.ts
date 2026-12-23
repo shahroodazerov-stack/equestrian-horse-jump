@@ -28,11 +28,14 @@ import {cameraman} from './view/cameras'
 import {ghost} from './view/ghost'
 import {presetFor,type Preset} from './view/presets'
 import {loadModels} from './view/load'
+import {warm} from './view/warm'
+import {picturesFor,pictureSize} from './view/textures'
 import {fitting} from './wardrobe'
 import {waterMirror} from './water-mirror'
 export {cameras} from './view/cameras'
 export async function gameView(canvas:HTMLCanvasElement){
  const {r,gpu,software,backend}=await renderer(canvas)
+ picturesFor(r)
  const smooth=software
  // The camera that takes the picture. One is kept per quality tier.
  let picture:ReturnType<typeof broadcast>|undefined
@@ -70,15 +73,15 @@ export async function gameView(canvas:HTMLCanvasElement){
   camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()
  }
  resize(Math.min(1.32,devicePixelRatio));window.addEventListener('resize',()=>resize())
- let cinematic=false,compactVenue=false,tier:Preset=presetFor(false)
+ let cinematic=false,compactVenue=false,fresh=false,tier:Preset=presetFor(false)
  function prepare(c:Course,h=0,perf=false,rich=false,reduceScenery=false,preset=presetFor(perf)){
   rich=rich&&!perf
   const light=perf||!!(reduceScenery&&software&&smooth)
   crew.reset();saved=masked=false
   rival.hide()
   if(course===c&&h===horse&&fitted===fitting()&&low===perf&&rich===cinematic&&light===compactVenue&&preset===tier){land.clear();return}
-  if(cinematic!==rich||light!==compactVenue){picture?.dispose();picture=undefined}
-  picture??=broadcast(r,rich,light,!(software&&light))
+  if(cinematic!==rich||light!==compactVenue||preset.passes!==tier.passes){picture?.dispose();picture=undefined}
+  picture??=broadcast(r,rich,light,!(software&&light),preset.passes)
   if(sc){
    sc.userData.airlight?.field.dispose()
    land.relay?.dispose();land.dispose()
@@ -99,8 +102,8 @@ export async function gameView(canvas:HTMLCanvasElement){
    mats.forEach(m=>{if(m instanceof T.MeshStandardMaterial||m instanceof T.MeshBasicMaterial||m instanceof T.MeshLambertMaterial)m.map?.dispose();if(m instanceof T.MeshPhysicalMaterial)m.bumpMap?.dispose();m.dispose()});geos.forEach(g=>g.dispose())
   }
   rival.gone()
-  groundDetail(perf)
-  sc=new T.Scene();compactVenue=light;cinematic=rich;tier=preset;low=perf;course=c;horse=h;fitted=fitting()
+  groundDetail(perf);pictureSize(preset.pictures)
+  sc=new T.Scene();compactVenue=light;cinematic=rich;tier=preset;fresh=true;low=perf;course=c;horse=h;fitted=fitting()
   withDetail(perf,()=>{
    // Keep the full horse and rider in close views even on software GL.
    land=withDetail(light,()=>venue(sc,c,light,cinematic))
@@ -187,6 +190,9 @@ export async function gameView(canvas:HTMLCanvasElement){
    const fine=2000*view.focus/(canvas.height*eye.projectionMatrix.elements[5])
    economy(low||cam!==2&&fine>tier.brief)
    try{picture!(sc,eye,view)}finally{economy(false);surface.end()}
+   // The loading screen is still up. On the processor alone every shader costs
+   // a fifth of a second and nobody waits for those that may never come.
+   if(fresh&&!home){fresh=false;if(!software){warm(r,sc,camera);picture!.warm()}}
   }
  }
  // How the player likes the picture: length of the exposure, sway of the

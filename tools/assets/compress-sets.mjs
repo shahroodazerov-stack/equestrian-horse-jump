@@ -1,0 +1,42 @@
+// Which pictures are compressed and how. The name is a folder and a pattern.
+//   srgb    colour that the shader reads as light (colorSpace=SRGBColorSpace)
+//   up      drawn from the bottom up, as three does with new Texture and TextureLoader
+//           (leave it out where flipY=false, and for layers)
+//   layers  a sheet of squares, four in a row, that becomes a texture array
+//   repeat  the picture is a tile
+//   how     'small' for tiles and for what is seen from afar: as small as the WebP. Without it:
+//           three times that on the disk and almost no loss. For skin, hair, faces and smooth relief
+//   also    the WebP ships as well, because the game reads it with a canvas
+//   loss    .5 for relief and skin, 1 or 2 for colour. Higher is smaller
+// Not in the table: pictures that the game also reads with a canvas (the maps
+// of the estates, horizons, skies) and grey ones that take one byte already.
+export const sets={
+ 'horse/relief|pigment|form':{up:1},
+ 'rider/elena|marcus|marta':{up:1},
+ 'crowd/standing|rail':{srgb:1,up:1,loss:2},
+ 'crowd/.*-relief':{up:1,loss:1},
+ 'crowd/seated|horses':{srgb:1,up:1,how:'small'},
+ 'crowd/horses-n':{up:1,how:'small'},
+ 'arena/craft':{srgb:1,layers:27,repeat:1,how:'small'},
+ 'arena/craft-n':{layers:27,repeat:1},
+ 'arena/greens':{srgb:1,up:1,how:'small'},
+ 'places/walls':{layers:16,repeat:1,how:'small'},
+ 'places/walls-n':{layers:16,repeat:1},
+ 'places/finishes':{layers:12,repeat:1,how:'small'},
+ 'places/finishes-n':{layers:12,repeat:1},
+ 'flora/flora|meadow|palm|wilds':{srgb:1,how:'small'},
+ 'wild/ground|homes':{srgb:1,layers:12,repeat:1,how:'small'},
+ 'wild/ground-n':{layers:12,repeat:1,how:'small'},
+ 'wild/homes-n':{layers:12,repeat:1},
+ 'footing/turf|sand':{srgb:1,up:1,repeat:1,how:'small',also:1},
+ 'footing/meadow|dry|trail':{srgb:1,up:1,repeat:1,how:'small'},
+ 'footing/sand-groomed|sand-ridden':{up:1,repeat:1,how:'small'},
+ 'footing/.*-n':{up:1,repeat:1},
+ 'trees/.*-light':{up:1,how:'small'},
+ 'trees/.*':{srgb:1,up:1,how:'small'}
+}
+// Whether the game needs the WebP of a compressed picture as well.
+export const alsoWebp=name=>Object.entries(sets).some(([names,how])=>{
+ const at=names.lastIndexOf('/')
+ return how.also&&name.startsWith(names.slice(0,at+1))&&new RegExp('^('+names.slice(at+1)+')$').test(name.slice(at+1))
+})

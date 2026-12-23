@@ -2,6 +2,7 @@
 // lawn and of arena sand. The ring's own map supplies wear, damp patches
 // and mowing. Two differently turned samples hide the repeat.
 import * as T from 'three'
+import {picture} from './view/textures'
 
 const files=['turf','turf-n','sand','sand-groomed','sand-ridden','meadow','meadow-n','dry','dry-n','trail','trail-n'] as const
 export type Scan=typeof files[number]
@@ -9,22 +10,16 @@ const images=new Map<Scan,HTMLImageElement>(),textures=new Map<Scan,T.Texture>()
 let pending:Promise<void>|undefined
 export function loadGround(){
  return pending??=Promise.all(files.map(async name=>{
-  try{const img=new Image();img.src='./footing/'+name+'.webp';await img.decode();images.set(name,img)}catch{/* Flat colour remains usable. */}
+  try{
+   textures.set(name,await picture('footing/'+name,{srgb:!/-(n|groomed|ridden)$/.test(name),repeat:true,anisotropy:12}))
+   // The floor of the big screen is painted from these two.
+   if(name==='turf'||name==='sand'){const img=new Image();img.src='./footing/'+name+'.webp';await img.decode();images.set(name,img)}
+  }catch{/* Flat colour remains usable. */}
  })).then(()=>{})
 }
 export const groundImage=(name:Scan)=>images.get(name)
 // Shared by every venue for the life of the page.
-export function scan(name:Scan){
- let t=textures.get(name)
- const image=images.get(name)
- if(!t&&image){
-  t=new T.Texture(image)
-  t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=12
-  if(!/-(n|groomed|ridden)$/.test(name))t.colorSpace=T.SRGBColorSpace
-  t.needsUpdate=true;textures.set(name,t)
- }
- return t
-}
+export const scan=(name:Scan)=>textures.get(name)
 // Performance reads the photographs with less care at a shallow angle.
 export function groundDetail(low:boolean){
  for(const t of textures.values())if(t.anisotropy!==(low?3:12)){t.anisotropy=low?3:12;t.needsUpdate=true}

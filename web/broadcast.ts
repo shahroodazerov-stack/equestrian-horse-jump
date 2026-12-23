@@ -9,6 +9,7 @@ import * as T from 'three'
 import {economy,thrifty} from './lite'
 import {airSteps,airScale,type Airlight} from './airlight'
 import type {Mood} from './light/moods'
+import {presets,type Passes} from './view/presets'
 
 export type Shot={
  focus:number          // distance to the subject in metres
@@ -19,7 +20,7 @@ export type Shot={
  pair?:T.Object3D      // horse and rider, to follow each limb between frames
  cut?:boolean          // forget the frames before
 }
-export type Pipeline=((world:T.Scene,eye:T.PerspectiveCamera,shot:Shot,size?:{width:number,height:number})=>void)&{dispose:()=>void}
+export type Pipeline=((world:T.Scene,eye:T.PerspectiveCamera,shot:Shot,size?:{width:number,height:number})=>void)&{dispose:()=>void,warm:()=>void}
 export const levels=6
 
 const unproject=`
@@ -338,6 +339,7 @@ function motion(){
  }
  return {
   field,release,follow,
+  warm(r:T.WebGLRenderer){const eye=new T.PerspectiveCamera();r.setRenderTarget(field);r.compile(scene,eye)},
   // The pose as it was just drawn becomes the past of the next frame.
   remember(){
    for(const p of parts){
@@ -630,10 +632,10 @@ const finishShader=`
 // Halton points in bases two and three, centred on the pixel.
 const shakes=[[0,-1/6],[-1/4,1/6],[1/4,-7/18],[-3/8,-1/18],[1/8,5/18],[-1/8,-5/18],[3/8,1/18],[-7/16,7/18]]
 
-export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,steady=true):Pipeline{
+export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,steady=true,passes:Passes=presets.cinematic.passes):Pipeline{
  const gl=renderer.getContext() as WebGL2RenderingContext
  const float=!!(gl.getExtension('EXT_color_buffer_float')||gl.getExtension('EXT_color_buffer_half_float'))
- const wanted=light?0:4
+ const wanted=light?0:passes.samples||4
  const samples=wanted&&gl.getInternalformatParameter(gl.RENDERBUFFER,float?gl.RGBA16F:gl.RGBA8,gl.SAMPLES)?.includes(wanted)?wanted:0
  const type=float?T.HalfFloatType:T.UnsignedByteType
  const depth=new T.DepthTexture(1,1,T.UnsignedIntType)
@@ -652,15 +654,15 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
  }
  const own=(t:T.WebGLRenderTarget)=>{targets.push(t);return t}
  const lens={focus:{value:5},strength:{value:0},widest:{value:16}}
- const contact=rich?make(occlusionShader,{reach:{value:.95}},{SLICES:3,STEPS:6}):undefined
+ const contact=rich?make(occlusionShader,{reach:{value:.95}},{SLICES:passes.arcs,STEPS:passes.steps}):undefined
  const calm=rich?make(smoothShader,{}):undefined
- const beam=rich?make(beamShader,{spot:{value:new T.Vector2()},aspect:{value:1}},{STEPS:26}):undefined,spread=rich?make(spreadShader,{}):undefined
+ const beam=rich?make(beamShader,{spot:{value:new T.Vector2()},aspect:{value:1}},{STEPS:passes.beams}):undefined,spread=rich?make(spreadShader,{}):undefined
  const shafts=[rich?own(surface()):undefined,rich?own(surface()):undefined],ahead=new T.Vector3(),toward=new T.Vector3()
  const air={airWorld:{value:new T.Matrix4()},airStep:{value:airScale},extinction:{value:0},towers:{value:new T.Vector3()},airField:{value:null as T.Data3DTexture|null},
   airSource:{value:new T.Vector3()},airDirect:{value:new T.Vector3()},airDiffuse:{value:new T.Vector3()}}
  const combine=rich?make(combineShader,{contacts:{value:null},beams:{value:null},beamKey:{value:new T.Vector3()},ambient:{value:.35},...air}):undefined
  const halve=rich?make(halveShader,{...lens}):undefined
- const bokeh=rich?make(bokehShader,{widest:lens.widest},{TAPS:44}):undefined
+ const bokeh=rich?make(bokehShader,{widest:lens.widest},{TAPS:passes.blur}):undefined
  const refocus=rich?make(focusShader,{soft:{value:null},...lens}):undefined
  const shutter=make(shutterShader,{travel:{value:travel}},{LONGEST:'26.'})
  const settle=steady?make(settleShader,{past:{value:null},shake:{value:new T.Vector2()},moves:{value:null},before:{value:new T.Matrix4()},gain:{value:1},keep:{value:0}}):undefined
@@ -812,6 +814,12 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
    renderer.setRenderTarget(null)
    renderer.info.autoReset=reset
   }
+ }
+ // Compile what the first picture did not need: the blur of a longer lens, the
+ // beams, the pass that follows the limbs. Otherwise they come during the ride.
+ render.warm=()=>{
+  for(const m of materials){tri.material=m;renderer.setRenderTarget(m===finish?null:m===grade?picture:full[0]);renderer.compile(scene,cam)}
+  limbs?.warm(renderer);renderer.setRenderTarget(null)
  }
  render.dispose=()=>{limbs?.release();limbs?.field.dispose();for(const t of targets)t.dispose();for(const m of materials)m.dispose();depth.dispose();geo.dispose()}
  return render

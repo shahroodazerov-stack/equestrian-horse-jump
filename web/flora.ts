@@ -1,5 +1,6 @@
 import {wake,wakeShader} from './wake'
 import * as T from 'three'
+import {picture} from './view/textures'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 
 // Beds, ferns and planters built from photographs of real plants. Every kind
@@ -14,11 +15,11 @@ let country:T.Texture|undefined,fetching:Promise<void>|undefined
 let sheet:T.Texture|undefined,wild:T.Texture|undefined,exotic:T.Texture|undefined,waiting:Promise<void>|undefined
 export const loadFlora=()=>waiting??=Promise.all([
  ...['flora','palm'].map(name=>new GLTFLoader().loadAsync('./flora/'+name+'.glb').then(({scene})=>scene.traverse(o=>{if(o instanceof T.Mesh)shapes.set(o.name,o.geometry)}))),
- ...['flora','meadow','palm'].map((name,i)=>new T.TextureLoader().loadAsync('./flora/'+name+'.webp').then(t=>{t.flipY=false;t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;if(!i)sheet=t;else if(i===1)wild=t;else exotic=t}))]).then(()=>{},e=>{waiting=undefined;throw e})
+ ...['flora','meadow','palm'].map((name,i)=>picture('flora/'+name,{srgb:true,up:false}).then(t=>{if(!i)sheet=t;else if(i===1)wild=t;else exotic=t}))]).then(()=>{},e=>{waiting=undefined;throw e})
 
 // Ferns, meadow flowers, lavender and fallen leaves for the countryside.
 export const loadWilds=()=>fetching??=Promise.all([new GLTFLoader().loadAsync('./flora/wilds.glb').then(({scene})=>scene.traverse(o=>{if(o instanceof T.Mesh)shapes.set('wilds-'+o.name,o.geometry)})),
- new T.TextureLoader().loadAsync('./flora/wilds.webp').then(t=>{t.flipY=false;t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;country=t})]).then(()=>{},e=>{fetching=undefined;throw e})
+ picture('flora/wilds',{srgb:true,up:false}).then(t=>{country=t})]).then(()=>{},e=>{fetching=undefined;throw e})
 
 // Reflectance of real petals, in linear light.
 const petals={white:[.74,.72,.66],pink:[.72,.20,.36],rose:[.62,.05,.17],red:[.56,.022,.02],yellow:[.80,.49,.03],orange:[.78,.19,.012],violet:[.24,.07,.40],lilac:[.52,.34,.62],apricot:[.80,.42,.20]} as const
