@@ -288,7 +288,7 @@ export async function gameView(canvas:HTMLCanvasElement){
    // the ground under it and on the way to the pair.
    if(course.mode===2&&cam!==2&&cam!==8)for(const part of [1,.75,.5,.25]){
     const at=target.y+(pos.y-target.y)*part,ground=heightOn(course,target.x+(pos.x-target.x)*part,-target.z-(pos.z-target.z)*part)
-    pos.y+=Math.max(0,ground+(part===1?1.4:.6)-at)/part
+    pos.y+=Math.max(0,ground+(part===1?1.1:.6)-at)/part
    }
   }
   // On a tall viewport retain enough foreground to show the ground down to the controls.
