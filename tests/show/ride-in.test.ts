@@ -1,0 +1,31 @@
+// The opening of a class: the pair trots down the lane and through the gate, stops where
+// the ride begins, and the camera inside the ring sees both all the time.
+import {strict as assert} from 'node:assert'
+import {readFileSync} from 'node:fs'
+import {coursesAt,stops,visit} from '../../content/circuit'
+import {RideIn,lasts,porch} from '../../web/show/ride-in'
+import {open} from '../../web/show/ground'
+import {sight} from '../../web/show/replay/shots'
+import {plant} from './planted'
+const core=(f:string)=>new WebAssembly.Module(readFileSync(new URL('../../public/'+f,import.meta.url))),cores=[core('ride.wasm'),core('ride22.wasm')]
+let n=0,courses=0,hidden=0,off=0
+for(const site of stops.keys())for(const [k,plain] of coursesAt(site).entries()){
+ if(n++%8)continue
+ const c=visit(plain,site,0,stops[site].sand);if(c.mode!==0&&c.mode!==3||c.land)continue
+ plant(c);courses++
+ const where=`${stops[site].name} ${k}`,fences=JSON.stringify(c),version=courses%2?22:21,r=new RideIn(cores[version-21],c,site%3,version),at=porch(c),heard:number[]=[]
+ let was=r.sample(1)[2],blocked=0
+ assert.ok(was<-66&&was>-76,`${where}: he begins at ${was.toFixed(1)}`)
+ while(r.ticks<lasts*120){
+  r.tick(e=>heard.push(e.type))
+  const s=r.sample(1);assert.ok(s[2]>=was-.01&&s[2]-was<.05,`${where}: a jump of ${(s[2]-was).toFixed(2)} m`);was=s[2]
+  // Between the posts of the gate, whose opening is 5.4 m wide.
+  if(s[2]<-58)assert.ok(Math.abs(s[1]-c.g[0].p[0])<.8,`${where}: beside the gate`)
+  if(r.ticks%30===0){const to=[s[1],1.4,-s[2]] as [number,number,number];if(Math.min(sight(c,at,to),open(c,at,to))<0)blocked++}
+ }
+ const s=r.sample(1);off=Math.max(off,Math.hypot(s[1]-c.spawn[0],s[2]-c.spawn[1]))
+ assert.ok(s[4]<.4,`${where}: he still goes ${s[4].toFixed(1)} m/s`);assert.ok(heard.filter(t=>t===1).length>30&&heard.every(t=>[1,13].includes(t)),`${where}: ${heard.filter(t=>t!==1)}`)
+ assert.equal(JSON.stringify(c),fences);if(blocked>2)hidden++
+}
+assert.ok(courses>40&&off<1.2,`stops ${off.toFixed(2)} m from the place`);assert.ok(hidden<=courses*.05,`${hidden} of ${courses} openings are hidden by something`)
+console.log(`ride in: ${courses} courses, stops within ${off.toFixed(2)} m, ${hidden} with something in the way`)
