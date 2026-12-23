@@ -1,0 +1,359 @@
+// Two people at the microphone. The caller says what happens, the expert rode
+// at this level and says why. This file decides when somebody speaks and which
+// line it is. The lines are tables of data in web/show/lines/, one set for each
+// language. The same seed, situation, memory and moments always give the same
+// words, whether they come one by one during a ride or all at once.
+import {dice} from '../../content/people'
+import type {Course} from '../../content/courses'
+import {takeOff} from '../stride'
+import {boardFacts,better,compareFacts,courseFacts,jumpFacts,nextFacts,pairFacts,ranking,sinceFacts,ways,type Facts,type Key,type Way} from './facts'
+import type {Jump,Kind,Moment} from './moments'
+import {horseWords,pronounOf,words} from './pronouns'
+import type {Situation} from './situation'
+
+export type Voice='caller'|'expert'
+// What a line is for. The first row is said between rounds, the second during a
+// ride, the third is a reaction, the last closes a round.
+export type Group='place'|'course'|'who'|'pair'|'task'|'board'
+ |'start'|'jump'|'line'|'turn'|'next'|'why'|'later'|'time'|'run'
+ |'rail'|'recap'|'rub'|'neat'|'wet'|'stop'|'back'|'deep'|'long'|'stumble'|'slip'|'spook'|'look'|'runout'|'stirrup'|'found'|'unseated'|'fall'|'buck'|'empty'
+ |'end'|'out'|'sum'
+type Range=readonly [number,number]
+type Want<K extends Key>=Facts[K]|(NonNullable<Facts[K]> extends number?Range:readonly NonNullable<Facts[K]>[])
+// All of it has to hold. A number wants that number, a pair of numbers a range
+// with both ends, a list of words one of them. `is` is for the rest.
+export type When={readonly [K in Key]?:Want<K>}&{readonly is?:(f:Facts)=>boolean}
+// `topic` is one word or more. Each is said once in a round, with ! at the end
+// once in a class. A | hands over to the other voice, and both halves are one
+// unit. `sound` is the file of a recorded voice, once there is one.
+export type Line={id:string,voice:Voice,group:Group,text:string,when:When,topic?:string,weight:number,sound?:string}
+export type Row=readonly [text:string,when?:When,topic?:string,weight?:number]
+const table=(voice:Voice)=>(group:Group,rows:Record<string,Row>):Line[]=>Object.entries(rows).map(([key,[text,when={},topic,weight=0]])=>({id:group+'.'+voice[0]+key,voice,group,text,when,weight,...(topic?{topic}:{})}))
+export const caller=table('caller'),expert=table('expert')
+
+// What was said before in this class. Keep it with a stored ride, and the ride
+// is spoken the same way again. `clock` runs in seconds from the first word.
+export type Memory={used:string[],topics:string[],heard:[string,number][],clock:number,last?:Voice,streak:number}
+export const fresh=():Memory=>({used:[],topics:[],heard:[],clock:0,streak:0})
+export type Said={id:string,voice:Voice,text:string,at:number,until:number,group:Group,on:Kind|'open'|'enter'|'after',gate:number,cut?:boolean,sound?:string}
+
+export const holds=(w:When,f:Facts)=>{
+ for(const k in w){
+  if(k==='is'){if(!w.is!(f))return false;continue}
+  const want=w[k as Key] as unknown,have=f[k as Key] as unknown
+  if(have===undefined)return false
+  if(Array.isArray(want)){if(typeof have==='number'?have<want[0]||have>want[1]:!want.includes(have))return false}
+  else if(have!==want)return false
+ }
+ return true
+}
+const small=['no','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'],order=['','first','second','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth','eleventh','twelfth']
+export const nth=(n:number)=>order[n]??(n<20?teens[n-13]+'th':n===20?'twentieth':undefined)??n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]??'th')
+const tens=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'],teens=['thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen']
+const word=(n:number):string=>small[n]??teens[n-13]??(n<100?tens[Math.floor(n/10)]+(n%10?'-'+small[n%10]:''):String(n))
+const exact=new Set<string>(['time','leadT','firstT','leadBy','offBy','second','clock','firstIn'])
+// Numbers of fences stay figures, heights and widths are metres, ages are words.
+const figure=new Set<string>(['num','nnum','tnum','water','treble','limit','speed','asked']),metre=new Set<string>(['high','nhigh','wide','nwide','tall']),inWords=new Set<string>(['age','hage'])
+// {x} speaks a fact, {x:th} as first, second, third, {X} with a capital. Words
+// for the rider and the horse come from web/show/pronouns.ts.
+export function fill(text:string,f:Facts,extra:Record<string,string>):string|undefined{
+ let ok=true
+ const out=text.replace(/\{([^}:]+)(?::(\w+))?\}/g,(_,name:string,form?:string)=>{
+  const low=name[0].toLowerCase()+name.slice(1),v=(extra[low]??f[low as Key]) as string|number|boolean|undefined
+  if(v===undefined||v===''||typeof v==='boolean'){ok=false;return ''}
+  const cap=low!==name,s=typeof v==='string'?v:form==='th'?nth(v):form==='one'?v.toFixed(1):exact.has(low)?v.toFixed(2):figure.has(low)?String(v):metre.has(low)?(v/100).toFixed(2)+' m':Number.isInteger(v)&&(cap||inWords.has(low)||v<=12)?word(v):String(v)
+  return low===name?s:s[0].toUpperCase()+s.slice(1)
+ })
+ return ok?(out[0].toUpperCase()+out.slice(1)).replace(/'/g,'’'):undefined
+}
+// Words as they are spoken: 68.42 takes four, 5A two.
+export const spoken=(s:string)=>s.split(/\s+/).filter(Boolean).reduce((n,w)=>{
+ const d=/^\D*(\d+)(?:\.(\d+))?([A-C])?/.exec(w);if(!d)return n+1
+ const a=+d[1];return n+(a>100?3:a>20&&a%10?2:1)+(d[2]?1+d[2].length:0)+(d[3]?1:0)
+},0)
+export const seconds=(s:string)=>spoken(s)/2.6+.2+.12*(s.match(/[.?,](?=\s)/g)?.length??0)
+const opening=(s:string)=>s.toLowerCase().replace(/[^\p{L}\p{N}' ]/gu,'').split(' ').slice(0,2).join(' ')
+
+// Facts of one jump that must not leak into the story of another.
+const blank:Facts=Object.fromEntries((['at','num','kind','high','parts','elem','plane','hind','leg','strides','walked','out','added','hand','turn','radius','straight','soft','hard','air','daylight','why','here','before','speed','call','saved','big','combo','tempo','quicker','slower','better','worse','saves','extra','ridden','usual','usualN','alone','tightest','widest','fastest','slowest','clearHere','asPrev','pfast','pslow'] as Key[]).map(k=>[k,undefined]))
+type Weights=Partial<Record<Group,number>>
+const rate=120,few=210
+const big=new Set<Kind>(['stop','fall','runout','unseated','finish','out'])
+const later=new Set<Kind>(['stumble','slip','spook','look','runout','stirrup','found','unseated','fall','buck','empty'])
+
+export class Commentary{
+ readonly said:Said[]=[]
+ private fresh_:Said[]=[]
+ private readonly all:Way[]
+ private readonly by:Map<string,Line[]>
+ private readonly base:Facts
+ private readonly say_:Record<string,string>
+ private f:Facts={}
+ private now=0
+ private zero=0
+ private began=-1
+ private busy=-1e9
+ private think=Infinity
+ private cue:Group|undefined
+ private lift=0
+ private quiet=false
+ private talk=0
+ private topics=new Set<string>()
+ private groups:Partial<Record<Group,number>>={}
+ private jump?:Jump
+ private prior?:Jump
+ private done_?:Jump
+ private open_?:{jump:Jump,own:Facts}
+ private landed=-1e9
+ private last?:Moment
+ private rails:Jump[]=[]
+ private wet=0
+ private rubs=0
+ private owed:Jump[]=[]
+ private owe=0
+ private told=new Set<Jump>()
+ private judged=new Set<number>()
+ private late=false
+ private over=false
+ private line:Jump[]=[]
+ private streak=0
+ private halted=0
+ private on:Said['on']='enter'
+ private gate=-1
+ constructor(lines:readonly Line[],readonly course:Course,readonly sit:Situation,readonly seed:number,readonly memory:Memory=fresh()){
+  this.all=ways(course)
+  this.by=new Map();for(const l of lines)this.by.set(l.group,[...this.by.get(l.group)??[],l])
+  this.base={...courseFacts(course,this.all),...boardFacts(sit,this.all,course.limit),...pairFacts(sit)}
+  this.say_={...words[sit.rider.pronoun??pronounOf(sit.rider.name)],...horseWords(sit.horse.sex)}
+ }
+ // Everything new since the last call.
+ take(){const list=this.fresh_;this.fresh_=[];return list}
+
+ // --- Between the rounds ------------------------------------------------
+ // The first minutes of a class, before anybody is in the ring.
+ open(length:number){this.plan('open',length,step=>step?{place:3.4,course:4.2}:{place:6})}
+ // The walk in. It ends at tick 0, when the ride begins, so its ticks are below 0.
+ enter(length:number){
+  this.plan('enter',length,step=>step===0?{who:9}:step===1?{pair:6,board:this.base.opener?0:2.4}:step===2?{task:6,board:3,course:3,pair:1.5}:{task:4,pair:3,board:3,course:3,place:1})
+ }
+ // After the finish, until the next pair is called.
+ after(length:number){
+  const from=Math.max(this.now,this.busy)+30
+  this.plan('after',length-(from-this.now)/rate,step=>step===0?{sum:7}:step===1?{board:5,sum:3}:{board:4,course:2.5,place:1},from)
+  this.memory.clock+=(Math.max(this.now,this.busy)-this.zero)/rate+4
+ }
+ private plan(on:Said['on'],length:number,weigh:(step:number)=>Weights,from=-length*rate){
+  const end=from+length*rate;let t=from,step=0
+  if(on!=='after'){this.zero=from}
+  this.on=on;this.gate=-1
+  if(on!=='after')this.f={...this.base}
+  while(step<9){
+   this.now=t
+   const room=(end-t)/rate-.6;if(room<1.2)break
+   if(this.pick(weigh(step),room))t=this.busy+Math.round((.45+.8*this.roll('pause',t))*rate)
+   else if(step>3)break
+   step++
+  }
+  if(on!=='after'){this.memory.clock+=length;this.zero=0;this.now=0}
+ }
+
+ // --- During a ride -------------------------------------------------------
+ // Moments up to and with `now`, in order. Call it for every tick, every frame
+ // or once at the end: the words are the same.
+ hear(list:readonly Moment[],now:number){
+  for(const m of list){this.run(m.tick-1);this.now=m.tick;this.take_(m)}
+  this.run(now);this.now=now
+ }
+ private run(to:number){
+  while(this.think<=to){const t=this.think;this.think=Infinity;this.now=t;this.ponder()}
+ }
+ private take_(m:Moment){
+  this.last=m;const t=m.tick
+  switch(m.kind){
+   case 'start':this.began=t;this.busy=Math.min(this.busy,t);this.lift=t+this.ahead(-1,6)*rate;this.on='start';this.gate=0;this.cue='start';this.think=t+20;break
+   case 'approach':{
+    // Four strides out. Whoever is still talking about something else stops.
+    const v=this.jump?.speed??6;this.lift=Math.min(this.lift,t+Math.round(16/v*rate));this.gate=m.gate
+    if(this.halted){this.halted=0;this.lift=t+Math.round(16/v*rate)}
+    break
+   }
+   case 'takeoff':this.quiet=true;this.think=Infinity;this.cue=undefined;this.gate=m.gate;if(m.jump)this.jump=m.jump;break
+   case 'knock':this.owe=m.jump?.down?4:0;break
+   case 'rub':break
+   case 'rail':this.owe=0;break
+   case 'clear':case 'land':if(m.jump)this.landing(m,m.jump);break
+   case 'judged':if(m.jump)this.judged.add(m.gate);break
+   case 'clock':this.late=true;break
+   case 'home':break
+   case 'stop':this.halted=t;this.jump=this.done_=undefined;this.open_=undefined;this.line=[];this.react('stop',m,30);break
+   case 'finish':case 'out':this.over=true;this.f=this.facts();this.react(m.kind==='finish'?'end':'out',m,m.kind==='finish'?6:34);break
+   default:if(later.has(m.kind))this.react(m.kind as Group,m,14)
+  }
+ }
+ private react(cue:Group,m:Moment,wait:number){
+  if(big.has(m.kind))this.hush(m.tick)
+  this.on=m.kind;this.gate=m.gate;this.cue=cue;this.quiet=false;this.think=m.tick+wait
+  if(m.kind==='stop'||m.kind==='runout')this.lift=m.tick+9*rate
+ }
+ private hush(t:number){
+  if(this.busy<=t)return
+  for(const s of this.said.slice(-2)){
+   if(s.at>=t){this.said.splice(this.said.indexOf(s),1);const i=this.fresh_.indexOf(s);if(i>=0)this.fresh_.splice(i,1)}
+   else if(s.until>t){s.until=t;s.cut=true}
+  }
+  this.busy=t
+ }
+ // Seconds from here to the next take-off: metres along the track by his pace.
+ private ahead(gate:number,v:number){
+  const k=this.all.findIndex(w=>w.i===gate),next=this.all[k+1]
+  if(!next){const a=this.course.g[gate]?.p,b=this.course.g.at(-1)!.p,to=this.jump?.to??a;return Math.hypot(b[0]-to[0],b[1]-to[1])/v+.75}
+  const g=this.course.g[next.i],from=k<0?0:this.all[k].along+(this.jump?Math.hypot(this.jump.to[0]-this.course.g[gate].p[0],this.jump.to[1]-this.course.g[gate].p[1]):4)
+  return Math.max(0,next.along-from-takeOff(g,v))/v
+ }
+ private landing(m:Moment,j:Jump){
+  const t=m.tick;this.prior=this.done_;this.done_=j;this.jump=j;this.landed=t;this.quiet=false;this.on=m.kind;this.gate=j.gate
+  if(!j.related)this.line=[];this.line.push(j)
+  if(j.down)this.rails.push(j);if(j.wet)this.wet++;if(j.touched&&!j.down)this.rubs++
+  this.streak=j.touched||j.wet?0:this.streak+1
+  this.lift=t+Math.round(this.ahead(j.gate,j.speed)*rate)
+  const room=(this.lift-t)/rate-.65,fell=j.down||j.wet
+  if(fell)this.owed.push(j)
+  if(j.down){this.now=t;this.open_={jump:j,own:this.jumped(j)}}
+  this.owed=this.owed.filter(q=>t-q.land<7*rate)
+  this.think=t+8+(fell||j.touched?0:Math.round(66*this.roll('wait',t)))
+  if(fell)this.cue=j.wet?'wet':this.owed.length>1?'recap':'rail'
+  else if(this.owed.length)this.cue='recap'
+  else if(j.touched)this.cue='rub'
+  else if(j.report?.call==='deep'&&(j.report.off??0)<-.3)this.cue='deep'
+  else if(j.report?.call==='long'&&(j.report.off??0)>.3)this.cue='long'
+  else this.cue=room<3.4||this.roll('neat',t)<.22?'neat':undefined
+ }
+ // Somebody could speak now. Is there time, is there something to say, and has
+ // enough been said already?
+ private ponder(){
+  const t=this.now;if(this.quiet)return
+  if(this.busy>t){this.think=this.busy+20;return}
+  const cue=this.cue,f=this.f=this.facts();this.cue=undefined
+  if((!cue||cue==='neat')&&!this.over&&!this.halted&&f.final)return
+  if(this.over){if(cue)this.pick({[cue]:9},8);return}
+  const left=(this.lift-t)/rate
+  if(cue){
+   const room=left-.65
+   if(cue==='start'){if(this.roll('start',t)<.5)this.pick({start:5},room-.4);this.think=Infinity;return}
+   if(cue==='neat'&&this.roll('hush',t)<(this.hot()?.86:.62)){this.think=left>4?t+40:Infinity;return}
+   let done=this.pick({[cue]:9},room)
+   if(!done&&cue==='recap'&&this.owed.includes(this.jump!))done=this.pick({rail:9},room)
+   if(done&&cue==='rail'&&this.said.at(-1)!.voice==='expert')this.open_=undefined
+   if(done&&(cue==='rail'||cue==='recap'||cue==='wet')){this.owed=[]}
+   this.think=(done?this.busy:t)+Math.round((.35+.5*this.roll('then',t))*rate)
+   if(!done&&room<2.2&&cue!=='stop')this.think=Infinity
+   return
+  }
+  // The gap itself. Nothing may run into the last strides.
+  const room=left-1.05;if(room<1.25)return
+  // The rail of a moment ago has not been explained yet.
+  const was=this.open_;if(was&&t-was.jump.land>13*rate)this.open_=undefined
+  if(this.open_&&this.open_.jump!==this.jump&&!this.halted){
+   if(this.pick({later:9},room,{...f,...blank,...this.open_.own,ago:(t-was!.jump.land)/rate})){this.open_=undefined;this.think=this.busy+Math.round((.5+1.3*this.roll('then',t))*rate);return}
+  }
+  const ago=(t-Math.max(this.landed,this.halted))/rate,spent=this.talk/Math.max(8,(t-this.began)/rate)
+  const goal=this.hot()?.3:f.clean&&(f.left??9)<=(f.efforts??9)*.35?.42:.52,due=ago<9&&(f.fell||f.why!==undefined&&f.touched||this.halted)
+  if(!due&&spent>goal*(.86+.3*this.roll('spent',t))){this.think=t+90;return}
+  const w:Weights={why:due?8.5:0,jump:ago<3.5?4.6:0,line:ago<3.5?6:0,turn:left>3.2&&ago<7?4.4:0,next:left<11?5:2,time:this.late||(f.pace??-9)>-2.5||(f.over??0)>0?6:3,run:3.7,board:3.2,...(this.hot()||(f.left??9)<4?{}:{pair:3.4,course:2.6,place:.6}),...(this.halted?{back:7,line:0,jump:0,turn:0}:{})}
+  for(const k in w){const n=this.groups[k as Group]??0;w[k as Group]!-=n*(k==='next'||k==='turn'?.8:1.5)}
+  const said=this.pick(w,room);if(said&&this.said.at(-1)!.group==='why')this.open_=undefined
+  this.think=(said?this.busy:t)+Math.round((said?.5+1.3*this.roll('then',t):1)*rate)
+ }
+ // The last line of a clear round. The picture speaks.
+ private hot(){const f=this.f;return !!f.clean&&!f.behind&&(f.left??99)<=Math.max(3,f.homeline??0)}
+
+ // --- The facts of this instant --------------------------------------------
+ private facts():Facts{
+  const m=this.last,j=this.jump,t=this.now,f:Facts={...this.base,...(m?sinceFacts(m):{})};if(!m)return f
+  f.faults=(f.faults??0)+this.owe;f.clean=!f.faults&&!m.stops;f.clock=Math.max(0,m.clock+(this.over?0:(t-m.tick)/rate));f.rails=this.rails.length;f.rubs=this.rubs;f.since=this.streak
+  const railed=this.rails.at(-1);if(railed)f.railAt=railed.label
+  const next=this.over?undefined:this.all.find(w=>w.i>(j&&!this.halted?j.gate:m.gate-1)),halted=!!this.halted
+  f.left=next?this.all.filter(w=>w.i>=next.i).length:0;f.done=this.all.length-f.left
+  const downs=(i:number,upto?:Jump)=>(this.sit.falls[i]??0)+this.rails.filter(q=>q.gate===i&&q!==upto).length
+  if(j&&!halted)Object.assign(f,this.jumped(j),{ago:(t-j.land)/rate})
+  if(j&&!halted&&j.part>1&&j.part===j.parts){const n=parseInt(j.label);f.combo=!this.rails.some(q=>parseInt(q.label)===n)}
+  if(next){
+   const n=nextFacts(next,this.sit.falls,this.all,this.sit.went);if(halted){delete n.nturn;delete n.nhand;delete n.nrel;delete n.nwalk;delete n.ndist;delete n.nradius}
+   Object.assign(f,n,{to:(this.lift-t)/rate})
+  }
+  const line=this.owed.length?this.owed:[];if(line.length){f.pair=line.length;f.ats=line.map(q=>q.label).join(' and ')}
+  // The leader at the same fence, while both are clear.
+  const lead=this.sit.went.length?ranking(this.sit.went)[0]:undefined,then=j&&lead?.at?.[j.gate]
+  if(then!==undefined&&f.clean&&lead&&!lead.faults&&!lead.out&&j){const d=Math.round((j.land-this.began)/rate*10-then*10)/10;if(d>0)f.down=d;else if(d<0)f.up=-d}
+  if(m.why)f.stopWhy=m.why;if(m.cause)f.cause=m.cause;if(m.side)f.side=m.side<0?'left':'right';if(later.has(m.kind))f.force=m.value
+  if(this.over)Object.assign(f,this.result(m))
+  return f
+ }
+ // One jump: how it was, against his last one and against everybody else's.
+ private jumped(j:Jump):Facts{
+  const even=this.course.len/this.course.limit,f:Facts={...jumpFacts(j,this.sit.falls[j.gate]??0,this.judged.has(j.gate),even),...compareFacts(j,Math.round((j.land-this.began)/rate*100)/100,this.sit.went),asked:Math.round(even*12)*5},p=this.prior
+  if(p&&p!==j&&p.gate<j.gate&&j===this.done_){
+   if(j.speed-p.speed>.3)f.quicker=true;if(p.speed-j.speed>.3)f.slower=true
+   if(j.balance-p.balance>.15)f.better=true;if(p.balance-j.balance>.15)f.worse=true
+   const a=this.all.find(w=>w.i===p.gate)!,b=this.all.find(w=>w.i===j.gate)!,far=(q:readonly number[],g:number)=>Math.hypot(q[0]-this.course.g[g].p[0],q[1]-this.course.g[g].p[1])
+   const plan=b.along-a.along-far(p.to,p.gate)-far(j.from,j.gate);if(j.room>25){f.ridden=Math.round(j.room);if(plan-j.room>1.8)f.saves=Math.round(plan-j.room);if(j.room-plan>1.8)f.extra=Math.round(j.room-plan)}
+  }
+  return f
+ }
+ private result(m:Moment):Facts{
+  const time=Math.round(m.clock*100)/100,limit=this.course.limit,out=m.kind==='out',f:Facts={faults:m.faults,clean:!out&&!m.faults,retired:m.status===6}
+  if(out)return f
+  const mine={faults:m.faults,time},board=ranking(this.sit.went),lead=board[0],place=1+this.sit.went.filter(q=>better(q,mine)<0).length,s=this.sit.class.stage
+  f.time=time;if(time>limit)f.over=Math.ceil(time-limit);else f.under=Math.floor(limit-time)
+  f.timeOnly=m.faults>0&&!this.rails.length&&!m.stops&&!this.wet
+  f.onlyRail=this.rails.length===1&&m.faults===4;f.onlyLast=f.onlyRail&&this.rails[0].last
+  f.place=place;f.leads=place===1
+  if(lead&&!lead.out){
+   if(place===1&&lead.faults===m.faults)f.leadBy=Math.round((lead.time-time)*100)/100
+   if(place>1&&lead.faults===m.faults)f.offBy=Math.round((time-lead.time)*100)/100
+  }
+  if(s==='first')f.through=!m.faults;if(s==='jumpoff')f.allClear=!m.faults
+  return f
+ }
+
+ // --- Choosing --------------------------------------------------------------
+ private roll(what:string,t:number){return dice(this.seed,this.sit.class.stage,this.sit.start.pos,what,t)()}
+ private pick(w:Weights,room:number,f=this.f):boolean{
+  const r=dice(this.seed,this.sit.class.stage,this.sit.start.pos,'pick',this.now),mem=this.memory,used=new Set(mem.used),clock=mem.clock+(this.now-this.zero)/rate
+  const heard=new Set(mem.heard.filter(h=>clock-h[1]<few).map(h=>h[0])),known=new Set(mem.topics)
+  let best:{l:Line,parts:string[]}|undefined,top=-Infinity
+  for(const g in w){
+   const base=w[g as Group]!;if(base<=0)continue
+   for(const l of this.by.get(g)??[]){
+    const noise=r()*3.4
+    if(used.has(l.id)||l.topic?.split(' ').some(q=>this.topics.has(q)||known.has(q))||!holds(l.when,f))continue
+    const parts:string[]=[];let ok=true
+    for(const p of l.text.split(' | ')){const s=fill(p,f,this.say_);if(!s){ok=false;break}parts.push(s)}
+    if(!ok||parts.reduce((n,s)=>n+seconds(s)+.25,-.25)>room)continue
+    if(parts.some(s=>heard.has(opening(s))))continue
+    const score=base+l.weight+Object.keys(l.when).length*.55+noise-(l.voice===mem.last?mem.streak>1?3.2:1.1:0)
+    if(score>top){top=score;best={l,parts}}
+   }
+  }
+  if(!best)return false
+  const {l,parts}=best;let t=this.now
+  parts.forEach((text,i)=>{
+   const voice:Voice=i%2?l.voice==='caller'?'expert':'caller':l.voice,until=t+Math.round(seconds(text)*rate),s:Said={id:l.id+(i?'/'+(i+1):''),voice,text,at:t,until,group:l.group,on:this.on,gate:this.gate,...(l.sound?{sound:l.sound}:{})}
+   this.said.push(s);this.fresh_.push(s);mem.heard.push([opening(text),clock])
+   mem.streak=mem.last===voice?mem.streak+1:1;mem.last=voice
+   if(this.began>=0&&!this.over)this.talk+=(until-t)/rate
+   t=until+30
+  })
+  this.busy=t-30
+  mem.used.push(l.id);mem.heard=mem.heard.filter(h=>clock-h[1]<few)
+  for(const q of l.topic?.split(' ')??[]){this.topics.add(q);if(q.endsWith('!'))mem.topics.push(q)}
+  this.groups[l.group]=(this.groups[l.group]??0)+1
+  return true
+ }
+}
+// A whole ride at once.
+export function comment(lines:readonly Line[],course:Course,sit:Situation,seed:number,moments:readonly Moment[],memory=fresh(),walk=14,rest=12){
+ const c=new Commentary(lines,course,sit,seed,memory);if(walk)c.enter(walk)
+ c.hear(moments,(moments.at(-1)?.tick??0)+60);if(rest)c.after(rest)
+ return c
+}
