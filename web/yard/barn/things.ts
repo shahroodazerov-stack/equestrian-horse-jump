@@ -9,7 +9,7 @@ import {hides} from '../../keeper'
 import {weave} from '../../cloth'
 import {V} from '../../mesh'
 
-export type Thing='collar'|'door'|'front'|'room'|'manger'|'bucket'|'dandy'|'body'|'pick'|'hand'
+export type Thing='collar'|'door'|'front'|'room'|'manger'|'bucket'|'dandy'|'body'|'pick'|'hand'|'gate'|'snap'
 type Stuff='wood'|'iron'|'leather'|'brass'|'bristle'|'beech'|'zinc'|'straw'|'glove'
 const parts=new Map<Thing,Map<Stuff,T.BufferGeometry>>(),maps=new Map<string,T.Texture>()
 let pending:Promise<void>|undefined
@@ -140,7 +140,7 @@ export const chin=V(1.145,1.545,0)
 // tail, gives up its light by how far it stands behind the door.
 // One box is enough for one barn, so all share the plane of its door. Far away
 // it is out of doors for everything.
-export const doorway={value:new T.Vector4(0,0,0,99)}
+export const doorway={value:new T.Vector4(0,0,0,99)},doorside={value:new T.Vector4(1,0,0,0)}
 const done=new WeakSet<T.Material>()
 export function indoors(root:T.Object3D){
  root.traverse(o=>{
@@ -149,8 +149,8 @@ export function indoors(root:T.Object3D){
    if(done.has(m)||!(m instanceof T.MeshStandardMaterial||m instanceof T.MeshLambertMaterial))continue
    done.add(m);const inner=m.onBeforeCompile.bind(m),key=m.customProgramCacheKey.bind(m)
    m.onBeforeCompile=(s,r)=>{
-    inner(s,r);s.uniforms.indoors_=doorway
-    s.vertexShader='varying float inside_;uniform vec4 indoors_;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n inside_=dot((modelMatrix*vec4(transformed,1.)).xyz,indoors_.xyz)-indoors_.w;')
+    inner(s,r);s.uniforms.indoors_=doorway;s.uniforms.beside_=doorside
+    s.vertexShader='varying float inside_;uniform vec4 indoors_,beside_;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n vec3 in_=(modelMatrix*vec4(transformed,1.)).xyz;inside_=min(dot(in_,indoors_.xyz)-indoors_.w,(2.35-abs(dot(in_,beside_.xyz)-beside_.w))*4.);')
     s.fragmentShader='varying float inside_;\n'+s.fragmentShader.replace('vec3 totalDiffuse =',`{float dim_=mix(1.,.07,smoothstep(-.10,.95,inside_)),lamp_=mix(1.,.10,smoothstep(.25,1.5,inside_));reflectedLight.indirectDiffuse*=dim_;reflectedLight.indirectSpecular*=dim_*dim_;reflectedLight.directDiffuse*=lamp_;reflectedLight.directSpecular*=lamp_;}
      vec3 totalDiffuse =`)
    }

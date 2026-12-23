@@ -15,6 +15,8 @@ const held:Record<Tool,{palm:[number,number,number],turn:[number,number,number],
  pick:{palm:[0,.020,.0],turn:[0,0,0],lift:.02},
  hand:{palm:[0,.034,.0],turn:[.16,0,0],lift:0}
 }
+// Where the arm leaves the glove, in the frame of the hand, and which way.
+export const cuffAt=[-.084,.034,.013] as const,cuffTo=[-.94,.34,.02] as const
 let wool:T.Material|undefined
 function knitted(){
  if(wool)return wool
@@ -27,17 +29,17 @@ function knitted(){
 }
 // From the cuff over the elbow to a shoulder outside the picture. The wool
 // gathers in soft folds, and the arm bends as it reaches.
-const rows=96,ring=40,long=.66
+export const rows=96,ring=40,long=.66
 const ease_=(x:number)=>{const u=clip(x);return u*u*(3-2*u)}
 const bump=(h:number,a:number)=>.5*Math.sin(h*1.7+2.1*Math.cos(a)+.6)+.3*Math.sin(h*3.1-1.7*Math.sin(a)+2.)+.2*Math.sin(h*5.3+2.6*Math.cos(2*a+1.))
-function sleeve(){
+export function sleeve(){
  const nv=(rows+1)*(ring+1),pos=new T.BufferAttribute(new Float32Array(3*nv),3).setUsage(T.DynamicDrawUsage),nor=new T.BufferAttribute(new Float32Array(3*nv),3).setUsage(T.DynamicDrawUsage),uv:number[]=[],col:number[]=[],idx:number[]=[],size:number[]=[]
  for(let i=0;i<=rows;i++){
-  const h=long*(i/rows)**1.25,cuff=h<.072,R=cuff?.0385-.0012*Math.sin(h*43):.041+.024*Math.min(1,(h-.072)/.30)+.0060*Math.exp(-(((h-.085)/.018)**2))
+  const h=long*(i/rows)**1.25,cuff=h<.072,R=cuff?.0312+.0062*ease_(h/.05):.041+.024*Math.min(1,(h-.072)/.30)+.0060*Math.exp(-(((h-.085)/.018)**2))
   for(let j=0;j<=ring;j++){
    const a=j/ring*2*Math.PI,inner=.5+.5*Math.cos(a-2.2),wave=Math.sin(h*71+1.3*Math.sin(a+.7)+6*bump(h*7,a))
    const fold=cuff?.0006*Math.sin(24*a):(.0036*Math.max(-.35,wave)*(.20+.80*Math.exp(-((h-.125)**2)/.003)+.9*inner*Math.exp(-((h-.30)**2)/.005))+.0050*bump(h*11+3,a)+.0022*bump(h*27,a*2))
-   size.push(i===0?R:i===1?R*1.04:R+fold);uv.push(a*.05,h);col.push(1,0,i===0?.3:clip(.74+fold*60,.45,1),.5)
+   size.push(i===0?.0002:i===1?R*.94:R+fold);uv.push(a*.05,h);col.push(1,0,i<2?.16:clip(.74+fold*60,.45,1),.5)
    if(i&&j<ring){const k=i*(ring+1)+j;idx.push(k-ring-1,k,k+1,k+1,k-ring,k-ring-1)}
   }
  }
@@ -48,7 +50,7 @@ function sleeve(){
  const first=V()
  function reach(wrist:T.Vector3,elbow:T.Vector3,shoulder:T.Vector3,out:T.Vector3){
   // A wrist bends so far and no farther.
-  q.copy(elbow).sub(wrist).normalize();out.addScaledVector(q,Math.max(0,.8-out.dot(q))).normalize();first.copy(wrist).addScaledVector(out,.075)
+  q.copy(elbow).sub(wrist).normalize();out.addScaledVector(q,Math.max(0,.9-out.dot(q))).normalize();first.copy(wrist).addScaledVector(out,.075)
   for(let i=0;i<=rows;i++){
    const u=(i/rows)**1.25,v=1-u;p.copy(wrist).multiplyScalar(v*v*v).addScaledVector(first,3*u*v*v).addScaledVector(elbow,3*u*u*v).addScaledVector(shoulder,u*u*u)
    t.copy(first).sub(wrist).multiplyScalar(v*v).addScaledVector(q.copy(elbow).sub(first),2*u*v).addScaledVector(q.copy(shoulder).sub(elbow),u*u).normalize();n.set(-t.y,t.x,.0001).normalize();b.crossVectors(t,n)
@@ -80,15 +82,15 @@ export function grip(world:T.Object3D){
    elbow.copy(elbowAt);y.copy(normal);z.copy(at).sub(elbow);z.addScaledVector(y,-z.dot(y)).normalize();x.crossVectors(y,z)
    if(tilt){q.setFromAxisAngle(x,tilt);y.applyQuaternion(q);z.applyQuaternion(q)}
    m.makeBasis(x,y,z).setPosition(wrist.copy(at).addScaledVector(normal,held[tool].lift+.012*(1-press)-.004*press));root.matrix.copy(m);root.matrixWorldNeedsUpdate=true
-   wrist.set(-.074,.027,.001).applyQuaternion(hand.quaternion).add(hand.position).applyMatrix4(m)
-   reach(wrist,elbow,shoulder,back.set(-.96,.22,.10).applyQuaternion(hand.quaternion).transformDirection(m))
+   wrist.set(...cuffAt).applyQuaternion(hand.quaternion).add(hand.position).applyMatrix4(m)
+   reach(wrist,elbow,shoulder,back.set(...cuffTo).applyQuaternion(hand.quaternion).transformDirection(m))
   },
   // The left hand round the front of a hoof, from below. `inner` is the way to
   // the middle of the horse.
   hold(hoof?:T.Matrix4,inner=1,elbowAt?:T.Vector3,shoulder?:T.Vector3){
    other.visible=second.mesh.visible=!!hoof;if(!hoof)return
    m.makeBasis(V(0,0,inner),V(0,1,0),V(1,0,0)).setPosition(.088,.018,-.012*inner);other.matrix.multiplyMatrices(hoof,m);other.matrixWorldNeedsUpdate=true
-   second.reach(wrist.set(-.074,.027,.001).applyMatrix4(other.matrix),elbowAt!,shoulder!,back.set(-.96,.22,.10).transformDirection(other.matrix))
+   second.reach(wrist.set(...cuffAt).applyMatrix4(other.matrix),elbowAt!,shoulder!,back.set(...cuffTo).transformDirection(other.matrix))
   },
   dispose(){world.remove(root,arm,other,second.mesh);arm.geometry.dispose();second.mesh.geometry.dispose()}
  }

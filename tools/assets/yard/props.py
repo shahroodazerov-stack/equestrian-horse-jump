@@ -172,11 +172,42 @@ for g in ('dandy','body'):shade([g],.03,32,False)
 # ---------------------------------------------------------------- the hoof pick
 lathe([[.0001,-.052],[.008,-.050],[.0112,-.042],[.0122,-.022],[.0108,.008],[.0118,.034],[.0105,.046],[.0085,.052],[.0001,.053]],'beech',28,group='pick',wear=.8);lathe([[.0088,.046],[.0094,.048],[.0094,.057],[.0088,.059],[.004,.060]],'brass',24,group='pick')
 tube([[0,.055,0],[0,.085,0],[.002,.105,0],[.010,.121,0],[.024,.128,0],[.037,.124,0]],.0038,'iron',group='pick',sides=10,wear=1.);shade(['pick'],.03,32,False)
+# ------------------------------------------------------------- the barn door
+def gate(g='gate'):
+    """The way out: posts, a lintel, and one wide leaf that rolls to the left on
+    an iron rail. It stands on X, the inside of the barn looks along +Z."""
+    o,h=1.5,3.05
+    for s in (-1,1):board((.20,h+.02,.17),(s*(o+.10),(h+.02)/2,.085),bevel=.010,cut=.14,group=g,wear=.35,dent=.0022)
+    board((2*o+.62,.23,.19),(0,h+.125,.095),along=0,bevel=.011,cut=.16,group=g,wear=.15,dent=.0022)
+    # A stone sill would ring. Here it is an oak beam, trodden hollow.
+    def trodden(p,n):p=p.copy();p[:,1]-=.016*np.clip((p[:,1]-0)/.02,0,1)*np.exp(-(p[:,0]/.8)**2);return p
+    board((2*o,.05,.17),(0,.012,.085),along=0,bevel=.008,cut=.09,group=g,wear=.95,chew=trodden,dent=.0018)
+    y=h+.40;L0,L1=-3.42-o,o+.25;board((L1-L0,.055,.010),((L0+L1)/2,y,.235),along=0,bevel=.002,cut=.6,mat='iron',group=g,wear=.6,dent=.0004)
+    for x in np.linspace(L0+.12,L1-.12,8):
+        board((.05,.16,.012),(x,y+.02,.105),bevel=.002,cut=.2,mat='iron',group=g,dent=.0004);board((.045,.012,.13),(x,y+.06,.17),bevel=.002,cut=.2,mat='iron',group=g,dent=.0004)
+    # The leaf, 3.2 metres wide.
+    n=16;w=3.2/n;x0=-1.72-3.2
+    for i in range(n):board((w-.004,h+.06,.032),(x0+w*(i+.5),(h+.06)/2+.05,.285),bevel=.004,cut=.24,group=g,wear=.12)
+    for yy in (.28,1.58,h-.12):board((3.16,.15,.034),(x0+1.6,yy,.319),along=0,bevel=.006,cut=.24,group=g,wear=.25)
+    for a,b in ((.355,1.505),(1.655,h-.195)):
+        t=np.arctan2(b-a,2.9);board((np.hypot(b-a,2.9),.13,.032),(x0+1.6,(a+b)/2,.318),turn=rotz(t),along=0,bevel=.005,cut=.24,group=g,wear=.2)
+    for x in (x0+.35,x0+2.85):
+        lathe([[.0001,.013],[.052,.013],[.060,.010],[.060,.004],[.050,.003],[.050,-.003],[.060,-.004],[.060,-.010],[.052,-.013],[.0001,-.013]],'iron',30,(x,y+.085,.235),rotx(np.pi/2),g,.7)
+        board((.055,.50,.009),(x,y-.13,.262),bevel=.0015,cut=.2,mat='iron',group=g,wear=.4,dent=.0004)
+        for yy in (h-.06,h-.20):lathe([[.0001,.010],[.010,.008],[.015,.004],[.016,0]],'iron',14,(x,yy,.3355),rotx(np.pi/2),g,.7)
+    # A handle worn bright, at the height of a hand.
+    x=x0+3.2-.16;tube([[x,1.02,.335],[x,1.03,.375],[x,1.09,.392],[x,1.19,.392],[x,1.25,.375],[x,1.26,.335]],.0085,'iron',group=g,sides=12,wear=1.)
+gate();shade(['gate'],.5,40,True)
+# ------------------------------------------------------------- the snap of the rope
+# It hangs from the ring at the origin. The rope starts at its lower eye.
+tube([[0,.004,0],[.0085,-.001,0],[.0115,-.012,0],[.0105,-.026,0],[.0045,-.034,0]],.0027,'brass',group='snap',sides=10,wear=.9);tube([[-.0040,-.034,0],[-.0095,-.026,0],[-.0098,-.012,0],[-.0060,-.001,0],[0,.004,0]],.0021,'brass',group='snap',sides=10,wear=.9)
+lathe([[.0001,-.032],[.0062,-.033],[.0070,-.036],[.0070,-.050],[.0060,-.053],[.0042,-.055],[.0042,-.060],[.0066,-.061],[.0066,-.066],[.0001,-.067]],'brass',24,group='snap',wear=.7);tube([[.0055,-.042,0],[.0105,-.041,0]],.0019,'brass',group='snap',sides=8)
+a=np.linspace(0,2*np.pi,24,endpoint=False);tube(np.stack([.0105*np.cos(a),-.0775+.0115*np.sin(a),0*a],1),.0026,'brass',True,9,smooth=False,group='snap');shade(['snap'],.03,32,False)
 # ------------------------------------------- the hand, from the rider's own glove
 j,acc=read(HERE+'/public/rider/marta.glb')
 for me,p in [(m_,q) for m_ in j['meshes'] for q in m_['primitives']]:
     if (p.get('extras') or me.get('extras') or {}).get('part')!='hide':continue
     b=p['attributes'];V=acc(b['POSITION']).astype(float);JI=acc(b['JOINTS_0']).astype(int);WW=acc(b['WEIGHTS_0']);T=acc(p['indices']).reshape(-1,3).astype(int);m=(WW*((JI==26)|(JI==25))).sum(1)>.5;T=T[m[T].all(1)];ids,inv=np.unique(T,return_inverse=True);T=inv.reshape(-1,3);V=V[ids];UV=acc(b['TEXCOORD_0']).astype(float)[ids];N_=acc(b['NORMAL']).astype(float)[ids][:,:3];C=acc(b['COLOR_0']).astype(float)[ids]
     # The palm at the origin, fingers along +X, the thumb towards +Z before it is placed.
-    o=np.array([.3973,.0717,.1866]);V=V-o;print('hand',V.min(0).round(3),V.max(0).round(3));add('glove',V,T,UV,np.stack([C[:,0],C[:,1],C[:,2],C[:,3] if C.shape[1]>3 else C[:,0]],1),unit(N_),group='hand')
+    o=np.array([.3973,.0717,.1866]);V=V-o;T=T[(V[T][:,:,0]>-.103).all(1)];print('hand',V.min(0).round(3),V.max(0).round(3));add('glove',V,T,UV,np.stack([C[:,0],C[:,1],C[:,2],C[:,3] if C.shape[1]>3 else C[:,0]],1),unit(N_),group='hand')
 write(sys.argv[1])

@@ -6,7 +6,7 @@ import {ease} from '../loose'
 import type {Loose,Wish} from '../loose'
 import type {Manner} from '../hands'
 import type {Lens,Stage} from './stage'
-import {doorway,indoors,thing} from './things'
+import {doorside,doorway,indoors,thing} from './things'
 
 // Bearing of the open side of the box, seen from above, and where it stands.
 const place={bearing:236*Math.PI/180,x:.25,z:-.35,behind:.94,eye:1.70}
@@ -16,7 +16,7 @@ export function box(set:Stage){
  root.position.set(place.x,0,place.z);root.rotation.y=turn
  // The leaf hangs on its right-hand post and swings out into the yard.
  hinge.position.set(.622,0,.014);leaf.position.set(-.622,0,-.014);hinge.add(leaf);root.add(thing('front'),thing('room'),hinge);set.world.add(root);root.updateMatrixWorld(true)
- doorway.value.set(-out.x,0,-out.z,-(out.x*place.x+out.z*place.z));indoors(root)
+ doorway.value.set(-out.x,0,-out.z,-(out.x*place.x+out.z*place.z));doorside.value.set(out.z,0,-out.x,out.z*place.x-out.x*place.z);indoors(root)
  return {root,out,heading:-place.bearing,
   open(amount:number){hinge.rotation.y=-1.75*amount},
   // A place in front of the door: metres to its right, height, metres out.

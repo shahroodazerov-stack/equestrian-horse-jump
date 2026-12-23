@@ -9,6 +9,8 @@ import {thing,loadThings} from '../../web/yard/barn/things'
 import type {Manner} from '../../web/yard/hands'
 import {groom,type Groom} from '../../web/yard/barn/groom'
 const clamp=(x:number)=>Math.max(0,Math.min(1,x))
+import {gate,type Gate} from '../../web/yard/barn/gate'
+import {lead} from '../../web/yard/barn/lead'
 type Fields=Record<string,string>
 type Show=(t:number,cut:boolean)=>Lens
 export async function fixed(set:Stage){
@@ -17,7 +19,7 @@ export async function fixed(set:Stage){
  const world=(p:T.Vector3)=>p.applyAxisAngle(V(0,1,0),h)
  let horse:Loose|undefined,stall:Box|undefined,work:{dispose:()=>void}|undefined
  await loadThings()
- const manner=(f:Fields):Manner=>({itch:'withers',tickle:'belly',door:(f.door??'comes') as Manner['door'],lively:Number(f.lively??.5),greed:.6,pull:.5,ease:.5,startles:[],...(f.itch?{itch:f.itch as Manner['itch']}:{}),...(f.tickle?{tickle:f.tickle as Manner['tickle']}:{})})
+ const manner=(f:Fields):Manner=>({itch:'withers',tickle:'belly',door:(f.door??'comes') as Manner['door'],lively:Number(f.lively??.5),greed:.6,pull:.5,ease:.5,startles:f.startles?f.startles.split('+'):[],...(f.pull?{pull:Number(f.pull)}:{}),...(f.itch?{itch:f.itch as Manner['itch']}:{}),...(f.tickle?{tickle:f.tickle as Manner['tickle']}:{})})
  const bring=(look:Horse,f:Fields)=>{
   if(horse){set.world.remove(horse.root);set.horses.length=0}
   stall?.dispose();stall=undefined;work?.dispose();work=undefined
@@ -50,6 +52,24 @@ export async function fixed(set:Stage){
   async door(look:Horse,f:Fields):Promise<Show>{
    const l=bring(look,f),b=stall=box(set),m=manner(f),lens=doorLens(b);b.shade(l);b.open(Number(f.open??0))
    return t=>{set.ground(l,l.pose(t,greeting(b,m,lens.from,Number(f.since??t))));return {...lens,from:lens.from.clone(),to:lens.to.clone()}}
+  },
+  async lead(look:Horse,f:Fields):Promise<Show>{
+   const l=bring(look,f),g=await lead(set,l,manner(f)),hand={x:0,y:Number(f.y??.1),down:true,on:true};work=g;let clock=0
+   return t=>{
+    // Somebody who knows how: walks, and stands when the horse stands.
+    while(clock<t-1e-4){const s=g.state;hand.down=clock>.6&&(f.bad==='1'||!s.fright);g.step(1/60,hand);clock+=1/60;if(f.log==='2'&&Math.round(clock*60)%30===1)console.log(JSON.stringify([+clock.toFixed(1),s.phase,s.fright??'',...[s.horse,s.pace,s.me,s.mine,s.going,s.square,s.tight,s.head].map(v=>+v.toFixed(2))]))}
+    if(f.close){const at=V(0,.03,0).applyMatrix4(g.hand.matrix),a=Number(f.close)*Math.PI/180,r=at.clone().sub(g.lens.from).normalize(),side=r.clone().cross(V(0,1,0)).normalize();return {from:at.clone().addScaledVector(r,-.42*Math.cos(a)).addScaledVector(side,.42*Math.sin(a)).add(V(0,Number(f.up??.12),0)),to:at,fov:40,open:.002}}
+    if(f.log)console.log(JSON.stringify([g.door,g.way.length,g.deed()]))
+    return {...g.lens,from:g.lens.from.clone(),to:g.lens.to.clone()}
+   }
+  },
+  async gate(look:Horse,f:Fields):Promise<Show>{
+   const l=bring(look,f),g:Gate=await gate(set);work=g
+   const far=Number(f.far??1.2),place=g.middle.clone().addScaledVector(g.u,-far).addScaledVector(g.v,.3).setY(0),heading=Math.atan2(-g.u.z,g.u.x)
+   return t=>{
+    g.light(place);const from=g.middle.clone().addScaledVector(g.u,-far-Number(f.behind??1.6)).addScaledVector(g.v,Number(f.side??-.85)).setY(1.64);g.eye(from)
+    set.ground(l,l.pose(t,{place,heading,level:.4}));return {from,to:from.clone().addScaledVector(g.u,3).addScaledVector(g.v,Number(f.aim??.9)).setY(1.4),fov:52,open:.006}
+   }
   },
   async pair(look:Horse,f:Fields):Promise<Show>{
    const l=bring(look,f)
