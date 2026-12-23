@@ -2,7 +2,7 @@
 
 `npx tsx tools/gaits.ts` rides the real simulation, poses the real horse and measures it from its joints and its skin, as a gait laboratory would. It takes two seconds and prints the published range beside each number. `tools/shoot/stride.mjs` draws twelve pictures of one stride or one jump, or a film. Measure before and after every change to the way the horse moves.
 
-`VIEW=behind`, `quarter` and `hocks` look from where the player does, `AT=` picks single moments of a jump, `FORM=` draws a bad one and `STYLE=` another horse.
+`VIEW=behind`, `quarter` and `hocks` look from where the player does, `AT=` picks single moments of a jump, `FORM=` draws a bad one and `STYLE=` another horse. `tools/shoot/clay.ts` draws the same sheets as a clay model in two seconds, without a browser and without the render lock.
 
 Letters in brackets are the [sources](#sources). A real range is the mean minus and plus one standard deviation. Two sources with different means give the range from the lower to the upper one.
 
