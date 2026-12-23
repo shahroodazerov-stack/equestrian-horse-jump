@@ -1717,7 +1717,8 @@ function loop(now:number){
     }
    }
   }
-  if(audible)audio.loop(false,s,course.id==='music'&&s[25]>=0,course)
+  // The ride can have paused or ended in this very frame. Sound begun now would go on behind the page.
+  if(audible&&screen===(live?'riding':'replay'))audio.loop(false,s,course.id==='music'&&s[25]>=0,course)
  }else if(screen==='bow'){
   const elapsed=(now-bowStart)*.001
   if(elapsed>=1.65)results()

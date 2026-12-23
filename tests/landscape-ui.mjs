@@ -10,10 +10,12 @@ const shot=async name=>{if(process.env.OUT)await page.screenshot({path:process.e
 try{
  // Count what the game plays: loops and single sounds with a side.
  await page.addInitScript(()=>{
-  const heard=window.heard={loops:0,calls:0,stopped:0},make=BaseAudioContext.prototype.createBufferSource
+  const heard=window.heard={loops:0,calls:0,stopped:0},make=BaseAudioContext.prototype.createBufferSource,fill=BaseAudioContext.prototype.createBuffer,own=new WeakSet
+  // Recordings, such as the music of the menu, are decoded. The landscape writes its own buffers.
+  BaseAudioContext.prototype.createBuffer=function(...a){const b=fill.apply(this,a);if(a[2]===32000)own.add(b);return b}
   BaseAudioContext.prototype.createBufferSource=function(){
    const n=make.call(this),start=n.start,stop=n.stop;let long=false
-   n.start=function(...a){long=this.loop&&this.buffer.sampleRate===32000&&this.buffer.numberOfChannels===2;if(long)heard.loops++;else if(!this.loop&&this.buffer.sampleRate===32000&&this.buffer.numberOfChannels===1&&this.buffer.duration>.6)heard.calls++;return start.apply(this,a)}
+   n.start=function(...a){long=this.loop&&own.has(this.buffer);if(long)heard.loops++;else if(own.has(this.buffer))heard.calls++;return start.apply(this,a)}
    n.stop=function(...a){if(long)heard.stopped++;return stop.apply(this,a)};return n
   }
  })

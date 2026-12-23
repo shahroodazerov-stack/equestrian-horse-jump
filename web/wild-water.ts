@@ -18,7 +18,7 @@ export function wildWater(sc:T.Scene,root:T.Object3D,r:Relief,sun:T.Vector3,key:
   const n=cols.length;for(let j=1;j<rows.length;j++)for(let i=1;i<n;i++){const a=j*n+i;index.push(a-n-1,a-n,a-1,a-1,a-n,a)}
  }else{
   const span=Math.hypot(r.box.z,r.box.w)*.5-10,m=5,across=[-1,-.8,-.5,-.2,.2,.5,.8,1],n=across.length
-  const b_=r.b.falls?-f.half-r.b.falls.back:-1e9;
+  const b_=r.b.falls?-f.half-r.b.falls.back-6:-1e9;
   // The river ends where the mapped ground does.
   const inside=(s:number)=>{const [x,v]=f.at(s,river.centre(s)),e=river.wide(s)+16;return x>r.box.x+e&&x<r.box.x+r.box.z-e&&-v>r.box.y+e&&-v<r.box.y+r.box.w-e}
   let j=0;for(let s=-span;s<=span;s+=m){
