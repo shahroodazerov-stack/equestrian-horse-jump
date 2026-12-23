@@ -180,6 +180,7 @@ export function pages(m:Memory,h:number,lang:Lang='en'):Page[]{
  // Which line it is does not depend on the language: he decides once.
  const out=lang==='en'?write(m,h):translated(m,h,lang);b.by.set(id,out);return out
 }
+const bare=(l:Line)=>typeof l==='string'?l:l.see
 type Chosen=Page&{e:Entry,old?:Page,quote?:Page}
 function write(m:Memory,h:number):Chosen[]{
  const lang='en' as const,list=entries(m,h),out:Chosen[]=[],notes=notesOf(lang),me=horse(m,h);if(!me)return out
@@ -195,9 +196,10 @@ function write(m:Memory,h:number):Chosen[]{
    const page=e.key==='winter'?year.filter(p=>p.at<at-3&&(p.star||p.z>80)).sort((a,b)=>Number(b.star)-Number(a.star)||b.z-a.z)[0]:e.key==='place.years'&&e.was?out.find(p=>p.at===e.was!.at):undefined,quote=page&&typeof page.line==='string'&&page.line.length<74&&!page.line.includes('“')?page.line:undefined
    const can=all_.flatMap((n:Note,i)=>{
     const after=typeof n==='object'&&'after' in n?n.after:'';if(after&&(!written(after)||used.some(p=>p.take===i)))return []
-    const old=after?written(after)!:undefined,l=typeof n==='object'&&'after' in n?n.line:n,filled=fill(m,e,lang,l,old,quote);return whole(filled)?[{i,after,old,page,cites:/\{quote\}/.test(typeof l==='string'?l:l.see),line:filled,n:used.filter(p=>p.take===i).length,last:used.map(p=>p.take).lastIndexOf(i)}]:[]
-   }).sort((a,b)=>Number(!!b.after)-Number(!!a.after)||a.n-b.n||Number(!!b.cites)-Number(!!a.cites)||a.last-b.last||rank(a.i)-rank(b.i))
-   const best=can[0];if(!best)return []
+    const old=after?written(after)!:undefined,l=typeof n==='object'&&'after' in n?n.line:n,filled=fill(m,e,lang,l,old,quote);return whole(filled)?[{i,after,same:out.some(p=>bare(p.line)===bare(filled)),old,page,cites:/\{quote\}/.test(typeof l==='string'?l:l.see),line:filled,n:used.filter(p=>p.take===i).length,last:used.map(p=>p.take).lastIndexOf(i)}]:[]
+   }).sort((a,b)=>Number(a.same)-Number(b.same)||Number(!!b.after)-Number(!!a.after)||a.n-b.n||Number(!!b.cites)-Number(!!a.cites)||a.last-b.last||rank(a.i)-rank(b.i))
+   // Word for word the same as an old line: only for a day that has to stand there.
+   const best=can[0];if(!best||best.same&&e.z<90)return []
    const again=late?.key===e.key?14:year.slice(-3).some(p=>p.key===e.key)?7:0,stale=best.after?0:best.n*9,bonus=best.after?16:best.cites?10:0
    return [{e,best,z:e.z-(e.z>=90?0:again+stale)+bonus}]
   }).sort((a,b)=>b.z-a.z)[0]
