@@ -26,6 +26,11 @@ const ordinal=(n:number)=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]
 const m=(cm:number)=>K.metres(cm),pct=(n:number)=>Math.round(n)+'%'
 const many=(n:number,one:string,more=one+'s')=>n+' '+(n===1?one:more)
 const times=(n:number)=>n===1?'once':n===2?'twice':n?n+' times':'never'
+// Brings a row to the middle of its own list and leaves the page where it is.
+function centre(e:Element|null,within:string){
+ const list=e?.closest(within);if(!e||!list)return
+ const a=e.getBoundingClientRect(),b=list.getBoundingClientRect();list.scrollTop+=a.top-b.top-(b.height-a.height)/2
+}
 const month=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
 const photo=(place:string)=>places[place].land?'land-'+places[place].land:String(places[place].site)
 const specials:Record<string,string>={gold:'Gold Tour',derby:'Derby',nations:'Nations Trophy',bars:'Six bars',ride:'Cross-country',combined:'Dressage and cross-country',bronzeFinal:'Bronze Tour Final',silverFinal:'Silver Tour Final',nationsFinal:'Nations Trophy Final',worldFinal:'World Final',championship:'The Championship'}
@@ -120,7 +125,7 @@ export function careerPages(h:Host){
    const d=dateOf(w,3),e=dateOf(w,6),lane=(a:number,b:number)=>all.filter(s=>s.level>=a&&s.level<=b).map(cell).join('')
    return `<tr class="${w===y.week?'now':''}${first?' first':''}"${w===y.week?' id="now"':''}><th scope="row"><b>${w}</b><small>${d.day}${d.month===e.month?'':' '+month[d.month]}–${e.day} ${month[e.month]}</small></th><td>${lane(0,1)}</td><td>${lane(2,3)}</td><td>${lane(4,5)}</td></tr>`}).join('')
   frame('Calendar',`${season(c)} · ${many(calendar(c.season).filter(s=>s.week>=y.week).length,'show')} to come`,`${tabs(['All shows','Open to you','Cross-country','Your season'],filter,'c-filter')}${filter===2?cross():`<div class="scroll year" tabindex="0" role="region" aria-label="Season calendar"><table><thead><tr><th>Week</th><th>National and 1*</th><th>2* and 3*</th><th>4* and 5*</th></tr></thead><tbody>${rows}</tbody></table></div>`}`,'',filter===2?'country':photo(inWeek(c.season,y.week).at(-1)!.place),'full')
-  const now=document.getElementById('now');now?.scrollIntoView({block:'center'})
+  const now=document.getElementById('now');centre(now,'.scroll');centre(now,'.body')
  }
 
  // --- A show ------------------------------------------------------------------
@@ -181,7 +186,7 @@ export function careerPages(h:Host){
   <section class="plan">${flat?'':'<canvas class="minimap" id="course" width="486" height="570" aria-label="Plan of the course"></canvas>'}</section></div>`,
   primary('c-ride','Ride')+(flat||at.land?'':btn('c-warm','Walk in','secondary'))+btn('guide','Course guide','secondary')+(first?btn('c-scratch','Withdraw','link'):''),photo(s.place),'entry',false)
   const plan=document.getElementById('course') as HTMLCanvasElement|null;if(plan)map(plan,course,undefined,course.route,true,true)
-  ui.querySelector('.order .me')?.scrollIntoView({block:'center'})
+  centre(ui.querySelector('.order .me'),'.scroll')
   h.preview()
  }
  const courseMoves=(c:Course)=>test(c.id).length
@@ -268,7 +273,7 @@ export function careerPages(h:Host){
   }
   const who=K.riderOf(y,rider)
   frame('Rankings',note,tabs(['World ranking','Gold Tour','Silver Tour','Bronze Tour','Nations'],n,'c-sub')+(n===4?body:`<div class="duo ranked"><section>${body}</section><section>${who?profile(who):''}</section></div>`),'','1','full')
-  if(sure!=='kept'){const e=ui.querySelector('.ranks .me');if(e&&n===0&&K.rankOf(c)>12)e.scrollIntoView({block:'center'})}
+  if(sure!=='kept'){const e=ui.querySelector('.ranks .me');if(e&&n===0&&K.rankOf(c)>12){centre(e,'section');centre(e,'.body')}}
   sure=''
  }
  function profile(q:Rival){
@@ -344,7 +349,7 @@ export function careerPages(h:Host){
    if(x==='found'){
     const d=h.disk(),old=d.career
     if(old?.state)d.parked=[old,...(d.parked??[])].slice(0,3)
-    d.career=K.found(draft,old?.state?0:K.carried(old?.cash),old?.state?undefined:old?.owned,old?.state?{}:old?.places??{})
+    d.career=K.found(draft,old?.state?0:K.carried(old?.cash),old?.owned,old?.places??{})
     draft={...draft,seed:0};tab=0;sub={};rider=-1;taking=[];go(week);return true
    }
    if(is('rider')){const known=pairs.some(p=>p.name===draft.name);draft.rider=n;if(known){draft.name=pairs[n].name;draft.team=pairs[n].team}}
@@ -378,11 +383,12 @@ export function careerPages(h:Host){
    else if(is('sell')){if(wasSure===x){K.sell(c,n);go(horses)}else{sure=x;again2(horses)}}
    else if(is('buy')){if(wasSure===x){K.buy(c,n);sub[2]=0;go(horses)}else{sure=x;again2(horses)}}
    else if(is('build')){if(wasSure===x){K.build(c,x.slice(5));go(()=>again2(horses))}else{sure=x;again2(horses)}}
-   else if(is('who')){rider=n;sure='kept';again2(rankings)}
+   else if(is('who')){rider=n;sure='kept';again2(rankings);const b=ui.querySelector('.body');if(b&&b.scrollHeight>b.clientHeight+1)b.scrollTop=0}
    else if(x==='older'||x==='newer'){page+=x==='older'?1:-1;record()}
    else if(is('field')){y.hard=n;go(record)}
    else if(x==='new')founding('career')
-   else if(is('switch')){const d=h.disk(),q=d.parked![n];d.parked=[c,...d.parked!.filter(p=>p!==q)];d.career=q;tab=0;picked='';rider=-1;taking=[];go(open)}
+   // Bought tack and the places of the single rides belong to the player, whichever career is ridden.
+   else if(is('switch')){const d=h.disk(),q=d.parked![n];d.parked=[c,...d.parked!.filter(p=>p!==q)];d.career={...q,places:c.places,...(c.owned?{owned:c.owned}:{})};tab=0;picked='';rider=-1;taking=[];go(open)}
    else if(is('drop')){if(wasSure===x){const d=h.disk();d.parked=d.parked!.filter((_,i)=>i!==n);if(!d.parked.length)delete d.parked;go(record)}else{sure=x;record()}}
   }
   if(had)ui.querySelector<HTMLElement>(`[data-act="${a}"]`)?.focus({preventScroll:true})

@@ -268,8 +268,7 @@ function circuit(){
  <div class="actions">${primary('enterLand','Enter')}</div></div>${atlas}`,'',true,'Back','land-'+land.id,'arrive')
  else panel(stop.city,stop.name,`<div class="stop"><p>${stop.description}</p>
  <div class="classes" role="group" aria-label="Class">${[0,2,1,3].map(i=>`<button data-act="class${i}" aria-pressed="${i===track}"><b>${tracks[i].name}</b><small>${classes[i]} · ${detail(tracks[i])}</small><em></em></button>`).join('')}</div>
- <div class="fit">${btn('stable',`<img alt="" src="./stable/head-${mount}.webp"><b>${mounts[mount][0]}</b>`,'mountchip')}${tabs(['Grass','Sand'],+sand,'footing')}${site===0?tabs(['Daylight','Floodlights'],+athensNight,'lights'):''}</div>
- <div class="actions">${primary('enterGP','Enter')}</div></div>${atlas}`,'',true,'Back',site===0&&athensNight?'night':String(site),'arrive')
+ <div class="fit">${primary('enterGP','Enter')}${btn('stable',`<img alt="" src="./stable/head-${mount}.webp"><b>${mounts[mount][0]}</b>`,'mountchip')}${tabs(['Grass','Sand'],+sand,'footing')}${site===0?tabs(['Daylight','Floodlights'],+athensNight,'lights'):''}</div></div>${atlas}`,'',true,'Back',site===0&&athensNight?'night':String(site),'arrive')
  const best=(c:Course)=>challengeBest(c,mount)
  ui.querySelectorAll<HTMLElement>('.classes button').forEach(b=>{
   const c=tracks[+b.dataset.act!.slice(5)],t=challenge(c)?best(c):Infinity,place=disk.career?.places[c.id]

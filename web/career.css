@@ -15,7 +15,7 @@
 .career.panel:has(.ground):after{background:linear-gradient(90deg,#0a0f0cf2 0%,#0a0f0cdb 55%,#0a0f0cb8),linear-gradient(0deg,#0a0f0cb3,transparent 30%)}
 .career.full.panel:has(.ground):after{background:#0a0f0ce3}
 .career.show.panel:has(.ground):after{background:linear-gradient(90deg,#0a0f0ce8 0%,#0a0f0cc4 60%,#0a0f0cd6),linear-gradient(0deg,#0a0f0cb3,transparent 40%)}
-.career .body{padding-right:.6rem}
+.career .body{padding-top:0;padding-right:.6rem}
 .duo{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(1.5rem,3.6vw,5rem)}
 .fl{display:inline-block;width:1.62em;height:1.08em;object-fit:cover;vertical-align:-.14em;margin-right:.6em}
 .fl.code{width:auto;height:auto;vertical-align:.12em;font-size:.72em;font-weight:620;color:var(--soft)}
@@ -172,11 +172,12 @@ tr.me .move{color:inherit}
  .trails .showrow .far:not(.when){display:none}
  .career.full .body{display:block}
  .classend .duo{grid-template-columns:minmax(0,1fr)}
- .leaders:not(.squads) :is(td,th):nth-child(3),.order :is(td,th):nth-child(3),.world :is(td,th):nth-child(4){display:none}
+ .leaders:not(.squads) :is(td,th):nth-child(3),.order :is(td,th):nth-child(3),.world :is(td,th):is(:nth-child(4),:nth-child(6)){display:none}
  .career :is(td,th),.classend :is(td,th){padding-left:.42em;padding-right:.42em}
  .horse .figs{grid-template-columns:repeat(3,1fr)}
  .trails .when{min-width:7em}
  .ranked>section{overflow:visible}
+ .ranked>section:last-child{order:-1}
  .year th:first-child{width:4.6em}
  .year tbody th small{display:block}
  .ev i,.ev .fl{display:none}
