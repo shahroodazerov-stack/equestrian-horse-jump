@@ -54,7 +54,8 @@ struct State{
  float left,miss,rise,grip,tank,hand,down,downSide; //136
  float spot,off,can,need,will,doubt,under,push; //144, for the scripts, names in core.ts
  float surface,depth;  //152, what the last hoof stood on, order of going::Surface, and how deep. -1 where nobody asked
- float spare[38]; //154
+ float slid,slider; //154, metres that a hoof has slipped over the ground so far, and which one: 0 to 3, or -1
+ float spare[36]; //156
 };
 // One effort. All of it is fixed when the hind feet come under.
 struct Arc{
@@ -86,7 +87,7 @@ struct World{
  float endTick,release,wait,stopRate;
  float calm,fright,spareCare,search,slide,rush,steerWas,turned; // see where they are used
  Bump bumps[3];                // dips of the body that are under way
- float shyAt,shySide,shyHow,buckAt,duck,duckAt,slipSide,slipHow;
+ float shyAt,shySide,shyHow,buckAt,duck,duckAt,slipSide,slipHow,slipDue,slipAt,slipFar;
  int active,hit,crossed,planes,signal,backing,combo,slot,jumped,sinceLanding,strides;
  int refTarget,chosen,waiting,looked,ducked,landLead,slipFoot,emptied,prompted;
  float first;                  // the first stride after the last fence, as a share of a whole one
@@ -732,7 +733,28 @@ float carryOn(int gait){
  }
  return best;
 }
+// The next hind foot that comes down slides away from the bend, 10 to 25 cm in
+// a tenth of a second or two, until it bites. The quarters go down with it.
+void slip(int i){
+ const float how=w.slipHow=w.slipDue;w.slipDue=0;w.slipAt=0;w.slipFoot=i;w.slipSide=-sign(s.turn);w.slipFar=.10f+.15f*how;
+ emit(Slip,-1,how,i,-1,w.anchor[i][0],w.anchor[i][1],Ground,w.slipSide);
+ s.balance=max(.12f,s.balance-.22f*how);w.turned=max(w.turned,.35f*how);s.imp*=1-.2f*how;
+ bump(-.02f-.07f*how,.02f+.06f*how,(.03f+.11f*how)*w.slipSide,.42f);
+ shake(tune.seatTrip*.6f*how,Ground,w.slipSide);
+}
+void slither(float dx,float dz){
+ s.slid=0;s.slider=-1;
+ if(w.slipHow<=0){if(w.slipFoot>=0&&!(int(s.mask)>>w.slipFoot&1))w.slipFoot=-1;return;}
+ const float T=.12f+.08f*w.slipHow,was=ease(0,T,w.slipAt);
+ w.slipAt+=dt;
+ if(w.slipAt>=T+dt||!(int(s.mask)>>w.slipFoot&1)){w.slipHow=0;return;}
+ // Most of it goes outwards, and a little of it on, the way he was going.
+ const float now=ease(0,T,w.slipAt),far=(now-was)*w.slipFar,out=far*.95f*w.slipSide,on=far*.31f;
+ w.anchor[w.slipFoot][0]+=dx*on+dz*out;w.anchor[w.slipFoot][1]+=dz*on-dx*out;
+ s.slid=now*w.slipFar;s.slider=w.slipFoot;
+}
 void groundFeet(float dx,float dz){
+ slither(dx,dz);
  const int prev=int(s.mask),gait=int(s.gait);s.mask=0;
  const bool run=gait>=3,transfer=run&&w.wasGait>=3;
  const bool right=rightFirst(gait);
@@ -775,7 +797,7 @@ void groundFeet(float dx,float dz){
    const bool change=(!transfer&&w.wasGait!=gait)||s.lead!=w.wasLead||w.wasBacking!=w.backing;
    if(!stance||change)w.early&=~bit;
    // A foot that is left too far behind has to come up before its time.
-   if(stance&&planted&&gait&&(oldX<base-.74f||fabsf(oldZ-side*wide)>.39f))w.early|=bit;
+   if(stance&&planted&&gait&&(oldX<base-.74f||fabsf(oldZ-side*wide)>(i==w.slipFoot?.60f:.39f)))w.early|=bit;
    if(w.early&bit)stance=false;
    // The hind foot on which the gait changes is just coming down. It stays.
    const bool lands=w.smooth&&stance&&!planted&&q<.1f&&fabsf(oldX-x)<.12f&&oldY<.05f;
@@ -797,6 +819,7 @@ void groundFeet(float dx,float dz){
    s.mask+=bit;
    if(!planted||!s.tick){
     if(gait||w.backing)emitStep(i,x,z,dx,dz);
+    if(!fore&&run&&w.slipDue>0&&fabsf(s.turn)>.05f)slip(i);
     else{w.anchor[i][0]=s.u+dx*x+dz*z;w.anchor[i][1]=s.v+dz*x-dx*z;}
    }else{
     const float a=w.anchor[i][0]-s.u,b=w.anchor[i][1]-s.v;
@@ -869,7 +892,7 @@ void sits(){
 void feet(){
  const float dx=sinf(s.yaw),dz=cosf(s.yaw);
  Foot last[4];memcpy(last,s.foot,sizeof(last));
- if(s.air>=0){w.bridge[0]=w.bridge[1]=w.bridge[2]=w.bridge[3]=0;w.early=0;airFeet(dx,dz);}
+ if(s.air>=0){w.slipHow=w.slipDue=s.slid=0;s.slider=-1;w.bridge[0]=w.bridge[1]=w.bridge[2]=w.bridge[3]=0;w.early=0;airFeet(dx,dz);}
  else if(w.halt.time>=0&&w.wait>0)haltFeet(dx,dz);
  else groundFeet(dx,dz);
  if(s.mode==2&&s.air<0)for(auto&f:s.foot)f.y+=terrain(s.u+dx*f.x+dz*f.z,s.v+dz*f.x-dx*f.z)-s.ground;
@@ -978,7 +1001,7 @@ ABI int sim_load_course(int len,int version){
  s.speed=std::array<float,5>{0,1.5f,3.3f,tune.canter,tune.gallop}[int(s.gait)];
  s.air=s.focus=-1;s.lead=1;s.next=1;s.start=-1;s.dist=999;s.ground=terrain(s.u,s.v);s.rate=s.gait?cadence(int(s.gait),s.speed):tune.cadence;
  s.balance=tune.poise;s.imp=mix(tune.ownLow,tune.ownHigh,w.t.temper);s.trust=w.t.trust;s.tank=1-clamp(settings[7]);s.fatigue=1-s.tank;
- s.seat=s.will=1;s.lookAt=s.left=s.surface=-1;w.wet=settings[27];w.passes=settings[28];w.placed=placed;
+ s.seat=s.will=1;s.lookAt=s.left=s.surface=s.slider=-1;w.slipFoot=-1;w.wet=settings[27];w.passes=settings[28];w.placed=placed;
  if(placed){tread(s.u,s.v,1);w.grip=w.toGrip;w.deep=w.toDeep;}
  s.grip=w.grip;
  w.size=w.quick=1;w.active=w.looked=-1;w.asked=-1;w.landLead=1;w.spareCare=1;
@@ -1118,16 +1141,8 @@ void ride(){
  const float over=side/held-tune.slipFrom;
  w.slide=w.slide<0?min(0.f,w.slide+dt*(.5f+1.5f*max(0.f,over))):max(0.f,w.slide+dt*over*4);
  if(w.slide>.5f&&moving&&w.slipHow<=0){
-  const float how=clamp(.12f+1.1f*over);
-  w.slide=-2;w.slipHow=how; // for some seconds he takes care where he steps
-  w.slipSide=-sign(s.turn);
-  w.slipFoot=s.turn>0?0:2;
-  emit(Slip,-1,how,w.slipFoot,-1,0,0,Ground,w.slipSide);
-  s.balance=max(.12f,s.balance-.22f*how);w.turned=max(w.turned,.35f*how);s.imp*=1-.2f*how;
-  bump(-.06f*how,.05f*how,.12f*how*w.slipSide,.42f);
-  shake(tune.seatTrip*.6f*how,Ground,w.slipSide);
+  w.slide=-2;w.slipDue=clamp(.12f+1.1f*over); // for some seconds he takes care where he steps
  }
- if(w.slipHow>0)w.slipHow=max(0.f,w.slipHow-2.5f*dt);
  if(!riderless)sit();
  // Bucks come one or two strides after a fence, from a fresh and heated horse.
  if(w.buckAt>0){
@@ -1317,7 +1332,7 @@ ABI int sim_step(){
  bool under=false;
  if(s.air<0&&w.halt.time>=0&&w.wait>0){
   // The stride he was in runs out with him, and no new one is counted.
-  s.rate=s.gait?1.7f*sqrtf(clamp(s.speed/w.halt.speed)):0;w.even=max(.7f,s.rate);s.stride=s.rate?s.speed/s.rate:0;
+  s.rate=s.gait?follow(s.rate,1.7f*sqrtf(clamp(s.speed/w.halt.speed)),22):0;w.even=max(.7f,s.rate);s.stride=s.rate?s.speed/s.rate:0;
   s.phase+=dt*s.rate;if(s.phase>=1)s.phase-=1;s.left=-1;s.miss=0;look();
  }else if(s.air<0){
   if(w.wasGait!=int(s.gait)){

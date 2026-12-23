@@ -1,7 +1,7 @@
 // The promises to the picture and to the replays, over whole rounds: no hoof
 // slides, no foot or body jumps, the same inputs give the same ride, and a ride
 // goes on from any snapshot as if nothing had happened.
-import {Core,module,neutral,ride,rider,row,head,type Hand} from './lib'
+import {Core,Dev,module,neutral,ride,rider,row,head,type Hand} from './lib'
 import {ring,schooling} from '../../../content/courses'
 import type {Controls} from '../../../web/sim'
 const wasm=await module()
@@ -18,7 +18,7 @@ export function smooth(core:Core,hand:(s:Float32Array)=>Controls){
    const a=world(was,i),b=world(s,i)
    note('step',Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]),'foot '+i)
    note('body',Math.hypot(s[48+4*i]-was[48+4*i],s[49+4*i]-was[49+4*i],s[50+4*i]-was[50+4*i]),'foot '+i)
-   if(s[15]&1<<i){if(anchors[i])note('slip',Math.hypot(b[0]-anchors[i]![0],b[2]-anchors[i]![1]),'foot '+i);else anchors[i]=[b[0],b[2]]}else anchors[i]=undefined
+   if(s[15]&1<<i&&s[Dev.Slider]!==i){if(anchors[i])note('slip',Math.hypot(b[0]-anchors[i]![0],b[2]-anchors[i]![1]),'foot '+i);else anchors[i]=[b[0],b[2]]}else anchors[i]=undefined
   }
   const y=s[16]-was[16],p=s[18]-was[18]
   note('height',Math.abs(y));if(s[0]>4)note('kink',Math.abs(y-vy)*120);note('pitch',Math.abs(p));note('turn',Math.abs(p-vp)*120);vy=y;vp=p

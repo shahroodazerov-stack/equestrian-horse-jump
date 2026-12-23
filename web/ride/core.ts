@@ -30,7 +30,8 @@ export const Dev={
  Will:148,Doubt:149,
  Under:150, // what the aid was worth
  Push:151,  // seconds on the hind feet
- Surface:152,Depth:153 // of the last hoof, an index of surfaces. -1 where one ground goes for the whole round
+ Surface:152,Depth:153, // of the last hoof, an index of surfaces. -1 where one ground goes for the whole round
+ Slid:154,Slider:155 // while a hoof slips: metres it has slid over the ground so far, and which one (0 to 3). -1 when none does
 } as const
 
 // The water behind a fence in the country: its number, and where it begins and
