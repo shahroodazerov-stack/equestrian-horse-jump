@@ -125,7 +125,8 @@ const routes={
  ...Object.fromEntries(['Riding','Controls','Controller','Graphics','Sound','Display','Save data','Credits'].map((n,i)=>['Settings, '+n,['settings','tab'+i]]))
 }
 // Last, because from here on there is a career.
-Object.assign(routes,{'The week':['found','stable','yard-week'],'The week that was':['found','stable','yard-week','week-turn']})
+Object.assign(routes,{'The week':['found','stable','yard-week'],'The week that was':['found','stable','yard-week','week-turn'],
+ 'The stud book':['found','stable','yard-stud'],'The field':['found','stable','yard-field-page'],'Other fields':['found','stable','yard-field-page','field-others'],'A youngster':['found','stable','yard-field-page','field-others','field-buy']})
 async function visit(p,path){
  for(let i=0;i<9&&!await p.locator('.home').count();i++){await p.keyboard.press('Escape');await p.waitForTimeout(30)}
  for(const a of path){await (a==='else'?hub(p):a==='found'?found(p):act(p,a));await p.waitForTimeout(40)}

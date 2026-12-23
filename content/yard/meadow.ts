@@ -35,5 +35,6 @@ export const move={
  next:(n:string)=>tr`The first show is next year. Until then ${n} learns the trade at home.`,
  to:()=>tr`Go to the box`
 }
-export const offers=()=>tr`Four youngsters from other people’s fields, new every quarter of a year.`
+export const offers=()=>tr`Other people’s youngsters. New ones every quarter of a year.`
+export const short=(sum:string)=>tr`You are ${sum} short for this one.`
 export const sees:Line=n=>tr`What one sees of ${n} over the fence. The rest is a guess.`

@@ -30,6 +30,7 @@ import {keyOf} from '../pedigree'
 import {dates,expect,kin,lacks,leaves,level,mares,mayCover,month,proof,standing,type Leaf,type Sorted} from '../studbook'
 import {bornWith,front} from './stalls'
 import {way} from './ways'
+import {pictureOf} from './likeness'
 
 let c:Career,from='home',all:Anyone[]=[],who=0,mare:Anyone,list:Leaf[]=[],at=0,by:Sorted='needs',road:Way='natural',lent=false,key=''
 const q=<T extends Element=HTMLElement>(s:string)=>ui.querySelector<T>('.stud '+s)
@@ -56,7 +57,7 @@ function tree(k:string,both:string[]){
 }
 const line=(k:string)=>{const own=papers(c.state!,c.season),[s,d]=parentsOf(k,own),a=nameOf(s,own),b=nameOf(d,own),g=nameOf(parentsOf(d,own)[0],own);return a?b?g?tr`by ${a} out of ${b}, by ${g}`:tr`by ${a} out of ${b}`:tr`by ${a}`:tr`papers lost`}
 function marePage(both:string[]){
- const l=mare.life,z=standing(l),{lacks:less,has}=lacks(l),tested=sheet(c.state!,mare.id,now(c)),h=c.state!.horses.find(h=>h.id===mare.id),head=h&&!bornWith(h,now(c))?headOf(h.look):''
+ const l=mare.life,z=standing(l),{lacks:less,has}=lacks(l),tested=sheet(c.state!,mare.id,now(c)),h=c.state!.horses.find(h=>h.id===mare.id),head=h&&!bornWith(h,now(c))?headOf(h.look):pictureOf(l.genes,l.face,ageOf(l,now(c)))
  const words=(k:Asked)=>seen[k][z[k]<0?0:1]()
  return `<article class="leaf mare paper">${head?`<figure class="print">${head}</figure>`:''}<h3>${mare.name}</h3><p class="line">${age(ageOf(l,now(c)))}, ${m(l.size)}<br>${line(keyOf(mare.id))}</p>
  ${has.length?`<h4>${tr`What she has`}</h4><p class="traits">${has.map(k=>`<b>${qualities[k]()}:</b> ${words(k)}`).join('<br>')}</p>`:''}<h4>${tr`What she lacks`}</h4><p class="traits">${less.map(k=>`<b>${qualities[k]()}:</b> ${words(k)}`).join('<br>')}</p>
@@ -65,7 +66,7 @@ function marePage(both:string[]){
 }
 function stallionPage(leaf:Leaf,both:string[]){
  const s=leaf.s.stallion,own=leaf.s.own?find(c.state!,leaf.s.own,now(c))!:undefined,l=own?.life,sure=proof(leaf.g.sure),b=leaf.g.by,up=[...asked].filter(k=>b[k]>.5).sort((x,y)=>b[y]-b[x]).slice(0,3).map(k=>low(qualities[k]())),down=[...asked].filter(k=>b[k]<-.5).sort((x,y)=>b[x]-b[y]).slice(0,2).map(k=>low(qualities[k]())),old=s?c.season-s.born:ageOf(l!,now(c))
- const picture=s&&!/^y\d/.test(s.key)?`<img alt="" src="./stable/stud-${s.key}.webp">`:`<span>${own?tr`He stands in your own yard.`:tr`Licensed this year or not long ago. There is no photograph of him yet.`}</span>`
+ const picture=s&&!/^y\d/.test(s.key)?`<img alt="" src="./stable/stud-${s.key}.webp">`:pictureOf(l?.genes??s!.genes+' '+s!.shades,l?.face??'none',old)||`<span>${own?tr`He stands in your own yard.`:tr`Licensed this year or not long ago. There is no photograph of him yet.`}</span>`
  return `<article class="leaf sire paper"><figure class="print large">${picture}</figure><div class="who"><h3>${leaf.s.name}</h3><p class="line">${line(leaf.s.key)}</p><p class="line">${s?books[s.book].name:tr`Your own`}, ${age(old)}, ${m(s?.size??l!.size)}</p>${s?`<blockquote>${s.known}</blockquote><p class="but">${s.fault}</p>`:''}</div>
  <div class="passes"><p>${up.length?passes(and(up)):plain()}${down.length?' '+takes(and(down)):''}</p><small>${rests[sure]()}</small></div>
  ${tree(leaf.s.key,both)}

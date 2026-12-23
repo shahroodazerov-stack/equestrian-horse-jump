@@ -42,7 +42,7 @@ export const passes=(list:string)=>tr`Passes on: ${list}.`,takes=(list:string)=>
 export const plain=()=>tr`Passes on a little of everything and nothing in particular.`
 const m=(cm:number)=>(cm/100).toFixed(2)
 export const comes={
- range:(low:number,high:number)=>low===high?tr`Most foals of these two would jump about ${m(low)} m one day.`:tr`Six foals in ten of these two would end between ${m(low)} and ${m(high)} m.`,
+ range:(low:number,high:number)=>low===high?tr`Most foals of these two would jump about ${m(low)} m one day.`:tr`Seven foals in ten of these two would end between ${m(low)} and ${m(high)} m.`,
  high:(one:number)=>one<2?tr`Every second one would go beyond 1.50 m.`:tr`One in ${one} would go beyond 1.50 m.`,
  none:()=>tr`One beyond 1.50 m would be a miracle, and miracles are not in the book.`,
  years:()=>tr`Seven years from now you will know.`

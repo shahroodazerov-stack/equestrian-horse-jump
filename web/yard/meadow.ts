@@ -34,7 +34,7 @@ export const teachIt=(c:Career,q:Young,what:string,way:say.Manner3)=>lesson(c,q.
 export function marks(l:Life,at:number):{cm:number,what:string}[]{
  const w=at-l.born,out=[{cm:heightAt(l,l.born),what:say.post.birth()}]
  for(let y=1;y<5&&y*52<w-6;y++)out.push({cm:heightAt(l,l.born+52*y),what:say.post.at(y)})
- if(w>6)out.push({cm:heightAt(l,at),what:say.post.now()});return out
+ if(w>2)out.push({cm:heightAt(l,at),what:say.post.now()});return out
 }
 export const bids=(c:Career,q:Young)=>Math.round(valueOf(c.state!,q.life,c.season,now(c))*.85/100)*100
 export const month=(at:number)=>monthOf(clamp(weekOf(at),3,49))

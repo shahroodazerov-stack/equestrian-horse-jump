@@ -179,7 +179,7 @@ export function pasture(c:Career):Offer[]{
   }
   if(fields.size>40)fields.clear();fields.set(key,had)
  }
- return had.filter(o=>!bought.includes(o.life.seed)).map(o=>({...o,price:Math.round(valueOf(y,o.life,c.season,at)*(1+.12*dice(o.life.seed,'asks')())/100)*100}))
+ return had.filter(o=>!bought.includes(o.life.seed)).map(o=>({...o,price:Math.round(valueOf(y,o.life,c.season,at)*(1+.12*dice(o.life.seed,'asks')())/100)*100})).sort((a,b)=>a.price-b.price)
 }
 export function buyYoung(c:Career,i:number):string{
  const y=c.state!,s=shelfOf(y),o=pasture(c)[i];if(!o)return 'mare'

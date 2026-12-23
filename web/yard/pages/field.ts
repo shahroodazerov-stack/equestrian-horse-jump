@@ -4,7 +4,7 @@
 import './field.css'
 import {tr} from '../../../content/text'
 import {reason} from '../../../content/yard/breeding'
-import {done,empty,groups,manners,move,none,offers,sees,went,type Manner3} from '../../../content/yard/meadow'
+import {done,empty,groups,manners,move,none,offers,short,sees,went,type Manner3} from '../../../content/yard/meadow'
 import {answer,on} from '../../app/actions'
 import {persist} from '../../app/apply'
 import {page} from '../../app/flow'
@@ -25,6 +25,7 @@ import {buyYoung,freeName,lessonsFor,mayMove,moveIn,nameFoal,now,papers,pasture,
 import {bids,folk,marks,month,teachIt,type Folk} from '../meadow'
 import {front} from './stalls'
 import {way} from './ways'
+import {likeness} from './likeness'
 
 // The night of the birth is a page of its own. It may not be there yet.
 const nights=Object.keys(import.meta.glob('./night.ts')).length>0
@@ -58,7 +59,7 @@ function card(f:Folk){
  <blockquote>${said||f.line}</blockquote>${!said&&lines[2]?`<p class="soft story">${ageOf(l,at)<1?lines[2]:lines.at(-1)}</p>`:''}
  ${!f.named&&nights?`<button class="primary" data-act="yard-night" data-first>${tr`Its first night`}</button>`:!f.named?`<button class="link" data-act="field-name">${tr`Give it a name`}</button>`:''}
  ${four&&!no?`<button class="primary" data-act="field-move" data-first>${tr`It could have a box`}</button>`:lesson}
- <p class="small">${four&&no&&no!=='early'?`<span>${reason(no,f.name)}</span>`:''}${f.named&&nights&&l.dam.startsWith('own')?`<button class="link" data-act="yard-night${f.id}">${tr`Its first night`}</button>`:''}${selling?`<button class="link" data-act="field-sold">${tr`Sell ${f.name} for ${money(bids(c,y_))}`}</button><button class="link" data-act="field-keep">${tr`Keep`}</button>`:`<button class="link" data-act="field-sell">${tr`Somebody has asked`}</button>`}</p></div>${post(l)}</article>`
+ <p class="small">${four&&no&&no!=='early'?`<span>${reason(no,f.name)}</span>`:''}${f.named&&nights&&l.dam.startsWith('own')?`<button class="link" data-act="yard-night${f.id}">${tr`Its first night`}</button>`:''}${selling?`<button class="link" data-act="field-sold">${tr`Sell ${f.name} for ${money(bids(c,y_))}`}</button><button class="link" data-act="field-keep">${tr`Keep`}</button>`:`<button class="link" data-act="field-sell">${tr`Somebody would like to buy it`}</button>`}</p></div>${post(l)}</article>`
 }
 const frame=(body:string,foot:string)=>{ui.innerHTML=`<div class="cover meadow" style="--look:${all.length>1?who/(all.length-1):.4}"><header><h2>${mode==='others'?groups.others():tr`The field`}</h2></header>${body}<footer>${foot}<button class="crumb" data-act="${mode==='others'?'yard-field-page':'back'}"><i>${legend.back}</i>${tr`Back`}</button></footer></div>`}
 function render(){
@@ -75,14 +76,14 @@ function render(){
 function renderOthers(){
  const list=pasture(c),at=now(c);offer=Math.min(offer,Math.max(0,list.length-1));const o=list[offer]
  frame(`<div class="stand"><nav class="herd leather" aria-label="${groups.others()}">${list.map((o,i)=>`<button data-act="field-offer${i}" aria-pressed="${i===offer}"><b>${o.name}</b><small>${about_(o.life)}</small><em>${money(o.price)}</em></button>`).join('')||`<p>${tr`They are all sold.`}</p>`}</nav>
- ${o?`<article class="card paper"><div class="text"><h3>${o.name}</h3><p class="line">${about_(o.life)}, ${sayLine(o.life.sire,o.life.dam,papers(c.state!,c.season))}</p><blockquote>${coatOf_(o.life)}. ${sees(o.name)}</blockquote><p>${story(c.state!,{id:0,name:o.name,life:o.life,since:at,paid:0},c.season,at).at(-1)}</p><button class="primary" data-act="field-buy" data-first${c.cash<o.price?' disabled':''}>${tr`Bring ${o.name} home`} <em>${money(o.price)}</em></button><p class="soft">${offers()}</p></div>${post(o.life)}</article>`:''}</div>`,'')
+ ${o?`<article class="card paper"><div class="text"><h3>${o.name}</h3><p class="line">${about_(o.life)}, ${sayLine(o.life.sire,o.life.dam,papers(c.state!,c.season))}</p><blockquote>${coatOf_(o.life)}. ${sees(o.name)}</blockquote><p>${story(c.state!,{id:0,name:o.name,life:o.life,since:at,paid:0},c.season,at).at(-1)}</p>${c.cash<o.price?`<p class="soft">${short(money(o.price-c.cash))}</p>`:`<button class="primary" data-act="field-buy" data-first>${tr`Bring ${o.name} home`} <em>${money(o.price)}</em></button>`}<p class="soft">${offers()}</p></div>${post(o.life)}</article>`:''}</div>`,'')
 }
 const about_=(l:Folk['life'])=>{const n=ageOf(l,now(c)),her=l.sex===0;return n<1?her?tr`filly foal`:tr`colt foal`:n===1?her?tr`yearling filly`:tr`yearling colt`:her?tr`filly, ${n}`:tr`colt, ${n}`}
 const coatOf_=(l:Folk['life'])=>coatName(exactCoat(l.genes,(now(c)-l.born)/52))
 // --- One of them comes in ------------------------------------------------------------------------
 function renderMove(){
  const f=moved!,l=f.life,at=now(c),list=marks(l,at),lines=story(c.state!,f,c.season,at),name=f.name||tr`It`,been=mode==='in'
- ui.innerHTML=`<div class="cover meadow moving"><section class="sheet_ paper"><h2>${move.title(name)}</h2><div class="two"><div><h4>${move.then()}</h4><p>${lines[0]??''}</p><p>${lines[1]??''}</p></div>${post(l)}<div><h4>${move.today()}</h4><p class="big">${coatOf_(l)}. ${move.grew(m(list[0].cm),m(list.at(-1)!.cm))}</p>${knows(l).length?`<p>${move.knows(and(knows(l).slice(-5)))}</p>`:''}<blockquote>${been?move.stands(name):lines.at(-1)??''}</blockquote><p>${move.next(name)}</p>
+ ui.innerHTML=`<div class="cover meadow moving"><section class="sheet_ paper"><h2>${move.title(name)}</h2><div class="two"><div><h4>${move.then()}</h4><p>${lines[0]??''}</p><p>${lines[1]??''}</p></div>${post(l)}<div><div class="now"><div><h4>${move.today()}</h4><p class="big">${coatOf_(l)}. ${move.grew(m(list[0].cm),m(list.at(-1)!.cm))}</p>${knows(l).length?`<p>${move.knows(and(knows(l).slice(-5)))}</p>`:''}</div>${likeness(l,at)}</div><blockquote>${been?move.stands(name):lines.at(-1)??''}</blockquote><p>${move.next(name)}</p>
  ${been?`<button class="primary" data-act="field-box" data-first>${move.to()}</button>`:`<button class="primary" data-act="field-door" data-first>${move.door()}</button>`}</div></div></section><footer><button class="crumb" data-act="yard-field-page"><i>${legend.back}</i>${tr`Back`}</button></footer></div>`
  announce(been?move.stands(name):move.title(name))
 }
@@ -108,6 +109,6 @@ on('field-name',()=>{const f=all[who];if(!f.young)return;nameFoal(c,f.id,freeNam
 on('field-sell',()=>{selling=true;render();again('field-keep')})
 on('field-keep',()=>{selling=false;render();again('field-who'+who)})
 on('field-sold',()=>{const f=all[who],no=sellYoung(c,f.id);if(no){toast(reason(no,f.name));selling=false;render();return}persist();who=0;read();said='';selling=false;render();again('field-who0')})
-on('field-move',()=>{moved=all[who].young;mode='move';app.backPage='yard-field-page';sound('paper');render();again('field-door')})
-on('field-door',()=>{const id=moved!.id,no=moveIn(c,id);if(no){toast(reason(no,moved!.name));return}persist();mode='in';sound('paper');render();again('field-box')})
+on('field-move',()=>{const f=all[who]?.young;if(!f||mayMove(c,f.id))return;moved=f;mode='move';app.backPage='yard-field-page';sound('paper');render();again('field-door')})
+on('field-door',()=>{if(!moved)return;const id=moved.id,no=moveIn(c,id);if(no){toast(reason(no,moved.name));return}persist();mode='in';sound('paper');render();again('field-box')})
 on('field-box',()=>{front.horse=c.state!.horses.find(h=>h.id===moved!.id);answer('yard')})
