@@ -1,5 +1,6 @@
 // Who made what ships in public/. One entry per folder or file, used by the
 // packer for dist/manifest.json. docs/assets.md is the version for readers.
+import {readFileSync} from 'node:fs'
 const haven=(...names)=>names.map(n=>'https://polyhaven.com/a/'+n).join(' ')
 const acg=(...ids)=>ids.map(n=>'https://ambientcg.com/a/'+n).join(' ')
 const cc0='CC0 1.0',ours='The Last Stride'
@@ -7,6 +8,13 @@ const horse={author:'artylobster (sculpture), The Last Stride (retopology, rig, 
  source:'https://sketchfab.com/3d-models/f753ec2a20c24063ac0b9bccd04329b2 via tools/assets/horse',rights:'CC BY 4.0, "1801005 - Ping Pong" by artylobster, modified'}
 const human={author:'MakeHuman team and community: toigo, Elvaerwyn, Joel Palmius, Namuhekam, cortu, jujube, AEthelraed Unraed; The Last Stride (tailoring, pose and rig)',
  source:'http://www.makehumancommunity.org via tools/assets/people',rights:cc0}
+// The sound packs name their recordings, and sources.json who made them.
+const packs=['rail','hooves','crowd'],takes=JSON.parse(readFileSync(new URL('./sound/sources.json',import.meta.url),'utf8'))
+function pack(name){
+ const from=JSON.parse(readFileSync(new URL(`../public/sound/${name}.json`,import.meta.url),'utf8')).from.map(id=>takes[id])
+ return {author:[...new Set(from.map(t=>t.author))].join(', '),source:from.map(t=>t.page).join(' '),rights:from.every(t=>t.licence===cc0)?cc0:from.filter(t=>t.licence!==cc0).map(t=>`${t.licence}, "${t.title}" by ${t.author}, modified`).join('. ')+'. The rest '+cc0,
+  modification:'Cut, filtered and layered by tools/sound/build.py'}
+}
 // Plate number in public/sky, Poly Haven name, photographers.
 const skies={0:['pizzo_pernice','Andreas Mischok and Jarod Guest'],1:['kloofendal_48d_partly_cloudy','Greg Zaal and Jarod Guest'],
  2:['rustig_koppie','Greg Zaal and Jarod Guest'],3:['kloofendal_overcast','Greg Zaal'],4:['table_mountain_1','Greg Zaal and Jarod Guest'],
@@ -49,6 +57,7 @@ const trees={blossom:grown,maple:grown,beech:grown,oak:grown,giant:exotic,thicke
  leaf:['jacaranda_tree','island_tree_01','island_tree_02'],olive:['island_tree_01','island_tree_02'],pine:['pine_tree_01'],small:['tree_small_02'],stone:['pine_sapling_small']}
 export function credit(id){
  const [folder,file='']=id.split('/'),name=file.replace(/\.\w+$/,'')
+ if(folder==='sound'&&packs.includes(name))return pack(name)
  if(folder==='sky'){
   const [plate,author]=skies[name]??[]
   return plate&&{author,source:haven(plate+'_puresky'),rights:cc0,modification:'Upper hemisphere of a pure sky panorama, solar disc removed, encoded by tools/assets/skies.py'}

@@ -20,11 +20,14 @@ The table goes to the screen and to OUT.txt:
 --scan shows whole recordings and lists the separate hits in them, to find cuts.
 """
 import json
+import os
 import re
 import subprocess
 import sys
 from pathlib import Path
 
+# Two of these side by side would otherwise fight over the cores for minutes.
+os.environ.setdefault('OPENBLAS_NUM_THREADS', '1')
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
