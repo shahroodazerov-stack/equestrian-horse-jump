@@ -9,7 +9,7 @@ import {sow,potted} from './flora'
 import {ponies} from './ponies'
 import type {Place} from './estate'
 
-export type Fair={cloth?:number,trim:number,second?:number,timber?:number,halls?:number,shops?:number,lorries?:number,boxes?:number,cars?:number,warm?:number[],sand?:number,palms?:boolean,hedges?:boolean,cameras?:[number,number,number][],open?:boolean[],clear?:number[],axis?:boolean,rows?:Row[],under?:number}
+export type Fair={cloth?:number,trim:number,second?:number,timber?:number,halls?:number,shops?:number,lorries?:number,boxes?:number,cars?:number,warm?:number[],sand?:number,palms?:boolean,hedges?:boolean,cameras?:[number,number,number][],open?:boolean[],clear?:number[],axis?:number,rows?:Row[],under?:number}
 // Trees set out along the ring: kind, height, spacing and distance from the rail.
 export type Row={kind:'pine'|'olive'|'cypress'|'palm',h:number,gap:number,off:number,sides:number[]}
 type Ground={height:(x:number,z:number)=>number,wet:(x:number,z:number)=>number,paved:(x:number,z:number)=>number,inside:(q:number[],x:number,z:number)=>boolean}
@@ -337,19 +337,6 @@ function bunting(root:T.Group,list:number[][],low:boolean){
  inst.name='Village flags';inst.castShadow=true;inst.frustumCulled=false;root.add(inst)
  return (t:number)=>{time.value=t}
 }
-// Swifts over the ground by day, gulls where there is water.
-function birds(root:T.Group,gulls:boolean,low:boolean){
- const n=low?10:26,p=[0,0,-.32,.16,.02,-.02,-.16,.02,-.02,0,0,.30,  .16,.02,-.16,1,.05,.16,.18,.02,.10,  -.16,.02,-.16,-1,.05,.16,-.18,.02,.10],g=new T.InstancedBufferGeometry()
- g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex([0,1,2,1,3,2,4,5,6,7,9,8]);const seed=new Float32Array(4*n),r=rand(77);for(let i=0;i<n;i++)seed.set([r()*6.283,30+90*r(),14+26*r(),r()],4*i)
- g.setAttribute('seed',new T.InstancedBufferAttribute(seed,4));g.instanceCount=n
- const m=new T.ShaderMaterial({name:'Birds',side:T.DoubleSide,uniforms:{time:{value:0},paint:{value:new T.Color(gulls?0x8b9093:0x14161a)},size:{value:gulls?.62:.30}},vertexShader:`attribute vec4 seed;uniform float time,size;void main(){
-   float w=${gulls?'.085':'.21'}*(.8+.5*seed.w),a=seed.x+time*w,R=seed.y;vec3 c=vec3(40.*sin(seed.x*5.),seed.z+4.*sin(time*.3+seed.x*9.),40.*cos(seed.x*7.));
-   vec3 at=c+vec3(R*cos(a),0.,R*sin(a)*.8),f=normalize(vec3(-sin(a),.04*cos(time*.3+seed.x*9.),.8*cos(a))),s=normalize(cross(f,vec3(0.,1.,0.)));vec3 u=cross(s,f);
-   float beat=sin(time*${gulls?'5.':'17.'}+seed.x*20.)*(.35+.65*smoothstep(-.2,.6,sin(time*.7+seed.x*30.)));u=normalize(u+s*.45);s=normalize(cross(f,u));
-   vec3 q=at+(s*position.x+f*-position.z+u*(position.y+abs(position.x)*beat*.55))*size;gl_Position=projectionMatrix*viewMatrix*vec4(q,1.);}`,fragmentShader:'uniform vec3 paint;void main(){gl_FragColor=vec4(paint*.35,1.);}'})
- m.userData.emitter=true;const o=new T.Mesh(g,m);o.name='Birds';o.frustumCulled=false;root.add(o)
- return (t:number)=>{m.uniforms.time.value=t}
-}
 
 // ---------------------------------------------------------------- the plan
 // The rail of an open side: guests leaning on it, flowers at its foot, tables
@@ -399,7 +386,7 @@ export function village(sc:T.Scene,parent:T.Group,d:Place,fair:Fair,ground:Groun
  const [wx,wz]=fair.warm??[E*.55,S+26],warm=map.find(46,28,wx,wz,90,{hard:-1,slope:1.3})??map.find(36,22,wx,wz,110,{slope:1.8,wood:2});if(warm)warmUp(b,warm,warm.w,warm.deep,fair.sand??0xc6a878)
  // Hospitality on the corners first, then wherever the ring can be seen.
  // An open side first: that is where the ring is looked at from a table.
- if(fair.open?.[0]||fair.axis)map.bar(-15,15,F-110,F+2)
+ if(fair.open?.[0]||fair.axis){const a=fair.axis??15;map.bar(-a,a,F-110,F+2)}
  const wishes=[...fair.open?.[0]?[[-33,F-12],[33,F-12]]:[],...fair.open?.[3]?[[E+12,-20],[E+12,26]]:[],...fair.open?.[1]?[[W-12,-20],[W-12,26]]:[],[W-8,F-4],[E+8,F-4],[E+10,S-12],[W-10,S-12],[W-14,0],[E+14,0],[0,F-14]]
  for(let i=0,n=fair.halls??5;i<n;i++){const [x,z]=wishes[i%wishes.length],w=[25,20,30,15,20][i%5],s=map.find(w,17.5,x,z,46,{slope:1.4})??map.find(15,16.5,x,z,60,{slope:1.8});if(s)hall(b,s,s.w,10,i%2===0)}
  // A street of traders with lights strung across.
@@ -430,10 +417,10 @@ export function village(sc:T.Scene,parent:T.Group,d:Place,fair:Fair,ground:Groun
   g.traverse(o=>{if(o instanceof T.Mesh&&o.userData.glazed)o.visible=false})
   bake(g,true,70);for(const o of g.children)if(o instanceof T.Mesh)o.castShadow=o.receiveShadow=true
   g.add(...keep);b.cloth.build(g,light)
-  const wave=bunting(g,b.flags,low),fly=light.night?undefined:birds(g,ground.wet(0,0)>-400,low)
+  const wave=bunting(g,b.flags,low)
   lampsOut(g,b,light)
   const ride=ponies(g,b.horses)
-  return (t:number)=>{wave(t);fly?.(t);ride(t)}
+  return (t:number)=>{wave(t);ride(t)}
  }}
 }
 // One of the traders: a small open tent, a kiosk on wheels or a barrow of flowers.

@@ -4,7 +4,7 @@ the stands beyond the rail on the sides ahead, left, behind and right."""
 SITES = dict(
     hickstead=dict(at=(50.96290, -.19640, 268), tree=14, clear=[30, 24, 30, 24], fields=165, trees=5600, sun=(225, 46)),
     versailles=dict(at=(48.81384, 2.08558, 111.6), tree=20, base=(0, 230, 25), sun=(222, 42), extra=[],
-        marks=[dict(k='chateau', x=0, z=-2700, up=38, turn=0, s=1.45)]),
+        marks=[dict(k='chateau', x=0, z=-2700, up=38, turn=0, s=2.1)]),
     chantilly=dict(at=(49.1925, 2.4800, 20), tree=16, sun=(225, 38)),
     labaule=dict(at=(47.2893, -2.3995, 159), tree=14, fir=.6, sun=(225, 46), scatter=[(300, 1, 4, 420)], street=(14, 1)),
     hamburg=dict(at=(53.55616, 9.86266, 13), tree=17, sun=(225, 44)),

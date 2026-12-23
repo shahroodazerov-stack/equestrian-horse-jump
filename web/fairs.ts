@@ -21,7 +21,7 @@ export const fairs:Record<string,Partial<Fair>>={
  doha:{cloth:0xf0e4cb,second:0xd9af64,timber:0x9b7750,sand:0xd3ba8e,halls:4,shops:2,lorries:6,boxes:1,cars:40,cameras:gate},
  london:{second:0xd2b985,timber:0x86674a,halls:6,shops:2,lorries:3,boxes:1,cars:14,cameras:front},
  hickstead:{second:0xe3c26b,halls:5,shops:5,lorries:15,cars:90,cameras:front,rows:[{kind:'olive',h:15,gap:16,off:19,sides:[0,3]}]},
- versailles:{cloth:0xf7f3e8,second:0xd8b45c,halls:4,shops:1,lorries:2,boxes:1,cars:0,cameras:front},
+ versailles:{axis:38,cloth:0xf7f3e8,second:0xd8b45c,halls:4,shops:1,lorries:2,boxes:1,cars:0,cameras:front},
  chantilly:{cloth:0xf7f3e8,second:0xd9b663,halls:4,shops:2,lorries:3,boxes:1,cars:8,cameras:front},
  labaule:{second:0xf0ece0,halls:5,shops:3,lorries:6,cars:30,cameras:front,rows:[{kind:'pine',h:14,gap:11,off:18,sides:[0]}]},
  hamburg:{second:0xf3efe4,halls:5,shops:4,lorries:12,cars:60,cameras:front,rows:[{kind:'olive',h:19,gap:15,off:18,sides:[0,3]}]},

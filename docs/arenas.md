@@ -108,7 +108,7 @@ Nothing here is written back to the simulation, and a replay shows the same answ
 - The big screen carries the picture that is on air beside the clock (`web/led-wall.ts`). It is the last frame, already made small for the bloom, so it costs one texture read.
 - The flags at the jumps are cloth. They stream after the horse and snap when it lands (`web/jump-flags.ts`), and the flowers beside the fence shake with them (`web/flora.ts`).
 - Four pairs of the ring crew stand at the rail. After the round they jog to the fences that are down.
-- At Versailles jets play on the canal, higher for every clear fence and at full height for a clear round (`web/fountains.ts`). The palace at its far end is drawn half as large again as it is, the way a long lens shows it.
+- At Versailles jets play on the canal, higher for every clear fence and at full height for a clear round (`web/fountains.ts`). The palace at its far end is drawn twice as large as it is, the way a long lens shows it, and no marquee stands on that axis.
 - For a clear round paper flies from cannons at the rail. At night fireworks go up behind the far stand, and at night or in a hall the show lights sweep the ring and find the pair (`web/celebrate.ts`).
 - Gulls by the sea and swallows inland circle above the ring in daylight (`web/answer.ts`).
 
