@@ -16,7 +16,8 @@ for(let i=0;i<stops.length;i++)for(const track of coursesAt(i)){
   lowest=Math.min(lowest,g.h-(g.l?.11:0)-.61)
  }
 }
-assert(count>=300&&lowest<.21)
+// Athens keeps these fences. The other 31 rings have designs of their own.
+assert(count>=8&&lowest<.35)
 for(const width of widths)for(const low of [true,false]){
  const p=new T.Group()
  groundLine(p,width,0xae4528,low)
