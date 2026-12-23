@@ -13,7 +13,7 @@ export const CHEST='Chest'
 const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
 // Shares of the weight of Spine that go to the front and to the back at this place.
 export const share=(x:number)=>[.92*smooth((x-.24)/.26),.90*smooth((-.12-x)/.34)] as const
-const done=new WeakSet<T.BufferGeometry>()
+const done=new WeakSet<object>()
 
 // Adds the joint to a skeleton. It rests where all joints rest.
 export function limber(skeleton:T.Skeleton){
@@ -25,13 +25,16 @@ export function limber(skeleton:T.Skeleton){
  skeleton.bones.push(chest);skeleton.boneInverses=[...skeleton.boneInverses,skeleton.boneInverses[at].clone()];skeleton.init()
  return skeleton
 }
-// Once for each geometry, however many horses share it.
+// Once for each list of weights: horses share geometries, and the bodies of build.ts
+// are new geometries over the old lists.
 export function supple(mesh:T.SkinnedMesh){
  const g=mesh.geometry,bones=mesh.skeleton.bones,id=(n:string)=>bones.findIndex(b=>b.name===n)
  const spine=id('Spine'),loin=id('Loin'),chest=id(CHEST)
- if(done.has(g)||chest<0||!g.attributes.skinIndex)return
- done.add(g)
- const {position:p,skinIndex:j,skinWeight:w}=g.attributes
+ const weights=g.attributes.skinWeight
+ if(chest<0||!g.attributes.skinIndex||done.has(weights))return
+ done.add(weights)
+ // The place in the standing horse before any body bent it, or two bodies would disagree.
+ const {skinIndex:j,skinWeight:w}=g.attributes,p=g.attributes.rest??g.attributes.position
  for(let i=0;i<p.count;i++){
   let from=-1;for(let k=0;k<4;k++)if(j.getComponent(i,k)===spine&&w.getComponent(i,k)>0)from=k
   if(from<0)continue
