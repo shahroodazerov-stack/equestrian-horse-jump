@@ -54,7 +54,7 @@ export function neigh(p:Place,k:number){
 }
 // How loud the bed is, K-weighted and before the bus: at a break between rounds,
 // and how far a hush takes it down. A hoof has −28.
-export const level=(p:Place,mood:number)=>-41+6*Math.log10(p.size)+(p.hall?1:0)-19*(1-mood)**1.35
+export const level=(p:Place,mood:number)=>-41+6*Math.log10(p.size)+(p.hall?1:0)-22*(1-mood)**1.35
 const shape=(u:number)=>Math.sin(Math.PI/2*Math.min(1,Math.max(0,u)))
 type Voice={gain:GainNode,next:number,db:number}
 export class Bed{
@@ -133,11 +133,11 @@ export class Bed{
  }
  // The ride is over and nobody calls any more: they turn to each other and talk,
  // through the applause and for a while after it.
- coast(seconds:number){
+ coast(seconds:number,mood=.95){
   const c=this.course
   if(!c)return
   const now=this.a.currentTime,p=placeOf(c)
-  this.set(level(p,.95),0,now,1.8);this.fill(this.t,now,seconds)
+  this.set(level(p,mood),0,now,1.8);this.fill(this.t,now,seconds)
   for(const v of this.voices)v.gain.gain.setTargetAtTime(0,now+seconds-6,1.8)
   this.leaving=this.voices;this.voices=[];this.course=undefined
  }

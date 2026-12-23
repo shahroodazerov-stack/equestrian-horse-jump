@@ -66,6 +66,28 @@ export function ovation(o:Farewell,p:Place,seed:number):Clap[]{
  }
  return out
 }
+// An answer in the middle of a round. After the first combination that stays up it
+// is a few hands and gone before the next line. After the last fence of a clear
+// round it is everybody, and it runs into the finish.
+export function burst(last:boolean,p:Place,seed:number):Clap[]{
+ const out:Clap[]=[],loud=(last?-29.5:-34)+15*Math.log10(p.size),until=last?4.2:2.7
+ let n=0,was=-1
+ const r=()=>mix(seed*197+n++*6151)/4294967296
+ const add=(group:Clap['group'],at:number,long:number,rise:number,fall:number,db:number,pan:number)=>{
+  let take=Math.floor(r()*takes[group])
+  if(take===was)take=(take+1)%takes[group]
+  was=take;out.push({group,take,at,from:.15*r(),long,rise,fall,db,rate:.95+.1*r(),pan})
+ }
+ const sides=p.size>.6?4:3,hands=p.mass>.3?'clap' as const:'some' as const,most=hands==='clap'?4.3:2.7
+ for(let k=0;k<sides;k++){
+  const at=.05+.4*r(),long=Math.min(most,until-at-.5*r())
+  add(hands,at,long,last?.25:.4,last?1.6:1.1,loud-10*Math.log10(sides),-.8+1.6*k/(sides-1))
+ }
+ if(p.size>.2)for(let k=0;k<(last?3:1);k++)add('roar',.02+.12*k,last?3.6:1.9,.14,last?2.2:1.2,loud-(last?2.5:6)-(p.near>.5?4:0),last?-.5+.5*k:.2)
+ // The last hands are single ones.
+ for(let k=0;k<4+3*p.near;k++)add('one',until-1.9+.6*r(),1.3+.5*r(),.05,.3,loud-10-5*r(),1.6*r()-.8)
+ return out
+}
 const amp=(v:number)=>10**(v/20)
 // Plays what has not been played yet of a farewell that began at `start`.
 export class Ovation{
