@@ -118,11 +118,11 @@ export function hide(look:Horse,low:boolean){
     if(reachOf.w>0.){
      vec3 q=R*vec3(15.5,16.5,14.)+.55*vec3(cloudA,cloudB,cloudA)+.25*vec3(cloudB,cloudA,cloudB);vec2 c=cells(q);
      // Round pale centres that run together where the coat has whitened.
-     float disc=smoothstep(.62,.16,c.x+.10*cloudB)*smoothstep(.02,.30,c.y-c.x);
+     float disc=smoothstep(.60,.24,c.x+.16*cloudB+.06*hideFine)*(.55+.45*smoothstep(.0,.26,c.y-c.x));
      float where=smoothstep(.70,1.05,R.y)*(1.-smoothstep(.45,1.0,R.x))*(.40+.60*smoothstep(.35,-.55,R.x))*(.75+.5*cloudA);
      float leg=smoothstep(1.02,.55,R.y);
      // Dark hair is left as a net between the discs, thin where they meet.
-     dye*=mix(1.+.10*dapples.x,1.18-dapples.x+dapples.x*disc,clamp(where,0.,1.)*.80);
+     dye*=mix(1.+.06*dapples.x,1.14-dapples.x+1.12*dapples.x*disc,clamp(where,0.,1.)*.92);
      dye=mix(dye,mix(darkTone*3.,vec3(.12,.115,.118),step(.1,coatTone.b))*(1.+.8*cloudA),leg*dapples.y);
      dye*=1.+.35*tone*step(.001,dapples.y);
     }
@@ -167,7 +167,7 @@ export function hide(look:Horse,low:boolean){
     }
     float ragged=.013*cloudB+.022*tone+.010*cloudC+.012*(cloud3(R*vec3(60.,24.,60.))-.5);
     // White hairs thin out among the brown along the edge of the star.
-    float star=length(vec2(R.z*1.05+.005+.010*cloudA,(R.y-1.925)*.66+.22*abs(R.z)-.012*cloudA))+ragged*1.25+.030*tone;
+    float star=length(vec2(R.z*1.05+.005+.010*cloudA,(R.y-1.925)*.66+.22*abs(R.z)-.012*cloudA))+ragged*.75+.014*tone;
     hideWhite=max(hideWhite,blaze.x*bridge*smoothstep(.0315,.0135,star+.0085*hideFine));
     float width=.010+.016*exp(-900.*(R.y-1.93)*(R.y-1.93))+.006*smoothstep(1.62,1.54,R.y)+.004*sin(R.y*21.);
     hideWhite=max(hideWhite,blaze.y*bridge*smoothstep(.003,-.003,abs(R.z+.004*sin(R.y*17.))-width+ragged)*smoothstep(1.985,1.955,R.y+.4*abs(R.z))*smoothstep(1.475,1.50,R.y));

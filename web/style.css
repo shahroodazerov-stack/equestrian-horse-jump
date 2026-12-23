@@ -146,10 +146,52 @@ tr.me td:first-child{padding-left:.6em}
 .cities em{position:absolute;top:.35rem;right:.4rem;font-style:normal;font-size:.8em;font-weight:620;color:var(--ink);background:var(--gold);padding:.05em .45em}
 .cities em:empty{display:none}
 .stop{width:min(100%,34rem);display:grid;gap:1.5vh}
-.mounts{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:.7rem;margin-bottom:1.2rem}
-.mounts img{display:block;width:100%;height:auto}
-.mounts b{display:block;margin:.5em .5em 0;font-weight:620;font-size:1.15em}
-.mounts small{display:block;margin:0 .56em .6em;color:var(--soft)}
+/* Stable. The pair stands in the free part of the picture. */
+canvas#arena{transition:opacity .5s}
+canvas#arena.away{opacity:0}
+.fitting.panel{pointer-events:none;background:linear-gradient(90deg,#0a0f0ce0 0%,#0a0f0cb8 24%,#0a0f0c52 38%,transparent 50%)}
+.fitting .sheet{width:min(100%,29rem);pointer-events:auto;gap:1.5vh}
+.fitting header{display:flex;align-items:baseline;gap:.8em;flex-wrap:wrap}
+.fitting .kicker{margin:0}
+.mounts{display:flex;flex-wrap:wrap;gap:.1em 1.15em}
+.mounts button{padding:.25em 0;color:var(--soft);border-bottom:2px solid transparent}
+.mounts button:hover{color:var(--white)}
+.mounts button[aria-pressed=true]{color:var(--white);background:none;box-shadow:none;border-color:var(--red)}
+.fitting #build{margin:0;color:var(--soft);font-size:.92em}
+.fitting .tabs{margin:0;gap:0;flex-wrap:nowrap}
+.fitting .tab{flex:1;text-align:center;padding:.6em .3em}
+.fit-row{border-bottom:1px solid var(--line)}
+.fit-row>button{display:flex;align-items:center;gap:.7em;width:100%;min-height:2.7em;padding:.35em .5em}
+.fit-row>button:hover,.edit .list button:hover,.edit.list button:hover,.teams button:hover,.outfits button:hover{background:#ffffff1c}
+.fit-row>button span{flex:1;color:var(--soft)}
+.fit-row.on>button span{color:var(--white);font-weight:620}
+.fit-row>button b{font-weight:560;text-align:right}
+.fit-row i,.coats i,.outfits i{flex:none;width:2.5em;height:1.15em;box-shadow:inset 0 0 0 1px #ffffff2b}
+.edit{padding:.35em .3em 1em .5em}
+.edit .tag{margin:.9em 0 .35em;font-weight:450;font-size:.88em;color:var(--soft)}
+.edit .tag:first-child{margin-top:0}
+.list{display:grid;grid-template-columns:1fr 1fr;gap:.25em}
+.list button{display:flex;align-items:center;gap:.6em;min-height:2.5em;padding:.35em .7em;background:#ffffff0f}
+.list small{margin-left:auto;color:var(--gold);white-space:nowrap}
+.dyes{display:grid;grid-template-columns:repeat(11,1fr);gap:.3em}
+.dyes.tones{grid-template-columns:repeat(7,1fr)}
+.dyes button{height:2.05em;box-shadow:inset 0 0 0 1px #ffffff2b}
+.dyes button:hover{box-shadow:inset 0 0 0 1px #ffffffa8}
+.dyes button[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink),0 0 0 4px var(--white)}
+.mix{display:grid;gap:.15em;margin-top:.9em}
+.mix label{display:grid;grid-template-columns:6.4em 1fr;align-items:center;color:var(--soft);font-size:.92em}
+.mix input{width:100%;min-height:1.9em}
+.edit input[type=text],.edit input[type=number]{width:100%;padding:.55em .7em;background:#ffffff1c;border:0;border-radius:0;font-weight:560;user-select:text}
+.edit input[type=number]{width:7em}
+.teams{display:grid;grid-template-columns:repeat(6,1fr);gap:.25em}
+.teams button{min-height:2.4em;text-align:center;background:#ffffff0f}
+.outfits{display:grid;gap:.25em}
+.outfits button{display:flex;align-items:center;gap:1em;min-height:3.1em;padding:.4em .7em;background:#ffffff0f}
+.outfits span{display:flex}
+.outfits i{width:1.7em;height:1.7em}
+.fitting .purse{margin-left:auto;color:var(--soft)}
+.fitting .purse b{color:var(--white);font-weight:620;margin-left:.35em}
+.fitting .primary:disabled{opacity:.45;cursor:default}
 .keys{display:flex;flex-wrap:wrap;gap:.7em 1.5em;margin:1.3em 0 .6em}
 /* Field school */
 .fieldschool{display:grid;grid-template-columns:1fr 1.14fr;gap:clamp(1.5rem,3.4vw,4.5rem)}
@@ -267,6 +309,10 @@ body.hc :is(#cue,#rating,#note){background:#000;padding:.2em .6em}
  .ride-ui .inline:first-child>.tiny{display:none}
  .stats{gap:1.4em}
  .ceremony{flex-direction:column;align-items:start}
+ .fitting.panel{align-items:end;background:linear-gradient(0deg,#0a0f0cf2 0%,#0a0f0cd9 46%,transparent 62%)}
+ .fitting .sheet{height:58vh;gap:.7em}
+ .fitting .crumb{position:absolute;top:2vh}
+ .fitting #build{display:none}
  .arrive.panel:after{background:linear-gradient(0deg,#0a0f0cf2 0%,#0a0f0cb3 60%,#0a0f0c40)!important}
 }
 @media (max-height:590px) and (min-aspect-ratio:11/10){

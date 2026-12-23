@@ -201,6 +201,7 @@ function foam(tone:T.Color,second:T.Color,number:number){
   c.fillStyle='#0b4ea2';c.fillRect(0,0,512,66);c.fillStyle='#fff';c.font='700 38px Arial, sans-serif';c.fillText('CROSS-COUNTRY',256,35)
  })
  const m=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.74,sheen:.3,sheenRoughness:.5,sheenColor:tone.clone().lerp(new T.Color(1,1,1),.3),side:T.DoubleSide})
+ m.addEventListener('dispose',()=>art.dispose())
  return onBody(dress(m,'vest',{tile:{value:weave('knit')},art:{value:art},tone0:{value:tone},tone1:{value:second}},'uniform sampler2D tile,art;uniform vec3 tone0,tone1;vec3 tl;float relief_,number_;',`
   tl=texture2D(tile,at*22.).rgb;vec3 q=body;float az=abs(q.z),edge=trim.r*.1;bool front=q.x>-.005;
   // Foam blocks between sewn channels, with a zip down the front.
@@ -296,7 +297,8 @@ function hardware(xc:boolean,buttons:string){
 }
 function crested(team:string){
  const map=canvasTexture(192,128,c=>{c.scale(3.2,3.2);flag(c,team)})
- return new T.MeshStandardMaterial({map,roughness:.8})
+ const m=new T.MeshStandardMaterial({map,roughness:.8});m.addEventListener('dispose',()=>map.dispose())
+ return m
 }
 
 const V=(p:P3)=>new T.Vector3(...p),one=new T.Vector3(1,1,1)

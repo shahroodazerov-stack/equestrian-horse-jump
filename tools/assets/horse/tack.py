@@ -311,6 +311,6 @@ def brushing(fore):
 drop();grackle();brow()
 piece('bandage');both(lambda:wrap(True));both(lambda:wrap(False))
 piece('closed');both(lambda:brushing(True));both(lambda:brushing(False))
-order=['leather','metal','cloth','rope','fleece','boot','knit','braid','gem','wrap'];res=collect(order)
+order=['leather','metal','cloth','rope','fleece','boot','knit','braid','gem','wrap'];res=collect(order,choices=[[{'cavesson','flash'},{'drop'},{'grackle'}],[{'open'},{'closed'},{'bandage'}],[set(),{'braid'},{'crystal'}]])
 np.savez('tack.npz',p=np.vstack([P]+[res[k]['p'] for k in order]).astype('f'),f=np.vstack([F]+[res[k]['f']+len(P)+sum(len(res[j]['p']) for j in order[:i]) for i,k in enumerate(order) if k!='knit' or '--bonnet' in sys.argv]).astype('i4'),c=np.vstack([np.tile([.52,.40,.33],(len(P),1))]+[np.tile(c,(len(res[k]['p']),1)) for k,c in zip(order,[[.32,.2,.13],[.75,.75,.78],[.85,.86,.9],[.95,.95,.95],[.93,.9,.84],[.25,.25,.27],[.2,.3,.6],[.2,.3,.6],[.9,.9,1],[.9,.9,.9]])]).astype('f'))
 export.pack(out+'/tack.glb',{k:res[k] for k in order})

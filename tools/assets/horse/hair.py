@@ -114,7 +114,7 @@ def hogged():
 kept,rng=rng,np.random.default_rng(401)
 long();hogged()
 rng=kept
-order=['mane','forelock','plaits','thread','whiskers','long','lock','hogged'];res=collect(order)
+order=['mane','forelock','plaits','thread','whiskers','long','lock','hogged'];res=collect(order,choices=[[{'mane','forelock'},{'plaits','thread'},{'long','lock'},{'hogged'}]])
 np.savez('hair.npz',p=np.vstack([P]+[res[k]['p'] for k in order]).astype('f'),f=np.vstack([F]+[res[k]['f']+len(P)+sum(len(res[j]['p']) for j in order[:i]) for i,k in enumerate(order) if k in sys.argv[3:]]).astype('i4'),c=np.vstack([np.tile([.52,.40,.33],(len(P),1))]+[np.tile(c,(len(res[k]['p']),1)) for k,c in zip(order,[[.1,.09,.08],[.12,.1,.08],[.12,.1,.09],[.8,.8,.8],[.05,.05,.05],[.1,.09,.08],[.12,.1,.08],[.1,.09,.08]])]).astype('f'))
 export.pack(out+'/hair.glb',res)
 # ---- strands: tone, cover, height across the fibre

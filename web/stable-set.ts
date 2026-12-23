@@ -7,7 +7,8 @@ import {broadcast,subject,type Shot} from './broadcast'
 import {pair} from './pair'
 import {thrifty,economy} from './lite'
 import {clip,separate,withDetail} from './mesh'
-import {windowShade} from './sun-shadow'
+import {windowShade,shareSun,paneFrom} from './sun-shadow'
+import {shareDiffuse,diffuseProbe} from './photo-sky'
 import type {Look} from './wardrobe'
 
 export type Part='pair'|'head'|'face'|'mane'|'body'|'legs'|'tail'|'saddle'|'bridle'|'chest'|'boots'|'rider'|'coat'|'breeches'|'helmet'
@@ -85,27 +86,34 @@ export type Set=Awaited<ReturnType<typeof stableSet>>
 export async function stableSet(r:T.WebGLRenderer,models:{full:T.Object3D,light?:T.Object3D},still:Float32Array,quality:{low:boolean,rich:boolean,software:boolean}){
  const {low,rich,software}=quality
  const map=await photograph(Math.min(r.capabilities.maxTextureSize,low?4096:6144))
- windowShade()
+ windowShade(low);shareDiffuse();shareSun()
  const world=new T.Scene(),camera=new T.PerspectiveCamera(31,1,.05,60),tripod=new T.Vector3(0,eye0,0)
  const picture=broadcast(r,rich,low,!(software&&low))
  // The photograph lights the pair. The windows are so bright that they are
- // capped here and given back as one lamp that can cast a shadow.
+ // capped here and given back as one lamp that can cast a shadow. A white
+ // sheet opposite them, as any photographer would hang one, returns their
+ // light to the side the camera sees.
  const sky=new T.WebGLRenderTarget(1024,512,{type:T.HalfFloatType,colorSpace:T.LinearSRGBColorSpace,mapping:T.EquirectangularReflectionMapping as unknown as undefined} as T.RenderTargetOptions)
  const quad=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({depthTest:false,uniforms:{plate:{value:map}},vertexShader:'varying vec2 at;void main(){at=uv;gl_Position=vec4(position.xy,0.,1.);}',
-  fragmentShader:`varying vec2 at;uniform sampler2D plate;${decode}void main(){vec3 s=vec3(0.);for(int i=0;i<16;i++)s+=min(light(textureLod(plate,at+(vec2(i%4,i/4)-1.5)/vec2(4096.,2048.),1.)),vec3(26.,23.,20.));gl_FragColor=vec4(s/16.,1.);}`}))
+  fragmentShader:`varying vec2 at;uniform sampler2D plate;${decode}void main(){vec3 s=vec3(0.);for(int i=0;i<16;i++){vec2 q=at+(vec2(i%4,i/4)-1.5)/vec2(4096.,2048.),o=vec2(.5,0.);s+=.5*min(light(textureLod(plate,q+o,1.)),vec3(26.,23.,20.))+.85*min(light(textureLod(plate,q,2.)),vec3(16.,15.,14.));}s/=16.;gl_FragColor=vec4(mix(vec3(dot(s,vec3(.2126,.7152,.0722))),s,.50),1.);}`}))
  const flat=new T.OrthographicCamera(-1,1,1,-1,0,1),was=r.getRenderTarget();quad.frustumCulled=false
- r.setRenderTarget(sky);r.render(quad,flat);r.setRenderTarget(was)
+ r.setRenderTarget(sky);r.render(quad,flat)
+ // The same picture, small, gives the soft light from all sides.
+ const dim_=new T.WebGLRenderTarget(128,64,{type:T.HalfFloatType,colorSpace:T.LinearSRGBColorSpace}),dots=new Uint16Array(4*128*64)
+ r.setRenderTarget(dim_);r.render(quad,flat);r.readRenderTargetPixels(dim_,0,0,128,64,dots);r.setRenderTarget(was);dim_.dispose()
+ const lift=.62,probe=diffuseProbe({image:{data:dots,width:128,height:64}} as unknown as T.DataTexture,lift)
+ world.add(probe)
  sky.texture.mapping=T.EquirectangularReflectionMapping
  const pm=new T.PMREMGenerator(r),light=pm.fromEquirectangular(sky.texture);pm.dispose();sky.dispose();quad.geometry.dispose();quad.material.dispose()
- world.environment=light.texture;world.environmentIntensity=.82
- world.userData.exposure=1.06;world.userData.studio=true;world.userData.ambient=.42;world.userData.occlusionReach=1.25
- const sun=new T.DirectionalLight(new T.Color(1.14,1,.78),3.5)
+ world.environment=light.texture;world.environmentIntensity=lift
+ world.userData.exposure=1.06;world.userData.studio=true;world.userData.ambient=lift*.2821*probe.sh.coefficients[0].dot(new T.Vector3(.2126,.7152,.0722));world.userData.occlusionReach=1.25
+ const sun=new T.DirectionalLight(new T.Color(1.03,1,.93),2.9)
  const toWindow=212*rad;sun.position.set(cos(toWindow)*9,5.6,sin(toWindow)*9);sun.target.position.set(0,1,0)
  sun.castShadow=true;sun.shadow.mapSize.setScalar(low?1024:2048);Object.assign(sun.shadow.camera,{left:-2.3,right:2.3,top:2.4,bottom:-2.4,near:3,far:18})
  // The window is about two metres wide and nine away.
- sun.shadow.normalBias=.012;sun.shadow.bias=-.0004;sun.shadow.radius=2+15*.24/4.6
+ sun.shadow.normalBias=.012;sun.shadow.bias=-.0004;sun.shadow.radius=paneFrom+15*.24/4.6
  // The barn steps back a little so that the horse stands out.
- const dim='.70'
+ const dim='.60'
  const uniforms={plate:{value:map},tripod:{value:tripod}}
  const walls=new T.ShaderMaterial({uniforms,vertexShader:'varying vec3 at;void main(){vec4 p=modelMatrix*vec4(position,1.);at=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
   fragmentShader:`varying vec3 at;${lookup}void main(){gl_FragColor=vec4(seen(at)*DIM,1.);}`,defines:{DIM:dim}})
@@ -138,7 +146,7 @@ export async function stableSet(r:T.WebGLRenderer,models:{full:T.Object3D,light?
    }`,defines:{DIM:dim,HX:cos(heading).toFixed(5),HZ:(-sin(heading)).toFixed(5)}})
  const barn=shell(walls,floor);world.add(barn,sun,sun.target)
  let actor:ReturnType<typeof pair>|undefined
- const own=new Map<T.Object3D,number>()
+ const held=new AbortController()
  function release(old:NonNullable<typeof actor>){
   world.remove(old.root)
   const body=[models.full,models.light].map(m=>(m?.getObjectByName('Thalia') as T.Mesh|undefined)?.geometry)
@@ -174,7 +182,7 @@ export async function stableSet(r:T.WebGLRenderer,models:{full:T.Object3D,light?
  function aim(dt:number,aspect:number){
   const v=views[part],a=anchor(v),tall=clip(1.35/aspect,1,2.1)
   goal.x=a.x;goal.y=a.y;goal.z=a.z;goal.turn=v.turn*rad+turned;goal.rise=clip(v.rise*rad+lifted,-3*rad,62*rad)
-  goal.far=v.far*nearer*tall;goal.fov=v.fov;goal.open=v.open
+  goal.far=v.far*nearer*tall*(1+.55*inset);goal.fov=v.fov;goal.open=v.open
   // Critically damped, stepped finely so a slow frame lands in the same place.
   if(fresh){for(const k of keys){now[k]=goal[k];pace[k]=0}fresh=false}
   else for(let left=Math.min(dt,.25);left>0;left-=.008){
@@ -209,7 +217,46 @@ export async function stableSet(r:T.WebGLRenderer,models:{full:T.Object3D,light?
    finally{economy(brief)}
    for(const old of retired.splice(0))release(old)
   },
+  // Still on the way to where it was sent, or the pair has just changed.
+  get moving(){return retired.length>0||keys.some(k=>Math.abs(now[k]-goal[k])>.0015)},
+  // Compile everything the picture needs before it is shown.
+  async ready(){
+   aim(0,innerWidth/innerHeight);camera.updateProjectionMatrix()
+   const room_=new T.WebGLRenderTarget(2,2,{type:T.HalfFloatType}),was=r.getRenderTarget()
+   r.setRenderTarget(room_);const done=r.compileAsync(world,camera);r.setRenderTarget(was)
+   await done.catch(()=>{});room_.dispose()
+  },
+  // Drag, pinch, wheel and keys walk round the horse.
+  hold(canvas:HTMLCanvasElement){
+   const on={signal:held.signal},at=new Map<number,[number,number]>(),gap=()=>{const [a,b]=[...at.values()];return hypot(a[0]-b[0],a[1]-b[1])}
+   canvas.style.cursor='grab'
+   canvas.addEventListener('pointerdown',e=>{at.set(e.pointerId,[e.clientX,e.clientY]);canvas.setPointerCapture(e.pointerId);canvas.style.cursor='grabbing'},on)
+   canvas.addEventListener('pointermove',e=>{
+    const last=at.get(e.pointerId);if(!last)return
+    const wide=at.size===2?gap():0
+    this.turn((e.clientX-last[0])*.0062/at.size,(e.clientY-last[1])*.0042/at.size)
+    at.set(e.pointerId,[e.clientX,e.clientY]);if(wide)this.zoom(wide/Math.max(20,gap()))
+   },on)
+   canvas.addEventListener('lostpointercapture',e=>{at.delete(e.pointerId);if(!at.size)canvas.style.cursor='grab'},on)
+   canvas.addEventListener('wheel',e=>{this.zoom(Math.exp(clip(e.deltaY,-120,120)*.0014))},{...on,passive:true})
+   canvas.addEventListener('dblclick',()=>this.look(part),on)
+   window.addEventListener('keydown',e=>{
+    if(e.ctrlKey||e.metaKey||e.altKey||(e.target as HTMLElement).matches?.('input,select'))return
+    const k=({KeyA:[.16,0,1],KeyD:[-.16,0,1],KeyW:[0,.08,1],KeyS:[0,-.08,1],KeyE:[0,0,.9],KeyQ:[0,0,1.11]} as Record<string,number[]>)[e.code]
+    if(k){this.turn(k[0],k[1]);this.zoom(k[2])}
+   },on)
+  },
+  // The head on its own, for the pages that show a small picture of the horse.
+  portrait(canvas:HTMLCanvasElement,width:number,height:number){
+   this.look('head',true);inset=drop=0
+   for(let i=software?1:8;i>0;i--)this.draw(2,0,width,height,true)
+   const out=document.createElement('canvas');out.width=384;out.height=276
+   const tall=Math.min(canvas.height,canvas.width*276/384),wide=tall*384/276
+   out.getContext('2d')!.drawImage(canvas,(canvas.width-wide)/2,(canvas.height-tall)/2,wide,tall,0,0,384,276)
+   return out.toDataURL('image/webp',.84)
+  },
   dispose(){
+   held.abort()
    for(const old of retired.splice(0))release(old)
    if(actor)release(actor)
    actor=undefined;picture.dispose();light.dispose();walls.dispose();floor.dispose();sun.shadow.dispose()

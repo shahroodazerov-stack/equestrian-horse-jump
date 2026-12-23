@@ -76,5 +76,6 @@ export function credit(id){
   rights:'Open Database License 1.0, Terrain Tiles attribution',modification:'Surveyed around each ground and drawn from above by tools/assets/places/survey.py'}
  if(folder==='horse')return {...horse,modification:'Built by tools/assets/horse'}
  if(folder==='rider'||folder==='crowd')return {...human,modification:folder==='rider'?'Three fictional riders with simulated cloth, tools/assets/people/dress.py':'Dressed figures pictured from several sides, tools/assets/people/crowd.py'}
+ if(folder==='stable'&&name==='loft')return {author:'Adrian Kubasa',source:haven('hayloft'),rights:cc0,modification:'Panorama of a hay barn, encoded by tools/assets/barn.py'}
  if(folder==='stable'||folder==='venues'||id.startsWith('home-'))return {author:ours,source:'tools/shoot/shoot.mjs',rights:'Photographed in the game. Includes the horse under CC BY 4.0, "1801005 - Ping Pong" by artylobster, modified',modification:'Still from the game, WebP'}
 }

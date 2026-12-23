@@ -1,6 +1,7 @@
 // Photograph the pair in the stable without the rest of the game.
 // node tools/shoot/stable.mjs OUT.png COLS "mount:part[:turn,rise,zoom][:field=value]..." ...
 // Fields belong to the horse; prefix a rider's with r. as in r.jacket=#101f3d.
+// mode=1 turns out for dressage and mode=2 for cross-country.
 // Colours lose their hash on the way: pad=101f3d. LOW=1 draws the light version.
 import {chromium} from 'playwright'
 import {writeFileSync} from 'node:fs'
@@ -12,6 +13,8 @@ try{
  p.on('pageerror',e=>console.log('PAGE',e.message))
  p.on('console',m=>{if(m.type()!=='debug'&&!/vite/.test(m.text()))console.log(m.type(),m.text().slice(0,1500))})
  await p.route('**/stable.html*',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><link rel="icon" href="data:,"><body style="margin:0"><canvas></canvas>'}))
+ // Edits made while this runs must not reload the page.
+ await p.routeWebSocket(/./,()=>{})
  await p.goto((process.env.BASE||'http://127.0.0.1:5181/')+'stable.html')
  await p.evaluate(async([W,H,low,frames])=>{const {open}=await import('/tools/shoot/stable-page.ts');window.shoot=await open(W,H,low,frames)},[W,H,process.env.LOW==='1',Number(process.env.FRAMES||6)])
  const shots=[]

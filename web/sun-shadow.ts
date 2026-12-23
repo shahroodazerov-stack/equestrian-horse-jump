@@ -97,12 +97,14 @@ export function distantSun(sc:T.Scene,axis:T.Vector3,size:number,reach:{x:number
 
 // A window is a wide lamp. Its shadow is sharp where a hand rests on a thigh
 // and melts away over the floor. A light asks for this with a shadow radius
-// above two: what lies over that is the size of the lamp in the map for each
-// unit of depth. Every other light keeps its filter.
+// above paneFrom: what lies over that is the size of the lamp in the map for
+// each unit of depth. Every other light keeps its filter.
+export const paneFrom=64
 let paned=false
-export function windowShade(){
+export function windowShade(low:boolean){
  if(paned)return
  paned=true
+ const search=low?8:16,taps=low?14:36
  const chunk=T.ShaderChunk.shadowmap_pars_fragment,head='float getShadow( sampler2D shadowMap, vec2 shadowMapSize, float shadowIntensity, float shadowBias, float shadowRadius, vec4 shadowCoord ) {'
  const at=chunk.indexOf(head)
  if(at<0)throw Error('Unexpected shadow filter')
@@ -112,20 +114,20 @@ export function windowShade(){
   float paneShade(sampler2D map,vec2 size,float lamp,vec3 at){
    float turn=6.2832*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),near_=0.,hits=0.;
    // Whatever stands inside a cone round the ray is the surface itself.
-   for(int i=0;i<10;i++){
-    float r=sqrt((float(i)+.5)/10.)*lamp*.055,a=float(i)*2.39996+turn;
+   for(int i=0;i<${search};i++){
+    float r=sqrt((float(i)+.5)/${search}.)*lamp*.055,a=float(i)*2.39996+turn;
     float z=unpackRGBAToDepth(texture2D(map,at.xy+r*vec2(cos(a),sin(a))));
     if(z<at.z-r*.22){near_+=z;hits+=1.;}
    }
    if(hits<.5)return 1.;
    float wide=clamp((at.z-near_/hits)*lamp,1.3/size.x,lamp*.07),lit=0.;
-   for(int i=0;i<18;i++){
-    float r=sqrt((float(i)+.5)/18.)*wide,a=float(i)*2.39996+turn;
+   for(int i=0;i<${taps};i++){
+    float r=sqrt((float(i)+.5)/${taps}.)*wide,a=float(i)*2.39996+turn;
     lit+=step(at.z-r*.22,unpackRGBAToDepth(texture2D(map,at.xy+r*vec2(cos(a),sin(a)))));
    }
-   return lit/18.;
+   return lit/${taps}.;
   }
  `+chunk.slice(at,inside+seen.length)+`
-  if(shadowRadius>2.)return mix(1.,paneShade(shadowMap,shadowMapSize,shadowRadius-2.,shadowCoord.xyz),shadowIntensity);
+  if(shadowRadius>${paneFrom}.)return mix(1.,paneShade(shadowMap,shadowMapSize,shadowRadius-${paneFrom}.,shadowCoord.xyz),shadowIntensity);
  `+chunk.slice(inside+seen.length)
 }

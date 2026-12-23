@@ -20,16 +20,17 @@ export async function open(W:number,H:number,low:boolean,frames:number){
  const set=await stableSet(r,{full:body.scene,light:light.scene},still,{low,rich:!low,software:false})
  let clock=3
  return (mount:number,part:Part,orbit:number[]|undefined,fields:[string,string][])=>{
-  const horse=horseOf(undefined,mount) as unknown as Record<string,unknown>,rider:Record<string,unknown>={};let who=mount%3
+  const horse=horseOf(undefined,mount) as unknown as Record<string,unknown>,rider:Record<string,unknown>={};let who=mount%3,mode=0
   for(const [k,v] of fields){
    const value=/^[0-9a-f]{6}$/.test(v)?'#'+v:v
-   if(k==='legs')horse.legs=v.split('/')
+   if(k==='mode')mode=+v
+   else if(k==='legs')horse.legs=v.split('/')
    else if(k==='rider')who=horse.rider=+v
    else if(k.startsWith('r.'))rider[k.slice(2)]=k==='r.number'?+v:value
    else horse[k]=value
   }
   const t0=performance.now()
-  set.wear({mount,horse:horse as never,who,rider:{...riderOf(undefined,who),...rider}})
+  set.wear({mount,horse:horse as never,who,rider:{...riderOf(undefined,who),...rider}},mode)
   const t1=performance.now()
   set.look(part,true)
   if(orbit){set.turn(orbit[0]*Math.PI/180,orbit[1]*Math.PI/180);if(orbit[2])set.zoom(orbit[2])}

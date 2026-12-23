@@ -83,7 +83,10 @@ export function hairMaterial(o:Options){
     vec2 k_=lockAt*vec2(.9,34.);k_=vec2(k_.x+k_.y,k_.x-k_.y);vec2 e_=abs(fract(k_)-.5),y_=fwidth(k_);
     float net=max(smoothstep(.5-.05-y_.x,.5,e_.x)*min(1.,.1/y_.x),smoothstep(.5-.05-y_.y,.5,e_.y)*min(1.,.1/y_.y));dye*=1.-.6*net;
    }`:''}
-   hairDye=dye;hairSky=clamp(lockOf.b,0.,1.);diffuseColor.rgb=dye;
+   hairDye=dye;
+   // The bake took every lock for solid. Light finds its way through, and
+   // pale hair hands it on from strand to strand.
+   hairSky=pow(clamp(lockOf.b,.004,1.),mix(1.,.62,clamp(1.4*sqrt(dot(dye,vec3(.25,.65,.10))),0.,1.)));diffuseColor.rgb=dye;
   `).replace('#include <color_fragment>','').replace('#include <normal_fragment_maps>',`
    // Both faces of a lock belong to one rounded surface.
    ${o.own?'normal=normalize(vNormal);vec3 hairT=normalize(flowAt+vec3(1e-6)),hairB=normalize(cross(hairT,normal)+vec3(1e-6));':`

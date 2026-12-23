@@ -75,11 +75,16 @@ function steel(brass:boolean){
  const m=new T.MeshStandardMaterial({color:brass?new T.Color().setRGB(.72,.50,.20):new T.Color().setRGB(.60,.59,.565),roughness:brass?.24:.2,metalness:1})
  return dress(m,'steel',{},'float wn(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}','','roughnessFactor+=.12*wn(floor(at*900.));','')
 }
-function quilt(map:T.Texture,trim:T.Color){
+const stitched:Record<string,number>={diamond:0,channel:1,plain:2}
+function quilt(map:T.Texture,trim:T.Color,pattern:string){
  const m=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.88,sheen:.35,sheenRoughness:.55,sheenColor:new T.Color(.5,.5,.52)})
- return dress(m,'quilt',{twill:{value:weave('twill')},art:{value:map},binding:{value:trim}},`
-  uniform sampler2D twill,art;uniform vec3 binding;vec3 tw;
-  float puff(vec2 p){vec2 q=vec2(p.x+p.y,p.x-p.y)/.052;vec2 f=abs(fract(q)-.5);return min(.5-f.x,.5-f.y);}
+ m.addEventListener('dispose',()=>map.dispose())
+ return dress(m,'quilt',{sewnAs:{value:stitched[pattern]??0},twill:{value:weave('twill')},art:{value:map},binding:{value:trim}},`
+  uniform sampler2D twill,art;uniform vec3 binding;uniform float sewnAs;vec3 tw;
+  float puff(vec2 p){
+   if(sewnAs>1.5)return 1.;
+   if(sewnAs>.5)return .5-abs(fract((p.x+.16*abs(p.y))/.041)-.5);
+   vec2 q=vec2(p.x+p.y,p.x-p.y)/.052;vec2 f=abs(fract(q)-.5);return min(.5-f.x,.5-f.y);}
  `,`
   tw=texture2D(twill,at*vec2(11.)).rgb;float edge=trim.r*.1;
   // The upper half of the sheet is the off side, the lower half the near side.
@@ -116,14 +121,25 @@ function guard(tone:T.Color){
   diffuseColor.rgb=mix(tone,soilTone*.55,.38*dust);
  `,'roughnessFactor+=.2*(tile_.b-.5)+.22*dust;','normal=bend(normal,-vViewPosition,at,(tile_.xy*2.-1.)*.6);')
 }
-function crochet(tone:T.Color,trimTone:T.Color){
+function crochet(tone:T.Color,trimTone:T.Color,jewelled:boolean){
  const m=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.85,sheen:.5,sheenRoughness:.6,sheenColor:tone.clone().lerp(new T.Color(1,1,1),.35),side:T.DoubleSide})
- return dress(m,'knit',{knitTile:{value:weave('knit')},tone0:{value:tone},tone1:{value:trimTone}},'uniform sampler2D knitTile;uniform vec3 tone0,tone1;vec3 kn;',`
+ return dress(m,'knit',{knitTile:{value:weave('knit')},tone0:{value:tone},tone1:{value:trimTone},jewels:{value:Number(jewelled)}},'uniform sampler2D knitTile;uniform vec3 tone0,tone1;uniform float jewels;vec3 kn;vec4 stone_;',`
   float out_=(trim.r-.5)*.04;if(out_<0.)discard;
   kn=texture2D(knitTile,at*13.).rgb;float cord=smoothstep(.0055,.0045,out_);
   float tw=fract((at.x-at.y)/.009);
   diffuseColor.rgb=mix(tone0*(.55+.9*kn.b),mix(tone1,tone1*.55,smoothstep(.35,.0,abs(tw-.5)-.15)),cord);
- `,'','normal=bend(normal,-vViewPosition,at,(kn.xy*2.-1.)*1.5);')
+  // Cut stones sit side by side just inside the cord.
+  stone_=vec4(0.);
+  if(jewels>.5){
+   vec2 ax=dFdx(at),ay=dFdy(at);float ox=dFdx(out_),oy=dFdy(out_),det=ax.x*ay.y-ax.y*ay.x;
+   vec2 rise=vec2(ox*ay.y-oy*ax.y,oy*ax.x-ox*ay.x)/(abs(det)<1e-12?1e-12:det);
+   vec2 g=at/.0056;g.x+=.5*mod(floor(g.y),2.);vec2 id=floor(g),off=(g-id-.5)*.0056;
+   float mid=out_-dot(rise,off),r=length(off),h=fract(sin(dot(id,vec2(127.1,311.7)))*43758.5453),a=atan(off.y,off.x);
+   float on_=step(abs(mid-.0095),.0034)*smoothstep(.0026,.0022,r),f_=floor(a*1.2732+h*8.);
+   stone_=vec4(cos(f_*.7854+h*6.)*step(.0010,r),sin(f_*.7854+h*6.)*step(.0010,r),h,on_);
+   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.50,.52,.56)*(.35+1.4*h),on_);
+  }
+ `,'roughnessFactor=mix(roughnessFactor,.07,stone_.w);','normal=bend(normal,-vViewPosition,at,mix((kn.xy*2.-1.)*1.5,stone_.xy*.75,stone_.w));')
 }
 // Polo bandages: brushed fleece wound in turns, each lying on the last.
 function wound(tone:T.Color){
@@ -168,11 +184,11 @@ export function saddlery(horse:T.SkinnedMesh,k:Kit){
  const make:Record<Part,()=>T.Material>={
   leather:()=>sewn(new T.Color().setRGB(...tone),new T.Color().setRGB(...seam)),
   metal:()=>steel(o.metal==='brass'),
-  cloth:()=>quilt(padArt(k,cloth),binding),
+  cloth:()=>quilt(padArt(k,cloth),binding,o.quilt),
   rope:()=>twisted(cord,binding),
   fleece:()=>fleece(dress?new T.Color().setRGB(.74,.73,.70):new T.Color().setRGB(.70,.665,.60)),
   boot:()=>guard(k.mode===2?guards.getHex()===0x151313?cloth.clone().lerp(black,.35):guards:guards.getHex()===0x151313?black.clone().multiplyScalar(1.35):guards),
-  knit:()=>crochet(cap,new T.Color(o.edge)),
+  knit:()=>crochet(cap,new T.Color(o.edge),o.bonnet==='silver'),
   braid:()=>plaitedBand(new T.Color(o.braid)),gem:stones,wrap:()=>wound(guards)
  }
  const worn=['','halter',...o.noseband==='flash'?['cavesson','flash']:[o.noseband],...dress||o.breast==='none'?[]:['breast'],...dress?[]:[o.boots],o.browband]

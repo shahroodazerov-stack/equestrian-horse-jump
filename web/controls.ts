@@ -8,7 +8,7 @@ export const defaultKeys=()=>Object.fromEntries(Object.entries(keys).map(([a,v])
 export const defaults:Settings={bindings:defaultKeys(),help:1,quality:0,contrast:false,text:1,reduced:false,hold:false,fx:.8,horseMix:1,groundMix:1,spaceMix:1,bellMix:1,cueMix:1,quiet:false,haptic:false,beeps:true,offsetMs:0,music:.32,mute:false,map:true,cues:true,dist:6.1,fov:47,sensitivity:1,deadzone:.15,invert:false,cap:false}
 export const keyname=(code:string)=>code.replace('Key','').replace('Digit','').replace('ShiftLeft','Shift').replace('Arrow','').replace('Escape','Esc')
 export class Input{
- held=new Map<string,number>();steps:number[]=[];queue=0;analog=0;pressure=0;triggers=0;pad='';prev:boolean[]=[];capture='';index=-1
+ held=new Map<string,number>();steps:number[]=[];queue=0;analog=0;pressure=0;triggers=0;pull=0;pad='';prev:boolean[]=[];capture='';index=-1
  constructor(public cfg:Settings,public action:(a:string)=>void,public steerCam:(x:number,y:number)=>void){}
  ups=()=>1 // Gait steps for one press of the key.
  clear(){this.steps.length=0;this.queue=0;this.held.clear();this.analog=this.pressure=this.triggers=0}
@@ -39,14 +39,15 @@ export class Input{
   this.pad=pad.id;this.index=pad.index
   const axis=(x:number)=>Math.sign(x)*clip((Math.abs(x)-this.cfg.deadzone)/(1-this.cfg.deadzone))
   const v=pad.buttons.map(b=>b.pressed)
+  this.pull=(pad.buttons[7]?.value||0)-(pad.buttons[6]?.value||0)
+  this.steerCam(axis(pad.axes[2]||0)*dt*2.3,axis(pad.axes[3]||0)*dt*3)
   if(ride){
-   this.analog=axis(pad.axes[0]||0);this.triggers=(pad.buttons[7]?.value||0)-(pad.buttons[6]?.value||0)
+   this.analog=axis(pad.axes[0]||0);this.triggers=this.pull
    this.pressure=pad.buttons[2]?.value||0
-   this.steerCam(axis(pad.axes[2]||0)*dt*2.3,axis(pad.axes[3]||0)*dt*3)
    for(let [i,k] of Object.entries({0:'jump',1:'lead',2:'collect',3:'cam',4:'short',5:'long',9:'pause',12:'up',13:'down',14:'latL',15:'latR'})){
     if(!!v[+i]!==!!this.prev[+i])this.press(k,!!v[+i],true)
    }
-  }else for(let j of [0,1,9,12,13,14,15])if(v[j]&&!this.prev[j])this.action(['enter','back'][j]||(j===9?'padstart':j===12||j===14?'upnav':'downnav'))
+  }else for(let j of [0,1,4,5,9,12,13,14,15])if(v[j]&&!this.prev[j])this.action(['enter','back'][j]||(j===4?'padprev':j===5?'padnext':j===9?'padstart':j===12||j===14?'upnav':'downnav'))
   this.prev=v
  }
 }

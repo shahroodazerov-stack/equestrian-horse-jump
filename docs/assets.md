@@ -19,6 +19,7 @@ The horse appears in the stills in `stable/`, `venues/` and `home-*.webp`, so th
 | --- | --- |
 | Riders, spectators, officials | [MakeHuman](http://www.makehumancommunity.org) base figure, skins, clothes and hair by its team, with community assets by toigo, Elvaerwyn, Joel Palmius, Namuhekam, cortu, jujube and AEthelraed Unraed |
 | Skies | [Poly Haven](https://polyhaven.com/hdris): pizzo_pernice (Andreas Mischok, Jarod Guest); kloofendal_48d_partly_cloudy, kloofendal_38d_partly_cloudy, kloofendal_43d_clear, rustig_koppie, table_mountain_1, qwantani, qwantani_dusk_2, qwantani_night, kloppenheim_03, kloppenheim_07, aristea_wreck (Greg Zaal, Jarod Guest); kloofendal_overcast (Greg Zaal); sunflowers, evening_road_01, autumn_field, scythian_tombs (Sergej Majboroda, Jarod Guest); drakensberg_solitary_mountain, farm_field, citrus_orchard (Dimitrios Savva, Jarod Guest). All in their `_puresky` versions |
+| Hay barn behind the pair in the stable | [Poly Haven](https://polyhaven.com/a/hayloft): hayloft (Adrian Kubasa) |
 | Trees, shrubs, flowers | [Poly Haven](https://polyhaven.com/models): fir_tree_01, fir_sapling, pine_tree_01, pine_sapling_small, jacaranda_tree, island_tree_01, island_tree_02, fern_02, calathea_orbifolia_01, dandelion_01, grass_medium_01 (Rob Tuytel, Rico Cilliers), tree_small_02, potted_plant_01, potted_plant_02, grass_medium_02 (Rico Cilliers), flower_gazania, searsia_burchellii, searsia_lucida (James Ray Cock, Jenelle van Heerden), didelta_spinosa (Jenelle van Heerden), rock_moss_set_01 (Kless Gyzen) |
 | Bark, timber, stone, dry grass, track | [Poly Haven](https://polyhaven.com/textures): palm_bark, withered_grass (Charlotte Baglioni), pine_bark (Dimitrios Savva), rocky_trail_02, rustic_stone_wall_02 (Amal Kumar), rough_wood, sandstone_cracks, plywood (Rob Tuytel) |
 | Cloth, leather, turf, sand, scratches | [ambientCG](https://ambientcg.com): Fabric019, 036, 061, 062, 063, Leather026, 030, Grass004, 005, Ground054, Scratches005, SurfaceImperfections008, 013 |
@@ -40,6 +41,7 @@ The builders live in [tools/assets](../tools/assets). Each file starts with the 
 | `places/` | `tools/assets/places/survey.py` |
 | `footing/` | `tools/assets/footing.py`, `tools/assets/blades.py`, `tools/assets/thrown.py` |
 | `country/`, `wear/`, `cloth/` | `tools/assets/country.py`, `tools/assets/wear.py`, `tools/assets/detail.py` |
-| `stable/`, `venues/`, `home-*.webp` | Photographed in the game with `tools/shoot/shoot.mjs` |
+| `stable/loft.webp` | `tools/assets/barn.py` encodes the panorama. `web/stable-set.ts` lays it back onto the walls it was taken from |
+| `stable/head-*.webp`, `venues/`, `home-*.webp` | Photographed in the game with `tools/shoot/shoot.mjs` |
 
 `node tools/assets/lite.mjs` adds a second, shorter list of triangles to the horse and rider models. Run it after the builders. `tools/assets/mend.py` repairs triangles without area and vertices without a normal. The horse and rider exporters call it.

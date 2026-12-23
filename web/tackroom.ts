@@ -3,6 +3,7 @@
 // yet is tried on first and paid for from the prize money.
 import {options,dyes,breechDyes,turnouts,listOf,horseOf,riderOf,owns,priceOf,tag,plainName,longest,highest,type Horse,type Rider,type Yard} from '../content/wardrobe'
 import {coat,coats} from '../content/coats'
+import {builds} from '../content/circuit'
 import {wardrobe,hang,change,lookOf} from './wardrobe'
 import {nations} from './flags'
 import {money} from './show'
@@ -36,7 +37,7 @@ const every=sections.flatMap(s=>s[1])
 const css=(c:readonly number[],k=1)=>'rgb('+c.map(v=>Math.round(255*Math.pow(Math.min(1,v*k),1/2.2))).join(' ')+')'
 const hex=(n:number)=>'#'+n.toString(16).padStart(6,'0')
 // A coat is shown as its body, its points and its mane, side by side.
-const swatch=(id:string)=>{const c=coat(id);return `<i style="background:linear-gradient(90deg,${c.pied?css(c.coat,1.5)+' 0 32%,#e8e2d4 32% 62%':css(c.coat,1.5)+' 0 62%'},${css(c.dark,1.5)} 62% 81%,${hex(c.hair.streak)} 81%)"></i>`}
+const swatch=(id:string)=>{const c=coat(id);return `<i style="background:linear-gradient(90deg,${c.pied?css(c.coat,1.2)+' 0 32%,#e8e2d4 32% 62%':css(c.coat,1.2)+' 0 62%'},${css(c.dark,1.2)} 62% 81%,${hex(c.hair.streak)} 81%)"></i>`}
 function toHsl(h:string):[number,number,number]{
  const [r,g,b]=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255),hi=Math.max(r,g,b),lo=Math.min(r,g,b),d=hi-lo,l=(hi+lo)/2
  const hue=!d?0:hi===r?((g-b)/d+6)%6:hi===g?(b-r)/d+2:(r-g)/d+4
@@ -46,7 +47,13 @@ function fromHsl(h:number,s:number,l:number){
  s/=100;l/=100;const a=s*Math.min(l,1-l),k=(n:number)=>{const q=(n+h/30)%12;return Math.round(255*(l-a*Math.max(-1,Math.min(q-3,9-q,1)))).toString(16).padStart(2,'0')}
  return '#'+k(0)+k(8)+k(4)
 }
-const near=(c:string)=>dyes.find(d=>d[0]===c)?.[1]??'Own mix'
+// A shade close to one on the card goes by its name.
+const parts=(c:string)=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16))
+function near(c:string){
+ const [r,g,b]=parts(c);let name='Own mix',best=34
+ for(const [d,label] of dyes){const [x,y,z]=parts(d),gap=Math.hypot(r-x,g-y,b-z);if(gap<best){best=gap;name=label}}
+ return name
+}
 
 export type Host={disk:()=>Disk,keep:()=>void,close:()=>void,picked:(mount:number)=>void}
 let host:Host,mount=0,limit=6,tab=0,open='',trial:{field:Field,value:string}|undefined,set:StableSet|undefined
@@ -118,7 +125,8 @@ function foot(){
 function render(){
  const focus=(document.activeElement as HTMLElement|null)?.dataset?.act,at=ui.querySelector('.fitting .body')?.scrollTop??0,{horse}=look()
  ui.innerHTML=`<div class="cover panel over fitting"><section class="sheet">${btn('back',icon('back')+'Back','crumb')}<header><h2>${horse.name}</h2><div class="kicker">${coat(horse.coat).label}</div></header>
- <div class="string" role="group" aria-label="Horse">${Array.from({length:limit},(_,i)=>`<button data-act="fit-horse-${i}" aria-pressed="${i===mount}">${horseOf(wardrobe(),i).name}</button>`).join('')}</div>
+ <div class="mounts" role="group" aria-label="Horse">${Array.from({length:limit},(_,i)=>`<button data-act="${limit===6?'mount':'horse'}${i}" aria-pressed="${i===mount}">${horseOf(wardrobe(),i).name}</button>`).join('')}</div>
+ <p id="build">${builds[mount]}</p>
  <div class="tabs" role="group" aria-label="Part">${[...sections.map(s=>s[0]),'Turnouts'].map((n,i)=>btn('fit-tab-'+i,n,'tab'+(i===tab?' active':''))).join('')}</div>
  <div class="body click">${body()}</div><div class="actions">${foot()}</div></section></div>`
  const box=ui.querySelector('.fitting .body')!;box.scrollTop=at
@@ -157,7 +165,8 @@ export function dressing(h:Host,at:number,count:number){
 // The set arrives once the photograph is there and the shaders are ready.
 export function furnish(next:StableSet|undefined){set=next;worn='';if(set){dress();set.look('pair',true)}}
 export function pressed(a:string){
- const [,verb,...rest]=a.split('-'),arg=rest.join('-')
+ const horse_=a.match(/^(?:mount|horse)(\d)$/),turn=a==='padnext'?1:a==='padprev'?3:0
+ const [,verb,...rest]=horse_?['','horse',horse_[1]]:turn?['','tab',String((tab+turn)%4)]:a.split('-'),arg=rest.join('-')
  if(verb==='done'){host.close();return}
  if(verb==='horse'){drop();mount=+arg;host.picked(mount)}
  else if(verb==='tab'){drop();tab=+arg;open='';set?.look('pair')}
@@ -181,5 +190,10 @@ export function pressed(a:string){
   const words=ui.querySelector<HTMLInputElement>('#fit-text');if(words){words.focus();words.select()}
  }
 }
-export function leave(){drop();clearTimeout(wearing);set=undefined}
-export const fittedMount=()=>mount
+// Gives back the horse that was standing there.
+export function leave(){
+ const shown=set?mount:undefined
+ if(trial){drop();dress()}
+ clearTimeout(wearing);set=undefined
+ return shown
+}
