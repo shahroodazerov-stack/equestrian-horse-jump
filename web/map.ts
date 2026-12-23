@@ -8,7 +8,7 @@ export function sheet(canvas:HTMLCanvasElement,c:Course,s?:Float32Array,full=fal
  const unit=full?canvas.width/486:1,w=canvas.width/unit,h=canvas.height/unit,dress=c.mode===1,xc=c.mode===2
  let size=[104,135],X=0,Y=0
  if(dress){size=[33,74];Y=30}
- else if(xc&&!full&&s){X=s[1];Y=s[2];size=[190,230]}
+ else if(xc&&!full&&s){X=s[1];Y=s[2];size=c.len<260?[84,102]:[190,230]}
  else{
   const xs=c.route.map(a=>a[0]),ys=c.route.map(a=>a[1]),l=Math.min(...xs),r=Math.max(...xs),b=Math.min(...ys),t=Math.max(...ys)
   if(xc){X=(l+r)*.5;Y=(b+t)*.5;size=[(r-l)*1.16,(t-b)*1.16]}

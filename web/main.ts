@@ -926,13 +926,13 @@ function salute(){
 }
 function fieldReport(ride:Ride){
  const rows=splitSheet(ride)
- if(!rows.length)return ''
+ if(rows.length<2)return ''
  const lines=rows.map(v=>{
   const path=v.wide.map(i=>'Wide '+i).concat(v.stops.map(i=>'Refusal '+i)).join(' · ')
   return '<tr><td>'+btn('moment'+Math.max(0,v.tick-210),v.first===v.last?'Fence '+v.first:v.name,'link')+'</td><td>'+time(v.duration)+'</td><td>'+Math.round(v.pace)+'</td><td>'+(v.load===undefined?'—':Math.round(v.load*100)+'%')+'</td><td>'+v.penalty+'</td><td>'+(path||'Direct')+'</td></tr>'
  })
- const header='<span class="tag">Sector performance</span><p>Speed counts the measured distance, so a circle lowers it. Load is the effort in the horse’s legs at the end of the sector.</p>'
- return header+table(['Sector','Split','m/min','Load','Faults','Line'],lines,'Cross-country sector splits')+'<span class="tag">Question by question</span>'
+ const header='<span class="tag">Sectors</span><p>Speed counts the measured distance, so a circle lowers it. Load is the effort in the horse’s legs at the end of the sector.</p>'
+ return header+table(['Sector','Split','m/min','Load','Faults','Line'],lines,'Cross-country sector splits')
 }
 function results(){
  page('results')
