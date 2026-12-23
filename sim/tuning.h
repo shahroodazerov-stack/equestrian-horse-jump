@@ -44,6 +44,8 @@ X(wobble,       .012f, "",      "a restless hand on the reins costs more balance
 X(poiseHill,    1.1f,  "",      "going downhill tips him on his forehand more") \
 X(trip,         1.0f,  "",      "he stumbles more often and worse") \
 X(slipFrom,     .80f,  "share", "turns can be tighter before a foot slides") \
+X(studs,        .70f,  "share", "studs give back more of the hold that wet ground takes") \
+X(sink,         .60f,  "share", "deep ground is felt more") \
 /* Take-off: what he can */ \
 X(thrustLow,    16.2f, "m/s2",  "horses without power jump higher") \
 X(thrustHigh,   19.2f, "m/s2",  "horses full of power jump higher") \

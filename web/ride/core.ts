@@ -3,11 +3,17 @@
 import {hash,type Controls,type RideEvent} from '../sim'
 import {fordsOf,type Course} from '../../content/courses'
 import {inWater} from '../../content/country'
+import {bed} from '../../content/going'
 import {calls,causes,stateSize,type Jump} from '../../content/ride-events'
 import {neutral,type Traits,type Training} from '../../content/horse'
 
 export const coreVersion=22
-export type Ground={grip:number,deep:number} // 0 to 1: hold of the ground, and how deep it is
+// 0 to 1: hold of the ground, and how deep it is, the same all the way round.
+// With `wet` (0 dry, 1 can take no more) or `passes` (horses that went round
+// before) every hoof meets the ground of its own place, see content/going.ts, and
+// grip and deep do not count.
+export type Ground={grip:number,deep:number,wet?:number,passes?:number}
+export const surfaces=['turf','track','sand','fibre','strand','gravel','water','mud'] as const
 // What the simulation reads of a horse. A Mount fits, and a script may leave out
 // what work has taught him.
 export type Ridden=Traits&{trust:number}&Partial<Training>
@@ -21,7 +27,8 @@ export const Dev={
  Need:147,  // and what he thought he needed
  Will:148,Doubt:149,
  Under:150, // what the aid was worth
- Push:151   // seconds on the hind feet
+ Push:151,  // seconds on the hind feet
+ Surface:152,Depth:153 // of the last hoof, an index of surfaces. -1 where one ground goes for the whole round
 } as const
 
 // The water behind a fence in the country: its number, and where it begins and
@@ -70,6 +77,14 @@ export class Core{
   const {course:c,setup:o}=this,t=o.traits??neutral,g=o.ground??{grip:1,deep:0}
   const settings=new Float32Array(this.mem,this.a.sim_config(),32)
   settings.fill(0)
+  const placed=!!(g.wet||g.passes)
+  if(placed){
+   const b=bed(c),kind=(k:string)=>surfaces.indexOf(k as 'turf'),head=[kind(b.base),kind(b.path),b.bare,+b.hilly,b.strand,b.route.length,b.gates.length,b.water.length,b.pools.length]
+   const all=[...head,...b.route,...b.gates,...b.water,...b.pools],room=this.a.sim_bed_room()
+   if(all.length>room)throw Error('Course too long for its ground')
+   new Float64Array(this.mem,this.a.sim_bed(),room).set(all)
+   settings.set([g.wet??0,g.passes??0],27)
+  }
   settings.set([...c.spawn,c.yaw,o.start??3,c.mode,c.limit,0,o.fatigue??0,hash(c),coreVersion,...felt(t),g.grip,g.deep,o.seed??0,...pools(c)])
   new Float32Array(this.mem,this.a.sim_course(),c.g.length*12).set(c.g.flatMap(g=>[...g.p,...g.d,g.w,g.h,g.l,g.k,g.num,g.part,g.alt,g.style]))
   if(!this.a.sim_load_course(c.g.length,coreVersion))throw Error('Invalid course data')
@@ -89,6 +104,11 @@ export class Core{
  private report(slot:number):Jump{
   const r=this.reports.subarray(slot*wordsPerReport)
   return {index:r[0],call:calls[r[1]],off:r[2],cause:causes[r[3]],forward:r[4],up:r[5],takeOff:r[6],landing:r[7],peak:r[8],top:r[9],fore:r[10],hind:r[11],impulsion:r[12],balance:r[13],landed:r[14],aid:r[15]<-8?null:r[15],strides:r[16],saved:!!r[17]}
+ }
+ // Surface, grip and depth at one place, for the test. Only after a load with wet or passes.
+ groundAt(u:number,v:number,wet:number,passes:number){
+  const f=new Float64Array(this.mem,this.a.sim_going(u,v,wet,passes),3)
+  return {surface:surfaces[f[0]],grip:f[1],depth:f[2]}
  }
  snapshot(){const n=this.a.sim_snapshot();return new Uint8Array(this.mem,this.a.sim_buffer(),n).slice()}
  restore(b:Uint8Array){

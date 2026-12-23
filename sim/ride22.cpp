@@ -12,6 +12,7 @@
 #include <cstdint>
 #include <cstring>
 #include "tuning.h"
+#include "going.h"
 #ifdef __EMSCRIPTEN__
 #define ABI extern "C" __attribute__((used,visibility("default")))
 #else
@@ -52,7 +53,8 @@ struct State{
  float imp,heat,trust,seat,lean,irons,lookAt,lookHow; //128
  float left,miss,rise,grip,tank,hand,down,downSide; //136
  float spot,off,can,need,will,doubt,under,push; //144, for the scripts, names in core.ts
- float spare[40]; //152
+ float surface,depth;  //152, what the last hoof stood on, order of going::Surface, and how deep. -1 where nobody asked
+ float spare[38]; //154
 };
 // One effort. All of it is fixed when the hind feet come under.
 struct Arc{
@@ -85,6 +87,8 @@ struct World{
  int active,hit,crossed,planes,signal,backing,combo,slot,jumped,sinceLanding,strides;
  int refTarget,chosen,waiting,looked,ducked,landLead,slipFoot,emptied,prompted;
  float first;                  // the first stride after the last fence, as a share of a whole one
+ float wet,passes,toGrip,toDeep;
+ int placed;                   // the ground differs from place to place
  float loose,wary;             // seconds that he has been hanging on, and how carefully the horse lands
  float even;                   // strides a second without that slow start
  float narrow,strike;          // hind feet nearer together, 0 to 1, and what is left of the slow start of a canter
@@ -98,7 +102,8 @@ struct Pool{int gate;float from,to;}; // water behind a fence in the country, me
 static Pool pools[2];
 static Event events[24];static int count;static Input input;
 static Tuning tune;
-// start u v yaw gait, mode, time allowed, -, strength spent, hash, version, eight traits, grip, deep, seed
+// start u v yaw gait, mode, time allowed, -, strength spent, hash, version, eight traits, grip, deep, seed,
+// two waters of three numbers, how wet the ground is, and how many horses went round before
 static float settings[32];
 
 void emit(int type,int id=-1,float value=0,int foot=-1,int plane=-1,float u=0,float v=0,int cause=0,float side=0,int report=-1){
@@ -589,8 +594,18 @@ float beat(int gait,int leg,bool right){
  static const float phases[][4]={{0,0,0,0},{0,.25,.5,.75},{0,.5,.5,0},{0,.235,.235,.48},{0,.38,.19,.575}};
  return phases[gait][leg];
 }
+// What a hoof meets. Studs give back most of what wet grass takes, and a horse
+// feels only a part of the depth. Where nobody told us of rain or of horses
+// before him this costs nothing and the whole round has one ground.
+void tread(float u,float v,float share){
+ if(!w.placed)return;
+ const going::Feel f=going::at(u,v,w.wet,w.passes);
+ w.toGrip=mix(w.toGrip,1-(1-(float)f.grip)*(1-tune.studs),share);w.toDeep=mix(w.toDeep,(float)f.depth*tune.sink,share);
+ s.surface=f.surface;s.depth=f.depth;
+}
 void emitStep(int i,float x,float z,float dx,float dz){
  w.anchor[i][0]=s.u+dx*x+dz*z;w.anchor[i][1]=s.v+dz*x-dx*z;
+ tread(w.anchor[i][0],w.anchor[i][1],.5f);
  emit(Footfall,-1,s.speed,i,-1,w.anchor[i][0],w.anchor[i][1]);
 }
 // The pose of a foot in free flight, in the frame of the body.
@@ -846,6 +861,11 @@ ABI const char* sim_knob_text(){
 #undef X
  return text;
 }
+// The numbers of going.h for this course, filled before the course is loaded.
+ABI double* sim_bed(){return going::data;}
+ABI int sim_bed_room(){return going::room;}
+// For the test: surface, grip and depth at one place.
+ABI double* sim_going(double u,double v,double wet,double passes){static going::Feel f;f=going::at(u,v,wet,passes);return &f.surface;}
 ABI int sim_snapshot(){copybuf=world;return sizeof(World);}
 ABI World* sim_buffer(){return &copybuf;}
 ABI int sim_restore(int bytes){
@@ -866,6 +886,8 @@ ABI int sim_load_course(int len,int version){
  if(settings[9]<22||settings[9]!=int(settings[9]))return 0;
  if(settings[3]<0||settings[3]>4||!(settings[4]==0||settings[4]==2||settings[4]==3))return 0;
  for(int i=10;i<20;i++)if(settings[i]<0||settings[i]>1)return 0;
+ const bool placed=settings[27]>0||settings[28]>0;
+ if(placed&&!going::prepare())return 0;
  n=len;memcpy(gates,loadbuf,len*sizeof(Gate));world={};input={};count=0;
  memcpy(&w.t,settings+10,sizeof(Traits));
  w.hash=settings[8];w.grip=settings[18];w.deep=settings[19];w.seed=settings[20];
@@ -874,7 +896,9 @@ ABI int sim_load_course(int len,int version){
  s.speed=std::array<float,5>{0,1.5f,3.3f,tune.canter,tune.gallop}[int(s.gait)];
  s.air=s.focus=-1;s.lead=1;s.next=1;s.start=-1;s.dist=999;s.ground=terrain(s.u,s.v);s.rate=s.gait?cadence(int(s.gait),s.speed):tune.cadence;
  s.balance=tune.poise;s.imp=mix(tune.ownLow,tune.ownHigh,w.t.temper);s.trust=w.t.trust;s.tank=1-clamp(settings[7]);s.fatigue=1-s.tank;
- s.seat=s.will=1;s.lookAt=s.left=-1;s.grip=w.grip;
+ s.seat=s.will=1;s.lookAt=s.left=s.surface=-1;w.wet=settings[27];w.passes=settings[28];w.placed=placed;
+ if(placed){tread(s.u,s.v,1);w.grip=w.toGrip;w.deep=w.toDeep;}
+ s.grip=w.grip;
  w.size=w.quick=1;w.active=w.looked=-1;w.asked=-1;w.landLead=1;w.spareCare=1;
  for(int i=0;i<n;i++){
   const Gate&g=gates[i];const float h=terrain(g.u,g.v);
@@ -1144,6 +1168,7 @@ ABI int sim_step(){
  w.finding=max(0.f,w.finding-1.3f*dt); // he finds his feet before he picks up speed again
  w.recover=w.recover>0?max(0.f,w.recover-3.2f*dt):0;w.wait=max(0.f,w.wait-dt);
  const float u=s.u,v=s.v,below=s.ground;
+ if(w.placed){s.grip=w.grip=follow(w.grip,w.toGrip,1.5f);w.deep=follow(w.deep,w.toDeep,1.5f);}
  if(s.air>=0){
   w.time+=dt;
   if(w.landLead==s.lead&&w.time>.32f*w.a.total&&w.time<=.32f*w.a.total+dt&&fabsf(input.steer)>.28f&&s.down<=0)w.landLead=sign(input.steer);
