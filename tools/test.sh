@@ -59,6 +59,7 @@ npx --no-install tsx tests/collecting-ring.ts
 npx --no-install tsx tests/cabinet.ts
 npx --no-install tsx tests/reservations.ts
 npx --no-install tsx tests/bookings.ts
+npx --no-install tsx tests/crowd-parties.ts
 npx --no-install tsx tests/home-colours.ts
 npx --no-install tsx tests/press.ts
 npx --no-install tsx tests/media-box.ts

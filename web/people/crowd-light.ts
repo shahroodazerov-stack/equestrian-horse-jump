@@ -1,0 +1,80 @@
+// Light among people who sit close together. A stand is a dark place: the sky
+// is hidden by the roof, by the wall of backs in front and by both neighbours,
+// so laps and legs sink away and only heads and shoulders are bright.
+import * as T from 'three'
+import type {Guest} from './crowd-parties'
+
+const {floor,min,max,sin,cos,PI,ceil,sqrt}=Math
+const cell=1.6,wide=170,high=20
+// Count the sky above each person against roofs, decks and walls. Everything
+// solid is entered once in a coarse grid. Rays start well clear of the seats.
+export function openness(sc:T.Object3D,people:Guest[]){
+ const grid=new Uint8Array(wide*wide*high),a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3(),e=new T.Vector3(),f=new T.Vector3(),half=wide/2
+ let solid=0
+ sc.updateMatrixWorld(true)
+ sc.traverse(o=>{
+  if(!(o instanceof T.Mesh)||o instanceof T.InstancedMesh||o instanceof T.SkinnedMesh||o.userData.horizon||o.userData.noShadow)return
+  const g=o.geometry as T.BufferGeometry,p=g.attributes.position,m=o.material as T.Material
+  if(!p||(g as T.InstancedBufferGeometry).isInstancedBufferGeometry||Array.isArray(m)||m.transparent||m instanceof T.ShaderMaterial||p.count>900000)return
+  if(!g.boundingBox)g.computeBoundingBox()
+  const box=g.boundingBox!.clone().applyMatrix4(o.matrixWorld);if(box.max.y<4||box.max.x-box.min.x>400||box.min.x>half*cell||box.max.x<-half*cell)return
+  const idx=g.index,n=idx?idx.count:p.count
+  for(let i=0;i<n;i+=3){
+   const at=(v:T.Vector3,k:number)=>v.fromBufferAttribute(p,idx?idx.getX(k):k).applyMatrix4(o.matrixWorld)
+   at(a,i);at(b,i+1);at(c,i+2);if(max(a.y,b.y,c.y)<4)continue
+   e.subVectors(b,a);f.subVectors(c,a);const area=e.clone().cross(f).length()/2;if(area<.35)continue
+   const q=min(24,ceil(sqrt(max(e.lengthSq(),f.lengthSq()))/(cell*.8)))
+   for(let u=0;u<=q;u++)for(let v=0;v<=q-u;v++){
+    const s=(u+.33)/(q+1),t=(v+.33)/(q+1);if(s+t>1)continue
+    const x=floor((a.x+e.x*s+f.x*t)/cell+half),y=floor((a.y+e.y*s+f.y*t)/cell),z=floor((a.z+e.z*s+f.z*t)/cell+half)
+    if(x>=0&&z>=0&&y>=0&&x<wide&&z<wide&&y<high){const k=x+wide*(z+wide*y);if(!grid[k])solid++;grid[k]=1}
+   }
+  }
+ })
+ // Twelve directions at three heights, weighted like light on a shoulder.
+ const rays:number[][]=[];for(const [el,w] of [[.62,.9],[1.0,1.1],[1.42,.55]])for(let i=0;i<12;i++){const q=(i+.5*(el>.9?1:0))*PI/6;rays.push([cos(q)*cos(el),sin(el),sin(q)*cos(el),w])}
+ const total=rays.reduce((s,r)=>s+r[3],0),known=new Map<number,number>()
+ for(const p of people){
+  // Neighbours share an answer, blended later by their own small differences.
+  const key=floor(p.x/1.1)+400+1000*(floor(p.z/1.1)+400)+1e6*floor(p.y/.7);let open=known.get(key)
+  if(open===undefined){
+   let seen=0
+   for(const [x,y,z,w] of rays){
+    let hit=false
+    for(let t=3.4;t<34;t+=cell*.8){
+     const i=floor((p.x+x*t)/cell+half),j=floor((p.y+1.2+y*t)/cell),k=floor((p.z+z*t)/cell+half)
+     if(i<0||k<0||i>=wide||k>=wide||j>=high)break
+     if(grid[i+wide*(k+wide*j)]){hit=true;break}
+    }
+    if(!hit)seen+=w
+   }
+   open=seen/total;known.set(key,open)
+  }
+  p.sky=open
+ }
+ return {solid,probes:known.size}
+}
+// What each fragment of a card receives. `at` is the height on the body, from
+// the tread to the crown, `room` how much sky is left and `crush` how many
+// people stand around. The colour of the seats comes back from below.
+export const crowdLight=`
+ uniform vec3 seatGlow;uniform float beamed;
+ varying vec4 around; // sky above, neighbours, height on the body, distance
+ void crowdShade(inout vec3 direct,inout vec3 ambient,inout vec3 shine){
+  float low_=1.-smoothstep(.16,1.02,around.z),deep=around.y*low_;
+  float open_=mix(.86,1.,around.x)*(1.-.68*deep)*(1.-.16*around.y*smoothstep(1.16,.92,around.z)*smoothstep(.6,.92,around.z));
+  ambient*=open_*1.16;ambient+=ambient*seatGlow*deep*.55;
+  // Lamps and a sun without a shadow map still stand above the heads.
+  direct*=mix(1.,1.-.72*deep,beamed);shine*=open_*.7;
+ }`
+// The sun sees the same pictures, so everybody throws a shadow on whoever sits
+// behind. The picture stands a little further from the sun than its owner.
+export function shadowOf(vertex:string,colour:T.Texture,key:string){
+ const m=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide})
+ m.onBeforeCompile=s=>{
+  s.uniforms.people={value:colour};s.vertexShader=vertex+s.vertexShader.replace('#include <begin_vertex>','vec3 transformed=thrown();')
+  s.fragmentShader='uniform sampler2D people;varying vec2 cut;\n'+s.fragmentShader.replace('#include <map_fragment>','if(texture2D(people,vec2(cut.x,1.-cut.y)).a<.5)discard;')
+ }
+ m.customProgramCacheKey=()=>'crowd-shadow-'+key
+ return m
+}

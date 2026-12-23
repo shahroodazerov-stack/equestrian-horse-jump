@@ -154,6 +154,8 @@ export function handFlags(sc:T.Scene,bays:Bay[],course?:Course){
   return {box,start:start/4*6,end:(start/4+2+rows*width)*6}
  })
  for(const {start,box,width,rows} of banners)g.userData.flagRuns.push({box,start:start/4*6,end:(start/4+width*rows)*6})
+ // Cloth held up under a roof lies in its shade like the people around it.
+ flags.receiveShadow=true
  flags.userData.banners=banners.length
  flags.name='Hand flags';flags.userData.count=fans.length;sc.add(flags)
  const update=(seconds:number,lift:number,age=Infinity,point?:number[],xHorse=Infinity,zHorse=Infinity)=>{
