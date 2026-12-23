@@ -1013,7 +1013,7 @@ function fieldReport(ride:Ride){
   const path=v.wide.map(i=>'Wide '+i).concat(v.stops.map(i=>'Refusal '+i)).join(' · ')
   return '<tr><td>'+btn('moment'+Math.max(0,v.tick-210),v.first===v.last?'Fence '+v.first:ride.c.land?'Fences '+v.first+' to '+v.last:v.name,'link')+'</td><td>'+time(v.duration)+'</td><td>'+Math.round(v.pace)+'</td><td>'+(v.load===undefined?'—':Math.round(v.load*100)+'%')+'</td><td>'+v.penalty+'</td><td>'+(path||'Direct')+'</td></tr>'
  })
- const header='<span class="tag">Sectors</span><p>Speed counts the measured distance, so a circle lowers it. Load is the effort in the horse’s legs at the end of the sector.</p>'
+ const header='<span class="tag">Sectors</span><p class="splits">A circle lowers the speed of its sector. Load is how tired the horse is at the end of it.</p>'
  return header+table(['Sector','Split','m/min','Load','Faults','Line'],lines,'Cross-country sector splits')
 }
 function results(){

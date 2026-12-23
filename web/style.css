@@ -150,6 +150,7 @@ details p{margin-bottom:.6em}
 .minimap{width:min(100%,52vh);display:block}
 .grid>:last-child .minimap{margin-left:auto}
 .under{margin-top:1.2em}
+.splits{max-width:none;margin-bottom:.9em}
 .event .card{align-self:start}
 /* With its tabs above and its key below, the plan has to leave room. */
 @media(min-width:1000px) and (min-height:600px){.event .card:has(.maptabs){justify-self:end;width:min(100%,45vh)}.event .card:has(.maptabs) .minimap{width:100%}}
