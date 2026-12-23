@@ -19,6 +19,9 @@ export const hills=(x:number,y:number)=>noise(x,y)*.52+noise(x*2.13+7.7,y*2.13)*
 // Metres downstream of the rock wall that the river falls over. The wall bends
 // forward on both sides like the seats of a theatre.
 export const ledge=(t:number,c0:number,wide:number)=>{const e=Math.abs(t-c0);return 16*smooth(wide+1,wide+42,e)-6*(noise(t*.07,3.3)-.5)*smooth(wide*.7,wide+12,e)}
+// How high the rock stands at a distance from the river: low where the water
+// comes over, broken towers beside it, down to the meadow at both ends.
+export const crest=(e:number,side:number,wide:number,tall:number)=>(1+tall*smooth(wide+2,wide+30,e)*(.25+1.5*hills(e*.026+side*7.7,5.5)))*smooth(118,62,e)
 const cliff=(d:number)=>smooth(-1.6,-7,d)
 export type Relief={c:Course,b:Biome,x0:number,z0:number,nx:number,nz:number,h:Float32Array,level:Float32Array,route:Float32Array,inside:Uint8Array,
  height:(x:number,v:number)=>number,near:(x:number,v:number)=>number,chart:Uint8Array,cx:number,cz:number,box:T.Vector4,ground:T.DataTexture,map?:T.DataTexture}
@@ -75,7 +78,7 @@ export function relief(c:Course):Relief|undefined{
    if(d>corridor-3){
     let g=raw*.55+1.2+knoll*(hills(x*.011+3,v*.011)-.5)*2*smooth(14,60,d)
     // A step in the valley for the water to fall over.
-    if(b.falls)g+=up*(1+.16*(hills(x*.03,v*.03)-.5))*b.falls.rise*smooth(210,90,e)
+    if(b.falls)g+=up*(1+.16*(hills(x*.03,v*.03)-.5))*b.falls.rise*crest(e,Math.sign(t-c0),wide,b.falls.tall)
     if(!inside[n]){
      const out=Math.min(d,Math.max(0,e-46)*1.6),k=smooth(n0,n1,out),lump=hills(x*.0043+l.seed,v*.0043)
      g+=rise*k*(.30+1.05*lump)+rise*.35*smooth(n1*.6,n1*1.5,out)

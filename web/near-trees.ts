@@ -76,7 +76,8 @@ function leaves(m:Model,u:Record<string,T.IUniform>,through:string){
   s.vertexShader=stage+'attribute vec4 tone;uniform float size;varying vec2 at_;varying vec3 sx,sy,sz;\n'+s.vertexShader.replace('#include <beginnormal_vertex>',`vec3 k_;vec3 spot_=stood(k_);common_();dye*=tone.rgb*1.5;
    vec2 corner=vec2(float(gl_VertexID&1),float((gl_VertexID>>1)&1))*2.-1.;vec3 out_=normalize(turned(normal)),v_=normalize(cameraPosition-spot_),D=normalize(out_*.5+v_),X=normalize(cross(vec3(0.,1.,0.),D)),Y=cross(D,X);
    float own_=fract(position.x*913.7+position.z*571.3)*6.28,a_=turnOf(own_);X=X*cos(a_)+Y*sin(a_);Y=cross(D,X);
-   float wide=size*glow1.z*1.5*k_.y;spot_+=(X*corner.x+Y*corner.y)*wide*.5+vec3(.02,.012,.02)*sin(breeze*vec3(1.7,2.3,1.9)+own_)*k_.y;
+   float wide=size*glow1.z*1.5*k_.y*smoothstep(1.,3.2,distance(cameraPosition,spot_)); // Twigs give way in front of the lens.
+   spot_+=(X*corner.x+Y*corner.y)*wide*.5+vec3(.02,.012,.02)*sin(breeze*vec3(1.7,2.3,1.9)+own_)*k_.y;
    float t_=floor(kind+.5);at_=vec2((mod(t_,4.)+corner.x*.5+.5)*.25,(floor(t_*.25)+.5-corner.y*.5)*.5);nrm=(viewMatrix*vec4(out_,0.)).xyz;sx=(viewMatrix*vec4(X,0.)).xyz;sy=(viewMatrix*vec4(Y,0.)).xyz;sz=(viewMatrix*vec4(D,0.)).xyz;vec3 objectNormal=normal;`)
    .replace('#include <begin_vertex>','vec3 transformed=spot_;').replace('void main()','float turnOf(float o){return (fract(o*3.7)-.5)*1.1+.07*sin(breeze*(1.3+.5*fract(o*7.))+o*5.);}\nvoid main()')
   s.fragmentShader='uniform sampler2D spray,relief;varying vec2 at_;varying vec3 sx,sy,sz;\n'+s.fragmentShader.replace('#include <lights_lambert_pars_fragment>','#include <lights_lambert_pars_fragment>\n'+light(true,through))

@@ -13,7 +13,8 @@ import {forest,loadTrees,plantRegion} from './forest'
 import {undergrowth,loadWilds} from './flora'
 import {wildMeadow} from './lawn'
 import type {Plant,Species} from './groves'
-import {rigFor,loadPlate} from './photo-sky'
+import {rigFor,loadPlate,plate as skyPlate} from './photo-sky'
+import {peaks} from './wild-peaks'
 import {loadHorizon} from './land'
 import {loadWalls} from './estate'
 import {loadHouses} from './wild-houses'
@@ -226,7 +227,7 @@ export function wildLand(sc:T.Scene,c:Course,low:boolean){
  // People first, then the woods around them.
  const homes=settle(root,r,sun,low),meadows=pastures(r,homes.keep),plan=woods(r,homes.keep,homes.trees,low),{map,wood}=survey(r,[...plan.map(p=>({x:p.x,z:p.z,w:p.w,h:p.h})),...homes.solid],sun)
  const tiles=groundTiles(root,r,groundMaterial(r,sun,focus,clock,low),low);tiles(c.spawn[0],-c.spawn[1])
- dressFences(root,r,low);boulders(root,r,homes.keep,low);rockWall(root,r,low);root.userData.homes=homes.homes;root.userData.herds=meadows
+ dressFences(root,r,low);boulders(root,r,homes.keep,low);rockWall(root,r,low);if(b.falls?.peaks){const photo=skyPlate(c,sun);if(photo)peaks(root,r,photo,rig,sun,low)};root.userData.homes=homes.homes;root.userData.herds=meadows
  const wave=forest(root as unknown as T.Scene,plan,'wild-'+c.land,false,{name:'Trees'}),plants=ground(sc,r,wood,homes.fields,low)
  const cells=new T.Vector2(r.nx,r.nz),blades=b.blade.cover>0?(sunny:T.Vector3)=>wildMeadow(sc,map,r.ground,r.box,cells,b.blade,[],low,sunny):undefined
  let tick=0

@@ -50,7 +50,7 @@ export function rockWall(root:T.Object3D,r:Relief,low:boolean){
    vec3 p=at3+.35*vec3(noise(at3.yz*.4),noise(at3.xz*.4),noise(at3.xy*.4));float a=1./8.5,b=1./2.9;
    vec4 big=tri(sheet,p*a,w,10.,dx*a,dy*a),fine=tri(sheet,p.zyx*b+.37,w.zyx,10.,dx.zyx*b,dy.zyx*b);vec3 n1=tri(slopes,p*a,w,10.,dx*a,dy*a).xyz,n2=tri(slopes,p.zyx*b+.37,w.zyx,10.,dx.zyx*b,dy.zyx*b).xyz;
    float l=dot(big.rgb,vec3(.3,.6,.1))/.42,l2=dot(fine.rgb,vec3(.3,.6,.1))/.42,run=noise(vec2(dot(at3.xz,vec2(.71,.70))*.8,at3.y*.05))*.6+noise(vec2(dot(at3.xz,vec2(.71,.70))*2.7,at3.y*.11+4.))*.4;
-   vec3 stone=mix(${jungle?'vec3(.060,.056,.050),vec3(.165,.150,.125)':'vec3(.165,.160,.150),vec3(.40,.385,.355)'},clamp(.15+.62*l*mix(1.,l2,.55),0.,1.3));
+   vec3 stone=mix(${jungle?'vec3(.060,.056,.050),vec3(.165,.150,.125)':'vec3(.105,.100,.093),vec3(.30,.283,.255)'},clamp(.15+.62*l*mix(1.,l2,.55),0.,1.3));
    stone=mix(stone,stone*vec3(1.22,.92,.62),.6*smoothstep(.42,.72,noise(at3.xz*.23+at3.y*.31)));stone*=mix(1.,.42,smoothstep(.50,.74,run)*.85);
    float up=N.y+.42*(noise(at3.xz*1.7+at3.y)-.5)+.25*(noise(at3.xz*6.1)-.5),moss=smoothstep(${jungle?'.02,.42':'.40,.70'},up+${jungle?'.30*noise(at3.xz*.4+at3.y*.3)':'0.'});
    vec3 green=texture(sheet,vec3(at3.xz*.55+at3.y*.2,${jungle?'9.':'0.'})).rgb*${jungle?'vec3(.26,.46,.16)':'vec3(.62,.60,.50)'}*(.7+.6*noise(at3.xz*2.3));
