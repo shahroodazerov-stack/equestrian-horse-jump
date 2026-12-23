@@ -4,10 +4,10 @@ This is the working list for a release on Steam. The shell in `desktop/` is
 written and its parts that do not need Electron are tested
 (`tests/desktop.ts`). The Linux package has been built with Electron 45.8.2 and
 started under a virtual screen with a software renderer: the pages open, a new
-career is saved to disk, it is still there after a restart, and Quit ends the
-program. **No round has been ridden in it, and it has not been tried on real
-hardware or on Windows.** Everything under "To do" is open until someone has
-done it there.
+career is saved to disk, it is still there after a restart, the first lesson
+runs to its result page, and Quit ends the program. **It has not been tried on
+real hardware or on Windows.** Everything under "To do" is open until someone
+has done it there.
 
 ## What the shell does
 
