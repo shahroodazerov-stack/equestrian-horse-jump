@@ -91,15 +91,26 @@ async function one(v,job,tell){
   if(job.ask)tell({log:JSON.stringify(await frame.evaluate(job.ask))})
  }catch(e){
   wrong++;tell({log:'FAILED '+v+': '+String(e?.message??e).split('\n').filter(l=>!/^\s+at (eval|UtilityScript|new Promise|<anonymous>)/.test(l)).slice(0,12).join('\n')})
-  // The next picture starts from a clean page.
-  frame=undefined
+  // The next picture starts from a clean page, unless only the words were wrong.
+  if(!/No part of the frame|does not see that part|no jump ahead|no such flock|not a view/.test(String(e)))frame=undefined
   if(/no picture after|closed|crashed/i.test(String(e))){await browser?.close().catch(()=>{});browser=kept=undefined}
- }finally{say=()=>{};done();await free()}
+ }finally{
+  // Start afresh before the machine runs out of memory.
+  if(weight()>7e9){await browser?.close().catch(()=>{});browser=kept=frame=undefined}
+  say=()=>{};done();await free()
+ }
  return wrong
+}
+// The memory of the browser with all its helpers, in bytes.
+function weight(){
+ const list=readdirSync('/proc').filter(n=>/^\d+$/.test(n)).map(n=>{try{const [name,...f]=readFileSync(`/proc/${n}/stat`,'utf8').replace(/^\d+ \(/,'').split(/\) (?=\S )/);return {pid:+n,parent:+f[0].split(' ')[1],size:+f[0].split(' ')[21]*4096}}catch{}}).filter(Boolean)
+ const mine=new Set([process.pid]);let n=0
+ for(let more=true;more;){more=false;for(const q of list)if(!mine.has(q.pid)&&mine.has(q.parent)){mine.add(q.pid);n+=q.size;more=true}}
+ return n
 }
 async function end(){try{unlinkSync(socket)}catch{};await browser?.close().catch(()=>{});await vite?.close().catch(()=>{});process.exit(0)}
 
-if(import.meta.url===pathToFileURL(process.argv[1]).href){
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  // Only one for each checkout.
  const live=await new Promise(r=>{const c=connect(socket,()=>{c.destroy();r(true)});c.on('error',()=>r(false))})
  if(live){console.log('It is running already.');process.exit(0)}

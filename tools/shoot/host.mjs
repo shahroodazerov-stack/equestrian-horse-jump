@@ -10,7 +10,12 @@ export const root=resolve(dirname(fileURLToPath(import.meta.url)),'../..')
 // the files before each use.
 export async function serve(say,port=5190){
  const {createServer,createLogger}=await import('vite'),log=createLogger('error')
- log.error=text=>say('error '+text.replace(/\x1b\[\d+m/g,'').slice(0,1500),true)
+ let before,when=0
+ log.error=text=>{
+  const plain=text.replace(/\x1b\[\d+m/g,'').replace(/^.*?error: /i,'').split(/\n\s+at /)[0].trim().slice(0,900)
+  if(plain===before&&Date.now()-when<5000)return
+  before=plain;when=Date.now();say('error '+plain,true)
+ }
  const vite=await createServer({root,logLevel:'error',customLogger:log,cacheDir:root+'/node_modules/.vite-shoot',
   server:{host:'127.0.0.1',port,hmr:false,watch:null},optimizeDeps:{include:['three','three/addons/loaders/GLTFLoader.js']}})
  await vite.listen()
