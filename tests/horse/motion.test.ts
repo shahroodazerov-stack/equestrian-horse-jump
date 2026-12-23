@@ -1,13 +1,15 @@
 // The quarters from behind, the shape over a fence and the horse behind them.
 import assert from 'node:assert/strict'
-import {SkinnedMesh} from 'three'
+import {readFileSync} from 'node:fs'
+import {Matrix4,Quaternion,SkinnedMesh,Vector3} from 'three'
 import {gaits} from '../../web/horse/gait-trunk'
 import {rearWave,type Rear} from '../../web/horse/gait-rear'
-import {approachShape,good,hoofForm,jumpClock,jumpShape,plain,pushFor,formOf,formAt,type Form,type Shape} from '../../web/horse/jump-form'
+import {approachShape,good,hoofForm,jumpClock,jumpShape,plain,pushFor,formOf,formAt,railGap,type Form,type Shape} from '../../web/horse/jump-form'
 import {plain as still,styleOf,styles} from '../../web/horse/style-table'
 import {CHEST} from '../../web/horse/rig-bend'
 import {neutral} from '../../content/horse'
 import {schooling} from '../../content/courses'
+import {Run} from '../../web/run'
 import {mare} from '../rig-canvas'
 const {pair}=await import('../../web/pair')
 const deg=180/Math.PI,range=(f:(x:number)=>number)=>{let lo=1e9,hi=-1e9;for(let i=0;i<240;i++){const v=f(i/240);lo=Math.min(lo,v);hi=Math.max(hi,v)}return hi-lo}
@@ -81,6 +83,28 @@ for(let seed=0;seed<300;seed++){
  const m={...neutral};for(const k of Object.keys(m) as (keyof typeof m)[])m[k]=(seed*37+k.length*53)%101
  const s=styleOf(m,seed)
  assert(known.every(k=>Number.isFinite(s[k]))&&s.knee>=-.35&&s.knee<=.9&&Math.abs(s.neck)<=.15&&s.back>=.6&&s.back<=1.4&&Math.abs(s.ears)<=1&&Math.abs(s.twist)<=1)
+}
+
+// The whole horse through a real fence of the simulation, tick by tick, for every kind of
+// jump and every horse. The core counts the fence when the horse is over its front rail:
+// nothing may snap there. Half a metre before that rail is half a metre, whichever fence counts.
+{
+ const g=schooling.g[1],before=(m:number)=>railGap([schooling.g[0],g],g.p[0]-m*g.d[0],g.p[1]-m*g.d[1])
+ assert(Math.abs(before(.5)-.5)<1e-9&&before(0)===0&&before(2)>1.9)
+ const actor=pair(await mare(true),0,0,true,schooling),joints=actor.horse.skeleton.bones.filter(b=>!/Ear|Lid|Nostril|Jaw/.test(b.name))
+ const ride=JSON.parse(readFileSync('public/rounds.json','utf8')).find((r:{id:string})=>r.id==='balanced');ride.c=schooling;ride.version=14
+ const run=new Run(new WebAssembly.Module(readFileSync('public/ride.wasm')),schooling,0,ride.help,0,0,ride),turn=new Matrix4(),v=new Vector3()
+ for(const [form,manner] of [...kinds.map(k=>[k,still] as const),...styles.map(m=>[good,m] as const)]){
+  actor.way.form=form;actor.way.manner=manner;let last:Quaternion[]|undefined,most=0,where=''
+  for(let tick=770;tick<=900;tick++){
+   run.seek(tick);const s=run.s
+   actor.pose(s,tick/120,0,run.landingAt(s),false,run.prepared,run.leanAt(s),run.lookAt(),run.rec.version,run.shoesAt())
+   const spine=joints[0].matrix.clone().invert(),now=joints.map(b=>{const q=new Quaternion();turn.multiplyMatrices(spine,b.matrix).decompose(v,q,v.clone());return q})
+   last?.forEach((q,i)=>{const a=q.angleTo(now[i])*deg;if(a>most){most=a;where=joints[i].name+' at tick '+tick}})
+   last=now
+  }
+  assert(most<13.5,`${where} turns by ${most.toFixed(1)}° in one tick`)
+ }
 }
 
 // The back has a joint more than the file, and every point of skin still has all of

@@ -63,7 +63,9 @@ times.forEach((t,k)=>{
  stick(actor.torso.position,actor.face.position,.10,coat)
  for(const l of actor.limbs){stick(l.thigh.position,l.shin.position,.07,white);stick(l.shin.position,l.shoe.position,.05,[20,20,20]);stick(l.arm.position,l.sleeve.position,.04,coat);stick(l.sleeve.position,l.hand.position,.035,coat)}
  if(from!=='top')stick(new T.Vector3(-3,0,0),new T.Vector3(3,0,0),.004,[60,90,50])
- if(what==='jump'&&from==='side'){const f=schooling.g[Math.max(0,s[46])],x=Math.sin(s[3])*(f.p[0]-s[1])+Math.cos(s[3])*(f.p[1]-s[2]);stick(new T.Vector3(x,0,1.2),new T.Vector3(x,f.h,1.2),.03,[40,80,200])}
+ if(what==='jump'&&from==='side')for(const f of [schooling.g[s[46]],schooling.g[s[24]]])if(f?.k){
+  const x=Math.sin(s[3])*(f.p[0]-s[1])+Math.cos(s[3])*(f.p[1]-s[2]);if(Math.abs(x)<3)stick(new T.Vector3(x,0,1.2),new T.Vector3(x,f.h,1.2),.03,[40,80,200])
+ }
 })
 // A PNG by hand: one filter byte of nought before every line.
 const crc=(d:Uint8Array)=>{let h=-1;for(const x of d){h^=x;for(let i=0;i<8;i++)h=h>>>1^(h&1?0xedb88320:0)}return (h^-1)>>>0}

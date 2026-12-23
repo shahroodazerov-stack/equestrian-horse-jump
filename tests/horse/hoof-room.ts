@@ -18,11 +18,12 @@ export function hoofRoom(s:Float32Array,i:number,toe:Vector3,mount:number,course
   assert(Math.abs(on)<thrown+near,`hoof ${i} at ${y} m is ${on} m ahead`)
   return
  }
- const gate=s[46]>=0?course.g[s[46]]:undefined,sn=Math.sin(s[3]),cs=Math.cos(s[3])
- let free=0
- if(gate){
-  const along=(s[1]+sn*x+cs*s[l+2]-gate.p[0])*gate.d[0]+(s[2]+cs*x-sn*s[l+2]-gate.p[1])*gate.d[1]
-  if(along<-.25||along>gate.l+.25)free=.10
- }
+ // The fence under him is the last one jumped or, until he is over its front rail, the next.
+ const sn=Math.sin(s[3]),cs=Math.cos(s[3]),u=s[1]+sn*x+cs*s[l+2],v=s[2]+cs*x-sn*s[l+2]
+ const close=[course.g[s[46]],course.g[s[24]]].some(g=>{
+  if(!g)return false
+  const along=(u-g.p[0])*g.d[0]+(v-g.p[1])*g.d[1],across=Math.abs((u-g.p[0])*g.d[1]-(v-g.p[1])*g.d[0])
+  return along>-.25&&along<g.l+.25&&across<4
+ }),free=close?0:.10
  assert(Math.abs(up)<free+near&&Math.abs(on)<free+near,`hoof ${i} moved ${on}, ${up} m near a rail`)
 }

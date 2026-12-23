@@ -120,6 +120,18 @@ export function jumpShape(since:number,until:number,push:number,ready:number,for
   lift:.17*smooth((since-.5*push)/(.9*push))*smooth((.42-flight)/.34)*(1-.8*deep)*(1-.4*tired)*(1-.5*long)*(1+.6*manner.tight)-.20*smooth((flight-.12)/.30)*smooth((.86-flight)/.30)
  }
 }
+// Metres along the ride from a point on the ground to the nearest rail. The core counts
+// a fence as jumped only when the horse is over its front rail. Until then the fence
+// under him is the one still to come, so both are asked.
+type Rail={p:readonly number[],d:readonly number[],l:number}
+export function railGap(gates:readonly (Rail|undefined)[],x:number,z:number){
+ let gap=99
+ for(const g of gates)if(g){
+  const u=x-g.p[0],v=z-g.p[1],along=u*g.d[0]+v*g.d[1],across=Math.abs(u*g.d[1]-v*g.d[0])
+  gap=Math.min(gap,Math.hypot(Math.max(0,-along,along-g.l),Math.max(0,across-4)))
+ }
+ return gap
+}
 // Hooves belong to the core. Only where a foot is well away from every rail may the
 // picture move it a little: gap is the distance to the nearest rail along the ride,
 // foot the height the core gives it, side 1 for the leading foreleg. Returned are
