@@ -15,6 +15,11 @@ export function noise(x:number,y:number){
  return a+(b-a)*u+(c-a)*v+(a-b-c+hash(i+1,j+1))*u*v
 }
 export const hills=(x:number,y:number)=>noise(x,y)*.52+noise(x*2.13+7.7,y*2.13)*.27+noise(x*4.3,y*4.3+3.1)*.14+noise(x*8.9+1.2,y*8.9)*.07
+// The step a waterfall comes down, in ledges. One above, nothing below.
+// Metres downstream of the rock wall that the river falls over. The wall bends
+// forward on both sides like the seats of a theatre.
+export const ledge=(t:number,c0:number,wide:number)=>{const e=Math.abs(t-c0);return 16*smooth(wide+1,wide+42,e)-6*(noise(t*.07,3.3)-.5)*smooth(wide*.7,wide+12,e)}
+const cliff=(d:number)=>smooth(-1.6,-7,d)
 export type Relief={c:Course,b:Biome,x0:number,z0:number,nx:number,nz:number,h:Float32Array,level:Float32Array,route:Float32Array,inside:Uint8Array,
  height:(x:number,v:number)=>number,near:(x:number,v:number)=>number,chart:Uint8Array,cx:number,cz:number,box:T.Vector4,ground:T.DataTexture,map?:T.DataTexture}
 const made=new Map<string,Relief>()
@@ -47,9 +52,12 @@ export function relief(c:Course):Relief|undefined{
   cut.sort((p,q)=>p-q)
   for(let k=0;k+1<cut.length;k+=2)for(let i=Math.max(0,Math.ceil((cut[k]-x0)/step));i<=Math.min(nx-1,Math.floor((cut[k+1]-x0)/step));i++)inside[j*nx+i]=1
  }
- const h=new Float32Array(N),level=new Float32Array(N).fill(-60),{rise,near:n0,far:n1,knoll,crag}=b.hills
+ const h=new Float32Array(N),level=new Float32Array(N).fill(-60),{near:n0,far:n1,knoll,crag}=b.hills
+ // The hills step aside where a great view opens.
+ let mx=0,mv=0;for(const [x,v] of R){mx+=x/R.length;mv+=v/R.length}
+ const open=(x:number,v:number)=>{if(!b.view)return 1;const [at,half,left]=b.view;let a=Math.abs(Math.atan2(x-mx,v-mv)*180/Math.PI-at)%360;if(a>180)a=360-a;return left+(1-left)*smooth(half*.62,half*1.35,a)}
  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){
-  const n=j*nx+i,x=x0+i*step,v=-(z0+j*step),raw=terrain(x,v),d=route[n],keep=smooth(corridor,corridor+20,d)
+  const n=j*nx+i,x=x0+i*step,v=-(z0+j*step),raw=terrain(x,v),rise=b.hills.rise*open(x,v),d=route[n],keep=smooth(corridor,corridor+20,d)
   let y=raw
   if(l.strand){
    const q=v-l.strand
@@ -62,12 +70,12 @@ export function relief(c:Course):Relief|undefined{
     y=raw+(g-raw)*keep
    }
   }else{
-   const [s,t]=f.local(x,v),c0=r.centre(s),wide=r.wide(s),e=Math.abs(t-c0),up=b.falls?smooth(1.6,-1.6,s+f.half+b.falls.back+.05*e+3*(noise(t*.13,3.3)-.5)):0,L=r.level(s)+up*(b.falls?.rise??0)
+   const [s,t]=f.local(x,v),c0=r.centre(s),wide=r.wide(s),e=Math.abs(t-c0),fs=b.falls?-f.half-b.falls.back:0,up=b.falls?cliff(s-fs-ledge(t,r.centre(fs),r.wide(fs))):0,L=r.level(s)+up*(b.falls?.rise??0)
    if(e<wide+15)level[n]=up>.02&&up<.98?-60:L
    if(d>corridor-3){
     let g=raw*.55+1.2+knoll*(hills(x*.011+3,v*.011)-.5)*2*smooth(14,60,d)
     // A step in the valley for the water to fall over.
-    if(b.falls)g+=up*b.falls.rise*smooth(210,90,e)
+    if(b.falls)g+=up*(1+.16*(hills(x*.03,v*.03)-.5))*b.falls.rise*smooth(210,90,e)
     if(!inside[n]){
      const out=Math.min(d,Math.max(0,e-46)*1.6),k=smooth(n0,n1,out),lump=hills(x*.0043+l.seed,v*.0043)
      g+=rise*k*(.30+1.05*lump)+rise*.35*smooth(n1*.6,n1*1.5,out)

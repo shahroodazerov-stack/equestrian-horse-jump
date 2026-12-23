@@ -8,6 +8,8 @@ import {regions} from './estate-styles'
 import {skins} from './country-fence'
 import {noise,type Relief} from './wild-relief'
 import {noiseShader} from './wild-ground'
+import {housesOf,raise,type Stand} from './wild-houses'
+import type {Species} from './groves'
 
 type Spot={x:number,v:number,r:number}
 export type Field={x:number,v:number,c:number,s:number,w:number,l:number}
@@ -18,16 +20,31 @@ export function onRow(fields:readonly Field[],x:number,v:number):[number,number]
 }
 const plan=(x:number,z:number,w:number,d:number,a:number)=>{const c=Math.cos(a),s=Math.sin(a);return [[-w/2,-d/2],[w/2,-d/2],[w/2,d/2],[-w/2,d/2]].flatMap(([p,q])=>[x+p*c-q*s,z+p*s+q*c])}
 export function settle(root:T.Object3D,r:Relief,sun:T.Vector3,low:boolean){
- const {b,c}=r,{f,r:river,l}=riverOf(c)!,q=rand(l.seed*6151),keep:Spot[]=[],solid:{x:number,z:number,w:number,h:number}[]=[],list:Building[]=[]
+ const {b,c}=r,{f,r:river,l}=riverOf(c)!,q=rand(l.seed*6151),keep:Spot[]=[{x:c.spawn[0]-7*c.g[0].d[0],v:c.spawn[1]-7*c.g[0].d[1],r:15}],solid:{x:number,z:number,w:number,h:number}[]=[],list:Building[]=[]
  const house=(x:number,v:number,w:number,d:number,h:number,a:number,o:Partial<Building>={})=>{
   if(r.near(x,v)<Math.hypot(w,d)/2+11)return
   const y=Math.min(...[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>r.height(x+i*w*.4,v+j*d*.4)));list.push({k:0,h,b:0,y:y-.25,r:1,c:'',rc:'',m:'',n:'',p:plan(x,-v,w,d,a),...o});keep.push({x,v,r:Math.hypot(w,d)*.62+2});solid.push({x,z:-v,w:Math.max(w,d)*.55,h:h*.8})
  }
  // A place for a village: open ground the track looks across.
  const seek=(near:number,far:number,from:number,to:number,flat=.10)=>{let best:[number,number]|undefined,score=1e9;for(let i=0;i<900;i++){const s=from+(to-from)*q(),t=(q()<.5?-1:1)*(near+(far-near)*q()),[x,v]=f.at(s,t),d=r.near(x,v);if(d<26||keep.some(k=>Math.hypot(k.x-x,k.v-v)<k.r+22))continue
-  const e=Math.abs(t-river.centre(s))-river.wide(s);if(!l.strand&&e<9)continue
+  const e=Math.abs(t-river.centre(s))-river.wide(s);if(l.strand!==undefined?v>l.strand-46:e<9)continue
   const slope=Math.hypot(r.height(x+7,v)-r.height(x-7,v),r.height(x,v+7)-r.height(x,v-7))/14,k=slope/flat+Math.abs(d-44)/60+q()*.3;if(k<score){score=k;best=[x,v]}}return best}
- const cluster=(n:number,spread:number,at:[number,number]|undefined,each:(x:number,v:number,i:number,a:number)=>void)=>{if(!at)return;const a=q()*6.28;for(let i=0;i<n;i++){const t=i*2.4+a,d=i?spread*Math.sqrt(i/n)*(.8+.4*q()):0;each(at[0]+d*Math.cos(t),at[1]+d*Math.sin(t),i,a+(i%3)*.5+Math.PI/2*(i%2))}}
+ const stands:Stand[]=[],trees:{kind:Species,x:number,v:number,h:number}[]=[],made=housesOf(b.village??''),R=c.route
+ // One house on its own terrace, looking towards the track unless told otherwise.
+ const put=(x:number,v:number,kind:number,face?:number,size=1)=>{
+  const m=made[kind];if(!m||l.strand!==undefined&&v>l.strand-34||r.near(x,v)<Math.hypot(m.w,m.d)*size/2+9||keep.some(k=>Math.hypot(k.x-x,k.v-v)<k.r+Math.min(m.w,m.d)*size*.5))return false
+  if(face===undefined){let best=1e9,p=R[0];for(let i=0;i<R.length;i+=6){const e=Math.hypot(R[i][0]-x,R[i][1]-v);if(e<best){best=e;p=R[i]}}face=Math.atan2(p[0]-x,p[1]-v)}
+  const cs=Math.cos(face),sn=Math.sin(face),w=m.w*size,d=m.d*size,ys=[[-1,-1],[1,-1],[1,1],[-1,1],[0,1]].map(([i,j])=>r.height(x+i*w*.45*cs+j*d*.45*sn,v-i*w*.45*sn+j*d*.45*cs)),lo=Math.min(...ys),hi=Math.max(...ys);if(hi-lo>3.6)return false
+  stands.push({kind,x,y:Math.max(lo+.1,Math.min(lo+1.05*size,(lo+hi)/2)),z:-v,turn:Math.PI-face,size,tone:.86+.24*q(),far:r.near(x,v)>150})
+  keep.push({x,v,r:Math.hypot(w,d)*.52+1.5});solid.push({x,z:-v,w:Math.max(w,d)*.55,h:m.h*.8});return true
+ }
+ // Houses along both sides of a lane.
+ const lane=(at:[number,number]|undefined,n:number,gap:number,back:number,pick:(i:number)=>number,size=1)=>{
+  if(!at)return;const a=q()*6.28,cs=Math.cos(a),sn=Math.sin(a);for(let i=0;i<n;i++){const s=i%2?-1:1,u=((i>>1)-(n>>1)/2)*gap+(q()-.5)*gap*.3,o=s*(back+(q()-.5)*3),bend=2.4*Math.sin(u*.045);put(at[0]+u*cs-(o+bend)*sn,at[1]+u*sn+(o+bend)*cs,pick(i),Math.atan2(s*sn,-s*cs)+(q()-.5)*.22,size*(.94+.12*q()))}
+ }
+ const loose=(at:[number,number]|undefined,n:number,spread:number,pick:(i:number)=>number,size=1)=>{if(!at)return;const a=q()*6.28;for(let i=0;i<n;i++)for(let k=0;k<5;k++){const t=i*2.4+a+k*.7,d=i?spread*Math.sqrt(i/n)*(.8+.4*q()+k*.12):0;if(put(at[0]+d*Math.cos(t),at[1]+d*Math.sin(t),pick(i),undefined,size*(.94+.12*q())))break}}
+ // Trees that belong to a house: orchards, cypresses by the gate, a walnut over the yard.
+ const garden=(kind:Species,h:number,share:number)=>{for(const s of [...stands])if(q()<share)for(let i=0;i<3;i++){const m=made[s.kind],t=q()*6.28,d=Math.hypot(m.w,m.d)*.5*s.size+h*.22+3*q(),x=s.x+d*Math.cos(t),v=-s.z+d*Math.sin(t);if(r.near(x,v)>9&&!stands.some(o=>Math.hypot(o.x-x,-o.z-v)<Math.max(made[o.kind].w,made[o.kind].d)*.5+h*.16))trees.push({kind,x,v,h:h*(.8+.4*q())})}}
  const h=f.half,fields:Field[]=[]
  if(c.land==='lavender'){
   // Long fields beside the track, their rows running with it.
@@ -39,33 +56,32 @@ export function settle(root:T.Object3D,r:Relief,sun:T.Vector3,low:boolean){
   }
   lavender(root,r,fields)
  }
+ const V3=()=>Math.floor(q()*made.length)
  if(b.village==='chalets'){
-  for(const at of [seek(40,120,-h*.7,h*.7),seek(120,330,-300,300),seek(120,330,-300,300),seek(330,430,-300,300,.3)])cluster(4,38,at,(x,v,_,a)=>house(x,v,10+3*q(),8.5+2*q(),8.4+1.6*q(),a))
+  loose(seek(38,85,-h*.7,h*.7),3,34,i=>i%3);for(let i=0;i<3;i++)loose(seek(110,330,-300,300,.2),5,40,V3);loose(seek(60,150,-h,h,.2),2,26,V3)
   const at=seek(60,190,-h,h);if(at){house(at[0],at[1],8.5,15,11,.4,{k:9,c:'#ece7d9'});house(at[0]+7*Math.cos(1.97),at[1]-7*Math.sin(1.97)-1,5,5,25,.4,{k:9,r:2,c:'#ece7d9'})}
+  garden('cypress',17,.6)
  }
  if(b.village==='hamlet'){
-  const at=seek(75,150,-h*.6,h*.6);cluster(11,64,at,(x,v,_,a)=>house(x,v,11+4*q(),7+1.5*q(),7.6+1.2*q(),a,{k:0}))
-  if(at){house(at[0]+30,at[1]+34,9,22,12,.2,{k:9,c:'#b9ab8c'});house(at[0]+30-14.5*Math.sin(.2),at[1]+34-14.5*Math.cos(.2)*-1,7,7,31,.2,{k:9,r:2,c:'#b9ab8c'})}
-  cluster(3,34,seek(120,330,-280,280),(x,v,i,a)=>house(x,v,i?22:12,i?10:7.5,i?9:7.6,a,{k:i?5:0}))
+  const at=seek(70,140,-h*.6,h*.6);if(at){house(at[0]+30,at[1]+34,9,22,12,.2,{k:9,c:'#b9ab8c'});house(at[0]+30-14.5*Math.sin(.2),at[1]+34-14.5*Math.cos(.2)*-1,7,7,31,.2,{k:9,r:2,c:'#b9ab8c'})}
+  lane(at,12,17,11.5,i=>(i*7+(i>>2))%3);loose(seek(38,80,-h,h),3,26,i=>i);loose(seek(120,330,-280,280),4,34,V3);garden('olive',11,.8)
  }
- if(b.village==='minka'){
-  for(const at of [seek(50,110,-h*.7,h*.7),seek(110,300,-280,280),seek(110,300,-280,280)])cluster(5,36,at,(x,v,_,a)=>house(x,v,12+4*q(),8+2*q(),7+1.4*q(),a))
- }
+ if(b.village==='minka'){loose(seek(36,80,-h*.7,h*.7),4,31,i=>i%2);for(let i=0;i<3;i++)loose(seek(100,300,-280,280,.16),5,36,V3);garden('olive',8,.9)}
  if(b.village==='mas'){
-  for(const at of [seek(45,120,-h*.7,h*.7),seek(110,320,-300,300)])cluster(5,20,at,(x,v,i,a)=>house(x,v,i?9+4*q():17,i?7:9,i?5.6+1.5*q():8,a-(i%2?0:0)))
-  const at=seek(330,430,-200,200,.4);cluster(26,58,at,(x,v,_,a)=>house(x,v,8+4*q(),7+2*q(),8+4*q(),a));if(at)house(at[0],at[1]+4,7,7,27,.3,{k:9,r:2,c:'#c9b48f'})
+  loose(seek(40,95,-h*.7,h*.7),2,34,i=>i);for(let i=0;i<3;i++)loose(seek(110,320,-300,300,.16),2,34,V3);garden('cypress',10,1);garden('olive',7,.6)
+  const at=seek(330,430,-200,200,.4);if(at){house(at[0],at[1]+4,7,7,24,.3,{k:9,r:2,c:'#c9b48f'});loose(at,24,62,V3,.8)}
  }
- if(b.village==='croft')for(const at of [seek(100,190,-h*.9,h*.9),seek(110,300,-280,280)])cluster(2,17,at,(x,v,i,a)=>house(x,v,i?9:14,6.2,i?5:6.2,a,{c:'#eceae2',rc:'#4d5156'}))
- if(b.village==='farm'){
-  for(const at of [seek(45,120,-h*.7,h*.7),seek(110,300,-280,280)])cluster(4,42,at,(x,v,i,a)=>house(x,v,i===1?34:i===0?16:14,i===1?14:10,i===1?12:i===0?10:7,a,i===1?{k:5,c:'#2b2a28',rc:'#5d6263'}:i===0?{c:'#ece9e0',rc:'#4e5257'}:{k:5,c:'#f0eee7',rc:'#6b2e24'}))
- }
+ if(b.village==='croft'){loose(seek(36,90,-h*.9,h*.9),2,26,i=>i%2);for(let i=0;i<3;i++)loose(seek(110,310,-280,280,.2),2,30,V3)}
+ if(b.village==='farm'){for(const at of [seek(45,100,-h*.7,h*.7),seek(110,300,-280,280),seek(110,300,-280,280)])loose(at,4,48,i=>[1,0,2,2][i]);garden('olive',15,.7)}
+ if(b.village==='lodge'){loose(seek(34,75,-h*.7,h*.7,.2),2,30,i=>i%2);loose(seek(60,200,-h,h,.25),3,38,V3)}
  if(b.village==='shore'){
-  // A row of striped huts at the foot of the dunes and a lighthouse on the point.
+  // A row of striped huts at the foot of the dunes, cabanas behind them.
   const hut=[['#2f6f9f'],['#f2efe6'],['#c8553d'],['#f2efe6'],['#3d7f5f'],['#e0b040']]
   for(let i=0;i<16;i++){const x=l.a[0]+150+i*4.1+(i>7?26:0),v=l.strand!-31-(i%3)*.4;if(r.near(x,v)>13)house(x,v,2.9,3.4,3.5,.03,{k:7,c:hut[i%6][0],rc:'#d8d4c8'})}
-  const at=seek(60,190,-200,300);cluster(6,46,at,(x,v,_,a)=>house(x,v,10+4*q(),8+2*q(),5.2+2.8*q(),a))
+  loose(seek(36,90,-300,300),4,30,i=>i%2);loose(seek(80,200,-300,300),6,46,V3)
  }
- buildings(root,list,regions[b.style??'weald'] as never,sun,1,false,'Farms and villages')
+ raise(root,b.village??'',stands,b.rig.sun!>4?.10:.55)
+ if(list.length)buildings(root,list,regions[b.style??'weald'] as never,sun,1,false,'Farms and villages')
  const skin=skins(),set=(g:T.BufferGeometry,m:T.Material,at:T.Matrix4[],name:string)=>{if(!at.length)return;const o=new T.InstancedMesh(g,m,at.length);at.forEach((k,i)=>o.setMatrixAt(i,k));o.name=name;o.castShadow=o.receiveShadow=true;o.frustumCulled=false;root.add(o);return o}
  const tinted=(g:T.BufferGeometry,l=1)=>{const n=g.getAttribute('position').count;g.setAttribute('color',new T.Float32BufferAttribute(new Float32Array(3*n).fill(l),3));return g}
  const between=(a:T.Vector3,e:T.Vector3,y=1,z=1)=>{const d=e.clone().sub(a),m=new T.Matrix4().makeBasis(d.clone().normalize(),V(0,1,0).cross(d.clone().normalize()).normalize().cross(d.clone().normalize()).negate(),V());const x=d.clone().normalize(),w=x.clone().cross(V(0,1,0)).normalize(),u=w.clone().cross(x);return m.makeBasis(x.multiplyScalar(d.length()),u.multiplyScalar(y),w.multiplyScalar(z)).setPosition(a.clone().add(e).multiplyScalar(.5))}
@@ -119,7 +135,7 @@ export function settle(root:T.Object3D,r:Relief,sun:T.Vector3,low:boolean){
   for(const t of [-w-3,w+3]){const [x,v]=f.at(s0,c0+t);keep.push({x,v,r:6})}
  }
  void low
- return {keep,solid,fields,step:undefined as ((t:number)=>void)|undefined}
+ return {keep,solid,fields,trees,homes:stands,step:undefined as ((t:number)=>void)|undefined}
 }
 
 // Clipped rows, mounded and close. Single plants stand on them near the lens.

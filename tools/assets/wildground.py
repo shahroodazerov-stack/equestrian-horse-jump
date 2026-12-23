@@ -11,7 +11,7 @@ import numpy as np
 from PIL import Image
 
 src, foot, out = sys.argv[1:4]; N = 1024
-LAYERS = ['turf', 'meadow', 'dry', '@leaves_forest_ground', '@forest_leaves_03', '@mossy_rock', '@ganges_river_pebbles', '@coast_sand_01', 'trail', '@forrest_ground_01', '@rock_face_03', '@river_small_rocks']
+LAYERS = ['turf', 'meadow', 'dry', '@leaves_forest_ground', '@forest_leaves_03', '@mossy_rock', '@ganges_river_pebbles', '@coast_sand_01', 'trail', '@forrest_ground_01', '@marble_cliff_04', '@river_small_rocks']
 read = lambda p, m='RGB': np.asarray(Image.open(p).convert(m).resize((N, N), Image.LANCZOS), 'f4')
 colour = np.zeros((3 * N, 4 * N, 4), 'f4'); slope = np.zeros((3 * N, 4 * N, 3), 'f4')
 for i, name in enumerate(LAYERS):

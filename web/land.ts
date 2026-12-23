@@ -49,7 +49,7 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
  g.setAttribute('position',new T.Float32BufferAttribute(at,3));g.setIndex(index)
  const m=new T.ShaderMaterial({side:T.DoubleSide,transparent:true,depthWrite:false,fog:false,
   uniforms:{map:{value:map},slope:{value:slope},plate:{value:plate},azimuth:{value:p.azimuth},bias:{value:p.bias},gain:{value:rig.sky*1.25},span:{value:new T.Vector2(e0*rad,e1*rad)},
-   sun:{value:sun.clone().normalize()},key:{value:new T.Vector3(...rig.tint).multiplyScalar(rig.sun)},fill:{value:rig.sky},murk:{value:open?Math.max(open.murk??1,3.5e6*open.haze*open.haze):stops[site].murk??murk[site]}},
+   sun:{value:sun.clone().normalize()},key:{value:new T.Vector3(...rig.tint).multiplyScalar(rig.sun)},fill:{value:rig.sky},murk:{value:open?open.murk??1:stops[site].murk??murk[site]}},
   vertexShader:'varying vec3 ray;void main(){ray=mat3(modelMatrix)*position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:`varying vec3 ray;uniform sampler2D map,slope,plate;uniform float azimuth,bias,gain,fill,murk;uniform vec2 span;uniform vec3 sun,key;
    vec3 decode(vec3 x){x=min(pow(x,vec3(2.2)),.9975);return x/(1.-x);}
@@ -61,15 +61,16 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
     float back=step(.5,turn),u=(fract(turn*2.)*${HALF}.+${PAD}.)/${HALF+2*PAD}.;
     vec2 k=vec2(${(2*HALF/(HALF+2*PAD)).toFixed(6)},.5/(span.y-span.x)),at=vec2(u,1.-(back+1.-clamp(rise,.002,.998))*.5);
     vec2 dx=vec2(dot(gx.xz,across),gx.y/flat_)*k,dy=vec2(dot(gy.xz,across),gy.y/flat_)*k;
-    vec4 c=textureGrad(map,at,dx,dy);if(c.a<.01)discard;
-    vec3 f=textureGrad(slope,at,dx,dy).rgb;
-    vec3 albedo=pow(c.rgb,vec3(2.2))/1.6,N=vec3(f.x*2.-1.,0.,f.y*2.-1.);N.y=sqrt(max(.02,1.-dot(N.xz,N.xz)));
+    ${open?'dx*=1.5;dy*=1.5;':''}vec4 c=textureGrad(map,at,dx,dy);if(c.a<.01)discard;
+    vec3 f=textureGrad(slope,at,dx${open?'*1.7':''},dy${open?'*1.7':''}).rgb;
+    vec3 albedo=pow(c.rgb,vec3(2.2))/1.6${open?.dye?`*vec3(${open.dye.map(v=>v.toFixed(2)).join(',')})`:''},N=vec3(f.x*2.-1.,0.,f.y*2.-1.)${open?'*.8':''};N.y=sqrt(max(.02,1.-dot(N.xz,N.xz)));
     float far_=200.*pow(500.,f.z);
     // The mean of a lit and a shaded half never falls quite to nothing.
     float face=dot(N,sun);face=face>0.?face:0.;
     vec3 lit=albedo*.3183*(key*(face*.94+.02)+fill*vec3(.86,1.,1.22)*(.62+.38*N.y)+(key*sun.y+fill)*vec3(.050,.048,.036)*(1.-N.y));
     vec3 through=exp(-far_*vec3(1.55,2.15,3.6)*1e-5*murk);
-    vec2 d=ray.xz/flat_;vec3 veil=air(d,.035)*.72+air(d,.10)*.18;
+    ${open?'// Mist lies at the foot of the hills.\n    through*=mix(.22,1.,smoothstep(-.004,.030,atan(ray.y/flat_)+.006*sin(turn*61.)+.004*sin(turn*173.+2.)));':''}
+    vec2 d=ray.xz/flat_;vec2 s_=vec2(-d.y,d.x);vec3 veil=(air(normalize(d+.16*s_),.07)+air(normalize(d-.16*s_),.07)+air(normalize(d+.06*s_),.10)+air(normalize(d-.06*s_),.10)+air(normalize(d+.30*s_),.085)+air(normalize(d-.30*s_),.085))*.15;${open?'veil=mix(vec3(dot(veil,vec3(.3,.6,.1))),veil,.66)*vec3(1.05,1.,.95);':''}
     // Looking towards the sun, the near air is brighter than the sky behind.
     veil*=1.+.35*pow(max(0.,dot(normalize(ray),sun)),6.);
     gl_FragColor=vec4(lit*through+veil*(1.-through),c.a);

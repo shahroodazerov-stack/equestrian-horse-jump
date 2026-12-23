@@ -23,7 +23,7 @@ export function wildWater(sc:T.Scene,root:T.Object3D,r:Relief,sun:T.Vector3,key:
   let j=0;for(let s=-span;s<=span;s+=m){
    if(!inside(s))continue
    const c0=river.centre(s),c1=(river.centre(s+2)-river.centre(s-2))/4,w=river.wide(s)+12,k=Math.hypot(1,c1),dir=f.at(1,c1),o=f.at(0,0)
-   across.forEach((a,i)=>{const [x,v]=f.at(s,c0+a*w);p.push(x,river.level(s)+(s<b_-1?r.b.falls!.rise:0),-v);along.push((dir[0]-o[0])/k,-(dir[1]-o[1])/k);if(j&&i&&!(s>b_-1&&s-m<=b_-1)){const t=j*n+i;index.push(t-n-1,t-n,t-1,t-1,t-n,t)}});j++
+   across.forEach((a,i)=>{const [x,v]=f.at(s,c0+a*w);p.push(x,river.level(s)+(s<b_?r.b.falls!.rise:0),-v);along.push((dir[0]-o[0])/k,-(dir[1]-o[1])/k);if(j&&i&&!(s>b_&&s-m<=b_)){const t=j*n+i;index.push(t-n-1,t-n,t-1,t-1,t-n,t)}});j++
   }
  }
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('along',new T.Float32BufferAttribute(along,2));g.setIndex(index)
@@ -92,8 +92,11 @@ export function wildWater(sc:T.Scene,root:T.Object3D,r:Relief,sun:T.Vector3,key:
      float net=w1*w1*.50+w2*w2*.32+w3*w3*.18,much=smoothstep(1.9,.10,depth)*(.42+.42*noise(q*.13+clock*.05))+.55*crest*smoothstep(2.4,.4,depth);
      foam=smoothstep(.40,.86,crest*(.55+.55*shape+.35*grain));foam=max(foam,smoothstep(.92-.62*much,1.12-.52*much,net+.16*(grain-.5))*.88);foam=max(foam,smoothstep(.055,.0,depth)*smoothstep(.30,.60,shape*.6+grain*.4)*.85);foam*=mix(.80+.25*grain,1.,smoothstep(.02,.2,px));}
     #else
-    {vec2 y=vec2(dot(q,flow_),dot(q,vec2(-flow_.y,flow_.x)));float fast=.6+1.4*rush,shape=noise(vec2(y.x*.5-clock*fast*.5,y.y*2.2))*.5+noise(vec2(y.x*1.6-clock*fast*1.6,y.y*4.8))*.32+noise(q*11.)*.18,shoal=smoothstep(.62,.12,depth)*smoothstep(.0,.05,depth);
-     foam=rush*smoothstep(.60,.80,shape+.22*shoal)*(.15+.85*shoal);foam=max(foam,.35*smoothstep(.045,.0,depth)*smoothstep(.35,.6,shape));}
+    {vec2 y=vec2(dot(q,flow_),dot(q,vec2(-flow_.y,flow_.x)));float fast=.6+1.4*rush,shoal=smoothstep(.62,.12,depth)*smoothstep(.0,.05,depth);
+     // White water breaks over the shallows in short, torn lines.
+     vec2 z=vec2(y.x*.85-clock*fast*.85,y.y*1.6);z+=.9*vec2(noise(z*1.2+3.),noise(z*1.2+8.));float w1=1.-abs(noise(z)*2.-1.),w2=1.-abs(noise(z*2.7+5.)*2.-1.),grain=noise(vec2(y.x*13.-clock*fast*9.,y.y*19.))*.6+noise(q*43.)*.4;
+     float net=w1*w1*.45+w2*w2*.34+grain*.24,much=rush*(.10+.50*shoal)*(.45+1.1*noise(y*vec2(.09,.31)));
+     foam=smoothstep(.97-.58*much,1.17-.50*much,net)*.92;foam=max(foam,.30*smoothstep(.045,.0,depth)*smoothstep(.35,.6,grain));}
     #endif
     {vec2 z=q+wake.xy*.06;float lace=1.-abs(noise(z*15.+.3*clock)*2.-1.),fine=1.-abs(noise(z*39.-.5*clock)*2.-1.);foam=max(foam,.8*smoothstep(1.02-.62*min(1.3,wake.z),1.30-.36*min(1.3,wake.z),lace*.62+fine*.38+.25*wake.z));}
     foam=clamp(foam,0.,1.);col=mix(col,white,foam);cover=mix(cover,1.,foam*.94);

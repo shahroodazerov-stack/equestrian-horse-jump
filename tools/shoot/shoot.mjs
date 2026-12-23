@@ -42,15 +42,17 @@ try{
   const court=new Run(wasm,test.c,0,test.help,0,0,test)
   window.view=view
   const trace=await (await fetch('/tests/traces/xc.json')).json();trace.c=xc
+  // A guided round of a cross-country track, recorded so that any moment can be shown.
+  const ridden=(c,mount)=>{const r=new Run(wasm,c,mount,0);while(!r.finished&&r.s[0]<120*c.limit*1.8){const m=empty();m[6]=0;if(r.s[0]<4)m[5]=1;m[1]=.12;r.step(m)}const d=structuredClone(r.rec);d.c=c;d.ticks=r.s[0];return new Run(wasm,c,mount,0,0,0,d)}
   let field
   let key='',run=arena
   const rings=[]
   const tall=innerWidth<innerHeight*1.1
-  window.shoot=async({site,tick,cam,night,mount,eye,near,ring,title,at:at_})=>{
+  window.shoot=async({site,tick,cam,night,mount,eye,near,ring,title,at:at_,home,herd})=>{
    const next=[site,night,mount,ring].join()
    const t0=performance.now()
    if(next!==key){
-    run=site===10?court:site===11?(field??=new Run(wasm,xc,0,trace.help,0,0,trace)):site>=200?(trails_[site]??=new Run(wasm,trails[site-200],1,1)):ring===undefined?arena:(rings[ring]??=new Run(wasm,tracks[ring],0,1))
+    run=site===10?court:site===11?(field??=new Run(wasm,xc,0,trace.help,0,0,trace)):site>=200?(trails_[site+':'+mount]??=ridden(trails[site-200],mount%3)):ring===undefined?arena:(rings[ring]??=new Run(wasm,tracks[ring],0,1))
     // Bypass the software compaction so this matches a real GPU.
     const place=site>=200?trails[site-200]:site===11?xc:site===10?test.c:visit(ring===undefined?schooling:tracks[ring],site>99?site-90:site,mount,site>99?stops[site-90].sand:night||site>=5,night)
     await travel(place)
@@ -65,7 +67,7 @@ try{
    // Ride on until this many metres are left to a numbered jump.
    if(near){
     const g=run.course.g[near[0]]
-    while((g.p[0]-s[1])**2+(g.p[1]-s[2])**2>near[1]**2&&s[0]<16000)run.seek(s[0]+20)
+    while((g.p[0]-s[1])**2+(g.p[1]-s[2])**2>near[1]**2&&s[0]<run.rec.ticks-20)run.seek(s[0]+20)
    }
    // Stand the pair in stride this many metres before any jump of the field.
    if(at_){
@@ -81,6 +83,15 @@ try{
     const [n,ahead,up,side,fov,aim=.6]=eye.v,g=run.course.g[n%run.course.g.length],[u,v]=g.d
     const y=run===field?terrain(...g.p):0
     eye.world=true;eye.v=[g.p[0]-u*ahead+v*side,up+y,-(g.p[1]-v*ahead-u*side),g.p[0],aim+y,-g.p[1],fov]
+   }
+   if(herd){
+    const h=view.scene.getObjectByName('Countryside').userData.herds[herd[0]],n=herd[1]??18,{relief}=await import('/web/wild-relief.ts'),R_=relief(run.course),a=herd[2]??0,x=h.x+n*Math.cos(a),v=h.v+n*Math.sin(a);eye={world:true,v:[x,R_.height(x,v)+1.7,-v,h.x,R_.height(h.x,h.v)+.8,-h.v,herd[3]??38]}
+   }
+   if(home){
+    // Stand in front of a house beside the track: which one, how far off, how far to the side.
+    const R=run.course.route,list=view.scene.getObjectByName('Countryside').userData.homes.map(h=>{let d=1e9,at;for(const [x,v] of R){const q=Math.hypot(x-h.x,v+h.z);if(q<d){d=q;at=[x,-v]}}return {...h,d,at}}).sort((a,b)=>a.d-b.d)
+    const h=list[home[0]],n=home[1]??26,o=home[2]??8,ux=Math.sin(h.turn),uz=Math.cos(h.turn),x=h.x+ux*n-uz*o,z=h.z+uz*n+ux*o,{relief}=await import('/web/wild-relief.ts'),R_=relief(run.course)
+    eye={world:true,v:[x,R_.height(x,-z)+1.9,z,h.x,h.y+3,h.z,home[3]??52]}
    }
    const lens=eye&&new PerspectiveCamera(eye.v[6],innerWidth/innerHeight,.03,1800)
    if(eye?.title)lens.setViewOffset(innerWidth,innerHeight,-innerWidth*(tall?.117:.191),tall?innerHeight*.248:0,innerWidth,innerHeight)
@@ -122,6 +133,8 @@ try{
    else if(q.startsWith('eye='))o.eye={v:q.slice(4).split(',').map(Number)}
    else if(q.startsWith('near='))o.near=q.slice(5).split(',').map(Number)
    else if(q.startsWith('at='))o.at=q.slice(3).split(',').map(Number)
+   else if(q.startsWith('herd='))o.herd=q.slice(5).split(',').map(Number)
+   else if(q.startsWith('home='))o.home=q.slice(5).split(',').map(Number)
    else if(q.startsWith('ring='))o.ring=Number(q.slice(5))
    else if(q.startsWith('gate='))o.eye={gate:true,v:q.slice(5).split(',').map(Number)}
    else if(q.startsWith('world='))o.eye={world:true,v:q.slice(6).split(',').map(Number)}
