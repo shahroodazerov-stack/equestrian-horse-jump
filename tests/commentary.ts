@@ -9,6 +9,7 @@ import {again} from './show/rides'
 import {grandPrix,rest,type Class,type Plan,type Round} from './show/gp'
 import {share} from './show/print-class'
 import {empty} from '../web/sim'
+import {pages,shown} from '../web/show/reading'
 
 // --- The table by itself -------------------------------------------------------
 const ids=new Set<string>(),texts=new Set<string>()
@@ -168,6 +169,22 @@ if(process.env.SAY)console.log(ran)
   heardOf+=Number(talk.said.some(s=>s.group===kind));assert.ok(talk.said.every(s=>!/[{}]|undefined/.test(s.text)))
  }
  assert.ok(heardOf>=9,`Only ${heardOf} of the later kinds get a word`)
+}
+// --- On the screen -----------------------------------------------------------------
+{
+ assert.deepEqual(pages('Down.'),['Down.'])
+ let slow=0,all=0
+ for(const r of grandPrix(en,{site:0,seed:3,count:6}).rounds){
+  const list=r.talk.said,seen=new Map<string,number>(),read=new Map<object,Set<string>>()
+  for(let t=list[0].at;t<list.at(-1)!.until+400;t+=6){const s=shown(list,t);if(!s)continue;assert.ok(t>=s.said.at&&t<=s.to);const k=s.said.id+s.text;seen.set(k,(seen.get(k)??0)+6/120);read.set(s.said,(read.get(s.said)??new Set()).add(s.text))}
+  for(const s of list){
+   // Every word gets on the screen, in pages of two rows, unless the voice was cut.
+   assert.ok(pages(s.text).every(p=>p.length<=84)&&pages(s.text).join(' ')===s.text,s.text);if(s.cut)continue
+   assert.deepEqual([...read.get(s)??[]],pages(s.text),s.text)
+   for(const p of pages(s.text)){all++;if(p.length/seen.get(s.id+p)!>20)slow++}
+  }
+ }
+ assert.ok(slow/all<.05,`${slow} of ${all} captions are gone too soon`)
 }
 assert.ok(Math.abs(seconds('She saw that distance six strides out.')-2.9)<.4)
 console.log('commentary ok,',en.lines.length,'lines')
