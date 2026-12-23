@@ -17,6 +17,9 @@ import {terraces,type Bay,type Patron} from '../../web/terrace'
 import {attend,crowd,loadCrowd,roster} from '../../web/crowd'
 import {photographers} from '../../web/press'
 import {nearFigures} from '../../web/people/crowd-figures'
+import {told} from '../../web/people/crowd-mood'
+import {Happens,St,type Happening} from '../../content/ride-events'
+import type {RideEvent} from '../../web/sim'
 import {V,bake,box,group,rand,rod} from '../../web/mesh'
 const seatShell=()=>{const g=new T.BoxGeometry(.44,.05,.42);g.translate(0,.42,0);const b=new T.BoxGeometry(.44,.42,.05);b.translate(0,.66,-.2);return [g,b]}
 export async function open(W:number,H:number,site:number,mode:string,low=false){
@@ -66,6 +69,12 @@ export async function open(W:number,H:number,site:number,mode:string,low=false){
   if(fence){const q=schooling.g[fence[0]],b=more.to?fence[1]:-3-6*fence[1];s[24]=fence[0]+(more.to?0:1);s[4]=6;s[1]=q.p[0]-q.d[0]*b;s[2]=q.p[1]-q.d[1]*b;s[3]=Math.atan2(q.d[0],q.d[1])}
   if(Number.isFinite(touchdown)){s[24]=schooling.g.length-1;s[19]=-1}
   if(more.rail)s[64+more.rail[0]]=s[0]-120*more.rail[1]
+  // What the ride has kept: a fall so many seconds ago, or events as name,seconds,value.
+  // The horse goes on alone and gets slower.
+  const events:RideEvent[]=[],happened=(type:number,ago:number,value=1,index=-1)=>events.push({type,tick:s[0]-ago*120,index,value,limb:-1,plane:-1,u:0,v:0}),from:[number,number]=[s[1],s[2]]
+  if(more.fall){const t=more.fall[0];if(t>0){happened(Happens.RiderFall,t);s[St.Down]=t;s[St.DownSide]=1;s[4]=Math.max(0,5-1.6*t)}const on=t>0?Math.min(8,5*t-.8*t*t):5*t;s[1]+=on*Math.sin(s[3]);s[2]+=on*Math.cos(s[3])}
+  if(more.event){const [type,ago,value,index]=more.event;if(ago>=0)happened(type as Happening,ago,value,index)}
+  told.of=()=>({events,version:22,at:()=>from})
   nearFigures.on=!more.cards
   cam.position.set(eye[0],eye[1],eye[2]);cam.fov=eye[6];cam.updateProjectionMatrix();cam.lookAt(eye[3],eye[4],eye[5]);cam.updateMatrixWorld()
   const cut=last!==eye.join();last=eye.join()

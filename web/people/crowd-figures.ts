@@ -254,5 +254,5 @@ ${crowdLight}
   shown[1]=n;cast.needsUpdate=true;cost.shadow=tri;use(1)
  }
  sc.add(mesh);mesh.userData.cost=cost;mesh.visible=false
- return {mesh,cost,own,feel(s:Float32Array,m:Mood){state.now=s[0]/120;state.x=s[1];state.z=-s[2];state.mood=m}}
+ return {mesh,cost,own,feel(s:Float32Array,m:Mood){state.now=s[0]/120;state.x=m.eyes[0];state.z=m.eyes[1];state.mood=m}}
 }

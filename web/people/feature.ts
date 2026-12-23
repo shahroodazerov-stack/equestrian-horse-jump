@@ -1,0 +1,26 @@
+// The public hears the ride. It asks which ride a state belongs to and reads the
+// events that ride has kept, so live, in a replay, in slow motion and after a step
+// back the stand knows the same things at the same tick.
+import type {RideEvent} from '../sim'
+import type {Run} from '../run'
+import {told} from './crowd-mood'
+
+// The test pictures (tools/shoot) load this file without the menus of the game,
+// where the state of the app would not load. A study answers for itself.
+let game:typeof import('../app/state')|undefined
+if(document.getElementById('arena'))void import('../app/state').then(m=>{game=m})
+function rideOf(s:Float32Array):Run|undefined{
+ if(!game)return
+ const {app,motion}=game
+ if(app.reel?.run.s===s)return app.reel.run
+ return app.run&&(app.run.s===s||motion.display===s&&app.screen!=='boot')?app.run:undefined
+}
+// An event on the flat does not say where. The nearest hoof mark before it does.
+const places=new WeakMap<RideEvent,readonly [number,number]>()
+const placeIn=(run:Run)=>(e:RideEvent)=>{
+ let at=places.get(e);if(at)return at
+ let last=-1;run.restoreFooting(m=>{if(m.tick<=e.tick&&m.tick>=last){last=m.tick;at=[m.x,m.v]}})
+ if(at)places.set(e,at)
+ return at
+}
+told.of=s=>{const run=rideOf(s);return run&&{events:run.rec.events,version:run.version,at:placeIn(run)}}

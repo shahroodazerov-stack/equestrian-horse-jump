@@ -4,6 +4,8 @@
 // field of view. k=v sets the state of the ride, as in 1=30 for the horse at
 // x 30 m; end=SECONDS shows the time after a clear round, t=SECONDS the clock,
 // rail=FENCE,SECONDS a rail that fell so long ago, to=FENCE,METRES the approach,
+// fall=SECONDS the rider fell so long ago where to= put the pair,
+// event=TYPE,SECONDS,VALUE,FENCE one event of content/ride-events.ts,
 // and cards=1 leaves everybody on their cards. LOW=1 for Performance.
 // It serves its own files and takes the render lock, like quick.mjs.
 import {writeFileSync} from 'node:fs'
