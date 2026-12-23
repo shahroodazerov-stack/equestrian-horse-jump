@@ -18,6 +18,7 @@ try{
    }else fn(now)
   })
  })
+ p.setDefaultTimeout(+process.env.TIMEOUT||30000)
  const click=id=>p.locator('[data-act="'+id+'"]').first().click({force:true})
  await p.goto(process.env.BASE||'http://localhost:4173/')
  await p.waitForSelector('.home')

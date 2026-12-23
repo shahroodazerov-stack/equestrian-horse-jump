@@ -1,0 +1,121 @@
+// The few trees beside the horse are built, not pictured: scanned wood, and
+// sprays of the scanned leaves standing where the crown has them. A little
+// further off they hand over to the pictures of the same specimen, pixel by
+// pixel, so the change cannot be seen.
+import * as T from 'three'
+
+type Info={wood:number,faces:number,wide:boolean,sprays:number,at:number[],low:number,span:number,size:number,barks:[string,number,number,number][]}
+type Model={info:Info,wood:Record<string,T.BufferAttribute|T.InterleavedBufferAttribute>,index:T.BufferAttribute,crown:Record<string,T.BufferAttribute|T.InterleavedBufferAttribute>,quads:T.BufferAttribute,bark:T.DataArrayTexture,tints:T.Vector3[],spray:T.Texture,relief:T.Texture}
+const root='./trees/near/',models=new Map<string,Promise<Model|undefined>>(),done=new Map<string,Model|undefined>()
+let list:Promise<Record<string,Info>>|undefined
+const image=async(url:string)=>{const i=new Image();i.src=url;await i.decode();return i}
+const flat=(i:HTMLImageElement,colour:boolean)=>{
+ const t=new T.Texture(i);t.flipY=false;t.colorSpace=colour?T.SRGBColorSpace:T.NoColorSpace;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=4;t.needsUpdate=true;return t
+}
+async function barks(names:readonly string[]){
+ const n=512,data=new Uint8Array(n*n*4*names.length),c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d',{willReadFrequently:true})!
+ for(const [i,name] of names.entries()){x.drawImage(await image(root+name+'.webp'),0,0,n,n);data.set(x.getImageData(0,0,n,n).data,i*n*n*4)}
+ const t=new T.DataArrayTexture(data,n,n,names.length);t.format=T.RGBAFormat;t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true;return t
+}
+async function read(name:string):Promise<Model|undefined>{
+ list??=fetch(root+'near.json').then(async r=>(r.ok?await r.json():{}) as Record<string,Info>,()=>({} as Record<string,Info>))
+ const info=(await list)[name];if(!info)return
+ const [raw,spray,relief,bark]=await Promise.all([fetch(root+name+'.bin').then(r=>r.arrayBuffer()),image(root+name+'.webp'),image(root+name+'-n.webp'),barks(info.barks.map(b=>b[0]))]),{at,wood:n,sprays:m}=info
+ const spots=(a:Uint16Array)=>{const b=new T.InterleavedBuffer(a,4);return {position:new T.InterleavedBufferAttribute(b,3,0,true),kind:new T.InterleavedBufferAttribute(b,1,3,false)}}
+ // Four corners share the numbers of their spray.
+ const four=<A extends Uint8Array|Int8Array|Uint16Array>(a:A)=>{const o=new (a.constructor as new(n:number)=>A)(a.length*4);for(let i=0;i<m;i++)for(let j=0;j<4;j++)for(let k=0;k<4;k++)o[16*i+4*j+k]=a[4*i+k];return o}
+ const bytes=(i:number,k=m)=>new Uint8Array(raw,at[i],4*k),quads=new Uint32Array(6*m);for(let i=0;i<m;i++)quads.set([4*i,4*i+1,4*i+2,4*i+1,4*i+3,4*i+2],6*i)
+ return {info,
+  wood:{...spots(new Uint16Array(raw,at[0],4*n)),normal:new T.BufferAttribute(new Int8Array(raw,at[1],4*n),4,true),glow0:new T.BufferAttribute(bytes(2,n),4,true),glow1:new T.BufferAttribute(bytes(3,n),4,true),uv:new T.BufferAttribute(new Float32Array(raw,at[4],2*n),2)},
+  index:new T.BufferAttribute(info.wide?new Uint32Array(raw,at[5],3*info.faces):new Uint16Array(raw,at[5],3*info.faces),1),
+  crown:{...spots(four(new Uint16Array(raw,at[6],4*m))),normal:new T.BufferAttribute(four(new Int8Array(raw,at[7],4*m)),4,true),glow0:new T.BufferAttribute(four(bytes(8)),4,true),glow1:new T.BufferAttribute(four(bytes(9)),4,true),tone:new T.BufferAttribute(four(bytes(10)),4,true)},
+  quads:new T.BufferAttribute(quads,1),bark,tints:info.barks.map(b=>new T.Vector3(b[1],b[2],b[3])),spray:flat(spray,true),relief:flat(relief,false)}
+}
+const model=(name:string)=>{if(!models.has(name))models.set(name,read(name).catch(()=>undefined).then(m=>{done.set(name,m);return m}));return models.get(name)!}
+
+const stage=`
+ attribute vec4 place,shape,glow0,glow1;attribute vec3 dye0;attribute float kind;uniform vec4 box,crown;uniform float breeze,reach;
+ flat varying float shown;varying vec4 g0;varying vec2 g1;varying vec3 dye,across,above,ahead,nrm;
+ vec3 turned(vec3 p){float c=cos(place.w),s=sin(place.w);return vec3(p.x*c+p.z*s,p.y,p.z*c-p.x*s);}
+ vec3 stood(out vec3 k){k=vec3(shape.y/crown.x,shape.x/crown.y,shape.y/crown.x);vec3 own=(position*box.y+box.x)*k;float q=max(0.,own.y)/shape.x;
+  float bend=q*q*(sin(breeze*(.9+.3*shape.z)+shape.z*9.)+.4*sin(breeze*2.3+shape.z*31.))*.0045*shape.x;return place.xyz+turned(own)+vec3(cos(shape.z*6.28),0.,sin(shape.z*6.28))*bend;}
+ void common_(){g0=glow0*glow0;g1=glow1.xy*glow1.xy;dye=dye0;shown=1.-smoothstep(reach*.82,reach,distance(cameraPosition.xz,place.xz));
+  across=(viewMatrix*vec4(turned(vec3(1.,0.,0.)),0.)).xyz;above=(viewMatrix*vec4(0.,1.,0.,0.)).xyz;ahead=(viewMatrix*vec4(turned(vec3(0.,0.,1.)),0.)).xyz;}
+`
+const light=(leaf:boolean,through:string)=>`
+ flat varying float shown;varying vec4 g0;varying vec2 g1;varying vec3 dye,across,above,ahead,nrm;float deep_=1.;
+ float dither_(){return fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));}
+ void RE_Near(const in IncidentLight directLight,const in vec3 geometryPosition,const in vec3 geometryNormal,const in vec3 geometryViewDir,const in vec3 geometryClearcoatNormal,const in LambertMaterial material,inout ReflectedLight reflectedLight){
+  vec3 l=directLight.direction,d=vec3(dot(l,across),dot(l,above),dot(l,ahead)),w=d*d;float c=dot(geometryNormal,l),pass=w.x*(d.x>0.?g0.x:g0.y)+w.y*(d.y>0.?g0.z:0.)+w.z*(d.z>0.?g0.w:g1.x);
+  ${leaf?`vec3 face=vec3(.20+.80*max(c,0.))+max(-c,0.)*vec3(.80,.86,.38)*${through};face*=mix(.42,1.,deep_);`:'vec3 face=vec3(max(0.,.12+.88*c));'}
+  reflectedLight.directDiffuse+=directLight.color*pass*face*1.32*BRDF_Lambert(material.diffuseColor);
+ }
+ #undef RE_Direct
+ #define RE_Direct RE_Near
+`
+const shade='reflectedLight.indirectDiffuse*=min(1.,(g1.y*1.18+.02)*1.15+.03)*mix(.55,1.,deep_);'
+function timber(m:Model,u:Record<string,T.IUniform>){
+ const mat=new T.MeshLambertMaterial({name:'Bark'})
+ mat.onBeforeCompile=s=>{
+  Object.assign(s.uniforms,u,{bark:{value:m.bark},tints:{value:m.tints}})
+  s.vertexShader=stage+'varying vec3 bark_;\n'+s.vertexShader.replace('#include <beginnormal_vertex>','vec3 k_;vec3 spot_=stood(k_);common_();bark_=vec3(uv,kind);nrm=(viewMatrix*vec4(normalize(turned(normal/k_)),0.)).xyz;vec3 objectNormal=normal;').replace('#include <begin_vertex>','vec3 transformed=spot_;')
+  s.fragmentShader='uniform highp sampler2DArray bark;uniform vec3 tints['+m.tints.length+'];varying vec3 bark_;\n'+s.fragmentShader.replace('#include <lights_lambert_pars_fragment>','#include <lights_lambert_pars_fragment>\n'+light(false,'0.'))
+   .replace('#include <map_fragment>','if(dither_()>=shown)discard;int layer_=int(bark_.z+.5);vec3 b_=texture(bark,vec3(bark_.xy,float(layer_))).rgb;diffuseColor.rgb=b_*tints[layer_]*dye;')
+   // The dark of a crack is also its depth.
+   .replace('#include <normal_fragment_begin>',`vec3 normal=normalize(nrm);{float h=sqrt(dot(b_,vec3(.3,.6,.1)));vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition),r1=cross(py,normal),r2=cross(normal,px);float det=dot(px,r1);vec3 g=sign(det)*(dFdx(h)*r1+dFdy(h)*r2);normal=normalize(abs(det)*normal-g*.045*(1.-smoothstep(12.,30.,length(vViewPosition))));}vec3 nonPerturbedNormal=normal;`)
+   .replace('#include <aomap_fragment>',shade)
+ }
+ mat.customProgramCacheKey=()=>'near wood '+m.tints.length;return mat
+}
+function leaves(m:Model,u:Record<string,T.IUniform>,through:string){
+ const mat=new T.MeshLambertMaterial({name:'Leaves',side:T.DoubleSide})
+ mat.onBeforeCompile=s=>{
+  Object.assign(s.uniforms,u,{spray:{value:m.spray},relief:{value:m.relief},size:{value:m.info.size}})
+  s.vertexShader=stage+'attribute vec4 tone;uniform float size;varying vec2 at_;varying vec3 sx,sy,sz;\n'+s.vertexShader.replace('#include <beginnormal_vertex>',`vec3 k_;vec3 spot_=stood(k_);common_();dye*=tone.rgb*1.5;
+   vec2 corner=vec2(float(gl_VertexID&1),float((gl_VertexID>>1)&1))*2.-1.;vec3 out_=normalize(turned(normal)),v_=normalize(cameraPosition-spot_),D=normalize(out_*.5+v_),X=normalize(cross(vec3(0.,1.,0.),D)),Y=cross(D,X);
+   float own_=fract(position.x*913.7+position.z*571.3)*6.28,a_=turnOf(own_);X=X*cos(a_)+Y*sin(a_);Y=cross(D,X);
+   float wide=size*glow1.z*1.5*k_.y;spot_+=(X*corner.x+Y*corner.y)*wide*.5+vec3(.02,.012,.02)*sin(breeze*vec3(1.7,2.3,1.9)+own_)*k_.y;
+   float t_=floor(kind+.5);at_=vec2((mod(t_,4.)+corner.x*.5+.5)*.25,(floor(t_*.25)+.5-corner.y*.5)*.5);nrm=(viewMatrix*vec4(out_,0.)).xyz;sx=(viewMatrix*vec4(X,0.)).xyz;sy=(viewMatrix*vec4(Y,0.)).xyz;sz=(viewMatrix*vec4(D,0.)).xyz;vec3 objectNormal=normal;`)
+   .replace('#include <begin_vertex>','vec3 transformed=spot_;').replace('void main()','float turnOf(float o){return (fract(o*3.7)-.5)*1.1+.07*sin(breeze*(1.3+.5*fract(o*7.))+o*5.);}\nvoid main()')
+  s.fragmentShader='uniform sampler2D spray,relief;varying vec2 at_;varying vec3 sx,sy,sz;\n'+s.fragmentShader.replace('#include <lights_lambert_pars_fragment>','#include <lights_lambert_pars_fragment>\n'+light(true,through))
+   .replace('#include <map_fragment>',`float dither=dither_();if(dither>=shown)discard;vec4 s_=texture2D(spray,at_);vec2 span=fwidth(at_)*vec2(1024.,512.);float level=max(0.,log2(max(span.x,span.y))),solid=s_.a*(1.+.24*level),edge=(solid-.42)/max(fwidth(solid),.12)+.5;
+    if(edge<.25+.5*dither)discard;vec3 r_=texture2D(relief,at_).xyz;deep_=smoothstep(.18,.86,r_.z);diffuseColor.rgb=s_.rgb*dye;`)
+   .replace('#include <normal_fragment_begin>','vec2 n_=r_.xy*2.-1.;vec3 normal=normalize(sx*n_.x+sy*n_.y+sz*sqrt(max(.05,1.-dot(n_,n_)))+nrm*.55);vec3 nonPerturbedNormal=normal;')
+   .replace('#include <aomap_fragment>',shade)
+ }
+ mat.customProgramCacheKey=()=>'near leaves '+through;return mat
+}
+
+export type Near={name:string,place:T.InstancedBufferAttribute,shape:T.InstancedBufferAttribute,dye:T.InstancedBufferAttribute,metres:number,top:number,reach:T.IUniform<number>,through:string}
+// Chooses the trees that stand within reach, so many and no more.
+export function nearTrees(group:T.Object3D,stands:readonly Near[],breeze:T.IUniform<number>){
+ type Kind={s:Near,place:T.InstancedBufferAttribute,shape:T.InstancedBufferAttribute,dye:T.InstancedBufferAttribute,shapes:T.InstancedBufferGeometry[],meshes:T.Mesh[],reach:T.IUniform<number>}
+ const kinds:Kind[]=[];let asked=false,reach=0,room=0
+ const build=(s:Near,m:Model)=>{
+  const a=(n:number)=>{const q=new T.InstancedBufferAttribute(new Float32Array(n*room),n);q.setUsage(T.DynamicDrawUsage);return q},place=a(4),shape=a(4),dye=a(3),own={value:0},u={box:{value:new T.Vector4(m.info.low,m.info.span,0,0)},crown:{value:new T.Vector4(s.metres,s.top,0,0)},breeze,reach:own},shapes:T.InstancedBufferGeometry[]=[],meshes:T.Mesh[]=[]
+  for(const leafy of [false,true]){
+   const g=new T.InstancedBufferGeometry(),set=leafy?m.crown:m.wood;for(const k of Object.keys(set))g.setAttribute(k,set[k]);g.setIndex(leafy?m.quads:m.index);g.setAttribute('place',place);g.setAttribute('shape',shape);g.setAttribute('dye0',dye);g.instanceCount=0
+   const o=new T.Mesh(g,leafy?leaves(m,u,s.through):timber(m,u));o.name=(leafy?'Leaves · ':'Wood · ')+s.name;o.frustumCulled=false;o.visible=false;group.add(o);shapes.push(g);meshes.push(o)
+  }
+  kinds.push({s,place,shape,dye,shapes,meshes,reach:own})
+ }
+ const near:number[]=[]
+ return (camera:T.Camera,limit:number,most:number)=>{
+  if(!limit)return
+  if(!asked){asked=true;room=most;for(const s of stands)void model(s.name).then(m=>{if(m)build(s,m)})}
+  if(!kinds.length)return
+  const x=camera.matrixWorld.elements[12],z=camera.matrixWorld.elements[14],r2=limit*limit;near.length=0
+  for(const k of kinds){const P=k.s.place.array;for(let i=0,n=k.s.place.count*4;i<n;i+=4){const a=P[i]-x,b=P[i+2]-z,d=a*a+b*b;if(d<r2&&P[i+3]<6.2832)near.push(d)}}
+  let goal=limit;if(near.length>most){near.sort((a,b)=>a-b);goal=Math.sqrt(near[most])*.999}
+  // It may close in at once, but opens slowly, so that no tree pops up.
+  reach=Math.min(goal,reach<1?goal:reach+.12)
+  for(const k of kinds){
+   const P=k.s.place.array,Q=k.s.shape.array,D=k.s.dye.array;let n=0
+   for(let i=0;i<k.s.place.count&&n<room;i++){const a=P[4*i]-x,b=P[4*i+2]-z;if(a*a+b*b>=reach*reach||P[4*i+3]>=6.2832)continue
+    for(let j=0;j<4;j++){k.place.array[4*n+j]=P[4*i+j];k.shape.array[4*n+j]=Q[4*i+j]}for(let j=0;j<3;j++)k.dye.array[3*n+j]=D[3*i+j];n++}
+   for(const a of [k.place,k.shape,k.dye])a.needsUpdate=true
+   for(const g of k.shapes)g.instanceCount=n;for(const m of k.meshes)m.visible=n>0
+   k.reach.value=k.s.reach.value=reach
+  }
+ }
+}

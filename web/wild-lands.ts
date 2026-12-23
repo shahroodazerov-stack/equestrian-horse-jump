@@ -69,10 +69,10 @@ export const biomes:Record<string,Biome>={
   water:{deep:0x18463f,shallow:0x6a9478,clear:.8,rush:.15},
   woods:{...none,olive:['olive0','olive1'],pine:['stone0','leaf1','stone1'],cypress:['cypress0','cypress1'],palm:['leaf2'],scrub:['bush1','bush2']},wood:[.036,.044,.020],
   dense:{near:.13,inside:.10,hills:.50,clear:14,shrubs:.10,size:8.5,mix:[.46,.24,.30]},
-  herbs:[['poppy',.22,1.05,0],['dry',.30,.95,0],['meadow',.16,.95,0],['weeds',.10,.9,0],['tall',.10,.9,0]],
+  herbs:[['poppy',.40,1.12,0],['dry',.26,.95,0],['meadow',.20,1.0,0],['weeds',.07,.9,0],['tall',.12,.95,0]],
   canvas:0x5d4d88,
   blade:{tall:.85,cover:.7,base:[.155,.150,.052],ripe:[.33,.265,.13]},drift:'pollen',mist:.1,village:'mas',style:'maures',stones:.5,span:'stone',rows:{kind:'cypress',gap:7.5,off:12.5,share:.26,size:11}},
- heather:{plate:18,sun:[22,196],rig:{sun:4.3,tint:[1.12,1,.80],sky:1.35,exposure:1.55,disc:true},haze:.0013,horizon:'atholl',murk:3.2,dye:[1.35,.92,1.02],view:[226,50,.22],
+ heather:{plate:18,sun:[22,196],rig:{sun:4.3,tint:[1.12,1,.80],sky:1.35,exposure:1.55,disc:true},haze:.0013,horizon:'atholl',murk:2.0,dye:[1.35,.92,1.02],view:[226,50,.22],
   hills:{rise:84,near:54,far:430,knoll:4.6,crag:.5},rich:0x6f7d38,pale:0x9c8d52,litter:layer.moss,rock:layer.mossy,bank:layer.pebbles,trail:layer.trail,trailTint:[.72,.68,.64],bare:.45,
   water:{deep:0x14262c,shallow:0x4a5444,clear:.55,rush:.35},
   woods:{...none,olive:['pine0','birch0','pine0'],pine:['pine0'],cypress:['birch0'],palm:['birch0'],scrub:['bush1','small0']},wood:[.030,.038,.018],
@@ -87,5 +87,5 @@ export const biomes:Record<string,Biome>={
   dense:{near:.10,inside:.08,hills:.40,clear:15,shrubs:.03,size:17,mix:[.86,.10,.04]},
   herbs:[['green',.42,.95,0],['meadow',.30,.95,0],['wild',.18,.9,.2],['tall',.10,.9,0]],
   canvas:0x1c3a63,
-  blade:{tall:.85,cover:1,base:[.085,.165,.036],ripe:[.12,.18,.055]},drift:'pollen',mist:.4,village:'farm',style:'cumberland',stones:.12,fence:'board',rows:{kind:'olive',gap:14,off:13.5,share:.40,size:18}}
+  blade:{tall:.80,cover:.95,base:[.088,.146,.038],ripe:[.150,.170,.062]},drift:'pollen',mist:.4,village:'farm',style:'cumberland',stones:.12,fence:'board',rows:{kind:'olive',gap:14,off:13.5,share:.40,size:18}}
 }

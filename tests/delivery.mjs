@@ -7,7 +7,7 @@ const errors=[]
 let ctx=await b.newContext(profile)
 async function load(ctx){
  let p=await ctx.newPage()
- p.setDefaultTimeout(35000)
+ p.setDefaultTimeout(+process.env.TIMEOUT||35000)
  p.on('pageerror',e=>{console.error(e);errors.push(e.message)})
  p.on('request',req=>{if(new URL(req.url()).origin!==new URL(base).origin)errors.push(req.url())})
  await p.goto(base)
