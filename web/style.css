@@ -152,8 +152,7 @@ details p{margin-bottom:.6em}
 .under{margin-top:1.2em}
 .event .card{align-self:start}
 /* With its tabs above and its key below, the plan has to leave room. */
-.event .card:has(.maptabs){justify-self:end;width:min(100%,45vh)}
-.event .card:has(.maptabs) .minimap{width:100%}
+@media(min-width:1000px) and (min-height:600px){.event .card:has(.maptabs){justify-self:end;width:min(100%,45vh)}.event .card:has(.maptabs) .minimap{width:100%}}
 .maptabs,.keyline{display:flex;justify-content:center}
 .maptabs{margin-bottom:.8em}
 .maptabs button{padding:.45em .95em .55em;color:var(--soft);font-weight:560}
@@ -247,9 +246,9 @@ canvas#arena.away{opacity:0}
 .edit{padding:.35em .3em 1em .5em}
 .edit .tag{margin:.9em 0 .35em;font-weight:450;font-size:.88em;color:var(--soft)}
 .edit .tag:first-child{margin-top:0}
-.list{display:grid;grid-template-columns:1fr 1fr;gap:.25em}
-.list button{display:flex;align-items:center;gap:.6em;min-height:2.5em;padding:.35em .7em;background:#ffffff0f}
-.list small{margin-left:auto;color:var(--gold);white-space:nowrap}
+:is(.edit.list,.edit .list){display:grid;grid-template-columns:1fr 1fr;gap:.25em}
+:is(.edit.list,.edit .list) button{display:flex;align-items:center;gap:.6em;min-height:2.5em;padding:.35em .7em;background:#ffffff0f}
+:is(.edit.list,.edit .list) small{margin-left:auto;color:var(--gold);white-space:nowrap}
 .dyes{display:grid;grid-template-columns:repeat(11,1fr);gap:.3em}
 .dyes.tones{grid-template-columns:repeat(7,1fr)}
 .dyes button{height:2.05em;box-shadow:inset 0 0 0 1px #ffffff2b}
@@ -364,8 +363,8 @@ canvas#arena.away{opacity:0}
 .track{position:relative;padding-top:1.5em}
 .track i{position:absolute;top:0;transform:translateX(-50%);font-size:.82em;font-weight:600;line-height:1.3;color:var(--soft);padding-bottom:1.25em;background:linear-gradient(#ffffff80,#ffffff80) 50% 100%/1px .9em no-repeat}
 .track i.bad{color:#ff7a6e;background-image:linear-gradient(#ff7a6e,#ff7a6e)}
-.ride-ui~.hud :is(.strap,#radar,#prompt,#card,#mark,#rating,#note,.corner){display:none}
-.ride-ui~.hud .strap{display:flex;bottom:auto;top:max(3.4vh,14px)}
+.ride-ui~.hud .corner,.ride-ui~.hud :is(#radar,#prompt,#card,#mark,#rating,#note){display:none}
+.ride-ui~.hud .strap{bottom:auto;top:max(3.4vh,14px)}
 #moment{font-weight:640}
 .ceremony{position:absolute;bottom:6%;left:var(--edge);right:var(--edge);display:flex;gap:1.2em;padding:1em 1.4em;background:var(--plate);align-items:center;justify-content:space-between;pointer-events:auto}
 .ceremony h3{font-size:clamp(1.15em,2.4vw,2.2em)}
@@ -383,7 +382,7 @@ canvas#arena.away{opacity:0}
 .photo label output{text-align:right;font-weight:600}
 /* Results */
 .leaders{margin-top:.4em}
-.leaders td{padding:.42em .8em .42em 0}
+.leaders :is(td,th){padding:.42em .8em .42em 0}
 .leaders tr.me td:first-child{padding-left:.6em}
 .earned{padding-left:.8em;border-left:.2em solid var(--gold)}
 .earned b{margin-right:.8em}

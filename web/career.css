@@ -87,7 +87,7 @@ tr.won td{color:var(--gold)}
 .classes2 td{white-space:nowrap;vertical-align:middle}
 .classes2 td b{font-weight:620}
 .classes2 td small{display:block;color:var(--soft)}
-.classes2 td:last-child{white-space:normal;max-width:11em;color:var(--soft);font-size:.92em}
+.classes2 td:last-child{white-space:normal;text-wrap:balance;max-width:11em;color:var(--soft);font-size:.92em}
 /* A national show has no points to give. */
 .plainly :is(td,th):nth-child(6){display:none}
 .classes2 tr.me td:last-child,.classes2 tr.me small{color:inherit}
