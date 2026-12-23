@@ -10,7 +10,8 @@ import {fillies,marePrefix} from '../../content/yard/names'
 // Key, name, sire and dam of the horses bred in the yard. The record has to
 // outlive the horse, because its foals still ask for it.
 export type Register=Record<string,[name:string,sire:string,dam:string]>
-export const keyOf=(id:number)=>'own'+id
+export const ownPrefix='own'
+export const keyOf=(id:number)=>ownPrefix+id
 const sires=new Map(stallions.map(s=>[s.key,s]))
 export const stallion=(key:string):Stallion|undefined=>sires.get(key)
 // Two mares may share a name and a sire. A mark behind the name, which nobody

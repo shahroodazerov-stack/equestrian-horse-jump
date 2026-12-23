@@ -189,6 +189,9 @@ export function bookAt(seed:number,season:number):Book{
  function sireOfAny(s:Stallion):Parent{return studs.get(s.key+'/'+seed)??sireOf(s)}
 }
 export const sireIn=(seed:number,s:Stallion):Parent=>studs.get(s.key+'/'+seed)??sireOf(s)
+// Everybody whose papers can be asked for: the young stallions of this career
+// and the horses of the yard. All functions that take `own` want this.
+export const papersOf=(seed:number,season:number,own:Register={}):Register=>({...bookAt(seed,season).own,...own})
 // After his last season a stallion covers from the tank only.
 export const waysOf=(s:Stallion&{born:number},season:number):Way[]=>season-s.born>oldest?['frozen']:['natural','chilled','frozen']
 

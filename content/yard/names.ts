@@ -74,11 +74,13 @@ export const bestYears:[string,string][]=[
 // the character, at most twenty in a life. Studies agree that stroking a
 // newborn changes little for later, and that forced handling makes foals avoid
 // people, so the first weeks count for little here and force counts against.
+// The headcollar and the leading have no last day: whoever starts late can still
+// have a riding horse, only later.
 export type Lesson={id:string,name:string,from:number,to?:number,after?:string[],sex?:number[],minutes:number,drift:Partial<Record<'calm'|'bold'|'careful'|'friendly'|'quick',number>>,trust:number,skill?:Partial<Record<'strength'|'stamina'|'supple'|'rideable'|'technique'|'courage',number>>,says:string}
 export const lessons:readonly Lesson[]=[
  {id:'touch',name:'Be there',from:0,to:12,minutes:10,drift:{friendly:1},trust:3,says:'Sit down in the straw and wait. The nose comes by itself.'},
- {id:'halter',name:'First headcollar',from:2,to:26,minutes:10,drift:{calm:1},trust:3,says:'On, a scratch, off again. No pulling.'},
- {id:'follow',name:'Walk beside the dam',from:4,to:24,after:['halter'],minutes:15,drift:{friendly:1,calm:1},trust:4,says:'A hand on the chest and one behind. She goes ahead, the foal learns to be led.'},
+ {id:'halter',name:'First headcollar',from:2,minutes:10,drift:{calm:1},trust:3,says:'On, a scratch, off again. No pulling.'},
+ {id:'follow',name:'Learning to be led',from:4,after:['halter'],minutes:15,drift:{friendly:1,calm:1},trust:4,says:'A hand on the chest and one behind. The dam goes ahead, and the foal finds out that this is how it is done.'},
  {id:'feet',name:'Pick up feet',from:6,to:60,after:['touch'],minutes:10,drift:{calm:2},trust:3,says:'The farrier will be grateful for the next twenty years.'},
  {id:'wean',name:'Weaning with a friend',from:24,to:36,minutes:0,drift:{calm:2,friendly:1},trust:2,says:'Two together cry half as long. Alone, it remembers.'},
  {id:'show',name:'Show in hand',from:40,to:156,after:['follow'],minutes:30,drift:{bold:2,calm:-1},trust:3,skill:{courage:2},says:'Plaited and polished, and frightened of the loudspeaker for ten minutes.'},

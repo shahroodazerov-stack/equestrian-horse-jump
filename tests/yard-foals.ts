@@ -8,7 +8,7 @@ import {ages,colts,empties,fillies,lessons,losses} from '../content/yard/names'
 import {books,elders,heredity,newcomer,six,stallions,type Stallion} from '../content/yard/stallions'
 import {coatOf,copies,exactCoat,read,write} from '../web/yard/genes'
 import {costOf,inbredOf,inbreeding,keyOf,nameOf,parentsOf,sayLine,shared,stallion,treeOf,type Register,type Tree} from '../web/yard/pedigree'
-import {birth,bookAt,chanceOf,clock,cover,covering,daysOf,indexOf,inSeason,lives,nightOf,outcome,parentOf,portrait,riskOf,shown,sireIn,sireOf,waysOf,withBlood,type Born,type Parent} from '../web/yard/foal'
+import {birth,bookAt,chanceOf,clock,cover,covering,daysOf,indexOf,inSeason,lives,nightOf,outcome,papersOf,parentOf,portrait,riskOf,shown,sireIn,sireOf,waysOf,withBlood,type Born,type Parent} from '../web/yard/foal'
 import {ageAt,bodyAt,guessed,heightAt,heightOf,jumpOf,levelOf,open,partOf,ripeAt,teach,within,worn} from '../web/yard/growth'
 import {lifeFor} from '../web/yard/origin'
 import {moment,seasonOf,sound,traitsOf,weekOf,type Life} from '../web/yard/life'
@@ -164,6 +164,9 @@ const breed=(s:Stallion|string,i:number,seed:number,at=moment(1,16)):Born=>birth
  // A youngster that is given time grows calmer and trusts. Forced, it does not.
  const raise=(kind:number)=>{let l=b;for(let w=0;w<260;w++)for(const q of open(l,l.born+w).slice(0,1))l=teach(l,q.id,kind,l.born+w).life;return l},kind=raise(1),rough=raise(0)
  assert.ok(kind.trust>b.trust+25&&rough.trust<b.trust,'Trust '+[b.trust,kind.trust,rough.trust]);assert.ok(kind.drift[0]>4&&rough.drift[0]<0&&kind.drift.every(d=>Math.abs(d)<=20));assert.ok(sound(kind)&&sound(rough))
+ // A foal that nobody touched for three years is ridden all the same, a little later.
+ {let l=b,backed=0;for(let w=156;w<260;w+=2)for(const q of open(l,l.born+w).slice(0,1)){l=teach(l,q.id,.8,l.born+w).life;if(q.id==='back')backed=w}assert.ok(backed>160&&backed<208,'Backed in week '+backed)}
+ assert.equal(open(from(1),moment(3,20)).length,0,'A bought horse knows all this')
  assert.ok(open(kind,b.born+300).length===0,'Everything learned');assert.ok(!open(b,b.born).some(q=>q.id==='back'));for(const q of lessons)for(const a of q.after??[])assert.ok(lessons.some(z=>z.id===a))
  say('## From foal to horse','','| Age | Height, cm | Leg | Chest | Trunk | Weight | May jump | Stage |','| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |',...[[0,'birth'],[13,'3 months'],[26,'6 months'],[52,'1 year'],[104,'2 years'],[156,'3 years'],[208,'4 years'],[260,'5 years'],[572,'11 years'],[936,'18 years']].map(([w,n])=>{const at=b.born+Number(w),f=bodyAt(b,at),y=seasonOf(at)-seasonOf(b.born);return '| '+n+' | '+heightAt(b,at)+' | '+f.leg.toFixed(2)+' | '+f.depth.toFixed(2)+' | '+f.trunk.toFixed(2)+' | '+f.weight.toFixed(2)+' | '+(y<5?'not yet':(Math.min(heightOf(within(b,at)),heightOf(b.cap))/100).toFixed(2)+' m')+' | '+ageAt(b,at).name+' |'}),'')
 }
@@ -178,7 +181,7 @@ function decade(way:'careful'|'greedy'|'random',run:number){
  const career=3+run,reg:Register={},r=dice('breeder',way,run),rows:{jump:number,best:number,whole:number,care:number,heart:number,f:number,sires:number,coats:number,top:number}[]=[]
  let herd:Mare[]=[0,1,2,3].map(i=>{const l=from(run*7+i*11,[140,145,145,150][i],(run+i)%6,['darkbay','chestnut','black','bright'][i]),key='m'+i;reg[key]=['Mare',l.sire,l.dam];return {life:l,key}})
  for(let g=1;g<=10;g++){
-  const season=1+(g-1)*4,book=bookAt(career,season),papers={...book.own,...reg},at=moment(season,16),warm=book.list.filter(s=>books[s.book].kind==='warmblood'&&waysOf(s,season).includes('natural')&&season-s.born>=4),foals:(Born&{key:string})[]=[],used=new Set<string>(),worths=new Map(way==='careful'?warm.map(s=>[s.key,indexOf(sireIn(career,s),season-s.born).value]):[])
+  const season=1+(g-1)*4,book=bookAt(career,season),papers=papersOf(career,season,reg),at=moment(season,16),warm=book.list.filter(s=>books[s.book].kind==='warmblood'&&waysOf(s,season).includes('natural')&&season-s.born>=4),foals:(Born&{key:string})[]=[],used=new Set<string>(),worths=new Map(way==='careful'?warm.map(s=>[s.key,indexOf(sireIn(career,s),season-s.born).value]):[])
   herd.forEach((m,i)=>{
    const dam=parentOf(m.life,m.key,at)
    for(let k=0;k<3;k++){

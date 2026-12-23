@@ -1,7 +1,8 @@
 // From the first day to the last field: how tall, how it is built, what it may
 // do and how far work can bring it at each age.
-import {clamp,skills,tempers,type Life,type Moment,type Six} from './life'
+import {clamp,skills,tempers,write,type Life,type Moment,type Six} from './life'
 import {ages,lessons,measures,type Lesson,type Part} from '../../content/yard/names'
+import {ownPrefix} from './pedigree'
 
 export const weeks=(l:{born:Moment},at:Moment)=>Math.max(0,at-l.born)
 // Exact age in years. The calendar age, by which classes go, is `ageOf`.
@@ -60,9 +61,16 @@ export function ageAt(l:{born:Moment},at:Moment):Age{
  const w=weeks(l,at),y=Math.floor(at/52)-Math.floor(l.born/52)
  return ages.find(a=>a.until==='weeks'?w<a.to:y<=a.to)??ages.at(-1)!
 }
-// What can be done with this horse now that has not been learned yet.
-export const learned=(l:Pick<Life,'diary'>,id:string)=>l.diary.some(e=>e[1]==='learned'&&e[2]===id)
-export function open(l:Pick<Life,'born'|'diary'|'sex'>,at:Moment):Lesson[]{
+// What can be done with this horse now that has not been learned yet. Only a
+// horse whose dam stood in the yard was brought up here. All others came with
+// their schooling done.
+export const homebred=(l:Pick<Life,'dam'>)=>l.dam.startsWith(ownPrefix)
+const said=(l:Pick<Life,'diary'>,what:string,id?:string)=>l.diary.some(e=>e[1]===what&&(id===undefined||e[2]===id))
+const before=(id:string):string[]=>[id,...(lessons.find(q=>q.id===id)?.after??[]).flatMap(before)],toBack=new Set(before('back'))
+// The first rider is a line of its own in the diary, and nobody gets that far
+// without a headcollar.
+export const learned=(l:Pick<Life,'diary'|'dam'>,id:string)=>!homebred(l)||said(l,'learned',id)||toBack.has(id)&&said(l,'backed')
+export function open(l:Pick<Life,'born'|'diary'|'sex'|'dam'>,at:Moment):Lesson[]{
  const w=weeks(l,at)
  return lessons.filter(q=>w>=q.from&&w<=(q.to??1e9)&&!learned(l,q.id)&&(!q.after||q.after.every(a=>learned(l,a)))&&(!q.sex||q.sex.includes(l.sex)))
 }
@@ -74,8 +82,7 @@ export function teach(l:Life,id:string,kind:number,at:Moment):{life:Life,went:'w
  const k=clamp(kind,0,1),quick=(l.nature[4]-50)/200,good=k*(1+quick),went=good>.62?'well':good>.35?'so':'badly',s=went==='well'?1:went==='so'?.35:-.8
  const drift=l.drift.map((d,i)=>{const by=(q.drift[tempers[i]]??0)*s;return clamp(Math.round((d+by*(1-Math.abs(d)/26))*10)/10,-20,20)}) as Life['drift']
  const trust=clamp(Math.round((l.trust+q.trust*s)*10)/10),skill=l.skill.map((v,i)=>{const by=q.skill?.[skills[i]]??0;return by&&s>0?Math.min(within(l,at)[i],Math.round(v+by*s)):v}) as Six
- const said:Life['diary'][number]=[at,went==='badly'?'balked':'learned',id]
- return {life:{...l,drift,trust,skill,diary:[...l.diary,said]},went}
+ return {life:write({...l,drift,trust,skill,diary:[...l.diary]},at,...(went==='badly'?['balked',id]:id==='back'?['backed']:['learned',id]) as [string,...string[]]),went}
 }
 // White hairs round the eyes, a hollow back: 0 until fifteen, 1 at thirty.
 export const worn=(l:{born:Moment},at:Moment)=>clamp((years(l,at)-15)/15,0,1)
