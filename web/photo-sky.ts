@@ -54,7 +54,7 @@ export function rigFor(c:Course):Rig{
  const day=(c.circuit?.site??0)>9&&!c.night&&c.circuit?.hour!=='evening'&&c.mode!==2,low=day?clip((.60-surveyed(stops[c.circuit!.site].place!).sun[1])/.14,0,1):0
  if(low)rig={...rig,sun:max(rig.sun,4.9)*(1+.14*low),sky:min(rig.sky,1.15)*(1-.14*low),tint:rig.tint.map((v,i)=>v+(([1.15,1,.72][i]-v)*.8*low)) as Rig['tint']}
  // The survey of a newer venue is true to scale, and so is its air.
- return stops[c.circuit?.site??0].murk&&c.mode!==1&&c.mode!==2?{...rig,haze:.00022*murk,polar:c.night||c.circuit?.hour==='evening'?0:[1,2,12,14,25,26].includes(plateFor(c))?.4:1}:rig
+ return stops[c.circuit?.site??0].murk&&c.mode!==1&&c.mode!==2?{...rig,haze:.00022*murk,polar:c.night||c.circuit?.hour==='evening'?0:[1,2,12,14,25,26].includes(plateFor(c))?.08:1}:rig
 }
 
 const plates=new Map<number,HTMLImageElement>()
