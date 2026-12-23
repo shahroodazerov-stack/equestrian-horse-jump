@@ -161,7 +161,7 @@ export function readiness(l:Life,at:Moment):Ready{
  for(const k of parts)by[k]=Math.round(clamp(by[k],-12,9)*10)/10
  const score=Math.round(clamp(62+(by.strength*1.2+by.supple*.8+by.rideable+by.technique+by.stamina*.8+by.courage+by.care)*1.12-clamp(60-b.legs)*1.2))
  const [fit]=formOf(l),sore=!!(b.hurt&&b.hurt[1]>at)||b.legs<50||(l.signs??[]).some(q=>q[0]==='heat'||q[0]==='short'),wild=clamp(usual+by.heat)>72&&by.heat>3
- const state:State=sore?'sore':hand<-.34?'over':fit<16?'soft':by.strength+by.stamina<-4?'flat':wild||hand>.6?'fresh':rust>.6?'rusty':score>=75?'right':'fair'
+ const state:State=sore?'sore':hand<-.34?'over':fit<16?'soft':by.strength+by.stamina<-6?'flat':wild||hand>.6?'fresh':rust>.6?'rusty':score>=75?'right':'fair'
  // The three things that say most, the ones that agree with the state first.
  const well=score>=66,why=[...gave].filter(q=>Math.abs(q[1])>=1.2).sort((a,b)=>Number((b[1]>0)===well)-Number((a[1]>0)===well)||Math.abs(b[1])-Math.abs(a[1])).slice(0,3).map(([k,n])=>[k,n>0] as [string,boolean])
  return {state,score,by,why}
