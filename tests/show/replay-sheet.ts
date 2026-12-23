@@ -50,6 +50,7 @@ await p.evaluate(async([ride,what,rich]:any)=>{
  if(what==='fence')film.fence(undefined,true)
  app.play=false
 },[ride,what,env.RICH==='1'] as any)
+await p.addStyleTag({content:'.ride-ui{opacity:0!important}'}) // the bar is asleep, as it is after a while
 const files:string[]=[]
 for(const [i,t] of ticks.entries()){
  await p.evaluate(async t=>{

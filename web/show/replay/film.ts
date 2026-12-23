@@ -164,6 +164,9 @@ function rest(){
  bar.classList.toggle('asleep',asleep)
  const want=asleep?0:full,d=want-app.bottomInset
  app.bottomInset=app.cfg.reduced||Math.abs(d)<.002?want:app.bottomInset+d*Math.min(1,dt*7)
+ // A replay that stands draws no more pictures. It gets a few until the frame has
+ // made room for the bar, or the words would lie over the buttons.
+ if(!app.play&&app.bottomInset!==want)queueMicrotask(()=>{app.lastView=0})
 }
 for(const kind of ['pointermove','keydown','wheel'])window.addEventListener(kind,stir,{passive:true})
 // A finger has not seen the buttons that it lands on. Its first touch only wakes them.

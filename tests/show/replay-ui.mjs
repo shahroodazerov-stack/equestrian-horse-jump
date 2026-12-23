@@ -61,7 +61,10 @@ try{
   // The round to its end: the fence comes by itself and stands there with its words.
   await p.evaluate(()=>{seek(app.run.rec.ticks-200)});if(!(await state(p)).play)await act(p,'play')
   await until(p,()=>!!document.querySelector('#why'));s=await state(p);assert.ok(s.tick<s.ticks-1000,'Back at the fence')
-  await p.evaluate(()=>{warp=4});await until(p,()=>!app.play);await p.evaluate(()=>{warp=1});s=await state(p);assert.match(s.why,/took the rail/);await shot(p,'end')
+  await p.evaluate(()=>{warp=4});await until(p,()=>!app.play);await p.evaluate(()=>{warp=1});s=await state(p);assert.match(s.why,/took the rail/)
+  // The bar comes back, and the words and plates make room for it.
+  await p.waitForTimeout(900);const lap=await p.evaluate(()=>{const top=document.querySelector('.ride-ui').getBoundingClientRect().top;return [...document.querySelectorAll('#why,#lines .tip:not([hidden])')].filter(e=>e.getBoundingClientRect().bottom>top+1).map(e=>e.innerText)})
+  assert.deepEqual(lap,[],'Nothing lies over the buttons');await shot(p,'end')
   // Play once more is the round from the start.
   await p.keyboard.press('Space');await p.waitForTimeout(100);s=await state(p);assert.ok(s.play&&s.tick<100&&s.why===''&&s.list>10)
   // The bar goes while nobody touches it, and the picture takes its place.
