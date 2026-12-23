@@ -435,7 +435,7 @@ function guide(){
   const straight=i&&last.k&&g.k&&last.d[0]*g.d[0]+last.d[1]*g.d[1]>.96&&course.mode!==2
   const count=straight?Math.max(0,(distance-last.l-3.6)/stride):0
   return `<tr><td>${g.k?label(g):''}</td><td>${g.k?['',g.l?'Oxer':'Vertical','Open water','Timber','Bank','Brush','Ditch'][g.k]:label(g)}</td><td>${g.h&&g.k!==2?g.h.toFixed(2):''}</td><td>${g.k&&g.l?g.l.toFixed(2):''}</td><td>${distance?distance.toFixed(1)+' m':''}</td>${course.mode===2?'':`<td>${count?count.toFixed(1):''}</td>`}</tr>`}),'Fences')
- panel('Course guide',titleOf(course),`<div class="grid"><div><div class="card">${guideCanvas}</div><p class="under">${d?'Enter at A and ride towards C. X, in the middle, is marked on the plan only.':course.mode===2?'Where a fence has two pairs of flags, jump either one.':entryName(course,horse)+' covers '+stride.toFixed(2)+' m in a canter stride, with 1.80 m to land and 1.80 m to take off. Strides are counted on straight lines only.'}</p></div><div>${entries}<details><summary>Rules</summary>${rules()}</details></div></div>`,(!d?btn('walk','Walk the course'):'')+(!d&&course.mode!==2&&guideFrom==='brief'?btn('design','Plan the turns'):'')+btn('controls','Controls'),true)
+ panel('Course guide',titleOf(course),`<div class="grid"><div><div class="card">${guideCanvas}</div><p class="under">${d?'Enter at A and ride towards C. X, in the middle, is marked on the plan only.':course.mode===2?course.g.some(g=>g.alt)?'Where a fence has two pairs of flags, jump either one.':'':entryName(course,horse)+' covers '+stride.toFixed(2)+' m in a canter stride, with 1.80 m to land and 1.80 m to take off. Strides are counted on straight lines only.'}</p></div><div>${entries}<details><summary>Rules</summary>${rules()}</details></div></div>`,(!d?btn('walk','Walk the course'):'')+(!d&&course.mode!==2&&guideFrom==='brief'?btn('design','Plan the turns'):'')+btn('controls','Controls'),true)
  ui.querySelector('details')!.ontoggle=reveal
  map(el('course') as HTMLCanvasElement,course,guideFrom==='pause'?run.s:undefined,d?moves.flatMap(m=>m.path):planned||suggested(course,wide),true,true)
 }
@@ -455,12 +455,12 @@ function preferences(){
  name==='Save data'?savePage():name==='Credits'?creditsPage():''
  panel('Settings','',tabs(sections,settingTab,'tab',true)+(list?`<div class="options"><div>${rows}${extra}</div><aside id="about"></aside></div>`:extra),list?btn('reset','Reset '+name.toLowerCase()):'',true)
  if(list)explain(ui.querySelector<HTMLElement>('[data-line]')!)
- if(name==='Save data'&&import.meta.env.PROD){
+ if(name==='Save data'&&import.meta.env.PROD&&!window.desktop){
   const pack=el('pack')
   if(offlineText)pack.textContent=offlineText
   else fetch('./manifest.json').then(r=>r.json()).then((items:{bytes:number}[])=>{
-   if(!offlineText)pack.textContent='Game files · '+(items.reduce((n,f)=>n+f.bytes,0)/1e6).toFixed(2)+' MB before browser storage overhead.'
-  }).catch(()=>{if(!offlineText)pack.textContent='Connect to the host to install game files.'})
+   if(!offlineText)pack.textContent='The whole game takes '+Math.round(items.reduce((n,f)=>n+f.bytes,0)/1e6)+' MB.'
+  }).catch(()=>{if(!offlineText)pack.textContent='Go online to install the game.'})
  }
 }
 const keyLabel=(id:string)=>keyname(cfg.bindings[id])

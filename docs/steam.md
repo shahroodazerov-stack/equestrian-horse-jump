@@ -2,9 +2,12 @@
 
 This is the working list for a release on Steam. The shell in `desktop/` is
 written and its parts that do not need Electron are tested
-(`tests/desktop.ts`). **The packaged program has not been run yet.** The
-machine it was written on could not fetch the Electron binary. Everything
-under "To do" is open until someone has done it on real hardware.
+(`tests/desktop.ts`). The Linux package has been built with Electron 45.8.2 and
+started under a virtual screen with a software renderer: the pages open, a new
+career is saved to disk, it is still there after a restart, and Quit ends the
+program. **No round has been ridden in it, and it has not been tried on real
+hardware or on Windows.** Everything under "To do" is open until someone has
+done it there.
 
 ## What the shell does
 
@@ -51,7 +54,11 @@ covered by the Steamworks agreement of the publisher.
 4. **Steam pages**: app, depots for Windows and Linux, launch options
    (`The Last Stride.exe`, `the-last-stride`), achievements, cloud, pictures.
 5. **Rights.** Close every line in "Licences and names" below.
-6. **Overlay.** Check that Shift+Tab draws over the game. The shell sets the
+6. **Slow graphics cards.** Chromium restarts its graphics process when one step
+   takes too long, and the game then shows "Display interrupted" with a button
+   to start again. With the software renderer this happened on the first page.
+   Watch for it on the slowest machine that is to be supported.
+7. **Overlay.** Check that Shift+Tab draws over the game. The shell sets the
    two switches the library asks for. If frames drop with them, leave them out
    and lose the overlay only.
 

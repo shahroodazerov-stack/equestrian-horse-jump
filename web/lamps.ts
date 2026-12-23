@@ -65,7 +65,7 @@ export function results(score:T.Group,course:Course){
  const limit=Math.floor(allowed/6000)+':'+String(Math.floor(allowed/100)%60).padStart(2,'0')+'.'+String(allowed%100).padStart(2,'0')
  let last=''
  const draw=(time:string,fault:string,name:string,number:string)=>{
-  const key=[time,fault,name,number].join('|');ctx.canvas.dataset.clock=time
+  const key=[time,fault,name,number].join('|');Object.assign(ctx.canvas.dataset,{clock:time,faults:fault})
   if(last===key)return
   const title=time==='FINAL',intro=number==='MARKOPOULO'
   ctx.fillStyle=shade;ctx.fillRect(0,0,w,h)
