@@ -13,7 +13,8 @@ import {saluteAt} from '../../grip'
 import {rumble} from '../../haptics'
 import {coreVersion} from '../../ride/core'
 import {asksHimself,helpAt} from '../../ride/help'
-import {because,distance,markOf,whyAt} from '../../ride/words'
+import {helpFor,helpNow,steer} from '../../interface/aids'
+import {aidsName} from '../../interface/aids-page'
 import {coreOf,newest,ratedVersion} from '../../riding-core'
 import {Run} from '../../run'
 import {judgeJump,toBeat,twoRounds} from '../../show'
@@ -33,7 +34,7 @@ import {goHome,nextLesson} from '../pages/home'
 import {classResult,results,rivals} from '../pages/results'
 import {onScreen} from '../screens'
 import {app,motion} from '../state'
-import {aids,caption,hudView,notify,rate} from './hud'
+import {aids,caption,hudView,notify} from './hud'
 import {tell} from './listen'
 import {groundEvent} from './replay'
 // A restart goes straight back to the start. The opening shot is for the
@@ -45,7 +46,8 @@ export function begin(again=false){
  // The rivals of a championship and of the career were measured on the older riding.
  const version=app.course.entry||app.round?ratedVersion:newest(app.course.mode)
  const mount={...neutral,...app.lessonAt>=0?schoolmaster:traitsOf(app.course.circuit?.mount??app.horse)}
- page('riding');app.pausedSteps=[];app.run=new Run(coreOf(version),app.course,app.horse,helpAt(app.lessonAt>=0?1:app.cfg.help,version),app.course.entry?app.tiredFrom:app.round?.fatigue||0,app.rideStart,undefined,{version,mount})
+ page('riding');app.pausedSteps=[];app.run=new Run(coreOf(version),app.course,app.horse,app.lessonAt>=0?helpAt(1,version):helpFor(app.cfg,version),app.course.entry?app.tiredFrom:app.round?.fatigue||0,app.rideStart,undefined,{version,mount})
+ if(app.lessonAt<0)steer(app.run,app.cfg)
  // Guided dressage follows the pattern, so the player can learn the aids.
  if(app.run.judge&&app.cfg.help===0)app.run.follow=true
  if(app.wide)app.run.rec.wide=true
@@ -68,9 +70,9 @@ export function begin(again=false){
 // the spot, where it earns a weak push instead of a refusal.
 function aidsNow(){
  const c=input.read(app.run.judge?.m?.special||0)
- c[6]=app.run.rec.help
+ c[6]=helpNow(app.run)
  if(c[5]&8){app.asked=app.run.s[0]}
- if(app.run.version<coreVersion&&app.run.rec.help===1&&!app.run.judge)c[5]=app.aidOn(app.course,app.run.s,c[5])
+ if(app.run.version<coreVersion&&c[6]===1&&!app.run.judge)c[5]=app.aidOn(app.course,app.run.s,c[5])
  return c
 }
 export function pause(reason=''){
@@ -79,7 +81,7 @@ export function pause(reason=''){
  const d=app.run.judge
  panel(tr`Paused`,titleOf(app.course),`<div class="stats">${stat(tr`Time`,time(app.run.s[26]))}${stat(d?tr`Score`:tr`Faults`,d?app.run.score.toFixed(2)+'%':String(+app.run.s[27].toFixed(1)))}</div>
  ${reason?'<p>'+reason+'</p>':''}${d&&!d.done?'<p class="now">'+say(d.m.name)+'. '+spoken(d.m.aid)+'.</p>':''}
- <div class="list">${app.course.entry?'':row('retry',tr`Restart`,'')}${row('guide',tr`Course guide`,'')}${row('line',app.run.follow?tr`Steer it yourself`:tr`Follow the line for me`,'')}${d?row('omit',tr`Skip this movement`,tr`Scores zero`):''}${row('photo',tr`Photo mode`,'')}${row('settings',tr`Settings`,'')}${app.lessonAt<0?row('retire',tr`Retire`,''):''}${app.course.entry?'':row('leave',tr`Main menu`,'')}</div>`,primary('continue',tr`Continue`),false,'')
+ <div class="list">${app.course.entry?'':row('retry',tr`Restart`,'')}${row('guide',tr`Course guide`,'')}${row('line',app.run.follow?tr`Steer it yourself`:tr`Follow the line for me`,'')}${d?row('omit',tr`Skip this movement`,tr`Scores zero`):''}${row('photo',tr`Photo mode`,'')}${d||app.lessonAt>=0?'':row('aids',tr`Assists`,'',aidsName())}${row('settings',tr`Settings`,'')}${app.lessonAt<0?row('retire',tr`Retire`,''):''}${app.course.entry?'':row('leave',tr`Main menu`,'')}</div>`,primary('continue',tr`Continue`),false,'')
 }
 export function resume(){
  page('riding');input.steps=app.pausedSteps.slice();app.pausedSteps=[];hudView();el('card').hidden=true;app.startWait=true;app.carry=0;app.lastView=0
@@ -93,6 +95,8 @@ function countIn(ms:number){
  const n=String(Math.ceil(app.grace/500))
  if(e.textContent!==n)e.textContent=n
 }
+// A fence met well enough that nobody has to say anything.
+const wellMet=(e:RideEvent)=>e.jump?Math.abs(e.jump.off??0)<.36:judgeJump(e.approach,app.course.g[e.index].w).grade>=2
 const jolts:number[]=[Happens.Stumble,Happens.Unseated,Happens.Spook,Happens.Buck]
 function record(e:RideEvent){
  const s=app.run.s
@@ -102,21 +106,13 @@ function record(e:RideEvent){
  if(!app.run.replaying){
   if(e.type===1&&s[6]>=3&&e.limb%2){rumble(input.index,(e.limb===3)===(s[8]>0)?'lead':'hoof',app.cfg.rumble);if((e.limb===3)===(s[8]>0))pulse()}
   if(e.type===2||e.type===9){caption(e.type===2?tr`Bell`:tr`Bell and applause`);rumble(input.index,'bell',app.cfg.rumble)}
-  if(e.type===3&&e.jump){
-   const at=distance(e.jump)
-   app.streak=at.grade>=2?app.streak+1:0
-   rate(at.label,['bad','late','good','best'][at.grade],at.metres)
-   rumble(input.index,'takeoff',app.cfg.rumble)
-  }else if(e.type===3&&app.course.mode!==1){
-   const jump=judgeJump(e.approach,app.course.g[e.index].w),early=app.asked<0?0:(e.tick-app.asked)/120-.5
-   app.streak=jump.grade>=2?app.streak+1:0
-   rate(jump.label,['bad','late','good','best'][jump.grade],jump.label==='Early'&&early>.05&&aids()===1?early.toFixed(1)+' s':'')
+  if(e.type===3&&app.course.mode!==1){
+   app.streak=wellMet(e)?app.streak+1:0
    rumble(input.index,'takeoff',app.cfg.rumble)
   }
   if(e.type===12)rumble(input.index,app.course.g[e.index]?.k===2?'water':'land',app.cfg.rumble)
   if([6,7,8].includes(e.type)){
-   const why=app.run.version<coreVersion?undefined:whyAt(app.run.rec.events,e),reason=why&&because(why.cause,why.off)
-   app.streak=0;rate(e.type===6?tr`Rail`:e.type===7?tr`Refusal`:tr`Water`,'fault','+'+(+e.value.toFixed(1))+(reason?' · '+reason:''));announce(tr`${eventLabel(e)}, ${e.value} faults`)
+   app.streak=0;announce(tr`${eventLabel(e)}, ${e.value} faults`)
    caption(e.type===6?tr`Rail falls`:e.type===7?tr`Horse stops`:tr`Splash`)
    rumble(input.index,e.type===6?'rail':'stop',app.cfg.rumble)
    if(e.type===7&&app.lessonAt<0&&aids()<2)notify(tr`Hold ${hint('down')} to step back, then ride at it again.`,3.4)
@@ -182,7 +178,7 @@ function honours(r:{status:number,score:number,time:number}){
  if(clear&&(app.course.id==='xc'||app.course.land)&&r.time<=app.course.limit)earn('field')
  if(app.course.mode===1&&r.score>=70)earn('dressage')
  const lifts=app.run.rec.events.filter(e=>e.type===3)
- if(clear&&asksHimself(app.run.rec)&&lifts.length>=10&&lifts.every(e=>(e.jump?distance(e.jump):judgeJump(e.approach,app.course.g[e.index].w)).grade>=2))earn('perfect')
+ if(clear&&asksHimself(app.run.rec)&&lifts.length>=10&&lifts.every(wellMet))earn('perfect')
 }
 // Advance the authoritative 120 Hz simulation between slow presents.
 // The display and the timer consume one elapsed-time accumulator on the

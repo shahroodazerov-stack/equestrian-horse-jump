@@ -8,10 +8,12 @@ import {rumble} from '../../haptics'
 import {map} from '../../map'
 import {hideMark,mark} from '../../marker'
 import {clip} from '../../mesh'
+import {aidsOf} from '../../interface/aids'
+import {stand} from '../../interface/tell'
 import {cameras} from '../../scene'
 import {phrase} from '../../score'
 import {RideEvent,gait} from '../../sim'
-import {approach} from '../../stride'
+import {approach,power} from '../../stride'
 import {stepOf} from '../../ride/help'
 import {announce,btn,el,only,ui} from '../../ui'
 import {on} from '../actions'
@@ -30,7 +32,7 @@ export function hudView(replay=false){
  const buttons=challenge(app.course)?[...touch.slice(0,4),['long',tr`Lengthen`],...touch.slice(4)]:touch,button=([id,name]:string[])=>`<button data-held="${id}">${(id==='jump'&&app.run.judge?tr`Prepare`:name)}</button>`
  const venue=app.lessonAt>=0?lessonTitle(app.lessonAt):app.course.mode===2&&!landOf(app.course)?tr`Attica`:townOf(app.course)
  const info=`<div class="hud" id="hud">${replay?'':`<div class="corner">${only('pause','pause',tr`Pause`)}</div><div id="card"><b>${venue}</b><span>${titleOf(app.course)}</span></div>`}
- <div id="note"></div><div id="mark" hidden aria-hidden="true"></div><div id="rating" aria-hidden="true"></div>
+ <div id="note"></div><div id="mark" hidden aria-hidden="true"></div>
  <div id="prompt"><div id="cue"></div><div id="bar" hidden><i></i></div></div>
  <div class="strap${app.run.judge?' test':''}"><img src="${colours(p.team)}" alt="${p.team}" width="60" height="40"><span class="who"><b>${p.name}</b><small>${entryName(app.course,app.horse)}</small></span><span class="pens" id="pens"><span class="sr">${app.run.judge?tr`Score`:tr`Faults`}</span><b id="fault"></b></span><span class="time" id="timer"><span class="sr">${tr`Time`}</span><b id="clock"></b></span><span class="tagline" id="clocktag"></span></div>
  <div id="caption" aria-hidden="true"></div><canvas id="radar" width="258" height="323" aria-label="${tr`Course map`}"></canvas></div>`
@@ -95,7 +97,7 @@ export function updateHud(){
  // Balance, against the line it has to reach before the fence.
  const low=cue?.[0]==='collect'
  el('bar').hidden=!low
- if(low)el('bar').style.setProperty('--v',(100*clip(s[11])).toFixed(0)+'%')
+ if(low)el('bar').style.setProperty('--v',(100*(filling<1?filling:clip(s[11]))).toFixed(0)+'%')
  const reached=marks&&!!near?.ready&&near.last&&aids()===1
  if(reached&&!app.lastReady){if(app.cfg.beeps)app.audio.note(793,.036,.131);rumble(input.index,'spot',app.cfg.rumble)}
  app.lastReady=Number(reached)
@@ -113,6 +115,7 @@ export function updateHud(){
 // The marks that live in the picture: the number over the next fence and the
 // take-off spot. They are set after the frame is drawn, from its own camera.
 export function drawMarks(dt:number){
+ stand(dt)
  const s=app.run.s,on=app.screen==='riding'&&app.hud&&app.cfg.cues&&aids()<2&&!app.run.judge&&!app.photo
  const wide=app.opening&&s[5]===0
  app.view.takeOff(app.course,s,on&&aids()===1?near:undefined,dt)
@@ -120,7 +123,7 @@ export function drawMarks(dt:number){
  const split=s[25]>=0&&app.course.g[s[24]+1]?.alt
  const i=s[25]<0?0:s[24]+(split&&(app.run.rec.wide||s[20]===s[24]+1)?1:0)
  if(s[19]>.05&&s[19]<.75&&s[24]===s[34]){hideMark();return}
- mark(app.course,i,s,app.view.camera,near&&near.index===i?near:undefined)
+ mark(app.course,i,s,app.view.camera,near&&near.index===i?near:undefined,aidsOf(app.cfg).marks===2?9.4:5.4)
 }
 let shownTag=''
 let shownNote=''
@@ -135,9 +138,11 @@ function testCue():[string,string,boolean?]|undefined{
  if(!j.still&&j.moves[j.index+1]?.gait===0&&j.progress>.72&&len([s[1],s[2]],j.m.path.at(-1)!)<Math.max(1.75,s[4]*s[4]/9.4+.92))cue=['halt',tr`Halt at X`]
  return [cue[0],cue[1],j.still&&j.hold>=j.holdGoal]
 }
+let filling=1 // how full the canter is for the next fence
 function rideCue(g:Course['g'][number]):[string,string,boolean?]|undefined{
  const s=app.run.s,xc=app.course.mode===2,timed=challenge(app.course)
  if(s[19]>=0||!(s[2]>-61||xc)||s[29])return
+ filling=1
  if(s[28]&&s[5]===0&&s[21]<3.2)return ['down',tr`Hold to step back`]
  if(s[5]<3)return ['up',tr`Canter`]
  if(xc&&s[5]===3&&s[21]>18)return ['up',tr`Gallop`]
@@ -152,6 +157,8 @@ function rideCue(g:Course['g'][number]):[string,string,boolean?]|undefined{
   if(aids()===0||s[23]>0||app.streak>2)return
   return ['jump',tr`Jump`,near.ready]
  }
+ // Leg and hand together fill the canter. That is what clears a big fence.
+ if(near?.last&&near.strides<7&&(filling=power(g,s))<1)return ['collect',hint('up')+tr`Build power`]
  const held=input.held.has('long')||input.triggers>.5
  if(zone===Pace.Extend)return held?undefined:['long',tr`Lengthen`]
  if(zone===Pace.Settle)return held?['long',tr`Release`]:undefined
@@ -187,14 +194,6 @@ function replayMoment(){
   if(age<192)el('moment').textContent=j.done?tr`Final salute`:age<39?tr`Gather reins`:age<67?tr`Release right hand`:age<129?tr`Salute`:tr`Retake contact`
  }
  ;(el('seek') as HTMLInputElement).value=String(s[0]);el('replayclock').textContent=time(s[0]/120)+' / '+time(app.run.rec.ticks/120)
-}
-// A word as the horse leaves the ground, or the cost of a mistake.
-export function rate(txt:string,kind='',note=''){
- const e=document.getElementById('rating')
- if(!e||aids()===2&&kind!=='fault')return
- e.className='';e.innerHTML=`<b>${txt}</b>${note?`<span>${note}</span>`:''}`
- void e.offsetWidth // Restart the animation for back-to-back fences.
- e.className='show '+kind
 }
 // What the buttons do.
 on('hud',()=>{app.hud=!app.hud;updateHud();if(el('lesson'))el('lesson').classList.toggle('below',app.hud)})

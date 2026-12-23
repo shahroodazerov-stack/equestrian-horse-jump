@@ -3,19 +3,17 @@ import {coursesAt,visit} from '../../../content/circuit'
 import {Course,label} from '../../../content/courses'
 import {lessons as course4} from '../../../content/lessons'
 import {challenge,goldTime} from '../../../content/pace'
-import {Happens} from '../../../content/ride-events'
 import {awards} from '../../awards'
 import {lessonTitle} from '../../coach'
 import {convert} from '../../competition'
 import {splitSheet} from '../../field'
 import {reduceSheet} from '../../judging'
-import {coreVersion} from '../../ride/core'
 import {stepOf} from '../../ride/help'
-import {advice,distance,markOf,whyAt} from '../../ride/words'
 import {coreOf} from '../../riding-core'
 import {Run} from '../../run'
 import {field,judgeJump,placed,ranked,styleScore,twoRounds,type Line,type Mark} from '../../show'
 import {empty} from '../../sim'
+import {cover,report} from '../../interface/report'
 import {btn,panel} from '../../ui'
 import {Ride} from '../../vault'
 import {page} from '../flow'
@@ -45,7 +43,7 @@ export function classResult(r:{status:number,score:number,time:number}):Outcome{
  if(place&&(!old||place<old))career.places[of.id]=place
  return {rows,place,waiting:false,class:of}
 }
-function fieldReport(ride:Ride){
+export function fieldReport(ride:Ride){
  const rows=splitSheet(ride)
  if(rows.length<2)return ''
  const lines=rows.map(v=>{
@@ -55,20 +53,24 @@ function fieldReport(ride:Ride){
  const header=`<span class="tag">${tr`Sectors`}</span><p class="splits">${tr`A circle lowers the speed of its sector. Load is how tired the horse is at the end of it.`}</p>`
  return header+table([tr`Sector`,tr`Split`,tr`m/min`,tr`Load`,tr`Faults`,tr`Line`],lines,tr`Cross-country sector splits`)
 }
+// Jumping and cross-country are written on the report of web/interface. The
+// sheet of marks below is for dressage.
 export function results(){
  // After a career round Esc leads back to the show, not out of the career.
  page('results',app.course.entry?'career':'home')
+ if(app.course.mode===1)marks();else report()
+}
+function marks(){
  const r=app.lastResult,d=app.course.mode===1,res=r.result,q=app.round,out=app.outcome,lesson=app.lessonAt,own=app.course.entry?career.after():undefined
  const sheet=reduceSheet(r.events,r.marks,d)
- const miss=sheet.events.find(e=>[6,7,8,14,15,Happens.RiderFall].includes(e.type))
+ const miss=sheet.events.find(e=>[6,7,8,14,15].includes(e.type))
  const jumps=d?[]:jumpMarks(r)
  const analysis=d?!r.marks.length?'':table([tr`Movement`,tr`Coef.`,tr`Mark`,tr`Notes`],r.marks.map(m=>`<tr><td>${btn('moment'+Math.max(0,m.tick-450),m.name,'link')}</td><td>${m.coef}</td><td>${m.mark.toFixed(1)}</td><td>${say(m.reason)}</td></tr>`),tr`Test marks`):
  jumps.length?`<div class="fences" role="group" aria-label="${tr`Fences. Select one to watch it.`}">${jumps.map(q=>`<button class="g${q.grade}" data-act="moment${Math.max(0,q.tick-160)}">${q.fence}<small>${q.name}</small></button>`).join('')}</div>`:''
  const takeoff=miss&&r.events.find(e=>e.type===3&&e.attempt===miss.attempt)
  const approach=takeoff?.approach||miss?.approach
  const late=miss?.type===6&&approach&&approach[4]>.25&&approach[1]>=.72
- const why=miss&&r.version>=coreVersion&&[6,7,8,Happens.RiderFall].includes(miss.type)?whyAt(r.events,miss):undefined
- const reason=!miss?'':why?advice(why.cause,why.off):miss.type===7?({pace:tr`Too slow. Build a steady canter first.`,line:tr`Too far from the middle. Aim for the centre earlier.`,angle:tr`Too much of an angle. Leave room to straighten after the turn.`,request:tr`No aid at the spot. ${(stepOf(r)<2&&app.course.mode!==2?tr`Ask when the front feet reach the white mark.`:tr`Ask on the last stride, ${(app.course.mode===2?'6–10':challenge(app.course)?'4–5.5':'3–6')} m out.`)}`} as Record<string,string>)[miss.decision||'request']:
+ const reason=!miss?'':miss.type===7?({pace:tr`Too slow. Build a steady canter first.`,line:tr`Too far from the middle. Aim for the centre earlier.`,angle:tr`Too much of an angle. Leave room to straighten after the turn.`,request:tr`No aid at the spot. ${(stepOf(r)<2&&app.course.mode!==2?tr`Ask when the front feet reach the white mark.`:tr`Ask on the last stride, ${(app.course.mode===2?'6–10':challenge(app.course)?'4–5.5':'3–6')} m out.`)}`} as Record<string,string>)[miss.decision||'request']:
  miss.type===6?(approach&&approach[1]<.72?tr`The balance went in the turn. Collect before it.`:late?tr`The aid came a stride too soon. Wait for the last stride.`:tr`Let the canter settle and ask a little later.`):
  miss.type===8?tr`Keep the canter forward to the far edge.`:tr`Jump the fences in order, with the red flag on your right.`
  const musical=d&&app.course.id==='music'&&r.marks.length?stat(tr`Timing`,(100*r.marks.reduce((total,m)=>total+m.metrics[5]*m.coef,0)/r.marks.reduce((total,m)=>total+m.coef,0)).toFixed(1)+'%'):''
@@ -93,21 +95,20 @@ function jumpMarks(r:Ride):JumpMark[]{
   if(!g.k)return
   const lift=r.events.filter(e=>e.type===3&&e.index===i).at(-1),bad=r.events.find(e=>[6,7,8,14].includes(e.type)&&e.index===i)
   if(!lift&&!bad)return
-  const landed=r.version>=coreVersion?r.events.filter(e=>e.type===Happens.Jumped&&e.index===i).at(-1):undefined
-  const mark=landed?markOf(landed):lift?.jump?distance(lift.jump):lift?judgeJump(lift.approach,g.w):{label:tr`Refusal`,grade:0}
+  const mark=lift?judgeJump(lift.approach,g.w):{label:tr`Refusal`,grade:0}
   if(bad){mark.grade=0;mark.label=({6:tr`Rail`,7:tr`Refusal`,8:tr`Water`,14:tr`Hit`} as Record<number,string>)[bad.type]}
   list.push({...mark,fence:label(g),tick:(bad??lift)!.tick,name:mark.label,height:g.h})
  })
  return list
 }
-function leaders(out:Outcome){
+export function leaders(out:Outcome){
  const rows=ranked(out.rows),mine=rows.findIndex(q=>q.you),two=twoRounds(out.class)&&!out.waiting
  const shown=rows.map((q,i)=>({q,i})).filter(({i})=>i<(mine<8?8:7)||i===mine)
  const cell=(faults:number,t:number)=>`<td>${faults===99?'':faults}</td><td>${faults===99?tr`Eliminated`:time(t)}</td>`
  return table(['',tr`Rider`,tr`Horse`,...two?[tr`Round`,'',tr`Jump-off`,'']:[tr`Faults`,tr`Time`]],shown.map(({q,i})=>`<tr class="${q.you?'me':''}"><td>${q.out?'':i+1}</td><td>${teamFlag(q.team)}${q.name}</td><td>${q.horse}</td>${q.out?`<td></td><td>${tr`Eliminated`}</td>${(two?'<td></td><td></td>':'')}`:cell(q.faults,q.time)+(two?q.off?cell(q.off.faults,q.off.time):'<td></td><td></td>':'')}</tr>`),tr`Standings`).replace('class="scroll"','class="scroll leaders"')
 }
 const reelCams=[3,7,5]
-function rollReel(jumps:JumpMark[]){
+export function rollReel(jumps:Pick<JumpMark,'grade'|'tick'|'height'>[]){
  if(!jumps.length)return
  const order=[...jumps].sort((a,b)=>Number(b.grade===0)-Number(a.grade===0)||b.height-a.height).slice(0,3)
  app.reel={run:new Run(coreOf(app.lastResult.version),app.course,app.horse,app.lastResult.help,app.lastResult.fatigue,app.lastResult.start,app.lastResult),ticks:order.map(q=>q.tick),i:0,at:0}
@@ -119,7 +120,7 @@ function cueReel(){
 }
 export function drawReel(dt:number){
  const r=app.reel!,s=r.run.s
- r.at+=Math.min(dt,.05)*120*.4;app.view.optics.side=.2
+ r.at+=Math.min(dt,.05)*120*.4;app.view.optics.side=Math.min(.4,cover/2)
  while(s[0]<r.at&&!r.run.finished&&s[0]<r.run.rec.ticks)r.run.step(empty(),e=>{if(e.type===1)app.view.land.step(e.u,e.v,s[3],e.tick,e.limb,e.value,e.impression)})
  app.view.draw(s,dt,s[0]/120,reelCams[r.i],false,app.cfg.dist,app.cfg.fov,0,0,r.run.sinceTouchdown(),false,false,r.run.prepared,r.run.leanAt(),r.run.lookAt(),r.run.rec.version,r.run.travelAt(),r.run.shoesAt(),r.run.rails)
  if(r.at>r.ticks[r.i]+125||s[0]>=r.run.rec.ticks||r.run.finished){r.i=(r.i+1)%r.ticks.length;cueReel()}

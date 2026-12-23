@@ -1,0 +1,25 @@
+/* What the interface is made of. Everything a player chooses from is leather,
+   everything that is written down is paper, and brass is where you are and
+   what is yours. In the ring there is none of it: there it is television.
+   The pictures come from tools/interface/materials.py. */
+@font-face{font-family:Besley;src:url(./material/besley.woff2) format('woff2');font-weight:400 900;font-display:block}
+:root{--serif:Besley,'Archivo Variable',Georgia,serif;--thread:#c4b38f;--brass:#d3ae62;--havana:#1f1510;--engraved:#21150a;--engraved-soft:#49330f;--paper-ink:#2a211a;--paper-soft:#6b5a48;--fault:#c0281e}
+/* Bridle leather. Lit from the upper left, darker towards the floor. */
+.leather{background:linear-gradient(100deg,#0000 55%,#ffe9c80b 86%,#0002 100%),linear-gradient(0deg,#0008,#0000 42%),url(./material/hide.webp) 0 0/28rem var(--havana)}
+/* The cut edge of a flap of leather with its crease and its saddle stitch.
+   For the right-hand side. */
+.seam:before{content:'';position:absolute;pointer-events:none;inset:0 0 0 auto;width:1.467rem;background:url(./material/seam.webp) 100% 0/1.467rem auto repeat-y}
+/* Gold blocking, as a saddler stamps a name. Titles on leather only. */
+.foil{font-family:var(--serif);font-weight:600;font-stretch:100%;letter-spacing:-.018em;line-height:.95;color:transparent;background:linear-gradient(168deg,#f3dfa9 0%,#cfa75a 38%,#f0d694 52%,#b88c43 78%,#e4c67f);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 -1px 0 #0009) drop-shadow(0 1px 0 #ffe9b81f)}
+/* The nameplate from a stable door. One on a page: it lies where you are. The
+   cursor (.here in style.css) is this plate. Set .plated only on what is no control. */
+.plated{color:var(--engraved);border:1px solid #0000;border-image:url(./material/plate.webp) 51 fill/1.133rem/.533rem;text-shadow:0 1px 0 #ffeebc80}
+/* Paper: the course plan, the start list, the judge's sheet, the report. */
+.paper{color:var(--paper-ink);background:linear-gradient(115deg,#fff5 0,#fff0 30%,#0000 70%,#5a3c140f),url(./material/paper.webp) #f1ead8;box-shadow:0 1px 2px #0009,0 14px 34px #0008}
+.paper :is(h2,h3){font-family:var(--serif)}
+.paper small{color:var(--paper-soft)}
+body.hc .leather{background:#000}
+body.hc .seam:before{display:none}
+body.hc .paper{background:#fff;color:#000;--paper-soft:#000}
+body.hc .plated{border-image:none;background:#ffd75e;color:#000;text-shadow:none}
+body.hc .foil{color:#fff;background:none;filter:none}
