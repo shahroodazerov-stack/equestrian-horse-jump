@@ -18,6 +18,7 @@ import {page} from '../flow'
 import {entrant,entryName,guideCanvas,hint,kindOf,mountOf,primary,reveal,rules,scenery,spoken,stat,table,time,title,titleOf,toast,townOf} from '../format'
 import {previewArena} from '../preview'
 import {pause} from '../ride/ride'
+import {aidsOf,presetAids,presetNames,presetOf,setAids} from '../../interface/aids'
 import {onScreen} from '../screens'
 import {app,assists} from '../state'
 import {career} from './career'
@@ -43,12 +44,12 @@ export function brief(){
  const openingRound=open&&twoRounds(app.course)&&!app.grandPrix
  const race=(timed?goal('Gold','Clear round',time(goldTime(app.course,app.horse)).slice(0,-3),'goldgoal'):'')+(open&&first&&lead&&!openingRound?goal(first.name,first.horse,time(lead)):'')
  const target=(race?'<div class="goals">'+race+'</div>':'')+(openingRound?`<p>${leader!.filter(q=>q.off).length} clear so far. A clear round goes to the jump-off.</p>`:'')
- const fresh=app.disk.rides.length<3
+ const fresh=app.disk.rides.length<3,own=!d&&!presetOf(aidsOf(app.cfg))
  const pressed=(k:string,verb:string)=>hint(k)&&`<span>${hint(k)}${verb}</span>`
  const keysline=!fresh?'':d?pressed('up','Trot')+pressed('halt','Halt')+pressed('jump','Salute')+pressed('line','Line help'):pressed('up',xc?'Canter, gallop':'Canter')+'<span>'+hint('left')+hint('right')+'Turn</span>'+(app.cfg.help?pressed('jump','Jump'):'')+pressed('long','Lengthen')+pressed('collect','Collect')
  panel(titleOf(app.course),stage,`<div class="grid event"><section><div class="stats">${facts}</div><p>${app.course.question}</p>${target}
  <div class="pairrow">${headOf(mountOf(app.course,app.horse))}<div><h3>${p.name} &amp; ${entryName(app.course,app.horse)}</h3><small>${p.team} ${p.bib}</small></div>${open?btn('circuit','Change','link push'):app.round&&app.round.stage?'':btn('pair','Change','link push')}</div>
- <span class="tag">Riding aids</span>${tabs(assists,app.cfg.help,'help')}<p>${d?['The horse follows the pattern. You ask for the gaits and movements.','You ride the pattern. Prompts name each aid.','No prompts.'][app.cfg.help]:['The horse follows the line and jumps. You set the pace.','You steer and ask for each jump. A white mark shows the spot.','No marks, no plan.'][app.cfg.help]}</p>
+ <span class="tag">Riding aids</span>${tabs(assists,own?-1:app.cfg.help,'help')}<p>${own?'Set switch by switch.':d?['The horse follows the pattern. You ask for the gaits and movements.','You ride the pattern. Prompts name each aid.','No prompts.'][app.cfg.help]:['The horse follows the line and jumps. You set the pace.','You steer and ask for each jump. A white mark shows the spot.','No marks, no plan.'][app.cfg.help]}${d?'':' '+btn('aids','Each assist','link')}</p>
  ${xc&&app.course.g.some(g=>g.alt)?'<span class="tag">At split fences</span>'+tabs(['Direct','Wide'],Number(app.wide),'route'):''}
  ${ghostControl()}${keysline?`<div class="keys">${keysline}</div>`:''}${app.round?btn('draw','Start list and standings','link'):''}${app.round&&app.round.stage?`<p>Carried score ${app.round.field.find(q=>q.player)!.total.toFixed(2)}${app.round.id==='dress'?'%':''}</p>`:''}</section><section class="card">${timed?`<div class="maptabs" role="group" aria-label="Show course section">${['Whole','Start','Middle','Finish'].map((name,i)=>`<button data-stage="${i}" aria-pressed="${!i}">${name}</button>`).join('')}</div>`:''}${guideCanvas}${timed?'<div class="keyline"><span>Lengthen</span><span>Settle</span></div>':''}</section></div>`,
  primary('start','Ride')+(!d&&!xc?btn('warm','Walk in'):'')+btn('guide','Course guide')+btn('controls','Controls'),true,'Back',scenery(app.course))
@@ -108,7 +109,7 @@ export function arrive(c:Course,then:()=>void){
 // What the buttons do.
 on('pair',()=>pairing())
 on('route*',id=>{app.wide=!!id;brief()})
-on('help*',id=>{app.cfg.help=id;settings();brief()})
+on('help*',id=>{setAids(app.cfg,presetAids[presetNames[id]]);settings();brief()})
 on('guide map',()=>{if(app.screen==='riding')pause();app.guideFrom=app.screen;guide()})
 on('walk',()=>walk())
 on('design',()=>design())

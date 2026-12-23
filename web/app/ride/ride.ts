@@ -8,6 +8,7 @@ import {Ghost,keepBest,personal,splitSheet} from '../../field'
 import {saluteAt} from '../../grip'
 import {rumble} from '../../haptics'
 import {helpFor,helpNow,steer} from '../../interface/aids'
+import {aidsName} from '../../interface/aids-page'
 import {coreOf,liveCore,newest} from '../../riding-core'
 import {Run} from '../../run'
 import {judgeJump,toBeat,twoRounds} from '../../show'
@@ -71,7 +72,7 @@ export function pause(reason=''){
  const d=app.run.judge
  panel('Paused',titleOf(app.course),`<div class="stats">${stat('Time',time(app.run.s[26]))}${stat(d?'Score':'Faults',d?app.run.score.toFixed(2)+'%':String(+app.run.s[27].toFixed(1)))}</div>
  ${reason?'<p>'+reason+'</p>':''}${d&&!d.done?'<p class="now">'+d.m.name+'. '+spoken(d.m.aid)+'.</p>':''}
- <div class="list">${app.course.entry?'':row('retry','Restart','')}${row('guide','Course guide','')}${row('line',app.run.follow?'Steer it yourself':'Follow the line for me','')}${d?row('omit','Skip this movement','Scores zero'):''}${row('photo','Photo mode','')}${row('settings','Settings','')}${app.lessonAt<0?row('retire','Retire',''):''}${app.course.entry?'':row('leave','Main menu','')}</div>`,primary('continue','Continue'),false,'')
+ <div class="list">${app.course.entry?'':row('retry','Restart','')}${row('guide','Course guide','')}${row('line',app.run.follow?'Steer it yourself':'Follow the line for me','')}${d?row('omit','Skip this movement','Scores zero'):''}${row('photo','Photo mode','')}${d||app.lessonAt>=0?'':row('aids','Assists','',aidsName())}${row('settings','Settings','')}${app.lessonAt<0?row('retire','Retire',''):''}${app.course.entry?'':row('leave','Main menu','')}</div>`,primary('continue','Continue'),false,'')
 }
 export function resume(){
  page('riding');input.steps=app.pausedSteps.slice();app.pausedSteps=[];hudView();el('card').hidden=true;app.startWait=true;app.carry=0;app.lastView=0

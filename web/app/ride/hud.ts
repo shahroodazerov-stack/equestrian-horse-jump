@@ -7,6 +7,7 @@ import {rumble} from '../../haptics'
 import {map} from '../../map'
 import {hideMark,mark} from '../../marker'
 import {clip} from '../../mesh'
+import {aidsOf} from '../../interface/aids'
 import {stand} from '../../interface/tell'
 import {cameras} from '../../scene'
 import {phrase} from '../../score'
@@ -120,7 +121,7 @@ export function drawMarks(dt:number){
  const split=s[25]>=0&&app.course.g[s[24]+1]?.alt
  const i=s[25]<0?0:s[24]+(split&&(app.run.rec.wide||s[20]===s[24]+1)?1:0)
  if(s[19]>.05&&s[19]<.75&&s[24]===s[34]){hideMark();return}
- mark(app.course,i,s,app.view.camera,near&&near.index===i?near:undefined)
+ mark(app.course,i,s,app.view.camera,near&&near.index===i?near:undefined,aidsOf(app.cfg).marks===2?9.4:5.4)
 }
 let shownTag=''
 let shownNote=''

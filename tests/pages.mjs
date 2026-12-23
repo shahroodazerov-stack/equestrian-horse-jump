@@ -90,7 +90,7 @@ async function reach(p,name){
 const routes={
  'Main menu':[],Training:['train'],'Cross-country school':['train','field'],Championships:['comp'],'Grand Prix':['circuit'],Stable:['stable'],Replays:['archive'],
  'Grand Prix briefing':['circuit','enterGP'],'Course guide':['circuit','enterGP','guide'],'Plan the turns':['circuit','enterGP','guide','design'],
- 'Dressage briefing':['comp','disc1','quick0'],'Dressage guide':['comp','disc1','quick0','guide'],'Cross-country briefing':['train','school5'],'Championship briefing':['comp','disc0','program0'],'Start list':['comp','disc0','program0','draw'],
+ Assists:['circuit','enterGP','aids'],'Dressage briefing':['comp','disc1','quick0'],'Dressage guide':['comp','disc1','quick0','guide'],'Cross-country briefing':['train','school5'],'Championship briefing':['comp','disc0','program0'],'Start list':['comp','disc0','program0','draw'],
  ...Object.fromEntries(['Riding','Controls','Controller','Graphics','Sound','Display','Save data','Credits'].map((n,i)=>['Settings, '+n,['settings','tab'+i]]))
 }
 async function visit(p,path){
