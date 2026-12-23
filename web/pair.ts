@@ -18,6 +18,7 @@ import {mouthing} from './attention'
 import {articulate} from './anatomy'
 import {fit} from './fit'
 import {rigPoints,ironHeight as ironsFor} from './horse/rig-points'
+import {strap,measured,type Grip} from './horse/rein-strap'
 import {hide} from './hide'
 import {breathing} from './coat'
 import {eyes} from './eyes'
@@ -49,23 +50,14 @@ function link(g:T.Object3D,a:T.Vector3,b:T.Vector3){
  const d=b.clone().sub(a);g.position.copy(a);g.scale.y=d.length()
  g.quaternion.setFromUnitVectors(V(0,1,0),d.normalize())
 }
-// Elliptical leather section. A single flat ribbon disappears if viewed
-// edge-on. Orient the broad face across the tangent at every point.
-function rein(parent:T.Object3D,low:boolean,side:number,leather:string){
- const keeper=reinEnd(parent,side,low,leather),next=V()
- // Preserve the hand and bit contact centres. Give the edge-on leather
- // a little extra coverage at the smaller internal resolution.
- const thickness=low?.0064:.0042
- const n=spans,sides=6,geom=new T.BufferGeometry(),idx:number[]=[]
- const pos=new T.BufferAttribute(new Float32Array((n+1)*sides*3),3).setUsage(T.DynamicDrawUsage)
- for(let i=0;i<n;i++)for(let j=0;j<sides;j++){
-  const a=i*sides+j,b=i*sides+(j+1)%sides
-  idx.push(a,b,a+sides,b,b+sides,a+sides)
- }
- geom.setIndex(idx);geom.setAttribute('position',pos)
- const strap=mesh(parent,geom,bridleLeather(leather))
- strap.frustumCulled=false
- const first=V(),last=V(),tangent=V(),broad=V(),thin=V(),offset=V(),hang={sag:0,bow:0,time:Infinity,speed:0}
+// A flat strap from the bit to the hand. It turns by about 40 degrees on the
+// way, so the broad side shows from the rail and from the saddle.
+function rein(parent:T.Object3D,low:boolean,side:number,leather:string,grip:Grip){
+ const keeper=reinEnd(parent,side,low,leather),next=V(),n=spans
+ const {geometry,lay,done,material}=strap(n,leather,grip)
+ const band=measured(mesh(parent,geometry,material))
+ band.name='Rein';band.frustumCulled=false
+ const first=V(),last=V(),tangent=V(),out=V(),point=V(),hang={sag:0,bow:0,time:Infinity,speed:0}
  // A point on the rein as it lies now, counted from the bit.
  const along=(u:number,out:T.Vector3)=>{
   const {sag,bow,time,speed}=hang,arc=sin(u*pi);out.lerpVectors(first,last,u)
@@ -74,26 +66,19 @@ function rein(parent:T.Object3D,low:boolean,side:number,leather:string){
  function set(start:T.Vector3,grip:T.Vector3,sag:number,bow:number,time=Infinity,speed=0){
   first.copy(start);last.copy(grip);Object.assign(hang,{sag,bow,time,speed})
   for(let i=0;i<=n;i++){
-   const t=i/n,arc=sin(t*pi),rate=pi*cos(t*pi)
-   const wave=reinWave(t,time,sag,speed)
+   const t=i/n,rate=pi*cos(t*pi),wave=reinWave(t,time,sag,speed)
    const slope=wave?(reinWave(t+.001,time,sag,speed)-reinWave(t-.001,time,sag,speed))*500:0
    tangent.subVectors(grip,start);tangent.y-=sag*rate+slope;tangent.z+=bow*rate;tangent.normalize()
-   broad.set(-tangent.y,tangent.x,0).normalize()
-   thin.crossVectors(tangent,broad)
-   if(i===1){
-    next.lerpVectors(start,grip,t)
-    next.y-=arc*sag+wave;next.z+=arc*bow
-    keeper(start,next)
-   }
-   for(let j=0;j<sides;j++){
-    const a=j*2*pi/sides
-    offset.lerpVectors(start,grip,t).addScaledVector(broad,.009*cos(a)).addScaledVector(thin,thickness*sin(a))
-    pos.setXYZ(i*sides+j,offset.x,offset.y-arc*sag-wave,offset.z+arc*bow)
-   }
+   along(t,point)
+   if(i===1)keeper(start,next.copy(point))
+   // Upright at the ring. The fist takes it between two fingers with the
+   // thumb on top, so it turns flat on its way there and faces the rider.
+   const lean=.26*ramp(t,.04,.34)-.72*ramp(t,.40,.97),hold=ramp(t,.40,.43)
+   lay(i,point,tangent,out.set(0,sin(lean),side*cos(lean)),{width:.0084+.0011*hold,thick:.0019+.0008*hold,sewn:Number(t<.12),grip:hold})
   }
-  pos.needsUpdate=true;geom.computeVertexNormals()
+  done()
  }
- return {first,last,set,along,leather:strap}
+ return {first,last,set,along,leather:band}
 }
 // Millimetres of vertical displacement at the withers and croup.
 // End values vanish. Blend the two fractional endpoints, then evaluate
@@ -138,7 +123,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  const {mane,set:setMane}=crest(root,horse,turnout,plaited,bonnet)
  const tail=plume(body,low,mount,turnout)
  const rear=[V(),V(),V(),V()]
- const reins=sx.map(side=>Array.from({length:dress?2:1},()=>rein(root,low,side,leather)))
+ const reins=sx.map(side=>Array.from({length:dress?2:1},()=>rein(root,low,side,leather,dress?'stops':'rubber')))
  const fork=!dress&&turnout.breast==='martingale'?martingale(root,leather,turnout.metal==='brass',low):undefined,slides=reins.map(r=>r[0].along)
  // Rider. Hands, feet and seat are independent targets. The helmet stays level through the fold.
  const person=dressed(who,mode,low,kit),build=person.fit

@@ -7,6 +7,7 @@ import {visit,coursesAt} from '../content/circuit'
 import {Run} from '../web/run'
 import {empty} from '../web/sim'
 import {lookOf} from '../web/wardrobe'
+import {sides} from '../web/horse/rein-strap'
 import {mare} from './rig-canvas'
 const {pair}=await import('../web/pair')
 
@@ -21,7 +22,7 @@ for(let tick=1;tick<=1000;tick++){
  if(tick<240)continue
  actor.pose(run.s,run.s[0]/120,0,run.sinceTouchdown(run.s),false,run.prepared,run.leanAt(run.s),run.lookAt(run.s))
  fork.arms.forEach(({ring,pos},side)=>{
-  let long=0;const rings=pos.count/6,centre=(i:number,o:T.Vector3)=>{o.set(0,0,0);for(let j=0;j<6;j++)o.add(new T.Vector3().fromBufferAttribute(pos,i*6+j));return o.divideScalar(6)}
+  let long=0;const rings=pos.count/sides,centre=(i:number,o:T.Vector3)=>{o.set(0,0,0);for(let j=0;j<sides;j++)o.add(new T.Vector3().fromBufferAttribute(pos,i*sides+j));return o.divideScalar(sides)}
   centre(0,p);for(let i=1;i<rings;i++){centre(i,q);long+=q.distanceTo(p);p.copy(q)}
   worst.long=Math.max(worst.long,long);worst.least=Math.min(worst.least,long)
   let off=9,at=0;for(let u=0;u<=1;u+=.002){const d=actor.reins[side][0].along(u,p).distanceTo(ring.position);if(d<off){off=d;at=u}}
