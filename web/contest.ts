@@ -135,20 +135,20 @@ export type Standing={row:Row,place:number,key:number[],total:number}
 export function standings(c:Class,rows:readonly Row[],stage=c.stages-1):Standing[]{
  const lead=c.kind==='championship'?Math.min(...rows.filter(q=>!q.r[0]?.[2]).map(q=>q.r[0]?.[1]??Infinity)):0
  const list=rows.map(row=>{
-  const [a,b,d]=row.r.slice(0,stage+1),gone=a?.[2]?1:0
+  const [a,b,d]=row.r.slice(0,stage+1),[gone,fell,lost]=[a,b,d].map(q=>q?.[2]?1:0)
   let key:number[],total=a?.[0]??0
   switch(c.kind){
    case 'speed':case 'clock':case 'derby':case 'ride':key=[gone,a[0],a[1]];break
    case 'phases':key=[gone,a[0],a[3]??a[1]];break
-   case 'grandprix':case 'jumpoff':key=b?[gone,0,0,b[2],b[2]?0:b[0],b[2]?0:b[1]]:[gone,a[0],1,0,0,a[1]];if(b)total=b[0];break
-   case 'final':total=a[0]+(b?.[0]??0);key=b?[gone,b[2],0,total,b[1]]:[gone,0,1,a[0],a[1]];break
+   case 'grandprix':case 'jumpoff':key=b?[gone,0,0,fell,fell?0:b[0],fell?0:b[1]]:[gone,a[0],1,0,0,a[1]];if(b)total=b[0];break
+   case 'final':total=a[0]+(b?.[0]??0);key=b?[gone,fell,0,total,b[1]]:[gone,0,1,a[0],a[1]];break
    case 'bars':{const r=row.r.slice(0,stage+1),n=r.filter(q=>!q[0]&&!q[2]).length;total=n;key=[gone&&!n?1:0,-n,r[n]?.[0]??0];break}
-   case 'combined':total=Math.round((a[0]+(b?.[0]??0))*10)/10;key=[gone||(b?.[2]??0),total,b?.[1]??a[0]];break
-   case 'nations':total=a[0]+(b?.[0]??0);key=[gone,total,(a[1]+(b?.[1]??0))];break
+   case 'combined':total=Math.round((a[0]+(b?.[0]??0))*10)/10;key=[gone||fell,total,b?.[1]??a[0]];break
+   case 'nations':total=a[0]+(b?.[0]??0);key=[gone||fell,stage&&!b?1:0,total,a[1]+(b?.[1]??0)];break
    case 'championship':{
     const first=gone?20:Math.round(((a[1]-lead)*.5+a[0])*100)/100
     total=Math.round((first+(b?.[0]??0)+(d?.[0]??0))*100)/100
-    key=[gone||(b?.[2]??0)||(d?.[2]??0),stage===2&&!d?1:0,total,(d??b??a)[1]];break
+    key=[gone||fell||lost,stage===2&&!d?1:0,total,(d??b??a)[1]];break
    }
   }
   return {row,key,total,place:0}
@@ -191,7 +191,7 @@ export function teams(c:Class,rows:readonly Row[],of:(id:number)=>string,upTo=c.
    const scores=members.map(q=>({f:!q.r[s]||q.r[s][2]?worst[s]:c.kind==='championship'&&!s?first.get(q.id)!:q.r[s][0],t:q.r[s]?.[2]?200:q.r[s]?.[1]??200})).sort((a,b)=>a.f-b.f||a.t-b.t).slice(0,3)
    rounds.push(Math.round(scores.reduce((n,q)=>n+q.f,0)*100)/100);if(s===stages-1)time=scores.reduce((n,q)=>n+q.t,0)
   }
-  return {team,rounds,total:Math.round(rounds.reduce((n,v)=>n+v,0)*100)/100,time,place:0,riders:members.map(q=>({id:q.id,scores:q.r.slice(0,stages).map((r,s)=>r[2]?'E':String(c.kind==='championship'&&!s?first.get(q.id)!:r[0]))}))}
+  return {team,rounds,total:Math.round(rounds.reduce((n,v)=>n+v,0)*100)/100,time,place:0,riders:members.map(q=>({id:q.id,scores:q.r.slice(0,stages).map((r,s)=>r[2]?r[2]>1?'R':'E':String(c.kind==='championship'&&!s?first.get(q.id)!:r[0]))}))}
  }).sort((a,b)=>a.total-b.total||a.time-b.time)
  list.forEach((q,i)=>q.place=i+1)
  return list

@@ -115,6 +115,7 @@ export function lineups(w:World,seed:number,season:number,week:number,ranks:Rank
 
 // One round. A rider is measured by the height they are at home at: above it
 // rails fall quickly, below it they seldom do.
+// `out` is 1 for an elimination and 2 for a rider who retired.
 export type Sheet=[faults:number,time:number,out:number,part?:number]
 export type Task={course:Course,tall:number,way:'clock'|'allowed'|'jumpoff'|'field',big:boolean,grass:boolean,build:number,hard:number,split?:number}
 // Metres a second of a quiet clear round on an even stride. A field is set to
@@ -132,7 +133,7 @@ export function round(q:Rival,h:Mount,t:Task,r:Dice,falls?:Record<number,number>
   if(field){if(r()<.011*(1.5-a)*(c.fords?.includes(g.num)?2.4:1)){stops++;faults+=stops===1?20:40}if(stops>2){out=1;break}continue}
   const p=rail*(g.l&&g.k===1?1.14:1)*(g.part>1?1.3:1)*(i===1?.7:g.num===c.g.at(-2)!.num?1.25:1)
   if(r()<p){faults+=4;if(falls)falls[i]=(falls[i]??0)+1}
-  if(r()<rail*.055){stops++;faults+=4;if(stops>1||r()<.3){out=1;break}}
+  if(r()<rail*.055){stops++;faults+=4;if(stops>1||r()<.3){out=stops>1?1:2;break}}
  }
  const swift=clamp((a*62+q.s*.22+13+q.q*1.7)/100,0,1.05),v=stride[t.build]*[.982,1,1.02][t.hard]
  let time:number

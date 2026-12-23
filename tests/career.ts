@@ -96,6 +96,9 @@ const cls=(kind:Class['kind'],stages=1,more:Partial<Class>={}):Class=>({kind,nam
  ok.equal(f.filter(q=>q.r.length>1).length,10);ok.equal(standings(fin,f)[0].row.id,3)
  const cup=cls('nations',2),nation=(id:number)=>id<5?'GER':'FRA',c=[row(1,[0,70,0],[4,70,0]),row(2,[4,70,0],[0,70,0]),row(3,[12,70,0],[4,70,0]),row(4,[0,70,0],[8,70,0]),row(5,[0,70,0],[0,70,0]),row(6,[0,70,0],[0,70,0]),row(7,[4,71,0],[0,20,1]),row(8,[8,70,0],[4,70,0])]
  ok.deepEqual(teams(cup,c,nation).map(t=>[t.team,t.rounds,t.place]),[['FRA',[4,4],1],['GER',[4,8],2]],'The worst score of each round is dropped')
+ const lone=standings(cup,[row(1,[0,70,0],[0,20,2]),row(2,[8,70,0],[8,70,0]),row(3,[0,69,0])])
+ ok.deepEqual(lone.map(q=>[q.row.id,q.place]),[[2,1],[3,2],[1,0]],'Two rounds come before one, and a rider who retires in either has no place')
+ ok.deepEqual(standings(gp,[row(1,[0,70,0],[0,20,2]),row(2,[0,70,0],[8,44,0]),row(3,[4,60,0])]).map(q=>[q.row.id,q.place]),[[2,1],[1,2],[3,3]],'A retirement in the jump-off comes last of those who rode in it')
 }
 ok.equal(tourPoints(1),20);ok.equal(tourPoints(17),0)
 {

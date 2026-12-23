@@ -240,7 +240,8 @@ function colours(team:string){
 const entrant=()=>course.entry?{...pairs[horse],...course.entry,bib:pairs[course.entry.rider].bib}:pairs[horse]
 const entryName=(c:Course,h:number)=>c.entry?c.entry.horse:c.circuit?mounts[c.circuit.mount][0]:pairs[h].horse
 // At a venue the city is shown on its own, so leave it out of the title.
-const titleOf=(c:Course)=>c.circuit?c.name.slice(stops[c.circuit.site].city.length+3):c.name
+const townOf=(c:Course)=>landOf(c)?.city??stops[c.circuit?.site??0].city
+const titleOf=(c:Course)=>c.name.startsWith(townOf(c)+' · ')?c.name.slice(townOf(c).length+3):c.name
 const classes=['Grand Prix','Speed class','Classic','Challenge']
 const kindOf=(c:Course)=>classes[coursesAt(c.circuit!.site).findIndex(q=>q.id===c.id)]??'Class'
 function resumable(){
@@ -387,7 +388,7 @@ const touch=[['left','◀'],['right','▶'],['down','−'],['up','+'],['jump','E
 function hudView(replay=false){
  const p=entrant()
  const buttons=challenge(course)?[...touch.slice(0,4),['long','Extend'],touch[4]]:touch
- const info=`<div class="hud" id="hud">${replay?'':`<div class="corner">${only('pause','pause','Pause')}</div><div id="card"><b>${course.circuit?stops[course.circuit.site].city:'Athens'}</b><span>${titleOf(course)}</span></div>`}
+ const info=`<div class="hud" id="hud">${replay?'':`<div class="corner">${only('pause','pause','Pause')}</div><div id="card"><b>${townOf(course)}</b><span>${titleOf(course)}</span></div>`}
  <div id="note"></div><div id="rating" aria-hidden="true"></div><div id="aim" hidden><i></i><span></span></div>
  <div id="prompt"><div id="pips"></div><div id="cue"></div></div>
  <div class="strap"><img src="${colours(p.team)}" alt="${p.team}" width="60" height="40"><span class="who"><b>${p.name}</b><small>${entryName(course,horse)}</small></span><span class="pens" id="pens"><span class="sr">${run.judge?'Score':'Faults'}</span><b id="fault"></b></span><span class="time" id="timer"><span class="sr">Time</span><b id="clock"></b></span></div>
@@ -525,11 +526,11 @@ function rate(txt:string,kind=''){
 let journey=0
 function arrive(c:Course,then:()=>void){
  if(arrived(c))return then()
- const ticket=++journey,note=document.createElement('div')
+ const ticket=++journey,note=document.createElement('div'),town=townOf(c)
  document.getElementById('preparing')?.remove()
- note.id='preparing';note.setAttribute('role','status');note.textContent='Travelling to '+stops[c.circuit!.site].city+'…'
+ note.id='preparing';note.setAttribute('role','status');note.textContent='Travelling to '+town+'…'
  document.body.append(note)
- travel(c).then(()=>{note.remove();if(ticket===journey)then()},()=>{note.remove();if(ticket===journey)toast('Unable to load '+stops[c.circuit!.site].city+'. Check the connection and try again.')})
+ travel(c).then(()=>{note.remove();if(ticket===journey)then()},()=>{note.remove();if(ticket===journey)toast('Unable to load '+town+'. Check the connection and try again.')})
 }
 function begin(){
  if(!arrived(course)){arrive(course,begin);return}
@@ -785,7 +786,7 @@ function results(){
  const headline=res.status!==1?endings[res.status]:d?res.score.toFixed(2)+'%':res.score?+res.score.toFixed(2)+(res.score===1?' fault':' faults'):'Clear'
  const facts=(own?.facts??'')+(out?.place?stat('Place',ordinal(out.place)):'')+stat('Time',time(res.time))+(jumps.length?stat('Style',String(styleScore(jumps.map(q=>q.grade)))):'')+musical+(course.id==='event'?stat('Eventing penalties',String(convert(res.score))):'')+(!d&&res.status===1&&res.score&&sheet.timeFaults?stat('Time faults',String(sheet.timeFaults)):'')
  panel(headline,titleOf(course)+' · '+entryName(course,horse),`<div class="${q?'grid':''}"><div>${reward?`<div class="goldgoal">${reward}</div>`:''}<div class="stats">${facts}</div>${coaching}${analysis}${course.mode===2?fieldReport(r):''}${out?leaders(out):own?.body??''}</div>${q?standings(q):''}</div>`,
- own?own.actions+(r.steps.length?btn('last','Replay'):''):(out?.waiting?primary('jumpOff','Ride the jump-off'):q?.reason==='Championship complete'?primary('salute','Closing salute'):q&&!q.ended?primary('resume','Next round'):course===intro&&res.status===1?primary('school1','Schooling round'):!q?primary('start','Ride again'):primary('comp','Championships'))+(course.circuit?btn('circuit','Choose a class'):'')+(rehearsal&&course.mode===2?btn('practicebrief','Practice options'):'')+(r.steps.length?btn('last','Replay'):'')+btn('home','Main menu'),!!q||d||course.mode===2,'')
+ own?own.actions+(r.steps.length?btn('last','Replay'):''):(out?.waiting?primary('jumpOff','Ride the jump-off'):q?.reason==='Championship complete'?primary('salute','Closing salute'):q&&!q.ended?primary('resume','Next round'):course===intro&&res.status===1?primary('school1','Schooling round'):!q?primary('start','Ride again'):primary('comp','Championships'))+(course.circuit?btn('circuit','Choose a class'):'')+(rehearsal&&course.mode===2?btn('practicebrief','Practice options'):'')+(r.steps.length?btn('last','Replay'):'')+btn('home','Main menu'),!!q||d||course.mode===2||!!own?.wide,'')
  if(!view.software&&!cfg.reduced&&!d&&r.steps.length)rollReel(jumps)
 }
 type JumpMark=Mark&{fence:string,tick:number,name:string,height:number}

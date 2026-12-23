@@ -259,7 +259,7 @@ export type Ridden={status:number,score:number,time:number,tired:number,part?:nu
 export type Verdict={cls:Class,stage:number,rows:Row[],board:Standing[],place:number,prize:number,points:number,again:boolean,teams?:Team[],team?:number,notes:string[]}
 export function ridden(c:Career,q:Ridden):Verdict|undefined{
  const t=ticket(c);if(!t)return
- const y=c.state!,v=y.visit!,l=v.live!,{cls,stage,horse,show,course}=t,out=Number(q.status!==1),flatwork=course.mode===1
+ const y=c.state!,v=y.visit!,l=v.live!,{cls,stage,horse,show,course}=t,out=q.status===1?0:q.status===6?2:1,flatwork=course.mode===1
  l.me.push([flatwork?out?60:whole((100-q.score)*15)/10:q.score,q.time,out,...(q.part!==undefined?[q.part]:[])] as Sheet)
  horse.fresh=tenth(clamp(horse.fresh-effortOf(course,cls.tall,horse),0,100));l.carry=clamp((q.tired-t.fatigue)*.5,0,.2)
  horse.rides++

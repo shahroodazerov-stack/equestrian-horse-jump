@@ -67,12 +67,12 @@ export function careerPages(h:Host){
   panel('A new career','',`<div class="grid found"><section>
   <span class="tag">Rider</span><div class="tabs">${pairs.map((p,i)=>`<button class="tab${i===draft.rider?' active':''}" data-act="c-rider${i}" aria-pressed="${i===draft.rider}">${p.name}</button>`).join('')}</div>
   <label class="field"><span>Name</span><input id="ridername" maxlength="26" autocomplete="off" spellcheck="false" value="${draft.name}"></label>
-  <span class="tag">Rides for</span><div class="lands" role="group" aria-label="Nation">${Object.keys(nations).map(t=>`<button data-act="c-nation${t}" aria-pressed="${t===draft.team}" title="${nations[t].country}">${fl(t)}<small>${t}</small></button>`).join('')}</div><p>The horses stand in ${n.yard}. Shows nearby cost less to reach.</p></section>
+  <span class="tag">Rides for</span><div class="lands" role="group" aria-label="Nation">${Object.keys(nations).map(t=>`<button data-act="c-nation${t}" aria-pressed="${t===draft.team}" title="${nations[t].country}">${fl(t)}<small>${t}</small></button>`).join('')}</div><p>The horses stand in ${n.yard}. Shows nearby cost less to reach.</p>
+  <span class="tag">Other riders</span>${tabs(['Forgiving','True to life','Hard'],draft.hard,'c-hard')}<p>${['They have more rails down and take less risk against the clock.','Clear rounds and times as in the real sport.','Fewer rails and faster jump-offs.'][draft.hard]} You can change this at any time.</p></section>
   <section><span class="tag">First horse</span><div class="heads" role="group" aria-label="Horse">${mounts.map(([,coat],i)=>`<button data-act="c-look${i}" aria-pressed="${i===draft.look}"><img alt="" src="./stable/head-${i}.webp"><small>${coat}</small></button>`).join('')}</div>
   <p>${['An even stride that suits every course.','A long stride. Fast between the fences, wide in the turns.','A short stride. Slower between the fences, quick in the turns.'][draft.look%3]}</p>
   <label class="field"><span>Name</span><input id="horsename" maxlength="26" autocomplete="off" spellcheck="false" value="${draft.horse}"></label>
-  <p>Eight years old and ready for 1.20 m. The trainer expects 1.50 m in the end.</p>${earned?`<p>Your earlier prize money adds ${money(earned)} to the ${money(K.start)} you start with.</p>`:''}
-  <span class="tag">Other riders</span>${tabs(['Forgiving','True to life','Hard'],draft.hard,'c-hard')}<p>${['They have more rails down and take less risk against the clock.','Clear rounds and times as in the real sport.','Fewer rails and faster jump-offs.'][draft.hard]} You can change this at any time.</p></section></div>`,
+  <p>Eight years old and ready for 1.20 m. The trainer expects 1.50 m in the end.</p>${earned?`<p>Your earlier prize money adds ${money(earned)} to the ${money(K.start)} you start with.</p>`:''}</section></div>`,
   primary('c-found','Start the first season'),true,from==='home'?'Main menu':'Back','1','career')
  }
  const typed=(id:string,was:string)=>{const v=(document.getElementById(id) as HTMLInputElement|null)?.value;return v===undefined?was:v.replace(/[<>&"\0]/g,'').replace(/\s+/g,' ').trim().slice(0,26)||was}
@@ -176,7 +176,7 @@ export function careerPages(h:Host){
   // What each rider brings into a later round, and the place in the class of those who have gone.
   const carry=stage&&['final','nations','championship','combined'].includes(k.kind)?new Map(standings(k,list,stage-1).map(q=>[q.row.id,q.total])):undefined,board=new Map(standings(k,list.slice(0,mine),stage).map(q=>[q.row.id,q.place]))
   const timed=!flat&&!(stage&&['nations','championship','combined'].includes(k.kind))&&k.kind!=='bars'
-  const rows=list.map((q,i)=>{const r=i<mine?q.r[stage]:undefined;return `<tr class="${q.id?i>mine?'wait':'':'me'}"><td>${i+1}</td><td>${fl(K.teamOf(y,q.id))}${K.nameOf(y,q.id)}</td><td>${q.h}</td><td>${rank.get(q.id)||''}</td>${carry?`<td>${carry.get(q.id)}</td>`:''}${r?r[2]?(timed?'<td></td>':'')+'<td>El.</td>':`<td>${r[0]}</td>${timed?`<td>${h.time(k.kind==='phases'?r[3]??r[1]:r[1])}</td>`:''}`:timed?'<td></td><td></td>':'<td></td>'}<td>${r&&board.get(q.id)||''}</td></tr>`})
+  const rows=list.map((q,i)=>{const r=i<mine?q.r[stage]:undefined;return `<tr class="${q.id?i>mine?'wait':'':'me'}"><td>${i+1}</td><td>${fl(K.teamOf(y,q.id))}${K.nameOf(y,q.id)}</td><td>${q.h}</td><td>${rank.get(q.id)||''}</td>${carry?`<td>${carry.get(q.id)}</td>`:''}${r?r[2]?(timed?'<td></td>':'')+`<td>${r[2]>1?'Ret.':'El.'}</td>`:`<td>${r[0]}</td>${timed?`<td>${h.time(k.kind==='phases'?r[3]??r[1]:r[1])}</td>`:''}`:timed?'<td></td><td></td>':'<td></td>'}<td>${r&&board.get(q.id)||''}</td></tr>`})
   const facts=flat?fig('Movements',String(courseMoves(course)))+fig('Arena','20 × 60 m'):fig('Height',at.land?m(Math.round(Math.max(...n.map(g=>g.h))*100)):m(k.kind==='bars'?k.tall+stage*10:Math.round(Math.max(...n.map(g=>g.h))*100)))+fig('Efforts',String(n.length))+fig('Length',metres(course.len)+' m')+(k.kind==='bars'?'':fig('Time allowed',h.time(course.limit).slice(0,-3)))
   const race=lead?`<p>${K.nameOf(y,lead.id)} leads with a clear round in ${h.time(lead.time)}.</p>`:first&&(k.kind==='grandprix'||k.kind==='jumpoff')?`<p>${many(l.rows.slice(0,l.at).filter(q=>!q.r[0][0]&&!q.r[0][2]).length,'clear round')} so far. Clear rounds go to the jump-off.</p>`:''
   frame(k.name,[at.city,days[k.day],stageName(k,stage)].filter(Boolean).join(' · '),`<div class="ring"><section><div class="figs">${facts}</div><p>${how[k.kind]}</p>${race}<p>${course.question}</p>
@@ -195,13 +195,15 @@ export function careerPages(h:Host){
  // Rounds, faults and prizes of one class.
  function sheet(k:Class,rows:Row[],upTo:number,open:boolean,full=true){
   const y=state(),board=standings(k,rows,upTo),mine=board.findIndex(q=>!q.row.id),shown=full?board.map((q,i)=>({q,i})):board.map((q,i)=>({q,i})).filter(({i})=>i<(mine<8?8:7)||i===mine)
-  // The page after a round leaves out the times of classes that are decided by faults over several rounds.
-  const n=Math.min(k.stages,upTo+1),phases=k.kind==='phases',combined=k.kind==='combined',brief=!full&&['final','championship','nations'].includes(k.kind),total=['final','championship','combined','nations'].includes(k.kind),money2=!open&&k.kind!=='nations',pts=!open&&k.points>0
-  const heads=combined?n>1?['>Dressage','>Cross-country','>Time']:['>Dressage']:k.kind==='bars'?Array.from({length:n},(_,i)=>'>'+m(Math.min(200,k.tall+i*10))):n>1?Array.from({length:n},(_,i)=>['>'+stageName(k,i),...brief?[]:['>Time']]).flat():['>Faults',phases?'>Second phase':'>Time']
+  // The page after a round leaves out the times that no longer decide: those of
+  // classes with faults over several rounds, and of the round before a jump-off.
+  const n=Math.min(k.stages,upTo+1),phases=k.kind==='phases',combined=k.kind==='combined',brief=(i:number)=>!full&&(['final','championship','nations'].includes(k.kind)||i<n-1),total=['final','championship','combined','nations'].includes(k.kind),money2=!open&&k.kind!=='nations',pts=!open&&k.points>0
+  const heads=combined?n>1?['>Dressage','>Cross-country','>Time']:['>Dressage']:k.kind==='bars'?Array.from({length:n},(_,i)=>'>'+m(Math.min(200,k.tall+i*10))):n>1?Array.from({length:n},(_,i)=>['>'+stageName(k,i),...brief(i)?[]:['>Time']]).flat():['>Faults',phases?'>Second phase':'>Time']
   const mark=(r:Row,i:number)=>{
-   const q=r.r[i],lone=k.kind==='bars'||combined&&!i||brief
+   const q=r.r[i],lone=k.kind==='bars'||combined&&!i||brief(i)
    if(!q)return lone?'<td></td>':'<td></td><td></td>'
-   if(q[2])return lone?'<td>El.</td>':'<td></td><td>El.</td>'
+   const off=q[2]>1?'Ret.':'El.'
+   if(q[2])return lone?`<td>${off}</td>`:`<td></td><td>${off}</td>`
    return `<td>${k.kind==='bars'&&!q[0]?'Clear':q[0]}</td>`+(lone?'':`<td>${h.time(phases?q[3]??q[1]:q[1])}</td>`)}
   return table(['>','Rider','Horse',...heads,...total?['>Total']:[],...money2?['>Prize']:[],...pts?['>Points']:[]],shown.map(({q})=>`<tr class="${q.row.id?'':'me'}"><td>${q.place||''}</td><td>${fl(K.teamOf(y,q.row.id))}${K.nameOf(y,q.row.id)}</td><td>${q.row.h}</td>${Array.from({length:n},(_,i)=>mark(q.row,i)).join('')}${total?`<td>${q.place?q.total:''}</td>`:''}${money2?`<td>${prizeOf(k,board,q.place)?money(prizeOf(k,board,q.place)):''}</td>`:''}${pts?`<td>${pointsOf(k,q.place)||''}</td>`:''}</tr>`),'Results','leaders'+(full?' tall':''))
  }
@@ -219,10 +221,11 @@ export function careerPages(h:Host){
  }
  let tired=0
  function after(){
-  const q=verdict;if(!q)return {facts:'',body:'',actions:primary('c-show','Back to the show')}
+  const q=verdict;if(!q)return {facts:'',body:'',wide:false,actions:primary('c-show','Back to the show')}
   const y=state(),v=y.visit!,done=v.done.at(v.next-1),stat=(k:string,b:string)=>`<div class="stat"><span class="tiny">${k}</span><strong>${b}</strong></div>`
   const last=v.done.filter(Boolean).length&&!q.again?done:undefined,side=sides(q.cls,q.rows,q.stage,false)
-  return {facts:(q.again?stat('Standing',q.place?ordinal(q.place):''):q.place?stat('Place',ordinal(q.place)):'')+(q.team?stat('Team',ordinal(q.team)):'')+(q.prize?stat('Prize money',money(q.prize)):'')+(q.points?stat('Ranking points',String(q.points)):''),
+  // Riders and teams beside each other need the whole width.
+  return {wide:!!side,facts:(q.again?stat('Standing',q.place?ordinal(q.place):''):q.place?stat('Place',ordinal(q.place)):'')+(q.team?stat('Team',ordinal(q.team)):'')+(q.prize?stat('Prize money',money(q.prize)):'')+(q.points?stat('Ranking points',String(q.points)):''),
    body:`<div class="classend">${q.notes.map(n=>`<p class="noteline">${n}</p>`).join('')}${side?`<div class="duo"><section>${sheet(q.cls,q.rows,q.stage,q.again,false)}</section><section>${side}</section></div>`:sheet(q.cls,q.rows,q.stage,q.again,false)}</div>`,
    actions:q.again?primary('c-next',q.cls.kind==='grandprix'||q.cls.kind==='jumpoff'?'To the jump-off':q.cls.kind==='bars'?'Next round, '+m(q.cls.tall+(q.stage+1)*10):q.cls.kind==='combined'?'To the cross-country':'To the '+(stageName(q.cls,q.stage+1)||'next round').toLowerCase()):primary('c-back','Back to the show')+(last?btn('c-sheet'+(v.next-1),'Full result','secondary'):'')}
  }
@@ -292,7 +295,7 @@ export function careerPages(h:Host){
   const grand=(q:K.Rec)=>q.k==='grandprix'||q.k==='final',won=y.log.filter(q=>q.n===1)
   const archive=()=>{
    const all=[...y.log].reverse(),part=all.slice(page*60,page*60+60)
-   return all.length?table(['Season','Week','Show','Class','>Height','Horse','>Place','>Faults','>Time','>Points','>Prize'],part.map(q=>row([q.s,q.w,fl(flagOf(q.p))+places[q.p].city+' <small>'+(q.l?levels[q.l]:'Nat.')+'</small>',kinds[q.k],m(q.h),q.o,q.n?`<b>${q.n}</b> <small>of ${q.of}</small>`:'El.',q.k==='bars'?'':q.f,q.t?h.time(q.t):'',q.q||'',q.e?money(q.e):''],false).replace('<tr',q.n===1?'<tr class="won"':'<tr')),'Results','tall')+(all.length>60?`<div class="inline">${page?btn('c-newer','Newer','link'):''}<small>${page*60+1}–${Math.min(all.length,page*60+60)} of ${all.length}</small>${(page+1)*60<all.length?btn('c-older','Older','link'):''}</div>`:''):'<p>No classes ridden yet.</p>'}
+   return all.length?table(['Season','Week','Show','Class','>Height','Horse','>Place','>Faults','>Time','>Points','>Prize'],part.map(q=>row([q.s,q.w,fl(flagOf(q.p))+places[q.p].city+' <small>'+(q.l?levels[q.l]:'Nat.')+'</small>',kinds[q.k],m(q.h),q.o,q.n?`<b>${q.n}</b> <small>of ${q.of}</small>`:'Out',q.k==='bars'?'':q.f,q.t?h.time(q.t):'',q.q||'',q.e?money(q.e):''],false).replace('<tr',q.n===1?'<tr class="won"':'<tr')),'Results','tall')+(all.length>60?`<div class="inline">${page?btn('c-newer','Newer','link'):''}<small>${page*60+1}–${Math.min(all.length,page*60+60)} of ${all.length}</small>${(page+1)*60<all.length?btn('c-older','Older','link'):''}</div>`:''):'<p>No classes ridden yet.</p>'}
   const honours=()=>{
    const stops=Object.values(places).filter(p=>!p.land),gp=new Map<string,K.Rec>();for(const q of y.log)if(grand(q)&&q.n&&(!gp.get(q.p)||q.n<gp.get(q.p)!.n||q.n===gp.get(q.p)!.n&&q.l>gp.get(q.p)!.l))gp.set(q.p,q)
    const wins=stops.filter(p=>gp.get(p.id)?.n===1).length,medals=y.medals.map((n,i)=>n?n+' '+['gold','silver','bronze'][i]:'').filter(Boolean).join(', ')
