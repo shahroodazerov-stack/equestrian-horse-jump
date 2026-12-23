@@ -60,8 +60,9 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
  }
  function view(dt:number,calm:boolean){
   const at=stand(),b=stall!,long={in:2.9,left:1.5,right:1.5,back:1.0}[way];walked=calm?long:Math.min(long,walked+dt)
-  // Out of the still picture one starts slowly.
-  const u=walked/long,k=way==='in'?1-(1-u**1.45)**2:1-(1-u)**2.6,left=1-k
+  // Out of the still picture one starts slowly, and not before the real one has
+  // come through: two pictures that move against each other are a ghost.
+  const u=Math.max(0,walked/long),k=way==='in'?1-(1-u**1.45)**2:1-(1-u)**2.6,left=1-k
   // The last steps up to the box. One slows down and does not stop dead.
   if(left>0){
    if(way==='in'){const f=narrow?first.tall:first.wide;at.from.lerp(b.at(f.from[0],f.from[1],f.from[2]),left);at.to.lerp(b.at(f.to[0],f.to[1],f.to[2]),left**1.5);at.fov=mix(at.fov,f.fov,left);at.from.y+=.018*Math.sin(walked*7.4)*left*(1-left)*4}
@@ -94,7 +95,7 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
  function show(g:Guest,from:Way){
   hear?.still();clear();const same=guest?.look===g.look&&!!horse;guest=g;if(!same)drop()
   if(!horse&&!g.away)horse=set.add(g.look,{seed:g.mood.seed,lively:g.mood.lively},undefined,0,g.body)
-  if(!horse)set.bare();stood();shine(g.hour??sky);if(!same||from!=='back')others.sit(g.beside??[]);way=from;walked=0;Object.assign(heard,{bolt:0,blew:0,itched:false,sniff:0,given:'',munch:0,free:false,came:false});reads=0;reading=false;cut=true;shown=0
+  if(!horse)set.bare();stood();shine(g.hour??sky);if(!same||from!=='back')others.sit(g.beside??[]);way=from;walked=from==='in'?-.6:0;Object.assign(heard,{bolt:0,blew:0,itched:false,sniff:0,given:'',munch:0,free:false,came:false});reads=0;reading=false;cut=true;shown=0
   // The one you come back to knows already who it is.
   if(horse)meet=meeting(stall!,horse,g.mood.manner,{seed:g.mood.seed,lively:g.mood.lively},from==='back'?1.6:from==='in'?-.35:.1)
   set.ready().catch(()=>{});view(0,false)
