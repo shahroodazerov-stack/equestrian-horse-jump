@@ -2,6 +2,7 @@
 // the horizontal pupil refracted through the cornea, and lashes on the lid.
 import * as T from 'three'
 import {V,rand} from './mesh'
+import {single} from './hair'
 import type {Fit} from './anatomy'
 
 type Eye=Fit&{gaze:number[],globe:number}
@@ -38,8 +39,8 @@ function wet(){
    // Threads run from the pupil outwards, gathered into folds.
    float fibre=en(vec2(ang*26.,iris*3.))*.5+en(vec2(ang*61.,iris*6.))*.3+en(vec2(ang*9.,iris*9.))*.35;
    // The white is brown near the iris. It shows, if at all, in the corners.
-   vec3 sclera=mix(vec3(.030,.019,.014),mix(vec3(.050,.030,.022),vec3(.20,.145,.118),smoothstep(20.5,24.5,abs(q.x))),smoothstep(1.10,1.34,limb));
-   vec3 tint=mix(vec3(.082,.0365,.0170),vec3(.046,.0205,.0105),smoothstep(.50,1.0,iris))*(.50+.88*fibre);
+   vec3 sclera=mix(vec3(.020,.012,.009),mix(vec3(.030,.018,.013),vec3(.105,.070,.056),smoothstep(20.5,24.5,abs(q.x))),smoothstep(1.10,1.34,limb));
+   vec3 tint=mix(vec3(.047,.0190,.0088),vec3(.024,.0100,.0056),smoothstep(.45,1.0,iris))*(.42+.95*fibre);
    // The cornea is a lens. It throws the light from above on the lower half of the iris.
    float well=smoothstep(9.,-10.,dot(iq,eyeUp));tint*=mix(.46,1.42,well*smoothstep(1.02,.66,iris)+.20*well);
    // Horizontal pupil, with the dark granules on its upper edge and small ones below.
@@ -63,40 +64,54 @@ function wet(){
     // lower lid stands a line of tears that catches the light.
     float comb=en(vec2(q.x*1.7+.25*q.y,q.y*.12))*.6+en(vec2(q.x*4.3+.6*q.y,q.y*.2))*.4;
     float lash=smoothstep(3.,9.5,q.y+4.*(comb-.5));
-    clearcoatSpecularIndirect*=(.16+.84*lidShade)*mix(1.,.18+.5*comb,lash);clearcoatSpecularDirect*=.45+.55*lidShade;
+    // A bright door or window opposite must not whiten the whole globe.
+    clearcoatSpecularIndirect*=1.6/(1.+32.*dot(clearcoatSpecularIndirect,vec3(.3,.6,.1)))*(.20+.80*lidShade)*mix(1.,.30+.6*comb,lash)*(.55+.45*smoothstep(-13.,4.,dot(q,eyeUp)));clearcoatSpecularDirect*=.45+.55*lidShade;
    #endif
    `)
  }
- m.customProgramCacheKey=()=>'horse-eye-3'
+ m.customProgramCacheKey=()=>'horse-eye-4'
  return m
 }
+// Where the edge of the upper lid runs, in millimetres from the middle of the globe:
+// back along the opening of the lids, up, and out. Read off the body.
+const margin=(a:number)=>[a,16.4*Math.sqrt(Math.max(0,1-((a+2.5)/27.8)**2)),21.6+.2*a] as const
+// Lashes stand in little sheaves, long over the front half, and slope down and
+// out before the eye. Each is a three-sided stalk that thins to nothing.
 function lashes(fit:Eye,side:number){
- const pos:number[]=[],r=rand(41),n=128
- const centre=V(fit.eye[0],fit.eye[1],Math.abs(fit.eye[2])*side)
- const back=V(fit.lid[0],fit.lid[1],0),length=back.length();back.normalize()
- const out=V(fit.gaze[0],fit.gaze[1],-fit.gaze[2]*side).normalize(),up=V().crossVectors(back,out).multiplyScalar(side<0?-1:1).normalize()
- if(up.y<0)up.negate()
- for(let i=0;i<n;i++){
-  const u=(i+.5+.8*(r()-.5))/n,x=(u-.5)*length*1.04,arc=Math.pow(Math.max(0,4*u*(1-u)),.62)*.0222
-  const root=centre.clone().addScaledVector(back,x).addScaledVector(up,arc-.001)
-  // Follow the globe outwards at this height, just under the lid.
-  const depth=Math.sqrt(Math.max(1e-6,fit.globe**2-Math.min(.9*fit.globe**2,x*x*.55+arc*arc)))
-  root.addScaledVector(out,depth+.0050)
-  const reach=(.017+.014*r())*(.45+.55*Math.sin(Math.PI*Math.min(1,u*1.12))),lean=(u-.5)*1.05+.25*(r()-.5)
-  const mid=root.clone().addScaledVector(out,reach*.62).addScaledVector(up,-reach*.20).addScaledVector(back,lean*reach*.4)
-  const tip=root.clone().addScaledVector(out,reach).addScaledVector(up,-reach*.30).addScaledVector(back,lean*reach)
-  const w=.00034+.00016*r()
-  for(const [a,b,c] of [[root,mid,1],[mid,tip,0]] as [T.Vector3,T.Vector3,number][]){
-   const s=c?w:w*.7,e=c?w*.7:w*.12
-   const A=a.clone().addScaledVector(back,-s),B=a.clone().addScaledVector(back,s),C=b.clone().addScaledVector(back,e),D=b.clone().addScaledVector(back,-e)
-   for(const v of [A,B,C,A,C,D])pos.push(v.x,v.y,v.z)
+ const pos:number[]=[],nor:number[]=[],col:number[]=[],index:number[]=[],r=rand(41)
+ const centre=V(fit.eye[0],fit.eye[1],Math.abs(fit.eye[2])*side),out=V(fit.gaze[0],fit.gaze[1],-fit.gaze[2]*side).normalize()
+ const back=V(fit.lid[0],fit.lid[1],0);back.addScaledVector(out,-back.dot(out)).normalize()
+ const up=V().crossVectors(out,back).normalize();if(up.y<0)up.negate()
+ const p=V(),d=V(),u=V(),v=V(),n=V()
+ const stalk=(a:number,b:number,c:number,dir:number[],reach:number,bend:number,thick:number)=>{
+  const first=pos.length/3,rows=4
+  for(let i=0;i<=rows;i++){
+   const t=i/rows,l=reach*t,y=dir[1]*l+bend*l*l/reach
+   p.copy(centre).addScaledVector(back,(a+dir[0]*l)*.001).addScaledVector(up,(b+y)*.001).addScaledVector(out,(c+dir[2]*l)*.001)
+   d.copy(back).multiplyScalar(dir[0]).addScaledVector(up,dir[1]+2*bend*t).addScaledVector(out,dir[2]).normalize()
+   u.crossVectors(d,back).normalize();v.crossVectors(d,u)
+   for(let k=0;k<3;k++){
+    const h=k*2.0944;n.copy(u).multiplyScalar(Math.cos(h)).addScaledVector(v,Math.sin(h))
+    const w=thick*(1-.85*t*t);p.addScaledVector(n,w*.001);pos.push(p.x,p.y,p.z);p.addScaledVector(n,-w*.001);nor.push(n.x,n.y,n.z);col.push(1,t,1,w/.6)
+    if(i<rows){const q=first+3*i+k,e=first+3*i+(k+1)%3;index.push(q,e,q+3,e,e+3,q+3)}
+   }
   }
  }
- const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.computeVertexNormals()
+ for(let i=0;i<150;i++){
+  const a=-26+48*(i+r())/150,[x,y,z]=margin(a),sheaf=Math.sin(a*2.1+1.3*Math.sin(a*.7)),mid=Math.max(0,1-((a+4)/27)**2)
+  const lean=-.012*(a+4)+.20*sheaf+.16*(r()-.5),fall=-(.62+.26*(r()-.5)+.10*(1-mid)),len=(8+15*mid**.7)*(.62+.5*r())
+  stalk(x,y+.4*(r()-.5),z+.6*r(),[-lean,fall,.80],len,.16+.16*r(),.10+.06*r())
+ }
+ // Sparse and short under the eye.
+ for(let i=0;i<26;i++){
+  const a=-20+38*(i+r())/26;stalk(a,-16.6*Math.sqrt(Math.max(0,1-((a+1)/28)**2)),22.4+.18*a,[.5*(r()-.5),-.35-.3*r(),.85],3+4*r(),.1*r(),.07)
+ }
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3))
+ g.setAttribute('color',new T.Float32BufferAttribute(col,4));g.setIndex(index)
  return g
 }
 export function eyes(head:T.Object3D,skeleton:T.Skeleton,fit:Eye,low:boolean){
- const glass=wet(),hair=new T.MeshLambertMaterial({color:0x17100c,side:T.DoubleSide}),shape=globe(fit)
+ const glass=wet(),hair=single(0x54453b),shape=globe(fit)
  return [-1,1].map(side=>{
   const ball=new T.Mesh(shape,glass),name=side<0?'LLid':'RLid'
   ball.position.set(fit.eye[0],fit.eye[1],Math.abs(fit.eye[2])*side)

@@ -87,7 +87,13 @@ VEINS=[
  ([(-.660,.870),(-.625,.835),(-.605,.880)],.8,2.8,.35,2.4),
  ([(.560,.905),(.585,.840),(.592,.770),(.612,.700),(.622,.650)],1.0,3.0,.9,2.8),
  ([(.960,1.845),(.930,1.795),(.890,1.760),(.862,1.705)],.9,3.2,.35,2.6),
- ([(.848,1.660),(.810,1.640),(.785,1.590),(.742,1.565)],.8,3.0,.35,2.5)]
+ ([(.848,1.660),(.810,1.640),(.785,1.590),(.742,1.565)],.8,3.0,.35,2.5),
+ # the vein of the face: from the notch of the jaw up along the chewing muscle, over the
+ # end of the crest to the corner of the eye, with branches to the nose and the lip
+ ([(1.205,1.585),(1.228,1.640),(1.262,1.690),(1.290,1.735),(1.306,1.790)],2.2,4.4,1.2,3.0),
+ ([(1.272,1.703),(1.312,1.672),(1.345,1.622),(1.372,1.580)],1.5,3.4,.6,2.6),
+ ([(1.255,1.680),(1.282,1.628),(1.300,1.585),(1.325,1.552)],1.4,3.4,.5,2.6),
+ ([(1.290,1.735),(1.322,1.728),(1.350,1.702)],1.0,2.9,.4,2.4)]
 # The head is bone under thin skin. The crest of the cheek starts as the arch behind
 # the eye, passes under it and ends over the cheek teeth; the front edge of the
 # chewing muscle hangs from it. The bone over the eye, the edge of the nasal bone and

@@ -178,14 +178,14 @@ export function hairDepth(own=false){
 // Single hairs: feelers, and what escapes from a plait. From the rail each is
 // far finer than a pixel. It is drawn a pixel wide, covers only its true
 // share of it and goes before that share is too small to see.
-function single(color:T.ColorRepresentation){
+export function single(color:T.ColorRepresentation){
  const m=new T.MeshStandardMaterial({color,roughness:.5});m.alphaToCoverage=true
  m.onBeforeCompile=shader=>{
   shader.vertexShader='attribute vec4 color;varying vec2 share;\n'+shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
    {
     // Half a pixel at this distance against half the width of the hair.
     float half_=-(modelViewMatrix*vec4(transformed,1.)).z/(projectionMatrix[1][1]*900.),own_=.0006*color.a;
-    transformed+=normal*max(0.,half_*.8-own_);share=vec2(min(1.,own_/(half_*.8))*smoothstep(.0011,.0004,half_),color.g);
+    transformed+=normal*max(0.,half_*.8-own_);share=vec2(min(1.,own_/(half_*.8))*smoothstep(.0016,.0006,half_),color.g);
    }`).replace('#include <project_vertex>',`#include <project_vertex>
    if(share.x<.04)gl_Position=vec4(0.,0.,-2.,1.);`)
   shader.fragmentShader='varying vec2 share;\n'+shader.fragmentShader.replace('#include <map_fragment>','diffuseColor.a=share.x*(1.-.55*share.y);diffuseColor.rgb*=1.+.7*share.y;')
@@ -206,7 +206,7 @@ export function crest(root:T.Object3D,horse:T.SkinnedMesh,look:Horse,plaited:boo
   m.castShadow=m.receiveShadow=true;mane.add(m)
   return m
  }
- const fine=add('whiskers',single(pale?0x9a9188:0x2a211c));if(fine)fine.castShadow=false
+ const fine=add('whiskers',single(pale?0xa89f95:0x3d3029));if(fine)fine.castShadow=false
  if(plaited){
   add('plaits',hairMaterial({root:dye.clone().multiplyScalar(1.15),tip:end.clone().lerp(dye,.6),solid:true,pied}),!bonnet)
   add('thread',new T.MeshStandardMaterial({color:pale?0xb9b4aa:0x231d1a,roughness:1}),!bonnet)

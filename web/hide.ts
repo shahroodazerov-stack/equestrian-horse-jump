@@ -154,6 +154,15 @@ export function hide(look:Horse,low:boolean){
     hideHorn=smoothstep(.0016,-.0016,R.y-coronet)*step(R.y,.14);
     float muzzle=smoothstep(1.375,1.455,R.x+.12*(1.52-R.y))*step(1.2,R.y);
     float tone=(mask.b-.5),shade_=mask.g*2.-1.;
+    // The lids are bare, dark and finely creased, and the hair begins little by little
+    // a finger's width away. In front of the eye the dark runs on to its inner corner.
+    float lids=0.,rimmed=0.,throat_=0.;
+    if(R.x>1.15&&R.y>1.4){
+     vec3 e_=R-vec3(1.2594,1.8473,sign(R.z)*.1092);vec2 a_=vec2(dot(e_.xy,vec2(-.911,.412))+.003,dot(e_.xy,vec2(.412,.911))+.0005)*1000.;
+     float r_=length(a_/vec2(29.,17.));lids=(1.-smoothstep(1.12,1.75,r_+.16*cloudB+.12*tone))*step(.05,abs(R.z))*mix(1.,.72,step(0.,-a_.y));rimmed=(1.-smoothstep(.98,1.12,r_))*step(.05,abs(R.z));
+     // Inside the nostril the skin is naked, damp and flesh-coloured, and dark where it goes deep.
+     throat_=(1.-smoothstep(.36,.66,hideAO))*smoothstep(.046,.030,length((R-vec3(1.4336,1.5135,sign(R.z)*.0583))*vec3(1.,.85,1.)));
+    }
     // Black hairs stand singly among the brown ones where the points begin.
     float dark=clamp(mask.r*reachOf.x,0.,1.);dark=clamp(dark+4.*dark*(1.-dark)*(.34*hideFine+.55*tone+.10*cloudC),0.,1.);
     float pale=clamp(shade_*reachOf.y,0.,1.),sooty=clamp(-shade_*shadeOf.x,0.,1.);
@@ -163,7 +172,7 @@ export function hide(look:Horse,low:boolean){
     // tight over forearm and gaskin and round their furrows off.
     // Pale hair scatters the light and rounds every form off.
     float light_=dot(coatTone,vec3(.3,.6,.1));
-    hideRise=form.xy*.42*(.80+.34*clamp(hideMotion.y,0.,1.))*mix(.58,1.,smoothstep(.84,1.14,R.y))*mix(1.,.46,smoothstep(.05,.30,light_));
+    hideRise=form.xy*.42*(.80+.34*clamp(hideMotion.y,0.,1.))*mix(.58,1.,smoothstep(.84,1.14,R.y))*mix(1.,.46,smoothstep(.05,.30,light_))*mix(1.,1.45,smoothstep(1.10,1.18,R.x)*step(1.4,R.y));
     // Where the hair is pale it is also short and thin.
     hideThin=pale*(1.-dark);hideTuft=.30*tone+.10*hideFine+.16*cloudB;
     // The shine gathers on the ridges. Between them the colour is clear.
@@ -272,10 +281,15 @@ export function hide(look:Horse,low:boolean){
     }
     // Bare skin inside the nostrils, on the lips and round the eye.
     // Round it the hair is as short as velvet and swallows the light.
-    hideVelvet=max(muzzle,.5*dark*step(1.05,R.y));
-    hideBare=clamp(smoothstep(.80,1.,mask.r)*muzzle+(1.-smoothstep(.10,.32,hideAO))*step(1.2,R.x),0.,1.);
+    hideVelvet=max(max(muzzle,.85*smoothstep(1.335,1.415,R.x+.12*(1.52-R.y))*step(1.2,R.y)),.5*dark*step(1.05,R.y));
+    hideBare=clamp(max(.62*muzzle*smoothstep(.55,1.,mask.r),.55*lids*(1.-hideWhite))+(1.-smoothstep(.10,.32,hideAO))*step(1.2,R.x),0.,1.);
     vec3 skin=mix(vec3(.026,.021,.021),vec3(.33,.155,.125),hideWhite*.8);
     dye=mix(dye,skin,hideBare*.65);
+    dye=mix(dye,mix(vec3(.022,.0175,.0170),vec3(.17,.085,.070),hideWhite*.6)*(1.+.5*tone),lids*.80);
+    // Peach skin: a bloom of short grey hair over the dark, thinnest on the lips.
+    dye=mix(dye,vec3(.078,.066,.062)*(1.+.9*tone+.5*cloudB),muzzle*(1.-hideWhite)*(1.-throat_)*.46*smoothstep(.012,.10,dot(coatTone,vec3(.3,.6,.1))));
+    dye=mix(dye,mix(vec3(.150,.068,.058),vec3(.020,.010,.010),smoothstep(.40,.10,hideAO)),throat_*.85);
+    hideVelvet=max(hideVelvet,.8*lids);
     // Sweat breaks out on the neck and breast, along the girth and in the
     // flank, and spreads from there. Water from outside covers the back
     // and runs down.
@@ -316,8 +330,8 @@ export function hide(look:Horse,low:boolean){
     hideDye=dye;diffuseColor.rgb=dye;
    `).replace('#include <roughnessmap_fragment>',`
     float roughnessFactor=roughness;
-    roughnessFactor+=.08*hideFine-.10*tone+.06*cloudA+.05*cloudB-.07*hideForm+.10*hideThin+.14*hideShorn+.13*hideVelvet-.17*hideSweat*(1.-.5*hideClump)+.34*hideFoam;
-    roughnessFactor=mix(roughnessFactor,.40+.12*cloudB,hideBare*.8);
+    roughnessFactor+=.08*hideFine-.10*tone+.06*cloudA+.05*cloudB-.07*hideForm+.10*hideThin+.14*hideShorn+.24*hideVelvet-.17*hideSweat*(1.-.5*hideClump)+.34*hideFoam;
+    roughnessFactor=mix(roughnessFactor,.60+.12*cloudB,hideBare*.8);roughnessFactor=mix(roughnessFactor,.34,throat_*.7);
     // The rims of the lids are damp rather than mirror-bright.
     float rim=(1.-smoothstep(.10,.42,hideAO))*step(1.2,R.x)*(1.-muzzle);roughnessFactor=mix(roughnessFactor,.62,rim);
     roughnessFactor=mix(roughnessFactor,.46+.2*cloudC,hideHorn);
@@ -335,12 +349,14 @@ export function hide(look:Horse,low:boolean){
      hairN.xy=mix(hideRise,hairN.xy,mix(flat_,1.,.6));
     }
     #if HIDE_RICH==1
-    // The bare skin of the muzzle has a leathery grain with pits for hairs.
-    float close_=hideBare*(1.-smoothstep(.0005,.0014,px));
+    // Skin over soft cartilage: two sets of fine creases that cross, with small
+    // cushions between them, and the pits of the feelers.
+    float close_=max(muzzle*(1.-throat_)*(1.-.6*hideWhite),.8*lids*(1.-rimmed))*(1.-smoothstep(.0007,.0022,px))*(1.-hideHorn);
     if(close_>.01){
-     vec3 g=R*vec3(620.,560.,620.);float e0=cloud3(g)+.55*cloud3(g*2.3);
-     vec3 d_=vec3(cloud3(g+vec3(.35,0.,0.))+.55*cloud3(g*2.3+vec3(.8,0.,0.)),cloud3(g+vec3(0.,.35,0.))+.55*cloud3(g*2.3+vec3(0.,.8,0.)),cloud3(g+vec3(0.,0.,.35))+.55*cloud3(g*2.3+vec3(0.,0.,.8)))-e0;
-     hairN.x-=close_*.62*dot(d_,normalize(restLay));hairN.y-=close_*.62*dot(d_,vec3(0.,.6,sign(R.z)*.8));
+     vec3 g=R*mix(vec3(300.,250.,270.),vec3(210.,420.,240.),lids)+1.2*vec3(cloudB,cloudC,cloudB);const vec3 k_=vec3(.31,.17,-.23);
+     #define CREASE(o) (min(abs(cloud3((g+o).xyz*vec3(1.,.42,1.))-.5),abs(cloud3((g.yzx+o.yzx)*vec3(.62,.7,1.)+9.)-.5))+.35*cloud3((g+o)*2.7))
+     float e0=CREASE(vec3(0.));vec3 d_=vec3(CREASE(vec3(.3,0.,0.)),CREASE(vec3(0.,.3,0.)),CREASE(vec3(0.,0.,.3)))-e0;
+     hairN.x-=close_*1.15*dot(d_,normalize(restLay));hairN.y-=close_*1.15*dot(d_,normalize(cross(normalize(vec3(.6,-.2,sign(R.z)*.8)),normalize(restLay))));
     }
     #endif
     normal=normalize(tbn*hairN);
@@ -354,7 +370,7 @@ export function hide(look:Horse,low:boolean){
     material.specularColor*=mix(1.,clamp(.88+mix(2.6,1.5,smoothstep(.0,.10,dot(hideDye,vec3(.3,.6,.1))))*hideFine+1.9*tone+.35*cloudB,.2,2.6),furry);
     // Tufts lie a few degrees this way and that, so that the shine breaks up.
     vec3 strandT=tbn[0]+tbn[1]*(1.3*hideTuft+.18*hideForm);strandT=normalize(strandT-normal*dot(strandT,normal));
-    material.specularColor*=(1.-.55*hideVelvet*(1.-hideBare))*mix(1.,.72*hidePatch,furry);
+    material.specularColor*=(1.-.86*hideVelvet*(1.-.5*throat_))*(1.-.7*rimmed)*mix(1.,.72*hidePatch,furry);
     float returnWeight=(1.-.5*hideVelvet)*furry*reachOf.z*(.55+.45*hideAO)*(1.-.5*hideWhite)*(1.-.5*hideShorn);
    `).replace('#include <lights_physical_pars_fragment>',`
     #include <lights_physical_pars_fragment>
@@ -374,7 +390,7 @@ export function hide(look:Horse,low:boolean){
     vec3 open3=pow(vec3(max(hideAO,.02)),1.-.35*sqrt(hideDye));
     reflectedLight.indirectDiffuse*=open3;
     float seen=clamp(pow2(max(0.,dot(normal,normalize(vViewPosition))+hideAO))-1.+hideAO,0.,1.);
-    reflectedLight.indirectSpecular*=mix(seen,1.,.12)*mix(1.,.72,furry);
+    reflectedLight.indirectSpecular*=mix(seen,1.,.12)*mix(1.,.72,furry)*(1.-.72*hideVelvet*(1.-hideHorn));
     // Every hair is a small bent mirror. Together they hand on a pale, broad
     // piece of the sky from the back and the tops of the muscles, most where
     // the eye skims over them. In the shade only the depth of the pigment is left.
@@ -384,7 +400,7 @@ export function hide(look:Horse,low:boolean){
      // What shines up from the ground is mostly lost between the hairs.
      reflectedLight.indirectSpecular*=mix(1.,smoothstep(-.9,.3,upward)*.7+.3,furry);upward=smoothstep(.05,1.,upward);
      // Black hair takes in most of the sky and stays black.
-     float pour=mix(.42,1.,smoothstep(.0,.035,dot(hideDye,vec3(.3,.6,.1))))*furry*reachOf.z*hideAO*(1.-.75*hideWhite)*(1.-.6*hideShorn)*(1.-.8*hideFoam)*(1.+1.2*hideTuft+1.2*tone)*hidePatch*(1.+.6*hideSweat)*mix(.35,1.,smoothstep(.55,1.05,R.y))*(1.-.65*hideVelvet);
+     float pour=mix(.42,1.,smoothstep(.0,.035,dot(hideDye,vec3(.3,.6,.1))))*furry*reachOf.z*hideAO*(1.-.75*hideWhite)*(1.-.6*hideShorn)*(1.-.8*hideFoam)*(1.+1.2*hideTuft+1.2*tone)*hidePatch*(1.+.6*hideSweat)*mix(.35,1.,smoothstep(.55,1.05,R.y))*(1.-.90*hideVelvet);
      vec3 through=mix(vec3(.95,.98,1.02),sqrt(hideDye/max(.004,max(hideDye.r,max(hideDye.g,hideDye.b)))),.45);
      reflectedLight.indirectSpecular+=radiance*through*max(0.,pour)*(.006+.026*upward*upward)*(.30+2.1*skim*skim*skim);
     }
@@ -395,7 +411,7 @@ export function hide(look:Horse,low:boolean){
     reflectedLight.indirectDiffuse*=mix(vec3(1.),sqrt(hue),.16*furry)*(1.+furry*(.38+.32*hideForm*(1.-smoothstep(.08,.42,dot(hideDye,vec3(.3,.6,.1))))+.5*tone)*(1.-.7*hideWhite));
    `)
   }
-  material.customProgramCacheKey=()=>'hide-3'+(low?'-low':'')
+  material.customProgramCacheKey=()=>'hide-4'+(low?'-low':'')
   if(!low){
    const hair=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.44,ior:1.5,anisotropy:.52,anisotropyRotation:Math.PI/2,side:T.DoubleSide,alphaToCoverage:true}),eye={value:new T.Vector4()}
    hair.normalMap=maps.relief;(hair as {defines?:Record<string,unknown>}).defines={...(hair as {defines?:Record<string,unknown>}).defines,HIDE_RICH:0}
@@ -403,7 +419,7 @@ export function hide(look:Horse,low:boolean){
    // two materials later, and the tufts must not get the coat's share as well.
    const paint=material.onBeforeCompile
    hair.onBeforeCompile=(shader,r)=>{paint.call(material,shader,r);shader.uniforms.eye=eye;tuft(shader)}
-   hair.customProgramCacheKey=()=>'hide-3-fur'
+   hair.customProgramCacheKey=()=>'hide-4-fur'
    furs.set(material,{material:hair,eye})
   }
  }
