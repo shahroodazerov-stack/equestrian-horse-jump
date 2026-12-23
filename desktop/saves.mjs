@@ -17,7 +17,7 @@ export function saves(folder,spacing=10*60e3){
   await mkdir(folder,{recursive:true})
   // A copy at most every ten minutes, so that three of them reach back to
   // before the start of a bad evening.
-  if(await age(at(key,1))>spacing)try{
+  if(!spacing||await age(at(key,1))>spacing)try{
    await sound(at(key))
    for(let n=copies;n>1;n--)await rename(at(key,n-1),at(key,n)).catch(()=>{})
    await copyFile(at(key),at(key,1))
