@@ -63,10 +63,11 @@ const strides=()=>round('strides',tr`Lengthen and collect`,tr`The same 24 metres
 const related=()=>round('related',tr`Two fences, counted`,tr`Five strides from one to two, four from three to four.`,[
  gate([-28,-47],up),gate([-28,-18],up,1,.75,0,2),gate([-28,3.8],up,2,.8,0,3),gate([0,12],down,3,.8,0,4),gate([0,-6.2],down,4,.85,0,5),
  gate([28,2],up,5,.8,.6,3),gate([28,26],up,6)],sides([-28,0,28],24,-24,26),0,120)
-// 7. Two strides inside the first double, one inside the second.
+// 7. Two strides inside the first double, one inside the second. 11 m and 7.6 m,
+// placed so that a steady canter meets all of them.
 const doubles=()=>round('double',tr`A combination`,tr`In and out: two strides, then one.`,[
- gate([-28,-47],up),gate([-28,-14],up,1,.85,0,6),gate([0,14],down,2,.85,0,4,1),gate([0,3],down,2,.85,0,4,2),
- gate([28,-10],up,3,.9,0,2,1),gate([28,-2.5],up,3,.85,0,2,2),gate([28,22],up,4)],sides([-28,0,28],24,-24,22),0,120)
+ gate([-28,-47],up),gate([-28,-14],up,1,.85,0,6),gate([0,13],down,2,.85,0,4,1),gate([0,2],down,2,.85,0,4,2),
+ gate([28,-8],up,3,.9,0,2,1),gate([28,-.4],up,3,.85,0,2,2),gate([28,22],up,4)],sides([-28,0,28],24,-24,22),0,120)
 // 8. All of it, and nobody takes you back. Seven jumps up to one metre.
 const course=()=>round('course',tr`A first course`,tr`Seven jumps, one after the other. This one is all yours.`,[
  gate([-30,-47],up),gate([-30,-20],up,1,.8,0,2),gate([-30,12],up,2,.85,.6,3),gate([0,8],down,3,.9,0,1),gate([0,-13.8],down,4,.9,0,5),
