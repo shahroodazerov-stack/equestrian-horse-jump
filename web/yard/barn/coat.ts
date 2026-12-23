@@ -21,31 +21,18 @@ export function regionOf(p:T.Vector3):Region{
  if(x<-.46)return 'croup'
  return y>1.38?'back':y<1.12?'belly':'back'
 }
-export type Coat=ReturnType<typeof dusty>
-// `soil` from 0 to 1: how it spent the night. `shine`: what good weeks left.
-export function dusty(l:Loose,soil:number,seed=1,shine=.2){
- const data=new Uint8Array(W*H*4),r=rand(seed*977+13),map=new T.DataTexture(data,W,H,T.RGBAFormat)
- map.magFilter=map.minFilter=T.LinearFilter
- // It lay on one side. There the dust is thick, with a cake of mud at the
- // hip, the elbow and the hock.
- const cakes=Array.from({length:9},(_,i)=>{const side=r()<.72?1:0,spot=[[-.72,1.22,.17],[-.60,.98,.13],[.30,.98,.14],[.50,1.08,.11],[-.80,.62,.09],[-.15,.98,.20],[.62,1.30,.08],[-.86,1.02,.10],[.60,.60,.07]][i];return {side,x:spot[0]+.1*(r()-.5),y:spot[1]+.1*(r()-.5),r:spot[2]*(.6+.7*r())}})
- const grid=Array.from({length:80*80},r),noise=(x:number,y:number)=>{const i=Math.floor(x),j=Math.floor(y),f=ease(x-i),g=ease(y-j),at=(a:number,b:number)=>grid[((a%80+80)%80)*80+(b%80+80)%80];return (at(i,j)*(1-f)+at(i+1,j)*f)*(1-g)+(at(i,j+1)*(1-f)+at(i+1,j+1)*f)*g}
- for(let j=0;j<H;j++)for(let i=0;i<W;i++){
-  const x=i/scale+left,y=j/scale,k=4*(j*W+i),a=.8*x+.6*y,b=.8*y-.6*x,n=.55*noise(a*9,b*9)+.3*noise(a*23+7,b*23)+.15*noise(b*61,a*61+3)
-  for(let s=0;s<2;s++){
-   let d=.16+.40*clip((y-1.35)/.35)+.22*clip((1.0-y)/.6)+(s?.22:0)
-   // In drifts, as the straw let go of it.
-   d*=clip(-1.05+3.9*n,.06,1.7)
-   d=Math.min(d,.60)
-   for(const c of cakes)if(c.side===s)d+=.75*ease(1.25-Math.hypot(x-c.x,(y-c.y)*.8)/c.r+.9*(n-.5))
-   data[k+2*s]=Math.round(255*clip(d*soil*(x>1.0?.45:1)));data[k+2*s+1]=Math.round(128+100*shine)
-  }
- }
- map.needsUpdate=true
- const material=l.material,before=material.onBeforeCompile.bind(material),key=material.customProgramCacheKey.bind(material)
- const twitch={value:new T.Vector4(0,0,0,0)},clock={value:0}
+// The coat learns once to carry dust. Taught twice, the shader would declare
+// everything twice and the horse would vanish the second time it is groomed.
+type Taught={coatMap:{value:T.Texture},twitch:{value:T.Vector4},clock:{value:number}}
+const taught=new WeakMap<T.Material,Taught>()
+let none:T.DataTexture|undefined
+const clean=()=>{if(!none){none=new T.DataTexture(new Uint8Array([0,128,0,128]),1,1,T.RGBAFormat);none.needsUpdate=true}return none}
+function dressed(material:Loose['material']):Taught{
+ const known=taught.get(material);if(known)return known
+ const before=material.onBeforeCompile.bind(material),key=material.customProgramCacheKey.bind(material)
+ const twitch={value:new T.Vector4(0,0,0,0)},clock={value:0},coatMap={value:clean() as T.Texture}
  material.onBeforeCompile=(s,q)=>{
-  before(s,q);Object.assign(s.uniforms,{coatMap:{value:map},twitch_:twitch,clock_:clock})
+  before(s,q);Object.assign(s.uniforms,{coatMap,twitch_:twitch,clock_:clock})
   s.vertexShader='varying vec3 dustAt;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n dustAt=position;')
   s.fragmentShader=`varying vec3 dustAt;uniform sampler2D coatMap;uniform vec4 twitch_;uniform float clock_;float dust_,laid_,cake_,grit_,tufts_;
    float dh_(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
@@ -95,6 +82,30 @@ export function dusty(l:Loose,soil:number,seed=1,shine=.2){
 `)
  }
  material.customProgramCacheKey=()=>key()+'-dusty';material.needsUpdate=true
+ const own={coatMap,twitch,clock};taught.set(material,own);return own
+}
+export type Coat=ReturnType<typeof dusty>
+// `soil` from 0 to 1: how it spent the night. `shine`: what good weeks left.
+export function dusty(l:Loose,soil:number,seed=1,shine=.2){
+ const data=new Uint8Array(W*H*4),r=rand(seed*977+13),map=new T.DataTexture(data,W,H,T.RGBAFormat)
+ map.magFilter=map.minFilter=T.LinearFilter
+ // It lay on one side. There the dust is thick, with a cake of mud at the
+ // hip, the elbow and the hock.
+ const cakes=Array.from({length:9},(_,i)=>{const side=r()<.72?1:0,spot=[[-.72,1.22,.17],[-.60,.98,.13],[.30,.98,.14],[.50,1.08,.11],[-.80,.62,.09],[-.15,.98,.20],[.62,1.30,.08],[-.86,1.02,.10],[.60,.60,.07]][i];return {side,x:spot[0]+.1*(r()-.5),y:spot[1]+.1*(r()-.5),r:spot[2]*(.6+.7*r())}})
+ const grid=Array.from({length:80*80},r),noise=(x:number,y:number)=>{const i=Math.floor(x),j=Math.floor(y),f=ease(x-i),g=ease(y-j),at=(a:number,b:number)=>grid[((a%80+80)%80)*80+(b%80+80)%80];return (at(i,j)*(1-f)+at(i+1,j)*f)*(1-g)+(at(i,j+1)*(1-f)+at(i+1,j+1)*f)*g}
+ for(let j=0;j<H;j++)for(let i=0;i<W;i++){
+  const x=i/scale+left,y=j/scale,k=4*(j*W+i),a=.8*x+.6*y,b=.8*y-.6*x,n=.55*noise(a*9,b*9)+.3*noise(a*23+7,b*23)+.15*noise(b*61,a*61+3)
+  for(let s=0;s<2;s++){
+   let d=.16+.40*clip((y-1.35)/.35)+.22*clip((1.0-y)/.6)+(s?.22:0)
+   // In drifts, as the straw let go of it.
+   d*=clip(-1.05+3.9*n,.06,1.7)
+   d=Math.min(d,.60)
+   for(const c of cakes)if(c.side===s)d+=.75*ease(1.25-Math.hypot(x-c.x,(y-c.y)*.8)/c.r+.9*(n-.5))
+   data[k+2*s]=Math.round(255*clip(d*soil*(x>1.0?.45:1)));data[k+2*s+1]=Math.round(128+100*shine)
+  }
+ }
+ map.needsUpdate=true
+ const {coatMap,twitch,clock}=dressed(l.material);coatMap.value=map;twitch.value.set(0,0,0,0)
  const at=(x:number,y:number,side:number)=>{const [u,v]=cell(x,y),i=Math.round(u),j=Math.round(v);return i<0||j<0||i>=W||j>=H?-1:4*(j*W+i)+(side<0?0:2)}
  return {
   map,twitch,clock,
@@ -116,6 +127,7 @@ export function dusty(l:Loose,soil:number,seed=1,shine=.2){
    }
    map.needsUpdate=true;return out.dust
   },
-  dispose(){map.dispose()}
+  // Clean again, as far as one can see from the box.
+  dispose(){if(coatMap.value===map)coatMap.value=clean();map.dispose()}
  }
 }
