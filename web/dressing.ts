@@ -4,6 +4,7 @@ import * as T from 'three'
 import {fordsOf,type Course,type Gate} from '../content/courses'
 import {heightOn} from './wild-relief'
 import {waterAt} from '../content/country'
+import {biomes} from './wild-lands'
 import {V,mesh,box,rod,group,bake} from './mesh'
 
 const drifts=[...potted,['yellow','white'],['violet','lilac']] as const
@@ -15,7 +16,7 @@ export function fieldMargin(local:T.Group,c:Course,g:Gate){
  const at=(x:number,z:number)=>heightOn(c,g.p[0]+x*g.d[1]-z*g.d[0],g.p[1]-x*g.d[0]-z*g.d[1])-local.position.y
  // Posts and tents keep to dry ground.
  const dry=(x:number,z:number)=>{if(!c.land)return true;const a=g.p[0]+x*g.d[1]-z*g.d[0],b=g.p[1]-x*g.d[0]-z*g.d[1];return heightOn(c,a,b)>(waterAt(c,a,b)??-99)+.12}
- const ink=0x0d52a0,linen=0xfffcef
+ const ink=c.land?biomes[c.land].canvas:0x0d52a0,linen=c.land?0xf3ecdc:0xfffcef
  const furniture=group(local)
  for(const side of [-1,1]){
   const offset=side*ropeOffset(c,g)
@@ -47,7 +48,7 @@ export function fieldMargin(local:T.Group,c:Course,g:Gate){
   roof.rotation.y=Math.PI/4
   box(furniture,ink,x,y+2.5,z,5.42,.26,5.42)
   box(furniture,linen,x,y+2.63,z,5.5,.072,5.5)
-  box(furniture,0x133563,x,y+.407,z+.8,2.77,.81,.8)
+  box(furniture,c.land?0x5b432e:0x133563,x,y+.407,z+.8,2.77,.81,.8)
   box(furniture,linen,x,y+.825,z+.8,2.86,.072,.85)
   box(furniture,ink,x,y+.95,z+.72,.56,.28,.15)
   for(const side of [-1,1]){
