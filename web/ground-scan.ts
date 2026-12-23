@@ -111,6 +111,10 @@ export function photographGround(mat:T.MeshStandardMaterial|T.MeshLambertMateria
     vec3 eye=normalize(vec3(cameraPosition.xz-groundAt,max(.2,cameraPosition.y)));
     diffuseColor.rgb*=1.+.085*clamp(3.*pass,-1.,1.)*(1.-worn)*dot(eye.xy,vec2(harrowAxis.x,-harrowAxis.y));
     float tone=dot(diffuseColor.rgb,vec3(.3,.6,.1));diffuseColor.rgb=max(vec3(0.),mix(vec3(tone),diffuseColor.rgb,1.12));
+    // Prints and crumbs too small to resolve still speckle the sand.
+    float px=sqrt(length(dFdx(q))*length(dFdy(q))),level=log2(max(px*2.4,.025)),whole=floor(level),part=level-whole;
+    float crumb=mix(groundNoise(q*exp2(-whole)),groundNoise(q*exp2(-whole-1.)),part)*.55+mix(groundNoise(q*exp2(-whole-2.)+9.),groundNoise(q*exp2(-whole-3.)+9.),part)*.45;
+    diffuseColor.rgb*=1.+(crumb-.5)*(.26+.34*worn)*smoothstep(3.,14.,reach);
     sheen_=damp_;}
    groundCavity=mix(groundCavity,1.,.35);
    `:`

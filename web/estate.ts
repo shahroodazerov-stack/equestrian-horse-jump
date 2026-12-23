@@ -399,6 +399,13 @@ export function estate(sc:T.Scene,name:string,region:Region,sun:T.Vector3,murk:n
    const a=r()*6.283,d=1+r()*2.6,X=x+d*Math.cos(a),Z=z+d*Math.sin(a),H=.6+1.7*r()*r()+.2*r();if(pave(X,Z)<.3&&shore(X,Z)<-3&&free(X,Z))plan.push({kind:'scrub',x:X,y:height(found.data,X,Z)-.15,z:Z,w:H*(.55+.3*r()),h:H,yaw:r()*6.283,tint:.62+r()*.5})
   }
  }
+ for(const row of region.fair?.rows??[])for(const side of row.sides){
+  const l=(side%2?60:45)+row.off*.8,e=(side%2?45:60)+row.off
+  for(let u=-l+row.gap*r()*.5;u<=l;u+=row.gap*(.82+.36*r())){
+   const o=e+(r()-.5)*row.gap*.42,x=side%2?(side===1?-o:o):u,z=side%2?u:side?o:-o,h=row.h*(.82+.34*r())
+   if(free(x,z)&&shore(x,z)<-4&&pave(x,z)<.7&&!near.some(b=>within(b.p,x,z)))plan.push({kind:row.kind,x,y:height(d,x,z)-.12,z,w:h*(row.kind==='pine'?.34:row.kind==='cypress'?.2:row.kind==='palm'?.3:.42),h,yaw:r()*6.283,tint:.74+r()*.42})
+  }
+ }
  const stir=landmarks(root,d.marks??[],{sun:axis,murk},sheet,low,night||evening)
  if(region.surf&&region.parasols)beachClub(root,beach(found.shade,d.half),low,region.parasols,region.hut_??0)
  const wave=forest(root as unknown as T.Scene,plan,region.woods,false,{name:'Trees'})
