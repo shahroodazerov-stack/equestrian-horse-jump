@@ -42,6 +42,8 @@ npx --no-install tsx tests/pasture.ts
 npx --no-install tsx tests/field-print.ts
 npx --no-install tsx tests/return.ts
 npx --no-install tsx tests/checks.ts
+npx --no-install tsx tests/stride.ts
+npx --no-install tsx tests/desktop.ts
 npx --no-install tsx tests/present.ts
 npx --no-install tsx tests/budget.ts
 npx --no-install tsx tests/batches.ts

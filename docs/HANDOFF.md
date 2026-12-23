@@ -72,6 +72,14 @@ export BASE=http://127.0.0.1:4173/
 for t in delivery hub circuit-ui tour-ui lesson startup live play freestyle; do node tests/$t.mjs || break; done
 ```
 
+Without a graphics card these take hours. `tests/still.config.mjs` builds the same game on a still picture, and they then run in ten minutes. They say nothing about the picture in that case. Two more belong to the interface:
+
+```sh
+node_modules/.bin/vite --port 5184 &
+DEV=http://127.0.0.1:5184/ node tests/pages.mjs   # every page at four sizes, keyboard, controller, lesson, 40 rounds
+GAME=dist node tests/shell.mjs                     # the packed game behind the file server and saves of the desktop shell
+```
+
 `tests/compatibility.mjs` needs Firefox. `node tools/quality.mjs` checks the files and then exits 1 while any visual review is open.
 
 ## Earlier review notes
