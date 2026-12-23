@@ -47,3 +47,5 @@ export function toRider(c:Course){
  const f=footingOf(w,30,!!c.circuit?.sand)
  return f.deep>f.slick?tr`Deep ground swallows power. Build more before each fence and spare him in between.`:tr`Wet ground holds less. Collect before the turn and ride it wider.`
 }
+// How a page calls the weather of a course. Empty for a fine day.
+export const nameOf=(c:Course)=>{const w=c.conditions;return !w||!everWet(w)?'':w.change?skies[Sky.Changing]:w.rain?skies[Sky.Rain]:skies[Sky.After]}
