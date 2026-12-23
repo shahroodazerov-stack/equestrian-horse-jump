@@ -97,7 +97,9 @@ const placing=(roof:boolean,depth:boolean)=>`
 `
 export type Look={tint?:(p:Plant)=>T.Color,name:string}
 // Garden shrubs were scanned in a wet spring. Bring them to high summer.
-const season:Record<string,[number,number,number]>={bush0:[.70,.56,.74],bush1:[.74,.76,.72]}
+const season:Record<string,[number,number,number]>={bush0:[.70,.56,.74],bush1:[.74,.76,.72],banana0:[.66,.74,.62],banana1:[.62,.72,.60],treefern0:[.80,.84,.72]}
+// Plants that never grow into trees, in metres.
+const tallest:Record<string,number>={banana0:5.6,banana1:6.4,treefern0:5.2,flower0:2.6,flower1:2.8,flower2:2.2}
 type Stand={name:string,place:T.InstancedBufferAttribute,shape:T.InstancedBufferAttribute,dye:T.InstancedBufferAttribute,geometries:T.InstancedBufferGeometry[],meshes:T.Mesh[],e:Entry}
 const cast=(plan:readonly Plant[],site:number|string,field:boolean)=>{
  const sets=new Map<string,Plant[]>()
@@ -109,8 +111,8 @@ const cast=(plan:readonly Plant[],site:number|string,field:boolean)=>{
 function stand(s:Stand,trees:readonly Plant[],look:Look){
  const c=new T.Color(),{e,place,shape,dye}=s,P=place.array as Float32Array,Q=shape.array as Float32Array,D=dye.array as Float32Array,n=Math.min(trees.length,place.count),warm=season[s.name]??[1,1,1]
  for(let i=0;i<n;i++){
-  const p=trees[i],k=p.h/e.top,ratio=2*p.w/(e.metres[0]*k),width=e.metres[0]*k*Math.min(1.25,Math.max(.85,.6+.4*ratio))
-  P.set([p.x,p.y,p.z,(p.yaw%6.283+6.283)%6.283+6.2831853*Math.round(16*(p.fade??0))],4*i);Q.set([p.h,width,p.yaw/6.283,e.span*k*width/(e.metres[0]*k)],4*i)
+  const p=trees[i],cap=tallest[s.name],h=cap&&p.h>cap?cap*(.72+.28*Math.abs(Math.sin(p.yaw*7))):p.h,k=h/e.top,ratio=2*p.w*h/p.h/(e.metres[0]*k),width=e.metres[0]*k*Math.min(1.25,Math.max(.85,.6+.4*ratio))
+  P.set([p.x,p.y,p.z,(p.yaw%6.283+6.283)%6.283+6.2831853*Math.round(16*(p.fade??0))],4*i);Q.set([h,width,p.yaw/6.283,e.span*k*width/(e.metres[0]*k)],4*i)
   c.setScalar(Math.min(1.2,.72+.33*p.tint));if(look.tint)c.multiply(look.tint(p));D.set([c.r*warm[0],c.g*warm[1],c.b*warm[2]],3*i)
  }
  for(const g of s.geometries)g.instanceCount=n
@@ -161,14 +163,19 @@ function plant(sc:T.Scene,counts:Map<string,number>,look:Look,shade:boolean){
       if(steep<min(dither+.004,.996)||dither<veil)discard;
       // Smaller mip levels thin a crown. Restore its cover before the cut.
       vec2 span=fwidth(seen.xy)*vec2(textureSize(wood,0));float level=max(0.,log2(max(span.x,span.y)));
-      float solid=mix(c0.a,c1.a,swap)*(1.+.22*level),edge=(solid-${/^(cypress|bush|stone)/.test(name)?'.24':'.38'})/max(fwidth(solid),.12)+.5;
+      // Up close a pixel of the picture covers several leaves. Give each its own edge and light.
+      float close_=${e.metres[0]>7?'smoothstep(1.05,.30,max(span.x,span.y))':'0.'},leaf=1.;vec2 cut_=vec2(0.);
+      if(close_>0.){vec2 g=seen.xy*vec2(textureSize(wood,0))*.62,i=floor(g);float best=9.,own=0.;
+       for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 o=i+vec2(x,y),h=fract(sin(vec2(dot(o,vec2(127.1,311.7)),dot(o,vec2(269.5,183.3))))*43758.5453),d=o+h-g;float a=6.28*h.x;d=vec2(d.x*cos(a)+d.y*sin(a),(d.y*cos(a)-d.x*sin(a))*1.9);float k=dot(d,d);if(k<best){best=k;own=fract(h.x*7.3+h.y*3.1);}}
+       leaf=mix(1.,.66+.62*own+.16*(1.-min(1.,best*1.6)),close_);cut_.x=(own-.5)*.55*close_-max(0.,best-.55)*.5*close_;}
+      float solid=(mix(c0.a,c1.a,swap)+cut_.x*step(.02,mix(c0.a,c1.a,swap)))*(1.+.22*level),edge=(solid-${/^(cypress|bush|stone)/.test(name)?'.24':'.38'})/max(fwidth(solid),.12)+.5;
       if(edge<.25+.5*dither)discard;
       float t0=(1.-swap)*(c0.a+1e-3),t1=swap*(c1.a+1e-3),share=t1/(t0+t1);
       vec2 half_=vec2(.5,1.);
       lit0=mix(texture2D(sunlit,vec2(seen.x*.5,1.-seen.y)).rgb,texture2D(sunlit,vec2(seen.z*.5,1.-seen.w)).rgb,share);
       lit1=mix(texture2D(sunlit,vec2(seen.x*.5+.5,1.-seen.y)).rgb,texture2D(sunlit,vec2(seen.z*.5+.5,1.-seen.w)).rgb,share);
       lit0=lit0*lit0*page2.w+page2.z;lit1=lit1*lit1*page2.w+page2.z;
-      diffuseColor.rgb=mix(c0.rgb,c1.rgb,share)*dye;
+      diffuseColor.rgb=mix(c0.rgb,c1.rgb,share)*dye*leaf;
       #if UMBRELLA
       // Mature needles are a deep, dusty green over grey-brown plates.
       float bark=smoothstep(.98,1.14,diffuseColor.r/max(diffuseColor.g,.002));
