@@ -335,7 +335,7 @@ let stableFrom='home',barn:StableSet|undefined,barnTurn=0
 // already answers, and taken down when the player leaves.
 function stable(count=6){
  page('stable',stableFrom);quality(true)
- dressing({disk:()=>disk,keep:persist,close:()=>go(backPage),
+ dressing({disk:()=>disk,keep:persist,
   picked:i=>{if(count===6)mount=i;else{horse=i;if(round)round=create(round.id,horse,undefined,entrant(undefined,horse))}}},count===6?mount:horse,count)
  openBarn()
 }
@@ -403,8 +403,10 @@ function brief(){
  const jumps=course.g.filter(g=>g.k&&!g.alt),high=Math.max(...jumps.map(g=>g.h))
  const facts=d?stat('Movements',String(test(course.id).length))+stat('Arena','20 × 60 m'):stat(xc?jumps.length===1?'Fence':'Fences':jumps.length===1?'Effort':'Efforts',String(jumps.length))+(xc?'':stat('Height',high.toFixed(2)+' m'))+stat('Length',thousands(course.len)+' m')+stat('Time allowed',time(course.limit).slice(0,-3))
  const goal=(name:string,note:string,value:string,kind='')=>`<div class="${kind}"><b>${name}</b><small>${note}</small><strong>${value}</strong></div>`
- const race=(timed?goal('Gold','Clear round',time(goldTime(course,horse)).slice(0,-3),'goldgoal'):'')+(open&&first&&lead?goal(first.name,first.horse,time(lead)):'')
- const target=(race?'<div class="goals">'+race+'</div>':'')+(open&&first&&twoRounds(course)&&!grandPrix?`<p>${leader!.filter(q=>q.off).length} clear so far. A clear round goes to the jump-off.</p>`:'')
+ // No time leads the first round of a Grand Prix. Every clear round rides again.
+ const opening=open&&twoRounds(course)&&!grandPrix
+ const race=(timed?goal('Gold','Clear round',time(goldTime(course,horse)).slice(0,-3),'goldgoal'):'')+(open&&first&&lead&&!opening?goal(first.name,first.horse,time(lead)):'')
+ const target=(race?'<div class="goals">'+race+'</div>':'')+(opening?`<p>${leader!.filter(q=>q.off).length} clear so far. A clear round goes to the jump-off.</p>`:'')
  const fresh=disk.rides.length<3
  const pressed=(k:string,verb:string)=>hint(k)&&`<span>${hint(k)}${verb}</span>`
  const keysline=!fresh?'':d?pressed('up','Trot')+pressed('halt','Halt')+pressed('jump','Salute')+pressed('line','Line help'):pressed('up',xc?'Canter, gallop':'Canter')+'<span>'+hint('left')+hint('right')+'Turn</span>'+(cfg.help?pressed('jump','Jump'):'')+pressed('long','Lengthen')+pressed('collect','Collect')

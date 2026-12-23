@@ -51,7 +51,7 @@ try{
  await shot('rider')
  await act('back');await p.waitForSelector('.home');await act('ride')
  assert.match(await text('.sheet'),/Morning Frost/);assert.match(await text('.sheet'),/SWE/)
- await act('pair');assert.equal(await p.locator('.mounts button').count(),3);await act('horse2');await act('fit-done')
+ await act('pair');assert.equal(await p.locator('.mounts button').count(),3);await act('horse2');await act('back')
  assert.match(await text('.sheet'),/Sienna/)
  // On a phone nothing runs out of the page.
  await p.setViewportSize({width:390,height:844});await act('back');await p.waitForSelector('.home');await act('stable')
