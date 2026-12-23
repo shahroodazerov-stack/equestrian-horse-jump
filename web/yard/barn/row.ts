@@ -28,7 +28,7 @@ export function row(set:Stage){
  // Head down at the hay, behind a door of its own and in a dark of its own.
  function settleIn(k:number,s:Seat){
   const o=at(k,0,0,0),out=at(k,0,0,1).sub(o),side=at(k,1,0,0).sub(o);s.plane.value.set(-out.x,0,-out.z,-out.dot(o));s.beside.value.set(side.x,0,side.z,side.dot(o))
-  Object.assign(s,{up:0,out:false,wait:0,calm:settle(3.2,9),until:.5+1.5*chance(s.who.mood.seed,2)+.9*k-.5*s.who.mood.lively})
+  Object.assign(s,{up:0,out:false,wait:0,calm:settle(9,9),until:.5+1.5*chance(s.who.mood.seed,2)+.9*k-.5*s.who.mood.lively})
  }
  function seat(k:number,who:Neighbour){
   const horse=set.beside(who.look,{seed:who.mood.seed,lively:who.mood.lively},who.body),s={who,horse,t:7*chance(who.mood.seed,k),plane:{value:new T.Vector4()},beside:{value:new T.Vector4()},n:0} as Seat
