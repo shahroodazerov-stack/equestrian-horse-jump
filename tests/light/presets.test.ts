@@ -13,4 +13,7 @@ assert.equal(presetFor(true),presets.performance);assert.equal(presetFor(false),
 assert.deepEqual([1,1.4,2].map(r=>sharpness(presets.cinematic,r)),[1.17,1.4,1.6]);assert.equal(sharpness(presets.balanced,2),.96)
 const {performance:a,balanced:b,cinematic:c}=presets
 assert(a.scale[0]<b.scale[0]&&b.scale[1]<c.scale[0]&&b.nearShade<3072&&b.farShade<c.farShade&&b.plants<c.plants&&b.brief<c.brief,'Balanced is a step of its own')
+// The passes of the lens and the largest pictures follow the same order.
+assert(b.pictures<4096&&a.pictures<b.pictures&&c.pictures===0);assert.deepEqual(c.passes,{samples:4,arcs:3,steps:6,blur:44,beams:26},'Cinematic keeps every sample')
+for(const k of ['samples','arcs','steps','blur','beams'] as const)assert(b.passes[k]<c.passes[k],'Balanced looks less often: '+k)
 console.log('presets: ok')

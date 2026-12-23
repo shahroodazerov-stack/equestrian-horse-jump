@@ -32,3 +32,9 @@ export function warm(r:T.WebGLRenderer,sc:T.Scene,camera:T.Camera){
  })
  r.setRenderTarget(was);room.dispose()
 }
+// What a venue read from files for itself alone, its map from above, hills and
+// sky, leaves the card with it. Shared pictures carry a name and stay.
+export function letGo(r:T.WebGLRenderer,m:T.Material){
+ const own=(r.properties.get(m) as {uniforms?:Record<string,T.IUniform>}).uniforms
+ if(own)for(const u of Object.values(own)){const t=u?.value as T.Texture|undefined;if(t?.isTexture&&!t.name&&!t.isRenderTargetTexture&&t.image instanceof HTMLImageElement)t.dispose()}
+}
