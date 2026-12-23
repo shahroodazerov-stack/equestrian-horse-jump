@@ -35,7 +35,7 @@ export const growths:Record<string,Growth>={
  heather:{...autumn,line:.066,side:.17,rough:.35,share:.70,clump:.72,dead:.46,stalks:.95,herbs:.2,fall:0,wide:.0044,straw:[.37,.27,.13],head:[.31,.20,.13]},
  alps:{...autumn,line:.078,side:.21,rough:.40,share:.62,clump:.35,dead:.08,stalks:.6,herbs:.8,fall:0,wide:.0062,head:[.33,.27,.18]},
  blossom:{...autumn,line:.070,side:.14,rough:.26,share:.45,clump:.40,dead:.10,stalks:.45,herbs:.8,fall:1,petals:true},
- jungle:{...autumn,line:.070,side:.20,rough:.52,share:.66,clump:.55,dead:.12,stalks:.35,herbs:.8,fall:0,wide:.0095,head:[.26,.22,.12]},
+ jungle:{...autumn,line:.070,side:.16,rough:.40,share:.42,clump:.62,dead:.12,stalks:.20,herbs:.8,fall:0,wide:.0095,head:[.26,.22,.12]},
  // Marram: long rolled leaves in round clumps, last year's grey ones between them.
  shore:{...autumn,line:.0,side:.42,rough:.72,share:.85,clump:.92,dead:.34,stalks:.40,herbs:0,fall:0,wide:.0052,straw:[.42,.34,.20],head:[.42,.34,.20],own:true}
 }

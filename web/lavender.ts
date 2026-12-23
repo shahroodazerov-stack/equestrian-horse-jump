@@ -8,7 +8,7 @@ import {noiseShader} from './wild-ground'
 import {rowGap,type Field} from './wild-homes'
 import {breath,windShader} from './nature/wind'
 
-type Spot={x:number,v:number,r:number}
+export type Spot={x:number,v:number,r:number,field?:boolean}
 const place=(f:Field,a:number,b:number):readonly [number,number]=>[f.x+a*f.c-b*f.s,f.v+a*f.s+b*f.c]
 const own=(f:Field)=>(Math.abs(f.x*7.13+f.v*3.71)%97)
 // A gap in a row: one plant in fifteen is missing, sometimes two side by side.
@@ -20,7 +20,9 @@ export const berth=7.0
 export function widened(r:Relief,fields:readonly Field[],keep:Spot[],more=4.4):Field[]{
  return fields.map(f=>{
   const near=(b:number)=>[-.7,-.35,0,.35,.7].reduce((m,a)=>m+r.near(...place(f,a*f.l,b)),0),side=near(f.w)<near(-f.w)?1:-1,[x,v]=place(f,0,side*more/2)
-  for(let a=-f.l;a<=f.l;a+=6){const [px,pv]=place(f,a,side*(f.w+more/2));keep.push({x:px,v:pv,r:more/2+1.2})}
+  // An avenue may run through a field, so its places are marked.
+  for(const k of keep)if(Math.abs(-(k.x-f.x)*f.s+(k.v-f.v)*f.c)<.01&&Math.abs(k.r-f.w-2)<.01)k.field=true
+  for(let a=-f.l;a<=f.l;a+=6){const [px,pv]=place(f,a,side*(f.w+more/2));keep.push({x:px,v:pv,r:more/2+1.2,field:true})}
   return {...f,x,v,w:f.w+more/2}
  })
 }
@@ -55,18 +57,18 @@ export function lavender(root:T.Object3D,r:Relief,fields:readonly Field[],clock:
   Object.assign(s.uniforms,{clock,breath})
   s.vertexShader='attribute vec4 hump;uniform float clock;varying vec4 hump_;varying vec3 at3;varying float far_,gust_;\n'+windShader+s.vertexShader.replace('#include <begin_vertex>',`vec3 transformed=position;hump_=hump;
    {float d=distance(cameraPosition.xz,position.xz);far_=smoothstep(${from.toFixed(1)},${to.toFixed(1)},d);gust_=gustAt(position.xz,clock);
-   transformed.y+=hump.x*mix(.62,1.18,far_)+.02+d*.0011;transformed.xz+=breath.xy*gust_*hump.x*hump.x*.42*far_;gust_/=max(breath.z,.05);}at3=transformed;`)
+   transformed.y+=hump.x*mix(.44,1.18,far_)+.02+d*.0011;transformed.xz+=breath.xy*gust_*hump.x*hump.x*.42*far_;gust_/=max(breath.z,.05);}at3=transformed;`)
   s.fragmentShader='varying vec4 hump_;varying vec3 at3;varying float far_,gust_;'+noiseShader+s.fragmentShader.replace('#include <color_fragment>',`{
-   vec2 q=at3.xz;float px=max(length(dFdx(q)),length(dFdy(q))),up=hump_.x/.45,plant=smoothstep(.05,.30,up)*hump_.w;
+   vec2 q=at3.xz;float px=max(length(dFdx(q)),length(dFdy(q))),up=hump_.x/.45,plant=smoothstep(.015,.09,up)*hump_.w;
    // Every pattern fades into its mean before it gets as small as a pixel.
    float n1=mix(noise(q*6.3),.5,smoothstep(.05,.15,px)),n2=mix(noise(q*17.+at3.y*22.),.5,smoothstep(.02,.055,px)),n3=mix(noise(q*2.1+hump_.z*3.),.5,smoothstep(.16,.45,px)),slow=noise(q*.09+hump_.z);
    vec3 soil=vec3(.215,.142,.085)*(.62+.42*n1+.34*n2)*mix(1.,.72,smoothstep(.55,.95,abs(hump_.y)));
    // Dead stems and fallen flowers lie along the foot of a row.
    soil=mix(soil,vec3(.200,.170,.150),.35*smoothstep(.35,.7,n3)*smoothstep(.9,.55,abs(hump_.y)));
-   vec3 leaf=vec3(.098,.118,.070)*(.50+.75*n2),flower=mix(vec3(.105,.062,.235),vec3(.285,.190,.520),clamp(.16+.55*n1+.42*(n2-.5)+.30*(n3-.5),0.,1.));
+   vec3 leaf=vec3(.086,.106,.060)*(.36+.90*n2)*mix(.62,1.,far_),flower=mix(vec3(.105,.062,.235),vec3(.285,.190,.520),clamp(.16+.55*n1+.42*(n2-.5)+.30*(n3-.5),0.,1.));
    // Seen from the side a row shows stems, seen from above only flowers. Some rows bloom earlier.
-   float bloom=smoothstep(.42,.86,up+.35*(n1-.5))*mix(.42,.93,far_);flower=mix(flower,flower*vec3(1.16,.98,.86),smoothstep(.45,.7,slow));
-   vec3 c=mix(leaf,flower,bloom)*mix(.34,1.06,smoothstep(.10,.95,up))*(1.+${low?'.12':'.24'}*(gust_-.75)*far_);
+   float bloom=smoothstep(.42,.86,up+.35*(n1-.5))*mix(.10,.93,far_);flower=mix(flower,flower*vec3(1.16,.98,.86),smoothstep(.45,.7,slow));
+   vec3 c=mix(leaf,flower,bloom)*mix(.30,1.06,smoothstep(.12,.95,up))*(1.+${low?'.12':'.24'}*(gust_-.75)*far_);
    diffuseColor.rgb=mix(soil*mix(.86,.62,far_),c,plant);}`)
  }
  m.customProgramCacheKey=()=>'lavender field '+low

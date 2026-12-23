@@ -54,21 +54,21 @@ def sage(seed):
 
 def window(seed):
     """Monstera: a heart as wide as a saddle, slit from its rim almost to the rib, with a row of holes beside it."""
-    p = Pen(256, 256, seed); r = p.r; t = np.linspace(-np.pi, np.pi, 90); rad = .92 * (1 - .10 * np.cos(t)); X = np.sin(t) * rad * (.98 - .12 * (np.cos(t) > 0) * np.cos(t)); Y = 1.02 + np.cos(t) * .92; Y = np.where(abs(t) > 2.72, Y + (abs(t) - 2.72) * 1.05, Y); green = np.array([.034, .074, .020])
+    p = Pen(256, 256, seed); r = p.r; t = np.linspace(-np.pi, np.pi, 90); rad = .92 * (1 - .10 * np.cos(t)); X = np.sin(t) * rad * (.98 - .12 * (np.cos(t) > 0) * np.cos(t)); Y = 1.02 + np.cos(t) * .92; Y = np.where(abs(t) > 2.72, Y + (abs(t) - 2.72) * 1.05, Y); green = np.array([.022, .066, .010])
     for q, f in ((-1, .82), (1, 1.18)): k = X * q >= -.001; p.d.polygon(p.at(np.r_[np.c_[X[k], Y[k]][np.argsort(-Y[k])] if False else np.c_[np.where(X * q > 0, X, 0), Y]]), fill=p.ink(green * f, .02))
-    rib = lambda y: np.array([0, y]); ys = np.linspace(.42, 1.66, 8)
+    rib = lambda y: np.array([0, y]); ys = np.linspace(.42, 1.62, 6)
     for q in (-1, 1):
         for y in ys: e = np.array([q * .95 * np.sqrt(max(.02, 1 - ((y + .30 - 1.02) / .95) ** 2)) * .93, y + .30]); p.line([rib(y), (rib(y) + e) / 2 + [0, .05], e], green * 1.7, .014)
         for i, y in enumerate((ys[1:] + ys[:-1]) / 2 + .05):
             if r.random() < .12: continue
-            a = np.array([q * r.uniform(.30, .44), y + .13]); e = np.array([q * 1.10, y + .42]); w = r.uniform(.035, .065); p.d.polygon(p.at([a, e + [0, w * 1.5], e - [0, w * 1.5]]), fill=(0, 0, 0, 0)); x_, y_ = p.at(a)[0]; s = w * p.k * .7; p.d.ellipse([x_ - s, y_ - s, x_ + s, y_ + s], fill=(0, 0, 0, 0))
+            a = np.array([q * r.uniform(.30, .44), y + .13]); e = np.array([q * 1.10, y + .42]); w = r.uniform(.062, .100); p.d.polygon(p.at([a, e + [0, w * 1.5], e - [0, w * 1.5]]), fill=(0, 0, 0, 0)); x_, y_ = p.at(a)[0]; s = w * p.k * .7; p.d.ellipse([x_ - s, y_ - s, x_ + s, y_ + s], fill=(0, 0, 0, 0))
             if r.random() < .6: x_, y_ = p.at([q * .17, y + .07])[0]; s = .034 * p.k; p.d.ellipse([x_ - s * 1.3, y_ - s, x_ + s * 1.3, y_ + s], fill=(0, 0, 0, 0))
     p.line([[0, .30], [0, 1.9]], green * 2.4, .026); return p.done()
 
 
 def taro(seed):
     """Xanthosoma: an arrowhead of thin leaf that glows against the sun."""
-    p = Pen(192, 256, seed); green = np.array([.052, .108, .024]); H = 2.6
+    p = Pen(192, 256, seed); green = np.array([.032, .090, .010]); H = 2.6
     for q, f in ((-1, .84), (1, 1.14)): p.d.polygon(p.at([[0, .62], [q * .30, .10], [q * .62, .06], [q * .86, .42], [q * .93, .85], [q * .80, 1.40], [q * .45, 2.05], [0, H]]), fill=p.ink(green * f, .02))
     for q in (-1, 1):
         for y, x, o in ((.70, .50, -.50), (.80, .84, -.05), (1.05, .86, .28), (1.35, .68, .42), (1.70, .46, .42)): p.line([[0, y], [q * x * .5, y + o * .42], [q * x, y + o]], green * 1.9, .016)
@@ -84,7 +84,7 @@ def claw(seed):
 
 def paddle(seed):
     """The leaf of a heliconia or a small banana, torn by the wind between its veins."""
-    p = Pen(128, 512, seed); r = p.r; H = 7.8; t = np.linspace(0, 1, 60); w = .90 * np.sin(np.pi * np.clip(t * .97 + .02, 0, 1) ** .72) ** .55; green = np.array([.050, .108, .022]); y = .6 + (H - .6) * t
+    p = Pen(128, 512, seed); r = p.r; H = 7.8; t = np.linspace(0, 1, 60); w = .90 * np.sin(np.pi * np.clip(t * .97 + .02, 0, 1) ** .72) ** .55; green = np.array([.042, .104, .012]); y = .6 + (H - .6) * t
     for q, f in ((-1, .84), (1, 1.14)): p.d.polygon(p.at(np.r_[np.c_[np.zeros(60), y], np.c_[q * w, y][::-1]]), fill=p.ink(green * f, .02))
     for q in (-1, 1):
         for i in range(46): u = (i + .5) / 46; ww = np.interp(u, t, w); yy = .6 + (H - .6) * u; p.line([[0, yy], [q * np.interp(min(1, u + .034), t, w) * .95, yy + .26]], green * r.uniform(1.12, 1.55), .012)
@@ -94,12 +94,12 @@ def paddle(seed):
 
 def frond(seed):
     """A long fern of the forest floor: pinnae in pairs, each cut like a comb."""
-    p = Pen(192, 512, seed); r = p.r; H = 5.2; n = 30; green = np.array([.062, .118, .024])
+    p = Pen(192, 512, seed); r = p.r; H = 5.2; n = 21; green = np.array([.046, .112, .013])
     for i in range(n - 1, -1, -1):
         t = (i + .5) / n; y = .35 + (H - .4) * t; L = .97 * np.sin(np.pi * (t * .885 + .10)) ** .80
         for q in (-1, 1):
             d = unit(np.array([q, .28 + .55 * t + r.normal() * .04])); l = L * r.uniform(.9, 1.05); m = max(5, int(15 * l))
-            for j in range(m): u = (j + .5) / m; c = np.array([0, y]) + d * l * u + [0, -.10 * u * u * l]; w = .105 * (1 - u) ** .5 + .02; [p.leaf(c, unit(d * .55 + s * np.array([-d[1], d[0]])), w, .055, green * (1.14 if s > 0 else .80) * r.uniform(.85, 1.25), None, 0, .6) for s in (-1, 1)]
+            for j in range(m): u = (j + .5) / m; c = np.array([0, y]) + d * l * u + [0, -.10 * u * u * l]; w = .092 * (1 - u) ** .5 + .012; [p.leaf(c, unit(d * .75 + s * np.array([-d[1], d[0]])), w, .045, green * (1.14 if s > 0 else .80) * r.uniform(.85, 1.25), None, 0, .6) for s in (-1, 1)]
             p.line([[0, y], np.array([0, y]) + d * l * .96], green * 1.5, .010)
     p.line([[0, 0], [.01, H * .6], [0, H]], [.12, .105, .040], .026); return p.done()
 
