@@ -13,6 +13,7 @@ import {ui} from '../ui'
 import {dressed,lifeIn,moodOf,stalls} from '../yard/pages/stalls'
 import {barnScene,type BarnScene,type Guest} from './barn-front-scene'
 import './barn-front.css'
+import './loading'
 export type BarnFront={
  // Puts up the still picture and starts to build the living one behind it.
  // Safe to call again while it is open: it looks whether another horse came.
