@@ -69,7 +69,7 @@ export const planters:Record<string,(s:Site)=>readonly [string,number]>={
 }
 // One kind of tree for each stretch of an avenue.
 const avenues:Record<string,readonly (readonly [string,number])[]>={autumn:[['beech0',17.5],['oak0',16.5],['maple0',15.5],['oak1',17],['beech1',19],['oak1+',16.5]]}
-function woods(r:Relief,keep:readonly Spot[],gardens:readonly {kind:Species,x:number,v:number,h:number}[],low:boolean){
+export function woods(r:Relief,keep:readonly Spot[],gardens:readonly {kind:Species,x:number,v:number,h:number}[],low:boolean){
  const {b,c}=r,{f,r:river,l}=riverOf(c)!,q=rand(l.seed*977),plan:Plant[]=[],d0=b.dense,[m0,m1]=d0.mix
  const free=(x:number,v:number,w:number)=>keep.every(k=>Math.hypot(k.x-x,k.v-v)>k.r+w)
  const wet=(x:number,v:number,room:number)=>{if(l.strand)return v>l.strand-14;const [s,t]=f.local(x,v);return Math.abs(t-river.centre(s))<river.wide(s)+room}
