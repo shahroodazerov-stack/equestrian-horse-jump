@@ -27,7 +27,8 @@ export function ovation(o:Farewell,p:Place,seed:number):Clap[]{
   const join=.8,count=Math.max(1,Math.ceil((b-a-join)/(group==='clap'?3.4:2))),step=(b-a-join)/count
   for(let i=0;i<count;i++)add(group,a+i*step,step+join,i?join:Math.min(.6*step,.5+.5*p.mass),i<count-1?join:Math.min(fall,step),db,pan+.1*(r()-.5),r()*.2)
  }
- const full=loud+15*Math.log10(p.size),corner=r()<.5?-1:1,round=(p.hall?1.1:.5+1.7*p.size)
+ // A roof gives every clap back, so that fewer are needed.
+ const full=loud+15*Math.log10(p.size)-(p.hall?1.5:0),corner=r()<.5?-1:1,round=(p.hall?1.1:.5+1.7*p.size)
  // From the corner round to the other end.
  const seats=(count:number,k:number)=>corner*(-.88+1.76*(count>1?k/(count-1):.5))
  if(kind==='out'){

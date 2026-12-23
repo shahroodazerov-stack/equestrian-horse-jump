@@ -30,7 +30,7 @@ try{
    return {rate:t.buffer.sampleRate,seconds:t.buffer.duration,first:x[0],last:x.at(-1),top,onset,loud:t.loud,finite:x.every(Number.isFinite)}
   })
  },names)
- const swells=['gasp','groan','mass','rub','rollgrass','rollsand','open','hall','few','kids','far','clap','some','one','roar','ooh','bark','puff','blow','snort','grunt','creak','ring','iron','brush','drag']
+ const swells=['gasp','groan','mass','rub','rollgrass','rollsand','open','hall','few','kids','far','clap','some','one','roar','ooh','bark','flag','neigh','puff','blow','snort','grunt','creak','ring','iron','brush','drag']
  const names=packs.flatMap(k=>Object.keys(index[k].takes)),got=await load(names),worst={}
  names.forEach((id,i)=>{
   const t=got[i],pack=index[packs.find(k=>index[k].takes[id])],group=id.slice(0,id.lastIndexOf('-'))
@@ -47,7 +47,7 @@ try{
  const count=g=>names.filter(n=>n.startsWith(g+'-')).length
  for(const g of ['rub','knock','rattle','loose','fallgrass','fallsand','clash','hopgrass','hopsand','gasp','groan'])assert.ok(count(g)>=8,'Too few of '+g)
  for(const g of ['turf','sand','wet','water','wood','road'])assert.equal(count(g),16)
- for(const [g,n] of Object.entries({open:4,hall:3,few:3,kids:2,far:2,clap:7,some:7,one:12,roar:6,ooh:8,bark:5,puff:28,blow:6,snort:6,grunt:6,creak:14,ring:14,iron:6,brush:14,drag:14}))assert.equal(count(g),n,g)
+ for(const [g,n] of Object.entries({open:4,hall:3,few:3,kids:2,far:2,clap:7,some:7,one:12,roar:6,ooh:8,bark:5,flag:4,neigh:3,puff:28,blow:6,snort:6,grunt:6,creak:14,ring:14,iron:6,brush:14,drag:14}))assert.equal(count(g),n,g)
  // One pack that does not arrive leaves the others as they are.
  missing='sound/crowd.flac'
  const rest=await load(['gasp-0','knock-0','turf-0']);assert.equal(rest[0],null);assert.ok(rest[1]&&rest[2])

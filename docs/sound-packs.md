@@ -1,6 +1,6 @@
 # The rail, the hooves, the horse and the stand
 
-Five packs of short recordings play every rub, knock, rattle and fall of a pole, every hoof, the breath and the tack of the horse, and everything the stand does: its murmur, its hush, a breath, an ooh, a groan and the applause. All of it comes from real recordings by people on Freesound, 70 under CC0 and six under CC BY. Nothing in these packs was generated. The makers and links are in `tools/sound/sources.json`. Those under CC BY have to be named on the credits page of the game: dobroide (41180), imagefilm.berlin (746444), GoodListener (322449 and 322454), ERH (32043) and Thimblerig (642555).
+Five packs of short recordings play every rub, knock, rattle and fall of a pole, every hoof, the breath and the tack of the horse, and everything the stand does: its murmur, its hush, a breath, an ooh, a groan and the applause. All of it comes from real recordings by people on Freesound, 72 under CC0 and six under CC BY. Nothing in these packs was generated. The makers and links are in `tools/sound/sources.json`. Those under CC BY have to be named on the credits page of the game: dobroide (41180), imagefilm.berlin (746444), GoodListener (322449 and 322454), ERH (32043) and Thimblerig (642555).
 
 | Pack | Groups and takes | Size |
 | --- | --- | ---: |
@@ -8,9 +8,9 @@ Five packs of short recordings play every rub, knock, rattle and fall of a pole,
 | `sound/hooves.flac` | turf, sand, wet, water, wood, road, 16 each | 1.0 MB |
 | `sound/crowd.flac` | gasp 10, groan 10, mass 5 | 1.2 MB |
 | `sound/horse.flac` | puff 28, blow 6, snort 6, grunt 6, creak 14, ring 14, iron 6, brush 14, drag 14 | 1.4 MB |
-| `sound/stand.mp3` | Murmur: open 4, hall 3, few 3, kids 2, far 2, each 7 to 13 s. Applause: clap 7, some 7, one 12, roar 6. And ooh 8, bark 5 | 3.1 MB |
+| `sound/stand.mp3` | Murmur: open 4, hall 3, few 3, kids 2, far 2, each 7 to 13 s. Applause: clap 7, some 7, one 12, roar 6. And ooh 8, bark 5, flag 4, neigh 3 | 3.5 MB |
 
-Decoded they take 50 MB, of which the stand has 30. They are decoded once, when the sound starts, and never in a ride.
+Decoded they take 54 MB, of which the stand has 33. They are decoded once, when the sound starts, and never in a ride.
 
 Until a pack has loaded, or if it never does, the older sounds in `web/impacts.ts` and `sound/stride.wav` play at the same moments. Without `stand.mp3` there is no murmur, and the applause is a short patter of noise.
 
@@ -29,6 +29,8 @@ Until a pack has loaded, or if it never does, the older sounds in `web/impacts.t
 Four to six layers, each on its own side of the ring with its own kind of people: `open` and `far` for thousands outdoors, `hall` under a roof, `few` and `kids` for a small show, where a dog barks as well. A layer plays pieces of 5 to 9 s out of longer recordings. A new piece begins every 3.7 to 7.9 s, a different time for every layer, somewhere else in another recording, and overlaps the last one for 1.5 s. Which piece plays depends on the tick of the ride alone, so after a seek the same people say the same thing.
 
 Ten minutes of it, compared with themselves at every distance from 2 to 300 s: the wave never agrees by more than 0.01 and the loudness of six bands by no more than 0.07. The loop of 6.15 s that played here before has 1.0.
+
+Beside the people, and not hushed with them: flags over an open stand, slow round a stadium and quick on a field, near −51 dB, and a horse that calls outside the ring, about every one to two minutes. A small show hears it nearer, a hall through its doors.
 
 `talk()` gives the mood from 0 to 1, from the state of the ride only.
 
@@ -128,6 +130,8 @@ A rub is 0.1 to 3 cm deep and a knock 3 to 39 cm, most of them under 13. `force`
 | 267930 anagar, 154399 semccab | One pair of hands at a time |
 | 870651 CHallSmith | A group says ooh |
 | 464400 michael_grinnell, 705299 felix.blume | A bark, and dogs far away with their echo |
+| 347036 Kubuzz | A horse calls at a local show. Darker and with a late echo it stands outside the ring |
+| 451958 kyles | Flags in a high wind |
 | 479792, 675425 craigsmith | A horse breathing close by, and one that has just galloped in: puffs and blows |
 | 531429 Garuda1982, 32043 ERH and 322454 GoodListener (CC BY 4.0) | Snorts |
 | 322449 GoodListener (CC BY 4.0) | A nicker. Lower and shorter it is the voice in a grunt |
@@ -138,12 +142,12 @@ A rub is 0.1 to 3 cm deep and a knock 3 to 39 cm, most of them under 13. `force`
 
 ## Measuring and rebuilding
 
-    python3 -I tools/sound/build.py                          all five packs, about a minute
+    python3 -I tools/sound/build.py                          all five packs, some minutes
     python3 -I tools/sound/build.py --out /tmp/try rail      one pack, for a trial
     python3 tools/sound/measure.py out.png --ref a.mp3@1.2-1.5 -- public/sound/rail.json#knock
     node tools/sound/round.mjs out.mp3 '{"site":1,"course":0,"seed":1}'
 
-The first run fetches the 76 previews and checks each against its digest. `measure.py` draws waveform and spectrogram of every take beside a real recording and writes a table with attack, length, centre and strong partials. `round.mjs` plays a whole ride through the engine of the game into a file and lists every sound with its time, take, level and place between the moments of the ride.
+The first run fetches the 78 previews and checks each against its digest. `measure.py` draws waveform and spectrogram of every take beside a real recording and writes a table with attack, length, centre and strong partials. `round.mjs` plays a whole ride through the engine of the game into a file and lists every sound with its time, take, level and place between the moments of the ride.
 
 `tests/sound/takes.test.ts` rides thirty rounds and checks that no moment is missing or doubled, that no take follows itself and that a seek repeats it. `tests/sound/stand.test.ts` checks the murmur after a seek, the hush, the applause of every result and one breath in a stride. `tests/sound/packs.mjs` decodes the packs in Chromium and checks that every take starts at once and that the game plays without them.
 

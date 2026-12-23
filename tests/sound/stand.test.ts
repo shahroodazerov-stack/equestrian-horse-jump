@@ -4,7 +4,7 @@
 // in a stride.
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {Bed,bark,grain,join,layersOf,level} from '../../web/sound/bed'
+import {Bed,bark,grain,join,layersOf,level,neigh} from '../../web/sound/bed'
 import {ovation,verdict,type Clap,type Farewell} from '../../web/sound/ovation'
 import {placeOf,talk} from '../../web/sound/place'
 import {biggest} from '../../web/sound/answers'
@@ -41,7 +41,7 @@ for(const p of [arena,hall,small])layersOf(p).forEach((l,which)=>{
  const step=.1,n=6000
  let worst=0,at=0
  for(const p of [arena,hall,small]){
-  const ls=layersOf(p),share=ls.map(l=>10**(l.db/10)),track=ls.map((l,w)=>Array.from({length:n},(_,i)=>{const t=i*step,g=grain(l,w,Math.floor(t/l.every-w*.37));return g.take*1000+(g.from+(t-g.at)*g.rate)}))
+  const ls=layersOf(p).filter(l=>l.still===undefined),share=ls.map(l=>10**(l.db/10)),track=ls.map((l,w)=>Array.from({length:n},(_,i)=>{const t=i*step,g=grain(l,w,Math.floor(t/l.every-w*.37));return g.take*1000+(g.from+(t-g.at)*g.rate)}))
   for(let lag=20;lag<n/2;lag++){
    let same=0
    for(let w=0;w<ls.length;w++){let c=0;for(let i=0;i+lag<n;i+=5)if(Math.abs(track[w][i]-track[w][i+lag])<.05)c++;same+=share[w]*c/((n-lag)/5)}
@@ -56,6 +56,13 @@ for(const p of [arena,hall,small])layersOf(p).forEach((l,which)=>{
  const dogs=Array.from({length:60},(_,k)=>bark(small,k)).filter(b=>!!b),gaps=dogs.slice(1).map((b,i)=>b!.at-dogs[i]!.at)
  assert.ok(dogs.length>8&&dogs.length<40&&Math.max(...gaps)>2*Math.min(...gaps))
  for(let k=0;k<60;k++)assert.ok(!bark(arena,k)&&!bark(hall,k))
+ // A horse calls from outside now and then, nearer at a small show. Flags have
+ // their own loudness, far below the murmur, and there are none under a roof.
+ const calls=(p:typeof arena)=>Array.from({length:60},(_,k)=>neigh(p,k)).filter(b=>!!b)
+ for(const p of [arena,hall,small]){const n=calls(p);assert.ok(n.length>5&&n.length<40&&n.every(b=>b!.take<sizeOf('neigh')&&b!.db<-40))}
+ assert.ok(calls(hall).length<calls(small).length)
+ for(const p of [arena,small])assert.ok(layersOf(p).filter(l=>l.still!==undefined).every(l=>l.group==='flag'&&l.still!<level(p,.6)))
+ assert.ok(layersOf(hall).every(l=>l.still===undefined))
 }
 
 // The engine around it, without any sound: which pieces it starts, and where.

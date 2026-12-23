@@ -10,7 +10,7 @@ from scipy import ndimage
 
 RATE_OUT = 24000
 FORM = 'mp3'
-LONG = {'open': 3000, 'hall': 3000, 'few': 3000, 'kids': 3000, 'far': 3000, 'clap': 1000, 'roar': 1000, 'some': 1000, 'one': 1000, 'ooh': 400, 'bark': 200}
+LONG = {'open': 3000, 'hall': 3000, 'few': 3000, 'kids': 3000, 'far': 3000, 'clap': 1000, 'roar': 1000, 'some': 1000, 'one': 1000, 'ooh': 400, 'bark': 200, 'flag': 1000, 'neigh': 400}
 
 OUTSIDE = 129344  # Awesoman: a crowd outdoors, dense, no voice in front
 MURMUR = 746444   # imagefilm.berlin: people waiting for an open-air event (CC BY 4.0)
@@ -30,6 +30,8 @@ SLOW = 154399     # semccab: slow claps
 OOH = 870651      # CHallSmith: a group says ooh
 DOG = 464400      # michael_grinnell: one bark
 DOGS = 705299     # felix.blume: dogs far away, with their echo
+CLOTH = 451958    # kyles: flags in a high wind, crisp cloth
+WHINNY = 347036   # Kubuzz: a horse calls at a local show
 
 
 def level_out(x, seconds=2.5, most=6.):
@@ -174,5 +176,19 @@ def barks():
         yield piece(DOGS, a, b, 260, 3000, into=.02, out=.25)
 
 
+def flags():
+    for a, b in [(1.5, 9.3), (8.2, 16), (37.4, 45.2), (46.5, 54.3)]:
+        yield level_out(piece(CLOTH, a, b, 240, 5200, [(700, -3, .8)], into=.05, out=.05), 2.5, 5)
+
+
+def neighs():
+    # The next horse waits outside the ring and calls. Air and distance take the
+    # top, and a stand or a wood gives a little of it back.
+    for a, b, speed in [(1.34, 3.75, .97), (1.36, 3.3, 1.09), (1.8, 3.72, .88)]:
+        x = piece(WHINNY, a, b, 380, 2700, speed=speed, into=.05, out=.25)
+        soft = band(x, 0, 1500)
+        yield mix((x, 0), (soft, -9, 93), (soft, -13, 171), (band(x, 0, 1100), -17, 266))
+
+
 def groups():
-    return {'open': opens(), 'hall': halls(), 'few': fews(), 'kids': kids(), 'far': far(), 'clap': claps(), 'roar': roars(), 'some': some(), 'one': ones(), 'ooh': oohs(), 'bark': barks()}
+    return {'open': opens(), 'hall': halls(), 'few': fews(), 'kids': kids(), 'far': far(), 'clap': claps(), 'roar': roars(), 'some': some(), 'one': ones(), 'ooh': oohs(), 'bark': barks(), 'flag': flags(), 'neigh': neighs()}

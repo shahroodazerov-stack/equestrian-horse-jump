@@ -9,12 +9,14 @@ import {placeOf,talk,type Place} from './place'
 export type Layer={group:string,takes:number,pan:number,db:number,rate:number,
  // Seconds from one piece to the next, and how slowly this side of the ring follows
  // a change of mood. A hush runs through a stand, it is not a switch.
- every:number,lag:number}
+ every:number,lag:number,
+ // Not people: a loudness of its own that no hush touches.
+ still?:number}
 export type Grain={at:number,long:number,take:number,from:number,rate:number}
 // Two pieces overlap for this long, equal in power.
 export const join=1.5
 // How long the recordings are, in seconds, see tools/sound/stand.py.
-const lengths:Record<string,number>={open:13,hall:13.4,few:8.9,kids:6.9,far:9.9}
+const lengths:Record<string,number>={open:13,hall:13.4,few:8.9,kids:6.9,far:9.9,flag:7.7}
 const db=(v:number)=>10**(v/20),power=(v:number)=>10*Math.log10(Math.max(1e-9,v))
 export function layersOf(p:Place):Layer[]{
  const list:Layer[]=[],add=(group:string,takes:number,pan:number,share:number,rate:number,every:number,lag:number)=>{if(share>.004)list.push({group,takes,pan,db:power(share),rate,every,lag})}
@@ -29,6 +31,9 @@ export function layersOf(p:Place):Layer[]{
  // The shares are power. Together they make one.
  const sum=power(list.reduce((s,l)=>s+10**(l.db/10),0))
  for(const l of list)l.db-=sum
+ // Flags over the stand, slow and heavy round a stadium, small and quick on a
+ // field. One hears them when the people are quiet.
+ if(!p.hall)list.push({group:'flag',takes:4,pan:.42,db:0,rate:p.mass>.5?.84:1.05,every:4.7,lag:.5,still:-51+3*p.near})
  return list
 }
 // Piece number k of a layer. Neighbours come from different recordings.
@@ -42,6 +47,11 @@ export function bark(p:Place,k:number){
  const h=mix(k*6151+77)
  return p.near>.4&&h%5<2?{at:(k+.15+.6*((h>>>8)%256)/256)*17,take:(h>>>16)%5,pan:((h>>>12)%2?1:-1)*(.35+.4*((h>>>4)%16)/16),db:-39-5*((h>>>19)%8)/8}:undefined
 }
+// A horse outside the ring calls. In a hall one hears it through the doors.
+export function neigh(p:Place,k:number){
+ const h=mix(k*7349+409)
+ return h%7<(p.hall?2:3)?{at:(k+.1+.8*((h>>>8)%256)/256)*31,take:(h>>>16)%3,pan:-.62+.2*((h>>>12)%8)/7,db:-46+5*p.near-(p.hall?3:0)-4*((h>>>19)%8)/8}:undefined
+}
 // How loud the bed is, K-weighted and before the bus: at a break between rounds,
 // and how far a hush takes it down. A hoof has −28.
 export const level=(p:Place,mood:number)=>-40+6*Math.log10(p.size)+(p.hall?1:0)-19*(1-mood)**1.35
@@ -54,6 +64,7 @@ export class Bed{
  private course?:Course
  private layers:Layer[]=[]
  private dog=0
+ private horse=0
  private t=0
  private base=0
  constructor(private a:AudioContext,private out:AudioNode,private packs:Packs){}
@@ -65,13 +76,15 @@ export class Bed{
   // where the ride is.
   if(this.course!==c||Math.abs(t-now-this.base)>.6)this.clear(.1)
   this.t=t
-  if(!this.course){this.course=c;this.base=t-now;this.layers=layersOf(placeOf(c));this.dog=Math.ceil(t/17)}
-  this.set(c,t,now,level(placeOf(c),mood)+20*Math.log10(Math.max(.001,share)),0)
+  if(!this.course){this.course=c;this.base=t-now;this.layers=layersOf(placeOf(c));this.dog=Math.floor(t/17);this.horse=Math.floor(t/31)}
+  const far=20*Math.log10(Math.max(.001,share))
+  this.set(level(placeOf(c),mood)+far,far,now,0)
   this.fill(t,now,.4)
  }
- private set(c:Course,_t:number,now:number,to:number,slow:number){
+ private set(people:number,far:number,now:number,slow:number){
   this.layers.forEach((l,i)=>{
    let v=this.voices[i]
+   const to=l.still===undefined?people:l.still+far
    if(!v){
     const gain=this.a.createGain(),pan=this.a.createStereoPanner();pan.pan.value=l.pan;gain.gain.value=0
     gain.connect(pan).connect(this.out);v=this.voices[i]={gain,next:NaN,db:-Infinity}
@@ -90,15 +103,17 @@ export class Bed{
     if(g.at+g.long>t+.05)this.piece(l,g,t,now,v.gain)
    }
   })
-  for(;this.course;this.dog++){
-   const b=bark(placeOf(this.course),this.dog)
-   if(this.dog*17>t+ahead)break
-   const take=b&&this.packs.take('bark',b.take)
-   if(!b||!take||b.at<t)continue
-   const src=this.a.createBufferSource(),env=this.a.createGain(),pan=this.a.createStereoPanner()
-   src.buffer=take.buffer;env.gain.value=db(b.db-take.loud);pan.pan.value=b.pan
-   src.connect(env).connect(pan).connect(this.out);this.keep(src,env);src.start(now+b.at-t)
-  }
+  if(!this.course)return
+  const p=placeOf(this.course)
+  for(;this.dog*17<t+ahead;this.dog++)this.call('bark',bark(p,this.dog),t,now)
+  for(;this.horse*31<t+ahead;this.horse++)this.call('neigh',neigh(p,this.horse),t,now)
+ }
+ private call(group:string,b:ReturnType<typeof bark>,t:number,now:number){
+  const take=b&&this.packs.take(group,b.take)
+  if(!b||!take||b.at<t)return
+  const src=this.a.createBufferSource(),env=this.a.createGain(),pan=this.a.createStereoPanner()
+  src.buffer=take.buffer;env.gain.value=db(b.db-take.loud);pan.pan.value=b.pan
+  src.connect(env).connect(pan).connect(this.out);this.keep(src,env);src.start(now+b.at-t)
  }
  private piece(l:Layer,g:Grain,t:number,now:number,to:AudioNode){
   const take=this.packs.take(l.group,g.take)
@@ -122,7 +137,7 @@ export class Bed{
   const c=this.course
   if(!c)return
   const now=this.a.currentTime,p=placeOf(c)
-  this.set(c,this.t,now,level(p,.95),1.8);this.fill(this.t,now,seconds)
+  this.set(level(p,.95),0,now,1.8);this.fill(this.t,now,seconds)
   for(const v of this.voices)v.gain.gain.setTargetAtTime(0,now+seconds-6,1.8)
   this.leaving=this.voices;this.voices=[];this.course=undefined
  }
