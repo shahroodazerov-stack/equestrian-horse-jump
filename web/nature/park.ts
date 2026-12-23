@@ -200,7 +200,7 @@ export const marks:Record<string,readonly Mark[]>={autumn:[
  {name:'Fallen oak',at:158,side:-12.5,turn:.22,room:9,build:fallenOak,tall:4},
  {name:'Park gate',at:272,side:0,room:0,build:parkGate,gate:7.0,tall:5},
  {name:'Temple',at:446,side:-118,room:26,build:temple,far:900,tall:12,look:true},
- {name:'Ice house',at:528,side:17,turn:-.5,room:9,build:iceHouse,tall:4},
+ {name:'Ice house',at:528,side:-19,turn:.5,room:9,build:iceHouse,tall:4},
  {name:'Waggon of travelling folk',at:646,side:-16,turn:.7,room:9,build:vardo,tall:3.5},
  {name:'Dove tower',at:792,side:-20,room:9,build:doveTower,far:600,tall:11},
  {name:'Boathouse',at:893,side:-36,turn:.35,room:10,build:boathouse,far:600,tall:7},
@@ -211,7 +211,7 @@ export const marks:Record<string,readonly Mark[]>={autumn:[
  {name:'Tent village',at:1462,side:-96,room:34,build:tents,far:900,tall:16,look:true},
  {name:'Avenue gate',at:1668,side:0,room:0,build:parkGate,gate:7.0,tall:5},
  {name:'Priory',at:1722,side:62,room:22,build:priory,far:700,tall:13,look:true},
- {name:'Round ricks',at:2196,side:21,turn:-.35,room:14,build:ricks,tall:6},
+ {name:'Round ricks',at:2196,side:25,turn:-.35,room:14,build:ricks,tall:6},
  {name:'Pound',at:2312,side:-15,room:8,build:pound,tree:8,tall:2},
  {name:'Folly',at:2560,side:80,room:16,build:folly,far:900,tall:16,look:true},
  {name:'Column with a stag',at:2722,side:-38,room:9,build:column,far:800,tall:16},
@@ -268,6 +268,8 @@ export function clearings(r:Relief):Spot[]{
   let k=0,best=1e9;for(let i=0;i<R.length;i++){const e=hypot(R[i][0]-g.p[0],R[i][1]-g.p[1]);if(e<best){best=e;k=i}}
   let run=0,from=R[k];for(let i=k;i>=0&&run<66;i--){if(i<k)run+=hypot(R[i][0]-R[i+1][0],R[i][1]-R[i+1][1]);from=R[i];if(out.length&&i<k&&hypot(out.at(-1)!.x-R[i][0],out.at(-1)!.v-R[i][1])<3.4)continue;out.push({x:R[i][0],v:R[i][1],r:run<16?18-run*.2:max(10.6,14.8-(run-16)*.13)})}
   for(const e of [5,11])out.push({x:g.p[0]+g.d[0]*e,v:g.p[1]+g.d[1]*e,r:16-e*.3})
+  // On a bend the wood stands back from the straight line as well, so that the fence is seen a hundred metres before it.
+  let far=0,j=k;while(j>0&&far<108){far+=hypot(R[j][0]-R[j-1][0],R[j][1]-R[j-1][1]);j--}const hx=g.p[0]-R[j][0],hv=g.p[1]-R[j][1],hl=hypot(hx,hv)||1;for(let e=12;e<hl-20;e+=9)out.push({x:R[j][0]+hx/hl*e,v:R[j][1]+hv/hl*e,r:8.5})
   // And a gap in the trees beyond it, as the rider looks: wings against the sky, not against a crown as tall as they are.
   const fx=g.p[0]-from[0],fv=g.p[1]-from[1],fl=hypot(fx,fv)||1;for(const e of [24,38,54,72])out.push({x:g.p[0]+fx/fl*e,v:g.p[1]+fv/fl*e,r:10+e*.07})
  }
