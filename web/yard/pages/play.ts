@@ -30,7 +30,7 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
  const [set]=await Promise.all([stage(r,models,idle,quality),loadThings()])
  let stall:Box|undefined,things:Hanging|undefined,horse:Loose|undefined,meet:Meeting|undefined,work:Work|undefined,guest:Guest|undefined,narrow=false
  let clock=0,walked=0,way:Way='in',reads=0,reading=false,shown=0,cut=true,pointed:Hung|undefined
- const palm=openHand(set.world),was={x:0,y:0},ray=new T.Raycaster(),lens:Lens={from:V(),to:V(),fov:33,open:.016,bright:1.4},hand={x:0,y:0,on:false,down:false};let speed=0
+ const palm=openHand(set.world),was={x:0,y:0},ray=new T.Raycaster(),lens:Lens={from:V(),to:V(),fov:33,open:.016,bright:1.4},hand={x:0,y:0,on:false,down:false};let speed=0,sharp=3
  // What has been heard already, so that nothing sounds twice.
  const heard={bolt:0,blew:0,itched:false,sniff:0,given:'',munch:0,free:false,came:false}
  const leather=()=>guest?.look.leather==='black'?'black':'oak'
@@ -57,6 +57,8 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
   if(!calm){const n=clock;at.from.add(V(.006*Math.sin(n*.71),.005*Math.sin(n*1.13+1),.006*Math.sin(n*.57+2)));if(hand.on)at.to.add(b.at(.10*hand.x,.05*hand.y,0).sub(b.at(0,0,0)))}
   reads=calm?+reading:clip(reads+(reading?dt:-dt)/.85)
   if(reads>0&&things){const q=ease(reads),s=things.reading(size()[0]/size()[1]);at.from.lerp(s.from,q);at.to.lerp(s.to,q);at.fov=mix(at.fov,s.fov,q);at.open=mix(at.open,s.open,q);at.bright=mix(at.bright!,s.bright,q)}
+  // Sharp is the face that comes towards you, and soon after the slate.
+  const plain=at.from.distanceTo(at.to),face=meet&&guest?.mood.manner.door!=='turns'?at.from.distanceTo(meet.nose)+.12:plain;sharp=cut?face:mix(sharp,face,Math.min(1,dt*3));at.focus=mix(mix(plain,sharp,.8),plain,ease(reads))
   Object.assign(lens,at)
  }
  function clear(){
