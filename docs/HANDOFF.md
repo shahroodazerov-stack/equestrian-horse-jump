@@ -16,6 +16,20 @@ This is a Three.js r180 browser game with a TypeScript presentation layer and a 
 2. **Watch edges in motion.** The camera gathers successive frames (see below). Look for trails behind the legs, tail and reins, and for soft detail just after a cut.
 3. **Check Auto on a modest machine.** Auto gives every hardware GPU the full picture and lowers the resolution when frames run late (`web/budget.ts`). Decide whether some machines should start lower.
 
+### How the interface is made
+
+| Area | Where to look |
+| --- | --- |
+| Pages and flow | `web/main.ts` builds every page as text and `web/style.css` lays it out. `web/focus.ts` moves the selection for arrow keys and controllers. |
+| Aids | `web/controls.ts` holds keys, controller layouts, stick curve and touch. `web/glyph.ts` draws the key or button that the player is using. `web/haptics.ts` holds the vibration for each event. |
+| Take-off | `web/stride.ts` works out the take-off point from the figures of the simulation. `web/spot.ts` draws the white mark, `web/marker.ts` the number over the next fence. `tests/stride.ts` compares them with real jumps. |
+| Lesson | `content/lessons.ts` holds the four courses, `web/coach.ts` the sentences. |
+| Settings | `web/options.ts` is the list of every choice, its range and its one-sentence note. |
+| After the ride | `web/director.ts` cuts the replay, `web/photo.ts` is the photo mode, `web/clip.ts` records the video. |
+| Desktop | `desktop/` is the program for Steam, `web/disk.ts` mirrors the save to it, `web/awards.ts` names the achievements. See [Steam](steam.md). |
+
+`tests/still-view.ts` stands in for the 3D scene. With it `tests/pages.mjs` drives every page in seconds, by keyboard, controller and touch.
+
 ### How the picture is made
 
 | Area | Where to look |
@@ -896,7 +910,7 @@ Build **0.10.6** gave [six horses different builds and selectable portraits](sta
 
 ## Run it
 
-From the repository root run `python3 -m http.server 8008 --bind 127.0.0.1 --directory dist` and visit [localhost](http://127.0.0.1:8008/). Select **Ride → Guided → Start riding** and tap **W** three times. **Esc** pauses. Try Replays → The last stride for the first fence and Under the visor for the rider. Use Settings → Saves & guide to check the offline copy or export progress before changing origins. Saves are local to the browser and address.
+From the repository root run `python3 -m http.server 8008 --bind 127.0.0.1 --directory dist` and visit [localhost](http://127.0.0.1:8008/). Select **Learn to ride**. **Esc** pauses. Try Replays → Three approaches for the first fence. Use Settings → Save data to check the offline copy or export progress before changing origins. Saves are local to the browser and address.
 
 The checkout includes the static game in `dist/`, Three.js and TypeScript in `web/`, courses in `content/`, C++ in `sim/`, the WebAssembly modules and assets in `public/`, and checks in `tests/` and `evidence/`. Jumping, dressage, eventing, training, progression, replays and offline play have working paths. Some competition outcomes are simulated. Use the current distribution for play. The large historical restoration archive predates this snapshot.
 
