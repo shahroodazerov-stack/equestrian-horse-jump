@@ -20,9 +20,12 @@ function globe(fit:Eye){
 function wet(){
  const m=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.3,clearcoat:1,clearcoatRoughness:.025,ior:1.4,specularIntensity:.35})
  m.onBeforeCompile=shader=>{
-  shader.vertexShader='varying vec3 eyeAt,eyeView;\n'+shader.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
-   eyeAt=position;eyeView=transpose(mat3(modelMatrix))*(cameraPosition-(modelMatrix*vec4(transformed,1.)).xyz);`)
-  shader.fragmentShader=`varying vec3 eyeAt,eyeView;
+  shader.vertexShader='varying vec3 eyeAt,eyeView;varying vec2 eyeUp;\n'+shader.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
+   eyeAt=position;eyeView=transpose(mat3(modelMatrix))*(cameraPosition-(modelMatrix*vec4(transformed,1.)).xyz);
+   // A horse turns its eyes in their sockets as the head goes up and down, so
+   // that the pupil stays level with the ground. Four fifths of the way here.
+   eyeUp=(transpose(mat3(modelMatrix))*vec3(0.,1.,0.)).xy;eyeUp=normalize(mix(vec2(0.,1.),eyeUp/max(.2,length(eyeUp)),.8));`)
+  shader.fragmentShader=`varying vec3 eyeAt,eyeView;varying vec2 eyeUp;
    float eh(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5453);}
    float en(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(eh(i),eh(i+vec2(1,0)),f.x),mix(eh(i+vec2(0,1)),eh(i+vec2(1,1)),f.x),f.y);}
    `+shader.fragmentShader.replace('#include <map_fragment>',`
@@ -36,12 +39,12 @@ function wet(){
    float fibre=en(vec2(ang*26.,iris*3.))*.5+en(vec2(ang*61.,iris*6.))*.3+en(vec2(ang*9.,iris*9.))*.35;
    // The white is brown near the iris. It shows, if at all, in the corners.
    vec3 sclera=mix(vec3(.030,.019,.014),mix(vec3(.050,.030,.022),vec3(.20,.145,.118),smoothstep(20.5,24.5,abs(q.x))),smoothstep(1.10,1.34,limb));
-   vec3 tint=mix(vec3(.098,.038,.0135),vec3(.040,.0165,.0078),smoothstep(.45,.98,iris))*(.35+1.15*fibre);
+   vec3 tint=mix(vec3(.082,.0365,.0170),vec3(.046,.0205,.0105),smoothstep(.50,1.0,iris))*(.50+.88*fibre);
    // The cornea is a lens. It throws the light from above on the lower half of the iris.
-   float well=smoothstep(9.,-10.,iq.y+.12*iq.x);tint*=mix(.42,1.9,well*smoothstep(.98,.60,iris)+.22*well);
+   float well=smoothstep(9.,-10.,dot(iq,eyeUp));tint*=mix(.46,1.42,well*smoothstep(1.02,.66,iris)+.20*well);
    // Horizontal pupil, with the dark granules on its upper edge and small ones below.
-   vec2 pq=iq-vec2(0.,.2);
-   float bump_=2.3*pow(en(vec2(iq.x*.62+3.,4.)),1.4)*smoothstep(0.,1.,pq.y)*smoothstep(8.5,3.5,abs(pq.x))+.7*en(vec2(iq.x*.9,9.))*smoothstep(0.,-1.,pq.y)*smoothstep(8.,3.,abs(pq.x));
+   vec2 pq=vec2(iq.x*eyeUp.y-iq.y*eyeUp.x,dot(iq,eyeUp))-vec2(0.,.2);
+   float bump_=2.3*pow(en(vec2(pq.x*.62+3.,4.)),1.4)*smoothstep(0.,1.,pq.y)*smoothstep(8.5,3.5,abs(pq.x))+.7*en(vec2(pq.x*.9,9.))*smoothstep(0.,-1.,pq.y)*smoothstep(8.,3.,abs(pq.x));
    float pupil=length(max(abs(pq)-vec2(7.6,1.1),0.))-2.7-bump_;
    vec3 deep=mix(vec3(.0030,.0036,.0062),vec3(.0075,.0088,.0135),smoothstep(3.,-5.,pq.y));
    // The granules are loose, dull and brown black, before the pupil.
@@ -64,7 +67,7 @@ function wet(){
    #endif
    `)
  }
- m.customProgramCacheKey=()=>'horse-eye-2'
+ m.customProgramCacheKey=()=>'horse-eye-3'
  return m
 }
 function lashes(fit:Eye,side:number){

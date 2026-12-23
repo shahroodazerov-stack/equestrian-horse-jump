@@ -76,13 +76,15 @@ function tuft(shader:{vertexShader:string,fragmentShader:string}){
    // Three of four samples at most: the shutter reads from this how much is horse.
    diffuseColor.a=.74*cover_;
    // The ends are paler than the roots and let the light through.
-   hideDye*=mix(.80,1.32,tuftAt.y);diffuseColor.rgb=hideDye;
+   hideDye=max(hideDye,vec3(0.))*mix(.80,1.32,tuftAt.y);diffuseColor.rgb=hideDye;
   }
   float roughnessFactor=roughness;`)
   // Seen edge-on the coat would be a mirror. The tuft turns a little to the eye,
   // and with the sun behind the horse it glows.
   .replace('normal=normalize(tbn*hairN);','normal=normalize(tbn*hairN+.55*normalize(vViewPosition));')
-  .replace('hideDye,returnWeight)','hideDye,returnWeight);R.directDiffuse+=L.color*sqrt(max(hideDye,vec3(0.)))*.055*pow(saturate(-dot(L.direction,V)),2.)')
+  .replace('hideDye,returnWeight)','hideDye,returnWeight);R.directDiffuse+=L.color*sqrt(hideDye)*.055*pow(saturate(-dot(L.direction,V)),2.)')
+  // One hair without a colour would spread as a black square through the lens.
+  .replace('#include <opaque_fragment>','if(any(isnan(outgoingLight))||any(isinf(outgoingLight)))discard;\n#include <opaque_fragment>')
 }
 export function hide(look:Horse,low:boolean){
  const c=coatOf(look.coat),pied=c.pied??0
@@ -321,6 +323,8 @@ export function hide(look:Horse,low:boolean){
    `).replace('#include <normal_fragment_maps>',`
     vec3 hairN;{
      vec2 m=(texture2D(normalMap,vNormalMapUv).xy*2.-1.)*mix(1.45,1.02,smoothstep(1.,1.12,R.x));
+     // The veins of the face lie under skin. The folds at eye, nostril and mouth do not.
+     m*=1.-.40*smoothstep(1.06,1.14,R.x+.25*(R.y-1.8))*step(1.35,R.y)*smoothstep(.034,.055,length(R.xy-vec2(1.265,1.845)))*smoothstep(.10,.15,length(R.xy-vec2(1.39,1.495)));
      float flat_=mix(1.,.35,smoothstep(.0035,.012,px));
      hairN=vec3(m,sqrt(max(.05,1.-dot(m,m))));
      // Muscles bend the skin under the hair. Tufts of wet hair stand apart.
@@ -367,7 +371,7 @@ export function hide(look:Horse,low:boolean){
    `).replace('#include <aomap_fragment>',`
     vec3 open3=pow(vec3(max(hideAO,.02)),1.-.35*sqrt(hideDye));
     reflectedLight.indirectDiffuse*=open3;
-    float seen=clamp(pow(dot(normal,normalize(vViewPosition))+hideAO,2.)-1.+hideAO,0.,1.);
+    float seen=clamp(pow2(max(0.,dot(normal,normalize(vViewPosition))+hideAO))-1.+hideAO,0.,1.);
     reflectedLight.indirectSpecular*=mix(seen,1.,.12)*mix(1.,.72,furry);
     // Every hair is a small bent mirror. Together they hand on a pale, broad
     // piece of the sky from the back and the tops of the muscles, most where
