@@ -45,6 +45,9 @@ export function lawn(sc:T.Scene,ring:T.Texture,g:Pick<Ground,'width'|'length'|'c
    lawnBase=textureLod(ring,vec2(look_.x/extent.x+.5,.5-look_.y/extent.y),1.6).rgb*lawnTint;
    // Leaves in a worn place are dead and straw-coloured, not brown like the soil.
    lawnBase=mix(lawnBase,dot(lawnBase,vec3(.3,.6,.1))*vec3(1.24,1.03,.55),smoothstep(1.02,1.4,lawnBase.r/max(lawnBase.g,.001)));
+   // Lush and tired as the ground below, see ground-scan.ts.
+   lawnBase*=mix(1.,.76+.48*(groundNoise(q*.055+2.)*.46+groundNoise(q*.17+8.)*.32+groundNoise(q*.63+5.)*.22),.9);
+   lawnBase=mix(lawnBase,dot(lawnBase,vec3(.3,.6,.1))*vec3(1.25,1.12,.46),.30*smoothstep(.50,.78,groundNoise(q*.083+21.)*.6+groundNoise(q*.31+13.)*.4));
   `},records,low,sun)
 }
 // Grass across the open course, kept clear of the galloping lane.

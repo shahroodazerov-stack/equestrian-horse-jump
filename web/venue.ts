@@ -12,7 +12,6 @@ import {airlight,bridgeAir,floodAir} from './airlight'
 import {monitors} from './notice-board'
 import {hosts} from './loges'
 import {bridgeKey,bridgeFill,bridgeRim} from './bridge-light'
-import {members} from './kurhaus'
 import {approachSoil} from './passage'
 import {mediaBox} from './media-box'
 import {glazing} from './glazing'
@@ -34,7 +33,7 @@ import {thrown} from './thrown'
 import {ultramarine} from './courtyard'
 import {housing,results} from './lamps'
 import {coldDish,daylightBank} from './reflector'
-import {daylightAxis} from './mast'
+import {daylightAxis,eveningAxis} from './mast'
 import {canopyStrength,grassLight,grassBanks} from './sward'
 import {verge,margin} from './verge'
 import {surface,poolside} from './open-water'
@@ -44,6 +43,9 @@ import {pot,sown,flora} from './flora'
 import {timePost} from './line-post'
 import {aqueductPanel,coping} from './aqueduct'
 import {attend,cast,crowd,roster} from './crowd'
+import {answers} from './answer'
+import {corners,islands} from './corners'
+import {hoistFlag,jumpFlags} from './jump-flags'
 import {colour as meanderColour} from './meander'
 import {sandSpray} from './spray'
 import {fieldLight} from './stadium-light'
@@ -54,9 +56,10 @@ import {photographers} from './press'
 import {handFlags} from './hand-flags'
 import {decorateWing,filler,marker,wingStyle} from './wings'
 import {cabinet,scoreOffset,timingEnd} from './timing'
-import {arenaLight,westLane,projectedRoof,seatLight,terraceLight} from './arena-light'
+import {switchOn} from './bulbs'
+import {clearance,fairs,openSides} from './fairs'
+import {arenaLight,projectedRoof,seatLight,terraceLight} from './arena-light'
 import {galleryShade} from './gallery-shade'
-import {lodgeGuests} from './lodge'
 import {architecture} from './architecture'
 import {stops} from '../content/circuit'
 import {lightBank,bankAxis,relief} from './floodlights'
@@ -82,7 +85,7 @@ import {wakes} from './shallows'
 import {fordLight,shimmer} from './ford'
 import {wildLand,landSun} from './wild'
 import {waterAt} from '../content/country'
-import {fieldTrees,groves} from './groves'
+import {fieldTrees,groves,type Plant} from './groves'
 import {fieldAudience,audience} from './banks'
 import * as T from 'three'
 import {fieldMargin} from './dressing'
@@ -159,9 +162,9 @@ function soil(sand:boolean,xc:boolean){
 }
 export function illumination(c:Course){
  if(c.land)return {sun:landSun(c.land),late:false,soft:false,sky:0xfff4d9,mid:0x88bfe9,zenith:0x245a9a,key:0xffefd6,fill:0xe0eeff,fog:0xdde4e5}
- const site=c.circuit?.site??0,scene=stops[site].scene
- const late=['alpine','villa','royal'].includes(scene),soft=scene==='iron'||scene==='glass'
- const sun=scene==='hall'?bridgeKey():c.night?bankAxis(1,-1):daylightAxis(site,c.mode===1)
+ const site=c.circuit?.site??0,scene=stops[site].scene,evening=c.circuit?.hour==='evening'
+ const late=evening||['alpine','villa','royal'].includes(scene),soft=!evening&&scene==='glass'
+ const sun=scene==='hall'?bridgeKey():c.night?bankAxis(1,-1):evening?eveningAxis(site):daylightAxis(site,c.mode===1)
  return {sun,late,soft,
   sky:c.night?scene==='crescent'?0x795576:0x303960:late?0xffc286:soft?0xe2e8ee:0xfff4d9,
   mid:c.night?0x121e3b:late?0xf7c9b0:soft?0xc3d4dd:0x88bfe9,
@@ -248,6 +251,7 @@ function landscape(sc:T.Scene,c:Course,performanceMode:boolean,photo:ReturnType<
  const sky=group(sc)
  const night=c.night,light=illumination(c),axis=light.sun.clone().normalize()
  const surveyed=!!photo&&horizon(sky,c,photo.plate,photo.rig,light.sun,performanceMode)
+ sc.userData.dusk=c.circuit?.hour==='evening'
  atmosphere(sky,c.circuit?.site??0,night,light,performanceMode,photo,!surveyed&&!c.land)
  // Continue the field haze up the three hills behind the new tree line.
  // Keep the solar disc and the cloud layer clear of terrain fog.
@@ -263,9 +267,9 @@ function landscape(sc:T.Scene,c:Course,performanceMode:boolean,photo:ReturnType<
  }
  sky.renderOrder=20
  if(xc)fieldAudience(audience(c))
- const show=surroundings?estate(sc,surroundings,{...regions[stop.region!],scans:{turf:scan('turf'),relief:scan('turf-n')}},light.sun,stop.murk??1,night,performanceMode):undefined
+ const show=surroundings?estate(sc,surroundings,{...regions[stop.region!],fair:{trim:stop.trim,...fairs[surroundings],open:openSides(c.circuit?.site??0),clear:clearance(c.circuit?.site??0)},scans:{turf:scan('turf'),relief:scan('turf-n')}},light.sun,(stop.murk??1)*(c.circuit?.hour==='evening'?1.4:1),night,performanceMode,c.circuit?.hour==='evening',photo&&!night?(photo.rig.sun*axis.y+photo.rig.sky)/Math.PI:.8):undefined
  const grove=show?show.step:open?undefined:xc?groves(sc,performanceMode):park(sc,c.circuit?.site??0,performanceMode,night,dress)
- return {sky,updateGround,grove,court,wild,open}
+ return {sky,updateGround,grove,court,wild,open,crowns:show?.plan.filter(p=>Math.abs(p.x)<92&&Math.abs(p.z)<108)}
 }
 // Group instances by location for view-frustum culling and shorter field submissions.
 function cells(sc:T.Object3D,geo:T.BufferGeometry,items:number[][],size=140){
@@ -284,7 +288,7 @@ function instances(sc:T.Object3D,geo:T.BufferGeometry,items:number[][]){
  })
  sc.add(m);return m
 }
-function stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:boolean){
+function stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:boolean,crowns?:Plant[]){
  const dress=c.mode===1,z0=dress?-30:0,W=dress?20:45,L=dress?40:60,publicRows=rand(227),clothes=rand(24319)
  const stop=stops[c.circuit?.site??0],sun=illumination(c).sun
  const evening=!dress&&stop.scene==='athens'&&c.night
@@ -295,7 +299,7 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:boolean){
  const fabric=dress?stripe():undefined,structure=group(sc)
  const relay=!dress&&!c.circuit?.site?timingEnd(sc,c,performanceMode):undefined
  const posts:T.Vector3[]=[]
- const boundary=dress?undefined:perimeter(sc,c,performanceMode,sun,guests)
+ const chairs:number[][]=[],boundary=dress?undefined:perimeter(sc,c,performanceMode,sun,guests,chairs)
  for(let side=0;side<4;side++){
   const long=side%2>0,ang=side*pi/2,w=long?L:W,d=long?W:L
   // local Z points inwards
@@ -308,7 +312,7 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:boolean){
    continue
   }
   if(relay&&side===0)continue
-  if(!dress&&stop.sides?.[side].open)continue
+  if(!dress&&(stop.sides?.[side].open||stop.sides?.[side].stand==='gradoni'))continue
   let sections=Math.round(w*2/11)
   if(fabric)for(let j=0;j<sections;j++){
    let x=(2*j+1)*w/sections-w
@@ -529,12 +533,13 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:boolean){
  if(dress)judgesBoxes(structure,performanceMode)
  glazing(sc,structure,c.night,stop.scene==='hall'||stop.scene==='glass','Broadcast windows')
  bake(structure,true,32)
+ switchOn(sc,c.night)
  let indirect:T.Data3DTexture|undefined
  structure.userData.gallerySeats=true
  {
   const roots=dress?[structure]:[structure,architecture(sc,c.circuit?.site??0,c.night,c.g[0].p[0])]
   const {cover}=galleryShade(roots,sun,illumination(c).soft,c.night,performanceMode)
-  if(cinematic&&!c.night&&sun.y>0&&stop.scene!=='hall')sc.userData.airlight=airlight(illumination(c),cover,dress?orchard():garden(c.circuit?.site??0))
+  if(cinematic&&!c.night&&sun.y>0&&stop.scene!=='hall')sc.userData.airlight=airlight(illumination(c),cover,crowns??(dress?orchard():garden(c.circuit?.site??0)),c.circuit?.hour==='evening')
   if(cinematic&&c.night&&outdoor)sc.userData.airlight=floodAir(mastX,mastZ,z0)
   if(cinematic&&stop.scene==='hall')sc.userData.airlight=bridgeAir()
   indirect=galleryBounce(roots,{...illumination(c),site:c.circuit?.site??0,sand:dress||!!c.circuit?.sand,night:c.night,low:performanceMode,cover},
@@ -557,15 +562,15 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:boolean){
    }
   }
  }
- const balconies=dress?[]:stop.scene==='alpine'?lodgeGuests():stop.scene==='cable'?members():stop.scene==='hall'?hosts():[]
+ const balconies=!dress&&stop.scene==='hall'?hosts():[]
  terraces(bays,guests,balconies)
- if(!dress)photographers(stop.scene==='cable'&&!c.night?westLane():undefined)
+ if(!dress)photographers()
  const flags=handFlags(sc,bays,c)
  const seating=(s:Float32Array)=>{flags?.(s);for(const track of broadcasts)track(s)}
  // One moulded shell per place, standing on the tread.
- cells(sc,chair(performanceMode),seats.map(([x,y,z,,,,paint,angle])=>[x,y-.211,z,1,1,1,paint,angle]),34)
+ cells(sc,chair(performanceMode),seats.map(([x,y,z,,,,paint,angle])=>[x,y-.211,z,1,1,1,paint,angle]).concat(chairs),34)
  const tower=group(sc)
- const optics=outdoor&&!c.night?{
+ const optics=outdoor&&!c.night&&!sc.userData.dusk?{
   root:group(sc),dish:coldDish(performanceMode),
   silver:new T.MeshStandardMaterial({vertexColors:true,metalness:.68,roughness:.32})
  }:undefined
@@ -574,7 +579,8 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:boolean){
   if(optics)daylightBank(tower,optics.root,optics.dish,optics.silver,x,z,z0,performanceMode)
   else{
    rod(tower,metal,V(x,0,z),V(x,19.31,z),.295,.154)
-   lightBank(sc,tower,x,z)
+   // Late classes start with the lamps already warming up.
+   lightBank(sc,tower,x,z,c.night?1:.34)
   }
  }
  if(optics){
@@ -587,16 +593,17 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:boolean){
  // The jumping surface and moving subjects share the precomputed
  // daylight footprint, including beyond the rider's shadow camera.
  if(!c.night)for(const o of tower.children)o.castShadow=false
- const score=group(sc,relay?scoreOffset:stops[c.circuit?.site??0].screen??0,0,z0-L-4)
+ const spot=dress?undefined:stop.screen,high=typeof spot==='object'?spot:undefined
+ const score=group(sc,relay?scoreOffset:high?.x??(spot as number|undefined)??0,high?.y??0,high?.z??z0-L-4)
  score.userData.courtCaster=dress
  if(relay)housing(score)
  else cabinet(score,0x1c292d,0,6,.315,16.9,6.1,.63,.257)
  bake(score)
  if(!relay)box(score,navy,0,9,0,17,.28,1.78)
- for(let side of [-1,1])box(score,metal,side*6.29,2,0,.45,5,.45)
+ if(!high)for(let side of [-1,1])box(score,metal,side*6.29,2,0,.45,5,.45)
  if(relay)return {indirect,seating,weather,board:results(score,c),relay}
- const {mat:board,draw:drawBoard}=ledWall(c)
- plane(score,board,16.45,5.61,0,6,.325)
+ const {mat:board,draw:drawBoard,tune}=ledWall(c)
+ tune(plane(score,board,16.45,5.61,0,6,.325))
  const displays=sc.getObjectByName('Ringside rooms')?.userData.displays
  if(displays)monitors(sc,displays,c,performanceMode,board)
  return {indirect,seating,weather,board:drawBoard,relay}
@@ -613,7 +620,8 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,skin?:Ski
  for(let side of [-1,1]){
   let x=(w+.14)*side,y=design==='aqueduct'?h+.095:k?Math.max(1.55,h+.44):2.08
   if(k!==2&&(c.mode!==2||!k))rod(p,white,V(x,0,0),V(x,y+.29,0),.032)
-  if(!k||(c.mode!==2&&k===1))marker(p,x,y,side)
+  if(c.mode!==2){if(k<3)for(const z of k===2?[.02,-g.l]:[0])hoistFlag(p,k===2?side*(w+.17):x,k===2?1.93:y+.282,z,side)}
+  else if(!k)marker(p,x,y,side)
   else if(k<3){
    let flag=new T.BufferGeometry(),f=side===1?.405:.335
    const pts=[0,0,0,side*f,0,0,side*f,-.224,0,0,-.224,0]
@@ -843,16 +851,18 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false,cinematic=false)
  const photo=photographed(c),lit=!!photo&&!c.night
  castLight(lit)
  const enter=c.mode===0||c.mode===3?inGate(sc,c,performanceMode):()=>{}
- const {sky,updateGround,grove,court,wild,open}=landscape(sc,c,performanceMode,photo),arena=c.mode===2?undefined:stands(sc,c,performanceMode,cinematic),board=arena?.board??(()=>{})
+ const {sky,updateGround,grove,court,wild,open,crowns}=landscape(sc,c,performanceMode,photo),arena=c.mode===2?undefined:stands(sc,c,performanceMode,cinematic,crowns),board=arena?.board??(()=>{})
  if(c.mode===1)rectangle(sc,performanceMode)
  const border=c.mode===0||c.mode===3?borders(sc,c):undefined
  const skin=c.mode===2?skins():undefined
  const enamel=c.mode!==1&&c.g.some(g=>g.k===1)?railFinish():undefined
  const obs=c.mode===1?[]:c.g.map((g,i)=>obstacle(sc,c,g,i,performanceMode,skin,enamel))
  if(c.mode===2)obs.forEach((o,i)=>fieldMargin(o.local,c,c.g[i]))
+ corners(sc,c,performanceMode);islands(sc,c,performanceMode)
  const planted=flora(sc,performanceMode,border!=='glass'&&border!=='hall')
- const beds={step:(t:number)=>planted?.step(t),select(camera:T.PerspectiveCamera,height:number){planted?.select(camera,height);wild?.select(camera);closeTrees(sc,camera,performanceMode?0:cinematic?36:24,cinematic?26:12)}}
+ const colours=jumpFlags(sc,border!=='glass'&&border!=='hall'),beds={step:(t:number)=>{planted?.step(t);colours?.step(t)},select(camera:T.PerspectiveCamera,height:number){planted?.select(camera,height);wild?.select(camera);closeTrees(sc,camera,performanceMode?0:cinematic?36:24,cinematic?26:12)}}
  const light=illumination(c)
+ sc.userData.punch=c.mode===2?undefined:c.night?[.3,.012]:[.5,.03]
  // Fixed casters are already in the full court projection. The light
  // travelling with the horse still handles the moving pair.
  if(c.mode===1)for(const root of sc.children)if(root.userData.gallerySeats||root.userData.courtCaster)
@@ -938,6 +948,8 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false,cinematic=false)
  sc.add(flung.mesh)
  // Every contact marks the ground and throws some of it up.
  const footing=print&&{stepAt(m:Impression){print.stepAt(m);flung.strike(m);open?.tread(m)},clear(){print.clear();flung.clear();open?.settle()}}
+ const lenses=roster.filter(p=>p.stand&&cast.lens.includes(p.who??-1)),seats=roster.filter(p=>!p.stand)
+ const reply=answers(sc,c,{press:lenses.map(p=>({x:p.x,y:p.y+1.52,z:p.z})),crowd:seats.filter((_,i)=>i%Math.max(1,Math.round(seats.length/260))===0).map(p=>({x:p.x,y:p.y+.95,z:p.z})),night:c.night,low:performanceMode,open:!c.night&&!['hall','glass'].includes(stops[c.circuit?.site??0].scene),light:(sc.userData.white as number|undefined)??1,late:c.circuit?.hour==='evening'})
  const people=crowd(sc,roster.splice(0),c,performanceMode,c.night||light.soft?undefined:light.sun)
  let level=0,peopleFrame=-Infinity,treeFrame=-Infinity
  function load(pressure:number){
@@ -980,7 +992,7 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false,cinematic=false)
  },update:(s:Float32Array,cam=0,touchdown=Infinity,shoes?:number[],rails?:Rails)=>{
   beds.step(s[0]);turfLayer?.update(s)
   enter(s);updateGround(s);waves?.update(s[0])
-  people(s,touchdown)
+  people(s,touchdown);reply(s,touchdown)
   if(!level||s[0]<peopleFrame||s[0]-peopleFrame>=6){
    arena?.seating(s);arena?.weather?.(s[0]);peopleFrame=s[0]
   }

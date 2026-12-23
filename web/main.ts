@@ -1,7 +1,7 @@
 import {drawn as hasFlag,flag as paintFlag} from './flags'
 import {version as buildVersion} from '../package.json'
 import {challenge,paceSections,Pace,goldTime} from '../content/pace'
-import {builds,mounts,stops,zones,coursesAt,visit} from '../content/circuit'
+import {builds,hours,mounts,stops,zones,coursesAt,visit} from '../content/circuit'
 import {trails,landOf} from '../content/country'
 import {arrived,travel} from './travel'
 import {saluteAt} from './grip'
@@ -299,7 +299,9 @@ function pick(c:Course,from:string,training=false,session?:Session){
  lessonAt=-1;round=session;course=c;briefFrom=from;rehearsal=training;if(round)horse=round.horse
  rideStart=0;wide=false;planned=undefined;withGhost=false;brief()
 }
-let site=0,mount=0,track=3,sand=false,athensNight=false
+let site=0,mount=0,track=3,sand=false,hour:ReturnType<typeof hours>[number]='day'
+// Day, evening or floodlights, as far as the place has them.
+const light=()=>hours(site).includes(hour)?hour:hours(site)[0],enter=()=>visit(coursesAt(site)[track],site,mount,sand,!site&&light()==='night',light()==='evening')
 // The vault already stores a best per assist and line setting. Keep
 // each mount separate and show its quickest clear on either surface.
 function challengeBest(c:Course,mount:number){
@@ -382,7 +384,7 @@ function circuit(){
  <div class="actions">${primary('enterLand','Enter')}</div></div>${atlas}`,'',true,'Back','land-'+land.id,'arrive')
  else panel(stop.city,stop.name,`<div class="stop"><p>${stop.description}</p>
  <div class="classes" role="group" aria-label="Class">${[0,2,1,3].map(i=>`<button data-act="class${i}" aria-pressed="${i===track}"><b>${tracks[i].name}</b><small>${classes[i]} · ${detail(tracks[i])}</small><em></em></button>`).join('')}</div>
- <div class="fit">${primary('enterGP','Enter')}${btn('stable',`${headOf(mount)}<b>${lookOf(mount).horse.name}</b>`,'mountchip')}${tabs(['Grass','Sand'],+sand,'footing')}${site===0?tabs(['Daylight','Floodlights'],+athensNight,'lights'):''}</div></div>${atlas}`,'',true,'Back',site===0&&athensNight?'night':String(site),'arrive')
+ <div class="fit">${primary('enterGP','Enter')}${btn('stable',`${headOf(mount)}<b>${lookOf(mount).horse.name}</b>`,'mountchip')}${tabs(['Grass','Sand'],+sand,'footing')}${hours(site).length>1?tabs(hours(site).map(h=>({day:'Day',evening:'Evening',night:'Floodlights'})[h]),hours(site).indexOf(light()),'lights'):''}</div></div>${atlas}`,'',true,'Back',site===0&&light()==='night'?'night':String(site),'arrive')
  const best=(c:Course)=>challengeBest(c,mount)
  ui.querySelectorAll<HTMLElement>('.classes button').forEach(b=>{
   const c=tracks[+b.dataset.act!.slice(5)],t=challenge(c)?best(c):Infinity,place=disk.career?.places[c.id]
@@ -397,7 +399,7 @@ function brief(){
  if(course.entry)return career.starting()
  page('brief',briefFrom)
  const p=entrant(),d=course.mode===1,xc=course.mode===2,open=!!course.circuit
- const stage=open?stops[course.circuit!.site].city+' · '+kindOf(course)+' · '+(course.circuit!.sand?'Sand':'Grass')+(course.circuit!.floodlights?' · Floodlights':''):round?programs.find(a=>a.id===round!.id)!.name+' · Round '+(round.stage+1):title(course)
+ const stage=open?stops[course.circuit!.site].city+' · '+kindOf(course)+' · '+(course.circuit!.sand?'Sand':'Grass')+(course.circuit!.floodlights?' · Floodlights':course.circuit!.hour?' · Evening':''):round?programs.find(a=>a.id===round!.id)!.name+' · Round '+(round.stage+1):title(course)
  const timed=challenge(course),leader=open?rivals():undefined,lead=leader&&toBeat(leader),first=leader&&ranked(leader)[0]
  const route=d?test(course.id).flatMap(m=>m.path):planned||suggested(course,wide)
  const jumps=course.g.filter(g=>g.k&&!g.alt),high=Math.max(...jumps.map(g=>g.h))
@@ -934,7 +936,7 @@ function honours(r:{status:number,score:number,time:number}){
 type Outcome={rows:Line[],place:number,waiting:boolean,class:Course}
 let outcome:Outcome|undefined,grandPrix:{course:Course,line:Line}|undefined
 const season=()=>disk.career?.season??1
-const jumpOffCourse=(c:Course)=>visit(coursesAt(c.circuit!.site)[1],c.circuit!.site,c.circuit!.mount,c.circuit!.sand,!!c.circuit!.floodlights)
+const jumpOffCourse=(c:Course)=>visit(coursesAt(c.circuit!.site)[1],c.circuit!.site,c.circuit!.mount,c.circuit!.sand,!!c.circuit!.floodlights,!!c.circuit!.hour)
 const rivals=()=>grandPrix&&!twoRounds(course)?field(grandPrix.course,horse,season(),course):field(course,horse,season(),twoRounds(course)?jumpOffCourse(course):undefined)
 function classResult(r:{status:number,score:number,time:number}):Outcome{
  const p=entrant(),done=r.status===1
@@ -1224,7 +1226,7 @@ function perform(a:string){
  else if(/^(class|footing|lights|mount)\d$/.test(a)){
   if(a.startsWith('class'))track=id
   else if(a.startsWith('footing'))sand=!!id
-  else if(a.startsWith('lights'))athensNight=!!id
+  else if(a.startsWith('lights'))hour=hours(site)[id]
   else mount=id
   circuit()
   ui.querySelector<HTMLElement>('[data-act="'+a+'"]')?.focus()
@@ -1232,15 +1234,15 @@ function perform(a:string){
  else if(a==='stable'){stableFrom=screen==='circuit'?'circuit':'home';stable()}
  else if(a==='jumpOff'&&course.circuit){
   ;({site,mount,sand}=course.circuit)
-  if(!site)athensNight=!!course.circuit.floodlights
+  hour=course.circuit.hour??(course.circuit.floodlights?'night':'day')
   track=1;horse=mount%3
-  pick(visit(coursesAt(site)[track],site,mount,sand,!site&&athensNight),'circuit')
+  pick(enter(),'circuit')
  }
  else if(a==='enterLand')pick(trails[wild],'circuit')
- else if(a==='enterGP'){horse=mount%3;pick(visit(coursesAt(site)[track],site,mount,sand,!site&&athensNight),'circuit')}
+ else if(a==='enterGP'){horse=mount%3;pick(enter(),'circuit')}
  else if(a==='ride'){
   const c=quickCourse(),at=c.circuit
-  if(at){({site,mount,sand}=at);if(!site)athensNight=!!at.floodlights;track=Math.max(0,coursesAt(site).findIndex(q=>q.id===c.id));horse=mount%3}
+  if(at){({site,mount,sand}=at);hour=at.floodlights?'night':at.hour??'day';track=Math.max(0,coursesAt(site).findIndex(q=>q.id===c.id));horse=mount%3}
   pick(c,'home',!at)
  }
  else if(a==='lesson')startLesson(Math.max(0,nextLesson()))
@@ -1689,7 +1691,7 @@ function loop(now:number){
    const wide=opening&&live&&s[5]===0&&s[25]<0&&now<openUntil
    if(opening&&!wide&&openUntil){opening=false;view.reset()}
    if(directed){const shot=camAt(directed,s[0]);if(shot!==cam){cam=shot;view.reset()}}
-   view.draw(pose,dt,pose[0]/120,wide?7:cam,cfg.reduced,cfg.dist,cfg.fov,salute,rep?bottomInset:0,run.sinceTouchdown(pose),rep&&(run.rec.id==='push'||run.rec.id==='stance'||run.rec.id==='extension'),rep&&run.rec.id==='rise-old',run.prepared,run.leanAt(pose),run.lookAt(pose),run.rec.version,run.travelAt(pose),run.shoesAt(pose),run.rails)
+   view.draw(pose,dt,pose[0]/120,wide?course.mode===0||course.mode===3?9:7:cam,cfg.reduced,cfg.dist,cfg.fov,salute,rep?bottomInset:0,run.sinceTouchdown(pose),rep&&(run.rec.id==='push'||run.rec.id==='stance'||run.rec.id==='extension'),rep&&run.rec.id==='rise-old',run.prepared,run.leanAt(pose),run.lookAt(pose),run.rec.version,run.travelAt(pose),run.shoesAt(pose),run.rails)
    if(live)drawMarks(dt)
    if(rep&&(run.rec.id==='rise'||run.rec.id==='rise-old')){
     const t=s[0],step=t<721?'Canter':t<781?'Approach':t===781?'Takeoff':t<800?'Fold':t<828?'Rein release':t<849?'Crest':t<875?'Descent':'Landing'

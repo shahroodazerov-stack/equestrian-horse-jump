@@ -6,11 +6,12 @@
 import * as T from 'three'
 import type {Course} from '../content/courses'
 import {stops} from '../content/circuit'
+import {surveyed} from '../content/grounds'
 import {clip} from './mesh'
 import skies from '../content/skies.json'
 import {biomes} from './wild-lands'
 
-const {PI,sin,cos,atan2,sqrt}=Math
+const {PI,sin,cos,atan2,sqrt,min,max}=Math
 export const plateWidth=4096,plateHeight=1024
 // Elevation of the sun in each source photograph, in degrees.
 const newer=skies as unknown as Record<string,{elevation:number,rig:Rig}>
@@ -20,7 +21,7 @@ for(const [id,s] of Object.entries(newer))photographed[+id]=s.elevation
 // Irradiance of the sun on a surface facing it, colour of that light,
 // irradiance of the sky on level ground and the exposure of the camera.
 // Clear skies keep the measured ratio of about five to one.
-export type Rig={sun:number,tint:[number,number,number],sky:number,exposure:number,haze:number,disc:boolean}
+export type Rig={sun:number,tint:[number,number,number],sky:number,exposure:number,haze:number,disc:boolean,polar?:number}
 const noon=[1.05,1,.9] as [number,number,number]
 const rigs:Record<number,Rig>={
  0:{sun:5.4,tint:[1.06,1,.89],sky:1.02,exposure:1.37,haze:.0021,disc:true},
@@ -34,20 +35,26 @@ const rigs:Record<number,Rig>={
  8:{sun:0,tint:noon,sky:.1,exposure:1.41,haze:.0019,disc:false},
  9:{sun:4.5,tint:[1.16,1,.72],sky:.98,exposure:1.41,haze:.0025,disc:true},
  10:{sun:5,tint:[1.08,1,.84],sky:1.1,exposure:1.19,haze:.0023,disc:true},
- 11:{sun:0,tint:noon,sky:.018,exposure:1.41,haze:.0042,disc:false},
+ 11:{sun:0,tint:noon,sky:.052,exposure:1.41,haze:.0042,disc:false},
  12:{sun:5.5,tint:[1.05,1,.92],sky:1.12,exposure:1.66,haze:.0019,disc:true}
 }
 for(const [id,s] of Object.entries(newer))rigs[+id]=s.rig
+// Three golden skies: clear with a band of smoke, broken cloud, and high wisps.
+export const dusk=(site:number)=>site===4?28:27+(site+2)%3
 export function plateFor(c:Course){
  const site=c.circuit?.site??0
  if(c.land)return biomes[c.land].plate
- return c.mode===2?12:c.mode===1?10:site===0&&c.night?11:stops[site].sky??site
+ return c.mode===2?12:c.mode===1?0:site===0&&c.night?11:c.circuit?.hour==='evening'?dusk(site):stops[site].sky??site
 }
 export function rigFor(c:Course):Rig{
  if(c.land){const b=biomes[c.land];return {...rigs[b.plate],...b.rig,haze:b.haze}}
- const rig=rigs[plateFor(c)],murk=stops[c.circuit?.site??0].murk
+ let rig=rigs[plateFor(c)]
+ const murk=(stops[c.circuit?.site??0].murk??1)*(c.circuit?.hour==='evening'?1.2:1)
+ // A sun that stands low is warmer, and the shade under it bluer and deeper.
+ const day=(c.circuit?.site??0)>9&&!c.night&&c.circuit?.hour!=='evening'&&c.mode!==2,low=day?clip((.60-surveyed(stops[c.circuit!.site].place!).sun[1])/.14,0,1):0
+ if(low)rig={...rig,sun:max(rig.sun,4.9)*(1+.14*low),sky:min(rig.sky,1.15)*(1-.14*low),tint:rig.tint.map((v,i)=>v+(([1.15,1,.72][i]-v)*.8*low)) as Rig['tint']}
  // The survey of a newer venue is true to scale, and so is its air.
- return murk&&c.mode!==1&&c.mode!==2?{...rig,haze:.00022*murk}:rig
+ return stops[c.circuit?.site??0].murk&&c.mode!==1&&c.mode!==2?{...rig,haze:.00022*murk,polar:c.night||c.circuit?.hour==='evening'?0:[1,2,12,14,25,26].includes(plateFor(c))?.08:1}:rig
 }
 
 const plates=new Map<number,HTMLImageElement>()
@@ -118,10 +125,10 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
  const mat=new T.ShaderMaterial({
   side:T.BackSide,depthWrite:false,fog:false,
   uniforms:{plate:{value:map},azimuth:{value:p.azimuth},bias:{value:p.bias},gain:{value:rig.sky*1.25},
-   sun:{value:sun.clone().normalize()},disc:{value:rig.disc?rig.sun:0},tint:{value:new T.Vector3(...rig.tint)}},
+   sun:{value:sun.clone().normalize()},disc:{value:rig.disc?rig.sun:0},polar:{value:rig.polar??0},tint:{value:new T.Vector3(...rig.tint)}},
   vertexShader:`varying vec3 ray;
    void main(){ray=mat3(modelMatrix)*position;vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position=p.xyww;gl_Position.z*=.99999;}`,
-  fragmentShader:`varying vec3 ray;uniform sampler2D plate;uniform float azimuth,bias,gain,disc;uniform vec3 sun,tint;
+  fragmentShader:`varying vec3 ray;uniform sampler2D plate;uniform float azimuth,bias,gain,disc,polar;uniform vec3 sun,tint;
    vec3 decode(vec3 x){x=min(pow(x,vec3(2.2)),.9975);return x/(1.-x);}
    void main(){
     vec3 d=normalize(ray);
@@ -129,6 +136,8 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
     float e=t/(bias*(1.-t)+1.);
     float u=fract((atan(d.z,d.x)-azimuth)/6.2831853);
     vec3 c=decode(texture2D(plate,vec2(u,max(.0008,e))).rgb)*gain;
+    // A filter on the lens takes the glare out of clear blue air.
+    c*=mix(vec3(1.),vec3(.46,.76,1.02),polar*clamp((c.b-c.r)/max(c.b,1e-4)*1.15,0.,1.));
     if(disc>0.){
      // The sun covers half a degree. Limit it well above white so the
      // camera optics can spread it without a single pixel dominating.

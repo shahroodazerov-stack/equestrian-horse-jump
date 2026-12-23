@@ -20,7 +20,7 @@ export type Airlight={
 type Cover=(x:number,y:number,z:number)=>number
 type Sky={sun:T.Vector3,soft:boolean,late:boolean,key:number,sky:number}
 
-export function airlight(light:Sky,cover:Cover,trees:Plant[]=[]):Airlight{
+export function airlight(light:Sky,cover:Cover,trees:Plant[]=[],evening=false):Airlight{
  const data=new Uint8Array(width*height*depth*2)
  const edgeX=Array.from({length:width},(_,i)=>1-ramp(Math.abs(i+.5-width*.5),width*.5-12,width*.5-.5))
  const falloff=Array.from({length:height},(_,i)=>
@@ -73,6 +73,8 @@ export function airlight(light:Sky,cover:Cover,trees:Plant[]=[]):Airlight{
  const diffuse=new T.Vector3().setFromColor(new T.Color(light.sky))
  direct.multiplyScalar(light.soft?.24:light.late?.56:.44)
  diffuse.multiplyScalar(light.soft?.28:.21)
+ // Low sun picks out the dust that a day of riding leaves in the air.
+ if(evening)return {field,sun,direct:direct.set(1.,.60,.27).multiplyScalar(.50),diffuse:diffuse.set(.17,.15,.17),extinction:.0021}
  return {field,sun,direct,diffuse,extinction:light.late?.00098:light.soft?.0009:.00056}
 }
 // One channel per outdoor bank. Preserve the direction and colour of

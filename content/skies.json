@@ -222,5 +222,53 @@
    "haze": 0.002,
    "disc": true
   }
+ },
+ "27": {
+  "name": "qwantani_sunset",
+  "elevation": 6.1,
+  "rig": {
+   "sun": 5.4,
+   "tint": [
+    1.32,
+    1,
+    0.5
+   ],
+   "sky": 0.66,
+   "exposure": 1.86,
+   "haze": 0.002,
+   "disc": true
+  }
+ },
+ "28": {
+  "name": "drackenstein_quarry",
+  "elevation": 5.9,
+  "rig": {
+   "sun": 5.2,
+   "tint": [
+    1.32,
+    1,
+    0.5
+   ],
+   "sky": 0.7,
+   "exposure": 1.86,
+   "haze": 0.002,
+   "disc": true
+  }
+ },
+ "29": {
+  "name": "wasteland_clouds",
+  "elevation": 7.7,
+  "rig": {
+   "sun": 5.4,
+   "tint": [
+    1.32,
+    1,
+    0.5
+   ],
+   "sky": 0.68,
+   "exposure": 1.86,
+   "haze": 0.002,
+   "disc": true
+  }
  }
 }

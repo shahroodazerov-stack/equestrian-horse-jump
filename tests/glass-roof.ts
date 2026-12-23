@@ -10,7 +10,8 @@ import {coverMap} from '../web/cover'
 // frame, including the slender glazing bars, deck ribs and diagonals.
 const frame=new T.Group(),panes=new T.Group(),key=daylightAxis(5)
 barrelFrame(frame,panes)
-assert.equal(panes.children.length,960)
+// The barrel leaves 52 panes out under the dome at the crossing.
+assert.equal(panes.children.length,908)
 frame.updateMatrixWorld(true)
 const plate=new T.Box3(V(-.5,-.5,-.5),V(.5,.5,.5))
 const point=V(),ray=new T.Ray()

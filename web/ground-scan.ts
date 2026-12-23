@@ -39,6 +39,7 @@ export type Ground={
  history?:T.Texture                       // hoof traffic on sand
  mower?:T.Vector4,nap?:number             // direction, rate, phase of the rollers
  harrow?:T.Vector2
+ lamps?:boolean                           // the four floodlight masts are on
 }
 // uv.y of the ring map runs towards negative z.
 export function photographGround(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Ground){
@@ -61,7 +62,7 @@ export function photographGround(mat:T.MeshStandardMaterial|T.MeshLambertMateria
    varying vec2 groundAt;varying float groundLift;
    uniform sampler2D groundColour,groundRelief,ridden${g.history?',history':''};
    uniform vec3 groundTint;uniform sampler2D soil,soilRelief;uniform float pasture;uniform vec4 mower;uniform float nap;uniform vec2 harrowAxis;
-   vec2 groundSlope;float groundCavity;
+   vec2 groundSlope;float groundCavity,sheen_=0.;
    vec2 turn(vec2 p,vec2 r){return vec2(p.x*r.x+p.y*r.y,p.y*r.x-p.x*r.y);}
    vec2 back(vec2 p,vec2 r){return vec2(p.x*r.x-p.y*r.y,p.y*r.x+p.x*r.y);}
    float groundNoise(vec2 p){
@@ -102,6 +103,20 @@ export function photographGround(mat:T.MeshStandardMaterial|T.MeshLambertMateria
    // line, and only faintly in the prints themselves, which light and shade draw.
    diffuseColor.rgb*=mix(vec3(1.),vec3(.90,.875,.85),worn*(.45+.75*groundNoise(q*1.7+5.)));
    diffuseColor.rgb*=mix(vec3(.84,.81,.78),vec3(1.03),smoothstep(.40,.96,groundCavity));
+   // The water cart leaves the ring damp in lanes and hollows, and the wind
+   // dries the crests to a pale crust. No two passes of the drag lie alike.
+   {vec2 hp=turn(q,harrowAxis);
+    float wide=groundNoise(q*.041+3.)*.48+groundNoise(q*.12+9.)*.32+groundNoise(q*.47)*.20,wander=1.3*groundNoise(vec2(hp.x*.05,hp.y*.02)+4.);
+    float pass=sin(hp.y*1.21+wander*2.),damp_=smoothstep(.36,.70,wide+.055*pass*(1.-worn)+.10*worn*(groundNoise(q*.9)-.2));
+    diffuseColor.rgb*=mix(vec3(1.13,1.11,1.08),vec3(.73,.675,.61),damp_);
+    vec3 eye=normalize(vec3(cameraPosition.xz-groundAt,max(.2,cameraPosition.y)));
+    diffuseColor.rgb*=1.+.085*clamp(3.*pass,-1.,1.)*(1.-worn)*dot(eye.xy,vec2(harrowAxis.x,-harrowAxis.y));
+    float tone=dot(diffuseColor.rgb,vec3(.3,.6,.1));diffuseColor.rgb=max(vec3(0.),mix(vec3(tone),diffuseColor.rgb,1.12));
+    // Prints and crumbs too small to resolve still speckle the sand.
+    float px=sqrt(length(dFdx(q))*length(dFdy(q))),level=log2(max(px*2.4,.025)),whole=floor(level),part=level-whole;
+    float crumb=mix(groundNoise(q*exp2(-whole)),groundNoise(q*exp2(-whole-1.)),part)*.55+mix(groundNoise(q*exp2(-whole-2.)+9.),groundNoise(q*exp2(-whole-3.)+9.),part)*.45;
+    diffuseColor.rgb*=1.+(crumb-.5)*(.26+.34*worn)*smoothstep(3.,14.,reach);
+    sheen_=damp_;}
    groundCavity=mix(groundCavity,1.,.35);
    `:`
    vec2 q2=turn(q,vec2(.777,.629));
@@ -139,6 +154,16 @@ export function photographGround(mat:T.MeshStandardMaterial|T.MeshLambertMateria
    // Trodden grass yellows before it goes.
    sward=mix(sward,dot(sward,vec3(.3,.6,.1))*vec3(1.42,1.02,.42),smoothstep(1.05,1.9,ring.r/max(ring.g,.001)/pasture)*.8);
    diffuseColor.rgb*=mix(sward,dirt,bare*.86);
+   // Seen across the ring, a lawn is a map of what lies below it: lush where
+   // it stays damp, tired and yellow where it drains.
+   {float lush=groundNoise(q*.055+2.)*.46+groundNoise(q*.17+8.)*.32+groundNoise(q*.63+5.)*.22,dry_=groundNoise(q*.083+21.)*.6+groundNoise(q*.31+13.)*.4;
+    diffuseColor.rgb*=mix(1.,.76+.48*lush,.9);
+    diffuseColor.rgb=mix(diffuseColor.rgb,dot(diffuseColor.rgb,vec3(.3,.6,.1))*vec3(1.25,1.12,.46),.30*smoothstep(.50,.78,dry_)*(1.-bare));
+    // Past the standing blades every pixel still holds a few tufts, some lit
+    // and some in the shade of the next. Keep that grain at any distance.
+    float px=sqrt(length(dFdx(q))*length(dFdy(q))),level=log2(max(px*2.4,.03)),whole=floor(level),part=level-whole;
+    float tuft=mix(groundNoise(q*exp2(-whole)),groundNoise(q*exp2(-whole-1.)),part)*.62+mix(groundNoise(q*exp2(-whole-2.)+9.),groundNoise(q*exp2(-whole-3.)+9.),part)*.38;
+    diffuseColor.rgb*=1.+(tuft-.5)*.62*smoothstep(4.,13.,reach)*(1.-.5*bare);}
    // The roller lays alternate strips over in opposite directions.
    // Leaves bent away from the lens show their pale, glossy backs.
    vec2 run=mower.xy;
@@ -155,17 +180,22 @@ export function photographGround(mat:T.MeshStandardMaterial|T.MeshLambertMateria
     normal=normalize(normal+mat3(viewMatrix)*vec3(k.x,0.,-k.y)*${g.sand?'1.45':'.62'});
    }
   `).replace('#include <roughnessmap_fragment>',`
-   float roughnessFactor=${g.sand?'mix(.72,.96,groundCavity)':'.78'};
+   float roughnessFactor=${g.sand?'mix(.72,.96,groundCavity)-.16*sheen_':'.78'};
   `).replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>
    ${g.sand?'material.specularColor*=.55;material.specularF90=.45;':'material.specularColor*=.42;material.specularF90=.12;'}
   `).replace('#include <aomap_fragment>',`
+   ${g.lamps&&standard?`{// Each mast draws a long streak of light on the damp lanes towards the lens.
+    vec3 v_=normalize(vec3(cameraPosition.x-groundAt.x,cameraPosition.y,cameraPosition.z-groundAt.y)),n_=normalize(vec3(groundSlope.x*.10,1.,-groundSlope.y*.10));float wet=${g.sand?'.30+.95*sheen_':'.5'};vec3 streak=vec3(0.);
+    for(int i=0;i<4;i++){vec3 l_=vec3(i%2==0?-50.:50.,21.,i<2?-57.:57.)-vec3(groundAt.x,0.,groundAt.y);float d_=length(l_);l_/=d_;vec3 h_=normalize(l_+v_);float nh=max(0.,dot(n_,h_)),f_=.035+.965*pow(1.-max(0.,dot(v_,h_)),5.);
+     streak+=(i%2==0?vec3(1.,.90,.74):vec3(.82,.93,1.))*f_*(pow(nh,34.)*.55+pow(nh,240.)*1.5)*smoothstep(.0,.05,l_.y)*3600./(d_*d_+700.);}
+    reflectedLight.directSpecular+=streak*wet*groundCavity*${g.sand?'2.6':'1.5'};}`:''}
    reflectedLight.indirectDiffuse*=mix(1.,groundCavity,.8);
    #ifdef STANDARD
    reflectedLight.indirectSpecular*=groundCavity*groundCavity;
    #endif
   `)
  }
- mat.customProgramCacheKey=()=>'scanned-ground-'+(g.sand?'sand':'turf')+(g.history?'-worn':'')+(standard?'':'-flat')
+ mat.customProgramCacheKey=()=>'scanned-ground-'+(g.sand?'sand':'turf')+(g.history?'-worn':'')+(standard?'':'-flat')+(g.lamps?'-lamps':'')
  mat.needsUpdate=true
  return true
 }

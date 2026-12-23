@@ -5,7 +5,7 @@ import * as T from 'three'
 import type {Course} from '../content/courses'
 import {plate,rigFor,skyProbe,diffuseProbe,horizonColour,standLine,shareDiffuse,type Plate,type Rig} from './photo-sky'
 import {illumination} from './venue'
-import {distantSun,shareSun} from './sun-shadow'
+import {distantSun,shareSun,shadeReach} from './sun-shadow'
 import {stops} from '../content/circuit'
 import {biomes} from './wild-lands'
 
@@ -15,7 +15,8 @@ export function photographed(c:Course):Photo|undefined{
  const p=plate(c,illumination(c).sun)
  return p&&{plate:p,rig:rigFor(c)}
 }
-const turf:[number,number,number]=[.075,.105,.032],sand:[number,number,number]=[.40,.325,.235],dry:[number,number,number]=[.15,.135,.065]
+// Seen from under a roof, paths, boards and people dilute the green.
+const turf:[number,number,number]=[.094,.106,.062],sand:[number,number,number]=[.40,.325,.235],dry:[number,number,number]=[.15,.135,.065]
 
 export function lightVenue(sc:T.Scene,c:Course,{plate:p,rig}:Photo,low:boolean,rich:boolean){
  shareDiffuse();shareSun()
@@ -28,7 +29,8 @@ export function lightVenue(sc:T.Scene,c:Course,{plate:p,rig}:Photo,low:boolean,r
  const sun=new T.DirectionalLight(new T.Color(...rig.tint),rig.sun)
  sc.add(sun,sun.target)
  const xc=c.mode===2,dress=c.mode===1
- const distant=distantSun(sc,axis,low?1536:rich?4096:2048,xc?{x:85,z:85,mid:0,moving:true}:dress?{x:42,z:62,mid:-30,moving:false}:{x:74,z:88,mid:0,moving:false})
+ const wide=!low&&!xc&&!dress&&!!stops[c.circuit?.site??0].place
+ const distant=distantSun(sc,axis,low?1536:rich?4096:wide?3072:2048,xc?{x:85,z:85,mid:0,moving:true}:dress?{x:42,z:62,mid:-30,moving:false}:wide?{...shadeReach,mid:0,moving:false}:{x:74,z:88,mid:0,moving:false})
  if(rig.sun<1.2)distant.light.shadow.radius=3
  const air=horizonColour(p,rig.sky)
  sc.userData.exposure=rig.exposure
