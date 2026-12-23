@@ -111,13 +111,14 @@ export function stumble(t:number,a:number,limb:number):Part{
 }
 // A foot that slides. The hoof stays where the core has it, so the hip moves instead.
 export function slip(t:number,a:number,limb:number,side:number):Part{
- const at=legSide(limb),out=side||at,go=bell(t,.075,.07,.28),back=bell(t-.13,.13,.05,.35)
+ const at=legSide(limb),out=side||at,go=bell(t,.09,.07,.28),back=bell(t-.13,.13,.05,.35)
  if(limb%2)return {
-  chest:-.045*a*go,bank:at*.085*a*go,neck:a*(.12*go+.05*back),bend:-out*.10*a*go,head:.05*a*go,tuck:.08*a*back,
-  ears:both(-.4*a*go),flag:.4*a*back,swish:-out*.5*a*go,white:.5*a*go
+  // The shoulder drops, head and neck fly up and to the other side to catch the weight.
+  chest:-.060*a*go,up:-.045*a*go,pitch:-.040*a*go,bank:at*.135*a*go,neck:a*(.28*go+.05*back),bend:-out*.24*a*go,face:-out*.10*a*go,tilt:at*.08*a*go,head:.09*a*go,tuck:.10*a*back,
+  ears:both(-.5*a*go),flag:.75*a*bell(t-.04,.13,.14,.45),swish:-out*.8*a*go,white:.5*a*go
  }
  return {
-  roll:at*.150*a*go,sink:.088*a*go,swing:-out*.135*a*go,yaw:-out*.075*a*go,bank:at*.090*a*go,tuck:a*(-.05*go+.11*back),
+  roll:at*.180*a*go,sink:.105*a*go,swing:-out*.135*a*go,yaw:-out*.075*a*go,bank:at*.090*a*go,tuck:a*(-.05*go+.11*back),
   neck:a*(.23*go-.05*back),head:.06*a*go,bend:out*.17*a*go,face:out*.08*a*go,
   ears:both(a*(-.6*go+.4*back)),swish:-out*.9*a*go,flag:.75*a*bell(t-.04,.12,.14,.45),white:.5*a*go
  }
