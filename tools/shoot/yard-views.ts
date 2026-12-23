@@ -24,7 +24,9 @@ export async function fixed(set:Stage){
  const bring=(look:Horse,f:Fields)=>{
   if(horse){set.world.remove(horse.root);set.horses.length=0}
   stall?.dispose();stall=undefined;work?.dispose();work=undefined
-  horse=set.add(look,{seed:Number(f.seed??3),lively:Number(f.lively??.5)})
+  // A foal of so many weeks, by its measures: trunk, depth, width, neck, head, ear, leg, bone.
+  const b=f.build?.split('/').map(Number)
+  horse=set.add(look,{seed:Number(f.seed??3),lively:Number(f.lively??.5)},b?{trunk:[b[0],b[1],b[2]],neck:b[3],head:b[4],ear:b[5],leg:b[6],bone:b[7]}:undefined)
   if(f.bare!=='1')horse.head.add(thing('collar',f.leather??'oak'))
   return horse
  }

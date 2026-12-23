@@ -2,7 +2,7 @@
 // nothing that jumps between two frames, and two horses that share nothing.
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {carriage,idle,limits,lips,type Temper,type Wish} from '../web/yard/loose'
+import {carriage,grown,idle,limits,lips,shaping,type Build,type Temper,type Wish} from '../web/yard/loose'
 import {bearingToe} from '../web/hoof'
 import {landmarks} from '../web/anatomy'
 import {gait,halt,track,trot,walk} from '../web/yard/barn/gait'
@@ -95,5 +95,24 @@ const way=track([[.776,.429],[-.81,-1.93],[-1.6,-3.1],[-2.9,-3.2],[-3.7,-1.6],[-
  // The same metre is the same step.
  assert.equal(JSON.stringify(walk(way,3.3,1)),JSON.stringify(walk(way,3.3,1)));assert(trot.stride>gait.stride)
 }
+// A newborn and a yearling on the same skeleton. Shoulder and thigh stay in the
+// trunk, planted feet stay planted, and the lips still find a hand.
+const young:Record<string,Build>={newborn:{trunk:[.46,.46,.42],neck:.50,head:.58,ear:.68,leg:.80,bone:.72},yearling:{trunk:[.86,.795,.78],neck:.83,head:.87,ear:.92,leg:.985,bone:.93}},grow={seam:0,slide:0,reach:0}
+assert(shaping(grown).plain&&!shaping(young.newborn).plain)
+assert.deepEqual(carriage(9,horses[0],{}).face.elements,carriage(9,horses[0],{},shaping(grown)).face.elements,'a grown horse is not changed')
+for(const [name,b] of Object.entries(young)){
+ const shape=shaping(b),since:(T.Vector3|undefined)[]=[]
+ for(let t=0;t<60;t+=dt*2){
+  const c=carriage(t,horses[2],{},shape)
+  for(let k=0;k<4;k++){
+   const H=landmarks(k)[0],hips=k%2?c.trunk:c.hips,a=H.clone().applyMatrix4(shape.trunk).applyMatrix4(hips),l=H.clone().applyMatrix4(shape.legs[k].all[1]).applyMatrix4(c.limbs[k][0]).add(shape.legs[k].move)
+   grow.seam=Math.max(grow.seam,a.distanceTo(l)*shape.k)
+   const p=toe(c.soles[k]).add(shape.legs[k].move).applyMatrix4(c.root);if(p.y<.0006){since[k]??=p.clone();grow.slide=Math.max(grow.slide,p.distanceTo(since[k]!))}else since[k]=undefined
+  }
+ }
+ const at=(x:number,y:number,z:number)=>V(x,y,z).multiplyScalar(b.leg*(name==='newborn'?.80:.95))
+ for(const to of [at(1.35,1.15,.1),at(1.3,1.35,-.2),at(1.3,1.0,0)]){const c=carriage(5,horses[0],{reach:to,near:1},shape);grow.reach=Math.max(grow.reach,lips.clone().applyMatrix4(c.head).applyMatrix4(c.root).distanceTo(to))}
+}
+assert(grow.seam<.05,'a leg leaves the trunk of a foal by '+grow.seam);assert(grow.slide<.01,'a foal slides by '+grow.slide);assert(grow.reach<.06,'a foal misses by '+grow.reach)
 const show=(n:number)=>Number(n.toFixed(4))
-console.log('yard-loose',JSON.stringify({alone:Object.fromEntries(Object.entries(alone).map(([k,v])=>[k,show(v)])),asked:Object.fromEntries(Object.entries(worst).map(([k,v])=>[k,show(v)])),led:Object.fromEntries(Object.entries(led).map(([k,v])=>[k,show(v)])),rests}))
+console.log('yard-loose',JSON.stringify({alone:Object.fromEntries(Object.entries(alone).map(([k,v])=>[k,show(v)])),asked:Object.fromEntries(Object.entries(worst).map(([k,v])=>[k,show(v)])),led:Object.fromEntries(Object.entries(led).map(([k,v])=>[k,show(v)])),young:Object.fromEntries(Object.entries(grow).map(([k,v])=>[k,show(v)])),rests}))

@@ -23,9 +23,9 @@ export async function stage(r:T.WebGLRenderer,models:Models,still:Float32Array,q
   },
   // Four feet and a belly take the light of the windows off the floor.
   ground(h:Loose,c:ReturnType<Loose['pose']>){
-   const e=c.root.elements;barn.stood.underAt.value.set(e[12],e[14],e[0],-e[2])
-   c.soles.forEach((m,k)=>barn.stood.feetAt.value[k].set(m.elements[12],m.elements[14],Math.exp(-Math.max(0,m.elements[13])*22)))
-   void h
+   // A foal is smaller, and so is the shade it makes.
+   const e=c.root.elements,k=Math.hypot(e[0],e[2]);barn.stood.underAt.value.set(e[12],e[14],e[0]/k,-e[2]/k)
+   h.feet.forEach((f,i)=>{const m=f.matrix.elements;barn.stood.feetAt.value[i].set(m[12]*k,m[14]*k,Math.exp(-Math.max(0,m[13])*22))})
   },
   draw(lens:Lens,width:number,height:number,cut=false){
    camera.position.copy(lens.from);camera.fov=lens.fov;camera.aspect=width/height;camera.clearViewOffset();camera.lookAt(target.copy(lens.to))

@@ -115,8 +115,32 @@ export type Wish={
 }
 export type Temper={seed:number,lively:number}
 // Scale of each part, for foals and youngsters. 1 everywhere is a grown horse.
+// `leg` counts from the elbow and the stifle to the ground, `bone` is how
+// thick the legs are. Shoulder and thigh belong to the trunk.
 export type Build={trunk:[long:number,deep:number,wide:number],neck:number,head:number,ear:number,leg:number,bone:number}
 export const grown:Build={trunk:[1,1,1],neck:1,head:1,ear:1,leg:1,bone:1}
+
+// How the parts of another build hang together. The whole horse is scaled so
+// that its lower legs are right, which leaves every planted foot planted. All
+// other parts are then drawn in towards the joint they hang on.
+const waist=V(-.02,.952,0)
+export type Shape=ReturnType<typeof shaping>
+export function shaping(b:Build){
+ const k=b.leg,[long,deep,wide]=b.trunk.map(v=>v/k),neck=b.neck/k,head=b.head/k,ear=b.ear/k,bone=b.bone/k
+ const about=(p:T.Vector3,x:number,y=x,z=x)=>new T.Matrix4().makeTranslation(p.x,p.y,p.z).scale(V(x,y,z)).multiply(new T.Matrix4().makeTranslation(-p.x,-p.y,-p.z))
+ const trunk=about(waist,long,deep,wide)
+ const legs=[0,1,2,3].map(i=>{
+  const [H,A,B,C,D]=landmarks(i),upper=about(A,deep,deep,wide)
+  // The top of the shoulder goes where the trunk has it, and the leg with it.
+  const move=H.clone().applyMatrix4(trunk).sub(H.clone().applyMatrix4(upper)).setY(0)
+  // A thinner leg is thinner about the line of its bones.
+  const thin=(a:T.Vector3,c:T.Vector3)=>{const s=(c.x-a.x)/(c.y-a.y);return new T.Matrix4().set(bone,(1-bone)*s,0,(1-bone)*(a.x-s*a.y),0,1,0,0,0,0,bone,(1-bone)*a.z,0,0,0,1)}
+  const lower=thin(A,B),cannon=thin(B,C),foot=thin(C,D),knee=thin(B,V(B.x,0,B.z)),elbow=about(A,Math.sqrt(deep*bone),Math.sqrt(deep),Math.sqrt(wide*bone))
+  return {move,all:[trunk,upper,elbow,lower,knee,cannon,thin(C,V(C.x,0,C.z)),foot]}
+ })
+ return {k,neck,head,ear,trunk,legs,plain:[k,long,deep,wide,neck,head,ear,bone].every(v=>v===1)}
+}
+const plain=shaping(grown)
 
 const stand=(i:number,x=0,z=0):Foot=>({at:V((i%2?.699:-.710)+bearingToe+x,0,(i<2?-1:1)*((i%2?.158:.150)+z)),flex:0,yaw:0})
 // Which hind leg rests, and where the forefeet are, in each spell of standing.
@@ -192,10 +216,12 @@ const keep=(b:Bend):Bend=>({...b,pitch:clip(b.pitch,limits.neckDown,limits.neckU
 // between it and the point, with the neck as high as that allows, and the head
 // then turns to it. The same point always gives the same neck.
 const jib=lips.clone().sub(pollAt),muzzle=jib.length(),jibAngle=atan2(jib.y,jib.x)
-function reaching(trunk:T.Matrix4,to:T.Vector3):Bend{
+function reaching(trunk:T.Matrix4,to:T.Vector3,shape:Shape):Bend{
+ // For another build the poll is moved to where that build has it.
+ const start=bones[0].clone().applyMatrix4(trunk),from=bones[0].clone().applyMatrix4(shape.trunk).applyMatrix4(trunk),jaw=muzzle*shape.head,nape=(face:T.Matrix4)=>p.copy(pollAt).applyMatrix4(face).sub(start).multiplyScalar(shape.neck).add(from)
  const local=to.clone().applyMatrix4(m0.copy(trunk).invert()),away=atan2(-local.z,max(.30,local.x-.53))
  const long=.015+.065*ease((1.1-local.y)/1.0),b:Bend={pitch:0,yaw:away*.85,roll:0,nod:0,twist:0,tilt:0,long},p=V(),q=new T.Quaternion()
- const off=(pitch:number)=>p.copy(pollAt).applyMatrix4(neckline(trunk,{...b,pitch}).face).distanceTo(to)-muzzle
+ const off=(pitch:number)=>nape(neckline(trunk,{...b,pitch}).face).distanceTo(to)-jaw
  for(let round=0;round<4;round++){
   // From the top down: the first height at which the head reaches.
   let hi=limits.neckUp,at=off(hi),low=hi,best=hi,least=abs(at),found=at<=0
@@ -211,7 +237,7 @@ function reaching(trunk:T.Matrix4,to:T.Vector3):Bend{
   }else b.pitch=limits.neckUp
   // The rest is a turn of the head, seen from the end of the neck.
   b.nod=b.twist=0;const {face}=neckline(trunk,b);q.setFromRotationMatrix(face).invert()
-  const d=to.clone().sub(p.copy(pollAt).applyMatrix4(face)).applyQuaternion(q)
+  const d=to.clone().sub(nape(face)).applyQuaternion(q)
   b.twist=clip(atan2(-d.z,hypot(d.x,min(0,d.y)*.6)),-limits.headYaw,limits.headYaw);b.nod=clip(atan2(d.y,hypot(d.x,d.z)*(d.x<0?-1:1))-jibAngle,limits.headDown,limits.headUp)
   if(round<3)b.yaw=clip(b.yaw+(b.twist-.22*b.yaw)*.62,-limits.neckYaw,limits.neckYaw)
  }
@@ -220,9 +246,9 @@ function reaching(trunk:T.Matrix4,to:T.Vector3):Bend{
 const lerpBend=(a:Bend,b:Bend,u:number):Bend=>({pitch:mix(a.pitch,b.pitch,u),yaw:mix(a.yaw,b.yaw,u),roll:mix(a.roll,b.roll,u),nod:mix(a.nod,b.nod,u),twist:mix(a.twist,b.twist,u),tilt:mix(a.tilt,b.tilt,u),long:mix(a.long,b.long,u)})
 
 // The joints of one moment, before any mesh is moved.
-export function carriage(t:number,who:Temper,w:Wish={}){
+export function carriage(t:number,who:Temper,w:Wish={},shape:Shape=plain){
  const i=idle(t,who,w),still=w.still??0,near=w.near??0,heed=w.heed??0,held=w.held??[0,0],stamp=w.stamp??[0,0],stretch=w.stretch??0
- const heading=w.heading??0,place=w.place??V(),root=new T.Matrix4().makeRotationY(heading).setPosition(place),inverse=root.clone().invert()
+ const heading=w.heading??0,place=w.place??V(),root=new T.Matrix4().makeRotationY(heading).setPosition(place).scale(V(shape.k,shape.k,shape.k)),inverse=root.clone().invert()
  const feet=w.feet??i.feet,walk=w.sway??[0,0,0,0,0,0],go=w.sway?1:0
  const target=w.reach?.clone().applyMatrix4(inverse)
  // The chest goes down with the head, by the angle of the shoulder.
@@ -258,7 +284,7 @@ export function carriage(t:number,who:Temper,w:Wish={}){
   const b:Bend={pitch:-.62,yaw:-.34*(aside||1),roll:.24*(aside||1),nod:.46,twist:-.12*(aside||1),tilt:.36*(aside||1)+.03*sin(9*t),long:.045}
   bend=lerpBend(bend,b,stretch)
  }
- if(target&&near>0)bend=lerpBend(bend,reaching(trunk,target),near)
+ if(target&&near>0)bend=lerpBend(bend,reaching(trunk,target,shape),near)
  bend.pitch+=go*walk[4]*-2.2
  bend=keep(bend)
  const {links:neck,face}=neckline(trunk,bend)
@@ -292,7 +318,14 @@ export function carriage(t:number,who:Temper,w:Wish={}){
   return new T.Euler(o*s,-s*clip(v,0,limits.ear),p)
  })
  const life={breath:clip(i.breath*(1+.4*(w.blow??0))+1.5*i.sigh,-1.4,2.4),jaw,flare:clip(.14+.12*i.breath+.55*i.let+(w.flare??0)*.9+.18*heed,0,1.3),blink:clip(max(i.blink*(1-.7*heed),.62*doze+.22*stretch),0,1),ears:heads}
- return {root,trunk,hips,neck,face,limbs,shoulders,soles,points,life,bend,idle:i,chew:chew*grind,lip}
+ return {root,trunk,hips,neck,face,limbs,shoulders,soles,points,life,bend,idle:i,chew:chew*grind,lip,...hung(trunk,neck[links],face,shape)}
+}
+// Where neck and head of a build have gone, for everything that hangs on them.
+function hung(trunk:T.Matrix4,crest:T.Matrix4,face:T.Matrix4,s:Shape){
+ if(s.plain)return {head:face}
+ const at=(from:T.Vector3,to:T.Vector3,k:number)=>new T.Matrix4().makeTranslation(to.x,to.y,to.z).scale(V(k,k,k)).multiply(new T.Matrix4().makeTranslation(-from.x,-from.y,-from.z))
+ const start=bones[0].clone().applyMatrix4(trunk),base=bones[0].clone().applyMatrix4(s.trunk).applyMatrix4(trunk),P=pollAt.clone().applyMatrix4(face),end=P.clone().sub(start).multiplyScalar(s.neck).add(base);void crest
+ const reform={neck:at(start,base,s.neck),nape:at(P,end,Math.sqrt(s.neck*s.head)),head:at(P,end,s.head),ear:s.ear/s.head};return {head:reform.head.clone().multiply(face),reform}
 }
 export type Carriage=ReturnType<typeof carriage>
 
@@ -316,15 +349,32 @@ export function loose(model:T.Object3D,{look,who,low=false,build=grown,shape=0}:
  mane.traverse(o=>{if(o instanceof T.SkinnedMesh){o.geometry=limber(o.geometry,from,first,one);o.bind(skeleton,o.bindMatrix)}})
  const tail=plume(body,low,shape,look),rear=[V(),V(),V(),V()],inverse=new T.Matrix4(),dock=V(),gaze=sight.map(()=>new T.Quaternion())
  const nostrils=['LNostril','RNostril'].map(n=>skeleton.getBoneByName(n)!)
- void build
+ const shape_=shaping(build),part=new Map(skeleton.bones.map(b=>[b.name,b])),ears=['L','R'].map((n,k)=>({bone:part.get(n+'Ear')!,at:V(fit.ear[0],fit.ear[1],Math.abs(fit.ear[2])*(k?1:-1))}))
+ const leg=['LH','LF','RH','RF'].map((n,i)=>(i%2?['Blade','Upper','Elbow','Lower','Carpus','Cannon','Fetlock','Foot']:['Hip','Upper','Stifle','Lower','Hock','Cannon','Fetlock','Foot']).map(k=>part.get(n+k)!))
+ // The bones have been set for a grown horse. Now each is drawn in.
+ function reshape(c:Carriage){
+  const {legs,trunk}=shape_,r=c.reform!;if(!r)return
+  for(const n of ['Spine','Loin','Pelvis','LRibs','RRibs'])part.get(n)!.matrix.multiply(trunk)
+  legs.forEach((l,i)=>l.all.forEach((m,k)=>{const b=leg[i][k].matrix.multiply(m);if(k){b.elements[12]+=l.move.x;b.elements[14]+=l.move.z}}))
+  for(const b of [...extra,part.get('Neck')!,part.get('NeckRoot')!])b.matrix.premultiply(r.neck)
+  part.get('Nape')!.matrix.premultiply(r.nape)
+  for(const n of ['Poll','Jaw','LNostril','RNostril','LLid','RLid'])part.get(n)!.matrix.premultiply(r.head)
+  ears.forEach(({bone,at},k)=>{const e=c.life.ears[k];void e;bone.matrix.multiply(m0.makeTranslation(at.x,at.y,at.z).scale(V(r.ear,r.ear,r.ear)).multiply(new T.Matrix4().makeTranslation(-at.x,-at.y,-at.z))).premultiply(r.head)})
+  for(const b of skeleton.bones)b.matrixWorldNeedsUpdate=true
+  // The tail hangs on the smaller rump and is as long as the trunk is deep.
+  const d=V(-.917,1.506,0),to=d.clone().applyMatrix4(trunk),k=trunk.elements[5]
+  body.matrix.multiply(m0.makeTranslation(to.x,to.y,to.z).scale(V(k,k,k)).multiply(new T.Matrix4().makeTranslation(-d.x,-d.y,-d.z)))
+  feet.forEach((g,i)=>{g.matrix.elements[12]+=legs[i].move.x;g.matrix.elements[14]+=legs[i].move.z})
+ }
  function pose(t:number,w:Wish={}){
-  const c=carriage(t,who,w)
+  const c=carriage(t,who,w,shape_)
   root.matrix.copy(c.root);root.matrixWorldNeedsUpdate=true
-  for(const [g,m] of [[head,c.face],[body,c.trunk],...feet.map((f,k)=>[f,c.soles[k]])] as [T.Group,T.Matrix4][]){g.matrix.copy(m);g.matrixWorldNeedsUpdate=true}
+  for(const [g,m] of [[head,c.head],[body,c.trunk],...feet.map((f,k)=>[f,c.soles[k]])] as [T.Group,T.Matrix4][]){g.matrix.copy(m);g.matrixWorldNeedsUpdate=true}
   flesh(c.trunk,c.hips,c.neck[links],c.face,c.limbs,c.shoulders,c.life)
   extra.forEach((b,k)=>{b.matrix.copy(c.neck[k]);b.matrixWorldNeedsUpdate=true})
   // The upper lip goes long and trembles.
   if(c.lip>0)nostrils.forEach((b,k)=>{b.matrix.multiply(m0.makeTranslation(.010*c.lip+.0022*c.lip*sin(31*t+k),-.016*c.lip+.0030*c.lip*sin(37*t+2*k),0))})
+  reshape(c)
   state.set(c.life.breath,0,0)
   inverse.copy(c.trunk).invert()
   for(const k of [0,2]){for(let j=0;j<3;j++)rear[j].copy(c.points[k][j+1]).applyMatrix4(inverse);rear[3].copy(c.points[k][4]).applyMatrix4(inverse);tail.leg(k/2,rear)}
@@ -334,7 +384,8 @@ export function loose(model:T.Object3D,{look,who,low=false,build=grown,shape=0}:
   setMane(t,0,0,9)
   const d=V(-.917,1.506,0),moved=d.clone().applyMatrix4(c.hips).applyMatrix4(inverse).sub(d);dock.copy(moved)
   tail.set(t,0,0,0,0,0,0,Infinity,1,0,dock)
-  return c
+  // Whoever asks for the face wants it where it is.
+  c.face=c.head;return c
  }
  return {root,horse,head,body,feet,skeleton,mane,limber:(g:T.BufferGeometry)=>limber(g,from,first,one),tail:tail.mesh,material,state,film,pose,who,look}
 }
