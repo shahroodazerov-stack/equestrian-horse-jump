@@ -1,13 +1,13 @@
 // Trees and shrubs. Each is a card showing a real tree from the nearest of
-// six sides, or from above for the high cameras. Baked light from every
+// six sides (eight for the grown species), or from above for the high cameras. Baked light from every
 // direction lets the sun rake, back-light and shade the crown as it would
-// the living one. The pictures are made in tools/assets/plants/trees.py.
+// the living one. The pictures are made in tools/assets/plants/trees.py and grow.py.
 import {nearTrees} from './near-trees'
 import * as T from 'three'
 import type {Plant,Species} from './groves'
 import {stops} from '../content/circuit'
 
-type Entry={size:number[],cell:number[],roof:number,metres:number[],base:number,span:number,top:number,mean:number[]}
+type Entry={size:number[],cell:number[],roof:number,metres:number[],base:number,span:number,top:number,mean:number[],sides?:number,art?:string}
 let book:Record<string,Entry>|undefined
 const ready=new Map<string,[T.Texture,T.Texture]>()
 async function picture(url:string,srgb:boolean){
@@ -47,19 +47,20 @@ function palette(site:number|string,field:boolean){
 // A plus stands for the summer dress of a tree pictured in autumn, a bang for
 // the first gold on one pictured in summer.
 const plain=(n:string)=>n.replace(/[+!]$/,'')
-export const borrowed=(site:string)=>[...new Set(Object.values(regions[site]??parkland).flat().filter(n=>n.endsWith('+')||n==='maple0').map(plain))]
+export const borrowed=(site:string)=>[...new Set(Object.values(regions[site]??parkland).flat().filter(n=>n.endsWith('+')||/^(maple|oak)/.test(n)))]
 // Large crowns never come from a small, ancient olive.
 function specimen(p:Plant,i:number,site:number|string,field:boolean){
  const set=palette(site,field)[p.kind],k=Math.floor(Math.abs(Math.sin(p.x*12.9898+p.z*78.233)*43758.5453)%1*set.length)
  if(p.kind==='olive'&&p.h>7.5&&set===south.olive)return ['leaf1','leaf2','leaf0'][i%3]
- return book&&!ready.has(plain(set[k]))?set[0]:set[k]
+ return book&&!ready.has(set[k])&&!ready.has(plain(set[k]))?set[0]:set[k]
 }
 let pending:Promise<void>|undefined
 // Seasonal and tropical trees come with the landscape that needs them.
 export async function loadTrees(names:readonly string[]){
  await loadForest();const list=await (await fetch('./trees/wild.json')).json() as Record<string,Entry>
- await Promise.all(names.filter(n=>list[n]&&!ready.has(n)).map(async name=>{
-  const pair=await Promise.all([picture(`./trees/${name}.webp`,true),picture(`./trees/${name}-light.webp`,false)])
+ // A summer dress of its own is better than a dyed autumn one.
+ await Promise.all([...new Set(names.map(n=>list[n]?n:plain(n)))].filter(n=>list[n]&&!ready.has(n)).map(async name=>{
+  const art=list[name].art??name,pair=await Promise.all([picture(`./trees/${art}.webp`,true),picture(`./trees/${art}-light.webp`,false)])
   book![name]=list[name];ready.set(name,pair)
  }))
 }
@@ -94,12 +95,12 @@ const lobes=`
  #undef RE_Direct
  #define RE_Direct RE_Crown
 `
-const placing=(roof:boolean,depth:boolean)=>`
+const placing=(roof:boolean,depth:boolean,sides:number)=>{const wide=sides>6?4:3,cell=(i:string)=>`vec2(mod(${i},${wide}.),floor(${i}/${wide}.))`;return `
  vec3 eye=${depth?'vec3(viewMatrix[0][2],viewMatrix[1][2],viewMatrix[2][2])':'cameraPosition-(place.xyz+vec3(0.,shape.x*.5,0.))'};
  eye=normalize(eye);
  float high=${depth?'0.':'smoothstep(.62,.80,eye.y)'};
  vec3 flat_=normalize(vec3(eye.x,1e-4,eye.z)*vec3(1.,0.,1.));
- float turn_=mod((atan(flat_.x,flat_.z)-place.w)/1.04719755+12.,6.),i0=floor(turn_),i1=mod(i0+1.,6.);
+ float turn_=mod((atan(flat_.x,flat_.z)-place.w)/${(2*Math.PI/sides).toFixed(8)}+${2*sides}.,${sides}.),i0=floor(turn_),i1=mod(i0+1.,${sides}.);
  float even=smoothstep(.30,.70,turn_-i0);
  vec2 cell=page.xy;
  ${roof?`
@@ -107,12 +108,12 @@ const placing=(roof:boolean,depth:boolean)=>`
  vec3 x_=vec3(cy,0.,-sy),z_=vec3(-sy,0.,-cy),up_=vec3(0.,1.,0.);
  float on=step(.001,high);
  vec3 transformed=place.xyz+vec3(0.,shape.x*.62,0.)+(x_*position.x+z_*(position.y-.5))*shape.w*on;
- vec2 uv0=vec2(position.x+.5,1.-position.y)*page.zw+vec2(0.,2.*cell.y),uv1=uv0;even=0.;`:`
+ vec2 uv0=vec2(position.x+.5,1.-position.y)*page.zw+vec2(0.,${Math.ceil(sides/wide)}.*cell.y),uv1=uv0;even=0.;`:`
  vec3 x_=normalize(cross(vec3(0.,1.,0.),flat_)),z_=vec3(0.,1.,0.),up_=flat_;
  float bend=position.y*position.y*(sin(breeze*(.9+.3*shape.z)+shape.z*9.)+.4*sin(breeze*2.3+shape.z*31.))*.0045*shape.x;
  vec3 transformed=place.xyz+x_*(position.x*shape.y+bend)+vec3(0.,(position.y-page2.x)*page2.y*shape.x,0.);
- vec2 uv0=(vec2(mod(i0,3.),floor(i0/3.))+vec2(position.x+.5,1.-position.y))*cell,uv1=(vec2(mod(i1,3.),floor(i1/3.))+vec2(position.x+.5,1.-position.y))*cell;`}
-`
+ vec2 uv0=(${cell('i0')}+vec2(position.x+.5,1.-position.y))*cell,uv1=(${cell('i1')}+vec2(position.x+.5,1.-position.y))*cell;`}
+`}
 export type Look={tint?:(p:Plant)=>T.Color,name:string}
 // Garden shrubs were scanned in a wet spring. Bring them to high summer.
 const season:Record<string,[number,number,number]>={birch0:[.80,.72,1.02],bush0:[.70,.56,.74],bush1:[.74,.76,.72],banana0:[.66,.74,.62],banana1:[.62,.72,.60],treefern0:[.80,.84,.72],'beech0+':[.23,.52,.85],'beech1+':[.36,.80,1],'oak0+':[.29,.53,.80],'maple0+':[.29,1.05,1.2],'birch0!':[2.5,1.5,.42],thicket0:[.72,.86,.72],thicket1:[.70,.86,.70],giant0:[.84,.94,.84],giant1:[.80,.92,.80]}
@@ -127,7 +128,7 @@ const cast=(plan:readonly Plant[],site:number|string,field:boolean)=>{
 // Stand a list of trees in the instances of one specimen. The turn also
 // carries how far a tree has faded into the haze, in whole revolutions.
 function stand(s:Stand,trees:readonly Plant[],look:Look){
- const c=new T.Color(),{e,place,shape,dye}=s,P=place.array as Float32Array,Q=shape.array as Float32Array,D=dye.array as Float32Array,n=Math.min(trees.length,place.count),warm=season[s.name]??[1,1,1]
+ const c=new T.Color(),{e,place,shape,dye}=s,P=place.array as Float32Array,Q=shape.array as Float32Array,D=dye.array as Float32Array,n=Math.min(trees.length,place.count),warm=book?.[s.name]===e&&s.name!==plain(s.name)?[1,1,1]:season[s.name]??[1,1,1]
  for(let i=0;i<n;i++){
   const p=trees[i],cap=tallest[s.name],h=cap&&p.h>cap?cap*(.72+.28*Math.abs(Math.sin(p.yaw*7))):p.h,k=h/e.top,ratio=2*p.w*h/p.h/(e.metres[0]*k),width=e.metres[0]*k*Math.min(1.25,Math.max(.85,.6+.4*ratio))
   P.set([p.x,p.y,p.z,(p.yaw%6.283+6.283)%6.283+6.2831853*Math.round(16*(p.fade??0))],4*i);Q.set([h,width,p.yaw/6.283,e.span*k*width/(e.metres[0]*k)],4*i)
@@ -160,9 +161,9 @@ export function travelling(sc:T.Scene,capacity:number,look:Look){
 function plant(sc:T.Scene,counts:Map<string,number>,look:Look,shade:boolean){
  const breeze={value:0},group=new T.Group(),stands=new Map<string,Stand>();group.name=look.name;sc.add(group)
  for(const [name,n] of counts){
-  const e=book?.[plain(name)],maps=ready.get(plain(name))
+  const e=book?.[name]??book?.[plain(name)],maps=ready.get(name)??ready.get(plain(name))
   if(!e||!maps)continue
-  const [wood,sunlit]=maps
+  const [wood,sunlit]=maps,sides=e.sides??6
   const place=new T.InstancedBufferAttribute(new Float32Array(4*n),4),shape=new T.InstancedBufferAttribute(new Float32Array(4*n),4),dye=new T.InstancedBufferAttribute(new Float32Array(3*n),3)
   if(!shade)for(const a of [place,shape,dye])a.setUsage(T.DynamicDrawUsage)
   const s:Stand={name,place,shape,dye,geometries:[],meshes:[],e};stands.set(name,s)
@@ -179,7 +180,7 @@ function plant(sc:T.Scene,counts:Map<string,number>,look:Look,shade:boolean){
    const mat=new T.MeshLambertMaterial({side:T.DoubleSide})
    mat.onBeforeCompile=shader=>{
     Object.assign(shader.uniforms,uniforms)
-    shader.vertexShader=head+shader.vertexShader.replace('#include <beginnormal_vertex>',placing(roof,false)+`
+    shader.vertexShader=head+shader.vertexShader.replace('#include <beginnormal_vertex>',placing(roof,false,sides)+`
      seen=vec4(uv0,uv1);swap=even;steep=${roof?'high':'1.-high'};dye=tone;veil=max(floor(place.w/6.2831853+.0005)/16.,reach>0.?1.-smoothstep(reach*.70,reach*.86,distance(cameraPosition.xz,place.xz)):0.);
      across=(viewMatrix*vec4(x_,0.)).xyz;above=(viewMatrix*vec4(z_,0.)).xyz;ahead=(viewMatrix*vec4(up_,0.)).xyz;
      vec3 objectNormal=normalize(up_*.45+vec3(0.,.8,0.)+x_*position.x*.8);`).replace('#include <begin_vertex>','')
@@ -217,17 +218,17 @@ function plant(sc:T.Scene,counts:Map<string,number>,look:Look,shade:boolean){
      .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=min(1.,lit1.z*1.15+.03);')
    }
    Object.assign(mat,{defines:{THROUGH:lit(name),UMBRELLA:Number(name.startsWith('stone'))}})
-   mat.customProgramCacheKey=()=>'crown'+roof+/^(cypress|bush|stone)/.test(name)+(e.metres[0]>7)
+   mat.customProgramCacheKey=()=>'crown'+sides+roof+/^(cypress|bush|stone)/.test(name)+(e.metres[0]>7)
    const m=new T.Mesh(g,mat);m.name=look.name+' · '+name+(roof?' from above':'');m.frustumCulled=false;m.userData.trees=n;m.userData.species=name;s.meshes.push(m)
    if(!roof&&shade){
     m.castShadow=true
     const cast=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide})
     cast.onBeforeCompile=shader=>{
      Object.assign(shader.uniforms,uniforms)
-     shader.vertexShader='attribute vec4 place,shape;uniform vec4 page,page2;uniform float breeze;varying vec4 seen;\n'+shader.vertexShader.replace('#include <begin_vertex>',placing(false,true)+'seen=vec4(uv0,uv1);')
+     shader.vertexShader='attribute vec4 place,shape;uniform vec4 page,page2;uniform float breeze;varying vec4 seen;\n'+shader.vertexShader.replace('#include <begin_vertex>',placing(false,true,sides)+'seen=vec4(uv0,uv1);')
      shader.fragmentShader='uniform sampler2D wood;varying vec4 seen;\n'+shader.fragmentShader.replace('#include <map_fragment>','if(texture2D(wood,vec2(seen.x,1.-seen.y)).a<.5)discard;')
     }
-    cast.customProgramCacheKey=()=>'crown shadow'
+    cast.customProgramCacheKey=()=>'crown shadow'+sides
     m.customDepthMaterial=cast
    }
    group.add(m)

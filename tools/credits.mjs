@@ -45,8 +45,10 @@ const country={bark:['Dimitrios Savva',haven('pine_bark')],stone:['Amal Kumar',h
  slab:['Rob Tuytel',haven('sandstone_cracks')],timber:['Rob Tuytel',haven('rough_wood')],ends:[ours,'tools/assets/country.py']}
 const plants='Rob Tuytel, Rico Cilliers, Kless Gyzen, James Ray Cock and Jenelle van Heerden'
 const grown=['island_tree_01','island_tree_02','jacaranda_tree'],exotic=['pine_sapling_small','island_tree_01','island_tree_02','fern_02','pachira_aquatica_01']
-const trees={blossom:grown,maple:grown,beech:grown,oak:grown,giant:exotic,thicket:exotic,treefern:exotic,bamboo:['island_tree_01'],banana:['pine_sapling_small'],flower:['didelta_spinosa'],birch:['island_tree_01','island_tree_02'],gum:['jacaranda_tree','island_tree_01','island_tree_02'],palm:['palm_bark'],bush:['searsia_burchellii','searsia_lucida','didelta_spinosa'],cypress:['fir_sapling','pine_sapling_small'],fir:['fir_tree_01'],
+const trees={blossom:grown,beech:grown,giant:exotic,thicket:exotic,treefern:exotic,bamboo:['island_tree_01'],banana:['pine_sapling_small'],flower:['didelta_spinosa'],birch:['island_tree_01','island_tree_02'],gum:['jacaranda_tree','island_tree_01','island_tree_02'],palm:['palm_bark'],bush:['searsia_burchellii','searsia_lucida','didelta_spinosa'],cypress:['fir_sapling','pine_sapling_small'],fir:['fir_tree_01'],
  leaf:['jacaranda_tree','island_tree_01','island_tree_02'],olive:['island_tree_01','island_tree_02'],pine:['pine_tree_01'],small:['tree_small_02'],stone:['pine_sapling_small']}
+// Trees grown by tools/assets/plants/grow.py: leaves from ambientCG, bark from Poly Haven.
+const leafsets={oak:['LeafSet016','LeafSet012'],maple:['LeafSet010','LeafSet021','LeafSet027','LeafSet028']},barks={tree_bark_03:'Rob Tuytel',japanese_camphor_bark:'Charlotte Baglioni'}
 export function credit(id){
  const [folder,file='']=id.split('/'),name=file.replace(/\.\w+$/,'')
  if(folder==='sky'){
@@ -69,11 +71,14 @@ export function credit(id){
  if(folder==='trees'&&file==='near'){
   const own=(id.split('/')[2]??'').replace(/\.\w+$/,'').replace(/-n$/,'')
   if(own==='near')return {author:ours,source:'tools/assets/plants/near.py',rights:'Original work',modification:'Index of the built trees'}
+  if(barks[own.slice(5)])return {author:barks[own.slice(5)],source:haven(own.slice(5)),rights:cc0,modification:'Halved in size by tools/assets/plants/grow.py'}
+  if(leafsets[own.replace(/\d.*$|-.*$/,'')])return {author:'ambientCG (leaves), The Last Stride (trees)',source:acg(...leafsets[own.replace(/\d.*$|-.*$/,'')]),rights:cc0,modification:'Scanned leaves set on grown twigs and drawn as sprays by tools/assets/plants/grow.py'}
   const scans=own.startsWith('bark-')?['jacaranda_tree','island_tree_01','island_tree_02','fir_tree_01','pine_tree_01','pine_sapling_small','tree_small_02']:trees[own.replace(/\d.*$/,'')]
   return scans&&{author:'Rob Tuytel, Rico Cilliers, James Ray Cock and Jenelle van Heerden',source:haven(...scans),rights:cc0,modification:'Wood reduced and leaves drawn as sprays by tools/assets/plants/near.py'}
  }
  if(folder==='trees'){
   if(name==='trees'||name==='wild')return {author:ours,source:'tools/assets/plants/trees.py',rights:'Original work',modification:'Index of the tree pictures'}
+  const leaves=leafsets[name.replace(/\d.*$/,'')];if(leaves)return {author:'ambientCG (leaves), Rob Tuytel and Charlotte Baglioni (bark), The Last Stride (trees)',source:acg(...leaves)+' '+haven(...Object.keys(barks)),rights:cc0,modification:'Grown and drawn from nine sides with measured light by tools/assets/plants/grow.py'}
   const scans=trees[name.replace(/\d.*$/,'')]
   return scans&&{author:'Rob Tuytel, Rico Cilliers, James Ray Cock and Jenelle van Heerden',source:haven(...scans),rights:cc0,modification:'Assembled and drawn from seven sides with measured light by tools/assets/plants/trees.py'}
  }

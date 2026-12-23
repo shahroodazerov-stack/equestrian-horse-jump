@@ -5,7 +5,9 @@
 // one spray after the other, and only then dissolves leaf by leaf behind it.
 import * as T from 'three'
 
-type Info={wood:number,faces:number,wide:boolean,sprays:number,at:number[],low:number,span:number,size:number,barks:[string,number,number,number][]}
+type Info={wood:number,faces:number,wide:boolean,sprays:number,at:number[],low:number,span:number,size:number,barks:[string,number,number,number][],
+ // Grown trees (tools/assets/plants/grow.py) know which way each spray grows. Their sheets serve a whole species.
+ stem?:number,rows?:number,file?:string,sheet?:string}
 type Model={info:Info,wood:Record<string,T.BufferAttribute|T.InterleavedBufferAttribute>,index:T.BufferAttribute,crown:Record<string,T.BufferAttribute|T.InterleavedBufferAttribute>,quads:T.BufferAttribute,bark:T.DataArrayTexture,tints:T.Vector3[],spray:T.Texture,relief:T.Texture}
 const root='./trees/near/',models=new Map<string,Promise<Model|undefined>>(),done=new Map<string,Model|undefined>()
 let list:Promise<Record<string,Info>>|undefined
@@ -13,6 +15,8 @@ const image=async(url:string)=>{const i=new Image();i.src=url;await i.decode();r
 const flat=(i:HTMLImageElement,colour:boolean)=>{
  const t=new T.Texture(i);t.flipY=false;t.colorSpace=colour?T.SRGBColorSpace:T.NoColorSpace;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=4;t.needsUpdate=true;return t
 }
+const sheets=new Map<string,Promise<T.Texture>>()
+const sheet=(name:string,colour:boolean)=>{if(!sheets.has(name))sheets.set(name,image(root+name+'.webp').then(i=>flat(i,colour)));return sheets.get(name)!}
 async function barks(names:readonly string[]){
  const n=512,data=new Uint8Array(n*n*4*names.length),c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d',{willReadFrequently:true})!
  for(const [i,name] of names.entries()){x.drawImage(await image(root+name+'.webp'),0,0,n,n);data.set(x.getImageData(0,0,n,n).data,i*n*n*4)}
@@ -21,16 +25,18 @@ async function barks(names:readonly string[]){
 async function read(name:string):Promise<Model|undefined>{
  list??=fetch(root+'near.json').then(async r=>(r.ok?await r.json():{}) as Record<string,Info>,()=>({} as Record<string,Info>))
  const info=(await list)[name];if(!info)return
- const [raw,spray,relief,bark]=await Promise.all([fetch(root+name+'.bin').then(r=>r.arrayBuffer()),image(root+name+'.webp'),image(root+name+'-n.webp'),barks(info.barks.map(b=>b[0]))]),{at,wood:n,sprays:m}=info
+ const [raw,spray,relief,bark]=await Promise.all([fetch(root+(info.file??name)+'.bin').then(r=>r.arrayBuffer()),sheet(info.sheet??name,true),sheet((info.sheet??name)+'-n',false),barks(info.barks.map(b=>b[0]))]),{at,wood:n,sprays:m}=info
  const spots=(a:Uint16Array)=>{const b=new T.InterleavedBuffer(a,4);return {position:new T.InterleavedBufferAttribute(b,3,0,true),kind:new T.InterleavedBufferAttribute(b,1,3,false)}}
  // Four corners share the numbers of their spray.
  const four=<A extends Uint8Array|Int8Array|Uint16Array>(a:A)=>{const o=new (a.constructor as new(n:number)=>A)(a.length*4);for(let i=0;i<m;i++)for(let j=0;j<4;j++)for(let k=0;k<4;k++)o[16*i+4*j+k]=a[4*i+k];return o}
+ // The light at the foot of a spray and at its end. Corners 0 and 1 lie at the foot.
+ const ends=(foot:number,end:number,last:number)=>{const o=four(bytes(foot));if(info.stem!==undefined){const e=bytes(end);for(let i=0;i<m;i++)for(let j=2;j<4;j++)for(let k=0;k<last;k++)o[16*i+4*j+k]=e[4*i+k]}return new T.BufferAttribute(o,4,true)}
  const bytes=(i:number,k=m)=>new Uint8Array(raw,at[i],4*k),quads=new Uint32Array(6*m);for(let i=0;i<m;i++)quads.set([4*i,4*i+1,4*i+2,4*i+1,4*i+3,4*i+2],6*i)
  return {info,
   wood:{...spots(new Uint16Array(raw,at[0],4*n)),normal:new T.BufferAttribute(new Int8Array(raw,at[1],4*n),4,true),glow0:new T.BufferAttribute(bytes(2,n),4,true),glow1:new T.BufferAttribute(bytes(3,n),4,true),uv:new T.BufferAttribute(new Float32Array(raw,at[4],2*n),2)},
   index:new T.BufferAttribute(info.wide?new Uint32Array(raw,at[5],3*info.faces):new Uint16Array(raw,at[5],3*info.faces),1),
-  crown:{...spots(four(new Uint16Array(raw,at[6],4*m))),normal:new T.BufferAttribute(four(new Int8Array(raw,at[7],4*m)),4,true),glow0:new T.BufferAttribute(four(bytes(8)),4,true),glow1:new T.BufferAttribute(four(bytes(9)),4,true),tone:new T.BufferAttribute(four(bytes(10)),4,true)},
-  quads:new T.BufferAttribute(quads,1),bark,tints:info.barks.map(b=>new T.Vector3(b[1],b[2],b[3])),spray:flat(spray,true),relief:flat(relief,false)}
+  crown:{...spots(four(new Uint16Array(raw,at[6],4*m))),normal:new T.BufferAttribute(four(new Int8Array(raw,at[7],4*m)),4,true),glow0:ends(8,12,4),glow1:ends(9,13,2),tone:new T.BufferAttribute(four(bytes(10)),4,true),...(info.stem===undefined?{}:{axis:new T.BufferAttribute(four(new Int8Array(raw,at[11],4*m)),4,true)})},
+  quads:new T.BufferAttribute(quads,1),bark,tints:info.barks.map(b=>new T.Vector3(b[1],b[2],b[3])),spray,relief}
 }
 export const loadNear=async(names:readonly string[])=>{await Promise.all(names.map(model))}
 export const nearSettled=()=>Promise.all(models.values())
@@ -70,24 +76,28 @@ function timber(m:Model,u:Record<string,T.IUniform>){
  mat.customProgramCacheKey=()=>'near wood '+m.tints.length;return mat
 }
 function leaves(m:Model,u:Record<string,T.IUniform>,through:string){
- const mat=new T.MeshLambertMaterial({name:'Leaves',side:T.DoubleSide})
+ const stem=m.info.stem,mat=new T.MeshLambertMaterial({name:'Leaves',side:T.DoubleSide})
  mat.onBeforeCompile=s=>{
   Object.assign(s.uniforms,u,{spray:{value:m.spray},relief:{value:m.relief},size:{value:m.info.size}})
-  s.vertexShader=stage+'attribute vec4 tone;uniform float size;varying vec2 at_;varying vec3 sx,sy,sz;\n'+s.vertexShader.replace('#include <beginnormal_vertex>',`vec3 k_;vec3 spot_=stood(k_);common_();dye*=tone.rgb*1.5;
-   vec2 corner=vec2(float(gl_VertexID&1),float((gl_VertexID>>1)&1))*2.-1.;vec3 out_=normalize(turned(normal)),v_=normalize(cameraPosition-spot_),D=normalize(out_*.5+v_),X=normalize(cross(vec3(0.,1.,0.),D)),Y=cross(D,X);
-   float own=fract(position.x*913.7+position.z*571.3)*6.28,a_=turnOf(own);X=X*cos(a_)+Y*sin(a_);Y=cross(D,X);
+  s.vertexShader=stage+'attribute vec4 tone'+(stem?',axis':'')+';uniform float size;varying vec2 at_;varying vec3 sx,sy,sz;\n'+s.vertexShader.replace('#include <beginnormal_vertex>',`vec3 k_;vec3 spot_=stood(k_);common_();dye*=tone.rgb*1.5;
+   vec2 corner=vec2(float(gl_VertexID&1),float((gl_VertexID>>1)&1))*2.-1.;vec3 out_=normalize(turned(normal)),v_=normalize(cameraPosition-spot_),D=normalize(out_*${stem?'.8':'.5'}+v_);
+   float own=fract(position.x*913.7+position.z*571.3)*6.28;
    float wide=size*glow1.z*1.5*k_.y*smoothstep(1.,3.2,distance(cameraPosition,spot_)); // Twigs give way in front of the lens.
    wide*=smoothstep(0.,1.,(shown*1.25-.25-.75*fract(own*5.3))/.25); // Each spray opens in its own moment, after the wood.
-   spot_+=(X*corner.x+Y*corner.y)*wide*.5+vec3(.02,.012,.02)*sin(breeze*vec3(1.7,2.3,1.9)+own)*k_.y;
-   float t_=floor(kind+.5);at_=vec2((mod(t_,4.)+corner.x*.5+.5)*.25,(floor(t_*.25)+.5-corner.y*.5)*.5);nrm=(viewMatrix*vec4(out_,0.)).xyz;sx=(viewMatrix*vec4(X,0.)).xyz;sy=(viewMatrix*vec4(Y,0.)).xyz;sz=(viewMatrix*vec4(D,0.)).xyz;vec3 objectNormal=normal;`)
+${stem?`   // A twig keeps the way it grows and rolls its leaves towards the lens. One that
+   // points at the lens would shrink to a line, so it leans aside by half.
+   vec3 Y=normalize(turned(axis.xyz*k_)+vec3(.035,.02,.035)*sin(breeze*vec3(1.7,2.3,1.9)+own));Y=normalize(Y-v_*dot(Y,v_)*.55);vec3 X=normalize(cross(Y,D));D=cross(X,Y);
+   spot_+=(X*corner.x*.5+Y*(corner.y*.5+.5-${stem.toFixed(3)}))*wide;`:`   vec3 X=normalize(cross(vec3(0.,1.,0.),D)),Y=cross(D,X);float a_=turnOf(own);X=X*cos(a_)+Y*sin(a_);Y=cross(D,X);
+   spot_+=(X*corner.x+Y*corner.y)*wide*.5+vec3(.02,.012,.02)*sin(breeze*vec3(1.7,2.3,1.9)+own)*k_.y;`}
+   float t_=floor(kind+.5);at_=vec2((mod(t_,4.)+corner.x*.5+.5)*.25,(floor(t_*.25)+.5-corner.y*.5)*${(1/(m.info.rows??2)).toFixed(6)});nrm=(viewMatrix*vec4(out_,0.)).xyz;sx=(viewMatrix*vec4(X,0.)).xyz;sy=(viewMatrix*vec4(Y,0.)).xyz;sz=(viewMatrix*vec4(D,0.)).xyz;vec3 objectNormal=normal;`)
    .replace('#include <begin_vertex>','vec3 transformed=spot_;').replace('void main()','float turnOf(float o){return (fract(o*3.7)-.5)*1.1+.07*sin(breeze*(1.3+.5*fract(o*7.))+o*5.);}\nvoid main()')
   s.fragmentShader='uniform sampler2D spray,relief;varying vec2 at_;varying vec3 sx,sy,sz;\n'+s.fragmentShader.replace('#include <lights_lambert_pars_fragment>','#include <lights_lambert_pars_fragment>\n'+light(true,through))
-   .replace('#include <map_fragment>',`vec4 s_=texture2D(spray,at_);vec2 span=fwidth(at_)*vec2(1024.,512.);float level=max(0.,log2(max(span.x,span.y))),solid=s_.a*(1.+.24*level),edge=(solid-.42)/max(fwidth(solid),.12)+.5;
+   .replace('#include <map_fragment>',`vec4 s_=texture2D(spray,at_${stem?',-1.3':''});vec2 span=fwidth(at_)*vec2(textureSize(spray,0));float level=max(0.,log2(max(span.x,span.y))${stem?'-1.3':''}),solid=s_.a*(1.+${stem?'.10':'.24'}*level),edge=(solid-.42)/max(fwidth(solid),.12)+.5;
     if(edge<.5)discard;vec3 r_=texture2D(relief,at_).xyz;deep_=smoothstep(.18,.86,r_.z);diffuseColor.rgb=s_.rgb*dye;`)
-   .replace('#include <normal_fragment_begin>','vec2 n_=r_.xy*2.-1.;vec3 normal=normalize(sx*n_.x+sy*n_.y+sz*sqrt(max(.05,1.-dot(n_,n_)))+nrm*.55);vec3 nonPerturbedNormal=normal;')
+   .replace('#include <normal_fragment_begin>',`vec2 n_=r_.xy*2.-1.;vec3 normal=normalize(sx*n_.x+sy*n_.y+sz*sqrt(max(.05,1.-dot(n_,n_)))+nrm*${stem?'.25':'.55'});vec3 nonPerturbedNormal=normal;`)
    .replace('#include <aomap_fragment>',shade)
  }
- mat.customProgramCacheKey=()=>'near leaves '+through;return mat
+ mat.customProgramCacheKey=()=>'near leaves '+through+(stem??'')+(m.info.rows??2);return mat
 }
 
 export type Near={name:string,place:T.InstancedBufferAttribute,shape:T.InstancedBufferAttribute,dye:T.InstancedBufferAttribute,metres:number,top:number,reach:T.IUniform<number>,through:string}
