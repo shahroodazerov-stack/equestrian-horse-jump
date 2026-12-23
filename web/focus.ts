@@ -1,9 +1,9 @@
 // Moving through the pages with arrow keys, a d-pad or a stick. The nearest
 // control in the direction pressed takes the focus, as on a console.
 import {ui} from './ui'
-const usable='button:not(:disabled),summary,input:not([hidden]),select,a[href],[tabindex="0"]'
+export const usable='button:not(:disabled),summary,input:not([hidden]),select,a[href],[tabindex="0"]'
 const all=()=>Array.from(ui.querySelectorAll<HTMLElement>(usable)).filter(e=>e.offsetWidth&&e.offsetHeight&&!e.closest('[inert]')&&!e.matches('details:not([open])>:not(summary),details:not([open])>:not(summary) *'))
-const current=()=>{const e=document.activeElement as HTMLElement;return ui.contains(e)?e:undefined}
+export const current=()=>{const e=document.activeElement as HTMLElement;return e!==ui&&ui.contains(e)?e:undefined}
 // A slider counts as the whole line it stands on.
 const box=(e:HTMLElement)=>(e.closest('.opt')??e).getBoundingClientRect()
 type Way='up'|'down'|'left'|'right'
@@ -58,20 +58,25 @@ export function move(way:Way){
  }
  take(best)
 }
-export function take(e?:HTMLElement|null){
+export function take(e?:HTMLElement|null,scroll=true){
  if(!e)return
- e.focus({preventScroll:true});e.scrollIntoView({block:'nearest',inline:'nearest'})
+ e.focus({preventScroll:true})
+ if(scroll)e.scrollIntoView({block:'nearest',inline:'nearest'})
 }
-// Where the cursor starts on a page: where it was the last time, then the
-// chosen item, then the main button.
-const places=new Map<string,string>()
+// Where the cursor starts on a page. Coming back, it lies where it was. A page
+// that opens anew starts on its main button, then on the first line of its
+// content. After a ride everything starts anew.
+let trail:{page:string,act:string}[]=[]
 export function leave(page:string){
- const e=current()
- if(e?.dataset.act)places.set(page,e.dataset.act)
+ if(page==='riding'||page==='boot'){trail=[];return}
+ trail.push({page,act:current()?.dataset.act??''})
+ if(trail.length>30)trail=trail.slice(-15)
 }
 export function land(page=''){
- const act=places.get(page),list=all()
- const spot=act&&list.find(e=>e.dataset.act===act)||ui.querySelector<HTMLElement>('[data-first]')||list.find(e=>e.classList.contains('primary'))||list.find(e=>e.dataset.act!=='back')||list[0]
+ const at=trail.map(q=>q.page).lastIndexOf(page),act=at<0?'':trail[at].act,list=all()
+ if(at>=0)trail.length=at
+ const spot=act&&list.find(e=>e.dataset.act===act)||ui.querySelector<HTMLElement>('[data-first]')||list.find(e=>e.classList.contains('primary'))||list.find(e=>e.dataset.act==='play')
+  ||list.find(e=>e.dataset.act!=='back'&&!e.closest('.tabs,.zones,.mounts')&&!e.matches('input[type=text],.scroll,summary'))||list.find(e=>e.dataset.act!=='back')||list[0]
  take(spot)
 }
 export function tab(step:number){

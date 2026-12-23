@@ -176,7 +176,7 @@ export const app:State={
  lessonAt:-1,
  site:0,
  mount:0,
- track:3,
+ track:0,
  sand:false,
  hour:'day',
  stableFrom:'home',

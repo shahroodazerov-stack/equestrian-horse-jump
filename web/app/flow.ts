@@ -1,4 +1,5 @@
 import {land,leave,move,tab as turnTab} from '../focus'
+import {wayBack} from '../interface/front'
 import {pressed} from '../tackroom'
 import {btn,panel,ui} from '../ui'
 import {answer,on} from './actions'
@@ -28,7 +29,7 @@ export function page(name:string,back='home'){
  if(['riding','replay'].includes(app.screen)&&!['pause','riding'].includes(name))tell.leave()
  app.reel=undefined;if(app.view)app.view.optics.side=0
  app.opening=false;app.openUntil=0;app.directed=undefined
- finishPresentation();app.screen=name;app.backPage=back;input.clear();input.capture='';app.noticeUntil=0;app.modeHint='';canvas.style.cursor='';document.querySelector('.notice')?.remove()}
+ finishPresentation();app.backPage=wayBack(name,back);app.screen=name;input.clear();input.capture='';app.noticeUntil=0;app.modeHint='';canvas.style.cursor='';document.querySelector('.notice')?.remove()}
 export function confirmation(name:string,title:string,desc:string,act:string,yes:string,back='pause'){
  page(name,back);panel(title,'','<p>'+desc+'</p>',primary(act,yes)+btn('back','Cancel'),false,'')
 }
