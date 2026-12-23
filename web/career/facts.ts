@@ -75,7 +75,10 @@ export type Said=When&{k:'said',scene:string,take?:number,who:Who,answer?:number
 export type Year=When&{k:'year',season:number,rank:number,starts:number,wins:number}
 // The warm-up before the first class of a day: goals met, and how many there were.
 export type Warmed=When&{k:'warm',place:string,level:number,h:number,n:number,of:number}
-export type Fact=Round|Result|Theirs|Home|Trade|Raised|Door|Money|Body|Care|Vow|Kept|Said|Year|Warmed
+// What a horse had hidden when you bought it, in the week in which it came out.
+// `what` is a Flaw of content/season-market.ts, `knew` if you had found it before.
+export type Found=When&{k:'found',h:number,what:string,knew?:1}
+export type Fact=Round|Result|Theirs|Home|Trade|Raised|Door|Money|Body|Care|Vow|Kept|Said|Year|Warmed|Found
 export type FactOf<K extends Fact['k']>=Extract<Fact,{k:K}>
 
 // What is remembered of a horse after it has left.

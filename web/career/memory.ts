@@ -164,7 +164,9 @@ export function warmth(m:Memory,who:Who,now:number):{n:number,why:Reason[]}{
 }
 
 // --- Forgetting ----------------------------------------------------------------------
-export const most=900
+// Enough for thirteen years with every round of your own horses in it, about
+// 400 KB of a save. After that the plain days of the oldest years go.
+export const most=2400
 // Would somebody still talk about it in five years? 0 is no.
 function lasting(m:Memory){
  const keep=new Map<Fact,number>(),mark=(f:Fact|undefined,n:number)=>{if(f)keep.set(f,Math.max(n,keep.get(f)??0))}
@@ -195,6 +197,8 @@ function lasting(m:Memory){
  // A sentence somebody has said about a horse needs what it was about.
  for(const s of all(m,'said'))if(s.h!==undefined&&keep.get(s))for(const f of m.facts)if('h' in f&&f.h===s.h&&f.at===s.at&&f.k!=='said')mark(f,s.answer!==undefined?8:5)
  for(const f of m.facts)if(f.k==='round'&&keep.has(f)){const r=resultOf(m,f);if(r)mark(r,keep.get(f)!-1||1)}
+ // Every round of your own stays.
+ for(const f of m.facts)if((f.k==='round'||f.k==='result'||f.k==='raised'||f.k==='body'||f.k==='home')&&!keep.has(f))mark(f,1)
  return keep
 }
 // The current season and the last stay whole. Older facts stay for a reason.
@@ -230,7 +234,7 @@ const fine:Record<Fact['k'],(f:any)=>boolean>={
  vow:f=>int(f.id)&&person(f.to)&&text(f.what)&&int(f.until)&&maybe(f.h,v=>int(v))&&maybe(f.place,v=>text(v)&&!!places[v as string])&&maybe(f.n,v=>num(v)),
  kept:f=>int(f.vow),broke:f=>int(f.vow),said:f=>text(f.scene)&&person(f.who)&&maybe(f.take,v=>int(v,0,99))&&maybe(f.answer,v=>int(v,0,9))&&maybe(f.h,v=>int(v,-1e9)),
  year:f=>int(f.season,0,999)&&num(f.rank,0)&&num(f.starts,0)&&num(f.wins,0),
- warm:f=>text(f.place)&&!!places[f.place]&&int(f.h)&&int(f.of,0,9)&&int(f.n,0,f.of)
+ warm:f=>text(f.place)&&!!places[f.place]&&int(f.h)&&int(f.of,0,9)&&int(f.n,0,f.of),found:f=>int(f.h)&&text(f.what)
 }
 // What is broken is left out. A bad line in a diary does not cost the diary.
 export function checkedMemory(x:unknown):Memory{

@@ -1,7 +1,7 @@
 // The tracks of the venues, built to the height and the time of a class. A
 // national class and a five-star Grand Prix can share a ground plan: the
 // builder raises the cups and shortens the time allowed.
-import {gate,line,length,type Course,type Gate,type P} from './courses'
+import {arc,gate,line,length,type Course,type Gate,type P} from './courses'
 import {cut,shortened} from './jumpoff'
 
 // Metres a minute that the time allowed is measured with, by the height of
@@ -40,10 +40,20 @@ export function sixbars(tall:number):Course{
  built.set(id,made)
  return made
 }
+// Three fences to try a horse over: an upright, round the corner to an oxer, and
+// five strides on to an upright.
+export function trial(tall:number):Course{
+ const id='trial'+tall,found=built.get(id);if(found)return found
+ const h=tall/100,route:P[]=[[24,-47]],g=[gate([24,-47],[0,1]),gate([24,-16],[0,1],1,h-.05,0,2),gate([-2,10],[0,-1],2,h,Math.min(1.45,.7+(h-1)*.9),3),gate([-2,-12],[0,-1],3,h,0,5),gate([-2,-42],[0,-1],4)]
+ line(route,[24,22]);arc(route,11,22,13,0,Math.PI);line(route,[-2,-42])
+ const len=length(route),made:Course={id,name:'Three fences',mode:0,night:false,question:'An upright, a turn to an oxer, and five strides to the last. Find out what kind of horse it is.',g,route,spawn:[24,-54],yaw:0,len,limit:Math.ceil(len/4.4)}
+ built.set(id,made);return made
+}
 // Find the course of a stored ride again from its name.
 export function variant(id:string,tracks:readonly Course[]):Course|undefined{
  const six=/^bars(\d{3})$/.exec(id)
  if(six){const h=+six[1];return h>=130&&h<=200&&h%5===0?sixbars(h):undefined}
+ const three=/^trial(\d{3})$/.exec(id);if(three){const h=+three[1];return h>=90&&h<=150&&h%5===0?trial(h):undefined}
  // gp5mjh120x: the jump-off of gp5m, at 1.20 m, mirrored.
  const m=/^([a-z]+\d*[ms]?)(j?)h(\d{3})(x?)$/.exec(id)
  if(!m)return

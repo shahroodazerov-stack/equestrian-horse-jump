@@ -234,6 +234,10 @@ ok.ok(wet.length>3,JSON.stringify(wet));const water={n:5,kind:'water' as const}
   ok.ok(good?warmth(m,'philippa',stamp(1,36)).n>2:warmth(m,'philippa',stamp(1,36)).n<-2)
  }
 }
+{ // Philippa and Halvard have seen you stop before you had to. Not every ten careers hold that.
+ const m=memory();for(const w of [4,6,8])round(m,{week:w,place:'paris'});round(m,{week:10,place:'rome',tall:125,end:6,faults:12});brings('note',m,now({where:'evening',week:10,room:1,show:{place:'rome',level:1}}),[0])
+ brings('buckets',m,now({where:'evening',week:12,show:{place:'paris',level:1},here:['halvard'],free:['halvard']}),[0])
+}
 { // After some years.
  const m=known(memory()),their=(season:number,week:number)=>m.facts.push({k:'theirs',who:'halvard',horse:'Nattergal',at:stamp(season,week),place:'rome',level:5,cls:'grandprix',tall:160,pos:9,of:40})
  round(m,{week:3,place:'paris',faults:8});m.horses[1].born=-11;their(3,20)

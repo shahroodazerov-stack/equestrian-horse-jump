@@ -156,14 +156,14 @@ export function elsewhere(c:K.Career,ids:Memory['ids']):Theirs[]{
 // --- Everything else ----------------------------------------------------------------
 // What a career looks like at one moment, small enough to take before anything
 // is pressed. The difference between two of them is what happened.
-type Beast={id:number,name:string,sex:number,look:number,age:number,grade:number,fresh:number,plan:number,paid:number}
+type Beast={id:number,name:string,sex:number,look:number,age:number,grade:number,fresh:number,plan:number,paid:number,out?:string,knew?:1}
 export type Still={at:number,season:number,cash:number,rank:number,licence:number,stars:number,final:number,team:number,horses:Beast[],gone:number,why?:string,starts:number,wins:number,year?:{season:number,rank:number,starts:number,wins:number}}
 export function still(c:K.Career):Still{
  const y=c.state!,last=y.books.at(-1),here=y.visit?calendar(y.visit.season).find(s=>s.id===y.visit!.show):undefined,log=y.log,ridden=here&&(y.visit!.live||y.visit!.done.some(d=>d))
  const inFinal=log.filter(q=>q.k==='final').map(q=>q.l===1?1:q.l===3?2:3)
  return {at:stamp(c.season,y.week),season:c.season,cash:c.cash,rank:K.rankOf(c),licence:y.licence,
   stars:Math.max(0,ridden?here.level:0,...log.map(q=>q.l)),final:Math.max(0,...inFinal),team:Number(log.some(q=>q.k==='nations'||q.k==='championship')),
-  horses:y.horses.map(h=>({id:h.id,name:h.name,sex:h.sex,look:h.look,age:h.age,grade:h.grade,fresh:Math.round(h.fresh),plan:h.plan,paid:h.paid})),gone:y.gone.length,why:y.gone.at(-1)?.why,
+  horses:y.horses.map(h=>({id:h.id,name:h.name,sex:h.sex,look:h.look,age:h.age,grade:h.grade,fresh:Math.round(h.fresh),plan:h.plan,paid:h.paid,...(h.flaw?.out?{out:h.flaw.k,...(h.flaw.known?{knew:1 as const}:{})}:{})})),gone:y.gone.length,why:y.gone.at(-1)?.why,
   starts:log.filter(q=>q.s===c.season).length,wins:log.filter(q=>q.s===c.season&&q.n===1).length,...(last?{year:{season:last.s,rank:last.rank,starts:last.starts,wins:last.wins}}:{})}
 }
 // Marks of the world ranking that people talk about: the doors of 2* to 5*
@@ -178,6 +178,7 @@ export function changes(a:Still,b:Still,o:With={}):Fact[]{
   const was=own(h.id)
   if(!was)out.push({k:'trade',at,what:'bought',h:h.id,...(h.paid?{price:h.paid}:{}),...(o.from?{from:o.from}:{})})
   else if(h.grade>was.grade)out.push({k:'raised',at,h:h.id,tall:h.grade})
+  if(was&&h.out&&!was.out)out.push({k:'found',at,h:h.id,what:h.out,...(h.knew?{knew:1 as const}:{})})
  }
  for(const h of a.horses)if(!b.horses.some(q=>q.id===h.id)){
   const sold=b.why==='Sold',spent=b.horses.reduce((n,q)=>n+(own(q.id)?0:q.paid),0)   // one horse given for another and the difference
