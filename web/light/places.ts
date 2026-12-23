@@ -67,9 +67,9 @@ export const spots:Record<string,Spot>={
  // The sun comes up out of the ocean: peach, and turquoise above.
  miami:{plate:38,sun:[82,12],rig:s(4.7,[1.34,.95,.58],1.10,1.60,.0005,{polar:0}),clouds:false,row:'late',lamps:true,mood:{fill:.60,cool:.0,balance:[1.02,.99,1.0]}},
  // Late in September: a deep clear blue, the towers gold on one side.
- newyork:{plate:26,sun:[-112,21],rig:s(5.4,[1.18,1,.68],.84,1.52,.0003,{polar:.6}),clouds:false,mood:{contrast:1.15,balance:[1.015,1,.985],fill:.60}},
+ newyork:{plate:26,sun:[105,22],rig:s(5.4,[1.18,1,.68],.84,1.52,.0003,{polar:.6}),clouds:false,mood:{contrast:1.15,balance:[1.015,1,.985],fill:.60}},
  // The sun stands almost overhead, and thunderheads build up.
- mexico:{plate:39,sun:[64,62],rig:s(6.2,[1.0,1,.95],.82,1.26,.00045,{polar:.2}),clouds:[.34,.75],mood:{contrast:1.22,fill:.55,balance:[1.04,1,.945]}},
+ mexico:{plate:39,sun:[64,62],rig:s(6.2,[1.0,1,.95],.82,1.26,.00045,{polar:.2}),clouds:[.34,.75],mood:{contrast:1.14,fill:.66,balance:[1.0,1,1.0]}},
  // Steam over the lagoon, and the mountain fades into it.
  rio:{plate:4,sun:[-124,31],rig:s(3.1,[1.10,1,.80],2.0,1.36,.0022,{polar:0,mist:.42}),clouds:[.40,.40],dust:3,mood:{fill:.80,calm:.10,contrast:1.0,balance:[1.0,1.015,.965]}},
  // White haze without a shadow.
