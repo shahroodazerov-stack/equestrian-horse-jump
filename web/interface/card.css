@@ -1,0 +1,19 @@
+/* The strap in large, in the same corner. */
+#card{position:absolute;left:var(--pad);bottom:max(4vh,16px);min-width:25em;color:#fbf6ea;line-height:1;white-space:nowrap;transform-origin:0 100%;animation:enter .3s cubic-bezier(.2,.8,.3,1) both;transition:transform .32s cubic-bezier(.4,0,.2,1),opacity .24s .06s}
+#card.leave{transform:scale(.62);opacity:0}
+@keyframes enter{from{opacity:0;transform:translateX(-1.4rem)}}
+#card .top{display:flex;gap:1.1em;padding:.5em 1.3em .46em;background:#0b0d0cb8;font-size:1.06em;color:#e6dfd0;box-shadow:inset 0 -1px #fbf6ea1f}
+#card .top span:first-child{font-weight:640;color:#fbf6ea}
+#card .main{display:grid;grid-template:auto auto/auto 1fr;grid-template-areas:"flag name" ". horse";gap:.5em 1.05em;align-items:center;padding:1.15em 1.9em 1.05em 1.3em;background:#0b0d0cd9}
+#card .main img{grid-area:flag;width:3em;height:2em;object-fit:cover}
+#card .main b{grid-area:name;font:560 2.9em/1.05 var(--serif);letter-spacing:-.016em}
+#card .main span{grid-area:horse;font-size:1.36em;font-weight:480;color:#e6dfd0}
+#card .facts{display:grid;gap:.42em;padding:.85em 1.7em .95em 4.78em;background:#0b0d0cd9;font-size:1.12em;font-weight:520;box-shadow:inset 0 1px #fbf6ea1f}
+#card .facts[hidden]{display:none}
+#card.lesson .main{grid-template-areas:"name name" "horse horse"}
+.strap,.nextup{transition:opacity .25s .12s}
+.carded :is(.strap,.nextup,.condition){opacity:0;transition:none}
+body.hc #card>*{background:#000}
+body.hc #card{outline:.13rem solid #fff}
+@media (max-width:760px),(pointer:coarse){#card{bottom:auto;top:calc(max(4vh,16px) + 3em);min-width:0;max-width:calc(100vw - 2*var(--pad))}#card .main b{font-size:2em}#card .facts{padding-left:1.4em;white-space:normal}}
+@media (prefers-reduced-motion:reduce){#card{animation:none;transition:none}}

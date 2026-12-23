@@ -50,7 +50,7 @@ export const lines:Record<string,Line[]>={
   {key:'showNumber',name:tr`Number at the fence`,note:tr`Planted on the right-hand wing of the next fence, with the strides that are left.`},
   {key:'showMap',name:tr`Map in the corner`,note:tr`It turns with the horse and shows the next two fences. In an arena it shows the whole course.`,items:[tr`Off`,tr`Cross-country`,tr`Everywhere`]},
   {key:'showWord',name:tr`Word after a fence`,note:tr`Beside the horse: how the jump was, and why.`},
-  {key:'showHorse',name:tr`State of the horse`,note:tr`Small, beside the horse: balance and strength.`,items:[tr`Off`,tr`Club and Expert`,tr`Always`]},
+  {key:'showHorse',name:tr`State of the horse`,note:tr`Small, beside the horse: balance and strength. It appears when something changes and goes when all is well.`,items:[tr`Off`,tr`Club and Expert`,tr`Always`]},
   {key:'hudSize',name:tr`Size while riding`,note:tr`Scales everything that stands in the picture while you ride.`,range:[.8,1.5,.05],show:percent},
   {key:'text',name:tr`Text size in menus`,note:tr`Scales every page.`,range:[.95,1.35,.05],show:percent},
   {key:'contrast',name:tr`High contrast`,note:tr`Solid plates and white text throughout.`},

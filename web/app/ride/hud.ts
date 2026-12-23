@@ -1,5 +1,5 @@
 import {say,tr} from '../../../content/text'
-import {landOf} from '../../../content/country'
+
 import {Course,label,len,progressAt} from '../../../content/courses'
 import {Pace,challenge,paceSections} from '../../../content/pace'
 import {canFilm} from '../../clip'
@@ -8,6 +8,8 @@ import {rumble} from '../../haptics'
 import {map} from '../../map'
 import {hideMark,mark} from '../../marker'
 import {condition,conditionHtml,placeCondition} from '../../interface/condition'
+import {watch} from '../../interface/ahead'
+import {card,cardHtml,freshCard} from '../../interface/card'
 import {gapLine,hearGap,leader,openGap} from '../../interface/gap'
 import {clearNext,nextHtml,nextup} from '../../interface/nextup'
 import {mapOn,shows} from '../../interface/shown'
@@ -35,8 +37,7 @@ const touch=[['left','◀'],['right','▶'],['down','−'],['up','+'],['collect'
 export function hudView(replay=false){
  const p=entrant(),rec=app.run.rec,end=Math.max(1,rec.ticks)
  const buttons=challenge(app.course)?[...touch.slice(0,4),['long',tr`Lengthen`],...touch.slice(4)]:touch,button=([id,name]:string[])=>`<button data-held="${id}">${(id==='jump'&&app.run.judge?tr`Prepare`:name)}</button>`
- const venue=app.lessonAt>=0?lessonTitle(app.lessonAt):app.course.mode===2&&!landOf(app.course)?tr`Attica`:townOf(app.course)
- const info=`<div class="hud" id="hud">${replay?'':`<div class="corner">${only('pause','pause',tr`Pause`)}</div><div id="card"><b>${venue}</b><span>${titleOf(app.course)}</span></div>`}
+ const info=`<div class="hud" id="hud">${replay?'':`<div class="corner">${only('pause','pause',tr`Pause`)}</div>${cardHtml()}`}
  <div id="note"></div><div id="mark" hidden aria-hidden="true"></div>
  <div id="prompt"><div id="cue"></div><div id="bar" hidden><i></i></div></div>
  ${strapHtml(colours(p.team),p.team,p.name,entryName(app.course,app.horse),!!app.run.judge)}
@@ -52,6 +53,8 @@ export function hudView(replay=false){
  if(replay)replaySize.observe(ui.querySelector('.ride-ui')!)
  canvas.style.cursor='grab'
  updateHud()
+ // Its five seconds begin with the first picture of the ride.
+ freshCard()
 }
 export const camName=()=>app.directed?tr`Director`:cameras[app.cam]
 export function notify(txt:string,seconds=2.2){
@@ -84,6 +87,7 @@ export function updateHud(){
  strap({seconds:courseTime,running:live&&!s[29]&&going,minutes:app.course.mode===2,fault,points:j?0:s[27],score:!!j,
   ...(limit?{left:clip(1-courseTime/limit)}:{}),hurry:!!limit&&limit-courseTime<10,late:late>0,line:above(limit,late)})
  nextup(app.course,next,app.horse,!!app.run.rec.wide,live&&shows('next',app.cfg)&&aids()<2&&app.course.g.length>4&&!s[29])
+ card()
  condition(app.run,live&&shows('horse',app.cfg))
  const call=live&&app.lessonAt>=0?coach(app.lessonAt,app.course,s):''
  const cue:[string,string,boolean?]|undefined=!live?undefined:j?aids()<2?testCue():undefined:marks&&g?rideCue(g):undefined
@@ -138,12 +142,10 @@ function above(limit:number,late:number):Line|undefined{
   return {text:tr`Pace`,value:delta===0?tr`On time`:delta>0?tr`${delta} s behind`:tr`${-delta} s ahead`}
  }
  const first=live?leader():undefined
- if(first)return {text:first.own?tr`Your best round`:tr`To beat: ${first.name}`,value:watch(first.time)}
+ if(first)return {text:first.own?tr`Your best round`:tr`To beat: ${first.name}`,value:watch(first.time,xc)}
  // Nobody to beat: at the start the time allowed is said once.
  if(live&&limit&&s[26]<5)return {text:tr`Time allowed`,value:xc?time(limit).slice(0,-3):tr`${limit} s`}
 }
-// Seconds in a ring, as riders say them.
-const watch=(t:number)=>app.course.mode===2||t>=60?time(t):t.toFixed(2)
 onRide({begin:openGap,event:(e,run,live)=>{if(live)hearGap(e,run)}})
 function testCue():[string,string,boolean?]|undefined{
  const s=app.run.s,j=app.run.judge!
