@@ -116,7 +116,7 @@ export function firstFrame(){
  document.body.classList.add('first');document.body.classList.toggle('waiting',first.waiting)
  const pad=input.device==='pad',touch=input.device==='touch',mark=(key:string,b:number)=>touch?'':pad?button(input.pad,b):`<kbd>${key}</kbd>`
  const one=(act:string,key:string,b:number,text:string)=>btn('first-'+act,mark(key,b)+text,'plain')
- const row=(languages.length>1?one('language','1',4,languages.find(l=>l.code===language)?.name??''):'')+one('text','2',3,[tr`Text normal`,tr`Text large`,tr`Text very large`][size()])+one('help','3',2,tr`Help: ${helps()[help()]}`)+one('skip','Enter',8,tr`Skip`)
+ const row=(languages.length>1?one('language','1',4,languages.find(l=>l.code===language)?.name??''):'')+one('text','2',3,[tr`Text normal`,tr`Text large`,tr`Text very large`][size()])+one('help','3',2,tr`Help: ${helps()[help()]}`)+one('skip','4',8,tr`Skip`)
  let bar=document.getElementById('first')
  if(!bar){
   bar=document.createElement('nav');bar.id='first';bar.setAttribute('aria-label',tr`Before you ride`);hud.append(bar);html=''
@@ -127,8 +127,10 @@ export function firstFrame(){
 // The keys of the row, and any key at all takes up the reins.
 window.addEventListener('keydown',e=>{
  if(!first.on||app.screen!=='riding'&&!(first.barn&&app.screen!=='pause')||e.repeat||e.metaKey||e.ctrlKey)return
- const act=({Digit1:languages.length>1?'language':'',Digit2:'text',Digit3:'help',Enter:'skip'} as Record<string,string>)[e.code]
+ const act=({Digit1:languages.length>1?'language':'',Digit2:'text',Digit3:'help',Digit4:'skip'} as Record<string,string>)[e.code]
  if(act!==undefined){e.preventDefault();e.stopImmediatePropagation();turn[act]?.();return}
+ // Enter is the first thing many press. Once he walks it means nothing yet.
+ if(e.code==='Enter'&&!first.waiting){e.preventDefault();e.stopImmediatePropagation();return}
  if(first.waiting&&!['Escape','Tab','ShiftLeft','ShiftRight','AltLeft'].includes(e.code)){e.preventDefault();e.stopImmediatePropagation();input.use('keys');take()}
 },true)
 // So does a touch or a click on the picture.

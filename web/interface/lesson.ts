@@ -3,10 +3,11 @@
 // goes wrong it says what happened and asks for the fence again. It draws
 // nothing and touches no page, so the tests ride through it as a player does.
 import type {Course,P} from '../../content/courses'
-import {Happens,St,packAssists} from '../../content/ride-events'
+import {Happens,St,packAssists,unpackAssists} from '../../content/ride-events'
 import type {Run} from '../run'
 import type {RideEvent} from '../sim'
 import {approach} from '../stride'
+import {Eye} from '../ride/cue'
 import {placeBefore,rideFrom} from './lesson-again'
 import {afterStop,counted,eased,goals,lent,lines,offMiddle,unbalanced,wrong,type View} from './lesson-words'
 import {judge,liftOf,type Judged,type Why} from './verdict'
@@ -34,6 +35,7 @@ const readable=(text:string)=>.5+.22*text.replace(/\{\w+\}/g,'x').split(/\s+/).l
 export class Lesson{
  rich:boolean
  count=0                    // canter strides since the last landing
+ private eye=new Eye()
  ridden=0                   // and between the last landing and the last take-off
  met=new Set<number>()      // what is done of the goal
  mistakes:{tick:number,why:Reason,said:string}[]=[]
@@ -128,8 +130,10 @@ export class Lesson{
   const why:Reason|undefined=g.k&&along>1.4&&along<7&&across<16&&this.headed(g.d)?'past':other&&other.index!==i&&other.index>0&&other.strides<1.8&&c.g[other.index].k?'order':this.t-this.moved>9?'lost':undefined
   if(!why)return
   this.moved=this.t
-  if(this.number===honest){if(g.k)this.note={text:wrong(undefined,why,name,this.horse),until:this.t+3};return}
-  this.fail(i,name,why,wrong(undefined,why,name,this.horse),s[0],why==='order'?1:40)
+  // On which side the run at the fence begins, seen from the saddle.
+  const way=(g.p[0]-12*g.d[0]-s[1])*Math.cos(s[3])-(g.p[1]-12*g.d[1]-s[2])*Math.sin(s[3])<0?-1:1
+  if(this.number===honest){if(g.k)this.note={text:wrong(undefined,why,name,this.horse,this.rich,way),until:this.t+3};return}
+  this.fail(i,name,why,wrong(undefined,why,name,this.horse,this.rich,way),s[0],why==='order'?1:40)
  }
  private headed=(d:P)=>Math.sin(this.run.s[3])*d[0]+Math.cos(this.run.s[3])*d[1]>.3
  private again(){
@@ -160,7 +164,7 @@ export class Lesson{
   const bend=this.bends.find(b=>b.to>at+2.5),far=bend?bend.at-at:999
   const next=c.g[i]?.k?i:c.g.length-1,fences=c.g.filter(g=>g.k).length
   return {horse:this.horse,look:this.look(),gait:s[5],canter:s[5]>=3,in:this.t-this.from,started:s[25]>=0,next:s[25]<0?1:next,last:fences,
-   strides:mine&&s[25]>=0?mine.strides:Infinity,ready:!!mine?.ready&&mine.last,landed:this.t-this.landing,turn:bend&&far<3.5?bend.way:0,far,miss:this.rich&&mine?s[St.Miss]:0,rich:this.rich,alone:this.gone}
+   strides:mine&&s[25]>=0?mine.strides:Infinity,ready:!!mine?.ready&&mine.last,landed:this.t-this.landing,turn:bend&&far<3.5?bend.way:0,far,fit:this.rich?this.eye.look(s,Math.sign(run.rec.steps.at(-1)?.input[2]??0),unpackAssists(run.rec.help).eye):0,rich:this.rich,alone:this.gone}
  }
  // The line on the screen now.
  say():string{

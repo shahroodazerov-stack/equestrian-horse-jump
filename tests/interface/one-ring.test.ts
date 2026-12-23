@@ -55,9 +55,9 @@ for(const [low,rich] of [[true,false],[false,true]] as const){
 }
 // The ride itself. Same hands, same ride: first after a fresh start, then after
 // all the others and after a ride that went back a few seconds.
-const wasm=()=>new WebAssembly.Module(readFileSync('public/ride22.wasm')),help=packAssists(presets.club)
+const wasm=()=>new WebAssembly.Module(readFileSync('public/ride23.wasm')),help=packAssists(presets.club)
 function ride(core:WebAssembly.Module,n:number,back=false){
- const run=new Run(core,lessons[n],0,help,0,0,undefined,{version:22,mount:{...neutral,...schoolmaster}}),h=createHash('sha1');run.follow=true
+ const run=new Run(core,lessons[n],0,help,0,0,undefined,{version:23,mount:{...neutral,...schoolmaster}}),h=createHash('sha1');run.follow=true
  while(!run.finished&&run.s[0]<3600){
   const m=empty();m[6]=help;if(run.s[0]%600===4)m[5]=1;if(run.s[0]%380===90)m[5]|=8
   m[0]=Math.round(20*Math.sin(run.s[0]/70))/100;run.step(m);h.update(new Uint8Array(run.s.buffer,run.s.byteOffset,512))
