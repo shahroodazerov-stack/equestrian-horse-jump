@@ -1,5 +1,6 @@
 import {stops} from '../content/circuit'
 import {surveyed} from '../content/grounds'
+import evenings from '../content/evenings.json'
 import {clip,V} from './mesh'
 
 export function daylightAxis(site:number,dress=false){
@@ -10,27 +11,12 @@ export function daylightAxis(site:number,dress=false){
   dress?21:[31,39,16,24,11,32,28,0,0,14][site],[-16,12,9,19,-9,-14,19,0,0,14][site])
 }
 
-// The last hour of sun. Late classes run from spring to autumn, so the sun may
-// stand anywhere from south-west to north-west. Take the bearing from which it
-// clears the stands best and leaves long light across the ring.
-export const golden=15
-const tops:Record<string,number>={soers:16,spruce:20,anglesea:23,iron:14.6,gradoni:9,terrace:3,canopy:13,canvas:12,timber:15}
+// The last hour of sun, from the bearing and height at which it still reaches
+// most of the ring past stands, houses and hills. The table is worked out from
+// the surveys by tools/assets/places/evening.ts.
 export function eveningAxis(site:number){
- const stop=stops[site],{lat,bearing}=surveyed(stop.place!),rad=Math.PI/180,e=golden*rad
- let best=[1e9,0]
- for(let az=lat<0?300:240;az!==(lat<0?235:305);az+=lat<0?-5:5){
-  const a=(az-bearing)*rad,x=Math.sin(a),z=-Math.cos(a)
-  const side=(j:number)=>{const s=stop.sides?.[j]??{},top=tops[s.stand??s.roof??'']??(site===0&&j===3?17:s.open?2:8);return top}
-  // Average over places along the ring of how far the shade reaches.
-  let shade=0
-  for(let u=-2;u<=2;u++)for(let v=-2;v<=2;v++){
-   const px=u*18,pz=v*24,tx=x?((x>0?50:-50)-px)/x:1e9,tz=z?((z>0?65:-65)-pz)/z:1e9,far=Math.min(tx,tz)
-   shade+=clip(side(tx<tz?(x>0?3:1):(z>0?2:0))-far*Math.tan(e),0,4)
-  }
-  shade+=.02*Math.abs(az-(lat<0?255:285))
-  if(shade<best[0])best=[shade,a]
- }
- const a=best[1];return V(44*Math.sin(a)*Math.cos(e),44*Math.sin(e),-44*Math.cos(a)*Math.cos(e))
+ const place=stops[site].place!,[az,height]=(evenings as unknown as Record<string,number[]>)[place]??[270,15],a=(az-surveyed(place).bearing)*Math.PI/180,e=height*Math.PI/180
+ return V(44*Math.sin(a)*Math.cos(e),44*Math.sin(e),-44*Math.cos(a)*Math.cos(e))
 }
 
 export const bankPitch=.41,bankHeight=21

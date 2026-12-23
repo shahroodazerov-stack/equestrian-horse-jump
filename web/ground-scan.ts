@@ -153,7 +153,12 @@ export function photographGround(mat:T.MeshStandardMaterial|T.MeshLambertMateria
    // it stays damp, tired and yellow where it drains.
    {float lush=groundNoise(q*.055+2.)*.46+groundNoise(q*.17+8.)*.32+groundNoise(q*.63+5.)*.22,dry_=groundNoise(q*.083+21.)*.6+groundNoise(q*.31+13.)*.4;
     diffuseColor.rgb*=mix(1.,.76+.48*lush,.9);
-    diffuseColor.rgb=mix(diffuseColor.rgb,dot(diffuseColor.rgb,vec3(.3,.6,.1))*vec3(1.36,1.10,.44),.42*smoothstep(.50,.78,dry_)*(1.-bare));}
+    diffuseColor.rgb=mix(diffuseColor.rgb,dot(diffuseColor.rgb,vec3(.3,.6,.1))*vec3(1.25,1.12,.46),.30*smoothstep(.50,.78,dry_)*(1.-bare));
+    // Past the standing blades every pixel still holds a few tufts, some lit
+    // and some in the shade of the next. Keep that grain at any distance.
+    float px=sqrt(length(dFdx(q))*length(dFdy(q))),level=log2(max(px*2.4,.03)),whole=floor(level),part=level-whole;
+    float tuft=mix(groundNoise(q*exp2(-whole)),groundNoise(q*exp2(-whole-1.)),part)*.62+mix(groundNoise(q*exp2(-whole-2.)+9.),groundNoise(q*exp2(-whole-3.)+9.),part)*.38;
+    diffuseColor.rgb*=1.+(tuft-.5)*.62*smoothstep(4.,13.,reach)*(1.-.5*bare);}
    // The roller lays alternate strips over in opposite directions.
    // Leaves bent away from the lens show their pale, glossy backs.
    vec2 run=mower.xy;
