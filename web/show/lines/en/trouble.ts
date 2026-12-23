@@ -277,7 +277,7 @@ export const trouble=[
  ...caller('stop',{
   a1:['No. {He} has stopped.'],a2:['A stop at {nat}.'],a3:['{Horse} says no.'],a4:['{He} will not have it.'],a5:['A refusal. Four faults.'],a6:['Stopped at {nat}. The clock is still running.'],
   a7:['{Last} was going, and {horse} was not.'],a8:['Down to nothing in front of {nat}.'],a9:['A refusal at the oxer.',{nshape:'oxer'}],a10:['No to the double.',{nshape:'double'}],a11:['Refused, at the vertical.',{nshape:'vertical'}],a12:['Stopped at the water. You see that more than you would think.',{nshape:'water'}],
-  a13:['{Horse} has put the brakes on.'],a14:['No jump there. {Faults} faults.']
+  a13:['{Horse} has put the brakes on.'],a14:['No jump there. {Faults} faults.'],a15:['Stopped.'],a16:['Oh, {he} has stopped.']
  }),
  ...caller('back',{
   a1:['{Last} brings {horse} round again.',{stops:1}],a2:['The time runs on while they turn.',{stops:1}],a3:['Back to {nat}, and {faults} faults already.',{stops:1}],a4:['They have to go back to the first part of the combination.',{stops:1,nelem:1,nshape:['double','treble']}],a5:['One more stop and it is over.',{stops:1}],a6:['A second try at {nat}.',{stops:1}],a7:['So, a circle, and once more.',{stops:1}],a8:['Four for the stop, and the seconds are extra.',{stops:1,faults:4}]

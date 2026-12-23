@@ -157,6 +157,9 @@ export class Commentary{
  }
  // After the finish, until the next pair is called.
  after(length:number){
+  // The word about the result comes a moment after the finish. A game that
+  // stops its clock there still gets it.
+  if(this.think<Infinity)this.hear([],this.think)
   const from=Math.max(this.now,this.busy)+30
   this.plan('after',length-(from-this.now)/rate,step=>step===0?{sum:7}:step===1?{board:5,sum:3}:this.base.closer?{board:5}:{board:4,place:1.5},from)
   this.memory.clock+=(Math.max(this.now,this.busy)-this.zero)/rate+4
@@ -191,12 +194,15 @@ export class Commentary{
   switch(m.kind){
    case 'start':this.began=t;this.lift=t+this.ahead(-1,6.8)*rate;this.drop(t);if(this.busy>this.lift-.55*rate)this.hush(t);this.on='start';this.gate=0;this.cue='start';this.think=t+20;break
    case 'approach':{
+    // He has just refused and still stands in front of it. First he has to turn
+    // away and come again, and that is the time to talk.
+    if(this.halted&&t-this.halted<rate*.5){this.lift=t+6*rate;break}
     // Four strides out. Whoever would still be talking at the fence stops.
     const near=t+Math.round((m.room??15.5)/Math.max(3,m.speed??this.jump?.speed??6)*rate);this.lift=this.halted?near:Math.min(this.lift,near);this.halted=0;this.gate=m.gate
     if(this.busy>this.lift-.55*rate)this.hush(t)
     break
    }
-   case 'takeoff':this.quiet=true;this.think=Infinity;this.cue=undefined;this.gate=m.gate;if(m.jump)this.jump=m.jump;break
+   case 'takeoff':this.hush(t);this.halted=0;this.quiet=true;this.think=Infinity;this.cue=undefined;this.gate=m.gate;if(m.jump)this.jump=m.jump;break
    case 'knock':this.owe=m.jump?.down?4:0;break
    case 'rub':break
    case 'rail':this.owe=0;break

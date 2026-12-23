@@ -304,5 +304,5 @@ export const rules=[
  rule('a second one',said(/^A second one/,'why'),c=>c.down.length===2),
  rule('got round',at(/brought \w+ home|expect four less|from a round like that|kept jumping|got round\.|through the flags|is round, with|got to the end of it/i,'end','sum'),c=>c.end?.kind==='finish'),
  rule('the clock too early',c=>c.s.group==='time',c=>c.jumps.length>1),
- rule('the slot is filled',()=>true,c=>!/[{}|+]|undefined|NaN|Infinity|  /.test(c.t)&&!/\ba (?=[aeio]|8|11\b|18\b)(?!one\b)/i.test(c.t.replace(/\bA (?=and|element)/g,''))&&!/\ban (?![aeiouh8]|11|18|x)/i.test(c.t)&&!/\b(they|we|you) (is|was|has)\b/i.test(c.t.replace(/of them/g,'')))
+ rule('the slot is filled',()=>true,c=>!/[{}|+]|undefined|NaN|Infinity|  /.test(c.t)&&!/(?<!\p{L})a (?=[aeio]|8|11\b|18\b)(?!one\b)/iu.test(c.t.replace(/\bA (?=and|element)/g,''))&&!/(?<!\p{L})an (?![aeiouh8]|11|18|x)/iu.test(c.t)&&!/\b(they|we|you) (is|was|has)\b/i.test(c.t.replace(/of them/g,'')))
 ]
