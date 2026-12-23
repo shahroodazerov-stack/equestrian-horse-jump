@@ -191,7 +191,7 @@ export function maneStrands(parent:T.Object3D,horse:T.SkinnedMesh,style:ManeStyl
    for(let j=1;j<=n;j++){
     k=3*(row+j);const f=j/n,back_=k-3
     // Close to the skin the air is slow.
-    const open=(.25+.75*Math.min(1,f*1.5))*(kind===1?.55:1),dx=ax*open-v[k],dy=ay*open-v[k+1],dz=az*open-v[k+2],D=blown*drag*free*heavy*Math.sqrt(dx*dx+dy*dy+dz*dz)
+    const open=(.25+.75*Math.min(1,f*1.5))*(kind===1?.55:1),dx=ax*open-v[k],dy=ay*open-v[k+1],dz=az*open-v[k+2],D=blown*drag*free*heavy*heavy*Math.sqrt(dx*dx+dy*dy+dz*dz)
     const K=(stiff[0]+(stiff[1]-stiff[0])*Math.sqrt(f))*firm*(kind===2?2.2:1)*heavy
     const X=p[k],Y=p[k+1],Z=p[k+2],ox=(aim[k]-was[k])*rate,oy=(aim[k+1]-was[k+1])*rate,oz=(aim[k+2]-was[k+2])*rate
     // What is lost to friction is lost against the neck, which moves itself.
