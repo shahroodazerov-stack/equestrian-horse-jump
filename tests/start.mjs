@@ -25,9 +25,23 @@ try{
  // Through the menu as a player goes.
  for(const a of ['ride','start'])await p.locator(`[data-act="${a}"]`).first().evaluate(e=>e.click())
  await p.waitForSelector('#hud',{state:'attached'});said('Round begins')
- await p.keyboard.press('KeyW')
- await p.waitForFunction(()=>Number(document.querySelector('#hud')?.dataset.pace)>2);said('Horse in canter')
+ // Without a graphics card a frame can take seconds. The game then holds the
+ // ride and says so, and the player goes on.
+ let held=0
+ for(const start=Date.now();;){
+  const at=await p.evaluate(()=>({pace:Number(document.querySelector('#hud')?.dataset.pace||0),go:!!document.querySelector('[data-act=continue]'),busy:!!document.querySelector('#preparing')}))
+  if(at.pace>2)break
+  if(Date.now()-start>240000)throw Error('The horse does not move')
+  if(at.go){held++;await p.locator('[data-act=continue]').first().evaluate(e=>e.click())}
+  else if(!at.busy)await p.keyboard.press('KeyW')
+  await p.waitForTimeout(400)
+ }
+ if(held)said('The ride was held '+held+' times for a slow picture')
+ said('Horse in canter')
  await picture('round')
  assert.deepEqual([...new Set(errors)],[]);said('No errors in the console')
-}catch(e){console.error(e.message);console.error([...new Set(errors)].slice(0,8).join('\n'));process.exitCode=1}
+}catch(e){
+ const last=b?.contexts()[0]?.pages()[0]
+ if(last){console.error((await last.locator('#ui').innerText().catch(()=>'')).slice(0,600));if(shots)await last.screenshot({path:shots+'/failed.png',timeout:60000}).catch(()=>{})}
+ console.error(e.message);console.error([...new Set(errors)].slice(0,8).join('\n'));process.exitCode=1}
 finally{await b?.close();server.kill()}

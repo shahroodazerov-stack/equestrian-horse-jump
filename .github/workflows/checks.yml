@@ -49,6 +49,6 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm run build
       - run: mkdir -p /tmp/pictures && node tests/start.mjs /tmp/pictures
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v6
         if: always()
         with: {name: pictures, path: /tmp/pictures, retention-days: 7}
