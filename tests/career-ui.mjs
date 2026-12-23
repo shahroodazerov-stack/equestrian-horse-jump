@@ -46,7 +46,14 @@ try{
  await act('c-travel');await act('c-enter')
  assert.match(await p.locator('.order .me').innerText(),/Test bRider\/b\s+Bright Harbour/)
  assert.ok((await p.locator('.order').innerText()).includes(best.trim())||await p.locator('.order tbody tr').count()<40,'The best rider entered is on the list')
- await sound('Start list');await p.screenshot({path:out+'/start.jpg',quality:88})
+ await sound('Start list')
+ // The longest names of the world list still leave room for the places.
+ await p.locator('.order tbody tr').evaluateAll(rows=>rows.forEach(r=>{r.children[1].lastChild.textContent='Charlotte Vandermeulen';r.children[2].textContent='Northern Rambler'}))
+ for(const [w,h] of [[1920,1080],[1366,768],[1280,720],[1024,768],[390,844]]){
+  await p.setViewportSize({width:w,height:h})
+  assert.ok(await p.locator('.order').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'Start list at '+w)
+ }
+ await p.setViewportSize({width:1280,height:720});await p.screenshot({path:out+'/start.jpg',quality:88})
  await act('c-ride')
  await p.waitForSelector('#hud');await p.waitForFunction(()=>!document.getElementById('preparing'))
  await p.keyboard.press('Escape')

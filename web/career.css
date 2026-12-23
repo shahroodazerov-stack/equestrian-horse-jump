@@ -127,13 +127,14 @@ tr.me .move{color:inherit}
 .ev em{font-style:normal;margin-left:auto;font-weight:620}
 .ev.shut:not(.been){opacity:.46}
 /* Before the round */
-.ring{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr) minmax(0,.8fr);gap:clamp(1.2rem,2.6vw,3.4rem);height:100%;min-height:0}
+.ring{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) minmax(0,.75fr);gap:clamp(1.2rem,2.4vw,3.4rem);height:100%;min-height:0}
 .ring>section{min-height:0;min-width:0}
 .ring>section p{margin-bottom:.7em}
 .ring .stall{margin:.7rem 0 .2rem}
 .ring .order{height:100%;overflow:auto}
-.order :is(td,th){padding:.36em .5em}
-.order td:nth-child(3){overflow:hidden;text-overflow:ellipsis;max-width:8.5em}
+.order :is(td,th){padding:.36em .4em}
+.order td:is(:nth-child(2),:nth-child(3)){overflow:hidden;text-overflow:ellipsis;max-width:8.5em}
+.order td:nth-child(2){max-width:13.5em}
 .order .wait td{color:var(--dim)}
 .order .wait .fl{opacity:.6}
 .plan{display:flex;align-items:flex-start;justify-content:center}
