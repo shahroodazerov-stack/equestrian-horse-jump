@@ -121,7 +121,7 @@ export function shells(root:T.Object3D,night:boolean,low:boolean){
   close(c)
  }
  // The great window between the shells looks into the indoor arena.
- const w=group(g),glass=new T.MeshStandardMaterial({color:night?0xffd79a:0x5f7c86,roughness:.12,metalness:.1,emissive:0xffc071,emissiveIntensity:night?.55:0}),z=-93,W=inner(z)-1,P:number[][]=[[-W,crestY,z],[W,crestY,z]],F:number[][]=[],K=28
+ const w=group(g),glass=hallGlass(night),z=-93,W=inner(z)-1,P:number[][]=[[-W,crestY,z],[W,crestY,z]],F:number[][]=[],K=28
  for(let i=0;i<=K;i++){const x=W-2*W*i/K,t=1-Math.abs(x)/W;P.push([x,crestY+(high(z)-crestY)*(.80+.20*Math.sqrt(max(0,t))),z]);if(i)F.push([0,2+i-1,2+i])}
  F.push([0,1,2]);w.add(shape(P,F,glass))
  for(let i=0;i<=16;i++){const x=-W+2*W*i/16,t=1-Math.abs(x)/W;rod(w,0x8d7750,V(x,crestY,z+.3),V(x,crestY+(high(z)-crestY)*(.80+.20*Math.sqrt(max(0,t))),z+.3),.16,.16,6)}
@@ -129,3 +129,30 @@ export function shells(root:T.Object3D,night:boolean,low:boolean){
  const keep=w.children[0];w.remove(keep);close(w);w.add(keep);void floor;void rand
 }
 const crestY=8
+// Behind the glass lies the indoor arena, eighty metres deep: ribs with rows
+// of lamps, stands with their crowd on either side and a sand floor. Each ray
+// of sight is followed to the surface it meets.
+function hallGlass(night:boolean){
+ const m=new T.MeshStandardMaterial({color:0x10171a,roughness:.09,metalness:0,emissive:0xffffff})
+ m.onBeforeCompile=s=>{
+  s.vertexShader='varying vec3 pane_;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\npane_=(modelMatrix*vec4(transformed,1.)).xyz;')
+  s.fragmentShader=`varying vec3 pane_;
+   float g2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+   vec3 hall(vec3 o,vec3 d){
+    d+=vec3(1e-5);vec3 lo=vec3(-49.,1.,-178.),hi=vec3(49.,39.,-93.),t3=(mix(lo,hi,step(vec3(0.),d))-o)/d;if(d.z<0.)t3.z=(lo.z-o.z)/d.z;else t3.z=1e5;
+    float t=min(t3.x,min(t3.y,t3.z));vec3 p=o+d*t;float deep=clamp((-93.-p.z)/85.,0.,1.);vec3 c;
+    if(t==t3.y&&d.y>0.){float rib=abs(fract(p.z/8.5)-.5)*2.,beam=smoothstep(.80,.9,rib),tie=smoothstep(.90,.96,abs(fract(p.x/9.8)-.5)*2.),lamp=smoothstep(.30,.18,length(vec2(fract(p.x/9.8+.5)-.5,(fract(p.z/8.5)-.5)*.87)));
+     c=mix(vec3(.62,.40,.20),vec3(.98,.74,.44),max(beam,tie*.7))*.62+vec3(5.5,4.4,2.9)*lamp;
+    }else if(t==t3.y){float lane=smoothstep(.2,.8,fract(p.x/5.));c=vec3(.74,.55,.34)*(.92+.1*lane)*(1.-.45*smoothstep(26.,36.,abs(p.x)));}
+    else{float side=t==t3.x?p.z:p.x,row=floor((p.y-3.)/.86),seat=floor(side/.62+.5*mod(row,2.));float inside_=step(3.,p.y)*step(p.y,19.);
+     float px=t*.0016,fine=smoothstep(.9,.25,px);vec3 crowd=mix(vec3(.33,.13,.13),.25+.75*vec3(g2(vec2(seat,row)),g2(vec2(row,seat+3.)),g2(vec2(seat+7.,row))),step(.34,g2(vec2(seat+1.,row+5.)))*.62*fine+.2);
+     c=mix(vec3(.80,.55,.30)*(.72+.28*smoothstep(38.,20.,p.y)),crowd*.55,inside_);
+     float box_=step(19.6,p.y)*step(p.y,22.4);c=mix(c,vec3(1.5,1.08,.62)*(.55+.45*step(.16,abs(fract(side/4.2)-.5)*2.)),box_);
+     if(t==t3.z){float board=step(abs(p.x),11.)*step(23.5,p.y)*step(p.y,31.);c=mix(c,vec3(.10,.16,.30)+.9*vec3(.55,.75,1.)*step(.62,g2(floor(p.xy*vec2(.5,.9))))*step(abs(p.y-27.2),2.4)*step(abs(p.x),9.2),board);}
+    }
+    return c*mix(1.,.62,deep)*exp(-t*.0012);
+   }\n`+s.fragmentShader.replace('#include <emissivemap_fragment>',`{vec3 d=normalize(pane_-cameraPosition);totalEmissiveRadiance=hall(pane_,d)*${night?'.92':'.13'};}`)
+ }
+ m.customProgramCacheKey=()=>'hall-glass'+night
+ return m
+}

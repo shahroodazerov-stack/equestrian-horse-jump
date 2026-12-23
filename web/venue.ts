@@ -159,7 +159,7 @@ function soil(sand:boolean,xc:boolean){
 export function illumination(c:Course){
  if(c.land)return {sun:landSun(c.land),late:false,soft:false,sky:0xfff4d9,mid:0x88bfe9,zenith:0x245a9a,key:0xffefd6,fill:0xe0eeff,fog:0xdde4e5}
  const site=c.circuit?.site??0,scene=stops[site].scene,evening=c.circuit?.hour==='evening'
- const late=evening||['alpine','villa','royal'].includes(scene),soft=!evening&&(scene==='iron'||scene==='glass')
+ const late=evening||['alpine','villa','royal'].includes(scene),soft=!evening&&scene==='glass'
  const sun=scene==='hall'?bridgeKey():c.night?bankAxis(1,-1):evening?eveningAxis(site):daylightAxis(site,c.mode===1)
  return {sun,late,soft,
   sky:c.night?scene==='crescent'?0x795576:0x303960:late?0xffc286:soft?0xe2e8ee:0xfff4d9,
