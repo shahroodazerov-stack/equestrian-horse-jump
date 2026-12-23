@@ -56,17 +56,24 @@ export function openness(sc:T.Object3D,people:Guest[]){
 }
 // What each fragment of a card receives. `at` is the height on the body, from
 // the tread to the crown, `room` how much sky is left and `crush` how many
-// people stand around. The colour of the seats comes back from below.
+// people stand around. The colour of the seats comes back from below. All of
+// them face the ring: its lit sand or grass is the lamp under every hat, and
+// the only one there is on the top rows under a roof.
 export const crowdLight=`
- uniform vec3 seatGlow;uniform float beamed;
+ uniform vec3 seatGlow,ringGlow;uniform float beamed;
  varying vec4 around; // sky above, neighbours, height on the body, distance
- void crowdShade(inout vec3 direct,inout vec3 ambient,inout vec3 shine){
-  float low_=1.-smoothstep(.16,1.02,around.z),deep=around.y*low_;
+ void crowdShade(inout vec3 direct,inout vec3 ambient,inout vec3 shine,vec3 slope){
+  float low_=1.-smoothstep(.16,1.02,around.z),deep=around.y*low_,up_=dot(slope,viewMatrix[1].xyz),roofed=1.-smoothstep(.08,.80,around.x);
   float open_=mix(1.12,1.,around.x)*(1.-.68*deep)*(1.-.16*around.y*smoothstep(1.16,.92,around.z)*smoothstep(.6,.92,around.z));
-  ambient*=open_*1.24;ambient+=ambient*seatGlow*deep*.55;
+  ambient*=open_*1.24*(vec3(1.)+ringGlow*(.55-.45*up_+.85*roofed));ambient+=ambient*seatGlow*deep*.55;
   // Lamps and a sun without a shadow map still stand above the heads.
   direct*=mix(1.,1.-.72*deep,beamed);shine*=open_*.7;
  }`
+// How strongly the ring lights the people around it, as a share of the sky.
+export function ringLight(sand:boolean,sunny:boolean,night:boolean){
+ const k=sunny?1:night?.55:.4
+ return sand?new T.Vector3(.98*k,.74*k,.44*k):new T.Vector3(.66*k,.60*k,.30*k)
+}
 // The sun sees the same pictures, so everybody throws a shadow on whoever sits
 // behind. The picture stands a little further from the sun than its owner.
 export function shadowOf(vertex:string,colour:T.Texture,key:string){
