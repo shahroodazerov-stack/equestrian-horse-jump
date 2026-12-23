@@ -2,7 +2,7 @@ import {readFileSync} from 'node:fs'
 import {Run} from '../web/run'
 import assert from 'node:assert/strict'
 import {empty,Sim} from '../web/sim'
-import {visit,coursesAt} from '../content/circuit'
+import {challengeBefore} from './fixtures/earlier/challenge'
 import {paceSections,Pace} from '../content/pace'
 import {schooling} from '../content/courses'
 const wasm=new WebAssembly.Module(readFileSync('public/ride.wasm'))
@@ -11,7 +11,7 @@ const reach=[0,0],lift=[0,0]
 const contacts:number[][]=[],prior:number[][]=[]
 let total=0,diff=0,missed=0,hit=0,newHit=0,bad=0,largest=0,far=0,changed=0,ticks=0,taps=0,priorTaps=0
 for(let i=0;i<10;i++)for(let m=0;m<3;m++){
- const c=visit(coursesAt(i)[3],i,m,false)
+ const c=challengeBefore(i,m,false)
  const zones=paceSections(c)
  const run=new Run(wasm,c,m,0)
  const reference=before===20?null:new Sim(wasm,c,m,0,0,before>=17?before+1:17)

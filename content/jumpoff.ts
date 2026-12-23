@@ -77,11 +77,14 @@ export function build(c:Course,keep:readonly number[],all=groups(c)):Course|unde
 }
 const made=new Map<string,Course>()
 export const shortened=(c:Course)=>c.id in plans
+const lay=(c:Course,keep:readonly number[]|undefined)=>{const out=keep&&build(c,keep);if(!out)throw Error('No jump-off for '+c.id);return out}
 export function cut(c:Course):Course{
  const had=made.get(c.id);if(had)return had
- const keep=(plans as Record<string,number[]>)[c.id],out=keep&&build(c,keep);if(!out)throw Error('No jump-off for '+c.id)
- made.set(c.id,out);return out
+ const out=lay(c,(plans as Record<string,number[]>)[c.id]);made.set(c.id,out);return out
 }
+// With the fences as they were drawn some jump-offs kept others of them.
+const drawn:Record<string,number[]>={masters0:[0,1,5,8,12,15],gp17m:[0,1,4,6,8],masters21:[0,2,6,10,12],gp23m:[0,1,4,8,11,12],masters27:[0,1,4,6,7,9],gp28m:[0,1,3,5,7]}
+export const cutBefore=(c:Course)=>lay(c,drawn[c.id]??(plans as Record<string,number[]>)[c.id])
 // The turn that saves the most ground against the round before.
 export function shortcut(c:Course,j:Pick<Course,'g'|'route'>):{from:number,to:number,metres:number}|undefined{
  const near=(r:readonly P[],q:Gate)=>r.reduce((b,p,i)=>len(p,q.p)<len(r[b],q.p)?i:b,0),way=(r:readonly P[],a:Gate,b:Gate)=>length(r.slice(near(r,a),near(r,b)+1)),g=j.g.filter(q=>q.k)
