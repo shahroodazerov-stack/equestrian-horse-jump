@@ -1,7 +1,9 @@
-// Minute one. On the very first start there is no menu: the horse stands
-// there, and one line says to take up the reins. The next press is already
-// riding. It is the first lesson from its first second, so nothing loads again
-// and nothing cuts. What matters most can be set with one press on the way.
+// Minute one. On the very first start there is no menu: a horse looks over the
+// door of his box, and one line says to take up the reins. With that press it
+// is dark for a moment, and one sits on him on the grass. The next press is
+// already riding. The arena is built behind the barn while the player looks.
+// Without the barn he stands in the arena from the start.
+// What matters most can be set with one press on the way.
 import {tr} from '../../content/text'
 import {choose,language,languages} from '../../content/text'
 import {on} from '../app/actions'
@@ -10,11 +12,17 @@ import {input} from '../app/input'
 import {goHome,startLesson} from '../app/pages/home'
 import {app} from '../app/state'
 import {button} from '../glyph'
-import {btn} from '../ui'
-import {aidsOf,presetAids,presetNames,presetOf,setAids} from './aids'
+import {btn,ui} from '../ui'
+import {saddle} from '../coach'
+import {entryName,spoken} from '../app/format'
+import {updateHud} from '../app/ride/hud'
+import {aidsOf,easeOf,presetAids,presetNames,presetOf,setAids} from './aids'
+import {barnFront} from './barn-front'
+import {eased} from './lesson-words'
 import './first.css'
 const place='last-stride-first'
-export const first={on:false,waiting:false}
+export const first={on:false,waiting:false,barn:false}
+const barn=barnFront()
 // '0' is a first minute that began and was not ridden yet, '1' one that is
 // behind. Somebody whose settings lie here has been here before there was one.
 // Read at once: the start of the game writes the settings.
@@ -24,19 +32,63 @@ const note=(mark:string)=>{seen=mark==='1';try{localStorage.setItem(place,mark)}
 // Nothing ridden, nothing begun, and never been here.
 export const firstTime=()=>!seen&&!app.disk.rides.length&&!app.disk.career&&!app.disk.session&&!Object.keys(app.disk.best).length
 export function startFirst(){
- first.on=first.waiting=was=true;app.horse=0;if(!seen)note('0')
+ first.on=first.waiting=was=true;ask='';app.horse=0;if(!seen)note('0')
+ barn.open();first.barn=barn.on
+ if(first.barn){
+  document.body.classList.add('barn');document.getElementById('load')?.remove()
+  // Something to read before the ride is there. begin() puts its own in this place.
+  ui.innerHTML='<div class="hud" id="hud"><div id="note" class="call"></div></div>'
+  last=performance.now();requestAnimationFrame(indoors)
+ }
  startLesson(0)
 }
+// The arena is there, and its first picture is drawn.
+const ready=()=>app.screen==='riding'&&!app.startWait&&!app.presentation
+let last=0,ask:''|'take'|'skip'='',dusk=false
+// While the barn is in front it has the screen for itself. The arena behind it
+// draws its first picture and then waits.
+function indoors(now:number){
+ if(!first.on||!first.barn)return
+ const dt=Math.min(.1,(now-last)/1000);last=now
+ if(ready()){
+  app.lastView=Infinity;app.lastDisplay=performance.now()
+  updateHud();firstFrame()
+  if(ask==='skip'){ask='';turn.skip();return}
+  if(ask==='take'){ask='';take()}
+ }else if(app.screen!=='pause'){
+  const n=document.getElementById('note'),line=spoken(beckon());if(n&&n.innerHTML!==line){n.innerHTML=line;n.classList.add('call')}
+  firstFrame()
+ }
+ // The living one would take the graphics card from the arena that is being built.
+ if(ready()||app.screen==='pause')barn.frame(now,dt)
+ requestAnimationFrame(indoors)
+}
 export function take(){
- if(!first.waiting)return
+ if(!first.waiting||dusk)return
+ if(!first.barn){seat();return}
+ if(!ready()){ask='take';return}
+ // Dark, and light again on the grass. Three tenths of a second in all.
+ const shade=document.createElement('div');shade.id='dusk';document.body.append(shade);dusk=true
+ setTimeout(()=>{
+  dusk=false;outside();if(first.waiting)seat()
+  const lit=()=>{if(!app.lastView&&app.screen==='riding'){requestAnimationFrame(lit);return}shade.classList.add('gone');setTimeout(()=>shade.remove(),200)}
+  requestAnimationFrame(lit)
+ },app.cfg.reduced?40:130)
+}
+function outside(){
+ if(!first.barn)return
+ first.barn=false;barn.close();document.body.classList.remove('barn');app.view.reset();app.lastView=0
+}
+function seat(){
  first.waiting=false;shown();app.cam=0;app.view.reset();app.lastView=0;html=''
 }
 export function leaveFirst(){
- first.on=first.waiting=false;html=''
+ outside();first.on=first.waiting=false;html=''
  document.body.classList.remove('first','waiting')
 }
 // Her line while nobody has the reins yet.
-export const beckon=()=>first.waiting?tr`{up} Take up the reins.`:''
+let told={text:'',until:0}
+export const beckon=()=>!first.waiting?'':ask==='take'?tr`Tomek leads him out.`:performance.now()<told.until?told.text:tr`{up} Take up the reins.`
 const sizes=[1,1.15,1.35]
 const size=()=>sizes.reduce((a,b,i)=>Math.abs(b-app.cfg.text)<Math.abs(sizes[a]-app.cfg.text)?i:a,0)
 const helps=()=>[tr`Guided`,tr`Club`,tr`Expert`]
@@ -44,8 +96,9 @@ const help=()=>{const p=presetOf(aidsOf(app.cfg));return p?presetNames.indexOf(p
 const turn:Record<string,()=>void>={
  language(){const i=languages.findIndex(l=>l.code===language);choose(languages[(i+1)%languages.length].code);location.reload()},
  text(){app.cfg.text=sizes[(size()+1)%sizes.length];settings()},
- help(){setAids(app.cfg,presetAids[presetNames[(help()+1)%3]]);settings()},
- skip(){shown();leaveFirst();goHome()}
+ // It counts from this stride on, and she says what is different.
+ help(){setAids(app.cfg,presetAids[presetNames[(help()+1)%3]]);settings();const l=saddle.lesson,ease=easeOf(app.cfg);told={text:l?l.help(ease):eased[ease](entryName(app.course,app.horse)),until:performance.now()+3200}},
+ skip(){if(first.barn&&!ready()&&app.screen!=='pause'){ask='skip';return}shown();leaveFirst();goHome()}
 }
 let html='',was=true
 // Any button of a controller, once it was let go. View and Y carry the row.
@@ -55,8 +108,8 @@ const held=()=>[...navigator.getGamepads?.()??[]].some(g=>g?.buttons.some((b,i)=
 export function firstFrame(){
  if(!first.on)return
  document.getElementById('load')?.remove()
- const s=app.run.s,hud=document.getElementById('hud');if(!hud)return
- if(s[5]>=3||s[29]){leaveFirst();document.getElementById('first')?.remove();document.getElementById('masthead')?.remove();return}
+ const s=app.run?.s,hud=document.getElementById('hud');if(!hud)return
+ if(!first.waiting&&(s[5]>=3||s[29])){leaveFirst();document.getElementById('first')?.remove();document.getElementById('masthead')?.remove();return}
  const down=held();if(first.waiting&&down&&!was)take()
  was=down
  document.body.classList.add('first');document.body.classList.toggle('waiting',first.waiting)
@@ -72,13 +125,13 @@ export function firstFrame(){
 }
 // The keys of the row, and any key at all takes up the reins.
 window.addEventListener('keydown',e=>{
- if(!first.on||app.screen!=='riding'||e.repeat||e.metaKey||e.ctrlKey)return
+ if(!first.on||app.screen!=='riding'&&!(first.barn&&app.screen!=='pause')||e.repeat||e.metaKey||e.ctrlKey)return
  const act=({Digit1:languages.length>1?'language':'',Digit2:'text',Digit3:'help',Enter:'skip'} as Record<string,string>)[e.code]
  if(act!==undefined){e.preventDefault();e.stopImmediatePropagation();turn[act]?.();return}
  if(first.waiting&&!['Escape','Tab','ShiftLeft','ShiftRight','AltLeft'].includes(e.code)){e.preventDefault();e.stopImmediatePropagation();input.use('keys');take()}
 },true)
 // So does a touch or a click on the picture.
-window.addEventListener('pointerdown',e=>{if(first.waiting&&app.screen==='riding'&&!(e.target as Element).closest?.('button'))take()})
+window.addEventListener('pointerdown',e=>{if(first.waiting&&(app.screen==='riding'||first.barn&&app.screen!=='pause')&&!(e.target as Element).closest?.('button'))take()})
 // On a controller Y, X and View carry them, which mean nothing before the canter.
 export function firstPad(act:string){
  if(!first.on||input.device!=='pad')return false

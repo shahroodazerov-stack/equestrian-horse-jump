@@ -224,6 +224,8 @@ try{
   const size=()=>p.evaluate(()=>getComputedStyle(document.documentElement).fontSize),small=await size()
   await p.keyboard.press('2');await p.waitForTimeout(80);assert.notEqual(await size(),small,'The text does not grow');assert.match(await note(),/Take up the reins/)
   await p.keyboard.press('2');await p.keyboard.press('2');await sound(p,'First minute')
+  // Help is about the lesson that is being ridden: she says what is different.
+  await p.keyboard.press('3');await told('only what you ask','Help changes nothing');await p.keyboard.press('3');await told('jumps alone','Help changes nothing');await p.keyboard.press('3');await told('Take up the reins','The line comes back')
   await p.keyboard.press('KeyW');await told('Walk on','The first press takes the reins')
   await p.keyboard.press('KeyW');await told('look around','The next one is already riding')
   assert.ok(await p.locator('#first').isVisible());assert.ok(await p.locator('#goal').isVisible())

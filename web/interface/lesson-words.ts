@@ -124,4 +124,10 @@ export const lent={
  ask:(horse:string)=>tr`${horse} jumps without you this time. Feel when.`,
  all:(horse:string)=>tr`Hands still. ${horse} does this one alone. Feel it.`
 }
+// What is different when the rider changes how much the horse does.
+export const eased={
+ all:(horse:string)=>tr`${horse} keeps the line and jumps alone. You set the pace.`,
+ some:(horse:string)=>tr`You ride. ${horse} helps after the second mistake.`,
+ none:(horse:string)=>tr`You ride. ${horse} does only what you ask.`
+}
 export const afterStop=()=>tr`Hold {down} to step back, then canter at it again.`
