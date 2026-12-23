@@ -14,12 +14,12 @@ import {schooling as source,dressage,xc,terrain,type Course} from '../../content
 import {trails} from '../../content/country'
 import {neutral} from '../../content/horse'
 import {traitsOf} from '../../content/horses'
-import {packAssists} from '../../content/ride-events'
+import {packAssists,St,stateSize} from '../../content/ride-events'
 import {Rider,skills} from '../riding/players'
 import {cropper,regionOf} from './crop'
 
 type Eye={v:number[],world?:boolean,gate?:boolean,title?:boolean}
-export type Ask={weather?:number[],rider?:string[],site:number,tick:number,cam:number,night:boolean,evening:boolean,mount:number,eye?:Eye,near?:number[],ring?:number,title?:boolean,at?:number[],home?:number[],herd?:number[],flock?:number[],done?:number,crop?:string|number[]}
+export type Ask={weather?:number[],feel?:number[],rider?:string[],site:number,tick:number,cam:number,night:boolean,evening:boolean,mount:number,eye?:Eye,near?:number[],ring?:number,title?:boolean,at?:number[],home?:number[],herd?:number[],flock?:number[],done?:number,crop?:string|number[]}
 export type Way={frames:number,pace:number,low:boolean,rich:boolean,draft?:boolean,fresh?:boolean,look?:number[],yard?:unknown,crop?:string|number[],times?:number}
 
 // Later versions of the game keep one simulation for each age of a ride.
@@ -140,7 +140,24 @@ export async function open(canvas:HTMLCanvasElement){
    s[1]=g.p[0]-u*at_[1];s[2]=g.p[1]-v*at_[1];s[3]=Math.atan2(u,v);s[33]=run.course.mode===2?terrain(s[1],s[2]):0
   }
   // Pretend that the round ended clear this many seconds ago.
-  const over=(v:Float32Array)=>{if(done===undefined)return v;v=v.slice();v[24]=run.course.g.length-1;v[19]=-1;v.fill(0,64,64+run.course.g.length);return v};s=over(s)
+  // Something happens to horse and rider that this ride does not know: number of the event in
+  // content/ride-events.ts, strength, side, and how many seconds ago. After a fall the lens
+  // is counted from where the horse was then.
+  let from:Float32Array|undefined
+  const feel=(v:Float32Array)=>{
+   if(!ask.feel)return v
+   const [type,value,side,ago]=ask.feel,w=new Float32Array(stateSize);w.set(v)
+   if(!from){const now=v[0];run.seek(now-Math.round(ago*120));from=run.s.slice();run.seek(now)}
+   const t=(w[0]-from[0])/120,events=[{type,value,side,limb:1,tick:from[0],approach:[from[1],from[2],from[3],from[4],from[33],from[7],from[8]]}]
+   w[St.Tank]=w[St.Seat]=1;w[St.LookAt]=-1
+   if(t>=0){
+    if(type===29){w[St.Seat]=1-value/1.7*Math.exp(-.52*t);w[St.Lean]=side*value*Math.exp(-.9*t)}
+    if(type===27)w[St.Irons]=side>0?2:1
+    if(type===30){w[St.Down]=t+1/120;w[St.DownSide]=side}
+   }
+   view.actor.way.ride={events,c:run.course,version:22};return w
+  }
+  const over=(v:Float32Array)=>{v=feel(v);if(done===undefined)return v;v=v.slice();v[24]=run.course.g.length-1;v[19]=-1;v.fill(0,64,64+run.course.g.length);return v};s=over(s)
   if(title){s=s.slice();s.set(new Run(wasm,schooling,0,1).s);s[1]=-12;s[2]=-7;s[3]=(window as any).heading??1.9;eye??={title,v:[2.44,1.81,-2.05,tall?1.035:1.161,1.795,-.02,tall?42:Math.min(37,45*innerHeight/innerWidth)]}}
   const light=view.scene.userData,lit=look?.[2]??1
   if(lit!==(light.rated??1)){light.exposure*=lit/(light.rated??1);light.rated=lit}
@@ -166,8 +183,8 @@ export async function open(canvas:HTMLCanvasElement){
   const end=s[0],still=at_||title
   const aim=()=>{
    if(!eye||!lens)return
-   const e=eye.v,fx=Math.sin(s[3]),fz=-Math.cos(s[3])
-   const at=(d:number,u:number,l:number):[number,number,number]=>eye!.world?[d,u,l]:[s[1]+fx*d-fz*l,s[33]+u,-s[2]+fz*d+fx*l]
+   const e=eye.v,o=ask.feel?.[0]===30&&from||s,fx=Math.sin(o[3]),fz=-Math.cos(o[3])
+   const at=(d:number,u:number,l:number):[number,number,number]=>eye!.world?[d,u,l]:[o[1]+fx*d-fz*l,o[33]+u,-o[2]+fz*d+fx*l]
    lens.position.set(...at(e[0],e[1],e[2]));lens.lookAt(...at(e[3],e[4],e[5]))
    const to=at(e[3],e[4],e[5])
    view.lend(lens,{focus:Math.hypot(...to.map((v,i)=>v-lens.position.toArray()[i])),aperture:e[7]??.02,...(e[8]?{travel:undefined}:{})})

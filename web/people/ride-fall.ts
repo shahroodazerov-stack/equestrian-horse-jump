@@ -210,9 +210,11 @@ export function fallenAt(b:Frame,plan:Plan,t:number,from:Seated,horse:Vector3,gr
   if(free<1){const was=V().subVectors(from.elbows[j],V().lerpVectors(from.shoulders[j],from.wrists[j],.5)).normalize();pole.normalize().multiplyScalar(free).addScaledVector(was,1-free)}
   const elbow=bent(shoulder,wrist,b.upper,b.fore,pole,over(shoulder)+.05+deep),fore=V().subVectors(wrist,elbow).normalize(),z=V().crossVectors(V().subVectors(elbow,shoulder),fore)
   if(z.lengthSq()<1e-6)z.copy(Z).applyQuaternion(ribs)
-  // On the ground the fist lies flat before the wrist.
-  const flat=smooth(1-(wrist.y-lie+.004)/.12),x=fore.clone();x.y=mix(x.y,Math.max(x.y,-.02),flat);x.normalize();z.addScaledVector(x,-z.dot(x)).normalize()
-  body.shoulders.push(shoulder);body.elbows.push(elbow);body.wrists.push(wrist);body.hands.push(from.hands[j].clone().slerp(framed(x,V().crossVectors(z,x),z),free))
+  // On the ground the hand lies flat and a little outward, palm down. In the air it hangs
+  // from the wrist.
+  const flat=smooth(1-(wrist.y-lie+.004)/.12),x=fore.clone(),level=V(-.12,0,.30*out).applyQuaternion(ribs).add(fore).setY(0).normalize()
+  x.lerp(level,flat).normalize();z.addScaledVector(x,-z.dot(x)).normalize()
+  body.shoulders.push(shoulder);body.elbows.push(elbow);body.wrists.push(wrist);body.hands.push(from.hands[j].clone().slerp(framed(x,V().crossVectors(z,x),z).multiply(about(Y,out*.42*(1-flat))).multiply(about(X,-out*1.35*flat)),free))
   // ---- Leg
   const joint=V(0,0,b.hip*out).applyQuaternion(turn).add(hip),l=(low?w.footLow:w.footHigh)(p),ankle=l.multiplyScalar(leg);ankle.z*=out;ankle.applyQuaternion(turn).add(joint)
   const sole=over(ankle)+.082;if(ankle.y<sole+.03)ankle.y=Math.max(sole,sole+.03*Math.exp((ankle.y-sole-.03)/.03))

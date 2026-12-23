@@ -37,6 +37,9 @@
 //   gate=n,ahead,up,side,fov              look at jump n
 //   ring=n   the nth championship course  title  the picture of the home screen
 //   done=n   the crowd n seconds after a clear round
+//   feel=type,value,side,ago   something happens to horse and rider that the ride does not know: the
+//                  number of the event in content/ride-events.ts, its strength, its side and how many
+//                  seconds ago. feel=30,1,1,0.6 is a fall to the right. eye= is then counted from there
 //   home=n,far,side,fov   herd=n,far,angle,fov   flock=n,seconds,...   houses and animals of a landscape
 //
 // SWITCHES before the command
