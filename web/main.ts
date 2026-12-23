@@ -18,13 +18,14 @@ import {PoseBuffer} from './pose'
 import {reduceSheet} from './judging'
 import {Session,advance,convert,placeOf,order,programs,pairs,practice,disciplines,create} from './competition'
 import {Input,keys,defaults,defaultKeys,keyname,Settings} from './controls'
-import {ui,el,announce,home,panel,choice,only,btn,row,tabs,icon,filesLink} from './ui'
+import {front as frontPage,ui,el,announce,home,panel,choice,only,btn,row,tabs,icon,filesLink} from './ui'
 import {Disk,fresh,Ride,openVault,save,checked} from './vault'
 import {ArenaAudio} from './audio'
 import {map} from './map'
 import {planner} from './planner'
 import {phrase} from './score'
 import {linked,singles,sectors,segment} from '../content/field'
+import {careerPages} from './career-pages'
 import {field,ranked,placed,toBeat,twoRounds,purse,prize,money,judgeJump,styleScore,type Line,type Mark} from './show'
 import {Ghost,keepBest,personal,splitSheet} from './field'
 let region=0,withGhost=false,ghost:Ghost|undefined,ghostPose:Float32Array|undefined
@@ -148,7 +149,7 @@ function previewArena(){
    const pose=new Run(wasm,course,horse,cfg.help,round?.fatigue||0)
    quality()
    view.reset()
-   view.land.board('0:00.00','0',pairs[horse].team+'   '+pairs[horse].bib+'   '+pairs[horse].name+'   '+entryName(course,horse),'NEXT   1')
+   view.land.board('0:00.00','0',entrant().team+'   '+entrant().bib+'   '+entrant().name+'   '+entryName(course,horse),'NEXT   1')
    if(cfg.cues&&pose.follow)view.land.guide?.(planned||pose.path,0)
    view.draw(pose.s,1/120,0,0,cfg.reduced,cfg.dist,cfg.fov)
    primed={course,horse}
@@ -160,6 +161,14 @@ function previewArena(){
   prepare()
  },1050)
 }
+let tiredFrom=0
+const career=careerPages({
+ disk:()=>disk,store:persist,page,home:goHome,toast,time,colours,aids:assists,help:()=>cfg.help,preview:previewArena,
+ setHelp(n){cfg.help=n;settings()},
+ prime(c,h){round=undefined;grandPrix=undefined;rehearsal=false;wide=false;planned=undefined;withGhost=false;course=c;horse=h;briefFrom='career'},
+ // A start of −1 asks for the ordinary briefing of a single ride.
+ ride(c,fatigue,from){if(from<0){pick(c,'circuit',true);return}tiredFrom=fatigue;rideStart=from;begin()}
+})
 let calibrating=0
 function page(name:string,back='home'){
  discardDraw()
@@ -174,6 +183,7 @@ function page(name:string,back='home'){
 function goHome(){
  page('home');round=undefined;rehearsal=false;cam=0;hud=true;grandPrix=undefined
  quality(true);view.prepare(schooling,0,false,cfg.quality!==1&&!view.software,view.software);view.land.board('0:00.00','0','ATHENS','MARKOPOULO');menuDirty=true
+ frontPage.career=career.note()
  home(resumable(),cfg.mute,!storeOK)
 }
 function selectProgram(){
@@ -226,7 +236,9 @@ function colours(team:string){
  if(!prints.has(team)){const c=document.createElement('canvas');c.width=180;c.height=120;const x=c.getContext('2d')!;x.scale(3,3);paintFlag(x,team);prints.set(team,c.toDataURL())}
  return prints.get(team)!
 }
-const entryName=(c:Course,h:number)=>c.circuit?mounts[c.circuit.mount][0]:pairs[h].horse
+// The pair in the ring: one of the three stock pairs, or the career's own.
+const entrant=()=>course.entry?{...pairs[horse],...course.entry,bib:pairs[course.entry.rider].bib}:pairs[horse]
+const entryName=(c:Course,h:number)=>c.entry?c.entry.horse:c.circuit?mounts[c.circuit.mount][0]:pairs[h].horse
 // At a venue the city is shown on its own, so leave it out of the title.
 const titleOf=(c:Course)=>c.circuit?c.name.slice(stops[c.circuit.site].city.length+3):c.name
 const classes=['Grand Prix','Speed class','Classic','Challenge']
@@ -265,6 +277,7 @@ function circuit(){
 }
 const scenery=(c:Course)=>c.mode===2?'country':c.mode===1?'dressage':c.night?c.circuit&&c.circuit.site?String(c.circuit.site):'night':String(c.circuit?.site??0)
 function brief(){
+ if(course.entry)return career.starting()
  page('brief',briefFrom)
  const p=pairs[horse],d=course.mode===1,xc=course.mode===2,open=!!course.circuit
  const stage=open?stops[course.circuit!.site].city+' · '+kindOf(course)+' · '+(course.circuit!.sand?'Sand':'Grass')+(course.circuit!.floodlights?' · Floodlights':''):round?programs.find(a=>a.id===round!.id)!.name+' · Round '+(round.stage+1):title(course)
@@ -369,7 +382,7 @@ const replaySize=new ResizeObserver(([entry])=>{
 })
 const touch=[['left','◀'],['right','▶'],['down','−'],['up','+'],['jump','Effort']]
 function hudView(replay=false){
- const p=pairs[horse]
+ const p=entrant()
  const buttons=challenge(course)?[...touch.slice(0,4),['long','Extend'],touch[4]]:touch
  const info=`<div class="hud" id="hud">${replay?'':`<div class="corner">${only('pause','pause','Pause')}</div><div id="card"><b>${course.circuit?stops[course.circuit.site].city:'Athens'}</b><span>${titleOf(course)}</span></div>`}
  <div id="note"></div><div id="rating" aria-hidden="true"></div><div id="aim" hidden><i></i><span></span></div>
@@ -402,7 +415,7 @@ function updateHud(){
  screenHud.hidden=!hud
  screenHud.dataset.pace=s[4].toFixed(1)
  let fault=j?run.score.toFixed(1)+'%':String(+s[27].toFixed(1)),clock=time(courseTime)
- view.land.board(clock,fault,pairs[horse].team+'   '+pairs[horse].bib+'   '+pairs[horse].name+'   '+entryName(course,horse),j?'MOVEMENT  '+Math.min(j.index+1,j.moves.length):s[29]===1?'FINISH':'NEXT   '+(g?label(g):'FINISH'))
+ view.land.board(clock,fault,entrant().team+'   '+entrant().bib+'   '+entrant().name+'   '+entryName(course,horse),j?'MOVEMENT  '+Math.min(j.index+1,j.moves.length):s[29]===1?'FINISH':'NEXT   '+(g?label(g):'FINISH'))
  if(screen==='replay')replayMoment()
  if(!hud)return
  write('clock',clock);write('fault',fault)
@@ -517,11 +530,11 @@ function arrive(c:Course,then:()=>void){
 }
 function begin(){
  if(!arrived(course)){arrive(course,begin);return}
- page('riding');pausedSteps=[];run=new Run(wasm,course,horse,cfg.help,round?.fatigue||0,rideStart)
+ page('riding');pausedSteps=[];run=new Run(wasm,course,horse,cfg.help,course.entry?tiredFrom:round?.fatigue||0,rideStart)
  if(wide)run.rec.wide=true
  if(planned)run.line=planned
  modeHint='';streak=0;quality();prepareRide(course,horse);cam=0;hud=true;view.reset()
- target=course.circuit&&(!twoRounds(course)||grandPrix)?toBeat(rivals()):undefined
+ target=course.entry?career.target():course.circuit&&(!twoRounds(course)||grandPrix)?toBeat(rivals()):undefined
  hudView()
  const best=rehearsal&&withGhost?personal(disk,course):undefined
  ghost=best?new Ghost(wasm,best):undefined;ghostPose=undefined
@@ -608,9 +621,9 @@ function pause(reason=''){
  const d=run.judge
  panel('Paused',titleOf(course),`<div class="stats">${stat('Time',time(run.s[26]))}${stat(d?'Score':'Faults',d?run.score.toFixed(2)+'%':String(+run.s[27].toFixed(1)))}</div>
  ${reason?'<p>'+reason+'</p>':''}${d&&!d.done?'<p>'+d.m.name+'. '+d.m.aid+'</p>':''}
- ${row('retry','Restart','')}${row('guide','Course guide','')}${row('line',run.follow?'Steer it yourself':'Follow the line for me','')}${row('settings','Settings','')}
+ ${course.entry?'':row('retry','Restart','')}${row('guide','Course guide','')}${row('line',run.follow?'Steer it yourself':'Follow the line for me','')}${row('settings','Settings','')}
  ${d?row('omit','Skip this movement','Scores zero'):''}
- ${row('retire','Retire','')}${row('leave','Main menu','')}`,primary('continue','Continue'),false,'')
+ ${row('retire','Retire','')}${course.entry?'':row('leave','Main menu','')}`,primary('continue','Continue'),false,'')
 }
 function resume(){
  page('riding');input.steps=pausedSteps.slice();pausedSteps=[];hudView();startWait=true;carry=0;lastView=0
@@ -659,7 +672,8 @@ function endRide(retired=false){
  }
  if(course.mode===2&&r.status===1)keepBest(disk,lastResult)
  if(round){advance(round,r,run.s[12]);disk.session=round}
- outcome=course.circuit?classResult(r):undefined
+ if(course.entry)career.finished(lastResult,course,run.s[12])
+ outcome=course.circuit&&!course.entry?classResult(r):undefined
  persist()
  if(!retired&&!cfg.reduced&&run.judge?.saluteTick===run.s[0]){
   // Results and championship state are committed before the presentation.
@@ -751,7 +765,7 @@ function fieldReport(ride:Ride){
 }
 function results(){
  page('results')
- const r=lastResult,d=course.mode===1,res=r.result,q=round,out=outcome
+ const r=lastResult,d=course.mode===1,res=r.result,q=round,out=outcome,own=course.entry?career.after():undefined
  const sheet=reduceSheet(r.events,r.marks,d)
  const miss=sheet.events.find(e=>[6,7,8,14,15].includes(e.type))
  const jumps=d?[]:jumpMarks(r)
@@ -767,9 +781,9 @@ function results(){
  const gold=challenge(course)&&res.status===1?goldTime(course,horse):0
  const reward=gold&&!res.score?res.time<=gold?'Gold':(res.time-gold).toFixed(2)+' s from gold':''
  const headline=res.status!==1?endings[res.status]:d?res.score.toFixed(2)+'%':res.score?+res.score.toFixed(2)+(res.score===1?' fault':' faults'):'Clear'
- const facts=(out?.place?stat('Place',ordinal(out.place)):'')+(out?.won?stat('Prize money',money(out.won)):'')+stat('Time',time(res.time))+(jumps.length?stat('Style',String(styleScore(jumps.map(q=>q.grade)))):'')+musical+(course.id==='event'?stat('Eventing penalties',String(convert(res.score))):'')+(!d&&res.status===1&&res.score&&sheet.timeFaults?stat('Time faults',String(sheet.timeFaults)):'')
- panel(headline,titleOf(course)+' · '+entryName(course,horse),`<div class="${q?'grid':''}"><div>${reward?`<div class="goldgoal">${reward}</div>`:''}<div class="stats">${facts}</div>${coaching}${analysis}${course.mode===2?fieldReport(r):''}${out?leaders(out):''}</div>${q?standings(q):''}</div>`,
- (out?.waiting?primary('jumpOff','Ride the jump-off'):q?.reason==='Championship complete'?primary('salute','Closing salute'):q&&!q.ended?primary('resume','Next round'):course===intro&&res.status===1?primary('school1','Schooling round'):!q?primary('start','Ride again'):primary('comp','Championships'))+(course.circuit?btn('circuit','Choose a class'):'')+(rehearsal&&course.mode===2?btn('practicebrief','Practice options'):'')+(r.steps.length?btn('last','Replay'):'')+btn('home','Main menu'),!!q||d||course.mode===2,'')
+ const facts=(own?.facts??'')+(out?.place?stat('Place',ordinal(out.place)):'')+(out?.won?stat('Prize money',money(out.won)):'')+stat('Time',time(res.time))+(jumps.length?stat('Style',String(styleScore(jumps.map(q=>q.grade)))):'')+musical+(course.id==='event'?stat('Eventing penalties',String(convert(res.score))):'')+(!d&&res.status===1&&res.score&&sheet.timeFaults?stat('Time faults',String(sheet.timeFaults)):'')
+ panel(headline,titleOf(course)+' · '+entryName(course,horse),`<div class="${q?'grid':''}"><div>${reward?`<div class="goldgoal">${reward}</div>`:''}<div class="stats">${facts}</div>${coaching}${analysis}${course.mode===2?fieldReport(r):''}${out?leaders(out):own?.body??''}</div>${q?standings(q):''}</div>`,
+ own?own.actions+(r.steps.length?btn('last','Replay'):''):(out?.waiting?primary('jumpOff','Ride the jump-off'):q?.reason==='Championship complete'?primary('salute','Closing salute'):q&&!q.ended?primary('resume','Next round'):course===intro&&res.status===1?primary('school1','Schooling round'):!q?primary('start','Ride again'):primary('comp','Championships'))+(course.circuit?btn('circuit','Choose a class'):'')+(rehearsal&&course.mode===2?btn('practicebrief','Practice options'):'')+(r.steps.length?btn('last','Replay'):'')+btn('home','Main menu'),!!q||d||course.mode===2,'')
  if(!view.software&&!cfg.reduced&&!d&&r.steps.length)rollReel(jumps)
 }
 type JumpMark=Mark&{fence:string,tick:number,name:string,height:number}
@@ -820,6 +834,8 @@ function go(name:string){
  else if(name==='results')results()
  else if(name==='brief')brief()
  else if(name==='circuit')circuit()
+ else if(name==='career')career.open()
+ else if(name.startsWith('c-'))career.act(name)
  else if(name==='stable')stable()
  else if(name==='comp')selectProgram()
  else if(name==='train')training()
@@ -864,6 +880,7 @@ function action(a:string){
   if(['back','sheet','enter','padstart','pause'].includes(a))results()
   return
  }
+ if(career.act(a))return
  let id=parseInt(a.match(/\d+$/)?.[0]||'0')
  if(a==='enter'){
   let b=document.activeElement as HTMLElement
@@ -955,11 +972,12 @@ function action(a:string){
  else if(a==='continue')resume()
  else if(a==='pause'||a==='lost')pause(a==='lost'?'Controller disconnected. Continue on the keyboard or reconnect.':'')
  else if(a==='retry'){
-  if(rehearsal)begin()
+  if(course.entry)notify('A round of the career cannot be ridden again.')
+  else if(rehearsal)begin()
   else{if(screen==='riding')pause();confirmation('restart','Restart round','The current attempt will be discarded. Earlier championship scores remain.','start')}
  }
  else if(a==='leave')confirmation('leave','Leave the arena','Discard this attempt and return to the main menu. Your last completed round remains saved.','home')
- else if(a==='retire')confirmation('retire','Retire from this round','Retirement ends the current attempt and any active championship.','retired')
+ else if(a==='retire')confirmation('retire','Retire from this round',course.entry?'The round counts as retired. You keep your other results.':'Retirement ends the current attempt and any active championship.','retired')
  else if(a==='retired')endRide(true)
  else if(a==='cam'){cam=screen==='replay'&&visorStudy?(cam===8?3:8):cycleCamera(cam,screen==='replay');view.reset();lastView=0;if(screen==='replay')el('camname').textContent=cameras[cam];else notify(cameras[cam])}
  else if(a==='hud'){hud=!hud;updateHud();if(el('lesson'))el('lesson').classList.toggle('below',hud)}

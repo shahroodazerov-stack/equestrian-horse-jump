@@ -104,9 +104,9 @@ export function lineups(w:World,seed:number,season:number,week:number,ranks:Rank
   const size=field?22:s.legs.some(l=>l.endsWith('Final'))?sizes[s.level]:sizes[s.level]+Math.floor(r()*5)-2
   const pool=w.riders.filter(q=>!busy.has(q.id)&&(!field||q.x)).map(q=>{
    const at=place.get(q.id)!,fit=at<lo||at>hi?0:1,home=region(nations[q.t].home[1])
-   const z=fit*(home===reg?1:s.level===5?.55:s.level===4?.3:.07)*(q.t===where.flag?s.level<2?2.6:1.6:1)*(s.level>=4?1.3-at/220:1)
-   return {id:q.id,z:z>0?r()**(1/z):-1}
-  }).filter(q=>q.z>=0).sort((a,b)=>b.z-a.z)
+   const z=fit*(home===reg?1:s.level===5?.55:s.level===4?.3:.07)*(q.t===where.flag?1.6:1)*(s.level<2?(1+travelled(nations[q.t].home,s.place)/500)**-1.7*60:1)*(s.level>=4?1.3-at/220:1)
+   return {id:q.id,z:z>0?Math.log(1-r()*.999999)/z:1}
+  }).filter(q=>q.z<=0).sort((a,b)=>b.z-a.z)
   for(const q of pool.slice(0,Math.max(0,size-list.length))){list.push(q.id);busy.add(q.id)}
   out[s.id]={riders:list,...(teams?{teams}:{})}
  }
