@@ -42,7 +42,7 @@ export const bell=(r:Dice)=>Math.sqrt(-2*Math.log(1-r()))*Math.cos(2*Math.PI*r()
 export type Plan={speed:number,fill:number}
 export function plan(q:Stop,fast=0):Plan{
  const {h,l,k}=q.g
- if(k===2)return {speed:6.4+fast,fill:.6}
+ if(k===2)return {speed:6.4+fast,fill:.85}
  const tall=clip((h-1)/.6)
  return {speed:5.8+(l?.2:0)+fast,fill:clip(.68+.36*tall+(l?.05:0),0,.99)}
 }
@@ -178,8 +178,10 @@ export class Rider{
   if(strides<0||strides>6.5||s[19]>=0||o[20]!==q.i||o[0]<this.landed){
    // Between two fences on one line he has walked the strides and starts from there.
    if(q.bend>25||q.gap>31)return 0
-   const ground=q.gap-3.75,n=Math.max(1,Math.round(ground/3.6))
-   return clip((ground/n/3.6-1)/.12,-1,1)
+   // Five and a half metres go to landing and take-off, and the first and the
+   // last stride are short, together by two fifths of one.
+   const ground=q.gap-5.5,n=Math.max(1,Math.round(ground/3.45+.4))
+   return clip((ground/(n-.4)/3.45-1)/.12,-1,1)
   }
   const miss=this.sight(o)/stride
   // The marks speak of the canter as it is. So: change it until they say zero, then keep it.
@@ -190,10 +192,11 @@ export class Rider{
  private aid(s:Float32Array,o:Float32Array,q:Stop,m:Controls){
   const left=s[St.Left]
   if(this.skill.dull||left<0||left>1.5||this.asked===q.i&&s[0]-this.askAt<60)return
-  if(left/Math.max(1.2,s[10])>=.22+this.late)return
-  // From too far off he keeps still and waits for one more. The bigger the fence, the sooner.
+  if(left/Math.max(1.2,s[10])>=.26+this.late)return
+  // From too far off he keeps still and waits for one more. Nearer than that
+  // no other stride fits, so he had better go with him.
   const {h,l,k}=q.g
-  if(o[St.Left]>=0&&this.sight(o)>(k===2?1:1.05-.7*clip((h-1)/.6)-(l?.15:0)))return
+  if(o[St.Left]>=0&&this.sight(o)>(k===2?.6:.9-.15*clip((h-1)/.6)-(l?.15:0)))return
   m[5]|=8;this.asked=q.i;this.askAt=s[0]
  }
 }

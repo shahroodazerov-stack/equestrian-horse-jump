@@ -28,7 +28,7 @@ if(what==='aid')for(const tall of [110,140,160]){
  for(const e of rounds(tall,12)){
   const w=walk(e.course);let done=-1
   round(e.course,skills.near,{seed:e.seed,traits:entitled(tall),act:(s,m,sim)=>{
-   const i=s[24];if(done===i||s[St.Left]<0||s[St.Left]>1.6||s[19]>=0||e.course.g[i].k!==1)return
+   const i=s[24];if(done===i||s[20]!==i||s[St.Left]<.9||s[St.Left]>1.6||s[19]>=0||e.course.g[i].k!==1)return // a stride before the last one
    done=i
    const back=sim.snapshot(),j=nearest(w.path,s[1],s[2],w.stops[i].j,60)
    at.forEach((a,k)=>{const r=over(sim,w.path,j,a,m as Controls),q=sum[k];q.n++;q.rail+=+r.rail;q.stop+=+r.stop;if(r.jump){q.fore+=r.jump.fore;q.hind+=r.jump.hind;q.up+=r.jump.up;q.long+=+(r.jump.call==='long')}sim.restore(back)})

@@ -14,12 +14,18 @@ export const wasmPath=()=>process.env.RIDE22??root+'public/ride22.wasm'
 let compiled:WebAssembly.Module|undefined
 export const wasm=()=>compiled??=new WebAssembly.Module(readFileSync(wasmPath()))
 
+// TUNE=name:value,name:value before any of these scripts turns knobs for a trial.
+export const knobs=(t:string)=>Object.fromEntries(t.split(',').filter(Boolean).map(a=>{const [k,v]=a.split(':');return [k,Number(v)]})) as Record<string,number>
+const trial=process.env.TUNE?knobs(process.env.TUNE):undefined
+
 export type Fence={
  i:number,g:Gate,tries:number
  jump?:Jump                 // from the last take-off
  aim:number                 // what the marks said four strides out: metres too close or too far
  look:number                // how hard he looked at it
  heat:number,tank:number,trust:number,seat:number
+ can:number,need:number     // metres a second upwards that he had and that it took
+ speed:number
  rail:boolean,rub:boolean,wet:boolean,stop:Cause|''
  more:string                // stumble, lost stirrup, buck and so on
 }
@@ -33,9 +39,9 @@ export type Ask={traits?:Horse,start?:number,seed?:number,fatigue?:number,tune?:
 export const clear=(r:Round)=>r.status===1&&!r.faults
 export function round(c:Course,skill:Skill,a:Ask={}):Round{
  const sim=new Core(wasm(),c,{traits:{...plainHorse,...a.traits},fatigue:a.fatigue??0,start:a.start??3,ground:a.ground??{grip:1,deep:0},seed:a.seed??1})
- if(a.tune)sim.tune(a.tune)
+ if(trial||a.tune)sim.tune({...trial,...a.tune})
  const s=sim.state,who=new Rider(c,a.help?{...skill,help:a.help}:skill,a.seed??1,a.fast);who.slip=a.slip
- const fences:Fence[]=c.g.map((g,i)=>({i,g,tries:0,aim:0,look:0,heat:0,tank:1,trust:0,seat:1,rail:false,rub:false,wet:false,stop:'',more:''}))
+ const fences:Fence[]=c.g.map((g,i)=>({i,g,tries:0,aim:0,look:0,heat:0,tank:1,trust:0,seat:1,can:0,need:0,speed:0,rail:false,rub:false,wet:false,stop:'',more:''}))
  const out:Round={course:c,faults:0,time:0,limit:c.limit,status:0,rails:0,stops:0,runouts:0,falls:0,clock:0,efforts:0,fences:[]}
  const note=(i:number,t:string)=>{const f=fences[i>=0?i:Math.max(0,s[24]-1)];if(f&&!f.more.includes(t))f.more+=(f.more?', ':'')+t}
  while(!s[29]&&s[0]<120*c.limit*2.4){
@@ -48,7 +54,7 @@ export function round(c:Course,skill:Skill,a:Ask={}):Round{
   sim.step(m,e=>{
    const g=fences[e.index]
    switch(e.type){
-    case Ev.TakeOff:g.tries++;g.jump=e.jump;g.heat=s[St.Heat];g.tank=s[St.Tank];g.trust=s[St.Trust];g.seat=s[St.Seat];break
+    case Ev.TakeOff:g.tries++;g.jump=e.jump;g.heat=s[St.Heat];g.tank=s[St.Tank];g.trust=s[St.Trust];g.seat=s[St.Seat];g.can=s[146];g.need=s[147];g.speed=s[4];break
     case Ev.Jumped:g.jump=e.jump??g.jump;break
     case Ev.Rub:g.rub=true;break
     case Ev.Rail:g.rail=true;out.rails++;break
