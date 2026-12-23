@@ -1,24 +1,28 @@
-// After the finish the horse canters on, comes back to a walk and meets nothing.
+// After the finish the horse canters on, comes back to a walk and meets nothing: no
+// fence, no tree, no hedge.
 // The ride that was scored does not change by a single bit.
 import {strict as assert} from 'node:assert'
 import {readFileSync} from 'node:fs'
 import {neutral} from '../../content/horse'
 import {coursesAt,stops,visit} from '../../content/circuit'
 import {Run} from '../../web/run'
-import {RideOut,room,seconds,tripod} from '../../web/show/way-out'
+import {free} from '../../web/show/ground'
+import {RideOut,seconds,tripod} from '../../web/show/way-out'
 import {again,klass} from './rides'
+import {plant} from './planted'
 import {empty} from '../../web/sim'
 
 let rides=0,seen=0,tight=99,slow=0
 const one=(run:Run,name:string)=>{
  while(run.replaying&&!run.finished&&run.s[0]<run.rec.ticks)run.step(empty())
  if(run.s[29]!==1)return
+ plant(run.course)
  const kept=run.rec,before=JSON.stringify(kept),out=new RideOut(run,run.course),feet:number[]=[],told:number[]=[],eye=tripod(run.course,out.path)
  const time=run.s[26],from=run.s[0]
  while(out.at<seconds){
   out.tick(e=>{if(e.type===1)feet.push(e.tick);else told.push(e.type)})
   assert.equal(run.s[29],1,`${name}: not finished any more`);assert.equal(run.s[26],time);assert.equal(run.s[27],kept.result.score)
-  tight=Math.min(tight,room(run.course,[run.s[1],run.s[2]]))
+  tight=Math.min(tight,free(run.course,run.s[1],run.s[2]))
   if(eye&&out.at>2.3)assert.ok(Math.hypot(run.s[1]-eye.at[0],run.s[2]+eye.at[2])>6,`${name}: he runs into the camera`)
   assert.ok(Math.abs(run.s[1])<43.9&&Math.abs(run.s[2])<58.9,`${name}: against the boards at ${out.at.toFixed(1)} s`)
  }

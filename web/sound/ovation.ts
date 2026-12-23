@@ -1,6 +1,7 @@
 import {mix} from './takes'
 import type {Packs} from './pack'
 import type {Place} from './place'
+import {Sounding} from './sounding'
 // The applause at the end of a ride, as a list of sounds with their times. A clear
 // round in a full arena begins in one corner, runs round, swells to a roar and
 // falls apart into single people. The more faults, the shorter and the kinder.
@@ -92,11 +93,11 @@ const amp=(v:number)=>10**(v/20)
 // Plays what has not been played yet of a farewell that began at `start`.
 export class Ovation{
  private given=new Set<string>()
- private nodes=new Set<AudioBufferSourceNode>()
+ private nodes:Sounding
  private bus?:GainNode
  start=-Infinity
  ends=-Infinity
- constructor(private a:AudioContext,private out:AudioNode,private packs:Packs){}
+ constructor(private a:AudioContext,private out:AudioNode,private packs:Packs){this.nodes=new Sounding(a)}
  play(list:Clap[],start:number,heard?:(c:Clap,at:number)=>void){
   const {a}=this,now=a.currentTime
   if(this.start!==start){this.stop(.3);this.start=start;this.given.clear();this.bus=undefined}
@@ -113,16 +114,16 @@ export class Ovation{
    const curve=(down:boolean)=>Float32Array.from({length:24},(_,i)=>top*Math.sin(Math.PI/2*(down?23-i:i)/23))
    env.gain.setValueAtTime(0,now);env.gain.setValueCurveAtTime(curve(false),from,rise);env.gain.setValueCurveAtTime(curve(true),from+long-fall+.001,fall)
    src.connect(env).connect(pan).connect(this.bus)
-   this.nodes.add(src);src.onended=()=>{this.nodes.delete(src);src.disconnect();env.disconnect();pan.disconnect()}
+   this.nodes.keep(src,env,pan)
    src.start(from,c.from+late*c.rate);src.stop(from+long+.02)
    this.ends=Math.max(this.ends,from+long);heard?.(c,from)
   }
  }
  // Softly: the stand sits down again.
  stop(seconds:number){
-  const now=this.a.currentTime
-  if(this.bus){this.bus.gain.setValueAtTime(this.bus.gain.value,now);this.bus.gain.setTargetAtTime(0,now,Math.max(.005,seconds/4))}
-  for(const n of this.nodes)try{n.stop(now+seconds*1.5+.02)}catch{}
-  this.nodes.clear();this.bus=undefined;this.start=this.ends=-Infinity;this.given.clear()
+  const now=this.a.currentTime,{bus}=this
+  if(bus){bus.gain.setValueAtTime(bus.gain.value,now);bus.gain.setTargetAtTime(0,now,Math.max(.005,seconds/4))}
+  if(bus||this.nodes.size)this.nodes.end(seconds*1.5+.02,()=>bus?.disconnect())
+  this.bus=undefined;this.start=this.ends=-Infinity;this.given.clear()
  }
 }

@@ -76,8 +76,9 @@ function open(honour:Honour){
  const {course}=app,seats=app.view.scene.getObjectByName('Seated public') as Mesh|undefined
  const best=seats?fullest((seats.geometry.getAttribute('place') as InstancedBufferAttribute).array):1
  let way=lane(course,best);if(way.room<1.4){const other=lane(course,best===1?-1:1);if(other.room>way.room)way=other}
- const cuts=app.cfg.reduced?still:app.view.software&&!held?brief:way.room<enough?full.filter(q=>!lapping(q.shot)):full
- show={honour,course,cuts,at:0,cut:-1,built:0,painted:0,ticks:app.run.s[0],carry:0,ones:honour.three.map((who,i)=>({who,s:new Float32Array(0),seed:i})),ground:parade(course,best),lane:way,post:post(course,way,26,56),eye:new PerspectiveCamera(30,1,.04,1800),loose:[],drawn:false}
+ // Without a free lane nobody canters, and without a free view the tripod stays at home.
+ const place=post(course,way,26,56),cuts=app.cfg.reduced?still:app.view.software&&!held?brief:full.filter(q=>way.room>=enough?q.shot!=='post'||place.room>=-.15:!lapping(q.shot))
+ show={honour,course,cuts,at:0,cut:-1,built:0,painted:0,ticks:app.run.s[0],carry:0,ones:honour.three.map((who,i)=>({who,s:new Float32Array(0),seed:i})),ground:parade(course,best),lane:way,post:place,eye:new PerspectiveCamera(30,1,.04,1800),loose:[],drawn:false}
  ui.innerHTML=`<div class="honour"><div id="curtain"><small>${honour.class} · ${honour.city}</small><b>${tr`Prize-giving`}</b></div><div id="plate" role="status"></div><div class="on">${btn('onward',tr`Continue`)}</div></div>`
  for(const k of ['keydown','click'])addEventListener(k,press,{capture:true})
  app.audio.farewell({clean:true,faults:0,lead:honour.three[honour.mine].place===1,home:honour.three[honour.mine].team===honour.nation})
@@ -112,18 +113,18 @@ function build(w:Show){
   if(o.who.place===1){o.rug=rug(actor.horse,h.class,h.city,c.circuit?.site??0);if(o.rug)actor.root.add(o.rug.root)}
   return true
  }
- if(w.cuts===full)for(const [i,q] of ones.entries())q.run??=new Marcher(wasm,bare(c),q.who.you?app.horse:(app.horse+1+i)%3,rec.version,rec.help,w.lane,16+(ones.length-1-i)*gap,i*23)
+ if(w.cuts.some(q=>lapping(q.shot)))for(const [i,q] of ones.entries())q.run??=new Marcher(wasm,bare(c),q.who.you?app.horse:(app.horse+1+i)%3,rec.version,rec.help,w.lane,16+(ones.length-1-i)*gap,i*23)
  return false
 }
-const cut=(w:Show)=>w.cuts[w.cut]
+const cut=(w:Show)=>w.cuts[w.cut],lap=(w:Show)=>w.cuts.find(q=>lapping(q.shot))?.shot
 // Which lines stand in the picture. The last shots belong to the horses.
 function plate(w:Show){
- const h=w.honour,me=h.three[h.mine],box=el('plate'),name=cut(w).shot
+ const h=w.honour,me=h.three[h.mine],box=el('plate'),name=cut(w).shot,first=lap(w)
  const row=(q:Honour['three'][number])=>`<i>${ordinal(q.place)}</i>${teamFlag(q.team)}<b>${q.name}</b><span>${q.horse}</span>`
  const text=name==='line'?`<small>${h.side?h.class+' · '+h.side:h.class+' · '+h.city}</small>${h.three.map((q,i)=>`<div class="row${q.you?' me':''}" style="--n:${i}">${row(q)}</div>`).join('')}`:
-  name==='you'?`<div class="big"><i>${ordinal(me.place)}</i><div><b>${me.name}</b><span>${teamFlag(me.team)}${me.horse}</span></div></div>${w.cuts===full?'':h.lines.map(l=>`<p>${l}</p>`).join('')}`:
-  name==='salute'?`<p>${h.lines[0]}</p>`:name==='post'?`<p>${h.lines[1]}</p>`:''
- box.className=name;box.innerHTML=text;box.hidden=!text
+  name==='you'?`<div class="big"><i>${ordinal(me.place)}</i><div><b>${me.name}</b><span>${teamFlag(me.team)}${me.horse}</span></div></div>${w.cuts.length>2?'':h.lines.map(l=>`<p>${l}</p>`).join('')}`:
+  name==='salute'?`<p>${h.lines[0]}</p>`:name===first?`<p>${h.lines[1]}</p>`:''
+ box.className=name===first?'post':name;box.innerHTML=text;box.hidden=!text
 }
 const heading=(s:Float32Array)=>[sin(s[3]),-cos(s[3])]
 // Where the lens stands and what it looks at. `t` runs from 0 to 1 through the shot.
@@ -168,7 +169,7 @@ function advance(w:Show,step:number){
  w.at+=step;w.ticks+=step*120;w.carry+=step*120
  let from=0;const was=w.cut;w.cut=w.cuts.findIndex(c=>{from+=c.long;return w.at<from})
  if(w.cut<0){w.cut=was;return false}
- if(w.cut!==was){plate(w);if(cut(w).shot==='post')app.audio.farewell({clean:true,faults:0,lead:true,home:w.honour.three[0].team===w.honour.nation})}
+ if(w.cut!==was){plate(w);if(cut(w).shot===lap(w))app.audio.farewell({clean:true,faults:0,lead:true,home:w.honour.three[0].team===w.honour.nation})}
  if(!lapping(cut(w).shot)){w.carry=0;return true}
  for(;w.carry>=1;w.carry--)for(const [i,o] of w.ones.entries())o.run!.tick(i?w.ones[i-1].run!.at:undefined,e=>{
   if(e.type!==1)return

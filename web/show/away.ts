@@ -13,7 +13,7 @@ import {canDraw,discardDraw} from '../app/preview'
 import {firstView} from '../present'
 import {through} from './replay/film'
 import type {At} from './replay/stock'
-import {RideOut,seconds,tripod,type Tripod} from './way-out'
+import {RideOut,seconds,type Tripod} from './way-out'
 import './away.css'
 
 // What the stand knows about the rider. The commentary fills it in at the start.
@@ -37,12 +37,12 @@ export function rideAway(){
  hudView();el('hud').classList.add('away')
  el('hud').insertAdjacentHTML('beforeend',`<div id="verdict"></div><div class="on">${btn('sheet',tr`Continue`)}</div>`)
  app.lastView=0;app.tickTime=performance.now()
- if(!app.cfg.reduced){
-  shot=tripod(app.course,out.path)
- }else shot=undefined
+ shot=app.cfg.reduced?undefined:out.shot
  app.audio.farewell({clean:!r.score,faults:r.score,lead:leads(r.score,r.time),home:stand.home})
  return true
 }
+// Seconds since the finish, for the board that comes over this picture.
+export const since=()=>out?.at??-1
 const stop=()=>{out=undefined;shot=undefined;app.view.lend();results()}
 // A press that was still meant for the ride does not take the moment away.
 export const goOn=()=>{if(out&&out.at>.7)stop()}

@@ -2,6 +2,7 @@ import type {Course} from '../../content/courses'
 import type {Packs} from './pack'
 import {mix} from './takes'
 import {placeOf,talk,type Place} from './place'
+import {Sounding,awake} from './sounding'
 // The murmur of a stand. Real crowds, cut into overlapping pieces: every layer has
 // pieces of its own length, begins each one somewhere else in its recordings and
 // never lines up with the others again. Which piece plays hangs on the time of the
@@ -56,27 +57,32 @@ export function neigh(p:Place,k:number){
 // and how far a hush takes it down. A hoof has −28.
 export const level=(p:Place,mood:number)=>-41+6*Math.log10(p.size)+(p.hall?1:0)-22*(1-mood)**1.35
 const shape=(u:number)=>Math.sin(Math.PI/2*Math.min(1,Math.max(0,u)))
-type Voice={gain:GainNode,next:number,db:number}
+type Voice={gain:GainNode,pan:StereoPannerNode,next:number,db:number}
+// No two beds begin within so many seconds. A ride at six times its speed would
+// lay a new one with every picture.
+const rest=1
 export class Bed{
  private voices:Voice[]=[]
  private leaving:Voice[]=[]
- private nodes=new Set<{src:AudioBufferSourceNode,env:GainNode}>()
+ private nodes:Sounding
+ private begun=-Infinity
  private course?:Course
  private layers:Layer[]=[]
  private dog=0
  private horse=0
  private t=0
  private base=0
- constructor(private a:AudioContext,private out:AudioNode,private packs:Packs){}
+ constructor(private a:AudioContext,private out:AudioNode,private packs:Packs){this.nodes=new Sounding(a)}
  // Call as often as the picture is drawn, with the state of the ride.
  ride(s:Float32Array,c:Course,share=1,mood=talk(s,c)){
   if(!this.packs.count('open'))return
   const now=this.a.currentTime,t=s[0]/120
   // Another ride, a jump in time, or a machine that cannot keep up: begin again
   // where the ride is.
-  if(this.course!==c||Math.abs(t-now-this.base)>.6)this.clear(.1)
+  if(this.course&&(this.course!==c||Math.abs(t-now-this.base)>.6))this.clear(.1)
+  if(!awake(this.a)||!this.course&&now<this.begun+rest)return
   this.t=t
-  if(!this.course){this.course=c;this.base=t-now;this.layers=layersOf(placeOf(c));this.dog=Math.floor(t/17);this.horse=Math.floor(t/31)}
+  if(!this.course){this.begun=now;this.course=c;this.base=t-now;this.layers=layersOf(placeOf(c));this.dog=Math.floor(t/17);this.horse=Math.floor(t/31)}
   const far=20*Math.log10(Math.max(.001,share))
   this.set(level(placeOf(c),mood)+far,far,now,0)
   this.fill(t,now,.4)
@@ -87,7 +93,7 @@ export class Bed{
    const to=l.still===undefined?people:l.still+far
    if(!v){
     const gain=this.a.createGain(),pan=this.a.createStereoPanner();pan.pan.value=l.pan;gain.gain.value=0
-    gain.connect(pan).connect(this.out);v=this.voices[i]={gain,next:NaN,db:-Infinity}
+    gain.connect(pan).connect(this.out);v=this.voices[i]={gain,pan,next:NaN,db:-Infinity}
     gain.gain.setTargetAtTime(db(to+l.db),now,.06);v.db=to
    }else if(Math.abs(v.db-to)>.25){v.gain.gain.setTargetAtTime(db(to+l.db),now,slow||(to>v.db?1.6*l.lag:l.lag));v.db=to}
   })
@@ -113,7 +119,7 @@ export class Bed{
   if(!b||!take||b.at<t)return
   const src=this.a.createBufferSource(),env=this.a.createGain(),pan=this.a.createStereoPanner()
   src.buffer=take.buffer;env.gain.value=db(b.db-take.loud);pan.pan.value=b.pan
-  src.connect(env).connect(pan).connect(this.out);this.keep(src,env);src.start(now+b.at-t)
+  src.connect(env).connect(pan).connect(this.out);this.nodes.keep(src,env,pan);src.start(now+b.at-t)
  }
  private piece(l:Layer,g:Grain,t:number,now:number,to:AudioNode){
   const take=this.packs.take(l.group,g.take)
@@ -124,12 +130,8 @@ export class Bed{
   src.buffer=take.buffer;src.playbackRate.value=g.rate
   const at=now+Math.max(0,g.at-t)
   env.gain.setValueCurveAtTime(curve,at,long)
-  src.connect(env).connect(to);this.keep(src,env)
+  src.connect(env).connect(to);this.nodes.keep(src,env)
   src.start(at,g.from+late*g.rate,long*g.rate)
- }
- private keep(src:AudioBufferSourceNode,env:GainNode){
-  const n={src,env};this.nodes.add(n)
-  src.onended=()=>{this.nodes.delete(n);src.disconnect();env.disconnect()}
  }
  // The ride is over and nobody calls any more: they turn to each other and talk,
  // through the applause and for a while after it.
@@ -144,8 +146,9 @@ export class Bed{
  // Quiet at once, without a click.
  clear(fade=.02){
   const now=this.a.currentTime
-  for(const v of [...this.voices,...this.leaving]){v.gain.gain.cancelScheduledValues(now);v.gain.gain.setTargetAtTime(0,now,fade)}
-  for(const n of this.nodes)try{n.src.stop(now+fade*6)}catch{}
+  const all=[...this.voices,...this.leaving];if(!all.length&&!this.nodes.size)return
+  for(const v of all){v.gain.gain.cancelScheduledValues(now);v.gain.gain.setTargetAtTime(0,now,fade)}
+  this.nodes.end(fade*6,()=>{for(const v of all){v.gain.disconnect();v.pan.disconnect()}})
   this.voices=[];this.leaving=[];this.course=undefined
  }
 }

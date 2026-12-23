@@ -13,6 +13,7 @@ import {Takes,mix} from './sound/takes'
 import {layers,chorus,type Layer} from './sound/layers'
 import type {Answer} from './sound/answers'
 import {Bed} from './sound/bed'
+import {Sounding,awake} from './sound/sounding'
 import {ovation,burst,verdict,Ovation,type Farewell} from './sound/ovation'
 import {touches,rest,other,type Touch} from './sound/touch'
 import {placeOf} from './sound/place'
@@ -81,7 +82,7 @@ export class ArenaAudio{
  heard?:(h:Heard)=>void
  private location?:Recordings
  private land?:LandSound
- private active=new Set<AudioScheduledSourceNode>()
+ private active?:Sounding
  private samples=new Map<string,AudioBuffer>()
  private channels={} as Record<Bus,GainNode>
  private compressor?:DynamicsCompressorNode
@@ -102,10 +103,6 @@ export class ArenaAudio{
  private detach?:()=>void
  private closeRoom(){this.detach?.();this.detach=undefined;this.room=undefined}
  private correction=0
- private track(source:AudioScheduledSourceNode){
-  this.active.add(source)
-  source.onended=()=>{this.active.delete(source);source.disconnect()}
- }
  // Keep the wind bed alive. Stop scheduled one-shots, including notes that
  // have not yet started. Never re-use the audio epoch across a seek.
  // The stand goes on: the applause plays to its end, and the room it rings in stays.
@@ -114,8 +111,7 @@ export class ArenaAudio{
   this.location?.clear();this.land?.clear();this.bed?.clear();this.dismiss(.1);this.fallen=false
   this.impacts.clear()
   this.barBeat=this.beat=-1;this.clock.reset();this.closeRoom()
-  for(const node of this.active)try{node.stop()}catch{}
-  this.active.clear()
+  this.active?.end(0)
   if(this.a){this.amb?.gain.setTargetAtTime(.002,this.a.currentTime,.017);this.send?.gain.setTargetAtTime(0,this.a.currentTime,.01)}
  }
  // The mix as it leaves the game, for a clip of a replay.
@@ -156,7 +152,7 @@ export class ArenaAudio{
   // The stand is part of the room. A little of it comes back from the walls.
   this.stand=a.createGain();this.stand.connect(this.channels.space)
   const back=a.createGain();back.gain.value=.35;this.stand.connect(back).connect(send)
-  this.bed=new Bed(a,this.stand,this.packs);this.ovation=new Ovation(a,this.stand,this.packs)
+  this.active=new Sounding(a);this.bed=new Bed(a,this.stand,this.packs);this.ovation=new Ovation(a,this.stand,this.packs)
   let buf=this.noise=a.createBuffer(1,a.sampleRate*3,a.sampleRate),b=buf.getChannelData(0)
   for(let i=0;i<b.length;i++)b[i]=Math.random()*2-1
   let wind=a.createBufferSource(),filter=a.createBiquadFilter();wind.buffer=buf;wind.loop=true;filter.type='lowpass';filter.frequency.value=700;wind.connect(filter).connect(this.amb);wind.start()
@@ -200,7 +196,7 @@ export class ArenaAudio{
   let out:AudioNode=src.connect(env)
   if(h.cut){const dull=a.createBiquadFilter();dull.type='lowpass';dull.frequency.value=h.cut;dull.Q.value=-3;out=out.connect(dull)}
   out.connect(pan).connect(dest)
-  this.track(src);src.start(at)
+  this.active?.keep(src,env,pan);src.start(at)
  }
  private part(h:Struck,l:Layer):Part[]{
   const take=this.packs.take(l.group,l.take)
@@ -263,7 +259,7 @@ export class ArenaAudio{
   env.gain.exponentialRampToValueAtTime(.0001,t+dur)
   let stereo=a.createStereoPanner();stereo.pan.value=pan
   source.connect(filter).connect(env).connect(stereo).connect(music?this.music!:this.channels[bus])
-  this.track(source);source.start(t);source.stop(t+dur+.01)
+  this.active?.keep(source,filter,env,stereo);source.start(t);source.stop(t+dur+.01)
  }
  // One sound of the menus, now. It is not stopped by a change of the page: it is
  // the sound of that change.
@@ -299,7 +295,7 @@ export class ArenaAudio{
    const source=a.createBufferSource()
    source.buffer=buffer
    source.connect(this.channels.bell)
-   this.track(source);source.start()
+   this.active?.keep(source);source.start()
   }
   // The stand judges what it has seen. The game may know more and say it in farewell().
   if(e.type===9||e.type===11||e.type===17){
@@ -319,7 +315,7 @@ export class ArenaAudio{
  // gets the same applause.
  private applaud(o:Farewell,seed:number){
   const a=this.a,c=this.course
-  if(!a||!this.ovation||!c||this.fallen||!this.packs.count('clap'))return
+  if(!a||!awake(a)||!this.ovation||!c||this.fallen||!this.packs.count('clap'))return
   // Said a moment later with more in it: only what is new is added.
   const p=this.parting,same=p&&this.applauding&&a.currentTime-p.at<4&&verdict(p.o)===verdict(o)
   const now=same?p:this.parting={at:a.currentTime,seed,o}

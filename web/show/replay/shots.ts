@@ -4,6 +4,7 @@
 // with the horse are the ones of the game (web/view/cameras.ts, by number); the
 // ones on a tripod are made here and lent to the view for a frame.
 import type {Course,Gate} from '../../../content/courses'
+import {free,open} from '../ground'
 import type {At} from './stock'
 export type Eye={at:At,to:At,fov:number,open:number}
 // `look` is what kind of picture it is. Two of a kind never follow each other.
@@ -68,7 +69,8 @@ export function stands(c:Course,p:At,keep=2.1){
 function place(c:Course,list:At[],see:At[],own:number){
  let best=list[0],room=-9
  for(const p of list){
-  const r=stands(c,p)?min(.3,...see.map(q=>sight(c,p,q,own))):-3
+  // Not in a hedge, and with no tree before the horse. A tree is the smaller evil.
+  const r=stands(c,p)?min(.3,free(c,p[0],-p[2]),...see.map(q=>min(sight(c,p,q,own),max(-1,open(c,p,q))))):-3
   if(r>room){room=r;best=p}
   if(r>.25)break
  }
