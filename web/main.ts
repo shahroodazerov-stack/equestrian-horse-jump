@@ -429,7 +429,7 @@ let walkPos=0,inspectionPose:Float32Array
 function walk(){
  if(!arrived(course)){arrive(course,walk);return}
  page('walk','guide');walkPos=0;inspectionPose=new Run(wasm,course,horse,0).s.slice();quality();prepareRide(course,horse);view.reset()
- ui.innerHTML=`<div class="ride-ui"><div class="inline">${btn('back','End inspection','secondary','back')}<h3>${course.name}</h3><strong class="push" id="metres"></strong></div><input aria-label="Position on course" id="walk" type="range" min="0" max="${course.route.length-2}" value="0" step="1"></div>`
+ ui.innerHTML=`<div class="ride-ui"><div class="inline"><b>${titleOf(course)}</b><strong id="metres"></strong>${btn('back','<kbd>Esc</kbd>Back','plain push')}</div><input aria-label="Position on course" id="walk" type="range" min="0" max="${course.route.length-2}" value="0" step="1"></div>`
  walkFrame()
 }
 function walkFrame(){
@@ -1055,6 +1055,8 @@ function action(a:string){
  perform(a)
  if(screen!==from||a.startsWith('tab')&&!a.startsWith('tab-')){
   if(input.device==='pad')relabelPage()
+  // In a replay the arrows step through time until Up or Down asks for the controls.
+  if(screen==='replay')byHand=false
   if(byHand&&!['riding','walk','boot'].includes(screen))land(screen)
  }
 }
@@ -1431,7 +1433,7 @@ function keyDown(e:KeyboardEvent){
  if(e.key!=='Escape'&&on?.matches('input:not([type=range]):not([type=checkbox]),textarea'))return
  if(e.key==='Escape'||e.code==='Backspace'){e.preventDefault();if(!e.repeat){byHand=true;if(screen!=='pause'||photo)action('back');else action('continue')}return}
  if(on?.matches('select')&&!e.key.startsWith('Arrow'))return
- if(screen==='replay'&&!photo&&(!on||on===document.body||!ui.contains(on)||on.id==='seek'||!e.key.startsWith('Arrow')&&!(on.matches('button')&&e.code==='Space'))){
+ if(screen==='replay'&&!photo&&!on?.matches('select')&&(!byHand||!on||on===document.body||on.id==='seek'||!e.key.startsWith('Arrow')&&!(on.matches('button')&&e.code==='Space'))){
   const cmd=({Space:'play',ArrowLeft:'prev',ArrowRight:'next',KeyC:'cam',KeyU:'hud',KeyP:'photo'} as Record<string,string>)[e.code]
   if(cmd){e.preventDefault();if(!e.repeat||cmd==='prev'||cmd==='next')action(cmd);return}
  }

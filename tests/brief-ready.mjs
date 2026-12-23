@@ -37,7 +37,7 @@ try{
  await p.waitForSelector('[data-act=last]')
  const sheet=await p.locator('main').innerText()
  assert.match(sheet,/SIENNA/i)
- assert.match(sheet,/CLEAR ROUND/i)
+ assert.match(sheet,/^Clear$/m)
  assert.equal(await tally('dispose'),await tally('fence'))
  console.log('Resized and queued three gait changes. Sienna cleared the first fence.',sheet.slice(0,90).replaceAll('\n',' '),'GPU fences released',await tally('dispose'))
  await click('home');await p.waitForSelector('.home')

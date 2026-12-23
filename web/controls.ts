@@ -32,7 +32,7 @@ export type Device='keys'|'pad'|'touch'
 const directions:[number,number,string][]=[[12,-1,'go-up'],[13,1,'go-down'],[14,-1,'go-left'],[15,1,'go-right']]
 export class Input{
  held=new Map<string,number>();steps:number[]=[];queue=0;analog=0;pressure=0;triggers=0;pad='';prev:boolean[]=[];capture='';index=-1
- device:Device=matchMedia('(pointer:coarse)').matches?'touch':'keys'
+ device:Device=globalThis.matchMedia?.('(pointer:coarse)').matches?'touch':'keys'
  private repeat=0;private heading='';private pulled=false;private backing=false
  constructor(public cfg:Settings,public action:(a:string)=>void,public steerCam:(x:number,y:number)=>void){}
  ups=()=>1 // Gait steps for one press of the key.

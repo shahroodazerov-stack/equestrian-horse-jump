@@ -2,7 +2,7 @@
 // it changes. The sentence for the line in focus stands beside the list.
 import {layouts,type Settings} from './controls'
 type Key=Exclude<keyof Settings,'bindings'>
-type Line={key:Key,name:string,note:string,items?:string[],range?:[number,number,number],show?:(v:number)=>string,when?:'pad'|'web'}
+type Line={key:Key,name:string,note:string,items?:string[],range?:[number,number,number],show?:(v:number)=>string}
 const percent=(v:number)=>Math.round(v*100)+' %'
 export const sections=['Riding','Controls','Controller','Graphics','Sound','Display','Save data','Credits']
 export const lines:Record<string,Line[]>={
@@ -37,7 +37,7 @@ export const lines:Record<string,Line[]>={
   {key:'spaceMix',name:'Crowd and surroundings',note:'The stands, wind and birds.',range:[0,1,.05],show:percent},
   {key:'bellMix',name:'Bell',note:'The bell at the start and the finish.',range:[0,1,.05],show:percent},
   {key:'cueMix',name:'Take-off tone',note:'The note that says it is time to ask.',range:[0,1,.05],show:percent},
-  {key:'quiet',name:'Night mode',note:'Brings loud and soft sounds closer together.'},
+  {key:'quiet',name:'Reduce loud sounds',note:'Brings loud and soft closer together, for late hours and small speakers.'},
   {key:'mute',name:'Mute',note:'Silences the game.'}],
  Display:[
   {key:'hud',name:'Graphics while riding',note:'Full shows the rider, the plan and the next fence. Minimal keeps faults and time. Off leaves the picture clear.',items:['Full','Minimal','Off']},

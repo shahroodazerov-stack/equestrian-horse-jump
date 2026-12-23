@@ -7,6 +7,7 @@ page.on('pageerror',e=>{err.push(e);console.log('ERROR',e)})
 page.on('console',e=>{if(['error','warning'].includes(e.type()))console.log(e.text().slice(0,230))})
 page.setDefaultTimeout(Number(process.env.TIMEOUT||45000))
 const screenshot=async name=>{await page.screenshot({path:(process.env.OUT||'..')+'/'+name+'.png',timeout:Number(process.env.TIMEOUT||50000)});console.log(name,Date.now(),(await page.locator('main').innerText()).slice(0,300))}
+const leave=async()=>{await click('leave');if(!await page.locator('.home').count())await click('home')}
 const click=async a=>page.locator('[data-act="'+a+'"]').first().click({force:true})
 try {
 // Compare the clock on the scoreboard in the arena with the HUD whenever the
@@ -51,10 +52,10 @@ await page.waitForSelector('#seek');await screenshot('repeat')
 await click('back');await click('home')
 await click('comp');await click('disc1');await click('quick0');await click('start');await page.locator('.hud').waitFor()
 await screenshot('dressage')
-await page.keyboard.press('Escape');await click('leave');await click('home')
+await page.keyboard.press('Escape');await leave()
 await click('train');await click('school3');await click('start');await page.locator('.hud').waitFor()
 await screenshot('country')
-await page.keyboard.press('Escape');await click('leave');await click('home')
+await page.keyboard.press('Escape');await leave()
 await click('comp');await click('disc0');await click('quick3');await click('start');await page.locator('.hud').waitFor()
 await screenshot('night')
 assert.equal(err.length,0)

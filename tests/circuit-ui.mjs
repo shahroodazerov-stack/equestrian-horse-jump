@@ -10,6 +10,12 @@ const errors=[]
 p.on('pageerror',e=>{console.log(e.message);errors.push(e.message)})
 p.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,300))})
 const act=a=>p.locator('[data-act="'+a+'"]').first().click({timeout:60000})
+// A venue sits under its part of the world.
+const city=async i=>{
+ const b=p.locator(`[data-act="city${i}"]`)
+ for(let z=0;!await b.isVisible();z++)await act('zone'+z)
+ await b.click()
+}
 const shot=n=>p.screenshot({path:out+'/'+n+'.jpg',quality:88})
 try{
  await p.goto(process.env.BASE||'http://localhost:5330/?graphics=gl')
@@ -18,7 +24,7 @@ try{
  await act('circuit')
  const titles=new Set()
  for(let i=0;i<32;i++){
-  await act('city'+i)
+  await city(i)
   const names=await p.locator('.classes b').allTextContents()
   assert.equal(names.length,4)
   assert.match(await p.locator('.classes [aria-pressed=true]').innerText(),/Challenge · (21|22|23|24) efforts/i)
@@ -27,7 +33,7 @@ try{
  assert.equal(titles.size,4*32)
  await act('zone1')
  assert.equal(await p.locator('.cities button:visible').count(),6)
- await p.locator('[data-act=city5]').evaluate(b=>b.click())
+ await city(5)
  await act('stable')
  const horses=p.locator('.mounts button')
  assert.equal(await horses.count(),6)
@@ -62,7 +68,7 @@ try{
  assert.match(await p.locator('h2').innerText(),/Vault sprint/i)
  await act('back')
  assert.equal(await p.locator('[data-act=footing0]').getAttribute('class'),'tab active')
- await act('zone3');await act('city6')
+ await city(6)
  assert.match(await p.locator('.mountchip').innerText(),/Selene/)
  await act('stable');await act('mount5');await act('back')
  await act('class0')

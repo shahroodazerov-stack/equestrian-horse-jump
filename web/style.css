@@ -162,6 +162,7 @@ details p{margin-bottom:.6em}
 .credits{columns:2;column-gap:clamp(2rem,4.4vw,6rem)}
 .credits h4{margin:1.2em 0 .2em;break-after:avoid}
 .credits p{font-size:.95em}
+.credits a{color:var(--white);text-underline-offset:.2em;text-decoration-color:#ffffff70}
 .notice{position:fixed;right:var(--edge);top:4vh;max-width:36em;background:var(--white);color:var(--ink);padding:.8em 1.1em;z-index:90;font-weight:560;animation:sheet .2s}
 #preparing{position:fixed;left:var(--edge);bottom:7vh;font-size:1.5rem;font-weight:580;letter-spacing:-.01em;color:#fff;text-shadow:0 1px 14px #000a;pointer-events:none;animation:appear .2s .3s backwards}
 @keyframes appear{from{opacity:0}}

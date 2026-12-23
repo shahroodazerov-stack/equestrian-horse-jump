@@ -10,7 +10,7 @@ try{
  await click('ride');await click('help0');await click('warm');await p.waitForSelector('#hud')
  await p.screenshot({path:'../entrance.png'});console.log(await p.locator('main').innerText())
  await p.keyboard.press('w');await p.keyboard.press('w')
- await p.locator('[data-act="last"]').waitFor({timeout:33000});assert.match(await p.locator('main').innerText(),/CLEAR ROUND/)
+ await p.locator('[data-act="last"]').waitFor({timeout:33000});assert.match(await p.locator('main').innerText(),/^Clear$/m)
  assert.equal(errors.length,0)
  console.log('Warm-up to finish passed.')
 }finally{await b.close()}

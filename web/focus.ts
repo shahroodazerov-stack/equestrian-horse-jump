@@ -12,7 +12,8 @@ function adjust(e:HTMLElement,way:Way){
  if(way==='up'||way==='down')return false
  const step=way==='right'?1:-1
  if(e instanceof HTMLInputElement&&e.type==='range'){
-  const wide=(Number(e.max)-Number(e.min))/20,by=Math.max(Number(e.step)||1,e.id==='seek'||e.id==='walk'?wide/4:Math.round(wide/Number(e.step||1))*Number(e.step||1))
+  // One step a press. The long lines of a replay go by fortieths.
+  const by=e.id==='seek'||e.id==='walk'?(Number(e.max)-Number(e.min))/40:Number(e.step)||1
   e.value=String(Number(e.value)+step*by);e.dispatchEvent(new Event('input',{bubbles:true}));return true
  }
  if(e instanceof HTMLSelectElement){

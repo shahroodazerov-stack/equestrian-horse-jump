@@ -36,7 +36,7 @@ export function map(canvas:HTMLCanvasElement,c:Course,s?:Float32Array,route=c.ro
   ctx.fillStyle=full?'#0b100db3':'#0b100d5c';ctx.strokeStyle='#ffffff8c';ctx.lineWidth=full?1.6:2.4
   let a=dress?10:45,b=dress?30:60
   const middle=dress?30:0
-  ctx.fillRect(px(-a),py(middle+b),2*scale*a,2*scale*b);ctx.strokeRect(px(-a),py(middle+b),2*scale*a,2*scale*b)
+  ctx.fillRect(px(-a),py(middle+b),2*scale*a,2*scale*b);if(py(middle+b)>=0||!full)ctx.strokeRect(px(-a),py(middle+b),2*scale*a,2*scale*b)
  }
  const timed=challenge(c),masters=c.id.startsWith('masters')||timed
  // Split on fence numbers so an entire combination stays together.

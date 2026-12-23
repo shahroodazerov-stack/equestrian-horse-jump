@@ -32,7 +32,7 @@ try{
  await p.evaluate(()=>document.exitFullscreen())
  await p.waitForFunction(()=>!document.fullscreenElement)
  console.log('Entered fullscreen and exited')
- await click('settings');await click('tab3')
+ await click('settings');await click('tab6')
  for(const failure of ['cut','wrong','healthy']){
   fault=failure
   await click('offline')

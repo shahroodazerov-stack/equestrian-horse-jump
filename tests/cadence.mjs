@@ -67,7 +67,7 @@ try{
   await click('continue')
  }
  await p.waitForSelector('[data-act=last]')
- assert.match(await p.locator('main').innerText(),/CLEAR ROUND/)
+ assert.match(await p.locator('main').innerText(),/^Clear$/m)
  const m=await p.evaluate(()=>window.metrics)
  const errorsMs=[],times=new Set()
  for(const [i,[tick,leg,time,now]] of m.hits.entries()){

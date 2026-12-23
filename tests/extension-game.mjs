@@ -8,7 +8,7 @@ try{
  p.on('pageerror',e=>errors.push(e.message))
  await p.goto(process.env.BASE||'http://localhost:4230/game/')
  const click=a=>p.locator('[data-act="'+a+'"]').first().click()
- await click('settings');await click('tab3')
+ await click('settings');await click('tab6')
  await p.waitForFunction(()=>document.querySelector('#pack')?.textContent.includes('MB'))
  await click('offline')
  await p.waitForFunction(()=>document.querySelector('#pack')?.textContent.includes('verified')&&!!navigator.serviceWorker.controller)

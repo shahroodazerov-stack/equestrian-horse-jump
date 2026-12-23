@@ -27,7 +27,7 @@ try{
   await capture('crossing-'+number)
   await p.locator('[data-act="practicebrief"]').waitFor()
   const result=await content()
-  assert.match(result,/CLEAR ROUND/i)
+  assert.match(result,/^Clear$/m)
   console.log('Keyboard ride at fence',number,'passed',result.slice(0,170).replaceAll('\n',' '))
   await capture('crossing-'+number+'-sheet')
   if(number===11){

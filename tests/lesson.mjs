@@ -1,6 +1,7 @@
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 import {mkdirSync} from 'node:fs'
+const out=process.env.OUT||'..'
 const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader']})
 const p=await b.newPage({viewport:{width:1200,height:750}})
 const errors=[]
@@ -8,8 +9,8 @@ p.on('pageerror',e=>{console.log(e.message);errors.push(e.message)})
 p.setDefaultTimeout(40000)
 const click=k=>p.locator('[data-act="'+k+'"]').first().click({force:true})
 const seek=t=>p.locator('#seek').evaluate((e,t)=>{e.value=t;e.dispatchEvent(new Event('input',{bubbles:true}))},t)
-const shot=async name=>{await p.waitForTimeout(600);await p.screenshot({path:'../review/'+name+'.jpg',quality:94})}
-mkdirSync('../review',{recursive:true})
+const shot=async name=>{await p.waitForTimeout(600);await p.screenshot({path:out+'/review/'+name+'.jpg',quality:94})}
+mkdirSync(out+'/review',{recursive:true})
 try{
  await p.goto(process.env.BASE||'http://localhost:4173/')
  await click('archive');await click('compare')

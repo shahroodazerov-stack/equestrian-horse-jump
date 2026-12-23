@@ -95,6 +95,6 @@ try{
  const result=await p.locator('main').innerText()
  console.log(result.slice(0,210),errors.slice(0,4))
  await p.screenshot({path:out+'/sheet.png'})
- assert.match(result,/CLEAR ROUND/)
+ assert.match(result,/^Clear$/m)
  assert.deepEqual(errors,[])
 }finally{await b.close()}
