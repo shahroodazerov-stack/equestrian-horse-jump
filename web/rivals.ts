@@ -303,12 +303,12 @@ export function round(q:Rival,h:Mount,t:Task,r:Dice,falls?:Record<number,number>
  if(field)time=c.limit*(1.075-.12*swift+bell(r)*.028)+stops*11
  else if(t.way==='allowed')time=Math.min(c.limit*(.988-.032*swift+bell(r)*.019),c.limit*1.05)+stops*9
  else{
-  time=c.len/(v*(1+clamp(gainOf(push,t.tall)+clock.swift*swift+clock.day*dare,-.06,.12)))
+  time=c.len/(v*(1+clamp(gainOf(push,t.tall)+clock.swift*swift+clock.day*dare,-.06,.103)))
   // Whoever is slow is still in time, as long as nothing goes wrong.
   const near=c.limit*.93,room=c.limit*.055;if(time>near)time=near+room*(1-Math.exp((near-time)/room))
   time+=stops*9
  }
- time=Math.max(c.len/(v*1.121)*Number(!field),time);time=whole(time*100)/100
+ time=Math.max(c.len/(v*1.103)*Number(!field),time);time=whole(time*100)/100
  const over=Math.max(0,time-c.limit)
  faults+=field?whole(4*Math.ceil(over))/10:Math.ceil(over/(c.mode===3?1:4))
  return [whole(faults*10)/10,time,out,...(t.split?[whole(time*t.split*100)/100]:[])] as Sheet

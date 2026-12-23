@@ -28,16 +28,20 @@ import {desk,join} from '../../web/career/desk'
 import * as P from '../../web/career/plan'
 import type {Due,Plan} from '../../web/career/plan'
 import {chapterAt} from '../../content/season-shape'
+import {strain} from '../../web/career/riding'
 import {bank,type Bank} from './purse'
 
 export type Level='weak'|'fair'|'strong'
-// Chance of a rail at 1.20 m, pace above a quiet canter, chance of a stop and
-// of a bad distance at one fence, and what the reports after a jump average.
+// Chance of a rail at 1.20 m, pace against the clock beside an ordinary one, chance
+// of a stop and of a bad distance at one fence, and what the reports after a jump
+// average. Set beside the riders of balance.ts: a weak one lies between the script
+// that holds one pace and the beginner, a fair one is about as often clear as the
+// good script, a strong one as the nearly perfect one.
 type Skill={rail:number,gain:number,stop:number,miss:number,fall:number,eye:number}
 export const skills:Record<Level,Skill>={
  weak:{rail:.07,gain:-.01,stop:.011,miss:.07,fall:.0022,eye:54},
- fair:{rail:.03,gain:.015,stop:.005,miss:.04,fall:.0010,eye:66},
- strong:{rail:.013,gain:.05,stop:.002,miss:.025,fall:.0005,eye:76}}
+ fair:{rail:.022,gain:.015,stop:.005,miss:.04,fall:.0010,eye:66},
+ strong:{rail:.009,gain:.05,stop:.002,miss:.025,fall:.0005,eye:76}}
 export type At={career:K.Career,memory:Memory,show?:Show,bank?:Bank}
 export type On={
  plan?(plan:Plan,at:At):void          // a new plan, at the start of each chapter
@@ -79,8 +83,8 @@ function rideOne(c:Course,k:Class,stage:number,h:K.Horse,body:Body,habit:Habit,m
  const b=carried(body,h.scope),tiredness=fatigue*b.tired
  const events:RideEvent[]=[],add=(type:number,index:number,tick:number,more:Partial<RideEvent>={})=>events.push({type,index,tick:Math.max(Math.round(tick),(events.at(-1)?.tick??-1)+1),value:0,limb:-1,plane:-1,u:0,v:0,...more})
  const fences=c.g.map((g,i)=>({g,i})).filter(q=>q.g.k&&!q.g.alt),last=fences.at(-1)!.g.num,field=c.mode===2,race=stage>0&&k.kind!=='nations'
- const pace=[6.02,6.43,5.67][K.buildOf(h)]*b.pace*(1+m.gain+(race?.03:0)+bell(r)*.012),whole=field?c.limit*(1.05-m.gain*1.6+bell(r)*.03):c.len/pace
- const hard=(1+Math.max(0,k.tall-120)*.018)*(1+tiredness*1.4)*(race?1.25:1)*b.rail
+ const clock=race||['speed','clock','phases'].includes(k.kind),pace=5.9*b.pace*(1+(clock?m.gain+.075-.05*Math.min(1.2,Math.max(0,(k.tall-120)/40)):m.gain*.2)+bell(r)*.012),whole=field?c.limit*(1.05-m.gain*1.6+bell(r)*.03):c.len/pace
+ const hard=Math.exp(Math.max(0,k.tall-120)*.027)*(1+strain(tiredness)*4)*(clock?1.3:1)*b.rail
  let t=3,wait=0,stops=0,faults=0,over=0
  add(Happens.Start,0,t*120,{value:t*120})
  const tick=(share:number)=>(t+share*whole+wait)*120,end=(status:number,share:number)=>{
