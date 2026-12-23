@@ -1,11 +1,14 @@
 // The times of a round at each fence, out of its final time. A rival has only
-// a final time and faults, so his way there is worked out: the pace the course
-// allows from fence to fence, and a little of his own that is the same every
-// time he rides this course. The last time is exactly his final time.
+// a final time and faults, so his way there is worked out: how scripted riders
+// spent their time on this course in the real simulation, and a little of his
+// own that is the same every time he rides here. A course that nobody has ridden
+// yet is worked out from its line. The last time is exactly his final time.
+// The table is content/splits.json, made by tools/interface/splits.mts.
 // The display while riding, the round report and the standings all read this.
 import {terrain,type Course,type P} from '../../content/courses'
 import {Happens} from '../../content/ride-events'
 import type {Ride} from '../vault'
+import ridden from '../../content/splits.json'
 
 // Seconds since the start line at the take-off of gate `gate`, and since the
 // post before. The finish has num Infinity.
@@ -23,9 +26,9 @@ export function gatesOf(c:Course){
 }
 // Seconds that a good round would need on each section, before it is stretched
 // to a final time. A canter gives way in a bend and gathers at a fence.
-const known=new WeakMap<P[],number[]>()
+const worked=new WeakMap<P[],number[]>()
 export function asked(c:Course){
- const old=known.get(c.route);if(old)return old
+ const old=worked.get(c.route);if(old)return old
  const r=c.route,hill=c.mode===2,base=hill?9.2:6.6,at=[0],turn=[0]
  // The bend over eight metres. A single corner of the line says nothing.
  const span=hill?6:9
@@ -48,7 +51,19 @@ export function asked(c:Course){
   const t=at[k]-last;last=at[k]
   return Math.max(.4,t+.14)
  })
- known.set(c.route,out);return out
+ worked.set(c.route,out);return out
+}
+// The same as parts of the whole, 1 at the finish.
+export const modelled=(c:Course)=>{const w=asked(c),all=w.reduce((a,b)=>a+b,0);let sum=0;return w.map(t=>(sum+=t)/all)}
+// Two letters for each fence: the part of the time that is gone there.
+export const sharesOf=(text:string)=>[...(text.match(/../g)??[]).map(t=>parseInt(t,36)/1296),1]
+// A class rides the tracks of the tour at other heights and mirrored, and calls
+// them gp5mh120x. The time goes to the same places.
+const table=ridden.courses as unknown as Record<string,[string,string]|undefined>
+export const known=(c:Course)=>c.mode===2?undefined:table[c.id.replace(/h\d{3}x?$/,'')]
+function shares(c:Course,posts:number){
+ const row=known(c),out=row&&sharesOf(row[0])
+ return out?.length===posts?out:modelled(c)
 }
 const noise=(text:string)=>{
  let h=2166136261
@@ -56,13 +71,14 @@ const noise=(text:string)=>{
  return ()=>{h=Math.imul(h^h>>>15,2246822507);h=Math.imul(h^h>>>13,3266489909);h^=h>>>16;return (h>>>0)/4294967296}
 }
 export function splitsOf(c:Course,rival:Rival):Post[]{
- const gates=gatesOf(c),want=asked(c)
+ const gates=gatesOf(c),part=shares(c,gates.length),want=part.map((q,i)=>q-(part[i-1]??0))
  if(!(rival.time>0)||!gates.length)return []
  const next=noise(rival.name+'/'+c.id+'/'+(c.circuit?.site??c.land??'')+'/'+rival.time.toFixed(2))
  // One rider is quick early, another late, and nobody is even from fence to
- // fence. Together at most about four in a hundred.
- const late=(next()-.5)*.036,n=gates.length
- const raw=want.map((t,i)=>t*(1+late*(2*(i+.5)/n-1)+(next()-.5)*.045))
+ // fence. As much as the riders of the table differ from each other: a tenth of
+ // a second at a fence, on average.
+ const late=(next()-.5)*.022,n=gates.length
+ const raw=want.map((t,i)=>t*(1+late*(2*(i+.5)/n-1)+(next()-.5)*.034))
  const scale=rival.time/raw.reduce((a,b)=>a+b,0)
  let sum=0,before=0
  return gates.map((g,i)=>{
