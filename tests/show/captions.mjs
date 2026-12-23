@@ -27,7 +27,7 @@ await Promise.all(jobs.map(async([name,viewport,q,touch])=>{
 {
  const context=await browser.newContext({viewport:wide,reducedMotion:'reduce'}),page=await context.newPage()
  await page.goto(base+'case=1');await page.waitForFunction(()=>document.body.dataset.ready==='1')
- assert.equal(await page.evaluate(()=>getComputedStyle(document.querySelector('#spoken p')).animationName),'none')
+ assert.equal(await page.evaluate(()=>getComputedStyle(document.querySelector('#spoken')).animationName),'none')
  // Forty lines in a minute and a half: a screen reader gets the news only.
  const told=await page.evaluate(()=>{
   const c=new window.Captions({caller:'A',expert:'B'}),hud=document.createElement('div');document.body.append(hud);c.attach(hud)
