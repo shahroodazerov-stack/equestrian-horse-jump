@@ -2,12 +2,16 @@
 // The second covers the whole arena once, so grandstands, trees, masts
 // and distant fences all throw a real shadow across the footing.
 import * as T from 'three'
+import {cloudShader} from './light/clouds'
 
 let patched=false
 export function shareSun(){
  if(patched)return
  patched=true
  easeTerminator()
+ const lights=T.ShaderChunk.lights_pars_begin,known='getDirectionalLightInfo(',begin=lights.indexOf(known),close=lights.indexOf('#endif',begin)
+ if(begin<0||close<0)throw Error('Unexpected light declarations')
+ T.ShaderChunk.lights_pars_begin=lights.slice(0,close)+cloudShader+lights.slice(close)
  const chunk=T.ShaderChunk.lights_fragment_begin
  const at=chunk.lastIndexOf('RE_Direct( directLight'),end=chunk.indexOf(';',at)+1
  const loop=chunk.indexOf('directionalLight = directionalLights[ i ]')
@@ -15,7 +19,11 @@ export function shareSun(){
  T.ShaderChunk.lights_fragment_begin=chunk.slice(0,at)+`
   #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 1
    #if UNROLLED_LOOP_INDEX == 0
-   if(receiveShadow&&directionalLights[ 1 ].color.g==0.)directLight.color*=getShadow(directionalShadowMap[ 1 ],directionalLightShadows[ 1 ].shadowMapSize,directionalLightShadows[ 1 ].shadowIntensity,directionalLightShadows[ 1 ].shadowBias,directionalLightShadows[ 1 ].shadowRadius,vDirectionalShadowCoord[ 1 ]);
+   directLight.color*=cloudShade(directionalLights[ 1 ].color,cameraPosition-vViewPosition*mat3(viewMatrix));
+   if(receiveShadow&&directionalLights[ 1 ].color.g<=0.)directLight.color*=getShadow(directionalShadowMap[ 1 ],directionalLightShadows[ 1 ].shadowMapSize,directionalLightShadows[ 1 ].shadowIntensity,directionalLightShadows[ 1 ].shadowBias,directionalLightShadows[ 1 ].shadowRadius,vDirectionalShadowCoord[ 1 ]);
+   #elif UNROLLED_LOOP_INDEX == 1
+   // The distant light carries the clouds and gives no light of its own.
+   if(directionalLights[ 1 ].color.g<=0.)directLight.color=vec3(0.);
    #endif
   #endif
  `+chunk.slice(at,end)+chunk.slice(end)
