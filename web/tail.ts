@@ -5,137 +5,118 @@ import {coat} from '../content/coats'
 import type {Horse} from '../content/wardrobe'
 import * as T from 'three'
 import {mesh,rand,clip,V} from './mesh'
+import {gaits} from './horse/gait-trunk'
+import {strands} from './horse/tail-strands'
 
-// A shared dynamic buffer carries the long locks and fine tips.
-// The root follows the dock. Motion travels down the
-// length of the hair, reconstructed from phase and time on every seek.
-// The tail grows from the end of the dock on the fitted body.
+// The tail in three layers that share one set of curves: a dense heart of
+// broad locks, finer locks over it, and near the camera single strands that
+// run between them (horse/tail-strands.ts).
+// Everything follows from phase and time, so a replay may run backwards.
+//
+// Bone and muscle reach a hand and a half into the tail. There it is slim, the
+// hair lies close, and it points where the horse points it. Hair grows from it
+// along its whole length. From where each lock leaves it, the lock only hangs
+// from the dock and trails in the air. How a rope of hair of this length behaves
+// behind a dock that rises and sinks 12 cm in every stride was worked out once,
+// link by link with weight and wind: a wave of .3 radians in the middle and
+// of .5 at the ends runs down it and arrives half a stride late.
+const LONG=1.358,DOCK=.185                       // metres; share of it that is bone
 const DX=fit.dock[0]-.012,DY=fit.dock[1]-.022
+const ease=(x:number)=>{const u=clip(x);return u*u*(3-2*u)}
+// How far back the quarters reach at the height above the ground, every 5 cm.
+const seat=[-.42,-.70,-.862,-.928,-.950,-.960,-.971,-.981,-.987,-.985,-.976,-.957,-.927,-.890,-.834,-.72]
+const behind=(y:number)=>{const s=clip((y-.85)/.05,0,14.999),i=Math.floor(s);return seat[i]+(seat[i+1]-seat[i])*(s-i)}
 export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse){
- const random=rand(20542),count=low?48:250,n=low?13:21
+ const random=rand(20542),count=low?60:264,n=low?13:21
  const geo=new T.BufferGeometry(),indices:number[]=[],colors:number[]=[]
  const pos=new T.BufferAttribute(new Float32Array(3*count*(n+1)*3),3).setUsage(T.DynamicDrawUsage)
  const {hair:{tail:palette,tip,silver=false},pied}=coat(look?.coat??'darkbay')
- const sun=new T.Color(tip),hair=new T.Color(),snow=new T.Color(0xd6cfc2)
+ const sun=new T.Color(tip),hair=new T.Color(),snow=new T.Color(0xb9b2a4)
  // A tail cut level hangs in one straight line above the fetlocks.
- const level=look?.tail==='banged',full=look?.tail==='full'?1.17:1
- // Keep a dense, shadow-casting core. Wider translucent flyaways
- // remain visible when their physical diameter falls below a pixel.
- const outerFrom=low?.69:.46
- const solidCount=Math.floor(outerFrom*count)+1
- // A subpixel opaque lock leaves disconnected black dots at the
- // end of a sweep. Transfer the final segments to the same pass as
- // the guard hairs. Keep adjoining sections coincident at the join.
- const fadeStart=low?10:17
- // Sections crowd towards the dock, where the hair turns over.
- const along=(j:number)=>(j/n)**(low?1.15:1.3),fine=4*n
- const uv:number[]=[],filament:number[]=[],shell:number[]=[]
+ const level=look?.tail==='banged',full=look?.tail==='full'?1.2:1
+ const fine=4*n,heart=Math.floor((low?.55:.34)*count)
+ // Hair that has been brushed falls into bundles. They part from halfway down.
+ const clumps=Array.from({length:low?12:25},(_,c)=>{
+  const phi=c*2.39996323+.4*random(),dist=c?.34+.86*Math.sqrt(c/(low?11:24)):0
+  return {phi,x:dist*Math.cos(phi),z:dist*Math.sin(phi),wave:random()*6.28,reach:.86+.175*random()**.7,group:c?1+c%6:0,tone:.70+.62*((c*.618+.2)%1)}
+ })
+ const uv:number[]=[],filament:number[]=[]
+ const along=(j:number)=>(j/n)**(low?1.05:1.12)
  const locks=Array.from({length:count},(_,i)=>{
-  const phi=i*2.39996323,dist=Math.sqrt(i/count),outer=i>count*outerFrom
-  const radius=(low?1.145:outer?1.095:1)*dist*(outer?.091:.067)*full
-  const width=full*(low?outer?.0043+.0063*random():.0205+.0158*random():outer?.0042+.0042*random():.0078+.0072*random())
-  // Short cover hairs break up the edge. Keep the dense centre long.
-  const grown=Math.min(1.041,.94+.118*random()-.224*dist**3*random()+.105*dist**3*Math.cos(phi*7)),reach=level?.79+.012*Math.sin(83.367*i):grown
-  // Break up the blunt dark line where the central locks used to
-  // finish together. Shorten neighbouring bundles by different amounts
-  // only over the last third. Keep their anchor, middle and guide.
-  const cut=i===0||level?0:outer?.023*(1+Math.cos(13.1*i)):
-   .013+.048*(.5+.5*Math.sin(phi*5.1))+.089*(.5+.5*Math.sin(83.367*i))**2
-  const group=i===0?0:1+Math.floor(6*((phi/(2*Math.PI)+.46*dist)%1))
+  const inner=i<heart,k=inner?i/heart:(i-heart)/(count-heart),phi=i*2.39996323
+  const dist=i===0?0:inner?.78*Math.sqrt(k):.62+.42*Math.sqrt(random())
+  // Where it grows: over the whole dock, thickest towards its end.
+  const root=i===0?0:i%4===1?-.021+.05*random():DOCK*(inner?1.02*random()**.62:random()**.8)
+  // The hair grows on the back and the sides of the dock. Below it is bare.
+  const turn=((phi/Math.PI+1)%2+2)%2-1,sit=turn*1.95
+  const x=dist*Math.cos(phi),z=dist*Math.sin(phi)
+  let clump=clumps[0],best=9;for(const c of clumps){const d=(c.x-x)**2+(c.z-z)**2+(i?.05*random():0);if(d<best&&(i>0||c===clumps[0])){best=d;clump=c}}
+  const width=full*(low?.052+.020*random():inner?.031+.014*random():.017+.014*random())
+  const grown=clump.reach*(inner?.955+.05*random():.80+.23*random()**.6)
+  const reach=i===0?level?.77:.985:level?Math.min(grown+.1,.775)+.010*Math.sin(83.367*i):Math.max(root+.42,grown+.35*(root-DOCK*.6))
   const tint=new T.Color(palette[i%6])
   // On a coloured horse white hair falls from the sides of the dock.
   if(pied&&Math.sin(phi+.6*dist)>(pied===2?.35:-.25))tint.copy(snow)
-  // Rotate each section independently to break up parallel specular edges.
-  const offsets=Array.from({length:3},(_,j)=>{
-   const a=2*Math.PI*j/3+.73*phi
-   return [Math.cos(a),Math.sin(a)]
-  })
-  const blend=(.62+random()*.47)*(.62+.43*dist)
+  const twist=1.1*(random()-.5),roll=.9*(random()-.5),stay=.15+.55*random(),wave=random()*6.28,curl=.6+.8*random(),bright=(inner?.66:.86)+.42*random()
+  const strip=random()*3,wide=(low?.34:.24)*(.8+.4*random())
   for(let j=0;j<=n;j++)for(let side=0;side<3;side++){
-   const k=3*(i*(n+1)+j),a=k+side,b=k+(side+1)%3
-   if(j)(i<solidCount&&j<=fadeStart?indices:shell).push(a-3,a,b,b,b-3,a-3)
-   const f=along(j),c=blend*(.66+.52*f+.1*Math.sin(8*f+phi))*(side===1?.94:1)
-   // Sun-bleached guard hairs are palest at the ends and outside the plume.
-   // Selene has a darker dock. Pale cover hairs run down the sides
-   // of the tail and pick up the sun much sooner than the undercoat.
-   const bleach=silver?(.10+.34*dist+.16*f+.29*f*dist+.08*Math.cos(3*phi+2*f))
-     : .19*(.24+.76*dist)*f**1.9
-   hair.copy(tint).lerp(sun,bleach)
-   // The pale undercoat scatters light into its own shadow. Ease
-   // the contrast between adjacent locks as they leave the dock,
-   // retaining darker roots and a warmer, flaxen outer layer.
-   const scatter=silver?clip((f-.06)*3)*(.64+.36*dist):0
-   if(scatter)hair.lerp(sun,.31*scatter)
-   const tone=(c+scatter*(.98-c)*.68)*(low?(outer?1.26:1):1.33)
-   const red=tone*hair.r*(1+.02*scatter),green=tone*hair.g*(1+.01*scatter),blue=tone*hair.b*(1-.02*scatter)
-   colors.push(red,green,blue)
+   const a=3*(i*(n+1)+j)+side
+   if(j&&side<2)indices.push(a-3,a,a+1,a+1,a-2,a-3)
+   const f=along(j),h=root+(reach-root)*f
+   // The sun bleaches the ends, and most of all the hair that lies outside.
+   const bleach=silver?(.10+.34*dist+.16*h+.29*h*dist+.08*Math.cos(3*phi+2*h)):.03*dist+.26*(.2+.8*dist)*clip((h-.25)/.75)**2
+   hair.copy(tint).lerp(sun,clip(bleach))
+   const tone=bright*(1+(clump.tone-1)*ease((h-.12)/.25))*(.80+.34*f)*(1+.07*Math.sin(8*h+phi))
+   colors.push(tone*hair.r,tone*hair.g,tone*hair.b)
    uv.push(.93*dist+.016*side,.98*f)
-   // On the three faces of the outer locks, the cross section spans
-   // half, half and all of a feathered fibre strip. Vary the starting
-   // face and shear the grain slightly along each lock.
-   const face=(side+i)%3
-   filament.push(.37*i+(low?outer?.10:.17:outer?.075:.11)*(face===1?.5+.047*Math.sin(13*f+phi):.5*face)*(face===2?1.9:1),.06+.94*f)
+   // Little light reaches the heart of the tail.
+   filament.push(strip+wide*side/2,.066+(level?.74:.92)*f,1-(inner?.62-.42*k:.10)*ease(4*(h-root)+.2)*(1-.5*f))
   }
-  // The rest length and taper are fixed, including the small amount
-  // of extrapolation at the tip of a long lock.
   const sections=Array.from({length:n+1},(_,j)=>{
-   const f=along(j),end=clip((f-.642)/.358),split=end*end*(3-2*end)
-   const h=f*reach-cut*split,s=h*fine,index=Math.min(fine-1,Math.floor(s))
-   const feather=clip((j-fadeStart)/(n-fadeStart))
-   const core=low && dist<.48 ? 1+.25*Math.sin(Math.PI*f) : 1
-   const r=core*(1-.31*dist*f*f)*width*(.7+.3*clip(h*5))*(j<3?[.1,.5,.8][j]:1)*Math.pow(1-f,level?.13:.39+.34*dist**3)
-   // Keep the base tight. The longer undercoat carries the volume
-   // through the lower bend while finer cover hairs escape at the edge.
-   const volume=1+(.31+.32*Number(!outer))*Math.sin(f*2.66)*clip(6*f)
-   const angle=phi+.38*Math.sin(phi*3)+.54*f
-   const crimp=.011*dist*Math.sin(12*h+phi)*clip(6*h)+
-    split*(i===0?0:outer?.046:.032)*Math.sin(phi*13.33+f*5.12)
-   // A denser skirt below the dock. Keep the bone guide, anchored
-   // roots and the taper to a point at every tip.
-   const skirt=which===3?1+(outer?.56:.21)*clip((f-.29)*3.8)+
-    (outer?.53:.36)*clip((f-.41)*3.6):1
-   // These profile terms depend on the groom, never the gait.
-   const joint=clip(1-h/.218),crown=joint*joint*(3-2*joint)
-   const spread=.41+.43*clip(h*5.3)+.17*f*f-.04*crown
-   const flare=clip((h-.40)/.47),sprayGain=flare*flare*(3-2*flare)*dist
-   const edgeGain=dist*dist*clip((h-.21)*2.3)
-   // How far this section still lies along the rump.
-   const lie=clip(1-h/.13)**2
-   return {f,h,lie,crown,spread,sprayGain,edgeGain,
-    loftWave:Math.sin(2.65*f),puffWave:Math.sin(2.18*f),index,a:s-index,r:r*skirt*volume*(1-.32*split)*(i<solidCount?1+.94*feather**2:low?1.18+.22*f:1.71+.44*f),frame:Math.min(fine,Math.round(s)),
-    curlX:crimp*Math.cos(angle),curlZ:crimp*Math.sin(angle)}
+   const f=along(j),h=root+(reach-root)*f,s=h*fine,index=Math.max(0,Math.min(fine-1,Math.floor(s)))
+   const free=(h-root)*LONG,past=(DOCK+h-root)*fine,later=Math.min(fine-1,Math.floor(past))
+   // Slim over the dock, widest at the hocks, then the bundles close.
+   const open=ease(free/.34),part=ease((h-.30)/.48)*.86*(i?1:0)
+   const w=full*(.074+.016*ease((h-.2)/.4)),d=full*(.064+.012*ease((h-.2)/.4))
+   const px=x+(clump.x+.12*(x-clump.x)-x)*part,pz=z+(clump.z+.12*(z-clump.z)-z)*part
+   const crimp=.012*curl*open*Math.sin(9*h+wave)
+   return {f,h,index,a:s-index,later,b:past-later,frame:Math.max(0,Math.min(fine,Math.round(s))),
+    // Leaves the line of the dock and hangs from the place where it grows.
+    fall:ease(free/.24)*(i?stay:0),
+    // The first hairs come out of the skin.
+    under:.013*(1-ease(h*11))*(i?.6:1),
+    q:(i?-.021:0)*Math.cos(sit)*(1-open)-d*px*open+crimp*Math.cos(wave*3),w:.024*Math.sin(sit)*(1-open)+w*pz*open+crimp*Math.sin(wave*3),
+    outer:Math.hypot(px,pz)*open,open,
+    r:.5*width*(.24+.76*ease(free/.22))*(1-.30*ease((f-.45)/.4))*(level?1:1-.62*ease((f-.80)/.22)),
+    turn:Math.atan2(z*w,-x*d)+(twist+roll*f)*ease(free/.3),sway:ease((h-.3)/.7)}
   })
-  return {offsets,group,dist,sections,x:radius*Math.cos(phi),z:radius*Math.sin(phi),wave:random()*6.28}
+  return {group:clump.group,dist,sections,wave,clump:clump.wave,lag:i===0?0:.12+.70*dist*dist}
  })
- geo.setIndex(indices.concat(shell));geo.setAttribute('position',pos);geo.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+ geo.setIndex(indices);geo.setAttribute('position',pos);geo.setAttribute('color',new T.Float32BufferAttribute(colors,3))
  geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
- // The dense core and the loose outer locks share their vertices. Only the
- // outer ones let the background through between the strands.
- geo.setAttribute('uv1',new T.Float32BufferAttribute(filament,2))
+ geo.setAttribute('uv1',new T.Float32BufferAttribute(filament,3))
  const tint=new T.Color(1,1,1),gloss=silver?.8:1
- const o=mesh(parent,geo,hairMaterial({root:tint,tip:tint,own:true,cover:.24,gloss}));o.frustumCulled=false
- geo.setDrawRange(0,indices.length)
+ const o=mesh(parent,geo,hairMaterial({root:tint,tip:tint,own:true,cover:.33,gloss}));o.frustumCulled=false;o.name='Tail'
+ o.customDepthMaterial=hairDepth(true)
  const nor=new T.BufferAttribute(new Float32Array(pos.count*3),3).setUsage(T.DynamicDrawUsage)
  geo.setAttribute('normal',nor)
  // Which way the hair runs, for the glint across it.
  const flow=new T.BufferAttribute(new Float32Array(pos.count*3),3).setUsage(T.DynamicDrawUsage)
  geo.setAttribute('flow',flow)
- const g=new T.BufferGeometry();g.setIndex(shell)
- for(const name of ['position','uv','uv1','color','normal','flow'])g.setAttribute(name,geo.attributes[name])
- g.boundingSphere=new T.Sphere(V(-1.37,1.1,0),2.3)
- const veil=mesh(o,g,hairMaterial({root:tint,tip:tint,own:true,cover:.46,gloss}))
- veil.frustumCulled=false;veil.name='Tail guard hairs';veil.castShadow=!low;veil.customDepthMaterial=hairDepth(true)
+ const single=low?undefined:strands(o,{count,n,colors,gloss,level,heart})
  const ends=locks.map(()=>V())
- const {leg,constrain}=hindClearance()
+ const {leg:limb,constrain}=hindClearance(),hocks=[V(9,.5,0),V(9,.5,0)]
+ const leg=(i:number,points:T.Vector3[])=>{limb(i,points);hocks[i].copy(points[1])}
+ const curves=single?.data
 
  // A small family of curves keeps adjacent locks together. Recompute
  // them analytically so a seek never needs the previous frame.
  const bundles=[0,-.55,-.93,-.36,.28,.97,.62].map(lag=>({
   lag,guide:Array.from({length:n+1},()=>V()),line:Array.from({length:fine+1},()=>V())
  }))
- const guide=bundles[0].line
+ const guide=bundles[0].line,cx=new Float32Array(n+1),cy=cx.slice(),cz=cx.slice(),slid=cx.slice()
  const frames=guide.map(()=>({normal:V(),binormal:V(),fan:0,drift:0,burst:0}))
- const tangent=V(),axis=V(),edge=V(),run=V(),m0=V(),m1=V()
+ const tangent=V(),axis=V(),edge=V(),m0=V(),m1=V()
  // A smooth curve through the links, so the hair never shows a corner.
  function smooth(g:T.Vector3[],line:T.Vector3[]){
   for(let j=0;j<n;j++){
@@ -148,7 +129,10 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse){
   line[fine].copy(g[n])
  }
  function set(t:number,speed:number,phase:number,k:number,bend:number,seek:number,receive:number,touch=Infinity,lead=1,backPitch=0,dock=V(),flight=0,prepare=0,gathering=false){
-  const drive=clip(speed/8),wind=.53*drive+.41*k,beat=drive*(1-k)
+  const drive=clip(speed/8),push=.53*drive+.41*k,beat=drive*(1-k)
+  // What each gait asks of the tail. All of it has faded where the core jumps
+  // from the phase of the trot to that of the canter, and over a fence.
+  const gait=gaits(speed),grounded=1-ease(1.7*k),bound=gait.canter*grounded,moving=clip(speed/1.1)
   const waveAt=(delay:number)=>Math.sin(phase-delay)*(1-seek)+Math.sin(receive-delay)*seek
   const swish=Math.pow(Math.max(0,Math.cos(t*1.26+.43*Math.sin(.91*t))),12)*Math.cos(2.02*t)
   const energy=.72+.23*drive+.08*Math.sin(1.7*t+which)
@@ -211,6 +195,13 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse){
   // The muscular dock leads the flick. The dense hair next to it
   // carries less lift than the tips as the quarters roll down.
   const weight=.50*kick*ramp((touch+.125)/.16)
+  // The dock is carried away from the quarters, more the livelier the gait, and
+  // the wave that its rise and fall sends down the hair arrives half a stride late.
+  const carried=((.46+.10*gait.gallop)*bound*carriage+.20*gait.trot*grounded)*(1-release*pulse(touch-.07,.23))
+  const rolling=(f:number,delay:number)=>carried*(.55+.45*ease(f/.11))*Math.exp(-((f/.25)**4))
+   +bound*(.05+.24*ease((f-.10)/.32)+.20*f**3)*waveAt(1.95+5.97*f+.5*delay)
+   +grounded*moving*gait.trot*.15*ease(f/.4)*Math.cos(2*phase-2.6*2*Math.PI*(f-.34)*.42+.5*delay)
+  const hips=(f:number,delay:number)=>grounded*moving*f*(gait.walk*.20*Math.cos(phase-.7*f-.4*delay)+gait.trot*.11*Math.cos(phase-3.5-1.5*f-.4*delay))
   for(const {guide:path,line,lag} of bundles){
    const drag=Math.max(0,lag)*hang
    let yaw=0,pitch=0
@@ -246,18 +237,18 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse){
     const carryUp=arch?arch*ramp((elapsed-.054)/.353)*(1-ramp((elapsed-.566)/.282))*(1.17-.43*f):0
     const through=inertia?inertia*(.49+f)*ramp((time+.143-.033*f)/.214)*(1-ramp((time-.205-.026*f)/.206)):0
     const desired=through+carryUp+sweep-.325-1.105*(1-Math.exp(-10*f))-.098*Math.sin(5*f)
-       +beat*(.116+.184*f)*(1-release*pulse(touch-.136,.243))+wind*(.28+.91*f)+.14*beat*waveAt(4.55*f+.73*delay)-drape
+       +beat*(.116+.184*f)*(1-release*pulse(touch-.136,.243))+push*(.28+.91*f)+rolling(f,delay)-drape
        +(.68+.73*f-shaft)*lift+stroke+carry-.105*settle+backPitch*(1-Math.exp(-5*f))
     const swing=.095*Math.sin(t*2.3-4*f)+.36*waveAt(4.66*f)*beat*f+
        f*(.22*Math.sin(t*2.9-2.4*f)+.66*swish-.95*bend)+.14*delay*(drive+lift)
-       +landingLead*(.56*lift-.34*settle)*f
+       +landingLead*(.40*lift-.25*settle)*f
     pitch=clip(j===1?desired:pitch+clip(desired-pitch,-6/n,6/n),-1.56,1.29)
     yaw=clip(j===1?swing:yaw+clip(swing-yaw,-4/n,4/n),-.88,.88)
     // The tail swings even when pointing straight down. Rotate the
     // hanging component around the spine after applying the turn.
     // A delayed wave from the pelvis changes sign along the length.
     const side=f*clip((f-.32)/.43)*(1-.96*clip(k+lift*1.8))*(.29*beat*waveAt(5.55*f+.51*delay)+
-      (.085+.15*drive)*Math.sin(2.84*t-2.8*f+which)+.38*swish-.48*bend)
+      (.085+.15*drive)*Math.sin(2.84*t-2.8*f+which)+.38*swish-.48*bend)+hips(f,delay)
     const down=Math.sin(pitch),across=Math.cos(pitch)*Math.sin(yaw)
     path[j].set(-Math.cos(pitch)*Math.cos(yaw),down*Math.cos(side)+across*Math.sin(side),
       across*Math.cos(side)-down*Math.sin(side))
@@ -277,82 +268,77 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse){
    // different times. Use the same impulse on every seek and on both LODs.
    // The centre stretches the fan on longer flights. Keep the
    // loose locks together through the fastest part of that rise.
-   const gust=(.049*release*pulse(age+.042,.153)+.033*momentum*pulse(age-.056,.129))*cohesion
+   const gust=(.027*release*pulse(age+.042,.153)+.047*momentum*pulse(age-.105,.129))*cohesion
    const flare=turn?.063*turn*(1+Math.cos(phase-2.71*f)):0
    a.burst=f*(gust+flare*.65)*drive
    a.fan=f*(.022*drive*f+gust+flare)
    a.drift=.010*drive*f*f*waveAt(4.2*f)
   }
+  const wind=.35+.65*drive,back=dock.x,rise=dock.y
   let v=0
   for(let i=0;i<count;i++){
-   const lock=locks[i]
-   const {x,z,sections,dist,wave,group,offsets}=lock
-   const liftBias=2.16*Math.sin(wave*6.4),sideBias=Math.sin(wave*7)
-   const outside=dist**3,lag=.15+.68*dist**2,path=bundles[group].line
+   const {sections,group,wave,clump,dist,lag}=locks[i],path=bundles[group].line
+   const first=sections[0],row=8*(n+1)*i
+   // Where the lock leaves the dock, and the end of the dock, from where the hair hangs free.
+   m0.lerpVectors(guide[first.index],guide[first.index+1],first.a)
+   m1.lerpVectors(path[first.later],path[first.later+1],first.b)
    for(let j=0;j<=n;j++){
-    // Shorter hairs finish earlier along the same bend. Scaling
-    // a whole curve about the dock pulled its inside apart in a flick.
-    const {f,h,lie,index:section,a,r,frame,curlX,curlZ,crown,spread,sprayGain,edgeGain,loftWave,puffWave}=sections[j]
-    axis.lerpVectors(guide[section],guide[section+1],a)
-    edge.lerpVectors(path[section],path[section+1],a)
-    axis.lerp(edge,lag)
-    run.subVectors(path[section+1],path[section])
-    const curl=Math.sin(wave+8.7*h-.7*t)
-    const {normal:u,binormal:b,fan,drift,burst}=frames[frame]
-    // The main locks bend in groups. Finer strands at the margins
-    // separate under load, with the largest spread near the free ends.
-    const wisp=edgeGain*(.008+.014*f*drive+.18*fan)*
-     Math.sin(13*h+wave*3.4-t*2.9)
-    // Open the tips after the dock lifts. Preserve the initial bend
-    // between the legs. Each group follows its own path on landing.
-    const spray=sprayGain*burst
-    const plumeLift=spray*(liftBias+.87*curl)
-    const twist=.019*dist*curl*f
-    const loft=clip(4*h)*(.24+.26*drive+.52*fan)*loftWave
-    const fibre=loft*dist*(.55+.45*dist)
-    // The dock has a firm core. Keep its crest rounded when
-    // the shaft turns nearly horizontal at forefoot contact.
-    // Break the outline with small, phase-delayed strands, keeping
-    // the base and the first half of the lock packed at the dock.
-    const air=drive*drive*outside*f*f*clip((h-.26)*2.6)
-    const tuft=air*(.042*Math.sin(wave-3.6*h+4.2*t)+.012*Math.sin(10*t-13*h+wave))
-    // Broader locks lift in groups under wind pressure. Give the fine
-    // tips a smaller delayed flutter of their own as the tail streams.
-    const puff=drive*clip((h-.12)*2.7)*puffWave*(.81+.19*k)
-    const loose=puff*(x*(.48+.66*dist)+dist*(.022*Math.sin(3.8*t-5.5*h+group)+.009*curl))
-    const waveLift=loose+tuft+fan*dist*(.42*curl+.35*Math.sin(wave-1.9*f))
-    const q=x*spread*(.69+.16*f+.15*loft+.24*crown)+twist+waveLift+curlX+wisp+plumeLift
-    const w=z*(spread+fibre)+.47*tuft+1.3*twist+drift*dist+curlZ+.53*wisp+spray*sideBias+
-     (.53*fan*dist+.041*fibre)*Math.cos(wave-2.6*h)
-    // The roots sit along a narrow dock on the sloping rump, narrowest at
-    // its head. From there each lock leaves the skin over a hand's breadth.
-    const q0=(x<0?.42:.95)*x*.80,w0=z*.50*(1-.62*clip(-x*16))
-    const rump=DX+.013+1.19*Math.max(0,-q0)+2.85*w0*w0+6*q0*q0-.10*h
-    const ax=dock.x+(rump-1.30*h)*lie+(DX+axis.x+q*u.x+w*b.x)*(1-lie)
-    const by=dock.y+DY+(-q0-.45*h)*lie+(axis.y+q*u.y+w*b.y)*(1-lie)
+    const S=sections[j],{h,a,index}=S,{normal:u,binormal:b,fan,drift,burst}=frames[S.frame]
+    axis.lerpVectors(guide[index],guide[index+1],a)
+    edge.lerpVectors(path[index],path[index+1],a)
+    axis.lerp(edge,lag*S.open)
+    edge.lerpVectors(path[S.later],path[S.later+1],S.b).sub(m1).add(m0)
+    axis.lerp(edge,S.fall)
+    // The bundles open in the wind and when the tail slaps down, each at its own
+    // moment. Single locks at the edge flutter by themselves.
+    const sway=S.sway,apart=1+sway*(.30*drive*drive+(low?5.2:2.6)*fan+(low?2.2:1.5)*burst),stir=sway*drive*S.outer
+    const q=S.q*apart+stir*(.034*Math.sin(clump-3.6*h+4.2*t)+.012*Math.sin(10*t-13*h+wave))+.004*sway*wind*Math.sin(1.7*t+clump)-1.75*burst*sway*S.outer*(.55+Math.sin(wave*6.4))
+    const w=S.w*apart+stir*(.026*Math.sin(clump*1.7-3.1*h+3.7*t)+.010*Math.sin(9*t-12*h+wave*2))+drift*dist+.006*sway*wind*Math.sin(1.3*t+2.1*clump)
+    const x=back+DX+S.under+axis.x+q*u.x+w*b.x,y=rise+DY+axis.y+q*u.y+w*b.y,r=S.r
     // Keep the upper locks between the hocks as they trail behind
     // the saddle. Release the fan towards the tips and on landing.
-    // The launch weight k must not be shadowed by the section
-    // index. Fade from zero at the anchor before drawing the locks in.
     const trail=clip((k-.03)*2.4)*clip(h*5.5)*clip((.79-h)*4.3)
-    const across=w0*lie+(axis.z+q*u.z+w*b.z)*(1-lie)
-    const free=dock.z+across+(trail?trail*(.016*Math.tanh(axis.z/.016)-axis.z-.24*(across-axis.z)):0)
-    const c=constrain(ax,by,free,r)
-    const plump=1.6/Math.max(.02,Math.hypot(q,w))*Math.min(1,.35+dist)
-    for(let side=0;side<3;side++){
-     const du=r*offsets[side][0],dv=r*offsets[side][1]
-     // Light the plume as one rounded body. Each lock only bends the
-     // surface a little, or it would read as a bundle of cords.
-     const nu=offsets[side][0]*.5+q*plump,nv=offsets[side][1]*.5+w*plump
-     const nx=nu*u.x+nv*b.x,ny=nu*u.y+nv*b.y,nz=nu*u.z+nv*b.z,nl=1/Math.max(1e-6,Math.hypot(nx,ny,nz))
-     nor.setXYZ(v,nx*nl,ny*nl,nz*nl)
-     flow.setXYZ(v,run.x,run.y,run.z)
-     pos.setXYZ(v++,ax+du*u.x+dv*b.x,by+du*u.y+dv*b.y,c+du*u.z+dv*b.z)
+    const across=axis.z+q*u.z+w*b.z
+    cx[j]=x;cy[j]=y;cz[j]=dock.z+across+(trail?trail*(.03*Math.tanh(axis.z/.03)-axis.z-.14*(across-axis.z)):0)
+    // Nothing goes into the quarters: the hair lies over them and slides. A hock
+    // that comes up behind takes the hair on its own side with it.
+    let over=y-rise>.84?x-back-behind(y-rise)-.030*(1-S.open)+.35*r:-1,push=over>-.02?over>.02?over:(over+.02)**2/.08:0
+    push*=ease((y-rise-.84)/.10)
+    for(let i=0;i<2;i++){
+     const p=hocks[i],beside=ease(((i?1:-1)*cz[j]+.01)/.07);over=x-p.x+.15+r
+     if(over>0&&beside>0)push=Math.max(push,.17*Math.tanh(over*over/(over+.05)/.17)*beside*Math.exp(-(((y-p.y)/.20)**2)))
     }
-    if(j===n)ends[i].set(ax,by,c)
+    slid[j]=j?push:0
    }
+   // What has been pushed back hangs down from there.
+   for(let j=1;j<=n;j++)slid[j]=Math.max(slid[j],slid[j-1]*(1-.9/n))
+   for(let j=n-1;j>0;j--)slid[j]=Math.max(slid[j],slid[j+1]-1.1/n*sections[j].open)
+   for(let j=0;j<=n;j++){cx[j]-=slid[j];if(sections[j].h>=.06)cz[j]=constrain(cx[j],cy[j],cz[j],sections[j].r)}
+   for(let j=0;j<=n;j++){
+    const S=sections[j],{normal:u,binormal:b}=frames[S.frame],r=S.r,l=Math.max(0,j-1),m=Math.min(n,j+1)
+    tangent.set(cx[m]-cx[l],cy[m]-cy[l],cz[m]-cz[l]).normalize()
+    // The broad side of a lock lies along the surface of the tail, give or take.
+    const co=Math.cos(S.turn),si=Math.sin(S.turn)
+    axis.set(co*u.x+si*b.x,co*u.y+si*b.y,co*u.z+si*b.z).addScaledVector(tangent,-axis.dot(tangent)).normalize()
+    edge.crossVectors(tangent,axis)
+    // Light the tail as one rounded body, and each bundle as a smaller one on it.
+    const even=1/Math.max(.018,Math.hypot(S.q,S.w)),q=S.q*even,w=S.w*even
+    m0.set(q*u.x+w*b.x,q*u.y+w*b.y,q*u.z+w*b.z).addScaledVector(axis,.55)
+    const at=row+4*j,to=row+4*(n+1+j)
+    if(curves){
+     curves[at]=cx[j];curves[at+1]=cy[j];curves[at+2]=cz[j];curves[at+3]=r
+     m1.copy(m0).normalize();curves[to]=m1.x;curves[to+1]=m1.y;curves[to+2]=m1.z
+    }
+    for(let side=-1;side<2;side++){
+     const out=side?-.13*r:.26*r
+     m1.copy(m0).addScaledVector(edge,.55*side).normalize()
+     nor.setXYZ(v,m1.x,m1.y,m1.z);flow.setXYZ(v,tangent.x,tangent.y,tangent.z)
+     pos.setXYZ(v++,cx[j]+side*r*edge.x+out*axis.x,cy[j]+side*r*edge.y+out*axis.y,cz[j]+side*r*edge.z+out*axis.z)
+    }
+   }
+   ends[i].set(cx[n],cy[n],cz[n])
   }
-  pos.needsUpdate=nor.needsUpdate=flow.needsUpdate=true
+  pos.needsUpdate=nor.needsUpdate=flow.needsUpdate=true;single?.done()
  }
  return {set,ends,mesh:o,leg}
 }
