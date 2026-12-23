@@ -1,7 +1,8 @@
 // English words for what the facts hold as numbers.
 import {dateOf,places} from '../../season-plan'
 import {seasonOf,weekOf} from '../../../web/career/memory'
-import type {Memory,Spot} from '../../../web/career/facts'
+import {Ends} from '../../ride-events'
+import type {Memory,Round,Spot} from '../../../web/career/facts'
 import type {Found,Moment} from '../../../web/career/story'
 import {callOf,nick} from '../names'
 
@@ -63,5 +64,30 @@ export function wordsEn(m:Memory,f:Found,o:Moment):Record<string,string>{
  if(f.score){out.you=number(f.score[0]);out.they=number(f.score[1])}
  for(const [k,v] of Object.entries(f.num??{}))out[k]=k==='pos'||k==='nth'?ordinal(v):k==='shows'||k==='wins'||k==='met'||k==='ahead'?times(v):k==='rank'?number(v).replace(/^one hundred/,'hundred'):number(v)
  Object.assign(out,f.name)
+ return out
+}
+// --- For the notebook ---------------------------------------------------------------
+// He writes numbers as they come over the loudspeaker, and fences by their number.
+type Noted={at:number,f:Found,old?:Round,now?:Round}
+export const digits=(s:number)=>(Math.round(Math.abs(s)*100)/100).toFixed(2)
+const short=(s:Spot)=>s.last?'the last':s.kind==='water'?'the water':s.part?number(s.n)+' '+' ABC'[s.part]:({upright:'the upright',oxer:'the oxer',timber:'the timber',brush:'the brush',bank:'the bank',ford:'the ford'} as Record<string,string>)[s.kind]+' at '+number(s.n)
+// How a round was, in two words.
+export function brief(r:Round){
+ if(r.fell)return 'a fall'
+ if(r.end===Ends.Retired)return 'half a round'
+ if(r.end!==Ends.Complete)return 'not to the end'
+ if(r.stops?.length)return r.stops.length>1?'two stops':'one stop'
+ return r.rails?.length?number(r.rails.length)+' down':r.faults?'too slow':'nothing down'
+}
+export function noteEn(m:Memory,e:Noted,was?:{at:number,place?:string}):Record<string,string>{
+ const {f}=e,out:Record<string,string>={}
+ if(f.gap?.s!==undefined)out.gap=digits(f.gap.s)
+ if(f.spot)out.fence=short(f.spot)
+ if(was){out.wasmonth=month(was.at);out.then=month(was.at);if(was.place){out.wasplace=place(was.place);out.inwas=inside(was.place)}}
+ if(e.old)out.old=brief(e.old);if(e.now)out.new=brief(e.now)
+ if(f.num?.gap)out.weeks=weeks(f.num.gap)
+ if(f.num?.stars)out.stars=number(f.num.stars)+' stars'
+ if(f.num?.starts!==undefined)out.out=times(f.num.starts)
+ if(f.num?.wins_!==undefined)out.wins=f.num.wins_?number(f.num.wins_):'none'
  return out
 }

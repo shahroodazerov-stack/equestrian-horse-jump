@@ -5,6 +5,7 @@ import {Ends} from '../../content/ride-events'
 import type {Course,Gate} from '../../content/courses'
 import {answers} from '../../content/story/answers'
 import {classes,courseOf,kinds,type Class} from '../contest'
+import {pages} from './notebook'
 import {blank,cast,riders,type Fact,type FactOf,type FenceKind,type Known,type Memory,type Result,type Rider,type Round,type Said,type Spot,type Theirs,type Trade,type Vow,type Who} from './facts'
 
 // --- Time --------------------------------------------------------------------
@@ -177,7 +178,9 @@ export function warmth(m:Memory,who:Who,now:number):{n:number,why:Reason[]}{
 }
 
 // --- Forgetting ----------------------------------------------------------------------
-export const most=900
+// Enough for thirteen years with every round of your own horses in it, about
+// 400 KB of a save. After that the plain days of the oldest years go.
+export const most=2400
 // Would somebody still talk about it in five years? 0 is no.
 function lasting(m:Memory){
  const keep=new Map<Fact,number>(),mark=(f:Fact|undefined,n:number)=>{if(f)keep.set(f,Math.max(n,keep.get(f)??0))}
@@ -193,6 +196,10 @@ function lasting(m:Memory){
   case 'result':if(f.pos===1)mark(f,2+f.level);if(f.pos&&f.pos<4&&['championship','final','nations'].includes(f.cls))mark(f,9);if(f.led)mark(f,3);break
   case 'round':if(f.fell)mark(f,6);break
  }
+ // Tomek's notebook goes back to the first page. Every round of your own horses
+ // stays, and what the book says about them stays longest.
+ for(const f of m.facts)if((f.k==='round'||f.k==='result'||f.k==='raised'||f.k==='body'||f.k==='home')&&!keep.has(f))mark(f,1)
+ for(const h of Object.keys(m.horses).map(Number))if(h>0)for(const p of pages(m,h))for(const f of p.facts)mark(f,4)
  // The last time each thing was said, so that nobody tells it for the first time twice.
  for(const s of new Map(all(m,'said').map(s=>[s.scene+' '+s.h,s])).values())mark(s,8)
  for(const v of all(m,'vow'))if(!settledVows.has(v.id))mark(v,10)

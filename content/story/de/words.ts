@@ -3,7 +3,8 @@
 // and {die} {den} {dem} for Stute, Wallach and Hengst.
 import {dateOf,places} from '../../season-plan'
 import {seasonOf,weekOf} from '../../../web/career/memory'
-import type {Memory,Spot} from '../../../web/career/facts'
+import {Ends} from '../../ride-events'
+import type {Memory,Round,Spot} from '../../../web/career/facts'
 import type {Found,Moment} from '../../../web/career/story'
 import {callOf,nick} from '../names'
 
@@ -71,5 +72,42 @@ export function wordsDe(m:Memory,f:Found,o:Moment):Record<string,string>{
  if(f.score){out.you=number(f.score[0]);out.they=number(f.score[1])}
  for(const [k,v] of Object.entries(f.num??{}))out[k]=k==='nth'?nth(v):k==='shows'||k==='wins'||k==='met'||k==='ahead'?times(v):['a','b','n'].includes(k)?noun(v):number(v)
  Object.assign(out,f.name)
+ return out
+}
+// --- Für das Heft ----------------------------------------------------------------------
+type Noted={at:number,f:Found,old?:Round,now?:Round}
+export const digits=(s:number)=>(Math.round(Math.abs(s)*100)/100).toFixed(2).replace('.',',')
+// Nominativ, Akkusativ, mit "an", Dativ.
+function short(s:Spot):[string,string,string,string]{
+ if(s.last)return ['der letzte','den letzten','am letzten','dem letzten']
+ if(s.kind==='water')return ['der Graben','den Graben','am Graben','dem Graben']
+ const N=noun(s.n)+(s.part?' '+' ABC'[s.part]:'')
+ if(s.part)return ['die '+N,'die '+N,'an der '+N,'der '+N]
+ const w=({oxer:'Oxer',upright:'Steilsprung'} as Record<string,string>)[s.kind]
+ return w?['der '+w+' an der '+N,'den '+w+' an der '+N,'am '+w+' an der '+N,'dem '+w+' an der '+N]:['die '+N,'die '+N,'an der '+N,'der '+N]
+}
+export function brief(r:Round){
+ if(r.fell)return 'ein Sturz'
+ if(r.end===Ends.Retired)return 'eine halbe Runde'
+ if(r.end!==Ends.Complete)return 'nicht bis zum Ende'
+ if(r.stops?.length)return r.stops.length>1?'zwei Verweigerungen':'eine Verweigerung'
+ return r.rails?.length?poles(r.rails.length):r.faults?'zu langsam':'Null'
+}
+const poles=(n:number)=>n===1?'ein Abwurf':number(n)+' Abwürfe'
+export function noteDe(m:Memory,e:Noted,was?:{at:number,place?:string}):Record<string,string>{
+ const {f}=e,out:Record<string,string>={},mare=f.h!==undefined&&m.horses[f.h]?.sex===0
+ out.erster=mare?'Erste':'Erster';out.zweiter=mare?'Zweite':'Zweiter'
+ if(f.gap?.s!==undefined)out.gap=digits(f.gap.s)
+ if(f.spot)[out.fence,out.denfence,out.amfence,out.demfence]=short(f.spot)
+ if(was){out.wasmonth=month(was.at);out.then=month(was.at);if(was.place)out.wasplace=place(was.place)}
+ if(e.old)out.old=brief(e.old);if(e.now)out.new=brief(e.now)
+ if(f.num?.rails)out.down=poles(f.num.rails)
+ if(f.num?.gap)out.weeks=weeks(f.num.gap)
+ if(f.num?.stars)out.stars=number(f.num.stars)+' Sterne'
+ if(f.num?.starts!==undefined)out.out=times(f.num.starts)
+ if(f.num?.wins_!==undefined)out.wins=f.num.wins_?number(f.num.wins_):'keinen'
+ if(f.heights?.peak)out.peak=(f.heights.peak/100).toFixed(2).replace('.',',')
+ if(f.num?.starts!==undefined)out.starts=f.num.starts===1?'ein':number(f.num.starts)
+ if(f.num?.clear!==undefined)out.clear=f.num.clear===1?'ein':number(f.num.clear)
  return out
 }

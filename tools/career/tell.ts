@@ -33,7 +33,7 @@ const ways:Record<Level,Record<string,number>>={
  strong:{dream:2,water:0,double:0,dontask:0,phone:2,note:0,askme:0,favour:0,rein:0,price:0,question:2,week:1}}
 export type Spoken={told:Told,answer?:number,memory:Memory,at:number,where:Where,place?:string}
 export type Goal={at:number,aims:Aims,memory:Memory,now:Now}
-export type Telling={seed:number,level:Level,seasons:number,team?:string,horse?:string,forget?:boolean,on?:(s:Spoken)=>void}
+export type Telling={seed:number,level:Level,seasons:number,team?:string,horse?:string,forget?:boolean,winter?:(m:Memory,now:number)=>void,on?:(s:Spoken)=>void}
 export function telling(o:Telling){
  const said:Spoken[]=[],goals:Goal[]=[],resting=new Map<number,number>(),sales:{h:number,price:number}[]=[]
  let plan:Plan|undefined,year=1,dawn=false,scratched=false,moments=0
@@ -107,6 +107,7 @@ export function telling(o:Telling){
   season(at,season){
    const y=at.career.state!,then={career:{...at.career,season,state:{...y,week:50}},memory:at.memory};ask(then,'winter');ask(then,'winter');year=at.career.season
    // What nobody would still talk about is forgotten at the end of a year.
+   o.winter?.(at.memory,stamp(year,1))
    if(o.forget){const left=keep(at.memory,stamp(year,1)).facts;at.memory.facts.splice(0,Infinity,...left)}
    if(year<=o.seasons)morning(at)
   }
