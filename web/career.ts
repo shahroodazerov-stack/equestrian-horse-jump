@@ -5,6 +5,7 @@ import {counted,say,tr} from '../content/text'
 import {bell,dice,horseNames,nations,pickOf} from '../content/people'
 import {visit} from '../content/circuit'
 import {calendar,closing,distance,inWeek,opening,places,series,showOf,type Show,type Tour} from '../content/season-plan'
+import {hooks as yard} from './yard/hooks'
 import type {Course} from '../content/courses'
 import {checkedRecord,checkedSlot,recordOf,type HorseRecord,type Slot} from '../content/horse'
 import {classes,courseOf,phaseEnd,pointsOf,prizeOf,settle,sheets,stageName,standings,teamPrize,teams,through,tourPoints,type Class,type Row,type Standing,type Team} from './contest'
@@ -41,7 +42,7 @@ export function newHorse(id:number,look:number,season:number,more:Partial<Horse>
 }
 // Its character, genes and health. A horse from before there were records gets
 // one made from what is known of it, always the same.
-export const recordFor=(y:State,h:Horse):HorseRecord=>h.record??recordOf(h,y.seed)
+export const recordFor=(y:State,h:Horse):HorseRecord=>h.record??yard.record?.(y,h)??recordOf(h,y.seed)
 export type Setup={name:string,team:string,rider:number,look:number,horse:string,hard:number,seed:number}
 export function found(o:Setup,cash=0,owned?:string[],places:Record<string,number>={}):Career{
  const world=people(o.seed,[o.name]),blank=()=>({bronze:{},silver:{},gold:{}})
@@ -399,6 +400,7 @@ export function endWeek(c:Career){
   h.fit=tenth(clamp(h.fit+(away?1.4:h.plan===0?-1.8:h.plan===1?4.4*[1,1.25,1.5][step(y,'gallop')]*(1-h.fit/112):1.2),25,top))
   if(!away&&h.plan===2&&h.grade<Math.min([125,140,150][step(y,'school')],h.scope,ripe(h.age))&&dice(y.seed,'school',c.season,y.week,h.id)()<.5){h.good++;if(h.good>=roundsFor(h.grade)){h.good=0;h.grade+=5}}
  }
+ yard.week?.(y,c.season,v?.horses??[])
  if(!v){const n=lessons(y);c.cash+=n;tally(y,'lessons',n)}
  // The yard waits for its money while the account is overdrawn.
  if(c.cash>0){const n=Math.min(c.cash,upkeep(y));c.cash-=n;tally(y,'keep',-n)}
