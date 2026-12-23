@@ -236,8 +236,11 @@ class Grown:
             P, w = self.X[c].copy(), self.r[c].copy()
             for _ in range(3): P[1:-1] = P[1:-1] * .5 + (P[:-2] + P[2:]) * .25                             # wood grows over its corners
             for _ in range(4): w[1:-1] = w[1:-1] * .5 + (w[:-2] + w[2:]) * .25
-            if len(c) > 3 and c[0] != 0:                                             # it starts inside its parent, with a collar around the fork
-                own = self.r[c[0]]; stout = min(1, w[2] / own); w[:3] *= np.array([.70, 1.25, 1.10]) * (1 - stout) + np.array([.50, .80, .95]) * stout
+            if len(c) > 3 and c[0] != 0:                                             # it starts inside its parent, and the wood of both runs together around the fork
+                own = self.r[c[0]]; r = min(w[2:5].mean(), own); w[:2] = r; run = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]
+                if r > .035:
+                    more = own + r * np.array([-.4, 0, .45, 1.1, 2., 3.4]); at = np.union1d(run, more[(more > 0) & (more < run[-1])]); P = np.stack([np.interp(at, run, P[:, k]) for k in range(3)], 1); w = np.interp(at, run, w); run = at
+                w = np.minimum(w * (1 + .62 * np.exp(-np.maximum(0, run - own * .95) / (1.15 * r))), own * .94)
             out.append((P, w))
         return sorted(out, key=lambda q: -q[1][min(1, len(q[1]) - 1)] * len(q[0]) ** .35)
 
@@ -263,7 +266,7 @@ def tube(P, w, sides, tile, flare=None):
     for q in t: a = unit(a - q * (a @ q)); A.append(a)
     A = np.array(A); B = np.cross(t, A); th = np.linspace(0, 2 * np.pi, sides + 1); R = np.repeat(w[:, None], sides + 1, 1)
     if flare is not None:
-        y = P[:, 1][:, None]; r = np.random.default_rng(flare[1]); k = r.integers(4, 7); lobe = .5 + .5 * np.cos(th * k + r.random() * 6) * .8 + .25 * np.cos(th * (k - 2) + 1); R = R * (1 + flare[0] * np.exp(-np.maximum(y + .05, 0) / .30) * (.25 + .95 * lobe) + .16 * np.exp(-np.maximum(y, 0) / 1.1) * (.6 + .6 * lobe) + .035 * np.cos(th * 3 + y * .5 + 1) + .025 * np.cos(th * 5 - y * .9))
+        y = P[:, 1][:, None]; r = np.random.default_rng(flare[1]); k = r.integers(4, 7); bend = r.random() * 6; lobe = .5 + .5 * np.cos(th * k + bend) * .8 + .25 * np.cos(th * (k - 2) + 1); R = R * (1 + flare[0] * np.exp(-np.maximum(y + .05, 0) / .30) * (.25 + .95 * lobe) + .16 * np.exp(-np.maximum(y, 0) / 1.1) * (.6 + .6 * lobe) + flare[0] * 1.15 * np.exp(-np.maximum(y - .02, 0) / .17) * np.maximum(0, np.cos(th * k + bend)) ** 3 * (.55 + .45 * np.cos(th * 2 + bend * 3)) + .035 * np.cos(th * 3 + y * .5 + 1) + .025 * np.cos(th * 5 - y * .9))
         R *= 1 + .12 * np.exp(-((y - r.uniform(1.2, 2.2)) / .22) ** 2) * np.maximum(0, np.cos(th - r.random() * 6)) ** 4
     n = A[:, None] * np.cos(th)[None, :, None] + B[:, None] * np.sin(th)[None, :, None]; v = P[:, None] + n * R[..., None]; wide = max(1, round(2 * np.pi * w[0] / tile)); run = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]
     uv = np.stack(np.broadcast_arrays((np.linspace(0, 1, sides + 1) * wide)[None], run[:, None] * max(1 / tile, wide / (2 * np.pi * max(w[0], .02)) * .6)), -1); k = np.arange((len(P) - 1) * (sides + 1)).reshape(-1, sides + 1)[:, :-1].ravel(); q = sides + 1; f = np.r_[np.c_[k, k + 1, k + q], np.c_[k + 1, k + q + 1, k + q]]
@@ -277,7 +280,10 @@ def timber(tree, g, most, seed):
     for i, (P, w) in enumerate(tree.limbs()):
         trunk = i == 0; k = spare(P, w, .010 if most > 1e5 else .012 if w.max() > .1 else .030, .05 if trunk else .10)
         if trunk: k |= (P[:, 1] < 2.4)
-        P, w = P[k], w[k]; s = 22 if trunk else 10 if w[1] > .16 else 8 if w[1] > .09 else 6 if w[1] > .045 else 4 if w[1] > .02 else 3; cost = 2 * s * (len(P) - 1)
+        P, w = P[k], w[k]
+        if trunk:                                                                    # more rings where the roots leave it
+            y = P[:, 1]; m = int(np.argmax(y > 1.3)) + 1; old = np.arange(m, dtype=float); new = np.union1d(old, np.interp([.05, .12, .20, .31, .46, .66, .95], y[:m], old)); P = np.r_[np.stack([np.interp(new, old, P[:m, q]) for q in range(3)], 1), P[m:]]; w = np.r_[np.interp(new, old, w[:m]), w[m:]]
+        s = 30 if trunk else 10 if w[1] > .16 else 8 if w[1] > .09 else 6 if w[1] > .045 else 4 if w[1] > .02 else 3; cost = 2 * s * (len(P) - 1)
         if used + cost > most: continue
         used += cost; v, n, u, f = tube(P, w, s, g['tile'], (g['flare'], seed) if trunk else None); V.append(v); N.append(n); U.append(u); F.append(f + at); at += len(v); K.append(np.repeat(w < g['fine'][0] if 'fine' in g else np.zeros(len(w), bool), s + 1))
     return np.concatenate(V), np.concatenate(N), np.concatenate(U), np.concatenate(F), np.concatenate(K)
