@@ -806,7 +806,11 @@ function endRide(retired=false){
  honours(r)
  if(round){advance(round,r,run.s[12]);disk.session=round}
  outcome=course.circuit?classResult(r):undefined
- if(outcome?.place===1){if(twoRounds(outcome.class)){award('grandprix');award('jumpoff')}}
+ if(outcome&&!outcome.waiting&&twoRounds(outcome.class)){
+  if(outcome.place===1)award('grandprix')
+  if(outcome.class!==course&&r.status===1&&!r.score)award('jumpoff')
+ }
+ if(round?.reason==='Championship complete'&&finalRank(round)<=3)award('podium')
  if(new Set(Object.keys(disk.career?.places??{}).map(k=>k.replace(/\D/g,''))).size>=10)award('tour10')
  persist()
  if(!retired&&!cfg.reduced&&run.judge?.saluteTick===run.s[0]){
@@ -882,19 +886,25 @@ function classification(){
   (q.reason==='Championship complete'?primary('salute','Closing salute'):'')+btn('comp','Competition')+btn('home','Main menu'),true)
 }
 let ceremony:Float32Array,ceremonyStart=0
+// The final place: of the team in the team championship, else of the rider. An
+// incomplete team has none.
+function finalRank(q:Session){
+ if(q.id==='team'){
+  const team=q.teams.find(t=>t.team===pairs[q.horse].team)
+  return !team||team.total>=99999?Infinity:1+q.teams.findIndex(t=>Math.abs(t.total-team.total)<.001)
+ }
+ const rows=order(q);return placeOf(q,rows,rows.find(r=>r.player)!)
+}
 function salute(){
  const q=disk.session!,p=pairs[q.horse],program=programs.find(k=>k.id===q.id)!
- const rows=order(q),individual=placeOf(q,rows,rows.find(r=>r.player)!)
- const team=q.teams.find(t=>t.team===p.team)
- const rank=team&&q.id==='team'?1+q.teams.findIndex(t=>Math.abs(t.total-team.total)<.001):individual
- const name=team&&q.id==='team'&&team.total>=99999?'Incomplete':(['','Gold','Silver','Bronze'][rank]||'Place '+rank)
+ const rank=finalRank(q),name=rank===Infinity?'Incomplete':(['','Gold','Silver','Bronze'][rank]||'Place '+rank)
  page('salute','standings')
  const venue=program.stages.at(-1)!
  const still=new Run(wasm,venue,q.horse,1)
  ceremony=still.s.slice()
  ceremony[1]=venue.mode===1?0:5;ceremony[2]=venue.mode===1?30:-21;ceremony[3]=-.23
  quality();prepareRide(venue,q.horse);view.reset()
- view.land.board('FINAL',String(rank),p.team+'   '+p.name,'CHAMPIONSHIP')
+ view.land.board('FINAL',rank===Infinity?'–':String(rank),p.team+'   '+p.name,'CHAMPIONSHIP')
  ui.innerHTML=`<div class="ceremony"><div><span class="tiny">${program.name} · ${p.team}</span><h3>${name} &nbsp; / &nbsp; ${p.name} &amp; ${entryName(course,horse)}</h3></div>${btn('back','Standings','primary','right')}</div>`
  announce(name+' · '+p.name+' and '+p.horse)
  ceremonyStart=performance.now();lastView=0
@@ -907,7 +917,7 @@ function fieldReport(ride:Ride){
   const path=v.wide.map(i=>'Wide '+i).concat(v.stops.map(i=>'Refusal '+i)).join(' · ')
   return '<tr><td>'+btn('moment'+Math.max(0,v.tick-210),v.first===v.last?'Fence '+v.first:v.name,'link')+'</td><td>'+time(v.duration)+'</td><td>'+Math.round(v.pace)+'</td><td>'+(v.load===undefined?'—':Math.round(v.load*100)+'%')+'</td><td>'+v.penalty+'</td><td>'+(path||'Direct')+'</td></tr>'
  })
- const header='<span class="tag">Sector performance</span><p>Speed uses the reference distance, including time spent circling. Load shows accumulated effort at the last fence in each sector. Select a sector to review its final effort.</p>'
+ const header='<span class="tag">Sector performance</span><p>Speed counts the measured distance, so a circle lowers it. Load is the effort in the horse’s legs at the end of the sector.</p>'
  return header+table(['Sector','Split','m/min','Load','Faults','Line'],lines,'Cross-country sector splits')+'<span class="tag">Question by question</span>'
 }
 function results(){

@@ -7,7 +7,7 @@ export const awards={
  lesson:['Ready to compete','Ride all four parts of the lesson clear'],
  gold:['Gold time','Beat the gold time in a Challenge'],
  grandprix:['Grand Prix','Win a Grand Prix'],
- jumpoff:['Against the clock','Win a jump-off'],
+ jumpoff:['Double clear','Clear both rounds of a Grand Prix'],
  tour10:['On the road','Finish a class at ten venues'],
  perfect:['Every distance','Clear a round of ten jumps or more with no early aid'],
  expert:['No marks','Clear a Grand Prix with Expert aids'],
