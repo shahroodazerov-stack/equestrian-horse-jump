@@ -141,7 +141,7 @@ export const result=[
   a18:['Clear for the home rider. Listen to that.',{clean:true,stage:'first',home:true}],
   a19:['{Last} has done it. Clear.',{clean:true,stage:'first'}],
   a20:['That is how the course was meant to be jumped. Clear.',{clean:true,stage:'first',rubs:0}],
-  a21:['It took {dry} rounds to get another one. Clear.',{clean:true,stage:'first',dry:[4,30],clears:[1,30]}],
+  a21:['It took {dry} rounds to get another one. Clear.',{clean:true,stage:'first',dry:[4,30],clears:[1,30]},'dry'],
   a22:['Last to go, and clear. The jump-off has one more.',{clean:true,stage:'first',closer:true}],
   a23:['Over the last, through the finish, clear.',{clean:true,stage:'first'}],
   a24:['{Horse} walks out of here with nothing against {his} name.',{clean:true,stage:'first'}],

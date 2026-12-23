@@ -20,7 +20,9 @@ import {en} from './lines/en'
 import {read} from './moments'
 import type {Situation} from './situation'
 
-let booth:Booth|undefined,captions:Captions|undefined,words:readonly Said[]=[],shown:Run|undefined,over=0,ended=0,turning=false
+let booth:Booth|undefined,captions:Captions|undefined,words:readonly Said[]=[],shown:Run|undefined,over=0,ended=0,page='',turning=false
+// The results have no HUD. The last words stand beside them, on the side of the picture.
+const aside=document.createElement('div');aside.className='hud beside'
 
 const wanted=()=>app.cfg.commentary&&app.lessonAt<0&&!app.rehearsal&&[0,3].includes(app.course.mode)&&(!!app.course.entry||!!app.course.circuit)
 // Where this round stands in its class. A class that is not known gets no words.
@@ -37,8 +39,11 @@ function turn(){
   const hud=el('hud');if(hud&&!hud.querySelector('#spoken'))captions.attach(hud)
   if(app.run!==shown){shown=app.run;if(app.run.replaying)words=replayed(app.run.rec)}
   captions.step(words,app.run.s[0])
- }else if(over)captions.step(words,ended+(performance.now()-over)*.12)
- if(!riding&&!(over&&performance.now()-over<9000)&&app.screen!=='pause'){captions.clear();turning=false;over=0;shown=undefined;return}
+ }else if(over){
+  if(!page){page=app.screen;document.body.append(aside);captions.attach(aside)}
+  captions.step(words,ended+(performance.now()-over)*.12)
+ }
+ if(!riding&&!(over&&app.screen===page&&performance.now()-over<9000)&&app.screen!=='pause'){captions.clear();aside.remove();turning=false;over=0;page='';shown=undefined;return}
  requestAnimationFrame(turn)
 }
 const start=()=>{captions??=new Captions(en.voices);if(!turning){turning=true;requestAnimationFrame(turn)}}
@@ -48,7 +53,7 @@ function replayed(r:Ride):readonly Said[]{
 }
 onRide({
  begin(run,course){
-  booth=undefined;words=[];over=0;shown=run
+  booth=undefined;words=[];over=0;page='';shown=run;aside.remove()
   if(!wanted())return
   const s=situation();if(!s)return
   booth=new Booth(course,s,run.rec.id);words=booth.said;start()
@@ -57,7 +62,7 @@ onRide({
  step(run,live){if(live)booth?.step(run.s);else if(!turning&&run!==shown)start()},
  end(ride,run){
   if(!booth)return
-  booth.end(8);ended=run.s[0];over=performance.now();booth=undefined
+  booth.end(8);ended=run.s[0];over=performance.now();page='';booth=undefined
  },
  leave(){booth=undefined;if(!over)captions?.clear()}
 })

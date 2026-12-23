@@ -1,16 +1,16 @@
 // The two at the microphone in a career: the situation of a class is what the
 // career itself says, and what the career does not know stays unsaid.
 import {strict as assert} from 'node:assert'
-import * as K from '../web/career'
-import {classes} from '../web/contest'
-import {inWeek,places} from '../content/season-plan'
-import {empty} from '../web/sim'
-import {comment,fresh,nextClass} from '../web/show/commentary'
-import {fromCareer} from '../web/show/from-career'
-import {boardFacts,ways} from '../web/show/facts'
-import {en} from '../web/show/lines/en'
-import {read} from '../web/show/moments'
-import {again,ride} from './show/rides'
+import * as K from '../../web/career'
+import {classes} from '../../web/contest'
+import {inWeek,places} from '../../content/season-plan'
+import {empty} from '../../web/sim'
+import {comment,fresh,nextClass} from '../../web/show/commentary'
+import {fromCareer} from '../../web/show/from-career'
+import {boardFacts,ways} from '../../web/show/facts'
+import {en} from '../../web/show/lines/en'
+import {read} from '../../web/show/moments'
+import {again,ride} from './rides'
 
 const N=Number(process.env.ROUNDS??14),c=K.found({name:'Robin Sample',team:'FRA',rider:0,look:0,horse:'Paperboat',hard:1,seed:9});let rounds=0,off=0,first=0,lines=0,again_=0,memory=fresh()
 c.state!.horses[0].age=9;c.state!.horses[0].grade=c.state!.horses[0].scope=165;c.state!.licence=3

@@ -1,7 +1,7 @@
 import {strict as assert} from 'node:assert'
-import {read,Reader} from '../web/show/moments'
-import {empty} from '../web/sim'
-import {again,klass,describe} from './show/rides'
+import {read,Reader} from '../../web/show/moments'
+import {empty} from '../../web/sim'
+import {again,klass,describe} from './rides'
 
 const tally:Record<string,number>={}
 let rides=0,jumps=0

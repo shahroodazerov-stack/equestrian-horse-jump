@@ -1,11 +1,11 @@
 // What has to be true for a sentence to be said. Every rule reads the finished
 // English and looks at the ride, the course and the earlier rounds itself, never
 // at the conditions of the lines, so a condition that is wrong shows up here.
-import {en} from '../web/show/lines/en'
-import {fill,type Said} from '../web/show/commentary'
-import type {Jump,Moment} from '../web/show/moments'
-import {len} from '../content/courses'
-import type {Class,Round} from './show/gp'
+import {en} from '../../web/show/lines/en'
+import {fill,type Said} from '../../web/show/commentary'
+import type {Jump,Moment} from '../../web/show/moments'
+import {len} from '../../content/courses'
+import type {Class,Round} from './gp'
 
 const number:Record<string,number>=Object.fromEntries('no one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty'.split(' ').map((w,i)=>[w,i]))
 for(const [i,t] of ['twenty','thirty','forty','fifty','sixty','seventy'].entries())for(let k=0;k<10;k++)number[k?t+'-'+Object.keys(number)[k]:t]=20+i*10+k

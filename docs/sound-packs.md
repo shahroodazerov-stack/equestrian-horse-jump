@@ -72,4 +72,4 @@ A rub is 0.1 to 3 cm deep and a knock 3 to 39 cm, most of them under 13. `force`
 
 The first run fetches the 47 previews and checks each against its digest. `measure.py` draws waveform and spectrogram of every take beside a real recording and writes a table with attack, length, centre and strong partials. `round.mjs` plays a whole ride through the engine of the game into a file and lists every sound with its time, take, level and place between the moments of the ride.
 
-`tests/takes.ts` rides thirty rounds and checks that no moment is missing or doubled, that no take follows itself and that a seek repeats it. `tests/sound-packs.mjs` decodes the packs in Chromium and checks that every take starts at once and that the game plays without them.
+`tests/sound/takes.test.ts` rides thirty rounds and checks that no moment is missing or doubled, that no take follows itself and that a seek repeats it. `tests/sound/packs.mjs` decodes the packs in Chromium and checks that every take starts at once and that the game plays without them.

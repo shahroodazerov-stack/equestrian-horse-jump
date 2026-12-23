@@ -2,7 +2,7 @@
 // its letters stay readable, it keeps still for those who asked for that, and a
 // screen reader gets few of the words. Needs a dev server, by default on 5182:
 // npx vite --port 5182
-// node tests/commentary-captions.mjs [folder for the pictures]
+// node tests/show/captions.mjs [folder for the pictures]
 import {strict as assert} from 'node:assert'
 import {chromium} from 'playwright'
 const base=(process.env.BASE??'http://localhost:5182')+'/tests/show/captions.html?',out=process.argv[2]

@@ -48,7 +48,7 @@ The row holds the text, the conditions, the topic and, seldom, a weight. The key
 
 What a sentence should sound like: somebody who has ridden, talking to somebody who has watched before. No stacked adjectives, no exclamation marks, no puns, nothing that could be said about tennis. Some lines have two words.
 
-After that run the tests below. If the sentence makes a new kind of claim, write a rule for it in `tests/commentary-rules.ts`.
+After that run the tests below. If the sentence makes a new kind of claim, write a rule for it in `tests/show/rules.ts`.
 
 ## A second language
 
@@ -72,8 +72,8 @@ A language is an object of the type `Tongue`: its lines, the names of its voices
 
 ## Tests
 
-- `npx tsx tests/commentary.ts` rides three Grands Prix with forty riders and a jump-off and checks every sentence. `FULL=1` rides five, `SAY=1` prints how often each rule had something to check. Each class is judged a second time with other faults, because the riders in these tests always make the same ones.
-- `tests/commentary-rules.ts` holds about 230 rules. They read the finished English and look at the ride themselves, never at the conditions of the lines.
-- `npx tsx tests/commentary-career.ts` does the same with a career.
-- `node tests/commentary-captions.mjs` looks at the caption in a browser at eleven sizes and settings. It needs a dev server on port 5182.
+- `npx tsx tests/show/commentary.test.ts` rides three Grands Prix with forty riders and a jump-off and checks every sentence. `FULL=1` rides five, `SAY=1` prints how often each rule had something to check. Each class is judged a second time with other faults, because the riders in these tests always make the same ones.
+- `tests/show/rules.ts` holds about 230 rules. They read the finished English and look at the ride themselves, never at the conditions of the lines.
+- `npx tsx tests/show/career.test.ts` does the same with a career.
+- `node tests/show/captions.mjs` looks at the caption in a browser at eleven sizes and settings. It needs a dev server on port 5182.
 - `npx tsx tests/show/print-class.ts 1 11 out.txt 10` prints ten rounds as a script, with the site, the seed, the file and the number of rounds. `IDS=1` adds the ids.

@@ -25,4 +25,8 @@
 /* A small window with a mouse has the strap, the call and the voices above one
    another. */
 @media (pointer:fine) and (max-width:900px){#spoken{bottom:auto;top:calc(max(3.6vh,14px) + 6.2em);max-width:min(27em,100vw - 2*var(--pad))}}
+/* Beside the results, over the part of the picture they leave free. Where they
+   fill the window the screen reader still gets the words. */
+.beside #spoken{left:auto;right:var(--pad);bottom:max(5vh,20px);max-width:min(26em,38vw);justify-items:end}
+@media (max-width:1000px),(max-aspect-ratio:13/10){.beside #spoken{display:none}}
 @media (prefers-reduced-motion:reduce){#spoken.in b,#spoken.in p{animation:none}}

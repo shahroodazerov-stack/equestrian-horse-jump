@@ -42,7 +42,7 @@ export const going=[
   gc15:['{Last} has the jump-off in sight. It is a long way to see.',{stage:'first',clean:true,left:[4,9],done:[7,18]},'state'],
   gc16:['That is another one crossed off. {Left} to come.',{clean:true,left:[3,14],elem:0},'state'],
   gc17:['This would be the second clear in a row.',{stage:'first',clean:true,run:1,done:[7,18]},'state'],
-  gc18:['It has been {dry} since the last clear, and here is a chance.',{stage:'first',clean:true,dry:[3,30],clears:[1,30],done:[8,18]},'state'],
+  gc18:['It has been {dry} since the last clear, and here is a chance.',{stage:'first',clean:true,dry:[3,30],clears:[1,30],done:[8,18]},'state dry'],
   gc19:['Zero on the board and {left} between that and the finish.',{clean:true,left:[2,12]},'state'],
   gc20:['{Horse} keeps on jumping them.',{clean:true,since:[4,18]},'state'],
   gr1:['One rail is all it has been.',{rails:1,faults:4,since:[2,18]},'state'],

@@ -1,18 +1,18 @@
 // The recorded takes: which one plays, on which bus, and that a class of whole
 // rounds has every sound once. The files themselves are checked in a browser by
-// tests/sound-packs.mjs.
+// tests/sound/packs.mjs.
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {ArenaAudio,busOf,type Heard} from '../web/audio'
-import {Impacts,timbres,type Hit} from '../web/impacts'
-import {Takes,mix} from '../web/sound/takes'
-import {layers,chorus} from '../web/sound/layers'
-import {Answers,people} from '../web/sound/answers'
-import {Reader} from '../web/show/moments'
-import {empty} from '../web/sim'
-import {klass,again} from './show/rides'
-import {coursesAt,stops,visit} from '../content/circuit'
-import {schooling,xc} from '../content/courses'
+import {ArenaAudio,busOf,type Heard} from '../../web/audio'
+import {Impacts,timbres,type Hit} from '../../web/impacts'
+import {Takes,mix} from '../../web/sound/takes'
+import {layers,chorus} from '../../web/sound/layers'
+import {Answers,people} from '../../web/sound/answers'
+import {Reader} from '../../web/show/moments'
+import {empty} from '../../web/sim'
+import {klass,again} from '../show/rides'
+import {coursesAt,stops,visit} from '../../content/circuit'
+import {schooling,xc} from '../../content/courses'
 
 // Never the same take twice in a row, in whatever order the moments are visited,
 // and always the same take for the same moment.

@@ -1,17 +1,17 @@
 // The commentary of whole Grands Prix, checked against the rides themselves and
 // not against the conditions of the lines. SAY=1 prints what every rule saw.
 import {strict as assert} from 'node:assert'
-import {en} from '../web/show/lines/en'
-import {Commentary,comment,fill,holds,seconds} from '../web/show/commentary'
-import {pronounOf} from '../web/show/pronouns'
-import {Reader,type Moment} from '../web/show/moments'
-import {again} from './show/rides'
-import {grandPrix,rest,type Class,type Plan} from './show/gp'
-import {upset} from './show/upset'
-import {share} from './show/print-class'
-import {empty} from '../web/sim'
-import {pages,shown} from '../web/show/reading'
-import {rules,type Ctx} from './commentary-rules'
+import {en} from '../../web/show/lines/en'
+import {Commentary,comment,fill,holds,seconds} from '../../web/show/commentary'
+import {pronounOf} from '../../web/show/pronouns'
+import {Reader,type Moment} from '../../web/show/moments'
+import {again} from './rides'
+import {grandPrix,rest,type Class,type Plan} from './gp'
+import {upset} from './upset'
+import {share} from './print-class'
+import {empty} from '../../web/sim'
+import {pages,shown} from '../../web/show/reading'
+import {rules,type Ctx} from './rules'
 
 // --- The table by itself -------------------------------------------------------
 const ids=new Set<string>(),texts=new Set<string>()

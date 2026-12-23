@@ -209,7 +209,7 @@ export const walk=[
   a5:['We are still waiting for the first clear.',{stage:'first',clears:0,gone:[4,40]},'clears'],
   a6:['Just the one clear so far, from {leader}.',{stage:'first',clears:1,leadClear:true},'clears'],
   a7:['One clear means no jump-off. Two and we have one.',{stage:'first',clears:1,gone:[8,40]},'clears'],
-  a8:['It is {dry} rounds since the last clear.',{stage:'first',dry:[4,30],clears:[1,40]},'clears'],
+  a8:['It is {dry} rounds since the last clear.',{stage:'first',dry:[4,30],clears:[1,40]},'clears dry'],
   a10:['Clears come in runs. We have just had {run}.',{stage:'first',run:[2,6]},'clears'],
   a11:['{Clears} clear from {gone}. The course builder will be happy with that.',{stage:'first',gone:[12,40],is:f=>f.clears!/f.gone!>.14&&f.clears!/f.gone!<.3},'clears'],
   a12:['{Clears} clear from {gone}. They will be putting the fences up next year.',{stage:'first',gone:[12,40],is:f=>f.clears!/f.gone!>.38},'clears'],
