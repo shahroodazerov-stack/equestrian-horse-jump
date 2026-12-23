@@ -275,3 +275,20 @@ tr.me .move{color:inherit}
  .career.giving header{padding:0}
  #ui[data-enter=in] .giving .ribbon{animation:none}
 }
+/* The weekend of a show. */
+.classes2 .role{font-style:normal;color:var(--gold,#d3ae62);margin-right:.7em}
+.seen{font:480 1.1em/1.4 var(--serif);color:var(--white)}
+.goals{margin-top:1rem}
+.goals ul,ul.goals{list-style:none;margin:.2rem 0 0;padding:0}
+.goals li{display:grid;grid-template-columns:minmax(0,1fr);padding:.5em 0 .5em 1.9em;border-top:1px solid var(--line);position:relative}
+.goals li:before{content:'';position:absolute;left:.15em;top:.78em;width:.82em;height:.82em;border:1.5px solid currentColor;border-radius:50%;opacity:.55}
+.goals li.met:before{background:var(--gold,#d3ae62);border-color:var(--gold,#d3ae62);opacity:1}
+.goals small{color:var(--soft)}
+.scales .pick b{font-weight:600}
+.scales .far{text-align:right}
+.scales .pick{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 1.2rem;align-items:start}
+.scales .pick :is(b,small){display:block;white-space:normal}
+.scales .far :is(b,small){white-space:nowrap}
+.ring .stall{gap:1rem}
+.ring .stall .fresh{margin-left:auto;flex:none;width:auto;display:grid;grid-template-columns:auto auto;gap:0 .6rem}
+@media (max-width:1500px){.entry .order :is(td,th):nth-child(4){display:none}}
