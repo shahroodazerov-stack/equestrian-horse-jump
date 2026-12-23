@@ -341,6 +341,9 @@ export const result=[
   z8:['Your winner, {leader}, with {leadHorse}.',{stage:'jumpoff',phase:'after',closer:true},'won!',5],
   z5:['One clear from {gone}, so there is no jump-off. {Leader} has won it.',{stage:'first',phase:'after',closer:true,clears:1},'over!',6],
   z6:['Nobody clear. {Leader} wins it with {leadF}.',{stage:'first',phase:'after',closer:true,clears:0},'over!',6],
+  z9:['No jump-off, then. {Leader} had the only clear round, and that is enough.',{stage:'first',phase:'after',closer:true,clears:1},'over!',5.8],
+  z10:['It is over in one round. {Of} went, and not one of them clear. {Leader} is the best of them.',{stage:'first',phase:'after',closer:true,clears:0},'over!',5.8],
+  z11:['That was the last of them. {Leader} takes it, in {leadT}.',{stage:'jumpoff',phase:'after',closer:true,leadClear:true},'won!',5],
  }),
  ...expert('board',{
   z1:['Go and find the groom. The groom has been up since four.',{stage:'jumpoff',phase:'after',closer:true},'groom!',2],

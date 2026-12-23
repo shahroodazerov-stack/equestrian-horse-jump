@@ -111,7 +111,8 @@ export const going=[
   go6:['The oxer that nobody has had down.',{nshape:'oxer',nfell:0,gone:[8,40]},'spread'],
   go7:['Fence {nnum}, the oxer, and {nfell} rails on its record.',{nshape:'oxer',nfell:[3,40]},'spread'],
   gp1:['{Prev} had this next one down.',{nprev:true},'most'],
-  gp2:['The last {nrow} riders have all hit {nat}.',{nrow:[2,9]},'most'],
+  gp2:['The last {nrow} riders have all hit {nat}.',{nrow:[3,9]},'most'],
+  gp9:['The last two have both had {nat} down.',{nrow:2},'most'],
   gp3:['Nobody has had {nat} down yet.',{nfell:0,gone:[8,40],nelem:0},'most'],
   gp4:['{Nfell} down at {nat} so far.',{nfell:[2,40]},'most'],
   gp5:['Coming up to the one that beat {prev}.',{nprev:true},'most'],
@@ -121,7 +122,7 @@ export const going=[
   gu4:['{Nat}, and the oxer is only {twalk} strides behind it.',{twalk:[3,8],tshape:'oxer',nturn:[60,300]},'line'],
   gu5:['Another short line coming, {nline} efforts.',{nline:[2,4],nturn:[60,300]},'line'],
   gu6:['There is a line of {nline} to come.',{nline:[3,9],nturn:[60,300]},'line'],
-  gu7:['{Nat} first, then a vertical {twalk} strides later.',{twalk:[3,8],tshape:'vertical',nturn:[60,300]},'line']
+  gu7:['{Nat} first, then a vertical {twalk} strides later.',{twalk:[3,8],nshape:['oxer','vertical','water'],tshape:'vertical',nturn:[60,300]},'line']
  }),
  ...expert('next',{
   gw1:['The water wants a longer stride than the last three fences did. {She} {has} the turn to find it.',{nshape:'water',nturn:[60,300]},'water'],

@@ -45,8 +45,10 @@ function check(cls:Class){
   sure(!said.has(s.id),`${s.id} is said twice: ${s.text}`);said.add(s.id)
   const w=s.text.toLowerCase().replace(/[^a-z0-9 ]/g,'');if(w.split(' ').length>2)sure(!words.has(w),`The same words twice: ${s.text}`);words.add(w)
  }
+ // A horse called Clear Harbour or Long Sparrow says nothing about the round.
+ const names=[...new Set(cls.rounds.map(r=>r.sit.horse.name))].sort((a,b)=>b.length-a.length),bare=(t:string)=>names.reduce((s,n)=>s.replaceAll(n,'Ash'),t)
  // The words before the first one comes in.
- for(const s of cls.opening.said){const r=cls.rounds[0],c:Ctx={r,s,t:s.text,jumps:[],down:[],went:[],cls,falls:{}};if(!s.id.includes('/'))for(const q of rules){const x=q.when(c);if(x)sure(q.check(c,x as RegExpExecArray),`${cls.name}, the opening, rule "${q.name}": ${s.text} [${s.id}]`)}}
+ for(const s of cls.opening.said){const r=cls.rounds[0],c:Ctx={r,s,t:bare(s.text),jumps:[],down:[],went:[],cls,falls:{}};if(!s.id.includes('/'))for(const q of rules){const x=q.when(c);if(x)sure(q.check(c,x as RegExpExecArray),`${cls.name}, the opening, rule "${q.name}": ${s.text} [${s.id}]`)}}
  for(const r of cls.rounds){
   const ms=r.reader.moments,end=ms.find(m=>m.kind==='finish'||m.kind==='out'),first=ms[0]?.tick??0,name=`${cls.name} ${r.sit.start.pos} ${r.sit.rider.name}`,stage=r.sit.class.stage
   // Whoever comes in is introduced, by name, before anything else is said.
@@ -61,7 +63,7 @@ function check(cls:Class){
    const named=[...s.text.matchAll(/\b(\d+[A-C]?)\b/g)].map(q=>down.filter(j=>j.label===q[1]).at(-1)).find(Boolean),of=s.group==='later'||s.group==='recap'?named??down.at(-1):last
    const next=r.reader.jumps.find(j=>j.lift>s.at),m=ms.filter(q=>q.tick<=s.at).at(-1)
    // A stop in between, and the next jump is not the one that was meant.
-   const c:Ctx={r,s,t:s.text,jumps,last,next:next&&!ms.some(q=>q.kind==='stop'&&q.tick>s.at&&q.tick<next.lift)?next:undefined,of,down,m,went:s.on==='after'&&over?[...r.sit.went,{name:r.sit.rider.name,horse:r.sit.horse.name,nation:r.sit.rider.nation,faults:end!.faults,time:Math.round(end!.clock*100)/100,...(end!.kind==='out'?{out:true}:{})}]:r.sit.went,cls,...(over?{end}:{}),falls:falls[stage]}
+   const c:Ctx={r,s,t:bare(s.text),jumps,last,next:next&&!ms.some(q=>q.kind==='stop'&&q.tick>s.at&&q.tick<next.lift)?next:undefined,of,down,m,went:s.on==='after'&&over?[...r.sit.went,{name:r.sit.rider.name,horse:r.sit.horse.name,nation:r.sit.rider.nation,faults:end!.faults,time:Math.round(end!.clock*100)/100,...(end!.kind==='out'?{out:true}:{})}]:r.sit.went,cls,...(over?{end}:{}),falls:falls[stage]}
    const half=s.id.includes('/')
    for(const q of rules){const x=q.when(c);if(!x)continue;if(half&&q.name!=='the slot is filled'&&s.group!=='later')continue;ran[q.name]=(ran[q.name]??0)+1;sure(q.check(c,x as RegExpExecArray),`${name}, ${(s.at/120).toFixed(1)} s, rule "${q.name}": ${s.text}  [${s.id}] ${of?JSON.stringify({label:of.label,plane:of.plane,leg:of.leg,strides:of.strides,walked:of.walked,balance:of.balance,aid:of.aid,radius:of.radius}):''}`)}
    // She, he and they belong to this rider and to this horse.
@@ -80,7 +82,7 @@ function check(cls:Class){
    talk.hear([],(ms.at(-1)?.tick??0)+60);talk.after(rest(r.sit));assert.deepEqual(talk.said,r.talk.said)
   }
  }
- for(const stage of ['first','jumpoff'])sure(!!cls.rounds.filter(r=>r.sit.class.stage===stage).at(-1)?.talk.said.some(s=>/^board\.cz/.test(s.id)),`Nobody closes the ${stage}`)
+ for(const stage of ['first','jumpoff'])if(cls.rounds.some(r=>r.sit.class.stage===stage))sure(!!cls.rounds.filter(r=>r.sit.class.stage===stage).at(-1)?.talk.said.some(s=>/^board\.cz/.test(s.id)),`Nobody closes the ${stage} of ${cls.name}`)
  const mean=shares.reduce((n,v)=>n+v,0)/shares.length;return {mean,shares,used:new Set(every.map(([s])=>s.id.split('/')[0])).size}
 }
 const plans:Plan[]=[{site:1,seed:11},{site:0,seed:12,tight:.93},{site:4,seed:13,light:'evening',weather:'dry'},{site:8,seed:21,tall:155},{site:14,seed:14,weather:'rain'}]

@@ -19,7 +19,7 @@ export type Facts={
  cls?:string,tall?:number,metres?:string,stage?:'first'|'second'|'jumpoff',limit?:number,efforts?:number,fences?:number
  // The course: what stands first and last, the numbers of the water and of the
  // treble, how many doubles, left and right turns, efforts in the last line.
- opens?:Shape,closes?:Shape,closeLabel?:string,water?:number,treble?:number,doubles?:number,lefts?:number,rights?:number,rein?:'left'|'right',homeline?:number
+ opens?:Shape,closes?:Shape,closeLabel?:string,water?:number,treble?:number,trebles?:number,doubles?:number,lefts?:number,rights?:number,rein?:'left'|'right',homeline?:number
  // The order and the board. `dry` is how many have gone since the last clear
  // round, `run` how many clears came one after the other, `lead` the best so far.
  pos?:number,of?:number,gone?:number,togo?:number,opener?:boolean,closer?:boolean,half?:boolean
@@ -74,7 +74,7 @@ export type Way={i:number,label:string,num:number,part:number,parts:number,kind:
  // To this fence from the one before: metres and strides between them, the turn
  // in degrees to the right, its tightest radius, and metres along the track.
  room:number,walked:number,turn:number,radius:number,along:number,rel:boolean,dist:'long'|'short'|'fair',line:number}
-const deg=180/Math.PI
+const deg=180/Math.PI,joined=(w:Way)=>w.rel&&w.walked<8
 export function ways(c:Course):Way[]{
  const at=[0];for(let k=1;k<c.route.length;k++)at[k]=at[k-1]+len(c.route[k-1],c.route[k])
  const list:Way[]=[];let from=0
@@ -91,13 +91,14 @@ export function ways(c:Course):Way[]{
    room,walked,turn:turn*deg,radius,along:at[j],rel:!!prev&&Math.abs(turn*deg)<28&&room<35,dist:over>=.2?'long':over<=-.15?'short':'fair',line:1})
   from=j
  })
- for(let k=list.length-2;k>=0;k--)if(list[k+1].rel)list[k].line=list[k+1].line+1
+ // Eight strides and more are a new canter, and no longer the same line.
+ for(let k=list.length-2;k>=0;k--)if(joined(list[k+1]))list[k].line=list[k+1].line+1
  return list
 }
 export function courseFacts(c:Course,all=ways(c)):Facts{
  const a=all[0],z=all.at(-1)!,turns=all.filter(w=>Math.abs(w.turn)>55),lefts=turns.filter(w=>w.turn<0).length,rights=turns.length-lefts,numbers=(s:Shape)=>new Set(all.filter(w=>w.shape===s).map(w=>w.num))
- let home=1;for(let k=all.length-1;k>0&&all[k].rel;k--)home++
- return {opens:a.shape,closes:z.shape,closeLabel:String(z.num),water:all.find(w=>w.shape==='water')?.num,treble:all.find(w=>w.shape==='treble')?.num,doubles:numbers('double').size,lefts,rights,...(lefts&&rights?{}:{rein:lefts?'left' as const:'right' as const}),homeline:home,efforts:all.length,fences:z.num,limit:c.limit}
+ let home=1;for(let k=all.length-1;k>0&&joined(all[k]);k--)home++
+ return {opens:a.shape,closes:z.shape,closeLabel:String(z.num),...(numbers('water').size===1?{water:[...numbers('water')][0]}:{}),...(numbers('treble').size===1?{treble:[...numbers('treble')][0]}:{}),trebles:numbers('treble').size,doubles:numbers('double').size,lefts,rights,...(lefts&&rights?{}:{rein:lefts?'left' as const:'right' as const}),homeline:home,efforts:all.length,fences:z.num,limit:c.limit}
 }
 
 // --- The board ----------------------------------------------------------
@@ -121,8 +122,10 @@ export function boardFacts(s:Situation,all:Way[],limit:number):Facts{
  const n=all.filter(w=>w.kind!=='water').map(w=>({w,n:falls[w.i]??0})).sort((a,b)=>b.n-a.n),of=(k:(w:Way)=>boolean)=>all.filter(k).reduce((q,w)=>q+(falls[w.i]??0),0)
  f.fallen=n.reduce((q,o)=>q+o.n,0);f.peak=n[0]?.n??0;f.margin=f.peak-(n[1]?.n??0)
  if(n[0]?.n){f.worst=n[0].w.label;f.worstN=n[0].n;f.worstKind=n[0].w.shape;if(n[0].n===n[1]?.n){delete f.worst;delete f.worstN;delete f.worstKind}else if(n[1]?.n&&n[1].n!==n[2]?.n){f.worst2=n[1].w.label;f.worst2N=n[1].n}}
- if(all.some(w=>w.shape==='water'))f.waterN=of(w=>w.shape==='water')
- if(all.some(w=>w.shape==='treble'))f.trebleN=of(w=>w.shape==='treble')
+ // Some courses have two of them, and then nobody knows which one is meant.
+ const only=(s:Shape)=>new Set(all.filter(w=>w.shape===s).map(w=>w.num)).size===1
+ if(only('water'))f.waterN=of(w=>w.shape==='water')
+ if(only('treble'))f.trebleN=of(w=>w.shape==='treble')
  f.lastN=of(w=>w===all.at(-1));f.firstN=of(w=>w===all[0])
  return f
 }
@@ -195,8 +198,8 @@ export const nextFacts=(w:Way|undefined,known:Readonly<Record<number,number>>|un
  const falls=known??{};let row=0;for(let k=went.length-1;k>=0&&went[k].downs?.includes(w.i);k--)row++
  const ridden=went.flatMap(q=>q.strides?.[w.i]===undefined?[]:[q.strides[w.i]]),usual=ridden.length>=5?modal(ridden):undefined
  const turn=Math.abs(w.turn),fell=w.parts>1?all.filter(q=>q.num===w.num).reduce((n,q)=>n+(falls[q.i]??0),0):falls[w.i]??0,most=Math.max(...all.map(q=>falls[q.i]??0))
- return {nat:w.parts>1?String(w.num):w.label,nnum:w.num,nkind:w.kind,nshape:w.shape,nelem:w.part,nhigh:w.high,nwide:Math.round(w.wide*100),nlast:w===all.at(-1),nline:w.line,...(known?{nfell:fell}:{}),nmost:most>1&&(falls[w.i]??0)===most&&all.filter(q=>(falls[q.i]??0)===most).length===1,
-  nprev:!!went.at(-1)?.downs?.includes(w.i),nrow:row,...(usual&&usual[1]>ridden.length*.6?{nusual:usual[0]}:{}),...inside(w,all),...(w.i>1?{nturn:Math.round(turn),...(turn>40?{nhand:w.turn<0?'left' as const:'right' as const,nradius:Math.round(w.radius*10)/10}:{}),nrel:w.rel,...(w.rel?{nwalk:w.walked,ndist:w.dist}:{})}:{})}
+ return {nat:w.parts>1?String(w.num):w.label,nnum:w.num,nkind:w.kind,nshape:w.shape,nelem:w.part,nhigh:w.high,nwide:Math.round(w.wide*100),nlast:w===all.at(-1),nline:w.line,...(known&&w.kind!=='water'?{nfell:fell}:{}),nmost:w.kind!=='water'&&most>1&&(falls[w.i]??0)===most&&all.filter(q=>(falls[q.i]??0)===most).length===1,
+  ...(w.kind==='water'?{}:{nprev:!!went.at(-1)?.downs?.includes(w.i),nrow:row}),...(usual&&usual[1]>ridden.length*.6?{nusual:usual[0]}:{}),...inside(w,all),...(w.i>1?{nturn:Math.round(turn),...(turn>40?{nhand:w.turn<0?'left' as const:'right' as const,nradius:Math.round(w.radius*10)/10}:{}),nrel:w.rel,...(w.rel?{nwalk:w.walked,ndist:w.dist}:{})}:{})}
 }
 const inside=(w:Way,all:Way[]):Facts=>{
  const k=all.indexOf(w),b=all[k+1],after=all.slice(k+1).find(q=>q.num!==w.num),f:Facts=w.part===1&&b?{nin:b.walked,...(w.parts>2?{nin2:all[k+2].walked}:{})}:{}

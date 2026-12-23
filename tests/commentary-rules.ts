@@ -40,7 +40,7 @@ const metres=(c:Ctx,a:number,b:number)=>len(c.r.course.g[a].p,c.r.course.g[b].p)
 const walked=(c:Ctx,a?:number,b?:number)=>a===undefined||b===undefined?-1:Math.round((metres(c,a,b)-3.6)/3.65)
 const rides=(c:Ctx,how:string,a?:number,b?:number)=>{if(a===undefined||b===undefined)return false;const q=(metres(c,a,b)-3.6)/3.65,r=q-Math.round(q);return how==='long'?r>.17:how==='short'?r<-.12:r>-.18&&r<.23}
 // Two fences on one line: both stand square to the way from one to the other.
-const inLine=(c:Ctx,a:number,b:number)=>{const g=c.r.course.g,d=len(g[a].p,g[b].p),v=[(g[b].p[0]-g[a].p[0])/d,(g[b].p[1]-g[a].p[1])/d];return d<37&&[a,b].every(k=>v[0]*g[k].d[0]+v[1]*g[k].d[1]>.86)}
+const inLine=(c:Ctx,a:number,b:number)=>{const g=c.r.course.g,d=len(g[a].p,g[b].p),v=[(g[b].p[0]-g[a].p[0])/d,(g[b].p[1]-g[a].p[1])/d];return walked(c,a,b)<8&&[a,b].every(k=>v[0]*g[k].d[0]+v[1]*g[k].d[1]>.86)}
 const chain=(c:Ctx,g?:number)=>{const e=efforts(c);let n=g===undefined?0:1;if(g!==undefined)for(let k=e.indexOf(g);k+1<e.length&&inLine(c,e[k],e[k+1]);k++)n++;return n}
 const toGo=(c:Ctx)=>efforts(c).length-new Set(c.jumps.map(j=>j.gate)).size
 const lastLine=(c:Ctx)=>{const e=efforts(c);let n=1;for(let k=e.length-1;k>0&&inLine(c,e[k-1],e[k]);k--)n++;return n}
@@ -78,14 +78,14 @@ export const rules=[
  rule('it was only a rub',c=>c.s.group==='rub',c=>!!c.of?.touched&&!c.of.down),
  rule('why it fell',c=>c.s.group==='why'&&!c.r.reader.moments.some(m=>m.kind==='stop'&&c.s.at-m.tick<1500&&m.tick<=c.s.at),c=>!!c.last?.touched),
  rule('lost in the turn',at(/\b(turn|corner|way round)\b/i,'later'),c=>!!c.of&&c.of.radius<13&&c.of.balance<.56||!/(went|lost|corner before|Off that|catching|short that|out of the turn|turn happened|In the corner|in the turn)/.test(c.t)),
- rule('asked too soon',at(/stride (too soon|early|before the fence)|too early|asked too soon|leg came/i,'why','later'),c=>!!c.of&&c.of.aid<.4),
+ rule('asked too soon',at(/stride (too soon|early|before the fence)|too early|asked too soon|leg came/i,'why','later','foot'),c=>!!c.of&&c.of.aid<.4),
  rule('a stride left out',at(/was there, and|one stride (out|fewer)|a stride out|leav(e|ing) one out|brave \w+\. it gets/i,'line'),c=>!!c.last?.related&&c.last.strides<c.last.walked),
  rule('a stride more',at(/extra (stride|one)|put the extra|had to add/i,'line'),c=>!!c.last?.related&&c.last.strides>c.last.walked),
  rule('strides',at(new RegExp(`\\b(?:the|in|did|do|counted|rode|line,|quiet) ${N}\\b(?! metres)`,'i'),'line'),(c,x)=>{const n=num(x[1]);return !!c.last&&(n===c.last.strides||n===c.last.walked)||c.went.some(q=>q.strides?.[c.last!.gate]===n)}),
  rule('left or right',at(/\b(?:to the|on the|round to the|off the|A sharp one to the) (left|right)\b|\b(left|right)(?: turn now|-handed)/i,'turn'),(c,x)=>!c.next||(c.next.turn<0?'left':'right')===(x[1]??x[2]).toLowerCase()),
- rule('the treble',c=>riding(c)&&/\btreble\b/i.test(c.t),c=>near(c,g=>partsOf(c,g)===3)),
+ rule('the treble',c=>riding(c)&&/\btreble\b/i.test(c.t),c=>near(c,g=>partsOf(c,g)===3)||c.s.group==='next'&&partsOf(c,following_(c)??-1)===3),
  rule('the double',c=>riding(c)&&/\bdouble\b/i.test(c.t)&&!/double after|double clear/i.test(c.t),c=>near(c,g=>partsOf(c,g)===2)||/then .* double|strides on to the double|, \w+ strides, /i.test(c.t)&&partsOf(c,following(c))===2),
- rule('the water',c=>riding(c)&&/\bwater\b/i.test(c.t),c=>near(c,g=>c.r.course.g[g].k===2)),
+ rule('the water',c=>riding(c)&&/\bwater\b/i.test(c.t),c=>near(c,g=>wet(c,g))||c.s.group==='next'&&wet(c,following_(c)??0)),
  rule('the coming oxer',at(/\boxer\b/i,'next'),c=>!c.next||c.next.kind==='oxer'||/behind it|, \w+ strides, /i.test(c.t)),
  rule('the coming vertical',at(/\b(vertical|upright)\b/i,'next'),c=>!c.next||c.next.kind==='vertical'||/, \w+ strides, |strides later/i.test(c.t)),
  rule('still clear',c=>['run','neat','rub'].includes(c.s.group)&&/\b(still clear|clear so far|clear to here|clean so far|nothing down\.|has not touched|not a rail moved|no faults|clear, )/i.test(c.t),c=>c.down.length===0&&!c.jumps.some(j=>j.wet)&&!c.r.reader.moments.some(m=>m.kind==='stop'&&m.tick<=c.s.at)),
@@ -95,7 +95,7 @@ export const rules=[
  rule('how many to jump',at(new RegExp(`${N} (?:to jump|left|still to come|jumps between|to go|more like|jumps left)\\b`,'i'),'run','rail','neat'),(c,x)=>{const all=c.r.course.g.filter(g=>g.k&&!g.alt).length;return all-new Set(c.jumps.map(j=>j.gate)).size===num(x[1])}),
  rule('faults',at(new RegExp(`\\b${N} faults`,'i'),'rail','run'),(c,x)=>{const f=c.m!.faults,n=num(x[1]);return n===f||n===f+4||/space of a few|cost|on four/.test(c.t)}),
  rule('faults at the end',at(new RegExp(`\\b${N} faults\\b`,'i'),'end'),(c,x)=>num(x[1])===c.end!.faults),
- rule('clear at the end',at(/\bclear\b/i,'end'),c=>c.end!.faults===0||/clear (over|round\b.*short|all the way)|still not clear|could have/i.test(c.t)),
+ rule('clear at the end',c=>c.s.group==='end'&&/\bclear\b/i.test(c.t),c=>c.end!.faults===0||/clear (over|round\b.*short|all the way)|still not clear|could have/i.test(c.t)),
  rule('a time',at(/\b\d+\.\d\d\b(?! m\b)/),(c,x)=>{const t=+x[0],own=c.end?[c.end.clock]:[],all=[...own,...c.went.map(q=>q.time),...(c.r.sit.first?[c.r.sit.first.time]:[])];return all.some(a=>Math.abs(a-t)<.006)||all.some(a=>all.some(b=>Math.abs(Math.abs(a-b)-t)<.011))}),
  rule('the world list',at(new RegExp(`${O} (?:in the world|on the world list|in the rankings|on the list)`,'i')),(c,x)=>num(x[1])===c.r.sit.rider.rank),
  rule('years old',at(/([a-z-]+|\d+)[- ]years?[- ]old/i),(c,x)=>{const w=x[1].toLowerCase(),v=[c.r.sit.horse.age,c.r.sit.rider.age].map(n=>fill('{age}',{age:n},{},en)!.toLowerCase());return v.includes(w)||w==='ten'&&c.r.sit.horse.age===10}),
@@ -125,7 +125,7 @@ export const rules=[
  rule('no one fence to blame',said(/no one fence to blame/),c=>top(c)[0][1]<rails(c)*.2),
  rule('feet in the water',at(new RegExp(`^${N} in the water|water, and ${N} have been|${N} have put a foot`,'i')),(c,x)=>num(x[1]??x[2]??x[3])===efforts(c).filter(g=>wet(c,g)).reduce((n,g)=>n+tally(c,g),0)),
  rule('nobody in the water',said(/nobody has (?:put|had) a foot in|water frightens/i),c=>efforts(c).filter(g=>wet(c,g)).every(g=>tally(c,g)<=(/frightens/.test(c.t)?1:0))),
- rule('the treble’s rails',at(new RegExp(`treble has cost ${N}|^${N} rails in the treble|It has taken ${N} rails`,'i')),(c,x)=>num(x[1]??x[2]??x[3])===efforts(c).filter(g=>partsOf(c,g)===3).reduce((n,g)=>n+tally(c,g),0)),
+ rule('the treble’s rails',at(new RegExp(`treble has cost ${N}|^${N} rails in the treble|It has taken ${N} rails`,'i')),(c,x)=>num(x[1]??x[2]??x[3])===efforts(c).filter(g=>partsOf(c,g)===3&&(c.s.group!=='next'||c.r.course.g[g].num===c.r.course.g[ahead(c)!].num)).reduce((n,g)=>n+tally(c,g),0)),
  rule('the last fence’s rails',at(new RegExp(`last fence has (?:come down|had) ${N}`,'i')),(c,x)=>num(x[1])===tally(c,efforts(c).at(-1)!)),
  rule('the last fence stands',said(/last fence has not fallen|had the last fence down yet/i),c=>!tally(c,efforts(c).at(-1)!)),
  rule('the first fence’s rails',at(new RegExp(`first fence has had ${N}|^${N} have had the first fence|first down\\. Well, ${N} have`,'i')),(c,x)=>num(x[1]??x[2]??x[3])===tally(c,efforts(c)[0])),
@@ -133,7 +133,7 @@ export const rules=[
  // The board: riders.
  rule('on four faults',at(new RegExp(`^${N} (?:have gone home with four|on four faults|with four,|riders are sitting on four|of them have done that|others have done that)|rider\\. ${N} others have the same|\\. ${N} others have the same`,'i')),(c,x)=>num(x[1]??x[2]??x[3])===c.went.filter(q=>!q.out&&q.faults===4).length),
  rule('with none',at(new RegExp(`with four, ${N} with none|^${N} for the jump-off|has ${N} names|^${N} double clear|^First round over\\. ${N} of|gone, and ${N} are in|with ${N} others|that is ${N} and one more|^With ${N} through|class\\. ${N} clear|There have been ${N} clears|^${N} clear\\. With that|only ${N} at the end of it`,'i'),'board','task','run','detail','jump'),(c,x)=>num(x.slice(1).find(Boolean)!)===clears(c)),
- rule('the share of clears',said(/Too many clears|fair track|Is it too hard|what you expected|happy with that|fences up next year|^Only .* starters/i),c=>{const q=clears(c)/c.went.length;return /Too many|next year/.test(c.t)?q>.3:/fair track|happy/.test(c.t)?q>.13&&q<.34:/too hard|^Only/.test(c.t)?q<.2:q>.25}),
+ rule('the share of clears',said(/Too many clears|fair track|Is it too hard|what you expected|builder will be happy|fences up next year|^Only .* starters/i),c=>{const q=clears(c)/c.went.length;return /Too many|next year/.test(c.t)?q>.3:/fair track|happy/.test(c.t)?q>.13&&q<.34:/too hard|^Only/.test(c.t)?q<.2:q>.25}),
  rule('nobody clear',said(/nobody (?:is )?clear|no clear (?:in|on)|waiting for the first clear|jumped this clear yet|nobody clear against|first clear of the day is/i,'board','task','run'),c=>clears(c)===0),
  rule('one clear',said(/only one clear|just the one clear|^one clear (?:from|means)/i),c=>clears(c)===1),
  rule('did not get round',at(new RegExp(`^${N} (?:eliminated|did not get)`,'i')),(c,x)=>num(x[1])===c.went.filter(q=>q.out).length),
@@ -149,7 +149,7 @@ export const rules=[
  rule('nobody near it',said(/Nobody has got near it/),c=>{const q=c.went.filter(q=>!q.out).sort((a,b)=>a.faults-b.faults||a.time-b.time);return q[1].faults>q[0].faults||q[1].time-q[0].time>1.4}),
  rule('half way through the class',said(/Half way through the class|Half of them have gone/),c=>c.went.length*2===c.r.sit.start.of),
  rule('the leader’s score',at(new RegExp(`leads with ${N}|wins it with ${N}`)),(c,x)=>num(x[1]??x[2])===best(c).faults),
- rule('which number to go',at(new RegExp(`^${N} of ${N} in the ring|^Number ${N}(?: of| in the order)|^Round number ${N}|^(Second) to go|^(Third) in|, ${O} to go of`,'i'),'board','who','run'),(c,x)=>num(x[1]??x.slice(3).find(Boolean)!)===c.r.sit.start.pos),
+ rule('which number to go',at(new RegExp(`^${N} of ${N} in the ring|^Number ${N}(?: of| in the order)|^Round number ${N}|^(Second) to go|^(Third) in(?! the world)|, ${O} to go of`,'i'),'board','who','run'),(c,x)=>num(x[1]??x.slice(3).find(Boolean)!)===c.r.sit.start.pos),
  // The course.
  rule('how many fences',at(new RegExp(`^${N} fences, ${N} jumps, ${N} seconds`,'i')),(c,x)=>num(x[1])===Math.max(...efforts(c).map(g=>c.r.course.g[g].num))&&num(x[2])===efforts(c).length&&num(x[3])===c.r.course.limit),
  rule('how many jumps',at(new RegExp(`^${N} jumps in the jump-off|answer ${N} of them|you want ${N} good|^All ${N} of them|mistake in ${N} jumps|Short course, ${N} jumps`,'i')),(c,x)=>num(x.slice(1).find(Boolean)!)===efforts(c).length),
@@ -184,8 +184,8 @@ export const rules=[
  rule('sex',at(/(?:^|with a |, ask a |this )(mare|stallion|gelding)s?\b/i,'pair'),(c,x)=>horse(c).sex===x[1].toLowerCase()||/tell a gelding/i.test(c.t)&&horse(c).sex==='mare'),
  // The way to the next fence.
  rule('strides on the walk',at(new RegExp(`^${N} strides to the|^${N} to the vertical|^${N} strides, then|^${N} strides here`,'i'),'next'),(c,x)=>num(x.slice(1).find(Boolean)!)===walked(c,c.last?.gate,ahead(c))),
- rule('strides after it',at(new RegExp(`(?:, |then |it is |only |short |the |The |normal |walked |vertical )${W}(?: short)?(?: strides|\\.| after| from| to \\d)`),'next'),(c,x)=>num(x[1])===1||[walked(c,ahead(c),following_(c)),walked(c,c.last?.gate,ahead(c)),walked(c,ahead(c),ahead(c,2)),walked(c,ahead(c,2),ahead(c,3))].includes(num(x[1]))),
- rule('how the line rides',at(/\b(long|short|normal)\b/i,'next'),(c,x)=> /longer|shorter|short canter|too short|short line|bit short|a bit long|long way|long time|normal two|for a|a short/i.test(c.t)&&!/short \w+ after/.test(c.t)||rides(c,x[1].toLowerCase(),ahead(c),following_(c))),
+ rule('strides after it',at(new RegExp(`(?:, |then |it is |only |short |the |The |normal |walked |vertical )${W}(?: short)?(?: strides|\\.| after| from| to \\d)`),'next'),(c,x)=>num(x[1])===1||[walked(c,ahead(c),following_(c)),walked(c,c.last?.gate,ahead(c)),walked(c,ahead(c),ahead(c,2)),walked(c,ahead(c,2),ahead(c,3)),walked(c,ahead(c,3),ahead(c,4))].includes(num(x[1]))),
+ rule('how the line rides',at(/\b(long|short|normal)\b/i,'next'),(c,x)=> /longer|shorter|would not be long|short canter|too short|short line|bit short|a bit long|long way|long time|normal two|for a|a short/i.test(c.t)&&!/short \w+ after/.test(c.t)||rides(c,x[1].toLowerCase(),ahead(c),following_(c))),
  rule('inside the double',at(/two strides (?:inside|to repair)|(one)[- ]stride (?:double|in there)|two strides in the double|two strides and two|Two strides, and it is a normal two/i,'next'),(c,x)=>/and two/.test(c.t)?walked(c,ahead(c),ahead(c,2))===2&&walked(c,ahead(c,2),ahead(c,3))===2:walked(c,ahead(c),ahead(c,2))===(x[1]?1:2)),
  rule('height and width',at(/(\d\.\d\d) m/,'next','jump','detail','rail','later','why'),(c,x)=>[ahead(c),c.last?.gate,c.of?.gate].some(g=>g!==undefined&&[c.r.course.g[g].h,c.r.course.g[g].l].some(v=>close(v,+x[1],.006)))),
  rule('one metre sixty',said(/One metre sixty/i),c=>[c.s.group==='next'?ahead(c):(c.of??c.last)?.gate].every(g=>g!==undefined&&close(c.r.course.g[g].h,1.6,.006))),
@@ -254,7 +254,7 @@ export const rules=[
  rule('how many touches',at(new RegExp(`^${N} rubs|^${N} times (?:he|she|it|the horse) has touched|^${N} touches|one of them (was) touched`,'i')),(c,x)=>c.jumps.filter(j=>j.touched&&!j.down).length===(x[4]?1:num(x.slice(1).find(Boolean)!))),
  rule('the round is still clear',said(/clear round is still alive|on course for a clear|jump-off in sight|chance\.$|Zero on the board|Nothing on the floor|All of it up|every one so far|still clear against/i,'rub','run'),c=>!c.down.length&&!c.jumps.some(j=>j.wet)),
  rule('two in that line',said(/both down|two gone|both of them\.|both on the ground|two down in that|two in a row|eight faults in the space|cost .* eight faults|both parts of/i,'recap'),c=>{const [a,b]=c.down.slice(-2);return !!b&&c.jumps.filter(j=>j.land>a.land&&j.land<=b.land).every(j=>j.related)}),
- rule('named rails',c=>c.s.group==='recap'?[...c.t.matchAll(/\b(\d+[A-C]?)\b/g)].map(q=>q[1]) as unknown as RegExpExecArray:null,(c,x)=>x.every(v=>c.down.some(j=>j.label===v)||c.jumps.some(j=>j.wet&&j.label===v))),
+ rule('named rails',c=>c.s.group==='recap'?[...c.t.replace(/^Make that \d+/,'').matchAll(/\b(\d+[A-C]?)\b/g)].map(q=>q[1]) as unknown as RegExpExecArray:null,(c,x)=>x.every(v=>c.down.some(j=>j.label===v)||c.jumps.some(j=>j.wet&&j.label===v))),
  rule('rails at the end',at(new RegExp(`with ${N} rails? behind|^${N} rails to put|^(Two) down\\. Eight|^(Three) down for|^(Two) rails too many|hits ${N} does`,'i'),'end','sum','why'),(c,x)=>c.down.length===num(x.slice(1).find(Boolean)!)),
  rule('one rail and no more',said(/One rail\.|Just \S+\. Four|that did it|one rail short|all at \d|everything else stayed|one mistake in|one down, and out|four faults in it|^One fence\. |clear all the way to|only the last/i,'end','sum'),c=>c.down.length===1&&c.end!.faults===4&&(!/(?:Just|was|all at|ride) \d/.test(c.t)||c.t.includes(c.down[0].label))&&(!/the last/.test(c.t)||c.down[0].last)),
  rule('nothing touched',said(/nothing touched|every rail that|no rescue|never once had to|round to copy|very good horse|how the course was meant/i,'end','sum'),c=>!c.jumps.some(j=>j.touched)),
@@ -277,7 +277,7 @@ export const rules=[
  rule('good boy, good girl',at(/^Good (boy|girl)\.|^Get (him|her) back\./,'neat'),(c,x)=>(horse(c).sex==='mare')===(x[1]==='girl'||x[2]==='her')),
  rule('the middle one',said(/^The middle one|middle of the treble/,'rail'),c=>c.of?.part===2&&c.of.parts===3),
  rule('the last of three',said(/last of three|last part of the treble/i,'rail'),c=>c.of?.part===3),
- rule('the way in, the way out',at(/way (in|out)\b/,'rail'),(c,x)=>x[1]==='in'?c.of?.part===1:c.of!.part===c.of!.parts),
+ rule('the way in, the way out',at(/\bway (in|out)\b/,'rail'),(c,x)=>x[1]==='in'?c.of?.part===1:c.of!.part===c.of!.parts),
  rule('a front leg',said(/^In front\.|knee in the rail/,'rail'),c=>!legs(c.of)),
  rule('a turn behind him',said(/out of the turn and up|round the corner and|tight turn, and|turn like that|on the way round|with a wider turn|no straight ground|still on the bend|only \w+ metres to look/i,'jump'),c=>Math.abs(c.last!.turn)>55&&(!/tight/i.test(c.t)||c.last!.radius<11)),
  rule('compared turns are turns',said(/tightest line|turned shorter|braver turn|turned inside|Wider than anybody|lot of room taken/i,'jump'),c=>Math.abs(c.last!.turn)>55&&c.went.filter(q=>q.radius?.[c.last!.gate]!==undefined).length>=5),

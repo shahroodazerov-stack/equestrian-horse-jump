@@ -42,7 +42,6 @@ export const trouble=[
   c3:['One metre sixty was a hole too high for {horse} there.',{kind:'vertical',high:160}],
   d1:['First part of the double.',{elem:1,parts:2}],
   d2:['Clean in, and the second part goes.',{elem:2,parts:2,is:f=>f.railAt===f.at&&f.rails===1}],
-  d3:['{Num}B is down.',{elem:2}],
   d4:['The way in to the double has gone.',{elem:1,parts:2}],
   d5:['The double at {num} has claimed another.',{parts:2,here:[2,20]}],
   d6:['Down in the treble, first part.',{elem:1,parts:3}],
@@ -263,6 +262,17 @@ export const trouble=[
   a6:['A foot on the tape. Four faults.'],
   a7:['{Horse} has landed short, and the water judge has a flag up.'],
   a8:['The water has got another one.',{waterN:[1,40]}]
+ }),
+ ...expert('foot',{
+  a1:['They look for a print in the plasticine, and they have found one.'],
+  a2:['From up here it looked fine. That is why somebody sits down there.'],
+  a3:['Nobody feels sorry for you at the water. It costs the same as a rail.'],
+  a4:['You need the canter in front of the water, not over it. {She} did not have it.',{tempo:'slow'}],
+  a5:['The leg came a stride early, and from there the tape is too far away.',{why:'early'}],
+  a6:['Four faults for one wet shoe.'],
+  a7:['It is not a fence, it is a distance. You go at it forward and low.',{tempo:['even','slow']}],
+  a8:['Not one rail moved, and then the edge of a tape.',{faults:4,rubs:0}],
+  a9:['Same answer as for everybody else who has been in there. More canter, sooner.',{waterN:[2,40],tempo:'slow'}]
  }),
  ...caller('stop',{
   a1:['No. {He} has stopped.'],a2:['A stop at {nat}.'],a3:['{Horse} says no.'],a4:['{He} will not have it.'],a5:['A refusal. Four faults.'],a6:['Stopped at {nat}. The clock is still running.'],
