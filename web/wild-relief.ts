@@ -47,9 +47,12 @@ export function relief(c:Course):Relief|undefined{
   cut.sort((p,q)=>p-q)
   for(let k=0;k+1<cut.length;k+=2)for(let i=Math.max(0,Math.ceil((cut[k]-x0)/step));i<=Math.min(nx-1,Math.floor((cut[k+1]-x0)/step));i++)inside[j*nx+i]=1
  }
- const h=new Float32Array(N),level=new Float32Array(N).fill(-60),{rise,near:n0,far:n1,knoll,crag}=b.hills
+ const h=new Float32Array(N),level=new Float32Array(N).fill(-60),{near:n0,far:n1,knoll,crag}=b.hills
+ // The hills step aside where a great view opens.
+ let mx=0,mv=0;for(const [x,v] of R){mx+=x/R.length;mv+=v/R.length}
+ const open=(x:number,v:number)=>{if(!b.view)return 1;const [at,half,left]=b.view;let a=Math.abs(Math.atan2(x-mx,v-mv)*180/Math.PI-at)%360;if(a>180)a=360-a;return left+(1-left)*smooth(half*.62,half*1.35,a)}
  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){
-  const n=j*nx+i,x=x0+i*step,v=-(z0+j*step),raw=terrain(x,v),d=route[n],keep=smooth(corridor,corridor+20,d)
+  const n=j*nx+i,x=x0+i*step,v=-(z0+j*step),raw=terrain(x,v),rise=b.hills.rise*open(x,v),d=route[n],keep=smooth(corridor,corridor+20,d)
   let y=raw
   if(l.strand){
    const q=v-l.strand

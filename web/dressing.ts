@@ -3,6 +3,8 @@ import {sow,potted} from './flora'
 import * as T from 'three'
 import {fordsOf,type Course,type Gate} from '../content/courses'
 import {heightOn} from './wild-relief'
+import {waterAt} from '../content/country'
+import {biomes} from './wild-lands'
 import {V,mesh,box,rod,group,bake} from './mesh'
 
 const drifts=[...potted,['yellow','white'],['violet','lilac']] as const
@@ -12,16 +14,19 @@ export function fieldMargin(local:T.Group,c:Course,g:Gate){
  if(!g.k||g.alt)return
  const split=c.g.some(f=>f.num===g.num&&f.alt)
  const at=(x:number,z:number)=>heightOn(c,g.p[0]+x*g.d[1]-z*g.d[0],g.p[1]-x*g.d[0]-z*g.d[1])-local.position.y
- const ink=0x0d52a0,linen=0xfffcef
+ // Posts and tents keep to dry ground.
+ const dry=(x:number,z:number)=>{if(!c.land)return true;const a=g.p[0]+x*g.d[1]-z*g.d[0],b=g.p[1]-x*g.d[0]-z*g.d[1];return heightOn(c,a,b)>(waterAt(c,a,b)??-99)+.12}
+ const ink=c.land?biomes[c.land].canvas:0x0d52a0,linen=c.land?0xf3ecdc:0xfffcef
  const furniture=group(local)
  for(const side of [-1,1]){
   const offset=side*ropeOffset(c,g)
   // Rope hangs from the post caps and follows each slope.
   for(let k=-5;k<=4;k++){
    const z=k*4.8,x=offset,y=at(x,z)
+   if(!dry(x,z))continue
    box(furniture,linen,x,y+.412,z,.062,.89,.062)
    box(furniture,ink,x,y+.76,z,.067,.082,.067)
-   if(k<4){
+   if(k<4&&dry(x,z+4.8)){
     const end=at(x,z+4.8),mid=V(x,(y+end)/2+.59,z+2.4)
     rod(furniture,linen,V(x,y+.8,z),mid,.018,.018,4)
     rod(furniture,linen,mid,V(x,end+.8,z+4.8),.018,.018,4)
@@ -34,7 +39,7 @@ export function fieldMargin(local:T.Group,c:Course,g:Gate){
  }
  // A shaded officials' station at the water and the route decisions.
  if(split||(c.land?[2,...fordsOf(c)]:[2,11,18,26,30,35]).includes(g.num)){
-  const x=split?-11.4:12.7,z=-11,y=at(x,z)
+  const x=split?-11.4:12.7,z=c.land?[17,24,-24,-30].find(q=>[-4,0,4].every(a=>dry(x+a,q+a)&&dry(x-a,q+a)))??17:-11,y=at(x,z)
   for(let a of [-1,1])for(let b of [-1,1]){
    const u=x+a*2.33,v=z+b*2.33
    rod(furniture,linen,V(u,at(u,v)-.14,v),V(u,y+2.56,v),.064,.064,6)
@@ -43,7 +48,7 @@ export function fieldMargin(local:T.Group,c:Course,g:Gate){
   roof.rotation.y=Math.PI/4
   box(furniture,ink,x,y+2.5,z,5.42,.26,5.42)
   box(furniture,linen,x,y+2.63,z,5.5,.072,5.5)
-  box(furniture,0x133563,x,y+.407,z+.8,2.77,.81,.8)
+  box(furniture,c.land?0x5b432e:0x133563,x,y+.407,z+.8,2.77,.81,.8)
   box(furniture,linen,x,y+.825,z+.8,2.86,.072,.85)
   box(furniture,ink,x,y+.95,z+.72,.56,.28,.15)
   for(const side of [-1,1]){

@@ -7,11 +7,18 @@ import {buildings,type Building} from './estate'
 import {regions} from './estate-styles'
 import {skins} from './country-fence'
 import {noise,type Relief} from './wild-relief'
+import {noiseShader} from './wild-ground'
 
 type Spot={x:number,v:number,r:number}
+export type Field={x:number,v:number,c:number,s:number,w:number,l:number}
+export const rowGap=1.85
+// The nearest row of a lavender field, or nothing outside one.
+export function onRow(fields:readonly Field[],x:number,v:number):[number,number]|undefined{
+ for(const f of fields){const a=(x-f.x)*f.c+(v-f.v)*f.s,b=-(x-f.x)*f.s+(v-f.v)*f.c;if(Math.abs(a)<f.l&&Math.abs(b)<f.w){const q=Math.round(b/rowGap)*rowGap;return [f.x+a*f.c-q*f.s,f.v+a*f.s+q*f.c]}}
+}
 const plan=(x:number,z:number,w:number,d:number,a:number)=>{const c=Math.cos(a),s=Math.sin(a);return [[-w/2,-d/2],[w/2,-d/2],[w/2,d/2],[-w/2,d/2]].flatMap(([p,q])=>[x+p*c-q*s,z+p*s+q*c])}
 export function settle(root:T.Object3D,r:Relief,sun:T.Vector3,low:boolean){
- const {b,c}=r,{f,r:river,l}=riverOf(c)!,q=rand(l.seed*6151),keep:Spot[]=[],solid:{x:number,z:number,w:number,h:number}[]=[],list:Building[]=[]
+ const {b,c}=r,{f,r:river,l}=riverOf(c)!,q=rand(l.seed*6151),keep:Spot[]=[{x:c.spawn[0]-7*c.g[0].d[0],v:c.spawn[1]-7*c.g[0].d[1],r:15}],solid:{x:number,z:number,w:number,h:number}[]=[],list:Building[]=[]
  const house=(x:number,v:number,w:number,d:number,h:number,a:number,o:Partial<Building>={})=>{
   if(r.near(x,v)<Math.hypot(w,d)/2+11)return
   const y=Math.min(...[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>r.height(x+i*w*.4,v+j*d*.4)));list.push({k:0,h,b:0,y:y-.25,r:1,c:'',rc:'',m:'',n:'',p:plan(x,-v,w,d,a),...o});keep.push({x,v,r:Math.hypot(w,d)*.62+2});solid.push({x,z:-v,w:Math.max(w,d)*.55,h:h*.8})
@@ -21,7 +28,17 @@ export function settle(root:T.Object3D,r:Relief,sun:T.Vector3,low:boolean){
   const e=Math.abs(t-river.centre(s))-river.wide(s);if(!l.strand&&e<9)continue
   const slope=Math.hypot(r.height(x+7,v)-r.height(x-7,v),r.height(x,v+7)-r.height(x,v-7))/14,k=slope/flat+Math.abs(d-44)/60+q()*.3;if(k<score){score=k;best=[x,v]}}return best}
  const cluster=(n:number,spread:number,at:[number,number]|undefined,each:(x:number,v:number,i:number,a:number)=>void)=>{if(!at)return;const a=q()*6.28;for(let i=0;i<n;i++){const t=i*2.4+a,d=i?spread*Math.sqrt(i/n)*(.8+.4*q()):0;each(at[0]+d*Math.cos(t),at[1]+d*Math.sin(t),i,a+(i%3)*.5+Math.PI/2*(i%2))}}
- const h=f.half
+ const h=f.half,fields:Field[]=[]
+ if(c.land==='lavender'){
+  // Long fields beside the track, their rows running with it.
+  const R=c.route;for(let i=120;i<R.length-160;i+=150+Math.floor(q()*60)){
+   const p=R[i],e=R[i+30],n=Math.hypot(e[0]-p[0],e[1]-p[1]),cs=(e[0]-p[0])/n,sn=(e[1]-p[1])/n,side=q()<.5?-1:1
+   for(const o of [side,-side]){const w=13+9*q(),l=26+16*q(),x=p[0]-sn*o*(w+12.5),v=p[1]+cs*o*(w+12.5)
+    if(fields.some(k=>Math.hypot(k.x-x,k.v-v)<k.l+l*.8)||[-1,0,1].some(a=>[-1,0,1].some(b=>{const u=x+a*l*cs-b*w*sn,t=v+a*l*sn+b*w*cs,[m,z]=f.local(u,t);return r.near(u,t)<9||Math.abs(z-river.centre(m))<river.wide(m)+6})))continue
+    fields.push({x,v,c:cs,s:sn,w,l});for(let a=-l;a<=l;a+=9)keep.push({x:x+a*cs,v:v+a*sn,r:w+2});break}
+  }
+  lavender(root,r,fields)
+ }
  if(b.village==='chalets'){
   for(const at of [seek(40,120,-h*.7,h*.7),seek(120,330,-300,300),seek(120,330,-300,300),seek(330,430,-300,300,.3)])cluster(4,38,at,(x,v,_,a)=>house(x,v,10+3*q(),8.5+2*q(),8.4+1.6*q(),a))
   const at=seek(60,190,-h,h);if(at){house(at[0],at[1],8.5,15,11,.4,{k:9,c:'#ece7d9'});house(at[0]+7*Math.cos(1.97),at[1]-7*Math.sin(1.97)-1,5,5,25,.4,{k:9,r:2,c:'#ece7d9'})}
@@ -102,5 +119,34 @@ export function settle(root:T.Object3D,r:Relief,sun:T.Vector3,low:boolean){
   for(const t of [-w-3,w+3]){const [x,v]=f.at(s0,c0+t);keep.push({x,v,r:6})}
  }
  void low
- return {keep,solid,step:undefined as ((t:number)=>void)|undefined}
+ return {keep,solid,fields,step:undefined as ((t:number)=>void)|undefined}
+}
+
+// Clipped rows, mounded and close. Single plants stand on them near the lens.
+function lavender(root:T.Object3D,r:Relief,fields:readonly Field[]){
+ const p:number[]=[],col:number[]=[],idx:number[]=[],side=[[-.56,.02],[-.44,.30],[-.17,.47],[.17,.47],[.44,.30],[.56,.02]]
+ for(const f of fields)for(let b=-Math.floor(f.w/rowGap);b<=f.w/rowGap;b++){
+  const o=b*rowGap,n=Math.ceil(2*f.l/1.1);let old=-1
+  for(let i=0;i<=n;i++){
+   const a=-f.l+2*f.l*i/n+.5*noise(b*3.1,i*.7),x=f.x+a*f.c-o*f.s,v=f.v+a*f.s+o*f.c
+   if(r.near(x,v)<8){old=-1;continue}
+   const k=.78+.42*noise(a*.8+b*17,b*5.3),k0=p.length/3
+   side.forEach(([w,h])=>{const px=x-w*k*f.s,pv=v+w*k*f.c;p.push(px,r.height(px,pv)+h*k*(i&&i<n?1:.1),-pv);col.push(h/.47,k,noise(a*1.7,b*9.1))})
+   if(old>=0)for(let j=0;j<5;j++){const a0=old+j,b0=k0+j;idx.push(a0,b0,a0+1,a0+1,b0,b0+1)}
+   old=k0
+  }
+ }
+ if(!idx.length)return
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals()
+ const m=new T.MeshStandardMaterial({roughness:.95,vertexColors:true,side:T.DoubleSide})
+ m.onBeforeCompile=s=>{
+  s.vertexShader='varying vec3 at3;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nat3=(modelMatrix*vec4(transformed,1.)).xyz;')
+  s.fragmentShader='varying vec3 at3;'+noiseShader+'vec2 nap;\n'+s.fragmentShader.replace('#include <color_fragment>',`{
+   vec2 q=at3.xz;float up=vColor.r,d=length(vViewPosition),away=smoothstep(14.,90.,d);vec3 a=pn(q*7.),e=pn(q*19.+at3.y*30.);nap=(a.yz*.35+e.yz*.45)*(1.-.7*away);
+   float spike=mix(smoothstep(.25,.75,a.x*.45+e.x*.55),.55,away),bloom=smoothstep(.10,.62,up+.5*(a.x-.5));vec3 leaf=vec3(.085,.105,.052)*(.6+.7*e.x),purple=mix(vec3(.105,.050,.165),vec3(.310,.180,.385),spike)*(.85+.3*vColor.b);
+   diffuseColor.rgb=mix(leaf,purple,bloom)*(.45+.55*smoothstep(-.05,.5,up));}`)
+   .replace('#include <normal_fragment_maps>','normal=normalize(normal-mat3(viewMatrix)*vec3(nap.x,0.,nap.y)*.8);').replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.specularColor*=.3;')
+ }
+ m.customProgramCacheKey=()=>'lavender'
+ const o=new T.Mesh(g,m);o.name='Lavender rows';o.castShadow=o.receiveShadow=true;root.add(o)
 }
