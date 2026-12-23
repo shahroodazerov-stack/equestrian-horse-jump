@@ -12,6 +12,7 @@ import {chaseFrame,pursuit} from '../pursuit'
 import {saddleView} from '../saddle-view'
 import {angle} from '../sim'
 import {heightOn} from '../wild-relief'
+import {arc,crane as raise,overFences} from './over-fences'
 export const cameras=['Follow','Tactical','Rider','Trackside','Overhead','Portrait','Footwork','Grandstand','Close-up']
 const {sin,cos,PI}=Math
 export type Optics={blur:number,shake:number,speed:number,depth:number,side:number}
@@ -20,6 +21,7 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
  const chase=pursuit(),feel=ridingLens()
  let lens:Lens=steadyLens
  let yaw=0,reset=true,offset=0,tilt=0,lift=0
+ let known:Course|undefined,over:ReturnType<typeof overFences>|undefined
  function frame(course:Course,actor:ReturnType<typeof pair>,take:Take){
   const {s,dt,time,cam,comfort,dist,bottomInset,touchdown,hindLens,turn,look}=take,optics=settings()
   let fov=take.fov
@@ -105,7 +107,7 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
     fov=2*Math.atan(Math.max(.70/(1-bottomInset),.9/aspect)/3.26)*180/PI
     camera.setViewOffset(innerWidth,innerHeight,0,.48*innerHeight*bottomInset,innerWidth,innerHeight)
    }
-   if(cam===0&&!narrow){pos=pt(-dist,2.86+.39*h,.52);target=pt(2.5,1.42+.36*h,.47)}
+   if(cam===0&&!narrow){pos=pt(-dist,2.86+follow.h,.52);target=pt(2.5,1.42+follow.h,.47)}
    if(cam===0&&narrow){pos=pt(-dist*1.17,4.2+.38*h);fov=57}
    if(cam===0&&arena&&!narrow){
     const {back,height:high}=shot
@@ -113,6 +115,19 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
     target=pt(2.5,high-shot.drop,follow.look)
     // Leave the transport bar clear on replay.
     if(bottomInset>0)camera.setViewOffset(innerWidth,innerHeight,0,innerHeight*bottomInset*.54,innerWidth,innerHeight)
+   }
+   if(cam===0&&!narrow&&course.mode!==1){
+    // Over a fence the lens rises and looks down on the pair. It hops with
+    // the horse only as far as it isn't on the way up already.
+    if(known!==course){known=course;over=overFences(course,(x,v)=>course.mode===2?heightOn(course,x,v):0)}
+    const flight=over!(pos.x,-pos.z,a,y+(arena?2.74:2.86)),up=comfort?arc.still:flight.lift,hop=follow.h*(comfort?1:flight.share)
+    pos.y-=hop;target.y-=hop
+    if(up>0){
+     const back=Math.hypot(pos.x-x,pos.z-z),ahead=Math.hypot(target.x-pos.x,target.z-pos.z),to=raise(back,pos.y-y,pos.y-target.y,ahead,up)
+     const nearer=back-to.back
+     pos.x+=dx*nearer;pos.z+=dz*nearer;pos.y=y+to.height
+     target.y=pos.y-(ahead-nearer)*Math.tan(to.pitch)
+    }
    }
    if(cam!==2&&cam!==4&&cam!==8&&cam!==9&&course.mode!==2){
     const xbound=course.mode===1?19.35:44.7,zmin=course.mode===1?-69.45:-59.6,zmax=course.mode===1?9.5:59.6

@@ -27,7 +27,10 @@ export function drawList(){
  const current=riders.findIndex(row=>row.player)+1
  panel('Start list',programs.find(p=>p.id===q.id)!.name,
   `<div class="grid"><section><h3>${app.course.name}</h3><p>${tr`You start ${ordinal(current)} of ${riders.length}.`}</p>${table(['',tr`Rider`,tr`Team`,tr`No.`],riders.map((r,i)=>`<tr class="${r.player?'me':''}"><td>${i+1}</td><td>${teamFlag(r.team)}${r.name}</td><td>${r.team}</td><td>${r.bib}</td></tr>`),tr`Starting order`)}</section>${(q.stage?standings(q):`<section><h3>${tr`Team ${entrant(q,q.horse).team}`}</h3>${table([tr`No.`,tr`Rider`],riders.filter(r=>r.team===entrant(q,q.horse).team).map(r=>`<tr class="${r.player?'me':''}"><td>${r.bib}</td><td>${r.name}</td></tr>`),tr`Your team`)}</section>`)}</div>`,
-  btn('withdraw',tr`Withdraw`),true)
+  primary('start',tr`Ride`)+btn('withdraw',tr`Withdraw`),true)
+ // Your own line in the middle of the list, not nine riders you don't look for.
+ const list=ui.querySelector<HTMLElement>('.scroll'),me=list?.querySelector<HTMLElement>('.me')
+ if(list&&me)list.scrollTop=me.offsetTop-list.clientHeight*.5
 }
 export function classification(){
  const q=app.disk.session!

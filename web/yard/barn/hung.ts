@@ -1,6 +1,7 @@
 // What hangs beside the box: the headcollar with its rope on the hook, a body
 // brush by its strap, a bucket, and the slate on which a groom writes for the
-// next one. On a tall narrow screen all of it hangs on the door instead.
+// next one. On a tall narrow screen all of it hangs on the door instead,
+// the brush so low that a head over the door does not hide it.
 import * as T from 'three'
 import {V} from '../../mesh'
 import type {Hung} from '../../../content/yard/box'
@@ -12,7 +13,7 @@ import {chalk,size,type Chalk} from './chalk'
 const {PI}=Math
 // To the right of the middle of the door, height, metres out. For the brush
 // and the bucket this is the nail, for the slate its middle.
-const wide={lead:[1.06,2.04,.055],groom:[.98,1.085,.018],feed:[1.50,1.135,.020],slate:[1.575,1.735,.030]},tall={lead:[-.40,1.10,.052],groom:[.02,1.08,.040],feed:[.40,1.10,.040],slate:[1.30,1.735,.030]}
+const wide={lead:[1.06,2.04,.055],groom:[.98,1.085,.018],feed:[1.50,1.135,.020],slate:[1.575,1.735,.030]},tall={lead:[-.40,1.10,.052],groom:[.02,.88,.040],feed:[.40,1.10,.040],slate:[1.30,1.735,.030]}
 const nail=(long:number)=>{const c=new T.CatmullRomCurve3([V(0,0,-.012),V(0,-.002,long*.55),V(0,.004,long),V(0,.022,long+.006)]);return made(new T.TubeGeometry(c,18,.0042,9),'iron',.8)}
 export type Hanging=ReturnType<typeof hang>
 export function hang(b:Box,narrow:boolean,leather:string,without?:Hung){

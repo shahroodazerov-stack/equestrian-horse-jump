@@ -16,13 +16,14 @@ import {neutral} from '../../content/horse'
 import {traitsOf} from '../../content/horses'
 import {packAssists} from '../../content/ride-events'
 import {Rider,skills} from '../riding/players'
+import {presets} from '../../web/view/presets'
 import {cropper,regionOf} from './crop'
 import * as school from './school'
 import {study} from '../../web/horse/pace-change'
 
 type Eye={v:number[],world?:boolean,gate?:boolean,title?:boolean}
-export type Ask={weather?:number[],rider?:string[],site:number,tick:number,cam:number,night:boolean,evening:boolean,mount:number,eye?:Eye,near?:number[],ring?:number,title?:boolean,before?:boolean,feel?:number[],at?:number[],home?:number[],herd?:number[],flock?:number[],done?:number,crop?:string|number[]}
-export type Way={frames:number,pace:number,low:boolean,rich:boolean,draft?:boolean,fresh?:boolean,look?:number[],yard?:unknown,crop?:string|number[],times?:number}
+export type Ask={round?:boolean,calm?:boolean,weather?:number[],rider?:string[],site:number,tick:number,cam:number,night:boolean,evening:boolean,mount:number,eye?:Eye,near?:number[],ring?:number,title?:boolean,before?:boolean,feel?:number[],at?:number[],home?:number[],herd?:number[],flock?:number[],done?:number,crop?:string|number[]}
+export type Way={preset?:keyof typeof presets,frames:number,pace:number,low:boolean,rich:boolean,draft?:boolean,fresh?:boolean,look?:number[],yard?:unknown,crop?:string|number[],times?:number}
 
 // Later versions of the game keep one simulation for each age of a ride.
 const cores=Object.values(import.meta.glob('../../web/riding-core.ts'))[0] as undefined|(()=>Promise<{loadCore:(version:number)=>Promise<WebAssembly.Module>,newest:number|((mode:number)=>number)}>)
@@ -67,6 +68,8 @@ export async function open(canvas:HTMLCanvasElement){
  const old=await core(trace.version??0)
  // A guided round of a cross-country track, recorded so that any moment can be shown.
  const ridden=(c:any,mount:number)=>{const r=new Run(wasm,c,mount,0);while(!r.finished&&r.s[0]<120*c.limit*1.8){const m=empty();m[6]=0;if(r.s[0]<4)m[5]=1;m[1]=.12;r.step(m)}const d=structuredClone(r.rec);d.c=c;d.ticks=r.s[0];return new Run(wasm,c,mount,0,0,0,d)}
+ // The arena rides above end after the first jump. This one is a whole schooling round.
+ const whole=()=>{const d=rides[0];d.c=schooling;return rides_.round??=new Run(wasm,schooling,0,d.help,0,0,d)}
  // The same course by a scripted rider on the newest riding, who makes his own way.
  const played:Record<string,Run>={},play=async(c:any,mount:number,[who,seed='1']:string[])=>{
   const version=typeof riding!.newest==='function'?riding!.newest(0):riding!.newest,skill=skills[who as 'good']??skills.good
@@ -88,8 +91,8 @@ export async function open(canvas:HTMLCanvasElement){
  const settle=()=>{const was=gl.getParameter(gl.READ_FRAMEBUFFER_BINDING);gl.bindFramebuffer(gl.READ_FRAMEBUFFER,null);gl.finish();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,dot);gl.bindFramebuffer(gl.READ_FRAMEBUFFER,was)}
  const watch=slowest(view.r,settle)
  const shoot=async(ask:Ask,way:Way)=>{
-  let {site,tick,cam,night,evening,mount,eye,near,ring,title,at:at_,home,herd,flock,done}=ask
-  const {frames,pace,low,rich,look,draft}=way,wanted=ask.crop??way.crop
+  let {site,tick,cam,night,evening,mount,eye,near,ring,title,at:at_,home,herd,flock,done,round,calm}=ask
+  const preset=way.preset&&presets[way.preset],{low,rich}=preset??way,{frames,pace,look,draft}=way,wanted=ask.crop??way.crop
   const times:Record<string,number>={};let last=performance.now()
   const lap=(name:string)=>{if(way.times){settle();const t=performance.now();times[name]=(times[name]??0)+Math.round(t-last);last=t}}
   const t0=performance.now(),tall=innerWidth<innerHeight*1.1
@@ -97,10 +100,10 @@ export async function open(canvas:HTMLCanvasElement){
   const clothes=JSON.stringify(way.yard)
   if(clothes!==hung){hang(way.yard);hung=clothes;key=''}
   if(way.fresh&&key){hang(way.yard);key=''}
-  const next=[site,night,evening,mount,ring,low,rich,ask.weather,ask.rider].join()
+  const next=[site,night,evening,mount,ring,low,rich,ask.weather,ask.rider,round,way.preset].join()
   if(next!==key){
    key='';visited.clear()
-   run=site===10?court:site===11?(field??=new Run(old,xc,0,trace.help,0,0,trace)):site>=200?(rides_[site+':'+mount]??=ridden(trails[site-200],mount%3)):ring===undefined?arena:(rings[ring]??=new Run(wasm,tracks[ring],0,1))
+   run=site===10?court:site===11?(field??=new Run(old,xc,0,trace.help,0,0,trace)):site>=200?(rides_[site+':'+mount]??=ridden(trails[site-200],mount%3)):ring===undefined?round?whole():arena:(rings[ring]??=new Run(wasm,tracks[ring],0,1))
    if(ask.rider)run=played[[site>=200?site:ring,mount,ask.rider].join()]??=await play(site>=200?trails[site-200]:ring===undefined?schooling:tracks[ring],mount,ask.rider)
    // Bypass the software compaction so this matches a real GPU.
    let place:Course=site>=200?trails[site-200]:site===11?xc:site===10?test.c:visit(ring===undefined?schooling:tracks[ring],site>99?site-90:site,mount,site>99?stops[site-90].sand:night||site>=5,night,evening)
@@ -111,7 +114,7 @@ export async function open(canvas:HTMLCanvasElement){
    }
    await travel(place)
    lap('load the venue')
-   view.prepare(place,mount%3,low,rich&&!low,false)
+   view.prepare(place,mount%3,low,rich&&!low,false,preset)
    lap('build the venue')
    key=next
   }
@@ -153,9 +156,11 @@ export async function open(canvas:HTMLCanvasElement){
   if(title){s=s.slice();s.set(new Run(wasm,schooling,0,1).s);s[1]=-12;s[2]=-7;s[3]=(window as any).heading??1.9;eye??={title,v:[2.44,1.81,-2.05,tall?1.035:1.161,1.795,-.02,tall?42:Math.min(37,45*innerHeight/innerWidth)]}}
   const light=view.scene.userData,lit=look?.[2]??1
   if(lit!==(light.rated??1)){light.exposure*=lit/(light.rated??1);light.rated=lit}
+  // The horse carries itself as in this ride, where it knows how to.
+  const own=(view.actor as any).way;if(own)own.ride=run.rec
   view.reset();view.land.clear();run.restoreFooting(view.land.footing!.stepAt)
   view.land.board(s[26].toFixed(2),String(run.score),'GRE  124  ELENA VARDIS',run===court?'HALT AT X':'NEXT   '+s[24])
-  const go=()=>view.draw(s,1/120,s[0]/120,cam,false,6.1,47,0,0,done??run.landingAt(s),false,false,run.prepared,run.leanAt(s),run.lookAt(),run.rec.version,run.travelAt(),run.shoesAt())
+  const go=()=>view.draw(s,1/120,s[0]/120,cam,!!calm,6.1,47,0,0,done??run.landingAt(s),false,false,run.prepared,run.leanAt(s),run.lookAt(),run.rec.version,run.travelAt(),run.shoesAt())
   if(eye?.gate){
    const [n,ahead,up,side,fov,aim=.6]=eye.v,g=run.course.g[n%run.course.g.length],[u,v]=g.d
    const y=run===field?terrain(g.p[0],g.p[1]):0

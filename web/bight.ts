@@ -86,10 +86,11 @@ export function bight(parent:T.Group,horse:T.SkinnedMesh,low:boolean,braids:bool
   crest.fit()
   const anchor=(q:T.Vector3,hand:T.Group,side:number,x:number,y:number,z:number)=>
    q.set(x,y,side*z).applyQuaternion(hand.quaternion).add(hand.position)
-  anchor(points[0],left,-1,.023,.031,-.009)
-  anchor(points[n],right,1,.023,.031,-.009)
-  anchor(a,left,-1,.019,.052,-.023)
-  anchor(b,right,1,.019,.052,-.023)
+  // The thumb presses it on the index finger, over which it falls to the front.
+  anchor(points[0],left,-1,.002,.045,-.012)
+  anchor(points[n],right,1,.002,.045,-.012)
+  anchor(a,left,-1,.043,.037,-.025)
+  anchor(b,right,1,.043,.037,-.025)
   // Swing the hanging span back as the rider closes the hip angle.
   // At the canter the horse can also raise its crest between the
   // hands. Trade vertical drop for rearward swing at nearly fixed radius.
@@ -97,7 +98,8 @@ export function bight(parent:T.Group,horse:T.SkinnedMesh,low:boolean,braids:bool
   const space=(a.y+b.y)*.5-crest.floor((a.x+b.x)*.5-.062,(a.z+b.z)*.5)
   const sweep=(1-ramp(space,.076,.23))*ramp(space,-.084,.01)
   const drift=.048+.061*(1-(1-turn)*(1-sweep))+.006*Math.sin(clock*6.6)*swing
-  const radius=.138-.013*close+.003*Math.sin(clock*11)*swing
+  // The spare rein keeps its length when the hands go apart or come together.
+  const radius=Math.sqrt(Math.max(.004,.0216-.232*Math.min(.0625,a.distanceToSquared(b))))+.003*Math.sin(clock*11)*swing
   const drop=Math.sqrt(Math.max(.0025,radius*radius-drift*drift))
   let size=0
   // Subtract the freely hanging parabola. The shortest lift that
@@ -110,7 +112,7 @@ export function bight(parent:T.Group,horse:T.SkinnedMesh,low:boolean,braids:bool
    p.y-=drop*bow
    // A soft transition into contact rounds the tension change
    // over several ticks. The correction vanishes at each hand.
-   const clearance=crest.floor(p.x,p.z)+.006-p.y
+   const clearance=crest.floor(p.x,p.z)+.009-p.y
    gap[i]=i===1||i===n-1?0:.5*(clearance+Math.sqrt(clearance*clearance+.0004*bow))
    while(size>=2){
     const l=hull[size-2],j=hull[size-1]
@@ -123,6 +125,11 @@ export function bight(parent:T.Group,horse:T.SkinnedMesh,low:boolean,braids:bool
    const l=hull[k-1],h=hull[k]
    for(let j=l;j<h;j++)points[j].y+=mix(gap[l],gap[h],(j-l)/(h-l))
   }
+  // Leather that the neck has lifted does not get shorter: it bulges back over the withers.
+  let long=0
+  for(let i=2;i<n;i++)long+=points[i].distanceTo(points[i-1])
+  const spare=.31*.31-long*long,back=Math.sqrt(3/32*(spare+Math.sqrt(spare*spare+1e-5)))
+  for(let i=2;i<n-1;i++){const t=(i-1)/(n-2);points[i].x-=back*4*t*(1-t)}
   // Ease the two changes of direction over the gloved index fingers.
   for(let i=0;i<3;i++){
    u.copy(points[0])

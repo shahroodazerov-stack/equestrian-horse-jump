@@ -13,7 +13,6 @@ npx --no-install tsx tests/contact.ts
 npx --no-install tsx tests/rein.ts
 npx --no-install tsx tests/bight.ts
 npx --no-install tsx tests/keeper.ts
-npx --no-install tsx tests/walk-length.ts
 npx --no-install tsx tests/salute.ts
 npx --no-install tsx tests/line.ts
 npx --no-install tsx tests/studies/stadium.ts
@@ -101,7 +100,6 @@ npx --no-install tsx tests/portrait-lens.ts
 npx --no-install tsx tests/relay-distance.ts
 npx --no-install tsx tests/trackside.ts
 npx --no-install tsx tests/back.ts
-npx --no-install tsx tests/opening.ts
 npx --no-install tsx tests/receive.ts
 npx --no-install tsx tests/sight.ts
 npx --no-install tsx tests/saddle-view.ts

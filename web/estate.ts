@@ -316,11 +316,13 @@ export function height(d:Place,x:number,z:number){
  return ((R[j*n+i]*(1-f)+R[j*n+i+1]*f)*(1-g)+(R[(j+1)*n+i]*(1-f)+R[(j+1)*n+i+1]*f)*g)/10
 }
 // Metres past the edge of the water, negative on land.
-function beach(img:HTMLImageElement,half:number){
+function beach(img:HTMLImageElement,half:number,quay?:number){
  const n=256,c=document.createElement('canvas');c.width=c.height=n
  const x=c.getContext('2d',{willReadFrequently:true})!;x.imageSmoothingQuality='high';x.drawImage(img,0,0,n,n)
  const a=x.getImageData(0,0,n,n).data,at=(i:number,j:number)=>{const s=(a[4*(clip(j,0,n-1)*n+clip(i,0,n-1))+2]/255-.5)*2;return Math.sign(s)*s*s*100}
- return (X:number,Z:number)=>{const u=(X/(2*half)+.5)*n-.5,v=(Z/(2*half)+.5)*n-.5,i=Math.floor(u),j=Math.floor(v),f=u-i,g=v-j;return (at(i,j)*(1-f)+at(i+1,j)*f)*(1-g)+(at(i,j+1)*(1-f)+at(i+1,j+1)*f)*g}
+ const far=(X:number,Z:number)=>{const u=(X/(2*half)+.5)*n-.5,v=(Z/(2*half)+.5)*n-.5,i=Math.floor(u),j=Math.floor(v),f=u-i,g=v-j;return (at(i,j)*(1-f)+at(i+1,j)*f)*(1-g)+(at(i,j+1)*(1-f)+at(i+1,j+1)*f)*g}
+ // A quay cuts the land off along a straight line ahead of the ring.
+ return quay===undefined?far:(X:number,Z:number)=>Math.max(far(X,Z),quay-Z)
 }
 // One channel of a picture of the ground, from nought to one.
 function channel(img:HTMLImageElement,half:number,k:number){
@@ -337,7 +339,7 @@ export function estate(sc:T.Scene,name:string,region:Region,sun:T.Vector3,murk:n
   // One grid for the lie of the land, drawn out at its edge to meet the haze.
   const n=d.water.i.length&&!low?2*d.grid-1:d.grid,N=n+2,p:number[]=[],i:number[]=[]
   const at=(k:number)=>k===0?-1700:k===N-1?1700:-d.half+(k-1)*2*d.half/(n-1)
-  const shore=beach(found.shade,d.half),slope=region.surf?30:7
+  const shore=beach(found.shade,d.half,region.quay),slope=region.surf?30:7
   for(let j=0;j<N;j++)for(let k=0;k<N;k++){const x=at(k),z=at(j);let y=height(d,clip(x,-d.half,d.half),clip(z,-d.half,d.half))-.07
    // Behind the last ridge the ground drops away. The horizon stands there.
    if(!j||!k||j===N-1||k===N-1)y=Math.min(y,1.4)
@@ -392,17 +394,17 @@ export function estate(sc:T.Scene,name:string,region:Region,sun:T.Vector3,murk:n
   const m=new T.Mesh(g,mat);m.name='Surrounding ground';m.receiveShadow=true;m.frustumCulled=false;root.add(m)
  }
  const lamps=night?1:evening?1.15:0
- const near=d.buildings.filter(b=>Math.hypot(b.p[0],b.p[1])<130),rest=d.buildings.filter(b=>!near.includes(b))
+ const keep=region.keep??(()=>true),own=(l:Building[],far:boolean)=>region.town?l.flatMap(b=>region.town!(b,far)??[]):l,stands=own(d.buildings,false).filter(b=>keep(b.p[0],b.p[1],b.h)),near=stands.filter(b=>Math.hypot(b.p[0],b.p[1])<130),rest=stands.filter(b=>!near.includes(b))
  buildings(root,near,region,axis,murk,lamps,'Near buildings')
  const town=buildings(root,rest,region,axis,murk,lamps,'Town');if(town)town.castShadow=town.receiveShadow=false
- buildings(root,d.far,region,axis,murk,lamps,'Skyline',2)
+ buildings(root,own(d.far,true).concat(region.built??[]),region,axis,murk,lamps,'Skyline',2)
  const water=d.water.i.length?sea(sc,root,d,shade,region,murk,axis,night):undefined
  // Trees where the map has them. Performance keeps the nearer half.
  const plan:Plant[]=[],r=rand(977),t=d.trees,count=t.length/5
- const shore=d.water.i.length?beach(found.shade,d.half):()=>-999,pave=channel(found.cover,d.half,0)
+ const shore=d.water.i.length?beach(found.shade,d.half,region.quay):()=>-999,pave=channel(found.cover,d.half,0)
  const fair=region.fair===null?undefined:village(sc,root,d,region.fair??{trim:0x2c4a6b},{height:(x,z)=>height(d,x,z),wet:shore,paved:pave,inside:within},{sun:axis,night,evening,low,white})
  // No tree grows through a grandstand.
- const [c0,c1,c2,c3]=fair?.clear??[0,0,0,0],free=(x:number,z:number)=>!(fair&&x>-46-c1&&x<46+c3&&z>-61-c0&&z<61+c2)&&!fair?.taken.some(([a,b,c,e])=>x>a&&x<b&&z>c&&z<e)
+ const [c0,c1,c2,c3]=fair?.clear??[0,0,0,0],free=(x:number,z:number)=>keep(x,z,0)&&!(fair&&x>-46-c1&&x<46+c3&&z>-61-c0&&z<61+c2)&&!fair?.taken.some(([a,b,c,e])=>x>a&&x<b&&z>c&&z<e)
  // The broad trees stay below the crowns of the pines beside the ring.
  const under=(x:number,z:number)=>region.fair?.under&&Math.hypot(x,z)<230?region.fair.under:1
  for(let i=0;i<count;i++){
@@ -420,9 +422,10 @@ export function estate(sc:T.Scene,name:string,region:Region,sun:T.Vector3,murk:n
    if(free(x,z)&&shore(x,z)<-4&&pave(x,z)<.7&&!near.some(b=>within(b.p,x,z)))plan.push({kind:row.kind,x,y:height(d,x,z)-.12,z,w:h*(row.kind==='pine'?.34:row.kind==='cypress'?.2:row.kind==='palm'?.3:.42),h,yaw:r()*6.283,tint:.74+r()*.42})
   }
  }
+ for(const p of region.plants??[])if(!low||p.kind!=='scrub')plan.push({...p,y:height(d,p.x,p.z)+(p.up??0)-.12})
  if(d.marks?.some(m=>m.k==='rock'))theRock(root,sheet,low,night||evening,murk,plan,(x,z)=>height(d,x,z))
- const stir=landmarks(root,d.marks??[],{sun:axis,murk},sheet,low,night||evening)
- if(region.surf&&region.parasols)beachClub(root,beach(found.shade,d.half),low,region.parasols,region.hut_??0)
+ const stir=landmarks(root,region.mark?(d.marks??[]).flatMap(m=>region.mark!(m)??[]):d.marks??[],{sun:axis,murk},sheet,low,night||evening)
+ if(region.surf&&region.parasols)beachClub(root,beach(found.shade,d.half,region.quay),low,region.parasols,region.hut_??0)
  const wave=forest(root as unknown as T.Scene,plan,region.woods,false,{name:'Trees'})
  const fete=fair?.finish()
  return {root,plan,step(s:Float32Array){wave(s[0]);stir(s[0]/120);fete?.(s[0]/120);water?.(s[0]/120)},dispose(){cover.dispose();shade.dispose()}}
@@ -435,6 +438,7 @@ function sea(sc:T.Scene,root:T.Group,d:Place,shade:T.Texture,region:Region,murk:
  const index=d.water.i.slice()
  // Beyond the survey the same water runs on to the horizon.
  {const o=p.length/3,q=[-1700,-H,H,1700];for(const z of q)for(const x of q)p.push(x,d.level,z);for(let j=0;j<3;j++)for(let i=0;i<3;i++)if(i!==1||j!==1){const a=o+4*j+i;index.push(a,a+4,a+1,a+1,a+4,a+5)}}
+ if(region.quay!==undefined){const o=p.length/3;for(const [x,z] of [[-H,-H],[H,-H],[H,region.quay],[-H,region.quay]])p.push(x,d.level,z);index.push(o,o+1,o+2,o,o+2,o+3)}
  // Triangles may be wound either way. Both faces are the same water.
  g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(index)
  const sky=(sc.getObjectByName('Cloud layer') as T.Mesh<T.BufferGeometry,T.ShaderMaterial>|undefined)?.material.uniforms,hills=(sc.getObjectByName('Surveyed horizon') as T.Mesh<T.BufferGeometry,T.ShaderMaterial>|undefined)?.material.uniforms
@@ -462,7 +466,7 @@ function sea(sc:T.Scene,root:T.Group,d:Place,shade:T.Texture,region:Region,murk:
    }
    void main(){
     vec2 q=at3.xz,uv=clamp(q/(2.*half_)+.5,.0008,.9992);vec4 h=texture2D(shade,uv);float out_=max(abs(q.x),abs(q.y))-half_;
-    float reach=(h.b-.5)*2.;reach=sign(reach)*reach*reach*100.;if(h.b<.5&&(out_>0.||h.b<.485))discard;reach=max(0.,reach)+max(0.,out_);
+    float reach=(h.b-.5)*2.;reach=sign(reach)*reach*reach*100.;${region.quay===undefined?'if(h.b<.5&&(out_>0.||h.b<.485))discard;':`float cut_=${region.quay.toFixed(2)}-q.y;if(h.b<.5&&cut_<0.&&(out_>0.||h.b<.485))discard;reach=max(reach,cut_);h.r=mix(h.r,1.,step(0.,cut_));`}reach=max(0.,reach)+max(0.,out_);
     vec3 eye=at3-cameraPosition;float dist=length(eye);eye/=dist;float px=length(fwidth(q));
     float lost;vec2 s=waves(q,px,lost);float swell=surf*(.02+.05*smoothstep(30.,4.,reach));
     float roll=reach*.42+time*.9+2.2*noise(q*.03)+.7*noise(q*.11);if(surf>0.)s+=normalize(vec2(dFdx(reach),dFdy(reach))+1e-5)*0.;
@@ -476,7 +480,7 @@ function sea(sc:T.Scene,root:T.Group,d:Place,shade:T.Texture,region:Region,murk:
     #endif
     // What stands on the bank is seen again in the water below it.
     {vec2 dir=normalize(r.xz);float slope=max(.004,r.y/length(r.xz)),step_=3.2,hit=0.,hh=0.;vec2 a=q;
-     for(int i=0;i<26;i++){a+=dir*step_;float up=length(a-q)*slope;vec2 w=a/(2.*half_)+.5;if(w.x<0.||w.y<0.||w.x>1.||w.y>1.)break;float t=textureLod(shade,w,0.).g;t=t*t*90.;if(t>up+.3){hit=smoothstep(0.,2.5,t-up);hh=up/t;break;}step_*=1.13;}
+     for(int i=0;i<26;i++){a+=dir*step_;float up=length(a-q)*slope;vec2 w=a/(2.*half_)+.5;if(w.x<0.||w.y<0.||w.x>1.||w.y>1.)break;float t=textureLod(shade,w,0.).g;t=t*t*90.${region.quay===undefined?'':`*step(${region.quay.toFixed(2)},a.y)`};if(t>up+.3){hit=smoothstep(0.,2.5,t-up);hh=up/t;break;}step_*=1.13;}
      float side=.5+.5*dot(-normalize(vec2(dir)),normalize(sun.xz+1e-4));vec3 bank=wood*(key*.3183*(.16+.5*side)+fill*.3)*(.7+.6*noise(a*.9));sky_=mix(sky_,mix(bank,air,.06),hit*.92);}
     float depth=reach*.06*${(region.fall??1).toFixed(2)};vec3 body=mix(shallow,deep,1.-exp(-depth*1.15))*(key*max(0.,sun.y)*mix(.5,1.,h.r)+fill)*.3183;
     body*=1.+.35*surf;vec3 col=body*(1.-f)+sky_*f;

@@ -20,10 +20,6 @@ import {page as html,root,serve,start} from './shoot/host.mjs'
 import {heldByCaller,take} from './shoot/lock.mjs'
 const args=process.argv.slice(2),flag=n=>args.includes('--'+n),value=(n,d)=>args.find(a=>a.startsWith('--'+n+'='))?.slice(n.length+3)??d
 const wanted=args.filter(a=>!a.startsWith('--')),presets=value('preset','cinematic,balanced,performance').split(',')
-// How web/main.ts maps the setting on a real card: Balanced is the full
-// picture with fewer pixels, and only Performance builds less.
-const ways={cinematic:{rich:true,low:false,scale:1.17},balanced:{rich:true,low:false,scale:.96},performance:{rich:false,low:true,scale:.67}}
-for(const p of presets)if(!ways[p])throw Error('Unknown preset '+p)
 const size=value('size')?.split('x').map(Number)
 const t0=Date.now(),free=heldByCaller()?()=>{}:await take(()=>console.error('waiting for the render lock'))
 const trouble=new Set(),{vite,base}=await serve(text=>trouble.add(text),5195),browser=await start()
@@ -40,13 +36,14 @@ let results=[],owners
 try{
  const first=await page()
  const {places,...more}=await first.evaluate(async()=>{
-  const {stops}=await import('/content/circuit.ts'),{trails}=await import('/content/country.ts'),{limits,share,titles}=await import('/tools/cost/parts.ts')
-  return {limits,share,titles,places:[
+  const {presets}=await import('/web/view/presets.ts'),{stops}=await import('/content/circuit.ts'),{trails}=await import('/content/country.ts'),{limits,share,titles}=await import('/tools/cost/parts.ts')
+  return {limits,share,titles,scales:Object.fromEntries(Object.values(presets).map(p=>[p.name,p.scale[0]])),places:[
    ...stops.map((s,i)=>({name:s.city,also:s.name,site:i<10?i:i+90,land:false,light:s.scene})),
    {name:'Dressage court',site:10,court:true},{name:'Attica',also:'cross-country',site:11,land:true},
    ...trails.map((c,i)=>({name:c.name,also:c.land,site:200+i,land:true}))]}
  })
  owners=more
+ for(const p of presets)if(!more.scales[p])throw Error('Unknown preset '+p)
  const quick=['Athens','Geneva','Doha','Aachen','202','203']
  const chosen=(flag('quick')?quick:wanted).map(w=>{const q=places.find(p=>String(p.site)===w)??places.find(p=>(p.name+' '+(p.also??'')).toLowerCase().includes(w.toLowerCase()));if(!q)throw Error('No place is called '+w+'. There are: '+places.map(p=>p.name+' ('+p.site+')').join(', '));return q})
  const list=chosen.length?chosen:places
@@ -55,7 +52,7 @@ try{
  const work=async p=>{
   await p.evaluate(async()=>{window.count=await (await import('/tools/cost/page.ts')).open()})
   for(let place;place=jobs.shift();)for(const preset of presets){
-   const {scale,...way}=ways[preset]
+   const scale=owners.scales[preset],way={preset}
    await p.setViewportSize(size?{width:size[0],height:size[1]}:{width:Math.round(1920*scale),height:Math.round(1080*scale)})
    const evening=flag('evening')&&!place.land&&!place.court
    const ask={site:place.site,tick:place.land||place.court?600:0,cam:Number(value('camera',0)),night:false,evening,mount:0,...(place.court?{}:place.land&&place.site>11?{at:[4,14]}:{near:[3,9]})}

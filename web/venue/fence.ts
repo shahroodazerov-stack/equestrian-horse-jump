@@ -3,6 +3,10 @@ import * as T from 'three'
 import {stops} from '../../content/circuit'
 import {Course,Gate,label} from '../../content/courses'
 import {ochre} from '../anthemion'
+import {apart,design as designOfPlace,poleColour} from '../arena/fences'
+import {identity} from '../arena/identity'
+import {numberMarker} from '../arena/numbers'
+import {flagPost,lineSign} from '../arena/ring-line'
 import {aqueductPanel,coping} from '../aqueduct'
 import {gunwale} from '../caique'
 import {countryJump,shore,skins,type Skins} from '../country-fence'
@@ -20,7 +24,6 @@ import {laurel} from '../laurel'
 import {timePost} from '../line-post'
 import {colour as meanderColour} from '../meander'
 import {bake,box,clip,group,mesh,rod,V} from '../mesh'
-import {numberBlock} from '../number-block'
 import {poolside,surface} from '../open-water'
 import {walnut} from '../pergola'
 import {cup,pole} from '../poles'
@@ -35,13 +38,13 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,skin?:Ski
  local.userData.fence=true
  local.rotation.y=-Math.atan2(...g.d)
  const w=g.w*.5,h=g.h,k=g.k,style=g.style,ink=c.circuit?.site&&style%3===1?stops[c.circuit.site].trim:[navy,blue,0x2b80bc,0xae4528,0x406247,0x167b85,0x8e2635][style]
- const design=wingStyle(c,g)
+ const design=wingStyle(c,g),own=designOfPlace(c,g),site=c.circuit?.site??0
  const fan=design==='anthemion'
- const trim=fan?ochre:design==='pergola'?walnut:design==='island'?lagoon:design==='caique'?gunwale:design==='courtyard'?ultramarine:design==='pegasus'?0x183747:design==='ionic'?0xf09829:design==='lattice'?0xe7dabc:design&&c.circuit?.site?stops[c.circuit.site].trim:ink
+ const trim=own?identity(site).paint[0]:fan?ochre:design==='pergola'?walnut:design==='island'?lagoon:design==='caique'?gunwale:design==='courtyard'?ultramarine:design==='pegasus'?0x183747:design==='ionic'?0xf09829:design==='lattice'?0xe7dabc:design&&c.circuit?.site?stops[c.circuit.site].trim:ink
  const parts:T.Group[]=[]
  for(let side of [-1,1]){
   let x=(w+.14)*side,y=design==='aqueduct'?h+.095:k?Math.max(1.55,h+.44):2.08
-  if(k!==2&&(c.mode!==2||!k))rod(p,white,V(x,0,0),V(x,y+.29,0),.032)
+  if(k!==2&&(c.mode!==2||!k)&&(c.mode===2||apart.includes(stops[site].scene)||!flagPost(local,site,x,y+.29,0,low)))rod(p,white,V(x,0,0),V(x,y+.29,0),.032)
   if(c.mode!==2){if(k<3)for(const z of k===2?[.02,-g.l]:[0])hoistFlag(p,k===2?side*(w+.17):x,k===2?1.93:y+.282,z,side)}
   else if(!k)marker(p,x,y,side)
   else if(k<3){
@@ -54,7 +57,9 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,skin?:Ski
    for(const z of k===2?[.02,-g.l]:[0])mesh(p,flag,side<0?white:red,k===2?side*(w+.17):x,k===2?1.93:y+.276,z).castShadow=true
   }
   if(!k){
-   timePost(local,p,x,side,!!g.num,c.circuit?stops[c.circuit.site].trim:navy)
+   // The sign of the place stands outside the cell and its cable, off every line.
+   const far=side*(w+1.75),u=g.p[0]+far*g.d[1],t=g.p[1]-far*g.d[0],signed=!!c.circuit&&c.mode!==2&&Math.abs(u)<43.4&&Math.abs(t)<58.4&&!c.route.some(q=>Math.hypot(u-q[0],t-q[1])<2.8)&&lineSign(local,site,far,side,!!g.num,low)
+   timePost(local,p,x,side,!!g.num,c.circuit?stops[c.circuit.site].trim:navy,!signed)
    continue
   }
   if(k!==1){
@@ -72,11 +77,7 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,skin?:Ski
     }
     continue
    }
-   if(side>0){
-    const u=side*(w+.62)
-    if(c.circuit?.site){plaque(local,label(g),u,.28,.85,.52);box(p,navy,u,.28,.815,.654,.559,.058)}
-    else numberBlock(local,label(g),u,1.02)
-   }
+   if(side>0)numberMarker(local,site,label(g),w+.95,1.02,low)
    continue
   }
   const X=x+.365*side
@@ -98,12 +99,12 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,skin?:Ski
   for(let j=0;j<(g.l?2:1);j++){
    let z=-j*g.l,level=h-(g.l&&!j?.11:0)
    const span=design==='span',top=j&&span?level+.14:y
-   const paint=fan?ochre:design==='pergola'?walnut:design==='aqueduct'?0xa6b5a3:!j&&design==='meander'?foot:white
+   const paint=own?0xf6f3ea:fan?ochre:design==='pergola'?walnut:design==='aqueduct'?0xa6b5a3:!j&&design==='meander'?foot:white
    standard(p,side,w,z,top,level,paint,foot,!j||span,design!=='aqueduct',low)
    if(design==='aqueduct')box(p,metal,side*(w+.039),level-.075,z,.155,.048,.18)
   }
   if(!design)pot(p,X,.43,style)
-  if(side===1&&!c.circuit?.site&&c.mode!==2)numberBlock(local,label(g),X+.36,1.133)
+  if(side===1&&c.mode!==2)numberMarker(local,site,label(g),X+.36+(own?.12:0),own?.62:1.05,low)
   else if(side===1){
    const z=design?.968:.85
    plaque(local,label(g),X+.36,.28,z,.52);box(p,navy,X+.36,.28,z-.035,.654,.559,.058)
@@ -128,8 +129,9 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,skin?:Ski
    for(let j=0;j<(g.l?2:1);j++){
     let z=-j*g.l,level=h-(g.l&&!j?.11:0)
     for(let b=0;b<3;b++){
+     if(b&&own&&(j||b>=own.rails))continue
      if(b&&(fan&&(j||b===2)||design==='courtyard'||design==='caique'))continue
-     if(!j&&b===2&&(wave||cream||design==='meander'))continue
+     if(!own&&!j&&b===2&&(wave||cream||design==='meander'))continue
      const rail=b===0?group(local,0,level,z):p
      const height=level-b*.305,depth=z+.045*b
      for(const side of [-1,1])cup(p,side,w,height,depth,low,b)
@@ -137,7 +139,7 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,skin?:Ski
      // The loose pole is already a single coloured mesh. Keep its UVs
      // outside the static wing batch so the wear follows the fall.
      const finish=b?undefined:enamel??railFinish()
-     pole(rail,g.w+.162,b?height:0,b?depth:0,layout,low,a=>
+     pole(rail,g.w+.162,b?height:0,b?depth:0,layout,low,a=>own?poleColour(site,a):
       fan?(a%2?0xffdb86:ochre):design==='pergola'?(Math.abs(a-4)===2?0xffebbb:a%2?0xa46439:walnut):design==='island'?(a%2?0x9fdcf3:0x3b8ac5):design==='caique'?white:design==='ionic'?(Math.abs(a-4)===3?0x164898:0xf38c23):design==='courtyard'?ultramarine:design==='span'?(a===4||Math.abs(a-4)===3?white:0xcd251e):design==='pegasus'?(a%2?0xe5a83b:0xffda75):design==='meander'?(a===4?white:meanderColour(a-4)):a%2||(!b&&style===0&&c.night)?white:trim,finish,(.381966*i+.5437*j)%1)
      if(b===0)parts.push(rail)
     }

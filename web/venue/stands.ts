@@ -3,6 +3,9 @@ import * as T from 'three'
 import {stops} from '../../content/circuit'
 import {Course} from '../../content/courses'
 import {airlight,bridgeAir,floodAir} from '../airlight'
+import {mast,masts} from '../arena/masts'
+import {settings} from '../arena/places'
+import {whole} from '../arena/whole'
 import {architecture} from '../architecture'
 import {arenaLight,seatLight,terraceLight} from '../arena-light'
 import {chair} from '../batches'
@@ -43,7 +46,9 @@ export function stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:boo
  const fabric=dress?stripe():undefined,structure=group(sc)
  const relay=!dress&&!c.circuit?.site?timingEnd(sc,c,performanceMode):undefined
  const posts:T.Vector3[]=[]
- const chairs:number[][]=[],boundary=dress?undefined:perimeter(sc,c,performanceMode,sun,guests,chairs)
+ const chairs:number[][]=[],boundary=dress?undefined:perimeter(sc,c,performanceMode,sun,guests,chairs,bays)
+ // The buildings that stand in this place alone.
+ if(!dress)settings[stop.place??stop.scene]?.build?.({sc,at:new T.Object3D(),w:0,side:4,low:performanceMode,night:!!c.night,trim:stop.trim,gold:stop.gold,seat:stop.seat,site:c.circuit?.site??0,guests,chairs,bays})
  for(let side=0;side<4;side++){
   const long=side%2>0,ang=side*pi/2,w=long?L:W,d=long?W:L
   // local Z points inwards
@@ -56,7 +61,7 @@ export function stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:boo
    continue
   }
   if(relay&&side===0)continue
-  if(!dress&&(stop.sides?.[side].open||stop.sides?.[side].stand==='gradoni'))continue
+  if(!dress&&(stop.sides?.[side].open||whole(stop,side)))continue
   let sections=Math.round(w*2/11)
   if(fabric)for(let j=0;j<sections;j++){
    let x=(2*j+1)*w/sections-w
@@ -314,11 +319,14 @@ export function stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:boo
  // One moulded shell per place, standing on the tread.
  cells(sc,chair(performanceMode),seats.map(([x,y,z,,,,paint,angle])=>[x,y-.211,z,1,1,1,paint,angle]).concat(chairs),34)
  const tower=group(sc)
- const optics=outdoor&&!c.night&&!sc.userData.dusk?{
+ const optics=outdoor&&dress&&!c.night?{
   root:group(sc),dish:coldDish(performanceMode),
   silver:new T.MeshStandardMaterial({vertexColors:true,metalness:.68,roughness:.32})
  }:undefined
- if(outdoor)for(let side of [-1,1])for(let end of [-1,1]){
+ // By day and at dusk each arena has masts of its own. Classes under full
+ // floodlight and the dressage court keep the four banks that light them.
+ if(outdoor&&!dress&&!c.night)for(const [x,z] of masts(c.circuit?.site??0))mast(sc,c.circuit?.site??0,x,z,{lit:!!sc.userData.dusk,low:performanceMode})
+ if(outdoor&&(dress||c.night))for(let side of [-1,1])for(let end of [-1,1]){
   const x=side*mastX,z=z0+end*mastZ
   if(optics)daylightBank(tower,optics.root,optics.dish,optics.silver,x,z,z0,performanceMode)
   else{

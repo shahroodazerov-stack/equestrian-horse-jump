@@ -73,14 +73,14 @@ export function ageAt(l:{born:Moment},at:Moment):Age{
  return ages.find(a=>a.until==='weeks'?w<a.to:y<=a.to)??ages.at(-1)!
 }
 // What can be done with this horse now that has not been learned yet. Only a
-// horse whose dam stood in the yard was brought up here. All others came with
-// their schooling done.
-export const homebred=(l:Pick<Life,'dam'>)=>l.dam.startsWith(ownPrefix)
+// horse whose dam stood in the yard, or that came here before it was four, was
+// brought up here. All others came with their schooling done.
+export const homebred=(l:Pick<Life,'dam'|'diary'|'born'>)=>l.dam.startsWith(ownPrefix)||l.diary.some(e=>e[1]==='bought'&&Math.floor(e[0]/52)-Math.floor(l.born/52)<4)
 const said=(l:Pick<Life,'diary'>,what:string,id?:string)=>l.diary.some(e=>e[1]===what&&(id===undefined||e[2]===id))
 const before=(id:string):string[]=>[id,...(lessons.find(q=>q.id===id)?.after??[]).flatMap(before)],toBack=new Set(before('back'))
 // The first rider is a line of its own in the diary, and nobody gets that far
 // without a headcollar.
-export const learned=(l:Pick<Life,'diary'|'dam'>,id:string)=>!homebred(l)||said(l,'learned',id)||toBack.has(id)&&said(l,'backed')
+export const learned=(l:Pick<Life,'diary'|'dam'|'born'>,id:string)=>!homebred(l)||said(l,'learned',id)||toBack.has(id)&&said(l,'backed')
 export function open(l:Pick<Life,'born'|'diary'|'sex'|'dam'>,at:Moment):Lesson[]{
  const w=weeks(l,at)
  return lessons.filter(q=>w>=q.from&&w<=(q.to??1e9)&&!learned(l,q.id)&&(!q.after||q.after.every(a=>learned(l,a)))&&(!q.sex||q.sex.includes(l.sex)))

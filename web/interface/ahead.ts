@@ -1,0 +1,31 @@
+// What comes next: the words and numbers of a fence, and the line to the one
+// after it. Knows nothing of the page.
+import {tr} from '../../content/text'
+import {label,len,type Course,type Gate} from '../../content/courses'
+import {canter} from '../stride'
+
+export const kinds=()=>['',tr`Vertical`,tr`Water`,tr`Timber`,tr`Bank`,tr`Brush`,tr`Ditch`]
+export const kindOf=(g:Gate)=>g.k===1&&g.l?tr`Oxer`:kinds()[g.k]??''
+export const nameOf=(g:Gate)=>g.k?label(g).replace(' • wide',''):g.num?tr`Finish`:tr`Start`
+// 1.45 for a vertical, 1.45 × 1.50 for an oxer, 3.20 m of water.
+export const sizeOf=(g:Gate)=>g.k===2||g.k===6?g.l.toFixed(2)+' m':g.h?g.h.toFixed(2)+(g.l&&g.k===1?' × '+g.l.toFixed(2):''):''
+// Strides from landing to take-off on a straight line, for the canter of this
+// horse. More than eight, or a turn between them, and there is no line.
+export function strides(a:Gate,b:Gate,horse:number){
+ if(!a.k||!b.k||a.d[0]*b.d[0]+a.d[1]*b.d[1]<.96)return
+ const d=len(a.p,b.p),aside=Math.abs((b.p[0]-a.p[0])*a.d[1]-(b.p[1]-a.p[1])*a.d[0])
+ if(aside>d*.2)return
+ const n=(d-a.l-3.6)/(canter(horse)*.6)
+ return n>.5&&n<8.4?n:undefined
+}
+// Between two whole numbers the rider has to choose one.
+export const between=(n:number)=>{const low=Math.floor(n),part=n-low;return part>.35&&part<.65&&low?tr`${low} or ${low+1} strides`:Math.round(n)===1?tr`1 stride`:tr`${Math.round(n)} strides`}
+// The gate after this one that will be ridden.
+export function following(c:Course,i:number,wide=false){
+ let j=i+1
+ while(c.g[j]&&(c.g[j].alt&&!wide||!c.g[j].alt&&wide&&c.g[j+1]?.alt||c.g[j].alt&&c.g[i].num===c.g[j].num))j++
+ return c.g[j]?j:-1
+}
+// Seconds in a ring, as riders say them. From a minute on and across country
+// minutes and seconds.
+export const watch=(t:number,minutes=false)=>{const n=Math.round(t*100),m=Math.floor(n/6000),rest=(n%6000/100).toFixed(2);return m||minutes?m+':'+rest.padStart(5,'0'):rest}

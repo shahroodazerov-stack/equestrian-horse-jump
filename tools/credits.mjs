@@ -37,7 +37,8 @@ const skies={0:['pizzo_pernice','Andreas Mischok and Jarod Guest'],1:['kloofenda
  26:['rustig_koppie','Greg Zaal and Jarod Guest'],
  27:['qwantani_sunset','Greg Zaal and Jarod Guest'],
  28:['drackenstein_quarry','Andreas Mischok and Jarod Guest'],
- 29:['wasteland_clouds','Sergej Majboroda and Jarod Guest']}
+ 29:['wasteland_clouds','Sergej Majboroda and Jarod Guest'],
+ 30:['overcast_soil','Sergej Majboroda and Jarod Guest'],31:['mud_road','Sergey Rudavin and Jarod Guest'],32:['industrial_sunset','Sergej Majboroda and Jarod Guest']}
 const footing={
  sand:['ambientCG',acg('Ground054'),'Colour levelled and tiled'],
  'sand-groomed':[ours,'tools/assets/footing.py','Harrow lines, generated'],
@@ -94,11 +95,14 @@ export function credit(id){
  if(folder==='flora'&&name==='wilds')return {author:plants,source:haven('fern_02','anthurium_botany_01','nettle_plant','weed_plant_02','celandine_01','grass_medium_01'),rights:cc0,modification:'Scans cut and packed with painted flowers by tools/assets/plants/wilds.py'}
  if(folder==='flora')return name.startsWith('palm')?{author:'Charlotte Baglioni (bark), The Last Stride (fronds)',source:haven('palm_bark'),rights:cc0,modification:'Date palms built by tools/assets/plants/palm.py'}:
   {author:plants,source:haven('flower_gazania','fir_sapling','fern_02','potted_plant_01','potted_plant_02','calathea_orbifolia_01','dandelion_01','grass_medium_01','grass_medium_02','rock_moss_set_01'),rights:cc0,modification:'Cut, thinned and packed by tools/assets/plants/beds.py'}
+ if(folder==='arena'&&name==='greens')return {author:'ambientCG, Rob Tuytel, Rico Cilliers and The Last Stride (petals, palm fronds, clipped box, fruit)',source:acg('LeafSet005','LeafSet009','LeafSet010','LeafSet023','LeafSet024','Foliage001','Foliage002','Foliage008')+' '+haven('fern_02'),rights:cc0,modification:'Leaves, clipped hedges and flowers of the planters on one sheet by tools/assets/greens.py'}
+ if(folder==='arena'&&name.startsWith('craft'))return {author:'Rob Tuytel, Jenelle van Heerden, Dimitrios Savva, Amal Kumar, Rico Cilliers, colormass, Dario Barresi, Charlotte Baglioni, ambientCG and The Last Stride (paint, glaze, leaf patterns)',source:haven('rough_wood','red_brick','sandstone_cracks','coral_mud_01','white_plaster_02','blue_metal_plate','reed_roof_03','oak_veneer_01','pine_bark','clay_plaster','farm_soil','ganges_river_pebbles','rust_coarse_01','rough_linen','concrete_wall_008','plywood')+' '+acg('Travertine003','Marble012','Granite002B','Metal051A','Metal048C','Wicker008A','WoodSiding013','Moss002','LeafSet009','Scratches005','SurfaceImperfections008','SurfaceImperfections013'),rights:cc0,modification:'27 finishes of fences, planters and numbers in two sheets by tools/assets/craft.py'}
  if(folder==='wear')return {author:'Rob Tuytel and ambientCG',source:haven('plywood')+' '+acg('SurfaceImperfections013','Scratches005','SurfaceImperfections008'),rights:cc0,modification:'Grain, chips and grime packed by tools/assets/wear.py'}
  if(folder==='cloth')return {author:'ambientCG',source:acg('Fabric019','Fabric036','Fabric061','Fabric062','Fabric063','Leather026','Leather030'),rights:cc0,modification:'Slope and height packed by tools/assets/detail.py'}
  if(folder==='land')return name==='land'?{author:ours,source:'tools/assets/terrain',rights:'Original work',modification:'Index of the horizons'}:
   {author:'Mapzen/Tilezen and its public sources (elevation), EOX IT Services GmbH (pictures)',source:'https://registry.opendata.aws/terrain-tiles https://cloudless.eox.at',
    rights:'Terrain Tiles attribution; EOxCloudless, contains modified Copernicus Sentinel data 2016, CC BY 4.0',modification:'Horizon rendered from the survey by tools/assets/terrain/panorama.py'}
+ if(folder==='places'&&name.startsWith('finishes'))return {author:'Rob Tuytel, Dario Barresi, Michael Jenkins, Rico Cilliers, Charlotte Baglioni, Amal Kumar and ambientCG',source:haven('concrete_layers_02','granular_concrete','red_brick_03','concrete_wall_007','painted_plaster_wall')+' '+acg('Wood049'),rights:cc0,modification:'Twelve finishes of buildings on two sheets, half of them drawn, packed by tools/assets/places/finishes.py'}
  if(folder==='places')return {author:'OpenStreetMap contributors (buildings, water, trees), Mapzen/Tilezen and its public sources (elevation)',source:'https://www.openstreetmap.org/copyright https://registry.opendata.aws/terrain-tiles',
   rights:'Open Database License 1.0, Terrain Tiles attribution',modification:'Surveyed around each ground and drawn from above by tools/assets/places/survey.py'}
  if(folder==='horse')return {...horse,modification:'Built by tools/assets/horse'}

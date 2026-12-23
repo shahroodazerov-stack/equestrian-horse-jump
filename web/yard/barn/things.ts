@@ -9,8 +9,8 @@ import {hides} from '../../keeper'
 import {weave} from '../../cloth'
 import {V} from '../../mesh'
 
-export type Thing='collar'|'door'|'front'|'room'|'manger'|'bucket'|'dandy'|'body'|'pick'|'hand'|'gate'|'snap'|'hay'|'wisp'|'oats'|'pellets'|'scoop'|'palm'|'bench'|'carrot'|'apple'
-type Stuff='wood'|'iron'|'leather'|'brass'|'bristle'|'beech'|'zinc'|'straw'|'glove'|'hay'|'grain'|'pellet'|'carrot'|'apple'
+export type Thing='collar'|'door'|'front'|'room'|'manger'|'bucket'|'dandy'|'body'|'pick'|'hand'|'gate'|'snap'|'hay'|'wisp'|'oats'|'pellets'|'scoop'|'palm'|'bench'|'carrot'|'apple'|'over'|'peppermint'
+type Stuff='wood'|'iron'|'leather'|'brass'|'bristle'|'beech'|'zinc'|'straw'|'glove'|'hay'|'grain'|'pellet'|'carrot'|'apple'|'mint'
 const parts=new Map<Thing,Map<Stuff,T.BufferGeometry>>(),maps=new Map<string,T.Texture>()
 let pending:Promise<void>|undefined
 async function picture(name:string,colour:boolean){
@@ -19,13 +19,15 @@ async function picture(name:string,colour:boolean){
  maps.set(name,t)
 }
 export function loadThings(){
+ const read=(name:string)=>new GLTFLoader().loadAsync('./stable/'+name+'.glb').then(({scene})=>scene)
  return pending??=Promise.all([
-  new GLTFLoader().loadAsync('./stable/yard.glb').then(({scene})=>scene.traverse(o=>{
+  // The hands come second, in place of the ones in the first file.
+  Promise.all([read('yard'),read('hands')]).then(all=>{for(const scene of all)scene.traverse(o=>{
    if(!(o instanceof T.Mesh))return
    const {group,part}=o.geometry.userData as {group:Thing,part:Stuff}
    if(!parts.has(group))parts.set(group,new Map())
    parts.get(group)!.set(part,o.geometry)
-  })),picture('boards',true),picture('boards-n',false),picture('straw',true),picture('straw-n',false)
+  })}),picture('boards',true),picture('boards-n',false),picture('straw',true),picture('straw-n',false)
  ]).then(()=>{})
 }
 const noise=`
@@ -128,20 +130,34 @@ function garden(kind:'carrot'|'apple'){
   float s_=nn_(vec3(atan(on_.x,on_.z)*9.,on_.y*30.,2.)),e_=nn_(on_*38.),d_=nn_(on_*520.);diffuseColor.rgb=mix(vec3(.42,.36,.07),vec3(.40,.030,.022),smoothstep(.28,.62,.55*s_+.55*e_))*(.8+.3*s_)+vec3(.12)*smoothstep(.80,.92,d_);
  `,'',''),kind)
 }
+// A work glove of deerskin, pale where it is new and dark where it grips. The
+// texture coordinate is the place on the flat hand in metres, the wrist at
+// nought and the fingers along x. Colour: away from the seam at the side of a
+// finger, creases at the joints, sky, back or palm.
 function glove(){
- const m=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.72,sheen:.35,sheenRoughness:.55,sheenColor:new T.Color(.17,.11,.07)})
- return placed(dress(m,'x',{tile:{value:weave('leather')}},'uniform sampler2D tile;vec3 tl_;float rib_,lean2_;',`
-  tl_=texture2D(tile,at*7.).rgb;float w_=nn_(on_*46.),k_=nn_(on_*vec3(190.)),c_=nn_(on_*vec3(95.,240.,240.)+3.*w_);
-  // Three stitched ribs run from the knuckles over the back, as on every
-  // riding glove. They end before the wrist.
-  float top_=smoothstep(.012,.026,on_.z)*smoothstep(-.062,-.050,on_.x)*smoothstep(.030,.018,on_.x),y_=on_.y-.004+.12*on_.x,q_=(y_-.018*clamp(floor(y_/.018+.5),-1.,1.))/.0013;
-  rib_=top_*exp(-q_*q_)*.9;lean2_=top_*q_*exp(-q_*q_);float hole_=top_*smoothstep(.55,.0,abs(abs(q_)-1.5))*step(.45,fract(on_.x*420.));
-  // Roughout leather, darkest where it grips, pale in its creases.
-  float crease_=smoothstep(.45,.95,c_);
-  diffuseColor.rgb=vec3(.108,.060,.032)*(.60+.46*w_+.8*(tl_.b-.5)+.20*k_)*(1.+.30*rib_-.12*crease_);
-  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.30,.235,.15),hole_*.55);
-  diffuseColor.rgb*=mix(.55,1.,smoothstep(.1,.8,trim.b));
- `,'roughnessFactor+=.2*(tl_.b-.5)-.12*w_;','normal=bend(normal,-vViewPosition,at,(tl_.xy*2.-1.)*1.1);'),'glove')
+ const m=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.74,sheen:.45,sheenRoughness:.5,sheenColor:new T.Color(.20,.145,.085)})
+ return placed(dress(m,'x',{tile:{value:weave('leather')}},'uniform sampler2D tile;vec3 tl_;float line_,wide_;',`
+  tl_=texture2D(tile,at*9.).rgb;float w_=nn_(on_*38.),k_=nn_(on_*vec3(210.)),back_=smoothstep(.35,.65,trim.a),fine_=1.-smoothstep(.0006,.0022,length(fwidth(at)));wide_=fine_;
+  // Seams along the sides of the fingers and round the thumb, three ribs on
+  // the back, a bound hem behind the wrist.
+  float sew_=smoothstep(.24,.02,trim.r)*smoothstep(.050,.075,at.x),y_=at.y-.006-.10*(at.x-.05),q_=(y_-.0195*clamp(floor(y_/.0195+.5),-1.,1.))/.0012,rib_=back_*smoothstep(.004,.014,at.x)*smoothstep(.078,.066,at.x)*step(.4,trim.r)*exp(-q_*q_);
+  float hem_=smoothstep(-.0355,-.0365,at.x),hole_=smoothstep(.8,.2,abs(abs(q_)-1.6))*step(.45,fract(at.x*330.))*back_*smoothstep(.004,.014,at.x)*smoothstep(.078,.066,at.x);
+  // Folds run across the joints, on the palm side deeper than on the back.
+  float c_=trim.g*(1.25-.5*back_),fold_=sin(at.x*1500.+3.*k_+9.*w_),puck_=exp(-pow((at.x+.014)/.011,2.));line_=c_*fold_*.55+puck_*sin(at.y*560.+4.*w_)*.7+rib_*q_*1.2+hem_*sin(at.x*2600.)*.25;
+  vec3 hide_=mix(vec3(.335,.180,.072),vec3(.47,.285,.130),.55*w_+.45*k_);
+  // Grease and leather soap in the palm and on the tips.
+  float grip_=(1.-back_)*(.45+.55*w_)+.55*smoothstep(.150,.172,at.x);hide_=mix(hide_,vec3(.165,.085,.036)*(.75+.5*k_),clamp(grip_,0.,1.)*.62);
+  hide_*=(.80+.55*(tl_.b-.5)*fine_+.22*k_)*(1.-.34*c_*(.5-.5*fold_)*fine_)*(1.-.16*c_)*(1.-.50*sew_)*(1.+.22*rib_);
+  hide_=mix(hide_,vec3(.56,.45,.30),hole_*.55*fine_);hide_=mix(hide_,vec3(.115,.062,.030)*(.7+.6*k_),hem_*.85);
+  diffuseColor.rgb=hide_*mix(.42,1.,smoothstep(.05,.75,trim.b));
+ `,'roughnessFactor+=.2*(tl_.b-.5)-.20*(1.-back_)*w_;','normal=bend(normal,-vViewPosition,at,(tl_.xy*2.-1.)*.9*wide_+vec2(line_,rib_*0.)*wide_);'),'glove')
+}
+// Pressed sugar: chalky, a little light goes into it, dust on the rim.
+function mint(){
+ const m=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.55,sheen:.3,sheenRoughness:.6,sheenColor:new T.Color(.5,.5,.5)})
+ return placed(dress(m,'x',{},'',`
+  float a_=nn_(on_*900.),b_=nn_(on_*260.);diffuseColor.rgb=vec3(.83,.845,.82)*(.86+.10*a_+.08*b_)*mix(.62,1.,trim.b);
+ `,'','normal=bend(normal,-vViewPosition,on_.xz,vec2(a_-.5,b_-.5)*.25);'),'mint')
 }
 const tone=(a:readonly number[])=>new T.Color().setRGB(a[0],a[1],a[2])
 function stuff(kind:Stuff,leather:string):T.Material{
@@ -159,6 +175,7 @@ function stuff(kind:Stuff,leather:string):T.Material{
   case 'pellet':return kept('pellet',()=>grain('pellet'))
   case 'carrot':case 'apple':return kept(kind,()=>garden(kind))
   case 'glove':return kept('glove',glove)
+  case 'mint':return kept('mint',mint)
   default:return kept('leather-'+leather,()=>sewn(tone(h.tone),tone(h.seam),.44,11))
  }
 }
@@ -190,14 +207,14 @@ export const chin=V(1.145,1.545,0)
 // it is out of doors for everything.
 export const doorway={value:new T.Vector4(0,0,0,99)},doorside={value:new T.Vector4(1,0,0,0)}
 const done=new WeakSet<T.Material>()
-export function indoors(root:T.Object3D){
+export function indoors(root:T.Object3D,plane=doorway,beside=doorside){
  root.traverse(o=>{
   if(!(o instanceof T.Mesh))return
   for(const m of [o.material].flat() as T.Material[]){
    if(done.has(m)||!(m instanceof T.MeshStandardMaterial||m instanceof T.MeshLambertMaterial))continue
    done.add(m);const inner=m.onBeforeCompile.bind(m),key=m.customProgramCacheKey.bind(m)
    m.onBeforeCompile=(s,r)=>{
-    inner(s,r);s.uniforms.indoors_=doorway;s.uniforms.beside_=doorside
+    inner(s,r);s.uniforms.indoors_=plane;s.uniforms.beside_=beside
     s.vertexShader='varying float inside_;uniform vec4 indoors_,beside_;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n vec3 in_=(modelMatrix*vec4(transformed,1.)).xyz;inside_=min(dot(in_,indoors_.xyz)-indoors_.w,(2.35-abs(dot(in_,beside_.xyz)-beside_.w))*4.);')
     s.fragmentShader='varying float inside_;\n'+s.fragmentShader.replace('vec3 totalDiffuse =',`{float dim_=mix(1.,.085,smoothstep(-.05,1.25,inside_)),lamp_=mix(1.,.12,smoothstep(.35,1.8,inside_));reflectedLight.indirectDiffuse*=dim_;reflectedLight.indirectSpecular*=dim_*dim_;reflectedLight.directDiffuse*=lamp_;reflectedLight.directSpecular*=lamp_;}
      vec3 totalDiffuse =`)

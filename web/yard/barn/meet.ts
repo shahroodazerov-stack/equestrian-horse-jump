@@ -4,7 +4,7 @@
 // worth it for long, and a hasty one goes to the face of nobody.
 import * as T from 'three'
 import {V,clip,mix} from '../../mesh'
-import {ease,lips,type Loose,type Temper,type Wish} from '../loose'
+import {ease,type Loose,type Temper,type Wish} from '../loose'
 import type {Manner} from '../hands'
 import {greeting,type Box} from './door'
 import {settle} from './settle'
@@ -32,7 +32,7 @@ export function meeting(b:Box,l:Loose,m:Manner,who:Temper,began=0){
  function step(dt:number,you:T.Vector3,o:Offer){
   s.t+=dt
   const hi=greeting(b,m,you,s.t),free=ease((s.t-feel.arrive+.9)/1.2)
-  if(pose)nose.copy(lips).applyMatrix4(pose.face).applyMatrix4(pose.root);else nose.copy(b.at(.3,1.4,.8))
+  if(pose)nose.copy(l.lips).applyMatrix4(pose.face).applyMatrix4(pose.root);else nose.copy(b.at(.3,1.4,.8))
   // The hand is as deep in the picture as the nose, never through the door.
   const deep=clip(spare.subVectors(nose,o.ray.origin).dot(o.ray.direction)-.03,.7,3.4);hand.copy(o.ray.origin).addScaledVector(o.ray.direction,deep)
   s.off=o.on?hand.distanceTo(nose):9
@@ -59,13 +59,13 @@ export function meeting(b:Box,l:Loose,m:Manner,who:Temper,began=0){
   ears.copy(back(late*.35));look.copy(back(late));const away=1-ease((s.mind-.12)/.3);if(away>0)look.lerp(elsewhere,away)
   // A greedy horse knows what the bucket means.
   const hope=o.thing?.kind==='feed'?m.greed:o.thing?.kind==='lead'?.35+.4*lively:0
-  const attends=m.door==='turns'?.16+.34*ease((s.close-1)/2)*(1-ease((s.close-5)/1.5)):mix(.50,.80,willing)*mix(1,.62,away)
-  const w:Wish={...hi,look:u(hi.look,look,free),heed:mix(hi.heed??0,clip(attends+.15*hope),free),eye:s.off<1.4&&o.on?hand.clone():back(late*.2).clone(),watch:free*(1-.85*away)*(m.door==='turns'?.4:1),
-   level:(hi.level??0)+free*(.40*s.shy+.18*hope-.42*s.calm-.10*away),flare:Math.max(hi.flare??0,.75*(s.contact?1:0)*(1-s.stroke),.55*s.shy,s.blew,.45*hope),blow:Math.max(s.contact?.8:0,s.blew,.5*s.shy),
-   doze:.42*s.calm+.10*away*(1-lively),lip:s.contact?mix(.32,.55,m.greed)*(1-.5*s.stroke)+.35*s.calm:.15*hope,pin:m.door==='turns'?.35*ease((.8-s.off)/.4):m.door==='waits'?.22*s.shy:0
+  const attends=m.door==='turns'?.06+.20*ease((s.close-1)/2)*(1-ease((s.close-5)/1.5)):mix(.50,.80,willing)*mix(1,.62,away)
+  const w:Wish={...hi,look:u(hi.look,look,m.door==='turns'?free*.25*ease((s.close-1)/2):free),heed:mix(hi.heed??0,clip(attends+.15*hope),free),eye:s.off<1.4&&o.on?hand.clone():back(late*.2).clone(),watch:free*(1-.85*away)*(m.door==='turns'?.4:1),
+   level:(hi.level??0)+free*(m.door==='turns'?0:.40*s.shy+.18*hope-.42*s.calm-.10*away),flare:Math.max(hi.flare??0,.75*(s.contact?1:0)*(1-s.stroke),.55*s.shy,s.blew,.45*hope),blow:Math.max(s.contact?.8:0,s.blew,.5*s.shy),
+   doze:Math.max(hi.doze??0,.42*s.calm+.10*away*(1-lively)),lip:s.contact?mix(.32,.55,m.greed)*(1-.5*s.stroke)+.35*s.calm:.15*hope,pin:m.door==='turns'?Math.max(hi.pin??0,.5*ease((.8-s.off)/.4)):m.door==='waits'?.14+.22*s.shy:0
   }
   // One ear stays with you, the other with whatever it is.
-  w.hark=away>.6?[undefined,undefined]:[ears.clone(),lively>.4||s.near>.2?ears.clone():you]
+  w.hark=m.door==='turns'?[hi.hark?.[0]??(s.close>.6?you:undefined),undefined]:away>.6?[undefined,undefined]:[ears.clone(),m.door==='waits'&&s.near<.2?undefined:ears.clone()]
   const rest=hi.reach!,n0=(hi.near??0)*(1-s.shy)*(1-.3*away)
   // Towards the bucket it stretches a little, as if that would help.
   if(hope>.4&&s.near<.05){rest.lerp(o.thing!.at,.16*hope)}

@@ -149,13 +149,14 @@ class Figure:
                     if q == 0:
                         sign = 1 if pick is A else -1
                     R[f'{name}_0{q+1}_{s}'] = H @ axis(ax_, sign * turn)
-            own = f(1, 4) - f(1, 2)
-            palm = self.normal(s, along, over)
-            for q, (inn, flex) in enumerate(((.30, .10), (.52, .46), (.62, .86))):
-                M = axis(over, 0)
-                M = axis(np.cross(own, palm), inn) @ axis(palm, sign * 0)
-                fold = axis(np.cross(own, along - over * .9), flex)
-                R[f'thumb_0{q+1}_{s}'] = H @ fold @ M
+            # The thumb lies on top and holds the leather down on the index finger: out from
+            # the palm, forward along the finger and with its pad back on the rein.
+            high = (H @ (f(2, 1) - f(1, 1)) + R['index_01_' + s] @ (f(2, 2) - f(2, 1)))[1] + .026      # so high above its root lies its last joint
+            steep = np.clip((high + .02 * np.linalg.norm(f(1, 3) - f(1, 2))) / np.linalg.norm(f(1, 2) - f(1, 1)), -.2, .5)
+            for q, (d, twist) in enumerate((((.60, steep, -.74 * k), .5), ((.93, -.02, -.32 * k), .7), ((.80, -.40, .46 * k), .8))):
+                own = H @ (f(1, q + 2) - f(1, q + 1)); d = np.array(d) / np.linalg.norm(d); own /= np.linalg.norm(own)
+                over_ = np.cross(own, d); sine = np.linalg.norm(over_)
+                R[f'thumb_0{q+1}_{s}'] = axis(d, twist * k) @ axis(over_ / sine, np.arctan2(sine, own @ d)) @ H
         self.trunk = trunk
 
     def normal(self, s, along, over):

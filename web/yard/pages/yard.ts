@@ -2,6 +2,7 @@
 // beside the box. There is no menu here: the barn is the page, and what is
 // written over it is no more than what somebody would say who stood there.
 import './../yard.css'
+import '../barn/still.css'
 import {tr} from '../../../content/text'
 import {after,live,nameThing} from '../../../content/yard/words'
 import {begin,besideLine,foundLine,hung,nameOfHung,slateOf,type Hung} from '../../../content/yard/box'
@@ -15,49 +16,66 @@ import {career} from '../../app/pages/career'
 import {goHome} from '../../app/pages/home'
 import {stable} from '../../app/pages/stable'
 import {canDraw,discardDraw} from '../../app/preview'
-import {onScreen} from '../../app/screens'
+import {onScreen,screenOf} from '../../app/screens'
 import {app,canvas} from '../../app/state'
 import {land} from '../../focus'
 import {firstView} from '../../present'
+import {front} from './stalls'
 import {announce,legend,ui} from '../../ui'
 import {input as handOf,type Input} from '../barn/input'
+import {ears,type Ears} from '../barn/sound'
 import {judge} from '../care'
 import type {Deed} from '../hands'
-import type {Life} from '../life'
+import {weekOf,type Life} from '../life'
 import {treats} from '../care'
 import {yard,type Way,type Yard} from './play'
-import {dressed,lifeIn,moodOf,papersIn,stalls,store,type Stall,type Stalls} from './stalls'
+import {besides,bodyIn,dressed,firstLine,lifeIn,moodOf,papersIn,spent,stalls,store,type Stall,type Stalls} from './stalls'
+import {hourOf} from '../barn/hour'
+import {hideStill,showStill,whileNobodyWaits} from '../barn/still'
 
 type Mode='box'|'slate'|'work'|'after'
 let made:Yard|undefined,turn=0,from='home',mode:Mode='box',at=0,all:Stalls,now:Life|undefined,kind:Hung|undefined
-let hands:Input|undefined,pointed:Hung|undefined,showing=false,running=false,steer:typeof input.steerCam|undefined,acts:typeof input.action|undefined,note='',timers:number[]=[],told=new Set<string>(),field:1|2=1
+let hands:Input|undefined,pointed:Hung|undefined,showing=false,running=false,steer:typeof input.steerCam|undefined,acts:typeof input.action|undefined,note='',timers:number[]=[],worked=false,hear:Ears|undefined,told=new Set<string>(),field:1|2=1
 const stall=():Stall=>all.list[at],life=()=>now!
 const later=(ms:number,f:()=>void)=>{const t=turn;timers.push(window.setTimeout(()=>{if(t===turn&&app.screen==='yard')f()},ms))}
 const hush=()=>{for(const t of timers.splice(0))clearTimeout(t)}
 
 // --- Coming and going ---------------------------------------------------------
 export function openYard(){
+ watch()
  all=stalls(app.disk.career);at=Math.min(at,all.list.length-1)
+ // Whoever has turned the sheets in the tack room comes back to the horse of the last one.
+ const last=all.list.findIndex(q=>q.horse===front.horse);if(last>=0)at=last
  page('yard','yard-out');quality(true)
- mode='box';note='';pointed=undefined;hush()
+ mode='box';note='';worked=false;pointed=undefined;hush()
  document.body.classList.add('in-yard');canvas.classList.add('away')
  now=stall().away?undefined:lifeIn(stall(),all.at)
+ // No music in the barn. What one hears here is the barn.
+ app.audio.clear();hear??=ears(app.audio,()=>app.cfg.horseMix)
  hands?.dispose();hands=handOf(canvas);steer??=input.steerCam;acts??=input.action
  input.steerCam=(x,y)=>{if(mode!=='box'||!hands)return;const h=hands.hand;h.on=true;h.x=Math.max(-1,Math.min(1,h.x+x*.8));h.y=Math.max(-1,Math.min(1,h.y-y))}
- render();if(made)step_('in');else void build()
+ // The words wait for the light. If it takes too long they come alone.
+ // Until then the empty box stands there, and somebody is at the hay in it.
+ const models=app.view.models(),mine=++turn;if(models){document.body.classList.add('yard-dark','yard-far');later(9000,()=>{light();document.body.classList.remove('yard-far')})}
+ render();if(made)step_('in');else if(models){void showStill(...hour()).then(()=>build(mine));knock()}
 }
-async function build(){
- const mine=++turn,models=app.view.models()
+const hour=()=>[hourOf(weekOf(all.at),spent(all),all.list[0]?.seed),weekOf(all.at)] as const
+function knock(){later(140,()=>hear?.play('bolt1',1,.25));const munch=()=>{if(showing||mode!=='box'||stall().away)return;hear?.bed('chew',.7);hear?.bed('wind',.5);later(200,munch)};later(700,munch)}
+const light=()=>document.body.classList.remove('yard-dark')
+// The files of the barn come while the first page stands still.
+whileNobodyWaits({home:()=>app.screen==='home'&&!!app.view,heavy:()=>app.cfg.quality!==1,hour:()=>{const all=stalls(app.disk.career);return [hourOf(weekOf(all.at),spent(all),all.list[0]?.seed),weekOf(all.at)]},texture:()=>app.view.r.capabilities.maxTextureSize,low})
+async function build(mine:number){
+ const models=app.view.models();if(mine!==turn||app.screen!=='yard')return
  // Without a picture the page still answers, as in the tests of the interface.
  if(!models)return
  try{
   const v=app.view,cinematic=app.cfg.quality===3||app.cfg.quality!==1&&!v.software
-  const got=await yard(v.r,models,app.idle,{low:low(),rich:cinematic,software:v.software},()=>[innerWidth,innerHeight])
+  const got=await yard(v.r,models,app.idle,{low:low(),rich:cinematic,software:v.software},()=>[innerWidth,innerHeight],hear)
   if(mine!==turn||app.screen!=='yard'){got.dispose();return}
   made=got;step_('in')
- }catch(error){console.error(error);if(mine===turn)toast(tr`The yard could not be shown. The groom looks after the horses.`)}
+ }catch(error){console.error(error);light();document.body.classList.remove('yard-far');if(mine===turn)toast(tr`The yard could not be shown. The groom looks after the horses.`)}
 }
-const guest=()=>{const s=stall(),l=now;return {look:looks(s),mood:l?moodOf(l,all.at):{manner:{} as never,seed:1,lively:.5},slate:slate(),away:!l,dirt:l?.body.dirt??0,shine:l?.body.shine??50,weight:l?.body.weight??50}}
+const guest=()=>{const s=stall(),l=now;return {look:looks(s),mood:l?moodOf(l,all.at):{manner:{} as never,seed:1,lively:.5},slate:slate(),away:!l,dirt:l?.body.dirt??0,shine:l?.body.shine??50,weight:l?.body.weight??50,body:bodyIn(s,all.saved),beside:besides(all,at,looks),week:hour()[1],hour:hour()[0]}}
 // The same clothes stay the same object, so that nobody is built twice.
 const worn=new WeakMap<object,{key:string,look:ReturnType<typeof dressed>}>()
 function looks(s:Stall){const look=dressed(s.horse),key=JSON.stringify(look),had=worn.get(s.horse);if(had?.key===key)return had.look;worn.set(s.horse,{key,look});return look}
@@ -69,21 +87,30 @@ function step_(way:Way){
  made.set.ready().catch(()=>{}).then(()=>{if(mine===turn)running=true});app.lastView=0
 }
 function leaveYard(){
- turn++;hush();hands?.dispose();hands=undefined;made?.dispose();made=undefined;kind=undefined;showing=running=false
+ turn++;hush();hands?.dispose();hands=undefined;made?.dispose();made=undefined;hear?.dispose();hear=undefined;kind=undefined;showing=running=false
  if(steer){input.steerCam=steer;steer=undefined}if(acts){input.action=acts;acts=undefined}
- document.body.classList.remove('in-yard');canvas.classList.remove('away');app.menuDirty=true;app.lastView=0
+ hideStill(true);document.body.classList.remove('in-yard','yard-dark','yard-far');canvas.classList.remove('away');app.menuDirty=true;app.lastView=0
 }
 // Whatever other page comes to the front, the barn is taken down.
-new MutationObserver(()=>{if(app.screen!=='yard'&&document.body.classList.contains('in-yard'))leaveYard()}).observe(ui,{childList:true})
+let watched=false
+function watch(){
+ if(watched)return
+ watched=true
+ new MutationObserver(()=>{if(app.screen!=='yard'&&document.body.classList.contains('in-yard'))leaveYard()}).observe(ui,{childList:true})
+ for(const [kind_,go] of [['pointerover',1],['focusin',1],['pointerout',0],['focusout',0]] as const)ui.addEventListener(kind_,e=>{
+  if(app.screen!=='yard'||mode!=='box')return
+  const k=(e.target as HTMLElement).closest<HTMLElement>('[data-hung]')?.dataset.hung;if(k&&k!=='slate')pointed=go?k as Hung:pointed===k?undefined:pointed
+ })
+}
 
 // --- What is written over the picture ----------------------------------------
 const thingButton=(k:Hung)=>`<button class="hung" data-act="yard-do-${k}" data-hung="${k}"${k==='groom'?' data-first':''}${now?'':' disabled'}><b>${nameOfHung(k)}</b><small>${now?besideLine(k,now,all.at,stall().horse.name):''}</small></button>`
 function render(){
- const s=stall(),n=s.horse.name,q=slate()
- ui.innerHTML=`<div class="yard ${mode}"><header><h2>${n}</h2><p role="status">${note||(now?q.standing:q.about)}</p>${all.saved?'':`<small>${tr`Without a career this lasts until you close the game.`}</small>`}</header>
+ const s=stall(),n=s.horse.name,q=slate(),line=now?firstLine(all,at,worked):q.about
+ ui.innerHTML=`<div class="yard ${mode}"><header><h2>${n}</h2><p role="status">${note||line}</p>${all.saved?'':`<small>${tr`Without a career this lasts until you close the game.`}</small>`}</header>
  <div class="things">${hung.map(thingButton).join('')}<button class="hung board" data-act="yard-slate" data-hung="slate"><b>${tr`Slate`}</b></button></div>
- <footer>${all.list.length>1?`<div class="zones boxes" role="group" aria-label="${tr`Boxes`}">${all.list.map((q,i)=>`<button data-act="yard-box${i}" aria-pressed="${i===at}">${q.horse.name}</button>`).join('')}</div>`:''}<div class="ways"><button class="plain" data-act="yard-dress">${tr`Dress`}</button><button class="crumb" data-act="back"><i>${legend.back}</i>${tr`Back`}</button></div></footer></div>`
- announce(now?tr`${n}. ${q.standing}`:tr`${n}. ${q.about}`);place()
+ <footer>${all.list.length>1?`<div class="zones boxes" role="group" aria-label="${tr`Boxes`}">${all.list.map((q,i)=>`<button data-act="yard-box${i}" aria-pressed="${i===at}">${q.horse.name}</button>`).join('')}</div>`:''}<div class="ways">${all.saved?`<button class="plain" data-act="yard-week">${tr`The week`}</button>`:''}<button class="plain" data-act="yard-dress">${tr`Dress`}</button><button class="crumb" data-act="back"><i>${legend.back}</i>${tr`Back`}</button></div></footer></div>`
+ announce(tr`${n}. ${line}`);place()
 }
 function readSlate(){
  const q=slate();mode='slate';app.backPage='yard-box';made?.read(true)
@@ -156,13 +183,13 @@ function settleDeed(deed:Deed){
 }
 // Back at the box. It has not forgotten what happened a minute ago.
 function back_(){
- const worked=mode==='after'||mode==='work';hush();mode='box';kind=undefined;app.backPage='yard-out';hands?.dispose();hands=handOf(canvas);if(acts)input.action=acts
- if(!worked){made?.read(false);render();if(app.byHand)land('yard');return}
- dip(()=>{render();step_('back');if(app.byHand)land('yard');if(note)later(7000,()=>{note='';const p=ui.querySelector('.yard.box header p');if(p)p.textContent=slate().standing})})
+ const was=mode==='after'||mode==='work';worked||=was;hush();mode='box';kind=undefined;app.backPage='yard-out';hands?.dispose();hands=handOf(canvas);if(acts)input.action=acts
+ if(!was){made?.read(false);render();if(app.byHand)land('yard');return}
+ dip(()=>{render();step_('back');if(app.byHand)land('yard');if(note)later(7000,()=>{note='';const p=ui.querySelector('.yard.box header p');if(p)p.textContent=firstLine(all,at,true)})})
 }
 function walkTo(i:number){
  if(mode!=='box'||i===at||!all.list[i])return
- const way=i>at?'right':'left';at=i;note='';now=stall().away?undefined:lifeIn(stall(),all.at);pointed=undefined
+ const way=i>at?'right':'left';at=i;note='';worked=false;now=stall().away?undefined:lifeIn(stall(),all.at);pointed=undefined
  hush();render();dip(()=>step_(way))
  ui.querySelector<HTMLElement>(`[data-act=yard-box${i}]`)?.focus({preventScroll:true})
 }
@@ -180,7 +207,6 @@ function place(){
  }
 }
 onScreen('yard',{open:openYard,frame(t,dt){
- app.audio.loop(true,undefined)
  if(!made||!running)return
  const w=mode==='work'&&hands
  if(w)hands!.step(dt)
@@ -192,16 +218,16 @@ onScreen('yard',{open:openYard,frame(t,dt){
  if(!showing){
   if(!app.pendingDraw){made.draw();app.pendingDraw=firstView(app.view.r);return}
   if(!canDraw())return
-  discardDraw();showing=true;canvas.classList.remove('away');app.lastView=0
+  discardDraw();showing=true;canvas.classList.remove('away');light();hideStill();app.lastView=0
  }
  if(t-app.lastView<(software?40:gaps[app.cfg.fps]-1.5)||!canDraw())return
- discardDraw();made.draw();app.lastView=t;place()
+ discardDraw();made.draw();app.lastView=t;place();document.body.classList.toggle('yard-far',mode==='box'&&!made.near)
  if(software)app.pendingDraw=firstView(app.view.r)
 }})
-onScreen('yard-out',{open(){leaveYard();if(from==='career')career.open();else goHome()}})
+onScreen('yard-out',{open(){leaveYard();if(from==='career')career.open();else if(from==='else')screenOf('else')!.open!();else goHome()}})
 onScreen('yard-box',{open:back_})
 onScreen('yard-done',{open:finish})
-on('yard',()=>{from=app.screen==='career'?'career':'home';openYard()})
+on('yard',()=>{from=['career','else'].includes(app.screen)?app.screen:'home';openYard()})
 on('yard-do-*',(_,a)=>start(a.slice(8) as Hung))
 on('yard-slate',readSlate)
 on('yard-box*',walkTo)
@@ -210,11 +236,7 @@ on('yard-treat*',offer)
 on('yard-field*',setField)
 on('yard-side',()=>scene()?.cross?.())
 on('yard-dress',()=>{const look=stall().horse.look;leaveYard();app.mount=look;app.stableFrom='yard';stable()})
-for(const [kind_,go] of [['pointerover',1],['focusin',1],['pointerout',0],['focusout',0]] as const)ui.addEventListener(kind_,e=>{
- if(app.screen!=='yard'||mode!=='box')return
- const k=(e.target as HTMLElement).closest<HTMLElement>('[data-hung]')?.dataset.hung;if(k&&k!=='slate')pointed=go?k as Hung:pointed===k?undefined:pointed
-})
 addEventListener('resize',()=>{if(app.screen==='yard'){made?.resized();app.lastView=0}})
 
 // For the tests: what stands where at the moment.
-export const peek=()=>({made,mode,life:now,hand:hands?.hand,showing,running,at,all})
+export const peek=()=>({made,hear,mode,life:now,hand:hands?.hand,showing,running,at,all})

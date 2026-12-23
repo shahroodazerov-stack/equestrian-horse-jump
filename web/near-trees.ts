@@ -4,6 +4,7 @@
 // near the picture stands whole while the built tree puts out its wood and then
 // one spray after the other, and only then dissolves leaf by leaf behind it.
 import * as T from 'three'
+import {breath,windShader} from './nature/wind'
 
 type Info={wood:number,faces:number,wide:boolean,sprays:number,at:number[],low:number,span:number,size:number,barks:[string,number,number,number][],
  // Grown trees (tools/assets/plants/grow.py) know which way each spray grows. Their sheets serve a whole species.
@@ -42,34 +43,45 @@ export const loadNear=async(names:readonly string[])=>{await Promise.all(names.m
 export const nearSettled=()=>Promise.all(models.values())
 const model=(name:string)=>{if(!models.has(name))models.set(name,read(name).catch(()=>undefined).then(m=>{done.set(name,m);return m}));return models.get(name)!}
 
-const stage=`
+// A crown rocks in its own time, and a gust that crosses the land leans it over
+// and wakes its leaves. The pictures in forest.ts move the same way.
+export const rocked=windShader+`
+ float rocking(float q,vec4 shape,float t,float gust){return q*q*(sin(t*(.9+.3*shape.z)+shape.z*9.)+.4*sin(t*2.3+shape.z*31.))*(.0030+.0072*gust)*shape.x;}
+ vec3 leaning(float q,vec4 shape,float t,float gust){return vec3(breath.x,0.,breath.y)*q*q*shape.x*.017*gust*(1.+.22*sin(t*1.7+shape.z*17.));}
+`
+const stage=rocked+`
  attribute vec4 place,shape,glow0,glow1;attribute vec3 dye0;attribute float kind;uniform vec4 box,crown;uniform float breeze,reach;
  flat varying float shown;varying vec4 g0;varying vec2 g1;varying vec3 dye,across,above,ahead,nrm;varying vec3 own_;
+ float gust_=0.;
  vec3 turned(vec3 p){float c=cos(place.w),s=sin(place.w);return vec3(p.x*c+p.z*s,p.y,p.z*c-p.x*s);}
  vec3 stood(out vec3 k){k=vec3(shape.y/crown.x,shape.x/crown.y,shape.y/crown.x);vec3 own=(position*box.y+box.x)*k;float q=max(0.,own.y)/shape.x;
-  float bend=q*q*(sin(breeze*(.9+.3*shape.z)+shape.z*9.)+.4*sin(breeze*2.3+shape.z*31.))*.0045*shape.x;return place.xyz+turned(own)+vec3(cos(shape.z*6.28),0.,sin(shape.z*6.28))*bend;}
+  gust_=gustAt(place.xz,breeze);float bend=rocking(q,shape,breeze,gust_);return place.xyz+turned(own)+vec3(cos(shape.z*6.28),0.,sin(shape.z*6.28))*bend+leaning(q,shape,breeze,gust_);}
  void common_(){g0=glow0*glow0;g1=glow1.xy*glow1.xy;dye=dye0;shown=clamp((reach*.995-distance(cameraPosition.xz,place.xz))/(reach*.135),0.,1.);own_=position*box.y;
   across=(viewMatrix*vec4(turned(vec3(1.,0.,0.)),0.)).xyz;above=(viewMatrix*vec4(0.,1.,0.,0.)).xyz;ahead=(viewMatrix*vec4(turned(vec3(0.,0.,1.)),0.)).xyz;}
 `
-const light=(leaf:boolean,through:string,stem=false)=>`
+// What comes through a leaf is yellow-green, through a petal it stays nearly white. Petals also hand light on to each other.
+const light=(leaf:boolean,through:string,stem=false,petal=through.startsWith('vec3'))=>`
  flat varying float shown;varying vec4 g0;varying vec2 g1;varying vec3 dye,across,above,ahead,nrm,own_;float deep_=1.;vec3 sheen_=vec3(0.);
  void RE_Near(const in IncidentLight directLight,const in vec3 geometryPosition,const in vec3 geometryNormal,const in vec3 geometryViewDir,const in vec3 geometryClearcoatNormal,const in LambertMaterial material,inout ReflectedLight reflectedLight){
   vec3 l=directLight.direction,d=vec3(dot(l,across),dot(l,above),dot(l,ahead)),w=d*d;float c=dot(geometryNormal,l),pass=w.x*(d.x>0.?g0.x:g0.y)+w.y*(d.y>0.?g0.z:0.)+w.z*(d.z>0.?g0.w:g1.x);
   ${leaf?stem?`// Leaf by leaf: each turns its own way, shades the ones behind it, and shines a little.
-  vec3 face=vec3(.07+1.02*max(c,0.))+max(-c,0.)*vec3(.80,.86,.38)*${through};face*=mix(.26,1.08,deep_);sheen_+=directLight.color*pass*deep_*(.016*pow(max(0.,dot(geometryNormal,normalize(l+geometryViewDir))),18.));`:`vec3 face=vec3(.20+.80*max(c,0.))+max(-c,0.)*vec3(.80,.86,.38)*${through};face*=mix(.42,1.,deep_);`:'vec3 face=vec3(max(0.,.12+.88*c));'}
+  vec3 face=vec3(${petal?'.26+.80*max(c,0.)':'.07+1.02*max(c,0.)'})+max(-c,0.)*${petal?through:`vec3(.80,.86,.38)*${through}`};face*=mix(${petal?'.58':'.26'},1.08,deep_);sheen_+=directLight.color*pass*deep_*(${petal?'.004':'.016'}*pow(max(0.,dot(geometryNormal,normalize(l+geometryViewDir))),18.));`:`vec3 face=vec3(.20+.80*max(c,0.))+max(-c,0.)*vec3(.80,.86,.38)*${through};face*=mix(.42,1.,deep_);`:'vec3 face=vec3(max(0.,.12+.88*c));'}
   reflectedLight.directDiffuse+=directLight.color*pass*face*1.32*BRDF_Lambert(material.diffuseColor);
  }
  #undef RE_Direct
  #define RE_Direct RE_Near
 `
 const shade='reflectedLight.indirectDiffuse*=min(1.,(g1.y*1.18+.02)*1.15+.03)*mix(.55,1.,deep_);'
+// White petals throw the light on, so that the inside of a cherry is never dark.
+const glow='reflectedLight.indirectDiffuse*=(min(1.,g1.y*1.05)+.24)*vec3(1.14,.95,.89)*mix(.78,1.,deep_);'
 function timber(m:Model,u:Record<string,T.IUniform>){
  const mat=new T.MeshLambertMaterial({name:'Bark'})
  mat.onBeforeCompile=s=>{
   Object.assign(s.uniforms,u,{bark:{value:m.bark},tints:{value:m.tints}})
   s.vertexShader=stage+'varying vec3 bark_;\n'+s.vertexShader.replace('#include <beginnormal_vertex>','vec3 k_;vec3 spot_=stood(k_);common_();bark_=vec3(uv,kind);nrm=(viewMatrix*vec4(normalize(turned(normal/k_)),0.)).xyz;vec3 objectNormal=normal;').replace('#include <begin_vertex>','vec3 transformed=spot_;')
   s.fragmentShader='uniform highp sampler2DArray bark;uniform vec3 tints['+m.tints.length+'];varying vec3 bark_;\n'+s.fragmentShader.replace('#include <lights_lambert_pars_fragment>','#include <lights_lambert_pars_fragment>\n'+light(false,'0.'))
-   .replace('#include <map_fragment>','if(shown<.3){vec3 q_=own_*9.;if(.5+.25*(sin(q_.x+2.*sin(q_.y*.7))+sin(q_.z*1.3+q_.y*.9+1.7*sin(q_.x*.6)))>=shown/.3)discard;}int layer_=int(bark_.z+.5);vec3 b_=texture(bark,vec3(bark_.xy,float(layer_))).rgb;diffuseColor.rgb=b_*tints[layer_]*dye;')
+   .replace('#include <map_fragment>','if(shown<.3){vec3 q_=own_*9.;if(.5+.25*(sin(q_.x+2.*sin(q_.y*.7))+sin(q_.z*1.3+q_.y*.9+1.7*sin(q_.x*.6)))>=shown/.3)discard;}int layer_=int(bark_.z+.5);vec3 b_=texture(bark,vec3(bark_.xy,float(layer_))).rgb;diffuseColor.rgb=b_*tints[layer_]*dot(dye,vec3(.3,.6,.1));')
+   // A dye is for the leaves. Bark only takes its brightness.
    // The dark of a crack is also its depth.
    .replace('#include <normal_fragment_begin>',`vec3 normal=normalize(nrm);if(length(vViewPosition)<40.){
     // Slope of the bark along its own coordinates, turned into the view. Depth is read from the brightness.
@@ -92,16 +104,16 @@ function leaves(m:Model,u:Record<string,T.IUniform>,through:string){
    wide*=smoothstep(0.,1.,(shown*1.25-.25-.75*fract(own*5.3))/.25); // Each spray opens in its own moment, after the wood.
 ${stem?`   // A twig keeps the way it grows and rolls its leaves towards the lens. One that
    // points at the lens would shrink to a line, so it leans aside by half.
-   vec3 Y=normalize(turned(axis.xyz*k_)+vec3(.035,.02,.035)*sin(breeze*vec3(1.7,2.3,1.9)+own));Y=normalize(Y-v_*dot(Y,v_)*.55);vec3 X=normalize(cross(Y,D));D=cross(X,Y);
+   vec3 Y=normalize(turned(axis.xyz*k_)+vec3(.035,.02,.035)*(.6+2.2*gust_)*sin(breeze*vec3(1.7,2.3,1.9)*(1.+.6*step(.5,fract(own*3.1)))+own));Y=normalize(Y-v_*dot(Y,v_)*.55);vec3 X=normalize(cross(Y,D));D=cross(X,Y);
    spot_+=(X*corner.x*.5+Y*(corner.y*.5+.5-${stem.toFixed(3)}))*wide;`:`   vec3 X=normalize(cross(vec3(0.,1.,0.),D)),Y=cross(D,X);float a_=turnOf(own);X=X*cos(a_)+Y*sin(a_);Y=cross(D,X);
-   spot_+=(X*corner.x+Y*corner.y)*wide*.5+vec3(.02,.012,.02)*sin(breeze*vec3(1.7,2.3,1.9)+own)*k_.y;`}
+   spot_+=(X*corner.x+Y*corner.y)*wide*.5+vec3(.02,.012,.02)*(.6+2.2*gust_)*sin(breeze*vec3(1.7,2.3,1.9)+own)*k_.y;`}
    float t_=floor(kind+.5);at_=vec2((mod(t_,4.)+corner.x*.5+.5)*.25,(floor(t_*.25)+.5-corner.y*.5)*${(1/(m.info.rows??2)).toFixed(6)});nrm=(viewMatrix*vec4(out_,0.)).xyz;sx=(viewMatrix*vec4(X,0.)).xyz;sy=(viewMatrix*vec4(Y,0.)).xyz;sz=(viewMatrix*vec4(D,0.)).xyz;vec3 objectNormal=normal;`)
    .replace('#include <begin_vertex>','vec3 transformed=spot_;').replace('void main()','float turnOf(float o){return (fract(o*3.7)-.5)*1.1+.07*sin(breeze*(1.3+.5*fract(o*7.))+o*5.);}\nvoid main()')
   s.fragmentShader='uniform sampler2D spray,relief;varying vec2 at_;varying vec3 sx,sy,sz;\n'+s.fragmentShader.replace('#include <lights_lambert_pars_fragment>','#include <lights_lambert_pars_fragment>\n'+light(true,through,!!stem))
    .replace('#include <map_fragment>',`vec4 s_=texture2D(spray,at_${stem?',-1.3':''});vec2 span=fwidth(at_)*vec2(textureSize(spray,0));float level=max(0.,log2(max(span.x,span.y))${stem?'-1.3':''}),solid=s_.a*(1.+${stem?'.10':'.24'}*level),edge=(solid-.42)/max(fwidth(solid),.12)+.5;
     if(edge<.5)discard;vec3 r_=texture2D(relief,at_${stem?',-1.3':''}).xyz;deep_=smoothstep(.18,.86,r_.z);diffuseColor.rgb=s_.rgb*dye;`)
    .replace('#include <normal_fragment_begin>',`vec2 n_=r_.xy*2.-1.;vec3 normal=normalize(sx*n_.x+sy*n_.y+sz*sqrt(max(.05,1.-dot(n_,n_)))+nrm*${stem?'.25':'.55'});vec3 nonPerturbedNormal=normal;`)
-   .replace('#include <aomap_fragment>',shade+(stem?'reflectedLight.directDiffuse+=sheen_;':''))
+   .replace('#include <aomap_fragment>',(through.startsWith('vec3')?glow:shade)+(stem?'reflectedLight.directDiffuse+=sheen_;':''))
  }
  mat.customProgramCacheKey=()=>'near leaves '+through+(stem??'')+(m.info.rows??2);return mat
 }
@@ -112,7 +124,7 @@ export function nearTrees(group:T.Object3D,stands:readonly Near[],breeze:T.IUnif
  type Kind={s:Near,place:T.InstancedBufferAttribute,shape:T.InstancedBufferAttribute,dye:T.InstancedBufferAttribute,shapes:T.InstancedBufferGeometry[],meshes:T.Mesh[],reach:T.IUniform<number>}
  const kinds:Kind[]=[];let asked=false,reach=0,room=0
  const build=(s:Near,m:Model)=>{
-  const a=(n:number)=>{const q=new T.InstancedBufferAttribute(new Float32Array(n*room),n);q.setUsage(T.DynamicDrawUsage);return q},place=a(4),shape=a(4),dye=a(3),own={value:0},u={box:{value:new T.Vector4(m.info.low,m.info.span,0,0)},crown:{value:new T.Vector4(s.metres,s.top,0,0)},breeze,reach:own},shapes:T.InstancedBufferGeometry[]=[],meshes:T.Mesh[]=[]
+  const a=(n:number)=>{const q=new T.InstancedBufferAttribute(new Float32Array(n*room),n);q.setUsage(T.DynamicDrawUsage);return q},place=a(4),shape=a(4),dye=a(3),own={value:0},u={box:{value:new T.Vector4(m.info.low,m.info.span,0,0)},crown:{value:new T.Vector4(s.metres,s.top,0,0)},breeze,breath,reach:own},shapes:T.InstancedBufferGeometry[]=[],meshes:T.Mesh[]=[]
   for(const leafy of [false,true]){
    const g=new T.InstancedBufferGeometry(),set=leafy?m.crown:m.wood;for(const k of Object.keys(set))g.setAttribute(k,set[k]);g.setIndex(leafy?m.quads:m.index);g.setAttribute('place',place);g.setAttribute('shape',shape);g.setAttribute('dye0',dye);g.instanceCount=0
    const o=new T.Mesh(g,leafy?leaves(m,u,s.through):timber(m,u));o.name=(leafy?'Leaves · ':'Wood · ')+s.name;o.frustumCulled=false;o.visible=false;group.add(o);shapes.push(g);meshes.push(o)

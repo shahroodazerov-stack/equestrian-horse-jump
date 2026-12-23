@@ -20,26 +20,10 @@ function clocks(root:T.Object3D,map:T.Texture,r:number,y:number,half:number,nigh
  const m=new T.MeshStandardMaterial({map,roughness:.5,emissive:0xffffff,emissiveMap:map,emissiveIntensity:night?.9:.0})
  for(let i=0;i<sides;i++){const o=new T.Mesh(new T.CircleGeometry(r,40),m),a=i*PI/2;o.position.set(half*sin(a),y,half*cos(a));o.rotation.y=a;root.add(o)}
 }
-// Aachen. Glazed decks one above the other for the judges, the course
-// designer and the broadcasters, and a clock that the whole ring can read.
-export function judgesTower(root:T.Object3D,night:boolean){
- const g=group(root),white=0xefeee8,frame=0x4a545a,glass=0x3b5560
- box(g,0xcfccc2,-4.6,9.4,-3.5,4.2,18.8,5.4);box(g,0xb9b5a9,0,1.6,0,12.6,3.2,11)
- for(let i=0;i<4;i++){
-  const y=3.4+i*3.6,w=12.6-i*.5,d=11.4-i*.4
-  box(g,white,.6,y,.3,w+1.8,.4,d+2);box(g,glass,.6,y+1.85,.3,w-.5,3.1,d-.4)
-  for(let q=0;q<=8;q++)for(const s of [-1,1]){box(g,frame,.6-w/2+.25+q*(w-.5)/8,y+1.85,.3+s*(d/2-.18),.09,3.1,.1);box(g,frame,.6+s*(w/2-.23),y+1.85,.3-d/2+.2+q*(d-.4)/8,.1,3.1,.09)}
-  box(g,night?0xffe2ae:0x9aa39c,.6,y+3.36,.3,w-1.2,.05,d-1.2)
-  for(const h of [.6,1.1])for(const s of [-1,1]){rod(g,0xc9cdcd,V(.6-w/2-.8,y+h,.3+s*(d/2+.9)),V(.6+w/2+.8,y+h,.3+s*(d/2+.9)),.028,.028,5);rod(g,0xc9cdcd,V(.6+s*(w/2+.8),y+h,.3-d/2-.9),V(.6+s*(w/2+.8),y+h,.3+d/2+.9),.028,.028,5)}
- }
- box(g,white,.6,17.95,.3,14.6,.5,13.6);box(g,0x174c44,.6,17.95,.3,14.7,.26,13.7);box(g,white,-4.6,21.6,-3.5,4.8,5.4,5.2);rod(g,0xd9dcdc,V(-4.6,24,-3.5),V(-4.6,33,-3.5),.11,.05,8)
- close(g);const face=group(root,-4.6,0,-3.5);clocks(face,dial('#f7f6f0','#1b2a2c','#174c44'),2.05,21.7,2.72,night)
- for(let i=0;i<4;i++)face.children[i].position.x*=2.42/2.72
-}
 // Calgary. Plaster and dark timber, a video board across the shaft, clocks
-// under four gables and a steep green roof.
+// under four gables and a steep red roof.
 export function clockTower(root:T.Object3D,night:boolean){
- const g=group(root),cream=0xeee5cf,oak=0x54392a,green=0x2f4a3b,stone=0xa79c88
+ const g=group(root),cream=0xeee5cf,oak=0x54392a,green=0x93382d,stone=0xa79c88
  box(g,stone,0,2,0,12.4,4,12.4);box(g,cream,0,14.5,0,10.6,25,10.6)
  for(let i=0;i<4;i++){
   const f=group(g);f.rotation.y=i*PI/2
@@ -59,7 +43,7 @@ export function clockTower(root:T.Object3D,night:boolean){
  rod(g,0xd9b45c,V(0,46.6,0),V(0,51,0),.12,.04,8);box(g,0xd9b45c,.6,50,0,1.7,.5,.05)
  // Steel arms carry the board in front of the shaft.
  for(const y of [18.6,24.4])for(const s of [-1,1]){rod(g,0x2c3133,V(s*4.6,y,5),V(s*7.6,y,7.2),.14,.14,8);box(g,0x2c3133,0,y,7.35,16.4,.24,.24)}
- close(g);clocks(root,dial('#fbf8ee','#20251f','#2f4a3b'),2.5,31.9,5.62,night)
+ close(g);clocks(root,dial('#fbf8ee','#20251f','#5a3a28'),2.5,31.9,5.62,night)
 }
 // Versailles. The garden front of the palace at the end of the Grand Canal,
 // on its terrace above the long lawn and the clipped woods.
@@ -123,12 +107,13 @@ export function shells(root:T.Object3D,night:boolean,low:boolean){
  const inner=(z:number)=>z>-62?47.5+5*ease((z-20)/60):z<tip?0:47.5*sqrt(max(0,1-((-62-z)/(-62-tip))**2)),outer=(z:number)=>{const t=(z-near)/(far-near);return 104*Math.pow(max(0,sin(PI*(.17+.83*t))),.62)}
  const high=(z:number)=>z>tip?13+23*ease((near-z)/(near-tip)):36-25*ease((tip-z)/(tip-far)),foot=(z:number)=>7.5*ease((z-far)/60)
  const at=(z:number,t:number,o=0)=>{const a=t*PI/2,xo=outer(z)+.01,xi=min(inner(z),xo),y0=foot(z),x=xo+(xi-xo)*(1-cos(a)),y=y0+(high(z)-y0)*Math.pow(sin(a),.86);return [x,y-o*(1-.35*t),z]}
- const top=new T.MeshStandardMaterial({color:0xe4e2da,roughness:.38,metalness:.25,side:T.DoubleSide}),under=new T.MeshStandardMaterial({color:0xd8c7a6,roughness:.7,side:T.DoubleSide,emissive:0xffc98a,emissiveIntensity:night?.17:0}),rim=new T.MeshStandardMaterial({color:0xfaf6ea,roughness:.35,emissive:0xffe9c4,emissiveIntensity:night?1.5:0}),rib=new T.MeshStandardMaterial({color:0xf1ece0,roughness:.5,emissive:0xffd9a6,emissiveIntensity:night?.10:0}),steel=0xe9e5da
+ const top=new T.MeshStandardMaterial({color:0xe4e2da,roughness:.38,metalness:.25,side:T.DoubleSide}),under=new T.MeshStandardMaterial({color:0xd8c7a6,roughness:.7,side:T.DoubleSide,emissive:0xffc98a,emissiveIntensity:night?.17:0}),rim=new T.MeshStandardMaterial({color:night?0xcdb48a:0xfaf6ea,roughness:.35,emissive:0xffb968,emissiveIntensity:night?1.15:0}),rib=new T.MeshStandardMaterial({color:0xf1ece0,roughness:.5,emissive:0xffd9a6,emissiveIntensity:night?.10:0}),steel=0xe9e5da
+ if(night)starry(under)
  const g=group(root)
  for(const s of [-1,1]){
   for(const [o,m] of [[0,top],[1.25,under]] as const){
-   const p:number[]=[],f:number[]=[];for(let i=0;i<=N;i++){const z=near+(far-near)*i/N;for(let j=0;j<=M;j++){const [x,y]=at(z,j/M,o);p.push(s*x,y,z);if(i&&j){const k=i*(M+1)+j;f.push(k-M-2,k-1,k,k-M-2,k,k-M-1)}}}
-   const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(p,3));q.setIndex(f);q.computeVertexNormals();const e=new T.Mesh(q,m);e.castShadow=!o;e.receiveShadow=true;e.frustumCulled=false;g.add(e)
+   const p:number[]=[],f:number[]=[],uv:number[]=[];for(let i=0;i<=N;i++){const z=near+(far-near)*i/N;for(let j=0;j<=M;j++){const [x,y]=at(z,j/M,o);p.push(s*x,y,z);uv.push(j/M,z);if(i&&j){const k=i*(M+1)+j;f.push(k-M-2,k-1,k,k-M-2,k,k-M-1)}}}
+   const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(p,3));q.setAttribute('uv',new T.Float32BufferAttribute(uv,2));q.setIndex(f);q.computeVertexNormals();const e=new T.Mesh(q,m);e.castShadow=!o;e.receiveShadow=true;e.frustumCulled=false;g.add(e)
   }
   // The lip that everybody sees from the ring, and the line of light in it.
   const lip:number[]=[],lf:number[]=[];const E=low?60:150;for(let i=0;i<=E;i++){const z=near+(tip-near)*i/E,[x,y]=at(z,1);const out=[[x+.5,y+.35],[x-.55,y+.1],[x-.45,y-1.2],[x+.6,y-.95]];out.forEach(([a,b])=>lip.push(s*a,b,z));if(i)for(let j=0;j<4;j++){const k=i*4,a=k+j,b=k+(j+1)%4;lf.push(a-4,b-4,b,a-4,b,a)}}
@@ -145,11 +130,26 @@ export function shells(root:T.Object3D,night:boolean,low:boolean){
  const w=group(g),glass=hallGlass(night),z=-93,W=inner(z)-1,P:number[][]=[[-W,crestY,z],[W,crestY,z]],F:number[][]=[],K=28
  for(let i=0;i<=K;i++){const x=W-2*W*i/K,t=1-Math.abs(x)/W;P.push([x,crestY+(high(z)-crestY)*(.80+.20*Math.sqrt(max(0,t))),z]);if(i)F.push([0,2+i-1,2+i])}
  F.push([0,1,2]);w.add(shape(P,F,glass))
- for(let i=0;i<=16;i++){const x=-W+2*W*i/16,t=1-Math.abs(x)/W;rod(w,0x8d7750,V(x,crestY,z+.3),V(x,crestY+(high(z)-crestY)*(.80+.20*Math.sqrt(max(0,t))),z+.3),.16,.16,6)}
- for(let y=crestY+3;y<crestY+22;y+=3.4)box(w,0x8d7750,0,y,z+.35,2*W,.16,.16)
+ // The gilded lattice in front of it belongs to arena/doha.ts.
  const keep=w.children[0];w.remove(keep);close(w);w.add(keep);void floor;void rand
 }
 const crestY=8
+// Thousands of small eight-pointed stars are cut through the lining. Lamps
+// above them shine through, and washes of light climb the shell from its foot.
+function starry(m:T.MeshStandardMaterial){
+ m.onBeforeCompile=s=>{
+  s.vertexShader='varying vec2 on_;varying vec3 lies_;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\non_=uv;lies_=transformed;')
+  s.fragmentShader=`varying vec2 on_;varying vec3 lies_;
+   float s2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+   float stars(vec2 p,float px,float r){vec2 i=floor(p),q=abs(fract(p)-.5);float size=r*(.72+.5*s2(i)),a=max(q.x,q.y),b=(q.x+q.y)*.7071,d=min(a,b)-size;float area=4.*size*size*1.17;return mix(1.-smoothstep(-px,px,d),area,smoothstep(.22,.6,px));}\n`+s.fragmentShader.replace('#include <emissivemap_fragment>',`{
+    // Rows keep their distance along the shell and along the ring.
+    vec2 p=vec2(on_.x*46.,on_.y)/1.9;float px=length(fwidth(p))*.6,edge=smoothstep(.98,.90,on_.x)*smoothstep(.06,.2,on_.x);
+    float r=.03+.17*pow(1.-abs(on_.x-.55)*1.3,1.4)*(.75+.25*sin(on_.y*.11));
+    float wash=.10+.95*exp(-on_.x*5.2)*(.72+.28*cos(on_.y*.4833)),dim=.86+.14*sin(on_.y*.05);
+    totalEmissiveRadiance=vec3(1.,.62,.30)*wash*.42*dim+vec3(1.,.74,.42)*stars(p,px,r)*edge*2.3;}`)
+ }
+ m.customProgramCacheKey=()=>'pierced-shell'
+}
 // Behind the glass lies the indoor arena, eighty metres deep: ribs with rows
 // of lamps, stands with their crowd on either side and a sand floor. Each ray
 // of sight is followed to the surface it meets.

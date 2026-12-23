@@ -5,9 +5,16 @@ import {parade,printFlag} from './home-colours'
 import {arenaLight,pavilionShadow,seatLight,terraceLight} from './arena-light'
 import {daylightAxis} from './mast'
 import {collectingRing} from './collecting-ring'
-import type {Patron} from './terrace'
-import {tribune,footing,type Roof} from './stand-kit'
-import {grandstand,horseshoe,poles as standPoles} from './tribunes'
+import type {Bay,Patron} from './terrace'
+import {cover,tribune,footing,type Roof} from './stand-kit'
+import {canopies,grandstand,horseshoe,flagFeet} from './tribunes'
+import {lowerRows,owns} from './arena/rows'
+import {takes} from './arena/aachen'
+import {frame as strut,hedged,housed,reverse,stock,weather} from './arena/ring-boards'
+import {railed,timberRail} from './arena/ringside'
+import {hedgerow} from './village'
+import {gated,gateway,poleHeight,poles as gatePoles} from './arena/gates'
+import {paintBoard,sponsors} from './arena/sponsors'
 import {stairCut,plantedSoil,thatch} from './bank'
 import {photographField} from './ground-scan'
 import {garden} from './park'
@@ -70,40 +77,45 @@ export function pennant(u:number,v:number,phase:number,time:number){
  return ripple(u,v,phase,time)
 }
 
-function branding(course:Course,low:boolean){
- const stop=course.circuit?.site?stops[course.circuit.site]:undefined
+// Bands of the printed sheet: the show, five houses, the show on gold, and
+// one house twice over for the short returns at the corners, and last what all
+// of them show at the back.
+const bands=9,round=[0,1,2,6,3,4,7,5]
+export function branding(course:Course,low:boolean){
+ const site=course.circuit?.site??0,stop=stops[site],own=stock(site),houses=Array.from({length:6},(_,k)=>housed(sponsors[(site*5+k*3)%sponsors.length],own))
+ const hex=(c:number,k=1)=>'#'+new T.Color(c).multiplyScalar(k).getHexString()
  // Each printed panel is about six times as wide as it is tall.
  // Match texel density on both axes so text and the reinforcing hems
  // stay legible at a grazing angle. Keep the smaller map on compact.
  const width=low?1024:1536,band=low?176:256
- const atlas=canvasTexture(width,band*6,ctx=>{
+ const atlas=canvasTexture(width,band*bands,ctx=>{
   ctx.scale(width/1536,band/128)
-  const light=['#0964b5','#1278cf','#ffcb53','#abb635','#498fc5','#157dc4']
-  const dark=['#063977','#094ca2','#e49714','#8c9a23','#2475a9','#095494']
-  for(let row=0;row<6;row++){
-   if(stop){
-    const col=new T.Color([2,3].includes(row)?stop.gold:stop.trim)
-    light[row]='#'+col.getHexString();dark[row]='#'+col.multiplyScalar(.52).getHexString()
-   }
+  for(let row=0;row<bands;row++){
    ctx.save();ctx.translate(0,row*128)
    ctx.beginPath();ctx.rect(0,0,1536,128);ctx.clip()
-   const fill=ctx.createLinearGradient(0,128,390,-210)
-   fill.addColorStop(0,dark[row]);fill.addColorStop(1,light[row])
-   ctx.fillStyle=fill;ctx.fillRect(0,0,1536,128)
-   for(let j=0;j<7;j++){
-    ctx.lineWidth=j===4?5:2.5;ctx.strokeStyle=j===4?'#f3d16eaa':'#fff9e650'
-    ctx.beginPath();ctx.moveTo(-20,124-j*8)
-    ctx.bezierCurveTo(224,90-j*16,343,-69+j*8,606,70+j*8)
-    ctx.bezierCurveTo(930,219+j*11,1230,31+j*10,1600,65-j*18)
-    ctx.stroke()
-   }
-   if(row===0||row===5){
-    ctx.font='bold 61px sans-serif';ctx.textAlign='center'
-    ctx.fillStyle='#fffaea'
-    ctx.save();ctx.translate(825,86);ctx.scale(1.73,1)
-    ctx.fillText(stop?stop.city.toUpperCase()+'   /   GRAND PRIX':'ATHENS   /   MARKOPOULO',0,0,674)
-    ctx.restore()
-   }
+   // The scale is not square: 2.07 undoes it for letters and signs.
+   const wide=(x:number,w:number,draw:(w:number,h:number)=>void)=>{ctx.save();ctx.translate(x,0);ctx.beginPath();ctx.rect(0,0,w,128);ctx.clip();ctx.scale(2.07,1);draw(w/2.07,128);ctx.restore()}
+   if(row===8){reverse(ctx,own,stop.city,stop.trim,wide);ctx.restore();continue}
+   if(row===0||row===6){
+    const paper=row?stop.gold:stop.trim,ink=row?hex(stop.trim,.6):'#fffaea'
+    const fill=ctx.createLinearGradient(0,128,390,-210)
+    fill.addColorStop(0,hex(paper,.7));fill.addColorStop(1,hex(paper))
+    ctx.fillStyle=fill;ctx.fillRect(0,0,1536,128)
+    for(let j=0;j<7;j++){
+     ctx.lineWidth=j===4?5:2.5;ctx.strokeStyle=row?'#fff9e640':j===4?'#f3d16e70':'#fff9e626'
+     ctx.beginPath();ctx.moveTo(-20,124-j*8)
+     ctx.bezierCurveTo(224,90-j*16,343,-69+j*8,606,70+j*8)
+     ctx.bezierCurveTo(930,219+j*11,1230,31+j*10,1600,65-j*18)
+     ctx.stroke()
+    }
+    wide(0,1536,(w,h)=>{
+     ctx.fillStyle=ink;ctx.textAlign='center';ctx.textBaseline='middle'
+     ctx.font='700 82px "Barlow Condensed",sans-serif';ctx.fillText(stop.city.toUpperCase(),w*.5,h*.45,w*.6)
+     ctx.font='500 25px "Barlow Condensed",sans-serif';ctx.fillText('G R A N D   P R I X',w*.5,h*.84)
+    })
+   }else if(row===7)for(const x of [0,768])wide(x,768,(w,h)=>paintBoard(ctx,{...houses[5],line:undefined},w,h))
+   else wide(0,1536,(w,h)=>paintBoard(ctx,site===1?houses[row-1]:{...houses[row-1],line:undefined},w,h))
+   if(own.kind!=='cloth'){weather(ctx,own,row);ctx.restore();continue}
    for(let i=0;i<88;i++){
     const x=1536*i/88
     ctx.strokeStyle='rgba(10,36,70,'+(.013+.016*(1+sin(i*5.3)))+')'
@@ -133,7 +145,11 @@ function branding(course:Course,low:boolean){
   }
  })
  atlas.anisotropy=low?4:8
- return new T.MeshLambertMaterial({map:atlas,side:T.DoubleSide})
+ const cloth=new T.MeshLambertMaterial({map:atlas,side:T.DoubleSide})
+ // Ink does not come through to the back. That has a band of its own.
+ cloth.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',`{vec2 px=dFdx(vMapUv),py=dFdy(vMapUv);diffuseColor*=textureGrad(map,gl_FrontFacing?vMapUv:vec2(1.-vMapUv.x,fract(vMapUv.y*${bands}.)/${bands}.),px,py);}`)}
+ cloth.customProgramCacheKey=()=>'printed-cloth'
+ return cloth
 }
 
 // Original mesh strips for national colours on the promenade. Stripes
@@ -294,6 +310,7 @@ function railFlags(sc:T.Scene,atlas:T.Texture,night:boolean,low:boolean,sun:T.Ve
  return pose
 }
 
+const flat={sag:0,z:0}
 type Piece={x:number,y:number,z:number,turn:number,band:number,width:number,phase:number}
 function fabric(sc:T.Scene,course:Course,panels:Piece[],flags:boolean,low:boolean,atlas?:T.MeshLambertMaterial){
  const cols=flags?low?6:10:low?9:21,rows=flags?(course.circuit?.site?low?3:7:low?6:12):low?2:4
@@ -303,7 +320,7 @@ function fabric(sc:T.Scene,course:Course,panels:Piece[],flags:boolean,low:boolea
  g.setAttribute('position',p.setUsage(T.DynamicDrawUsage))
  for(const [k,a] of panels.entries())for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){
   if(flags)uv.push(...flagUV(a.band,i/cols,j/rows))
-  else uv.push(.003+.994*i/cols,1-(a.band+.03+.94*(1-j/rows))/6)
+  else uv.push(.003+.994*(a.width<6?.5:1)*i/cols,1-(a.band+.03+.94*(1-j/rows))/bands)
   const t=k*per+j*(cols+1)+i
   if(i&&j)idx.push(t-cols-2,t-cols-1,t,t,t-1,t-cols-2)
  }
@@ -311,6 +328,8 @@ function fabric(sc:T.Scene,course:Course,panels:Piece[],flags:boolean,low:boolea
  const m=mesh(sc,g,atlas??branding(course,low))
  m.name=flags?'Crest flags':'Tied perimeter panels';m.castShadow=m.receiveShadow=false
  m.userData.pieces=panels.length
+ // Planks and walls stand still.
+ const stiff=!flags&&stock(course.circuit?.site??0).kind!=='cloth'
  const transmit=flags&&!course.night&&panels.some(a=>a.band>=16)
  const sun=daylightAxis(0).normalize()
  const tint=transmit?new T.BufferAttribute(new Float32Array(p.count*3).fill(1),3):null
@@ -318,8 +337,10 @@ function fabric(sc:T.Scene,course:Course,panels:Piece[],flags:boolean,low:boolea
   g.setAttribute('color',tint.setUsage(T.DynamicDrawUsage))
   m.material.vertexColors=true
  }
+ let posed=false
  function pose(time:number){
-  let t=0
+  if(stiff&&posed)return
+  let t=0;posed=true
   for(const a of panels){
    const c=cos(a.turn),s=sin(a.turn)
    if(flags&&a.band<16&&cols===10){
@@ -347,7 +368,7 @@ function fabric(sc:T.Scene,course:Course,panels:Piece[],flags:boolean,low:boolea
      const scale=a.width/flyLength
      p.setXYZ(t++,a.x+f.x*scale,a.y+f.y*scale,a.z+f.z*scale)
     }else{
-     const f=cloth(u,v,a.phase,time)
+     const f=stiff?flat:cloth(u,v,a.phase,time)
      p.setXYZ(t++,a.x+a.width*u*c+s*f.z,a.y+stripHeight*v-f.sag,a.z+c*f.z-a.width*u*s)
     }
    }
@@ -536,14 +557,13 @@ function shadeBoundary(g:T.BufferGeometry){
  }
 }
 
-export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,guests:Patron[]=[],chairs:number[][]=[]){
+export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,guests:Patron[]=[],chairs:number[][]=[],bays?:Bay[]){
  walkway(sc,course,sun,low,enclosure)
  const banners=course.circuit?.site===8?standards(sc,low):undefined
  const cloths:Piece[]=[],flags:Piece[]=[],solid=group(sc),land=group(sc),r=rand(903)
- const palette=[0,2,1,3,5,1,2,0,3,1,2,5]
  const room=stops[course.circuit?.site??0].scene
  const indoor=room==='hall'||room==='glass'
- const entry=course.g[0].p[0],athens=!course.circuit?.site
+ const entry=course.g[0].p[0],athens=!course.circuit?.site,made=stock(course.circuit?.site??0),hedges:number[][]=[]
  if(indoor)salons(sc,enclosure(2,entry),room==='glass',low,guests)
  const soil=athens?plantedSoil(garden(0)):undefined
  const grass=indoor?undefined:canvasTexture(256,256,ctx=>{
@@ -584,11 +604,11 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,gue
    board(0x7f817a,.023,-2.76,.092,.19)
    board(0x485361,.112,-3.082,.252,.1)
    if(!athens)board(0x626461,-.001,-.16,.024,.28)
-   for(const y of [.312,.696,1.08]){
+   if(!railed(course.circuit?.site??0))for(const y of [.312,.696,1.08]){
     if(athens)mesh(root,fieldTube(span,y,side===3&&!course.night,low),white,x,y,-.1)
     else board(white,y,-.1,.094,.088)
    }
-   for(let i=0;i<=posts;i++){
+   if(!railed(course.circuit?.site??0))for(let i=0;i<=posts;i++){
     const u=start+span*i/posts
     if(post){
      mesh(root,post.shaft,white,u,fitting.shaft,-.173)
@@ -600,23 +620,32 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,gue
     }
    }
    for(let j=0;j<count;j++){
-    const a=start+j*pitch+.036,band=palette[(j+side*4)%12]
+    const a=start+j*pitch+.036,band=round[(j+side*3)%round.length],at=(u:number)=>[c*u-(d+depth)*s,-s*u-(d+depth)*c]
+    if(hedged(made,j,count)){const near=j&&hedged(made,j-1,count)?0:.1,far=j<count-1&&hedged(made,j+1,count)?0:.1;hedges.push([...at(a-.036+near),...at(a-.036+pitch-far),-.02,1.44+.05*sin(j*2.7+side),.62]);continue}
     cloths.push({x:c*a-(d+depth)*s,y:.221,z:-s*a-(d+depth)*c,turn,width:pitch-.072,phase:r()*6,band})
-    box(root,steel,a-.036,.865,-3.021,.073,1.73,.088)
+    if(made.kind==='wall'){for(const u of j===count-1?[a-.036,a-.036+pitch]:[a-.036]){box(root,made.post,u,.85,-2.99,.42,1.70,.36);box(root,made.cap,u,.13,-2.99,.45,.26,.39)}}
+    else for(const u of made.hedge?[a-.036,a-.036+pitch]:[a-.036])box(root,made.post,u,.865,-3.021,made.kind==='cloth'?.073:.10,1.73,.088)
+    if(made.hedge)box(root,made.cap,a-.036+pitch/2,1.69,-2.99,pitch+.1,.05,.15)
+    if(!athens)strut(root,a-.036,pitch,made,side===2,low)
    }
-   board(steel,1.675,-3.011,.052,.067)
+   if(!made.hedge)board(made.cap,made.kind==='cloth'?1.675:1.70,made.kind==='cloth'?-3.011:-2.99,made.kind==='cloth'?.052:.045,made.kind==='cloth'?.067:made.kind==='wall'?.30:.15)
+   if(made.kind==='wall')board(made.cap,.13,-3.03,.24,.16)
    if(side===2&&athens)collectingRing(root,start,finish,low,course.night,guests)
   }
   // A mitred fabric return closes the gap behind the corner post.
-  cloths.push({x:-c*w-(d+depth)*s,y:.221,z:s*w-(d+depth)*c,
-   turn:turn-3*PI/4,width:depth*Math.SQRT2,phase:r()*6,band:side%2?2:1})
+  const corner=[-c*w-(d+depth)*s,s*w-(d+depth)*c]
+  if(made.hedge)hedges.push([...corner,corner[0]+depth*Math.SQRT2*cos(turn-3*PI/4),corner[1]-depth*Math.SQRT2*sin(turn-3*PI/4),-.02,1.46,.62])
+  else cloths.push({x:corner[0],y:.221,z:corner[1],
+   turn:turn-3*PI/4,width:depth*Math.SQRT2,phase:r()*6,band:7})
   if(side===2)continue
   const own=stops[course.circuit?.site??0],built=own.sides?.[side].stand
   if(own.sides?.[side].open){
-   if(built)grandstand(built,{sc,at:root,w,side,low,night:!!course.night,trim:own.trim,gold:own.gold,seat:own.seat,site:course.circuit?.site??0,guests,chairs})
+   if(built)grandstand(built,{sc,at:root,w,side,low,night:!!course.night,trim:own.trim,gold:own.gold,seat:own.seat,site:course.circuit?.site??0,guests,chairs,bays})
    continue
   }
-  const kit=built?standPoles[built]:own.place&&!athens?footing(own.sides?.[side].roof as Roof):undefined,crest=kit?.y??6.96,poleZ=kit?.z??-15.62
+  // The horseshoe of Aachen is one building with its own flags.
+  if(room==='cable'&&side===0){horseshoe({sc,at:root,w,side,low,night:!!course.night,trim:own.trim,gold:own.gold,seat:own.seat,site:1,guests,chairs,bays});continue}
+  const kit=built?flagFeet(built,side):own.place&&!athens?footing(own.sides?.[side].roof as Roof):undefined,crest=kit?.y??6.96,poleZ=kit?.z??-15.62
   if(!grass){
    concourse(root,side,w,room==='glass',low)
    continue
@@ -627,11 +656,14 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,gue
    box(root,shadow,-37,3.44,-13,6.71,6.93,6.7)
   }else if(built==='iron')earth(green,-w-3,w+3,6.96,low,grass,false,soil)
   else if(built){
-   const m={sc,at:root,w,side,low,night:!!course.night,trim:own.trim,gold:own.gold,seat:own.seat,site:course.circuit?.site??0,guests,chairs}
+   const m={sc,at:root,w,side,low,night:!!course.night,trim:own.trim,gold:own.gold,seat:own.seat,site:course.circuit?.site??0,guests,chairs,bays}
    grandstand(built,m)
   }else if(own.place&&!athens)tribune(sc,root,w,own.sides?.[side].roof as Roof,own.trim,own.gold,low,(course.circuit?.site??0),guests)
   else earth(green,-w-15.7,w+15.7,crest,low,grass,false,soil)
-  if(room==='cable'&&side===0)horseshoe({sc,at:root,w,side,low,night:!!course.night,trim:own.trim,gold:own.gold,seat:own.seat,site:1,guests,chairs})
+  if(takes.rows&&owns(own,side)){
+   const m={sc,at:root,w,side,low,night:!!course.night,trim:own.trim,gold:own.gold,seat:own.seat,site:course.circuit?.site??0,guests,chairs,bays}
+   lowerRows(m,built?canopies[built]?.(m,Math.floor(w/5.25)*5.25):cover(own.sides?.[side].roof as Roof,Math.floor(w/5.25)*5.25))
+  }
   if(!built&&(!own.place||athens||!own.sides?.[side].roof)){
   const placed=own.place&&!athens
   box(root,course.circuit?.site?stops[course.circuit.site].trim:0x6db0d8,0,crest+.601,-16.11,placed?2*Math.floor(w/5.25)*5.25:2*w+29,1.23,.16)
@@ -665,6 +697,12 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,gue
    flags.push({x:c*x-(d-poleZ)*s,y:base,z:-s*x-(d-poleZ)*c,turn,phase:r()*PI*2,width:flyLength,band:parade(stops[course.circuit?.site??0].flag??room,course.circuit?.site??0,side,i)})
   }
  }
+ if(railed(course.circuit?.site??0))timberRail(sc,[0,1,2,3].flatMap(side=>enclosure(side,entry).map(({start,finish})=>({side,start,finish}))),low,course.circuit!.site)
+ const site=course.circuit?.site??0
+ if(gated(site)){
+  gateway(sc,site,entry,low)
+  gatePoles.forEach(([x,z],i)=>flags.push({x:entry+x,y:poleHeight-hoist-.12,z:63.55+z,turn:0,phase:i*1.7,width:flyLength,band:parade(stops[site].flag??room,site,2,i)}))
+ }
  if(room==='crescent')dates(sc,land)
  const spot=stops[course.circuit?.site??0].screen,hung=typeof spot==='object',cabinet=group(solid,athens?scoreOffset:typeof spot==='number'?spot:0)
  // Catwalk, working access ladder and cabinet supports at the timing end.
@@ -682,7 +720,9 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,gue
  if(!hung)box(cabinet,shadow,0,2.94,-64.03,17.22,.281,1.12)
  // Only the original arena casts detailed shadows. This assembly sits
  // behind the playable rail and uses baked contact strips for the posts.
- bake(solid,true,39)
+ // On Performance one mesh is cheaper than the triangles behind the camera.
+ bake(solid,true,low?0:39)
+ if(hedges.length)hedgerow(land,hedges,low)
  // The spatial batches share one set of vertex attributes.
  if(athens&&!course.night)shadeBoundary((solid.children[0] as T.Mesh).geometry)
  for(const o of solid.children)if(o instanceof T.Mesh){o.castShadow=false;o.receiveShadow=false}
