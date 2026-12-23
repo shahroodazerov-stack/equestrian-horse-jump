@@ -58,7 +58,7 @@ const plan=`
 35 heather 0 X|labaule 1|rotterdam 3|calgary 4
 36 hickstead 0|autumn 0 C|hamburg 2|calgary 5 G
 37 calgary 0|versailles 1|athens 2|newyork 4 B
-38 chantilly 1 b|rome 3|newyork 5 G
+38 chantilly 1|rome 3|newyork 5 G
 39 lavender 0 X|mexico 0|vejer 2|rio 4
 40 cascais 1|athens 3|barcelona 5 t
 41 vejer 0|miami 0|rome 2|sydney 4
@@ -66,7 +66,7 @@ const plan=`
 43 vejer 1|geneva 3|tokyo 4 B
 44 mexico 0|athens 1|paris 3 s
 45 geneva 0|vejer 2|rio 4
-46 miami 0|barcelona 1|doha 3|alula 4
+46 miami 0|barcelona 1 b|doha 3|alula 4
 47 vejer 0|wellington 0|cascais 2|doha 4 B
 48 athens 0|vejer 1|mexico 1|london 4
 49 barcelona 0|geneva 5 W`
@@ -101,7 +101,7 @@ export function dates(week:number,from=3,to=6){
 export const monthOf=(week:number)=>months[dateOf(week,3).month]
 export const levels=['National','1*','2*','3*','4*','5*']
 export const series={
- bronze:{name:'Bronze Tour',about:'Grands Prix of national and 1* shows',best:8,places:20,final:38,levels:[0,1]},
+ bronze:{name:'Bronze Tour',about:'Grands Prix of national and 1* shows',best:8,places:20,final:46,levels:[0,1]},
  silver:{name:'Silver Tour',about:'Grands Prix of 2* and 3* shows',best:8,places:20,final:44,levels:[2,3]},
  gold:{name:'Gold Tour',about:'Twelve 5* Grands Prix',best:7,places:16,final:49,levels:[5]}
 } as const

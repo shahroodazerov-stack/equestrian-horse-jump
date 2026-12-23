@@ -189,7 +189,9 @@ export function lineups(w:World,seed:number,season:number,week:number,ranks:Rank
    for(const q of four)for(const p of q.top){list.push(p.id);busy.add(p.id)}
   }
   const size=field?22:s.legs.some(l=>l.endsWith('Final'))?sizes[s.level]:sizes[s.level]+Math.floor(r()*5)-2
+  // Whoever of your nation is not in the team stays away, or it would have five.
   const weigh=(q:Rival)=>{
+   if(cup&&q.t===you)return 0
    const at=place.get(q.id)!,fit=at<lo||at>hi?0:1,home=region(nations[q.t].home[1])
    return fit*(home===reg?1:s.level===5?.55:s.level===4?.3:.07)*(q.t===where.flag?1.6:1)*(s.level<2?(1+travelled(nations[q.t].home,s.place)/500)**-1.7*60:1)*(s.level>=4?1.3-at/220:1)
   }
