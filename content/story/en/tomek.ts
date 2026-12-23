@@ -99,6 +99,22 @@ export const tomek:Texts={
    'Tonight {he} is standing at the front of the box.',
    '{He} wants people to come past.',
    see('There is nobody else in the aisle. Tomek goes past twice.')]}],
+ pad:[
+  {lines:[
+   'I haven’t washed the saddle pad since {place}.',
+   '{Run} clear rounds. It stands up by itself now.',
+   see('It does. Tomek has leant it against the wall.')]},
+  {lines:[
+   see('Tomek is plaiting, with his left foot on an upturned bucket.'),
+   'It was like this {inplace}. So now it’s like this.',
+   '{Run} times clear. {Call} thinks it’s the bucket.']}],
+ washed:[
+  {lines:[
+   'I’ve washed the saddle pad.',
+   see('It is hanging over the door. It has a colour again.')]},
+  {lines:[
+   'The bucket is only a bucket.',
+   see('He turns it over, fills it and carries it to {horse}.')]}],
  phone:[
   {lines:[
    see('Your phone is lying on the tack trunk, face up. You didn’t put it there.'),

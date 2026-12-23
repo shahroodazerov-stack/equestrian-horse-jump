@@ -35,6 +35,10 @@ export const skills:Record<Level,Skill>={
 export type At={career:K.Career,memory:Memory,show?:Show}
 export type On={
  arrive?(at:At,show:Show):void
+ enter?(at:At,k:Class,h:K.Horse):boolean|void   // before a class. false leaves it out
+ gate?(at:At,t:K.Ticket):void                   // before each round
+ home?(h:K.Horse):boolean                       // true for a horse that stays at home this week
+ theirs?(h:K.Horse):boolean                     // true for a horse that is not yours to sell
  round?(f:Round,at:At):void
  result?(f:Result,at:At):void
  leave?(at:At,show:Show):void         // the show is over, the week is not
@@ -117,17 +121,17 @@ export function play(o:Options){
   const top=Math.max(...y.horses.map(q=>q.scope)),wish=y.market.map((h,i)=>({h,i})).filter(q=>q.h.scope>top||q.h.scope===top&&q.h.grade>Math.max(...y.horses.map(p=>p.grade))).sort((a,b)=>b.h.scope-a.h.scope||b.h.grade-a.h.grade)
   const yes=wish.find(q=>q.h.paid<c.cash*.6)
   if(yes){
-   if(y.horses.length>=K.boxes(y)){const out=[...y.horses].sort((a,b)=>a.scope-b.scope||a.grade-b.grade)[0];act(()=>K.sell(c,out.id))}
+   if(y.horses.length>=K.boxes(y)){const out=y.horses.filter(h=>!on.theirs?.(h)).sort((a,b)=>a.scope-b.scope||a.grade-b.grade)[0];if(out)act(()=>K.sell(c,out.id))}
    if(y.horses.length<K.boxes(y))act(()=>K.buy(c,yes.i),{from:undefined})
   }else{
    // One it cannot pay and goes to see all the same.
    const dear=wish.find(q=>q.h.paid<160000);if(dear&&!looked.length&&r()<.2)looked.push(dear)
   }
   // In the red with more than one horse: the one that brings most goes.
-  if(c.cash<-6000&&y.horses.length>1){const out=[...y.horses].sort((a,b)=>K.valueOf(b)-K.valueOf(a))[0];act(()=>K.sell(c,out.id))}
+  if(c.cash<-6000&&y.horses.length>1){const out=y.horses.filter(h=>!on.theirs?.(h)).sort((a,b)=>K.valueOf(b)-K.valueOf(a))[0];if(out)act(()=>K.sell(c,out.id))}
   if(y.offer)K.answer(c,true)
   // --- Which show -----------------------------------------------------------
-  const rash=r()<.12,ready=y.horses.filter(h=>h.fresh>(rash?45:74)),due=y.week-last>=2+Math.floor(r()*3)||rash
+  const rash=r()<.12,ready=y.horses.filter(h=>h.fresh>(rash?45:74)&&!on.home?.(h)),due=y.week-last>=2+Math.floor(r()*3)||rash
   const open=ready.length&&due?inWeek(season,y.week).filter(s=>K.admission(c,s).open&&(!places[s.place].land||y.week>8&&!y.log.some(q=>q.s===season&&places[q.p].land)&&r()<.3)&&classes(s).some(k=>!K.classOpen(c,s,k)&&ready.some(h=>h.grade>=k.need)))
    .map(s=>({s,z:s.level*3+(places[s.place].land?6:0)-K.trip(c,s,1).cost/900+r()})).filter(q=>K.trip(c,q.s,1).cost<Math.max(900,c.cash*.35+400)).sort((a,b)=>b.z-a.z)[0]?.s:undefined
   if(open){
@@ -136,10 +140,10 @@ export function play(o:Options){
     last=y.week;sum.shows++;on.arrive?.(at(open),open)
     for(const k of classes(open)){
      const h=K.classOpen(c,open,k)?undefined:K.eligible(y,k).filter(h=>h.fresh>(rash?38:52)).sort((a,b)=>k.kind==='grandprix'?b.grade-a.grade||b.fresh-a.fresh:b.fresh-a.fresh)[0]
-     if(!h||K.enter(c,h.id)){K.skip(c);continue}
+     if(!h||on.enter?.(at(open),k,h)===false||K.enter(c,h.id)){K.skip(c);continue}
      sum.classes++
      for(;;){
-      const t=K.ticket(c)!,where=N.whereOf(c,t),flat=t.course.mode===1
+      const t=K.ticket(c)!,where=N.whereOf(c,t),flat=t.course.mode===1;on.gate?.(at(open),t)
       const ride=flat?{events:[],result:{status:1,score:cap(Math.round((56+skills[o.level].eye*.12+bell(r)*3)*10)/10,45,82),time:106}}:rideOne(t.course,k,t.stage,h,habit(h.id),skills[o.level],t.fatigue,r)
       const f=N.roundFact(where,t.course,ride.events,ride.result),before=N.still(c)
       rides.push({season,seconds:f.time});sum.rounds++

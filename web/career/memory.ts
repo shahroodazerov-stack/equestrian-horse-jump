@@ -205,15 +205,15 @@ const row=(v:unknown)=>Array.isArray(v)&&v.length<40&&v.every(spot)
 const inClass=(f:Round)=>text(f.place)&&!!places[f.place]&&int(f.level,0,5)&&f.cls in kinds&&num(f.tall,50,260)
 const gap=(q:{s?:number,f?:number})=>maybe(q.s,v=>num(v,-1e4,1e4))&&maybe(q.f,v=>num(v,-1e4,1e4))
 const fine:Record<Fact['k'],(f:any)=>boolean>={
- round:(f:Round)=>inClass(f)&&int(f.stage,0,9)&&int(f.h)&&num(f.fresh,0,100)&&int(f.end,0,40)&&num(f.faults,0,1e4)&&num(f.time,0,1e5)&&num(f.limit,0,1e5)&&[f.rails,f.stops,f.fright,f.saved].every(v=>maybe(v,row))&&[f.fell,f.lost,f.best].every(v=>maybe(v,spot))&&maybe(f.late,v=>num(v,0,1e4)),
- result:(f:Result)=>inClass(f as unknown as Round)&&int(f.h)&&int(f.pos,0,200)&&int(f.of,0,200)&&num(f.prize)&&num(f.points)&&maybe(f.with,v=>!!v&&int((v as {id:number}).id)&&gap(v as {}))&&maybe(f.cast,v=>Array.isArray(v)&&v.length<4&&v.every(c=>!!c&&(riders as readonly unknown[]).includes(c.who)&&int(c.pos,0,200)&&gap(c)))&&maybe(f.team,v=>int(v,0,40)),
+ round:(f:Round)=>inClass(f)&&int(f.stage,0,9)&&int(f.h,-1e9)&&num(f.fresh,0,100)&&int(f.end,0,40)&&num(f.faults,0,1e4)&&num(f.time,0,1e5)&&num(f.limit,0,1e5)&&[f.rails,f.stops,f.fright,f.saved].every(v=>maybe(v,row))&&[f.fell,f.lost,f.best].every(v=>maybe(v,spot))&&maybe(f.late,v=>num(v,0,1e4)),
+ result:(f:Result)=>inClass(f as unknown as Round)&&int(f.h,-1e9)&&int(f.pos,0,200)&&int(f.of,0,200)&&num(f.prize)&&num(f.points)&&maybe(f.with,v=>!!v&&int((v as {id:number}).id)&&gap(v as {}))&&maybe(f.cast,v=>Array.isArray(v)&&v.length<4&&v.every(c=>!!c&&(riders as readonly unknown[]).includes(c.who)&&int(c.pos,0,200)&&gap(c)))&&maybe(f.team,v=>int(v,0,40)),
  theirs:(f:Theirs)=>inClass(f as unknown as Round)&&(riders as readonly unknown[]).includes(f.who)&&int(f.pos,0,200)&&int(f.of,0,200)&&text(f.horse),
  home:f=>maybe(f.rested,v=>Array.isArray(v)&&v.every(n=>int(n)))&&maybe(f.open,v=>text(v)),
- trade:f=>one('bought','sold','gone','offer','refused','retired')(f.what)&&int(f.h)&&maybe(f.price,v=>num(v,0))&&maybe(f.to,person)&&maybe(f.from,person),
+ trade:f=>one('bought','sold','gone','offer','refused','retired')(f.what)&&int(f.h,-1e9)&&maybe(f.price,v=>num(v,0))&&maybe(f.to,person)&&maybe(f.from,person),
  raised:f=>int(f.h)&&num(f.tall,50,260),door:f=>one('licence','stars','final','team','rank')(f.what)&&num(f.n),money:f=>one('owing','even','lift','big')(f.what)&&num(f.n),
  body:f=>int(f.h)&&one('hurt','sound','shoe','sour')(f.what)&&maybe(f.weeks,v=>num(v,0,500)),care:f=>int(f.h)&&text(f.what)&&maybe(f.n,v=>num(v)),
  vow:f=>int(f.id)&&person(f.to)&&text(f.what)&&int(f.until)&&maybe(f.h,v=>int(v))&&maybe(f.place,v=>text(v)&&!!places[v as string])&&maybe(f.n,v=>num(v)),
- kept:f=>int(f.vow),broke:f=>int(f.vow),said:f=>text(f.scene)&&person(f.who)&&maybe(f.take,v=>int(v,0,99))&&maybe(f.answer,v=>int(v,0,9))&&maybe(f.h,v=>int(v)),
+ kept:f=>int(f.vow),broke:f=>int(f.vow),said:f=>text(f.scene)&&person(f.who)&&maybe(f.take,v=>int(v,0,99))&&maybe(f.answer,v=>int(v,0,9))&&maybe(f.h,v=>int(v,-1e9)),
  year:f=>int(f.season,0,999)&&num(f.rank,0)&&num(f.starts,0)&&num(f.wins,0)
 }
 // What is broken is left out. A bad line in a diary does not cost the diary.
@@ -222,7 +222,7 @@ export function checkedMemory(x:unknown):Memory{
  try{
   if(!q||typeof q!=='object')return m
   if(q.ids&&typeof q.ids==='object')for(const w of riders)if(int(q.ids[w],1))m.ids[w]=q.ids[w]
-  if(q.horses&&typeof q.horses==='object')for(const [k,v] of Object.entries(q.horses))if(int(+k)&&v&&typeof v==='object'&&text(v.name,40)&&int(v.sex,0,2)&&int(v.look,0,5)&&num(v.born,-1e4,1e4)&&maybe(v.call,c=>text(c,40))&&maybe(v.owner,person)&&maybe(v.from,f=>person(f)||f==='market'||f==='home'))m.horses[+k]={...v}
+  if(q.horses&&typeof q.horses==='object')for(const [k,v] of Object.entries(q.horses))if(int(+k,-1e9)&&v&&typeof v==='object'&&text(v.name,40)&&int(v.sex,0,2)&&int(v.look,0,5)&&num(v.born,-1e4,1e4)&&maybe(v.call,c=>text(c,40))&&maybe(v.owner,person)&&maybe(v.from,f=>person(f)||f==='market'||f==='home'))m.horses[+k]={...v}
   if(Array.isArray(q.facts))for(const f of q.facts){let ok=false;try{ok=!!f&&typeof f==='object'&&Object.hasOwn(fine,f.k)&&int(f.at,0,1e6)&&maybe(f.day,d=>int(d,0,6))&&fine[f.k](f)&&!('h' in f&&f.h!==undefined&&!m.horses[f.h])}catch{ok=false}if(ok)m.facts.push({...f})}
   // The order is the order in which it happened.
   m.facts=m.facts.map((f,i)=>({f,i})).sort((a,b)=>a.f.at-b.f.at||a.i-b.i).map(q=>q.f)

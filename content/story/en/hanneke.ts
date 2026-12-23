@@ -110,6 +110,49 @@ export const hanneke:Texts={
   {lines:[
    '{Inplace} you finished one fence early.',
    'Behind the last there are {metres} metres. I want to see all of them.']}],
+ lastfence:[
+  {lines:[
+   '{Count} of your last {rails} rails were at the last fence.',
+   'What is there behind it, that you are in such a hurry?']},
+  {lines:[
+   see('Hanneke has drawn a course on the back of an envelope. The last fence is missing.'),
+   'This is how you ride it.',
+   '{Count} rails there since {month}. The other fences you see.']}],
+ handup:[
+  {lines:[
+   'I had my hand half up. You were quicker.',
+   see('She takes the reins while you get down.'),
+   'Tomorrow {he} does nothing. The day after, one fence.']},
+  {lines:[
+   'Loosen the girth. Walk {him} for twenty minutes, and then I ask you what you saw.',
+   see('You walk for twenty minutes. Hanneke walks on the other side of {horse}. She does not ask.')]}],
+ onefinger:[
+  {lines:[
+   see('Hanneke holds up one finger.'),
+   'One. At {tall}.',
+   'When I need the other hand, I will say something.']},
+  {lines:[
+   '{Tall}, clear.',
+   see('She writes it at the top of a new page and leaves nine lines empty underneath.')]}],
+ card:[
+  {lines:[
+   'This came for you.',
+   see('It is a card with your name on it, and the word “International”.'),
+   'It says where you may start. It does not say where you should.']},
+  {lines:[
+   see('The licence is lying on the table. Hanneke has put the sugar bowl on it, so that it does not blow away.'),
+   'They have spelled your name right. That is not always so.',
+   'Tomorrow at seven, as before.']}],
+ film:[
+  {lines:[
+   see('Hanneke has propped her telephone against the sugar bowl. Halvard Nesset is riding, {inplace}.'),
+   'What does he do with his hands?',
+   see('You look. Nothing, as far as you can see.'),
+   'Yes. Again.']},
+  {lines:[
+   'Halvard won {inplace}, on a horse who is {years}.',
+   'I looked up what he did the week before.',
+   'Nothing. He did nothing, and then he won.']}],
  aachen:[
   {lines:[
    'You said it on the first morning, before anybody had trotted a step.',
@@ -134,7 +177,7 @@ export const hanneke:Texts={
    'Seven o’clock on the second of January. Bring {horse}.']},
   {lines:[
    '{Starts} starts, and a line under one of them.',
-   see('It is {place}, in {month}. Beside it stands one word: water.'),
+   see('It is {place}, in {month}. Beside it stands one word: {kind}.'),
    'We do not have to talk about it. {He} knows, and you know.']},
   {lines:[
    '{Starts} starts. The best round was {place}, in {month}, at {tall}.',

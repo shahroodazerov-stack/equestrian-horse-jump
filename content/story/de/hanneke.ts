@@ -110,6 +110,49 @@ export const hanneke:Texts={
   {lines:[
    'In {place} warst du einen Sprung zu früh fertig.',
    'Hinter dem letzten kommen noch {metres} Meter. Ich will sie alle sehen.']}],
+ lastfence:[
+  {lines:[
+   'Von deinen letzten {rails} Abwürfen waren {count} am letzten Sprung.',
+   'Was gibt es dahinter, dass du es so eilig hast?']},
+  {lines:[
+   see('Hanneke hat einen Parcours auf die Rückseite eines Briefumschlags gezeichnet. Der letzte Sprung fehlt.'),
+   'So reitest du ihn.',
+   'Seit {month} {count} Abwürfe dort. Die anderen Sprünge siehst du.']}],
+ handup:[
+  {lines:[
+   'Ich hatte die Hand schon halb oben. Du warst schneller.',
+   see('Sie hält die Zügel, während du absteigst.'),
+   'Morgen macht {er} nichts. Übermorgen einen Sprung.']},
+  {lines:[
+   'Gurt auf. Zwanzig Minuten Schritt führen, dann frage ich dich, was du gesehen hast.',
+   see('Ihr geht zwanzig Minuten. Hanneke geht auf der anderen Seite von {horse}. Sie fragt nicht.')]}],
+ onefinger:[
+  {lines:[
+   see('Hanneke hebt einen Finger.'),
+   'Eins. Über {tall}.',
+   'Wenn ich die andere Hand dazu brauche, sage ich etwas.']},
+  {lines:[
+   '{Tall}, null.',
+   see('Sie schreibt es oben auf eine neue Seite und lässt darunter neun Zeilen frei.')]}],
+ card:[
+  {lines:[
+   'Das ist für dich gekommen.',
+   see('Eine Karte mit deinem Namen und dem Wort „International“.'),
+   'Da steht drauf, wo du starten darfst. Wo du starten solltest, steht nicht drauf.']},
+  {lines:[
+   see('Die Lizenz liegt auf dem Tisch. Hanneke hat die Zuckerdose daraufgestellt, damit sie nicht wegfliegt.'),
+   'Dein Name ist richtig geschrieben. Das ist nicht immer so.',
+   'Morgen um sieben, wie immer.']}],
+ film:[
+  {lines:[
+   see('Hanneke hat ihr Telefon an die Zuckerdose gelehnt. Halvard Nesset reitet, in {place}.'),
+   'Was macht er mit den Händen?',
+   see('Du schaust hin. Nichts, soweit du sehen kannst.'),
+   'Ja. Nochmal.']},
+  {lines:[
+   'Halvard hat in {place} gewonnen, mit einem Pferd, das {years} ist.',
+   'Ich habe nachgesehen, was er in der Woche davor gemacht hat.',
+   'Nichts. Er hat nichts gemacht, und dann hat er gewonnen.']}],
  aachen:[
   {lines:[
    'Du hast es am ersten Morgen gesagt, da war hier noch keiner angetrabt.',
@@ -134,7 +177,7 @@ export const hanneke:Texts={
    'Zweiter Januar, sieben Uhr. Bring {horse} mit.']},
   {lines:[
    '{Starts} Starts, und einer ist unterstrichen.',
-   see('Es ist {place}, im {month}. Daneben steht ein einziges Wort: Wasser.'),
+   see('Es ist {place}, im {month}. Daneben steht ein einziges Wort: {kind}.'),
    'Darüber müssen wir nicht reden. {Er} weiß es, und du weißt es.']},
   {lines:[
    '{Starts} Starts. Die beste Runde war in {place}, im {month}, über {tall}.',

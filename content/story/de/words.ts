@@ -56,6 +56,7 @@ export function wordsDe(m:Memory,f:Found,o:Moment):Record<string,string>{
  if(o.show)out.here=place(o.show.place)
  for(const [k,v] of Object.entries(f.places??{}))out[k]=place(v)
  if(f.spot)[out.fence,out.denfence,out.amfence]=fence(f.spot)
+ if(f.kind)out.kind=({water:'Wasser',combination:'Kombination',oxer:'Oxer',upright:'Steilsprung'} as Record<string,string>)[f.kind]??f.kind
  if(f.tall)out.tall=(f.tall/100).toFixed(2).replace('.',',')
  if(f.gap?.s!==undefined)out.gap=seconds(f.gap.s)
  if(f.times!==undefined)out.times=times(f.times)

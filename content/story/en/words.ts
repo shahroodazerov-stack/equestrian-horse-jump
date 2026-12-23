@@ -51,6 +51,7 @@ export function wordsEn(m:Memory,f:Found,o:Moment):Record<string,string>{
  if(o.show){out.here=place(o.show.place);out.inhere=inside(o.show.place)}
  for(const [k,v] of Object.entries(f.places??{})){out[k]=place(v);out['in'+k]=inside(v)}
  if(f.spot)out.fence=fence(f.spot)
+ if(f.kind)out.kind=f.kind==='combination'?'combination':f.kind
  if(f.tall)out.tall=(f.tall/100).toFixed(2)
  if(f.gap?.s!==undefined)out.gap=seconds(f.gap.s)
  if(f.times!==undefined)out.times=times(f.times)

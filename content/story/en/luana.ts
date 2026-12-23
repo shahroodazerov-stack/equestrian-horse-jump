@@ -56,6 +56,23 @@ export const luana:Texts={
    see('Luana holds up a thumb and a finger with no light between them.'),
    '{Gap}. I’m going to be unbearable until Wednesday.',
    'After that you can have it back.']}],
+ suitcase:[
+  {lines:[
+   'Sit down. It’s my suitcase, it holds two.',
+   'I was out {inplace}, remember? At home I said the horse had a cough.',
+   'What has yours got?']},
+  {lines:[
+   'Sit down. It’s my suitcase, it holds two.',
+   see('She has a cheese roll. She breaks it, looks at both halves and gives you the bigger one.'),
+   'I was going to say something funny. It’ll come to me.']}],
+ postcard:[
+  {lines:[
+   'Won {inplace}. You weren’t there, so nobody can prove how good I was, so it counts double.',
+   'The horse is called {ride}. I’m not getting fond of it.']},
+  {lines:[
+   see('A photograph: a rosette, and a hand in a mended glove. The horse is not in the picture.'),
+   '{Place}. Don’t worry, it only counts when you’re there.',
+   'They’ve already rung to ask what {ride} costs.']}],
  favour:[
   {lines:[
    'Can I have the practice fence before you? The one I’ve got this week turns into a kite if it has to stand.',

@@ -2,6 +2,20 @@ import {see,type Texts} from '../text'
 // Slow, with pauses. Asks what you saw before he says what he saw. Gives away
 // what others keep, and is dry about himself.
 export const halvard:Texts={
+ buckets:[
+  {lines:[
+   see('A very tall man is holding the stable door open for you and your two buckets.'),
+   'You’re the one who retired {inplace}. That was well ridden.',
+   see('He takes one of the buckets.'),
+   'Halvard.']},
+  {lines:[
+   'You were clear {inplace}, with {horse}. I looked for a film of it, and there isn’t one.',
+   see('He has folded his arms on the box door. He seems to have time.'),
+   'So you’ll have to tell me. I’m Halvard.']},
+  {lines:[
+   see('A very tall man is reading the list on your box door with his head bent.'),
+   '{Horse}. {Tall} {inplace}, clear.',
+   'I read the small shows first. In the big ones I know how it ends. Halvard.']}],
  line:[
   {lines:[
    'What did you get from {a} to {b}?',

@@ -1,0 +1,119 @@
+// Read a career aloud: everything that somebody says in it, in order, with the
+// week, the place and the facts behind it.
+//
+//   npx tsx tools/career/tell.ts [weak|fair|strong] [seed] [seasons] [en|de] [plain]
+//
+// The three riders also answer differently. The weak one hides things and goes
+// on, the fair one says how it is, the strong one wants to win.
+import {pathToFileURL} from 'node:url'
+import {dates,inWeek,levels,places,type Show} from '../../content/season-plan'
+import * as K from '../../web/career'
+import type {Class} from '../../web/contest'
+import {dice} from '../../content/people'
+import {stamp} from '../../web/rivals'
+import {riders,type Fact,type Memory,type Rider,type Who} from '../../web/career/facts'
+import {seasonOf,warmth,weekOf} from '../../web/career/memory'
+import {read,remember,scene,settle,type Effect,type Moment,type Told,type Where} from '../../web/career/story'
+import {nearest} from '../../web/career/story'
+import type {Lang} from '../../content/story/text'
+import {play,tell as factLine,type At,type Level} from './play'
+
+const ways:Record<Level,Record<string,number>>={
+ weak:{dream:1,water:2,dontask:0,phone:1,note:1,askme:1,favour:0,rein:1,price:2,question:1,week:1,figure:1},
+ fair:{dream:0,water:1,dontask:1,phone:0,note:0,askme:0,favour:1,rein:0,price:1,question:0,week:0,figure:0},
+ strong:{dream:2,water:0,dontask:0,phone:2,note:0,askme:0,favour:0,rein:0,price:0,question:2,week:1}}
+export type Spoken={told:Told,answer?:number,memory:Memory,at:number,where:Where,place?:string}
+export type Telling={seed:number,level:Level,seasons:number,team?:string,horse?:string,on?:(s:Spoken)=>void}
+export function telling(o:Telling){
+ const said:Spoken[]=[],resting=new Map<number,number>(),sales:{h:number,price:number}[]=[]
+ let dawn=false,scratched=false,moments=0
+ const write=(m:Memory,...f:Fact[])=>{m.facts.push(...f)}
+ // What the career will do with an answer. Here it is done just well enough to go on.
+ function carry(e:Effect,at:At,vows:Fact[]){
+  const c=at.career,y=c.state!,m=at.memory,now=stamp(c.season,y.week),horse=(id:number)=>y.horses.find(q=>q.id===id)
+  switch(e.k){
+   case 'cash':c.cash+=e.n;break
+   case 'fresh':{const h=horse(e.h);if(h)h.fresh=Math.min(100,Math.max(0,h.fresh+e.n));break}
+   case 'scratch':scratched=true;break
+   case 'rest':resting.set(e.h,e.until);break
+   case 'sell':sales.push({h:e.h,price:e.price});break
+   case 'refuse':write(m,{k:'trade',at:now,what:'refused',h:e.h,price:e.price,to:e.to});break
+   case 'horse':{
+    const id=y.nextHorse++;y.horses.push(K.newHorse(id,3,c.season,{name:e.name,sex:e.sex,age:e.age,grade:e.ready,scope:e.scope}))
+    m.horses[id]={name:e.name,sex:e.sex,look:3,born:c.season-e.age,from:e.from as 'philippa',owner:e.from};write(m,{k:'trade',at:now,what:'bought',h:id,from:e.from})
+    // A promise that comes with a horse is a promise about that horse.
+    for(const v of vows)if(v.k==='vow'&&v.h===undefined)v.h=id
+   }
+  }
+ }
+ function ask(at:At,where:Where|Where[],more:Partial<Moment>={}){
+  const c=at.career,y=c.state!,m=at.memory,now=stamp(c.season,y.week),v=y.visit
+  const base:Omit<Moment,'where'>={at:now,seed:o.seed,horses:y.horses.map(h=>({h:h.id,fresh:Math.round(h.fresh),ready:h.grade,worth:K.valueOf(h)})),room:K.boxes(y)-y.horses.length,cash:c.cash,
+   ...(at.show?{show:{place:at.show.place,level:at.show.level}}:{}),...(v?{here:riders.filter(r=>v.line.riders.includes(m.ids[r]!))}:{}),...more}
+  moments++
+  const list=(Array.isArray(where)?where:[where]).map(where=>({...base,where})),t=list.length>1?nearest(m,list):scene(m,list[0]);if(!t)return
+  const n=t.effects?.length,answer=n?Math.min(n-1,ways[o.level][t.scene]??Math.floor(dice(o.seed,'answer',t.scene,now)()*n)):undefined
+  // Read before anything is written down, the way the player sees it.
+  const s:Spoken={told:t,memory:{...m,facts:[...m.facts],horses:structuredClone(m.horses)},at:now,where:t.moment.where,...(at.show?{place:at.show.place}:{}),...(answer!==undefined?{answer}:{})}
+  said.push(s)
+  const r=remember(m,t,answer);m.next+=r.vows.length;if(r.dream)m.dream=r.dream
+  write(m,r.said,...r.vows);for(const e of r.effects)carry(e,at,r.vows)
+  o.on?.(s)
+ }
+ const morning=(at:At)=>{
+  const c=at.career,y=c.state!,now=stamp(c.season,y.week)
+  while(sales.length&&!y.visit){
+   const q=sales.shift()!,h=y.horses.find(p=>p.id===q.h);if(!h||y.horses.length<2)continue
+   c.cash+=q.price-K.saleOf(h);K.sell(c,h.id);write(at.memory,{k:'trade',at:now,what:'sold',h:q.h,price:q.price,to:'valentin'})
+  }
+  write(at.memory,...settle(at.memory,now))
+  const near=inWeek(c.season,y.week).filter(s=>K.admission(c,s).open).sort((a,b)=>K.trip(c,a,1).km-K.trip(c,b,1).km)[0]
+  ask(at,['morning','plan','letter','market'],near?{soon:[{at:now,place:near.place,level:near.level}]}:{})
+ }
+ const open=(at:At)=>{if(!dawn){dawn=true;const {show,...rest}=at;ask(rest,'morning')}}
+ const inClass=(k:Class,stage:number)=>({cls:k.kind,tall:k.tall,stage})
+ const run=play({seed:o.seed,level:o.level,seasons:o.seasons,...(o.team?{team:o.team}:{}),...(o.horse?{horse:o.horse}:{}),on:{
+  home:h=>(resting.get(h.id)??0)>0&&resting.get(h.id)!>=nowOf(),
+  theirs:h=>!!memory?.horses[h.id]?.owner,
+  arrive(at){memory=at.memory;career=at.career;open(at);ask(at,'arrive')},
+  enter(at,k,h){
+   scratched=false
+   if((resting.get(h.id)??0)>=nowOf())return false
+   const more={h:h.id,day:k.day,cls:inClass(k,0)}
+   if(k.day>0)ask(at,'eve',{...more,day:k.day-1})
+   if(scratched){resting.set(h.id,nowOf());return false}
+   ask(at,'walk',more)
+  },
+  gate(at,t){ask(at,'gate',{h:t.horse.id,day:t.cls.day,cls:inClass(t.cls,t.stage)})},
+  round(f,at){write(at.memory,...settle(at.memory,f.at))},
+  result(f,at){const more={h:f.h,day:f.day,cls:{cls:f.cls,tall:f.tall,stage:0}};ask(at,'after',more);ask(at,'evening',more)},
+  leave(at){ask(at,'drive')},
+  week(_,at){memory=at.memory;career=at.career;open(at);if(at.career.season<=o.seasons)morning(at)},
+  season(at,season){const m=at.memory,y=at.career.state!;ask({career:{...at.career,season,state:{...y,week:50}},memory:m},'winter')}
+ }})
+ function nowOf(){return career?stamp(career.season,career.state!.week):0}
+ return {...run,said,moments}
+}
+let memory:Memory|undefined,career:K.Career|undefined
+
+export const names:Record<Who,string>={hanneke:'Hanneke',tomek:'Tomek',philippa:'Philippa',halvard:'Halvard',luana:'Luana',valentin:'Valentin'}
+const german:Record<Where,string>={morning:'morgens',plan:'Planung',arrive:'Ankunft',eve:'am Abend davor',walk:'Parcoursbesichtigung',gate:'am Einritt',after:'nach der Runde',evening:'abends im Stall',drive:'Heimfahrt',market:'Markt',letter:'Brief',winter:'Winter'}
+export function printed(s:Spoken,lang:Lang='en',grey=true):string{
+ const r=read(s.memory,s.told,lang),out:string[]=[],week=weekOf(s.at),dim=(t:string)=>grey?'\x1b[90m'+t+'\x1b[0m':'  · '+t
+ const date=week>49?'winter':dates(week),where=s.place?places[s.place].city:lang==='de'?'zu Hause':'at home'
+ out.push(`[${seasonOf(s.at)} · ${date} · ${where} · ${lang==='de'?german[s.where]:s.where}] ${names[s.told.who]}  (${s.told.scene}/${s.told.take})`)
+ const line=(l:typeof r.lines[number],by=' ')=>out.push(typeof l==='string'?`${by} ${lang==='de'?'„'+l+'“':'“'+l+'”'}`:`${by} ${l.see}`)
+ r.lines.forEach(l=>line(l))
+ r.answers.forEach((a,i)=>{out.push(`   ${i===s.answer?'▸':'·'} ${a.say}`);if(i===s.answer)a.reply.forEach(l=>line(l,'    '))})
+ out.push(...s.told.found.facts.map(f=>dim(`${seasonOf(f.at)}/${weekOf(f.at)} ${'place' in f&&f.place?places[f.place].city+' ':''}${f.k==='said'?'said '+f.scene+(f.answer!==undefined?' → '+f.answer:''):f.k==='vow'?`vow to ${f.to}: ${f.what} until ${seasonOf(f.until)}/${weekOf(f.until)}`:factLine(f,s.memory)}`)))
+ return out.join('\n')
+}
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
+ const [level='fair',seed='7',seasons='1',lang='en',plain]=process.argv.slice(2) as [Level,string,string,Lang,string?]
+ const run=telling({level,seed:+seed,seasons:+seasons}),shows=run.done.reduce((n,d)=>n+d.shows,0)
+ for(const s of run.said)console.log(printed(s,lang,!plain)+'\n')
+ const now=stamp(run.career.season,run.career.state!.week),count=(ok:(s:Spoken)=>unknown)=>run.said.filter(ok).length
+ console.log(`${run.said.length} scenes in ${run.moments} moments, ${shows} shows, ${count(s=>s.place)} there and ${count(s=>!s.place)} at home. ${Object.keys(names).map(w=>names[w as Who]+' '+count(s=>s.told.who===w)).join(', ')}.`)
+ for(const w of Object.keys(names) as Who[]){const q=warmth(run.memory,w,now);console.log(`${names[w]} ${q.n}: ${q.why.slice(0,4).map(r=>r.n+' '+r.why).join(', ')}`)}
+}
+export {levels,type Show,type Rider}

@@ -9,7 +9,7 @@ import {wordsOf,textsOf} from '../../content/story/language'
 import type {Lang,Line} from '../../content/story/text'
 import type {Course} from '../../content/courses'
 import type {Kind} from '../contest'
-import type {Dream,Fact,Kept,Memory,Rider,Said,Spot,Vow,Who} from './facts'
+import type {Dream,Fact,FenceKind,Kept,Memory,Rider,Said,Spot,Vow,Who} from './facts'
 import {all,has,meetings,open,passage,rounds,said,score,seasonOf,vows,clear} from './memory'
 
 // Where in a week a scene can stand. None of them holds anybody up: the scene
@@ -40,7 +40,7 @@ export type Effect=
 // What a scene has found. The facts come first: without them nobody speaks.
 export type Found={facts:Fact[]
  much?:number                 // how much more or less it matters this time
- h?:number,who?:Rider,then?:{at:number,place?:string,day?:number},place?:string,tall?:number,spot?:Spot
+ h?:number,who?:Rider,then?:{at:number,place?:string,day?:number},place?:string,tall?:number,spot?:Spot,kind?:FenceKind
  gap?:{s?:number,f?:number},money?:number,less?:number,times?:number,until?:number
  other?:number                // a second horse in the yard
  places?:Record<string,string>
@@ -84,6 +84,11 @@ export function scene(m:Memory,o:Moment):Told|undefined{
   return {...t,...(s.effects?{effects:s.effects(m,o,t.found)}:{})}
  }
 }
+// At home a week has one page and several things that could stand on it. The
+// one that matters most does.
+export function nearest(m:Memory,list:Moment[]):Told|undefined{
+ return list.flatMap(o=>{const t=scene(m,o);return t?[t]:[]}).sort((a,b)=>b.weight-a.weight)[0]
+}
 
 // --- The words ----------------------------------------------------------------------
 export type Reading={lines:Line[],answers:{say:string,reply:Line[]}[]}
@@ -123,6 +128,8 @@ export function settle(m:Memory,now:number):Kept[]{
    // No water above this height until then.
    case 'low':{const r=since.find(r=>r.at<=v.until&&r.tall>(v.n??0)&&has(r,'water').length);return r?end('broke',r.at,r.day):now>v.until?end('kept',v.until+1):[]}
    case 'rest':{const r=since.find(r=>r.at>v.at&&r.at<=v.until);return r?end('broke',r.at,r.day):now>v.until?end('kept',v.until+1):[]}
+   // Out of the red by then.
+   case 'even':{const f=all(m,'money').find(f=>f.what==='even'&&f.at>v.at&&f.at<=v.until);return f?end('kept',f.at):now>v.until?end('broke',v.until+1):[]}
    case 'aachen':{const r=since.find(r=>r.place==='aachen'&&r.level===5);return r?end('kept',r.at,r.day):[]}
    case 'own':{const w=all(m,'result').find(f=>f.at>=v.at&&f.pos===1&&f.tall>=150&&f.at-(rounds(m,{h:f.h})[0]?.at??f.at)>90);return w?end('kept',w.at,w.day):[]}
    case 'best':{const q=meetings(m,'halvard',v.at).find((q,_,list)=>{const s=score(list.filter(p=>seasonOf(p.fact.at)===seasonOf(q.fact.at)&&p.fact.at<=q.fact.at));return s.you>=3&&s.you>s.they});return q?end('kept',q.fact.at,q.fact.day):[]}

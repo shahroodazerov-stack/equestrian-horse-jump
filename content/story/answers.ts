@@ -13,6 +13,7 @@ export const answers:Record<string,Weight[]>={
  dontask:[{cost:'warmth',warm:{hanneke:-1.5,tomek:-.6}},{cost:'chance',warm:{hanneke:2.2,tomek:1.4}},{cost:'warmth',warm:{hanneke:-.8,tomek:-.6}}],
  phone:[{cost:'chance',warm:{philippa:3,tomek:.6}},{cost:'warmth',warm:{philippa:-1,tomek:-.4}},{cost:'warmth',warm:{philippa:-1.6,tomek:-.8}}],
  note:[{cost:'promise',warm:{philippa:1}},{cost:'money',warm:{philippa:1.4}},{cost:'chance',warm:{philippa:.6}}],
+ figure:[{cost:'promise',warm:{philippa:2}},{cost:'warmth',warm:{philippa:-1.5}}],
  askme:[{cost:'promise',warm:{halvard:2.5},half:40},{cost:'warmth',warm:{halvard:-1}}],
  favour:[{cost:'fresh',warm:{luana:3},half:20},{cost:'warmth',warm:{luana:-1.2}}],
  rein:[{cost:'money',warm:{luana:3},half:20},{cost:'warmth',warm:{luana:-1.2}}],

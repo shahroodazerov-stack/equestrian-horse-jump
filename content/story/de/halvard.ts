@@ -2,6 +2,20 @@ import {see,type Texts} from '../text'
 // Langsam, mit Pausen. Fragt erst, was du gesehen hast, und sagt dann, was er
 // gesehen hat. Verrät, was andere für sich behalten. Trocken, wenn es um ihn geht.
 export const halvard:Texts={
+ buckets:[
+  {lines:[
+   see('Ein sehr großer Mann hält dir und deinen zwei Eimern die Stalltür auf.'),
+   'Du hast in {place} aufgegeben. Das war gut geritten.',
+   see('Er nimmt dir einen Eimer ab.'),
+   'Halvard.']},
+  {lines:[
+   'Du warst in {place} null, mit {horse}. Ich habe den Film gesucht, es gibt keinen.',
+   see('Er hat die Arme auf die Boxentür gelegt. Er scheint Zeit zu haben.'),
+   'Also musst du es mir erzählen. Ich bin Halvard.']},
+  {lines:[
+   see('Ein sehr großer Mann liest mit gesenktem Kopf den Zettel an deiner Boxentür.'),
+   '{Horse}. {Place}, {tall}, null.',
+   'Ich lese immer erst die kleinen Turniere. Bei den großen weiß ich, wie es ausgeht. Halvard.']}],
  line:[
   {lines:[
    'Was hast du von der {a} zur {b}?',

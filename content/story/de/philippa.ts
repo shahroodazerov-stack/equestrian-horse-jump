@@ -57,6 +57,19 @@ export const philippa:Texts={
    'Erklär mir, was ich gerade gesehen habe. Von der Eins an, bitte, und langsam.',
    see('Sie schreibt jeden Sprung auf.'),
    'Ich will nichts verwechseln, wenn ich es ihm erzähle.']}],
+ figure:[
+  {lines:[
+   'Du hast Schulden. Das weiß ich vom Futterhändler, und er war sehr nett dabei.',
+   'Ich hatte zwei Lkws und neun Jahre lang einen überzogenen Kredit. Wie hoch ist die Zahl?'],
+   answers:[
+    {say:'{Money}.',reply:['Danke. Das Heu für {horse} zahle ich im Voraus.','Bis {until} möchte ich eine Null sehen. Die andere Sorte.']},
+    {say:'Ich habe das im Griff.',reply:['Das habe ich der Bank auch immer geschrieben.',see('Sie steckt den Bleistift weg.')]}]},
+  {lines:[
+   see('Philippa legt ein Blatt kariertes Papier auf den Tisch und einen Bleistift dazu.'),
+   'Links, was hereinkommt, rechts, was hinausgeht. Ich schaue solange aus dem Fenster.'],
+   answers:[
+    {say:'Minus {money}. Da steht es.',reply:['Bei mir war es eine Null mehr.','Das Heu für {horse} zahle ich im Voraus. Bis {until} sollte es ausgeglichen sein.']},
+    {say:'Das möchte ich lieber nicht aufschreiben.',reply:[see('Sie faltet das leere Blatt und steckt es ein.'),'Dann weiß ich ungefähr, wie viel es ist.']}]}],
  september:[
   {lines:[
    'Wir haben {now}.',

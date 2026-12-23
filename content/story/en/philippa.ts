@@ -57,6 +57,19 @@ export const philippa:Texts={
    'Tell me what I have just seen. From number one, please, and slowly.',
    see('She writes down every fence.'),
    'I want to get it right when I tell him.']}],
+ figure:[
+  {lines:[
+   'You owe money. The feed merchant told me, and he was very nice about it.',
+   'I had two lorries and an overdraft for nine years. What is the figure?'],
+   answers:[
+    {say:'{Money}.',reply:['Thank you. I shall pay for {horse}’s hay in advance.','By {until} I’d like to see a nought. The other kind.']},
+    {say:'It’s under control.',reply:['I used to write that to the bank.',see('She puts her pencil away.')]}]},
+  {lines:[
+   see('Philippa puts a sheet of squared paper on the table, and a pencil.'),
+   'What comes in on the left, what goes out on the right. I’ll look out of the window.'],
+   answers:[
+    {say:'Minus {money}. There it is.',reply:['Mine had one more nought.','I’ll pay {horse}’s hay in advance. By {until} it should be even.']},
+    {say:'I’d rather not write it down.',reply:[see('She folds the empty sheet and puts it in her bag.'),'Then I know roughly how much it is.']}]}],
  september:[
   {lines:[
    'It is {now}.',

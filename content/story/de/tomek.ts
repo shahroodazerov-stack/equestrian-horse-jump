@@ -99,6 +99,22 @@ export const tomek:Texts={
    'Heute Abend steht {er} ganz vorn in der Box.',
    '{Er} will, dass jemand vorbeikommt.',
    see('In der Stallgasse ist sonst niemand. Tomek geht zweimal vorbei.')]}],
+ pad:[
+  {lines:[
+   'Seit {place} hab ich die Schabracke nicht mehr gewaschen.',
+   '{Run} Nullrunden. Sie steht jetzt von allein.',
+   see('Tatsächlich. Tomek hat sie an die Wand gelehnt.')]},
+  {lines:[
+   see('Tomek flicht ein, den linken Fuß auf einem umgedrehten Eimer.'),
+   'In {place} war das so. Also ist es jetzt so.',
+   '{Run} Nullrunden. {Call} meint, es liegt am Eimer.']}],
+ washed:[
+  {lines:[
+   'Ich hab die Schabracke gewaschen.',
+   see('Sie hängt über der Tür. Sie hat wieder eine Farbe.')]},
+  {lines:[
+   'Der Eimer ist auch nur ein Eimer.',
+   see('Er dreht ihn um, füllt ihn und trägt ihn zu {horse}.')]}],
  phone:[
   {lines:[
    see('Dein Telefon liegt auf der Putzkiste, mit dem Display nach oben. Du hast es da nicht hingelegt.'),
