@@ -56,9 +56,9 @@ export const trackShader=(r:Relief,low:boolean)=>`
   vec4 a=texture2D(treadMap,q/3.1);${low?'float h=a.z;vec2 s=a.xy-.502;':'vec2 q2=vec2(q.x*.743+q.y*.669,q.y*.743-q.x*.669);vec4 b=texture2D(treadMap,q2/4.3+.37);float h=min(a.z,b.z+.06);vec2 s=(a.xy-.502)+(b.xy-.502)*mat2(.743,-.669,.669,.743)*.7;'}
   Trod o;o.lean=s*vec2(-1.,1.)*4.2*press;o.bare_=smoothstep(.62,.34,h)*min(1.,press*1.1)*.75+(.30+.45*lie.w)*smoothstep(-.1,-.7,over)*smoothstep(.3,.62,n1+.2*lie.w);
   // The line itself is a shallow trough. Turf breaks off along its rim.
-  float lip=smoothstep(-.16,-.02,over)*smoothstep(.15,.03,over),foot=smoothstep(-.34,-.06,over)*smoothstep(.05,-.04,over);
-  o.lean-=out_*vec2(1.,-1.)*(.95*lip+.10*ridden*smoothstep(-1.4,-.2,over));
-  o.shut=mix(1.,.30+1.10*h,min(1.,press))*(1.-.42*foot);o.dark=mix(1.,.52+.74*h,min(1.,press));
+  float whole=smoothstep(.34,.62,noise(q*.57+21.)*.7+noise(q*2.3)*.3),lip=smoothstep(-.24,-.02,over)*smoothstep(.22,.03,over)*whole,foot=smoothstep(-.50,-.06,over)*smoothstep(.08,-.06,over)*whole;
+  o.lean-=out_*vec2(1.,-1.)*(.42*lip+.10*ridden*smoothstep(-1.4,-.2,over));
+  o.shut=mix(1.,.30+1.10*h,min(1.,press))*(1.-.20*foot);o.dark=mix(1.,.52+.74*h,min(1.,press));
   // Rain gathers in the prints first, then joins up in the hollows between.
   float hollow=noise(q*.31+12.)*.6+noise(q*.83+4.)*.4;o.soak=max(go.z,.0);
   o.pool=smoothstep(.0,.07,(o.soak-.45)*1.15-(h-.42)*.55-(hollow-.38)*.95)*step(.02,weather.x)*ridden*(1.-lie.y);
