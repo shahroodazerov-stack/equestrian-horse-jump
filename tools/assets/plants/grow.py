@@ -84,11 +84,11 @@ def oak_shoot(r):
         side = unit(np.cross(d, [0, 0, 1.])); up = np.array([0, 0, 1.])
         for i in range(n): a = (i + .5) / n * 2 * np.pi + r.normal() * .3; t = .30 + 1.05 * r.random(); e = d * np.cos(t * .9) + (side * np.cos(a) + up * np.sin(a) * .55) * np.sin(t); s.leaf(p, e, up + r.normal(size=3) * .38 - .25 * d, size * r.uniform(.55, 1.15))
     for i in range(1, 8):
-        t = i / 8; side = 1 if i % 2 else -1; a = np.radians(r.uniform(42, 68)); d = np.array([side * np.sin(a), np.cos(a), r.uniform(-.45, .45)]); L = (.42 - .24 * t) * r.uniform(.45, 1.25); q = s.twig(main[i], d, L, .004, .26, 4); e = unit(q[-1] - q[-2]); rosette(q[-1], e, r.integers(3, 8), .125)
-        for j in (2, 3): s.leaf(q[j], unit(np.cross(e, [0, 0, 1.])) * (1 if j % 2 else -1) + e * .8, [r.normal() * .35, r.normal() * .35, 1], .115 * r.uniform(.7, 1.1))
-        for m in range(2 if t < .5 else 1): k = s.twig(q[1 + m], d * [[-.35, 1.2, 1], [1.3, .1, -1]][m] + [0, 0, r.normal() * .5], L * r.uniform(.45, .75), .003, .2, 3); rosette(k[-1], unit(k[-1] - k[-2]), r.integers(4, 7), .115)
-    for i in (2, 3, 4, 5, 6, 6, 7): s.leaf(main[i], [r.normal() * .8, .9, .5], [r.normal() * .5, -.2, 1], .11 * r.uniform(.7, 1.2))           # and some along the middle, or a spray is a ring
-    rosette(main[-1], unit(main[-1] - main[-2]), 7, .13); return s
+        t = i / 8; side = 1 if i % 2 else -1; a = np.radians(r.uniform(42, 68)); d = np.array([side * np.sin(a), np.cos(a), r.uniform(-.45, .45)]); L = (.42 - .24 * t) * r.uniform(.45, 1.25); q = s.twig(main[i], d, L, .004, .26, 4); e = unit(q[-1] - q[-2]); rosette(q[-1], e, r.integers(4, 10), .102)
+        for j in (2, 3): s.leaf(q[j], unit(np.cross(e, [0, 0, 1.])) * (1 if j % 2 else -1) + e * .8, [r.normal() * .35, r.normal() * .35, 1], .096 * r.uniform(.7, 1.1))
+        for m in range(2 if t < .5 else 1): k = s.twig(q[1 + m], d * [[-.35, 1.2, 1], [1.3, .1, -1]][m] + [0, 0, r.normal() * .5], L * r.uniform(.45, .75), .003, .2, 3); rosette(k[-1], unit(k[-1] - k[-2]), r.integers(5, 10), .094)
+    for i in (2, 3, 3, 4, 4, 5, 5, 6, 6, 7): s.leaf(main[i], [r.normal() * .8, .9, .5], [r.normal() * .5, -.2, 1], .092 * r.uniform(.7, 1.2))           # and some along the middle, or a spray is a ring
+    rosette(main[-1], unit(main[-1] - main[-2]), 9, .105); return s
 
 
 def maple_shoot(r):
@@ -101,11 +101,11 @@ def maple_shoot(r):
     for i in (1, 2, 4, 5):
         t = i / 7
         for q in (-1, 1):
-            a = np.radians(r.uniform(38, 52)); k = s.twig(main[i], [q * np.sin(a), np.cos(a), r.uniform(-.35, .35)], (.38 - .22 * t) * r.uniform(.5, 1.3), .004, .08, 3); e = unit(k[-1] - k[0]); pair(k[2], e, .20); pair(k[3], e, .19); s.leaf(k[3], e + up * r.normal() * .2, up - .3 * e, .17)
-            if i < 4: pair(k[1], e, .20)
-    for i in (3, 6, 7): pair(main[i], [0, 1, 0], .215)
-    for i in (2, 3, 4, 4, 5, 5, 6): s.leaf(main[i], [r.normal() * .7, .8, .5], [r.normal() * .5, -.35, 1], .19 * r.uniform(.6, 1.1))           # some lean over the middle, or a spray is a ring
-    s.leaf(main[-1], [0, 1, .1], [0, -.3, 1], .19); return s
+            a = np.radians(r.uniform(38, 52)); k = s.twig(main[i], [q * np.sin(a), np.cos(a), r.uniform(-.35, .35)], (.38 - .22 * t) * r.uniform(.5, 1.3), .004, .08, 3); e = unit(k[-1] - k[0]); pair(k[2], e, .168); pair((k[2] + k[3]) / 2, e, .160); pair(k[3], e, .160); s.leaf(k[3], e + up * r.normal() * .2, up - .3 * e, .145)
+            if i < 4: pair(k[1], e, .165)
+    for i in (3, 6, 7): pair(main[i], [0, 1, 0], .180)
+    for i in (2, 3, 4, 4, 5, 5, 6): s.leaf(main[i], [r.normal() * .7, .8, .5], [r.normal() * .5, -.35, 1], .16 * r.uniform(.6, 1.1))           # some lean over the middle, or a spray is a ring
+    s.leaf(main[-1], [0, 1, .1], [0, -.3, 1], .16); return s
 
 
 def dressed(s, sheets, shapes, bark_, fine):
@@ -181,7 +181,7 @@ class Grown:
         Q, S, B = np.concatenate(Q), np.concatenate(S), np.concatenate(B); keep = (Q[:, 1] > g['low'] * .9) & (r.random(len(Q)) > g['holes']); Q, S, B = Q[keep], S[keep], B[keep]; big = n
         n, _ = reach(X, par, D, L, shut, n, Q, .2, g['crook'] * 1.15, g['way'] * .8, np.radians(g['rise'] * .8), g['firm'] * .5, .4, seed + 2)
         T, K = [], []
-        for i, (q, s) in enumerate(zip(Q, S)): k = max(3, r.poisson(g['twigs'])); e = unit(r.normal(size=(k, 3)) + .55 * unit(q - c) + [0, .25, 0]); T.append(q + e * s * r.uniform(.45, 1.1, (k, 1)) * [1, .72, 1]); K.append(np.full(k, B[i]))
+        for i, (q, s) in enumerate(zip(Q, S)): k = max(3, r.poisson(g['twigs'])); e = unit(r.normal(size=(k, 3)) + .55 * unit(q - c) + [0, .25, 0]); T.append(q + e * s * r.uniform(.45, 1.1, (k, 1)) * np.where(r.random((k, 1)) < .08, 1.45, 1) * [1, .72, 1]); K.append(np.full(k, B[i]))
         T, K = np.concatenate(T), np.concatenate(K); shut[:big] |= L[:big] < g['bole']; n, tip = reach(X, par, D, L, shut, n, T, .14, g['crook'] * 1.3, g['way'] * .7, .4, .06, .45, seed + 3)
         self.X, self.D, self.L, self.par, self.tip, self.bough, self.centre, self.n = X[:n], D[:n], L[:n], par[:n], tip, K, c, n
         # Pipes: each twig asks for its share of wood, and length adds a little.
@@ -264,15 +264,17 @@ def maple_leaves(season):
     return [at(green, range(4), [.12, .165, .026]) + at(many, range(4), [.24, .22, .028]), at(green, range(4), [.28, .23, .020], .7) + at(warm, range(5), [.43, .28, .018]) + at(pale, range(4), [.44, .295, .025], .8), at(warm, range(10), [.47, .235, .014]) + at(green, range(2), [.46, .25, .018], .6), at(warm, range(6, 14), [.43, .145, .014]) + at(many, range(5), [.40, .120, .015])]
 
 
-oak = dict(shoot=oak_shoot, leaves=oak_leaves, bark='tree_bark_03', wood=(.064, .053, .042), twig=(.075, .060, .048), tile=1.0, size=.82, sprays=3800, tilt=(.45, .75), light=.54, crook=.17, way=.42, rise=22, firm=.22, flare=.62, belly=.36, skirt=-.72, square=2.7, taper=0, ragged=.13, bough=2.1, clumps=10, clump=.80, twigs=8.5, holes=.12)
-maple = dict(shoot=maple_shoot, leaves=maple_leaves, bark='japanese_camphor_bark', wood=(.080, .066, .052), twig=(.085, .062, .048), tile=1.3, size=.80, sprays=3800, tilt=(.75, .45), light=.56, crook=.085, way=.30, rise=48, firm=.55, flare=.42, belly=.34, skirt=-.75, square=2.4, taper=.12, ragged=.10, bough=1.6, clumps=7, clump=.82, twigs=8.5, holes=.08)
+oak = dict(shoot=oak_shoot, leaves=oak_leaves, bark='tree_bark_03', wood=(.047, .039, .031), twig=(.075, .060, .048), tile=1.0, size=.82, sprays=3800, tilt=(.45, .75), light=.54, even=(.80, .90), crook=.17, way=.42, rise=22, firm=.22, flare=.62, belly=.36, skirt=-.72, square=2.7, taper=0, ragged=.13, bough=2.1, clumps=10, clump=.80, twigs=8.5, holes=.12)
+maple = dict(shoot=maple_shoot, leaves=maple_leaves, bark='japanese_camphor_bark', wood=(.055, .046, .037), twig=(.085, .062, .048), tile=1.3, size=.80, sprays=3800, tilt=(.75, .45), light=.56, even=(.80, .92), crook=.085, way=.30, rise=48, firm=.55, flare=.42, belly=.34, skirt=-.75, square=2.4, taper=.12, ragged=.10, bough=1.6, clumps=7, clump=.82, twigs=8.5, holes=.08)
 SPECIES = {
     'oak0': dict(oak, height=13.6, width=18.5, bole=2.6, low=1.5, lead=.50, trunk=.54, boughs=28, heart=3, lean=(.5, -.3), seed=11, turn=.50),
     'oak1': dict(oak, height=16.5, width=16.0, bole=3.5, low=2.3, lead=.62, trunk=.47, boughs=27, heart=3, lean=(-.4, .5), seed=23, turn=.72, ragged=.20, holes=.16),
     'oak2': dict(oak, height=10.6, width=12.4, bole=2.1, low=1.4, lead=.55, trunk=.29, boughs=18, heart=2, lean=(.3, .2), seed=37, turn=.36, bough=2.0),
     'maple0': dict(maple, height=14.0, width=14.4, bole=2.4, low=1.7, lead=.80, trunk=.32, boughs=34, heart=4, lean=(.2, .1), seed=41, turn=.60),
     'maple1': dict(maple, height=17.0, width=14.2, bole=3.2, low=2.4, lead=.84, trunk=.39, boughs=40, heart=5, lean=(-.3, .2), seed=53, turn=.84, ragged=.18),
-    'maple2': dict(maple, height=11.0, width=11.2, bole=2.0, low=1.5, lead=.74, trunk=.22, boughs=24, heart=3, lean=(.1, -.2), seed=67, turn=.42)}
+    'maple2': dict(maple, height=11.0, width=11.2, bole=2.0, low=1.5, lead=.74, trunk=.22, boughs=24, heart=3, lean=(.1, -.2), seed=67, turn=.42, even=(.80, 1.08))}
+# even: how bright the pictures are in autumn and in summer, measured against the
+# built tree 32 m away, so that a tree keeps its light when it changes its form.
 VARIANTS = 6
 kind = lambda name: name.rstrip('0123456789')
 
@@ -361,11 +363,11 @@ def near(name, season, art, g, tree, cloud, light, s, file, sheet):
     return dict(wood=n, faces=len(F), wide=n >= 65536, sprays=m, at=where, low=round(float(lo), 4), span=round(float(span), 4), size=1, stem=STEM, rows=int(tile.max() // 4 + 1), file=file, sheet=sheet, barks=[['bark-' + g['bark'], *[round(float(x), 3) for x in art.tint]]]), len(raw)
 
 
-def pack(views, info, name, light_only=False, quality=80):
+def pack(views, info, name, even, quality=80):
     """Sides in columns and rows, the view from above below them, and the light sheet half as fine."""
     w, h, r, n = info['w'], info['h'], info['roof'], len(views) - 1; cols = 4 if n > 6 else 3; rows = -(-n // cols); W, H = max(cols * w, r), rows * h + (r + 7) // 8 * 8; s = np.zeros((H, W, 10), 'f4')
     for i, v in enumerate(views[:-1]): s[i // cols * h:i // cols * h + h, i % cols * w:i % cols * w + w] = v
-    s[rows * h:rows * h + r, :r] = views[-1]; a = s[..., 3]; s[..., 4:] = .80 * np.clip(s[..., 4:], 0, 1) ** 1.15      # leaves shade each other inside a spray, as they do in the built tree
+    s[rows * h:rows * h + r, :r] = views[-1]; a = s[..., 3]; s[..., 4:] = even * np.clip(s[..., 4:], 0, 1) ** 1.15      # leaves shade each other inside a spray, as they do in the built tree
     i = distance_transform_edt(a < .3, return_distances=False, return_indices=True); s = s[i[0], i[1]]; s[..., 3] = a
     Image.fromarray(im8(np.dstack([srgb(np.clip(s[..., :3], 0, 1)), a]))).save(f'{OUT}/{name}.webp', quality=quality, method=6, exact=True, alpha_quality=80)
     L = np.sqrt(np.clip(s[..., 4:].reshape(H // 2, 2, W // 2, 2, 6).mean((1, 3)), 0, 1)); Image.fromarray(im8(np.hstack([L[..., :3], L[..., 3:]]))).save(f'{OUT}/{name}-light.webp', quality=78, method=6)
@@ -375,7 +377,7 @@ def pack(views, info, name, light_only=False, quality=80):
 def one(job):
     """Everything the game loads for one tree in one season."""
     name, season, sides, side = job; key = name + ('+' if season == 'summer' else ''); file = name + ('-summer' if season == 'summer' else ''); sheet = f'{kind(name)}-{season}'; g, tree, art, w, cloud, s = build(name, season); info, views = pictures(name, w, cloud, g['light'], sides, side); views.append(trees.picture(w, cloud, 0, np.pi / 2, info['roof'], info['roof'], info['roof'] / info['span'], info['span'] / 2, 2, g['light']))
-    entry = pack(views, info, file); built, kb = near(name, season, art, g, tree, cloud, g['light'], s, name, sheet)
+    entry = pack(views, info, file, g['even'][season == 'summer']); built, kb = near(name, season, art, g, tree, cloud, g['light'], s, name, sheet)
     if not os.path.exists(f'{OUT}/near/{sheet}.webp') or os.environ.get('SHEET'):
         q = art.sheet()
         def whole(im, p, **k): im.save(f'{OUT}/near/.{os.getpid()}.webp', method=6, **k); os.replace(f'{OUT}/near/.{os.getpid()}.webp', f'{OUT}/near/{p}.webp')           # two bakes may want the same sheet
