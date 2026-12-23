@@ -18,7 +18,7 @@ export type Load='hay'|'oats'|'balancer'
 const place={
  manger:[1.54,0,0],bench:[2.17,0,.70],turn:-.74,        // the bench stands across the way you look
  oats:[2.21,.52,.735],pellets:[2.46,.52,.965],hay:[1.94,.51,.485],
- beside:[2.52,1.57,-1.02],face:[1.60,1.36,-.14],         // where one stands to give it something, and looks
+ beside:[2.26,1.60,-.88],face:[1.58,1.35,-.12],         // where one stands to give it something, and looks
  floor:.655,rim:.86                                     // inside of the trough
 } as {manger:number[],bench:number[],turn:number,oats:number[],pellets:number[],hay:number[],beside:[number,number,number],face:[number,number,number],floor:number,rim:number}
 const feel={
@@ -58,7 +58,7 @@ export function feed(set:Stage,l:Loose,m:Manner,{heading=set.heading,at=V(),seed
   const u=ease(s.over),to=V(1.50,.96,.20).lerp(V(1.18,1.02,0),u),a=mix(38,50,u)*PI/180,far=mix(1.40,2.5,u),rise=mix(24,9,u)*PI/180
   // With a treat one steps up to its head, and stays a moment while it chews.
   const v=ease(s.close),from=V(to.x+far*cos(a)*cos(rise),to.y+far*sin(rise),to.z-far*sin(a)*cos(rise)).lerp(V(...place.beside),v);to.lerp(V(...place.face),v)
-  return {from:from.applyMatrix4(root),to:to.applyMatrix4(root),fov:mix(mix(61,37,u),47,v),open:mix(.008,.014,max(u,v)),bright:1.18}
+  return {from:from.applyMatrix4(root),to:to.applyMatrix4(root),fov:mix(mix(61,37,u),50,v),open:mix(.008,.014,max(u,v)),bright:1.18}
  }
  function tick(dt:number,h:Hand,width:number,height:number){
   s.time+=dt;s.since=s.carry==='treat'?0:s.since+dt;s.close=clip(s.close+(s.carry==='treat'||s.treat>0||s.since<1.6?dt/1.3:-dt/1.6));lens=view()
@@ -91,7 +91,7 @@ export function feed(set:Stage,l:Loose,m:Manner,{heading=set.heading,at=V(),seed
   s.over+=((s.phase==='fill'?0:1)-s.over)*min(1,dt*1.3)
   // From a flat hand it takes a treat, with the lips alone.
   if(s.carry==='treat'){
-   const nose=pose?lips.clone().applyMatrix4(pose.face).applyMatrix4(pose.root):trough;s.treat=clip(s.treat+(hand.distanceTo(nose)<.55?dt/1.1:-dt/.8));if(s.treat>=1&&hand.distanceTo(nose)<.10){s.given=treat;s.carry=undefined;tell('treat')}
+   const nose=pose?lips.clone().applyMatrix4(pose.face).applyMatrix4(pose.root):trough;s.treat=clip(s.treat+(hand.distanceTo(nose)<.55?dt/1.9:-dt/.8));if(s.treat>=1&&hand.distanceTo(nose)<.10){s.given=treat;s.carry=undefined;tell('treat')}
   }else s.treat=max(0,s.treat-dt/1.2)
   const left=1-ease(s.eat/feel.long)*.96;for(let k=0;k<3;k++)shown[k]+=(ration[k]*left-shown[k])*min(1,dt*3.5)
   for(const p of drops)if(p.p.y>-5){p.v.y-=9.8*dt;p.p.addScaledVector(p.v,dt);p.spin+=dt*14;if(p.p.y<p.land)p.p.y=-9}
@@ -112,14 +112,14 @@ export function feed(set:Stage,l:Loose,m:Manner,{heading=set.heading,at=V(),seed
  }
  // Hand, scoop and what is in it, as the pointer has them now.
  function hold(){
-  const c=set.camera,cam=(x:number,y:number,z:number)=>V(x,y,z).applyQuaternion(c.quaternion),open=s.carry==='treat',on=s.phase==='fill'||open||s.pour>0
-  fist.visible=on&&!open;palm.visible=open;for(const [k,g] of Object.entries(sweets))g.visible=open&&s.treat<.97&&k===treat;arm.mesh.visible=on;scoop.visible=on&&(s.carry==='oats'||s.carry==='balancer');full.visible=s.carry==='oats'&&s.pour<.8;dose.visible=s.carry==='balancer'&&s.pour<.8;lock.visible=s.carry==='hay'&&s.pour<.55
+  const c=set.camera,cam=(x:number,y:number,z:number)=>V(x,y,z).applyQuaternion(c.quaternion),open=s.carry==='treat'||s.treat>0,on=s.phase==='fill'||open||s.pour>0
+  fist.visible=on&&!open;palm.visible=open;for(const [k,g] of Object.entries(sweets))g.visible=s.carry==='treat'&&s.treat<.985&&k===treat;arm.mesh.visible=on;scoop.visible=on&&(s.carry==='oats'||s.carry==='balancer');full.visible=s.carry==='oats'&&s.pour<.8;dose.visible=s.carry==='balancer'&&s.pour<.8;lock.visible=s.carry==='hay'&&s.pour<.55
   if(on){
    grips.round.visible=s.carry==='oats'||s.carry==='balancer';grips.over.visible=!grips.round.visible
    const m=open?palm.matrix:fist.matrix
    // The arm comes in from the right and the hand lies across the picture, so
    // that it covers neither the horse nor itself.
-   if(open){const f=cam(-.86,0,-.55).setY(.05).normalize(),up=V(0,1,0).addScaledVector(cam(0,0,1),.16);up.addScaledVector(f,-up.dot(f)).normalize();basis.makeBasis(f,up,Z.crossVectors(f,up));m.copy(basis).setPosition(hand.clone().addScaledVector(f,-.05))}
+   if(open){const f=cam(-.93,0,-.36).setY(.10).normalize(),up=V(0,1,0).addScaledVector(cam(0,0,1),.80);up.addScaledVector(f,-up.dot(f)).normalize();basis.makeBasis(f,up,Z.crossVectors(f,up));m.copy(basis).setPosition(hand.clone().addScaledVector(f,-.05))}
    else{
     const scoops=s.carry==='oats'||s.carry==='balancer',tip=ease((s.pour-.08)/.35)*(1-ease((s.pour-.8)/.2)),let_=s.carry==='hay'?ease(s.pour/.4):0
     if(scoops){
@@ -137,8 +137,8 @@ export function feed(set:Stage,l:Loose,m:Manner,{heading=set.heading,at=V(),seed
     lock.position.copy(hand).add(V(0,-.115-.35*ease(s.pour/.55),0)).addScaledVector(cam(-1,0,-.6),.055);lock.rotation.y=heading+.5
    }
    m.elements[15]=1;(open?palm:fist).matrixWorldNeedsUpdate=true
-   const cuff=open?V(-.097,-.004,0):V(...cuffAt),to=open?V(-1,-.04,0):V(...cuffTo),shoulder=lens.from.clone().add(open?cam(.58,-.52,-.40):cam(.66,-.66,-.50)),w=cuff.applyMatrix4(m)
-   arm.reach(w,w.clone().lerp(shoulder,.50).add(V(0,open?-.10:-.04,0)),shoulder,to.transformDirection(m))
+   const cuff=open?V(-.097,-.004,0):V(...cuffAt),to=open?V(-1,-.04,0):V(...cuffTo),shoulder=lens.from.clone().add(open?cam(.46,-.52,-.34):cam(.66,-.66,-.50)),w=cuff.applyMatrix4(m)
+   arm.reach(w,w.clone().lerp(shoulder,.50).add(V(0,open?-.03:-.04,0)),shoulder,to.transformDirection(m))
   }
   // The trough.
   bed.visible=shown[0]>.04;bed.scale.set(1.02,.16+.21*sqrt(max(0,shown[0])),.96)

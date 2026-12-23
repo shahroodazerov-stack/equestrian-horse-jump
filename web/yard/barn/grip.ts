@@ -31,7 +31,7 @@ function knitted(){
   float rib_=.5+.5*sin(at.x*640.);high_=mix(high_,.35+.65*rib_,cuff_);
   lean_=see_*mix(vec2(sign(c_)*d_*.95,s_*1.5),vec2(-cos(at.x*640.)*.9,s_*.5),cuff_);
   vec3 dye_=mix(vec3(.070,.098,.112),vec3(.125,.150,.155),one_*.55+.25*texture2D(tile,at*3.).b);
-  diffuseColor.rgb=dye_*mix(.72,.22+.92*high_,see_)*(.86+.28*yarn_*see_)*mix(.45,1.,smoothstep(.1,.9,trim.b));
+  diffuseColor.rgb=dye_*mix(.72,.22+.92*high_,see_)*(.86+.28*yarn_*see_)*mix(.26,1.18,smoothstep(.10,.92,trim.b));
  `,'','normal=bend(normal,-vViewPosition,at,lean_*.85);')
  return wool
 }

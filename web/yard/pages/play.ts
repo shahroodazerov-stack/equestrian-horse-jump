@@ -77,7 +77,7 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
  }
  async function begin(kind:Hung,say:(key:string)=>void,treats=true){
   if(!horse||!guest)return
-  void treats;const g=guest,l=horse,m=g.mood.manner;clear();if(!collar())l.head.add(thing('collar',leather()))
+  void treats;const g=guest,l=horse,m=g.mood.manner;clear();shown=0;palm.hold(V(),0,set.camera);if(!collar())l.head.add(thing('collar',leather()))
   const light=set.light??models.full
   if(kind==='groom')work={kind,over:0,scene:groom(set,l,light,m,{soil:clip(.10+g.dirt/52),shine:clip(g.shine/130),seed:g.mood.seed,say})}
   else if(kind==='feed')work={kind,over:0,scene:feed(set,l,m,{seed:g.mood.seed,say})}
