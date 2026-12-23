@@ -2,6 +2,7 @@ import {backlot} from './rig-canvas'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import {coursesAt,visit} from '../content/circuit'
+import {closeRing} from '../web/arena/planters'
 import {borders} from '../web/borders'
 import {fenceContact} from '../web/fence-contact'
 import {withDetail} from '../web/mesh'
@@ -31,6 +32,7 @@ for(const low of [true,false])withDetail(low,()=>{
  spread.local.position.set(-8,0,-3)
  spread.local.rotation.y=.73
  borders(scene,course,low)
+ closeRing(scene)
  const d=low?12:20,w=90*d,h=120*d
  function bake(){
   const pixels=new Uint8ClampedArray(w*h*4).fill(255)
@@ -45,21 +47,25 @@ for(const low of [true,false])withDetail(low,()=>{
   return pixels[k]
  }
  for(const side of [-1,1]){
-  // Just beyond the ends of both runners. The bare interval between
-  // them remains bright, as does the centre under the raised poles.
+  // Just beyond the runner of the upright and the step of the gate house.
+  // The grass behind it remains bright, as does the centre under the poles.
   const inner=side*(a+.184),outer=side*(a+.812)
   assert(sample(first.local,inner,.565)<207)
-  assert(sample(first.local,outer,-.396)<207)
-  assert(sample(first.local,side*(a+.5),-.48)>240)
+  assert(sample(first.local,outer,-.36)<207)
+  assert(sample(first.local,side*(a+.5),-.64)>240)
   assert(sample(first.local,inner,.79)>247)
   assert(sample(spread.local,side*(b.w/2+.153),-b.l-.084)<209)
  }
- assert.equal(sample(first.local,0,0),255)
+ // The wave board under the poles stands on the ground, before it is open grass.
+ assert(sample(first.local,0,0)<207)
+ assert.equal(sample(first.local,0,.4),255)
  assert(sample(second.local,0,.245)<210)
  assert(sample(first.local,a+.865+.28,1.133+.334)<210)
  const bed=scene.children.find(o=>o.name==='Flower border')!
- assert(sample(bed,.76,0)<207)
- assert(sample(bed,bed.userData.bed+.3,0)>251)
+ // The vessels are one mesh for the whole ring and still darken the ground
+ // where each of them stands, and nowhere else.
+ assert(sample(bed,.76,.32)<207)
+ assert(sample(bed,.76,.62)>251)
  // A second identical wing and sign cannot compound the occlusion.
  // The moving pole is handled exclusively by the live and far shadows.
  scene.add(first.local.clone())
