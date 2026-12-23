@@ -92,6 +92,10 @@ Now: the real wings, colonnade, portico and lantern across the lawn, a terrace o
 
 The first seconds of a class are a crane shot (`web/crane.ts`) that rises beside the ring and turns to what the place is known for.
 
+## Landmarks and walls
+
+`web/landmarks.ts` and `web/monuments.ts` hold what the survey cannot know: the statue on its mountain in Rio (it moves with the horizon, because the mountain is part of it), the tall tower of Lower Manhattan, the red pavilion of Shanghai with its ribbed panels, the statue in New York Harbor, the palace at Versailles. The survey's own buildings get their windows, joints and glass from the shader in `web/estate.ts`. A tower far off keeps its piers, belts and plant floors when its windows are too small to see, and halls are clad in panels.
+
 ## Evening
 
 By day the sun of the later venues (10 to 31) stands seventeen to thirty-four degrees high and to one side of the ring, at an hour that is possible there, so that stands, jumps and trees throw long shadows across it. `tools/assets/places/resun.py` works out the light on the ground and on every wall for another hour. A low sun is also warmer (`rigFor` in `web/photo-sky.ts`).
