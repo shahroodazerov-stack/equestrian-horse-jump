@@ -294,6 +294,7 @@ details p{margin-bottom:.6em}
 #rating.fault{background:var(--red)}
 #rating.fault span{background:var(--white);color:var(--red);font-weight:700}
 @keyframes rate{0%{opacity:0;clip-path:inset(0 100% 0 0)}14%{opacity:1;clip-path:inset(0)}78%{opacity:1}to{opacity:0}}
+#count{position:absolute;top:34vh;left:50%;transform:translateX(-50%);font-size:6.4rem;font-weight:700;font-stretch:112%;line-height:1;text-shadow:0 .03em .3em #0009;pointer-events:none}
 #note{position:absolute;top:9vh;left:50%;transform:translateX(-50%);width:max-content;max-width:min(76vw,44em);font-size:1.15em;font-weight:580;line-height:1.35;text-align:center;background:var(--plate);padding:.55em 1em}
 #note:empty{display:none}
 #note.call{font-size:1.36em;padding:.6em 1.1em}

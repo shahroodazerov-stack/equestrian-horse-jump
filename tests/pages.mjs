@@ -194,7 +194,13 @@ try{
   const saved=p.waitForEvent('download');await act(p,'shutter');assert.match((await saved).suggestedFilename(),/\.png$/)
   await p.keyboard.press('Escape');assert.equal(await heading(p),'Paused')
   await p.keyboard.press('Escape');await p.waitForSelector('#hud')
-  console.log('Graphics settings, photo mode and pause')
+  // Back at a canter, the ride and its clock wait for a count of three.
+  await p.keyboard.press('KeyW');await p.waitForFunction(()=>document.getElementById('clock').textContent>'0:00.40')
+  await p.keyboard.press('Escape');await p.waitForSelector('.stats .stat');await p.keyboard.press('Escape')
+  await p.waitForSelector('#count');const held=await p.locator('#clock').innerText();await p.waitForTimeout(300)
+  assert.equal(await p.locator('#count').count(),1);assert.equal(await p.locator('#clock').innerText(),held)
+  await p.waitForFunction(t=>!document.getElementById('count')&&document.getElementById('clock').textContent>t,held)
+  console.log('Graphics settings, photo mode, pause and the count back in')
   await p.context().close()
  }
  if(!only||only==='many'){

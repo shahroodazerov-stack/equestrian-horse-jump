@@ -26,6 +26,8 @@ Every key can be changed in **Settings → Controls**. A key that is already tak
 
 Menus work with the arrow keys and Enter, with a controller, by touch or with a mouse. Q and E, or the bumpers, change the page of the settings.
 
+After a pause at a canter the ride and its clock wait for a count of three.
+
 ## Riding aids
 
 | | Guided | Club | Expert |

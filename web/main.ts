@@ -651,6 +651,7 @@ function arrive(c:Course,then:()=>void){
 // A restart goes straight back to the start. The opening shot is for the
 // first look at a course.
 function begin(again=false){
+ grace=0
  if(!arrived(course)){arrive(course,()=>begin(again));return}
  const from=screen
  page('riding');pausedSteps=[];run=new Run(wasm,course,horse,lessonAt>=0?1:cfg.help,round?.fatigue||0,rideStart)
@@ -763,8 +764,19 @@ function pause(reason=''){
  ${reason?'<p>'+reason+'</p>':''}${d&&!d.done?'<p>'+d.m.name+'. '+spoken(d.m.aid)+'</p>':''}
  <div class="list">${row('retry','Restart','')}${row('guide','Course guide','')}${row('line',run.follow?'Steer it yourself':'Follow the line for me','')}${d?row('omit','Skip this movement','Scores zero'):''}${row('photo','Photo mode','')}${row('settings','Settings','')}${lessonAt<0?row('retire','Retire',''):''}${row('leave','Main menu','')}</div>`,primary('continue','Continue'),false,'')
 }
+// Back in the saddle at a canter: three counts to find the reins again.
+let grace=0
 function resume(){
  page('riding');input.steps=pausedSteps.slice();pausedSteps=[];hudView();el('card').hidden=true;startWait=true;carry=0;lastView=0
+ grace=run.s[4]>1&&!run.s[29]?1500:0
+}
+function countIn(ms:number){
+ grace=Math.max(0,grace-ms)
+ let e=document.getElementById('count')
+ if(!grace){e?.remove();return}
+ if(!e){e=document.createElement('div');e.id='count';e.setAttribute('role','status');ui.append(e)}
+ const n=String(Math.ceil(grace/500))
+ if(e.textContent!==n)e.textContent=n
 }
 function record(e:RideEvent){
  const s=run.s
@@ -1501,6 +1513,7 @@ function advanceRide(live:boolean){
   const s=run.s
   const now=performance.now(),delta=(now-tickTime)*.001;tickTime=now
   if(live&&!startWait&&(delta>3||now-lastDisplay>3000)){pause('Display interrupted. The competition clock is held.');return}
+  if(live&&grace&&!startWait){countIn(delta*1000);carry=0;return}
   if(live||play)carry+=delta*120*(live?1:seekSpeed)
   const audible=live||play&&seekSpeed===1
   if(audible)audio.impacts.listen(view.listener())
