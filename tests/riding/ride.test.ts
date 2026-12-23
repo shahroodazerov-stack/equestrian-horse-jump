@@ -1,4 +1,4 @@
-// The promises of the new ride. npx tsx tests/ride22.ts
+// The promises of the new ride. npx tsx tests/riding/ride.test.ts
 // Every number here was measured on real horses, asked for by the design, or
 // needed by the picture. The tables behind them: tools/riding/physics.
 import assert from 'node:assert/strict'

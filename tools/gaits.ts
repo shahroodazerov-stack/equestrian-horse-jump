@@ -3,19 +3,20 @@
 //   npx tsx tools/gaits.ts              every gait and one jump
 //   npx tsx tools/gaits.ts canter jump  only these
 //   JSON=out.json                       the numbers and the curves as well
-//   RIDE22=public/ride22.wasm           the ride from version 22 on, or a trial build of it
+//   RIDE22=public/ride23.wasm           the ride from version 22 on, or a trial build of it
 // docs/gaits.md explains each line and holds the sources of the published ranges.
 import {readFileSync,writeFileSync} from 'node:fs'
 import * as T from 'three'
 import {mare} from '../tests/rig-canvas'
 import {Sim,empty} from '../web/sim'
+import {newest} from '../web/riding-core'
 import {Run} from '../web/run'
 import {Core} from '../web/ride/core'
 import {schooling,xc,terrain} from '../content/courses'
 import {landmarks} from '../web/anatomy'
 const {pair}=await import('../web/pair')
 
-const later=process.env.RIDE22,wasm=new WebAssembly.Module(readFileSync(later??'public/ride.wasm')),revision=later?22:undefined,deg=180/Math.PI
+const later=process.env.RIDE22,wasm=new WebAssembly.Module(readFileSync(later??'public/ride.wasm')),revision=later?newest(0):undefined,deg=180/Math.PI
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),top=V(.41,1.545)
 const LEGS=['LH','LF','RH','RF'],FEET=['left hind','left fore','right hind','right fore']
 const actors=[pair(await mare(true),0,0,true),pair(await mare(true),0,2,true,xc)]

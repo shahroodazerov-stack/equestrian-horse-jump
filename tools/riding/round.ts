@@ -12,7 +12,7 @@ import type {Course,Gate} from '../../content/courses'
 import {Rider,type Skill} from './players'
 
 const root=fileURLToPath(new URL('../../',import.meta.url))
-export const wasmPath=()=>process.env.RIDE22??root+'public/ride22.wasm'
+export const wasmPath=()=>process.env.RIDE22??root+'public/ride23.wasm'
 let compiled:WebAssembly.Module|undefined
 export const wasm=()=>compiled??=new WebAssembly.Module(readFileSync(wasmPath()))
 

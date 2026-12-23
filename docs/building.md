@@ -37,7 +37,15 @@ The desktop program for Windows and Linux is built from `dist/`: see [Steam](ste
 
 `tools/compile.sh` holds the exact flags. `web/sim.ts` is the border between the two sides. `web/run.ts` records the inputs and restores snapshots. Build the traces again whenever inputs, movement or judging change. Recordings that would no longer play the same need a new revision. Rides of older revisions are still replayed: 5 to 21 by this module, older ones by `public/ride-v4.wasm`.
 
-Single rounds are ridden on revision 22: `sim/ride22.cpp`, its numbers with their meaning in `sim/tuning.h`, built by `bash tools/compile-ride22.sh`, wrapped by `web/ride/core.ts`. `npx tsx tools/riding/table.ts` rides hundreds of rounds with four scripted riders and says who gets round clear at which height. `npx tsx tools/riding/story.ts good 140 1` tells one round fence by fence. The career, championships, dressage and the country are still on 21 (`ratedVersion` and `newest` in `web/riding-core.ts`).
+Single rounds are ridden on revision 23: `sim/ride23.cpp`, its numbers with their meaning in `sim/tuning.h`, the ground in `sim/going.h`, built by `bash tools/compile-ride23.sh`, wrapped by `web/ride/core.ts`. `npx tsx tools/riding/table.ts` rides hundreds of rounds with four scripted riders and says who gets round clear at which height. `npx tsx tools/riding/story.ts good 140 1` tells one round fence by fence. The career, championships and dressage are still on 21 (`ratedVersion` and `newest` in `web/riding-core.ts`).
+
+**A riding that is in the main branch is finished.** Nobody changes its module or its numbers again, because every saved ride, ghost and shared challenge would play differently. `tests/old-rides.ts` knows their bytes and rides them. For the next change:
+
+1. Move the finished source to `sim/old/` together with its `tuning.h`, and give the copy that goes on the next number, in the file name, in `sim_create`, in `sim_load_course` and in the check of the settings.
+2. Add a line at the end of `cores` in `web/riding-core.ts` and raise `newest`.
+3. Add the finished one to `later` in `tests/old-rides.ts`. `--print` gives the sums.
+
+As long as a riding is not in the main branch, it may change as often as you like.
 
 ## Models and pictures
 

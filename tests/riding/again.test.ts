@@ -8,8 +8,8 @@ import {traitsOf} from '../../content/horses'
 import {packAssists} from '../../content/ride-events'
 import {Rider,skills} from '../../tools/riding/players'
 import {again,Run} from '../../web/run'
-const wasm=new WebAssembly.Module(readFileSync('public/ride22.wasm')),help=packAssists(skills.good.help)
-const run=new Run(wasm,schooling,4,help,.2,3,undefined,{version:22,mount:{...neutral,...traitsOf(4)!},ground:{grip:.8,deep:.2,seed:9}}),rider=new Rider(schooling,skills.good,5)
+const wasm=new WebAssembly.Module(readFileSync('public/ride23.wasm')),help=packAssists(skills.good.help)
+const run=new Run(wasm,schooling,4,help,.2,3,undefined,{version:23,mount:{...neutral,...traitsOf(4)!},ground:{grip:.8,deep:.2,seed:9}}),rider=new Rider(schooling,skills.good,5)
 let seen:Float32Array|undefined
 while(!run.finished){run.step(rider.ride(run.s));if(run.s[0]===2345)seen=run.s.slice()}
 const ride=JSON.parse(JSON.stringify(run.finish())),twice=again(wasm,ride,2345)

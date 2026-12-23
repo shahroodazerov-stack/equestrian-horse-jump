@@ -10,7 +10,7 @@ import {going} from '../../content/going'
 import {Core,Dev} from '../../web/ride/core'
 import {St} from '../../content/ride-events'
 import {followLine,nearest,type Controls} from '../../web/sim'
-const wasm=new WebAssembly.Module(readFileSync(process.env.RIDE22??'public/ride22.wasm'))
+const wasm=new WebAssembly.Module(readFileSync(process.env.RIDE22??'public/ride23.wasm'))
 const turf=visit(tracks[0],1,0,false),sand=visit(tracks[0],7,0,true)
 let n=0,x=17;const r=()=>(x=x*48271%2147483647)/2147483647
 for(const c of [...trails,xc,turf,sand]){

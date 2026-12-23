@@ -10,7 +10,7 @@ import {gate,line,type Course,type Gate,type P} from '../../../content/courses'
 import type {Controls} from '../../../web/sim'
 export {Core,Dev,Happens,St,neutral}
 export type {Jump,RideEvent,Traits}
-export const module=()=>WebAssembly.compile(readFileSync(process.env.RIDE??'public/ride22.wasm'))
+export const module=()=>WebAssembly.compile(readFileSync(process.env.RIDE??'public/ride23.wasm'))
 export const quiet=():Controls=>[0,0,0,0,0,0,0,0]
 
 // A straight track of fences: distance from the start line, height, width.
