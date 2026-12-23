@@ -1,6 +1,7 @@
 // Shaped ground: banks of turf behind the rail, and the far hills that close
 // a view. Turf is the scanned lawn of the ring in the colours of its country.
 import * as T from 'three'
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {scan} from '../ground-scan'
 import {regions} from '../estate-styles'
 
@@ -56,4 +57,73 @@ export function range(root:T.Object3D,o:{from:[number,number],to:[number,number]
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals()
  const c=document.createElement('canvas');[c.width,c.height]=o.size;o.paint(c.getContext('2d')!,...o.size);const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;map.anisotropy=8
  const m=distant(new T.MeshStandardMaterial({map,roughness:1}),o.murk,o.k),e=new T.Mesh(g,m);e.name=o.name;e.frustumCulled=false;e.userData.noShadow=true;root.add(e);return e
+}
+// Mountains that stand on their own ground: forest where a crown can hold on,
+// bare rock where it is too steep, snow above a line. snow is a height, rock
+// and wood are colours, steep says from which slope on the rock is bare.
+export function wilds(murk:number,k:number,o:{rock?:number,rock2?:number,wood?:number,wood2?:number,snow?:number,steep?:number,crown?:number,streak?:number}={}){
+ const m=new T.MeshStandardMaterial({roughness:.96}),c=(v:number)=>new T.Color(v).toArray().map(x=>x.toFixed(4)).join(','),q=(o.crown??9).toFixed(2)
+ m.onBeforeCompile=s=>{
+  s.vertexShader='varying vec3 at3,n3;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nat3=(modelMatrix*vec4(transformed,1.)).xyz;n3=normalize(mat3(modelMatrix)*normal);')
+  s.fragmentShader=`varying vec3 at3,n3;${noise}
+   vec2 cell(vec2 p){vec2 i=floor(p),f=fract(p);float a=9.,h=0.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(float(x),float(y)),r=vec2(gh2(i+g),gh2(i+g+17.));float d=length(g+r*.8+.1-f);if(d<a){a=d;h=gh2(i+g+5.);}}return vec2(a,h);}
+   float relief(vec2 w,float r){return mix(1.-cell(w/${q}).x,gn(w*vec2(.16,.035))*.8+gn(w*vec2(.5,.11))*.35,r);}
+   vec3 lean_;float deep_;\n`+s.fragmentShader.replace('#include <map_fragment>',`{
+    vec3 n=normalize(n3);float side=abs(n.x)>abs(n.z)?at3.z:at3.x,px=length(fwidth(at3))/${q};vec2 w=vec2(at3.x+at3.z*.21,at3.y*1.15-at3.z*.8),v=vec2(side,at3.y);
+    float big=gn(w*.011)*.55+gn(w*.043)*.3+gn(w*.13)*.15,bare=smoothstep(${((o.steep??.62)+.09).toFixed(2)},${((o.steep??.62)-.09).toFixed(2)},n.y+.34*(big-.5)+.12*(gn(v*vec2(.09,.03))-.5));
+    vec2 e=cell(w/${q});float crown=1.-e.x,near=1.-smoothstep(.22,.75,px);
+    vec3 wood=mix(vec3(${c(o.wood??0x24401f)}),vec3(${c(o.wood2??0x4f6b2c)}),clamp(big*.9+(e.y-.5)*.55*near,0.,1.))*(.45+mix(.55,.95*crown,near));
+    // Water runs down the face in dark tongues; ledges keep a strip of green.
+    float warp=side+9.*gn(v*vec2(.02,.035))+3.*gn(v*vec2(.09,.13)),run=gn(vec2(warp*.075,at3.y*.009))*.42+gn(vec2(warp*.23+3.,at3.y*.02))*.30+gn(vec2(warp*.71,at3.y*.045))*.28,ledge=gn(v*vec2(.045,.12)+5.)*.6+gn(v*vec2(.15,.33))*.4;
+    bare*=1.-.92*smoothstep(.56,.66,ledge+.16*(big-.5));
+    vec3 rock=mix(vec3(${c(o.rock2??0x4c4640)}),vec3(${c(o.rock??0xa39684)}),smoothstep(${(.38-(o.streak??.1)).toFixed(2)},.62,run))*(.62+.42*gn(v*.09+big*3.)+.34*gn(v*vec2(.31,.24)));
+    vec3 col=mix(wood,rock,bare);
+    ${o.snow!==undefined?`float line=${o.snow.toFixed(1)}+${(o.snow*.22).toFixed(1)}*(gn(vec2(side*.018,at3.y*.01))-.5)*2.+${(o.snow*.1).toFixed(1)}*(run-.5)*2.;float white=smoothstep(-6.,10.,at3.y-line-26.*smoothstep(.62,.34,n.y));col=mix(col,vec3(.86,.89,.94)*(.86+.2*run),white);bare=mix(bare,1.,white);`:''}
+    diffuseColor.rgb=col;deep_=mix(.42+.75*crown,1.,max(bare,1.-near));
+    // Crowns and cracks lean towards the light, as long as they are wider than a dot.
+    {float d=${(+q*.16).toFixed(2)},h0=relief(w,bare),hx=relief(w+vec2(d,0.),bare),hy=relief(w+vec2(0.,d),bare);lean_=vec3((h0-hx),(h0-hy)*.8,0.)*mix(4.2,2.2,bare)*near;}}`)
+   .replace('#include <normal_fragment_maps>','normal=normalize(normal+mat3(viewMatrix)*(vec3(1.,0.,.21)*lean_.x+vec3(0.,1.,-.5)*lean_.y));')
+   .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.specularColor*=.35;material.specularF90=.1;')
+   .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=deep_;reflectedLight.directDiffuse*=mix(1.,deep_,.5);')
+ }
+ m.customProgramCacheKey=()=>'wilds'+JSON.stringify(o);return distant(m,murk,k)
+}
+// The mountain itself: h over a grid, foot is where it goes under. Finer near the middle when pinch is set.
+export function massif(root:T.Object3D,m:T.Material,o:{x0:number,x1:number,z0:number,z1:number,nx:number,nz:number,h:(x:number,z:number)=>number,foot?:number,name:string,pinch?:number}){
+ const p:number[]=[],i:number[]=[],{nx,nz}=o,foot=o.foot??-4,k=o.pinch??0,ease_=(t:number)=>{const s=2*t-1;return .5+.5*(s*(1-k)+k*s*s*s)}
+ for(let j=0;j<=nz;j++)for(let a=0;a<=nx;a++){const x=o.x0+(o.x1-o.x0)*ease_(a/nx),z=o.z0+(o.z1-o.z0)*j/nz;p.push(x,max(foot-1,o.h(x,z)),z);if(j&&a){const q=j*(nx+1)+a;if(max(p[3*q+1],p[3*q-2],p[3*(q-nx-1)+1],p[3*(q-nx-2)+1])>foot)i.push(q-nx-2,q-1,q-nx-1,q-nx-1,q-1,q)}}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(i);g.computeVertexNormals();const e=new T.Mesh(g,m);e.name=o.name;e.userData.noShadow=true;root.add(e);return e
+}
+// Value noise in the plane, for shaping ground.
+const hash=(x:number,y:number)=>{const s=Math.sin(x*127.1+y*311.7)*43758.5453;return s-Math.floor(s)}
+export const ripple=(x:number,y:number)=>{const a=Math.floor(x),b=Math.floor(y),f=x-a,g=y-b,u=f*f*(3-2*f),v=g*g*(3-2*g);return (hash(a,b)*(1-u)+hash(a+1,b)*u)*(1-v)+(hash(a,b+1)*(1-u)+hash(a+1,b+1)*u)*v}
+// Red sandstone: beds of the old sea floor one on another, joints that run
+// down through them, dark varnish where rain has come over the edge.
+export function sandstone(murk:number,k:number,o:{light?:number,deep?:number,bed?:number,dressed?:number}={}){
+ const m=new T.MeshStandardMaterial({roughness:.94,side:T.DoubleSide}),c=(v:number)=>new T.Color(v).toArray().map(x=>x.toFixed(4)).join(','),b=(1/(o.bed??1)).toFixed(3)
+ m.onBeforeCompile=s=>{
+  s.vertexShader='varying vec3 at3,n3;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nat3=(modelMatrix*vec4(transformed,1.)).xyz;n3=normalize(mat3(modelMatrix)*normal);')
+  s.fragmentShader=`varying vec3 at3,n3;${noise}
+   // What stands proud: hard beds, the grain of the sand, knobs between the hollows.
+   float face_(vec2 v){float w=v.y*${b}+1.1*gn(v*vec2(.045,.03))+.25*gn(v*.31);float bed=gn(vec2(.7,w*.62))*.6+gn(vec2(3.1,w*2.1))*.3+gn(vec2(5.3,w*6.3))*.14;float pit=smoothstep(.62,.9,gn(v*vec2(.42,.62)+9.))*.55+smoothstep(.6,.9,gn(v*vec2(1.3,1.9)))*.22;return bed+.22*gn(v*vec2(1.7,.35))+.12*gn(v*3.7)-pit;}
+   vec3 lean_;float deep_;\n`+s.fragmentShader.replace('#include <map_fragment>',`{
+    vec3 n=normalize(n3);vec3 a=abs(n);float side=a.x>a.z?at3.z+at3.x*.3:at3.x+at3.z*.3;vec2 v=a.y>.8?at3.xz*.7:vec2(side,at3.y);float px=max(length(dFdx(at3)),length(dFdy(at3))),near=1.-smoothstep(.12,.7,px),mid=1.-smoothstep(.5,2.6,px);
+    float h=face_(v),w=at3.y*${b}+1.1*gn(v*vec2(.045,.03))+.25*gn(v*.31),band=gn(vec2(.7,w*.31)),fine=gn(vec2(3.1,w*1.5)),big=gn(v*.021+3.)*.6+gn(v*.07)*.4;
+    vec3 rock=mix(vec3(${c(o.deep??0x8f4a2a)}),vec3(${c(o.light??0xd99a63)}),clamp(.12+.75*band+.45*(fine-.5)+.35*(big-.5),0.,1.));
+    float run=gn(vec2(side*.23,at3.y*.018))*.6+gn(vec2(side*.83,at3.y*.05))*.4;rock=mix(rock,vec3(.085,.040,.026),smoothstep(.55,.80,run+.12*(big-.5))*.62*(1.-smoothstep(.45,.8,a.y)));
+    rock=mix(rock,vec3(${c(o.light??0xd99a63)})*1.04,smoothstep(.55,.9,n.y)*.55);
+    diffuseColor.rgb=rock*(.70+.5*mix(.6,h,mid));deep_=mix(1.,.45+.8*h,mid*${(.8-.55*(o.dressed??0)).toFixed(2)});
+    {float e=.14+px*.7;vec2 g=vec2(face_(v+vec2(e,0.))-h,face_(v+vec2(0.,e))-h)/e;vec3 t=a.y>.8?vec3(1.,0.,0.):a.x>a.z?vec3(.29,0.,.96):vec3(.96,0.,.29);lean_=-(t*g.x+vec3(0.,1.,0.)*g.y)*mix(.16,.30,near)*mid*(1.+near*.4)*${(1-.7*(o.dressed??0)).toFixed(2)};}}`)
+   .replace('#include <normal_fragment_maps>','normal=normalize(normal+mat3(viewMatrix)*lean_);')
+   .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.specularColor*=.4;material.specularF90=.12;')
+   .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=deep_;reflectedLight.directDiffuse*=mix(1.,deep_,.35);')
+ }
+ m.customProgramCacheKey=()=>'sandstone'+JSON.stringify(o);return distant(m,murk,k)
+}
+// Any skin over a grid, u along and v up. Several can share one material and one call.
+export function skins(root:T.Object3D,m:T.Material,list:{P:(u:number,v:number)=>readonly number[],nu:number,nv:number,loop?:boolean}[],name:string){
+ const all=list.map(({P,nu,nv,loop})=>{const p:number[]=[],i:number[]=[];for(let j=0;j<=nv;j++)for(let a=0;a<=nu;a++){p.push(...P(a/nu,j/nv));if(j&&a){const q=j*(nu+1)+a;i.push(q-nu-2,q-nu-1,q-1,q-nu-1,q,q-1)}}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(i);g.computeVertexNormals()
+  if(loop){const n=g.attributes.normal;for(let j=0;j<=nv;j++){const a=j*(nu+1),b=a+nu,v=new T.Vector3(n.getX(a)+n.getX(b),n.getY(a)+n.getY(b),n.getZ(a)+n.getZ(b)).normalize();n.setXYZ(a,v.x,v.y,v.z);n.setXYZ(b,v.x,v.y,v.z)}}return g})
+ const e=new T.Mesh(all.length>1?mergeGeometries(all):all[0],m);e.name=name;e.castShadow=e.receiveShadow=true;root.add(e);return e
 }
