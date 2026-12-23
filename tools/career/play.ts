@@ -12,14 +12,14 @@
 // `at.memory` is the live memory: what you push into it stays there. The same
 // options always play the same career.
 import {pathToFileURL} from 'node:url'
-import {bell,dice} from '../../content/people'
+import {bell,dice,nations} from '../../content/people'
 import {dates,inWeek,levels,places,type Show} from '../../content/season-plan'
 import {Ends,Happens} from '../../content/ride-events'
 import type {Course} from '../../content/courses'
 import * as K from '../../web/career'
 import {classes,type Class} from '../../web/contest'
 import {overTime,reduceSheet} from '../../web/judging'
-import {stamp} from '../../web/rivals'
+import {plant,stamp,takes,wants} from '../../web/rivals'
 import type {RideEvent} from '../../web/sim'
 import {blank,type Fact,type FenceKind,type Memory,type Result,type Round} from '../../web/career/facts'
 import * as N from '../../web/career/notice'
@@ -106,7 +106,8 @@ export function play(o:Options){
  // An action of the career, with everything that it changed written down.
  const act=<X>(does:()=>X,more:N.With={}):X=>{const a=N.still(c),x=does();note(N.changes(a,N.still(c),more));return x}
  const rides:{season:number,seconds:number}[]=[],cash:number[]=[],done:{season:number,shows:number,classes:number,rounds:number}[]=[]
- note([])
+ // Halvard, Luana and Valentin. The game does the same when a career is opened.
+ m.ids=plant(c.state!.world,o.seed,c.season,c.state!.week,nations[c.state!.team].home);note([])
  let last=-9,looked:{i:number,h:K.Horse}[]=[],since=stamp(c.season,c.state!.week)
  while(c.season<=o.seasons){
   const y=c.state!,season=c.season,sum=done.find(q=>q.season===season)??(done.push({season,shows:0,classes:0,rounds:0}),done.at(-1)!)
@@ -159,7 +160,10 @@ export function play(o:Options){
   const evening=N.eve(c,m.ids),market=y.market;K.endWeek(c)
   const facts=N.weekFacts(evening,N.still(c))
   if(y.market!==market){
-   for(const q of looked)if(market.includes(q.h)){facts.push(N.goneFact(since,q.i,q.h.paid));m.horses[N.stallOf(since,q.i)]=N.knownOf(q.h,season)}
+   for(const q of looked)if(market.includes(q.h)){
+    // Valentin buys what he can use, and it stands in his yard from now on.
+    const his=wants(q.h)&&r()<.6;if(his)takes(y.world,'valentin',q.h)
+    facts.push({...N.goneFact(since,q.i,q.h.paid,his?'valentin':undefined),at:evening.still.at});m.horses[N.stallOf(since,q.i)]=N.knownOf(q.h,season)}
    looked=[];since=stamp(c.season,c.state!.week)
   }
   const kept=note(facts);on.week?.(kept,at())

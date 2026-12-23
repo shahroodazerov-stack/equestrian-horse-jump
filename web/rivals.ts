@@ -1,15 +1,17 @@
 // The riders of the world list: who they are, how their form comes and goes,
 // where they go each week and how they jump a given course.
 import {bell,dice,horseNames,nations,pickOf,type Dice} from '../content/people'
-import {distance,inWeek,places,type Show} from '../content/season-plan'
+import {distance,inWeek,opening,places,type Show} from '../content/season-plan'
 import type {Course} from '../content/courses'
 import {roster} from './show'
+import {riders as named,type Rider} from './career/facts'
 
 export type Mount=[name:string,age:number,quality:number]
 // Skill runs from 0 to 100. Pace, nerve, taste for grass and form run from
 // −10 to 10. Points are packed as week × 10000 + tenths of a point.
-export type Rival={id:number,n:string,t:string,b:number,s:number,q:number,k:number,g:number,f:number,x?:1,h:Mount[],w:number,m:[number,number,number],p:number[]}
-export type World={next:number,riders:Rival[]}
+export type Rival={id:number,n:string,t:string,b:number,s:number,q:number,k:number,g:number,f:number,x?:1,h:Mount[],w:number,m:[number,number,number],p:number[],cast?:Rider,from?:number}
+// `near` is the yard of the player, for the one rival who lives round the corner.
+export type World={next:number,riders:Rival[],near?:[number,number]}
 const clamp=(n:number,a:number,b:number)=>Math.min(b,Math.max(a,n)),whole=Math.round
 const target=(at:number)=>97-76*at**.62
 const strength:Record<string,number>={GER:.13,FRA:.12,IRL:.11,SUI:.12,BEL:.1,SWE:.1,GBR:.1,USA:.1,NED:.1,BRA:.05,ITA:.02}
@@ -36,7 +38,91 @@ export function people(seed:number,avoid:string[]=[]):World{
   const seat=riders.find(p=>p.t===q.team&&!roster.some(o=>o.name===p.n));if(!seat||avoid.includes(q.name))continue
   seat.n=q.name;seat.s=whole(52+q.skill*46);seat.h=[[q.horse,9+Math.floor(r()*4),whole(clamp(54+q.skill*44,20,98))],...seat.h.slice(0,2)]
  }
- return {next:riders.length+1,riders}
+ const world:World={next:riders.length+1,riders};plant(world,seed,0)
+ return world
+}
+
+// --- The three everybody knows ------------------------------------------------
+// Halvard, Luana and Valentin of content/story ride like the others: the same
+// rounds, the same points, the same ranking. They differ in three things. They
+// draw from dice of their own, so that nobody else rides otherwise because they
+// are there. They never leave the list for a newcomer. And their horses follow
+// their stories: one grows old, one is sold every few weeks, one is new each spring.
+const isHere=(q:Rival,now:number)=>!(q.from!>now)
+const nobody=1e9
+export const castIds=(w:World)=>Object.fromEntries(w.riders.filter(q=>q.cast).map(q=>[q.cast!,q.id])) as Partial<Record<Rider,number>>
+export const castOf=(w:World,who:Rider)=>w.riders.find(q=>q.cast===who)
+export const nattergal='Nattergal'
+// Luana gets better about as fast as a fair player: skill by winters since she
+// came, from which her weekly growth follows.
+const climb=[31,43,53,61,67,72,76,79,81]
+// Adds them once. A new world gets them before its first season, Luana with the
+// first week of the career. A world from before they existed gets them with the
+// week after the one that is being ridden, with the points of riders who are as
+// good as they are. Called again it only fills in the yard of the player.
+export function plant(w:World,seed:number,season:number,week=0,near?:[number,number]):Partial<Record<Rider,number>>{
+ if(near&&!w.near)w.near=[...near]
+ const r=dice(seed,'cast'),taken=new Set(w.riders.flatMap(q=>q.h.map(h=>h[0]))),now=stamp(season,week),since=week?now+1:0
+ const add=(cast:Rider,n:string,t:string,b:number,s:number,q:number,k:number,g:number,h:Mount[],from:number)=>{
+  if(castOf(w,cast))return
+  // Everybody in the list has a past. Theirs is that of the rider next to them.
+  const twin=week&&cast!=='luana'||week&&season>1?ranking({next:0,riders:w.riders.filter(q=>!q.cast)},now)[cast==='halvard'?5:cast==='valentin'?36:Math.min(w.riders.length-20,Math.round(w.riders.length*((97-s)/76)**1.61))]:undefined
+  const past=twin?w.riders.find(q=>q.id===twin.id)!.p.filter(v=>Math.floor(v/10000)<=now):[]
+  w.riders.push({id:w.next++,n,t,b,s,q,k,g,f:0,h,w:0,m:[0,0,0],p:past,cast,...(from?{from}:{})})
+ }
+ // In the season before the first one they are a year younger.
+ const years=Math.max(0,season-1),ago=season?0:1,lu=climb[Math.min(8,years)]
+ const second=horseFor(r,90,taken,true),lent=horseFor(r,86,taken)
+ add('halvard','Halvard Nesset','NOR',48-ago,96,4,10,1,[[nattergal,17-ago,97],second,lent],since)
+ add('luana','Luana Prates','BRA',22+Math.min(years,8),lu,6,-2,0,[horseFor(r,lu,taken)],Math.max(since,stamp(1,opening)))
+ add('valentin','Valentin Thorau','GER',28-ago,76,1,-4,-1,[horseFor(r,86,taken),horseFor(r,78,taken)],since)
+ return castIds(w)
+}
+// One week of their lives. Luana loses a horse when it goes well, and gets the
+// next one that nobody can sell. Good spells and bad ones last nine weeks.
+function live(w:World,q:Rival,seed:number,season:number,week:number){
+ const now=stamp(season,week);if(!isHere(q,now))return
+ const r=dice(seed,'cast week',season,week,q.cast!),taken=()=>new Set(w.riders.flatMap(p=>p.h.map(h=>h[0])))
+ q.f=whole(clamp(q.f*.82+bell(r)*2.7,-10,10)*(q.cast==='halvard'?.6:1))
+ if(q.cast==='luana'){
+  const year=clamp(q.b-22,0,climb.length-1),up=(climb[year+1]??climb[year]+.8)-climb[year],spell=dice(seed,'spell',Math.floor(now/9))(),pace=spell<.22?0:spell<.72?1:1.75
+  q.s=Math.round(Math.min(90,q.s+up/47*pace)*100)/100
+  const [name,age,z]=q.h[0],well=q.p.filter(v=>Math.floor(v/10000)>now-3&&v%10000>40).length>0
+  if(r()<.035+(z>q.s+4?.05:0)+(well?.09:0))q.h=[horseFor(r,q.s-7,taken())]
+  else q.h=[[name,age,Math.round(Math.min(99,q.s+13,z+.75)*100)/100]]
+ }
+ if(q.cast==='valentin'&&week===12){const h=horseFor(r,93,taken());h[1]=8+Math.floor(r()*2);stall(q,h)}
+}
+const stall=(q:Rival,h:Mount)=>{q.h=[...q.h,h].sort((a,b)=>b[2]-a[2]).slice(0,4)}
+// Which horse goes in the big class. The others take their best one. Nattergal
+// does not fly any more and has a week off now and then, and Valentin has more
+// than one that is good enough.
+export function pick(q:Rival,place:string,r:Dice):Mount{
+ const n=r(),[a,b]=q.h;if(!b)return a
+ if(q.cast==='halvard'&&a[0]===nattergal)return region(places[place].lon)===1&&n<.75?a:b
+ return q.cast==='valentin'&&n>.6?b:a
+}
+// How good a horse of the market is, in the measure of this list.
+export const qualityOf=(h:{scope:number,grade:number})=>clamp(whole(94-(165-h.scope)*1.3-(h.scope-h.grade)*.15),30,96)
+// The horse you could not pay for is in his yard afterwards, and he rides it.
+export const wants=(h:{scope:number,age:number})=>h.scope>=155&&h.age<12
+export function takes(w:World,who:Rider,h:{name:string,age:number,scope:number,grade:number}){const q=castOf(w,who);if(q)stall(q,[h.name,h.age,qualityOf(h)])}
+// Winter for the three. Nattergal goes on for two or three seasons and shows
+// his age. Halvard stops at fifty-eight and keeps his place in the memory.
+function older(w:World,q:Rival,seed:number,season:number,taken:Set<string>){
+ if(q.from===nobody||(q.from??0)>stamp(season,52))return
+ const r=dice(seed,'cast winter',season,q.cast!);q.b++;q.f=whole(q.f*.4)
+ if(q.cast==='halvard'){
+  const last=dice(seed,'nattergal')()<.5?19:20
+  q.h=q.h.flatMap(([n,a,z]):Mount[]=>n===nattergal?a+1>=last?[]:[[n,a+1,z-(a<17?0:a<18?4:8)]]:a>15?[]:[[n,a+1,whole(clamp(z+(a<11?2.4:-.6),8,92))]])
+  if(q.h.length<2)q.h.push(horseFor(r,79,taken,true))
+  q.s=clamp(q.s-(q.b>50?1.3:q.b>48?.6:0),60,99);if(q.b>=58)q.from=nobody
+ }else if(q.cast==='valentin'){
+  q.h=q.h.map(([n,a,z]):Mount=>[n,a+1,whole(clamp(z+(a<11?1:a<14?-1:-5),8,97))]).filter(h=>h[1]<17);q.s=clamp(q.s+(q.b<36?1.1:q.b<45?.2:-.8),60,92)
+  while(q.h.length<2)q.h.push(horseFor(r,86,taken,true))
+ }else q.h=q.h.map(([n,a,z]):Mount=>[n,a+1,z]).filter(h=>h[1]<16)
+ if(!q.h.length)q.h=[horseFor(r,q.s-4,taken)]
+ q.h.sort((a,b)=>b[2]-a[2])
 }
 
 // Every rider brings one horse up and lets one go. Newcomers take the places
@@ -44,6 +130,7 @@ export function people(seed:number,avoid:string[]=[]):World{
 export function newYear(w:World,seed:number,season:number,avoid:string[]=[]):{left:string[],came:string[]}{
  const r=dice(seed,'winter',season),names=new Set([...avoid,...w.riders.map(q=>q.n)]),taken=new Set(w.riders.flatMap(q=>q.h.map(h=>h[0]))),left:string[]=[],came:string[]=[]
  w.riders=w.riders.map(q=>{
+  if(q.cast){older(w,q,seed,season,taken);return q}
   q.b++
   if(q.b>=61||q.b>50&&r()<.1||q.b>24&&q.s<22&&r()<.3){
    if(q.w)left.push(q.n)
@@ -58,13 +145,13 @@ export function newYear(w:World,seed:number,season:number,avoid:string[]=[]):{le
   q.h.sort((x,y)=>y[2]-x[2])
   return q
  })
- const order=[...w.riders].sort((a,b)=>b.s-a.s)
+ const order=w.riders.filter(q=>!q.cast).sort((a,b)=>b.s-a.s)
  order.forEach((q,i)=>{q.s=whole(clamp(q.s*.84+target(i/order.length)*.16,10,98))})
  return {left,came}
 }
 export function weather(w:World,seed:number,season:number,week:number){
  const r=dice(seed,'form',season,week)
- for(const q of w.riders)q.f=whole(clamp(q.f*.82+bell(r)*2.7,-10,10))
+ for(const q of w.riders)if(q.cast)live(w,q,seed,season,week);else q.f=whole(clamp(q.f*.82+bell(r)*2.7,-10,10))
 }
 
 // World ranking: the best twenty results of the last twelve months.
@@ -76,7 +163,7 @@ export function worth(p:readonly number[],now:number){
 }
 export type Rank={id:number,points:number,place:number}
 export function ranking(w:World,now:number,you?:readonly number[]):Rank[]{
- const rows=w.riders.map(q=>({id:q.id,points:worth(q.p,now),s:q.s}))
+ const rows=w.riders.filter(q=>isHere(q,now)).map(q=>({id:q.id,points:worth(q.p,now),s:q.s}))
  if(you)rows.push({id:0,points:worth(you,now),s:0})
  rows.sort((a,b)=>b.points-a.points||b.s-a.s||a.id-b.id)
  return rows.map(({id,points},i)=>({id,points,place:i+1}))
@@ -89,28 +176,52 @@ const windows:[number,number][]=[[165,400],[115,320],[68,250],[26,190],[1,125],[
 const region=(lon:number)=>lon<-30?0:lon>60?2:1
 export type Lineup={riders:number[],teams?:string[]}
 export function lineups(w:World,seed:number,season:number,week:number,ranks:Rank[],you?:string):Record<string,Lineup>{
- const r=dice(seed,'week',season,week),busy=new Set<number>(),out:Record<string,Lineup>={},place=new Map(ranks.map(q=>[q.id,q.place]))
+ const r=dice(seed,'week',season,week),now=stamp(season,week),guests=w.riders.filter(q=>q.cast&&isHere(q,now)),everyone=[...w.riders.filter(q=>!q.cast),...guests],busy=new Set<number>(),out:Record<string,Lineup>={},place=new Map(ranks.map(q=>[q.id,q.place]))
  const shows=[...inWeek(season,week)].sort((a,b)=>Number(b.legs.includes('championship'))-Number(a.legs.includes('championship'))||b.level-a.level)
  for(const s of shows){
   const where=places[s.place],reg=region(where.lon),field=s.legs.includes('ride')||s.legs.includes('combined'),[lo,hi]=field?[1,400]:windows[s.level],list:number[]=[]
   let teams:string[]|undefined
   const cup=s.legs.includes('championship')?10:s.legs.includes('nations')||s.legs.includes('nationsFinal')?8:0
   if(cup){
-   const four=Object.keys(nations).map(t=>({t,top:w.riders.filter(q=>q.t===t&&!busy.has(q.id)).sort((a,b)=>place.get(a.id)!-place.get(b.id)!).slice(0,4)})).filter(q=>q.top.length===4)
+   const four=Object.keys(nations).map(t=>({t,top:everyone.filter(q=>q.t===t&&!busy.has(q.id)).sort((a,b)=>place.get(a.id)!-place.get(b.id)!).slice(0,4)})).filter(q=>q.top.length===4)
     .map(q=>({...q,z:q.top.reduce((n,p)=>n+place.get(p.id)!,0)/4*(.75+r()*.5)*(q.t===where.flag||q.t===you?0:region(nations[q.t].home[1])===reg?1:1.5)})).sort((a,b)=>a.z-b.z).slice(0,cup)
    teams=four.map(q=>q.t)
    for(const q of four)for(const p of q.top){list.push(p.id);busy.add(p.id)}
   }
   const size=field?22:s.legs.some(l=>l.endsWith('Final'))?sizes[s.level]:sizes[s.level]+Math.floor(r()*5)-2
-  const pool=w.riders.filter(q=>!busy.has(q.id)&&(!field||q.x)).map(q=>{
+  const weigh=(q:Rival)=>{
    const at=place.get(q.id)!,fit=at<lo||at>hi?0:1,home=region(nations[q.t].home[1])
-   const z=fit*(home===reg?1:s.level===5?.55:s.level===4?.3:.07)*(q.t===where.flag?1.6:1)*(s.level<2?(1+travelled(nations[q.t].home,s.place)/500)**-1.7*60:1)*(s.level>=4?1.3-at/220:1)
-   return {id:q.id,z:z>0?Math.log(1-r()*.999999)/z:1}
-  }).filter(q=>q.z<=0).sort((a,b)=>b.z-a.z)
-  for(const q of pool.slice(0,Math.max(0,size-list.length))){list.push(q.id);busy.add(q.id)}
+   return fit*(home===reg?1:s.level===5?.55:s.level===4?.3:.07)*(q.t===where.flag?1.6:1)*(s.level<2?(1+travelled(nations[q.t].home,s.place)/500)**-1.7*60:1)*(s.level>=4?1.3-at/220:1)
+  }
+  const pool=w.riders.filter(q=>!q.cast&&!busy.has(q.id)&&(!field||q.x)).map(q=>{
+   const z=weigh(q);return {id:q.id,z:z>0?Math.log(1-r()*.999999)/z:1}
+  }).filter(q=>q.z<=0).sort((a,b)=>b.z-a.z),seats=Math.max(0,size-list.length)
+  for(const q of pool.slice(0,seats)){list.push(q.id);busy.add(q.id)}
+  // The three stand in line like everybody else. Whoever would have had a place
+  // starts as one more, so that nobody stays at home for them. Halvard has no
+  // national team to ride for and takes more of the big shows instead. In spring
+  // Valentin brings the new horse out where it costs him no reputation.
+  for(const q of guests)if(q.cast!=='luana'&&!field&&!busy.has(q.id)){
+   const keen=q.cast==='halvard'?1.6:week>11&&week<21&&(s.level===2||s.level===3)?3:1,z=Math.max(weigh(q),keen>2?1:0)*keen
+   if(z>0&&Math.log(1-dice(seed,'cast place',season,s.id,q.cast!)()*.999999)/z>=(pool.length>seats?pool[seats-1]?.z??0:-Infinity)){list.push(q.id);busy.add(q.id)}
+  }
   out[s.id]={riders:list,...(teams?{teams}:{})}
  }
+ for(const q of guests){const id=!busy.has(q.id)&&errand(w,q,seed,season,week,shows,place.get(q.id)??400);if(id)out[id].riders.push(q.id)}
  return out
+}
+// The small shows of the three. Luana stands in a yard near yours and goes by
+// lorry to what is close and open to her, about two weeks out of three. Valentin
+// takes a young horse to a small show now and then.
+export const doors=[400,400,190,120,70,35]
+function errand(w:World,q:Rival,seed:number,season:number,week:number,shows:readonly Show[],rank:number):string|undefined{
+ const r=dice(seed,'cast road',season,week,q.cast!),lu=q.cast==='luana';if(!lu&&q.cast!=='valentin')return
+ if(r()>(lu?.7:.12))return
+ const home=w.near??nations[q.t].home,since=stamp(season,week)-stamp(1,opening)
+ const list=shows.filter(s=>!places[s.place].land&&!s.legs.some(l=>l.endsWith('Final')||l==='championship'||l==='nationsFinal')&&(lu?s.level<2&&(!s.level||since>13||season>1)||s.level>1&&rank<=doors[s.level]:s.level<2)&&region(places[s.place].lon)===region(home[1]))
+  .map(s=>({s,z:(1+travelled(home,s.place)/300)**-2*(lu?1+.6*s.level:1)})),sum=list.reduce((n,p)=>n+p.z,0)
+ let at=r()*sum;for(const p of list){at-=p.z;if(at<=0)return p.s.id}
+ return list.at(-1)?.s.id
 }
 
 // One round. A rider is measured by the height they are at home at: above it
