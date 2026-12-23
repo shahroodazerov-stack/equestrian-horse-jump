@@ -103,7 +103,7 @@ X(boldLeg,      .22f,  "",      "the leg answers more doubt") \
 X(boldAsk,      .16f,  "",      "the aid answers more doubt") \
 X(doubtHigh,    .55f,  "",      "a fence near his limit worries him more") \
 X(doubtSpot,    .45f,  "",      "a bad distance worries him more") \
-X(doubtLine,    .75f,  "",      "a slanted line worries him more") \
+X(doubtLine,    1.10f,  "",      "a slanted line worries him more") \
 X(doubtSlow,    .55f,  "",      "he stops sooner when he is slow") \
 X(doubtLook,    .50f,  "",      "what he looks at worries him more") \
 X(look,         1.25f,  "",      "horses look at more things") \

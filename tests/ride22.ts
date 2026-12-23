@@ -76,6 +76,15 @@ check('hooves stand, and nothing leaps in the picture',()=>{
   assert.ok(most.height<.042&&most.pitch<.045&&most.kink<.7,`${c.id}: the trunk leapt ${most.height} ${most.pitch} ${most.kink}`)
   assert.ok(core.state.every(Number.isFinite))
  }
+ // A horse who comes down in front of the rails still finishes the stride in which he lands.
+ let short=0
+ for(let at=34;at<38;at+=.25){
+  const core=new Core(wasm,straight([[at,1.7,0]]),{traits:{...plainHorse,power:0,scope:0,courage:95}});core.tune({boldBase:6,thrustLow:8,eyeOff:0,tooLong:4})
+  const {r,most}=smooth(core,s=>{const k=quiet();k[3]=s[20]>=0&&s[St.Left]<3?1:0;k[1]=-.6;return k})
+  const down=r.events.find(e=>e.type===Ev.Landing);if(down&&r.events.some(e=>e.type===Ev.Refusal&&e.tick===down.tick))short++
+  assert.ok(most.step<.26&&most.slip<.001,`a foot leapt ${most.step} m in a tick after a landing in front of the rails`)
+ }
+ assert.ok(short,'some came down in front')
 })
 check('the same inputs give the same ride, from any snapshot too',()=>{
  for(const c of [ring[2],trails[1]]){
@@ -115,6 +124,14 @@ check('the horse has a say, and the leg answers',()=>{
  }
  assert.ok(stops(-.3).n>=5,'taken back in front of the fence some stop');assert.equal(stops(.6).n,0,'with the leg they go')
  assert.equal(stops(.2,.35).n,0,'twenty degrees are no trouble')
+ // Two strides out he thinks of the spot he will get, not of the place where he will be in a stride.
+ let early=0
+ for(let at=40;at<43.6;at+=.3){
+  const core=new Core(wasm,straight([[at,1.2,0]]),{traits:plainHorse}),s=core.state;let before=0,gone=false
+  core.tune({eyeOff:0});while(!gone&&!s[29]&&s[0]<1500){const k=quiet();k[1]=.4;k[3]=.5;core.step(k,e=>{if(e.type===Ev.TakeOff)gone=true});if(!before&&s[Dev.Will]&&s[St.Left]>1.5&&Math.abs(s[St.Miss])<.7)before=s[Dev.Will]}
+  if(before){early++;assert.ok(before>.7,`two strides from a good spot he doubted: ${before.toFixed(2)}`)}
+ }
+ assert.ok(early,'he made up his mind two strides out')
  assert.ok(stops(.2,.84).side>60,'at nearly fifty most timid horses run out')
 })
 check('a rider can fall, and the ride ends three seconds later',()=>{

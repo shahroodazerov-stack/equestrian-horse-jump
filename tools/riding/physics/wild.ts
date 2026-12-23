@@ -1,5 +1,6 @@
 // A hand that does everything at any time: gaits, halts, rein back, aids, leads
 // and sharp turns, on every kind of horse and ground. Nothing may jump or slide.
+// npx tsx tools/riding/physics/wild.ts [seeds]
 import {Core,module,quiet,row,head,type Traits} from './lib'
 import {smooth} from './steady'
 import {ring,schooling,xc} from '../../../content/courses'
@@ -26,7 +27,7 @@ if(process.argv[1].endsWith('wild.ts')){
  console.log(head('course','slip mm','foot a tick, world cm','in body cm','height cm','change of speed up m/s','pitch rad','where'))
  for(const c of [schooling,ring[1],ring[3],xc,trails[0]]){
   const top:Record<string,number>={},where:Record<string,string>={}
-  for(const [n,traits] of horses.entries())for(let seed=1;seed<=12;seed++){
+  for(const [n,traits] of horses.entries())for(let seed=1;seed<=+(process.argv[2]??12);seed++){
    const core=new Core(wasm,c,{traits,seed,start:seed%4===0?0:3,ground:{grip:1-(seed%5)*.22,deep:(seed%3)*.45}});let j=0
    const {most,at}=smooth(core,wild(seed+100*n,s=>{j=nearest(c.route,s[1],s[2],j);return followLine(s,c.route,j)}))
    for(const [k,v] of Object.entries(most))if(!(v<=(top[k]??0))){top[k]=v;where[k]=`horse ${n} seed ${seed}: ${at[k as 'slip']}`}

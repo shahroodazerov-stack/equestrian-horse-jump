@@ -97,6 +97,6 @@ export function rider(c:Course,o:Hand={}){
 export type Round={events:RideMoment[],jumps:Jump[],faults:number,time:number,status:number,ticks:number}
 export function ride(core:Core,hand:(s:Float32Array)=>Controls,each?:(s:Float32Array,k:Controls)=>void):Round{
  const s=core.state,events:RideMoment[]=[],jumps:Jump[]=[]
- while(!s[29]&&s[0]<120*(core.course.mode===2?900:400)){const k=hand(s);core.step(k,e=>{events.push(e);if(e.type===Ev.Jumped&&e.jump)jumps.push(e.jump)});each?.(s,k)}
+ while(!s[29]&&s[0]<120*(core.course.mode===2?1200:400)){const k=hand(s);core.step(k,e=>{events.push(e);if(e.type===Ev.Jumped&&e.jump)jumps.push(e.jump)});each?.(s,k)}
  return {events,jumps,faults:s[27],time:s[26],status:s[29],ticks:s[0]}
 }

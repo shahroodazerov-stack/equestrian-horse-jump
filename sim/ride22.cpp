@@ -82,7 +82,7 @@ struct World{
  Bump bumps[3];                // dips of the body that are under way
  float shyAt,shySide,shyHow,buckAt,duck,duckAt,slipSide,slipHow;
  int active,hit,crossed,planes,signal,backing,combo,slot,jumped,sinceLanding,strides;
- int refTarget,chosen,waiting,looked,ducked,landLead,slipFoot,emptied;
+ int refTarget,chosen,waiting,looked,ducked,landLead,slipFoot,emptied,prompted;
 };
 static_assert(sizeof(State)==192*4&&sizeof(Input)==36&&sizeof(Gate)==48&&sizeof(Event)==48&&sizeof(Report)==72);
 static World world,copybuf;static World& w=world;static State& s=world.s;
@@ -495,8 +495,9 @@ void moment(int i,float align){
  // Under a wide fence there is no room for a deep spot.
  const float deep=tune.tooDeep*(1-.45f*clamp(g.depth/1.5f)*(1-wet(g)));
  const float next=st*w.size*lastPart();
- const bool wait=off-next>-deep;
- const float then=wait?off-next:off;
+ const bool wait=off-next>-deep,last=off-next-st*lastPart()<=-deep;
+ // What he thinks of is the spot he will get, be it one stride away or two.
+ const float then=!wait?off:last?off-next:off-st*(w.size+lastPart());
  const Arc a=idea(g,s.speed,1);const float above=hump(g);
  const float plain=needs(a,i,s.spot,align,above),real=min(plain+1,needs(a,i,s.spot+then,align,above));
  const float high=max(usual(g),mix(plain,real,.4f))/max(.1f,thrust()*a.push+vault(s.speed));
@@ -506,7 +507,6 @@ void moment(int i,float align){
  if(wait){
   // One more whole stride. An aid now makes a hot horse rush and leaves a cold one unmoved.
   if(asked>0){w.rush=asked*w.t.temper;w.asked+=.35f*(1-w.t.temper);}
-  const bool last=then-st*lastPart()<=-deep;
   if(last)w.size*=lastPart();
   // To get past it he has to begin early. For a stop he can wait.
   if(will<-.05f&&(last||room(g,align)))balk(i,align,d.cause);
@@ -514,8 +514,9 @@ void moment(int i,float align){
  }
  // Or a short one, down to half a stride, so that he is not under the fence.
  const float shorter=clamp(off+.86f*deep,tune.chipShort*st,next),after=off-shorter;
+ // The help asks at every fence. Only a rider who asks means that he shall go from here.
  const float brave=1.3f-.6f*w.t.courage;
- const float go=(off<0?sq(off/deep):brave*sq(off/tune.tooLong))-tune.askPull*asked,add=sq(after/deep)+.25f+.4f*(1-shorter/st);
+ const float go=(off<0?sq(off/deep):brave*sq(off/tune.tooLong))-tune.askPull*asked*(1-w.prompted),add=sq(after/deep)+.25f+.4f*(1-shorter/st);
  if(add<go&&s.dist-shorter>1.1f){
   w.size=shorter/st;w.backed=1;
   s.imp*=1-.4f*(1-w.size);s.balance-=.34f*(1-w.size);
@@ -1046,7 +1047,7 @@ ABI int sim_step(){
  if(s.down<=0&&buttons&1){s.target=min(xc?4.f:3.f,s.target+1);w.backing=0;}
  if(buttons&2)s.target=max(0.f,s.target-1);
  if(buttons&4)s.target=0;
- if(buttons&8)w.asked=0;else if(w.asked>=0){w.asked+=dt;if(w.asked>1.25f)w.asked=-1;}
+ if(buttons&8)w.asked=0,w.prompted=0;else if(w.asked>=0){w.asked+=dt;if(w.asked>1.25f)w.asked=-1;}
  if(buttons&16)s.change=1;
  w.backing=(buttons&64)&&s.gait==0&&s.target==0;
  w.finding=max(0.f,w.finding-1.3f*dt); // he finds his feet before he picks up speed again
@@ -1059,6 +1060,7 @@ ABI int sim_step(){
  }else if(w.wait<=0)ride();
  else{
   s.speed=follow(s.speed,s.target==2?3.3f:0,w.stopRate);s.gait=min(max(1.f,s.gait),s.speed<.07f?0.f:s.speed<2.24f?1.f:s.speed<4.32f?2.f:3.f);
+  if(w.jumped&&w.strides==0)s.gait=3; // came down in front of the rails: the stride he lands in comes first
   if(s.target==0)s.turn=0;
  }
  const float dx=sinf(s.yaw),dz=cosf(s.yaw),velocity=w.backing?-.92f:s.speed;
@@ -1127,7 +1129,7 @@ ABI int sim_step(){
   // He came round a corner and the fence is nearer than the end of the stride.
   if(s.dist-now<1.15f&&w.strides>0)w.size=follow(w.size,clamp((s.dist-1.2f)/max(.05f,(1-s.phase)*w.full),.42f,w.size),9);
   if(last)gather=ease(2.2f,.1f,now);
-  if(last&&helps(0)&&s.down<=0&&w.asked<0&&now/s.speed<.115f&&off>-1.f)w.asked=0; // asks for him, a little late
+  if(last&&helps(0)&&s.down<=0&&w.asked<0&&now/s.speed<.115f&&off>-1.f)w.asked=0,w.prompted=1; // asks for him, a little late
  }
  s.prep=follow(s.prep,gather,5);
  w.under=follow(w.under,gather*(w.asked>=0?worth(w.asked+.02f):tune.underSelf),6);
