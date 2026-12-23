@@ -183,6 +183,7 @@ function lasting(m:Memory){
   mark(firstStart(m,h),5);mark(firstWin(m,h),7);mark(results(m,{h}).at(-1),4)
   if(h!==undefined)for(const q of fears(m,h)){mark(q.stops[0],5);mark(q.stops.at(-1),5);mark(q.healed,8)}
  }
+ mark(firstStart(m),9)
  for(let t=120;t<=160;t+=10)mark(firstClear(m,t),6)
  for(let l=1;l<6;l++)mark(firstAt(m,l),6)
  for(const w of riders)mark(closest(meetings(m,w))?.fact,6)

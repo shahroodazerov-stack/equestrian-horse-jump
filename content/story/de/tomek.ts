@@ -149,5 +149,23 @@ export const tomek:Texts={
    answers:[
     {say:'Sag {ihm}, ich rufe sie jetzt an.',reply:[see('Philippa lässt dich ausreden. Es ist ein Satz.'),see('„Drei Wochen kein Turnier, bitte“, sagt sie. „Und danke, dass ich nicht fragen musste.“')]},
     {say:'Sag {ihm}, am Montag.',reply:['{Er} sagt, Montag ist spät.']},
-    {say:'Sag {ihm}, {er} soll {sein} Heu fressen.',reply:[see('Tomek nimmt den Besen. Er summt nicht.')]}]}]
+    {say:'Sag {ihm}, {er} soll {sein} Heu fressen.',reply:[see('Tomek nimmt den Besen. Er summt nicht.')]}]}],
+ oldhorse:[
+  {lines:[
+   '{Call} ist {age}. Morgens steht {er} erst eine Weile, bevor {er} an die Tür kommt.',
+   'Ich stehe dann auch.',
+   'Eilig haben wir es beide nicht.']},
+  {lines:[
+   'Das Heft von {call} ist voll. Ich hab vier Seiten eingeklebt.',
+   see('Es geht nicht mehr zu.'),
+   '{Er} war null in {place}, und ich brauchte den Platz.']}],
+ shelf:[
+  {lines:[
+   see('Tomek nimmt ein Heft aus dem Regal. Es ist das von {othercall}.'),
+   'Da steht: Angst vor der Schubkarre, keine Angst vor dem Traktor.',
+   'Mehr hab ich nicht geschrieben, für den ganzen Tag.']},
+  {lines:[
+   'Im Winter lese ich die alten.',
+   see('Es ist das von {othercall}. Er liest im Stehen.'),
+   'Ich weiß, wie es ausgeht. Ich lese es trotzdem.']}]
 }

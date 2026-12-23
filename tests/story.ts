@@ -224,6 +224,20 @@ ok.ok(wet.length>3,JSON.stringify(wet));const water={n:5,kind:'water' as const}
   ok.ok(good?warmth(m,'philippa',stamp(1,36)).n>2:warmth(m,'philippa',stamp(1,36)).n<-2)
  }
 }
+{ // After some years.
+ const m=known(memory()),their=(season:number,week:number)=>m.facts.push({k:'theirs',who:'halvard',horse:'Nattergal',at:stamp(season,week),place:'rome',level:5,cls:'grandprix',tall:160,pos:9,of:40})
+ round(m,{week:3,place:'paris',faults:8});m.horses[1].born=-11;their(3,20)
+ const o=(q:Partial<Moment>&{season?:number,week:number})=>now({season:5,here:['luana','halvard','valentin'],...q})
+ ok.ok(!candidates(m,now({season:3,week:30,where:'arrive',here:['halvard']})).some(t=>t.scene==='screws'));brings('screws',m,o({where:'arrive',week:9}),[0])
+ m.facts.push({k:'said',at:stamp(2,9),scene:'askme',who:'halvard',answer:0});brings('screws',m,o({where:'arrive',week:9}),[0,1])
+ brings('rattle',m,o({where:'morning',week:9}),[0,1]);brings('gloves',m,(result(m,round(m,{season:5,week:8,place:'london'}),{pos:4,cast:[{who:'luana',pos:7,s:.4}]}),o({where:'arrive',week:9})),[0,1]);brings('oldhorse',m,o({where:'morning',week:9}),[0,1])
+ m.facts.push({k:'vow',at:stamp(1,10),id:1,to:'philippa',what:'clear',until:stamp(1,34),h:2,place:'dublin'});m.next=2;round(m,{week:28,h:2,place:'dublin',level:1});m.facts.push(...settle(m,stamp(1,40)));brings('habit',m,o({where:'letter',week:36}))
+ round(m,{season:5,week:34,h:2,place:'dublin'});ok.ok(!candidates(m,o({where:'letter',week:36})).some(t=>t.scene==='habit'),'Unless you were there')
+ m.facts.push({k:'trade',at:stamp(3,10),what:'sold',h:2,price:40000,to:'valentin'});brings('shelf',m,o({where:'winter',week:50,horses:[{h:1,fresh:90,ready:130}]}),[0,1])
+ brings('notforsale',m,o({where:'letter',week:20}),[0]);m.facts.push({k:'said',at:stamp(3,14),scene:'sixoclock',who:'valentin',h:2,take:0});brings('notforsale',m,o({where:'letter',week:20}),[0,1])
+ // Nobody asks about a horse that has stopped.
+ result(m,round(m,{season:5,week:12,place:'rome',level:4}),{pos:3,cast:[{who:'halvard',pos:22,f:8}]});ok.ok(!candidates(m,o({where:'evening',week:12})).some(t=>t.scene==='askme'))
+}
 careers(1,4)
 for(const h of await others){h.heard.forEach(x=>heard.add(x));h.long.forEach(([k,v])=>long.set(k,v));silent.push(...h.silent);mostFacts=Math.max(mostFacts,h.mostFacts);spokenAll+=h.spokenAll}
 ok.deepEqual([...long],[],'A line grows over 120 characters when its slots are filled')

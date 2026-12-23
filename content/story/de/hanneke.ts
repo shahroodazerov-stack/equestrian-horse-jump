@@ -263,5 +263,13 @@ export const hanneke:Texts={
   {lines:[
    see('Auf dem Tisch liegt ein Blatt mit {starts} Zeilen. An einer ist ein kleines Kreuz.'),
    'Die da, in {place}. Platz {pos}, das weiß heute keiner mehr.',
-   'Davon hätte ich nächstes Jahr gern zwölf.']}]
+   'Davon hätte ich nächstes Jahr gern zwölf.']}],
+ rattle:[
+  {lines:[
+   see('Im Etui der Stoppuhr liegt eine alte Startliste, klein gefaltet. {Place}, im {month}. Deine erste.'),
+   'Damit die Uhr nicht klappert.']},
+  {lines:[
+   '{Place}, {tall}. {Faults} Fehler. Daneben habe ich ein einziges Wort geschrieben: Hände.',
+   see('Sie hat die alte Seite gefunden. {Years} Jahre ist sie alt.'),
+   'Das habe ich schon länger nicht mehr schreiben müssen.']}]
 }

@@ -23,6 +23,8 @@ const around=(o:Moment,who:Rider)=>here(o,who)||!!o.free?.includes(who)
 const won=(m:Memory,o:Moment)=>{const r=today(m,o);return r&&resultOf(m,r)}
 const bad=(r:Round)=>!done(r)||r.faults>=12
 const good=(n:number)=>Math.round(n/(n>=2e5?1e4:n>=5e4?5e3:n>=1e4?1e3:500))*(n>=2e5?1e4:n>=5e4?5e3:n>=1e4?1e3:500)
+// Nattergal is seventeen when a career begins. After two or three years he stays at home.
+const going=(m:Memory,o:Moment)=>{const l=theirs(m,'halvard').filter(f=>f.horse==='Nattergal').at(-1);return l?o.at-l.at<26:seasonOf(o.at)<3}
 const other=(m:Memory,o:Moment,h:number)=>o.horses.find(q=>q.h!==h&&m.horses[q.h])?.h
 const first=(m:Memory,o:Moment)=>o.h??o.horses[0]?.h
 // George Adeyemi named his horses after the rivers of Suffolk.
@@ -321,10 +323,11 @@ export const scenes:Scene[]=[
    const r=today(m,o),q=won(m,o),c=q?.cast?.find(c=>c.who==='halvard');if(!r||!q||!c||!c.pos||!q.pos||q.pos<=c.pos)return
    const course=courseFor(r),n=course?.g.filter(g=>g.k&&!g.alt).length??0
    if(r.rails?.length===1&&c.f===-4)return {facts:[r,q],h:r.h,spot:r.rails[0],num:{others:n-1},much:6,only:[2,3]}
-   if(r.best)return {facts:[r,q],h:r.h,spot:r.best,only:[0,1]}
+   if(r.best)return {facts:[r,q],h:r.h,spot:r.best,only:going(m,o)?[0,1]:[1]}
   }},
  {id:'askme',who:'halvard',where:['evening'],often:'once',weight:76,after:'buckets apple',
   find:(m,o)=>{
+   if(!going(m,o))return
    // He only asks somebody he has talked to more than once.
    if(said(m).filter(s=>s.who==='halvard'&&s.at<o.at-3).length<2)return
    const list=results(m,{from:o.at,to:o.at}).filter(f=>f.cast?.some(c=>c.who==='halvard')),f=list.filter(f=>{const c=f.cast!.find(c=>c.who==='halvard')!;return !c.pos||c.pos>f.of*.3}).at(-1);if(!f)return
@@ -425,6 +428,43 @@ export const scenes:Scene[]=[
    const r=today(m,o),q=meetings(m,'valentin',o.at,o.at).filter(q=>q.ahead>0&&q.s!==undefined&&!q.f&&q.s>0&&q.s<.8&&q.fact.h===r?.h).at(-1);if(!q||!r||!done(r))return
    const c=courseFor(r);if(!c||!r.time)return
    return {facts:[q.fact,r],h:r.h,gap:{s:q.s},num:{cm:inCentimetres(c,r.time,q.s!)},much:q.s!<.2?8:0}
+  }},
+ // --- After some years ---------------------------------------------------------
+ // These need a career that is old enough to have something to look back on.
+ {id:'screws',who:'halvard',where:['arrive','evening'],often:'once',weight:82,after:'buckets apple',
+  find:(m,o)=>{
+   const l=theirs(m,'halvard').filter(f=>f.horse==='Nattergal').at(-1);if(!l||o.at-l.at<40||!around(o,'halvard'))return
+   const s=said(m,'askme').at(-1);return {facts:[l,...(s?[s]:[])],h:first(m,o),then:l,only:s?.answer===0?undefined:[0]}
+  }},
+ {id:'rattle',who:'hanneke',where:['morning','plan'],often:'season',weight:58,
+  find:(m,o)=>{
+   const r=firstStart(m),years=r?seasonOf(o.at)-seasonOf(r.at):0;if(!r||years<3)return
+   return {facts:[r],h:r.h,then:r,tall:r.tall,num:{years,faults:r.faults},only:done(r)&&r.faults>3&&Number.isInteger(r.faults)?undefined:[0]}
+  }},
+ {id:'oldhorse',who:'tomek',where:['morning','evening'],often:'horse',weight:64,
+  find:(m,o)=>{
+   for(const q of o.horses){
+    const k=horse(m,q.h),a=firstStart(m,q.h),age=k?seasonOf(o.at)-k.born:0;if(!k||!a||age<15||seasonOf(o.at)-seasonOf(a.at)<3||!yours(m,q.h))continue
+    const r=rounds(m,{h:q.h,from:o.at-2}).filter(clear).at(-1);return {facts:[a,...(r?[r]:[])],h:q.h,then:r??a,num:{age},only:r?undefined:[0]}
+   }}},
+ {id:'shelf',who:'tomek',where:['winter'],often:'season',weight:77,
+  find:(m,o)=>{const t=trades(m).filter(f=>(f.what==='sold'||f.what==='retired')&&o.at-f.at>60&&m.horses[f.h]).at(-1);return t&&{facts:[t],h:first(m,o),other:t.h}}},
+ {id:'gloves',who:'luana',where:['arrive','gate'],often:'season',weight:59,after:'onenil',
+  find:(m,o)=>{
+   const s=said(m,'onenil')[0],q=meetings(m,'luana').at(-1),years=s?seasonOf(o.at)-seasonOf(s.at):0;if(!s||!q||years<3||!here(o,'luana'))return
+   return {facts:[s,q.fact],h:first(m,o),num:{nth:years+1}}
+  }},
+ {id:'habit',who:'philippa',where:['letter'],often:'season',weight:66,
+  find:(m,o)=>{
+   const v=vows(m,'philippa','clear').find(v=>settled(m,v)?.k==='kept'),k=v&&settled(m,v),w=weekOf(o.at),y=seasonOf(o.at);if(!v||!k||seasonOf(k.at)>=y||w<35||w>40)return
+   if(rounds(m,{place:'dublin',from:stamp(y,1)}).length||!calendar(y).some(s=>s.place==='dublin'&&s.week>31&&s.week<35))return
+   return {facts:[v,k],h:first(m,o)}
+  }},
+ {id:'notforsale',who:'valentin',where:['arrive','letter'],often:'horse',weight:71,
+  find:(m,o)=>{
+   if(o.where!=='letter'&&!here(o,'valentin'))return
+   const t=trades(m).filter(f=>f.what==='sold'&&f.to==='valentin'&&o.at-f.at>90&&o.at-f.at<330&&m.horses[f.h]).at(-1);if(!t)return
+   const s=said(m,'sixoclock').find(s=>s.h===t.h&&s.take===0);return {facts:[t,...(s?[s]:[])],h:t.h,then:t,num:{age:seasonOf(o.at)-m.horses[t.h].born},only:s?undefined:[0]}
   }}
 ]
 // He asks for a horse that has done well lately, and only for one of yours.

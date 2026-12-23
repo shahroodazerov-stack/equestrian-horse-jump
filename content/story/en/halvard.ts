@@ -124,5 +124,14 @@ export const halvard:Texts={
   {lines:[
    'I’ve asked somebody else what I asked you {inplace}.',
    'She said what you didn’t want to say.',
-   'It’s all right. I hadn’t wanted to hear it either.']}]
+   'It’s all right. I hadn’t wanted to hear it either.']}],
+ screws:[
+  {lines:[
+   'Nattergal is at home. He has a field now, and a pony to be annoyed by.',
+   see('Halvard shows you a picture. It is mostly field.'),
+   'I still walk to the last box first.']},
+  {lines:[
+   'You said it before I did. So I knew what it sounds like.',
+   'I took his name off the box door myself. It was only two screws.',
+   see('He has one of them in his pocket.')]}]
 }

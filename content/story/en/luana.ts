@@ -127,5 +127,14 @@ export const luana:Texts={
   {lines:[
    'I was going to bring your rein back today.',
    see('It is on her bridle. It has been cleaned.'),
-   'Have this instead. {A} to {b}, {yours} strides, whatever the others do.']}]
+   'Have this instead. {A} to {b}, {yours} strides, whatever the others do.']}],
+ gloves:[
+  {lines:[
+   see('Luana turns a glove inside out. There is no room left in it.'),
+   'That’s the {nth} one. I get through one a year because of you.',
+   'I don’t throw them away. Somebody might want to check my sums.']},
+  {lines:[
+   'I’ve still only got the one suitcase.',
+   see('It is a new one. It has all its wheels.'),
+   'All right, it’s new. Don’t tell the old one.']}]
 }

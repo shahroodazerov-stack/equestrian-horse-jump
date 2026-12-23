@@ -100,5 +100,13 @@ export const valentin:Texts={
   {lines:[
    'Glückwunsch. {Horse} war besser als meins, um {gap}.',
    see('Er faltet einen Handschuh in den anderen.'),
-   'Meins war deutlich teurer. Ich sage es, bevor es die anderen tun.']}]
+   'Meins war deutlich teurer. Ich sage es, bevor es die anderen tun.']}],
+ notforsale:[
+  {lines:[
+   'Mein Vater hat gefragt, was {horse} noch bringen würde. {Er} ist {age}.',
+   'Ich habe gesagt, {er} sei nicht zu verkaufen.',
+   'Das hatte ich noch nie gesagt. Es war ganz angenehm.']},
+  {lines:[
+   '{Horse} hat jetzt die Box an der Tür, wegen sechs Uhr.',
+   'Mein Pfleger hat gefragt, warum. Ich habe gesagt, es gehe um die Belüftung.']}]
 }

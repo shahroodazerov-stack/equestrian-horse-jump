@@ -124,5 +124,14 @@ export const halvard:Texts={
   {lines:[
    'Was ich dich in {place} gefragt habe, habe ich inzwischen jemand anderen gefragt.',
    'Sie hat gesagt, was du nicht sagen wolltest.',
-   'Ist in Ordnung. Ich wollte es ja auch nicht hören.']}]
+   'Ist in Ordnung. Ich wollte es ja auch nicht hören.']}],
+ screws:[
+  {lines:[
+   'Nattergal ist zu Hause. Er hat jetzt eine Wiese und ein Pony, über das er sich ärgern kann.',
+   see('Halvard zeigt dir ein Foto. Es ist vor allem Wiese.'),
+   'Ich gehe immer noch zuerst zur letzten Box.']},
+  {lines:[
+   'Du hast es vor mir gesagt. Also wusste ich schon, wie es klingt.',
+   'Das Schild an seiner Box habe ich selbst abgenommen. Es waren nur zwei Schrauben.',
+   see('Eine davon hat er in der Tasche.')]}]
 }

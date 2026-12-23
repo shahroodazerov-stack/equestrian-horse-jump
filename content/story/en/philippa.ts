@@ -77,5 +77,12 @@ export const philippa:Texts={
   {lines:[
    'I’ve given back the hotel room in Dublin.',
    'I expect there were reasons.',
-   'I’d have liked to hear them while I still had the room.']}]
+   'I’d have liked to hear them while I still had the room.']}],
+ habit:[
+  {lines:[
+   'I was in Dublin in August. Nobody I knew was riding.',
+   'I stayed until the last class. One gets into the habit.']},
+  {lines:[
+   'Dublin was very good this year. I understood nearly all of it.',
+   'There was nobody there to tell.']}]
 }

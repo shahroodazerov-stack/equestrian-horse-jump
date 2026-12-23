@@ -100,5 +100,13 @@ export const valentin:Texts={
   {lines:[
    'Congratulations. {Horse} was better than mine by {gap}.',
    see('He folds one glove into the other.'),
-   'Mine cost considerably more. I say it before the others do.']}]
+   'Mine cost considerably more. I say it before the others do.']}],
+ notforsale:[
+  {lines:[
+   'My father has asked what {horse} would still bring. {He} is {age}.',
+   'I said that {he} was not for sale.',
+   'I had never said that before. It was quite pleasant.']},
+  {lines:[
+   '{Horse} has the box by the door now, because of six o’clock.',
+   'My groom asked me why. I told him that it was a matter of ventilation.']}]
 }

@@ -149,5 +149,23 @@ export const tomek:Texts={
    answers:[
     {say:'Tell {him} I’m ringing her now.',reply:[see('Philippa lets you finish. It is one sentence.'),see('“No shows for three weeks, please,” she says. “And thank you for not waiting until I asked.”')]},
     {say:'Tell {him} I’ll do it on Monday.',reply:['{He} says Monday is late.']},
-    {say:'Tell {him} to finish {his} hay.',reply:[see('Tomek picks up the broom. He isn’t humming.')]}]}]
+    {say:'Tell {him} to finish {his} hay.',reply:[see('Tomek picks up the broom. He isn’t humming.')]}]}],
+ oldhorse:[
+  {lines:[
+   '{Call} is {age}. In the morning {he} stands for a while before {he} comes to the door.',
+   'I stand as well.',
+   'We’re not in a hurry, the two of us.']},
+  {lines:[
+   '{Call}’s notebook is full. I’ve glued four pages in.',
+   see('It doesn’t shut any more.'),
+   '{He} was clear {inplace}, and I needed the room.']}],
+ shelf:[
+  {lines:[
+   see('Tomek takes a notebook off the shelf. It is {othercall}’s.'),
+   'It says: afraid of the wheelbarrow, not afraid of the tractor.',
+   'That’s all I wrote, for the whole day.']},
+  {lines:[
+   'In winter I read the old ones.',
+   see('It is {othercall}’s. He reads standing up.'),
+   'I know how it ends. I read it anyway.']}]
 }

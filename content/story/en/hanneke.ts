@@ -263,5 +263,13 @@ export const hanneke:Texts={
   {lines:[
    see('There is a sheet of paper on the table with {starts} lines. One has a small cross beside it.'),
    'That one, {inplace}. You were {pos}, so nobody remembers it.',
-   'I would like twelve of those next year.']}]
+   'I would like twelve of those next year.']}],
+ rattle:[
+  {lines:[
+   see('There is an old start list in the case of the stopwatch, folded small. {Place}, {month}. Your first.'),
+   'It stops the watch from rattling.']},
+  {lines:[
+   '{Place}, {tall}. {Faults} faults. I wrote one word beside it: hands.',
+   see('She has found the old page. It is {years} years old.'),
+   'I have not had to write that for a while.']}]
 }

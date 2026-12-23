@@ -128,5 +128,14 @@ export const luana:Texts={
   {lines:[
    'Heute wollte ich dir deinen Zügel wiedergeben.',
    see('Er ist an ihrer Trense. Sie hat ihn geputzt.'),
-   'Nimm lieber das: von der {a} zur {b} {yours} Galoppsprünge, egal, was die anderen machen.']}]
+   'Nimm lieber das: von der {a} zur {b} {yours} Galoppsprünge, egal, was die anderen machen.']}],
+ gloves:[
+  {lines:[
+   see('Luana dreht einen Handschuh auf links. Da ist kein Platz mehr.'),
+   'Der {nth}. Einer im Jahr geht für dich drauf.',
+   'Ich schmeiße sie nicht weg. Falls mal einer nachrechnen will.']},
+  {lines:[
+   'Ich habe immer noch nur den einen Koffer.',
+   see('Es ist ein neuer. Alle Rollen sind noch dran.'),
+   'Ja gut, er ist neu. Sag’s dem alten nicht.']}]
 }
