@@ -21,6 +21,7 @@ assert.equal(say(seven,{cut:true}),'4 faults. 15th.')
 assert.equal(say(seven.map((r,i)=>({...r,faults:0,place:i+1})),{cut:true,waiting:true}),'Clear, and in the jump-off.')
 assert.equal(say(seven.map((r,i)=>({...r,faults:i>1&&!r.you?4:0,place:i+1})),{cut:true,waiting:true}),'Clear, and in the jump-off with 2 others.')
 assert.equal(say([row(1,'Clara Heller',2,59),row(12,'You',6,61,true)],{cut:true,points:true}),'12th, 4 behind Clara Heller.')
+assert.equal(say([row(1,'Clara Heller',4,59),row(2,'You',4,60.02,true)],{points:true}),'2nd, level with Clara Heller and 1.02 s slower.')
 assert.equal(meaning({score:0,time:61.5,limit:70}),'Clear, 8.50 s inside the time allowed.')
 assert.equal(meaning({score:5,time:71.5,limit:70}),'5 faults, and 1.50 s over the time allowed.')
 // Five around you. At both ends the list stands still.

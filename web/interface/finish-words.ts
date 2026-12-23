@@ -20,6 +20,8 @@ export function meaning(q:{score:number,time:number,limit:number,standing?:Stand
  if(q.standing!.points){
   const d=+(total-(lead?.faults??total)).toFixed(2)
   if(me.place===1)return lead&&d<0?tr`In front, ${-d} ahead of ${lead.name}.`:tr`In front.`
+  const late=!d&&lead?.time!==undefined&&me.time!==undefined?me.time-lead.time:0
+  if(late>0)return tr`${ordinal(me.place)}, level with ${lead!.name} and ${late.toFixed(2)} s slower.`
   if(cut)return d>0?tr`${ordinal(me.place)}, ${d} behind ${lead!.name}.`:tr`${ordinal(me.place)}, level with ${lead!.name} and slower.`
   return d>0?tr`${ordinal(me.place)} of ${riders}, ${d} behind ${lead!.name}.`:tr`${ordinal(me.place)} of ${riders}, level with ${lead!.name} and slower.`
  }

@@ -33,7 +33,7 @@ function still(){
  const rows=order(q).filter(r=>!r.out),me=rows.find(r=>r.player),lead=rows[0],next=rows[1];if(!me||!next)return ''
  const near=rows.filter(r=>r.total<=lead.total+4+1e-6).length,far=(a:number)=>+a.toFixed(2)
  if(me===lead)return next.total===me.total?tr`You lead, level with ${next.name}. The last round decides.`:tr`You lead. ${next.name} is ${far(next.total-me.total)} behind.`
- return me.total<=lead.total+4+1e-6?tr`${near} are within one rail of the lead. You are ${far(me.total-lead.total)} behind ${lead.name}.`:tr`${lead.name} leads. You are ${far(me.total-lead.total)} behind.`
+ return me.total<=lead.total+4+1e-6?tr`${near} riders are within one rail of the lead. You are ${far(me.total-lead.total)} behind ${lead.name}.`:tr`${lead.name} leads. You are ${far(me.total-lead.total)} behind.`
 }
 export function needs(){
  const last=still();if(last)return last
