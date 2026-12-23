@@ -6,7 +6,7 @@ import type {Course,P} from '../../../content/courses'
 import {room} from '../way-out'
 import {sight} from '../replay/shots'
 import type {At} from '../replay/stock'
-const {sin,cos,hypot,min,max,abs,PI,sign}=Math
+const {sin,cos,hypot,min,max,abs,PI}=Math
 export type Side=1|-1
 // The long side with the most people near it: 1 is where x is above zero. `places`
 // holds x, y, z and a direction for everyone.
@@ -91,6 +91,12 @@ export function parade(c:Course,side:Side):Parade{
 export const wide:[number,number,number]=[9.6,3.4,1.25]
 
 // --- The lap ----------------------------------------------------------------------
+// How many fences stand in the foreground of a picture that goes from one point to
+// another. They hide nobody, but they are what one looks at.
+function before(c:Course,p:P,a:P,b:P){
+ const yaw=(q:P)=>Math.atan2(q[0]-p[0],q[1]-p[1]),turn=(x:number)=>x-2*PI*Math.round(x/2/PI),mid=yaw([(a[0]+b[0])/2,(a[1]+b[1])/2]),half=max(abs(turn(yaw(a)-mid)),abs(turn(yaw(b)-mid)))+.12
+ return c.g.filter(g=>g.k&&[-1,0,1].some(k=>{const q:P=[g.p[0]+g.d[1]*k*(g.w/2+1),g.p[1]-g.d[0]*k*(g.w/2+1)];return hypot(q[0]-p[0],q[1]-p[1])<hypot(a[0]-p[0],a[1]-p[1])+3&&abs(turn(yaw(q)-mid))<half})).length
+}
 // One lens on a tripod inside the ring looks out at the stand while they go by.
 export type Post={at:At,room:number}
 export function post(c:Course,l:Lane,from:number,to:number):Post{
@@ -98,12 +104,10 @@ export function post(c:Course,l:Lane,from:number,to:number):Post{
  let best:Post={at:[l.side*27,1.5,-seen[2].p[1]],room:-9},price=Infinity
  for(const far of [12,13,14,11,10,16,18.5,21])for(let k=-6;k<=16;k+=1)for(const up of [1.45,2.1]){
   const m=seen[3],p=by(m.p,m.yaw,k,far);if(abs(p[0])>38||abs(p[1])>54)continue
-  const at:At=[p[0],up,-p[1]],stands=room(c,p)-.9,clear=min(...seen.map(q=>sight(c,at,[q.p[0],1.3,-q.p[1]]))),space=min(stands,clear)
-  const value=30*max(0,.15-space)+.1*abs(far-12.5)+.09*abs(k-6)+.5*(up-1.45)
+  const at:At=[p[0],up,-p[1]],stands=room(c,p)-.9,clear=min(...seen.flatMap(q=>[1.6,0,-1.6].map(d=>{const h=by(q.p,q.yaw,d,0);return sight(c,at,[h[0],1.5,-h[1]])}))),space=min(stands,clear)
+  const value=30*max(0,.35-space)+1.6*before(c,p,seen[0].p,seen[4].p)+.1*abs(far-12.5)+.09*abs(k-6)+.5*(up-1.45)
   if(value<price){price=value;best={at,room:space}}
  }
  return best
 }
 export {by as beside}
-export const turned=(a:number)=>a-2*PI*Math.round(a/2/PI)
-export {sign}

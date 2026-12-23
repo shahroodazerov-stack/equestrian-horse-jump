@@ -25,10 +25,11 @@ import {onVenue} from '../../venue/parts'
 import {contactShadows} from '../../venue/shade'
 import {through} from '../replay/film'
 import type {At} from '../replay/stock'
-import {coatOf,friend,type Friend} from './company'
+import {coatOf,friend,ready,type Friend} from './company'
 import {Marcher,bare,gap,standing} from './march'
 import {along,beside,eyeAt,fullest,lane,parade,post,wide,type Lane,type Parade,type Post} from './place'
 import {rosette} from './rosette'
+import {rug} from './rug'
 import {ended,fromCareer,fromOutcome,takes,type Honour} from './when'
 import './honour.css'
 
@@ -48,9 +49,11 @@ export const lapping=(n:Name)=>n==='post'||n==='lead'||n==='shoulder'
 export const lasts=(cuts:readonly Cut[])=>cuts.reduce((t,c)=>t+c.long,0)
 export {full}
 
-type One={who:Honour['three'][number],s:Float32Array,run?:Marcher,friend?:Friend,ribbon?:ReturnType<typeof rosette>,shade?:(s:Float32Array,shoes?:number[])=>void,seed:number}
+type One={who:Honour['three'][number],s:Float32Array,run?:Marcher,friend?:Friend,ribbon?:ReturnType<typeof rosette>,rug?:ReturnType<typeof rug>,shade?:(s:Float32Array,shoes?:number[])=>void,seed:number}
 type Show={honour:Honour,course:Course,cuts:Cut[],at:number,cut:number,built:number,painted:number,ticks:number,carry:number,ones:One[],ground:Parade,lane:Lane,post:Post,eye:PerspectiveCamera,loose:(()=>void)[],drawn:boolean}
 let show:Show|undefined,sun:DirectionalLight|undefined
+let able=false
+void ready().then(()=>{able=true})
 const {sin,cos,min,max,hypot,PI}=Math
 const ease=(t:number)=>{const u=max(0,min(1,t));return u*u*(3-2*u)}
 
@@ -96,7 +99,7 @@ function close(){
  show=undefined
  for(const k of ['keydown','click'])removeEventListener(k,press,{capture:true})
  for(const f of w.loose)f()
- for(const o of w.ones){o.ribbon?.drop();o.friend?.drop()}
+ for(const o of w.ones){o.ribbon?.drop();o.rug?.drop();o.friend?.drop()}
  app.view.lend();app.view.reset();app.view.land.clear();app.audio.endRide()
 }
 // One piece for each picture of the display, behind the curtain: first the pairs, then
@@ -114,7 +117,9 @@ function build(w:Show){
    const from=view.scene.children.length;o.shade=contactShadows(view.scene,c,c.mode!==2,!!view.land.court)
    const marks=view.scene.children.slice(from);w.loose.push(()=>{for(const m of marks as Mesh[]){view.scene.remove(m);m.geometry.dispose();(m.material as {dispose:()=>void}).dispose()}})
   }
-  o.ribbon=rosette(o.friend?.actor??view.actor,h.nation,o.who.place)
+  const actor=o.friend?.actor??view.actor
+  o.ribbon=rosette(actor,h.nation,o.who.place)
+  if(o.who.place===1){o.rug=rug(actor.horse,h.class,h.city,c.circuit?.site??0);if(o.rug)actor.root.add(o.rug.root)}
   return true
  }
  if(w.cuts===full)for(const [i,q] of ones.entries())q.run??=new Marcher(wasm,bare(c),q.who.you?app.horse:(app.horse+1+i)%3,rec.version,rec.help,w.lane,16+(ones.length-1-i)*gap,i*23)
@@ -124,7 +129,7 @@ const cut=(w:Show)=>w.cuts[w.cut]
 // Which lines stand in the picture. The last shots belong to the horses.
 function plate(w:Show){
  const h=w.honour,me=h.three[h.mine],box=el('plate'),name=cut(w).shot
- const row=(q:Honour['three'][number],small=false)=>`<i>${ordinal(q.place)}</i>${teamFlag(q.team)}<b>${q.name}</b><span>${q.horse}</span>${small?'':''}`
+ const row=(q:Honour['three'][number])=>`<i>${ordinal(q.place)}</i>${teamFlag(q.team)}<b>${q.name}</b><span>${q.horse}</span>`
  const text=name==='line'?`<small>${h.side?h.class+' · '+h.side:h.class+' · '+h.city}</small>${h.three.map((q,i)=>`<div class="row${q.you?' me':''}" style="--n:${i}">${row(q)}</div>`).join('')}`:
   name==='you'?`<div class="big"><i>${ordinal(me.place)}</i><div><b>${teamFlag(me.team)}${me.name}</b><span>${me.horse}</span></div></div>${w.cuts===full?'':h.lines.map(l=>`<p>${l}</p>`).join('')}`:
   name==='salute'?`<p>${h.lines[0]}</p>`:name==='post'?`<p>${h.lines[1]}</p>`:''
@@ -137,28 +142,30 @@ function frame(w:Show,t:number,aspect:number):{at:At,to:At,fov:number,open:numbe
  // The angle that shows so many metres above and below, and to each side.
  const lens=(at:At,to:At,tall:number,half:number)=>2*Math.atan(max(tall,half/aspect)/hypot(at[0]-to[0],at[1]-to[1],at[2]-to[2]))*180/PI
  if(name==='line'){
-  const at=eyeAt(slots[0],wide[0]-.9*u,wide[1]+.5-1.1*u,wide[2]),to=eyeAt(slots[0],-.9,.15,1.55);return {at,to,fov:lens(at,to,1.75,slim?3.4:4.3),open:.012}
+  // They stand above and to the right of the list of names.
+  const at=eyeAt(slots[0],wide[0]-.9*u,wide[1]-.6-1.1*u,wide[2]),to=eyeAt(slots[0],-.9,slim?0:-1.05,slim?1.0:.98);return {at,to,fov:lens(at,to,2.05,slim?3.6:4.9),open:.012}
  }
  if(name==='you'){
   // Head, rosette and rider. The lens rises a little from the horse to the face.
   const q=slots[w.honour.mine],at=eyeAt(q,3.5-.15*u,2.55,1.62+.1*u),to=eyeAt(q,.62-.12*u,-.02,1.86+.08*u);return {at,to,fov:lens(at,to,.80,slim?.62:1.05),open:.022}
  }
  if(name==='salute'){
-  const at=eyeAt(slots[0],6.4,-.9+1.1*u,1.45),to=eyeAt(slots[0],-.7,0,1.62);return {at,to,fov:lens(at,to,1.6,slim?2.4:3.6),open:.016}
+  // From the right, where the arm goes down.
+  const at=eyeAt(slots[0],6.2,-3.3+.9*u,1.5),to=eyeAt(slots[0],-.75,.25,1.42);return {at,to,fov:lens(at,to,1.75,slim?2.5:3.7),open:.016}
  }
  if(name==='post'){
   // It follows the first and lets the second come into the picture behind.
-  const a=w.ones[0].s,[x,z]=heading(a),to:At=[a[1]-x*(1.2+1.6*u),1.5,-a[2]-z*(1.2+1.6*u)],at=w.post.at;return {at,to,fov:min(40,lens(at,to,2.1,slim?2.6:4.4)),open:.02}
+  const a=w.ones[0].s,[x,z]=heading(a),back=1.4+.9*u,to:At=[a[1]-x*back,1.35,-a[2]-z*back],at=w.post.at;return {at,to,fov:min(44,lens(at,to,2.2,slim?2.8:5.2)),open:.02}
  }
  const d=mine.run!.at
  if(name==='lead'){
   // Low in front of him and a little inside, on a way as smooth as his.
-  const c=along(w.lane.way,d+5.3-.5*u),off=min(1.7,max(.5,w.lane.room-.9)),p=beside(c.p,c.yaw,0,off),at:At=[p[0],.82,-p[1]],[x,z]=heading(s),to:At=[s[1]+x*.35,1.52,-s[2]-0+z*.35]
+  const c=along(w.lane.way,d+5.3-.5*u),off=min(1.7,max(.5,w.lane.room-.9)),p=beside(c.p,c.yaw,0,off),at:At=[p[0],.82,-p[1]],[x,z]=heading(s),to:At=[s[1]+x*.35,1.52,-s[2]+z*.35]
   return {at,to,fov:lens(at,to,1.42,slim?1.1:2.2),open:.02}
  }
  // Behind the shoulder, with the stand rising in front.
- const c=along(w.lane.way,d-2.75),p=beside(c.p,c.yaw,0,min(1.05,max(.5,w.lane.room-.8))),q=beside(s.length?[s[1],s[2]]:c.p,s[3],15,-4.2-1.4*u)
- return {at:[p[0],2.72,-p[1]],to:[q[0],2.75,-q[1]],fov:slim?62:47,open:.008}
+ const c=along(w.lane.way,d-2.15),p=beside(c.p,c.yaw,0,min(1.15,max(.5,w.lane.room-.8))),q=beside([s[1],s[2]],s[3],12,-6.2-2.6*u)
+ return {at:[p[0],2.62,-p[1]],to:[q[0],2.95,-q[1]],fov:slim?62:48,open:.008}
 }
 // The shadow of the sun reaches fourteen metres. It has to hold all three.
 onVenue('honour',({sun:key})=>{sun=key;return {update(s){
@@ -184,8 +191,9 @@ function draw(w:Show,now:number,dt:number){
  const bow=name==='salute'?ease((t-.5)*1.25)*ease((4.35-t)*1.2):0,version=app.lastResult.version
  if(moving)for(const o of w.ones)o.s=o.run!.pose.sample(o.run!.run.s,w.carry)
  // The stand is on its feet for five seconds after something to cheer about. Each cut
- // begins that anew, so nobody is seen to sit down.
- const last=w.course.g.length-1,cheer=1.25+min(4.2,t)
+ // begins that anew, so nobody is seen to sit down. The first picture, still behind the
+ // curtain, is the moment at which the pigeons go up.
+ const last=w.course.g.length-1,cheer=w.drawn?1.25+min(4.2,t):.7
  for(const o of w.ones){
   if(!o.s.length)continue
   if(!moving)o.s[0]=w.ticks
@@ -208,7 +216,7 @@ onScreen('honour',{open:go,frame(now,dt){
  const w=show;if(!w||document.hidden)return
  // The curtain has to be seen before anything takes time behind it.
  if(w.painted++<2)return
- if(w.cut<0){if(build(w))return;w.cut=0;plate(w);el('curtain').classList.add('up')}
+ if(w.cut<0){if(!able||build(w))return;w.cut=0;plate(w);el('curtain').classList.add('up')}
  else{
   // A slow machine keeps to the clock on the wall. Everybody else never jumps.
   if(held||!canDraw()||w.cuts===still&&w.drawn&&w.at<lasts(still)-.1&&(w.at+=min(dt,.1),true))return

@@ -28,7 +28,7 @@ function ruffle(o:Out,r0:number,r1:number,z:number,lift:number,folds:number,tone
  const n=folds*4,base=o.p.length/3
  for(let i=0;i<=n;i++)for(let k=0;k<2;k++){
   // Along a fold the ribbon goes forward, lies flat and tucks back under.
-  const f=i%4,a=(i/4+[0,.12,.88,1.0][f]*.0+[-.02,.10,.30,.12][f])/folds*2*PI,up=[0,.0022,.0022,-.0008][f],r=k?r1:r0
+  const f=i%4,a=(i/4+[-.02,.10,.30,.12][f])/folds*2*PI,up=[0,.0022,.0022,-.0008][f],r=k?r1:r0
   o.p.push(cos(a)*r,sin(a)*r,z+(k?lift:0)+up*(k?1:.4));const s=(k?1.06:.66)*(f===0||f===3?.62:1);o.c.push(tone.r*s,tone.g*s,tone.b*s)
   if(i<n&&!k){const q=base+2*i;o.i.push(q,q+1,q+3,q,q+3,q+2)}
  }
@@ -38,7 +38,7 @@ function button(o:Out,r:number,z:number,tone:T.Color){
  for(let j=1;j<=rows;j++)for(let i=0;i<n;i++){const a=i/n*2*PI,t=j/rows;o.p.push(cos(a)*r*t,sin(a)*r*t,z+.0055*(1-t**2.6));o.c.push(tone.r,tone.g,tone.b);const q=base+1+(j-1)*n+i,s=base+1+(j-1)*n+(i+1)%n;if(j<rows)o.i.push(q,q+n,s+n,q,s+n,s);if(j===1)o.i.push(base,q,s)}
 }
 const built=(o:Out)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(o.p,3));g.setAttribute('color',new T.Float32BufferAttribute(o.c,3));g.setIndex(o.i);g.computeVertexNormals();return g}
-// A ribbon of satin with a swallow's tail. It hangs along −y and is bent in the shader's stead by hand.
+// A ribbon of satin with a swallow's tail. It hangs along −y, with a soft wave in it.
 const steps=9
 function ribbon(o:Out,long:number,wide:number,turn:number,z:number,tone:T.Color){
  const base=o.p.length/3,c=cos(turn),s=sin(turn)

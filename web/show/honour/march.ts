@@ -13,7 +13,7 @@ export function bare(c:Course):Course{
  return {...c,g:[far(0),far(1)],entry:undefined}
 }
 // Metres between two of them, nose to nose.
-export const gap=7.6
+export const gap=6.4
 export class Marcher{
  readonly run:Run
  readonly pose=new PoseBuffer()
