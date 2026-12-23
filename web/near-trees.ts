@@ -70,7 +70,12 @@ function timber(m:Model,u:Record<string,T.IUniform>){
   s.fragmentShader='uniform highp sampler2DArray bark;uniform vec3 tints['+m.tints.length+'];varying vec3 bark_;\n'+s.fragmentShader.replace('#include <lights_lambert_pars_fragment>','#include <lights_lambert_pars_fragment>\n'+light(false,'0.'))
    .replace('#include <map_fragment>','if(shown<.3){vec3 q_=own_*9.;if(.5+.25*(sin(q_.x+2.*sin(q_.y*.7))+sin(q_.z*1.3+q_.y*.9+1.7*sin(q_.x*.6)))>=shown/.3)discard;}int layer_=int(bark_.z+.5);vec3 b_=texture(bark,vec3(bark_.xy,float(layer_))).rgb;diffuseColor.rgb=b_*tints[layer_]*dye;')
    // The dark of a crack is also its depth.
-   .replace('#include <normal_fragment_begin>',`vec3 normal=normalize(nrm);{float h=sqrt(dot(b_,vec3(.3,.6,.1)));vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition),r1=cross(py,normal),r2=cross(normal,px);float det=dot(px,r1);vec3 g=sign(det)*(dFdx(h)*r1+dFdy(h)*r2);normal=normalize(abs(det)*normal-g*.045*(1.-smoothstep(12.,30.,length(vViewPosition))));}vec3 nonPerturbedNormal=normal;`)
+   .replace('#include <normal_fragment_begin>',`vec3 normal=normalize(nrm);if(length(vViewPosition)<40.){
+    // Slope of the bark along its own coordinates, turned into the view. Depth is read from the brightness.
+    #define H_(o) sqrt(dot(texture(bark,vec3(bark_.xy+o,float(layer_))).rgb,vec3(.3,.6,.1)))
+    vec2 e=vec2(max(1./512.,length(fwidth(bark_.xy))*.35),0.),slope=vec2(H_(e.xy)-H_(-e.xy),H_(e.yx)-H_(-e.yx))/(2.*e.x);
+    vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition),r1=cross(py,normal),r2=cross(normal,px);vec2 u1=dFdx(bark_.xy),u2=dFdy(bark_.xy);
+    float det=dot(px,r1);vec3 g=sign(det)*(dot(slope,u1)*r1+dot(slope,u2)*r2);normal=normalize(abs(det)*normal-g*.045*(1.-smoothstep(16.,40.,length(vViewPosition))));}vec3 nonPerturbedNormal=normal;`)
    .replace('#include <aomap_fragment>',shade)
  }
  mat.customProgramCacheKey=()=>'near wood '+m.tints.length;return mat
@@ -80,7 +85,7 @@ function leaves(m:Model,u:Record<string,T.IUniform>,through:string){
  mat.onBeforeCompile=s=>{
   Object.assign(s.uniforms,u,{spray:{value:m.spray},relief:{value:m.relief},size:{value:m.info.size}})
   s.vertexShader=stage+'attribute vec4 tone'+(stem?',axis':'')+';uniform float size;varying vec2 at_;varying vec3 sx,sy,sz;\n'+s.vertexShader.replace('#include <beginnormal_vertex>',`vec3 k_;vec3 spot_=stood(k_);common_();dye*=tone.rgb*1.5;
-   vec2 corner=vec2(float(gl_VertexID&1),float((gl_VertexID>>1)&1))*2.-1.;vec3 out_=normalize(turned(normal)),v_=normalize(cameraPosition-spot_),D=normalize(out_*${stem?'.8':'.5'}+v_);
+   vec2 corner=vec2(float(gl_VertexID&1),float((gl_VertexID>>1)&1))*2.-1.;vec3 out_=normalize(turned(normal)),v_=normalize(cameraPosition-spot_)${stem?',face_=out_-v_*min(0.,2.*dot(out_,v_))':''},D=normalize(${stem?'face_*.75':'out_*.5'}+v_); // Leaves that look away are seen from behind.
    float own=fract(position.x*913.7+position.z*571.3)*6.28;
    float wide=size*glow1.z*1.5*k_.y*smoothstep(1.,3.2,distance(cameraPosition,spot_)); // Twigs give way in front of the lens.
    wide*=smoothstep(0.,1.,(shown*1.25-.25-.75*fract(own*5.3))/.25); // Each spray opens in its own moment, after the wood.

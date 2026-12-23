@@ -33,9 +33,9 @@ const regions:Record<string,Record<Species,string[]>>={
 Object.assign(regions,{
  villa:{palm:[],olive:['stone0','leaf1','stone1','leaf2'],pine:['stone1','stone0'],cypress:['cypress0','cypress1'],scrub:['bush0','bush1']},
  foothills:{palm:[],olive:['birch0','fir0','birch0!','leaf1','birch0','birch0!'],pine:['fir0','fir1','pine0'],cypress:['fir1'],scrub:['bush0','small0','bush0']},
- // Old parks: beeches, oaks and maples among the limes, in summer leaf.
- avenue:{palm:[],olive:['leaf1','beech0+','leaf0','oak0+','leaf2','maple0+','leaf1','beech1+','small0'],pine:['leaf2','beech1+','pine0'],cypress:['fir1'],scrub:['bush0','bush2','small0','bush0']},
- september:{palm:[],olive:['leaf1','maple0+','leaf0','oak0+','leaf2','beech1+','leaf1','maple0','leaf0'],pine:['leaf2','pine0'],cypress:['fir1'],scrub:['bush0','bush2','small0']}
+ // Old parks: oaks and maples of three ages among the limes, in summer leaf.
+ avenue:{palm:[],olive:['oak0+','leaf1','maple0+','leaf0','oak2+','leaf2','maple2+','leaf1','small0'],pine:['leaf2','maple2+','pine0'],cypress:['fir1'],scrub:['bush0','bush2','small0','bush0']},
+ september:{palm:[],olive:['leaf1','maple0+','leaf0','oak0+','leaf2','oak2+','leaf1','maple0','leaf0'],pine:['leaf2','pine0'],cypress:['fir1'],scrub:['bush0','bush2','small0']}
 })
 for(const r of [south,parkland,alps,...Object.values(regions)])r.palm=['tropics','gums'].some(k=>regions[k]===r)?palm:['palm2','palm1']
 function palette(site:number|string,field:boolean){
@@ -101,7 +101,7 @@ const placing=(roof:boolean,depth:boolean,sides:number)=>{const wide=sides>6?4:3
  float high=${depth?'0.':'smoothstep(.62,.80,eye.y)'};
  vec3 flat_=normalize(vec3(eye.x,1e-4,eye.z)*vec3(1.,0.,1.));
  float turn_=mod((atan(flat_.x,flat_.z)-place.w)/${(2*Math.PI/sides).toFixed(8)}+${2*sides}.,${sides}.),i0=floor(turn_),i1=mod(i0+1.,${sides}.);
- float even=smoothstep(.30,.70,turn_-i0);
+ float even=smoothstep(.36,.64,turn_-i0);
  vec2 cell=page.xy;
  ${roof?`
  float cy=cos(place.w),sy=sin(place.w);
