@@ -47,7 +47,7 @@ export function dress(m:T.MeshStandardMaterial,key:string,uniforms:Record<string
 }
 // Sewn leather. The first colour channel is the distance to the cut edge.
 export function sewn(tone:T.Color,thread:T.Color,rough=.42,grain=9){
- const m=new T.MeshPhysicalMaterial({color:0xffffff,roughness:rough,clearcoat:.18,clearcoatRoughness:.34,side:T.DoubleSide})
+ const m=new T.MeshPhysicalMaterial({color:0xffffff,roughness:rough,specularIntensity:.62,clearcoat:.12,clearcoatRoughness:.34,side:T.DoubleSide})
  return dress(m,'leather',{hideTile:{value:weave('leather')},hideTone:{value:tone},threadTone:{value:thread},tileRate:{value:grain}},`
   uniform sampler2D hideTile;uniform vec3 hideTone,threadTone;uniform float tileRate;float seam_,groove;vec3 tile_;
  `,`

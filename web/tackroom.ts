@@ -50,7 +50,7 @@ function fromHsl(h:number,s:number,l:number){
 // A shade close to one on the card goes by its name.
 const parts=(c:string)=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16))
 function near(c:string){
- const [r,g,b]=parts(c);let name='Own mix',best=34
+ const [r,g,b]=parts(c);let name='Own mix',best=26
  for(const [d,label] of dyes){const [x,y,z]=parts(d),gap=Math.hypot(r-x,g-y,b-z);if(gap<best){best=gap;name=label}}
  return name
 }
@@ -165,7 +165,7 @@ export function dressing(h:Host,at:number,count:number){
  render()
 }
 // The set arrives once the photograph is there and the shaders are ready.
-export function furnish(next:StableSet|undefined){set=next;worn='';if(set){dress();set.look('pair',true)}}
+export function furnish(next:StableSet|undefined){set=next;worn='';if(set){dress();set.look(current()?.part??'pair',true)}}
 export function pressed(a:string){
  const horse_=a.match(/^(?:mount|horse)(\d)$/),turn=a==='padnext'?1:a==='padprev'?3:0
  const [,verb,...rest]=horse_?['','horse',horse_[1]]:turn?['','tab',String((tab+turn)%4)]:a.split('-'),arg=rest.join('-')
