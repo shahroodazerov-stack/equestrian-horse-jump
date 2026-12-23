@@ -30,7 +30,7 @@ function honest(c:K.Career,w:Weekend){
  for(const n of w.needs){
   needs++;kinds.add(n.what)
   if(n.what!=='lead'&&n.what!=='through')continue
-  const enough=(f:number,s:number)=>n.what==='lead'?standings(k,[...gone,mine(f,s)],stage).find(q=>!q.row.id)!.place===1:through(k,[...before.filter(q=>q.id),mine(f,s)],stage,0)
+  const enough=(f:number,s:number)=>n.what==='lead'?standings(k,[...gone,mine(f,s)],stage).filter(q=>q.place===1).map(q=>q.row.id).join()==='0':through(k,[...before.filter(q=>q.id),mine(f,s)],stage,0)
   assert.ok(enough(n.faults,n.time??200),`${k.kind} ${stage}: ${JSON.stringify(n)} is not enough`)
   assert.ok(!enough(n.faults+4,n.time??1),`${k.kind} ${stage}: ${JSON.stringify(n)} could have a rail more`)
   if(n.time!==undefined)assert.ok(!enough(n.faults,n.time+.02),`${k.kind} ${stage}: ${JSON.stringify(n)} could be slower`)

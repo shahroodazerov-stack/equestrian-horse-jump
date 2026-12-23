@@ -57,6 +57,8 @@ export function least(enough:(faults:number,time:number)=>boolean,most=12,slow=2
   return {faults,time:a/100}
  }
 }
+// First, and alone there: a shared lead is not taken.
+export const leads=(k:Class,rows:readonly Row[],stage:number)=>{const [a,b]=standings(k,rows,stage);return !a.row.id&&a.place===1&&b?.place!==1}
 function needsOf(c:Career,k:Class,l:Live,rows:readonly Row[]):Need[]{
  const y=c.state!,stage=l.me.length,list:Need[]=[]
  // Penalties of a dressage test are no rails.
@@ -70,7 +72,7 @@ function needsOf(c:Career,k:Class,l:Live,rows:readonly Row[]):Need[]{
  // The lead counts among those who have ridden this round.
  const gone=others.filter(q=>q.r[stage]),clear=k.kind==='grandprix'||k.kind==='jumpoff'||k.kind==='bars'
  if(gone.length&&!(clear&&!stage)&&k.kind!=='nations'&&k.kind!=='bars'){
-  const q=least((f,t)=>standings(k,[...gone,mine(f,t)],stage).find(o=>!o.row.id)!.place===1),first=standings(k,gone,stage)[0]
+  const q=least((f,t)=>leads(k,[...gone,mine(f,t)],stage)),first=standings(k,gone,stage)[0]
   if(q)list.push({what:'lead',...q,...(first?.place?{by:pairOf(y,first.row)}:{})})
  }
  return list
