@@ -1,3 +1,4 @@
+import {liveCore} from '../../riding-core'
 import {stops} from '../../../content/circuit'
 import {Course,label,len,suggested} from '../../../content/courses'
 import {challenge,goldTime} from '../../../content/pace'
@@ -83,7 +84,7 @@ export function design(){
 let inspectionPose:Float32Array
 export function walk(){
  if(!arrived(app.course)){arrive(app.course,walk);return}
- page('walk','guide');app.walkPos=0;inspectionPose=new Run(app.wasm,app.course,app.horse,0).s.slice();quality();prepareRide(app.course,app.horse);app.view.reset()
+ page('walk','guide');app.walkPos=0;inspectionPose=new Run(liveCore(app.course.mode),app.course,app.horse,0).s.slice();quality();prepareRide(app.course,app.horse);app.view.reset()
  ui.innerHTML=`<div class="ride-ui"><div class="inline"><b>${titleOf(app.course)}</b><strong id="metres"></strong>${btn('back','<kbd>Esc</kbd>Back','plain push')}</div><input aria-label="Position on course" id="walk" type="range" min="0" max="${app.course.route.length-2}" value="0" step="1"></div>`
  walkFrame()
 }

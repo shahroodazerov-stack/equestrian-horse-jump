@@ -1,3 +1,4 @@
+import {liveCore} from '../../riding-core'
 import {Session,advance,create,disciplines,order,placeOf,programs} from '../../competition'
 import {clip} from '../../mesh'
 import {Run} from '../../run'
@@ -53,7 +54,7 @@ export function salute(){
  const rank=finalRank(q),name=rank===Infinity?'Incomplete':(['','Gold','Silver','Bronze'][rank]||'Place '+rank)
  page('salute','standings')
  const venue=program.stages.at(-1)!
- const still=new Run(app.wasm,venue,q.horse,1)
+ const still=new Run(liveCore(venue.mode),venue,q.horse,1)
  app.ceremony=still.s.slice()
  app.ceremony[1]=venue.mode===1?0:5;app.ceremony[2]=venue.mode===1?30:-21;app.ceremony[3]=-.23
  quality();prepareRide(venue,q.horse);app.view.reset()

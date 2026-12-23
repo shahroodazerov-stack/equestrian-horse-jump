@@ -33,7 +33,6 @@ export type State={
  ghost:Ghost|undefined
  ghostPose:Float32Array|undefined
  view:Awaited<ReturnType<typeof gameView>>
- wasm:WebAssembly.Module
  idle:Float32Array
  screen:string
  disk:Disk
@@ -130,7 +129,6 @@ export const app:State={
  ghost:undefined,
  ghostPose:undefined,
  view:undefined!,
- wasm:undefined!,
  idle:undefined!,
  screen:'boot',
  disk:fresh(),

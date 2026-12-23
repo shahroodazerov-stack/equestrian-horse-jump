@@ -1,27 +1,37 @@
 // Which simulation rides which ride. A finished one is never changed again, so
-// a replay stays what it was. The newest is the one that players ride.
-// To begin a new riding: raise `newest`, and it alone is played by ride.wasm.
-export const newest=21
-const finished:[last:number,file:string][]=[[4,'ride-v4.wasm'],[21,'ride-v21.wasm']]
-export const coreFile=(version:number)=>finished.find(([last])=>version<=last)?.[1]??'ride.wasm'
+// a replay stays what it was: tests/old-rides.ts knows their bytes.
+// To add a new riding, put it at the end of `cores` and raise `newest`.
+const cores:{last:number,file:string}[]=[
+ {last:4,file:'ride-v4.wasm'},
+ {last:21,file:'ride.wasm'}
+]
+// The version that a new ride is ridden with. Dressage (mode 1) has its own
+// line, because it stays on revision 21 when jumping goes on.
+export const newest=(mode:number)=>mode===1?21:21
+// Versions from 5 on that a save may hold.
+export const supported=(version:number)=>Number.isInteger(version)&&version>=5&&version<=Math.max(newest(0),newest(1))
+export const coreFile=(version:number)=>{
+ const core=cores.find(c=>version<=c.last)
+ if(!core)throw Error('No riding for version '+version)
+ return core.file
+}
 const open=new Map<string,WebAssembly.Module>()
-async function load(file:string){
- const had=open.get(file)
+export async function loadCore(version:number){
+ const file=coreFile(version),had=open.get(file)
  if(had)return had
  const res=await fetch('./'+file)
  if(!res.ok)throw Error('Missing '+file)
  const core=await WebAssembly.compile(await res.arrayBuffer())
  open.set(file,core);return core
 }
-export const loadCore=(version:number)=>load(coreFile(version))
-// Before the first page: the riding of today and that of the saved rides.
-export async function openCores(){
- const [now]=await Promise.all([load('ride.wasm'),load('ride-v21.wasm')])
- return now
-}
+// Before the first page: everything but the very old rides, which only the
+// archive asks for.
+export const openCores=()=>Promise.all(cores.filter(c=>c.last>4).map(c=>loadCore(c.last)))
 // The module for a saved ride. Rides up to revision 4 need loadCore first.
 export function coreOf(version:number){
  const core=open.get(coreFile(version))
  if(!core)throw Error('Riding '+version+' is not loaded')
  return core
 }
+// The module for a new ride.
+export const liveCore=(mode:number)=>coreOf(newest(mode))

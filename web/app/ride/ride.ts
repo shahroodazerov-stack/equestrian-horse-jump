@@ -1,3 +1,4 @@
+import {bestKey} from '../../vault'
 import {segment} from '../../../content/field'
 import {challenge,goldTime} from '../../../content/pace'
 import {award,type Award} from '../../awards'
@@ -6,7 +7,7 @@ import {advance} from '../../competition'
 import {Ghost,keepBest,personal,splitSheet} from '../../field'
 import {saluteAt} from '../../grip'
 import {rumble} from '../../haptics'
-import {coreOf} from '../../riding-core'
+import {coreOf,liveCore} from '../../riding-core'
 import {Run} from '../../run'
 import {judgeJump,toBeat,twoRounds} from '../../show'
 import {RideEvent,empty} from '../../sim'
@@ -34,7 +35,7 @@ export function begin(again=false){
  app.grace=0
  if(!arrived(app.course)){arrive(app.course,()=>begin(again));return}
  const from=app.screen
- page('riding');app.pausedSteps=[];app.run=new Run(app.wasm,app.course,app.horse,app.lessonAt>=0?1:app.cfg.help,app.course.entry?app.tiredFrom:app.round?.fatigue||0,app.rideStart)
+ page('riding');app.pausedSteps=[];app.run=new Run(liveCore(app.course.mode),app.course,app.horse,app.lessonAt>=0?1:app.cfg.help,app.course.entry?app.tiredFrom:app.round?.fatigue||0,app.rideStart)
  // Guided dressage follows the pattern, so the player can learn the aids.
  if(app.run.judge&&app.cfg.help===0)app.run.follow=true
  if(app.wide)app.run.rec.wide=true
@@ -127,7 +128,7 @@ export function endRide(retired=false){
  if(app.lastResult.steps.length){
   app.disk.rides.unshift(app.lastResult);app.disk.rides.length=Math.min(8,app.disk.rides.length)
   if(r.status===1){
-   const key=app.course.id+(challenge(app.course)?'m'+app.course.circuit!.mount:'')+'-'+app.lastResult.help+'-'+Number(app.lastResult.follow)
+   const key=bestKey(app.lastResult)
    const v=app.course.mode===1?-r.score:r.score*10000+r.time
    app.disk.best[key]=Math.min(app.disk.best[key]??Infinity,v)
   }
