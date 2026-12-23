@@ -26,7 +26,7 @@ export type Plan={v:1,season:number,made:number,stops:Stop[],aims:Aim[]}
 // their place, to see how a plan does with it. Once the rules know the new table
 // this can go.
 export type Till={
- trip(c:K.Career,s:Show,horses:number):K.Trip      // everything paid on arrival
+ trip(c:K.Career,s:Show,horses:number):K.Trip&{stable?:number}  // everything paid on arrival, and the part of it that is the box
  fee(s:Show,k:Class,cash:number):number            // for one start
  week(y:K.State,week:number,horses:number,cash:number,away:boolean):number  // in less out, without sponsors
  limit:number}
@@ -175,7 +175,7 @@ function weigh({c,m,q,taken,goal}:Ask,s:Show,ch:Chapter):Pick|undefined{
  const was=y.log.filter(r=>r.p===s.place&&r.n&&r.n<4&&r.s<c.season).sort((a,b)=>a.n-b.n||b.s-a.s)[0];if(was)say(2,{k:'back',pos:was.n})
  if(ch.id==='winter'&&at.indoor)say(1.8,{k:'indoor'})
  if(t.km<=350)say(2.3-t.km/250,{k:'near',km:t.km})
- if(q.cash<3500&&!s.level)say(2,{k:'purse',fee:fees})
+ if(q.cash<3500&&!s.level)say(2,{k:'purse',fee:fees+(t.stable??0)})
  if(s.level===goal&&s.level>1)say(1.5,{k:'big',level:s.level})
  if(grand&&grand.points&&lead.grade>=grand.need)say(.6+grand.points/60,{k:'points',n:grand.points})
  if(!why.length)return
