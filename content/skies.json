@@ -270,5 +270,53 @@
    "haze": 0.002,
    "disc": true
   }
+ },
+ "30": {
+  "name": "overcast_soil",
+  "elevation": 34.6,
+  "rig": {
+   "sun": 0.1,
+   "tint": [
+    0.98,
+    1,
+    1.03
+   ],
+   "sky": 2.0,
+   "exposure": 1.75,
+   "haze": 0.002,
+   "disc": false
+  }
+ },
+ "31": {
+  "name": "mud_road",
+  "elevation": 61.5,
+  "rig": {
+   "sun": 0.42,
+   "tint": [
+    1,
+    1,
+    0.98
+   ],
+   "sky": 2.7,
+   "exposure": 1.62,
+   "haze": 0.002,
+   "disc": false
+  }
+ },
+ "32": {
+  "name": "industrial_sunset",
+  "elevation": 4.2,
+  "rig": {
+   "sun": 3.6,
+   "tint": [
+    1.2,
+    1,
+    0.66
+   ],
+   "sky": 1.0,
+   "exposure": 1.75,
+   "haze": 0.002,
+   "disc": true
+  }
  }
 }

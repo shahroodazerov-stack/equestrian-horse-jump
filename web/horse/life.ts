@@ -1,0 +1,87 @@
+// What a horse does when nothing happens: a tail for a fly, an ear for the rider, a snort,
+// a shake of the head, a yawn, a hind leg at rest. Everything comes from the clock and the
+// number of the horse. The clock is cut into stretches of so many seconds, and a die with
+// a number for each stretch says when in it something happens, to which side and whether at
+// all. So two pictures of one moment agree, and no two horses do the same together.
+//
+// Every standing horse outside a ride does this already (feature.ts). Whoever puts a horse
+// into the yard says once, after pair(...), whose habits it has and that it is at leisure:
+//   Object.assign(actor.way,{seed:record.id,ease:1,manner:styleOf(mountOf(record),record.id)})
+// ease is 1 for a horse with nothing to do and 0 for one that is held or ridden: that one
+// does not doze and does not yawn. Up to 2.6 s on the clock it stands still, so a portrait
+// drawn at a fixed early moment stays as it is.
+import {clip} from '../mesh'
+import {St} from '../../content/ride-events'
+import {formAt,good} from './jump-form'
+import {bell,blank,bounded,moodAt,type Mood,type Rode,type Way} from './reactions'
+
+const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
+const die=(a:number,b:number)=>{const x=Math.sin(a*12.9898+b*78.233+1.7)*43758.5453;return x-Math.floor(x)}
+// The stretch we are in: seconds since the thing began (below nought before it) if it
+// takes `takes` seconds, and two throws of the die for how it goes.
+function turnOf(t:number,every:number,takes:number,seed:number,kind:number){
+ const x=t/every+die(seed,kind),n=Math.floor(x)
+ return {age:(x-n)*every-die(seed+kind,n)*(every-takes),a:die(seed+kind+.31,n),b:die(seed+kind+.73,n),n}
+}
+// Over to one side, back across and home.
+const switched=(age:number,side:number)=>side*(bell(age,.24,.03,.36)-.62*bell(age-.40,.26,.02,.46))
+function snort(m:Mood,age:number,w:number){
+ const wide=bell(age,.22,.55,.45),out=bell(age-.24,.09,.42,.40)
+ m.nostril+=w*wide;m.puff+=w*out*(.86+.14*Math.sin(75*age));m.neck-=w*.055*out;m.head+=w*.05*wide;m.lid+=w*.35*out
+}
+export function idle(t:number,seed:number,free=1):Readonly<Mood>{
+ const m=blank(),awake=smooth((t-2.6)/1.2)
+ if(!awake)return m
+ // One hind leg rests for most of a minute, then the other or none. He dozes meanwhile.
+ const span=47,x=t/span+.35*die(seed,9),n=Math.floor(x),which=n?Math.floor(die(seed+4.2,n)*2.99):2,age=(x-n)*span
+ const rest=which<2?free*bell(age-1.5,1.3,span-7.5,1.3):0,doze=rest*smooth((age-5)/6)*(1-smooth((age-span+9)/2.5))
+ if(rest){
+  m.rest[which]=rest
+  m.roll+=(which?1:-1)*.075*rest;m.sink+=.012*rest;m.tuck+=.035*rest;m.bank+=(which?1:-1)*.012*rest
+  m.neck-=.15*doze;m.lid+=.42*doze;m.ears[0]-=.30*doze;m.ears[1]-=.22*doze
+ }
+ const fly=turnOf(t,7.3,1.5,seed,1);if(fly.a>.22)m.swish+=(.40+.55*fly.b)*switched(fly.age,fly.a>.6?1:-1)*awake
+ // An ear goes to a sound behind him.
+ const heard=turnOf(t,6.1,2.7,seed,2);m.ears[heard.a>.5?1:0]-=(.30+.35*heard.b)*bell(heard.age,.17,.5+1.5*heard.b,.30)*awake
+ // Something at the other end of the yard: head up, both ears on it.
+ const seen=turnOf(t,29,5,seed,3),stare=bell(seen.age,.55,2+1.6*seen.b,.9)*awake
+ if(seen.a>.3&&stare){const side=seen.a>.65?1:-1;m.neck+=.13*stare;m.head+=.03*stare;m.bend+=side*.20*stare;m.face+=side*.15*stare;m.lid-=.2*stare;for(const i of [0,1])m.ears[i]=m.ears[i]*(1-stare)+.9*stare}
+ const blow=turnOf(t,33,1.6,seed,4);snort(m,blow.age,awake*(.6+.4*blow.a))
+ // Flies on the face: ears and forelock fly about, the nose stays where it is.
+ const shake=turnOf(t,43,1.9,seed,5),on=bell(shake.age,.22,.50,.60)*awake
+ if(shake.a>.3&&on){const w=Math.sin(19*shake.age),late=Math.sin(19*shake.age-1);m.tilt+=.15*on*w;m.face+=.05*on*late;m.neck-=.10*on;m.ears[0]+=on*(-.35+.40*late);m.ears[1]+=on*(-.35-.40*late);m.lid+=.7*on;m.bank+=.012*on*late}
+ const tired=turnOf(t,88,6,seed,6),gape=free*awake*bell(tired.age,1.2,1.9,.9)
+ if(tired.a>.35&&gape){
+  // The jaw goes sideways as well. Eyes shut, ears out, neck long.
+  m.jaw+=gape;m.neck+=.07*gape;m.head+=.17*gape;m.tilt+=.13*gape*Math.sin(2.1*tired.age);m.lid+=.8*gape;m.nostril+=.4*gape
+  for(const i of [0,1])m.ears[i]=m.ears[i]*(1-gape)-.55*gape
+ }
+ return bounded(m)
+}
+// The same in a ride, laid over what he feels. w takes it off over a fence. s is the state
+// of the core: what has been spent so far (12) heaves in his flanks once he walks.
+export function ridden(m:Mood,t:number,seed:number,s:Float32Array,w:number){
+ const v=s[4],still=1-clip(v/.6),slow=1-clip((v-1.7)/1.6),canter=clip((v-3.6)/1.2),prep=clip(s[36])
+ const blown=smooth((s[12]-.10)/.30)*slow
+ m.heave=Math.max(m.heave,blown);m.nostril+=.55*blown;m.neck-=.10*blown*(1-.5*still)
+ if(still){
+  const q=idle(t+3,seed,0)
+  for(const k of ['neck','head','bend','face','tilt','bank','nostril','puff','lid','swish'] as const)m[k]+=w*still*q[k]
+  for(const i of [0,1])m.ears[i]+=w*still*q.ears[i]
+ }
+ // One ear goes back to the rider who takes him together, but not in front of a fence.
+ const ask=turnOf(t,4.7,2.6,seed,2),aid=w*(1-still)*(1-smooth(prep/.4))*(.22+.36*smooth((s[13]-.35)/.5))
+ m.ears[ask.a>.5?1:0]-=aid*bell(ask.age,.16,.6+1.4*ask.b,.26)
+ // The leg closes for the take-off. Some horses at some fences answer with the tail.
+ const cross=die(seed+.9,s[20]+.5);if(cross>.55)m.swish+=w*(cross>.78?1:-1)*.55*smooth(prep/.3)*smooth((1-prep)/.45)
+ const fly=turnOf(t,9.1,1.5,seed,1);if(fly.a>.4)m.swish+=w*(1-prep)*(1-still)*(.55-.30*canter)*switched(fly.age,fly.b>.5?1:-1)
+ // In the canter he blows the dust out with the beat.
+ const blow=turnOf(t,17,1.6,seed,4);if(blow.a>.35)snort(m,blow.age,w*(1-still)*(1-prep)*.7)
+ return bounded(m)
+}
+// All of it for one moment of a ride, from its events and the clock alone. Nothing is
+// remembered between two pictures, so forwards, backwards and slowly give the same horse.
+export function follow(way:Way,{events,c,version}:Rode,s:Float32Array,clock=s[0]/120){
+ way.form=version<22?good:formAt(events,s[0],i=>c.g[i]?.h??1,s[St.Tank])
+ way.mood=moodAt(events,s[0],s,version,clock,(m,free)=>{ridden(m,clock,way.seed??0,s,free)})
+}

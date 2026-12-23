@@ -7,6 +7,7 @@
 //  Ee Aa nn dd nn nW nn nf nn nP 5043615247 58605549526150476153575467
 import {coats,type Coat,type CoatId} from '../../content/coats'
 import {bell,type Dice} from '../../content/people'
+import type {Genes} from '../../content/horse'
 import {plainer,apart,common,fleck,grey,loci,moreCoats,shades,shed,type Kind,type NewCoatId} from '../../content/yard/coat-genes'
 import {heredity} from '../../content/yard/stallions'
 
@@ -236,4 +237,11 @@ export function sheetOf(s:string|Genotype):{name:string,result:string,says:strin
   const p=[...g.pairs[at[l.id]]].sort((a,b)=>l.alleles.indexOf(a)-l.alleles.indexOf(b));if(p[1]==='n'||l.id==='P')p.sort((a,b)=>Number(b==='n')-Number(a==='n'))
   return {name:l.name,result:p.map(a=>letter(l.id,a)).join('/'),says:l.says}
  })
+}
+// The same genes in the plain form of content/horse.ts, which other departments
+// read. What we do not follow there, champagne for one, stays plain.
+export function lociOf(s:string|Genotype):Genes{
+ const g=must(s),of=(id:string,to:Record<string,string>,rest:string)=>[...g.pairs[at[id]]].map(a=>to[a]??rest) as [string,string]
+ return {extension:of('E',{E:'E'},'e'),agouti:of('A',{A:'A'},'a'),cream:of('C',{C:'Cr'},'N'),dun:of('D',{D:'D'},'d'),silver:of('Z',{Z:'Z'},'N'),champagne:['N','N'],grey:of('G',{G:'G',S:'G'},'N'),
+  roan:of('K',{R:'Rn'},'N'),tobiano:of('K',{T:'TO'},'N'),sabino:['N','N'],splash:['N','N'],leopard:['N','N']}
 }

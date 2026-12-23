@@ -78,7 +78,7 @@ export function cover(sc:T.Scene,actor:T.Group,site:number,night:boolean){
   if(!(original instanceof T.MeshStandardMaterial||original instanceof T.MeshLambertMaterial))return
   let mat=applied.get(original)
   if(!mat){
-   mat=original.clone()
+   mat=original.clone();(mat as T.MeshStandardMaterial&{defines?:object}).defines={...(original as {defines?:object}).defines}
    const program=original.customProgramCacheKey(),compile=original.onBeforeCompile
    mat.customProgramCacheKey=()=>program+'-arena-cover'
    mat.onBeforeCompile=(shader,renderer)=>{

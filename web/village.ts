@@ -95,12 +95,12 @@ class Canvas{
     .replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=diffuseColor.rgb*lamp*litBy;')
   }
   m.customProgramCacheKey=()=>'village-canvas'
-  const o=new T.Mesh(g,m);o.name='Marquee canvas';o.castShadow=o.receiveShadow=true;root.add(o)
+  const o=new T.Mesh(g,m);o.name='Marquee canvas';o.receiveShadow=true;root.add(o)
  }
 }
 type Bench={g:T.Group,cloth:Canvas,r:()=>number,light:Light,fair:Fair,bulbs:number[],pools:number[][],flags:number[][],horses:Pony[]}
 export type Pony={x:number,y:number,z:number,yaw:number,coat:number,gait:'stand'|'walk'|'trot'|'canter',track?:{x:number,z:number,a:number,b:number,yaw:number,speed:number,phase:number}}
-const world=(g:T.Object3D,x:number,y:number,z:number)=>V(x,y,z).applyMatrix4(g.matrixWorld)
+const world=(g:T.Object3D,x:number,y:number,z:number)=>{g.updateWorldMatrix(true,false);return V(x,y,z).applyMatrix4(g.matrixWorld)}
 function lantern(b:Bench,g:T.Group,x:number,y:number,z:number,size=.07,pool=0){const p=world(g,x,y,z);b.bulbs.push(p.x,p.y,p.z,size);if(pool)b.pools.push([p.x,world(g,x,0,z).y+.05,p.z,pool])}
 // A string of bulbs hung between two points.
 function festoon(b:Bench,g:T.Group,a:T.Vector3,c:T.Vector3,sag=.7,gap=.75){
@@ -326,7 +326,7 @@ export function hedgerow(root:T.Group,list:number[][],low:boolean){
     lean_=(a.xyz-.5)*near_*.9+(b.xyz-.5)*mid*.5;deep_=(1.-.6*gap)*smoothstep(-.1,.5,at3.y-floor(at3.y)+.8);}`)
    .replace('#include <normal_fragment_maps>','normal=normalize(normal+mat3(viewMatrix)*lean_);').replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=deep_;reflectedLight.indirectSpecular*=.3;')}
  m.customProgramCacheKey=()=>'village-hedge'
- const o=new T.Mesh(g,m);o.name='Clipped hedges';o.castShadow=o.receiveShadow=true;root.add(o)
+ const o=new T.Mesh(g,m);o.name='Clipped hedges';o.receiveShadow=true;root.add(o)
 }
 // Small flags in one draw, all on the same breeze.
 function bunting(root:T.Group,list:number[][],low:boolean){
@@ -334,18 +334,19 @@ function bunting(root:T.Group,list:number[][],low:boolean){
  const g=new T.PlaneGeometry(1,1,low?3:7,2).translate(.5,0,0) as T.BufferGeometry,inst=new T.InstancedMesh(g,new T.MeshStandardMaterial({roughness:.8,side:T.DoubleSide}),list.length),time={value:0},c=new T.Color()
  list.forEach(([x,y,z,w,h,paint],i)=>{inst.setMatrixAt(i,new T.Matrix4().makeRotationY(-.55).scale(V(w,h,w)).setPosition(x,y,z));inst.setColorAt(i,c.set(paint))})
  ;(inst.material as T.MeshStandardMaterial).onBeforeCompile=s=>{s.uniforms.time=time;s.vertexShader='uniform float time;\n'+s.vertexShader.replace('#include <begin_vertex>',`vec3 transformed=position;{float a=dot(instanceMatrix[3].xz,vec2(1.7,2.3)),t=time*(5.2+.8*sin(a))+a;transformed.z+=.13*position.x*sin(position.x*7.-t)+.05*position.x*sin(position.x*13.-t*1.7);transformed.y-=.16*position.x*position.x*(.8+.4*sin(t*.31));}`)}
- inst.name='Village flags';inst.castShadow=true;inst.frustumCulled=false;root.add(inst)
+ inst.name='Village flags';inst.frustumCulled=false;root.add(inst)
  return (t:number)=>{time.value=t}
 }
 
 // ---------------------------------------------------------------- the plan
 // The rail of an open side: guests leaning on it, flowers at its foot, tables
 // under parasols, and a hedge with flags and lights at their back. The side
-// with the gate leaves a lane for the horses.
+// with the gate leaves a lane for the horses, the far end room for the tractor
+// and the water wagon of web/arena/ring-life.ts.
 function ringside(b:Bench,ground:Ground,side:number){
  const {r,fair}=b,{low}=b.light,gate=side===2,w=side%2?59:44,edge=side%2?45:60,g=group(b.g,side===1?-edge:side===3?edge:0,0,side===0?-edge:side===2?edge:0),hedges:number[][]=[]
  g.rotation.y=[0,PI/2,PI,-PI/2][side];g.updateWorldMatrix(true,true)
- const at=(x:number,z:number)=>{const p=world(g,x,0,z);return {x:p.x,z:p.z,y:ground.height(p.x,p.z)-.07,dry:ground.wet(p.x,p.z)<-3}},clear=(x:number)=>!gate||abs(x)>7.6
+ const at=(x:number,z:number)=>{const p=world(g,x,0,z);return {x:p.x,z:p.z,y:ground.height(p.x,p.z)-.07,dry:ground.wet(p.x,p.z)<-3}},clear=(x:number)=>gate?abs(x)>7.6:side!==0||abs(abs(x)-37.4)>4.4
  for(let x=-w+1+r();x<w-1;){
   // People come in twos and threes, and leave room between.
   for(let n=1+floor(r()*3.4);n>0&&x<w-1;n--,x+=.62+.3*r()){const p=at(x,-1.95);if(clear(x)&&p.dry&&(!low||r()<.5))crowdAt(b,g,x,p.y,-1.9-.35*r(),(r()-.5)*.7)}
@@ -415,7 +416,9 @@ export function village(sc:T.Scene,parent:T.Group,d:Place,fair:Fair,ground:Groun
   glazing(sc,g,light.night,false,'Marquee windows')
   const keep=g.children.filter(o=>o instanceof T.Mesh&&['Warm-up sand','Clipped hedges'].includes(o.name));for(const o of keep)o.removeFromParent();windows.removeFromParent()
   g.traverse(o=>{if(o instanceof T.Mesh&&o.userData.glazed)o.visible=false})
-  bake(g,true,70);for(const o of g.children)if(o instanceof T.Mesh)o.castShadow=o.receiveShadow=true
+  bake(g,true,low?400:70)
+  // Its shadows lie in the map of the whole arena. The map around the horse, drawn anew for every picture, can do without.
+  for(const o of g.children)if(o instanceof T.Mesh){o.castShadow=false;o.receiveShadow=true}
   g.add(...keep);b.cloth.build(g,light)
   const wave=bunting(g,b.flags,low)
   lampsOut(g,b,light)
@@ -438,7 +441,7 @@ function stall(b:Bench,g:T.Group,i:number){
 function lampsOut(g:T.Group,b:Bench,light:Light){
  const n=b.bulbs.length/4,on=light.night||light.evening
  if(n){
-  const m=new T.MeshBasicMaterial({color:on?new T.Color(1,.70,.36).multiplyScalar(light.night?7:5):new T.Color(.95,.90,.80)}),o=new T.InstancedMesh(new T.IcosahedronGeometry(1,1),m,n),q=new T.Matrix4()
+  const m=new T.MeshBasicMaterial({color:on?new T.Color(1,.70,.36).multiplyScalar(light.night?7:5):new T.Color(.95,.90,.80)}),o=new T.InstancedMesh(new T.IcosahedronGeometry(1,light.low?0:1),m,n),q=new T.Matrix4()
   for(let i=0;i<n;i++)o.setMatrixAt(i,q.makeScale(b.bulbs[4*i+3],b.bulbs[4*i+3],b.bulbs[4*i+3]).setPosition(b.bulbs[4*i],b.bulbs[4*i+1],b.bulbs[4*i+2]))
   o.name='Village lamps';o.frustumCulled=false;g.add(o)
  }

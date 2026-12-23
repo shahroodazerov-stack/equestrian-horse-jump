@@ -9,8 +9,9 @@ import {loose,type Build,type Loose,type Temper,type Wish} from '../loose'
 import type {Horse} from '../../../content/wardrobe'
 
 export type Models={full:T.Object3D,light?:T.Object3D}
-// `bright` opens the lens for a dark corner, as a photographer would.
-export type Lens={from:T.Vector3,to:T.Vector3,fov:number,open:number,bright?:number}
+// `bright` opens the lens for a dark corner, as a photographer would. `focus`
+// is how far away it is sharp, if that is not the middle of the picture.
+export type Lens={from:T.Vector3,to:T.Vector3,fov:number,open:number,bright?:number,focus?:number}
 export type Stage=Awaited<ReturnType<typeof stage>>
 export async function stage(r:T.WebGLRenderer,models:Models,still:Float32Array,quality:{low:boolean,rich:boolean,software:boolean}){
  const {low}=quality,barn=await stableSet(r,models,still,quality),{world,camera}=barn,horses:Loose[]=[],gone:Loose[]=[]
@@ -37,7 +38,7 @@ export async function stage(r:T.WebGLRenderer,models:Models,still:Float32Array,q
    camera.position.copy(lens.from);camera.fov=lens.fov;camera.aspect=width/height;camera.clearViewOffset();camera.lookAt(target.copy(lens.to))
    camera.updateProjectionMatrix();camera.updateMatrixWorld()
    const was=economy(low)
-   try{barn.picture(world,camera,{focus:lens.from.distanceTo(lens.to),aperture:lens.open,exposure:lens.bright??1,pair:horses[0]?.root,...(cut?{cut:true}:{})})}
+   try{barn.picture(world,camera,{focus:lens.focus??lens.from.distanceTo(lens.to),aperture:lens.open,exposure:lens.bright??1,pair:horses[0]?.root,...(cut?{cut:true}:{})})}
    finally{economy(was)}
    for(const h of gone.splice(0))h.dispose()
   },

@@ -9,13 +9,13 @@ const files=new Map<string,Part>([
  ...list('anatomy back bearing bight carriage clavicle clearance coat equitation eyes field-load fit hair hide hoof keeper limb martingale pair pelvis pose rein tack tail rider cloth grip number-block saddle-view','pair'),
  ...list('answer attention celebrate crowd hand-flags home-colours officials ponies portraits press season seating terrace','crowd'),
  ...list('aegean anthemion aqueduct architecture borders boundary-house caique collecting-ring corners courtyard dates dressing eaves estate estate-styles fairs fascia fleet fountains glass-roof glazing grand-palais ground-line hunt-gate island jump-flags landmarks lane laurel line-post local-wings loges marquee mast meander media-box monuments notice-board open-water palexpo passage pegasus pergola perimeter poles rail-finish relay-stand rock salon span stand-kit standard standards timber timing travel tribunes venue village walkway wear wings led-wall number-block fence-contact fence-depth country-fence fence-dress wild-homes wild-houses impacts','arena'),
- ...list('bank banks clippings court-bed deposit divots dryfield excavate field-print flora flush foothills footing ford ford-plane forest ground ground-scan groves hall-floor harrow kick-up land lawn mowing near-trees park pasture pond relay-floor ring-soil shallows spray sward thrown track-wear turf verge wake water-mirror wild wild-falls wild-ground wild-lands wild-life wild-peaks wild-relief wild-water woodland','ground'),
+ ...list('bank banks clippings court-bed deposit divots dryfield excavate field-print flora in-sight flush foothills footing ford ford-plane forest ground ground-scan groves hall-floor harrow kick-up land lawn mowing near-trees park pasture pond relay-floor ring-soil shallows spray sward thrown track-wear turf verge wake water-mirror wild wild-falls wild-ground wild-lands wild-life wild-peaks wild-relief wild-water woodland','ground'),
  ...list('airlight arena-light athens-light bridge-light broadcast bulbs cover crosslight daylight daylit fence-light floodlights gallery-bounce gallery-shade ground-light hall-light lamps park-light photo-sky portrait-lens pursuit rail-shadow reflector riding-light roof-shadow sky-atlas sky-probe stadium-light sun sun-shadow sunbeams weather marker spot stride','sky')
 ])
 const folders:[RegExp,Part][]=[
  [/^web\/venue\/(ground|soil)/,'ground'],[/^web\/venue\/(heaven|illumination|light|shade)/,'sky'],[/^web\/venue\//,'arena'],
  [/^web\/(riders?|people|crowd)\/.*(crowd|public|people|spectator|audience|stand|official|steward|press)/,'crowd'],[/^web\/crowd\//,'crowd'],[/^web\/(horse|riders?)\//,'pair'],
- [/^web\/arenas?\//,'arena'],[/^web\/(countryside|country|plants|wild)\//,'ground'],[/^web\/(light|riding|show|sound)\//,'sky']
+ [/^web\/arenas?\//,'arena'],[/^web\/(nature|countryside|country|plants|wild)\//,'ground'],[/^web\/(light|riding|show|sound)\//,'sky']
 ]
 // These only build what another file asked them for.
 const helpers=/^web\/(mesh|batches|cells|lite|scene|view\/\w+|venue\/(kit|parts)|surface-view|strips)\.ts$/

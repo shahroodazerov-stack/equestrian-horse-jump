@@ -57,7 +57,8 @@ function hold(wet:number,rain:number,seconds:number){
  const level=kept(rain)
  return wet<level?level+(wet-level)*fall(seconds*(rain/soaking+1/drying)):max(level,wet*fall(seconds/drying))
 }
-const share=(w:Conditions,seconds:number)=>{const k=w.change;return !k||seconds<=k.from?0:seconds>=k.to?1:ease((seconds-k.from)/(k.to-k.from))}
+// How far a change of the weather has got, 0 to 1.
+export const turnedAt=(w:Conditions,seconds:number)=>{const k=w.change;return !k||seconds<=k.from?0:seconds>=k.to?1:ease((seconds-k.from)/(k.to-k.from))}
 // While the rain changes, the ground feels it in this many steps of steady rain.
 const steps=8
 export function wetAt(w:Conditions,seconds:number){
@@ -69,8 +70,15 @@ export function wetAt(w:Conditions,seconds:number){
  for(let i=0;i<steps&&seconds>k.from+i*each;i++)wet=hold(wet,w.rain+(k.rain-w.rain)*ease((i+.5)/steps),min(each,seconds-k.from-i*each))
  return seconds>k.to?hold(wet,k.rain,seconds-k.to):wet
 }
+// The weather after its change, as a record of its own.
+export function endOf(w:Conditions):Conditions|undefined{
+ const k=w.change
+ if(!k)return
+ const {change,...rest}=w
+ return {...rest,rain:k.rain,cloud:k.cloud,mist:k.mist??w.mist,wet:wetAt(w,k.to)}
+}
 export function weatherAt(w:Conditions,seconds:number,out:Weather=weather()):Weather{
- const t=max(0,seconds),s=share(w,t),k=w.change,p=w.seed%6283*.001
+ const t=max(0,seconds),s=turnedAt(w,t),k=w.change,p=w.seed%6283*.001
  out.rain=k?w.rain+(k.rain-w.rain)*s:w.rain
  out.cloud=k?w.cloud+(k.cloud-w.cloud)*s:w.cloud
  out.mist=k?.mist!==undefined?w.mist+(k.mist-w.mist)*s:w.mist

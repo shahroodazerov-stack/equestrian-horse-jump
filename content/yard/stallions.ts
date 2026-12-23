@@ -11,17 +11,19 @@ import type {Kind} from './coat-genes'
 // mares give 0.60 for free jumping, 0.47 to 0.50 for the gaits and 0.32 for the
 // opinion of the test rider, with a warning that such figures are too high,
 // because the judges have read the papers. The same authors quote 0.37 as the
-// European mean for jumping. Ours lie between. Height is 0.53 in German
-// warmbloods. For how easily a young horse takes fright we saw 0.17 with a wide
-// margin. Character is set higher than that, so that it can be felt in one
-// lifetime. The means and spreads are ours.
+// European mean for jumping. Strength and technique take the higher figure, so
+// that one good mare is not a dead end: with a stallion who suits her, a mare
+// for 1.60 m has about three foals in ten for 1.55 m and one in twelve for
+// 1.60 m. Height is 0.53 in German warmbloods. For how easily a young horse
+// takes fright we saw 0.17 with a wide margin. Character is set higher than
+// that, so that it can be felt in one lifetime. The means and spreads are ours.
 export type Quality={key:string,mean:number,spread:number,herits:number}
 export const heredity:readonly Quality[]=[
- {key:'strength',mean:60,spread:12,herits:.50},
+ {key:'strength',mean:60,spread:14,herits:.60},
  {key:'stamina',mean:58,spread:12,herits:.40},
- {key:'supple',mean:59,spread:12,herits:.45},
+ {key:'supple',mean:59,spread:13,herits:.48},
  {key:'rideable',mean:57,spread:13,herits:.35},
- {key:'technique',mean:60,spread:12,herits:.50},
+ {key:'technique',mean:60,spread:14,herits:.60},
  {key:'courage',mean:57,spread:13,herits:.35},
  {key:'calm',mean:52,spread:15,herits:.35},
  {key:'bold',mean:51,spread:15,herits:.35},

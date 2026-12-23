@@ -3,6 +3,7 @@
 import {rand} from './mesh'
 import {challenge,goldTime} from '../content/pace'
 import type {Course} from '../content/courses'
+import {others} from './interface/level'
 
 export type Rider={name:string,team:string,horse:string,skill:number}
 // Fictional riders with their own form. The first few win most weeks.
@@ -25,14 +26,14 @@ const cents=(t:number)=>Math.round(t*100)/100
 export function par(c:Course,build:number){
  return challenge(c)?goldTime(c,build):c.len/[6.46,6.86,6.09][build]
 }
-function round(q:Rider,c:Course,build:number,r:()=>number,forward:number){
- const base=par(c,build)
+function round(q:Rider,c:Course,build:number,r:()=>number,forward:number,level:number){
+ const base=par(c,build),{rail,pace}=others(level)
  let faults=0
  const effort=c.g.filter(g=>g.k&&!g.alt).length
  // Better riders leave the rails up more often. Speed costs a little care.
- for(let i=0;i<effort;i++)if(r()<(.072-.056*q.skill)*(1+forward*.7))faults+=4
+ for(let i=0;i<effort;i++)if(r()<(.072-.056*q.skill)*(1+forward*.7)*rail)faults+=4
  const out=r()<.05-.045*q.skill
- const time=cents(base*(1.104-.098*q.skill*(.45+forward*.55)+.052*r()))
+ const time=cents(base*(1.104-.098*q.skill*(.45+forward*.55)+.052*r())/pace)
  const over=Math.max(0,Math.ceil(time-c.limit))
  return {faults:faults+over,time,out}
 }
@@ -43,14 +44,15 @@ const seeded=(c:Course,season:number)=>{
 }
 const speed=(c:Course)=>challenge(c)||c.mode===3?1:c.id.startsWith('masters')?.2:.7
 export const twoRounds=(c:Course)=>c.id.startsWith('masters')
-export function field(c:Course,build:number,season=0,off?:Course):Line[]{
+// `level` is how strong they are, 100 as in real life: web/interface/level.ts.
+export function field(c:Course,build:number,season=0,off?:Course,level=100):Line[]{
  const r=seeded(c,season),forward=speed(c)
  return roster.map(q=>{
-  const {name,team,horse}=q,first=round(q,c,build,r,forward)
+  const {name,team,horse}=q,first=round(q,c,build,r,forward,level)
   const line:Line={name,team,horse,...first}
   if(!first.out)delete line.out
   if(off&&!first.out&&!first.faults){
-   const second=round(q,off,build,r,1)
+   const second=round(q,off,build,r,1,level)
    line.off={faults:second.faults,time:second.time}
   }
   return line

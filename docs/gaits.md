@@ -2,7 +2,7 @@
 
 `npx tsx tools/gaits.ts` rides the real simulation, poses the real horse and measures it from its joints and its skin, as a gait laboratory would. It takes two seconds and prints the published range beside each number. `tools/shoot/stride.mjs` draws twelve pictures of one stride or one jump, or a film. Measure before and after every change to the way the horse moves.
 
-`VIEW=behind`, `quarter` and `hocks` look from where the player does, `AT=` picks single moments of a jump, `FORM=` draws a bad one and `STYLE=` another horse. `tools/shoot/clay.ts` draws the same sheets as a clay model in two seconds, without a browser and without the render lock.
+`VIEW=behind`, `quarter` and `hocks` look from where the player does, `AT=` picks single moments of a jump, `FORM=` draws a bad one and `STYLE=` another horse. `tools/shoot/clay.ts` draws the same sheets as a clay model in two seconds, without a browser and without the render lock. Its `feel`, `look`, `tank`, `heat`, `hand` and `idle` show what a horse feels, `ride` draws moments of a recorded ride.
 
 Letters in brackets are the [sources](#sources). A real range is the mean minus and plus one standard deviation. Two sources with different means give the range from the lower to the upper one.
 
@@ -118,15 +118,38 @@ Only the legs over the fence have a printed range here. Laboratories publish joi
 | Number | Looks like | Comes from |
 | --- | --- | --- |
 | `deep` | steep, short in the neck, forelegs hang | `JumpReport.off` below 0, all of it at 0.70 m |
-| `long` | flat, forelegs reach, head up | `off` above 0, all of it at 0.80 m |
+| `long` | flat, neck and nose stretched out, forelegs reach | `off` above 0, all of it at 0.80 m |
 | `tired` | low, hollow, hind legs trail | `St.Tank` from .45 down to .10, `impulsion` below .35 |
 | `over` | rounder and tighter, quarters thrown up | `up` against what the height needs, all of it at 1 m/s more; .4 more after a rail was touched |
 
-`formOf()` makes them. The hooves belong to the core: `hoofForm()` moves one by up to about 30 cm in a jump that went wrong, only where it is more than 25 cm from every rail, and `tests/horse/hoof-room.ts` holds the picture to that.
+`formOf()` makes them, and `formAt()` for any moment of a ride from its events. `web/horse/feature.ts` asks before every pose, so a replay, slow motion and a seek backwards show the same jump. The core reports `Chip` and `LongSpot` after the take-off of the same tick: they count only for that fence. Rides from before revision 22 keep the good jump. The hooves belong to the core: `hoofForm()` moves one by up to about 30 cm in a jump that went wrong, only where it is more than 25 cm from every rail, and `tests/horse/hoof-room.ts` holds the picture to that.
 
 ## Each horse its own way of going
 
 `web/horse/style-table.ts`. The core has the length of the stride. The table has what is seen: height of knee and hock, how far the forefoot is thrown on, carriage of neck and nose, how much back and neck swing, ears, how round and tight it jumps, a twist behind. Thalia is the plain one, moved as measured above. `styleOf(mount, seed)` makes one from the traits and training of any horse. All of it is by eye. Nothing was measured on six horses.
+
+## What it feels
+
+`web/horse/reactions.ts` turns the events of a ride and the tick into one set of numbers, the mood, that `pair.ts` adds to the pose. Nothing is remembered between two pictures. At a strength of .3 only somebody who knows horses should see it, at .8 everybody. All of it is by eye, from photographs and Muybridge. No source with angles for a frightened horse was found.
+
+| | What the body does | Lasts |
+| --- | --- | --- |
+| Look | neck up, poll open, ears like two fingers, higher steps, a snort | while `St.LookHow` is above 0 |
+| Spook | crouches, the shoulder drops away from the thing, head and neck stay bent to it, quarters swing out, tail clamps, then flags | 1.4 s |
+| Stumble | root of the neck falls, nose down and out, then the head is thrown up and the hind legs come under. Behind it is a hip that gives way | 1.8 s |
+| Slip | the hip over that foot drops, quarters fall away, neck goes up against it | 0.9 s |
+| Buck | chin to the chest, back like a cat, then the quarters open and twist | 1.3 s |
+| Refusal | sits on the hocks, hollow back, head high, jaw open | 1.7 s |
+| Run-out | neck bent to the hand that holds, shoulder escapes the other way | until he is past or stopped |
+| Rail, rattle | a flinch in the loin and the ears. The next jump is higher (`over`) | 0.6 s |
+| Empty | neck low, on the forehand, flat steps, flanks heave | `St.Tank` below .46 |
+| Hot | neck up, jaw set against the hand, tail lashes | `St.Heat` above .40, the jaw with `St.Hand` |
+
+Rides from before revision 22 know only refusal, run-out and rail. `tests/horse/reactions.test.ts` holds every reaction to 13.5° a tick for any joint, elbows open to 38°, hocks to 60° and every hoof on the ground to the place the core has for it.
+
+`web/horse/life.ts` is what it does when nothing happens: tail at flies and at the leg before some take-offs, an ear back for the rider, a snort, a shake of the head. A horse at leisure also yawns and rests a hind leg. After work it heaves at the walk and at the halt (`s[12]`, also in old rides). The clock and a number of the horse decide, so it can be reproduced.
+
+At the landing the dock is thrown up over the quarters between the first forefoot and the first hind foot, as on Muybridge's plate 638. The hair runs after it and falls over last.
 
 ## What is still wrong in the pose
 
@@ -138,6 +161,8 @@ Only the legs over the fence have a printed range here. Laboratories publish joi
 6. At a canter below 5 m/s and in the first 0.4 s after a landing the wave of the stride is still growing. That hides a jump in the phase, see the last line of the next chapter.
 
 ## What the simulation should change
+
+For the reactions: a slipping hoof should slide (`feet()`), now it stays and only the hip shows it. In a stop both hind feet should come under, now the left one stays far behind and he looks stretched. The ride ends with `Finish`, so there is no room for a buck of joy after a clear round.
 
 For the riding department. File `sim/ride.cpp`, function `feet()`. All of it needs a new ride version, so that old rides keep their score. The hoof stays where it is in the pose, so nothing here can be repaired on our side.
 
