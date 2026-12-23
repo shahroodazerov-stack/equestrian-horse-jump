@@ -4,7 +4,7 @@ import {strict as ok} from 'node:assert'
 import {podium as en} from '../../content/story/en/podium'
 import {podium as de} from '../../content/story/de/podium'
 import {blank,type Fact,type Memory,type Result,type Round,type Rider} from '../../web/career/facts'
-import {podium,placeOf,type Page} from '../../web/career/podium'
+import {chosen,podium,placeOf,type Page} from '../../web/career/podium'
 import {play} from '../../tools/career/play'
 
 const start=Date.now(),parts=['call','page','see','line'] as const
@@ -22,7 +22,8 @@ function read(m:Memory,q:Result,heard:string[],time?:number):{en:Page,de:Page}|u
  const size=heard.length,b=podium(m,q,o,heard,'de')!;ok.equal(b.key,a.key,'The same page in both languages');ok.equal(b.who,a.who);ok.equal(!!b.late,!!a.late)
  ok.deepEqual(podium(m,q,o,heard,'en'),a,'Drawn again, the same');ok.equal(heard.length,size,'Asked again, nothing is chosen again')
  for(const [l,p] of [['en',a],['de',b]] as const){sound(p.call,l+' call',190);sound(p.see,l+' '+p.key,150);ok.ok(p.line&&p.who,p.key);sound(p.line!,l+' '+p.key);if(p.late)sound(p.late,l+' '+p.key)}
- for(const t of heard.at(-1)!.split(' ').slice(1))seen.add(t)
+ for(const t of chosen(heard.at(-1)!))seen.add(t)
+ ok.ok(heard.every(t=>t.length<=40),'A career drops longer entries when it is loaded: '+heard.at(-1))
  return {en:a,de:b}
 }
 // --- Each kind of page, brought about and asked until it has said all it can --------
@@ -61,6 +62,8 @@ for(const p of parts)for(const k of Object.keys(en[p]))en[p][k].forEach((_,i)=>o
 ok.equal(podium(memory([...plain]),result({pos:4}),{at:1,seed:1,names},[],'en'),undefined);ok.equal(podium(memory([...plain]),result({pos:1,cls:'nations',team:5}),{at:1,seed:1,names},[],'en'),undefined)
 // Nobody stands beside you and speaks before you have met.
 {const c=beat('luana',2),r=round({}),q=result({...c.q}),m=memory([...c.past,r,q]);ok.notEqual(podium(m,q,{at:q.at,seed:5,names},[],'en')!.who,'luana');m.facts.unshift({k:'said',at:at(1,9),scene:'onenil',who:'luana'});ok.equal(podium(m,q,{at:q.at,seed:5,names},[],'en')!.who,'luana')}
+// Words that a later version no longer has are chosen again, and not a hole.
+{const r=round({}),q=result({}),m=memory([...plain,r,q]),heard:string[]=[];read(m,q,heard);const id=heard[0].split(' ')[0];for(const odd of ['win/99 sunday/1/1','gone/0 gone/0','win/0 sunday/99/','win/0','']){const h=['oxer/1',id+' '+odd];ok.ok(podium(m,q,{at:q.at,seed:5,names},h,'en')!.see,odd);ok.equal(h.length,2);ok.notEqual(h[1],id+' '+odd)}}
 // What comes after a class does not change its page.
 {const r=round({}),q=result({}),m=memory([...plain,r,q]),heard:string[]=[],a=read(m,q,heard)!;m.facts.push(round({at:at(3,30)}),result({at:at(3,30)}));ok.deepEqual(podium(m,q,{at:q.at,seed:5,names},heard,'en'),a.en)}
 
