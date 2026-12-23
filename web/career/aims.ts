@@ -40,7 +40,7 @@ export function aims(m:Memory,o:Now):Aims{
   if(!next)return tired&&tired.fresh<70?{k:'home',h:tired.h}:{k:'none'}
   const at={place:next.place,at:next.at},here=o.classes??[]
   for(const q of o.horses){
-   const f=fears(m,q.h).find(f=>f.stops.length>1&&!f.healed&&o.at-f.stops.at(-1)!.at<40&&(f.kind!=='water'||!here.length||here.some(c=>has({at:next.at,place:next.place,cls:c.cls,tall:c.tall,stage:0},'water').length)))
+   const f=fears(m,q.h).find(f=>f.stops.length>1&&!f.healed&&o.at-f.stops.at(-1)!.at<20&&(f.kind!=='water'||!here.length||here.some(c=>has({at:next.at,place:next.place,cls:c.cls,tall:c.tall,stage:0},'water').length)))
    if(f){facts.near=f.stops.slice(-2);return {k:'over',h:q.h,kind:f.kind,...at}}
   }
   const cup=railed(m,{last:true,from:o.at-10}).at(-1);if(cup&&!rounds(m,{from:cup.round.at+1}).some(r=>r.stage&&done(r))&&o.horses.some(q=>q.h===cup.round.h)){facts.near=[cup.round,cup.result];return {k:'finish',h:cup.round.h,...at}}

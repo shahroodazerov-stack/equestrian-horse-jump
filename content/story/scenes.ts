@@ -394,7 +394,7 @@ export const scenes:Scene[]=[
   effects:(m,o,f)=>[[{k:'sell',h:f.h!,to:'valentin',price:f.less!}],[{k:'sell',h:f.h!,to:'valentin',price:f.money!}],[{k:'refuse',h:f.h!,to:'valentin',price:f.money!}]]},
  {id:'corrected',who:'valentin',where:['arrive','market','evening'],often:'horse',weight:74,
   find:(m,o)=>{
-   const t=trades(m).find(f=>f.what==='refused'&&f.to==='valentin'&&f.price&&o.at-f.at>=36&&o.horses.some(q=>q.h===f.h&&q.worth));if(!t)return
+   const t=trades(m).filter((f,_,list)=>f.what==='refused'&&f.to==='valentin'&&!list.some(g=>g.what==='refused'&&g.h===f.h&&g.at>f.at)).find(f=>f.price&&o.at-f.at>=36&&o.horses.some(q=>q.h===f.h&&q.worth));if(!t)return
    const now=good(in_(o,t.h)!.worth!*1.25),since=results(m,{h:t.h,from:t.at+1}),wins=since.filter(f=>f.pos===1).length,up=now>t.price!*1.12;if(!up&&now>t.price!*.92||!since.length)return
    return {facts:[t,...since.filter(f=>f.pos===1).slice(-2)],h:t.h,then:t,money:t.price,less:now,num:{wins},only:up?wins?[0,1]:[1]:[2,3]}
   }},
@@ -433,7 +433,7 @@ function offer(m:Memory,o:Moment,stops:boolean):Found|undefined{
   // Two good days are luck. A win, or three of them, and at a height that asks something.
   if(minds!==stops||rounds(m,{h:q.h}).length<8||list.filter(f=>f.tall>=120).length<(list.some(f=>f.pos===1&&f.tall>=120)?1:3))continue
   const money=good(q.worth*1.25),all_=results(m,{h:q.h,from:stamp(seasonOf(o.at),1)})
-  return {facts:[...list.slice(-3),...(minds?f.stops.slice(-2):[])],h:q.h,then:list.at(-1),money,less:good(money*.75),times:f.stops.length,num:{count:all_.length,top:list.length}}
+  return {facts:[...list.slice(-3),...(minds?f.stops.slice(-2):[])],h:q.h,then:list.at(-1),money,less:good(money*.75),times:f.stops.length,num:{count:all_.length,top:list.length},only:stops||all_.length>5?undefined:[1]}
  }
 }
 export type {Trade,Fact}
