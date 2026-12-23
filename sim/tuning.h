@@ -81,15 +81,20 @@ X(foldTimeHind, .30f,  "s",     "the hind legs fold more slowly") \
 X(cup,          .034f, "m",     "a pole stands a harder knock") \
 /* Distance */ \
 X(eyeOff,       .012f, "share", "the horse helps more by himself") \
-X(eyeLittle,    .05f,  "share", "the small help with the distance does more") \
+X(eyeLittle,    .07f,  "share", "the small help with the distance does more") \
 X(eyeFull,      .09f,  "share", "the full help with the distance does more") \
 X(eyeError,     .33f,  "m",     "the full help misses by more") \
 X(tooDeep,      .70f,  "m",     "he puts up with a deeper spot before he adds or stops") \
 X(tooLong,      .70f,  "m",     "he goes from farther off before he adds a stride") \
 X(askPull,      .85f,  "cost",  "the aid makes him leave out a stride more readily") \
 X(chipShort,    .40f,  "share", "the short stride he can put in is longer, so it helps less") \
-X(firstShort,   .25f,  "share", "the first stride after a fence is shorter, so doubles ride longer") \
-X(lastShort,    .17f,  "share", "the last stride before a fence is shorter") \
+X(firstShort,   .30f,  "share", "the first stride after a fence is shorter, so doubles ride longer") \
+X(lastShort,    .215f, "share", "the last stride before a fence is shorter") \
+X(firstHigh,    .25f,  "1/m",   "and shorter still after a high fence") \
+X(lastHigh,     .21f,  "1/m",   "and shorter still before a high fence") \
+X(firstWide,    .09f,  "1/m",   "but longer after a spread") \
+X(lastWide,     .13f,  "1/m",   "but longer before a spread") \
+X(longBefore,   .05f,  "share", "the last stride but one is longer") \
 /* The aid: when, before the hind feet push */ \
 X(aidRise,      .17f,  "s",     "the aid has to come earlier") \
 X(aidHold,      .30f,  "s",     "an early aid costs nothing for longer") \

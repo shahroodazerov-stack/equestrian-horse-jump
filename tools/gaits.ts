@@ -3,17 +3,19 @@
 //   npx tsx tools/gaits.ts              every gait and one jump
 //   npx tsx tools/gaits.ts canter jump  only these
 //   JSON=out.json                       the numbers and the curves as well
+//   RIDE22=public/ride22.wasm           the ride from version 22 on, or a trial build of it
 // docs/gaits.md explains each line and holds the sources of the published ranges.
 import {readFileSync,writeFileSync} from 'node:fs'
 import * as T from 'three'
 import {mare} from '../tests/rig-canvas'
 import {Sim,empty} from '../web/sim'
 import {Run} from '../web/run'
+import {Core} from '../web/ride/core'
 import {schooling,xc,terrain} from '../content/courses'
 import {landmarks} from '../web/anatomy'
 const {pair}=await import('../web/pair')
 
-const wasm=new WebAssembly.Module(readFileSync('public/ride.wasm')),deg=180/Math.PI
+const later=process.env.RIDE22,wasm=new WebAssembly.Module(readFileSync(later??'public/ride.wasm')),revision=later?22:undefined,deg=180/Math.PI
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),top=V(.41,1.545)
 const LEGS=['LH','LF','RH','RF'],FEET=['left hind','left fore','right hind','right fore']
 const actors=[pair(await mare(true),0,0,true),pair(await mare(true),0,2,true,xc)]
@@ -75,9 +77,10 @@ export function measure(actor:Actor,s:Float32Array,far:number):Sample{
 // A long straight line without fences, at a steady pace on level ground.
 export function flat(gait:number,pace:number){
  const field=gait===4,c=field?xc:schooling,actor=actors[Number(field)],out:Sample[]=[]
- const sim=new Sim(wasm,{...c,g:c.g.map(g=>({...g,p:[g.p[0]+400,g.p[1]] as [number,number]})),spawn:[0,-28],yaw:0},0),s=sim.state
+ const open={...c,g:c.g.map(g=>({...g,p:[g.p[0]+400,g.p[1]] as [number,number]})),spawn:[0,-28] as [number,number],yaw:0}
+ const sim=later?new Core(wasm,open,{start:0}):new Sim(wasm,open,0),s=sim.state
  let far=0
- for(let i=0;i<940;i++){
+ for(let i=0;i<1060;i++){
   const cmd=empty();if(i<gait)cmd[5]=1
   cmd[1]=pace;sim.step(cmd,()=>{});far+=s[4]/120
   if(i<700)continue
@@ -86,14 +89,14 @@ export function flat(gait:number,pace:number){
    for(let l=48;l<64;l+=4)f[l+1]-=terrain(s[1]+Math.sin(s[3])*f[l]+Math.cos(s[3])*f[l+2],s[2]+Math.cos(s[3])*f[l]-Math.sin(s[3])*f[l+2])-s[33]
    f[1]=level[0];f[2]=level[1];f[33]=terrain(level[0],level[1])
   }
-  actor.pose(f,s[0]/120,0,Infinity,false,0,0);out.push(measure(actor,f,far))
+  actor.pose(f,s[0]/120,0,Infinity,false,0,0,undefined,revision);out.push(measure(actor,f,far))
  }
  return out
 }
 
 // One fence of the schooling round, from three strides before to two after.
 export function jump(index=3){
- const run=new Run(wasm,schooling,0,0),s=run.s,out:Sample[]=[],actor=actors[0];let far=0,launch=0
+ const run=new Run(wasm,schooling,0,0,0,0,undefined,{version:revision??21}),s=run.s,out:Sample[]=[],actor=actors[0];let far=0,launch=0
  const all:{f:Float32Array,far:number,land:number,prep:number,lean:number,look:{eye:number,head:number},shoes:number[]}[]=[]
  for(let i=0;i<7000&&!run.finished;i++){
   const cmd=empty();cmd[6]=0;if(i<3)cmd[5]=1
@@ -160,7 +163,8 @@ export function leap(j:ReturnType<typeof jump>){
  const {out,launch,rail,height,spread}=j,k0=out.findIndex(q=>q.tick>=launch),n=out.length
  // On the ground means that the skin of the hoof is there, whatever the state says.
  const low=(q:Sample,i:number)=>Math.min(...q.sole[i].map(p=>p.y))<.018
- const off=LEGS.map((_,i)=>{let k=k0;while(k<n&&low(out[k],i))k++;return k})
+ // The second hind foot comes down up to a tenth of a second after the first.
+ const off=LEGS.map((_,i)=>{let k=k0;if(i%2===0)while(k<k0+14&&!low(out[k],i))k++;while(k<n&&low(out[k],i))k++;return k})
  const on=LEGS.map((_,i)=>{let k=Math.max(off[i],k0+40);while(k<n&&!low(out[k],i))k++;return k})
  const leave=Math.max(off[0],off[2]),land=Math.min(on[1],on[3]),fly=out.slice(leave,land)
  const toe=(k:number,i:number)=>out[k].sole[i][0].x,over=(i:number)=>{const v=out.slice(leave,land),q=v.reduce((a,b)=>Math.abs(b.sole[i][0].x-rail)<Math.abs(a.sole[i][0].x-rail)?b:a);return Math.min(...q.sole[i].map(p=>p.y))-height}
