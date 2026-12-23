@@ -944,7 +944,7 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false,cinematic=false)
   {ground:court?'sand':'turf',y:field(c,x,-v)+(c.mode===2?.045:.004)})
  sc.add(flung.mesh)
  // Every contact marks the ground and throws some of it up.
- const footing=print&&{stepAt(m:Impression){print.stepAt(m);flung.strike(m)},clear(){print.clear();flung.clear()}}
+ const footing=print&&{stepAt(m:Impression){print.stepAt(m);flung.strike(m);open?.tread(m)},clear(){print.clear();flung.clear();open?.settle()}}
  const lenses=roster.filter(p=>p.stand&&cast.lens.includes(p.who??-1)),seats=roster.filter(p=>!p.stand)
  const reply=answers(sc,c,{press:lenses.map(p=>({x:p.x,y:p.y+1.52,z:p.z})),crowd:seats.filter((_,i)=>i%Math.max(1,Math.round(seats.length/260))===0).map(p=>({x:p.x,y:p.y+.95,z:p.z})),night:c.night,low:performanceMode,open:!c.night&&!['hall','glass'].includes(stops[c.circuit?.site??0].scene),light:(sc.userData.white as number|undefined)??1})
  const people=crowd(sc,roster.splice(0),c,performanceMode,c.night||light.soft?undefined:light.sun)

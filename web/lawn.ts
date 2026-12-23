@@ -8,6 +8,7 @@ import {bendAt} from './turf'
 import type {Impression} from './footing'
 import type {Ground} from './ground-scan'
 import type {Course} from '../content/courses'
+import {wake,wakeShader} from './wake'
 
 const prints=20
 let image:HTMLImageElement|undefined,cards:T.Texture|undefined
@@ -137,6 +138,7 @@ function blades(sc:T.Scene,site:Site,records:Impression[],low:boolean,sun:T.Vect
     float c=cos(root.z),s=sin(root.z);
     float lean=(look.z*.55+.22*sin(at.x*3.1+at.y*1.7))*position.y*h+load*.05*position.y;
     vec3 transformed=vec3(at.x+c*position.x*${wide.toFixed(3)}-s*lean+push.x*load*.5*position.y,ground+h*position.y-.004,at.y+s*position.x*${wide.toFixed(3)}+c*lean+push.y*load*.5*position.y);
+    ${site.uniforms.wake?'{vec2 b_=bow(at)*position.y*h*1.5;transformed.xz+=b_;transformed.y-=dot(b_,b_)/max(h,.05)*.45;}':''}
     if(tall<.06)transformed=vec3(0.,-50.,0.);
     lawnBase*=look.w*(1.-.35*load);
    `)
@@ -185,8 +187,8 @@ export function wildMeadow(sc:T.Scene,chart:T.Texture,ground:T.Texture,box:T.Vec
  const v3=(v:readonly number[])=>`vec3(${v.map(n=>n.toFixed(4)).join(',')})`
  return blades(sc,{height:.225*look.tall,key:'wild'+look.base.join()+look.tall+(look.above??''),dispose:[],
   layers:low?[{span:22,density:9,wide:.34}]:[{span:17,density:60,wide:.20},{span:54,density:16,wide:.30},{span:176,density:3.6,wide:.66}],
-  uniforms:{chart_:{value:chart},relief_:{value:ground},box_:{value:box},cells_:{value:cells}},
-  declare:`uniform sampler2D chart_,relief_;uniform vec4 box_;uniform vec2 cells_;
+  uniforms:{wake,chart_:{value:chart},relief_:{value:ground},box_:{value:box},cells_:{value:cells}},
+  declare:`${wakeShader}uniform sampler2D chart_,relief_;uniform vec4 box_;uniform vec2 cells_;
    float hash2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
    float soft(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash2(i),hash2(i+vec2(1.,0.)),f.x),mix(hash2(i+vec2(0.,1.)),hash2(i+1.),f.x),f.y);}`,
   place:`

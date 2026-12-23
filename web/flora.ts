@@ -1,3 +1,4 @@
+import {wake,wakeShader} from './wake'
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 
@@ -52,8 +53,13 @@ const sway=`
   #endif
   float loose=color.a*color.a*.05*air.y,wave=air.x*2.1+dot(stand[3].xz,vec2(.29,.47))+dot(position.xz,vec2(1.7,2.3));
   vec3 push_=vec3(cos(air.z),0.,sin(air.z))*loose*(.6+.4*sin(wave))+vec3(sin(wave*2.7),.35*sin(wave*3.3),cos(wave*2.3))*loose*.16;
+  #ifdef SEASON
+  // Stems give way to a passing horse.
+  {vec2 b=bow(stand[3].xz)*clamp(position.y*length(stand[1].xyz),0.,1.2)*.9;push_.xz+=b;push_.y-=dot(b,b)*.5;}
+  #else
   {vec2 r_=stand[3].xz+(mat3(stand)*position).xz-passing.xy;float k_=color.a*color.a*exp(-dot(r_,r_)/6.5);push_+=vec3(passing.z,0.,passing.w)*k_*(.013+.007*sin(wave*7.));
    vec2 g_=stand[3].xz+(mat3(stand)*position).xz-landed.xy;float d_=length(g_);if(landed.z>=0.)push_+=vec3(g_.x,.35*d_,g_.y)/max(d_,.3)*color.a*color.a*landed.w*.11*exp(-d_*d_/16.-landed.z*2.5)*sin(landed.z*21.-d_*1.7);}
+  #endif
   transformed+=(transpose(mat3(stand))*push_)/dot(stand[0].xyz,stand[0].xyz);
  }`
 const lit=`
@@ -72,8 +78,8 @@ const lit=`
 function leafage(map:T.Texture,air:T.IUniform,season=false){
  const mat=new T.MeshStandardMaterial({map,side:T.DoubleSide,roughness:.72,vertexColors:true})
  mat.onBeforeCompile=s=>{
-  Object.assign(s.uniforms,{air,...stirred})
-  s.vertexShader='#ifdef SEASON\nattribute vec3 season;\n#else\nattribute vec3 dyeMain,dyeOther;\n#endif\nuniform vec3 air;uniform vec4 landed,passing;varying vec4 leafy;varying vec3 petal;\n'+s.vertexShader
+  Object.assign(s.uniforms,{air,...stirred});if(season)s.uniforms.wake=wake
+  s.vertexShader=(season?wakeShader:'')+'#ifdef SEASON\nattribute vec3 season;\n#else\nattribute vec3 dyeMain,dyeOther;\n#endif\nuniform vec3 air;uniform vec4 landed,passing;varying vec4 leafy;varying vec3 petal;\n'+s.vertexShader
    .replace('#include <color_vertex>',`leafy=color;
     #ifdef SEASON
     petal=season;

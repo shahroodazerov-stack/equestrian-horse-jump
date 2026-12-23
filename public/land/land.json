@@ -115,6 +115,26 @@
   "low": -1.2,
   "high": 11.447
  },
+ "flathead": {
+  "low": -1.2,
+  "high": 5.484
+ },
+ "gericino": {
+  "low": -1.2,
+  "high": 7.195
+ },
+ "asama": {
+  "low": -1.2,
+  "high": 10.153
+ },
+ "vivaro": {
+  "low": -1.2,
+  "high": 6.409
+ },
+ "atholl": {
+  "low": -1.2,
+  "high": 6.732
+ },
  "doha": {
   "low": -1.2,
   "high": 0.816
@@ -122,25 +142,5 @@
  "london": {
   "low": -1.2,
   "high": 1.278
-  },
- "bernese": {
-  "low": -1.2,
-  "high": 22.956
- },
- "barva": {
-  "low": -1.2,
-  "high": 7.426
- },
- "luberon": {
-  "low": -1.2,
-  "high": 3.959
- },
- "affric": {
-  "low": -1.2,
-  "high": 9.968
- },
- "oshino": {
-  "low": -1.2,
-  "high": 12.094
  }
 }

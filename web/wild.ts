@@ -18,6 +18,11 @@ import {loadWalls} from './estate'
 import {loadHouses} from './wild-houses'
 import {loadAnimals,pastures,wildLife} from './wild-life'
 import {wallOf,rockWall,waterfall} from './wild-falls'
+import {follow} from './wake'
+import {resting} from './flush'
+import {kickUp} from './kick-up'
+import {dressFences} from './fence-dress'
+import type {Impression} from './footing'
 import {settle,onRow,type Field} from './wild-homes'
 
 const deg=Math.PI/180
@@ -219,14 +224,17 @@ export function wildLand(sc:T.Scene,c:Course,low:boolean){
  // People first, then the woods around them.
  const homes=settle(root,r,sun,low),meadows=pastures(r,homes.keep),plan=woods(r,homes.keep,homes.trees,low),{map,wood}=survey(r,[...plan.map(p=>({x:p.x,z:p.z,w:p.w,h:p.h})),...homes.solid],sun)
  const tiles=groundTiles(root,r,groundMaterial(r,sun,focus,clock,low),low);tiles(c.spawn[0],-c.spawn[1])
- boulders(root,r,homes.keep,low);rockWall(root,r,low);root.userData.homes=homes.homes;root.userData.herds=meadows
+ dressFences(root,r,low);boulders(root,r,homes.keep,low);rockWall(root,r,low);root.userData.homes=homes.homes;root.userData.herds=meadows
  const wave=forest(root as unknown as T.Scene,plan,'wild-'+c.land,false,{name:'Trees'}),plants=ground(sc,r,wood,homes.fields,low)
  const cells=new T.Vector2(r.nx,r.nz),blades=b.blade.cover>0?(sunny:T.Vector3)=>wildMeadow(sc,map,r.ground,r.box,cells,b.blade,[],low,sunny):undefined
  let tick=0
- const roam=wildLife(root,r,meadows,key,rig.sky,clock,low);roam(V(c.spawn[0],2,-c.spawn[1]))
- return {root,blades,wild:plants&&{select:(camera:T.PerspectiveCamera)=>{plants.select(camera);tiles(camera.position.x,camera.position.z);roam(camera.position)}},
+ const life=wildLife(root,r,meadows,key,rig.sky,clock,low),flushed=resting(root,r,clock,low,[...homes.keep,...meadows.map(m=>({x:m.x,v:m.v,r:15}))]);life.roam(V(c.spawn[0],2,-c.spawn[1]))
+ const litter=({autumn:'leaves',blossom:'petals',jungle:'litter',heather:'litter'} as const)[c.land as 'autumn'],kick=litter&&kickUp(root,litter,(x,v)=>r.height(x,v),sun,key,rig.sky,clock,low)
+ return {root,blades,wild:plants&&{select:(camera:T.PerspectiveCamera)=>{plants.select(camera);tiles(camera.position.x,camera.position.z);life.roam(camera.position)}},
   // Water and air want the fog and sky, which are set up after the ground.
   finish(){wildWater(sc,root,r,sun,key,rig.sky,clock,low);waterfall(root,r,key,rig.sky,clock);mist(root,r,sc,sun,key,clock,low);adrift(root,b,sun,key,rig.sky,clock,low)},
-  step(s:Float32Array){tick=s[0];clock.value=tick/120;focus.value.set(s[1],s[33],-s[2]);wave(tick);plants?.update(s);homes.step?.(tick/120)}}
+  // Leaves fly from the hooves.
+  tread:(m:Impression)=>kick?.strike(m),settle:()=>kick?.clear(),
+  step(s:Float32Array){tick=s[0];clock.value=tick/120;focus.value.set(s[1],s[33],-s[2]);follow(s);life.meet(s);flushed(s);wave(tick);plants?.update(s);homes.step?.(tick/120)}}
 }
 void trailOf
