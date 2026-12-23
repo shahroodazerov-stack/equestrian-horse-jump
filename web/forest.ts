@@ -39,11 +39,11 @@ Object.assign(regions,{
  september:{palm:[],olive:['leaf1','maple0+','leaf0','oak0+','leaf2','oak2+','leaf1','maple0','leaf0'],pine:['leaf2','pine0'],cypress:['fir1'],scrub:['bush0','bush2','small0']}
 })
 for(const r of [south,parkland,alps,...Object.values(regions)])r.palm=['tropics','gums'].some(k=>regions[k]===r)?palm:['palm2','palm1']
-function palette(site:number|string,field:boolean){
+export function palette(site:number|string,field:boolean){
  if(field)return south
  if(typeof site==='string')return regions[site]??parkland
- const scene=stops[site].scene
- return scene==='alpine'?alps:['athens','villa','harbour','crescent'].includes(scene)?south:parkland
+ const {scene,region}=stops[site]
+ return scene==='alpine'||region==='alps'||region==='foothills'?alps:['athens','villa','harbour','crescent'].includes(scene)?south:parkland
 }
 // A plus stands for the summer dress of a tree pictured in autumn, a bang for
 // another dye on the same picture: first gold on a birch in summer, dark red on
@@ -119,7 +119,7 @@ const placing=(roof:boolean,depth:boolean,sides:number)=>{const wide=sides>6?4:3
 `}
 export type Look={tint?:(p:Plant)=>T.Color,name:string}
 // Garden shrubs were scanned in a wet spring. Bring them to high summer.
-const season:Record<string,[number,number,number]>={birch0:[.80,.72,1.02],bush0:[.70,.56,.74],bush1:[.74,.76,.72],banana0:[.66,.74,.62],banana1:[.62,.72,.60],treefern0:[.80,.84,.72],'beech0+':[.23,.52,.85],'beech1+':[.36,.80,1],'spruce1!':[1.02,1.0,.80],bamboo0:[.62,.70,.80],'maple1!':[.80,.40,.92],'oak0!':[.62,.44,.90],'oak0+':[.29,.53,.80],'maple0+':[.29,1.05,1.2],'birch0!':[2.5,1.5,.42],thicket0:[.72,.86,.72],thicket1:[.70,.86,.70],giant0:[.84,.94,.84],giant1:[.80,.92,.80]}
+const season:Record<string,[number,number,number]>={birch0:[.80,.72,1.02],bush0:[.70,.56,.74],bush1:[.74,.76,.72],banana0:[.66,.74,.62],banana1:[.62,.72,.60],treefern0:[.80,.84,.72],'beech0+':[.23,.52,.85],'beech1+':[.36,.80,1],'spruce1!':[1.02,1.0,.80],bamboo0:[.44,.53,.60],'maple1!':[.80,.40,.92],'oak0!':[.62,.44,.90],'oak0+':[.29,.53,.80],'maple0+':[.29,1.05,1.2],'birch0!':[2.5,1.5,.42],thicket0:[.72,.86,.72],thicket1:[.70,.86,.70],giant0:[.84,.94,.84],giant1:[.80,.92,.80]}
 // Plants that never grow into trees, in metres.
 const tallest:Record<string,number>={banana0:5.6,banana1:6.4,treefern0:5.2,flower0:2.6,flower1:2.8,flower2:2.2}
 type Stand={name:string,place:T.InstancedBufferAttribute,shape:T.InstancedBufferAttribute,dye:T.InstancedBufferAttribute,geometries:T.InstancedBufferGeometry[],meshes:T.Mesh[],e:Entry,reach?:T.IUniform<number>}

@@ -70,7 +70,7 @@ export const planters:Record<string,(s:Site)=>readonly [string,number]>={
  blossom:({x,v,edge,crest,d,q})=>{
   const dark=noise(x*.017+23,v*.017+5)*.68+noise(x*.055,v*.055+17)*.32+.035*clip(crest)+.09*smooth(24,70,d)
   if(dark>.635)return deal(q(),['spruce1!',.62,22],['spruce1!',.20,15],['pine2',.18,13])
-  if(noise(x*.031+71,v*.031+2)*.8+noise(x*.11,v*.11+6)*.2>.715&&d>17)return ['bamboo0',8.5]
+  if(noise(x*.031+71,v*.031+2)*.8+noise(x*.11,v*.11+6)*.2>.70&&d>42)return ['bamboo0',9]
   if(edge<.42)return deal(q(),['cherry0',.74,9.2],['cherry1',.18,10],['pine2',.08,12])
   return deal(q(),['cherry0',.44,9.2],['cherry1',.46,10.4],['cherry2',.04,8],['spruce1!',.06,20])
  },
@@ -155,10 +155,15 @@ export function woods(r:Relief,keep:readonly Spot[],gardens:readonly {kind:Speci
  const quiet=(x:number,v:number,far:number)=>c.g.every(g=>!g.k||Math.hypot(g.p[0]-x,g.p[1]-v)>far)
  // The ways that lead to a fence. A bough may hang over the ride behind the last one, long before the next.
  const leads=across[c.land!]?jumps.flatMap(g=>{let k=0,best=1e9;R.forEach((p,i)=>{const e=(p[0]-g.p[0])**2+(p[1]-g.p[1])**2;if(e<best){best=e;k=i}});let i=k;while(i>0&&metres[k]-metres[i]<64)i--;return R.slice(i,k+1)}):[]
- const bough=across[c.land!];if(bough)for(const [k,at] of bough.at.entries())for(let j=0;j<40;j++){
-  const [x,v,dx,dv]=along(at*whole+j*4),side=(j+k)%2?1:-1,px=x+dv*side*bough.side,pv=v-dx*side*bough.side
-  if(!quiet(px,pv,21)||leads.some(p=>(p[0]-px)**2+(p[1]-pv)**2<12.8*12.8)||wet(px,pv,2.5)||!free(px,pv,3)||r.near(px,pv)<bough.side-.8)continue
-  clear_(px,pv,7.4);add('olive',px,pv,bough.h,.12,bough.name,true);break
+ const bough=across[c.land!];if(bough)for(const [k,at] of bough.at.entries()){
+  // Two on each side where there is room for them: the boughs meet above the rider.
+  const own:[number,number][]=[]
+  for(let j=0;j<40&&own.length<5;j++)for(const side of (j+k)%2?[1,-1]:[-1,1]){
+   const [x,v,dx,dv]=along(at*whole+j*4),out=bough.side*(own.length?1.06:1),px=x+dv*side*out,pv=v-dx*side*out
+   if(own.some(o=>Math.hypot(o[0]-px,o[1]-pv)<11.5)||!quiet(px,pv,21)||leads.some(p=>(p[0]-px)**2+(p[1]-pv)**2<12.8*12.8)||wet(px,pv,2.5)||!free(px,pv,3)||r.near(px,pv)<bough.side-.8)continue
+   if(own.length&&Math.hypot(own[0][0]-px,own[0][1]-pv)>36)continue
+   clear_(px,pv,own.length?5.2:7.4);const n=own.length;own.push([px,pv]);add('olive',px,pv,n?bough.h*(.80+.12*q()):bough.h,.12,n%2?'cherry1':bough.name,true)
+  }
  }
  const alone=lone[c.land!];if(alone)for(const at of alone.at){
   let best=-1e9,spot:readonly [number,number]|undefined
@@ -196,7 +201,7 @@ const stand:Record<string,(x:number,v:number,wood:number,d:number,wet:number,slo
 }
 // Plants around the rider in three levels of detail.
 function ground(sc:T.Scene,r:Relief,wood:(x:number,v:number)=>number,fields:readonly Field[],low:boolean){
- const {b,c}=r,kinds:string[]=[...new Set(b.herbs.map(h=>h[0])),...(fields.length?['lavender']:[])],rows=kinds.length-1,width=9,range=low?3:5,grid=2*range+1,amount=low?52:c.land==='shore'?78:116,capacity=grid*grid*amount
+ const {b,c}=r,kinds:string[]=[...new Set(b.herbs.map(h=>h[0])),...(fields.length?['lavender']:[])],rows=kinds.length-1,width=9,range=low?3:5,grid=2*range+1,amount=low?52:c.land==='shore'?78:c.land==='blossom'?90:116,capacity=grid*grid*amount
  const live=undergrowth(sc,kinds,capacity);if(!live)return
  const roots=new Float32Array(16*capacity),tints=new Float32Array(3*capacity),kind=new Uint8Array(capacity),cells=Array.from({length:grid*grid},()=>({x:Infinity,v:Infinity})),wrap=(n:number)=>(n%grid+grid)%grid
  const matrix=new T.Matrix4(),size=new T.Vector3(),lean=new T.Matrix4(),seen=new T.Vector3(Infinity,0,0);let hx=0,hv=0,oa=Infinity,ob=Infinity,stale=true

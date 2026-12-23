@@ -61,7 +61,7 @@ export const biomes:Record<string,Biome>={
   water:{deep:0x1c4a48,shallow:0x679683,clear:.8,rush:.25},
   woods:{...none,olive:['cherry0','cherry1','cherry2'],pine:['pine2','spruce1'],cypress:['spruce1!'],palm:['bamboo0'],scrub:['flower0','flower1','bush0']},wood:[.46,.36,.38],
   dense:{near:.52,inside:.22,hills:.55,clear:12,shrubs:.10,size:9.5,mix:[.62,.22,.16]},
-  herbs:[['petals',.66,1.55,.6],['green',.17,.95,0],['meadow',.15,.95,0],['fern',.05,.8,1],['wild',.06,.9,.3]],
+  herbs:[['petals',.70,1.5,.78],['green',.17,.95,0],['meadow',.15,.95,0],['fern',.05,.8,1],['wild',.06,.9,.3]],
   canvas:0x8a3346,
   blade:{tall:.95,cover:.95,base:[.105,.165,.036],ripe:[.17,.19,.07]},drift:'petals',mist:.35,village:'minka',style:'setagaya',stones:.8,span:'red',rows:{kind:'olive',gap:10.5,off:13.4,share:.66,size:9.5}},
  lavender:{plate:24,sun:[17,252],rig:{sun:4.9,tint:[1.22,1,.66],sky:.95,exposure:1.60,disc:true},haze:.00085,horizon:'vivaro',murk:2.2,view:[157,60,.35],
