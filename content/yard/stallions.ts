@@ -7,12 +7,14 @@ import type {Kind} from './coat-genes'
 
 // --- What is inherited besides colour ----------------------------------------
 // Mean and spread of each quality in ordinary riding horse mares, and the share
-// of the differences that comes from the blood. Studies of warmbloods give 0.23
-// to 0.65 for free jumping, 0.14 to 0.27 for results in the ring, 0.38 to 0.42
-// for the gaits, 0.31 to 0.53 for height, and 0.17 with a wide margin for how
-// easily a young horse takes fright. Ceilings are nearer to a free jumping test
-// than to a result. Character is set higher than the one study found, so that
-// it can be felt in one lifetime. The means and spreads are ours.
+// of the differences that comes from the blood. Field tests of Polish warmblood
+// mares give 0.60 for free jumping, 0.47 to 0.50 for the gaits and 0.32 for the
+// opinion of the test rider, with a warning that such figures are too high,
+// because the judges have read the papers. The same authors quote 0.37 as the
+// European mean for jumping. Ours lie between. Height is 0.53 in German
+// warmbloods. For how easily a young horse takes fright we saw 0.17 with a wide
+// margin. Character is set higher than that, so that it can be felt in one
+// lifetime. The means and spreads are ours.
 export type Quality={key:string,mean:number,spread:number,herits:number}
 export const heredity:readonly Quality[]=[
  {key:'strength',mean:60,spread:12,herits:.50},
@@ -30,8 +32,8 @@ export const heredity:readonly Quality[]=[
  {key:'size',mean:67,spread:4,herits:.53}   // centimetres above one metre
 ]
 export const heredityFrom:[string,string][]=[
- ['Free jumping and jumping under rider, Swedish stallion tests and Dutch first inspections, search summaries only','https://pub.epsilon.slu.se/id/document/857'],
- ['Height 0.53, German warmbloods, 2024, search summary only','https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11177368/'],
+ ['Lewczuk: Heritability estimates of traits assessed in field performance tests of Polish warmblood mares, Genes 2026, 17, 148','https://pmc.ncbi.nlm.nih.gov/articles/PMC12940987/'],
+ ['Reich and others: Genomic analyses of withers height and linear conformation traits in German warmblood horses, 2024','https://pmc.ncbi.nlm.nih.gov/articles/PMC11177368/'],
  ['Reactivity 0.17, 323 Danish warmbloods, search summary only','https://test01.ku.dk/:obvius/pureproxy/3974268/da/publications/a-note-on-the-heritability-of-reactivity-assessed-at-field-tests-']
 ]
 

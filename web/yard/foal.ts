@@ -76,7 +76,8 @@ export function chanceOf(sire:Parent,dam:Parent,at:Moment,way:Way='natural',own:
  return odds/(1+odds)*(sire.fertile??1)*costOf(inbreeding(sire.key,dam.key,own)).fertile
 }
 // Of the mares that are in foal after two weeks a fifth never foal: 54.7 per
-// cent in foal and 43.1 foaling for each cycle, Australian Thoroughbreds.
+// cent in foal and 43.1 foaling for each cycle, Australian Thoroughbreds. Read
+// in a search summary only.
 const slips=.21
 
 // --- In foal --------------------------------------------------------------------------------
@@ -113,9 +114,10 @@ export const three=(r:Dice,from:readonly string[],first?:string)=>{const rest=fr
 // it drank. Two in the morning is the usual hour, with a small second peak
 // after lunch. Of 390 Thoroughbred foals the mean stood after 49 minutes and
 // drank after 94, and those who took less than 143 were fine.
-// https://revistas.usp.br/bjvras/article/view/50246 That fillies are quicker by
-// about 13 minutes was read in a search summary of a study from New Zealand of
-// 2016, whose page could not be opened.
+// https://revistas.usp.br/bjvras/article/view/50246
+// On a stud farm in New Zealand fillies stood 13 and drank 17 minutes sooner
+// than colts, and 22 of 100 foals came by daylight (969 births, abstract).
+// https://doi.org/10.1080/00480169.2016.1244021
 export type Night={hour:number,minute:number,stood:number,drank:number}
 export function nightOf(seed:number):Night{
  const r=dice(seed,'night'),late=r()<.84,h=((late?2+bell(r)*3.1:13+bell(r)*2.6)+48)%24,slow=(mean:number,wide:number)=>mean*Math.exp(bell(r)*wide-wide*wide/2)

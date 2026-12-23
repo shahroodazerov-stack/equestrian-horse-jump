@@ -15,6 +15,7 @@ export const papers={
  silver:['Brunberg and others: A missense mutation in PMEL17 is associated with the Silver coat color in the horse, BMC Genet 2006, 7, 46','https://www.ncbi.nlm.nih.gov/pmc/articles/PMC1617113/'],
  white:['Haase and others: Accumulating mutations at the KIT and MITF loci are major determinants of white markings in Franches-Montagnes horses, PLoS One 2013','https://pmc.ncbi.nlm.nih.gov/articles/PMC3787084/'],
  shade:['An independent locus upstream of ASIP controls variation in the shade of the bay coat colour in horses, Genes 2020, 11, 606, abstract','https://madbarn.com/research/an-independent-locus-upstream-of-asip-controls-variation-in-the-shade-of-the-bay-coat-colour-in-horses'],
+ legs:['Encina and others: The role of genetic and environmental factors in white leg markings, Pura Raza Española, Life 2025, 15, 1661','https://pmc.ncbi.nlm.nih.gov/articles/PMC12653778/'],
  frame:['Incidence of the endothelin receptor B mutation that causes lethal white foal syndrome in white-patterned horses, 2001, abstract','https://madbarn.com/research/incidence-of-the-endothelin-receptor-b-mutation-that-causes-lethal-white-foal-syndrome-in-white-patterned-horses'],
  wffs:['Distribution of the warmblood fragile foal syndrome type 1 mutation (PLOD1 c.2032G>A) in different horse breeds, Genes 2020, 11, 1518, table 1','https://mdpi.com/2073-4425/11/12/1518'],
  lost:['Aurich and others: Characterization of abortion, stillbirth and non-viable foals homozygous for the warmblood fragile foal syndrome, Anim Reprod Sci 2019, abstract','https://madbarn.com/research/characterization-of-abortion-stillbirth-and-non-viable-foals-homozygous-for-the-warmblood-fragile-foal-syndrome']
@@ -56,8 +57,14 @@ export const shades:readonly Shade[]=[
  {id:'dapples',name:'Dapples',herits:.5,spread:16,says:'Dapples in a dark coat.',paper:[],ours:'No gene known. Feed and season do as much.'},
  {id:'pace',name:'Pace of greying',herits:.57,spread:16,says:'How early a grey turns white.',paper:['greying'],ours:''},
  {id:'flecks',name:'Flecks',herits:.4,spread:16,says:'Rust-coloured flecks in a white coat, far more often with one copy of grey than with two.',paper:['greying'],ours:''},
- {id:'white',name:'White on face and legs',herits:.55,spread:16,says:'More in chestnuts than in bays.',paper:['white'],ours:'Seven known places in the blood explain half of it. Here they are one number.'}
+ {id:'white',name:'White on face and legs',herits:.55,spread:16,says:'More in chestnuts than in bays, more behind than in front.',paper:['white','legs'],ours:'Seven known places in the blood explain half of it. Here they are one number.'}
 ]
+
+// How much less white a breed wears, on the scale of the shade `white`. Of 38,825
+// Spanish horses 17.9 and 14.5 per cent have white on the near and off hind leg,
+// 5.3 and 4.6 on the fore legs and 1.25 on all four. For the others nothing was
+// found, and they are ours.
+export const plainer:Partial<Record<Kind,number>>={iberian:-13}
 
 // How often each form occurs. The warmblood row is the mean of Hanoverian,
 // Dutch and Oldenburg horses after relatives were taken out, the iberian row

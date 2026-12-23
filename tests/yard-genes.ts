@@ -77,7 +77,10 @@ for(let i=0;i<3000;i++){const g=anyGenes(r,kinds[i%5]),age=(i%50)/2,p=paintOf(g,
 {
  const face=new Set<string>(options.face.map(o=>o.id)),leg=new Set<string>(options.leg.map(o=>o.id)),white=(g:string)=>{let n=0;for(let i=0;i<4000;i++){const m=markingsOf(g,dice('white',i));assert.ok(face.has(m.face)&&m.legs.every(q=>leg.has(q)));n+=m.legs.filter(q=>q!=='none').length/4}return n/4000}
  const bay=white('EE Aa nn dd nn nn nn nn nn nn'+shade),red=white('ee Aa nn dd nn nn nn nn nn nn'+shade),w20=white('EE Aa nn dd nn WW nn nn nn nn'+shade);assert.ok(red>bay+.1&&w20>bay+.2,'White legs: '+[bay,red,w20])
- const back=[0,0,0,0];for(let i=0;i<4000;i++)markingsOf('EE Aa nn dd nn nW nn nn nn nn'+shade,dice('hind',i)).legs.forEach((q,k)=>{if(q!=='none')back[k]++});assert.ok(back[0]>back[1]*1.2&&Math.abs(back[0]-back[2])<250)
+ const back=[0,0,0,0];for(let i=0;i<4000;i++)markingsOf('EE Aa nn dd nn nW nn nn nn nn'+shade,dice('hind',i)).legs.forEach((q,k)=>{if(q!=='none')back[k]++});assert.ok(back[0]>back[1]*1.2&&back[0]>back[2]&&back[0]<back[2]*1.25,'More behind, and a little more on the near side: '+back)
+ // Spanish horses as counted in the stud book: near hind, near fore, off hind,
+ // off fore, in per cent of 38,825 horses.
+ const spanish=[0,0,0,0],dash=dice('spanish');for(let i=0;i<12000;i++)markingsOf(anyGenes(dash,'iberian'),dash).legs.forEach((q,k)=>{if(q!=='none')spanish[k]+=100/12000});[17.9,5.3,14.5,4.6].forEach((v,k)=>assert.ok(Math.abs(spanish[k]-v)<2.5,'White legs of Spanish horses '+spanish))
  // Papers with much white draw blood with much white.
  const mean=(f:string,l:string)=>{let n=0;for(let i=0;i<200;i++)n+=read(genesFor('darkbay',dice('w',i),{face:f,legs:[l,l,l,l]}))!.shades[4];return n/200};assert.ok(mean('blaze','stocking')>mean('none','none')+25)
 }

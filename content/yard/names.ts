@@ -65,7 +65,10 @@ export const ages=[
  {id:'old',name:'Veteran',until:'years',to:19,says:'Smaller fences, longer walks, a grandchild on its back.'},
  {id:'field',name:'Retired',until:'years',to:99,says:'The field, the sun on the back, and nobody wants anything.'}
 ] as const
-export const bestYears:[string,string][]=[['Most horses jump their highest level at ten: 277,198 results of 3,097 Czech show jumpers, 2021, search summary only','https://starfos.tacr.cz/en/vysledky-vyzkumu/RIV%2F60460709%3A41210%2F21%3A88373']]
+export const bestYears:[string,string][]=[
+ ['The best years are ten to thirteen: 54 per cent of the horses in a long international study, and a review of others. A comparison of the performance of horses from the international WBFSH rankings, Animals 2026, 16, 1509','https://pmc.ncbi.nlm.nih.gov/articles/PMC13203135/'],
+ ['Most horses jump their highest level at ten: 277,198 results of 3,097 Czech show jumpers, 2021, search summary only','https://starfos.tacr.cz/en/vysledky-vyzkumu/RIV%2F60460709%3A41210%2F21%3A88373']
+]
 
 // What a young horse can learn, and when. `drift` is what a good lesson adds to
 // the character, at most twenty in a life. Studies agree that stroking a
@@ -90,7 +93,7 @@ export const lessons:readonly Lesson[]=[
  {id:'course',name:'A course of small fences',from:208,after:['poles'],minutes:30,drift:{bold:1,quick:1},trust:3,skill:{technique:6,courage:4,rideable:4},says:'Eight fences at eighty centimetres, and both of you count them.'}
 ]
 export const handledIn:[string,string][]=[
- ['Neonatal handling affects durably bonding and social development, 2009, search summary only','https://www.ncbi.nlm.nih.gov/pmc/articles/PMC2662428/'],
+ ['Neonatal handling affects durably bonding and social development, 2009. Nineteen foals: those that were handled for an hour at birth stood later and played less at six months','https://www.ncbi.nlm.nih.gov/pmc/articles/PMC2662428/'],
  ['Søndergaard and Jago: Early handling of foals, 2010, search summary only','https://agris.fao.org/search/en/providers/122535/records/65de4e44b766d82b18fd0e02'],
  ['Henry, Richard-Yris, Hausberger: Influence of various human-foal interactions, 2006, search summary only','https://hal-univ-rennes1.archives-ouvertes.fr/hal-01359878']
 ]

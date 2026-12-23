@@ -7,7 +7,7 @@
 //  Ee Aa nn dd nn nW nn nf nn nP 5043615247 58605549526150476153575467
 import {coats,type Coat,type CoatId} from '../../content/coats'
 import {bell,type Dice} from '../../content/people'
-import {apart,common,fleck,grey,loci,moreCoats,shades,shed,type Kind,type NewCoatId} from '../../content/yard/coat-genes'
+import {plainer,apart,common,fleck,grey,loci,moreCoats,shades,shed,type Kind,type NewCoatId} from '../../content/yard/coat-genes'
 import {heredity} from '../../content/yard/stallions'
 
 export type Genotype={pairs:string[],shades:number[],blood?:number[]}
@@ -119,11 +119,11 @@ const legs:[number,string][]=[[54,'none'],[58,'coronet'],[64,'pastern'],[80,'soc
 // What the genes ask for, before chance. Chestnuts wear more white than bays.
 const whiteness=(g:Genotype)=>shade(g,'white')-6+10*copies(g,'K','W')+(baseOf(g)==='chestnut'?7:0)+28*copies(g,'O','O')
 // Order of the legs: near hind, near fore, off hind, off fore. White comes
-// more often behind than in front. The left and the right side draw apart.
+// more often behind than in front, and a little more often on the near side.
 export function markingsOf(s:string|Genotype,r:Dice):{face:string,legs:[string,string,string,string]}{
  const g=must(s),w=whiteness(g),own=(n:number)=>w+n+bell(r)*9,f=own(0),list=faces.find(q=>f<q[0])![1],face=list[Math.floor(r()*list.length)]
  const hind=bell(r)*5,fore=bell(r)*5,leg=(n:number)=>{const v=own(n);return copies(g,'K','T')?'stocking':legs.find(q=>v<q[0])![1]}
- return {face,legs:[leg(3+hind),leg(-6+fore),leg(3+hind),leg(-6+fore)]}
+ return {face,legs:[leg(4+hind),leg(-9+fore),leg(1.5+hind),leg(-10+fore)]}
 }
 
 // --- Drawing a horse out of the population ---------------------------------------
@@ -157,14 +157,15 @@ function pair(kind:Kind,id:string,r:Dice,rules?:string[]){
  for(const q of list)if((n-=q[1])<0)return q[0]
  return list.at(-1)![0]
 }
-const free=(i:number,r:Dice)=>clamp(Math.round(50+bell(r)*shades[i].spread))
+// The breeds differ in one of these: Spanish horses wear little white.
+const free=(i:number,r:Dice,kind:Kind='warmblood')=>clamp(Math.round(50+(i===shadeAt.white?plainer[kind]??0:0)+bell(r)*shades[i].spread))
 // A horse as it would be met, with nothing known about it.
-export const anyGenes=(r:Dice,kind:Kind='warmblood')=>write({pairs:loci.map(l=>pair(kind,l.id,r)),shades:shades.map((_,i)=>free(i,r))})
+export const anyGenes=(r:Dice,kind:Kind='warmblood')=>write({pairs:loci.map(l=>pair(kind,l.id,r)),shades:shades.map((_,i)=>free(i,r,kind))})
 export type Seen={kind?:Kind,age?:number,face?:string,legs?:readonly string[],blood?:number[]}
 // A believable genotype for a horse that already looks like this.
 export function genesFor(coat:CoatId,r:Dice,seen:Seen={}):string{
  const kind=seen.kind??'warmblood',age=seen.age??8,rules=needs[coat]??needs.darkbay,fits=(g:Genotype)=>exactCoat(g,age)===coat
- const draw=():Genotype=>({pairs:loci.map(l=>pair(kind,l.id,r,rules[l.id])),shades:shades.map((_,i)=>free(i,r))})
+ const draw=():Genotype=>({pairs:loci.map(l=>pair(kind,l.id,r,rules[l.id])),shades:shades.map((_,i)=>free(i,r,kind))})
  let g=draw();for(let i=0;i<600&&!fits(g);i++)g=draw()
  // Rare for its age, as a snow-white five-year-old is. Take the nearest blood.
  if(!fits(g))search:for(const G of rules===greyed?['GG','Gn','Sn']:['nn'])for(let pace=0;pace<100;pace+=3)for(const f of [20,95]){
