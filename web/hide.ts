@@ -244,13 +244,13 @@ export function hide(look:Horse,low:boolean){
      hideClump=clamp(.5+2.6*tone+.9*cloudC,0.,1.)-.5;
      dye*=mix(vec3(1.),vec3(.50,.45,.43)*(1.+.55*hideClump),hideSweat*(1.-.35*hideWhite));
      // Where rein, breastplate and girth rub, it is beaten to a lather.
-     float rein_=abs(R.y-(1.735-.255*(R.x-.42))+.012*cloudA)+smoothstep(.55,.45,R.x)+smoothstep(.94,1.02,R.x);
-     float band_=abs(R.y-(1.36-.36*(R.x-.42)))+smoothstep(.40,.36,R.x)+smoothstep(.80,.86,R.x);
+     float rein_=abs(R.y-(1.770-.36*(R.x-.60))+.020*cloudA)+smoothstep(.62,.52,R.x)+smoothstep(.92,1.0,R.x);
+     float band_=abs(R.y-(1.505-.71*(R.x-.49))+.016*cloudB)+smoothstep(.52,.44,R.x)+smoothstep(.80,.86,R.x);
      float girth_=abs(R.x-.315)+smoothstep(1.16,1.22,R.y)+step(R.y,.80);
      float thigh_=.6*length((R.xy-vec2(-.74,1.02))*vec2(1.,.6))+smoothstep(.05,.12,abs(R.z));
-     float rub=max(max(smoothstep(.036,.004,rein_),smoothstep(.030,.004,band_)),max(smoothstep(.050,.012,girth_),.8*smoothstep(.06,.02,thigh_)));
-     hideFoam=rub*smoothstep(.62,1.,heat)*(1.-soak)*smoothstep(-.02,.34,cloudB+.55*cloudC+.5*cloudA+.20*hideFine-.10+.30*rub);
-     dye=mix(dye,vec3(.62,.60,.565)*(1.+.5*cloudC),clamp(hideFoam*.86,0.,1.));
+     float rub=max(max(smoothstep(.030,.0,rein_),.9*smoothstep(.026,.0,band_)),max(smoothstep(.050,.030,girth_)*smoothstep(.018,.034,girth_),.8*smoothstep(.06,.02,thigh_)));
+     hideFoam=rub*smoothstep(.70,1.,heat)*(1.-soak)*smoothstep(.02,.42,.7*cloudB+.75*cloudC+.7*cloudA+.40*hideFine+.5*tone-.12+.34*rub);
+     dye=mix(dye,vec3(.62,.60,.565)*(1.+.5*cloudC),clamp(hideFoam*.72,0.,.7));
     }
     // Horn: tubules down the wall, growth rings, paler under a sock.
     {
