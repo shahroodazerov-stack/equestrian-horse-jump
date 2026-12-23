@@ -94,6 +94,8 @@ The first seconds of a class are a crane shot (`web/crane.ts`) that rises beside
 
 ## Evening
 
+By day the sun of the later venues (10 to 31) stands seventeen to thirty-four degrees high and to one side of the ring, at an hour that is possible there, so that stands, jumps and trees throw long shadows across it. `tools/assets/places/resun.py` works out the light on the ground and on every wall for another hour. A low sun is also warmer (`rigFor` in `web/photo-sky.ts`).
+
 Every surveyed venue except the night class in Doha can also be ridden in the last hour of sun (`circuit.hour === 'evening'`, `hours(site)` in `content/circuit.ts`). The sun stands thirteen to twenty-three degrees high, on a bearing between south-west and north-west that a late class can really have. `tools/assets/places/evening.ts` looks along the light past stands, houses, trees and hills and keeps the lowest sun that still reaches most of the footing. The skies are photographed ones, with the depth of the blue and the gold and rose of the horizon given back (`tools/assets/places/skies.py`). Lamps under the stands, in the marquees, along the paths and behind the windows are alight (`web/bulbs.ts`, `web/glazing.ts`).
 
 The night class at Athens has a moonlit sky with a low glow over Attica (`tools/assets/places/night.py`), the lights of the towns on the hills (`web/land.ts`), and four masts whose light streaks across damp sand or wet turf (`lamps` in `web/ground-scan.ts`).
@@ -112,4 +114,4 @@ Nothing here is written back to the simulation, and a replay shows the same answ
 - For a clear round paper flies from cannons at the rail. At night fireworks go up behind the far stand, and at night or in a hall the show lights sweep the ring and find the pair (`web/celebrate.ts`).
 - Gulls by the sea and swallows inland circle above the ring in daylight (`web/answer.ts`).
 
-Each corner of the ring has a small garden, where no course ever goes (`web/corners.ts`).
+Each corner of the ring has a small garden, where no course ever goes (`web/corners.ts`). Five gardens of clipped hedge, urns and flowers stand inside the ring as well, more than eight metres from every line and turn of the course that is built (`gardens`, `islands`).
