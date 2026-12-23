@@ -7,6 +7,7 @@ export type Coat={
  label:string,group:string
  coat:Tone,pale:Tone,dark:Tone
  points:number,mealy:number      // how far the dark points and the soft parts reach
+ top?:number                     // how much darker the back is than the barrel, 1 if not given
  gloss:number,sheen:number
  dapple?:[number,number,number]  // how many, depth of the net between them, darkness of the legs
  roan?:number                    // share of white hairs over the body
@@ -26,8 +27,8 @@ const seal:Hair={mane:0x201716,streak:0x382523,tip:0x67402e,tail:[0x32201d,0x211
 const dusk:Hair={mane:0x181416,streak:0x352824,tip:0x513932,tail:[0x231e21,0x151217,0x332624,0x221816,0x201c19,0x151317]}
 const mixed:Hair={mane:0x3b3a3e,streak:0x7d7b7c,tip:0xb3aea6,tail:[0x55535a,0x3a393f,0x6a686c,0x7c797a,0x2c2b30,0x4a484e],silver:true}
 export const coats={
- bright:{label:'Bright bay',group:'Bay',coat:[.185,.062,.020],pale:[.330,.150,.062],dark:[.0125,.0092,.0080],points:1,mealy:.8,gloss:1.02,sheen:.18,hair:blackHair},
- darkbay:{label:'Dark bay',group:'Bay',coat:[.098,.0315,.0118],pale:[.205,.083,.034],dark:[.0115,.0088,.0078],points:1,mealy:.75,gloss:1,sheen:.18,hair:blackHair},
+ bright:{label:'Bright bay',group:'Bay',coat:[.168,.0545,.0215],pale:[.315,.132,.055],dark:[.0125,.0092,.0080],points:1,mealy:.8,gloss:1.02,sheen:.18,hair:blackHair},
+ darkbay:{label:'Dark bay',group:'Bay',coat:[.090,.0275,.0125],pale:[.195,.074,.031],dark:[.0115,.0088,.0078],points:1,mealy:.75,gloss:1,sheen:.18,hair:blackHair},
  dappledbay:{label:'Dappled bay',group:'Bay',coat:[.112,.038,.0145],pale:[.235,.098,.041],dark:[.0115,.0088,.0078],points:1,mealy:.8,gloss:1.1,sheen:.16,dapple:[.8,.52,0],hair:blackHair},
  seal:{label:'Seal brown',group:'Bay',coat:[.034,.0165,.0092],pale:[.155,.064,.025],dark:[.0100,.0080,.0074],points:1,mealy:1,gloss:1.1,sheen:.10,hair:seal},
  chestnut:{label:'Chestnut',group:'Chestnut',coat:[.185,.054,.0165],pale:[.34,.14,.055],dark:[.108,.036,.0165],points:.72,mealy:.7,gloss:1.05,sheen:.18,hair:redHair},
