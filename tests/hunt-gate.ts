@@ -15,7 +15,8 @@ for(let i=0;i<stops.length;i++)for(const track of coursesAt(i)){
   total++;sizes.add(g.w/2+' '+Math.max(1.55,g.h+.44))
  }
 }
-assert(total>250)
+// Athens keeps these fences. The other 31 rings have designs of their own.
+assert(total>=8)
 let closest=Infinity,min=Infinity,max=0,panels=0
 for(const size of sizes)for(const side of [-1,1])for(const low of [true,false]){
  const [w,y]=size.split(' ').map(Number)

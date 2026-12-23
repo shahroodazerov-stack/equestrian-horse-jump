@@ -15,7 +15,8 @@ for(let i=0;i<stops.length;i++)for(const track of coursesAt(i)){
   sizes.add(Math.max(1.55,g.h+.44))
  }
 }
-assert(jumps>100)
+// Athens keeps these fences. The other 31 rings have designs of their own.
+assert(jumps>=4)
 let gap=1,min=1,dot=1,tris=0,leaves=0
 for(const top of sizes)for(const low of [true,false])for(const side of [-1,1]){
  const root=new T.Group()
