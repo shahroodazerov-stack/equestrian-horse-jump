@@ -21,7 +21,7 @@ actor.way.form={...good,...o.form};if(o.style!==undefined)actor.way.manner=style
 const ride=JSON.parse(readFileSync('public/rounds.json','utf8')).find((r:{id:string})=>r.id==='balanced');ride.c=schooling;ride.version=14
 const run=new Run(new WebAssembly.Module(readFileSync('public/ride.wasm')),schooling,0,ride.help,0,0,ride)
 // Where the first steady stride of each gait begins in this ride, and how long it is.
-const [begin,long]=({jump:[781,0],trot:[230,87],canter:[432,75],walk:[20,100]} as Record<string,[number,number]>)[what]
+const [begin,long]=({jump:[781,0],trot:[230,87],canter:[432,75],walk:[60,100]} as Record<string,[number,number]>)[what]
 const times:number[]=o.times??(what==='jump'?[-.17,-.08,.01,.06,.11,.21,.38,.55,.72,.87,1.01,1.14]:Array.from({length:12},(_,i)=>i*long/1440))
 const W=o.W??420,H=o.H??300,cols=o.cols??4,rows=Math.ceil(times.length/cols),img=new Uint8Array(W*cols*H*rows*3).fill(120)
 const cam=new T.PerspectiveCamera(from==='side'?27:24,W/H,.1,100)
