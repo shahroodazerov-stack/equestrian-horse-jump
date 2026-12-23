@@ -8,6 +8,7 @@ import {waterSheets,waveShader} from './nature/waves'
 import {ribs,surfShader} from './nature/strand'
 import {mirrorShader,pairMirror} from './nature/mirror'
 import {bend,grazed,moorShader,tussocks} from './nature/moor'
+import {aprons} from './nature/apron'
 import {lieMap,trackShader,treads,weather} from './nature/track'
 
 let sheets:[T.DataArrayTexture,T.DataArrayTexture]|undefined,going:Promise<void>|undefined
@@ -33,15 +34,15 @@ const size=[2.1,2.4,3,2.6,2.2,3.6,2.6,3.4,2.4,2.6,8.5,3]
 const N=64,LOD=[1,2,4,8]
 export function groundMaterial(r:Relief,sun:T.Vector3,focus:T.IUniform,clock:T.IUniform,low:boolean){
  const {b}=r,[pic,rel]=sheets!,colour=(h:number)=>new T.Color(h)
- const m=new T.MeshStandardMaterial({roughness:.95}),far=low?46:92,water=waterSheets(),sandy=b.bank===layer.sand,soil=(b.trailTint.map((v,i)=>(v*mean[b.trail===layer.turf?layer.trail:b.trail][i]*(b.trail===layer.turf?.75:.62)).toFixed(3))).join(','),wild=grazed[r.c.land!];setWind(r.c.land)
+ const m=new T.MeshStandardMaterial({roughness:.95}),far=low?46:92,water=waterSheets(),sandy=b.bank===layer.sand,soil=(b.trailTint.map((v,i)=>(v*mean[b.trail===layer.turf?layer.trail:b.trail][i]*(b.trail===layer.turf?.75:.62)).toFixed(3))).join(','),wild=grazed[r.c.land!];setWind(r.c.land);const lawn=aprons(r.c,r.box)
  const uniforms={sheet:{value:pic},slopes:{value:rel},chart:{value:r.map!},relief_:{value:r.ground},box:{value:r.box},cells:{value:new T.Vector2(r.nx,r.nz)},rich:{value:colour(b.rich)},pale:{value:colour(b.pale)},
-  deep:{value:colour(b.water.deep)},shallow:{value:colour(b.water.shallow)},sunAt:{value:sun},focus,clock,breath,waveMap:{value:water.waves},laceMap:{value:water.lace},...(sandy?{ribMap:{value:ribs()},...pairMirror}:{}),...(wild?{moorMap:{value:tussocks()},treadMap:{value:treads()},lieMap:{value:lieMap(r)},weather}:{}),means:{value:mean.map(v=>new T.Vector3(...v))}}
+  deep:{value:colour(b.water.deep)},shallow:{value:colour(b.water.shallow)},sunAt:{value:sun},focus,clock,breath,waveMap:{value:water.waves},laceMap:{value:water.lace},...(sandy?{ribMap:{value:ribs()},...pairMirror}:{}),...(wild?{moorMap:{value:tussocks()},treadMap:{value:treads()},lieMap:{value:lieMap(r)},weather}:{}),...lawn.uniforms,means:{value:mean.map(v=>new T.Vector3(...v))}}
  m.onBeforeCompile=s=>{
   Object.assign(s.uniforms,uniforms)
   s.vertexShader='varying vec3 at3,up3;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nat3=(modelMatrix*vec4(transformed,1.)).xyz;up3=normal;')
   s.fragmentShader=`varying vec3 at3,up3;uniform highp sampler2DArray sheet,slopes;uniform sampler2D chart,relief_;uniform vec4 box;uniform vec2 cells;uniform vec3 rich,pale,deep,shallow,sunAt,focus,means[12];uniform float clock;
    ${low?'#define PLAIN':''}
-   ${noiseShader}${windShader}${waveShader}${sandy?surfShader+mirrorShader+'uniform sampler2D ribMap;float mirror_;':''}${wild?moorShader(low)+trackShader(r,low):''}
+   ${noiseShader}${windShader}${waveShader}${sandy?surfShader+mirrorShader+'uniform sampler2D ribMap;float mirror_;':''}${wild?moorShader(low)+trackShader(r,low):''}${lawn.shader}
    const float size_[12]=float[12](${size.map(v=>v.toFixed(1)).join(',')});
    vec3 lay_,sumC,dx3,dy3;vec2 sumN;float sumW,sumA,open_,shine,cavity,still_;
    void lay(float w,int l,vec2 p,vec2 px,vec2 py,vec3 tint,float flat_){
@@ -64,6 +65,7 @@ export function groundMaterial(r:Relief,sun:T.Vector3,focus:T.IUniform,clock:T.I
      vec2 there=texture2D(relief_,((q-box.xy)/box.zw*(cells-1.)+.5)/cells).rg;n=clamp(mix(top-there.r,depth,.15),.0,30.);q=S+down.xz/max(.3,-down.y)*n;depth=max(.001,n);px*=k;py*=k;path=n/max(.35,-down.y)+n*1.15;
     }
     open_=1.;float n1=noise(q*.93)*.5+noise(q*3.1)*.3+noise(q*9.7)*.2,big=noise(q*.021+7.)*.5+noise(q*.083)*.3+noise(q*.31)*.2,mid=noise(q*.37+23.)*.55+noise(q*1.3+5.)*.45;
+    vec4 kept=apron(q,n1,mid);float mown=kept.x*step(depth,-.02);wood*=1.-mown;
     vec3 N=normalize(up3);float tilt=1.-N.y;
     sumC=vec3(0.);sumN=vec2(0.);sumW=sumA=1e-4;
     // Turf in two scans, coloured by rich and thin patches of soil.
@@ -72,12 +74,14 @@ export function groundMaterial(r:Relief,sun:T.Vector3,focus:T.IUniform,clock:T.I
     float rock=smoothstep(${(.40-.16*b.hills.crag).toFixed(3)},${(.52-.16*b.hills.crag).toFixed(3)},tilt+.16*(n1-.5)+.05*(big-.5));
     float shore=smoothstep(-.62,-.10,depth+.34*(n1-.5)),worn=0.,verge=0.,over=9.;
     // The track: bare in the middle, with grass creeping back in.
-    {float edge=1.35+.55*noise(q*.21)+.5*(n1-.5);over=route-edge-.08;worn=smoothstep(edge+.55,edge-.35,route)*${b.bare.toFixed(2)};worn*=.45+.75*smoothstep(.25,.6,n1+.25*(mid-.5));verge=smoothstep(3.4,1.2,route+1.1*(n1-.5));}
+    {float edge=1.35+.55*noise(q*.21)+.5*(n1-.5);over=route-edge-.08;worn=smoothstep(edge+.55,edge-.35,route)*${b.bare.toFixed(2)};worn*=.45+.75*smoothstep(.25,.6,n1+.25*(mid-.5));worn=mix(worn,max(kept.w*(.55+.6*n1),worn*.35),mown);verge=smoothstep(3.4,1.2,route+1.1*(n1-.5));}
     float leafy=smoothstep(.22,.62,wood+.55*(n1-.5)+.18*(mid-.5))*(1.-.75*verge);
     float g_=(1.-rock)*(1.-shore)*(1.-leafy)*(1.-worn);
     vec2 q2=vec2(q.x*.777+q.y*.629,q.y*.777-q.x*.629)*.43;
     ${b.bank===layer.sand?`lay(g_,${layer.sand},q,px,py,vec3(.65,.515,.345)/means[${layer.sand}]*(.88+.24*mid),1.);`:`lay(g_*.6,${layer.turf},q,px,py,grass/means[${layer.turf}],.8);lay(g_*.6,${layer.meadow},q2,px*.43,py*.43,grass/means[${layer.meadow}]*.95,.7);`}
     lay(leafy*(1.-rock)*(1.-shore)*(1.-worn),${b.litter},q,px,py,vec3(${b.litter===layer.moss?'.42,.50,.30':b.litter===layer.dry?'.46,.46,.36':b.litter===layer.leaves?'1.05,.88,.72':'1.15,1.1,.9'})*(.75+.5*mid),1.);
+    // Chips of pale wood or sharp sand where the horses take off and land.
+    if(abs(kept.z)>.01&&mown>.01){float k=abs(kept.z)*mown;sumC*=1.-k;sumN*=1.-k;sumA*=1.-k;sumW*=1.-k;g_*=1.-k;if(kept.z>0.)lay(k,${layer.litter},q*1.9,px*1.9,py*1.9,vec3(.40,.275,.150)/means[${layer.litter}]*(.80+.4*mid),1.3);else lay(k,${layer.gravel},q*1.4,px*1.4,py*1.4,vec3(.42,.325,.205)/means[${layer.gravel}]*(.86+.28*mid),.8);}
     if(rock>.01){vec2 qr=abs(N.x)>abs(N.z)?vec2(q.y,at3.y):vec2(q.x,at3.y),rx=abs(N.x)>abs(N.z)?vec2(dx3.z,dx3.y):dx3.xy,ry=abs(N.x)>abs(N.z)?vec2(dy3.z,dy3.y):dy3.xy;lay(rock*(1.-shore),${b.rock},qr,rx,ry,${b.rock===layer.cliff?`vec3(.30,.285,.26)/means[10]*(.75+.5*big)`:'vec3(.9+.3*big)'},1.1);}
     ${wild?.scree?`{// Below the crags lies what the frost has broken off.
      float scree=smoothstep(.16,.30,tilt+.10*(big-.5))*(1.-rock)*smoothstep(.46,.58,noise(q*.055+33.)*.7+noise(vec2(q.x+q.y,q.x-q.y)*.21)*.3)*smoothstep(5.,9.,route)*(1.-shore)*${wild.scree.toFixed(2)};g_*=1.-scree;lay(scree,${layer.pebbles},q*.62,px*.62,py*.62,vec3(.62,.60,.57)/means[${layer.pebbles}]*.42*(.7+.6*mid),1.5);}`:''}
@@ -116,8 +120,10 @@ export function groundMaterial(r:Relief,sun:T.Vector3,focus:T.IUniform,clock:T.I
      if(d<60.){vec2 z=q/1.9,cell=floor(z);float h=h2(cell+.5);vec2 o=(fract(z)-.5-.42*(vec2(h2(cell+3.1),h2(cell+5.3))-.5))*1.9;float R=.17+.17*h2(cell+8.),k=length(o)/R+.35*(n1-.5),up=step(h,.34*smoothstep(.60,.72,noise(q*.05+90.)))*smoothstep(1.,.80,k)*g_*smoothstep(3.,5.,route);col=mix(col,vec3(.085,.056,.034)*(.55+.9*noise(q*23.)),up);slope_=mix(slope_,o/R*vec2(.9,-.9)+(vec2(noise(q*19.),noise(q*19.+7.))-.5)*1.2,up);}`:''}
      // Grass between the lens and the sun lets the light through.
      vec3 look_=normalize(at3-cameraPosition);float thru=pow(max(0.,dot(normalize(look_.xz),normalize(sunAt.xz))),3.)*(1.-abs(look_.y))*(1.-.6*sunAt.y);col*=1.+vec3(.95,.85,.25)*thru*g_*smoothstep(4.,30.,d);}
+    // Mown short: paler than the meadow, each lane leaning the other way.
+    {float k=mown*g_;vec3 cut=mix(rich,pale,.42)*vec3(1.02,1.06,.94);cut*=(1.+.12*kept.y*(1.-.3*smoothstep(60.,220.,d)))*(.86+.28*mid)*(.80+.40*n1);col=mix(col,mix(cut,col*1.35,.30),k*.88);slope_*=1.-.55*k;open_=mix(open_,1.,k);cavity=mix(cavity,1.,.6*k);}
     // What the trees have dropped: petals or leaves, one by one near the lens and as a tint further off.
-    ${['blossom','autumn'].includes(r.c.land!)?`{float f=smoothstep(.36,.70,noise(q*.19+8.)*.6+noise(q*.83+2.)*.4)*(.30+1.1*smoothstep(.0,.35,wood))*(1.-rock)*(1.-.6*worn)*step(depth,-.02),near_=1.-smoothstep(5.,16.,d);vec3 fall=vec3(0.);float one=0.;
+    ${['blossom','autumn'].includes(r.c.land!)?`{float f=smoothstep(.36,.70,noise(q*.19+8.)*.6+noise(q*.83+2.)*.4)*(.30+1.1*smoothstep(.0,.35,wood))*(1.-rock)*(1.-.6*worn)*(1.-.93*mown)*step(depth,-.02),near_=1.-smoothstep(5.,16.,d);vec3 fall=vec3(0.);float one=0.;
      for(int i=0;i<2;i++){vec2 g=(i==0?q:vec2(q.x*.8+q.y*.6,q.y*.8-q.x*.6))*${r.c.land==='blossom'?'31.':'13.'}+float(i)*17.3,cell=floor(g);float h=h2(cell),a=h2(cell+9.7)*6.28;vec2 o=fract(g)-.5-.28*(vec2(h2(cell+3.1),h2(cell+5.3))-.5);o=vec2(o.x*cos(a)+o.y*sin(a),o.y*cos(a)-o.x*sin(a))*vec2(1.,1.55);float k=step(h,f*.62)*smoothstep(.44,.34,length(o));vec3 ink=${r.c.land==='blossom'?'mix(vec3(.80,.50,.58),vec3(.86,.72,.75),h2(cell+1.9))':'mix(mix(vec3(.44,.21,.022),vec3(.33,.062,.018),h2(cell+1.9)),vec3(.15,.078,.032),step(.6,h2(cell+7.7)))'};fall=mix(fall,ink*(.75+.5*h2(cell+4.4)),k);one=max(one,k);}
      col=mix(mix(col,${r.c.land==='blossom'?'vec3(.72,.50,.55)':'vec3(.30,.13,.028)'},f*.30*(1.-near_)),fall,one*near_);}`:''}
     // Wet ground by the water, and the bed seen through it.

@@ -5,6 +5,7 @@ import * as T from 'three'
 import {terrain,len,type Course,type P} from '../content/courses'
 import {riverOf,tide,inWater} from '../content/country'
 import {biomes,type Biome} from './wild-lands'
+import {kept} from './nature/apron'
 
 export const step=2.5,corridor=10.5
 const smooth=(a:number,b:number,x:number)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)}
@@ -125,10 +126,14 @@ export function survey(r:Relief,trees:readonly {x:number,z:number,w:number,h:num
   const n=Math.max(1,Math.min(7,Math.round(t.h*Math.hypot(sun.x,sun.z)/Math.max(.12,sun.y)/(t.w+.5))))
   for(let i=0;i<=n;i++){const y=t.h*(.25+.65*i/n);stamp(shade,t.x+sun.x*k*y,t.z+sun.z*k*y,t.w*.95,.55,true)}
  }
+ const deep=new Uint8Array(cx*cz)
  for(let j=0;j<cz;j++)for(let i=0;i<cx;i++){
   const n=j*cx+i,x=x0+2*i,v=-(z0+2*j)
-  chart[4*n]=Math.min(255,r.near(x,v)*255/16);chart[4*n+1]=255*(1-Math.exp(-wood[n]));chart[4*n+2]=255*Math.exp(-1.7*shade[n]);chart[4*n+3]=Math.min(255,tall[n]*255/40)
+  chart[4*n]=Math.min(255,r.near(x,v)*255/16);deep[n]=255*(1-Math.exp(-wood[n]));
+  // No blades stand where the meadow is told that a deep wood grows. Ground mown for a fence borrows that,
+  // and the shader of the ground takes it back (apron.ts).
+  chart[4*n+1]=r.near(x,v)<8?Math.max(deep[n],225*kept(r.c,x,v)):deep[n];chart[4*n+2]=255*Math.exp(-1.7*shade[n]);chart[4*n+3]=Math.min(255,tall[n]*255/40)
  }
  const t=new T.DataTexture(chart,cx,cz,T.RGBAFormat);t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true
- r.map?.dispose();r.map=t;return {map:t,wood:(x:number,v:number)=>{const i=Math.round((x-x0)/2),j=Math.round((-v-z0)/2);return i<0||j<0||i>=cx||j>=cz?0:chart[4*(j*cx+i)+1]/255}}
+ r.map?.dispose();r.map=t;return {map:t,wood:(x:number,v:number)=>{const i=Math.round((x-x0)/2),j=Math.round((-v-z0)/2);return i<0||j<0||i>=cx||j>=cz?0:deep[j*cx+i]/255}}
 }
