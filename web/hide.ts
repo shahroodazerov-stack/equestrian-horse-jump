@@ -86,7 +86,9 @@ function tuft(shader:{vertexShader:string,fragmentShader:string}){
   // One hair without a colour would spread as a black square through the lens.
   .replace('#include <opaque_fragment>','if(any(isnan(outgoingLight))||any(isinf(outgoingLight)))discard;\n#include <opaque_fragment>')
 }
-export function hide(look:Horse,low:boolean){
+// built: the body has been bent into another (horse/build.ts). Then every place on
+// it is known by where it was on the standing horse before.
+export function hide(look:Horse,low:boolean,built=false){
  const c=coatOf(look.coat),pied=c.pied??0
  const state=new T.Vector3(),film:Film={soil:new T.Vector4(),bed:new T.Color(0x694f32),water:new T.Vector2()}
  const material:T.MeshPhysicalMaterial&{defines?:Record<string,unknown>}=new T.MeshPhysicalMaterial({
@@ -104,7 +106,7 @@ export function hide(look:Horse,low:boolean){
     groomed:{value:new T.Vector2(clips[look.clip]??0,brushes[look.marks]??0)},patchAt:{value:patchesOf(pied)},
     socks:{value:new T.Vector4(...look.legs.map((l,i)=>(heights[l]??heights.none)[i%2]) as [number,number,number,number])},blaze:{value:new T.Vector4(...faces[look.face]??faces.none)},
     soil:{value:film.soil},bed:{value:film.bed}})
-   shader.vertexShader='varying vec3 restAt,restLay;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n restAt=position;restLay=tangent.xyz;')
+   shader.vertexShader=(built?'attribute vec3 rest;':'')+'varying vec3 restAt,restLay;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n restAt='+(built?'rest':'position')+';restLay=tangent.xyz;')
    shader.fragmentShader=`
     varying vec3 restAt,restLay;
     uniform sampler2D pigmentMap,formMap,strands;uniform vec2 water,shadeOf;uniform vec3 hideMotion,coatTone,paleTone,darkTone,bed;uniform vec4 reachOf,socks,soil,blaze,mixOf;uniform vec2 dapples,groomed;
@@ -411,7 +413,7 @@ export function hide(look:Horse,low:boolean){
     reflectedLight.indirectDiffuse*=mix(vec3(1.),sqrt(hue),.16*furry)*(1.+furry*(.38+.32*hideForm*(1.-smoothstep(.08,.42,dot(hideDye,vec3(.3,.6,.1))))+.5*tone)*(1.-.7*hideWhite));
    `)
   }
-  material.customProgramCacheKey=()=>'hide-4'+(low?'-low':'')
+  material.customProgramCacheKey=()=>'hide-4'+(low?'-low':'')+(built?'-built':'')
   if(!low){
    const hair=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.44,ior:1.5,anisotropy:.52,anisotropyRotation:Math.PI/2,side:T.DoubleSide,alphaToCoverage:true}),eye={value:new T.Vector4()}
    hair.normalMap=maps.relief;(hair as {defines?:Record<string,unknown>}).defines={...(hair as {defines?:Record<string,unknown>}).defines,HIDE_RICH:0}
@@ -419,7 +421,7 @@ export function hide(look:Horse,low:boolean){
    // two materials later, and the tufts must not get the coat's share as well.
    const paint=material.onBeforeCompile
    hair.onBeforeCompile=(shader,r)=>{paint.call(material,shader,r);shader.uniforms.eye=eye;tuft(shader)}
-   hair.customProgramCacheKey=()=>'hide-4-fur'
+   hair.customProgramCacheKey=()=>'hide-4-fur'+(built?'-built':'')
    furs.set(material,{material:hair,eye})
   }
  }
