@@ -26,14 +26,14 @@ import type {Lawn} from '../lawn'
 // `dead` blades, `herbs` low in the grass and `fall`, the leaves of the trees,
 // run from 0 to 1. `clump` is how far the tufts draw together, `wide` a blade.
 type Growth={line:number,side:number,rough:number,share:number,clump:number,wide:number,stalks:number,dead:number,herbs:number,fall:number,straw:readonly[number,number,number],head:readonly[number,number,number],hue:readonly[number,number,number],own?:boolean}
-const autumn:Growth={line:.050,side:.125,rough:.34,share:.60,clump:.62,wide:.0062,stalks:.85,dead:.24,herbs:.55,fall:1,straw:[.40,.29,.135],head:[.36,.26,.14],hue:[1,1,1]}
+const autumn:Growth={line:.074,side:.155,rough:.34,share:.60,clump:.62,wide:.0062,stalks:.85,dead:.24,herbs:.55,fall:1,straw:[.40,.29,.135],head:[.36,.26,.14],hue:[1,1,1]}
 export const growths:Record<string,Growth>={
  autumn,
- bluegrass:{...autumn,line:.060,side:.13,rough:.27,share:.42,clump:.40,dead:.09,stalks:.55,herbs:.9,fall:0,wide:.0066,head:[.33,.27,.17]},
- lavender:{...autumn,line:.050,side:.17,rough:.42,share:.72,clump:.45,dead:.62,stalks:1,herbs:.3,fall:0,wide:.0050,straw:[.50,.37,.17],head:[.50,.38,.19]},
- heather:{...autumn,line:.045,side:.15,rough:.35,share:.70,clump:.72,dead:.46,stalks:.95,herbs:.2,fall:0,wide:.0044,straw:[.37,.27,.13],head:[.31,.20,.13]},
- alps:{...autumn,line:.060,side:.20,rough:.40,share:.62,clump:.35,dead:.08,stalks:.6,herbs:.8,fall:0,wide:.0062,head:[.33,.27,.18]},
- blossom:{...autumn,line:.050,side:.12,rough:.26,share:.45,clump:.40,dead:.10,stalks:.45,herbs:.8,fall:0},
+ bluegrass:{...autumn,line:.080,side:.155,rough:.27,share:.42,clump:.40,dead:.09,stalks:.55,herbs:.9,fall:0,wide:.0066,head:[.33,.27,.17]},
+ lavender:{...autumn,line:.066,side:.18,rough:.42,share:.72,clump:.45,dead:.62,stalks:1,herbs:.3,fall:0,wide:.0050,straw:[.50,.37,.17],head:[.50,.38,.19]},
+ heather:{...autumn,line:.066,side:.17,rough:.35,share:.70,clump:.72,dead:.46,stalks:.95,herbs:.2,fall:0,wide:.0044,straw:[.37,.27,.13],head:[.31,.20,.13]},
+ alps:{...autumn,line:.078,side:.21,rough:.40,share:.62,clump:.35,dead:.08,stalks:.6,herbs:.8,fall:0,wide:.0062,head:[.33,.27,.18]},
+ blossom:{...autumn,line:.070,side:.14,rough:.26,share:.45,clump:.40,dead:.10,stalks:.45,herbs:.8,fall:0},
  jungle:{...autumn,line:.070,side:.20,rough:.52,share:.66,clump:.55,dead:.12,stalks:.35,herbs:.8,fall:0,wide:.0095,head:[.26,.22,.12]},
  // Marram: long rolled leaves in round clumps, last year's grey ones between them.
  shore:{...autumn,line:.0,side:.42,rough:.72,share:.85,clump:.92,dead:.34,stalks:.40,herbs:0,fall:0,wide:.0052,straw:[.42,.34,.20],head:[.42,.34,.20],own:true}
@@ -47,11 +47,11 @@ const rings=(low:boolean,g:Growth):Ring[]=>{
   {name:'Standing blades',kind:'blade',reach:8,full:4.2,cell:2,tufts:62,blades:7,rows:[two,two,one],least:1.15,wide:1.6},
   {name:'Distant blades',kind:'blade',reach:30,full:7,cell:5,tufts:8.5,blades:6,rows:[two,one],least:1.2,wide:1.8},
   {name:'Far tufts',kind:'blade',reach:96,full:22,cell:16,tufts:1,blades:4,rows:[one],least:1.3,wide:2.4}]:[
-  {name:'Standing blades',kind:'blade',reach:10,full:4.6,cell:1.6,tufts:108,blades:9,rows:[three,two,two],least:.86,wide:1.28},
-  {name:'Distant blades',kind:'blade',reach:40,full:9,cell:5,tufts:25,blades:7,rows:[two,one,one],least:1.0,wide:1.6},
-  {name:'Far tufts',kind:'blade',reach:180,full:36,cell:20,tufts:2.3,blades:5,rows:[one],least:1.1,wide:2.35}]
+  {name:'Standing blades',kind:'blade',reach:9.5,full:3.7,cell:1.6,tufts:138,blades:12,rows:[two,three,one,two],least:.84,wide:1.26},
+  {name:'Distant blades',kind:'blade',reach:40,full:9,cell:4,tufts:23,blades:7,rows:[two,one,one],least:1.0,wide:1.6},
+  {name:'Far tufts',kind:'blade',reach:180,full:36,cell:14,tufts:2.2,blades:5,rows:[one],least:1.1,wide:2.35}]
  // On the dunes the far tufts are all there is to see, and they stand on every crest.
- if(g.own)for(const [i,more,far] of [[1,1.25,1.5],[2,2.1,1.6]] as const)l[i]={...l[i],tufts:l[i].tufts*more,full:l[i].full*far}
+ if(g.own)for(const [i,more,far] of [[1,1.1,1.1],[2,1.7,1.35]] as const)l[i]={...l[i],tufts:l[i].tufts*more,full:l[i].full*far}
  if(g.stalks>.01)l.push({name:'Seed heads',kind:'stalk',reach:low?22:40,full:low?5:9.5,cell:4,tufts:low?1.4:4.4,blades:low?3:5,rows:[low?[0,.78,.88,1]:[0,.42,.77,.88,1]],least:.55,wide:1})
  if(g.fall+g.herbs>.01)l.push({name:'Leaves in the grass',kind:'leaf',reach:low?9:12.5,full:low?3.4:5.2,cell:2,tufts:low?5:22,blades:4,rows:[],least:0,wide:1})
  return l
@@ -102,9 +102,9 @@ const place=(r:Relief,g:Growth,apron:string)=>{const {b}=r,above=b.blade.above;r
   float bank_=ground_-hl.g;tall_*=1.+.8*smoothstep(1.5,.35,bank_);
   worn_=1.-smoothstep(-.35,1.5,over);there_=smoothstep(-.62,.50,over)*mix(1.,.34,under)*smoothstep(.0,.16,bank_)*smoothstep(.34,.24,tilt);tall_*=mix(1.,.58,worn_);
   // Bunches of unequal height, and a few places where cattle, feet or drought have thinned them.
-  float bare=smoothstep(.66,.80,noise(q*.47+81.)*.6+noise(q*1.9+3.)*.4)*(1.-rough_),tuft=mix(.42,1.90,bunch.y*bunch.y)*(1.28-.85*smoothstep(.10,.62,bunch.w));
+  float bare=smoothstep(.70,.84,noise(q*.47+81.)*.6+noise(q*1.9+3.)*.4)*(1.-rough_),tuft=mix(.42,1.90,bunch.y*bunch.y)*(1.28-.85*smoothstep(.10,.62,bunch.w));
   tall_*=mix(tuft,1.,rough_)*mix(1.,1.30,smoothstep(1.1,.2,abs(over-.3))*step(.55,bunch.z));
-  tall_=mix(tall_,(.056+.022*mid)*mix(1.,max(tuft,.62),.85),mown)*mix(1.,.55,bare);rough_*=1.-mown;worn_*=1.-mown;there_=mix(there_,(1.-abs(kept.z))*(1.-.8*kept.w),mown)*(1.-.60*bare);worn_=max(worn_,.75*bare);
+  tall_=mix(tall_,(.068+.024*mid)*mix(1.,max(tuft,.62),.85),mown)*mix(1.,.55,bare);rough_*=1.-mown;worn_*=1.-mown;there_=mix(there_,(1.-abs(kept.z))*(1.-.8*kept.w),mown)*(1.-.60*bare);worn_=max(worn_,.75*bare);
   ${above===undefined?'':`// Marram holds the crests and the lee of the dunes, from where the highest tide has never been. Bare sand lies between.
   float dry_=max(smoothstep(${above.toFixed(2)},${(above+1.4).toFixed(2)},ground_),smoothstep(15.,38.,${(riverOf(r.c)!.l.strand??1e4).toFixed(1)}+q.y+9.*(big-.5)));
   float crest_=ground_-.25*(land_(q+vec2(9.,0.)).r+land_(q-vec2(9.,0.)).r+land_(q+vec2(0.,9.)).r+land_(q-vec2(0.,9.)).r);
@@ -113,7 +113,7 @@ const place=(r:Relief,g:Growth,apron:string)=>{const {b}=r,above=b.blade.above;r
   float dry=clamp(.5+1.5*(big-.5)+.5*(mid-.5)+tilt*.8,0.,1.),t2=noise(q*.061+11.)*.6+noise(q*.17+2.)*.4,verge=smoothstep(3.4,1.2,route+1.1*(n1-.5));
   tone_=mix(rich_,pale_,dry);tone_=mix(vec3(dot(tone_,vec3(.3,.6,.1))),tone_,.92)*(.72+.5*mid)*vec3(.62,.63,.66)*mix(vec3(1.),mix(vec3(.74,.96,.70),vec3(1.34,1.10,.86),smoothstep(.36,.64,t2)),.8*(1.-verge));
   vec3 cut=mix(rich_,pale_,.42)*vec3(1.02,1.06,.94)*(1.+.17*kept.y)*(.86+.28*mid)*(.80+.40*n1);tone_=mix(tone_,mix(cut,tone_*1.35,.30),mown*.88);
-  tone_*=mix(vec3(1.),mix(vec3(1.26,1.12,.90),vec3(.70,.86,.76),smoothstep(.25,.95,bunch.y)),.62*(1.-rough_));tone_=mix(tone_,vec3(dot(tone_,vec3(.3,.6,.1)))*vec3(1.42,1.02,.52),.60*bare);`}
+  tone_*=mix(vec3(1.),mix(vec3(1.26,1.12,.90),mix(vec3(.70,.86,.76),vec3(.86,.96,.86),mown),smoothstep(.25,.95,bunch.y)),.62*(1.-rough_))*(1.+.22*mown);tone_=mix(tone_,vec3(dot(tone_,vec3(.3,.6,.1)))*vec3(1.42,1.02,.52),.60*bare);`}
  }`}
 const vertex=(ring:Ring,g:Growth,first:boolean)=>`
  vec4 root=texelFetch(roots,ivec2(gl_InstanceID%${wide_},gl_InstanceID/${wide_}),0);vec2 at=root.xy;float seed=root.w;
@@ -147,14 +147,16 @@ const vertex=(ring:Ring,g:Growth,first:boolean)=>`
    // Oak lies under oak, beech under beech, maple under maple, and always a few guests among them.
    float grove=noise(at*.045+90.)*.8+.2*noise(at*.6)+.34*(e.w-.5),leaf=grove<.44?floor(e.z*6.):grove<.60?6.+floor(e.z*4.):10.+floor(e.z*5.9);if(leaf>14.5)leaf=mix(leaf,11.,step(.35,h.y));
    page_=green>.5?vec2(.875,.875)+(vec2(side,-t)*.5+.5)*.125:vec2(.5)+(vec2(mod(leaf,4.),floor(leaf*.25))+(vec2(side*(h.y>.5?1.:-1.),-t)*.47+.5))*.125;
-   leaf_=vec4(side,.75,green,mix(.45,1.,lift/max(tall_,.02)));tone=green>.5?vec3(.80,1.05,.70)*(.75+.5*h.y):vec3(.98,.93,.86)*mix(.55,1.18,fract(h.y*7.3));along=y_;`:`
+   leaf_=vec4(side,.75,green,mix(.45,1.,lift/max(tall_,.02)));tone=green>.5?vec3(.80,1.05,.70)*(.75+.5*h.y):vec3(.80,.91,1.06)*mix(.42,1.08,fract(h.y*7.3));along=y_;`:`
    vec2 off=o*ringed*mix(${(.62/Math.sqrt(ring.tufts)).toFixed(4)},.05,tuss);${ring.kind==='stalk'?`born*=step(a.x,(rough_*1.15+.10*smoothstep(.09,.15,tall_))*${g.stalks.toFixed(2)})*step(h.w,.85);`:''}
    float dead=${ring.kind==='stalk'?'1.':`step(h.w,${g.dead.toFixed(3)}*(.55+.9*a.w)*(1.+.5*tuss)+.30*worn_)`},rosette=${ring.kind==='stalk'?'0.':`(1.-rough_)*step(a.x,${(g.herbs*.085).toFixed(3)})`};
    float len=tall_*born*${ring.kind==='stalk'?'mix(1.35,2.05,h.x)':'mix(.34,1.30,h.x*h.x*.7+h.x*.3)*mix(1.,.86,dead)'};len=mix(len,mix(.05,.10,h.x)*born,rosette);
    // How far the blade leans, as an angle to each side.
    vec2 B=o*mix(.16,.22+.40*ringed,tuss)+from*tuss*${ring.kind==='stalk'?'.30':'.85'}+(h.yz-.5)*${ring.kind==='stalk'?'.34':'mix(1.05,.42,tuss)'};B*=(.72+1.2*min(len,.5))*(1.+.45*dead*${ring.kind==='stalk'?'0.':'1.'});B=mix(B+nap_*.62,o*1.12,rosette);
    vec2 at_=at+off;float g2=gustAt(at_,clock),beat=clock*(2.5+1.9*h.x)+h.y*6.283-dot(at_,breath.xy)*1.25;
-   B+=(breath.xy*g2*(1.+.34*sin(beat))+vec2(-breath.y,breath.x)*g2*.20*sin(beat*1.31+1.))*(.08+1.25*min(len,.55));
+   B+=(breath.xy*g2*(1.+.34*sin(beat))+vec2(-breath.y,breath.x)*g2*.20*sin(beat*1.31+1.))*(.10+1.9*min(len,.55));
+   // A gust shows its way over the land: bowed blades turn their bright side up.
+   float gleam=mix(.90,1.26,smoothstep(.15,1.35,g2/max(breath.z,.05)))*(1.+.05*sin(beat));
    float press=0.;if(distance(at_,horse.xy)<8.){B+=bow(at_)*1.1*min(1.,len*4.5);
     ${first||ring.kind==='stalk'?`for(int i=0;i<${prints};i++){vec4 s_=steps[i];if(s_.z<.02)continue;vec2 d=at_-s_.xy;float l=length(d),w=smoothstep(.07+.35*min(len,.4),.045,l)*s_.z;if(w>press){press=w;B=mix(B,d/max(l,.02)*.7+vec2(sin(s_.w),-cos(s_.w))*1.1,w);}}`:''}}
    // An arc of a circle: steep at the root, hanging over at the tip.
@@ -166,12 +168,12 @@ const vertex=(ring:Ring,g:Growth,first:boolean)=>`
    vec3 broad=normalize(cross(eye,T_)+1e-4);broad*=dot(broad,W)<0.?-1.:1.;W=normalize(mix(W,broad,.62*(1.-abs(dot(N_,eye)))));N_=normalize(cross(T_,W));
    float far_=distance(cameraPosition,stem),one=pix*far_;
    ${ring.kind==='stalk'?`float head=smoothstep(.76,.79,t),w=mix(.0013,mix(.0045,.0095,e.z)*(1.-.55*e.w),head*(1.-smoothstep(.93,1.,t)));w=max(w,.5*one*${ring.least.toFixed(2)}*mix(1.,1.5,head));`
-   :`float w=${(g.wide*.5*ring.wide).toFixed(5)}*mix(.62,1.38,e.z)*mix(.72,1.25,smoothstep(.05,.30,tall_))*mix(1.,.72,dead)*mix(1.,1.55,smoothstep(.75,.15,keep));w=mix(w,.0105*(.7+.6*e.z),rosette);w=max(w,.5*one*${ring.least.toFixed(2)})*mix(mix(.70,1.,smoothstep(0.,.36,t)),1.,step(.9,t));`}
+   :`float w=${(g.wide*.5*ring.wide).toFixed(5)}*mix(.62,1.38,e.z)*mix(.72,1.25,smoothstep(.05,.30,tall_))*mix(1.,.72,dead)*mix(1.,1.55,smoothstep(.75,.15,keep))*(1.+.35*mown_);w=mix(w,.0105*(.7+.6*e.z),rosette);w=max(w,.5*one*${ring.least.toFixed(2)})*mix(mix(.70,1.,smoothstep(0.,.36,t)),1.,step(.9,t));`}
    made=stem+W*side*w;objectNormal=normalize(N_*(dot(N_,eye)<0.?-1.:1.)+W*side*.62);along=T_;
    float up_=(made.y-g_)/max(tall_,.02);
    // Fresh blades differ in green. Old ones bleach from the tip down.
    vec3 leafy=tone_*${v3(g.hue)}*mix(vec3(.80,.94,.82),vec3(1.24,1.08,.92),e.y)*(.80+.42*e.w)*mix(vec3(1.),vec3(.66,.92,.80),rosette);float bleach=max(dead,smoothstep(.62,1.,t)*step(e.w,.30+.8*${g.dead.toFixed(2)}));
-   tone=mix(leafy,${ring.kind==='stalk'?`mix(${v3(g.straw)},${v3(g.head)},head)`:v3(g.straw)}*(.62+.62*e.y),bleach*${ring.kind==='stalk'?'1.':'.82'});
+   tone=mix(leafy,${ring.kind==='stalk'?`mix(${v3(g.straw)},${v3(g.head)},head)`:v3(g.straw)}*(.62+.62*e.y),bleach*${ring.kind==='stalk'?'1.':'.82'})*mix(1.,gleam,smoothstep(.05,.20,tall_));
    leaf_=vec4(side,t,1.-.7*dead,mix(1.,clamp(up_,0.,1.),smoothstep(.02,.06,tall_)*.85+.15));`}
    lean_=slope_;air_=vec3(mix(1.,.12+.88*chart4.b,smoothstep(SHADE.x,SHADE.y,distance(at,horse.xy))),mix(1.,.46,chart4.g),smoothstep(5.,42.,away));
   }
@@ -201,7 +203,7 @@ export function standing(sc:T.Object3D,r:Relief,records:Impression[],low:boolean
  const far=low?46:92,sheets=wildSheets(),lawn=aprons(r.c,r.box)
  rings(low,g).forEach((ring,k)=>{
   if(ring.kind==='leaf'&&!sheets)return
-  const cells=pattern(ring,5101+k),size=ring.cell,most=wide_*(leaf_(ring)?4:12),data=new Float32Array(4*most),roots=new T.DataTexture(data,wide_,most/wide_,T.RGBAFormat,T.FloatType)
+  const cells=pattern(ring,5101+k),size=ring.cell,most=wide_*(leaf_(ring)?6:ring.full>20?24:14),data=new Float32Array(4*most),roots=new T.DataTexture(data,wide_,most/wide_,T.RGBAFormat,T.FloatType)
   roots.minFilter=roots.magFilter=T.NearestFilter;roots.generateMipmaps=false;roots.needsUpdate=true
   const geo=shape(ring);geo.instanceCount=0
   const pix={value:.001},leaf=leaf_(ring),mat=new T.MeshLambertMaterial({side:T.DoubleSide})

@@ -55,8 +55,8 @@ def bracken(age, seed):
             a = np.radians(r.uniform(66, 80) - 18 * t); d = np.array([q * np.sin(a), np.cos(a)]); l = L * r.uniform(.86, 1.04); base = np.array([0, y + q * .012]); own = age + r.normal() * .12; m = max(5, int(17 * l + 4)); curve = r.uniform(-.10, .16)
             place = lambda u: base + d * l * u + np.array([0, curve * l * u * u])
             for j in range(m, 0, -1):
-                u = j / (m + .5); c = place(u); w = .26 * l ** .55 * (1 - u) ** .75 * (.55 + .9 * min(1, u * 5)) * .78 + .012; o = own + .34 * (u - .5) + .25 * (t - .4) + r.normal() * .07
-                for s in (-1, 1): e = unit(d * .42 + s * np.array([-d[1], d[0]])); p.leaf(c, e, w * r.uniform(.8, 1.1), .050 * (.5 + .6 * l), tone(o) * (.78 if s * q < 0 else 1.12), None, 0, .62, r.uniform(-.1, .25))
+                u = j / (m + .5); c = place(u); w = .26 * l ** .55 * (1 - u) ** .75 * (.55 + .9 * min(1, u * 5)) * .54 + .010; o = own + .34 * (u - .5) + .25 * (t - .4) + r.normal() * .07
+                for s in (-1, 1): e = unit(d * .42 + s * np.array([-d[1], d[0]])); p.leaf(c, e, w * r.uniform(.8, 1.1), .040 * (.5 + .6 * l), tone(o) * (.78 if s * q < 0 else 1.12), None, 0, .62, r.uniform(-.1, .25))
             p.leaf(place(.94), d, .07 * min(1, 4 * l), .03 * min(1, 4 * l), tone(own + .3)); p.line([place(u) for u in np.linspace(0, .97, 7)], tone(own + .25) * .85 + .02, .012)
     p.line([[0, 0], [.01, H * .5], [0, H * .99]], np.array([.19, .11, .035]) if age < .7 else np.array([.12, .062, .025]), .022); return p.done()
 
@@ -65,13 +65,13 @@ def dock(seed):
     """Rumex: rust-brown whorls of seed in broken tiers up a ribbed red stalk."""
     p = Pen(128, 512, seed); r = p.r; rust = np.array([.098, .043, .021]); H = 7.7
     def spike(a, b, n, w):
-        a, b = np.array(a), np.array(b); p.line([a, (a + b) / 2 + [.02, .02], b], rust * .8, .035)
+        a, b = np.array(a), np.array(b); p.line([a, (a + b) / 2 + [.02, .02], b], rust * .8, .022)
         for t in np.linspace(.04, 1, n):
             c = a + (b - a) * t
-            for k in range(int(18 + 18 * (1 - t))): e = r.normal(size=2) * [w * (1.05 - .7 * t), w * .55]; s = r.uniform(.024, .046); x, y = p.at(c + e)[0]; s *= p.k; f = rust * r.uniform(.45, 1.75) * (1.2 if e[0] < 0 else .85); p.d.ellipse([x - s, y - s * 1.25, x + s, y + s * 1.25], fill=p.ink(f, .15))
-    p.line([[0, 0], [.03, 3], [0, H]], [.13, .062, .026], .075)
-    for i in range(9): y = 2.3 + i * .52; q = 1 if i % 2 else -1; L = (1.9 - .16 * i) * r.uniform(.7, 1.1); spike([0, y], [q * min(.72, .42 * L), min(H, y + L * .95)], int(5 + 4 * L), .085)
-    spike([0, 3.4], [0, H], 24, .115); return p.done()
+            for k in range(int(9 + 10 * (1 - t))): e = r.normal(size=2) * [w * (1.05 - .7 * t), w * 1.1]; s = r.uniform(.018, .034); x, y = p.at(c + e)[0]; s *= p.k; f = rust * r.uniform(.45, 1.75) * (1.2 if e[0] < 0 else .85); p.d.ellipse([x - s, y - s * 2, x + s, y + s * 2], fill=p.ink(f, .15))
+    p.line([[0, 0], [.03, 3], [0, H]], [.13, .062, .026], .045)
+    for i in range(9): y = 2.1 + i * .54; q = 1 if i % 2 else -1; L = (2.5 - .22 * i) * r.uniform(.6, 1.15); spike([0, y], [q * min(.90, .42 * L), min(H, y + L * .95)], int(5 + 4 * L), .042)
+    spike([0, 3.4], [0, H], 24, .055); return p.done()
 
 
 def nettle(seed):
@@ -160,7 +160,7 @@ def build(kind, level):
             else: top = top * [1, .8, 1]
             strip(b, top, a, ['gold', 'rust', 'rust', 'late'][i % 4], r.uniform(.38, .66), f(.23, .27, .40) * r.uniform(.85, 1.2), (lean + .30, r.uniform(1.6, 2.45)), f(4, 3, 2), f(.34, .3, 0))
     if kind == 'dock':
-        for i in range(f(3, 3, 2)): strip(b, ring(i, 3, .16), i * 2.2, 'dock', r.uniform(.45, .95), f(.125, .14, .16), (r.uniform(-.05, .05), r.uniform(.05, .30)), f(3, 2, 1), cross=level < 2)
+        for i in range(f(3, 2, 1)): strip(b, ring(i, 3, .16), i * 2.2, 'dock', r.uniform(.45, .95), f(.27, .28, .30), (r.uniform(-.05, .05), r.uniform(.05, .30)), f(3, 2, 1), cross=level < 2)
         for i in range(f(7, 4, 0)): strip(b, ring(i, 7, .12), i * G, 'blade0' if i % 3 else 'blade1', r.uniform(.16, .30), r.uniform(.05, .075), (r.uniform(.5, .9), r.uniform(1.6, 2.5)), f(3, 2, 1), .25)
     if kind == 'thistle':
         for i in range(f(3, 2, 2)): strip(b, ring(i, 3, .22), i * 2.3, 'thistle', r.uniform(.70, 1.10), f(.42, .44, .48), (r.uniform(-.06, .06), r.uniform(.0, .22)), f(3, 2, 1), cross=level < 2)

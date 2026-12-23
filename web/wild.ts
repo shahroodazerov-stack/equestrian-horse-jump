@@ -208,11 +208,12 @@ function adrift(root:T.Object3D,b:Biome,sun:T.Vector3,key:T.Vector3,fill:number,
    void main(){vec3 box=vec3(${mode<2?'34.,13.,34.':'26.,8.,26.'});float t=clock*(.7+.6*seed.w);
     vec3 at=seed.xyz*box+vec3(${mode<2?'.9':'.25'}*t+.7*sin(t*.9+seed.w*40.),${mode<2?'-.62':mode===3?'-.05':'.06'}*t+.25*sin(t*1.7+seed.x*30.),.45*t+.6*cos(t*.7+seed.y*37.));
     vec3 c=cameraPosition;at=mod(at-c+box*.5,box)-box*.5+c;vec4 v=viewMatrix*vec4(at,1.);
-    float s=${['.030','.014','.0065','.0055','.006'][mode]}*(.7+.6*seed.w);float a=t*${mode<2?'2.6':'.3'}+seed.x*6.28,e=t*${mode<2?'1.9':'.2'}+seed.y*6.28;vec2 o=position.xy*vec2(1.,${mode===0?'.8':mode===1?'.7':'1.'});
+    float s=${['.027','.014','.0065','.0055','.006'][mode]}*(.7+.6*seed.w);float a=t*${mode<2?'2.6':'.3'}+seed.x*6.28,e=t*${mode<2?'1.9':'.2'}+seed.y*6.28;vec2 o=position.xy*vec2(1.,${mode===0?'.8':mode===1?'.7':'1.'});
     ${mode<2?'vec3 u=vec3(cos(a),sin(a)*cos(e),sin(a)*sin(e)),w=vec3(-sin(a),cos(a)*cos(e),cos(a)*sin(e));v.xyz+=(u*o.x+w*o.y)*s;face=abs(dot(normalize(cross(u,w)),(viewMatrix*vec4(sun,0.)).xyz));':'v.xy+=o*s;face=pow(max(0.,dot(normalize(at-c),sun)),3.);'}
     p_=position.xy;tone=seed.z;near_=smoothstep(.5,1.6,-v.z)*smoothstep(${mode<2?'17.,11.':'13.,8.'},-v.z);gl_Position=projectionMatrix*v;}`,
   fragmentShader:`varying vec2 p_;varying float tone,face,near_;uniform vec3 key,one,two;uniform float fill;
-   void main(){float r=length(p_*vec2(1.,${mode===0?'1.+.4*abs(p_.x)':'1.'}));if(r>1.)discard;vec3 c=mix(one,two,tone)*.3183*(key*${mode<2?'(.25+.9*face)':'(.10+3.2*face)'}+fill);gl_FragColor=vec4(c,${mode<2?'smoothstep(1.,.8,r)':'smoothstep(1.,.1,r)*'+['0','0','.75','.5','.45'][mode]}*near_);
+   void main(){${mode===0?`// Lobes along both sides, a stalk, a dark vein down the middle.
+    float t_=p_.x*.5+.5,wide_=.52*pow(max(0.,sin(3.14*pow(t_,.8))),.7)*(1.+.24*sin(t_*25.+tone*9.)*step(.4,fract(tone*7.)))+.03,r=abs(p_.y)/wide_;if(r>1.)discard;`:'float r=length(p_);if(r>1.)discard;'}vec3 c=mix(one,two,tone)*${mode===0?'(.55+.6*fract(tone*13.))*(1.-.35*smoothstep(.12,.0,r))':'1.'}*.3183*(key*${mode<2?'(.25+.9*face)':'(.10+3.2*face)'}+fill);gl_FragColor=vec4(c,${mode<2?'smoothstep(1.,.8,r)':'smoothstep(1.,.1,r)*'+['0','0','.75','.5','.45'][mode]}*near_);
    #include <colorspace_fragment>
    }`})
  m.userData.emitter=true;const o=new T.Mesh(g,m);o.name='Adrift';o.frustumCulled=false;o.renderOrder=8;root.add(o)

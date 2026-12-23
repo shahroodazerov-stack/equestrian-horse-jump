@@ -53,7 +53,7 @@ export const biomes:Record<string,Biome>={
   water:{deep:0x1c2c28,shallow:0x5b6248,clear:.6,rush:.05},
   woods:{...none,olive:['oak0','maple0','oak1','beech0','oak1+'],pine:['beech1','oak3'],cypress:['birch1','birch2'],palm:['pine1','pine2','maple1'],scrub:['bush0','small0']},wood:[.36,.165,.030],
   dense:{near:.42,inside:.16,hills:.62,clear:13,shrubs:.07,size:16,mix:[.74,.20,.06]},
-  herbs:[['bracken',.40,1,.5],['nettle',.13,1,.4],['dock',.09,.95,.1],['thistle',.045,.95,0],['rush',.14,1,0]],
+  herbs:[['bracken',.40,1,.5],['nettle',.13,1,.4],['dock',.07,.95,.1],['thistle',.045,.95,0],['rush',.14,1,0]],
   canvas:0x5d3a20,
   blade:{tall:1,cover:.9,base:[.110,.145,.036],ripe:[.24,.20,.08]},drift:'leaves',mist:.5,village:'hamlet',style:'weald',stones:.35,fence:'wall',span:'stone',rows:{kind:'olive',gap:11.5,off:12.5,share:.42,size:17}},
  blossom:{plate:26,sun:[27,140],rig:{sun:4.9,tint:[1.10,1,.82],sky:1.15,exposure:1.44,disc:true},haze:.00085,horizon:'asama',murk:2.0,view:[340,40,.10],
