@@ -4,7 +4,7 @@
 // still. Who keeps still sees it get up.
 import * as T from 'three'
 import {V,clip,mix,rand} from '../../mesh'
-import {ease,shaping,type Loose,type Temper,type Wish} from '../loose'
+import {ease,idle,shaping,type Foot,type Loose,type Temper,type Wish} from '../loose'
 import type {Horse} from '../../../content/wardrobe'
 import type {Build} from '../../horse/build'
 import type {Daylight} from '../../stable-set'
@@ -55,7 +55,7 @@ export function night(set:Stage,light:T.Object3D,o:{mare:Who,foal:Who,trust:numb
  const hand=grip(set.world),wisp=thing('wisp');hand.take('hand');wisp.scale.setScalar(1.25);wisp.position.set(0,-.012,.01);hand.root.add(wisp);wisp.visible=false
  const body=touch(foal,light,foal.limber),lens:Lens={from:V(),to:V(),fov:50,open:.006,bright:1.25}
  const damCalm=settle(3.2,8),foalCalm=settle(5.5,11),said=new Set<NightSay>(),say=(q:NightSay)=>{if(!said.has(q)){said.add(q);o.say?.(q)}}
- const s={t:0,clock:0,near:0,quiet:0,upset:0,allowed:o.trust>.93,rubbed:0,wet:1,held:0,lean:0,came:0,thump:9,nick:9,mind:0,steps:0,tall:0}
+ const s={t:0,clock:0,near:0,quiet:0,upset:0,allowed:o.trust>.93,rubbed:0,wet:1,held:0,lean:0,came:0,thump:9,nick:9,mind:0,steps:0,tall:0,aside:0}
  let stamp=0,last:Hit|undefined,now:Hit|undefined,damPose:ReturnType<Loose['pose']>|undefined,foalPose:ReturnType<Loose['pose']>|undefined,damNose=V(),face=V(),h_=0
  const ray=new T.Raycaster(),goes=V(),spare=V(),elbow=V(),shoulder=V(),up=V(0,1,0),grips=V(),normal=V(0,1,0),yours=V(),yourNormal=V(0,1,0)
  const world=(p:T.Vector3)=>p.applyMatrix4(foalPose!.root),wave=(t:number,n:number)=>.5*sin(t*.61+n*5.1)+.31*sin(t*1.07+n*9.7)+.19*sin(t*1.93+n*2.3)
@@ -70,14 +70,23 @@ export function night(set:Stage,light:T.Object3D,o:{mare:Who,foal:Who,trust:numb
   // Sharp is the one that everybody looks at.
   const c=lens.from;if(foalPose)lens.focus=c.distanceTo(face)+.10
  }
+ // A step towards you, one foot after the other, the near ones first. Now she
+ // stands beside it and her head is in the way.
+ const step=b.at(-.10,0,.44).sub(b.at(0,0,0)),turns=[[.60,.40],[.42,.36],[.20,.38],[0,.36]] as const
+ function stands(){
+  const c=cos(damTurn),q=sin(damTurn),feet=idle(s.clock,o.mare.who).feet.map((f,i)=>{
+   const u=clip((s.aside-turns[i][0])/turns[i][1]),e=ease(u);return {at:V(at.x+f.at.x*c+f.at.z*q+step.x*e,f.at.y+.075*sin(PI*u),at.z-f.at.x*q+f.at.z*c+step.z*e),flex:f.flex+.5*sin(PI*u),yaw:f.yaw+damTurn}
+  }) as [Foot,Foot,Foot,Foot]
+  return {feet,place:at.clone().addScaledVector(step,ease(s.aside))}
+ }
  function dams(dt:number):Wish{
   const t=s.clock,you=lens.from,mind=ease(s.mind),m=moment(s.t,goal),back=spare.set(-.10,1.29,0).applyMatrix4(shape.trunk.clone().invert()).applyMatrix4(shape.trunk)
   // She licks along its back, then looks whether it is still there.
   const spotOn=world(V(mix(-.30,.16,.5+.5*wave(t*.9,3)),1.29,.02).applyMatrix4(new T.Matrix4().makeTranslation(0,0,0)).applyMatrix4(foalPose?foalPose.trunk:new T.Matrix4()));void back
   const drinks=ease((s.t-moments.finds)/2.5),up_=ease((s.t-moments.tries[4])/2)*(1-drinks),busy=t%11<7.4?1:0,licks=busy*(1-up_)*(1-mind)
-  const block=side(.80,.96,1.16),reach=spotOn.add(b.at(.24*up_,.06*up_,-.10*up_).sub(b.at(0,0,0))).lerp(block,mind).add(V(0,.018*sin(t*5.2)*licks+.02,0))
+  const block=b.at(.13,.70,-.98),reach=spotOn.add(b.at(.24*up_,.06*up_,-.10*up_).sub(b.at(0,0,0))).lerp(block,mind).add(V(0,.018*sin(t*5.2)*licks+.02,0))
   const doze=drinks*ease((s.t-moments.drinks-4)/5)
-  return {place:at,heading:damTurn,look:mind>.4?you.clone():face.clone(),heed:mix(.75-.35*doze,.9,mind),reach,near:max(.90*mind*(.55+.45*ease(s.lean)),.94*licks*(1-.35*drinks),.86*up_*(1-mind),.45*(1-busy)*(1-up_)*(1-mind)),
+  return {...stands(),heading:damTurn,look:mind>.4?you.clone():face.clone(),heed:mix(.75-.35*doze,.9,mind),reach,near:max(.90*mind*(.55+.45*ease(s.lean)),.94*licks*(1-.35*drinks),.86*up_*(1-mind),.45*(1-busy)*(1-up_)*(1-mind)),
    lip:.55*licks+.5*exp(-s.nick*s.nick*1.4),chew:.35*licks,level:mix(-.12-.35*doze,.35,mind)+.15*up_,pin:(o.trust<.6?.95:.7)*mind,flare:.5*mind+.8*exp(-s.nick*s.nick*1.4)+.2*up_,blow:.5*mind,doze:.42*doze,hark:mind>.3?[you.clone(),you.clone()]:[face.clone(),s.t%9<4?you.clone():face.clone()],still:1}
  }
  function foals(dt:number):Wish{
@@ -98,7 +107,7 @@ export function night(set:Stage,light:T.Object3D,o:{mare:Who,foal:Who,trust:numb
   return {place:lair,heading:lay,body,look:see,heed:(.60-.45*m.limp)*(1-.6*m.shake)*(1-ease(max(0,m.level-.6)*2))*(1-drinks),level:clip(m.level+.10*wave(t*1.6,4)*(1-drinks),-1,1),
    bend:[whip*.55+.30*lift+.10*max(0,m.level-.5)+.05*wave(t*2.2,2)*(.4+m.wobble)+.02*sin(t*9)*m.wobble,.06*wave(t*1.4,6)*(1+m.wobble)+.20*shaken,.55*shaken,lift*(.34+.10*wave(t*.8,9))],
    ...(chin?{reach:m.limp>.01?chin:nose,near:max(.92*ease(m.limp),.98*max(seeks*.82,drinks))}:{}),
-   wag:[pump*.75*sin(t*13.5)+.10*wave(t*2,1)*stood,.25*pump+.12*stood],flare:.35*(1-lying)+.3*m.wobble+.5*exp(-s.thump),blow:.7*m.wobble+.4*lying*exp(-s.thump*.3),lip:.65*seeks+.35*drinks,chew:.75*drinks,
+   wag:[pump*.75*sin(t*13.5)+.10*wave(t*2,1)*stood,.25*pump+.12*stood,.62],flare:.35*(1-lying)+.3*m.wobble+.5*exp(-s.thump),blow:.7*m.wobble+.4*lying*exp(-s.thump*.3),lip:.65*seeks+.35*drinks,chew:.75*drinks,
    doze:.35*lying*(1-ease(s.t/3))+.30*drinks*ease((s.t-moments.drinks-3)/4),hark:t%7<3.4?[damNose.clone(),you.clone()]:[damNose.clone(),damNose.clone()]}
  }
  // Everything that happens in a thirtieth of a second.
@@ -108,7 +117,7 @@ export function night(set:Stage,light:T.Object3D,o:{mare:Who,foal:Who,trust:numb
   s.lean=clip(s.lean+(leans?dt/feel.lean[0]:-dt/feel.lean[1]))
   const front=moment(s.t,goal).front;s.tall+=(front-s.tall)*(1-exp(-dt*(front>s.tall?2.1:.9)))
   const lying=front<.12&&s.t<moments.tries[4],close=s.lean>feel.near,minds=close&&!s.allowed
-  s.quiet=close?0:s.quiet+dt;s.mind=clip(s.mind+(minds||s.upset>0?dt/.7:-dt/1.9));s.upset=minds?1.8:max(0,s.upset-dt);if(minds)say('near')
+  s.quiet=close?0:s.quiet+dt;s.mind=clip(s.mind+(minds||s.upset>0?dt/.7:-dt/1.9));s.upset=minds?1.8:max(0,s.upset-dt);s.aside=clip(s.aside+(s.mind>.25?dt/1.7:-dt/2.8));if(minds)say('near')
   // She has seen that you keep your hands to yourself.
   if(!s.allowed&&s.t>moments.thumps[0]+2.5&&s.quiet>mix(feel.patience[0],feel.patience[1],o.trust)){s.allowed=true;s.nick=0;o.hears?.('nicker');say('allows')}
   // Time goes on for it, except where it may lie: there it waits until it is quiet.

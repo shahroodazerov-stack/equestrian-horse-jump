@@ -66,8 +66,8 @@ export async function fixed(set:Stage){
    return t=>{
     const lead=Number(f.lead??1.6);if(!began||n.state.t>t){began=true;n.to(Math.max(0,t-lead));if(f.came)n.state.came=Number(f.came);if(f.dry)n.state.rubbed=9*Number(f.dry)}
     hand.down=f.hold==='1';if(f.allowed==='1')n.state.allowed=true;if(f.at){const [x,y]=f.at.split(',').map(Number);hand.x=x+.05*Math.sin(n.state.clock*7);hand.y=y}
-    for(let i=0;n.state.t<t-1e-3&&i<900;i++)n.step(1/30,hand,16,9)
-    if(f.log)console.log(JSON.stringify(n.state),JSON.stringify(n.foalPose?.bend));if(f.aim){const q=f.aim.split(',').map(Number);const to=n.box.at(q[0],q[1],q[2]);return {...n.lens,from:f.eye?n.box.at(...f.eye.split(',').map(Number) as [number,number,number]):n.lens.from.clone(),to,focus:undefined}}return {...n.lens,from:n.lens.from.clone(),to:n.lens.to.clone()}
+    for(let i=0;n.state.t<t-1e-3&&i<(f.for?Number(f.for)*30:900);i++)n.step(1/30,hand,16,9)
+    if(f.log)console.log(JSON.stringify(n.state),JSON.stringify(n.foalPose?.bend),JSON.stringify(n.damPose?.bend),n.box.root.worldToLocal(n.dam.lips.clone().applyMatrix4(n.damPose!.face).applyMatrix4(n.damPose!.root)).toArray().map(v=>v.toFixed(2)).join(' '));if(f.aim){const q=f.aim.split(',').map(Number);const to=n.box.at(q[0],q[1],q[2]);return {...n.lens,from:f.eye?n.box.at(...f.eye.split(',').map(Number) as [number,number,number]):n.lens.from.clone(),to,focus:undefined}}return {...n.lens,from:n.lens.from.clone(),to:n.lens.to.clone()}
    }
   },
   async feed(look:Horse,f:Fields):Promise<Show>{

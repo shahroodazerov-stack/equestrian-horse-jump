@@ -34,7 +34,7 @@ import {way} from './ways'
 const career=()=>app.disk?.career
 // Whoever has no name yet. The youngest first.
 const nameless=()=>{const c=career();return c?.state?[...shelfOf(c.state).young].reverse().find(q=>!q.name&&!q.paid):undefined}
-let foal:Young|undefined,from='yard',set:Stage|undefined,play:Night|undefined,hands:Input|undefined,hear:Ears|undefined,turn=0,running=false,showing=false,clock=0,mode:'watch'|'name'|'after'='watch',rubbed=false,steer:typeof input.steerCam|undefined,acts:typeof input.action|undefined,timers:number[]=[],dam='',given=''
+let foal:Young|undefined,from='yard',set:Stage|undefined,play:Night|undefined,hands:Input|undefined,hear:Ears|undefined,turn=0,running=false,showing=false,clock=0,mode:'watch'|'name'|'after'='watch',rubbed=false,steer:typeof input.steerCam|undefined,acts:typeof input.action|undefined,timers:number[]=[],dam='',given='',first=true
 const later=(ms:number,f:()=>void)=>{const t=turn;timers.push(window.setTimeout(()=>{if(t===turn&&app.screen==='night')f()},ms))}
 
 // --- Who is in there ------------------------------------------------------------
@@ -64,7 +64,7 @@ function open(id?:number){
  const c=career(),q=id===undefined?nameless():c?.state&&shelfOf(c.state).young.find(q=>q.id===id);if(!c||!q)return
  guard();if(app.screen!=='night')from=screenOf(app.screen)?.open?app.screen:'yard'
  foal=q;leaveNight();page('night','night-out');quality(true)
- const mine=++turn;mode='watch';rubbed=false;clock=0;given=q.name;document.body.classList.add('in-night','night-dark');canvas.classList.add('away')
+ const mine=++turn;mode='watch';rubbed=false;clock=0;given=q.name;first=!q.name;document.body.classList.add('in-night','night-dark');canvas.classList.add('away')
  const m=mother(q);dam=m.name
  app.audio.clear();hear=ears(app.audio,()=>app.cfg.horseMix);hands=handOf(canvas,()=>!!hands?.hand.down);steer??=input.steerCam;acts??=input.action;input.steerCam=()=>{}
  input.action=a=>{if(mode==='watch'&&a==='confirm'){return}acts!(a)}
@@ -106,15 +106,16 @@ function ask(){
  if(foal!.name){finish();return}
  mode='name';hands?.dispose();hands=undefined;if(acts)input.action=acts
  const c=career()!,y=c.state!,tells=story(y,foal!,c.season,now(c));given=freeName(y,foal!.id)
- ui.innerHTML=`<div class="yard night"><p class="watch">${watch()}</p><form><p>${tells[1]??''}</p><h2>${words.asks(foal!.life.sex===0)}</h2><input id="foalname" maxlength="30" autocomplete="off" spellcheck="false" aria-label="${words.name()}" value="${given}"><div><button type="submit" class="primary" data-act="night-name" data-first><b>${words.yes()}</b></button><button type="button" class="plain" data-act="back">${words.later()}</button></div></form></div>`
+ ui.innerHTML=`<div class="yard night"><p class="watch">${watch()}</p><form><p>${tells[1]??''}</p><h2>${words.asks(foal!.life.sex===0)}</h2><input id="foalname" maxlength="30" autocomplete="off" spellcheck="false" aria-label="${words.name()}" value="${given}"><div><button type="button" class="primary" data-act="night-name" data-first><b>${words.yes()}</b></button><button type="button" class="plain" data-act="back">${words.later()}</button></div></form></div>`
  ui.querySelector('form')!.addEventListener('submit',e=>{e.preventDefault();name()})
  // Up and down lead out of the field, left and right stay with the letters.
  ui.querySelector('#foalname')!.addEventListener('keydown',e=>{if(['ArrowDown','ArrowUp'].includes((e as KeyboardEvent).key)){e.preventDefault();e.stopPropagation();take(ui.querySelector<HTMLElement>('[data-act=night-name]'))}})
  announce(words.asks(foal!.life.sex===0)+' '+given);if(app.byHand)land('night')
 }
 // What the straw was good for goes with the foal, whether it has a name or not.
+// Only on the night itself: a memory teaches it nothing.
 function settle():number{
- const c=career();if(rubbed||!play||!foal||!c?.state)return 0
+ const c=career();if(!first||rubbed||!play||!foal||!c?.state)return 0
  const {dry,quiet}=play.kind;if(dry<.35)return 0
  rubbed=true;const was=foal.life.trust,went=lesson(c,foal.id,'touch',.50+.40*dry+(quiet?.08:0));if('no' in went)return 0
  persist();return foal.life.trust-was

@@ -116,7 +116,7 @@ export type Wish={
  still?:number                        // 1 keeps the feet where they are
  body?:Pose                           // somebody else has worked out where trunk and legs are: lying down, getting up
  bend?:[pitch:number,yaw:number,tilt:number,nod?:number]      // on top of whatever the neck does
- wag?:[side:number,up:number]         // the tail, in radians
+ wag?:[side:number,up:number,long?:number]  // the tail, in radians, and how long it is, 1 for a grown horse
  feet?:[Foot,Foot,Foot,Foot],sway?:[x:number,y:number,z:number,roll:number,pitch:number,yaw:number]  // from a walk
 }
 // Trunk, hips and legs in the frame of the horse, before a foal is drawn in.
@@ -366,7 +366,7 @@ export function loose(model:T.Object3D,{look,who,low=false,build=grown,shape=0,b
  mane.traverse(o=>{if(!(o instanceof T.SkinnedMesh))return;
   // The short hair at the outline was made from the skin as it is now.
   if(o.geometry.userData.part!=='fur')o.geometry=limber(bent(o.geometry,true),from,first,one);o.bind(skeleton,o.bindMatrix)})
- const rump=group(body);rump.position.set(fit_.dock[0]-fit.dock[0],fit_.dock[1]-fit.dock[1],0)
+ const rump=group(body);rump.position.set(fit_.dock[0]-fit.dock[0],fit_.dock[1]-fit.dock[1],0);const seat=rump.position.clone()
  const tail=plume(rump,low,shape,look),rear=[V(),V(),V(),V()],inverse=new T.Matrix4(),dock=V(),gaze=sight.map(()=>new T.Quaternion()),glance=V()
  const nostrils=['LNostril','RNostril'].map(n=>skeleton.getBoneByName(n)!)
  const shape_=shaping(build),mouth=V(...moved(frame,[lips.x,lips.y,lips.z]));shape_.lips=mouth;const part=new Map(skeleton.bones.map(b=>[b.name,b])),ears=['L','R'].map((n,k)=>({bone:part.get(n+'Ear')!,at:V(fit_.ear[0],fit_.ear[1],Math.abs(fit_.ear[2])*(k?1:-1))}))
@@ -414,7 +414,8 @@ export function loose(model:T.Object3D,{look,who,low=false,build=grown,shape=0,b
   })
   setMane(t,0,0,9)
   const d=V(-.917,1.506,0),moved=d.clone().applyMatrix4(c.hips).applyMatrix4(inverse).sub(d);dock.copy(moved)
-  rump.rotation.set(0,w.wag?.[0]??0,-(w.wag?.[1]??0))
+  // The tail turns about its root, and that of a foal is a brush.
+  if(w.wag){const long=w.wag[2]??1;rump.rotation.set(0,w.wag[0],-w.wag[1]);rump.scale.setScalar(long);rump.position.copy(d).add(seat).sub(d.clone().multiplyScalar(long).applyEuler(rump.rotation))}
   tail.set(t,0,0,0,0,0,0,Infinity,1,0,dock)
   // Whoever asks for the face wants it where it is.
   c.face=c.head;return c
