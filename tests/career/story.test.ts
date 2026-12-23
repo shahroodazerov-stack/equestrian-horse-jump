@@ -303,6 +303,10 @@ ok.ok(wet.length>3,JSON.stringify(wet));const water={n:5,kind:'water' as const}
  {const m=memory();for(const w of [8,10,12,14,16])round(m,{week:w,place:'london'});m.facts.push({k:'trade',at:stamp(1,17),what:'sold',h:1,price:20000});brings('inthepost',m,now({where:'letter',week:30,h:2,horses:[{h:2,fresh:90,ready:120}]}),[0,1,2]);brings('seen',m,now({season:2,where:'arrive',week:8,h:2,horses:[{h:2,fresh:90,ready:120}],show:{place:'rome',level:2}}),[1,2])}
  {const m=memory();round(m,{week:8,place:'london'});m.facts.push({k:'trade',at:stamp(1,17),what:'sold',h:1,price:20000,to:'valentin'},{k:'theirs',at:stamp(1,29),place:'rome',level:3,cls:'grandprix',tall:150,who:'valentin',pos:3,of:40,horse:'Paperboat'});brings('inthelist',m,now({where:'morning',week:30,h:2,horses:[{h:2,fresh:90,ready:120}]}),[0,1,2])}
 }
+{ // A leg of a horse that never had a date, and Luana when nothing is won.
+ const m=memory();m.horses[3]={name:'Waveney',sex:0,look:1,born:-6,from:'philippa',owner:'philippa'};m.facts.push({k:'said',at:stamp(1,9),scene:'note',who:'philippa',answer:0,take:0},{k:'body',at:stamp(1,28),h:3,what:'hurt',weeks:14},{k:'said',at:stamp(1,28),scene:'bill',who:'tomek',h:3,take:1});brings('thecost',m,now({where:'letter',week:30,h:3,horses:[{h:1,fresh:90,ready:130},{h:3,fresh:12,ready:140}]}),[2])
+ const n=known(memory());result(n,round(n,{week:20,place:'versailles'}),{pos:4,cast:[{who:'luana',pos:7,s:.4}]});brings('stuck',n,now({season:5,where:'arrive',week:9,here:['luana']}),[0]);n.facts.push({k:'theirs',who:'luana',horse:'Fandango',at:stamp(3,20),place:'rome',level:1,cls:'grandprix',tall:140,pos:1,of:40});brings('stuck',n,now({season:5,where:'arrive',week:9,here:['luana']}),[0,1])
+}
 careers(1,2)
 for(const h of await others){h.heard.forEach(x=>heard.add(x));h.long.forEach(([k,v])=>long.set(k,v));silent.push(...h.silent);mostFacts=Math.max(mostFacts,h.mostFacts);spokenAll+=h.spokenAll}
 ok.deepEqual([...long],[],'A line grows over 120 characters when its slots are filled')

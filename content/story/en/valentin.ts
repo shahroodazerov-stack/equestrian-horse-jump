@@ -86,12 +86,17 @@ export const valentin:Texts={
    'This week they have underlined you as well. I did not ask them to.']}],
  looked:[
   {lines:[
-   'I have bought {horse}. I am told that you had looked at {him} too.',
-   'I would have bought {him} all the same. But I would have told you first.']},
+   'I have bought {horse}. The seller told me three times that you had been there.',
+   'I believe that the price went up each time.',
+   'I paid it. I should like to know what you saw.']},
   {lines:[
-   '{Horse} is in my stable now.',
-   'They say that you picked up {his} feet twice. What was it about the feet?',
-   see('He has a pencil ready.')]}],
+   'You looked at {horse}, and I bought {him}. My father calls that a division of labour.',
+   see('Valentin does up a button that was done up.'),
+   'I don’t think that it was meant kindly. To either of us.']},
+  {lines:[
+   '{Horse} bites, on the left side. Did you know that?',
+   see('You didn’t.'),
+   'Then we have both learnt something, and I have paid for it.']}],
  centimetres:[
   {lines:[
    '{Gap}.',

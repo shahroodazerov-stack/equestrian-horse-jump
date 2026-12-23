@@ -3,7 +3,9 @@
 import {strict as ok} from 'node:assert'
 import {between as en} from '../../content/story/en/between'
 import {between as de} from '../../content/story/de/between'
-import {blank,riders,type Fact,type Memory,type Rider} from '../../web/career/facts'
+import {calendar} from '../../content/season-plan'
+import {classes} from '../../web/contest'
+import {blank,riders,type Fact,type Memory,type Rider,type Round} from '../../web/career/facts'
 import {between} from '../../web/career/between'
 import {meetings} from '../../web/career/memory'
 import {telling} from '../../tools/career/tell'
@@ -43,7 +45,11 @@ function brings(key:string,facts:Fact[],from:number){
 for(const w of riders){brings(w+'.gap.you',met(w,20,.2),at(1,20));brings(w+'.gap.they',met(w,20,-.2),at(1,20));brings(w+'.long',[...met(w,20,1.2),...met(w,20,1.4,5)],at(5,20));brings(w+'.away',met(w,3,.2),at(1,30))}
 for(const [scene,who,n,key] of [['askme','halvard',0,'true'],['askme','halvard',1,'kind'],['rein','luana',0,'rein'],['rein','luana',1,'bootlace']] as const)brings(who+'.'+key,[...met(who,20,1.2),{k:'said',at:at(1,20),scene,who,answer:n,take:0}],at(1,20))
 for(const n of [0,1])brings('valentin.'+(n?'hidden':'told'),[{k:'round',at:at(1,9),place:'rome',level:1,cls:'clock',tall:120,stage:0,h:1,fresh:90,end:1,faults:4,time:60,limit:70,stops:[{n:5,kind:'water'}]},...met('valentin',20,1.2),{k:'said',at:at(1,20),scene:'question',who:'valentin',answer:n,h:1},{k:'trade',at:at(1,21),what:'sold',h:1,price:3e4,to:'valentin'}],at(1,21))
-{const [r,q]=met('halvard',20,1.2);brings('halvard.retired',[r,q,{...r,at:at(1,21),end:6} as Fact],at(1,21));brings('luana.fell',[...met('luana',20,1.2),{...r,at:at(1,21),end:8,fell:{n:5,kind:'oxer'}} as Fact],at(1,21))}
+{const [r,q]=met('halvard',20,1.2);brings('halvard.retired',[r,q,{...r,at:at(1,21),end:6} as Fact],at(1,21));brings('halvard.fell',[...met('halvard',20,1.2),{...r,at:at(1,21),end:8,fell:{n:5,kind:'oxer'}} as Fact],at(1,21));brings('halvard.rested',[...met('halvard',20,1.2),{k:'home',at:at(1,22),rested:[1],open:'rome'}],at(1,22))
+ brings('halvard.they',[20,22,24].flatMap(w=>met('halvard',w,-1.4)),at(1,24))
+ // On courses that stand in the calendar, because what stood there is looked up.
+ const real=calendar(1).filter(s=>s.week>7&&s.week<20&&s.level===2).slice(0,3).map(s=>{const c=classes(s)[0];return {...r,at:at(1,s.week),place:s.place,level:s.level,cls:c.kind,tall:c.tall} as Round});ok.equal(real.length,3)
+ brings('halvard.healed',[...real.map((q,i)=>i<2?{...q,faults:4,stops:[{n:5,kind:'oxer'}]} as Fact:q as Fact),...met('halvard',20,1.2)],at(1,20));brings('luana.fell',[...met('luana',20,1.2),{...r,at:at(1,21),end:8,fell:{n:5,kind:'oxer'}} as Fact],at(1,21))}
 const never=Object.keys(en).filter(k=>/^(luana|halvard|valentin)/.test(k)&&!seen.has(k))
 ok.deepEqual(never,[],'Nobody ever says it')
 console.log(`Between: ${Object.values(en).flat().length} lines in each language, ${riders.map(w=>w+' '+today.get(w)!.size).join(', ')} different sentences in fifteen seasons. ${Math.round((Date.now()-start)/1000)} s`)

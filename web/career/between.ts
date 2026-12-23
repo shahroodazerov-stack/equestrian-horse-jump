@@ -7,7 +7,7 @@ import {between as en} from '../../content/story/en/between'
 import {between as de} from '../../content/story/de/between'
 import {wordsOf} from '../../content/story/language'
 import type {Lang} from '../../content/story/text'
-import {closest,earnest,fears,latest,meetings,results,rounds,said,score,seasonOf,trades,type Meeting} from './memory'
+import {all,closest,earnest,fears,latest,meetings,results,rounds,said,score,seasonOf,trades,type Meeting} from './memory'
 import type {Fact,Memory,Rider} from './facts'
 import type {Found} from './story'
 
@@ -49,6 +49,10 @@ export function between(m:Memory,who:Rider,lang:Lang='en'):Between{
   }
   if(who==='halvard'){
    const a=said(m,'askme').find(q=>(q.answer??-1)>=0);if(a)add(a.answer?'kind':'true',3,[a]);const up=latest(rounds(m,{from:now-6}),r=>r.end===Ends.Retired);if(up&&last)add('retired',4,[up],{then:up})
+   // What warms him is what somebody does for a horse.
+   const fell=latest(rounds(m,{from:now-4}),r=>r.fell);if(fell)add('fell',4,[fell],{then:fell})
+   const well=Object.keys(m.horses).map(Number).flatMap(h=>fears(m,h).flatMap(f=>f.healed&&now-f.healed.at<10?[f.healed]:[]))[0];if(well)add('healed',4,[well],{h:well.h})
+   const left=latest(all(m,'home').filter(f=>f.at>now-5),f=>f.open&&f.rested?.length);if(left)add('rested',3,[left])
   }
   if(who==='valentin'){
    const t=trades(m).filter(t=>t.to==='valentin'&&m.horses[t.h]),no=latest(t,t=>t.what==='refused'),sold=latest(t,t=>t.what==='sold'),asked=sold&&latest(said(m,'question'),q=>q.h===sold.h&&(q.answer??-1)>=0)
