@@ -1,6 +1,7 @@
 import {tr} from '../content/text'
 import {challenge,paceSections,Pace} from '../content/pace'
 import {Course,P,label,len} from '../content/courses'
+import {following} from './interface/ahead'
 import {letters} from './venue'
 import {clip} from './mesh'
 // How a plan sits on its canvas. The full plan is drawn on a sheet 486 wide,
@@ -23,9 +24,67 @@ export function sheet(canvas:HTMLCanvasElement,c:Course,s?:Float32Array,full=fal
  const scale=Math.min(w/size[0],h/size[1])
  return {unit,w,h,scale,px:(x:number)=>w*.5+(x-X)*scale,py:(y:number)=>h*.5-(y-Y)*scale,X,Y}
 }
+// Across country the small map turns with the horse: he stands always at the
+// same place, low in the middle, and what lies ahead lies above him. So a turn
+// to the left is a line to the left. North does not help anybody at a gallop.
+const track=new WeakMap<P[],{at:number,index:number}>()
+let facing=0,drawnAt=0
+const chalk='#fbf6ea',night='#0b0d0c'
+export function pocket(canvas:HTMLCanvasElement,c:Course,s:Float32Array,route:P[],ghost?:Float32Array,wide=false){
+ const ctx=canvas.getContext('2d')!,w=canvas.width,h=canvas.height,k=w/300,cx=w*.5,cy=h*.74
+ const small=c.len<700,scale=(small?2.4:1.8)*k
+ // The way he looks, with a soft hand, and at once after a jump in time.
+ const now=s[0],turn=Math.atan2(Math.sin(s[3]-facing),Math.cos(s[3]-facing));facing+=now-drawnAt>60||now<drawnAt?turn:turn*(1-Math.exp(-(now-drawnAt)/38));drawnAt=now
+ const co=Math.cos(facing),si=Math.sin(facing)
+ const to=(p:readonly number[]):P=>{const x=p[0]-s[1],y=p[1]-s[2];return [cx+(x*co-y*si)*scale,cy-(x*si+y*co)*scale]}
+ const next=Math.max(0,Math.min(c.g.length-1,s[25]<0?0:s[24])),then=following(c,next,wide)
+ // Where on the line he is. Only the stretch between the last fence and the
+ // next one counts, or a crossing would send him elsewhere.
+ const nearest=(p:readonly number[],a=0,b=route.length)=>{let best=Infinity,index=a;for(let i=Math.max(0,a);i<Math.min(route.length,b);i++){const d=len(route[i],p as P);if(d<best){best=d;index=i}}return index}
+ const old=track.get(route),from=old?.index===next?old.at:Math.max(0,nearest(c.g[Math.max(0,next-1)].p)-60),here=nearest([s[1],s[2]],from,from+900)
+ track.set(route,{at:Math.max(0,here-40),index:next})
+ ctx.save();ctx.clearRect(0,0,w,h);ctx.fillStyle=night+'b8';ctx.fillRect(0,0,w,h)
+ ctx.beginPath();ctx.rect(0,0,w,h);ctx.clip();ctx.lineJoin='round';ctx.lineCap='round'
+ const line=(a:number,b:number)=>{ctx.beginPath();for(let i=Math.max(0,a);i<Math.min(route.length,b);i+=3){const q=to(route[i]);ctx.lineTo(q[0],q[1])}}
+ const reach=540
+ line(here-reach,here+1);ctx.strokeStyle=chalk+'59';ctx.lineWidth=5*k;ctx.stroke()
+ line(here,here+reach);ctx.strokeStyle=night;ctx.lineWidth=13*k;ctx.stroke();ctx.strokeStyle=chalk;ctx.lineWidth=7*k;ctx.stroke()
+ if(ghost&&ghost.length){const q=to([ghost[1],ghost[2]]);ctx.beginPath();ctx.arc(q[0],q[1],7*k,0,7);ctx.fillStyle='#75f3fa';ctx.fill()}
+ // Fences near by without a number, then the two that count.
+ c.g.forEach((g,i)=>{
+  if(i===next||i===then)return
+  const q=to(g.p);if(q[0]<0||q[1]<0||q[0]>w||q[1]>h||!g.k)return
+  const [a,b]=[g.d[0]*co-g.d[1]*si,g.d[0]*si+g.d[1]*co],d=9*k
+  ctx.beginPath();ctx.moveTo(q[0]-b*d,q[1]-a*d);ctx.lineTo(q[0]+b*d,q[1]+a*d);ctx.strokeStyle=chalk+(i<next?'4d':'a6');ctx.lineWidth=4*k;ctx.stroke()
+ })
+ ctx.textAlign='center';ctx.textBaseline='middle'
+ for(const i of [then,next]){
+  if(i<0)continue
+  const g=c.g[i],first=i===next,q=to(g.p),[a,b]=[g.d[0]*co-g.d[1]*si,g.d[0]*si+g.d[1]*co],d=16*k
+  ctx.font=`680 ${(first?34:27)*k}px 'Archivo Variable',Arial,sans-serif`
+  const name=g.k?label(g).replace(' • wide',''):g.num?tr`Finish`:tr`Start`,wide=ctx.measureText(name).width+20*k,high=(first?42:34)*k
+  const seen=q[0]>4&&q[1]>4&&q[0]<w-4&&q[1]<h-4
+  if(seen){ctx.beginPath();ctx.moveTo(q[0]-b*d,q[1]-a*d);ctx.lineTo(q[0]+b*d,q[1]+a*d);ctx.strokeStyle=night;ctx.lineWidth=15*k;ctx.stroke();ctx.strokeStyle=chalk;ctx.lineWidth=8*k;ctx.stroke()}
+  // The plate stands at the right of the fence, where the red flag is, or at
+  // the rim on the way to it.
+  let x=q[0]+b*(d+wide*.5+8*k),y=q[1]+a*(d+high*.5+6*k)
+  if(!seen){const v=Math.max(Math.abs(q[0]-cx)/(w*.5-wide*.5-6*k),q[1]<cy?(cy-q[1])/(cy-high*.5-6*k):(q[1]-cy)/(h-cy-high*.5-6*k));x=cx+(q[0]-cx)/v;y=cy+(q[1]-cy)/v}
+  x=clip(x,wide*.5+5*k,w-wide*.5-5*k);y=clip(y,high*.5+5*k,h-high*.5-5*k)
+  if(Math.hypot(x-cx,y-cy)<34*k){x=cx+(x<cx?-1:1)*(wide*.5+22*k)}
+  ctx.fillStyle=first?chalk:night;ctx.fillRect(x-wide*.5,y-high*.5,wide,high)
+  if(!first){ctx.strokeStyle=chalk;ctx.lineWidth=2.4*k;ctx.strokeRect(x-wide*.5,y-high*.5,wide,high)}
+  ctx.fillStyle='#d0312a';ctx.fillRect(x+wide*.5-(first?6:4)*k,y-high*.5,(first?6:4)*k,high)
+  ctx.fillStyle=first?'#14110d':chalk;ctx.fillText(name,x-2*k,y+2*k)
+ }
+ ctx.translate(cx,cy);ctx.rotate(Math.atan2(Math.sin(s[3]-facing),Math.cos(s[3]-facing)))
+ ctx.beginPath();ctx.moveTo(0,-25*k);ctx.lineTo(17*k,17*k);ctx.lineTo(0,8*k);ctx.lineTo(-17*k,17*k);ctx.closePath()
+ ctx.strokeStyle=night;ctx.lineWidth=11*k;ctx.stroke();ctx.fillStyle=chalk;ctx.fill()
+ ctx.restore()
+}
 export function map(canvas:HTMLCanvasElement,c:Course,s?:Float32Array,route=c.route,guide=true,full=false,ghost?:Float32Array,section=0){
  if(!canvas)return
  const ctx=canvas.getContext('2d')!,dress=c.mode===1,xc=c.mode===2
+ if(xc&&!full&&s){pocket(canvas,c,s,route,ghost);return}
  // A cross-country loop decides the shape of its own sheet.
  if(xc&&full){const ys=c.route.map(a=>a[1]),xs=c.route.map(a=>a[0]);canvas.height=Math.min(1240,Math.round(canvas.width*(Math.max(...ys)-Math.min(...ys))/(Math.max(...xs)-Math.min(...xs))))}
  const {unit,w,h,scale,px,py,X,Y}=sheet(canvas,c,s,full)

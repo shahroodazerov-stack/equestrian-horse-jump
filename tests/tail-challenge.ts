@@ -129,9 +129,10 @@ for(const low of [true,false]){
  }
  console.log({low,shaft,core,flick,spread,poses,turn,change,origin,bow,step:Math.sqrt(step),swap:Math.sqrt(swap),accel:Math.sqrt(accel),onChange:Math.sqrt(onChange),room:Math.sqrt(room)-.079})
  assert.equal(change,666);assert.equal(samples.size,5)
- // The weight of the centre keeps the shaft down. Guard hairs flick up
- // a few frames later and drop at different times through hind support.
- assert(Math.abs(shaft)<.065&&core<.22,'The whole tail lifted as one at first support')
+ // As the forefeet take the weight the quarters are still going up and throw the dock
+ // over them (Muybridge, plate 638). Until 23 December it was held down here. The hair
+ // follows it, falls over, and the guard hairs drop at different times.
+ assert(shaft>.13&&shaft<.40&&core<.48,'The dock is not thrown up at first support, or takes all of the hair with it')
  assert(flick>.09&&flick>core+.07&&spread>.22,'The free ends lost their delayed flick')
  assert(turn>.6&&run.s[8]===(low?-1:1))
  assert(room>.08**2,'A strand crossed the hock envelope')

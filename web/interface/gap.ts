@@ -1,0 +1,55 @@
+// The gap to the leader, at three or four fences of a course, for two seconds.
+// The leader is whoever leads the class now, or your own best round when you
+// ride against it. Without a leader there is no gap.
+import {tr} from '../../content/text'
+import {Happens} from '../../content/ride-events'
+import {app} from '../app/state'
+import {rivals} from '../app/pages/results'
+import * as K from '../career'
+import {ranked} from '../show'
+import type {Run} from '../run'
+import type {RideEvent} from '../sim'
+import {points,splitsIn,splitsOf,type Post} from './splits'
+import type {Line} from './strap'
+
+export type Leader={name:string,time:number,own?:boolean}
+type Chase={leader:Leader,posts:Post[],at:number[]}
+let chase:Chase|undefined,gap:{by:number,until:number}|undefined,taken=-1
+
+function leaderNow():Leader|undefined{
+ if(app.ghost)return {name:tr`Your best round`,time:app.ghost.record.result.time,own:true}
+ if(app.target===undefined)return
+ if(app.course.entry){
+  // The career knows who has gone before you.
+  const life=app.disk.career,y=life?.state,t=life&&K.ticket(life),l=y?.visit?.live
+  const lead=y&&t&&l?K.chase(y,t.cls,l,t.stage):undefined
+  return lead&&{name:K.nameOf(y!,lead.id),time:lead.time}
+ }
+ const best=ranked(rivals()).find(q=>!q.you)
+ return best&&{name:best.name,time:app.target}
+}
+export function openGap(run:Run){
+ gap=undefined;taken=-1;chase=undefined
+ if(run.replaying||run.judge||app.lessonAt>=0)return
+ const leader=leaderNow()
+ if(leader)chase={leader,posts:leader.own?splitsIn(app.ghost!.record):splitsOf(run.course,leader),at:points(run.course)}
+}
+export const leader=()=>chase?.leader
+// The clock is read when the horse leaves the ground, and shown when he is
+// back on it: nobody looks at a number in the air.
+export function hearGap(e:RideEvent,run:Run,now=performance.now()){
+ if(!chase||run.replaying)return
+ if(e.type===Happens.TakeOff&&chase.at.includes(e.index))taken=run.s[26]
+ if(e.type===Happens.Landing&&taken>=0&&chase.at.includes(e.index)){
+  const his=chase.posts.find(q=>q.gate===e.index)
+  // A rail more than the leader has, and the time decides nothing.
+  if(his&&!run.s[27])gap={by:Math.round((taken-his.at)*100)/100,until:now+2000}
+  taken=-1
+ }
+}
+export function gapLine(now=performance.now()):Line|undefined{
+ if(!chase||!gap||now>gap.until)return
+ const {by}=gap,name=chase.leader.name,own=chase.leader.own
+ return by<=0?{tone:'ahead',text:own?tr`Ahead of your best round`:tr`Ahead of ${name}`,value:(by?'−':'')+Math.abs(by).toFixed(2)}
+  :{tone:'behind',text:own?tr`Behind your best round`:tr`Behind ${name}`,value:'+'+by.toFixed(2)}
+}
