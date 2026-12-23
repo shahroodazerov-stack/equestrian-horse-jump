@@ -88,15 +88,30 @@ export const boards:readonly {key:string,name:string,for:'build'|'show'|'rest',d
 
 // --- How ready it is, in one sentence ---------------------------------------------
 type Line=(name:string)=>string
-export const states:Record<'right'|'fair'|'fresh'|'rusty'|'flat'|'over'|'sore'|'soft',Line>={
+export const states:Record<'right'|'fair'|'dull'|'fresh'|'rusty'|'flat'|'over'|'sore'|'soft',Line>={
  right:n=>tr`${n} is right. Loose in the back, awake in the eye, and something left in the tank.`,
  fair:n=>tr`${n} is well. Neither more nor less.`,
+ dull:n=>tr`${n} is not at its best. Nothing is wrong, and nothing is easy.`,
  rusty:n=>tr`${n} is rested and out of practice. The first three fences will be a conversation.`,
  fresh:n=>tr`${n} is fresh. Expect a buck before the first fence and a fight after it.`,
  flat:n=>tr`${n} is flat. The work of the last days is still in the legs.`,
  over:n=>tr`${n} is over the top. The work was good and there was too much of it. Grass would give you the horse back.`,
  sore:n=>tr`${n} is sore. Not a horse to take anywhere.`,
  soft:n=>tr`${n} is soft. Willing for six fences, and there are twelve.`
+}
+// The same again in other words, so that a good spell is not one sentence ten
+// times. The first word is always the state itself.
+export const others:Partial<Record<keyof typeof states,readonly Line[]>>={
+ right:[n=>tr`${n} is right. One sees it from the gate: a long neck, and air under the stride.`,n=>tr`${n} is right. The groom says nothing, which is how he says it.`,n=>tr`${n} is right. Do not touch anything now.`],
+ fair:[n=>tr`${n} is well. It would jump a clear round, if somebody rode one.`,n=>tr`${n} is fine. Fine wins small classes.`],
+ rusty:[n=>tr`${n} is rested and has forgotten half of it. The other half comes back at the fourth fence.`],
+ dull:[n=>tr`${n} is dull. It will do what you ask, and you will have to ask.`],
+ flat:[n=>tr`${n} is flat. Everything is there, only a stride late.`]
+}
+// How it is on this morning, in a few words.
+export const mornings:Record<keyof typeof states,Line>={
+ right:n=>tr`${n} is right today.`,fair:n=>tr`${n} is well today.`,dull:n=>tr`${n} is a little dull today.`,rusty:n=>tr`${n} is rested today, and a little out of practice.`,
+ fresh:n=>tr`${n} is fresh today, and the whole yard has heard it.`,flat:n=>tr`${n} is flat today.`,over:n=>tr`${n} is over the top today. Grass, not plans.`,sore:n=>tr`${n} is sore today.`,soft:n=>tr`${n} is soft today, and wants work.`
 }
 // Where it comes from, for whoever wants to know. By the kind of work, first
 // what it gave and then what it cost.

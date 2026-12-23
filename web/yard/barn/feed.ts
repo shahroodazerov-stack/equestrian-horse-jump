@@ -3,7 +3,7 @@
 // may stand there and listen.
 import * as T from 'three'
 import {V,clip,mix,rand} from '../../mesh'
-import {ease,lips,type Loose,type Wish} from '../loose'
+import {ease,type Loose,type Wish} from '../loose'
 import type {Fed,Manner} from '../hands'
 import type {Lens,Stage} from './stage'
 import {ticking,type Hand} from './input'
@@ -68,7 +68,7 @@ export function feed(set:Stage,l:Loose,m:Manner,{heading=set.heading,at=V(),seed
   const o=ray.ray.origin,d=ray.ray.direction;let y=.80;for(let k=0;k<4;k++){aim.copy(o).addScaledVector(d,(y-o.y)/min(-.05,d.y));y=s.carry?1.0:.90;for(const [k_,p] of Object.entries(spots)){const e=exp(-(((aim.x-p.x)**2+(aim.z-p.z)**2)/.045));y=mix(y,p.y+(k_==='hay'?.12:.02),e)}y=mix(y,1.03,exp(-(((aim.x-trough.x)**2+(aim.z-trough.z)**2)/.09)))}
   aim.y=y
   // A treat is held up to the nose, wherever that is.
-  if(s.carry==='treat'&&pose){const n=q.copy(lips).applyMatrix4(pose.face).applyMatrix4(pose.root);aim.copy(o).addScaledVector(d,clip(n.sub(o).dot(d)-.05,.5,2.6))}
+  if(s.carry==='treat'&&pose){const n=q.copy(l.lips).applyMatrix4(pose.face).applyMatrix4(pose.root);aim.copy(o).addScaledVector(d,clip(n.sub(o).dot(d)-.05,.5,2.6))}
   hand.lerp(aim,min(1,dt*(hand.lengthSq()?13:1e3)))
   const off=(p:T.Vector3)=>ray.ray.distanceToPoint(p)
   if(s.phase==='fill'){
@@ -83,7 +83,7 @@ export function feed(set:Stage,l:Loose,m:Manner,{heading=set.heading,at=V(),seed
    }
    // Hungry, it comes while you are still measuring. A hand at its nose, and
    // it steps back and waits.
-   const nose=pose?lips.clone().applyMatrix4(pose.face).applyMatrix4(pose.root):trough
+   const nose=pose?l.lips.clone().applyMatrix4(pose.face).applyMatrix4(pose.root):trough
    if(h.down&&!s.carry&&hand.distanceTo(nose)<.42){s.back=1;tell('wait')}
    s.back=max(0,s.back-dt/5.5);const push=clip((m.greed-.25)*1.35)*(s.poured||s.carry?1:.45)*(s.back>0?0:1);s.near+=clip(push-s.near,-dt*1.1,dt*.38);if(s.near>.6)tell('push')
    if(s.poured&&!s.carry&&!h.down&&s.idle>feel.leave){s.phase='eat';tell('eat')}
@@ -91,7 +91,7 @@ export function feed(set:Stage,l:Loose,m:Manner,{heading=set.heading,at=V(),seed
   s.over+=((s.phase==='fill'?0:1)-s.over)*min(1,dt*1.3)
   // From a flat hand it takes a treat, with the lips alone.
   if(s.carry==='treat'){
-   const nose=pose?lips.clone().applyMatrix4(pose.face).applyMatrix4(pose.root):trough;s.treat=clip(s.treat+(hand.distanceTo(nose)<.55?dt/1.9:-dt/.8));if(s.treat>=1&&hand.distanceTo(nose)<.10){s.given=treat;s.carry=undefined;tell('treat')}
+   const nose=pose?l.lips.clone().applyMatrix4(pose.face).applyMatrix4(pose.root):trough;s.treat=clip(s.treat+(hand.distanceTo(nose)<.55?dt/1.9:-dt/.8));if(s.treat>=1&&hand.distanceTo(nose)<.10){s.given=treat;s.carry=undefined;tell('treat')}
   }else s.treat=max(0,s.treat-dt/1.2)
   const left=1-ease(s.eat/feel.long)*.96;for(let k=0;k<3;k++)shown[k]+=(ration[k]*left-shown[k])*min(1,dt*3.5)
   for(const p of drops)if(p.p.y>-5){p.v.y-=9.8*dt;p.p.addScaledVector(p.v,dt);p.spin+=dt*14;if(p.p.y<p.land)p.p.y=-9}
@@ -154,7 +154,7 @@ export function feed(set:Stage,l:Loose,m:Manner,{heading=set.heading,at=V(),seed
   spots:{...spots,manger:trough},
   // Where a point of the barn is in the picture now.
   screen(p:T.Vector3){const v=p.clone().project(set.camera);return [v.x,v.y] as const},
-  nose:()=>pose?lips.clone().applyMatrix4(pose.face).applyMatrix4(pose.root):trough.clone(),
+  nose:()=>pose?l.lips.clone().applyMatrix4(pose.face).applyMatrix4(pose.root):trough.clone(),
   step(dt:number,h:Hand,width:number,height:number){ticks(dt,h,(d,at)=>tick(d,at,width,height));hold();if(pose)set.ground(l,pose)},
   draw(width:number,height:number,cut=false){set.draw(lens,width,height,cut)},
   get lens(){return lens},
