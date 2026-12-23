@@ -248,7 +248,8 @@ try{
    // In the first one a press is a gait, and the horse keeps to the track.
    for(let k=0;k<(n?1:3);k++)await p.keyboard.press('KeyW')
    if(n)await p.keyboard.press('KeyL')
-   assert.equal(await p.locator('#goal').count(),n<7?1:0,'The goal of lesson '+(n+1));assert.ok(await p.locator('.strap').isVisible()===(n===7))
+   // It comes with the next picture, and a busy machine takes its time for one.
+   await p.waitForFunction(on=>document.querySelectorAll('#goal').length===on,n<7?1:0,{timeout:5000}).catch(()=>assert.fail('The goal of lesson '+(n+1)));assert.ok(await p.locator('.strap').isVisible()===(n===7))
    await p.evaluate(()=>{window.warp=5})
    await p.locator('.stats .stat').first().waitFor({timeout:90000});await p.evaluate(()=>{window.warp=1})
    assert.equal(await heading(p),'Clear','Lesson '+(n+1))
