@@ -5,6 +5,7 @@ import {dice} from '../../content/people'
 import {Ends} from '../../content/ride-events'
 import {scenes} from '../../content/story/scenes'
 import {answers} from '../../content/story/answers'
+import {big,bigClass} from '../../content/story/found'
 import {wordsOf,textsOf} from '../../content/story/language'
 import type {Lang,Line} from '../../content/story/text'
 import type {Course} from '../../content/courses'
@@ -24,10 +25,16 @@ export type InClass={cls:Kind,tall:number,stage:number,big?:boolean}
 export type Moment={where:Where,at:number,day?:number,seed:number,horses:Stabled[],h?:number
  show?:{place:string,level:number},cls?:InClass
  here?:Rider[]                // which of the three ride at this show
+ with?:Rider[]                // which of them start in the class that is being ridden
  free?:Rider[]                // which of them ride nowhere this week and may come to look
  called?:boolean              // named for the team at this show
  room?:number,cash?:number    // boxes that are free, money in the account
+ side?:Side                   // the national team, at the show for which it was named
  soon?:Coming[]}              // the shows you have planned, next one first
+// The three who ride for your country with you, in the order in which they go.
+// `f` are the faults of each round that has been ridden and `out` whether it
+// ended early. `before` is how many of them go before you in this round.
+export type Side={mates:{n:string,f:number[],out:boolean[]}[],before:number}
 // What an answer does. The career carries it out, this file only says it.
 export type Effect=
  |{k:'cash',n:number}
@@ -36,6 +43,9 @@ export type Effect=
  |{k:'rest',h:number,until:number}                         // stays at home up to and including that week
  |{k:'sell',h:number,to:Who,price:number}
  |{k:'refuse',h:number,to:Who,price:number}
+ |{k:'leave',h:number}                                     // back to its owner, who has somebody else for it
+ |{k:'hurt',h:number,weeks?:number}                        // lame for so long, or without a number a leg that is only warm
+ |{k:'sound',h:number}
  |{k:'horse',from:Who,name:string,sex:number,age:number,ready:number,scope:number}
  |{k:'vow',to:Who,what:string,until:number,h?:number,place?:string,n?:number}
  |{k:'dream',dream:Dream}
@@ -59,11 +69,13 @@ export type Told={scene:string,who:Who,take:number,weight:number,found:Found,mom
 // --- The choice -------------------------------------------------------------------
 // At most three at a show and one in a week at home. Each one after the first
 // has to matter more, and so has everything in weeks in which much was said.
-const need=[0,48,66],apart=30
-const share=(o:Moment)=>home.includes(o.where)?o.where==='winter'?2:1:3
+// A big day has an evening before it and a way home, and may be spoken about
+// from one to the other.
+const need=[0,48,66,66,66],apart=30,stale=9
+const share=(m:Memory,o:Moment)=>home.includes(o.where)?o.where==='winter'?2:1:big(m,o)||o.where==='drive'&&rounds(m,{from:o.at,to:o.at}).some(r=>bigClass(m,r))?5:3
 export function candidates(m:Memory,o:Moment):Told[]{
  const spoken=all(m,'said'),now=spoken.filter(f=>f.at===o.at),near=spoken.filter(f=>f.at>o.at-4&&f.at<o.at)
- if(now.length>=share(o))return []
+ if(now.length>=share(m,o))return []
  const out:Told[]=[],prior=now.at(-1)??near.at(-1),r=dice(o.seed,'scene',o.at,o.where)
  for(const s of scenes){
   const jitter=r()*4;if(!s.where.includes(o.where))continue
@@ -75,13 +87,15 @@ export function candidates(m:Memory,o:Moment):Told[]{
   if(s.often==='season'&&s.weight<72&&spoken.some(f=>f.at>o.at-5)&&dice(o.seed,'out',s.id,seasonOf(o.at))()<.34)continue
   let found:Found|undefined;try{found=s.find(m,o)}catch{found=undefined}
   if(!found||s.often==='horse'&&before.some(f=>f.h===found!.h))continue
-  const weight=s.weight+(found.much??0)+(found.facts.some(f=>f.at===o.at)?8:0)-(prior?.who===s.who?now.length?14:5:0)+jitter
-  if(weight<need[now.length]+Math.max(0,near.length-2)*7||s.weight<40&&near.some(f=>f.at>o.at-2))continue
   const used=before.map(f=>f.take??0),order=dice(o.seed,'takes',s.id),list=textsOf('en')[s.id].map((_,i)=>({i,z:order()})).filter(q=>!found!.only||found!.only.includes(q.i))
   // The one that was heard least often, then the longest ago.
   list.sort((a,b)=>used.filter(k=>k===a.i).length-used.filter(k=>k===b.i).length||used.lastIndexOf(a.i)-used.lastIndexOf(b.i)||a.z-b.z)
+  if(!list.length)continue
+  // Something that was never said goes before something that was.
+  const again=used.filter(k=>k===list[0].i).length,weight=s.weight-Math.min(2,again)*stale+(found.much??0)+(found.facts.some(f=>f.at===o.at)?8:0)-(prior?.who===s.who?now.length?14:5:0)+jitter
+  if(weight<need[now.length]+Math.max(0,near.length-2)*7||s.weight<40&&near.some(f=>f.at>o.at-2))continue
   // The same words two years running are worse than none.
-  if(list.length&&!before.some(f=>f.take===list[0].i&&f.at>o.at-110))out.push({scene:s.id,who:s.who,take:list[0].i,weight,found,moment:o})
+  if(!before.some(f=>f.take===list[0].i&&f.at>o.at-110))out.push({scene:s.id,who:s.who,take:list[0].i,weight,found,moment:o})
  }
  return out.sort((a,b)=>b.weight-a.weight)
 }
@@ -118,7 +132,9 @@ export function read(m:Memory,t:Told,lang:Lang='en'):Reading{
 // answered. The second Said takes the place of the first. A promise is a fact
 // of its own with a number, which later says whether it was kept.
 export function remember(m:Memory,t:Told,answer?:number):{said:Said,vows:Vow[],dream?:Dream,effects:Effect[]}{
- const o=t.moment,when={at:o.at,...(o.day!==undefined?{day:o.day}:{})},effects=answer===undefined?[]:t.effects?.[answer]??[]
+ const o=t.moment,when={at:o.at,...(o.day!==undefined?{day:o.day}:{})},asks=!!textsOf('en')[t.scene][t.take].answers?.length
+ // What happens by itself happens when it is said. The rest waits for an answer.
+ const effects=t.effects?.[asks?answer??-1:0]??[]
  let id=m.next
  const promised=effects.flatMap((e):Vow[]=>e.k==='vow'?[{k:'vow',...when,id:id++,to:e.to,what:e.what,until:e.until,...(e.h!==undefined?{h:e.h}:{}),...(e.place?{place:e.place}:{}),...(e.n!==undefined?{n:e.n}:{})}]:[])
  const dream=effects.find(e=>e.k==='dream')
@@ -134,6 +150,8 @@ export function settle(m:Memory,now:number):Kept[]{
   const since=rounds(m,{h:v.h,from:v.at}).filter(r=>r.at>v.at||(r.day??0)>=(v.day??0)),end=(k:'kept'|'broke',at:number,day?:number):Kept[]=>[{k,at,...(day!==undefined?{day}:{}),vow:v.id}]
   switch(v.what){
    case 'clear':{const r=since.find(r=>r.place===v.place&&!r.stage&&clear(r)&&r.at<=v.until);return r?end('kept',r.at,r.day):now>v.until?end('broke',v.until+1):[]}
+   // The second note has a height on it, and a summer.
+   case 'dublin':{const r=since.find(r=>r.place===v.place&&!r.stage&&clear(r)&&r.tall>=(v.n??0)&&r.at>v.until-9&&r.at<=v.until);return r?end('kept',r.at,r.day):now>v.until?end('broke',v.until+1):[]}
    // No water above this height until then.
    case 'low':{const r=since.find(r=>r.at<=v.until&&r.tall>(v.n??0)&&has(r,'water').length);return r?end('broke',r.at,r.day):now>v.until?end('kept',v.until+1):[]}
    // The week after the next show belongs to the horse. That week is `until`.

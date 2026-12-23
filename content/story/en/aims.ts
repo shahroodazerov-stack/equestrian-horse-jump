@@ -19,7 +19,7 @@ export function aimsEn(m:Memory,a:Aim,now:number):string{
   case 'new':return `${in_.replace(/^(in|at) /,'').replace(/^./,c=>c.toUpperCase())} for the first time, with ${h}.`
   case 'home':return `A week in the field for ${h}.`
   case 'start':return `Take ${h} round ${in_} and bring ${m.horses[a.h]?.sex===0?'her':'him'} home happy.`
-  case 'dublin':return `Clear in Dublin with ${h}, by ${month(a.at)}. Philippa has it in pencil.`
+  case 'dublin':if(a.tall)return `Clear at ${(a.tall/100).toFixed(2)} in Dublin with ${h}, by the end of August. There is another name in brackets.`;return `Clear in Dublin with ${h}, by ${month(a.at)}. Philippa has it in pencil.`
   case 'even':return `Out of the red by ${month(a.at)}. Philippa would like to see a nought.`
   case 'licence':return `Three good rounds at 1.30 with ${h}, and the gates abroad are open.`
   case 'level':return `With ${h} ${in_} in ${month(a.at)}, the first ${levels[a.level]} show.`

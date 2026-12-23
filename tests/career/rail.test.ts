@@ -5,7 +5,9 @@ import {rail as en} from '../../content/story/en/rail'
 import {rail as de} from '../../content/story/de/rail'
 import {Ends} from '../../content/ride-events'
 import {blank,type Memory,type Result,type Round,type Spot} from '../../web/career/facts'
-import {closing,keyOf,said,words,type Heard} from '../../web/career/rail'
+import {closing,guest,keyOf,said,words,type Heard} from '../../web/career/rail'
+import {calendar} from '../../content/season-plan'
+import {classes} from '../../web/contest'
 import type {Moment} from '../../web/career/story'
 import {play} from '../../tools/career/play'
 
@@ -30,16 +32,28 @@ const seen:Record<string,Heard>={
  stop:{round:round({faults:4,stops:[spot('oxer')]})},stopwater:{round:round({faults:4,stops:[spot('water')]})},out:{round:round({end:Ends.Disobedience,faults:12,stops:[spot('upright')]})},fell:{round:round({end:Ends.Fell,fell:spot('oxer')})},retired:{round:round({end:Ends.Retired})},
  many:{round:round({faults:20,rails:[spot('oxer'),spot('upright'),spot('oxer'),spot('upright'),spot('oxer')]})},land:{round:round(),land:true},other:{round:round({end:Ends.WrongFence})}
 }
-for(const key of Object.keys(en).filter(k=>!k.startsWith('over'))){
+for(const key of Object.keys(en).filter(k=>!/^(over|luana|halvard|valentin)/.test(k))){
  const q=seen[key];ok.ok(q,key+' has no round here')
  const m=memory();if(['win','winclose'].includes(key))m.facts.push({...result(1),at:at-9})
  m.facts.push(q.round);if(q.result)m.facts.push(q.result)
  ok.equal(keyOf(m,q),key)
+ // A real course under it, a clear run before it and a round here a year ago.
+ {const s=calendar(1).find(s=>s.week===3&&s.place==='paris')!,c=classes(s)[0];for(const f of [q.round,...(q.result?[q.result]:[])])Object.assign(f,{at:52+3,cls:q.round.cls==='jumpoff'&&key.startsWith('again')?q.round.cls:c.kind,tall:q.round.tall>=120?q.round.tall:c.tall})
+  if(q.round.stage===0&&['clear','oxer','upright','rails','again'].includes(key)){m.facts.unshift(round({at:3,faults:12,rails:[spot('oxer'),spot('oxer'),spot('oxer')]}));if(key==='clear')m.facts.splice(1,0,round({at:52+1}),round({at:52+2}))}}
  // Asked often enough, everybody has said everything, and nothing twice too soon.
- const o:Moment={where:'after',at,day:2,seed:5,h:1,horses:[]} as unknown as Moment,heard:string[]=[],takes=en[key].map(()=>said(m,q,o,heard)!)
+ const o:Moment={where:'after',at,day:2,seed:5,h:1,horses:[],show:{place:'paris',level:0}} as unknown as Moment,heard:string[]=[],takes=en[key].map(()=>said(m,q,o,heard)!)
  ok.equal(new Set(takes.map(t=>t.take)).size,en[key].length,key+' says all it can before it says it again')
  for(const t of takes)for(const l of ['en','de'] as const)sound(l,words(m,q,o,t,l),key+'/'+t.take)
 }
+// The three, when it was close. Then not again for a while.
+for(const who of ['luana','halvard','valentin'] as const)for(const s of [.2,-.2]){
+ const m=memory(),q:Heard={round:round(),result:{...result(6,-2),cast:[{who,pos:s>0?7:5,s}]}},key=who+(s>0?'you':'they');m.facts.push(q.round,q.result!)
+ ok.equal(guest(q,[]),key);ok.equal(guest(q,[key+'/0']),undefined);ok.equal(guest({...q,again:true},[]),undefined)
+ const o={where:'after',at,day:2,seed:5,h:1,horses:[]} as unknown as Moment,all=en[key].map((_,i)=>said(m,q,o,en[key].map((_,k)=>k).filter(k=>k!==i).map(k=>key+'/'+k).concat(Array(5).fill('clear/0')))!)
+ for(const t of all){ok.ok(t.key===key);for(const l of ['en','de'] as const)sound(l,words(m,q,o,t,l),key+'/'+t.take)}
+ ok.equal(new Set(all.map(t=>t.take)).size,en[key].length)
+}
+for(const k of ['clear','upright','oxer','again','rails'])ok.ok(en[k].length>=(k==='clear'||k==='again'?10:6),'The common rounds need many words: '+k)
 for(const [won,clears] of [[true,2],[false,2],[false,0]] as const){const heard:string[]=[],o={where:'drive',at,seed:5,horses:[]} as unknown as Moment;for(let i=0;i<2;i++){const t=closing(memory(),o,1,{won,clears,rides:4},heard);ok.ok(t.said);for(const l of ['en','de'] as const)sound(l,t.words(l),t.said!.key)}}
 
 // Three seasons of three riders: after every round there is a sentence, and
