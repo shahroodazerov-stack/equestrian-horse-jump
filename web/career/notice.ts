@@ -181,8 +181,8 @@ export function changes(a:Still,b:Still,o:With={}):Fact[]{
   else if(h.grade>was.grade)out.push({k:'raised',at,h:h.id,tall:h.grade})
  }
  for(const h of a.horses)if(!b.horses.some(q=>q.id===h.id)){
-  const sold=b.why==='Sold'
-  out.push({k:'trade',at,what:sold?'sold':'retired',h:h.id,...(sold&&a.season===b.season?{price:b.cash-a.cash}:{}),...(o.to?{to:o.to}:{})})
+  const sold=b.why==='Sold',spent=b.horses.reduce((n,q)=>n+(own(q.id)?0:q.paid),0)   // one horse given for another and the difference
+  out.push({k:'trade',at,what:sold?'sold':'retired',h:h.id,...(sold&&a.season===b.season?{price:b.cash-a.cash+spent}:{}),...(o.to?{to:o.to}:{})})
  }
  const door=(what:Door['what'],n:number)=>out.push({k:'door',at,what,n})
  if(b.licence>2&&a.licence<3)door('licence',1)
