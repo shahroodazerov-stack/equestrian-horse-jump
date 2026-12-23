@@ -20,6 +20,7 @@ import {entrant,entryName,guideCanvas,hint,kindOf,mountOf,primary,reveal,rules,s
 import {previewArena} from '../preview'
 import {pause} from '../ride/ride'
 import {aidsOf,presetAids,presetNames,presetOf,setAids} from '../../interface/aids'
+import {asked,atGate,firstRide,gate} from '../../interface/gate-page'
 import {onScreen} from '../screens'
 import {app,assists} from '../state'
 import {career} from './career'
@@ -29,13 +30,15 @@ import {ghostControl} from './training'
 export function pairing(){app.stableFrom='brief';stable(3)}
 export function pick(c:Course,from:string,training=false,session?:Session){
  app.lessonAt=-1;app.round=session;app.course=c;app.briefFrom=from;app.rehearsal=training;if(app.round)app.horse=app.round.horse
- app.rideStart=0;app.wide=false;app.planned=undefined;app.withGhost=false;brief()
+ app.rideStart=0;app.wide=false;app.planned=undefined;app.withGhost=false;gate.full='';brief()
 }
 export function brief(){
  if(app.course.entry)return career.starting()
  page('brief',app.briefFrom)
  const p=entrant(),d=app.course.mode===1,xc=app.course.mode===2,open=!!app.course.circuit
  const stage=open?stops[app.course.circuit!.site].city+' · '+kindOf(app.course)+' · '+(app.course.circuit!.sand?tr`Sand`:tr`Grass`)+(app.course.circuit!.floodlights?` · ${tr`Floodlights`}`:app.course.circuit!.hour?` · ${tr`Evening`}`:''):app.round?tr`${programs.find(a=>a.id===app.round!.id)!.name} · Round ${(app.round.stage+1)}`:title(app.course)
+ // The first time only what decides. Everything else is one press away.
+ if(firstRide(app.course)){atGate(stage,tr`Back`);previewArena();return}
  const timed=challenge(app.course),leader=open?rivals():undefined,lead=leader&&toBeat(leader),first=leader&&ranked(leader)[0]
  const route=d?test(app.course.id).flatMap(m=>m.path):app.planned||suggested(app.course,app.wide)
  const jumps=app.course.g.filter(g=>g.k&&!g.alt),high=Math.max(...jumps.map(g=>g.h))
@@ -109,6 +112,7 @@ export function arrive(c:Course,then:()=>void){
 }
 // What the buttons do.
 on('pair',()=>pairing())
+on('details',()=>{asked(app.course);brief()})
 on('route*',id=>{app.wide=!!id;brief()})
 on('help*',id=>{setAids(app.cfg,presetAids[presetNames[id]]);settings();brief()})
 on('guide map',()=>{if(app.screen==='riding')pause();app.guideFrom=app.screen;guide()})

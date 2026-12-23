@@ -7,9 +7,10 @@ import type {Run} from '../run'
 import type {RideEvent} from '../sim'
 import {ui} from '../ui'
 import {aidsOf} from './aids'
+import {lessonFrame} from './lesson-page'
 import {fenceBox,follower,numberBox,pairBox,type Box} from './beside'
 import {falls,judge,liftOf,phrase,words,type Judged} from './verdict'
-import {say} from '../../content/text'
+import {say,tr} from '../../content/text'
 const word=follower(1),cue=follower(-1)
 let shown:Judged|undefined,left=0,size={w:0,h:0},cueSize={w:0,h:0},cueText='',corners:Box[]=[],measured=''
 export function hush(){shown=undefined;left=0;word.free();const w=document.getElementById('word');if(w)w.className='';document.getElementById('hud')?.classList.remove('telling')}
@@ -47,11 +48,18 @@ export function hear(e:RideEvent,run:Run){
  // Without the marks nobody comments on a jump that stayed up.
  if(j&&(j.fault||j.word==='lucky'||aidsOf(app.cfg).marks||app.lessonAt>=0))put(j)
 }
+// In a lesson she says what to do. Beside the horse only the word to jump.
+function hers(cue:string){
+ const other=app.lessonAt>=0&&!!cue&&!cue.includes(tr`Jump`)
+ document.getElementById('prompt')?.classList.toggle('hers',other)
+ return other?'':cue
+}
 // After the frame is drawn, from its own camera.
 export function stand(dt:number){
+ lessonFrame()
  const hud=document.getElementById('hud'),run=app.run
  if(!hud||hud.hidden)return
- const w=document.getElementById('word'),prompt=document.getElementById('prompt'),text=document.getElementById('cue')?.innerHTML??''
+ const w=document.getElementById('word'),prompt=document.getElementById('prompt'),text=hers(document.getElementById('cue')?.innerHTML??'')
  // A picture that hangs for a second does not take the word with it.
  if(left>0){left-=Math.min(dt,.1);if(left<=0)hush()}
  const talking=!!w&&left>0,asking=!!prompt&&!!text
@@ -59,7 +67,7 @@ export function stand(dt:number){
  const win={w:innerWidth,h:innerHeight},s=run.s,eye=app.view.camera
  const fresh=win.w+'x'+win.h+(document.getElementById('note')?.innerHTML?'n':'')
  if(fresh!==measured||!corners.length){
-  measured=fresh;corners=['.strap','#radar','#note','#card','.touch'].flatMap(q=>{const r=ui.querySelector(q)?.getBoundingClientRect();return r?.width?[{l:r.left-8,t:r.top-8,r:r.right+8,b:r.bottom+8}]:[]})
+  measured=fresh;corners=['.strap','#goal','#radar','#note','#card','.touch'].flatMap(q=>{const r=ui.querySelector(q)?.getBoundingClientRect();return r?.width?[{l:r.left-8,t:r.top-8,r:r.right+8,b:r.bottom+8}]:[]})
  }
  const horse=pairBox(s,eye,win),next=fenceBox(run.course,s[24],eye,win),passed=fenceBox(run.course,s[24]-1,eye,win)
  const taken=[next,numberBox(run.course,s[24],eye,win),...corners]
