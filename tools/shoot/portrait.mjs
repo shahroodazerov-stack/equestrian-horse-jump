@@ -2,9 +2,11 @@
 // node tools/shoot/portrait.mjs OUT.png COLS "who:light:view[:field=value]..." ...
 // who 0 to 2. light: low, high, cloud, night. view: front, quarter, other,
 // profile, eye, eyes, mouth, nape. Fields: gaze, raise, close and anything of
-// the rider's kit, as in skin=5 or hair=blonde. EACH=dir keeps single pictures.
+// the rider's kit, as in skin=5 or hair=blonde, and the movements of face-shapes.ts: jaw=.3.
+// browDown, cheek, smile and nose stand for both sides. EACH=dir keeps single pictures.
 import {chromium} from 'playwright'
 import {mkdirSync,writeFileSync} from 'node:fs'
+const shapes=['browDownL','browDownR','browIn','browOut','cheekL','cheekR','wide','smileL','smileR','jaw','press','down','noseL','noseR','blow']
 const [out,cols,...shots]=process.argv.slice(2),W=Number(process.env.W||640),H=Number(process.env.H||640),frames=Number(process.env.FRAMES||8)
 const browser=await chromium.launch({executablePath:process.env.CHROME||'/opt/pw-browsers/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--use-angle=swiftshader']})
 try{
@@ -19,8 +21,8 @@ try{
  console.log('open',Date.now()-t0)
  const done=[]
  for(const s of shots){
-  const [w,light,view,...rest]=s.split(':'),o={gaze:0,raise:.05,close:0,frames,kit:{}}
-  for(const q of rest){const [k,v]=q.split('=');if(k in o&&k!=='kit')o[k]=+v;else o.kit[k]=/^[0-9a-f]{6}$/.test(v)?'#'+v:v}
+  const [w,light,view,...rest]=s.split(':'),o={gaze:0,raise:.05,close:0,frames,kit:{},feel:{}}
+  for(const q of rest){const [k,v]=q.split('=');if(k in o&&k!=='kit')o[k]=+v;else if(k==='smile'||k==='cheek'||k==='browDown'||k==='nose')for(const s of 'LR')o.feel[k+s]=+v;else if(shapes.includes(k))o.feel[k]=+v;else o.kit[k]=/^[0-9a-f]{6}$/.test(v)?'#'+v:v}
   const {png,ms}=await p.evaluate(a=>window.shoot(...a),[+w,light,view,o]);done.push(png);console.log(s,ms)
   if(process.env.EACH){mkdirSync(process.env.EACH,{recursive:true});writeFileSync(process.env.EACH+'/'+s.replaceAll(':','-')+'.png',Buffer.from(png,'base64'))}
  }

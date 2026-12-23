@@ -1,0 +1,86 @@
+"""How the three faces move. From the movements of MakeHuman (faceunits, CC0) to a small
+file beside each model: public/rider/NAME-face.bin.
+
+  python3 tools/assets/people/face.py /opt/mh/data public/rider [0 1 2]
+
+The skin of the model is the base figure cut finer once. The same cut is made of every
+movement here, so each vertex of the model gets its own way, and the light its own turn.
+Brows and lashes go with the skin they grow from.
+
+File: a line of JSON (count, rows of each shape, scales), then for each vertex of skin and
+of strand the row it reads, then row by row for each shape where it moves and turns.
+"""
+import json, os, struct, sys
+import numpy as np
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from figure import Figure
+from human import Library
+
+# Name, and what it is made of. The game mixes them in web/people/ride-face.ts.
+SHAPES = [
+    ('browDownL', dict(browDownLeft=1)), ('browDownR', dict(browDownRight=1)),
+    ('browIn', dict(browInnerUp=1)), ('browOut', dict(browOuterUpLeft=1, browOuterUpRight=1)),
+    ('cheekL', dict(cheekSquintLeft=.8, eyeSquintLeft=.8)), ('cheekR', dict(cheekSquintRight=.8, eyeSquintRight=.8)),
+    ('wide', dict(eyeWideLeft=1, eyeWideRight=1)),
+    ('smileL', dict(mouthSmileLeft=1, mouthDimpleLeft=.25)), ('smileR', dict(mouthSmileRight=1, mouthDimpleRight=.25)),
+    ('jaw', dict(jawOpen=1)), ('press', dict(mouthPressLeft=.6, mouthPressRight=.6, mouthRollLower=.5, mouthRollUpper=.35)),
+    ('down', dict(mouthFrownLeft=1, mouthFrownRight=1)),
+    ('noseL', dict(noseSneerLeft=.7, mouthUpperUpLeft=.8)), ('noseR', dict(noseSneerRight=.7, mouthUpperUpRight=.8)),
+    ('blow', dict(mouthFunnel=.7, mouthPucker=.25))]
+KIND = {5120: 'i1', 5121: 'u1', 5122: '<i2', 5123: '<u2', 5125: '<u4', 5126: '<f4'}
+TOP = {5120: 127, 5121: 255, 5122: 32767, 5123: 65535}
+
+
+def model(path):
+    b = open(path, 'rb').read(); n = struct.unpack('<I', b[12:16])[0]; j = json.loads(b[20:20 + n]); blob = b[28 + n:]
+    def read(i):
+        a = j['accessors'][i]; v = j['bufferViews'][a['bufferView']]; t = np.dtype(KIND[a['componentType']]); w = dict(SCALAR=1, VEC2=2, VEC3=3, VEC4=4)[a['type']]
+        step = v.get('byteStride', w * t.itemsize); at = v.get('byteOffset', 0) + a.get('byteOffset', 0)
+        o = np.ndarray((a['count'], w), t, blob, at, (step, t.itemsize)).astype(float)
+        return o / TOP[a['componentType']] if a.get('normalized') else o
+    return {p['extras']['part']: dict(index=read(p['indices']).astype(int).ravel(), **{k: read(i) for k, i in p['attributes'].items()}) for p in j['meshes'][0]['primitives']}
+
+
+def normals(v, f):
+    n = np.zeros_like(v); c = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]])
+    for k in range(3): np.add.at(n, f[:, k], c)
+    return n / (np.linalg.norm(n, axis=1, keepdims=True) + 1e-15)
+
+
+def bake(lib, which, out):
+    import trimesh
+    from scipy.spatial import cKDTree
+    F = Figure(lib, which); h = F.h; name = F.spec['name']; g = model(f'{out}/{name}.glb'); skin, hair = g['skin'], g['strand']
+    q = lib.faces[lib.group == 'body']; f = np.concatenate([q[:, [0, 1, 2]], q[:, [0, 2, 3]]]); f = f[(f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 2] != f[:, 0])]
+    E = (h.joint('joint-l-eye') + h.joint('joint-r-eye')) / 2; f = f[(np.linalg.norm(h.v[f] - E, axis=2) < .26).all(1)]
+    k, i = np.unique(f, return_inverse=True); F0 = i.reshape(f.shape); cut = lambda P: trimesh.remesh.subdivide_loop(P, F0, 1)
+    V1, F1 = cut(h.v[k]); at = skin['_REST'] * 2 + E
+    gap, own = cKDTree(V1).query(at); print(name, 'skin to cut figure: median', round(np.median(gap) * 1e3, 3), 'mm, 99 of 100', round(np.percentile(gap, 99) * 1e3, 2), 'mm')
+    n0 = normals(V1, F1); M = F.matrices()[lib.bones.index('head')][:3, :3]
+    # Every single hair moves as one, with the four places nearest its root.
+    parent = np.arange(len(hair['POSITION'])); tri = hair['index'].reshape(-1, 3)
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    e = np.vstack([tri[:, :2], tri[:, 1:]]); nh, of = connected_components(coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), shape=(len(parent),) * 2), directed=False)
+    order = np.lexsort((hair['TEXCOORD_0'][:, 1], of)); first = np.r_[True, of[order][1:] != of[order][:-1]]; root = np.empty(nh, int); root[of[order][first]] = order[first]
+    dist, near = cKDTree(skin['POSITION']).query(hair['POSITION'][root], k=4); w = 1 / np.maximum(dist, 2e-4) ** 2; w /= w.sum(1, keepdims=True)
+    P, N = [], []
+    for title, mix in SHAPES:
+        d = sum(lib.target('faceunits/' + t) * a for t, a in mix.items()); d = h.metres(d) - h.metres(np.zeros_like(d))
+        V2, _ = cut((h.v + d)[k]); p = (V2 - V1)[own] @ M.T; n = (normals(V2, F1) - n0)[own] @ M.T
+        # The skin follows only as far as it hangs on the head.
+        P.append(np.vstack([p, (p[near] * w[..., None]).sum(1)])); N.append(np.vstack([n, np.zeros((nh, 3))]))
+        print(f'  {title:10s} up to {np.linalg.norm(p, axis=1).max() * 1e3:5.1f} mm, {int((np.linalg.norm(p, axis=1) > 5e-5).sum())} vertices')
+    P, N = np.array(P), np.array(N); moves = np.linalg.norm(P, axis=2).max(0) > 1e-4; row = np.zeros(moves.sum() * 0 + len(moves), int); row[moves] = np.arange(moves.sum()) + 1      # row 0 stands still
+    P, N = P[:, moves], N[:, moves]; ns = len(at); rows = np.concatenate([row[:ns], row[ns:][of]]).astype('<u2'); body, shapes = [], []
+    for (title, _), p, n in zip(SHAPES, P, N):
+        on = np.flatnonzero((np.linalg.norm(p, axis=1) > 8e-5) | (np.linalg.norm(n, axis=1) > .035)); s = abs(p).max() / 32767
+        shapes.append(dict(name=title, count=len(on), scale=s)); body += [(on + 1).astype('<u2'), np.round(p[on] / s).astype('<i2').ravel(), np.round(np.clip(n[on], -1, 1) * 127).astype('i1').ravel()]
+    head = json.dumps(dict(rows=int(moves.sum()) + 1, skin=ns, strand=len(parent), shapes=shapes), separators=(',', ':')).encode(); head += b' ' * (-(len(head) + 4) % 4)
+    data = struct.pack('<I', len(head)) + head + rows.tobytes() + b''.join(b.tobytes() + b'\0' * (len(b.tobytes()) % 2) for b in body)
+    path = f'{out}/{name}-face.bin'; open(path, 'wb').write(data); print(path, len(data) // 1024, 'KB', int(moves.sum()), 'rows')
+
+
+if __name__ == '__main__':
+    data, out = sys.argv[1:3]; lib = Library(data + '/mpfb/data', data + '/sys')
+    for w in [int(a) for a in sys.argv[3:]] or range(3): bake(lib, w, out)

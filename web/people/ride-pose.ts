@@ -21,6 +21,7 @@ import {bendJoint,reach,turnAids} from './joints'
 import {flank,ironOf,kneeOf} from './ride-fit'
 import {seatOf} from './ride-seat'
 import {bell} from '../horse/reactions'
+import {blank as unmoved,faceAt} from './ride-face'
 import {ironsAt,joltAt} from './ride-jolt'
 import {fallOf,fallenAt,planOf,spineOf,type Body,type Frame,type Seated} from './ride-fall'
 import {terrain} from '../../content/courses'
@@ -100,6 +101,8 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   })
   rider.matrixAutoUpdate=false;rider.matrix.copy(home).invert();rider.matrixWorldNeedsUpdate=true
   way.fallen={at:b.hip.clone().lerp(b.head,.45),since:t}
+  // Where the horse is, as his head sees it.
+  return world(V(.8,1.7,0)).sub(b.head).applyQuaternion(b.face.clone().invert())
  }
  const irons:(Matrix4|undefined)[]=[undefined,undefined]
  // How long the leather is, from the bar to the eye of the iron in the quiet seat.
@@ -127,6 +130,8 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   // What the horse has just done to him: ride-jolt.ts. Undefined when nothing is the matter.
   const way=root.userData.way as Way|undefined,told=way?.told,fall=told&&told.version>=22&&s[St.Down]>0?fallOf(told.events,s[0],s,s[St.Down],s[St.DownSide]):undefined,letGo=fall?ramp(fall.t,0,.20):0
   const j_=told&&!dress?joltAt(told.events,s[0],s,told.version):undefined,free=told?ironsAt(told.events,s[0],s,told.version):undefined
+  // What his face does: ride-face.ts.
+  const mien=told?faceAt(told,s[0],s,who,t):unmoved()
   const sit=seatOf({mode,phase,gaits:gaits(speed),active,carriage,loaded:loadBlend,pitch,rocking,bob,sway,air,arc,since,
    ready:air?prepared:Math.min(s[36],prepared),size:revision<22?clip((s[43]-.79)/.15):clip((s[43]-.62)/.2),deep:form.deep,long:form.long})
   // ---- Seat ---------------------------------------------------------------------
@@ -189,7 +194,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   const fx=FX-NX,fy=FY-NY
   face.position.copy(V(fx*cos(nick)-fy*sin(nick),fx*sin(nick)+fy*cos(nick),0).applyMatrix4(back.thoracic.clone().setPosition(0,0,0)).applyQuaternion(torso.quaternion).add(nape))
   face.position.y-=.18*bob*(1-k)
-  face.rotation.z=-.035-.05*(sit.chest-.26)+sit.head-.28*salute
+  face.rotation.z=-.035-.05*(sit.chest-.26)+sit.head-.28*salute+mien.nod
   face.rotation.y=-.396*bend-scan
   face.rotation.x=shoulderRoll*.24-.063*scan
   // The eyes stay level: of what the trunk hangs over, the head takes a fifth.
@@ -323,11 +328,18 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   const [holdL,holdR]=letGo?idleHands:limbs.map(l=>l.hand);spare?.pose(holdL,holdR,t,close,active)
   // A blink every few seconds, held back over a fence.
   const beatOf=t/3.4,slot=Math.floor(beatOf),since_=(beatOf-slot-.2-.6*((slot*.61803)%1))*3.4
-  const blink=k>.4?0:since_>0&&since_<.19?Math.sin(pi*since_/.19)**.7:0
+  let blink=k>.4||!mien.blinks?0:since_>0&&since_<.19?Math.sin(pi*since_/.19)**.7:0
   if(way)way.fallen=undefined
-  if(fall)comeOff(fall,way!)
+  let gaze=.42*clip(bend+2.35*(look.eye-.68*scan),-1,1)+mien.gaze,up=.05+.10*k+mien.raise
+  if(fall){
+   // Once he sits, the eyes look for the horse.
+   const to=comeOff(fall,way!),seek=ramp(fall.t,2.3,2.9)
+   gaze=seek*clip(Math.atan2(to.z,Math.max(.1,to.x)),-.55,.55);up=mix(.05,clip(Math.atan2(to.y,Math.hypot(to.x,to.z)),-.35,.25),seek)
+  }
   else if(!rider.matrixAutoUpdate){rider.matrixAutoUpdate=true;rider.matrix.identity();rider.matrixWorldNeedsUpdate=true}
-  person.drive(torso,back.lumbar,back.thoracic,face,limbs as Limb[],{gaze:.42*clip(bend+2.35*(look.eye-.68*scan),-1,1),raise:.05+.10*k,close:blink,
+  // The upper lid goes down with the eye.
+  blink=clip(Math.max(blink,mien.close)+.8*Math.max(0,-up));person.feel(mien)
+  person.drive(torso,back.lumbar,back.thoracic,face,limbs as Limb[],{gaze,raise:up,close:blink,
    swing:-.10*clip(bob,-1,1)-.22*(air?sin(pi*arc)**2:0)+.10*impact},!!fall)
  }
  return {person,rider,torso,back,face,limbs,spare,ride}

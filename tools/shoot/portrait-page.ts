@@ -59,10 +59,10 @@ export async function open(W:number,H:number,which:number[]){
   }
   subject(person.root);world.add(person.root)
  }
- return async(who:number,light:string,view:string,o:{gaze:number,raise:number,close:number,frames:number,kit:Record<string,string>})=>{
+ return async(who:number,light:string,view:string,o:{gaze:number,raise:number,close:number,frames:number,kit:Record<string,string>,feel?:Record<string,number>})=>{
   const next=[who,light,JSON.stringify(o.kit)].join(),t0=performance.now()
   if(next!==key){await build(who,light,o.kit);key=next}
-  person!.look(new T.Matrix4(),o)
+  person!.feel(o.feel??{});person!.look(new T.Matrix4(),o)
   const face=world.userData.face as T.Vector3,v=views[view],to=new T.Vector3(...v.at).add(face)
   cam.fov=v.fov;cam.position.set(v.eye[0],v.eye[1],v.eye[2]).add(face);cam.lookAt(to);cam.updateProjectionMatrix();cam.updateMatrixWorld()
   world.updateMatrixWorld()

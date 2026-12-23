@@ -3,9 +3,10 @@
 // The tone comes from the wardrobe, so every face can wear every skin.
 // Made by tools/assets/people/skin.py.
 import * as T from 'three'
+import {movesPars,uniformsOf,type Felt,type Moves} from './face-shapes'
 
 export type SkinMaps={pigment:T.Texture,relief:T.Texture,shade:T.Texture,sun:T.Texture}
-export type SkinLook={maps:SkinMaps,tone:readonly [number,number,number],shirt:T.Color,roots:number}
+export type SkinLook={maps:SkinMaps,tone:readonly [number,number,number],shirt:T.Color,roots:number,moves:Moves,felt:Felt}
 
 // The nine numbers of the light all round, read along any direction.
 export const around=`
@@ -76,14 +77,15 @@ const pars=`
   sum.directDiffuse+=lit*rim*vec3(.050,.042,.036)*(1.-red_);
  }`
 
-export function skinMaterial({maps,tone,shirt,roots}:SkinLook){
+export function skinMaterial({maps,tone,shirt,roots,moves,felt}:SkinLook){
  const m=new T.MeshStandardMaterial({color:0xffffff,roughness:.5,metalness:0})
  const deep=T.MathUtils.clamp((.53-tone[0])/.43,0,1)
  m.onBeforeCompile=shader=>{
-  Object.assign(shader.uniforms,{pigment:{value:maps.pigment},relief:{value:maps.relief},shade:{value:maps.shade},sun:{value:maps.sun},tone_:{value:new T.Vector3(...tone)},shirt:{value:shirt},deep:{value:deep},roots:{value:roots}})
-  shader.vertexShader='attribute vec3 _rest,_bent;attribute vec4 color;varying vec3 body,bent_;varying vec2 at_;varying float under_,meat_,round_;varying mat3 frame_;\n'+shader.vertexShader
+  Object.assign(shader.uniforms,{pigment:{value:maps.pigment},relief:{value:maps.relief},shade:{value:maps.shade},sun:{value:maps.sun},tone_:{value:new T.Vector3(...tone)},shirt:{value:shirt},deep:{value:deep},roots:{value:roots}},uniformsOf(moves,felt))
+  shader.vertexShader='attribute vec3 _rest,_bent;attribute vec4 color;varying vec3 body,bent_;varying vec2 at_;varying float under_,meat_,round_;varying mat3 frame_;\n'+movesPars+shader.vertexShader
+   .replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\n feel();objectNormal=normalize(objectNormal+faceTurn);')
    .replace('#include <defaultnormal_vertex>',`#include <defaultnormal_vertex>
-    {vec3 keep=objectNormal;objectNormal=_bent;
+    {vec3 keep=objectNormal;objectNormal=normalize(_bent+.6*faceTurn);
      #include <skinnormal_vertex>
      bent_=normalMatrix*objectNormal;objectNormal=keep;}`)
    .replace('#include <shadowmap_vertex>',`${beyond}
@@ -92,7 +94,7 @@ export function skinMaterial({maps,tone,shirt,roots}:SkinLook){
     #else
      frame_=mat3(modelViewMatrix);
     #endif`)
-   .replace('#include <begin_vertex>','#include <begin_vertex>\n body=_rest*2.;at_=uv;under_=color.r;meat_=1.-color.a;round_=color.g*.33;')
+   .replace('#include <begin_vertex>','#include <begin_vertex>\n transformed+=faceWay;body=_rest*2.;at_=uv;under_=color.r;meat_=1.-color.a;round_=color.g*.33;')
   shader.fragmentShader='varying vec3 body;\n'+shader.fragmentShader
    .replace('#include <lights_physical_pars_fragment>','#include <lights_physical_pars_fragment>\n'+pars)
    .replace('#include <map_fragment>',`
