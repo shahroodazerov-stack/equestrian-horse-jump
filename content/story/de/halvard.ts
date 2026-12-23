@@ -30,6 +30,25 @@ export const halvard:Texts={
    see('Vor der Box von {horse} steht ein sehr großer Mann mit einem Apfel in der Hand.'),
    'Für {denfence}. {Er} weiß, wofür der ist.',
    'Ich bin Halvard. Die andere Hälfte ist für dich, wenn du magst.']}],
+ clapped:[
+  {lines:[
+   see('Halvard lehnt am Einritt. Er reitet diese Woche nicht.'),
+   'In {place} bin ich auch schon heruntergefallen. An der Zwei, vor meiner Mutter.',
+   'Sie hat geklatscht. Sie dachte, es gehört dazu.',
+   see('Er macht dir das Tor auf.')]},
+  {lines:[
+   'Einundvierzig. So oft bin ich zu Fuß aus dem Parcours gekommen.',
+   'Mit {place} bist du bei {count}.',
+   'Ab zehn fragt keiner mehr, ob alles in Ordnung ist.']}],
+ quiet:[
+  {lines:[
+   'Ich habe in {place} den Mann am Einritt gefragt, wie deine Runde war.',
+   'Er hat gesagt: ruhig.',
+   'Er steht da seit zwanzig Jahren. Zu mir hat er das einmal gesagt.']},
+  {lines:[
+   'Von {place} gibt es einen Film. Von irgendeinem Onkel, hinter einem Baum.',
+   'Man sieht {horse} an der Drei, an der Sieben und an der Neun.',
+   'Mir haben alle drei gefallen.']}],
  line:[
   {lines:[
    'Was hast du von der {a} zur {b}?',

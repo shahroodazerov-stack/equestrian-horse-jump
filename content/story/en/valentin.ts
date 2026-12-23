@@ -37,16 +37,16 @@ export const valentin:Texts={
     {say:'Whether {he} is for sale. {He} isn’t.',reply:['I ought to have started with that one.']}]}],
  corrected:[
   {lines:[
-   '{When} I offered you {money} for {horse}. {He} has won {wins} since.',
-   'Today I would have to say {less}.',
+   '{When} I offered you {money} for {horse}.',
+   '{He} has won {wins} since. Today I would have to say {less}.',
    'I am not going to say it. I only wanted you to know that I have worked it out.']},
   {lines:[
    'I offered you {money} for {horse} {when}. You said no.',
    'I have corrected my notes.',
    see('He shows you the page. There is one neat line through the old number.')]},
   {lines:[
-   '{When} I offered you {money} for {horse}. Today it would be {less}.',
-   'I mention it because nobody else will.',
+   '{When} I offered you {money} for {horse}.',
+   'Today it would be {less}. I mention it because nobody else will.',
    'I don’t think that you were wrong.']},
   {lines:[
    'I still have you in my book with {money}, for {horse}. That was {when}.',

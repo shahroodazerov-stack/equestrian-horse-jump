@@ -6,16 +6,18 @@
 // The three riders also answer differently. The weak one hides things and goes
 // on, the fair one says how it is, the strong one wants to win.
 import {pathToFileURL} from 'node:url'
-import {dates,inWeek,levels,places,type Show} from '../../content/season-plan'
+import {dateOf,dates,inWeek,levels,places,type Show} from '../../content/season-plan'
 import * as K from '../../web/career'
 import type {Class} from '../../web/contest'
 import {dice} from '../../content/people'
 import {lineups,stamp} from '../../web/rivals'
 import {riders,type Fact,type Memory,type Rider,type Who} from '../../web/career/facts'
+import {aims,said as aimLine,type Aims,type Now} from '../../web/career/aims'
 import {keep,seasonOf,warmth,weekOf} from '../../web/career/memory'
 import {read,remember,scene,settle,type Effect,type Moment,type Told,type Where} from '../../web/career/story'
 import {nearest} from '../../web/career/story'
 import type {Lang} from '../../content/story/text'
+import {month as monat,place as ort} from '../../content/story/de/words'
 import {play,tell as factLine,type At,type Level} from './play'
 
 // Who of the three rides nowhere this week.
@@ -29,9 +31,10 @@ const ways:Record<Level,Record<string,number>>={
  fair:{dream:0,water:1,double:1,dontask:1,phone:0,note:0,askme:0,favour:1,rein:0,price:1,question:0,week:0,figure:0},
  strong:{dream:2,water:0,double:0,dontask:0,phone:2,note:0,askme:0,favour:0,rein:0,price:0,question:2,week:1}}
 export type Spoken={told:Told,answer?:number,memory:Memory,at:number,where:Where,place?:string}
+export type Goal={at:number,aims:Aims,memory:Memory,now:Now}
 export type Telling={seed:number,level:Level,seasons:number,team?:string,horse?:string,forget?:boolean,on?:(s:Spoken)=>void}
 export function telling(o:Telling){
- const said:Spoken[]=[],resting=new Map<number,number>(),sales:{h:number,price:number}[]=[]
+ const said:Spoken[]=[],goals:Goal[]=[],resting=new Map<number,number>(),sales:{h:number,price:number}[]=[]
  let year=1,dawn=false,scratched=false,moments=0
  const write=(m:Memory,...f:Fact[])=>{m.facts.push(...f)}
  // What the career will do with an answer. Here it is done just well enough to go on.
@@ -74,7 +77,10 @@ export function telling(o:Telling){
   }
   write(at.memory,...settle(at.memory,now))
   const near=inWeek(c.season,y.week).filter(s=>K.admission(c,s).open).sort((a,b)=>K.trip(c,a,1).km-K.trip(c,b,1).km)[0]
-  ask(at,['morning','plan','letter','market'],near?{soon:[{at:now,place:near.place,level:near.level}]}:{})
+  const soon=near?[{at:now,place:near.place,level:near.level}]:[]
+  ask(at,['morning','plan','letter','market'],near?{soon}:{})
+  const view:Now={at:now,horses:y.horses.map(h=>({h:h.id,fresh:Math.round(h.fresh),ready:h.grade})),soon,licensed:K.licensed(y)}
+  goals.push({at:now,aims:aims(at.memory,view),memory:{...at.memory,facts:[...at.memory.facts],horses:structuredClone(at.memory.horses)},now:view})
  }
  const open=(at:At)=>{if(!dawn){dawn=true;const {show,...rest}=at;ask(rest,'morning')}}
  const inClass=(k:Class,stage:number)=>({cls:k.kind,tall:k.tall,stage})
@@ -104,7 +110,7 @@ export function telling(o:Telling){
   }
  }})
  function nowOf(){return career?stamp(career.season,career.state!.week):0}
- return {...run,said,moments}
+ return {...run,said,goals,moments}
 }
 let memory:Memory|undefined,career:K.Career|undefined
 
@@ -112,8 +118,9 @@ export const names:Record<Who,string>={hanneke:'Hanneke',tomek:'Tomek',philippa:
 const german:Record<Where,string>={morning:'morgens',plan:'Planung',arrive:'Ankunft',eve:'am Abend davor',walk:'Parcoursbesichtigung',gate:'am Einritt',after:'nach der Runde',evening:'abends im Stall',drive:'Heimfahrt',market:'Markt',letter:'Brief',winter:'Winter'}
 export function printed(s:Spoken,lang:Lang='en',grey=true):string{
  const r=read(s.memory,s.told,lang),out:string[]=[],week=weekOf(s.at),dim=(t:string)=>grey?'\x1b[90m'+t+'\x1b[0m':'  · '+t
- const date=week>49?'winter':dates(week),where=s.place?places[s.place].city:lang==='de'?'zu Hause':'at home'
- out.push(`[${seasonOf(s.at)} · ${date} · ${where} · ${lang==='de'?german[s.where]:s.where}] ${names[s.told.who]}  (${s.told.scene}/${s.told.take})`)
+ const de=lang==='de',a=dateOf(week,3),b=dateOf(week,6),date=week>49?(de?'Winter':'winter'):de?`${a.day}.${a.month===b.month?'':' '+monat(s.at)}–${b.day}. ${monat(s.at+(a.month===b.month?0:1))}`:dates(week)
+ const where=s.place?de?ort(s.place):places[s.place].city:de?'zu Hause':'at home'
+ out.push(`[${seasonOf(s.at)} · ${date} · ${where} · ${de?german[s.where]:s.where}] ${names[s.told.who]}  (${s.told.scene}/${s.told.take})`)
  const line=(l:typeof r.lines[number],by=' ')=>out.push(typeof l==='string'?`${by} ${lang==='de'?'„'+l+'“':'“'+l+'”'}`:`${by} ${l.see}`)
  r.lines.forEach(l=>line(l))
  r.answers.forEach((a,i)=>{out.push(`   ${i===s.answer?'▸':'·'} ${a.say}`);if(i===s.answer)a.reply.forEach(l=>line(l,'    '))})
@@ -123,7 +130,11 @@ export function printed(s:Spoken,lang:Lang='en',grey=true):string{
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  const [level='fair',seed='7',seasons='1',lang='en',plain]=process.argv.slice(2) as [Level,string,string,Lang,string?]
  const run=telling({level,seed:+seed,seasons:+seasons}),shows=run.done.reduce((n,d)=>n+d.shows,0)
- for(const s of run.said)console.log(printed(s,lang,!plain)+'\n')
+ // Once a month what you ride for, as far as it has changed.
+ const goals=run.goals.filter((g,i,l)=>g.at<=run.said.at(-1)!.at&&(!i||dateOf(weekOf(g.at),3).month!==dateOf(weekOf(l[i-1].at),3).month)),shown:Record<string,string>={}
+ const heads=lang==='de'?{near:'Als Nächstes',season:'Dieses Jahr',dream:'Irgendwann'}:{near:'Next',season:'This year',dream:'One day'}
+ const tellGoals=(to:number)=>{while(goals.length&&goals[0].at<to){const g=goals.shift()!,out=(['near','season','dream'] as const).flatMap(k=>{const s=aimLine(g.memory,g.aims[k],g.now,lang);if(shown[k]===s)return [];shown[k]=s;return ['   '+heads[k]+': '+s]});if(out.length)console.log(out.join('\n')+'\n')}}
+ for(const s of run.said){tellGoals(s.at);console.log(printed(s,lang,!plain)+'\n')}
  const now=stamp(run.career.season,run.career.state!.week),count=(ok:(s:Spoken)=>unknown)=>run.said.filter(ok).length
  console.log(`${run.said.length} scenes in ${run.moments} moments, ${shows} shows, ${count(s=>s.place)} there and ${count(s=>!s.place)} at home. ${Object.keys(names).map(w=>names[w as Who]+' '+count(s=>s.told.who===w)).join(', ')}.`)
  for(const w of Object.keys(names) as Who[]){const q=warmth(run.memory,w,now);console.log(`${names[w]} ${q.n}: ${q.why.slice(0,4).map(r=>r.n+' '+r.why).join(', ')}`)}

@@ -45,8 +45,8 @@ export const valentin:Texts={
    'Ich habe meine Notizen berichtigt.',
    see('Er zeigt dir die Seite. Durch die alte Zahl geht ein sauberer Strich.')]},
   {lines:[
-   '{When} habe ich dir {money} für {horse} geboten. Heute wären es {less}.',
-   'Ich erwähne es, weil es sonst niemand tut.',
+   '{When} habe ich dir {money} für {horse} geboten.',
+   'Heute wären es {less}. Ich erwähne es, weil es sonst niemand tut.',
    'Ich glaube nicht, dass du dich geirrt hast.']},
   {lines:[
    'In meinem Buch stehst du noch mit {money}, für {horse}. Das war {when}.',

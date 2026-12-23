@@ -9,12 +9,13 @@ import {callOf,nick} from '../names'
 
 const small='null eins zwei drei vier fünf sechs sieben acht neun zehn elf zwölf dreizehn vierzehn fünfzehn sechzehn siebzehn achtzehn neunzehn'.split(' '),tens='  zwanzig dreißig vierzig fünfzig sechzig siebzig achtzig neunzig'.split(' ')
 const stem=(n:number)=>n===1?'ein':number(n)
-export function number(n:number):string{
+export function number(n:number,inside=false):string{
  if(n<0||!Number.isInteger(n))return String(n).replace('.',',')
  if(n<20)return small[n]
  if(n<100)return (n%10?stem(n%10)+'und':'')+tens[Math.floor(n/10)]
- if(n<1000)return stem(Math.floor(n/100))+'hundert'+(n%100?number(n%100):'')
- return number(Math.floor(n/1000)).replace(/eins$/,'ein')+'tausend'+(n%1000?number(n%1000):'')
+ // Nobody says "einhundert", except in the middle of a longer number.
+ if(n<1000)return (n<200&&!inside?'':stem(Math.floor(n/100)))+'hundert'+(n%100?number(n%100):'')
+ return number(Math.floor(n/1000)).replace(/eins$/,'ein')+'tausend'+(n%1000?number(n%1000,true):'')
 }
 const months=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember']
 export const month=(at:number)=>months[dateOf(weekOf(at),3).month]
@@ -37,10 +38,12 @@ export function seconds(s:number){
 export function fence(s:Spot):[string,string,string]{
  if(s.last)return ['der letzte Sprung','den letzten Sprung','am letzten Sprung']
  if(s.kind==='water')return ['der Wassergraben','den Wassergraben','am Wassergraben']
- const n=number(s.n)
- if(s.part)return s.part===1?['der Einsprung bei der '+n,'den Einsprung bei der '+n,'am Einsprung bei der '+n]:['Sprung '+n+' '+' abc'[s.part+1],'Sprung '+n+' '+' abc'[s.part+1],'an Sprung '+n+' '+' abc'[s.part+1]]
- return s.kind==='oxer'?['der Oxer an der '+n,'den Oxer an der '+n,'am Oxer an der '+n]:s.kind==='upright'?['der Steilsprung an der '+n,'den Steilsprung an der '+n,'am Steilsprung an der '+n]:['Sprung '+n,'Sprung '+n,'an Sprung '+n]
+ // "Die Fünf" is a noun, "Sprung fünf" is not.
+ const n=number(s.n),N=noun(s.n)
+ if(s.part)return s.part===1?['der Einsprung bei der '+N,'den Einsprung bei der '+N,'am Einsprung bei der '+N]:['Sprung '+n+' '+' abc'[s.part+1],'Sprung '+n+' '+' abc'[s.part+1],'an Sprung '+n+' '+' abc'[s.part+1]]
+ return s.kind==='oxer'?['der Oxer an der '+N,'den Oxer an der '+N,'am Oxer an der '+N]:s.kind==='upright'?['der Steilsprung an der '+N,'den Steilsprung an der '+N,'am Steilsprung an der '+N]:['Sprung '+n,'Sprung '+n,'an Sprung '+n]
 }
+export const noun=(n:number)=>number(n).replace(/^./,c=>c.toUpperCase())
 const nth=(n:number)=>({1:'erste',3:'dritte',7:'siebte',8:'achte'} as Record<number,string>)[n]??number(n)+(n<20?'te':'ste')
 const er=[['sie','sie','ihr','ihr','Stute','die','die','der'],['er','ihn','ihm','sein','Wallach','der','den','dem'],['er','ihn','ihm','sein','Hengst','der','den','dem']]
 export function wordsDe(m:Memory,f:Found,o:Moment):Record<string,string>{
@@ -66,7 +69,7 @@ export function wordsDe(m:Memory,f:Found,o:Moment):Record<string,string>{
  if(f.less)out.less=number(f.less)
  if(f.until)out.until=month(f.until)
  if(f.score){out.you=number(f.score[0]);out.they=number(f.score[1])}
- for(const [k,v] of Object.entries(f.num??{}))out[k]=k==='nth'?nth(v):k==='shows'||k==='wins'||k==='met'?times(v):k==='rank'?number(v).replace(/^einhundert/,'hundert'):number(v)
+ for(const [k,v] of Object.entries(f.num??{}))out[k]=k==='nth'?nth(v):k==='shows'||k==='wins'||k==='met'?times(v):['a','b','n'].includes(k)?noun(v):number(v)
  Object.assign(out,f.name)
  return out
 }

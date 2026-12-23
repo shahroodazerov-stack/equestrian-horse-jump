@@ -93,7 +93,7 @@ export const scenes:Scene[]=[
  {id:'finish',who:'hanneke',where:['gate'],often:'season',weight:64,
   find:(m,o)=>{
    if(!o.cls||!['grandprix','jumpoff'].includes(o.cls.cls)||!o.cls.stage)return
-   const q=railed(m,{last:true,to:o.at-1}).at(-1),c=ground(o);if(!q||!c||o.at-q.round.at>70)return
+   const q=railed(m,{last:true,to:o.at-1}).at(-1),c=ground(o);if(!q||!c||o.at-q.round.at>30||said(m,'finish').some(s=>s.at>=q.round.at))return
    return {facts:[q.round,q.result],h:o.h,then:q.round,num:{metres:toFinish(c)}}
   }},
  {id:'lastfence',who:'hanneke',where:['morning','evening'],often:'season',weight:62,
@@ -293,6 +293,20 @@ export const scenes:Scene[]=[
   find:(m,o)=>{
    if(!around(o,'halvard'))return
    const r=todays(m,o).filter(r=>done(r)&&r.saved?.length).at(-1),s=r?.saved!.find(s=>!r.rails?.length||s.kind!=='combination');return r&&s?{facts:[r],h:r.h,then:r,spot:s,only:said(m,'buckets').length||meetings(m,'halvard').length>2?[0,1]:[2]}:undefined
+  }},
+ // He has fallen off more often than anybody here, and he counts it without shame.
+ {id:'clapped',who:'halvard',where:['gate'],often:'season',weight:61,
+  find:(m,o)=>{
+   if(!o.free?.includes('halvard'))return
+   const off=rounds(m,{to:o.at-1}).filter(r=>r.fell),r=off.at(-1);if(!r||o.at-r.at>9)return
+   return {facts:off.slice(-4),h:r.h,then:r,num:{count:off.length},only:off.length>1&&off.length<10?undefined:[0]}
+  }},
+ // He reads the small shows first, and asks about them.
+ {id:'quiet',who:'halvard',where:['letter'],often:'season',weight:62,
+  find:(m,o)=>{
+   if(!said(m,'buckets').length&&!said(m,'apple').length)return
+   const r=rounds(m,{from:o.at-2,to:o.at-1,stage:0}).filter(r=>clear(r)&&r.tall>=120&&!r.saved?.length&&!r.fright?.length).at(-1),q=r&&resultOf(m,r);if(!r||!q||q.cast?.some(c=>c.who==='halvard'))return
+   const c=courseFor(r);return {facts:[r,q],h:r.h,then:r,tall:r.tall,only:c&&lastNumber(c)>9?undefined:[0]}
   }},
  {id:'line',who:'halvard',where:['walk'],often:'season',weight:52,
   find:(m,o)=>{

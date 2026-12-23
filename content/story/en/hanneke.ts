@@ -98,7 +98,7 @@ export const hanneke:Texts={
   {lines:[
    'Thank you for letting me watch.',
    'It was very correctly ridden.',
-   see('She shakes your hand. She has not done that before.'),
+   see('She shakes your hand. She never shakes your hand.'),
    'I wish you a pleasant evening.']},
   {lines:[
    'I took the liberty of loosening {his} girth.',

@@ -16,6 +16,8 @@ export function aimsDe(m:Memory,a:Aim,now:number):string{
   case 'back':return `Diesmal ${in_} mit ${h} ins Ziel kommen.`
   case 'ahead':return a.s!==undefined?`${big(seconds(a.s))} schneller als letztes Mal, dann bist du ${in_} vor ${people[a.who]}.`:`${big(in_)} vor ${people[a.who]} sein.`
   case 'height':return `Die erste Nullrunde über ${metres(a.tall)} mit ${h}, ${in_}.`
+  case 'leave':return `Mit ${h} ${in_} ${{combination:'die Kombination',oxer:'die Oxer',upright:'die Steilsprünge'}[a.kind as 'oxer']} liegen lassen.`
+  case 'new':return `Zum ersten Mal nach ${place(a.place)}, mit ${h}.`
   case 'home':return `Eine Woche Wiese für ${h}.`
   case 'start':return `Mit ${h} ${in_} über den Parcours, und ${mare?'sie':'er'} geht zufrieden nach Hause.`
   case 'dublin':return `Mit ${h} null in Dublin, bis ${month(a.at)}. Philippa hat es mit Bleistift aufgeschrieben.`
@@ -23,7 +25,7 @@ export function aimsDe(m:Memory,a:Aim,now:number):string{
   case 'licence':return `Drei gute Runden über 1,30 mit ${h}, dann stehen dir die Turniere im Ausland offen.`
   case 'level':return `Mit ${h} im ${month(a.at)} nach ${place(a.place)}, zum ersten Mal ${levels[a.level]}.`
   case 'summer':return `${h} vor dem Winter über ${metres(a.tall)}, ohne Eile.`
-  case 'duel':return a.you===a.they?`Die Sache mit ${people[a.who]} klären. Es steht ${number(a.you)} zu ${number(a.they)}.`:a.you<a.they?`${people[a.who]} einholen. Es steht ${number(a.they)} zu ${number(a.you)}.`:`Vor ${people[a.who]} bleiben. Es steht ${number(a.you)} zu ${number(a.they)}, egal, was ${a.who==='luana'?'sie':'er'} erzählt.`
+  case 'duel':return a.you===a.they?`Die Sache mit ${people[a.who]} klären. Es steht ${number(a.you)} zu ${number(a.they)}.`:a.you<a.they?`${people[a.who]} einholen. Es steht ${number(a.they)} zu ${number(a.you)}.`:`Vor ${people[a.who]} bleiben. Es steht ${number(a.you)} zu ${number(a.they)}${a.who==='luana'?', egal, was sie erzählt':''}.`
   case 'aachen':return a.left>0?`Das große Stadion in Aachen. In Hannekes Kalender ${a.left===1?'steht noch ein Sommer':'stehen noch '+number(a.left)+' Sommer'}.`:'Das große Stadion in Aachen. Hanneke hat den Juli wieder eingekringelt.'
   case 'aachendone':return 'Noch einmal Aachen. Das erste Mal war zum Schauen da.'
   case 'own':return `${h}${a.years?`, ${number(a.years)} Jahre alt,`:''} fehlerfrei über ${metres(a.tall)}, und ausgebildet hat ${mare?'sie':'ihn'} niemand außer dir.`

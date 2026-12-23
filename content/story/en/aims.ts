@@ -15,6 +15,8 @@ export function aimsEn(m:Memory,a:Aim,now:number):string{
   case 'back':return `See the finish ${in_} this time, with ${h}.`
   case 'ahead':return `${a.s!==undefined?seconds(a.s)[0].toUpperCase()+seconds(a.s).slice(1)+' faster than last time, and ':'Be '}${a.s!==undefined?`you are in front of ${people[a.who]}`:`in front of ${people[a.who]}`} ${in_}.`
   case 'height':return `The first clear round at ${metres(a.tall)} with ${h}, ${in_}.`
+  case 'leave':return `${{combination:'Leave the combination',oxer:'Leave the oxers',upright:'Leave the uprights'}[a.kind as 'oxer']} standing ${in_}, with ${h}.`
+  case 'new':return `${in_.replace(/^(in|at) /,'').replace(/^./,c=>c.toUpperCase())} for the first time, with ${h}.`
   case 'home':return `A week in the field for ${h}.`
   case 'start':return `Take ${h} round ${in_} and bring ${m.horses[a.h]?.sex===0?'her':'him'} home happy.`
   case 'dublin':return `Clear in Dublin with ${h}, by ${month(a.at)}. Philippa has it in pencil.`
@@ -22,7 +24,7 @@ export function aimsEn(m:Memory,a:Aim,now:number):string{
   case 'licence':return `Three good rounds at 1.30 with ${h}, and the gates abroad are open.`
   case 'level':return `With ${h} ${in_} in ${month(a.at)}, the first ${levels[a.level]} show.`
   case 'summer':return `${h} at ${metres(a.tall)} before the winter, without hurrying.`
-  case 'duel':return `${a.you===a.they?`Settle it with ${people[a.who]}. It stands ${number(a.you)} all.`:a.you<a.they?`Catch ${people[a.who]}. It stands ${number(a.they)}–${number(a.you)}.`:`Stay in front of ${people[a.who]}. It stands ${number(a.you)}–${number(a.they)}, and not the way ${a.who==='luana'?'she says':'he says'}.`}`
+  case 'duel':return `${a.you===a.they?`Settle it with ${people[a.who]}. It stands ${number(a.you)} all.`:a.you<a.they?`Catch ${people[a.who]}. It stands ${number(a.they)}–${number(a.you)}.`:`Stay in front of ${people[a.who]}. It stands ${number(a.you)}–${number(a.they)}${a.who==='luana'?', whatever she says':''}.`}`
   case 'aachen':return a.left>0?`The big ring at Aachen. ${a.left===1?'One summer':number(a.left)[0].toUpperCase()+number(a.left).slice(1)+' summers'} left on Hanneke’s calendar.`:'The big ring at Aachen. Hanneke has drawn the ring round July again.'
   case 'aachendone':return 'Aachen again. The first time was for looking.'
   case 'own':return `${h}${a.years?`, ${number(a.years)} years old,`:''} clear at ${metres(a.tall)}, and made by nobody but you.`

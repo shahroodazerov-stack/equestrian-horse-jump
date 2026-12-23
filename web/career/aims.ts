@@ -5,7 +5,7 @@ import {Ends} from '../../content/ride-events'
 import {aimsDe} from '../../content/story/de/aims'
 import {aimsEn} from '../../content/story/en/aims'
 import type {Lang} from '../../content/story/text'
-import {has,closest,fears,firstClear,firstHere,horse,meetings,open,railed,results,rounds,score,seasonOf,settled,vows,weekOf} from './memory'
+import {done,has,closest,fears,firstClear,firstHere,horse,meetings,open,railed,results,rounds,score,seasonOf,settled,vows,weekOf} from './memory'
 import type {Fact,FenceKind,Memory,Rider} from './facts'
 import type {Coming,InClass,Moment,Stabled} from './story'
 
@@ -16,6 +16,8 @@ export type Aim=
  |{k:'back',h:number,place:string,at:number}                       // through the finish where you did not get there last time
  |{k:'ahead',who:Rider,h:number,place:string,at:number,s?:number}  // in front of somebody
  |{k:'height',h:number,tall:number,place:string,at:number}         // the first clear round at a height
+ |{k:'leave',h:number,kind:FenceKind,place:string,at:number}       // what has been coming down
+ |{k:'new',h:number,place:string,at:number}                        // a place you have not ridden at
  |{k:'home',h:number}                                              // a week in the field
  |{k:'start',h:number,place:string,at:number}
  |{k:'dublin',h:number,at:number}|{k:'even',h?:number,at:number}   // a promise
@@ -41,10 +43,16 @@ export function aims(m:Memory,o:Now):Aims{
    const f=fears(m,q.h).find(f=>f.stops.length>1&&!f.healed&&o.at-f.stops.at(-1)!.at<40&&(f.kind!=='water'||!here.length||here.some(c=>has({at:next.at,place:next.place,cls:c.cls,tall:c.tall,stage:0},'water').length)))
    if(f){facts.near=f.stops.slice(-2);return {k:'over',h:q.h,kind:f.kind,...at}}
   }
-  const cup=railed(m,{last:true,from:o.at-30}).at(-1);if(cup&&o.horses.some(q=>q.h===cup.round.h)){facts.near=[cup.round,cup.result];return {k:'finish',h:cup.round.h,...at}}
+  const cup=railed(m,{last:true,from:o.at-10}).at(-1);if(cup&&!rounds(m,{from:cup.round.at+1}).some(r=>r.stage&&done(r))&&o.horses.some(q=>q.h===cup.round.h)){facts.near=[cup.round,cup.result];return {k:'finish',h:cup.round.h,...at}}
   const was=rounds(m,{place:next.place,to:o.at-20}).filter(r=>r.end!==Ends.Complete).at(-1);if(was&&o.horses.some(q=>q.h===was.h)){facts.near=[was];return {k:'back',h:was.h,...at}}
-  const met=meetings(m,undefined,o.at-52).filter(q=>q.ahead<0&&q.s!==undefined&&!q.f&&(!o.here||o.here.includes(q.who))),c=closest(met);if(c&&Math.abs(c.s!)<1){facts.near=[c.fact];return {k:'ahead',who:c.who,h,s:c.s,...at}}
-  const step=[120,130,140,150,160].find(t=>!firstClear(m,t,h));if(step&&step<=(list?.ready??0)){facts.near=rounds(m,{h}).slice(-1);return {k:'height',h,tall:step,...at}}
+  // Only what is still fresh. Nobody chases a tenth of a second for a year.
+  const c=closest(meetings(m,undefined,o.at-5).filter(q=>q.ahead<0&&q.s!==undefined&&!q.f&&(!o.here||o.here.includes(q.who))));if(c&&Math.abs(c.s!)<1.5){facts.near=[c.fact];return {k:'ahead',who:c.who,h,s:c.s,...at}}
+  for(const q of [...o.horses].sort((a,b)=>b.fresh-a.fresh)){const step=[120,130,140,150,160].find(t=>!firstClear(m,t,q.h));if(step&&step<=q.ready){facts.near=rounds(m,{h:q.h}).slice(-1);return {k:'height',h:q.h,tall:step,...at}}}
+  for(const q of o.horses){
+   const few=rounds(m,{h:q.h,from:o.at-12}).slice(-5),down=few.flatMap(r=>r.rails??[]),kind=(['combination','oxer','upright'] as const).find(k=>few.filter(r=>r.rails?.some(s=>s.kind===k)).length>2)
+   if(kind&&down.length>2){facts.near=few.filter(r=>r.rails?.some(s=>s.kind===kind));return {k:'leave',h:q.h,kind,...at}}
+  }
+  if(!rounds(m,{place:next.place}).length){facts.near=rounds(m,{h}).slice(-1);return {k:'new',h,...at}}
   facts.near=rounds(m,{h}).slice(-1);return {k:'start',h,...at}
  }
  function season():Aim{

@@ -117,7 +117,7 @@ export const luana:Texts={
    'Von der {a} zur {b} reiten sie alle {theirs}. Auf deinem sind es {yours}.',
    'Das war für den Übungssprung in {place}. Jetzt sei nicht mehr so nett zu mir, ich kann mir das nicht leisten.']},
   {lines:[
-   'Von der {a} zur {b} sind es auf deinem {yours}, nicht {theirs}. Ich war für dich da, während du gefrühstückt hast.',
+   'Von der {a} zur {b} sind es auf deinem {yours}, nicht {theirs}. Ich bin es abgegangen, während du gefrühstückt hast.',
    'Damit sind wir quitt wegen {place}.',
    'Sind die Stiefel neu?']},
   {lines:[

@@ -44,7 +44,7 @@ for(const l of ['en','de'] as const){
  }
 }
 ok.deepEqual([wordsEn(85000),wordsEn(1),wordsEn(48),wordsEn(8500),wordsEn(101),seconds(.2),seconds(-.19),seconds(1.4),seconds(.01)],['eighty-five thousand','one','forty-eight','eight thousand five hundred','one hundred and one','two tenths','nineteen hundredths','one second and four tenths','one hundredth'])
-ok.deepEqual([wordsDe(85000),wordsDe(21),wordsDe(101000),wordsDe(1)],['fünfundachtzigtausend','einundzwanzig','einhunderteinstausend','eins'].map(s=>s.replace('einstausend','eintausend')))
+ok.deepEqual([wordsDe(85000),wordsDe(21),wordsDe(101000),wordsDe(1)],['fünfundachtzigtausend','einundzwanzig','hunderteintausend','eins'])
 
 // --- Ten careers of ten seasons -------------------------------------------------
 const heard=new Set<string>(),levels:Level[]=['weak','fair','strong'],silent:number[]=[]
@@ -182,6 +182,11 @@ ok.ok(wet.length>3,JSON.stringify(wet));const water={n:5,kind:'water' as const}
  result(m,round(m,{week:35,place:'calgary',level:4,cls:'grandprix'}),{pos:5,cast:[{who:'halvard',pos:21,f:12}]})
  const t=brings('askme',m,now({where:'evening',week:35}),[0,1])
  for(const yes of [0,1]){const n:Memory=structuredClone(m),r=remember(n,t,yes);n.facts.push(r.said,...r.vows);brings('told',n,now({where:'winter',week:50}),yes?[2,3]:[0,1])}
+}
+{ // Halvard has only come to look.
+ const m=memory(),off={kind:'oxer' as const,n:5};round(m,{week:9,place:'rome',end:2,fell:off});brings('clapped',m,now({where:'gate',week:11,free:['halvard']}),[0])
+ round(m,{week:10,place:'cascais',end:2,fell:off});const t=brings('clapped',m,now({where:'gate',week:11,free:['halvard']}),[0,1]);ok.equal(t.found.num!.count,2)
+ m.facts.push({k:'said',at:stamp(1,4),scene:'buckets',who:'halvard'});result(m,round(m,{week:12,place:'dublin',cls:'clock',tall:120}));brings('quiet',m,now({where:'letter',week:13}))
 }
 { // Luana sits on her suitcase, and the first score is even.
  const m=memory(),a=round(m,{week:20,place:'versailles'});result(m,a,{pos:4,cast:[{who:'luana',pos:0}]});round(m,{week:24,place:'rotterdam',end:2,stops:[water,water],faults:8})

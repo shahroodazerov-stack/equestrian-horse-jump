@@ -43,7 +43,7 @@ export const hanneke:Texts={
    '{Horse} ist da {times} stehen geblieben. {Er} fragt, wer sie trifft.'],
    answers:[
     {say:'Wir bauen zu Hause kleine. {Er} soll hundert davon sehen.',reply:['Achtzig Zentimeter, jeden Morgen, drei Wochen lang.','Es muss {ihm} langweilig werden.']},
-    {say:'Ich habe das Bein weggenommen.',reply:['Ja.','Morgen zählst du laut, vom Einsprung bis zum Aussprung. Wenn ich dich nicht höre, reitest du nicht mehr.']},
+    {say:'Ich habe das Bein weggenommen.',reply:['Ja.','Morgen zählst du laut, vom Einsprung bis zum Aussprung. Wenn ich dich nicht höre, hören wir auf.']},
     {say:'Wir machen weiter. {Er} weiß, wie es geht.',reply:['Wie es geht, weiß {er}. Ob du mitkommst, weiß {er} nicht.']}]},
   {lines:[
    '{First} und {second}, beide Male in der Kombination.',
@@ -98,7 +98,7 @@ export const hanneke:Texts={
   {lines:[
    'Vielen Dank, dass ich zusehen durfte.',
    'Sie haben das sehr korrekt geritten.',
-   see('Hanneke hat noch nie Sie zu dir gesagt. Sie gibt dir die Hand.'),
+   see('Hanneke sagt sonst nie Sie zu dir. Sie gibt dir die Hand.'),
    'Ich wünsche Ihnen einen angenehmen Abend.']},
   {lines:[
    'Ich habe mir erlaubt, {ihm} den Gurt zu lockern.',
@@ -232,7 +232,7 @@ export const hanneke:Texts={
  congratulate:[
   {lines:[
    'Ich gratuliere Ihnen zu dem Preis für {horse}.',
-   see('Seit wann sagt sie Sie zu dir?'),
+   see('Sie sagt „Ich gratuliere“, wie andere „Vorsicht, Stufe“ sagen. Und sie sagt Sie.'),
    'Wenn Sie mir sagen, welches Pferd ich mir jetzt ansehen soll, sehe ich es mir an.']},
   {lines:[
    see('Hanneke hat {horse} im Trainingsplan durchgestrichen. Mit dem Lineal.'),
