@@ -74,7 +74,7 @@ The [goal](goal.md) is a game that passes for a television broadcast and can be 
    - Where to save first if it is slow: distant blades of grass in the landscapes (765,000 triangles on Cinematic, `web/lawn.ts`), herbs (`plants` in `web/wild.ts`), four samples per pixel (`web/scene.ts`), then the crowd (`web/crowd.ts`).
    - Decide whether **Auto** should start lower on some machines. It now gives every hardware card the full picture and lowers only the resolution when frames run late (`web/budget.ts`).
 2. **Watch it move.** Look for trails behind legs, tail and reins, softness after a cut, and leaves that shimmer. `settle` in `web/broadcast.ts` gathers frames. On software renderers it is off, so its behaviour in motion was only seen in frame-by-frame tests.
-3. **Finish the browser tests** that have no result ([list](#verification-at-0120)) on a machine that is not overloaded.
+3. **Repeat the browser tests on that hardware**, `interruption` first ([list](#verification-at-0120)). Then `compatibility` in Firefox.
 4. **Let people play it.** Five riders and five players who have never sat on a horse. Watch the first lesson, the first Grand Prix and the first three weeks of a career without helping.
 5. **Clear the rights** or change the names. Real names of show grounds and recognisable buildings need a lawyer or invented names. They are in `content/circuit.ts`, `content/country.ts`, `content/season-plan.ts` and `content/grounds.ts`. Search the name The Last Stride as a trade mark.
 6. **Try the desktop program** on Windows 10 and 11 and on a Steam Deck, sign it, add the Steam library and go through [the list](steam.md#to-do-before-a-release).
@@ -101,16 +101,20 @@ These were never looked at on screen after they were written: the restored flags
 
 ## Verification at 0.12.0
 
-All of this ran on four processor cores with a software renderer, partly several jobs at once. The packaged build is `36d42f601e0f9a01`.
+All of this ran on four processor cores with a software renderer, partly several jobs at once. The packaged build is `d60026d27a54da81`.
 
 | Check | Result |
 | --- | --- |
 | `npx tsc --noEmit` | Clean |
-| The steps of `npm test`: 156 checks without a browser | All passed, on the commit before the last fix in `web/main.ts` (replays that have to wait for their venue) |
+| The steps of `npm test`: the simulation compiled natively and 156 checks without a browser | All passed, on commit `94f8148`. Only `web/main.ts` (replays that wait for their venue) and `web/style.css` (type on wide screens) changed in the code after it |
 | `node tools/audit.mjs` | Passed: 533 files, 1.49 million triangles in the models |
 | `node tools/quality.mjs` | Every file of `dist/` matches its hash. Seven groups are open, so it ends with 1 |
-| `hub`, `play`, `startup`, `lesson` in the real picture | Passed on this build |
-| `circuit-ui`, `landscape-ui` (a minute through Burghley park with sound), `career-ui`, `stable-ui`, `delivery`, `live` | Passed on the build before that fix |
+| `hub`, `play`, `startup`, `lesson`, `circuit-ui` in the real picture | Passed on this build |
+| `pages`: every page at four sizes, keyboard, controller, lesson, 40 rounds | Passed on this source |
+| `home-layout`: the first page in wide and low windows | Passed on this source |
+| `landscape-ui` (a minute through Burghley park with sound), `career-ui`, `stable-ui`, `delivery`, `live` | Passed on the build of `94f8148` |
+| `tour-ui`, `freestyle`, `brief-ready`, `entrance`, `rise-game`, `country`, `programme`, `crossing`, `cadence`, `pack` (two broken downloads refused, then played offline) | Passed on `6610cb7`, the build before the type on wide screens changed |
+| `interruption` | **Failed.** A change of tab held the clock, as it should. The test then wants that change between 3.27 and 4.06 seconds of the ride and got it at 4.50, because software drawing is slow. Repeat on a real card. It needs a screen or `xvfb-run` |
 
 **Pictures looked at:** the menu pictures of all 32 arenas and all eight landscapes, the evening classes of Shanghai, New York, AlUla and Stockholm, the start and a gallop in the Flathead Valley, fence 4 of Burghley park, the start at Norfolk on Performance. The [contact sheets](../evidence/circuit/game-012/arenas.jpg) show the [landscapes](../evidence/circuit/game-012/landscapes.jpg) and the [evenings](../evidence/circuit/game-012/evening.jpg) as well.
 
@@ -121,9 +125,8 @@ All of this ran on four processor cores with a software renderer, partly several
 - Any graphics card. Any frame rate, memory or loading time on real hardware.
 - Windows, macOS, Steam Deck, Steam library, overlay and cloud. A real controller. Sound through speakers in the desktop program.
 - Firefox and Safari.
-- `tour-ui`, `freestyle`, `brief-ready`, `home-layout`, `entrance`, `rise-game`, `country`, `programme`, `pack` and `pages` were still running on this build when this was written. `cadence`, `crossing` and `interruption` were not run.
 
-**Two faults were found by the last round of tests and mended.** The first page crashed after the arenas were merged, because its picture uses a course without a show ground. And "Three approaches" and the other studies on the Replays page lost their panel and their quarter speed when the venue had to be fetched first.
+**Three faults were found by the last round of tests and mended.** The first page crashed after the arenas were merged, because its picture uses a course without a show ground. And "Three approaches" and the other studies on the Replays page lost their panel and their quarter speed when the venue had to be fetched first. On very wide, low screens such as 2560 × 1080 the first page lost its bottom line.
 
 ### Reproduce the checks
 
@@ -254,6 +257,7 @@ Arenas 0 to 9 are sites 0 to 9, 10 is the dressage court and 11 the course in At
 
 - **A course without a circuit exists.** The picture behind the first page uses one. Code that reads `course.circuit!.site` crashed the first page in the last days before this release and no unit test noticed. Write `course.circuit?.site??0`, and open the first page in a real browser after every merge.
 - **A test server must be restarted after a build.** `vite preview` remembers the list of files and answers 404 for the new names.
+- **Some tests need another server.** `pages`, `home-layout` and `cadence` load source files and want the development server, the rest want the packaged game. `interruption` opens a real window.
 - **Tests that ride need a quiet machine.** The game pauses itself when a frame takes more than three seconds.
 - **Replays may have to wait for their venue.** `replay()` in `web/main.ts` returns a promise. Set up a study only after it.
 - **`npm test` takes no notice of the picture.** A shader that does not compile passes it. Look at one still of each kind of place after a change to a shared material.

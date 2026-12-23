@@ -2,7 +2,7 @@
 /* The big screens beside the ring are set in Barlow Condensed. */
 @import '@fontsource/barlow-condensed/latin-600.css';
 @import '@fontsource/barlow-condensed/latin-700.css';
-:root{color-scheme:dark;--ink:#0b100d;--white:#fbfaf5;--soft:#d3d8d0;--dim:#a3aca3;--red:#d2342a;--gold:#f0c355;--line:#ffffff24;--plate:#0b100de8;--edge:clamp(20px,4.6vw,104px);--in:1rem;--rail:linear-gradient(90deg,var(--white) calc(100% - .7rem),var(--red) 0);font:450 calc(clamp(14px,1.04vw,21px)*var(--text,1))/1.45 'Archivo Variable',Arial,sans-serif;color:var(--white);font-variant-numeric:tabular-nums}
+:root{color-scheme:dark;--ink:#0b100d;--white:#fbfaf5;--soft:#d3d8d0;--dim:#a3aca3;--red:#d2342a;--gold:#f0c355;--line:#ffffff24;--plate:#0b100de8;--edge:clamp(20px,4.6vw,104px);--in:1rem;--rail:linear-gradient(90deg,var(--white) calc(100% - .7rem),var(--red) 0);font:450 calc(clamp(14px,min(1.04vw,1.85vh),21px)*var(--text,1))/1.45 'Archivo Variable',Arial,sans-serif;color:var(--white);font-variant-numeric:tabular-nums}
 *{box-sizing:border-box}
 body{overflow:hidden;overscroll-behavior:none;user-select:none}
 button,input,select{font:inherit;color:inherit;accent-color:var(--white)}
@@ -20,7 +20,7 @@ canvas#arena,#behind,#ui,.cover{position:fixed;inset:0;width:100%;height:100%;to
 #live,.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #load{z-index:10;position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:.7rem;padding:0 var(--edge) 9vh;color:#fff}
 #load:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(80deg,#070b09d9,#070b0966 38%,transparent 62%)}
-#load b,h1{font-size:clamp(2.6rem,6.2vw,7.4rem);font-weight:680;font-stretch:112%;line-height:.9;letter-spacing:-.04em}
+#load b,h1{font-size:clamp(2.6rem,min(6.2vw,11.02vh),7.4rem);font-weight:680;font-stretch:112%;line-height:.9;letter-spacing:-.04em}
 #load b span{display:block}
 #load small{color:var(--soft)}
 @media (max-aspect-ratio:11/10){#load{background-image:url(/home-tall.webp);background-position:50% 100%}}
@@ -66,7 +66,7 @@ input[type=checkbox]{width:1.24rem;height:1.24rem}
 .home{display:grid;grid-template-rows:1fr auto auto;padding:7vh var(--edge) 4.4vh;background:linear-gradient(78deg,#070b09e6 0%,#070b09a8 26%,#070b0938 47%,transparent 62%);isolation:isolate}
 .home h1{align-self:end;margin:0 0 min(4.4vh,3rem) -.045em;max-width:6.4em}
 .mainnav{display:flex;flex-direction:column;width:min(100%,31rem);margin-left:calc(-1*var(--in))}
-.navitem{display:flex;align-items:baseline;justify-content:space-between;gap:1.4rem;padding:min(.78vh,.42rem) var(--in);font-size:clamp(1.1rem,1.7vw,2.1rem);font-weight:580;letter-spacing:-.015em;line-height:1.22}
+.navitem{display:flex;align-items:baseline;justify-content:space-between;gap:1.4rem;padding:min(.78vh,.42rem) var(--in);font-size:clamp(1.1rem,min(1.7vw,3.03vh),2.1rem);font-weight:580;letter-spacing:-.015em;line-height:1.22}
 .navitem small{font-size:.95rem;font-weight:450;letter-spacing:0;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .navitem:hover,.navitem:focus-visible{box-shadow:inset -.4rem 0 var(--red)}
 .foot{display:flex;align-items:center;gap:1.8rem;margin-top:min(3.6vh,2.2rem);color:var(--soft);font-size:.92rem}
