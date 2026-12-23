@@ -1,0 +1,21 @@
+// What the answers of the scenes cost and how they are felt, in the order in
+// which they are offered. Nothing here is free: `cost` names what you pay with.
+// `half` is the number of weeks after which half of the feeling is gone, where
+// it differs from the person's own.
+import type {Who} from '../../web/career/facts'
+
+export type Cost='money'|'fresh'|'horse'|'warmth'|'promise'|'chance'
+export type Weight={cost:Cost,warm?:Partial<Record<Who,number>>,half?:number}
+export const answers:Record<string,Weight[]>={
+ dream:[{cost:'promise'},{cost:'promise',warm:{tomek:1}},{cost:'promise'}],
+ water:[{cost:'promise',warm:{hanneke:1.2,tomek:.6}},{cost:'fresh',warm:{hanneke:2}},{cost:'warmth',warm:{hanneke:-1.4,tomek:-1}}],
+ week:[{cost:'chance',warm:{tomek:1.4}},{cost:'promise',warm:{tomek:-.6}}],
+ dontask:[{cost:'warmth',warm:{hanneke:-1.5,tomek:-.6}},{cost:'chance',warm:{hanneke:2.2,tomek:1.4}},{cost:'warmth',warm:{hanneke:-.8,tomek:-.6}}],
+ phone:[{cost:'chance',warm:{philippa:3,tomek:.6}},{cost:'warmth',warm:{philippa:-1,tomek:-.4}},{cost:'warmth',warm:{philippa:-1.6,tomek:-.8}}],
+ note:[{cost:'promise',warm:{philippa:1}},{cost:'money',warm:{philippa:1.4}},{cost:'chance',warm:{philippa:.6}}],
+ askme:[{cost:'promise',warm:{halvard:2.5},half:40},{cost:'warmth',warm:{halvard:-1}}],
+ favour:[{cost:'fresh',warm:{luana:3},half:20},{cost:'warmth',warm:{luana:-1.2}}],
+ rein:[{cost:'money',warm:{luana:3},half:20},{cost:'warmth',warm:{luana:-1.2}}],
+ price:[{cost:'horse',warm:{valentin:.4}},{cost:'money',warm:{valentin:1}},{cost:'warmth',warm:{valentin:-3}}],
+ question:[{cost:'money',warm:{valentin:2.5}},{cost:'horse'},{cost:'money',warm:{valentin:.4}}]
+}

@@ -1,0 +1,81 @@
+import {see,type Texts} from '../text'
+// Langsam, mit Pausen. Fragt erst, was du gesehen hast, und sagt dann, was er
+// gesehen hat. Verrät, was andere für sich behalten. Trocken, wenn es um ihn geht.
+export const halvard:Texts={
+ line:[
+  {lines:[
+   'Was hast du von der {a} zur {b}?',
+   see('Du sagst es ihm. Er nickt und schaut die Distanz noch einmal entlang.'),
+   'Ich komme auf {metres} Meter. Ich reite {less}. Dein Pferd ist kürzer, nimm {yours}.',
+   'Langsam ist das nicht. Es fühlt sich nur so an.']},
+  {lines:[
+   see('Halvard ist die Distanz von der {a} zur {b} dreimal abgegangen. Er wartet, bis du sie einmal gegangen bist.'),
+   '{Metres} Meter. Das sind {less} und ein bisschen, und das Bisschen ist das Problem.',
+   'Meiner schluckt das Bisschen. Deins ist mit {yours} besser dran.']},
+  {lines:[
+   'Von der {a} zur {b} reite ich {less}. Das sieht bis zum letzten Sprung falsch aus.',
+   'Dein Pferd kann das auch.',
+   'Du solltest es wissen, bevor ich es allen gezeigt habe.']},
+  {lines:[
+   'Was willst du von der {a} zur {b} machen?',
+   see('Er wartet auf die Antwort. Er hat Zeit.'),
+   'Es sind {metres} Meter. Ich nehme {less}. Wenn das falsch war, komme ich und sage es dir.']},
+  {lines:[
+   'Von der {a} zur {b} haben sie so gebaut, dass keiner zufrieden ist. {Metres} Meter.',
+   'Ich reite {less}, weil meiner noch nie auf jemanden gewartet hat.',
+   'Du kannst auf {yours} warten.']},
+  {lines:[
+   see('Halvard steht auf halbem Weg zwischen der {a} und der {b} und betrachtet seine Stiefel.'),
+   '{Less}, wenn man galoppiert, und {yours}, wenn man nachdenkt.',
+   'Ich galoppiere. Mit dem Nachdenken fange ich nicht mehr an.']}],
+ lookedup:[
+  {lines:[
+   'Ich habe Nattergal gerade Schritt geführt, da kamst du an {denfence}.',
+   'Er hat den Kopf gehoben.',
+   see('Halvard denkt darüber nach.'),
+   'Das macht er sonst nicht.']},
+  {lines:[
+   'Wie hat sich das angefühlt, {fence}?',
+   see('Du erzählst es ihm. Er hört zu, den Kopf ein wenig schief.'),
+   'So einen hatte ich zweimal. Den einen zu Hause, und keiner hat es gesehen.']},
+  {lines:[
+   'Was hast du {amfence} gesehen?',
+   see('Du sagst es ihm.'),
+   'Ich habe die anderen {others} gesehen.',
+   'Die wäre ich gern selbst gesprungen.']},
+  {lines:[
+   'Verloren hast du gegen mich {amfence}.',
+   'Die anderen {others} bin ich durchgegangen. Da war ich nirgends besser.']}],
+ askme:[
+  {lines:[
+   see('Halvard steht vor Nattergals Box, die Hände in den Hosentaschen.'),
+   'Du hast zugeschaut. Was hast du gesehen?',
+   'Sag es so, als könntest du mich nicht leiden.'],
+   answers:[
+    {say:'Ein Pferd, das {years} ist.',reply:[see('Er nickt länger, als der Satz es braucht.'),'Danke. Versprich mir, dass du zuhörst, wenn ich es einmal über deins sage.']},
+    {say:'Er sah gut aus.',reply:[see('Er lächelt, erst auf der einen Seite.'),'Gut sieht er immer aus. Ich habe gefragt, was du gesehen hast.']}]},
+  {lines:[
+   'Platz {pos} heute. In {was} hat er gewonnen.',
+   'Ich habe für jeden Sprung eine Erklärung. Das macht mir Sorgen.',
+   'Was hast du gesehen?'],
+   answers:[
+    {say:'Er ist {years}, und man hat es gesehen.',reply:['Ja. Ich wollte es einmal von jemand anderem hören.','Bei deinem komme ich und sage es dir. Versprich mir, dass ich darf.']},
+    {say:'Einen schlechten Tag. Den hat jeder mal.',reply:['Ja.','Er hat zurzeit die von allen.']}]}],
+ told:[
+  {lines:[
+   'Ich habe Nattergal erzählt, was du in {place} gesagt hast.',
+   'Er hat weitergefressen.',
+   see('Halvard schaut auf seine Hände.'),
+   'Meiner Frau habe ich es auch erzählt. Sie hat aufgehört.']},
+  {lines:[
+   'Seit {place} erkläre ich seine Runden nicht mehr.',
+   'Es ist ruhiger geworden im Auto.']},
+  {lines:[
+   'In {place} hast du gesagt, er sehe gut aus.',
+   'Ich bin heimgefahren und habe mir den Film dreimal angeschaut.',
+   'Beim dritten Mal ohne Ton.']},
+  {lines:[
+   'Was ich dich in {place} gefragt habe, habe ich inzwischen jemand anderen gefragt.',
+   'Sie hat gesagt, was du nicht sagen wolltest.',
+   'Ist in Ordnung. Ich wollte es ja auch nicht hören.']}]
+}

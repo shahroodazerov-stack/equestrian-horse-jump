@@ -1,0 +1,147 @@
+import {see,type Texts} from '../text'
+// Kurze Sätze und Zahlen. Wo andere eine Meinung haben, gibt sie eine
+// Anweisung. Wird sie kalt, sagt sie Sie.
+export const hanneke:Texts={
+ dream:[
+  {lines:[
+   see('Hanneke Boswinkel hat sich vier Minuten lang {horse} angesehen. Jetzt sieht sie dich an.'),
+   'Führ {ihn} zum Tor und zurück. Vierzig Meter.',
+   see('Sie schaut auf die Hufe und nicht auf den Kopf.'),
+   'So. Ich mache das noch einmal, mit einem Pferd und einem Menschen im Sattel. Wofür?'],
+   answers:[
+    {say:'Aachen. Das große Stadion.',reply:['Erste Juliwoche. Nicht diesen Juli.','Du hast drei Sommer. Gurt nach.']},
+    {say:'Ein Pferd selbst ausbilden, von ganz unten an.',reply:['Das sind sechs Jahre. Ich bin siebenundsechzig.','Also hetzen wir nicht, und wir fangen heute an.']},
+    {say:'So gut sein wie Halvard Nesset.',reply:['Er ist achtundvierzig. In drei Jahren zählt es noch, danach ist es Höflichkeit.','Gurt nach.']}]},
+  {lines:[
+   see('In der Sattelkammer liegt eine Stoppuhr auf dem Tisch. Daneben steht eine Tasse, die nicht dir gehört.'),
+   'Es war offen. {Horse} hat gefrühstückt. Du nicht.',
+   'Bevor hier jemand antrabt: Wo willst du in drei Jahren stehen?'],
+   answers:[
+    {say:'In Aachen auf dem großen Platz.',reply:['Aachen sagen alle.','Morgen um sieben, ohne Bügel.']},
+    {say:'Neben einem Pferd, das ich selbst ausgebildet habe.',reply:['Dann bietet dir jedes Jahr jemand mehr für {ihn}.','Ich will hören, was du im dritten sagst.']},
+    {say:'Neben Halvard Nesset, und keine Stufe tiefer.',reply:['Er hat auf viertausend Pferden gesessen. Du hast dieses.','Schritt.']}]}],
+ water:[
+  {lines:[
+   '{Horse} ist am Wasser stehen geblieben, in {first} und in {second}.',
+   'Ich bin die Pläne durchgegangen. In keiner Zeitspringprüfung steht Wasser. In den meisten Großen Preisen schon.',
+   'Also gehen wir der Frage aus dem Weg, oder wir stellen sie kleiner. Oder du sagst mir etwas, das ich nicht weiß.'],
+   answers:[
+    {say:'Kleiner. Acht Wochen kein Wasser über 1,20.',reply:['Bis {until}. Ich schreibe es auf.','Versprochen hast du es {ihm}. Ich führe nur Buch.']},
+    {say:'Das war ich. Ich habe hineingeschaut.',reply:['Dann arbeiten wir an dir.','Sieben Uhr. Ich lege drüben einen Hut hin, und du sagst mir, welche Farbe er hat.']},
+    {say:'Das muss {er} lernen. Wir machen weiter.',reply:['{Er} lernt schon. Die Frage ist, was.']}]},
+  {lines:[
+   see('Hanneke hat mit dem Absatz zwei Striche in den Sand gezogen, 2,80 m auseinander.'),
+   'Das ist ein Wassergraben. Auf der Wiese springt {horse} das, wenn eine Taube auffliegt.',
+   'Mit Flaggen dran ist {er} {times} stehen geblieben.'],
+   answers:[
+    {say:'Dann zurück zum kleinen Wasser. Acht Wochen, nichts über 1,20.',reply:['Bis {until}.',see('Sie wischt den einen Strich mit dem Stiefel weg und zieht ihn neu, näher am anderen.')]},
+    {say:'Ich schaue hinunter, nicht {er}.',reply:['Ja.','Morgen reitest du über diese zwei Striche, bis du aufhörst, sie zu suchen.']},
+    {say:'Wir machen weiter. Irgendwann springt {er} es.',reply:['Dann stelle ich mich an den Rand und zähle.','Das kann ich.']}]}],
+ healed:[
+  {lines:[
+   see('Hanneke steht am Tor, die Hände auf dem Rücken. Sie sagt nichts, bis der Gurt gelockert ist.'),
+   'Gut.',
+   '{Weeks} seit {second}.',
+   'Jetzt führ {ihn} noch einmal hin. {Er} soll es anschauen dürfen, ohne zu springen.']},
+  {lines:[
+   '{First}. {Second}. Und heute.',
+   see('Sie hält die Stoppuhr hoch. Es steht eine Null darauf.'),
+   'Ich habe vergessen zu drücken.']}],
+ farside:[
+  {lines:[
+   'Die {n} ist Wasser.',
+   '{Horse} ist {times} am Wasser stehen geblieben, und in {clean} ist {er} gesprungen. An eins davon darfst du denken.',
+   see('Sie geht weiter.')]},
+  {lines:[
+   see('Hanneke geht am Wassergraben vorbei, ohne langsamer zu werden, und bleibt erst dahinter stehen.'),
+   'Stell dich hierher. Das hier schaust du an.',
+   '{First} und {second} liegen auf der anderen Seite.']},
+  {lines:[
+   'An der {n} bleiben alle stehen und schauen ins Wasser. Wir nicht.',
+   'Sechs Schritte davor. Jetzt lies mir vor, was dahinter auf der Tribüne steht.',
+   see('Du liest es vor.'),
+   'Da reitest du hin.']}],
+ dontask:[
+  {lines:[
+   see('Es ist nach neun. Hanneke sitzt auf der Putzkiste, die Startliste von morgen in der Hand. Sie hält sie verkehrt herum.'),
+   '{Horse} ist in {span} Wochen {count} Umläufe gegangen.',
+   'Du willst mich wegen morgen etwas fragen. Mir wäre lieber, du lässt es.'],
+   answers:[
+    {say:'Kann {er} noch einmal?',reply:[see('Sie betrachtet eine Weile ihre Hände.'),'Ja.']},
+    {say:'{Er} bleibt morgen im Stall.',reply:['Dann kann ich schlafen gehen.',see('Sie dreht die Startliste richtig herum und lässt sie auf der Kiste liegen.')]},
+    {say:'Ich hatte gar nicht vor zu fragen.',reply:['Dann hatte ich auch nicht vor zu antworten.']}]},
+  {lines:[
+   'Als wir ankamen, waren es von der Box bis zum Platz hundertvierzig Schritte.',
+   'Heute Abend braucht {er} hundertzweiundfünfzig.',
+   'Mehr sage ich nicht. Ich zähle nur.'],
+   answers:[
+    {say:'Was würdest du machen?',reply:[see('Sie nimmt die Hände auf den Rücken.'),'Ich würde {ihn} reiten.','Deshalb sollst du mich nicht fragen.']},
+    {say:'Dann ist für {ihn} diese Woche Schluss.',reply:['Gut.','Ich sage es Tomek. Er hat schon gepackt.']},
+    {say:'Zwölf Schritte sind nichts.',reply:['Nein. Zwölf.']}]}],
+ polite:[
+  {lines:[
+   'Vielen Dank, dass ich zusehen durfte.',
+   'Sie haben das sehr korrekt geritten.',
+   see('Hanneke hat noch nie Sie zu dir gesagt. Sie gibt dir die Hand.'),
+   'Ich wünsche Ihnen einen angenehmen Abend.']},
+  {lines:[
+   'Ich habe mir erlaubt, {ihm} den Gurt zu lockern.',
+   'In der Kanne ist noch Tee, falls Sie möchten.',
+   see('Sie sagt bitte und danke und Sie, bis die letzte Kiste im Lkw steht.')]},
+  {lines:[
+   'Du hast mich gefragt, und ich habe ja gesagt.',
+   see('Sie sagt es zu {horse}, nicht zu dir.'),
+   'Das habe ich schon einmal gesagt.']}],
+ tureluur:[
+  {lines:[
+   'In {place} hast du mich gefragt, und ich habe ja gesagt.',
+   'Ich hatte eine Stute, Tureluur. Die Mannschaft brauchte ein Ergebnis. Jemand hat gefragt, und ich habe ja gesagt.',
+   'Wir wurden Dritte.',
+   see('Du fragst, was aus der Stute geworden ist. Hanneke sucht ihre Brille. Sie hängt ihr um den Hals.')]},
+  {lines:[
+   'In {place} hast du {horse} im Stall gelassen.',
+   'Ich hatte eine Stute, die war genauso müde. Tureluur. Die Mannschaft brauchte ein Ergebnis.',
+   'Wir wurden Dritte. In irgendeiner Schublade liegt eine Medaille.',
+   see('Du fragst, in welcher. „Morgen um sieben“, sagt Hanneke.')]}],
+ finish:[
+  {lines:[
+   'In {place} bist du bis zum letzten Sprung geritten.',
+   'Das Ziel steht {metres} Meter dahinter. Reite bis dahin.']},
+  {lines:[
+   'In {place} warst du einen Sprung zu früh fertig.',
+   'Hinter dem letzten kommen noch {metres} Meter. Ich will sie alle sehen.']}],
+ aachen:[
+  {lines:[
+   'Du hast es am ersten Morgen gesagt, da war hier noch keiner angetrabt.',
+   'Das ist {weeks} her.',
+   'Da drüben ist das Stadion. Morgen messen wir es aus. Heute schaust du nur.']},
+  {lines:[
+   see('Vor dem großen Tor bleibt Hanneke stehen und lässt dich vorgehen.'),
+   'Ich war sechsundzwanzig beim ersten Mal. Ich habe mir die Tribünen angeschaut und den Parcours vergessen.',
+   'Also schau sie dir jetzt an. Dann hast du es hinter dir.']},
+  {lines:[
+   'Das hier hast du nicht gemeint, am ersten Morgen.',
+   'Du hast den Juli gemeint, mit vollen Tribünen.',
+   'Der Rasen ist derselbe. Geh hin und leg die Hand darauf.']},
+  {lines:[
+   '{Weeks} seit dem ersten Morgen, und wir sind in Aachen. Beim kleinen Turnier.',
+   'Zähl die Schritte vom Tor bis zur Mitte.',
+   'Du brauchst die Zahl noch einmal.']}],
+ best:[
+  {lines:[
+   '{Starts} Starts. Die beste Runde habe ich angestrichen.',
+   see('Es ist {place}, im {month}. Du hast aufgegeben.'),
+   'Zweiter Januar, sieben Uhr. Bring {horse} mit.']},
+  {lines:[
+   '{Starts} Starts, und einer ist unterstrichen.',
+   see('Es ist {place}, im {month}. Daneben steht ein einziges Wort: Wasser.'),
+   'Darüber müssen wir nicht reden. {Er} weiß es, und du weißt es.']},
+  {lines:[
+   '{Starts} Starts. Die beste Runde war in {place}, im {month}, über {tall}.',
+   see('Du schlägst nach. Es war Platz {pos}.'),
+   'Die beste Runde, habe ich gesagt. Nicht das beste Ergebnis.']},
+  {lines:[
+   see('Auf dem Tisch liegt ein Blatt mit {starts} Zeilen. An einer ist ein kleines Kreuz.'),
+   'Die da, in {place}. Platz {pos}, das weiß heute keiner mehr.',
+   'Davon hätte ich nächstes Jahr gern zwölf.']}]
+}

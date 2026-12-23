@@ -1,0 +1,81 @@
+import {see,type Texts} from '../text'
+// Slow, with pauses. Asks what you saw before he says what he saw. Gives away
+// what others keep, and is dry about himself.
+export const halvard:Texts={
+ line:[
+  {lines:[
+   'What did you get from {a} to {b}?',
+   see('You tell him. He nods, and looks along the line again.'),
+   'I get {metres} metres. I’ll do {less}. You have a shorter horse, so {yours}.',
+   'It won’t be slow. It’ll only feel slow.']},
+  {lines:[
+   see('Halvard has walked from {a} to {b} three times. He waits until you have done it once.'),
+   '{Metres} metres. That’s {less} and a bit, and the bit is the trouble.',
+   'Mine can swallow the bit. Yours is better off with {yours}.']},
+  {lines:[
+   '{A} to {b}. I’ll ride {less}, and it’ll look like a mistake until the last one.',
+   'Yours can do the same.',
+   'I thought you should know before I’ve shown everybody.']},
+  {lines:[
+   'What do you want to do from {a} to {b}?',
+   see('He waits for the answer. He is in no hurry.'),
+   'It’s {metres} metres. I’ll do {less}. If I’m wrong I’ll come and tell you.']},
+  {lines:[
+   'They’ve built {a} to {b} so that nobody is happy. {Metres} metres.',
+   'I’ll do {less}, because mine has never waited for anybody in his life.',
+   'You can wait for {yours}.']},
+  {lines:[
+   see('Halvard stands halfway between {a} and {b} and looks at his boots.'),
+   'It’s {less} if you gallop and {yours} if you think.',
+   'I’m going to gallop. I’m too old to start thinking.']}],
+ lookedup:[
+  {lines:[
+   'I was walking Nattergal round when you came to {fence}.',
+   'He looked up.',
+   see('Halvard thinks about it.'),
+   'He doesn’t, usually.']},
+  {lines:[
+   'What did it feel like, {fence}?',
+   see('You tell him. He listens with his head on one side.'),
+   'I’ve had two like that. One of them was at home, and nobody saw it.']},
+  {lines:[
+   'What did you see at {fence}?',
+   see('You tell him.'),
+   'I saw the other {others}.',
+   'I’d have liked to have jumped those.']},
+  {lines:[
+   'You lost to me at {fence}.',
+   'I’ve gone through the other {others}. I didn’t beat you at any of them.']}],
+ askme:[
+  {lines:[
+   see('Halvard is standing in front of Nattergal’s box with his hands in his pockets.'),
+   'You were at the rail. What did you see?',
+   'Say it as if you didn’t like me.'],
+   answers:[
+    {say:'I saw a horse who is {years}.',reply:[see('He nods for longer than the sentence needs.'),'Thank you. Promise me you’ll listen when I say it about yours.']},
+    {say:'He looked well.',reply:[see('He smiles, with one side first.'),'He always looks well. I asked what you saw.']}]},
+  {lines:[
+   '{Pos} today. {Inwas} he won.',
+   'I have an explanation for every fence. That’s what worries me.',
+   'What did you see?'],
+   answers:[
+    {say:'He’s {years}, and one could see it.',reply:['Yes. I wanted to hear it in somebody else’s voice.','When it’s yours, I’ll come and say it. Promise me you’ll let me.']},
+    {say:'A bad day. Everybody has one.',reply:['Yes.','He’s been having everybody’s.']}]}],
+ told:[
+  {lines:[
+   'I told Nattergal what you said {inplace}.',
+   'He went on eating.',
+   see('Halvard looks at his hands.'),
+   'I told my wife as well. She stopped.']},
+  {lines:[
+   'Since {place} I don’t explain his rounds any more.',
+   'It’s quieter in the car.']},
+  {lines:[
+   '{Inplace} you told me he looked well.',
+   'I went home and watched the film three times.',
+   'The third time I turned the sound off.']},
+  {lines:[
+   'I’ve asked somebody else what I asked you {inplace}.',
+   'She said what you didn’t want to say.',
+   'It’s all right. I hadn’t wanted to hear it either.']}]
+}
