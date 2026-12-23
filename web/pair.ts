@@ -30,7 +30,7 @@ import {supple} from './horse/rig-bend'
 import {exert} from './horse/muscles'
 import {mouth} from './horse/mouth'
 import {heldBack,legLean} from './horse/pace-change'
-import {bodyFor,fitOf,shaped,wear,type Build} from './horse/build'
+import {besideNeck,bodyFor,coatFor,fitOf,shaped,wear,type Build} from './horse/build'
 import {approachShape,good,hoofForm,jumpClock,jumpShape,pushFor,railGap} from './horse/jump-form'
 import {calm,meet,type Way} from './horse/reactions'
 import {approach} from './stride'
@@ -60,7 +60,7 @@ function pivotY(x:number,y:number,a:number,yaw:number){
 function move(g:T.Object3D,m:T.Matrix4){g.matrix.copy(m);g.matrixAutoUpdate=false;g.matrixWorldNeedsUpdate=true}
 // A flat strap from the bit to the hand. It turns by about 40 degrees on the
 // way, so the broad side shows from the rail and from the saddle.
-function rein(parent:T.Object3D,low:boolean,side:number,leather:string,grip:Grip){
+function rein(parent:T.Object3D,low:boolean,side:number,leather:string,grip:Grip,room=0){
  const keeper=reinEnd(parent,side,low,leather),next=V(),n=spans
  const {geometry,lay,done,material}=strap(n,leather,grip)
  const band=measured(mesh(parent,geometry,material))
@@ -72,7 +72,8 @@ function rein(parent:T.Object3D,low:boolean,side:number,leather:string,grip:Grip
   out.y-=arc*sag+reinWave(u,time,sag,speed);out.z+=arc*bow;return out
  }
  function set(start:T.Vector3,grip:T.Vector3,sag:number,bow:number,time=Infinity,speed=0){
-  first.copy(start);last.copy(grip);Object.assign(hang,{sag,bow,time,speed})
+  // A thicker neck pushes the rein out in the middle. Its two ends do not move.
+  bow+=side*room;first.copy(start);last.copy(grip);Object.assign(hang,{sag,bow,time,speed})
   for(let i=0;i<=n;i++){
    const t=i/n,rate=pi*cos(t*pi),wave=reinWave(t,time,sag,speed)
    const slope=wave?(reinWave(t+.001,time,sag,speed)-reinWave(t-.001,time,sag,speed))*500:0
@@ -112,7 +113,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  const root=new T.Group(),rig=clone(model),horse=rig.getObjectByName('Thalia') as T.SkinnedMesh
  root.add(rig)
  // A career horse wears what its coat wears in the stable; its rider rides for the nation of the career.
- const entry=field?.entry,mount=entry?.mount??field?.circuit?.mount??which,own=look??lookOf(mount),turnout=own.horse
+ const entry=field?.entry,mount=entry?.mount??field?.circuit?.mount??which,own=look??lookOf(mount),turnout=(look?undefined:coatFor(field))??own.horse
  const kit=entry?{...own.rider,team:entry.team}:own.rider,who=entry?.rider??own.who
  // Its own body. Everything that lies on it goes through the same bend.
  const build_=look?.build??bodyFor(field,look?.mount??mount),fit_=fitOf(build_),BIT=fit_.bit
@@ -139,7 +140,8 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  const dock=group(body);dock.position.set(fit_.dock[0]-fit.dock[0],fit_.dock[1]-fit.dock[1],0)
  const tail=plume(dock,low,mount,turnout)
  const rear=[V(),V(),V(),V()]
- const reins=sx.map(side=>Array.from({length:dress?2:1},()=>rein(root,low,side,leather,dress?'stops':'rubber')))
+ const neck_=besideNeck(horse.geometry)
+ const reins=sx.map(side=>Array.from({length:dress?2:1},()=>rein(root,low,side,leather,dress?'stops':'rubber',neck_)))
  const fork=!dress&&turnout.breast==='martingale'?martingale(root,leather,turnout.metal==='brass',low):undefined,slides=reins.map(r=>r[0].along)
  // The rider: people/ride-pose.ts.
  const sit=seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,bit:BIT}),{person,rider,torso,back,face,limbs,spare}=sit

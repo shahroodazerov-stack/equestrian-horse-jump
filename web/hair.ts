@@ -150,7 +150,9 @@ export function hairMaterial(o:Options){
    normal=normalize(normal+hairB*((st.b-.5)*1.25*(1.-.6*wet_)+cord*2.2*cling));
   `).replace('#include <lights_physical_fragment>',`
    #include <lights_physical_fragment>
-   material.specularColor*=.12;
+   // Three lets every surface turn into a mirror at flat angles, however dull it is. A lamp
+   // behind a black mane made it blond that way.
+   material.specularColor*=.12;material.specularF90*=.10;
    // The strands of a lock lie together, so seen from afar each lock still
    // catches the light at its own place and strength.
    float lockTone=texture2D(strandMap,vec2(lockAt.x*.31+lockOf.r*3.7,lockAt.y*.045+lockOf.r),1.).r;
@@ -179,7 +181,7 @@ export function hairMaterial(o:Options){
   `)
  }
  // A mane lies open to the sky and to every lamp of the ring, with hair beside hair: half
- // of what a single strand would mirror is lost on the next, or black manes turn blond at night.
+ // of what a single strand would mirror is lost on the next.
  m.customProgramCacheKey=()=>'hair-'+[!!o.own,!!o.solid,!!o.scalp,!!o.sway,!!o.fine,...(o.pied?['pied']:[]),...(o.strand?['strand'+[o.strand.last,o.strand.scale,!!o.strand.ribbon]]:[])].join()
  return m
 }

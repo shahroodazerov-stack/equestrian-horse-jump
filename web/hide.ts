@@ -315,14 +315,14 @@ export function hide(look:Horse,low:boolean,built=false){
     dye=mix(dye,skin,hideBare*.65);
     dye=mix(dye,mix(vec3(.022,.0175,.0170),vec3(.17,.085,.070),hideWhite*.6)*(1.+.5*tone),lids*.80);
     // Peach skin: a bloom of short grey hair over the dark, thinnest on the lips.
-    dye=mix(dye,vec3(.098,.084,.078)*(1.+.9*tone+.5*cloudB),muzzle*(1.-hideWhite)*(1.-throat_)*(1.-.45*smoothstep(1.462,1.440,R.y))*mix(.20,.58,smoothstep(.012,.08,dot(coatTone,vec3(.3,.6,.1)))));
+    dye=mix(dye,vec3(.054,.045,.041)*(1.+.9*tone+.5*cloudB),muzzle*(1.-hideWhite)*(1.-throat_)*(1.-.45*smoothstep(1.462,1.440,R.y))*mix(.20,.58,smoothstep(.012,.08,dot(coatTone,vec3(.3,.6,.1)))));
     {
      float nose_=smoothstep(1.352,1.425,R.x+.12*(1.52-R.y)+.012*cloudB)*step(1.2,R.y)*(1.-throat_)*(1.-hideWhite);
      dye=mix(dye,vec3(.034,.030,.032)*(1.+.8*tone+.6*cloudC),nose_*greyish*.86);
      dye=mix(dye,vec3(.045,.040,.042)*(1.+.8*tone),greyish*lids*.6);
      dye=mix(dye,vec3(.42,.235,.200)*(1.+.5*tone+.4*cloudB),pink_*max(nose_*.80,lids*.75));
     }
-    dye=mix(dye,mix(vec3(.150,.068,.058),vec3(.020,.010,.010),smoothstep(.40,.10,hideAO)),throat_*.85);
+    dye=mix(dye,mix(vec3(.115,.048,.042),vec3(.014,.007,.007),smoothstep(.46,.18,hideAO)),throat_*.85);
     hideVelvet=max(hideVelvet,.8*lids);
     // Sweat breaks out on the neck and breast, along the girth and in the
     // flank, and spreads from there. Water from outside covers the back
@@ -414,6 +414,9 @@ export function hide(look:Horse,low:boolean,built=false){
     vec3 strandT=tbn[0]+tbn[1]*(1.3*hideTuft+.18*hideForm);strandT=normalize(strandT-normal*dot(strandT,normal));
     // The hair of the face is short and stands steeper: it never shines in one sheet.
     material.specularColor*=mix(1.,.55,hideInk)*mix(1.,.40,smoothstep(1.08,1.20,restAt.x)*step(1.4,restAt.y))*(1.-.86*hideVelvet*(1.-.5*throat_))*(1.-.7*rimmed)*mix(1.,.72*hidePatch,furry);
+    // At a flat angle fur is no mirror either, and the down of the muzzle least of all: with
+    // the sun from the side it wore a glaze like polished plastic.
+    material.specularF90*=mix(1.,.45,furry)*(1.-.85*hideVelvet)*(1.-.8*throat_);
     float returnWeight=(1.-.5*hideVelvet)*furry*reachOf.z*(.55+.45*hideAO)*(1.-.5*hideWhite)*(1.-.5*hideShorn)*mix(1.,.30,hideInk);
    `).replace('#include <lights_physical_pars_fragment>',`
     #include <lights_physical_pars_fragment>
@@ -431,6 +434,9 @@ export function hide(look:Horse,low:boolean,built=false){
     #undef RE_Direct
    `).replace('#include <aomap_fragment>',`
     vec3 open3=pow(vec3(max(hideAO,.02)),1.-.35*sqrt(hideDye));
+    // The nostril is a tunnel. The sun reaches its rim and a hand's breadth of nothing behind it,
+    // but the map of shadows is too coarse to know that.
+    reflectedLight.directDiffuse*=1.-.80*throat_;reflectedLight.directSpecular*=1.-.90*throat_;reflectedLight.indirectSpecular*=1.-.8*throat_;
     reflectedLight.indirectDiffuse*=open3;
     float seen=clamp(pow2(max(0.,dot(normal,normalize(vViewPosition))+hideAO))-1.+hideAO,0.,1.);
     // Behind the nostril the hair is too short to mirror a blue line of sky.
@@ -463,7 +469,7 @@ export function hide(look:Horse,low:boolean,built=false){
     reflectedLight.indirectDiffuse*=mix(vec3(1.),sqrt(hue),.16*furry)*(1.+furry*(.38+.32*hideForm*(1.-smoothstep(.08,.42,dot(hideDye,vec3(.3,.6,.1))))+.5*tone)*(1.-.7*hideWhite));
    `)
   }
-  material.customProgramCacheKey=()=>'hide-9'+(low?'-low':'')+(built?'-built':'')
+  material.customProgramCacheKey=()=>'hide-10'+(low?'-low':'')+(built?'-built':'')
   if(!low){
    const hair=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.44,ior:1.5,anisotropy:.52,anisotropyRotation:Math.PI/2,side:T.DoubleSide,alphaToCoverage:true}),eye={value:new T.Vector4()}
    hair.normalMap=maps.relief;(hair as {defines?:Record<string,unknown>}).defines={...(hair as {defines?:Record<string,unknown>}).defines,HIDE_RICH:0}
@@ -471,7 +477,7 @@ export function hide(look:Horse,low:boolean,built=false){
    // two materials later, and the tufts must not get the coat's share as well.
    const paint=material.onBeforeCompile
    hair.onBeforeCompile=(shader,r)=>{paint.call(material,shader,r);shader.uniforms.eye=eye;tuft(shader)}
-   hair.customProgramCacheKey=()=>'hide-9-fur'+(built?'-built':'')
+   hair.customProgramCacheKey=()=>'hide-10-fur'+(built?'-built':'')
    furs.set(material,{material:hair,eye})
   }
  }
