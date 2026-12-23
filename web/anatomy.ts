@@ -56,7 +56,7 @@ export function articulate(skeleton:T.Skeleton,fit:Fit){
   between(loin.matrix,trunk,hips,lumbar);between(root.matrix,chest,crest,neckRoot)
   // A back that rounds stands higher between its two ends than a hinge would.
   if(arch)loin.matrix.multiply(scratch.makeTranslation(0,arch,0))
-  ;between(nape.matrix,crest,face,poll)
+  between(nape.matrix,crest,face,poll)
   for(const o of [loin,root,nape])o.matrixWorldNeedsUpdate=true
   inverse.copy(chest).invert()
   limbs.forEach((m,i)=>{
@@ -74,7 +74,7 @@ export function articulate(skeleton:T.Skeleton,fit:Fit){
    }else{
     between(l[0].matrix,hips,m[0],H)
     // The pushing quarter draws together and stands out, the resting one hangs.
-    const work=life.work?.[i/2]??.4,side=i?1:-1,full=(work-.4)
+    const work=life.work?.[i/2]??.4,side=i?1:-1,full=work-.4
     scratch.makeScale(1-.05*full,1+.03*full,1+.30*full)
     scratch.setPosition(-.70*.05*full,-1.38*.03*full+.010*full,-side*.12*.30*full)
     l[0].matrix.multiply(scratch)
