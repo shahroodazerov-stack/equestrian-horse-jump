@@ -24,7 +24,7 @@ import {currentRevision} from './sim'
 import {spot} from './spot'
 import {surfaceView} from './surface-view'
 import {venue} from './venue'
-import {cameraman} from './view/cameras'
+import {cameraman,type Optics} from './view/cameras'
 import {ghost} from './view/ghost'
 import {presetFor,type Preset} from './view/presets'
 import {loadModels} from './view/load'
@@ -175,7 +175,7 @@ export async function gameView(canvas:HTMLCanvasElement){
   // It shows the same portrait, photographed beforehand at full quality.
   const still=home&&software
   backdrop.hidden=!still
-  const shot:Shot={focus:pos.distanceTo(target),aperture:comfort?0:pupil(cam)*optics.depth,travel:comfort||home||!optics.blur?undefined:shutterOpen(cam,s,course.night)?.multiplyScalar(optics.blur),pair:actor.root,cut}
+  const shot:Shot={focus:pos.distanceTo(target),aperture:comfort?0:pupil(cam)*optics.depth,travel:comfort||home||!optics.blur?undefined:shutterOpen(cam,s,course.night)?.multiplyScalar(optics.blur),pair:actor.root,cut,dt:optics.still||guest?0:dt}
   if(still){
    if(!saved){
     r.setClearAlpha(0);r.setRenderTarget(null);r.clear()
@@ -198,7 +198,8 @@ export async function gameView(canvas:HTMLCanvasElement){
  // How the player likes the picture: length of the exposure, sway of the
  // camera, how far it opens with the pace, and the blur of near and far.
  // side moves the subject out from behind the text of a page, as a part of the width.
- const optics={blur:1,shake:.6,speed:1,depth:1,side:0}
+ // still takes every picture as a photograph, with the iris right at once.
+ const optics:Optics={blur:1,shake:.6,speed:1,depth:1,side:0}
  // Another camera may take over the picture, or photograph a single pose
  // from anywhere through the same optics.
  let guest:{eye:T.PerspectiveCamera,shot:Partial<Shot>}|undefined
@@ -208,5 +209,5 @@ export async function gameView(canvas:HTMLCanvasElement){
   reflection?.update(r,eye)
   picture!(sc,eye,shot)
  }
- return {optics,jolt:crew.jolt,takeOff:(...of:Parameters<NonNullable<typeof mark>>)=>mark?.(...of),get camera(){return camera},photograph,lend,models:()=>({full:model as T.Object3D,light:lightModel as T.Object3D|undefined}),backend,gpu,software,r,get reflection(){return reflection},listener:()=>({u:camera.position.x,v:-camera.position.z,rightX:camera.matrixWorld.elements[0],rightV:-camera.matrixWorld.elements[2]}),prepare,prepareGhost,showGhost,draw,syncInstances,resize,get scale(){return scale},get scene(){return sc},get actor(){return actor},get land(){return land},rotate:crew.rotate,reset:crew.reset}
+ return {optics,iris:()=>picture?.iris()??[1,1],jolt:crew.jolt,takeOff:(...of:Parameters<NonNullable<typeof mark>>)=>mark?.(...of),get camera(){return camera},photograph,lend,models:()=>({full:model as T.Object3D,light:lightModel as T.Object3D|undefined}),backend,gpu,software,r,get reflection(){return reflection},listener:()=>({u:camera.position.x,v:-camera.position.z,rightX:camera.matrixWorld.elements[0],rightV:-camera.matrixWorld.elements[2]}),prepare,prepareGhost,showGhost,draw,syncInstances,resize,get scale(){return scale},get scene(){return sc},get actor(){return actor},get land(){return land},rotate:crew.rotate,reset:crew.reset}
 }

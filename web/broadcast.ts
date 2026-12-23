@@ -18,10 +18,11 @@ export type Shot={
  travel?:T.Vector3     // movement of the camera while the shutter is open
  overlay?:boolean      // keep the background transparent
  exposure?:number
+ dt?:number             // seconds since the last picture. Without them the iris is right at once, as for a photograph
  pair?:T.Object3D      // horse and rider, to follow each limb between frames
  cut?:boolean          // forget the frames before
 }
-export type Pipeline=((world:T.Scene,eye:T.PerspectiveCamera,shot:Shot,size?:{width:number,height:number})=>void)&{dispose:()=>void,warm:()=>void}
+export type Pipeline=((world:T.Scene,eye:T.PerspectiveCamera,shot:Shot,size?:{width:number,height:number})=>void)&{dispose:()=>void,warm:()=>void,iris:()=>number[]}
 export const levels=6
 
 const unproject=`
@@ -525,22 +526,30 @@ export const look={contrast:1.31,colour:1.29}
 const warm=[1.045,1,.945]
 // The iris follows a meter weighted to the middle of the picture, where
 // the horse is. It gives way by part of what the meter asks, so shade still
-// looks like shade. Highlights count for little.
-const meterShader=`
- varying vec2 at;varying float iris;
- uniform sampler2D glow;uniform float exposure,overlay,fixed_;
+// looks like shade. Highlights count for little. A motor turns it: one pixel
+// keeps the opening, and it goes towards what the meter asks in its own time,
+// so a white fence that crosses the middle doesn't make the picture blink.
+export const irisTime={open:.5,close:.25} // seconds for two thirds of the way
+const irisShader=`
+ uniform sampler2D glow,past;uniform float exposure,fixed_;uniform vec2 pace;
  void main(){
-  at=position.xy*.5+.5;gl_Position=vec4(position,1.);iris=1.;
-  if(overlay<.5&&fixed_<.5){
+  float ask=1.;
+  if(fixed_<.5){
    float sum=0.,all=0.;
    for(int i=0;i<7;i++)for(int j=0;j<5;j++){
     vec2 q=vec2(.14+.12*float(i),.16+.15*float(j)),d=(q-vec2(.5,.42))*vec2(1.7,1.5);
     float l=dot(textureLod(glow,q,0.).rgb,vec3(.2126,.7152,.0722))*exposure,w=exp(-2.2*dot(d,d));
     sum+=w*log(clamp(l,.004,.9));all+=w;
    }
-   float ask=KEY/exp(sum/all);iris=clamp(pow(ask,ask>1.?.72:.5),.85,2.4);
+   ask=KEY/exp(sum/all);ask=clamp(pow(ask,ask>1.?.72:.5),.85,2.4);
   }
+  float was=texelFetch(past,ivec2(0),0).r*WHOLE,go=ask>was?pace.x:pace.y;
+  gl_FragColor=vec4((go<1.&&was>.1?was*pow(ask/was,go):ask)/WHOLE,ask/WHOLE,0.,1.);
  }`
+const openShader=`
+ varying vec2 at;varying float iris;
+ uniform sampler2D meter;uniform float overlay;
+ void main(){at=position.xy*.5+.5;gl_Position=vec4(position,1.);iris=overlay<.5?texelFetch(meter,ivec2(0),0).r*WHOLE:1.;}`
 const gradeShader=`
  varying vec2 at;varying float iris;
  uniform float contrast,colour,fill,leaf;uniform vec2 punch;uniform vec4 shade;uniform vec3 balance;
@@ -668,13 +677,17 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
  const shutter=make(shutterShader,{travel:{value:travel}},{LONGEST:'26.'})
  const settle=steady?make(settleShader,{past:{value:null},shake:{value:new T.Vector2()},moves:{value:null},before:{value:new T.Matrix4()},gain:{value:1},keep:{value:0}}):undefined
  const down=make(downShader,{}),up=make(upShader,{wide:{value:null},share:{value:.5}})
- const grade=make(gradeShader,{glow:{value:null},exposure:{value:1},aspect:{value:1},overlay:{value:0},fixed_:{value:0},contrast:{value:1},colour:{value:1},punch:{value:new T.Vector2()},fill:{value:0},leaf:{value:0},shade:{value:new T.Vector4()},balance:{value:new T.Vector3(1.045,1,.945)}},{RICH:Number(rich),KEY:'.43'})
- grade.vertexShader=meterShader
+ const grade=make(gradeShader,{glow:{value:null},exposure:{value:1},aspect:{value:1},overlay:{value:0},meter:{value:null},contrast:{value:1},colour:{value:1},punch:{value:new T.Vector2()},fill:{value:0},leaf:{value:0},shade:{value:new T.Vector4()},balance:{value:new T.Vector3(1.045,1,.945)}},{RICH:Number(rich),WHOLE:float?'1.':'2.55'})
+ grade.vertexShader=openShader
+ // Bytes are too coarse to creep towards a goal. There the iris answers at once.
+ const iris=make(irisShader,{glow:{value:null},past:{value:null},exposure:{value:1},fixed_:{value:0},pace:{value:new T.Vector2(1,1)}},{KEY:'.43',WHOLE:float?'1.':'2.55'})
+ const opening=[0,1].map(()=>own(surface(T.NearestFilter,gl.getExtension('EXT_color_buffer_float')?T.FloatType:type))),cut={lens:undefined as T.Camera|undefined,fov:0,eye:new T.Matrix4()}
+ let turned=0
  const finish=make(finishShader,{overlay:{value:0},single:{value:1}},{SHARP:rich?'.15':'.09'})
  const half=[rich?own(surface()):undefined,rich?own(surface()):undefined]
  const full=[own(surface()),own(surface())]
  const gathered=settle?[own(surface()),own(surface())]:[]
- const last={frames:0,eye:new T.Matrix4(),clip:new T.Matrix4(),lens:undefined as T.Camera|undefined,fov:0},still=new T.Matrix4(),seen=new T.Matrix4()
+ const last={frames:0,clip:new T.Matrix4()},still=new T.Matrix4(),seen=new T.Matrix4()
  const limbs=settle&&float?motion():undefined
  const chain=Array.from({length:light?4:levels},()=>own(surface())),rise=chain.slice(1).map(()=>own(surface()))
  const picture=own(surface(T.LinearFilter,T.UnsignedByteType))
@@ -701,11 +714,16 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
   const reset=renderer.info.autoReset
   try{
    const held=!!settle&&!shot.overlay
-   if(held){
+   let jumped=true
+   if(!shot.overlay){
     if(!eye.parent)eye.updateMatrixWorld()
-    const m=eye.matrixWorld.elements,o=last.eye.elements
+    const m=eye.matrixWorld.elements,o=cut.eye.elements
     // A new lens, a jump of the camera or a turn of more than ten degrees.
-    if(shot.cut||last.lens!==eye||Math.abs(last.fov-eye.fov)>4||(m[12]-o[12])**2+(m[13]-o[13])**2+(m[14]-o[14])**2>2.2||m[8]*o[8]+m[9]*o[9]+m[10]*o[10]<.985)last.frames=0
+    jumped=!!shot.cut||cut.lens!==eye||Math.abs(cut.fov-eye.fov)>4||(m[12]-o[12])**2+(m[13]-o[13])**2+(m[14]-o[14])**2>2.2||m[8]*o[8]+m[9]*o[9]+m[10]*o[10]<.985
+    cut.eye.copy(eye.matrixWorld);cut.lens=eye;cut.fov=eye.fov
+   }
+   if(held){
+    if(jumped)last.frames=0
     still.copy(eye.projectionMatrix)
     const n=last.frames%8,u=settle.uniforms
     u.shake.value.set(last.frames?shakes[n][0]/width:0,last.frames?shakes[n][1]/height:0)
@@ -778,8 +796,7 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
     u.keep.value=Number(last.frames>0)
     u.src.value=image.texture;u.past.value=from.texture;texel(settle,image)
     run(settle,to);image=to
-    last.eye.copy(eye.matrixWorld);last.clip.copy(seen)
-    last.lens=eye;last.fov=eye.fov;last.frames++
+    last.clip.copy(seen);last.frames++
    }
    finish.uniforms.single.value=Number(!settle||!!shot.overlay||last.frames<3)
    if(shot.travel&&!shot.overlay&&shot.travel.lengthSq()>.000004){
@@ -808,8 +825,6 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
    }
    grade.uniforms.src.value=image.texture
    grade.uniforms.exposure.value=(world.userData.exposure??1)*(shot.exposure??1)
-   // In a studio the lens stays put, so that a black coat stays black.
-   grade.uniforms.fixed_.value=Number(!!world.userData.studio)
    grade.uniforms.aspect.value=width/height
    grade.uniforms.overlay.value=finish.uniforms.overlay.value=Number(!!shot.overlay)
    const mood=world.userData.mood as Mood|undefined,g=grade.uniforms
@@ -827,6 +842,14 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
  // beams, the pass that follows the limbs. Otherwise they come during the ride.
  render.warm=()=>{
   for(const m of materials){tri.material=m;renderer.setRenderTarget(m===finish?null:m===grade?picture:full[0]);renderer.compile(scene,cam)}
+    const u=iris.uniforms,dt=shot.dt??0,from=opening[turned%2],to=opening[++turned%2]
+    u.glow.value=source.texture;u.past.value=from.texture
+    u.exposure.value=(world.userData.exposure??1)*(shot.exposure??1)
+    // In a studio the lens stays put, so that a black coat stays black.
+    u.fixed_.value=Number(!!world.userData.studio)
+    if(jumped||!float||dt<=0)u.pace.value.set(1,1)
+    else u.pace.value.set(1-Math.exp(-dt/irisTime.open),1-Math.exp(-dt/irisTime.close))
+    run(iris,to);grade.uniforms.meter.value=to.texture
   limbs?.warm(renderer);renderer.setRenderTarget(null)
  }
  render.dispose=()=>{limbs?.release();limbs?.field.dispose();for(const t of targets)t.dispose();for(const m of materials)m.dispose();depth.dispose();geo.dispose()}
@@ -851,3 +874,5 @@ export function subject(root:T.Object3D){
    if(!m.defines||!('SUBJECT' in m.defines)){m.defines={...m.defines,SUBJECT:''};m.needsUpdate=true}
  })
 }
+ // What the iris is open and what the meter asks for, for the tools.
+ render.iris=()=>{const p=new Float32Array(4);renderer.readRenderTargetPixels(opening[turned%2],0,0,1,1,p);return [p[0],p[1]]}
