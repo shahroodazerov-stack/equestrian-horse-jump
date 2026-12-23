@@ -48,11 +48,7 @@ jobs:
         with: {node-version: 24, cache: npm}
       - run: npm ci --no-audit --no-fund
       - run: npm run build
-      # The browser that this Playwright was made for. Its software drawing is the one we test with.
-      - run: npx playwright install --with-deps --no-shell chromium
-      - run: |
-          mkdir -p /tmp/pictures
-          CHROME=$(node -p "require('playwright').chromium.executablePath()") node tests/start.mjs /tmp/pictures
+      - run: mkdir -p /tmp/pictures && node tests/start.mjs /tmp/pictures
       - uses: actions/upload-artifact@v6
         if: always()
         with: {name: pictures, path: /tmp/pictures, retention-days: 7}
