@@ -3,6 +3,7 @@
 // body. Colour, markings, sweat and dirt are mixed in the shader so that all
 // horses share one set of maps.
 import * as T from 'three'
+import {slack} from './horse/muscles'
 import {rand} from './mesh'
 import {coat as coatOf,patches} from '../content/coats'
 import type {Horse} from '../content/wardrobe'
@@ -93,7 +94,7 @@ function tuft(shader:{vertexShader:string,fragmentShader:string}){
 // it is known by where it was on the standing horse before.
 export function hide(look:Horse,low:boolean,built=false){
  const c=coatOf(look.coat),pied=c.pied??0
- const state=new T.Vector3(),film:Film={soil:new T.Vector4(),bed:new T.Color(0x694f32),water:new T.Vector2()}
+ const work=slack(),state=new T.Vector3(),film:Film={soil:new T.Vector4(),bed:new T.Color(0x694f32),water:new T.Vector2()}
  const material:T.MeshPhysicalMaterial&{defines?:Record<string,unknown>}=new T.MeshPhysicalMaterial({
   color:0xffffff,roughness:.44,ior:1.5,
   anisotropy:.52,anisotropyRotation:Math.PI/2
@@ -103,7 +104,7 @@ export function hide(look:Horse,low:boolean,built=false){
   material.defines={...material.defines,HIDE_RICH:low?0:1}
   material.onBeforeCompile=shader=>{
    const v=(a:number[])=>({value:new T.Vector3(...a as [number,number,number])})
-   Object.assign(shader.uniforms,{pigmentMap:{value:maps.pigment},formMap:{value:maps.form},water:{value:film.water},shadeOf:{value:new T.Vector2(c.top??1,c.sheen)},strands:{value:grain()},hideMotion:{value:state},
+   Object.assign(shader.uniforms,{pigmentMap:{value:maps.pigment},formMap:{value:maps.form},water:{value:film.water},shadeOf:{value:new T.Vector2(c.top??1,c.sheen)},strands:{value:grain()},hideMotion:{value:state},muscleWork:{value:work},
     coatTone:v([...c.coat]),paleTone:v([...c.pale]),darkTone:v([...c.dark]),reachOf:{value:new T.Vector4(c.points,c.mealy,c.gloss,c.dapple?.[0]??0)},
     dapples:{value:new T.Vector2(c.dapple?.[1]??0,c.dapple?.[2]??0)},mixOf:{value:new T.Vector4(c.roan??0,c.fleck??0,c.line??0,pied)},
     groomed:{value:new T.Vector2(clips[look.clip]??0,brushes[look.marks]??0)},patchAt:{value:patchesOf(pied)},
@@ -442,5 +443,5 @@ export function hide(look:Horse,low:boolean,built=false){
    furs.set(material,{material:hair,eye})
   }
  }
- return {material,state,film}
+ return {material,state,film,work}
 }
