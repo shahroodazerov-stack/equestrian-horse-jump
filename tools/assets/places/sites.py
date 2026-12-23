@@ -14,7 +14,7 @@ SITES = dict(
     falsterbo=dict(at=(55.39948, 12.85517, 35), tree=8, coast=True, level=.5, flat=True, sun=(140, 28), scatter=[(260, 1, 5, 420), (400, 3, 5, 360)]),
     wellington=dict(at=(26.63365, -80.27310, 317), tree=9, level=.2, flat=True, base=(0, 255, 0), sun=(245, 22), scatter=[(700, 2, 3, 520), (400, 0, 4, 520)], street=(13, 2)),
     miami=dict(at=(25.7970, -80.1262, 0), tree=8, flatroofs=True, coast=True, level=.12, flat=True, apron=(0, 0, 255), base=(0, 0, 255), sun=(105, 30), scatter=[(220, 2, 2, 420)], street=(12, 2)),
-    newyork=dict(at=(40.6900, -74.0165, 25), tree=12, coast=True, level=.15, flat=True, flatroofs=True, sun=(130, 28), marks=[('liberty', 40.68925, -74.0445, 0, 140)]),
+    newyork=dict(at=(40.6900, -74.0165, 25), tree=12, coast=True, level=.15, flat=True, flatroofs=True, sun=(130, 28), cut=[(-829, -2439, 45)], marks=[('liberty', 40.68925, -74.0445, 0, 140), dict(k='freedom', x=-829, z=-2439, up=0, turn=20)]),
     mexico=dict(at=(19.42458, -99.19735, 9), tree=14, flatroofs=True, sun=(114, 33), street=(11, 0), marks=[('standard', 19.42433, -99.19665, 0, 270)]),
     rio=dict(at=(-22.96313, -43.21415, 56), tree=13, near=240., lakes=[(-22.9722, -43.2085, 960), (-22.9660, -43.2080, 620)],  flatroofs=True, sun=(310, 31), trees=9500, scatter=[(260, 2, 3, 420), (500, 0, 4, 520), (26000, 0, 5, 640, .2), (1500, 2, 2, 640, .2)], street=(13, 0), marks=[('redeemer', -22.95191, -43.21049, 700, 90)]),
     shanghai=dict(at=(31.18455, 121.48995, 0), tree=9, level=.1, flat=True, flatroofs=True, sun=(105, 28), scatter=[(700, 0, 5, 500)], street=(9, 0), marks=[('pavilion', 31.18638, 121.48987, 0, 180)]),

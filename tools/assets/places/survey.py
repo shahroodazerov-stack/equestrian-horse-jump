@@ -384,7 +384,7 @@ def survey(src, tiles, out, name, plan):
     level = s.get('sea')
     if level is None: level = -1.1
     data = dict(name=name, half=HALF, grid=GRID, sun=[round(sx * math.cos(math.radians(el)), 4), round(math.sin(math.radians(el)), 4), round(sz * math.cos(math.radians(el)), 4)], relief=[int(round(v * 10)) for v in H.ravel()], level=level, water=mesh(water), buildings=book, trees=[v for t in trees for v in (round(t[0], 1), round(t[1], 1), round(t[2], 1), round(t[3], 1), t[4])])
-    data['far'] = skyline(src, name, lat, lon, bearing)
+    data['far'] = [b for b in skyline(src, name, lat, lon, bearing) if not any(np.hypot(*(np.array(b['p']).reshape(-1, 2).mean(0) - c_[:2])) < c_[2] for c_ in s.get('cut', []))]      # cut: a landmark stands there instead
     def local(la, lo): e, n_ = (lo - lon) * 111320. * math.cos(math.radians(lat)), (la - lat) * 111320.; b_ = math.radians(bearing); return e * math.cos(b_) - n_ * math.sin(b_), -(e * math.sin(b_) + n_ * math.cos(b_))
     marks = []
     for m in s.get('marks', []):        # kind, latitude, longitude, height above the ring, compass bearing it faces, size

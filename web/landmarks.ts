@@ -69,6 +69,14 @@ function pavilion(root:T.Object3D,air:Air,k:number){
  }
  put(red,0,63.6,0,141,1.8,141);put(pale,0,64.8,0,137,.9,137)
 }
+// The tall tower downtown: a square that turns into a square on its corner, and a mast.
+function freedom(root:T.Object3D,air:Air,k:number){
+ const glass=hazed(new T.MeshStandardMaterial({color:0x8db4cc,roughness:.14,metalness:.62,flatShading:true}),air.murk,k),steel=hazed(new T.MeshStandardMaterial({color:0xd3dade,roughness:.4,metalness:.3}),air.murk,k),put=(g:T.BufferGeometry,m:T.Material,y:number)=>{const o=new T.Mesh(g,m);o.position.y=y;root.add(o)}
+ const a=[[-31,-31],[31,-31],[31,31],[-31,31]],b=[[0,-31],[31,0],[0,31],[-31,0]],p:number[]=[],tri=(...v:number[][])=>p.push(...v.flat()),A=(i:number)=>[a[i%4][0],57,a[i%4][1]],B=(i:number)=>[b[i%4][0],417,b[i%4][1]]
+ for(let i=0;i<4;i++){tri(A(i),B(i),A(i+1));tri(B(i),B(i+1),A(i+1))}tri(B(0),B(3),B(1));tri(B(1),B(3),B(2))
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.computeVertexNormals();put(g,glass,0)
+ put(new T.BoxGeometry(62,57,62),steel,28.5);put(new T.CylinderGeometry(15,15,4,24),steel,421);put(new T.CylinderGeometry(.9,2.6,122,10),steel,480)
+}
 // The great flag of the riding field: a hundred metre staff.
 function standard(root:T.Object3D,air:Air,k:number){
  const white=hazed(new T.MeshStandardMaterial({color:0xe9e8e2,roughness:.4}),air.murk,k)
@@ -170,6 +178,7 @@ export function landmarks(root:T.Object3D,marks:Mark[],air:Air,sheet:[T.DataArra
   const d=hypot(m.x,m.z),k=min(1,960/max(d,1)),g=group(root,m.x*k,1.7+(m.y-1.7)*k,m.z*k);g.scale.setScalar(k*(m.s??1));g.rotation.y=m.yaw??0;g.name='Landmark '+m.k
   if(m.k==='liberty')liberty(g,air,k)
   else if(m.k==='redeemer')redeemer(g,air,k)
+  else if(m.k==='freedom')freedom(g,air,k)
   else if(m.k==='pavilion')pavilion(g,air,k)
   else if(m.k==='standard')steps.push(standard(g,air,k))
   else if(m.k==='judges')judgesTower(g,night)
