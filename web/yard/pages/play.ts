@@ -8,6 +8,9 @@ import type {Hung,Slate} from '../../../content/yard/box'
 import type {Deed} from '../hands'
 import {ease,type Loose} from '../loose'
 import {box,type Box} from '../barn/door'
+import {cat,loadCat,type Cat} from '../barn/cat'
+import {daylight,lantern,outside,type Hour} from '../barn/hour'
+import {row,type Neighbour} from '../barn/row'
 import type {Ears} from '../barn/sound'
 import {feed} from '../barn/feed'
 import {groom} from '../barn/groom'
@@ -19,20 +22,33 @@ import {openHand} from '../barn/palm'
 import {stage,type Lens,type Models} from '../barn/stage'
 import {loadThings,restThings,thing} from '../barn/things'
 import type {Mood} from './stalls'
+import type {Build} from '../../horse/build'
 
-export type Guest={look:Horse,mood:Mood,slate:Slate,away?:boolean,dirt:number,shine:number,weight:number}
+export type Guest={look:Horse,mood:Mood,slate:Slate,away?:boolean,dirt:number,shine:number,weight:number,body?:Readonly<Build>,beside?:Neighbour[],hour?:Hour,week?:number}
 export type Way='in'|'left'|'right'|'back'
+// The first step into the barn. The still picture of a page that is not ready yet
+// was taken from here (tools/shoot/yard-still.mjs), so none of this can move
+// without taking it again. `dusk`: how dark it is for eyes that come from outside.
+const first={wide:{from:[-2.12,1.60,5.25],to:[1.37,1.52,.15],fov:37.5},tall:{from:[-1.30,1.60,5.0],to:[.55,1.36,.2],fov:52},dusk:.62} as const
 type Work={kind:Hung,scene:ReturnType<typeof groom>|ReturnType<typeof feed>|Awaited<ReturnType<typeof lead>>,over:number}
-const {PI}=Math,ends=1e3
+const {PI}=Math,ends=1e3,lampAt=[.62,2.62,.95] as const
 export type Yard=Awaited<ReturnType<typeof yard>>
 export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,quality:{low:boolean,rich:boolean,software:boolean},size:()=>[number,number],hear?:Ears){
  // What is already there is used while the rest is on its way.
  const [set]=await Promise.all([stage(r,models,idle,quality),loadThings()])
  let stall:Box|undefined,things:Hanging|undefined,horse:Loose|undefined,meet:Meeting|undefined,work:Work|undefined,guest:Guest|undefined,narrow=false
  let clock=0,walked=0,way:Way='in',reads=0,reading=false,shown=0,cut=true,pointed:Hung|undefined
+ const others=row(set),lamp=lantern();let sky:Hour={at:13,wet:0},puss:Cat|undefined,called=false,over=false
+ // How strong the sun is on the floor: long in the morning and in the evening.
+ const beams=(d:ReturnType<typeof daylight>)=>puss?.light(d.sun,(1-.86*sky.wet)*clip((d.sun[0]-.5)*1.6)*(.24+.55*clip(1.05-d.from[1])))
  const palm=openHand(set.world),was={x:0,y:0},ray=new T.Raycaster(),lens:Lens={from:V(),to:V(),fov:33,open:.016,bright:1.4},hand={x:0,y:0,on:false,down:false};let speed=0,sharp=3
  // What has been heard already, so that nothing sounds twice.
  const heard={bolt:0,blew:0,itched:false,sniff:0,given:'',munch:0,free:false,came:false}
+ const shine=(h:Hour)=>{sky=h;const d=daylight(h,guest?.week);set.shine(d);lamp.burn(d.lamp);beams(d)}
+ // The cat comes when everything else is there. A phone held upright does not see that far.
+ function call(){
+  called=true;void loadCat().then(async m=>{if(over)return;const c=puss=cat(set,m);if(stall)c.face(stall);beams(daylight(sky,guest?.week));await set.ready().catch(()=>{});if(!over)c.shown()}).catch(()=>{})
+ }
  const leather=()=>guest?.look.leather==='black'?'black':'oak'
  // Where one stands in front of the box. Wide pictures have the head on the
  // left and the wall with everything on the right.
@@ -44,17 +60,19 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
  }
  function view(dt:number,calm:boolean){
   const at=stand(),b=stall!,long={in:2.9,left:1.5,right:1.5,back:1.0}[way];walked=calm?long:Math.min(long,walked+dt)
-  const u=walked/long,k=1-(1-u)**2.6,left=1-k
+  // Out of the still picture one starts slowly, and not before the real one has
+  // come through: two pictures that move against each other are a ghost.
+  const u=Math.max(0,walked/long),k=way==='in'?1-(1-u**1.45)**2:1-(1-u)**2.6,left=1-k
   // The last steps up to the box. One slows down and does not stop dead.
   if(left>0){
-   const step=way==='in'?[-1.5,0,2.3]:way==='back'?[.10,-.02,.55]:[way==='left'?-1.5:1.5,0,.35],p=b.at(step[0],step[1],step[2]).sub(b.at(0,0,0)).multiplyScalar(left);at.from.add(p)
-   if(way==='in'){at.to.add(b.at(.9,.05,0).sub(b.at(0,0,0)).multiplyScalar(left*left));at.from.y+=.018*Math.sin(walked*7.4)*left*(1-left)*4}
+   if(way==='in'){const f=narrow?first.tall:first.wide;at.from.lerp(b.at(f.from[0],f.from[1],f.from[2]),left);at.to.lerp(b.at(f.to[0],f.to[1],f.to[2]),left**1.5);at.fov=mix(at.fov,f.fov,left);at.from.y+=.018*Math.sin(walked*7.4)*left*(1-left)*4}
+   const step=way==='in'?[0,0,0]:way==='back'?[.10,-.02,.55]:[way==='left'?-1.5:1.5,0,.35],p=b.at(step[0],step[1],step[2]).sub(b.at(0,0,0)).multiplyScalar(left);at.from.add(p)
    if(way==='left'||way==='right')at.to.add(p.multiplyScalar(.8))
   }
   // Half dark at first. The eye gets used to it.
-  at.bright=(at.bright??1)*mix(way==='in'?.30:.55,1,ease(u*1.15))
+  at.bright=(at.bright??1)*mix(way==='in'?first.dusk:.55,1,ease(u*1.15))
   // Nobody stands like a tripod, and a pointer at the edge turns the head.
-  if(!calm){const n=clock;at.from.add(V(.006*Math.sin(n*.71),.005*Math.sin(n*1.13+1),.006*Math.sin(n*.57+2)));if(hand.on)at.to.add(b.at(.10*hand.x,.05*hand.y,0).sub(b.at(0,0,0)))}
+  if(!calm){const n=clock,e=way==='in'?k:1;at.from.add(V(.006*Math.sin(n*.71),.005*Math.sin(n*1.13+1),.006*Math.sin(n*.57+2)).multiplyScalar(e));if(hand.on)at.to.add(b.at(.10*hand.x,.05*hand.y,0).sub(b.at(0,0,0)).multiplyScalar(e))}
   reads=calm?+reading:clip(reads+(reading?dt:-dt)/.85)
   if(reads>0&&things){const q=ease(reads),s=things.reading(size()[0]/size()[1]);at.from.lerp(s.from,q);at.to.lerp(s.to,q);at.fov=mix(at.fov,s.fov,q);at.open=mix(at.open,s.open,q);at.bright=mix(at.bright!,s.bright,q)}
   // Sharp is the face that comes towards you, and soon after the slate.
@@ -62,36 +80,44 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
   Object.assign(lens,at)
  }
  function clear(){
-  work?.scene.dispose();work=undefined;meet=undefined;things?.dispose();things=undefined;stall?.dispose();stall=undefined
+  others.root.removeFromParent();puss?.root.removeFromParent();lamp.root.removeFromParent();others.show(false);work?.scene.dispose();work=undefined;meet=undefined;things?.dispose();things=undefined;stall?.dispose();stall=undefined
  }
  function drop(){if(horse){set.remove(horse);horse=undefined}}
  const collar=()=>horse?.head.getObjectByName('collar')
  function stood(){
   const [w,h]=size();narrow=w<h*.95;stall=box(set);if(horse)stall.shade(horse)
   stall.open(guest?.away?.85:0);things=hang(stall,narrow,leather());things.write(guest!.slate)
+  // The others across the way, and the lamp over the door.
+  others.face(stall);others.show(true);puss?.face(stall);lamp.root.position.set(...lampAt);stall.root.add(lamp.root);set.hangLamp(stall.at(lampAt[0],lampAt[1]-.02,lampAt[2]))
   if(horse){const c=collar();if(c)horse.head.remove(c)}
  }
  // Somebody steps up to a box: from the yard, from the next box, or after work.
  function show(g:Guest,from:Way){
   hear?.still();clear();const same=guest?.look===g.look&&!!horse;guest=g;if(!same)drop()
-  if(!horse&&!g.away)horse=set.add(g.look,{seed:g.mood.seed,lively:g.mood.lively})
-  stood();way=from;walked=0;Object.assign(heard,{bolt:0,blew:0,itched:false,sniff:0,given:'',munch:0,free:false,came:false});reads=0;reading=false;cut=true;shown=0
+  if(!horse&&!g.away)horse=set.add(g.look,{seed:g.mood.seed,lively:g.mood.lively},undefined,0,g.body)
+  if(!horse)set.bare();stood();shine(g.hour??sky);if(!same||from!=='back')others.sit(g.beside??[]);way=from;walked=from==='in'?-.6:0;Object.assign(heard,{bolt:0,blew:0,itched:false,sniff:0,given:'',munch:0,free:false,came:false});reads=0;reading=false;cut=true;shown=0
   // The one you come back to knows already who it is.
   if(horse)meet=meeting(stall!,horse,g.mood.manner,{seed:g.mood.seed,lively:g.mood.lively},from==='back'?1.6:from==='in'?-.35:.1)
   set.ready().catch(()=>{});view(0,false)
  }
  async function begin(kind:Hung,say:(key:string)=>void,treats=true){
   if(!horse||!guest)return
-  void treats;hear?.still();const g=guest,l=horse,m=g.mood.manner;clear();shown=0;palm.hold(V(),0,set.camera);if(!collar())l.head.add(thing('collar',leather()))
+  void treats;hear?.still();const g=guest,l=horse,m=g.mood.manner;clear();shown=0;palm.hold(V(),0,set.camera);if(!collar()){
+   // Buckled for this head.
+   const c=thing('collar',leather());c.traverse(o=>{if(o instanceof T.Mesh)o.geometry=l.bent(o.geometry,true)});l.head.add(c)
+  }
   const light=set.light??models.full
   if(kind==='groom')work={kind,over:0,scene:groom(set,l,light,m,{soil:clip(.10+g.dirt/52),shine:clip(g.shine/130),seed:g.mood.seed,say})}
   else if(kind==='feed')work={kind,over:0,scene:feed(set,l,m,{seed:g.mood.seed,say})}
   else{const scene=await lead(set,l,m,{field:1,say});work={kind,over:0,scene};things=hang(scene.box,false,leather(),'lead');things.write(g.slate)}
+  // Outside it is day, whatever the hour was.
+  if(kind==='lead')shine(outside(sky))
   heard.bolt=0;cut=true;step(1/60,{x:.9,y:-.6,down:false,on:false},false)
  }
  // Whatever the hands and the horse do has its sound, taken from what they do.
  function listen(dt:number){
   if(!hear)return
+  hear.bed('rain',sky.wet)
   const side=(p:T.Vector3)=>clip(p.clone().project(set.camera).x*.6,-1,1)
   if(work){
    if(work.over){hear.still();return}
@@ -113,6 +139,7 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
   }
   hear.still();hear.bed('wind',.55)
   if(!meet)return
+  if(way==='in'&&!heard.bolt&&hear.lately('bolt1'))heard.bolt=1
   if(way==='in'&&!heard.bolt&&walked>.12)heard.bolt=hear.play('bolt1',1,.25)||walked>1.2?1:0
   const s=meet.state,at=side(meet.nose)
   // It takes in who that is, and later the hand.
@@ -135,7 +162,11 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
   if(meet&&horse){
    for(let left=dt;left>1e-5;left-=1/30)set.ground(horse,meet.step(Math.min(left,1/30),lens.from,{ray:ray.ray,on:h.on&&reads<.3,speed,...(pointed&&things?{thing:{at:things.middle(pointed),kind:pointed}}:reading&&things?{thing:{at:things.slate(),kind:'slate'}}:{})}))
    const wants=h.on&&!pointed&&reads<.1&&walked>1&&meet.state.off<.85&&guest?.mood.manner.door!=='turns';shown=clip(shown+(wants?dt/.35:-dt/.3));palm.hold(meet.hand,shown,c)
+   if(meet.state.shy>.9){others.startle();puss?.flee()}else if(meet.state.blew>.9)puss?.flee()
   }
+  if(!called&&!narrow&&walked>1.2)call()
+  puss?.step(dt,lens.from,meet?.nose,hand.on&&speed>1.4)
+  others.step(dt,lens.from,w/H,hand.on&&speed>.05)
   listen(dt)
  }
  const box_=(p:T.Vector3,half:readonly [number,number])=>{
@@ -144,8 +175,10 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
  }
  return {
   set,show,begin,step,
-  get work(){return work},get meet(){return meet},get horse(){return horse},get lens(){return work?work.scene.lens:lens},get settled(){return walked>.99*({in:2.9,left:1.5,right:1.5,back:1.0}[way])},
-  get reading(){return reads},read(on:boolean){reading=on},
+  get work(){return work},get meet(){return meet},get horse(){return horse},get lens(){return work?work.scene.lens:lens},get near(){return way!=='in'||walked/2.9>.42},get settled(){return walked>.99*({in:2.9,left:1.5,right:1.5,back:1.0}[way])},
+  // For the still pictures: nobody at home, and the door shut.
+  empty(){stall?.open(0)},
+  noon:shine,get others(){return others},get hour(){return sky},get cat(){return puss},get reading(){return reads},read(on:boolean){reading=on},
   resized(){const [w,h]=size();if(stall&&!work&&w<h*.95!==narrow){const m=meet;things?.dispose();narrow=w<h*.95;things=hang(stall,narrow,leather());things.write(guest!.slate);meet=m}},
   write(s:Slate){if(guest)guest.slate=s;things?.write(s)},
   spot(k:Hung){return things&&!work?box_(things.middle(k),things.half[k]):undefined},
@@ -153,6 +186,6 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
   // The hand goes down. What was done so far is what was done.
   stop():Deed|undefined{if(!work||work.over)return undefined;work.over=1e-3;palm.hold(V(),0,set.camera);return work.scene.begun?work.scene.deed():undefined},
   draw(){const [w,h]=size();if(work)work.scene.draw(w,h,cut);else set.draw(lens,w,h,cut);cut=false},
-  dispose(){clear();drop();palm.dispose();set.dispose();restThings()}
+  dispose(){over=true;clear();others.dispose();puss?.dispose();lamp.dispose();drop();palm.dispose();set.dispose();restThings()}
  }
 }

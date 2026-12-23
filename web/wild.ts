@@ -65,23 +65,51 @@ export const planters:Record<string,(s:Site)=>readonly [string,number]>={
   if(beech>.53)return deal(q(),['beech0',.42,18.5],['beech1',.42,20.5],['birch1',.05,14.5],['maple1!',.05,15],['oak1+',.06,17.5])
   return deal(q(),['oak0',.25,16],['oak1',.18,17.5],['oak1+',.15,17],['oak3',.10,15.5],['maple0',.17,15],['maple1!',.07,15.5],['birch1',.08,14])
  },
+ // Karuizawa in the third week of April: cherries wherever the light reaches, dark stands of cedar behind
+ // them so that the white has something to stand against, a red pine here and there, bamboo in thickets.
+ blossom:({x,v,edge,crest,d,q})=>{
+  const dark=noise(x*.017+23,v*.017+5)*.68+noise(x*.055,v*.055+17)*.32+.035*clip(crest)+.09*smooth(24,70,d)
+  if(dark>.635)return deal(q(),['spruce1!',.62,22],['spruce1!',.20,15],['pine2',.18,13])
+  if(noise(x*.031+71,v*.031+2)*.8+noise(x*.11,v*.11+6)*.2>.70&&d>42)return ['bamboo0',9]
+  if(edge<.42)return deal(q(),['cherry0',.74,9.2],['cherry1',.18,10],['pine2',.08,12])
+  return deal(q(),['cherry0',.44,9.2],['cherry1',.46,10.4],['cherry2',.04,8],['spruce1!',.06,20])
+ },
+ // Flathead: spruce to the ground where it stands free or at the edge, bare below and narrow inside the wood.
+ alps:({x,v,edge,crest,d,q})=>{
+  if(noise(x*.02+31,v*.02+47)*.7+noise(x*.07,v*.07)*.3+.05*clip(crest)>.66)return deal(q(),['pine1',.7,19],['pine2',.3,15])
+  if(edge<.55||d<46)return deal(q(),['spruce0',.76,17.5],['spruce1',.14,19],['birch0',.10,11])
+  return deal(q(),['spruce1',.62,22],['spruce0',.35,18.5],['birch0',.03,11])
+ },
  // Holkham: Corsican pines planted behind the dunes to hold the sand, a dark wall towards the land, birch at its foot.
  shore:({edge,d,q})=>edge<.35?deal(q(),['pine2',.62,10.5],['birch2',.22,8],['pine1',.16,14]):deal(q(),['pine1',.66,19.5],['pine2',.30,14.5],['birch2',.04,d>200?11:9]),
  // The last of the old pine wood of the Highlands, birch along the burns and in the hollows.
  heather:({x,v,edge,slope,crest,q})=>noise(x*.016+7,v*.016+3)*.7+noise(x*.05,v*.05)*.3+.05*clip(crest)-.10*slope+.06*edge>.50?deal(q(),['pine1',.52,16.5],['pine2',.40,13.5],['birch2',.08,9]):deal(q(),['birch1',.44,11.5],['birch2',.42,9],['pine2',.14,12])
 }
+// How much room a tree keeps for itself, in metres from its trunk. Without it the crowns of a wood run into one hedge.
+const room:Record<string,(n:string)=>number>={blossom:n=>n.startsWith('cherry')?3.7:n.startsWith('bamboo')?.9:2.1,alps:n=>n==='spruce0'?2.5:1.9}
+// Trees along the water.
+const banks:Record<string,readonly (readonly [string,number,number])[]>={autumn:[['birch1',.45,14],['oak1+',.2,15],['birch2',.2,11.5],['maple1!',.15,14]],blossom:[['cherry2',.36,8.2],['cherry0',.40,8.8],['cherry1',.24,9.6]]}
+// One old tree alone on a rise, seen from the ride a hundred metres before: where along the route (0..1), which side.
+const lone:Record<string,{name:string,h:number,at:readonly number[]}>={blossom:{name:'cherry0',h:11.4,at:[.10,.27,.46,.63,.86]}}
+// And one beside the ride that holds a bough across the way.
+const across:Record<string,{name:string,h:number,side:number,at:readonly number[]}>={blossom:{name:'cherry0',h:12.2,side:8.6,at:[.035,.155,.30,.44,.60,.735,.865]}}
 // One kind of tree for each stretch of an avenue.
 // The kinds that a row of trees is made of, and the one that has taken the place of a lost tree.
-const avenues:Record<string,readonly (readonly [string,number,string,number])[]>={autumn:[['beech0',17.5,'oak1+',16],['oak0',16.5,'maple1!',14.5],['maple0',15.5,'birch1',14],['oak1',17,'oak1+',16],['beech1',19,'maple1!',15],['oak1+',16.5,'maple0',15]]}
+const avenues:Record<string,readonly (readonly [string,number,string,number])[]>={autumn:[['beech0',17.5,'oak1+',16],['oak0',16.5,'maple1!',14.5],['maple0',15.5,'birch1',14],['oak1',17,'oak1+',16],['beech1',19,'maple1!',15],['oak1+',16.5,'maple0',15]],blossom:[['cherry1',10.4,'cherry0',9.2],['cherry0',9.6,'cherry1',10],['cherry0',9.4,'cherry0',9.8],['cherry1',10,'cherry2',8.2]]}
 export function woods(r:Relief,keep:readonly Spot[],gardens:readonly {kind:Species,x:number,v:number,h:number}[],low:boolean){
  const {b,c}=r,{f,r:river,l}=riverOf(c)!,q=rand(l.seed*977),plan:Plant[]=[],d0=b.dense,[m0,m1]=d0.mix
  const free=(x:number,v:number,w:number)=>keep.every(k=>Math.hypot(k.x-x,k.v-v)>k.r+w)
  const wet=(x:number,v:number,room:number)=>{if(l.strand)return v>l.strand-14;const [s,t]=f.local(x,v);return Math.abs(t-river.centre(s))<river.wide(s)+room}
+ const clear_=(x:number,v:number,far:number)=>{for(let j=plan.length-1;j>=0;j--)if((plan[j].x-x)**2+(plan[j].z+v)**2<(plan[j].kind==='scrub'?far*.4:far)**2)plan.splice(j,1)}
  // Nobody plants a trunk into the last sixty metres before a fence.
  const jumps=c.g.filter(g=>g.k>0),runIn=(x:number,v:number)=>r.near(x,v)<12.4&&jumps.some(g=>{const a=x-g.p[0],e=v-g.p[1];return a*a+e*e<64*64})
  const planter=planters[c.land!] as typeof planters[string]|undefined,avenue=avenues[c.land!] as typeof avenues[string]|undefined
  const crest=(x:number,v:number)=>r.height(x,v)-(r.height(x+45,v)+r.height(x-45,v)+r.height(x,v+45)+r.height(x,v-45))/4
- const add=(kind:Species,x:number,v:number,h:number,sink=.12,name?:string)=>(kind==='scrub'||!runIn(x,v))&&plan.push({kind,...(name?{name}:{}),x,y:r.height(x,v)-sink-h*.004,z:-v,h,w:h*(kind==='cypress'?.2:kind==='scrub'?.62:kind==='palm'?.32:.40)*(.88+.3*q()),yaw:q()*6.283,tint:.75+.5*q()})
+ const add=(kind:Species,x:number,v:number,h:number,sink=.12,name?:string,sure=false)=>(sure||kind==='scrub'||!runIn(x,v))&&plan.push({kind,...(name?{name}:{}),x,y:r.height(x,v)-sink-h*.004,z:-v,h,w:h*(name?.startsWith('cherry')?.78:name?.startsWith('spruce')?.22:kind==='cypress'?.2:kind==='scrub'?.62:kind==='palm'?.32:.40)*(.88+.3*q()),yaw:q()*6.283,tint:.75+.5*q()})
+ // Who stands where, in squares of eight metres.
+ const cells=new Map<number,[number,number,number][]>(),cell=(x:number,v:number)=>Math.floor(x/8)*4096+Math.floor(v/8)
+ const taken=(x:number,v:number,own:number)=>{const k=cell(x,v);if(!cells.has(k))cells.set(k,[]);cells.get(k)!.push([x,v,own])}
+ const crowded=(x:number,v:number,own:number)=>{for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(const [a,b,o] of cells.get(cell(x+8*i,v+8*j))??[])if((a-x)**2+(b-v)**2<(o+own)**2)return true;return false}
  const x1=r.box.x+r.box.z,z1=r.box.y+r.box.w
  for(const [gap,from,to] of [[d0.size>12?7.6:5.6,0,120],[11,120,270],[low?22:15,270,1e4]] as const){
   for(let z=r.box.y+4;z<z1-4;z+=gap)for(let x=r.box.x+4;x<x1-4;x+=gap){
@@ -92,7 +120,7 @@ export function woods(r:Relief,keep:readonly Spot[],gardens:readonly {kind:Speci
    const p=smooth(1-share-.16,1-share+.16,patch);if(pick>p*(d>270?.94:.80)||!free(px,pv,4))continue
    const slope=Math.hypot(r.h[n+1]-r.h[n-1],r.h[n+r.nx]-r.h[n-r.nx])/(2*step);if(slope>.95)continue
    const kind:Species=turn<m0?'olive':turn<m0+m1?'pine':'cypress',edge=.72+.28*smooth(.2,.9,p)
-   if(planter){const [name,h]=planter({x:px,v:pv,edge:p,slope,crest:crest(px,pv),d,q});add(name.startsWith('pine')?'pine':'olive',px,pv,h*(.72+.44*q())*(edge*.5+.5),.12,name);continue}
+   if(planter){const [name,h]=planter({x:px,v:pv,edge:p,slope,crest:crest(px,pv),d,q});const own=room[c.land!]?.(name);if(own){if(crowded(px,pv,own))continue;taken(px,pv,own)}add(name.startsWith('pine')?'pine':'olive',px,pv,h*(.72+.44*q())*(edge*.5+.5),.12,name);continue}
    add(kind,px,pv,d0.size*(.68+.62*q())*edge*(d>270?1.12:1)*(kind==='cypress'&&c.land==='jungle'?.36:kind==='pine'&&c.land==='jungle'?.62:1))
   }
  }
@@ -112,24 +140,47 @@ export function woods(r:Relief,keep:readonly Spot[],gardens:readonly {kind:Speci
    const dx=R[i+2][0]-R[i-1][0],dv=R[i+2][1]-R[i-1][1],n=Math.hypot(dx,dv)
    const line=avenue?.[Math.floor(noise(i*.0043+l.seed*.7,8.6)*17)%avenue.length]
    for(const side of [-1,1]){const o=side*(off+.8*q()),x=R[i][0]+dv/n*o,v=R[i][1]-dx/n*o;if(r.near(x,v)<off-1.2||wet(x,v,3)||!free(x,v,2)||c.g.some(g=>g.k&&Math.hypot(g.p[0]-x,g.p[1]-v)<9))continue
-    for(let j=plan.length-1;j>=0;j--)if(Math.hypot(plan[j].x-x,plan[j].z+v)<(plan[j].kind==='scrub'?1.5:gap*.55))plan.splice(j,1)
+    for(let j=plan.length-1;j>=0;j--)if(Math.hypot(plan[j].x-x,plan[j].z+v)<(plan[j].kind==='scrub'?1.5:gap*(room[c.land!]?.72:.55)))plan.splice(j,1)
     if(line){const n=q()<.30?2:0;add(kind,x,v,(line[n+1] as number)*(.88+.26*q()),.12,line[n] as string)}else add(kind,x,v,size*(.88+.26*q()))}
   }
   if(!l.strand&&(c.land==='blossom'||c.land==='autumn'))for(let s=-430;s<430;s+=10.5)for(const side of [-1,1]){
    if(q()<.3)continue
    const [x,v]=f.at(s+3*q(),river.centre(s)+side*(river.wide(s)+6.5+2*q()));if(r.near(x,v)<14||!free(x,v,3))continue
-   if(planter){const [name,h]=deal(q(),['birch1',.45,14],['oak1+',.2,15],['birch2',.2,11.5],['maple1!',.15,14]);add(kind,x,v,h*(.8+.3*q()),.12,name)}else add(kind,x,v,size*(.8+.3*q()))
+   if(planter){const [name,h]=deal(q(),...banks[c.land!]);if(room[c.land!])clear_(x,v,4.6);add(kind,x,v,h*(.8+.3*q()),.12,name)}else add(kind,x,v,size*(.8+.3*q()))
   }
+ }
+ // The places where a rider would stop: a bough across the way, and one tree alone on a rise.
+ const R=c.route,metres=[0];for(let i=1;i<R.length;i++)metres.push(metres[i-1]+Math.hypot(R[i][0]-R[i-1][0],R[i][1]-R[i-1][1]))
+ const along=(m:number)=>{let i=metres.findIndex(k=>k>=m);i=Math.min(R.length-3,Math.max(2,i));const dx=R[i+2][0]-R[i-2][0],dv=R[i+2][1]-R[i-2][1],n=Math.hypot(dx,dv)||1;return [R[i][0],R[i][1],dx/n,dv/n] as const},whole=metres[metres.length-1]
+ const quiet=(x:number,v:number,far:number)=>c.g.every(g=>!g.k||Math.hypot(g.p[0]-x,g.p[1]-v)>far)
+ // The ways that lead to a fence. A bough may hang over the ride behind the last one, long before the next.
+ const leads=across[c.land!]?jumps.flatMap(g=>{let k=0,best=1e9;R.forEach((p,i)=>{const e=(p[0]-g.p[0])**2+(p[1]-g.p[1])**2;if(e<best){best=e;k=i}});let i=k;while(i>0&&metres[k]-metres[i]<64)i--;return R.slice(i,k+1)}):[]
+ const bough=across[c.land!];if(bough)for(const [k,at] of bough.at.entries()){
+  // Two on each side where there is room for them: the boughs meet above the rider.
+  const own:[number,number][]=[]
+  for(let j=0;j<40&&own.length<5;j++)for(const side of (j+k)%2?[1,-1]:[-1,1]){
+   const [x,v,dx,dv]=along(at*whole+j*4),out=bough.side*(own.length?1.06:1),px=x+dv*side*out,pv=v-dx*side*out
+   if(own.some(o=>Math.hypot(o[0]-px,o[1]-pv)<11.5)||!quiet(px,pv,21)||leads.some(p=>(p[0]-px)**2+(p[1]-pv)**2<12.8*12.8)||wet(px,pv,2.5)||!free(px,pv,3)||r.near(px,pv)<bough.side-.8)continue
+   if(own.length&&Math.hypot(own[0][0]-px,own[0][1]-pv)>36)continue
+   clear_(px,pv,own.length?5.2:7.4);const n=own.length;own.push([px,pv]);add('olive',px,pv,n?bough.h*(.80+.12*q()):bough.h,.12,n%2?'cherry1':bough.name,true)
+  }
+ }
+ const alone=lone[c.land!];if(alone)for(const at of alone.at){
+  let best=-1e9,spot:readonly [number,number]|undefined
+  for(let j=0;j<14;j++){const [x,v,dx,dv]=along(at*whole+j*9),y=r.height(x,v)
+   for(const ahead of [70,95])for(const side of [-34,-24,-16.5,16.5,24,34]){const px=x+dx*ahead+dv*side,pv=v+dv*ahead-dx*side,d=r.near(px,pv);if(d<14.5||d>46||wet(px,pv,5)||!free(px,pv,5)||!quiet(px,pv,46))continue
+    const s=r.height(px,pv)-y+2.2*crest(px,pv)-.03*Math.abs(side);if(s>best){best=s;spot=[px,pv]}}}
+  if(spot){clear_(spot[0],spot[1],21);add('olive',spot[0],spot[1],alone.h,.12,alone.name)}
  }
  // Trees along the crest of a waterfall, growth on its ledges and at its foot.
  const wall=wallOf(r);if(wall)for(let i=0;i<(low?90:210);i++){
   const t=(q()-.5)*150,e=Math.abs(t),k=i%5,[x,v]=wall.at(t,k===0?-9-9*q():k===1?6+6*q():0);if(e<wall.W+(k<2?3:1.5))continue
-  if(k===0)add(q()<b.dense.mix[1]*.8?'pine':q()<.5?'olive':'scrub',x,v,(c.land==='jungle'?11:9)*(.6+.7*q()));else if(k===1)add('scrub',x,v,1.1+1.9*q(),.1)
+  if(k===0){const kind=q()<b.dense.mix[1]*.8?'pine':q()<.5?'olive':'scrub';add(kind,x,v,(c.land==='jungle'?11:9)*(.6+.7*q()),.12,c.land==='alps'&&kind!=='scrub'?'spruce0':undefined)}else if(k===1)add('scrub',x,v,1.1+1.9*q(),.1)
   else{const h=.12+.8*q(),p=wall.point(t,h);if(p)plan.push({kind:'scrub',x:p[0],y:p[1]-.35,z:p[2],h:.8+1.5*q()*(c.land==='jungle'?1.5:1),w:1.1+1.6*q(),yaw:q()*6.283,tint:.75+.5*q()})}
  }
  if(wall)for(let i=0;i<(low?70:230);i++){
   const t=(q()-.5)*215,e=Math.abs(t),top=q()<.66,[x,v]=wall.at(t,top?-8-62*q()*q():9+17*q());if(e<wall.W+(top?4:9)||wet(x,v,5)||r.near(x,v)<13||!free(x,v,4))continue
-  add(q()<b.dense.mix[0]?'olive':'pine',x,v,b.dense.size*(c.land==='jungle'?.62:.72)*(.55+.75*q()))
+  {const [name,h]=c.land==='alps'?deal(q(),['spruce0',.7,17.5],['spruce1',.3,20]):[undefined,b.dense.size];add(q()<b.dense.mix[0]?'olive':'pine',x,v,h*(c.land==='jungle'?.62:.72)*(.55+.75*q()),.12,name)}
  }
  for(const g of gardens)if(!wet(g.x,g.v,2))add(g.kind,g.x,g.v,g.h)
  return plan
@@ -150,7 +201,7 @@ const stand:Record<string,(x:number,v:number,wood:number,d:number,wet:number,slo
 }
 // Plants around the rider in three levels of detail.
 function ground(sc:T.Scene,r:Relief,wood:(x:number,v:number)=>number,fields:readonly Field[],low:boolean){
- const {b,c}=r,kinds:string[]=[...new Set(b.herbs.map(h=>h[0])),...(fields.length?['lavender']:[])],rows=kinds.length-1,width=9,range=low?3:5,grid=2*range+1,amount=low?52:c.land==='shore'?78:116,capacity=grid*grid*amount
+ const {b,c}=r,kinds:string[]=[...new Set(b.herbs.map(h=>h[0])),...(fields.length?['lavender']:[])],rows=kinds.length-1,width=9,range=low?3:5,grid=2*range+1,amount=low?52:c.land==='shore'?78:c.land==='blossom'?90:116,capacity=grid*grid*amount
  const live=undergrowth(sc,kinds,capacity);if(!live)return
  const roots=new Float32Array(16*capacity),tints=new Float32Array(3*capacity),kind=new Uint8Array(capacity),cells=Array.from({length:grid*grid},()=>({x:Infinity,v:Infinity})),wrap=(n:number)=>(n%grid+grid)%grid
  const matrix=new T.Matrix4(),size=new T.Vector3(),lean=new T.Matrix4(),seen=new T.Vector3(Infinity,0,0);let hx=0,hv=0,oa=Infinity,ob=Infinity,stale=true
@@ -191,10 +242,11 @@ function ground(sc:T.Scene,r:Relief,wood:(x:number,v:number)=>number,fields:read
   select(camera:T.PerspectiveCamera){
    const at=camera.position;if(!stale&&(at.x-seen.x)**2+(at.y-seen.y)**2+(at.z-seen.z)**2<.0625)return
    seen.copy(at);stale=false
-   const lens=1/Math.max(.35,camera.projectionMatrix.elements[5]/2.36),near=(low?0:6/lens)**2,mid=(low?8:16/lens)**2,far=(range*width-1.5)**2,start=(range*width-13)**2,count=live.levels.map(()=>[0,0,0])
+   // On Performance a herb further off than this is a single dark pixel. It goes before it gets there.
+   const lens=1/Math.max(.35,camera.projectionMatrix.elements[5]/2.36),near=(low?0:(planned?6:3.9)/lens)**2,mid=(low?(planned?8:6):(planned?16:10.5)/lens)**2,far=(low?14:range*width-1.5)**2,start=(low?6:range*width-13)**2,count=live.levels.map(()=>[0,0,0])
    for(let i=0;i<capacity;i++){
     const o=16*i,x=roots[o+12],y=roots[o+13],z=roots[o+14],r2=(x-hx)**2+(z+hv)**2;if(r2>=far||Math.abs(roots[o+5])<.04)continue
-    const d2=(x-at.x)**2+(y-at.y)**2+(z-at.z)**2,level=d2<near?0:d2<mid?1:2,g=clip((far-r2)/(far-start)),thin=planned&&level===2&&d2>30*30?1:0,k=g*g*(3-2*g)*(thin?1.22:1);if(k<.03||thin&&i%5>2)continue
+    const d2=(x-at.x)**2+(y-at.y)**2+(z-at.z)**2,level=d2<near?0:d2<mid?1:2,g=clip((far-r2)/(far-start)),thin=level===2&&d2>(planned?900:400)?1:0,k=g*g*(3-2*g)*(thin?planned?1.22:1.34:1);if(k<.03||thin&&i%5>(planned?2:1))continue
     const {m,season}=live.levels[kind[i]][level],n=count[kind[i]][level]++,data=m.instanceMatrix.array
     for(let j=0;j<12;j++)data[16*n+j]=roots[o+j]*k
     for(let j=12;j<16;j++)data[16*n+j]=roots[o+j]
@@ -207,18 +259,18 @@ function ground(sc:T.Scene,r:Relief,wood:(x:number,v:number)=>number,fields:read
 // Leaves, petals, seeds or fine rain in the air around the lens.
 function adrift(root:T.Object3D,b:Biome,sun:T.Vector3,key:T.Vector3,fill:number,clock:T.IUniform,low:boolean){
  if(!b.drift)return
- const mode=['leaves','petals','pollen','mist','spray'].indexOf(b.drift),n=Math.round([240,620,420,380,240][mode]*(low?.4:1)),g=new T.InstancedBufferGeometry(),q=rand(515),a=new Float32Array(4*n)
+ const mode=['leaves','petals','pollen','mist','spray'].indexOf(b.drift),n=Math.round([240,1150,420,380,240][mode]*(low?.4:1)),g=new T.InstancedBufferGeometry(),q=rand(515),a=new Float32Array(4*n)
  for(let i=0;i<4*n;i++)a[i]=q()
  g.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,1,-1,0,-1,1,0,1,1,0],3));g.setIndex([0,1,2,1,3,2]);g.setAttribute('seed',new T.InstancedBufferAttribute(a,4));g.instanceCount=n
  const ink=[[V(.36,.135,.030),V(.50,.33,.045)],[V(.86,.62,.68),V(.90,.78,.80)],[V(.9,.82,.55),V(.95,.92,.8)],[V(.8,.85,.85),V(.7,.8,.6)],[V(.85,.88,.9),V(.85,.88,.9)]][mode]
  const m=new T.ShaderMaterial({name:'Adrift',transparent:true,depthWrite:false,side:T.DoubleSide,uniforms:{clock,sun:{value:sun},key:{value:key},fill:{value:fill},one:{value:ink[0]},two:{value:ink[1]}},
   vertexShader:`attribute vec4 seed;uniform float clock;varying vec2 p_;varying float tone,face,near_;uniform vec3 sun;
-   void main(){vec3 box=vec3(${mode<2?'34.,13.,34.':'26.,8.,26.'});float t=clock*(.7+.6*seed.w);
+   void main(){vec3 box=vec3(${mode===1?'44.,13.,44.':mode<2?'34.,13.,34.':'26.,8.,26.'});float t=clock*(.7+.6*seed.w);
     vec3 at=seed.xyz*box+vec3(${mode<2?'.9':'.25'}*t+.7*sin(t*.9+seed.w*40.),${mode<2?'-.62':mode===3?'-.05':'.06'}*t+.25*sin(t*1.7+seed.x*30.),.45*t+.6*cos(t*.7+seed.y*37.));
     vec3 c=cameraPosition;at=mod(at-c+box*.5,box)-box*.5+c;vec4 v=viewMatrix*vec4(at,1.);
-    float s=${['.027','.014','.0065','.0055','.006'][mode]}*(.7+.6*seed.w);float a=t*${mode<2?'2.6':'.3'}+seed.x*6.28,e=t*${mode<2?'1.9':'.2'}+seed.y*6.28;vec2 o=position.xy*vec2(1.,${mode===0?'.8':mode===1?'.7':'1.'});
+    float s=${['.027','.0165','.0065','.0055','.006'][mode]}*(.7+.6*seed.w);float a=t*${mode<2?'2.6':'.3'}+seed.x*6.28,e=t*${mode<2?'1.9':'.2'}+seed.y*6.28;vec2 o=position.xy*vec2(1.,${mode===0?'.8':mode===1?'.7':'1.'});
     ${mode<2?'vec3 u=vec3(cos(a),sin(a)*cos(e),sin(a)*sin(e)),w=vec3(-sin(a),cos(a)*cos(e),cos(a)*sin(e));v.xyz+=(u*o.x+w*o.y)*s;face=abs(dot(normalize(cross(u,w)),(viewMatrix*vec4(sun,0.)).xyz));':'v.xy+=o*s;face=pow(max(0.,dot(normalize(at-c),sun)),3.);'}
-    p_=position.xy;tone=seed.z;near_=smoothstep(.5,1.6,-v.z)*smoothstep(${mode<2?'17.,11.':'13.,8.'},-v.z);gl_Position=projectionMatrix*v;}`,
+    p_=position.xy;tone=seed.z;near_=smoothstep(.5,1.6,-v.z)*smoothstep(${mode===1?'22.,14.':mode<2?'17.,11.':'13.,8.'},-v.z);gl_Position=projectionMatrix*v;}`,
   fragmentShader:`varying vec2 p_;varying float tone,face,near_;uniform vec3 key,one,two;uniform float fill;
    void main(){${mode===0?`// Lobes along both sides, a stalk, a dark vein down the middle.
     float t_=p_.x*.5+.5,wide_=.52*pow(max(0.,sin(3.14*pow(t_,.8))),.7)*(1.+.24*sin(t_*25.+tone*9.)*step(.4,fract(tone*7.)))+.03,r=abs(p_.y)/wide_;if(r>1.)discard;`:'float r=length(p_);if(r>1.)discard;'}vec3 c=mix(one,two,tone)*${mode===0?'(.55+.6*fract(tone*13.))*(1.-.35*smoothstep(.12,.0,r))':'1.'}*.3183*(key*${mode<2?'(.25+.9*face)':'(.10+3.2*face)'}+fill);gl_FragColor=vec4(c,${mode<2?'smoothstep(1.,.8,r)':'smoothstep(1.,.1,r)*'+['0','0','.75','.5','.45'][mode]}*near_);

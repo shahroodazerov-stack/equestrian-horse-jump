@@ -33,7 +33,7 @@ function trace(torn:boolean){
    const fibres=.14*sin(67*x+6*v)+.11*cos(41*x-8*v)+.11*sin(32*v+15*x)
    const cover=clip((.83-wear+fibres)*1.97)
    const light=.76+.41*r()
-   const colour=torn?[162,105,60]:[99,104,51]
+   const colour=torn?[96,74,50]:[84,100,50]
    rgba.data.set([...colour.map(f=>f*light),cover*(torn?205:129)*(.55+.45*r())],4*(j*128+i))
   }
   ctx.putImageData(rgba,0,0)
