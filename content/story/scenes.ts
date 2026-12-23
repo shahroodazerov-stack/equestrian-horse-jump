@@ -428,7 +428,7 @@ export const scenes:Scene[]=[
 function offer(m:Memory,o:Moment,stops:boolean):Found|undefined{
  if(o.horses.filter(q=>m.horses[q.h]).length<2)return
  for(const q of [...o.horses].sort((a,b)=>(b.worth??0)-(a.worth??0))){
-  if(!q.worth||q.worth<14000||!yours(m,q.h)||trades(m,q.h).some(f=>f.what==='refused'&&o.at-f.at<30))continue
+  if(!q.worth||q.worth<14000||!yours(m,q.h)||trades(m,q.h).some(f=>f.what==='refused'&&o.at-f.at<30)||said(m,'corrected').some(s=>s.h===q.h&&o.at-s.at<30))continue
   const list=results(m,{h:q.h,from:o.at-12}).filter(f=>f.pos&&f.pos<=3),f=fear(m,q.h,'water'),minds=f.stops.length>1&&!f.healed
   // Two good days are luck. A win, or three of them, and at a height that asks something.
   if(minds!==stops||rounds(m,{h:q.h}).length<8||list.filter(f=>f.tall>=120).length<(list.some(f=>f.pos===1&&f.tall>=120)?1:3))continue

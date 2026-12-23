@@ -33,8 +33,8 @@ export function seconds(s:number){
 export function fence(s:Spot){
  if(s.last)return 'the last'
  if(s.kind==='water')return 'the water'
- if(s.part)return s.part===1?'the way in at number '+number(s.n):'the '+['','','second','third'][s.part]+' part of number '+number(s.n)
- return ({upright:'the upright',oxer:'the oxer',timber:'the timber',brush:'the brush',bank:'the bank',ford:'the ford'} as Record<string,string>)[s.kind]+' at number '+number(s.n)
+ if(s.part)return s.part===1?'the way in to number '+number(s.n):'the '+['','','second','third'][s.part]+' part of number '+number(s.n)
+ return 'number '+number(s.n)+', '+({upright:'the upright',oxer:'the oxer',timber:'the timber',brush:'the brush',bank:'the bank',ford:'the ford'} as Record<string,string>)[s.kind]
 }
 const ordinal=(n:number):string=>n<20?['','first','second','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth','eleventh','twelfth','thirteenth','fourteenth','fifteenth','sixteenth','seventeenth','eighteenth','nineteenth'][n]:n%10?tens[Math.floor(n/10)]+'-'+ordinal(n%10):tens[Math.floor(n/10)].replace(/y$/,'ieth')
 const he=[['she','her','her','mare'],['he','him','his','gelding'],['he','him','his','stallion']]
