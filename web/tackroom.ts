@@ -138,7 +138,9 @@ function render(){
    if(v&&v!==valueOf(q)){put(q,v);dress()}
    render()
   }
-  words.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();words.blur()}}
+  // Enter takes the word and goes back to its row. The page must not hear it
+  // as well, or it would leave the stable.
+  words.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();words.blur();ui.querySelector<HTMLElement>('.fit-row.on>button')?.focus({preventScroll:true})}}
  }
  const mixers=[...ui.querySelectorAll<HTMLInputElement>('[data-mix]')]
  for(const m of mixers){

@@ -44,6 +44,7 @@ try{
  await act('stable');await act('mount0');await act('fit-tab-0');await act('fit-open-name-horses')
  await p.locator('#fit-text').fill('Morning <Frost>');await p.keyboard.press('Enter')
  await saved('name',d=>d.yard?.horses[0].name==='Morning Frost')
+ assert.equal(await text('.fitting h2'),'Morning Frost')
  await act('fit-tab-2');await act('fit-open-team-riders');await act('fit-set-SWE')
  await act('fit-open-jacket-riders');await p.locator('[data-mix="0"]').evaluate(q=>{q.value='120';q.dispatchEvent(new Event('input'));q.dispatchEvent(new Event('change'))})
  await saved('jacket',d=>/^#[0-9a-f]{6}$/.test(d.yard?.riders[0].jacket))
