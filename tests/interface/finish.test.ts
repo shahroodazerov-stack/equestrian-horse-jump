@@ -10,7 +10,9 @@ assert.equal(say([row(1,'You',4,60,true),row(2,'Clara Heller',8,58)]),'4 faults,
 // Behind, by time or by a rail.
 assert.equal(say([row(1,'Clara Heller',0,59),row(2,'Noah Delcourt',0,60),row(3,'You',0,60.5,true)]),'Clear. 3rd, 1.50 s behind Clara Heller.')
 assert.equal(say([row(1,'Clara Heller',0,59),row(2,'Noah Delcourt',0,62),row(3,'Iris Vos',0,64),row(4,'You',4,61,true)]),'4 faults. With one rail less it would have been 2nd.')
-assert.equal(say([row(1,'Clara Heller',0,59),row(2,'You',1,61,true)]),'1 fault. 2nd of 2.')
+assert.equal(say([row(1,'Clara Heller',0,59),row(2,'You',1,61,true)]),'Behind Clara Heller, who was clear.')
+assert.equal(say([row(1,'Clara Heller',0,59),row(2,'Noah Delcourt',12,60),row(3,'You',20,61,true)]),'Behind Noah Delcourt, who had 12 faults.')
+assert.equal(say([row(1,'Clara Heller',0,59),row(2,'Noah Delcourt',1,60),row(3,'You',1,61.25,true)]),'1.25 s behind Noah Delcourt, on the same faults.')
 // A jump-off, a total over several rounds, and a course without a class.
 assert.equal(say([row(0,'Clara Heller',0,59),row(0,'Noah Delcourt',4,59),row(0,'You',0,61,true)],{waiting:true}),'Clear, and in the jump-off with 1 other.')
 assert.equal(say([row(1,'Clara Heller',2,59),row(2,'You',6,61,true)],{points:true,open:true}),'2nd of 2, 4 behind Clara Heller.')

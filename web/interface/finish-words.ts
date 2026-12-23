@@ -34,6 +34,13 @@ export function meaning(q:{score:number,time:number,limit:number,standing?:Stand
  // What one rail was worth, for whoever had one.
  const less=(!cut||me.place<8)&&n>=4&&me.time!==undefined?1+rows.filter(r=>!r.you&&r.place&&!!r.off===!!me.off&&r.faults!==undefined&&(r.faults<total-4||r.faults===total-4&&(r.time??0)<me.time!)).length:me.place
  if(less<me.place)return tr`${faults}. With one rail less it would have been ${ordinal(less)}.`
+ // Faults and place stand above the line in large, so it says who was next.
+ const next=rows.find(r=>!r.you&&r.place===me.place-1&&r.faults!==undefined)
+ if(n&&next){
+  const late=next.faults===total&&next.time!==undefined&&me.time!==undefined?me.time-next.time:0
+  if(late>0)return tr`${late.toFixed(2)} s behind ${next.name}, on the same faults.`
+  if(next.faults!<total)return next.faults?tr`Behind ${next.name}, who had ${counted(next.faults!,'fault')}.`:tr`Behind ${next.name}, who was clear.`
+ }
  if(cut)return n?tr`${faults}. ${ordinal(me.place)}.`:tr`Clear. ${ordinal(me.place)}.`
  return n?tr`${faults}. ${ordinal(me.place)} of ${riders}.`:tr`Clear. ${ordinal(me.place)} of ${riders}.`
 }
