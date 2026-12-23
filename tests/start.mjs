@@ -15,7 +15,7 @@ try{
  p.setDefaultTimeout(150000)
  p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,400))})
  // The lightest picture: this asks whether the game runs, not how it looks.
- await p.addInitScript(()=>localStorage.setItem('athens-04',JSON.stringify({quality:2,render:.5,help:0})))
+ await p.addInitScript(()=>localStorage.setItem('athens-04',JSON.stringify({quality:1,help:0})))
  await p.goto(url+'?graphics=gl');await p.waitForSelector('.home');said('First page')
  const picture=async name=>{
   const image=await p.screenshot({timeout:120000,...(shots?{path:`${shots}/${name}.png`}:{})})
@@ -31,7 +31,10 @@ try{
  for(const start=Date.now();;){
   const at=await p.evaluate(()=>({pace:Number(document.querySelector('#hud')?.dataset.pace||0),go:!!document.querySelector('[data-act=continue]'),busy:!!document.querySelector('#preparing')}))
   if(at.pace>2)break
-  if(Date.now()-start>240000)throw Error('The horse does not move')
+  if(Date.now()-start>150000){
+   const beats=await p.evaluate(()=>new Promise(r=>{let n=0;const f=()=>{n++;requestAnimationFrame(f)};requestAnimationFrame(f);setTimeout(()=>r(n),3000)}))
+   throw Error('The horse does not move. '+JSON.stringify(at)+', '+beats+' frames in three seconds')
+  }
   if(at.go){held++;await p.locator('[data-act=continue]').first().evaluate(e=>e.click())}
   else if(!at.busy)await p.keyboard.press('KeyW')
   await p.waitForTimeout(400)
