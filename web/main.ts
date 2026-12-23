@@ -958,8 +958,8 @@ function results(){
  const takeoff=miss&&r.events.find(e=>e.type===3&&e.attempt===miss.attempt)
  const approach=takeoff?.approach||miss?.approach
  const late=miss?.type===6&&approach&&approach[4]>.25&&approach[1]>=.72
- const reason=!miss?'':miss.type===7?({pace:'He was too slow. Build a steady canter first.',line:'He came in beside the middle. Aim for the centre earlier.',angle:'He came in at an angle. Leave room to straighten after the turn.',request:'No aid at the spot. '+(r.help<2&&course.mode!==2?'Ask when his feet reach the white mark.':'Ask on the last stride, '+(course.mode===2?'6–10':challenge(course)?'4–5.5':'3–6')+' m out.')} as Record<string,string>)[miss.decision||'request']:
- miss.type===6?(approach&&approach[1]<.72?'He lost his balance in the turn. Collect before it.':late?'The aid came a stride too soon. Wait for the last stride.':'Let the canter settle and ask a little later.'):
+ const reason=!miss?'':miss.type===7?({pace:'Too slow. Build a steady canter first.',line:'Too far from the middle. Aim for the centre earlier.',angle:'Too much of an angle. Leave room to straighten after the turn.',request:'No aid at the spot. '+(r.help<2&&course.mode!==2?'Ask when the front feet reach the white mark.':'Ask on the last stride, '+(course.mode===2?'6–10':challenge(course)?'4–5.5':'3–6')+' m out.')} as Record<string,string>)[miss.decision||'request']:
+ miss.type===6?(approach&&approach[1]<.72?'The balance went in the turn. Collect before it.':late?'The aid came a stride too soon. Wait for the last stride.':'Let the canter settle and ask a little later.'):
  miss.type===8?'Keep the canter forward to the far edge.':'Jump the fences in order, with the red flag on your right.'
  const musical=d&&course.id==='music'&&r.marks.length?stat('Timing',(100*r.marks.reduce((total,m)=>total+m.metrics[5]*m.coef,0)/r.marks.reduce((total,m)=>total+m.coef,0)).toFixed(1)+'%'):''
  const coaching=miss?`<p class="why"><b>${eventLabel(miss)}</b>${reason} ${btn('inspect'+Math.max(0,(takeoff?.tick||miss.tick)-125),'Watch it','link')}</p>`:''

@@ -11,7 +11,7 @@ export function coach(step:number,c:Course,s:Float32Array):string{
  if(step===0){
   if(!canter)return s[4]<.2?'{up} sends the horse forward. The clock starts at the flags.':''
   if(!fence)return 'Clear. Ride on through the finish.'
-  return started?near&&near.strides<5?'{jump} when his feet reach the white mark.':'Stay straight. A white mark will show where to jump.':'Ride between the flags.'
+  return started?near&&near.strides<5?'{jump} when the front feet reach the white mark.':'Stay straight. A white mark will show where to jump.':'Ride between the flags.'
  }
  if(step===1){
   if(!canter)return '{left} {right} turn. The number hangs over your next fence.'
