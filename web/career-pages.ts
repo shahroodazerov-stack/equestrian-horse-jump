@@ -24,6 +24,7 @@ import {chapterAt} from '../content/season-shape'
 import {settle} from './career/story'
 import {talker} from './career/talk'
 import {passedText,reasons,weekPage} from './career/week'
+import {podium} from './career/podium'
 import {prizePage,ribbon,type Prize} from './career/pages/prize'
 import {planPage,type Open} from './career/pages/plan'
 import * as M from './career/market'
@@ -327,22 +328,24 @@ export function careerPages(h:Host){
   return {wide:!!side,facts:(q.again?stat(tr`Standing`,q.place?ordinal(q.place):''):q.place?stat(tr`Place`,ordinal(q.place)):'')+(q.team?stat(tr`Team`,ordinal(q.team)):'')+(q.prize?stat(tr`Prize money`,money(q.prize)):'')+(q.points?stat(tr`Ranking points`,String(q.points)):''),
    voice,
    body:`<div class="classend">${q.notes.map(n=>`<p class="noteline">${n}</p>`).join('')}${side?`<div class="duo"><section>${sheet(q.cls,q.rows,q.stage,q.again,false)}</section><section>${side}</section></div>`:sheet(q.cls,q.rows,q.stage,q.again,false)}</div>`,
-   actions:q.again?primary('c-next',q.cls.kind==='grandprix'||q.cls.kind==='jumpoff'?tr`To the jump-off`:q.cls.kind==='bars'?tr`Next round, ${m(q.cls.tall+(q.stage+1)*10)}`:q.cls.kind==='combined'?tr`To the cross-country`:tr`To the ${(stageName(q.cls,q.stage+1)||tr`next round`).toLowerCase()}`):q.place>0&&q.place<4?primary('c-prize',tr`To the prize-giving`)+btn('c-back',tr`Back to the show`,'secondary'):primary('c-back',tr`Back to the show`)+(last?btn('c-sheet'+(v.next-1),tr`Full result`,'secondary'):'')}
+   actions:q.again?primary('c-next',q.cls.kind==='grandprix'||q.cls.kind==='jumpoff'?tr`To the jump-off`:q.cls.kind==='bars'?tr`Next round, ${m(q.cls.tall+(q.stage+1)*10)}`:q.cls.kind==='combined'?tr`To the cross-country`:tr`To the ${(stageName(q.cls,q.stage+1)||tr`next round`).toLowerCase()}`):stand(q)>0&&stand(q)<4?primary('c-prize',tr`To the prize-giving`)+btn('c-back',tr`Back to the show`,'secondary'):primary('c-back',tr`Back to the show`)+(last?btn('c-sheet'+(v.next-1),tr`Full result`,'secondary'):'')}
  }
  // The first three of a class stand in the ring once more.
  function prizeGiving(){
-  const q=verdict,y=state(),c=life(),s=K.visiting(c);if(!q||!s||q.again||q.place<1||q.place>3){show();return}
+  const q=verdict,y=state(),c=life(),s=K.visiting(c);if(!q||!s||q.again||stand(q)<1||stand(q)>3){show();return}
   back='career';h.page('career','career');redraw=prizeGiving
   const k=q.cls,board=standings(k,q.rows,q.stage),mine=board.find(b=>!b.row.id)!,at=places[s.place],timed=['speed','clock','jumpoff','grandprix'].includes(k.kind),mark=(b:typeof mine)=>{const r=b.row.r.at(-1)!;return timed&&!r[0]?h.time(r[1]):many(r[0],'fault')}
-  const told=podiumWords(q),p:Prize={place:q.place,horse:mine.row.h,rider:y.name,team:fl(y.team),cls:say(k.name),where:at.city.toUpperCase(),sash:k.tall?m(k.tall).replace(/\u00a0/g,' '):'',prize:q.prize?money(q.prize):'',...told,others:board.slice(0,3).map(b=>({place:b.place,flag:fl(K.teamOf(y,b.row.id)),name:K.nameOf(y,b.row.id),horse:b.row.h,mark:mark(b),you:!b.row.id}))}
+  const told=podiumWords(q,timed&&!mine.row.r.at(-1)![2]?mine.row.r.at(-1)![1]:undefined),p:Prize={place:stand(q),horse:mine.row.h,rider:y.name,team:fl(y.team),cls:say(k.name),where:at.city.toUpperCase(),sash:k.tall?m(k.tall).replace(/\u00a0/g,' '):'',prize:q.prize?money(q.prize):'',...told,others:k.kind==='nations'&&q.teams?q.teams.slice(0,3).map(t=>({place:t.place,flag:fl(t.team),name:K.federation(t.team).replace(/^the /,''),horse:'',mark:many(t.total,'fault'),you:t.team===y.team})):board.slice(0,3).map(b=>({place:b.place,flag:fl(K.teamOf(y,b.row.id)),name:K.nameOf(y,b.row.id),horse:b.row.h,mark:mark(b),you:!b.row.id}))}
   panel(p.horse,`${p.cls} · ${at.city} · ${say(days[k.day])}`,prizePage(p),primary('c-back',tr`Back to the show`)+btn('c-sheet'+(y.visit!.next-1),tr`Full result`,'secondary'),false,'',photo(s.place),'career giving')
   ui.querySelector('.cover')!.insertAdjacentHTML('beforeend',ribbon(p))
  }
- // What is read out and said there.
- function podiumWords(q:K.Verdict):Pick<Prize,'call'|'seen'|'who'|'says'>{
-  const y=state(),f=memory().facts.filter(f=>f.k==='result').at(-1),s=f?.with?.s,gap=s===undefined||f?.with?.f?'':tr`${Math.abs(s).toFixed(2)} seconds`,name=ordinal(q.place)
-  return {call:q.place===1?gap?tr`First, by ${gap}: ${y.name}.`:tr`First: ${y.name}.`:tr`In ${name} place, ${y.name}.`,says:[]}
+ // What is read out, seen and said there. Which page it is stays with the class.
+ function podiumWords(q:K.Verdict,time?:number):Pick<Prize,'call'|'seen'|'who'|'says'|'late'>{
+  const y=state(),f=memory().facts.filter(f=>f.k==='result').at(-1),t=f&&podium(memory(),f,{at:f.at,seed:y.seed,names:id=>K.nameOf(y,id),...(time?{time}:{})},y.heard??=[],language==='de'?'de':'en')
+  return t?{call:t.call,seen:t.see,...(t.who?{who:t.who}:{}),says:t.line?[t.line]:[],...(t.late?{late:t.late}:{})}:{call:q.place===1?tr`First: ${y.name}.`:tr`In ${ordinal(q.place)} place, ${y.name}.`,says:[]}
  }
+ // A Nations Cup is stood for by four, so there the place of the team counts.
+ const stand=(q:K.Verdict)=>q.cls.kind==='nations'?q.team??0:q.place
  // Somebody has watched. If nobody has a story to tell, there is a sentence
  // about the round.
  function rail(q:K.Verdict){

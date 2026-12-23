@@ -6,7 +6,7 @@ import {people} from '../../../content/story/people'
 import type {Line} from '../../../content/story/text'
 import type {Who} from '../facts'
 
-export type Prize={place:number,horse:string,rider:string,team:string,cls:string,where:string,sash:string,prize:string,call:string,seen?:string,who?:Who,says:Line[],others:{place:number,flag:string,name:string,horse:string,mark:string,you:boolean}[]}
+export type Prize={place:number,horse:string,rider:string,team:string,cls:string,where:string,sash:string,prize:string,call:string,seen?:string,who?:Who,says:Line[],late?:string,others:{place:number,flag:string,name:string,horse:string,mark:string,you:boolean}[]}
 // Gold, silver and bronze: cloth, its shadow and the edge.
 const cloth=[['#e2b13c','#a8741a','#f6dd8c'],['#dcdde0','#8f949c','#ffffff'],['#c98452','#7f4522','#eab88f']]
 // Two rings of pleats, a disc with the place, and two tails that say where.
@@ -22,6 +22,7 @@ export function rosette(place:number,where:string,sash:string):string{
 export function prizePage(q:Prize):string{
  return `<p class="under">${q.team}${q.rider}</p><p class="call">${q.call}</p>${q.seen?`<p class="sees">${q.seen}</p>`:''}
  ${q.says.length?`<div class="talk"><div>${q.who?`<h4>${people[q.who].name}</h4>`:''}${q.says.map(l=>typeof l==='string'?`<p class="says">${l}</p>`:`<p class="sees">${l.see}</p>`).join('')}</div></div>`:''}
+ ${q.late?`<p class="sees">${q.late}</p>`:''}
  <table class="three"><tbody>${q.others.map(o=>`<tr class="${o.you?'me':''}"><td>${o.place}</td><td>${o.flag}${o.name}</td><td>${o.horse}</td><td>${o.mark}</td></tr>`).join('')}</tbody></table>`
 }
 export const ribbon=(q:Prize)=>`<div class="ribbon">${rosette(q.place,q.where,q.sash)}${q.prize?`<p class="purse">${q.prize}</p>`:''}</div>`
