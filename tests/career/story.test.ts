@@ -245,6 +245,8 @@ ok.ok(wet.length>3,JSON.stringify(wet));const water={n:5,kind:'water' as const}
  round(m,{season:5,week:34,h:2,place:'dublin'});ok.ok(!candidates(m,o({where:'letter',week:36})).some(t=>t.scene==='habit'),'Unless you were there')
  m.facts.push({k:'trade',at:stamp(3,10),what:'sold',h:2,price:40000,to:'valentin'});brings('shelf',m,o({where:'winter',week:50,horses:[{h:1,fresh:90,ready:130}]}),[0,1])
  brings('notforsale',m,o({where:'letter',week:20}),[0]);m.facts.push({k:'said',at:stamp(3,14),scene:'sixoclock',who:'valentin',h:2,take:0});brings('notforsale',m,o({where:'letter',week:20}),[0,1])
+ // The dream of beating Halvard, before the first meeting.
+ {const n=memory();n.dream='best';n.facts.push({k:'said',at:stamp(1,3),scene:'dream',who:'hanneke',answer:2,take:0},{k:'vow',at:stamp(1,3),id:1,to:'hanneke',what:'best',until:stamp(4,50)},{k:'theirs',who:'halvard',horse:'Nattergal',at:stamp(1,20),place:'rome',level:5,cls:'grandprix',tall:160,pos:9,of:40});n.next=2;brings('dreamyear',n,now({where:'winter',week:50}),[5])}
  // Nobody asks about a horse that has stopped.
  result(m,round(m,{season:5,week:12,place:'rome',level:4}),{pos:3,cast:[{who:'halvard',pos:22,f:8}]});ok.ok(!candidates(m,o({where:'evening',week:12})).some(t=>t.scene==='askme'))
 }

@@ -91,7 +91,7 @@ function entries(s:Show,q:Now,ids:number[]):{k:Class,h:Beast}[]{
  const out:{k:Class,h:Beast}[]=[],list=q.horses.filter(h=>ids.includes(h.id)),left=new Map(list.map(h=>[h.id,h.fresh]))
  for(const k of classes(s)){
   if(k.kind==='nations'||k.kind==='bars'||k.kind==='championship')continue
-  const h=list.filter(h=>h.grade>=k.need&&left.get(h.id)!>55).sort((a,b)=>k.kind==='grandprix'||k.kind==='final'?b.grade-a.grade:left.get(b.id)!-left.get(a.id)!)[0]
+  const h=list.filter(h=>K.fits(h,k)&&left.get(h.id)!>55).sort((a,b)=>k.kind==='grandprix'||k.kind==='final'?b.grade-a.grade:left.get(b.id)!-left.get(a.id)!)[0]
   if(h){out.push({k,h});left.set(h.id,left.get(h.id)!-14)}
  }
  return out
@@ -145,7 +145,7 @@ type Ask={c:K.Career,m?:Memory,q:Now,taken:readonly Stop[],goal:number}
 function weigh({c,m,q,taken,goal}:Ask,s:Show,ch:Chapter):Pick|undefined{
  const y=c.state!,cs=classes(s),lead=best(q)[0],h=y.horses.find(p=>p.id===lead.id)!,open=doorOpen(c,s,q)
  if(!open||!cs.some(k=>lead.grade>=k.need&&!(k.final&&!K.qualified(y,k.final))))return
- const grand=cs.find(k=>k.kind==='grandprix'||k.kind==='final'&&K.qualified(y,k.final!)),t=road(c,s,q,1),fees=cs.filter(k=>lead.grade>=k.need).reduce((n,k)=>n+till.fee(s,k,q.cash),0),cost=t.cost+fees,why:{z:number,w:Why}[]=[],say=(z:number,w:Why)=>why.push({z,w}),at=places[s.place]
+ const grand=cs.find(k=>k.kind==='grandprix'||k.kind==='final'&&K.qualified(y,k.final!)),t=road(c,s,q,1),fees=cs.filter(k=>K.fits(lead,k)).reduce((n,k)=>n+till.fee(s,k,q.cash),0),cost=t.cost+fees,why:{z:number,w:Why}[]=[],say=(z:number,w:Why)=>why.push({z,w}),at=places[s.place]
  if(!t.lift&&q.cash-cost<floor(q.cash)||t.air&&cost>q.cash*.3)return
  if(wild(s)){
   if(s.week<11||y.log.some(r=>r.s===c.season&&places[r.p].land)||taken.some(p=>wild(showOf(c.season,p.show)!)))return
