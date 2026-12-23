@@ -150,7 +150,7 @@ export function feed(set:Stage,l:Loose,m:Manner,{heading=set.heading,at=V(),seed
  return {
   // A thing from the pocket on the open hand, or away with it.
   offer(id?:string){treat=id??'';s.carry=id?'treat':undefined},
-  get state(){return {...s,ration:[...ration],treat:s.carry==='treat'?treat:s.given}},
+  get state(){return {...s,chew:s.phase==='eat'?meal().chew:0,ration:[...ration],treat:s.carry==='treat'?treat:s.given}},
   spots:{...spots,manger:trough},
   // Where a point of the barn is in the picture now.
   screen(p:T.Vector3){const v=p.clone().project(set.camera);return [v.x,v.y] as const},

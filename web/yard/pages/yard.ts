@@ -21,6 +21,7 @@ import {land} from '../../focus'
 import {firstView} from '../../present'
 import {announce,legend,ui} from '../../ui'
 import {input as handOf,type Input} from '../barn/input'
+import {ears,type Ears} from '../barn/sound'
 import {judge} from '../care'
 import type {Deed} from '../hands'
 import type {Life} from '../life'
@@ -30,7 +31,7 @@ import {dressed,firstLine,lifeIn,moodOf,papersIn,stalls,store,type Stall,type St
 
 type Mode='box'|'slate'|'work'|'after'
 let made:Yard|undefined,turn=0,from='home',mode:Mode='box',at=0,all:Stalls,now:Life|undefined,kind:Hung|undefined
-let hands:Input|undefined,pointed:Hung|undefined,showing=false,running=false,steer:typeof input.steerCam|undefined,acts:typeof input.action|undefined,note='',timers:number[]=[],worked=false,told=new Set<string>(),field:1|2=1
+let hands:Input|undefined,pointed:Hung|undefined,showing=false,running=false,steer:typeof input.steerCam|undefined,acts:typeof input.action|undefined,note='',timers:number[]=[],worked=false,hear:Ears|undefined,told=new Set<string>(),field:1|2=1
 const stall=():Stall=>all.list[at],life=()=>now!
 const later=(ms:number,f:()=>void)=>{const t=turn;timers.push(window.setTimeout(()=>{if(t===turn&&app.screen==='yard')f()},ms))}
 const hush=()=>{for(const t of timers.splice(0))clearTimeout(t)}
@@ -42,6 +43,8 @@ export function openYard(){
  mode='box';note='';worked=false;pointed=undefined;hush()
  document.body.classList.add('in-yard');canvas.classList.add('away')
  now=stall().away?undefined:lifeIn(stall(),all.at)
+ // No music in the barn. What one hears here is the barn.
+ app.audio.clear();hear??=ears(app.audio,()=>app.cfg.horseMix)
  hands?.dispose();hands=handOf(canvas);steer??=input.steerCam;acts??=input.action
  input.steerCam=(x,y)=>{if(mode!=='box'||!hands)return;const h=hands.hand;h.on=true;h.x=Math.max(-1,Math.min(1,h.x+x*.8));h.y=Math.max(-1,Math.min(1,h.y-y))}
  render();if(made)step_('in');else void build()
@@ -52,7 +55,7 @@ async function build(){
  if(!models)return
  try{
   const v=app.view,cinematic=app.cfg.quality===3||app.cfg.quality!==1&&!v.software
-  const got=await yard(v.r,models,app.idle,{low:low(),rich:cinematic,software:v.software},()=>[innerWidth,innerHeight])
+  const got=await yard(v.r,models,app.idle,{low:low(),rich:cinematic,software:v.software},()=>[innerWidth,innerHeight],hear)
   if(mine!==turn||app.screen!=='yard'){got.dispose();return}
   made=got;step_('in')
  }catch(error){console.error(error);if(mine===turn)toast(tr`The yard could not be shown. The groom looks after the horses.`)}
@@ -69,7 +72,7 @@ function step_(way:Way){
  made.set.ready().catch(()=>{}).then(()=>{if(mine===turn)running=true});app.lastView=0
 }
 function leaveYard(){
- turn++;hush();hands?.dispose();hands=undefined;made?.dispose();made=undefined;kind=undefined;showing=running=false
+ turn++;hush();hands?.dispose();hands=undefined;made?.dispose();made=undefined;hear?.dispose();hear=undefined;kind=undefined;showing=running=false
  if(steer){input.steerCam=steer;steer=undefined}if(acts){input.action=acts;acts=undefined}
  document.body.classList.remove('in-yard');canvas.classList.remove('away');app.menuDirty=true;app.lastView=0
 }
@@ -180,7 +183,6 @@ function place(){
  }
 }
 onScreen('yard',{open:openYard,frame(t,dt){
- app.audio.loop(true,undefined)
  if(!made||!running)return
  const w=mode==='work'&&hands
  if(w)hands!.step(dt)
@@ -217,4 +219,4 @@ for(const [kind_,go] of [['pointerover',1],['focusin',1],['pointerout',0],['focu
 addEventListener('resize',()=>{if(app.screen==='yard'){made?.resized();app.lastView=0}})
 
 // For the tests: what stands where at the moment.
-export const peek=()=>({made,mode,life:now,hand:hands?.hand,showing,running,at,all})
+export const peek=()=>({made,hear,mode,life:now,hand:hands?.hand,showing,running,at,all})

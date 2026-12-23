@@ -4,11 +4,11 @@
 //   npx vite --port 5183 &
 //   flock /tmp/render.lock node tools/shoot/yard-game.mjs OUT-PREFIX step step ...
 // Steps: in, wait=2.5, shot=name, point=x/y, press, release, key=Escape, act=yard-do-groom,
-//   box=2, door=turns (sets the life of the horse and lets it greet you again), career, eval=...
+//   box=2, door=turns (sets the life of the horse and lets it greet you again), career, listen=3 (how loud it is), round=10 (leave and come back), cost=name (calls and triangles), done (ends the work), eval=...
 // W, H, Q (quality 0 to 3), REDUCED=1, HC=1, TOUCH=1.
 import {chromium} from 'playwright'
 const [out,...steps]=process.argv.slice(2),W=Number(process.env.W||1280),H=Number(process.env.H||720),base=process.env.BASE||'http://127.0.0.1:5183/'
-const browser=await chromium.launch({executablePath:process.env.CHROME||'/opt/pw-browsers/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--use-angle=swiftshader']})
+const browser=await chromium.launch({executablePath:process.env.CHROME||'/opt/pw-browsers/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--use-angle=swiftshader','--autoplay-policy=no-user-gesture-required']})
 try{
  const c=await browser.newContext({viewport:{width:W,height:H},...(process.env.TOUCH?{hasTouch:true,isMobile:true}:{})}),p=await c.newPage();p.setDefaultTimeout(900000)
  p.on('pageerror',e=>{console.log('PAGE',e.stack?.slice(0,900));process.exitCode=1});p.on('console',m=>{if(['error','warning'].includes(m.type())&&!/GPU stall|vite|program not valid|parallel_shader/.test(m.text()))console.log(m.type(),m.text().slice(0,+(process.env.LONG||900)))})
@@ -16,6 +16,12 @@ try{
  const save=process.env.SAVE
  await p.addInitScript(([q,reduced,hc])=>{
   localStorage.setItem('athens-04',JSON.stringify({...JSON.parse(localStorage.getItem('athens-04')||'{}'),quality:q,reduced,contrast:hc}))
+  // Who still listens to something that outlives a page.
+  const lasting=t=>t===window||t===document||t===document.body||t instanceof Element&&(t.tagName==='CANVAS'||t.id==='ui'||t.parentElement===document.body)||t instanceof MediaQueryList,heard=new Map(),of=(t,e,f)=>{if(!heard.has(t))heard.set(t,new Map());const m=heard.get(t),k=e;if(!m.has(k))m.set(k,new Set());return m.get(k)}
+  const add=EventTarget.prototype.addEventListener,off=EventTarget.prototype.removeEventListener
+  EventTarget.prototype.addEventListener=function(e,f,o){if(f&&!(o&&o.once)&&!(o&&o.signal&&o.signal.aborted)){of(this,e).add(f);if(o&&o.signal)add.call(o.signal,'abort',()=>of(this,e).delete(f))}return add.call(this,e,f,o)}
+  EventTarget.prototype.removeEventListener=function(e,f,o){of(this,e).delete(f);return off.call(this,e,f,o)}
+  window.listeners=()=>{let n=0;for(const [t,m] of heard)if(lasting(t))for(const q of m.values())n+=q.size;return n}
   // Pictures are asked for by hand once the game is up.
   const real=requestAnimationFrame.bind(window),clock=performance.now.bind(performance);let mine=0,held=false,queue=[]
   performance.now=()=>held?mine:clock();window.requestAnimationFrame=f=>{if(!held)return real(f);queue.push(f);return queue.length}
@@ -52,6 +58,21 @@ try{
   else if(k==='press')await p.mouse.down()
   else if(k==='release')await p.mouse.up()
   else if(k==='stroke'){const [x,y,x2,y2,n]=v.split('/').map(Number);for(let j=0;j<(n||1);j++){await p.mouse.move(x*W,(y+j*.05)*H);await run(.05);await p.mouse.down();for(let i=1;i<=8;i++){await p.mouse.move((x+(x2-x)*i/8)*W,(y+j*.05+(y2-y)*i/8)*H);await run(.09)}await p.mouse.up();await run(.12)}}
+  // Lets time pass at its own pace and prints how loud the yard is, every
+  // quarter of a second in decibels below full scale, and what is sounding.
+  else if(k==='listen')console.log('heard',JSON.stringify(await p.evaluate(async sec=>{
+   const a=s.audio;if(!a.a){await a.unlock();a.set(s.cfg)}const n=a.a.createAnalyser();n.fftSize=8192;a.fx.connect(n);const b=new Float32Array(8192),out=[];let t0=performance.now.real?.()??Date.now(),last=t0
+   while(Date.now()-t0<sec*1000){await new Promise(r=>setTimeout(r,16));const now=Date.now();s.lastView=1e15;tick(now-last);last=now;if((now-t0)/250>out.length){n.getFloatTimeDomainData(b);out.push(Math.round(20*Math.log10(Math.sqrt(b.reduce((q,v)=>q+v*v,0)/8192)+1e-6)))}}
+   s.lastView=0;a.fx.disconnect(n);return {db:out,...y.peek().hear?.running}},+v)))
+  // Out to the first page and in again, so many times: nothing may pile up.
+  else if(k==='round')for(let i=0;i<=+v;i++){
+   const n=await p.evaluate(()=>({...s.view.r.info.memory,programs:s.view.r.info.programs?.length,listeners:listeners(),nodes:document.getElementsByTagName('*').length}));console.log('round',i,JSON.stringify(n));if(i===+v)break
+   await p.evaluate(()=>document.querySelector('[data-act=back]').click());await p.waitForSelector('.home');await run(.3);await p.waitForTimeout(200);if(!i)console.log('at home',JSON.stringify(await p.evaluate(()=>({...s.view.r.info.memory}))));await p.evaluate(()=>document.querySelector('[data-act=stable]').click());await up()
+  }
+  // What one picture costs.
+  else if(k==='cost')console.log('cost',v,JSON.stringify(await p.evaluate(async()=>{const i=s.view.r.info,auto=i.autoReset;i.autoReset=false;i.reset();y.peek().made.draw();const c={calls:i.render.calls,triangles:i.render.triangles};i.autoReset=auto;return c})))
+  // Ends the work and goes back to the box, with or without a page of words.
+  else if(k==='done'){await p.evaluate(()=>document.querySelector('[data-act=back]').click());for(let i=0;i<100&&await p.evaluate(()=>y.peek().mode!=='box');i++){await p.waitForTimeout(100);await p.evaluate(()=>{tick(16);if(y.peek().mode==='after')document.querySelector('.after [data-act=back]')?.click()})}await p.waitForTimeout(300);await up()}
   else if(k==='key')await p.keyboard.press(v)
   else if(k==='act')await p.evaluate(a=>{const b=document.querySelector(`[data-act="${a}"]`);if(!b)throw Error('No button '+a);b.click()},v)
   else if(k==='focus')await p.evaluate(a=>document.querySelector(`[data-act="${a}"]`).focus(),v)

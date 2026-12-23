@@ -8,6 +8,7 @@ import type {Hung,Slate} from '../../../content/yard/box'
 import type {Deed} from '../hands'
 import {ease,type Loose} from '../loose'
 import {box,type Box} from '../barn/door'
+import type {Ears} from '../barn/sound'
 import {feed} from '../barn/feed'
 import {groom} from '../barn/groom'
 import {hang,type Hanging} from '../barn/hung'
@@ -24,12 +25,14 @@ export type Way='in'|'left'|'right'|'back'
 type Work={kind:Hung,scene:ReturnType<typeof groom>|ReturnType<typeof feed>|Awaited<ReturnType<typeof lead>>,over:number}
 const {PI}=Math,ends=1e3
 export type Yard=Awaited<ReturnType<typeof yard>>
-export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,quality:{low:boolean,rich:boolean,software:boolean},size:()=>[number,number]){
+export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,quality:{low:boolean,rich:boolean,software:boolean},size:()=>[number,number],hear?:Ears){
  // What is already there is used while the rest is on its way.
  const [set]=await Promise.all([stage(r,models,idle,quality),loadThings()])
  let stall:Box|undefined,things:Hanging|undefined,horse:Loose|undefined,meet:Meeting|undefined,work:Work|undefined,guest:Guest|undefined,narrow=false
  let clock=0,walked=0,way:Way='in',reads=0,reading=false,shown=0,cut=true,pointed:Hung|undefined
  const palm=openHand(set.world),was={x:0,y:0},ray=new T.Raycaster(),lens:Lens={from:V(),to:V(),fov:33,open:.016,bright:1.4},hand={x:0,y:0,on:false,down:false};let speed=0
+ // What has been heard already, so that nothing sounds twice.
+ const heard={bolt:0,blew:0,itched:false,sniff:0,given:'',munch:0,free:false,came:false}
  const leather=()=>guest?.look.leather==='black'?'black':'oak'
  // Where one stands in front of the box. Wide pictures have the head on the
  // left and the wall with everything on the right.
@@ -70,7 +73,7 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
  function show(g:Guest,from:Way){
   clear();const same=guest?.look===g.look&&!!horse;guest=g;if(!same)drop()
   if(!horse&&!g.away)horse=set.add(g.look,{seed:g.mood.seed,lively:g.mood.lively})
-  stood();way=from;walked=0;reads=0;reading=false;cut=true;shown=0
+  stood();way=from;walked=0;Object.assign(heard,{bolt:0,blew:0,itched:false,sniff:0,given:'',munch:0,free:false,came:false});reads=0;reading=false;cut=true;shown=0
   // The one you come back to knows already who it is.
   if(horse)meet=meeting(stall!,horse,g.mood.manner,{seed:g.mood.seed,lively:g.mood.lively},from==='back'?1.6:from==='in'?-.35:.1)
   set.ready().catch(()=>{});view(0,false)
@@ -82,7 +85,38 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
   if(kind==='groom')work={kind,over:0,scene:groom(set,l,light,m,{soil:clip(.10+g.dirt/52),shine:clip(g.shine/130),seed:g.mood.seed,say})}
   else if(kind==='feed')work={kind,over:0,scene:feed(set,l,m,{seed:g.mood.seed,say})}
   else{const scene=await lead(set,l,m,{field:1,say});work={kind,over:0,scene};things=hang(scene.box,false,leather(),'lead');things.write(g.slate)}
-  cut=true;step(1/60,{x:.9,y:-.6,down:false,on:false},false)
+  heard.bolt=0;cut=true;step(1/60,{x:.9,y:-.6,down:false,on:false},false)
+ }
+ // Whatever the hands and the horse do has its sound, taken from what they do.
+ function listen(dt:number){
+  if(!hear)return
+  const side=(p:T.Vector3)=>clip(p.clone().project(set.camera).x*.6,-1,1)
+  if(work){
+   if(work.over){hear.still();return}
+   if(work.kind==='groom'){
+    const s=(work.scene as ReturnType<typeof groom>).state,v=clip(s.speed/1.1),busy=s.press*Math.sqrt(v)*(s.region?1:0)
+    hear.bed('dandy',s.tool==='dandy'?busy:0,mix(.86,1.14,v));hear.bed('body',s.tool==='body'?busy:0,mix(.90,1.10,v))
+    if(s.itched&&!heard.itched){heard.itched=true;hear.play('blow',.75,-.3,.94)}
+   }else if(work.kind==='feed'){
+    const s=(work.scene as ReturnType<typeof feed>).state;if(s.given&&s.given!==heard.given){heard.given=s.given;heard.munch=3.2}
+    heard.munch=Math.max(0,heard.munch-dt);hear.bed('chew',Math.max(.85*s.chew,heard.munch>0&&heard.munch<2.7?.7:0))
+    if(s.carry==='treat'&&s.close>.75&&(heard.sniff-=dt)<=0){heard.sniff=.95;hear.sniff(.7)}
+   }else{
+    const s=(work.scene as Awaited<ReturnType<typeof lead>>).state;if(s.open>.02&&!heard.bolt){heard.bolt=1;hear.play('bolt2',1,.2)}
+    if(s.phase==='free'&&!heard.free){heard.free=true;hear.play('blow',.8,.1)}
+    hear.bed('wind',mix(.55,1,clip((s.horse-3)/6)))
+   }
+   if(work.kind!=='lead')hear.bed('wind',.5)
+   return
+  }
+  hear.still();hear.bed('wind',.55)
+  if(!meet)return
+  if(way==='in'&&!heard.bolt&&walked>.12)heard.bolt=hear.play('bolt1',1,.25)||walked>1.2?1:0
+  const s=meet.state,at=side(meet.nose)
+  // It takes in who that is, and later the hand.
+  if(guest?.mood.manner.door==='comes'&&way!=='back'&&s.t>2.1&&!heard.came){heard.came=true;hear.sniff(.6,at)}
+  if(s.contact&&s.stroke<.5){if((heard.sniff-=dt)<=0){heard.sniff=1.02;hear.sniff(1,at)}}else heard.sniff=Math.min(heard.sniff,.12)
+  if(s.blew>heard.blew+.2)hear.play('blow',.9,at);heard.blew=s.blew
  }
  // One picture further. `calm` is for people who get sick of moving cameras.
  function step(dt:number,h:Hand,calm:boolean,thingAt?:Hung){
@@ -91,7 +125,7 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
   if(work){
    // When it is over the hand goes down and one looks at the horse.
    const end=work.over>0;if(end)work.over+=dt
-   work.scene.step(dt,end?{x:.98,y:-.98,down:false,on:false}:h,w,H);return
+   work.scene.step(dt,end?{x:.98,y:-.98,down:false,on:false}:h,w,H);listen(dt);return
   }
   if(!stall)return
   view(dt,calm);const c=set.camera;c.position.copy(lens.from);c.fov=lens.fov;c.aspect=w/H;c.lookAt(lens.to);c.updateProjectionMatrix();c.updateMatrixWorld()
@@ -100,6 +134,7 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
    for(let left=dt;left>1e-5;left-=1/30)set.ground(horse,meet.step(Math.min(left,1/30),lens.from,{ray:ray.ray,on:h.on&&reads<.3,speed,...(pointed&&things?{thing:{at:things.middle(pointed),kind:pointed}}:reading&&things?{thing:{at:things.slate(),kind:'slate'}}:{})}))
    const wants=h.on&&!pointed&&reads<.1&&walked>1&&meet.state.off<.85&&guest?.mood.manner.door!=='turns';shown=clip(shown+(wants?dt/.35:-dt/.3));palm.hold(meet.hand,shown,c)
   }
+  listen(dt)
  }
  const box_=(p:T.Vector3,half:readonly [number,number])=>{
   // The part of the page, from 0 to 1, that a thing in the barn covers.
