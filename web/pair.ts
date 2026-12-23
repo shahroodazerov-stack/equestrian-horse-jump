@@ -26,7 +26,7 @@ import {saddlery} from './tack'
 import {breakover,bearingToe,heelRoll} from './hoof'
 import {quarters} from './pelvis'
 import {gaits,trunkWave} from './horse/gait-trunk'
-import {swingLift} from './horse/gait-limb'
+import {curl,swingLift} from './horse/gait-limb'
 import {plume} from './tail'
 import {balance,bendJoint,reach,turnAids} from './equitation'
 import {placeLeg,yieldPastern,arrivalSpeed,receivingAngle} from './limb'
@@ -403,7 +403,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const carryFore=foreCarry(s),knees=swingLift(stride,s[36],stay,air)
   const fall=revision>=20?arrivalSpeed(s[43],s[42],incoming,xc?localHeight:undefined):0
   for(let i=0;i<4;i++){
-   const fore=!!(i%2),side=i<2?-1:1,z=.167*side,l=48+i*4,toe=V(s[l],s[l+1],s[l+2]);let flex=s[l+3],carry=0
+   const fore=!!(i%2),side=i<2?-1:1,z=.167*side,l=48+i*4,toe=V(s[l],s[l+1],s[l+2]);let flex=s[l+3]*(air?1:curl(stride,fore)),carry=0
    if(fore){
     toe.x+=carryFore
     const high=Math.max(0,xc?toe.y+s[33]-localHeight(toe.x,toe.z):toe.y)

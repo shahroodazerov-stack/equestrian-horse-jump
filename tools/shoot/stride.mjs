@@ -1,6 +1,7 @@
 // A sheet of twelve pictures over one stride or one jump, seen from the side by
 // a camera that travels with the horse, as Muybridge had it.
-//   npx tsx tools/shoot/stride.mjs OUT.png canter        walk, trot, canter, gallop, jump
+//   npx tsx tools/shoot/stride.mjs OUT.png canter        trot, canter, gallop, jump (the
+//                                                      ride of shoot.mjs walks for less than a stride)
 //   FILM=1 npx tsx tools/shoot/stride.mjs OUT.png canter  writes OUT.mp4 as well, at half speed
 // N=12 pictures, SIDE=left looks from the other side, W and H size of one picture,
 // LENS=metres,height,field of view, BASE as in shoot.mjs. Every picture takes three
@@ -16,7 +17,7 @@ import {schooling} from '../../content/courses.ts'
 import {trails} from '../../content/country.ts'
 
 const [out='stride.png',what='canter']=process.argv.slice(2),n=Number(process.env.N||12),W=Number(process.env.W||480),H=Number(process.env.H||360),film=process.env.FILM==='1'
-const [far,high,fov]=(process.env.LENS||(what==='jump'?'9,1.35,27':'8.5,1.12,20')).split(',').map(Number),side=process.env.SIDE==='left'?-1:1
+const [far,high,fov]=(process.env.LENS||(what==='jump'?'9,1.35,27':'8.5,1.2,21.5')).split(',').map(Number),side=process.env.SIDE==='left'?-1:1
 const wasm=new WebAssembly.Module(readFileSync('public/ride.wasm'))
 // The same rides that shoot.mjs shows, so that a tick means the same moment.
 let site=0,run
@@ -30,10 +31,10 @@ if(what==='gallop'){
 // lands after the moment in the air, or the first jump from its last stride on.
 const want={walk:1,trot:2,canter:3,gallop:4}[what],states=[],at=k=>states[Math.round(k)-1];let from=0,to=0
 const limit=site?120*20:run.rec.ticks
-while(!run.finished&&run.s[0]<limit&&!to){
+while(!run.finished&&run.s[0]<limit&&(!to||states.length<to)){
  const m=empty();if(site){m[6]=0;if(run.s[0]<4)m[5]=1;m[1]=.12}
  run.step(m);const s=run.s.slice(),last=states.at(-1);states.push(s)
- if(!last)continue
+ if(!last||to)continue
  if(what==='jump'){
   if(s[19]>=0&&last[19]<0)from=s[0]-20
   if(from&&s[19]<0&&last[19]>=0)to=s[0]+52

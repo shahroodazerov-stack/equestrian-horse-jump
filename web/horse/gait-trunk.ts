@@ -31,14 +31,14 @@ export type Trunk={pitch:number,height:number,neck:number,face:number,beat:numbe
 // held, and back over the landing. The canter takes longer to come back.
 export function trunkWave(phase:number,gaits:Gaits,loaded:number,astride:number):Trunk{
  const walk=loaded*gaits.walk,trot=loaded*gaits.trot,canter=astride*gaits.canter,{gallop}=gaits
- const two=2*phase,tip=TIP-.45*gallop,air=AIR-.25*gallop,rock=.070+.022*gallop,nod=.070+.018*gallop
+ const two=2*phase,tip=TIP-.45*gallop,air=AIR-.25*gallop,rock=.070+.045*gallop,nod=.070-.025*gallop
  // .044 sin and .024 sin are the rocking and the rise of the riding core.
  return {
-  pitch:walk*.044*cos(two-FORE)+canter*(rock*cos(phase-tip)-.044*Math.sin(phase-1.2)),
-  height:-walk*(.007*cos(two-FORE)+.024*Math.sin(two)),
-  neck:-walk*.131*cos(two-FORE)+trot*.035*cos(two-.75)+canter*nod*cos(phase-air),
+  pitch:walk*.062*cos(two-FORE)+canter*(rock*cos(phase-tip)-.044*Math.sin(phase-1.2)),
+  height:-walk*.024*Math.sin(two),
+  neck:-walk*.182*cos(two-FORE)+trot*.035*cos(two-.75)+canter*nod*cos(phase-air),
   // The poll opens a little after the neck has gone down.
-  face:walk*.044*cos(two-FORE-1.05)+trot*.004*cos(two-.75)-canter*.082*(1-.35*gallop)*cos(phase-.70),
+  face:walk*.060*cos(two-FORE-1.05)+trot*.004*cos(two-.75)-canter*.082*(1-.35*gallop)*cos(phase-.70),
   beat:cos(phase-air)
  }
 }
