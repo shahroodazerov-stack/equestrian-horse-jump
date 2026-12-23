@@ -324,7 +324,10 @@ canvas#arena{transition:opacity .5s}
 canvas#arena.away{opacity:0}
 /* A wide flap would lie over the face of the horse. The picture gives way. */
 @media (min-width:761px) and (min-aspect-ratio:10/11){
- body:has(#ui>.over.wide) canvas#arena{transform:translateX(calc(.72*(min(56rem,88vw) - var(--flap))))}
+ /* A sheet of paper covers less: the picture only grows, away from its left
+    edge, until the horse stands beside the sheet. */
+ body:has(#ui:is([data-page=guide],[data-page=design])>.over.wide) canvas#arena{transform:scale(1.3);transform-origin:0 58%}
+ body:has(#ui:not([data-page=guide],[data-page=design])>.over.wide) canvas#arena{transform:translateX(calc(.72*(min(56rem,88vw) - var(--flap))))}
  body:has(#ui>.hub) canvas#arena{transform:translateX(calc(.5*(min(44rem,50vw) - var(--flap))))}
  body:has(#ui[data-enter]) canvas#arena{transition:opacity .5s,transform .2s cubic-bezier(.2,.75,.3,1)}
 }

@@ -30,6 +30,8 @@ export function nextup(c:Course,i:number,horse:number,wide:boolean,on:boolean){
  on=on&&!!c.g[i]&&c.mode!==1
  if(box.hidden===on)box.hidden=!on
  if(!on)return
+ // Before the start the first two fences count, not the line of the start.
+ if(!c.g[i].k&&!c.g[i].num)i=following(c,i,wide)
  const j=following(c,i,wide),is=c.id+'/'+i+'/'+j
  if(is!==shown){
   const old=rows,list=[i,j].filter(n=>n>=0)
