@@ -3,16 +3,19 @@
 import type * as T from 'three'
 import {weather as trodden} from '../nature/track'
 import {onVenue} from '../venue/parts'
-import {conditionsOf,weather,weatherAt} from './conditions'
-import {moodOf,moods} from './moods'
+import {conditionsOf,dry,weather,weatherAt} from './conditions'
+import {moodFor} from './moods'
+import {show} from './nightfall'
+import {dampOf} from './places'
 import {driftClouds,turnLight} from './turn'
 import {soak,soakFor,soakWith,type Kind} from './soak'
 
 onVenue('mood',({scene,course})=>{
- const name=moodOf(course)
- scene.userData.mood=name&&moods[name]
+ scene.userData.mood=moodFor(course)
  return undefined
 })
+// The house lights go down in Geneva, and Doha switches its lamps on.
+onVenue('night',({scene,course,low})=>show(scene,course,low))
 // Shadows of clouds drift over the place, wherever a photographed sky lights it.
 onVenue('clouds',({scene,course})=>{
  const light=scene.getObjectByName('Distant shadow') as T.DirectionalLight|undefined,drift=light&&driftClouds(light,course)
@@ -25,16 +28,17 @@ onVenue('turn',({scene,course,sun})=>{
  return turn&&{update:s=>turn.update(s[0]/120),dispose:turn.dispose}
 })
 onVenue('wet',({scene,course,low})=>{
- const wet=soakFor(course,low)
+ // Some places are still damp from the night. The horse feels nothing of it.
+ const damp=dampOf(course),own=conditionsOf(course),dew=damp>own.wet&&!own.wet&&!own.rain&&!own.change?.rain,wet=soakFor(damp>own.wet?{...course,conditions:{...(course.conditions??dry),wet:damp}}:course,low,undefined,dew)
  const skin=(name:string,kind:Kind)=>{const o=scene.getObjectByName(name) as T.Mesh|undefined;if(o)soak(o.material as T.Material,kind)}
  if(!course.land)skin('Competition surface',course.circuit?.sand||course.mode===1?'sand':'turf')
  skin('Standing blades','foliage');skin('Distant blades','foliage')
  // The track through a landscape draws its own mud and puddles.
  trodden.value.x=0
  if(!wet)return
- const w=conditionsOf(course),now=weather()
+ const w=own,now=weather()
  return {update:s=>{
   const seconds=s[0]/120
-  weatherAt(w,seconds,now);soakWith(now,seconds);trodden.value.x=now.wet
+  weatherAt(w,seconds,now);now.wet=Math.max(now.wet,damp);soakWith(now,seconds);trodden.value.x=now.wet
  }}
 })

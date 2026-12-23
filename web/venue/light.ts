@@ -8,6 +8,7 @@ import {bankAxis} from '../floodlights'
 import {fordLight} from '../ford'
 import {fieldTrees} from '../groves'
 import {fieldLight} from '../stadium-light'
+import {nightfall} from '../light/nightfall'
 import {followSun} from '../sun'
 import {illumination} from './illumination'
 type Measured=ReturnType<typeof lightVenue>|undefined
@@ -40,7 +41,7 @@ export function venueLight(sc:T.Scene,c:Course,o:{measured:Measured,light:Return
  }
  if(c.mode===2&&c.land&&measured)sc.fog=measured.fog
  o.finish?.()
- sc.fog=measured?.fog??new T.FogExp2(c.mode===2?0xb4cade:noon?0xc1d4e6:light.fog,c.night?.0042:light.late?.00235:noon?.00271:.00185)
+ sc.fog=measured?.fog??nightfall(sc,c,main,rim)??new T.FogExp2(c.mode===2?0xb4cade:noon?0xc1d4e6:light.fog,c.night?.0042:light.late?.00235:noon?.00271:.00185)
  main.castShadow=true;main.shadow.mapSize.setScalar(o.low?512:o.rich?3072:1536);Object.assign(main.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:.5,far:98})
  const sun=followSun(main,c.mode===1?21:31,light.sun)
  if(indoor)main.shadow.intensity=.71

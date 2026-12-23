@@ -55,19 +55,22 @@ const now={value:new T.Vector4()}
 // the open sky. `area` is the middle and the size of the map in the world, x and z.
 export type Shelter={map:T.Texture,area:[number,number,number,number],top:number}
 const roof={map:{value:null as T.Texture|null},area:{value:new T.Vector4()},top:{value:1}}
-let active=false,light=false,covered=false
+let active=false,light=false,covered=false,dew=false
 // Everything that can get wet, without keeping any of it alive.
 const known=new WeakSet<T.Material>(),alive=new Set<WeakRef<T.Material>>()
-const label=()=>active?'-soak'+(light?'-low':'')+(covered?'-roof':''):''
+// The pair and what it wears. Dew on the ground leaves them dry.
+const worn=new WeakSet<T.Material>()
+const wetting=(m:T.Material)=>active&&!(dew&&worn.has(m))
+const label=(m:T.Material)=>wetting(m)?'-soak'+(light?'-low':'')+(covered?'-roof':''):''
 
 // Once for each place. Returns whether anything will be wet there.
-export function soakFor(c:Course,low:boolean,shelter?:Shelter){
- const was=label()
- active=everWet(conditionsOf(c));light=low;covered=!!shelter
+export function soakFor(c:Course,low:boolean,shelter?:Shelter,onlyGround=false){
+ const all=[...alive].flatMap(ref=>{const m=ref.deref();if(!m)alive.delete(ref);return m?[[m,label(m)] as const]:[]})
+ active=everWet(conditionsOf(c));dew=onlyGround;light=low;covered=!!shelter
  if(shelter){roof.map.value=shelter.map;roof.area.value.set(...shelter.area);roof.top.value=shelter.top}
  now.value.set(0,0,0,0)
  // Materials made before this, or kept from the last place, follow.
- for(const ref of alive){const m=ref.deref();if(!m)alive.delete(ref);else if(label()!==was)m.needsUpdate=true}
+ for(const [m,was] of all)if(label(m)!==was)m.needsUpdate=true
  return active
 }
 export function soakWith(w:Weather,seconds:number){now.value.set(w.wet,w.rain,seconds%4096,w.gust)}
@@ -208,11 +211,11 @@ export function soak<M extends T.Material>(m:M,kind:Kind):M{
  if(known.has(m)||!(m instanceof T.MeshStandardMaterial||m instanceof T.MeshLambertMaterial))return m
  known.add(m);alive.add(new WeakRef(m))
  const compile=m.onBeforeCompile,key=m.customProgramCacheKey,id=key.call(m),k=kinds[kind]
- m.customProgramCacheKey=()=>id+(active?label()+'-'+kind:'')
+ m.customProgramCacheKey=()=>id+(wetting(m)?label(m)+'-'+kind:'')
  m.onBeforeCompile=(shader,r)=>{
   compile.call(m,shader,r)
   // A copy of a wet material that calls the first one's shader is wet already.
-  if(!active||shader.fragmentShader.includes('soakNow'))return
+  if(!wetting(m)||shader.fragmentShader.includes('soakNow'))return
   const standard=m instanceof T.MeshStandardMaterial,source=shader.fragmentShader,ground=k.hold>0,hair=kind==='coat'&&source.includes('returnWeight')
   let text=before(source,['void main()'],pars(light,ground,covered)+' float soakBead=1.'+(standard?';\n':',soakGloss=.5;\n'))
   text=text&&before(text,standard?['#include <lights_physical_fragment>']:['#include <lights_lambert_fragment>'],surface(k,source+(standard?'roughnessFactor':''),ground,kind,light,covered))
@@ -222,7 +225,7 @@ export function soak<M extends T.Material>(m:M,kind:Kind):M{
   if(covered)Object.assign(shader.uniforms,{soakRoof:roof.map,soakArea:roof.area,soakTop:roof.top})
   shader.fragmentShader=text
  }
- if(active)m.needsUpdate=true
+ if(wetting(m))m.needsUpdate=true
  return m
 }
 
@@ -235,7 +238,7 @@ export function soakPair(root:T.Object3D){
   if(!(o instanceof T.Mesh))return
   for(const m of [o.material].flat() as T.Material[]){
    const id=m.customProgramCacheKey(),kind=(wears.find(([re])=>re.test(id))??parts.find(([re])=>re.test(o.name)||re.test(m.name)))?.[1]
-   if(kind)soak(m,kind)
+   if(kind){worn.add(m);soak(m,kind)}
   }
  })
 }

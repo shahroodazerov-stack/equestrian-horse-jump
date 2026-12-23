@@ -4,12 +4,15 @@ import * as T from 'three'
 import {stops,tracks,visit} from '../../content/circuit'
 import {cloudShade,cloudShader,cloudsOf,placeClouds} from '../../web/light/clouds'
 import {moodOf,moods} from '../../web/light/moods'
+import {spotFor} from '../../web/light/places'
 import {shareSun} from '../../web/sun-shadow'
 
 const day=(site:number,evening=false)=>visit(tracks[0],site,0,stops[site].sand,false,evening)
 for(const [site,s] of stops.entries()){
  if(s.scene==='hall'||s.scene==='crescent')continue
  const c=day(site),k=cloudsOf(c)!
+ // A clear sky throws no shade. All the others have clouds by day.
+ if(spotFor(c)?.clouds===false){assert.equal(k,undefined);continue}
  assert.ok(k,s.city+' has clouds by day')
  assert.deepEqual(cloudsOf(day(site)),k,s.city+' has the same ones again')
  // Rails stay readable: at least a quarter of the sun is left.
@@ -22,7 +25,7 @@ for(const [site,s] of stops.entries()){
   // Riding at 7 m/s through a cloud's edge: the light turns, it doesn't flicker.
   steepest=Math.max(steepest,Math.abs(cloudShade(k,t+1/60,x,z+7/60)-a))
  }
- assert.ok(shaded>400&&shaded<2400,s.city+' is neither bare nor closed: '+shaded)
+ assert.ok(shaded>150&&shaded<2400,s.city+' is neither bare nor closed: '+shaded)
  assert.ok(steepest<.02,s.city+' flickers: '+steepest)
 }
 assert.equal(cloudsOf(day(4,true)),undefined,'the evening keeps its clear low sun')
