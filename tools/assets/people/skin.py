@@ -7,6 +7,9 @@ NAME.webp          pigment: red brown pigment, green blood, blue lips. .5 is the
                    tone of the rider, so any of the seven skin tones can wear it
 NAME-relief.webp   slope of the surface across (left half) and up (right half)
 NAME-shade.webp    red open sky, green how thin the flesh is, blue oil
+NAME-sun.webp      how low and how high the sun may stand before nose, chin,
+                   helmet or strap hide it: twelve bearings, 30 degrees apart,
+                   low edges in the upper two rows, high edges in the lower two
 """
 import os, pickle, sys
 import numpy as np
@@ -122,10 +125,46 @@ def pits(h, at, size, deep, mx, my):
 
 
 # How each skin has lived: lines, pores, freckles, blood near the surface, brown patches, beard, and the photographs it borrows from.
-LIFE = dict(elena=dict(lines=.50, pores=.85, freckle=.35, blood=1.0, patch=.8, beard=0., photo='young_caucasian_female/young_lightskinned_female_diffuse', old='middleage_caucasian_female/middleage_lightskinned_female_diffuse', seed=3),
+LIFE = dict(elena=dict(lines=.50, brows=1.5, pores=.85, freckle=.35, blood=1.0, patch=.8, beard=0., photo='young_caucasian_female/young_lightskinned_female_diffuse', old='middleage_caucasian_female/middleage_lightskinned_female_diffuse', seed=3),
             marcus=dict(lines=.55, pores=1.15, freckle=.12, blood=.75, patch=1.0, beard=1., photo='young_african_male/young_darkskinned_male_diffuse', old='middleage_african_male/middleage_darkskinned_male_diffuse', seed=8),
-            marta=dict(lines=1.0, pores=.95, freckle=1.0, blood=1.25, patch=.9, beard=0., photo='../../skins/skins/toigo_light_skin_female_ginger/young_lightskinned_female_diffuse_ginger', old='old_caucasian_female/old_lightskinned_female_diffuse', seed=5))
+            marta=dict(lines=1.0, brows=1.45, pores=.95, freckle=1.0, blood=1.25, patch=.9, beard=0., photo='../../skins/skins/toigo_light_skin_female_ginger/young_lightskinned_female_diffuse_ginger', old='old_caucasian_female/old_lightskinned_female_diffuse', seed=5))
 RED = ['young_caucasian_female/young_lightskinned_female_diffuse', 'young_caucasian_female2/young_lightskinned_female_diffuse2', 'young_asian_female/young_lightskinned_female_diffuse3', 'young_caucasian_male2/young_lightskinned_male_diffuse2', 'middleage_caucasian_female/middleage_lightskinned_female_diffuse']
+
+
+BEARINGS, TILE = 12, (384, 288)
+
+
+def horizon(part, V, F, at, f):
+    """The coarse shadow picture of the game cannot draw a nose or a peak on a face. This can: for
+    each point and each bearing, the part of the sky arc in which the sun reaches it."""
+    import trimesh
+    from scipy.ndimage import gaussian_filter as blur, median_filter
+    from trimesh.ray.ray_pyembree import RayMeshIntersector
+    w_, h_ = TILE
+    X, Y = np.meshgrid(np.arange(w_) + .5, np.arange(h_) + .5); q = np.c_[at * [w_ / WIDE, h_ / HIGH], np.zeros(len(at))]
+    loc, i, t = RayMeshIntersector(trimesh.Trimesh(q, f, process=False), scale_to_box=False).intersects_location(np.c_[X.ravel(), Y.ravel(), np.full(X.size, 9.)], np.tile([0, 0, -1.], (X.size, 1)), multiple_hits=False)
+    a, b, c = (q[f[t, k], :2] for k in range(3)); p = loc[:, :2]; cr = lambda u, v: u[:, 0] * v[:, 1] - u[:, 1] * v[:, 0]; A = cr(b - a, c - a); B = np.stack([cr(b - p, c - p), cr(c - p, a - p), cr(a - p, b - p)], 1) / A[:, None]
+    P, N = ((part[k][f[t]] * B[..., None]).sum(1) for k in ('p', 'n')); N /= np.linalg.norm(N, axis=1, keepdims=True)
+    on = np.zeros(w_ * h_, bool); on[i] = True; on = on.reshape(h_, w_); from scipy.ndimage import distance_transform_edt; near = distance_transform_edt(~on, return_distances=False, return_indices=True)
+    ray = RayMeshIntersector(trimesh.Trimesh(V, F, process=False)); org = P + N * .0009; n = len(P); el = np.radians(np.arange(-60, 91, 7.5)); m = len(el); out = np.zeros((2, BEARINGS, h_, w_))
+    way = lambda az, e: np.stack([np.cos(e) * np.cos(az), np.sin(e), np.cos(e) * np.sin(az)], -1); free = lambda o, d: ~ray.intersects_any(o, d)
+    for k in range(BEARINGS):
+        az = 2 * np.pi * k / BEARINGS; D = way(az, el); face = N @ D.T; seen = np.zeros((n, m), bool)
+        for j in range(m):
+            g = face[:, j] > .03; seen[g, j] = free(org[g], np.tile(D[j], (int(g.sum()), 1)))
+        blind = face <= .03                                                # turned away: the light itself decides there
+        best, lo, hi, now, start = np.zeros(n), np.zeros(n, int) - 1, np.zeros(n, int) - 1, np.zeros(n), np.full(n, -1)
+        for j in range(m):                                                 # the brightest unbroken stretch of the arc
+            ok = seen[:, j] | blind[:, j]; start = np.where(ok & (start < 0), j, start); now = np.where(ok, now + seen[:, j] * np.maximum(face[:, j], 0) * np.cos(el[j]) + 1e-6, 0); better = ok & (now > best); best[better] = now[better]; lo[better] = start[better]; hi[better] = j; start = np.where(ok, start, -1)
+        edge = []
+        for at_, step in ((lo, -1), (hi, 1)):
+            end = (at_ + step < 0) | (at_ + step >= m) | (at_ < 0); good, bad = el[np.clip(at_, 0, m - 1)].copy(), el[np.clip(at_ + step, 0, m - 1)].copy(); g = ~end
+            for _ in range(4):
+                e = (good + bad) / 2; s = free(org[g], way(np.full(int(g.sum()), az), e[g])); good[g] = np.where(s, e[g], good[g]); bad[g] = np.where(s, bad[g], e[g])
+            e = (good + bad) / 2; e[end] = step * np.pi / 2; edge.append(np.where(at_ < 0, -step * .35, e))
+        for s in (0, 1):
+            z = np.zeros(w_ * h_); z[i] = edge[s] / np.pi + .5; z = z.reshape(h_, w_); out[s, k] = blur(median_filter(z[near[0], near[1]], 7), 1.2)
+    return np.vstack([np.hstack([out[s, r * 6 + c] for c in range(6)]) for s in (0, 1) for r in (0, 1)])
 
 
 def maps(part, parts, name, fit, data, out, brow=None):
@@ -206,7 +245,7 @@ def maps(part, parts, name, fit, data, out, brow=None):
     z = np.clip(blob(np.c_[abs(q[:, 2]), q[:, 1]], [10, tip[1] + 2], [17, 15]) + .7 * blob(np.c_[abs(q[:, 2]), q[:, 1]], [26, tip[1] + 4], [14, 14]), 0, 1); shy = np.exp(-(lids.query(q / 1000)[0] * 1000 / 7) ** 2)
     pits(h, a, (.15 + .15 * z) * rng.uniform(.75, 1.35, len(q)), life['pores'] * (.036 + .085 * z) * rng.uniform(.4, 1.5, len(q)) * (1 - .8 * shy), mx, my)
     # Lines that photographs of older faces show in the same places: at the eye, beside the nose, across the brow.
-    lum = calm(np.log(np.maximum(photo(life['old']).mean(-1), .003)), 14) * 1.; crease = np.clip(-band(lum, 1.4, 8.) - .03, 0, .15); old = blur(crease, 1.7) * (1 - smooth(P[..., 1], 26, 40) * smooth(side, 40, 52)) * smooth(P[..., 1], -34, -20) * smooth(P[..., 0], mouth[0] - 80, mouth[0] - 60) * (1 - smooth(lip, 0, .2)) * smooth(L, 1., 3.) * (1 - .8 * ears)
+    lum = calm(np.log(np.maximum(photo(life['old']).mean(-1), .003)), 14) * 1.; crease = np.clip(-band(lum, 1.4, 8.) - .03, 0, .15); old = blur(crease, 1.7) * (1 - smooth(P[..., 1], 20, 32) * smooth(side, 24, 38)) * smooth(P[..., 1], -34, -20) * smooth(P[..., 0], mouth[0] - 80, mouth[0] - 60) * (1 - smooth(lip, 0, .2)) * smooth(L, 1., 3.) * (1 - .8 * ears)
     h -= life['lines'] * .9 * old
     # Lines made by squinting into the sun: a fan from the outer corner, two folds under the lid.
     for k in (-1, 1):
@@ -245,6 +284,7 @@ def maps(part, parts, name, fit, data, out, brow=None):
         u = (i + rng.random(len(pp))) / M * .35; a_ = rng.random(len(pp)) * 2 * np.pi; rr = np.sqrt(u); d = -(nn * np.sqrt(1 - u)[:, None] + tt * (rr * np.cos(a_))[:, None] + ss * (rr * np.sin(a_))[:, None]); org = pp - nn * .0003
         loc, ri, _ = solid.intersects_location(org, d, multiple_hits=False); x = np.full(len(pp), .05); x[ri] = np.linalg.norm(loc - org[ri], axis=1); thick += np.exp(-x / .0042) / M
     thin = np.zeros(w.shape); thin[w] = thick * (1 - np.exp(-(cKDTree(part['rim']).query(Q.bake(part['r'])[w])[0] / .015) ** 2)); near = Q.near; open_, thin = (blur(a[near[0], near[1]], s_) for a, s_ in ((open_, .9), (thin, 1.4)))
+    sun = horizon(part, np.vstack(V), np.vstack(F), at, f)
     size = (WIDE // 2, HIGH // 2); grow = lambda a: np.asarray(Image.fromarray(a.astype('f')).resize(size, Image.BICUBIC)); less = lambda a: np.asarray(Image.fromarray(a.astype('f')).resize(size, Image.BOX))
     oil = np.clip(.42 + .40 * oily + .22 * red_lip - .16 * cheek - .10 * beard + .07 * n1 + .10 * value(P / 24., 15), 0, 1)
 
@@ -252,8 +292,9 @@ def maps(part, parts, name, fit, data, out, brow=None):
     scale = lambda a, k: fill(.5 + a * k)
     os.makedirs(out, exist_ok=True)
     Image.fromarray(to8(scale(brown + (hollow - .2) * .50 * (1 - red_lip), .22), scale(blood + (hollow - .2) * .12, .22), fill(red_lip * .9))).save(f'{out}/{name}.webp', quality=92, method=6)
-    Image.fromarray(np.hstack([to8(.5 + across * .625)[..., 0], to8(.5 + up * .625)[..., 0]])).save(f'{out}/{name}-relief.webp', quality=88, method=6)
+    Image.fromarray(np.hstack([to8(.5 + across * .625)[..., 0], to8(.5 + up * .625)[..., 0]])).save(f'{out}/{name}-relief.webp', quality=82, method=6)
     Image.fromarray(to8(grow(open_), grow(np.clip(thin * 1.25, 0, 1)), less(oil))).save(f'{out}/{name}-shade.webp', quality=88, method=6)
+    Image.fromarray(to8(sun)[..., 0]).save(f'{out}/{name}-sun.webp', quality=86, method=6)
     part['uv'] = np.stack([at[:, 0] / WIDE, 1 - at[:, 1] / HIGH], 1)
     # What lies in the sockets and the mouth reads one dark, wet corner of the sheet.
     part['c'][:, 3] = (head | throat) * 1.
@@ -265,7 +306,7 @@ def maps(part, parts, name, fit, data, out, brow=None):
     for _ in range(5):
         s_ = np.zeros(len(q)); np.add.at(s_, e[:, 0], bend[e[:, 1]]); np.add.at(s_, e[:, 1], bend[e[:, 0]]); bend = .4 * bend + .6 * s_ / np.maximum(num, 1)
     part['c'][:, 1] = np.clip(bend[own] / .33, 0, 1); print('bend', np.percentile(bend, [10, 50, 90, 99]).round(3))
-    print({k: os.path.getsize(f'{out}/{name}{k}.webp') // 1024 for k in ('', '-relief', '-shade')}, 'KB')
+    print({k: os.path.getsize(f'{out}/{name}{k}.webp') // 1024 for k in ('', '-relief', '-shade', '-sun')}, 'KB')
 
 
 if __name__ == '__main__':

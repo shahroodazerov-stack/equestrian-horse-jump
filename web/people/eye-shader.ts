@@ -2,7 +2,7 @@
 // blood in it, shade from the lids, a line of tears, and the horizon and the
 // sunlit ground mirrored in it, which is what tells a glance from a hole.
 import * as T from 'three'
-import {around,lamps} from './skin-shader'
+import {around,beyond,lamps} from './skin-shader'
 
 // Middle bearing, half width, heights of the two corners, then three numbers
 // each for the curve of the upper and the lower lid. From dress.py.
@@ -31,6 +31,7 @@ export function eyeMaterial(o:{iris:Iris,lids:[Lids,Lids],globe:number,brim:read
      #include <skinnormal_vertex>
      bent_=normalMatrix*objectNormal;objectNormal=keep;}`)
    .replace('#include <begin_vertex>','#include <begin_vertex>\n ball=_rest*2.;side_=color.r>.5?1.:-1.;open_=color.b;\n // A closing lid presses the clear front back into its socket.\n transformed-=normalize(normal)*(max(0.,ballR(acos(clamp(normalize(_rest).x,-1.,1.)))-1.)*ball_+.0003)*smoothstep(.12,.5,shut);')
+   .replace('#include <shadowmap_vertex>',beyond)
    .replace('#include <project_vertex>',`#include <project_vertex>
     #ifdef USE_SKINNING
      frame_=mat3(modelViewMatrix)*mat3(skinMatrix);
@@ -48,6 +49,8 @@ export function eyeMaterial(o:{iris:Iris,lids:[Lids,Lids],globe:number,brim:read
       mix(mix(hh(i+vec3(0,0,1)),hh(i+vec3(1,0,1)),f.x),mix(hh(i+vec3(0,1,1)),hh(i+vec3(1,1,1)),f.x),f.y),f.z);}
     float iris_,lid_,wet_,tear_;vec3 bowl_,clear_,tone_;
     void lamp(vec3 L,vec3 lit,vec3 V,inout ReflectedLight sum){
+     // The peak keeps a high sun out.
+     {vec3 h=normalize(transpose(frame_)*L);float az=atan(h.z*side_,h.x),top=brim.x+brim.y*az+brim.z*az*az;lit*=1.-smoothstep(top-.03,top+.04,asin(clamp(h.y,-1.,1.)));}
      // The iris is a bowl: the side away from the lamp lights up.
      float w=max(0.,dot(normalize(vNormal),L)*.80+.20),b=max(0.,dot(bowl_,L));
      sum.directDiffuse+=lit*tone_*.31831*mix(w*vec3(1.,.94,.90),vec3(b*1.5),iris_)*lid_;
@@ -76,7 +79,7 @@ export function eyeMaterial(o:{iris:Iris,lids:[Lids,Lids],globe:number,brim:read
    .replace('#include <map_fragment>',`
     vec3 b_=normalize(ball),h_=turn*b_;float th=acos(clamp(b_.x,-1.,1.));
     int k_=side_>0.?10:0;float az=atan(h_.z*side_,h_.x),el=asin(clamp(h_.y,-1.,1.)),t_=(az-lids[k_])/lids[k_+1],w_=sqrt(max(0.,1.-t_*t_)),line_=mix(lids[k_+2],lids[k_+3],t_*.5+.5);
-    float up_=line_+w_*(lids[k_+4]+lids[k_+5]*t_+lids[k_+6]*t_*t_)-shut*cos(az),down_=line_+w_*(lids[k_+7]+lids[k_+8]*t_+lids[k_+9]*t_*t_);
+    float up_=line_+w_*(lids[k_+4]+lids[k_+5]*t_+lids[k_+6]*t_*t_)-shut*.72*cos(az),down_=line_+w_*(lids[k_+7]+lids[k_+8]*t_+lids[k_+9]*t_*t_);
     float du=up_-el,dd=el-down_;
     // Rest pose geometry of the clear front, and where the bent ray meets the iris.
     vec3 P=b_*ballR(th),nc=normalize(mix(b_,normalize(P-vec3(far_,0.,0.)),smoothstep(LIM+.05,LIM-.03,th)));
@@ -117,7 +120,7 @@ export function eyeMaterial(o:{iris:Iris,lids:[Lids,Lids],globe:number,brim:read
      // What enters by the clear front gathers in the iris.
      reflectedLight.indirectDiffuse+=all_*.31831*tone_*lid_*mix(vec3(.98,.95,.93),vec3(1.5),iris_);
      vec3 r=reflect(-geometryViewDir,clear_);float f=.026+.974*pow(1.-max(0.,dot(clear_,geometryViewDir)),5.);
-     reflectedLight.indirectSpecular+=mirror(r,geometryViewDir,.03)*f*wet_*1.7;
+     reflectedLight.indirectSpecular+=mirror(r,geometryViewDir,.03)*f*wet_*1.7*(1.-.85*exp(-pow((th-LIM-.02)/.075,2.)));
      // The tears along the lower lid stand up and catch the light from in front.
      vec3 n=normalize(clear_+.75*normalize(frame_*(transpose(turn)*vec3(0.,1.,0.))));
      reflectedLight.indirectSpecular+=mirror(reflect(-geometryViewDir,n),geometryViewDir,.10)*tear_*.34;}`)

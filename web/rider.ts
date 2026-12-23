@@ -25,22 +25,23 @@ export type Build={fold:number,nod:number,pitch:number,hip:number,thigh:number,s
 type Asset={fit:Build,bones:string[],parts:Map<string,{geometry:T.BufferGeometry,base:number}>,skin:SkinMaps}
 const people=['elena','marcus','marta'] as const,assets:(Asset|undefined)[]=[]
 const waiting:(Promise<void>|undefined)[]=[]
-async function picture(url:string,one=false){
+async function picture(url:string,one=false,tiles=false){
  const img=new Image();img.src=url;await img.decode()
  const t=new T.Texture(img);t.anisotropy=8;t.colorSpace=T.NoColorSpace
  // Slopes are grey, so they take a quarter of the memory.
  if(one)t.format=T.RedFormat
+ if(tiles){t.generateMipmaps=false;t.minFilter=T.LinearFilter;t.anisotropy=1}
  t.needsUpdate=true
  return t
 }
 export function loadRider(which:number){
  return waiting[which]??=Promise.all([
-  new GLTFLoader().loadAsync(`./rider/${people[which]}.glb`).then(withLite),picture(`./rider/${people[which]}.webp`),picture(`./rider/${people[which]}-relief.webp`,true),picture(`./rider/${people[which]}-shade.webp`)
- ]).then(([gltf,pigment,relief,shade])=>{
+  new GLTFLoader().loadAsync(`./rider/${people[which]}.glb`).then(withLite),picture(`./rider/${people[which]}.webp`),picture(`./rider/${people[which]}-relief.webp`,true),picture(`./rider/${people[which]}-shade.webp`),picture(`./rider/${people[which]}-sun.webp`,true,true)
+ ]).then(([gltf,pigment,relief,shade,sun])=>{
   const parts=new Map<string,{geometry:T.BufferGeometry,base:number}>()
   gltf.scene.traverse(o=>{if(o instanceof T.Mesh)parts.set(o.geometry.userData.part,{geometry:o.geometry,base:o.geometry.userData.base})})
   const {fit,bones}=(gltf.parser.json as {extras:{fit:Build,bones:string[]}}).extras
-  assets[which]={fit,bones,parts,skin:{pigment,relief,shade}}
+  assets[which]={fit,bones,parts,skin:{pigment,relief,shade,sun}}
  })
 }
 export const loadRiders=()=>Promise.all([0,1,2].map(loadRider)).then(()=>{})
@@ -241,7 +242,7 @@ export function rider(which:number,mode:number,low:boolean,kit:Rider){
  const shirt=xc?silk.clone().multiplyScalar(1.15):new T.Color(.80,.80,.785),gloss=fair?.55:kit.hair==='black'?.4:.8
  const tone=flesh[Number(kit.skin)]??flesh[2],sight=eyeState()
  const make:Record<string,()=>T.Material>={
-  skin:()=>skinMaterial({maps:skin,tone,shirt}),eye:()=>eyeMaterial({iris:irises[which],lids:[fit.lidsL,fit.lidsR],globe:fit.globe,brim:fit.brim,skin:tone,state:sight}),
+  skin:()=>skinMaterial({maps:skin,tone,shirt,roots:fair?.35:1}),eye:()=>eyeMaterial({iris:irises[which],lids:[fit.lidsL,fit.lidsR],globe:fit.globe,brim:fit.brim,skin:tone,state:sight}),
   strand:()=>strandMaterial(hairTone.clone().multiplyScalar(fair?.45:.85),tip.clone().multiplyScalar(fair?.6:.9),low),
   hair:()=>hairMaterial({root:hairTone,tip,solid:true,scalp:true,gloss}),
   locks:()=>hairMaterial({root:hairTone,tip,fine:!low,gloss}),

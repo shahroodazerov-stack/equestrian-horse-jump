@@ -4,8 +4,8 @@
 // Made by tools/assets/people/skin.py.
 import * as T from 'three'
 
-export type SkinMaps={pigment:T.Texture,relief:T.Texture,shade:T.Texture}
-export type SkinLook={maps:SkinMaps,tone:readonly [number,number,number],shirt:T.Color}
+export type SkinMaps={pigment:T.Texture,relief:T.Texture,shade:T.Texture,sun:T.Texture}
+export type SkinLook={maps:SkinMaps,tone:readonly [number,number,number],shirt:T.Color,roots:number}
 
 // The nine numbers of the light all round, read along any direction.
 export const around=`
@@ -16,6 +16,12 @@ export const around=`
    return vec3(0.);
   #endif
  }`
+// Look for shade from a hand's breadth further towards the sun, past the
+// helmet: the head knows its own shade far more finely.
+export const beyond=`#include <shadowmap_vertex>
+ #if defined(USE_SHADOWMAP)&&NUM_DIR_LIGHT_SHADOWS>0
+  {mat4 m_=directionalShadowMatrix[0];vDirectionalShadowCoord[0].z-=.32*length(vec3(m_[0].z,m_[1].z,m_[2].z));}
+ #endif`
 // In the loop over the suns the colour before the shadow is still at hand.
 export function lamps(call:string){
  let chunk=T.ShaderChunk.lights_fragment_begin
@@ -26,7 +32,7 @@ export function lamps(call:string){
  return chunk
 }
 const pars=`
- uniform sampler2D pigment,relief,shade;uniform vec3 tone_,shirt;uniform float deep;
+ uniform sampler2D pigment,relief,shade,sun;varying mat3 frame_;uniform vec3 tone_,shirt;uniform float deep,roots;
  varying vec2 at_;varying vec3 bent_;varying float under_,meat_,round_;
  float red_,open2_,thin_,oil_,curve_,shut_;vec3 Ng_,Nb_,albedo_;
  ${around}
@@ -34,17 +40,24 @@ const pars=`
  // the light can travel under the surface, and red travels farthest.
  vec3 terminator(vec3 c,vec3 w){vec3 x=c/w;return c/(1.+exp(-1.6*x-.07*x*x*x))+w*.3989*exp(-.5*x*x);}
  float lobe(float a,float nh,float nv,float nl){float a2=a*a,d=nh*nh*(a2-1.)+1.;return .31831*a2/(d*d)*.5/max(mix(2.*nl*nv,nl+nv,a),1e-4);}
+ // The edges between which the sun reaches this point, for one of twelve bearings.
+ vec2 arc(float k){vec2 t=vec2(mod(k,6.),floor(k/6.)),u=clamp(at_,vec2(.0015),vec2(.9985));vec2 a=vec2((t.x+u.x)/6.,1.-(t.y+1.-u.y)/4.);return vec2(texture2D(sun,a).r,texture2D(sun,a-vec2(0.,.5)).r);}
+ // The shade of peak, nose, chin and strap, drawn for this head alone. The
+ // shadow picture of the ring is far too coarse for a face.
+ float reach(vec3 L){
+  if(meat_>.5)return .1;
+  vec3 h=transpose(frame_)*L;h=normalize(h);float e=asin(clamp(h.y,-1.,1.))*.31831+.5,az=mod(atan(h.z,h.x)*1.909859+12.,12.),k=floor(az);
+  vec2 g=mix(arc(k),arc(mod(k+1.,12.)),az-k);return smoothstep(-.014,.014,e-g.x)*smoothstep(-.014,.014,g.y-e);
+ }
  void flesh(vec3 L,vec3 full,vec3 lit,vec3 V,vec3 N,float rough,inout ReflectedLight sum){
   float shadow=clamp(max(lit.r,max(lit.g,lit.b))/max(max(full.r,max(full.g,full.b)),1e-5),0.,1.);
-  // Where the light only grazes, the edge of the light tells the story and the
-  // coarse shadow picture would only make spots.
-  shadow=mix(1.,shadow,smoothstep(.0,.58,dot(Ng_,L)));
-  vec3 soft=clamp(vec3(pow(shadow,.74),pow(shadow,.96),shadow),0.,1.);
+  float own=reach(L);shadow*=own;lit*=own;
+  vec3 soft=clamp(vec3(pow(shadow,.80),pow(shadow,.97),shadow),0.,1.);
   vec3 c=vec3(dot(normalize(mix(N,Ng_,.86)),L),dot(normalize(mix(N,Ng_,.52)),L),dot(normalize(mix(N,Ng_,.30)),L));
   vec3 w=clamp(vec3(3.7,1.35,.80)*curve_,vec3(.05,.02,.012),vec3(.62,.34,.22))*(1.-.45*deep);
   // Skin that a strap or a helmet covers sees little of the lamp's halo either.
   vec3 wrap=mix(vec3(max(dot(N,L),0.)),terminator(c,w),smoothstep(.10,.55,open2_));
-  sum.directDiffuse+=full*soft*wrap*albedo_*.31831*mix(.2,1.,smoothstep(.06,.42,open2_));
+  sum.directDiffuse+=full*soft*wrap*albedo_*.31831*mix(.06,1.,smoothstep(.08,.44,open2_));
   // Light that has crossed an ear or the wing of the nose.
   float back=max(0.,-dot(Ng_,L));float out_=smoothstep(-.45,.15,dot(normalize(vec3(L.x,L.y,L.z)),normalize(bent_)));
   sum.directDiffuse+=full*thin_*thin_*(back*.85+.03)*out_*open2_*vec3(.34,.055,.022)*(1.-.75*deep);
@@ -59,18 +72,22 @@ const pars=`
   sum.directDiffuse+=lit*rim*vec3(.050,.042,.036)*(1.-red_);
  }`
 
-export function skinMaterial({maps,tone,shirt}:SkinLook){
+export function skinMaterial({maps,tone,shirt,roots}:SkinLook){
  const m=new T.MeshStandardMaterial({color:0xffffff,roughness:.5,metalness:0})
  const deep=T.MathUtils.clamp((.53-tone[0])/.43,0,1)
  m.onBeforeCompile=shader=>{
-  Object.assign(shader.uniforms,{pigment:{value:maps.pigment},relief:{value:maps.relief},shade:{value:maps.shade},tone_:{value:new T.Vector3(...tone)},shirt:{value:shirt},deep:{value:deep}})
-  shader.vertexShader='attribute vec3 _rest,_bent;attribute vec4 color;varying vec3 body,bent_;varying vec2 at_;varying float under_,meat_,round_;\n'+shader.vertexShader
+  Object.assign(shader.uniforms,{pigment:{value:maps.pigment},relief:{value:maps.relief},shade:{value:maps.shade},sun:{value:maps.sun},tone_:{value:new T.Vector3(...tone)},shirt:{value:shirt},deep:{value:deep},roots:{value:roots}})
+  shader.vertexShader='attribute vec3 _rest,_bent;attribute vec4 color;varying vec3 body,bent_;varying vec2 at_;varying float under_,meat_,round_;varying mat3 frame_;\n'+shader.vertexShader
    .replace('#include <defaultnormal_vertex>',`#include <defaultnormal_vertex>
     {vec3 keep=objectNormal;objectNormal=_bent;
      #include <skinnormal_vertex>
      bent_=normalMatrix*objectNormal;objectNormal=keep;}`)
-   // The shadow picture is coarse for a face, so its hollows would shade themselves.
-   .replace('#include <shadowmap_vertex>','#ifdef USE_SHADOWMAP\n worldPosition.xyz+=inverseTransformDirection(transformedNormal,viewMatrix)*.011;\n#endif\n#include <shadowmap_vertex>')
+   .replace('#include <shadowmap_vertex>',`${beyond}
+    #ifdef USE_SKINNING
+     frame_=mat3(viewMatrix)*mat3(modelMatrix)*mat3(skinMatrix);
+    #else
+     frame_=mat3(modelViewMatrix);
+    #endif`)
    .replace('#include <begin_vertex>','#include <begin_vertex>\n body=_rest*2.;at_=uv;under_=color.r;meat_=1.-color.a;round_=color.g*.33;')
   shader.fragmentShader='varying vec3 body;\n'+shader.fragmentShader
    .replace('#include <lights_physical_pars_fragment>','#include <lights_physical_pars_fragment>\n'+pars)
@@ -84,7 +101,7 @@ export function skinMaterial({maps,tone,shirt}:SkinLook){
     vec3 brown_=vec3(.30,.56,.88)*(.62+.38*deep),blood_=vec3(.055,.34,.27)*(1.-.45*deep);
     vec3 lips=mix(vec3(.34,.82,.64),vec3(.06,.24,.16),deep);
     // Past a certain depth it is no longer pigment but the roots of hairs, and those are plain dark.
-    albedo_=tone_*exp(-brown_*min(brown,1.4)-1.5*max(brown-1.2,0.)-blood_*blood-lips*red_*(1.+.35*brown));
+    albedo_=tone_*exp(-brown_*min(brown,1.4)-1.5*roots*max(brown-1.2,0.)-blood_*blood-lips*red_*(1.+.35*brown));
     albedo_=clamp(albedo_,0.,.92);
     diffuseColor.rgb=albedo_;`)
    .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(.62,.40,oil_);roughnessFactor=mix(roughnessFactor,.36,red_*.8);if(shut_>0.)roughnessFactor=.30;')
@@ -103,7 +120,8 @@ export function skinMaterial({maps,tone,shirt}:SkinLook){
      curve_=clamp(round_,.006,.33);
     }`)
    .replace('#include <lights_fragment_begin>',lamps('flesh(directLight.direction,directionalLight.color,directLight.color,geometryViewDir,normal,material.roughness,reflectedLight);')
-    .replace('irradiance += getLightProbeIrradiance( lightProbe, geometryNormal );','irradiance+=mix(soft_(Ng_),soft_(Nb_),clamp(1.45-open2_,0.,1.));'))
+    .replace('irradiance += getLightProbeIrradiance( lightProbe, geometryNormal );',// The less it sees, the more the light leans away from what stands in the way.
+     'irradiance+=mix(soft_(Ng_),soft_(normalize(Nb_+(Nb_-Ng_)*(1.-open2_)*1.3)),clamp(1.45-open2_,0.,1.));'))
    .replace('#include <aomap_fragment>',`
     // Light that is thrown about in a hollow of skin comes out redder.
     {float a=clamp(open2_,.02,1.);vec3 k=clamp(albedo_*.8,0.,1.);vec3 many=a/(1.-k*(1.-a)*.85);

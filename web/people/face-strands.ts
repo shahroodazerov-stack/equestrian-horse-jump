@@ -24,7 +24,7 @@ export function strandMaterial(hair:T.Color,tip:T.Color,low:boolean){
      sum.directDiffuse+=lit*dye_*.31831*s*.8;sum.directSpecular+=lit*(vec3(.010)*pow(h,70.)+dye_*.10*pow(h,16.))*s;}`)
    .replace('#include <map_fragment>',`
     float g_=grain(gl_FragCoord.xy);
-    ${low?'if(cover_*1.05<g_)discard;':'diffuseColor.a=clamp(cover_+(fract(g_+tone_*7.3+kind_*.37)-.5)*.8*(1.-abs(2.*cover_-1.)),0.,1.);if(diffuseColor.a<.03)discard;'}
+    ${low?'if(cover_*1.05<g_)discard;':'diffuseColor.a=clamp(cover_+(fract(g_+tone_*7.3+kind_*.37)-.5)*.55*(1.-abs(2.*cover_-1.)),0.,1.);if(diffuseColor.a<.03)discard;'}
     dye_=mix(mix(hair0,tip0,t_*.55+.35*(tone_-.5))*(.9+.7*tone_),mix(vec3(.007,.005,.004),hair0*.30,.35)*(.7+.6*t_),step(.75,kind_));diffuseColor.rgb=dye_;`)
    .replace('#include <normal_fragment_maps>','normal=normalize(vViewPosition);')
    .replace('#include <lights_fragment_begin>',lamps('strand(directLight.direction,directLight.color,geometryViewDir,reflectedLight);').replace('irradiance += getLightProbeIrradiance( lightProbe, geometryNormal );','irradiance+=vec3(0.);'))
