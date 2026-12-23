@@ -9,7 +9,7 @@ import {books,elders,heredity,newcomer,six,stallions,type Stallion} from '../con
 import {coatOf,copies,exactCoat,read,write} from '../web/yard/genes'
 import {costOf,inbredOf,inbreeding,keyOf,nameOf,parentsOf,sayLine,shared,stallion,treeOf,type Register,type Tree} from '../web/yard/pedigree'
 import {birth,bookAt,chanceOf,clock,cover,covering,daysOf,indexOf,inSeason,lives,nightOf,outcome,papersOf,parentOf,portrait,riskOf,shown,sireIn,sireOf,waysOf,withBlood,type Born,type Parent} from '../web/yard/foal'
-import {ageAt,bodyAt,guessed,heightAt,heightOf,jumpOf,levelOf,open,partOf,ripeAt,teach,within,worn} from '../web/yard/growth'
+import {ageAt,bodyAt,guessed,heightAt,heightOf,jumpOf,levelOf,matured,open,partOf,ripeAt,teach,within,worn} from '../web/yard/growth'
 import {lifeFor} from '../web/yard/origin'
 import {moment,seasonOf,sound,traitsOf,weekOf,type Life} from '../web/yard/life'
 import {ripe} from '../web/career'
@@ -161,14 +161,16 @@ const breed=(s:Stallion|string,i:number,seed:number,at=moment(1,16)):Born=>birth
  let tops=0;for(let y=0;y<24;y++){const c=within(b,moment(seasonOf(b.born)+y,20));assert.ok(c.every((v,i)=>v>=0&&v<=b.cap[i]));if(y>=5&&y<=11)assert.ok(heightOf(c)<=Math.max(ripe(y),100)+5);if(y===11){tops=jumpOf(c);near(tops,jumpOf(b.cap),1)}}
  assert.ok(jumpOf(within(b,moment(seasonOf(b.born)+18,20)))<tops-5&&worn(b,day(12))===0&&worn(b,day(25))>.5)
  assert.deepEqual([...new Set(Array.from({length:22*4},(_,i)=>ageAt(b,b.born+i*13).id))],ages.map(a=>a.id).filter(a=>a!=='weanling'||true))
+ // No birthday before the best years takes anything away, and lessons never do.
+ {let low=[0,0,0,0,0,0],grown=b;for(let y=0;y<=10;y++){const at=moment(seasonOf(b.born)+y,30),c=within(b,at);assert.ok(c.every((v,i)=>v>=low[i]),'Ceilings at '+y+': '+low+' '+c);low=c;const next=matured(grown,at);assert.ok(next.skill.every((v,i)=>v>=grown.skill[i]&&v<=Math.max(c[i],grown.skill[i])),'Growing at '+y);grown=next}{const old=from(1);assert.equal(matured(old,moment(3,20)),old)};assert.ok(jumpOf(grown.skill)<levelOf(110),'Growing alone makes no jumper')}
  // A youngster that is given time grows calmer and trusts. Forced, it does not.
- const raise=(kind:number)=>{let l=b;for(let w=0;w<260;w++)for(const q of open(l,l.born+w).slice(0,1))l=teach(l,q.id,kind,l.born+w).life;return l},kind=raise(1),rough=raise(0)
+ const raise=(kind:number,weeks=260)=>{let l=b;for(let w=0;w<weeks;w++){l=matured(l,l.born+w);for(const q of open(l,l.born+w).slice(0,1)){const was=l.skill;l=teach(l,q.id,kind,l.born+w).life;assert.ok(l.skill.every((v,i)=>v>=was[i]))}}return l},kind=raise(1),rough=raise(0)
  assert.ok(kind.trust>b.trust+25&&rough.trust<b.trust,'Trust '+[b.trust,kind.trust,rough.trust]);assert.ok(kind.drift[0]>4&&rough.drift[0]<0&&kind.drift.every(d=>Math.abs(d)<=20));assert.ok(sound(kind)&&sound(rough))
  // A foal that nobody touched for three years is ridden all the same, a little later.
  {let l=b,backed=0;for(let w=156;w<260;w+=2)for(const q of open(l,l.born+w).slice(0,1)){l=teach(l,q.id,.8,l.born+w).life;if(q.id==='back')backed=w}assert.ok(backed>160&&backed<208,'Backed in week '+backed)}
  assert.equal(open(from(1),moment(3,20)).length,0,'A bought horse knows all this')
  assert.ok(open(kind,b.born+300).length===0,'Everything learned');assert.ok(!open(b,b.born).some(q=>q.id==='back'));for(const q of lessons)for(const a of q.after??[])assert.ok(lessons.some(z=>z.id===a))
- say('## From foal to horse','','| Age | Height, cm | Leg | Chest | Trunk | Weight | May jump | Stage |','| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |',...[[0,'birth'],[13,'3 months'],[26,'6 months'],[52,'1 year'],[104,'2 years'],[156,'3 years'],[208,'4 years'],[260,'5 years'],[572,'11 years'],[936,'18 years']].map(([w,n])=>{const at=b.born+Number(w),f=bodyAt(b,at),y=seasonOf(at)-seasonOf(b.born);return '| '+n+' | '+heightAt(b,at)+' | '+f.leg.toFixed(2)+' | '+f.depth.toFixed(2)+' | '+f.trunk.toFixed(2)+' | '+f.weight.toFixed(2)+' | '+(y<5?'not yet':(Math.min(heightOf(within(b,at)),heightOf(b.cap))/100).toFixed(2)+' m')+' | '+ageAt(b,at).name+' |'}),'')
+ say('## From foal to horse','','| Age | Height, cm | Leg | Chest | Trunk | Weight | May jump | With lessons only | Stage |','| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |',...[[0,'birth'],[13,'3 months'],[26,'6 months'],[52,'1 year'],[104,'2 years'],[156,'3 years'],[208,'4 years'],[260,'5 years'],[572,'11 years'],[936,'18 years']].map(([w,n])=>{const at=b.born+Number(w),f=bodyAt(b,at),y=seasonOf(at)-seasonOf(b.born);return '| '+n+' | '+heightAt(b,at)+' | '+f.leg.toFixed(2)+' | '+f.depth.toFixed(2)+' | '+f.trunk.toFixed(2)+' | '+f.weight.toFixed(2)+' | '+(y<5?'not yet':(Math.min(heightOf(within(b,at)),heightOf(b.cap))/100).toFixed(2)+' m')+' | '+(y<3?'':(Math.round(125+(jumpOf(raise(1,Number(w)+1).skill)-50)/1.1)/100).toFixed(2)+' m')+' | '+ageAt(b,at).name+' |'}),'')
 }
 
 // --- Ten generations -------------------------------------------------------------------------------------

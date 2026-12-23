@@ -44,15 +44,26 @@ export const heightOf=(s:readonly number[])=>clamp(Math.round(cmOf(jumpOf(s))/5)
 // career, and tests/yard-foals.ts holds the two together.
 export const ripeAt=(age:number)=>age<3?0:[60,90,110,115,125,135,140,150,165][clamp(age-3,0,8)]
 // Best years are ten to thirteen. From fourteen on wind and back go first,
-// then strength. Technique and heart stay.
+// then strength. Technique and heart stay. Before five a youngster has a share
+// of what it will have then, so that no birthday takes anything away.
+const early=[.36,.42,.5,.62,.8]
 export function within(l:Pick<Life,'cap'|'born'>,at:Moment):Six{
- const y=Math.floor(at/52)-Math.floor(l.born/52),full=jumpOf(l.cap),room=levelOf(ripeAt(y)),less=y<3?1:Math.max(0,full-room),young=clamp((y-1)/6,.12,1),old=(from:number,by:number)=>Math.max(0,y-from)*by
+ const y=Math.floor(at/52)-Math.floor(l.born/52),full=jumpOf(l.cap),room=levelOf(ripeAt(Math.max(5,y))),less=Math.max(0,full-room),share=early[y]??1,young=clamp((y-1)/6,.12,1),old=(from:number,by:number)=>Math.max(0,y-from)*by
  const top=y>16?levelOf([150,140,130][Math.min(2,y-17)]):99,down=Math.max(0,full-top)
  return skills.map((k,i)=>{
   const c=l.cap[i],jump=k==='strength'||k==='supple'||k==='technique'
-  const v=y<3&&jump?c*.3*Math.max(.4,y/2):jump?c-less:c*(k==='courage'?Math.max(.55,young):k==='rideable'?Math.max(.4,Math.min(1,young+.12)):young)
+  const v=jump?Math.max(8,c-less)*share:c*(k==='courage'?Math.max(.55,young):k==='rideable'?Math.max(.4,Math.min(1,young+.12)):young)
   return Math.round(clamp(v-(k==='strength'?Math.max(down,old(15,1.5)):k==='supple'?Math.max(down,old(14,2)):k==='stamina'?old(14,3):k==='technique'?down:0),3,c))
  }) as Six
+}
+
+// What comes by itself, in a field with friends. Muscle and nerve grow with the
+// body until the sixth year, and obedience hardly at all. The rest is work.
+const free=[.8,.6,.75,.3,.55,.75]
+export function matured(l:Life,at:Moment):Life{
+ if(!homebred(l))return l
+ const has=within(l,Math.min(at,(Math.floor(l.born/52)+5)*52)),skill=l.skill.map((v,i)=>Math.max(v,Math.round(has[i]*free[i]))) as Six
+ return skill.every((v,i)=>v===l.skill[i])?l:{...l,skill}
 }
 
 // --- Seasons of life ------------------------------------------------------------
@@ -77,11 +88,11 @@ export function open(l:Pick<Life,'born'|'diary'|'sex'|'dam'>,at:Moment):Lesson[]
 // One lesson. `kind` runs from 0, forced on it, to 1, given all the time it
 // needs. Returns the life afterwards. Character moves by a few points and at
 // most twenty in a lifetime, and what is forced comes back the wrong way.
-export function teach(l:Life,id:string,kind:number,at:Moment):{life:Life,went:'well'|'so'|'badly'}{
- const q=lessons.find(a=>a.id===id);if(!q||!open(l,at).includes(q))return {life:l,went:'so'}
+export function teach(raw:Life,id:string,kind:number,at:Moment):{life:Life,went:'well'|'so'|'badly'}{
+ const l=matured(raw,at),q=lessons.find(a=>a.id===id);if(!q||!open(l,at).includes(q))return {life:l,went:'so'}
  const k=clamp(kind,0,1),quick=(l.nature[4]-50)/200,good=k*(1+quick),went=good>.62?'well':good>.35?'so':'badly',s=went==='well'?1:went==='so'?.35:-.8
- const drift=l.drift.map((d,i)=>{const by=(q.drift[tempers[i]]??0)*s;return clamp(Math.round((d+by*(1-Math.abs(d)/26))*10)/10,-20,20)}) as Life['drift']
- const trust=clamp(Math.round((l.trust+q.trust*s)*10)/10),skill=l.skill.map((v,i)=>{const by=q.skill?.[skills[i]]??0;return by&&s>0?Math.min(within(l,at)[i],Math.round(v+by*s)):v}) as Six
+ const most=within(l,at),drift=l.drift.map((d,i)=>{const by=(q.drift[tempers[i]]??0)*s;return clamp(Math.round((d+by*(1-Math.abs(d)/26))*10)/10,-20,20)}) as Life['drift']
+ const trust=clamp(Math.round((l.trust+q.trust*s)*10)/10),skill=l.skill.map((v,i)=>{const by=q.skill?.[skills[i]]??0;return by&&s>0?Math.max(v,Math.min(most[i],Math.round(v+by*s))):v}) as Six
  return {life:write({...l,drift,trust,skill,diary:[...l.diary]},at,...(went==='badly'?['balked',id]:id==='back'?['backed']:['learned',id]) as [string,...string[]]),went}
 }
 // White hairs round the eyes, a hollow back: 0 until fifteen, 1 at thirty.
