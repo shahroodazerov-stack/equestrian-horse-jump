@@ -91,6 +91,7 @@ const cls=(kind:Class['kind'],stages=1,more:Partial<Class>={}):Class=>({kind,nam
  ok.equal(through(gp,rows,0,1),true);ok.equal(through(gp,rows,0,3),false);ok.equal(prizeOf(gp,standings(gp,rows),1),25000);ok.equal(pointsOf(gp,1),100);ok.equal(pointsOf(gp,0),0)
  const bar=cls('bars',4),b=[row(1,[0,30,0],[4,30,0]),row(2,[0,31,0],[4,33,0]),row(3,[4,30,0]),row(4,[0,30,0],[0,30,0],[8,30,0])],st=standings(bar,b)
  ok.deepEqual(st.map(q=>[q.row.id,q.place]),[[4,1],[1,2],[2,2],[3,4]]);ok.equal(prizeOf(bar,st,2),17500,'A shared second place shares the money of second and third')
+ ok.deepEqual(standings(bar,b,0).map(q=>q.place),[1,1,1,4],'A round tells nothing of the next one')
  const fin=cls('final',2),f=settle(fin,Array.from({length:14},(_,i)=>row(i+1,[i<3?0:4,60+i,0],[i===2?0:4,58-i,0])))
  ok.equal(f.filter(q=>q.r.length>1).length,10);ok.equal(standings(fin,f)[0].row.id,3)
  const cup=cls('nations',2),nation=(id:number)=>id<5?'GER':'FRA',c=[row(1,[0,70,0],[4,70,0]),row(2,[4,70,0],[0,70,0]),row(3,[12,70,0],[4,70,0]),row(4,[0,70,0],[8,70,0]),row(5,[0,70,0],[0,70,0]),row(6,[0,70,0],[0,70,0]),row(7,[4,71,0],[0,20,1]),row(8,[8,70,0],[4,70,0])]
@@ -136,6 +137,16 @@ ok.equal(K.admission(c0,show(5,'worldFinal')).open,false);y0.tours.gold={0:[20,2
  y0.week=s.week;lead(1);ok.equal(K.arrive(c0,s.id,[1]),'');const mates=y0.visit!.line.riders.filter(q=>K.teamOf(y0,q)==='BEL');ok.equal(mates.length,3,'You ride as the fourth of the team')
 }
 
+// --- The order of start -------------------------------------------------------------
+{
+ const y=K.found({name:'Robin Sample',team:'BEL',rider:1,look:2,horse:'Paperboat',hard:1,seed:4}).state!,live=(rows:Row[],at:number,me:Row['r']):K.Live=>({i:0,horse:1,at,rows,me,falls:[],carry:0} as never)
+ const gp=cls('grandprix',2),l=live([row(1,[0,70,0],[0,40,0]),row(2,[4,70,0]),row(3,[0,71,0],[0,38,0]),row(4,[0,69,0],[4,37,0])],3,[[0,70,0]])
+ ok.deepEqual(K.order(y,gp,l,0).map(q=>q.id),[1,2,3,0,4]);ok.deepEqual(K.order(y,gp,l,1).map(q=>q.id),[1,3,0,4],'A jump-off keeps the draw')
+ ok.deepEqual(K.chase(y,gp,l,1),{id:3,time:38},'The time to beat comes from those who have gone');ok.equal(K.chase(y,gp,l,0),undefined)
+ const fin=cls('final',2),f=live([row(1,[0,70,0],[0,60,0]),row(2,[8,70,0],[0,55,0]),row(3,[4,71,0],[0,58,0])],1,[[0,75,0]])
+ ok.deepEqual(K.order(y,fin,f,1).map(q=>q.id),[2,3,0,1],'The leader of a final goes last')
+}
+
 // --- A whole career, played by a model of a rider ------------------------------------
 type Play={rail:number,gain:number}
 function play(seed:number,m:Play,seasons:number,hard=1){
@@ -175,6 +186,7 @@ ok.ok(weak.low>-13000,'A weak season never ends the game: '+weak.low);ok.ok(weak
 ok.ok(fair.first>8&&fair.first<45,'The first star comes within the first hours, not at once: '+fair.first)
 ok.ok(Math.min(...ranks(fair).filter(n=>n))<130,'A fair rider climbs');ok.ok(ranks(fair)[0]>110,'and not in one season')
 ok.ok(ranks(strong).at(-1)!<40&&ranks(strong)[0]>60,'A strong rider needs years for the top');ok.ok(strong.cash[0]<150000,'Money stays tight in the first season')
+ok.ok(strong.c.state!.market.length===6&&strong.c.state!.market[5].scope>=160,'A proven rider is shown a horse for the largest classes');ok.equal(y0.market.length,5)
 for(const p of [weak,fair,strong]){
  const y=p.c.state!,at=K.now(p.c);ok.equal(K.ranks(p.c).length,y.world.riders.length+1)
  ok.ok(y.books.length===p.cash.length+1&&JSON.stringify(p.c).length<420000,'Size of the save: '+JSON.stringify(p.c).length)
@@ -186,7 +198,7 @@ for(const p of [weak,fair,strong]){
  const old={version:2,rides:[],best:{},career:{season:2,cash:7350,places:{masters1:3,sprint4:1}}},got=checked(JSON.parse(JSON.stringify(old)))
  ok.deepEqual(got.career,old.career,'An older save keeps its money and places')
  ok.deepEqual(checked({version:1,rides:[],best:{}} as never),{version:2,rides:[],pacers:[],best:{},session:undefined})
- const c=K.found({name:'Robin Sample',team:'BEL',rider:1,look:2,horse:'Paperboat',hard:1,seed:9},7350,['leather:london'],{masters1:3});ok.equal(c.cash,7350+K.start);ok.deepEqual(c.owned,['leather:london'])
+ const c=K.found({name:'Robin Sample',team:'BEL',rider:1,look:2,horse:'Paperboat',hard:1,seed:9},7350,['leather:london'],{masters1:3});ok.equal(c.cash,7350+K.start);ok.deepEqual(c.owned,['leather:london']);ok.equal(K.carried(900000),40000);ok.equal(K.carried(7350),7350);ok.equal(K.carried(-50),0)
  ok.equal(K.arrive(c,inWeek(1,opening).find(s=>!s.level)!.id,[1]),'');const k=classes(K.visiting(c)!)[0];ok.equal(K.enter(c,1),'')
  const back=checked({...fresh(),career:JSON.parse(JSON.stringify(c)),parked:[JSON.parse(JSON.stringify(strong.c))]})
  ok.deepEqual(back.career,JSON.parse(JSON.stringify(c)),'A class in progress survives the save');ok.equal(back.parked!.length,1)

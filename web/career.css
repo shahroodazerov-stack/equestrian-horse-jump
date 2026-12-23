@@ -17,7 +17,8 @@
 .career.show.panel:has(.ground):after{background:linear-gradient(90deg,#0a0f0ce8 0%,#0a0f0cc4 60%,#0a0f0cd6),linear-gradient(0deg,#0a0f0cb3,transparent 40%)}
 .career .body{padding-right:.6rem}
 .duo{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(1.5rem,3.6vw,5rem)}
-.fl{display:inline-block;width:1.62em;height:1.08em;object-fit:cover;vertical-align:-.14em;margin-right:.6em;background:#ffffff14}
+.fl{display:inline-block;width:1.62em;height:1.08em;object-fit:cover;vertical-align:-.14em;margin-right:.6em}
+.fl.code{width:auto;height:auto;vertical-align:.12em;font-size:.72em;font-weight:620;color:var(--soft)}
 .duo section>p,.career .body>p{margin-bottom:.75rem}
 .career .scroll+p{margin-top:.8rem}
 .duo h3+p{margin-top:.3rem}
@@ -41,10 +42,10 @@
 .hl small{color:var(--soft);white-space:nowrap}
 .stall{display:flex;align-items:center;justify-content:space-between;gap:.6rem 1.2rem;width:100%;padding:.32rem .7rem .42rem .3rem;border-bottom:1px solid var(--line)}
 .stall .hl{flex:1}
-.stall select,.deal select{padding:.4em .6em;max-width:13.5em}
+.stall select,.deal select{padding:.4em .5em;max-width:12.4em}
 .pick:hover:not(:disabled){background:#ffffff1c}
 .pick:disabled{opacity:.42;cursor:default}
-.fresh{display:grid;grid-template-columns:auto auto;gap:0 .7em;width:8.6em;align-items:baseline}
+.fresh{display:grid;grid-template-columns:auto auto;gap:0 .6em;width:7.7em;align-items:baseline}
 .fresh small{color:var(--soft)}
 .fresh b{text-align:right;font-weight:620}
 .fresh .gauge{grid-column:1/3}

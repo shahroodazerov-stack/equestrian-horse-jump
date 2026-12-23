@@ -29,6 +29,9 @@ export const buildOf=(h:{look:number})=>h.look%3
 const named:[string,number][]=[['Thalia',0],['Orion',1],['Sienna',0],['Selene',0],['Mistral',1],['Vesper',1]]
 export const federation=(team:string)=>nations[team].country
 export const start=12000
+// Prize money of single rides from before there was a career. It helps the
+// start along without buying the finished horse on the first day.
+export const carried=(cash=0)=>clamp(Math.round(cash/10)*10,0,40000)
 const credit=-12000
 
 export function newHorse(id:number,look:number,season:number,more:Partial<Horse>={}):Horse{
