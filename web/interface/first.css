@@ -18,3 +18,4 @@ body.waiting #note.call{left:var(--pad);top:auto;bottom:max(4vh,16px);transform:
 @keyframes dusk{from{opacity:0}}
 @keyframes dawn{to{opacity:0}}
 @media (prefers-reduced-motion:reduce){#dusk,#dusk.gone{animation-duration:.01s}}
+body.barn #preparing{display:none}
