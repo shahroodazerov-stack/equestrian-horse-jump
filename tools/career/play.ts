@@ -52,7 +52,7 @@ export type On={
  week?(facts:Fact[],at:At):void       // everything that the end of the week brought
  season?(at:At,season:number):void    // called in the winter, with the year already booked
 }
-export type Options={seed:number,level:Level,seasons:number,team?:string,name?:string,horse?:string,look?:number,hard?:number,busy?:boolean,rash?:number,money?:'old'|'new',extra?:number,on?:On}
+export type Options={seed:number,level:Level,seasons:number,team?:string,name?:string,horse?:string,look?:number,hard?:number,busy?:boolean,rash?:number,money?:'old'|'new',extra?:number,lets?:boolean,on?:On}
 
 // What each horse is like, always the same for one career. Fear is the chance
 // of a stop at that kind of fence. It fades with every clean jump.
@@ -115,7 +115,7 @@ export function play(o:Options){
  const habit=(id:number)=>{let h=habits.get(id);if(!h)habits.set(id,h=habitOf(o.seed,id));return h}
  const at=(show?:Show):At=>({career:c,memory:m,bank:b,...(show?{show}:{})})
  // The account by today's rules, or by the table of content/money.ts.
- const b=bank(o.money??'old',o.seed,h=>!!on.theirs?.(h));P.use(b.till)
+ const b=bank(o.money??'old',o.seed,h=>!!on.theirs?.(h),o.lets);P.use(b.till)
  const rides:{season:number,seconds:number,metres:number,stage:number}[]=[],cash:number[]=[],done:{season:number,shows:number,classes:number,rounds:number}[]=[]
  // Halvard, Luana and Valentin. The game does the same when a career is opened.
  join(c,m)

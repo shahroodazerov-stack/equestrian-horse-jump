@@ -40,7 +40,7 @@ export const figures={
  more:[.4,'€ a kilometre for each further horse','near','road','1.70 to 1.80 € with two'],
  van:[60,'€ a journey','near','road','a hired van is about 100 € a day'],
  // --- At the show ---
- box:[160,'€ a horse at a national show','read','hagau','160 € a box with the first straw'],
+ box:[160,'€ a horse at a national show','read','hagau','160 € a box of 3 by 3 m with the first bedding'],
  // --- What comes in ---
  lesson:[45,'€ a lesson','near','verband','40 to 80 € for one rider, 20 to 45 € in a group'],
  young:[16,'€ an hour on other people\'s horses at home','near','justhorse','£12 to £17 an hour, freelance'],
@@ -125,7 +125,11 @@ export const ways={
  // told before it is ever sold. It can be bought back for a tenth more.
  half:{share:.5,back:1.1,below:-3500},
  // The second horse goes before the first one does.
- sale:{below:-2500}} as const
+ sale:{below:-2500},
+ // The only horse for a younger one and the difference in money. Whoever has
+ // brought a horse to 1.40 m has more standing in the box than in the bank, and
+ // today's rules do not let anybody sell the last horse. From the second year.
+ swap:{below:1500,season:2,most:.6}} as const
 
 // --- The journey ----------------------------------------------------------------------
 // `own` is the step of the lorry: hired, own, air-sprung. By air as before.

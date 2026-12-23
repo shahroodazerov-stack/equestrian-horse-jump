@@ -48,10 +48,11 @@ export const built=(y:K.State)=>K.works.reduce((n,w)=>n+w.cost.slice(0,K.step(y,
 export type Bank=Rules&{
  table:'old'|'new',till:Till,years:Account[],low:number
  poor(c:K.Career):void                                    // before a week: what somebody without money does
- wishes:string[],half?:{h:number,paid:number},halves:number,dealer:number,catch:number,visits:number}
+ wishes:string[],half?:{h:number,paid:number},halves:number,dealer:number,catch:number,visits:number,swaps:number}
 
 // `theirs` tells which horses belong to somebody else. Their owner pays for them.
-export function bank(kind:'old'|'new',seed:number,theirs:(h:K.Horse)=>boolean=()=>false):Bank{
+// `lets` is a rider who parts with the only horse when the money runs out.
+export function bank(kind:'old'|'new',seed:number,theirs:(h:K.Horse)=>boolean=()=>false,lets=false):Bank{
  const book=():Account=>b.years.at(-1)!,put=(line:Line,n:number)=>{if(n)book()[line]=Math.round((book()[line]??0)+n)}
  const pay=(c:K.Career,line:Line,n:number)=>{n=Math.round(n);c.cash+=n;put(line,n);b.low=Math.min(b.low,c.cash)}
  const note=<X>(c:K.Career,line:Line,does:()=>X):X=>{const had=c.cash,x=does();put(line,c.cash-had);b.low=Math.min(b.low,c.cash);return x}
@@ -61,7 +62,7 @@ export function bank(kind:'old'|'new',seed:number,theirs:(h:K.Horse)=>boolean=()
  let working=false,worn=new Set<number>()
  const deals:Pick<Rules,'buy'|'sell'|'build'|'answer'>={buy:(c,i)=>note(c,'horses',()=>K.buy(c,i)),sell:(c,h)=>note(c,'horses',()=>K.sell(c,h)),build:(c,id)=>note(c,'works',()=>K.build(c,id)),answer:K.answer}
  const b:Bank=kind==='old'?{
-  ...deals,table:'old',till:rules,years:[{}],low:0,wishes:[],halves:0,dealer:0,catch:0,visits:0,poor(){},
+  ...deals,table:'old',till:rules,years:[{}],low:0,wishes:[],halves:0,dealer:0,catch:0,visits:0,swaps:0,poor(){},
   arrive:(c,id,h)=>note(c,'road',()=>K.arrive(c,id,h)),enter:(c,h)=>note(c,'starts',()=>K.enter(c,h)),
   ridden(c,r){const y=c.state!,was=y.sums.sponsors??0,had=c.cash,v=K.ridden(c,r),firms=(y.sums.sponsors??0)-was;put('sponsors',firms);put('prize',c.cash-had-firms);return v},
   endWeek(c){
@@ -69,7 +70,7 @@ export function bank(kind:'old'|'new',seed:number,theirs:(h:K.Horse)=>boolean=()
    for(const [k,l] of [['lessons','lessons'],['sponsors','sponsors'],['federation','federation'],['keep','lease']] as const)put(l,(now[k]??0)-(was[k]??0))
    b.low=Math.min(b.low,c.cash);if(c.season>season)b.years.push({})
   }}:{
-  ...deals,table:'new',till,years:[{}],low:0,wishes:[],halves:0,dealer:0,catch:0,visits:0,
+  ...deals,table:'new',till,years:[{}],low:0,wishes:[],halves:0,dealer:0,catch:0,visits:0,swaps:0,
   arrive(c,id,horses){
    const s=showOf(c.season,id)!,t=fare(c,s,horses.length);if(t.cost&&c.cash-t.cost<M.limit)return 'Your account cannot cover the journey.'
    const said=lent(c,()=>K.arrive(c,id,horses));if(said)return said
@@ -94,6 +95,10 @@ export function bank(kind:'old'|'new',seed:number,theirs:(h:K.Horse)=>boolean=()
   poor(c){
    const y=c.state!,x=M.ways;working=c.cash<x.dealer.below
    if(c.cash<x.sale.below&&y.horses.length>1){const out=y.horses.filter(h=>!theirs(h)).sort((a,b)=>K.valueOf(b)-K.valueOf(a))[0];if(out)deals.sell(c,out.id);if(out&&b.half?.h===out.id)b.half=undefined}
+   if(lets&&c.season>=x.swap.season&&c.cash<x.swap.below&&y.horses.length===1&&!b.half&&!theirs(y.horses[0])){
+    const h=y.horses[0],worth=K.saleOf(h),i=y.market.map((q,i)=>({q,i})).filter(({q})=>q.scope>=h.scope&&q.age<h.age&&q.paid<worth*x.swap.most).sort((a,b)=>b.q.scope-a.q.scope||a.q.paid-b.q.paid)[0]?.i
+    if(i!==undefined){b.swaps++;note(c,'horses',()=>{const had=c.cash,paid=y.market[i].paid;c.cash=1e7;K.buy(c,i);K.sell(c,h.id);c.cash=had+worth-paid})}
+   }
    if(c.cash<x.half.below&&y.horses.length===1&&!b.half){const h=y.horses[0],n=Math.round(K.valueOf(h)*x.half.share/100)*100;b.half={h:h.id,paid:n};b.halves++;pay(c,'half',n)}
    if(b.half&&!y.horses.some(h=>h.id===b.half!.h))b.half=undefined
    if(b.half&&c.cash>b.half.paid*x.half.back*1.8){pay(c,'half',-Math.round(b.half.paid*x.half.back/100)*100);b.half=undefined}

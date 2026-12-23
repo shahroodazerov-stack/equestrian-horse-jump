@@ -203,6 +203,10 @@ said('The three ride in the world, once, and nobody else rides otherwise')
  {const r=ride('strong',3,7);ok.ok(r.cash[0]<30000,'The first year makes nobody rich');ok.ok(r.next.every(n=>Number.isFinite(n))&&r.left.every((n,i)=>n>r.cash[i]*2),'There is always more to want than money')}
  // From the end of the overdraft back above nothing within a year, with one horse that is never lost.
  for(const seed of [1,4]){let up=0,n=0;const r=play({seed,level:'weak',seasons:1,money:'new',extra:-17900,on:{week(_,at){n++;if(!up&&at.career.cash>0)up=n}}});ok.ok(up&&r.bank.halves===1&&r.career.state!.horses.some(h=>h.id===1),'Half of the horse is sold and the horse stays')}
+ // The only horse for a younger one: two true prices in the memory, and the money is right.
+ {let sold=0;const r=play({seed:4,level:'weak',seasons:3,money:'new',lets:true}),t=r.memory.facts.filter(f=>f.k==='trade'&&(f.what==='sold'||f.what==='bought'))
+  for(const f of t)if(f.k==='trade'){if(f.what==='sold')sold+=f.price!;else sold-=f.price!}
+  ok.equal(r.bank.swaps,1);ok.equal(sold,r.bank.years.reduce((n,y)=>n+(y.horses??0),0),'The facts and the account say the same');ok.equal(r.career.state!.horses.length,1)}
  // Trying it out leaves nothing behind.
  ok.deepEqual(play({seed:7,level:'fair',seasons:1}).cash,play({seed:7,level:'fair',seasons:1,money:'old'}).cash);said('A weak rider lives on the new table and a strong one goes on wishing')
 }
