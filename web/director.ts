@@ -39,11 +39,11 @@ export const cutAt=(list:Cut[],tick:number)=>{let now=list[0];for(const c of lis
 export const camAt=(list:Cut[],tick:number)=>cutAt(list,tick)?.cam??3
 
 // In ticks, 120 a second. Nobody cuts in the last three strides before a
-// take-off or before he has found his canter again, and no shot is shorter than
+// take-off or before the canter is back, and no shot is shorter than
 // two seconds.
 export const calm=216,settle=30,least=240,most=960
 const near=72
-// Where a camera of the game stands beside him: ahead, to the right, up.
+// Where a camera of the game stands beside the horse: ahead, to the right, up.
 const beside:Record<number,At>={3:[1,6.4,1.3],5:[3.82,-3.9,2.9],7:[1.55,6.4,3.7]}
 export function eyeOf(shot:Shot,film:Stock,tick:number,aspect=16/9,inset=.2){
  const h=film.body(tick);if(shot.eye)return shot.eye(h,aspect,inset)
@@ -51,8 +51,8 @@ export function eyeOf(shot:Shot,film:Stock,tick:number,aspect=16/9,inset=.2){
  const a=film.yaw(tick),x=Math.sin(a),z=-Math.cos(a)
  return {at:[h[0]+x*b[0]-z*b[1],h[1]-1.24+b[2],h[2]+z*b[0]+x*b[1]] as At,to:h,fov:33,open:.04}
 }
-// How much of a stretch of the ride a shot really shows: he is in the frame, and
-// nothing stands before him.
+// How much of a stretch of the ride a shot really shows: the horse is in the frame, and
+// nothing stands before it.
 export function shows(c:Course,shot:Shot,film:Stock,from:number,to:number,step=12){
  if(!shot.eye&&!beside[shot.cam])return 1
  let good=0,all=0
@@ -63,7 +63,7 @@ export function shows(c:Course,shot:Shot,film:Stock,from:number,to:number,step=1
  }
  return all?good/all:0
 }
-// The fence he is over just now may stand before him: it is what we look at.
+// The fence under the horse just now may stand before it: it is what we look at.
 const own=(film:Stock,t:number)=>film.efforts.find(e=>t>e.lift-150&&t<e.down+90)?.gate??-1
 type Group={list:Effort[],from:number,to:number}
 // Fences so close behind each other that nobody may cut between them.
@@ -133,14 +133,14 @@ export function cuts(film:Stock):Cut[]{
  return list
 }
 const size=(c:Course,e:Effort)=>c.g[e.gate].h+.45*c.g[e.gate].l
-// The decisive fence: from behind on the way to it, from the side when he leaves
+// The decisive fence: from behind on the way to it, from the side when the horse leaves
 // the ground, at the rail when the hoof is there, and from the side again.
 export function analysis(film:Stock,d:Decisive):Cut[]{
  const c=film.course,{effort:e,hoof}=d.study,list:Cut[]=[],put=(from:number,shot:Shot)=>{if(!list.length||from>list.at(-1)!.from)list.push({from:Math.max(from,d.from),cam:shot.cam,shot})}
  const see=[...wayOf(film,e).see,...hoof?[hoof.at]:[]],lift=d.study.take?.at??film.body(e.lift),land=e.stop?film.body(e.lift+40):film.hoof(e.down,1)
  if(d.kind==='turn')put(d.from,wide(c,Array.from({length:9},(_,k)=>film.body(d.from+(e.lift-near-d.from)*k/8)),15).shot)
  else put(d.from,riding.follow)
- const across=side(c,e.gate,{lift,land:e.stop?on(c.g[e.gate],2,0,0):land,see})
+ const across=side(c,e.gate,{lift,land:e.stop?on(c.g[e.gate],2,0,0):land,see,hold:d.kind==='rail'})
  put(e.lift-58,across.shot)
  if(hoof){
   const at=close(c,e.gate,hoof.at,hoof.plane)

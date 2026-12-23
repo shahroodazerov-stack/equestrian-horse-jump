@@ -4,14 +4,15 @@
 // from 1 to a half is the same step for the eye as from a half to a quarter.
 import type {Decisive} from './decisive'
 export type Mark=readonly [tick:number,speed:number]
-export const slow={approach:1,lift:.22,air:.26,touch:.075,after:.2,read:.045}
+export const slow={approach:1,lift:.22,air:.26,touch:.075,after:.2,read:.045,fall:.42}
 export function pace(d:Decisive):Mark[]{
  const {lift,down}=d.study.effort,h=d.study.hoof?.tick
  if(d.study.effort.stop)return [[lift-110,1],[lift-50,slow.air],[lift-4,.09],[lift+8,.08],[lift+34,slow.after],[lift+90,.6]]
+ // A rail is on the ground half a second after the hoof, and that is seen as well.
  // With no hoof to look at, the top of the arc takes its place. Just before the horse
  // lands the picture nearly stands, with the whole arc in it, to be read.
  const mid=h??d.study.apex?.tick??lift+55,close=h?slow.touch:.15,end=Math.max(down-9,mid+24)
- return apart([[lift-104,1],[lift-34,.34],[lift,slow.lift],[Math.min(lift+16,mid-24),slow.air],[mid-12,.16],[mid,close],[mid+7,close*1.2],[mid+18,slow.after],[end-9,slow.after],[end,slow.read],[end+5,slow.read],[end+20,.3],[end+66,1]],mid)
+ return apart([[lift-104,1],[lift-34,.34],[lift,slow.lift],[Math.min(lift+16,mid-24),slow.air],[mid-12,.16],[mid,close],[mid+7,close*1.2],[mid+18,slow.after],[end-9,slow.after],[end,slow.read],[end+5,slow.read],...d.kind==='rail'?[[end+18,slow.fall],[end+44,slow.fall],[end+70,1]] as Mark[]:[[end+20,.3],[end+66,1]] as Mark[]],mid)
 }
 // A steep step between two marks would be a jerk. The tick of the hoof stays
 // where it is, and the others make room to both sides of it.

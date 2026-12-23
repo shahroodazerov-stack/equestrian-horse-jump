@@ -78,8 +78,9 @@ function place(c:Course,list:At[],see:At[],own:number){
 // --- The tripods ---------------------------------------------------------------
 export type Found={shot:Shot,room:number}
 // The way over a fence as the eye needs it: where the horse leaves the ground, where it
-// lands, and the points between them.
-export type Way={lift:At,land:At,see:At[]}
+// lands, and the points between them. `hold` keeps the frame on the fence after
+// the landing: a rail is on its way down there.
+export type Way={lift:At,land:At,see:At[],hold?:boolean}
 // Square to the fence and a little to the side of the take-off: the near wing has
 // to hide something, and there it hides neither the take-off nor the rail. The frame stands still over the jump and takes the horse in on
 // the way to it.
@@ -90,7 +91,7 @@ export function side(c:Course,i:number,w:Way,wide=0):Found{
  return {room,shot:{name:'side',cam:3,look:'side',eye:(horse,aspect,inset)=>{
   // Before the take-off the frame comes in with the horse, after the landing it goes along.
   // On an upright screen it is narrower and goes along earlier, or the horse would be a dot.
-  const slim=aspect<1,span=slim?half*.82:half,[h]=over(g,horse),reach=slim?.6:half-3.6,early=min(0,h-(mid-reach)),late=max(0,h-(mid+reach)),to=on(g,mid+soft(early)*(slim?.75:1)+soft(late)*(slim?.5:1),0,1.2)
+  const slim=aspect<1,span=slim?half*.82:half,[h]=over(g,horse),reach=slim?.6:half-3.6,early=min(0,h-(mid-reach)),late=min(w.hold?1.3:99,max(0,h-(mid+reach))),to=on(g,mid+soft(early)*(slim?.75:1)+soft(late)*(slim?.5:1),0,1.2)
   return {at,to,fov:angle(2.75,span,gap(at,to),aspect,inset),open:.02}
  }}}
 }
