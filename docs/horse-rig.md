@@ -10,7 +10,7 @@ Names, frames and fixed points for everybody who puts something on the horse: ri
 - **L is the horse's left** and lies at negative Z. R is right.
 - In the scene the horse is `actor.root`. Its position is (`s[1]`, `s[33]`, `−s[2]`) and it turns by `π/2 − s[3]` about Y.
 - The horse stands square in the bind pose, 1.63 m at the withers.
-- **Every joint rests at identity.** All 48 are direct children of `Rig` and hold one matrix from the bind pose to the pose of this moment, in the frame of the horse. So a point of the bind pose goes to its place by `bone.matrix` alone, and to the world by `bone.matrixWorld`. "Parent" in the table is a parent in meaning only. A parent's matrix is already inside its child's.
+- **Every joint rests at identity.** All 48, and the one that is added, are direct children of `Rig` and hold one matrix from the bind pose to the pose of this moment, in the frame of the horse. So a point of the bind pose goes to its place by `bone.matrix` alone, and to the world by `bone.matrixWorld`. "Parent" in the table is a parent in meaning only. A parent's matrix is already inside its child's.
 - Never set a joint yourself. `articulate()` in `web/anatomy.ts` writes all of them on every frame. If you need another movement, ask the horse department for an input.
 
 ## Asking for a point
@@ -31,7 +31,7 @@ Do it after `actor.pose(...)`. The function brings the parents up to date itself
 | --- | --- | --- | --- | --- |
 | Spine | root | 0, 1.22, 0 | Rib cage, withers, back, saddle, girth | ±7 pitch in the gaits, −29 to 22 over a fence, ±10 roll |
 | Loin | Spine | −.40, 1.36, 0 | Loin and flank. Half way between Spine and Pelvis | half of the Pelvis |
-| Pelvis | Spine | −.495, 1.387, 0 | Croup, quarters, dock | ±4 pitch, ±4 roll, ±4 yaw against Spine |
+| Pelvis | Spine | −.495, 1.387, 0 | Croup, quarters, dock | ±5 pitch in the gaits, −5 to 11 over a fence, ±5 roll, ±5 yaw against Spine |
 | NeckRoot | Spine | .575, 1.46, 0 | Base of the neck. Half way between Spine and Neck | half of the Neck |
 | Neck | Spine | .575, 1.46, 0 | Neck and mane | −12 to 9 in the gaits, −44 to 12 over a fence, ±8 to the side |
 | Nape | Neck | 1.08, 1.969, 0 | Throat and nape. Half way between Neck and Poll | half of the Poll |
@@ -59,6 +59,10 @@ Do it after `actor.pose(...)`. The function brings the parents up to date itself
 | LHFoot, RHFoot | Cannon | −.784, .178, ∓.167 | Pastern, hoof and shoe as one piece | 36 sunk under load, 53 folded |
 
 The "half way" joints only fill the skin between two bones. Put rigid things (boots, bandages, a hand on the leg) on Upper, Lower, Cannon or Foot.
+
+**Chest, a joint that is not in the file.** `limber()` in `web/horse/rig-bend.ts` adds it when the pair is made, and `supple()` hands it the skin in front of the saddle: from x = .24 on more and more, from x = .50 on nearly all of it. It turns about (.30, 1.32, 0), up to 5° down over a fence and ±3° to the side in the gaits. Shoulders, breast and root of the neck hang on it. Behind the saddle the loin takes over from x = −.12 to −.46 in the same way. What lies between, saddle and girth, stays on Spine. Skin, cloth, straps and mane go through the same function, so what was skinned together moves together. `pointAt()` knows that the breast goes with the Chest. If you read the table of points by hand, expect up to 5 cm there over a fence.
+
+The loin also rises by up to 34 mm over the rail, and the two Hip joints swell by up to 30 % where the quarter pushes. Both are inputs of `articulate()`.
 
 The table names the left leg of each pair and its mirror. Hooves stand at x = .699 in front and −.710 behind.
 
