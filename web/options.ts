@@ -25,7 +25,7 @@ export const lines:Record<string,Line[]>={
  Graphics:[
   {key:'quality',name:'Preset',note:'Auto draws the full picture and lowers the resolution when frames run late. Performance: short coats, fewer blades of grass, no reflections. Balanced: full detail at normal resolution. Cinematic: supersampled, with the longest coat, water and glass reflections.',items:['Auto','Performance','Balanced','Cinematic']},
   {key:'render',name:'Resolution scale',note:'Pixels drawn against pixels shown. 70 % halves the work of the graphics card.',range:[.5,1.5,.05],show:percent},
-  {key:'fps',name:'Frame limit',note:'A steady lower rate looks smoother than an uneven high one and saves battery.',items:['Display rate','60','40','30']},
+  {key:'fps',name:'Frame limit',note:'A steady lower rate looks smoother than an uneven high one and saves battery. 40 suits a display of 120 Hz.',items:['Display rate','60','40','30']},
   {key:'blur',name:'Motion blur',note:'The length of the camera exposure. The horse stays sharp while the ground sweeps by.',range:[0,1.5,.25],show:v=>v?percent(v):'Off'},
   {key:'depth',name:'Depth of field',note:'Near and far fall out of focus in the long lenses.'},
   {key:'shake',name:'Camera movement',note:'Sway with the canter, give on landing and a knock when a rail falls.',range:[0,1,.1],show:v=>v?percent(v):'Off'}],

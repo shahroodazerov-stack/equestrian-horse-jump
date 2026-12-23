@@ -1539,7 +1539,11 @@ function startPulse(){
  },1000/120)
 }
 // Shortest time between frames for each frame limit, in milliseconds.
-const gaps=[0,15.4,24,32]
+// A limit that does not divide the rate of the display still gives its frames
+// on average: the next one is counted from when this one was due.
+const gaps=[0,1000/60,25,1000/30]
+const dueFrame=(now:number)=>now-lastView>=gaps[cfg.fps]-1.5
+const drawn=(now:number)=>{const g=gaps[cfg.fps],late=now-lastView-g;lastView=late<1.5||late>g?now:now-late}
 function loop(now:number){
  let dt=Math.max(.001,(now-prevClock)/1000);prevClock=now
  input.poll(screen==='riding'&&!photo,Math.min(dt,.09));let live=screen==='riding',rep=screen==='replay'
@@ -1573,7 +1577,7 @@ function loop(now:number){
   if(screen!=='riding'&&screen!=='replay'){requestAnimationFrame(loop);return}
   if(rep&&(s[0]>=run.rec.ticks||run.finished)&&play)actionStop()
   if(live&&run.finished){updateHud();view.draw(s,dt,s[0]/120,cam,cfg.reduced,cfg.dist,cfg.fov,0,0,run.sinceTouchdown(),false,false,run.prepared,run.leanAt(),run.lookAt(),run.rec.version,run.travelAt(),run.shoesAt(),run.rails);endRide();requestAnimationFrame(loop);return}
-  if(startWait||!lastView||((!rep||play)&&now-lastView>=gaps[cfg.fps]&&canDraw())){
+  if(startWait||!lastView||((!rep||play)&&dueFrame(now)&&canDraw())){
    discardDraw()
    if(live&&ghost){
     ghostPose=ghost.at(s[25]<0?-1:s[26])
@@ -1603,7 +1607,7 @@ function loop(now:number){
     const badge=el('insight')
     if(badge&&badge.textContent!==msg)badge.textContent=msg
    }
-   lastView=now
+   drawn(now)
    if(!startWait){
     lastDisplay=performance.now()
     if(view.software&&(live||play))pendingDraw=firstView(view.r)
@@ -1632,7 +1636,7 @@ function loop(now:number){
    lastView=now
   }
  }else if(screen==='results'&&reel){
-  if(now-lastView>=gaps[cfg.fps]&&canDraw()){drawReel(dt);lastView=now}
+  if(dueFrame(now)&&canDraw()){drawReel(dt);drawn(now)}
  }else if(screen==='salute'){
   const t=(now-ceremonyStart)*.001
   if(!lastView||now-lastView>(view.software?145:32)){
