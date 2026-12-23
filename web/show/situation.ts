@@ -1,0 +1,26 @@
+// What the two at the microphone know apart from the ride: the show, the class,
+// the board so far, the rider and the horse. All of it is plain data. Whatever
+// is left out is not known, and what is not known is never said.
+export type Pronoun='she'|'he'|'they'
+export type Weather='rain'|'wind'|'heat'|'cold'|'mist'|'dry'
+// One round of this stage that is over. The rest is there if somebody kept it,
+// always by the index of the fence in course.g: the clock at each landing, the
+// strides ridden to it, the smallest radius on the way, every fault in order,
+// and the fence at which the round stopped being clear. `logOf` writes it down.
+export type Went={name:string,horse?:string,nation?:string,faults:number,time:number,out?:boolean,at?:Record<number,number>,strides?:Record<number,number>,radius?:Record<number,number>,downs?:readonly number[],lost?:number}
+export type Situation={
+ show:{venue:string,city:string,country?:string,nation?:string,level?:number,indoor:boolean,sand:boolean,light:'day'|'evening'|'night',weather?:Weather}
+ // `tall` in centimetres. `fresh` is how many come back clear for a jump-off.
+ class:{name:string,kind:string,tall:number,stage:'first'|'second'|'jumpoff',purse?:number,seconds?:boolean}
+ // The place in the order of this stage, from 1.
+ start:{pos:number,of:number}
+ // Everybody who has gone in this stage, in that order.
+ went:readonly Went[]
+ // Faults today at each fence, a rail or a foot in the water, by its index in
+ // course.g, before this round.
+ falls:Readonly<Record<number,number>>
+ rider:{name:string,nation?:string,country?:string,rank?:number,age?:number,form?:number,wins?:number,champion?:boolean,you?:boolean,pronoun?:Pronoun,quick?:number,grass?:number}
+ horse:{name:string,sex?:'mare'|'gelding'|'stallion',age?:number,colour?:string,last?:{city:string,faults:number,out?:boolean,place?:number}}
+ // The clear round that brought this pair back for the jump-off.
+ first?:{time:number,limit:number}
+}
