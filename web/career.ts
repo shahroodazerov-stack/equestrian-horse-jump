@@ -261,6 +261,11 @@ export function sell(c:Career,id:number){
  const v=worthTo(y,h);if(y.half?.h===id)delete y.half
  c.cash+=v;tally(y,'horses',v);part(y,h,'Sold');return true
 }
+// A horse that belongs to somebody else is not sold. It goes back, and no money moves.
+export function handBack(c:Career,id:number){
+ const y=c.state!,h=y.horses.find(q=>q.id===id);if(!h?.owner||y.horses.length<2||y.visit)return false
+ part(y,h,'Returned');return true
+}
 // What a sale brings you: half of it if somebody else owns the other half.
 export const worthTo=(y:State,h:Horse)=>whole(saleOf(h)*(y.half?.h===h.id?1-M.ways.half.share:1))
 function part(y:State,h:Horse,why:string){y.horses=y.horses.filter(q=>q!==h);y.gone.push({name:h.name,look:h.look,rides:h.rides,wins:h.wins,won:h.won,why})}

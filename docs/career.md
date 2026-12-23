@@ -42,9 +42,15 @@ Six people have something to do with you: Hanneke the trainer, Tomek the groom, 
 
 A jump-off is the course that was just ridden with fences taken out. `content/jumpoff.ts` cuts it, `content/jumpoffs.json` holds which fences stay and the way between them for all 64 courses, and `npx tsx tools/courses/jumpoffs.ts` looks for them again after a course has changed. A cut is only kept if a horse has ridden it clear three times. National shows end with a Small Grand Prix at 1.20 m, open to horses up to 1.25 m, so that a first show has a Sunday.
 
+Its course is one of its own. `content/sunday.ts` takes the big course of the venue and leaves nine to twelve efforts of it standing, without water and without a treble, lowers the cups and numbers them again. Where the big course leaves no good way round it takes the derby. Nobody else rides that ground plan at the show, and it has its own jump-off. `content/sundays.json` holds which fences stay, and `npx tsx tools/courses/sundays.ts [picture.svg]` looks for them again. A course is only kept if the good rider of `tools/riding` finishes it three times on the riding of today with two rails at most, and clear at least twice.
+
 ## What a horse is in the game
 
 A horse has a height it is ready for, a height it can reach, freshness and fitness, and a character: the record of `content/horse.ts` with power, care, courage, temper, stamina and stride. The height is an entry rule. The character is what a ride feels: `K.bodyOf(state,horse)` is the `Mount` that goes into it, with whatever has come to light about that horse. Up to revision 21 the simulation reads only the build and the fatigue at the start; from revision 22 it reads all of it. Each point of freshness that is missing puts 0.8 points of fatigue on the start. Fitness decides how much a round costs and how fast a horse recovers.
+
+**Which riding.** `web/career/riding.ts` names it: 22 for show jumping, 21 for dressage and the country. The number is written into the class at the start (`live.v`), so a class that was begun on 21 is finished on 21. The career does not follow the newest riding by itself, because the other riders are measured against one of them. When the next one comes: `npx tsx tools/career/balance.ts`, then `content/strength.ts` and `clock` in `web/rivals.ts`, then `measured`. On 22 a tenth of fatigue at the start took a weak horse from 2.1 to 5.1 rails a round at five stars, so `strain` turns the fatigue of the career into that of the ride: 0.1 becomes 0.03, 0.3 becomes 0.16.
+
+**What an age may do** (`ripe`): 1.20 m at five, 1.30 at six, 1.40 at seven and eight, 1.45 at nine, 1.55 at ten, 1.65 from eleven. The first three are close to what the championships of young horses ask. `web/yard/growth.ts` has the same steps, and its test holds the two together. The Yard proposed 1.50 m at eight and 1.60 at ten. With that the fair rider had 113,000 € of prizes in the second year and the strong one half a million in the bank after five, so the middle years stay lower.
 
 **The market.** Five horses, a sixth for a rider among the first 120, for four weeks. Horses for sale have a stronger character than one drawn by chance. The character moves the price by a quarter down to a third up: care counts most, then courage, stamina, a quiet head. The second and the third horse of the list are always the same age, can and could jump the same, cost the same within two per cent, and are as unlike each other as twelve tries allow.
 
@@ -75,13 +81,30 @@ Clear first rounds, all classes of a height, `npx tsx tools/career/strength.ts`:
 | | 1.10 | 1.20 | 1.30 | 1.35 | 1.40 | 1.50 | 1.60 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Real | 53 % | 52 % | 47 % | 48 % | 31 % | 25 % | 24 % |
-| At 100 | 63 % | 47 % | 36 % | 42 % | 32 % | 35 % | 19 % |
-| At 80 | 53 % | 38 % | 26 % | 32 % | 23 % | 26 % | 12 % |
-| At 50 | 43 % | 30 % | 18 % | 25 % | 15 % | 18 % | 7 % |
+| At 100 | 61 % | 51 % | 36 % | 44 % | 32 % | 35 % | 18 % |
+| At 80 | 54 % | 45 % | 28 % | 37 % | 25 % | 28 % | 14 % |
+| At 50 | 44 % | 35 % | 20 % | 26 % | 17 % | 20 % | 8 % |
 
 Real, 1.10 to 1.50 m: 2,958 starts in 67 classes of two South African shows, counted from the lists of [SA Showjumping](https://sashowjumping.co.za/results) on 23 December 2026 (a national field; elimination and retirement count as a start). Real, 1.60 m: between [18 % at La Baule since 2015](https://news.equiratings.com/stories/rolex-grand-prix-of-la-baule-2026-the-favourite-the-form-horse-and-the-field) and the 30 % of the courses that one of the best horses met in 2021 ([Horse & Hound on EquiRatings](https://www.horseandhound.co.uk/?p=774402), read only as a search result). Our 1.50 m is mostly the Saturday class of five-star shows with its better riders. The Grand Prix at 1.50 m has 19 %.
 
-An older save has Forgiving, True to life or Hard. They are 86, 99 and 108: measured over 1,686 classes, by clear rounds and by the speed of the winner together. `web/career/level.ts` looks at the last ten results and proposes another number with its reason, or says nothing.
+**The step from 80 to 100** was a cliff: somebody who is clear twice at 6.3 m/s came first at every number up to 80, fourth at 100 and ninth at 110. Mean place at 0, 20, 50, 80, 100 and 110: before 1.0, 1.0, 1.0, 1.4, 3.9, 8.8, now 1.0, 1.0, 1.3, 2.1, 3.2, 5.2 (`npx tsx tools/career/strength.ts even`).
+
+**Against the scripted riders** of `tools/riding`, each round ridden on 22 with a horse of the yard for that height, `npx tsx tools/career/balance.ts`. In per cent: clear in the first round, and wins at 50, 80 and 100. Thirty rides a cell, so eight or nine points either way.
+
+| | pace | beginner | good | practised | near |
+| --- | --- | --- | --- | --- | --- |
+| National Grand Prix | 0: 0, 0, 0 | 60: 35, 26, 14 | 83: 73, 47, 35 | 90: 82, 71, 66 | 95: 94, 85, 76 |
+| 1* Grand Prix | 0: 0, 0, 0 | 40: 27, 14, 5 | 65: 53, 27, 18 | 85: 79, 61, 55 | 95: 92, 88, 75 |
+| 2* Grand Prix | 0: 0, 0, 0 | 5: 4, 1, 1 | 45: 40, 25, 14 | 73: 71, 59, 43 | 75: 74, 64, 55 |
+| 3* Grand Prix | 0: 0, 0, 0 | 5: 5, 4, 3 | 38: 31, 24, 14 | 65: 61, 51, 46 | 88: 82, 73, 51 |
+| 4* Grand Prix | 0: 0, 0, 0 | 3: 3, 2, 1 | 28: 20, 18, 12 | 65: 61, 54, 46 | 57: 50, 45, 28 |
+| 5* Grand Prix | 0: 0, 0, 0 | 3: 0, 0, 0 | 27: 20, 11, 10 | 73: 63, 53, 49 | 53: 49, 32, 30 |
+| First month, against the clock | 58: 33, 22, 9 | 71: 71, 54, 34 | 83: 83, 63, 30 | 96: 96, 74, 32 | 92: 92, 60, 22 |
+| First month, with a jump-off | 30: 4, 3, 1 | 77: 60, 45, 23 | 93: 73, 49, 31 | 80: 67, 50, 28 | 90: 83, 57, 31 |
+
+`pace` keeps one speed and never wins at a star show. `good` rides without help and well, `near` almost without a mistake, `practised` is halfway between them and has the help of the club.
+
+An older save has Forgiving, True to life or Hard. They are 77, 99 and 110: measured over 1,686 classes, by clear rounds and by the speed of the winner together. `web/career/level.ts` looks at the last ten results and proposes another number with its reason, or says nothing.
 
 Three more ride among them and belong to the story: Halvard, Luana and Valentin. `plant()` adds them to a new world or to an old save, once. They draw from dice of their own, here and in `web/contest.ts`, and start as extra riders, so nobody else rides otherwise because they are there. Luana stands in a yard near the player's and goes to what is close and open to her. Halvard and Valentin ride the big shows and bring a young horse to a small one nearby in a third of their free weeks. No result is bent for them or against them.
 
@@ -113,6 +136,8 @@ What a trait does in the riding of revision 22, 198 rounds each at 1.40 m with t
 | `content/classes.ts` | heights and variants of the real courses, six bars |
 | `web/contest.ts` | classes of a show, fields, standings, prizes, points |
 | `web/rivals.ts` | the world list and the rounds of its riders |
+| `web/career/riding.ts` | which riding a class is ridden on, and how tired a horse starts |
+| `content/sunday.ts`, `content/sundays.json` | the course of the Small Grand Prix |
 | `content/strength.ts`, `web/career/level.ts` | how strong the others ride, and what the last results say about it |
 | `web/career/weekend.ts`, `showday.ts`, `ring.ts`, `content/season-weekend.ts` | the weekend: warm-up, what the ring shows, order of start |
 | `web/career/ratings.ts`, `content/season-ratings.ts` | ratings of riders, horses and yourself |
@@ -128,4 +153,4 @@ The pages change a career only through `web/career/desk.ts`, so everything that 
 
 `disk.career` keeps `season`, `cash`, `places` and `owned` as before and adds `state`, which carries its own version. Older saves load unchanged. Up to three more careers wait in `disk.parked`. The class in progress is saved before every round, so a crash costs the round and nothing else.
 
-`tests/career-ui.mjs` opens every page at three sizes, enters a class, retires and reloads. `tests/career.ts` checks the calendar, the courses, ranking, standings, order of start, entry rules, money over many seasons with a weak, a fair and a strong model of a rider, and saves. `tests/career/season.test.ts` checks facts against real rides, the three riders, the plans of thirty careers, the table of money and the memory in a save. `tests/career/story.test.ts` holds what is said in ten careers against the rules, `market.test.ts` buys, asks, bargains and waits for May, `setback.test.ts` falls off and looks for the way on, `rail.test.ts` says every sentence of the rail once, and `jumpoff.test.ts` rides every jump-off. `tools/career/play.ts` plays seasons without a screen, `tools/career/season.ts` prints how many hours a season takes and how often the three are met.
+`tests/career-ui.mjs` opens every page at three sizes, enters a class, retires and reloads. `tests/career.ts` checks the calendar, the courses, ranking, standings, order of start, entry rules, money over many seasons with a weak, a fair and a strong model of a rider, and saves. `tests/career/season.test.ts` checks facts against real rides, the three riders, the plans of thirty careers, the table of money and the memory in a save. `tests/career/story.test.ts` holds what is said in ten careers against the rules, `market.test.ts` buys, asks, bargains and waits for May, `setback.test.ts` falls off and looks for the way on, `rail.test.ts` says every sentence of the rail once, `jumpoff.test.ts` rides every jump-off and every course of a Sunday, and `riding.test.ts` holds a class to the riding it was begun on. `tools/career/play.ts` plays seasons without a screen, `tools/career/season.ts` prints how many hours a season takes and how often the three are met. `tools/career/balance.ts` rides the Grands Prix with scripted riders and sets them against the field.
