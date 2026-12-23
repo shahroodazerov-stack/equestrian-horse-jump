@@ -66,13 +66,13 @@ const exact:readonly Line[]=[
  ['bluegrass',1146.46,1698.1,0.75,9,'turf',0.6640292626794926,0.3460511053525712],
  ['xc',-6.5,22,0.5,50,'turf',0.8534545567393078,0.1029650245483313],
  ['xc',900,400,0.4,0,'turf',0.8785410775109924,0.07980823614369931],
- ['turf',-30,-27,0.5,40,'turf',0.8274214246747158,0.12699560799257],
+ ['turf',-33,-33,0.5,40,'turf',0.7433882988227328,0.25364282858801335],
  ['turf',0,12,0.9,10,'turf',0.6225371123678458,0.4149257752643084],
- ['sand',-30,-27,0,60,'fibre',1,0],
- ['sand',30,24,1,60,'fibre',0.91,0.1]
+ ['sand',-33,-33,0,60,'fibre',0.9903936270805251,0.02401593229868709],
+ ['sand',-33,-1,1,60,'fibre',0.887020327914739,0.14595934417052217]
 ]
 const named=(id:string)=>id==='turf'?turf:id==='sand'?sand:id==='xc'?xc:trailOf(id)!
-if(process.argv.includes('--write'))for(const [id,x,v,wet,passes] of [['autumn',146.94,1990.13,0.5,0],['autumn',146.94,1990.13,0.5,40],['autumn',617.78,1601.88,0.35,12],['autumn',276.76,1647.79,1,80],['autumn',194,1517,0.6,0],['alps',19.64,792.49,0.8,40],['jungle',856.93,1679.03,0.95,60],['jungle',104.1,1461.26,0.2,5],['shore',1505.96,1853.61,0.5,30],['shore',1707.03,1857.13,0,40],['shore',2104.8,1639.79,0.7,40],['shore',2130.62,1855.07,0,55],['blossom',868.68,757.02,0.3,0],['lavender',556.57,-42.1,1,120],['heather',753.9,660.26,0.55,33],['bluegrass',1146.46,1698.1,0.75,9],['xc',-6.5,22,0.5,50],['xc',900,400,0.4,0],['turf',-30,-27,0.5,40],['turf',0,12,0.9,10],['sand',-30,-27,0,60],['sand',30,24,1,60]] as const){const g=going(named(id),x,v,wet,passes);console.log(` ['${id}',${x},${v},${wet},${passes},'${g.surface}',${g.grip},${g.depth}],`)}
+if(process.argv.includes('--write'))for(const [id,x,v,wet,passes] of [['autumn',146.94,1990.13,0.5,0],['autumn',146.94,1990.13,0.5,40],['autumn',617.78,1601.88,0.35,12],['autumn',276.76,1647.79,1,80],['autumn',194,1517,0.6,0],['alps',19.64,792.49,0.8,40],['jungle',856.93,1679.03,0.95,60],['jungle',104.1,1461.26,0.2,5],['shore',1505.96,1853.61,0.5,30],['shore',1707.03,1857.13,0,40],['shore',2104.8,1639.79,0.7,40],['shore',2130.62,1855.07,0,55],['blossom',868.68,757.02,0.3,0],['lavender',556.57,-42.1,1,120],['heather',753.9,660.26,0.55,33],['bluegrass',1146.46,1698.1,0.75,9],['xc',-6.5,22,0.5,50],['xc',900,400,0.4,0],['turf',-33,-33,.5,40],['turf',0,12,.9,10],['sand',-33,-33,0,60],['sand',-33,-1,1,60]] as const){const g=going(named(id),x,v,wet,passes);console.log(` ['${id}',${x},${v},${wet},${passes},'${g.surface}',${g.grip},${g.depth}],`)}
 for(const [id,x,v,wet,passes,surface,grip,depth] of exact)assert.deepEqual(going(named(id),x,v,wet,passes),{surface,grip,depth},`${id} at ${x}, ${v}`)
 void terrain
 console.log(`going: ${points} points on ${all.length} courses, steepest step ${steepest.toFixed(3)} in 10 cm, ${exact.length} exact values`)
