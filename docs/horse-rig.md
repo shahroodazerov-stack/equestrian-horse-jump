@@ -1,6 +1,6 @@
 # The rig of the horse
 
-Names, frames and fixed points for everybody who puts something on the horse: rider, tack, care in the yard, cameras, sound. The table of points is also in code, in [`web/horse/rig-points.ts`](../web/horse/rig-points.ts). `tests/horse-rig.ts` keeps this page, the code and the skeleton in `public/horse/body.glb` in step.
+Names, frames and fixed points for everybody who puts something on the horse: rider, tack, care in the yard, cameras, sound. The table of points is also in code, in [`web/horse/rig-points.ts`](../web/horse/rig-points.ts). `tests/horse/rig.test.ts` keeps this page, the code and the skeleton in `public/horse/body.glb` in step.
 
 **The names are a promise.** Warmblood, Thoroughbred and pony get the same 48 joints and the same points. A point may lie elsewhere on another body, so always ask for it by name. Never copy its numbers.
 

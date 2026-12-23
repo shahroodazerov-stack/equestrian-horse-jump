@@ -118,8 +118,9 @@ export function hide(look:Horse,low:boolean){
     float pale=clamp(shade_*reachOf.y,0.,1.),sooty=clamp(-shade_*shadeOf.x,0.,1.);
     // The slopes of the muscles, and how far a place stands out from what is round it.
     vec3 form=texture2D(formMap,vNormalMapUv).rgb*2.-1.;hideForm=form.b;
-    // A horse at work has harder muscles and fuller veins.
-    hideRise=form.xy*.45*(.80+.34*clamp(hideMotion.y,0.,1.));
+    // A horse at work has harder muscles and fuller veins. Skin and sinew lie
+    // tight over forearm and gaskin and round their furrows off.
+    hideRise=form.xy*.45*(.80+.34*clamp(hideMotion.y,0.,1.))*mix(.58,1.,smoothstep(.84,1.14,R.y));
     // Where the hair is pale it is also short and thin.
     hideThin=pale*(1.-dark);hideTuft=.30*tone+.10*hideFine+.16*cloudB;
     // The shine gathers on the ridges. Between them the colour is clear.
@@ -338,7 +339,8 @@ export function hide(look:Horse,low:boolean){
      // What shines up from the ground is mostly lost between the hairs.
      reflectedLight.indirectSpecular*=mix(1.,smoothstep(-.9,.3,upward)*.7+.3,furry);upward=smoothstep(.05,1.,upward);
      float pour=furry*reachOf.z*hideAO*(1.-.75*hideWhite)*(1.-.6*hideShorn)*(1.-.8*hideFoam)*(1.+1.2*hideTuft+1.2*tone)*hidePatch*(1.+.6*hideSweat)*mix(.35,1.,smoothstep(.55,1.05,R.y))*(1.-.65*hideVelvet);
-     reflectedLight.indirectSpecular+=radiance*vec3(.88,.98,1.08)*max(0.,pour)*(.012+.036*upward*upward)*(.5+1.8*skim*skim);
+     vec3 through=mix(vec3(.95,.98,1.02),sqrt(hideDye/max(.004,max(hideDye.r,max(hideDye.g,hideDye.b)))),.45);
+     reflectedLight.indirectSpecular+=radiance*through*max(0.,pour)*(.006+.026*upward*upward)*(.30+2.1*skim*skim*skim);
     }
     #endif
     vec3 hue=hideDye/max(.004,max(hideDye.r,max(hideDye.g,hideDye.b)));

@@ -3,11 +3,11 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import * as T from 'three'
-import {mare} from './rig-canvas'
-import {rigPoints,pointAt,ironHeight,type PointName} from '../web/horse/rig-points'
-import {landmarks,neckRoot,poll} from '../web/anatomy'
-import {fit} from '../web/fit'
-const {pair}=await import('../web/pair')
+import {mare} from '../rig-canvas'
+import {rigPoints,pointAt,ironHeight,type PointName} from '../../web/horse/rig-points'
+import {landmarks,neckRoot,poll} from '../../web/anatomy'
+import {fit} from '../../web/fit'
+const {pair}=await import('../../web/pair')
 
 const model=await mare(false),horse=model.getObjectByName('Thalia') as T.SkinnedMesh,joints=horse.skeleton.bones.map(b=>b.name)
 const rows=(title:string)=>readFileSync('docs/horse-rig.md','utf8').split('\n## ').find(p=>p.startsWith(title))!.split('\n').filter(l=>/^\| [A-Za-z]/.test(l)).slice(1).map(l=>l.split('|').slice(1,-1).map(c=>c.trim()))
