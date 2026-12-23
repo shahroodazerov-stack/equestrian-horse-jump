@@ -10,7 +10,7 @@ export type Tone='ahead'|'behind'|'warn'|''
 export type Line={text:string,value?:string,tone?:Tone,wide?:boolean}
 export type Reading={
  seconds:number,running:boolean
- minutes:boolean     // across country the watch shows minutes and whole seconds
+ minutes:boolean     // across country and in a dressage test the watch shows minutes and whole seconds
  fault:string,points:number,score:boolean
  left?:number        // 1 the whole time is there, 0 it is gone
  hurry:boolean,late:boolean
@@ -37,7 +37,7 @@ export function strap(r:Reading){
  // when the clock stands.
  const ticks=Math.round(r.seconds*100),m=Math.floor(ticks/6000),n=Math.floor(ticks%6000/100),bare=!m&&!r.minutes,zero=n<10?'0':'',[min,sec,hun]=clock.children
  put(min,m+':'+(bare?zero:''));const part=String(ticks%100).padStart(2,'0')
- // Across country whole seconds are enough.
+ // There whole seconds are enough.
  put(sec,(bare?'':zero)+n+(r.minutes?'':'.'+part[0]));put(hun,r.minutes?'.'+part:part[1])
  min.classList.toggle('gone',bare)
  clock.classList.toggle('stands',!r.running);clock.classList.toggle('whole',r.minutes)

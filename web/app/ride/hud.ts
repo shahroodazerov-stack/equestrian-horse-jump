@@ -84,7 +84,7 @@ export function updateHud(){
  if(screenHud.hidden)return
  screenHud.classList.toggle('no-strap',!shows('strap',app.cfg));screenHud.classList.toggle('no-word',!shows('word',app.cfg))
  const limit=!j&&s[31]>0?s[31]:0,late=limit?courseTime-limit:0,going=s[25]>=0
- strap({seconds:courseTime,running:live&&!s[29]&&going,minutes:app.course.mode===2,fault,points:j?0:s[27],score:!!j,
+ strap({seconds:courseTime,running:live&&!s[29]&&going,minutes:!!j||app.course.mode===2,fault,points:j?0:s[27],score:!!j,
   ...(limit?{left:clip(1-courseTime/limit)}:{}),hurry:!!limit&&limit-courseTime<10,late:late>0,line:above(limit,late)})
  nextup(app.course,next,app.horse,!!app.run.rec.wide,live&&shows('next',app.cfg)&&aids()<2&&app.course.g.length>4&&!s[29])
  card()

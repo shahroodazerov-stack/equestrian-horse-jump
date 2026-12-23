@@ -38,6 +38,11 @@
 .strap .above.ahead{background:#1f7a45}
 .strap .above:is(.behind,.warn,.ahead) :is(span,b){color:#fff;opacity:1}
 .strap .above:is(.behind,.ahead) b{font-size:1.5em;font-weight:680;padding-right:.63em}
+/* A dressage test: percent is a wider word than faults, and nobody rides
+   it for tenths of a second. */
+.strap.test .me{grid-template-columns:1fr 6.3em 5em}
+.strap.test .above{grid-template-columns:1fr auto}
+.test .time b i:last-child{display:none}
 /* A rail: the red runs from the faults over the name and back again. */
 .strap .me:before{content:'';position:absolute;inset:0 6.9em 0 0;background:var(--red);transform:scaleX(0);transform-origin:100% 50%}
 .strap.hit .me:before{animation:swept 1.5s cubic-bezier(.3,0,.2,1) both}
@@ -52,6 +57,7 @@
 /* Faults and time alone. */
 .hud-minimal .strap .who,.hud-minimal .strap .above:not(.warn){display:none}
 .hud-minimal .strap .me{grid-template-columns:3em 6.9em}
+.hud-minimal .strap.test .me{grid-template-columns:6.3em 5em}
 body.hc .hud{--tv:#000;--tv2:#000}
 body.hc .strap .calm>*{opacity:1}
 body.hc .strap{outline:.13rem solid #fff}
