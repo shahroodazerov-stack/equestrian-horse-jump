@@ -118,7 +118,7 @@ tr.me td:first-child{padding-left:.6em}
 .arrive .sheet{gap:1.6vh}
 .arrive h2{font-size:clamp(2.4rem,5.4vw,6.6rem)}
 .arrive.panel:after{background:linear-gradient(90deg,#0a0f0ce0 0%,#0a0f0c99 34%,transparent 62%),linear-gradient(0deg,#0a0f0ce6 0%,#0a0f0c66 26%,transparent 44%)!important}
-.arrive .body{display:flex;flex-direction:column;justify-content:space-between;gap:1.6vh;overflow:hidden auto}
+.arrive .body{display:flex;flex-direction:column;justify-content:space-between;gap:1.6vh;overflow:hidden auto;margin-right:calc(-1*var(--edge));padding-right:0}
 .classes{width:min(100%,29rem);display:grid}
 .classes button{display:grid;grid-template-columns:1fr auto;gap:0 1em;padding:.56rem .9rem;border-bottom:1px solid var(--line)}
 .classes button:hover{background:#ffffff14}
@@ -128,13 +128,14 @@ tr.me td:first-child{padding-left:.6em}
 .fit{display:flex;gap:.6rem 1.4rem;align-items:center;flex-wrap:wrap}
 .fit .tabs{margin:0}
 .fit .tab{padding:.42em .85em}
+@media(min-width:900px){.stop .fit{flex-wrap:nowrap;width:max-content;column-gap:.9rem}}
 .mountchip{display:flex;align-items:center;gap:.75em;padding:.3em 1em .3em .3em;background:#ffffff1c}
 .mountchip:hover{background:#ffffff2e}
 .mountchip img{width:4.4em;height:3em;object-fit:cover;display:block}
 .zones{display:flex;gap:.2em;flex-wrap:wrap}
 .zones button{padding:.4em .85em;color:var(--soft)}
 .zones button[aria-pressed=true]{color:var(--white)}
-.cities{position:relative;display:flex;gap:.5rem;overflow-x:auto;scroll-snap-type:x proximity;padding:.3rem .2rem .7rem;margin:0 calc(-1*var(--edge)) 0 -.2rem;scrollbar-width:thin;scrollbar-color:#ffffff4d transparent;touch-action:pan-x}
+.cities{position:relative;display:flex;gap:.5rem;overflow-x:auto;scroll-snap-type:x proximity;padding:.3rem .2rem .7rem;margin:0 0 0 -.2rem;scrollbar-width:thin;scrollbar-color:#ffffff4d transparent;touch-action:pan-x}
 .cities button{flex:none;width:clamp(8.4rem,11vw,14rem);scroll-snap-align:start;position:relative}
 .cities img{display:block;width:100%;aspect-ratio:8/3.6;object-fit:cover;background:#ffffff14}
 .cities button:focus-visible{outline:0}
@@ -145,7 +146,7 @@ tr.me td:first-child{padding-left:.6em}
 .cities small{display:block;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cities em{position:absolute;top:.35rem;right:.4rem;font-style:normal;font-size:.8em;font-weight:620;color:var(--ink);background:var(--gold);padding:.05em .45em}
 .cities em:empty{display:none}
-.stop{width:min(100%,34rem);display:grid;gap:1.5vh}
+.stop{width:min(calc(100% - var(--edge)),34rem);display:grid;gap:1.5vh}
 .mounts{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:.7rem;margin-bottom:1.2rem}
 .mounts img{display:block;width:100%;height:auto}
 .mounts b{display:block;margin:.5em .5em 0;font-weight:620;font-size:1.15em}

@@ -130,6 +130,7 @@ npx --no-install tsx tests/sound-load.ts
 npx --no-install tsx tests/verge-audio.ts
 npx --no-install tsx tests/bell.ts
 npx --no-install tsx tests/championships.ts
+npx --no-install tsx tests/career.ts
 npx --no-install tsx tests/roundtrip.ts
 npx --no-install tsx tests/follow-through.ts
 npx --no-install tsx tests/backrail.ts

@@ -76,6 +76,10 @@ export function groundMaterial(r:Relief,sun:T.Vector3,focus:T.IUniform,clock:T.I
      col*=mix(1.,(.58+.84*t1_)*(.80+.40*lie),away*g_);col=mix(col,col*mix(vec3(.74,.96,.70),vec3(1.34,1.10,.86),smoothstep(.36,.64,t2)),.8*g_*(1.-verge));
      // Grass between the lens and the sun lets the light through.
      vec3 look_=normalize(at3-cameraPosition);float thru=pow(max(0.,dot(normalize(look_.xz),normalize(sunAt.xz))),3.)*(1.-abs(look_.y))*(1.-.6*sunAt.y);col*=1.+vec3(.95,.85,.25)*thru*g_*smoothstep(4.,30.,d);}
+    // What the trees have dropped: petals or leaves, one by one near the lens and as a tint further off.
+    ${['blossom','autumn'].includes(r.c.land!)?`{float f=smoothstep(.36,.70,noise(q*.19+8.)*.6+noise(q*.83+2.)*.4)*(.30+1.1*smoothstep(.0,.35,wood))*(1.-rock)*(1.-.6*worn)*step(depth,-.02),near_=1.-smoothstep(5.,16.,d);vec3 fall=vec3(0.);float one=0.;
+     for(int i=0;i<2;i++){vec2 g=(i==0?q:vec2(q.x*.8+q.y*.6,q.y*.8-q.x*.6))*${r.c.land==='blossom'?'31.':'13.'}+float(i)*17.3,cell=floor(g);float h=h2(cell),a=h2(cell+9.7)*6.28;vec2 o=fract(g)-.5-.28*(vec2(h2(cell+3.1),h2(cell+5.3))-.5);o=vec2(o.x*cos(a)+o.y*sin(a),o.y*cos(a)-o.x*sin(a))*vec2(1.,1.55);float k=step(h,f*.62)*smoothstep(.44,.34,length(o));vec3 ink=${r.c.land==='blossom'?'mix(vec3(.80,.50,.58),vec3(.86,.72,.75),h2(cell+1.9))':'mix(mix(vec3(.44,.21,.022),vec3(.33,.062,.018),h2(cell+1.9)),vec3(.15,.078,.032),step(.6,h2(cell+7.7)))'};fall=mix(fall,ink*(.75+.5*h2(cell+4.4)),k);one=max(one,k);}
+     col=mix(mix(col,${r.c.land==='blossom'?'vec3(.72,.50,.55)':'vec3(.30,.13,.028)'},f*.30*(1.-near_)),fall,one*near_);}`:''}
     // Wet ground by the water, and the bed seen through it.
     float damp=smoothstep(-.55,.02,depth+.18*(n1-.5));${b.bank===layer.sand?'damp=max(damp,.35*smoothstep(-1.1,-.4,depth+.5*(noise(q*.11)-.5)));':'damp=max(damp,worn*.5*smoothstep(.62,.8,noise(q*.13+40.)));'}col*=mix(vec3(1.),vec3(.52,.49,.46),damp);shine=damp*(1.-.5*away);
     if(depth>0.){float path=depth*(1.+.55/max(.18,normalize(cameraPosition-at3).y));vec3 through=exp(-path*${(1.15/b.water.clear).toFixed(3)}*vec3(1.6,.62,.72));

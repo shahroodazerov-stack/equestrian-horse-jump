@@ -109,7 +109,8 @@ function supportArc(tick:number,over:number){
 export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpuBreath=false){
  const root=new T.Group(),rig=clone(model),horse=rig.getObjectByName('Thalia') as T.SkinnedMesh
  root.add(rig)
- const mount=field?.circuit?.mount??which
+ const entry=field?.entry,mount=entry?.mount??field?.circuit?.mount??which
+ if(entry)which=entry.rider
  const {material:coatMat,state:coatState,film}=hide(mount,low)
  rig.scale.setScalar(1);horse.material=coatMat;horse.castShadow=horse.receiveShadow=true;horse.frustumCulled=false
  const flesh=articulate(horse.skeleton,fit)
@@ -121,7 +122,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  const bonnet=mount===1||mount===3||mount===5
  const white=new T.Color(0xf4f3ee),gold=new T.Color(0xb89a5c),team=silk.color
  const dark=dress||mount===1||mount===3||mount===5
- const tack=saddlery(horse,{team:pairs[which].team,number,mode,mount,low,bonnet,
+ const tack=saddlery(horse,{team:entry?.team??pairs[which].team,number,mode,mount,low,bonnet,
   cloth:dress?white:team.clone(),binding:dress?team.clone():white,cord:gold})
  root.add(tack)
  const ears=[new T.Euler(),new T.Euler()]

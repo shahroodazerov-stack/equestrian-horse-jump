@@ -1,6 +1,9 @@
 export type P=[number,number]
 export type Gate={p:P,d:P,w:number,h:number,l:number,k:number,num:number,part:number,alt:number,style:number}
-export type Course={land?:string,fords?:number[],circuit?:{site:number,mount:number,sand:boolean,floodlights?:true,hour?:'evening'},id:string,name:string,mode:number,night:boolean,route:P[],g:Gate[],spawn:P,yaw:number,limit:number,len:number,question:string}
+// Who rides, when that is not one of the three stock pairs: the look of the
+// horse, the figure in the saddle, and the names on the start list.
+export type Entry={mount:number,rider:number,name:string,team:string,horse:string}
+export type Course={land?:string,entry?:Entry,fords?:number[],circuit?:{site:number,mount:number,sand:boolean,floodlights?:true,hour?:'evening'},id:string,name:string,mode:number,night:boolean,route:P[],g:Gate[],spawn:P,yaw:number,limit:number,len:number,question:string}
 export const len=(a:P,b:P)=>Math.hypot(a[0]-b[0],a[1]-b[1])
 export const terrain=(u:number,v:number)=>2.7*Math.sin(u*.016)*Math.cos(v*.011)+1.9*Math.sin(v*.022)+.43*Math.sin((u+v)*.045)
 // Numbers of the jumps that lead into water on a cross-country track.

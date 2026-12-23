@@ -1,4 +1,5 @@
 import {estate} from './estate'
+import {closeTrees} from './forest'
 import {regions} from './estate-styles'
 import {scan,photographField} from './ground-scan'
 import {castLight} from './mast'
@@ -859,7 +860,7 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false,cinematic=false)
  if(c.mode===2)obs.forEach((o,i)=>fieldMargin(o.local,c,c.g[i]))
  corners(sc,c,performanceMode)
  const planted=flora(sc,performanceMode,border!=='glass'&&border!=='hall')
- const colours=jumpFlags(sc,border!=='glass'&&border!=='hall'),beds={step:(t:number)=>{planted?.step(t);colours?.step(t)},select(camera:T.PerspectiveCamera,height:number){planted?.select(camera,height);wild?.select(camera)}}
+ const colours=jumpFlags(sc,border!=='glass'&&border!=='hall'),beds={step:(t:number)=>{planted?.step(t);colours?.step(t)},select(camera:T.PerspectiveCamera,height:number){planted?.select(camera,height);wild?.select(camera);closeTrees(sc,camera,performanceMode?0:cinematic?36:24,cinematic?26:12)}}
  const light=illumination(c)
  sc.userData.punch=c.mode===2?undefined:c.night?[.3,.012]:[.5,.03]
  // Fixed casters are already in the full court projection. The light

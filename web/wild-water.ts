@@ -59,15 +59,17 @@ export function wildWater(sc:T.Scene,root:T.Object3D,r:Relief,sun:T.Vector3,key:
     #endif
     if(depth<-.004)discard;
     vec3 eye=at3-cameraPosition;float dist=length(eye);eye/=dist;float px=length(fwidth(q)),calm=1.-smoothstep(.12,.8,px);
-    vec3 wake=wakeAt(q,clock);vec2 s=vec2(0.);float all_=.0012;
+    vec3 wake=wakeAt(q,clock);wake.xy*=1.-smoothstep(.05,.17,px);vec2 s=vec2(0.);float all_=.0012;
     #ifdef SEA
     {float a=.052,L=6.5;vec2 d=vec2(.35,.94);for(int i=0;i<8;i++){float k=6.2831853/L,keep=1.-smoothstep(.25,.7,px/L),f=dot(d,q)*k+sqrt(9.81*k)*clock+float(i)*2.4+1.7*noise(q/L*.37+float(i)*3.);s+=d*a*cos(f)*keep;all_+=a*a*.5*(1.-keep);d=normalize(vec2(d.x*.6-d.y*.8,d.x*.8+d.y*.6)+vec2(.2,.6));L*=.66;}
      s*=smoothstep(.0,.8,depth)*.9+.1;s+=vec2(dFdx(at3.y),dFdy(at3.y))*0.;}
     #else
     // Two copies of the ripples ride the current and take turns.
-    {float fast=.35+.9*rush;vec2 across=vec2(-flow_.y,flow_.x);float t0=fract(clock*.22),t1=fract(t0+.5),m=abs(2.*t0-1.);
-     for(int i=0;i<2;i++){float t=i==0?t0:t1,k=i==0?1.-m:m;vec2 z=q-flow_*fast*(t-.5)*4.5+float(i)*17.3;vec2 y=vec2(dot(z,flow_),dot(z,across));
-      vec2 g=(pn(vec2(y.x*.55,y.y*1.05)).yz*.05+pn(y*2.3).yz*.045+pn(y*6.1).yz*.030*calm)*(.45+1.1*rush+.5*smoothstep(.7,.1,depth));s+=k*(flow_*g.x+across*g.y);}
+    {float fast=.35+.9*rush;float t0=fract(clock*.22),t1=fract(t0+.5),m=abs(2.*t0-1.);
+     // The pattern lies in the world and only drifts along the stream. Turned with
+     // the stream it would be squeezed into stripes at every bend.
+     for(int i=0;i<2;i++){float t=i==0?t0:t1,k=i==0?1.-m:m;vec2 z=q-flow_*fast*(t-.5)*4.5+float(i)*17.3;z+=.35*(pn(z*.31).yz);
+      s+=k*(pn(z*.62).yz*.045+pn(z*mat2(.8,.6,-.6,.8)*1.7).yz*mat2(.8,-.6,.6,.8)*.042+pn(z*4.9).yz*.030*calm)*(.45+1.1*rush+.5*smoothstep(.7,.1,depth));}
      all_+=(1.-calm)*.0016;}
     #endif
     s+=wake.xy;vec3 n=normalize(vec3(-s.x,1.,-s.y));
@@ -77,10 +79,10 @@ export function wildWater(sc:T.Scene,root:T.Object3D,r:Relief,sun:T.Vector3,key:
     float c=clamp(-dot(eye,n),.02,1.),rough_=sqrt(all_);vec3 r=reflect(eye,n);r.y=abs(r.y)+rough_*1.2;r=normalize(r);
     float f=.02+.98*pow(1.-c,5.*exp(-2.69*rough_))/(1.+22.7*pow(rough_,1.5));vec3 sky_=heavens(r);
     // The far bank and its trees, upside down.
-    {vec2 dir=normalize(r.xz);float slope=max(.003,r.y/length(r.xz)),go=1.6,hit=0.,up=0.,kind=0.;vec2 a=q;
+    {vec2 dir=normalize(r.xz);float slope=max(.003,r.y/length(r.xz)),go=1.6,hit=0.,up=0.,kind=0.,far=0.;vec2 a=q;
      for(int i=0;i<MARCH;i++){a+=dir*go;up=at3.y+length(a-q)*slope;vec2 w=(a-box.xy)/box.zw;if(w.x<0.||w.y<0.||w.x>1.||w.y>1.)break;float ground=textureLod(relief_,(w*(cells-1.)+.5)/cells,0.).r,t=textureLod(chart,w,0.).a*40.;
-      if(ground+t>up){hit=t>.5?smoothstep(0.,1.6,ground+t-up+.6*(noise(a*1.7)-.4)):1.;kind=step(ground,up);break;}go*=1.21;}
-     float side=.5-.5*dot(dir,normalize(sun.xz+1e-4));vec3 tree=mix(bank,wood,kind)*.3183*(key*(.10+.62*side)*(.55+.9*noise(a*.8))+fill*.6);sky_=mix(sky_,mix(tree,air,1.-exp(-length(a-q)*haze)),hit*.94);}
+      if(ground+t>up){float m=t>.5?smoothstep(0.,1.6,ground+t-up+.6*(noise(a*1.7)-.4)):1.;if(m>hit){hit=m;kind=step(ground,up);far=length(a-q);}if(hit>.97)break;}go*=1.21;}
+     float side=.5-.5*dot(dir,normalize(sun.xz+1e-4));vec3 tree=mix(bank,wood,kind)*.3183*(key*(.10+.62*side)*(.55+.9*noise(a*.8))+fill*.6);sky_=mix(sky_,mix(tree,air,1.-exp(-far*haze)),hit*.94);}
     vec3 col=sky_*f;float cover=f;
     {vec3 hv=normalize(sun-eye);float v2=.0008+all_*1.4;vec2 gl=hv.xz/hv.y+s;float glint=exp(-dot(gl,gl)/(2.*v2))/(6.2832*v2*pow(hv.y,4.))*(.02+.98*pow(1.-clamp(dot(hv,sun),0.,1.),5.));float open_=here?textureLod(chart,uv,0.).b:1.;
      col+=key*min(glint*.25/max(.12,c),14.)*open_*mix(1.,.25+1.5*smoothstep(.45,.8,noise(q*9.+vec2(clock*2.1,-clock*1.7))),smoothstep(.5,.05,px));}
@@ -92,10 +94,10 @@ export function wildWater(sc:T.Scene,root:T.Object3D,r:Relief,sun:T.Vector3,key:
      float net=w1*w1*.50+w2*w2*.32+w3*w3*.18,much=smoothstep(1.9,.10,depth)*(.42+.42*noise(q*.13+clock*.05))+.55*crest*smoothstep(2.4,.4,depth);
      foam=smoothstep(.40,.86,crest*(.55+.55*shape+.35*grain));foam=max(foam,smoothstep(.92-.62*much,1.12-.52*much,net+.16*(grain-.5))*.88);foam=max(foam,smoothstep(.055,.0,depth)*smoothstep(.30,.60,shape*.6+grain*.4)*.85);foam*=mix(.80+.25*grain,1.,smoothstep(.02,.2,px));}
     #else
-    {vec2 y=vec2(dot(q,flow_),dot(q,vec2(-flow_.y,flow_.x)));float fast=.6+1.4*rush,shoal=smoothstep(.62,.12,depth)*smoothstep(.0,.05,depth);
+    {float fast=.6+1.4*rush,shoal=smoothstep(.62,.12,depth)*smoothstep(.0,.05,depth),t0=fract(clock*.31),net=0.,grain=noise(q*43.)*.4;
      // White water breaks over the shallows in short, torn lines.
-     vec2 z=vec2(y.x*.85-clock*fast*.85,y.y*1.6);z+=.9*vec2(noise(z*1.2+3.),noise(z*1.2+8.));float w1=1.-abs(noise(z)*2.-1.),w2=1.-abs(noise(z*2.7+5.)*2.-1.),grain=noise(vec2(y.x*13.-clock*fast*9.,y.y*19.))*.6+noise(q*43.)*.4;
-     float net=w1*w1*.45+w2*w2*.34+grain*.24,much=rush*(.10+.50*shoal)*(.45+1.1*noise(y*vec2(.09,.31)));
+     for(int i=0;i<2;i++){float t=fract(t0+.5*float(i)),k=1.-abs(2.*t-1.);vec2 z=(q-flow_*fast*(t-.5)*3.2+float(i)*11.7)*1.15;grain+=k*noise(z*13.)*.6;z+=.9*vec2(noise(z*1.2+3.),noise(z*1.2+8.));float w1=1.-abs(noise(z)*2.-1.),w2=1.-abs(noise(z*2.7+5.)*2.-1.);net+=k*(w1*w1*.45+w2*w2*.34);}
+     net+=grain*.24;float much=rush*(.10+.50*shoal)*(.45+1.1*noise(q*.19));
      foam=smoothstep(.97-.58*much,1.17-.50*much,net)*.92;foam=max(foam,.30*smoothstep(.045,.0,depth)*smoothstep(.35,.6,grain));}
     #endif
     {vec2 z=q+wake.xy*.06;float lace=1.-abs(noise(z*15.+.3*clock)*2.-1.),fine=1.-abs(noise(z*39.-.5*clock)*2.-1.);foam=max(foam,.8*smoothstep(1.02-.62*min(1.3,wake.z),1.30-.36*min(1.3,wake.z),lace*.62+fine*.38+.25*wake.z));}
