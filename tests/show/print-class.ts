@@ -2,7 +2,7 @@
 // spent a life at shows.
 //   npx tsx tests/show/print-class.ts [site] [seed] [out.txt] [rounds]
 import {writeFileSync} from 'node:fs'
-import {en,voices} from '../../web/show/lines/en'
+import {en} from '../../web/show/lines/en'
 import type {Said} from '../../web/show/commentary'
 import type {Moment} from '../../web/show/moments'
 import {grandPrix,type Class,type Round} from './gp'
@@ -24,10 +24,10 @@ const moment=(m:Moment)=>{
   case 'rub':return `rub ${j!.label}`;case 'rail':return `RAIL ${j?.label}${j?.kind==='oxer'?j.plane?' back':' front':''}  ${m.faults} faults`;case 'splash':return 'WATER';case 'stop':return 'STOP '+(m.why??'');case 'clock':return 'behind the clock';case 'finish':return `finish  ${m.faults} faults ${m.clock.toFixed(2)}`;case 'out':return 'out'
  }
 }
-export const whole=(c:Class,ids=false)=>[`${c.name}, ${c.show.light}. ${voices.caller} calls, ${voices.expert} beside him.`,'',...c.opening.said.map((s:Said)=>'         '+(s.voice==='caller'?'CALLER  ':'EXPERT  ')+s.text+(ids?'   ['+s.id+']':'')),'',...c.rounds.flatMap(r=>[script(r,ids),'']),'JUMP-OFF',...c.off.map((q,i)=>`${i+1}  ${q.name}  ${q.horse}  ${q.out?'out':q.faults+'  '+q.time.toFixed(2)}`)].join('\n')
+export const whole=(c:Class,ids=false)=>[`${c.name}, ${c.show.light}. ${en.voices.caller} calls, ${en.voices.expert} beside him.`,'',...c.opening.said.map((s:Said)=>'         '+(s.voice==='caller'?'CALLER  ':'EXPERT  ')+s.text+(ids?'   ['+s.id+']':'')),'',...c.rounds.flatMap(r=>[script(r,ids),'']),'JUMP-OFF',...c.off.map((q,i)=>`${i+1}  ${q.name}  ${q.horse}  ${q.out?'out':q.faults+'  '+q.time.toFixed(2)}`)].join('\n')
 if(process.argv[1]?.includes('print-class')){
  const [site=1,seed=11]=process.argv.slice(2,4).map(Number),file=process.argv[4],n=Number(process.argv[5]??0),c=grandPrix(en,{site,seed})
  const rounds=n?c.rounds.slice(0,n):c.rounds,text=whole({...c,rounds},!!process.env.IDS)
  if(file&&file!=='-')writeFileSync(file,text);else console.log(text)
- const share_=c.rounds.map(share).map(v=>Math.round(v*100));console.error('share',share_.join(' '),'used',new Set(c.rounds.flatMap(r=>r.talk.said.map(s=>s.id.split('/')[0]))).size,'of',en.length)
+ const share_=c.rounds.map(share).map(v=>Math.round(v*100));console.error('share',share_.join(' '),'used',new Set(c.rounds.flatMap(r=>r.talk.said.map(s=>s.id.split('/')[0]))).size,'of',en.lines.length)
 }

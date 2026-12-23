@@ -6,27 +6,30 @@ import {Commentary,comment,fill,holds,seconds,type Said} from '../web/show/comme
 import {pronounOf} from '../web/show/pronouns'
 import {Reader,type Jump,type Moment} from '../web/show/moments'
 import {again} from './show/rides'
-import {grandPrix,type Class,type Plan,type Round} from './show/gp'
+import {grandPrix,rest,type Class,type Plan,type Round} from './show/gp'
 import {share} from './show/print-class'
 import {empty} from '../web/sim'
 
 // --- The table by itself -------------------------------------------------------
 const ids=new Set<string>(),texts=new Set<string>()
-for(const l of en){
+for(const l of en.lines){
  assert.ok(!ids.has(l.id),`Two lines are called ${l.id}`);ids.add(l.id)
  for(const p of l.text.split(' | ')){
   assert.ok(!/[!—–]|  |\bvery very\b/.test(p),`${l.id}: ${p}`)
   assert.ok(/^[{“A-Z0-9]/.test(p)&&/[.?]$/.test(p),`${l.id}: ${p}`)
   assert.ok(!/\b(amazing|incredible|unbelievable|stunning|fantastic|awesome|magical|breathtaking|epic|iconic|sensational|spectacular|phenomenal|masterclass|game.changer|testament)\b/i.test(p),`${l.id}: ${p}`)
+  // Somebody who is they takes are, were and have.
+  const plural=p.replace(/\{([^}:]+)\}/g,(m,k:string)=>en.rider.they[k[0].toLowerCase()+k.slice(1)]??m)
+  assert.ok(!/\bthey (is|was|has|does|\w+[^s]s)\b/i.test(plural)||/they (always|perhaps)/i.test(plural),`They: ${l.id}: ${plural}`)
   assert.ok(!/\ban? \{(hage|age|rank|high|horse|rider|last|country)/i.test(p),`An article before a slot in ${l.id}`)
  }
  for(const p of l.text.split(' | ')){const t=p.toLowerCase().replace(/[^a-z0-9{} ]/g,'');assert.ok(!texts.has(t),`Twice the same: ${l.id} ${p}`);texts.add(t)}
 }
-assert.ok(en.length>=600)
-const mine=en.filter(l=>l.voice==='caller').length/en.length;assert.ok(mine>.52&&mine<.68,`Caller has ${mine}`)
+assert.ok(en.lines.length>=600)
+const mine=en.lines.filter(l=>l.voice==='caller').length/en.lines.length;assert.ok(mine>.52&&mine<.68,`Caller has ${mine}`)
 // A fact that is not known never lets a line through, and no slot stays open.
 assert.ok(!holds({plane:1},{})&&!holds({clean:true},{})&&holds({rank:[1,3]},{rank:2})&&!holds({rank:[1,3]},{rank:4})&&holds({nshape:['oxer','water']},{nshape:'water'}))
-assert.equal(fill('{Rank:th} for {last}',{rank:3},{}),undefined);assert.equal(fill('{Rank:th} for {last}',{rank:23,last:'Vos'},{}),'23rd for Vos')
+assert.equal(fill('{Rank:th} for {last}',{rank:3},{},en),undefined);assert.equal(fill('{Rank:th} for {last}',{rank:23,last:'Vos'},{},en),'23rd for Vos');assert.equal(fill('{Ahead} seconds and {ahead} rails',{ahead:1},{},en),'One second and one rail')
 
 // --- The rules of truth -----------------------------------------------------------
 const number:Record<string,number>=Object.fromEntries('no one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty'.split(' ').map((w,i)=>[w,i]))
@@ -80,7 +83,7 @@ const rules=[
  rule('clear at the end',at(/\bclear\b/i,'end'),c=>c.end!.faults===0||/clear (over|round\b.*short|all the way)|still not clear|could have/i.test(c.t)),
  rule('a time',at(/\b\d+\.\d\d\b(?! m\b)/),(c,x)=>{const t=+x[0],own=c.end?[c.end.clock]:[],all=[...own,...c.went.map(q=>q.time),...(c.r.sit.first?[c.r.sit.first.time]:[])];return all.some(a=>Math.abs(a-t)<.006)||all.some(a=>all.some(b=>Math.abs(Math.abs(a-b)-t)<.011))}),
  rule('the world list',at(new RegExp(`${O} (?:in the world|on the world list|in the rankings|on the list)`,'i')),(c,x)=>num(x[1])===c.r.sit.rider.rank),
- rule('years old',at(/([a-z-]+|\d+)[- ]years?[- ]old/i),(c,x)=>{const w=x[1].toLowerCase(),v=[c.r.sit.horse.age,c.r.sit.rider.age].map(n=>fill('{age}',{age:n},{})!.toLowerCase());return v.includes(w)||w==='ten'&&c.r.sit.horse.age===10}),
+ rule('years old',at(/([a-z-]+|\d+)[- ]years?[- ]old/i),(c,x)=>{const w=x[1].toLowerCase(),v=[c.r.sit.horse.age,c.r.sit.rider.age].map(n=>fill('{age}',{age:n},{},en)!.toLowerCase());return v.includes(w)||w==='ten'&&c.r.sit.horse.age===10}),
  rule('how often it fell',at(new RegExp(`(?:the ${O} (?:time|of the day)|^${O} one there|${O} of the day)`,'i'),'rail'),(c,x)=>num(x[1]??x[2]??x[3])===(c.falls[c.of!.gate]??0)+c.down.filter(j=>j.gate===c.of!.gate).length),
  rule('how often this one fell',at(new RegExp(`^(\\d+[A-C]?) has (?:had|fallen) ${N}`),'board'),(c,x)=>{const g=c.r.course.g.findIndex(q=>q.k&&!q.alt&&`${q.num}${q.part?'ABC'[q.part-1]:''}`===x[1]);return num(x[2])===(c.falls[g]??0)+(c.s.on==='after'?c.down.filter(j=>j.gate===g).length:0)}),
  rule('nobody touched it',c=>/nobody has (touched|had it down)/i.test(c.t)&&riding(c),c=>{const g=(c.s.group==='jump'?c.last:c.next)?.gate;return g===undefined||partsOf(c,g)>1||!(c.falls[g]??0)}),
@@ -110,6 +113,8 @@ function check(cls:Class){
  }
  for(const r of cls.rounds){
   const ms=r.reader.moments,end=ms.find(m=>m.kind==='finish'||m.kind==='out'),first=ms[0]?.tick??0,name=`${cls.name} ${r.sit.start.pos} ${r.sit.rider.name}`,stage=r.sit.class.stage
+  // Whoever comes in is introduced, by name, before anything else is said.
+  const hello=r.talk.said[0];sure(hello?.group==='who'&&hello.text.includes(r.sit.rider.name)&&hello.text.includes(r.sit.horse.name),`${name} is not introduced: ${hello?.text}`)
   let before=-Infinity
   for(const s of r.talk.said){
    // One voice at a time.
@@ -128,17 +133,18 @@ function check(cls:Class){
    if(!/ask a mare|mares|of them|anybody/.test(words_))for(const [w,q] of [['she','she'],['her','she'],['he','he'],['his','he'],['him','he']] as const)if(new RegExp(`\\b${w}\\b`).test(words_))sure(q===p||q===h||r.sit.went.some(z=>s.text.includes(z.name)),`${name}: who is ${w}? ${s.text}`)
   }
   // No subject twice in a round.
-  const topics=r.talk.said.filter(s=>!s.id.includes('/')).flatMap(s=>en.find(l=>l.id===s.id)!.topic?.split(' ')??[]);sure(new Set(topics).size===topics.length,`${name}: twice about ${topics.filter((t,i)=>topics.indexOf(t)!==i)}`)
+  const topics=r.talk.said.filter(s=>!s.id.includes('/')).flatMap(s=>en.lines.find(l=>l.id===s.id)!.topic?.split(' ')??[]);sure(new Set(topics).size===topics.length,`${name}: twice about ${topics.filter((t,i)=>topics.indexOf(t)!==i)}`)
   for(const j of r.reader.jumps)if(j.down||j.wet)falls[stage][j.gate]=(falls[stage][j.gate]??0)+1
   if(end?.kind==='finish')shares.push(share(r))
   // The same seed and the same moments, all at once and tick by tick.
   if(r.sit.start.pos%6===1){
-   const copy=comment(en,r.course,r.sit,r.seed,ms,structuredClone(r.before));assert.deepEqual(copy.said,r.talk.said)
+   const copy=comment(en,r.course,r.sit,r.seed,ms,structuredClone(r.before),14,rest(r.sit));assert.deepEqual(copy.said,r.talk.said)
    const run=again(r.ride),live=new Reader(r.course),talk=new Commentary(en,r.course,r.sit,r.seed,structuredClone(r.before));talk.enter(14)
    while(!run.finished&&run.s[0]<r.ride.ticks){run.step(empty(),e=>live.event(e,run.s));live.step(run.s);talk.hear(live.take(),run.s[0])}
-   talk.hear([],(ms.at(-1)?.tick??0)+60);talk.after(12);assert.deepEqual(talk.said,r.talk.said)
+   talk.hear([],(ms.at(-1)?.tick??0)+60);talk.after(rest(r.sit));assert.deepEqual(talk.said,r.talk.said)
   }
  }
+ for(const stage of ['first','jumpoff'])sure(!!cls.rounds.filter(r=>r.sit.class.stage===stage).at(-1)?.talk.said.some(s=>/^board\.cz/.test(s.id)),`Nobody closes the ${stage}`)
  const mean=shares.reduce((n,v)=>n+v,0)/shares.length;return {mean,shares,used:new Set(every.map(([s])=>s.id.split('/')[0])).size}
 }
 const plans:Plan[]=[{site:1,seed:11},{site:0,seed:12,tight:.93},{site:4,seed:13,light:'evening',weather:'dry'},{site:8,seed:21,tall:155},{site:14,seed:14,weather:'rain'}]
@@ -164,4 +170,4 @@ if(process.env.SAY)console.log(ran)
  assert.ok(heardOf>=9,`Only ${heardOf} of the later kinds get a word`)
 }
 assert.ok(Math.abs(seconds('She saw that distance six strides out.')-2.9)<.4)
-console.log('commentary ok,',en.length,'lines')
+console.log('commentary ok,',en.lines.length,'lines')

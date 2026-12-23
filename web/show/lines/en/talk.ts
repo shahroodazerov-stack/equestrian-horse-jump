@@ -18,7 +18,7 @@ export const talk=[
  ...caller('run',{
   ta1:['How is {he} going, Isolde? | Better than {he} looks. There is a lot of jump there and nobody is wasting it.',{clean:true,rubs:0,air:[14,60]},'ask'],
   ta2:['You like this one. | I like the canter. The jumps are only what comes out of it.',{clean:true,balanced:true,rubs:0,since:[4,18]},'ask'],
-  ta3:['This looks easy. | It is not easy. It is well prepared.',{clean:true,balanced:true,rubs:0,since:[5,18]},'ask'],
+  ta3:['This looks easy. | Try it.',{clean:true,balanced:true,rubs:0,since:[5,18]},'ask'],
   ta4:['One rail, and a very good round apart from it. | That is what the results will not tell you.',{rails:1,faults:4,since:[4,18]},'ask'],
   ta5:['Would you go on from here? | One more to give {him} a good feeling, and then I would think about it.',{rails:[3,14],stage:'first',left:[3,12]},'ask'],
   ta6:['Are you nervous, watching this? | Always. I ride every one of them from up here. My legs are finished by the evening.',{clean:true,left:[2,7],stage:'first'},'ask me!'],
@@ -48,7 +48,7 @@ export const talk=[
   ta2:['Tell me about this double. | Two strides, and it is a normal two. All they have to do is not interfere.',{nshape:'double',nelem:1,nin:2},'combo'],
   ta3:['Why is everybody having {nat} down? | Look at the turn in front of it. They come out of it tired and there is a big fence in the way.',{nmost:true,nturn:[80,300],nfell:[3,40]},'most why!'],
   ta4:['What do you want to see at the water? | Forward. Hand down, leg on, and no looking at it.',{nshape:'water'},'water'],
-  ta6:['{Nat} coming up. That has been the hard one. | It is a perfectly fair fence. It is just in a very unfair place.',{nmost:true,nfell:[4,40],nturn:[80,300]},'most fair!'],
+  ta6:['{Nat} coming up. That has been the hard one. | It is a perfectly fair fence. It is just in a very unfair place.',{nmost:true,nfell:[4,40],nturn:[80,300]},'most stands!'],
   ta7:['Round the end, and then {left} jumps in one line. | And tired legs. Keep the shoulders up and count.',{nturn:[60,300],is:f=>f.nline===f.left&&f.left!>1},'homeline']
  }),
  ...caller('turn',{
@@ -79,7 +79,7 @@ export const talk=[
   ta1:['{Clears} clear from {gone}. Is that what you expected? | A few less, to be honest. They are riding it well.',{stage:'first',gone:[10,40],is:f=>f.clears!/f.gone!>.28},'tally'],
   ta2:['{Clears} clear from {gone}. Is it too hard? | It is big and it is square. That is what this class is for.',{stage:'first',gone:[10,40],is:f=>f.clears!/f.gone!<.18},'tally'],
   ta3:['{Fallen} rails down so far. | And I would say {worstN} of those were the same mistake.',{stage:'first',fallen:[12,300],worstN:[4,60]},'fallen worst'],
-  ta4:['What is it about {worst}? | You get there with the canter you deserve.',{stage:'first',worstN:[4,60]},'worst'],
+  ta4:['What is it about {worst}? | You get there with the canter you deserve.',{stage:'first',worstN:[4,60]},'worst bring!'],
   ta5:['Where would you like to see it changed? | Nowhere. If they all jumped it we would be here until Monday.',{stage:'first',gone:[8,40]},'changed!'],
   tj1:['{Leader} leads. Safe? | Nobody is safe in a jump-off. {Togo} still have a go at it.',{stage:'jumpoff',togo:[2,20],leadClear:true},'lead togo'],
   tj2:['Is {leadT} good enough to win? | It is good enough to be beaten by somebody who is very brave.',{stage:'jumpoff',togo:[1,20],leadClear:true},'lead']
@@ -102,7 +102,7 @@ export const talk=[
   ta3:['That got away from {last}. | It did, and it started a good while before the first rail.',{faults:[12,70],stage:'first'}],
   ta4:['{Under} seconds under the time. Did {she} rush it? | No. {He} covers the ground, that is all. That is money in the jump-off.',{clean:true,under:[8,40],stage:'first'}],
   ta5:['Hard to watch. | Harder to ride. {She} kept {him} together and brought {him} home. That counts for something.',{faults:[16,70],stage:'first'}],
-  ta7:['No rail down, and still faults. | The clock does not care how well you jump.',{timeOnly:true,stage:'first'}],
+  ta7:['Is that harder to take than a rail? | It is. A rail you can hear.',{timeOnly:true,stage:'first'}],
   tj1:['Is that going to be good enough? | It will take somebody very quick, or somebody very clever.',{stage:'jumpoff',clean:true,leads:true,togo:[1,20]}],
   tj2:['Where did {she} lose it? | {OffBy}. Take your pick. One turn, one landing.',{stage:'jumpoff',clean:true,leads:false,offBy:[.1,1.5]}],
   tj3:['A pity. | No, no. {She} went to win it. You do not come back for a jump-off to finish fifth.',{stage:'jumpoff',faults:4,rails:1}]

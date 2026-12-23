@@ -10,7 +10,7 @@ import {found,ranks} from '../../web/career'
 import {ability} from '../../web/rivals'
 import {empty} from '../../web/sim'
 import type {Ride} from '../../web/vault'
-import {comment,Commentary,fresh,type Line,type Memory} from '../../web/show/commentary'
+import {comment,Commentary,fresh,type Memory,type Tongue} from '../../web/show/commentary'
 import {logOf,ranking} from '../../web/show/facts'
 import {read,type Reader} from '../../web/show/moments'
 import type {Situation,Weather,Went} from '../../web/show/situation'
@@ -19,6 +19,8 @@ import {again,ride} from './rides'
 export type Entry={rider:Situation['rider'],horse:Situation['horse'],build:number,able:number}
 export type Round={entry:Entry,sit:Situation,course:Course,ride:Ride,reader:Reader,talk:Commentary,before:Memory,seed:number}
 export type Class={name:string,show:Situation['show'],rounds:Round[],opening:Commentary,board:Went[],off:Went[]}
+// Seconds of talk after a round. The end of the class gets more.
+export const rest=(s:Situation)=>s.start.pos===s.start.of?22:12
 export type Plan={site:number,seed:number,tall?:number,count?:number,light?:'day'|'evening'|'night',weather?:Weather,tight?:number}
 const colours=['Dark bay','Black','Chestnut','Dapple grey','Buckskin','Seal brown · white socks']
 
@@ -35,7 +37,7 @@ function field(p:Plan,nation:string){
    horse:{name:horse,age,sex:(['mare','gelding','stallion','gelding','mare'] as const)[Math.floor(r()*5)],colour:colours[k],...(r()<.8?{last:{city:cities[Math.floor(r()*cities.length)],faults,out,...(faults<8&&!out?{place:1+Math.floor(r()*(faults?20:9))}:{})}}:{})}}
  })
 }
-export function grandPrix(lines:readonly Line[],p:Plan):Class{
+export function grandPrix(tongue:Tongue,p:Plan):Class{
  const stop=stops[p.site],at=placeAt(p.site),tall=p.tall??160,[grand,sprint]=coursesAt(p.site),build=(q:Course)=>{const c=raised(q,tall);return {...visit(c,p.site,0,stop.sand),limit:Math.round(c.limit*(p.tight??1))}}
  const show:Situation['show']={venue:stop.name,city:stop.city,country:nations[at.flag]?.country,nation:at.flag,level:5,indoor:at.indoor,sand:stop.sand,light:p.light??(stop.scene==='crescent'?'night':'day'),...(p.weather?{weather:p.weather}:{})}
  const first=build(grand),short=build(sprint),entries=field(p,at.flag),memory=fresh(),rounds:Round[]=[],board:Went[]=[],off:Went[]=[],falls:Record<number,number>={},r=dice('ride',p.seed)
@@ -45,8 +47,8 @@ export function grandPrix(lines:readonly Line[],p:Plan):Class{
   const pace=[.1,-.12,.24][e.build]+.34*r()+.012*(e.rider.quick??0)+push,seed=p.seed*1000+rounds.length
   const run=ride(c,e.build,{eye:.2-.13*a,hand:.2-.1*a,pace,nerve:.05+.2*(1-a)},seed),reader=read(again(run),empty)
   const mine=board.find(q=>q.name===e.rider.name),sit:Situation={show,class:{name:c.name.replace(/^.* · /,''),kind:'grandprix',tall,stage,purse:500000},start:{pos,of},went:went.slice(),falls:{...down},rider:e.rider,horse:e.horse,...(stage==='jumpoff'&&mine?{first:{time:mine.time,limit:first.limit}}:{})}
-  if(!opening){opening=new Commentary(lines,c,sit,p.seed,memory);opening.open(34)}
-  const before=structuredClone(memory),talk=comment(lines,c,sit,p.seed,reader.moments,memory)
+  if(!opening){opening=new Commentary(tongue,c,sit,p.seed,memory);opening.open(34)}
+  const before=structuredClone(memory),talk=comment(tongue,c,sit,p.seed,reader.moments,memory,14,rest(sit))
   rounds.push({entry:e,sit,course:c,ride:run,reader,talk,before,seed:p.seed})
   const res=run.result,out=res.status!==1;went.push({name:e.rider.name,horse:e.horse.name,nation:e.rider.nation,faults:res.score,time:Math.round(res.time*100)/100,...(out?{out}:{}),...logOf(reader)})
   for(const j of reader.jumps)if(j.down||j.wet)down[j.gate]=(down[j.gate]??0)+1

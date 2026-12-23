@@ -52,7 +52,7 @@ export const place=[
   b25:['A good course gives you the choice and lets you make the mistake.',{stage:'first'},'wise good!'],
   j1:['Short course, {efforts} jumps. There will be one turn that decides it, and everyone is looking at a different one.',{stage:'jumpoff'},'jturn!'],
   j2:['They have not changed the height for the jump-off. The canter will do that.',{stage:'jumpoff'},'jheight!'],
-  j3:['You walked this at noon with one eye on it. Now you wish you had used both.',{stage:'jumpoff'},'jwalk!']
+  j3:['You walked this one with half an eye, because you were not in it yet. Now you wish you had looked.',{stage:'jumpoff'},'jwalk!']
  }),
  // --- The place -------------------------------------------------------------------
  ...caller('place',{

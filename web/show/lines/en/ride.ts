@@ -103,7 +103,7 @@ export const ride=[
   c1:['Straight through the middle of both. That is most of the job with a double.',{...clean,parts:2,elem:2,combo:true,centred:true},'wise combo'],
   c2:['The way in decides it. {He} landed in balance and the second part was easy.',{...clean,parts:2,elem:2,combo:true,balanced:true},'wise combo'],
   c5:['In a treble you want the middle to be the good one. The last then jumps itself.',{...clean,parts:3,elem:3,combo:true},'wise combo'],
-  c6:['Three jumps, two lots of two strides, and never a pull. Good treble.',{...clean,parts:3,elem:3,combo:true,balanced:true},'combo'],
+  c6:['Three jumps, two lots of two strides, and never a pull. Good treble.',{...clean,parts:3,elem:3,combo:true,balanced:true,strides:2,pstrides:2},'combo'],
   c7:['The balance was going by the second part, and {he} saved it.',{...clean,elem:2,parts:2,combo:true,balanced:false,is:f=>f.why===undefined},'combo'],
   d1:['An oxer jumped from there gives you confidence for the next three.',{...clean,kind:'oxer',air:[18,60]},'oxer'],
   d2:['Plenty of canter, and the back bar takes care of itself.',{...clean,kind:'oxer',tempo:['even','quick']},'oxer'],
@@ -159,9 +159,8 @@ export const ride=[
   b9:['{He} had to add there. The canter was not travelling.',{added:1,tempo:'slow'},'strides'],
   b10:['An extra one keeps you safe and costs you half a second. Do it three times and you feel it on the clock.',{added:1},'strides'],
   b11:['The distance says {walked}, {he} did {walked}, and nobody had to pull.',{fell:false,touched:false,balanced:true,walked:[4,7],is:f=>f.strides===f.walked},'strides'],
-  b12:['Three strides does not give you any time to change your mind.',{walked:3,strides:3},'wise strides'],
-  b13:['Land, look, sit. It is all there is time for in three strides.',{fell:false,walked:3,strides:3},'wise strides'],
-  b15:['In a five you can fix something. In a three you ride what you landed with.',{walked:[3,5],is:f=>f.strides===f.walked},'wise strides'],
+  b13:['Land, look, sit. It is all there is time for in three strides.',{fell:false,walked:3,strides:3},'wise strides three!'],
+  b15:['In a five you can fix something. In a three you ride what you landed with.',{walked:3,strides:3},'wise strides three!'],
   b16:['You count them on the walk, and then the horse counts them for you.',{fell:false,walked:[3,6],is:f=>f.strides===f.walked},'wise strides']
  }),
  // --- The way round to the next one ---------------------------------------------
@@ -215,7 +214,7 @@ export const ride=[
   c2:['Now the double at {nat}, two strides inside it.',{nshape:'double',nelem:1,nin:2},'combo'],
   c3:['A one-stride double at {nat}.',{nshape:'double',nelem:1,nin:1},'combo'],
   c4:['Double at {nat}. {Nfell} rails there today.',{nshape:'double',nelem:1,nfell:[3,40]},'combo'],
-  c6:['The treble. Three fences, two strides and two strides.',{nshape:'treble',nelem:1,nin:2},'combo'],
+  c6:['The treble. Three fences, two strides and two strides.',{nshape:'treble',nelem:1,nin:2,nin2:2},'combo'],
   c7:['Now for the treble at {nat}.',{nshape:'treble',nelem:1},'combo'],
   c8:['The treble next. It has taken {nfell} rails so far.',{nshape:'treble',nelem:1,nfell:[3,60]},'combo'],
   d1:['The oxer at {nat} next, {nwide} across.',{nshape:'oxer'},'spread'],
@@ -269,6 +268,5 @@ export const ride=[
   g7:['One bad jump in this line and there is no turn to fix it in.',{nline:[3,8],nturn:[60,300]},'wise line'],
   h1:['Tired legs now. Keep the canter up and the last line rides itself.',{nturn:[60,300],is:f=>f.nline===f.left},'homeline'],
   h2:['Everybody wants to go home from here. That is why the last line falls down.',{nturn:[60,300],lastN:[2,30],is:f=>f.nline===f.left},'wise homeline'],
-  h3:['The same canter as at the first fence. It sounds easy.',{nturn:[60,300],is:f=>f.nline===f.left},'homeline']
  })
 ]

@@ -8,8 +8,8 @@ import type {Course} from '../../content/courses'
 import {takeOff} from '../stride'
 import {boardFacts,better,compareFacts,courseFacts,jumpFacts,nextFacts,pairFacts,ranking,sinceFacts,ways,type Facts,type Key,type Way} from './facts'
 import type {Jump,Kind,Moment} from './moments'
-import {horseWords,pronounOf,words} from './pronouns'
-import type {Situation} from './situation'
+import {pronounOf} from './pronouns'
+import type {Pronoun,Situation} from './situation'
 
 export type Voice='caller'|'expert'
 // What a line is for. The first row is said between rounds, the second during a
@@ -47,36 +47,42 @@ export const holds=(w:When,f:Facts)=>{
  }
  return true
 }
-const small=['no','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'],order=['','first','second','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth','eleventh','twelfth']
-export const nth=(n:number)=>order[n]??(n<20?teens[n-13]+'th':n===20?'twentieth':undefined)??n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]??'th')
-const tens=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'],teens=['thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen']
-const word=(n:number):string=>small[n]??teens[n-13]??(n<100?tens[Math.floor(n/10)]+(n%10?'-'+small[n%10]:''):String(n))
-const exact=new Set<string>(['time','leadT','firstT','leadBy','offBy','second','clock','firstIn'])
-// Numbers of fences stay figures, heights and widths are metres, ages are words.
-const figure=new Set<string>(['num','nnum','tnum','water','treble','limit','speed','asked']),metre=new Set<string>(['high','nhigh','wide','nwide','tall']),inWords=new Set<string>(['age','hage'])
-// {x} speaks a fact, {x:th} as first, second, third, {X} with a capital. Words
-// for the rider and the horse come from web/show/pronouns.ts.
-export function fill(text:string,f:Facts,extra:Record<string,string>):string|undefined{
+// Everything about a language that is not a line: numbers, fences, people. A
+// second language brings its own, in its own web/show/lines/ folder.
+export type Words=Record<string,string>
+export type Tongue={
+ lines:readonly Line[],voices:Readonly<Record<Voice,string>>
+ // Spoken words a second, for the length of a line.
+ pace:number
+ // How it says the number or the word behind {x}. `form` is what stands behind
+ // the colon in {x:form}, `first` that the slot has a capital.
+ say(key:string,value:string|number,form:string|undefined,first:boolean,f:Facts):string
+ // {she} {her} … for the rider and {he} {him} … for the horse.
+ rider:Readonly<Record<Pronoun,Words>>,horse(sex?:string):Words
+ // Before the slots are filled, and after.
+ before?(text:string,say:Words):string,after?(text:string):string
+}
+export function fill(text:string,f:Facts,extra:Words,tongue:Pick<Tongue,'say'|'after'>):string|undefined{
  let ok=true
  const out=text.replace(/\{([^}:]+)(?::(\w+))?\}/g,(_,name:string,form?:string)=>{
   const low=name[0].toLowerCase()+name.slice(1),v=(extra[low]??f[low as Key]) as string|number|boolean|undefined
   if(v===undefined||v===''||typeof v==='boolean'){ok=false;return ''}
-  const cap=low!==name,s=typeof v==='string'?v:form==='th'?nth(v):form==='one'?v.toFixed(1):exact.has(low)?v.toFixed(2):figure.has(low)?String(v):metre.has(low)?(v/100).toFixed(2)+' m':Number.isInteger(v)&&(cap||inWords.has(low)||v<=12)?word(v):String(v)
-  return low===name?s:s[0].toUpperCase()+s.slice(1)
+  const cap=low!==name,s=extra[low]??tongue.say(low,v,form,cap,f)
+  return cap?s[0].toUpperCase()+s.slice(1):s
  })
- return ok?(out[0].toUpperCase()+out.slice(1)).replace(/'/g,'’'):undefined
+ if(!ok)return undefined
+ const line=out[0].toUpperCase()+out.slice(1);return tongue.after?tongue.after(line):line
 }
 // Words as they are spoken: 68.42 takes four, 5A two.
 export const spoken=(s:string)=>s.split(/\s+/).filter(Boolean).reduce((n,w)=>{
- const d=/^\D*(\d+)(?:\.(\d+))?([A-C])?/.exec(w);if(!d)return n+1
+ const d=/^\D*(\d+)(?:[.,](\d+))?([A-C])?/.exec(w);if(!d)return n+1
  const a=+d[1];return n+(a>100?3:a>20&&a%10?2:1)+(d[2]?1+d[2].length:0)+(d[3]?1:0)
 },0)
-export const seconds=(s:string)=>spoken(s)/2.6+.2+.12*(s.match(/[.?,](?=\s)/g)?.length??0)
+export const seconds=(s:string,pace=2.6)=>spoken(s)/pace+.2+.12*(s.match(/[.?,](?=\s)/g)?.length??0)
 const opening=(s:string)=>s.toLowerCase().replace(/[^\p{L}\p{N}' ]/gu,'').split(' ').slice(0,2).join(' ')
 
 // Facts of one jump that must not leak into the story of another.
-const blank:Facts=Object.fromEntries((['at','num','kind','high','parts','elem','plane','hind','leg','strides','walked','out','added','hand','turn','radius','straight','soft','hard','air','daylight','why','here','before','speed','call','saved','big','combo','tempo','quicker','slower','better','worse','saves','extra','ridden','usual','usualN','alone','tightest','widest','fastest','slowest','clearHere','asPrev','pfast','pslow'] as Key[]).map(k=>[k,undefined]))
-const horse:Record<string,string>={he:'the horse',him:'the horse',his:'the horse’s',"he's":'the horse is',"he'd":'the horse would',"he'll":'the horse will'}
+const blank:Facts=Object.fromEntries((['at','num','kind','high','parts','elem','plane','hind','leg','strides','walked','out','added','hand','turn','radius','straight','soft','hard','air','daylight','why','here','before','speed','call','saved','big','combo','tempo','quicker','slower','better','worse','saves','extra','ridden','usual','usualN','alone','tightest','widest','fastest','slowest','clearHere','asPrev','pfast','pslow','pstrides'] as Key[]).map(k=>[k,undefined]))
 type Weights=Partial<Record<Group,number>>
 const rate=120,few=210
 // These cut a sentence short. The others wait for its end, and if that takes too
@@ -125,11 +131,11 @@ export class Commentary{
  private halted=0
  private on:Said['on']='enter'
  private gate=-1
- constructor(lines:readonly Line[],readonly course:Course,readonly sit:Situation,readonly seed:number,readonly memory:Memory=fresh()){
+ constructor(readonly tongue:Tongue,readonly course:Course,readonly sit:Situation,readonly seed:number,readonly memory:Memory=fresh()){
   this.all=ways(course)
-  this.by=new Map();for(const l of lines)this.by.set(l.group,[...this.by.get(l.group)??[],l])
+  this.by=new Map();for(const l of tongue.lines)this.by.set(l.group,[...this.by.get(l.group)??[],l])
   this.base={...courseFacts(course,this.all),...boardFacts(sit,this.all,course.limit),...pairFacts(sit)}
-  this.say_={...words[sit.rider.pronoun??pronounOf(sit.rider.name)],...horseWords(sit.horse.sex)}
+  this.say_={...tongue.rider[sit.rider.pronoun??pronounOf(sit.rider.name)],...tongue.horse(sit.horse.sex)}
  }
  // Everything new since the last call.
  take(){const list=this.fresh_;this.fresh_=[];return list}
@@ -144,7 +150,7 @@ export class Commentary{
  // After the finish, until the next pair is called.
  after(length:number){
   const from=Math.max(this.now,this.busy)+30
-  this.plan('after',length-(from-this.now)/rate,step=>step===0?{sum:7}:step===1?{board:5,sum:3}:{board:4,course:2.5,place:1},from)
+  this.plan('after',length-(from-this.now)/rate,step=>step===0?{sum:7}:step===1?{board:5,sum:3}:this.base.closer?{board:5}:{board:4,place:1.5},from)
   this.memory.clock+=(Math.max(this.now,this.busy)-this.zero)/rate+4
  }
  private plan(on:Said['on'],length:number,weigh:(step:number)=>Weights,from=-length*rate){
@@ -288,7 +294,7 @@ export class Commentary{
    const n=nextFacts(next,this.sit.falls,this.all,this.sit.went);if(halted){delete n.nturn;delete n.nhand;delete n.nrel;delete n.nwalk;delete n.ndist;delete n.nradius}
    Object.assign(f,n,{to:(this.lift-t)/rate})
   }
-  const line=this.owed.length?this.owed:[];if(line.length){f.pair=line.length;f.ats=line.map(q=>q.label).join(' and ')}
+  const line=this.owed.length?this.owed:[];if(line.length){f.pair=line.length;f.ats=line.map(q=>q.label).join(' + ')}
   // The leader at the same fence, while both are clear.
   const lead=this.sit.went.length?ranking(this.sit.went)[0]:undefined,then=j&&lead?.at?.[j.gate]
   if(then!==undefined&&f.clean&&lead&&!lead.faults&&!lead.out&&j){const d=Math.round((j.land-this.began)/rate*10-then*10)/10;if(d>0)f.down=d;else if(d<0)f.up=-d}
@@ -311,6 +317,7 @@ export class Commentary{
  private jumped(j:Jump):Facts{
   const even=this.course.len/this.course.limit,f:Facts={...jumpFacts(j,this.sit.falls[j.gate]??0,this.judged.has(j.gate),even),...compareFacts(j,Math.round((j.land-this.began)/rate*100)/100,this.sit.went),asked:Math.round(even*12)*5},p=this.prior
   if(p&&p!==j&&p.gate<j.gate&&j===this.done_){
+   if(p.part>1&&p.related)f.pstrides=p.strides
    if(j.speed-p.speed>.3)f.quicker=true;if(p.speed-j.speed>.3)f.slower=true
    if(j.balance-p.balance>.15)f.better=true;if(p.balance-j.balance>.15)f.worse=true
    const a=this.all.find(w=>w.i===p.gate)!,b=this.all.find(w=>w.i===j.gate)!,far=(q:readonly number[],g:number)=>Math.hypot(q[0]-this.course.g[g].p[0],q[1]-this.course.g[g].p[1])
@@ -336,14 +343,8 @@ export class Commentary{
 
  // --- Choosing --------------------------------------------------------------
  private roll(what:string,t:number){return dice(this.seed,this.sit.class.stage,this.sit.start.pos,what,t)()}
- // She asked and she jumped, and one of them is the mare. Then the horse is
- // called the horse the first time.
- private apart(p:string){
-  if(this.say_.she!==this.say_.he||!/\{(she|hers?|herself|she'\w+)\}/i.test(p))return p
-  return p.replace(/\{(he|him|his|he's|he'd|he'll)\}/i,(_,w:string)=>{const v=horse[w.toLowerCase()];return w[0]<'a'?v[0].toUpperCase()+v.slice(1):v})
- }
  private pick(w:Weights,room:number,f=this.f):boolean{
-  const r=dice(this.seed,this.sit.class.stage,this.sit.start.pos,'pick',this.now),mem=this.memory,used=new Set(mem.used),clock=mem.clock+(this.now-this.zero)/rate
+  const {tongue}=this,r=dice(this.seed,this.sit.class.stage,this.sit.start.pos,'pick',this.now),mem=this.memory,used=new Set(mem.used),clock=mem.clock+(this.now-this.zero)/rate
   const heard=new Set(mem.heard.filter(h=>clock-h[1]<few).map(h=>h[0])),known=new Set(mem.topics)
   let best:{l:Line,parts:string[]}|undefined,top=-Infinity
   for(const g in w){
@@ -352,8 +353,8 @@ export class Commentary{
     const noise=r()*3.4
     if(used.has(l.id)||l.topic?.split(' ').some(q=>this.topics.has(q)||known.has(q))||!holds(l.when,f))continue
     const parts:string[]=[];let ok=true
-    for(const p of l.text.split(' | ')){const s=fill(this.apart(p),f,this.say_);if(!s){ok=false;break}parts.push(s)}
-    if(!ok||parts.reduce((n,s)=>n+seconds(s)+.25,-.25)>room)continue
+    for(const p of l.text.split(' | ')){const s=fill(tongue.before?.(p,this.say_)??p,f,this.say_,tongue);if(!s){ok=false;break}parts.push(s)}
+    if(!ok||parts.reduce((n,s)=>n+seconds(s,tongue.pace)+.25,-.25)>room)continue
     if(parts.some(s=>heard.has(opening(s))))continue
     const score=base+l.weight+Object.keys(l.when).length*.55+noise-(l.voice===mem.last?mem.streak>1?3.2:1.1:0)
     if(score>top){top=score;best={l,parts}}
@@ -362,7 +363,7 @@ export class Commentary{
   if(!best)return false
   const {l,parts}=best;let t=this.now
   parts.forEach((text,i)=>{
-   const voice:Voice=i%2?l.voice==='caller'?'expert':'caller':l.voice,until=t+Math.round(seconds(text)*rate),s:Said={id:l.id+(i?'/'+(i+1):''),voice,text,at:t,until,group:l.group,on:this.on,gate:this.gate,...(l.sound?{sound:l.sound}:{})}
+   const voice:Voice=i%2?l.voice==='caller'?'expert':'caller':l.voice,until=t+Math.round(seconds(text,tongue.pace)*rate),s:Said={id:l.id+(i?'/'+(i+1):''),voice,text,at:t,until,group:l.group,on:this.on,gate:this.gate,...(l.sound?{sound:l.sound}:{})}
    this.said.push(s);this.fresh_.push(s);mem.heard.push([opening(text),clock])
    mem.streak=mem.last===voice?mem.streak+1:1;mem.last=voice
    if(this.began>=0&&!this.over)this.talk+=(until-t)/rate
@@ -376,8 +377,8 @@ export class Commentary{
  }
 }
 // A whole ride at once.
-export function comment(lines:readonly Line[],course:Course,sit:Situation,seed:number,moments:readonly Moment[],memory=fresh(),walk=14,rest=12){
- const c=new Commentary(lines,course,sit,seed,memory);if(walk)c.enter(walk)
+export function comment(tongue:Tongue,course:Course,sit:Situation,seed:number,moments:readonly Moment[],memory=fresh(),walk=14,rest=12){
+ const c=new Commentary(tongue,course,sit,seed,memory);if(walk)c.enter(walk)
  c.hear(moments,(moments.at(-1)?.tick??0)+60);if(rest)c.after(rest)
  return c
 }

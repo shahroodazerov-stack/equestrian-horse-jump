@@ -59,8 +59,8 @@ export const going=[
  ...expert('run',{
   gc1:['{She} {is} letting the horse get on with it.',{clean:true,rubs:0,balanced:true,done:[4,16]},'praise'],
   gc2:['{He} looks the same now as {he} did at fence two, and that is the best thing I can say about any horse.',{clean:true,rubs:0,balanced:true,done:[7,16]},'praise'],
-  gc3:['{He} is with {her}. Every time {she} sit{s} up, {he} sits up.',{clean:true,balanced:true,since:[3,18]},'praise'],
-  gc4:['There is more in the tank here. {He} is not at the end of {his} jump.',{clean:true,air:[18,60],done:[6,16]},'praise'],
+  gc3:['The horse is with {her}. When {she} sit{s} up, so does the horse.',{clean:true,balanced:true,since:[3,18]},'praise'],
+  gc4:['There is more in the tank here. {He} is not at the end of {his} jump.',{clean:true,air:[18,60],done:[6,16]},'praise more!'],
   gc5:['One fence at a time, all the way round so far. I like that.',{clean:true,rubs:0,done:[7,16]},'praise'],
   gc6:['I have not seen a hurried stride yet.',{clean:true,tempo:['even','slow'],balanced:true,done:[4,16]},'praise'],
   gc7:['It is a bit careful, and it is working.',{clean:true,tempo:'slow',done:[4,16]},'praise'],
@@ -145,7 +145,7 @@ export const going=[
   go4:['{Nwide} of width, and the turn takes half your canter away before you get there.',{nshape:'oxer',nturn:[100,300]},'spread'],
   go5:['I would not be deep to this oxer and I would not be long. That is not much help, I know.',{nshape:'oxer'},'spread'],
   gp1:['{Prev} hit this one, and I would bet {last} was watching.',{nprev:true},'most'],
-  gp2:['{Nrow} in a row have had {nat} down. It is not a coincidence any more, it is the canter they bring to it.',{nrow:[3,9]},'most'],
+  gp2:['{Nrow} in a row have had {nat} down. It is not a coincidence any more, it is the canter they bring to it.',{nrow:[3,9]},'most bring!'],
   gu1:['After {nat} it is {twalk} strides, on the long side. So land and keep riding.',{twalk:[4,8],tdist:'long',nturn:[60,300]},'line'],
   gu2:['{Twalk} short strides after {nat}. A horse who jumps in big has a problem there.',{twalk:[3,8],tdist:'short',nturn:[60,300]},'line'],
   gu3:['I walked {twalk} from {nat} to {tnum}, and it walked perfectly normal.',{twalk:[3,8],tdist:'fair',nturn:[60,300]},'line'],
@@ -213,7 +213,7 @@ export const going=[
  ...expert('board',{
   gg2:['Nobody has had the last fence down yet. Somebody will, now that I have said it.',{stage:'first',lastN:0,gone:[14,40]},'lastN'],
   gg3:['{Worst}. If you jump that one, you believe in the rest.',{stage:'first',worstN:[4,40]},'worst'],
-  gg4:['{Clears} clear. That is a good number. Enough for a class, not enough for a crowd.',{stage:'first',clears:[6,10],gone:[25,40]},'tally'],
+  gg4:['{Clears} clear. With that many, somebody in the jump-off has to try something.',{stage:'first',clears:[6,10],gone:[25,40]},'tally'],
   gg6:['{Fours} on four faults. Every one of them could have been in the jump-off.',{stage:'first',fours:[4,40]},'fours']
  }),
  ...expert('pair',{

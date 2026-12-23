@@ -27,7 +27,7 @@ export type Facts={
  // Fences by what they have cost today: the worst, the runner-up, all rails.
  worst?:string,worstKind?:Shape,worstN?:number,worst2?:string,worst2N?:number,fallen?:number,waterN?:number,trebleN?:number,lastN?:number,firstN?:number
  // The pair.
- rider?:string,last?:string,you?:boolean,country?:string,home?:boolean,rank?:number,age?:number,form?:'up'|'down',wins?:number,champion?:boolean,quick?:boolean,grass?:boolean
+ rider?:string,last?:string,you?:boolean,nation?:string,country?:string,home?:boolean,rank?:number,age?:number,form?:'up'|'down',wins?:number,champion?:boolean,quick?:boolean,grass?:boolean
  horse?:string,sex?:'mare'|'gelding'|'stallion',hage?:number,colour?:string,lastCity?:string,lastF?:number,lastClear?:boolean,lastOut?:boolean,lastPlace?:number,firstT?:number,firstIn?:number
  // The round so far. `pace` is seconds behind an even pace, below zero ahead.
  faults?:number,clean?:boolean,rails?:number,rubs?:number,stops?:number,clock?:number,pace?:number,ahead?:number,behind?:number,done?:number,left?:number,part3?:number,railAt?:string,since?:number,timeOnly?:boolean
@@ -45,7 +45,7 @@ export type Facts={
  combo?:boolean,tempo?:'quick'|'even'|'slow'
  // Against his own last jump: metres a minute, and balance. Metres of ground won
  // or lost on the measured track between the two.
- quicker?:boolean,slower?:boolean,better?:boolean,worse?:boolean,saves?:number,extra?:number,asked?:number,ridden?:number
+ quicker?:boolean,slower?:boolean,better?:boolean,worse?:boolean,saves?:number,extra?:number,asked?:number,ridden?:number,pstrides?:number
  // Against everybody who has jumped this fence today. `usual` is what most of
  // them rode there, `alone` a count nobody else has tried.
  usual?:number,usualN?:number,alone?:boolean,tightest?:boolean,widest?:boolean,fastest?:boolean,slowest?:boolean,clearHere?:number,asPrev?:boolean,pfast?:number,pslow?:number
@@ -57,7 +57,7 @@ export type Facts={
  nat?:string,nnum?:number,nkind?:'vertical'|'oxer'|'water'|'timber'|'bank'|'brush'|'ditch',nshape?:Shape,nhand?:'left'|'right',nturn?:number,nradius?:number,nwalk?:number,nrel?:boolean,ndist?:'long'|'short'|'fair',nfell?:number,nhigh?:number,nlast?:boolean,nline?:number,nwide?:number,nelem?:number,to?:number,nmost?:boolean,nprev?:boolean,nrow?:number,nusual?:number
  // Strides inside the next combination, and what follows on the same line after
  // the next fence: its shape, its number, the strides to it and how they ride.
- nin?:number,tshape?:Shape,tnum?:number,twalk?:number,tdist?:'long'|'short'|'fair'
+ nin?:number,nin2?:number,tshape?:Shape,tnum?:number,twalk?:number,tdist?:'long'|'short'|'fair'
  // Later kinds: how strong, which side, and the cause.
  force?:number,side?:'left'|'right',cause?:string,stopWhy?:string
  // The end of the round.
@@ -146,7 +146,7 @@ export function compareFacts(j:Jump,clock:number,went:readonly Went[]):Facts{
 // --- The show and the pair ----------------------------------------------
 export function pairFacts(s:Situation):Facts{
  const {show,rider,horse}=s,cls=s.class,f:Facts={venue:show.venue,city:show.city,land:show.country,indoor:show.indoor,sand:show.sand,light:show.light,sky:show.weather,level:show.level,
-  cls:cls.name,tall:cls.tall,metres:(cls.tall/100).toFixed(2),stage:cls.stage,rider:rider.name,last:rider.name.split(' ').slice(1).join(' ')||rider.name,horse:horse.name,country:rider.country,rank:rider.rank,age:rider.age,wins:rider.wins,sex:horse.sex,hage:horse.age,colour:horse.colour?.toLowerCase(),you:!!rider.you}
+  cls:cls.name,tall:cls.tall,metres:(cls.tall/100).toFixed(2),stage:cls.stage,rider:rider.name,last:rider.name.split(' ').slice(1).join(' ')||rider.name,horse:horse.name,nation:rider.nation,country:rider.country,rank:rider.rank,age:rider.age,wins:rider.wins,sex:horse.sex,hage:horse.age,colour:horse.colour?.toLowerCase(),you:!!rider.you}
  if(rider.nation&&show.nation)f.home=rider.nation===show.nation
  if(rider.champion!==undefined)f.champion=rider.champion
  if(rider.form!==undefined)f.form=rider.form>=5?'up':rider.form<=-5?'down':undefined
@@ -194,7 +194,7 @@ export const nextFacts=(w:Way|undefined,falls:Readonly<Record<number,number>>,al
   nprev:!!went.at(-1)?.downs?.includes(w.i),nrow:row,...(usual&&usual[1]>ridden.length*.6?{nusual:usual[0]}:{}),...inside(w,all),...(w.i>1?{nturn:Math.round(turn),...(turn>40?{nhand:w.turn<0?'left' as const:'right' as const,nradius:Math.round(w.radius*10)/10}:{}),nrel:w.rel,...(w.rel?{nwalk:w.walked,ndist:w.dist}:{})}:{})}
 }
 const inside=(w:Way,all:Way[]):Facts=>{
- const k=all.indexOf(w),b=all[k+1],after=all.slice(k+1).find(q=>q.num!==w.num),f:Facts=w.part===1&&b?{nin:b.walked}:{}
+ const k=all.indexOf(w),b=all[k+1],after=all.slice(k+1).find(q=>q.num!==w.num),f:Facts=w.part===1&&b?{nin:b.walked,...(w.parts>2?{nin2:all[k+2].walked}:{})}:{}
  if(after?.rel)Object.assign(f,{tshape:after.shape,tnum:after.num,twalk:after.walked,tdist:after.dist})
  return f
 }

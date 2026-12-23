@@ -14,15 +14,3 @@ const he=new Set(list(`Jonas Moritz Felix Till Konrad Lukas Anton Hugo Théo Ant
  Gavin Magnus Emil Rasmus Jeppe Florian Xaver Leopold Sindre Håkon Eirik Duarte Tomás Vasco Nikos Petros Stavros Haruto Kaito Lachlan Cooper Heath
  Ivo Tane Hemi Emiliano Santiago Mateo Mikołaj Igor Tymon Eero Otso Lucas Hamad Khalid Omar Saif Rashed`))
 export const pronounOf=(name:string):Pronoun=>{const a=name.split(' ')[0];return she.has(a)?'she':he.has(a)?'he':'they'}
-// The words that go with each. {she} {her} {hers} speak of the rider, {hers}
-// stands before a noun. {s} and {es} end a verb. Horses have their own set.
-type Words=Record<string,string>
-const third=(she:string,her:string,hers:string):Words=>({she,her,hers,herself:her+'self',s:'s',es:'es',is:'is',was:'was',has:'has',does:'does',"isn't":"isn't","wasn't":"wasn't","doesn't":"doesn't","hasn't":"hasn't","she's":she+"'s","she'd":she+"'d","she'll":she+"'ll","she'has":she+"'s"})
-export const words:Record<Pronoun,Words>={
- she:third('she','her','her'),he:third('he','him','his'),
- they:{she:'they',her:'them',hers:'their',herself:'themself',s:'',es:'',is:'are',was:'were',has:'have',does:'do',"isn't":"aren't","wasn't":"weren't","doesn't":"don't","hasn't":"haven't","she's":"they're","she'd":"they'd","she'll":"they'll","she'has":"they've"}
-}
-export const horseWords=(sex?:string):Words=>{
- const [he,him,his]=sex==='mare'?['she','her','her']:sex?['he','him','his']:['it','it','its']
- return {he,him,his,himself:sex==='mare'?'herself':sex?'himself':'itself',"he's":he+"'s","he'd":he+"'d","he'll":he+"'ll"}
-}
