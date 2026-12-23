@@ -48,11 +48,13 @@ export function lay(to:HTMLElement,move=true){
 export function settle(){
  const page=app.photo?'photo':app.screen,back=trail.at(-2)===page
  if(page!==shown){
-  const inside=!shown||bare.includes(shown)
+  const first=!shown,inside=first||bare.includes(shown)
   if(back)trail.pop();else trail.push(page)
   if(trail.length>20)trail=trail.slice(-10)
   shown=page;last=undefined
-  ui.dataset.page=page;ui.dataset.enter=back&&!inside?'back':'in'
+  ui.dataset.page=page
+  // The leather of the first page hangs there since the game began to load.
+  if(first)delete ui.dataset.enter;else ui.dataset.enter=back&&!inside?'back':'in'
   if(!bare.includes(page))sound(back?'back':papers.includes(page)?'paper':'page')
  }else delete ui.dataset.enter
  if(bare.includes(page)){here?.classList.remove('here','rim');here=undefined;return}

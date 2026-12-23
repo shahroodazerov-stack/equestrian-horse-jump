@@ -45,10 +45,10 @@ small{font-size:.92em}
 #ui[data-enter=in] .sheet{animation:flap .18s cubic-bezier(.2,.75,.3,1) both}
 #ui[data-enter=back] .sheet{animation:flap .11s ease-out both}
 @keyframes flap{from{transform:translateX(-34%)}}
-#load{z-index:10;position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;gap:.7rem;padding:7.6vh var(--edge) 5vh;color:#fff}
+#load{z-index:10;position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;gap:.7rem;padding:8.4vh var(--edge) 4.9vh;color:#fff}
 #load:before{content:'';position:absolute;inset:0 auto 0 0;z-index:-2;width:var(--flap)}
 #load:after{z-index:-1;left:calc(var(--flap) - 1.467rem);right:auto}
-#load b{font:600 4.15rem/.95 var(--serif);letter-spacing:-.018em}
+#load b{font:600 4.15rem/.95 var(--serif);letter-spacing:-.018em;margin-left:-.05em;padding-bottom:.08em;width:max-content;color:transparent;background:linear-gradient(168deg,#f3dfa9 0%,#cfa75a 38%,#f0d694 52%,#b88c43 78%,#e4c67f);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 -1px 0 #0009) drop-shadow(0 1px 0 #ffe9b81f)}
 #load b span{display:block}
 #load small{color:var(--soft);max-width:20rem}
 @media (max-aspect-ratio:11/10){#load{background-image:url(/home-tall.webp);background-position:50% 100%}}
@@ -56,7 +56,9 @@ small{font-size:.92em}
    reach. web/interface/plate.ts moves it by giving that control the class. */
 .here{position:relative;z-index:1;isolation:isolate;outline:0!important;color:var(--engraved);text-shadow:0 1px 0 #ffeebc80;--white:var(--engraved);--soft:var(--engraved-soft);--dim:var(--engraved-soft);--gold:#5b3c07;--ink:#f6e7bd;--line:#0000}
 .here:after{content:'';position:absolute;z-index:-1;inset:0;border:1px solid #0000;pointer-events:none}
-.here:after,.here:is(select,input){border-image:url(./interface/material/plate.webp) 51 fill/1.133rem/.533rem}
+::selection{background:#d9b368;color:#21150a}
+.here::selection{background:#21150a;color:#f3dca4}
+.here:after,.here.here.here:is(select,input){border-image:url(./interface/material/plate.webp) 51 fill/1.133rem/.533rem}
 .here :focus,.here:focus{outline:0}
 .here:active:after{transform:translateY(1px)}
 /* What scrolls gets a rim of brass, and a long slider a grip of brass. */
@@ -215,8 +217,10 @@ details p{margin-bottom:.6em}
 /* The briefing: what counts on the leather, the plan of the course beside it. */
 .panel:has(.event){--flap:min(38rem,60vw)}
 .event{display:block}
-.event>section:first-child:after{content:'';display:block;position:sticky;bottom:-1.4rem;height:1.6rem;margin-top:-.4rem;background:linear-gradient(#1a120d00,#1a120dd9);pointer-events:none;z-index:2}
+.event>section:first-child:after{content:'';display:block;position:sticky;bottom:-1.4rem;height:1.6rem;margin-top:-.4rem;background:linear-gradient(#1a120d00,#1a120dd9);pointer-events:none;z-index:2;opacity:0;animation:more linear both;animation-timeline:scroll()}
+@keyframes more{from,80%{opacity:1}to{opacity:0}}
 .panel:has(.event) .actions{flex-wrap:nowrap;gap:0}
+.panel:has(.event) .actions .primary{margin-right:.5rem}
 .panel:has(.event) .bar{gap:.4rem}
 .panel:has(.event) .ground{object-position:62% 50%}
 .event .card:has(.minimap){position:absolute;left:calc(100% + 1.7rem);top:8vh;width:min(24rem,44vh);padding:1.1rem 1.3rem 1.2rem;transform:rotate(.35deg)}
@@ -304,7 +308,10 @@ details p{margin-bottom:.6em}
 .cities small{display:block;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0 .4rem .25rem;line-height:1.3}
 /* Under a picture the plate is its title, as on the frame of a painting. */
 :is(.cities,.heads) .here:after{inset:auto 0 -.1rem;height:2.95rem}
+.heads .here:after{height:2.05rem;inset:auto 0 0}
 :is(.cities,.heads) .here{text-decoration:none}
+/* The plate passes over the pictures on its way. */
+:is(.cities,.heads,.wall) .here :is(img,.pic){position:relative;z-index:-2}
 .cities em{position:absolute;top:.35rem;right:.4rem;font-style:normal;font-size:.86em;font-weight:620;color:#21150a;background:#e3c272;padding:.05em .45em}
 .cities em:empty{display:none}
 .keys{display:flex;flex-wrap:wrap;gap:.6em 1.4em;margin:1.2em 0 .6em}
@@ -515,7 +522,7 @@ body.hc :is(.sheet,.ride-ui,.photo,.ceremony):before{display:none}
 body.hc :is(.card:has(.minimap),.plan,.atlas,.notice,#preparing){background:#fff!important;color:#000;--white:#000;--soft:#000;--gold:#000;--line:#0008;--field:#fff;--rail:linear-gradient(#000,#000)}
 body.hc :is(#ui:is([data-page=guide],[data-page=design],[data-page=draw],[data-page=standings]) .sheet,.career.full .sheet){background:#fff!important;color:#000;--white:#000;--ink:#fff;--soft:#000;--dim:#000;--gold:#000;--line:#0008;--field:#fff;--rail:linear-gradient(#000,#000)}
 body.hc .here{color:#000;--white:#000;--soft:#000;--dim:#000;--gold:#000;--ink:#ffd75e;text-shadow:none}
-body.hc .here:after,body.hc .here:is(select,input){border-image:none;background:#ffd75e;border:0}
+body.hc .here:after,body.hc .here.here.here:is(select,input){border-image:none;background:#ffd75e;border:0}
 body.hc .dyes .here:after{background:none;border:.2rem solid #ffd75e;clip-path:none}
 body.hc :is(.rim,.primary:not(.here)){outline:.13rem solid #ffd75e!important}
 body.hc .arrive h2{color:#fff;background:none;filter:none}
@@ -529,9 +536,11 @@ body.hc .arrive h2{color:#fff;background:none;filter:none}
  .sheet:before{inset:0 0 auto;width:auto;height:1.467rem;background:url(./interface/material/seam-top.webp) 0 0/auto 1.467rem repeat-x}
  .panel .ground,#ui[data-page] .panel .ground{left:0;width:100%;height:34vh}
  @keyframes flap{from{transform:translateY(24%)}}
- #load{justify-content:flex-end}
- #load:before{inset:auto 0 0;width:auto;height:15rem}
- #load:after{inset:auto 0 13.533rem;width:auto;height:1.467rem;background:url(./interface/material/seam-top.webp) 0 0/auto 1.467rem repeat-x}
+ #load{justify-content:flex-end;padding-bottom:3.4rem}
+ #load b{font-size:clamp(2.2rem,10vw,4rem);white-space:nowrap}
+ #load b span{display:inline;margin-left:.25em}
+ #load:before{inset:auto 0 0;width:auto;height:12rem}
+ #load:after{inset:auto 0 10.533rem;width:auto;height:1.467rem;background:url(./interface/material/seam-top.webp) 0 0/auto 1.467rem repeat-x}
  #ui:is([data-page=guide],[data-page=design],[data-page=draw],[data-page=standings]) .sheet,.career.full .sheet{align-self:flex-end;width:auto;flex:1;height:88vh;max-height:none;margin:0 .5rem;padding:1.6rem 1rem 1vh}
  .event .card:has(.minimap){position:static;width:min(100%,24rem);margin:1.4rem auto .6rem;transform:none}
  .atlas{position:static;width:calc(100% + 2*var(--edge));margin:1rem calc(-1*var(--edge)) 0;padding:.6rem 0 .5rem var(--edge);background:url(./interface/material/paper.webp) #f1ead8;box-shadow:none}

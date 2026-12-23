@@ -27,13 +27,13 @@ body.hc .here:before{background:none!important}
 .athome{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:.3rem 1.1rem;margin:1.1rem 0 0;align-items:start}
 .athome .navitem{font-size:1.25rem;padding:.5rem .7rem .55rem;margin-left:-.7rem;width:calc(100% + .7rem)}
 .athome .navitem small{font-size:.92rem;white-space:normal}
-.athome .home .riveted.riveted.here:before{content:none}
+.athome .riveted.riveted.riveted.here:before{content:none}
 @media (max-width:760px),(max-aspect-ratio:10/11){
  .home .sheet{padding-top:2.9rem;padding-bottom:2vh}
  .home h1{max-width:none;font-size:clamp(2.2rem,10vw,4rem);white-space:nowrap}
  .mainnav{margin:1.4rem calc(-1*var(--in)) 0}
  .navitem{padding-inline:var(--in)}
- .riveted.here:before{content:none}
+ .home .riveted.riveted.here:before{content:none}
  .home .foot{margin-top:1.4rem}
  .athome{grid-template-columns:1fr}
 }
