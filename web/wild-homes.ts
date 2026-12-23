@@ -32,8 +32,6 @@ export function settle(root:T.Object3D,r:Relief,sun:T.Vector3,low:boolean){
   const e=Math.abs(t-river.centre(s))-river.wide(s);if(l.strand!==undefined?v>l.strand-46:e<9)continue
   const slope=Math.hypot(r.height(x+7,v)-r.height(x-7,v),r.height(x,v+7)-r.height(x,v-7))/14,k=slope/flat+Math.abs(d-44)/60+q()*.3;if(k<score){score=k;best=[x,v]}}return best}
  const stands:Stand[]=[],trees:{kind:Species,x:number,v:number,h:number}[]=[],made=housesOf(b.village??''),R=c.route
- // Temples, gates and fallen trees have their places first. Houses and walls keep clear of them.
- park(root,r,keep,solid,trees,low)
  // One house on its own terrace, looking towards the track unless told otherwise.
  const put=(x:number,v:number,kind:number,face?:number,size=1)=>{
   const m=made[kind];if(!m||l.strand!==undefined&&v>l.strand-34||r.near(x,v)<Math.hypot(m.w,m.d)*size/2+9||keep.some(k=>Math.hypot(k.x-x,k.v-v)<k.r+Math.min(m.w,m.d)*size*.5))return false
@@ -74,6 +72,8 @@ export function settle(root:T.Object3D,r:Relief,sun:T.Vector3,low:boolean){
   lavender(root,r,fields)
  }
  const common=made.filter(m=>!m.rare).length,V3=()=>Math.floor(q()*common),mark=b.village==='hamlet'?landmark(95,175,52):b.village==='croft'?landmark(85,170,42):b.village==='shore'?landmark(48,110,14):undefined
+ // The house of the place has the first choice, then temples, gates and fallen trees. Farms and walls keep clear of them.
+ park(root,r,keep,solid,trees,low)
  if(b.village==='ranch'){loose(seek(38,85,-h*.7,h*.7),3,36,i=>[0,2,1][i]);for(let i=0;i<3;i++)loose(seek(100,320,-300,300,.2),3,40,V3);garden('cypress',17,.6)}
  if(b.village==='hamlet'){
   const at=seek(70,140,-h*.6,h*.6);if(at){house(at[0]+30,at[1]+34,9,22,12,.2,{k:9,c:'#b9ab8c'});house(at[0]+30-14.5*Math.sin(.2),at[1]+34-14.5*Math.cos(.2)*-1,7,7,31,.2,{k:9,r:2,c:'#b9ab8c'})}

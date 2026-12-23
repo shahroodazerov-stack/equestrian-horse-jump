@@ -22,10 +22,11 @@ type Idea=readonly [name:string,wing:W.Wing,over?:boolean,size?:number,behind?:W
 const grown=1.5
 const own:Record<string,readonly Idea[]>={
  // Burghley has 22 fences and as many ideas. They follow the names in content/country.ts.
- autumn:[['Cider press',W.vats([.40,.265,.135]),false,1.55,W.firScreen()],['Picnic',W.parasols(),false,1.5,W.yewScreen()],['Harvest wagons',W.haywagon(),false,1.45,W.firScreen()],['Apple store',W.barnOver(),true],['Apple baskets',W.baskets(),false,1.5,W.yewScreen()],['Yew gate',W.yewArch(),true],['Trout',W.trout(),false,1.55],['Woodshed',W.woodshed(),false,1.45,W.firScreen()],['Owls',W.owls(),false,1.6,W.firScreen()],['Lychgate',W.gableOver(),true],['Bee skeps',W.skeps(),false,1.7,W.yewScreen()],['Oak trunks',W.trunks(),false,1.6,W.firScreen()],['Stag and hind',W.stags([.62,.47,.28]),false,1.7,W.yewScreen()],['Battlements',W.turrets(),false,1.6,W.yewScreen()],['Urns',W.urns(),false,1.6,W.yewScreen()],['Wheelwright',W.wheels(),false,1.5,W.paleScreen()],['Shepherd',W.hut([.50,.60,.52]),false,1.4,W.yewScreen()],['Swans',W.swans(),false,1.6],['Giant pumpkins',W.pumpkins(),false,1.5,W.paleScreen()],['Dovecotes',W.dovecotes(),false,1.5,W.yewScreen()],['Yew garden',W.topiary(),false,1.6,W.wallScreen()],['Garland arch',W.archOver(),true,1,W.yewScreen()]],
+ autumn:[['Cider press',W.vats([.40,.265,.135]),false,1.55,W.firScreen()],['Picnic',W.parasols(),false,1.5,W.yewScreen()],['Harvest wagons',W.haywagon(),false,1.45,W.firScreen()],['Apple store',W.barnOver(),true],['Apple baskets',W.baskets(),false,1.5,W.yewScreen()],['Yew gate',W.yewArch(),true],['Trout',W.trout([.17,.21,.13],[.80,.66,.44]),false,2],['Woodshed',W.woodshed(),false,1.45,W.firScreen()],['Owls',W.owls(),false,1.6,W.firScreen()],['Lychgate',W.gableOver(),true],['Bee skeps',W.skeps(),false,1.7,W.yewScreen()],['Oak trunks',W.trunks(),false,1.6,W.firScreen()],['Stag and hind',W.stags([.66,.49,.28]),false,1.85,W.yewScreen(undefined,undefined,1.3)],['Battlements',W.turrets(),false,1.6,W.yewScreen()],['Urns',W.urns(),false,1.6,W.yewScreen()],['Wheelwright',W.wheels([.68,.60,.44],[.50,.045,.02]),false,1.7,W.yewScreen(undefined,undefined,1.15)],['Shepherd',W.hut([.50,.60,.52]),false,1.4,W.yewScreen()],['Swans',W.swans(),false,1.6],['Giant pumpkins',W.pumpkins(),false,1.5,W.paleScreen()],['Dovecotes',W.dovecotes(),false,1.6,W.yewScreen()],['Yew garden',W.topiary(),false,1.6,W.wallScreen()],['Garland arch',W.archOver(),true,1,W.yewScreen()]],
  alps:[['Ranch gate',W.ranchOver(),true],['Pine trunks',W.trunks([.19,.115,.070],[.70,.50,.29])],['Trout',W.trout([.16,.20,.17],[.66,.44,.33])],['Tipis',W.tipis()],['Hay wagon',W.haywagon([.36,.075,.035],[.62,.50,.16])],['Owls',W.owls([.45,.36,.25])],['Woodshed',W.woodshed([.16,.10,.065],[.66,.47,.27])],['Elk',W.stags([.50,.36,.20])],['Wagon wheels',W.wheels([.66,.46,.14],[.56,.12,.04])]],
  jungle:[['Canoes',W.canoes()],['Fruit baskets',W.baskets([[.72,.24,.02],[.74,.50,.04],[.30,.36,.05]])],['Thatched stall',W.huts()],['Great jars',W.jars([.56,.235,.105])],['Gate of palm thatch',W.gableOver([.42,.31,.15],[.40,.27,.14],L.thatch),true],['Parasols',W.parasols([.70,.50,.06],[.04,.22,.24])],['Pumpkins',W.pumpkins([[.68,.30,.05],[.30,.34,.10],[.60,.16,.03]])],['White urns',W.urns([.68,.66,.60])]],
- shore:[['Lighthouse',W.lighthouse()],['Sails',W.sails()],['Beach huts',W.beachhuts()],['Net loft',W.barnOver([.36,.13,.06],[.06,.056,.052],[[.70,.20,.02],[.66,.64,.58]]),true],['Fish smack',W.sails([.06,.16,.30],[.50,.08,.03])],['Parasols',W.parasols([.68,.66,.60],[.05,.17,.33])],['Swans',W.swans()],['Brancaster casks',W.casks([.30,.25,.19])]],
+ // The bright things of the seaside twice over, each time in other paint, and never the same two in a row.
+ shore:[['Lighthouse',W.lighthouse(),false,1.7],['Tan sails',W.sails(),false,1.6],['Beach huts',W.beachhuts(),false,1.6],['Net loft',W.barnOver([.36,.13,.06],[.06,.056,.052],[[.70,.20,.02],[.66,.64,.58]]),true],['Blue sails',W.sails([.06,.16,.30],[.50,.08,.03]),false,1.7],['Parasols',W.parasols([.68,.66,.60],[.05,.17,.33]),false,1.5],['Swans',W.swans(),false,1.7],['Brancaster casks',W.casks([.30,.25,.19]),false,1.6],['Striped tower',W.lighthouse(),false,1.8],['White sails',W.sails([.66,.64,.58],[.05,.14,.11]),false,1.7],['Blue huts',W.beachhuts([[.05,.19,.33],[.62,.12,.05],[.66,.42,.05],[.06,.24,.17]]),false,1.6],['Boathouse',W.gableOver([.26,.21,.13],[.30,.235,.165],L.thatch),true],['Tan luggers',W.sails([.46,.11,.035],[.028,.026,.025]),false,1.6],['Red parasols',W.parasols([.68,.66,.60],[.46,.035,.025]),false,1.5],['Geese',W.swans([.70,.68,.62]),false,1.6],['Flint piers',W.piers([.25,.245,.23]),false,1.6]],
  blossom:[['Stone lanterns',W.lanterns()],['Sake barrels',W.casks([.60,.52,.38],[.64,.56,.42])],['Red parasols',W.parasols([.56,.05,.025],[.60,.075,.03])],['Farm gate',W.gableOver([.24,.20,.145],[.115,.080,.052],L.thatch),true],['Clipped pines',W.topiary([.045,.085,.028])],['Cranes',W.swans([.72,.71,.68])],['Blossom arch',W.archOver([.080,.130,.035],[[.72,.42,.50],[.74,.62,.64]],[.50,.045,.02]),true],['Tea jars',W.jars([.10,.17,.17])]],
  lavender:[['Aqueduct',W.archesOver([.50,.37,.235]),true],['Amphoras',W.jars()],['Wine vats',W.vats([.38,.21,.10],true)],['Cypress and stone',W.cones()],['Lemon baskets',W.baskets([[.74,.56,.05],[.72,.50,.03],[.40,.44,.06]])],['Garden urns',W.urns([.58,.45,.30])],['Wine cart',W.haywagon([.42,.10,.035],[.60,.42,.12],[.26,.20,.36])],['Gate piers',W.piers([.55,.42,.28],'urn')],['Parasols',W.parasols([.68,.62,.47],[.50,.30,.10])]],
  heather:[['Whisky casks',W.casks([.36,.205,.10])],['Castle gate',W.turrets([.34,.335,.32],[.05,.12,.34])],['Copper still',W.still()],['Stags',W.stags([.52,.40,.25])],['Cairns',W.cairns()],['Lych roof',W.gableOver(slateC,[.38,.27,.16]),true],['Salmon',W.trout([.12,.15,.17],[.60,.46,.40])],['Larch trunks',W.trunks([.20,.125,.080],[.68,.44,.25])],['Owls',W.owls()]],
@@ -49,9 +50,8 @@ const silk=()=>{
   s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n// Light comes through thin cloth.\ntotalEmissiveRadiance+=diffuseColor.rgb*.06;')
  };m.customProgramCacheKey=()=>'landmark-banner';return m
 }
-export type Solid={gate:number,x:number,v:number,r:number,low:number}
 export function landmarks(root:T.Group,r:Relief,low:boolean){
- const {c}=r,colours=beds[c.land!]??beds.autumn,hang:number[]=[],pos:number[]=[],rgb:number[]=[],idx:number[]=[],solids:Solid[]=[];let skin:T.Material|undefined
+ const {c}=r,colours=beds[c.land!]??beds.autumn,hang:number[]=[],pos:number[]=[],rgb:number[]=[],idx:number[]=[];let skin:T.Material|undefined
  for(const g of c.g){
   const idea=ideaOf(c,g);if(!idea||g===c.g.at(-1))continue
   const [name,wing,over,size=over?1:grown,behind]=idea,S=size,q=rand(g.num*6151+77),turn=Math.atan2(-g.d[0],g.d[1]),cs=Math.cos(turn),sn=Math.sin(turn),edge=g.w/2+gap,all=new Kit(),k0=c.fords?.includes(g.num)
@@ -59,7 +59,10 @@ export function landmarks(root:T.Group,r:Relief,low:boolean){
   // Things in the water stand on the water, not on its bed.
   const floor=(X:number,Z:number)=>Math.max(r.height(X,-Z),(waterAt(c,X,-Z)??-99)-.05)
   const add=(side:number,x:number,z:number,spin:number,build:(k:Kit)=>void,{up=0,tip=0,size=1}={})=>{
-   const o=new Kit();o.far=low;build(o);const a=Math.cos(spin),b=Math.sin(spin),e=Math.cos(tip),f=Math.sin(tip),[X0,Z0]=world(side*(edge+x),z),y=floor(X0,Z0)+up
+   const o=new Kit();o.far=low;build(o);const a=Math.cos(spin),b=Math.sin(spin),e=Math.cos(tip),f=Math.sin(tip)
+   // Whatever leans in over the flag is moved out until it stands clear. Only what spans the fence starts between the flags.
+   if(x>0){let near=9;for(let i=0;i<o.p.length;i+=3)near=Math.min(near,(o.p[i]*a+(o.p[i+1]*f+o.p[i+2]*e)*b)*size);x+=Math.max(0,.05-near-x)}
+   const [X0,Z0]=world(side*(edge+x),z),y=floor(X0,Z0)+up
    for(let i=0;i<o.p.length;i+=3){
     const turned=(px:number,py:number,pz:number):[number,number,number]=>{const Y=py*e-pz*f,Z=py*f+pz*e;return [side*(px*a+Z*b),Y,-px*b+Z*a]}
     const [u,v,w]=turned(o.p[i]*size,o.p[i+1]*size,o.p[i+2]*size),[nu,nv,nw]=turned(o.n[i],o.n[i+1],o.n[i+2])
@@ -72,7 +75,7 @@ export function landmarks(root:T.Group,r:Relief,low:boolean){
    const dye=colours[g.num%colours.length]
    const site=(S:number):W.Site=>({side,low,q,put:(x,z,spin,build,more={})=>add(side,x*S,z*S-g.l*.5,spin,build,{...more,up:(more.up??0)*S,size:(more.size??1)*S}),bed:(x,z,size,up=0,tall=1)=>{x*=S;z*=S;up*=S;size*=.4+.6*S;const [X,Z]=world(side*(edge+x),z-g.l*.5);if(up<.1&&inWater(c,X,-Z)&&!k0)return;const e=size*(.92+.16*q());sow(root,`bed${Math.floor(q()*3)}` as Kind,new T.Vector3(X,floor(X,Z)+up,Z),q()*6.28,new T.Vector3(e,e*1.15*tall,e),dye)}});wing(site(S));if(!k0)behind?.(site(1))
    // The mast: a peeled pole with a painted band, seven metres tall, and its long banner.
-   const mx=over?4.35:.20,mz=over?1.6:2.5,tall=8.6,ink:C=side>0?[.40,.006,.012]:[.66,.655,.63],[X,Z]=world(side*(edge+mx),mz),y=floor(X,Z)
+   const mx=over?name==='Yew gate'?6.6:5.4:3.1+1.75*S,mz=over?2.4:3.1,tall=8.6,ink:C=side>0?[.40,.006,.012]:[.66,.655,.63],[X,Z]=world(side*(edge+mx),mz),y=floor(X,Z)
    add(side,mx,mz,0,k=>{const n=low?6:9,w=(i:number,s:number,h:number):[number,number,number]=>[s*Math.sin(i/n*6.2832),h,s*Math.cos(i/n*6.2832)];for(const [h0,h1,s0,s1,t] of [[-.4,1.2,.058,.055,[.60,.59,.56]],[1.2,1.75,.056,.054,ink],[1.75,tall,.054,.034,[.60,.59,.56]]] as [number,number,number,number,C][])for(let i=0;i<n;i++)k.face(w(i,s0,h0),w(i+1,s0,h0),w(i+1,s1,h1),w(i,s1,h1),L.plain,t);W.round_(k,0,tall+.05,0,.075,.085,.075,L.plain,[.55,.40,.12],8,6);k.beam([0,tall-.10,0],[1.32,tall-.10,0],.035,L.plain,[.72,.71,.68])})
    const n=low?4:7,m=low?5:10,v0=pos.length/3,seed=q(),wide=1.3,long=4.0
    for(let j=0;j<=m;j++)for(let i=0;i<=n;i++){
@@ -82,20 +85,18 @@ export function landmarks(root:T.Group,r:Relief,low:boolean){
    }
   }
   people(r,g,low,q,world,add)
-  const geo=all.geometry(),o=new T.Mesh(geo,skin??=houseMaterial(.25));o.name='Landmark '+g.num+' · '+name;o.castShadow=o.receiveShadow=true;geo.computeBoundingSphere();o.userData.far=low?260:460;root.add(o)
-  // What a horse could touch, for the test: height above the ground of the lowest point over each half metre.
-  if(solids.length<1e6)for(let i=0;i<all.p.length;i+=9)solids.push({gate:g.num,x:(all.p[i]+all.p[i+3]+all.p[i+6])/3,v:-(all.p[i+2]+all.p[i+5]+all.p[i+8])/3,r:0,low:Math.min(all.p[i+1],all.p[i+4],all.p[i+7])})
+  const geo=all.geometry(),o=new T.Mesh(geo,skin??=houseMaterial(.25));o.name='Landmark '+g.num+' · '+name;o.castShadow=o.receiveShadow=true;geo.computeBoundingSphere();o.userData.far=low?200:300;root.add(o)
  }
- if(!idx.length)return solids
+ if(!idx.length)return
  const f=new T.BufferGeometry();f.setAttribute('position',new T.Float32BufferAttribute(pos,3));f.setAttribute('color',new T.Float32BufferAttribute(rgb,3));f.setAttribute('hang',new T.Float32BufferAttribute(hang,4));f.setIndex(idx);f.computeVertexNormals();f.computeBoundingSphere()
- const o=new T.Mesh(f,silk());o.name='Fence banners';o.castShadow=!low;o.receiveShadow=true;root.add(o);return solids
+ const o=new T.Mesh(f,silk());o.name='Fence banners';o.castShadow=!low;o.receiveShadow=true;root.add(o)
 }
 // Who is there: a judge on a chair under an umbrella with a table for the
 // clipboard, a photographer beyond the landing, a couple with a rug on the grass.
 function people(r:Relief,g:Gate,low:boolean,q:()=>number,world:(x:number,z:number)=>readonly [number,number],add:(side:number,x:number,z:number,spin:number,build:(k:Kit)=>void,more?:{up?:number,tip?:number,size?:number})=>void){
  const {c}=r,side=g.num%2?1:-1,edge=g.w/2+gap,dry=(x:number,z:number)=>{const [X,Z]=world(x,z);return !inWater(c,X,-Z)&&r.near(X,-Z)>5.2}
  const face=(X:number,Z:number)=>Math.atan2(g.p[0]-X,-g.p[1]-Z)
- const stand=(x:number,z:number,who:number,more={})=>{const [X,Z]=world(x,z);roster.push({x:X,y:r.height(X,-Z),z:Z,yaw:face(X,Z)+(q()-.5)*.3,size:1,phase:q()*6.28,shade:1,stand:true,who,dyed:true,...more})}
+ const stand=(x:number,z:number,who:number,more={})=>{if(!dry(x,z))return;const [X,Z]=world(x,z);roster.push({x:X,y:r.height(X,-Z),z:Z,yaw:face(X,Z)+(q()-.5)*.3,size:1,phase:q()*6.28,shade:1,stand:true,who,dyed:true,...more})}
  for(const z of [6.6,9.5,-7.5]){
   const out=9.6-edge;if(!dry(side*9.6,z)||!dry(side*11,z))continue
   const paint:readonly [C,C]=([[[.70,.68,.62],[.055,.20,.12]],[[.70,.68,.62],[.52,.045,.03]],[[.70,.68,.62],[.045,.11,.30]],[[.72,.52,.07],[.70,.68,.62]]] as const)[g.num%4]
