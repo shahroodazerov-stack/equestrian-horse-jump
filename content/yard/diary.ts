@@ -74,12 +74,12 @@ const lines:Record<string,Told[]>={
  spent:one(n=>tr`${n} went, because somebody asked. There was nothing left to go with.`,n=>tr`Three fences before the end ${n} was still jumping, and no longer looking.`),
  sour:one(n=>tr`${n} put the ears back at the saddle. Not at the person, at the saddle.`,n=>tr`${n} bit the door today, slowly and on purpose.`),
  found:one((n,k)=>foundOut[String(k)]?tr`${n}: ${foundOut[String(k)]()}.`:tr`You have found something out about ${n}: ${thing(String(k))}.`),
- well:one((n,k)=>goodHours[String(k)]?.[0](n)??'',(n,k)=>goodHours[String(k)]?.[1](n)??'',(n,k)=>goodHours[String(k)]?.[2](n)??''),
+ well:one((n,k)=>goodHours[String(k)]?.[0](n)??'',(n,k)=>goodHours[String(k)]?.[1](n)??'',(n,k)=>goodHours[String(k)]?.[2](n)??'',(n,k)=>goodHours[String(k)]?.[3](n)??'',(n,k)=>goodHours[String(k)]?.[4](n)??''),
  seen:one((n,k,q,i)=>{const list=seen[String(k)]?.[Number(q)?0:1]??[];return list.length?list[Number(i)%list.length](n):''}),
  // --- Health
  sign:one((n,k,g)=>troubles.find(t=>t.key===k)?.sign(n,leg(g))??''),
  'went on':one((n,k)=>tr`Seen, and ridden on. ${n} did not complain. They do not.`),
- eased:one(n=>tr`A quiet week for ${n}, on purpose.`),
+ eased:one(n=>tr`A quiet week for ${n}, on purpose.`,n=>tr`Somebody has written "slowly" on the slate beside ${n}.`,n=>tr`Nobody asked anything difficult of ${n} this week, and the week went by all the same.`,n=>tr`Less was asked of ${n}, and ${n} did not object.`),
  called:one((n,k,q)=>q==='farrier'?tr`The farrier came for ${n} out of turn.`:q==='dentist'?tr`The dentist had an arm in ${n} up to the elbow.`:q==='groom'?tr`A sheepskin for the girth of ${n}.`:tr`The vet had a look at ${n} and wrote something down.`),
  cooled:one((n,k)=>coolings[String(k)]?.(n)??tr`${n} is as before.`),
  ill:one((n,k,w,g)=>tr`${ills[String(k)]?.(n,leg(g))??n} ${counted(Number(w),'week')}, says the vet.`),
@@ -91,9 +91,9 @@ const lines:Record<string,Told[]>={
  friend:one(n=>tr`${n} has found a friend for the field.`)
 }
 const goodHours:Record<string,Told[]>={
- groom:[n=>tr`Half an hour with the brush. ${n} forgot to be a big horse.`,n=>tr`The brush found the place, and the lip of ${n} grew longer and longer.`,n=>tr`Dust in the light, and ${n} asleep in the middle of it, standing.`],
- feed:[n=>tr`${n} waited for the bucket, and somebody waited with it.`,n=>tr`${n} stepped back before anybody had asked.`,n=>tr`Nothing to be heard for ten minutes but ${n} eating.`],
- lead:[n=>tr`Out to the field on a loose rope. ${n} set the pace.`,n=>tr`${n} stopped at the gate to look at the morning, and there was time.`,n=>tr`The rope came off, and ${n} stayed a moment longer.`]
+ groom:[n=>tr`Half an hour with the brush. ${n} forgot to be a big horse.`,n=>tr`The brush found the place, and the lip of ${n} grew longer and longer.`,n=>tr`Dust in the light, and ${n} asleep in the middle of it, standing.`,n=>tr`Somebody brushed until it was dark. ${n} was not the one who wanted to stop.`,n=>tr`${n} rested a chin on a shoulder and left half a carrot there.`],
+ feed:[n=>tr`${n} waited for the bucket, and somebody waited with it.`,n=>tr`${n} stepped back before anybody had asked.`,n=>tr`Nothing to be heard for ten minutes but ${n} eating.`,n=>tr`${n} knew the step before the door opened, and the bucket before the step.`,n=>tr`Oats, hay, water. ${n} drank last, with both ears moving.`],
+ lead:[n=>tr`Out to the field on a loose rope. ${n} set the pace.`,n=>tr`${n} stopped at the gate to look at the morning, and there was time.`,n=>tr`The rope came off, and ${n} stayed a moment longer.`,n=>tr`Frost on the gate. ${n} blew on the hand that opened it.`,n=>tr`${n} went down to roll, got up, looked back once and was gone.`]
 }
 // What was learned, on the day when it went well.
 const lessonDays:Record<string,Told>={
@@ -121,6 +121,8 @@ const foundOut:Record<string,()=>string>={
  peppermint:()=>tr`it is peppermints`,apple:()=>tr`it is apples`,carrot:()=>tr`it is carrots`,scratch:()=>tr`there is a place, and you have found it`,rain:()=>tr`rain is not weather but a present`,company:()=>tr`everything is easier with somebody next door`,roll:()=>tr`mud first, everything else later`,
  bag:()=>tr`feed sacks are alive`,umbrella:()=>tr`umbrellas open`,water:()=>tr`nobody knows how deep a puddle is`,farrier:()=>tr`the farrier smells of smoke`,clippers:()=>tr`the clippers hum`,lorry:()=>tr`the lorry goes away and one never knows`
 }
+// How many lines there are for something that is noticed.
+export const seenLines=(what:string,much:number)=>seen[what]?.[much?0:1].length??1
 export const diaryKeys=Object.keys(lines),seenKeys=Object.keys(seen)
 // One entry of a life as a sentence, or nothing for a key that nobody knows any
 // more. `turn` keeps two horses from saying the same thing on the same day.

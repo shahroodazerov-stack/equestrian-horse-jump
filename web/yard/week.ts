@@ -1,6 +1,7 @@
 // One week in the yard. What you did not do yourself, the groom has done well
 // enough: nothing here waits for the player, and nothing punishes a week away.
 import {bell} from '../../content/people'
+import {seenLines} from '../../content/yard/diary'
 import {clamp,drawn,feeling,remember,temper,tempers,tenth,write,type Life,type Moment} from './life'
 import {needs,trusted,worthOf} from './care'
 import {heightOf,homebred,matured} from './growth'
@@ -46,7 +47,11 @@ export function observe(l:Life,at:Moment):void{
  const r=drawn(l,'seen',at);if(r()>.2)return
  const list:[string,number,number][]=[...tempers.map((k,i)=>[k,Number(l.nature[i]+l.drift[i]>50),Math.abs(temper(l,k)-50)+4] as [string,number,number]),...l.likes.map(k=>['likes '+k,1,9] as [string,number,number]),...l.fears.map(k=>['fears '+k,0,9] as [string,number,number])]
  let n=r()*list.reduce((t,q)=>t+q[2],0);const [what,much]=list.find(q=>(n-=q[2])<0)??list[0]
- if(!l.diary.slice(-5).some(e=>e[2]===what))write(l,at,'seen',what,much,Math.floor(Math.abs(bell(r))*1e4)%997)
+ if(!l.diary.slice(-5).some(e=>e[2]===what)){
+  // Not what was written about it the last times.
+  const n=seenLines(what,much),told=l.diary.filter(e=>e[1]==='seen'&&e[2]===what&&e[3]===much).slice(1-n).map(e=>Number(e[4])%n),left=Array.from({length:n},(_,i)=>i).filter(i=>n<2||!told.includes(i))
+  write(l,at,'seen',what,much,left[Math.floor(Math.abs(bell(r))*1e4)%left.length])
+ }
 }
 // What a ride leaves behind. It is asked once a round is over. `done` is a round
 // that was ridden to the end, `kind` the mode of the course, 1 being dressage.
