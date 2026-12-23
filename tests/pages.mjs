@@ -110,8 +110,8 @@ async function reach(p,name){
 // Pages and the way to each from the main menu.
 const routes={
  'Main menu':[],'Everything else':['else'],Training:['else','train'],'Cross-country school':['else','train','field'],Championships:['else','comp'],'Grand Prix':['else','circuit'],'Cross-country':['else','trails'],Stable:['else','stable'],Replays:['else','archive'],
- 'Grand Prix briefing':['else','circuit','enterGP'],'Course guide':['else','circuit','enterGP','guide'],'Plan the turns':['else','circuit','enterGP','guide','design'],
- Assists:['else','circuit','enterGP','aids'],'Dressage briefing':['else','comp','disc1','quick0'],'Dressage guide':['else','comp','disc1','quick0','guide'],'Cross-country briefing':['else','train','school5'],'Championship briefing':['else','comp','disc0','program0'],'Start list':['else','comp','disc0','program0','draw'],
+ 'The gate':['else','circuit','enterGP'],'Grand Prix briefing':['else','circuit','enterGP','details'],'Course guide':['else','circuit','enterGP','details','guide'],'Plan the turns':['else','circuit','enterGP','details','guide','design'],
+ Assists:['else','circuit','enterGP','details','aids'],'Dressage briefing':['else','comp','disc1','quick0'],'Dressage guide':['else','comp','disc1','quick0','guide'],'Cross-country briefing':['else','train','school5'],'Championship briefing':['else','comp','disc0','program0'],'Start list':['else','comp','disc0','program0','draw'],
  ...Object.fromEntries(['Riding','Controls','Controller','Graphics','Sound','Display','Save data','Credits'].map((n,i)=>['Settings, '+n,['settings','tab'+i]]))
 }
 async function visit(p,path){
@@ -266,7 +266,12 @@ try{
    // The plate has the cursor: from the finish to the next start it is one key.
    if(n<7){assert.equal(await at(p),'lesson'+(n+1));await p.keyboard.press('Enter')}
   }
-  assert.ok(await p.locator('[data-act=circuit]').count(),'The lesson ends at the Grand Prix')
+  // After the first course the strength of the others is offered, once, with
+  // what was seen, and one press takes it to the shows.
+  assert.match(await p.locator('.levelled').innerText(),/^\d+\n[^]*nothing else/);assert.equal(await p.locator('.report .primary').getAttribute('data-act'),'level-take')
+  await act(p,'level');await sound(p,'Other riders');assert.match(await p.locator('#level-does').innerText(),/of 21/)
+  await p.keyboard.press('Escape');await act(p,'level-take');assert.ok(await p.locator('[data-act=enterGP]').count(),'The lessons end at the shows')
+  assert.ok(await p.evaluate(()=>JSON.parse(localStorage.getItem('athens-04')).level>=20),'The number is kept')
   assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem('last-stride-awards')).sort()),['first','lesson'])
   await act(p,'home');assert.equal(await p.locator('[data-act=lesson]').count(),0,'The lesson leaves the menu once it is done')
   assert.equal(await p.locator('.home nav button').count(),3,'Three lines, not more')
@@ -317,7 +322,7 @@ try{
    // At six times the speed a stall of the machine counts as an interruption, and the game holds the ride.
    while(await p.locator('[data-act=continue]').count()){await act(p,'continue');await p.locator('.stats .stat').first().waitFor()}
   }
-  await visit(p,['else','comp','quick0']);await act(p,'help0')
+  await visit(p,['else','comp','quick0','details']);await act(p,'help0')
   await p.evaluate(()=>{window.warp=6})
   // The archive keeps eight rides, so it has to be full before the count.
   for(let i=0;i<10;i++)await round()
