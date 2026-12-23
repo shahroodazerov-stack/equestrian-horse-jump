@@ -6,6 +6,7 @@ import {bell,dice,horseNames,nations,pickOf} from '../content/people'
 import {visit} from '../content/circuit'
 import {calendar,closing,distance,inWeek,opening,places,series,showOf,type Show,type Tour} from '../content/season-plan'
 import type {Course} from '../content/courses'
+import {levelOf,real,strongest} from '../content/strength'
 import {checkedRecord,checkedSlot,recordOf,type HorseRecord,type Slot} from '../content/horse'
 import {classes,courseOf,phaseEnd,pointsOf,prizeOf,settle,sheets,stageName,standings,teamPrize,teams,through,tourPoints,type Class,type Row,type Standing,type Team} from './contest'
 import {checkedMemory,checkedPlan} from './career/saved'
@@ -16,7 +17,9 @@ import {lineups,type Lineup,newYear,people,ranking,stamp,travelled,weather,worth
 // Ready for `grade` centimetres, able to learn up to `scope`. `good` counts
 // the good rounds towards the next height. Plans: rest, work, jumping school.
 export type Horse={id:number,name:string,look:number,sex:number,age:number,grade:number,scope:number,good:number,fresh:number,fit:number,plan:number,paid:number,form:string,rides:number,clear:number,wins:number,won:number,since:number,record?:HorseRecord}
-export type Rec={s:number,w:number,p:string,l:number,k:Class['kind'],h:number,o:string,n:number,of:number,f:number,t:number,e:number,q:number,j?:1,c?:1}
+export type Rec={s:number,w:number,p:string,l:number,k:Class['kind'],h:number,o:string,n:number,of:number,f:number,t:number,e:number,q:number,j?:1,c?:1,
+ // Strength of the others in this class. Not there in older saves.
+ d?:number}
 export type Live={i:number,horse:number,at:number,rows:Row[],me:Sheet[],carry:number,falls:Record<number,number>[],fee:number}
 export type Done={rows:Row[],horse:number,place:number,prize:number,points:number,team?:number,falls:Record<number,number>[]}
 export type Visit={show:string,season:number,from:string,horses:number[],line:{riders:number[],teams?:string[]},called?:1,done:(Done|null)[],next:number,live?:Live}
@@ -24,7 +27,11 @@ export type Goal={k:string,n:number,l?:number,done?:1}
 export type Sponsor={name:string,trade:string,week:number,podium:number,starts:number,until:number,seen:number}
 export type Winner={w:number,p:string,l:number,c:string,i:number,n:string,t:string,h:string}
 export type Season={s:number,rank:number,points:number,starts:number,wins:number,top3:number,clear:number,prize:number,cash:number,world:[string,string,number][],tours:Record<Tour,[string,string,number][]>,finals:Record<string,[string,string,string][]>,teams:string[],goals:number,best?:Rec,acc?:Record<string,number>}
-export type State={v:1,seed:number,name:string,team:string,rider:number,hard:number,week:number,horses:Horse[],works:Record<string,number>,gone:{name:string,look:number,rides:number,wins:number,won:number,why:string}[],nextHorse:number,market:Horse[],world:World,p:number[],tours:Record<Tour,Record<number,number[]>>,rep:number,licence:number,visit?:Visit,past?:Visit,log:Rec[],goals:Goal[],sponsors:Sponsor[],offer?:Sponsor,invites:{show:string,why:string}[],books:Season[],duels:Record<number,[number,number]>,news:Winner[],honours:Record<string,[string,string,string,number]>,finals:Record<string,[string,string,string][]>,medals:[number,number,number],titles:{s:number,what:string,p:string,o:string,n:number}[],sums:Record<string,number>,was:number,review?:1,started:number,open?:number,yard?:Slot,
+export type State={v:1,seed:number,name:string,team:string,rider:number,
+ // Strength of the other riders, 0 to 110. A save from before there was one has
+ // only `hard`, 0 to 2, and levelOf of content/strength.ts reads that. `mute` is
+ // the week until which nothing is said about it.
+ hard:number,level?:number,mute?:number,week:number,horses:Horse[],works:Record<string,number>,gone:{name:string,look:number,rides:number,wins:number,won:number,why:string}[],nextHorse:number,market:Horse[],world:World,p:number[],tours:Record<Tour,Record<number,number[]>>,rep:number,licence:number,visit?:Visit,past?:Visit,log:Rec[],goals:Goal[],sponsors:Sponsor[],offer?:Sponsor,invites:{show:string,why:string}[],books:Season[],duels:Record<number,[number,number]>,news:Winner[],honours:Record<string,[string,string,string,number]>,finals:Record<string,[string,string,string][]>,medals:[number,number,number],titles:{s:number,what:string,p:string,o:string,n:number}[],sums:Record<string,number>,was:number,review?:1,started:number,open?:number,yard?:Slot,
  // What happened, what is planned, which horses of the market were looked at, and
  // the horses that were promised to somebody during a show.
  memory?:Memory,plan?:Plan,looked?:number[],heard?:string[],deals?:{h:number,price:number,to:Who}[]}
@@ -48,10 +55,10 @@ export function newHorse(id:number,look:number,season:number,more:Partial<Horse>
 // Its character, genes and health. A horse from before there were records gets
 // one made from what is known of it, always the same.
 export const recordFor=(y:State,h:Horse):HorseRecord=>h.record??recordOf(h,y.seed)
-export type Setup={name:string,team:string,rider:number,look:number,horse:string,hard:number,seed:number}
+export type Setup={name:string,team:string,rider:number,look:number,horse:string,hard:number,level?:number,seed:number}
 export function found(o:Setup,cash=0,owned?:string[],places:Record<string,number>={}):Career{
  const world=people(o.seed,[o.name]),blank=()=>({bronze:{},silver:{},gold:{}})
- const y:State={v:1,seed:o.seed,name:o.name,team:o.team,rider:o.rider,hard:o.hard,week:opening,horses:[newHorse(1,o.look,1,{name:o.horse,sex:Math.floor(dice(o.seed,'sex')()*2),age:8,grade:120,scope:150})],works:{},gone:[],nextHorse:2,market:[],world,p:[],tours:blank(),rep:0,licence:0,log:[],goals:[],sponsors:[],invites:[],books:[],duels:{},news:[],honours:{},finals:{},medals:[0,0,0],titles:[],sums:{},was:0,started:Date.now()}
+ const y:State={v:1,seed:o.seed,name:o.name,team:o.team,rider:o.rider,hard:o.hard,...(o.level===undefined?{}:{level:levelOf(o)}),week:opening,horses:[newHorse(1,o.look,1,{name:o.horse,sex:Math.floor(dice(o.seed,'sex')()*2),age:8,grade:120,scope:150})],works:{},gone:[],nextHorse:2,market:[],world,p:[],tours:blank(),rep:0,licence:0,log:[],goals:[],sponsors:[],invites:[],books:[],duels:{},news:[],honours:{},finals:{},medals:[0,0,0],titles:[],sums:{},was:0,started:Date.now()}
  // Ride the season before, so that the lists mean something on the first day.
  for(let week=opening;week<=closing;week++){finish(y,0,week,playWeek(y,0,week));weather(world,o.seed,0,week)}
  y.news=y.news.filter(q=>q.w===closing);y.books.push(book(y,0,0));y.tours=blank();y.finals={}
@@ -241,7 +248,7 @@ export function enter(c:Career,horse:number):string{
  const fee=feeOf(c,s,k);if(s.level>1&&c.cash<fee||c.cash-fee<credit)return tr`Your account does not cover the entry fee.`
  c.cash-=fee;tally(y,'fees',-fee)
  const quota=k.final?quotaOf(y,k.final).filter(id=>id):undefined
- const {rows,falls}=sheets(y.world,s,c.season,k,i,v.line,y.seed,buildOf(h),y.hard,quota)
+ const {rows,falls}=sheets(y.world,s,c.season,k,i,v.line,y.seed,buildOf(h),levelOf(y),quota)
  const at=Math.floor((.25+.6*dice(y.seed,'draw',c.season,s.id,i)())*rows.length)
  v.live={i,horse,at,rows,me:[],carry:0,falls,fee}
  return ''
@@ -327,7 +334,7 @@ function close(c:Career,notes:string[]):Verdict{
  tally(y,'starts',1);if(place&&place<4)tally(y,'top3',1);if(!start[2]&&!start[0])tally(y,'clear',1)
  y.rep=clamp(tenth(y.rep+(place?[2,3,4.5,6,8,11][show.level]*([1,.6,.45,.3,.24,.2,.16,.13,.1,.08][place-1]??.03):-.2)*(cls.kind==='grandprix'||cls.stages>1?1:.45)*(1-y.rep/125)*.62),0,100)
  const last=l.me.at(-1)!
- y.log.push({s:v.season,w:show.week,p:show.place,l:show.level,k:cls.kind,h:cls.tall,o:horse.name,n:place,of,f:mine.total,t:last[3]??last[1],e:prize,q:points,...(cls.stages>1&&l.me.length>1?{j:1 as const}:{}),...(!start[2]&&!start[0]?{c:1 as const}:{})})
+ y.log.push({s:v.season,w:show.week,p:show.place,l:show.level,k:cls.kind,h:cls.tall,o:horse.name,n:place,of,f:mine.total,t:last[3]??last[1],e:prize,q:points,d:levelOf(y),...(cls.stages>1&&l.me.length>1?{j:1 as const}:{}),...(!start[2]&&!start[0]?{c:1 as const}:{})})
  if(y.log.length>2500)y.log.splice(0,y.log.length-2500)
  for(const b of board){
   if(!b.row.id)continue
@@ -364,7 +371,7 @@ function playWeek(y:State,season:number,week:number,v?:Visit):Played[]{
    if(done){out.push({show,cls,rows:done.rows});return}
    const quota=cls.final?quotaOf(y,cls.final).filter(id=>id):undefined
    if(quota&&!quota.length)return
-   out.push({show,cls,rows:settle(cls,sheets(y.world,show,season,cls,i,here?v!.line:lines[show.id],y.seed,0,1,quota).rows)})
+   out.push({show,cls,rows:settle(cls,sheets(y.world,show,season,cls,i,here?v!.line:lines[show.id],y.seed,0,real,quota).rows)})
   })
  }
  return out
@@ -517,7 +524,7 @@ function must(ok:unknown,why:string):asserts ok{if(!ok)throw Error('Broken caree
 const cleanSheet=(r:Sheet)=>Array.isArray(r)&&r.length>2&&r.length<5&&r.every(n=>num(n,-1,1e5))
 const cleanRows=(rows:Row[])=>Array.isArray(rows)&&rows.length<80&&rows.every(q=>int(q.id)&&text(q.h)&&Array.isArray(q.r)&&q.r.length<5&&q.r.every(cleanSheet))
 export function checkedState(y:State):State{
- must(y&&y.v===1&&int(y.seed)&&text(y.name,30)&&nations[y.team]&&int(y.rider,0,2)&&int(y.hard,0,2)&&int(y.week,opening,closing),'rider')
+ must(y&&y.v===1&&int(y.seed)&&text(y.name,30)&&nations[y.team]&&int(y.rider,0,2)&&int(y.hard,0,2)&&(y.level===undefined||int(y.level,0,strongest))&&(y.mute===undefined||int(y.mute))&&int(y.week,opening,closing),'rider')
  const horse=(h:Horse)=>int(h.id,-9)&&text(h.name,40)&&int(h.look,0,5)&&int(h.sex,0,2)&&int(h.age,4,25)&&int(h.grade,100,165)&&int(h.scope,100,165)&&int(h.good,0,9)&&num(h.fresh,0,100)&&num(h.fit,0,100)&&int(h.plan,0,2)&&num(h.paid,0)&&text(h.form)&&int(h.rides)&&int(h.wins)&&int(h.clear)&&num(h.won)
  must(Array.isArray(y.horses)&&y.horses.length>0&&y.horses.length<=6&&y.horses.every(horse)&&Array.isArray(y.market)&&y.market.every(horse)&&int(y.nextHorse),'horses')
  must(y.world&&Array.isArray(y.world.riders)&&y.world.riders.length>100&&y.world.riders.length<600&&y.world.riders.every(q=>int(q.id,1)&&text(q.n)&&nations[q.t]&&num(q.s,0,100)&&Array.isArray(q.h)&&q.h.length&&q.h.every(h=>text(h[0])&&num(h[1])&&num(h[2]))&&Array.isArray(q.p)&&q.p.every(p=>int(p))),'world list')

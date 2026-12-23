@@ -52,7 +52,7 @@ export type On={
  week?(facts:Fact[],at:At):void       // everything that the end of the week brought
  season?(at:At,season:number):void    // called in the winter, with the year already booked
 }
-export type Options={seed:number,level:Level,seasons:number,team?:string,name?:string,horse?:string,look?:number,hard?:number,busy?:boolean,rash?:number,money?:'old'|'new',extra?:number,lets?:boolean,on?:On}
+export type Options={seed:number,level:Level,seasons:number,team?:string,name?:string,horse?:string,look?:number,hard?:number,field?:number,busy?:boolean,rash?:number,money?:'old'|'new',extra?:number,lets?:boolean,on?:On}
 
 // What each horse is like, always the same for one career. Fear is the chance
 // of a stop at that kind of fence. It fades with every clean jump.
@@ -111,7 +111,7 @@ function rideOne(c:Course,k:Class,stage:number,h:K.Horse,habit:Habit,m:Skill,tir
 
 const cap=(n:number,a:number,b:number)=>Math.min(b,Math.max(a,n))
 export function play(o:Options){
- const c=K.found({name:o.name??'Robin Sample',team:o.team??'BEL',rider:0,look:o.look??0,horse:o.horse??'Paperboat',hard:o.hard??1,seed:o.seed},o.extra),m:Memory=blank(),r=dice('human',o.seed,o.level),on=o.on??{},habits=new Map<number,Habit>()
+ const c=K.found({name:o.name??'Robin Sample',team:o.team??'BEL',rider:0,look:o.look??0,horse:o.horse??'Paperboat',hard:o.hard??1,...(o.field===undefined?{}:{level:o.field}),seed:o.seed},o.extra),m:Memory=blank(),r=dice('human',o.seed,o.level),on=o.on??{},habits=new Map<number,Habit>()
  const habit=(id:number)=>{let h=habits.get(id);if(!h)habits.set(id,h=habitOf(o.seed,id));return h}
  const at=(show?:Show):At=>({career:c,memory:m,bank:b,...(show?{show}:{})})
  // The account by today's rules, or by the table of content/money.ts.

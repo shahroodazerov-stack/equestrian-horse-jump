@@ -4,6 +4,7 @@
 import {Ends,Happens,type Jump} from '../../content/ride-events'
 import {fordsOf,type Course,type Gate} from '../../content/courses'
 import {calendar,inWeek,series,type Show} from '../../content/season-plan'
+import {real} from '../../content/strength'
 import {classes,settle,sheets,standings,through,type Class,type Row,type Standing} from '../contest'
 import {lineups,ranking,stamp} from '../rivals'
 import * as K from '../career'
@@ -137,7 +138,7 @@ export function elsewhere(c:K.Career,ids:Memory['ids']):Theirs[]{
    if(done?.rows.some(q=>!q.id))return
    const quota=k.final?K.tourTable(y,k.final).slice(0,series[k.final].places).map(q=>q.id).filter(id=>id):undefined
    if(quota&&!quota.length)return
-   const rows=done?.rows??settle(k,sheets(y.world,s,c.season,k,i,line,y.seed,0,1,quota).rows)
+   const rows=done?.rows??settle(k,sheets(y.world,s,c.season,k,i,line,y.seed,0,real,quota).rows)
    if(!who.some(r=>rows.some(q=>q.id===ids[r])))return
    const board=standings(k,rows)
    for(const r of who){

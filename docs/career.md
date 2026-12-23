@@ -39,7 +39,24 @@ The simulation knows two things about a horse, and the career uses only these: t
 
 ## The other riders
 
-`web/rivals.ts` keeps about 310 fictional riders with strength, form, a liking for grass or sand, nerves, speed in the jump-off, age and up to three horses. Every winter some retire and young ones arrive. `round()` rides one of them over the real course of the class. Rails fall more often above the height at which a pair is at home, which leaves these shares of clear first rounds: 1.30 m about 46 %, 1.40 m 31 %, 1.50 m 22 %, 1.60 m 19 %. The field is measured against the stride of the horse it meets, so no build is a handicap.
+`web/rivals.ts` keeps about 310 fictional riders with strength, form, a liking for grass or sand, nerves, speed in the jump-off, age and up to three horses. Every winter some retire and young ones arrive. `round()` rides one of them over the real course of the class, each with dice of their own. Rails fall more often above the height at which a pair is at home, and a few fall at every height. The field is measured against the stride of the horse it meets, so no build is a handicap.
+
+### One number for their strength
+
+`content/strength.ts` holds one number from 0 to 110. It changes the other riders in the classes you ride and nothing else: not your horse, not the fences, not the prizes, and not the results of all the shows where you are not, which are always ridden at 100. 20 is for first shows, 50 national, 80 international, 100 the sport as it is, and at 110 every one of them has the best day of the year. A smooth curve gives two factors, rails and pace. The same rider on the same day is better or worse, so whoever is clear at 50 is clear at 100 too.
+
+Clear first rounds, all classes of a height, `npx tsx tools/career/strength.ts`:
+
+| | 1.10 | 1.20 | 1.30 | 1.35 | 1.40 | 1.50 | 1.60 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Real | 53 % | 52 % | 47 % | 48 % | 31 % | 25 % | 24 % |
+| At 100 | 63 % | 47 % | 36 % | 42 % | 32 % | 35 % | 19 % |
+| At 80 | 53 % | 38 % | 26 % | 32 % | 23 % | 26 % | 12 % |
+| At 50 | 43 % | 30 % | 18 % | 25 % | 15 % | 18 % | 7 % |
+
+Real, 1.10 to 1.50 m: 2,958 starts in 67 classes of two South African shows, counted from the lists of [SA Showjumping](https://sashowjumping.co.za/results) on 23 December 2026 (a national field; elimination and retirement count as a start). Real, 1.60 m: between [18 % at La Baule since 2015](https://news.equiratings.com/stories/rolex-grand-prix-of-la-baule-2026-the-favourite-the-form-horse-and-the-field) and the 30 % of the courses that one of the best horses met in 2021 ([Horse & Hound on EquiRatings](https://www.horseandhound.co.uk/?p=774402), read only as a search result). Our 1.50 m is mostly the Saturday class of five-star shows with its better riders. The Grand Prix at 1.50 m has 19 %.
+
+An older save has Forgiving, True to life or Hard. They are 86, 99 and 108: measured over 1,686 classes, by clear rounds and by the speed of the winner together. `web/career/level.ts` looks at the last ten results and proposes another number with its reason, or says nothing.
 
 Three more ride among them and belong to the story: Halvard, Luana and Valentin. `plant()` adds them to a new world or to an old save, once. They draw from dice of their own, here and in `web/contest.ts`, and start as extra riders, so nobody else rides otherwise because they are there. Luana stands in a yard near the player's and goes to what is close and open to her. Halvard and Valentin ride the big shows and bring a young horse to a small one nearby in a third of their free weeks. No result is bent for them or against them.
 
@@ -52,6 +69,7 @@ Three more ride among them and belong to the story: Halvard, Luana and Valentin.
 | `content/classes.ts` | heights and variants of the real courses, six bars |
 | `web/contest.ts` | classes of a show, fields, standings, prizes, points |
 | `web/rivals.ts` | the world list and the rounds of its riders |
+| `content/strength.ts`, `web/career/level.ts` | how strong the others ride, and what the last results say about it |
 | `content/season-shape.ts`, `web/career/plan.ts` | the five chapters, the plan and its reasons |
 | `content/money.ts` | prices and prizes for the next version, with sources |
 | `web/career.ts` | horses, week, entry rules, money, goals, winter, checks of a save |

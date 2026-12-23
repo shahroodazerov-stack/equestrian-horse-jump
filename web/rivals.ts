@@ -3,6 +3,7 @@
 import {bell,dice,horseNames,nations,pickOf,type Dice} from '../content/people'
 import {distance,inWeek,opening,places,type Show} from '../content/season-plan'
 import type {Course} from '../content/courses'
+import {field as forceOf,real} from '../content/strength'
 import {roster} from './show'
 import {riders as named,type Rider} from './career/facts'
 
@@ -240,16 +241,21 @@ function errand(w:World,q:Rival,seed:number,season:number,week:number,shows:read
 // rails fall quickly, below it they seldom do.
 // `out` is 1 for an elimination and 2 for a rider who retired.
 export type Sheet=[faults:number,time:number,out:number,part?:number]
-export type Task={course:Course,tall:number,way:'clock'|'allowed'|'jumpoff'|'field',big:boolean,grass:boolean,build:number,hard:number,split?:number}
+// `level` is the strength of the field from content/strength.ts, 0 to 110.
+export type Task={course:Course,tall:number,way:'clock'|'allowed'|'jumpoff'|'field',big:boolean,grass:boolean,build:number,level?:number,split?:number}
 // Metres a second of a quiet clear round on an even stride. A field is set to
 // most of the difference in stride of the horse it meets, so that no build of
 // horse is a handicap.
-const stride=[6.02,6.02*1.047,6.02*.955]
+const quiet=6.08,stride=[quiet,quiet*1.047,quiet*.955]
 export const ability=(q:Rival,h:Mount,grass:boolean,big:boolean)=>clamp((.6*q.s+.4*h[2]+.55*q.f+(grass?.3:-.3)*q.g+(big?.35*q.k:0))/100,.05,1.02)
-const reach=(a:number)=>1.18+.47*a
+const reach=(a:number)=>1.164+.402*a
+// Rails of one fence at the strength of real fields. The first part grows with
+// the height above what a pair is at home at, the second is what happens to
+// everybody at every height: a bad distance, a horse that looks elsewhere.
+const rough={height:.0282,over:.126,always:.0285,haste:.65}
 export function round(q:Rival,h:Mount,t:Task,r:Dice,falls?:Record<number,number>):Sheet{
  const a=ability(q,h,t.grass,t.big),{course:c}=t,field=t.way==='field',push=t.way==='jumpoff'?1:t.way==='clock'?.7:0
- const rail=.061*Math.exp((t.tall/100-reach(a))/.2)*(1+.45*push)*[1.25,1,.72][t.hard]
+ const force=forceOf(t.level??real),rail=(rough.height*Math.exp((t.tall/100-reach(a))/rough.over)+rough.always*(1.2-a))*(1+rough.haste*push)*force.rails
  let faults=0,stops=0,out=0
  for(let i=1;i<c.g.length-1;i++){
   const g=c.g[i];if(g.alt||!g.k)continue
@@ -258,11 +264,16 @@ export function round(q:Rival,h:Mount,t:Task,r:Dice,falls?:Record<number,number>
   if(r()<p){faults+=4;if(falls)falls[i]=(falls[i]??0)+1}
   if(r()<rail*.055){stops++;faults+=4;if(stops>1||r()<.3){out=stops>1?1:2;break}}
  }
- const swift=clamp((a*62+q.s*.22+13+q.q*1.7)/100,0,1.05),v=stride[t.build]*[.982,1,1.02][t.hard]
+ const swift=clamp((a*62+q.s*.22+13+q.q*1.7)/100,0,1.05),v=stride[t.build]*force.pace
  let time:number
  if(field)time=c.limit*(1.075-.12*swift+bell(r)*.028)+stops*11
  else if(t.way==='allowed')time=Math.min(c.limit*(.988-.032*swift+bell(r)*.019),c.limit*1.05)+stops*9
- else time=c.len/(v*(1+clamp((push===1?.004:-.012)+.066*swift+bell(r)*.0165,-.03,.1)))+stops*9
+ else{
+  time=c.len/(v*(1+clamp((push===1?.004:-.012)+.066*swift+bell(r)*.0165,-.03,.1)))
+  // Whoever is slow is still in time, as long as nothing goes wrong.
+  const near=c.limit*.93,room=c.limit*.055;if(time>near)time=near+room*(1-Math.exp((near-time)/room))
+  time+=stops*9
+ }
  time=Math.max(c.len/(v*1.103)*Number(!field),time);time=whole(time*100)/100
  const over=Math.max(0,time-c.limit)
  faults+=field?whole(4*Math.ceil(over))/10:Math.ceil(over/(c.mode===3?1:4))
