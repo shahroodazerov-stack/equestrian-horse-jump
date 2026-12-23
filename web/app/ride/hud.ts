@@ -1,5 +1,5 @@
 import {say,tr} from '../../../content/text'
-import {landOf} from '../../../content/country'
+
 import {Course,label,len,progressAt} from '../../../content/courses'
 import {Pace,challenge,paceSections} from '../../../content/pace'
 import {canFilm} from '../../clip'
@@ -8,6 +8,13 @@ import {unpackAssists} from '../../../content/ride-events'
 import {rumble} from '../../haptics'
 import {map} from '../../map'
 import {hideMark,mark} from '../../marker'
+import {condition,conditionHtml,placeCondition} from '../../interface/condition'
+import {watch} from '../../interface/ahead'
+import {card,cardHtml,freshCard} from '../../interface/card'
+import {gapLine,hearGap,leader,openGap} from '../../interface/gap'
+import {clearNext,nextHtml,nextup} from '../../interface/nextup'
+import {mapOn,shows} from '../../interface/shown'
+import {restart,strap,strapHtml,type Line} from '../../interface/strap'
 import {clip} from '../../mesh'
 import {aidsOf} from '../../interface/aids'
 import {stand} from '../../interface/tell'
@@ -19,6 +26,7 @@ import {Eye,cueOf} from '../../ride/cue'
 import {stepOf} from '../../ride/help'
 import {announce,btn,el,only,ui} from '../../ui'
 import {on} from '../actions'
+import {onRide} from './listen'
 import {boardLine,colours,entrant,entryName,eventLabel,hint,spoken,time,titleOf,townOf} from '../format'
 import {input} from '../input'
 import {app,canvas} from '../state'
@@ -32,22 +40,24 @@ const touch=[['left','◀'],['right','▶'],['down','−'],['up','+'],['collect'
 export function hudView(replay=false){
  const p=entrant(),rec=app.run.rec,end=Math.max(1,rec.ticks)
  const buttons=challenge(app.course)?[...touch.slice(0,4),['long',tr`Lengthen`],...touch.slice(4)]:touch,button=([id,name]:string[])=>`<button data-held="${id}">${(id==='jump'&&app.run.judge?tr`Prepare`:name)}</button>`
- const venue=app.lessonAt>=0?lessonTitle(app.lessonAt):app.course.mode===2&&!landOf(app.course)?tr`Attica`:townOf(app.course)
- const info=`<div class="hud" id="hud">${replay?'':`<div class="corner">${only('pause','pause',tr`Pause`)}</div><div id="card"><b>${venue}</b><span>${titleOf(app.course)}</span></div>`}
+ const info=`<div class="hud" id="hud">${replay?'':`<div class="corner">${only('pause','pause',tr`Pause`)}</div>${cardHtml()}`}
  <div id="note"></div><div id="mark" hidden aria-hidden="true"></div>
  <div id="prompt"><div id="cue"></div><div id="bar" hidden><i></i></div></div>
- <div class="strap${app.run.judge?' test':''}"><img src="${colours(p.team)}" alt="${p.team}" width="60" height="40"><span class="who"><b>${p.name}</b><small>${entryName(app.course,app.horse)}</small></span><span class="pens" id="pens"><span class="sr">${app.run.judge?tr`Score`:tr`Faults`}</span><b id="fault"></b></span><span class="time" id="timer"><span class="sr">${tr`Time`}</span><b id="clock"></b></span><span class="tagline" id="clocktag"></span></div>
- <div id="caption" aria-hidden="true"></div><canvas id="radar" width="258" height="323" aria-label="${tr`Course map`}"></canvas></div>`
+ ${strapHtml(colours(p.team),p.team,p.name,entryName(app.course,app.horse),!!app.run.judge)}
+ ${replay?'':nextHtml+conditionHtml}
+ <div id="caption" aria-hidden="true"></div><canvas id="radar" width="300" height="360" aria-label="${tr`Course map`}"></canvas></div>`
  const ticks=rec.events.filter(e=>e.type===3||e.type===7).map(e=>`<i style="left:${(100*e.tick/end).toFixed(2)}%"${rec.events.some(q=>[6,7,8,14].includes(q.type)&&q.index===e.index&&Math.abs(q.tick-e.tick)<140)?' class="bad"':''}>${app.course.g[e.index]?.part<2?app.course.g[e.index].num||'':''}</i>`).join('')
  ui.innerHTML=(replay?`<div class="ride-ui"><div class="inline"><b id="moment"></b><span class="tiny">${titleOf(app.course)}</span><span class="push" id="replayclock"></span></div>
  <div class="track">${ticks}<input id="seek" aria-label="${tr`Replay position`}" type="range" min="0" max="${rec.ticks}" value="0"></div>
  <div class="inline">${only('prev','prev',tr`Previous tick`)}${only('play','pause',tr`Play or pause`)}${only('next','next',tr`Next tick`)}
  <select id="speedplay" aria-label="${tr`Playback speed`}">${[.05,.25,.5,1,2].map(v=>'<option '+(v===1?'selected':'')+' value="'+v+'">'+v+'×</option>').join('')}</select>${btn('cam','<kbd>C</kbd><span id="camname">'+camName()+'</span>','plain')}${btn('hud',`<kbd>U</kbd>${tr`Graphics`}`,'plain')}${btn('photo',`<kbd>P</kbd>${tr`Photo`}`,'plain')}${canFilm()?btn('clip',tr`Save clip`,'plain'):''}
  <select class="push" aria-label="${tr`Jump to moment`}" id="bookmark"><option value="-1">${tr`Moments`}</option>${rec.id==='salute'?[tr`Gather reins`,tr`Hand over`,tr`Salute`,tr`Retake`].map((m,i)=>'<option value="'+(rec.marks[1].tick+[0,34,86,161][i])+'">'+m+'</option>').join(''):''}${rec.events.filter(e=>[2,3,5,6,7,8,9,12,15].includes(e.type)).map(e=>'<option value="'+Math.max(0,e.tick-(e.type===12?4:45))+'">'+eventLabel(e)+'</option>').join('')}${rec.marks.map(m=>'<option value="'+Math.max(0,m.tick-300)+'">'+say(m.name)+'</option>').join('')}</select>${btn('back',`<kbd>${tr`Esc`}</kbd>${tr`Back`}`,'plain')}</div></div>`:'')+info+(replay?'':`<div class="touch"><div>${buttons.slice(0,2).map(button).join('')}</div><div>${buttons.slice(2,4).map(button).join('')}</div><div>${buttons.slice(4).map(button).join('')}</div></div>`)
- replaySize.disconnect();app.bottomInset=0;app.shown='';hideMark()
+ replaySize.disconnect();app.bottomInset=0;app.shown='';hideMark();restart();clearNext()
  if(replay)replaySize.observe(ui.querySelector('.ride-ui')!)
  canvas.style.cursor='grab'
  updateHud()
+ // Its five seconds begin with the first picture of the ride.
+ freshCard()
 }
 export const camName=()=>app.directed?tr`Director`:cameras[app.cam]
 export function notify(txt:string,seconds=2.2){
@@ -75,30 +85,21 @@ export function updateHud(){
  if(app.screen==='replay')replayMoment()
  near=j?undefined:approach(app.course,s)
  if(screenHud.hidden)return
- write('clock',clock);write('fault',fault)
- el('pens').classList.toggle('hit',!j&&s[27]>0)
- const timer=el('timer'),limit=!j&&s[31]>0?s[31]:0,late=limit?courseTime-limit:0
- timer.classList.toggle('late',late>0)
- timer.style.setProperty('--spent',String(limit?clip(courseTime/limit):0))
- // Beside the clock: the time to beat, the time allowed, or the pace.
- let tag:[string,string,boolean?]|undefined
- if(j)tag=app.course.id==='music'&&s[25]>=0?[phrase(Math.floor(s[26]/.625)).part.title,'96 BPM']:[tr`Movement ${Math.min(j.index+1,j.moves.length)} of ${j.moves.length}`,(j.m?.name||tr`Salute`).replace(/^.* · /,'')]
- else if(live&&app.course.mode===2&&s[25]>=0&&aids()<2){
-  const delta=Math.round(s[26]-progressAt(app.course,app.run.j)*s[31])
-  tag=[tr`Pace`,delta===0?tr`On time`:delta>0?tr`${delta} s behind`:tr`${-delta} s ahead`]
- }else if(limit&&late>0)tag=[tr`Over time`,'+'+(app.course.mode===2?(.4*Math.ceil(late)).toFixed(1):Math.ceil(late/(app.course.mode===3?1:4))),true]
- else if(limit&&limit-courseTime<10)tag=[tr`Allowed`,tr`${Math.ceil(limit-courseTime)} s left`,true]
- else if(live&&app.target&&!s[27])tag=[tr`To beat`,time(app.target)]
- else if(limit)tag=[tr`Allowed`,time(limit).slice(0,-3)]
- const line=tag?`<small>${tag[0]}</small> <b>${tag[1]}</b>`:''
- if(line!==shownTag){el('clocktag').innerHTML=shownTag=line;el('clocktag').classList.toggle('warn',!!tag?.[2])}
+ screenHud.classList.toggle('no-strap',!shows('strap',app.cfg));screenHud.classList.toggle('no-word',!shows('word',app.cfg))
+ const limit=!j&&s[31]>0?s[31]:0,late=limit?courseTime-limit:0,going=s[25]>=0
+ strap({seconds:courseTime,running:live&&!s[29]&&going,minutes:!!j||app.course.mode===2,fault,points:j?0:s[27],score:!!j,
+  ...(limit?{left:clip(1-courseTime/limit)}:{}),hurry:!!limit&&limit-courseTime<10,late:late>0,line:above(limit,late)})
+ nextup(app.course,next,app.horse,!!app.run.rec.wide,live&&shows('next',app.cfg)&&aids()<2&&app.course.g.length>4&&!s[29])
+ card()
+ condition(live&&shows('horse',app.cfg))
  const call=live&&app.lessonAt>=0?coach(app.lessonAt,app.course,s):''
  filling=1
  const cue:[string,string,boolean?]|undefined=!live?undefined:j?aids()<2?testCue():undefined:marks&&g?rideCue(g):undefined
  const ready=!!cue?.[2],words=cue&&!(cue[0]&&call.includes('{'+cue[0]+'}'))?(cue[0]?hint(cue[0]):'')+cue[1]:''
  if(words!==app.shown){el('cue').innerHTML=words;el('cue').className=ready?'ready':'';app.shown=words}
- // Power or balance, against the line it has to reach before the fence.
- const low=cue?.[0]==='collect'||!!cue&&filling<1
+ // Power or balance, against the line it has to reach before the fence. Where
+ // the horse's own display shows the power already, the words are enough.
+ const low=cue?.[0]==='collect'||!!cue&&filling<1&&!(shows('horse',app.cfg)&&!el('condition').classList.contains('away'))
  el('bar').hidden=!low
  if(low)el('bar').style.setProperty('--v',(80*clip(filling)).toFixed(0)+'%')
  const reached=marks&&!!near?.ready&&near.last&&aids()===1
@@ -107,7 +108,7 @@ export function updateHud(){
  const note=performance.now()<app.noticeUntil?app.modeHint:spoken(call)
  if(note!==shownNote){el('note').innerHTML=shownNote=note;el('note').classList.toggle('call',!!call&&performance.now()>=app.noticeUntil)}
  if(captionUntil&&performance.now()>captionUntil){el('caption').textContent='';captionUntil=0}
- const radar=el('radar'),plan=app.cfg.map&&aids()<2&&app.cfg.hud===0&&app.lessonAt<0
+ const radar=el('radar'),plan=mapOn(app.course.mode,app.cfg)&&aids()<2&&app.lessonAt<0
  radar.hidden=!plan
  if(plan){
   // On the straight to a fence the eyes belong on the fence.
@@ -118,19 +119,39 @@ export function updateHud(){
 // The marks that live in the picture: the number over the next fence and the
 // take-off spot. They are set after the frame is drawn, from its own camera.
 export function drawMarks(dt:number){
- stand(dt)
+ stand(dt);placeCondition(dt)
  const s=app.run.s,on=app.screen==='riding'&&app.hud&&app.cfg.cues&&aids()<2&&!app.run.judge&&!app.photo
  const wide=app.opening&&s[5]===0
  app.view.takeOff(app.course,s,on&&aids()===1?near:undefined,dt)
- if(!on||app.cfg.hud===2||wide||s[29]||app.cam===4){hideMark();return}
+ if(!on||!shows('number',app.cfg)||wide||s[29]||app.cam===4){hideMark();return}
  const split=s[25]>=0&&app.course.g[s[24]+1]?.alt
  const i=s[25]<0?0:s[24]+(split&&(app.run.rec.wide||s[20]===s[24]+1)?1:0)
  if(s[19]>.05&&s[19]<.75&&s[24]===s[34]){hideMark();return}
  mark(app.course,i,s,app.view.camera,near&&near.index===i?near:undefined,aidsOf(app.cfg).marks===2?9.4:5.4)
 }
-let shownTag=''
 let shownNote=''
-const write=(id:string,txt:string)=>{const e=el(id);if(e.textContent!==txt)e.textContent=txt}
+// The line over the strap. The gap comes first, for its two seconds, then what
+// the clock says, then the time to beat.
+function above(limit:number,late:number):Line|undefined{
+ const s=app.run.s,j=app.run.judge,live=!app.run.replaying,xc=app.course.mode===2
+ if(j){
+  if(app.course.id==='music'&&s[25]>=0)return {text:phrase(Math.floor(s[26]/.625)).part.title,value:'96 BPM'}
+  return {text:tr`Movement ${Math.min(j.index+1,j.moves.length)} of ${j.moves.length}`,value:(j.m?.name||tr`Salute`).replace(/^.* · /,''),wide:true}
+ }
+ const gap=live&&shows('gap',app.cfg)?gapLine():undefined
+ if(gap)return gap
+ if(limit&&late>0)return {tone:'warn',text:tr`Over the time`,value:'+'+(xc?(.4*Math.ceil(late)).toFixed(1):Math.ceil(late/(app.course.mode===3?1:4)))}
+ if(limit&&limit-s[26]<10&&!s[29])return {tone:'warn',text:tr`Time allowed`,value:tr`${Math.ceil(limit-s[26])} s left`}
+ if(live&&xc&&s[25]>=0&&aids()<2){
+  const delta=Math.round(s[26]-progressAt(app.course,app.run.j)*s[31])
+  return {text:tr`Pace`,value:delta===0?tr`On time`:delta>0?tr`${delta} s behind`:tr`${-delta} s ahead`}
+ }
+ const first=live?leader():undefined
+ if(first)return {text:first.own?tr`Your best round`:tr`To beat: ${first.name}`,value:watch(first.time,xc)}
+ // Nobody to beat: at the start the time allowed is said once.
+ if(live&&limit&&s[26]<5)return {text:tr`Time allowed`,value:xc?time(limit).slice(0,-3):tr`${limit} s`}
+}
+onRide({begin:openGap,event:(e,run,live)=>{if(live)hearGap(e,run)}})
 function testCue():[string,string,boolean?]|undefined{
  const s=app.run.s,j=app.run.judge!
  if(j.done)return

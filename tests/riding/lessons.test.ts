@@ -24,4 +24,4 @@ for(const [n,course] of lessons.entries())for(const late of [0,9,18,27,36,45])fo
  }
  assert.deepEqual([run.s[29],run.s[27]],[1,0],`Lesson ${n+1}, ${late} ticks late, off at ${go}`)
 }
-console.log('Four lessons are clear for a player who only follows the marks')
+console.log('Eight lessons are clear for a player who only follows the marks')

@@ -16,4 +16,5 @@
 /* They take turns. Only the call to jump may not wait. */
 .telling #prompt:not(:has(#cue.ready)){visibility:hidden}
 .hud-off #word{display:none}
+#prompt.hers{visibility:hidden}
 @media (prefers-reduced-motion:reduce){#word.show{animation-timing-function:step-end}}

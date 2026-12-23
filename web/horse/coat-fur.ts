@@ -8,11 +8,12 @@ import * as T from 'three'
 import {furOf} from '../hide'
 import {economy} from '../lite'
 import {clip,rand} from '../mesh'
+import {bodyOf} from './build'
 
 const most=56000,near=2.6,gone=8.5
 const ramp=(x:number,a:number,b:number)=>{const u=clip((x-a)/(b-a));return u*u*(3-2*u)}
 // Length in millimetres and how thickly the tufts stand, at a place of the body at rest.
-function lay(x:number,y:number,z:number,ny:number,nx:number):[number,number]{
+function lay(x:number,y:number,z:number,ny:number,nx:number,feather:number):[number,number]{
  const a=Math.abs(z)
  if(y<.085)return [0,0]
  if(x>1.10&&y>1.25){
@@ -29,6 +30,8 @@ function lay(x:number,y:number,z:number,ny:number,nx:number):[number,number]{
   // Down the back of the legs, longest in the hollow over the heel.
   const back=ramp(-nx,.25,.8)
   long=8+back*(4+11*Math.exp(-(((y-.20)/.075)**2)));thick=1.7+back
+  // A cob keeps its feather: long hair from the back of the knee down that falls over the heel.
+  if(feather){const grown=feather*ramp(-nx,-.35,.45)*ramp(y,.46,.24)*ramp(y,.085,.12);long+=48*grown*(.45+.55*Math.exp(-(((y-.17)/.09)**2)));thick+=5*grown}
  }else if(y<.95)thick=1.3
  // Saddle, pad and girth lie on it.
  if(x>-.36&&x<.42&&y>1.05&&a>.03)thick=.12
@@ -36,9 +39,9 @@ function lay(x:number,y:number,z:number,ny:number,nx:number):[number,number]{
  return [long,thick]
 }
 const built=new WeakMap<T.BufferGeometry,T.InstancedBufferGeometry>()
-function tufts(body:T.BufferGeometry){
+function tufts(body:T.BufferGeometry,feather:number){
  const known=built.get(body);if(known)return known
- const p=body.attributes.position,n=body.attributes.normal,index=body.index!,r=rand(6121)
+ const rest=body.attributes.rest??body.attributes.position,p=body.attributes.position,n=body.attributes.normal,index=body.index!,r=rand(6121)
  const area=new Float32Array(p.count),a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3()
  for(let i=0;i<index.count;i+=3){
   const [u,v,w]=[index.getX(i),index.getX(i+1),index.getX(i+2)]
@@ -47,7 +50,7 @@ function tufts(body:T.BufferGeometry){
  }
  const long=new Float32Array(p.count),order:[number,number][]=[]
  for(let i=0;i<p.count;i++){
-  const [l,thick]=lay(p.getX(i),p.getY(i),p.getZ(i),n.getY(i),n.getX(i));long[i]=l
+  const [l,thick]=lay(rest.getX(i),rest.getY(i),rest.getZ(i),n.getY(i),n.getX(i),feather);long[i]=l
   if(l*thick>0)order.push([-Math.log(1-r()*.9999)/(area[i]*thick),i])
  }
  // Any first part of the list is spread evenly over the horse.
@@ -55,7 +58,7 @@ function tufts(body:T.BufferGeometry){
  const g=new T.InstancedBufferGeometry(),count=Math.min(most,order.length)
  // One triangle, wide at the roots: the hairs in the middle are the longest.
  g.setIndex([0,1,2]);g.setAttribute('corner',new T.Float32BufferAttribute([-1.5,0,1.5,0,0,1.6],2))
- for(const name of ['position','normal','tangent','uv','skinIndex','skinWeight']){
+ for(const name of ['position','normal','tangent','uv','skinIndex','skinWeight',...body.attributes.rest?['rest']:[]]){
   const from=body.attributes[name] as T.BufferAttribute,size=from.itemSize,out=new (from.array.constructor as Float32ArrayConstructor)(count*size)
   for(let k=0;k<count;k++)for(let j=0;j<size;j++)out[k*size+j]=(from.array as Float32Array)[order[k][1]*size+j]
   g.setAttribute(name,new T.InstancedBufferAttribute(out,size,from.normalized))
@@ -69,7 +72,7 @@ function tufts(body:T.BufferGeometry){
 export function fur(root:T.Object3D,horse:T.SkinnedMesh){
  const found=furOf(horse.material as T.Material)
  if(!found||!horse.geometry.index||!horse.geometry.attributes.tangent)return
- const {material,eye}=found,shared=tufts(horse.geometry),all=shared.instanceCount
+ const {material,eye}=found,shared=tufts(horse.geometry,bodyOf(horse.skeleton).feather),all=shared.instanceCount
  // The place in the list is this horse's own; the lists are everybody's.
  const g=new T.InstancedBufferGeometry();g.setIndex(shared.index);for(const [name,list] of Object.entries(shared.attributes))g.setAttribute(name,list)
  g.instanceCount=all;g.userData=shared.userData

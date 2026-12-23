@@ -38,6 +38,9 @@ export const working=(version:number)=>version>=22?names:(['line','takeOff','mar
 // step keeps its own. The ride as a whole counts with the most help it had.
 const now=new WeakMap<Run,number>()
 export const helpNow=(run:Run)=>now.get(run)??run.rec.help
+// For one fence of a lesson the horse may do more by himself. The ride does not
+// count with more help for it.
+export const lendHelp=(run:Run,help:number)=>{now.set(run,help)}
 export function most(a:number,b:number,version:number){
  if(version<22)return Math.min(a,b)
  const p=unpackAssists(a),q=unpackAssists(b)
