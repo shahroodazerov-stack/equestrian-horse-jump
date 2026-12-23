@@ -137,6 +137,8 @@ X(ironSeat,     .40f,  "share", "a stirrup goes sooner") \
 X(ironBack,     1.8f,  "s",     "it takes longer to find it again") \
 /* Strength, 1 is a full tank */ \
 X(tireCanter,   .0011f,"1/s",   "every second of canter tires him") \
+X(fieldEye,     .06f,  "share", "at a gallop the horse helps more with the distance by himself") \
+X(fieldThrust,  1.06f, "",      "horses jump higher across country than in the ring") \
 X(tireGallop,   .54f,  "share", "a whole country course at a gallop takes more of his strength") \
 X(tireHill,     2.5f,  "",      "climbing tires him more") \
 X(emptySlow,    .28f,  "share", "an empty horse is slower") \

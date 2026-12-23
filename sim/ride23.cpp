@@ -446,8 +446,9 @@ float slope(){
 }
 float hump(const Gate&g){return s.mode==2?terrain(g.u,g.v)-s.ground-slope()*s.dist:0;} // how far the fence stands above that line
 // Acceleration upwards that the quarters can give over the push.
+float full(){return mix(tune.thrustLow,tune.thrustHigh,w.t.power)*(s.mode==2?tune.fieldThrust:1);}
 float thrust(){
- float a=mix(tune.thrustLow,tune.thrustHigh,w.t.power);
+ float a=full();
  a*=mix(tune.thrustEmpty,1,s.imp)*mix(tune.thrustTipped,1,s.balance);
  a*=1-tune.thrustBend*ease(.15f,.9f,fabsf(s.turn));
  return a*(1-tune.thrustTired*sq(1-s.tank))*(1-tune.thrustSlip*(1-s.grip)-tune.thrustDeep*w.deep)*(1-.12f*(1-s.seat));
@@ -503,7 +504,7 @@ void launch(int i,float off,float align,float will,int why){
  r.top=travel(a,a.push+a.up/g0)-s.dist-.5f*g.depth/align;
  // The largest single loss against a good jump, in metres a second.
  const Arc good=idea(g,s.speed,1);
- const float best=needs(good,i,s.dist-off,align,air),full=mix(tune.thrustLow,tune.thrustHigh,w.t.power)*a.worth;
+ const float best=needs(good,i,s.dist-off,align,air),full=::full()*a.worth;
  float loss[16]={};
  // Over water every metre from the far edge has to be flown, and pace is what carries him.
  const bool water=wet(g);const float metre=.5f*g0/max(4.f,a.out);
@@ -1183,7 +1184,8 @@ void canter(const Gate*g,float runway,float align){
   w.full=s.speed/s.rate;
   const Ahead a=ahead(runway-s.spot,*g);
   s.miss=a.miss;s.left=a.k+a.now/w.full;
-  const float most=std::array<float,3>{tune.eyeOff,tune.eyeLittle,tune.eyeFull}[s.down>0?0:eyeLevel()];
+  // At a gallop between trees a horse sees his own stride. He has to.
+  const float most=max(s.mode==2&&s.down<=0?tune.fieldEye:0.f,std::array<float,3>{tune.eyeOff,tune.eyeLittle,tune.eyeFull}[s.down>0?0:eyeLevel()]);
   // The help with the distance sees well, not perfectly.
   const float aim=eyeLevel()==2?tune.eyeError*(2*chance(g-gates,1)-1):0;
   if(a.k>0&&s.left<7)adjust=-clamp((s.miss-aim)/((a.k-.1f)*w.full),-most,most);

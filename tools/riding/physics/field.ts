@@ -1,6 +1,6 @@
 // How hard the country is: riders as a game has them, over all courses of mode 2,
 // each ride in the weather of another day and behind another number of horses.
-// npx tsx tools/riding/physics/field.ts [n=8] [who=gallop,beginner,good,near] [horse=plain|bold|Orion] [course=xc-alps] [dry] [why] [tune=name:value,name:value]
+// npx tsx tools/riding/physics/field.ts [n=8] [who=gallop,first,beginner,good,near] [horse=plain|bold|Orion] [course=xc-alps] [dry] [why] [tune=name:value,name:value]
 // n rides a course and horse. RIDE=/tmp/x.wasm takes another build.
 import {fork} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
@@ -21,6 +21,7 @@ const none:Assists={eye:0,takeOff:false,balance:false,seat:false}
 // The same people as in tools/riding/players.ts. `sets`: how well he brings him back before a fence, 0 to 1.
 export const skills:Record<string,Skill>={
  gallop:{name:'only gallops, no help',help:none,line:true,react:.25,half:0,see:0,clock:0,wander:0,forget:0,sets:0,eye:false,asks:false},
+ first:{name:'only gallops, help of a new player',help:presets.club,line:true,react:.25,half:0,see:0,clock:0,wander:0,forget:0,sets:0,eye:false,asks:false},
  beginner:{name:'beginner, all help',help:presets.guided,line:true,react:.45,half:0,see:0,clock:.2,wander:0,forget:.25,sets:.45,eye:false,asks:false},
  good:{name:'good',help:presets.club,line:false,react:.25,half:.2,see:.07,clock:.08,wander:.22,forget:.05,sets:1,eye:true,asks:true},
  near:{name:'near-perfect',help:presets.expert,line:false,react:.12,half:.02,see:.007,clock:.008,wander:.03,forget:.005,sets:1,eye:true,asks:true}
