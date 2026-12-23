@@ -1,0 +1,7 @@
+/* The barn behind the first page. The still lies under the canvas, cut to the
+   window the same way as the lens of the living picture. */
+#barn{position:fixed;inset:0;display:none;background:#0c0806 var(--barn,url(/home-wide.webp)) 50% 50%/cover}
+@media (max-aspect-ratio:11/10){#barn{background-image:url(/home-tall.webp);background-position:50% 0}}
+body.barn #barn{display:block}
+body.barn canvas#arena{opacity:0;transition:none!important}
+body.barn.barn-alive canvas#arena{opacity:1;transition:opacity 1.1s ease-in-out,transform .2s cubic-bezier(.2,.75,.3,1)!important}

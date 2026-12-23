@@ -17,8 +17,8 @@ i,em{font-style:normal}
 button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--brass);outline-offset:3px}
 button svg{width:1.3em;height:1.3em;flex:none;stroke:currentColor;stroke-width:1.8;fill:none}
 canvas#arena,#behind,#ui,.cover{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
-#behind,#load{background:var(--ink) url(/home-wide.webp) 100% 50%/cover}
-#behind.tall{background-image:url(/home-tall.webp);background-position:50% 100%}
+#behind,#load{background:var(--ink) var(--barn,url(/home-wide.webp)) 50% 50%/cover}
+#behind.tall{background-image:url(/home-tall.webp);background-position:50% 0}
 #ui{pointer-events:none;overflow:hidden}
 #ui :is(button,input,select,a,summary,.click),.cover{pointer-events:auto;touch-action:manipulation}
 #live,.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -51,7 +51,7 @@ small{font-size:.92em}
 #load b{font:600 4.15rem/.95 var(--serif);letter-spacing:-.018em;margin-left:-.05em;padding-bottom:.08em;width:max-content;color:transparent;background:linear-gradient(168deg,#f3dfa9 0%,#cfa75a 38%,#f0d694 52%,#b88c43 78%,#e4c67f);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 -1px 0 #0009) drop-shadow(0 1px 0 #ffe9b81f)}
 #load b span{display:block}
 #load small{color:var(--soft);max-width:20rem}
-@media (max-aspect-ratio:11/10){#load{background-image:url(/home-tall.webp);background-position:50% 100%}}
+@media (max-aspect-ratio:11/10){#load{background-image:url(/home-tall.webp);background-position:50% 0}}
 /* The nameplate. One lies on every page, on the control that a press would
    reach. web/interface/plate.ts moves it by giving that control the class. */
 .here{position:relative;z-index:1;isolation:isolate;outline:0!important;color:var(--engraved);text-shadow:0 1px 0 #ffeebc80;--white:var(--engraved);--soft:var(--engraved-soft);--dim:var(--engraved-soft);--gold:#5b3c07;--ink:#f6e7bd;--line:#0000}
@@ -326,10 +326,10 @@ canvas#arena.away{opacity:0}
 @media (min-width:761px) and (min-aspect-ratio:10/11){
  /* A sheet of paper covers less: the picture only grows, away from its left
     edge, until the horse stands beside the sheet. */
- body:has(#ui:is([data-page=guide],[data-page=design])>.over.wide) canvas#arena{transform:scale(1.3);transform-origin:0 58%}
- body:has(#ui:not([data-page=guide],[data-page=design])>.over.wide) canvas#arena{transform:translateX(calc(.72*(min(56rem,88vw) - var(--flap))))}
- body:has(#ui>.hub) canvas#arena{transform:translateX(calc(.5*(min(44rem,50vw) - var(--flap))))}
- body:has(#ui[data-enter]) canvas#arena{transition:opacity .5s,transform .2s cubic-bezier(.2,.75,.3,1)}
+ body:has(#ui:is([data-page=guide],[data-page=design])>.over.wide) :is(canvas#arena,#barn){transform:scale(1.3);transform-origin:0 58%}
+ body:has(#ui:not([data-page=guide],[data-page=design])>.over.wide) :is(canvas#arena,#barn){transform:translateX(calc(.72*(min(56rem,88vw) - var(--flap))))}
+ body:has(#ui>.hub) :is(canvas#arena,#barn){transform:translateX(calc(.5*(min(44rem,50vw) - var(--flap))))}
+ body:has(#ui[data-enter]) :is(canvas#arena,#barn){transition:opacity .5s,transform .2s cubic-bezier(.2,.75,.3,1)}
 }
 @media (prefers-reduced-motion:reduce){body:has(#ui[data-page]) canvas#arena{transition:opacity .5s}}
 .fitting.panel{pointer-events:none}
