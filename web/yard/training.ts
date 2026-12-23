@@ -151,10 +151,11 @@ export function write7(l:Life,days:Seven):[life:Life,plan:number]{const plan=nea
 export function advise(l:Life,at:Moment,aim:'build'|'show'|'rest'='build'):{key:string,days:Seven,ready:Ready}{
  const poor=l.body.legs<66||inHand(l)<-.3,list=boards.filter(q=>poor?q.for==='rest'||aim==='show'&&q.key==='light':q.for===aim&&q.key!=='light')
  let best:{key:string,days:Seven,ready:Ready}|undefined,mark=-1e9
- // What lags behind most is worth most.
+ // What lags behind most is worth most. A week that leaves it empty is paid for
+ // with the next one, which has to be a week of rest.
  const top=within(l,at),lag=l.skill.map((v,i)=>clamp((top[i]-v)/9,.25,2)*[1.3,.7,.8,.8,1.2,.7][i])
  for(const q of list){
-  const next=train(l,q.days,at),ready=readiness(next,at+1),n=aim==='show'?ready.score+(next.body.legs-90)*.3:next.skill.reduce((n,v,i)=>n+(v-l.skill[i])*lag[i],0)*12+(next.body.legs-80)*.08-next.sour*.3
+  const next=train(l,q.days,at),ready=readiness(next,at+1),n=aim==='show'?ready.score+(next.body.legs-90)*.3:next.skill.reduce((n,v,i)=>n+(v-l.skill[i])*lag[i],0)*12+(next.body.legs-80)*.08-next.sour*.3-Math.max(0,-.24-inHand(next))*60
   if(n>mark){best={key:q.key,days:[...q.days] as Seven,ready};mark=n}
  }
  return best!

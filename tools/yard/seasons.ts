@@ -64,6 +64,9 @@ export function play(kind:Kind,seed:number,seasons=10,look?:(c:K.Career)=>void):
   const showing=here&&w%way.every===0,next=kind!=='absent'&&(w+1)%way.every===0,after=(w-1)%way.every===0
   // --- At home, before the week begins
   const lives=()=>y.horses.map(h=>[h,lifeOf(y,h,at)] as [K.Horse,Life])
+  // A breeder looks for a small show every other time, and his own go there.
+  // Whoever stays at home is brought on, and gets no week for a show or after one.
+  const small=(week:number)=>kind==='breeder'&&Math.floor(week/way.every)%2===1&&y.horses.some(h=>h.age>4&&bred(h,at)),inTurn=(week:number)=>[...y.horses].sort((a,b)=>(small(week)?Number(bred(b,at))-Number(bred(a,at)):0)||b.grade-a.grade).slice(0,3),turn=new Set(inTurn(next?w+1:after?w-1:w).map(h=>h.id))
   for(const [h,l0] of lives()){
    let l=l0;for(const s of signsOf(l))if(s[3]===undefined&&here){if(kind==='greedy'){l=answer(l,s[0],0,at).life}else if(way.hands){const a=answer(l,s[0],c.cash>4000?2:1,at);l=a.life;c.cash-=a.price}}
    if(way.hands&&at-l.body.shod>=5&&next&&c.cash>4000){const v=visit(l,'farrier',at);l=v.life;c.cash-=v.price}
@@ -71,14 +74,16 @@ export function play(kind:Kind,seed:number,seasons=10,look?:(c:K.Career)=>void):
     l=judge(l,w%2?{did:'groom',clean:{neck:1,withers:1,back:.9,croup:.9,shoulder:1,belly:.5,legs:.6},lay:.85,gentle:.8,itched:care()<.6,feet:[true,true,true,true],felt:true,seconds:50}:{did:'lead',slack:.7,let:.8,frights:care()<.3?[l.fears[0]]:[],field:l.field===2?2:1,seconds:50},at).life
     if(w%4===1&&way.hands>1)l=judge(l,{did:'feed',ration:[3,Math.round(Math.max(0,Math.min(5,(needs(l)-8.9+(50-l.body.weight)*.12)/1.6))),2],treat:l.likes.find(k=>['apple','carrot','peppermint'].includes(k))??'carrot',waited:true,seconds:40},at).life
    }
-   if(way.board){const a=advise(l,at,next?'show':after||l.body.legs<70?'rest':'build'),[own,plan]=write7(l,a.days);l=own;h.plan=plan}else h.plan=kind==='greedy'?2:kind==='absent'&&!here?h.plan:h.fresh<60?0:1
+   if(way.board){const a=advise(l,at,next&&turn.has(h.id)?'show':after&&turn.has(h.id)||l.body.legs<70?'rest':'build'),[own,plan]=write7(l,a.days);l=own;h.plan=plan}else h.plan=kind==='greedy'?2:kind==='absent'&&!here?h.plan:h.fresh<60?0:1
    if(kind==='greedy')l={...l,feed:[3,4,1]}
    keep(y,h,l,at)
   }
   // --- To a show, with those that may and should
   const fit=lives().filter(([h,l])=>!kept(y,h,c.season)&&h.age>4&&(kind==='greedy'?h.fresh>25:h.fresh>(way.board?80:70)&&!signsOf(l).length&&(way.board?!['over','sore','flat'].includes(readiness(l,at).state):true))).map(q=>q[0])
-  const may=(s:Parameters<typeof K.admission>[1])=>K.admission(c,s).open&&K.classes(s).some(k=>!K.classOpen(c,s,k)&&fit.some(h=>h.grade>=k.need)),open=showing?inWeek(c.season,w).filter(s=>!places[s.place].land&&may(s)).sort((a,b)=>b.level-a.level)[0]:undefined
-  const go=[...fit].sort((a,b)=>b.grade-a.grade||b.fresh-a.fresh).slice(0,3)
+  // How many rounds a show has for those that were bred here.
+  const chances=(s:Parameters<typeof K.admission>[1])=>K.classes(s).filter(k=>fit.some(h=>bred(h,at)&&k.need<=h.grade&&suits(h,k)&&!K.classOpen(c,s,k))).length
+  const may=(s:Parameters<typeof K.admission>[1])=>K.admission(c,s).open&&K.classes(s).some(k=>!K.classOpen(c,s,k)&&fit.some(h=>h.grade>=k.need)),open=showing?inWeek(c.season,w).filter(s=>!places[s.place].land&&may(s)).sort((a,b)=>small(w)?chances(b)-chances(a)||a.level-b.level:b.level-a.level)[0]:undefined
+  const go=[...fit].sort((a,b)=>(small(w)?Number(bred(b,at))-Number(bred(a,at)):0)||b.grade-a.grade||b.fresh-a.fresh).slice(0,3)
   if(open&&go.length&&K.arrive(c,open.id,go.map(h=>h.id))===''){
    for(const h of go)week.ready.push(readiness(lifeOf(y,h,at),at).score)
    // Each horse goes into the largest classes that suit it.
@@ -100,6 +105,7 @@ export function play(kind:Kind,seed:number,seasons=10,look?:(c:K.Career)=>void):
   }
  }
  checked({...fresh(),career:JSON.parse(JSON.stringify(c))});return {years,c}
+ function bred(h:K.Horse,at:number){return lifeOf(c.state!,h,at).dam.startsWith('own')}
  function suits(h:K.Horse,k:Class){return k.tall<=h.grade+way.over}
  function breed(){
   const y=c.state!,at=moment(c.season,y.week),s=shelfOf(y)
@@ -120,7 +126,10 @@ if(process.argv[1]?.endsWith('seasons.ts')){
   console.log(`\n### ${k}\n\n| Season | Account | With horses | Trust | Weight | Legs | Weeks off | Ill | Signs | Ready | Best at | Skill | Starts | Clear | First 3 | Won | Stops | Falls | Rank | Horses | Born | Foals sold |\n|${' ---: |'.repeat(22)}`)
   for(let s=0;s<seasons;s++)console.log('| '+[s+1,n(avg(s,y=>y.cash)),n(avg(s,y=>y.worth)),n(avg(s,y=>y.trust)),n(avg(s,y=>y.condition)),n(avg(s,y=>y.legs)),n(avg(s,y=>y.off),1),n(avg(s,y=>y.ills),1),n(avg(s,y=>y.signs),1),n(avg(s,y=>y.ready)),n(avg(s,y=>y.level)/100,2),n(avg(s,y=>y.skill)/100,2),n(avg(s,y=>y.starts)),n(100*avg(s,y=>y.clear/Math.max(1,y.starts)))+' %',n(100*avg(s,y=>y.top3/Math.max(1,y.starts)))+' %',n(avg(s,y=>y.wins),1),n(avg(s,y=>y.stops),1),n(avg(s,y=>y.falls),1),n(avg(s,y=>y.rank)),n(avg(s,y=>y.horses),1),n(avg(s,y=>y.born),1),n(avg(s,y=>y.foalsold),1)].join(' | ')+' |')
   // Who stands in the yard at the end, with the first of them.
-  const {c}=runs[0],at=moment(c.season,c.state!.week);console.log('\nIn the yard of the first career at the end: '+c.state!.horses.map(h=>{const l=lifeOf(c.state!,h,at);return h.name+(l.dam.startsWith('own')?' (bred here)':'')+', '+h.age+', ready for '+(h.grade/100).toFixed(2)+' of '+(h.scope/100).toFixed(2)+', trust '+l.trust.toFixed(0)}).join('; ')+'. In the field: '+shelfOf(c.state!).young.length+' youngsters, '+shelfOf(c.state!).old.length+' retired. Won here: '+c.state!.log.filter(q=>q.n===1&&c.state!.horses.some(h=>h.name===q.o&&lifeOf(c.state!,h,at).dam.startsWith('own'))).length+' classes by horses bred here.')
+  const {c}=runs[0],at=moment(c.season,c.state!.week);console.log('\nIn the yard of the first career at the end: '+c.state!.horses.map(h=>{const l=lifeOf(c.state!,h,at);return h.name+(l.dam.startsWith('own')?' (bred here)':'')+', '+h.age+', ready for '+(h.grade/100).toFixed(2)+' of '+(h.scope/100).toFixed(2)+', trust '+l.trust.toFixed(0)}).join('; ')+'. In the field: '+shelfOf(c.state!).young.length+' youngsters, '+shelfOf(c.state!).old.length+' retired.')
+  // What came of the horses that were bred here, in all of the careers.
+  const own=runs.flatMap(({c})=>c.state!.horses.filter(h=>lifeOf(c.state!,h,moment(c.season,c.state!.week)).dam.startsWith('own')))
+  if(own.length)console.log('\nBred here and in a box at the end, all careers: '+own.map(h=>`${h.name}, ${h.age}, ${h.rides} rounds, ${h.clear} clear, ${h.wins} won, ready for ${(h.grade/100).toFixed(2)} of ${(h.scope/100).toFixed(2)}`).join('; ')+'.')
   console.error(k,((Date.now()-t0)/1000).toFixed(1)+' s')
  }
 }

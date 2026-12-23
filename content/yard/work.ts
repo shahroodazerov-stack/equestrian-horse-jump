@@ -76,6 +76,7 @@ export const boards:readonly {key:string,name:string,for:'build'|'show'|'rest',d
  {key:'all',name:'A bit of everything',for:'build',days:[0,2,5,8,2,4,0]},
  {key:'knees',name:'For the knees',for:'build',days:[0,4,2,8,4,2,0]},
  {key:'head',name:'For the head',for:'build',days:[0,8,6,2,0,8,2]},
+ {key:'small',name:'Small steps',for:'build',days:[0,4,8,0,2,5,0]},
  {key:'sharp',name:'Sharp',for:'show',days:[5,2,0,2,4,0,1]},
  {key:'awake',name:'Wake it up',for:'show',days:[2,4,0,1,3,1,9]},
  {key:'quiet',name:'Take the edge off',for:'show',days:[5,0,4,0,2,0,8]},
