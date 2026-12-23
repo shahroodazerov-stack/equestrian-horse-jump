@@ -286,14 +286,15 @@ def brow():
     for k in range(3):
         a=s+2*np.pi*k/3;fade=np.clip(np.minimum(L,L[-1]-L)/.02,0,1);tube(x+top+b*(np.sin(a)*.0042*fade)[:,None]+n*(np.sin(2*a)*.0018)[:,None],np.interp(fade,[0,1],[.0014,.0031]),'braid',False,7,None,HEAD,smooth_=False);parts['braid'][-1]['c'][:,0]=k/2
     # cut stones in a single row, each in its own setting
-    piece('crystal');n_=int((L[-1]-.05)/.0082);u=.025+(L[-1]-.05)*(np.arange(n_)+.5)/n_
+    piece('crystal');n_=int((L[-1]-.05)/.0102);u=.025+(L[-1]-.05)*(np.arange(n_)+.5)/n_
     for v in u:
         o=np.array([np.interp(v,L,x[:,k]) for k in range(3)]);nn=unit(np.array([np.interp(v,L,n[:,k]) for k in range(3)]));tt=unit(np.array([np.interp(v,L,t[:,k]) for k in range(3)]));bb=np.cross(tt,nn);o=o+nn*.0086;w=weights(o[None],HEAD)[0];a=np.linspace(0,2*np.pi,9)[:-1]
-        rim=o+(tt*np.cos(a)[:,None]+bb*np.sin(a)[:,None])*.0037;tab=o+nn*.0020+(tt*np.cos(a+np.pi/8)[:,None]+bb*np.sin(a+np.pi/8)[:,None])*.0021;q_=[];
-        for i in range(8):j=(i+1)%8;q_+=[rim[i],rim[j],tab[i],tab[i],rim[j],tab[j],tab[i],tab[j],o+nn*.0020]
+        rim=o+(tt*np.cos(a)[:,None]+bb*np.sin(a)[:,None])*.0046;tab=o+nn*.0024+(tt*np.cos(a+np.pi/8)[:,None]+bb*np.sin(a+np.pi/8)[:,None])*.0026;q_=[];
+        for i in range(8):j=(i+1)%8;q_+=[rim[i],rim[j],tab[i],tab[i],rim[j],tab[j]]
+        for i in range(1,7):q_+=[tab[0],tab[i],tab[i+1]]
         q_=np.array(q_);f_=np.arange(len(q_)).reshape(-1,3)
         if np.cross(q_[1]-q_[0],q_[2]-q_[0])@(q_[0]-o)<0:f_=f_[:,::-1]
-        fl=q_[f_].reshape(-1,3);add('gem',fl,np.arange(len(fl)).reshape(-1,3),fl[:,[0,2]],np.tile([.1,0,1,rng_.random()],(len(fl),1)),np.repeat(w[None],len(fl),0));ring(o-nn*.0004,nn,.0040,.0007,w=w,n=10)
+        fl=q_[f_].reshape(-1,3);add('gem',fl,np.arange(len(fl)).reshape(-1,3),fl[:,[0,2]],np.tile([.1,0,1,rng_.random()],(len(fl),1)),np.repeat(w[None],len(fl),0));ring(o-nn*.0004,nn,.0049,.0008,w=w,n=10)
 rng_=np.random.default_rng(12)
 def wrap(fore):
     """A bandage wound from the top of the cannon down and up again."""

@@ -72,7 +72,7 @@ export function hairMaterial(o:Options){
    }`:o.solid?'':`
    // From afar the hairs gather into a few thicker strands, each with an end
    // of its own.
-   vec3 wide=texture2D(strandMap,vec2(lockAt.x*.36+lockOf.r*3.1,lockAt.y)).rgb;
+   vec3 wide=texture2D(strandMap,vec2(lockAt.x*.55+lockOf.r*3.1,lockAt.y)).rgb;
    if(mix(st.g*(1.+.22*lod),wide.g*(1.+.12*lod),merge)<coverAt)discard;`}
    ${o.scalp?`{
     float own_=texture2D(strandMap,vec2(lockAt.x,.22)).r,grain_=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
