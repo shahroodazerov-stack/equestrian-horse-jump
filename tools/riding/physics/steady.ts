@@ -21,7 +21,7 @@ export function smooth(core:Core,hand:(s:Float32Array)=>Controls){
    if(s[15]&1<<i){if(anchors[i])note('slip',Math.hypot(b[0]-anchors[i]![0],b[2]-anchors[i]![1]),'foot '+i);else anchors[i]=[b[0],b[2]]}else anchors[i]=undefined
   }
   const y=s[16]-was[16],p=s[18]-was[18]
-  note('height',Math.abs(y));note('kink',Math.abs(y-vy)*120);note('pitch',Math.abs(p));note('turn',Math.abs(p-vp)*120);vy=y;vp=p
+  note('height',Math.abs(y));if(s[0]>4)note('kink',Math.abs(y-vy)*120);note('pitch',Math.abs(p));note('turn',Math.abs(p-vp)*120);vy=y;vp=p
  })
  return {r,most,at}
 }

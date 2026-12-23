@@ -43,6 +43,7 @@ X(landFast,     .07f,  "share", "out of balance he runs on after a fence") \
 X(wobble,       .012f, "",      "a restless hand on the reins costs more balance") \
 X(poiseHill,    1.1f,  "",      "going downhill tips him on his forehand more") \
 X(trip,         1.0f,  "",      "he stumbles more often and worse") \
+X(slipFrom,     .80f,  "share", "turns can be tighter before a foot slides") \
 /* Take-off: what he can */ \
 X(thrustLow,    13.6f, "m/s2",  "horses without power jump higher") \
 X(thrustHigh,   20.4f, "m/s2",  "horses full of power jump higher") \
@@ -93,7 +94,7 @@ X(aidRise,      .17f,  "s",     "the aid has to come earlier") \
 X(aidHold,      .30f,  "s",     "an early aid costs nothing for longer") \
 X(aidFade,      1.1f,  "s",     "an early aid keeps its worth for longer") \
 /* His say */ \
-X(boldBase,     .34f,  "",      "all horses go more willingly") \
+X(boldBase,     .26f,  "",      "all horses go more willingly") \
 X(boldCourage,  .42f,  "",      "brave and timid horses differ more") \
 X(boldTrust,    .24f,  "",      "trust matters more") \
 X(boldPower,    .12f,  "",      "impulsion makes him braver") \
@@ -101,14 +102,14 @@ X(boldLeg,      .22f,  "",      "the leg answers more doubt") \
 X(boldAsk,      .16f,  "",      "the aid answers more doubt") \
 X(doubtHigh,    .55f,  "",      "a fence near his limit worries him more") \
 X(doubtSpot,    .45f,  "",      "a bad distance worries him more") \
-X(doubtLine,    .40f,  "",      "a slanted line worries him more") \
+X(doubtLine,    .75f,  "",      "a slanted line worries him more") \
 X(doubtSlow,    .55f,  "",      "he stops sooner when he is slow") \
 X(doubtLook,    .50f,  "",      "what he looks at worries him more") \
 X(look,         1.25f,  "",      "horses look at more things") \
 X(lookBack,     .14f,  "share", "he slows down more when he looks") \
 X(calmLeg,      .75f,  "1/s",   "the leg answers a look sooner") \
 X(shyOften,     .06f,  "share", "he jumps aside more often") \
-X(buckOften,    .55f,  "share", "he bucks more often") \
+X(buckOften,    .38f,  "share", "he bucks more often") \
 X(halfHeart,    .22f,  "share", "a horse in doubt jumps lower") \
 /* Heat: a hot horse gets stronger in the hand */ \
 X(heatHold,     .012f, "1/s",   "holding him with leg and hand heats him sooner") \
@@ -118,9 +119,9 @@ X(heatDeaf,     .50f,  "share", "a heated horse listens less to the hand") \
 X(heatPull,     .10f,  "share", "a heated horse runs faster") \
 X(heatOwn,      .28f,  "share", "heat fills him by itself") \
 /* The rider's seat, 1 is firm */ \
-X(seatBack,     .42f,  "1/s",   "he finds his balance again sooner") \
+X(seatBack,     .52f,  "1/s",   "he finds his balance again sooner") \
 X(seatSpot,     .30f,  "share", "a bad distance throws him about more") \
-X(seatTrip,     .55f,  "share", "stumbles, slips, spooks and bucks unseat him more") \
+X(seatTrip,     .44f,  "share", "stumbles, slips, spooks and bucks unseat him more") \
 X(seatStop,     .55f,  "share", "a stop unseats him more") \
 X(seatLand,     .16f,  "share", "hard landings unseat him more") \
 X(ironSeat,     .40f,  "share", "a stirrup goes sooner") \
