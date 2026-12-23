@@ -38,9 +38,9 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
  // left and the wall with everything on the right.
  function stand():Lens{
   const [w,h]=size(),a=w/h,b=stall!
-  if(narrow){const fov=52,near=clip(.60/(Math.tan(fov*PI/360)*a),1.7,3.4);return {from:b.at(-.10,1.60,near+.45),to:b.at(.02,1.30,.2),fov,open:.012,bright:1.42}}
+  if(narrow){const fov=52,near=clip(.60/(Math.tan(fov*PI/360)*a),1.7,3.4);return {from:b.at(-.10,1.60,near+.45),to:b.at(.02,1.30,.2),fov,open:.009,bright:1.42}}
   // The narrower the picture, the farther back.
-  const far=mix(3.35,2.75,clip((a-1.25)/.75));return {from:b.at(-.62,1.60,far),to:b.at(.47,1.47,.15),fov:mix(41,36,clip((a-1.25)/.75)),open:.016,bright:1.42}
+  const far=mix(3.35,2.75,clip((a-1.25)/.75));return {from:b.at(-.62,1.60,far),to:b.at(.47,1.47,.15),fov:mix(41,36,clip((a-1.25)/.75)),open:.010,bright:1.42}
  }
  function view(dt:number,calm:boolean){
   const at=stand(),b=stall!,long={in:2.9,left:1.5,right:1.5,back:1.0}[way];walked=calm?long:Math.min(long,walked+dt)
