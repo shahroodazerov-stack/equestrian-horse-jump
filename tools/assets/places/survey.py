@@ -174,9 +174,10 @@ def survey(src, tiles, out, name, plan):
     for la, lo, R_ in s.get('lakes', []):      # water the radar could not read
         z_ = (la - lat) * 111320; e_ = (lo - lon) * 111320 * math.cos(math.radians(lat)); t_ = math.radians(bearing); X_, Z_ = e_ * math.cos(t_) - z_ * math.sin(t_), -(e_ * math.sin(t_) + z_ * math.cos(t_))
         yy_, xx_ = np.mgrid[0:GRID, 0:GRID]; w_ = np.clip((R_ + 40 - np.hypot(xx_ / k - HALF - X_, yy_ / k - HALF - Z_)) / 80, 0, 1); H = H * (1 - w_) + np.minimum(H, 0) * w_
-    for outline_, top_, edge_ in s.get('plateau', []):       # cliffs too steep for the radar: outline of the plateau, its height, width of the drop
+    for outline_, top_, edge_, *foot_ in s.get('plateau', []):       # cliffs too steep for the radar: outline of the plateau, its height, width of the drop, and a box in which the ground falls to a level foot
         yy_, xx_ = np.mgrid[0:GRID, 0:GRID]; q_ = Polygon(outline_); d_ = np.array([[q_.exterior.distance(Point(x_ / k - HALF, y_ / k - HALF)) * (1 if q_.contains(Point(x_ / k - HALF, y_ / k - HALF)) else -1) for x_ in range(GRID)] for y_ in range(GRID)])
         w_ = np.clip(d_ / edge_ + .5, 0, 1); w_ = w_ * w_ * (3 - 2 * w_); H = np.where(H < top_, H + (top_ - H) * w_, H)
+        for a0_, b0_, a1_, b1_, low_ in foot_: X_, Z_ = xx_ / k - HALF, yy_ / k - HALF; in_ = np.clip(np.minimum.reduce([X_ - a0_, a1_ - X_, Z_ - b0_, b1_ - Z_]) / 40, 0, 1) * (d_ < 0); cap_ = low_ + (top_ - low_) * w_; H = np.where((H > cap_) & (in_ > 0), H + (cap_ - H) * in_, H)
     ground = lambda x, z: float(map_coordinates(H, [[(z + HALF) * k], [(x + HALF) * k]], order=1, mode='nearest')[0])
     water = [sea(lines, extent)]
     for p, t in areas:
@@ -258,6 +259,8 @@ def survey(src, tiles, out, name, plan):
             ring_ = list(q.exterior.coords)[:-1]
             if Polygon(ring_).exterior.is_ccw: ring_ = ring_[::-1]
             y = min(ground(x, z) for x, z in ring_[::max(1, len(ring_) // 6)]) if len(ring_) else 0
+            for o_, t_, *_ in s.get('plateau', []):
+                if Polygon(o_).buffer(6).contains(c): y = max(y, t_ - 1.2)
             book.append(dict(k=KINDS.index(kind), h=round(h, 1), b=round(low, 1), y=round(y, 1), r=shape, c=t.get('building:colour', ''), rc=t.get('roof:colour', ''), m=t.get('building:material', ''), n=t.get('name', '')[:40], p=[round(v, 1) for q_ in ring_ for v in q_])); free.append(q)
     for x, z, w_, d_, h_, k_, r_, y_, nm in s.get('extra', []):       # blocks the map lacks: centre, width, depth, height, kind, roof shape, level, name
         p_ = [(x - w_ / 2, z - d_ / 2), (x - w_ / 2, z + d_ / 2), (x + w_ / 2, z + d_ / 2), (x + w_ / 2, z - d_ / 2)]

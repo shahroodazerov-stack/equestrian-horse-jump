@@ -60,7 +60,7 @@ Real: a small sand ring on the quay. Yachts lie along one side, the Rock with th
 
 Was: stepped towers of no real place behind the stands.
 
-Now: the real harbour basin, the Rock and 567 real buildings on their true slopes, boats stern to the quay, a terrace with parasols at the water, and a stand only on the town side. The elevation data rounds the Rock off, so its plateau, 55 metres high with a steep edge, is drawn in by hand.
+Now: the real harbour basin, the Rock and 567 real buildings on their true slopes, boats stern to the quay, a terrace with parasols at the water, and a stand only on the town side. The elevation data rounds the Rock off, so its plateau, 55 metres high, is drawn in by hand, and `web/rock.ts` gives it its cliff of grey limestone with scrub on the ledges, the ramparts with their watch boxes, and the crenellated towers of the palace.
 
 ## Doha · Al Shaqab
 

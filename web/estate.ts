@@ -8,6 +8,7 @@ import {forest} from './forest'
 import type {Plant} from './groves'
 import {shadeReach} from './sun-shadow'
 import {village} from './village'
+import {theRock} from './rock'
 import {landmarks,beachClub,type Mark} from './landmarks'
 
 export type Building={k:number,h:number,b:number,y:number,r:number,c:string,rc:string,m:string,n:string,p:number[],s?:number[]}
@@ -406,6 +407,7 @@ export function estate(sc:T.Scene,name:string,region:Region,sun:T.Vector3,murk:n
    if(free(x,z)&&shore(x,z)<-4&&pave(x,z)<.7&&!near.some(b=>within(b.p,x,z)))plan.push({kind:row.kind,x,y:height(d,x,z)-.12,z,w:h*(row.kind==='pine'?.34:row.kind==='cypress'?.2:row.kind==='palm'?.3:.42),h,yaw:r()*6.283,tint:.74+r()*.42})
   }
  }
+ if(d.marks?.some(m=>m.k==='rock'))theRock(root,sheet,low,night||evening,murk,plan,(x,z)=>height(d,x,z))
  const stir=landmarks(root,d.marks??[],{sun:axis,murk},sheet,low,night||evening)
  if(region.surf&&region.parasols)beachClub(root,beach(found.shade,d.half),low,region.parasols,region.hut_??0)
  const wave=forest(root as unknown as T.Scene,plan,region.woods,false,{name:'Trees'})
