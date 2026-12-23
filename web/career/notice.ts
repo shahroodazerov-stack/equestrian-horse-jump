@@ -1,7 +1,7 @@
 // Facts out of what happened: a ride, a class, a week. Plain values in, facts
 // out, nothing is changed and nothing is guessed. What the simulation did not
 // report is left out, so an old ride gives a thinner fact and never a wrong one.
-import {Ends,Happens,type JumpReport} from '../../content/ride-events'
+import {Ends,Happens,type Jump} from '../../content/ride-events'
 import {fordsOf,type Course,type Gate} from '../../content/courses'
 import {calendar,inWeek,series,type Show} from '../../content/season-plan'
 import {classes,settle,sheets,standings,through,type Class,type Row,type Standing} from '../contest'
@@ -28,42 +28,39 @@ export function spotOf(c:Course,i:number):Spot{
 
 // --- A round ----------------------------------------------------------------
 // The part of an event that is read here. A RideEvent fits.
-export type Seen={type:number,index:number,tick?:number,value?:number,jump?:JumpReport}
+export type Seen={type:number,index:number,tick?:number,value?:number,side?:number,jump?:Partial<Jump>}
 export type Where={at:number,place:string,level:number,cls:Class,stage:number,h:number,fresh:number}
 export function whereOf(c:K.Career,t:K.Ticket):Where{
  return {at:stamp(c.season,t.show.week),place:t.show.place,level:t.show.level,cls:t.cls,stage:t.stage,h:t.horse.id,fresh:Math.round(t.horse.fresh)}
 }
 const classIn=(w:{place:string,level:number,cls:Class})=>({place:w.place,level:w.level,cls:w.cls.kind,tall:w.cls.tall,day:w.cls.day})
-// Of the reports after each jump, the mean decides and a hard question counts
-// a little more. Below 72 no jump of the round is worth a word.
+// The report after each jump says how good it was, and a hard question counts a
+// little more. Below 72 of a hundred no jump of the round is worth a word.
 const praise=72,extra:Partial<Record<FenceKind,number>>={water:6,combination:4,oxer:3,ford:6,bank:4}
 export function roundFact(w:Where,c:Course,events:readonly Seen[],q:{status:number,score:number,time:number}):Round{
  const flat=c.mode===1,out:Round={k:'round',at:w.at,...classIn(w),stage:w.stage,h:w.h,fresh:w.fresh,end:q.status,
   faults:flat?Math.round((100-q.score)*15)/10:q.score,time:Math.round(q.time*100)/100,limit:c.limit}
  if(flat)return out
- const rails:number[]=[],stops:number[]=[],bad:number[]=[],looked:number[]=[],cleared=new Set<number>(),rubbed=new Set<number>()
- let late=0,fell=-1,lost=-1,near=-1,best=-1,top=praise,ran:{i:number,t:number}|undefined
+ const rails:number[]=[],stops:number[]=[],bad:number[]=[],looked:number[]=[],cleared=new Set<number>()
+ let late=0,fell=-1,lost=-1,near=-1,best=-1,top=praise
  // An event that is not tied to a fence belongs to the next one on the track.
  const next=(from:number)=>{for(let j=from;j<events.length;j++){const e=events[j];if([Happens.TakeOff,Happens.Cleared,Happens.Refusal].includes(e.type as 3)&&isFence(c,e.index))return e.index}return near}
  events.forEach((e,j)=>{
   const i=isFence(c,e.index)?e.index:-1;if(i>=0)near=i
   switch(e.type){
    case Happens.Rail:case Happens.Water:if(i>=0)rails.push(i);break
-   case Happens.Rattle:if(i>=0)rubbed.add(i);break
-   case Happens.Refusal:if(i>=0&&!(ran?.i===i&&(e.tick??0)-ran.t<240))stops.push(i);break
-   // A run-out may be told once as itself and once as a refusal.
-   case Happens.RunOut:if(i>=0){if(!(stops.at(-1)===i&&events.slice(Math.max(0,j-6),j).some(p=>p.type===Happens.Refusal&&p.index===i&&(e.tick??0)-(p.tick??0)<240)))stops.push(i);ran={i,t:e.tick??0}}break
+   // Ducking out is only the beginning. The refusal follows if he gets past.
+   case Happens.Refusal:if(i>=0)stops.push(i);break
    case Happens.Cleared:if(i>=0)cleared.add(i);break
    case Happens.TimeFaults:late+=e.value??0;break
-   case Happens.Look:case Happens.Spook:looked.push(i>=0?i:next(j));break
+   case Happens.Look:case Happens.Spook:case Happens.RunOut:looked.push(i>=0?i:next(j));break
    case Happens.Chip:case Happens.LongSpot:bad.push(i>=0?i:next(j));break
    case Happens.StirrupLost:lost=i>=0?i:near;break
    case Happens.RiderFall:fell=i>=0?i:near;break
    case Happens.Jumped:if(i>=0&&e.jump){
-    const r=e.jump,mean=(r.pace+r.line+r.balance+r.distance)/4+(extra[kindOf(c,i)]??0)
-    if(r.distance<30)bad.push(i)
-    if(r.rub)rubbed.add(i)
-    if(mean>top){top=mean;best=i}
+    const r=e.jump,good=(e.value??0)*100+(extra[kindOf(c,i)]??0)
+    if(r.saved)bad.push(i)
+    if(good>top){top=good;best=i}
    }
   }
  })

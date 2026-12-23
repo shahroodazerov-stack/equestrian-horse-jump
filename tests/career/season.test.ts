@@ -1,25 +1,25 @@
 // The season without a screen: facts out of real rides, the three rivals in
 // the world, the plan of a year. Run: npx tsx tests/season.ts
 import {strict as ok} from 'node:assert'
-import {calendar,places,showOf} from '../content/season-plan'
-import type {Course} from '../content/courses'
-import {trails} from '../content/country'
-import {classes,courseOf,settle,sheets,standings,type Class,type Row} from '../web/contest'
-import {castIds,castOf,companion,green,lineups,nattergal,newYear,people,plant,ranking,stamp,takes} from '../web/rivals'
-import * as K from '../web/career'
-import {inWeek,opening} from '../content/season-plan'
-import {checked,fresh} from '../web/vault'
-import * as N from '../web/career/notice'
-import {blank,type Fact,type Result} from '../web/career/facts'
-import * as P from '../web/career/plan'
-import {aimText,because} from '../content/season-shape'
-import {saddle} from '../tools/career/saddle'
-import {play} from '../tools/career/play'
-import {ride} from '../tools/career/money'
-import {fare,purseOf} from '../tools/career/purse'
-import * as M from '../content/money'
-import {desk,join} from '../web/career/desk'
-import {checkedMemory,checkedPlan} from '../web/career/saved'
+import {calendar,places,showOf} from '../../content/season-plan'
+import type {Course} from '../../content/courses'
+import {trails} from '../../content/country'
+import {classes,courseOf,settle,sheets,standings,type Class,type Row} from '../../web/contest'
+import {castIds,castOf,companion,green,lineups,nattergal,newYear,people,plant,ranking,stamp,takes} from '../../web/rivals'
+import * as K from '../../web/career'
+import {inWeek,opening} from '../../content/season-plan'
+import {checked,fresh} from '../../web/vault'
+import * as N from '../../web/career/notice'
+import {blank,type Fact,type Result} from '../../web/career/facts'
+import * as P from '../../web/career/plan'
+import {aimText,because} from '../../content/season-shape'
+import {saddle} from '../../tools/career/saddle'
+import {play} from '../../tools/career/play'
+import {ride} from '../../tools/career/money'
+import {fare,purseOf} from '../../tools/career/purse'
+import * as M from '../../content/money'
+import {desk,join} from '../../web/career/desk'
+import {checkedMemory,checkedPlan} from '../../web/career/saved'
 
 const began=performance.now(),said=(what:string)=>console.log(what+' ('+Math.round((performance.now()-began)/100)/10+' s)')
 // --- Facts out of real rides ------------------------------------------------------
@@ -59,14 +59,14 @@ const where={at:60,place:'rome',level:2,cls:cls('grandprix',2),stage:0,h:3,fresh
 }
 // The new riding reports more. Written by hand until it is there.
 {
- const c=courseOf(calendar(1).find(s=>s.id==='12barcelona')!,1,cls('grandprix',2)),at=(n:number)=>c.g.findIndex(g=>g.k&&g.num===n&&g.part<2),jump=(distance:number,mean=60)=>({pace:mean,line:mean,balance:mean,distance,scope:50})
- const log:N.Seen[]=[{type:20,index:-1,tick:10},{type:3,index:at(1),tick:20},{type:4,index:at(1),tick:30},{type:32,index:at(1),tick:40,jump:jump(60)},
-  {type:22,index:at(2),tick:50},{type:3,index:at(2),tick:60},{type:4,index:at(2),tick:70},{type:32,index:at(2),tick:80,jump:jump(20)},
+ const c=courseOf(calendar(1).find(s=>s.id==='12barcelona')!,1,cls('grandprix',2)),at=(n:number)=>c.g.findIndex(g=>g.k&&g.num===n&&g.part<2),jump=(value:number,saved=false)=>({value,jump:{saved,off:saved?.6:.05}})
+ const log:N.Seen[]=[{type:20,index:-1,tick:10},{type:3,index:at(1),tick:20},{type:4,index:at(1),tick:30},{type:32,index:at(1),tick:40,...jump(.6)},
+  {type:22,index:at(2),tick:50},{type:3,index:at(2),tick:60},{type:4,index:at(2),tick:70},{type:32,index:at(2),tick:80,...jump(.3,true)},
   {type:23,index:at(3),tick:90},{type:3,index:at(3),tick:95},{type:4,index:at(3),tick:100},{type:6,index:at(3),tick:104,value:4},{type:27,index:-1,tick:110},
-  {type:7,index:at(4),tick:120,value:4},{type:24,index:at(4),tick:121,value:4},{type:21,index:at(4),tick:140},{type:4,index:at(4),tick:150},{type:32,index:at(4),tick:160,jump:jump(90,88)}]
+  {type:24,index:at(4),tick:118,side:1},{type:7,index:at(4),tick:120,value:4},{type:21,index:at(4),tick:140},{type:4,index:at(4),tick:150},{type:32,index:at(4),tick:160,...jump(.88)}]
  const f=N.roundFact(where,c,log,{status:1,score:8,time:70})
  ok.deepEqual(f.fright!.map(q=>q.n),[1],'A look that names no fence belongs to the next one. Fence 4 had a stop and is no fright');ok.deepEqual(f.saved!.map(q=>q.n),[2],'A bad distance with a rail is no save')
- ok.deepEqual(f.stops!.map(q=>q.n),[4],'A run-out told twice is one stop');ok.equal(f.lost!.n,3);ok.equal(f.best!.n,4)
+ ok.deepEqual(f.stops!.map(q=>q.n),[4],'A horse that ducks out and gets past has stopped once');ok.equal(f.lost!.n,3);ok.equal(f.best!.n,4)
  const off=N.roundFact(where,c,[...log,{type:30,index:-1,tick:200}],{status:8,score:8,time:70});ok.equal(off.fell!.n,4,'Off after the last fence that was mentioned');ok.equal(off.lost,undefined)
 }
 // --- Facts out of a class ----------------------------------------------------------

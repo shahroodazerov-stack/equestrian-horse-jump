@@ -4,21 +4,21 @@
 import {strict as ok} from 'node:assert'
 import {fork} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
-import {calendar} from '../content/season-plan'
-import {classes} from '../web/contest'
-import {cast,blank,type Fact,type Memory,type Result,type Round} from '../web/career/facts'
-import {all,checkedMemory,earnest,fear,has,keep,meetings,most,seasonOf,vows,warmth} from '../web/career/memory'
-import {candidates,hole,read,remember,scene,settle,type Moment,type Told} from '../web/career/story'
-import {aims,said as aimLine,type Aim} from '../web/career/aims'
-import {scenes} from '../content/story/scenes'
-import {answers} from '../content/story/answers'
-import {en} from '../content/story/en'
-import {de} from '../content/story/de'
-import type {Line} from '../content/story/text'
-import {number as wordsEn,seconds} from '../content/story/en/words'
-import {number as wordsDe} from '../content/story/de/words'
-import {telling} from '../tools/career/tell'
-import type {Level} from '../tools/career/play'
+import {calendar} from '../../content/season-plan'
+import {classes} from '../../web/contest'
+import {cast,blank,type Fact,type Memory,type Result,type Round} from '../../web/career/facts'
+import {all,checkedMemory,earnest,fear,has,keep,meetings,most,seasonOf,vows,warmth} from '../../web/career/memory'
+import {candidates,hole,read,remember,scene,settle,type Moment,type Told} from '../../web/career/story'
+import {aims,said as aimLine,type Aim} from '../../web/career/aims'
+import {scenes} from '../../content/story/scenes'
+import {answers} from '../../content/story/answers'
+import {en} from '../../content/story/en'
+import {de} from '../../content/story/de'
+import type {Line} from '../../content/story/text'
+import {number as wordsEn,seconds} from '../../content/story/en/words'
+import {number as wordsDe} from '../../content/story/de/words'
+import {telling} from '../../tools/career/tell'
+import type {Level} from '../../tools/career/play'
 
 const started=Date.now(),langs={en,de},text=(l:Line)=>typeof l==='string'?l:l.see
 // --- The words --------------------------------------------------------------
@@ -254,7 +254,7 @@ ok.deepEqual([...long],[],'A line grows over 120 characters when its slots are f
 // A take for a moment that needs more than ten careers: named here, so that nothing is forgotten.
 for(const id of Object.keys(en))en[id].forEach((_,i)=>ok.ok(heard.has(id+'/'+i),`Nothing brings out ${id}/${i}`))
 // Half of all answers come up again. These scenes look at an earlier one.
-{const src=(await import('node:fs')).readFileSync(new URL('../content/story/scenes.ts',import.meta.url),'utf8')+(await import('node:fs')).readFileSync(new URL('../web/career/story.ts',import.meta.url),'utf8'),again=Object.keys(answers).filter(id=>src.includes(`said(m,'${id}'`)||{note:"'clear'",water:"'low'",week:"'week'",figure:"'even'",price:"'refused'"}[id]&&src.includes({note:"'clear'",water:"'low'",week:"'week'",figure:"'even'",price:"'refused'"}[id]!));ok.ok(again.length*2>=Object.keys(answers).length,'Remembered: '+again)}
+{const src=(await import('node:fs')).readFileSync(new URL('../../content/story/scenes.ts',import.meta.url),'utf8')+(await import('node:fs')).readFileSync(new URL('../../web/career/story.ts',import.meta.url),'utf8'),again=Object.keys(answers).filter(id=>src.includes(`said(m,'${id}'`)||{note:"'clear'",water:"'low'",week:"'week'",figure:"'even'",price:"'refused'"}[id]&&src.includes({note:"'clear'",water:"'low'",week:"'week'",figure:"'even'",price:"'refused'"}[id]!));ok.ok(again.length*2>=Object.keys(answers).length,'Remembered: '+again)}
 
 // --- A broken save -----------------------------------------------------------------------
 {

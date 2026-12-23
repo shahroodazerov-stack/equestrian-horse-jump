@@ -98,8 +98,8 @@ function rideOne(c:Course,k:Class,stage:number,h:K.Horse,habit:Habit,m:Skill,tir
    if(down){faults+=4;add(kind==='water'?Happens.Water:Happens.Rail,i,tick(share)+72,{value:4})}
    add(Happens.Landing,i,tick(share)+74)
    if(r()<.0012)add(Happens.StirrupLost,i,tick(share)+76)
-   const mark=()=>Math.round(Math.min(98,Math.max(8,m.eye+bell(r)*13))),rub=!down&&r()<.12
-   add(Happens.Jumped,i,tick(share)+100,{jump:{pace:mark(),line:mark(),balance:mark(),distance:miss?Math.round(12+r()*16):mark(),scope:Math.round(50+r()*40),...(rub?{rub}:{})}})
+   const good=Math.min(98,Math.max(8,m.eye+bell(r)*13-(miss?30:0)))/100
+   add(Happens.Jumped,i,tick(share)+100,{value:Math.round(good*100)/100,jump:{call:miss?'deep':'right',saved:miss&&!down}})
    if(feared&&!down)habit.fear=habit.fear<.02?0:habit.fear*.82
   }
   if(!field&&!race&&faults>=16&&r()<.5){end(Ends.Retired,share);return finish()}
