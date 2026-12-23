@@ -5,7 +5,7 @@
 import type {Course} from '../../content/courses'
 import {Ends} from '../../content/ride-events'
 import type {Account,Jump,Section} from './account'
-import {counted,tr} from './words'
+import {counted,tr} from '../../content/text'
 import {instead,type Why} from './verdict'
 export const trainer='Hanneke Boswinkel'
 // Causes that ask for the same thing next time.

@@ -1,3 +1,4 @@
+import {say,tr} from '../../../content/text'
 import {bestKey} from '../../vault'
 import {segment} from '../../../content/field'
 import {challenge,goldTime} from '../../../content/pace'
@@ -50,7 +51,7 @@ export function begin(again=false){
  app.ghost=best?new Ghost(coreOf(best.version),best):undefined;app.ghostPose=undefined
  if(app.ghost)app.view.prepareGhost()
  tell.begin(app.run,app.course)
- if(app.course.mode===1)notify('Enter at A in trot',3.4)
+ if(app.course.mode===1)notify(tr`Enter at A in trot`,3.4)
  again=again||from==='riding'||from==='pause'
  // In a landscape the seats of that shot can stand behind a dune.
  app.opening=!app.cfg.reduced&&app.course.mode!==1&&!app.course.land&&!again&&app.lessonAt<0
@@ -70,9 +71,9 @@ export function pause(reason=''){
  if(app.screen==='riding')app.pausedSteps=input.steps.slice()
  page('pause','riding')
  const d=app.run.judge
- panel('Paused',titleOf(app.course),`<div class="stats">${stat('Time',time(app.run.s[26]))}${stat(d?'Score':'Faults',d?app.run.score.toFixed(2)+'%':String(+app.run.s[27].toFixed(1)))}</div>
- ${reason?'<p>'+reason+'</p>':''}${d&&!d.done?'<p class="now">'+d.m.name+'. '+spoken(d.m.aid)+'.</p>':''}
- <div class="list">${app.course.entry?'':row('retry','Restart','')}${row('guide','Course guide','')}${row('line',app.run.follow?'Steer it yourself':'Follow the line for me','')}${d?row('omit','Skip this movement','Scores zero'):''}${row('photo','Photo mode','')}${d||app.lessonAt>=0?'':row('aids','Assists','',aidsName())}${row('settings','Settings','')}${app.lessonAt<0?row('retire','Retire',''):''}${app.course.entry?'':row('leave','Main menu','')}</div>`,primary('continue','Continue'),false,'')
+ panel(tr`Paused`,titleOf(app.course),`<div class="stats">${stat(tr`Time`,time(app.run.s[26]))}${stat(d?tr`Score`:tr`Faults`,d?app.run.score.toFixed(2)+'%':String(+app.run.s[27].toFixed(1)))}</div>
+ ${reason?'<p>'+reason+'</p>':''}${d&&!d.done?'<p class="now">'+say(d.m.name)+'. '+spoken(d.m.aid)+'.</p>':''}
+ <div class="list">${app.course.entry?'':row('retry',tr`Restart`,'')}${row('guide',tr`Course guide`,'')}${row('line',app.run.follow?tr`Steer it yourself`:tr`Follow the line for me`,'')}${d?row('omit',tr`Skip this movement`,tr`Scores zero`):''}${row('photo',tr`Photo mode`,'')}${d||app.lessonAt>=0?'':row('aids',tr`Assists`,'',aidsName())}${row('settings',tr`Settings`,'')}${app.lessonAt<0?row('retire',tr`Retire`,''):''}${app.course.entry?'':row('leave',tr`Main menu`,'')}</div>`,primary('continue',tr`Continue`),false,'')
 }
 export function resume(){
  page('riding');input.steps=app.pausedSteps.slice();app.pausedSteps=[];hudView();el('card').hidden=true;app.startWait=true;app.carry=0;app.lastView=0
@@ -93,24 +94,24 @@ function record(e:RideEvent){
  if(e.type===6||e.type===5||e.type===14)app.view.jolt(e.type===5?.35:e.type===6?.8:1)
  if(!app.run.replaying){
   if(e.type===1&&s[6]>=3&&e.limb%2){rumble(input.index,(e.limb===3)===(s[8]>0)?'lead':'hoof',app.cfg.rumble);if((e.limb===3)===(s[8]>0))pulse()}
-  if(e.type===2||e.type===9){caption(e.type===2?'Bell':'Bell and applause');rumble(input.index,'bell',app.cfg.rumble)}
+  if(e.type===2||e.type===9){caption(e.type===2?tr`Bell`:tr`Bell and applause`);rumble(input.index,'bell',app.cfg.rumble)}
   if(e.type===3&&app.course.mode!==1){
    app.streak=judgeJump(e.approach,app.course.g[e.index].w).grade>=2?app.streak+1:0
    rumble(input.index,'takeoff',app.cfg.rumble)
   }
   if(e.type===12)rumble(input.index,app.course.g[e.index]?.k===2?'water':'land',app.cfg.rumble)
   if([6,7,8].includes(e.type)){
-   app.streak=0;announce(eventLabel(e)+', '+e.value+' faults')
-   caption(e.type===6?'Rail falls':e.type===7?'Horse stops':'Splash')
+   app.streak=0;announce(tr`${eventLabel(e)}, ${e.value} faults`)
+   caption(e.type===6?tr`Rail falls`:e.type===7?tr`Horse stops`:tr`Splash`)
    rumble(input.index,e.type===6?'rail':'stop',app.cfg.rumble)
-   if(e.type===7&&app.lessonAt<0&&aids()<2)notify('Hold '+hint('down')+' to step back, then ride at it again.',3.4)
+   if(e.type===7&&app.lessonAt<0&&aids()<2)notify(tr`Hold ${hint('down')} to step back, then ride at it again.`,3.4)
   }
   if(e.type===4&&app.course.mode===2&&app.course.id==='xc'&&segment(app.course.g[e.index].num).b===app.course.g[e.index].num){
    const name=segment(app.course.g[e.index].num).name
    const split=splitSheet(app.run.rec).at(-1)
-   if(split)notify(name+' · '+time(split.duration)+' · '+Math.round(split.pace)+' m/min',3)
+   if(split)notify(tr`${name} · ${time(split.duration)} · ${Math.round(split.pace)} m/min`,3)
   }
-  if(e.type===4&&app.course.mode===2&&(app.course.g[e.index].alt||app.course.g[e.index+1]?.alt))notify('Fence '+app.course.g[e.index].num+' · '+(e.value?'Wide':'Direct')+' · '+time(s[26]))
+  if(e.type===4&&app.course.mode===2&&(app.course.g[e.index].alt||app.course.g[e.index+1]?.alt))notify(tr`Fence ${app.course.g[e.index].num} · ${(e.value?tr`Wide`:tr`Direct`)} · ${time(s[26])}`)
   if([14,15,16].includes(e.type))notify(eventLabel(e),2)
  }
  if(!app.run.replaying||app.seekSpeed===1)app.audio.play(e,app.course,s,app.horse)
@@ -150,7 +151,7 @@ export function endRide(retired=false){
  if(!retired&&!app.cfg.reduced&&app.run.judge?.saluteTick===app.run.s[0]){
   // Results and championship state are committed before the presentation.
   page('bow','results')
-  ui.innerHTML='<div class="bow">'+btn('sheet','View marks')+'</div>'
+  ui.innerHTML=`<div class="bow">${btn('sheet',tr`View marks`)}</div>`
   app.bowStart=performance.now();app.lastView=0
  }else results()
 }
@@ -174,7 +175,7 @@ export function advanceRide(live:boolean){
   const rep=!live
   const s=app.run.s
   const now=performance.now(),delta=(now-app.tickTime)*.001;app.tickTime=now
-  if(live&&!app.startWait&&(delta>3||now-app.lastDisplay>3000)){pause('Display interrupted. The competition clock is held.');return}
+  if(live&&!app.startWait&&(delta>3||now-app.lastDisplay>3000)){pause(tr`Display interrupted. The competition clock is held.`);return}
   if(live&&app.grace&&!app.startWait){countIn(delta*1000);app.carry=0;return}
   if(live||app.play)app.carry+=delta*120*(live?1:app.seekSpeed)
   const audible=live||app.play&&app.seekSpeed===1
@@ -184,7 +185,7 @@ export function advanceRide(live:boolean){
    const prev=app.run.judge?.index
    app.run.step(rep?empty():aidsNow(),record)
    if(audible)app.audio.impacts.step(app.course,s,app.run.rails)
-   if(live&&app.run.judge&&app.run.judge.index!==prev){let a=app.run.judge.marks.at(-1)!;notify(a.name+' <b>'+a.mark.toFixed(1)+'</b>',1.9)}
+   if(live&&app.run.judge&&app.run.judge.index!==prev){let a=app.run.judge.marks.at(-1)!;notify(say(a.name)+' <b>'+a.mark.toFixed(1)+'</b>',1.9)}
    app.carry--
   }
   if(audible)app.audio.flush(s[0],app.course)
@@ -205,22 +206,22 @@ export function startPulse(){
 // What the buttons do.
 on('start warm',(_,a)=>{const again=app.screen==='results'||app.screen==='restart';app.rideStart=a==='warm'?1:again?app.rideStart:0;begin(again)})
 on('continue',()=>resume())
-on('pause lost',(_,a)=>pause(a==='lost'?'Controller disconnected. Continue on the keyboard or reconnect.':''))
+on('pause lost',(_,a)=>pause(a==='lost'?tr`Controller disconnected. Continue on the keyboard or reconnect.`:''))
 on('retry',(_,a)=>{
- if(app.course.entry){notify('A round of the career cannot be ridden again.');return}
+ if(app.course.entry){notify(tr`A round of the career cannot be ridden again.`);return}
  // Only a championship round is worth a question.
  if(app.screen==='results'){if(!app.round&&!app.outcome?.waiting)begin(true)}
  else if(app.rehearsal||!app.round)begin(true)
- else{if(app.screen==='riding')pause();confirmation('restart','Restart?','This attempt is discarded. Earlier scores stay.','start','Restart')}
+ else{if(app.screen==='riding')pause();confirmation('restart',tr`Restart?`,tr`This attempt is discarded. Earlier scores stay.`,'start',tr`Restart`)}
 })
 on('leave',(_,a)=>{
  // Only a round that has cost some time is worth a question.
  if(!app.round&&!app.course.entry&&app.run.s[26]<20)goHome()
- else confirmation('leave','Leave the arena?','This attempt is discarded.','home','Leave')
+ else confirmation('leave',tr`Leave the arena?`,tr`This attempt is discarded.`,'home',tr`Leave`)
 })
-on('retire',()=>confirmation('retire','Retire?',app.course.entry?'The round counts as retired. You keep your other results.':app.round?'This ends the championship.':'The round ends here.','retired','Retire'))
+on('retire',()=>confirmation('retire',tr`Retire?`,app.course.entry?tr`The round counts as retired. You keep your other results.`:app.round?tr`This ends the championship.`:tr`The round ends here.`,'retired',tr`Retire`))
 on('retired',()=>endRide(true))
-on('line',()=>{app.run.follow=!app.run.follow;if(app.screen==='pause')resume();notify(app.run.follow?'Following the line':'You have the reins')})
+on('line',()=>{app.run.follow=!app.run.follow;if(app.screen==='pause')resume();notify(app.run.follow?tr`Following the line`:tr`You have the reins`)})
 on('omit',()=>{resume();input.queue|=128})
 onScreen('riding',{open:resume})
 onScreen('pause',{open:()=>pause()})

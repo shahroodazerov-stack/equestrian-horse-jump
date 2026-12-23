@@ -10,7 +10,7 @@ import {action} from '../app/flow'
 import {titleOf} from '../app/format'
 import {begin} from '../app/ride/ride'
 import {app} from '../app/state'
-import {tr} from './words'
+import {tr} from '../../content/text'
 export type Offer={text:string,act:string,again?:boolean,go?:()=>void}
 let ready:Offer|undefined
 // Riding will be able to put the pair in front of one fence again. Until then

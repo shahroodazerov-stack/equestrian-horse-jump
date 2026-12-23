@@ -1,6 +1,6 @@
 // The two reins join beyond the thumbs. The bight can hang clear
 // at the walk, or rest across the lifted crest on a jumping effort.
-import {hides} from './keeper'
+import {strap,measured} from './horse/rein-strap'
 import * as T from 'three'
 import {V,clip,mix,mesh} from './mesh'
 import {ramp} from './grip'
@@ -74,25 +74,14 @@ function support(horse:T.SkinnedMesh,braids:boolean){
 
 export function bight(parent:T.Group,horse:T.SkinnedMesh,low:boolean,braids:boolean,kind='havana'){
  const crest=support(horse,braids)
- const n=low?24:44,m=low?6:10
+ const n=low?24:44
  const points=Array.from({length:n+1},()=>V())
- const position=new T.BufferAttribute(new Float32Array((n+1)*m*3),3).setUsage(T.DynamicDrawUsage)
- const color:number[]=[],index:number[]=[]
- const dye=new T.Color()
- for(let i=0;i<=n;i++)for(let j=0;j<m;j++){
-  const a=i*m+j,b=i*m+(j+1)%m
-  const edge=j===0||j===m/2
-  dye.setHex(edge?hides[kind].rim:hides[kind].top).toArray(color,a*3)
-  if(i)index.push(a-m,b-m,a,b-m,b,a)
- }
- const geo=new T.BufferGeometry()
- geo.setAttribute('position',position);geo.setAttribute('color',new T.Float32BufferAttribute(color,3))
- geo.setIndex(index)
- const strip=mesh(parent,geo,new T.MeshStandardMaterial({vertexColors:true,roughness:.41}))
+ // The same strap as the reins. The rubber ends a hand's breadth behind the
+ // glove, the ends are sewn together in the middle.
+ const {geometry,lay,done,material}=strap(n,kind,'rubber'),strip=measured(mesh(parent,geometry,material))
  strip.name='Rein bight';strip.frustumCulled=false
- const tangent=V(),wide=V(),thin=V(),q=V(),a=V(),b=V(),u=V(),v=V()
+ const tangent=V(),wide=V(),thin=V(),a=V(),b=V(),u=V(),v=V()
  const hull=new Int32Array(n+1),gap=new Float64Array(n+1)
- const offsets=Array.from({length:m},(_,j)=>[.0085*Math.cos(j*2*Math.PI/m),(low?.0032:.00235)*Math.sin(j*2*Math.PI/m)])
  function pose(left:T.Group,right:T.Group,clock:number,close:number,swing:number){
   crest.fit()
   const anchor=(q:T.Vector3,hand:T.Group,side:number,x:number,y:number,z:number)=>
@@ -147,13 +136,10 @@ export function bight(parent:T.Group,horse:T.SkinnedMesh,low:boolean,braids:bool
    tangent.subVectors(points[Math.min(i+1,n)],points[Math.max(i-1,0)]).normalize()
    wide.set(1,0,0).addScaledVector(tangent,-tangent.x).normalize()
    thin.crossVectors(tangent,wide)
-   for(let j=0;j<m;j++){
-    q.copy(points[i]).addScaledVector(wide,offsets[j][0]).addScaledVector(thin,offsets[j][1])
-    position.setXYZ(i*m+j,q.x,q.y,q.z)
-   }
+   const t=i/n,hold=1-ramp(t,.13,.17)*(1-ramp(t,.83,.87))
+   lay(i,points[i],tangent,thin,{width:.0084+.0011*hold,thick:.0019+.0008*hold,sewn:Number(Math.abs(t-.5)<.06),grip:hold})
   }
-  position.needsUpdate=true
-  geo.computeVertexNormals()
+  done()
  }
  return {pose,points,strip}
 }

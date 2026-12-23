@@ -1,3 +1,4 @@
+import {tr} from '../../content/text'
 import {schooling} from '../../content/courses'
 import {defaultKeys,defaults} from '../controls'
 import {recall,rides} from '../disk'
@@ -23,17 +24,17 @@ async function init(){
   }catch{app.storeOK=false}
   hang(app.disk.yard)
   settings()
-  el('stage').textContent='Bringing the horses in…'
+  el('stage').textContent=tr`Bringing the horses in…`
   await openCores()
   app.view=await gameView(canvas)
-  settings();quality();el('stage').textContent='Opening the arena…'
+  settings();quality();el('stage').textContent=tr`Opening the arena…`
   app.idle=new Run(liveCore(schooling.mode),schooling,0,1).s.slice()
   app.idle[1]=-12;app.idle[2]=-7;app.idle[3]=1.9
   goHome();drawIdle(1);el('load').remove()
   requestAnimationFrame(loop)
  }catch(error){
-  el('stage').textContent='Unable to load the arena. Use a browser with WebGL 2 on a static HTTP host. '+(error as Error).message
-  el('load').insertAdjacentHTML('beforeend',btn('reload','Retry')+filesLink());console.error(error)
+  el('stage').textContent=tr`Unable to load the arena. Use a browser with WebGL 2 on a static HTTP host. ${(error as Error).message}`
+  el('load').insertAdjacentHTML('beforeend',btn('reload',tr`Retry`)+filesLink());console.error(error)
  }
 }
 export function drawIdle(clock:number){

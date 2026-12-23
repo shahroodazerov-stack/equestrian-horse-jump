@@ -1,0 +1,12 @@
+The Last Stride, speed test
+
+1. Unpack the whole zip first. It does not work from inside the zip.
+2. Windows: double-click "Speed test (Windows)". If Windows says that it
+   protected your PC, choose "More info" and then "Run anyway".
+   Mac: right-click "Speed test (Mac and Linux)" and choose Open.
+3. A window opens and rides by itself for about ten minutes. Leave mouse and
+   keyboard alone, close other programs, and plug in a laptop.
+4. A file called speed-report-(date).txt appears beside this one. Send it to
+   the project.
+
+Nothing is installed, and nothing is sent anywhere.

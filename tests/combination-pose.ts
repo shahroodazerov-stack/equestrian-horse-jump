@@ -28,7 +28,11 @@ function markers(run:Run,s=run.s,ready=run.prepared){
  }
  actor.feet.forEach(({matrix},i)=>{
   const toe=new Vector3().setFromMatrixPosition(matrix)
-  assert(toe.distanceTo(new Vector3().fromArray(s,48+4*i))<1e-6)
+  // A forefoot in the swing of a canter is shown higher than the core has it
+  // (horse/gait-limb.ts). On the ground and over a fence it is exactly there.
+  const core=new Vector3().fromArray(s,48+4*i),up=toe.y-core.y
+  assert(up>-1e-6&&up<=(i%2&&s[19]<0?.6*core.y:0)+1e-6)
+  core.y=toe.y;assert(toe.distanceTo(core)<1e-6)
   points.push(toe,landmarks(i)[2].applyMatrix4(bones[5+4*i].matrix))
  })
  return points.concat(tail.ends.map(p=>p.clone().applyMatrix4(bones[0].matrix)))

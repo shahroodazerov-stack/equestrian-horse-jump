@@ -6,6 +6,7 @@ import {economy} from './lite'
 import {headless} from './saddle-view'
 import {fordPlane} from './ford-plane'
 import type {Renderer} from './render'
+import {pairReflection} from './nature/mirror'
 
 type Pool=T.Mesh<T.PlaneGeometry,T.MeshStandardMaterial>
 
@@ -36,7 +37,9 @@ export function poolCamera(camera:T.PerspectiveCamera,pool:Pool,eye:T.Vector3,pl
 export function waterMirror(sc:T.Scene,key:T.DirectionalLight,actor:T.Group,rider:T.Group){
  const pools:Pool[]=[]
  sc.traverse(o=>{if((o.name==='Open water'||o.userData.crossing)&&o instanceof T.Mesh)pools.push(o as Pool)})
- if(!pools.length)return
+ // Rivers, lakes and the strand of a landscape carry one picture of the pair.
+ const wild=pairReflection(sc,key,actor,rider)
+ if(!pools.length)return wild
  const feed=new T.Scene(),camera=new T.PerspectiveCamera()
  const sun=new T.DirectionalLight(key.color,key.intensity)
  feed.add(sun,sun.target,new T.HemisphereLight(0xe0edff,0xbca588,1.45))
@@ -111,7 +114,7 @@ export function waterMirror(sc:T.Scene,key:T.DirectionalLight,actor:T.Group,ride
   return {pool,image,copies,target,scatter,plane}
  })
  function update(r:Renderer,lens:T.PerspectiveCamera){
-  lens.updateMatrixWorld()
+  lens.updateMatrixWorld();wild?.update(r,lens)
   frustum.setFromProjectionMatrix(clip.multiplyMatrices(lens.projectionMatrix,lens.matrixWorldInverse),lens.coordinateSystem)
   for(const {pool,image,copies,target,scatter,plane} of surfaces){
    image.visible=false
@@ -148,5 +151,5 @@ export function waterMirror(sc:T.Scene,key:T.DirectionalLight,actor:T.Group,ride
    }
   }
  }
- return {update,dispose(){for(const {target} of surfaces)target.dispose()}}
+ return {update,dispose(){wild?.dispose();for(const {target} of surfaces)target.dispose()}}
 }

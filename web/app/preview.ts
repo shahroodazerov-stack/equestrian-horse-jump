@@ -1,3 +1,4 @@
+import {tr} from '../../content/text'
 import {liveCore} from '../riding-core'
 import {firstView} from '../present'
 import {Run} from '../run'
@@ -46,7 +47,7 @@ export function previewArena(){
    const pose=new Run(liveCore(app.course.mode),app.course,app.horse,app.cfg.help,app.round?.fatigue||0)
    quality()
    app.view.reset()
-   app.view.land.board('0:00.00','0',boardLine(),'NEXT   1')
+   app.view.land.board('0:00.00','0',boardLine(),tr`NEXT   1`)
    if(app.cfg.cues&&pose.follow)app.view.land.guide?.(app.planned||pose.path,0)
    app.view.draw(pose.s,1/120,0,0,app.cfg.reduced,app.cfg.dist,app.cfg.fov)
    app.primed={course:app.course,horse:app.horse}

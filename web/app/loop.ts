@@ -1,3 +1,4 @@
+import {tr} from '../../content/text'
 import {camAt} from '../director'
 import {saluteAt} from '../grip'
 import {firstView} from '../present'
@@ -36,7 +37,7 @@ export function loop(now:number){
    if(status==='pending'){requestAnimationFrame(loop);return}
    finishPresentation()
    if(status==='failed'){
-    pause('The renderer could not finish the first frame. Check your display or lower the graphics preset and choose Continue.')
+    pause(tr`The renderer could not finish the first frame. Check your display or lower the graphics preset and choose Continue.`)
     requestAnimationFrame(loop);return
    }
    // Preserve buffered aids, ignore all wall time spent preparing the view.
@@ -74,9 +75,9 @@ export function loop(now:number){
    app.view.draw(pose,dt,pose[0]/120,wide?app.course.mode===0||app.course.mode===3?9:7:app.cam,app.cfg.reduced,app.cfg.dist,app.cfg.fov,salute,rep?app.bottomInset:0,app.run.sinceTouchdown(pose),rep&&(app.run.rec.id==='push'||app.run.rec.id==='stance'||app.run.rec.id==='extension'),rep&&app.run.rec.id==='rise-old',app.run.prepared,app.run.leanAt(pose),app.run.lookAt(pose),app.run.rec.version,app.run.travelAt(pose),app.run.shoesAt(pose),app.run.rails)
    if(live)drawMarks(dt)
    if(rep&&(app.run.rec.id==='rise'||app.run.rec.id==='rise-old')){
-    const t=s[0],step=t<721?'Canter':t<781?'Approach':t===781?'Takeoff':t<800?'Fold':t<828?'Rein release':t<849?'Crest':t<875?'Descent':'Landing'
+    const t=s[0],step=t<721?tr`Canter`:t<781?tr`Approach`:t===781?tr`Takeoff`:t<800?tr`Fold`:t<828?tr`Rein release`:t<849?tr`Crest`:t<875?tr`Descent`:tr`Landing`
     el('moment').textContent=t+' · '+step
-    const msg='Forward lean · '+(-app.view.actor.torso.rotation.z*180/Math.PI).toFixed(1)+'°'
+    const msg=tr`Forward lean · ${(-app.view.actor.torso.rotation.z*180/Math.PI).toFixed(1)}°`
     const badge=el('insight')
     if(badge&&badge.textContent!==msg)badge.textContent=msg
    }
@@ -93,7 +94,7 @@ export function loop(now:number){
      const pending=document.createElement('div')
      pending.setAttribute('role','status')
      pending.id='preparing'
-     pending.textContent='Preparing the first view…'
+     pending.textContent=tr`Preparing the first view…`
      el('hud').setAttribute('aria-busy','true')
      ui.appendChild(pending)
     }

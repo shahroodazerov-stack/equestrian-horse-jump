@@ -4,7 +4,7 @@
 import type {Course,Gate} from '../../content/courses'
 import {inkOf,nameOf,type Ink} from './account'
 import type {Point} from './trace'
-import {tr} from './words'
+import {tr} from '../../content/text'
 export type Fell='down'|'stop'|'shook'
 export type Label={index:number,text:string,x:number,y:number,w:number,h:number}
 type Box={px:(x:number)=>number,py:(y:number)=>number,scale:number,w:number,h:number,arena:boolean}

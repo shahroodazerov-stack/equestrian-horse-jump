@@ -9,7 +9,7 @@ import {ui} from '../ui'
 import {aidsOf} from './aids'
 import {fenceBox,follower,numberBox,pairBox,type Box} from './beside'
 import {falls,judge,liftOf,phrase,words,type Judged} from './verdict'
-import {say} from './words'
+import {say} from '../../content/text'
 const word=follower(1),cue=follower(-1)
 let shown:Judged|undefined,left=0,size={w:0,h:0},cueSize={w:0,h:0},cueText='',corners:Box[]=[],measured=''
 export function hush(){shown=undefined;left=0;word.free();const w=document.getElementById('word');if(w)w.className='';document.getElementById('hud')?.classList.remove('telling')}

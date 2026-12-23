@@ -6,7 +6,7 @@ import {label,type Course} from '../../content/courses'
 import {Happens,causeOf,type Call,type Cause,type Jump} from '../../content/ride-events'
 import type {RideEvent} from '../sim'
 import type {Ride} from '../vault'
-import {say} from './words'
+import {say} from '../../content/text'
 
 export type Word='deep'|'right'|'long'|'rail'|'stop'|'out'|'water'|'hit'|'lucky'
 export const words:Record<Word,string>={deep:'Deep',right:'Right',long:'Long',rail:'Rail',stop:'Stop',out:'Run-out',water:'Water',hit:'Hit',lucky:'Lucky'}

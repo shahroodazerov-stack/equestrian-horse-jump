@@ -8,7 +8,7 @@ import {page} from '../app/flow'
 import {onScreen} from '../app/screens'
 import {app} from '../app/state'
 import {aidsOf,change,presetAids,presetNames,presetOf,setAids,working,type Aids,type Preset} from './aids'
-import {tr} from './words'
+import {tr} from '../../content/text'
 import './aids-page.css'
 type Name=keyof Aids
 // What a switch does, what its values are called, and what you learn without it.

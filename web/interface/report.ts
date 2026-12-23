@@ -27,7 +27,7 @@ import {another,offer} from './offer'
 import {plan,type Fell} from './plan'
 import {cm,perMinute,speak,trainer,type Said} from './trainer'
 import {near,phrase,words as called} from './verdict'
-import {counted,say,tr} from './words'
+import {counted,say,tr} from '../../content/text'
 import './report.css'
 // What the player opened last time, and what was said last. Kept apart from the
 // save: it is about this screen and not about the career.

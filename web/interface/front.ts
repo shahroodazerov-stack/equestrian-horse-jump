@@ -15,7 +15,7 @@ import {nextLesson,quickCourse,resumable} from '../app/pages/home'
 import {onScreen,screenOf} from '../app/screens'
 import {app} from '../app/state'
 import {announce,btn,filesLink,panel,ui} from '../ui'
-import {counted,tr} from './words'
+import {counted,tr} from '../../content/text'
 import './front.css'
 import './plate'
 type Line={act:string,name:string,fact?:string}

@@ -1,3 +1,4 @@
+import {tr} from '../../../content/text'
 import {coursesAt} from '../../../content/circuit'
 import {Course,intro,schooling} from '../../../content/courses'
 import {lessons as course4} from '../../../content/lessons'
@@ -14,7 +15,7 @@ import {app} from '../state'
 import {pick} from './brief'
 export function goHome(){
  page('home');app.round=undefined;app.rehearsal=false;app.lessonAt=-1;app.cam=0;app.hud=true;app.grandPrix=undefined
- quality(true);app.view.prepare(schooling,0,false,app.cfg.quality!==1&&!app.view.software,app.view.software);app.view.land.board('0:00.00','0','ATHENS','MARKOPOULO');app.menuDirty=true
+ quality(true);app.view.prepare(schooling,0,false,app.cfg.quality!==1&&!app.view.software,app.view.software);app.view.land.board('0:00.00','0',tr`ATHENS`,'MARKOPOULO');app.menuDirty=true
  front()
 }
 // The next step of the riding lesson, until all four are ridden clear.
