@@ -37,6 +37,7 @@ The builders live in [tools/assets](../tools/assets). Each file starts with the 
 | `horse/` | `tools/assets/horse` fits the body, unwraps it, lays the hair, sews the tack and writes the maps |
 | `rider/`, `crowd/` | `tools/assets/people` poses the figures, simulates and sews their clothes, and pictures the crowd from several sides |
 | `trees/`, `flora/` | `tools/assets/plants` |
+| `trees/near/` | `tools/assets/plants/near.py` with `near.mjs`: the same scans as `trees/`, built for the trees beside the horse |
 | `land/` | `tools/assets/terrain` |
 | `sky/` | `tools/assets/skies.py`, `tools/assets/places/skies.py` |
 | `places/` | `tools/assets/places/survey.py` |

@@ -47,9 +47,11 @@ def shorter(v, n, uv, f, target):
 
 def timber(tree, target):
     """Trunk and limbs as one mesh, with the number of its bark for each vertex."""
-    looks, V, N, U, L, F, sizes = [], [], [], [], [], [], []; at = 0; many = []
+    looks, V, N, U, L, F = [], [], [], [], [], []; at = 0; many = []; times = {}
+    for p, *_ in tree.items: times[id(p)] = times.get(id(p), 0) + 1
     for p, M, R, o, tint in tree.items:
-        if p['leaf'] or len(p['f']) < 20: continue
+        # Fine twigs that come with every spray are in the pictures of the sprays.
+        if p['leaf'] or len(p['f']) < 20 or times[id(p)] > 6 and len(p['f']) > 20000: continue
         key = id(p['tex']); hit = next((i for i, (k, _, _) in enumerate(looks) if k == key), None)
         if hit is None: hit = len(looks); looks.append((key, p['tex'], tint * tree.tint))
         many.append((p, M, R, o, hit))
@@ -89,7 +91,6 @@ def spray(tree, c, s, D, r, ss=3):
     """The leaves within a ball, seen from D: colour, cover, normal and how deep they lie."""
     X = unit(np.cross([0, 1., 0], D)); Y = np.cross(D, X); B = np.stack([X, Y, D], 1).astype('f4'); n = CELL * ss; zb = np.full((n, n), -1e9); out = np.zeros((n, n, 8), 'f4'); bump = r.normal(size=(5, 3)) * 3.5 / s
     for p, M, R, o, tint in tree.items:
-        if not p['leaf'] and len(p['f']) > 3e5: continue
         v = p['v']; lo, hi = v.min(0), v.max(0); corners = np.array([[x, y, z] for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])]) @ M.T + o
         if (corners.min(0) > c + s * .6).any() or (corners.max(0) < c - s * .6).any(): continue
         q = v @ M.T + o - c; m = q[p['f']].mean(1); k = np.linalg.norm(m, axis=1) < s * (.40 + .055 * np.sin(m @ bump.T).sum(1))

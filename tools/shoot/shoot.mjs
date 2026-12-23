@@ -104,6 +104,8 @@ try{
    if(eye?.title)lens.setViewOffset(innerWidth,innerHeight,-innerWidth*(tall?.117:.191),tall?innerHeight*.248:0,innerWidth,innerHeight)
    const end=s[0],still=at_||title
    window.again=go
+   // The trees beside the horse arrive after the first look at them.
+   go();await (await import('/web/near-trees.ts')).nearSettled();await new Promise(requestAnimationFrame)
    for(let f=frames-1;f>=0;f--){
     if(!still){
      run.seek(end-stride*f)

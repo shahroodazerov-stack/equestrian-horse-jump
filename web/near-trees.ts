@@ -31,6 +31,8 @@ async function read(name:string):Promise<Model|undefined>{
   crown:{...spots(four(new Uint16Array(raw,at[6],4*m))),normal:new T.BufferAttribute(four(new Int8Array(raw,at[7],4*m)),4,true),glow0:new T.BufferAttribute(four(bytes(8)),4,true),glow1:new T.BufferAttribute(four(bytes(9)),4,true),tone:new T.BufferAttribute(four(bytes(10)),4,true)},
   quads:new T.BufferAttribute(quads,1),bark,tints:info.barks.map(b=>new T.Vector3(b[1],b[2],b[3])),spray:flat(spray,true),relief:flat(relief,false)}
 }
+export const loadNear=async(names:readonly string[])=>{await Promise.all(names.map(model))}
+export const nearSettled=()=>Promise.all(models.values())
 const model=(name:string)=>{if(!models.has(name))models.set(name,read(name).catch(()=>undefined).then(m=>{done.set(name,m);return m}));return models.get(name)!}
 
 const stage=`
@@ -102,9 +104,9 @@ export function nearTrees(group:T.Object3D,stands:readonly Near[],breeze:T.IUnif
  const near:number[]=[]
  return (camera:T.Camera,limit:number,most:number)=>{
   if(!limit)return
-  if(!asked){asked=true;room=most;for(const s of stands)void model(s.name).then(m=>{if(m)build(s,m)})}
+  if(!asked){asked=true;room=most;for(const s of stands){const m=done.get(s.name);if(m)build(s,m);else if(!done.has(s.name))void model(s.name).then(m=>{if(m)build(s,m)})}}
   if(!kinds.length)return
-  const x=camera.matrixWorld.elements[12],z=camera.matrixWorld.elements[14],r2=limit*limit;near.length=0
+  const {x,z}=camera.position,r2=limit*limit;near.length=0
   for(const k of kinds){const P=k.s.place.array;for(let i=0,n=k.s.place.count*4;i<n;i+=4){const a=P[i]-x,b=P[i+2]-z,d=a*a+b*b;if(d<r2&&P[i+3]<6.2832)near.push(d)}}
   let goal=limit;if(near.length>most){near.sort((a,b)=>a-b);goal=Math.sqrt(near[most])*.999}
   // It may close in at once, but opens slowly, so that no tree pops up.
