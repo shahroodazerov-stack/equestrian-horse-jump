@@ -23,7 +23,7 @@ export async function stage(r:T.WebGLRenderer,models:Models,still:Float32Array,q
   },
   // Four feet and a belly take the light of the windows off the floor.
   ground(h:Loose,c:ReturnType<Loose['pose']>){
-   const e=c.root.elements;barn.stood.underAt.value.set(e[12],e[14],e[0],e[2])
+   const e=c.root.elements;barn.stood.underAt.value.set(e[12],e[14],e[0],-e[2])
    c.soles.forEach((m,k)=>barn.stood.feetAt.value[k].set(m.elements[12],m.elements[14],Math.exp(-Math.max(0,m.elements[13])*22)))
    void h
   },
