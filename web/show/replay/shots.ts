@@ -43,7 +43,7 @@ export function sight(c:Course,from:At,to:At,own=-1){
    if((a0-line)*(a1-line)>=0)continue
    const t=(line-a0)/(a1-a0);if(t>.985)continue
    const side=abs(s0+(s1-s0)*t)-g.w/2,y=from[1]+(to[1]-from[1])*t
-   // Over the rails of his own fence he may be seen: that is the picture.
+   // The horse may be seen over the rails of its own fence: that is the picture.
    const top=side<0?i===own?0:g.h+.1:tall
    room=min(room,max(side-wing,y-top))
   }
@@ -77,18 +77,18 @@ function place(c:Course,list:At[],see:At[],own:number){
 
 // --- The tripods ---------------------------------------------------------------
 export type Found={shot:Shot,room:number}
-// The way over a fence as the eye needs it: where he leaves the ground, where he
+// The way over a fence as the eye needs it: where the horse leaves the ground, where it
 // lands, and the points between them.
 export type Way={lift:At,land:At,see:At[]}
 // Square to the fence and a little to the side of the take-off: the near wing has
-// to hide something, and there it hides neither the take-off nor the rail. The frame stands still over the jump and takes him in on
+// to hide something, and there it hides neither the take-off nor the rail. The frame stands still over the jump and takes the horse in on
 // the way to it.
 export function side(c:Course,i:number,w:Way,wide=0):Found{
  const g=c.g[i],[a]=over(g,w.lift),[b]=over(g,w.land),mid=(a+b)/2,half=max(5.3,(b-a)/2+2.2)+wide
  const list=[1,-1].flatMap(s=>[[11.5,-2.6],[13.5,-3.2],[10,-2.4],[8.6,-2.1],[16,-3.6],[11.5,2.8],[13.5,3.3],[10,2.6],[8.6,2.4],[16,3.8]].map(([away,along])=>on(g,mid+along,s*away,2.1)))
  const {at,room}=place(c,list,w.see,i)
  return {room,shot:{name:'side',cam:3,look:'side',eye:(horse,aspect,inset)=>{
-  // Before the take-off the frame comes in with the horse, after the landing it goes with him.
+  // Before the take-off the frame comes in with the horse, after the landing it goes along.
   const [h]=over(g,horse),reach=half-3.6,early=min(0,h-(mid-reach)),late=max(0,h-(mid+reach)),to=on(g,mid+soft(early)+soft(late),0,1.2)
   return {at,to,fov:angle(2.75,half,gap(at,to),aspect,inset),open:.02}
  }}}
@@ -102,7 +102,7 @@ export function close(c:Course,i:number,hoof:At,plane:number):Found{
  const {at,room}=place(c,list,[hoof],i),to:At=[hoof[0],hoof[1]+.12,hoof[2]]
  return {room,shot:{name:'close',cam:6,look:'close',eye:(_,aspect,inset)=>({at,to,fov:angle(.78,1.05,gap(at,to),aspect,inset),open:.03})}}
 }
-// Low on the far side, looking back at him over the rails.
+// Low on the far side, looking back at the horse over the rails.
 export function low(c:Course,i:number,w:Way):Found{
  const g=c.g[i],[b]=over(g,w.land)
  const list=[1,-1].flatMap(s=>[[4.6,3],[5.6,3.2],[3.6,2.8],[7,3.4]].map(([past,off])=>on(g,b+past,s*off,.52)))
@@ -126,13 +126,13 @@ export function row(c:Course,i:number,last:number,see:At[]):Found{
   return {at,to,fov:angle(2.6,half*.62,gap(at,to),aspect,inset),open:.02}
  }}}
 }
-// How he is seen from a place on his way: coming, going, or passing by.
+// How the horse is seen from a place on its way: coming, going, or passing by.
 function facing(p:At,way:readonly At[]):Look{
  const k=way.length>>1,a=way[k-1],b=way[k+1]??way[k],x=b[0]-a[0],z=b[2]-a[2],n=hypot(x,z)||1,q=way[k],d=hypot(p[0]-q[0],p[2]-q[2])||1
  const to=(x*(p[0]-q[0])+z*(p[2]-q[2]))/n/d
  return to>.55?'front':to<-.45?'behind':'side'
 }
-// From the edge of the ring into a turn. The lens follows and keeps his size.
+// From the edge of the ring into a turn. The lens follows and keeps the size of the horse.
 // `not` are the pictures that stand beside it: this one has to be another.
 export function corner(c:Course,way:readonly At[],not:readonly (Look|undefined)[]=[],high=2.7):Found{
  const r=ring(c),mid=way[way.length>>1]
@@ -144,7 +144,7 @@ export function corner(c:Course,way:readonly At[],not:readonly (Look|undefined)[
  const {at,room}=place(c,list,way as At[],-1)
  return {room,shot:{name:'corner',cam:3,look:facing(at,way),eye:(horse,aspect,inset)=>{const to:At=[horse[0],1.5,horse[2]];return {at,to,fov:min(42,max(7,angle(2.15,2.7,gap(at,to),aspect,inset))),open:.035}}}}
 }
-// The ring from above, with the horse small in it. It closes in as he comes on.
+// The ring from above, with the horse small in it. It closes in as the horse comes on.
 export function wide(c:Course,way:readonly At[],high=8.5,near=4.2):Found{
  const r=ring(c),a=way[0]
  const list:At[]=[]

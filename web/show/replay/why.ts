@@ -73,7 +73,7 @@ export function study(c:Course,film:Stock,effort:Effort):Study{
 }
 const m=(n:number)=>Math.abs(n).toFixed(Math.abs(n)<.995?2:1),pc=(n:number)=>Math.round(100*n),cm=(n:number)=>Math.max(1,Math.round(Math.abs(n)*100))
 type Facts={s:Study,j:Jump}
-// The sentence is built from three rows: where he left the ground, what was
+// The sentence is built from three rows: where the horse left the ground, what was
 // wrong, and what became of it. In each the first row whose question is
 // answered with yes gives its words. A row without words says nothing.
 type Row=[when:(f:Facts)=>boolean,text:(f:Facts)=>string]
@@ -109,11 +109,13 @@ export const endWords:Row[]=[
  [f=>!!f.s.hoof?.down,f=>tr`The ${limbs[f.s.hoof!.limb]()} was ${cm(f.s.hoof!.air)} cm too low and took the ${rail(f)}.`],
  [f=>!!f.s.hoof?.touched,f=>tr`The ${limbs[f.s.hoof!.limb]()} touched the ${rail(f)}. It stayed up.`],
  [f=>!!f.s.hoof&&f.s.hoof.air<.1,f=>tr`Only ${cm(f.s.hoof!.air)} cm between the ${limbs[f.s.hoof!.limb]()} and the ${rail(f)}.`],
- [f=>!!f.s.hoof,f=>tr`${cm(f.s.hoof!.air)} cm of air over the ${rail(f)}.`],
+ [f=>!!f.s.hoof&&f.j.kind==='oxer',f=>tr`${cm(f.s.hoof!.air)} cm of air over the ${rail(f)}.`],
+ // A wall or a plank has no rail to clear.
+ [f=>!!f.s.hoof,f=>tr`${cm(f.s.hoof!.air)} cm of air over the top.`],
  [always,()=>'']
 ]
 const rail=(f:Facts)=>f.j.kind!=='oxer'?tr`rail`:f.s.hoof!.plane?tr`back rail`:tr`front rail`
-// Why he stopped, as the run notes it at that moment, or as the ride says it.
+// Why the horse stopped, as the run notes it at that moment, or as the ride says it.
 export const stopWords:Record<string,()=>string>={
  pace:()=>tr`Too little canter to jump from.`,
  line:()=>tr`Too far off the middle of the fence.`,

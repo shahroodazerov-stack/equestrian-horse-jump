@@ -8,11 +8,11 @@ import {empty,type RideEvent} from '../../sim'
 import {Reader,type Jump,type Moment} from '../moments'
 // A point of the picture: to the right, up, and towards the viewer, as in the scene.
 export type At=[number,number,number]
-// The middle of the body stands this high over the ground when he canters.
+// The middle of the body stands this high over the ground in canter.
 const core=1.24,wide=16
 export type Touch={tick:number,limb:number,plane:number,depth:number,down:boolean}
-// One effort: a jump, or a fence at which he stopped. `down` is the first
-// forefoot on the ground behind it, or the moment he stands.
+// One effort: a jump, or a fence at which the horse stopped. `down` is the first
+// forefoot on the ground behind it, or the moment it stands.
 export type Effort={gate:number,lift:number,down:number,jump?:Jump,stop?:Moment,touches:Touch[],print?:At}
 type Rideable={finished:boolean,s:Float32Array,course:Course,step:(cmd:never,cb:(e:RideEvent)=>void)=>void,rec:{ticks:number,events?:readonly RideEvent[]}}
 export class Stock{
@@ -35,14 +35,14 @@ export class Stock{
     const s=run.s;r.event(e,s)
     if(e.type===H.TakeOff){
      this.efforts.push(now={gate:e.index,lift:s[0],down:s[0]+110,jump:r.jumps.at(-1),touches:[]})
-     // The hind feet that still push are where he took off.
+     // The hind feet that still push are where the horse took off.
      const feet=[0,2].filter(j=>s[15]&1<<j).map(j=>this.of(s,j))
      if(feet.length)now.print=[0,1,2].map(i=>feet.reduce((q,f)=>q+f[i],0)/feet.length) as At
     }
     else if(e.type===H.Rattle&&now)now.touches.push({tick:s[0],limb:e.limb,plane:e.plane,depth:e.value,down:s[64+e.index]===(e.plane?e.tick:-e.tick)})
     else if(e.type===H.Landing&&now)now.down=s[0]
     else if(e.type===H.Refusal){
-     // Why he stopped was noted in the live ride and is kept with it.
+     // Why it stopped was noted in the live ride and is kept with it.
      const why=run.rec.events?.find(q=>q.type===e.type&&q.tick===s[0])?.decision
      now=undefined;this.efforts.push({gate:e.index,lift:s[0],down:s[0],stop:{...r.moments.at(-1)!,...(why?{why}:{})},touches:[]})
     }

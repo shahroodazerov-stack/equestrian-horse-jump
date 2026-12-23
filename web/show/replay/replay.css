@@ -1,4 +1,4 @@
-/* The lines a replay draws over a fence. White is what he did, gold what the
+/* The lines a replay draws over a fence. White is what was ridden, gold what the
    fence asked for, red what went wrong. Every line lies on a dark one a little
    wider, so that it reads over pale sand as over grass. */
 #lines{position:absolute;inset:0;overflow:hidden}

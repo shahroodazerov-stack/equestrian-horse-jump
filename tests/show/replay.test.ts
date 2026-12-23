@@ -8,6 +8,7 @@ import {lasts,pace,speedAt} from '../../web/show/replay/pace'
 import {over,sight} from '../../web/show/replay/shots'
 import {Stock} from '../../web/show/replay/stock'
 import {largest,parts} from '../../web/show/replay/why'
+import {PoseBuffer} from '../../web/pose'
 import {again,klass} from './rides'
 
 const kinds:Record<string,number>={},causes:Record<string,number>={},names:Record<string,number>={},texts=new Set<string>()
@@ -88,7 +89,7 @@ for(const [site,course] of [[0,0],[1,0],[5,0],[7,0],[8,0],[12,1],[17,0],[20,2],[
   const to=list[i+1]?.from??rec.ticks;names[q.shot!.name]=(names[q.shot!.name]??0)+1;shots++
   assert.ok(to-q.from>=(i<list.length-1?least:60)||rec.ticks<700,`${(to-q.from)/120} s of ${q.shot!.name}`)
   if(i)assert.notEqual(q.shot!.look,list[i-1].shot!.look)
-  // No cut in the last three strides, in the air, or while he lands.
+  // No cut in the last three strides, in the air, or while the horse lands.
   if(i)for(const f of film.efforts)assert.ok(q.from<=f.lift-calm||q.from>=f.down+20,`A cut at ${q.from}, take-off at ${f.lift}`)
   if(shows(c,q.shot!,film,q.from,to)<.8)poor++
  }
@@ -104,8 +105,47 @@ for(const [site,course] of [[0,0],[1,0],[5,0],[7,0],[8,0],[12,1],[17,0],[20,2],[
  // The simple rule still stands for those who want little motion.
  const old=plain(rec);assert.ok(old.every((q,i)=>!i||q.from>old[i-1].from)&&camAt(old,0)===old[0].cam)
 }
+// --- Many more rounds, only for the fence: one rail is always that rail, several
+// rails give one of them, and a finished clear round never gets the name of a fault.
+{
+ let all=0,one=0
+ for(const [site,course] of [[0,0],[2,0],[6,0],[9,1],[14,0],[19,0],[22,0]] as const)for(const rec of klass(site,course,process.env.FULL?80:36,site*11+5)){
+  const film=new Stock(again(rec) as never),d=decisive(film,rec.result.status===1),rails=new Set(rec.events.filter(q=>q.type===6).map(q=>q.index));all++
+  if(rec.result.status!==1||!d)continue
+  if(rails.size){assert.equal(d.kind,'rail');assert.ok(rails.has(d.gate));if(rails.size===1)one++}
+  else assert.notEqual(d.kind,'rail')
+ }
+ console.log(`${all} more rounds, ${one} with one rail: always that one`);assert.ok(all>240&&one>30)
+}
+// --- Slow motion does not stutter. The fence runs at 60 pictures a second as in
+// the loop of the game: every picture is a new one, the horse and its hoof go on
+// from picture to picture, and never by a jump.
+{
+ let still=0,jerk=0,pictures=0,low=1,far=0
+ for(const [site,number] of [[0,1],[5,3],[20,6]] as const){
+  const rec=klass(site,0,8,site*7+3)[number],film=new Stock(again(rec) as never),d=decisive(film,rec.result.status===1)
+  if(!d?.study.hoof)continue
+  const run=again(rec),s=run.s,m=pace(d),pose=new PoseBuffer(),limb=d.study.hoof.limb,f=48+limb*4
+  run.seek(d.from);let carry=0,was:number[]|undefined,gone=0
+  while(s[0]<d.to){
+   const v=speedAt(m,s[0]);carry+=2*v
+   while(carry>=1&&s[0]<d.to){if(carry<2)pose.previous.set(s);run.step({} as never,()=>{});carry--}
+   const q=pose.sample(s,carry),a=Math.sin(q[3]),b=Math.cos(q[3]),at=[q[0],q[1],q[2],q[1]+q[f]*a+q[f+2]*b,q[2]+q[f]*b-q[f+2]*a,q[f+1]+q[33]+q[17]]
+   if(was&&v<.3){
+    const t=at[0]-was[0],step=Math.hypot(at[1]-was[1],at[2]-was[2]);pictures++;low=Math.min(low,v)
+    if(t<1e-4)still++
+    // Metres for each tick of the ride: the pace of the horse stays, whatever the pace of the picture.
+    const now=step/t;if(gone&&Math.abs(now/gone-1)>.12)jerk++;gone=now
+    const hoof=Math.hypot(at[3]-was[3],at[4]-was[4],at[5]-was[5])/t;far=Math.max(far,hoof)
+   }else gone=0
+   was=at
+  }
+ }
+ console.log(`${pictures} pictures of slow motion, down to ${low.toFixed(3)}: ${still} stood, ${jerk} jumped, the hoof went at most ${(far*120).toFixed(0)} m/s`)
+ assert.ok(far*120<18,'A hoof goes some 14 m/s, and a jump would be faster');assert.ok(pictures>300);assert.equal(still,0);assert.equal(jerk,0)
+}
 if(process.env.SAY)console.log([...texts].sort().join('\n'))
 console.log(`${rounds} rounds, ${oneRail} with one rail`,kinds,causes)
 console.log(`${shots} shots`,names,`${poor} with a poor view, the biggest oxer from the front in ${lows} of ${oxers}, close to ${closeUps} hoofs`)
-assert.ok(rounds>=100&&oneRail>15&&touched>30);assert.ok(poor<shots*.02,'Shots that do not show him');assert.ok(lows>oxers*.7)
+assert.ok(rounds>=100&&oneRail>15&&touched>30);assert.ok(poor<shots*.02,'Shots that do not show the horse');assert.ok(lows>oxers*.7)
 void stops
