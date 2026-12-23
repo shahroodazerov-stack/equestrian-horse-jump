@@ -49,7 +49,7 @@ export async function fixed(set:Stage){
   async low(look:Horse,f:Fields):Promise<Show>{
    const l=bring(look,f)
    return t=>{
-    const to=V(.35,.85,0),point=world(V(1.42,Number(f.y??.02),Number(f.z??0)))
+    const to=V(.35,.85,0),point=world(V(Number(f.x??1.25),Number(f.y??.02),Number(f.z??0)))
     set.ground(l,l.pose(t,{heading:h,reach:point,near:Number(f.near??1),chew:Number(f.chew??0)}))
     return {from:world(orbit(to,Number(f.turn??70),Number(f.rise??4),Number(f.far??5.4))),to:world(to),fov:31,open:.02}
    }

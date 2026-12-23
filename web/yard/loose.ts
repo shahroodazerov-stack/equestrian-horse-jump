@@ -30,8 +30,8 @@ const drift=(t:number,s:number)=>.5*sin(t*.61+s*5.1)+.31*sin(t*1.07+s*9.7)+.19*s
 
 // --- Limits and habits, in metres, radians and seconds ----------------------
 export const limits={
- neckDown:-2.15,neckUp:.34,neckYaw:1.62,neckRoll:.30,     // all joints from the withers to the poll together
- headDown:-.95,headUp:.95,headYaw:.62,headRoll:.42,       // at the poll alone
+ neckDown:-2.32,neckUp:.34,neckYaw:1.62,neckRoll:.30,     // all joints from the withers to the poll together
+ headDown:-.95,headUp:1.5,headYaw:.62,headRoll:.42,       // at the poll alone
  jaw:.20,ear:2.6
 }
 const habit={
@@ -43,8 +43,9 @@ const habit={
 const run=new T.CatmullRomCurve3([V(.530,1.270,0),V(.655,1.415,0),V(.790,1.585,0),V(.925,1.765,0),V(1.080,1.969,0)])
 const links=7,bones=Array.from({length:links+1},(_,k)=>run.getPointAt(k/links))
 const names=bones.map((_,k)=>'Cervical'+k)
-// How the bend is shared. Lowering starts at the base, turning is spread out.
-const lowering=bones.map((_,k)=>(1-Math.exp(-2.5*k/links))/(1-Math.exp(-2.5)))
+// How the bend is shared. Lowering starts at the base and opens again towards
+// the poll. Turning is spread out.
+const lowering=bones.map((_,k)=>(.20+.80*(1-Math.exp(-2.2*k/links))/(1-Math.exp(-2.2)))*(1-.16*ease((k/links-.45)/.55)))
 const turning=bones.map((_,k)=>{const u=k/links;return .55*u+.45*ease(u)})
 export const lips=V(1.405,1.455,0),pollAt=V(1.080,1.969,0)
 
@@ -57,7 +58,11 @@ function limber(g:T.BufferGeometry,from:number[],first:number,scale:T.Vector3){
  const I=new Uint8Array(4*n),W=new Float32Array(4*n),p=V(),q=V()
  for(let v=0;v<n;v++){
   let neck=0;const rest:[number,number][]=[]
-  for(let k=0;k<4;k++){const j=index.getComponent(v,k),w=weight.getComponent(v,k);if(w<=0)continue;if(from.includes(j))neck+=w;else rest.push([j,w])}
+  for(let k=0;k<4;k++){const j=index.getComponent(v,k),w=weight.getComponent(v,k);if(w<=0)continue;
+   // A few strands at the poll hold on to the back by mistake and would stand
+   // up like a feather as soon as the head goes down.
+   if(j===0&&at.getX(v)*scale.x>.90)continue;
+   if(from.includes(j))neck+=w;else rest.push([j,w])}
   if(neck>0){
    p.fromBufferAttribute(at,v).multiply(scale);p.z=0
    // Nearest place along the bones, smoothly.
@@ -173,22 +178,33 @@ export function neckline(trunk:T.Matrix4,b:Bend){
 }
 const keep=(b:Bend):Bend=>({...b,pitch:clip(b.pitch,limits.neckDown,limits.neckUp),yaw:clip(b.yaw,-limits.neckYaw,limits.neckYaw),roll:clip(b.roll,-limits.neckRoll,limits.neckRoll),
  nod:clip(b.nod,limits.headDown,limits.headUp),twist:clip(b.twist,-limits.headYaw,limits.headYaw),tilt:clip(b.tilt,-limits.headRoll,limits.headRoll)})
-// Bring the lips to a point. Always from the same start, so the same point
-// gives the same neck.
-function reaching(trunk:T.Matrix4,to:T.Vector3,start:Bend){
- const local=to.clone().applyMatrix4(m0.copy(trunk).invert()),d=local.clone().sub(bones[0])
- const away=atan2(-d.z,max(.12,d.x)),flat=hypot(d.x,d.z),low=ease((1.35-local.y)/1.1)
- let b:Bend={...start,yaw:away*.80,twist:away*.24,roll:0,tilt:0,pitch:mix(-.35,-1.7,low),nod:mix(.10,.25,low),long:.02+.03*low}
- const p=V(),at=(x:Bend)=>{p.copy(lips).applyMatrix4(neckline(trunk,x).face).sub(to);return p}
- for(let i=0;i<9;i++){
-  b=keep(b);const e=at(b).clone(),h=.01
-  const J=(['pitch','nod','yaw'] as const).map(k=>at({...b,[k]:b[k]+h}).clone().sub(e).divideScalar(h))
-  // Damped least squares. The head keeps to its natural angle where it can.
-  const A=new T.Matrix3(),g=J.map(v=>v.dot(e)),damp=[.004,.012,.004]
-  A.set(J[0].dot(J[0])+damp[0],J[0].dot(J[1]),J[0].dot(J[2]),J[0].dot(J[1]),J[1].dot(J[1])+damp[1],J[1].dot(J[2]),J[0].dot(J[2]),J[1].dot(J[2]),J[2].dot(J[2])+damp[2])
-  const s=V(g[0],g[1],g[2]).applyMatrix3(A.invert());b.pitch-=clip(s.x,-.5,.5);b.nod-=clip(s.y,-.5,.5);b.yaw-=clip(s.z,-.5,.5)
+// Bring the lips to a point. The poll goes where the length of the head fits
+// between it and the point, with the neck as high as that allows, and the head
+// then turns to it. The same point always gives the same neck.
+const jib=lips.clone().sub(pollAt),muzzle=jib.length(),jibAngle=atan2(jib.y,jib.x)
+function reaching(trunk:T.Matrix4,to:T.Vector3):Bend{
+ const local=to.clone().applyMatrix4(m0.copy(trunk).invert()),away=atan2(-local.z,max(.30,local.x-.53))
+ const long=.015+.065*ease((1.1-local.y)/1.0),b:Bend={pitch:0,yaw:away*.85,roll:0,nod:0,twist:0,tilt:0,long},p=V(),q=new T.Quaternion()
+ const off=(pitch:number)=>p.copy(pollAt).applyMatrix4(neckline(trunk,{...b,pitch}).face).distanceTo(to)-muzzle
+ for(let round=0;round<4;round++){
+  // From the top down: the first height at which the head reaches.
+  let hi=limits.neckUp,at=off(hi),low=hi,best=hi,least=abs(at),found=at<=0
+  for(let k=1;k<=12&&!found;k++){
+   const next=limits.neckUp+(limits.neckDown-limits.neckUp)*k/12,v=off(next)
+   if(v<least){least=v;best=next}
+   if(v<=0){low=next;found=true}else{hi=next;at=v}
+  }
+  if(found&&at>0){for(let k=0;k<11;k++){const m=(hi+low)/2;if(off(m)>0)hi=m;else low=m}b.pitch=(hi+low)/2}
+  else if(!found){
+   // Too far away. The neck goes as near as it can.
+   let a0=best-.21,b0=best+.21;for(let k=0;k<10;k++){const m=a0+(b0-a0)*.382,n=b0-(b0-a0)*.382;if(off(m)<off(n))b0=n;else a0=m}b.pitch=clip((a0+b0)/2,limits.neckDown,limits.neckUp)
+  }else b.pitch=limits.neckUp
+  // The rest is a turn of the head, seen from the end of the neck.
+  b.nod=b.twist=0;const {face}=neckline(trunk,b);q.setFromRotationMatrix(face).invert()
+  const d=to.clone().sub(p.copy(pollAt).applyMatrix4(face)).applyQuaternion(q)
+  b.twist=clip(atan2(-d.z,hypot(d.x,min(0,d.y)*.6)),-limits.headYaw,limits.headYaw);b.nod=clip(atan2(d.y,hypot(d.x,d.z)*(d.x<0?-1:1))-jibAngle,limits.headDown,limits.headUp)
+  if(round<3)b.yaw=clip(b.yaw+(b.twist-.22*b.yaw)*.62,-limits.neckYaw,limits.neckYaw)
  }
- void flat
  return keep(b)
 }
 const lerpBend=(a:Bend,b:Bend,u:number):Bend=>({pitch:mix(a.pitch,b.pitch,u),yaw:mix(a.yaw,b.yaw,u),roll:mix(a.roll,b.roll,u),nod:mix(a.nod,b.nod,u),twist:mix(a.twist,b.twist,u),tilt:mix(a.tilt,b.tilt,u),long:mix(a.long,b.long,u)})
@@ -207,8 +223,8 @@ export function carriage(t:number,who:Temper,w:Wish={}){
  const lift=held[1],heldSide=held[0]<2?1:-1,hind=held[0]%2===0
  const swell=.0035*(i.breath+1.6*i.sigh)
  const roll=.010*i.side*(1-go)+.010*aside+.012*heldSide*lift+walk[3]
- const pitch=-.030*dip+.0016*i.breath+walk[4]-(hind?0:.012)*lift
- const y=-.052*dip+swell*.5-.004*lift+walk[1]-.004*abs(i.side)*(1-go)
+ const pitch=-.048*dip+.0016*i.breath+walk[4]-(hind?0:.012)*lift
+ const y=-.066*dip+swell*.5-.004*lift+walk[1]-.004*abs(i.side)*(1-go)
  const turn=walk[5]
  q0.setFromEuler(euler.set(roll,turn,pitch,'YZX'));const middle=V(0,1.22,0)
  const trunk=rigid(middle.clone().add(V(ahead+walk[0],y,shift*.62+.020*heldSide*lift+walk[2])),q0,middle)
@@ -232,7 +248,7 @@ export function carriage(t:number,who:Temper,w:Wish={}){
   const b:Bend={pitch:-.62,yaw:-.34*(aside||1),roll:.24*(aside||1),nod:.46,twist:-.12*(aside||1),tilt:.36*(aside||1)+.03*sin(9*t),long:.045}
   bend=lerpBend(bend,b,stretch)
  }
- if(target&&near>0)bend=lerpBend(bend,reaching(trunk,target,bend),near)
+ if(target&&near>0)bend=lerpBend(bend,reaching(trunk,target),near)
  bend.pitch+=go*walk[4]*-2.2
  bend=keep(bend)
  const {links:neck,face}=neckline(trunk,bend)
