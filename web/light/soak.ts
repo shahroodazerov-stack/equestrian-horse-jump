@@ -1,11 +1,11 @@
 // One way to make any lit material wet.
 //
-//   soakFor(course,low)            // before a place is built
-//   soak(material,'leather')       // for each material, any time after
+//   soak(material,'leather')       // where the material is made, whatever the weather
+//   soakFor(course,low)            // once for each place, before its first frame
 //   soakWith(now,seconds)          // once a frame, with what weatherAt wrote
 //
-// If no water falls or lies during the ride, nothing is touched: the same
-// program, the same pixels, no cost. Otherwise the shader of the material gets
+// If no water falls or lies during the ride, a material stays as it was: the
+// same program, the same pixels, no cost. Otherwise the shader of the material gets
 // three short pieces, behind whatever others have done to it. They work out how
 // much water this point holds, darken what has soaked it up, lay a film over it
 // and fill the hollows of level ground.
@@ -56,17 +56,18 @@ const now={value:new T.Vector4()}
 export type Shelter={map:T.Texture,area:[number,number,number,number],top:number}
 const roof={map:{value:null as T.Texture|null},area:{value:new T.Vector4()},top:{value:1}}
 let active=false,light=false,covered=false
-const soaked=new Set<T.Material>()
+// Everything that can get wet, without keeping any of it alive.
+const known=new WeakSet<T.Material>(),alive=new Set<WeakRef<T.Material>>()
 const label=()=>active?'-soak'+(light?'-low':'')+(covered?'-roof':''):''
 
-// Once for each place, before its materials are made. Returns whether anything will be wet.
+// Once for each place. Returns whether anything will be wet there.
 export function soakFor(c:Course,low:boolean,shelter?:Shelter){
  const was=label()
  active=everWet(conditionsOf(c));light=low;covered=!!shelter
  if(shelter){roof.map.value=shelter.map;roof.area.value.set(...shelter.area);roof.top.value=shelter.top}
  now.value.set(0,0,0,0)
- // Materials that outlive a place change with the weather of the next one.
- if(label()!==was)for(const m of soaked)m.needsUpdate=true
+ // Materials made before this, or kept from the last place, follow.
+ for(const ref of alive){const m=ref.deref();if(!m)alive.delete(ref);else if(label()!==was)m.needsUpdate=true}
  return active
 }
 export function soakWith(w:Weather,seconds:number){now.value.set(w.wet,w.rain,seconds%4096,w.gust)}
@@ -199,10 +200,8 @@ const before=(source:string,anchors:string[],text:string)=>{for(const a of ancho
 // Goes after everything else that changes the shader. What is wrapped later still
 // works, as long as it keeps the includes it finds.
 export function soak<M extends T.Material>(m:M,kind:Kind):M{
- if(!active||soaked.has(m))return m
- if(!(m instanceof T.MeshStandardMaterial||m instanceof T.MeshLambertMaterial))return m
- soaked.add(m)
- m.addEventListener('dispose',()=>soaked.delete(m))
+ if(known.has(m)||!(m instanceof T.MeshStandardMaterial||m instanceof T.MeshLambertMaterial))return m
+ known.add(m);alive.add(new WeakRef(m))
  const compile=m.onBeforeCompile,key=m.customProgramCacheKey,id=key.call(m),k=kinds[kind]
  m.customProgramCacheKey=()=>id+(active?label()+'-'+kind:'')
  m.onBeforeCompile=(shader,r)=>{
@@ -218,7 +217,7 @@ export function soak<M extends T.Material>(m:M,kind:Kind):M{
   if(covered)Object.assign(shader.uniforms,{soakRoof:roof.map,soakArea:roof.area,soakTop:roof.top})
   shader.fragmentShader=text
  }
- m.needsUpdate=true
+ if(active)m.needsUpdate=true
  return m
 }
 
@@ -227,7 +226,6 @@ export function soak<M extends T.Material>(m:M,kind:Kind):M{
 const wears:[RegExp,Kind][]=[[/^(hide|hair)-/,'coat'],[/^tack-(leather|guard)/,'leather'],[/^tack-steel/,'metal'],[/^tack-/,'cloth'],[/^complexion/,'skin'],[/^(rider-eye|brow)/,'skin']]
 const parts:[RegExp,Kind][]=[[/boot|leather|glove|rein/i,'leather'],[/shell|visor/i,'painted'],[/wool|twill|linen|cloth/i,'cloth'],[/hair|mane|tail/i,'coat'],[/skin/i,'skin']]
 export function soakPair(root:T.Object3D){
- if(!active)return
  root.traverse(o=>{
   if(!(o instanceof T.Mesh))return
   for(const m of [o.material].flat() as T.Material[]){
