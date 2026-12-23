@@ -42,7 +42,8 @@ Two slots in the save belong to the yard: `life` in each horse record and `yard`
 3. **Numbers and names that a save holds never change their meaning.** Add at the end.
 4. **Damage costs the damaged part, not the save.** Check what you read back and drop what does not fit.
 5. **What an onVenue part builds, it also clears away** in `dispose`.
-6. **No packed game, pictures of a comparison or films in the repository.** `dist/` and `evidence/` are ignored. Pictures for a review go to the pull request.
+6. **Every word a player reads goes through `tr`, `counted` or `say`.** See [text.md](text.md).
+7. **No packed game, pictures of a comparison or films in the repository.** `dist/` and `evidence/` are ignored. Pictures for a review go to the pull request.
 
 ## New files that ship
 

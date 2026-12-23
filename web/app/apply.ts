@@ -1,3 +1,4 @@
+import {tr} from '../../content/text'
 import {Course} from '../../content/courses'
 import {FrameBudget} from '../budget'
 import {mirror} from '../disk'
@@ -5,7 +6,7 @@ import {save} from '../vault'
 import {toast} from './format'
 import {input} from './input'
 import {app} from './state'
-export function persist(){mirror('progress',app.disk);save(app.disk).catch(()=>{app.storeOK=false;toast('Storage unavailable. This ride remains in this tab. Export it from Settings.')})}
+export function persist(){mirror('progress',app.disk);save(app.disk).catch(()=>{app.storeOK=false;toast(tr`Storage unavailable. This ride remains in this tab. Export it from Settings.`)})}
 export function settings(){
  input.cfg=app.cfg;app.audio.set(app.cfg)
  if(app.view)Object.assign(app.view.optics,{blur:app.cfg.blur,shake:app.cfg.shake,depth:Number(app.cfg.depth)})
