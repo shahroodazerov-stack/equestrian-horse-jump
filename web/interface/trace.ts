@@ -10,10 +10,8 @@ import type {Ride} from '../vault'
 export type Point={x:number,y:number,speed:number,tick:number,metres:number}
 export type Room={fore?:number,hind?:number}
 export type Trace={line:Point[],room:Map<number,Room>}
-const done=new WeakMap<Ride,Trace>()
 const clean=.046 // Metres above the rail that count as clear.
 export function trace(ride:Ride,c:Course=ride.c,core=coreOf(ride.version)):Trace{
- const had=done.get(ride);if(had)return had
  const run=new Run(core,c,ride.horse,ride.help,ride.fatigue,ride.start,ride),s=run.s
  const line:Point[]=[],room=new Map<number,Room>(),old=new Float32Array(12)
  let metres=0,lift=0,index=-1,last=-99
@@ -39,5 +37,5 @@ export function trace(ride:Ride,c:Course=ride.c,core=coreOf(ride.version)):Trace
    }
   }
  }
- const all={line,room};done.set(ride,all);return all
+ return {line,room}
 }

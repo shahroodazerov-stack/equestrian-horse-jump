@@ -11,6 +11,7 @@ import {coreOf} from '../../riding-core'
 import {Run} from '../../run'
 import {field,judgeJump,placed,ranked,styleScore,twoRounds,type Line,type Mark} from '../../show'
 import {empty} from '../../sim'
+import {report} from '../../interface/report'
 import {btn,panel} from '../../ui'
 import {Ride} from '../../vault'
 import {page} from '../flow'
@@ -40,7 +41,7 @@ export function classResult(r:{status:number,score:number,time:number}):Outcome{
  if(place&&(!old||place<old))career.places[of.id]=place
  return {rows,place,waiting:false,class:of}
 }
-function fieldReport(ride:Ride){
+export function fieldReport(ride:Ride){
  const rows=splitSheet(ride)
  if(rows.length<2)return ''
  const lines=rows.map(v=>{
@@ -50,9 +51,14 @@ function fieldReport(ride:Ride){
  const header='<span class="tag">Sectors</span><p class="splits">A circle lowers the speed of its sector. Load is how tired the horse is at the end of it.</p>'
  return header+table(['Sector','Split','m/min','Load','Faults','Line'],lines,'Cross-country sector splits')
 }
+// Jumping and cross-country are written on the report of web/interface. The
+// sheet of marks below is for dressage.
 export function results(){
  // After a career round Esc leads back to the show, not out of the career.
  page('results',app.course.entry?'career':'home')
+ if(app.course.mode===1)marks();else report()
+}
+function marks(){
  const r=app.lastResult,d=app.course.mode===1,res=r.result,q=app.round,out=app.outcome,lesson=app.lessonAt,own=app.course.entry?career.after():undefined
  const sheet=reduceSheet(r.events,r.marks,d)
  const miss=sheet.events.find(e=>[6,7,8,14,15].includes(e.type))
@@ -93,14 +99,14 @@ function jumpMarks(r:Ride):JumpMark[]{
  })
  return list
 }
-function leaders(out:Outcome){
+export function leaders(out:Outcome){
  const rows=ranked(out.rows),mine=rows.findIndex(q=>q.you),two=twoRounds(out.class)&&!out.waiting
  const shown=rows.map((q,i)=>({q,i})).filter(({i})=>i<(mine<8?8:7)||i===mine)
  const cell=(faults:number,t:number)=>`<td>${faults===99?'':faults}</td><td>${faults===99?'Eliminated':time(t)}</td>`
  return table(['','Rider','Horse',...two?['Round','','Jump-off','']:['Faults','Time']],shown.map(({q,i})=>`<tr class="${q.you?'me':''}"><td>${q.out?'':i+1}</td><td>${teamFlag(q.team)}${q.name}</td><td>${q.horse}</td>${q.out?'<td></td><td>Eliminated</td>'+(two?'<td></td><td></td>':''):cell(q.faults,q.time)+(two?q.off?cell(q.off.faults,q.off.time):'<td></td><td></td>':'')}</tr>`),'Standings').replace('class="scroll"','class="scroll leaders"')
 }
 const reelCams=[3,7,5]
-function rollReel(jumps:JumpMark[]){
+export function rollReel(jumps:Pick<JumpMark,'grade'|'tick'|'height'>[]){
  if(!jumps.length)return
  const order=[...jumps].sort((a,b)=>Number(b.grade===0)-Number(a.grade===0)||b.height-a.height).slice(0,3)
  app.reel={run:new Run(coreOf(app.lastResult.version),app.course,app.horse,app.lastResult.help,app.lastResult.fatigue,app.lastResult.start,app.lastResult),ticks:order.map(q=>q.tick),i:0,at:0}
