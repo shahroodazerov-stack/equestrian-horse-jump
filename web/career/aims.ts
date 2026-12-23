@@ -20,7 +20,7 @@ export type Aim=
  |{k:'new',h:number,place:string,at:number}                        // a place you have not ridden at
  |{k:'home',h:number}                                              // a week in the field
  |{k:'start',h:number,place:string,at:number}
- |{k:'dublin',h:number,at:number}|{k:'even',h?:number,at:number}   // a promise
+ |{k:'dublin',h:number,at:number,tall?:number}|{k:'even',h?:number,at:number}   // a promise
  |{k:'licence',h:number}|{k:'level',h:number,level:number,place:string,at:number}
  |{k:'summer',h:number,tall:number}
  |{k:'duel',who:Rider,you:number,they:number}
@@ -57,7 +57,7 @@ export function aims(m:Memory,o:Now):Aims{
   facts.near=rounds(m,{h}).slice(-1);return {k:'start',h,...at}
  }
  function season():Aim{
-  const v=open(m,'philippa').find(v=>v.what==='clear'&&seasonOf(v.until)===seasonOf(o.at)&&v.h!==undefined);if(v){facts.season=[v];return {k:'dublin',h:v.h!,at:v.until}}
+  const v=open(m,'philippa').find(v=>(v.what==='clear'||v.what==='dublin')&&seasonOf(v.until)===seasonOf(o.at)&&v.h!==undefined);if(v){facts.season=[v];return {k:'dublin',h:v.h!,at:v.until,...(v.n?{tall:v.n}:{})}}
   const e=open(m,'philippa','even')[0];if(e){facts.season=[e];return {k:'even',h:o.horses.find(q=>m.horses[q.h]?.owner==='philippa')?.h,at:e.until}}
   if(o.licensed===false)return {k:'licence',h}
   // The next door that is nearly open, if somebody has looked it up.

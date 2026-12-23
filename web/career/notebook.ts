@@ -147,6 +147,7 @@ export function entries(m:Memory,h:number):Entry[]{
  function quietWeek(at:number){const f=all(m,'home').find(f=>f.at>at&&f.at<at+7);return f&&f.at<until?f.at:0}
  for(const f of all(m,'raised'))if(f.h===h&&f.tall>=125&&held(f.at)&&!rs.some(r=>r.at===f.at))add(f.at,'raised',f.tall>=140?52:40,[f],{tall:f.tall})
  {const no=trades(m,h).filter(t=>t.what==='refused');no.forEach((t,i)=>add(t.at,i?'refused.2':'refused',i?70:82,[t],{money:t.price}))}
+ for(const f of all(m,'body'))if(f.h===h&&f.what==='hurt'&&!f.weeks)add(f.at,'warm',91,[f])
  for(const f of all(m,'body'))if(f.h===h&&(f.what!=='hurt'||f.weeks))if(f.what!=='sour')add(f.at,f.what,{hurt:96,sound:88,shoe:56}[f.what],[f],{num:{gap:f.weeks??0}})
  for(const t of trades(m)){
   if(t.h===h||!held(t.at)||t.h<1||!m.horses[t.h])continue
@@ -165,7 +166,7 @@ export function entries(m:Memory,h:number):Entry[]{
   add(gone.at,gone.what==='retired'?'retired.home':me.owner?'left':'sold',100,[gone],{num:{starts:n,clear:clean}})
   // A book that is shut is opened again for a letter.
   for(const s of said(m))if(s.h===h&&s.at>gone.at){
-   if(s.scene==='sixoclock')add(s.at,s.take?'letter.eats':'letter.six',95,[s,gone]);if(s.scene==='ditch'&&(s.take??0)>1)add(s.at,'letter.ditch',95,[s,gone]);if(s.scene==='notforsale')add(s.at,'letter.box',95,[s,gone]);if(s.scene==='seen'){const p=all(m,'round').find(r=>r.at===s.at)?.place;if(p)add(s.at,'seen',95,[s,gone],{then:{at:s.at,place:p}})}
+   if(s.scene==='sixoclock')add(s.at,s.take?'letter.eats':'letter.six',95,[s,gone]);if(s.scene==='ditch'&&(s.take??0)>1)add(s.at,'letter.ditch',95,[s,gone]);if(s.scene==='hishand'&&!s.take)add(s.at,'letter.pages',95,[s,gone]);if(s.scene==='inthepost'&&!s.take)add(s.at,'letter.barrow',95,[s,gone]);if(s.scene==='notforsale')add(s.at,'letter.box',95,[s,gone]);if(s.scene==='seen'){const p=all(m,'round').find(r=>r.at===s.at)?.place;if(p)add(s.at,'seen',95,[s,gone],{then:{at:s.at,place:p}})}
   }
  }
  return out.sort((a,b)=>a.at-b.at||b.z-a.z)

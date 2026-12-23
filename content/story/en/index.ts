@@ -7,4 +7,5 @@ import {luana} from './luana'
 import {valentin} from './valentin'
 import {bigday} from './bigday'
 import {rivals} from './rivals'
-export const en:Texts={...hanneke,...tomek,...philippa,...halvard,...luana,...valentin,...bigday,...rivals}
+import {owner} from './owner'
+export const en:Texts={...hanneke,...tomek,...philippa,...halvard,...luana,...valentin,...bigday,...rivals,...owner}

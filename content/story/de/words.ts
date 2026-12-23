@@ -72,7 +72,7 @@ export function wordsDe(m:Memory,f:Found,o:Moment):Record<string,string>{
  if(f.less)out.less=number(f.less)
  if(f.until)out.until=month(f.until)
  if(f.score){const w=Math.max(...f.score)>12?String:number;out.you=w(f.score[0]);out.they=w(f.score[1])}
- for(const [k,v] of Object.entries(f.num??{}))out[k]=k==='nth'?nth(v):['shows','wins','met','ahead','front','behind'].includes(k)?times(v):['a','b','n'].includes(k)?noun(v):number(v)
+ for(const [k,v] of Object.entries(f.num??{}))out[k]=k==='off'?weeks(v):k==='togo'?v===1?'einer Woche':weeks(v):k==='nth'?nth(v):['shows','wins','met','ahead','front','behind'].includes(k)?times(v):['a','b','n'].includes(k)?noun(v):number(v)
  for(const k of ['n','prev','most'])if(f.num?.[k]!==undefined)out[k+'_']=noun(f.num[k])
  Object.assign(out,f.name)
  return out

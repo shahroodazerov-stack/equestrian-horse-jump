@@ -43,6 +43,9 @@ export type Effect=
  |{k:'rest',h:number,until:number}                         // stays at home up to and including that week
  |{k:'sell',h:number,to:Who,price:number}
  |{k:'refuse',h:number,to:Who,price:number}
+ |{k:'leave',h:number}                                     // back to its owner, who has somebody else for it
+ |{k:'hurt',h:number,weeks?:number}                        // lame for so long, or without a number a leg that is only warm
+ |{k:'sound',h:number}
  |{k:'horse',from:Who,name:string,sex:number,age:number,ready:number,scope:number}
  |{k:'vow',to:Who,what:string,until:number,h?:number,place?:string,n?:number}
  |{k:'dream',dream:Dream}
@@ -127,7 +130,9 @@ export function read(m:Memory,t:Told,lang:Lang='en'):Reading{
 // answered. The second Said takes the place of the first. A promise is a fact
 // of its own with a number, which later says whether it was kept.
 export function remember(m:Memory,t:Told,answer?:number):{said:Said,vows:Vow[],dream?:Dream,effects:Effect[]}{
- const o=t.moment,when={at:o.at,...(o.day!==undefined?{day:o.day}:{})},effects=answer===undefined?[]:t.effects?.[answer]??[]
+ const o=t.moment,when={at:o.at,...(o.day!==undefined?{day:o.day}:{})},asks=!!textsOf('en')[t.scene][t.take].answers?.length
+ // What happens by itself happens when it is said. The rest waits for an answer.
+ const effects=t.effects?.[asks?answer??-1:0]??[]
  let id=m.next
  const promised=effects.flatMap((e):Vow[]=>e.k==='vow'?[{k:'vow',...when,id:id++,to:e.to,what:e.what,until:e.until,...(e.h!==undefined?{h:e.h}:{}),...(e.place?{place:e.place}:{}),...(e.n!==undefined?{n:e.n}:{})}]:[])
  const dream=effects.find(e=>e.k==='dream')
@@ -143,6 +148,8 @@ export function settle(m:Memory,now:number):Kept[]{
   const since=rounds(m,{h:v.h,from:v.at}).filter(r=>r.at>v.at||(r.day??0)>=(v.day??0)),end=(k:'kept'|'broke',at:number,day?:number):Kept[]=>[{k,at,...(day!==undefined?{day}:{}),vow:v.id}]
   switch(v.what){
    case 'clear':{const r=since.find(r=>r.place===v.place&&!r.stage&&clear(r)&&r.at<=v.until);return r?end('kept',r.at,r.day):now>v.until?end('broke',v.until+1):[]}
+   // The second note has a height on it, and a summer.
+   case 'dublin':{const r=since.find(r=>r.place===v.place&&!r.stage&&clear(r)&&r.tall>=(v.n??0)&&r.at>v.until-9&&r.at<=v.until);return r?end('kept',r.at,r.day):now>v.until?end('broke',v.until+1):[]}
    // No water above this height until then.
    case 'low':{const r=since.find(r=>r.at<=v.until&&r.tall>(v.n??0)&&has(r,'water').length);return r?end('broke',r.at,r.day):now>v.until?end('kept',v.until+1):[]}
    // The week after the next show belongs to the horse. That week is `until`.

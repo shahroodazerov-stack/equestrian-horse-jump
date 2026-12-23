@@ -65,7 +65,7 @@ export function wordsEn(m:Memory,f:Found,o:Moment):Record<string,string>{
  if(f.less)out.less=number(f.less)
  if(f.until)out.until=month(f.until)
  if(f.score){const w=Math.max(...f.score)>12?String:number;out.you=w(f.score[0]);out.they=w(f.score[1])}
- for(const [k,v] of Object.entries(f.num??{}))out[k]=k==='pos'||k==='nth'?ordinal(v):k==='shows'||k==='wins'||k==='met'||k==='ahead'?times(v):k==='rank'?number(v).replace(/^one hundred/,'hundred'):number(v)
+ for(const [k,v] of Object.entries(f.num??{}))out[k]=k==='off'||k==='togo'?weeks(v):k==='pos'||k==='nth'?ordinal(v):k==='shows'||k==='wins'||k==='met'||k==='ahead'?times(v):k==='rank'?number(v).replace(/^one hundred/,'hundred'):number(v)
  Object.assign(out,f.name)
  return out
 }

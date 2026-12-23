@@ -486,6 +486,9 @@ export const notebook:Notes={
  'hurt':[
   'Ein Bein ist warm. {Weeks}. {Er} steht im Bach und denkt, das war {sein}e Idee.',
   'Lahm. {Weeks}. Schritt an der Hand, zweimal am Tag, bis zum Tor und zurück.'],
+ 'warm':[
+  'Vorne links warm. Gemeldet. Dublin trotzdem.',
+  'Vorne links viermal kaltes Wasser. Die anderen drei Beine wollen auch welches.'],
  'sound':[
   'Auf der Straße vorgetrabt. Klar. {Er} wollte, dass die Straße länger ist.',
   'Alle vier Beine kalt. Vorgetrabt, eins, zwei, eins, zwei. Gut.'],
@@ -544,6 +547,10 @@ export const notebook:Notes={
   'Keine Turniere mehr. Das Tor zur Wiese bleibt offen. {Er} geht raus und rein und zählt nichts.',
   'Eisen runter, für immer. {Er} geht wie auf Teppich.',
   'Der Name ist noch an der Tür. Die Nummer ist von der Trense ab.'],
+ 'letter.pages':[
+  'Vier Seiten aus diesem Heft hängen dort hinter Glas. Die Schrift hätte besser sein können.'],
+ 'letter.barrow':[
+  'Den neuen Leuten wegen der Schubkarre geschrieben. Steht auf Seite eins, aber die haben sie ja nicht.'],
  'letter.six':[
   see('Ein Brief, klein gefaltet. Um sechs guckt {er} über die Tür, steht darin.')],
  'letter.eats':[

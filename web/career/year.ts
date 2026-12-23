@@ -114,20 +114,23 @@ function threads(m:Memory,season:number):Thread[]{
   },undefined,(near??z).fact.at)
  }
  // --- A promise to Philippa -----------------------------------------------------------
- for(const v of vows(m,'philippa','clear')){
+ for(const v of [...vows(m,'philippa','clear'),...vows(m,'philippa','dublin')]){
   const h=v.h;if(h===undefined||!own.includes(h)||v.at>to)continue
-  const s=settled(m,v),now=s&&s.at>=from&&s.at<=to?s:undefined;if(s&&!now)continue
-  const mine=R.filter(r=>r.h===h&&!r.stage),dublin=mine.filter(r=>r.place===v.place),note=heard('note',q=>q.at===v.at),kept=now?.k==='kept'?dublin.find(r=>r.at===now.at&&clear(r)):undefined
-  if(!note&&!dublin.length&&!now)continue
+  const s=settled(m,v),now=s&&s.at>=from&&s.at<=to?s:undefined,later=vows(m,'philippa',v.what).find(w=>w.h===h&&w.id>v.id);if(s&&!now||later&&later.at<from)continue
+  const mine=R.filter(r=>r.h===h&&!r.stage),dublin=mine.filter(r=>r.place===v.place),note=heard('note',q=>q.at===v.at),cond=heard('condition',q=>q.at===v.at),kept=now?.k==='kept'?dublin.find(r=>r.at===now.at&&clear(r)):undefined
+  if(!note&&!cond&&!dublin.length&&!now)continue
   weave('promise','p'+v.id,kept?95:now?85:56+(note?8:0),{h,place:v.place},{place:v.place},(add,say)=>{
-   if(note){say(note,98);add(note.at,'promise.note',97,[note]);add(note.at,note.answer===1?'promise.later':'promise.yes',94,[v])}else add(from,'promise.old',99,[v])
+   if(note){say(note,98);add(note.at,'promise.note',97,[note]);add(note.at,note.answer===1?'promise.later':'promise.yes',94,[v])}else if(cond){say(cond,98,{tall:v.n});add(cond.at,'second.yes',94,[v])}else add(from,v.n?'second.old':'promise.old',99,[v])
    if(note&&mine[0])add(mine[0].at,'promise.first',58,[mine[0]],spot(mine[0]),{round:mine[0],show:true})
    const tried=kept?dublin.slice(0,dublin.indexOf(kept)):dublin;tried.slice(0,2).forEach((r,i)=>add(r.at,i?'promise.tryagain':'promise.try',88,[r],spot(r),{round:r,show:true}))
    const phone=heard('phone',q=>q.h===h&&q.answer!==undefined&&!(kept&&q.at>=kept.at)),r=phone&&roundAt(phone.at,h);if(phone&&r)say(phone,76,{...spot(r),facts:[r]},answered(phone));if(phone&&phone.answer)say(heard('heard',q=>q.h===h&&q.at>phone.at),70)
+   const leg=heard('legs',of(h));if(leg)say(leg,93,{},'said.legs.a'+(leg.answer??2));say(heard('bill',of(h)),92);say(heard('trot',of(h)),58)
    const aug=heard('august',q=>q.h===h);if(aug&&!(now&&aug.at>now.at))say(aug,66)
    if(kept){const way=mine.filter(r=>r.at>=v.at&&r.at<kept.at);if(way.length>1)add(kept.at-.5,'promise.way',60,way,{num:{n:way.length,k:way.filter(clear).length}});add(kept.at,'promise.kept',99,[v,kept],spot(kept),{round:kept,show:true});say(heard('slowly',q=>q.at===kept.at),90);const res=resultOf(m,kept);if(res?.pos&&res.pos<9)add(kept.at,'promise.pos',56,[res],{num:{pos:res.pos,of:res.of}})}
    else if(now){add(now.at,'promise.broke',98,[v,now]);say(heard('september',q=>q.at>=now.at),88)}
-   add(to,'promise.end.'+(kept?'kept':now?'broke':'open'),99,[v,...(now?[now]:[])],{num:{age:age(h)}})
+   const lorry=heard('thelorry',of(h));if(lorry)say(lorry,95,{},'said.thelorry.a'+(lorry.answer===1?1:0));if(later)say(heard('waits',of(h)),84);if(kept)say(heard('thecost',q=>q.h===h&&q.take===0),70)
+   const lame=kept&&all(m,'body').some(b=>b.h===h&&b.at===kept.at&&b.weeks)
+   add(to,lame?'second.end.cost':lorry?'second.end.'+(lorry.answer===1?'gone':'pages'):later?'second.end.later':kept&&v.n?'second.end.kept':'promise.end.'+(kept?'kept':now?'broke':'open'),99,[v,...(now?[now]:[]),...(lorry?[lorry]:later?[later]:[])],{num:{age:age(h)}})
   })
  }
  // --- A horse that went -------------------------------------------------------------------

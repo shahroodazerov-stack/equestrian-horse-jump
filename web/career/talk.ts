@@ -62,7 +62,7 @@ export function talker(h:Host){
   if(!asked.has(id)){
    if(shown)silence(shown)
    const all=list.map(w=>moment(w,more)),told=all.length>1?nearest(h.memory(),all):scene(h.memory(),all[0]),open:Open|undefined=told&&{told}
-   asked.set(id,open);if(open&&!words(open).answers.length)write(open)
+   asked.set(id,open);if(open&&!words(open).answers.length){const r=write(open);for(const e of r.effects)carry(e,r.vows)}
    h.store()
   }
   const open=asked.get(id);if(open)shown=open
@@ -81,6 +81,10 @@ export function talker(h:Host){
    // same has not been stopped, only seen.
    case 'rest':if(y.plan)for(const s of y.plan.stops)if(stamp(c.season,s.week)<=e.until&&s.week>y.week)s.h=s.h.filter(id=>id!==e.h);return true
    case 'sell':(y.deals??=[]).push({h:e.h,price:e.price,to:e.to});settleDeals();return true
+   // She sends for it. It goes when the week is over, like every horse that goes.
+   case 'leave':(y.deals??=[]).push({h:e.h,price:0,to:'philippa'});return false
+   case 'hurt':{const q=horse(e.h);if(q&&e.weeks)q.fresh=Math.min(q.fresh,12);m.facts.push({k:'body',at:week(),h:e.h,what:'hurt',...(e.weeks?{weeks:e.weeks}:{})});return true}
+   case 'sound':m.facts.push({k:'body',at:week(),h:e.h,what:'sound'});return true
    case 'refuse':m.facts.push({k:'trade',at:week(),what:'refused',h:e.h,price:e.price,to:e.to});return false
    case 'horse':{
     const id=y.nextHorse++,look=[4,2,3,5,1,0].find(k=>!y.horses.some(q=>q.look===k))??4
@@ -98,7 +102,9 @@ export function talker(h:Host){
   const c=h.life(),y=c.state!,m=h.memory();if(y.visit||!y.deals)return
   for(const d of y.deals){
    const q=y.horses.find(p=>p.id===d.h);if(!q||y.horses.length<2)continue
-   c.cash+=d.price-K.saleOf(q);K.sell(c,q.id);m.facts.push({k:'trade',at:week(),what:'sold',h:d.h,price:d.price,to:d.to})
+   const v=K.saleOf(q);if(!K.sell(c,q.id))continue
+   // The books hold what was paid and not what the horse is worth.
+   c.cash+=d.price-v;y.sums.horses=(y.sums.horses??0)+d.price-v;m.facts.push({k:'trade',at:week(),what:'sold',h:d.h,price:d.price,to:d.to})
    if(d.to==='valentin'&&wants(q))takes(y.world,'valentin',q)
   }
   delete y.deals

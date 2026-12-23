@@ -20,7 +20,7 @@ export function aimsDe(m:Memory,a:Aim,now:number):string{
   case 'new':return `Zum ersten Mal nach ${place(a.place)}, mit ${h}.`
   case 'home':return `Eine Woche Wiese für ${h}.`
   case 'start':return `Mit ${h} ${in_} über den Parcours, und ${mare?'sie':'er'} geht zufrieden nach Hause.`
-  case 'dublin':return `Mit ${h} null in Dublin, bis ${month(a.at)}. Philippa hat es mit Bleistift aufgeschrieben.`
+  case 'dublin':if(a.tall)return `Mit ${h} in Dublin null über ${(a.tall/100).toFixed(2).replace('.',',')}, bis Ende August. In Klammern steht noch ein Name.`;return `Mit ${h} null in Dublin, bis ${month(a.at)}. Philippa hat es mit Bleistift aufgeschrieben.`
   case 'even':return `Bis ${month(a.at)} aus den roten Zahlen. Philippa möchte eine Null sehen.`
   case 'licence':return `Drei gute Runden über 1,30 mit ${h}, dann stehen dir die Turniere im Ausland offen.`
   case 'level':return `Mit ${h} im ${month(a.at)} nach ${place(a.place)}, zum ersten Mal ${levels[a.level]}.`

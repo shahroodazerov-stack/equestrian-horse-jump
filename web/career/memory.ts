@@ -124,7 +124,9 @@ export const earnest=(m:Memory,from=0,to=1e9)=>meetings(m,'halvard',from,to).fil
 // --- Promises ---------------------------------------------------------------------
 export const settled=(m:Memory,v:Vow)=>all(m,'kept','broke').find(f=>f.vow===v.id)
 export const vows=(m:Memory,to?:Who,what?:string)=>all(m,'vow').filter(v=>(!to||v.to===to)&&(!what||v.what===what))
-export const open=(m:Memory,to?:Who,what?:string)=>vows(m,to,what).filter(v=>!settled(m,v))
+// A date that was moved in time is not broken. The new one stands in its place.
+export const moved=(m:Memory,v:Vow)=>v.h!==undefined&&v.to==='philippa'&&vows(m,v.to,v.what).some(w=>w.h===v.h&&w.id>v.id)
+export const open=(m:Memory,to?:Who,what?:string)=>vows(m,to,what).filter(v=>!settled(m,v)&&!moved(m,v))
 export const overdue=(m:Memory,now:number,to?:Who)=>open(m,to).filter(v=>v.until<now)
 
 // --- What was said -----------------------------------------------------------------
@@ -139,7 +141,9 @@ const half:Record<Who,number>={hanneke:36,tomek:30,philippa:40,halvard:14,luana:
 type Rule={who:Who,why:string,n:number,half?:number,find:(m:Memory,now:number)=>Fact[]}
 const tired=62
 const bad=(r:Round)=>!!r.stops?.length||r.faults>8
-const liked=(m:Memory,f:Trade)=>f.what==='sold'&&rounds(m,{h:f.h}).filter(r=>r.stage===0&&r.faults<=4&&done(r)).length>3
+// A horse that goes back to its owner was not sold by you.
+const parted=(m:Memory,f:Trade)=>f.what==='sold'&&!m.horses[f.h]?.owner
+const liked=(m:Memory,f:Trade)=>parted(m,f)&&rounds(m,{h:f.h}).filter(r=>r.stage===0&&r.faults<=4&&done(r)).length>3
 const rules:Rule[]=[
  {who:'hanneke',why:'rested',n:1.4,find:m=>all(m,'home').filter(f=>f.rested?.length&&f.open)},
  {who:'hanneke',why:'retired',n:1.6,find:m=>rounds(m).filter(r=>r.end===Ends.Retired&&(bad(r)||r.faults>3))},
@@ -147,7 +151,7 @@ const rules:Rule[]=[
  {who:'hanneke',why:'tired',n:-2,find:m=>rounds(m,{stage:0}).filter(r=>r.fresh<tired)},
  {who:'hanneke',why:'sold',n:-2.6,half:52,find:m=>trades(m).filter(f=>liked(m,f))},
  {who:'tomek',why:'rested',n:.8,find:m=>all(m,'home').filter(f=>f.rested?.length)},
- {who:'tomek',why:'sold',n:-3,half:78,find:m=>trades(m).filter(f=>f.what==='sold')},
+ {who:'tomek',why:'sold',n:-3,half:78,find:m=>trades(m).filter(f=>parted(m,f))},
  {who:'tomek',why:'old',n:4,half:300,find:m=>trades(m).filter(f=>f.what==='retired')},
  {who:'tomek',why:'soon',n:-1,find:m=>rounds(m,{stage:0}).filter(r=>r.fresh<70&&rounds(m,{h:r.h,from:r.at-1,to:r.at-1}).length>0)},
  {who:'philippa',why:'kept',n:4,find:m=>all(m,'kept','broke').filter(k=>k.k==='kept'&&all(m,'vow').some(v=>v.id===k.vow&&v.to==='philippa'))},

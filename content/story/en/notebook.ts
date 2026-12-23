@@ -486,6 +486,9 @@ export const notebook:Notes={
  'hurt':[
   'One leg is warm. {Weeks}. {He} stands in the stream and thinks it is his idea.',
   'Lame. {Weeks}. Walks in hand, twice a day, to the gate and back.'],
+ 'warm':[
+  'Left front, warm. Reported. Dublin all the same.',
+  'Cold water on the left front, four times. The other three legs want some as well.'],
  'sound':[
   'Trotted {him} up the road. Sound. {He} wanted the road to be longer.',
   'All four legs are cold. Trotted out, one, two, one, two. Good.'],
@@ -544,6 +547,10 @@ export const notebook:Notes={
   'No more shows. The gate to the field stays open. {He} goes in and out and counts nothing.',
   'Shoes off, for good. {He} walks as on a carpet.',
   'The name is still on the door. The number is off the bridle.'],
+ 'letter.pages':[
+  'Four pages out of this book are hanging behind glass there. The handwriting could have been better.'],
+ 'letter.barrow':[
+  'Wrote to {his} new people about the wheelbarrow. It’s on page one, but they haven’t got page one.'],
  'letter.six':[
   see('A letter, folded small. {He} looks over the door at six, it says.')],
  'letter.eats':[
