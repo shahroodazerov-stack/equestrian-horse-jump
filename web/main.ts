@@ -1304,7 +1304,7 @@ function loop(now:number){
    view.land.guide?.(guide?run.path:undefined,run.j)
    const wide=opening&&live&&s[5]===0&&s[25]<0&&now<openUntil
    if(opening&&!wide&&openUntil){opening=false;view.reset()}
-   view.draw(pose,dt,pose[0]/120,wide?7:cam,cfg.reduced,cfg.dist,cfg.fov,salute,rep?bottomInset:0,run.sinceTouchdown(pose),rep&&(run.rec.id==='push'||run.rec.id==='stance'||run.rec.id==='extension'),rep&&run.rec.id==='rise-old',run.prepared,run.leanAt(pose),run.lookAt(pose),run.rec.version,run.travelAt(pose),run.shoesAt(pose),run.rails)
+   view.draw(pose,dt,pose[0]/120,wide?course.mode===0||course.mode===3?9:7:cam,cfg.reduced,cfg.dist,cfg.fov,salute,rep?bottomInset:0,run.sinceTouchdown(pose),rep&&(run.rec.id==='push'||run.rec.id==='stance'||run.rec.id==='extension'),rep&&run.rec.id==='rise-old',run.prepared,run.leanAt(pose),run.lookAt(pose),run.rec.version,run.travelAt(pose),run.shoesAt(pose),run.rails)
    if(rep&&(run.rec.id==='rise'||run.rec.id==='rise-old')){
     const t=s[0],step=t<721?'Canter':t<781?'Approach':t===781?'Takeoff':t<800?'Fold':t<828?'Rein release':t<849?'Crest':t<875?'Descent':'Landing'
     el('moment').textContent=t+' · '+step
