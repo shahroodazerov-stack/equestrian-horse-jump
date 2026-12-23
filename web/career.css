@@ -2,7 +2,7 @@
 .career header{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem 2.4rem;flex-wrap:wrap}
 .career header h2{flex:0 1 auto}
 .career header .kicker{flex:1 0 auto;align-self:flex-end;margin:0;padding-bottom:.2em;order:0}
-.purse{display:flex;gap:2.4rem;margin-left:auto;text-align:right}
+.wallet{display:flex;gap:2.4rem;margin-left:auto;text-align:right}
 .fig>span{display:block;font-size:.86em;color:var(--soft)}
 .fig b{display:block;font-size:1.32em;font-weight:620;letter-spacing:-.012em;line-height:1.2;white-space:nowrap}
 .fig small{display:block;color:var(--dim)}
@@ -65,12 +65,12 @@
 .letter .inline{margin-top:.6em}
 .letter b{color:var(--white)}
 .market small i{display:none;font-style:normal}
-.plain{font-size:.95em}
-.plain td{padding:.42em .7em .42em 0;color:var(--soft)}
-.plain td:last-child{text-align:right;padding-right:.2em}
-.plain tr.me td:last-child{padding-right:.6em}
-.plain tr.me td{color:var(--ink)}
-.goals td{white-space:normal}
+.ledger{font-size:.95em}
+.ledger td{padding:.42em .7em .42em 0;color:var(--soft)}
+.ledger td:last-child{text-align:right;padding-right:.2em}
+.ledger tr.me td:last-child{padding-right:.6em}
+.ledger tr.me td{color:var(--ink)}
+.aims td{white-space:normal}
 tr.won td{color:var(--gold)}
 /* Tables */
 .r1 :is(td,th):nth-child(1),.r2 :is(td,th):nth-child(2),.r3 :is(td,th):nth-child(3),.r4 :is(td,th):nth-child(4),.r5 :is(td,th):nth-child(5),.r6 :is(td,th):nth-child(6),.r7 :is(td,th):nth-child(7),.r8 :is(td,th):nth-child(8),.r9 :is(td,th):nth-child(9),.r10 :is(td,th):nth-child(10),.r11 :is(td,th):nth-child(11),.r12 :is(td,th):nth-child(12){text-align:right}
@@ -167,8 +167,8 @@ tr.me .move{color:inherit}
  .career .sheet{gap:.9rem}
  .career header{gap:.3rem 1rem}
  .career header .kicker{flex-basis:100%;order:3}
- .purse{gap:1.2rem}
- .purse .fig b{font-size:1.05em}
+ .wallet{gap:1.2rem}
+ .wallet .fig b{font-size:1.05em}
  .career .sheet>.tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1*var(--edge));padding:0 var(--edge)}
  .career .sheet>.tabs .tab{white-space:nowrap;padding:.6em .68em}
  .showrow{grid-template-columns:5.6rem minmax(0,1fr) auto;gap:0 .8rem}
@@ -179,8 +179,8 @@ tr.me .move{color:inherit}
  .classend .duo{grid-template-columns:minmax(0,1fr)}
  .leaders:not(.squads) :is(td,th):nth-child(3),.order :is(td,th):nth-child(3),.world :is(td,th):is(:nth-child(4),:nth-child(6)){display:none}
  .career :is(td,th),.classend :is(td,th){padding-left:.42em;padding-right:.42em}
- .career .plain td{padding:.42em .4em .42em 0;vertical-align:top}
- .career .plain td:last-child{white-space:normal}
+ .career .ledger td{padding:.42em .4em .42em 0;vertical-align:top}
+ .career .ledger td:last-child{white-space:normal}
  .horse .figs{grid-template-columns:repeat(3,1fr)}
  .trails .when{min-width:7em}
  .ranked>section{overflow:visible}
