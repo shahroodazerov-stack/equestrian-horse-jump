@@ -79,7 +79,7 @@ Dressage, cross-country and little motion keep the simple rule `plain`.
 
 ## The pace of a fence
 
-`web/show/replay/pace.ts` is a table of ticks and speeds: from full speed to a fifth at the take-off, slowest at the tick in which the hoof is at the rail (0.075), a last moment to read the lines just before the landing, and back to full speed. When a rail falls the way back is slower and the frame stays on the fence, until the rail is on the ground. The speeds are joined by their ratio and no two ticks differ by a quarter or more, so the eye sees time stretch and no gear change. The picture is drawn between two ticks, so it stays smooth at any speed. Sound plays at full speed only.
+`web/show/replay/pace.ts` is a table of ticks and speeds: from full speed to a fifth at the take-off, slowest at the tick in which the hoof is at the rail (0.075), a last moment to read the lines just before the landing, and back to full speed. When a rail falls the way back is slower, and the camera stands behind the fence and stays on it until the rail is on the ground. The speeds are joined by their ratio and no two ticks differ by a quarter or more, so the eye sees time stretch and no gear change. The picture is drawn between two ticks, so it stays smooth at any speed. Sound plays at full speed only.
 
 ## The lines
 

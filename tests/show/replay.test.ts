@@ -5,7 +5,7 @@ import {stops} from '../../content/circuit'
 import {analysis,cutAt,cuts,groups,least,calm,shows,plain,camAt} from '../../web/director'
 import {chosen,decisive} from '../../web/show/replay/decisive'
 import {lasts,pace,speedAt} from '../../web/show/replay/pace'
-import {over,sight} from '../../web/show/replay/shots'
+import {on,over,sight} from '../../web/show/replay/shots'
 import {Stock} from '../../web/show/replay/stock'
 import {largest,parts} from '../../web/show/replay/why'
 import {PoseBuffer} from '../../web/pose'
@@ -13,7 +13,7 @@ import {again,klass} from './rides'
 
 const kinds:Record<string,number>={},causes:Record<string,number>={},names:Record<string,number>={},texts=new Set<string>()
 const each=process.env.FULL?24:12
-let rounds=0,shots=0,poor=0,oneRail=0,lows=0,oxers=0,closeUps=0,touched=0
+let rounds=0,shots=0,poor=0,oneRail=0,lows=0,oxers=0,closeUps=0,fallen=0,onGround=0,touched=0
 for(const [site,course] of [[0,0],[1,0],[5,0],[7,0],[8,0],[12,1],[17,0],[20,2],[24,0]] as const)for(const rec of klass(site,course,each,site*7+3)){
  const kept=JSON.stringify(rec),film=new Stock(again(rec) as never),done=rec.result.status===1,c=rec.c
  rounds++
@@ -83,6 +83,11 @@ for(const [site,course] of [[0,0],[1,0],[5,0],[7,0],[8,0],[12,1],[17,0],[20,2],[
  if(hoof){
   const q=shot(hoof.tick);if(q.name==='close'){closeUps++;const at=q.eye!(film.body(hoof.tick),16/9,.2).at;assert.ok(sight(c,at,hoof.at,d.gate)>-.02,'Nothing before the hoof')}
  }
+ // A rail that falls is seen on the ground, from the side of the ring where the take-off was seen.
+ if(d.kind==='rail'&&a.some(q=>q.shot!.name==='close')){
+  const at=shot(e.down+20).eye!(film.body(e.down+20),16/9,.2).at,first=shot(e.lift).eye!(film.body(e.lift),16/9,.2).at,pole=(hoof!.plane?g.l:0)+.7
+  fallen++;if([-1.2,0,1.2].every(s=>sight(c,at,on(g,pole,s,.1),d.gate)>-.02)&&over(g,at)[1]*over(g,first)[1]>0)onGround++
+ }
  // --- The cut of the round.
  const list=cuts(film);assert.equal(list[0].from,0);assert.equal(list[0].shot!.look,'wide')
  for(const [i,q] of list.entries()){
@@ -146,6 +151,8 @@ for(const [site,course] of [[0,0],[1,0],[5,0],[7,0],[8,0],[12,1],[17,0],[20,2],[
 }
 if(process.env.SAY)console.log([...texts].sort().join('\n'))
 console.log(`${rounds} rounds, ${oneRail} with one rail`,kinds,causes)
-console.log(`${shots} shots`,names,`${poor} with a poor view, the biggest oxer from the front in ${lows} of ${oxers}, close to ${closeUps} hoofs`)
+console.log(`${shots} shots`,names,`${poor} with a poor view, the biggest oxer from the front in ${lows} of ${oxers}, close to ${closeUps} hoofs, ${onGround} of ${fallen} rails seen on the ground`)
+// Where a line or the boards leave no room behind the fence the camera stays in front of it.
+assert.ok(onGround>fallen*.8)
 assert.ok(rounds>=100&&oneRail>15&&touched>30);assert.ok(poor<shots*.02,'Shots that do not show the horse');assert.ok(lows>oxers*.7)
 void stops

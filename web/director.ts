@@ -140,11 +140,14 @@ export function analysis(film:Stock,d:Decisive):Cut[]{
  const see=[...wayOf(film,e).see,...hoof?[hoof.at]:[]],lift=d.study.take?.at??film.body(e.lift),land=e.stop?film.body(e.lift+40):film.hoof(e.down,1)
  if(d.kind==='turn')put(d.from,wide(c,Array.from({length:9},(_,k)=>film.body(d.from+(e.lift-near-d.from)*k/8)),15).shot)
  else put(d.from,riding.follow)
- const across=side(c,e.gate,{lift,land:e.stop?on(c.g[e.gate],2,0,0):land,see,hold:d.kind==='rail'})
+ const way={lift,land:e.stop?on(c.g[e.gate],2,0,0):land,see},across=side(c,e.gate,way)
  put(e.lift-58,across.shot)
+ // Where a rail comes down is hidden from the camera at the take-off.
+ const g=c.g[e.gate],hold=over(g,across.shot.eye!(lift,16/9,.2).at)[1]>0?1:-1
+ const after=d.kind==='rail'?side(c,e.gate,{...way,see:[...see,on(g,(hoof?.plane?g.l:0)+.7,0,.1)],hold}):across
  if(hoof){
   const at=close(c,e.gate,hoof.at,hoof.plane)
-  if(at.room>0){put(hoof.tick-14,at.shot);put(hoof.tick+15,across.shot)}
+  if(at.room>0){put(hoof.tick-14,at.shot);put(hoof.tick+15,after.shot)}
  }
  return list
 }

@@ -78,15 +78,17 @@ function place(c:Course,list:At[],see:At[],own:number){
 // --- The tripods ---------------------------------------------------------------
 export type Found={shot:Shot,room:number}
 // The way over a fence as the eye needs it: where the horse leaves the ground, where it
-// lands, and the points between them. `hold` keeps the frame on the fence after
-// the landing: a rail is on its way down there.
-export type Way={lift:At,land:At,see:At[],hold?:boolean}
+// lands, and the points between them. `hold` is for a rail on its way
+// down: the camera stands behind the fence, on that side of it (1 right, −1 left),
+// and the frame stays there when the horse has gone.
+export type Way={lift:At,land:At,see:At[],hold?:number}
 // Square to the fence and a little to the side of the take-off: the near wing has
 // to hide something, and there it hides neither the take-off nor the rail. The frame stands still over the jump and takes the horse in on
 // the way to it.
 export function side(c:Course,i:number,w:Way,wide=0):Found{
  const g=c.g[i],[a]=over(g,w.lift),[b]=over(g,w.land),mid=(a+b)/2,half=max(5.3,(b-a)/2+2.2)+wide
- const list=[1,-1].flatMap(s=>[[11.5,-2.6],[13.5,-3.2],[10,-2.4],[8.6,-2.1],[16,-3.6],[11.5,2.8],[13.5,3.3],[10,2.6],[8.6,2.4],[16,3.8]].map(([away,along])=>on(g,mid+along,s*away,2.1)))
+ const before=[[11.5,-2.6],[13.5,-3.2],[10,-2.4],[8.6,-2.1],[16,-3.6]],behind=[[11.5,2.8],[13.5,3.3],[10,2.6],[8.6,2.4],[16,3.8]]
+ const list=(w.hold?[w.hold,-w.hold]:[1,-1]).flatMap(s=>(w.hold?[...behind,...before]:[...before,...behind]).map(([away,along])=>on(g,mid+along,s*away,2.1)))
  const {at,room}=place(c,list,w.see,i)
  return {room,shot:{name:'side',cam:3,look:'side',eye:(horse,aspect,inset)=>{
   // Before the take-off the frame comes in with the horse, after the landing it goes along.
