@@ -34,12 +34,13 @@ export function aprons(c:Course,box:T.Vector4){
  const p=new T.DataTexture(at,2*(list.length+1),1,T.RGBAFormat,T.FloatType);p.minFilter=p.magFilter=T.NearestFilter;p.needsUpdate=true
  return {uniforms:{apronMap:{value:m},apronList:{value:p}},shader:`
   uniform sampler2D apronMap,apronList;
+  // The edge frays, because long grass leans in over it and the strimmer missed tufts.
   // x: how kept, y: light or dark stripe, z: woodchip or sand, w: worn to the soil.
   vec4 apron(vec2 q,float n1,float mid){
    ivec2 i=ivec2(floor((q-vec2(${box.x.toFixed(1)},${box.y.toFixed(1)}))/${cell.toFixed(1)}));if(i.x<0||i.y<0||i.x>=${nx}||i.y>=${nz})return vec4(0.);
    int k=int(texelFetch(apronMap,i,0).r*255.+.5);if(k==0)return vec4(0.);
-   vec4 a=texelFetch(apronList,ivec2(2*k,0),0),b=texelFetch(apronList,ivec2(2*k+1,0),0);vec2 e=q-a.xy;float z=-dot(e,a.zw),x=dot(e,vec2(-a.w,a.z)),s=abs(x),rag=.35*(n1-.5)+.25*(mid-.5);
-   float wide=6.3-2.4*smoothstep(9.,${ahead.toFixed(1)},z)-1.8*smoothstep(-7.,-${behind.toFixed(1)},z),in_=smoothstep(.12,-.12,s-wide+rag)*smoothstep(${ahead.toFixed(1)},${(ahead-2).toFixed(1)},z+2.*rag)*smoothstep(-${behind.toFixed(1)},-${(behind-2).toFixed(1)},z+2.*rag);
+   vec4 a=texelFetch(apronList,ivec2(2*k,0),0),b=texelFetch(apronList,ivec2(2*k+1,0),0);vec2 e=q-a.xy;float z=-dot(e,a.zw),x=dot(e,vec2(-a.w,a.z)),s=abs(x),rag=.35*(n1-.5)+.25*(mid-.5),fray=1.15*(noise(q*.62+9.)-.5)+.75*(noise(q*2.3+4.)-.5)+.45*(n1-.5)+.40*(mid-.5);
+   float wide=6.3-2.4*smoothstep(9.,${ahead.toFixed(1)},z)-1.8*smoothstep(-7.,-${behind.toFixed(1)},z),in_=smoothstep(.42,-.42,s-wide+fray)*smoothstep(${ahead.toFixed(1)},${(ahead-2).toFixed(1)},z+2.*rag)*smoothstep(-${behind.toFixed(1)},-${(behind-2).toFixed(1)},z+2.*rag);
    // Seven lanes of a mower, up and down. The last lane at each side is the edge the strimmer left.
    float lane=x/1.42+.5+.05*sin(z*.7),stripe=smoothstep(.02,.10,abs(fract(lane*.5)-.5))*sign(fract(lane*.5)-.5);
    float front=z-1.7,back=z+b.z+2.1,half_=b.x*.5-.05,spot=max(smoothstep(1.,.45,length(vec2(s/half_*.93,front/2.0))+rag*.9),smoothstep(1.,.4,length(vec2(s/half_,back/2.3))+rag*.9));
