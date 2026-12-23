@@ -61,7 +61,9 @@ const strandCurve=({last,scale=1,ribbon}:Strand)=>`
     float over=place.y*c.w*1.15*(1.-.66*wet*smoothstep(.05,.5,f))+HAIRY*(.0035*grow*sin(f*(11.+9.*place.w)+place.w*50.)+loose*(.034*place.y+.014*sin(f*7.+place.w*31.)));
     float up=HAIRY*(.0035+.0065*grow*place.z+.0025*grow*sin(f*13.+place.w*23.)+loose*(.030*place.z+.012*sin(f*9.+place.w*17.)));
     vec3 p=c.xyz+B*over+N*up;
-    strandN=normalize(N+B*place.y*.55);
+    // Hair of the mane is lit as the curtain it is part of: a lock that stands off has no side
+    // of its own, and would turn away from the sun and look for its shadow inside the neck.
+    strandN=HAIRY<1.?normalize(out_+.35*N+B*place.y*.35):normalize(N+B*place.y*.55);
     vec3 to=eye.xyz-p;float px=length(to)*eye.w;
     vec3 across=normalize(cross(strandT,to)+vec3(1e-6));
     ${ribbon?`// The band lies along the skin and turns only half way to the eye.
@@ -160,6 +162,8 @@ export function hairMaterial(o:Options){
    #include <lights_fragment_begin>
    #undef RE_Direct
   `).replace('#include <aomap_fragment>',`
+   ${o.strand?.scale?`// In the shadow of the lock above, pale hair still glows with what its neighbours hand on.
+   {float pale_=dot(hairDye,vec3(.3,.6,.1));reflectedLight.indirectDiffuse*=(1.+2.6*sqrt(pale_))*pow(hairDye/max(pale_,1e-3),vec3(.45));}`:''}
    reflectedLight.indirectDiffuse*=hairSky;reflectedLight.indirectSpecular*=hairSky*.6;
    #if NUM_HEMI_LIGHTS>0||defined(USE_ENVMAP)
    reflectedLight.indirectSpecular+=reflectedLight.indirectDiffuse*pow(max(hairDye,vec3(.004)),vec3(-.42))*.055;
@@ -196,7 +200,7 @@ export function strandDepth(strand:Strand){
  d.onBeforeCompile=shader=>{
   Object.assign(shader.uniforms,{strandMap:{value:strandMap()},curves:strand.curves,eye:strand.eye,soakNow:{value:new T.Vector4()}})
   shader.vertexShader='uniform vec4 soakNow;varying vec2 lockAt;'+strandCurve(strand)+'\n'+shader.vertexShader.replace('#include <begin_vertex>','vec3 transformed=strandAt();lockAt=vec2(place.w*7.3+position.y*.13,position.x);')
-  shader.fragmentShader='varying vec2 lockAt;uniform sampler2D strandMap;\n'+shader.fragmentShader.replace('#include <map_fragment>','if(texture2D(strandMap,lockAt).g<.4)discard;')
+  shader.fragmentShader='varying vec2 lockAt;uniform sampler2D strandMap;\n'+shader.fragmentShader.replace('#include <map_fragment>',`if(texture2D(strandMap,lockAt).g<${strand.scale?'.56':'.4'})discard;`)
  }
  d.customProgramCacheKey=()=>'strand-depth-'+[strand.last,strand.scale]
  return d

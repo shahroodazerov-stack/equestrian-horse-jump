@@ -87,7 +87,7 @@ function steel(brass:boolean){
  dress(m,'steel',{},'varying vec2 iron;float wn(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}','',`roughnessFactor+=.12*wn(floor(at*900.));
   // The shoes are forged iron, scoured by sand and never polished. The ends of the nails
   // are filed flat against the horn: a mirror there shows the dark ground and looks like a hole.
-  roughnessFactor=mix(roughnessFactor,.52,iron.x);diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.27,.255,.24),vec3(.56,.54,.51),iron.y),iron.x);`,'metalnessFactor=mix(metalnessFactor,.42,iron.x);')
+  roughnessFactor=mix(roughnessFactor,.52,iron.x);diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.25,.237,.223),vec3(.30,.285,.265),iron.y),iron.x);`,'metalnessFactor=mix(metalnessFactor,.42,iron.x);')
  const old=m.onBeforeCompile.bind(m)
  m.onBeforeCompile=(shader,r)=>{old(shader,r);shader.vertexShader='varying vec2 iron;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n iron=vec2(smoothstep(.07,.05,position.y),smoothstep(.018,.024,position.y));')}
  return m
