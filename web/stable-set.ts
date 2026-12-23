@@ -95,7 +95,7 @@ export async function stableSet(r:T.WebGLRenderer,models:{full:T.Object3D,light?
  // light to the side the camera sees.
  const sky=new T.WebGLRenderTarget(1024,512,{type:T.HalfFloatType,colorSpace:T.LinearSRGBColorSpace,mapping:T.EquirectangularReflectionMapping as unknown as undefined} as T.RenderTargetOptions)
  const quad=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({depthTest:false,uniforms:{plate:{value:map}},vertexShader:'varying vec2 at;void main(){at=uv;gl_Position=vec4(position.xy,0.,1.);}',
-  fragmentShader:`varying vec2 at;uniform sampler2D plate;${decode}void main(){vec3 s=vec3(0.);for(int i=0;i<16;i++){vec2 q=at+(vec2(i%4,i/4)-1.5)/vec2(4096.,2048.),o=vec2(.5,0.);s+=.5*min(light(textureLod(plate,q+o,1.)),vec3(26.,23.,20.))+.85*min(light(textureLod(plate,q,2.)),vec3(16.,15.,14.));}s/=16.;gl_FragColor=vec4(mix(vec3(dot(s,vec3(.2126,.7152,.0722))),s,.50),1.);}`}))
+  fragmentShader:`varying vec2 at;uniform sampler2D plate;${decode}void main(){vec3 s=vec3(0.);for(int i=0;i<16;i++){vec2 q=at+(vec2(i%4,i/4)-1.5)/vec2(4096.,2048.),o=vec2(.5,0.);s+=.5*min(light(textureLod(plate,q+o,1.)),vec3(26.,23.,20.))+.52*min(light(textureLod(plate,q,2.)),vec3(16.,15.,14.));}s/=16.;gl_FragColor=vec4(mix(vec3(dot(s,vec3(.2126,.7152,.0722))),s,.50),1.);}`}))
  const flat=new T.OrthographicCamera(-1,1,1,-1,0,1),was=r.getRenderTarget();quad.frustumCulled=false
  r.setRenderTarget(sky);r.render(quad,flat)
  // The same picture, small, gives the soft light from all sides.
@@ -107,7 +107,7 @@ export async function stableSet(r:T.WebGLRenderer,models:{full:T.Object3D,light?
  const pm=new T.PMREMGenerator(r),light=pm.fromEquirectangular(sky.texture);pm.dispose();sky.dispose();quad.geometry.dispose();quad.material.dispose()
  world.environment=light.texture;world.environmentIntensity=lift
  world.userData.exposure=1.06;world.userData.studio=true;world.userData.ambient=lift*.2821*probe.sh.coefficients[0].dot(new T.Vector3(.2126,.7152,.0722));world.userData.occlusionReach=1.25
- const sun=new T.DirectionalLight(new T.Color(1.03,1,.93),2.9)
+ const sun=new T.DirectionalLight(new T.Color(1.03,1,.93),3.5)
  const toWindow=212*rad;sun.position.set(cos(toWindow)*9,5.6,sin(toWindow)*9);sun.target.position.set(0,1,0)
  sun.castShadow=true;sun.shadow.mapSize.setScalar(low?1024:2048);Object.assign(sun.shadow.camera,{left:-2.3,right:2.3,top:2.4,bottom:-2.4,near:3,far:18})
  // The window is about two metres wide and nine away.

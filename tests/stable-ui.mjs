@@ -7,6 +7,8 @@ const out=process.argv[2],b=await chromium.launch({executablePath:process.env.CH
 try{
  const p=await b.newPage({viewport:{width:1240,height:740}}),errors=[]
  p.setDefaultTimeout(240000);p.on('pageerror',e=>errors.push(e.message))
+ // A development server must not reload the page half way.
+ await p.routeWebSocket(/./,()=>{})
  const act=id=>p.locator('[data-act="'+id+'"]').first().evaluate(q=>q.click()),text=s=>p.locator(s).innerText()
  const shot=async n=>{if(out)await p.screenshot({path:out+'/'+n+'.png'})}
  const kept=()=>p.evaluate(()=>new Promise((yes,no)=>{const q=indexedDB.open('stride_athens',2);q.onerror=()=>no(q.error);q.onsuccess=()=>{const g=q.result.transaction('progress').objectStore('progress').get('now');g.onsuccess=()=>{q.result.close();yes(g.result??null)};g.onerror=()=>no(g.error)}}))

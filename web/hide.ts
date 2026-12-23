@@ -118,11 +118,11 @@ export function hide(look:Horse,low:boolean){
     if(reachOf.w>0.){
      vec3 q=R*vec3(15.5,16.5,14.)+.55*vec3(cloudA,cloudB,cloudA)+.25*vec3(cloudB,cloudA,cloudB);vec2 c=cells(q);
      // Round pale centres that run together where the coat has whitened.
-     float disc=smoothstep(.60,.24,c.x+.16*cloudB+.06*hideFine)*(.55+.45*smoothstep(.0,.26,c.y-c.x));
-     float where=smoothstep(.70,1.05,R.y)*(1.-smoothstep(.45,1.0,R.x))*(.40+.60*smoothstep(.35,-.55,R.x))*(.75+.5*cloudA);
+     float disc=smoothstep(.70,.10,c.x+.20*cloudB+.09*hideFine+.10*tone)*(.40+.60*smoothstep(-.02,.34,c.y-c.x));
+     float where=smoothstep(.70,1.05,R.y)*(1.-smoothstep(.50,1.05,R.x))*(.52+.48*smoothstep(.40,-.50,R.x))*(.72+.9*cloudA);
      float leg=smoothstep(1.02,.55,R.y);
      // Dark hair is left as a net between the discs, thin where they meet.
-     dye*=mix(1.+.06*dapples.x,1.14-dapples.x+1.12*dapples.x*disc,clamp(where,0.,1.)*.92);
+     dye*=mix(1.+.06*dapples.x,1.08-.80*dapples.x+1.18*dapples.x*disc,clamp(where,0.,1.)*.92);
      dye=mix(dye,mix(darkTone*3.,vec3(.12,.115,.118),step(.1,coatTone.b))*(1.+.8*cloudA),leg*dapples.y);
      dye*=1.+.35*tone*step(.001,dapples.y);
     }
@@ -155,7 +155,7 @@ export function hide(look:Horse,low:boolean){
     dye*=clamp(1.+.80*tone+.42*hideFine,.4,1.8);
     // White markings show pink skin where the hair is thin.
     float limb=front>.5?(side<.5?socks.y:socks.w):(side<.5?socks.x:socks.z);
-    float edge=limb+.016*cloudB+.010*tone+.012*cloudA-.02*(R.x-centre);
+    float edge=limb+.016*cloudB+.010*tone+.012*cloudA-.02*(R.x-centre)+step(.2,limb)*(.085*(cloud3(R*vec3(26.,6.,26.)+limb*9.)-.5)-.10*(R.x-centre));
     hideShorn=0.;hideWhite=limb>0.?smoothstep(.004,-.004,R.y-edge-step(.3,limb)*(.030*cloudA+.014*sin(atan(R.z-sign(R.z)*.167,R.x-centre)*2.+1.)))*step(R.y,.7):0.;
     float bridge=smoothstep(1.17,1.21,R.x)*step(1.4,R.y);
     float pied=0.;
@@ -176,6 +176,9 @@ export function hide(look:Horse,low:boolean){
     if(blaze.z>0.)hideWhite=max(hideWhite,smoothstep(1.12,1.18,R.x)*step(1.34,R.y)*smoothstep(.004,-.004,abs(R.z+shift)-broad+ragged*(.8+.5*blaze.z)+(.0016*hideFine))*smoothstep(2.005,1.965,R.y+.5*abs(R.z)-.01*blaze.z+ragged));
     hideWhite=max(hideWhite,blaze.w*bridge*smoothstep(.0215,.017,length(vec2(R.z-.006,(R.y-1.555)*.7))+ragged));
     dye=mix(dye,vec3(.58,.545,.49)*clamp(1.+1.1*tone+.45*hideFine,.5,1.25)*mix(vec3(1.),vec3(.72,.70,.70),hideShorn),hideWhite);
+    // Short hair on a white leg parts over the skin and holds the dust of the yard.
+    float shank=hideWhite*step(R.y,.7);
+    if(shank>0.){float streak=cloud3(R*vec3(190.,30.,190.))-.5,worn_=smoothstep(.30,.05,R.y-.03*cloudA);dye*=1.+shank*(.34*streak+.20*cloudC+.16*cloudA-.12);dye=mix(dye,dye*vec3(.88,.80,.70),shank*worn_*clamp(.45+cloudB+.8*streak,0.,1.));}
     // Clippers leave the short undercoat: duller, paler and mouse-coloured on
     // a dark horse, with a ridge where the long hair begins.
     hideShorn=0.;
@@ -197,14 +200,14 @@ export function hide(look:Horse,low:boolean){
     hideBrush=0.;
     if(groomed.y>0.){
      if(groomed.y<1.5){
-      vec2 u=vec2(-R.x-.65,R.y-1.52),g=vec2(u.x+.28*u.y,u.y-.28*u.x)/.037,k=smoothstep(.5,.45,abs(fract(g)-.5));
+      vec2 u=vec2(-R.x-.67,R.y-1.45),g=vec2(u.x+.28*u.y,u.y-.28*u.x)/.037,k=smoothstep(.5,.45,abs(fract(g)-.5));
       hideBrush=(mod(floor(g.x)+floor(g.y),2.)*2.-1.)*k.x*k.y*smoothstep(.168,.160,abs(u.x)+abs(u.y)*1.05);
      }else{
       float t=abs(fract((R.y-1.05)/.115)-.5)*2.;
       hideBrush=smoothstep(-.004,.004,-.62-.15*t-R.x)*smoothstep(1.05,1.08,R.y)*smoothstep(1.56,1.52,R.y);
      }
-     hideBrush*=(1.-hideShorn)*smoothstep(-.35,-.42,R.x);
-     dye*=1.+.10*hideBrush;
+     hideBrush*=(1.-.4*hideShorn)*smoothstep(-.35,-.42,R.x);
+     dye*=1.+.15*hideBrush;
     }
     // Bare skin inside the nostrils, on the lips and round the eye.
     hideBare=clamp(smoothstep(.80,1.,mask.r)*muzzle+(1.-smoothstep(.10,.32,hideAO))*step(1.2,R.x),0.,1.);
@@ -218,8 +221,8 @@ export function hide(look:Horse,low:boolean){
     {
      float a=atan(R.z-sign(R.z)*.167,R.x-centre+.02);
      float tubule=cloud3(vec3(a*62.,R.y*22.,3.))-.5,rings=cloud3(vec3(a*3.,(R.y-.30*(R.x-centre))*210.,7.))-.5;
-     vec3 horn=mix(vec3(.036,.028,.023),vec3(.29,.205,.128),clamp(hideWhite*.95+.10+.35*max(0.,cloudA),0.,1.));
-     horn*=1.+.55*tubule+.32*rings;horn=mix(horn,horn*1.6+.012,smoothstep(-.010,0.,R.y-coronet)*.6);
+     vec3 horn=mix(vec3(.036,.028,.023),vec3(.245,.185,.130),clamp(hideWhite*.95+.10+.35*max(0.,cloudA),0.,1.));
+     horn*=1.+.75*tubule+.42*rings+.5*cloudA;horn=mix(horn,horn*1.6+.012,smoothstep(-.010,0.,R.y-coronet)*.6);
      dye=mix(dye,horn,hideHorn);
      float load=front>.5?(side<.5?soil.y:soil.w):(side<.5?soil.x:soil.z);
      float film=load*smoothstep(.075+.05*cloudA,.0,R.y)*clamp(.75+1.3*cloudB+.8*cloudC,0.,1.)+.10*smoothstep(.30,.02,R.y)*clamp(.5+cloudA+cloudB,0.,1.);
@@ -228,7 +231,7 @@ export function hide(look:Horse,low:boolean){
     hideDye=dye;diffuseColor.rgb=dye;
    `).replace('#include <roughnessmap_fragment>',`
     float roughnessFactor=roughness;
-    roughnessFactor+=.08*hideFine-.05*tone-.13*hideSweat+.05*cloudA+.06*pale+.14*hideShorn-.03*hideBrush;
+    roughnessFactor+=.08*hideFine-.05*tone-.13*hideSweat+.05*cloudA+.06*pale+.14*hideShorn;
     roughnessFactor=mix(roughnessFactor,.40+.12*cloudB,hideBare*.8);
     // The rims of the lids are damp rather than mirror-bright.
     float rim=(1.-smoothstep(.10,.42,hideAO))*step(1.2,R.x)*(1.-muzzle);roughnessFactor=mix(roughnessFactor,.62,rim);
@@ -239,7 +242,7 @@ export function hide(look:Horse,low:boolean){
      vec2 m=(texture2D(normalMap,vNormalMapUv).xy*2.-1.)*1.02;
      float flat_=mix(1.,.35,smoothstep(.0035,.012,px));
      hairN=vec3(m,sqrt(max(.05,1.-dot(m,m))));
-     hairN.y+=.34*hideFine*(1.-hideHorn)*(1.-.7*hideBare);hairN.x+=.26*hideBrush;
+     hairN.y+=.34*hideFine*(1.-hideHorn)*(1.-.7*hideBare);hairN.x+=.10*hideBrush;
      hairN.xy*=mix(flat_,1.,.6);
     }
     #if HIDE_RICH==1
@@ -259,7 +262,7 @@ export function hide(look:Horse,low:boolean){
     material.alphaT=mix(pow2(material.roughness),1.,pow2(material.anisotropy));
     material.specularColor*=mix(.85,1.12*reachOf.z,furry)*(1.-.35*hideWhite)*(1.-.45*hideShorn);
     // A polished coat glints strand by strand, not as one sheet of satin.
-    material.specularColor*=mix(1.,clamp(.90+1.5*hideFine+.45*tone,.25,2.),furry);
+    material.specularColor*=mix(1.,clamp(.88+mix(2.6,1.5,smoothstep(.0,.10,dot(hideDye,vec3(.3,.6,.1))))*hideFine+.45*tone,.2,2.4),furry);
     material.sheenColor*=clamp(dot(hideDye,vec3(.3,.6,.1))/max(.004,dot(coatTone,vec3(.3,.6,.1))),.08,1.3)*furry*(1.-.6*hideSweat)*(.4+.6*hideAO);
     vec3 strandT=normalize(tbn[0]-normal*dot(tbn[0],normal));
     float returnWeight=furry*reachOf.z*(.55+.45*hideAO)*(1.-.5*hideWhite)*(1.-.5*hideShorn);

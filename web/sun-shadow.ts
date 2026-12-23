@@ -113,7 +113,8 @@ export function windowShade(low:boolean){
    float turn=6.2832*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),near_=0.,hits=0.;
    // Whatever stands inside a cone round the ray is the surface itself.
    for(int i=0;i<${search};i++){
-    float r=sqrt((float(i)+.5)/${search}.)*lamp*.055,a=float(i)*2.39996+turn;
+    // Closest together in the middle, where a peak shades the eyes below it.
+    float t=(float(i)+.5)/${search}.,r=t*t*lamp*.055,a=float(i)*2.39996+turn;
     float z=unpackRGBAToDepth(texture2D(map,at.xy+r*vec2(cos(a),sin(a))));
     if(z<at.z-r*.22){near_+=z;hits+=1.;}
    }

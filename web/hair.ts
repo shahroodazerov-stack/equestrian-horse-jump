@@ -69,13 +69,19 @@ export function hairMaterial(o:Options){
     // Hairs thinner than a pixel cover their share of it.
     float a=st.g+.05*lod,e=max(fwidth(a),.05);a=clamp((a-coverAt)/e+.5,0.,1.);a=mix(a,st.g,.8*smoothstep(1.,3.,lod));a*=smoothstep(1.,.86,lockAt.y)*.25+.75;
     if(a<.03)discard;diffuseColor.a=a;
-   }`:o.solid?'':'{float a=st.g*(1.+.22*lod)+merge*.5*smoothstep(0.,.12,st.g);if(a<coverAt)discard;}'}
+   }`:o.solid?'':`
+   // From afar the hairs gather into a few thicker strands, each with an end
+   // of its own.
+   vec3 wide=texture2D(strandMap,vec2(lockAt.x*.36+lockOf.r*3.1,lockAt.y)).rgb;
+   if(mix(st.g*(1.+.22*lod),wide.g*(1.+.12*lod),merge)<coverAt)discard;`}
    ${o.scalp?`{
     float own_=texture2D(strandMap,vec2(lockAt.x,.22)).r,grain_=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
     if(lockOf.g<.04+.92*mix(clamp((own_-.2)*1.7,0.,1.),grain_,.35+.65*merge))discard;
    }`:''}
-   st.rb=mix(st.rb,vec2(.5),merge*.75);
    float along=lockOf.g;
+   ${o.own||o.solid||o.fine?'st.rb=mix(st.rb,vec2(.5),merge*.75);':`{
+    st.rb=mix(st.rb,wide.rb,merge*.85);
+   }`}
    vec3 dye=mix(rootTone,tipTone,smoothstep(.25,1.05,along))*(.55+.95*st.r)*(.8+.4*lockOf.r);
    ${o.pied?'dye=mix(dye,vec3(.50,.465,.41)*(.62+.8*st.r)*(.86+.28*lockOf.r),smoothstep(-.02,.03,bare_+.05*(st.r-.5)));':''}
    ${o.own?'dye=vColor.rgb*(.34+1.3*dot(vColor.rgb,vec3(.3,.6,.1)));dye*=.62+.85*st.r;diffuseColor.rgb=vec3(1.);':''}
