@@ -273,7 +273,7 @@ try{
   await p.keyboard.press('Escape');await act(p,'level-take');assert.ok(await p.locator('[data-act=enterGP]').count(),'The lessons end at the shows')
   assert.ok(await p.evaluate(()=>JSON.parse(localStorage.getItem('athens-04')).level>=20),'The number is kept')
   assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem('last-stride-awards')).sort()),['first','lesson'])
-  await act(p,'home');assert.equal(await p.locator('[data-act=lesson]').count(),0,'The lesson leaves the menu once it is done')
+  await visit(p,[]);assert.equal(await p.locator('[data-act=lesson]').count(),0,'The lesson leaves the menu once it is done')
   assert.equal(await p.locator('.home nav button').count(),3,'Three lines, not more')
   assert.match(await p.locator('[data-act=ride]').innerText(),/A first course/)
   console.log('Lesson: eight clear rounds on the marks')
