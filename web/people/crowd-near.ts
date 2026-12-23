@@ -8,7 +8,8 @@ export type Lens={x:number,y:number,z:number,
  planes:Float32Array}// four sides of the picture, a b c d each, inside is positive
 export const cellSize=4,reachMost=80
 export const near={reach:24,sharp:12,most:140,
- // How many of them get every triangle. The rest have a third.
+ // How many of them get every triangle. The rest have
+ // less than half, and do not tell the camera how they move.
  fine:60}
 // How much of a person is a figure at this distance. The rest is the card.
 export function share(distance:number,edge:number,band:number){const k=(edge-distance)/band;return k<=0?0:k>=1?1:k}

@@ -61,7 +61,7 @@ const shapes={
 }
 // Waving arms and two people in one cell were pictured from further away.
 const scaleOf=(p:Guest)=>p.size*(p.sheet==='standing'&&p.who!>=16&&p.who!<21||p.sheet==='rail'&&p.who!>=pairFrom?131/112:1)
-const calm=()=>({ride:{value:new T.Vector4()},mood:{value:new T.Vector4()},gasp:{value:new T.Vector4(0,0,-1,0)},groan:{value:new T.Vector4(0,0,-1,0)},relief:{value:new T.Vector4(0,0,-1,0)},seatGlow:{value:new T.Vector3()},ringGlow:{value:new T.Vector3()},beamed:{value:1},nearTo:{value:new T.Vector4(0,1e9,0,1)},nearEdge:{value:new T.Vector2(0,1)}})
+const calm=()=>({ride:{value:new T.Vector4()},mood:{value:new T.Vector4()},gasp:{value:new T.Vector4(0,0,-1,0)},groan:{value:new T.Vector4(0,0,-1,0)},relief:{value:new T.Vector4(0,0,-1,0)},seatGlow:{value:new T.Vector3()},ringGlow:{value:new T.Vector3()},beamed:{value:1},nearTo:{value:new T.Vector4(0,1e9,0,1)},nearEdge:{value:new T.Vector2(0,1)},grain:{value:0}})
 export type Live=ReturnType<typeof calm>
 const common=(kind:Kind)=>`
  attribute vec4 place;  // where, and which way they face
@@ -140,11 +140,11 @@ function cards(kind:Kind,list:Guest[],live:Live,low:boolean,throws=true){
     vec2 on=vec2(flip<0.?1.-uv.x:uv.x,1.-uv.y);on_=on;`)
    .replace('#include <project_vertex>','#include <project_vertex>\nif(gone>=1.)gl_Position=vec4(2.,2.,2.,1.);')
   shader.fragmentShader=`#define CELL vec2(${shape.cell})
-uniform sampler2D people,relief_;varying vec2 on_;varying vec4 body_,head_,shift_;varying vec3 wash,across,ahead;varying vec4 swap;varying vec3 nape;varying float gone;vec3 form;
+uniform sampler2D people,relief_;uniform float grain;varying vec2 on_;varying vec4 body_,head_,shift_;varying vec3 wash,across,ahead;varying vec4 swap;varying vec3 nape;varying float gone;vec3 form;
 ${crowdLight}
 `+shader.fragmentShader
    .replace('#include <map_fragment>',`
-    if(gone>0.&&fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))<gone)discard;
+    if(gone>0.&&fract(52.9829189*fract(dot(gl_FragCoord.xy+grain,vec2(.06711056,.00583715))))<gone)discard;
     // Above the nape the picture comes from where the head is looking.
     bool head=nape.z<.5&&1.-on_.y>nape.y+.10*abs(on_.x-nape.x);
     vec2 p0=clamp(head?on_+shift_.xy:on_,.004,.996),p1=clamp(head?on_+shift_.zw:on_,.004,.996),dx=dFdx(on_)*CELL,dy=dFdy(on_)*CELL;dx.y=-dx.y;dy.y=-dy.y;

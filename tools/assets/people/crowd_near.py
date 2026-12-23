@@ -146,6 +146,13 @@ def shorten(parts):
     return out
 
 
+def lighter(z, limit=.012, share=.3):
+    """The second level. Skin and hair as built. Cloth loses triangles only as long as
+    it keeps its outline, or a jacket pulls back over the shirt it covers."""
+    full, kind, thing = z['full'], z['kind'], z['thing']; cloth = (kind[full] == CLOTH).all(1) & (thing[full] == 0).all(1); old = z['lite']; rest = old[~((kind[old] == CLOTH).all(1) & (thing[old] == 0).all(1))]; f = full[cloth]
+    fields = np.hstack([z['uv'] / SIZE * .10, z['N'] * .004]); os.environ['ERR'] = str(limit); short = shorten([(z['P'], f, fields, [1] * 5, int(len(f) * share), 0)])[0]; os.environ.pop('ERR'); return np.vstack([short, rest])
+
+
 def sample(tex, u, v):
     h, w = tex.shape[:2]; x, y = (u % 1) * w - .5, ((1 - v) % 1) * h - .5; i, j = np.floor(x).astype(int), np.floor(y).astype(int); a, b = (x - i)[:, None], (y - j)[:, None]
     g = lambda p, q: tex[q % h, p % w]

@@ -52,7 +52,8 @@ def calm(c, used):
 
 
 def one(a):
-    work, kind, i = a; z = np.load(f'{work}/{kind}-{i:02d}.npz'); full, lite = walk([z['full'], z['lite']])
+    from crowd_near import lighter
+    work, kind, i = a; z = np.load(f'{work}/{kind}-{i:02d}.npz'); full, lite = walk([z['full'], lighter(z)])
     # Vertices in the order in which the triangles ask for them.
     u, first = np.unique(full.ravel(), return_index=True); order = u[np.argsort(first)]; new = np.full(len(z['P']), -1); new[order] = np.arange(len(order)); full, lite = new[full], new[lite]; assert lite.min() >= 0
     P, uv, W, M0, M1, K = (z[k][order] for k in ('P', 'uv', 'W', 'M0', 'M1', 'thing'))

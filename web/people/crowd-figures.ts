@@ -62,7 +62,7 @@ class Company extends T.Mesh{
 }
 const order=(n:number)=>{const w=Math.ceil(sqrt(n)),t=new T.DataTexture(new Uint32Array(w*w),w,w,T.RedIntegerFormat,T.UnsignedIntType);t.needsUpdate=true;return t}
 
-export function figures(sc:T.Scene,list:Guest[],live:{nearTo:{value:T.Vector4},nearEdge:{value:T.Vector2},seatGlow:{value:T.Vector3},ringGlow:{value:T.Vector3},beamed:{value:number}},most:number){
+export function figures(sc:T.Scene,list:Guest[],live:{nearTo:{value:T.Vector4},nearEdge:{value:T.Vector2},grain:{value:number},seatGlow:{value:T.Vector3},ringGlow:{value:T.Vector3},beamed:{value:number}},most:number){
  // A card with two people on it becomes two figures, each at half an arm from the middle.
  const crew:Guest[]=[],turnsOf:(Float32Array|undefined)[]=[],acts:(string|undefined)[]=[],firstOf=new Int32Array(list.length+1)
  list.forEach((g,i)=>{
@@ -93,7 +93,7 @@ export function figures(sc:T.Scene,list:Guest[],live:{nearTo:{value:T.Vector4},n
   dress(q);Object.assign(q.uniforms,live,{tiles:{value:tiles},slopes:{value:slopes}})
   q.fragmentShader=`
  #define SLOT(i) texelFetch(stage,ivec2(i,slot_),0)
- uniform highp sampler2D stage;uniform mediump sampler2DArray tiles,slopes;
+ uniform highp sampler2D stage;uniform mediump sampler2DArray tiles,slopes;uniform float grain;
  varying vec3 at_,rest_;varying vec4 turn_;varying vec2 on_;flat varying int slot_;flat varying float layer_,kind_;
  vec3 lean_;float shut_;vec4 how;
  // Locks of hair, falling from the crown. The baked picture is too coarse for them.
@@ -103,7 +103,7 @@ ${crowdLight}
  float hides(vec3 p,vec3 n,vec3 a,vec3 b,float r){vec3 k=b-a,d=a+k*clamp(dot(p-a,k)/max(1e-5,dot(k,k)),0.,1.)-p;float l=length(d);return max(0.,dot(n,d)/l)*min(1.,r/l)*smoothstep(r*1.02,r*1.45,l)*smoothstep(.42,.10,l);}
 `+q.fragmentShader
    .replace('#include <map_fragment>',`
-  how=SLOT(55);if(how.x<1.&&fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))>=how.x)discard;
+  how=SLOT(55);if(how.x<1.&&fract(52.9829189*fract(dot(gl_FragCoord.xy+grain,vec2(.06711056,.00583715))))>=how.x)discard;
   vec4 c_=texture(tiles,vec3(on_,layer_));if(clamp((c_.a-.5)/max(fwidth(c_.a),.08)+.5,0.,1.)<.5)discard;
   vec4 s_=texture(slopes,vec3(on_,layer_));vec4 dye=SLOT(53);
   diffuseColor.rgb=c_.rgb*mix(vec3(.88),dye.rgb,smoothstep(.62,.82,s_.a))*SLOT(54).y;
@@ -134,7 +134,7 @@ ${crowdLight}
  const mesh=new Company(g,m,slots);mesh.name='Near public';mesh.frustumCulled=false;mesh.matrixAutoUpdate=false;mesh.receiveShadow=mesh.castShadow=true
  const depth=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide});depth.onBeforeCompile=dressing(depth,stage);depth.customProgramCacheKey=()=>'crowd-figure-shadow';mesh.customDepthMaterial=depth
  // The same people once more for the field of movement, with this pose and the last.
- const then_=new Float32Array(data.length),past=new Float32Array(data.length),pastOf=new Int32Array(crew.length),thenStage={value:new T.DataTexture(then_,wide,slots,T.RGBAFormat,T.FloatType)},clipNow={value:new T.Matrix4()},clipThen={value:new T.Matrix4()};let shownLast=0
+ const then_=new Float32Array(data.length),past=new Float32Array(data.length),pastOf=new Int32Array(crew.length),thenStage={value:new T.DataTexture(then_,wide,slots,T.RGBAFormat,T.FloatType)},clipNow={value:new T.Matrix4()},clipThen={value:new T.Matrix4()};let shownLast=0,still=0,since_=-1
  const stir=new Company(g,new T.ShaderMaterial({side:T.DoubleSide,uniforms:{stage,stageThen:thenStage,clipNow,clipThen},
   vertexShader:`#include <common>\n#include <batching_pars_vertex>\n${bind}\n${bindBefore}\nuniform mat4 clipNow,clipThen;varying vec4 here,there;
    void main(){vec3 w=posed();here=clipNow*vec4(w,1.);there=clipThen*vec4(before_(),1.);gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
@@ -225,6 +225,8 @@ ${crowdLight}
   lens.x=e[12];lens.y=e[13];lens.z=e[14];lens.zoom=2.7475/eye.projectionMatrix.elements[5]
   const m_=clipM.multiplyMatrices(eye.projectionMatrix,eye.matrixWorldInverse).elements,L=lens.planes
   for(let j=0;j<4;j++){const sgn=j&1?-1:1,a=j>>1,x=m_[3]+sgn*m_[a],y=m_[7]+sgn*m_[4+a],z=m_[11]+sgn*m_[8+a],w=m_[15]+sgn*m_[12+a],l=1/hypot(x,y,z);L[j*4]=x*l;L[j*4+1]=y*l;L[j*4+2]=z*l;L[j*4+3]=w*l}
+  // The noise of the hand-over moves on with every picture, so that the frames gathered into one show no pattern.
+  still=state.now===since_?still+1:0;since_=state.now;live.grain.value=5.588238*((Math.round(since_*120)+still)%64)
   past.set(data);pastOf.fill(-1);for(let j=0;j<shownLast;j++)pastOf[who[j]]=j;let stirred=0
   const found=choose(lens,most),t1=performance.now();let slot=0,tri=0;const ids=picked.image.data as unknown as Uint32Array
   live.nearTo.value.set(lens.x,lens.y,lens.z,lens.zoom);live.nearEdge.value.set(found.edge,found.band)
@@ -234,7 +236,7 @@ ${crowdLight}
     pose(slot,i,found.distance[j],k,found.edge,found.band);const run=runs[own[i]],lite=found.distance[j]>found.sharp?2:0
     ids[slot]=slot;starts[0][slot]=run[lite]*4;counts[0][slot]=run[lite+1];tri+=run[lite+1]/3;who[slot]=i
     // Whoever is busy goes on the list of those that move, with the pose of a moment ago.
-    const at=slot*wide*4;if(data[at+55*4+3]){const j=pastOf[i];then_.set(j<0?data.subarray(at,at+wide*4):past.subarray(j*wide*4,(j+1)*wide*4),at);const l=stirIds.image.data as unknown as Uint32Array;l[stirred]=slot;stir._multiDrawStarts[stirred]=run[2]*4;stir._multiDrawCounts[stirred]=run[3];cost.moving+=run[3]/3;stirred++}
+    const at=slot*wide*4;if(lite)data[at+55*4+3]=0;if(data[at+55*4+3]){const j=pastOf[i];then_.set(j<0?data.subarray(at,at+wide*4):past.subarray(j*wide*4,(j+1)*wide*4),at);const l=stirIds.image.data as unknown as Uint32Array;l[stirred]=slot;stir._multiDrawStarts[stirred]=run[2]*4;stir._multiDrawCounts[stirred]=run[3];cost.moving+=run[3]/3;stirred++}
     slot++
    }
   }
