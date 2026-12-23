@@ -304,3 +304,42 @@ export const beachhuts=(c:readonly C[]=[[.06,.20,.34],[.62,.12,.05],[.66,.42,.05
 export const tipis=(cloth:C=cream,band:C=[.42,.085,.04]):Wing=>s=>{for(const [x,z,e] of [[1.45,-.1,1],[3.15,-.5,.66]] as const)s.put(x,z,.2,k=>{const n=n_(s,14,9),h=3.4,r=1.3;for(let i=0;i<n;i++){const a=i/n*tau,b=(i+1)/n*tau,q=(w:number,v:number):P=>[r*(1-.90*v)*cos(w),h*v,r*(1-.90*v)*sin(w)];for(const [u,v,c] of [[0,.14,band],[.14,.24,cloth],[.24,.30,band],[.30,.86,cloth],[.86,1,band]] as const)k.face(q(b,u),q(a,u),q(a,v),q(b,v),L.plain,c)}for(let i=0;i<7;i++){const a=i/7*tau;k.beam([.12*cos(a),h*.95,.12*sin(a)],[-.40*cos(a),h*1.24,-.40*sin(a)],.05,L.boards,fresh)}for(const f of [-1,1])k.tri([f*.42,0,r*.99],[0,1.9,r*.51],[0,0,r*1.02],L.plain,dark)},{size:e});for(let i=0;i<4;i++)s.bed(.6+i*.85,1.35,.8)}
 export const huts=(thatch:C=[.40,.30,.15],post:C=oak):Wing=>s=>{s.put(1.85,-.1,.1,k=>{const w=1.25;for(const a of [-1,1])for(const b of [-1,1])turned(k,a*w,b*.85,[[.12,-.3],[.10,2.5]],9,L.boards,post);const ring=(r:number,y:number):P[]=>[[-(w+r),y,.85+r],[w+r,y,.85+r],[w+r,y,-.85-r],[-(w+r),y,-.85-r]],A=ring(.62,2.25),B=ring(.05,3.05),t:P[]=[[-.55,3.9,.05],[.55,3.9,.05],[.55,3.9,-.05],[-.55,3.9,-.05]];for(let i=0;i<4;i++){const j=(i+1)%4;k.face(A[i],A[j],B[j],B[i],L.thatch,thatch);k.face(B[i],B[j],t[j],t[i],L.thatch,thatch,1.05);k.beam(A[i],A[j],.16,L.thatch,thatch)}k.box(0,1.0,.55,2.5,.09,.6,L.boards,fresh);k.box(0,.55,.55,2.4,.8,.5,L.wicker,wicker);heap(k,-.7,1.02,.55,.38,.22,.09,18,[[.70,.20,.02],[.72,.48,.04]],s.q);heap(k,.35,1.02,.55,.38,.22,.10,18,[[.24,.33,.04],[.50,.04,.03]],s.q)});for(let i=0;i<4;i++)s.bed(.6+i*.9,1.25,.95,0,1.3)}
 export const cairns=(t:C=[.27,.265,.245]):Wing=>s=>{for(const [x,z,e] of [[1.2,0,1],[2.95,-.3,.62]] as const)s.put(x,z,s.q()*3,k=>{const m=n_(s,13,9);for(let j=0;j<m;j++){const r=1.05*(1-(j/m)**1.35*.86),n=max(1,round(r*7));for(let i=0;i<n;i++){const a=i/n*tau+j*1.3;k.box(r*.80*sin(a),.10+j*3.0/m,r*.80*cos(a),n<2?.55:.62*(.85+.3*s.q()),3.0/m*.98,.46*(.85+.3*s.q()),L.stone,t,a+.3*(s.q()-.5),.8+.4*s.q())}k.box(0,.1+j*3.0/m,0,r*1.1,3.0/m,r*1.1,L.stone,t,j,.5)}},{size:e});for(let i=0;i<4;i++)s.bed(.6+i*.85,1.30,.95,0,1.2)}
+
+// —— What stands behind the wings: a mass that tells them from the trees ——
+// Yew, clipped into steps that rise away from the flag and then swing forward like the arms of a theatre.
+export const yewScreen=(t:C=yew,ball:C=yew,top=1):Wing=>s=>{
+ s.put(1.35,-2.5,0,k=>hedge(k,0,-.4,0,2.1,2.7*top+.4,1.05,t,s.low));s.put(3.55,-2.55,0,k=>{hedge(k,0,-.4,0,2.5,3.6*top+.4,1.15,t,s.low)})
+ s.put(5.35,-2.35,.16,k=>{hedge(k,0,-.4,0,1.45,4.6*top+.4,1.45,t,s.low);round_(k,0,4.6*top+.72,0,.80,.80,.80,L.hedge,ball,n_(s,18,10),n_(s,12,7))})
+ s.put(7.15,-1.85,.36,k=>hedge(k,0,-.4,0,2.5,2.9*top+.4,1.05,t,s.low));s.put(9.15,-.85,.62,k=>{hedge(k,0,-.4,0,2.3,2.0*top+.4,.95,t,s.low);round_(k,1.0,2.0*top+.38,0,.52,.52,.52,L.hedge,ball,n_(s,14,9),n_(s,10,6))})
+}
+// Young spruces, cut in the woods and stood up close together: the brush at every big event.
+const fir=(k:Kit,h:number,t:C,q:()=>number,low:boolean)=>{
+ const n=low?7:13,m=low?4:9;turned(k,0,0,[[.07,-.3],[.05,h*.5]],6,L.boards,bark)
+ for(let j=0;j<m;j++){const y0=h*(.05+.80*(j/m)),y1=y0+h*(.26-.10*j/m),r=h*.27*(1-j/m)**.85+.12,a0=q()*6;for(let i=0;i<n;i++){const a=a0+i/n*tau,b=a0+(i+1)/n*tau,c=(a+b)/2,e=r*(.72+.5*q()),d=y0-h*.035*q(),in_=r*.42;const T0:P=[0,y1,0],A:P=[in_*sin(a),y0+h*.055,in_*cos(a)],B:P=[in_*sin(b),y0+h*.055,in_*cos(b)],E:P=[e*sin(c),d,e*cos(c)],v=.62+.62*q();k.tri(A,B,T0,L.hedge,t,[a,y0],[b,y0],[c,y1],v*.8);k.tri(A,E,B,L.hedge,t,[a,y0],[c,d],[b,y0],v*1.15)}}
+}
+export const firScreen=(t:C=[.040,.070,.030],h=1):Wing=>s=>{
+ const n=s.low?6:13;for(let i=0;i<n;i++){const u=i/(n-1),x=.75+8.6*u,z=-2.3-1.1*((i*7%5)/4)+1.9*u*u;s.put(x,z,0,k=>fir(k,h*(2.7+2.5*sin(min(1,u*1.5)*PI/2)*(1-.45*max(0,u-.62)/.38)+1.1*(s.q()-.5)),t,s.q,s.low))}
+}
+// A park wall with piers, in stone that takes the light: what dark wings are seen against.
+export const wallScreen=(stone:C=lime,h=2.7):Wing=>s=>{
+ for(const [x,z,a,w] of [[1.9,-2.6,0,2.9],[5.0,-2.45,.08,2.9],[8.0,-1.75,.36,2.7]] as const)s.put(x,z,a,k=>{k.box(0,h/2-.3,0,w,h+.6,.50,L.rubble,stone);k.box(0,h+.09,0,w+.05,.18,.72,L.stucco,stone,0,1.12)})
+ for(const [x,z] of [[.45,-2.6],[3.45,-2.6],[6.5,-2.25],[9.35,-1.15]] as const)s.put(x,z,0,k=>{k.box(0,h/2,0,.82,h+1,.82,L.rubble,stone,0,1.05);k.box(0,h+.62,0,1.06,.20,1.06,L.stucco,stone,0,1.15);round_(k,0,h+1.12,0,.40,.40,.40,L.stucco,stone,n_(s,16,10),n_(s,10,7))})
+}
+// Hurdles of split chestnut between posts: a warm wall for white things.
+export const paleScreen=(t:C=[.13,.088,.055],h=3.0):Wing=>s=>{
+ for(const [x,z,a] of [[1.75,-2.5,0],[4.75,-2.45,.05],[7.65,-1.85,.34]] as const)s.put(x,z,a,k=>{const n=s.low?8:17;for(let i=0;i<n;i++){const u=-1.42+2.84*i/(n-1),e=h*(.94+.10*noise(i*1.7+x,3));k.box(u,e/2-.2,.02*sin(i*2.1),2.84/n*.90,e+.4,.07,L.boards,t,0,.72+.5*noise(i*2.3,x))}for(const y of [.55,h-.6])k.box(0,y,-.10,3.0,.14,.10,L.boards,t);k.box(-1.5,h/2,0,.22,h+.9,.22,L.boards,t,0,1.2);k.box(1.5,h/2,0,.22,h+.9,.22,L.boards,t,0,1.2)})
+}
+// A gateway cut from living yew, as tall as a house, with a gilded crown: seen before anything else in the wood.
+export const yewArch=(t:C=[.034,.066,.018],side:C=beech):Wing=>s=>{
+ if(s.side>0)s.put(-2.80,-.35,0,k=>{
+  const from=k.p.length/3,n=n_(s,26,14),a=3.05,b=2.85,y0=3.0,D=.95,m=n_(s,4,2),w0=1.75,q=(i:number,o:number,z:number):P=>{const u=i/n*PI,c=-cos(u),d=sin(u),r=1+.018*(noise(i*1.3+o*3,z*2.1+4)-.5)*4,e=o?1:0,R=[a+e*w0,b+e*(w0*1.02)];return [c*R[0]*(o?1+.045*d*d:1)*r,y0+d*R[1]*r,z*D*(1+.06*(noise(i*.9,o*5+7)-.5))]}
+  const quad=(A:P,B:P,c:P,d:P,v:number)=>k.face(A,B,c,d,L.hedge,t,v)
+  for(let i=0;i<n;i++)for(let j=0;j<m;j++){const mix=(p:P,r:P,u:number):P=>[p[0]+(r[0]-p[0])*u,p[1]+(r[1]-p[1])*u,p[2]+(r[2]-p[2])*u],f=(ii:number,u:number,z:number)=>mix(q(ii,0,z),q(ii,1,z),u);const u0=j/m,u1=(j+1)/m;quad(f(i,u0,1),f(i,u1,1),f(i+1,u1,1),f(i+1,u0,1),.86+.2*u0);quad(f(i+1,u0,-1),f(i+1,u1,-1),f(i,u1,-1),f(i,u0,-1),.86+.2*u0);const z0=-1+2*j/m,z1=-1+2*(j+1)/m;quad(q(i,1,z0),q(i+1,1,z0),q(i+1,1,z1),q(i,1,z1),1.12);quad(q(i,0,z1),q(i+1,0,z1),q(i+1,0,z0),q(i,0,z0),.55)}
+  soft(k,from,.4);for(const e of [-1,1]){hedge(k,e*(a+w0/2),-.4,0,w0+.02,y0+.5,2*D,t,s.low);hedge(k,e*(a+w0/2+.05),-.4,0,w0+.5,.95,2*D+.5,box_,s.low)}
+  const y=y0+b+w0*1.02;for(const e of [-1,0,1]){const x=e*2.55,h=y-.10-.86*abs(e)*1.0;round_(k,x,h+.42-.10*abs(e),0,.62-.12*abs(e),.60-.12*abs(e),.62-.12*abs(e),L.hedge,t,n_(s,16,10),n_(s,11,7))}
+  turned(k,0,0,[[.16,y+.86],[.30,y+.96],[.14,y+1.10],[.10,y+1.30]],10,L.plain,[.56,.40,.11]);round_(k,0,y+1.52,0,.26,.26,.26,L.plain,[.56,.40,.11],14,9)
+ })
+ // Russet beech at both sides, in battlements, with stone balls.
+ s.put(4.15,-.9,.10,k=>{hedge(k,0,-.4,0,3.1,2.9,1.05,side,s.low);for(const x of [-1.05,.0,1.05])hedge(k,x,2.4,0,.62,.75,1.05,side,s.low)});s.put(7.25,-.25,.34,k=>{hedge(k,0,-.4,0,3.0,2.2,1.0,side,s.low);round_(k,1.05,2.25,0,.50,.50,.50,L.stucco,lime,n_(s,16,10),n_(s,10,7))})
+ for(let i=0;i<4;i++)s.bed(2.6+i*.95,.55+.10*i,1.05)
+}

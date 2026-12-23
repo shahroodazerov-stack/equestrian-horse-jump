@@ -25,7 +25,9 @@ export const ledge=(t:number,c0:number,wide:number)=>{const e=Math.abs(t-c0);ret
 export const crest=(e:number,side:number,wide:number,tall:number)=>(1+tall*smooth(wide+2,wide+30,e)*(.25+1.5*hills(e*.026+side*7.7,5.5)))*smooth(118,62,e)
 const cliff=(d:number)=>smooth(-1.6,-7,d)
 export type Relief={c:Course,b:Biome,x0:number,z0:number,nx:number,nz:number,h:Float32Array,level:Float32Array,route:Float32Array,inside:Uint8Array,
- height:(x:number,v:number)=>number,near:(x:number,v:number)=>number,chart:Uint8Array,cx:number,cz:number,box:T.Vector4,ground:T.DataTexture,map?:T.DataTexture}
+ height:(x:number,v:number)=>number,near:(x:number,v:number)=>number,
+ // How well a place is looked after for a fence, from 0 to 1: nothing grows wild where it is mown.
+ kept:(x:number,v:number)=>number,chart:Uint8Array,cx:number,cz:number,box:T.Vector4,ground:T.DataTexture,map?:T.DataTexture}
 const made=new Map<string,Relief>()
 export function relief(c:Course):Relief|undefined{
  const id=c.land
@@ -102,7 +104,7 @@ export function relief(c:Course):Relief|undefined{
  const ground=new T.DataTexture(half,nx,nz,T.RGFormat,T.HalfFloatType);ground.minFilter=ground.magFilter=T.LinearFilter;ground.needsUpdate=true
  const cx=Math.ceil((nx-1)*step/2),cz=Math.ceil((nz-1)*step/2)
  // Texel centres of the height map lie on the grid points.
- const out:Relief={c,b,x0,z0,nx,nz,h,level,route,inside,height:(x,v)=>sample(h,x,v),near:(x,v)=>sample(route,x,v),chart:new Uint8Array(cx*cz*4),cx,cz,box:new T.Vector4(x0,z0,(nx-1)*step,(nz-1)*step),ground}
+ const out:Relief={c,b,x0,z0,nx,nz,h,level,route,inside,height:(x,v)=>sample(h,x,v),near:(x,v)=>sample(route,x,v),kept:(x,v)=>kept(c,x,v),chart:new Uint8Array(cx*cz*4),cx,cz,box:new T.Vector4(x0,z0,(nx-1)*step,(nz-1)*step),ground}
  while(made.size>1){const k=made.keys().next().value!,g=made.get(k)!;g.ground.dispose();g.map?.dispose();made.delete(k)}
  made.set(id,out);void at;return out
 }

@@ -43,7 +43,7 @@ const parkGate:Build=o=>{
   // A stone pineapple, the old sign of welcome.
   turned(k,x,0,[[.36,y+4.12],[.16,y+4.24],[.16,y+4.34],[.36,y+4.52],[.46,y+4.82],[.40,y+5.12],[.20,y+5.34],[.05,y+5.40]],n,L.rubble,pale);for(let i=0;i<9;i++){const a=i*2.4,r=.05+.02*i;k.beam([x+r*cos(a),y+5.32,r*sin(a)],[x+(.10+.022*i)*cos(a)*1.7,y+5.62+.04*(9-i),(.10+.022*i)*sin(a)*1.7],.06,L.plain,pale)}
   // The leaf of the gate stands open along the ride.
-  const g=(u:number,h:number):P=>[e*(6.95-.12*u),at(e*6.9,-u)+h,-.25-u];for(const h of [.18,.62,1.50])k.beam(g(0,h),g(3.3,h),.05,L.plain,iron);for(let i=0;i<=22;i++){const u=i*.15,t=1.62+.62*(1-(u/3.3))**1.5;k.beam(g(u,.18),g(u,t),i%22?.024:.07,L.plain,iron);if(i%22)k.beam(g(u,t),g(u,t+.10),.045,L.plain,gold)}for(let i=0;i<12;i++){const u=i*.275;k.beam(g(u,1.50+.62*(1-u/3.3)**1.5),g(u+.275,1.50+.62*(1-(u+.275)/3.3)**1.5),.05,L.plain,iron)}for(let i=0;i<11;i++){const u=.15+i*.3,c=g(u,.40);for(let j=0;j<8;j++){const a=j/8*tau,b=(j+1)/8*tau;k.beam([c[0],c[1]+.16*sin(a),c[2]+.13*cos(a)],[c[0],c[1]+.16*sin(b),c[2]+.13*cos(b)],.018,L.plain,iron)}}
+  const g=(u:number,h:number):P=>[e*(6.95-.12*u),at(e*6.9,-u)+h,-.25-u];for(const h of [.18,.62,1.50])k.beam(g(0,h),g(3.3,h),.05,L.plain,iron);for(let i=0;i<=22;i++){const u=i*.15,t=1.62+.62*max(0,1-u/3.3)**1.5;k.beam(g(u,.18),g(u,t),i%22?.024:.07,L.plain,iron);if(i%22)k.beam(g(u,t),g(u,t+.10),.045,L.plain,gold)}for(let i=0;i<12;i++){const u=i*.275;k.beam(g(u,1.50+.62*max(0,1-u/3.3)**1.5),g(u+.275,1.50+.62*max(0,1-(u+.275)/3.3)**1.5),.05,L.plain,iron)}for(let i=0;i<11;i++){const u=.15+i*.3,c=g(u,.40);for(let j=0;j<8;j++){const a=j/8*tau,b=(j+1)/8*tau;k.beam([c[0],c[1]+.16*sin(a),c[2]+.13*cos(a)],[c[0],c[1]+.16*sin(b),c[2]+.13*cos(b)],.018,L.plain,iron)}}
   const w=e*8.3;for(let i=0;i<5;i++){const x1=w+e*i*1.0,h=1.75-.12*i;k.box(x1+e*.5,at(x1,0)+h/2-.2,-.03*i*i,1.04,h+.4,.55,L.rubble,lime);k.box(x1+e*.5,at(x1,0)+h+.06,-.03*i*i,1.06,.13,.68,L.stucco,lime,0,1.1)}railing(o,e*13.2,-.5,e*38,-5)
  }
 }
@@ -149,7 +149,18 @@ export function park(root:T.Object3D,r:Relief,keep:Spot[],solid:{x:number,z:numb
   // Between the ride and a far destination the woods stay open, so that it can be seen for longer than a moment.
   if(m.look)for(let i=2;i<9;i++)keep.push({x:x+(from.x-x)*i/10,v:v+(from.v-v)*i/10,r:8+i*.6})
  }
- // Fences stand in the open too. Leaves over a wing would hide what the wing is there to show.
- for(const g of c.g)if(g.k)for(const e of [0,9,20])keep.push({x:g.p[0]-g.d[0]*e,v:g.p[1]-g.d[1]*e,r:12-e*.05})
  return placed
+}
+// Every fence stands in a clearing. No trunk within twelve metres of the line a horse takes over the last
+// sixty, and room for the wings, so that no leaf hangs over what they are there to show. The woods add
+// two metres for a row of trees and four for a wood (wild.ts).
+export function clearings(r:Relief):Spot[]{
+ const {c}=r,out:Spot[]=[],R=c.route
+ for(const g of c.g){
+  if(!g.k)continue
+  let k=0,best=1e9;for(let i=0;i<R.length;i++){const e=hypot(R[i][0]-g.p[0],R[i][1]-g.p[1]);if(e<best){best=e;k=i}}
+  let run=0;for(let i=k;i>=0&&run<66;i--){if(i<k)run+=hypot(R[i][0]-R[i+1][0],R[i][1]-R[i+1][1]);if(out.length&&i<k&&hypot(out.at(-1)!.x-R[i][0],out.at(-1)!.v-R[i][1])<3.4)continue;out.push({x:R[i][0],v:R[i][1],r:run<16?18-run*.2:max(10.6,14.8-(run-16)*.13)})}
+  for(const e of [5,11])out.push({x:g.p[0]+g.d[0]*e,v:g.p[1]+g.d[1]*e,r:16-e*.3})
+ }
+ return out
 }

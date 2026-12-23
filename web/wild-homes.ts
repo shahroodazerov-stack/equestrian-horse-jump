@@ -9,8 +9,9 @@ import {skins} from './country-fence'
 import {scatter} from './cells'
 import {noise,type Relief} from './wild-relief'
 import {noiseShader} from './wild-ground'
-import {housesOf,houseMaterial,raise,sails,type Stand} from './wild-houses'
+import {Kit,L,housesOf,houseMaterial,raise,sails,type C,type Stand} from './wild-houses'
 import type {Species} from './groves'
+import {park,clearings} from './nature/park'
 
 type Spot={x:number,v:number,r:number}
 export type Field={x:number,v:number,c:number,s:number,w:number,l:number}
@@ -31,6 +32,8 @@ export function settle(root:T.Object3D,r:Relief,sun:T.Vector3,low:boolean){
   const e=Math.abs(t-river.centre(s))-river.wide(s);if(l.strand!==undefined?v>l.strand-46:e<9)continue
   const slope=Math.hypot(r.height(x+7,v)-r.height(x-7,v),r.height(x,v+7)-r.height(x,v-7))/14,k=slope/flat+Math.abs(d-44)/60+q()*.3;if(k<score){score=k;best=[x,v]}}return best}
  const stands:Stand[]=[],trees:{kind:Species,x:number,v:number,h:number}[]=[],made=housesOf(b.village??''),R=c.route
+ // Temples, gates and fallen trees have their places first. Houses and walls keep clear of them.
+ park(root,r,keep,solid,trees,low)
  // One house on its own terrace, looking towards the track unless told otherwise.
  const put=(x:number,v:number,kind:number,face?:number,size=1)=>{
   const m=made[kind];if(!m||l.strand!==undefined&&v>l.strand-34||r.near(x,v)<Math.hypot(m.w,m.d)*size/2+9||keep.some(k=>Math.hypot(k.x-x,k.v-v)<k.r+Math.min(m.w,m.d)*size*.5))return false
@@ -109,7 +112,7 @@ export function settle(root:T.Object3D,r:Relief,sun:T.Vector3,low:boolean){
      const e=last
      if(b.fence==='board')for(const y of [.38,.72,1.06,1.40])bars.push(between(e.clone().setY(e.y+y),p.clone().setY(p.y+y),.15,.032))
      else if(b.fence==='rail')for(const y of [.45,.95])bars.push(between(e.clone().setY(e.y+y+.06*(q()-.5)),p.clone().setY(p.y+y+.06*(q()-.5)),.12+.03*q(),.10))
-     else for(let k=0;k<5;k++){const y=.10+k*.205,w=(k===4?.30:.46-.05*k);bars.push(between(e.clone().lerp(p,-.04+(k%2)*.12).setY(e.y+y),p.clone().lerp(e,-.04+(k%2)*-.12).setY(p.y+y),.20+.04*q(),w*(.9+.2*q())))}
+     else bars.push(between(e.clone().lerp(p,-.02),p.clone().lerp(e,-.02)))
     }
     if(b.fence!=='wall')posts.push(new T.Matrix4().makeRotationFromEuler(new T.Euler((q()-.5)*.05,q()*.2+Math.atan2(dx,dv),(q()-.5)*.05)).setPosition(p.x,p.y+(b.fence==='board'?.62:.42),p.z))
     last=p;run++
@@ -118,7 +121,10 @@ export function settle(root:T.Object3D,r:Relief,sun:T.Vector3,low:boolean){
   }
   const wood=b.fence==='board'?new T.MeshStandardMaterial({color:0xe9e7df,roughness:.62}):skin.timber
   if(b.fence==='wall'){
-   const g=new T.BoxGeometry(1,1,1,3,2,2),p=g.getAttribute('position');for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=.90+.2*noise(x*3.1+y*5+7,z*4+y*2);p.setXYZ(i,x*(1-.05*k),y*k,z*k)}g.computeVertexNormals();set(tinted(g,.85),skin.slab,bars,'Dry stone wall')
+   // A yard of dry limestone: laid courses that lean in, and a row of stones on edge along the top.
+   // Old stone in the shade of trees is grey and mossy, a good deal darker than grass in the sun.
+   const k=new Kit(),t:C=[.205,.185,.142],top=.98;for(const e of [-1,1])k.face([-.5*e,-.35,.27*e],[.5*e,-.35,.27*e],[.5*e,top,.19*e],[-.5*e,top,.19*e],L.rubble,t);k.face([-.5,top,.19],[.5,top,.19],[.5,top,-.19],[-.5,top,-.19],L.stucco,t)
+   for(let i=0;i<7;i++){const w=noise(i*3.7,2.2),h=.17+.13*w,v=.72+.62*noise(i*5.1,7.3);k.box(-.5+(i+.5)/7,top+h/2-.02,.02*(w-.5),.128+.02*w,h,.36+.10*w,L.stucco,[t[0]*v,t[1]*v,t[2]*v*(.92+.12*w)],.10*(w-.5))}set(k.geometry(),houseMaterial(0),bars,'Dry stone wall')
   }else{set(tinted(new T.BoxGeometry(1,1,1),.9),wood,bars,'Rails');set(tinted(new T.BoxGeometry(.13,b.fence==='board'?1.7:1.35,.13),.85),wood,posts,'Posts')}
  }
  // One bridge upstream or downstream of a crossing, in sight of it.
@@ -145,7 +151,8 @@ export function settle(root:T.Object3D,r:Relief,sun:T.Vector3,low:boolean){
   const o=new T.Mesh(g,material);o.name='Bridge';o.castShadow=o.receiveShadow=true;root.add(o)
   for(const t of [-w-3,w+3]){const [x,v]=f.at(s0,c0+t);keep.push({x,v,r:6})}
  }
- void low
+ // The woods stand back from the fences. Houses and walls have found their own distance.
+ keep.push(...clearings(r))
  return {keep,solid,fields,trees,homes:stands,step:turning&&((t:number)=>{turning!.rotation.z=-t*.75})}
 }
 

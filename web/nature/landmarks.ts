@@ -16,10 +16,13 @@ import * as W from './wings'
 // The flags stand .30 outside the judged width. Wings begin there.
 export const gap=.30
 const slateC:C=[.10,.105,.115]
-type Idea=readonly [name:string,wing:W.Wing,over?:boolean]
+// An idea: its name, its wings, whether it spans the fence, how much larger than drawn, and what stands behind it.
+type Idea=readonly [name:string,wing:W.Wing,over?:boolean,size?:number,behind?:W.Wing]
+// At sixty metres a thing of three metres is a dot between the ears. Wings are half as large again as life.
+const grown=1.5
 const own:Record<string,readonly Idea[]>={
  // Burghley has 22 fences and as many ideas. They follow the names in content/country.ts.
- autumn:[['Cider press',W.vats()],['Picnic',W.parasols()],['Harvest wagons',W.haywagon()],['Apple store',W.barnOver(),true],['Apple baskets',W.baskets()],['Beech hedges',W.hedges()],['Trout',W.trout()],['Woodshed',W.woodshed()],['Owls',W.owls()],['Lychgate',W.gableOver(),true],['Bee skeps',W.skeps()],['Oak trunks',W.trunks()],['Stag and hind',W.stags()],['Battlements',W.turrets()],['Urns',W.urns()],['Wheelwright',W.wheels()],['Shepherd',W.hut()],['Swans',W.swans()],['Giant pumpkins',W.pumpkins()],['Dovecotes',W.dovecotes()],['Yew garden',W.topiary()],['Garland arch',W.archOver(),true]],
+ autumn:[['Cider press',W.vats([.40,.265,.135]),false,1.55,W.firScreen()],['Picnic',W.parasols(),false,1.5,W.yewScreen()],['Harvest wagons',W.haywagon(),false,1.45,W.firScreen()],['Apple store',W.barnOver(),true],['Apple baskets',W.baskets(),false,1.5,W.yewScreen()],['Yew gate',W.yewArch(),true],['Trout',W.trout(),false,1.55],['Woodshed',W.woodshed(),false,1.45,W.firScreen()],['Owls',W.owls(),false,1.6,W.firScreen()],['Lychgate',W.gableOver(),true],['Bee skeps',W.skeps(),false,1.7,W.yewScreen()],['Oak trunks',W.trunks(),false,1.6,W.firScreen()],['Stag and hind',W.stags([.62,.47,.28]),false,1.7,W.yewScreen()],['Battlements',W.turrets(),false,1.6,W.yewScreen()],['Urns',W.urns(),false,1.6,W.yewScreen()],['Wheelwright',W.wheels(),false,1.5,W.paleScreen()],['Shepherd',W.hut([.50,.60,.52]),false,1.4,W.yewScreen()],['Swans',W.swans(),false,1.6],['Giant pumpkins',W.pumpkins(),false,1.5,W.paleScreen()],['Dovecotes',W.dovecotes(),false,1.5,W.yewScreen()],['Yew garden',W.topiary(),false,1.6,W.wallScreen()],['Garland arch',W.archOver(),true,1,W.yewScreen()]],
  alps:[['Ranch gate',W.ranchOver(),true],['Pine trunks',W.trunks([.19,.115,.070],[.70,.50,.29])],['Trout',W.trout([.16,.20,.17],[.66,.44,.33])],['Tipis',W.tipis()],['Hay wagon',W.haywagon([.36,.075,.035],[.62,.50,.16])],['Owls',W.owls([.45,.36,.25])],['Woodshed',W.woodshed([.16,.10,.065],[.66,.47,.27])],['Elk',W.stags([.50,.36,.20])],['Wagon wheels',W.wheels([.66,.46,.14],[.56,.12,.04])]],
  jungle:[['Canoes',W.canoes()],['Fruit baskets',W.baskets([[.72,.24,.02],[.74,.50,.04],[.30,.36,.05]])],['Thatched stall',W.huts()],['Great jars',W.jars([.56,.235,.105])],['Gate of palm thatch',W.gableOver([.42,.31,.15],[.40,.27,.14],L.thatch),true],['Parasols',W.parasols([.70,.50,.06],[.04,.22,.24])],['Pumpkins',W.pumpkins([[.68,.30,.05],[.30,.34,.10],[.60,.16,.03]])],['White urns',W.urns([.68,.66,.60])]],
  shore:[['Lighthouse',W.lighthouse()],['Sails',W.sails()],['Beach huts',W.beachhuts()],['Net loft',W.barnOver([.36,.13,.06],[.06,.056,.052],[[.70,.20,.02],[.66,.64,.58]]),true],['Fish smack',W.sails([.06,.16,.30],[.50,.08,.03])],['Parasols',W.parasols([.68,.66,.60],[.05,.17,.33])],['Swans',W.swans()],['Brancaster casks',W.casks([.30,.25,.19])]],
@@ -51,7 +54,7 @@ export function landmarks(root:T.Group,r:Relief,low:boolean){
  const {c}=r,colours=beds[c.land!]??beds.autumn,hang:number[]=[],pos:number[]=[],rgb:number[]=[],idx:number[]=[],solids:Solid[]=[];let skin:T.Material|undefined
  for(const g of c.g){
   const idea=ideaOf(c,g);if(!idea||g===c.g.at(-1))continue
-  const [name,wing,over]=idea,q=rand(g.num*6151+77),turn=Math.atan2(-g.d[0],g.d[1]),cs=Math.cos(turn),sn=Math.sin(turn),edge=g.w/2+gap,all=new Kit(),k0=c.fords?.includes(g.num)
+  const [name,wing,over,size=over?1:grown,behind]=idea,S=size,q=rand(g.num*6151+77),turn=Math.atan2(-g.d[0],g.d[1]),cs=Math.cos(turn),sn=Math.sin(turn),edge=g.w/2+gap,all=new Kit(),k0=c.fords?.includes(g.num)
   const world=(x:number,z:number)=>[g.p[0]+x*cs+z*sn,-g.p[1]-x*sn+z*cs] as const
   // Things in the water stand on the water, not on its bed.
   const floor=(X:number,Z:number)=>Math.max(r.height(X,-Z),(waterAt(c,X,-Z)??-99)-.05)
@@ -67,11 +70,11 @@ export function landmarks(root:T.Group,r:Relief,low:boolean){
   }
   for(const side of [-1,1] as const){
    const dye=colours[g.num%colours.length]
-   wing({side,low,q,put:(x,z,spin,build,more)=>add(side,x,z-g.l*.5,spin,build,more),bed:(x,z,size,up=0,tall=1)=>{const [X,Z]=world(side*(edge+x),z-g.l*.5);if(up<.1&&inWater(c,X,-Z)&&!k0)return;const e=size*(.92+.16*q());sow(root,`bed${Math.floor(q()*3)}` as Kind,new T.Vector3(X,floor(X,Z)+up,Z),q()*6.28,new T.Vector3(e,e*1.15*tall,e),dye)}})
+   const site=(S:number):W.Site=>({side,low,q,put:(x,z,spin,build,more={})=>add(side,x*S,z*S-g.l*.5,spin,build,{...more,up:(more.up??0)*S,size:(more.size??1)*S}),bed:(x,z,size,up=0,tall=1)=>{x*=S;z*=S;up*=S;size*=.4+.6*S;const [X,Z]=world(side*(edge+x),z-g.l*.5);if(up<.1&&inWater(c,X,-Z)&&!k0)return;const e=size*(.92+.16*q());sow(root,`bed${Math.floor(q()*3)}` as Kind,new T.Vector3(X,floor(X,Z)+up,Z),q()*6.28,new T.Vector3(e,e*1.15*tall,e),dye)}});wing(site(S));if(!k0)behind?.(site(1))
    // The mast: a peeled pole with a painted band, seven metres tall, and its long banner.
-   const mx=over?4.35:.24,mz=over?1.2:.9,tall=7.2,ink:C=side>0?[.40,.006,.012]:[.66,.655,.63],[X,Z]=world(side*(edge+mx),mz),y=floor(X,Z)
-   add(side,mx,mz,0,k=>{const n=low?6:9,w=(i:number,s:number,h:number):[number,number,number]=>[s*Math.sin(i/n*6.2832),h,s*Math.cos(i/n*6.2832)];for(const [h0,h1,s0,s1,t] of [[-.4,1.2,.058,.055,[.60,.59,.56]],[1.2,1.75,.056,.054,ink],[1.75,tall,.054,.034,[.60,.59,.56]]] as [number,number,number,number,C][])for(let i=0;i<n;i++)k.face(w(i,s0,h0),w(i+1,s0,h0),w(i+1,s1,h1),w(i,s1,h1),L.plain,t);W.round_(k,0,tall+.05,0,.075,.085,.075,L.plain,[.55,.40,.12],8,6);k.beam([0,tall-.10,0],[1.02,tall-.10,0],.035,L.plain,[.72,.71,.68])})
-   const n=low?4:7,m=low?5:10,v0=pos.length/3,seed=q(),wide=1.0,long=3.1
+   const mx=over?4.35:.20,mz=over?1.6:2.5,tall=8.6,ink:C=side>0?[.40,.006,.012]:[.66,.655,.63],[X,Z]=world(side*(edge+mx),mz),y=floor(X,Z)
+   add(side,mx,mz,0,k=>{const n=low?6:9,w=(i:number,s:number,h:number):[number,number,number]=>[s*Math.sin(i/n*6.2832),h,s*Math.cos(i/n*6.2832)];for(const [h0,h1,s0,s1,t] of [[-.4,1.2,.058,.055,[.60,.59,.56]],[1.2,1.75,.056,.054,ink],[1.75,tall,.054,.034,[.60,.59,.56]]] as [number,number,number,number,C][])for(let i=0;i<n;i++)k.face(w(i,s0,h0),w(i+1,s0,h0),w(i+1,s1,h1),w(i,s1,h1),L.plain,t);W.round_(k,0,tall+.05,0,.075,.085,.075,L.plain,[.55,.40,.12],8,6);k.beam([0,tall-.10,0],[1.32,tall-.10,0],.035,L.plain,[.72,.71,.68])})
+   const n=low?4:7,m=low?5:10,v0=pos.length/3,seed=q(),wide=1.3,long=4.0
    for(let j=0;j<=m;j++)for(let i=0;i<=n;i++){
     // Two tails at the foot. The cloth hangs from a yard and is loose at its free edge.
     const u=i/n,cut=j===m?-.42*Math.abs(2*u-1):0,x=side*(.03+u*wide),h=tall-.13-long*(j/m)+(j===m?.42+cut:0);pos.push(X+x*cs,y+h,Z-x*sn);hang.push(u*.9*(.25+.75*j/m)+.25*j/m,j/m*long,turn+(side<0?Math.PI:0),seed);const band=j===1?[.44,.30,.07]:ink;rgb.push(...band.map(v=>v*(.92+.16*Math.abs(Math.sin(i*1.3+j*.4)))))
@@ -93,7 +96,7 @@ function people(r:Relief,g:Gate,low:boolean,q:()=>number,world:(x:number,z:numbe
  const {c}=r,side=g.num%2?1:-1,edge=g.w/2+gap,dry=(x:number,z:number)=>{const [X,Z]=world(x,z);return !inWater(c,X,-Z)&&r.near(X,-Z)>5.2}
  const face=(X:number,Z:number)=>Math.atan2(g.p[0]-X,-g.p[1]-Z)
  const stand=(x:number,z:number,who:number,more={})=>{const [X,Z]=world(x,z);roster.push({x:X,y:r.height(X,-Z),z:Z,yaw:face(X,Z)+(q()-.5)*.3,size:1,phase:q()*6.28,shade:1,stand:true,who,dyed:true,...more})}
- for(const z of [4.4,6.5,-7]){
+ for(const z of [6.6,9.5,-7.5]){
   const out=9.6-edge;if(!dry(side*9.6,z)||!dry(side*11,z))continue
   const paint:readonly [C,C]=([[[.70,.68,.62],[.055,.20,.12]],[[.70,.68,.62],[.52,.045,.03]],[[.70,.68,.62],[.045,.11,.30]],[[.72,.52,.07],[.70,.68,.62]]] as const)[g.num%4]
   add(side,out,z,0,k=>{
@@ -103,8 +106,16 @@ function people(r:Relief,g:Gate,low:boolean,q:()=>number,world:(x:number,z:numbe
    const dark:C=[.05,.075,.055];for(const a of [-1,1]){k.beam([a*.27,0,.24],[a*.27,.95,-.30],.035,L.plain,[.30,.30,.30]);k.beam([a*.27,0,-.28],[a*.27,.62,.22],.035,L.plain,[.30,.30,.30]);k.box(a*.30,.66,0,.05,.03,.46,L.boards,[.40,.28,.15])}k.box(0,.44,0,.52,.04,.46,L.plain,dark);k.face([-.26,.50,-.22],[.26,.50,-.22],[.26,.98,-.32],[-.26,.98,-.32],L.plain,dark)
    k.box(1.05,.68,.15,.75,.04,.5,L.boards,[.45,.32,.18]);for(const a of [-1,1])for(const b of [-1,1])k.box(1.05+a*.32,.34,.15+b*.2,.03,.68,.03,L.plain,[.3,.3,.3]);k.box(1.0,.71,.15,.23,.02,.32,L.plain,[.72,.71,.68]);W.round_(k,1.28,.78,.05,.05,.08,.05,L.plain,[.05,.14,.10],8,6)
   })
-  const [X,Z]=world(side*9.6,z);roster.push({x:X,y:r.height(X,-Z)+.02,z:Z,yaw:face(X,Z),size:1,phase:q()*6.28,shade:.92,stand:false,who:(g.num*7+3)%cast.seated,dyed:true});stand(side*11.2,z+.9,cast.steward[g.num%3]);break
+  const [X,Z]=world(side*9.6,z);roster.push({x:X,y:r.height(X,-Z)+.02,z:Z,yaw:face(X,Z),size:1,phase:q()*6.28,shade:.92,stand:false,who:(g.num*7+3)%cast.seated,dyed:true});stand(side*10.5,z-.75,cast.steward[g.num%3]);break
  }
  for(const z of [-9.5,-12,8.5])if(dry(-side*7.4,z)){stand(-side*7.4,z,cast.lens[g.num%3],{dyed:false,size:.96});break}
- for(let i=0,z=-1;i<(low?2:4);i++){const x=(i%2?1:-1)*(8.6+1.6*q());z=-5+10*q();if(dry(x,z)){stand(x,z,cast.country[(g.num*5+i*7)%12]);if(i<2)stand(x+(i%2?.72:-.72),z+.25,cast.country[(g.num*5+i*7+4)%12])}}
+ // People come in twos and threes, a family with a child, friends who talk to each other while they wait.
+ // Each group has a place of its own, well apart from the next, and nobody lines up along the rope.
+ const spots=[[-side,11.5,10.2],[side,14.6,9.4],[-side,6.4,8.8],[side,-9.6,10.4],[-side,-14.5,9.6]] as const
+ for(let i=0,n=low?2:4,k=g.num%2;n>0&&i<spots.length;i++){
+  const [e,z0,x0]=spots[(i+k)%spots.length],x=e*(x0+1.4*q()),z=z0+1.8*(q()-.5);if(!dry(x,z)||!dry(x-e,z))continue;n--
+  const m=2+Math.floor(q()*(low?2:3.4)),[CX,CZ]=world(x,z),turn=q()*6.28,kid=q()<.45?m-1:-1
+  for(let j=0;j<m;j++){const a=turn+j*2.399+.5*q(),d=m<3?.42:.36+.40*Math.sqrt(j+.3),u=x+d*Math.cos(a),w=z+d*Math.sin(a),[X,Z]=world(u,w),talk=q()<.34&&j!==kid;if(!dry(u,w))continue
+   roster.push({x:X,y:r.height(X,-Z),z:Z,yaw:talk?Math.atan2(CX-X,CZ-Z):face(X,Z)+(q()-.5)*.5,size:j===kid?.66+.12*q():.94+.10*q(),phase:q()*6.28,shade:1,stand:true,who:cast.country[(g.num*5+i*7+j*5)%12],dyed:true})}
+ }
 }

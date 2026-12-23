@@ -272,7 +272,7 @@ export type Stand={kind:number,x:number,y:number,z:number,turn:number,size:numbe
 // Scans at their true size, tinted to the colour of the region.
 const metres=[2,2,1.8,2,1.7,1.8,1.5,.95,2.5,3,1.5,1.6]
 export function houseMaterial(warm:number){
- const [pic,rel]=sheets!,m=new T.MeshStandardMaterial({roughness:.88,vertexColors:true,side:T.DoubleSide})
+ const [pic,rel]=sheets??[null,null],m=new T.MeshStandardMaterial({roughness:.88,vertexColors:true,side:T.DoubleSide})
  m.onBeforeCompile=s=>{
   Object.assign(s.uniforms,{sheet:{value:pic},slopes:{value:rel}})
   s.vertexShader='attribute vec3 matter;varying vec3 mat_,at3,wide3;varying float own;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n{vec4 w=vec4(transformed,1.);vec3 n=normal;own=0.;\n#ifdef USE_INSTANCING\nw=instanceMatrix*w;n=mat3(instanceMatrix)*n;own=fract(instanceMatrix[3].x*.37+instanceMatrix[3].z*.71);\n#endif\nmat_=matter;at3=vec3(position.x,position.y,position.z);wide3=mat3(modelMatrix)*n;}')
