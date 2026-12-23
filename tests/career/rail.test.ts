@@ -38,13 +38,16 @@ const seen:Record<string,Heard>={
 for(const key of Object.keys(en).filter(k=>!/^(over|luana|halvard|valentin)/.test(k))){
  const q=seen[key];ok.ok(q,key+' has no round here')
  const m=memory();if(['win','winclose'].includes(key))m.facts.push({...result(1),at:at-9})
+ if(['clear','oxer','upright','rails','again'].includes(key))Object.assign(q.round,{best:spot('oxer',{n:3}),saved:[spot('upright',{n:4})],fright:[spot('water',{n:6})],lost:spot('combination',{n:7,part:2})})
  m.facts.push(q.round);if(q.result)m.facts.push(q.result)
  ok.equal(keyOf(m,q),key)
  // A real course under it, a clear run before it and a round here a year ago.
  {const s=calendar(1).find(s=>s.week===3&&s.place==='paris')!,c=classes(s)[0];for(const f of [q.round,...(q.result?[q.result]:[])])Object.assign(f,{at:52+3,cls:q.round.cls==='jumpoff'&&key.startsWith('again')?q.round.cls:c.kind,tall:q.round.tall>=120?q.round.tall:c.tall})
-  if(q.round.stage===0&&['clear','oxer','upright','rails','again'].includes(key)){m.facts.unshift(round({at:3,faults:12,rails:[spot('oxer'),spot('oxer'),spot('oxer')]}));if(key==='clear')m.facts.splice(1,0,round({at:52+1}),round({at:52+2}))}}
+  if(q.round.stage===0&&['clear','oxer','upright','rails','again','last'].includes(key)){m.facts.unshift(round({at:3,faults:12,rails:[spot('oxer'),spot('oxer'),spot('oxer')]}));if(key==='last')m.facts.push({...round({at:52+1,faults:4,rails:[spot('oxer',{last:1})]})});if(key==='clear')m.facts.splice(1,0,round({at:52+1}),round({at:52+2}))}}
  // Asked often enough, everybody has said everything, and nothing twice too soon.
- const o:Moment={where:'after',at,day:2,seed:5,h:1,horses:[],show:{place:'paris',level:0}} as unknown as Moment,heard:string[]=[],takes=en[key].map(()=>said(m,q,o,heard)!)
+ const o:Moment={where:'after',at,day:2,seed:5,h:1,horses:[],show:{place:'paris',level:0}} as unknown as Moment,heard:string[]=[],takes=en[key].map((_,i)=>said(m,q,{...o,at:at+i},heard)!)
+ // At one and the same show the turn is named once.
+ if(key.startsWith('again')){const there:string[]=[],all=en[key].map(()=>said(m,q,o,there)!);ok.equal(all.filter(t=>JSON.stringify(en[key][t.take]).includes('{from}')).length,1,'The way from one fence to the other, once a show')}
  ok.equal(new Set(takes.map(t=>t.take)).size,en[key].length,key+' says all it can before it says it again')
  for(const t of takes)for(const l of ['en','de'] as const)sound(l,words(m,q,o,t,l),key+'/'+t.take,!!t.met)
 }
@@ -58,7 +61,7 @@ for(const who of ['luana','halvard','valentin'] as const)for(const s of [.2,-.2]
  for(const t of all){ok.ok(t.key===key);for(const l of ['en','de'] as const)sound(l,words(m,q,o,t,l),key+'/'+t.take)}
  ok.equal(new Set(all.map(t=>t.take)).size,en[key].length)
 }
-for(const k of ['clear','upright','oxer','again','rails'])ok.ok(en[k].length>=(k==='clear'||k==='again'?10:6),'The common rounds need many words: '+k)
+for(const k of ['clear','upright','oxer','again','rails','last'])ok.ok(en[k].length>=({clear:20,again:20,upright:15,oxer:14,rails:15,last:9} as Record<string,number>)[k],'The common rounds need many words: '+k)
 for(const [won,clears] of [[true,2],[false,2],[false,0]] as const){const heard:string[]=[],o={where:'drive',at,seed:5,horses:[]} as unknown as Moment;for(let i=0;i<2;i++){const t=closing(memory(),o,1,{won,clears,rides:4},heard);ok.ok(t.said);for(const l of ['en','de'] as const)sound(l,t.words(l),t.said!.key,!!t.said!.met)}}
 
 for(const [l,all] of [['en',meetEn],['de',meetDe]] as const)for(const [who,spots] of Object.entries(all))for(const [at,list] of Object.entries(spots)){

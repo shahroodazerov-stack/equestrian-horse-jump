@@ -54,6 +54,13 @@ function extras(m:Memory,q:Heard,l:Lang){
  if(done(r)&&!r.stage&&spare>1&&spare<20)out.left=w({left:spare}).left+(l==='de'?' Sekunden':' seconds')
  const row=clears(m,r.h);if(row>1&&row<20&&!r.stage)out.row=w({nth:row}).nth+(l==='de'?'':'')
  if(spot&&spot.n>1)out.prev=l==='de'?w({n:spot.n-1}).n:w({n:spot.n-1}).n
+ // The jump of the round, and what else happened on the way that no list shows.
+ for(const [k,s] of [['best',r.best],['saved',r.saved?.length===1?r.saved[0]:undefined],['fright',r.fright?.length===1?r.fright[0]:undefined],['lost',r.lost]] as const)if(s){
+  const v=wordsOf(l)(m,{facts:[],spot:s},{where:'after',at:r.at,seed:0,horses:[]});out[k]=v.fence
+  if(l==='de'){out['den'+k]=v.denfence;out['am'+k]=v.amfence;out['dem'+k]=v.denfence.replace(/^den /,'dem ')}
+ }
+ const lasts=rounds(m,{from:r.at-12,to:r.at}).filter(p=>p.rails?.some(s=>s.last)).length;if(lasts>1){out.lasts=w({nth:lasts}).nth;out.lasts_=out.lasts.replace(/e$/,'en')}
+ if(q.off){out.few=w({count:q.off.nums.length}).count;out.n1=l==='de'?w({n:q.off.nums[0]}).n:w({count:q.off.nums[0]}).count}
  const was=rounds(m,{h:r.h,place:r.place,from:(seasonOf(r.at)-1)*52,to:seasonOf(r.at)*52-1,stage:0}).at(-1);if(was&&(clean(was)!==clean(r)||(was.rails?.length??0)!==(r.rails?.length??0)))out.lastyear=l==='de'?briefDe(was).replace(/^Null$/,'null'):briefEn(was)
  return out
 }
@@ -69,7 +76,11 @@ const whole=(list:Line[])=>!list.some(x=>/[{}]|undefined|NaN/.test(typeof x==='s
 export function said(m:Memory,q:Heard,o:Moment,heard:string[]):Said|undefined{
  // The three say who they are before they say anything else, and that takes longer than a minute.
  const g=guest(q,heard),own=g&&known(m,g.replace(/you$|they$/,'') as Rider,heard)?g:undefined
- return choose(m,own??keyOf(m,q),o,heard,(key,i)=>(['en','de'] as const).every(l=>whole(lines(m,q,o,l,key,i))))}
+ // The turn is shown once at a show. After that you know where it is.
+ const turn='turn.'+o.at,shown=heard.includes(turn),t=choose(m,own??keyOf(m,q),o,heard,(key,i)=>!(shown&&turns(key,i))&&(['en','de'] as const).every(l=>whole(lines(m,q,o,l,key,i))))
+ if(t&&turns(t.key,t.take)){const old=heard.findIndex(x=>x.startsWith('turn.'));if(old>=0)heard.splice(old,1);heard.push(turn);trim(heard)}
+ return t}
+const turns=(key:string,i:number)=>railOf('en')[key][i].some(x=>/\{from\}/i.test(typeof x==='string'?x:x.see))
 function choose(m:Memory,key:string,o:Moment,heard:string[],fits:(key:string,i:number)=>boolean):Said|undefined{
  const r=dice(o.seed,'rail',o.at,o.day??0,key),list=railOf('en')[key].map(([who],i)=>({who,i,z:r()})).filter(t=>fits(key,t.i)).sort((a,b)=>heard.lastIndexOf(key+'/'+a.i)-heard.lastIndexOf(key+'/'+b.i)||a.z-b.z)[0]
  if(!list)return
