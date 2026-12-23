@@ -33,15 +33,17 @@ const feel={
  wait:16                      // and no foal waits longer than that to try again
 }
 const dark:Daylight={tone:[.012,.013,.020],pane:[.004,.006,.014],around:[.072,.080,.118],sun:[0,0,0],from:[0,1],lamp:.30}
+// One in five comes by daylight. Then the lamp is on all the same, because nobody has thought of it.
+const day:Daylight={tone:[.30,.33,.38],pane:[.7,.76,.85],around:[.34,.38,.44],sun:[0,0,0],from:[0,1],lamp:.22}
 export type Night=ReturnType<typeof night>
-export function night(set:Stage,light:T.Object3D,o:{mare:Who,foal:Who,trust:number,wet?:number,few?:boolean,still?:boolean,say?:(k:NightSay)=>void}){
+export function night(set:Stage,light:T.Object3D,o:{mare:Who,foal:Who,trust:number,wet?:number,day?:number,few?:boolean,still?:boolean,say?:(k:NightSay)=>void,hears?:(k:'thump'|'shake'|'nicker')=>void}){
  const b:Box=box(set),few=!!o.few,dam=set.add(o.mare.look,o.mare.who,undefined,0,o.mare.body),foal=set.add({...o.foal.look,mane:'hogged',tail:'natural',clip:'none',marks:'none',bonnet:'none'},o.foal.who,newborn),shape=shaping(newborn),k=shape.k
  // The first coat is wool. It has no shine to it, wet or dry.
  Object.assign(foal.material,{specularIntensity:.22,anisotropy:.12,roughness:.62})
  // Tonight the light is inside, and the yard is what is dark.
  doorway.value.set(0,0,0,99);indoors(dam.root);indoors(foal.root)
  const lamp=lantern(),hangs=b.at(-.30,2.40,-.62),spot=new T.SpotLight(new T.Color(1,.70,.41),40,8,.98,.95,1.9)
- lamp.root.position.set(-.30,2.40,-.62);b.root.add(lamp.root);set.shine(dark);lamp.burn(.55);set.hangLamp(hangs.clone().setY(2.30));set.sun.visible=false
+ lamp.root.position.set(-.30,2.40,-.62);b.root.add(lamp.root);set.shine(o.day?day:dark);lamp.burn(.55);set.hangLamp(hangs.clone().setY(2.30));set.sun.visible=false
  spot.position.copy(hangs).y-=.03;spot.target.position.copy(b.at(.16,0,-1.50));spot.castShadow=true;spot.shadow.mapSize.setScalar(few?512:1536);spot.shadow.camera.near=.25;spot.shadow.camera.far=6;spot.shadow.bias=-.0012;spot.shadow.normalBias=.02;spot.shadow.radius=few?2:4
  set.world.add(spot,spot.target);lamp.root.traverse(q=>{q.castShadow=false})
  const damTurn=b.heading+PI/2,at=b.at(mare.x,0,mare.z),side=(x:number,y:number,z:number)=>b.at(mare.x+x,y,mare.z+z)
@@ -53,7 +55,7 @@ export function night(set:Stage,light:T.Object3D,o:{mare:Who,foal:Who,trust:numb
  const body=touch(foal,light,foal.limber),lens:Lens={from:V(),to:V(),fov:50,open:.006,bright:1.25}
  const damCalm=settle(3.2,8),foalCalm=settle(5.5,11),said=new Set<NightSay>(),say=(q:NightSay)=>{if(!said.has(q)){said.add(q);o.say?.(q)}}
  const s={t:0,clock:0,near:0,quiet:0,upset:0,allowed:o.trust>.93,rubbed:0,wet:1,held:0,lean:0,came:0,thump:9,nick:9,mind:0,steps:0}
- let stamp=0,last:Hit|undefined,now:Hit|undefined,damPose:ReturnType<Loose['pose']>|undefined,foalPose:ReturnType<Loose['pose']>|undefined,ago=0,damNose=V(),face=V(),drift_=0
+ let stamp=0,last:Hit|undefined,now:Hit|undefined,damPose:ReturnType<Loose['pose']>|undefined,foalPose:ReturnType<Loose['pose']>|undefined,damNose=V(),face=V(),h_=0
  const ray=new T.Raycaster(),goes=V(),spare=V(),elbow=V(),shoulder=V(),up=V(0,1,0),grips=V(),normal=V(0,1,0),yours=V(),yourNormal=V(0,1,0)
  const world=(p:T.Vector3)=>p.applyMatrix4(foalPose!.root),wave=(t:number,n:number)=>.5*sin(t*.61+n*5.1)+.31*sin(t*1.07+n*9.7)+.19*sin(t*1.93+n*2.3)
  function view(w:number,h:number,calm:boolean){
@@ -106,16 +108,16 @@ export function night(set:Stage,light:T.Object3D,o:{mare:Who,foal:Who,trust:numb
   const lying=moment(s.t,goal).front<.12&&s.t<moments.tries[4],close=s.lean>feel.near,minds=close&&!s.allowed
   s.quiet=close?0:s.quiet+dt;s.mind=clip(s.mind+(minds||s.upset>0?dt/.7:-dt/1.9));s.upset=minds?1.8:max(0,s.upset-dt);if(minds)say('near')
   // She has seen that you keep your hands to yourself.
-  if(!s.allowed&&s.t>moments.thumps[0]+2.5&&s.quiet>mix(feel.patience[0],feel.patience[1],o.trust)){s.allowed=true;s.nick=0;say('allows')}
+  if(!s.allowed&&s.t>moments.thumps[0]+2.5&&s.quiet>mix(feel.patience[0],feel.patience[1],o.trust)){s.allowed=true;s.nick=0;o.hears?.('nicker');say('allows')}
   // Time goes on for it, except where it may lie: there it waits until it is quiet.
   const gate=nextRest(s.t),busy=close&&s.allowed&&lying,before=s.t;let next=s.t+(here?dt:dt*.5)
   if(gate!==undefined&&next>gate&&s.t<=gate+1e-6&&(s.mind>.05||busy&&s.held<feel.wait&&s.rubbed<feel.rub)){next=gate;s.held+=dt}else if(gate!==undefined&&s.t<gate)s.held=0
   if(s.t>moments.stands+3&&next>moments.walks-.2&&s.t<moments.walks&&s.mind>.05)next=s.t
   s.t=next;const over=(x:number)=>before<x&&s.t>=x
   if(over(3))say('lies');if(over(moments.tries[0]))say('tries')
-  moments.thumps.forEach((x,i)=>{if(over(x)){s.thump=0;if(i===1)say('falls');if(i===2)say('again');if(i===3)say('nearly')}})
+  moments.thumps.forEach((x,i)=>{if(over(x)){s.thump=0;o.hears?.('thump');if(i===1)say('falls');if(i===2)say('again');if(i===3)say('nearly')}})
   if(over(moments.stands+1))say('stands');if(over(moments.walks+1.2))say('walks');if(over(moments.finds-4.4))say('wrong');if(over(moments.finds+1.2))say('finds');if(over(moments.drinks+3))say('drinks')
-  if(over(moments.stands+3.4)||over(1.6)||over(35))s.nick=0
+  if(over(moments.stands+3.4)||over(1.6)||over(35)){s.nick=0;o.hears?.('nicker')}if(over(4.6)||over(36.9)||over(60.2))o.hears?.('shake')
   // The coat dries by itself, by her tongue, and faster by your straw.
   s.wet=clip(.80-.24*clip(s.t/moments.drinks)-.60*clip(s.rubbed/feel.rub),.03,1)
   view(w,H,calm);const c=set.camera;c.position.copy(lens.from);c.fov=lens.fov;c.aspect=w/H;c.lookAt(lens.to);c.updateProjectionMatrix();c.updateMatrixWorld()
@@ -126,20 +128,21 @@ export function night(set:Stage,light:T.Object3D,o:{mare:Who,foal:Who,trust:numb
   now=undefined
   if(busy||s.lean>.05&&s.allowed&&lying){ray.setFromCamera(new T.Vector2(clip(h.x,-.98,.98),clip(h.y,-.98,.98)),c);now=body.hit(ray.ray,stamp)}
   const rubs=!!now&&s.allowed&&s.lean>.45&&lying;wisp.visible=rubs||s.steps>.3
-  if(rubs){
-   if(last){const far=now!.at.distanceTo(last.at);if(far>.0008&&far<.3){s.rubbed+=min(far,dt*1.6);say('rubs');if(s.rubbed>feel.rub)say('dry')}}
+  h_*=exp(-dt*4);if(rubs){
+   if(last){const far=now!.at.distanceTo(last.at);if(far>.0008&&far<.3){s.rubbed+=min(far,dt*1.6);h_=min(1,h_+far*3);say('rubs');if(s.rubbed>feel.rub)say('dry')}}
    last=now;yours.copy(now!.at);yourNormal.lerp(now!.normal,min(1,dt*9)).normalize()
   }else last=undefined
   s.steps=clip(s.steps+(rubs?dt*5:-dt*3));goes.copy(b.at(mix(.02,.20,ease(clip(w/H-.6))),1.268+.002*sin(s.clock*1.5),-.010));const u=ease(s.steps),lift=.10*sin(PI*u)
   grips.copy(goes).lerp(yours,u).y+=lift;normal.copy(up).lerp(yourNormal,u).normalize()
   shoulder.set(.40,-.62,-.12).applyQuaternion(c.quaternion).add(lens.from);elbow.copy(b.at(.44,1.02,.44)).lerp(spare.set(.16,-.26,.10).applyQuaternion(c.quaternion).add(grips).lerp(shoulder,.2),u)
-  const seen=(calm||s.came>3.4||!!o.still)&&!(s.mind>.05&&s.lean>.3&&u<.05&&false);hand.show(seen);if(seen)hand.lay(grips,normal,elbow,shoulder,1,.05);void ago;void drift_
+  const seen=(calm||s.came>3.4||!!o.still)&&!(s.mind>.05&&s.lean>.3&&u<.05&&false);hand.show(seen);if(seen)hand.lay(grips,normal,elbow,shoulder,1,.05)
  }
  return {
   box:b,dam,foal,spot,get state(){return s},get lens(){return lens},get foalPose(){return foalPose},get damPose(){return damPose},get last(){return last},
   step(dt:number,h:Hand,w:number,H:number,calm=false){for(let left=min(dt,.25);left>1e-5;left-=1/30)tick(min(left,1/30),h,w,H,calm);if(foalPose)set.ground(foal,foalPose)},
   // To a moment of the night, for whoever has seen it before or does not want to wait.
   to(t:number){s.t=t;s.came=9;s.thump=9;s.lean=s.mind=0},
+  wet:o.wet??0,get rubbing(){return !!last&&s.steps>.6&&h_>.12},
   get over(){return s.t>moments.drinks+6},
   // How well you behaved, from 0 to 1, and how much of it is dry.
   get kind(){return {quiet:s.allowed,dry:clip(s.rubbed/feel.rub)}},
