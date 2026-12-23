@@ -16,6 +16,8 @@ X(cadence,      1.70f, "1/s",   "shorter, quicker strides, so more take-off spot
 X(strideTrait,  .13f,  "share", "long-striding horses differ more from short ones") \
 X(lengthen,     .12f,  "share", "Q and E change the stride more, so a distance is easier to mend") \
 X(turnGrip,     5.95f, "m/s2",  "tighter turns at speed") \
+X(wade,         .26f,  "share", "water slows him down more") \
+X(ownCheck,     .10f,  "share", "he steadies himself more before a fence in the country") \
 /* Impulsion: the engine */ \
 X(ownLow,       .35f,  "share", "a cold horse keeps more power by himself") \
 X(ownHigh,      .50f,  "share", "a hot horse keeps more power by himself") \
@@ -26,6 +28,7 @@ X(loose,        .32f,  "1/s",   "leg without hand lets the power run out faster"
 X(turnLeak,     .040f, "s/m",   "turns cost more power") \
 X(deepLeak,     .22f,  "1/s",   "deep ground costs more power") \
 X(spend,        .62f,  "share", "a full effort leaves less for the next fence") \
+X(ownGallop,    .16f,  "share", "a gallop fills him more by itself") \
 /* Balance */ \
 X(poise,        .84f,  "share", "he carries himself better without help") \
 X(poiseHand,    .20f,  "share", "sitting up with the hand helps more") \
@@ -49,7 +52,7 @@ X(thrustTired,  .24f,  "share", "a tired horse jumps lower") \
 X(thrustSlip,   .26f,  "share", "bad ground costs more height") \
 X(thrustDeep,   .10f,  "share", "deep ground costs more height") \
 X(thrustBend,   .16f,  "share", "taking off out of a turn costs more height") \
-X(vault,        .12f,  "",      "a fast horse gets more height out of his speed") \
+X(vault,        .20f,  "",      "a fast horse gets more height out of his speed") \
 X(sweepEnd,     1.25f, "m",     "the hind feet push for longer") \
 X(underReach,   .20f,  "m",     "a well-timed aid is worth more height") \
 X(underSelf,    .42f,  "share", "he jumps better when you forget the aid") \
@@ -124,7 +127,7 @@ X(ironSeat,     .40f,  "share", "a stirrup goes sooner") \
 X(ironBack,     1.8f,  "s",     "it takes longer to find it again") \
 /* Strength, 1 is a full tank */ \
 X(tireCanter,   .0011f,"1/s",   "every second of canter tires him") \
-X(tireGallop,   .0011f,"1/s",   "every second of a gallop in the country tires him") \
+X(tireGallop,   .54f,  "share", "a whole country course at a gallop takes more of his strength") \
 X(tireHill,     2.5f,  "",      "climbing tires him more") \
 X(emptySlow,    .28f,  "share", "an empty horse is slower") \
 X(tireFill,     .0030f,"1/s",   "holding him together tires him") \

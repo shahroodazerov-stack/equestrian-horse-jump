@@ -1,7 +1,8 @@
 // The riding simulation from version 22 on, wrapped for the page and for the
 // scripts. sim/ride22.cpp is the ride itself, sim/tuning.h its numbers.
 import {hash,type Controls} from '../sim'
-import type {Course} from '../../content/courses'
+import {fordsOf,type Course} from '../../content/courses'
+import {inWater} from '../../content/country'
 import {calls,causes,stateSize,type Jump,type RideMoment} from './events'
 import {plainHorse,traitNames,type Traits} from './traits'
 
@@ -20,6 +21,18 @@ export const Dev={
  Push:151   // seconds on the hind feet
 } as const
 
+// The water behind a fence in the country: its number, and where it begins and
+// ends in metres after the fence.
+function pools(c:Course){
+ if(c.mode!==2)return []
+ return fordsOf(c).slice(0,2).flatMap(num=>{
+  const g=c.g.find(g=>g.num===num&&g.k&&!g.alt)
+  if(!g)return [0,0,0]
+  if(!c.land)return [num,0,14]
+  const wet=Array.from({length:60},(_,k)=>k*.5-2).filter(d=>inWater(c,g.p[0]+d*g.d[0],g.p[1]+d*g.d[1]))
+  return wet.length?[num,wet[0],wet[wet.length-1]]:[0,0,0]
+ })
+}
 const wordsPerEvent=12,wordsPerReport=18
 const reader=new TextDecoder()
 export class Core{
@@ -46,7 +59,7 @@ export class Core{
   const {course:c,setup:o}=this,t=o.traits??plainHorse,g=o.ground??{grip:1,deep:0}
   const settings=new Float32Array(this.mem,this.a.sim_config(),32)
   settings.fill(0)
-  settings.set([...c.spawn,c.yaw,o.start??3,c.mode,c.limit,0,o.fatigue??0,hash(c),coreVersion,...traitNames.map(k=>t[k]/100),g.grip,g.deep,o.seed??0])
+  settings.set([...c.spawn,c.yaw,o.start??3,c.mode,c.limit,0,o.fatigue??0,hash(c),coreVersion,...traitNames.map(k=>t[k]/100),g.grip,g.deep,o.seed??0,...pools(c)])
   new Float32Array(this.mem,this.a.sim_course(),c.g.length*12).set(c.g.flatMap(g=>[...g.p,...g.d,g.w,g.h,g.l,g.k,g.num,g.part,g.alt,g.style]))
   if(!this.a.sim_load_course(c.g.length,coreVersion))throw Error('Invalid course data')
  }
