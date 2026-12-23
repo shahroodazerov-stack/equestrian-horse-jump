@@ -8,7 +8,7 @@ export type Land={id:string,city:string,region:string,flag:string,name:string,li
  a:P,b:P,strand?:number,flip?:1|-1,seed:number}
 export const lands:readonly Land[]=[
  // Each stands on the ground of a real cross-country venue.
- {id:'alps',city:'Kalispell',region:'Montana',flag:'us',name:'Flathead Valley',line:'Flower meadows, a cold green river and the Rocky Mountains straight ahead.',length:'',a:[116,814],b:[290,516],seed:3},
+ {id:'alps',city:'Kalispell',region:'Montana',flag:'us',name:'Flathead Valley',line:'Lupin meadows, a cold green river and the Rocky Mountains straight ahead.',length:'',a:[116,814],b:[290,516],seed:3},
  {id:'jungle',city:'Deodoro',region:'Rio de Janeiro',flag:'br',name:'Atlantic forest',line:'Red earth between palms and giant trees, with the falls in your ears.',length:'',a:[684,1658],b:[514,1388],flip:-1,seed:11},
  {id:'shore',city:'Burnham Market',region:'North Norfolk',flag:'gb',name:'Norfolk shore',line:'A gallop along the surf, then home through the dunes and pinewoods.',length:'',a:[1660,1942],b:[1900,1676],strand:1856.5,seed:5},
  {id:'autumn',city:'Stamford',region:'Lincolnshire',flag:'gb',name:'Burghley park',line:'Great trees in full colour, a stone bridge and the old house beyond the lake.',length:'',a:[278,1652],b:[110,1382],seed:21},
