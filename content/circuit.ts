@@ -16,7 +16,7 @@ export const stops:Stop[]=[
   description:'Long white roofs on either side, a horseshoe of open terraces and the judges’ tower in the Soers.'},
  {city:'Calgary',name:'Spruce Meadows',scene:'alpine',seat:0x477458,trim:0x862e29,gold:0xe6bd7c,light:'Late sun',sand:false,place:'calgary',region:'foothills',murk:.9,flag:'alpine',screen:{x:0,y:15.4,z:-80},sides:[{},{stand:'spruce'},{},{stand:'spruce'}],
   description:'The clock tower above the International Ring, skyboxes to the west and the Rockies behind them.'},
- {city:'Dublin',name:'RDS Main Arena',scene:'iron',seat:0x396651,trim:0x184d38,gold:0xefb958,light:'Irish summer',sand:false,place:'dublin',region:'ballsbridge',murk:1.7,flag:'iron',sky:22,screen:27,sides:[terrace,{stand:'anglesea'},{},{stand:'iron'}],
+ {city:'Dublin',name:'RDS Main Arena',scene:'iron',seat:0x396651,trim:0x184d38,gold:0xefb958,light:'Irish summer',sand:false,place:'dublin',region:'ballsbridge',murk:1.7,flag:'iron',sky:18,screen:27,sides:[terrace,{stand:'anglesea'},{},{stand:'iron'}],
   description:'The new Anglesea Stand across from the old green Grandstand, among the brick streets of Ballsbridge.'},
  {city:'Rome',name:'Piazza di Siena',scene:'villa',seat:0xd3b499,trim:0x74313a,gold:0xe1af66,light:'Golden hour',sand:false,place:'rome',region:'borghese',murk:1.6,flag:'villa',sky:25,sides:[{stand:'gradoni',rows:5},{stand:'gradoni',rows:5},{},{stand:'gradoni',rows:5}],
   description:'Low steps of old stone around the oval, and the tall umbrella pines of the Villa Borghese.'},
