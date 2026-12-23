@@ -1,3 +1,4 @@
+import {stops} from '../content/circuit'
 import {bridgeFooting} from './hall-floor'
 import {courtTraffic,courtShadow,previousTests} from './court-bed'
 import {bankFooting} from './fence-light'
@@ -148,7 +149,8 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
  const history=rakedWear.get(mat)
  const ground={width,length,mid:court?-30:0,sand,base:paint,colour,history,
   mower:sand?undefined:new T.Vector4(cut.x,cut.z,cut.rate,cut.phase),nap:sand?0:cut.strength*gain*1.15,
-  harrow:sand?new T.Vector2(rake.x,-rake.z):undefined}
+  harrow:sand?new T.Vector2(rake.x,-rake.z):undefined,
+  lamps:c.night&&c.mode!==1&&!!stops[c.circuit?.site??0].place}
  photographGround(mat,ground)
  mat.addEventListener('dispose',()=>detail.dispose())
  return grass&&{...grass,torn:roots?.at,map,ground}

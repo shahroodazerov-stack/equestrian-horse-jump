@@ -39,6 +39,7 @@ export type Ground={
  history?:T.Texture                       // hoof traffic on sand
  mower?:T.Vector4,nap?:number             // direction, rate, phase of the rollers
  harrow?:T.Vector2
+ lamps?:boolean                           // the four floodlight masts are on
 }
 // uv.y of the ring map runs towards negative z.
 export function photographGround(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Ground){
@@ -183,13 +184,18 @@ export function photographGround(mat:T.MeshStandardMaterial|T.MeshLambertMateria
   `).replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>
    ${g.sand?'material.specularColor*=.55;material.specularF90=.45;':'material.specularColor*=.42;material.specularF90=.12;'}
   `).replace('#include <aomap_fragment>',`
+   ${g.lamps&&standard?`{// Each mast draws a long streak of light on the damp lanes towards the lens.
+    vec3 v_=normalize(vec3(cameraPosition.x-groundAt.x,cameraPosition.y,cameraPosition.z-groundAt.y)),n_=normalize(vec3(groundSlope.x*.10,1.,-groundSlope.y*.10));float wet=${g.sand?'.30+.95*sheen_':'.5'};vec3 streak=vec3(0.);
+    for(int i=0;i<4;i++){vec3 l_=vec3(i%2==0?-50.:50.,21.,i<2?-57.:57.)-vec3(groundAt.x,0.,groundAt.y);float d_=length(l_);l_/=d_;vec3 h_=normalize(l_+v_);float nh=max(0.,dot(n_,h_)),f_=.035+.965*pow(1.-max(0.,dot(v_,h_)),5.);
+     streak+=(i%2==0?vec3(1.,.90,.74):vec3(.82,.93,1.))*f_*(pow(nh,34.)*.55+pow(nh,240.)*1.5)*smoothstep(.0,.05,l_.y)*3600./(d_*d_+700.);}
+    reflectedLight.directSpecular+=streak*wet*groundCavity*${g.sand?'2.6':'1.5'};}`:''}
    reflectedLight.indirectDiffuse*=mix(1.,groundCavity,.8);
    #ifdef STANDARD
    reflectedLight.indirectSpecular*=groundCavity*groundCavity;
    #endif
   `)
  }
- mat.customProgramCacheKey=()=>'scanned-ground-'+(g.sand?'sand':'turf')+(g.history?'-worn':'')+(standard?'':'-flat')
+ mat.customProgramCacheKey=()=>'scanned-ground-'+(g.sand?'sand':'turf')+(g.history?'-worn':'')+(standard?'':'-flat')+(g.lamps?'-lamps':'')
  mat.needsUpdate=true
  return true
 }
