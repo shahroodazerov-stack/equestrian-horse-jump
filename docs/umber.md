@@ -6,7 +6,7 @@ The four areas over the quarter, shoulder, crest and gaskin now keep more of the
 
 ## Trackside at Challenge 12
 
-[WebGL2 Performance on grass](../evidence/circuit/umber-355/playgl.mp4) · [WebGPU Balanced on sand](../evidence/circuit/umber-355/playgpu.mp4)
+[WebGL2 Performance on grass](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/umber-355/playgl.mp4) · [WebGPU Balanced on sand](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/umber-355/playgpu.mp4)
 
 The left half shows 354 and the right shows 355. The 15 paired samples per renderer cover ticks 14947–15045 at simulation speed. Heading, score, triangle and draw counts matched. On grass 4.47% of pixels changed on average, on sand 4.55%. Among pixels gaining at least four red levels the median change in RGB was (+7, +1, 0) on both paths, measured before encoding. The haunch still looks round and separate from the thigh at full reach. Specular response needs a hardware review.
 

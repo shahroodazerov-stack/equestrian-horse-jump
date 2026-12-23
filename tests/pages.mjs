@@ -99,8 +99,8 @@ async function visit(p,path){
  await p.waitForTimeout(240)
 }
 try{
- const only=process.env.ONLY||'' // One part, to look into a failure.
- if(!only)for(const [w,h,touch] of [[1920,1080],[1280,720],[844,390,true],[390,844,true]]){
+ const only=process.env.ONLY||'' // One part: a width, keys, pad or many.
+ for(const [w,h,touch] of [[1920,1080],[1280,720],[844,390,true],[390,844,true]].filter(q=>!only||only===String(q[0]))){
   const p=await open({width:w,height:h},touch?{hasTouch:true,isMobile:true}:{})
   for(const [name,path] of Object.entries(routes)){
    await visit(p,path);await sound(p,`${name} at ${w} × ${h}`)

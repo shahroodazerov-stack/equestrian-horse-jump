@@ -1,6 +1,6 @@
 # The last 107 milliseconds · 0.10.45
 
-[See both hind shoes at one tenth speed](../evidence/circuit/descent.mp4). Revision 16 is on the left and 17 on the right. The change is subtle. Follow the dark hoof as it swings behind the white sock. The 21 frames use consecutive Athens Challenge ticks from 810 to 830, enlarged from the actual Trackside camera with the Cinematic horse and compact scenery. This is a silent software WebGL 2 render at 12 frames per second.
+[See both hind shoes at one tenth speed](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/descent.mp4). Revision 16 is on the left and 17 on the right. The change is subtle. Follow the dark hoof as it swings behind the white sock. The 21 frames use consecutive Athens Challenge ticks from 810 to 830, enlarged from the actual Trackside camera with the Cinematic horse and compact scenery. This is a silent software WebGL 2 render at 12 frames per second.
 
 The moving bay in horse1.mp4 around 1:19:59–1:20:00 carries the hind pair back, then forward under the quarters. The grey in horse2.mp4 around 00:46–49 shows how the tail can conceal this motion in pursuit. The footage guides the shape of the motion. It cannot measure a change at a single 120 Hz tick.
 

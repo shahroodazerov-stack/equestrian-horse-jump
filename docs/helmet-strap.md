@@ -1,6 +1,6 @@
 # Helmet harness in profile · 0.10.253
 
-[Profile comparison](../evidence/circuit/strap-253/compare.jpg) · [Moving profile](../evidence/circuit/strap-253/strap.mp4) · [Performance rider on WebGPU](../evidence/circuit/strap-253/compact.jpg)
+[Profile comparison](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/strap-253/compare.jpg) · [Moving profile](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/strap-253/strap.mp4) · [Performance rider on WebGPU](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/strap-253/compact.jpg)
 
 The side view at 5400.5–5401.5 seconds in horse1.mp4 separates the ear from the straps and shows the turn beneath the jaw. The small keeper and the weave are interpretations. The footage does not resolve the stitching.
 

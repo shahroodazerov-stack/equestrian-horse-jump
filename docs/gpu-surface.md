@@ -1,6 +1,6 @@
 # Did the arena reach the screen?
 
-[WebGPU](../evidence/circuit/webgpu.png) · [WebGL 2](../evidence/circuit/webgl.png)
+[WebGPU](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/webgpu.png) · [WebGL 2](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/webgl.png)
 
 With Chromium on SwiftShader I got an active WebGPU context and a canvas readback showing the course, yet a browser screenshot showed only the interface over a blank field. The launch combination with Vulkan surface disabled was unsuitable for this test. For the working WebGPU run I kept the Vulkan surface and disabled VulkanFromANGLE. These options apply only to the automated test browser. Players keep the usual backend selection and fallback.
 

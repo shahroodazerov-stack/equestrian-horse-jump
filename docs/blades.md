@@ -1,6 +1,6 @@
 # Curved grass blades · 0.10.145
 
-![Straight leaves on the left and curved leaves on the right](../evidence/circuit/blades.jpg)
+![Straight leaves on the left and curved leaves on the right](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/blades.jpg)
 
 In the upper row at tick 731 look just in front of the shoe. The lower row is a low inspection camera over the printed turf at tick 748. Five of the fourteen blades in each full grass clump now bend at mid-height. The two sides of a leaf have slightly different lengths, normals and colours. Gaps between leaves still expose a rather soft ground texture.
 

@@ -5,12 +5,13 @@ import {bell,dice,horseNames,nations,pickOf} from '../content/people'
 import {visit} from '../content/circuit'
 import {calendar,closing,distance,inWeek,opening,places,series,showOf,type Show,type Tour} from '../content/season-plan'
 import type {Course} from '../content/courses'
+import {checkedRecord,checkedSlot,recordOf,type HorseRecord,type Slot} from '../content/horse'
 import {classes,courseOf,phaseEnd,pointsOf,prizeOf,settle,sheets,stageName,standings,teamPrize,teams,through,tourPoints,type Class,type Row,type Standing,type Team} from './contest'
 import {lineups,type Lineup,newYear,people,ranking,stamp,travelled,weather,worth,type Rank,type Sheet,type World} from './rivals'
 
 // Ready for `grade` centimetres, able to learn up to `scope`. `good` counts
 // the good rounds towards the next height. Plans: rest, work, jumping school.
-export type Horse={id:number,name:string,look:number,sex:number,age:number,grade:number,scope:number,good:number,fresh:number,fit:number,plan:number,paid:number,form:string,rides:number,clear:number,wins:number,won:number,since:number}
+export type Horse={id:number,name:string,look:number,sex:number,age:number,grade:number,scope:number,good:number,fresh:number,fit:number,plan:number,paid:number,form:string,rides:number,clear:number,wins:number,won:number,since:number,record?:HorseRecord}
 export type Rec={s:number,w:number,p:string,l:number,k:Class['kind'],h:number,o:string,n:number,of:number,f:number,t:number,e:number,q:number,j?:1,c?:1}
 export type Live={i:number,horse:number,at:number,rows:Row[],me:Sheet[],carry:number,falls:Record<number,number>[],fee:number}
 export type Done={rows:Row[],horse:number,place:number,prize:number,points:number,team?:number,falls:Record<number,number>[]}
@@ -19,7 +20,7 @@ export type Goal={k:string,n:number,l?:number,done?:1}
 export type Sponsor={name:string,trade:string,week:number,podium:number,starts:number,until:number,seen:number}
 export type Winner={w:number,p:string,l:number,c:string,i:number,n:string,t:string,h:string}
 export type Season={s:number,rank:number,points:number,starts:number,wins:number,top3:number,clear:number,prize:number,cash:number,world:[string,string,number][],tours:Record<Tour,[string,string,number][]>,finals:Record<string,[string,string,string][]>,teams:string[],goals:number,best?:Rec,acc?:Record<string,number>}
-export type State={v:1,seed:number,name:string,team:string,rider:number,hard:number,week:number,horses:Horse[],works:Record<string,number>,gone:{name:string,look:number,rides:number,wins:number,won:number,why:string}[],nextHorse:number,market:Horse[],world:World,p:number[],tours:Record<Tour,Record<number,number[]>>,rep:number,licence:number,visit?:Visit,past?:Visit,log:Rec[],goals:Goal[],sponsors:Sponsor[],offer?:Sponsor,invites:{show:string,why:string}[],books:Season[],duels:Record<number,[number,number]>,news:Winner[],honours:Record<string,[string,string,string,number]>,finals:Record<string,[string,string,string][]>,medals:[number,number,number],titles:{s:number,what:string,p:string,o:string,n:number}[],sums:Record<string,number>,was:number,review?:1,started:number,open?:number}
+export type State={v:1,seed:number,name:string,team:string,rider:number,hard:number,week:number,horses:Horse[],works:Record<string,number>,gone:{name:string,look:number,rides:number,wins:number,won:number,why:string}[],nextHorse:number,market:Horse[],world:World,p:number[],tours:Record<Tour,Record<number,number[]>>,rep:number,licence:number,visit?:Visit,past?:Visit,log:Rec[],goals:Goal[],sponsors:Sponsor[],offer?:Sponsor,invites:{show:string,why:string}[],books:Season[],duels:Record<number,[number,number]>,news:Winner[],honours:Record<string,[string,string,string,number]>,finals:Record<string,[string,string,string][]>,medals:[number,number,number],titles:{s:number,what:string,p:string,o:string,n:number}[],sums:Record<string,number>,was:number,review?:1,started:number,open?:number,yard?:Slot}
 export type Career={season:number,cash:number,places:Record<string,number>,owned?:string[],state?:State}
 
 const clamp=(n:number,a:number,b:number)=>Math.min(b,Math.max(a,n)),whole=Math.round,tenth=(n:number)=>Math.round(n*10)/10
@@ -37,6 +38,9 @@ const credit=-12000
 export function newHorse(id:number,look:number,season:number,more:Partial<Horse>={}):Horse{
  return {id,name:named[look][0],look,sex:named[look][1],age:8,grade:125,scope:160,good:0,fresh:100,fit:62,plan:0,paid:0,form:'',rides:0,clear:0,wins:0,won:0,since:season,...more}
 }
+// Its character, genes and health. A horse from before there were records gets
+// one made from what is known of it, always the same.
+export const recordFor=(y:State,h:Horse):HorseRecord=>h.record??recordOf(h,y.seed)
 export type Setup={name:string,team:string,rider:number,look:number,horse:string,hard:number,seed:number}
 export function found(o:Setup,cash=0,owned?:string[],places:Record<string,number>={}):Career{
  const world=people(o.seed,[o.name]),blank=()=>({bronze:{},silver:{},gold:{}})
@@ -506,7 +510,7 @@ export function checkedState(y:State):State{
  const visit=(v?:Visit)=>!v||!!showOf(v.season,v.show)&&Array.isArray(v.horses)&&v.line&&Array.isArray(v.line.riders)&&int(v.next,0,9)&&Array.isArray(v.done)&&v.done.every(d=>!d||cleanRows(d.rows))&&(!v.live||int(v.live.i,0,9)&&cleanRows(v.live.rows)&&v.live.me.every(cleanSheet)&&y.horses.some(h=>h.id===v.live!.horse))
  // A later version may move a show to another week. The rider is then at home
  // in that week, with everything won so far.
- const {visit:v,past:p,invites,...rest}=y,on=(q?:Visit)=>q&&!!showOf(q.season,q.show),kept={...rest,invites:invites.filter(q=>calendar(1).some(s=>s.id===q.show)),...(on(v)?{visit:v}:{}),...(on(p)?{past:p}:{})} as State
+ const {visit:v,past:p,invites,yard,horses,market,...rest}=y,shelf=checkedSlot(yard),own=({record,...h}:Horse):Horse=>{const kept=checkedRecord(record);return kept?{...h,record:kept}:h},on=(q?:Visit)=>q&&!!showOf(q.season,q.show),kept={...rest,horses:horses.map(own),market:market.map(own),...(shelf?{yard:shelf}:{}),invites:invites.filter(q=>calendar(1).some(s=>s.id===q.show)),...(on(v)?{visit:v}:{}),...(on(p)?{past:p}:{})} as State
  must(visit(kept.visit)&&visit(kept.past),'show')
  return kept
 }

@@ -1,6 +1,6 @@
 # Daylight in the stands · 0.10.261
 
-[West stand before and after](../evidence/circuit/terrace-261/west.jpg) · [Pan](../evidence/circuit/terrace-261/stand.mp4) · [Compact WebGPU](../evidence/circuit/terrace-261/compact.jpg) · [Trackside](../evidence/circuit/terrace-261/ride.mp4)
+[West stand before and after](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/terrace-261/west.jpg) · [Pan](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/terrace-261/stand.mp4) · [Compact WebGPU](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/terrace-261/compact.jpg) · [Trackside](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/terrace-261/ride.mp4)
 
 In horse1.mp4 at 5497–5504 seconds the pair move into deep shade while the opposite stand stays bright. At 5511–5512.55 seconds the close crowd shot shows white clothes lit quite differently across the seats. In horse2.mp4 at 61.5–64.5 seconds the far tier fills the view as the grey turns away from the press box. These changes in relative brightness make it easier to read the depth of the stadium.
 

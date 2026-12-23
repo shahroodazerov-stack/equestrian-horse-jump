@@ -6,7 +6,7 @@ One linear texture per jumping venue supplies lengthwise grain, 164 scuffs conce
 
 ## Checks
 
-[WebGL2 in daylight](../evidence/circuit/enamel-349/ridegl.mp4) · [WebGPU under floodlights](../evidence/circuit/enamel-349/ridegpu.mp4)
+[WebGL2 in daylight](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/enamel-349/ridegl.mp4) · [WebGPU under floodlights](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/enamel-349/ridegpu.mp4)
 
 Previous build left, current build right. A close inspection camera follows the back rail of Athens Schooling fence 2. These software captures use the contact replay with Thalia, Balanced by day and Performance at night. Each clip samples ticks 1259–1343 at six tick intervals and plays at 20 fps. The strike at 1271 and the four faults agree. Position, rotation, heading, score, source tick, draw count and triangle count matched in every pair of frames.
 

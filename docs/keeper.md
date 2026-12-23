@@ -1,6 +1,6 @@
 # Reins at the bit · 0.10.173
 
-[Watch the connection](../evidence/circuit/keeper.mp4) · [Check both sides](../evidence/circuit/keeper.jpg)
+[Watch the connection](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/keeper.mp4) · [Check both sides](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/keeper.jpg)
 
 The end of the old leather strap stopped flat against the bit. The new strap folds through the ring and doubles back under a keeper. Look for the two seams and brass stud in the detailed views. Both straps of the double bridle use the same fitting. Each end follows the changing first span of its own rein. There is no separate delay on a seek or a change of lead.
 

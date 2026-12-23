@@ -1,6 +1,6 @@
 # Reading the turf through a turn
 
-[Compare the side camera at fence nine](../evidence/circuit/sward.mp4) and [look at the grass at contact](../evidence/circuit/sward.jpg). The upper replay uses 0.10.57, the lower 0.10.58. Each spans one second in the Attica Marathon at 20 samples per second. The separate close-up uses the schooling round at tick 731.
+[Compare the side camera at fence nine](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/sward.mp4) and [look at the grass at contact](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/sward.jpg). The upper replay uses 0.10.57, the lower 0.10.58. Each spans one second in the Attica Marathon at 20 samples per second. The separate close-up uses the schooling round at tick 731.
 
 The warm green approach in the short recording from 11.5 to 14.6 seconds and the overhead turn in the competition from 53m55s to 53m57s show different scales of wear. Hooves lift the top layer in small patches, but repeated passes also thin the grass well before and after a fence. The first experiment left too much exposed brown ground and paired circles at each fence. The current version scatters several overlapping patches along the approach and landing, accounting for the width of a spread.
 

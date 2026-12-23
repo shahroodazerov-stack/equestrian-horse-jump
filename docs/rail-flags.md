@@ -4,9 +4,9 @@ At 1:27:13 in horse1.mp4, the grey passes a Belgian flag on the near railing. Th
 
 The Athens stands have 19 small flags below groups of spectators. Some share a railing and others hang alone. Both long sides share one mesh and use the existing atlas for the flags above the stands. The header stays seated over the bar. The pleats deepen toward the loose edge, which moves with the breeze on the perimeter clock at 24 Hz.
 
-[Previous rail](../evidence/circuit/rail-228/before.jpg) · [WebGL 2](../evidence/circuit/rail-228/after.jpg) · [WebGPU](../evidence/circuit/rail-228/gpu.jpg)
+[Previous rail](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/rail-228/before.jpg) · [WebGL 2](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/rail-228/after.jpg) · [WebGPU](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/rail-228/gpu.jpg)
 
-![Approaching 1B with the flags on the right](../evidence/circuit/rail-228/approach.jpg)
+![Approaching 1B with the flags on the right](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/rail-228/approach.jpg)
 
 The close comparisons use a fixed inspection camera at replay tick 842. The approach uses the Cinematic chase camera at tick 691. Software Chromium rendered both backends. The fixed views still show simplified faces and repeated poses.
 

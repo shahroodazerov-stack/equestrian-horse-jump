@@ -2,8 +2,8 @@
 
 | Camera | WebGL2 | WebGPU |
 |---|---|---|
-| Back detail | [Close](../evidence/circuit/twill-338/coatgl.mp4) | [Close](../evidence/circuit/twill-338/coatgpu.mp4) |
-| Follow | [Mounted](../evidence/circuit/twill-338/ridegl.mp4) | [Mounted](../evidence/circuit/twill-338/ridegpu.mp4) |
+| Back detail | [Close](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/twill-338/coatgl.mp4) | [Close](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/twill-338/coatgpu.mp4) |
+| Follow | [Mounted](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/twill-338/ridegl.mp4) | [Mounted](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/twill-338/ridegpu.mp4) |
 
 Compare 0.10.337 left and 0.10.338 right. The Irish rider in horse1.mp4 around 6021–6026 goes from sitting tall to folding low across the neck. The grey in horse2.mp4 around 49.55–55.55 shows how little of the back is visible over a combination in Follow. These passages guide the timing and viewing distance. The cut and crease shape are original.
 

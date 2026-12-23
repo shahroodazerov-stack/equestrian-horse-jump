@@ -2,7 +2,7 @@
 
 At 5093–5108 seconds of the uploaded real competition, the surface around the new combination has irregular pale areas. They stay put as the camera turns. The grass in the previous build looked especially green across the centre of the ring.
 
-![Start, approach to the seventh fence and recovery in Athens](../evidence/circuit/summer.jpg)
+![Start, approach to the seventh fence and recovery in Athens](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/summer.jpg)
 
 Rows show the previous WebGL 2 build, the new WebGL 2 build and the new WebGPU build. Columns show the start, 110 simulation ticks before the aqueduct takeoff and 155 ticks after. These are downscaled 800 × 450 Cinematic frames from a guided clear Athens Challenge replay, using software rendering. The view at the far end still shows a very uniform white roof behind the rail.
 

@@ -1,8 +1,8 @@
 # Sand from the approach and landing cameras · 0.10.51
 
-![The approach in Rome and Paris before and after the surface changes](../evidence/circuit/harrow.jpg)
+![The approach in Rome and Paris before and after the surface changes](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/harrow.jpg)
 
-Rome at tick 622 is above Paris at 784. The previous build is on the left. [Watch the landing in Paris](../evidence/circuit/harrow.mp4) through the low camera, ticks 904–964. The film advances four simulation ticks per frame and plays at half speed. These are cropped compact scenery captures with the Cinematic horse on software WebGL 2. The camera test restores sand impressions directly and omits the earlier transient particle path. Both reference rides show turf, so the sand mixtures and maintenance patterns are design choices.
+Rome at tick 622 is above Paris at 784. The previous build is on the left. [Watch the landing in Paris](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/harrow.mp4) through the low camera, ticks 904–964. The film advances four simulation ticks per frame and plays at half speed. These are cropped compact scenery captures with the Cinematic horse on software WebGL 2. The camera test restores sand impressions directly and omits the earlier transient particle path. Both reference rides show turf, so the sand mixtures and maintenance patterns are design choices.
 
 ## Groundskeeping
 

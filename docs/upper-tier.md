@@ -1,6 +1,6 @@
 # Watching from the far rows · 0.10.71
 
-[Compare the turn](../evidence/circuit/upper-tier.jpg) at ticks 1780, 1870 and 1995. The upper row uses the previous version. [Per-frame counts and timings](../evidence/circuit/upper-tier.json) include the opening approach and the side camera as controls.
+[Compare the turn](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/upper-tier.jpg) at ticks 1780, 1870 and 1995. The upper row uses the previous version. [Per-frame counts and timings](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/upper-tier.json) include the opening approach and the side camera as controls.
 
 In Compact, the farthest spectators keep their seats, colours, individual poses and head tracking. The same mesh now has a third index range. It connects fewer rings across each torso and head, retains sleeves and omits small details. An eight-person front section uses 1,390 triangles nearby, 378 far away and 200 in the most distant view. A rear section uses 1,294, 354 and 184. The geometry keeps all the vertices and needs a larger index buffer.
 

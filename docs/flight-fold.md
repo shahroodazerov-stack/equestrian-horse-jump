@@ -1,6 +1,6 @@
 # Forelegs in flight · 0.10.28
 
-[Watch the half-speed comparison](../evidence/circuit/flight-fold.mp4) · [Watch the course cameras](../evidence/circuit/flight-ride.mp4)
+[Watch the half-speed comparison](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/flight-fold.mp4) · [Watch the course cameras](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/flight-ride.mp4)
 
 The left horse in the comparison uses 0.10.27. The right uses 0.10.28. Both are the same Athens Challenge replay from the side and the opposite front quarter. Watch the gap above the hoof as the withers start to come down. The neutral background isolates the limbs. The second film shows the Athens grass and Rome sand replays at their original timing. Both films are silent, sampled every fifth 120 Hz simulation tick on software WebGL 2. Their playback rate says nothing about frame time on hardware.
 

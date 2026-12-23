@@ -1,6 +1,6 @@
 # Hooves on sand
 
-[Hear the same eleven seconds twice](../evidence/circuit/sand-sound.mp3). The first pass uses 0.10.93. After a half-second gap the second begins at 11.5 seconds. Both are amplified fivefold. Listen for the extra tick after the hind foot and the heavier cadence as the horse accelerates. These are the triggered sounds from the game rendered in a stereo OfflineAudioContext. They exclude the steady crowd, PA and music.
+[Hear the same eleven seconds twice](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/sand-sound.mp3). The first pass uses 0.10.93. After a half-second gap the second begins at 11.5 seconds. Both are amplified fivefold. Listen for the extra tick after the hind foot and the heavier cadence as the horse accelerates. These are the triggered sounds from the game rendered in a stereo OfflineAudioContext. They exclude the steady crowd, PA and music.
 
 In the second upload at 21–25 seconds the footfall comes through as a short, low sound beneath the ambience. The commentary in the first at 54:21–54:26 largely obscures the footfalls. Neither is an isolated sand recording. The game uses its existing samples. This change required no Suno generations or downloads.
 

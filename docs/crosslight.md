@@ -1,6 +1,6 @@
 # Shadows under the Athens lights · 0.10.70
 
-At 3241–3244.5 seconds in horse1.mp4 the landing runs into a turn above the arches. The long view shows soft, differently directed shadows around the pair. In earlier Athens builds the ground under the horse mainly showed a single hard cast shadow. [Compare three positions on grass and sand](../evidence/circuit/crosslight.jpg). The left column has only the original lighting. The right includes the additional shadows.
+At 3241–3244.5 seconds in horse1.mp4 the landing runs into a turn above the arches. The long view shows soft, differently directed shadows around the pair. In earlier Athens builds the ground under the horse mainly showed a single hard cast shadow. [Compare three positions on grass and sand](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/crosslight.jpg). The left column has only the original lighting. The right includes the additional shadows.
 
 The existing directional light still casts the full scene. For the other three banks the WebGL 2 renderer projects a simplified moving silhouette onto the floor. The rays start at the three mast locations and pass through the posed horse and rider. Each leg follows the same joints as the horse, including its foot transform. A separate mask for each direction prevents overlapping limbs from stacking extra opacity. The ground material reads one combined texture on the grass or sand and its pressed patches.
 

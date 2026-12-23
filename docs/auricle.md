@@ -1,6 +1,6 @@
 # Under the helmet · 0.10.30
 
-![Rider profiles in the same replay before and after the change](../evidence/circuit/ear.jpg)
+![Rider profiles in the same replay before and after the change](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/ear.jpg)
 
 The left column shows 0.10.29. The right shows 0.10.30. All views use the in-game riders in the schooling replay. They include both sides, the compact model and the forward jump posture. These deliberately close lenses expose problems that can disappear at normal riding distance.
 

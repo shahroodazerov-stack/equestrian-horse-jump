@@ -6,7 +6,7 @@ The hoof wall now uses one 512 × 192 linear texture for colour, roughness and s
 
 ## Motion comparison
 
-[WebGL2](../evidence/circuit/growth-343/ridegl.mp4) and [WebGPU](../evidence/circuit/growth-343/ridegpu.mp4) show 0.10.342 on the left and 0.10.343 on the right. Thalia, Athens Schooling, Performance, daylight grass. The camera tracks the right front hoof at close range after the Footwork pass, with no HUD. Each sequence has 15 poses at simulation ticks 566–650 by six. Each half is 720 × 405 cropped to 404 high. The movies play at simulation speed, 20 fps. SwiftShader took longer to render them.
+[WebGL2](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/growth-343/ridegl.mp4) and [WebGPU](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/growth-343/ridegpu.mp4) show 0.10.342 on the left and 0.10.343 on the right. Thalia, Athens Schooling, Performance, daylight grass. The camera tracks the right front hoof at close range after the Footwork pass, with no HUD. Each sequence has 15 poses at simulation ticks 566–650 by six. Each half is 720 × 405 cropped to 404 high. The movies play at simulation speed, 20 fps. SwiftShader took longer to render them.
 
 The first few frames show the clinches, then the rings pass through the highlight on lift. Recorded draw counts match, with 144–432 additional triangles on GL and 1,296–1,584 on GPU across the recorded passes. The upper edge of the hoof is still abrupt. The visible ends look square at inspection distance.
 

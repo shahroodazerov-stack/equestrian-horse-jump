@@ -31,4 +31,4 @@ Serve 0.9.47 at port 5367 and 0.9.48 at 5330 using Vite. Run from the newer sour
     node evidence/checks/mounts948.mjs
     node evidence/checks/locks948.mjs
 
-The last two scripts are in Git. The paired PNGs and data go to ../review/hair948 and ../review/mounts948. The gallery probe writes to ../hair948/angles. See the [frame records and measurements](../evidence/README.md) in Git. The footage and source files for the two reference recordings are excluded.
+The last two scripts are in Git. The paired PNGs and data go to ../review/hair948 and ../review/mounts948. The gallery probe writes to ../hair948/angles. See the [frame records and measurements](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/README.md) in Git. The footage and source files for the two reference recordings are excluded.

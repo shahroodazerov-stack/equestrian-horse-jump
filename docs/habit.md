@@ -1,8 +1,8 @@
 # Riding coats and numbered saddlecloths · 0.10.42
 
-[Watch the Follow camera](../evidence/circuit/jacket-ride.mp4) from the approach through the first stride away. The old version is on the left and the new one on the right. These are matched centre crops of the Athens Challenge replay in Chromium software WebGL 2 with compact scenery. Each side shows 36 frames taken five simulation ticks apart. The 24 fps playback rate is independent of render speed. The comparison is silent.
+[Watch the Follow camera](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/jacket-ride.mp4) from the approach through the first stride away. The old version is on the left and the new one on the right. These are matched centre crops of the Athens Challenge replay in Chromium software WebGL 2 with compact scenery. Each side shows 36 frames taken five simulation ticks apart. The 24 fps playback rate is independent of render speed. The comparison is silent.
 
-[Inspect the saddlecloths](../evidence/circuit/saddlecloth.jpg) on Thalia in Athens, Mistral in Rome and Vesper in Geneva. These crops use the Footwork camera with full scenery. Each badge comes from the same pair record as the competition number.
+[Inspect the saddlecloths](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/saddlecloth.jpg) on Thalia in Athens, Mistral in Rome and Vesper in Geneva. These crops use the Footwork camera with full scenery. Each badge comes from the same pair record as the competition number.
 
 ## Visual choices
 

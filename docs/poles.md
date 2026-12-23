@@ -1,6 +1,6 @@
 # Pole paint and cups · 0.10.111
 
-[Inspect the support and watch the top pole come off](../evidence/circuit/poles.jpg)
+[Inspect the support and watch the top pole come off](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/poles.jpg)
 
 The first rows show Athens on software WebGL with full scenery, previously on the left and revised on the right. The last pair follows the top pole behind the two fixed ones. The inspection camera uses the live fence update with a supplied release signal. It omits the horse. The gallery tests geometry, not the timing of a simulated fault.
 

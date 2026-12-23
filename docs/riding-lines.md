@@ -1,6 +1,6 @@
 # Riding lines · 0.10.15
 
-[Watch Athens and Monaco](../evidence/circuit/riding-lines.mp4) · [Compare the rider](../evidence/circuit/portrait-pair.jpg) · [Inspect the deformation measurements](../evidence/circuit/forelimb.json)
+[Watch Athens and Monaco](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/riding-lines.mp4) · [Compare the rider](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/portrait-pair.jpg) · [Inspect the deformation measurements](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/forelimb.json)
 
 The 3.5-second silent film shows the approach, jump and first steps away on two clear Challenge rides. The first 42 frames follow Selene on grass in Athens. The next 42 follow Thalia’s legs on sand in Monaco. These are game replays rendered in Performance at 960 × 540 and encoded at 24 fps. Software rendering took longer than playback.
 
@@ -10,7 +10,7 @@ In the competition upload around 10:03.3–10:04.9, a wide view shows the bay tu
 
 Each venue has seeded perimeter tracks and previous approaches to the actual fences. A rounded line inside the rail carries clusters of warm-up prints. Horses approaching each obstacle follow slightly different curves, with stronger marks near the takeoff and landing. The tracks use the full arena map, so the replay’s live hoof impressions still work independently. WebGL adds fine rake lines that fade at a distance. The common map also carries colour variation, grooming direction and wear for WebGPU.
 
-![A single pose on Monaco grass and sand](../evidence/circuit/ground-pair.jpg)
+![A single pose on Monaco grass and sand](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/ground-pair.jpg)
 
 These two Cinematic views show the same school approach at tick 748, with Monaco scenery. The tracks are painted. Only the player's own contacts displace the sand or press the turf. The grass remains too uniform at medium distance. Test oblique rake lines on moving hardware and improve the transition from grass blades to the distant surface.
 
@@ -30,7 +30,7 @@ The shoulder and elbow improved at all three levels. **Some distortion moved dow
 
 ## Rider
 
-![Earlier rider on the left and updated rider on the right](../evidence/circuit/portrait-pair.jpg)
+![Earlier rider on the left and updated rider on the right](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/portrait-pair.jpg)
 
 The eyelids sit closer to the iris. The upper lashes follow the blink on the full model. The crease above the lid, cheek and jaw shading and smaller highlights give the face more depth. Fine freckle detail now fades with distance. The neck tapers below the jaw and the paired muscles run toward the collar. Check asymmetry, the too-smooth jaw, the collar’s fit and gaze while turning. The scene, riders and crowd still look stylised.
 

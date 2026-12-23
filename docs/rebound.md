@@ -1,6 +1,6 @@
 # Sand in flight · 0.10.147
 
-[Compare airborne grains at half speed](../evidence/circuit/rebound.mp4)
+[Compare airborne grains at half speed](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/rebound.mp4)
 
 The upper view uses the previous straight horizontal paths and free fall. The lower view uses drag and a single low bounce. Fine particles lose horizontal speed sooner than large damp clusters. The last few grains now stay close to the print before settling. The difference is small at riding distance. The clip samples the Athens schooling replay on WebGPU at 24 samples per game second. Each half is a crop from a diagnostic lens. An additional nine samples per build covered forefoot impact on WebGL 2.
 
