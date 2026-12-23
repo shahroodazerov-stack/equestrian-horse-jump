@@ -2,6 +2,7 @@
 // beside the box. There is no menu here: the barn is the page, and what is
 // written over it is no more than what somebody would say who stood there.
 import './../yard.css'
+import '../barn/still.css'
 import {tr} from '../../../content/text'
 import {after,live,nameThing} from '../../../content/yard/words'
 import {begin,besideLine,foundLine,hung,nameOfHung,slateOf,type Hung} from '../../../content/yard/box'

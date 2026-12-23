@@ -2,13 +2,12 @@
 // box stands there at once, as a photograph from the same spot, and one hears
 // that somebody is at home. The files of the yard are fetched while the player
 // looks at the first page, so that most never wait at all.
-import './still.css'
 import {unpack} from '../../stable-set'
 import {sets,type Hour} from './hour'
 import {fetchSound} from './sound'
 import {loadThings} from './things'
 
-const {body}=document,ready=new Map<string,HTMLImageElement>()
+const ready=new Map<string,HTMLImageElement>()
 const tall=()=>innerWidth<innerHeight*.95
 const light=(h:Hour,week:number)=>{const left=sets(((week%52)+52)%52)-h.at;return left<.25?'lamp':left<2.6?'evening':'day'}
 export const stillOf=(h:Hour,week:number)=>`./stable/still-${light(h,week)}${tall()?'-tall':''}.webp`
@@ -19,7 +18,7 @@ function picture(src:string){
 export function showStill(h:Hour,week:number){
  hideStill(true);const src=stillOf(h,week),i=picture(src).cloneNode() as HTMLImageElement
  i.id='yard-still';i.alt='';i.setAttribute('aria-hidden','true');i.classList.toggle('early',h.at<9.4&&src.includes('day'));i.classList.toggle('wet',h.wet>.3&&src.includes('day'))
- body.insertBefore(i,document.getElementById('arena'));body.classList.add('yard-first')
+ document.body.insertBefore(i,document.getElementById('arena'));document.body.classList.add('yard-first')
  // Seen before anything heavy begins, but never waited for.
  return Promise.race([i.decode().catch(()=>{}),new Promise<void>(go=>setTimeout(go,350))]).then(()=>new Promise<void>(go=>setTimeout(go,34)))
 }
@@ -27,7 +26,7 @@ let going=0
 // The real picture has come through.
 export function hideStill(now=false){
  clearTimeout(going);const old=document.getElementById('yard-still');if(!old)return
- const off=()=>{old.remove();body.classList.remove('yard-first')};if(now)off();else going=window.setTimeout(off,1000)
+ const off=()=>{old.remove();document.body.classList.remove('yard-first')};if(now)off();else going=window.setTimeout(off,1000)
 }
 
 // --- Quietly, while nobody waits ---------------------------------------------
