@@ -34,6 +34,7 @@ The builders live in [tools/assets](../tools/assets). Each file starts with the 
 | --- | --- |
 | `horse/` | `tools/assets/horse` fits the body, unwraps it, lays the hair, sews the tack and writes the maps |
 | `rider/`, `crowd/` | `tools/assets/people` poses the figures, simulates and sews their clothes, and pictures the crowd from several sides |
+| `crowd/horses*` | `tools/assets/horse/cards.mjs` pictures the game’s horses from twelve sides in each beat of the walk, trot and canter |
 | `trees/`, `flora/` | `tools/assets/plants` |
 | `land/` | `tools/assets/terrain` |
 | `sky/` | `tools/assets/skies.py`, `tools/assets/places/skies.py` |

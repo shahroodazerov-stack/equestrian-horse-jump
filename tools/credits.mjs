@@ -78,6 +78,7 @@ export function credit(id){
  if(folder==='places')return {author:'OpenStreetMap contributors (buildings, water, trees), Mapzen/Tilezen and its public sources (elevation)',source:'https://www.openstreetmap.org/copyright https://registry.opendata.aws/terrain-tiles',
   rights:'Open Database License 1.0, Terrain Tiles attribution',modification:'Surveyed around each ground and drawn from above by tools/assets/places/survey.py'}
  if(folder==='horse')return {...horse,modification:'Built by tools/assets/horse'}
+ if(folder==='crowd'&&name.startsWith('horses'))return {...horse,modification:'The game’s horses and riders pictured from twelve sides, tools/assets/horse/cards.mjs'}
  if(folder==='rider'||folder==='crowd')return {...human,modification:folder==='rider'?'Three fictional riders with simulated cloth, tools/assets/people/dress.py':'Dressed figures pictured from several sides, tools/assets/people/crowd.py'}
  if(folder==='stable'||folder==='venues'||id.startsWith('home-'))return {author:ours,source:'tools/shoot/shoot.mjs',rights:'Photographed in the game. Includes the horse under CC BY 4.0, "1801005 - Ping Pong" by artylobster, modified',modification:'Still from the game, WebP'}
 }
