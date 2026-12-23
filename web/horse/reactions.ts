@@ -10,7 +10,8 @@
 //
 // What the spine does, from photographs and from standing beside horses:
 //  look      the neck comes up out of the withers, the poll opens and the ears point
-//            like two fingers. The back hollows, the feet go higher and shorter.
+//            like two fingers. The back hollows, the feet go higher and shorter. The head
+//            goes to either side to see the thing with both eyes.
 //  spook     the horse crouches behind and one shoulder drops away from the thing, while
 //            head and neck stay bent round to it. The quarters swing out towards it.
 //  stumble   the root of the neck falls, the nose goes down and out, the tail comes up.
@@ -68,9 +69,12 @@ type Part=Partial<Mood>
 export function look(t:number,how:number,first=how):Part{
  // He sees it all at once and gets used to it slowly.
  const jerk=first*bell(t,.13,.10,.55),a=clip(how),blow=first*bell(t-.42,.05,.10,.30)
+ // The head goes to one side and to the other to get both eyes on it. From the saddle and
+ // from behind that is what shows of a look, with the tail: the rider covers the ears.
+ const snake=a*bell(t,.30,1.7,1.6)*Math.sin(4.3*t)
  return {
   neck:.215*a+.085*jerk,head:.085*a+.045*jerk,chest:.030*a,pitch:.022*a+.012*jerk,tuck:.035*a,sink:.012*a,
-  ears:both(clip(1.5*a+jerk)),step:.55*a,nostril:.5*a+.6*blow,puff:blow,white:.5*jerk,flag:.22*a+.12*jerk,lid:-.6*jerk
+  ears:both(clip(1.5*a+jerk)),step:.55*a,nostril:.5*a+.6*blow,puff:blow,white:.5*jerk,flag:.40*a+.20*jerk,lid:-.6*jerk,bend:.23*snake,face:.13*snake,bank:-.022*snake
  }
 }
 // side is where he jumps to. What he has seen is on the other side.
