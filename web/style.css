@@ -275,7 +275,7 @@ details p{margin-bottom:.6em}
 #mark[data-edge=left]:after{left:-2.5em;transform:rotate(45deg)}
 #mark[data-edge=right]:after{left:1.7em;transform:rotate(225deg)}
 /* One call at a time */
-#prompt{position:absolute;left:50%;bottom:13vh;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:.4em}
+#prompt{position:absolute;left:50%;bottom:max(13vh,max(4vh,16px) + 4.3em);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:.4em}
 #cue{font-size:1.36em;font-weight:640;line-height:1;white-space:nowrap;background:var(--plate);padding:.5em .85em .5em .55em;display:flex;align-items:center}
 #cue:empty{display:none}
 #cue.ready{background:var(--white);color:var(--ink)}
@@ -414,4 +414,8 @@ body.hc .panel:after{background:#060908f0!important}
  .hud{font-size:calc(.82rem*var(--hud,1))}
  #radar{width:70px}
  .arrive .cities img{display:none}
+}
+/* Without room in the strap, the movement of a dressage test stands on top of it. */
+@media (max-width:760px) and (max-aspect-ratio:10/11),(pointer:coarse) and (min-aspect-ratio:11/10){
+ .hud .strap.test>.tagline{display:flex;position:absolute;left:0;bottom:100%;height:2.9em;background:var(--plate)}
 }

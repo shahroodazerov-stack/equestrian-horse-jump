@@ -211,6 +211,8 @@ try{
   const round=async()=>{
    await act(p,'start');await p.locator('#hud').waitFor({state:'attached'});await p.waitForTimeout(40)
    await p.keyboard.press('KeyW');await p.locator('.stats .stat').first().waitFor()
+   // At six times the speed a stall of the machine counts as an interruption, and the game holds the ride.
+   while(await p.locator('[data-act=continue]').count()){await act(p,'continue');await p.locator('.stats .stat').first().waitFor()}
   }
   await act(p,'ride');await act(p,'help0')
   await p.evaluate(()=>{window.warp=6})
