@@ -566,7 +566,7 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:boolean,cr
  // One moulded shell per place, standing on the tread.
  cells(sc,chair(performanceMode),seats.map(([x,y,z,,,,paint,angle])=>[x,y-.211,z,1,1,1,paint,angle]).concat(chairs),34)
  const tower=group(sc)
- const optics=outdoor&&!c.night?{
+ const optics=outdoor&&!c.night&&!sc.userData.dusk?{
   root:group(sc),dish:coldDish(performanceMode),
   silver:new T.MeshStandardMaterial({vertexColors:true,metalness:.68,roughness:.32})
  }:undefined
@@ -575,7 +575,8 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:boolean,cr
   if(optics)daylightBank(tower,optics.root,optics.dish,optics.silver,x,z,z0,performanceMode)
   else{
    rod(tower,metal,V(x,0,z),V(x,19.31,z),.295,.154)
-   lightBank(sc,tower,x,z)
+   // Late classes start with the lamps already warming up.
+   lightBank(sc,tower,x,z,c.night?1:.34)
   }
  }
  if(optics){
