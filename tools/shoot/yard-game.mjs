@@ -4,7 +4,7 @@
 //   npx vite --port 5183 &
 //   flock /tmp/render.lock node tools/shoot/yard-game.mjs OUT-PREFIX step step ...
 // Steps: in, wait=2.5, shot=name, point=x/y, press, release, key=Escape, act=yard-do-groom,
-//   box=2, door=turns (sets the life of the horse), career, eval=...
+//   box=2, door=turns (sets the life of the horse and lets it greet you again), career, eval=...
 // W, H, Q (quality 0 to 3), REDUCED=1, HC=1, TOUCH=1.
 import {chromium} from 'playwright'
 const [out,...steps]=process.argv.slice(2),W=Number(process.env.W||1280),H=Number(process.env.H||720),base=process.env.BASE||'http://127.0.0.1:5183/'
@@ -26,7 +26,7 @@ try{
  const t0=Date.now();await p.goto(base);await p.waitForSelector('.home');console.log('game open',Date.now()-t0)
  await p.evaluate(()=>window.hold());await p.waitForTimeout(150)
  // After a change vite gives a file a new address, and the page has to be the same one.
- await p.evaluate(async()=>{const own=f=>performance.getEntriesByType('resource').map(e=>e.name).find(u=>u.split('?')[0].endsWith(f))??f;window.y=await import(own('/web/yard/pages/yard.ts'));window.s=(await import(own('/web/app/state.ts'))).app})
+ await p.evaluate(async()=>{const own=f=>performance.getEntriesByType('resource').map(e=>e.name).find(u=>u.split('?')[0].endsWith(f))??f;window.y=await import(own('/web/yard/pages/yard.ts'));window.s=(await import(own('/web/app/state.ts'))).app;window.keepIt=(await import(own('/web/yard/pages/stalls.ts'))).store})
  // The rest of the world goes on in real time: files, shaders, short waits.
  // Nobody looks while time passes, so nothing is drawn until a picture is asked for.
  const run=async sec=>{const n=Math.max(1,Math.round(sec*30));for(let i=0;i<n;i+=6)await p.evaluate(k=>{for(let i=0;i<k;i++){s.lastView=1e15;tick(1000/30)}s.lastView=0},Math.min(6,n-i))}
@@ -39,7 +39,11 @@ try{
   else if(k==='up')await up()
   else if(k==='box'){await p.evaluate(i=>document.querySelector(`[data-act=yard-box${i}]`).click(),v);await p.waitForTimeout(300);await up()}
   // How the horse takes you: comes, looks, waits or turns.
-  else if(k==='door'){await p.evaluate(d=>{const {life}=y.peek();life.trust={comes:88,looks:50,waits:34,turns:12}[d];life.nature.fill(50);life.drift.fill(0);life.sour=d==='turns'?60:0},v)}
+  else if(k==='door'){
+   await p.evaluate(d=>{const {life,all,at}=y.peek();life.trust={comes:88,looks:50,waits:34,turns:12}[d];life.nature.fill(50);life.drift.fill(0);life.sour=d==='turns'?60:0;keepIt(all.list[at],life,all.at)},v)
+   // Off to the neighbour and back again, so that it greets you once more.
+   const i=await p.evaluate(()=>y.peek().at);for(const n of [i?0:1,i]){await p.evaluate(n=>document.querySelector(`[data-act=yard-box${n}]`).click(),n);await p.waitForTimeout(300);await up()}
+  }
   // A career with horses of its own, so that something is saved.
   else if(k==='career'){const act=a=>p.evaluate(a=>document.querySelector(`[data-act="${a}"]`).click(),a);await act('career');if(await p.locator('[data-act=c-found]').count()){await p.locator('#horsename').fill('Bright Harbour');await act('c-look3');await act('c-found')}await act('back');await p.waitForSelector('.home')}
   else if(k==='wait')await run(+v)
