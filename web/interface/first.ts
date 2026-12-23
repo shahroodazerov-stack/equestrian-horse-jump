@@ -26,8 +26,6 @@ export const firstTime=()=>!seen&&!app.disk.rides.length&&!app.disk.career&&!app
 export function startFirst(){
  first.on=first.waiting=was=true;app.horse=0;if(!seen)note('0')
  startLesson(0)
- // He looks at the player until the reins are taken up.
- app.cam=5
 }
 export function take(){
  if(!first.waiting)return
@@ -56,6 +54,7 @@ const held=()=>[...navigator.getGamepads?.()??[]].some(g=>g?.buttons.some((b,i)=
 // eyes belong to the track.
 export function firstFrame(){
  if(!first.on)return
+ document.getElementById('load')?.remove()
  const s=app.run.s,hud=document.getElementById('hud');if(!hud)return
  if(s[5]>=3||s[29]){leaveFirst();document.getElementById('first')?.remove();document.getElementById('masthead')?.remove();return}
  const down=held();if(first.waiting&&down&&!was)take()

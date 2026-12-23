@@ -23,6 +23,8 @@ onRide({
   const n=app.lessonAt
   saddle.lesson=n>=0&&lessons[n]===course&&!run.judge?new Lesson(run,course,n,entryName(course,app.horse),look,ask=>lendHelp(run,helpOf(run,ask))):undefined
   html='';gaits()
+  // The horse looks at the player until the reins are taken up.
+  if(first.waiting)app.cam=5
   document.body.classList.toggle('lesson',!!saddle.lesson&&n!==honest)
  },
  event(e,run,live){if(live&&saddle.lesson?.run===run)saddle.lesson.event(e)},

@@ -7,8 +7,8 @@
 .waiting #masthead{opacity:1}
 /* Until the reins are taken up there is nothing else to look at. */
 .waiting :is(#goal,#card,#mark,#prompt,.corner,.strap,#radar){display:none!important}
-.waiting #note{left:var(--pad);top:auto;bottom:max(4vh,16px);transform:none;font-size:2.3em}
+body.waiting #note.call{left:var(--pad);top:auto;bottom:max(4vh,16px);transform:none;font-size:2.3em}
 /* On the way to the canter: her line and the goal. No name card, no gate. */
 .first :is(#card,#mark){display:none!important}
 .first .carded #goal{visibility:visible}
-@media (max-width:900px){#first{right:auto;left:var(--pad);bottom:calc(max(4vh,16px) + 4em);flex-wrap:wrap;height:auto}.waiting #note{bottom:calc(max(4vh,16px) + 8em)}}
+@media (max-width:900px){#first{right:auto;left:var(--pad);bottom:calc(max(4vh,16px) + 4em);flex-wrap:wrap;height:auto}body.waiting #note.call{bottom:calc(max(4vh,16px) + 8em)}}
