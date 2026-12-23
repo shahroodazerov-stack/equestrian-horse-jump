@@ -6,6 +6,7 @@ import type {Course} from '../content/courses'
 import {plate,rigFor,skyProbe,diffuseProbe,horizonColour,standLine,shareDiffuse,type Plate,type Rig} from './photo-sky'
 import {illumination} from './venue'
 import {distantSun,shareSun,shadeReach} from './sun-shadow'
+import {nearAir} from './light/air'
 import {stops} from '../content/circuit'
 import {biomes} from './wild-lands'
 
@@ -19,7 +20,7 @@ export function photographed(c:Course):Photo|undefined{
 const turf:[number,number,number]=[.094,.106,.062],sand:[number,number,number]=[.40,.325,.235],dry:[number,number,number]=[.15,.135,.065]
 
 export function lightVenue(sc:T.Scene,c:Course,{plate:p,rig}:Photo,low:boolean,rich:boolean){
- shareDiffuse();shareSun()
+ shareDiffuse();shareSun();nearAir()
  const axis=illumination(c).sun.clone().normalize()
  const floor=c.land?new T.Color(biomes[c.land].rich).multiplyScalar(.62).toArray() as [number,number,number]:c.mode===2?dry:c.mode===1||c.circuit?.sand?sand:turf
  const total=rig.sun*axis.y+rig.sky
