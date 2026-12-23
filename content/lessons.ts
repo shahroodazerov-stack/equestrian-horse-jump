@@ -1,11 +1,14 @@
-// The riding lesson: four short rounds that each add one skill. The first and
-// the last are the practice courses the game has always had.
+// The riding lesson: eight short rides, each with one idea. They stand in the
+// arena that the game opens with. What Hanneke Boswinkel says in them is in
+// web/interface/lesson-words.ts, and when, in web/interface/lesson.ts.
 import {tr} from './text'
 import {arc,gate,intro,length,line,schooling,type Course,type Gate,type P} from './courses'
 const pi=Math.PI
-function round(id:string,name:string,question:string,g:Gate[],route:P[],slack:number):Course{
+// The first four lessons of the game. Old rides on them still play, and
+// whoever finished them has finished these eight as well.
+function round(id:string,name:string,question:string,g:Gate[],route:P[],slack:number,limit=0):Course{
  const l=length(route),[x,y]=route[0]
- return {id,name,mode:0,night:false,question,g,route,spawn:[x,y-7],yaw:0,len:l,limit:Math.ceil(l/slack)}
+ return {id,name,mode:0,night:false,question,g,route,spawn:[x,y-7],yaw:0,len:l,limit:limit||Math.ceil(l/slack)}
 }
 function turn(){
  const route:P[]=[[-20,-47]]
@@ -19,4 +22,54 @@ function balance(){
  return round('lesson3',tr`Balance in the turn`,tr`Collect through the turn, then keep five even strides to the oxer.`,[
   gate([24,-47],[0,1]),gate([24,-18],[0,1],1,.85,0,4),gate([-2,4],[0,-1],2,.9,0,1),gate([-2,-18],[0,-1],3,.85,.7,5),gate([-2,-44],[0,-1],4)],route,4.6)
 }
-export const lessons=[intro,turn(),balance(),schooling]
+export const formerly=[intro,turn(),balance(),schooling]
+// Three long sides, joined by two turns: up at x 0, down at x 1, up at x 2.
+// `y` says how far the pair rides on each of them before it turns.
+function sides(x:[number,number,number],top:number,bottom:number,end:number){
+ const r=Math.abs(x[1]-x[0])/2,q=Math.abs(x[2]-x[1])/2,route:P[]=[[x[0],-47]]
+ line(route,[x[0],top]);arc(route,(x[0]+x[1])/2,top,r,x[0]<x[1]?pi:0,x[0]<x[1]?0:pi)
+ line(route,[x[1],bottom]);arc(route,(x[1]+x[2])/2,bottom,q,x[1]<x[2]?pi:0,x[1]<x[2]?pi*2:-pi)
+ return line(route,[x[2],end])
+}
+const up:P=[0,1],down:P=[0,-1]
+// 1. From standing still to a jump. The start line lies behind the first turn,
+// so nobody can be late for anything. A pole on the ground, then a low fence.
+function walk(){
+ const route=sides([-30,0,30],20,-22,30)
+ route.unshift(...line([[-30,-54]],[-30,-47.6]))
+ const from=route.findIndex(([x,y])=>x===0&&y<=12)
+ return {...round('walk',tr`Walk and canter`,tr`From a walk to the first jump.`,[
+  gate([0,12],down),gate([0,-9],down,1,.2,0,1),gate([30,6],up,2,.5,0,2),gate([30,30],up,3)],route,0,120),spawn:[-30,-54] as P,len:length(route.slice(from))}
+}
+// 2. Wide turns, and a fence at the end of each.
+const steering=()=>round('steer',tr`Straight and turn`,tr`Meet each fence in the middle.`,[
+ gate([-30,-47],up),gate([-30,-16],up,1,.4,0,3),gate([-2,-4],down,2,.5,0,4),gate([28,8],up,3,.6,0,2),gate([28,32],up,4)],sides([-30,-2,28],14,-20,32),0,120)
+// 3. Turns that cost balance: 9 m from the middle.
+function rhythm(){
+ const route:P[]=[[26,-47]]
+ line(route,[26,8]);arc(route,17,8,9,0,pi);line(route,[8,-20]);arc(route,-1,-20,9,0,-pi);line(route,[-10,14]);arc(route,-19,14,9,0,pi);line(route,[-28,-32])
+ return round('rhythm',tr`The canter that fits`,tr`Bring the canter out of the turn as good as it went in.`,[
+  gate([26,-47],up),gate([26,-18],up,1,.5,0,5),gate([8,-9],down,2,.6,0,1),gate([-10,0],up,3,.65,0,4),gate([-28,-8],down,4,.7,0,6),gate([-28,-32],down,5)],route,0,120)
+}
+// 4. Long straight lines, so that there is time to count.
+const distance=()=>round('spot',tr`Finding the distance`,tr`Count the last strides and ask on the last one.`,[
+ gate([-30,-47],up),gate([-30,-10],up,1,.6,0,2),gate([-2,-4],down,2,.65,0,1),gate([26,-6],up,3,.7,0,3),gate([26,26],up,4,.75,0,5),gate([26,42],up,5)],sides([-30,-2,26],24,-24,42),0,120)
+// 5. The same 24 m three times. As it comes they are six strides.
+export const between=24
+const strides=()=>round('strides',tr`Lengthen and collect`,tr`The same 24 metres in six strides, in seven, and in five.`,[
+ gate([-30,-47],up),gate([-30,-20],up,1,.3,0,1),gate([-30,4],up,2,.3,0,1),gate([-2,14],down,3,.3,0,4),gate([-2,-10],down,4,.3,0,4),
+ gate([26,-10],up,5,.3,0,3),gate([26,14],up,6,.3,0,3),gate([26,34],up,7)],sides([-30,-2,26],26,-26,34),0,120)
+// 6. Two fences belong together: 21.8 m are five strides, 18.2 m are four.
+const related=()=>round('related',tr`Two fences, counted`,tr`Five strides from one to two, four from three to four.`,[
+ gate([-28,-47],up),gate([-28,-18],up,1,.75,0,2),gate([-28,3.8],up,2,.8,0,3),gate([0,12],down,3,.8,0,4),gate([0,-6.2],down,4,.85,0,5),
+ gate([28,2],up,5,.8,.6,3),gate([28,26],up,6)],sides([-28,0,28],24,-24,26),0,120)
+// 7. Two strides inside the first double, one inside the second. 11 m and 7.6 m,
+// placed so that a steady canter meets all of them.
+const doubles=()=>round('double',tr`A combination`,tr`In and out: two strides, then one.`,[
+ gate([-28,-47],up),gate([-28,-14],up,1,.85,0,6),gate([0,13],down,2,.85,0,4,1),gate([0,2],down,2,.85,0,4,2),
+ gate([28,-8],up,3,.9,0,2,1),gate([28,-.4],up,3,.85,0,2,2),gate([28,22],up,4)],sides([-28,0,28],24,-24,22),0,120)
+// 8. All of it, and nobody takes you back. Seven jumps up to one metre.
+const course=()=>round('course',tr`A first course`,tr`Seven jumps, one after the other. This one is all yours.`,[
+ gate([-30,-47],up),gate([-30,-20],up,1,.8,0,2),gate([-30,12],up,2,.85,.6,3),gate([0,8],down,3,.9,0,1),gate([0,-13.8],down,4,.9,0,5),
+ gate([30,-10],up,5,.9,0,4,1),gate([30,1],up,5,.9,0,4,2),gate([30,27],up,6,1,.7,0),gate([30,43],up,7)],sides([-30,0,30],26,-26,43),4.2)
+export const lessons=[walk(),steering(),rhythm(),distance(),strides(),related(),doubles(),course()]
