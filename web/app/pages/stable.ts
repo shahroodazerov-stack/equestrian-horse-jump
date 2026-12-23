@@ -11,6 +11,7 @@ import {low,persist,quality} from '../apply'
 import {action,page} from '../flow'
 import {entrant,toast} from '../format'
 import {input} from '../input'
+import {bornWith,front} from '../../yard/pages/stalls'
 import {gaps} from '../loop'
 import {canDraw,discardDraw} from '../preview'
 import {onScreen} from '../screens'
@@ -19,8 +20,9 @@ let barnTurn=0
 // The pair is dressed in the stable itself. The set is built while the page
 // already answers, and taken down when the player leaves.
 export function stable(count=6){
+ const born=app.stableFrom==='yard'&&front.horse?.look===app.mount?bornWith(front.horse,front.at):undefined
  page('stable',app.stableFrom);quality(true)
- dressing({disk:()=>app.disk,keep:persist,
+ dressing({disk:()=>app.disk,keep:persist,born,
   picked:i=>{if(count===6)app.mount=i;else{app.horse=i;if(app.round)app.round=create(app.round.id,app.horse,undefined,entrant(undefined,app.horse))}}},count===6?app.mount:app.horse,count)
  openBarn()
 }

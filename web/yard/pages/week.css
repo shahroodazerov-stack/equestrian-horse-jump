@@ -21,7 +21,7 @@
 .week .tabs{margin:0;flex-wrap:nowrap;font-size:1rem}
 .week .tab{position:relative;white-space:nowrap}
 .week .tab .pin{top:.05rem;right:.1rem;width:.72rem;height:.72rem}
-.week .sheet>.body{flex:1;min-height:0;margin:0;padding:0;overflow:hidden;display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr) 20.5rem;gap:.7rem 1.9rem;border-top:1px solid var(--paper-ink)}
+.week .sheet>.body{flex:1;min-height:0;margin:0;padding:0;overflow:visible;-webkit-mask-image:none;mask-image:none;display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr) 20.5rem;gap:.7rem 1.9rem;border-top:1px solid var(--paper-ink)}
 .week .plot{grid-area:1/1;display:flex;flex-direction:column;min-height:0;min-width:0}
 .week .end{grid-area:1/2/3/3;display:flex;flex-direction:column;gap:.7rem;min-height:0;padding:.75rem 0 0 1.6rem;border-left:1px solid var(--line)}
 /* Ink over seven days. */
@@ -29,6 +29,7 @@
 .week .chart svg{display:block}
 .week .chart path{fill:none}
 .week .chart .look{fill:#5a3c14;fill-opacity:.09}
+.week .chart .zone{fill:#fffdf4;fill-opacity:.62}
 .week .chart .rules{stroke:var(--paper-ink);stroke-opacity:.14}
 .week .chart .right{stroke:var(--paper-ink);stroke-opacity:.5;stroke-dasharray:1 5;stroke-linecap:round;stroke-width:1.6}
 .week .chart .hatch{stroke:#6d6257;stroke-opacity:.42;stroke-width:1}
@@ -46,7 +47,7 @@
 .week .day{position:relative;display:flex;flex-direction:column;align-items:center;min-height:9.1rem;padding:.4rem .3rem .45rem;text-align:center;line-height:1.22;color:var(--paper-ink);border-left:1px solid #2a211a24}
 .week .day:first-child{border-left-color:#0000}
 .week .day b{font-weight:480;color:var(--paper-soft);font-size:.93rem}
-.week .day strong{display:block;font:600 1.02rem/1.15 var(--serif);min-height:2.3em;display:grid;align-content:center;text-wrap:balance}
+.week .day strong{display:block;font:600 1.02rem/1.15 var(--serif);min-height:2.3em;margin-bottom:.2rem;display:grid;align-content:center;text-wrap:balance}
 .week .day small{font-size:.86rem}
 .week .day .gain{color:var(--paper-ink)}
 .week .day s{font-weight:450;font-size:.86em;opacity:.62}
@@ -60,7 +61,9 @@
 .week .about{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.05rem 1rem;align-items:baseline;padding:.6rem .4rem .3rem}
 .week .about h3{font-size:1.2rem;font-weight:600;white-space:nowrap}
 .week .about p{max-width:none}
-.week .about .does{grid-column:1/3;min-height:1.4em;color:var(--paper-soft);font-size:.95rem}
+.week .does{color:var(--paper-soft);font-size:.95rem}
+.week .about .does{grid-column:1/3;min-height:1.4em}
+.week .sunday .does{margin-top:.4rem}
 .week .does span{margin-right:1.1rem;white-space:nowrap}
 .week .does b{font-weight:640;color:var(--paper-ink)}
 .week .kinds{display:grid;grid-template-columns:repeat(10,minmax(0,1fr))}
@@ -81,16 +84,17 @@
 .week dd{margin:0;font-weight:620;font-size:1.12rem}
 .week dd small{font-weight:480}
 .week .groom{font-size:.98rem}
-.week .leads{margin-top:.35rem;font-size:.98rem;color:var(--paper-soft)}
 .week .trainer{margin-top:auto}
 .week .trainer h4{font-weight:560;font-size:.95rem;color:var(--paper-soft);margin-bottom:.15rem}
-.week .trainer button{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;width:calc(100% + 1.4rem);margin:0 -.7rem;padding:.32rem .7rem .4rem;border-top:1px solid var(--line);line-height:1.2}
+.week .trainer button{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;width:calc(100% + .7rem);margin:0 0 0 -.7rem;padding:.32rem .55rem .4rem .7rem;border-top:1px solid var(--line);line-height:1.2}
 .week .trainer button.here{border-color:#0000}
 .week .trainer b{font:600 1.06rem/1.2 var(--serif)}
 .week .trainer small{grid-column:1}
 .week .trainer em{grid-area:1/2/3/3;font:600 1.35rem var(--serif);font-variant-numeric:lining-nums}
 .week .trainer [aria-pressed=true]:not(.here){background:#5a3c1417}
-/* The question of the groom, on a slip of its own. */
+/* The question of the groom, on a slip of its own. While it hangs there it is
+   what matters, and the numbers make way. */
+.week .asked .sunday :is(dl,.groom,.does){display:none}
 .week .slip{position:relative;margin:auto -1.1rem .2rem -.9rem;padding:1.35rem 1rem .6rem;transform:rotate(.7deg);background:linear-gradient(100deg,#fff8,#fff0 60%),url(../../interface/material/paper.webp) #fbf6e6;box-shadow:0 1px 2px #0007,0 .5rem 1.2rem #0005}
 .week .slip .pin{left:50%;top:-.3rem}
 .week .slip p{font:560 1.08rem/1.32 var(--serif);margin-bottom:.45rem}
@@ -103,19 +107,21 @@
 .week .bar .link{padding:.35rem .8rem}
 .week .crumb{color:var(--paper-soft)}
 /* The back. */
-.week .turned .plot{padding-top:0}
 .week .turned .days{border-top:0}
-.week .turned .plot>p{padding:.5rem .4rem 0}
-.week .grew dl{margin:.4rem 0 .9rem}
-.week .grew dl div{display:grid;grid-template-columns:minmax(0,1fr) 3rem 4rem;align-items:baseline;padding:.16rem 0;border-bottom:1px solid var(--line)}
+.week .turned .day{min-height:8rem}
+.week .turned .plot>p{padding:.55rem .4rem 0;font-size:1.04rem}
+.week .grew{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 2.6rem;padding:1.1rem .4rem 0}
+.week .turned h3{font-size:1.2rem;font-weight:600}
+.week .grew h3{grid-column:1/3}
+.week .grew dl{margin:.4rem 0 0}
+.week .grew dl div{display:grid;grid-template-columns:minmax(0,1fr) 3rem 4rem;align-items:baseline;padding:.24rem 0;border-bottom:1px solid var(--line)}
 .week .grew dt{color:var(--paper-ink);font-size:1rem}
 .week .grew dd{text-align:right}
 .week .grew dd:last-child{font-weight:480;font-size:1rem}
 .week .grew .up{font-weight:660}
 .week .grew .down{color:var(--fault)}
-.week .diary{grid-area:2/1;padding:.6rem .4rem 0;border-top:1px solid var(--line)}
-.week .diary p{margin-top:.25rem;max-width:none}
-.week .turned>.body{grid-template-rows:auto minmax(0,1fr)}
+.week .diary{gap:.5rem;overflow:hidden}
+.week .diary p{max-width:none;padding-bottom:.5rem;border-bottom:1px solid var(--line);line-height:1.36}
 body.hc .week .sheet{background:#fff!important;--paper-ink:#000;--paper-soft:#000;--soft:#000;--line:#0007}
 body.hc .week.cover{background:#000}
 body.hc .week .slip{background:#fff;outline:2px solid #000}
@@ -126,17 +132,23 @@ body.hc .week .chart :is(.ink,.pencil){fill:#000}
  .week h2{font-size:1.45rem}
  .week .today{font-size:.93rem;margin:0}
  .week .sheet>.pin{display:none}
- .week .sheet>.body{grid-template:auto auto/minmax(0,1fr) 16.5rem;gap:.4rem 1rem;overflow:auto;scrollbar-width:thin;scrollbar-color:#2a211a55 transparent}
- .week .chart{flex:none;height:7.4rem;min-height:0}
- .week .day{min-height:5.6rem;padding:.2rem .1rem .3rem}
- .week .day strong{font-size:.84rem;min-height:2.3em}
+ .week .sheet>.body{grid-template:max-content max-content/minmax(0,1fr) 16.5rem;gap:.4rem 1rem;overflow:auto;scrollbar-width:thin;scrollbar-color:#2a211a55 transparent}
+ .week .chart{flex:none;height:6.7rem;min-height:0}
+ .week .day{min-height:5rem;padding:.1rem .1rem .15rem}
+ .week .day b{font-size:.86rem;line-height:1.1}
+ .week .day strong{font-size:.8rem;min-height:2.3em;margin:0}
  .week .day small{display:none}
  .week .day .pic{width:2.2rem;height:1.65rem;margin:.1rem 0 0}
- .week .kinds button{font-size:.8rem;min-height:4.4rem}
- .week .kinds .pic{width:1.9rem;height:1.42rem}
- .week .about{padding:.3rem .2rem .1rem}
+ .week .kinds button{font-size:.76rem;min-height:3.9rem;padding:.15rem .1rem}
+ .week .kinds .pic{width:1.9rem;height:1.42rem;margin:0 0 .1rem}
+ .week .about{padding:.25rem .2rem 0}
+ .week .about h3{font-size:1.02rem}
+ .week .about .does{grid-column:2;font-size:.86rem;min-height:0}
+ .week .about p:not(.does){display:none}
  .week .end{padding:.4rem 0 0 1rem;grid-area:1/2/3/3}
  .week .score strong{font-size:2.2rem}
+ .week blockquote{font-size:1.02rem}
+ .week .plot{min-height:auto}
  .week .score{min-height:2.4rem}
  .week .news li{white-space:normal}
  .week .news{max-height:none}
@@ -146,6 +158,7 @@ body.hc .week .chart :is(.ink,.pencil){fill:#000}
  .week .sheet{width:calc(100vw - .8rem);height:calc(100vh - .8rem);max-height:none;padding:1.5rem .9rem .4rem;transform:none}
  .week header{flex-wrap:wrap}
  .week header>div:first-child{flex-basis:100%}
+ .week header{gap:.2rem}
  .week h2{font-size:1.8rem}
  .week .tabs{overflow-x:auto;scrollbar-width:none;max-width:100%}
  .week .sheet>.body{display:flex;flex-direction:column;gap:.6rem;overflow:auto;scrollbar-width:none}
@@ -160,8 +173,14 @@ body.hc .week .chart :is(.ink,.pencil){fill:#000}
  .week .about p{margin-top:.1rem}
  .week .kinds{grid-template-columns:repeat(5,minmax(0,1fr))}
  .week .kinds button{min-height:4.9rem}
- .week .end{padding:.7rem .1rem 0;border:0;border-top:1px solid var(--paper-ink)}
- .week .slip{order:-1;margin:.6rem .2rem .4rem}
+ .week .end{display:contents}
+ .week .slip{order:-1;margin:.8rem .2rem .3rem}
+ .week .sunday{order:1;padding:.7rem .1rem 0;border-top:1px solid var(--paper-ink)}
+ .week .trainer{order:2;margin:0}
+ .week .news{order:3}
+ .week .diary{display:grid;order:1;padding:.7rem .1rem 0;border:0}
+ .week .grew{grid-template-columns:minmax(0,1fr);padding-inline:.1rem}
+ .week .grew h3{grid-column:1}
  .week .news li{white-space:normal}
  .week .news{max-height:none}
  .week .bar{align-items:center}

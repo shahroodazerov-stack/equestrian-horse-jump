@@ -21,7 +21,7 @@ import {ahead,behind,choices,coming,leaveIt,news,nothingNew,nothingYet,pages,rea
 import {mark,pen,ring,soft,strokes,type Dot} from './marks'
 
 type Aim='build'|'show'|'rest'
-type Offer={aim:Aim,name:string,days:readonly number[],score:number}
+type Offer={aim:Aim,name:string,days:readonly number[],score:number,most:string}
 let c:Career,at=0,sel=0,from='home',turned=false,horse:Horse,stands:Ahead,before:Ahead,back:()=>void,offers:Offer[]=[],ask:News|undefined,told=''
 const q=<T extends Element=HTMLElement>(s:string)=>ui.querySelector<T>('.week '+s)
 const all=(s:string)=>[...ui.querySelectorAll<HTMLElement>('.week '+s)]
@@ -48,7 +48,7 @@ function read(){
 }
 function consider(){
  const to=coming(c,horse),order:Aim[]=to&&to.weeks<2?['show','build','rest']:['build','show','rest']
- offers=order.map(aim=>{const w=weeksFor(c,horse,aim).find(w=>w.best)!;return {aim,name:w.name,days:w.days,score:ahead(c,horse,w.days).then.score}}).filter((o,i,l)=>l.findIndex(p=>p.name===o.name)===i)
+ offers=order.map(aim=>{const w=weeksFor(c,horse,aim).find(w=>w.best)!;const a=ahead(c,horse,w.days);return {aim,name:w.name,days:w.days,score:a.then.score,most:a.sums.builds[0]?.[0]??''}}).filter((o,i,l)=>l.findIndex(p=>p.name===o.name)===i)
  ask=news(c).find(n=>n.kind==='ask'&&n.who===horse.id)
 }
 
@@ -64,11 +64,11 @@ function render(){
  const line=ready(c,horse)
  if(turned){renderBack();return}
  const locked=stands.locked,fresh=news(c).filter(n=>n!==ask&&!(n.kind==='ask'&&n.who===horse.id)).slice(0,3)
- ui.innerHTML=`<div class="cover week"><section class="sheet paper${locked?' locked':''}">${pins}${top(line.says)}
+ ui.innerHTML=`<div class="cover week"><section class="sheet paper${locked?' locked':''}${ask?' asked':''}">${pins}${top(line.says+(locked?'':' '+leads(horse.name,coming(c,horse))))}
  <div class="body click"><div class="plot"><div class="chart" aria-hidden="true"></div><div class="days" role="group" aria-label="${tr`Seven days`}">${stands.days.map((_,i)=>`<button class="day" data-act="week-day${i}"${locked?' disabled':''}${i===sel&&!ask?' data-first':''}></button>`).join('')}</div>
  ${locked?'':`<div class="about" role="status"><h3></h3><p></p><p class="does"></p></div><div class="kinds" role="group" aria-label="${tr`What a day can be`}">${choices().map(k=>`<button data-act="week-kind${k.kind}" data-try="k${k.kind}">${mark(k.kind)}<span>${k.name}</span></button>`).join('')}</div>`}</div>
- <div class="end"><section class="sunday"></section>${ask?slip(ask):locked?'':`<section class="trainer"><h4>${told?told:tr`What the trainer would write`}</h4>${offers.map((o,i)=>`<button data-act="week-by${i}" data-try="w${i}"><b>${o.name}</b><small>${aims[o.aim]()}</small><em>${o.score}</em></button>`).join('')}</section>`}</div>
- <ul class="news" aria-label="${tr`What is new`}">${fresh.length?fresh.map(n=>`<li>${n.text}</li>`).join(''):`<li>${nothingNew()}</li>`}</ul></div>
+ <div class="end"><section class="sunday"></section>${ask?slip(ask):locked?'':`<section class="trainer"><h4>${told?told:tr`What the trainer would write`}</h4>${offers.map((o,i)=>`<button data-act="week-by${i}" data-try="w${i}"><b>${o.name}</b><small>${aims[o.aim](o.most)}</small><em>${o.score}</em></button>`).join('')}</section>`}</div>
+ <ul class="news" aria-label="${tr`What is new`}">${fresh.length?fresh.map(n=>{const i=n.kind==='ask'?c.state!.horses.findIndex(h=>h.id===n.who):-1;return `<li>${i<0?n.text:`<button class="link" data-act="week-horse${i}">${n.text}</button>`}</li>`}).join(''):`<li>${nothingNew()}</li>`}</ul></div>
  ${foot(`<button class="link" data-act="week-turn">${tr`Last week`}</button>${locked?'':`<button class="link" data-act="week-undo">${tr`As it was`}</button><button class="link" data-act="week-groom">${tr`Leave it to the groom`}</button>`}`)}</section></div>`
  cur=undefined;fill();listen()
  announce([horse.name,ask?.text??line.says].join('. '))
@@ -77,13 +77,13 @@ const slip=(n:News)=>`<aside class="slip"><i class="pin"></i><p>${n.text}</p>${n
 // What a day gives and takes, in few words under its picture, and with numbers for the one day that is looked at.
 const gives=(b:[string,number][])=>b.filter(v=>v[1]>0)
 function fill(trial?:readonly number[]){
- const a=trial?ahead(c,horse,trial):stands,than=trial?stands:before,names=weekdays(),short=shortDays()
+ const a=trial?ahead(c,horse,trial):stands,than=trial?stands:before,all10=choices(),names=weekdays(),short=shortDays()
  q('.sheet')?.classList.toggle('trying',!!trial)
  all('.day').forEach((b,i)=>{
-  const d=a.days[i],real=d.does??d,good=gives(d.builds),other=!!trial&&d.kind!==stands.days[i].kind
+  const d=a.days[i],real=d.does??d,good=gives(d.builds),how=d.does?all10[real.kind].effort:d.effort,other=!!trial&&d.kind!==stands.days[i].kind
   b.className='day'+(i===sel&&!stands.locked?' looked':'')+(other?' other':'')+(b.classList.contains('here')?' here':'')
-  b.setAttribute('aria-label',tr`${d.day}: ${real.name}`+'. '+d.effort)
-  b.innerHTML=`<b><span class="long">${names[i]}</span><span class="short">${short[i]}</span></b>${mark(real.kind)}<strong>${d.does?`<s>${d.name}</s> `:''}${real.name}</strong><small class="gain">${good.slice(0,2).map(v=>v[0]).join(', ')||d.effort}</small><small>${plus(d.legs,1)?tr`Legs ${plus(d.legs,1)}`:''}</small>`
+  b.setAttribute('aria-label',tr`${d.day}: ${real.name}`+'. '+how)
+  b.innerHTML=`<b><span class="long">${names[i]}</span><span class="short">${short[i]}</span></b>${mark(real.kind)}<strong>${d.does?`<s>${d.name}</s> `:''}${real.name}</strong><small class="gain">${good[0]?.[0]??how}</small><small>${plus(d.legs,1)?tr`Legs ${plus(d.legs,1)}`:''}</small>`
  })
  const d=a.days[sel],about=q('.about')
  if(about){
@@ -102,8 +102,8 @@ function sunday(a:Ahead,than:Ahead){
  const stat=(name:string,now:number,by:number)=>`<div><dt>${name}</dt><dd>${now}${plus(by)?` <small>${plus(by)}</small>`:''}</dd></div>`
  box.innerHTML=stands.locked?`<h3>${tr`Sunday evening`}</h3><blockquote>${a.notes[0]}</blockquote>`
   :`<h3>${tr`Sunday evening`}</h3><div class="score"><strong>${a.then.score}</strong><span>${against(by)}</span></div><blockquote>${a.then.says}</blockquote>
-  <ul class="why">${a.then.why.slice(0,2).map(t=>`<li>${t}</li>`).join('')}</ul><dl>${stat(tr`Legs`,a.has.legs,a.sums.legs)}${stat(tr`Mood`,a.has.mood,a.sums.mood)}${stat(tr`In hand`,a.has.spring,a.sums.spring)}</dl>
-  <p class="groom">${a.notes.slice(0,ask?1:2).join(' ')}</p><p class="leads">${leads(horse.name,coming(c,horse))}</p>`
+  <ul class="why">${a.then.why.slice(0,2).map(t=>`<li>${t}</li>`).join('')}</ul>${a.sums.builds.length?`<p class="does">${a.sums.builds.slice(0,3).map(([n,by])=>`<span>${n} <b>${plus(by,2)}</b></span>`).join('')}</p>`:''}<dl>${stat(tr`Legs`,a.has.legs,a.sums.legs)}${stat(tr`Mood`,a.has.mood,a.sums.mood)}${stat(tr`In hand`,a.has.spring,a.sums.spring)}</dl>
+  <p class="groom">${a.notes.slice(0,ask?1:2).join(' ')}</p>`
 }
 
 // --- Ink and pencil --------------------------------------------------------------------
@@ -113,26 +113,31 @@ function aim(a:Ahead,than:Ahead){
  goal=a.line;ghost=than.line.ready.join()===a.line.ready.join()?undefined:than.line.ready
  if(!cur||app.cfg.reduced||matchMedia('(prefers-reduced-motion:reduce)').matches){cur=goal;start=undefined;chart()}else{start=cur;moved=0}
 }
-const low=8,high=100
+// Each of the two has a scale of its own, so that a day is seen in both.
+const scale={ready:[34,97],tired:[8,112]} as const
 function chart(){
  const box=q('.chart');if(!box||!cur)return
  const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return
- const day=w/7,end=13,X=(i:number)=>i===0?5:i===7?w-end-4:i*day,Y=(v:number)=>8+(h-14)*(1-(Math.min(high,Math.max(low,v))-low)/(high-low))
- const dots=(v:number[])=>v.map((n,i):Dot=>[X(i),Y(n)]),ink=soft(dots(cur.ready)),tired=soft(dots(cur.tired)),area='M'+tired.map(p=>p.map(n=>n.toFixed(1)).join(' ')).join('L')+`L${w-end-4} ${h}L5 ${h}Z`
+ const day=w/7,end=13,X=(i:number)=>i===0?5:i===7?w-end-4:i*day,on=(k:keyof Line)=>(v:number)=>8+(h-14)*(1-(Math.min(scale[k][1],Math.max(scale[k][0],v))-scale[k][0])/(scale[k][1]-scale[k][0])),Y=on('ready'),T=on('tired')
+ const dots=(v:number[],y=Y)=>v.map((n,i):Dot=>[X(i),y(n)]),ink=soft(dots(cur.ready)),tired=soft(dots(cur.tired,T)),area='M'+tired.map(p=>p.map(n=>n.toFixed(1)).join(' ')).join('L')+`L${w-end-4} ${h}L5 ${h}Z`
  const last=Math.round(cur.ready[7]),first=Math.round(cur.ready[0]),yE=Y(cur.ready[7]),x1=X(7),right=Y(75)
- // The words stand where they are out of each other's way.
- const lift=cur.ready[1]>=cur.ready[0]?1:-1,word=(k:number,l:Dot[])=>l[Math.min(l.length-1,k)]
- const rl=word(13,ink),tl=word(12,tired)
+ // The words stand where nothing runs through them. They look at where the
+ // line is going, so that they move once and not with it.
+ const to=soft(dots((goal??cur).ready)),was=ghost?soft(dots(ghost)):[],em=parseFloat(getComputedStyle(box).fontSize)
+ const crossed=(x:number,y:number,wide:number)=>[...to,...was].filter(p=>p[0]>x-4&&p[0]<x+wide+4&&p[1]>y-em*.95&&p[1]<y+5).length+(right>y-em&&right<y+3?3:0)+(y<em*2.4&&x+wide>w-em*9?9:0)+(y<em?9:0)
+ const room=(l:Dot[],wide:number)=>l.map((p,i):[number,Dot]=>[crossed(p[0],p[1],wide)+i*.04,p]).reduce((a,b)=>b[0]<a[0]?b:a)[1]
+ const y0=Y(first),today=room([[em*.8,y0+em*1.25],[em*.8,y0-em*.7],[em*.8,y0+em*2],[em*.8,y0-em*1.4]],em*4.6),taken=today[0]+em*4.8
+ const rl=room(to.filter((p,i)=>i>5&&i<56&&p[0]>taken).flatMap(([x,y]):Dot[]=>[[x,y-em*.75],[x,y+em*1.35]]),em*5),tl=soft(dots((goal??cur).tired,T))[12]
  box.innerHTML=`<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><defs><clipPath id="weary"><path d="${area}"/></clipPath></defs>
  ${stands.locked?'':`<rect class="look" x="${sel*day}" y="0" width="${day}" height="${h}"/>`}
  <path class="rules" d="${Array.from({length:6},(_,i)=>`M${((i+1)*day).toFixed(1)} 6V${h}`).join('')}"/>
- <path class="right" d="M0 ${right.toFixed(1)}H${(w-2*end-10).toFixed(1)}"/><text class="soft" x="${w-2*end-14}" y="${(right-5).toFixed(1)}" text-anchor="end">${tr`right for a show`}</text>
+ <rect class="zone" x="0" y="0" width="${w}" height="${right.toFixed(1)}"/><path class="right" d="M0 ${right.toFixed(1)}H${w}"/><text class="soft" x="${w-6}" y="${(h*.02+13).toFixed(1)}" text-anchor="end">${tr`right for a show`}</text>
  <g clip-path="url(#weary)"><path class="hatch" d="${strokes(w,h,Math.max(6,h/22))}"/></g><path class="pencil" d="${pen(tired,1.3,5)}"/>
  ${ghost?`<path class="was" d="M${soft(dots(ghost)).map(p=>p.map(n=>n.toFixed(1)).join(' ')).join('L')}"/>`:''}
  <path class="ink" d="${pen(ink.slice(0,-3),2.7,1)}"/><path class="ink" d="${pen(Array.from({length:12},(_,i):Dot=>{const a=i*.62;return [5+2*Math.cos(a),Y(cur!.ready[0])+2*Math.sin(a)]}),2,3)}"/>
  <circle class="patch" cx="${x1}" cy="${yE.toFixed(1)}" r="${end}"/><path class="ink" d="${ring(x1,yE,end)}"/><text class="big" x="${x1}" y="${(yE+end*.38).toFixed(1)}" text-anchor="middle">${last}</text>
- <text class="soft" x="12" y="${(Y(cur.ready[0])+(lift>0?17:-9)).toFixed(1)}">${tr`${first} today`}</text>
- <text x="${(rl[0]).toFixed(1)}" y="${(Math.min(rl[1],word(17,ink)[1],word(9,ink)[1])-9).toFixed(1)}">${tr`how ready`}</text><text class="lead" x="${(tl[0]).toFixed(1)}" y="${Math.min(h-6,tl[1]+Math.max(20,h*.13)).toFixed(1)}">${tr`how tired`}</text></svg>`
+ <text class="soft" x="${today[0].toFixed(1)}" y="${today[1].toFixed(1)}">${tr`${first} today`}</text>
+ <text x="${rl[0].toFixed(1)}" y="${rl[1].toFixed(1)}">${tr`how ready`}</text><text class="lead" x="${(tl[0]).toFixed(1)}" y="${Math.min(h-6,tl[1]+Math.max(20,h*.13)).toFixed(1)}">${tr`how tired`}</text></svg>`
 }
 const mix=(a:number[],b:number[],t:number)=>a.map((v,i)=>v+(b[i]-v)*t)
 addEventListener('resize',()=>{if(app.screen==='yard-week')chart()})
@@ -179,11 +184,11 @@ function listen(){
 // --- The back of the sheet: the week that was ------------------------------------------------
 function renderBack(){
  const b=behind(c,horse),grew=(v:Change)=>`<div><dt>${v.name}</dt><dd>${v.now}</dd><dd class="${v.by>0?'up':v.by<0?'down':''}">${plus(v.by,Math.abs(v.by)<1?2:1)}</dd></div>`
- const diary=pages(c,horse,b?5:6)
+ const diary=pages(c,horse,9),written=`<h3>${tr`What is written about ${horse.name}`}</h3>${diary.map(d=>`<p>${d.text}</p>`).join('')}`
  ui.innerHTML=`<div class="cover week"><section class="sheet paper turned">${pins}${top(b?b.says:nothingYet(horse))}
- <div class="body click">${b?`<div class="plot"><div class="days">${b.days.map((d,i)=>`<div class="day did"><b><span class="long">${d.day}</span><span class="short">${shortDays()[i]}</span></b>${mark(d.kind)}<strong>${d.asked?`<s>${d.asked}</s> `:''}${d.name}</strong></div>`).join('')}</div>${b.lines.map(t=>`<p>${t}</p>`).join('')}</div>
- <div class="end"><section class="grew"><h3>${tr`What came of it`}</h3><dl>${[...b.skills].sort((a,b)=>b.by-a.by).map(grew).join('')}</dl><dl>${b.body.map(grew).join('')}</dl></section></div>`:''}
- ${diary.length?`<div class="diary"><h3>${tr`What is written about ${horse.name}`}</h3>${diary.map(d=>`<p>${d.text}</p>`).join('')}</div>`:''}</div>
+ <div class="body click"><div class="plot">${b?`<div class="days">${b.days.map((d,i)=>`<div class="day did"><b><span class="long">${d.day}</span><span class="short">${shortDays()[i]}</span></b>${mark(d.kind)}<strong>${d.asked?`<s>${d.asked}</s> `:''}${d.name}</strong></div>`).join('')}</div>${b.lines.map(t=>`<p>${t}</p>`).join('')}
+ <section class="grew"><h3>${tr`What came of it`}</h3><dl>${[...b.skills].sort((a,b)=>b.by-a.by).map(grew).join('')}</dl><dl>${b.body.map(grew).join('')}</dl></section>`:''}</div>
+ <div class="end diary">${written}</div></div>
  ${foot(`<button class="link" data-act="week-turn" data-first>${tr`This week`}</button>`)}</section></div>`
  announce(b?b.says:nothingYet(horse))
 }

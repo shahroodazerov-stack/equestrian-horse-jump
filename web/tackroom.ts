@@ -56,10 +56,14 @@ function near(c:string){
  return name
 }
 
-export type Host={disk:()=>Disk,keep:()=>void,picked:(mount:number)=>void}
+// `born` is what the horse that one came from was born with. It is shown and
+// not offered: nobody paints a horse that he has bred.
+export type Host={disk:()=>Disk,keep:()=>void,picked:(mount:number)=>void,born?:Pick<Horse,'name'|'coat'|'face'|'legs'>}
 let host:Host,mount=0,limit=6,tab=0,open='',trial:{field:Field,value:string}|undefined,set:StableSet|undefined
 let worn='',wearing=0
-const look=()=>lookOf(mount)
+let came=-1
+const born=()=>mount===came?host.born:undefined,look=()=>{const l=lookOf(mount),b=born();return b?{...l,horse:{...l.horse,...b}}:l}
+const given=(q:Field)=>q.of==='horses'&&!!born()&&/^(name|coat|face|leg\d)$/.test(q.id)
 const row=(q:Field)=>q.of==='horses'?mount:look().who
 function valueOf(q:Field):string{
  const {horse,rider}=look(),o=(q.of==='horses'?horse:rider) as unknown as Record<string,unknown>
@@ -114,7 +118,7 @@ function shown(q:Field){
 function body(){
  const {horse,rider}=look()
  if(tab===3)return `<div class="outfits">${turnouts.map((t,i)=>`<button data-act="fit-all-${i}" aria-pressed="${wears(i)}"><span>${[t.horse.pad,t.horse.binding,t.rider.jacket,t.rider.collar].map(c=>`<i style="background:${c}"></i>`).join('')}</span>${say(t.label)}</button>`).join('')}</div>`
- return sections[tab][1].filter(q=>!q.when||q.when(horse,rider)).map(q=>`<div class="fit-row${open===q.id+q.of?' on':''}"><button data-act="fit-open-${q.id}-${q.of}" aria-expanded="${open===q.id+q.of}"><span>${say(q.label)}</span>${shown(q)}</button>${open===q.id+q.of?editor(q):''}</div>`).join('')
+ return sections[tab][1].filter(q=>!given(q)&&(!q.when||q.when(horse,rider))).map(q=>`<div class="fit-row${open===q.id+q.of?' on':''}"><button data-act="fit-open-${q.id}-${q.of}" aria-expanded="${open===q.id+q.of}"><span>${say(q.label)}</span>${shown(q)}</button>${open===q.id+q.of?editor(q):''}</div>`).join('')
 }
 const wears=(i:number)=>{const {horse,rider}=look(),t=turnouts[i];return Object.entries(t.horse).every(([k,v])=>horse[k as keyof Horse]===v)&&Object.entries(t.rider).every(([k,v])=>rider[k as keyof Rider]===v)}
 function foot(){
@@ -125,7 +129,7 @@ function foot(){
 function render(){
  const focus=(document.activeElement as HTMLElement|null)?.dataset?.act,at=ui.querySelector('.fitting .body')?.scrollTop??0,{horse}=look()
  ui.innerHTML=`<div class="cover panel over fitting"><section class="sheet"><header><h2>${horse.name}</h2><div class="kicker">${say(coat(horse.coat).label)}</div><span class="purse">${tr`Prize money`} <b>${money(host.disk().career?.cash??0)}</b></span></header>
- <div class="mounts" role="group" aria-label="${tr`Horse`}">${Array.from({length:limit},(_,i)=>`<button data-act="${limit===6?'mount':'horse'}${i}" aria-pressed="${i===mount}">${horseOf(wardrobe(),i).name}</button>`).join('')}</div>
+ <div class="mounts" role="group" aria-label="${tr`Horse`}">${Array.from({length:limit},(_,i)=>`<button data-act="${limit===6?'mount':'horse'}${i}" aria-pressed="${i===mount}">${i===came&&host.born?host.born.name:horseOf(wardrobe(),i).name}</button>`).join('')}</div>
  <p id="build">${say(builds[mount])}</p>
  <div class="tabs" role="group" aria-label="${tr`Part`}">${[...sections.map(s=>s[0]),tr`Turnouts`].map((n,i)=>btn('fit-tab-'+i,n,'tab'+(i===tab?' active':''))).join('')}</div>
  <div class="body click">${body()}</div><footer class="bar"><div class="actions">${foot()}</div><div class="legend"><span>${legend.more}</span><button class="crumb" data-act="back"><i>${legend.back}</i>${tr`Back`}</button></div></footer></section></div>`
@@ -161,7 +165,7 @@ function dress(wait=0){
  if(wait)wearing=window.setTimeout(now,wait);else now()
 }
 export function dressing(h:Host,at:number,count:number){
- host=h;mount=Math.min(at,count-1);limit=count;open='';trial=undefined;worn=''
+ host=h;mount=came=Math.min(at,count-1);limit=count;open='';trial=undefined;worn=''
  render()
 }
 // The set arrives once the photograph is there and the shaders are ready.

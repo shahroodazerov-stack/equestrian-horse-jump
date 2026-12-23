@@ -34,6 +34,16 @@ async function hub(p){
  if(await p.locator('.home').count()&&!await p.locator('.home [data-act=else]').count())await p.evaluate(()=>{const b=document.createElement('button');b.dataset.act='else';b.textContent='Everything else';document.querySelector('.home nav').append(b)})
  await act(p,'else')
 }
+// A career with one horse, so that the yard has a week to plan. Founded once,
+// then the way leads on through "Everything else".
+async function found(p){
+ if(!await p.evaluate(()=>window.founded)){
+  await p.evaluate(()=>{window.founded=true;const b=document.createElement('button');b.dataset.act='career';b.textContent='Career';document.querySelector('.home nav').append(b);b.click()})
+  if(await p.locator('[data-act=c-found]').count())await act(p,'c-found')
+  for(let i=0;i<9&&!await p.locator('.home').count();i++){await p.keyboard.press('Escape');await p.waitForTimeout(30)}
+ }
+ await hub(p)
+}
 // The brass plate is the cursor: one on every page, never two, never none, on
 // the control that has the focus and inside the window.
 async function plate(p,name){
@@ -109,11 +119,13 @@ const routes={
  'Main menu':[],'Everything else':['else'],Training:['else','train'],'Cross-country school':['else','train','field'],Championships:['else','comp'],'Grand Prix':['else','circuit'],'Cross-country':['else','trails'],Stable:['else','stable'],Replays:['else','archive'],
  'Grand Prix briefing':['else','circuit','enterGP'],'Course guide':['else','circuit','enterGP','guide'],'Plan the turns':['else','circuit','enterGP','guide','design'],
  Assists:['else','circuit','enterGP','aids'],'Dressage briefing':['else','comp','disc1','quick0'],'Dressage guide':['else','comp','disc1','quick0','guide'],'Cross-country briefing':['else','train','school5'],'Championship briefing':['else','comp','disc0','program0'],'Start list':['else','comp','disc0','program0','draw'],
- ...Object.fromEntries(['Riding','Controls','Controller','Graphics','Sound','Display','Save data','Credits'].map((n,i)=>['Settings, '+n,['settings','tab'+i]]))
+ ...Object.fromEntries(['Riding','Controls','Controller','Graphics','Sound','Display','Save data','Credits'].map((n,i)=>['Settings, '+n,['settings','tab'+i]])),
+ // Last, because from here on there is a career.
+ 'The week':['found','stable','yard-week'],'The week that was':['found','stable','yard-week','week-turn']
 }
 async function visit(p,path){
  for(let i=0;i<9&&!await p.locator('.home').count();i++){await p.keyboard.press('Escape');await p.waitForTimeout(30)}
- for(const a of path){await (a==='else'?hub(p):act(p,a));await p.waitForTimeout(40)}
+ for(const a of path){await (a==='else'?hub(p):a==='found'?found(p):act(p,a));await p.waitForTimeout(40)}
  await p.waitForTimeout(240)
 }
 try{
