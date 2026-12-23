@@ -50,6 +50,18 @@ A horse has a height it is ready for, a height it can reach, freshness and fitne
 
 `web/career/market.ts` holds the rest. The advert (`sight`) names the two best sides and what the horse is ready for. It is true, and it leaves out the worst side; the line under it says what somebody who has read many would ask. About three horses in ten hide something: legs, wind, a sedative, a height it never passed, two years, or fear of new places. Families and breeders less often than dealers. Of 64 such horses, asking found 24, the papers 18, both and the small vet (€200) 45, both and the large one (€900) 60. The vet costs the same if nothing is found. A trial (`trial`, `tried`) is three fences below its height with the horse as it is, two horses a week, and it shows character, never the hidden thing. `offer` bargains: a twentieth below the asking price at least, a fifth if the seller has no time, and the advert says why there is none. Three bad offers and the horse is no longer for sale. What was hidden comes out in May, or after a quarter of a year; a sedative after two weeks. From then on it is in the ride, in the price, and a fact (`found`). What you found before buying lowers the price before, and what you ask when you sell.
 
+## When something goes wrong
+
+`web/career/harm.ts` holds the rules, `web/career/setback.ts` what a page shows, `content/season-setback.ts` the words. Nobody has to load an older save, and the career never ends.
+
+- **A fall** ends the class and the day. The doctor lets the rider start again on the next one; one fall in five costs two to six weeks. Then every show says in which week you are back, the lessons go on from the ground and Hanneke rides the horses. The horse has nine points less courage and trust until it has finished one round with a rail at most.
+- **A horse that is hurt** (a knock, a strain, a tendon) misses one to sixteen weeks. Sound horses lose 3.4 % of their weeks, three times as many if they always start tired. Real show jumpers of the top sport lost 6.0 % of 39,028 days (Egenvall and others 2013, read as a search result). `h.hurt.until` is the first week in which it can start.
+- **A horse that never jumps again**: 0.3 % of sound horses in a year, more of the old and of those with bad legs. It leaves the sport, is in no pain, and carries children on Thursdays for €40 a week.
+- **Nobody to ride**: if none of your own horses can start within three weeks, Valentin lends one (`K.ways` with `loan`). If the last one has just gone, he does it in the same week. He pays the box and keeps two thirds of the prizes, and the horse goes home when one of yours can start.
+- **What came out in May** can be treated (legs €650, wind €3,200, once), or gets better with every finished round (hot, shy), or is something to live with, or lowers the price.
+
+`setback(career,plan)` gives what happened and the ways on from there, each with its week, its show or its price. The test plays 470 weeks of reckless riders and finds one in every week in which something is wrong.
+
 ## The other riders
 
 `web/rivals.ts` keeps about 310 fictional riders with strength, form, a liking for grass or sand, nerves, speed in the jump-off, age and up to three horses. Every winter some retire and young ones arrive. `round()` rides one of them over the real course of the class, each with dice of their own. Rails fall more often above the height at which a pair is at home, and a few fall at every height. The field is measured against the stride of the horse it meets, so no build is a handicap.
@@ -105,6 +117,7 @@ What a trait does in the riding of revision 22, 198 rounds each at 1.40 m with t
 | `web/career/weekend.ts`, `showday.ts`, `ring.ts`, `content/season-weekend.ts` | the weekend: warm-up, what the ring shows, order of start |
 | `web/career/ratings.ts`, `content/season-ratings.ts` | ratings of riders, horses and yourself |
 | `web/career/market.ts`, `content/season-market.ts` | adverts, questions, the vet, the trial, bargaining, what comes out in May |
+| `web/career/harm.ts`, `setback.ts`, `content/season-setback.ts` | falls, injuries, a horse on loan, what is left to do |
 | `content/season-shape.ts`, `web/career/plan.ts` | the five chapters, the plan and its reasons |
 | `content/money.ts`, `content/season-ledger.ts` | prices and prizes with sources, the lines of the account in words |
 | `web/career.ts` | horses, week, entry rules, money, goals, winter, checks of a save |
@@ -112,4 +125,4 @@ What a trait does in the riding of revision 22, 198 rounds each at 1.40 m with t
 
 `disk.career` keeps `season`, `cash`, `places` and `owned` as before and adds `state`, which carries its own version. Older saves load unchanged. Up to three more careers wait in `disk.parked`. The class in progress is saved before every round, so a crash costs the round and nothing else.
 
-`tests/career-ui.mjs` opens every page at three sizes, enters a class, retires and reloads. `tests/career.ts` checks the calendar, the courses, ranking, standings, order of start, entry rules, money over many seasons with a weak, a fair and a strong model of a rider, and saves. `tests/career/season.test.ts` checks facts against real rides, the three riders, the plans of thirty careers, the table of money and the memory in a save. `tests/career/story.test.ts` holds what is said in ten careers against the rules, `market.test.ts` buys, asks, bargains and waits for May, `rail.test.ts` says every sentence of the rail once, and `jumpoff.test.ts` rides every jump-off. `tools/career/play.ts` plays seasons without a screen, `tools/career/season.ts` prints how many hours a season takes and how often the three are met.
+`tests/career-ui.mjs` opens every page at three sizes, enters a class, retires and reloads. `tests/career.ts` checks the calendar, the courses, ranking, standings, order of start, entry rules, money over many seasons with a weak, a fair and a strong model of a rider, and saves. `tests/career/season.test.ts` checks facts against real rides, the three riders, the plans of thirty careers, the table of money and the memory in a save. `tests/career/story.test.ts` holds what is said in ten careers against the rules, `market.test.ts` buys, asks, bargains and waits for May, `setback.test.ts` falls off and looks for the way on, `rail.test.ts` says every sentence of the rail once, and `jumpoff.test.ts` rides every jump-off. `tools/career/play.ts` plays seasons without a screen, `tools/career/season.ts` prints how many hours a season takes and how often the three are met.

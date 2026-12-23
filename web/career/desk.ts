@@ -19,6 +19,7 @@ import * as S from './showday'
 import {courseOf} from '../contest'
 import type {Much} from '../../content/season-weekend'
 import {moved,yours} from './ratings'
+import {treat} from './setback'
 
 // Halvard, Luana and Valentin join the world, once, and the horses get their
 // names in the memory. For a new career and for one from before there was a
@@ -37,7 +38,7 @@ export type Ridden=Done&{verdict:K.Verdict,round:Round,result?:Result}
 export function desk(c:K.Career,m:Memory,o:Options={}){
  const looked=o.looked??[]
  // Whose horse it is stands in the memory, because a person brought it.
- const whose=()=>{for(const h of c.state!.horses){const w=m.horses[h.id]?.owner;if(w)h.owner=w;else delete h.owner}}
+ const whose=()=>{for(const h of c.state!.horses)if(!h.lent){const w=m.horses[h.id]?.owner;if(w)h.owner=w;else delete h.owner}}
  whose()
  const buys=o.buys??((h:K.Horse)=>dice(c.state!.seed,'valentin buys',c.season,c.state!.week,h.name)()<.6)
  const note=(more:readonly Fact[])=>N.remember(m,c,more)
@@ -59,6 +60,8 @@ export function desk(c:K.Career,m:Memory,o:Options={}){
   // What somebody without money can do. The list is K.ways, the words are in
   // content/season-ledger.ts.
   take(w:K.Way){const {x,facts}=act(()=>K.take(c,w));return {done:x,facts}},
+  // A treatment for a horse with something wrong, see setback.ts.
+  treat(h:number){const {x,facts}=act(()=>treat(c,h));return {done:!!x,say:x,facts}},
   // One round. `course`, `events` and `result` are those of the ride, `raw` what
   // web/career.ts wants to know besides. `heard` is told about the round before
   // the class is closed.

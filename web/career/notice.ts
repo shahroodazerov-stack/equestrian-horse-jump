@@ -9,7 +9,7 @@ import {big} from '../../content/money'
 import {classes,settle,sheets,standings,through,type Class,type Row,type Standing} from '../contest'
 import {lineups,ranking,stamp} from '../rivals'
 import * as K from '../career'
-import {riders,type Door,type Fact,type FenceKind,type Known,type Memory,type Result,type Rider,type Round,type Spot,type Theirs,type Trade} from './facts'
+import {riders,type Door,type Fact,type FenceKind,type Known,type Memory,type Result,type Rider,type Round,type Spot,type Theirs,type Trade,type Who} from './facts'
 
 // --- A fence ---------------------------------------------------------------
 // A fence inside a combination is a combination first. Tables and walls of the
@@ -156,14 +156,14 @@ export function elsewhere(c:K.Career,ids:Memory['ids']):Theirs[]{
 // --- Everything else ----------------------------------------------------------------
 // What a career looks like at one moment, small enough to take before anything
 // is pressed. The difference between two of them is what happened.
-type Beast={id:number,name:string,sex:number,look:number,age:number,grade:number,fresh:number,plan:number,paid:number,out?:string,knew?:1}
-export type Still={at:number,season:number,cash:number,rank:number,licence:number,stars:number,final:number,team:number,horses:Beast[],gone:number,why?:string,starts:number,wins:number,year?:{season:number,rank:number,starts:number,wins:number}}
+type Beast={id:number,name:string,sex:number,look:number,age:number,grade:number,fresh:number,plan:number,paid:number,out?:string,knew?:1,hurt?:number,lent?:1,owner?:Who}
+export type Still={off?:{k:string,until:number},at:number,season:number,cash:number,rank:number,licence:number,stars:number,final:number,team:number,horses:Beast[],gone:number,why?:string,starts:number,wins:number,year?:{season:number,rank:number,starts:number,wins:number}}
 export function still(c:K.Career):Still{
  const y=c.state!,last=y.books.at(-1),here=y.visit?calendar(y.visit.season).find(s=>s.id===y.visit!.show):undefined,log=y.log,ridden=here&&(y.visit!.live||y.visit!.done.some(d=>d))
  const inFinal=log.filter(q=>q.k==='final').map(q=>q.l===1?1:q.l===3?2:3)
  return {at:stamp(c.season,y.week),season:c.season,cash:c.cash,rank:K.rankOf(c),licence:y.licence,
   stars:Math.max(0,ridden?here.level:0,...log.map(q=>q.l)),final:Math.max(0,...inFinal),team:Number(log.some(q=>q.k==='nations'||q.k==='championship')),
-  horses:y.horses.map(h=>({id:h.id,name:h.name,sex:h.sex,look:h.look,age:h.age,grade:h.grade,fresh:Math.round(h.fresh),plan:h.plan,paid:h.paid,...(h.flaw?.out?{out:h.flaw.k,...(h.flaw.known?{knew:1 as const}:{})}:{})})),gone:y.gone.length,why:y.gone.at(-1)?.why,
+  horses:y.horses.map(h=>({id:h.id,name:h.name,sex:h.sex,look:h.look,age:h.age,grade:h.grade,fresh:Math.round(h.fresh),plan:h.plan,paid:h.paid,...(h.flaw?.out?{out:h.flaw.k,...(h.flaw.known?{knew:1 as const}:{})}:{}),...(h.hurt?{hurt:h.hurt.until}:{}),...(h.lent?{lent:1 as const,owner:h.owner}:{})})),...(y.hurt?{off:y.hurt}:{}),gone:y.gone.length,why:y.gone.at(-1)?.why,
   starts:log.filter(q=>q.s===c.season).length,wins:log.filter(q=>q.s===c.season&&q.n===1).length,...(last?{year:{season:last.s,rank:last.rank,starts:last.starts,wins:last.wins}}:{})}
 }
 // Marks of the world ranking that people talk about: the doors of 2* to 5*
@@ -176,13 +176,16 @@ export function changes(a:Still,b:Still,o:With={}):Fact[]{
  const out:Fact[]=[],at=a.at,own=(id:number)=>a.horses.find(h=>h.id===id)
  for(const h of b.horses){
   const was=own(h.id)
-  if(!was)out.push({k:'trade',at,what:'bought',h:h.id,...(h.paid?{price:h.paid}:{}),...(o.from?{from:o.from}:{})})
+  if(!was)out.push({k:'trade',at,what:'bought',h:h.id,...(h.paid?{price:h.paid}:{}),...(o.from??h.owner?{from:o.from??h.owner}:{})})
   else if(h.grade>was.grade)out.push({k:'raised',at,h:h.id,tall:h.grade})
   if(was&&h.out&&!was.out)out.push({k:'found',at,h:h.id,what:h.out,...(h.knew?{knew:1 as const}:{})})
+  if(h.hurt&&h.hurt!==was?.hurt)out.push({k:'body',at,h:h.id,what:'hurt',weeks:Math.max(1,h.hurt-at-1)})
+  if(was?.hurt&&!h.hurt)out.push({k:'body',at,h:h.id,what:'sound'})
  }
+ if(b.off&&b.off.until!==a.off?.until)out.push({k:'off',at,what:b.off.k,weeks:Math.max(1,b.off.until-at-1)})
  for(const h of a.horses)if(!b.horses.some(q=>q.id===h.id)){
-  const sold=b.why==='Sold',spent=b.horses.reduce((n,q)=>n+(own(q.id)?0:q.paid),0)   // one horse given for another and the difference
-  out.push({k:'trade',at,what:sold?'sold':'retired',h:h.id,...(sold&&a.season===b.season?{price:b.cash-a.cash+spent}:{}),...(o.to?{to:o.to}:{})})
+  const sold=!h.lent&&b.why==='Sold',spent=b.horses.reduce((n,q)=>n+(own(q.id)?0:q.paid),0)   // one horse given for another and the difference
+  out.push({k:'trade',at,what:h.lent?'returned':sold?'sold':'retired',h:h.id,...(sold&&a.season===b.season?{price:b.cash-a.cash+spent}:{}),...(o.to?{to:o.to}:{})})
  }
  const door=(what:Door['what'],n:number)=>out.push({k:'door',at,what,n})
  if(b.licence>2&&a.licence<3)door('licence',1)
@@ -238,6 +241,6 @@ export function fresh(facts:readonly Fact[],more:readonly Fact[]):Fact[]{
 export function remember(m:Memory,c:K.Career,more:readonly Fact[]):Fact[]{
  const add=fresh(m.facts,more)
  m.facts.push(...add)
- for(const h of c.state!.horses)if(!m.horses[h.id])m.horses[h.id]=knownOf(h,c.season,{from:h.paid?'market':'home'})
+ for(const h of c.state!.horses)if(!m.horses[h.id])m.horses[h.id]=knownOf(h,c.season,h.owner?{from:h.owner,owner:h.owner}:{from:h.paid?'market':'home'})
  return add
 }

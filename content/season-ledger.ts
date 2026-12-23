@@ -16,9 +16,9 @@ export const lineOf=(k:Line|'tack',l:Lang=tongue())=>lineName[k][l]
 export const turnover=(deep:boolean,l:Lang=tongue())=>l==='de'?'Preise, Boxen und Löhne sind ab jetzt so hoch wie im richtigen Sport. Dein Konto und deine Pferde bleiben, wie sie sind.'+(deep?' Die Bank wartet, bis du aus den alten Schulden heraus bist.':''):'Prizes, boxes and wages are now what they are in the real sport. Your account and your horses stay as they are.'+(deep?' The bank will wait until you are out of the old debt.':'')
 
 // --- The way back from nothing -----------------------------------------------------
-export type WayKind='dealer'|'half'|'back'|'swap'|'sale'
+export type WayKind='dealer'|'half'|'back'|'swap'|'sale'|'loan'
 const sum=(n:number,l:Lang)=>l==='de'?Math.round(n).toLocaleString('de-DE')+'\u00a0€':'€'+Math.round(n).toLocaleString('en-GB')
-export const wayName:Record<WayKind,Say>={dealer:{en:'A week at the dealer’s',de:'Eine Woche beim Händler'},half:{en:'Sell half of the horse',de:'Das halbe Pferd verkaufen'},back:{en:'Buy your half back',de:'Deine Hälfte zurückkaufen'},swap:{en:'Give the horse for a younger one',de:'Das Pferd gegen ein jüngeres geben'},sale:{en:'Sell a horse',de:'Ein Pferd verkaufen'}}
+export const wayName:Record<WayKind,Say>={loan:{en:'A horse on loan',de:'Ein geliehenes Pferd'},dealer:{en:'A week at the dealer’s',de:'Eine Woche beim Händler'},half:{en:'Sell half of the horse',de:'Das halbe Pferd verkaufen'},back:{en:'Buy your half back',de:'Deine Hälfte zurückkaufen'},swap:{en:'Give the horse for a younger one',de:'Das Pferd gegen ein jüngeres geben'},sale:{en:'Sell a horse',de:'Ein Pferd verkaufen'}}
 export function wayText(k:WayKind,n:number,horse:string,l:Lang=tongue(),other=''):string{
  const de=l==='de',s=sum(n,l)
  switch(k){
@@ -26,6 +26,7 @@ export function wayText(k:WayKind,n:number,horse:string,l:Lang=tongue(),other=''
   case 'half':return de?`${s} für die Hälfte von ${horse}. Box und Start bleiben bei dir, vom Preisgeld die Hälfte.`:`${s} for half of ${horse}. The box and the starts stay with you, and half of the prizes.`
   case 'back':return de?`${s}, und ${horse} gehört wieder dir allein.`:`${s}, and ${horse} is all yours again.`
   case 'swap':return de?`${horse} geht, ${other} kommt, und ${s} bleiben dir.`:`${horse} goes, ${other} comes, and ${s} are yours to keep.`
+  case 'loan':return de?'Valentin leiht dir eins von seinen, bis eins von deinen wieder gehen kann. Er zahlt den Stall und behält zwei Drittel vom Preisgeld.':'Valentin lends you one of his until one of yours can start again. He pays for the box and keeps two thirds of the prizes.'
   case 'sale':return de?`${s} für ${horse}.`:`${s} for ${horse}.`
  }
 }

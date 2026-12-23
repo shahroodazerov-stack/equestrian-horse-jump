@@ -103,6 +103,9 @@ export const big=900
 // A horse that belongs to somebody else: the owner pays what it costs, and this
 // share of its prizes is yours. Decided.
 export const owner={share:1/3}
+// What a horse that doesn't jump any more earns with children in the saddle, its
+// hay already taken off. Decided. No more than three of them.
+export const school={sum:40,most:3}
 // The federation pays for each aim of the year that was reached. Decided.
 export const reward=(rep:number)=>500+Math.round(rep/10)*450
 // What the firms of offerFor in web/career.ts pay, by the week and for a place

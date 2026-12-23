@@ -3,6 +3,7 @@
 // half of the only one, or a younger one for it. And the account of each year.
 import type {Line} from '../../content/season-ledger'
 import * as K from '../../web/career'
+import {curable,cures} from '../../web/career/harm'
 import type {Desk} from '../../web/career/desk'
 
 export type {Line}
@@ -17,7 +18,8 @@ export function bank(lets=false):Bank{
   poor(c,d){
    b.low=Math.min(b.low,c.cash)
    const pick=(k:K.Way['k'],good:(w:K.Way)=>number=w=>w.n)=>K.ways(c).filter(w=>w.k===k).sort((a,b)=>good(b)-good(a))[0],does=(w?:K.Way)=>!!w&&d.take(w).done
-   does(pick('sale'))
+   does(pick('loan'));does(pick('sale'))
+   for(const h of c.state!.horses){const k=curable(h);if(k&&c.cash>cures[k].sum*2.5)d.treat(h.id)}
    // The one that can go furthest for the least.
    if(lets&&!c.state!.half&&does(pick('swap',w=>c.state!.market[w.i!].scope*1e6+w.n)))b.swaps++
    if(does(pick('half')))b.halves++

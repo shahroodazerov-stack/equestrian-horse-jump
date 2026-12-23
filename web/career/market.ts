@@ -25,7 +25,9 @@ import type {Seen} from './weekend'
 
 type Flaw=T.Flaw
 export type Offered={k:T.Seller,hurry:number,why:number}
-export type Flawed={k:Flaw,at?:number,known?:1,out?:1}
+// `ease` is how much of it is gone, from 0 to 1, by a treatment or by work. `done`
+// after the treatment.
+export type Flawed={k:Flaw,at?:number,known?:1,out?:1,ease?:number,done?:1}
 export type Talk={ask:number,n:number,asked?:T.Answer,papers?:1,vet?:'small'|'large',
  // The week in which you rode it.
  tried?:number,seen?:string[],found?:Flaw,last?:1,out?:1}
@@ -51,12 +53,12 @@ export function shown(k:Flaw,now:number,r:number):number{
  const week=now%52,may=now-week+18+Math.floor(r*4);return k==='hot'?now+2:week<14?may:now+9+Math.floor(r*5)
 }
 // What is left of the price once everybody knows.
-export const mask=(f:Flawed)=>f.out&&(f.k==='limit'||f.k==='old')?1:{legs:.5,wind:.68,hot:.75,limit:.72,old:.75,shy:.68}[f.k]
+export const mask=(f:Flawed)=>f.out&&(f.k==='limit'||f.k==='old')?1:1-(1-{legs:.5,wind:.68,hot:.75,limit:.72,old:.75,shy:.68}[f.k])*(1-.7*(f.ease??0))
 // What the ride feels of it. Before it shows, nothing.
 export function flawed(m:Mount,f?:Flawed):Mount{
  if(!f?.out)return m
- const n=(v:number)=>clamp(Math.round(v),0,100)
- switch(f.k){case 'legs':return {...m,power:n(m.power-8),courage:n(m.courage-6)};case 'wind':return {...m,stamina:n(m.stamina-26)};case 'hot':return {...m,temper:n(m.temper+26)};case 'shy':return {...m,courage:n(m.courage-24)};default:return m}
+ const n=(v:number)=>clamp(Math.round(v),0,100),left=1-(f.ease??0)
+ switch(f.k){case 'legs':return {...m,power:n(m.power-8*left),courage:n(m.courage-6*left)};case 'wind':return {...m,stamina:n(m.stamina-26*left)};case 'hot':return {...m,temper:n(m.temper+26*left)};case 'shy':return {...m,courage:n(m.courage-24*left)};default:return m}
 }
 
 // --- The advert ----------------------------------------------------------------------
@@ -146,5 +148,5 @@ export function offer(c:Career,i:number,sum:number,l:Lang=tongue()):Bid|undefine
 // --- The save --------------------------------------------------------------------------------------
 const num=(n:unknown,a:number,b:number)=>typeof n==='number'&&Number.isFinite(n)&&n>=a&&n<=b,flag=(v:unknown)=>v===undefined||v===1,flaw=(v:unknown)=>T.flaws.includes(v as Flaw)
 export const checkedOffer=(b:Offered)=>!!b&&T.sellers.includes(b.k)&&num(b.hurry,0,100)&&num(b.why,0,99)
-export const checkedFlaw=(f:Flawed)=>!!f&&flaw(f.k)&&(f.at===undefined||num(f.at,0,1e5))&&flag(f.known)&&flag(f.out)
+export const checkedFlaw=(f:Flawed)=>!!f&&flaw(f.k)&&(f.at===undefined||num(f.at,0,1e5))&&flag(f.known)&&flag(f.out)&&flag(f.done)&&(f.ease===undefined||num(f.ease,0,1))
 export const checkedTalks=(t:Talks)=>!!t&&typeof t==='object'&&Object.values(t).every(q=>!!q&&num(q.ask,0,1e9)&&num(q.n,0,99)&&(q.found===undefined||flaw(q.found))&&(q.seen===undefined||Array.isArray(q.seen)&&q.seen.every(k=>qualities.includes(k as T.Quality)))&&(q.asked===undefined||['tells','clean','dodges','unaware'].includes(q.asked))&&(q.vet===undefined||q.vet==='small'||q.vet==='large')&&(q.tried===undefined||num(q.tried,0,1e5))&&[q.papers,q.last,q.out].every(flag))

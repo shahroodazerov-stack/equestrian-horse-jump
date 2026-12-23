@@ -95,7 +95,9 @@ function same(a:unknown,b:unknown){ok.deepEqual(copy(a),copy(b))}
   ok.ok(d.buy(i).done);const own=y.horses.at(-1)!;same(own.record!.traits,h.record!.traits);ok.equal(own.record!.id,own.id,'The same horse under its new number');ok.equal(own.by,undefined);same(K.bodyOf(y,own),before)
   ok.equal(!!own.flaw!.known,!!knew);if(knew)ok.ok(K.valueOf(own)<K.valueOf({...own,flaw:undefined})*.8,'Who knows it can\'t ask the full price')
   same(saved(c).state!.horses,y.horses);const worth=K.valueOf(own);let week=0
-  while(!own.flaw!.out){week=y.week;const {facts}=d.endWeek(),out=facts.filter(q=>q.k==='found');if(own.flaw!.out){ok.equal(out.length,1);const q=out[0];if(q.k==='found'){ok.equal(q.h,own.id);ok.equal(q.what,f);ok.equal(q.knew,knew?1:undefined)}}else ok.equal(out.length,0);ok.ok(c.season===1,'Within the year')}
+  while(!own.flaw!.out&&y.horses.includes(own)){week=y.week;const {facts}=d.endWeek(),out=facts.filter(q=>q.k==='found');if(own.flaw!.out){ok.equal(out.length,1);const q=out[0];if(q.k==='found'){ok.equal(q.h,own.id);ok.equal(q.what,f);ok.equal(q.knew,knew?1:undefined)}}else ok.equal(out.length,0);ok.ok(c.season===1,'Within the year')}
+  // Hurt for good before anything came out. It happens, and is told in setback.test.ts.
+  if(!own.flaw!.out)continue
   met.add(f);if(f==='hot')early++;else if(week>=18&&week<=21)may++;else ok.fail(f+' in week '+week)
   const now=K.bodyOf(y,own);if(f==='hot')ok.ok(now.temper>before.temper);if(f==='wind')ok.ok(now.stamina<before.stamina-15);if(f==='shy')ok.ok(now.courage<before.courage-15);if(f==='limit')ok.ok(own.scope===Math.max(110,h.scope-10)&&own.grade<=own.scope);if(f==='old')ok.equal(own.age,h.age+2);if(f==='legs')ok.ok(now.power<before.power)
   if(!knew)ok.ok(f==='old'?K.valueOf(own)<=worth:K.valueOf(own)<worth*.95,f);for(const l of langs)clean(T.outText(f,own.name,l));same(saved(c).state!.horses,y.horses);checked({...fresh(),career:{...copy(c),state:{...copy(y),memory:copy(m)}}})
