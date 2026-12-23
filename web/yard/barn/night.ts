@@ -32,21 +32,21 @@ const feel={
  rub:4.2,                     // metres of straw over the coat until it is dry
  wait:16                      // and no foal waits longer than that to try again
 }
-const dark:Daylight={tone:[.012,.013,.020],pane:[.004,.006,.014],around:[.105,.100,.125],sun:[0,0,0],from:[0,1],lamp:.30}
+const dark:Daylight={tone:[.012,.013,.020],pane:[.004,.006,.014],around:[.072,.080,.118],sun:[0,0,0],from:[0,1],lamp:.30}
 export type Night=ReturnType<typeof night>
 export function night(set:Stage,light:T.Object3D,o:{mare:Who,foal:Who,trust:number,wet?:number,few?:boolean,still?:boolean,say?:(k:NightSay)=>void}){
  const b:Box=box(set),few=!!o.few,dam=set.add(o.mare.look,o.mare.who,undefined,0,o.mare.body),foal=set.add(o.foal.look,o.foal.who,newborn),shape=shaping(newborn),k=shape.k
  // Tonight the light is inside, and the yard is what is dark.
  doorway.value.set(0,0,0,99);indoors(dam.root);indoors(foal.root)
- const lamp=lantern(),hangs=b.at(.30,2.42,-1.02),spot=new T.SpotLight(new T.Color(1,.66,.35),58,8.5,1.12,.62,1.7)
- lamp.root.position.set(.30,2.42,-1.02);b.root.add(lamp.root);set.shine(dark);lamp.burn(.55);set.hangLamp(hangs.clone().setY(2.30));set.sun.visible=false
- spot.position.copy(hangs).y-=.03;spot.target.position.copy(b.at(.10,0,-1.62));spot.castShadow=true;spot.shadow.mapSize.setScalar(few?512:1536);spot.shadow.camera.near=.25;spot.shadow.camera.far=6;spot.shadow.bias=-.0006;spot.shadow.normalBias=.012;spot.shadow.radius=few?2:4
+ const lamp=lantern(),hangs=b.at(-.30,2.40,-.62),spot=new T.SpotLight(new T.Color(1,.70,.41),40,8,.98,.95,1.9)
+ lamp.root.position.set(-.30,2.40,-.62);b.root.add(lamp.root);set.shine(dark);lamp.burn(.55);set.hangLamp(hangs.clone().setY(2.30));set.sun.visible=false
+ spot.position.copy(hangs).y-=.03;spot.target.position.copy(b.at(.16,0,-1.50));spot.castShadow=true;spot.shadow.mapSize.setScalar(few?512:1536);spot.shadow.camera.near=.25;spot.shadow.camera.far=6;spot.shadow.bias=-.0006;spot.shadow.normalBias=.012;spot.shadow.radius=few?2:4
  set.world.add(spot,spot.target);lamp.root.traverse(q=>{q.castShadow=false})
  const damTurn=b.heading+PI/2,at=b.at(mare.x,0,mare.z),side=(x:number,y:number,z:number)=>b.at(mare.x+x,y,mare.z+z)
  const lair=b.at(bed.x,0,bed.z),lay=b.heading+PI/2+bed.turn
  // Where it drinks, seen from where it was born.
  const goal:Goal=(()=>{const dx=mare.x+milk.x-bed.x,dz=mare.z+milk.z-bed.z,c=cos(bed.turn),s=sin(bed.turn);return {x:(dx*c-dz*s)/k,z:(dx*s+dz*c)/k,yaw:milk.turn-bed.turn}})()
- const straw=litter(few?700:3400);b.root.add(straw)
+ const straw=litter(few?600:2600);b.root.add(straw)
  const hand=grip(set.world),wisp=thing('wisp');hand.take('hand');wisp.scale.setScalar(1.25);wisp.position.set(0,-.012,.01);hand.root.add(wisp);wisp.visible=false
  const body=touch(foal,light,foal.limber),lens:Lens={from:V(),to:V(),fov:50,open:.006,bright:1.25}
  const damCalm=settle(3.2,8),foalCalm=settle(5.5,11),said=new Set<NightSay>(),say=(q:NightSay)=>{if(!said.has(q)){said.add(q);o.say?.(q)}}
@@ -57,7 +57,7 @@ export function night(set:Stage,light:T.Object3D,o:{mare:Who,foal:Who,trust:numb
  function view(w:number,h:number,calm:boolean){
   const a=w/h,tall=clip((1.2-a)/.6),u=o.still||calm?1:ease(s.came/4.6),away=1-u,in_=ease(s.lean)
   const stands=ease((s.t-moments.tries[4]-2)/3),walks=ease((s.t-moments.walks-1)/8)
-  lens.from.copy(b.at(mix(-.36,-.12,tall),1.66,mix(.30,.42,tall)));lens.to.copy(b.at(mix(.02,.16,tall)-.10*walks,mix(.62,.55,tall)+.16*stands,-1.62));lens.fov=mix(51,66,tall)-2.5*stands+(calm?0:2*sin(s.clock*.05))
+  lens.from.copy(b.at(mix(-.52,-.16,tall),1.60,mix(.16,.40,tall)));lens.to.copy(b.at(mix(.22,.20,tall)-.30*walks,mix(.50,.46,tall)+.20*stands,-1.55));lens.fov=mix(42,64,tall)+2*stands+3*walks+(calm?0:1.2*sin(s.clock*.05))
   if(in_>0){lens.from.lerp(b.at(-.24,1.46,-.22),in_*.62);lens.to.lerp(b.at(.20,.36,-1.42),in_*.4)}
   if(away>0){lens.from.lerp(b.at(-1.75,1.60,3.9),away);lens.to.lerp(b.at(.15,1.25,-.8),away);lens.fov=mix(lens.fov,41,away)}
   if(!calm){lens.from.add(V(.006*sin(s.clock*.71),.005*sin(s.clock*1.13+1),.006*sin(s.clock*.57+2)));lens.from.y+=.016*sin(s.came*6.6)*away*u*4}
@@ -80,7 +80,7 @@ export function night(set:Stage,light:T.Object3D,o:{mare:Who,foal:Who,trust:numb
   // The head is heavy. It comes after the body, up and down.
   const fell=(m.front-late.front),whip=clip(-1.5*fell+1.1*(late.front-later.front),-.5,.5),lying=1-ease(m.front*2),stood=ease((s.t-moments.stands)/1.5),seeks=ease((s.t-moments.walks-2)/3)*(1-ease((s.t-moments.finds-.5)/2)),drinks=ease((s.t-moments.finds)/2.2)
   // It looks at her, at the lamp, at you, and at nothing.
-  const n=floor((t+3)/3.1),pick=(n*7+3)%5,see=pick<2?damNose.clone():pick===2?hangs.clone():pick===3?you.clone():b.at(-1.4,.5,-.6)
+  const n=floor((t+3)/3.1),pick=(n*7+3)%5,see=pick<1?damNose.clone():pick===2?b.at(-1.2,1.2,.2):pick===4?b.at(-1.7,.45,-.9):you.clone()
   if(s.t>moments.stands+.4&&s.t<moments.walks-.4)see.copy(you)
   else if(s.lean>.2&&s.mind<.3)see.copy(you)
   const milkAt=side(udder[0],udder[1],udder[2]),wrong=side(.18,.98,.34)
@@ -88,8 +88,8 @@ export function night(set:Stage,light:T.Object3D,o:{mare:Who,foal:Who,trust:numb
   const nose=wrong.lerp(milkAt,ease((s.t-moments.finds+3.2)/2.6));nose.add(V(.012*sin(t*4.1)*drinks,.05*sin(t*2.3)*seeks*(1-drinks)+.016*sin(t*4.1)*drinks,.03*sin(t*1.7)*seeks*(1-drinks)))
   const shaken=m.shake*sin(t*21)*(1-.2*sin(t*5)),chin=foalPose?V(.86,.05,-.10+.35*clip(m.roll,-1,1)).applyMatrix4(foalPose.root):undefined
   const pump=drinks*(s.t>moments.drinks-1?1:.3)*(t%5.2<4?1:.25)
-  return {place:lair,heading:lay,body,look:see,heed:(.72-.5*m.limp)*(1-.6*m.shake)*(1-ease(max(0,m.level-.6)*2))*(1-drinks),level:clip(m.level+.10*wave(t*1.6,4)*(1-drinks),-1,1),
-   bend:[whip*.55+.10*max(0,m.level-.5)+.05*wave(t*2.2,2)*(.4+m.wobble)+.02*sin(t*9)*m.wobble,.06*wave(t*1.4,6)*(1+m.wobble)+.20*shaken,.55*shaken],
+  return {place:lair,heading:lay,body,look:see,heed:(.60-.45*m.limp)*(1-.6*m.shake)*(1-ease(max(0,m.level-.6)*2))*(1-drinks),level:clip(m.level+.10*wave(t*1.6,4)*(1-drinks),-1,1),
+   bend:[whip*.55+.30*ease((m.level+.35)/.6)*(1-stood)*(1-m.limp)+.10*max(0,m.level-.5)+.05*wave(t*2.2,2)*(.4+m.wobble)+.02*sin(t*9)*m.wobble,.06*wave(t*1.4,6)*(1+m.wobble)+.20*shaken,.55*shaken],
    ...(chin?{reach:m.limp>.01?chin:nose,near:max(.92*ease(m.limp),.98*max(seeks*.82,drinks))}:{}),
    wag:[pump*.75*sin(t*13.5)+.10*wave(t*2,1)*stood,.25*pump+.12*stood],flare:.35*(1-lying)+.3*m.wobble+.5*exp(-s.thump),blow:.7*m.wobble+.4*lying*exp(-s.thump*.3),lip:.65*seeks+.35*drinks,chew:.75*drinks,
    doze:.35*lying*(1-ease(s.t/3))+.30*drinks*ease((s.t-moments.drinks-3)/4),hark:t%7<3.4?[damNose.clone(),you.clone()]:[damNose.clone(),damNose.clone()]}
@@ -113,7 +113,7 @@ export function night(set:Stage,light:T.Object3D,o:{mare:Who,foal:Who,trust:numb
   if(over(moments.stands+1))say('stands');if(over(moments.walks+1.2))say('walks');if(over(moments.finds-4.4))say('wrong');if(over(moments.finds+1.2))say('finds');if(over(moments.drinks+3))say('drinks')
   if(over(moments.stands+3.4)||over(1.6)||over(35))s.nick=0
   // The coat dries by itself, by her tongue, and faster by your straw.
-  s.wet=clip(.96-.30*clip(s.t/moments.drinks)-.72*clip(s.rubbed/feel.rub),.04,1)
+  s.wet=clip(.80-.24*clip(s.t/moments.drinks)-.60*clip(s.rubbed/feel.rub),.03,1)
   view(w,H,calm);const c=set.camera;c.position.copy(lens.from);c.fov=lens.fov;c.aspect=w/H;c.lookAt(lens.to);c.updateProjectionMatrix();c.updateMatrixWorld()
   foal.film.water.set(s.wet,0)
   foalPose=foal.pose(s.clock,foalCalm(dt,foals(dt)));face.set(1.20,1.80,0).applyMatrix4(foalPose.face).applyMatrix4(foalPose.root)
@@ -149,15 +149,15 @@ export function night(set:Stage,light:T.Object3D,o:{mare:Who,foal:Who,trust:numb
 function litter(count:number){
  const g=new T.BufferGeometry(),n=5,p:number[]=[],q:number[]=[],f:number[]=[]
  // A bent stalk with three sides.
- for(let i=0;i<=n;i++){const u=i/n-.5,y=.10*(.25-u*u);for(let j=0;j<3;j++){const a=j*2*PI/3;p.push(u,y+.011*sin(a),.011*cos(a));q.push(0,sin(a),cos(a))}}
+ for(let i=0;i<=n;i++){const u=i/n-.5,y=.10*(.25-u*u);for(let j=0;j<3;j++){const a=j*2*PI/3+PI/2;p.push(u,y+.011*sin(a),.011*cos(a));q.push(0,.75+.5*sin(a),.6*cos(a))}}
  for(let i=0;i<n;i++)for(let j=0;j<3;j++){const a=3*i+j,b=3*i+(j+1)%3;f.push(a,b,a+3,b,b+3,a+3)}
  g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(q,3));g.setIndex(f)
  const m=new T.MeshStandardMaterial({color:0xffffff,roughness:.62}),mesh=new T.InstancedMesh(g,m,count),r=rand(77),o=new T.Object3D(),c=new T.Color()
  for(let i=0;i<count;i++){
   const near=r()<.62,a=2*PI*r(),d=.95*Math.pow(r(),.55),x=near?bed.x+.02+d*cos(a)*1.05:-1.95+3.9*r(),z=near?bed.z+d*sin(a)*.80:-.16-3.1*r()
   const wall=.13*exp(-min(2.02-Math.abs(x),z+3.42)/.22),l=.11+.24*r()
-  o.position.set(clip(x,-1.95,1.95),.070+wall+.052*r()+(near?.03*exp(-((d-.62)**2)/.05)*r():0),clip(z,-3.3,-.10));o.rotation.set(2*PI*r(),2*PI*r(),(r()-.5)*(near?.62:.36));o.scale.set(l,.30+.22*r(),.30+.22*r());o.scale.y*=l*1.1+.55;o.updateMatrix();mesh.setMatrixAt(i,o.matrix)
-  const v=.55+.55*r();mesh.setColorAt(i,c.setRGB(.70*v,.50*v*(1-.08*r()),.235*v*(1-.25*r())))
+  o.position.set(clip(x,-1.95,1.95),.070+wall+.052*r()+(near?.03*exp(-((d-.62)**2)/.05)*r():0),clip(z,-3.3,-.10));o.rotation.set((r()-.5)*.7,2*PI*r(),(r()-.5)*(near?.50:.30),'YZX');o.scale.set(l,.30+.22*r(),.30+.22*r());o.scale.y*=l*1.1+.55;o.updateMatrix();mesh.setMatrixAt(i,o.matrix)
+  const v=.62+.60*r();mesh.setColorAt(i,c.setRGB(.80*v,.63*v*(1-.07*r()),.37*v*(1-.22*r())))
  }
  mesh.castShadow=false;mesh.receiveShadow=true;mesh.frustumCulled=false;mesh.name='litter';void hypot;return mesh
 }
