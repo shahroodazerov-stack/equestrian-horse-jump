@@ -89,6 +89,7 @@ struct World{
  float first;                  // the first stride after the last fence, as a share of a whole one
  float wet,passes,toGrip,toDeep;
  int placed;                   // the ground differs from place to place
+ float late;                   // share of a stride by which the forefeet come later after a landing
  float loose,wary;             // seconds that he has been hanging on, and how carefully the horse lands
  float even;                   // strides a second without that slow start
  float narrow,strike;          // hind feet nearer together, 0 to 1, and what is left of the slow start of a canter
@@ -198,7 +199,7 @@ float contact(float speed){
 constexpr float sweep=1.40f; // the longest way a standing foot goes back under the body
 // Strides a second. Walk and trot get quicker and longer together.
 float cadence(int gait,float speed){
- if(gait<3)return gait==0?0:gait==1?.78f*(.5f+.5f*speed/1.5f):1.38f*(.65f+.35f*speed/3.3f);
+ if(gait<3)return gait==0?0:gait==1?.78f*(.5f+.5f*speed/1.5f):1.32f*(.65f+.35f*speed/3.3f);
  return tune.cadence*(1+.176f*ease(7.1f,9.5f,speed));
 }
 // While he crosses a rail the folded feet are here.
@@ -688,6 +689,8 @@ Beat footOf(int i,int gait,float phase,float rate,bool right){
  float from=run?mix(beat(3,i,right),beat(4,i,right),open):beat(w.backing?2:gait,i,right);
  // Before a fence the second hind foot hurries, so that both push together.
  if(run&&!fore&&from>0)from*=1-.75f*s.prep;
+ // And after one the forefeet, which took the landing, come later than usual.
+ if(run&&fore)from+=w.late;
  float q=phase-from;if(q<0)q+=1;if(q>=1)q-=1;
  const float home=fore?foreHome:hindHome+tune.underReach*w.under;
  const float reach=w.backing?-.545f:clamp(s.speed/max(.3f,rate)*duty,0,sweep);
@@ -1092,6 +1095,7 @@ void canter(const Gate*g,float runway,float align){
  // Quicker feet for a short stride and for finding them again after a fence.
  w.quick=follow(w.quick,s.gait<3?1:w.jumped&&w.strides==0?1.75f:1/w.size,11);
  s.rate*=w.quick;
+ w.late=w.jumped&&w.strides==0?follow(w.late,.10f,.6f):follow(w.late,0,.18f);
  // The first beat of a canter takes longer: the diagonal pair is still far behind.
  w.even=s.rate;
  if(w.strike>0){s.rate*=1-.42f*w.strike;if(s.phase>.2f)w.strike=max(0.f,w.strike-6*dt);if(s.gait<3)w.strike=0;}
