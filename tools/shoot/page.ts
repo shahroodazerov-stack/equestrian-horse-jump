@@ -10,16 +10,18 @@ import {hang} from '../../web/wardrobe'
 import {nearSettled} from '../../web/near-trees'
 import {relief} from '../../web/wild-relief'
 import {visit,tracks,stops} from '../../content/circuit'
-import {schooling as source,dressage,xc,terrain} from '../../content/courses'
+import {schooling as source,dressage,xc,terrain,type Course} from '../../content/courses'
 import {trails} from '../../content/country'
 import {cropper,regionOf} from './crop'
 
 type Eye={v:number[],world?:boolean,gate?:boolean,title?:boolean}
-export type Ask={site:number,tick:number,cam:number,night:boolean,evening:boolean,mount:number,eye?:Eye,near?:number[],ring?:number,title?:boolean,at?:number[],home?:number[],herd?:number[],flock?:number[],done?:number,crop?:string|number[]}
+export type Ask={weather?:number[],site:number,tick:number,cam:number,night:boolean,evening:boolean,mount:number,eye?:Eye,near?:number[],ring?:number,title?:boolean,at?:number[],home?:number[],herd?:number[],flock?:number[],done?:number,crop?:string|number[]}
 export type Way={frames:number,pace:number,low:boolean,rich:boolean,draft?:boolean,fresh?:boolean,look?:number[],yard?:unknown,crop?:string|number[],times?:number}
 
 // Later versions of the game keep one simulation for each age of a ride.
-const cores=Object.values(import.meta.glob('../../web/riding-core.ts'))[0] as undefined|(()=>Promise<{loadCore:(version:number)=>Promise<WebAssembly.Module>,newest:number}>)
+const cores=Object.values(import.meta.glob('../../web/riding-core.ts'))[0] as undefined|(()=>Promise<{loadCore:(version:number)=>Promise<WebAssembly.Module>,newest:number|((mode:number)=>number)}>)
+// What each department adds to a venue or loads for it, as the game finds it.
+const added=import.meta.glob(['../../web/*/feature.ts','!../../web/speed/feature.ts'])
 const plain=async()=>WebAssembly.compile(await (await fetch('/ride.wasm')).arrayBuffer())
 
 // Finish every single draw and add up what each thing has cost. Slower than the
@@ -42,9 +44,10 @@ function slowest(r:any,settle:()=>void){
 export async function open(canvas:HTMLCanvasElement){
  // Lettering on boards waits for its typeface, or the first picture differs.
  await Promise.all([600,700].map(w=>document.fonts.load(w+' 20px "Barlow Condensed"').catch(()=>[])))
+ for(const [file,load] of Object.entries(added))try{await load()}catch(e){console.error(file.slice(6)+' is missing in this picture: '+(e as Error).message)}
  const view=await gameView(canvas),cut=cropper(view)
  const {contrast,colour}=grade
- const riding=await cores?.(),wasm=riding?await riding.loadCore(riding.newest):await plain()
+ const riding=await cores?.(),wasm=riding?await riding.loadCore(typeof riding.newest==='function'?riding.newest(0):riding.newest):await plain()
  const core=async(version:number)=>riding?riding.loadCore(version):wasm
  const schooling=tracks.find(t=>t.id===source.id)!
  const rides=await (await fetch('/rounds.json')).json() as any[]
@@ -74,12 +77,17 @@ export async function open(canvas:HTMLCanvasElement){
   const clothes=JSON.stringify(way.yard)
   if(clothes!==hung){hang(way.yard);hung=clothes;key=''}
   if(way.fresh&&key){hang(way.yard);key=''}
-  const next=[site,night,evening,mount,ring,low,rich].join()
+  const next=[site,night,evening,mount,ring,low,rich,ask.weather].join()
   if(next!==key){
    key='';visited.clear()
    run=site===10?court:site===11?(field??=new Run(old,xc,0,trace.help,0,0,trace)):site>=200?(rides_[site+':'+mount]??=ridden(trails[site-200],mount%3)):ring===undefined?arena:(rings[ring]??=new Run(wasm,tracks[ring],0,1))
    // Bypass the software compaction so this matches a real GPU.
-   const place=site>=200?trails[site-200]:site===11?xc:site===10?test.c:visit(ring===undefined?schooling:tracks[ring],site>99?site-90:site,mount,site>99?stops[site-90].sand:night||site>=5,night,evening)
+   let place:Course=site>=200?trails[site-200]:site===11?xc:site===10?test.c:visit(ring===undefined?schooling:tracks[ring],site>99?site-90:site,mount,site>99?stops[site-90].sand:night||site>=5,night,evening)
+   // The weather hangs on the course. A ride without water is built as ever.
+   if(ask.weather){
+    const [wet,rain=0,cloud=rain?1:.5,mist=0,wind=4]=ask.weather
+    place={...place,conditions:{seed:7,hour:14,cloud,rain,wet,mist,wind:[wind,.6]}}
+   }
    await travel(place)
    lap('load the venue')
    view.prepare(place,mount%3,low,rich&&!low,false)

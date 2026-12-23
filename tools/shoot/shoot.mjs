@@ -27,6 +27,7 @@
 // more:
 //   near=n,metres     ride on until so far before jump n        at=n,metres   stand the pair there
 //   evening  night    the hour (night only in Athens)           m0 to m5      another horse
+//   weather=wet,rain,cloud,mist,wind   each from 0 to 1, the wind in metres a second. weather=.9,.5 is steady rain
 //   crop=x,y,w,h      fractions of the frame, from the top left
 //   crop=NAME         head neck shoulder quarters front hind hoofs horse rider face fence, or a joint like LFFoot
 //   eye=ahead,up,side,ahead,up,side,fov   free camera around the horse, from and to

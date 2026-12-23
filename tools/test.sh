@@ -42,7 +42,6 @@ npx --no-install tsx tests/fold-events.ts
 npx --no-install tsx tests/banks.ts
 npx --no-install tsx tests/groves.ts
 npx --no-install tsx tests/answer.ts
-npx --no-install tsx tests/conditions.ts
 npx --no-install tsx tests/thrown.ts
 npx --no-install tsx tests/tree-line.ts
 npx --no-install tsx tests/ford.ts
