@@ -14,6 +14,7 @@ import {noiseShader} from '../wild-ground'
 import {wake,wakeShader} from '../wake'
 import {aprons} from './apron'
 import {breath,windShader} from './wind'
+import {heldShader} from './track'
 import {wildSheets} from '../flora'
 import {riverOf} from '../../content/country'
 import type {Impression} from '../footing'
@@ -122,7 +123,7 @@ const place=(r:Relief,g:Growth,apron:string)=>{const {b}=r,above=b.blade.above;r
   // Everywhere the plants draw together in small bunches. Each bunch has its own height and
   // its own right to stand: some hold out in the track, elsewhere the wear bites into the turf.
   {vec2 z=q/.29+vec2(.35*n1,.35*mid);ivec2 c=ivec2(floor(z));bunch=vec4(windHash(c+ivec2(17,401)),windHash(c+ivec2(733,91)),windHash(c+ivec2(211,877)),0.);bunch.w=length((fract(z)-.5-.5*(bunch.xy-.5))*vec2(1.,1.15));}
-  float over=route-(1.35+.55*noise(q*.21)+.5*(n1-.5))-.08;over+=(bunch.z*bunch.z-.36)*1.9*smoothstep(1.9,.2,abs(over))*smoothstep(-1.15,-.45,over);
+  float over=route-(1.35+.55*noise(q*.21)+.5*(n1-.5))-.08;over+=(bunch.z*bunch.z-.36)*1.9*smoothstep(1.9,.2,abs(over))*smoothstep(-1.15,-.45,over);over+=1.7*heldAt(q);
   // Nobody mows away from the rides. Under a crown the grass is thin and low.
   float under=smoothstep(.22,.70,wood);
   rough_=smoothstep(5.4,9.5,route+4.*(slow-.5)+1.4*(n1-.5))*smoothstep(${(.80-.62*g.share).toFixed(3)},${(.94-.62*g.share).toFixed(3)},slow+.22*(mid-.5))*(1.-.9*under);
@@ -240,7 +241,7 @@ export function standing(sc:T.Object3D,r:Relief,records:Impression[],low:boolean
    Object.assign(s.uniforms,shared,lawn.uniforms,{roots:{value:roots},pix},leaf?{clover:{value:sheets![0]},fallen:{value:sheets![1]}}:{})
    s.vertexShader=`uniform sampler2D chart_,relief_;uniform vec4 box_,horse;uniform vec2 cells_;uniform vec3 rich_,pale_;uniform float pix,clock;uniform vec4 steps[${prints}];uniform highp sampler2D roots;
     varying vec4 leaf_;varying vec3 tone,along,air_;varying vec2 lean_;varying vec2 page_;const vec2 SHADE=vec2(${(far*.72).toFixed(1)},${far.toFixed(1)});
-    ${noiseShader}${windShader}${wakeShader}${place(r,g,lawn.shader)}
+    ${noiseShader}${heldShader}${windShader}${wakeShader}${place(r,g,lawn.shader)}
    `+s.vertexShader.replace('#include <beginnormal_vertex>',vertex(ring,g,k===0)).replace('#include <begin_vertex>','vec3 transformed=made;along=(viewMatrix*vec4(along,0.)).xyz;')
    s.fragmentShader=(leaf?'uniform sampler2D clover,fallen;\n':'')+s.fragmentShader.replace('#include <lights_lambert_pars_fragment>','#include <lights_lambert_pars_fragment>\n'+light)
     .replace('#include <map_fragment>',leaf?`

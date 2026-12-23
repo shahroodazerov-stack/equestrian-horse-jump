@@ -28,6 +28,7 @@ import {kickUp} from './kick-up'
 import {dressFences} from './fence-dress'
 import {sunbeams} from './sunbeams'
 import {stones} from './nature/stones'
+import {haze} from './nature/haze'
 import type {Impression} from './footing'
 import {settle,onRow,type Field} from './wild-homes'
 
@@ -225,23 +226,6 @@ function adrift(root:T.Object3D,b:Biome,sun:T.Vector3,key:T.Vector3,fill:number,
    }`})
  m.userData.emitter=true;const o=new T.Mesh(g,m);o.name='Adrift';o.frustumCulled=false;o.renderOrder=8;root.add(o)
 }
-// Low mist over the water and in the hollows.
-function mist(root:T.Object3D,r:Relief,sc:T.Scene,sun:T.Vector3,key:T.Vector3,clock:T.IUniform,low:boolean){
- const {b,c}=r,{f,r:river,l}=riverOf(c)!;if(b.mist<.05)return
- const q=rand(616),at:number[]=[],put=(x:number,v:number,w:number,h:number,y:number,k:number)=>at.push(x,y,-v,w,h,q(),k,0)
- const n=Math.round(b.mist*(low?46:110));for(let i=0;i<n;i++){const s=-420+840*q(),[x,v]=l.strand?[l.a[0]-100+900*q(),l.strand-60-90*q()]:f.at(s,river.centre(s)+(q()-.5)*(2*river.wide(s)+40));put(x,v,26+30*q(),4+5*q(),(l.strand?r.height(x,v):river.level(s))-.8,.16+.16*q())}
- if(c.land==='jungle')for(let i=0;i<70;i++){const k=c.route[Math.floor(q()*c.route.length)],a=q()*6.28,d=45+190*q(),x=k[0]+d*Math.cos(a),v=k[1]+d*Math.sin(a);put(x,v,60+50*q(),14+14*q(),r.height(x,v)+3,.12+.10*q())}
- const wall=wallOf(r);if(wall)for(let i=0;i<34;i++){const [x,v]=wall.at((q()-.5)*wall.W*2.1,2.5+5*q());put(x,v,5+7*q(),3+7*q()*q(),wall.low-.7,.55)}
- const g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([-.5,0,0,.5,0,0,-.5,1,0,.5,1,0],3));g.setIndex([0,1,2,1,3,2])
- const data=new T.InstancedInterleavedBuffer(new Float32Array(at),8);g.setAttribute('spot',new T.InterleavedBufferAttribute(data,4,0));g.setAttribute('kind',new T.InterleavedBufferAttribute(data,4,4));g.instanceCount=at.length/8
- const fog=sc.fog as T.FogExp2,m=new T.ShaderMaterial({name:'Mist',transparent:true,depthWrite:false,uniforms:{clock,sun:{value:sun},key:{value:key},air:{value:fog.color}},
-  vertexShader:`attribute vec4 spot,kind;varying vec2 p_;varying float own,dens,glow;uniform vec3 sun;void main(){vec3 e=cameraPosition-spot.xyz;float d=length(e.xz);vec3 side=normalize(vec3(e.z,0.,-e.x));vec3 w=spot.xyz+side*position.x*spot.w+vec3(0.,position.y*kind.x,0.);p_=vec2(position.x+.5,position.y);own=kind.y;dens=kind.z*smoothstep(9.,34.,d)*smoothstep(620.,300.,d);glow=pow(max(0.,dot(normalize(w-cameraPosition),sun)),4.);gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
-  fragmentShader:`varying vec2 p_;varying float own,dens,glow;uniform float clock;uniform vec3 key,air;${noiseShader}
-   void main(){vec2 q=p_*vec2(3.2,1.3)+own*47.+vec2(clock*.03,0.);float n=noise(q)*.55+noise(q*2.3+9.)*.3+noise(q*5.1)*.15,a=smoothstep(.0,.3,p_.x)*smoothstep(1.,.7,p_.x)*smoothstep(.0,.35,p_.y)*smoothstep(1.,.35,p_.y)*smoothstep(.28,.72,n)*dens;gl_FragColor=vec4(air*1.05+key*glow*.16,a);
-   #include <colorspace_fragment>
-   }`})
- m.userData.emitter=true;const o=new T.Mesh(g,m);o.name='Mist';o.frustumCulled=false;o.renderOrder=6;root.add(o)
-}
 export function wildLand(sc:T.Scene,c:Course,low:boolean){
  const r=relief(c)!,{b}=r,root=new T.Group(),sun=landSun(c.land!).normalize(),rig=rigFor(c),key=V(...rig.tint).multiplyScalar(rig.sun),clock={value:0},focus={value:V()};root.name='Countryside';sc.add(root)
  // People first, then the woods around them.
@@ -256,7 +240,7 @@ export function wildLand(sc:T.Scene,c:Course,low:boolean){
  const see=sight(root)
  return {root,blades,wild:plants&&{select:(camera:T.PerspectiveCamera)=>{see(camera.position);plants.select(camera);tiles(camera.position.x,camera.position.z);life.roam(camera.position)}},
   // Water and air want the fog and sky, which are set up after the ground.
-  finish(){wildWater(sc,root,r,sun,key,rig.sky,clock,low,range);waterfall(root,r,key,rig.sky,clock);mist(root,r,sc,sun,key,clock,low);sunbeams(root,r,plan,sun,key,clock,({jungle:1.5,autumn:1.15,blossom:.55,heather:.7,alps:.5,bluegrass:.6} as Record<string,number>)[c.land!]??0,low);adrift(root,b,sun,key,rig.sky,clock,low)},
+  finish(){wildWater(sc,root,r,sun,key,rig.sky,clock,low,range);waterfall(root,r,key,rig.sky,clock);haze(root,r,sc,sun,key,clock,low);sunbeams(root,r,plan,sun,key,clock,({jungle:1.5,autumn:1.15,blossom:.55,heather:.7,alps:.5,bluegrass:.6} as Record<string,number>)[c.land!]??0,low);adrift(root,b,sun,key,rig.sky,clock,low)},
   // Leaves fly from the hooves, and the grass goes down under them.
   tread(m:Impression){kick?.strike(m);hoofs.push(m);if(hoofs.length>400)hoofs.splice(0,200)},settle(){kick?.clear();hoofs.length=0},
   step(s:Float32Array){tick=s[0];clock.value=tick/120;focus.value.set(s[1],s[33],-s[2]);follow(s);life.meet(s);flushed(s);wave(tick);plants?.update(s);homes.step?.(tick/120)}}
