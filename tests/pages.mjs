@@ -226,10 +226,12 @@ try{
   await p.keyboard.press('2');await p.keyboard.press('2');await sound(p,'First minute')
   // Help is about the lesson that is being ridden: she says what is different.
   await p.keyboard.press('3');await told('only what you ask','Help changes nothing');await p.keyboard.press('3');await told('jumps alone','Help changes nothing');await p.keyboard.press('3');await told('Take up the reins','The line comes back')
-  await p.keyboard.press('KeyW');await told('Walk on','The first press takes the reins')
+  // Whatever is pressed first takes the reins. Many try Enter.
+  await p.keyboard.press('Enter');await told('Walk on','The first press takes the reins')
+  await p.keyboard.press('Enter');assert.ok(await p.locator('#hud').count(),'A second Enter leaves the lesson')
   await p.keyboard.press('KeyW');await told('look around','The next one is already riding')
   assert.ok(await p.locator('#first').isVisible());assert.ok(await p.locator('#goal').isVisible())
-  await p.keyboard.press('Enter');await p.waitForSelector('.home');assert.equal(await at(p),'lesson')
+  await p.keyboard.press('4');await p.waitForSelector('.home');assert.equal(await at(p),'lesson')
   await p.evaluate(()=>localStorage.getItem('last-stride-first')).then(v=>assert.equal(v,'1'))
   await p.reload();await p.waitForSelector('.home')
   // It comes back when it is asked for, and a controller can leave it too.
