@@ -114,7 +114,7 @@ export function displace(b:Readonly<Build>,x:number,y:number,z:number,out:number
   // Width only where neither saddle nor leg of the rider lies.
   const side=S(y,.64,.86)*Math.max(S(y,1.06,.95),S(x,-.30,-.46))*S(x,-.80,-.58)*(1-S(x,.30,.44))*(1-.7*hind)
   dz+=z*side*(.14*b.barrel+.05*b.belly)
-  const breast=S(x,.44,.62)*S(y,1.0,1.12)*(1-S(y,1.44,1.62))
+  const breast=S(x,.44,.62)*S(y,1.0,1.12)*(1-S(y,1.28,1.56))
   dz+=.15*b.chest*z*breast;dx+=.030*b.chest*S(x,.66,.84)*G(y,1.29,.17)
   // Top line. The leather ends at .42 in front and at -.36 behind.
   const front=S(x,.34,.44)*(1-S(x,.50,.66)),top=S(y,1.50,1.62)
@@ -123,9 +123,9 @@ export function displace(b:Readonly<Build>,x:number,y:number,z:number,out:number
   dy+=(.014*b.topline-.022*b.age)*loin*S(y,1.42,1.56);dz+=.07*b.topline*z*S(x,-.30,-.46)*S(y,1.34,1.50)
   if(x<-.28){
    const rump=S(x,-.36,-.58)*S(y,.84,1.06)
-   dz+=z*.17*b.quarters*rump*G(y,1.16,.27)
+   dz+=z*.17*b.quarters*rump*G(y,1.13,.24)
    dx-=(.030*b.quarters*S(y,.98,1.12)*S(y,1.52,1.36)+.040*b.hip*S(y,.96,1.12))*S(x,-.62,-.90)
-   dy+=.046*b.croup*S(x,-.42,-.72)*S(y,1.34,1.54)+.014*b.quarters*G(x,-.60,.16)*S(y,1.48,1.60)
+   dy+=.052*b.croup*S(x,-.40,-.88)*S(y,1.28,1.52)+.014*b.quarters*G(x,-.60,.16)*S(y,1.48,1.60)
   }
  }
  if(b.bone&&y<1.0&&a>.03){
