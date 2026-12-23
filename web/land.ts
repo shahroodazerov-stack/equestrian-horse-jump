@@ -49,7 +49,7 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
  g.setAttribute('position',new T.Float32BufferAttribute(at,3));g.setIndex(index)
  const m=new T.ShaderMaterial({side:T.DoubleSide,transparent:true,depthWrite:false,fog:false,
   uniforms:{map:{value:map},slope:{value:slope},plate:{value:plate},azimuth:{value:p.azimuth},bias:{value:p.bias},gain:{value:rig.sky*1.25},span:{value:new T.Vector2(e0*rad,e1*rad)},
-   sun:{value:sun.clone().normalize()},key:{value:new T.Vector3(...rig.tint).multiplyScalar(rig.sun)},fill:{value:rig.sky},murk:{value:open?.murk??stops[site].murk??murk[site]}},
+   sun:{value:sun.clone().normalize()},key:{value:new T.Vector3(...rig.tint).multiplyScalar(rig.sun)},fill:{value:rig.sky},murk:{value:open?Math.max(open.murk??1,3.5e6*open.haze*open.haze):stops[site].murk??murk[site]}},
   vertexShader:'varying vec3 ray;void main(){ray=mat3(modelMatrix)*position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:`varying vec3 ray;uniform sampler2D map,slope,plate;uniform float azimuth,bias,gain,fill,murk;uniform vec2 span;uniform vec3 sun,key;
    vec3 decode(vec3 x){x=min(pow(x,vec3(2.2)),.9975);return x/(1.-x);}

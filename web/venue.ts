@@ -247,7 +247,7 @@ function landscape(sc:T.Scene,c:Course,performanceMode:boolean,photo:ReturnType<
  const sky=group(sc)
  const night=c.night,light=illumination(c),axis=light.sun.clone().normalize()
  const surveyed=!!photo&&horizon(sky,c,photo.plate,photo.rig,light.sun,performanceMode)
- atmosphere(sky,c.circuit?.site??0,night,light,performanceMode,photo,!surveyed)
+ atmosphere(sky,c.circuit?.site??0,night,light,performanceMode,photo,!surveyed&&!c.land)
  // Continue the field haze up the three hills behind the new tree line.
  // Keep the solar disc and the cloud layer clear of terrain fog.
  if(xc)for(const part of sky.children)if(part instanceof T.Mesh&&(part.name.startsWith('Distant ridge ')||part.name==='Lower mountain woodland'))part.material.fog=true

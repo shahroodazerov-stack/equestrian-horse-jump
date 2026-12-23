@@ -57,17 +57,17 @@ export function groundMaterial(r:Relief,sun:T.Vector3,focus:T.IUniform,clock:T.I
     float leafy=smoothstep(.22,.62,wood+.55*(n1-.5)+.18*(mid-.5))*(1.-.75*verge);
     float g_=(1.-rock)*(1.-shore)*(1.-leafy)*(1.-worn);
     vec2 q2=vec2(q.x*.777+q.y*.629,q.y*.777-q.x*.629)*.43;
-    lay(g_*.6,${layer.turf},q,px,py,grass/means[${layer.turf}],.8);lay(g_*.6,${layer.meadow},q2,px*.43,py*.43,grass/means[${layer.meadow}]*.95,.7);
+    ${b.bank===layer.sand?`lay(g_,${layer.sand},q,px,py,vec3(.52,.435,.325)/means[${layer.sand}]*(.86+.28*mid),1.);`:`lay(g_*.6,${layer.turf},q,px,py,grass/means[${layer.turf}],.8);lay(g_*.6,${layer.meadow},q2,px*.43,py*.43,grass/means[${layer.meadow}]*.95,.7);`}
     lay(leafy*(1.-rock)*(1.-shore)*(1.-worn),${b.litter},q,px,py,vec3(${b.litter===layer.moss?'.42,.50,.30':b.litter===layer.dry?'.46,.46,.36':b.litter===layer.leaves?'1.05,.88,.72':'1.15,1.1,.9'})*(.75+.5*mid),1.);
     if(rock>.01){vec2 qr=abs(N.x)>abs(N.z)?vec2(q.y,at3.y):vec2(q.x,at3.y),rx=abs(N.x)>abs(N.z)?vec2(dx3.z,dx3.y):dx3.xy,ry=abs(N.x)>abs(N.z)?vec2(dy3.z,dy3.y):dy3.xy;lay(rock*(1.-shore),${b.rock},qr,rx,ry,vec3(.9+.3*big),1.1);}
-    lay(shore,${b.bank},q,px,py,${b.bank===layer.sand?'vec3(1.62,1.50,1.30)':'vec3(.92)'}*(.86+.28*mid),1.);
+    lay(shore,${b.bank},q,px,py,${b.bank===layer.sand?'vec3(1.86,1.66,1.36)':'vec3(.92)'}*(.86+.28*mid),1.);
     lay(worn*(1.-shore),${b.trail},q,px,py,vec3(${b.trailTint.map(v=>v.toFixed(3)).join(',')})*(.86+.28*mid)${b.trail===layer.turf?'*grass/means[0]*1.05':''},1.);
     vec3 col=sumC/sumW;vec2 slope_=sumN/sumW*(1.-.75*away);cavity=mix(sumA/sumW,1.,.6*away);
     ${b.bank===layer.sand?`{float dune=smoothstep(.2,1.4,-depth)*smoothstep(.35,.62,noise(q*.07)*.6+noise(q*.31)*.4)*(1.-worn);col=mix(col,mix(rich,pale,mid)*.62*(.7+.5*n1),dune*.55);
      // Wind ripples on dry sand.
      float rip=sin(dot(q,vec2(1.1,.45))*17.+4.*noise(q*.8));slope_+=vec2(.09,.04)*rip*smoothstep(.15,.6,-depth)*(1.-away);}`:''}
     // Flower meadows colour a hillside long before single blooms show.
-    ${b.herbs.some(h=>['alpine','meadow','heather','poppy'].includes(h[0]))?`{float f=noise(q*.045+31.)*.55+noise(q*.16+4.)*.45,bloom=smoothstep(.52,.70,f)*g_*(1.-verge)*(1.-wood);float speck=step(.80-.18*away,h2(floor(q*7.)))*(1.-.45*away)+.45*away;
+    ${b.bank!==layer.sand&&b.herbs.some(h=>['alpine','meadow','heather','poppy'].includes(h[0]))?`{float f=noise(q*.045+31.)*.55+noise(q*.16+4.)*.45,bloom=smoothstep(.52,.70,f)*g_*(1.-verge)*(1.-wood);float speck=mix(smoothstep(.62,.80,noise(q*6.3+9.)*.6+noise(q*14.)*.4),.5,away);
      col=mix(col,${b.herbs[0][0]==='heather'?'vec3(.255,.085,.200)':b.herbs[0][0]==='poppy'?'vec3(.52,.05,.022)':'mix(vec3(.62,.46,.05),vec3(.55,.56,.60),step(.5,noise(q*.09+60.)))'}*(.6+.6*mid),bloom*speck*${b.herbs[0][0]==='heather'?'.78':'.42'});}`:''}
     // Crowns of grass far away keep the light and shade of tussocks.
     col*=mix(1.,.70+.6*(noise(q*.5)*.5+noise(q*1.7)*.5),away*g_);

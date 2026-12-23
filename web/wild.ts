@@ -15,7 +15,7 @@ import type {Plant,Species} from './groves'
 import {rigFor,loadPlate} from './photo-sky'
 import {loadHorizon} from './land'
 import {loadWalls} from './estate'
-import {settle} from './wild-homes'
+import {settle,onRow,type Field} from './wild-homes'
 
 const deg=Math.PI/180
 export const landSun=(id:string)=>{const [e,a]=biomes[id].sun;return V(44*Math.cos(e*deg)*Math.sin(a*deg),44*Math.sin(e*deg),-44*Math.cos(e*deg)*Math.cos(a*deg))}
@@ -78,8 +78,8 @@ function woods(r:Relief,keep:readonly Spot[],low:boolean){
 }
 
 // Plants around the rider in three levels of detail.
-function ground(sc:T.Scene,r:Relief,wood:(x:number,v:number)=>number,low:boolean){
- const {b,c}=r,kinds=[...new Set(b.herbs.map(h=>h[0]))],width=9,range=low?3:5,grid=2*range+1,amount=low?52:c.land==='shore'?78:116,capacity=grid*grid*amount
+function ground(sc:T.Scene,r:Relief,wood:(x:number,v:number)=>number,fields:readonly Field[],low:boolean){
+ const {b,c}=r,kinds:string[]=[...new Set(b.herbs.map(h=>h[0])),...(fields.length?['lavender']:[])],rows=kinds.length-1,width=9,range=low?3:5,grid=2*range+1,amount=low?52:c.land==='shore'?78:116,capacity=grid*grid*amount
  const live=undergrowth(sc,kinds,capacity);if(!live)return
  const roots=new Float32Array(16*capacity),tints=new Float32Array(3*capacity),kind=new Uint8Array(capacity),cells=Array.from({length:grid*grid},()=>({x:Infinity,v:Infinity})),wrap=(n:number)=>(n%grid+grid)%grid
  const matrix=new T.Matrix4(),size=new T.Vector3(),lean=new T.Matrix4(),seen=new T.Vector3(Infinity,0,0);let hx=0,hv=0,oa=Infinity,ob=Infinity,stale=true
@@ -95,15 +95,17 @@ function ground(sc:T.Scene,r:Relief,wood:(x:number,v:number)=>number,low:boolean
     const shade=wood(x,v),w=b.herbs.map(([,share,,at],k)=>share*Math.max(.04,1-1.5*Math.abs(at-shade))*(.12+2.2*smooth(.36,.74,noise(x*.075+k*31.7,v*.075+k*7.1))));let p=q()*w.reduce((m,n)=>m+n,0);main=0
     while(main<w.length-1&&(p-=w[main])>0)main++
    }
-   const t=index*amount+i,u=x+3*(q()-.5),o=v+3*(q()-.5),y=r.height(u,o),d=r.near(u,o);let k=q()<.82?main:Math.floor(q()*b.herbs.length)
+   const t=index*amount+i;let u=x+3*(q()-.5),o=v+3*(q()-.5);const row=fields.length?onRow(fields,u,o):undefined;if(row)[u,o]=row
+   const y=r.height(u,o),d=r.near(u,o);let k=q()<.82?main:Math.floor(q()*b.herbs.length)
    const wild=.6+.4*noise(u*.11+3,o*.11),open=c.land==='shore'?smooth(4.5,9,d):smooth(2.15,3.6,d+.7*(noise(u*.9,o*.9)-.5));let s=b.herbs[k][2]*(.62+.66*q())*wild*Math.min(1,.35+open*.75)*Number(open>.08)
    if(!l.strand){const [m,n]=f.local(u,o),far=Math.abs(n-river.centre(m))-river.wide(m);if(y<r.level[Math.round((-o-r.z0)/step)*r.nx+Math.round((u-r.x0)/step)]+.05)s=0;else if(far<3.2&&reeds>=0&&q()<.6&&d>7){k=reeds;s=1.35+.5*q()}}
    else{const sea=o-l.strand;if(sea>-15||y<.35)s=0;if(noise(u*.05,o*.05+5)<.46)s*=Number(q()<.1)}
    for(const g of c.g)if(g.k&&Math.abs(u-g.p[0])<4&&Math.abs(o-g.p[1])<4)s=0
+   if(row)s=open>.5?.82+.35*q():0
    const sx=(r.height(u+.4,o)-y)/.4,sz=(r.height(u,o-.4)-y)/.4,flat=b.herbs[k][0]==='leaves'||b.herbs[k][0]==='petals'
    matrix.makeRotationY(q()*6.283).scale(size.set(1,flat?1:.82+.42*q(),1).multiplyScalar(Math.max(.01,s)))
    lean.set(1,0,0,0,sx,1,sz,0,0,0,1,0,0,0,0,1);matrix.premultiply(lean).setPosition(u,y-(s<.05?.4:.006),-o);matrix.toArray(roots,16*t)
-   kind[t]=kinds.indexOf(b.herbs[k][0]);const z=.80+.36*q(),w1=.94+.12*q();tints.set([z*w1,z,z/w1],3*t)
+   kind[t]=row?rows:s>1.3&&k===reeds&&!l.strand?k:kinds.indexOf(b.herbs[k][0]);const z=.80+.36*q(),w1=.94+.12*q();tints.set([z*w1,z,z/w1],3*t)
   }
  }
  return {update(s:Float32Array){
@@ -141,7 +143,8 @@ function boulders(root:T.Object3D,r:Relief,keep:readonly Spot[],low:boolean){
   Object.assign(s.uniforms,{sheet:{value:sheets[0]},slopes:{value:sheets[1]}})
   s.vertexShader='varying vec3 at3,up3;varying float own;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n{vec4 w=vec4(transformed,1.);vec3 n=normal;\n#ifdef USE_INSTANCING\nw=instanceMatrix*w;n=mat3(instanceMatrix)*n;own=fract(instanceMatrix[3].x*.37+instanceMatrix[3].z*.71);\n#endif\nat3=(modelMatrix*w).xyz;up3=mat3(modelMatrix)*n;}')
   s.fragmentShader=`varying vec3 at3,up3;varying float own;uniform highp sampler2DArray sheet,slopes;${noiseShader}
-  vec2 bump_;float crev;`+s.fragmentShader.replace('#include <map_fragment>',`{
+  vec2 bump_;float crev;
+`+s.fragmentShader.replace('#include <map_fragment>',`{
    vec3 N=normalize(up3),w=pow(abs(N),vec3(4.));w/=w.x+w.y+w.z;float k=.55,L=${b.rock===7?'10.':b.rock.toFixed(1)};
    vec4 a=texture(sheet,vec3(at3.zy*k,L))*w.x+texture(sheet,vec3(at3.xz*k,L))*w.y+texture(sheet,vec3(at3.xy*k,L))*w.z;vec3 n=texture(slopes,vec3(at3.zy*k,L)).xyz*w.x+texture(slopes,vec3(at3.xz*k,L)).xyz*w.y+texture(slopes,vec3(at3.xy*k,L)).xyz*w.z;
    float m=smoothstep(.45,.85,N.y+.5*(noise(at3.xz*2.3)-.5)+.25*(noise(at3.xz*9.)-.5));vec3 moss=texture(sheet,vec3(at3.xz*.8,9.)).rgb*vec3(.34,.46,.20);
@@ -221,7 +224,7 @@ export function wildLand(sc:T.Scene,c:Course,low:boolean){
  const homes=settle(root,r,sun,low),plan=woods(r,homes.keep,low),{map,wood}=survey(r,[...plan.map(p=>({x:p.x,z:p.z,w:p.w,h:p.h})),...homes.solid],sun)
  const tiles=groundTiles(root,r,groundMaterial(r,sun,focus,clock,low),low);tiles(c.spawn[0],-c.spawn[1])
  boulders(root,r,homes.keep,low)
- const wave=forest(root as unknown as T.Scene,plan,'wild-'+c.land,false,{name:'Trees'}),plants=ground(sc,r,wood,low)
+ const wave=forest(root as unknown as T.Scene,plan,'wild-'+c.land,false,{name:'Trees'}),plants=ground(sc,r,wood,homes.fields,low)
  const cells=new T.Vector2(r.nx,r.nz),blades=b.blade.cover>0?(sunny:T.Vector3)=>wildMeadow(sc,map,r.ground,r.box,cells,b.blade,[],low,sunny):undefined
  let tick=0
  return {root,blades,wild:plants&&{select:(camera:T.PerspectiveCamera)=>{plants.select(camera);tiles(camera.position.x,camera.position.z)}},
