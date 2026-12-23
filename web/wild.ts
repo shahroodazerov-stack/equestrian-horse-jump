@@ -91,6 +91,10 @@ function woods(r:Relief,keep:readonly Spot[],gardens:readonly {kind:Species,x:nu
   if(k===0)add(q()<b.dense.mix[1]*.8?'pine':q()<.5?'olive':'scrub',x,v,(c.land==='jungle'?11:9)*(.6+.7*q()));else if(k===1)add('scrub',x,v,1.1+1.9*q(),.1)
   else{const h=.12+.8*q(),p=wall.point(t,h);if(p)plan.push({kind:'scrub',x:p[0],y:p[1]-.35,z:p[2],h:.8+1.5*q()*(c.land==='jungle'?1.5:1),w:1.1+1.6*q(),yaw:q()*6.283,tint:.75+.5*q()})}
  }
+ if(wall)for(let i=0;i<(low?70:230);i++){
+  const t=(q()-.5)*215,e=Math.abs(t),top=q()<.66,[x,v]=wall.at(t,top?-8-62*q()*q():9+17*q());if(e<wall.W+(top?4:9)||wet(x,v,5)||r.near(x,v)<13||!free(x,v,4))continue
+  add(q()<b.dense.mix[0]?'olive':'pine',x,v,b.dense.size*(c.land==='jungle'?.62:.72)*(.55+.75*q()))
+ }
  for(const g of gardens)if(!wet(g.x,g.v,2))add(g.kind,g.x,g.v,g.h)
  return plan
 }
@@ -211,7 +215,7 @@ function mist(root:T.Object3D,r:Relief,sc:T.Scene,sun:T.Vector3,key:T.Vector3,cl
  const q=rand(616),at:number[]=[],put=(x:number,v:number,w:number,h:number,y:number,k:number)=>at.push(x,y,-v,w,h,q(),k,0)
  const n=Math.round(b.mist*(low?46:110));for(let i=0;i<n;i++){const s=-420+840*q(),[x,v]=l.strand?[l.a[0]-100+900*q(),l.strand-60-90*q()]:f.at(s,river.centre(s)+(q()-.5)*(2*river.wide(s)+40));put(x,v,26+30*q(),4+5*q(),(l.strand?r.height(x,v):river.level(s))-.8,.16+.16*q())}
  if(c.land==='jungle')for(let i=0;i<70;i++){const k=c.route[Math.floor(q()*c.route.length)],a=q()*6.28,d=45+190*q(),x=k[0]+d*Math.cos(a),v=k[1]+d*Math.sin(a);put(x,v,60+50*q(),14+14*q(),r.height(x,v)+3,.12+.10*q())}
- const wall=wallOf(r);if(wall)for(let i=0;i<26;i++){const [x,v]=wall.at((q()-.5)*wall.W*2.0,2.5+4*q());put(x,v,5+7*q(),3+7*q()*q(),wall.low-.7,.55)}
+ const wall=wallOf(r);if(wall)for(let i=0;i<34;i++){const [x,v]=wall.at((q()-.5)*wall.W*2.1,2.5+5*q());put(x,v,5+7*q(),3+7*q()*q(),wall.low-.7,.55)}
  const g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([-.5,0,0,.5,0,0,-.5,1,0,.5,1,0],3));g.setIndex([0,1,2,1,3,2])
  const data=new T.InstancedInterleavedBuffer(new Float32Array(at),8);g.setAttribute('spot',new T.InterleavedBufferAttribute(data,4,0));g.setAttribute('kind',new T.InterleavedBufferAttribute(data,4,4));g.instanceCount=at.length/8
  const fog=sc.fog as T.FogExp2,m=new T.ShaderMaterial({name:'Mist',transparent:true,depthWrite:false,uniforms:{clock,sun:{value:sun},key:{value:key},air:{value:fog.color}},
@@ -227,7 +231,7 @@ export function wildLand(sc:T.Scene,c:Course,low:boolean){
  // People first, then the woods around them.
  const homes=settle(root,r,sun,low),meadows=pastures(r,homes.keep),plan=woods(r,homes.keep,homes.trees,low),{map,wood}=survey(r,[...plan.map(p=>({x:p.x,z:p.z,w:p.w,h:p.h})),...homes.solid],sun)
  const tiles=groundTiles(root,r,groundMaterial(r,sun,focus,clock,low),low);tiles(c.spawn[0],-c.spawn[1])
- dressFences(root,r,low);boulders(root,r,homes.keep,low);rockWall(root,r,low);if(b.falls?.peaks){const photo=skyPlate(c,sun);if(photo)peaks(root,r,photo,rig,sun,low)};root.userData.homes=homes.homes;root.userData.herds=meadows
+ dressFences(root,r,low);boulders(root,r,homes.keep,low);rockWall(root,r,low);const photo=b.falls?.peaks?skyPlate(c,sun):undefined,range=photo&&peaks(root,r,photo,rig,sun,low);root.userData.homes=homes.homes;root.userData.herds=meadows
  const wave=forest(root as unknown as T.Scene,plan,'wild-'+c.land,false,{name:'Trees'}),plants=ground(sc,r,wood,homes.fields,low)
  const cells=new T.Vector2(r.nx,r.nz),blades=b.blade.cover>0?(sunny:T.Vector3)=>wildMeadow(sc,map,r.ground,r.box,cells,b.blade,[],low,sunny):undefined
  let tick=0
@@ -235,7 +239,7 @@ export function wildLand(sc:T.Scene,c:Course,low:boolean){
  const litter=({autumn:'leaves',blossom:'petals',jungle:'litter',heather:'litter'} as const)[c.land as 'autumn'],kick=litter&&kickUp(root,litter,(x,v)=>r.height(x,v),sun,key,rig.sky,clock,low)
  return {root,blades,wild:plants&&{select:(camera:T.PerspectiveCamera)=>{plants.select(camera);tiles(camera.position.x,camera.position.z);life.roam(camera.position)}},
   // Water and air want the fog and sky, which are set up after the ground.
-  finish(){wildWater(sc,root,r,sun,key,rig.sky,clock,low);waterfall(root,r,key,rig.sky,clock);mist(root,r,sc,sun,key,clock,low);sunbeams(root,r,plan,sun,key,clock,({jungle:1.5,autumn:1.15,blossom:.55,heather:.7,alps:.5,bluegrass:.6} as Record<string,number>)[c.land!]??0,low);adrift(root,b,sun,key,rig.sky,clock,low)},
+  finish(){wildWater(sc,root,r,sun,key,rig.sky,clock,low,range);waterfall(root,r,key,rig.sky,clock);mist(root,r,sc,sun,key,clock,low);sunbeams(root,r,plan,sun,key,clock,({jungle:1.5,autumn:1.15,blossom:.55,heather:.7,alps:.5,bluegrass:.6} as Record<string,number>)[c.land!]??0,low);adrift(root,b,sun,key,rig.sky,clock,low)},
   // Leaves fly from the hooves.
   tread:(m:Impression)=>kick?.strike(m),settle:()=>kick?.clear(),
   step(s:Float32Array){tick=s[0];clock.value=tick/120;focus.value.set(s[1],s[33],-s[2]);follow(s);life.meet(s);flushed(s);wave(tick);plants?.update(s);homes.step?.(tick/120)}}

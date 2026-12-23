@@ -31,7 +31,7 @@ export const biomes:Record<string,Biome>={
   dense:{near:.10,inside:.10,hills:.72,clear:16,shrubs:.06,size:15,mix:[.86,.08,.06]},
   herbs:[['alpine',.24,.82,0],['meadow',.32,1.05,0],['green',.26,.95,0],['fern',.08,.8,1],['wild',.10,.9,.4]],
   canvas:0x7c2420,
-  blade:{tall:1.25,cover:.95,base:[.105,.175,.032],ripe:[.20,.20,.075]},drift:'pollen',mist:.15,village:'ranch',style:'alps',falls:{back:120,rise:18,tall:1.15,peaks:true},fence:'rail',stones:1.3,span:'timber'},
+  blade:{tall:1.25,cover:.95,base:[.105,.175,.032],ripe:[.20,.20,.075]},drift:'pollen',mist:.15,village:'ranch',style:'alps',falls:{back:120,rise:18,tall:.80,peaks:true},fence:'rail',stones:1.3,span:'timber'},
  jungle:{plate:1,sun:[34,64],rig:{sun:4.6,tint:[1.12,1,.78],sky:1.25,exposure:1.62,disc:true},haze:.0011,horizon:'gericino',murk:5,
   hills:{rise:66,near:34,far:330,knoll:4.2,crag:.2},rich:0x4f7d24,pale:0x7d8f3a,litter:layer.litter,rock:layer.mossy,bank:layer.gravel,trail:layer.trail,trailTint:[1.22,.82,.58],bare:.7,
   water:{deep:0x17382a,shallow:0x5b7b4c,clear:.55,rush:.55},
