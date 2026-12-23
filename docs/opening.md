@@ -1,6 +1,6 @@
 # Opening the hip over a fence · 0.10.33
 
-[Watch the side-by-side jump at half speed](../evidence/circuit/opening.mp4)
+[Watch the side-by-side jump at half speed](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/opening.mp4)
 
 The rider on the left is from 0.10.32. Watch the space between the visor and the horse’s mane on the right just as the saddle crosses the red and white rails. The difference is small. The rider begins to rise sooner and has less distance to cover in the last quarter of flight.
 

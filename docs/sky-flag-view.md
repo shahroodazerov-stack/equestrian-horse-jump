@@ -4,7 +4,7 @@ The turn in horse2.mp4 at 0:17.5–0:23.5 carries the flags from the left edge t
 
 On WebGL 2 the renderer now skips sections of the sky dome and handheld flags that are entirely outside the current camera. The dome uses consecutive groups of 16 triangles. Each flag has its own bounds, extended from the spectator's grip by the staff length and the maximum reach of the cloth. All flags continue to animate. The active geometry shares the source vertices, normals and colours, preserving the order of visible triangles. The original geometry returns after each view. WebGPU retains its existing submission path.
 
-[Matched frame counts](../evidence/circuit/visibility-236/frames.json) come from the schooling replay in Chromium on SwiftShader. The test captures PNGs at 680 × 384 with both optimisations disabled and then enabled on the same tick. Ground, seating and mountain visibility remain enabled. All 14 pairs were byte-identical, including a return to the first pose.
+[Matched frame counts](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/visibility-236/frames.json) come from the schooling replay in Chromium on SwiftShader. The test captures PNGs at 680 × 384 with both optimisations disabled and then enabled on the same tick. Ground, seating and mountain visibility remain enabled. All 14 pairs were byte-identical, including a return to the first pose.
 
 | View | Tick | Triangles skipped in either setting |
 | --- | ---: | ---: |

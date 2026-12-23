@@ -1,6 +1,6 @@
 # A rail down · 0.10.322
 
-[Compare the sound](../evidence/circuit/timber-322/impact.mp3) · [Watch on WebGL2](../evidence/circuit/timber-322/gl.mp4) · [Watch on WebGPU](../evidence/circuit/timber-322/gpu.mp4)
+[Compare the sound](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/timber-322/impact.mp3) · [Watch on WebGL2](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/timber-322/gl.mp4) · [Watch on WebGPU](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/timber-322/gpu.mp4)
 
 The recordings follow the early aid at the second Schooling fence. Listen for the hoof catching the back rail and the quieter rattle at the support. Then listen for the pole falling and bouncing under the sound of the horse landing. The comparison plays the previous version first and the new version at 3.5 s. All three clips use 3.5× listening gain and omit continuous ambience, commentary and master compression.
 

@@ -1,8 +1,8 @@
 # Reach over an upright · 0.10.270
 
-[Bay in Portrait on grass, WebGPU](../evidence/circuit/reach-270/side.mp4) · [Grey in Trackside on sand, WebGL 2](../evidence/circuit/reach-270/grey.mp4)
+[Bay in Portrait on grass, WebGPU](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/reach-270/side.mp4) · [Grey in Trackside on sand, WebGL 2](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/reach-270/grey.mp4)
 
-![Bay at takeoff plus 40 ticks. Previous on the left, current on the right.](../evidence/circuit/reach-270/peak.jpg)
+![Bay at takeoff plus 40 ticks. Previous on the left, current on the right.](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/reach-270/peak.jpg)
 
 In horse1.mp4 at 5567.68–5569.68 the red rider's bay opens the angle under the throat while its forelegs fold. The blue rider's horse keeps the nose closer to vertical at 5493.24–5494.45. The chase view in horse2.mp4 at 58.55–60.95 mainly shows the rider unfolding and the horse's back. The two side views are more useful for judging the face. The angles below are rig measurements. Camera perspective and the resolution of the video limit how precisely the real angles can be estimated.
 

@@ -1,10 +1,10 @@
 # The Athens double · 0.10.29
 
-![Approach to the fourth question at Markopoulo](../evidence/circuit/ionic.jpg)
+![Approach to the fourth question at Markopoulo](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/ionic.jpg)
 
 Find the double after the water on the Athens Challenge. The two elements are nine metres apart. The same amber stripe turns in on itself on both sides of the line. The arched panel repeats below both sets of rails so the second fence is recognisable through the first.
 
-![Trackside takeoff at 4A](../evidence/circuit/ionic-side.jpg)
+![Trackside takeoff at 4A](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/ionic-side.jpg)
 
 ## Reference and construction
 

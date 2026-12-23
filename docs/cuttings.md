@@ -1,6 +1,6 @@
 # Grass cuttings and sand grains · 0.10.146
 
-![From top to bottom, grass under the shoe, laid grass and sand at landing. The new version is on the right.](../evidence/circuit/grains-pair.jpg)
+![From top to bottom, grass under the shoe, laid grass and sand at landing. The new version is on the right.](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/grains-pair.jpg)
 
 At hoof height the ground between standing blades looked blurry. A new layer covers a little over half a metre per repeat. It contains curved clippings with light edges on turf and smaller irregular grains on sand. Both use a single channel of linear intensity. Mipmaps and a screen footprint fade reduce shimmer as the camera pulls away. The effect is most visible on the laid grass in the centre row. The sand change is subtle. This is surface colour detail, separate from the simulated impressions, grass blades and airborne fragments.
 

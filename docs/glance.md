@@ -1,6 +1,6 @@
 # Following the rider
 
-[Watch the WebGPU study](../evidence/circuit/glance.mp4). A test row of eight figures observes a moving target from a fixed position. The camera operators keep their equipment against their faces. The other spectators look across the field and nod at different times. The shot uses the scene meshes on a plain background with a hemisphere light to isolate the motion. It is a diagnostic view.
+[Watch the WebGPU study](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/glance.mp4). A test row of eight figures observes a moving target from a fixed position. The camera operators keep their equipment against their faces. The other spectators look across the field and nod at different times. The shot uses the scene meshes on a plain background with a hemisphere light to isolate the motion. It is a diagnostic view.
 
 The previous WebGL material steered the heads through a shader callback that WebGPU skipped. A new node material uses the same signed offsets, facing angles and response phases. The live horse position and replay clock come from the same vector used on WebGL. The geometry turns around the base of each head, with the normal rotated alongside it. This adds no per-frame buffer uploads for individual heads.
 

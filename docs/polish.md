@@ -2,7 +2,7 @@
 
 In the turn at 4979.6–4981.45 seconds of horse1.mp4 the bright patch moves across the haunch as the leg comes forward. The dark groove behind the thigh remains distinct. In our side view the bay had a nearly uniform response across the hip and forearm.
 
-The [Rome side view](../evidence/circuit/polish.mp4) shows 15 replay samples at ten frames per second, from canter into flight. The [Athens comparison](../evidence/circuit/polish.jpg) shows the approach and the tuck. The earlier coat is on the left. These are software WebGL 2 and WebGPU captures respectively. Position, support and geometry records match within each pair of captures.
+The [Rome side view](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/polish.mp4) shows 15 replay samples at ten frames per second, from canter into flight. The [Athens comparison](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/polish.jpg) shows the approach and the tuck. The earlier coat is on the left. These are software WebGL 2 and WebGPU captures respectively. Position, support and geometry records match within each pair of captures.
 
 The detailed meshes carry a new scalar for each vertex, filled once from the fitted shape. Roughness decreases over the shoulder, forearm, gluteals and neck, with narrower matte areas between the lobes. Diffuse and sheen vary with that field and the local grain. Direct and reflected light still determine highlight position. Performance retains the original material response.
 

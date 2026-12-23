@@ -1,6 +1,6 @@
 # Breathing through the turn · 0.10.64
 
-[Watch Thalia breathe](../evidence/circuit/nostril.mp4) · [Compare both sides](../evidence/circuit/nostril.jpg)
+[Watch Thalia breathe](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/nostril.mp4) · [Compare both sides](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/nostril.jpg)
 
 The comparison shows the previous surface above and the new one below, using the same poses and focal length. The film shows 24 samples of an Athens replay from tick 116 to 208 at 18 fps, or 60% of real speed. The camera follows the muzzle. Arena lighting remains in place and the scenery is hidden. These are diagnostic WebGL 2 renders.
 

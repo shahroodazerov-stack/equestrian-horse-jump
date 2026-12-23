@@ -8,13 +8,13 @@ Set BASE to a local Vite development server with a trailing slash. Run `node tes
 
 | WebGPU check | Triangles before selection | After selection | Reduction |
 | --- | ---: | ---: | ---: |
-| [Performance control](../evidence/circuit/azimuth-319/gpu.json) | 2,930,033 | 2,310,185 | 21.15% |
-| [Quality](../evidence/circuit/azimuth-319/gpu.json) | 11,416,296 | 9,803,688 | 14.13% |
-| [Cinematic](../evidence/circuit/azimuth-319/cinema.json) | 13,364,627 | 11,752,019 | 12.07% |
+| [Performance control](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/azimuth-319/gpu.json) | 2,930,033 | 2,310,185 | 21.15% |
+| [Quality](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/azimuth-319/gpu.json) | 11,416,296 | 9,803,688 | 14.13% |
+| [Cinematic](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/azimuth-319/cinema.json) | 13,364,627 | 11,752,019 | 12.07% |
 
-The [WebGL2 measurements](../evidence/circuit/azimuth-319/gl.json) cover both scenery settings. The WebGL2 rendering path is unchanged. The geometry checks exercised 42 sky views, 33 surface cases and flag seams, bounds and scrubbing at both detail levels. TypeScript passed. The full npm test run on 0.10.317 also passed.
+The [WebGL2 measurements](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/azimuth-319/gl.json) cover both scenery settings. The WebGL2 rendering path is unchanged. The geometry checks exercised 42 sky views, 33 surface cases and flag seams, bounds and scrubbing at both detail levels. TypeScript passed. The full npm test run on 0.10.317 also passed.
 
-The [Cinematic landing from 0.10.318](../evidence/circuit/exhale-318/gpu.mp4) was rendered again with the selector at 720 × 405. All 14 original PNGs matched their new counterparts exactly, including the defocused flags beyond the rider. The [profile counts](../evidence/circuit/azimuth-319/profile.json) fell from 35,323,832 to 31,897,304 triangles across ticks 711 to 802, a drop of 9.70%.
+The [Cinematic landing from 0.10.318](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/exhale-318/gpu.mp4) was rendered again with the selector at 720 × 405. All 14 original PNGs matched their new counterparts exactly, including the defocused flags beyond the rider. The [profile counts](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/azimuth-319/profile.json) fell from 35,323,832 to 31,897,304 triangles across ticks 711 to 802, a drop of 9.70%.
 
 ## Live controls
 

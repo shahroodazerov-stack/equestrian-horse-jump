@@ -1,6 +1,6 @@
 # Footfalls and breathing · 0.10.12
 
-[Compare four gaits](../evidence/circuit/field-audio.mp3) · [Compare grass and sand](../evidence/circuit/footing.mp3) · [Watch the Athens and Monaco jumps](../evidence/circuit/recorded.mp4)
+[Compare four gaits](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/field-audio.mp3) · [Compare grass and sand](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/footing.mp3) · [Watch the Athens and Monaco jumps](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/recorded.mp4)
 
 The first recording pairs the same ride in 0.10.11 and 0.10.12. Each pair starts with the old mix. The second follows the same horse through walk, trot and canter, first on grass and then on sand at 11.55 seconds. Both edits use the game’s Web Audio buffers with a fixed listening gain. The old comparison includes the original contact and tack tracks. Its old frame-based breath effect was outside that mix. The new breath plays on the simulation clock and is included. The video uses the matched 0.10.11 Masters replay frames with the new audio rendered from the two runs. The examples omit crowd, room reflections, background and master compression so the footfalls are easier to hear.
 

@@ -1,6 +1,6 @@
 # The tail on landing · 0.10.32
 
-[Watch Athens on grass and Rome on sand](../evidence/circuit/tail-ride.mp4)
+[Watch Athens on grass and Rome on sand](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/tail-ride.mp4)
 
 The left side shows 0.10.31 and the right shows 0.10.32. The replay begins in midair. The side camera follows the bay to the ground in Athens. The following camera looks along the line to the next element in Rome. Look at how the tip rises as the forelegs take weight, how the hair sweeps to the side and when it starts to trail behind the horse again. The silent film pairs 30 frames from each run at 24 samples per second. Software WebGL 2 uses reduced scenery and does not establish interactive performance.
 

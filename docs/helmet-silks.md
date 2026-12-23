@@ -1,6 +1,6 @@
 # Riding colours · 0.10.333
 
-[WebGL2 Performance](../evidence/circuit/silks-333/gl.mp4) · [WebGPU Balanced](../evidence/circuit/silks-333/gpu.mp4)
+[WebGL2 Performance](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/silks-333/gl.mp4) · [WebGPU Balanced](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/silks-333/gpu.mp4)
 
 The close tracking shot at 5994.55–5999.55 seconds of horse1.mp4 shows a coloured strip running up the front of a dark helmet. The rear view in horse2.mp4 at 55–59 seconds keeps a dark silhouette above the collar. Elena wears blue and cream, Marta wears green, ivory and red, and Marcus keeps his existing red and gold trim. The colours identify the fictional riders. The tape terminates under the top button, leaving the rear panel and the cross-country covers alone.
 

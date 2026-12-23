@@ -1,6 +1,6 @@
 # Summer daylight · 0.10.174
 
-[Compare the previous and new ride](../evidence/circuit/noon.jpg) · [Three competitions in both renderers](../evidence/circuit/midday.jpg)
+[Compare the previous and new ride](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/noon.jpg) · [Three competitions in both renderers](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/midday.jpg)
 
 Watch the shoulder facing the stands and the shape of the horse's shadow as the back legs leave the turf. In horse1.mp4 at 1:23:33.2–37.2 the bay breaks away from bright rails into a comparatively dark patch of grass. The rear approach in horse2.mp4 at 1:07.9–11.9 shows how a narrow strip of shadow helps separate several fences on the same line.
 

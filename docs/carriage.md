@@ -1,6 +1,6 @@
 # How the six horses move · 0.10.7
 
-[Watch the five-second comparison](../evidence/circuit/carriage.mp4) · [Compare the turn](../evidence/circuit/carriage.jpg) · [See measurements](../evidence/circuit/carriage.json)
+[Watch the five-second comparison](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/carriage.mp4) · [Compare the turn](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/carriage.jpg) · [See measurements](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/carriage.json)
 
 Choose **Grand Prix** and select a portrait. The build description now includes a movement cue. Try Selene and Mistral on the same approach. Watch the top of the head behind the ears, called the poll, against the rider’s hands. The grey keeps it relatively level. The buckskin reaches farther forward and down.
 
@@ -14,7 +14,7 @@ I inspected these sequences directly in the uploaded MP4s at the sampling rates 
 
 ## In-game motion
 
-The [comparison film](../evidence/circuit/carriage.mp4) uses the actual Performance rigs and riders in studio lighting. The first 2.5 seconds show the same straight canter from the side. The second half shows the approaching turn. All six receive identical physics inputs to isolate visible movement. Gameplay still uses three riding profiles, with two mounts per profile. The head changes begin with movement, blend out through the first 23.2% of flight and return over 0.42 seconds after touchdown. Dressage retains its previous carriage. The hands follow the neck through the existing arm IK.
+The [comparison film](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/carriage.mp4) uses the actual Performance rigs and riders in studio lighting. The first 2.5 seconds show the same straight canter from the side. The second half shows the approaching turn. All six receive identical physics inputs to isolate visible movement. Gameplay still uses three riding profiles, with two mounts per profile. The head changes begin with movement, blend out through the first 23.2% of flight and return over 0.42 seconds after touchdown. Dressage retains its previous carriage. The hands follow the neck through the existing arm IK.
 
 | Horse | Poll travel at canter (mm) | Bit offset into turn (mm) |
 | --- | ---: | ---: |

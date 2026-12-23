@@ -1,6 +1,6 @@
 # Grand Prix fence wings · 0.10.3
 
-[Ten opening jumps](../evidence/circuit/opening-jumps.jpg) · [Athens before and after](../evidence/circuit/athens-fences.jpg) · [Cinematic approaches](../evidence/circuit/jump-study.jpg) · [Recorded states](../evidence/circuit/wings.json)
+[Ten opening jumps](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/opening-jumps.jpg) · [Athens before and after](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/athens-fences.jpg) · [Cinematic approaches](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/jump-study.jpg) · [Recorded states](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/wings.json)
 
 Select **Grand Prix → Athens → Schooling round** to ride the blue arches at the first vertical and the cream lattice at the third. Under **Competition**, The silver drachma uses the two-tone discs at the fourth vertical.
 

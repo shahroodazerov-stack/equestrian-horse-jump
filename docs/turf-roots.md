@@ -6,7 +6,7 @@ Previously the worn patches in the floor colour could have full tufts growing ov
 
 ## Inspection
 
-[WebGL2](../evidence/circuit/roots-342/ridegl.mp4) and [WebGPU](../evidence/circuit/roots-342/ridegpu.mp4) show 0.10.341 left and 0.10.342 right. Daylight Athens Schooling, Thalia, Performance Footwork view without HUD, contact replay ticks 576–708 by 12. The panels are 720 × 405 with the last row removed. The 10 fps sequences represent simulation time on SwiftShader. Look at the worn ground below the leading foot before the first fence. The change is small and most visible close to the ground.
+[WebGL2](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/roots-342/ridegl.mp4) and [WebGPU](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/roots-342/ridegpu.mp4) show 0.10.341 left and 0.10.342 right. Daylight Athens Schooling, Thalia, Performance Footwork view without HUD, contact replay ticks 576–708 by 12. The panels are 720 × 405 with the last row removed. The 10 fps sequences represent simulation time on SwiftShader. Look at the worn ground below the leading foot before the first fence. The change is small and most visible close to the ground.
 
 Across 12 poses on each renderer, draw counts were unchanged and 108–438 fewer grass triangles were submitted per frame. Tick 612 changed 1,130 pixels on GL and 1,841 on GPU by more than three levels in at least one channel. No hardware frame-rate claim follows from these samples.
 

@@ -1,6 +1,6 @@
 # Pegasus at Athens · 0.10.162
 
-[Watch the approach and jump](../evidence/circuit/pegasus.mp4) · [Compare rider, follow and trackside views](../evidence/circuit/pegasus.jpg)
+[Watch the approach and jump](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/pegasus.mp4) · [Compare rider, follow and trackside views](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/pegasus.jpg)
 
 In horse2.mp4 at 00:55.4–00:58.4 the player emerges from a combination and sees a gold obstacle set between dark silhouettes. This version uses a new Pegasus sculpture with a split mane, layered gilded feathers and a patinated base. The relief is finished on both faces. It appears once on eligible Athens courses, including the vertical at number five in Challenge. Look for it after the double following the water.
 

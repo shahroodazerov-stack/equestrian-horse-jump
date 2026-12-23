@@ -1,6 +1,6 @@
 # Foreleg skin under load · 0.10.63
 
-[Watch both versions together](../evidence/circuit/arm.mp4). Look at the lower edge of the chest as the forearm reaches out, and the crease that forms at the back of the elbow when the knee comes up. The diagnostic camera follows the Cinematic horse from the schooling approach through recovery, ticks 623–747 at four-tick intervals. Playback at 12 fps slows the action to 40%. The controlled lighting makes small changes easier to inspect. This is an isolated WebGL 2 comparison.
+[Watch both versions together](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/arm.mp4). Look at the lower edge of the chest as the forearm reaches out, and the crease that forms at the back of the elbow when the knee comes up. The diagnostic camera follows the Cinematic horse from the schooling approach through recovery, ticks 623–747 at four-tick intervals. Playback at 12 fps slows the action to 40%. The controlled lighting makes small changes easier to inspect. This is an isolated WebGL 2 comparison.
 
 ## What drives the shape
 

@@ -8,7 +8,7 @@ The two lighter settings avoid the Cinematic contact spiral and tone curve. The 
 
 ## Grass by day
 
-[WebGL2](../evidence/circuit/trackside-332/gl.mp4) · [WebGPU](../evidence/circuit/trackside-332/gpu.mp4)
+[WebGL2](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/trackside-332/gl.mp4) · [WebGPU](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/trackside-332/gpu.mp4)
 
 Left is 0.10.331, right is 0.10.332. These 720 × 405 Performance captures are cropped to the central 480 × 320 per side. Trackside resets at each of 19 samples from tick 731 through 875 in steps of eight in the deep Schooling lesson. Replay score, heading and source matched. The mean absolute horizontal difference between neighbouring RGB values in the right stand (x 543–699, y 83–177 in the uncropped images) fell from 17.54 to 9.86 on WebGL2 and 18.75 to 9.17 on WebGPU. A second patch around the saddle (x 272–338, y 149–203) went from 7.71 to 7.42 and 7.97 to 7.62. The horse moves in and out of both fixed patches during the jump.
 
@@ -16,7 +16,7 @@ With BASE set to the Vite server, the browser checks in tests/pan.mjs and tests/
 
 ## Sand under lights
 
-[WebGL2](../evidence/circuit/trackside-332/ridegl.mp4) · [WebGPU](../evidence/circuit/trackside-332/ridegpu.mp4)
+[WebGL2](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/trackside-332/ridegl.mp4) · [WebGPU](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/trackside-332/ridegpu.mp4)
 
 The grey jumps in Balanced at 640 × 360. Each clip advances 12 simulation ticks per image, starting from tick 720 and rendering 14 images at 10 samples per simulated second. These are paced software replays. The tests used the reduced scenery option, which selects compact scenery on software GL. Timing includes stepping the simulation, drawing and reading back a JPEG. Four passes used comfort on, off, off, on with the first two samples of each pass excluded. Compare within each backend. The comfort option also changes camera damping. The approach here is straight.
 

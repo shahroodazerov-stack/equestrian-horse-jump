@@ -34,12 +34,14 @@ export function thrown(low:boolean,site=0,place:(x:number,v:number)=>{ground:Gro
   const a=new T.InstancedBufferAttribute(new Float32Array(capacity*4),4).setUsage(T.DynamicDrawUsage)
   g.setAttribute(name,a);return a
  })
+ // How far a drop may fall below its start. Only what drips off the horse has any.
+ const falls=new T.InstancedBufferAttribute(new Float32Array(capacity),1).setUsage(T.DynamicDrawUsage);g.setAttribute('fall',falls)
  const now={value:0}
  g.instanceCount=0
  const mat=new T.MeshStandardMaterial({color:0xffffff,roughness:1,transparent:true,depthWrite:false})
  mat.onBeforeCompile=shader=>{
   Object.assign(shader.uniforms,{now,thrownMap:{value:sheet??null}})
-  shader.vertexShader=`attribute vec4 home,push,trait,tone;uniform float now;varying vec2 cut;varying vec4 dye_;varying vec4 age_;varying vec2 roll_;\n`+shader.vertexShader.replace('#include <begin_vertex>',`
+  shader.vertexShader=`attribute vec4 home,push,trait,tone;attribute float fall;uniform float now;varying vec2 cut;varying vec4 dye_;varying vec4 age_;varying vec2 roll_;\n`+shader.vertexShader.replace('#include <begin_vertex>',`
    float t=(now-home.w)/120.,kind=floor(trait.w),luck=fract(trait.w),a=t/trait.z;
    vec3 transformed=vec3(0.,-900.,0.);
    cut=vec2(0.);dye_=vec4(0.);age_=vec4(0.);roll_=vec2(1.,0.);
@@ -57,7 +59,7 @@ export function thrown(low:boolean,site=0,place:(x:number,v:number)=>{ground:Gro
     if(kind<4.)at.y+=s*.55;
     float C=cos(angle),S=sin(angle);
     vec2 o=vec2(at.x*C-at.y*S,at.x*S+at.y*C);
-    if(c.y>home.y-s*.8)transformed=c+R*o.x+U*o.y;
+    if(c.y>home.y-fall-s*.8)transformed=c+R*o.x+U*o.y;
     cut=(vec2(mod(kind,4.),3.-floor(kind/4.))+position.xy*.496+.5)*.25;
     dye_=tone;age_=vec4(a,kind,luck,t);roll_=vec2(C,S)*vec2(1.,luck>.5?1.:-1.);
    }`)
@@ -73,7 +75,7 @@ export function thrown(low:boolean,site=0,place:(x:number,v:number)=>{ground:Gro
     if(kind>12.5)body*=1.-smoothstep(.86,1.,a);
     diffuseColor=vec4(dye_.rgb,dye_.a*body);
     // Thin films let the water behind show through. Beads are bright.
-    if(wet_>.5)diffuseColor.a*=mix(.34,1.,smoothstep(level,level+.42,pic.r));
+    if(wet_>.5)diffuseColor.a*=kind<8.?mix(.13,1.,smoothstep(level+.05,level+.50,pic.r)):mix(.34,1.,smoothstep(level,level+.42,pic.r));
     if(diffuseColor.a<.012)discard;
     bead_=pic.r;`)
    .replace('#include <color_fragment>','')
@@ -106,12 +108,13 @@ export function thrown(low:boolean,site=0,place:(x:number,v:number)=>{ground:Gro
 
  let slot=0,used=0,until=-Infinity,since=Infinity,first=0,count=0
  const [home,push,trait,tone]=data
- function put(kind:Kind,r:()=>number,x:number,y:number,z:number,tick:number,vx:number,vy:number,vz:number,drag:number,s0:number,s1:number,life:number,col:T.Color,shade:number,alpha:number){
+ function put(kind:Kind,r:()=>number,x:number,y:number,z:number,tick:number,vx:number,vy:number,vz:number,drag:number,s0:number,s1:number,life:number,col:T.Color,shade:number,alpha:number,fall=0){
   const i=slot;slot=(slot+1)%capacity;used=Math.min(capacity,used+1)
   if(!count)first=i;count++
   home.setXYZW(i,x,y,z,tick);push.setXYZW(i,vx,vy,vz,drag)
   // Nothing outlives its fall.
-  if(kind!=='mist')life=Math.min(life,vy/4.905+.05)
+  if(kind!=='mist'&&!fall)life=Math.min(life,vy/4.905+.05)
+  falls.setX(i,fall)
   const many=kind==='sheet'||kind==='drops'||kind==='grains'
   trait.setXYZW(i,s0,s1,life,cell[kind]+(many?Math.floor(r()*4):0)+.002+.996*r())
   tone.setXYZW(i,col.r*shade,col.g*shade,col.b*shade,alpha)
@@ -138,14 +141,20 @@ export function thrown(low:boolean,site=0,place:(x:number,v:number)=>{ground:Gro
    if(kick){
     // The foot pulls a rope of water up and back as it leaves.
     times(9*e,()=>fly('sheet',-(.5+1.4*r())*e,(r()-.5)*1.1*e,(1.5+1.7*r())*e,1.1,.06,.20,.36+.2*r(),foam,.8+.3*r(),.62))
-    times(36*e,()=>fly('drops',-(.4+2.6*r())*e,(r()-.5)*1.9*e,(1.2+3.1*r())*e,1.5,.05,.13+.18*r()**2,.75,foam,.55+.5*r(),.44+.34*r()))
+    times(48*e,()=>fly('drops',-(.4+2.6*r())*e,(r()-.5)*1.9*e,(1.2+3.1*r())*e,1.5,.035,.085+.13*r()**2,.75,foam,.55+.5*r(),.44+.34*r()))
     times(70*e,()=>fly('drop',-(.2+3.6*r())*e,(r()-.5)*2.6*e,(1.+4.*r()**1.3)*e,.7,.0022+.0052*r()**3,.002,1.3,foam,1.,.9))
     return
    }
    times(15*e,a=>{const q=(.75+.75*r())*e;fly('sheet',Math.cos(a)*q+.45*e,Math.sin(a)*q,(1.35+1.5*r())*e,1.2,.055,.19+.06*r(),.36+.2*r(),foam,.85+.3*r(),.66,.075,0.)})
-   times(64*e,a=>{const q=(.35+2.1*r())*e;fly('drops',Math.cos(a)*q+.5*e,Math.sin(a)*q,(.9+3.3*r()**1.4)*e,1.6,.05,.13+.20*r()**2,.8,foam,.55+.5*r(),.42+.34*r(),.08)})
-   times(190*e,a=>{const q=(.3+3.3*r()**1.3)*e;fly('drop',Math.cos(a)*q+.5*e,Math.sin(a)*q,(.8+4.3*r()**1.5)*e,.7,.0022+.0056*r()**3,.002,1.4,foam,1.,.9,.08)})
+   times(86*e,a=>{const q=(.35+2.1*r())*e;fly('drops',Math.cos(a)*q+.5*e,Math.sin(a)*q,(.9+3.3*r()**1.4)*e,1.6,.035,.085+.14*r()**2,.8,foam,.55+.5*r(),.42+.34*r(),.08)})
+   times(230*e,a=>{const q=(.3+3.3*r()**1.3)*e;fly('drop',Math.cos(a)*q+.5*e,Math.sin(a)*q,(.8+4.3*r()**1.5)*e,.7,.0022+.0056*r()**3,.002,1.4,foam,1.,.9,.08)})
    times(7*e,a=>{const q=(.3+.7*r())*e;fly('mist',Math.cos(a)*q,Math.sin(a)*q,(.5+.9*r())*e,2.2,.09,.36+.2*r(),.55+.3*r(),pond,1.1,.34,.08,.05)})
+   // Belly, tail and boots drip for a few strides. The drops leave a horse
+   // that has gone on, so they start where it will be by then.
+   times(30*e,()=>{
+    const wait=.12+1.5*r()**1.6,go=m.speed*wait+(r()-.5)*1.5,out=(r()-.5)*.5,x=X+f*go+b*out,z=Z-b*go+f*out,here=place(x,-z),high=r()<.6?.85+.2*r():.25+.6*r(),slow=.80+.15*r()
+    if(Math.abs(here.y-y)<1)put('drop',r,x,here.y+high,z,tick+wait*120,f*m.speed*slow,.15*r(),-b*m.speed*slow,.35,.0026+.0036*r()**2,.0024,Math.sqrt(high/4.905)+.05,foam,1.,.9,high)
+   })
   }else if(ground==='sand'){
    const e=kick?1.32*pace*(hind?1:.55):m.landing?1.42:.12+.66*pace
    if(e<.05)return
@@ -170,9 +179,9 @@ export function thrown(low:boolean,site=0,place:(x:number,v:number)=>{ground:Gro
  }
  function upload(){
   if(!count)return
-  for(const a of data){
+  for(const a of [...data,falls]){
    a.clearUpdateRanges()
-   if(count<capacity&&first+count<=capacity)a.addUpdateRange(first*4,count*4)
+   if(count<capacity&&first+count<=capacity)a.addUpdateRange(first*a.itemSize,count*a.itemSize)
    a.needsUpdate=true
   }
   count=0

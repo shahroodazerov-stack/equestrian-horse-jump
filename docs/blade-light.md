@@ -1,8 +1,8 @@
 # Grass under the moving horse
 
-[Before](../evidence/circuit/blades-230/before.jpg) · [WebGL 2](../evidence/circuit/blades-230/after.jpg) · [WebGPU](../evidence/circuit/blades-230/gpu.jpg) · [In the sun](../evidence/circuit/blades-230/exit.jpg)
+[Before](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/blades-230/before.jpg) · [WebGL 2](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/blades-230/after.jpg) · [WebGPU](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/blades-230/gpu.jpg) · [In the sun](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/blades-230/exit.jpg)
 
-At the start of the [previous ride](../evidence/circuit/cover-229/turn.mp4) the grass under Selene's belly flickered black as she turned under the stand. The soil had already lost most of its direct sunlight, but the tips of the grass still received a full horse shadow. The roof now attenuates that moving shadow equally on grass and soil. The WebGL shader also accounts for the position of each clump before looking up the roof.
+At the start of the [previous ride](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/cover-229/turn.mp4) the grass under Selene's belly flickered black as she turned under the stand. The soil had already lost most of its direct sunlight, but the tips of the grass still received a full horse shadow. The roof now attenuates that moving shadow equally on grass and soil. The WebGL shader also accounts for the position of each clump before looking up the roof.
 
 ## Check the result
 

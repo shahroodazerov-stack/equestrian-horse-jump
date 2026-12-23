@@ -2,7 +2,7 @@
 
 The shoe previously rotated tufts to match its heading at the instant of contact. Grass now folds in its original bearing. It yields over four simulation ticks on landing and six during an ordinary stride. At release part of the grass springs up quickly. A crease lingers as the rest recovers. The effect is deliberately small at riding distance.
 
-![Hind shoe settling into grass, left to right](../evidence/circuit/yield.jpg)
+![Hind shoe settling into grass, left to right](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/yield.jpg)
 
 Schooling ticks 761, 763, 765 and 767 show the first hind support after the fence. Rows show the old and new compact WebGL 2 views followed by the denser WebGPU view. The difference in coverage between those paths is still conspicuous near the ground. The hoof masks much of the grass deformation.
 

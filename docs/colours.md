@@ -2,7 +2,7 @@
 
 At 1:34:41 in horse1.mp4 the turned scarlet collar and breast badge stand out against the navy coat. At 1:34:49 the colour still reads as the rider turns to the next fence. In the follow view at 37–41 seconds of horse2.mp4 the dark jacket and white breeches remain the dominant shapes.
 
-[Close-up before and after](../evidence/circuit/facings-282/compare.mp4) · [Approach](../evidence/circuit/facings-282/turn.jpg) · [Three jackets under floodlights](../evidence/circuit/facings-282/riders.jpg)
+[Close-up before and after](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/facings-282/compare.mp4) · [Approach](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/facings-282/turn.jpg) · [Three jackets under floodlights](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/facings-282/riders.jpg)
 
 The navy, burgundy and green coats now have scarlet, midnight and gold facings with pale piping. The rolled panels meet at the back. Both edges turn in so grass cannot show through between the white stock and jacket in profile. A small original horseshoe shield is stitched into the left breast texture and follows the shoulder. The cross-country vest keeps its bib.
 

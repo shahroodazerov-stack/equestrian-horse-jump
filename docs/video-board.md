@@ -1,6 +1,6 @@
 # Video board geometry · 0.10.264
 
-[Compact board](../evidence/circuit/relay-264/board.mp4) · [Full board](../evidence/circuit/relay-264/gpu.mp4)
+[Compact board](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/relay-264/board.mp4) · [Full board](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/relay-264/gpu.mp4)
 
 Watch the screen in the background of an Athens ride. At 12 refreshes per simulation second at most, it runs a second camera on a small stage. The feed previously used all 350,000 body triangles even in a 192 × 128 render target. The first 40,002 vertices in the subdivided Cinematic mesh are the vertices of the original sculpt. The new feed uses the 80,000 triangles joining those vertices, with the live pose, skin weights, pigment, normals, muscle corrections and the same 205 joints. It shares the attribute buffers. It has one separate index buffer. The main camera, shadows and other detail modes retain their prior geometry.
 

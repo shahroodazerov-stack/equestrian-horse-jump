@@ -1,6 +1,6 @@
 # Keeping the two arena screens readable
 
-[Follow the approach](../evidence/circuit/relay.mp4) or [inspect the two boards](../evidence/circuit/relay.png). The crops show the far end of Athens in the software WebGPU replay from ticks 510–710. The first image in each pair comes from the flag update. The second includes the new housings and the eye change. The 41 views are shown at two thirds of simulation speed. Magnification uses nearest neighbour sampling to preserve the affected rows.
+[Follow the approach](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/relay.mp4) or [inspect the two boards](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/relay.png). The crops show the far end of Athens in the software WebGPU replay from ticks 510–710. The first image in each pair comes from the flag update. The second includes the new housings and the eye change. The 41 views are shown at two thirds of simulation speed. Magnification uses nearest neighbour sampling to preserve the affected rows.
 
 The feed showed the horse upside down. The texture origin on the WebGPU render target is at the top. The display now flips its vertical texture coordinates when it first receives that feed. On WebGL 2 it keeps the original orientation. The main camera and input directions are unchanged.
 

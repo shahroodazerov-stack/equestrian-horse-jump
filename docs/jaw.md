@@ -1,8 +1,8 @@
 # The rider over the fence · 0.10.31
 
-[Follow the same Athens jump from the rider and trackside cameras](../evidence/circuit/neck-ride.mp4)
+[Follow the same Athens jump from the rider and trackside cameras](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/neck-ride.mp4)
 
-![Paired profiles at rest and leaning forward, earlier game on the left](../evidence/circuit/jaw.jpg)
+![Paired profiles at rest and leaning forward, earlier game on the left](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/jaw.jpg)
 
 The left column shows 0.10.30. On the right, the eyebrows have individual hairs that follow the skin as the rider focuses. A wider, curved lower lid fades into the cheek. The neck uses the changing angle of the jaw to pick up the direction and colour of the light. The skull and neck remain separate meshes. The angle of the jaw is still visible, particularly in the light under the ear.
 

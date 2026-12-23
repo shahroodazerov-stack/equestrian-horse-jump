@@ -1,6 +1,6 @@
 # Competition hair and neck flexion · 0.10.41
 
-[Watch the Athens jump](../evidence/circuit/stock-ride.mp4) at 24 fps with the previous build above and the current one below. Both runs use the same 36 replay samples with compact scenery. The [matched still](../evidence/circuit/stock-ride.jpg) uses full scenery. Chromium software WebGL 2 supplied the frames offline. Playback speed says nothing about GPU frame rate.
+[Watch the Athens jump](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/stock-ride.mp4) at 24 fps with the previous build above and the current one below. Both runs use the same 36 replay samples with compact scenery. The [matched still](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/stock-ride.jpg) uses full scenery. Chromium software WebGL 2 supplied the frames offline. Playback speed says nothing about GPU frame rate.
 
 In horse1.mp4 around 1:19:59 the rider keeps looking down the course while opening the hip. In horse2.mp4 at 00:13–15 the helmet reads as a compact silhouette from behind. Neither clip resolves individual hairs. The coil, tones and shadow are original design choices.
 

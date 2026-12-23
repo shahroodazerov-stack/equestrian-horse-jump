@@ -2,9 +2,9 @@
 
 At 5116–5119 seconds of the long competition the camera pans past people gathered at the blue wall. There is a stagger between the people at the rail and the people watching from the higher platform. The camera crosses the group quickly. The original recording does not resolve individual eyes or clothing details.
 
-[Four-second movement study](../evidence/circuit/guests.mp4) · The two platforms share one skinned draw. For inspection the rest of the stadium is hidden and an artificial target passes from left to right at eight metres per second. The clip was assembled from 96 software-rendered frames at 24 fps. It is not a live frame rate measurement.
+[Four-second movement study](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/guests.mp4) · The two platforms share one skinned draw. For inspection the rest of the stadium is hidden and an artificial target passes from left to right at eight metres per second. The clip was assembled from 96 software-rendered frames at 24 fps. It is not a live frame rate measurement.
 
-![Previous figures and the new guests on two rendering paths](../evidence/circuit/guests.jpg)
+![Previous figures and the new guests on two rendering paths](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/guests.jpg)
 
 The top row shows the previous and current WebGL 2 figures. The second shows WebGPU at two different times. All four use the same inspection camera inside an Athens Challenge replay. Each guest has a planted base, a torso that turns at the waist and a head that can glance separately. Programme readers look down at intervals. People with binoculars or a camera turn their upper bodies to keep the eyepieces and hands together.
 

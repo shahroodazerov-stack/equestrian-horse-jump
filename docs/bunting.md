@@ -1,6 +1,6 @@
 # Printed panels at the rail
 
-[Compare the printed panels](../evidence/circuit/bunting.jpg) in Athens and Rome. The first row shows the prior WebGL 2 view. The next rows show the revised WebGL 2 and WebGPU views. Look between the photographers and the front row of seats for the lettering, the stitched hem and round eyelets. These are compact inspection views on software Chromium.
+[Compare the printed panels](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/bunting.jpg) in Athens and Rome. The first row shows the prior WebGL 2 view. The next rows show the revised WebGL 2 and WebGPU views. Look between the photographers and the front row of seats for the lettering, the stitched hem and round eyelets. These are compact inspection views on software Chromium.
 
 In the pan at 1:20:25–27 of the long competition upload, the blue, yellow and green panels run just beneath the front railing. The game stretched a narrow strip of print over a taller piece of fabric. The new layout uses the panel proportions to size the print. It also places the folded edges, stitching and fasteners inside the UV margins. The colours and lettering use the game's own artwork.
 

@@ -1,6 +1,6 @@
 # Carrying speed into the turn
 
-[Watch the right turn from Follow](../evidence/circuit/banking.mp4). The school replay starts just behind the white fence at tick 1670. The rider looks into the turn as the horse rolls under the seat. In horse1.mp4 around 1:22:21 the bend begins with pronounced inward lean before the horse straightens for the line. The rear view in horse2.mp4 around 0:36–0:39 gives a useful comparison for returning to the centre line. The angles here are an artistic approximation.
+[Watch the right turn from Follow](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/banking.mp4). The school replay starts just behind the white fence at tick 1670. The rider looks into the turn as the horse rolls under the seat. In horse1.mp4 around 1:22:21 the bend begins with pronounced inward lean before the horse straightens for the line. The rear view in horse2.mp4 around 0:36–0:39 gives a useful comparison for returning to the centre line. The angles here are an artistic approximation.
 
 The barrel now takes a greater share of the lateral load at canter. The adjustment blends in between 3.5 and 5.92 m/s and tapers during flight. Collection reduces it. Steering, terrain crossfall, the path and the hoof anchors use the same inputs as before. The rider remains more upright than the saddle.
 

@@ -1,6 +1,6 @@
 # Around the stands · 0.10.26
 
-![The same stand at the same time in the previous and current versions](../evidence/circuit/grandstand-faces.jpg)
+![The same stand at the same time in the previous and current versions](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/grandstand-faces.jpg)
 
 The upper frame shows 0.10.25, the lower frame 0.10.26. Both use the same Athens schooling replay at tick 1270. Look at the row behind the front rail, then follow the aisle up to the waving flags. The rider is hidden in this study.
 

@@ -1,6 +1,6 @@
 # Shoulder and flank on the Performance horse · 0.10.326
 
-[WebGL2 comparison](../evidence/circuit/compact-shape-326/gl.mp4) · [WebGPU comparison](../evidence/circuit/compact-shape-326/gpu.mp4)
+[WebGL2 comparison](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/compact-shape-326/gl.mp4) · [WebGPU comparison](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/compact-shape-326/gpu.mp4)
 
 Look just behind the front leg and ahead of the stifle. In the competition footage at 5900.55–5904.55 seconds in horse1.mp4, the light breaks around these features as the bay turns. The rear view of the grey at 61–64 seconds in horse2.mp4 shows the roundness of the two hindquarters as the legs move underneath.
 

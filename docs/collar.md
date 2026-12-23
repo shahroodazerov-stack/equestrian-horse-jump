@@ -1,10 +1,10 @@
 # Eyes under the visor · 0.10.144
 
-![WebGL inspection crops with the previous build above](../evidence/circuit/lids.jpg)
+![WebGL inspection crops with the previous build above](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/lids.jpg)
 
 The upper lid casts a soft shadow over both the white and iris. The opening narrows toward the corners and a small reflection follows the moist lower margin. Irregular radial colouring and a lighter ring around the pupil follow each eye as the rider changes focus. The face remains stylized, with very smooth cheeks and a fairly still mouth.
 
-![The neck and collar in WebGPU before on the left and after on the right](../evidence/circuit/collar.jpg)
+![The neck and collar in WebGPU before on the left and after on the right](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/collar.jpg)
 
 The close camera in WebGPU revealed angular bands where the neck enters the stock. The full mesh now has 72 points around each of 37 rings. The compact mesh keeps 22 points per ring. The left image is the 0.10.141 WebGPU study and the right is the new build, both at tick 748. Slight facets still show under the jaw. Software rendering cannot establish sustained frame times.
 

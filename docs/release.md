@@ -39,7 +39,7 @@ The notes below describe the earlier look. Some of the tests they name were remo
 
 ## Previous build · 0.10.471
 
-[Follow camera at the first fence](../evidence/circuit/riding-light-471/arenas.jpg) shows Athens on WebGL 2 above Geneva on WebGPU. Both use the same recorded approach at tick 748. The venues have different lighting and scenery settings, so use these as visual references only.
+[Follow camera at the first fence](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/riding-light-471/arenas.jpg) shows Athens on WebGL 2 above Geneva on WebGPU. Both use the same recorded approach at tick 748. The venues have different lighting and scenery settings, so use these as visual references only.
 
 The ten jumping venues and the dressage court now transfer diffuse light to the moving horse, rider and tack in Cinematic. The game traces 1,492,344 rays once per arena load through the existing one-metre grid. Each point stores light arriving from six directions. Surfaces blend three directional samples according to the world-space normal. A shaded patch of ground returns less light to the underside of the horse. Cross-country keeps its terrain lighting.
 
@@ -47,37 +47,37 @@ The 213,192-byte texture is released on course changes. The transfer affects ind
 
 ## Previous build · 0.10.470
 
-The [slow-motion comparison](../evidence/circuit/collection-470/impulse.mp4) shows the first cross-country takeoff and landing at one tenth speed. The panels share a camera, pose clock and input. The last short interval of flight now shares its change in velocity between the surrounding poses. The change spans about 83 ms around contact. It affects trunk and rider motion only. The fixed simulation continues to determine collision, landing time, score and shoe placement.
+The [slow-motion comparison](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/collection-470/impulse.mp4) shows the first cross-country takeoff and landing at one tenth speed. The panels share a camera, pose clock and input. The last short interval of flight now shares its change in velocity between the surrounding poses. The change spans about 83 ms around contact. It affects trunk and rider motion only. The fixed simulation continues to determine collision, landing time, score and shoe placement.
 
-In the [two-route comparison](../evidence/circuit/collection-470/travel.json), the maximum change in vertical travel between consecutive 120 Hz steps fell from 42.1 to 8.0 mm at the withers on takeoff and from 47.5 to 5.0 mm at the croup on landing. These are pose measurements. The front shoulder stretches about 10 mm further relative to the trunk on departure. Peak glove travel is unchanged. All four shoe transforms matched across 2,940 samples. The interpolation check in `tests/field-load.ts` covers 70 takeoffs and 70 landings at eighth-tick intervals.
+In the [two-route comparison](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/collection-470/travel.json), the maximum change in vertical travel between consecutive 120 Hz steps fell from 42.1 to 8.0 mm at the withers on takeoff and from 47.5 to 5.0 mm at the croup on landing. These are pose measurements. The front shoulder stretches about 10 mm further relative to the trunk on departure. Peak glove travel is unchanged. All four shoe transforms matched across 2,940 samples. The interpolation check in `tests/field-load.ts` covers 70 takeoffs and 70 landings at eighth-tick intervals.
 
 ## Previous build · 0.10.469
 
-The [side](../evidence/circuit/dapples-469/side.jpg) and [rear three-quarter](../evidence/circuit/dapples-469/rump.jpg) views show the old coat above the new one. Pale centres overlap in three dimensions. Darker hair breaks up the edges, with the strongest variation around the quarters. The marks stay attached as the skin stretches and fade as the horse gets smaller on screen.
+The [side](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/dapples-469/side.jpg) and [rear three-quarter](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/dapples-469/rump.jpg) views show the old coat above the new one. Pale centres overlap in three dimensions. Darker hair breaks up the edges, with the strongest variation around the quarters. The marks stay attached as the skin stretches and fade as the horse gets smaller on screen.
 
 Selecting Selene generates one 96 × 96 × 96 single-channel texture (864 KiB). The other horses use their previous shader without the two additional samples. The volume test checks gradients across all three wrap directions. The rendering test sees each side of the horse, goes through a fence effort and returns to the same frame.
 
 ## Previous build · 0.10.468
 
-In the [blink](../evidence/circuit/lashes-468/blink.png) and [turn](../evidence/circuit/lashes-468/corners.png), the old lashes are above the new ones. The [renderer comparison](../evidence/circuit/lashes-468/engines.png) puts WebGL above WebGPU. A few isolated tips still break into dots on the closed lid. Compact uses the painted lid margin alone.
+In the [blink](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/lashes-468/blink.png) and [turn](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/lashes-468/corners.png), the old lashes are above the new ones. The [renderer comparison](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/lashes-468/engines.png) puts WebGL above WebGPU. A few isolated tips still break into dots on the closed lid. Compact uses the painted lid margin alone.
 
 Five sections follow each shaft. Coverage falls from a dark core to transparent edges to keep fine hairs from blinking in and out between pixels. The root test follows both eyes on all three riders over 37 poses each. All 26,418 samples stay within a micrometre of the moving lid margin and the closed pose returns exactly on rewind.
 
 ## Previous build · 0.10.467
 
-The [front view](../evidence/circuit/bridge-467/front.jpg) and [turned view](../evidence/circuit/bridge-467/turn.jpg) show the old contours above the new ones. Elena keeps her shallow dip, Marcus has the broader bridge and Marta has the most projection. Each nose retains a slight difference between left and right.
+The [front view](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/bridge-467/front.jpg) and [turned view](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/bridge-467/turn.jpg) show the old contours above the new ones. Elena keeps her shallow dip, Marcus has the broader bridge and Marta has the most projection. Each nose retains a slight difference between left and right.
 
 The test measures how far the surface normal turns in the horizontal plane from the centre to a point 2 mm to either side. Maximum turn on the full meshes drops from 46, 35 and 49 degrees to 24, 21 and 24 degrees. The compact meshes stay below 25 degrees. The existing expression, visor and tear line checks also pass.
 
 ## Previous build · 0.10.466
 
-The [portrait study](../evidence/circuit/diffusion-466/light.jpg) shows build 465 on top and this build below. A 3.35 mm Gaussian samples the surface when the head is built. For each light, the renderer uses the average and directional variation of nearby normals to estimate how much light would return through the skin. More red light takes this path than blue. The glossy reflection, local shadow and pigment keep their original resolution.
+The [portrait study](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/diffusion-466/light.jpg) shows build 465 on top and this build below. A 3.35 mm Gaussian samples the surface when the head is built. For each light, the renderer uses the average and directional variation of nearby normals to estimate how much light would return through the skin. More red light takes this path than blue. The glossy reflection, local shadow and pigment keep their original resolution.
 
 Tests compare that broad component with surface integration at 15,015 combinations of position and light direction. Across the three heads and two mesh sizes, root mean square error falls from 0.074–0.100 for the point sample to 0.0062–0.0087 with the approximation. This is a test of the lighting calculation. The simulation still assumes a fixed scattering distance and carries the local profile with expressions.
 
 ## Previous build · 0.10.465
 
-The [three riders](../evidence/circuit/complexion-465/cheeks.jpg) are shown from the front and at a turn under the same light. Elena has small clusters on each cheek, Marcus has fewer sun marks and Marta has a denser band over the bridge of her nose. The colour stays attached to the skin as the rider concentrates or breathes out.
+The [three riders](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/complexion-465/cheeks.jpg) are shown from the front and at a turn under the same light. Elena has small clusters on each cheek, Marcus has fewer sun marks and Marta has a denser band over the bridge of her nose. The colour stays attached to the skin as the rider concentrates or breathes out.
 
 Tests compare the two texture sizes in 2.5 mm squares across the nose and cheeks. The blue channel, where the marks are strongest, differs by 0.53 to 0.84 levels out of 255 in root mean square. The expression check now has a separate range of spot counts for each rider and detail level. The same checks for edge seams, eyebrow coverage and beard roots still apply.
 
@@ -85,13 +85,13 @@ The WebGPU Athens night ride also reproduced the original Cinematic Follow frame
 
 ## Previous build · 0.10.464
 
-The [lamp bank](../evidence/circuit/glare-464/bank.jpg) and [infield view](../evidence/circuit/glare-464/infield.jpg) show the older floodlights above the new version. Warm or cool highlights retain their colour as they spread. The lens removes the scattered fraction from the source before redistributing it so a flat image stays flat.
+The [lamp bank](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/glare-464/bank.jpg) and [infield view](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/glare-464/infield.jpg) show the older floodlights above the new version. Warm or cool highlights retain their colour as they spread. The lens removes the scattered fraction from the source before redistributing it so a flat image stays flat.
 
 Cinematic uses two quarter-width, quarter-height floating point buffers. Three filter passes process the existing scene colour, with no extra render of the arena. WebGL requires half-float render targets. Both renderers scored 71, 53, 34 and 25 in the red channel at increasing distances from the bright test patch on a background of 25. A dimmer patch left the background unchanged. Both recovered the identical image after resizing and tracked the patch when moved.
 
 ## Previous build · 0.10.463
 
-The [red-orange planter](../evidence/circuit/geranium-463/flowers.jpg) shows the preceding build above this one. [Three other colours](../evidence/circuit/geranium-463/varieties.jpg) share the same cutout sheet, with variation in size, angle, vein pattern and leaf colour. Each blossom grows on a short stem from its cluster, and the outer leaves curl over the terracotta rim.
+The [red-orange planter](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/geranium-463/flowers.jpg) shows the preceding build above this one. [Three other colours](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/geranium-463/varieties.jpg) share the same cutout sheet, with variation in size, angle, vein pattern and leaf colour. Each blossom grows on a short stem from its cluster, and the outer leaves curl over the terracotta rim.
 
 A white corner of the texture keeps the clay, jump wings and support hardware opaque. Pot and post share one draw after batching. Each planter uses 3,018 triangles at full detail or 726 in Performance. The plant tests check the sheet boundaries, normals and paint after merging. The separate fence tests check contact shadows at both detail settings.
 
@@ -99,39 +99,39 @@ The longer foreleg check for build 459 also finished across 216 Challenge effort
 
 ## Previous build · 0.10.462
 
-The [Athens green wing](../evidence/circuit/laurel-462/carving.jpg) shows build 461 on top and build 462 below. At 152 fence positions the branches are now tapered leaves, with broad curved faces meeting a darker cut edge. A capped frame supports the stem. Full detail adds a contrasting midrib and domed fasteners. The compact shape keeps the roll of the surface without the small hardware.
+The [Athens green wing](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/laurel-462/carving.jpg) shows build 461 on top and build 462 below. At 152 fence positions the branches are now tapered leaves, with broad curved faces meeting a darker cut edge. A capped frame supports the stem. Full detail adds a contrasting midrib and domed fasteners. The compact shape keeps the roll of the surface without the small hardware.
 
 The shape check covers 552 leaves across the course heights, both sides and both detail settings. Every tip stays at least 22 mm below the crosspiece. The leaf edges remain outside the scored opening.
 
 ## Previous build · 0.10.461
 
-The [red](../evidence/circuit/pickets-461/brick.jpg) and [teal](../evidence/circuit/pickets-461/teal.jpg) wings show the previous design on top and the new design below. Five upright planks follow a common curve across 11 mm seams. The outer post sits on its foot. Crosspieces touch the front and back faces of the planks and reach both uprights. The full version adds two narrow brass lines around each row of fasteners.
+The [red](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/pickets-461/brick.jpg) and [teal](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/pickets-461/teal.jpg) wings show the previous design on top and the new design below. Five upright planks follow a common curve across 11 mm seams. The outer post sits on its foot. Crosspieces touch the front and back faces of the planks and reach both uprights. The full version adds two narrow brass lines around each row of fasteners.
 
 These wing styles occur at 324 fence positions. The shape test checks both sides of the jump and both detail levels at each width and height, with 148 panels in all. Even at the shortest fences the slats stay below the cap. Each wing still batches with the fixed obstacle and the moving rails have their own transforms.
 
 ## Previous build · 0.10.460
 
-The first Athens combination [on approach](../evidence/circuit/ground-line-460/approach.jpg) and [at hoof height](../evidence/circuit/ground-line-460/planks.jpg), plus the [green combination](../evidence/circuit/ground-line-460/green.jpg), show build 459 above this build. Both eight-plank panels sit squarely on their own sills. The 12 mm gaps run through the full thickness. The ground line stays at least 20 mm in front of the lowest fixed pole and the top poles still drop independently.
+The first Athens combination [on approach](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/ground-line-460/approach.jpg) and [at hoof height](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/ground-line-460/planks.jpg), plus the [green combination](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/ground-line-460/green.jpg), show build 459 above this build. Both eight-plank panels sit squarely on their own sills. The 12 mm gaps run through the full thickness. The ground line stays at least 20 mm in front of the lowest fixed pole and the top poles still drop independently.
 
 These panels occur at 302 positions across 3.85, 4 and 4.3 metre openings. The compact version keeps the same profile, stripe and spacing and omits the bolt heads. The pieces share each fence’s existing draw and receive the contact shadows on the course surface.
 
 ## Previous build · 0.10.459
 
-[Standing and takeoff](../evidence/circuit/carpus-459/radius.jpg) and [a view behind the elbow](../evidence/circuit/carpus-459/clearance.jpg) show build 458 above this build. At rest Thalia’s front cannon is 11 mm shallower through the midpoint and the forearm is 26–31 mm slimmer through the flexors. During flight the shoulder moves forward by up to 23 mm and the back of the forearm compresses against the folded leg. The closest elbow to fetlock spacing between 18% and 72% of flight on the recorded build 412 Challenge joint inputs across all ten venues was 241 mm.
+[Standing and takeoff](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/carpus-459/radius.jpg) and [a view behind the elbow](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/carpus-459/clearance.jpg) show build 458 above this build. At rest Thalia’s front cannon is 11 mm shallower through the midpoint and the forearm is 26–31 mm slimmer through the flexors. During flight the shoulder moves forward by up to 23 mm and the back of the forearm compresses against the folded leg. The closest elbow to fetlock spacing between 18% and 72% of flight on the recorded build 412 Challenge joint inputs across all ten venues was 241 mm.
 
 A smooth transfer of skinning weights between the knee and the two adjoining shafts limits local stretching. In 1,670 replay poses across five rides, 4,448 of 2,798,085 measured knee triangles fell outside 50–150% of rest area, down from 13,411 in the build 412 reference. All 6,680 shoe transforms matched. The separate contact test counts edges through distant triangles of the lower foreleg at eight poses above the first Athens Challenge spread. Crossings fell from 657 to 67 on Performance, 1,334 to zero on Balanced and 2,626 to zero on Cinematic. The elbow still touches and sometimes penetrates the breast higher up.
 
 ## Previous build · 0.10.458
 
-[Close view of two jump phases](../evidence/circuit/elbow-458/fold.jpg) compares 457 above this build. The fitted correction transfers the surface and normals on each side of the chest as its own elbow closes. On eight poses of the first Athens spread, counts of non-adjacent edges crossing the skin in the forearm and chest region fell from 2,143 to 605 in Performance, 4,446 to 673 in Balanced and 9,235 to 1,445 in Cinematic. The comparison holds the ride, lead and all other corrections fixed. Each count represents intersecting edges on one mesh across those poses. A tight crease is still visible in full flexion. The test also checks the rear fold separately.
+[Close view of two jump phases](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/elbow-458/fold.jpg) compares 457 above this build. The fitted correction transfers the surface and normals on each side of the chest as its own elbow closes. On eight poses of the first Athens spread, counts of non-adjacent edges crossing the skin in the forearm and chest region fell from 2,143 to 605 in Performance, 4,446 to 673 in Balanced and 9,235 to 1,445 in Cinematic. The comparison holds the ride, lead and all other corrections fixed. Each count represents intersecting edges on one mesh across those poses. A tight crease is still visible in full flexion. The test also checks the rear fold separately.
 
 ## Previous build · 0.10.457
 
-[Standing views](../evidence/circuit/sternum-457/standing.jpg) and [the first spread](../evidence/circuit/sternum-457/flight.jpg) compare build 456 above build 457. The depth difference between horizontal sections at 1.00 and 1.21 metres increased from 36–57 to 107–124 mm across six mounts and three detail levels. The rest shape uses the original skeleton, skin weights and girth placement. The unchanged shoulder test exercises both directions of blade and elbow movement. The elbow region can still pinch and the forearm can intersect the chest in a very tight fold.
+[Standing views](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/sternum-457/standing.jpg) and [the first spread](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/sternum-457/flight.jpg) compare build 456 above build 457. The depth difference between horizontal sections at 1.00 and 1.21 metres increased from 36–57 to 107–124 mm across six mounts and three detail levels. The rest shape uses the original skeleton, skin weights and girth placement. The unchanged shoulder test exercises both directions of blade and elbow movement. The elbow region can still pinch and the forearm can intersect the chest in a very tight fold.
 
 ## Previous build · 0.10.456
 
-At full detail each front and rear helmet strap carries a 40 mm repeating woven pattern with sixteen stitches per edge. The four pieces share a draw and a second draw covers both stepped fasteners. Compact keeps the smooth straps and lighter hardware. [Three riders in profile](../evidence/circuit/retention-456/harness.jpg) shows 0.10.455 above this build. The fit tests cover all three head shapes, non-degenerate texture coordinates, normal length, disposal, hardware bounds and ear clearance. Stitching is surface relief and the fasteners remain rigid.
+At full detail each front and rear helmet strap carries a 40 mm repeating woven pattern with sixteen stitches per edge. The four pieces share a draw and a second draw covers both stepped fasteners. Compact keeps the smooth straps and lighter hardware. [Three riders in profile](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/retention-456/harness.jpg) shows 0.10.455 above this build. The fit tests cover all three head shapes, non-degenerate texture coordinates, normal length, disposal, hardware bounds and ear clearance. Stitching is surface relief and the fasteners remain rigid.
 
 ## Previous build · 0.10.455
 
@@ -183,13 +183,13 @@ On the shared boundaries between terrain tiles, heights and RGB values interpola
 
 ## Previous build · 0.10.447
 
-[The approaches to fences 10 and 21](../evidence/circuit/woodland-447/approach.jpg) show the earlier field above the new view. Sixteen orthographic renders of the Attica trees fill the open stretch beyond the nearby groves. The same world positions appear in individual schools, linked practice and the full course. Two shared draws carry the distant silhouettes and their shadows. Each shadow follows nine samples of the underlying slope. Near foliage retains its moving branches.
+[The approaches to fences 10 and 21](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/woodland-447/approach.jpg) show the earlier field above the new view. Sixteen orthographic renders of the Attica trees fill the open stretch beyond the nearby groves. The same world positions appear in individual schools, linked practice and the full course. Two shared draws carry the distant silhouettes and their shadows. Each shadow follows nine samples of the underlying slope. Near foliage retains its moving branches.
 
 Run `node tools/bake-canopy.mjs` with the dev server running to render the sheet. `npx --no-install tsx tests/tree-line.ts` checks the same 35 viewpoints at both detail levels, including exact return to the start. The nearest added crown clears the 12,054 route samples by 51.8 m. The detail range reaches 348 m at full quality and 302 m in Performance. Distant crowns use flat views and have no independent branch motion.
 
 ## Previous build · 0.10.446
 
-[Close views of the timber fence](../evidence/circuit/cypress-446/sawn.jpg) show the old faces above the revised logs. The longer cuts have continuous fibres around knots, occasional splits and a darker contact line between timbers. The end sections have separate growth rings and radial cracks. The log surface follows the ellipse at each shared edge. The top and sawn ends retain hard normals. Hardware, flags and planting use a neutral swatch. Compact devices and missing downloads use the smaller procedural fallback.
+[Close views of the timber fence](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/cypress-446/sawn.jpg) show the old faces above the revised logs. The longer cuts have continuous fibres around knots, occasional splits and a darker contact line between timbers. The end sections have separate growth rings and radial cracks. The log surface follows the ellipse at each shared edge. The top and sawn ends retain hard normals. Hardware, flags and planting use a neutral swatch. Compact devices and missing downloads use the smaller procedural fallback.
 
 Run `tools/bake-cypress.sh` with g++ and libwebp to rebuild the sheet. `npx --no-install tsx tests/cypress.ts` checks every triangle for cut boundaries and 4,048 shared edges for normal continuity. `npx --no-install tsx tests/woodwork.ts` checks all 38 direct and alternative assemblies in both tiers. That includes 486 judged edge measurements per tier, 300 terrain rays and flag motion on rewind. The brush bundles and low stone shapes remain stylised.
 
@@ -201,37 +201,37 @@ Run `GPU=1 node tests/ford-image.mjs` with the dev server running for the full c
 
 ## Previous build · 0.10.444
 
-[The two crossings with the reflection pass disabled and enabled](../evidence/circuit/crossings-444/shallows.jpg) use the same ride, light and camera. Each ford fits a reflection plane to its own rolling terrain. The live pass projects the mount, tack, flags, brush or timber and shoreline through the surface. Ripples perturb the image while the fixed tree panorama supplies the distant horizon. The image fades from 32 to 52 m. It approximates one bounce off a locally planar surface, with a separate 512-pixel square target per ford.
+[The two crossings with the reflection pass disabled and enabled](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/crossings-444/shallows.jpg) use the same ride, light and camera. Each ford fits a reflection plane to its own rolling terrain. The live pass projects the mount, tack, flags, brush or timber and shoreline through the surface. Ripples perturb the image while the fixed tree panorama supplies the distant horizon. The image fades from 32 to 52 m. It approximates one bounce off a locally planar surface, with a separate 512-pixel square target per ford.
 
 Run `npx --no-install tsx tests/ford-plane.ts` and `npx --no-install tsx tests/water-projection.ts` for 12,100 sloping and 9,600 level reflection rays across both clip conventions. Fitting the two surfaces reduced RMS height residuals from 343 to 12 mm and 155 to 10 mm respectively. With the dev server running, `node tests/ford-image.mjs` compares both sides of the pass and checks the return frame after a seek between fences 11 and 26. Use `GPU=1` to exercise WebGPU.
 
 ## Previous build · 0.10.443
 
-[The old and new palm silhouettes](../evidence/circuit/fronds-443/crowns.jpg) use the same sun, lens and wind tick for the open bed and the timber tub. Each moving spray follows one section of the centre rib. Three blades separate along its length, with individual veins, edges and reach. A fixed bed now uses 8,111 triangles at full detail or 3,814 in Performance. The tubs use fewer.
+[The old and new palm silhouettes](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/fronds-443/crowns.jpg) use the same sun, lens and wind tick for the open bed and the timber tub. Each moving spray follows one section of the centre rib. Three blades separate along its length, with individual veins, edges and reach. A fixed bed now uses 8,111 triangles at full detail or 3,814 in Performance. The tubs use fewer.
 
 Run `npx --no-install tsx tests/planting.ts` for wind travel, the 1.22 m reserved radius, spray attachment and trackside visibility. The full palm has 272 sprays and the compact one has 120. The annuals tests cover the three cuts across each spray, texture decode and fallback. At long range the thin blades soften together, and individual stems share a wind phase within each bed.
 
 ## Previous build · 0.10.442
 
-[The Athens border at two distances](../evidence/circuit/annuals-442/beds.jpg) shows the old geometric stars above the new blooms. Twelve heads share one colour sheet and a matching relief map. Petal length, veins, pollen and folds come from a fixed seed, with separate drifts of colour across the bed. Performance mode keeps the cutout and skips the normal map. At long range the renderer uses the same head centres and shade with fewer triangles.
+[The Athens border at two distances](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/annuals-442/beds.jpg) shows the old geometric stars above the new blooms. Twelve heads share one colour sheet and a matching relief map. Petal length, veins, pollen and folds come from a fixed seed, with separate drifts of colour across the bed. Performance mode keeps the cutout and skips the normal map. At long range the renderer uses the same head centres and shade with fewer triangles.
 
 Rebuild the two WebPs with ImageMagick and `npx --no-install tsx tools/annuals.ts`. Run `npx --no-install tsx tests/annuals.ts` for unit normals, cutout edges and material lifetime. With the dev server running, `node tests/annuals.mjs` verifies the delivered colour and normal pixels against the generator, then supplies a corrupt file to check exact regeneration. The planting, bed-detail and fence-contact tests cover the placement of 364 beds per detail setting, camera changes, wind and shadows. The flower heads remain fixed while the palms move.
 
 ## Previous build · 0.10.441
 
-[The Athens wave before and after](../evidence/circuit/aegean-441/wing.jpg) shows the new continuous frame and layered foam. The inlay is visible on approach and from the landing side. Each wing is merged with the fixed parts of the jump. The original scoring widths, cups and rail release remain in place.
+[The Athens wave before and after](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/aegean-441/wing.jpg) shows the new continuous frame and layered foam. The inlay is visible on approach and from the landing side. Each wing is merged with the fixed parts of the jump. The original scoring widths, cups and rail release remain in place.
 
 Run `npx --no-install tsx tests/aegean.ts` to check the frame, open curl and foam depth on both faces in both detail settings. Across 23 rail configurations the painted frame and feet stay at least 16 mm beyond the end of the moving pole. With Vite running, `node tests/wing-rails.mjs` also checks 102 independent drops and reverse seeks across 70 assemblies.
 
 ## Previous build · 0.10.440
 
-[The reins on approach and over a fence](../evidence/circuit/bight-440/crest.jpg) show the old hand contact above the new loop. A moving surface follows the withers, saddle and mane, including the height of the button plaits. The loop starts as a hanging curve. Where the neck rises into it, a tension correction lifts the leather clear. The entire calculation uses the current pose, including during a reverse seek. The free length can vary as the rider feeds the reins. There is no force feedback into the bit. Dressage still has its separate double bridle and salute transfer.
+[The reins on approach and over a fence](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/bight-440/crest.jpg) show the old hand contact above the new loop. A moving surface follows the withers, saddle and mane, including the height of the button plaits. The loop starts as a hanging curve. Where the neck rises into it, a tension correction lifts the leather clear. The entire calculation uses the current pose, including during a reverse seek. The free length can vary as the rider feeds the reins. There is no force feedback into the bit. Dressage still has its separate double bridle and salute transfer.
 
 Run `npx --no-install tsx tests/bight.ts` to check motion, surface clearance and exact repeat frames. Use `FIELD=1` for cross-country and `FULL=1` for the detailed mesh. With Vite running, `BIGHT=1 node tests/saddlery.mjs` records seven views under fixed lighting and returns to the first.
 
 ## Previous build · 0.10.439
 
-[Close views of the buckles and the boot in flight](../evidence/circuit/billets-439/buckles.jpg) show the previous plate above the new fittings. Two pairs of buckles share one draw for the brass and one for the leather. The straps pass through leather keepers above a padded guard. Each full-detail strap has five punched holes. Performance uses solid strips. The straps follow breathing without simulating changes of buckle tension.
+[Close views of the buckles and the boot in flight](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/billets-439/buckles.jpg) show the previous plate above the new fittings. Two pairs of buckles share one draw for the brass and one for the leather. The straps pass through leather keepers above a padded guard. Each full-detail strap has five punched holes. Performance uses solid strips. The straps follow breathing without simulating changes of buckle tension.
 
 Run `npx --no-install tsx tests/billets.ts` for closed edges, open holes, mirrored roller and backing positions, and displacement at the two extremes of breathing. The existing girth test checks the fit over three horse meshes. The saddle studio adds a close view of the fastenings and a second view with the rider's boot in flight.
 
@@ -239,7 +239,7 @@ Run `npx --no-install tsx tests/billets.ts` for closed edges, open holes, mirror
 
 The new seat follows eighteen cross sections from cantle to pommel. One closed mesh replaces the three overlapping cushions. The forward flaps rise smoothly over the knee pads. A periodic calfskin normal map covers the seat and both flaps, with 264 stitches around the upper edge. Performance retains the shape and binding with fewer sections and no grain texture.
 
-[Seat and knee rolls](../evidence/circuit/saddler-438/seat.jpg) and [mounted on approach and in flight](../evidence/circuit/saddler-438/support.jpg) show the previous build above the new one. The saddle stays rigid and the girth buckle still has a square backing.
+[Seat and knee rolls](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/saddler-438/seat.jpg) and [mounted on approach and in flight](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/saddler-438/support.jpg) show the previous build above the new one. The saddle stays rigid and the girth buckle still has a square backing.
 
 Run `npx --no-install tsx tests/saddler.ts` to check the closed shell, left and right bearing heights, grain and disposal. With Vite running, `node tests/saddlery.mjs` records six views and checks that the approach frame survives a seek. Repeat with `GPU=1` or `LOW=1`.
 
@@ -247,7 +247,7 @@ Run `npx --no-install tsx tests/saddler.ts` to check the closed shell, left and 
 
 The new left and right corrective shapes follow the angle of the thigh, lower leg and stifle relative to the trunk. They taper away as the leg reaches and folds. The shape eases off at speed and progressively hands over to the jump fold on takeoff. Across five Athens efforts its influence changed by at most 14.9 percentage points per simulation tick, and seeking to three earlier poses reproduced both weights exactly. The body, short hairs and normals share the field, with a softer highlight on the outside of the thigh. The dock, hocks, hoof targets and physics remain fixed. The crease is still visible when the joint closes.
 
-In the neutral stance the largest horizontal step in the posterior profile at 25 mm vertical intervals fell from 50–66 mm to 13–19 mm across six mounts, both hind legs and three levels of detail. The regression test intersects the actual mesh edges and checks the surface directions through the correction. The [Thalia](../evidence/circuit/stride-437/thalia.jpg) and [Selene](../evidence/circuit/stride-437/selene.jpg) studies show the earlier shape on the left and the new one on the right under the same studio lights.
+In the neutral stance the largest horizontal step in the posterior profile at 25 mm vertical intervals fell from 50–66 mm to 13–19 mm across six mounts, both hind legs and three levels of detail. The regression test intersects the actual mesh edges and checks the surface directions through the correction. The [Thalia](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/stride-437/thalia.jpg) and [Selene](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/stride-437/selene.jpg) studies show the earlier shape on the left and the new one on the right under the same studio lights.
 
 ## Previous build · 0.10.436
 
@@ -257,13 +257,13 @@ The highest-resolution inner corner on one eye opened to 3.939 mm after the glob
 
 The Geneva Cinematic pass builds a 2.11 MiB field of illuminated and total density from the same panels as the visible ceiling. Each source contributes in proportion to its area and luminance, with a fourth-power cosine beam and a soft edge. A finite source area limits brightness directly beneath a panel. The overhead direction is an approximation shared across the ceiling and the field omits moving shadows.
 
-The regression fixture compares 12,707 cells against the full grid of 525 lights, including the three closest layers beneath each source and the narrower gap at the end walls. The largest difference was under half a step on an eight-bit scale. See [the ceiling](../evidence/circuit/bridges-435/overhead.jpg) and [the approach](../evidence/circuit/bridges-435/approach.jpg), before above and after below.
+The regression fixture compares 12,707 cells against the full grid of 525 lights, including the three closest layers beneath each source and the narrower gap at the end walls. The largest difference was under half a step on an eight-bit scale. See [the ceiling](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/bridges-435/overhead.jpg) and [the approach](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/bridges-435/approach.jpg), before above and after below.
 
 ## Previous build · 0.10.434
 
 Each of the four outdoor banks has its own channel in a 4.22 MiB volume. Their positions and aiming directions follow the 21 m masts and tilted frames. The beam softens at its edge and falls away below the visor. Square-root encoding keeps the faint light at the opposite rail. The camera integrates the energy and mean distance along each beam before evaluating forward scattering at that distance. Opaque surfaces stop the view ray. Each bank is treated as one source and the light field omits shadows from obstacles.
 
-See the warmer [west bank](../evidence/circuit/floodlight-434/warm.jpg) and cooler views in [Doha](../evidence/circuit/floodlight-434/doha.jpg) and [Athens](../evidence/circuit/floodlight-434/athens.jpg), with the previous appearance above the new one. The camera chart checks the two tints, unobstructed central view, close neutral panel and restoration after turning. Tests also compare all four channels to the fixture angles and distance falloff at two sets of mast positions.
+See the warmer [west bank](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/floodlight-434/warm.jpg) and cooler views in [Doha](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/floodlight-434/doha.jpg) and [Athens](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/floodlight-434/athens.jpg), with the previous appearance above the new one. The camera chart checks the two tints, unobstructed central view, close neutral panel and restoration after turning. Tests also compare all four channels to the fixture angles and distance falloff at two sets of mast positions.
 
 ## Previous build · 0.10.433
 
@@ -271,7 +271,7 @@ Cinematic on WebGL 2 and WebGPU integrates single scattering in the eight daytim
 
 Twenty-four jittered samples per pixel stop at the first opaque surface or 144 m. The sun scatters most strongly when looking towards it. The pattern is fixed across seeks. The field uses static casters and a smooth vertical density profile. Riders and moving poles occlude the view but do not cast individual shafts. Night lighting still uses its existing fog.
 
-Compare the same views with scattering off above and on below in [Rome](../evidence/circuit/airlight-433/rome.jpg), [Paris](../evidence/circuit/airlight-433/paris.jpg) and [Monaco](../evidence/circuit/airlight-433/monaco.jpg). The CPU fixture checks projected cover and crown transmission. The browser chart compares lit, shaded, near, far, forward and reverse views on both renderers.
+Compare the same views with scattering off above and on below in [Rome](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/airlight-433/rome.jpg), [Paris](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/airlight-433/paris.jpg) and [Monaco](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/airlight-433/monaco.jpg). The CPU fixture checks projected cover and crown transmission. The browser chart compares lit, shaded, near, far, forward and reverse views on both renderers.
 
 ## Previous build · 0.10.432
 
@@ -279,7 +279,7 @@ Compare the same views with scattering off above and on below in [Rome](../evide
 
 In a side view the iris used to sit behind the lower lid, with the white of the eye ending in a sharp corner. A convex section now supports the central cornea. Both lids roll across it, with a small pink fold near the tear duct and a separate crease above each rider’s lashes. Short lashes fill the roots between the longer ones.
 
-* [Before and after](../evidence/circuit/orbit-432/eyes.jpg) shows three angles under fixed light. [Elena’s blink](../evidence/circuit/orbit-432/blink.mp4) plays at one sixth speed. The studio renders every simulation tick and revisits the first and closed poses.
+* [Before and after](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/orbit-432/eyes.jpg) shows three angles under fixed light. [Elena’s blink](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/orbit-432/blink.mp4) plays at one sixth speed. The studio renders every simulation tick and revisits the first and closed poses.
 * `tests/visor.ts` checks 240 vertical sections across three riders, two resolutions, two eyes and four poses. The surface projects ahead of the chord between the lids in each one. Gaze still moves the iris and refracted pupil separately from the mesh.
 * `BLINK=1 RIDERS=0 node tests/portrait-studio.mjs` captures all 42 frames. Individual lashes can still disappear at distance. Compact portraits keep the dark lash line without individual strands.
 
@@ -289,7 +289,7 @@ In a side view the iris used to sit behind the lower lid, with the white of the 
 
 The nose tip now rolls under into a narrower septum. Two rounded cartilages keep the silhouette smooth as the key light travels across the face. The nostrils lift with the cheek on approach and open farther to the side as the rider breathes out.
 
-* [Front](../evidence/circuit/bridge-431/bridge.jpg) and [side](../evidence/circuit/bridge-431/profile.jpg) views of all three riders. The upper row shows the previous build.
+* [Front](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/bridge-431/bridge.jpg) and [side](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/bridge-431/profile.jpg) views of all three riders. The upper row shows the previous build.
 * `tests/expression.ts` checks the variation in surface normals across the midline. It follows both wings of each nose through contact and exhalation and checks all 43,104 detailed or 12,024 compact triangles for inversion at four points in the motion.
 * Both expressions still follow the recorded ride clock. These shapes approximate a breath through the upper lip and nose. They do not simulate airflow.
 
@@ -299,7 +299,7 @@ The nose tip now rolls under into a narrower septum. Two rounded cartilages keep
 
 The stands look out on 24 houses set back from the moorings. Ten shuttered villas have hipped tile roofs, rolled ridges and projecting iron balconies. Six apartment houses have open verandas and eight taller ones have rounded terraces. Planters and striped shades vary from floor to floor. The roof gardens sit behind louvred pergolas.
 
-* [Across the harbour](../evidence/circuit/riviera-430/waterfront.jpg) and [above the scoreboard](../evidence/circuit/riviera-430/scoreboard.jpg) compare the same points on the riding surface before and after.
+* [Across the harbour](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/riviera-430/waterfront.jpg) and [above the scoreboard](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/riviera-430/scoreboard.jpg) compare the same points on the riding surface before and after.
 * The outer houses reach beyond the old 103 m limit for indirect light. Monaco now uses a 304 m grid with room for the same 22 m rays at every roof. Moving the covered and exposed samples in `tests/gallery-bounce.ts` to four corners preserves the first bounce at both detail settings.
 * `tests/riviera.ts` checks 754 window sightlines and clearance from the harbour and 252 trees. All 1,194 window openings use the gallery glass. The 6,138 test rays produced 2,491 hits, with no truncation or disagreement in 55 exhaustive checks. The reflection tree occupies 3,760 KiB.
 * The windows show an interior texture behind the reflections. The buildings are scenery and have no accessible rooms.
@@ -310,7 +310,7 @@ The stands look out on 24 houses set back from the moorings. Ten shuttered villa
 
 A strong takeoff over a spread opens the hind legs behind the pelvis as the withers crest the fence. The toes rise later and stay high as the forelegs reach down. On verticals the action is smaller. Low fences, water and a weak push receive little or none of it. The simulation tests the actual shoe positions against the rails.
 
-* [Athens Challenge in half speed](../evidence/circuit/spread-429/spread.mp4) compares the second jump with identical input on 0.10.426 and this build. The rider and horse are isolated under fixed studio lighting. [Two in-game views](../evidence/circuit/spread-429/oxer.jpg) show the same effort on WebGPU.
+* [Athens Challenge in half speed](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/spread-429/spread.mp4) compares the second jump with identical input on 0.10.426 and this build. The rider and horse are isolated under fixed studio lighting. [Two in-game views](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/spread-429/oxer.jpg) show the same effort on WebGPU.
 * Over 648 guided efforts the largest additional reach was 15.2 cm on a vertical and 26.9 cm on a spread. Light contacts fell from 18 to 13. Each remaining contact matched the previous foot, rail and tick. The results apply to these inputs and mounts.
 * Two mirrored pose shapes ease the stretch along the flank. Each follows its own femur, including the short hairs. Normals use the derivative of the displacement. A hard crease remains behind the stifle on a deep fold. The geometry checks count both compressed edges and crossings between non-adjacent triangles.
 * New rides use physics revision 21. Six archived inputs still match all 96 state digests from revisions 5 through 20. Existing recordings retain the original hoof paths.
@@ -321,7 +321,7 @@ A strong takeoff over a spread opens the hind legs behind the pelvis as the with
 
 Sixteen date palms stand between the banks of seats. Their roots follow the highest actual ground triangle, including the intersection of the two north banks. Each crown has two ranks of narrow blades per frond. The stems taper under the new spears and the lowest fronds hang below the crown. The leaves move on the same replay clock as the course planting.
 
-* [At the finish](../evidence/circuit/dates-428/finish.jpg) and [beside the south tents](../evidence/circuit/dates-428/south.jpg), before and after.
+* [At the finish](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/dates-428/finish.jpg) and [beside the south tents](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/dates-428/south.jpg), before and after.
 * `tests/dates.ts` checks the trunks above and below the soil with 128 rays per detail setting and compares the wind state after a seek. Compact planting uses 20,048 triangles across all four corners, full planting 75,616.
 * A soft footprint on the soil projects each crown away from the nearest tower. It follows the layout at load time. Individual leaves do not cast moving shadows.
 
@@ -331,7 +331,7 @@ Sixteen date palms stand between the banks of seats. Their roots follow the high
 
 The long galleries meet through six curved bays at each corner. Eight-pointed stars interlock across the open screens, with a warm wash from the sill. The screen texture uses filtered coverage to retain the slender metal strips in wide views. The glass behind each pointed arch retains the stadium reflections. The surrounding trees now grow beyond the wall.
 
-* [Long stand](../evidence/circuit/majlis-427/arches.jpg), [illuminated turn](../evidence/circuit/majlis-427/lamps.jpg) and [entrance](../evidence/circuit/majlis-427/entrance.jpg) compared with 426.
+* [Long stand](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/majlis-427/arches.jpg), [illuminated turn](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/majlis-427/lamps.jpg) and [entrance](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/majlis-427/entrance.jpg) compared with 426.
 * `tests/majlis.ts` checks 94 arches, 2,820 rays and 228 planting positions. The 11 entrance layouts remain clear on both detail settings. Returning to the same camera reproduced the first view on WebGL and compact WebGPU.
 * The metalwork uses a flat cutout with a separate backing. Its fine strips are too narrow for the ray-traced reflection mesh. The larger faces and cove lights remain visible to reflection rays.
 
@@ -341,7 +341,7 @@ The long galleries meet through six curved bays at each corner. Eight-pointed st
 
 The old luminous strips floated across the sky on the short sides. The new diffusers follow both edges of the fabric through each of 70 straight and 24 fan-shaped bays. The pearl fabric lifts toward the four lighting towers. The underside has a baked falloff from the two warm coves, and the large faces are present in the reflection tree.
 
-* [Short stand](../evidence/circuit/pearl-426/eaves.jpg) and [turn above the lamps](../evidence/circuit/pearl-426/return.jpg), previous build above.
+* [Short stand](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/pearl-426/eaves.jpg) and [turn above the lamps](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/pearl-426/return.jpg), previous build above.
 * `tests/pearl.ts` probes the upper and lower surfaces in 3,384 places per detail setting, checks the corner seams and intersects the final triangles with the four lamp housings enlarged by 25 cm.
 * `tests/mirror-paths.mjs` tested 905 rays in Doha. The longest path used 261 of 512 steps. The tree occupies 2,192 KiB. The fabric is static and the cove illumination does not cast moving shadows.
 
@@ -353,7 +353,7 @@ At a deep tuck the cannon turns outward around the line from stifle to fetlock. 
 
 * Across 216 Challenge jumps we measured 32,274 hind-leg positions from 26% to 94% of flight. Positions with less than 33 cm between hock and hip fell from 195 to 61. The closest approach rose from 28.5 to 30.9 cm. Peak frame-to-frame motion remained 56.1 mm at 120 Hz.
 * `tests/hock-room.ts` checks 23,232 paired poses with the endpoints held still. Both legs turn by the same amount on opposite sides, the stifle stays fixed and neither bone stretches. The existing skin checks cover 132 schooling and 198 Challenge frames per detail level.
-* The [rear view](../evidence/circuit/hock-425/clearance.jpg) compares the same two moments in schooling, previous build above. A crease remains in the hamstring at maximum compression.
+* The [rear view](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/hock-425/clearance.jpg) compares the same two moments in schooling, previous build above. A crease remains in the hamstring at maximum compression.
 
 ## Previous build · 0.10.424
 
@@ -361,13 +361,13 @@ The angle of the femur and tibia drives a separate skin correction for each leg.
 
 Across eight poses of the first Athens Challenge jump, the new edge test counted 1,405 crossings before and 0 after on Performance, 3,021 and 29 on Balanced, and 6,166 and 56 on Cinematic. The test excludes immediately adjacent patches and counts only the back of the thigh. Existing limits for compression, stretching and extremely short edges passed across 132 schooling poses and 198 Challenge poses at each resolution.
 
-The [side comparison](../evidence/circuit/tuck-424/hamstrings.jpg) shows takeoff and the crest. A ridge remains beside the tendon. Tighter tucks on the descent can still press the hock into the thigh.
+The [side comparison](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/tuck-424/hamstrings.jpg) shows takeoff and the crest. A ridge remains beside the tendon. Tighter tucks on the descent can still press the hock into the thigh.
 
 ## Previous build · 0.10.423
 
 Each back wall carries a results monitor or a route board. A single dynamic texture serves both the arena scoreboard and the smaller timing screens, including changes to penalties and rider names. The diagram comes from the actual course points, obstacle orientations, length and numbered combinations. The installation adds two draws and no extra camera.
 
-The [Geneva comparison](../evidence/circuit/feeds-423/monitors.jpg) shows the two screen types. Across the Paris and Geneva layouts at both detail settings, `node tests/ringside-screens.mjs` checks all 588 display positions, verifies that the feed shares the timing texture and samples 672 gate marks.
+The [Geneva comparison](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/feeds-423/monitors.jpg) shows the two screen types. Across the Paris and Geneva layouts at both detail settings, `node tests/ringside-screens.mjs` checks all 588 display positions, verifies that the feed shares the timing texture and samples 672 gate marks.
 
 ## Previous build · 0.10.422
 
@@ -375,7 +375,7 @@ The two ground-floor wings follow the position of the south opening on each cour
 
 Across 22 layouts and two detail settings the closest solid lies 3.87 m from the centre of the gate. A total of 2,868 rays passed through unobstructed windows at eye height. The pane test in `tests/mirrors.mjs` verifies both the reflection of three targets behind the camera and the transmission of a neutral panel behind the glass on WebGL and WebGPU. Reflection brightness differs slightly between the two colour pipelines.
 
-See [Paris](../evidence/circuit/salons-422/paris.jpg) and [Geneva](../evidence/circuit/salons-422/geneva.jpg) from the arena.
+See [Paris](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/salons-422/paris.jpg) and [Geneva](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/salons-422/geneva.jpg) from the arena.
 
 ## Previous build · 0.10.421
 
@@ -391,7 +391,7 @@ Two enclosed floors of broad windows look out over an open viewing gallery. The 
 
 Across the 62 bays, 124 visitors can lean or turn toward the rider. Geometry checks cover their footing, clearance and spacing, all 186 recessed lights and both detail settings. The specular tree occupies 2,496 KiB. All 1,945 sampled rays through the glass completed within 209 steps at most. Individual rooms behind the glazing still use flat interior textures.
 
-Compare the [long side](../evidence/circuit/loges-420/terrace.jpg) and [corner](../evidence/circuit/loges-420/corner.jpg).
+Compare the [long side](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/loges-420/terrace.jpg) and [corner](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/loges-420/corner.jpg).
 
 ## Previous build · 0.10.419
 
@@ -399,11 +399,11 @@ Forty-four Swiss banners hang on twin cantilevers attached to the gallery. Each 
 
 The two detail levels use a shared draw per hall and update their normals from neighbouring threads. In 72 poses at each resolution the largest spacing error was 0.44 mm and the top edge stayed within three micrometres of the pole attachments. The moving folds are absent from the static gallery reflection tree.
 
-See the [comparison](../evidence/circuit/standards-419/cloth.jpg) above the scoreboard.
+See the [comparison](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/standards-419/cloth.jpg) above the scoreboard.
 
 ## Previous build · 0.10.418
 
-The [number two wing](../evidence/circuit/bridges-418/wing.jpg) shows the previous lighting above and the new lighting below. Look below the red planks and next to the sign. Each bank has one coverage mask. A pixel can lose that bank’s contribution once, even if several objects line up along the same ray. The result is filtered and stored in the sand colour when the course loads. Movable poles keep using the live directional shadow so a rail cannot leave its silhouette behind.
+The [number two wing](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/bridges-418/wing.jpg) shows the previous lighting above and the new lighting below. Look below the red planks and next to the sign. Each bank has one coverage mask. A pixel can lose that bank’s contribution once, even if several objects line up along the same ray. The result is filtered and stored in the sand colour when the course loads. Movable poles keep using the live directional shadow so a rail cannot leave its silhouette behind.
 
 The test compares the projected coverage with 53,264 ray intersections. The worst error was less than half a step on the 8-bit mask. Duplicating all the fixed objects and hiding the movable poles left the mask unchanged.
 
@@ -411,7 +411,7 @@ The projection pass reuses transformed obstacle vertices and skips triangles tha
 
 ## Previous build · 0.10.417
 
-Compare the [jump](../evidence/circuit/ceiling-417/across.jpg) and [landing](../evidence/circuit/ceiling-417/landing.jpg) with 416 above and 417 below. The main light and the two side lights point towards three actual modules from the middle of the ring. The reflection probe samples the radiance of all 525 panels, integrating each direction over a four by four footprint. The probe remains fixed at the centre.
+Compare the [jump](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/ceiling-417/across.jpg) and [landing](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/ceiling-417/landing.jpg) with 416 above and 417 below. The main light and the two side lights point towards three actual modules from the middle of the ring. The reflection probe samples the radiance of all 525 panels, integrating each direction over a four by four footprint. The probe remains fixed at the centre.
 
 Up to eight nearby ceiling banks now contribute to the moving shadow. The simulation pose drives simplified volumes for the rider, body, neck, limbs, face, ears and tail. Their projected silhouettes are weighted by distance to each bank before filtering. The live directional shadow still resolves the detailed outline of the pair and falling poles.
 
@@ -419,19 +419,19 @@ The transition test checked 28,867 positions and 1,137,970 projections, includin
 
 ## Previous build · 0.10.416
 
-Compare the [bridges](../evidence/circuit/palexpo-416/bridges.jpg), [LED optics](../evidence/circuit/palexpo-416/reflectors.jpg) and [long view](../evidence/circuit/palexpo-416/hall.jpg) with the earlier build above each new view. There are 105 suspended banks of five modules. Each uses a shared 12 by 6 reflector texture, with a separate halo and slight variation in the white point. The 525 panel faces also supply the luminous triangles in the window reflections. Individual LED optics are a surface treatment. The main light direction is still shared with the outdoor floodlights.
+Compare the [bridges](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/palexpo-416/bridges.jpg), [LED optics](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/palexpo-416/reflectors.jpg) and [long view](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/palexpo-416/hall.jpg) with the earlier build above each new view. There are 105 suspended banks of five modules. Each uses a shared 12 by 6 reflector texture, with a separate halo and slight variation in the white point. The 525 panel faces also supply the luminous triangles in the window reflections. Individual LED optics are a surface treatment. The main light direction is still shared with the outdoor floodlights.
 
 The outer rows are one metre closer to the centre to clear the end walls. The closest ventilation duct is 4.71 m away from the nearest frame. The test casts 1,800 rays through the centre bank per detail level. The full window study traced 1,555 rays, with the longest using 237 traversal steps.
 
 ## Previous build · 0.10.415
 
-The [members’ terrace](../evidence/circuit/kurhaus-415/suites.jpg), [clock above the scoreboard](../evidence/circuit/kurhaus-415/timing.jpg) and [officials’ side](../evidence/circuit/kurhaus-415/return.jpg) show build 414 above and 415 below. The four elevations now have 52 suites with timber screens, planted railings and 115 guests. Two timing rooms rise above the short sides, with hipped roofs, dormers and folded metal seams. The clock indicates a fixed time of day. The digital scoreboard still carries the round time.
+The [members’ terrace](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/kurhaus-415/suites.jpg), [clock above the scoreboard](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/kurhaus-415/timing.jpg) and [officials’ side](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/kurhaus-415/return.jpg) show build 414 above and 415 below. The four elevations now have 52 suites with timber screens, planted railings and 115 guests. Two timing rooms rise above the short sides, with hipped roofs, dormers and folded metal seams. The clock indicates a fixed time of day. The digital scoreboard still carries the round time.
 
 At both detail settings, the geometry check cast rays above and beneath each standing guest. The closest pair stand 869 mm apart and the lowest overhead beam is 3.41 m above the deck. Another 850 rays checked the slate roof, and all 11 approaches stayed clear on both settings. The full-detail window study tested 1,845 reflection rays with a maximum traversal of 253 steps out of 512.
 
 ## Previous build · 0.10.414
 
-The [trusses](../evidence/circuit/shade-414/trusses.jpg), [lamp bank](../evidence/circuit/shade-414/lamps.jpg) and [corner](../evidence/circuit/shade-414/corner.jpg) show build 413 above and 414 below. A shared sunlight projection follows world positions on the grass, horse, rider and fences. It continues past the boundary onto the paving and advertising panels. The steel is opaque and each fabric panel blocks 72% of direct coverage before filtering. The lamp bank retains a separate analytic shadow. The photographers sample the shade at their stations, and spectators use a simpler lookup based on the curved edge of the roof.
+The [trusses](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/shade-414/trusses.jpg), [lamp bank](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/shade-414/lamps.jpg) and [corner](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/shade-414/corner.jpg) show build 413 above and 414 below. A shared sunlight projection follows world positions on the grass, horse, rider and fences. It continues past the boundary onto the paving and advertising panels. The steel is opaque and each fabric panel blocks 72% of direct coverage before filtering. The lamp bank retains a separate analytic shadow. The photographers sample the shade at their stations, and spectators use a simpler lookup based on the curved edge of the roof.
 
 The test traces 55,296 rays including the margins beyond the playing surface. Of these, 8,257 meet steel, 18,541 pass through fabric only and 28,498 see open sky. The projected light agrees with the filtered geometric intersections to within one millionth. The Paris glass-roof study still passes all 75,264 checks with the shared filtering code.
 
@@ -439,13 +439,13 @@ Four unpaved triangles beneath the mitred corners now use the adjacent paving te
 
 ## Previous build · 0.10.413
 
-The [long side](../evidence/circuit/soers-413/stand.jpg), [view from beneath the roof](../evidence/circuit/soers-413/truss.jpg) and [corner mast](../evidence/circuit/soers-413/mast.jpg) show the previous build above and the new roof below. Each stand now carries 30 curved panels. The corner panels step back around the lamp platforms, and the main cables run over a steel saddle to ground anchors. Daytime transmission uses the sun direction, surface slope and distance from the seams, with softer shadows near the main cables. The shading is baked into the fabric when the arena loads. The ground still uses a simplified footprint.
+The [long side](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/soers-413/stand.jpg), [view from beneath the roof](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/soers-413/truss.jpg) and [corner mast](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/soers-413/mast.jpg) show the previous build above and the new roof below. Each stand now carries 30 curved panels. The corner panels step back around the lamp platforms, and the main cables run over a steel saddle to ground anchors. Daytime transmission uses the sun direction, surface slope and distance from the seams, with softer shadows near the main cables. The shading is baked into the fabric when the arena loads. The ground still uses a simplified footprint.
 
 At both detail settings, 2,640 ray pairs checked the two surfaces of the panels. The nearest sampled lighting platform vertex was 369 mm from the roof structure. The reflection study traced 905 window rays through the Aachen scene. None reached the traversal limit.
 
 ## Previous build · 0.10.412
 
-In the [side view](../evidence/circuit/fold-412/flexion.jpg) and [front three-quarter view](../evidence/circuit/fold-412/front.jpg), compare the earlier pose above with the revised pose below. The shoulder moves relative to the rib cage through the jump. The folded knee turns out by up to 3.7° around the elbow–fetlock line. The knee helper follows the forearm a little more closely during flexion. The jump remains an authored motion fitted to the simulated shoe path.
+In the [side view](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/fold-412/flexion.jpg) and [front three-quarter view](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/fold-412/front.jpg), compare the earlier pose above with the revised pose below. The shoulder moves relative to the rib cage through the jump. The folded knee turns out by up to 3.7° around the elbow–fetlock line. The knee helper follows the forearm a little more closely during flexion. The jump remains an authored motion fitted to the simulated shoe path.
 
 The carpus study checked 1,670 poses at two levels of detail, including cross-country and dressage. All 6,680 shoe matrices matched. The number of triangle samples outside 50–150% of rest area went from 16,787 to 13,411. No sampled knee triangle fell below 20%. On the Athens test jump, mean absolute height difference between knee and elbow was 22.7 mm across the middle 28% of flight. The flight study checks that height, the elbow flexion, bone lengths and the distance between the rein centreline and knee joint.
 
@@ -453,7 +453,7 @@ The carpus study checked 1,670 poses at two levels of detail, including cross-co
 
 The tail now lifts earlier on the way up. Flight duration, speed and the individual horse set the strength. The lift travels from the dock to the longer ends. A second movement carries the heavier centre through touchdown on longer efforts, with the loose ends gathering during the rise. The hair still uses a set of curves reconstructed from the replay clock. It does not simulate individual fibres or make contact with a falling rail.
 
-[In flight](../evidence/circuit/suspension-411/crest.jpg) shows Thalia in build 410 above and 411 below. The [half-speed comparison](../evidence/circuit/suspension-411/suspension.mp4) plays the same 90 poses from both builds side by side under studio light, sampled every two simulation ticks. The camera follows the torso.
+[In flight](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/suspension-411/crest.jpg) shows Thalia in build 410 above and 411 below. The [half-speed comparison](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/suspension-411/suspension.mp4) plays the same 90 poses from both builds side by side under studio light, sampled every two simulation ticks. The camera follows the torso.
 
 The side-view study projects the centre of the moving hoof against the central lock. The number of samples closer than 144 mm dropped from 70 of 92 to zero on both detail settings. This is a measure of the outline, separate from the three-dimensional hock clearance check. At Athens Challenge 12 the centre tip now rises 588 mm above its root 125 ms after contact on the detailed model and 587 mm on compact. The reverse seek restores the same measurements. Shoe positions and scoring are unchanged.
 
@@ -461,29 +461,29 @@ The side-view study projects the centre of the moving hoof against the central l
 
 Marcus now has a tapered crop at the nape. His rear webbing turns in under the helmet and clears the ear. Elena keeps a full coil and Marta wears a narrower one. Locks above and behind the ears follow each skull section, with a lighter root tone and tapered tips.
 
-[Side and rear views of Marcus](../evidence/circuit/hair-410/marcus.jpg) compare the old cut above with the new cut below. [The three napes](../evidence/circuit/hair-410/nape.jpg) show the silhouette at helmet height. The mounted study now includes the temple locks and works with or without a coil. The visor study tracks the corners of the mouth using each rider’s resting coordinates. Hair remains fixed under the helmet.
+[Side and rear views of Marcus](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/hair-410/marcus.jpg) compare the old cut above with the new cut below. [The three napes](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/hair-410/nape.jpg) show the silhouette at helmet height. The mounted study now includes the temple locks and works with or without a coil. The visor study tracks the corners of the mouth using each rider’s resting coordinates. Hair remains fixed under the helmet.
 
 ## Previous build · 0.10.409
 
 Elena now has a soft rise at the corners, Marcus has a wider mouth and denser, lower brows, and Marta has a more pronounced arch. Skin relief, pigment, the expression shapes and the shadow between the lips use the same width and resting curve on both renderers.
 
-[Landing portraits](../evidence/circuit/expressions-409/landing.jpg) pair the last 20 ms before contact with the breath 200 ms after. The studio checks the lower face independently from blinks and restores the original frame after both expressions. The geometry study measures opening at the centre, along the two rolls and at both corners, in both detail levels. The mouth still represents the dark gap with a shaded fold.
+[Landing portraits](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/expressions-409/landing.jpg) pair the last 20 ms before contact with the breath 200 ms after. The studio checks the lower face independently from blinks and restores the original frame after both expressions. The geometry study measures opening at the centre, along the two rolls and at both corners, in both detail levels. The mouth still represents the dark gap with a shaded fold.
 
 ## Previous build · 0.10.408
 
-The cheeks, angle of the jaw and chin have separate profiles for each rider. The neck uses the same cross sections when the head turns. The strap bends around the lower jaw before passing under the chin. The [three riders](../evidence/circuit/jaw-408/faces.jpg) and [Marcus’s profile](../evidence/circuit/jaw-408/marcus.jpg) compare the same lighting and camera positions before and after.
+The cheeks, angle of the jaw and chin have separate profiles for each rider. The neck uses the same cross sections when the head turns. The strap bends around the lower jaw before passing under the chin. The [three riders](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/jaw-408/faces.jpg) and [Marcus’s profile](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/jaw-408/marcus.jpg) compare the same lighting and camera positions before and after.
 
 The strap test checks 3,942 points on the visible face of the lower webbing at rest, in concentration and on exhalation. The minimum clearance across all three riders and both detail levels was 1.08 mm. The helmet check now covers each of the three strap curves.
 
 ## Previous build · 0.10.407
 
-The moving shadow camera covers a short stretch of track. In Paris a distant fence now casts a filtered imprint that blends with the live shadow as the pair approaches. The map updates once a fallen rail comes to rest, and again when the replay returns to the raised pole. Perimeter rail shadows leave the approach open. [Fence one in Paris](../evidence/circuit/poles-407/paris.jpg) shows the difference from the same elevated position.
+The moving shadow camera covers a short stretch of track. In Paris a distant fence now casts a filtered imprint that blends with the live shadow as the pair approaches. The map updates once a fallen rail comes to rest, and again when the replay returns to the raised pole. Perimeter rail shadows leave the approach open. [Fence one in Paris](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/poles-407/paris.jpg) shows the difference from the same elevated position.
 
 The tests check 3,840 shadow camera positions, raised and fallen rails, the light distribution across a thin pole, and the course entrance. Venue inspections now synchronise the shadow camera and instance buffers after a change of state, just as they do during a ride.
 
 ## Previous build · 0.10.406
 
-All 2,521 steel sections over the Paris floor now contribute to one daylight map. Projection along the key light gives the trusses their curved shadows on the sand. Each texel combines sixteen samples before filtering to account for the soft edge of daylight through glass. The same lookup follows elevated points back to the floor along the light ray. The [overhead comparison](../evidence/circuit/vault-406/overhead.jpg) shows how the pattern changed. The [riding view](../evidence/circuit/vault-406/ring.jpg) looks along the ring.
+All 2,521 steel sections over the Paris floor now contribute to one daylight map. Projection along the key light gives the trusses their curved shadows on the sand. Each texel combines sixteen samples before filtering to account for the soft edge of daylight through glass. The same lookup follows elevated points back to the floor along the light ray. The [overhead comparison](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/vault-406/overhead.jpg) shows how the pattern changed. The [riding view](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/vault-406/ring.jpg) looks along the ring.
 
 An independent test intersects 75,264 rays against the local solids of the rendered roof. The largest absolute error across 96 filtered samples was below 0.000001. The illumination map is cached for this venue and the current sky direction. The coloured end glass is visible, but the light map does not simulate its coloured transmission.
 
@@ -491,11 +491,11 @@ An independent test intersects 75,264 rays against the local solids of the rende
 
 The two end walls of the Grand Palais now have fan windows set into the 24 chords of the barrel vault. Sixteen petals surround the centre, with pale amber, opal and blue glazing behind the iron. Below, 64 arches close around the room. Each shares its piers with its neighbours, even at the four corners. Tall windows sit in deep stone reveals behind a railed walk.
 
-Compare the [whole nave](../evidence/circuit/palais-405/nave.jpg), [fan detail](../evidence/circuit/palais-405/fan.jpg) and [corner supports](../evidence/circuit/palais-405/corner.jpg) from the same positions. The roof test checks the area and winding of both fans, probes 480 points along the edge of the glass and verifies the support under both ends of each girder. The eleven entrance layouts passed in both detail modes.
+Compare the [whole nave](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/palais-405/nave.jpg), [fan detail](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/palais-405/fan.jpg) and [corner supports](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/palais-405/corner.jpg) from the same positions. The roof test checks the area and winding of both fans, probes 480 points along the edge of the glass and verifies the support under both ends of each girder. The eleven entrance layouts passed in both detail modes.
 
 ## Previous build · 0.10.404
 
-Aachen, Calgary, Dublin, Rome, Monaco, Doha and London now have an open hospitality terrace on the start side. Tensioned fabric meets at a head plate over each bay. A striped skirt follows the sag in the eaves. The glass behind the visitors shares the stand reflections. The frames, roofs and flower boxes contribute to the stand lighting. The [Rome rail](../evidence/circuit/marquee-404/terrace.jpg) shows the change at the same camera angle. The [roof views](../evidence/circuit/marquee-404/roofs.jpg) show the entrance and the officials’ sightlines in daylight and under lights.
+Aachen, Calgary, Dublin, Rome, Monaco, Doha and London now have an open hospitality terrace on the start side. Tensioned fabric meets at a head plate over each bay. A striped skirt follows the sag in the eaves. The glass behind the visitors shares the stand reflections. The frames, roofs and flower boxes contribute to the stand lighting. The [Rome rail](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/marquee-404/terrace.jpg) shows the change at the same camera angle. The [roof views](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/marquee-404/roofs.jpg) show the entrance and the officials’ sightlines in daylight and under lights.
 
 Five positions at the officials’ desk keep a clear view of the top of the boards across the near side. The test also checks each guest against the deck, changes camera distance and seeks back to the same pose. Distant visitors use a simpler mesh on the same skeleton. In the Rome wide view this saves about 100,000 triangles. The result depends on camera position, focal length and resolution.
 
@@ -503,29 +503,29 @@ Five positions at the officials’ desk keep a clear view of the top of the boar
 
 The start can move along the south rail between courses. In Rome a stone pier blocked the approach behind the start. Wall sections, columns and balcony supports in the way are now cut back at course load. A lintel carries the upper structure over the opening. Kickboards line the sides and double doors stand beyond the last rail posts. Nine light directions estimate the shadow over the apron. Athens retains its existing entrance. The start flags, timing and playable bounds are unchanged.
 
-The [Rome gate](../evidence/circuit/approach-403/gate.jpg) shows the same view before and after. The triangle check in `tests/entry-aisle.mjs` checks a 5.94 m opening through the first 21.1 m of the approach in all 110 layouts at both detail settings. `tests/passage.ts` checks the surface area of clipped walls and the direction of the cast shadow.
+The [Rome gate](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/approach-403/gate.jpg) shows the same view before and after. The triangle check in `tests/entry-aisle.mjs` checks a 5.94 m opening through the first 21.1 m of the approach in all 110 layouts at both detail settings. `tests/passage.ts` checks the surface area of clipped walls and the direction of the cast shadow.
 
 ## Previous build · 0.10.402
 
 Each of the 56 arches has a pier at either end. Twenty-three wedge-shaped stones form the opening, with a raised keystone, stepped mouldings and a continuous soffit. A vein-cut travertine material gives the piers and arches fine pores and horizontal bedding. Behind the loggia are shuttered windows, corner pavilions, fanlights and clay tile roofs. This is an interpretation of the setting for the game's existing course.
 
-The [corner](../evidence/circuit/rome-402/returns.jpg), [long side](../evidence/circuit/rome-402/arches.jpg) and [villa](../evidence/circuit/rome-402/villa.jpg) comparisons use matching cameras. The geometry study tests both ends of each bay and uses 4,131 rays through the stone and 1,377 through the opening on each wall type and detail level. Rome's reflection hierarchy falls from 2,912 to 1,264 KiB. All 875 sampled paths terminated within budget.
+The [corner](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/rome-402/returns.jpg), [long side](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/rome-402/arches.jpg) and [villa](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/rome-402/villa.jpg) comparisons use matching cameras. The geometry study tests both ends of each bay and uses 4,131 rays through the stone and 1,377 through the opening on each wall type and detail level. Rome's reflection hierarchy falls from 2,912 to 1,264 KiB. All 875 sampled paths terminated within budget.
 
 ## Previous build · 0.10.401
 
 The plain rooms in the terrace gaps are now broadcast cabins. An open desk between two glazed rooms seats two commentators with monitors and microphones. Light from the two central ceiling strips is baked into the work area. The sides pick up reflections from the arena in Cinematic. Each camera swivels on a fixed base using the current horse position and elevation, including on replay seeks. The monitor graphics are static.
 
-The [London](../evidence/circuit/booth-401/london.jpg) and [Doha](../evidence/circuit/booth-401/doha.jpg) studies compare matching views. The camera test covers 840 aim and bounds samples across both detail modes, including the smaller dressage arena. It measures grass height behind the desks after the rear partition was moved forward. The reflection study checked 14,510 paths across all ten stadiums. None reached the traversal limit and all 133 exhaustive spot checks agreed.
+The [London](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/booth-401/london.jpg) and [Doha](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/booth-401/doha.jpg) studies compare matching views. The camera test covers 840 aim and bounds samples across both detail modes, including the smaller dressage arena. It measures grass height behind the desks after the rear partition was moved forward. The reflection study checked 14,510 paths across all ten stadiums. None reached the traversal limit and all 133 exhaustive spot checks agreed.
 
 ## Previous build · 0.10.400
 
 Chelsea's pediment now has a stone face, a gilded relief and stepped cornices. The lantern above it has a louvred drum, copper ribs and an open belfry under a weather vane. Three storeys of recessed sash windows sit in red brick with stone trim. The roofline alternates dormers with capped chimney stacks. The new windows share the circuit's reflection pass.
 
-[Course view](../evidence/circuit/chelsea-400/portico.jpg), [lantern](../evidence/circuit/chelsea-400/lantern.jpg) and [brickwork](../evidence/circuit/chelsea-400/brick.jpg) show the old and new buildings from the same positions. A geometric study checks 101 openings on one short wing and casts 393 rays into the pediment at each detail level. The glass study traced 2,455 rays across the venue without hitting the traversal limit. The main course view adds two draws and 44,428 submitted triangles at full detail.
+[Course view](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/chelsea-400/portico.jpg), [lantern](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/chelsea-400/lantern.jpg) and [brickwork](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/chelsea-400/brick.jpg) show the old and new buildings from the same positions. A geometric study checks 101 openings on one short wing and casts 393 rays into the pediment at each detail level. The glass study traced 2,455 rays across the venue without hitting the traversal limit. The main course view adds two draws and 44,428 submitted triangles at full detail.
 
 ## Previous build · 0.10.399
 
-The upper fold curves into the nasal pocket while the lower edge opens with the stride. Radiating creases, fine pores and a band of moisture break up the smooth ring around the passage. The standard and cinematic horses have staggered rows of tapered whiskers with shallower roots. The [profile comparison](../evidence/circuit/muzzle-399/breath.jpg) shows the bay and grey before and after.
+The upper fold curves into the nasal pocket while the lower edge opens with the stride. Radiating creases, fine pores and a band of moisture break up the smooth ring around the passage. The standard and cinematic horses have staggered rows of tapered whiskers with shallower roots. The [profile comparison](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/muzzle-399/breath.jpg) shows the bay and grey before and after.
 
 The entrance area increases by 36% over a full breath. The study checks nine positions on each side for both mesh resolutions and all six colours. It also checks the fixed seam, surface normals, roughness and inner highlight mask. The mouth study measures attachment, length and taper as well as bit contact. WebGL portrait cuts and the WebGPU Athens replay covered the bay and grey. Compact horses retain the breathing folds and omit individual whiskers.
 
@@ -533,17 +533,17 @@ The entrance area increases by 36% over a full breath. The study checks nine pos
 
 The arch above the eye now rises more gradually. The short hair beneath it blends into the temple, with separate weights for the compact mesh. The browband follows the curve across the skull and the forelock rests against the leather. Its loose ends still lift on landing.
 
-[Head profiles](../evidence/circuit/poll-398/fit.jpg) and [orbital detail](../evidence/circuit/poll-398/brow.jpg) compare the previous and current fits. On the cinematic head, median distance to the skull across sampled sections drops from 23.4 to 7.5 mm at the band, 19.6 to 4.8 mm at the forelock and 26.9 to 9.0 mm at the ends. The fit study uses ray intersections on all three meshes, checks tip motion and restores the original pose after a seek. Coverage checks on all eighteen mount and mesh combinations supplement the existing shape and triangle limits.
+[Head profiles](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/poll-398/fit.jpg) and [orbital detail](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/poll-398/brow.jpg) compare the previous and current fits. On the cinematic head, median distance to the skull across sampled sections drops from 23.4 to 7.5 mm at the band, 19.6 to 4.8 mm at the forelock and 26.9 to 9.0 mm at the ends. The fit study uses ray intersections on all three meshes, checks tip motion and restores the original pose after a seek. Coverage checks on all eighteen mount and mesh combinations supplement the existing shape and triangle limits.
 
 ## Previous build · 0.10.397
 
-The horizontal pupil moves beneath the reflection as the camera turns. The iris has an irregular fringe, overlapping fibres and a darker upper margin under the lashes. The pupil widens under lights. A small rotation offsets the pitch of the head. Each eye follows the same attention and landing signals as the ears. The lower lid carries a wet margin that closes against the upper lid. [Compare Thalia on approach](../evidence/circuit/gaze-397/thalia.jpg) with the previous eyes above the new pair.
+The horizontal pupil moves beneath the reflection as the camera turns. The iris has an irregular fringe, overlapping fibres and a darker upper margin under the lashes. The pupil widens under lights. A small rotation offsets the pitch of the head. Each eye follows the same attention and landing signals as the ears. The lower lid carries a wet margin that closes against the upper lid. [Compare Thalia on approach](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/gaze-397/thalia.jpg) with the previous eyes above the new pair.
 
 The optical chart in `tests/equine-optics.mjs` measured a shift of 8.5 pixels for an expected 8.52 on WebGL and WebGPU. `tests/eye-contact.mjs` checked 72,720 lid positions. The six attention rides covered 109,916 ticks and reverse replay seeks. The new texture for the tear film and the Dublin brick normal map are released with their materials.
 
 ## Previous build · 0.10.396
 
-The tree generator cuts each section of wood perpendicular to its branch. This keeps the wood visible on nearly horizontal shoots. Central leaders support the highest foliage and long outer branches carry smaller side shoots. The [Dublin corner](../evidence/circuit/trees-396/corner.jpg) shows how this changes the skyline.
+The tree generator cuts each section of wood perpendicular to its branch. This keeps the wood visible on nearly horizontal shoots. Central leaders support the highest foliage and long outer branches carry smaller side shoots. The [Dublin corner](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/trees-396/corner.jpg) shows how this changes the skyline.
 
 `tests/branching.ts` checks 104 models, including 3,873 stems and 5,416 leaf clusters. The wind, visibility and course clearance tests pass. The nursery study ran on all outdoor locations in WebGL and four in compact WebGPU, plus Dublin and cross-country with the fallback atlas.
 
@@ -551,7 +551,7 @@ The tree generator cuts each section of wood perpendicular to its branch. This k
 
 In Dublin the clubhouse now has real window openings between the brick courses. The masonry picks up light from the arena and shadow from the eaves. Recessed sashes and separate stone sills give the reflections depth. Behind the scoreboard, a pediment rises above the slate roof. Both long stands have open iron trusses, turned columns, a scalloped front and rear bearings.
 
-Compare the [scoreboard end](../evidence/circuit/dublin-395/end.jpg) and the [canopy](../evidence/circuit/dublin-395/canopy.jpg) before and after the change. `tests/brickwork.ts` checks the relief map, all 80 sash openings on a long side and the returns on either side of each opening. The full gallery visibility test covered 200 views on the circuit.
+Compare the [scoreboard end](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/dublin-395/end.jpg) and the [canopy](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/dublin-395/canopy.jpg) before and after the change. `tests/brickwork.ts` checks the relief map, all 80 sash openings on a long side and the returns on either side of each opening. The full gallery visibility test covered 200 views on the circuit.
 
 ## Previous build · 0.10.394
 
@@ -563,35 +563,35 @@ The ride through each touring stop now passes a block of home supporters. Nine n
 
 The nine touring venues now draw independent reservations by section. Crowds favour central views, with looser groups at the ends. Wardrobes range from darker winter coats at Palexpo to more light colours on the harbour. Neighbours in the upper rows can lean toward one another in coordinated colours. The first rows and deck use the same venue palette through changes in detail. The original Athens groups and dressage reservations are unchanged.
 
-`tests/bookings.ts` checks the 216 blocks for distinct, reproducible seating and bounded capacity. The reservation, audience, group, tier, spectator and press studies pass. In the [Dublin comparison](../evidence/circuit/stands-393/dublin.jpg), the previous east stand is above the new one.
+`tests/bookings.ts` checks the 216 blocks for distinct, reproducible seating and bounded capacity. The reservation, audience, group, tier, spectator and press studies pass. In the [Dublin comparison](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/stands-393/dublin.jpg), the previous east stand is above the new one.
 
 ## Previous build · 0.10.392
 
-The full rider model gets a woven coat with a soft grazing sheen. Stitch ridges, pressed seams and broad folds follow the cloth through the jump. The compact rider keeps the lighter material. Compare the previous coats above the new ones in [the fitting study](../evidence/circuit/jacket-392/fitting.jpg).
+The full rider model gets a woven coat with a soft grazing sheen. Stitch ridges, pressed seams and broad folds follow the cloth through the jump. The compact rider keeps the lighter material. Compare the previous coats above the new ones in [the fitting study](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/jacket-392/fitting.jpg).
 
 `tests/weave.ts` checks the directions and lengths of the texture normals, repeatability and disposal. `node tests/jacket-studio.mjs` takes three views per uniform and revisits the first pose. Both WebGL and `GPU=1` WebGPU returned identical frames on the revisit.
 
 ## Previous build · 0.10.391
 
-[The three riders before and after](../evidence/circuit/cornea-391/eyes.jpg) use the same camera and illumination. Both renderers refract the view ray at the corneal surface and intersect the iris 2.91 mm behind the apex. This single boundary approximates the front of the eye. The viewing ray changes the apparent pupil position without shifting the outer iris or moving the catchlight with the pupil.
+[The three riders before and after](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/cornea-391/eyes.jpg) use the same camera and illumination. Both renderers refract the view ray at the corneal surface and intersect the iris 2.91 mm behind the apex. This single boundary approximates the front of the eye. The viewing ray changes the apparent pupil position without shifting the outer iris or moving the catchlight with the pupil.
 
 `node tests/cornea.mjs` on the development server and the same command with `GPU=1` measured the pupil centre moving 18 pixels in each direction on a 320-pixel test chart. The iris centre moved half a pixel. The blink sequence in `tests/portrait-studio.mjs` returned to the original pixels on WebGL 2, compact WebGL 2 and WebGPU. Waterline, visor, peak and expression studies also passed.
 
 ## Previous build · 0.10.390
 
-[The same palm under side light](../evidence/circuit/palms-390/fans.jpg) shows how the leaf fans open and bend beyond the stem. Crown positions and trunk heights stay consistent across detail levels. The wind animates each growing tip and the water picks up the updated geometry.
+[The same palm under side light](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/palms-390/fans.jpg) shows how the leaf fans open and bend beyond the stem. Crown positions and trunk heights stay consistent across detail levels. The wind animates each growing tip and the water picks up the updated geometry.
 
 `tests/planting.ts` checked 54 pools per detail level including maximum wind deflection. `tests/water-lens.ts` found all 7,056 sightlines clear with the live Portrait camera lift applied. Run `node tests/palm-silhouette.mjs` on the development server, then repeat with `GPU=1` for the second renderer. Both detail levels returned to the original pixels on rewind.
 
 ## Previous build · 0.10.389
 
-The [Monaco sightline](../evidence/circuit/harbour-389/marina.jpg) now closes the visible gap between the grandstand roof and the old boat. The hulls extend through the waterline behind the quay. Ensigns, radar domes, pilothouses, spars and stays distinguish the two silhouettes. The fleet stays moored and the flags are static.
+The [Monaco sightline](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/harbour-389/marina.jpg) now closes the visible gap between the grandstand roof and the old boat. The hulls extend through the waterline behind the quay. Ensigns, radar domes, pilothouses, spars and stays distinguish the two silhouettes. The fleet stays moored and the flags are static.
 
 `npx --no-install tsx tests/fleet.ts` checks directed edge pairs and hull volume, then measures ten berths in both geometry settings. `SITES=6 node tests/mirror-paths.mjs` checked 3,495 reflected rays against the updated harbour, with 31 full searches and a maximum of 299 tree visits. Returning to the opening WebGL view after two cuts produced the same pixels.
 
 ## Previous build · 0.10.388
 
-[Athens water without and with the reflected pair](../evidence/circuit/pool-388/athens.jpg) compares the same instant in the replay. The waterline forms the near plane of an off-axis camera below the jump. A 384 × 256 target contains the posed pair and bank mesh, leaving the liner and its moving caustics visible. When the pool leaves the frame, this pass stops. The full horse draw is also skipped outside the reflected frustum. This is a planar reflection with wave distortion. It covers the open water jump, excluding the cross-country ford and distant scenery.
+[Athens water without and with the reflected pair](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/pool-388/athens.jpg) compares the same instant in the replay. The waterline forms the near plane of an off-axis camera below the jump. A 384 × 256 target contains the posed pair and bank mesh, leaving the liner and its moving caustics visible. When the pool leaves the frame, this pass stops. The full horse draw is also skipped outside the reflected frustum. This is a planar reflection with wave distortion. It covers the open water jump, excluding the cross-country ford and distant scenery.
 
 Run `npx --no-install tsx tests/water-projection.ts` to compare 9,600 positions on reflected rays against the off-axis projection in all ten Challenge courses and both clip systems. With the development server running, `node tests/water-image.mjs` and `GPU=1 node tests/water-image.mjs` compare the Athens jump with and without reflections and revisit a prior frame after a cut.
 
@@ -599,13 +599,13 @@ Run `npx --no-install tsx tests/water-projection.ts` to compare 9,600 positions 
 
 Gallery glass uses the actual view ray on WebGL 2 and WebGPU. A single reflection sees the large fixed faces of the stands, roofs, terraces and illuminated panels. Daylight and the diffuse bounce are baked into those faces. The moving crowd, horse and rider are outside the reflection model. Other graphics levels retain the original window material.
 
-[Geneva ceiling lights before and after](../evidence/circuit/glass-387/geneva.jpg) show the change from the same camera. With the development server running, run `node tests/mirrors.mjs` and repeat with `GPU=1` to move between three overlapping targets behind the camera and return to the original view. `node tests/mirror-paths.mjs` samples five views at each of ten venues. [12,870 samples](../evidence/circuit/glass-387/paths.json) used at most 273 of 512 tree visits, and 118 nearest-hit checks agreed with a complete triangle search. These samples do not establish a worst-case limit for every camera angle.
+[Geneva ceiling lights before and after](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/glass-387/geneva.jpg) show the change from the same camera. With the development server running, run `node tests/mirrors.mjs` and repeat with `GPU=1` to move between three overlapping targets behind the camera and return to the original view. `node tests/mirror-paths.mjs` samples five views at each of ten venues. [12,870 samples](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/glass-387/paths.json) used at most 273 of 512 tree visits, and 118 nearest-hit checks agreed with a complete triangle search. These samples do not establish a worst-case limit for every camera angle.
 
 ## Previous build · 0.10.386
 
 Continuous boards close the gaps in the twenty-four gables. King posts and timber braces stand in front of recessed attic windows. Ridges, metal seams, gutters, chimneys, balconies and flower boxes break up the roofline. Both clock towers have louvred fronts, deep dials, a lantern and a weather vane. The hands are architectural details and the electronic board remains the competition timer.
 
-Seventy-one guests watch from the balconies, turning their heads and shoulders with the horse. They share a single draw. `npx tsx tests/lodge.ts` probes the gables with 10,014 rays and checks both levels of detail, clearances and guest spacing. Both WebGL and WebGPU returned to the original image after a camera cut. See [the long side](../evidence/circuit/lodge-386/timber.jpg) and [timing end](../evidence/circuit/lodge-386/clock.jpg) before and after, with [a closer view of the tower](../evidence/circuit/lodge-386/lantern.jpg).
+Seventy-one guests watch from the balconies, turning their heads and shoulders with the horse. They share a single draw. `npx tsx tests/lodge.ts` probes the gables with 10,014 rays and checks both levels of detail, clearances and guest spacing. Both WebGL and WebGPU returned to the original image after a camera cut. See [the long side](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/lodge-386/timber.jpg) and [timing end](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/lodge-386/clock.jpg) before and after, with [a closer view of the tower](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/lodge-386/lantern.jpg).
 
 ## Previous build · 0.10.385
 
@@ -617,7 +617,7 @@ On revision 20 rides, the forelegs absorb landing in sequence. The approach spee
 
 Outdoor arenas and the dressage court use 72 recessed reflectors per venue. Each dish has a central socket, a dark seal and a turned aluminium surface that catches the environment as the camera moves. The visor and braced head tilt towards the course while the maintenance platform stays level. Night lamps keep their powered optics.
 
-The jumping surface, horse and obstacles share the added platform shadow. The dressage court projects the frame directly. `npx tsx tests/reflector.ts` tests alignment against the seven daylight jumping directions at both detail levels. Frame and optics together use two draws, with 15,376 triangles in full detail and 6,576 in compact. The [comparison](../evidence/circuit/masts-384/gantry.jpg) shows 383 on the left, 384 on the right and a longer lens below.
+The jumping surface, horse and obstacles share the added platform shadow. The dressage court projects the frame directly. `npx tsx tests/reflector.ts` tests alignment against the seven daylight jumping directions at both detail levels. Frame and optics together use two draws, with 15,376 triangles in full detail and 6,576 in compact. The [comparison](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/masts-384/gantry.jpg) shows 383 on the left, 384 on the right and a longer lens below.
 
 ## Previous build · 0.10.383
 
@@ -627,37 +627,37 @@ Cross-country now projects the receiving slope from launch speed, direction and 
 
 ## Previous build · 0.10.382
 
-[The track beside the boards and the approach to C](../evidence/circuit/footing-382/raking.jpg) show the new court on the right. The same scan, rotated detail and rake model used in the jumping rings now cover the 40 by 80 metre surface. Seven previous tests leave 7,360 worn marks along the movements. These affect the material only. The live hoofprints and pressed-sand geometry still come from the current ride.
+[The track beside the boards and the approach to C](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/footing-382/raking.jpg) show the new court on the right. The same scan, rotated detail and rake model used in the jumping rings now cover the 40 by 80 metre surface. Seven previous tests leave 7,360 worn marks along the movements. These affect the material only. The live hoofprints and pressed-sand geometry still come from the current ride.
 
 A second projection beneath the posts, planters and boards adds ground contact. The static sun projection covers the whole sand bed, so a booth or light tower can shade the track even when the rider is far away. It excludes the moving flags, people in the stands and the riding pair. It cannot shade the horse itself. Both detail levels give identical shadow masks for split and merged geometry at their respective resolutions. The recorded salute repeats its Follow view after a camera cut on WebGL and WebGPU.
 
 ## Previous build · 0.10.381
 
-[Views of the judges and spectators](../evidence/circuit/jury-381/court.jpg) put the previous build on the left. The judges sit in three pitched-roof booths with a scribe, two monitors and a side entrance at each. The dressage gallery now uses the stadium shadow projection and traces diffuse light from the sand and stands. Its flags are shorter versions of the cloth used in the main stadium. A partial integration step at low detail now keeps the direction of its parent segment.
+[Views of the judges and spectators](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/jury-381/court.jpg) put the previous build on the left. The judges sit in three pitched-roof booths with a scribe, two monitors and a side entrance at each. The dressage gallery now uses the stadium shadow projection and traces diffuse light from the sand and stands. Its flags are shorter versions of the cloth used in the main stadium. A partial integration step at low detail now keeps the direction of its parent segment.
 
 The booth test checks that the structures clear the rail, that the centre desk is in shade and that all three contribute to the light volume. Both flag meshes keep their hoist fixed and recover their shape on a replay seek. The figures are static and the long-range shadow on the sand still needs work.
 
 ## Previous build · 0.10.380
 
-[Two corners of the court](../evidence/circuit/groves-380/dressage.jpg) show the old view on the left and the new orchard on the right. The court now uses 300 wind-animated plants. The eight outdoor parks and the court trace five rays per tree through nearby crowns to estimate shade at course load. A set of 16 leaf patterns carries sunlight and diffuse skylight through clusters of leaves, including on the cross-country trail. Run `tools/bake-foliage.sh` to rebuild it. A missing texture uses the canvas fallback.
+[Two corners of the court](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/groves-380/dressage.jpg) show the old view on the left and the new orchard on the right. The court now uses 300 wind-animated plants. The eight outdoor parks and the court trace five rays per tree through nearby crowns to estimate shade at course load. A set of 16 leaf patterns carries sunlight and diffuse skylight through clusters of leaves, including on the cross-country trail. Run `tools/bake-foliage.sh` to rebuild it. A missing texture uses the canvas fallback.
 
-[Branch studies](../evidence/circuit/groves-380/forks.jpg) isolate the trees against clear blue in Athens and Rome, with the revised forks on the right. The WebGL and WebGPU turn tests compare each view with all the trees left in the draw. The new nursery check also samples the bark against the loaded atlas. The trees still use flat groups of leaves on 3D branches. They can look thin edge-on, particularly near a cypress.
+[Branch studies](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/groves-380/forks.jpg) isolate the trees against clear blue in Athens and Rome, with the revised forks on the right. The WebGL and WebGPU turn tests compare each view with all the trees left in the draw. The new nursery check also samples the bark against the loaded atlas. The trees still use flat groups of leaves on 3D branches. They can look thin edge-on, particularly near a cypress.
 
 ## Previous build · 0.10.379
 
-[Four frames from the contact replay](../evidence/circuit/rail-379/contact.jpg) show Thalia clipping the back pole at the sunflower oxer. The game now measures the position and velocity of the shoe across the rail. A cylinder model estimates the release impulse, integrates the fall in 1/480 second steps and applies contact impulses at both ends. Rolling resistance and rebound depend on the surface. Sound follows the times and positions of the impacts. The score, fixed rails and replay format are unchanged.
+[Four frames from the contact replay](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/rail-379/contact.jpg) show Thalia clipping the back pole at the sunflower oxer. The game now measures the position and velocity of the shoe across the rail. A cylinder model estimates the release impulse, integrates the fall in 1/480 second steps and applies contact impulses at both ends. Rolling resistance and rebound depend on the surface. Sound follows the times and positions of the impacts. The score, fixed rails and replay format are unchanged.
 
 In the archived run the shoe catches the rail 16.7 cm off centre at tick 1271. The two ends land four ticks apart. The test rewinds across the contact and checks the same motion and sound times against a fresh replay. Across 1,296 releases with 76 fence dimensions the model settled within 1.57 seconds. It approximates cup friction and assumes a flat landing area. It does not resolve subsequent collisions with another loose rail or the horse.
 
 ## Previous build · 0.10.378
 
-[Thalia at rest](../evidence/circuit/gaskin-378/stance.jpg) and [three phases of a jump](../evidence/circuit/gaskin-378/jump.jpg) place the 0.10.376 outline on the left. The new taper runs from below the point of the buttock to the outside of the upper tibia. The hamstring travels forward with the thigh, with separate fold adjustments for the compact and detailed horses. The skeleton and hoof positions have not changed.
+[Thalia at rest](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/gaskin-378/stance.jpg) and [three phases of a jump](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/gaskin-378/jump.jpg) place the 0.10.376 outline on the left. The new taper runs from below the point of the buttock to the outside of the upper tibia. The hamstring travels forward with the thigh, with separate fold adjustments for the compact and detailed horses. The skeleton and hoof positions have not changed.
 
 The standing, hamstring and rear camera checks pass. At tick 665 of the lead-change study, the rear outline of the Cinematic leg narrows by 9.14 pixels over a 40-pixel vertical section. The three moving tests below pass their existing strain limits. There is a tradeoff at full flexion. The 132 Cinematic Schooling samples had six edges shorter than a tenth of their original length, up from five. In the 198 Challenge samples there were 18, up from ten. The remaining seven venues had 32, 12 and 2 across 616 poses per detail level.
 
 ## Previous build · 0.10.377
 
-The skin on the upper tibia now slides as the leg folds. The displacement uses the angle of the same hip and stifle joints already driving the thigh. The [measurements](../evidence/circuit/gaskin-377/measurements.json) compare the same 132 Schooling and 198 Challenge poses before and after. Earlier animation builds used for the comparison have identical leg motion to 0.10.376.
+The skin on the upper tibia now slides as the leg folds. The displacement uses the angle of the same hip and stifle joints already driving the thigh. The [measurements](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/gaskin-377/measurements.json) compare the same 132 Schooling and 198 Challenge poses before and after. Earlier animation builds used for the comparison have identical leg motion to 0.10.376.
 
 Across the Schooling poses the number of Cinematic lower-leg edges stretched beyond 150% of their resting length fell from 5,530 to 4,787. RMS strain fell at all three resolutions. Some individual folds still pinch. Five Cinematic rear edges fell below 10% of their resting length in Schooling, up from four. The other seven Challenge courses had 29, 16 and 2 such cases across 616 poses each, within the existing limits of 90, 16 and 3.
 
@@ -675,7 +675,7 @@ The comparison against the older 0.10.241 reference passes again. The hoof ancho
 
 ## Previous build · 0.10.376
 
-[Above the seating](../evidence/circuit/woodland-376/corners.jpg) shows Athens, Aachen and Calgary. [The unobstructed hills](../evidence/circuit/woodland-376/treeline.jpg) show Calgary, Aachen and Athens, with the new views on the right.
+[Above the seating](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/woodland-376/corners.jpg) shows Athens, Aachen and Calgary. [The unobstructed hills](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/woodland-376/treeline.jpg) show Calgary, Aachen and Athens, with the new views on the right.
 
 The near ridge carries mixed broadleaf woods around Aachen, Dublin and London, spruce at Calgary, and stone pine, cypress and oak at Athens, Monaco and Rome. The planting follows individual ground triangles. The sun direction affects the colour of the crowns and the shading of the soil around them. The trees on these distant slopes are stationary cutouts. The closer trees around the stands still move in the wind.
 
@@ -683,7 +683,7 @@ Each wooded venue adds one draw call. Compact scenery draws every second tree wi
 
 ## Previous build · 0.10.375
 
-[Compare the ridges in Athens, Calgary and Monaco](../evidence/circuit/slopes-375/relief.jpg). The new views are on the right, from the same angle with the stands hidden.
+[Compare the ridges in Athens, Calgary and Monaco](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/slopes-375/relief.jpg). The new views are on the right, from the same angle with the stands hidden.
 
 The terrain baker samples each of the three existing skyline meshes, builds a height field with ledges and gullies, and traces towards the sun to shade the slopes. Exposure, vegetation and snow cover depend on the surface angle. These maps supply detail at a distance. They are static and keep the original silhouettes. Floodlit Athens retains its own night colours.
 
@@ -691,7 +691,7 @@ Rebuild with `bash tools/bake-relief.sh` using GCC, OpenMP, libwebp.so.7 and the
 
 ## Previous build · 0.10.374
 
-[Compare Aachen, Calgary, Doha and London](../evidence/circuit/skies-374/clouds.jpg). The previous sky is on the left in each pair. Each right-hand image uses the same camera, terrain and exposure. The stands are hidden for this comparison.
+[Compare Aachen, Calgary, Doha and London](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/skies-374/clouds.jpg). The previous sky is on the left in each pair. Each right-hand image uses the same camera, terrain and exposure. The stands are hidden for this comparison.
 
 The cloud baker traces a path through a three-dimensional density field for each direction on the dome. It samples back towards the sun to calculate the shadow within a cloud. The wind profile, cloud base, layer thickness and colours vary across the circuit. These are static skies. Their shadows do not move over the course.
 
@@ -701,7 +701,7 @@ Rebuild on Linux with GCC, OpenMP and libwebp.so.7 using `bash tools/bake-skies.
 
 ## Previous build · 0.10.373
 
-[Elena before and after](../evidence/circuit/portraits-373/elena.jpg) shows the previous sculpt in the top row. [All three riders](../evidence/circuit/portraits-373/riders.jpg) use the same studio light and camera. Each has a different nose bridge and tip, brow ridge, cheek contour, mouth and eye tilt. The eye now curves forward between the corners. In full detail, tapered upper and lower lashes grow from the moving lid edges.
+[Elena before and after](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/portraits-373/elena.jpg) shows the previous sculpt in the top row. [All three riders](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/portraits-373/riders.jpg) use the same studio light and camera. Each has a different nose bridge and tip, brow ridge, cheek contour, mouth and eye tilt. The eye now curves forward between the corners. In full detail, tapered upper and lower lashes grow from the moving lid edges.
 
 The ear rims, nose and lips transmit a little warm light when lit from behind. WebGL and WebGPU use the same painted thickness approximation and lobe. The eyeball and the dry lid now reflect light differently. The small reflection in the pupil still represents a fixed light source.
 
@@ -713,7 +713,7 @@ Each venue traces rays through a one-metre grid of the stands when a course load
 
 Cinematic adds screen-space ambient occlusion and a short-range diffuse bounce on WebGL 2 and WebGPU. It follows eight directions across the depth buffer, accumulating light only as each new surface rises above the previous horizon. It fades beyond 16 metres and cannot see hidden surfaces. This is approximate one-bounce global illumination. It runs without hardware ray tracing, a frame history or downloaded lighting data.
 
-[The Athens pavilion](../evidence/circuit/bounce-372/pavilion.jpg) shows the prior lighting above and the new static pass below. [The floodlit course](../evidence/circuit/bounce-372/night.jpg) uses WebGPU with compact scenery. WebGPU now calculates the model-view transforms at higher precision. Returning from a side view to the same tick in Follow used to leave hair and a patch of shade in the wrong place.
+[The Athens pavilion](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/bounce-372/pavilion.jpg) shows the prior lighting above and the new static pass below. [The floodlit course](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/bounce-372/night.jpg) uses WebGPU with compact scenery. WebGPU now calculates the model-view transforms at higher precision. Returning from a side view to the same tick in Follow used to leave hair and a patch of shade in the wrong place.
 
 The coat comb now follows the original hair pattern when the quarters change shape. The painted muscle landmarks follow the new width.
 
@@ -725,7 +725,7 @@ The default Follow camera aims 36 mm lower at full approach speed. The change fa
 
 ## Previous build · 0.10.370
 
-[Thalia at halt](../evidence/circuit/quarters-370/thalia.jpg) compares 0.10.368 on the left with 0.10.370 on the right. [All six mounts](../evidence/circuit/quarters-370/herd.jpg) appear in stable order. The profile change sits above the fold of the hind leg. The tail attachment, saddle, leg lengths and shoe anchors stay in place. The new stance comes from revision 19 in build 369.
+[Thalia at halt](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/quarters-370/thalia.jpg) compares 0.10.368 on the left with 0.10.370 on the right. [All six mounts](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/quarters-370/herd.jpg) appear in stable order. The profile change sits above the fold of the hind leg. The tail attachment, saddle, leg lengths and shoe anchors stay in place. The new stance comes from revision 19 in build 369.
 
 | Cinematic horse | Width across the quarters |
 | --- | ---: |
@@ -2166,7 +2166,7 @@ The [0.10.368 handoff](checkpoint-368.md) records the offline check, test result
 
 ## Previous build · 0.10.14
 
-[Thalia over the first fence](blade.md) shows the foreleg-driven shoulder, coat movement and new saddle panels. [Compare the same jump](../evidence/circuit/blade.mp4). Manifest 057683a00c979acd lists 36 payloads totalling 8,501,078 bytes. Estimated gzip size is 5,673,990 bytes. No course, scoring, audio or replay format changes.
+[Thalia over the first fence](blade.md) shows the foreleg-driven shoulder, coat movement and new saddle panels. [Compare the same jump](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/blade.mp4). Manifest 057683a00c979acd lists 36 payloads totalling 8,501,078 bytes. Estimated gzip size is 5,673,990 bytes. No course, scoring, audio or replay format changes.
 
 ## Previous build · 0.10.13
 
@@ -2228,7 +2228,7 @@ The [Grand Prix stable](stable.md) now has six body shapes, a portrait selector 
 
 ## Previous build · 0.10.0
 
-[Grand Prix](grand-prix.md) adds ten venue settings, six playable horses and grass or sand at every stop. See the [visual checks](../evidence/circuit/venues.jpg) and the reproduction instructions in the guide.
+[Grand Prix](grand-prix.md) adds ten venue settings, six playable horses and grass or sand at every stop. See the [visual checks](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/venues.jpg) and the reproduction instructions in the guide.
 
 ## Previous build · 0.9.58
 
