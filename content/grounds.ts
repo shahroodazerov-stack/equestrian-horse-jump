@@ -9,7 +9,7 @@ export const surveyed=(place:string)=>(survey as unknown as Record<string,Survey
 const open={open:true}
 type Entry=Ground&{city:string,name:string,scene:string,seat:number,trim:number,gold:number,light:string,sand:boolean,description:string}
 export const grounds:Entry[]=[
- {city:'Hickstead',name:'The International Arena',scene:'survey',place:'hickstead',like:3,region:'weald',flag:'gb',sky:1,murk:2.0,sides:[open,{roof:'canopy'},{},open],
+ {city:'Hickstead',name:'The International Arena',scene:'survey',place:'hickstead',screen:{x:-34.5,y:-.35,z:-69},like:3,region:'weald',flag:'gb',sky:1,murk:2.0,sides:[open,{roof:'canopy'},{},open],
   seat:0x24456b,trim:0x173a63,gold:0xe3c26b,light:'Sussex summer',sand:false,description:'Turf on the Sussex Weald, hedgerows on every side and the South Downs along the sky.'},
  {city:'Versailles',name:'Étoile Royale',scene:'survey',place:'versailles',screen:27,footing:[221,197,157],like:5,region:'ile',flag:'fr',sky:18,murk:1.7,sides:[open,{roof:'canvas'},{},{roof:'canvas'}],
   seat:0xe6e2d8,trim:0x21407a,gold:0xd8b45c,light:'Summer morning',sand:true,description:'Avenues of clipped trees and the Grand Canal, with the palace at the end of the water.'},
@@ -31,7 +31,7 @@ export const grounds:Entry[]=[
   seat:0xf0ece2,trim:0x1e5a45,gold:0xe9c46b,light:'Winter morning',sand:true,description:'Royal palms and lagoons in the first sun, in the middle of the Florida season.'},
  {city:'Miami Beach',name:'Collins Park Beach',scene:'survey',place:'miami',footing:[241,223,191],like:6,region:'miami',flag:'us',sky:1,murk:1.2,sides:[open,{roof:'canvas'},{},open],
   seat:0xf2f0ea,trim:0x1f8f9c,gold:0xf3c36a,light:'Florida morning',sand:true,description:'White sand between the hotels of Collins Avenue and the Atlantic surf.'},
- {city:'New York',name:'Governors Island',scene:'survey',place:'newyork',footing:[217,191,151],like:3,region:'harbour',flag:'us',sky:15,murk:1.5,sides:[open,{roof:'canvas'},{},open],
+ {city:'New York',name:'Governors Island',scene:'survey',place:'newyork',screen:{x:-34,y:.2,z:-67.5},footing:[217,191,151],like:3,region:'harbour',flag:'us',sky:15,murk:1.5,sides:[open,{roof:'canvas'},{},open],
   seat:0x2b3f5c,trim:0x1c2f4a,gold:0xd9b25f,light:'Harbour autumn',sand:true,description:'The parade ground in New York Harbor, with Lower Manhattan across the water.'},
  {city:'Mexico City',name:'Campo Marte',scene:'survey',place:'mexico',footing:[214,186,145],like:2,region:'anahuac',flag:'mx',sky:14,murk:2.4,sides:[open,{roof:'canvas'},{},{roof:'canopy'}],
   seat:0xefe9dc,trim:0x0f5c46,gold:0xe6b651,light:'High altitude sun',sand:true,description:'A military riding field in the woods of Chapultepec, 2,250 metres above the sea.'},

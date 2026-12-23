@@ -3,9 +3,10 @@ import * as T from 'three'
 import {stops} from '../../content/circuit'
 import {Course,Gate,label} from '../../content/courses'
 import {ochre} from '../anthemion'
-import {design as designOfPlace,poleColour} from '../arena/fences'
+import {apart,design as designOfPlace,poleColour} from '../arena/fences'
 import {identity} from '../arena/identity'
 import {numberMarker} from '../arena/numbers'
+import {flagPost,lineSign} from '../arena/ring-line'
 import {aqueductPanel,coping} from '../aqueduct'
 import {gunwale} from '../caique'
 import {countryJump,shore,skins,type Skins} from '../country-fence'
@@ -43,7 +44,7 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,skin?:Ski
  const parts:T.Group[]=[]
  for(let side of [-1,1]){
   let x=(w+.14)*side,y=design==='aqueduct'?h+.095:k?Math.max(1.55,h+.44):2.08
-  if(k!==2&&(c.mode!==2||!k))rod(p,white,V(x,0,0),V(x,y+.29,0),.032)
+  if(k!==2&&(c.mode!==2||!k)&&(c.mode===2||apart.includes(stops[site].scene)||!flagPost(local,site,x,y+.29,0,low)))rod(p,white,V(x,0,0),V(x,y+.29,0),.032)
   if(c.mode!==2){if(k<3)for(const z of k===2?[.02,-g.l]:[0])hoistFlag(p,k===2?side*(w+.17):x,k===2?1.93:y+.282,z,side)}
   else if(!k)marker(p,x,y,side)
   else if(k<3){
@@ -56,7 +57,9 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,skin?:Ski
    for(const z of k===2?[.02,-g.l]:[0])mesh(p,flag,side<0?white:red,k===2?side*(w+.17):x,k===2?1.93:y+.276,z).castShadow=true
   }
   if(!k){
-   timePost(local,p,x,side,!!g.num,c.circuit?stops[c.circuit.site].trim:navy)
+   // The sign of the place stands outside the cell and its cable, off every line.
+   const far=side*(w+1.75),u=g.p[0]+far*g.d[1],t=g.p[1]-far*g.d[0],signed=!!c.circuit&&c.mode!==2&&Math.abs(u)<43.4&&Math.abs(t)<58.4&&!c.route.some(q=>Math.hypot(u-q[0],t-q[1])<2.8)&&lineSign(local,site,far,side,!!g.num,low)
+   timePost(local,p,x,side,!!g.num,c.circuit?stops[c.circuit.site].trim:navy,!signed)
    continue
   }
   if(k!==1){

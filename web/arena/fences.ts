@@ -9,7 +9,7 @@ import {cup,pole} from '../poles'
 import {railFinish} from '../rail-finish'
 import {standard} from '../standard'
 import {fenceDepth} from '../fence-depth'
-import {Craft,craftMaterial,loadCraft} from './fences-craft'
+import {Craft,craftMaterial,loadCraft,painted,type P3} from './fences-craft'
 import {wingsA} from './fences-a'
 import {wingsB} from './fences-b'
 import {fills} from './fences-fill'
@@ -48,7 +48,7 @@ export function design(c:Course,g:Gate):Design|undefined{
 const named=new Map(identities.map((d,i)=>[d.fence,i]))
 export function designOf(style:string,g:Gate):Design|undefined{const [fence,v]=style.split(/-(?=\d$)/),site=named.get(fence);return site===undefined?undefined:{site,v:Number(v??0),name:style,...space(g.h,g.l,Number(v??0))}}
 const space=(h:number,l:number,v:number)=>{const level=h-(l?.11:0),rails=level>=1.24||v===1?3:2;return {rails,room:v===1?0:v===2?Math.min(.34,Math.max(.14,level-(rails===3?.685:.415))):Math.max(.14,Math.min(.62,level-(rails===3?.685:.415)))}}
-const apart=['hall','athens']
+export const apart=['hall','athens']
 const lay=(to:T.Object3D,site:number,k:Craft,l:Leaves,low:boolean)=>{
  const out:T.Mesh[]=[]
  // By daylight all wings and fillers of a ring go into one mesh with its vessels
@@ -82,6 +82,26 @@ export function placeFiller(to:T.Group,d:Design,width:number,low:boolean){
  let top=0;for(let i=1;i<j.l.pos.length;i+=3)top=Math.max(top,j.l.pos[i]);if(top>d.room)for(let i=1;i<j.l.pos.length;i+=3)j.l.pos[i]*=d.room/top
  return lay(to,d.site,j.k,j.l,low)
 }
+
+// ---- fences that wait ----
+// A pole in the paint of the place, from end to end.
+export const stripes=(k:Craft,a:P3,b:P3,site:number)=>{const n=9,at=(t:number)=>a.map((v,i)=>v+(b[i]-v)*t) as P3,m=k.fine<.7?6:8,q=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]).normalize()),L=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2])/n,old=k.m.clone()
+ for(let i=0;i<n;i++){k.m=old.clone().multiply(new T.Matrix4().compose(new T.Vector3(...at(i/n)),q,new T.Vector3(1,1,1)));k.turn(painted(poleColour(site,i),{rough:.35,wear:.6}),i?i===n-1?[[.05,0],[.05,L],[0,L]]:[[.05,0],[.05,L]]:[[0,0],[.05,0],[.05,L]],0,0,0,{n:m})}k.m=old}
+// One wing on its own feet with its middle over x, z. `side` says which hand.
+const alone=(k:Craft,l:Leaves,site:number,v:number,x:number,z:number,ry:number,side:number)=>{
+ const own=new Leaves(l.low,site+v+3,l.fine),j:Job={k,l:own,H:1.74-(v?0:stoop[site]??0),F:0,w:0,site,p:identity(site).paint,r:k.r},c=Math.cos(ry),s=Math.sin(ry),X=x-side*.71*c,Z=z+side*.71*s
+ k.in(X,0,Z,()=>k.in(0,0,0,()=>v?v===1?plain(j,fills[site]):lowWall(j,fills[site]):wings[site](j),{flip:side<0}),{ry});l.take(own,new T.Matrix4().makeRotationY(ry).scale(new T.Vector3(side,1,1)).setPosition(X,0,Z))
+}
+const white=painted(0xf6f3ea,{wear:.5})
+// Stands ready for the jump-off and is open: the wings turn away from each
+// other like a gate, the poles lie fanned on the ground. No flag, no number,
+// nothing in the cups, so that nobody takes it for a question.
+export function spareFence(k:Craft,l:Leaves,site:number,v:number,w:number){
+ for(const s of [-1,1]){const a=s*.42;alone(k,l,site,v,s*(w/2+.62),-.22,a,s);k.in(s*(w/2+.02),0,.04,()=>{k.box(white,0,.87,0,.09,1.74,.09);for(let i=0;i<8;i++)k.box(painted(0x2a2d31),-s*.046,.5+i*.15,.0,.004,.02,.02,{b:0});k.box(white,0,.04,0,.09,.08,.62)},{ry:a})}
+ for(const [z,a,y] of [[.25,.05,.055],[.42,.12,.055],[.62,.24,.055],[.36,.0,.145]] as const)stripes(k,[-w/2+.12+a,y,z+a*.8],[w/2-.10+a*.4,y,z-a*.5],site)
+}
+// Wings stood close behind each other, as the crew parks them.
+export function spareWings(k:Craft,l:Leaves,site:number,v:number,n:number){for(let i=0;i<n;i++)alone(k,l,site,i%2?1:v,(i-(n-1)/2)*.16+.05*(i%2),(i-(n-1)/2)*.55,.10*((i%3)-1),i%2?1:-1)}
 
 // A whole fence for a look at it: uprights, poles in their cups, wings, filler,
 // marker and planters, as the ring puts them together.

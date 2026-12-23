@@ -40,6 +40,11 @@ export class Print{
   const s0=f[0]+(f[2]-f[0])*part[0],s1=f[0]+(f[2]-f[0])*part[1]
   for(const [q,s,t] of [[a,s0,f[1]],[b,s1,f[1]],[c,s1,f[3]],[a,s0,f[1]],[c,s1,f[3]],[d,s0,f[3]]] as [P3,number,number][]){this.p.push(...q);this.n.push(n[0]/l,n[1]/l,n[2]/l);this.uv.push(s,t)}
  }
+ // Any four corners with a place of their own on the sheet.
+ poly(q:P3[],at:[number,number][]){
+  const [a,b,c]=q,u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],l=hypot(...n)||1
+  for(let i=2;i<q.length;i++)for(const j of [0,i-1,i]){this.p.push(...q[j]);this.n.push(n[0]/l,n[1]/l,n[2]/l);this.uv.push(...at[j])}
+ }
  // Upright board in the plane of the rail. w by h metres, centre x y, facing the ring.
  board(x:number,y:number,z:number,w:number,h:number,f:number[]){this.quad([x-w/2,y-h/2,z],[x+w/2,y-h/2,z],[x+w/2,y+h/2,z],[x-w/2,y+h/2,z],f)}
  into(root:T.Object3D,name='Printed signs'){
