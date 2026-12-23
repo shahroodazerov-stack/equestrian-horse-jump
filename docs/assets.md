@@ -58,6 +58,7 @@ The builders live in [tools/assets](../tools/assets). Each file starts with the 
 | `trees/`, `flora/` | `tools/assets/plants` |
 | `trees/near/` | `tools/assets/plants/near.py` with `near.mjs`: the same scans as `trees/`, built for the trees beside the horse |
 | `trees/oak*`, `trees/maple*`, `trees/beech*`, `trees/birch1`, `trees/birch2`, `trees/pine1`, `trees/pine2`, also in `near/` | `tools/assets/plants/grow.py`: grown by the habit of the species, with scanned leaves and bark |
+| `trees/cherry0` to `cherry2`, `trees/spruce0`, `trees/spruce1`, also in `near/` | `tools/assets/plants/grow.py`: grown by the habit of the species. Flowers, needles and both barks are painted there, no scan |
 | `flora/park.webp`, `flora/park.glb` | `tools/assets/plants/park.py`: fallen leaves, bracken, dock, nettle, thistle and rush |
 | `land/` | `tools/assets/terrain` |
 | `sky/` | `tools/assets/skies.py`, `tools/assets/places/skies.py` |
