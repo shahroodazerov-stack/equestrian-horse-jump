@@ -47,6 +47,12 @@ export type Result=When&Class&{
  cast?:{who:Rider,pos:number,s?:number,f?:number}[] // the three, where they rode the same class
  led?:1                       // had the lead and lost it to a later starter
  team?:number
+ // The big class of a show: when you started, and your place in the qualifier
+ // that decided it, 0 if you had not ridden it.
+ start?:number,q?:number
+ // The first class of a show: the fence that most had down, and the fence of the
+ // big class that asks the same.
+ seen?:{spot:Spot,down:number,of:number,then?:number}
 }
 // What the three did where you were not, or were not in the class.
 export type Theirs=When&Class&{k:'theirs',who:Rider,pos:number,of:number,horse:string,fell?:1}
@@ -67,7 +73,9 @@ export type Kept=When&{k:'kept'|'broke',vow:number}
 // What was said, and what you answered. `n` counts from 0.
 export type Said=When&{k:'said',scene:string,take?:number,who:Who,answer?:number,h?:number}
 export type Year=When&{k:'year',season:number,rank:number,starts:number,wins:number}
-export type Fact=Round|Result|Theirs|Home|Trade|Raised|Door|Money|Body|Care|Vow|Kept|Said|Year
+// The warm-up before the first class of a day: goals met, and how many there were.
+export type Warmed=When&{k:'warm',place:string,level:number,h:number,n:number,of:number}
+export type Fact=Round|Result|Theirs|Home|Trade|Raised|Door|Money|Body|Care|Vow|Kept|Said|Year|Warmed
 export type FactOf<K extends Fact['k']>=Extract<Fact,{k:K}>
 
 // What is remembered of a horse after it has left.

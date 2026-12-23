@@ -15,6 +15,9 @@ import type {RideEvent} from '../sim'
 import {plant,stamp,takes,wants} from '../rivals'
 import type {Fact,Memory,Result,Round} from './facts'
 import * as N from './notice'
+import * as S from './showday'
+import {courseOf} from '../contest'
+import type {Much} from '../../content/season-weekend'
 
 // Halvard, Luana and Valentin join the world, once, and the horses get their
 // names in the memory. For a new career and for one from before there was a
@@ -42,17 +45,29 @@ export function desk(c:K.Career,m:Memory,o:Options={}){
  const came=()=>stamp(c.season,c.state!.week-c.state!.week%4)
  return {act,note,looked,
   // '' or the reason why not, as in web/career.ts.
-  arrive(id:string,horses:number[],lift?:{km:number}){const {x,facts}=act(()=>r.arrive(c,id,horses),lift?{lift}:{});return {why:x,facts}},
+  // `much` is how much of the show is ridden, see scales() in showday.ts.
+  arrive(id:string,horses:number[],lift?:{km:number},much?:Much){const {x,facts}=act(()=>r.arrive(c,id,horses,much),lift?{lift}:{});return {why:x,facts}},
+  // The warm-up before the first class of a day, and the end of it.
+  warmUp(h:number){return S.warmUp(c,h,m)},
+  warmed(h:number,w:S.Warm,events:readonly RideEvent[]){
+   const s=K.visiting(c),out=S.warmed(c,h,w,events);if(!s||!out)return
+   return {...out,facts:note([{k:'warm',at:stamp(c.season,s.week),day:w.day,place:s.place,level:s.level,h,n:out.n,of:out.of}])}
+  },
   enter(h:number){return r.enter(c,h)},
   // One round. `course`, `events` and `result` are those of the ride, `raw` what
   // web/career.ts wants to know besides. `heard` is told about the round before
   // the class is closed.
   ridden(course:Course,events:readonly RideEvent[],result:Parameters<typeof N.roundFact>[3],raw?:Partial<Parameters<typeof K.ridden>[1]>,heard?:(f:Round)=>void,big?:number):Ridden|undefined{
    const t=K.ticket(c);if(!t)return
-   const where=N.whereOf(c,t),round=N.roundFact(where,course,events,result),was=N.still(c),show=t.show,horse=t.horse.id,verdict=r.ridden(c,{status:result.status,score:result.score,time:result.time,...raw} as Parameters<typeof K.ridden>[1]);if(!verdict)return
+   const where=N.whereOf(c,t),round=N.roundFact(where,course,events,result),was=N.still(c),show=t.show,horse=t.horse.id,from=S.startOf(c),verdict=r.ridden(c,{status:result.status,score:result.score,time:result.time,...raw} as Parameters<typeof K.ridden>[1]);if(!verdict)return
    const facts=note([round]);heard?.(round)
    if(verdict.again){facts.push(...note(N.changes(was,N.still(c))));return {verdict,round,facts}}
    const out=N.resultFact({at:where.at,place:show.place,level:show.level,cls:t.cls},{...verdict,horse},m.ids)
+   // The first class shows the ring: which fence most had down. The big one has
+   // an order of start that you rode for.
+   if(from)Object.assign(out,{start:from.at,q:from.q})
+   const seen=c.state!.visit!.done.filter(d=>d).length===1?S.learned(c):undefined
+   if(seen){const track=courseOf(show,c.season,t.cls,0),i=track.g.findIndex(g=>g.k&&g.num===seen.fence&&(g.part||undefined)===seen.part);if(i>0)out.seen={spot:N.spotOf(track,i),down:seen.down,of:seen.of,...(seen.then?{then:seen.then.fence}:{})}}
    facts.push(...note([out,...N.prizeFact(m.facts,out,big)]));facts.push(...note(N.changes(was,N.still(c))));return {verdict,round,facts,result:out}
   },
   endWeek():Done{

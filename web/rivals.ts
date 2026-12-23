@@ -6,6 +6,7 @@ import type {Course} from '../content/courses'
 import {field as forceOf,real} from '../content/strength'
 import {roster} from './show'
 import {riders as named,type Rider} from './career/facts'
+import {loads} from './career/ring'
 
 export type Mount=[name:string,age:number,quality:number]
 // Skill runs from 0 to 100. Pace, nerve, taste for grass and form run from
@@ -256,11 +257,12 @@ const rough={height:.0282,over:.126,always:.0285,haste:.65}
 export function round(q:Rival,h:Mount,t:Task,r:Dice,falls?:Record<number,number>):Sheet{
  const a=ability(q,h,t.grass,t.big),{course:c}=t,field=t.way==='field',push=t.way==='jumpoff'?1:t.way==='clock'?.7:0
  const force=forceOf(t.level??real),rail=(rough.height*Math.exp((t.tall/100-reach(a))/rough.over)+rough.always*(1.2-a))*(1+rough.haste*push)*force.rails
+ const load=field?undefined:loads(c)
  let faults=0,stops=0,out=0
  for(let i=1;i<c.g.length-1;i++){
   const g=c.g[i];if(g.alt||!g.k)continue
   if(field){if(r()<.011*(1.5-a)*(c.fords?.includes(g.num)?2.4:1)){stops++;faults+=stops===1?20:40}if(stops>2){out=1;break}continue}
-  const p=rail*(g.l&&g.k===1?1.14:1)*(g.part>1?1.3:1)*(i===1?.7:g.num===c.g.at(-2)!.num?1.25:1)
+  const p=rail*(load!.get(i)??1)
   if(r()<p){faults+=4;if(falls)falls[i]=(falls[i]??0)+1}
   if(r()<rail*.055){stops++;faults+=4;if(stops>1||r()<.3){out=stops>1?1:2;break}}
  }

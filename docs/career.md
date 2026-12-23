@@ -29,6 +29,15 @@ Six people have something to do with you: Hanneke the trainer, Tomek the groom, 
 - **The rail** speaks after every round, in one breath and only about that round (`web/career/rail.ts`, `content/story/*/rail.ts`). A scene goes first where there is one. Of the sentences that fit, the one that was heard the longest time ago is said.
 - **What you ride for** stands on the page of the week: the next thing, this year, one day (`web/career/aims.ts`).
 
+## A show is a weekend
+
+`web/career/weekend.ts` holds the rules, `web/career/showday.ts` what the pages call, `content/season-weekend.ts` the words. Each part gives something to the next, and leaving one out costs nothing but that.
+
+- **How much of it.** On arrival: only the Grand Prix, the main classes, or everything. `K.onward` passes over the rest.
+- **Warm-up**, before the first class of a day, once for each horse. The short track that the venue has for its jump-offs, mirrored and lower than the class. Hanneke sets two or three goals out of what this horse got wrong in its last eight rounds, what kind of horse it is and what the course is made of. They are counted from the events of the ride. Each goal met is worth two points of trust that day, and three points of temper less for a horse above 50. It costs no strength. Measured with the riding of revision 22, 264 rounds each at 1.40 m with the good rider of `tools/riding`: a hot, shy horse is clear in 15 % of its rounds, after three goals in 24 %, and in 29 % when it has been in the ring before. A steady horse goes from 44 to 48 %.
+- **Opening class.** The horse has seen the ring and has five points more courage for the rest of the show. You see which fence most had down, what it asks, and which fence of the big course asks the same. That is true for your round as well: `web/career/ring.ts` spreads the rails of the others over the course by what was measured in 21,000 fences of the new riding. A fence three or four strides after another came down 1.5 to 1.8 times as often as the average, the last one 1.8 to 2.4 times.
+- **Qualifier.** The class before the big one, on an earlier day, decides the order of start. Those who did not ride it go first, the best go last and know what has to be beaten. The order changes nobody's round.
+
 ## The jump-off
 
 A jump-off is the course that was just ridden with fences taken out. `content/jumpoff.ts` cuts it, `content/jumpoffs.json` holds which fences stay and the way between them for all 64 courses, and `npx tsx tools/courses/jumpoffs.ts` looks for them again after a course has changed. A cut is only kept if a horse has ridden it clear three times. National shows end with a Small Grand Prix at 1.20 m, open to horses up to 1.25 m, so that a first show has a Sunday.
@@ -70,6 +79,7 @@ Three more ride among them and belong to the story: Halvard, Luana and Valentin.
 | `web/contest.ts` | classes of a show, fields, standings, prizes, points |
 | `web/rivals.ts` | the world list and the rounds of its riders |
 | `content/strength.ts`, `web/career/level.ts` | how strong the others ride, and what the last results say about it |
+| `web/career/weekend.ts`, `showday.ts`, `ring.ts`, `content/season-weekend.ts` | the weekend: warm-up, what the ring shows, order of start |
 | `content/season-shape.ts`, `web/career/plan.ts` | the five chapters, the plan and its reasons |
 | `content/money.ts` | prices and prizes for the next version, with sources |
 | `web/career.ts` | horses, week, entry rules, money, goals, winter, checks of a save |
