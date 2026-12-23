@@ -18,7 +18,7 @@ export const chapterAt=(week:number)=>chapters.find(q=>week>=q.from&&week<=q.to)
 
 // Why a show stands in the plan. Every number in it was counted, not made up.
 export type Why=
- {k:'final'|'last'|'tour',tour:Tour,have:number,need:number}|{k:'team',country:string}|{k:'vow',to:string}|{k:'dream'}
+ {k:'final'|'last'|'tour'|'hope',tour:Tour,have:number,need:number}|{k:'team',country:string}|{k:'vow',to:string}|{k:'dream'}
  |{k:'again',h:number,tall:number,at:string}|{k:'water',tall:number,then:string,high:number}
  |{k:'raise',h:number,tall:number,left:number}|{k:'licence',left:number}|{k:'door',level:number}
  |{k:'surface',h:number,sand:boolean,clear:number,of:number,clear2:number,of2:number}
@@ -33,8 +33,10 @@ export function because(w:Why,q:Names,l:Lang):string{
  const de=l==='de'
  switch(w.k){
   case 'final':return de?`Das Finale der ${tours[w.tour]}. Du bist dabei.`:`The final of the ${tours[w.tour]}. You are in it.`
-  case 'last':return de?`Der letzte Große Preis vor dem Finale der ${tours[w.tour]}, den du erreichst. Bisher zählen ${count(w.have,l)} von ${count(w.need,l)}.`:`The last Grand Prix in reach before the final of the ${tours[w.tour]}. So far ${count(w.have,l)} of ${count(w.need,l)} count.`
-  case 'tour':return de?`Zählt für die ${tours[w.tour]}. Bisher hast du ${count(w.have,l)} von ${count(w.need,l)} Ergebnissen.`:`Counts for the ${tours[w.tour]}. You have ${count(w.have,l)} of ${count(w.need,l)} results.`
+  case 'last':return de?`Der letzte Große Preis vor dem Finale der ${tours[w.tour]}, den du erreichst. Bisher hast du ${count(w.have,l)} von ${count(w.need,l)} Ergebnissen.`:`The last Grand Prix in reach before the final of the ${tours[w.tour]}. So far you have ${count(w.have,l)} of ${count(w.need,l)} results.`
+  case 'hope':return de?`Hier ist das Finale der ${tours[w.tour]}. Die ersten ${w.need} reiten es.`:`The final of the ${tours[w.tour]} is here. The first ${w.need} ride it.`
+  case 'tour':if(!w.have)return de?`Zählt für die ${tours[w.tour]}. Die besten ${count(w.need,l)} Ergebnisse kommen in die Wertung.`:`Counts for the ${tours[w.tour]}. The best ${count(w.need,l)} results are added up.`
+   return de?`Zählt für die ${tours[w.tour]}. Bisher hast du ${count(w.have,l)} von ${count(w.need,l)} Ergebnissen.`:`Counts for the ${tours[w.tour]}. You have ${count(w.have,l)} of ${count(w.need,l)} results.`
   case 'team':return de?`Du reitest für die Mannschaft.`:`You ride for ${w.country}.`
   case 'vow':return de?`Versprochen ist versprochen: ${up(w.to)} rechnet damit.`:`${up(w.to)} counts on it. You gave your word.`
   case 'dream':return de?'Eine kleine Prüfung auf dem Platz, von dem du redest.':'A small class on the ground you talk about.'
@@ -45,7 +47,7 @@ export function because(w:Why,q:Names,l:Lang):string{
   case 'door':return de?`Dein erstes Turnier mit ${count(w.level,l)==='ein'?'einem Stern':count(w.level,l)+' Sternen'}.`:`Your first ${w.level}* show.`
   case 'surface':return de?`${w.sand?'Sand':'Gras'}. Darauf war ${q.horse(w.h)} in ${w.clear} von ${w.of} Prüfungen null, auf ${w.sand?'Gras':'Sand'} in ${w.clear2} von ${w.of2}.`:`${w.sand?'Sand':'Grass'}. ${q.horse(w.h)} was clear in ${w.clear} of ${w.of} classes on it, on ${w.sand?'grass':'sand'} in ${w.clear2} of ${w.of2}.`
   case 'back':return de?`Hier warst du schon einmal ${w.pos<4?nth(w.pos,l):'auf Platz '+w.pos}.`:`You were ${nth(w.pos,l)} here before.`
-  case 'near':return de?`${w.km} Kilometer. Sonntagabend steht er wieder im eigenen Stall.`.replace('er wieder','das Pferd wieder'):`${w.km} kilometres. In the own box again on Sunday night.`
+  case 'near':return de?`${w.km} Kilometer. Am Sonntagabend seid ihr wieder zu Hause.`:`${w.km} kilometres. Home again on Sunday night.`
   case 'indoor':return de?'Halle. Kurze Wege, enge Wendungen, kein Wetter.':'Indoors. Short lines, tight turns, no weather.'
   case 'purse':return de?`${w.fee}\u00a0€ Nenngeld für alles, und zwölf Plätze verdienen.`:`€${w.fee} to enter everything, and twelve places are paid.`
   case 'big':return de?`Das stärkste Feld, das dich in diesen Wochen nimmt.`:`The strongest field that will have you in these weeks.`

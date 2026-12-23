@@ -23,6 +23,8 @@ import {plant,stamp,takes,wants} from '../../web/rivals'
 import type {RideEvent} from '../../web/sim'
 import {blank,type Fact,type FenceKind,type Memory,type Result,type Round} from '../../web/career/facts'
 import * as N from '../../web/career/notice'
+import * as P from '../../web/career/plan'
+import {chapterAt} from '../../content/season-shape'
 
 export type Level='weak'|'fair'|'strong'
 // Chance of a rail at 1.20 m, pace above a quiet canter, chance of a stop and
@@ -41,7 +43,7 @@ export type On={
  week?(facts:Fact[],at:At):void       // everything that the end of the week brought
  season?(at:At,season:number):void    // called in the winter, with the year already booked
 }
-export type Options={seed:number,level:Level,seasons:number,team?:string,name?:string,horse?:string,look?:number,hard?:number,shows?:number,on?:On}
+export type Options={seed:number,level:Level,seasons:number,team?:string,name?:string,horse?:string,look?:number,hard?:number,busy?:boolean,on?:On}
 
 // What each horse is like, always the same for one career. Fear is the chance
 // of a stop at that kind of fence. It fades with every clean jump.
@@ -108,6 +110,7 @@ export function play(o:Options){
  const rides:{season:number,seconds:number}[]=[],cash:number[]=[],done:{season:number,shows:number,classes:number,rounds:number}[]=[]
  // Halvard, Luana and Valentin. The game does the same when a career is opened.
  m.ids=plant(c.state!.world,o.seed,c.season,c.state!.week,nations[c.state!.team].home);note([])
+ let plan:P.Plan|undefined;const propose=P.propose
  let last=-9,looked:{i:number,h:K.Horse}[]=[],since=stamp(c.season,c.state!.week)
  while(c.season<=o.seasons){
   const y=c.state!,season=c.season,sum=done.find(q=>q.season===season)??(done.push({season,shows:0,classes:0,rounds:0}),done.at(-1)!)
@@ -127,11 +130,14 @@ export function play(o:Options){
   if(c.cash<-6000&&y.horses.length>1){const out=[...y.horses].sort((a,b)=>K.valueOf(b)-K.valueOf(a))[0];act(()=>K.sell(c,out.id))}
   if(y.offer)K.answer(c,true)
   // --- Which show -----------------------------------------------------------
-  const rash=r()<.12,ready=y.horses.filter(h=>h.fresh>(rash?45:74)),due=y.week-last>=2+Math.floor(r()*3)||rash
-  const open=ready.length&&due?inWeek(season,y.week).filter(s=>K.admission(c,s).open&&(!places[s.place].land||y.week>8&&!y.log.some(q=>q.s===season&&places[q.p].land)&&r()<.3)&&classes(s).some(k=>!K.classOpen(c,s,k)&&ready.some(h=>h.grade>=k.need)))
-   .map(s=>({s,z:s.level*3+(places[s.place].land?6:0)-K.trip(c,s,1).cost/900+r()})).filter(q=>K.trip(c,q.s,1).cost<Math.max(900,c.cash*.35+400)).sort((a,b)=>b.z-a.z)[0]?.s:undefined
+  // The plan of the trainer is asked for again at the start of each chapter.
+  // Now and then this rider goes to one more show with a horse that is not rested.
+  if(!o.busy&&(!plan||plan.season!==season||chapterAt(y.week).from===y.week))plan=propose(c,m,{keep:plan?.season===season?plan.stops:[]})
+  const set=plan&&P.due(c,plan),rash=r()<(o.busy?.12:.06),ready=y.horses.filter(h=>h.fresh>(rash?45:74)),due=o.busy?y.week-last>=2+Math.floor(r()*3)||rash:rash
+  const open=set?.show??(ready.length&&due&&!set?inWeek(season,y.week).filter(s=>K.admission(c,s).open&&(!places[s.place].land||y.week>8&&!y.log.some(q=>q.s===season&&places[q.p].land)&&r()<.3)&&classes(s).some(k=>!K.classOpen(c,s,k)&&ready.some(h=>h.grade>=k.need)))
+   .map(s=>({s,z:s.level*3+(places[s.place].land?6:0)-K.trip(c,s,1).cost/900+r()})).filter(q=>K.trip(c,q.s,1).cost<Math.max(900,c.cash*.35+400)).sort((a,b)=>b.z-a.z)[0]?.s:undefined)
   if(open){
-   const go=[...ready].sort((a,b)=>b.grade-a.grade).slice(0,3),t=K.trip(c,open,go.length)
+   const go=set?.show?y.horses.filter(h=>set.h.includes(h.id)):[...ready].sort((a,b)=>b.grade-a.grade).slice(0,3),t=K.trip(c,open,go.length)
    if(act(()=>K.arrive(c,open.id,go.map(h=>h.id)),t.lift?{lift:{km:t.km}}:{})===''){
     last=y.week;sum.shows++;on.arrive?.(at(open),open)
     for(const k of classes(open)){
