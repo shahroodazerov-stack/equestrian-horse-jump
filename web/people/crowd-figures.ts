@@ -1,0 +1,216 @@
+// The guests nearest to the lens, drawn as figures with bones. All of them
+// together are one draw call, and one more for the shadow of those beside the
+// pair. A figure is the person on the card: the same face, the same clothes in
+// the same colour, the same bearing at the distance where one becomes the other.
+import * as T from 'three'
+import {actor,bearing,natures,tie,type Nature} from './crowd-acting'
+import {crowdLight} from './crowd-light'
+import {near,neighbourhood,share,type Lens} from './crowd-near'
+import {carrier,unpack,type Shape} from './crowd-pack'
+import type {Mood} from './crowd-mood'
+import type {Guest} from './crowd-parties'
+
+// The switch. Off, everybody stays a card.
+export const nearFigures={on:true}
+type Member={shape:Shape,colour:HTMLImageElement,slope:HTMLImageElement}
+let poses:string[]=[],loading:Promise<void>|undefined
+const members=new Map<string,Member>()
+export function loadFigures(){
+ return loading??=(async()=>{
+  const file=await fetch('./crowd/near.bin');if(!file.ok)return
+  const pack=await unpack(await file.arrayBuffer());poses=pack.poses;tie(poses)
+  const picture=async(b:Blob)=>{const i=new Image();i.src=URL.createObjectURL(b);await i.decode();return i}
+  await Promise.all([...pack.people.values()].map(async f=>{const [colour,slope]=await Promise.all([picture(f.colour),picture(f.slope)]);members.set(f.key,{shape:f.shape,colour,slope})}))
+ })().catch(e=>console.warn('No near figures: '+(e as Error).message))
+}
+export const hasFigure=(g:Guest)=>nearFigures.on&&members.has(g.sheet+g.who)
+const wide=64,{sin,cos,atan2,sqrt,hypot,min,max,abs,PI}=Math
+const bind=`
+ #define SLOT(i) texelFetch(stage,ivec2(i,slot_),0)
+ uniform highp sampler2D stage;
+ attribute vec4 limb,pull,faceA,faceB;
+ varying vec3 at_;varying vec4 turn_;varying vec2 on_;varying vec4 around;flat varying int slot_;flat varying float layer_,kind_;
+ vec3 posed(){
+  slot_=int(getIndirectIndex(gl_DrawID));vec4 mood_=SLOT(55),set_=SLOT(54);layer_=set_.x;kind_=limb.w;on_=uv/2048.;
+  vec3 p=position/24000.+(faceA.xyz*mood_.y+faceB.xyz*mood_.z)/2000.;
+  float thing=floor(pull.w*255.+.5);if(thing>.5){vec3 hand=SLOT(57).xyz;p=hand+(p-hand)*(thing<1.5?SLOT(56).x:thing<2.5?SLOT(56).y:SLOT(56).z);}
+  ivec3 b=ivec3(limb.xyz+.5)*2;
+  vec4 q=SLOT(b.x)*pull.x+SLOT(b.y)*pull.y+SLOT(b.z)*pull.z,d=SLOT(b.x+1)*pull.x+SLOT(b.y+1)*pull.y+SLOT(b.z+1)*pull.z;float l=1./length(q);q*=l;d*=l;
+  p+=2.*cross(q.xyz,cross(q.xyz,p)+q.w*p);p+=2.*(q.w*d.xyz-d.w*q.xyz+cross(q.xyz,d.xyz));
+  at_=p;turn_=q;
+  vec4 place=SLOT(52);float s=sin(place.w),c=cos(place.w),size=SLOT(53).w;
+  vec3 w=place.xyz+abs(size)*(vec3(s,0.,c)*p.x+vec3(0.,p.y,0.))+size*vec3(-c,0.,s)*p.z;
+  around=vec4(set_.z,set_.w,p.y,distance(cameraPosition,place.xyz));
+  return w;
+ }`
+const dressing=(m:T.Material,stage:{value:T.DataTexture})=>(s:T.WebGLProgramParametersWithUniforms)=>{
+ s.uniforms.stage=stage
+ s.vertexShader=s.vertexShader.replace('#include <batching_pars_vertex>','#include <batching_pars_vertex>\n'+bind)
+  .replace('#include <batching_vertex>','mat4 batchingMatrix=mat4(1.);').replace('#include <begin_vertex>','vec3 transformed=posed();')
+  .replace('#include <beginnormal_vertex>','vec3 objectNormal=vec3(0.,1.,0.);').replace('#include <uv_vertex>','').replace('#include <uv_pars_vertex>','')
+}
+// A mesh that hands its own lists to one draw with many pieces.
+class Company extends T.Mesh{
+ isBatchedMesh=true;_multiDrawInstances=null;_colorsTexture=null;colorTexture=null
+ _multiDrawStarts:Int32Array;_multiDrawCounts:Int32Array;_multiDrawCount=0;_matricesTexture=new T.DataTexture(new Float32Array(64),4,4,T.RGBAFormat,T.FloatType);_indirectTexture:T.DataTexture
+ constructor(g:T.BufferGeometry,m:T.Material,public slots:number){
+  super(g,m);this._multiDrawStarts=new Int32Array(slots);this._multiDrawCounts=new Int32Array(slots);this._indirectTexture=order(slots);this._matricesTexture.needsUpdate=true
+ }
+}
+const order=(n:number)=>{const w=Math.ceil(sqrt(n)),t=new T.DataTexture(new Uint32Array(w*w),w,w,T.RedIntegerFormat,T.UnsignedIntType);t.needsUpdate=true;return t}
+
+export function figures(sc:T.Scene,list:Guest[],live:{nearTo:{value:T.Vector4},nearEdge:{value:T.Vector2},seatGlow:{value:T.Vector3},beamed:{value:number}},most:number){
+ const present=[...new Set(list.map(g=>g.sheet+g.who))].filter(k=>members.has(k))
+ if(!present.length||most<=0)return undefined
+ const slots=most+8,known=new Map(present.map((k,i)=>[k,i])),team=present.map(k=>members.get(k)!)
+ // Everybody who may come, one after the other in the same buffers.
+ const verts=team.reduce((n,m)=>n+m.shape.n,0),index=new Uint32Array(team.reduce((n,m)=>n+m.shape.full.length+m.shape.lite.length,0)),position=new Int16Array(verts*4),uv=new Int16Array(verts*2),skin=new Uint8Array(verts*8),face=new Int8Array(verts*8),runs:number[][]=[]
+ let v=0,k=0
+ for(const {shape:q} of team){
+  position.set(q.position,v*4);uv.set(q.uv,v*2);skin.set(q.skin,v*8);face.set(q.face,v*8)
+  const run=[k];for(const i of q.full)index[k++]=i+v;run.push(k-run[0],k);for(const i of q.lite)index[k++]=i+v;run.push(k-run[2]);runs.push(run);v+=q.n
+ }
+ const g=new T.BufferGeometry(),s=new T.InterleavedBuffer(skin,8),f=new T.InterleavedBuffer(face,8)
+ g.setAttribute('position',new T.BufferAttribute(position,4));g.setAttribute('uv',new T.BufferAttribute(uv,2))
+ g.setAttribute('limb',new T.InterleavedBufferAttribute(s,4,0));g.setAttribute('pull',new T.InterleavedBufferAttribute(s,4,4,true));g.setAttribute('faceA',new T.InterleavedBufferAttribute(f,4,0));g.setAttribute('faceB',new T.InterleavedBufferAttribute(f,4,4))
+ g.setIndex(new T.BufferAttribute(index,1));g.boundingSphere=new T.Sphere(new T.Vector3(),1e4);g.boundingBox=new T.Box3(new T.Vector3(-1e4,-1e4,-1e4),new T.Vector3(1e4,1e4,1e4))
+ const data=new Float32Array(wide*slots*4),stage={value:new T.DataTexture(data,wide,slots,T.RGBAFormat,T.FloatType)};stage.value.needsUpdate=true
+ const layers=(size:number,srgb:boolean)=>{const t=new T.DataArrayTexture(null,size,size,team.length);t.format=T.RGBAFormat;t.type=T.UnsignedByteType;if(srgb)t.colorSpace=T.SRGBColorSpace;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.anisotropy=4;t.generateMipmaps=true;t.unpackAlignment=4;t.source.dataReady=false;t.needsUpdate=true;return t}
+ const tiles=layers(512,true),slopes=layers(256,false);let filled=false
+ const m=new T.MeshStandardMaterial({color:0xffffff,roughness:.9});m.side=T.DoubleSide
+ const dress=dressing(m,stage)
+ m.onBeforeCompile=q=>{
+  dress(q);Object.assign(q.uniforms,live,{tiles:{value:tiles},slopes:{value:slopes}})
+  q.fragmentShader=`
+ #define SLOT(i) texelFetch(stage,ivec2(i,slot_),0)
+ uniform highp sampler2D stage;uniform mediump sampler2DArray tiles,slopes;
+ varying vec3 at_;varying vec4 turn_;varying vec2 on_;flat varying int slot_;flat varying float layer_,kind_;
+ vec3 lean_;float shut_;
+${crowdLight}
+ // An arm across the chest, a head above the shoulders: what they take of the sky.
+ float hides(vec3 p,vec3 n,vec3 a,vec3 b,float r){vec3 k=b-a,d=a+k*clamp(dot(p-a,k)/max(1e-5,dot(k,k)),0.,1.)-p;float l=length(d);return max(0.,dot(n,d)/l)*min(1.,r/l)*smoothstep(r*1.02,r*1.45,l)*smoothstep(.42,.10,l);}
+`+q.fragmentShader
+   .replace('#include <map_fragment>',`
+  vec4 how=SLOT(55);if(how.x<1.&&fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))>=how.x)discard;
+  vec4 c_=texture(tiles,vec3(on_,layer_));if(clamp((c_.a-.5)/max(fwidth(c_.a),.08)+.5,0.,1.)<.5)discard;
+  vec4 s_=texture(slopes,vec3(on_,layer_));vec4 dye=SLOT(53);
+  diffuseColor.rgb=c_.rgb*mix(vec3(.88),dye.rgb,smoothstep(.62,.82,s_.a))*SLOT(54).y;
+  vec4 q_=normalize(turn_);lean_=normalize(s_.xyz*2.-1.);lean_+=2.*cross(q_.xyz,cross(q_.xyz,lean_)+q_.w*lean_);
+  vec4 e0=SLOT(58),w0=SLOT(59),e1=SLOT(60),w1=SLOT(61),h0=SLOT(62);
+  shut_=(1.-.80*hides(at_,lean_,e0.xyz,w0.xyz,.046))*(1.-.80*hides(at_,lean_,e1.xyz,w1.xyz,.046))*(1.-.55*hides(at_,lean_,h0.xyz,h0.xyz+vec3(0.,.02,0.),.105)*step(at_.y,h0.y-.06));`)
+   .replace('#include <roughnessmap_fragment>','float roughnessFactor=kind_<.5?.9:kind_<1.5?.52:kind_<2.5?.58:kind_<3.5?.55:kind_<4.5?.22:.40;')
+   .replace('#include <normal_fragment_maps>',`
+  {vec4 pl=SLOT(52);float s=sin(pl.w),c=cos(pl.w),flip=sign(SLOT(53).w);vec3 n=lean_;if(gl_FrontFacing==(flip<0.))n=-n;
+   normal=normalize((viewMatrix*vec4(vec3(s,0.,c)*n.x+vec3(0.,n.y,0.)+vec3(-c,0.,s)*n.z*flip,0.)).xyz);}`)
+   .replace('#include <aomap_fragment>',`#include <aomap_fragment>
+  crowdShade(reflectedLight.directDiffuse,reflectedLight.indirectDiffuse,reflectedLight.indirectSpecular);
+  reflectedLight.indirectDiffuse*=shut_;reflectedLight.indirectSpecular*=shut_;`)
+ }
+ m.customProgramCacheKey=()=>'crowd-figure'
+ const mesh=new Company(g,m,slots);mesh.name='Near public';mesh.frustumCulled=false;mesh.matrixAutoUpdate=false;mesh.receiveShadow=mesh.castShadow=true
+ const depth=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide});depth.onBeforeCompile=dressing(depth,stage);depth.customProgramCacheKey=()=>'crowd-figure-shadow';mesh.customDepthMaterial=depth
+ const picked=mesh._indirectTexture,cast=order(slots),starts=[mesh._multiDrawStarts,new Int32Array(slots)],counts=[mesh._multiDrawCounts,new Int32Array(slots)],shown=[0,0]
+ mesh.addEventListener('dispose' as never,()=>{});g.addEventListener('dispose',()=>{for(const t of [tiles,slopes,stage.value,picked,cast,mesh._matricesTexture])t.dispose();depth.dispose()})
+ // Who they are.
+ const nature=natures(list),choose=neighbourhood(list),act=actor(poses),o=bearing(),tone=new T.Color(),own=list.map(q=>q.near?known.get(q.sheet+q.who)??-1:-1)
+ const has=(n:string)=>poses.indexOf(n),phones=new Set([has('phone'),has('sphone')]),cups=new Set([has('cup'),has('drink'),has('sdrink')]),papers=new Set([has('read')]),upright=new Set(['up','stand','sclapA','sclapB','raise_','pump','shead','smouth','sphone','hug','wave','sfold','stalk','spoint','sdrink'].map(has)),risen=has('rise')
+ const Q=new Float32Array(26*4),A=new Float32Array(26*3),W=new Float32Array(10),R=new Int32Array(10)
+ const lens:Lens={x:0,y:1e9,z:0,zoom:1,planes:new Float32Array(16)},clipM=new T.Matrix4(),state={now:0,x:0,z:0,mood:undefined as Mood|undefined},cost={ms:0,figures:0,triangles:0,shadow:0}
+ // Turn what hangs on a bone by an angle about one axis of the body.
+ const twist=(b:number,axis:0|1|2,angle:number)=>{
+  if(!angle)return;const h=angle/2,s=sin(h),c=cos(h),i=b*4,x=Q[i],y=Q[i+1],z=Q[i+2],w=Q[i+3]
+  if(axis===0){Q[i]=c*x+s*w;Q[i+1]=c*y-s*z;Q[i+2]=c*z+s*y;Q[i+3]=c*w-s*x}
+  else if(axis===1){Q[i]=c*x+s*z;Q[i+1]=c*y+s*w;Q[i+2]=c*z-s*x;Q[i+3]=c*w-s*y}
+  else{Q[i]=c*x-s*y;Q[i+1]=c*y+s*x;Q[i+2]=c*z+s*w;Q[i+3]=c*w-s*z}
+ }
+ const pose=(slot:number,i:number,far:number,k:number,edge:number,band:number)=>{
+  const n=nature[i],p=list[i],q=team[own[i]].shape,flip=p.mirror?-1:1,free=Math.min(1,max(0,(edge-band-far)/3)),m_=state.mood!,now=state.now
+  act(n,now,m_,free*free*(3-2*free),o)
+  let count=0,sum=0,rx=0,ry=0,phone=0,cup=0,paper=0
+  for(let j=0;j<o.count;j++){
+   const w=o.weight[j],a=q.poses[o.pose[j]];if(w<.002||a<0)continue
+   const id=o.pose[j];W[count]=w;R[count++]=a*104;sum+=w
+   const stands=!n.seated||upright.has(id);rx+=w*(n.seated?stands?.16:id===risen?.09:0:0);ry+=w*(stands?-q.floor:id===risen?.72:.53)
+   if(phones.has(id)||id===0&&n.act==='phone')phone+=w;if(cups.has(id)||id===0&&n.act==='cup')cup+=w;if(papers.has(id)||id===0&&n.act==='read')paper+=w
+  }
+  rx/=sum;ry/=sum;ry+=o.bounce
+  // Where the horse is, as on the cards: shoulders give way a little, the head does the rest.
+  const s=sin(p.yaw),c=cos(p.yaw),dx=state.x-p.x,dz=state.z-p.z,gap=hypot(dx,dz)||1,seen=atan2(-dx*c+dz*s,dx*s+dz*c)*flip,e4=p.phase*4.7-Math.floor(p.phase*4.7),keen=(.30+.55*e4)*(1-m_.hush)+(.94+.12*e4)*m_.hush,heed=min(1,max(0,(150-gap)/115)),reach=(p.follow??1)*keen*heed*heed*(3-2*heed),aim=min(1.3,max(-1.3,seen))
+  const tied=min(1,o.tied),idle=.055*(1-m_.hush)*sin(now*.7+p.phase*9)*flip,turned=aim*(.24+((n.seated?.66:.80)-.24)*tied)*reach+idle,lift=o.lift,t0=q.turns
+  const breath=sin(now*(1.1+.5*(p.phase*2-Math.floor(p.phase*2)))+p.phase*7)*(1-.75*m_.breath)
+  const D=data,row=slot*wide*4;let lx=0,lz=0
+  for(let b=0;b<26;b++){
+   let x=0,y=0,z=0,w=0;const r0=R[0]+b*4
+   for(let j=0;j<count;j++){const r=R[j]+b*4,g_=W[j]*(t0[r]*t0[r0]+t0[r+1]*t0[r0+1]+t0[r+2]*t0[r0+2]+t0[r+3]*t0[r0+3]<0?-1:1);x+=t0[r]*g_;y+=t0[r+1]*g_;z+=t0[r+2]*g_;w+=t0[r+3]*g_}
+   const l=1/sqrt(x*x+y*y+z*z+w*w);x*=l;y*=l;z*=l;w*=l
+   const u=carrier[b],i4=b*4,i3=b*3,J=q.joints
+   if(u<0){Q[i4]=x;Q[i4+1]=y;Q[i4+2]=z;Q[i4+3]=w;A[0]=J[0]+rx;A[1]=J[1]+ry;A[2]=J[2]}
+   else{
+    const a=u*4,ax=Q[a],ay=Q[a+1],az=Q[a+2],aw=Q[a+3];let X=aw*x+ax*w+ay*z-az*y,Y=aw*y-ax*z+ay*w+az*x,Z=aw*z+ax*y-ay*x+az*w,V_=aw*w-ax*x-ay*y-az*z
+    if(X*ax+Y*ay+Z*az+V_*aw<0){X=-X;Y=-Y;Z=-Z;V_=-V_}Q[i4]=X;Q[i4+1]=Y;Q[i4+2]=Z;Q[i4+3]=V_
+    const u3=u*3,vx=J[i3]-J[u3],vy=J[i3+1]-J[u3+1],vz=J[i3+2]-J[u3+2],cx=2*(ay*vz-az*vy),cy=2*(az*vx-ax*vz),cz=2*(ax*vy-ay*vx)
+    A[i3]=A[u3]+vx+aw*cx+ay*cz-az*cy;A[i3+1]=A[u3+1]+vy+aw*cy+az*cx-ax*cz;A[i3+2]=A[u3+2]+vz+aw*cz+ax*cy-ay*cx
+   }
+   // Turning to the right means less than nothing about the axis upwards.
+   if(b===0){twist(0,2,o.lean*.2);twist(0,0,o.sway*.6)}
+   else if(b<4){const y_=-(turned+o.twist*flip)*(b===1?.3:.35);twist(b,1,y_);twist(b,2,o.lean*.27+(b===3?.010*breath+.030*lift:0))}
+   else if(b===6||b===7){const up=(.012*breath+.05*max(0,lift)-.045*max(0,-lift))*(b===6?1:-1);twist(b,0,up)}
+   else if(b===5){
+    // The head looks where the card looks, or at a friend, and now also down into the ring.
+    const h=20,fx=1-2*(Q[h+1]*Q[h+1]+Q[h+2]*Q[h+2]),fy=2*(Q[h]*Q[h+1]+Q[h+3]*Q[h+2]),fz=2*(Q[h]*Q[h+2]-Q[h+3]*Q[h+1]),is=atan2(fz,fx),k_=min(1,reach),base=turned+min(1.02,max(-1.02,is-turned)*(1-k_)+(aim-turned)*k_)
+    const want=max(-1.35,min(1.35,base*(1-o.look)+(o.yaw*flip+turned)*o.look)),turn=max(-1.15,min(1.15,want-is))*(1-.88*tied),down=max(-.42,min(.12,atan2(1.55-(p.y+A[16]*p.size),gap)))*.85,nod=((down*(1-o.look)+o.pitch*o.look+o.pitch*(1-o.look))*free+.05*max(0,lift))*(1-.85*max(tied,min(1,paper)))
+    // A third of it in the neck.
+    lx=turn;lz=nod
+    const n4=16,px=A[12],py=A[13],pz=A[14];twist(4,1,-lx*.4);twist(4,2,lz*.35)
+    const vx=J[15]-J[12],vy=J[16]-J[13],vz=J[17]-J[14],ax=Q[n4],ay=Q[n4+1],az=Q[n4+2],aw=Q[n4+3],cx=2*(ay*vz-az*vy),cy=2*(az*vx-ax*vz),cz=2*(ax*vy-ay*vx);A[15]=px+vx+aw*cx+ay*cz-az*cy;A[16]=py+vy+aw*cy+az*cx-ax*cz;A[17]=pz+vz+aw*cz+ax*cy-ay*cx
+    twist(5,1,-lx);const g1=atan2(2*(Q[20]*Q[22]-Q[23]*Q[21]),1-2*(Q[21]*Q[21]+Q[22]*Q[22])),ca=cos(g1),sa=sin(g1),hh=lz/2,sh=sin(hh);{const X0=-sa*sh,Z0=ca*sh,C=cos(hh),x=Q[20],y=Q[21],z=Q[22],w=Q[23];Q[20]=C*x+X0*w-Z0*y;Q[21]=C*y+Z0*x-X0*z;Q[22]=C*z+Z0*w+X0*y;Q[23]=C*w-X0*x-Z0*z}
+    write(4)
+   }
+   if(b!==4)write(b)
+  }
+  function write(b:number){
+   const i4=b*4,i3=b*3,J=q.joints,x=Q[i4],y=Q[i4+1],z=Q[i4+2],w=Q[i4+3],jx=J[i3],jy=J[i3+1],jz=J[i3+2],cx=2*(y*jz-z*jy),cy=2*(z*jx-x*jz),cz=2*(x*jy-y*jx),tx=A[i3]-(jx+w*cx+y*cz-z*cy),ty=A[i3+1]-(jy+w*cy+z*cx-x*cz),tz=A[i3+2]-(jz+w*cz+x*cy-y*cx),r=row+b*8
+   D[r]=x;D[r+1]=y;D[r+2]=z;D[r+3]=w;D[r+4]=.5*(tx*w+ty*z-tz*y);D[r+5]=.5*(ty*w+tz*x-tx*z);D[r+6]=.5*(tz*w+tx*y-ty*x);D[r+7]=-.5*(tx*x+ty*y+tz*z)
+  }
+  const put=(t:number,a:number,b:number,c_:number,d:number)=>{const r=row+t*4;D[r]=a;D[r+1]=b;D[r+2]=c_;D[r+3]=d},v_=.76+.24*((p.phase*9.73%1+1)%1),soft=(w:number)=>{const x=min(1,max(0,(w-.3)/.35));return x*x*(3-2*x)}
+  tone.setHex(p.cloth);put(52,p.x,p.y,p.z,p.yaw);put(53,tone.r*v_,tone.g*v_,tone.b*v_,p.size*flip);put(54,own[i],p.shade,p.sky,p.packed);put(55,k,o.cheer,o.dismay,0);put(56,soft(phone),soft(cup),soft(paper),0)
+  const h3=(b:number,t:number,out=0)=>put(t,A[b*3],A[b*3+1]+out,A[b*3+2],0),J=q.joints;put(57,J[39],J[40],J[41],0);h3(10,58);h3(12,59);h3(11,60);h3(13,61);h3(5,62,.09)
+ }
+ const fill=(r:T.WebGLRenderer)=>{
+  filled=true;const to=new T.Vector3(),last=team.length-1,back=r.getRenderTarget()
+  for(const [array,name] of [[tiles,'colour'],[slopes,'slope']] as const)team.forEach((q,i)=>{const t=new T.Texture(q[name]);array.generateMipmaps=i===0||i===last;to.z=i;r.copyTextureToTexture(t,array,null,to);t.dispose()})
+  r.setRenderTarget(back)
+ }
+ const before=sc.onBeforeRender
+ sc.onBeforeRender=(...all)=>{
+  before.apply(sc,all);const [r,,eye]=all
+  shown[0]=shown[1]=0;live.nearEdge.value.set(0,1);mesh.visible=false
+  if(!nearFigures.on||!state.mood||!(eye instanceof T.PerspectiveCamera))return
+  const e=eye.matrixWorld.elements;if(e[13]>400)return
+  const t0=performance.now()
+  lens.x=e[12];lens.y=e[13];lens.z=e[14];lens.zoom=2.7475/eye.projectionMatrix.elements[5]
+  const m_=clipM.multiplyMatrices(eye.projectionMatrix,eye.matrixWorldInverse).elements,L=lens.planes
+  for(let j=0;j<4;j++){const sgn=j&1?-1:1,a=j>>1,x=m_[3]+sgn*m_[a],y=m_[7]+sgn*m_[4+a],z=m_[11]+sgn*m_[8+a],w=m_[15]+sgn*m_[12+a],l=1/hypot(x,y,z);L[j*4]=x*l;L[j*4+1]=y*l;L[j*4+2]=z*l;L[j*4+3]=w*l}
+  const found=choose(lens,most),t1=performance.now();let slot=0,tri=0;const ids=picked.image.data as unknown as Uint32Array
+  live.nearTo.value.set(lens.x,lens.y,lens.z,lens.zoom);live.nearEdge.value.set(found.edge,found.band)
+  for(let j=0;j<found.count&&slot<slots;j++){
+   const i=found.who[j];if(own[i]<0)continue
+   const k=share(found.distance[j],found.edge,found.band);if(k<=0)continue
+   pose(slot,i,found.distance[j],k,found.edge,found.band);const run=runs[own[i]],lite=found.distance[j]>near.sharp?2:0
+   ids[slot]=slot;starts[0][slot]=run[lite]*4;counts[0][slot]=run[lite+1];tri+=run[lite+1]/3;who[slot]=i;slot++
+  }
+  shown[0]=slot;if(slot){if(!filled)fill(r as T.WebGLRenderer);stage.value.needsUpdate=picked.needsUpdate=true;mesh.visible=true}
+  Object.assign(cost,{choose:t1-t0,ms:performance.now()-t0,figures:slot,triangles:tri,edge:found.edge})
+ }
+ const who=new Int32Array(slots),P=new T.Vector4()
+ const use=(pass:0|1)=>{mesh._multiDrawStarts=starts[pass];mesh._multiDrawCounts=counts[pass];mesh._multiDrawCount=shown[pass];mesh._indirectTexture=pass?cast:picked}
+ mesh.onBeforeRender=()=>use(0)
+ // Only those in the small picture of the sun that follows the pair throw a shadow of their own.
+ mesh.onBeforeShadow=(_r,_o,_eye,sun)=>{
+  let n=0,tri=0;const ids=cast.image.data as unknown as Uint32Array;clipM.multiplyMatrices(sun.projectionMatrix,sun.matrixWorldInverse)
+  for(let j=0;j<shown[0];j++){const p=list[who[j]];P.set(p.x,p.y+.9,p.z,1).applyMatrix4(clipM);if(abs(P.x)>1.08||abs(P.y)>1.08||abs(P.z)>1)continue;const run=runs[own[who[j]]];ids[n]=j;starts[1][n]=run[2]*4;counts[1][n]=run[3];tri+=run[3]/3;n++}
+  shown[1]=n;cast.needsUpdate=true;cost.shadow=tri;use(1)
+ }
+ sc.add(mesh);mesh.userData.cost=cost;mesh.visible=false
+ return {mesh,cost,own,feel(s:Float32Array,m:Mood){state.now=s[0]/120;state.x=s[1];state.z=-s[2];state.mood=m}}
+}

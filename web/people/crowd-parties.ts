@@ -11,7 +11,9 @@ import {childrenOf,clubColour,colourFor,coolness,dressOf,guestList,railKit,seate
 const {floor,min,max,abs,sin,cos,hypot,round,PI,atan2}=Math
 export type Guest=Person&{sheet:'seated'|'standing'|'rail',cloth:number,mirror:boolean,tilt:number,
  // Neighbours in front and beside, from 0 to 1, and how much sky is above.
- packed:number,sky:number}
+ packed:number,sky:number,
+ // Whether there is a figure to stand in for the card.
+ near?:boolean}
 const place=(p:Person)=>(Math.imul(round(p.x*20),73856093)^Math.imul(round(p.y*20),19349663)^Math.imul(round(p.z*20),83492791))|0
 // Smooth noise over the ground, so that a block fills or empties as one.
 function drift(x:number,z:number,size:number){

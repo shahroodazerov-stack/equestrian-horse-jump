@@ -6,7 +6,9 @@ import * as T from 'three'
 import {stops} from '../content/circuit'
 import type {Course} from '../content/courses'
 import {crowdLight,openness,shadowOf} from './people/crowd-light'
+import {figures,hasFigure,loadFigures} from './people/crowd-figures'
 import {feel,type Happened} from './people/crowd-mood'
+import {near} from './people/crowd-near'
 import {neckAt,necks} from './people/crowd-necks'
 import {crush,invite,pairFrom,type Guest} from './people/crowd-parties'
 
@@ -45,7 +47,7 @@ export function loadCrowd(){
  return pending??=Promise.all((['seated','standing','rail'] as const).map(async kind=>{
   const [colour,relief]=await Promise.all([picture(`./crowd/${kind}.webp`,true),picture(`./crowd/${kind}-relief.webp`,false)])
   sheets.set(kind,{colour,relief})
- })).then(()=>{})
+ }).concat(loadFigures())).then(()=>{})
 }
 export const standees=()=>sheets.get('standing')?.colour
 // Members of the cast with a part to play.
@@ -58,7 +60,7 @@ const shapes={
 }
 // Waving arms and two people in one cell were pictured from further away.
 const scaleOf=(p:Guest)=>p.size*(p.sheet==='standing'&&p.who!>=16&&p.who!<21||p.sheet==='rail'&&p.who!>=pairFrom?131/112:1)
-const calm=()=>({ride:{value:new T.Vector4()},mood:{value:new T.Vector4()},gasp:{value:new T.Vector4(0,0,-1,0)},groan:{value:new T.Vector4(0,0,-1,0)},relief:{value:new T.Vector4(0,0,-1,0)},seatGlow:{value:new T.Vector3()},beamed:{value:1}})
+const calm=()=>({ride:{value:new T.Vector4()},mood:{value:new T.Vector4()},gasp:{value:new T.Vector4(0,0,-1,0)},groan:{value:new T.Vector4(0,0,-1,0)},relief:{value:new T.Vector4(0,0,-1,0)},seatGlow:{value:new T.Vector3()},beamed:{value:1},nearTo:{value:new T.Vector4(0,1e9,0,1)},nearEdge:{value:new T.Vector2(0,1)}})
 export type Live=ReturnType<typeof calm>
 const common=(kind:Kind)=>`
  attribute vec4 place;  // where, and which way they face
@@ -87,20 +89,20 @@ function cards(kind:Kind,list:Guest[],live:Live,low:boolean,throws=true){
  g.setAttribute('position',new T.Float32BufferAttribute([-.5,0,0,.5,0,0,-.5,1,0,.5,1,0],3))
  g.setAttribute('normal',new T.Float32BufferAttribute([0,0,1,0,0,1,0,0,1,0,0,1],3))
  g.setAttribute('uv',new T.Float32BufferAttribute([0,0,1,0,0,1,1,1],2));g.setIndex([0,1,2,1,3,2])
- const place=new Float32Array(n*4),trait=new Float32Array(n*4),cloth=new Float32Array(n*3),lit=new Float32Array(n*4),tone=new T.Color(),box=new T.Box3(),at=new T.Vector3()
+ const place=new Float32Array(n*4),trait=new Float32Array(n*4),cloth=new Float32Array(n*4),lit=new Float32Array(n*4),tone=new T.Color(),box=new T.Box3(),at=new T.Vector3()
  list.forEach((p,i)=>{
   const who=p.who??0,v=.76+.24*((p.phase*9.73%1+1)%1)
   place.set([p.x,p.y,p.z,p.yaw],i*4);trait.set([who,p.phase,(p.mirror?-1:1)*scaleOf(p),p.follow??1],i*4)
-  tone.setHex(p.cloth);cloth.set([tone.r*v,tone.g*v,tone.b*v],i*3);lit.set([p.shade,p.sky,p.packed,p.tilt],i*4);box.expandByPoint(at.set(p.x,p.y,p.z))
+  tone.setHex(p.cloth);cloth.set([tone.r*v,tone.g*v,tone.b*v,p.near?1:0],i*4);lit.set([p.shade,p.sky,p.packed,p.tilt],i*4);box.expandByPoint(at.set(p.x,p.y,p.z))
  })
- for(const [name,data,size] of [['place',place,4],['trait',trait,4],['cloth',cloth,3],['lit',lit,4]] as const)g.setAttribute(name,new T.InstancedBufferAttribute(data,size))
+ for(const [name,data,size] of [['place',place,4],['trait',trait,4],['cloth',cloth,4],['lit',lit,4]] as const)g.setAttribute(name,new T.InstancedBufferAttribute(data,size))
  g.instanceCount=n
  box.expandByScalar(2.2);g.boundingBox=box;g.boundingSphere=box.getBoundingSphere(new T.Sphere())
  const m=low?new T.MeshLambertMaterial({color:0xffffff}):new T.MeshStandardMaterial({color:0xffffff,roughness:.86})
  m.side=T.DoubleSide
  m.onBeforeCompile=shader=>{
   Object.assign(shader.uniforms,live,{people:{value:sheet.colour},relief_:{value:sheet.relief},neckTable:{value:neckTable()}})
-  shader.vertexShader=common(kind)+acting+'attribute vec3 cloth;uniform sampler2D neckTable;varying vec2 on_;varying vec4 body_,head_,shift_;varying vec3 wash,across,ahead;varying vec4 swap;varying vec3 nape;varying vec4 around;float pose_,up_;\nvec3 neckOf(float k){int i=int(k+.5)+'+neckAt[kind]+';return texelFetch(neckTable,ivec2(i%64,i/64),0).xyz;}\n'+shader.vertexShader
+  shader.vertexShader=common(kind)+acting+'attribute vec4 cloth;uniform sampler2D neckTable;uniform vec4 nearTo;uniform vec2 nearEdge;varying float gone;varying vec2 on_;varying vec4 body_,head_,shift_;varying vec3 wash,across,ahead;varying vec4 swap;varying vec3 nape;varying vec4 around;float pose_,up_;\nvec3 neckOf(float k){int i=int(k+.5)+'+neckAt[kind]+';return texelFetch(neckTable,ivec2(i%64,i/64),0).xyz;}\n'+shader.vertexShader
    .replace('#include <beginnormal_vertex>',`
     vec3 facing=vec3(sin(place.w),0.,cos(place.w)),right=vec3(-facing.z,0.,facing.x);
     vec3 eye=cameraPosition-place.xyz;eye.y=0.;eye=normalize(eye);
@@ -121,7 +123,9 @@ function cards(kind:Kind,list:Guest[],live:Live,low:boolean,throws=true){
     swap=vec4(w,flip,lit.x,wH);body_=vec4(cellOf(first+i0),cellOf(first+i1));head_=vec4(cellOf(first+j0),cellOf(first+j1));
     vec2 stem=mix(neckOf(first+i0).xy,neckOf(first+i1).xy,w),s0=neckOf(first+j0).xy-stem,s1=neckOf(first+j1).xy-stem;
     shift_=vec4(s0.x,-s0.y,s1.x,-s1.y);nape=vec3(stem,whole);
-    wash=cloth;
+    wash=cloth.rgb;
+    // Whoever is near enough to be a figure leaves the card, by as much as the figure is there.
+    gone=cloth.w*clamp((nearEdge.x-distance(place.xyz+vec3(0.,.8,0.),nearTo.xyz)*nearTo.w)/nearEdge.y,0.,1.);
     vec3 objectNormal=eye;`)
    .replace('#include <begin_vertex>',`
     float still=1.-mood.y,breath=sin(ride.y*(1.1+.5*fract(trait.y*2.))+trait.y*7.)*mix(.25,1.,still),size=abs(trait.z),stands=${seated?'step(3.5,pose_)':'0.'};
@@ -133,11 +137,13 @@ function cards(kind:Kind,list:Guest[],live:Live,low:boolean,throws=true){
      +vec3(0.,high_*size+upper*(.004*breath-.035*bad+.02*mood.y)-stands*(1.-min(1.,up_))*.42+max(0.,up_-1.),0.);
     around=vec4(lit.y,lit.z,high_,distance(cameraPosition,place.xyz));
     vec2 on=vec2(flip<0.?1.-uv.x:uv.x,1.-uv.y);on_=on;`)
+   .replace('#include <project_vertex>','#include <project_vertex>\nif(gone>=1.)gl_Position=vec4(2.,2.,2.,1.);')
   shader.fragmentShader=`#define CELL vec2(${shape.cell})
-uniform sampler2D people,relief_;varying vec2 on_;varying vec4 body_,head_,shift_;varying vec3 wash,across,ahead;varying vec4 swap;varying vec3 nape;vec3 form;
+uniform sampler2D people,relief_;varying vec2 on_;varying vec4 body_,head_,shift_;varying vec3 wash,across,ahead;varying vec4 swap;varying vec3 nape;varying float gone;vec3 form;
 ${crowdLight}
 `+shader.fragmentShader
    .replace('#include <map_fragment>',`
+    if(gone>0.&&fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))<gone)discard;
     // Above the nape the picture comes from where the head is looking.
     bool head=nape.z<.5&&1.-on_.y>nape.y+.10*abs(on_.x-nape.x);
     vec2 p0=clamp(head?on_+shift_.xy:on_,.004,.996),p1=clamp(head?on_+shift_.zw:on_,.004,.996),dx=dFdx(on_)*CELL,dy=dFdy(on_)*CELL;dx.y=-dx.y;dy.y=-dy.y;
@@ -232,6 +238,7 @@ export function crowd(sc:T.Scene,people:Person[],course:Course|undefined,low:boo
  crush(list);const above=openness(sc,list)
  // Light bounced off the floodlit ring reaches faces the masts miss.
  if(course?.night)for(const p of list)p.shade*=stops[course.circuit?.site??0].scene==='crescent'?1.25:.92
+ for(const p of list)p.near=!low&&hasFigure(p)
  live.seatGlow.value.set(tint.r,tint.g,tint.b);live.beamed.value=fixed?0:1
  for(const kind of ['seated','standing','rail'] as const){
   const some=list.filter(p=>p.sheet===kind);if(!some.length)continue
@@ -240,11 +247,12 @@ export function crowd(sc:T.Scene,people:Person[],course:Course|undefined,low:boo
   if(kind!=='seated'&&!fixed&&sun&&sun.y>.04&&strength>0)sc.add(shadows(some.filter(p=>p.shade>.7),sun,strength,kind))
  }
  const upright=list.filter(p=>p.sheet!=='seated');if(upright.length&&!low)sc.add(footing(upright))
- const soul=feel(course)
+ const soul=feel(course),close=figures(sc,list,live,low?0:near.most)
  // Ride events come in through hear(). `guests` are those who really came.
  return Object.assign((s:Float32Array,touchdown=Infinity)=>{
   live.ride.value.set(s[1],s[0]/120,-s[2],0)
-  const m=soul.read(s,touchdown);live.mood.value.set(m.hush,m.breath,m.roar,m.polite)
+  const m=soul.read(s,touchdown);close?.feel(s,m)
+  live.mood.value.set(m.hush,m.breath,m.roar,m.polite)
   for(const k of ['gasp','groan','relief'] as const)live[k].value.set(m[k].x,m[k].z,m[k].age,m[k].power)
  },{hear:(e:Happened)=>soul.hear(e),guests:list})
 }
