@@ -130,6 +130,10 @@ export const whys:Record<string,[good:Line,bad:Line]>={
  spring:[n=>tr`Rested at the right moment.`,n=>tr`One hard day too many.`],
  sign:[n=>tr`Better than it was.`,n=>tr`The groom has seen something. Ask him.`],
  rust:[n=>tr`Rested.`,n=>tr`Nobody has sat on it for days.`],
+ legs:[n=>tr`Four cold legs.`,n=>tr`The legs have not had their rest.`],
+ weeks:[n=>tr`A quiet week was due, and came.`,n=>tr`Too many hard weeks behind one another.`],
+ unseen:[n=>tr`Has seen a course.`,n=>tr`Has not seen a course for a week, and asks whether there are still any.`],
+ change:[n=>tr`Something new nearly every day, and both ears forward.`,n=>tr`Knows this week by heart.`],
  mood:[n=>tr`Glad to go.`,n=>tr`Has had enough of you all.`]
 }
 export const nameOfWork=(i:number)=>say(work[i]?.name??'')
