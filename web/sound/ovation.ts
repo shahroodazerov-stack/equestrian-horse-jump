@@ -9,7 +9,7 @@ export type Clap={group:'clap'|'some'|'one'|'roar',take:number,at:number,from:nu
 const takes={clap:7,some:7,one:12,roar:6},lengths={clap:4.75,some:3.1,one:3,roar:6.6}
 // Loudness of the whole stand in dB before the bus, and the second in which the
 // last hands stop. The loudest hoof of a round has about −26.
-const results={clean:[-24,8.4],four:[-30,7.4],eight:[-33,6.8],many:[-36,6.2],out:[-50,3.4]} as const
+const results={clean:[-25.5,8.4],four:[-30,7.4],eight:[-33,6.8],many:[-36,6.2],out:[-50,3.4]} as const
 export const verdict=(o:Farewell):keyof typeof results=>o.out?'out':o.clean?'clean':o.faults<=4?'four':o.faults<=8?'eight':'many'
 export function ovation(o:Farewell,p:Place,seed:number):Clap[]{
  const kind=verdict(o),[loud,until]=results[kind],out:Clap[]=[]
@@ -54,12 +54,12 @@ export function ovation(o:Farewell,p:Place,seed:number):Clap[]{
  // What is added comes last, so that the rest stays as it was: the game knows of a
  // lead or a home rider a moment after the finish.
  if(o.lead){
-  for(let k=0;k<3;k++)add('roar',.55+1.15*k+.3*r(),6.4-.3*k,.5,1.9,full-1+(k===1?1:0)-(p.near>.5?4:0),(k-1)*.7*corner)
+  for(let k=0;k<3;k++)add('roar',.55+1.15*k+.3*r(),6.4-.3*k,.5,1.9,full-2.5+(k===1?1:0)-(p.near>.5?4:0),(k-1)*.7*corner)
   for(let k=0;k<4;k++)block('clap',2.2+.25*k,until+.4-.6*r(),1.8,full-6-6*p.near,-seats(4,k))
   for(let k=0;k<5;k++)add('one',until-3.1+.35*k,2.3,.02,.35,full-14-4*r(),1.6*r()-.8)
  }
  if(o.home){
-  if(kind!=='many')add('roar',.5+.3*r(),6.2,.4,1.8,full+(kind==='clean'?-1:-3)-(p.near>.5?4:0),.35*corner)
+  if(kind!=='many')add('roar',.5+.3*r(),6.2,.4,1.8,full+(kind==='clean'?-3:-3.5)-(p.near>.5?4:0),.35*corner)
   for(let k=0;k<3;k++)block(p.mass>.3?'clap':'some',1.1+.3*k,until-.6+.6*r(),1.5,full-6,.8*(k-1))
   for(let k=0;k<4;k++)add('one',until-2.9+.35*k,2.2,.02,.35,full-14-4*r(),1.6*r()-.8)
  }
