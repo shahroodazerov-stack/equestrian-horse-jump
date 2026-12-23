@@ -3,6 +3,8 @@
 import * as T from 'three'
 import type {Course} from '../content/courses'
 import {closeRing,planter} from './arena/planters'
+import {dressRing} from './arena/ring-dress'
+import {machines} from './arena/ring-life'
 const {cos,sin,min,max,hypot,atan2,PI}=Math
 // Room for a garden inside the ring: well off every line and every turn.
 export function gardens(c:Course){
@@ -22,13 +24,13 @@ export function islands(sc:T.Scene,c:Course,low:boolean){
   const site=c.circuit?.site??0
   // One at each post of the way in.
   if(c.circuit)for(const sign of [-1,1])planter(sc,site,{x:c.g[0].p[0]+sign*3.95,z:62.5,yaw:PI/2,size:'wing',seed:31+sign,low})
-  for(const [n,s] of gardens(c).slice(0,low?1:2).entries()){
-   const a=atan2(-s.x*.4,60-s.z)*.8+(n%2?-.35:.35),x=s.x+sin(a)*.2,z=s.z+cos(a)*.2
-   planter(sc,site,{x,z,yaw:a,size:'corner',seed:71+n,low,fine:.6});planter(sc,site,{x:s.x-sin(a)*1.55,z:s.z-cos(a)*1.55,yaw:a+PI,size:'bed',seed:81+n,low,fine:.6})
-  }
+  // Hedges, trees, carts and spare fences between the lines.
+  dressRing(sc,c,low)
+  machines(sc,c,low)
  }
- // The last thing that is planted: all of it becomes two meshes.
- closeRing(sc)
+ // The last thing that is planted: all of it becomes two meshes. By day their
+ // shadows lie in the map of the whole arena, which is enough for Performance.
+ for(const o of closeRing(sc))if(low&&!c.night)o.castShadow=false
 }
 // The same family in each corner, turned to the middle of the ring.
 export function corners(sc:T.Scene,c:Course,low:boolean){
