@@ -41,7 +41,7 @@ try{
  await act('back');await p.waitForSelector('.home')
  assert.equal((await kept()).yard.horses[1].noseband,'drop')
  // Names are typed on the page and read in the briefing.
- await act('stable');await act('mount0');await act('fit-open-name-horses')
+ await act('stable');await act('mount0');await act('fit-tab-0');await act('fit-open-name-horses')
  await p.locator('#fit-text').fill('Morning <Frost>');await p.keyboard.press('Enter')
  await saved('name',d=>d.yard?.horses[0].name==='Morning Frost')
  await act('fit-tab-2');await act('fit-open-team-riders');await act('fit-set-SWE')
