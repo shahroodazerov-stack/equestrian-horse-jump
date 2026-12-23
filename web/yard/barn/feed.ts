@@ -6,7 +6,7 @@ import {V,clip,mix,rand} from '../../mesh'
 import {ease,lips,type Loose,type Wish} from '../loose'
 import type {Fed,Manner} from '../hands'
 import type {Lens,Stage} from './stage'
-import type {Hand} from './input'
+import {ticking,type Hand} from './input'
 import {cuffAt,cuffTo,sleeve} from './grip'
 import {motes} from './motes'
 import {settle} from './settle'
@@ -49,7 +49,7 @@ export function feed(set:Stage,l:Loose,m:Manner,{heading=set.heading,at=V(),seed
  const many=170,grain=new T.InstancedMesh(new T.OctahedronGeometry(1,0),new T.MeshStandardMaterial({color:new T.Color(.55,.39,.18),roughness:.5}),many),drops=Array.from({length:many},()=>({p:V(0,-9,0),v:V(),spin:0,land:0}));grain.frustumCulled=false;grain.castShadow=true;set.world.add(grain);let next=0
  const s={time:0,phase:'fill' as 'fill'|'eat'|'done',near:0,back:0,idle:0,eat:0,pour:0,carry:undefined as Load|'treat'|undefined,treat:0,given:'',waited:true,asked:false,poured:0,level:0,over:0}
  const ration:[number,number,number]=[0,0,0],shown=[0,0,0],told=new Set<FeedSay>(),tell=(k:FeedSay)=>{if(!told.has(k)){told.add(k);say(k)}}
- const calm=settle(),held=V();let lens:Lens={from:V(),to:V(),fov:36,open:.012},pose:ReturnType<Loose['pose']>|undefined,treat=''
+ const calm=settle(),ticks=ticking(),held=V();let lens:Lens={from:V(),to:V(),fov:36,open:.012},pose:ReturnType<Loose['pose']>|undefined,treat=''
  const world=(x:number,y:number,z:number)=>V(x,y,z).applyMatrix4(root),hand=V(),aim=V(),ray=new T.Raycaster(),q=V(),basis=new T.Matrix4(),turn=new T.Quaternion(),Z=V(0,0,1)
  const trough=world(place.manger[0],.98,0),spots:Record<Load,T.Vector3>={oats:world(place.oats[0],.79,place.oats[2]),balancer:world(place.pellets[0],.74,place.pellets[2]),hay:world(place.hay[0],.72,place.hay[2])}
  function view():Lens{
@@ -141,7 +141,7 @@ export function feed(set:Stage,l:Loose,m:Manner,{heading=set.heading,at=V(),seed
   // Where a point of the barn is in the picture now.
   screen(p:T.Vector3){const v=p.clone().project(set.camera);return [v.x,v.y] as const},
   nose:()=>pose?lips.clone().applyMatrix4(pose.face).applyMatrix4(pose.root):trough.clone(),
-  step(dt:number,h:Hand,width:number,height:number){for(let left=min(dt,.1);left>1e-5;left-=1/60)tick(min(left,1/60),h,width,height);hold();if(pose)set.ground(l,pose)},
+  step(dt:number,h:Hand,width:number,height:number){ticks(dt,h,(d,at)=>tick(d,at,width,height));hold();if(pose)set.ground(l,pose)},
   draw(width:number,height:number,cut=false){set.draw(lens,width,height,cut)},
   get lens(){return lens},
   deed():Fed{return {did:'feed',ration:[...ration],...(s.given?{treat:s.given}:{}),waited:s.waited,seconds:Math.round(s.time)}},

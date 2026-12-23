@@ -4,7 +4,9 @@ import {clip} from '../../mesh'
 export type Hand={x:number,y:number,down:boolean,on:boolean}      // -1 to 1 across and up
 export type Input={hand:Hand,step:(dt:number)=>void,dispose:()=>void}
 export function input(canvas:HTMLElement):Input{
- const hand:Hand={x:0,y:0,down:false,on:false},ends=new AbortController(),o={signal:ends.signal}
+ const hand:Hand={x:0,y:0,down:false,on:false},ends=new AbortController(),o={signal:ends.signal},was=canvas.style.touchAction
+ // Otherwise the browser takes a stroke for a swipe through the page.
+ canvas.style.touchAction='none'
  const move=(e:PointerEvent)=>{const b=canvas.getBoundingClientRect();hand.x=clip((e.clientX-b.left)/b.width*2-1,-1,1);hand.y=clip(1-(e.clientY-b.top)/b.height*2,-1,1);hand.on=true}
  canvas.addEventListener('pointerdown',e=>{move(e);hand.down=true;canvas.setPointerCapture(e.pointerId)},o)
  canvas.addEventListener('pointermove',move,o)
@@ -21,6 +23,16 @@ export function input(canvas:HTMLElement):Input{
    if(press||hand.down&&!press)hand.down=press
    if(!x&&!y&&!press)pad=false
   },
-  dispose(){ends.abort()}
+  dispose(){ends.abort();canvas.style.touchAction=was}
+ }
+}
+// One picture in steps of a sixtieth, with the hand on its way between them. A
+// slow machine would otherwise brush with half as many strokes.
+export function ticking(){
+ const was:Hand={x:0,y:0,down:false,on:false},at:Hand={...was}
+ return (dt:number,hand:Hand,tick:(dt:number,hand:Hand)=>void)=>{
+  const all=Math.min(dt,.1),jump=!was.on||hand.down&&!was.down,x=jump?hand.x:was.x,y=jump?hand.y:was.y;at.down=hand.down;at.on=hand.on
+  for(let left=all;left>1e-5;left-=1/60){const d=Math.min(left,1/60),u=(all-left+d)/all;at.x=x+(hand.x-x)*u;at.y=y+(hand.y-y)*u;tick(d,at)}
+  Object.assign(was,hand)
  }
 }

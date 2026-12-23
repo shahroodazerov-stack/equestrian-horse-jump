@@ -12,7 +12,7 @@ import {grip,type Tool} from './grip'
 import {motes} from './motes'
 import {settle} from './settle'
 import {touch,type Hit} from './touch'
-import type {Hand} from './input'
+import {ticking,type Hand} from './input'
 
 const regions:readonly Region[]=['face','poll','neck','withers','shoulder','back','belly','croup','legs']
 const feel={
@@ -21,6 +21,7 @@ const feel={
  firm:{dandy:1,body:.72,hand:.12,pick:0} as Record<Tool,number>,
  light:.42,                   // slower than this over a ticklish place is gentle, in metres a second
  itch:2.2,cool:4.5,           // seconds on the place it likes until the lip goes long, and to forget it
+ bite:.021,                   // metres of stroke that take a fifth of the dust
  clean:.16,                   // less dust than this is clean
  lift:1.1,pick:1.15           // seconds to lift a foot, metres of picking until it is clean
 }
@@ -30,7 +31,7 @@ export function groom(set:Stage,l:Loose,light:T.Object3D,m:Manner,{soil=.8,seed=
  const coat=dusty(l,soil,seed,shine),body=touch(l,light,l.limber),hand=grip(set.world),air=motes(set.world,set.sun),r=rand(seed*31+5)
  const count={with:0,all:0,soft:0,hard:0},feet:[number,number,number,number]=[0,0,0,0],felt=[1,1,1,1],told=new Set<string>()
  const s={itch:0,cross:0,sore:0,calm:0,twitch:0,stamp:0,lifted:0,holding:-1,turn:0,itched:false,time:0,along:.80,bent:0,goal:-1,press:0,speed:0}
- const calm=settle(9);let last:Hit|undefined,now:Hit|undefined,lens:Lens={from:V(),to:V(),fov:40,open:.012},pose:ReturnType<Loose['pose']>|undefined,stamp=0,tool:Tool='dandy',flank=side
+ const calm=settle(9),ticks=ticking();let last:Hit|undefined,now:Hit|undefined,lens:Lens={from:V(),to:V(),fov:40,open:.012},pose:ReturnType<Loose['pose']>|undefined,stamp=0,tool:Tool='dandy',flank=side
  const ray=new T.Raycaster(),normal=V(0,0,-1),spot=V(),shoulder=V(),elbow=V(),way=V(),lift=V(),up=V(0,.8,0),root=new T.Matrix4(),sole=new T.Matrix4(),tell=(k:GroomSay,at?:Region|number)=>{const key=k+(at??'');if(!told.has(key)){told.add(key);say(k,at)}}
  const world=(x:number,y:number,z:number)=>V(x,y,z).applyMatrix4(root)
  function view(){
@@ -66,8 +67,9 @@ export function groom(set:Stage,l:Loose,light:T.Object3D,m:Manner,{soil=.8,seed=
     else if(tool==='hand'&&now.region==='legs'){
      const k=now.leg;if(way.y<0&&felt[k]>now.rest.y)felt[k]=now.rest.y;if(felt[k]<.22)tell('leg',k)
     }else if(far>.0006){
-     const lay=way.normalize().dot(now.lay),steps=Math.max(1,Math.ceil(far/.03));let out=0
-     for(let i=1;i<=steps;i++)out+=coat.stroke(last.rest.clone().lerp(now.rest,i/steps),feel.brush[tool],feel.firm[tool]*Math.min(1,v/.12)/steps*Math.min(1,far/.012),lay)
+     const lay=way.normalize().dot(now.lay),steps=Math.max(1,Math.ceil(far/.02));let out=0
+     // As much comes off a metre at any frame rate, and less under a hasty hand.
+     for(let i=1;i<=steps;i++)out+=coat.stroke(last.rest.clone().lerp(now.rest,i/steps),feel.brush[tool],feel.firm[tool]*Math.min(1,v/.12,2.2/v)*far/steps/feel.bite,lay)
      count.all+=far;if(lay>-.1)count.with+=far
      if(now.region===m.tickle){ticklish=v>feel.light||lay<-.3;if(ticklish)count.hard+=far;else count.soft+=far}
      else if(lay<-.35)s.cross=Math.min(1,s.cross+dt*1.1*(.5+m.lively))
@@ -118,7 +120,7 @@ export function groom(set:Stage,l:Loose,light:T.Object3D,m:Manner,{soil=.8,seed=
   // Round to the other side, the way one goes: past the head.
   cross(){flank=flank<0?1:-1},
   get state(){return {...s,tool,region:now?.region,feet:[...feet]}},
-  step(dt:number,h:Hand,width:number,height:number){for(let left=Math.min(dt,.1);left>1e-5;left-=1/60)tick(Math.min(left,1/60),h,width,height);if(pose)set.ground(l,pose)},
+  step(dt:number,h:Hand,width:number,height:number){ticks(dt,h,(d,at)=>tick(d,at,width,height));if(pose)set.ground(l,pose)},
   draw(width:number,height:number,cut=false){set.draw(lens,width,height,cut)},
   get lens(){return lens},get last(){return now},
   // Where a point of the standing body is in the picture now.

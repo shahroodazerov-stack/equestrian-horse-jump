@@ -6,7 +6,7 @@ import {V,clip,mix} from '../../mesh'
 import {ease,type Loose,type Wish} from '../loose'
 import type {Led,Manner} from '../hands'
 import type {Lens,Stage} from './stage'
-import type {Hand} from './input'
+import {ticking,type Hand} from './input'
 import {box,doorLens,greeting} from './door'
 import {gate} from './gate'
 import {cuffAt,cuffTo,sleeve} from './grip'
@@ -45,7 +45,7 @@ export async function lead(set:Stage,l:Loose,m:Manner,{field=0,say=()=>{}}:{fiel
  const hand=thing('hand'),snap=thing('snap'),arm=sleeve(),rope=lay(set.world);hand.matrixAutoUpdate=snap.matrixAutoUpdate=false;set.world.add(hand,snap,arm.mesh)
  let lens:Lens=doorLens(b),fright:(typeof frights)[number]|undefined,stop=-1,pose:ReturnType<Loose['pose']>|undefined
  const eye=V(),target=V(),p=V(),q=V(),turn=new T.Quaternion(),basis=new T.Matrix4(),told=new Set<string>(),tell=(k:LeadSay,at?:string)=>{const key=k+(at??'');if(!told.has(key)){told.add(key);say(k,at)}}
- const calm=settle(),ring=V(),palm=V(),lag=V(),swing=V()
+ const calm=settle(),ticks=ticking(),ring=V(),palm=V(),lag=V(),swing=V()
  // How far in front of the middle of the horse you walk, and how far beside it.
  const place=(at:number)=>{const k=ease((at-.5)/3.1);return {front:mix(3.25,.02,k),side:mix(.42,1.02,k),k:ease((at-1.2)/3.6)}}
  function view():Lens{
@@ -143,7 +143,7 @@ export async function lead(set:Stage,l:Loose,m:Manner,{field=0,say=()=>{}}:{fiel
  }
  return {
   way,door,frights,gate:g,box:b,hand,get state(){return {...s,fright:fright?.id}},
-  step(dt:number,h:Hand){for(let left=min(dt,.1);left>1e-5;left-=1/60)tick(min(left,1/60),h);hold();if(pose)set.ground(l,pose)},
+  step(dt:number,h:Hand){ticks(dt,h,tick);hold();if(pose)set.ground(l,pose)},
   draw(width:number,height:number,cut=false){set.draw(lens,width,height,cut)},
   get lens(){return lens},
   deed():Led{const met=frights.filter(f=>f.met);return {did:'lead',slack:s.way?s.loose/s.way:1,let:met.length?met.filter(f=>f.pulled<feel.pulled).length/met.length:1,frights:met.map(f=>f.id),field,seconds:Math.round(s.time)}},
