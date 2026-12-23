@@ -12,7 +12,7 @@ export const awards={
  perfect:['Every distance','Clear a round of ten jumps or more with no early aid'],
  expert:['No marks','Clear a Grand Prix with Expert aids'],
  night:['Under lights','Clear a round at night'],
- field:['Inside the time','Finish the cross-country clear and inside 9:46'],
+ field:['Inside the time','Finish a cross-country course clear and inside the time'],
  dressage:['Seventy','Score 70% in a dressage test'],
  podium:['Championship','Finish a championship in the first three']
 } satisfies Record<string,[string,string]>

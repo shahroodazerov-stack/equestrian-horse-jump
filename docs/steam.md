@@ -103,9 +103,14 @@ The names in Steamworks are those of `web/awards.ts` in capitals.
 | PERFECT | Every distance | Clear a round of ten jumps or more with no early aid |
 | EXPERT | No marks | Clear a Grand Prix with Expert aids |
 | NIGHT | Under lights | Clear a round at night |
-| FIELD | Inside the time | Finish the cross-country clear and inside 9:46 |
+| FIELD | Inside the time | Finish the course in Attica or one of the eight landscapes clear and inside the time |
 | DRESSAGE | Seventy | Score 70 % in a dressage test |
 | PODIUM | Championship | Finish a championship in the first three |
+
+Rounds of the career count like single rides: a won Grand Prix or final, both
+rounds of a Grand Prix clear, a place on the podium of the championship, and
+every arena of the ten venues (`feats` and `arenasOf` in `web/career.ts`). The
+results page names a new achievement on every platform.
 
 Each needs a picture of 256 × 256 and a grey one.
 
@@ -113,8 +118,8 @@ Each needs a picture of 256 × 256 and a grey one.
 
 **Short description** (300 characters at most):
 
-> Ride show jumping at 32 venues, dressage under the judges and 35 fences of
-> cross-country. Every stride is simulated: find the canter, meet the fence on
+> Ride show jumping at 32 venues, dressage under the judges and cross-country
+> through eight landscapes. Every stride is simulated: find the canter, meet the fence on
 > the right distance, and ask on the last stride.
 
 **About this game:**
@@ -130,8 +135,11 @@ Each needs a picture of 256 × 256 and a grey one.
 > **Dressage.** Complete tests with piaffe, passage and flying changes, judged
 > movement by movement, and a Freestyle to music.
 >
-> **Cross-country.** Water, banks, ditches and brush over 5.6 kilometres. Ride
-> one fence, one sector or all of it.
+> **Career.** 181 shows in a season, a world ranking of some 310 riders, horses
+> that tire and learn, and a yard to pay for.
+>
+> **Cross-country.** Eight landscapes with water, banks, ditches and brush, and a
+> long course of 5.6 kilometres to ride whole or fence by fence.
 >
 > **Your way of riding.** Let the horse follow the line and jump while you set
 > the pace, ride it all yourself with marks on the ground, or ride without any

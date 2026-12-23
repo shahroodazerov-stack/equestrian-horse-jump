@@ -923,7 +923,7 @@ function honours(r:{status:number,score:number,time:number}){
  if(clear&&course.night)earn('night')
  if(clear&&challenge(course)&&r.time<=goldTime(course,horse))earn('gold')
  if(clear&&course.circuit&&run.rec.help===2)earn('expert')
- if(clear&&course.id==='xc'&&r.time<=course.limit)earn('field')
+ if(clear&&(course.id==='xc'||course.land)&&r.time<=course.limit)earn('field')
  if(course.mode===1&&r.score>=70)earn('dressage')
  const lifts=run.rec.events.filter(e=>e.type===3)
  if(clear&&run.rec.help>0&&lifts.length>=10&&lifts.every(e=>judgeJump(e.approach,course.g[e.index].w).grade>=2))earn('perfect')
