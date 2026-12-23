@@ -73,6 +73,10 @@ const told=[{type:3,tick:100,index:0,jump:{off:0,up:4,impulsion:.8}},{type:5,tic
 assert.equal(formAt(told,99,tall),good);assert.equal(formAt(told,310,tall).deep,0);assert.equal(formAt(told,320,tall).deep,.5)
 assert(formAt(told,320,tall).over>formAt(told,319,tall).over+.1)
 assert.equal(formAt([{type:3,tick:5,index:0}],9,tall),good)
+// As the core sends them: the take-off first, then the long spot in the same tick. The next
+// jump has nothing of it.
+{const jump={off:0,up:4,impulsion:.8},ride=[{type:3,tick:100,index:1,jump},{type:23,tick:100,index:1},{type:12,tick:190,index:1},{type:3,tick:400,index:2,jump}]
+ assert.equal(formAt(ride,150,tall).long,.5);assert.equal(formAt(ride,450,tall).long,0)}
 
 // Six horses, and one for every record.
 assert.equal(styles[0],still);assert.deepEqual({...plain},{round:1,tight:0,twist:0,fling:1})

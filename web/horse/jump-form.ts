@@ -61,7 +61,14 @@ export function formAt(events:readonly Told[],tick:number,height:(gate:number)=>
  while(i>=0&&(events[i].tick>tick||events[i].type!==3))i--
  if(i<0||!events[i].jump)return good
  const e=events[i];let shy=false,short=false,left=false
- for(let k=i-1;k>=0&&events[k].type!==3;k--){const {type}=events[k];shy||=type===5||type===6;short||=type===22;left||=type===23}
+ for(let k=i-1;k>=0&&events[k].type!==3;k--)shy||=events[k].type===5||events[k].type===6
+ // The core tells of a short stride or of one left out in the tick of the take-off, right
+ // after it. The one of the fence before is none of this jump's business.
+ for(let k=Math.max(0,i-4);k<events.length&&k<i+5;k++){
+  const {type,tick:at,index}=events[k]
+  if(at>tick||Math.abs(at-e.tick)>40||index!==e.index)continue
+  short||=type===22;left||=type===23
+ }
  const f=formOf(e.jump,tank,height(e.index??0),shy)
  return {...f,deep:Math.max(f.deep,short?.5:0),long:Math.max(f.long,left?.5:0)}
 }

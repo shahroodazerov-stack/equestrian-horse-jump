@@ -62,6 +62,7 @@ const sun=new T.Vector3(from==='behind'||from==='quarter'?-.6:.25,.75,from==='be
 times.forEach((t,k)=>{
  const {s,touch,prepared,turn,look,shoes,version}=frame(t),X=k%cols*W,Y=(row*deep+Math.floor(k/cols))*H,near=new Float32Array(W*H).fill(1e9)
  if(told||feel||o.look||o.tank!==undefined||o.heat)follow(actor.way,told?{events:told.events,c:course,version}:{events:feel?[feel]:[],c:course,version:22},s)
+ if(o.say)console.log(t,actor.way.form,s[19].toFixed(2),(s[18]*57.3).toFixed(1))
  if(o.plain)actor.way.mood=calm
  actor.pose(s,s[0]/120,0,touch,false,prepared,turn,look,version,shoes)
  actor.root.position.set(0,0,0);actor.root.rotation.set(0,0,0);actor.root.updateMatrixWorld(true)

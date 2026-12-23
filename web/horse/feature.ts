@@ -7,7 +7,8 @@ import {recordFor} from '../career'
 import {app,motion} from '../app/state'
 import type {Run} from '../run'
 import type {Ride} from '../vault'
-import {follow,onHorse} from './reactions'
+import {good} from './jump-form'
+import {calm,follow,onHorse} from './reactions'
 import {styleOf,styles,plain,type Style} from './style-table'
 
 // Whose state this is: the ride, its slow motion behind the results, or the ghost. The
@@ -33,8 +34,10 @@ onHorse((way,course)=>{
  if(course?.entry)way.manner=mannerOf(course)
  let known:Ride|undefined
  way.follow=s=>{
+  if(way.ride){follow(way,way.ride,s);return}
   const run=rideOf(s)
-  if(!run)return
+  // At home, on the podium and in the walk round a course nobody has anything on his mind.
+  if(!run){way.form=good;way.mood=calm;return}
   if(known!==run.rec)way.manner=mannerOf(run.rec.c,run.rec.mount,(known=run.rec).horse)
   follow(way,run.rec,s)
  }
