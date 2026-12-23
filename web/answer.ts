@@ -6,6 +6,7 @@ import * as T from 'three'
 import type {Course} from '../content/courses'
 import {applaud,cast,standees,walkers} from './crowd'
 import {stirred} from './flora'
+import {celebrate} from './celebrate'
 import {fountains} from './fountains'
 import {rand} from './mesh'
 const {sin,cos,hypot,max,min,abs,PI,floor}=Math
@@ -116,7 +117,7 @@ export function answers(sc:T.Scene,c:Course,at:{press:Spot[],crowd:Spot[],night:
  const jumping=c.mode===0||c.mode===3,worth=prized(c),watch=applaud(c)
  const flash=jumping&&!at.low?flashes(sc,at.press,at.crowd,at.night):undefined
  const flock=at.open&&jumping?pigeons(sc,perches(c),at.low,at.light):undefined
- const jets=fountains(sc,c,at.light,at.late)
+ const party=jumping?celebrate(sc,c,at):undefined,jets=fountains(sc,c,at.light,at.late)
  const crew=jumping?ringCrew(sc,c,at.low):undefined
  let up=-Infinity,which=-1,landed=-Infinity,before=-1,air=false,x=0,z=0
  return (s:Float32Array,touchdown=Infinity)=>{
@@ -128,6 +129,7 @@ export function answers(sc:T.Scene,c:Course,at:{press:Spot[],crowd:Spot[],night:
   const done=jumping&&s[19]<0&&s[24]===c.g.length-1&&Number.isFinite(touchdown),{clear,fence,age}=watch(s)
   stirred.landed.value.set(x,z,now-landed<3?now-landed:-1,1);stirred.passing.value.set(s[1],-s[2],sin(s[3])*s[4],-cos(s[3])*s[4])
   if(flash){const t=now-up,busy=t<1.6||done&&clear;flash.show(busy);if(busy){flash.live.press.value.set(t,which<0?0:worth[which]);flash.live.phones.value=done&&clear?touchdown:-1}}
+  party?.(done&&clear?touchdown-.8:-1)
   jets?.(s,fence<0?-1:age,done&&clear?touchdown:-1)
   crew?.(s,done&&touchdown>1.4?touchdown-1.4:-1)
   flock?.(s,done&&clear&&touchdown>.6&&touchdown<.8)
