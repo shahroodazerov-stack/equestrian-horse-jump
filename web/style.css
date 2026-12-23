@@ -188,11 +188,7 @@ details p{margin-bottom:.6em}
 .sheet>.body>div>div>.goldgoal{font-size:1.5em;margin-bottom:.5em}
 .stages{display:flex;flex-wrap:wrap;gap:.8em 2em;margin:0 0 1.2em}
 .stages strong{display:block}
-.credits{columns:2;column-gap:clamp(2rem,4.4vw,6rem)}
-.credits h4{margin:1.2em 0 .2em;break-after:avoid}
-.credits p{font-size:.95em}
 .credits a{color:var(--white);text-underline-offset:.2em;text-decoration-color:color-mix(in srgb,currentColor 45%,#0000)}
-.credits a.here:after{inset:-.15em -.45em}
 /* A slip of paper brings short news. */
 .notice,#preparing{position:fixed;right:var(--edge);max-width:36em;color:var(--paper-ink);background:url(./interface/material/paper.webp) #f1ead8;box-shadow:0 1px 2px #0009,0 .6rem 1.6rem #0007;padding:.75em 1.2em;z-index:90;font-weight:560;pointer-events:none}
 .notice{top:4vh;transform:rotate(.4deg);animation:slip .2s cubic-bezier(.2,.75,.3,1)}
