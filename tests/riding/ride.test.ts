@@ -1,4 +1,4 @@
-// The promises of the new ride. npx tsx tests/ride22.ts
+// The promises of the new ride. npx tsx tests/riding/ride.test.ts
 // Every number here was measured on real horses, asked for by the design, or
 // needed by the picture. The tables behind them: tools/riding/physics.
 import assert from 'node:assert/strict'
@@ -140,13 +140,18 @@ check('the horse has a say, and the leg answers',()=>{
 })
 check('a rider can fall, and the ride ends three seconds later',()=>{
  const hot:Traits={power:75,scope:70,care:60,courage:60,temper:95,stamina:60,stride:55,trust:50};let falls=0
- for(let seed=1;seed<=6;seed++){
-  const core=new Core(wasm,ring[0],{traits:hot,seed}),r=ride(core,rider(ring[0],{pace:1,ask:null})),e=r.events.find(e=>e.type===Happens.RiderFall)
-  if(e){falls++;assert.equal(r.status,8);near((r.ticks-e.tick)/120,3,.05,'seconds without a rider')}
+ for(let seed=1;seed<=60;seed++){
+  const core=new Core(wasm,ring[seed%5],{traits:hot,seed}),r=ride(core,rider(ring[seed%5],{pace:1,ask:null})),e=r.events.find(e=>e.type===Happens.RiderFall)
+  if(e){
+   falls++;
+   // Never out of a clear sky: a stirrup went before, and he was thrown about more than once.
+   assert.ok(r.events.some(q=>q.type===Happens.StirrupLost&&q.tick<e.tick-120),'he had lost a stirrup and had time to notice')
+   assert.ok(r.events.filter(q=>q.type===Happens.Unseated&&q.tick<e.tick).length>1,'he was warned');assert.equal(r.status,8);near((r.ticks-e.tick)/120,3,.05,'seconds without a rider')}
+  if(seed>6)continue
   const held=ride(new Core(wasm,ring[0],{traits:hot,seed}),rider(ring[0],{pace:1,ask:null,assist:packAssists({eye:0,takeOff:false,balance:false,seat:true})}))
   assert.ok(!held.events.some(e=>e.type===Happens.RiderFall),'the help with the seat holds him')
  }
- assert.ok(falls>0)
+ assert.ok(falls>0&&falls<20,`${falls} falls in sixty rounds with the leg on all the way round and no help`)
 })
 check('the country empties a horse that is ridden flat out',()=>{
  const go=(pace:number)=>{

@@ -15,7 +15,7 @@ export const inTime=.54
 // From revision 22 on the state tells more: the horse counts his own strides.
 // A buffer of the picture is always long, so its length says nothing. The ground
 // under a horse of the new riding always has some hold.
-const counts=(s:Float32Array)=>s[St.Grip]>0
+export const counts=(s:Float32Array)=>s[St.Grip]>0
 // The fence the horse is running to: metres and strides left to take-off, and
 // whether an aid given now would be on time.
 export type Approach={index:number,left:number,strides:number,zone:number,ready:boolean,last:boolean}
@@ -32,10 +32,12 @@ export function approach(c:Course,s:Float32Array):Approach|undefined{
  return {index:i,left,strides:left/Math.max(s[9],1),zone,ready:left<=zone&&left>-.13,last:s[24]===i}
 }
 // The impulsion that this fence asks for, from 0 to 1, and how full the canter
-// is for it, where 1 is enough. Always enough before revision 22, which knew no
-// impulsion.
+// is for it. Always enough before revision 22, which knew no impulsion. Over
+// rails it never says quite enough: who lets go of leg and hand two strides out
+// changes the canter, and with it the distance. So the prompt stays until the
+// one for the jump comes.
 export const asks=(g:Gate)=>g.k===1?Math.min(.95,Math.max(.4,.55+.9*(g.h-1))):0
-export const power=(g:Gate,s:Float32Array)=>counts(s)&&g.k===1?Math.min(1,s[St.Impulsion]/asks(g)):1
+export const power=(g:Gate,s:Float32Array)=>counts(s)&&g.k===1?Math.min(.99,s[St.Impulsion]/asks(g)):1
 // Pace for the canter of each build, in metres a second.
 export const canter=(horse:number)=>6*[1,1.074,.943][horse]
 // An aid given a stride too soon would lapse before the spot and the horse
