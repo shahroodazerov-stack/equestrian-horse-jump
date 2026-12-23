@@ -2,7 +2,7 @@
 // so that it takes seconds. Founds a career and opens the sheet.
 //   npx vite --port 5185 &
 //   flock /tmp/render.lock node tools/shoot/yard-week.mjs OUT-PREFIX step step ...
-// Steps: shot=name, act=week-kind3, key=ArrowDown, hover=week-kind3, wait=300, eval=... (with c, the career, and s, the app), again (opens the sheet anew), week (ends a week)
+// Steps: shot=name, act=week-kind3, key=ArrowDown, hover=week-kind3, wait=300, size=390x844, eval=... (with c, the career, and s, the app), again (opens the sheet anew), week (ends a week)
 // W, H, TEXT=1.3, HC=1, TOUCH=1.
 import {chromium} from 'playwright'
 const [out,...steps]=process.argv.slice(2),W=Number(process.env.W||1280),H=Number(process.env.H||720),base=process.env.BASE||'http://127.0.0.1:5185/'
@@ -24,6 +24,7 @@ try{
   else if(k==='act'){await act(v);await p.waitForTimeout(/horse|say|turn/.test(v)?1000:330)}
   else if(k==='key'){await p.keyboard.press(v);await p.waitForTimeout(330)}
   else if(k==='hover'){const b=await p.locator(`[data-act="${v}"]`).boundingBox();await p.mouse.move(b.x+3,b.y+3);await p.mouse.move(b.x+b.width/2,b.y+b.height/2,{steps:3});await p.waitForTimeout(400)}
+  else if(k==='size'){const [w,h]=v.split('x').map(Number);await p.setViewportSize({width:w,height:h});await p.waitForTimeout(400)}
   else if(k==='wait')await p.waitForTimeout(+v)
   else if(k==='week')await p.evaluate(()=>K.endWeek(c))
   else if(k==='eval')console.log(JSON.stringify(await p.evaluate(v)))

@@ -25,6 +25,7 @@ import {buyYoung,freeName,lessonsFor,mayMove,moveIn,nameFoal,now,papers,pasture,
 import {bids,folk,marks,month,teachIt,type Folk} from '../meadow'
 import {front} from './stalls'
 import {way} from './ways'
+import {headOf} from '../../portraits'
 import {likeness} from './likeness'
 
 // The night of the birth is a page of its own. It may not be there yet.
@@ -38,7 +39,7 @@ export function openField(){
  if(!app.screen.startsWith('yard-field'))from=app.screen
  page('yard-field-page',from);mode='field';said='';selling=false;read();render()
 }
-function read(){const id=all[who]?.id,g=all[who]?.group;all=folk(c);const i=all.findIndex(f=>f.id===id&&f.group===g);who=i>=0?i:0}
+function read(){const id=all[who]?.id,g=all[who]?.group;all=folk(c);const i=all.findIndex(f=>f.id===id&&f.group===g);who=i>=0?i:Math.max(0,all.findIndex(lit))}
 const lit=(f:Folk)=>f.group==='young'&&(!f.named||!mayMove(c,f.id)),wants=(f:Folk)=>f.group==='young'&&!!lessonsFor(f.young!,now(c)).length
 
 // --- The post of the gate -------------------------------------------------------------
@@ -48,11 +49,13 @@ function post(l:Folk['life']){
  return `<div class="post" aria-label="${list.map(k=>k.what+' '+m(k.cm)).join(', ')}">${list.map(k=>({...k,y:y(k.cm)})).reverse().reduce((out:string[],k)=>{const text=out.length?Math.max(k.y,last+5.4):k.y;last=text;out.push(`<i style="top:${k.y.toFixed(1)}%"></i><span style="top:${text.toFixed(1)}%"><b>${m(k.cm)}</b> ${k.what}</span>`);return out},[]).join('')}</div>`
 }
 const knows=(l:Folk['life'])=>l.diary.filter(e=>e[1]==='learned').map(e=>lessons.find(k=>k.id===e[2])?.name.toLowerCase()??'').filter(Boolean)
+// A mare and an old horse have a photograph. One that was bought grown has its own.
+const photo=(l:Folk['life'])=>l.own?likeness(l,now(c)):`<figure class="print">${headOf(l.frame)}</figure>`
 // --- The paper in your hand --------------------------------------------------------------
 function card(f:Folk){
  const y=c.state!,at=now(c),l=f.life
- if(f.group==='due'){const d=shelfOf(y).due.find(d=>d.mare===f.id)!;return `<article class="card paper"><div class="text"><h3>${f.name}</h3><p class="line">${tr`In foal by ${f.about}`}</p><blockquote>${f.line}</blockquote><p>${tr`Covered in ${month(d.c.at)}. ${month(d.c.at+48)} is when the lamp stays on.`}</p>${d.lent?`<p>${tr`Another mare carries it.`}</p>`:''}</div></article>`}
- if(f.group==='old')return `<article class="card paper"><div class="text"><h3>${f.name}</h3><p class="line">${f.about}</p><blockquote>${f.line}</blockquote>${l.sex===0&&ageOf(l,at)<=22?`<button class="link" data-act="yard-stud${f.id}">${tr`Open the stud book for her`}</button>`:''}</div></article>`
+ if(f.group==='due'){const d=shelfOf(y).due.find(d=>d.mare===f.id)!;return `<article class="card paper known">${photo(l)}<div class="text"><h3>${f.name}</h3><p class="line">${tr`In foal by ${f.about}`}</p><blockquote>${f.line}</blockquote><p>${tr`Covered in ${month(d.c.at)}. ${month(d.c.at+48)} is when the lamp stays on.`}</p>${d.lent?`<p>${tr`Another mare carries it.`}</p>`:''}</div></article>`}
+ if(f.group==='old')return `<article class="card paper known">${photo(l)}<div class="text"><h3>${f.name}</h3><p class="line">${f.about}</p><blockquote>${f.line}</blockquote>${l.sex===0&&ageOf(l,at)<=22?`<button class="link" data-act="yard-stud${f.id}">${tr`Open the stud book for her`}</button>`:''}</div></article>`
  const y_=f.young!,open=lessonsFor(y_,at)[0],no=mayMove(c,f.id),four=ageOf(l,at)>=4,lines=story(y,y_,c.season,at),taught=l.diary.some(e=>e[0]===at&&['learned','balked','backed'].includes(e[1]))
  const lesson=open?`<section class="lesson"><h4>${open.name}</h4><p>${open.says}</p><div class="ways">${(Object.keys(manners) as Manner3[]).map((k,i)=>`<button data-act="field-teach${i}"${i?'':' data-first'}><b>${manners[k][0]()}</b><small>${manners[k][1]()}</small></button>`).join('')}</div></section>`:`<p class="soft">${said?'':(taught?done:none)(f.name)}</p>`
  return `<article class="card paper"><div class="text"><h3>${f.name}</h3><p class="line">${f.about}, ${sayLine(l.sire,l.dam,papers(y,c.season))}</p>

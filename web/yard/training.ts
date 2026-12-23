@@ -90,7 +90,7 @@ export function day(l:Life,kind:number,at:Moment,o:Terms={}):void{
  b.legs=two(clamp(b.legs-pays+w.mends*(1+.2*(o.vet??0))*(l.field?1.05:.95)/old))
  // Mood: two hard days running, the arena again, the same again, a course too
  // soon. And out in the lanes a hot horse forgets all of it.
- l.sour=two(clamp(l.sour+w.sour+(row?2:0)+shut*2.6+bored*3+(k===6&&sees<1?mine.timid*3.5:0)+(hard(k)?old_*1.6:0)-(k===8?mine.hot*2.2:0)))
+ l.sour=two(clamp(l.sour+w.sour+((row?2:0)+shut*2.6+bored*3+(k===6&&sees<1?mine.timid*3.5:0)+(hard(k)?old_*1.6:0))*clamp((55-l.sour)/30,0,1)-(k===8?mine.hot*2.2:0)))
  l.deep=two(deep(l)*deeply+(hard(k)?w.load*n:0)*(1-deeply))
  l.form=[two(Math.min(Math.max(fit*slowly,carries(l,at)),fit*slowly+Math.min(load,most)*(1-slowly))),two(tired*fast+load*(1-fast)),two(used*slowly+w.limb*n*(1-slowly)),[...days,k].slice(-14).map(letter).join('')]
 }
