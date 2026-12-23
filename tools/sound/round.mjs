@@ -7,11 +7,14 @@
 // Beside OUT.mp3 it writes OUT.txt, one line per sound with time, take, level,
 // place and bus, between the moments of the ride, and OUT.wav with --wav.
 // More to set: "wetness" 0 to 1, "packs":false for the computed sounds alone,
-// "solo":"ground" for one bus, "behind" and "above" for the listener in metres.
+// "solo":"ground" for one bus, "from" and "to" in seconds for a part of the ride,
+// "behind" for the listener in metres, "trace":"xc" for a ride in tests/traces.
+// A server on port 5181 is used if one runs. To render several at once, start it
+// first: npx vite --port 5181
 import {execFileSync,spawn} from 'node:child_process'
 import {writeFileSync,rmSync} from 'node:fs'
 import {chromium} from 'playwright'
-const [out,json='{}',...flags]=process.argv.slice(2),o={behind:6.1,above:2.4,wetness:0,packs:true,solo:'',...JSON.parse(json)},port=o.port??5181
+const [out,json='{}',...flags]=process.argv.slice(2),o={behind:6.1,wetness:0,packs:true,solo:'',from:0,to:1e9,...JSON.parse(json)},port=o.port??5181
 const ride=JSON.parse(execFileSync('npx',['--no-install','tsx','tools/sound/ride.ts',json],{encoding:'utf8',maxBuffer:1e9,stdio:['ignore','pipe','inherit']}))
 const up=()=>fetch(`http://localhost:${port}/`).then(()=>true,()=>false)
 let server
@@ -35,20 +38,20 @@ try{
  console.log(text.split('\n').slice(0,3).join('\n'))
 }finally{
  await browser.close()
- if(server)process.kill(-server.pid)
+ if(server)try{process.kill(-server.pid)}catch{}
 }
 
 async function render({ride,site,course,o}){
  const [{ArenaAudio},{Run},{Reader},{empty},{defaults},{coursesAt,visit,stops}]=await Promise.all(['web/audio','web/run','web/show/moments','web/sim','web/controls','content/circuit'].map(f=>import(`/${f}.ts`)))
- const {catalog}=site<0?await import('/content/courses.ts'):{}
- const c=site<0?catalog.find(x=>x.id===ride.c):visit(coursesAt(site)[course],site,0,stops[site].sand)
+ const {intro,schooling,ring,xc}=await import('/content/courses.ts')
+ const c=site<0?[intro,schooling,xc,...ring].find(x=>x.id===ride.c):visit(coursesAt(site)[course],site,0,stops[site].sand)
  const wasm=new WebAssembly.Module(await (await fetch('/ride.wasm')).arrayBuffer())
  ride.c=c
  const run=new Run(wasm,c,ride.horse,ride.help,ride.fatigue,ride.start,ride),s=run.s,audio=new ArenaAudio(),reader=new Reader(c)
  audio.impacts.wetness=o.wetness
  // The follow camera: behind and above him, a little late in the turns.
  const states=[],signals=[],moments=[];let yaw=s[3]
- while(!run.finished&&s[0]<ride.ticks){
+ while(!run.finished&&s[0]<Math.min(ride.ticks,o.to*120)){
   yaw+=Math.atan2(Math.sin(s[3]-yaw),Math.cos(s[3]-yaw))*.035
   audio.impacts.listen({u:s[1]-o.behind*Math.sin(yaw),v:s[2]-o.behind*Math.cos(yaw),rightX:Math.cos(yaw),rightV:-Math.sin(yaw)})
   run.step(empty(),e=>{
@@ -58,25 +61,26 @@ async function render({ride,site,course,o}){
   reader.step(s);audio.impacts.step(c,s,run.rails)
   if(s[0]%12===0)states.push(s.slice())
  }
- const seconds=s[0]/120+4,rate=44100,a=new OfflineAudioContext(2,Math.ceil(seconds*rate),rate),lines=[]
+ const kept=list=>list.filter(x=>x.tick>=o.from*120),time=x=>x.tick/120-o.from
+ const seconds=s[0]/120-o.from+(run.finished?4:1),rate=44100,a=new OfflineAudioContext(2,Math.ceil(seconds*rate),rate),lines=[]
  const note=(at,...cells)=>lines.push([at,cells.join('  ')])
  audio.heard=h=>note(h.at,h.sound.padEnd(14),(h.db.toFixed(1)+' dB').padStart(9),('pan '+h.pan.toFixed(2)).padStart(10),h.bus.padEnd(7),'rate '+h.rate.toFixed(2))
  if(!o.packs)audio.packs.load=()=>Promise.resolve()
  await audio.build(a);await audio.location.preload()
  audio.set(o.solo?{...defaults,...Object.fromEntries(['horse','ground','space','bell','cue'].map(k=>[k+'Mix',k===o.solo?1:0]))}:defaults)
  audio.enter(c)
- const {hits,answers}=audio.impacts
+ const hits=kept(audio.impacts.hits),answers=kept(audio.impacts.answers.list)
  audio.takes.start(signals.find(x=>x.e.type===2)?.e.tick??0)
- audio.schedule(hits,()=>hits.map(h=>h.tick/120))
- audio.respond(answers.list,()=>answers.list.map(x=>x.tick/120))
+ audio.schedule(hits,()=>hits.map(time))
+ audio.respond(answers,()=>answers.map(time))
  // What follows the clock instead of a tick: beds ten times a second, and the bell.
  const jobs=new Map(),at=(t,f)=>{const frame=Math.ceil(t*rate/128);if(!jobs.has(frame))jobs.set(frame,[]);jobs.get(frame).push(f)}
- for(const x of states)at(x[0]/120,()=>audio.loop(false,x,false,c))
- for(const x of signals)at(x.e.tick/120,()=>{note(a.currentTime,(x.e.type===7?'snort':'bell').padEnd(14));audio.signal(x.e,c,x.s)})
+ for(const x of states)if(x[0]>=o.from*120)at(x[0]/120-o.from,()=>audio.loop(false,x,false,c))
+ for(const x of signals)if(x.e.tick>=o.from*120)at(time(x.e),()=>{note(a.currentTime,(x.e.type===7?'snort':'bell').padEnd(14));audio.signal(x.e,c,x.s)})
  for(const [frame,list] of jobs)a.suspend(frame*128/rate).then(()=>{for(const f of list)f();a.resume()})
  const sound=await a.startRendering()
  // Everything that was counted, and what the ride says happened.
- for(const m of reader.moments)if(['start','takeoff','rub','knock','rail','clear','land','stop','finish','out'].includes(m.kind))note(m.tick/120-1e-6,`-- ${m.kind}${m.gate?' '+m.gate:''}${m.kind==='rub'||m.kind==='knock'?' '+(m.value*100).toFixed(1)+' cm deep, '+(c.g[m.gate].l>.01?'oxer':'vertical'):''}`)
+ for(const m of kept(reader.moments))if(['start','takeoff','rub','knock','rail','clear','land','stop','finish','out'].includes(m.kind))note(time(m)-1e-6,`-- ${m.kind}${m.gate?' '+m.gate:''}${m.kind==='rub'||m.kind==='knock'?' '+(m.value*100).toFixed(1)+' cm deep, '+(c.g[m.gate].l>.01?'oxer':'vertical'):''}`)
  lines.sort((x,y)=>x[0]-y[0])
  const n=sound.length,l=sound.getChannelData(0),r=sound.getChannelData(1),pcm=new DataView(new ArrayBuffer(44+n*4))
  let peak=0;for(let i=0;i<n;i++)peak=Math.max(peak,Math.abs(l[i]),Math.abs(r[i]))
@@ -86,8 +90,8 @@ async function render({ride,site,course,o}){
  const url=await new Promise(ok=>{const f=new FileReader();f.onload=()=>ok(f.result);f.readAsDataURL(new Blob([pcm]))})
  const count=k=>lines.filter(x=>x[1].startsWith(k)).length
  return {wav:url.slice(url.indexOf(',')+1),text:`${c.name}, ${ride.horse}, ${(s[0]/120).toFixed(1)} s, ${ride.result?.score??0} faults, wetness ${o.wetness}
-${hits.length} hits, ${answers.list.length} answers of the stand, ${lines.length-count('--')} sounds, peak ${(20*Math.log10(peak)).toFixed(1)} dBFS
-Levels are the loudest 50 ms of each sound, K-weighted, before the bus. Times in seconds of the ride.
+${hits.length} hits, ${answers.length} answers of the stand, ${lines.length-count('--')} sounds, peak ${(20*Math.log10(peak)).toFixed(1)} dBFS
+Levels are the loudest 50 ms of each sound, K-weighted, before the bus. Times in seconds${o.from?', from '+o.from+' s of the ride':' of the ride'}.
 
 `+lines.map(([t,x])=>t.toFixed(3).padStart(8)+'  '+x).join('\n')+'\n'}
 }

@@ -39,7 +39,7 @@ export class Answers{
     this.last=m.tick
     this.wait={tick:m.tick+30+late%22,kind:'gasp',size,force,again:false}
    }
-   if(m.kind==='rub')gasp(Math.min(1,m.value/.06))
+   if(m.kind==='rub')gasp(Math.min(1,m.value/.03))
    // Close enough for the stand to have seen it go.
    else if(m.kind==='clear'&&m.jump&&!m.jump.touched&&m.jump.air>0&&m.jump.air<.012)gasp(.15)
    else if(m.kind==='knock'){

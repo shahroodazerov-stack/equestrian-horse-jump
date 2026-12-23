@@ -12,19 +12,19 @@ export function layers(h:Hit,takes:Takes):Layer[]{
  const at=h.tick*8+(h.limb&3)+(h.back?4:0),{kind,rate}=h,f=h.force??.5
  if(kind==='wood'){
   // The heavier the blow, the deeper into the group and the more of its edge.
-  if(h.down)return [{group:'knock',take:takes.pick('knock',at,5,Math.round(11*f)),level:-5.5,rate,after:0,cut:2600+9000*f}]
+  if(h.down)return [{group:'knock',take:takes.pick('knock',at,5,Math.round(11*f)),level:-8+3.5*f,rate,after:0,cut:2600+9000*f}]
   // A rubbed pole stays in its cups and rocks there until it has settled.
   // Those seconds are the suspense of the sport.
   return [{group:'rub',take:takes.pick('rub',at,12),level:-7,rate,after:0,cut:2800+6000*f},
-   {group:'rattle',take:takes.pick('rattle',at,12),level:-10-4*(1-f),rate,after:.034}]
+   {group:'rattle',take:takes.pick('rattle',at,12),level:-6.5-4*(1-f),rate,after:.034}]
  }
- if(kind==='cup')return [{group:'loose',take:takes.pick('loose',at,10),level:-4.5,rate,after:.012}]
+ if(kind==='cup')return [{group:'loose',take:takes.pick('loose',at,10),level:-6.5+2.5*f,rate,after:.012}]
  if(kind==='pole'){
   const n=h.nth??0,soft=h.on==='sand',list:Layer[]=[]
   if(n)list.push(soft?{group:'hopsand',take:takes.pick('hopsand',at,8),level:-8,rate,after:0}:{group:'hopgrass',take:takes.pick('hopgrass',at,8),level:-6,rate,after:0})
   else{
    list.push(soft?{group:'fallsand',take:takes.pick('fallsand',at,10),level:-11,rate:rate*1.1,after:0}:{group:'fallgrass',take:takes.pick('fallgrass',at,12),level:-10,rate,after:0})
-   // On its way down it met another pole, a moment before the ground.
+   // It came down on another pole as well: two timbers and the ground at once.
    if(h.met)list.push({group:'clash',take:takes.pick('clash',at,10),level:-12,rate,after:.004})
   }
   if(h.last)list.push({group:soft?'rollsand':'rollgrass',take:takes.pick(soft?'rollsand':'rollgrass',at,6),level:n?-9:-20,rate,after:.07})

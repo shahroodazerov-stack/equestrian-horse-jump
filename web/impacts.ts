@@ -169,8 +169,11 @@ export class Impacts{
    if(e.limb===3&&s[6]>=2)this.add('buckle',s,s[1],s[2],.0021,e.limb)
   }else if(e.type===5){
    const g=c.g[e.index],d=e.plane?g.l:0,x=g.p[0]+g.d[0]*d,v=g.p[1]+g.d[1]*d
-   const how={limb:e.limb,force:clamp(e.value/.065),down:s[64+e.index]===(e.plane?e.tick:-e.tick),back:!!e.plane}
-   this.add('wood',s,x,v,.09+.19*how.force,-1,1,false,how)
+   // A rail comes down from 3 cm of overlap on. Above that most blows lie within
+   // the next 12.
+   const down=s[64+e.index]===(e.plane?e.tick:-e.tick),force=clamp(down?(e.value-.03)/.12:e.value/.03)
+   const how={limb:e.limb,force,down,back:!!e.plane}
+   this.add('wood',s,x,v,.09+.19*clamp(e.value/.065),-1,1,false,how)
    if(how.down)this.add('cup',s,x,v,.154,-1,1,false,how)
   }
  }
