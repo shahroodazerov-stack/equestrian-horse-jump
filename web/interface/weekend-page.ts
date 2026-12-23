@@ -1,13 +1,18 @@
 // The show on one sheet, as it hangs at the stable door: the programme of the
 // weekend, the order of start with you in the middle of it, how it stands, and
-// one sentence about what is just enough. The career puts it on its page and
-// keeps its own buttons. Everything on it comes from weekend().
+// one sentence about what is just enough. Everything on it comes from weekend().
+// The buttons are those of the career, which also leads here with "weekend".
 import {counted,say,tr} from '../../content/text'
 import {places} from '../../content/season-plan'
 import * as K from '../career'
-import {ordinal} from '../app/format'
+import {on} from '../app/actions'
+import {page} from '../app/flow'
+import {colours,ordinal,time} from '../app/format'
+import {app} from '../app/state'
+import {drawn} from '../flags'
 import {money} from '../show'
-import type {Need,Part,Round,Standing,Turn,Weekend} from './weekend'
+import {btn,panel} from '../ui'
+import {weekend,type Need,type Part,type Round,type Standing,type Turn,type Weekend} from './weekend'
 import './weekend.css'
 export type Helpers={flag(team:string):string,time(t:number):string}
 const tall=(cm:number)=>K.metres(cm)
@@ -69,3 +74,10 @@ export function weekendSheet(w:Weekend,h:Helpers):string{
  const lead=over||first||'',more=over?[]:rest
  return `<div class="weekend paper"><header><h2>${places[w.show.place].name}</h2>${lead?`<blockquote>${lead}</blockquote>`:''}${more.map(t=>`<p>${t}</p>`).join('')}</header>${programme(w)}${orderOf(w,h)}${tableOf(w,h)}</div>`
 }
+const flag=(team:string)=>drawn(team)?`<img class="fl" alt="${team}" src="${colours(team)}">`:`<span class="fl code">${team}</span>`
+on('weekend',()=>{
+ const c=app.disk.career,w=c&&weekend(c);if(!w)return
+ const at=places[w.show.place]
+ page('career','c-show')
+ panel(w.city,'',`<div>${weekendSheet(w,{flag,time:t=>time(t)})}</div>`,w.entered?btn('c-ride',tr`Ride`,'primary'):btn('c-show',tr`Back to the show`,'primary'),true,tr`Back`,at.land?'land-'+at.land:String(at.site),'career show')
+})
