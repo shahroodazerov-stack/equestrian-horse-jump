@@ -10,14 +10,19 @@ Everything in `public/` with its author, source and licence. The packer writes t
 | Horizon pictures | [EOxCloudless](https://cloudless.eox.at) | EOX IT Services GmbH. Contains modified Copernicus Sentinel data 2016 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Adapted: draped over the survey and drawn as a panorama |
 | Horizon shape | [Terrain Tiles](https://registry.opendata.aws/terrain-tiles) | Mapzen, Tilezen and the [public surveys listed there](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) | Attribution |
 | Ground plans of 22 venues in `places/` | [OpenStreetMap](https://www.openstreetmap.org/copyright) | © OpenStreetMap contributors | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Adapted: buildings, water and trees around each arena, simplified and redrawn |
+| Clothes and hats of the public | [MakeHuman community assets](http://www.makehumancommunity.org/clothes.html): elvs_hooded_sweat_jacket1, elvs_male_shirt_untucked_bd1, elvs_ruffle_sleeve_peasant_blouse_1, elvs_male_trouser, elvs_male_flat_cap1, elvs_charity_veil1 | Elvaerwyn | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Adapted: recoloured, refitted, posed and pictured from several sides |
+| Winter jackets of the public | [MakeHuman community assets](http://www.makehumancommunity.org/clothes.html): elvs_emt_uniform_jacket_male, elvs_emt_uniform_jacket_female | Elvaerwyn and punkduck | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Adapted in the same way, without their markings |
+| Knitwear, coat, suit and hats of the public | [MakeHuman community assets](http://www.makehumancommunity.org/clothes.html): Knitted_Sweater_01, Knitted_Sweater_02, F_Cardigan_Long_Open_Front, M_Suit_01, Knitted_Hat_01 | Mindfront (Sweden) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Adapted in the same way |
+| Jeans and riding boots of the public | [MakeHuman community assets](http://www.makehumancommunity.org/clothes.html): male-classic-jeans, riding_boots; Tightjeans | punkduck | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); Tightjeans [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Adapted in the same way |
+| Straw and felt hats of the public | [MakeHuman community assets](http://www.makehumancommunity.org/clothes.html): cl_bowler_hat, cl_don_quixote_hat | culturalibre | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Adapted in the same way |
 
-The horse appears in the stills in `stable/`, `venues/` and `home-*.webp`, so the credit covers those too. The game shows these credits under Settings, Credits.
+The horse appears in the stills in `stable/`, `venues/` and `home-*.webp`, so the credit covers those too. The robes in the stands are our own, cut from the base figure, which is CC0. The game shows these credits under Settings, Credits.
 
 ## CC0
 
 | Used for | Source |
 | --- | --- |
-| Riders, spectators, officials | [MakeHuman](http://www.makehumancommunity.org) base figure, skins, clothes and hair by its team, with community assets by toigo, Elvaerwyn, Joel Palmius, Namuhekam, cortu, jujube and AEthelraed Unraed |
+| Riders, spectators, officials | [MakeHuman](http://www.makehumancommunity.org) base figure, skins, clothes and hair by its team, with community assets by toigo, Elvaerwyn, Joel Palmius, Namuhekam, cortu, jujube, AEthelraed Unraed and Mika Suominen |
 | Skies | [Poly Haven](https://polyhaven.com/hdris): pizzo_pernice, drackenstein_quarry (Andreas Mischok, Jarod Guest); kloofendal_48d_partly_cloudy, kloofendal_38d_partly_cloudy, kloofendal_43d_clear, rustig_koppie, table_mountain_1, qwantani, qwantani_sunset, qwantani_dusk_2, qwantani_night, kloppenheim_03, kloppenheim_07, aristea_wreck (Greg Zaal, Jarod Guest); kloofendal_overcast (Greg Zaal); sunflowers, evening_road_01, autumn_field, scythian_tombs, wasteland_clouds (Sergej Majboroda, Jarod Guest); drakensberg_solitary_mountain, farm_field, citrus_orchard (Dimitrios Savva, Jarod Guest). All in their `_puresky` versions |
 | Hay barn behind the pair in the stable | [Poly Haven](https://polyhaven.com/a/hayloft): hayloft (Adrian Kubasa) |
 | Trees, shrubs, flowers | [Poly Haven](https://polyhaven.com/models): fir_tree_01, fir_sapling, pine_tree_01, pine_sapling_small, jacaranda_tree, island_tree_01, island_tree_02, fern_02, calathea_orbifolia_01, dandelion_01, grass_medium_01 (Rob Tuytel, Rico Cilliers), tree_small_02, potted_plant_01, potted_plant_02, grass_medium_02 (Rico Cilliers), flower_gazania, searsia_burchellii, searsia_lucida (James Ray Cock, Jenelle van Heerden), didelta_spinosa (Jenelle van Heerden), rock_moss_set_01 (Kless Gyzen) |
@@ -38,7 +43,7 @@ The builders live in [tools/assets](../tools/assets). Each file starts with the 
 | --- | --- |
 | `horse/` | `tools/assets/horse` fits the body, unwraps it, lays the hair, sews the tack and writes the maps |
 | `horse/form.webp`, `horse/pigment.webp`, `horse/plaits.glb` | `muscle.py`, `pigment.py` and `plaits.py` in `tools/assets/horse`, from the finished body (`bound.py` reads it back) |
-| `rider/`, `crowd/` | `tools/assets/people` poses the figures, simulates and sews their clothes, and pictures the crowd from several sides |
+| `rider/`, `crowd/` | `tools/assets/people` poses the figures, simulates and sews their clothes, paints the skin of the riders (`skin.py`), and pictures the crowd from several sides. The riders are fictional. No face follows a real person |
 | `crowd/horses*` | `tools/assets/horse/cards.mjs` pictures the game’s horses from twelve sides in each beat of the walk, trot and canter |
 | `trees/`, `flora/` | `tools/assets/plants` |
 | `trees/near/` | `tools/assets/plants/near.py` with `near.mjs`: the same scans as `trees/`, built for the trees beside the horse |
