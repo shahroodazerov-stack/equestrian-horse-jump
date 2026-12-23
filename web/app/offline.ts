@@ -1,3 +1,4 @@
+import {tr} from '../../content/text'
 import {on} from './actions'
 import {app} from './state'
 let installing=false
@@ -11,7 +12,7 @@ export async function installOffline(){
  }
  try{
   if(!('serviceWorker' in navigator))throw Error()
-  report('Checking game files for offline play…')
+  report(tr`Checking game files for offline play…`)
   const reg=await navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'})
   const worker=reg.installing||reg.waiting||reg.active
   if(!worker)throw Error()
@@ -25,7 +26,7 @@ export async function installOffline(){
    }
    worker.addEventListener('statechange',check);check()
   })
-  if(worker===reg.waiting&&reg.active){report('Update ready. Close all game tabs to activate it.');return}
+  if(worker===reg.waiting&&reg.active){report(tr`Update ready. Close all game tabs to activate it.`);return}
   const active=(await navigator.serviceWorker.ready).active
   if(!active)throw Error()
   await new Promise<void>((resolve,reject)=>{
@@ -33,8 +34,8 @@ export async function installOffline(){
    pipe.port1.onmessage=e=>{clearTimeout(timer);pipe.port1.close();if(e.data)resolve();else reject()}
    active.postMessage('verify',[pipe.port2])
   })
-  report('Offline game files verified. Reopen this address to play.')
- }catch{report('Offline check failed. Reconnect and try again on HTTPS or localhost with free storage.')}
+  report(tr`Offline game files verified. Reopen this address to play.`)
+ }catch{report(tr`Offline check failed. Reconnect and try again on HTTPS or localhost with free storage.`)}
  finally{installing=false}
 }
 // What the buttons do.

@@ -1,3 +1,4 @@
+import {tr} from '../../content/text'
 import {take} from '../focus'
 import {clip} from '../mesh'
 import {shown as optionText} from '../options'
@@ -28,7 +29,7 @@ ui.addEventListener('input',e=>{
   const key=b.dataset.pref,v=Number(b.value)
   Object.assign(app.cfg,{[key]:v});applied(key)
   const out=b.parentElement!.querySelector('output')
-  if(out)out.textContent=key==='offsetMs'?v+' ms':optionText(key,v)
+  if(out)out.textContent=key==='offsetMs'?tr`${v} ms`:optionText(key,v)
   b.style.setProperty('--v',(100*(v-Number(b.min))/(Number(b.max)-Number(b.min))).toFixed(1)+'%')
  }
  if(b.id==='seek'){app.play=false;seek(+b.value);ui.querySelector<HTMLElement>('[data-act="play"]')!.innerHTML=icon('ride')}
@@ -41,8 +42,8 @@ ui.addEventListener('change',async e=>{
  if(b.id==='regionpick'){app.region=+b.value;fieldSchool()}
  if(b.id==='file'&&b.files?.length){
   app.pending=undefined
-  try{app.pending=checked(JSON.parse(await b.files[0].text()));confirmation('import','Replace the save?','The file holds '+(app.pending.rides.length===1?'one ride':app.pending.rides.length+' rides')+'. It replaces everything saved here.','commit','Replace','settings')}
-  catch{toast('This archive is damaged or belongs to another game version.')}
+  try{app.pending=checked(JSON.parse(await b.files[0].text()));confirmation('import',tr`Replace the save?`,tr`The file holds ${(app.pending.rides.length===1?tr`one ride`:tr`${app.pending.rides.length} rides`)}. It replaces everything saved here.`,'commit',tr`Replace`,'settings')}
+  catch{toast(tr`This archive is damaged or belongs to another game version.`)}
  }
 })
 function keyDown(e:KeyboardEvent){
@@ -94,11 +95,11 @@ ui.onpointerdown=e=>{let b=(e.target as HTMLElement).closest<HTMLElement>('[data
 ui.addEventListener('lostpointercapture',e=>{let a=(e.target as HTMLElement).dataset.held;if(a)input.press(a,false)})
 function suspend(){
  input.clear()
- if(app.screen==='riding')pause('The arena lost focus. Your time is held.')
+ if(app.screen==='riding')pause(tr`The arena lost focus. Your time is held.`)
  if(app.screen==='replay'&&app.play)action('play')
  if(document.hidden)app.audio.a?.suspend().catch(()=>{})
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend();else if(app.audio.a)unlock()});
 window.addEventListener('blur',suspend)
 window.addEventListener('resize',()=>{app.menuDirty=true;app.lastView=0;if(app.screen==='riding'||app.screen==='replay')quality();if(app.screen==='replay')app.bottomInset=clip(1-ui.querySelector('.ride-ui')!.getBoundingClientRect().top/innerHeight,0,.52)})
-canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();suspend();page('lost');panel('Display interrupted','','<p>The graphics card stopped answering. What was saved is safe.</p>',primary('gl','Restart'),false,'')})
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();suspend();page('lost');panel(tr`Display interrupted`,'',`<p>${tr`The graphics card stopped answering. What was saved is safe.`}</p>`,primary('gl',tr`Restart`),false,'')})

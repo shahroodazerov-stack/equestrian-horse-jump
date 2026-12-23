@@ -1,3 +1,4 @@
+import {say,tr} from '../../../content/text'
 import {liveCore} from '../../riding-core'
 import {stops} from '../../../content/circuit'
 import {Course,label,len,suggested} from '../../../content/courses'
@@ -33,25 +34,25 @@ export function brief(){
  if(app.course.entry)return career.starting()
  page('brief',app.briefFrom)
  const p=entrant(),d=app.course.mode===1,xc=app.course.mode===2,open=!!app.course.circuit
- const stage=open?stops[app.course.circuit!.site].city+' · '+kindOf(app.course)+' · '+(app.course.circuit!.sand?'Sand':'Grass')+(app.course.circuit!.floodlights?' · Floodlights':app.course.circuit!.hour?' · Evening':''):app.round?programs.find(a=>a.id===app.round!.id)!.name+' · Round '+(app.round.stage+1):title(app.course)
+ const stage=open?stops[app.course.circuit!.site].city+' · '+kindOf(app.course)+' · '+(app.course.circuit!.sand?tr`Sand`:tr`Grass`)+(app.course.circuit!.floodlights?` · ${tr`Floodlights`}`:app.course.circuit!.hour?` · ${tr`Evening`}`:''):app.round?tr`${programs.find(a=>a.id===app.round!.id)!.name} · Round ${(app.round.stage+1)}`:title(app.course)
  const timed=challenge(app.course),leader=open?rivals():undefined,lead=leader&&toBeat(leader),first=leader&&ranked(leader)[0]
  const route=d?test(app.course.id).flatMap(m=>m.path):app.planned||suggested(app.course,app.wide)
  const jumps=app.course.g.filter(g=>g.k&&!g.alt),high=Math.max(...jumps.map(g=>g.h))
- const facts=d?stat('Movements',String(test(app.course.id).length))+stat('Arena','20 × 60 m'):stat(xc?jumps.length===1?'Fence':'Fences':jumps.length===1?'Effort':'Efforts',String(jumps.length))+(xc?'':stat('Height',high.toFixed(2)+' m'))+stat('Length',thousands(app.course.len)+' m')+stat('Time allowed',time(app.course.limit).slice(0,-3))
+ const facts=d?stat(tr`Movements`,String(test(app.course.id).length))+stat(tr`Arena`,'20 × 60 m'):stat(xc?jumps.length===1?tr`Fence`:tr`Fences`:jumps.length===1?tr`Effort`:tr`Efforts`,String(jumps.length))+(xc?'':stat(tr`Height`,high.toFixed(2)+' m'))+stat(tr`Length`,thousands(app.course.len)+' m')+stat(tr`Time allowed`,time(app.course.limit).slice(0,-3))
  const goal=(name:string,note:string,value:string,kind='')=>`<div class="${kind}"><b>${name}</b><small>${note}</small><strong>${value}</strong></div>`
  // No time leads the first round of a Grand Prix. Every clear round rides again.
  const openingRound=open&&twoRounds(app.course)&&!app.grandPrix
- const race=(timed?goal('Gold','Clear round',time(goldTime(app.course,app.horse)).slice(0,-3),'goldgoal'):'')+(open&&first&&lead&&!openingRound?goal(first.name,first.horse,time(lead)):'')
- const target=(race?'<div class="goals">'+race+'</div>':'')+(openingRound?`<p>${leader!.filter(q=>q.off).length} clear so far. A clear round goes to the jump-off.</p>`:'')
+ const race=(timed?goal(tr`Gold`,tr`Clear round`,time(goldTime(app.course,app.horse)).slice(0,-3),'goldgoal'):'')+(open&&first&&lead&&!openingRound?goal(first.name,first.horse,time(lead)):'')
+ const target=(race?'<div class="goals">'+race+'</div>':'')+(openingRound?`<p>${tr`${leader!.filter(q=>q.off).length} clear so far. A clear round goes to the jump-off.`}</p>`:'')
  const fresh=app.disk.rides.length<3
  const pressed=(k:string,verb:string)=>hint(k)&&`<span>${hint(k)}${verb}</span>`
- const keysline=!fresh?'':d?pressed('up','Trot')+pressed('halt','Halt')+pressed('jump','Salute')+pressed('line','Line help'):pressed('up',xc?'Canter, gallop':'Canter')+'<span>'+hint('left')+hint('right')+'Turn</span>'+(app.cfg.help?pressed('jump','Jump'):'')+pressed('long','Lengthen')+pressed('collect','Collect')
- panel(titleOf(app.course),stage,`<div class="grid event"><section><div class="stats">${facts}</div><p>${app.course.question}</p>${target}
- <div class="pairrow">${headOf(mountOf(app.course,app.horse))}<div><h3>${p.name} &amp; ${entryName(app.course,app.horse)}</h3><small>${p.team} ${p.bib}</small></div>${open?btn('circuit','Change','link push'):app.round&&app.round.stage?'':btn('pair','Change','link push')}</div>
- <span class="tag">Riding aids</span>${tabs(assists,app.cfg.help,'help')}<p>${d?['The horse follows the pattern. You ask for the gaits and movements.','You ride the pattern. Prompts name each aid.','No prompts.'][app.cfg.help]:['The horse follows the line and jumps. You set the pace.','You steer and ask for each jump. A white mark shows the spot.','No marks, no plan.'][app.cfg.help]}</p>
- ${xc&&app.course.g.some(g=>g.alt)?'<span class="tag">At split fences</span>'+tabs(['Direct','Wide'],Number(app.wide),'route'):''}
- ${ghostControl()}${keysline?`<div class="keys">${keysline}</div>`:''}${app.round?btn('draw','Start list and standings','link'):''}${app.round&&app.round.stage?`<p>Carried score ${app.round.field.find(q=>q.player)!.total.toFixed(2)}${app.round.id==='dress'?'%':''}</p>`:''}</section><section class="card">${timed?`<div class="maptabs" role="group" aria-label="Show course section">${['Whole','Start','Middle','Finish'].map((name,i)=>`<button data-stage="${i}" aria-pressed="${!i}">${name}</button>`).join('')}</div>`:''}${guideCanvas}${timed?'<div class="keyline"><span>Lengthen</span><span>Settle</span></div>':''}</section></div>`,
- primary('start','Ride')+(!d&&!xc?btn('warm','Walk in'):'')+btn('guide','Course guide')+btn('controls','Controls'),true,'Back',scenery(app.course))
+ const keysline=!fresh?'':d?pressed('up',tr`Trot`)+pressed('halt',tr`Halt`)+pressed('jump',tr`Salute`)+pressed('line',tr`Line help`):`${pressed('up',xc?tr`Canter, gallop`:tr`Canter`)}<span>${tr`${hint('left')}${hint('right')}Turn`}</span>${(app.cfg.help?pressed('jump',tr`Jump`):'')}${pressed('long',tr`Lengthen`)}${pressed('collect',tr`Collect`)}`
+ panel(titleOf(app.course),stage,`<div class="grid event"><section><div class="stats">${facts}</div><p>${say(app.course.question)}</p>${target}
+ <div class="pairrow">${headOf(mountOf(app.course,app.horse))}<div><h3>${p.name} &amp; ${entryName(app.course,app.horse)}</h3><small>${p.team} ${p.bib}</small></div>${open?btn('circuit',tr`Change`,'link push'):app.round&&app.round.stage?'':btn('pair',tr`Change`,'link push')}</div>
+ <span class="tag">${tr`Riding aids`}</span>${tabs(assists,app.cfg.help,'help')}<p>${d?[tr`The horse follows the pattern. You ask for the gaits and movements.`,tr`You ride the pattern. Prompts name each aid.`,tr`No prompts.`][app.cfg.help]:[tr`The horse follows the line and jumps. You set the pace.`,tr`You steer and ask for each jump. A white mark shows the spot.`,tr`No marks, no plan.`][app.cfg.help]}</p>
+ ${xc&&app.course.g.some(g=>g.alt)?`<span class="tag">${tr`At split fences`}</span>${tabs([tr`Direct`,tr`Wide`],Number(app.wide),'route')}`:''}
+ ${ghostControl()}${keysline?`<div class="keys">${keysline}</div>`:''}${app.round?btn('draw',tr`Start list and standings`,'link'):''}${app.round&&app.round.stage?`<p>${tr`Carried score ${app.round.field.find(q=>q.player)!.total.toFixed(2)}${app.round.id==='dress'?'%':''}`}</p>`:''}</section><section class="card">${timed?`<div class="maptabs" role="group" aria-label="${tr`Show course section`}">${[tr`Whole`,tr`Start`,tr`Middle`,tr`Finish`].map((name,i)=>`<button data-stage="${i}" aria-pressed="${!i}">${name}</button>`).join('')}</div>`:''}${guideCanvas}${timed?`<div class="keyline"><span>${tr`Lengthen`}</span><span>${tr`Settle`}</span></div>`:''}</section></div>`,
+ primary('start',tr`Ride`)+(!d&&!xc?btn('warm',tr`Walk in`):'')+btn('guide',tr`Course guide`)+btn('controls','Controls'),true,tr`Back`,scenery(app.course))
  const plan=el('course') as HTMLCanvasElement
  map(plan,app.course,undefined,route,true,true)
  const parts=ui.querySelectorAll<HTMLButtonElement>('[data-stage]')
@@ -64,28 +65,28 @@ export function brief(){
 export function guide(){
  page('guide',app.guideFrom)
  const d=app.course.mode===1,moves=d?test(app.course.id):[],stride=canter(app.horse)*.6
- const entries=d?table(['','Movement','Aid','Coef.'],moves.map((m,i)=>`<tr><td>${i+1}</td><td>${m.name}</td><td>${spoken(m.aid)}</td><td>${m.coef}</td></tr>`),'Movements'):table(['','Fence','Height','Spread','From the last',...app.course.mode===2?[]:['Strides']],app.course.g.map((g,i)=>{
+ const entries=d?table(['',tr`Movement`,tr`Aid`,tr`Coef.`],moves.map((m,i)=>`<tr><td>${i+1}</td><td>${say(m.name)}</td><td>${spoken(m.aid)}</td><td>${m.coef}</td></tr>`),tr`Movements`):table(['',tr`Fence`,tr`Height`,tr`Spread`,tr`From the last`,...app.course.mode===2?[]:[tr`Strides`]],app.course.g.map((g,i)=>{
   let prev=i-1
   while(prev>0&&(app.course.g[prev].num===g.num&&g.alt||app.course.g[prev].alt&&!app.wide))prev--
   const last=app.course.g[prev],distance=i?len(last.p,g.p):0
   const straight=i&&last.k&&g.k&&last.d[0]*g.d[0]+last.d[1]*g.d[1]>.96&&app.course.mode!==2
   const count=straight?Math.max(0,(distance-last.l-3.6)/stride):0
-  return `<tr><td>${g.k?label(g):''}</td><td>${g.k?['',g.l?'Oxer':'Vertical','Open water','Timber','Bank','Brush','Ditch'][g.k]:label(g)}</td><td>${g.h&&g.k!==2?g.h.toFixed(2):''}</td><td>${g.k&&g.l?g.l.toFixed(2):''}</td><td>${distance?distance.toFixed(1)+' m':''}</td>${app.course.mode===2?'':`<td>${count?count.toFixed(1):''}</td>`}</tr>`}),'Fences')
- panel('Course guide',titleOf(app.course),`<div class="grid"><div><div class="card">${guideCanvas}</div><p class="under">${d?'Enter at A and ride towards C. X, in the middle, is marked on the plan only.':app.course.mode===2?app.course.g.some(g=>g.alt)?'Where a fence has two pairs of flags, jump either one.':'':entryName(app.course,app.horse)+' covers '+stride.toFixed(2)+' m in a canter stride, with 1.80 m to land and 1.80 m to take off. Strides are counted on straight lines only.'}</p></div><div>${entries}<details><summary>Rules</summary>${rules()}</details></div></div>`,(!d?btn('walk','Walk the course'):'')+(!d&&app.course.mode!==2&&app.guideFrom==='brief'?btn('design','Plan the turns'):'')+btn('controls','Controls'),true)
+  return `<tr><td>${g.k?label(g):''}</td><td>${g.k?['',g.l?tr`Oxer`:tr`Vertical`,tr`Open water`,tr`Timber`,tr`Bank`,tr`Brush`,tr`Ditch`][g.k]:say(label(g))}</td><td>${g.h&&g.k!==2?g.h.toFixed(2):''}</td><td>${g.k&&g.l?g.l.toFixed(2):''}</td><td>${distance?distance.toFixed(1)+' m':''}</td>${app.course.mode===2?'':`<td>${count?count.toFixed(1):''}</td>`}</tr>`}),tr`Fences`)
+ panel(tr`Course guide`,titleOf(app.course),`<div class="grid"><div><div class="card">${guideCanvas}</div><p class="under">${d?tr`Enter at A and ride towards C. X, in the middle, is marked on the plan only.`:app.course.mode===2?app.course.g.some(g=>g.alt)?tr`Where a fence has two pairs of flags, jump either one.`:'':tr`${entryName(app.course,app.horse)} covers ${stride.toFixed(2)} m in a canter stride, with 1.80 m to land and 1.80 m to take off. Strides are counted on straight lines only.`}</p></div><div>${entries}<details><summary>${tr`Rules`}</summary>${rules()}</details></div></div>`,(!d?btn('walk',tr`Walk the course`):'')+(!d&&app.course.mode!==2&&app.guideFrom==='brief'?btn('design',tr`Plan the turns`):'')+btn('controls','Controls'),true)
  ui.querySelector('details')!.ontoggle=reveal
  map(el('course') as HTMLCanvasElement,app.course,app.guideFrom==='pause'?app.run.s:undefined,d?moves.flatMap(m=>m.path):app.planned||suggested(app.course,app.wide),true,true)
 }
 export function design(){
  page('design','guide')
  const path=(app.planned||app.course.route).slice(),pace=canter(app.horse).toFixed(1)
- panel('Plan the turns',titleOf(app.course),`<div class="grid"><div class="card">${guideCanvas}</div><section><p>Drag the line sideways to widen or tighten a turn. The last metres in front of a fence stay straight. Guided aids and the marks follow your line.</p><label class="opt" for="designpace"><span>Speed</span><input id="designpace" type="range" min="4" max="9" step=".1" value="${pace}"></label><p id="radius" class="coach"></p><p>The dashed circle is the tightest turn at this speed. Orange parts need more room or less pace.</p></section></div>`,primary('back','Use this line')+btn('redraw','Reset')+btn('walk','Walk the course'),true,'')
+ panel(tr`Plan the turns`,titleOf(app.course),`<div class="grid"><div class="card">${guideCanvas}</div><section><p>${tr`Drag the line sideways to widen or tighten a turn. The last metres in front of a fence stay straight. Guided aids and the marks follow your line.`}</p><label class="opt" for="designpace"><span>${tr`Speed`}</span><input id="designpace" type="range" min="4" max="9" step=".1" value="${pace}"></label><p id="radius" class="coach"></p><p>${tr`The dashed circle is the tightest turn at this speed. Orange parts need more room or less pace.`}</p></section></div>`,primary('back',tr`Use this line`)+btn('redraw',tr`Reset`)+btn('walk',tr`Walk the course`),true,'')
  planner(app.course,path,app.horse,()=>app.planned=path)
 }
 let inspectionPose:Float32Array
 export function walk(){
  if(!arrived(app.course)){arrive(app.course,walk);return}
  page('walk','guide');app.walkPos=0;inspectionPose=new Run(liveCore(app.course.mode),app.course,app.horse,0).s.slice();quality();prepareRide(app.course,app.horse);app.view.reset()
- ui.innerHTML=`<div class="ride-ui"><div class="inline"><b>${titleOf(app.course)}</b><strong id="metres"></strong>${btn('back','<kbd>Esc</kbd>Back','plain push')}</div><input aria-label="Position on course" id="walk" type="range" min="0" max="${app.course.route.length-2}" value="0" step="1"></div>`
+ ui.innerHTML=`<div class="ride-ui"><div class="inline"><b>${titleOf(app.course)}</b><strong id="metres"></strong>${btn('back',`<kbd>${tr`Esc`}</kbd>${tr`Back`}`,'plain push')}</div><input aria-label="${tr`Position on course`}" id="walk" type="range" min="0" max="${app.course.route.length-2}" value="0" step="1"></div>`
  walkFrame()
 }
 export function walkFrame(){
@@ -101,9 +102,9 @@ export function arrive(c:Course,then:()=>void){
  if(arrived(c))return then()
  const ticket=++journey,note=document.createElement('div'),town=townOf(c)
  document.getElementById('preparing')?.remove()
- note.id='preparing';note.setAttribute('role','status');note.textContent='Travelling to '+town+'…'
+ note.id='preparing';note.setAttribute('role','status');note.textContent=tr`Travelling to ${town}…`
  document.body.append(note)
- travel(c).then(()=>{note.remove();if(ticket===journey)then()},()=>{note.remove();if(ticket===journey)toast('Unable to load '+town+'. Check the connection and try again.')})
+ travel(c).then(()=>{note.remove();if(ticket===journey)then()},()=>{note.remove();if(ticket===journey)toast(tr`Unable to load ${town}. Check the connection and try again.`)})
 }
 // What the buttons do.
 on('pair',()=>pairing())

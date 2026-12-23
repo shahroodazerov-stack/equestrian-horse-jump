@@ -1,3 +1,4 @@
+import {tr} from '../../../content/text'
 import {create} from '../../competition'
 import {clip} from '../../mesh'
 import {keepHead} from '../../portraits'
@@ -33,7 +34,7 @@ async function openBarn(){
   app.barn=made;furnish(made);made.hold(canvas);await made.ready()
   if(turn!==barnTurn)return
   app.lastView=0;drawBarn(performance.now(),0);canvas.classList.remove('away')
- }catch(error){console.error(error);if(turn===barnTurn)toast('The stable could not be shown. Your choices still count.')}
+ }catch(error){console.error(error);if(turn===barnTurn)toast(tr`The stable could not be shown. Your choices still count.`)}
 }
 export function drawBarn(now:number,dt:number){
  const tall=innerWidth<innerHeight*.9,box=ui.querySelector('.fitting .sheet')?.getBoundingClientRect()

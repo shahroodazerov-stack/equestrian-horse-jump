@@ -1,3 +1,4 @@
+import {tr} from '../content/text'
 import {Course,len,type P} from '../content/courses'
 import {clip} from './mesh'
 import {map,sheet} from './map'
@@ -29,7 +30,7 @@ export function planner(c:Course,path:P[],horse:number,onChange:()=>void){
   const v=+slider.value,info=radii(path,v,horse)
   radius=info.radius
   const n=info.tight.reduce((s,a,i)=>s+Number(a&&!info.tight[i-1]),0)
-  display.textContent=v.toFixed(1)+' m/s needs '+radius.toFixed(1)+' m. '+(n?n===1?'One turn is too tight.':n+' turns are too tight.':'Every turn fits.')
+  display.textContent=tr`${v.toFixed(1)} m/s needs ${radius.toFixed(1)} m. ${(n?n===1?tr`One turn is too tight.`:tr`${n} turns are too tight.`:tr`Every turn fits.`)}`
   map(canvas,c,undefined,path,false,true)
   ctx.save();ctx.scale(unit,unit)
   ctx.lineJoin='round';ctx.lineCap='round'
