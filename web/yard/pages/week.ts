@@ -89,7 +89,7 @@ function fill(trial?:readonly number[]){
  if(about){
   about.children[0].textContent=trial&&d.kind!==stands.days[sel].kind?tr`${d.day}: ${d.name}?`:tr`${d.day}: ${d.name}`
   about.children[1].textContent=d.says
-  about.children[2].innerHTML=[...d.builds.slice(0,3).map(([n,by])=>[n,plus(by,2)]),[tr`Legs`,plus(d.legs,1)],[tr`Mood`,plus(d.mood,1)],[tr`Reserve`,plus(d.spring)]].filter(v=>v[1]).map(([n,v])=>`<span>${n} <b>${v}</b></span>`).join('')
+  about.children[2].innerHTML=[...d.builds.slice(0,3).map(([n,by])=>[n,plus(by,2)]),[tr`Legs`,plus(d.legs,1)],[tr`Mood`,plus(d.mood,1)],[tr`Reserve`,plus(d.spring)]].filter(v=>v[1]).map(([n,v])=>`<span>${n} <b>${v}</b></span>`).join(' ')
  }
  all('.kinds button').forEach((b,k)=>b.setAttribute('aria-pressed',String(k===stands.days[sel].kind)))
  all('.trainer button').forEach((b,i)=>b.setAttribute('aria-pressed',String(offers[i].days.join()===stands.days.map(d=>d.kind).join())))
@@ -102,8 +102,9 @@ function sunday(a:Ahead,than:Ahead){
  const stat=(name:string,now:number,by:number)=>`<div><dt>${name}</dt><dd>${String(now).replace('-','−')}${plus(by)?` <small>${plus(by)}</small>`:''}</dd></div>`
  box.innerHTML=stands.locked?`<h3>${tr`Sunday evening`}</h3><blockquote>${a.notes[0]}</blockquote>`
   :`<h3>${tr`Sunday evening`}</h3><div class="score"><strong>${a.then.score}</strong><span>${against(by)}</span></div><blockquote>${a.then.says}</blockquote>
-  <ul class="why">${a.then.why.slice(0,ask||a.notes.length>1?0:a.then.score<66?1:2).map(t=>`<li>${t}</li>`).join('')}</ul>${a.sums.builds.length?`<p class="does">${a.sums.builds.slice(0,2).map(([n,by])=>`<span>${n} <b>${plus(by,2)}</b></span>`).join('')}</p>`:''}<dl>${stat(tr`Legs`,a.has.legs,a.sums.legs)}${stat(tr`Mood`,a.has.mood,a.sums.mood)}${stat(tr`Reserve`,a.has.spring,a.sums.spring)}</dl>
+  <ul class="why">${a.then.why.slice(0,ask||a.notes.length>1?0:a.then.score<66?1:2).map(t=>`<li>${t}</li>`).join('')}</ul>${a.sums.builds.length?`<p class="does">${a.sums.builds.slice(0,2).map(([n,by])=>`<span>${n} <b>${plus(by,2)}</b></span>`).join(' ')}</p>`:''}<dl>${stat(tr`Legs`,a.has.legs,a.sums.legs)}${stat(tr`Mood`,a.has.mood,a.sums.mood)}${stat(tr`Reserve`,a.has.spring,a.sums.spring)}</dl>
   <p class="groom">${a.notes.slice(0,ask?1:2).join(' ')}</p>`
+ const end=q('.end')!;end.classList.remove('tight');if(end.scrollHeight>end.clientHeight+1)end.classList.add('tight')
 }
 
 // --- Ink and pencil --------------------------------------------------------------------
@@ -120,24 +121,25 @@ const deep=(v:number)=>v<48?48-(48-v)*.5:v
 function chart(){
  const box=q('.chart');if(!box||!cur)return
  const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return
- const day=w/7,end=13,X=(i:number)=>i===0?5:i===7?w-end-4:i*day,on=(k:keyof Line)=>(v:number)=>8+(h-14)*(1-(Math.min(scale[k][1],Math.max(scale[k][0],v))-scale[k][0])/(scale[k][1]-scale[k][0])),Y0=on('ready'),Y=(v:number)=>Y0(deep(v)),T=on('tired')
+ const day=w/7,em=parseFloat(getComputedStyle(box).fontSize),k=em/15,end=13.5*k,X=(i:number)=>i===0?5:i===7?w-end-4:i*day,on=(k:keyof Line)=>(v:number)=>8+(h-14)*(1-(Math.min(scale[k][1],Math.max(scale[k][0],v))-scale[k][0])/(scale[k][1]-scale[k][0])),Y0=on('ready'),Y=(v:number)=>Y0(deep(v)),T=on('tired')
  const dots=(v:number[],y=Y)=>v.map((n,i):Dot=>[X(i),y(n)]),ink=soft(dots(cur.ready)),tired=soft(dots(cur.tired,T)),area='M'+tired.map(p=>p.map(n=>n.toFixed(1)).join(' ')).join('L')+`L${w-end-4} ${h}L5 ${h}Z`
  const show=stands.locked?undefined:coming(c,horse),last=Math.round(cur.ready[7]),first=Math.round(cur.ready[0]),yE=Y(cur.ready[7]),x1=X(7),right=Y(75)
  // The words stand where nothing runs through them. They look at where the
  // line is going, so that they move once and not with it.
- const to=soft(dots((goal??cur).ready)),was=ghost?soft(dots(ghost)):[],em=parseFloat(getComputedStyle(box).fontSize)
- const under=soft(dots((goal??cur).tired,T))[12],near:Dot=[under[0],Math.min(h-6,under[1]+Math.max(20,h*.13))]
- const crossed=(x:number,y:number,wide:number)=>[...to,...was].filter(p=>p[0]>x-4&&p[0]<x+wide+4&&p[1]>y-em*.95&&p[1]<y+5).length+(right>y-em&&right<y+3?3:0)+(y<em*2.4&&x+wide>w-em*9?9:0)+(y<em?9:0)+(Math.abs(x-near[0])<em*6&&Math.abs(y-near[1])<em*1.5?12:0)
+ const to=soft(dots((goal??cur).ready)),edge=soft(dots((goal??cur).tired,T)),was=ghost?soft(dots(ghost)):[]
+ const under=edge[12],near:Dot=[under[0],Math.min(h-6,under[1]+Math.max(20,h*.13))]
+ const through=(l:Dot[],x:number,y:number,wide:number)=>l.filter(p=>p[0]>x-4&&p[0]<x+wide+4&&p[1]>y-em*.95&&p[1]<y+5).length
+ const crossed=(x:number,y:number,wide:number)=>through([...to,...was],x,y,wide)+through(edge,x,y,wide)*.7+(right>y-em&&right<y+3?3:0)+(y<em*2.4&&x+wide>w-em*9?9:0)+(y<em?9:0)+(Math.abs(x-near[0])<em*6&&Math.abs(y-near[1])<em*1.5?12:0)
  const room=(l:Dot[],wide:number)=>l.map((p,i):[number,Dot]=>[crossed(p[0],p[1],wide)+i*.04,p]).reduce((a,b)=>b[0]<a[0]?b:a)[1]
  const y0=Y(first),today=room([[em*.8,y0+em*1.25],[em*.8,y0-em*.7],[em*.8,y0+em*2],[em*.8,y0-em*1.4]],em*4.6),taken=today[0]+em*4.8
  const rl=room(to.filter((p,i)=>i>5&&i<56&&p[0]>taken).flatMap(([x,y]):Dot[]=>[[x,y-em*.75],[x,y+em*1.35]]),em*5)
  box.innerHTML=`<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><defs><clipPath id="weary"><path d="${area}"/></clipPath></defs>
  ${stands.locked?'':`<rect class="look" x="${sel*day}" y="0" width="${day}" height="${h}"/>`}
  <path class="rules" d="${Array.from({length:6},(_,i)=>`M${((i+1)*day).toFixed(1)} 6V${h}`).join('')}"/>
- <rect class="zone" x="0" y="0" width="${w}" height="${right.toFixed(1)}"/><path class="right" d="M0 ${right.toFixed(1)}H${w}"/><text class="soft" x="${w-6}" y="${(h*.02+13).toFixed(1)}" text-anchor="end">${show?.weeks===1?tr`right for ${show.city}`:tr`right for a show`}</text>
- <g clip-path="url(#weary)"><path class="hatch" d="${strokes(w,h,Math.max(6,h/22))}"/></g><path class="pencil" d="${pen(tired,1.3,5)}"/>
+ <rect class="zone" x="0" y="0" width="${w}" height="${right.toFixed(1)}"/><path class="right" d="M0 ${right.toFixed(1)}H${w}"/><text class="soft" x="${(w-end*2.6).toFixed(1)}" y="${(em*1.05).toFixed(1)}" text-anchor="end">${show?.weeks===1?tr`right for ${show.city}`:tr`right for a show`}</text>
+ <g clip-path="url(#weary)"><path class="hatch" d="${strokes(w,h,8*k)}"/></g><path class="pencil" d="${pen(tired,1.3*k,5)}"/>
  ${ghost?`<path class="was" d="M${soft(dots(ghost)).map(p=>p.map(n=>n.toFixed(1)).join(' ')).join('L')}"/>`:''}
- <path class="ink" d="${pen(ink.filter((p,i)=>i<9||Math.hypot((p[0]-x1)/1.12,p[1]-yE)>end*.97),2.7,1)}"/><path class="ink" d="${pen(Array.from({length:12},(_,i):Dot=>{const a=i*.62;return [5+2*Math.cos(a),Y(cur!.ready[0])+2*Math.sin(a)]}),2,3)}"/>
+ <path class="ink" d="${pen(ink.filter((p,i)=>i<9||Math.hypot((p[0]-x1)/1.12,p[1]-yE)>end*.97),2.7*k,1)}"/><path class="ink" d="${pen(Array.from({length:12},(_,i):Dot=>{const a=i*.62;return [5+2*k*Math.cos(a),Y(cur!.ready[0])+2*k*Math.sin(a)]}),2*k,3)}"/>
  <circle class="patch" cx="${x1}" cy="${yE.toFixed(1)}" r="${end}"/><path class="ink" d="${ring(x1,yE,end)}"/><text class="big" x="${x1}" y="${(yE+end*.38).toFixed(1)}" text-anchor="middle">${last}</text>
  <text class="soft" x="${today[0].toFixed(1)}" y="${today[1].toFixed(1)}">${tr`${first} today`}</text>
  <text x="${rl[0].toFixed(1)}" y="${rl[1].toFixed(1)}">${tr`how ready`}</text><text class="lead" x="${near[0].toFixed(1)}" y="${near[1].toFixed(1)}">${tr`how tired`}</text></svg>`

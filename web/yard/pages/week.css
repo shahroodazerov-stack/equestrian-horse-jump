@@ -1,7 +1,7 @@
 /* The sheet of the week. It hangs on the boards of the tack room, held by two
    brass pins, under one lamp. What is written is ink, what is only thought is
    pencil, and the plate of the interface lies where you are. */
-.week.cover{display:grid;place-items:center;background:radial-gradient(90% 75% at 34% -8%,#ffc98238,#0000 70%),linear-gradient(178deg,#0a060466,#0a0604cf 78%),url(/stable/boards.webp) 50% 0/46rem auto #1a100a}
+.week.cover{container:week/size;display:grid;place-items:center;background:radial-gradient(90% 75% at 34% -8%,#ffc98238,#0000 70%),linear-gradient(178deg,#0a060466,#0a0604cf 78%),url(/stable/boards.webp) 50% 0/46rem auto #1a100a}
 .week .sheet{--white:var(--paper-ink);--ink:#f6efdd;--soft:var(--paper-soft);--dim:#7d6b56;--gold:#8a5f10;--line:#2a211a2b;--field:#efe7d3;--rail:linear-gradient(#2a211a,#2a211a);
  width:min(80.5rem,100vw - 1.6rem);height:min(45.4rem,100vh - 1.6rem);padding:1.45rem 2rem .7rem;gap:.7rem;transform:rotate(-.18deg);color:var(--paper-ink);
  background:linear-gradient(115deg,#fff5 0,#fff0 30%,#0000 70%,#5a3c140f),url(../../interface/material/paper.webp) #f1ead8;box-shadow:0 1px 2px #000b,0 .5rem .9rem #0007,0 1.5rem 3.4rem #000a}
@@ -37,10 +37,10 @@
 .week .chart .ink{fill:#1f1a3c}
 .week .chart .was{stroke:#1f1a3c;stroke-opacity:.42;stroke-width:1.3;stroke-dasharray:7 5}
 .week .chart .patch{fill:#f3ecdb}
-.week .chart text{fill:#1f1a3c;font:560 .95rem var(--serif)}
+.week .chart text{paint-order:stroke;stroke:#f3ecdb;stroke-width:.24rem;stroke-linejoin:round;fill:#1f1a3c;font:560 .95rem var(--serif)}
 .week .chart .big{font-size:.86rem;font-weight:680;font-variant-numeric:lining-nums tabular-nums}
 .week .chart .soft{fill:var(--paper-soft);font-weight:450;font-size:.86rem}
-.week .chart .lead{fill:#574c42;paint-order:stroke;stroke:#f1ead8;stroke-width:5px;stroke-linejoin:round}
+.week .chart .lead{fill:#574c42;stroke-width:.34rem}
 .week .trying .chart .ink{fill-opacity:.62}
 /* The days hang under the line, each with its picture. */
 .week .days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-block:1px solid var(--paper-ink)}
@@ -66,7 +66,7 @@
 .week .does{color:var(--paper-soft);font-size:.95rem}
 .week .about .does{grid-column:1/3;min-height:1.4em}
 .week .sunday .does{margin-top:.4rem}
-.week .does span{margin-right:1.1rem;white-space:nowrap}
+.week .does span{margin-right:.9rem;white-space:nowrap}
 .week .does b{font-weight:640;color:var(--paper-ink)}
 .week .kinds{display:grid;grid-template-columns:repeat(10,minmax(0,1fr))}
 .week .kinds button{position:relative;display:flex;flex-direction:column;align-items:center;padding:.3rem .15rem .35rem;text-align:center;font-size:.85rem;line-height:1.14;min-height:4.9rem}
@@ -94,6 +94,8 @@
 .week .trainer small{grid-column:1}
 .week .trainer em{grid-area:1/2/3/3;font:600 1.35rem var(--serif);font-variant-numeric:lining-nums}
 .week .trainer [aria-pressed=true]:not(.here){background:#5a3c1417}
+/* When there is much to say the reasons make way. */
+.week .tight .why{display:none}
 /* The question of the groom, on a slip of its own. While it hangs there it is
    what matters, and the numbers make way. */
 .week .asked .sunday :is(dl,.groom,.does){display:none}
@@ -124,14 +126,20 @@
 .week .grew .down{color:var(--fault)}
 .week .diary{gap:.5rem;overflow:hidden}
 .week .diary p{max-width:none;padding-bottom:.5rem;border-bottom:1px solid var(--line);line-height:1.36}
-body.hc .week .sheet{background:#fff!important;--paper-ink:#000;--paper-soft:#000;--soft:#000;--line:#0007}
+body.hc #ui .week .sheet{background:#fff!important;--paper-ink:#000;--paper-soft:#000;--soft:#000;--line:#0007}
 body.hc .week.cover{background:#000}
 body.hc .week .slip{background:#fff;outline:2px solid #000}
 body.hc .week .chart :is(.ink,.pencil){fill:#000}
-/* Narrow: one below the other, and the whole sheet scrolls. */
-@media (max-width:1000px) and (min-aspect-ratio:11/10){
+body.hc .week .chart .zone{fill:none}
+body.hc .week .chart text{fill:#000;stroke:#fff}
+body.hc .week .chart .patch{fill:#fff}
+body.hc .week .score strong{color:#000}
+/* A phone on its side, or large letters: less of everything, and what is left
+   scrolls in one piece. */
+@container week (max-height:42rem) and (min-aspect-ratio:11/10){
  .week .sheet{padding:.7rem 1rem .3rem;gap:.3rem;width:calc(100vw - .6rem);height:calc(100vh - .6rem);transform:none}
- .week header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 1rem}
+ .week header{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 1rem}
+ .week .tab{padding-block:.35rem}
  .week header>div:first-child{display:contents}
  .week h2{font-size:1.45rem}
  .week .today{font-size:.93rem;margin:0;grid-area:2/1/3/3}
@@ -140,7 +148,7 @@ body.hc .week .chart :is(.ink,.pencil){fill:#000}
  .week .slip p{font-size:.98rem;margin-bottom:.2rem}
  .week .slip button{padding:.28rem .5rem .34rem}
  .week .sheet>.pin{display:none}
- .week .sheet>.body{grid-template:max-content max-content/minmax(0,1fr) 16.5rem;gap:.4rem 1rem;overflow:auto;scrollbar-width:thin;scrollbar-color:#2a211a55 transparent}
+ .week .sheet>.body{grid-template:max-content 1fr/minmax(0,1fr) 16.5rem;align-content:start;gap:.4rem 1rem;overflow:auto;scrollbar-width:thin;scrollbar-color:#2a211a55 transparent}
  .week .chart{flex:none;height:6.7rem;min-height:0}
  .week .day{min-height:5rem;padding:.1rem .1rem .15rem}
  .week .day b{font-size:.86rem;line-height:1.1}
@@ -162,6 +170,7 @@ body.hc .week .chart :is(.ink,.pencil){fill:#000}
  .week .news{max-height:none}
  .week .bar{min-height:2rem}
 }
+/* Upright: one below the other. */
 @media (max-aspect-ratio:11/10){
  .week .sheet{width:calc(100vw - .8rem);height:calc(100vh - .8rem);max-height:none;padding:1.5rem .9rem .4rem;transform:none}
  .week header{flex-wrap:wrap}
