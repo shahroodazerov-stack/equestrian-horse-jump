@@ -78,7 +78,9 @@ const to=(c:K.Career)=>{for(let i=0;i<20&&!near(c);i++)K.endWeek(c);return near(
   const s=to(c);ok.equal(d.arrive(s.id,[h.id]).why,'');K.onward(c);ok.equal(d.enter(h.id),'');while(y.visit!.live)K.ridden(c,{status:1,score:0,time:50,tired:.1});d.endWeek();ok.ok(y.paid!.some(q=>q.what==='lessons'&&q.sum===Mo.school.sum));ok.deepEqual(saved(c).state,copy(y))
   if(!cash)continue
   // A horse of your own, and the other one goes home at the end of the week.
-  ok.ok(d.buy(0).done);ok.equal(y.horses.length,2);const back=d.endWeek().facts;ok.equal(y.horses.length,1);ok.ok(!y.horses[0].lent);ok.ok(back.some(f=>f.k==='trade'&&f.what==='returned'&&f.h===h.id));ok.equal(y.school,1,'Only yours teach')
+  // The first that can be paid: youngsters are ready for more since they may do what
+  // the championships of their age ask, and cost more.
+  ok.ok(d.buy(y.market.findIndex(h=>h.paid<=c.cash)).done);ok.equal(y.horses.length,2);const back=d.endWeek().facts;ok.equal(y.horses.length,1);ok.ok(!y.horses[0].lent);ok.ok(back.some(f=>f.k==='trade'&&f.what==='returned'&&f.h===h.id));ok.equal(y.school,1,'Only yours teach')
  }
  // All of them out for long: the same offer, and nobody has to take it.
  const c=start(5000),y=c.state!;y.horses[0].hurt={k:'tendon',until:K.now(c)+11};const q=ways(c,'Eleven weeks');ok.ok(q.steps.some(s=>s.k==='wait'&&s.week===K.now(c)%52+11)&&q.steps.some(s=>s.k==='loan'&&s.way));ok.ok(K.take(c,{k:'loan',n:0}));ok.equal(y.horses.length,2);ok.ok(!K.ways(c).some(w=>w.k==='loan'));ok.ok(y.horses[1].grade<=y.horses[0].grade)
