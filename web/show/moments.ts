@@ -23,9 +23,29 @@ import {takeOff} from '../stride'
 // home      the last fence is next
 // finish    the finish is crossed
 // out       eliminated, retired or stopped by the time limit
-// The rest come with new ride events and are silent until these exist.
+// The rest come with the ride events from revision 22 on. Older rides never
+// send them.
+// look      he has seen something at the fence, value = how hard
+// spook     he jumps aside, side
+// chip      a short stride put in at the base, value = metres too close
+// long      a stride left out, value = metres too far
+// runout    he begins to duck out, side
+// stumble   a foot fails, slip a foot slides in a turn
+// stirrup   an iron is lost, side, and found again
+// unseated  the rider is thrown about and stays on
+// fall      the rider leaves the saddle
+// buck      after a fence
+// judged    one stride after a fence: what that jump was worth and why
+// empty     the horse has little left
 export type Kind='start'|'approach'|'takeoff'|'rub'|'knock'|'rail'|'splash'|'clear'|'land'|'stop'|'clock'|'home'|'finish'|'out'
- |'chip'|'long'|'stumble'|'stirrup'|'fall'|'spook'|'runout'
+ |'look'|'spook'|'chip'|'long'|'runout'|'stumble'|'slip'|'stirrup'|'found'|'unseated'|'fall'|'buck'|'judged'|'empty'
+const later:Record<number,Kind>={20:'look',21:'spook',22:'chip',23:'long',24:'runout',25:'stumble',26:'slip',27:'stirrup',28:'found',29:'unseated',30:'fall',31:'buck',32:'judged',33:'empty'}
+// The order of web/ride/events.ts, which only ever grows at the end.
+export const causes=['none','distance','impulsion','balance','line','fast','slow','tired','aid','ground','height','sight','trust','rider','heat','touch'] as const
+export type Cause=typeof causes[number]
+// The report that comes with take-off and with `judged`.
+export type Report={call:'deep'|'right'|'long',off:number,cause:Cause,forward:number,takeOff:number,landing:number,top:number,fore:number,hind:number,impulsion:number,landed:number,aid:number|null,saved:boolean}
+type Told=RideEvent&{cause?:number,side?:number,jump?:Partial<Report>}
 export type FenceKind='vertical'|'oxer'|'water'|'timber'|'bank'|'brush'|'ditch'
 export type Jump={
  gate:number,label:string,kind:FenceKind,height:number,spread:number
@@ -50,6 +70,8 @@ export type Jump={
  // fore, `plane` 1 for the back rail of an oxer, `at` metres right of the middle.
  land:number,to:[number,number],peak:number,air:number,leg:number,plane:number,at:number
  touched:boolean,down:boolean,wet:boolean
+ // Rides from revision 22 on say more, and `good` is what the jump was worth.
+ report?:Partial<Report>,good?:number
 }
 export type Moment={
  tick:number,kind:Kind,gate:number,value:number
@@ -59,8 +81,9 @@ export type Moment={
  // How many jumps are behind him, how many are left, stops so far.
  done:number,left:number,stops:number
  jump?:Jump
- // Of a stop: why. Of an end: the status of the result.
- why?:string,status?:number
+ // Of a stop: why. Of an end: the status of the result. Of the later kinds:
+ // −1 for the left side and 1 for the right, the leg, and the cause.
+ why?:string,status?:number,side?:number,limb?:number,cause?:Cause
 }
 const kinds:FenceKind[]=['vertical','vertical','water','timber','bank','brush','ditch']
 export const fenceKind=(g:Gate):FenceKind=>g.k===1&&g.l>.01?'oxer':kinds[g.k]
@@ -116,7 +139,7 @@ export class Reader{
   return s[26]-this.c.limit*Math.min(1,Math.max(0,(this.station[this.j]-this.first)/this.whole))
  }
  // Call for each event of a tick, after the simulation has stepped.
- event(e:RideEvent,s:Float32Array){
+ event(e:Told,s:Float32Array){
   const g=this.c.g[e.index]
   switch(e.type){
    case 2:if(this.start<0){this.start=e.value;this.say('start',s,0)}break
@@ -129,7 +152,7 @@ export class Reader{
      room:this.from?this.room:0,strides:this.from?Math.round(this.strides):0,walked:prev?walk(len(this.c.g[prev.gate].p,g.p)-this.c.g[prev.gate].l):0,related,
      turn:this.turn*deg,radius:this.radius,straight:this.straight,
      lift:s[0],speed:s[4],balance:s[11],aid:this.aid,danger:s[44],spot:e.value-takeOff(g,s[4],align),offset:s[22],angle:Math.acos(Math.min(1,align))*deg,
-     from:[s[1],s[2]],land:0,to:[s[1],s[2]],peak:0,air:Infinity,leg:-1,plane:0,at:0,touched:false,down:false,wet:false}
+     ...(e.jump?{report:e.jump}:{}),from:[s[1],s[2]],land:0,to:[s[1],s[2]],peak:0,air:Infinity,leg:-1,plane:0,at:0,touched:false,down:false,wet:false}
     this.jumps.push(this.jump);this.told=e.index;this.say('takeoff',s,e.index);break
    }
    case 5:{
@@ -139,7 +162,7 @@ export class Reader{
    }
    case 6:{this.faults+=e.value;const jump=this.jumps.filter(j=>j.gate===e.index).at(-1);this.say('rail',s,e.index,{value:e.value,...(jump?{jump}:{})});break}
    case 8:this.faults+=e.value;if(this.jump)this.jump.wet=true;this.say('splash',s,e.index,{value:e.value});break
-   case 7:this.stops++;this.faults+=e.value;this.jump=undefined;this.told=-1;this.say('stop',s,e.index,{value:e.value,...(e.decision?{why:e.decision}:{})});this.again(s);break
+   case 7:this.stops++;this.faults+=e.value;this.jump=undefined;this.told=-1;this.say('stop',s,e.index,{value:e.value,...(e.side===undefined?{}:{side:e.side}),...(e.cause===undefined?{}:{cause:causes[e.cause]??'none'}),...(e.decision?{why:e.decision}:{})});this.again(s);break
    case 12:{
     const j=this.jump;if(!j)break
     j.land=s[0];j.to=[s[1],s[2]]
@@ -149,6 +172,12 @@ export class Reader{
    case 10:this.faults+=e.value;break
    case 9:this.over=true;this.say('finish',s,e.index,{value:e.value,clock:e.elapsed??s[26],status:1});break
    case 11:case 17:case 18:if(!this.over){this.over=true;this.say('out',s,e.index,{value:e.value,clock:e.elapsed??s[26],status:e.status??s[29]})}break
+   default:{
+    const kind=later[e.type];if(!kind)break
+    const jump=this.jumps.filter(j=>j.gate===e.index).at(-1)
+    if(kind==='judged'&&jump){jump.good=e.value;jump.report={...jump.report,...e.jump}}
+    this.say(kind,s,e.index,{value:e.value,...(jump?{jump}:{}),...(e.side===undefined?{}:{side:e.side}),...(e.limb<0?{}:{limb:e.limb}),...(e.cause===undefined?{}:{cause:causes[e.cause]??'none'})})
+   }
   }
  }
  private again(s:Float32Array){
