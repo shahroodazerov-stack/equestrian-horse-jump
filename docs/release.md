@@ -17,7 +17,7 @@ The simulation, the scoring and saved replays are unchanged. Saves of 0.11.0 loa
 - **Achievements** for a Grand Prix, a double clear, a championship and ten venues now count career rounds as well as single rides.
 - **Finish.** One set of tabs and one set of numbers on all pages. Course plans fit their page, buttons that did the same thing twice are gone, and flags stand in every list.
 
-Frame rates on real graphics hardware have not been measured.
+Frame rates on real graphics hardware have not been measured. [What was checked](HANDOFF.md#verification-at-0120), [known problems](HANDOFF.md#known-problems) and [next steps](HANDOFF.md#next-steps-in-order).
 
 ## 0.11.0
 
@@ -693,7 +693,7 @@ Rebuild with `bash tools/bake-relief.sh` using GCC, OpenMP, libwebp.so.7 and the
 
 [Compare Aachen, Calgary, Doha and London](../evidence/circuit/skies-374/clouds.jpg). The previous sky is on the left in each pair. Each right-hand image uses the same camera, terrain and exposure. The stands are hidden for this comparison.
 
-The [cloud baker](../tools/clouds.cpp) traces a path through a three-dimensional density field for each direction on the dome. It samples back towards the sun to calculate the shadow within a cloud. The wind profile, cloud base, layer thickness and colours vary across the circuit. These are static skies. Their shadows do not move over the course.
+The cloud baker traces a path through a three-dimensional density field for each direction on the dome. It samples back towards the sun to calculate the shadow within a cloud. The wind profile, cloud base, layer thickness and colours vary across the circuit. These are static skies. Their shadows do not move over the course.
 
 There are nine venue skies, including the view through the glass in Paris. Geneva has a solid ceiling. Two more skies cover floodlit Athens and the lower sun in dressage. Compact scenery uses a 1536-pixel dome and full scenery uses 3584 pixels. The generated sky is still available if an image fails to load. The eleven WebP files add about 1.5 MiB to the offline pack.
 
@@ -738,7 +738,7 @@ The default Follow camera aims 36 mm lower at full approach speed. The change fa
 
 With the local development server running, use `BASE=http://127.0.0.1:5173/ VIEWS=profile,quarters OUT=../stance node tools/stable.mjs`. The cameras use the opening pose of a new ride. The stable headshots still use the archived lesson.
 
-The [fold test](../tests/strain.mjs) with `HAUNCH=1` measured 4, 0 and 0 samples below a tenth of the original edge length on Cinematic, Balanced and Performance. The nine Challenge efforts in [haunch.mjs](../tests/haunch.mjs) measured 10, 3 and 0. The [older comparison](../tests/haunch-check.mjs) fails its lower leg check on both 0.10.368 and 0.10.370. The two builds have identical Schooling lower leg measurements, including 836 compressed edges on Cinematic against a reference limit of 827. The underside of the thigh still shows a sharp crease in profile.
+The fold test with `HAUNCH=1` measured 4, 0 and 0 samples below a tenth of the original edge length on Cinematic, Balanced and Performance. The nine Challenge efforts in haunch.mjs measured 10, 3 and 0. The [older comparison](../tests/haunch-check.mjs) fails its lower leg check on both 0.10.368 and 0.10.370. The two builds have identical Schooling lower leg measurements, including 836 compressed edges on Cinematic against a reference limit of 827. The underside of the thigh still shows a sharp crease in profile.
 
 ## Previous build · 0.10.369
 

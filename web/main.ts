@@ -794,8 +794,10 @@ function selectAttempt(i:number,tick:number){
  marks.add(new Option('Recovery',String(landing?landing.tick+24:871)))
  seek(tick)
 }
-function replay(r:Ride,tick=0,comparison?:Ride[]){
- if(!arrived(r.c)){arrive(r.c,()=>replay(r,tick,comparison));return}
+// Done as soon as the replay stands. Its venue may have to be fetched first, so
+// whoever sets up a study on top of it has to wait.
+function replay(r:Ride,tick=0,comparison?:Ride[]):Promise<void>{
+ if(!arrived(r.c))return new Promise(done=>arrive(r.c,()=>void replay(r,tick,comparison).then(done)))
  visorStudy=false
  lesson=comparison
  replayFrom=screen==='results'?'results':'archive'
@@ -805,6 +807,7 @@ function replay(r:Ride,tick=0,comparison?:Ride[]){
  if(directed)cam=directed[0].cam
  run=new Run(r.version===4?previousCore!:wasm,course,horse,r.help,r.fatigue,r.start,r)
  quality();prepareRide(course,horse);view.reset();hudView(true);seek(tick);startWait=true
+ return Promise.resolve()
 }
 function groundEvent(e:RideEvent){
  const s=run.s
@@ -1321,12 +1324,12 @@ function perform(a:string){
  else if(a==='line'){run.follow=!run.follow;if(screen==='pause')resume();notify(run.follow?'Following the line':'You have the reins')}
  else if(a==='omit'){resume();input.queue|=128}
  else if(a==='compare'){
-  fetch('./rounds.json').then(q=>q.json()).then((d:Ride[])=>{
+  fetch('./rounds.json').then(q=>q.json()).then(async(d:Ride[])=>{
    if(screen!=='archive')return
    const clips=d.slice(2,5).map(r=>({...r,c:schooling}))
    if(clips.length!==3||clips.some(r=>r.ticks!==950||r.version!==8))throw Error('Unavailable practice lines')
    for(const clip of clips)clip.version=14
-   replay(clips[0],0,clips)
+   await replay(clips[0],0,clips)
    lessonToolbar();selectAttempt(0,698)
    seekSpeed=.25;(el('speedplay') as HTMLSelectElement).value='0.25'
    announce('The last stride. Select an approach or play from the final strides.')
@@ -1334,24 +1337,24 @@ function perform(a:string){
  }
  else if(a.startsWith('attempt'))selectAttempt(id,run.s[0])
  else if(a==='salutestudy'){
-  fetch('./rounds.json').then(q=>q.json()).then(d=>{
+  fetch('./rounds.json').then(q=>q.json()).then(async d=>{
    if(screen!=='archive')return
    const r=d.find((r:Ride)=>r.id==='salute')
    if(!r)throw Error('Missing salute')
    r.c=dressage('test','Halt at X')
-   replay(r,r.marks[1].tick-96)
+   await replay(r,r.marks[1].tick-96)
    cam=5;view.reset();el('camname').textContent=cameras[cam]
    seekSpeed=.5;(el('speedplay') as HTMLSelectElement).value='0.5'
    if(cfg.reduced)actionStop()
   }).catch(()=>toast('This dressage recording could not be loaded.'))
  }
  else if(a==='extension'){
-  fetch('./extension.json').then(q=>q.json()).then(d=>{
+  fetch('./extension.json').then(q=>q.json()).then(async d=>{
    if(screen!=='archive')return
    if(d.hash!==hash(ring[0])||d.version!==currentRevision||d.ticks!==585)throw Error('Missing gallop replay')
    const clips:Ride[]=[currentRevision,14].map(version=>({...d,id:'extension',version,c:ring[0],horse:1,help:0,
     fatigue:0,start:0,follow:true,time:0,marks:[],result:{time:0,score:0,status:0}}))
-   replay(clips[0],425,clips)
+   await replay(clips[0],425,clips)
    lessonToolbar(['Current','Earlier'])
    el('insight').setAttribute('aria-live','off')
    seekSpeed=.25;(el('speedplay') as HTMLSelectElement).value='0.25'
@@ -1363,14 +1366,14 @@ function perform(a:string){
   }).catch(()=>toast('The gallop replay could not be loaded.'))
  }
  else if(a==='rise'||a==='stance'){
-  fetch('./rounds.json').then(q=>q.json()).then((d:Ride[])=>{
+  fetch('./rounds.json').then(q=>q.json()).then(async(d:Ride[])=>{
    if(screen!=='archive')return
    const r=d.find(row=>row.id==='balanced')
    if(!r||r.version!==8||r.ticks!==950)throw Error('Missing first vertical')
    const stance=a==='stance'
    const clips=stance?[14,13].map(version=>({...r,c:schooling,id:'stance',version})):
     ['rise','rise-old'].map(id=>({...r,c:schooling,id,version:14}))
-   replay(clips[0],stance?781:796,clips)
+   await replay(clips[0],stance?781:796,clips)
    lessonToolbar(['Current','Earlier'])
    el('insight').setAttribute('aria-live','off')
    cam=stance?3:5;el('camname').textContent=cameras[cam]
@@ -1382,12 +1385,12 @@ function perform(a:string){
   }).catch(()=>toast('The first vertical could not be loaded.'))
  }
  else if(a==='push'){
-  fetch('./thalia.json').then(q=>q.json()).then(d=>{
+  fetch('./thalia.json').then(q=>q.json()).then(async d=>{
    if(screen!=='archive')return
    const c=linked.find(row=>row.id==='sector4')!
    if(d.hash!==hash(c)||d.version!==13||d.ticks!==4365)throw Error('Incompatible approach')
    const clips=[13,12].map(version=>({...d,version,id:'push',c,horse:0,help:2,wide:true,start:0,fatigue:0,time:0,follow:false,marks:[]}))
-   replay(clips[0],1050,clips)
+   await replay(clips[0],1050,clips)
    lessonToolbar(['Current','Earlier'])
    cam=6;el('camname').textContent=cameras[cam]
    seekSpeed=.25;(el('speedplay') as HTMLSelectElement).value='0.25'
@@ -1398,11 +1401,11 @@ function perform(a:string){
   }).catch(()=>toast('The practice line could not be loaded.'))
  }
  else if(a==='orion'){
-  fetch('./orion.json').then(q=>q.json()).then(d=>{
+  fetch('./orion.json').then(q=>q.json()).then(async d=>{
    if(screen!=='archive')return
    const c=linked.find(row=>row.id==='sector4')!
    if(d.hash!==hash(c)||d.version!==12||d.ticks!==4207)throw Error('Incompatible line')
-   replay({...d,id:'orion',c,horse:1,help:2,wide:true,start:0,fatigue:0,time:0,follow:false,marks:[]},1029)
+   await replay({...d,id:'orion',c,horse:1,help:2,wide:true,start:0,fatigue:0,time:0,follow:false,marks:[]},1029)
    actionStop()
    cam=6;view.reset();el('camname').textContent=cameras[cam]
    seekSpeed=.25;(el('speedplay') as HTMLSelectElement).value='0.25'
@@ -1412,18 +1415,18 @@ function perform(a:string){
   }).catch(()=>toast('The field recording could not be loaded.'))
  }
  else if(a==='recovery'){
-  fetch('./recovery.json').then(q=>q.json()).then(r=>{
+  fetch('./recovery.json').then(q=>q.json()).then(async r=>{
    r.c=practice[4]
    if(screen!=='archive')return
-   replay(r,3680);seekSpeed=2;(el('speedplay') as HTMLSelectElement).value='2'
+   await replay(r,3680);seekSpeed=2;(el('speedplay') as HTMLSelectElement).value='2'
   }).catch(()=>toast('This practice excerpt could not be loaded.'))
  }
  else if(a==='riderclose'){
-  fetch('./rounds.json').then(q=>q.json()).then((d:Ride[])=>{
+  fetch('./rounds.json').then(q=>q.json()).then(async(d:Ride[])=>{
    if(screen!=='archive')return
    const r=d.find(r=>r.id==='balanced')
    if(!r)throw Error('Missing practice line')
-   replay({...r,c:schooling,version:14},803)
+   await replay({...r,c:schooling,version:14},803)
    visorStudy=true;cam=8;view.reset();el('camname').textContent=cameras[cam]
    seekSpeed=.25;(el('speedplay') as HTMLSelectElement).value='0.25'
    const marks=el('bookmark') as HTMLSelectElement
@@ -1434,17 +1437,16 @@ function perform(a:string){
   }).catch(()=>toast('The rider close-up is unavailable. Check your offline copy.'))
  }
  else if(a.startsWith('demo')){
-  fetch('./rounds.json').then(q=>q.json()).then(d=>{
+  fetch('./rounds.json').then(q=>q.json()).then(async d=>{
    const r=d[id];r.c=schooling
    if(screen!=='archive')return
-   replay(r,id?1194:0)
+   await replay(r,id?1194:0)
    if(id){seekSpeed=.25;(el('speedplay') as HTMLSelectElement).value='0.25'}
   }).catch(()=>toast('The demonstration file is unavailable. Your personal replays are unaffected.'))
  }
  else if(a.startsWith('watch'))watchArchive(disk.rides[id])
  else if(a==='last'||a.startsWith('moment')||a.startsWith('inspect')){
-  replay(lastResult,id)
-  if(a.startsWith('inspect')){seekSpeed=.5;(el('speedplay') as HTMLSelectElement).value='0.5'}
+  void replay(lastResult,id).then(()=>{if(a.startsWith('inspect')){seekSpeed=.5;(el('speedplay') as HTMLSelectElement).value='0.5'}})
  }
  else if(a==='prev'||a==='next'){play=false;seek(run.s[0]+(a==='next'?1:-1));ui.querySelector<HTMLElement>('[data-act="play"]')!.innerHTML=icon('ride')}
  else if(a==='play'){audio.clear();motion.reset();if(run.s[0]>=run.rec.ticks)seek(0);play=!play;ui.querySelector<HTMLElement>('[data-act="play"]')!.innerHTML=icon(play?'pause':'ride');tickTime=performance.now()}

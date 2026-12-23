@@ -10,7 +10,7 @@ The movies show build 358 on the left and 359 on the right. Each uses 13 Tracksi
 
 ## Checks
 
-Run `npx tsx tests/hamstring.ts` for both detailed meshes of all six mounts. The check covers motion on both sides, the boundary of the correction, normals, triangle orientation and alignment of hair roots. Use `MOUNT=2 OUT=../review/sienna node tests/hind-profile.mjs` and `MOUNT=3 GPU=1 OUT=../review/selene node tests/hind-profile.mjs` with the [source server](HANDOFF.md#repeat-the-checks) for lossless frames.
+Run `npx tsx tests/hamstring.ts` for both detailed meshes of all six mounts. The check covers motion on both sides, the boundary of the correction, normals, triangle orientation and alignment of hair roots. Use `MOUNT=2 OUT=../review/sienna node tests/hind-profile.mjs` and `MOUNT=3 GPU=1 OUT=../review/selene node tests/hind-profile.mjs` with the [source server](handoff-history.md#repeat-the-checks) for lossless frames.
 
 The [strain checks](tuck.md) compare 358 with 359. The first column of counts covers all sampled rear edges. The others cover the stifle region. Each observation compares length in the pose with length at rest. Repeated observations count separately. The first two sets informed the adjustment. The seven additional venues test it on 28 further efforts.
 

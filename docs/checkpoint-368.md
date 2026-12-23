@@ -2,7 +2,7 @@
 
 Development is paused at the owner's request. The [last playable commit](https://github.com/Sazeri02/equestrian-horsey/commit/1245258dbb707361177ea69d9fc7990b4c0fdff3) contains the game, tests, assets and `dist/`. This handoff adds documentation and captures only. The build is playable. The target of sustained PS5-level realism remains open.
 
-[Play locally](HANDOFF.md#run-it) · [View all ten arenas](#ten-arenas) · [Watch the changes](focus.md) · [Resume in order](#where-to-resume) · [Full backlog](HANDOFF.md#work-to-resume-in-priority-order)
+[Play locally](HANDOFF.md#run-it) · [View all ten arenas](#ten-arenas) · [Watch the changes](focus.md) · [Resume in order](#where-to-resume) · [Full backlog](handoff-history.md#work-to-resume-in-priority-order)
 
 ## What changed since 0.10.358
 
@@ -28,11 +28,11 @@ The [ten development commits](https://github.com/Sazeri02/equestrian-horsey/comp
 
 ## Where to resume
 
-1. **Measure a real ride first.** Record hardware, driver, browser, resolution, detail level, median and 95th percentile frame time, and long stalls. Compare WebGL and WebGPU on the same physical GPU. Ride Athens Challenge on grass in daylight and on sand under floodlights. Use Follow and Trackside through the first combination and [fences 11 and 12](HANDOFF.md#next-ride). Repeat in an indoor arena. The software renderer here establishes repeatability only. Keep hidden-tab pause and the three-second safety hold intact.
+1. **Measure a real ride first.** Record hardware, driver, browser, resolution, detail level, median and 95th percentile frame time, and long stalls. Compare WebGL and WebGPU on the same physical GPU. Ride Athens Challenge on grass in daylight and on sand under floodlights. Use Follow and Trackside through the first combination and [fences 11 and 12](handoff-history.md#next-ride). Repeat in an indoor arena. The software renderer here establishes repeatability only. Keep hidden-tab pause and the three-second safety hold intact.
 2. **Review the pair in motion.** Compare Thalia, Sienna and Selene on both leads. At ticks 630–665 check whether the bright line on the right gaskin moves with the tendon. At 663–675 check toe travel, knee extension and the next takeoff. Keep the interpolated `foreAdvance` value if copying the display sample in [pose.ts](../web/pose.ts). A typed-array slice loses this property. Recheck tail clearance, planted shoes and saddle contact after any shape changes.
 3. **Review the face and tack.** Watch the helmet shadow through ticks 13,258–13,318. The bright inner eye corner can look hooked during a blink, especially on WebGPU. Check the vertex colour in [portrait.ts](../web/portrait.ts) alongside [the lid test](../tests/waterline.ts). Inspect the bit, reins, gloves and fabric at the rear of the saddle in recovery.
 4. **Check readability from the saddle.** A palm partly hides the side of 14B from the 1A approach. Check oblique approaches before trimming it. Compare roof shadows, spectator repetition, grass wear, sand relief, skyline detail and tree colour during fast pans. Ride full Challenge and Masters courses with a player to check crossings, rollbacks, rhythm and difficulty. The gallery below samples one schooling approach.
-5. **Listen and test persistence.** Try walk through gallop and landings on speakers and headphones with cold and warm caches. Listen for sharp or repeated impacts and compare each beat with hoof contact. Test immediate refresh after retirement on slow storage, replay export and import, offline updates, gamepads, Safari and accessibility. Record unresolved failures in the [handoff](HANDOFF.md#current-priorities).
+5. **Listen and test persistence.** Try walk through gallop and landings on speakers and headphones with cold and warm caches. Listen for sharp or repeated impacts and compare each beat with hoof contact. Test immediate refresh after retirement on slow storage, replay export and import, offline updates, gamepads, Safari and accessibility. Record unresolved failures in the [handoff](handoff-history.md#current-priorities).
 
 ### Reference clips
 

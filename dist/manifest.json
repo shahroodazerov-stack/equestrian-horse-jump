@@ -120,28 +120,28 @@
     "estimatedResident": 22444
   },
   {
-    "id": "assets/index-CA7-tT9f.css",
+    "id": "assets/index-CQMVRWqB.js",
     "author": "The Last Stride",
     "source": "Vite / web and content",
     "rights": "Original work with bundled dependencies credited in licenses",
     "status": "runtime",
-    "bytes": 46440,
-    "gzip": 11599,
-    "sha256": "9990ea20532bbf18e56d46318cb9a689e9fbebade9aa51ad7ffcf3b960dc899b",
+    "bytes": 2047050,
+    "gzip": 748589,
+    "sha256": "52136e7c4c5cf8d00f55b1a05c9cc882f8ed600b1a53cd343310126d476d14e0",
     "modification": "See build recipe",
-    "estimatedResident": 46440
+    "estimatedResident": 2047050
   },
   {
-    "id": "assets/index-CH0_bHgF.js",
+    "id": "assets/index-D-jS2teh.css",
     "author": "The Last Stride",
     "source": "Vite / web and content",
     "rights": "Original work with bundled dependencies credited in licenses",
     "status": "runtime",
-    "bytes": 1950669,
-    "gzip": 712841,
-    "sha256": "7c085e2672186925b1bc4468af6e6f45a187bc402930d083a41274512e0a0486",
+    "bytes": 47188,
+    "gzip": 11729,
+    "sha256": "630d0bdb11d6366463ad352fb056c37c38dd02e0a080e15d89a52040db84e09c",
     "modification": "See build recipe",
-    "estimatedResident": 1950669
+    "estimatedResident": 47188
   },
   {
     "id": "cloth/hide.webp",
@@ -334,6 +334,30 @@
     "gzip": 296263,
     "sha256": "9c989c943a2d253fad636a6f4c6aeaf2f2a015b3a6a569c178e5e393dabbd2bc",
     "estimatedResident": 5592406
+  },
+  {
+    "id": "crowd/horses-n.webp",
+    "author": "artylobster (sculpture), The Last Stride (retopology, rig, hair, tack and maps)",
+    "source": "https://sketchfab.com/3d-models/f753ec2a20c24063ac0b9bccd04329b2 via tools/assets/horse",
+    "rights": "CC BY 4.0, \"1801005 - Ping Pong\" by artylobster, modified",
+    "modification": "The game’s horses and riders pictured from twelve sides, tools/assets/horse/cards.mjs",
+    "status": "runtime",
+    "bytes": 1594446,
+    "gzip": 1594954,
+    "sha256": "8c2ead022fe73d0ed07b9455bb75d7a52555207b2e198264820afa0bfc65a8b8",
+    "estimatedResident": 48742400
+  },
+  {
+    "id": "crowd/horses.webp",
+    "author": "artylobster (sculpture), The Last Stride (retopology, rig, hair, tack and maps)",
+    "source": "https://sketchfab.com/3d-models/f753ec2a20c24063ac0b9bccd04329b2 via tools/assets/horse",
+    "rights": "CC BY 4.0, \"1801005 - Ping Pong\" by artylobster, modified",
+    "modification": "The game’s horses and riders pictured from twelve sides, tools/assets/horse/cards.mjs",
+    "status": "runtime",
+    "bytes": 1355358,
+    "gzip": 1355791,
+    "sha256": "f5a8d6c68534c7c9e895b5d5357f7a0696af7630e875b451f1f0dd7071c6766b",
+    "estimatedResident": 48742400
   },
   {
     "id": "crowd/seated-relief.webp",
@@ -642,9 +666,9 @@
     "rights": "Photographed in the game. Includes the horse under CC BY 4.0, \"1801005 - Ping Pong\" by artylobster, modified",
     "modification": "Still from the game, WebP",
     "status": "runtime",
-    "bytes": 233424,
-    "gzip": 233517,
-    "sha256": "d2a3ba652294ebce4211194af909059a9af78d93ceca518e8fa3631c9c124285",
+    "bytes": 195490,
+    "gzip": 195568,
+    "sha256": "f36d2f9231e7e12928023eb018a090e0119f884e962692007b77765280bd3858",
     "estimatedResident": 8294400
   },
   {
@@ -654,9 +678,9 @@
     "rights": "Photographed in the game. Includes the horse under CC BY 4.0, \"1801005 - Ping Pong\" by artylobster, modified",
     "modification": "Still from the game, WebP",
     "status": "runtime",
-    "bytes": 287080,
-    "gzip": 287178,
-    "sha256": "56fe813a87aa444a27889d00a4f888d8e6d171a5e22cdbbad34b1ad5cf184fa2",
+    "bytes": 210764,
+    "gzip": 210847,
+    "sha256": "a1776a748f638af7343d21f45f7645cc72c489d135f4ef524a3e7ec1d96e3e9a",
     "estimatedResident": 14745600
   },
   {
@@ -750,8 +774,8 @@
     "rights": "Original work with bundled dependencies credited in licenses",
     "status": "runtime",
     "bytes": 671,
-    "gzip": 418,
-    "sha256": "7e6bb2891580e3027463e6e148bb4bc43ca58d362752bf1c2e34c9f27ca6d674",
+    "gzip": 419,
+    "sha256": "0edec668a467f8f6769784ebc380df9f4375610b6076262dc0c9943747e63404",
     "modification": "See build recipe",
     "estimatedResident": 671
   },
@@ -762,9 +786,9 @@
     "rights": "Terrain Tiles attribution; EOxCloudless, contains modified Copernicus Sentinel data 2016, CC BY 4.0",
     "modification": "Horizon rendered from the survey by tools/assets/terrain/panorama.py",
     "status": "runtime",
-    "bytes": 163252,
-    "gzip": 162764,
-    "sha256": "aaf9a91143a1a94813aad1f58de440f70d12ae6a79668685382c7cfb795b0c5c",
+    "bytes": 185988,
+    "gzip": 184239,
+    "sha256": "db81dc27fa1c5c8345440257968eb52b221e18f3c5b58cd142ea54c9884f77fb",
     "estimatedResident": 8388608
   },
   {
@@ -774,9 +798,9 @@
     "rights": "Terrain Tiles attribution; EOxCloudless, contains modified Copernicus Sentinel data 2016, CC BY 4.0",
     "modification": "Horizon rendered from the survey by tools/assets/terrain/panorama.py",
     "status": "runtime",
-    "bytes": 121502,
-    "gzip": 120914,
-    "sha256": "bcac3cbf40b21c0797624d0b5eba513e3fa3266df104f7b585f8cc9ac2f7f694",
+    "bytes": 148692,
+    "gzip": 147656,
+    "sha256": "6936967fa03347bd95e5ee5af5749b5b8a15dc7cc2fc32706c167dd61e3337e9",
     "estimatedResident": 33554432
   },
   {
@@ -834,9 +858,9 @@
     "rights": "Terrain Tiles attribution; EOxCloudless, contains modified Copernicus Sentinel data 2016, CC BY 4.0",
     "modification": "Horizon rendered from the survey by tools/assets/terrain/panorama.py",
     "status": "runtime",
-    "bytes": 78250,
-    "gzip": 77704,
-    "sha256": "275d0fe420d02b5f37c3bfbc8c678ad7b504cef068cc9a10b02c7bfb1852806b",
+    "bytes": 93104,
+    "gzip": 92516,
+    "sha256": "6789d27887032879544651031832155d4ec8e23d92122a7a2b8bbd627d5c8aa2",
     "estimatedResident": 8388608
   },
   {
@@ -846,9 +870,9 @@
     "rights": "Terrain Tiles attribution; EOxCloudless, contains modified Copernicus Sentinel data 2016, CC BY 4.0",
     "modification": "Horizon rendered from the survey by tools/assets/terrain/panorama.py",
     "status": "runtime",
-    "bytes": 306080,
-    "gzip": 304611,
-    "sha256": "b31b04b1cb0cf731bf6cc2c3cdfc9e2c2f2ad06fe634eebf6119fced7cdf9f10",
+    "bytes": 286984,
+    "gzip": 285479,
+    "sha256": "5c0a03b01ca72411634824dba85b9a2d01067e8b672b93ecf495fee9e0682b00",
     "estimatedResident": 33554432
   },
   {
@@ -906,9 +930,9 @@
     "rights": "Terrain Tiles attribution; EOxCloudless, contains modified Copernicus Sentinel data 2016, CC BY 4.0",
     "modification": "Horizon rendered from the survey by tools/assets/terrain/panorama.py",
     "status": "runtime",
-    "bytes": 179300,
-    "gzip": 178210,
-    "sha256": "1d06f2e606e2b6d1c344748810325bc2272ad3a1e5764524dd3fa8f90eca3946",
+    "bytes": 137520,
+    "gzip": 137161,
+    "sha256": "20d1498db3ece50d239ce74b16321768615a2fec75650751dc141b997c4f575d",
     "estimatedResident": 8388608
   },
   {
@@ -918,9 +942,9 @@
     "rights": "Terrain Tiles attribution; EOxCloudless, contains modified Copernicus Sentinel data 2016, CC BY 4.0",
     "modification": "Horizon rendered from the survey by tools/assets/terrain/panorama.py",
     "status": "runtime",
-    "bytes": 200544,
-    "gzip": 199637,
-    "sha256": "2b8c1887308ef90d24ffe2b745d5f0f6d385186dbe271cccee98e83af27d8381",
+    "bytes": 117534,
+    "gzip": 116494,
+    "sha256": "e0cc26f52688ebe2955d82f9cf3f26b30dcf1df00a951a51aa995036c73bdc1b",
     "estimatedResident": 33554432
   },
   {
@@ -972,15 +996,39 @@
     "estimatedResident": 33554432
   },
   {
+    "id": "land/doha-form.webp",
+    "author": "Mapzen/Tilezen and its public sources (elevation), EOX IT Services GmbH (pictures)",
+    "source": "https://registry.opendata.aws/terrain-tiles https://cloudless.eox.at",
+    "rights": "Terrain Tiles attribution; EOxCloudless, contains modified Copernicus Sentinel data 2016, CC BY 4.0",
+    "modification": "Horizon rendered from the survey by tools/assets/terrain/panorama.py",
+    "status": "runtime",
+    "bytes": 26350,
+    "gzip": 26378,
+    "sha256": "f85b83a14e27c18e9041c76c5c0f4785fa2c0d4600125bdee06b1b3671bc651c",
+    "estimatedResident": 8388608
+  },
+  {
+    "id": "land/doha.webp",
+    "author": "Mapzen/Tilezen and its public sources (elevation), EOX IT Services GmbH (pictures)",
+    "source": "https://registry.opendata.aws/terrain-tiles https://cloudless.eox.at",
+    "rights": "Terrain Tiles attribution; EOxCloudless, contains modified Copernicus Sentinel data 2016, CC BY 4.0",
+    "modification": "Horizon rendered from the survey by tools/assets/terrain/panorama.py",
+    "status": "runtime",
+    "bytes": 52236,
+    "gzip": 46579,
+    "sha256": "a4ede2752e9d631ac004463f6adfa96b22ac6febc907415ffee8fdb54b452d4f",
+    "estimatedResident": 33554432
+  },
+  {
     "id": "land/dublin-form.webp",
     "author": "Mapzen/Tilezen and its public sources (elevation), EOX IT Services GmbH (pictures)",
     "source": "https://registry.opendata.aws/terrain-tiles https://cloudless.eox.at",
     "rights": "Terrain Tiles attribution; EOxCloudless, contains modified Copernicus Sentinel data 2016, CC BY 4.0",
     "modification": "Horizon rendered from the survey by tools/assets/terrain/panorama.py",
     "status": "runtime",
-    "bytes": 128804,
-    "gzip": 127560,
-    "sha256": "955f4994eb5164e4cc05003c8e3519942b6e1a839cc8b92f95450bb840a2291b",
+    "bytes": 95762,
+    "gzip": 94383,
+    "sha256": "9c424cdc771766d7912191696e93fb01a91624a404f8538cf06ad446aa5a8862",
     "estimatedResident": 8388608
   },
   {
@@ -990,9 +1038,9 @@
     "rights": "Terrain Tiles attribution; EOxCloudless, contains modified Copernicus Sentinel data 2016, CC BY 4.0",
     "modification": "Horizon rendered from the survey by tools/assets/terrain/panorama.py",
     "status": "runtime",
-    "bytes": 201440,
-    "gzip": 199677,
-    "sha256": "ca5c409adced30132a6d8a24b62a077520c5d4c15e983d1929166d62eea28321",
+    "bytes": 189632,
+    "gzip": 188014,
+    "sha256": "2c24c2e9dc7904b4785ff05b9f6e5e5d67d3ba7123f648ac89d1ac5f78795a23",
     "estimatedResident": 33554432
   },
   {
@@ -1146,10 +1194,34 @@
     "rights": "Original work",
     "modification": "Index of the horizons",
     "status": "runtime",
-    "bytes": 1672,
-    "gzip": 430,
-    "sha256": "616c485323e41e5d9c3524bba8ff70da31182ff7489abc7461bbb0042b37a9f0",
-    "estimatedResident": 1672
+    "bytes": 1765,
+    "gzip": 448,
+    "sha256": "dcda8593dc602e1a8d4b8bee6bc2371f6745ab3dd80d4cdb915e5136d1fd4546",
+    "estimatedResident": 1765
+  },
+  {
+    "id": "land/london-form.webp",
+    "author": "Mapzen/Tilezen and its public sources (elevation), EOX IT Services GmbH (pictures)",
+    "source": "https://registry.opendata.aws/terrain-tiles https://cloudless.eox.at",
+    "rights": "Terrain Tiles attribution; EOxCloudless, contains modified Copernicus Sentinel data 2016, CC BY 4.0",
+    "modification": "Horizon rendered from the survey by tools/assets/terrain/panorama.py",
+    "status": "runtime",
+    "bytes": 154908,
+    "gzip": 154542,
+    "sha256": "6d67333b3d2b5a17929c54404fd7b99b40eda65e0c093fb3bfe34ef89550be53",
+    "estimatedResident": 8388608
+  },
+  {
+    "id": "land/london.webp",
+    "author": "Mapzen/Tilezen and its public sources (elevation), EOX IT Services GmbH (pictures)",
+    "source": "https://registry.opendata.aws/terrain-tiles https://cloudless.eox.at",
+    "rights": "Terrain Tiles attribution; EOxCloudless, contains modified Copernicus Sentinel data 2016, CC BY 4.0",
+    "modification": "Horizon rendered from the survey by tools/assets/terrain/panorama.py",
+    "status": "runtime",
+    "bytes": 161600,
+    "gzip": 160740,
+    "sha256": "59c7f8bfae07a1e2d0c2c5a4b36a8fc2adf208ed144028bbcce260921cdef0dc",
+    "estimatedResident": 33554432
   },
   {
     "id": "land/mexico-form.webp",
@@ -1206,9 +1278,9 @@
     "rights": "Terrain Tiles attribution; EOxCloudless, contains modified Copernicus Sentinel data 2016, CC BY 4.0",
     "modification": "Horizon rendered from the survey by tools/assets/terrain/panorama.py",
     "status": "runtime",
-    "bytes": 94102,
-    "gzip": 92481,
-    "sha256": "8992f45616ef8ecf8ac2008f7ad00b7a16f88b76d2fd5f53f67698b96af025dc",
+    "bytes": 70696,
+    "gzip": 69644,
+    "sha256": "bc3a90d76545eade857d279dd822dabfef381f4283e5afc1639eab63caba86d2",
     "estimatedResident": 8388608
   },
   {
@@ -1218,9 +1290,9 @@
     "rights": "Terrain Tiles attribution; EOxCloudless, contains modified Copernicus Sentinel data 2016, CC BY 4.0",
     "modification": "Horizon rendered from the survey by tools/assets/terrain/panorama.py",
     "status": "runtime",
-    "bytes": 238994,
-    "gzip": 232771,
-    "sha256": "5106e92452cac8118497a63a7be02df27b0d8be4a6e8b3a6fd77634f8b318d37",
+    "bytes": 120288,
+    "gzip": 116015,
+    "sha256": "16ad005937d333ed6264492428f49a2e3aa5df486b87444c48f08f16b7718ddf",
     "estimatedResident": 33554432
   },
   {
@@ -1302,9 +1374,9 @@
     "rights": "Terrain Tiles attribution; EOxCloudless, contains modified Copernicus Sentinel data 2016, CC BY 4.0",
     "modification": "Horizon rendered from the survey by tools/assets/terrain/panorama.py",
     "status": "runtime",
-    "bytes": 95008,
-    "gzip": 94316,
-    "sha256": "40ea6607c31c7b14a6f1a6f8da2a6b673f58ca1c070c46d7a5ba8875b62e3229",
+    "bytes": 112542,
+    "gzip": 112294,
+    "sha256": "1fd4cb53eff6b8f0edcdd6594e6a5fb981fb1e9250571e7639bcd788b3a5629a",
     "estimatedResident": 8388608
   },
   {
@@ -1314,9 +1386,9 @@
     "rights": "Terrain Tiles attribution; EOxCloudless, contains modified Copernicus Sentinel data 2016, CC BY 4.0",
     "modification": "Horizon rendered from the survey by tools/assets/terrain/panorama.py",
     "status": "runtime",
-    "bytes": 244792,
-    "gzip": 243712,
-    "sha256": "cb18fbe39ff89871292e59dee08c6fc06dc118af9f2f5e19b920147a42e576ca",
+    "bytes": 218046,
+    "gzip": 216961,
+    "sha256": "59a4e0fc32c898d7b2afeaf80bbab2a29ecdbe405d9350b5b3bbbacbe255eef4",
     "estimatedResident": 33554432
   },
   {
@@ -1596,15 +1668,51 @@
     "estimatedResident": 98991
   },
   {
+    "id": "places/aachen-shade.webp",
+    "author": "OpenStreetMap contributors (buildings, water, trees), Mapzen/Tilezen and its public sources (elevation)",
+    "source": "https://www.openstreetmap.org/copyright https://registry.opendata.aws/terrain-tiles",
+    "rights": "Open Database License 1.0, Terrain Tiles attribution",
+    "modification": "Surveyed around each ground and drawn from above by tools/assets/places/survey.py",
+    "status": "runtime",
+    "bytes": 116380,
+    "gzip": 116331,
+    "sha256": "ae5af5c8a0ef6fedac697a7751eaf5736bd94e491715f2942aafd290e9d2a19b",
+    "estimatedResident": 5592406
+  },
+  {
+    "id": "places/aachen.json",
+    "author": "OpenStreetMap contributors (buildings, water, trees), Mapzen/Tilezen and its public sources (elevation)",
+    "source": "https://www.openstreetmap.org/copyright https://registry.opendata.aws/terrain-tiles",
+    "rights": "Open Database License 1.0, Terrain Tiles attribution",
+    "modification": "Surveyed around each ground and drawn from above by tools/assets/places/survey.py",
+    "status": "runtime",
+    "bytes": 189170,
+    "gzip": 51340,
+    "sha256": "8202df369757867b1924ed90bb5dbc48789724a3d2ab13bdfc1219006764bfe0",
+    "estimatedResident": 189170
+  },
+  {
+    "id": "places/aachen.webp",
+    "author": "OpenStreetMap contributors (buildings, water, trees), Mapzen/Tilezen and its public sources (elevation)",
+    "source": "https://www.openstreetmap.org/copyright https://registry.opendata.aws/terrain-tiles",
+    "rights": "Open Database License 1.0, Terrain Tiles attribution",
+    "modification": "Surveyed around each ground and drawn from above by tools/assets/places/survey.py",
+    "status": "runtime",
+    "bytes": 169200,
+    "gzip": 167702,
+    "sha256": "62f49b598c1c1a7b236c6e6f9efda4ea2cd55b7d1c2c37ce7ccfe2c98e10b353",
+    "estimatedResident": 22369622
+  },
+  {
     "id": "places/alula-shade.webp",
     "author": "OpenStreetMap contributors (buildings, water, trees), Mapzen/Tilezen and its public sources (elevation)",
     "source": "https://www.openstreetmap.org/copyright https://registry.opendata.aws/terrain-tiles",
     "rights": "Open Database License 1.0, Terrain Tiles attribution",
     "modification": "Surveyed around each ground and drawn from above by tools/assets/places/survey.py",
     "status": "runtime",
-    "bytes": 19998,
-    "gzip": 19062,
-    "sha256": "3796e8004c9ef02acf673283d470c364733fa027cac593e2016785c6a6daef96",
+    "bytes": 18198,
+    "gzip": 17325,
+    "sha256": "a0d4a09d5d76dec1d1280dbad1225ec6a806bad7ff2981c743ae644c016074d3",
     "estimatedResident": 5592406
   },
   {
@@ -1614,10 +1722,10 @@
     "rights": "Open Database License 1.0, Terrain Tiles attribution",
     "modification": "Surveyed around each ground and drawn from above by tools/assets/places/survey.py",
     "status": "runtime",
-    "bytes": 73554,
-    "gzip": 24973,
-    "sha256": "a278ccac2262d3ac1c68b868ab5d34a2850e01ecdc977c2e9a8e4f6502291873",
-    "estimatedResident": 73554
+    "bytes": 73575,
+    "gzip": 24996,
+    "sha256": "d43552f39bc2797893dc17a05b4aea21f6ddab6737b6b66b0315b08d91d3cf41",
+    "estimatedResident": 73575
   },
   {
     "id": "places/alula.webp",
@@ -1632,15 +1740,51 @@
     "estimatedResident": 22369622
   },
   {
+    "id": "places/athens-shade.webp",
+    "author": "OpenStreetMap contributors (buildings, water, trees), Mapzen/Tilezen and its public sources (elevation)",
+    "source": "https://www.openstreetmap.org/copyright https://registry.opendata.aws/terrain-tiles",
+    "rights": "Open Database License 1.0, Terrain Tiles attribution",
+    "modification": "Surveyed around each ground and drawn from above by tools/assets/places/survey.py",
+    "status": "runtime",
+    "bytes": 54876,
+    "gzip": 54502,
+    "sha256": "cfce217a919c449d3e248d0d16fccb97b03ffcf9d6d92d2a27e3087e3d2c7bc8",
+    "estimatedResident": 5592406
+  },
+  {
+    "id": "places/athens.json",
+    "author": "OpenStreetMap contributors (buildings, water, trees), Mapzen/Tilezen and its public sources (elevation)",
+    "source": "https://www.openstreetmap.org/copyright https://registry.opendata.aws/terrain-tiles",
+    "rights": "Open Database License 1.0, Terrain Tiles attribution",
+    "modification": "Surveyed around each ground and drawn from above by tools/assets/places/survey.py",
+    "status": "runtime",
+    "bytes": 94503,
+    "gzip": 28562,
+    "sha256": "735be3a085a4e7514daa332a5072a5492d569d3e7f2c99b34c2b9fa2b0612f73",
+    "estimatedResident": 94503
+  },
+  {
+    "id": "places/athens.webp",
+    "author": "OpenStreetMap contributors (buildings, water, trees), Mapzen/Tilezen and its public sources (elevation)",
+    "source": "https://www.openstreetmap.org/copyright https://registry.opendata.aws/terrain-tiles",
+    "rights": "Open Database License 1.0, Terrain Tiles attribution",
+    "modification": "Surveyed around each ground and drawn from above by tools/assets/places/survey.py",
+    "status": "runtime",
+    "bytes": 174262,
+    "gzip": 172803,
+    "sha256": "d8607dc3b1a3d32d89c3b9a939669ef6c145afaef079b920d50c0f4a2adc40c9",
+    "estimatedResident": 22369622
+  },
+  {
     "id": "places/barcelona-shade.webp",
     "author": "OpenStreetMap contributors (buildings, water, trees), Mapzen/Tilezen and its public sources (elevation)",
     "source": "https://www.openstreetmap.org/copyright https://registry.opendata.aws/terrain-tiles",
     "rights": "Open Database License 1.0, Terrain Tiles attribution",
     "modification": "Surveyed around each ground and drawn from above by tools/assets/places/survey.py",
     "status": "runtime",
-    "bytes": 107976,
-    "gzip": 107493,
-    "sha256": "84789617bad7bf71e5a130555c0b28470ea3a081d519bda6b195a80fc080c389",
+    "bytes": 110064,
+    "gzip": 109605,
+    "sha256": "24bb5820b1e5bc6874e596916b99a86421a187adae74cab3c2122aa6fb57c3e5",
     "estimatedResident": 5592406
   },
   {
@@ -1650,10 +1794,10 @@
     "rights": "Open Database License 1.0, Terrain Tiles attribution",
     "modification": "Surveyed around each ground and drawn from above by tools/assets/places/survey.py",
     "status": "runtime",
-    "bytes": 153725,
-    "gzip": 46463,
-    "sha256": "58f959268a78ea7103eda5766e7de0d9cdda8ff3d2514831af7190bd04ccfa36",
-    "estimatedResident": 153725
+    "bytes": 153968,
+    "gzip": 46806,
+    "sha256": "265a833a817d00d112c8adf2e1d5a56f940f2b743860c903613273558d85dbf9",
+    "estimatedResident": 153968
   },
   {
     "id": "places/barcelona.webp",
@@ -1668,15 +1812,51 @@
     "estimatedResident": 22369622
   },
   {
+    "id": "places/calgary-shade.webp",
+    "author": "OpenStreetMap contributors (buildings, water, trees), Mapzen/Tilezen and its public sources (elevation)",
+    "source": "https://www.openstreetmap.org/copyright https://registry.opendata.aws/terrain-tiles",
+    "rights": "Open Database License 1.0, Terrain Tiles attribution",
+    "modification": "Surveyed around each ground and drawn from above by tools/assets/places/survey.py",
+    "status": "runtime",
+    "bytes": 92228,
+    "gzip": 92013,
+    "sha256": "b8da761773ebde7552ffa2a76d79796bca49ea10ff64d9c3e7a70da5d2053ab8",
+    "estimatedResident": 5592406
+  },
+  {
+    "id": "places/calgary.json",
+    "author": "OpenStreetMap contributors (buildings, water, trees), Mapzen/Tilezen and its public sources (elevation)",
+    "source": "https://www.openstreetmap.org/copyright https://registry.opendata.aws/terrain-tiles",
+    "rights": "Open Database License 1.0, Terrain Tiles attribution",
+    "modification": "Surveyed around each ground and drawn from above by tools/assets/places/survey.py",
+    "status": "runtime",
+    "bytes": 107962,
+    "gzip": 30334,
+    "sha256": "c2fc94bbd1480e10ff85a7f0879949b57a44c254195fc6a5958d295a4961cc01",
+    "estimatedResident": 107962
+  },
+  {
+    "id": "places/calgary.webp",
+    "author": "OpenStreetMap contributors (buildings, water, trees), Mapzen/Tilezen and its public sources (elevation)",
+    "source": "https://www.openstreetmap.org/copyright https://registry.opendata.aws/terrain-tiles",
+    "rights": "Open Database License 1.0, Terrain Tiles attribution",
+    "modification": "Surveyed around each ground and drawn from above by tools/assets/places/survey.py",
+    "status": "runtime",
+    "bytes": 127072,
+    "gzip": 125801,
+    "sha256": "7943150ddcc5cb310653a906e0e5589b2a403b9f78958e0bdf28985ccb690fa5",
+    "estimatedResident": 22369622
+  },
+  {
     "id": "places/cascais-shade.webp",
     "author": "OpenStreetMap contributors (buildings, water, trees), Mapzen/Tilezen and its public sources (elevation)",
     "source": "https://www.openstreetmap.org/copyright https://registry.opendata.aws/terrain-tiles",
     "rights": "Open Database License 1.0, Terrain Tiles attribution",
     "modification": "Surveyed around each ground and drawn from above by tools/assets/places/survey.py",
     "status": "runtime",
-    "bytes": 192994,
-    "gzip": 192862,
-    "sha256": "520a9c7c2f09d60752bc64a3b99ab207fa993233e25b5afe4dc3f10728f874e4",
+    "bytes": 181976,
+    "gzip": 181852,
+    "sha256": "0ed8bf41cdd6553322ff2c936c290bf39b0d6f765ef352d4f5aa3cd3bf52b2a8",
     "estimatedResident": 5592406
   },
   {
@@ -1686,10 +1866,10 @@
     "rights": "Open Database License 1.0, Terrain Tiles attribution",
     "modification": "Surveyed around each ground and drawn from above by tools/assets/places/survey.py",
     "status": "runtime",
-    "bytes": 418963,
-    "gzip": 116178,
-    "sha256": "48c8993e9fbdfaec59206a95513ca146e00c2e011f1692250a43753ee74ede67",
-    "estimatedResident": 418963
+    "bytes": 419214,
+    "gzip": 116222,
+    "sha256": "5ff3fc466aff19a69b815460306b0bac8a1ffb38d04bf4a585aa8b046fee9545",
+    "estimatedResident": 419214
   },
   {
     "id": "places/cascais.webp",
@@ -1710,9 +1890,9 @@
     "rights": "Open Database License 1.0, Terrain Tiles attribution",
     "modification": "Surveyed around each ground and drawn from above by tools/assets/places/survey.py",
     "status": "runtime",
-    "bytes": 116414,
-    "gzip": 116225,
-    "sha256": "e4fcad76cefc863e65dd69544c6d03578d971258b912bd95e462cc5c2a3293e3",
+    "bytes": 111480,
+    "gzip": 111275,
+    "sha256": "cc2faa225d7348ae1d5a9f3f6b7000dfacd76f575df0e31ae304b1efb807b05e",
     "estimatedResident": 5592406
   },
   {
@@ -1722,10 +1902,10 @@
     "rights": "Open Database License 1.0, Terrain Tiles attribution",
     "modification": "Surveyed around each ground and drawn from above by tools/assets/places/survey.py",
     "status": "runtime",
-    "bytes": 163386,
-    "gzip": 47524,
-    "sha256": "4224678db309629474a699123ba7e141300a2ec39028db890f5d2efbc8b9e075",
-    "estimatedResident": 163386
+    "bytes": 163494,
+    "gzip": 47611,
+    "sha256": "74ece2b041292c57d45d3896c544cdb3d9ba96b31c7f2713cef2b867baec111a",
+    "estimatedResident": 163494
   },
   {
     "id": "places/chantilly.webp",
@@ -1740,15 +1920,87 @@
     "estimatedResident": 22369622
   },
   {
+    "id": "places/doha-shade.webp",
+    "author": "OpenStreetMap contributors (buildings, water, trees), Mapzen/Tilezen and its public sources (elevation)",
+    "source": "https://www.openstreetmap.org/copyright https://registry.opendata.aws/terrain-tiles",
+    "rights": "Open Database License 1.0, Terrain Tiles attribution",
+    "modification": "Surveyed around each ground and drawn from above by tools/assets/places/survey.py",
+    "status": "runtime",
+    "bytes": 126454,
+    "gzip": 126362,
+    "sha256": "75a89582004707f71749b86add20c0c1f0cecb5bc261002117f2080610b6fd7a",
+    "estimatedResident": 5592406
+  },
+  {
+    "id": "places/doha.json",
+    "author": "OpenStreetMap contributors (buildings, water, trees), Mapzen/Tilezen and its public sources (elevation)",
+    "source": "https://www.openstreetmap.org/copyright https://registry.opendata.aws/terrain-tiles",
+    "rights": "Open Database License 1.0, Terrain Tiles attribution",
+    "modification": "Surveyed around each ground and drawn from above by tools/assets/places/survey.py",
+    "status": "runtime",
+    "bytes": 217223,
+    "gzip": 54637,
+    "sha256": "90d740a806c8bb6a5233b797ebed822c7b2a1a64bf6810754ed3ab7f80f68084",
+    "estimatedResident": 217223
+  },
+  {
+    "id": "places/doha.webp",
+    "author": "OpenStreetMap contributors (buildings, water, trees), Mapzen/Tilezen and its public sources (elevation)",
+    "source": "https://www.openstreetmap.org/copyright https://registry.opendata.aws/terrain-tiles",
+    "rights": "Open Database License 1.0, Terrain Tiles attribution",
+    "modification": "Surveyed around each ground and drawn from above by tools/assets/places/survey.py",
+    "status": "runtime",
+    "bytes": 166810,
+    "gzip": 165307,
+    "sha256": "466822e86c869cbdb454a0dc849203b432cc0258815bdb3e267d5ac88e0e3331",
+    "estimatedResident": 22369622
+  },
+  {
+    "id": "places/dublin-shade.webp",
+    "author": "OpenStreetMap contributors (buildings, water, trees), Mapzen/Tilezen and its public sources (elevation)",
+    "source": "https://www.openstreetmap.org/copyright https://registry.opendata.aws/terrain-tiles",
+    "rights": "Open Database License 1.0, Terrain Tiles attribution",
+    "modification": "Surveyed around each ground and drawn from above by tools/assets/places/survey.py",
+    "status": "runtime",
+    "bytes": 194142,
+    "gzip": 194079,
+    "sha256": "716c6a927e347657a6e6007cf6e1f72ca42db0ac512359f66a71f647928cdcab",
+    "estimatedResident": 5592406
+  },
+  {
+    "id": "places/dublin.json",
+    "author": "OpenStreetMap contributors (buildings, water, trees), Mapzen/Tilezen and its public sources (elevation)",
+    "source": "https://www.openstreetmap.org/copyright https://registry.opendata.aws/terrain-tiles",
+    "rights": "Open Database License 1.0, Terrain Tiles attribution",
+    "modification": "Surveyed around each ground and drawn from above by tools/assets/places/survey.py",
+    "status": "runtime",
+    "bytes": 356434,
+    "gzip": 93717,
+    "sha256": "2abda2fd3f91d4bdb7589e2a2d1f126069993f53616ae26ca57ff06794f9e023",
+    "estimatedResident": 356434
+  },
+  {
+    "id": "places/dublin.webp",
+    "author": "OpenStreetMap contributors (buildings, water, trees), Mapzen/Tilezen and its public sources (elevation)",
+    "source": "https://www.openstreetmap.org/copyright https://registry.opendata.aws/terrain-tiles",
+    "rights": "Open Database License 1.0, Terrain Tiles attribution",
+    "modification": "Surveyed around each ground and drawn from above by tools/assets/places/survey.py",
+    "status": "runtime",
+    "bytes": 226288,
+    "gzip": 225314,
+    "sha256": "85617631f6e5219729b0aac041d704388b2b5bd3cf38f732ee66394a7d353a4c",
+    "estimatedResident": 22369622
+  },
+  {
     "id": "places/falsterbo-shade.webp",
     "author": "OpenStreetMap contributors (buildings, water, trees), Mapzen/Tilezen and its public sources (elevation)",
     "source": "https://www.openstreetmap.org/copyright https://registry.opendata.aws/terrain-tiles",
     "rights": "Open Database License 1.0, Terrain Tiles attribution",
     "modification": "Surveyed around each ground and drawn from above by tools/assets/places/survey.py",
     "status": "runtime",
-    "bytes": 195734,
-    "gzip": 195771,
-    "sha256": "769c288d65a60fd35051d065724e5e896bacd9080160e34488f7859b25fc6118",
+    "bytes": 203680,
+    "gzip": 203723,
+    "sha256": "6947d6e4182ca0fac63f56c1d3d6e280daa9bb6968c600e5b456332bbc47069d",
     "estimatedResident": 5592406
   },
   {
@@ -1758,10 +2010,10 @@
     "rights": "Open Database License 1.0, Terrain Tiles attribution",
     "modification": "Surveyed around each ground and drawn from above by tools/assets/places/survey.py",
     "status": "runtime",
-    "bytes": 238943,
-    "gzip": 55417,
-    "sha256": "0beefbf15f60c0d2335bbcf0b7873274e04b69ab778855b6c1c09ee87b9ee628",
-    "estimatedResident": 238943
+    "bytes": 239110,
+    "gzip": 55732,
+    "sha256": "aa612c858836c5a8b4bdbcc751c174adeb3d02b46736959ae38074ca00b43064",
+    "estimatedResident": 239110
   },
   {
     "id": "places/falsterbo.webp",
@@ -1782,9 +2034,9 @@
     "rights": "Open Database License 1.0, Terrain Tiles attribution",
     "modification": "Surveyed around each ground and drawn from above by tools/assets/places/survey.py",
     "status": "runtime",
-    "bytes": 158546,
-    "gzip": 158306,
-    "sha256": "d459322e7ced0ae406c93dfd762b4b249720dc8a177d226c9ee0a68834e8fd6b",
+    "bytes": 155992,
+    "gzip": 155779,
+    "sha256": "bdbdc3294050f15a8d55b5e7d1e6fa468c89d839e495a28a6998023f7eead22c",
     "estimatedResident": 5592406
   },
   {
@@ -1794,10 +2046,10 @@
     "rights": "Open Database License 1.0, Terrain Tiles attribution",
     "modification": "Surveyed around each ground and drawn from above by tools/assets/places/survey.py",
     "status": "runtime",
-    "bytes": 218384,
-    "gzip": 61396,
-    "sha256": "b4acd9ad6a14ed6f909f38cabb909881ffe67375f0bd1a8ae958eedb8168ec2b",
-    "estimatedResident": 218384
+    "bytes": 218564,
+    "gzip": 61786,
+    "sha256": "18058a963c5354e64ca18dd71e27362e337fbbe86b5973178202ecd8e77d2b1a",
+    "estimatedResident": 218564
   },
   {
     "id": "places/hamburg.webp",
@@ -1818,9 +2070,9 @@
     "rights": "Open Database License 1.0, Terrain Tiles attribution",
     "modification": "Surveyed around each ground and drawn from above by tools/assets/places/survey.py",
     "status": "runtime",
-    "bytes": 61444,
-    "gzip": 61482,
-    "sha256": "c4d11f6a8fccd441aaceb264bbb002a01dc395452ed3dfa5679adaea3c09c371",
+    "bytes": 64736,
+    "gzip": 64774,
+    "sha256": "be98406ccd4d061c0685557caef665114017f962b1bf1c7199d1588b42dec8fb",
     "estimatedResident": 5592406
   },
   {
@@ -1830,10 +2082,10 @@
     "rights": "Open Database License 1.0, Terrain Tiles attribution",
     "modification": "Surveyed around each ground and drawn from above by tools/assets/places/survey.py",
     "status": "runtime",
-    "bytes": 210061,
-    "gzip": 65025,
-    "sha256": "c37da25fc1c883cdce3eee6db5ae19248899a3941ef6079a4734bc4e46414f48",
-    "estimatedResident": 210061
+    "bytes": 210108,
+    "gzip": 65092,
+    "sha256": "17593d34ad7e847d43ecad263fd10a551e15bfe13b7fdead4493906715e11a0d",
+    "estimatedResident": 210108
   },
   {
     "id": "places/hickstead.webp",
@@ -1854,9 +2106,9 @@
     "rights": "Open Database License 1.0, Terrain Tiles attribution",
     "modification": "Surveyed around each ground and drawn from above by tools/assets/places/survey.py",
     "status": "runtime",
-    "bytes": 233964,
-    "gzip": 233942,
-    "sha256": "3eda4e340191e4db15772d995450a4505ff998aa7165cf0623963669252b59b9",
+    "bytes": 228184,
+    "gzip": 228176,
+    "sha256": "9ede9ff8d32d2c0f9f9f491d3e514870da0e993e09c23902a3766dfc272ea0bb",
     "estimatedResident": 5592406
   },
   {
@@ -1866,10 +2118,10 @@
     "rights": "Open Database License 1.0, Terrain Tiles attribution",
     "modification": "Surveyed around each ground and drawn from above by tools/assets/places/survey.py",
     "status": "runtime",
-    "bytes": 380812,
-    "gzip": 99979,
-    "sha256": "b5f875367af3556dec467dfadbbb284e0c9dfd7cc274a54be40d51462e07cfc9",
-    "estimatedResident": 380812
+    "bytes": 382658,
+    "gzip": 101994,
+    "sha256": "7fd530351022c695c991b66e261679f1ee02fd4a0ebb0ecc3d453f7ea0a2b14a",
+    "estimatedResident": 382658
   },
   {
     "id": "places/labaule.webp",
@@ -1884,15 +2136,51 @@
     "estimatedResident": 22369622
   },
   {
+    "id": "places/london-shade.webp",
+    "author": "OpenStreetMap contributors (buildings, water, trees), Mapzen/Tilezen and its public sources (elevation)",
+    "source": "https://www.openstreetmap.org/copyright https://registry.opendata.aws/terrain-tiles",
+    "rights": "Open Database License 1.0, Terrain Tiles attribution",
+    "modification": "Surveyed around each ground and drawn from above by tools/assets/places/survey.py",
+    "status": "runtime",
+    "bytes": 74130,
+    "gzip": 73559,
+    "sha256": "918ba1852dc1d544cb48b02e967bc90a29e7d74d6633ae6ed18fbce3ce78ace1",
+    "estimatedResident": 5592406
+  },
+  {
+    "id": "places/london.json",
+    "author": "OpenStreetMap contributors (buildings, water, trees), Mapzen/Tilezen and its public sources (elevation)",
+    "source": "https://www.openstreetmap.org/copyright https://registry.opendata.aws/terrain-tiles",
+    "rights": "Open Database License 1.0, Terrain Tiles attribution",
+    "modification": "Surveyed around each ground and drawn from above by tools/assets/places/survey.py",
+    "status": "runtime",
+    "bytes": 149471,
+    "gzip": 37928,
+    "sha256": "4f140a11b9438c4bdc83f124ce95fc44e7132211d471cfb86560680ef7a918cf",
+    "estimatedResident": 149471
+  },
+  {
+    "id": "places/london.webp",
+    "author": "OpenStreetMap contributors (buildings, water, trees), Mapzen/Tilezen and its public sources (elevation)",
+    "source": "https://www.openstreetmap.org/copyright https://registry.opendata.aws/terrain-tiles",
+    "rights": "Open Database License 1.0, Terrain Tiles attribution",
+    "modification": "Surveyed around each ground and drawn from above by tools/assets/places/survey.py",
+    "status": "runtime",
+    "bytes": 122516,
+    "gzip": 119400,
+    "sha256": "d7be4abe024303114309aa391e0faf2fb7b6924ada0e5d91f74b80aa50f5c8d7",
+    "estimatedResident": 22369622
+  },
+  {
     "id": "places/mexico-shade.webp",
     "author": "OpenStreetMap contributors (buildings, water, trees), Mapzen/Tilezen and its public sources (elevation)",
     "source": "https://www.openstreetmap.org/copyright https://registry.opendata.aws/terrain-tiles",
     "rights": "Open Database License 1.0, Terrain Tiles attribution",
     "modification": "Surveyed around each ground and drawn from above by tools/assets/places/survey.py",
     "status": "runtime",
-    "bytes": 144694,
-    "gzip": 144420,
-    "sha256": "680cdd00b0c9a6485013baa930bbef1e1cb90029471a59efcf0232e0f310d593",
+    "bytes": 138678,
+    "gzip": 138419,
+    "sha256": "da8dbc035a9804a708228e9bd29568396196bd72050a6209d34ce34f25cfb100",
     "estimatedResident": 5592406
   },
   {
@@ -1902,10 +2190,10 @@
     "rights": "Open Database License 1.0, Terrain Tiles attribution",
     "modification": "Surveyed around each ground and drawn from above by tools/assets/places/survey.py",
     "status": "runtime",
-    "bytes": 164263,
-    "gzip": 55152,
-    "sha256": "8c46375240c699bb58db75fb818fdace07bae591672dadc865f55c2b6cbb2d1d",
-    "estimatedResident": 164263
+    "bytes": 164331,
+    "gzip": 55196,
+    "sha256": "c67679fedd8207c6f4ce349f57b6507b0dedee90454af9c11981249fe830edd4",
+    "estimatedResident": 164331
   },
   {
     "id": "places/mexico.webp",
@@ -1926,9 +2214,9 @@
     "rights": "Open Database License 1.0, Terrain Tiles attribution",
     "modification": "Surveyed around each ground and drawn from above by tools/assets/places/survey.py",
     "status": "runtime",
-    "bytes": 106574,
-    "gzip": 106310,
-    "sha256": "e3f34602cccb879f2384c56d80e1ff90246fb285f105c75d82a2890af16c1cc0",
+    "bytes": 106778,
+    "gzip": 106519,
+    "sha256": "ad29583988d385f350e89c5fa44f3ef5b74f1fd7df552b85e127a2527ee27184",
     "estimatedResident": 5592406
   },
   {
@@ -1938,10 +2226,10 @@
     "rights": "Open Database License 1.0, Terrain Tiles attribution",
     "modification": "Surveyed around each ground and drawn from above by tools/assets/places/survey.py",
     "status": "runtime",
-    "bytes": 111413,
-    "gzip": 29436,
-    "sha256": "cead7bb833c7c97e12062ed4e65d3b63f255cc793d8ee2c81d62193be6f39297",
-    "estimatedResident": 111413
+    "bytes": 111698,
+    "gzip": 29640,
+    "sha256": "786f360085732d997d669892e0f17c01eca204d35d34bdf8eb4af2720c85d010",
+    "estimatedResident": 111698
   },
   {
     "id": "places/miami.webp",
@@ -1956,15 +2244,51 @@
     "estimatedResident": 22369622
   },
   {
+    "id": "places/monaco-shade.webp",
+    "author": "OpenStreetMap contributors (buildings, water, trees), Mapzen/Tilezen and its public sources (elevation)",
+    "source": "https://www.openstreetmap.org/copyright https://registry.opendata.aws/terrain-tiles",
+    "rights": "Open Database License 1.0, Terrain Tiles attribution",
+    "modification": "Surveyed around each ground and drawn from above by tools/assets/places/survey.py",
+    "status": "runtime",
+    "bytes": 133832,
+    "gzip": 133551,
+    "sha256": "e920d2b366b3da22ff6977501a2fe44eb780860d8dc8423392fe41e0286e60f1",
+    "estimatedResident": 5592406
+  },
+  {
+    "id": "places/monaco.json",
+    "author": "OpenStreetMap contributors (buildings, water, trees), Mapzen/Tilezen and its public sources (elevation)",
+    "source": "https://www.openstreetmap.org/copyright https://registry.opendata.aws/terrain-tiles",
+    "rights": "Open Database License 1.0, Terrain Tiles attribution",
+    "modification": "Surveyed around each ground and drawn from above by tools/assets/places/survey.py",
+    "status": "runtime",
+    "bytes": 186763,
+    "gzip": 59255,
+    "sha256": "6e7712dbd9fb229bf61024b275e455b4a1e18509d616babd14f6295f84359826",
+    "estimatedResident": 186763
+  },
+  {
+    "id": "places/monaco.webp",
+    "author": "OpenStreetMap contributors (buildings, water, trees), Mapzen/Tilezen and its public sources (elevation)",
+    "source": "https://www.openstreetmap.org/copyright https://registry.opendata.aws/terrain-tiles",
+    "rights": "Open Database License 1.0, Terrain Tiles attribution",
+    "modification": "Surveyed around each ground and drawn from above by tools/assets/places/survey.py",
+    "status": "runtime",
+    "bytes": 161580,
+    "gzip": 157755,
+    "sha256": "85d70dd13735834170a1d87c3923d9bc03b354a3a415acf413661d65c617d962",
+    "estimatedResident": 22369622
+  },
+  {
     "id": "places/newyork-shade.webp",
     "author": "OpenStreetMap contributors (buildings, water, trees), Mapzen/Tilezen and its public sources (elevation)",
     "source": "https://www.openstreetmap.org/copyright https://registry.opendata.aws/terrain-tiles",
     "rights": "Open Database License 1.0, Terrain Tiles attribution",
     "modification": "Surveyed around each ground and drawn from above by tools/assets/places/survey.py",
     "status": "runtime",
-    "bytes": 101226,
-    "gzip": 100776,
-    "sha256": "23537bb3fe176ef607a1df09ae995d667cbd23ba6d7311b7883ce0656fc1b566",
+    "bytes": 96972,
+    "gzip": 96520,
+    "sha256": "5bd84f22661644bc505108a1f620bd3c3fc5b6d3684f338e24f53d9d9f12c487",
     "estimatedResident": 5592406
   },
   {
@@ -1974,10 +2298,10 @@
     "rights": "Open Database License 1.0, Terrain Tiles attribution",
     "modification": "Surveyed around each ground and drawn from above by tools/assets/places/survey.py",
     "status": "runtime",
-    "bytes": 170553,
-    "gzip": 45045,
-    "sha256": "818a9f2346547c0f6ce0e600871eb0a764c1dc7ad67b7712b6319aa99cc9f0c3",
-    "estimatedResident": 170553
+    "bytes": 168548,
+    "gzip": 44710,
+    "sha256": "63224598937d83cc2121159586609c00badcaba280cd243881bc0b41f1547f6c",
+    "estimatedResident": 168548
   },
   {
     "id": "places/newyork.webp",
@@ -1998,9 +2322,9 @@
     "rights": "Open Database License 1.0, Terrain Tiles attribution",
     "modification": "Surveyed around each ground and drawn from above by tools/assets/places/survey.py",
     "status": "runtime",
-    "bytes": 43844,
-    "gzip": 43268,
-    "sha256": "b0b81edb7a192a340a80fef2565e88a73695993563a7f807ed695fe13218e848",
+    "bytes": 45548,
+    "gzip": 44990,
+    "sha256": "deffc4ff2becdde718c16cb36d77ae4735608fe5cdff643e712c11eb8bfa237e",
     "estimatedResident": 5592406
   },
   {
@@ -2010,10 +2334,10 @@
     "rights": "Open Database License 1.0, Terrain Tiles attribution",
     "modification": "Surveyed around each ground and drawn from above by tools/assets/places/survey.py",
     "status": "runtime",
-    "bytes": 218123,
-    "gzip": 52024,
-    "sha256": "c39ee36ccc0357eb1d27e613c2afe185b51ec8c6147410300a205eb297e1bf04",
-    "estimatedResident": 218123
+    "bytes": 218494,
+    "gzip": 52731,
+    "sha256": "88fcffb4f4b3a42c3fad3fcfdeae544b17cd383fb6a77d38a15be2dfc0cc58c9",
+    "estimatedResident": 218494
   },
   {
     "id": "places/ramatuelle.webp",
@@ -2034,9 +2358,9 @@
     "rights": "Open Database License 1.0, Terrain Tiles attribution",
     "modification": "Surveyed around each ground and drawn from above by tools/assets/places/survey.py",
     "status": "runtime",
-    "bytes": 162002,
-    "gzip": 161896,
-    "sha256": "d50b9db11d4fe638e12d5c396b4f6ae0ba91b8d9fade431f470c208432758546",
+    "bytes": 141968,
+    "gzip": 141894,
+    "sha256": "9dabe7b7b42d783169007d7d3de6d81ae0a048f3f9cecb101b5212745a43eb78",
     "estimatedResident": 5592406
   },
   {
@@ -2046,10 +2370,10 @@
     "rights": "Open Database License 1.0, Terrain Tiles attribution",
     "modification": "Surveyed around each ground and drawn from above by tools/assets/places/survey.py",
     "status": "runtime",
-    "bytes": 302358,
-    "gzip": 94527,
-    "sha256": "7920bfd8f669963cb6f84f398e636b78b7f3a13918f95d75336127752f83f18c",
-    "estimatedResident": 302358
+    "bytes": 302670,
+    "gzip": 94650,
+    "sha256": "7cfa49965f5098e547da163da3a81b673ed03fc98c4af3c39e0aba03ff4093aa",
+    "estimatedResident": 302670
   },
   {
     "id": "places/rio.webp",
@@ -2064,15 +2388,51 @@
     "estimatedResident": 22369622
   },
   {
+    "id": "places/rome-shade.webp",
+    "author": "OpenStreetMap contributors (buildings, water, trees), Mapzen/Tilezen and its public sources (elevation)",
+    "source": "https://www.openstreetmap.org/copyright https://registry.opendata.aws/terrain-tiles",
+    "rights": "Open Database License 1.0, Terrain Tiles attribution",
+    "modification": "Surveyed around each ground and drawn from above by tools/assets/places/survey.py",
+    "status": "runtime",
+    "bytes": 86826,
+    "gzip": 86152,
+    "sha256": "3181b7d4d6c67bf9de2842c69c3a8caa12ad7e0699f294554df8f9a7dcf68eb0",
+    "estimatedResident": 5592406
+  },
+  {
+    "id": "places/rome.json",
+    "author": "OpenStreetMap contributors (buildings, water, trees), Mapzen/Tilezen and its public sources (elevation)",
+    "source": "https://www.openstreetmap.org/copyright https://registry.opendata.aws/terrain-tiles",
+    "rights": "Open Database License 1.0, Terrain Tiles attribution",
+    "modification": "Surveyed around each ground and drawn from above by tools/assets/places/survey.py",
+    "status": "runtime",
+    "bytes": 155108,
+    "gzip": 50341,
+    "sha256": "43e39d4ef3c4e6472bb3032ef54dfa8907f36d9877cb25ad53179aa40a151c0b",
+    "estimatedResident": 155108
+  },
+  {
+    "id": "places/rome.webp",
+    "author": "OpenStreetMap contributors (buildings, water, trees), Mapzen/Tilezen and its public sources (elevation)",
+    "source": "https://www.openstreetmap.org/copyright https://registry.opendata.aws/terrain-tiles",
+    "rights": "Open Database License 1.0, Terrain Tiles attribution",
+    "modification": "Surveyed around each ground and drawn from above by tools/assets/places/survey.py",
+    "status": "runtime",
+    "bytes": 193066,
+    "gzip": 190296,
+    "sha256": "7afefd29e47c78747d3744801a46bb9a8313308d607007c881319b2e077ee969",
+    "estimatedResident": 22369622
+  },
+  {
     "id": "places/rotterdam-shade.webp",
     "author": "OpenStreetMap contributors (buildings, water, trees), Mapzen/Tilezen and its public sources (elevation)",
     "source": "https://www.openstreetmap.org/copyright https://registry.opendata.aws/terrain-tiles",
     "rights": "Open Database License 1.0, Terrain Tiles attribution",
     "modification": "Surveyed around each ground and drawn from above by tools/assets/places/survey.py",
     "status": "runtime",
-    "bytes": 86214,
-    "gzip": 86022,
-    "sha256": "a04dd25a4d1ae12c2dcfcb42ac5b66082c239a1caa7cbde9ef0378ee074a3cb8",
+    "bytes": 85588,
+    "gzip": 85383,
+    "sha256": "1a859fbf5545666693012b47d27a8408702435b814c7d4ebfec78ba95d1577e9",
     "estimatedResident": 5592406
   },
   {
@@ -2082,10 +2442,10 @@
     "rights": "Open Database License 1.0, Terrain Tiles attribution",
     "modification": "Surveyed around each ground and drawn from above by tools/assets/places/survey.py",
     "status": "runtime",
-    "bytes": 157182,
-    "gzip": 40256,
-    "sha256": "b873443e3c493f8414302c1c77aed7445721ecc14cc22f6611f6761651f3f25d",
-    "estimatedResident": 157182
+    "bytes": 157288,
+    "gzip": 40451,
+    "sha256": "873956bf912904146565dec1de6e22cf224eb83d66f1bb1c85ac20cc30a123c7",
+    "estimatedResident": 157288
   },
   {
     "id": "places/rotterdam.webp",
@@ -2106,9 +2466,9 @@
     "rights": "Open Database License 1.0, Terrain Tiles attribution",
     "modification": "Surveyed around each ground and drawn from above by tools/assets/places/survey.py",
     "status": "runtime",
-    "bytes": 177876,
-    "gzip": 177866,
-    "sha256": "51c09550e5b744bb19a18b7c508311f4b1303586c8c3b30ce7365cc3e2fa5f36",
+    "bytes": 173314,
+    "gzip": 173309,
+    "sha256": "73a529895428f5228ab4e27ceccf4b3daa7faed0f86ac38dbcdfed63f25a748d",
     "estimatedResident": 5592406
   },
   {
@@ -2118,10 +2478,10 @@
     "rights": "Open Database License 1.0, Terrain Tiles attribution",
     "modification": "Surveyed around each ground and drawn from above by tools/assets/places/survey.py",
     "status": "runtime",
-    "bytes": 137150,
-    "gzip": 36520,
-    "sha256": "f292030be7560d0c7a959d68f9aa2e0b3c3dbe445edd229e24bc9c8f004a11a4",
-    "estimatedResident": 137150
+    "bytes": 137283,
+    "gzip": 36548,
+    "sha256": "cbbbe90ff26d8f0a1bb112480dd84ce7805cfd056f773fd24b66f8623986a411",
+    "estimatedResident": 137283
   },
   {
     "id": "places/shanghai.webp",
@@ -2142,9 +2502,9 @@
     "rights": "Open Database License 1.0, Terrain Tiles attribution",
     "modification": "Surveyed around each ground and drawn from above by tools/assets/places/survey.py",
     "status": "runtime",
-    "bytes": 96850,
-    "gzip": 96411,
-    "sha256": "946aab9c395ec349856ffc9d6be8f44292c011b771d93f1fd79e99199afbd7fe",
+    "bytes": 95492,
+    "gzip": 95198,
+    "sha256": "c467245af6c51fe5cf5f7aaa4160ff20bcf7f9b5aca0c273d3949c21f9dbd3a0",
     "estimatedResident": 5592406
   },
   {
@@ -2154,10 +2514,10 @@
     "rights": "Open Database License 1.0, Terrain Tiles attribution",
     "modification": "Surveyed around each ground and drawn from above by tools/assets/places/survey.py",
     "status": "runtime",
-    "bytes": 94318,
-    "gzip": 30790,
-    "sha256": "331dc8272bd3efaf00db140147e981d86b229ddc3ffbce6ba48ec6be0c52a231",
-    "estimatedResident": 94318
+    "bytes": 94361,
+    "gzip": 30839,
+    "sha256": "54620105a7b554433caa7711a42d72e577073556e7e77c59b352805158ae5a96",
+    "estimatedResident": 94361
   },
   {
     "id": "places/stgallen.webp",
@@ -2178,9 +2538,9 @@
     "rights": "Open Database License 1.0, Terrain Tiles attribution",
     "modification": "Surveyed around each ground and drawn from above by tools/assets/places/survey.py",
     "status": "runtime",
-    "bytes": 172432,
-    "gzip": 172226,
-    "sha256": "d016776a51fb11e587e1ff2cbdb99cea4625894774f23778fd71c16dc821dcd6",
+    "bytes": 167992,
+    "gzip": 167743,
+    "sha256": "187bf60e51c87ffda75538f6e4a43fa8dfab74cc6659300a1b5501e42710b6ac",
     "estimatedResident": 5592406
   },
   {
@@ -2190,10 +2550,10 @@
     "rights": "Open Database License 1.0, Terrain Tiles attribution",
     "modification": "Surveyed around each ground and drawn from above by tools/assets/places/survey.py",
     "status": "runtime",
-    "bytes": 170634,
-    "gzip": 53139,
-    "sha256": "754321946e886bf266410d20e5c8e2bf9da2e915d9f97c8804b26dc3d3584354",
-    "estimatedResident": 170634
+    "bytes": 171274,
+    "gzip": 53571,
+    "sha256": "d2c5f433fc355903f291148da04701c38b6ed39fde3d8b49bc8324f7117405b4",
+    "estimatedResident": 171274
   },
   {
     "id": "places/stockholm.webp",
@@ -2214,9 +2574,9 @@
     "rights": "Open Database License 1.0, Terrain Tiles attribution",
     "modification": "Surveyed around each ground and drawn from above by tools/assets/places/survey.py",
     "status": "runtime",
-    "bytes": 115556,
-    "gzip": 115602,
-    "sha256": "fb2562d9c4a584f0f44a417a4cdb8bfbc101ca100849e0df36f4b34d60ad2527",
+    "bytes": 111916,
+    "gzip": 111969,
+    "sha256": "e6845ac23cb911216fcd25bc47a88cec116fb244f8f869cf70e8749b46f39cd2",
     "estimatedResident": 5592406
   },
   {
@@ -2226,10 +2586,10 @@
     "rights": "Open Database License 1.0, Terrain Tiles attribution",
     "modification": "Surveyed around each ground and drawn from above by tools/assets/places/survey.py",
     "status": "runtime",
-    "bytes": 98123,
-    "gzip": 33127,
-    "sha256": "b8f3e1b8e88b397dfe36b5cd58b65047bb4fab3d1a98828844f40192bc6056ad",
-    "estimatedResident": 98123
+    "bytes": 98142,
+    "gzip": 33142,
+    "sha256": "dcd03f4b6fccea625cc4cefef18e3d80c29e1d2cdb21c2adac3b686718e44054",
+    "estimatedResident": 98142
   },
   {
     "id": "places/sydney.webp",
@@ -2250,9 +2610,9 @@
     "rights": "Open Database License 1.0, Terrain Tiles attribution",
     "modification": "Surveyed around each ground and drawn from above by tools/assets/places/survey.py",
     "status": "runtime",
-    "bytes": 164552,
-    "gzip": 164134,
-    "sha256": "cbcc7f950218a89626177cdd4a75b6f7b654d9ca88e55ab632ddab9081272179",
+    "bytes": 153834,
+    "gzip": 153400,
+    "sha256": "b87ecdfa854170648077b663c7b983170b7d4c39945e6e60b911f0ca3dd0baca",
     "estimatedResident": 5592406
   },
   {
@@ -2262,10 +2622,10 @@
     "rights": "Open Database License 1.0, Terrain Tiles attribution",
     "modification": "Surveyed around each ground and drawn from above by tools/assets/places/survey.py",
     "status": "runtime",
-    "bytes": 314072,
-    "gzip": 86104,
-    "sha256": "74a8b350704ed908b8962ba96210fc0c0ffb877d1d82235b592f6e8947f3113b",
-    "estimatedResident": 314072
+    "bytes": 314370,
+    "gzip": 86486,
+    "sha256": "584e163f42b77f7acfe9bffb941872a8d018787788a752cce011ed5dd42e7585",
+    "estimatedResident": 314370
   },
   {
     "id": "places/tokyo.webp",
@@ -2286,9 +2646,9 @@
     "rights": "Open Database License 1.0, Terrain Tiles attribution",
     "modification": "Surveyed around each ground and drawn from above by tools/assets/places/survey.py",
     "status": "runtime",
-    "bytes": 52792,
-    "gzip": 52658,
-    "sha256": "22e5f353937b3ed861eb6516189bd419f9d1c10ba97822cf7a4f87c6d701a672",
+    "bytes": 56008,
+    "gzip": 55885,
+    "sha256": "50e7f1147bee591d843056a6396f0659396b1adb8f54b08b00786c5b0a42b9bf",
     "estimatedResident": 5592406
   },
   {
@@ -2298,10 +2658,10 @@
     "rights": "Open Database License 1.0, Terrain Tiles attribution",
     "modification": "Surveyed around each ground and drawn from above by tools/assets/places/survey.py",
     "status": "runtime",
-    "bytes": 77206,
-    "gzip": 24006,
-    "sha256": "51792504e152c0116e5fd31d81397ca71c485fdd904a3c0cc563b01cd998ec5d",
-    "estimatedResident": 77206
+    "bytes": 77228,
+    "gzip": 24019,
+    "sha256": "182881f917a146372f95a41f9b0ae584cb4e6f81af3835d6fb67500e279f75cf",
+    "estimatedResident": 77228
   },
   {
     "id": "places/vejer.webp",
@@ -2322,9 +2682,9 @@
     "rights": "Open Database License 1.0, Terrain Tiles attribution",
     "modification": "Surveyed around each ground and drawn from above by tools/assets/places/survey.py",
     "status": "runtime",
-    "bytes": 100024,
-    "gzip": 100004,
-    "sha256": "3757c0bca8121119534c7ed89637e8f7ce82be59a63886c6efdae71359540910",
+    "bytes": 96868,
+    "gzip": 96852,
+    "sha256": "2f15f14952a9e0d3a20bffa3077667a2f32394e6545266c3ccb67d20cd9ebd88",
     "estimatedResident": 5592406
   },
   {
@@ -2334,10 +2694,10 @@
     "rights": "Open Database License 1.0, Terrain Tiles attribution",
     "modification": "Surveyed around each ground and drawn from above by tools/assets/places/survey.py",
     "status": "runtime",
-    "bytes": 152634,
-    "gzip": 47580,
-    "sha256": "0d0ba35ccd4ec996c0cbf907c7ab835b37f190c7eacb6b75bff2d5c386bee1fe",
-    "estimatedResident": 152634
+    "bytes": 152344,
+    "gzip": 47526,
+    "sha256": "6beae96e11780178591245f22e50e7590ec01a0591f5929be978f767029ae7b8",
+    "estimatedResident": 152344
   },
   {
     "id": "places/versailles.webp",
@@ -2382,9 +2742,9 @@
     "rights": "Open Database License 1.0, Terrain Tiles attribution",
     "modification": "Surveyed around each ground and drawn from above by tools/assets/places/survey.py",
     "status": "runtime",
-    "bytes": 193660,
-    "gzip": 193738,
-    "sha256": "32d83d561ff920ed8ea60e068f90ccfd523b1948c5f7ae8d9241c92a834c62bc",
+    "bytes": 183716,
+    "gzip": 183794,
+    "sha256": "8b50ca089662c1a341e6ef404571a0c899741ee6aa8e11270a7b5b424411cfb1",
     "estimatedResident": 5592406
   },
   {
@@ -2394,10 +2754,10 @@
     "rights": "Open Database License 1.0, Terrain Tiles attribution",
     "modification": "Surveyed around each ground and drawn from above by tools/assets/places/survey.py",
     "status": "runtime",
-    "bytes": 124847,
-    "gzip": 33101,
-    "sha256": "db3d030ce8a0d15bb08536baa4b785bebf2093394d365e7a37be51ce06559cf1",
-    "estimatedResident": 124847
+    "bytes": 124766,
+    "gzip": 33044,
+    "sha256": "5c99c5123280f5e7bd5ece82a5bccdf51e91f2f033ec5879a1890117a137a945",
+    "estimatedResident": 124766
   },
   {
     "id": "places/wellington.webp",
@@ -2610,9 +2970,9 @@
     "rights": "CC0 1.0",
     "modification": "Upper hemisphere of a pure sky panorama, solar disc removed, encoded by tools/assets/skies.py",
     "status": "runtime",
-    "bytes": 269748,
-    "gzip": 269851,
-    "sha256": "a40112b44ef55e841aa9c5180cac3e2907319eb0d465af08ebfb134013e9899c",
+    "bytes": 185626,
+    "gzip": 185699,
+    "sha256": "ff84b755e228ddf383c269f9339661c32b221f576a966c2b32e84bce9f1e305d",
     "estimatedResident": 22369622
   },
   {
@@ -2742,9 +3102,9 @@
     "rights": "CC0 1.0",
     "modification": "Upper hemisphere of a pure sky panorama, solar disc removed, encoded by tools/assets/skies.py",
     "status": "runtime",
-    "bytes": 79980,
-    "gzip": 80023,
-    "sha256": "e14bbedcb7f9c46726c3d02fc6922c11ab0aba6bf365c552c90d219ba99fb27a",
+    "bytes": 80736,
+    "gzip": 80779,
+    "sha256": "b8c01840cd5702f714c949d5d30af2cf9e0a9ede17b6c851fa31cb31e3146e0c",
     "estimatedResident": 22369622
   },
   {
@@ -2805,6 +3165,42 @@
     "bytes": 37098,
     "gzip": 37112,
     "sha256": "7936276f4745859f654e3f4f6e20810f750ed97e12a6821be31086d6692d94e3",
+    "estimatedResident": 22369622
+  },
+  {
+    "id": "sky/27.webp",
+    "author": "Greg Zaal and Jarod Guest",
+    "source": "https://polyhaven.com/a/qwantani_sunset_puresky",
+    "rights": "CC0 1.0",
+    "modification": "Upper hemisphere of a pure sky panorama, solar disc removed, encoded by tools/assets/skies.py",
+    "status": "runtime",
+    "bytes": 47270,
+    "gzip": 47186,
+    "sha256": "45182c1324fea9c683b64051a2d8cfb7782e96571a29b6b252476458ef33e5d1",
+    "estimatedResident": 22369622
+  },
+  {
+    "id": "sky/28.webp",
+    "author": "Andreas Mischok and Jarod Guest",
+    "source": "https://polyhaven.com/a/drackenstein_quarry_puresky",
+    "rights": "CC0 1.0",
+    "modification": "Upper hemisphere of a pure sky panorama, solar disc removed, encoded by tools/assets/skies.py",
+    "status": "runtime",
+    "bytes": 106730,
+    "gzip": 106783,
+    "sha256": "3870605c37756aecc06fa411da3566a58043969888647ae4321fa09f70100d5d",
+    "estimatedResident": 22369622
+  },
+  {
+    "id": "sky/29.webp",
+    "author": "Sergej Majboroda and Jarod Guest",
+    "source": "https://polyhaven.com/a/wasteland_clouds_puresky",
+    "rights": "CC0 1.0",
+    "modification": "Upper hemisphere of a pure sky panorama, solar disc removed, encoded by tools/assets/skies.py",
+    "status": "runtime",
+    "bytes": 78166,
+    "gzip": 78209,
+    "sha256": "e36f1ab2d5159c8a7ca9f828c666f963cf343d3d34dc5a36cac2a86d8fbdeaed",
     "estimatedResident": 22369622
   },
   {
@@ -5107,9 +5503,9 @@
     "rights": "Photographed in the game. Includes the horse under CC BY 4.0, \"1801005 - Ping Pong\" by artylobster, modified",
     "modification": "Still from the game, WebP",
     "status": "runtime",
-    "bytes": 13692,
-    "gzip": 13715,
-    "sha256": "eb1f948e22c49972501183afb8398dc6e1a603dc6a01b9d7c73dd7adeaecfb31",
+    "bytes": 14826,
+    "gzip": 14849,
+    "sha256": "9ba79001c2028728ce917f3bd04f371f8c617925ffb729e620facbf4817f9c9d",
     "estimatedResident": 345600
   },
   {
@@ -5119,9 +5515,9 @@
     "rights": "Photographed in the game. Includes the horse under CC BY 4.0, \"1801005 - Ping Pong\" by artylobster, modified",
     "modification": "Still from the game, WebP",
     "status": "runtime",
-    "bytes": 174100,
-    "gzip": 174173,
-    "sha256": "a894dbbaceadff0942966d0677a763edee2a3abdc7f1ca698a5bde088725eeeb",
+    "bytes": 149274,
+    "gzip": 149342,
+    "sha256": "5f1798a69cd438675db176accc76c1352f856a7c0ec93d82a1d88573a42ecea9",
     "estimatedResident": 5760000
   },
   {
@@ -5131,9 +5527,9 @@
     "rights": "Photographed in the game. Includes the horse under CC BY 4.0, \"1801005 - Ping Pong\" by artylobster, modified",
     "modification": "Still from the game, WebP",
     "status": "runtime",
-    "bytes": 18252,
-    "gzip": 18280,
-    "sha256": "4c18cb48e70d9f75c25db63f7b8efc2eeb74c87479a0235bfc48e7520f56abbf",
+    "bytes": 15896,
+    "gzip": 15919,
+    "sha256": "479031320aeaa1f88637e9785229ad0b68c126b3292e3e437fd1bf7e08f43763",
     "estimatedResident": 345600
   },
   {
@@ -5143,9 +5539,9 @@
     "rights": "Photographed in the game. Includes the horse under CC BY 4.0, \"1801005 - Ping Pong\" by artylobster, modified",
     "modification": "Still from the game, WebP",
     "status": "runtime",
-    "bytes": 216934,
-    "gzip": 217022,
-    "sha256": "ecd9a74fb523764ed25dca8a77bc6a2c4b4716c6e12e6e13845778110c68011c",
+    "bytes": 178738,
+    "gzip": 178811,
+    "sha256": "e5859d2e064b923ba8d2863aa369cb4d4df54aa7477a8c5354cea0c1fa3f0616",
     "estimatedResident": 5760000
   },
   {
@@ -5155,9 +5551,9 @@
     "rights": "Photographed in the game. Includes the horse under CC BY 4.0, \"1801005 - Ping Pong\" by artylobster, modified",
     "modification": "Still from the game, WebP",
     "status": "runtime",
-    "bytes": 10838,
-    "gzip": 10861,
-    "sha256": "dfd1bf6fe5bbf382a02ff88da0aa9a8a3175d3ed0e4b8e108f21c990b3c6011b",
+    "bytes": 18242,
+    "gzip": 18270,
+    "sha256": "b48b30ac4839e516cd8b6d17157d9eedab58c32e64f92f575de54250fba47471",
     "estimatedResident": 345600
   },
   {
@@ -5167,9 +5563,9 @@
     "rights": "Photographed in the game. Includes the horse under CC BY 4.0, \"1801005 - Ping Pong\" by artylobster, modified",
     "modification": "Still from the game, WebP",
     "status": "runtime",
-    "bytes": 125046,
-    "gzip": 125104,
-    "sha256": "be5a7ef2f758021be23009a1379637429c4e810f4b12e1754e4f5c7fd050ae58",
+    "bytes": 183214,
+    "gzip": 183292,
+    "sha256": "35f3036437171b4f6e8dc5f0597de5e73ef0d5f53253278e991c6bd9e4f12284",
     "estimatedResident": 5760000
   },
   {
@@ -5179,9 +5575,9 @@
     "rights": "Photographed in the game. Includes the horse under CC BY 4.0, \"1801005 - Ping Pong\" by artylobster, modified",
     "modification": "Still from the game, WebP",
     "status": "runtime",
-    "bytes": 10412,
-    "gzip": 10435,
-    "sha256": "5607ceb22adcfe71930ab62360d48297d6dab0cc9af286de67a30a0ac807fbab",
+    "bytes": 16120,
+    "gzip": 16143,
+    "sha256": "0df118a3732671030af277b31cd454798b157feb53be56a0a5914834650c9a46",
     "estimatedResident": 345600
   },
   {
@@ -5191,9 +5587,9 @@
     "rights": "Photographed in the game. Includes the horse under CC BY 4.0, \"1801005 - Ping Pong\" by artylobster, modified",
     "modification": "Still from the game, WebP",
     "status": "runtime",
-    "bytes": 134078,
-    "gzip": 134141,
-    "sha256": "17f734af14f620eaf8fa8bea76d9209bd24c2c7034d70502e32cb3b3bfabc299",
+    "bytes": 185022,
+    "gzip": 185100,
+    "sha256": "fdfc607828825cd0b7780fe5d071da9d8cdf7f97599db1095a0380216a1c3e82",
     "estimatedResident": 5760000
   },
   {
@@ -5203,9 +5599,9 @@
     "rights": "Photographed in the game. Includes the horse under CC BY 4.0, \"1801005 - Ping Pong\" by artylobster, modified",
     "modification": "Still from the game, WebP",
     "status": "runtime",
-    "bytes": 11910,
-    "gzip": 11933,
-    "sha256": "74cd8eb32cd8283268643aa1869c5c1c624c6960edd4f9a50448b1188a1c28e8",
+    "bytes": 17868,
+    "gzip": 17896,
+    "sha256": "94081320374bb02ebe37de30d2bfc57e34b62f620faed950df94bc054b9ea5fe",
     "estimatedResident": 345600
   },
   {
@@ -5215,9 +5611,9 @@
     "rights": "Photographed in the game. Includes the horse under CC BY 4.0, \"1801005 - Ping Pong\" by artylobster, modified",
     "modification": "Still from the game, WebP",
     "status": "runtime",
-    "bytes": 122778,
-    "gzip": 122836,
-    "sha256": "960b3165c4d4a210878efc6e032b3a004fe5f5761452371d24c19ae0a118b8f0",
+    "bytes": 169064,
+    "gzip": 169137,
+    "sha256": "3ee440bc4cbc8a5a43a40d96be1513e5f06c4abba2c065e9a4ac78b6001cd611",
     "estimatedResident": 5760000
   },
   {
@@ -5227,9 +5623,9 @@
     "rights": "Photographed in the game. Includes the horse under CC BY 4.0, \"1801005 - Ping Pong\" by artylobster, modified",
     "modification": "Still from the game, WebP",
     "status": "runtime",
-    "bytes": 13286,
-    "gzip": 13309,
-    "sha256": "76165d96b0b6dae3b72ad156ecdfb998fa555d81ca055dfaa9bea02de171d030",
+    "bytes": 13704,
+    "gzip": 13727,
+    "sha256": "63f420905998497802e215aa3c88c1d7a07e03ad0193ae3d28bfb0677ac8635f",
     "estimatedResident": 345600
   },
   {
@@ -5239,9 +5635,9 @@
     "rights": "Photographed in the game. Includes the horse under CC BY 4.0, \"1801005 - Ping Pong\" by artylobster, modified",
     "modification": "Still from the game, WebP",
     "status": "runtime",
-    "bytes": 147140,
-    "gzip": 147203,
-    "sha256": "240015308c17ed4ba9488fcace4e459385dac69055da4443a70710b5bbff6ff4",
+    "bytes": 170348,
+    "gzip": 170421,
+    "sha256": "0882c380a07088a710f46f1fcb3c7bc2ac9709f783272504f8934fadd89f5d65",
     "estimatedResident": 5760000
   },
   {
@@ -5251,9 +5647,9 @@
     "rights": "Photographed in the game. Includes the horse under CC BY 4.0, \"1801005 - Ping Pong\" by artylobster, modified",
     "modification": "Still from the game, WebP",
     "status": "runtime",
-    "bytes": 13410,
-    "gzip": 13433,
-    "sha256": "00d94bd330f2ad4044a1aa2145948cc85a09d7e1c74d690731e45acd62424e6a",
+    "bytes": 14250,
+    "gzip": 14273,
+    "sha256": "32852dfcb0bdc4bd16e7079749015eea503ebd535e72a5786a6274babff3fda7",
     "estimatedResident": 345600
   },
   {
@@ -5263,9 +5659,9 @@
     "rights": "Photographed in the game. Includes the horse under CC BY 4.0, \"1801005 - Ping Pong\" by artylobster, modified",
     "modification": "Still from the game, WebP",
     "status": "runtime",
-    "bytes": 149874,
-    "gzip": 149942,
-    "sha256": "b7924e4b31e117e48c4581e6b59518c0f423f865bbc09b77bce86270f2c8a978",
+    "bytes": 160402,
+    "gzip": 160470,
+    "sha256": "2690b904407f189b2ea1214f25fbc6ca3d0588569833ad49d8d80df4fdfbc212",
     "estimatedResident": 5760000
   },
   {
@@ -5275,9 +5671,9 @@
     "rights": "Photographed in the game. Includes the horse under CC BY 4.0, \"1801005 - Ping Pong\" by artylobster, modified",
     "modification": "Still from the game, WebP",
     "status": "runtime",
-    "bytes": 14534,
-    "gzip": 14557,
-    "sha256": "90bb0acd06b6d9f7681241647ad44ca2374df139474d91486cc4c20ed49394b3",
+    "bytes": 15658,
+    "gzip": 15681,
+    "sha256": "f28d8315858f5ec15514a62262f8340ee84a962625f3a52974eef3f7b804aba8",
     "estimatedResident": 345600
   },
   {
@@ -5287,9 +5683,9 @@
     "rights": "Photographed in the game. Includes the horse under CC BY 4.0, \"1801005 - Ping Pong\" by artylobster, modified",
     "modification": "Still from the game, WebP",
     "status": "runtime",
-    "bytes": 133958,
-    "gzip": 134021,
-    "sha256": "775c4d470549e5d6ada2e7def4879a538742e1ce5653485930294e6f68179af4",
+    "bytes": 181012,
+    "gzip": 181090,
+    "sha256": "c2e1d3422a45a41994c71a7e6ae326132dc0b1bbd13a4858fd268f43d7bc0197",
     "estimatedResident": 5760000
   },
   {
@@ -5299,9 +5695,9 @@
     "rights": "Photographed in the game. Includes the horse under CC BY 4.0, \"1801005 - Ping Pong\" by artylobster, modified",
     "modification": "Still from the game, WebP",
     "status": "runtime",
-    "bytes": 14646,
-    "gzip": 14669,
-    "sha256": "090c9b4ecf573f5a7cc243ca1337572cff9216d81360383fbe949ed5bdc53597",
+    "bytes": 18610,
+    "gzip": 18638,
+    "sha256": "d4b21256fb6ca3393c935f44f824b41f4731de2e1b8a67dd068a3eb24a50b112",
     "estimatedResident": 345600
   },
   {
@@ -5311,9 +5707,9 @@
     "rights": "Photographed in the game. Includes the horse under CC BY 4.0, \"1801005 - Ping Pong\" by artylobster, modified",
     "modification": "Still from the game, WebP",
     "status": "runtime",
-    "bytes": 155236,
-    "gzip": 155304,
-    "sha256": "c408e17ebf9539d668aa7d19442d2cbeeeaedc406c153758c4b29ff64484d5e1",
+    "bytes": 188460,
+    "gzip": 188538,
+    "sha256": "b244e14e0191c89e7d915b199579772f4c306140cd9d22c072788ecece31655b",
     "estimatedResident": 5760000
   },
   {
@@ -5323,9 +5719,9 @@
     "rights": "Photographed in the game. Includes the horse under CC BY 4.0, \"1801005 - Ping Pong\" by artylobster, modified",
     "modification": "Still from the game, WebP",
     "status": "runtime",
-    "bytes": 12448,
-    "gzip": 12471,
-    "sha256": "3b37fab552f01fb43b892b9051d276f464afebb33644650350bd84b5ae56898d",
+    "bytes": 17808,
+    "gzip": 17836,
+    "sha256": "abe926d80525a2cc772026e001d0c13c92b5e93857da776f2aadc7c4e97bf4d2",
     "estimatedResident": 345600
   },
   {
@@ -5335,9 +5731,9 @@
     "rights": "Photographed in the game. Includes the horse under CC BY 4.0, \"1801005 - Ping Pong\" by artylobster, modified",
     "modification": "Still from the game, WebP",
     "status": "runtime",
-    "bytes": 130388,
-    "gzip": 130446,
-    "sha256": "42f10ac4fe81b42846294307c49c8d8eb896729d9265b3de46772a2a74c08431",
+    "bytes": 170458,
+    "gzip": 170531,
+    "sha256": "312384eaf3caebe58dd5a8814f20d6499d2b3bed0b018cd8ad30340951bcb948",
     "estimatedResident": 5760000
   },
   {
@@ -5347,9 +5743,9 @@
     "rights": "Photographed in the game. Includes the horse under CC BY 4.0, \"1801005 - Ping Pong\" by artylobster, modified",
     "modification": "Still from the game, WebP",
     "status": "runtime",
-    "bytes": 12274,
-    "gzip": 12297,
-    "sha256": "79bb512ae48c814b6385ad6ab061f7898e0ee99a81c631fb36c9e6e22773f279",
+    "bytes": 10658,
+    "gzip": 10681,
+    "sha256": "3fab2dade3b8cbf240a909716d4c61793299a440e166a96139c3b21d4c5e1621",
     "estimatedResident": 345600
   },
   {
@@ -5359,9 +5755,9 @@
     "rights": "Photographed in the game. Includes the horse under CC BY 4.0, \"1801005 - Ping Pong\" by artylobster, modified",
     "modification": "Still from the game, WebP",
     "status": "runtime",
-    "bytes": 140290,
-    "gzip": 140353,
-    "sha256": "fc1479f84d9f065be7c84da332ca175bb79cd2229411c53195e865da1bfcb539",
+    "bytes": 131652,
+    "gzip": 131715,
+    "sha256": "d70422a0f40eed91f43e2ef3564a605a27f0d7d7f72bcc87b312443b4f127974",
     "estimatedResident": 5760000
   },
   {
@@ -5371,9 +5767,9 @@
     "rights": "Photographed in the game. Includes the horse under CC BY 4.0, \"1801005 - Ping Pong\" by artylobster, modified",
     "modification": "Still from the game, WebP",
     "status": "runtime",
-    "bytes": 9138,
-    "gzip": 9161,
-    "sha256": "91c01da1fff687c98adf5cc2c6311451a610ec5a59c7a4762de8b2ae6a7cc744",
+    "bytes": 12888,
+    "gzip": 12911,
+    "sha256": "edc0b58615b88bf58eb32e111d2902247f00eb09e00a03bf68686a8c0853011a",
     "estimatedResident": 345600
   },
   {
@@ -5383,9 +5779,9 @@
     "rights": "Photographed in the game. Includes the horse under CC BY 4.0, \"1801005 - Ping Pong\" by artylobster, modified",
     "modification": "Still from the game, WebP",
     "status": "runtime",
-    "bytes": 96480,
-    "gzip": 96528,
-    "sha256": "42e61ecaeb7a82e86cf9fa03e5462e432edff946b0984f1f4186f5f1b2089c53",
+    "bytes": 138344,
+    "gzip": 138407,
+    "sha256": "9800a372ef44125594b8b36c807aea3d283582fab36362911145e66d1fe4d9ef",
     "estimatedResident": 5760000
   },
   {
@@ -5395,9 +5791,9 @@
     "rights": "Photographed in the game. Includes the horse under CC BY 4.0, \"1801005 - Ping Pong\" by artylobster, modified",
     "modification": "Still from the game, WebP",
     "status": "runtime",
-    "bytes": 15854,
-    "gzip": 15877,
-    "sha256": "6f0f6166383850305247a0e500019cdeae3d206a08b5a4bb7b396baa51ace322",
+    "bytes": 12208,
+    "gzip": 12231,
+    "sha256": "d71366f9f18c636a1430ee3db5179a53a8e2aa77d95104eb5e8ee4f7dc241045",
     "estimatedResident": 345600
   },
   {
@@ -5407,9 +5803,9 @@
     "rights": "Photographed in the game. Includes the horse under CC BY 4.0, \"1801005 - Ping Pong\" by artylobster, modified",
     "modification": "Still from the game, WebP",
     "status": "runtime",
-    "bytes": 192006,
-    "gzip": 192084,
-    "sha256": "01514c0539f8a84861e5c3a60b47dfc4ac154de46272b0eea69baea6743fac4f",
+    "bytes": 162632,
+    "gzip": 162700,
+    "sha256": "b2e65289e464cba6744aae51a4513e10e5ec5b01a0f2ca5df3b3bae84c8480a5",
     "estimatedResident": 5760000
   },
   {
@@ -5419,9 +5815,9 @@
     "rights": "Photographed in the game. Includes the horse under CC BY 4.0, \"1801005 - Ping Pong\" by artylobster, modified",
     "modification": "Still from the game, WebP",
     "status": "runtime",
-    "bytes": 10280,
-    "gzip": 10303,
-    "sha256": "ac7c97884bd1465059bf126404b5450e5c3a772ada71fe81cebba20f1171b20e",
+    "bytes": 26958,
+    "gzip": 26986,
+    "sha256": "2e731d46727b4198a35f51e5994f74f77766559c30dfc26726384245c33c604b",
     "estimatedResident": 345600
   },
   {
@@ -5431,9 +5827,9 @@
     "rights": "Photographed in the game. Includes the horse under CC BY 4.0, \"1801005 - Ping Pong\" by artylobster, modified",
     "modification": "Still from the game, WebP",
     "status": "runtime",
-    "bytes": 97958,
-    "gzip": 98006,
-    "sha256": "9a4310243831133c04df7f6e954cca470f618f8e16a54b80c759745473a8bdd6",
+    "bytes": 206912,
+    "gzip": 206995,
+    "sha256": "01720d6ed17068d8a8291c224f2961aef4bd90420041a73286e6fe587cdee929",
     "estimatedResident": 5760000
   },
   {
@@ -5443,9 +5839,9 @@
     "rights": "Photographed in the game. Includes the horse under CC BY 4.0, \"1801005 - Ping Pong\" by artylobster, modified",
     "modification": "Still from the game, WebP",
     "status": "runtime",
-    "bytes": 11814,
-    "gzip": 11837,
-    "sha256": "2fa1f9427e7813eb6a077d9b0e1add581556ded2f004ae954c028bc36d834b80",
+    "bytes": 16650,
+    "gzip": 16678,
+    "sha256": "79cbd8780d257853620b16ea154934e4fafb92e620939bfefe476db3a4c921c0",
     "estimatedResident": 345600
   },
   {
@@ -5455,9 +5851,9 @@
     "rights": "Photographed in the game. Includes the horse under CC BY 4.0, \"1801005 - Ping Pong\" by artylobster, modified",
     "modification": "Still from the game, WebP",
     "status": "runtime",
-    "bytes": 123504,
-    "gzip": 123562,
-    "sha256": "326ce2cce7832600f69bde533fa0a4f31c63b1ec7af784addd6e14f15e6dd168",
+    "bytes": 176058,
+    "gzip": 176131,
+    "sha256": "1da1b8f2f35c67b6bcb2195988b0ef7257bdb1361dcb644a5982fea4962074cc",
     "estimatedResident": 5760000
   },
   {
@@ -5467,9 +5863,9 @@
     "rights": "Photographed in the game. Includes the horse under CC BY 4.0, \"1801005 - Ping Pong\" by artylobster, modified",
     "modification": "Still from the game, WebP",
     "status": "runtime",
-    "bytes": 12270,
-    "gzip": 12293,
-    "sha256": "e0e760fcf231497876777d8cefc3c3cf87450eb434dcae559fdd2a169dfe02cb",
+    "bytes": 12816,
+    "gzip": 12839,
+    "sha256": "cd805fc14a9fb3d74a56683b532505386d2e4b8d5d731e5677fa8bd43038f215",
     "estimatedResident": 345600
   },
   {
@@ -5479,9 +5875,9 @@
     "rights": "Photographed in the game. Includes the horse under CC BY 4.0, \"1801005 - Ping Pong\" by artylobster, modified",
     "modification": "Still from the game, WebP",
     "status": "runtime",
-    "bytes": 115784,
-    "gzip": 115842,
-    "sha256": "3c9d2ee23cae63d54f125f7db8633d24d8521d551f13aeea4eb65d39b6fe8a8b",
+    "bytes": 124244,
+    "gzip": 124302,
+    "sha256": "7d5f14104fa089f90c064dcf39037e76bd00d2e629590d97bd49205b663604c8",
     "estimatedResident": 5760000
   },
   {
@@ -5491,9 +5887,9 @@
     "rights": "Photographed in the game. Includes the horse under CC BY 4.0, \"1801005 - Ping Pong\" by artylobster, modified",
     "modification": "Still from the game, WebP",
     "status": "runtime",
-    "bytes": 10636,
-    "gzip": 10659,
-    "sha256": "baffd94c13fb3e289c9f4bd8ae8aa43416ed00d630bc9a5d5fe1e8ee0255d22d",
+    "bytes": 13694,
+    "gzip": 13717,
+    "sha256": "e60aca5fa58c8f9450c3e7cf834fc6d10f24975f3b8bedc172b229298b9d0be4",
     "estimatedResident": 345600
   },
   {
@@ -5503,9 +5899,9 @@
     "rights": "Photographed in the game. Includes the horse under CC BY 4.0, \"1801005 - Ping Pong\" by artylobster, modified",
     "modification": "Still from the game, WebP",
     "status": "runtime",
-    "bytes": 96430,
-    "gzip": 96478,
-    "sha256": "04a2ab458decaefb3a5b368151d1c8603e43f3b34b0e329e15f260aa5f7b8fb4",
+    "bytes": 162774,
+    "gzip": 162842,
+    "sha256": "df799f6828ce8e4a07ca2af69808d88b3ad87e490e4e08934c64e83a474d4522",
     "estimatedResident": 5760000
   },
   {
@@ -5515,9 +5911,9 @@
     "rights": "Photographed in the game. Includes the horse under CC BY 4.0, \"1801005 - Ping Pong\" by artylobster, modified",
     "modification": "Still from the game, WebP",
     "status": "runtime",
-    "bytes": 12400,
-    "gzip": 12423,
-    "sha256": "dc365a17525e70311abba98e9c4929c0c656f03d9976c8d0577d54105e92f742",
+    "bytes": 16160,
+    "gzip": 16183,
+    "sha256": "5a137f61fd63e56528cd1b167d3cdbd6d38619590d184c0d6e94cf436c3cd5ab",
     "estimatedResident": 345600
   },
   {
@@ -5527,9 +5923,9 @@
     "rights": "Photographed in the game. Includes the horse under CC BY 4.0, \"1801005 - Ping Pong\" by artylobster, modified",
     "modification": "Still from the game, WebP",
     "status": "runtime",
-    "bytes": 123980,
-    "gzip": 124038,
-    "sha256": "0e4ed64c42dfb8b283020ce5a11ee58f2c67fbdbbbc7cda422295649f811ec58",
+    "bytes": 168734,
+    "gzip": 168807,
+    "sha256": "f434a9d3f50831601e067ef9a7623ec45b69a5a2e06c1aad6051e708cf947a2c",
     "estimatedResident": 5760000
   },
   {
@@ -5539,9 +5935,9 @@
     "rights": "Photographed in the game. Includes the horse under CC BY 4.0, \"1801005 - Ping Pong\" by artylobster, modified",
     "modification": "Still from the game, WebP",
     "status": "runtime",
-    "bytes": 12048,
-    "gzip": 12071,
-    "sha256": "cbb213319ef34dbaf03fae60b1dfe53a14cdd0e050f87c220c2e7ed2ee68af0c",
+    "bytes": 12476,
+    "gzip": 12499,
+    "sha256": "d27aa03921eba1f63a6e31ade7957b5f4f8e3bed1c38228c52976e893ad6a701",
     "estimatedResident": 345600
   },
   {
@@ -5551,9 +5947,9 @@
     "rights": "Photographed in the game. Includes the horse under CC BY 4.0, \"1801005 - Ping Pong\" by artylobster, modified",
     "modification": "Still from the game, WebP",
     "status": "runtime",
-    "bytes": 124596,
-    "gzip": 124654,
-    "sha256": "f8a7b91373bbb0036f2a524eb0591ad9e058853114dc9e9db5982996b6d92933",
+    "bytes": 132294,
+    "gzip": 132357,
+    "sha256": "afed8d5709fe8d19890492e63fb431638671d73ae8af7b3629ff2ce6f27ce3be",
     "estimatedResident": 5760000
   },
   {
@@ -5563,9 +5959,9 @@
     "rights": "Photographed in the game. Includes the horse under CC BY 4.0, \"1801005 - Ping Pong\" by artylobster, modified",
     "modification": "Still from the game, WebP",
     "status": "runtime",
-    "bytes": 11540,
-    "gzip": 11563,
-    "sha256": "e826384a29462bb946fe748532798eaec0e3f2f61a60bc1ea578e077629cf7ce",
+    "bytes": 10784,
+    "gzip": 10807,
+    "sha256": "fcdadb6324cbdf175e256f2030b2d1ee42aacad2980acf641e23c9262db13d35",
     "estimatedResident": 345600
   },
   {
@@ -5575,9 +5971,9 @@
     "rights": "Photographed in the game. Includes the horse under CC BY 4.0, \"1801005 - Ping Pong\" by artylobster, modified",
     "modification": "Still from the game, WebP",
     "status": "runtime",
-    "bytes": 117550,
-    "gzip": 117608,
-    "sha256": "b873341450188e16cccd73671aa8124c12f98451c22499b84e4a83a93fcd9ebe",
+    "bytes": 113796,
+    "gzip": 113849,
+    "sha256": "bd296013852ffc2724bf2dffe14a7417fe09659c330beaf687aa843b376d32fe",
     "estimatedResident": 5760000
   },
   {
@@ -5587,9 +5983,9 @@
     "rights": "Photographed in the game. Includes the horse under CC BY 4.0, \"1801005 - Ping Pong\" by artylobster, modified",
     "modification": "Still from the game, WebP",
     "status": "runtime",
-    "bytes": 16004,
-    "gzip": 16027,
-    "sha256": "972b546205691a39a602c66d2e0f53c94a5425658c3157412d553ce0c694cf6e",
+    "bytes": 21276,
+    "gzip": 21304,
+    "sha256": "e530f5273a6c07aaecc63ef255df0987e5c46be086f7077ba4913fe5e641ca30",
     "estimatedResident": 345600
   },
   {
@@ -5599,9 +5995,9 @@
     "rights": "Photographed in the game. Includes the horse under CC BY 4.0, \"1801005 - Ping Pong\" by artylobster, modified",
     "modification": "Still from the game, WebP",
     "status": "runtime",
-    "bytes": 168648,
-    "gzip": 168721,
-    "sha256": "a384c950631bf553134658b9857c9fd86d9e540d95eb621d2b5e1308a0b747c6",
+    "bytes": 218082,
+    "gzip": 218170,
+    "sha256": "749c74af717da454ddcc5353e39074e04f5de33ad5a7ddcbfd22645eba1d715f",
     "estimatedResident": 5760000
   },
   {
@@ -5611,9 +6007,9 @@
     "rights": "Photographed in the game. Includes the horse under CC BY 4.0, \"1801005 - Ping Pong\" by artylobster, modified",
     "modification": "Still from the game, WebP",
     "status": "runtime",
-    "bytes": 7892,
-    "gzip": 7915,
-    "sha256": "9ecab92b01d2020ad48b66150a20b3da7bf373216c974f4d623b16e2623ea9a9",
+    "bytes": 19298,
+    "gzip": 19326,
+    "sha256": "f6c647d588e33ed207ef4e4652a5559837de60c86f88e91744e15804988c6cab",
     "estimatedResident": 345600
   },
   {
@@ -5623,9 +6019,9 @@
     "rights": "Photographed in the game. Includes the horse under CC BY 4.0, \"1801005 - Ping Pong\" by artylobster, modified",
     "modification": "Still from the game, WebP",
     "status": "runtime",
-    "bytes": 77196,
-    "gzip": 77239,
-    "sha256": "d9243bee00cc7fcdf732aa4a784463497c36f821789c2cd94863337509057b41",
+    "bytes": 174840,
+    "gzip": 174913,
+    "sha256": "de3ad122831c015492f3f0f6c52a8e2adf89fe87f9284952a3e0b87e3f506255",
     "estimatedResident": 5760000
   },
   {
@@ -5635,9 +6031,9 @@
     "rights": "Photographed in the game. Includes the horse under CC BY 4.0, \"1801005 - Ping Pong\" by artylobster, modified",
     "modification": "Still from the game, WebP",
     "status": "runtime",
-    "bytes": 10128,
-    "gzip": 10151,
-    "sha256": "955fcd284844904b66129c40195948e9ec4225614509f8477627010a5fac7b07",
+    "bytes": 12744,
+    "gzip": 12767,
+    "sha256": "5aac0a54a9db7569400b9a4e362a4cb784b01fdaabe7a7c5a7594446c4019d75",
     "estimatedResident": 345600
   },
   {
@@ -5647,9 +6043,9 @@
     "rights": "Photographed in the game. Includes the horse under CC BY 4.0, \"1801005 - Ping Pong\" by artylobster, modified",
     "modification": "Still from the game, WebP",
     "status": "runtime",
-    "bytes": 106590,
-    "gzip": 106643,
-    "sha256": "5fd2fb8b645eddc36eb2f17874e2f9ed9c3e3b8a8da304edc47df304b674263e",
+    "bytes": 153858,
+    "gzip": 153926,
+    "sha256": "38a6e8defc0b64e8863c0ec2bdf6b5dd478ff70069d6aab8a371902ce5c1d621",
     "estimatedResident": 5760000
   },
   {
@@ -5659,9 +6055,9 @@
     "rights": "Photographed in the game. Includes the horse under CC BY 4.0, \"1801005 - Ping Pong\" by artylobster, modified",
     "modification": "Still from the game, WebP",
     "status": "runtime",
-    "bytes": 13902,
-    "gzip": 13925,
-    "sha256": "c806c11f5c35f243679ca5f52ee7503ae8ae7e06acb12104219d936f0805e7b7",
+    "bytes": 18548,
+    "gzip": 18576,
+    "sha256": "f35baf50594f49cd3d7085de572b39751c8632dd02a1f9f10264ac4e074b4f54",
     "estimatedResident": 345600
   },
   {
@@ -5671,9 +6067,9 @@
     "rights": "Photographed in the game. Includes the horse under CC BY 4.0, \"1801005 - Ping Pong\" by artylobster, modified",
     "modification": "Still from the game, WebP",
     "status": "runtime",
-    "bytes": 182104,
-    "gzip": 182182,
-    "sha256": "7ef723b4ef30c2f110a7f7af7f9641720b4b0b062a0fa81ab15fec42d8f9b4b4",
+    "bytes": 201360,
+    "gzip": 201443,
+    "sha256": "3bd6988462511498a0cb1501e9eadf298a72798ea54b96be3089d8925aead261",
     "estimatedResident": 5760000
   },
   {
@@ -5683,9 +6079,9 @@
     "rights": "Photographed in the game. Includes the horse under CC BY 4.0, \"1801005 - Ping Pong\" by artylobster, modified",
     "modification": "Still from the game, WebP",
     "status": "runtime",
-    "bytes": 12094,
-    "gzip": 12117,
-    "sha256": "b5663c4d6a82e09dae227a4aa4c4451b824890aaa543a8891f95a0a6d0e6776c",
+    "bytes": 11362,
+    "gzip": 11385,
+    "sha256": "88c60840a1028812844f2d4c07027ed9f5235127230dc587af16d570a89b00c5",
     "estimatedResident": 345600
   },
   {
@@ -5695,9 +6091,9 @@
     "rights": "Photographed in the game. Includes the horse under CC BY 4.0, \"1801005 - Ping Pong\" by artylobster, modified",
     "modification": "Still from the game, WebP",
     "status": "runtime",
-    "bytes": 115852,
-    "gzip": 115910,
-    "sha256": "24b6f9a014d6223fcb4e0d0ba91a34c925ae78655e313c84b60ff904e4436fce",
+    "bytes": 119388,
+    "gzip": 119446,
+    "sha256": "b53709614d3b84a5e9b88902835023d1cf8d0256db5552d306878030dfdf0c8f",
     "estimatedResident": 5760000
   },
   {
@@ -5707,9 +6103,9 @@
     "rights": "Photographed in the game. Includes the horse under CC BY 4.0, \"1801005 - Ping Pong\" by artylobster, modified",
     "modification": "Still from the game, WebP",
     "status": "runtime",
-    "bytes": 13964,
-    "gzip": 13987,
-    "sha256": "99d61ff09f519813d4af69dc991229c90910e99303527286d9461404c44abfc4",
+    "bytes": 12024,
+    "gzip": 12047,
+    "sha256": "810214ad64abc839e163e7e7fe6a3953404b61eb36eb4e6c84ef83d0fa4795f1",
     "estimatedResident": 345600
   },
   {
@@ -5719,9 +6115,9 @@
     "rights": "Photographed in the game. Includes the horse under CC BY 4.0, \"1801005 - Ping Pong\" by artylobster, modified",
     "modification": "Still from the game, WebP",
     "status": "runtime",
-    "bytes": 155528,
-    "gzip": 155596,
-    "sha256": "7d49c014658439b99aa50c4440809707e94e34f9f12f78384289cad0b0473d57",
+    "bytes": 147164,
+    "gzip": 147227,
+    "sha256": "5aedc7a40b7b5a4e1df8c99caf6d491a7a874c17833655d14a8706c8dd6ccf86",
     "estimatedResident": 5760000
   },
   {
@@ -5731,9 +6127,9 @@
     "rights": "Photographed in the game. Includes the horse under CC BY 4.0, \"1801005 - Ping Pong\" by artylobster, modified",
     "modification": "Still from the game, WebP",
     "status": "runtime",
-    "bytes": 8128,
-    "gzip": 8151,
-    "sha256": "f6ee82c1d6df9a2302a593d3c84660b8df80454e5cfb11e9b475d6449c776878",
+    "bytes": 18362,
+    "gzip": 18390,
+    "sha256": "2bdfc14f8452ff452e6d378d8f47d17009fa554681df07ef6c93b77d47c5c92b",
     "estimatedResident": 345600
   },
   {
@@ -5743,9 +6139,9 @@
     "rights": "Photographed in the game. Includes the horse under CC BY 4.0, \"1801005 - Ping Pong\" by artylobster, modified",
     "modification": "Still from the game, WebP",
     "status": "runtime",
-    "bytes": 126966,
-    "gzip": 127024,
-    "sha256": "54dc7590d35e3d5dcdd0c333df99906c2f9c1d5ee0fce6653fe0efae2f15766e",
+    "bytes": 201580,
+    "gzip": 201663,
+    "sha256": "c9b7b44ca48da89937feb9f5c2f32265eddb14b05d9bd200b3f7148cf2c29dcd",
     "estimatedResident": 5760000
   },
   {
@@ -5755,9 +6151,9 @@
     "rights": "Photographed in the game. Includes the horse under CC BY 4.0, \"1801005 - Ping Pong\" by artylobster, modified",
     "modification": "Still from the game, WebP",
     "status": "runtime",
-    "bytes": 23842,
-    "gzip": 23870,
-    "sha256": "67d4c1a5001fba481851604d4a212bea02ed0b0111252e688a02fbfe5cd589da",
+    "bytes": 26424,
+    "gzip": 26452,
+    "sha256": "0490d36875167fb7c61b08572aeba881976c598f5db9af450e714f0874079c68",
     "estimatedResident": 345600
   },
   {
@@ -5767,9 +6163,9 @@
     "rights": "Photographed in the game. Includes the horse under CC BY 4.0, \"1801005 - Ping Pong\" by artylobster, modified",
     "modification": "Still from the game, WebP",
     "status": "runtime",
-    "bytes": 227362,
-    "gzip": 227450,
-    "sha256": "d01fb8188e58eeb29a2ea490cb159313f8b3f0dfc1b6c2e59c6e3b28ef5c4d7f",
+    "bytes": 273198,
+    "gzip": 273301,
+    "sha256": "288199dff654d14775792ae0216283671afffefd9b248bab695742b798127447",
     "estimatedResident": 5760000
   },
   {
@@ -5779,9 +6175,9 @@
     "rights": "Photographed in the game. Includes the horse under CC BY 4.0, \"1801005 - Ping Pong\" by artylobster, modified",
     "modification": "Still from the game, WebP",
     "status": "runtime",
-    "bytes": 15908,
-    "gzip": 15931,
-    "sha256": "a81d8c56e4efd34ccf1a0af325cb7451bdd81b91fcff8255c1c07810617346d0",
+    "bytes": 15816,
+    "gzip": 15839,
+    "sha256": "87d3aa163b1dfd0ca89a32f580f2aec6349702cf946fb9d5a9d4bf51063f1cc9",
     "estimatedResident": 345600
   },
   {
@@ -5791,9 +6187,9 @@
     "rights": "Photographed in the game. Includes the horse under CC BY 4.0, \"1801005 - Ping Pong\" by artylobster, modified",
     "modification": "Still from the game, WebP",
     "status": "runtime",
-    "bytes": 176244,
-    "gzip": 176317,
-    "sha256": "b0d331394cde31db750034b0b846737563c8d57fbef9840b39a9933f40bd722f",
+    "bytes": 149098,
+    "gzip": 149166,
+    "sha256": "6565a69101b0abe4ed6fb3bd5de788086bc3d2b9b927837fd3cc501c7622e153",
     "estimatedResident": 5760000
   },
   {
@@ -5803,9 +6199,9 @@
     "rights": "Photographed in the game. Includes the horse under CC BY 4.0, \"1801005 - Ping Pong\" by artylobster, modified",
     "modification": "Still from the game, WebP",
     "status": "runtime",
-    "bytes": 17728,
-    "gzip": 17756,
-    "sha256": "68397ae97ade923220735ee3a237d106ffc655e0ac4d19551dd743f66bb9874f",
+    "bytes": 15016,
+    "gzip": 15039,
+    "sha256": "a378d3329a0e743dd4be227064c2e7b75eec29b5fedf882838994384b08e8fbd",
     "estimatedResident": 345600
   },
   {
@@ -5815,9 +6211,9 @@
     "rights": "Photographed in the game. Includes the horse under CC BY 4.0, \"1801005 - Ping Pong\" by artylobster, modified",
     "modification": "Still from the game, WebP",
     "status": "runtime",
-    "bytes": 187052,
-    "gzip": 187130,
-    "sha256": "9660d0b298ec1fd0e4851044215636d461a86cd9f50e899f963c236a4103ccde",
+    "bytes": 133086,
+    "gzip": 133149,
+    "sha256": "d28c92a7d8931dedc721258c8f8593314e83430ca64c99b5c14396f5afe093df",
     "estimatedResident": 5760000
   },
   {
@@ -5827,9 +6223,9 @@
     "rights": "Photographed in the game. Includes the horse under CC BY 4.0, \"1801005 - Ping Pong\" by artylobster, modified",
     "modification": "Still from the game, WebP",
     "status": "runtime",
-    "bytes": 21024,
-    "gzip": 21052,
-    "sha256": "8fde550b98853f3eb13955c763ca29c7e09a8ad8c03d59bc1849f7fd429f2118",
+    "bytes": 20200,
+    "gzip": 20228,
+    "sha256": "bab24ccebec1d366b672a73a39b4b1d12d3e7e77af1c33dfb849cb93be21a0fe",
     "estimatedResident": 345600
   },
   {
@@ -5839,9 +6235,9 @@
     "rights": "Photographed in the game. Includes the horse under CC BY 4.0, \"1801005 - Ping Pong\" by artylobster, modified",
     "modification": "Still from the game, WebP",
     "status": "runtime",
-    "bytes": 229382,
-    "gzip": 229473,
-    "sha256": "dc31e9598d8f1af4fa9c624d47d974c05ea6bd4560a8797c09705a92b826453e",
+    "bytes": 189844,
+    "gzip": 189922,
+    "sha256": "d3a4c8c4dbdc2053cc21d30a29a062bcac06dcb799829a7b437fd4fc810521fd",
     "estimatedResident": 5760000
   },
   {
@@ -5851,9 +6247,9 @@
     "rights": "Photographed in the game. Includes the horse under CC BY 4.0, \"1801005 - Ping Pong\" by artylobster, modified",
     "modification": "Still from the game, WebP",
     "status": "runtime",
-    "bytes": 14240,
-    "gzip": 14263,
-    "sha256": "cb1a1a0c683ef7c24e94cbf87b53d76d5292d5b1acaf55ce8d0e825b8e010380",
+    "bytes": 15652,
+    "gzip": 15675,
+    "sha256": "1d5f14c7041d171e41d6865985e11aab44652942413784f278766df5c26adaf9",
     "estimatedResident": 345600
   },
   {
@@ -5863,9 +6259,9 @@
     "rights": "Photographed in the game. Includes the horse under CC BY 4.0, \"1801005 - Ping Pong\" by artylobster, modified",
     "modification": "Still from the game, WebP",
     "status": "runtime",
-    "bytes": 170130,
-    "gzip": 170203,
-    "sha256": "09f30c6a64780dcd19c3e0fd7b81694bfc74d655413aaf61990e29d9c47860fd",
+    "bytes": 128822,
+    "gzip": 128880,
+    "sha256": "ba8a4e3d5d4a804dca08f7ec1ed56674e8be2fa5ba598698f8f4f2fe028dd668",
     "estimatedResident": 5760000
   },
   {
@@ -5887,9 +6283,9 @@
     "rights": "Photographed in the game. Includes the horse under CC BY 4.0, \"1801005 - Ping Pong\" by artylobster, modified",
     "modification": "Still from the game, WebP",
     "status": "runtime",
-    "bytes": 91472,
-    "gzip": 91520,
-    "sha256": "b96dea1f1f8c67102dda558fa6626281204a4efc2c02c2d9f44ae8c43ede3742",
+    "bytes": 91914,
+    "gzip": 91962,
+    "sha256": "6c0eb1dce0adf243670a83aaaa3f308b348d2f395713ce2e978a918af1f0edc4",
     "estimatedResident": 5760000
   },
   {
@@ -5899,9 +6295,9 @@
     "rights": "Photographed in the game. Includes the horse under CC BY 4.0, \"1801005 - Ping Pong\" by artylobster, modified",
     "modification": "Still from the game, WebP",
     "status": "runtime",
-    "bytes": 26912,
-    "gzip": 26940,
-    "sha256": "c5a5b2d71bcc6669de2366695c83d87be824d04039dd1d28b226545183205b92",
+    "bytes": 26608,
+    "gzip": 26636,
+    "sha256": "fc984b400c273da00f626503d5453885c45de4d4de9184cac8cbe41033f0f543",
     "estimatedResident": 345600
   },
   {
@@ -5911,9 +6307,9 @@
     "rights": "Photographed in the game. Includes the horse under CC BY 4.0, \"1801005 - Ping Pong\" by artylobster, modified",
     "modification": "Still from the game, WebP",
     "status": "runtime",
-    "bytes": 240156,
-    "gzip": 240249,
-    "sha256": "85392be2ff37e4ec9b1bacb72c22df42fba1ba989c98d79fa7940191fff25c9d",
+    "bytes": 242214,
+    "gzip": 242307,
+    "sha256": "c5f599c8a9b6973b0c173133fb275fc081e35590c9f679de3327dc1902bb2a17",
     "estimatedResident": 5760000
   },
   {
@@ -6019,9 +6415,9 @@
     "rights": "Photographed in the game. Includes the horse under CC BY 4.0, \"1801005 - Ping Pong\" by artylobster, modified",
     "modification": "Still from the game, WebP",
     "status": "runtime",
-    "bytes": 16240,
-    "gzip": 16263,
-    "sha256": "7a3400f5be566bf91cf7543c20c8af620062eeec4f10841973e9d241ffb4c625",
+    "bytes": 16156,
+    "gzip": 16179,
+    "sha256": "d5b4b07f2b18d0ec4d51ca12213e27cacf2a8fc43e60ceab955df43e620a0a21",
     "estimatedResident": 345600
   },
   {
@@ -6031,9 +6427,9 @@
     "rights": "Photographed in the game. Includes the horse under CC BY 4.0, \"1801005 - Ping Pong\" by artylobster, modified",
     "modification": "Still from the game, WebP",
     "status": "runtime",
-    "bytes": 141520,
-    "gzip": 141583,
-    "sha256": "5ab1d245b156c9459ed3b2f1c008b1f0f50095da47be034d4a9d485106845b8e",
+    "bytes": 140762,
+    "gzip": 140825,
+    "sha256": "fb05be7ab2b3ebcd9a0fe3d6a73cd21976ec0ca8537512163fdf5d6d55e3898c",
     "estimatedResident": 5760000
   },
   {
@@ -6091,9 +6487,9 @@
     "rights": "Photographed in the game. Includes the horse under CC BY 4.0, \"1801005 - Ping Pong\" by artylobster, modified",
     "modification": "Still from the game, WebP",
     "status": "runtime",
-    "bytes": 161260,
-    "gzip": 161328,
-    "sha256": "4db54c5fdadaa56a6191bfbff03a287897d637e4fdec1a1f8c822a36a032bfcf",
+    "bytes": 129690,
+    "gzip": 129748,
+    "sha256": "4298f7352443b4d01aea9b5b5e56f40eb2770249fb08a3257cae3bea21b04512",
     "estimatedResident": 5760000
   },
   {
