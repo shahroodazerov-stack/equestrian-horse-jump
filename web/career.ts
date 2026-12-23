@@ -4,12 +4,14 @@
 import {counted,say,tr} from '../content/text'
 import {bell,dice,horseNames,nations,pickOf} from '../content/people'
 import {visit} from '../content/circuit'
+import {climateOf} from '../content/climate'
 import {calendar,closing,distance,inWeek,opening,places,series,showOf,type Show,type Tour} from '../content/season-plan'
 import {hooks as yard} from './yard/hooks'
 import type {Course} from '../content/courses'
 import {checkedRecord,checkedSlot,recordOf,type HorseRecord,type Slot} from '../content/horse'
 import {classes,courseOf,phaseEnd,pointsOf,prizeOf,settle,sheets,stageName,standings,teamPrize,teams,through,tourPoints,type Class,type Row,type Standing,type Team} from './contest'
 import {checkedMemory,checkedPlan} from './career/saved'
+import {forecast} from './light/conditions'
 import {cast,type Memory,type Who} from './career/facts'
 import type {Plan} from './career/plan'
 import {lineups,type Lineup,newYear,people,ranking,stamp,travelled,weather,worth,type Rank,type Sheet,type World} from './rivals'
@@ -260,7 +262,17 @@ export function rideOf(c:Career,t:Ticket):Course{
  const y=c.state!,at=places[t.show.place],entry={mount:t.horse.look,rider:y.rider,name:y.name,team:y.team,horse:t.horse.name}
  // The strap and the results page name the class, not the track.
  const round=stageName(t.cls,t.stage),name=[at.city,t.cls.name+(round?', '+round.toLowerCase():'')].join(' · ')
- return {...(at.land?t.course:visit(t.course,at.site!,t.horse.look,at.sand,at.site===0&&t.cls.kind==='grandprix')),entry,name}
+ const course=at.land?t.course:visit(t.course,at.site!,t.horse.look,at.sand,at.site===0&&t.cls.kind==='grandprix'),conditions=skyOf(c,t.show,course)
+ return {...course,...(conditions?{conditions}:{}),entry,name}
+}
+// The weather of a show: one draw for all its classes, from the climate of the
+// place in the month of the show, so that everyone rides in the same rain. It is
+// drawn again from the save each time and kept nowhere but in the replay. The
+// career rides on the old riding, which does not feel the ground: here rain is a
+// picture, and the times of the others need no change.
+export function skyOf(c:Career,s:Show,course:Course){
+ const at=climateOf(course),y=c.state!
+ return at&&!at.hall?forecast(course,Math.floor(dice(y.seed,'weather',y.visit?.season??c.season,s.id)()*2**32)):undefined
 }
 // The class as it stands, with your rounds among the others.
 export function rowsOf(y:State,l:Live):Row[]{
