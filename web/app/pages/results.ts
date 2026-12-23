@@ -17,6 +17,7 @@ import {empty} from '../../sim'
 import {cover,report} from '../../interface/report'
 import {btn,panel} from '../../ui'
 import {Ride} from '../../vault'
+import {ceremony} from '../../show/honour/stage'
 import {page} from '../flow'
 import {entrant,entryName,eventLabel,ordinal,primary,stat,table,teamFlag,time,titleOf} from '../format'
 import {drawn,dueFrame} from '../loop'
@@ -57,6 +58,8 @@ export function fieldReport(ride:Ride){
 // Jumping and cross-country are written on the report of web/interface. The
 // sheet of marks below is for dressage.
 export function results(){
+ // First the horses come back in, if there is a prize to give. web/show/honour.
+ if(ceremony())return
  // After a career round Esc leads back to the show, not out of the career.
  page('results',app.course.entry?'career':'home')
  if(app.course.mode===1)marks();else report()

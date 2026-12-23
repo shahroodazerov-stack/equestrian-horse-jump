@@ -1,6 +1,7 @@
 // Programme music and the hillside. The stand has its own bed in sound/bed.ts. No sound here contains game commands.
 // Decoding never blocks the first ride. A late download can only fill the cache.
 // Only an active scene is allowed to start a source.
+import {release} from './sound/sounding'
 type Song='before-the-bell'|'hillside'
 type Bed={node:AudioBufferSourceNode,gain:GainNode,level:number}
 export class Recordings {
@@ -30,7 +31,7 @@ export class Recordings {
   const now=this.a.currentTime,decay=key==='before-the-bell'?.042:.015
   if(key==='before-the-bell')this.menuOffset=(now-this.menuStart+this.menuOffset)%bed.node.buffer!.duration
   bed.gain.gain.setTargetAtTime(0,now,decay)
-  bed.node.stop(now+decay*6)
+  release(this.a,[[bed.node,[bed.gain]]],decay*6)
   this.beds.delete(key)
  }
  clear(){

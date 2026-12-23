@@ -1,0 +1,42 @@
+// What stands in the ring besides the fences: trees, hedges, flower boxes, the
+// table with the prizes. Whoever plants it writes it into the scene, and here it is
+// read once a place is finished. So whatever runs through the ring after the round,
+// and every camera on the ground, knows where it can go and what it can see.
+import type {Object3D} from 'three'
+import type {Course} from '../../content/courses'
+import {turned,type Disc} from '../arena/ring-plan'
+import {onVenue} from '../venue/parts'
+import {chart,type Free} from './plan'
+const {hypot,max,min,ceil}=Math
+const name=(c:Course)=>c.id+' '+(c.circuit?.site??'')
+let ground:{of:string,things:Disc[],free?:Free}={of:'',things:[]}
+export const things=(c:Course)=>name(c)===ground.of?ground.things:[]
+// The garden in each corner, see web/corners.ts.
+const corner=[-1,1].flatMap(x=>[-1,1].map((z):Disc=>({x:x*42,z:z*57,r:2.7,h:2.4})))
+export function survey(c:Course,scene:Object3D){
+ const list:Disc[]=[...scene.userData.ringThings?.things??[]]
+ if(c.mode===0||c.mode===3)list.push(...corner)
+ // The boxes of flowers beside the fences, as a row of circles.
+ for(const o of scene.children)if(o.name==='Flower border'){
+  const [a,b]=o.userData.half as [number,number],n=ceil(a/b),r=b*1.15
+  list.push(...turned(Array.from({length:n},(_,i)=>({x:(i-(n-1)/2)*2*(a-b)/max(1,n-1),z:0,r,h:.95})),o.position.x,o.position.z,o.rotation.y))
+ }
+ ground={of:name(c),things:list}
+}
+onVenue('ground',({scene,course})=>{survey(course,scene);return undefined})
+// Metres of free ground round a point, up to four.
+export function free(c:Course,x:number,y:number){
+ if(name(c)!==ground.of)ground={of:name(c),things:[]}
+ return (ground.free??=chart(c,ground.things))(x,y)
+}
+// Metres by which a line of sight clears what is planted. Below 0 it is hidden.
+export function open(c:Course,from:readonly number[],to:readonly number[]){
+ let best=9
+ const dx=to[0]-from[0],dz=to[2]-from[2],long=dx*dx+dz*dz||1
+ for(const t of things(c)){
+  const u=((t.x-from[0])*dx+(t.z-from[2])*dz)/long;if(u<=0||u>=1)continue
+  const side=hypot(from[0]+dx*u-t.x,from[2]+dz*u-t.z)-t.r;if(side>=best)continue
+  best=min(best,max(side,from[1]+(to[1]-from[1])*u-t.h-.1))
+ }
+ return best
+}

@@ -1,6 +1,7 @@
 import type {Course} from '../../content/courses'
 import {stops} from '../../content/circuit'
-import {people} from './answers'
+import {St} from '../../content/ride-events'
+import {people,biggest} from './answers'
 // Who is there and what it sounds like to stand among them. The size comes from
 // the stands, and a class below 1.30 m is ridden before the lunch break: three in
 // ten have not come yet.
@@ -24,6 +25,8 @@ export function talk(s:Float32Array,c:Course){
  if(c.mode===1)return .3
  const jumps=c.g.length>1,next=s[24]
  if(!jumps||c.mode===2)return .6
+ // The rider lies on the ground, or the horse did: not a sound, until the end.
+ if(s[St.Down]>0||s[29]===8||s[29]===5)return 0
  // The last seconds before the first fence, wherever the start line is.
  if(!s[30]&&s[28]<1){
   const a=c.g[0].p,b=c.g[1].p,line=s[25]<0?Math.hypot(a[0]-s[1],a[1]-s[2])+Math.hypot(b[0]-a[0],b[1]-a[1]):Math.hypot(b[0]-s[1],b[1]-s[2])
@@ -38,9 +41,15 @@ export function talk(s:Float32Array,c:Course){
  }
  const faults=s[27],last=lastOf(c),done=s[30]/Math.max(1,c.g.length-2)
  if(next===last&&s[27]<=4)return faults?.3:0
- // They follow a clear round more closely the longer it lasts. After a rail they
- // sit back and tell each other about it.
- return Math.min(.95,.6-(faults?0:.2*smooth(.45,.9,done))+.07*Math.min(3,down)+.3*fresh+.1*Math.min(2,s[28]))
+ // Behind the last fence nothing can go wrong any more.
+ if(next>last)return .95
+ // Between the lines they talk about what they have seen, a little less the longer
+ // a round stays clear. They stop when he turns to the next fence, and in front of
+ // a combination and over the biggest oxer they stop altogether.
+ const g=c.g[next],left=s[19]>=0?0:Math.max(0,Math.hypot(g.p[0]-s[1],g.p[1]-s[2])-2)/Math.max(3,s[4])
+ const open=Math.min(1,.88-(faults?0:.14*smooth(.45,.9,done))+.04*Math.min(3,down)+.1*Math.min(2,s[28])),hush=g.part||next===biggest(c)?.02:.16
+ // A rail that has just come down is talked about even before the next fence.
+ return Math.max(hush+(open-hush)*smooth(1.2,2.8,left),.55*fresh+.12)
 }
 const lasts=new WeakMap<Course,number>()
 function lastOf(c:Course){

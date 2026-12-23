@@ -32,7 +32,7 @@ import {schooling,xc} from '../../content/courses'
  console.log('Takes without a repeat',n)
 }
 
-const files=Object.assign({},...['rail','hooves','crowd','stand','horse'].map(k=>JSON.parse(readFileSync(`public/sound/${k}.json`,'utf8')).takes)) as Record<string,{loud:number}>
+const files=Object.assign({},...['rail','hooves','crowd','stand','horse','moments'].map(k=>JSON.parse(readFileSync(`public/sound/${k}.json`,'utf8')).takes)) as Record<string,{loud:number}>
 const has=(g:string,k:number)=>assert.ok(files[g+'-'+k],`No take ${g} ${k}`)
 const feet=['grass','sand','earth','water']
 let rounds=0,refusals=0,rubs=0,knocks=0,falls=0,answers=0,contacts=0

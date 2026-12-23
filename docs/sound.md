@@ -7,7 +7,8 @@
 | Hooves, jump poles, breath, tack, scuffs | [Real recordings](sound-packs.md), cut, filtered and layered. Nothing generated |
 | Murmur, hush, breath, groan and applause of the stand | [Real recordings](sound-packs.md#the-murmur) as well |
 | What plays until those have loaded | [Older recordings](field-audio.md) under a computed low end |
-| Bell, count-in and menu sounds | Computed while the game runs |
+| Bell and count-in | Computed while the game runs |
+| A brass plate, a latch, leather and paper in the menus | [Real recordings](sound-packs.md#the-menus) |
 | Menu music, the hillside | Generated with Suno, listed below |
 | Freestyle score | Computed from written notes |
 

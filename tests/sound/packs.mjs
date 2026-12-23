@@ -5,9 +5,9 @@ import assert from 'node:assert/strict'
 import {readFileSync,statSync} from 'node:fs'
 import {chromium} from 'playwright'
 import {transformWithEsbuild} from 'vite'
-const packs=['rail','hooves','crowd','stand','horse'],file=k=>`public/sound/${k}.${k==='stand'?'mp3':'flac'}`,index=Object.fromEntries(packs.map(k=>[k,JSON.parse(readFileSync(`public/sound/${k}.json`,'utf8'))]))
-const bytes=packs.reduce((n,k)=>n+statSync(file(k)).size,0)
-assert.ok(bytes<8e6)
+const packs=['rail','hooves','crowd','stand','horse','moments','menu'],file=k=>`public/sound/${k}.${k==='stand'?'mp3':'flac'}`,index=Object.fromEntries(packs.map(k=>[k,JSON.parse(readFileSync(`public/sound/${k}.json`,'utf8'))]))
+const weight=(...of)=>of.reduce((n,k)=>n+statSync(file(k)).size,0),bytes=weight(...packs)
+assert.ok(weight('rail','hooves','crowd','stand','horse')<8e6&&weight('moments','menu')<1.5e6)
 const {code}=await transformWithEsbuild(readFileSync('web/sound/pack.ts','utf8'),'pack.ts')
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM??'/opt/pw-browsers/chromium',args:['--no-sandbox']})
 try{
@@ -30,7 +30,7 @@ try{
    return {rate:t.buffer.sampleRate,seconds:t.buffer.duration,first:x[0],last:x.at(-1),top,onset,loud:t.loud,finite:x.every(Number.isFinite)}
   })
  },names)
- const swells=['gasp','groan','mass','rub','rollgrass','rollsand','open','hall','few','kids','far','clap','some','one','roar','ooh','bark','flag','neigh','puff','blow','snort','grunt','creak','ring','iron','brush','drag']
+ const swells=['gasp','groan','mass','rub','rollgrass','rollsand','open','hall','few','kids','far','clap','some','one','roar','ooh','bark','flag','neigh','puff','blow','snort','grunt','creak','ring','iron','brush','drag','huff','scrape','scrapesand','skid','skidsand','heave','slide','page','paper','back']
  const names=packs.flatMap(k=>Object.keys(index[k].takes)),got=await load(names),worst={}
  names.forEach((id,i)=>{
   const t=got[i],pack=index[packs.find(k=>index[k].takes[id])],group=id.slice(0,id.lastIndexOf('-'))
@@ -42,12 +42,14 @@ try{
   // A crowd swells, a breath begins softly, leather and rings stir and a rub slides. Everything else is a
   // blow and has to sound on the tick it is asked for.
   if(!swells.includes(group))assert.ok(t.onset<.004,`${id} is ${(t.onset*1000).toFixed(1)} ms late`)
+  // The menus answer a hand: 30 ms from the call to the ear, the soft ones too.
+  if(index.menu.takes[id])assert.ok(t.onset<.026,`${id} is ${(t.onset*1000).toFixed(1)} ms late`)
   worst[group]=Math.max(worst[group]??0,+(t.onset*1000).toFixed(1))
  })
  const count=g=>names.filter(n=>n.startsWith(g+'-')).length
  for(const g of ['rub','knock','rattle','loose','fallgrass','fallsand','clash','hopgrass','hopsand','gasp','groan'])assert.ok(count(g)>=8,'Too few of '+g)
  for(const g of ['turf','sand','wet','water','wood','road'])assert.equal(count(g),16)
- for(const [g,n] of Object.entries({open:4,hall:3,few:3,kids:2,far:2,clap:7,some:7,one:12,roar:6,ooh:8,bark:5,flag:4,neigh:3,puff:28,blow:6,snort:6,grunt:6,creak:14,ring:14,iron:6,brush:14,drag:14}))assert.equal(count(g),n,g)
+ for(const [g,n] of Object.entries({open:4,hall:3,few:3,kids:2,far:2,clap:7,some:7,one:12,roar:6,ooh:8,bark:5,flag:4,neigh:3,puff:28,blow:6,snort:6,grunt:6,creak:14,ring:14,iron:6,brush:14,drag:14,huff:8,scrape:8,scrapesand:8,skid:6,skidsand:6,fallen:5,fallensand:5,swing:12,heave:8,thud:10,slide:6,press:6,page:5,paper:6,back:5}))assert.equal(count(g),n,g)
  // One pack that does not arrive leaves the others as they are.
  missing='sound/crowd.flac'
  const rest=await load(['gasp-0','knock-0','turf-0']);assert.equal(rest[0],null);assert.ok(rest[1]&&rest[2])
