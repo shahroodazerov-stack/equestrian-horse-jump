@@ -329,8 +329,8 @@ details p{margin-bottom:.6em}
 #insight{display:block;margin:.7em .3em .15em}
 .framing>:not(.photo){display:none!important}
 .photo{position:absolute;inset:auto var(--edge) 3.4vh;display:flex;align-items:end;justify-content:space-between;gap:1rem 2rem;flex-wrap:wrap;background:var(--plate);padding:.9em 1.2em;pointer-events:auto}
-.photo .dials{display:flex;flex-wrap:wrap;gap:.4em 2.2em}
-.photo label{display:grid;grid-template-columns:1fr auto;gap:0 1em;width:8.4rem}
+.photo .dials{flex:1 1 24rem;display:grid;grid-template-columns:repeat(4,minmax(0,8.4rem));gap:.4em 1.6em}
+.photo label{display:grid;grid-template-columns:1fr auto;gap:0 .6em;white-space:nowrap}
 .photo label input{grid-column:1/3;grid-row:2;width:100%}
 .photo label output{text-align:right;font-weight:600}
 /* Results */
@@ -402,6 +402,7 @@ body.hc .panel:after{background:#060908f0!important}
  .arrive.panel:after{background:linear-gradient(0deg,#0a0f0cf2 0%,#0a0f0cb3 60%,#0a0f0c40)!important}
 }
 @media (max-width:760px) and (max-aspect-ratio:10/11){
+ .photo .dials{flex-basis:100%;grid-template-columns:1fr 1fr}
  .strap .tagline{display:none}
  .strap .tagline.warn{display:flex}
 }
