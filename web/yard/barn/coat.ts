@@ -47,7 +47,7 @@ export function dusty(l:Loose,soil:number,seed=1,shine=.2){
  material.onBeforeCompile=(s,q)=>{
   before(s,q);Object.assign(s.uniforms,{coatMap:{value:map},twitch_:twitch,clock_:clock})
   s.vertexShader='varying vec3 dustAt;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n dustAt=position;')
-  s.fragmentShader=`varying vec3 dustAt;uniform sampler2D coatMap;uniform vec4 twitch_;uniform float clock_;float dust_,laid_,cake_,grit_;
+  s.fragmentShader=`varying vec3 dustAt;uniform sampler2D coatMap;uniform vec4 twitch_;uniform float clock_;float dust_,laid_,cake_,grit_,tufts_;
    float dh_(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
    float dn_(vec3 p){p=vec3(.80*p.x-.36*p.y+.48*p.z,.60*p.x+.48*p.y-.64*p.z,.80*p.y+.60*p.z);vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(dh_(i),dh_(i+vec3(1,0,0)),f.x),mix(dh_(i+vec3(0,1,0)),dh_(i+vec3(1,1,0)),f.x),f.y),mix(mix(dh_(i+vec3(0,0,1)),dh_(i+vec3(1,0,1)),f.x),mix(dh_(i+vec3(0,1,1)),dh_(i+vec3(1,1,1)),f.x),f.y),f.z);}
   `+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
@@ -59,7 +59,10 @@ export function dusty(l:Loose,soil:number,seed=1,shine=.2){
     laid_=own_.y*2.-1.;dust_=clamp(own_.x*1.15-.25*(n_-.4)*step(.02,own_.x),0.,1.);
     // Dust sits on the tips of the hair. Mud holds them together in scales.
     float m_=dn_(dustAt*19.+2.5*n_)*.5+dn_(dustAt*47.)*.3+dn_(dustAt*120.)*.2;cake_=smoothstep(.62,1.02,dust_+.70*(m_-.5));
-    float shows_=dust_*mix(.38+.95*grit_,1.,far_*.6);
+    // A dusty coat stands up in tufts, a finger wide and longer with the hair.
+    vec3 tuft_=vec3(.80*dustAt.x+.60*dustAt.y,.80*dustAt.y-.60*dustAt.x,dustAt.z);
+    float t_=dn_(tuft_*vec3(26.,96.,70.)+1.5*n_)*.6+dn_(tuft_*vec3(60.,230.,150.))*.4;tufts_=mix(1.,.62+.80*smoothstep(.22,.80,t_),(1.-smoothstep(.0035,.010,length(fwidth(dustAt))))*min(1.,dust_*1.6)*(1.-.5*max(0.,laid_)));
+    float shows_=dust_*mix(.38+.95*grit_,1.,far_*.6)*mix(1.,tufts_,.8);
     vec3 tone_=mix(vec3(.232,.214,.166),vec3(.170,.122,.078)*(.72+.6*n_),cake_);
     float light_=dot(diffuseColor.rgb,vec3(.3,.6,.1));tone_=mix(tone_,tone_*.62,smoothstep(.2,.45,light_));
     diffuseColor.rgb=mix(diffuseColor.rgb,tone_,clamp(shows_*.60+cake_*.34,0.,.92));
@@ -67,6 +70,7 @@ export function dusty(l:Loose,soil:number,seed=1,shine=.2){
     diffuseColor.rgb*=1.-.22*max(0.,-laid_)*(.6+.8*grit_);
     // Clean and laid flat, the coat is deeper in colour than on the tray.
     diffuseColor.rgb=mix(diffuseColor.rgb,pow(diffuseColor.rgb,vec3(1.06))*vec3(1.06,.98,.92),max(0.,laid_)*(1.-dust_));
+    diffuseColor.rgb*=mix(1.,tufts_,.55);
     #ifdef HIDE_RICH
      hideDye=diffuseColor.rgb;
     #endif

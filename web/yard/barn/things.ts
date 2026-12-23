@@ -93,7 +93,7 @@ function beech(){
 function bristle(){
  const m=new T.MeshStandardMaterial({color:0xffffff,roughness:.5,side:T.DoubleSide})
  return placed(dress(m,'x',{},'',`
-  diffuseColor.rgb=mix(vec3(.33,.205,.095),vec3(.66,.49,.285),trim.r*.75+.35*(trim.g-.5))*trim.a*1.15;
+  diffuseColor.rgb=mix(vec3(.43,.285,.140),vec3(.80,.62,.375),clamp(trim.r*.75+.45*(trim.g-.4),0.,1.))*trim.a*1.2;
  `,'',''),'bristle')
 }
 function straw(){
