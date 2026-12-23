@@ -4,7 +4,8 @@
 //   npx tsx tools/shoot/rider-clay.ts OUT.png '{"type":21,"value":0.8,"side":-1}' '{"times":[0,0.1],"views":["side","quarter"]}'
 // First the event at second nought (tests/people/jolt-kit.ts), then the sheet: times in
 // seconds, views side, other, quarter, behind, front, top or [x,y,z, x,y,z, fov], W, H,
-// cols, who 0 to 2, high for the full models, world to stand still while the horse goes on.
+// cols, who 0 to 2, high for the full models, world to stand still while the horse goes on,
+// follow to stay with a rider who has come off.
 import {writeFileSync} from 'node:fs'
 import {deflateSync} from 'node:zlib'
 import * as T from 'three'
@@ -20,6 +21,7 @@ views.forEach((view,row)=>times.forEach((t,k)=>{
  show(scene,t)
  const X=k%cols*W,Y=(row*deep+Math.floor(k/cols))*H,near=new Float32Array(W*H).fill(1e9),e=typeof view==='string'?eyes[view]:view
  const home=o.world?new T.Vector3(...o.world as [number,number,number]):actor.root.position.clone()
+ if(o.follow&&actor.way.fallen)home.lerp(actor.way.fallen.at.clone().setY(actor.root.position.y),Math.min(1,actor.way.fallen.since/.6))
  const cam=new T.PerspectiveCamera(e[6],W/H,.1,100);cam.position.set(e[0],e[1],e[2]).add(home);if(view==='top')cam.up.set(1,0,0);cam.lookAt(e[3]+home.x,e[4]+home.y,e[5]+home.z);cam.updateMatrixWorld();cam.updateProjectionMatrix()
  const sun=new T.Vector3(e[0]*.08+.35,.8,Math.sign(e[2]||1)*.5).normalize(),both=true
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=((Y+y)*W*cols+X+x)*3;v.set(2*x/W-1,1-2*y/H,.5).unproject(cam).sub(cam.position).normalize();let l=175

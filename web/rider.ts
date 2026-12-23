@@ -320,7 +320,7 @@ export function rider(which:number,mode:number,low:boolean,kit:Rider){
  // back on the boot.
  const irons:(T.Matrix4|undefined)[]=[undefined,undefined]
  function iron(side:number,m?:T.Matrix4){irons[side]=m}
- function drive(torso:T.Object3D,lumbar:T.Matrix4,thoracic:T.Matrix4,head:T.Object3D,limbs:Limb[],life:{gaze:number,raise:number,close:number,swing:number}){
+ function drive(torso:T.Object3D,lumbar:T.Matrix4,thoracic:T.Matrix4,head:T.Object3D,limbs:Limb[],life:{gaze:number,raise:number,close:number,swing:number},loose=false){
   torso.updateMatrix();head.updateMatrix()
   A.multiplyMatrices(torso.matrix,trunk0);set(at.Pelvis,A)
   const pelvis=at.Pelvis.matrix
@@ -346,7 +346,7 @@ export function rider(which:number,mode:number,low:boolean,kit:Rider){
    n.copy(a.turn).transformDirection(at['Hand'+S].matrix);basis(el,u.copy(wr).sub(el),n,B).multiply(a.fore)
    set(at['Twist'+S],B)
    const hp=l.thigh.position,kn=l.shin.position,an=l.shoe.position
-   n.crossVectors(n2.copy(kn).sub(hp),u.copy(an).sub(hp));if(n.z<0)n.negate()
+   n.crossVectors(n2.copy(kn).sub(hp),u.copy(an).sub(hp));if((loose?n.dot(z.setFromMatrixColumn(pelvis,2)):n.z)<0)n.negate()
    basis(hp,n2,n,B).multiply(a.thigh);set(at['Thigh'+S],B)
    basis(kn,u.copy(an).sub(kn),n,B).multiply(a.shin);set(at['Shin'+S],B)
    half(at['Knee'+S].matrix,at['Thigh'+S].matrix,at['Shin'+S].matrix,a.kn,kn);at['Knee'+S].matrixWorldNeedsUpdate=true

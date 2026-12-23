@@ -185,6 +185,8 @@ const none:readonly Iron[]=[0,1].map(()=>Object.freeze({free:0,since:Infinity,fo
 export function ironsAt(events:readonly Told[],tick:number,s:Float32Array,revision:number):readonly Iron[]{
  if(revision<22)return none
  const lost=s[St.Irons];let any=lost>0
+ // Whoever has come off has left both.
+ if(s[St.Down]>0){const e=[...events].reverse().find(e=>e.type===H.RiderFall&&e.tick<=tick),t=e?(tick-e.tick)/120:s[St.Down];return [0,1].map(()=>({free:smooth(t/.16),since:t,found:Infinity}))}
  const out=[-1,1].map((side,i)=>{
   let since=Infinity,found=Infinity
   for(let k=events.length-1;k>=0;k--){

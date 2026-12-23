@@ -20,7 +20,11 @@ import type {Rider} from '../../content/wardrobe'
 import {bendJoint,reach,turnAids} from './joints'
 import {flank,ironOf,kneeOf} from './ride-fit'
 import {seatOf} from './ride-seat'
+import {bell} from '../horse/reactions'
 import {ironsAt,joltAt} from './ride-jolt'
+import {fallOf,fallenAt,planOf,spineOf,type Body,type Frame,type Seated} from './ride-fall'
+import {terrain} from '../../content/courses'
+import {St} from '../../content/ride-events'
 import type {Way} from '../horse/reactions'
 const pi=Math.PI,{sin,cos}=Math,sx=[-1,1]
 // Fixed points of the horse, named in docs/horse-rig.md.
@@ -63,13 +67,41 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
  const person=dressed(who,mode,low,kit),build=person.fit,{room}=person
  const rider=group(root),torso=group(rider),back=riderBack(group(torso)),face=group(rider)
  rider.add(person.root)
- const spare=dress?undefined:bight(rider,horse,low,plaited,leather)
+ const spare=dress?undefined:bight(root,horse,low,plaited,leather)
  const armLength=(build.upper+build.fore+.080)/.588
  const iron=ironOf(room,build,mode,dress?-.010:IRON[0],[SEAT[0],SEAT[1]])
  const limbs=sx.map(()=>({thigh:group(rider),shin:group(rider),shoe:group(rider),arm:group(rider),sleeve:group(rider),hand:group(rider),
   wrist:V(),leather:leatherOf(root,leather)}))
  // From the ankle to the ball of the foot, which stands on the iron: the heel sinks about it.
  const BALL=[.112,-.074],STAND=dress?.085:.19
+ // ---- Out of the saddle ------------------------------------------------------------
+ // From the tick of the fall on he lives in the world and not on the horse: his group gets
+ // the inverse of the horse's place, and every joint is given in the world.
+ const idleHands=[group(root),group(root)],frame:Frame={thigh:build.thigh,shin:build.shin,upper:build.upper,fore:build.fore,hip:build.hip,shoulder:person.shoulder,nape:person.nape,face:person.face}
+ const restOf=(j:number,neckM:Matrix4,phase:number,since:number)=>apply(V(GRIP[0]+.075-.03*j+.012*sin(phase),GRIP[1]+.012,sx[j]*(.052+.020*sin(phase+1)+.03*bell(since,.2,.05,.5))),neckM)
+ let known:{key:string,plan:ReturnType<typeof planOf>}|undefined
+ const home=new Matrix4(),unit=V(1,1,1)
+ function comeOff({t,tick,start}:NonNullable<ReturnType<typeof fallOf>>,way:Way){
+  const key=[tick,...Object.values(start)].join()
+  if(known?.key!==key)known={key,plan:planOf(frame,start)}
+  const {position:place,quaternion:q}=root;home.compose(place,q,unit)
+  const world=(v:Vector3)=>v.clone().applyMatrix4(home),turned=(r:Quaternion)=>q.clone().multiply(r)
+  const from:Seated={hip:world(torso.position),turn:turned(torso.quaternion),chest:new Quaternion().setFromRotationMatrix(back.thoracic),face:turned(face.quaternion),
+   shoulders:limbs.map(l=>world(l.arm.position)),elbows:limbs.map(l=>world(l.sleeve.position)),wrists:limbs.map(l=>world(l.wrist)),hands:limbs.map(l=>turned(l.hand.quaternion)),
+   knees:limbs.map(l=>world(l.shin.position)),ankles:limbs.map(l=>world(l.shoe.position)),feet:limbs.map(l=>turned(l.shoe.quaternion))}
+  const b:Body=fallenAt(frame,known.plan,t,from,world(V(.6,1.5,0)),xc?(x,z)=>terrain(x,-z):()=>place.y),{lumbar,thoracic}=spineOf(b.chest)
+  torso.position.copy(b.hip);torso.quaternion.copy(b.turn);back.lumbar.copy(lumbar);back.thoracic.copy(thoracic);face.position.copy(b.head);face.quaternion.copy(b.face)
+  limbs.forEach((l,j)=>{
+   link(l.arm,b.shoulders[j],b.elbows[j]);link(l.sleeve,b.elbows[j],b.wrists[j]);l.wrist.copy(b.wrists[j]);l.hand.quaternion.copy(b.hands[j]);l.hand.position.set(0,0,0)
+   person.wristOf(l.hand,j,l.hand.position);l.hand.position.negate().add(b.wrists[j])
+   link(l.thigh,b.hips[j],b.knees[j]);link(l.shin,b.knees[j],b.ankles[j]);l.shoe.position.copy(b.ankles[j]);l.shoe.quaternion.copy(b.feet[j])
+   // The irons stay with the horse.
+   const hung=irons[j];if(hung)person.iron(j,home.clone().multiply(hung))
+  })
+  rider.matrixAutoUpdate=false;rider.matrix.copy(home).invert();rider.matrixWorldNeedsUpdate=true
+  way.fallen={at:b.hip.clone().lerp(b.head,.45),since:t}
+ }
+ const irons:(Matrix4|undefined)[]=[undefined,undefined]
  // How long the leather is, from the bar to the eye of the iron in the quiet seat.
  const calmEye=[0,1].map(j=>person.eyelet[j].clone().applyAxisAngle(V(0,0,1),STAND).add(V(iron[0],iron[1],sx[j]*iron[2])))
  const LEATHER=Math.hypot(calmEye[1].x-BAR[0],calmEye[1].y-BAR[1],calmEye[1].z-flank(BAR[0],BAR[1]))
@@ -84,7 +116,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   // It turns flat against the side and rattles when it knocks.
   const rattle=.30*active*Math.exp(-6*Math.abs(beat))*sin(3*phase)
   const q=new Quaternion().setFromEuler(new Euler(side*(-.10-.9*out),-side*(1.30+rattle),fore+.12*active*sin(phase+1.7),'ZXY')).premultiply(new Quaternion().setFromRotationMatrix(spine))
-  person.iron(j,new Matrix4().makeRotationFromQuaternion(q.slerp(boot,1-gone)).setPosition(apply(eye,spine)))
+  person.iron(j,irons[j]=new Matrix4().makeRotationFromQuaternion(q.slerp(boot,1-gone)).setPosition(apply(eye,spine)))
  }
  function ride({s,t,salute,touchdown,prepared,look,revision,air,fly,arc,phase,speed,k,col,landing,incoming,resume,kind,active,walk,gallop,carriage,loadBlend,bob,pitch,rocking,sway,bend,roll,shoulderRoll,shift,barrel,drift,sink,soften,raise,yieldSeat,releaseSeat,slideBack,roundPush,interval,age,committed,before,impact,cushionXC,nod,mouth,rebound,wave,form,spine,neckM,headM}:Moment){
   const push=air?ease(clip(arc/.467))*ease(clip((1-arc)/.372)):0,recovery=resume<.48?ease(clip(resume/.206))*ease(clip((.48-resume)/.258)):0
@@ -93,7 +125,8 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   // Seconds since the last landing. A prepared take-off in a short combination has ended the recovery.
   const since=air?touchdown<.58?mix(touchdown,.58,ramp(prepared,.30,.99)):touchdown:resume
   // What the horse has just done to him: ride-jolt.ts. Undefined when nothing is the matter.
-  const told=(root.userData.way as Way|undefined)?.told,j_=told&&!dress?joltAt(told.events,s[0],s,told.version):undefined,free=told?ironsAt(told.events,s[0],s,told.version):undefined
+  const way=root.userData.way as Way|undefined,told=way?.told,fall=told&&told.version>=22&&s[St.Down]>0?fallOf(told.events,s[0],s,s[St.Down],s[St.DownSide]):undefined,letGo=fall?ramp(fall.t,0,.20):0
+  const j_=told&&!dress?joltAt(told.events,s[0],s,told.version):undefined,free=told?ironsAt(told.events,s[0],s,told.version):undefined
   const sit=seatOf({mode,phase,gaits:gaits(speed),active,carriage,loaded:loadBlend,pitch,rocking,bob,sway,air,arc,since,
    ready:air?prepared:Math.min(s[36],prepared),size:revision<22?clip((s[43]-.79)/.15):clip((s[43]-.62)/.2),deep:form.deep,long:form.long})
   // ---- Seat ---------------------------------------------------------------------
@@ -194,7 +227,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
    shoe.rotation.z=sole-excess+.17*Math.tanh(excess/.17)
    link(thigh,hip,knee);link(shin,knee,heel);shoe.position.copy(heel)
    const eye=person.eyelet[j].clone().applyQuaternion(shoe.quaternion).add(heel).applyMatrix4(inverse)
-   if(gone)hangIron(j,eye,shoe.quaternion,gone,free![j].since,phase,active*(air?.4:1),pitch,spine);else person.iron(j)
+   if(gone)hangIron(j,eye,shoe.quaternion,gone,free![j].since,phase,active*(air?.4:1),pitch,spine);else person.iron(j,irons[j]=undefined)
    // A leather is as long as it is. When the boot comes up it bulges.
    const spareLeather=j_||gone?Math.max(0,LEATHER**2-(eye.x-BAR[0])**2-(eye.y-BAR[1])**2-(Math.abs(eye.z)-flank(BAR[0],BAR[1]))**2):0,bulge=Math.sqrt(.375*spareLeather)*.8*(1-.6*gone)
    const top=flank(BAR[0],BAR[1])-.018
@@ -275,6 +308,8 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
    el.copy(bendJoint(shoulder,joinHand,build.upper,build.fore,-1,guide,lateral))
    link(arm,shoulder,el);link(sleeve,el,joinHand)
    const holding=j===1&&salute?grip.clone().lerp(limbs[0].hand.position,handoff):grip
+   // Without a hand the reins lie on the crest where they are buckled, and slide with it.
+   if(letGo)holding.lerp(restOf(j,neckM,phase,fall!.t),letGo)
    reins[j].forEach(({set},r)=>{
     const start=r?apply(V(BIT[0]-.008,BIT[1]-.052,.083*side),headM):starts[j],target=r?holding.clone().add(V(-.004,.013,0)):holding
     // What hangs through is what the leather is longer than the way. The neck keeps the two apart.
@@ -284,12 +319,16 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
     set(start,target,sag,out,dress||xc||salute?Infinity:incoming,speed)
    })
   })
-  spare?.pose(limbs[0].hand,limbs[1].hand,t,close,active)
+  if(letGo)idleHands.forEach((h,j)=>{h.position.copy(limbs[j].hand.position).lerp(restOf(j,neckM,phase,fall!.t),letGo);h.quaternion.copy(limbs[j].hand.quaternion).slerp(new Quaternion().setFromRotationMatrix(neckM),letGo)})
+  const [holdL,holdR]=letGo?idleHands:limbs.map(l=>l.hand);spare?.pose(holdL,holdR,t,close,active)
   // A blink every few seconds, held back over a fence.
   const beatOf=t/3.4,slot=Math.floor(beatOf),since_=(beatOf-slot-.2-.6*((slot*.61803)%1))*3.4
   const blink=k>.4?0:since_>0&&since_<.19?Math.sin(pi*since_/.19)**.7:0
+  if(way)way.fallen=undefined
+  if(fall)comeOff(fall,way!)
+  else if(!rider.matrixAutoUpdate){rider.matrixAutoUpdate=true;rider.matrix.identity();rider.matrixWorldNeedsUpdate=true}
   person.drive(torso,back.lumbar,back.thoracic,face,limbs as Limb[],{gaze:.42*clip(bend+2.35*(look.eye-.68*scan),-1,1),raise:.05+.10*k,close:blink,
-   swing:-.10*clip(bob,-1,1)-.22*(air?sin(pi*arc)**2:0)+.10*impact})
+   swing:-.10*clip(bob,-1,1)-.22*(air?sin(pi*arc)**2:0)+.10*impact},!!fall)
  }
  return {person,rider,torso,back,face,limbs,spare,ride}
 }
