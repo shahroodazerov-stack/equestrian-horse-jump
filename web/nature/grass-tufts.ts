@@ -58,8 +58,8 @@ export const rings=(low:boolean,g:Growth):Ring[]=>{
   {name:'Far tufts',kind:'blade',reach:180,full:36,cell:12,tufts:2.0,blades:5,rows:[one],least:1.1,wide:2.35}]
  // On the dunes the far tufts are all there is to see, and they stand on every crest.
  if(g.own)for(const [i,more,far] of [[1,1.05,1.1],[2,1.45,1.25]] as const)l[i]={...l[i],tufts:l[i].tufts*more,full:l[i].full*far}
- if(g.stalks>.01)l.push({name:'Seed heads',kind:'stalk',reach:low?22:40,full:low?5:9.5,cell:4,tufts:low?1.4:3.5,blades:low?3:5,rows:[low?[0,.78,.88,1]:[0,.42,.77,.88,1]],least:.55,wide:1})
- if(g.fall+g.herbs>.01)l.push({name:'Leaves in the grass',kind:'leaf',reach:g.petals?low?11:17:low?9:11.5,full:g.petals?low?4:6.5:low?3.4:4.8,cell:2,tufts:low?5:22,blades:4,rows:[],least:0,wide:1})
+ if(g.stalks>.01)l.push({name:'Seed heads',kind:'stalk',reach:low?12:40,full:low?5:9.5,cell:4,tufts:low?1.4:3.5,blades:low?3:5,rows:[low?[0,.78,.88,1]:[0,.42,.77,.88,1]],least:.55,wide:1})
+ if(g.fall+g.herbs>.01)l.push({name:'Leaves in the grass',kind:'leaf',reach:g.petals?low?10:14:low?9:11.5,full:g.petals?low?3.4:4.9:low?3.4:4.8,cell:2,tufts:low?5:22,blades:4,rows:[],least:0,wide:1})
  return l
 }
 // The roots of one ring: a pattern of eight by eight cells that repeats over the

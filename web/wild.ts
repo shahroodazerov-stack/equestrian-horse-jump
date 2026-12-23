@@ -242,7 +242,8 @@ function ground(sc:T.Scene,r:Relief,wood:(x:number,v:number)=>number,fields:read
   select(camera:T.PerspectiveCamera){
    const at=camera.position;if(!stale&&(at.x-seen.x)**2+(at.y-seen.y)**2+(at.z-seen.z)**2<.0625)return
    seen.copy(at);stale=false
-   const lens=1/Math.max(.35,camera.projectionMatrix.elements[5]/2.36),near=(low?0:(planned?6:3.9)/lens)**2,mid=(low?(planned?8:6):(planned?16:10.5)/lens)**2,far=(range*width-1.5)**2,start=(range*width-13)**2,count=live.levels.map(()=>[0,0,0])
+   // On Performance a herb further off than this is a single dark pixel. It goes before it gets there.
+   const lens=1/Math.max(.35,camera.projectionMatrix.elements[5]/2.36),near=(low?0:(planned?6:3.9)/lens)**2,mid=(low?(planned?8:6):(planned?16:10.5)/lens)**2,far=(low?14:range*width-1.5)**2,start=(low?6:range*width-13)**2,count=live.levels.map(()=>[0,0,0])
    for(let i=0;i<capacity;i++){
     const o=16*i,x=roots[o+12],y=roots[o+13],z=roots[o+14],r2=(x-hx)**2+(z+hv)**2;if(r2>=far||Math.abs(roots[o+5])<.04)continue
     const d2=(x-at.x)**2+(y-at.y)**2+(z-at.z)**2,level=d2<near?0:d2<mid?1:2,g=clip((far-r2)/(far-start)),thin=level===2&&d2>(planned?900:400)?1:0,k=g*g*(3-2*g)*(thin?planned?1.22:1.34:1);if(k<.03||thin&&i%5>(planned?2:1))continue
