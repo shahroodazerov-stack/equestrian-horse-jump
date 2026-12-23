@@ -1,4 +1,5 @@
 import {angle} from './sim'
+import {stateSize} from '../content/ride-events'
 // Rendering lags the simulation by at most one sample. Decisions, timestamps,
 // course indices and rail releases are never interpolated or written back.
 const continuous=[0,1,2,4,9,10,11,12,13,14,16,17,18,32,33,34,35,36,37,38,39,
@@ -37,8 +38,8 @@ export function fieldPush(s:DisplaySample){
 }
 
 export class PoseBuffer{
- previous=new Float32Array(128)
- display:DisplaySample=new Float32Array(128)
+ previous=new Float32Array(stateSize)
+ display:DisplaySample=new Float32Array(stateSize)
  constructor(){this.reset()}
  reset(){this.previous[0]=-2}
  sample(current:Float32Array,alpha:number){
@@ -46,6 +47,8 @@ export class PoseBuffer{
   if(p[0]+1!==current[0]||alpha>=1)return current
   const a=Math.max(0,alpha)
   d.set(current)
+  // Rides before revision 22 have no more than the first 128.
+  if(current.length<d.length)d.fill(0,current.length)
   for(const i of continuous)d[i]=p[i]+(current[i]-p[i])*a
   // Sample the two corrected endpoints. The sign of the lead changes
   // inside this interval, so deriving carry from that sign would pop.
