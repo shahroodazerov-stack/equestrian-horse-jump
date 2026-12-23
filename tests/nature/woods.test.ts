@@ -8,8 +8,10 @@ import {relief} from '../../web/wild-relief'
 import {woods} from '../../web/wild'
 import {clearings} from '../../web/nature/park'
 import {biomes} from '../../web/wild-lands'
+import {borrowed,palette} from '../../web/forest'
+import {stops} from '../../content/circuit'
 
-const book=JSON.parse(readFileSync('public/trees/wild.json','utf8')) as Record<string,{art?:string}>,near=JSON.parse(readFileSync('public/trees/near/near.json','utf8')) as Record<string,{file?:string,sheet?:string}>
+const read=(f:string)=>JSON.parse(readFileSync('public/trees/'+f,'utf8')) as Record<string,{art?:string}>,book={...read('trees.json'),...read('wild.json')},near=JSON.parse(readFileSync('public/trees/near/near.json','utf8')) as Record<string,{file?:string,sheet?:string}>
 // What a rider tells apart: the kind of tree and its colour.
 const look=(n:string)=>n.startsWith('pine')?'pine':n.startsWith('birch')?'birch':n.startsWith('beech')?'beech':n.endsWith('!')?'red maple':n.endsWith('+')?'green oak':n==='oak3'?'half-bare oak':n.startsWith('oak')?'oak':n.startsWith('maple')?'maple':n
 let close=0
@@ -23,8 +25,21 @@ for(const c of trails)for(const low of [false,true]){
  // Every tree that is asked for has its picture, its built form and its place on the list of its landscape.
  const listed=new Set(Object.values(biomes[c.land!].woods).flat())
  for(const n of new Set(tall.map(t=>t.name).filter(n=>n) as string[])){
-  const plain=n.replace(/!$/,'');assert.ok(book[plain],n+' has a picture');assert.ok(near[plain],n+' has a built form');assert.ok(listed.has(plain)||listed.has(n),`${n} is loaded with ${c.land}`)
+  const plain=n.replace(/!$/,'');assert.ok(book[plain],n+' has a picture');if(!n.startsWith('bamboo'))assert.ok(near[plain],n+' has a built form');assert.ok(listed.has(plain)||listed.has(n),`${n} is loaded with ${c.land}`)
  }
+ // Cherry valley: white crowns with room between them, dark ones behind, a bough over the ride and a tree alone on a rise.
+ if(c.land==='blossom'){
+  const cherry=tall.filter(t=>t.name?.startsWith('cherry')),dark=tall.filter(t=>/^(spruce|pine)/.test(t.name??'')),share=cherry.length/tall.length;assert.ok(tall.every(t=>t.name),'every tree of the cherry valley has a name')
+  assert.ok(share>.3&&share<.7,'cherries '+share);assert.ok(dark.length/tall.length>.25,'dark trees '+dark.length/tall.length)
+  // The lead of a wood is what stands within sixty metres of the ride. There the cherries are the most.
+  const front=tall.filter(t=>r.near(t.x,-t.z)<40),white=front.filter(t=>t.name!.startsWith('cherry')).length/front.length;assert.ok(white>.5,'cherries beside the ride '+white)
+  // Bamboo keeps its picture and so it stays away from the lens.
+  assert.ok(tall.every(t=>t.name!=='bamboo0'||r.near(t.x,-t.z)>40),'bamboo stands back')
+  const tight=cherry.filter(a=>cherry.some(o=>o!==a&&Math.hypot(o.x-a.x,o.z-a.z)<4.4)).length/cherry.length;assert.ok(tight<.03,'crowns that grow into each other '+tight)
+  const boughs=cherry.filter(t=>t.h>=12&&r.near(t.x,-t.z)<9.4),alone=cherry.filter(t=>t.h===11.4&&!tall.some(o=>o!==t&&Math.hypot(o.x-t.x,o.z-t.z)<12));assert.ok(boughs.length>=3,'boughs over the ride '+boughs.length);assert.ok(alone.length>=3,'trees alone on a rise '+alone.length)
+  if(!low)console.log(`Cherry valley: ${tall.length} trees, cherries ${Math.round(100*share)} and dark ones ${Math.round(100*dark.length/tall.length)} of 100, beside the ride ${Math.round(100*white)}; ${boughs.length} boughs over the ride, ${alone.length} trees alone`)
+ }
+ if(c.land==='alps'){const spruce=tall.filter(t=>t.name?.startsWith('spruce')).length/tall.length;assert.ok(spruce>.6,'spruce in the alps '+spruce)}
  if(c.land!=='autumn'||low)continue
  const count=new Map<string,number>();for(const t of tall)count.set(look(t.name??'none'),(count.get(look(t.name??'none'))??0)+1)
  const share=(n:string)=>(count.get(n)??0)/tall.length;assert.ok(!count.has('none'),'every tree at Burghley has a name')
@@ -44,5 +59,9 @@ for(const c of trails)for(const low of [false,true]){
 }
 // A tree is no heavier than the oaks and maples of the first round.
 const size=(f:string)=>existsSync(f)?statSync(f).size:0,root='public/trees/',weigh=(n:string)=>size(`${root}${book[n].art??n}.webp`)+size(`${root}${book[n].art??n}-light.webp`)+size(`${root}near/${near[n].file??n}.bin`)
-const most=Math.max(...['oak0','oak1','oak2','maple0','maple1','maple2'].map(weigh));for(const n of ['beech0','beech1','birch1','birch2','pine1','pine2','oak3'])assert.ok(weigh(n)<=most*1.12,`${n}: ${weigh(n)>>10} KB, oaks and maples up to ${most>>10}`)
+const most=Math.max(...['oak0','oak1','oak2','maple0','maple1','maple2'].map(weigh));for(const n of ['beech0','beech1','birch1','birch2','pine1','pine2','oak3','cherry0','cherry1','cherry2','spruce0','spruce1'])assert.ok(weigh(n)<=most*1.12,`${n}: ${weigh(n)>>10} KB, oaks and maples up to ${most>>10}`)
+// Calgary and St. Gallen lie among spruces, whether a tree is planted by the town or by the park around the ring.
+for(const [i,s] of stops.entries())if(s.city==='Calgary'||s.city==='St. Gallen')for(const site of [i,s.region==='alps'?'alps':'foothills'] as const){
+ const set=palette(site,false),all=[...set.olive,...set.pine,...set.cypress];assert.ok(all.filter(n=>n.startsWith('spruce')).length>=5&&!all.some(n=>/^(fir|pine0)/.test(n)),s.city+' '+site+': '+all.join(' '));assert.ok(borrowed(s.region==='alps'?'alps':'foothills').includes('spruce1'),s.city+' loads its spruces')
+}
 assert.equal(close,0)
