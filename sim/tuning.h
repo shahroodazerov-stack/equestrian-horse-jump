@@ -94,7 +94,7 @@ X(aidRise,      .17f,  "s",     "the aid has to come earlier") \
 X(aidHold,      .30f,  "s",     "an early aid costs nothing for longer") \
 X(aidFade,      1.1f,  "s",     "an early aid keeps its worth for longer") \
 /* His say */ \
-X(boldBase,     .26f,  "",      "all horses go more willingly") \
+X(boldBase,     .34f,  "",      "all horses go more willingly") \
 X(boldCourage,  .42f,  "",      "brave and timid horses differ more") \
 X(boldTrust,    .24f,  "",      "trust matters more") \
 X(boldPower,    .12f,  "",      "impulsion makes him braver") \
@@ -104,7 +104,7 @@ X(doubtHigh,    .55f,  "",      "a fence near his limit worries him more") \
 X(doubtSpot,    .45f,  "",      "a bad distance worries him more") \
 X(doubtLine,    .75f,  "",      "a slanted line worries him more") \
 X(doubtSlow,    .55f,  "",      "he stops sooner when he is slow") \
-X(doubtLook,    .75f,  "",      "what he looks at worries him more") \
+X(doubtLook,    .50f,  "",      "what he looks at worries him more") \
 X(look,         1.25f,  "",      "horses look at more things") \
 X(lookBack,     .14f,  "share", "he slows down more when he looks") \
 X(calmLeg,      .75f,  "1/s",   "the leg answers a look sooner") \

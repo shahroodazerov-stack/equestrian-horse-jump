@@ -40,6 +40,7 @@ check('impulsion, the aid and the line count',()=>{
  for(let i=1;i<5;i++)assert.ok(power[i]>=power[i-1]-.012,`more power never costs: ${power}`)
  assert.ok(power[0]<-.1&&power[4]>.03,'an empty horse cannot, a full one can')
  assert.ok(gap(over({...wide,aid:.2}).jump!)>gap(over({...wide,aid:-.1}).jump!)+.04,'a late aid is worth less')
+ assert.ok(gap(over({...wide,aid:.2}).jump!)>gap(over({...wide,aid:.05}).jump!)+.015,'and so is one at the last moment')
  assert.ok(gap(over({h:1.4,l:1.4,align:1}).jump!)>gap(over({h:1.4,l:1.4,align:.77}).jump!)+.03,'a slanted line makes the oxer wider')
 })
 check('doubles ride in the strides they are built for',()=>{
@@ -112,7 +113,8 @@ check('the horse has a say, and the leg answers',()=>{
   return {n,side}
  }
  assert.ok(stops(-.3).n>=5,'taken back in front of the fence some stop');assert.equal(stops(.6).n,0,'with the leg they go')
- assert.ok(stops(.2,.84).side>15,'on a slanted line some run out')
+ assert.equal(stops(.2,.35).n,0,'twenty degrees are no trouble')
+ assert.ok(stops(.2,.84).side>60,'at nearly fifty most timid horses run out')
 })
 check('a rider can fall, and the ride ends three seconds later',()=>{
  const hot:Traits={power:75,scope:70,care:60,courage:60,temper:95,stamina:60,stride:55,trust:50};let falls=0

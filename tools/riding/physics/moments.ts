@@ -22,7 +22,7 @@ for(const leg of [-.3,0,.4,.8,1]){
  console.log(row(leg,share(looked,120),mean(pace),share(stop,120),share(out,120),share(doubt,120),mean(will),Math.min(...will)))
 }
 console.log('\nThe line. The same horses, 1.20, more and more slanted, 60 each.\n'+head('angle','stopped','ran out','over','he passes the fence after s'))
-for(const angle of [0,10,20,30,40,48]){
+for(const angle of [0,10,20,30,35,40,44,48]){
  let stop=0,out=0,over=0;const late:number[]=[]
  for(let seed=1;seed<=60;seed++){
   const course=straight([[40,1.2,0]]),a=angle*Math.PI/180;course.g[1].d=[Math.sin(a),Math.cos(a)]
