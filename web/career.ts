@@ -11,7 +11,7 @@ import {lineups,type Lineup,newYear,people,ranking,stamp,travelled,weather,worth
 // Ready for `grade` centimetres, able to learn up to `scope`. `good` counts
 // the good rounds towards the next height. Plans: rest, work, jumping school.
 export type Horse={id:number,name:string,look:number,sex:number,age:number,grade:number,scope:number,good:number,fresh:number,fit:number,plan:number,paid:number,form:string,rides:number,clear:number,wins:number,won:number,since:number}
-export type Rec={s:number,w:number,p:string,l:number,k:Class['kind'],h:number,o:string,n:number,of:number,f:number,t:number,e:number,q:number,j?:1}
+export type Rec={s:number,w:number,p:string,l:number,k:Class['kind'],h:number,o:string,n:number,of:number,f:number,t:number,e:number,q:number,j?:1,c?:1}
 export type Live={i:number,horse:number,at:number,rows:Row[],me:Sheet[],carry:number,falls:Record<number,number>[],fee:number}
 export type Done={rows:Row[],horse:number,place:number,prize:number,points:number,team?:number,falls:Record<number,number>[]}
 export type Visit={show:string,season:number,from:string,horses:number[],line:{riders:number[],teams?:string[]},called?:1,done:(Done|null)[],next:number,live?:Live}
@@ -276,7 +276,7 @@ export function ridden(c:Career,q:Ridden):Verdict|undefined{
    if(cls.tall>=horse.grade-10&&horse.grade<Math.min(horse.scope,ripe(horse.age))&&(!stage||cls.kind==='nations')){horse.good++;if(horse.good>=roundsFor(horse.grade)){horse.good=0;horse.grade+=5;notes.push(horse.name+' is ready for '+metres(horse.grade)+'.')}}
   }else if(out||q.score>11)horse.good=Math.max(0,horse.good-1)
  }
- horse.form=(horse.form+' '+(out?'E':q.score)).trim().split(' ').slice(-6).join(' ')
+ horse.form=(horse.form+' '+(out?out>1?'R':'E':flatwork?whole(q.score)+'%':q.score)).trim().split(' ').slice(-6).join(' ')
  const rows=rowsOf(y,l),again=!out&&through(cls,rows,stage,0)
  if(again){
   const board=standings(cls,rows,stage)
@@ -296,7 +296,7 @@ function close(c:Career,notes:string[]):Verdict{
  tally(y,'starts',1);if(place&&place<4)tally(y,'top3',1);if(!start[2]&&!start[0])tally(y,'clear',1)
  y.rep=clamp(tenth(y.rep+(place?[2,3,4.5,6,8,11][show.level]*([1,.6,.45,.3,.24,.2,.16,.13,.1,.08][place-1]??.03):-.2)*(cls.kind==='grandprix'||cls.stages>1?1:.45)*(1-y.rep/125)*.62),0,100)
  const last=l.me.at(-1)!
- y.log.push({s:v.season,w:show.week,p:show.place,l:show.level,k:cls.kind,h:cls.tall,o:horse.name,n:place,of,f:mine.total,t:last[3]??last[1],e:prize,q:points,...(cls.stages>1&&l.me.length>1?{j:1 as const}:{})})
+ y.log.push({s:v.season,w:show.week,p:show.place,l:show.level,k:cls.kind,h:cls.tall,o:horse.name,n:place,of,f:mine.total,t:last[3]??last[1],e:prize,q:points,...(cls.stages>1&&l.me.length>1?{j:1 as const}:{}),...(!start[2]&&!start[0]?{c:1 as const}:{})})
  if(y.log.length>2500)y.log.splice(0,y.log.length-2500)
  for(const b of board){
   if(!b.row.id)continue
@@ -395,7 +395,7 @@ export function progress(c:Career,g:Goal):Progress{
   case 'win':return {text:'Win a '+name+' Grand Prix',at:log.filter(q=>grand(q)&&q.l>=l&&q.n===1).length,n:g.n}
   case 'top':return {text:'Finish in the first five of a '+name+' Grand Prix '+(g.n>1?words[g.n]+' times':''),at:log.filter(q=>grand(q)&&q.l>=l&&q.n&&q.n<6).length,n:g.n}
   case 'height':return {text:'Bring a horse to '+metres(l),at:readyFor(y,l)?1:0,n:1}
-  case 'clear':return {text:'Ride '+g.n+' clear first rounds',at:log.filter(q=>!q.f&&q.n||q.j).length,n:g.n}
+  case 'clear':return {text:'Ride '+g.n+' clear first rounds',at:log.filter(q=>q.c).length,n:g.n}
   case 'country':return {text:'Finish a cross-country weekend without a refusal',at:log.filter(q=>(q.k==='ride'||q.k==='combined')&&q.n&&q.f<20+(q.k==='combined'?30:0)).length,n:1}
   case 'final':return {text:'Qualify for the '+(l===5?'World Final':series[l===1?'bronze':'silver'].name+' Final'),at:Number(log.some(q=>q.k==='final'&&(l===5?q.l===5:l===1?q.l===1:q.l===3))||qualified(y,l===5?'gold':l===1?'bronze':'silver')&&y.week>=series[l===5?'gold':l===1?'bronze':'silver'].final),n:1}
   case 'nation':return {text:'Ride for '+federation(y.team)+' in the Nations Trophy',at:log.filter(q=>q.k==='nations').length,n:1}
@@ -441,6 +441,8 @@ function winter(c:Career){
  }
  // Nobody starts a season on foot.
  if(!y.horses.length)y.horses.push(newHorse(y.nextHorse++,Math.floor(dice(y.seed,'gift',c.season)()*6),c.season+1,{name:pickOf(dice(y.seed,'gift',c.season),horseNames),age:7,grade:120,scope:145}))
+ // A contract offered for the year that is over is no use to anybody.
+ if(y.offer&&y.offer.until<=c.season)delete y.offer
  c.season++;y.week=opening;y.past=undefined;delete y.past;y.market=market(y,c.season,rankOf(c));y.goals=goalsFor(y,c.season);y.review=1
  const gone=new Set(y.world.riders.map(q=>q.id));for(const id of Object.keys(y.duels))if(!gone.has(+id))delete y.duels[+id]
 }

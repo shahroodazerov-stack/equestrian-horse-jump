@@ -193,6 +193,7 @@ ok.ok(strong.c.state!.market.length===6&&strong.c.state!.market[5].scope>=160,'A
 for(const p of [weak,fair,strong]){
  const y=p.c.state!,at=K.now(p.c);ok.equal(K.ranks(p.c).length,y.world.riders.length+1)
  ok.ok(y.books.length===p.cash.length+1&&JSON.stringify(p.c).length<420000,'Size of the save: '+JSON.stringify(p.c).length)
+ for(const b of y.books.slice(1))ok.equal(y.log.filter(q=>q.s===b.s&&q.c).length,b.clear,'Clear first rounds of a season');ok.ok(!y.offer||y.offer.until>=p.c.season,'No contract for a year that is over')
  ok.ok(y.p.every(v=>Math.floor(v/10000)<=at));ok.ok(y.world.riders.every(q=>q.p.length<70))
 }
 
