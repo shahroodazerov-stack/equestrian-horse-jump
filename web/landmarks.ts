@@ -177,7 +177,11 @@ export function landmarks(root:T.Object3D,marks:Mark[],air:Air,sheet:[T.DataArra
   if(m.k==='rock')continue
   const d=hypot(m.x,m.z),k=min(1,960/max(d,1)),g=group(root,m.x*k,1.7+(m.y-1.7)*k,m.z*k);g.scale.setScalar(k*(m.s??1));g.rotation.y=m.yaw??0;g.name='Landmark '+m.k
   if(m.k==='liberty')liberty(g,air,k)
-  else if(m.k==='redeemer')redeemer(g,air,k)
+  else if(m.k==='redeemer'){
+   // The mountain under it is part of the horizon and goes with the eye, so the statue does too.
+   redeemer(g,air,k);g.updateWorldMatrix(true,true)
+   g.traverse(o=>{if(!(o instanceof T.Mesh))return;const home=o.matrixWorld.clone(),to=new T.Matrix4();o.onBeforeRender=(_r,_s,eye)=>{const e=eye.matrixWorld.elements;if(!(eye as T.OrthographicCamera).isOrthographicCamera)o.matrixWorld.multiplyMatrices(to.makeTranslation(e[12],e[13]-1.7,e[14]),home)}})
+  }
   else if(m.k==='freedom')freedom(g,air,k)
   else if(m.k==='pavilion')pavilion(g,air,k)
   else if(m.k==='standard')steps.push(standard(g,air,k))
