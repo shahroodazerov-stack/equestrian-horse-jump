@@ -1,7 +1,7 @@
-// Programme music and location beds. No sound here contains game commands.
+// Programme music and the hillside. The stand has its own bed in sound/bed.ts. No sound here contains game commands.
 // Decoding never blocks the first ride. A late download can only fill the cache.
 // Only an active scene is allowed to start a source.
-type Song='before-the-bell'|'tribune'|'hillside'|'finish'
+type Song='before-the-bell'|'hillside'
 type Bed={node:AudioBufferSourceNode,gain:GainNode,level:number}
 export class Recordings {
  private data=new Map<Song,AudioBuffer>()
@@ -12,7 +12,7 @@ export class Recordings {
  private menuStart=0
  constructor(private a:AudioContext,private music:GainNode,private space:GainNode){}
  // For a mix that cannot wait for a late download, see tools/sound/round.mjs.
- preload(){return Promise.all((['tribune','hillside','finish'] as const).map(key=>this.read(key)))}
+ preload(){return Promise.all([this.read('hillside')])}
  private read(key:Song){
   if(this.data.has(key)||this.pending.has(key)||this.failed.has(key))return
   this.pending.add(key)
@@ -58,28 +58,13 @@ export class Recordings {
   }
  }
  menu(){
-  this.fade('hillside');this.fade('tribune')
+  this.fade('hillside')
   this.sustain('before-the-bell',.86,0)
   return !this.failed.has('before-the-bell')
  }
- ride(s:Float32Array,mode:number,night:boolean,proximity:number,open=1){
+ ride(s:Float32Array,mode:number,night:boolean,proximity:number,open=1,ring=1){
   this.fade('before-the-bell')
   const t=s[0]/120
-  this.read('finish')
-  // The crowd falls away beyond the arena. Keep a continuous low floor
-  // while passing between spectator groups, without retriggering loops.
-  const near=Math.min(1,Math.max(0,(Math.abs(s[1])-15)/27))
-  const level=mode===2?.004+.047*proximity**2:mode===1?.024:(night?.078:.064)+.043*near
-  this.sustain('tribune',level,t)
-  this.sustain('hillside',night?0:mode===2?open*(.093-.038*proximity):mode===1?.027:.018,t)
- }
- finish(strength:number){
-  const buffer=this.data.get('finish')
-  if(!buffer)return
-  const node=this.a.createBufferSource(),gain=this.a.createGain()
-  node.buffer=buffer;gain.gain.value=.33*strength
-  node.connect(gain).connect(this.space)
-  node.start(this.a.currentTime+.07)
-  return node
+  this.sustain('hillside',night?0:mode===2?open*(.093-.038*proximity):mode===1?.027:.018*ring,t)
  }
 }

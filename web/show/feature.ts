@@ -11,6 +11,7 @@ import {entrant,entryName} from '../app/format'
 import {rivals} from '../app/pages/results'
 import {app} from '../app/state'
 import type {Ride} from '../vault'
+import {stand} from './away'
 import {Booth,wordsTo} from './booth'
 import {Captions} from './captions'
 import type {Said} from './commentary'
@@ -34,11 +35,13 @@ function situation(first=app.grandPrix):Situation|undefined{
 // One picture of the caption after another, for as long as there are words.
 function turn(){
  if(!captions||!app.cfg.commentary){turning=false;captions?.clear();return}
- const riding=app.screen==='riding'||app.screen==='replay'
+ const riding=['riding','replay','away'].includes(app.screen)
  if(riding&&app.run){
   const hud=el('hud');if(hud&&!hud.querySelector('#spoken'))captions.attach(hud)
   if(app.run!==shown){shown=app.run;if(app.run.replaying)words=replayed(app.run.rec)}
   captions.step(words,app.run.s[0])
+  // He canters on after the finish, and what is left of the words goes with him to the page.
+  if(over){ended=app.run.s[0];over=performance.now()}
  }else if(over){
   if(!page){page=app.screen;document.body.append(aside);captions.attach(aside)}
   captions.step(words,ended+(performance.now()-over)*.12)
@@ -53,9 +56,10 @@ function replayed(r:Ride):readonly Said[]{
 }
 onRide({
  begin(run,course){
-  booth=undefined;words=[];over=0;page='';shown=run;aside.remove()
+  booth=undefined;words=[];over=0;page='';shown=run;aside.remove();stand.home=false
   if(!wanted())return
   const s=situation();if(!s)return
+  stand.home=!!s.rider.nation&&s.rider.nation===s.show.nation
   booth=new Booth(course,s,run.rec.id);words=booth.said;start()
  },
  event(e,run,live){if(live)booth?.event(e,run.s)},

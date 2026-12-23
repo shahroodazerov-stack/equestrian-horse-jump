@@ -188,7 +188,7 @@ export function careerPages(h:Host){
     const shut=K.classOpen(c,s,k),able=K.eligible(y,k);if(!able.some(q=>q.id===mount))mount=[...able].sort((a,b)=>b.fresh-a.fresh)[0]?.id??0
     if(!voice&&k.day&&mount&&!shut)voice=talk.at('eve',{h:mount,day:k.day-1,cls:{cls:k.kind,tall:k.tall,stage:0}})
     side=`<span class="tag">${say(days[k.day])}</span><h3>${say(k.name)}</h3><p>${say(how[k.kind])}</p>${shut?`<p>${shut}.</p>`:`<div role="group" aria-label="${tr`Horse`}">${y.horses.filter(q=>v!.horses.includes(q.id)).map(q=>`<button class="stall pick" ${K.fits(q,k)?'':'disabled'} data-act="c-mount${q.id}" aria-pressed="${q.id===mount}">${horseLine(q)}<span class="fresh"><small>${tr`Freshness`}</small><b>${pct(q.fresh)}</b>${bar(q.fresh,60)}</span></button>`).join('')}</div>${tiredness(y.horses.find(q=>q.id===mount)!)}`}`
-    act=(shut?'':primary('c-enter',K.feeOf(c,s,k)?tr`Enter for ${money(K.feeOf(c,s,k))}`:'Enter'))+(shut?primary('c-skip',v!.next<cs.length-1?tr`Next class`:tr`End the show`):btn('c-skip',tr`Leave this class out`,'secondary'))
+    act=(shut?'':primary('c-enter',K.feeOf(c,s,k)?tr`Enter for ${money(K.feeOf(c,s,k))}`:'Enter'))+(shut?primary('c-skip',v!.next<cs.length-1?tr`Next class`:tr`End the show`):btn('c-skip',tr`Leave this class out`,'secondary'))+btn('weekend',tr`The weekend on one sheet`,'link')
    }
   }else if(s.week<y.week||old)side=facts
   else{
@@ -224,7 +224,7 @@ export function careerPages(h:Host){
   <span class="tag">${tr`Riding aids`}</span>${tabs(h.aids,h.help(),'c-help')}</section>
   <section>${table(['>',tr`Rider`,tr`Horse`,'>'+tr`Rank`,...carry?[`>${(k.kind==='combined'?tr`Dressage`:k.kind==='championship'?tr`So far`:tr`First`)}`]:[],flat?'>'+tr`Penalties`:'>'+tr`Faults`,...timed?['>'+tr`Time`]:[],'>'+tr`Place`],rows,'Start list','order')}</section>
   <section class="plan">${flat?'':`<canvas class="minimap" id="course" width="486" height="570" aria-label="${tr`Plan of the course`}"></canvas>`}</section></div>`,
-  primary('c-ride',tr`Ride`)+(flat||at.land?'':btn('c-warm',tr`Walk in`,'secondary'))+btn('guide',tr`Course guide`,'secondary')+(first?btn('c-scratch',tr`Withdraw`,'link'):''),photo(s.place),'entry',false)
+  primary('c-ride',tr`Ride`)+(flat||at.land?'':btn('c-warm',tr`Walk in`,'secondary'))+btn('guide',tr`Course guide`,'secondary')+btn('weekend',tr`The weekend on one sheet`,'link')+(first?btn('c-scratch',tr`Withdraw`,'link'):''),photo(s.place),'entry',false)
   const plan=document.getElementById('course') as HTMLCanvasElement|null;if(plan)map(plan,course,undefined,course.route,true,true)
   centre(ui.querySelector('.order .me'),'.scroll')
   h.preview()

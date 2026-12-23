@@ -17,7 +17,7 @@ Everything in `public/` with its author, source and licence. The packer writes t
 | Jeans and riding boots of the public | [MakeHuman community assets](http://www.makehumancommunity.org/clothes.html): male-classic-jeans, riding_boots; Tightjeans | punkduck | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); Tightjeans [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Adapted in the same way |
 | Straw and felt hats of the public | [MakeHuman community assets](http://www.makehumancommunity.org/clothes.html): cl_bowler_hat, cl_don_quixote_hat | culturalibre | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Adapted in the same way |
 
-The horse appears in the stills in `stable/`, `venues/` and `home-*.webp`, so the credit covers those too. The robes in the stands are our own, cut from the base figure, which is CC0. The game shows these credits under Settings, Credits.
+The horse appears in the stills in `stable/`, `venues/` and `home-*.webp`, so the credit covers those too. The robes in the stands are our own, cut from the base figure, which is CC0. The game shows these credits under Settings, Credits (`web/interface/credits.ts`), and `tests/interface/credits.test.ts` holds that page against this table.
 
 ## CC0
 
@@ -43,7 +43,7 @@ The horse appears in the stills in `stable/`, `venues/` and `home-*.webp`, so th
 | The stand answering a rub or a rail: `sound/crowd.flac` and `.json` | [Freesound](https://freesound.org): CaptainVideo890 ([106237](https://freesound.org/s/106237/)), deleted_user_2104797 ([324897](https://freesound.org/s/324897/)), craigsmith ([480774](https://freesound.org/s/480774/)), IENBA ([488472](https://freesound.org/s/488472/)), mrrap4food ([619007](https://freesound.org/s/619007/)), ShangusBurger ([763880](https://freesound.org/s/763880/), [763884](https://freesound.org/s/763884/)), itmightgetloud ([829456](https://freesound.org/s/829456/)), CHallSmith ([870627](https://freesound.org/s/870627/), [870630](https://freesound.org/s/870630/), [870634](https://freesound.org/s/870634/)). See [sound-packs.md](sound-packs.md) |
 | Breath, tack, scuffs, and hooves until the packs have loaded | Freesound recordings by craigsmith, gbnelso, Garuda1982 and mrrap4food. See [field-audio.md](field-audio.md) |
 
-Music, the murmur of the stand and the closing applause were made with Suno. See [sound.md](sound.md). Barlow Condensed and Archivo use the SIL Open Font License 1.1. The outlines in `web/arena/numbers-figures.ts` are figures of Barlow Condensed Bold. Three.js uses the MIT licence.
+Music, the murmur of the stand and the closing applause were made with Suno. See [sound.md](sound.md). Barlow Condensed, Archivo and Besley use the SIL Open Font License 1.1. The outlines in `web/arena/numbers-figures.ts` are figures of Barlow Condensed Bold. Three.js uses the MIT licence.
 
 ## How they were made
 
@@ -71,10 +71,11 @@ The builders live in [tools/assets](../tools/assets). Each file starts with the 
 | `country/`, `wear/`, `cloth/` | `tools/assets/country.py`, `tools/assets/wear.py`, `tools/assets/detail.py` |
 | `stable/loft.webp` | `tools/assets/barn.py` encodes the panorama. `web/stable-set.ts` lays it back onto the walls it was taken from |
 | `stable/yard.glb`, `stable/boards*`, `stable/straw*`, `stable/field.webp` | `tools/assets/yard`: `props.py` models what a hand meets in the yard, `surfaces.py` prepares boards and lays straw, `field.py` encodes the field. The glove is the rider’s own |
+| `stable/head-*.webp`, `venues/` | Photographed in the game with `tools/shoot/shoot.mjs` |
+| `home-*.webp` | The barn behind the first page, photographed in the game: `web/interface/barn-front-scene.ts` |
 | `stable/hands.glb` | `tools/assets/yard/hands.py` poses the hand of the MakeHuman base mesh (CC0: `base.obj`, `default.mhskel`, `default_weights.mhw`) and makes it a work glove. It takes the place of the hands in `yard.glb` |
 | `stable/yard.mp3` | `tools/assets/yard/sounds.py` cuts it from CC0 recordings on Freesound: 223358 by ldezem (brush, blowing), 542122 by bruno.auzet (chewing), 611286 by miacx (sniffing), 715659 (bolt) and 577498 (wind in a barn) by TRP. `web/yard/barn/sound.ts` plays it |
 | `stable/cat.glb` | `tools/assets/yard/cat.py` melts the cat together out of round cones and gives it bones. Our own, no scan. `web/yard/barn/cat.ts` moves it |
 | `stable/still-*.webp` | The empty box, photographed in the game with `tools/shoot/yard-still.mjs` and packed by `tools/assets/yard/stills.py`. It stands there while the barn is fetched |
-| `stable/head-*.webp`, `venues/`, `home-*.webp` | Photographed in the game with `tools/shoot/shoot.mjs` |
 
 `node tools/assets/lite.mjs` adds a second, shorter list of triangles to the horse and rider models. Run it after the builders. `tools/assets/mend.py` repairs triangles without area and vertices without a normal. The horse and rider exporters call it.

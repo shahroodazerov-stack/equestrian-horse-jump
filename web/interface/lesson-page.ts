@@ -11,7 +11,7 @@ import {training} from '../app/pages/training'
 import {onRide} from '../app/ride/listen'
 import {app,motion} from '../app/state'
 import {saddle} from '../coach'
-import {lendHelp} from './aids'
+import {easeOf,lendHelp} from './aids'
 import {first,firstFrame,firstPad,leaveFirst} from './first'
 import {Lesson,helpOf,honest} from './lesson'
 import {carried} from './lesson-again'
@@ -21,10 +21,10 @@ let html='',pulled=false
 onRide({
  begin(run,course){
   const n=app.lessonAt
-  saddle.lesson=n>=0&&lessons[n]===course&&!run.judge?new Lesson(run,course,n,entryName(course,app.horse),look,ask=>lendHelp(run,helpOf(run,ask))):undefined
+  saddle.lesson=n>=0&&lessons[n]===course&&!run.judge?new Lesson(run,course,n,entryName(course,app.horse),look,ask=>lendHelp(run,helpOf(run,ask)),easeOf(app.cfg)):undefined
   html='';gaits()
   // The horse looks at the player until the reins are taken up.
-  if(first.waiting)app.cam=5
+  if(first.waiting&&!first.barn)app.cam=5
   document.body.classList.toggle('lesson',!!saddle.lesson&&n!==honest)
  },
  event(e,run,live){if(live&&saddle.lesson?.run===run)saddle.lesson.event(e)},
