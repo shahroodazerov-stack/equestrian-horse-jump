@@ -17,6 +17,7 @@ import {foreCarry} from './pose'
 import {mouthing} from './attention'
 import {articulate} from './anatomy'
 import {fit} from './fit'
+import {rigPoints,ironHeight as ironsFor} from './horse/rig-points'
 import {hide} from './hide'
 import {breathing} from './coat'
 import {eyes} from './eyes'
@@ -30,6 +31,8 @@ import {terrain,type Course} from '../content/courses'
 import {clone} from 'three/addons/utils/SkeletonUtils.js'
 import {V,loft,mesh,group,material,clip,mix} from './mesh'
 const pi=Math.PI,{sin,cos}=Math,BIT=fit.bit
+// Fixed points of the horse, named in docs/horse-rig.md.
+const {gripR:{at:GRIP},stirrupBarR:{at:BAR},ironR:{at:IRON}}=rigPoints()
 const brass=material(0xe3b878,.25,.72)
 const sx=[-1,1]
 const apply=(p:T.Vector3,m:T.Matrix4)=>p.clone().applyMatrix4(m)
@@ -143,8 +146,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  rider.add(person.root)
  const spare=dress?undefined:bight(rider,horse,low,plaited,leather)
  const armLength=(build.upper+build.fore+.080)/.588,legLength=build.thigh+build.shin
- // The irons are set so that the knee closes to the same angle for every leg.
- const ironHeight=1.741-Math.sqrt((legLength*(dress?.945:xc?.79:.80))**2-.09**2-(.355-build.hip)**2)
+ const ironHeight=ironsFor(legLength,build.hip,mode)
  const limbs=sx.map(()=>({thigh:group(rider),shin:group(rider),shoe:group(rider),arm:group(rider),sleeve:group(rider),hand:group(rider),
   wrist:V(),leather:loft(rider,bridleLeather(leather),[[0,.0135,.0032],[1,.0135,.0032]])}))
  function pose(s:Float32Array,clock=s[0]/120,salute=0,touchdown=Infinity,earlierSeat=false,prepared=1,turn=s[32],look={head:0,eye:0},revision=currentRevision,shoes?:number[]){
@@ -614,8 +616,8 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const lengthFor=(side:number)=>canterLength(carriageHeight(mount),speed,col,bend,side)
   const targets=sx.map((side,i)=>{
    const cue=aids[i]
-   const grip=apply(V(.405+.235*close-.035*col+cue.handForward,1.818-.049*k+nod*.076+cue.handUp,
-    (.209+.016*k+cue.handOut)*side),neckM)
+   const grip=apply(V(GRIP[0]+.235*close-.035*col+cue.handForward,GRIP[1]-.049*k+nod*.076+cue.handUp,
+    (GRIP[2]+.016*k+cue.handOut)*side),neckM)
    if(cushionXC){
     // The grip already anticipates lift. Cancel the extra motion
     // of its anchor to first order about the spine pivot.
@@ -659,8 +661,8 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
    // Let the lower leg come forward under load as the horse pitches
    // down. The longer dressage leathers already open the knee.
    const down=dress?0:k*Math.tanh(Math.max(0,-pitch)*2.6)**2
-   const heel=apply(V(dress?-.01:.059+.011*close+.104*down+aids[j].heelForward,
-    ironHeight-.025*down,.355*side),spine)
+   const heel=apply(V(dress?-.01:IRON[0]+.011*close+.104*down+aids[j].heelForward,
+    ironHeight-.025*down,IRON[2]*side),spine)
    reach(hip,heel,legLength*.992,.034)
    const knee=bendJoint(hip,heel,build.thigh,build.shin,1,apply(V(.21,1.365,.394*side),spine),lateral)
    const anklePitch=.085+.079*cantering-.015*k+.052*brace+clip(-bob,-.035,.039)
@@ -672,7 +674,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
    const excess=Math.max(0,flex-.52)
    shoe.rotation.z=anklePitch-excess+.17*Math.tanh(excess/.17)
    link(thigh,hip,knee);link(shin,knee,heel);shoe.position.copy(heel)
-   link(leather,apply(V(.036,1.531,.269*side),spine),heel.clone().add(person.eyelet[j].clone().applyQuaternion(shoe.quaternion)))
+   link(leather,apply(V(BAR[0],BAR[1],BAR[2]*side),spine),heel.clone().add(person.eyelet[j].clone().applyQuaternion(shoe.quaternion)))
    // Follow the motion of the crest with the knuckles outside the neck.
    const joint=sockets[j]
    const shoulder=at(SX+joint.x,SY+joint.y,SZ*side+joint.z)

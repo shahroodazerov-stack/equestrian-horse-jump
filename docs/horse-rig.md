@@ -1,0 +1,106 @@
+# The rig of the horse
+
+Names, frames and fixed points for everybody who puts something on the horse: rider, tack, care in the yard, cameras, sound. The table of points is also in code, in [`web/horse/rig-points.ts`](../web/horse/rig-points.ts). `tests/horse-rig.ts` keeps this page, the code and the skeleton in `public/horse/body.glb` in step.
+
+**The names are a promise.** Warmblood, Thoroughbred and pony get the same 48 joints and the same points. A point may lie elsewhere on another body, so always ask for it by name. Never copy its numbers.
+
+## Frame
+
+- Metres. **+X to the nose, +Y up, +Z to the horse's right.** The origin lies on the ground under the middle of the horse.
+- **L is the horse's left** and lies at negative Z. R is right.
+- In the scene the horse is `actor.root`. Its position is (`s[1]`, `s[33]`, `−s[2]`) and it turns by `π/2 − s[3]` about Y.
+- The horse stands square in the bind pose, 1.63 m at the withers.
+- **Every joint rests at identity.** All 48 are direct children of `Rig` and hold one matrix from the bind pose to the pose of this moment, in the frame of the horse. So a point of the bind pose goes to its place by `bone.matrix` alone, and to the world by `bone.matrixWorld`. "Parent" in the table is a parent in meaning only. A parent's matrix is already inside its child's.
+- Never set a joint yourself. `articulate()` in `web/anatomy.ts` writes all of them on every frame. If you need another movement, ask the horse department for an input.
+
+## Asking for a point
+
+```ts
+import {pointAt} from './horse/rig-points'
+pointAt(actor.horse.skeleton,'withers',out)          // world space, metres
+pointAt(actor.horse.skeleton,'bitL',out,'pony')      // another body, same name
+```
+
+Do it after `actor.pose(...)`. The function brings the parents up to date itself.
+
+## The 48 joints
+
+"Turns" are degrees from the bind pose. They hold what the horse does today over all gaits and fences and are the limits to design cloth and straps for. For the legs they are the bend of that joint, not the turn of the bone in space.
+
+| Joint | Belongs to | Centre in the bind pose (x, y, z) | What it moves | Turns |
+| --- | --- | --- | --- | --- |
+| Spine | root | 0, 1.22, 0 | Rib cage, withers, back, saddle, girth | ±5 pitch in the canter, −29 to 22 over a fence, ±10 roll |
+| Loin | Spine | −.40, 1.36, 0 | Loin and flank. Half way between Spine and Pelvis | half of the Pelvis |
+| Pelvis | Spine | −.495, 1.387, 0 | Croup, quarters, dock | ±3 pitch, ±4 roll, ±4 yaw against Spine |
+| NeckRoot | Spine | .575, 1.46, 0 | Base of the neck. Half way between Spine and Neck | half of the Neck |
+| Neck | Spine | .575, 1.46, 0 | Neck and mane | −23 to 11 in the gaits, −44 to 12 over a fence, ±8 to the side |
+| Nape | Neck | 1.08, 1.969, 0 | Throat and nape. Half way between Neck and Poll | half of the Poll |
+| Poll | Neck | 1.08, 1.969, 0 | The whole head, bridle and bit | −26 to 25 against Neck |
+| Jaw | Poll | 1.1409, 1.8475, 0 | Lower jaw, chin, lower lip | 0 to 4 open |
+| LEar, REar | Poll | 1.1604, 2.0442, ∓.0893 | Ear | outward, swivel and tip up to 60 |
+| LLid, RLid | Poll | 1.2594, 1.8473, ∓.1092 | Upper eyelid | 0 to 58 shut |
+| LNostril, RNostril | Poll | 1.4336, 1.5135, ∓.0583 | Wing of the nostril | slides up to 6 mm |
+| LRibs, RRibs | Spine | 0, 1.22, 0 | Side of the rib cage and belly | slides up to 13 mm with the breath |
+| LFBlade, RFBlade | Spine | .41, 1.545, ∓.104 | Shoulder blade under the skin. Turns about its upper edge | −15 to 15, slides up to 10 cm |
+| LFUpper, RFUpper | Blade | .690, 1.225, ∓.167 | Humerus: point of the shoulder to the elbow | −31 to 53 |
+| LFElbow, RFElbow | Upper | .490, .950, ∓.167 | Skin of the elbow. Half way between Upper and Lower | half |
+| LFLower, RFLower | Upper | .490, .950, ∓.167 | Forearm | 71 bent to 33 open |
+| LFCarpus, RFCarpus | Lower | .620, .544, ∓.167 | Skin of the knee. Half way | half |
+| LFCannon, RFCannon | Lower | .620, .544, ∓.167 | Fore cannon, boot | 121 bent to 7 open |
+| LFFetlock, RFFetlock | Cannon | .620, .178, ∓.167 | Skin of the fetlock. Half way | half |
+| LFFoot, RFFoot | Cannon | .620, .178, ∓.167 | Pastern, hoof and shoe as one piece | 30 sunk under load, 75 folded |
+| LHHip, RHHip | Pelvis | −.735, 1.300, ∓.167 | Skin over the hip joint. Half way between Pelvis and Upper | half |
+| LHUpper, RHUpper | Pelvis | −.735, 1.300, ∓.167 | Thigh | 54 back to 34 forward |
+| LHStifle, RHStifle | Upper | −.510, .955, ∓.167 | Skin of the stifle. Half way | half |
+| LHLower, RHLower | Upper | −.510, .955, ∓.167 | Gaskin | 58 bent to 44 open |
+| LHHock, RHHock | Lower | −.845, .560, ∓.167 | Skin of the hock. Half way | half |
+| LHCannon, RHCannon | Lower | −.845, .560, ∓.167 | Hind cannon, boot | 53 bent to 26 open |
+| LHFetlock, RHFetlock | Cannon | −.784, .178, ∓.167 | Skin of the fetlock. Half way | half |
+| LHFoot, RHFoot | Cannon | −.784, .178, ∓.167 | Pastern, hoof and shoe as one piece | 36 sunk under load, 53 folded |
+
+The "half way" joints only fill the skin between two bones. Put rigid things (boots, bandages, a hand on the leg) on Upper, Lower, Cannon or Foot.
+
+The table names the left leg of each pair and its mirror. Hooves stand at x = .699 in front and −.710 behind.
+
+## The fixed points
+
+| Point | Joint | x | y | z | What it is |
+| --- | --- | --- | --- | --- | --- |
+| withers | Spine | 0.2605 | 1.6344 | 0 | Highest bone of the withers. Height of the horse |
+| back | Spine | -0.0306 | 1.5642 | 0 | Lowest point of the bare back |
+| croup | Pelvis | -0.5402 | 1.6208 | 0 | Highest point of the croup |
+| dock | Pelvis | -0.7988 | 1.5679 | 0 | Root of the tail |
+| girth | Spine | 0.355 | 0.888 | 0 | Girth under the chest, on the middle line |
+| breast | Spine | 0.8414 | 1.2625 | 0 | Ring of the breastplate and martingale |
+| crest | Neck | 0.7274 | 1.9142 | 0 | Crest half way up the neck |
+| poll | Poll | 1.076 | 2.0831 | 0 | Highest point between the ears |
+| shoulderL, shoulderR | LFBlade, RFBlade | 0.69 | 1.225 | ∓0.167 | Joint at the point of the shoulder |
+| hipL, hipR | Pelvis | -0.735 | 1.3 | ∓0.167 | Hip joint |
+| forehead | Poll | 1.3 | 1.955 | 0 | Forehead below the forelock |
+| nose | Poll | 1.454 | 1.549 | 0 | Tip of the nose, for a stroking hand |
+| chin | Jaw | 1.305 | 1.432 | 0 | Chin, moves with the lower jaw |
+| eyeL, eyeR | Poll | 1.2594 | 1.8473 | ∓0.1092 | Centre of the eyeball |
+| earL, earR | LEar, REar | 1.1604 | 2.0442 | ∓0.0893 | Root of the ear |
+| nostrilL, nostrilR | LNostril, RNostril | 1.4336 | 1.5135 | ∓0.0583 | Nostril. Breath, foam, sound |
+| mouthL, mouthR | Poll | 1.3271 | 1.504 | ∓0.0423 | Corner of the lips |
+| bitL, bitR | Poll | 1.306 | 1.512 | ∓0.075 | Centre of the bit ring |
+| reinL, reinR | Poll | 1.282 | 1.486 | ∓0.083 | Where the rein leaves the ring |
+| gripL, gripR | Neck | 0.405 | 1.818 | ∓0.209 | The rider's hand on the rein, at rest |
+| saddle | Spine | 0.05 | 1.653 | 0 | Deepest point of the seat, on the leather |
+| pommel | Spine | 0.275 | 1.707 | 0 | Head of the saddle |
+| cantle | Spine | -0.28 | 1.721 | 0 | Back edge of the saddle |
+| seat | Spine | -0.034 | 1.733 | 0 | Middle of the rider's hips, sitting |
+| stirrupBarL, stirrupBarR | Spine | 0.036 | 1.531 | ∓0.269 | Where the leather comes out under the skirt |
+| ironL, ironR | Spine | 0.059 | 1.131 | ∓0.355 | The rider's ankle over the iron, for the first rider in jumping length |
+| foreHoofL, foreHoofR | LFFoot, RFFoot | 0.699 | 0 | ∓0.167 | Middle of the front shoe, on the ground |
+| hindHoofL, hindHoofR | LHFoot, RHFoot | -0.71 | 0 | ∓0.167 | Middle of the hind shoe, on the ground |
+
+- **seat, grip and iron are places of rest, not of this moment.** The rider rises, gives and follows from there. What he does now stands in `actor.torso.position`, `actor.limbs[i].hand.position` and `actor.limbs[i].shoe.position` (0 left, 1 right).
+- **The height of the iron depends on the leg.** `ironHeight(thigh + shin, hip, mode)` gives it for any rider. The eye of the iron lies in `person.eyelet`, in the frame of the shoe.
+- Skin between two joints is blended. A point on one joint can stand up to 2 cm off the skin at breast, ear and corner of the mouth. For something that must lie on the skin there, take the weights of the nearest vertices, as `tools/assets/horse/tack.py` does.
+
+## What may change
+
+- New points may be added. None is renamed or removed.
+- Joint centres belong to the body. They will differ for the pony. Read them through `landmarks()` in `web/anatomy.ts`.
+- A change to the weights of the skin is announced in the horse department's thread before it is made.
