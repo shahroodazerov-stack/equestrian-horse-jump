@@ -32,7 +32,7 @@ import {styles,plain} from './horse/style-table'
 import {supple} from './horse/rig-bend'
 import {exert} from './horse/muscles'
 import {mouth} from './horse/mouth'
-import {legLean} from './horse/pace-change'
+import {heldBack,legLean} from './horse/pace-change'
 import {bodyFor,fitOf,shaped,wear,type Build} from './horse/build'
 import {approachShape,good,hoofForm,jumpClock,jumpShape,pushFor,railGap} from './horse/jump-form'
 import {calm,meet,type Way} from './horse/reactions'
@@ -535,7 +535,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
    work:[0,2].map(i=>active*pushing(s[48+4*i],s[49+4*i],speed))},chest,form.arch)
   // How hard each muscle works and what shakes with the blows (muscles.ts), for the coat.
   exert(work,{phase:s[7],rate:s[10],speed,lead:s[8],gaits:stride,changed:way.changed??Infinity,on:active*astride,since:air?fly*s[43]:s[43]+landing,until:air?(1-fly)*s[43]:-landing,
-   push:shove,size:(s[43]-.45)/.4,ready:Math.min(s[36],prepared),grade,brake:clip((speed-s[5])/3+.35*col),turn,held:mood.neck})
+   push:shove,size:(s[43]-.45)/.4,ready:Math.min(s[36],prepared),grade,brake:clip(heldBack(speed,s[5])+.35*col),turn,held:mood.neck})
   for(const e of sight)e.follow()
   const touch=air?(fly-1)*s[43]:landing
   setMane(t,speed,sway,touch)

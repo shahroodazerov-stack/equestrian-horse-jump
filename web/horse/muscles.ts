@@ -76,7 +76,7 @@ const tone=[.05,.13,.06,.12,.08,.07,.10,.06],even=[.20,.24,.18,.20,.20,.22,.26,.
 function work(out:Float32Array,e:Effort){
  const {walk,trot,canter,gallop}=e.gaits,{phase:p,on}=e,moving=smooth(e.speed/1)
  const drive=.27*walk+.46*trot+canter*(.70+.036*Math.max(0,e.speed-5.8)),up=Math.max(0,e.grade),down=Math.max(0,-e.grade)
- const between=clip(1-walk-trot-canter),pull=1+.45*e.brake,big=.75+.25*clip(e.size)
+ const between=clip(1-walk-trot-canter),pull=1.3+.15*e.brake,big=.75+.25*clip(e.size)
  // The jump in seconds, so that the first and the last arc of the game both fit.
  const jumps=Math.abs(e.since)<9,s=jumps?e.since:9,u=jumps?e.until:9,near=smooth((e.ready-.45)/.55)*(jumps&&u>0?0:1)
  const shove=jumps?smooth(.3+s/.08)*(1-smooth((s-e.push+.02)/.10))*big:0

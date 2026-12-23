@@ -39,6 +39,8 @@ export function legLean(speed:number,turn:number,trunk:number,ground:number){
 }
 // The most that each gait does when it is asked for. Faster than this and he is being held back.
 const own=[0,1.58,3.48,7.4,9.9]
+// How hard he is being held back, 0 to 1. goal is the gait he has been asked for (s[5]).
+export const heldBack=(v:number,goal:number)=>smooth((v-own[Math.min(4,Math.max(0,Math.round(goal)))])/1.6)
 type Steps=readonly {tick:number,input:readonly number[]}[]
 // What the rider's hand asked for on the average of the last quarter of a second, how long
 // ago he asked for another gait, and for how much of the last half second he had him go
@@ -74,7 +76,7 @@ export function manage(m:Mood,s:Float32Array,free:number,{next,steps,changed=9,s
  const above=v-own[goal]
  if(goal===0||above>.05){
   // He does not spring up again as the last hoof stops: he sits, and then he lets go.
-  const held=w*asked*smooth(above/1.6),settle=v>.05?1:1-smooth((stood-.10)/.60),end=goal===0?w*asked*settle*(1-ramp(v,.9,2.4)):0,sit=Math.min(1,held*.75+end*.75)
+  const held=w*asked*heldBack(v,goal),settle=v>.05?1:1-smooth((stood-.10)/.60),end=goal===0?w*asked*settle*(1-ramp(v,.9,2.4)):0,sit=Math.min(1,held*.75+end*.75)
   m.neck+=.17*sit;m.head-=.15*sit;m.tuck+=.23*sit;m.sink+=.080*sit;m.pitch+=.065*sit;m.arch+=.008*sit;m.up-=.012*sit;m.chest+=.018*sit
   m.jaw+=.18*sit;m.ears[0]-=.35*sit;m.ears[1]-=.35*sit;m.step+=.10*held;m.clamp+=.2*sit
  }
