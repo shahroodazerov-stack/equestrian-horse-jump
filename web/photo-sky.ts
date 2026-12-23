@@ -191,6 +191,7 @@ export function skyTurns(mat:T.ShaderMaterial,p:Plate,rig:Rig){
  const map=plateMap(p)
  mat.defines={...mat.defines,TURNS:''}
  Object.assign(mat.uniforms,{nextPlate:{value:map},nextAzimuth:{value:p.azimuth},nextBias:{value:p.bias},nextGain:{value:rig.sky*1.25*(rig.filter??1)},turned:{value:0},upwind:{value:new T.Vector2(0,-1)}})
+ if(rig.mist&&!mat.uniforms.mist){mat.defines.MISTY='';Object.assign(mat.uniforms,{mist:{value:0},murky:{value:horizonColour(p,rig.sky)}})}
  mat.addEventListener('dispose',()=>map.dispose());mat.needsUpdate=true
  return mat.uniforms
 }
