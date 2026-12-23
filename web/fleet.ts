@@ -199,7 +199,8 @@ export function moorings(root:T.Object3D,low:boolean){
  const r=rand(5521),kinds=[[0,false],[1,false],[2,false],[3,true],[5,true]] as const
  const berths:number[][]=[],lay=(x:number,z:number,yaw:number,scale:number,kind:number)=>berths.push([x,z,yaw,scale,kind])
  // The bow points out into the harbour.
- for(let i=0,z=-132;z<134;i++){const big=.92+.34*r(),sail=i%4===2;lay(-71-18.4*big-(z<-108?.6*(-108-z):0)-(z>98?.2*(z-98):0),z,PI+(r()-.5)*.05,big,sail?3+i%2:i%3);z+=9.6*big+1.7}
+ // Between -64 and 48 lie the five great ones of web/arena/monaco.ts.
+ for(let i=0,z=-132;z<134;i++){const big=.92+.34*r(),sail=i%4===2;if(z<-64||z>48)lay(-71-18.4*big-(z<-108?.6*(-108-z):0)-(z>98?.2*(z-98):0),z,PI+(r()-.5)*.05,big,sail?3+i%2:i%3);z+=9.6*big+1.7}
  for(const s of [-1,1])for(let i=0,z=-60;z<118;i++){const f=.52+.2*r();lay(-139+s*(6+17*f),z,s>0?0:PI,f,i%3===1?3:i%2);z+=9.4*f+1.4}
  for(let i=0,x=-560;x<-210;i++){const f=1.25+.75*r();lay(x,238-18*f,PI/2+(r()-.5)*.04,f,i%3);x+=9.5*f+2.4}
  for(let i=0,x=-520;x<-240;i++){const f=.8+.6*r();lay(x,-196+18*f,-PI/2,f,i%4===3?4:(i+1)%3);x+=9.5*f+2.6}

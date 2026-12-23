@@ -2,34 +2,6 @@ import * as T from 'three'
 import {clip,mix} from './mesh'
 import {ramp} from './grip'
 
-// Let the hips come back under a still-forward chest through the first
-// stride. A prepared approach takes over early in a short combination.
-// The landing clock and stride phase are both restored on a replay seek.
-export function lightSeat(landing:number,phase:number,carriage:number,gallop:number,collection:number,prepared:number){
- const open=carriage*(1-.81*gallop)*(1-.88*collection)
- const settle=(1-ramp(landing,.41,1.06))*(1-ramp(prepared,0,.84))
- const press=.086+.039*Math.cos(phase-.43)
- return open*(press+.137*settle)
-}
-
-// Local rotations relative to the rider's hip inclination. A closing hip
-// can precede the chest. Never store a previous pose, even in slow replay.
-export function backAngles(x:number,incoming:number,xc:boolean,close:number,carriage:number,phase:number,posting:number){
- const roll=carriage*Math.sin(phase-1.1)
- const curve=.112*close+.037*roll+.043*posting
- let receive=0
- if(incoming>-.215&&incoming<.157){
-  // The upper body follows the slower path between reaching forward
-  // and taking weight. Allow the saddle to move under it at contact.
-  const u=incoming
-  const window=ramp(u,-.215,-.103)*(1-ramp(u,xc?.014:.052,xc?.116:.157))
-  const target=xc?.149*(1-ramp(u,-.128,.006))-.036:
-    .182*(1-ramp(u,-.087,.138))-.025
-  receive=.119*window*Math.tanh((x-target)/.084)
- }
- return {lumbar:curve+.69*receive,thoracic:-1.38*curve+.31*receive}
-}
-
 // Slack gathers above the waist. The two crests run up toward the
 // armholes. Model a displacement along -X in the cloth rest frame,
 // with slopes for the corresponding inverse-transpose normal.
@@ -170,41 +142,6 @@ export function landingFlex(tick:number,flight:number,incoming:number){
  const u=receivingTick(tick,incoming,over)
  const weight=(t:number)=>Math.max(0,1-Math.abs(t))
  return .0052*(over*weight(u+1)+(1-over)*weight(u))
-}
-
-// Fraction of the return from the two-point position. The first
-// portion is quadratic, easing into a near-constant rate of rotation.
-export function openingAt(arc:number){
- const ease=(x:number)=>x*x*(3-2*x)
- const crest=.448,join=.70,end=.848
- const speed=2.94,offset=.5*speed*(join-crest)
- if(arc<join)return .5*speed/(join-crest)*Math.max(0,arc-crest)**2
- if(arc>=end)return ease(clip((arc-.536)/.445))
- const span=end-join,t=(arc-join)/span,u=(end-.536)/.445
- const target=ease(u),rate=6*u*(1-u)/.445
- return mix(offset,target,ease(t))+span*t*(1-t)*(speed*(1-t)-rate*t)
-}
-
-// A rider arriving with more horizontal momentum lets the pelvis travel
-// under a quieter chest. Keep some of the forward inclination through
-// first support, then let the saddle return under the upper body. Use
-// launch speed rather than braking input part way through the landing.
-export function landingInclination(incoming:number,flight:number,launch:number,xc:boolean){
- if(incoming>=.253||flight<=0||incoming<=-.44*flight)return 0
- const forward=ramp(launch,5.45,8.46)
- const effort=ramp(flight,.78,1.014)
- // Over a substantial rail, keep the chest nearer the neck as
- // the forefeet take weight. Let the pelvis move underneath.
- const follow=xc?0:ramp(flight,.815,.963)
- const angle=(xc?.59:1)*(.092+.092*forward+.066*effort)+follow*(.079+.024*forward)
- return angle*ramp(incoming,-.44*flight,-.026)*(1-ramp(incoming,.019,.253))
-}
-
-// Let the hands travel down the crest with the bit. Ease out the
-// elbow reserve as the rider opens, then take it back on support.
-// Only the reserve is relaxed. The two-link solve still limits reach.
-export function landingRelease(incoming:number,inclination:number){
- return .19*inclination*ramp(incoming,-.295,-.056)*(1-ramp(incoming,.012,.196))
 }
 
 // The saddle and withers both change velocity at the end of the
