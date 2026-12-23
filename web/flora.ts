@@ -131,6 +131,14 @@ function leafage(map:T.Texture,air:T.IUniform,season=false){
  return mat
 }
 const breeze=(air:{value:T.Vector3},t:number)=>air.value.set(t,.51+.25*Math.sin(1.92*t)+.09*Math.cos(2.3*t),1.01+.15*Math.sin(1.51*t))
+// A shadow does not need every petal. The faces are put in a scattered order,
+// so that the first part of the list is the same plant, only thinner.
+function thinShadow(m:T.Mesh,share:number){
+ const g=m.geometry,index=g.getIndex();if(!index)return
+ const old=index.array.slice(),n=Math.floor(index.count/6);let step=Math.round(n*.618)|1;const common=(a:number,b:number):number=>b?common(b,a%b):a;while(common(step,n)!==1)step+=2
+ for(let i=0,j=0;i<n;i++,j=(j+step)%n)for(let k=0;k<6;k++)index.array[6*i+k]=old[6*j+k]
+ const few=6*Math.max(1,Math.round(n*share));m.onBeforeShadow=()=>g.setDrawRange(0,few);m.onAfterShadow=()=>g.setDrawRange(0,Infinity)
+}
 export function flora(sc:T.Scene,low:boolean,wind:boolean){
  const list=sown.splice(0),air={value:new T.Vector3()}
  if(!sheet||!list.length)return undefined
@@ -147,7 +155,7 @@ export function flora(sc:T.Scene,low:boolean,wind:boolean){
    g.setAttribute('dyeMain',main);g.setAttribute('dyeOther',other)
    if(seasonal(kind))g.setAttribute('season',main)
    const m=new T.InstancedMesh(g,palms(kind)?fronds:seasonal(kind)&&needles?needles:mat,n);m.count=0;m.name='Planting · '+kind+end;m.frustumCulled=false;m.receiveShadow=true;m.castShadow=!end||palms(kind);m.customDepthMaterial=palms(kind)?feather:seasonal(kind)?fine:cast
-   sc.add(m);return {m,main,other}
+   if(!end&&!palms(kind))thinShadow(m,.38);sc.add(m);return {m,main,other}
   })
   return [{all,pair,near:new Uint8Array(all.length).fill(9),reach:kind.startsWith('bed')?1.2:kind==='date'?4.5:kind==='cane'?1.6:kind==='patch'?.6:kind==='brush'?.8:.35}]
  })
