@@ -87,7 +87,7 @@ export const valentin:Texts={
  looked:[
   {lines:[
    'Ich habe {horse} gekauft. Der Verkäufer hat dreimal erwähnt, dass du auch da warst.',
-   'Ich glaube, es wurde jedes Mal teurer.',
+   'Ich vermute, es wurde jedes Mal teurer.',
    'Ich habe es bezahlt. Nun wüsste ich gern, was du gesehen hast.']},
   {lines:[
    'Du hast dir {horse} angesehen, und ich habe {ihn} gekauft. Mein Vater nennt das Arbeitsteilung.',

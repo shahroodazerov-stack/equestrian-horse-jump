@@ -1,7 +1,7 @@
 // The three aims in English. Each names a horse, a place or a person.
 import type {Aim} from '../../../web/career/aims'
 import type {Memory} from '../../../web/career/facts'
-import {inside,month,number,seconds} from './words'
+import {ago,fence,inside,month,number,seconds} from './words'
 import {levels} from '../../season-plan'
 
 const people={halvard:'Halvard',luana:'Luana',valentin:'Valentin'}
@@ -18,7 +18,10 @@ export function aimsEn(m:Memory,a:Aim,now:number):string{
   case 'leave':return `${{combination:'Leave the combination',oxer:'Leave the oxers',upright:'Leave the uprights'}[a.kind as 'oxer']} standing ${in_}, with ${h}.`
   case 'new':return `${in_.replace(/^(in|at) /,'').replace(/^./,c=>c.toUpperCase())} for the first time, with ${h}.`
   case 'home':return `A week in the field for ${h}.`
-  case 'start':return `Take ${h} round ${in_} and bring ${m.horses[a.h]?.sex===0?'her':'him'} home happy.`
+  case 'start':{
+   if(a.was){const f=a.was.spot.last?'the last fence':fence(a.was.spot).replace(/(, .*)$/,'$1,'),up=(s:string)=>s[0].toUpperCase()+s.slice(1);return a.was.place===a.place?`${up(in_)} ${f} fell ${ago(a.was.at,now)}. This time it stays up, with ${h}.`:`${up(f)} fell ${inside(a.was.place)}. ${up(in_)} everything stays up, with ${h}.`}
+   return a.row?`${number(a.row)[0].toUpperCase()+number(a.row).slice(1)} clear rounds in a row with ${h}. The next one is ${in_}.`:`Home from ${in_.replace(/^(in|at) /,'')} with ${h}, and nothing for Tomek to write down but the hay.`
+  }
   case 'dublin':if(a.tall)return `Clear at ${(a.tall/100).toFixed(2)} in Dublin with ${h}, by the end of August. There is another name in brackets.`;return `Clear in Dublin with ${h}, by ${month(a.at)}. Philippa has it in pencil.`
   case 'even':return `Out of the red by ${month(a.at)}. Philippa would like to see a nought.`
   case 'licence':return `Three good rounds at 1.30 with ${h}, and the gates abroad are open.`
@@ -31,6 +34,6 @@ export function aimsEn(m:Memory,a:Aim,now:number):string{
   case 'owndone':return `Another one, from the small fences up. ${h} is made.`
   case 'bestdone':return a.you+a.they?`In front of Halvard again. This year it stands ${number(a.you)}–${number(a.they)}, and he knows the number too.`:'In front of Halvard again. He has not forgotten the first year.'
   case 'best':return a.you+a.they?`Three times in front of Halvard in one year. So far ${number(a.you)}–${number(a.they)}.`:'Three times in front of Halvard Nesset in one year. He would have to see you first.'
-  case 'none':return now?'No plan yet. Hanneke has put the calendar on the table.':''
+  case 'none':if(h)return `No show in the calendar. Hanneke has put up a double behind the barn for ${h}.`;return now?'No plan yet. Hanneke has put the calendar on the table.':''
  }
 }
