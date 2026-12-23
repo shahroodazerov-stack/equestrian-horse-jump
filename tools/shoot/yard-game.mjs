@@ -1,0 +1,52 @@
+// Goes into the yard through the real game and photographs what the player
+// sees. The clock stands still between two pictures, so that a slow machine
+// shows the same as a fast one.
+//   npx vite --port 5183 &
+//   flock /tmp/render.lock node tools/shoot/yard-game.mjs OUT-PREFIX step step ...
+// Steps: in, wait=2.5, shot=name, point=x/y, press, release, key=Escape, act=yard-do-groom,
+//   box=2, door=turns (sets the life of the horse), career, eval=...
+// W, H, Q (quality 0 to 3), REDUCED=1, HC=1, TOUCH=1.
+import {chromium} from 'playwright'
+const [out,...steps]=process.argv.slice(2),W=Number(process.env.W||1280),H=Number(process.env.H||720),base=process.env.BASE||'http://127.0.0.1:5183/'
+const browser=await chromium.launch({executablePath:process.env.CHROME||'/opt/pw-browsers/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--use-angle=swiftshader']})
+try{
+ const c=await browser.newContext({viewport:{width:W,height:H},...(process.env.TOUCH?{hasTouch:true,isMobile:true}:{})}),p=await c.newPage();p.setDefaultTimeout(900000)
+ p.on('pageerror',e=>{console.log('PAGE',e.stack?.slice(0,900));process.exitCode=1});p.on('console',m=>{if(['error','warning'].includes(m.type())&&!/GPU stall|vite|program not valid|parallel_shader/.test(m.text()))console.log(m.type(),m.text().slice(0,+(process.env.LONG||900)))})
+ await p.routeWebSocket(/./,()=>{})
+ const save=process.env.SAVE
+ await p.addInitScript(([q,reduced,hc])=>{
+  localStorage.setItem('athens-04',JSON.stringify({...JSON.parse(localStorage.getItem('athens-04')||'{}'),quality:q,reduced,contrast:hc}))
+  // Pictures are asked for by hand once the game is up.
+  const real=requestAnimationFrame.bind(window),clock=performance.now.bind(performance);let mine=0,held=false,queue=[]
+  performance.now=()=>held?mine:clock();window.requestAnimationFrame=f=>{if(!held)return real(f);queue.push(f);return queue.length}
+  window.hold=()=>{mine=clock();held=true};window.tick=ms=>{mine+=ms;const q=queue;queue=[];for(const f of q)f(mine)}
+  window.pad={id:'Xbox Wireless Controller',index:0,connected:false,mapping:'standard',axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))};navigator.getGamepads=()=>window.pad.connected?[window.pad]:[]
+ },[Number(process.env.Q||3),process.env.REDUCED==='1',process.env.HC==='1'])
+ void save
+ const t0=Date.now();await p.goto(base);await p.waitForSelector('.home');console.log('game open',Date.now()-t0)
+ await p.evaluate(()=>window.hold());await p.waitForTimeout(150)
+ await p.evaluate(async()=>{window.y=await import('/web/yard/pages/yard.ts');window.s=(await import('/web/app/state.ts')).app})
+ // The rest of the world goes on in real time: files, shaders, short waits.
+ const run=async sec=>{const n=Math.max(1,Math.round(sec*30));for(let i=0;i<n;i+=6)await p.evaluate(k=>{for(let i=0;i<k;i++)tick(1000/30)},Math.min(6,n-i))}
+ const up=async()=>{const t=Date.now();for(;;){const s=await p.evaluate(()=>{tick(1);const q=window.y.peek();return q.showing||(!q.running&&q.mode==='after')});if(s)break;await p.waitForTimeout(60);if(Date.now()-t>240000)throw Error('the yard stays dark')}console.log('light after',Date.now()-t)}
+ // One picture for the camera, and the end of every fade.
+ const drawn=async()=>{await p.waitForTimeout(420);await p.evaluate(async()=>{for(let i=0;i<Number(6);i++){const {firstView}=await import('/web/present.ts');s.lastView=0;tick(16);const w=firstView(s.view.r);while(w.poll()==='pending')await new Promise(r=>setTimeout(r,8));w.dispose()}});await p.waitForTimeout(300)}
+ for(const step of steps){
+  const [k,...rest]=step.split('='),v=rest.join('='),t=Date.now()
+  if(k==='in'){await p.evaluate(()=>document.querySelector('[data-act=stable]').click());await up()}
+  else if(k==='up')await up()
+  else if(k==='wait')await run(+v)
+  else if(k==='real')await p.waitForTimeout(+v)
+  else if(k==='point'){const [x,y]=v.split('/').map(Number);await p.mouse.move(x*W,y*H,{steps:4});await run(.1)}
+  else if(k==='press')await p.mouse.down()
+  else if(k==='release')await p.mouse.up()
+  else if(k==='stroke'){const [x,y,x2,y2,n]=v.split('/').map(Number);for(let j=0;j<(n||1);j++){await p.mouse.move(x*W,(y+j*.05)*H);await run(.05);await p.mouse.down();for(let i=1;i<=8;i++){await p.mouse.move((x+(x2-x)*i/8)*W,(y+j*.05+(y2-y)*i/8)*H);await run(.09)}await p.mouse.up();await run(.12)}}
+  else if(k==='key')await p.keyboard.press(v)
+  else if(k==='act')await p.evaluate(a=>{const b=document.querySelector(`[data-act="${a}"]`);if(!b)throw Error('No button '+a);b.click()},v)
+  else if(k==='focus')await p.evaluate(a=>document.querySelector(`[data-act="${a}"]`).focus(),v)
+  else if(k==='eval')console.log(JSON.stringify(await p.evaluate(v)))
+  else if(k==='shot'){await drawn();await p.screenshot({path:out+v+'.png'})}
+  else throw Error('No step '+k)
+  if(process.env.LOG)console.log(step,Date.now()-t)
+ }
+}finally{await browser.close()}
