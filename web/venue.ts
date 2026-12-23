@@ -52,6 +52,7 @@ import {photographers} from './press'
 import {handFlags} from './hand-flags'
 import {decorateWing,filler,marker,wingStyle} from './wings'
 import {cabinet,scoreOffset,timingEnd} from './timing'
+import {fairs} from './fairs'
 import {arenaLight,projectedRoof,seatLight,terraceLight} from './arena-light'
 import {galleryShade} from './gallery-shade'
 import {architecture} from './architecture'
@@ -245,6 +246,7 @@ function landscape(sc:T.Scene,c:Course,performanceMode:boolean,photo:ReturnType<
  const sky=group(sc)
  const night=c.night,light=illumination(c),axis=light.sun.clone().normalize()
  const surveyed=!!photo&&horizon(sky,c,photo.plate,photo.rig,light.sun,performanceMode)
+ sc.userData.dusk=c.circuit?.hour==='evening'
  atmosphere(sky,c.circuit?.site??0,night,light,performanceMode,photo,!surveyed&&!c.land)
  // Continue the field haze up the three hills behind the new tree line.
  // Keep the solar disc and the cloud layer clear of terrain fog.
@@ -260,7 +262,7 @@ function landscape(sc:T.Scene,c:Course,performanceMode:boolean,photo:ReturnType<
  }
  sky.renderOrder=20
  if(xc)fieldAudience(audience(c))
- const show=surroundings?estate(sc,surroundings,{...regions[stop.region!],scans:{turf:scan('turf'),relief:scan('turf-n')}},light.sun,(stop.murk??1)*(c.circuit?.hour==='evening'?1.4:1),night,performanceMode,c.circuit?.hour==='evening',photo&&!night?(photo.rig.sun*axis.y+photo.rig.sky)/Math.PI:.8):undefined
+ const show=surroundings?estate(sc,surroundings,{...regions[stop.region!],fair:{trim:stop.trim,...fairs[surroundings]},scans:{turf:scan('turf'),relief:scan('turf-n')}},light.sun,(stop.murk??1)*(c.circuit?.hour==='evening'?1.4:1),night,performanceMode,c.circuit?.hour==='evening',photo&&!night?(photo.rig.sun*axis.y+photo.rig.sky)/Math.PI:.8):undefined
  const grove=show?show.step:open?undefined:xc?groves(sc,performanceMode):park(sc,c.circuit?.site??0,performanceMode,night,dress)
  return {sky,updateGround,grove,court,wild,open,crowns:show?.plan.filter(p=>Math.abs(p.x)<92&&Math.abs(p.z)<108)}
 }

@@ -9,7 +9,7 @@ import {sow,potted} from './flora'
 import {ponies} from './ponies'
 import type {Place} from './estate'
 
-export type Fair={cloth?:number,trim:number,second?:number,timber?:number,halls?:number,shops?:number,lorries?:number,boxes?:number,cars?:number,warm?:number[],sand?:number,palms?:boolean,hedges?:boolean}
+export type Fair={cloth?:number,trim:number,second?:number,timber?:number,halls?:number,shops?:number,lorries?:number,boxes?:number,cars?:number,warm?:number[],sand?:number,palms?:boolean,hedges?:boolean,cameras?:[number,number,number][]}
 type Ground={height:(x:number,z:number)=>number,wet:(x:number,z:number)=>number,paved:(x:number,z:number)=>number,inside:(q:number[],x:number,z:number)=>boolean}
 export type Light={sun:T.Vector3,night:boolean,evening:boolean,low:boolean,white:number}
 type Spot={x:number,z:number,yaw:number,y:number,drop:number,w:number,deep:number}
@@ -369,6 +369,8 @@ export function village(sc:T.Scene,parent:T.Group,d:Place,fair:Fair,ground:Groun
  for(let k=0,n=fair.boxes??2;k<n;k++){const s=map.find(33,12,[E+30,W-30][k%2],S+44,120,{slope:2,hard:-.3});if(s)stables(b,s,30,8)}
  for(let k=0,left=fair.lorries??10;left>0&&k<4;k++){const s=map.find(38,17,[W-30,E+30,0,W-60][k],S+30,130,{hard:.8,slope:2.2,wood:3});if(!s)continue;const o=put(s);for(let i=0;i<5&&left>0;i++,left--){lorry(b,o,-15.2+i*7.4,0,(r()-.5)*1.2,-PI/2,[0xe9e8e3,0x22384f,0xd9d7cf,0x2b2f33,0x6d1f22,0xe9e8e3,0x234233][floor(r()*7)],[fair.trim,0xb59a5b,0x2f5f8a,0x9b2f2d][floor(r()*4)],r()<.6);if(r()<.7){const p=world(o,-15.2+i*7.4+3.4,0,-3-3*r());b.horses.push({x:p.x,y:p.y,z:p.z,yaw:r()*6.28,coat:r(),gait:'stand'});crowdAt(b,o,-15.2+i*7.4+2.3,0,-3.4,r()*6,cast.crew[i%2])}}}
  for(let k=0,left=fair.cars??60;left>0&&k<6;k++){const s=map.find(32,17,[W-50,E+50,E+50,W-50,0,0][k],[S+20,S+20,F-20,F-20,F-60,S+90][k],110,{hard:1,slope:2.4,wood:2,margin:1});if(!s)continue;const o=put(s);for(const z of [-5.6,5.6])for(let i=0;i<11&&left>0;i++,left--)if(r()<.88)car(b,o,-14.2+i*2.84+(r()-.5)*.2,0,z+(r()-.5)*.5,(z<0?PI/2:-PI/2)+(r()-.5)*.05,coats[floor(r()*coats.length)],r()<.45)}
+ // Television has its towers and a crane at the corners of the ring.
+ for(const [x,z,crane] of fair.cameras??[])lens(b,x,z,!!crane)
  // Single tents, lamps, planters and flags in what is left around the ring.
  for(let i=0,n=low?10:24;i<n;i++){const a=i/n*2*PI+.2,x=(E+14+16*r())*cos(a)*1.02,z=(S+8+16*r())*sin(a),s=map.find(5.5,5.5,x,z,22,{margin:1.6,slope:.9});if(!s)continue;const o=put(s);pagoda(b,o,0,0,i%3?5:4,{counter:i%2===0,back:i%2===0,tables:i%2===1});for(const e of [-1,1])sow(o,'pot',V(e*2.9,0,2.9),r()*6,1.2,potted[i%potted.length])}
  const lamps:number[][]=[];for(let a=0;a<2*PI;a+=low?.24:.13)for(const k of [5,30]){const c=cos(a),s=sin(a),q=min((E+k)/max(abs(c),.001),(S+k)/max(abs(s),.001)),x=c*q,z=s*q-(s<0?(S+F)*sin(-a)*.0:0);if(!map.free(x,z)||lamps.some(l=>hypot(l[0]-x,l[1]-z)<11))continue;lamps.push([x,z]);lampPost(b,x,ground.height(x,z)-.07,z,floor(a*3)%2)}

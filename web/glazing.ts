@@ -6,18 +6,18 @@ import {standees} from './crowd'
 // sight to its walls, with people, lamps and blinds inside. By day the room
 // is a hundredth as bright as the lawn, so mostly the sky shows, bent a
 // little differently by every sheet of glass.
-function glass(sky:Record<string,T.IUniform>|undefined,night:boolean,indoor:boolean,clear:boolean){
+function glass(sky:Record<string,T.IUniform>|undefined,night:boolean,indoor:boolean,clear:boolean,dusk=false){
  const open=!!sky?.plate&&!indoor,day=open&&!night,people=standees()
  const m=new T.ShaderMaterial({name:'Glass',transparent:clear,depthWrite:!clear,
   defines:{...(open?{SKY:''}:{}),...(clear?{CLEAR:''}:{}),...(people?{PEOPLE:''}:{})},
   uniforms:{people:{value:people??null},plate:sky?.plate??{value:null},azimuth:sky?.azimuth??{value:0},bias:sky?.bias??{value:1},gain:sky?.gain??{value:0},
    sun:sky?.sun??{value:V(0,1,0)},disc:sky?.disc??{value:0},tint:sky?.tint??{value:V(1,1,1)},
-   outside:{value:day?1.5:indoor?.55:.25},inside:{value:day?.24:indoor?.75:.62},lamp:{value:day?1.1:2.6},
+   outside:{value:day?1.5:indoor?.55:.25},inside:{value:day?dusk?2.1:.24:indoor?.75:.62},lamp:{value:day?dusk?4:1.1:2.6},warm:{value:dusk?V(1,.72,.42):V(1,.93,.82)},
    around:{value:day?V(.075,.085,.055):V(.03,.03,.035)}},
   vertexShader:`attribute vec4 at;attribute float kind;varying vec4 pane;varying float seed;varying vec3 along,out_,place;
    void main(){pane=at;seed=kind;out_=normal;along=normalize(cross(vec3(0.,1.,0.),normal));vec4 w=modelMatrix*vec4(position,1.);place=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
   fragmentShader:`varying vec4 pane;varying float seed;varying vec3 along,out_,place;
-   uniform sampler2D people,plate;uniform float azimuth,bias,gain,disc,outside,inside,lamp;uniform vec3 sun,tint,around;
+   uniform sampler2D people,plate;uniform float azimuth,bias,gain,disc,outside,inside,lamp;uniform vec3 sun,tint,around,warm;
    float h1(float n){return fract(sin(n*91.7+3.1)*43758.5453);}
    float soft(float e,float w){return smoothstep(-w,w,e);}
    vec3 heavens(vec3 d){
@@ -53,7 +53,7 @@ function glass(sky:Record<string,T.IUniform>|undefined,night:boolean,indoor:bool
     }
     // Daylight falls off behind the sill. The lamps reach every corner.
     float day=exp(-q.z*.55)*outside*.17,lit=inside*(.55+.45*q.y/roof)+day;
-    vec3 room=c*lit*vec3(1.,.93,.82)*.3183+glow*lamp*vec3(1.,.90,.74);
+    vec3 room=c*lit*warm*.3183+glow*lamp*warm*vec3(1.,.97,.90);
     room*=mix(.30,1.,step(.22,h1(k+7.)));
     // A table, and whoever stands behind it.
     float zt=1.1+.8*h1(k+8.),tt=zt/d.z;vec3 b=p+d*tt;
@@ -123,7 +123,8 @@ export function glazing(sc:T.Scene,root:T.Group,night:boolean,indoor:boolean,nam
  g.setAttribute('kind',new T.Float32BufferAttribute(kind,1))
  g.setIndex(index)
  const sky=(sc.getObjectByName('Cloud layer') as T.Mesh<T.BufferGeometry,T.ShaderMaterial>|undefined)?.material.uniforms
- const mat=glass(sky,night,indoor,clear)
+ // Towards evening somebody has put the lights on.
+ const mat=glass(sky,night,indoor,clear,!!sc.userData.dusk)
  const mesh=new T.Mesh(g,mat)
  mesh.name=name
  mesh.userData.glazing=true;mesh.userData.indoor=indoor

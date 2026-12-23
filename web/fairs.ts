@@ -1,0 +1,38 @@
+// What each show brings along: the size of its village, the colours of its
+// canvas and where the cameras stand. A park in the middle of a city has no
+// field of lorries, and nobody drives onto a beach.
+import type {Fair} from './village'
+
+const front:Fair['cameras']=[[-51.5,-66.8,0],[51.2,-66.5,1],[51.8,68.5,0]],gate:Fair['cameras']=[[51.8,68.5,0],[-51.5,68.5,1]]
+export const fairs:Record<string,Partial<Fair>>={
+ athens:{cloth:0xf6f3ea,second:0x4d93c6,timber:0x9a7a52,sand:0xcdb184,cars:46,cameras:gate},
+ aachen:{second:0xefe6c4,timber:0x7d5f42,halls:6,shops:5,cameras:gate},
+ calgary:{second:0xe9e0cc,timber:0xa06c3f,halls:4,shops:4,cars:70,cameras:front},
+ dublin:{second:0xf3efe4,timber:0x80624a,halls:5,shops:4,lorries:8,cars:36,cameras:front},
+ rome:{cloth:0xf8f4ea,second:0xd9b27a,timber:0xa27c54,sand:0xcbb088,halls:4,shops:2,lorries:3,boxes:1,cars:12,cameras:gate},
+ monaco:{second:0xfaf6ee,timber:0xa9845c,halls:3,shops:1,lorries:3,boxes:1,cars:18,cameras:front},
+ doha:{cloth:0xf0e4cb,second:0xd9af64,timber:0x9b7750,sand:0xd3ba8e,halls:4,shops:2,lorries:6,boxes:1,cars:40,cameras:gate},
+ london:{second:0xd2b985,timber:0x86674a,halls:6,shops:2,lorries:3,boxes:1,cars:14,cameras:front},
+ hickstead:{second:0xe3c26b,halls:5,shops:5,lorries:15,cars:90,cameras:front},
+ versailles:{cloth:0xf7f3e8,second:0xd8b45c,halls:4,shops:1,lorries:2,boxes:1,cars:0,cameras:front},
+ chantilly:{cloth:0xf7f3e8,second:0xd9b663,halls:4,shops:2,lorries:3,boxes:1,cars:8,cameras:front},
+ labaule:{second:0xf0ece0,halls:5,shops:3,lorries:6,cars:30,cameras:front},
+ hamburg:{second:0xf3efe4,halls:5,shops:4,lorries:12,cars:60,cameras:front},
+ stockholm:{second:0xf2c640,halls:2,shops:2,lorries:3,boxes:1,cars:20,cameras:gate},
+ stgallen:{second:0xf3efe4,halls:4,shops:3,cars:60,cameras:front},
+ rotterdam:{second:0xf1a24a,halls:5,shops:4,cars:40,cameras:front},
+ falsterbo:{second:0xf4cf5a,halls:5,shops:5,lorries:12,cars:60,cameras:front},
+ wellington:{second:0xf3efe4,halls:5,shops:3,lorries:10,boxes:3,cars:80,palms:true,cameras:front},
+ miami:{cloth:0xfaf7ef,second:0x7cc4c0,timber:0xc2a27a,sand:0xe2d2ae,halls:4,shops:1,lorries:0,boxes:1,cars:0,hedges:false,palms:true,cameras:front},
+ newyork:{second:0xd9b25f,halls:4,shops:2,lorries:0,boxes:1,cars:0,cameras:front},
+ mexico:{second:0xf3efe4,halls:4,shops:2,lorries:5,cars:30,cameras:front},
+ rio:{second:0xf2c94b,halls:4,shops:2,lorries:5,cars:30,palms:true,cameras:front},
+ shanghai:{second:0xe2b65a,halls:4,shops:2,lorries:3,boxes:1,cars:12,cameras:front},
+ tokyo:{second:0xf3efe4,halls:2,shops:2,lorries:5,cars:16,cameras:front},
+ sydney:{second:0xe8b653,halls:4,shops:3,lorries:10,cars:60,cameras:front},
+ alula:{cloth:0xecd9b4,second:0xb9643c,timber:0x8f5f3c,sand:0xcf9f6f,halls:4,shops:2,lorries:3,boxes:1,cars:10,hedges:false,palms:true,cameras:front},
+ ramatuelle:{cloth:0xfaf6ec,second:0x9fc3d2,timber:0xbf9d74,sand:0xe0cfa9,halls:4,shops:2,lorries:0,boxes:1,cars:0,hedges:false,cameras:front},
+ cascais:{second:0xefb84f,halls:4,shops:2,lorries:5,cars:30,cameras:front},
+ vejer:{cloth:0xf8f4e8,second:0xe7b04e,halls:4,shops:3,lorries:12,cars:50,cameras:front},
+ barcelona:{second:0xecc15c,halls:5,shops:3,lorries:8,cars:40,cameras:front}
+}

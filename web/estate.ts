@@ -270,7 +270,7 @@ const facadeMap=`
   diffuseColor.rgb=wall*mix(1.,.55+.45*dark,step(style,-.5)*.6+.4);
  }
 `
-export function buildings(sc:T.Object3D,list:Building[],region:Region,sun:T.Vector3,murk:number,night:boolean,name:string,scale=1){
+export function buildings(sc:T.Object3D,list:Building[],region:Region,sun:T.Vector3,murk:number,night:number|boolean,name:string,scale=1){
  if(!sheets||!list.length)return
  const out:Buffers={p:[],n:[],at:[],kind:[],tint:[],trim:[],far:[],i:[]},r=rand(4711)
  for(const b of list){
@@ -283,7 +283,7 @@ export function buildings(sc:T.Object3D,list:Building[],region:Region,sun:T.Vect
  g.setAttribute('tint_',new T.Float32BufferAttribute(out.tint,4));g.setAttribute('trim_',new T.Float32BufferAttribute(out.trim,3));g.setAttribute('far_',new T.Float32BufferAttribute(out.far,1));g.setIndex(out.i)
  const mat=new T.MeshStandardMaterial({roughness:.9,metalness:0}),sheet=sheets,shutter=new T.Color(region.shutter??0x506458)
  mat.onBeforeCompile=s=>{
-  Object.assign(s.uniforms,{walls:{value:sheet[0]},wallsN:{value:sheet[1]},sunAt:{value:sun},night:{value:+night},shutter:{value:shutter}})
+  Object.assign(s.uniforms,{walls:{value:sheet[0]},wallsN:{value:sheet[1]},sunAt:{value:sun},night:{value:Number(night)},shutter:{value:shutter}})
   s.vertexShader='attribute vec4 at_,kind_,tint_;attribute vec3 trim_;attribute float far_;varying vec4 vAt,vKind,vTint;varying vec3 vTrim,place_,wallN;varying float spread;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvAt=at_;vKind=kind_;vTint=tint_;vTrim=trim_;spread=far_;wallN=normal;place_=(modelMatrix*vec4(transformed,1.)).xyz;')
   s.fragmentShader='uniform vec3 shutter;\n'+facade.replace('uniform vec3 murk_;','')+s.fragmentShader
    .replace('#include <map_fragment>',facadeMap.replace("SHUTTERS",region.shutter===undefined?'0.':'1.'))
@@ -379,15 +379,16 @@ export function estate(sc:T.Scene,name:string,region:Region,sun:T.Vector3,murk:n
   mat.customProgramCacheKey=()=>'estate-ground'+murk+evening+low+(region.beach?'b':'')+(region.stripes?'s':'')
   const m=new T.Mesh(g,mat);m.name='Surrounding ground';m.receiveShadow=true;m.frustumCulled=false;root.add(m)
  }
+ const lamps=night?1:evening?1.15:0
  const near=d.buildings.filter(b=>Math.hypot(b.p[0],b.p[1])<130),rest=d.buildings.filter(b=>!near.includes(b))
- buildings(root,near,region,axis,murk,night,'Near buildings')
- const town=buildings(root,rest,region,axis,murk,night,'Town');if(town)town.castShadow=town.receiveShadow=false
- buildings(root,d.far,region,axis,murk,night,'Skyline',2)
+ buildings(root,near,region,axis,murk,lamps,'Near buildings')
+ const town=buildings(root,rest,region,axis,murk,lamps,'Town');if(town)town.castShadow=town.receiveShadow=false
+ buildings(root,d.far,region,axis,murk,lamps,'Skyline',2)
  const water=d.water.i.length?sea(sc,root,d,shade,region,murk,axis,night):undefined
  // Trees where the map has them. Performance keeps the nearer half.
  const plan:Plant[]=[],r=rand(977),t=d.trees,count=t.length/5
  const shore=d.water.i.length?beach(found.shade,d.half):()=>-999,pave=channel(found.cover,d.half,0)
- const fair=region.fair===null?undefined:village(sc,root,d,{trim:0x2c4a6b,...region.fair},{height:(x,z)=>height(d,x,z),wet:shore,paved:pave,inside:within},{sun:axis,night,evening,low,white})
+ const fair=region.fair===null?undefined:village(sc,root,d,region.fair??{trim:0x2c4a6b},{height:(x,z)=>height(d,x,z),wet:shore,paved:pave,inside:within},{sun:axis,night,evening,low,white})
  const free=(x:number,z:number)=>!fair?.taken.some(([a,b,c,e])=>x>a&&x<b&&z>c&&z<e)
  for(let i=0;i<count;i++){
   const [x,y,z,h,k]=t.slice(5*i,5*i+5);if(low&&Math.hypot(x,z)>260&&i%2||!free(x,z))continue
@@ -397,7 +398,7 @@ export function estate(sc:T.Scene,name:string,region:Region,sun:T.Vector3,murk:n
    const a=r()*6.283,d=1+r()*2.6,X=x+d*Math.cos(a),Z=z+d*Math.sin(a),H=.6+1.7*r()*r()+.2*r();if(pave(X,Z)<.3&&shore(X,Z)<-3&&free(X,Z))plan.push({kind:'scrub',x:X,y:height(found.data,X,Z)-.15,z:Z,w:H*(.55+.3*r()),h:H,yaw:r()*6.283,tint:.62+r()*.5})
   }
  }
- const stir=landmarks(root,d.marks??[],{sun:axis,murk},sheet,low,night)
+ const stir=landmarks(root,d.marks??[],{sun:axis,murk},sheet,low,night||evening)
  if(region.surf&&region.parasols)beachClub(root,beach(found.shade,d.half),low,region.parasols,region.hut_??0)
  const wave=forest(root as unknown as T.Scene,plan,region.woods,false,{name:'Trees'})
  const fete=fair?.finish()

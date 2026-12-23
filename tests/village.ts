@@ -5,14 +5,14 @@ import {readFileSync,readdirSync} from 'node:fs'
 import * as T from 'three'
 import {backlot} from './rig-canvas'
 await backlot()
-const {village}=await import('../web/village'),{height,within}=await import('../web/estate'),{roster}=await import('../web/crowd'),{sown}=await import('../web/flora')
+const {village}=await import('../web/village'),{height,within}=await import('../web/estate'),{roster}=await import('../web/crowd'),{sown}=await import('../web/flora'),{fairs}=await import('../web/fairs')
 const only=process.argv[2]
 for(const file of readdirSync('public/places').filter(f=>f.endsWith('.json')&&(!only||f.startsWith(only)))){
- const d=JSON.parse(readFileSync('public/places/'+file,'utf8'))
+ const d=JSON.parse(readFileSync('public/places/'+file,'utf8'));assert(fairs[file.slice(0,-5)],file+' has no village')
  for(const low of [true,false]){
   roster.length=sown.length=0
   const sc=new T.Scene(),root=new T.Group(),t0=performance.now();sc.add(root)
-  const made=village(sc,root,d,{trim:0x2c4a6b},{height:(x,z)=>height(d,x,z),wet:()=>-999,paved:()=>0,inside:within},{sun:new T.Vector3(1,1,0).normalize(),night:false,evening:true,low,white:1})
+  const made=village(sc,root,d,{trim:0x2c4a6b,...fairs[file.slice(0,-5)]},{height:(x,z)=>height(d,x,z),wet:()=>-999,paved:()=>0,inside:within},{sun:new T.Vector3(1,1,0).normalize(),night:false,evening:true,low,white:1})
   made.finish()(1)
   let triangles=0,draws=0
   root.traverse(o=>{
