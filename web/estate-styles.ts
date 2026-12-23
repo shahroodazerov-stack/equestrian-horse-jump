@@ -27,11 +27,12 @@ const generic:Record<string,Partial<Style>>={
 export function styles(region:Region,b:Building):Style{
  const kind=['house','block','office','hall','barn','church','tent','stand','hut','palace','arena'][b.k]
  // A tall slab of flats is not a town house, whatever the map calls it.
- const tall=b.h>30&&(kind==='block'||kind==='house')
+ const tall=b.h>30&&(kind==='block'||kind==='house')&&b.m!=='brick'
  // The great house of the place stands above its neighbours.
  if(region.grand&&b.h>=region.grand&&kind==='block')return {...base,...generic.palace,...region.palace}
  const own=tall?region.office??generic.office:(region as unknown as Record<string,Partial<Style>|undefined>)[kind]
- return {...base,...generic[kind],...own}
+ const style={...base,...generic[kind],...own},laid=b.m==='brick'?style.walls.filter(w=>w[0]===brick):[]
+ return laid.length?{...style,walls:laid}:style
 }
 const england={house:{walls:[[brick,0x96503c],[brick,0x8a4a3a],[stock,0xa98f63],[render,0xe9e4d6]],roofs:[[clay,0x8a4a36],[slate,0x575a5f],[clay,0x74402f]],trim:[0xf0eee7],chimneys:0x8a4a3a},
  block:{kind:1,walls:[[brick,0x93503d],[render,0xe6dfcf],[stock,0xa58b60]],roofs:[[slate,0x565a60],[clay,0x7f4634]],chimneys:0x8a4a3a}} as const
