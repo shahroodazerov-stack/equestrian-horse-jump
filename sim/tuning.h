@@ -47,10 +47,10 @@ X(slipFrom,     .80f,  "share", "turns can be tighter before a foot slides") \
 X(studs,        .70f,  "share", "studs give back more of the hold that wet ground takes") \
 X(sink,         .60f,  "share", "deep ground is felt more") \
 /* Take-off: what he can */ \
-X(thrustLow,    16.2f, "m/s2",  "horses without power jump higher") \
-X(thrustHigh,   19.2f, "m/s2",  "horses full of power jump higher") \
-X(thrustEmpty,  .72f,  "share", "less depends on impulsion") \
-X(thrustTipped, .80f,  "share", "less depends on balance") \
+X(thrustLow,    16.4f, "m/s2",  "horses without power jump higher") \
+X(thrustHigh,   18.7f, "m/s2",  "horses full of power jump higher") \
+X(thrustEmpty,  .74f,  "share", "less depends on impulsion") \
+X(thrustTipped, .72f,  "share", "less depends on balance") \
 X(thrustTired,  .28f,  "share", "a tired horse jumps lower") \
 X(thrustSlip,   .26f,  "share", "bad ground costs more height") \
 X(thrustDeep,   .10f,  "share", "deep ground costs more height") \
@@ -63,8 +63,8 @@ X(pushMost,     .235f, "s",     "slow horses get more height") \
 /* Take-off: what he thinks he needs */ \
 X(marginLow,    .015f, "m",     "careless horses leave more air over the rail") \
 X(marginHigh,   .11f,  "m",     "careful horses leave more air over the rail") \
-X(readLow,      .70f,  "share", "horses without scope make up more of a wrong distance") \
-X(readHigh,     .80f,  "share", "horses with scope make up more of a wrong distance") \
+X(readLow,      .40f,  "share", "horses without scope make up more of a wrong distance") \
+X(readHigh,     .75f,  "share", "horses with scope make up more of a wrong distance") \
 X(habit,        2.30f, "m/s",   "every fence is jumped higher, up from a metre") \
 X(habitRise,    .85f,  "1/s",   "and higher ones much higher") \
 X(rockBack,     .085f, "share", "he gives up more speed for height") \
@@ -78,7 +78,7 @@ X(foldHindHigh, .30f,  "m",     "and more so over high ones") \
 X(scopeFold,    .16f,  "m",     "horses with scope keep their hind legs up longer over a spread") \
 X(foldCare,     .10f,  "m",     "careful horses tuck more") \
 X(foldTipped,   .16f,  "m",     "bad balance leaves the legs hanging") \
-X(foldFull,     .16f,  "m",     "full horses fold more over high fences, empty ones hang their legs") \
+X(foldFull,     .11f,  "m",     "full horses fold more over high fences, empty ones hang their legs") \
 X(foldTime,     .30f,  "s",     "he folds more slowly, so a deep spot is worse") \
 X(foldTimeHind, .30f,  "s",     "the hind legs fold more slowly") \
 X(cup,          .034f, "m",     "a pole stands a harder knock") \
