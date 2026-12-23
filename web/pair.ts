@@ -31,6 +31,7 @@ import {pushing,rearWave} from './horse/gait-rear'
 import {styles,plain} from './horse/style-table'
 import {supple} from './horse/rig-bend'
 import {exert} from './horse/muscles'
+import {mouth} from './horse/mouth'
 import {legLean} from './horse/pace-change'
 import {bodyFor,fitOf,shaped,wear,type Build} from './horse/build'
 import {approachShape,good,hoofForm,jumpClock,jumpShape,pushFor,railGap} from './horse/jump-form'
@@ -127,7 +128,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  const {material:coatMat,state:coatState,film,work}=hide(turnout,low,fit_!==fit)
  rig.scale.setScalar(1);horse.material=coatMat;horse.castShadow=horse.receiveShadow=true;horse.frustumCulled=false
  const flesh=articulate(horse.skeleton,fit_)
- supple(horse);horse.geometry=shaped(horse.geometry,build_);wear(horse.skeleton,build_)
+ supple(horse);const oral=low?undefined:mouth(horse);horse.geometry=shaped(horse.geometry,build_);wear(horse.skeleton,build_)
  const bones=['Spine','Neck','Poll',...['LH','LF','RH','RF'].flatMap(l=>['Upper','Lower','Cannon','Foot'].map(j=>l+j))].map(name=>horse.skeleton.getBoneByName(name)!)
  const body=group(root),head=group(root),saddle=group(body)
  const dress=mode===1,xc=mode===2
@@ -139,7 +140,8 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  const feet=[0,1,2,3].map(()=>group(root))
  // Nobody plaits for the cross-country. A hogged mane has nothing to plait.
  const plaited=turnout.mane!=='hogged'&&(dress||mode!==2&&turnout.mane==='plaited')
- const {mane,set:setMane}=crest(root,horse,turnout,plaited,bonnet)
+ const {mane,set:setMane}=crest(root,horse,turnout,plaited,bonnet,low)
+ if(oral)mane.add(oral)
  // Skin, tack and hair bend with the back. Everything bound to the skeleton is there now.
  // The short hair was made from the skin as it is now.
  for(const part of [tack,mane])part.traverse(o=>{if(o instanceof T.SkinnedMesh&&o.geometry.userData.part!=='fur'){supple(o);o.geometry=shaped(o.geometry,build_,true)}})
