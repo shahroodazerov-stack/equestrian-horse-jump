@@ -32,8 +32,10 @@ export function approach(c:Course,s:Float32Array):Approach|undefined{
  return {index:i,left,strides:left/Math.max(s[9],1),zone,ready:left<=zone&&left>-.13,last:s[24]===i}
 }
 // How full the canter is for this fence, from 0 to 1 = enough. Always enough
-// before revision 22, which knew no impulsion.
-export const power=(g:Gate,s:Float32Array)=>counts(s)&&g.k===1?Math.min(1,s[St.Impulsion]/Math.min(.95,Math.max(.4,.55+.9*(g.h-1)))):1
+// before revision 22, which knew no impulsion. Over rails it never says quite
+// enough: who lets go of leg and hand two strides out changes the canter, and
+// with it the distance. So the prompt stays until the one for the jump comes.
+export const power=(g:Gate,s:Float32Array)=>counts(s)&&g.k===1?Math.min(.99,s[St.Impulsion]/Math.min(.95,Math.max(.4,.55+.9*(g.h-1)))):1
 // Pace for the canter of each build, in metres a second.
 export const canter=(horse:number)=>6*[1,1.074,.943][horse]
 // An aid given a stride too soon would lapse before the spot and the horse

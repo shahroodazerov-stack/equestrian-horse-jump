@@ -6,6 +6,7 @@ import {dice,type Dice} from '../../content/people'
 import {St,packAssists,presets,type Assists} from '../../content/ride-events'
 import {empty,followLine,nearest,ahead,angle,type Controls} from '../../web/sim'
 import {len,type Course,type P} from '../../content/courses'
+import {approach,power} from '../../web/stride'
 import {walk,type Stop,type Walk} from './walk'
 
 export type Skill={
@@ -23,12 +24,46 @@ export type Skill={
  late?:number     // begins everything this many strides later
  dull?:boolean    // does not look for a distance at all
  think:number     // seconds between two decisions with leg and hand
+ keys?:boolean    // has a keyboard and the prompts of the page, and knows nothing else
+ told?:boolean    // and the page has the prompts that notes-design.md asks for, see `cueOf` and `measure`
 }
-export const skills:Record<'pace'|'beginner'|'good'|'near',Skill>={
+export const skills:Record<'pace'|'beginner'|'good'|'near'|'keyboard'|'told',Skill>={
  pace:{name:'pace only',help:presets.guided,line:true,react:.25,half:0,see:0,clock:0,wander:0,feel:0,forget:0,think:1,pace:.25},
  beginner:{name:'beginner',help:presets.guided,line:true,react:.45,half:0,see:0,clock:.2,wander:0,feel:.2,forget:.25,late:2,dull:true,think:.8},
  good:{name:'good',help:presets.club,line:false,react:.25,half:.2,see:.07,clock:.08,wander:.22,feel:.08,forget:.05,think:.4},
- near:{name:'near-perfect',help:presets.expert,line:false,react:.12,half:.02,see:.007,clock:.008,wander:.022,feel:.008,forget:.005,think:.2}
+ near:{name:'near-perfect',help:presets.expert,line:false,react:.12,half:.02,see:.007,clock:.008,wander:.022,feel:.008,forget:.005,think:.2},
+ keyboard:{name:'keyboard',help:presets.club,line:false,react:.25,half:0,see:0,clock:.06,wander:.3,feel:0,forget:.04,think:.2,keys:true},
+ told:{name:'keyboard, page as wished',help:presets.club,line:false,react:.25,half:0,see:0,clock:.06,wander:.3,feel:0,forget:.04,think:.2,keys:true,told:true}
+}
+// What the page says to a player on Club, in the order of rideCue in
+// web/app/ride/hud.ts. The keyboard rider reads this and nothing else. `wish`
+// is the page as notes-design.md asks for it: forward to water, and the hand
+// alone only when balance is really gone, because it costs pace and so distance.
+export type Cue=''|'back'|'canter'|'left'|'right'|'forward'|'wait'|'jump'|'power'|'collect'
+export function cueOf(c:Course,s:Float32Array,wish=false):Cue{
+ const near=approach(c,s),g=c.g[s[25]<0?0:s[24]]
+ if(!g||s[19]>=0||s[29])return ''
+ if(s[28]&&s[5]===0&&s[21]<3.2)return 'back'
+ if(s[5]<3)return 'canter'
+ if(near?.last&&near.strides<3.4){
+  const free=c.g[near.index].w*.5-.17
+  if(Math.abs(s[22])>free*.8)return s[22]>0?'left':'right'
+  if(s[4]<4.2)return 'forward'
+ }
+ if(near?.last&&near.left<near.zone+.16*s[4])return near.ready?'jump':'wait'
+ if(near?.last&&near.strides<7&&power(g,s)<1)return 'power'
+ if(wish&&g.k===2&&near?.last&&near.strides<7)return s[4]<6.5?'forward':''
+ if(g.k&&s[11]<(wish?.6:.8)&&(s[20]===s[24]&&s[21]<22||Math.abs(s[32])>.3))return 'collect'
+ return ''
+}
+// What the page could say about the distance and does not say yet: -1 shorten,
+// 1 lengthen. From six strides out, and until the miss is small.
+export function measure(s:Float32Array,held=0){
+ const left=s[St.Left],miss=s[St.Miss]
+ if(s[19]>=0||s[20]!==s[24]||left<1.2||left>6.5)return 0
+ // Half a stride too far is half a stride too close. Whoever has begun goes on.
+ if(held&&Math.abs(miss)>.3*s[9])return held
+ return Math.abs(miss)>(held?.12:.3)?Math.sign(miss):0
 }
 // Everything a rider reads from the state. The gauges of impulsion and heat,
 // the marks for strides and miss, and what the seat tells him.
@@ -132,6 +167,7 @@ export class Rider{
    m[0]=Math.round(m[0]*64)/64
   }else m[0]=Math.round(followLine(s,w.path,this.j)*1000)/1000
   if(skill.pace!==undefined){m[1]=skill.pace;m[3]=skill.hold??0;return m}
+  if(skill.keys)return this.keyboard(s,m)
   // He makes up his mind a few times a second, and hands and legs take a moment.
   if(tick-this.decided>=skill.think*120){this.decided=tick;this.mean=this.canter(s,o,q)}
   this.hands=this.hands.map((v,k)=>v+clip(this.mean[k]-v,-5/120,5/120))
@@ -198,5 +234,37 @@ export class Rider{
   const {h,l,k}=q.g
   if(o[St.Left]>=0&&this.sight(o)>(k===2?.6:.9-.15*clip((h-1)/.6)-(l?.15:0)))return
   m[5]|=8;this.asked=q.i;this.askAt=s[0]
+ }
+ // Keys go down and up. What they do is in Input.read of web/controls.ts: a rein
+ // grows while it is held, and W is only a leg after a third of a second.
+ private held=new Map<string,number>();private wish=new Set<string>();private turns:[number,string,boolean][]=[]
+ private owed=0;private jumpAt=-1
+ private want(k:string,on:boolean,t:number,react:number){
+  if(this.wish.has(k)===on)return
+  if(on)this.wish.add(k);else this.wish.delete(k)
+  this.turns.push([t+120*Math.max(.12,react*(1+.25*bell(this.r))),k,on])
+ }
+ private keyboard(s:Float32Array,m:Controls){
+  const t=s[0],{skill,held}=this,cue=cueOf(this.c,s,skill.told),down=(k:string)=>held.has(k)?1:0,long=(k:string)=>held.has(k)&&t-held.get(k)!>38?1:0
+  // The prompt names one or two keys. It takes longer to find them than to let go.
+  const forgets=this.skip==='fill'?'power':this.skip==='sit'?'collect':''
+  this.want('W',cue==='forward'||cue==='power'&&forgets!==cue,t,skill.react+.1)
+  this.want('Shift',(cue==='power'||cue==='collect')&&forgets!==cue,t,skill.react+.1)
+  const way=skill.told?measure(s,down('E')-down('Q')):0
+  this.want('E',way>0,t,skill.react+.1);this.want('Q',way<0,t,skill.react+.1)
+  // He has seen the mark come and is ready for it, but not to the hundredth.
+  if(cue==='jump'&&this.asked!==s[24]){this.asked=s[24];this.jumpAt=t+Math.round(120*Math.max(.07,.8*skill.react+this.late+(this.skip==='leg'?.25:0)))}
+  if(t===this.jumpAt)m[5]|=8
+  // A and D: he gives as much rein in pulses as the bend asks for.
+  const aim=cue==='left'?-.7:cue==='right'?.7:m[0],rein=(k:string)=>held.has(k)?.45+.55*clip((t-held.get(k)!)/23):0
+  this.owed=clip(this.owed+(aim-rein('D')+rein('A'))/120,-.25,.25)
+  for(const [k,f] of [['D',1],['A',-1]] as const){
+   if(!held.has(k)&&this.owed*f>.045)held.set(k,t)
+   else if(held.has(k)&&this.owed*f<0&&t-held.get(k)!>7)held.delete(k)
+  }
+  this.turns=this.turns.filter(([at,k,on])=>{if(at>t)return true;if(on)held.set(k,t);else held.delete(k);return false})
+  m[0]=Math.round((rein('D')-rein('A'))*64)/64
+  m[1]=.68*long('W');m[2]=down('E')-down('Q');m[3]=down('Shift')
+  return m
  }
 }
