@@ -5,13 +5,13 @@ import {ui,btn,announce} from './ui'
 import {clip} from './mesh'
 import {saveFile,stamp} from './save-file'
 type View={lend:(eye?:PerspectiveCamera,shot?:object)=>void,reset:()=>void}
-const dials={lens:['Lens',24,200,1],stop:['Aperture',1.2,16,.1],roll:['Tilt',-20,20,1],lift:['Aim height',.2,3,.05]} as const
+const dials={lens:['Lens',24,200,1],stop:['Aperture',1.2,16,.1],roll:['Tilt',-20,20,1],lift:['Height',.2,3,.05]} as const
 type Dial=keyof typeof dials
 const show=(k:Dial,v:number)=>k==='lens'?v+' mm':k==='stop'?'f/'+v.toFixed(1):k==='roll'?v+'°':v.toFixed(2)+' m'
 export function photoMode(view:View,canvas:HTMLCanvasElement,s:()=>Float32Array,draw:()=>void,done:(msg?:string)=>void){
  const eye=new PerspectiveCamera(30,innerWidth/innerHeight,.03,1800)
- const v={lens:70,stop:2.8,roll:0,lift:1.5}
- let around=-1.1,up=.12,away=6.2,dirty=9,drag=-1
+ const v={lens:50,stop:2.8,roll:0,lift:1.1}
+ let around=-1.1,up=.12,away=7.8,dirty=9,drag=-1
  const panel=document.createElement('div');panel.className='photo'
  panel.innerHTML=`<div class="dials">${(Object.keys(dials) as Dial[]).map(k=>{const [name,a,b,step]=dials[k];return `<label><span>${name}</span><input type="range" data-dial="${k}" aria-label="${name}" min="${a}" max="${b}" step="${step}" value="${v[k]}"><output>${show(k,v[k])}</output></label>`}).join('')}</div><div class="actions">${btn('shutter','Save picture','primary')}${btn('back','Done')}</div>`
  ui.classList.add('framing');ui.append(panel);announce('Photo mode')
