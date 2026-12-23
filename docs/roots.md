@@ -1,6 +1,6 @@
 # Closing the gap under the mane · 0.10.143
 
-[See both versions through the same jump](../evidence/circuit/roots.mp4)
+[See both versions through the same jump](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/roots.mp4)
 
 The [neck study](cervical.md) exposed a strip of sky below the loose mane during approach and takeoff. Compare the previous build on the left with the new fit on the right. The camera travels with the neck in an isolated WebGL 2 scene over 17 samples of the Athens round. I checked six further poses from the opposite side and the Portrait and Grandstand views on WebGPU. All checks used software graphics.
 

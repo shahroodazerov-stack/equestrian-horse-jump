@@ -1,6 +1,6 @@
 # Light at the edge of the coat · 0.10.360
 
-[Under the chest and belly](../evidence/circuit/coat-edge-360/chest.jpg) · [Trackside](../evidence/circuit/coat-edge-360/lights.mp4) · [Paired draw records and pixel counts](../evidence/circuit/coat-edge-360/light.json)
+[Under the chest and belly](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/coat-edge-360/chest.jpg) · [Trackside](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/coat-edge-360/lights.mp4) · [Paired draw records and pixel counts](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/coat-edge-360/light.json)
 
 When the grey gathers her legs, the chest briefly picked up a solid black outline. The [hindquarter study](thigh-roll.md) caught it on both sides of that comparison. On the real bay at 6225.12–6228.12 seconds in horse1.mp4, the crest and shoulder stay lit as the horse changes angle. The light slides across the neck. The grey in horse2.mp4 is also useful for judging how readable the outline stays against the turf and rails.
 

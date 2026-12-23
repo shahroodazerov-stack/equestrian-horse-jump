@@ -1,6 +1,6 @@
 # Above the stairs
 
-[Compare the open side before and after](../evidence/circuit/tribune.jpg). The WebGL inspection camera is at the same position and tick as the start of the flag study. The revised image is below. A second view from closer to the stairs was used to check the geometry.
+[Compare the open side before and after](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/tribune.jpg). The WebGL inspection camera is at the same position and tick as the start of the flag study. The revised image is below. A second view from closer to the stairs was used to check the geometry.
 
 In horse1.mp4 at 1:22:26.7–1:22:27.7 a blue booth rises behind a cut in the seating below the flags. We used that shape to replace the two low concrete blocks flanking the existing pavilion. The two rooms are an interpretation of the footage. They have recessed glazing, blinds, strip lights under the eaves and a door leading to the central stair. Existing gallery materials handle the windows. WebGPU uses the interior texture while WebGL can also reflect the sky.
 

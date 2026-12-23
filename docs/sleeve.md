@@ -2,7 +2,7 @@
 
 The close views in horse1.mp4 around 5124 s and the rear approach in horse2.mp4 from 17.5 to 21.5 s show how little the upper sleeve stands off the shoulder. The rider folds forward, elbow bent, with a smooth outside contour. In the game the sleeve looked like a rigid bent tube. At full extension the brass buttons also hung in the air below the chest.
 
-[The upper pair of frames](../evidence/circuit/sleeve.jpg) shows the same flight tick in WebGL 2 before and after fitting the fastenings. The lower pair shows WebGPU 22 ticks before takeoff and 105 ticks after takeoff. These are software renders from a clear Athens Challenge replay over fence seven with a close inspection camera centred on the sleeve. Its framing varies slightly as the mesh changes. The surrounding venue is mostly hidden.
+[The upper pair of frames](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/sleeve.jpg) shows the same flight tick in WebGL 2 before and after fitting the fastenings. The lower pair shows WebGPU 22 ticks before takeoff and 105 ticks after takeoff. These are software renders from a clear Athens Challenge replay over fence seven with a close inspection camera centred on the sleeve. Its framing varies slightly as the mesh changes. The surrounding venue is mostly hidden.
 
 Four shallow domes now follow the front profile of the jacket. Stitching, buttonholes and fabric shadows cross the front texture join. The sleeve has short tension folds below the shoulder and a widening bend as the forearm closes. Restricting the ridges at tight angles eliminated a local surface inversion in the initial cut. The shoulder still has a hard edge and the coat needs more natural movement around the saddle.
 

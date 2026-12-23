@@ -1,6 +1,6 @@
 # A closer fit under the chin · 0.10.275
 
-[Watch the rider recover](../evidence/circuit/stock-275/stock.mp4) · [Previous detail](../evidence/circuit/stock-275/prev.jpg) · [Current detail](../evidence/circuit/stock-275/third.jpg) · [Performance WebGPU](../evidence/circuit/stock-275/gpu.jpg)
+[Watch the rider recover](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/stock-275/stock.mp4) · [Previous detail](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/stock-275/prev.jpg) · [Current detail](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/stock-275/third.jpg) · [Performance WebGPU](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/stock-275/gpu.jpg)
 
 At 5595–5598 seconds of horse1.mp4, a narrow white line of cloth stays visible against the red jacket as the rider turns. In horse2.mp4 at 7.6–11.6 seconds the rider is mostly seen from behind. The change is easiest to see in Close-up. Look below the chin as the rider comes upright. In the old version, on the left, the pleats broke through the band. The right side shows a deeper overlap, a folded knot, turned lapel edges and a curved brass pin with both ends set into the fabric.
 

@@ -1,6 +1,6 @@
 # Officials at the timing end
 
-![Judges at the rail and the wider view of the course](../evidence/circuit/jury.jpg)
+![Judges at the rail and the wider view of the course](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/jury.jpg)
 
 Look between the cantilever supports above the date. Five seated officials share the balcony. Each desk has a workstation and notes. The two outer seats turn towards the centre of the arena. The furniture and people share the building’s static batches. The people have fixed poses.
 

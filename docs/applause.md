@@ -6,8 +6,8 @@ After the final landing in jumping and jump-offs, some upper-row spectators lift
 
 ## Replay checks
 
-- [WebGL2 Cinematic](../evidence/circuit/applause-294/gl.mp4) and [WebGPU Performance](../evidence/circuit/applause-294/gpu.mp4) show the upper bank under lights from a fixed inspection lens. The clips play at half speed from ticks 5549–5765. The 23 samples on each path also covered touchdown and the initial delay from tick 5477.
-- [WebGL2 Performance Follow](../evidence/circuit/applause-294/ride.mp4) shows the same Schooling replay at normal speed, sampled at 4 Hz. The mounted camera faces the scoreboard on this line.
+- [WebGL2 Cinematic](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/applause-294/gl.mp4) and [WebGPU Performance](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/applause-294/gpu.mp4) show the upper bank under lights from a fixed inspection lens. The clips play at half speed from ticks 5549–5765. The 23 samples on each path also covered touchdown and the initial delay from tick 5477.
+- [WebGL2 Performance Follow](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/applause-294/ride.mp4) shows the same Schooling replay at normal speed, sampled at 4 Hz. The mounted camera faces the scoreboard on this line.
 - TypeScript, audience geometry, distance ranges, spectator and press checks passed. The audience test also checks the active arm data, discipline, flight, touchdown and rewind.
 
 With the inspection camera, five matched WebGL2 Cinematic samples drew 9,170 more triangles each to keep the raised arms solid, with unchanged draw counts (60–62). Software rendering only. The palm shapes have no individual fingers, contact is approximate, and the surface normals keep their resting orientation. The front bank and distant simplified silhouettes still need their own response. Check crowd cost and visibility in motion on hardware.

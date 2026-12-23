@@ -1,6 +1,6 @@
 # Shadow steps on the coat · 0.10.209
 
-[Compare the earlier and smoother WebGPU shadows](../evidence/circuit/shadow-steps.jpg). Look just in front of the saddle on the first row. A grid of hard patches crossed the neck as Thalia reached forward over the seventh fence of the Athens Challenge. Disabling the environment map retained the pattern. Disabling cast shadows removed it. The smaller triangular glint below the saddle remained.
+[Compare the earlier and smoother WebGPU shadows](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/shadow-steps.jpg). Look just in front of the saddle on the first row. A grid of hard patches crossed the neck as Thalia reached forward over the seventh fence of the Athens Challenge. Disabling the environment map retained the pattern. Disabling cast shadows removed it. The smaller triangular glint below the saddle remained.
 
 The renderer now uses Three’s soft percentage-closer filter for WebGPU. The blend moves with the fraction of a shadow texel covered as the camera and horse move. The earlier pattern used a fixed set of comparisons which could jump in groups on the nearest-filtered depth texture. The light, bias and map resolution stay the same. WebGL 2 already uses soft filtering.
 

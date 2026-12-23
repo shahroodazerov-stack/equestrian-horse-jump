@@ -1,6 +1,6 @@
 # Shadows in the corner
 
-[Compare Athens on both surfaces](../evidence/circuit/mast.jpg). Grass is on the left and sand on the right. The first row shows the old corner on WebGL. Below are the new WebGL and WebGPU captures. The inspection camera looks into the far end while the horse is still by the start.
+[Compare Athens on both surfaces](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/mast.jpg). Grass is on the left and sand on the right. The first row shows the old corner on WebGL. Below are the new WebGL and WebGPU captures. The inspection camera looks into the far end while the horse is still by the start.
 
 In horse2.mp4 at 39.1–42.3 seconds the grey lands over a white upright and passes across the irregular shadow of a lamp bank. The long projection is visible even before the horse reaches the fence. In the game the old daylight tower could cast a shadow only inside the small region following the rider. From farther away the corner showed just the broad shade of the stand.
 

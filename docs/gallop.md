@@ -1,6 +1,6 @@
 # From canter into gallop · 0.10.115
 
-[Watch the same inputs in Trackside](../evidence/circuit/gallop.mp4). On the left is 0.10.114. On the right, watch the poll between the ears descend as the leading foreleg receives the load, the nose extend and the rider close at the hip. The clip covers ticks 330 to 540 at six ticks per frame. It was assembled at 20 fps from the WebGL 2 Performance path with software rendering. We also checked ten individual Cinematic WebGPU views. The capture rate says nothing about live hardware performance.
+[Watch the same inputs in Trackside](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/gallop.mp4). On the left is 0.10.114. On the right, watch the poll between the ears descend as the leading foreleg receives the load, the nose extend and the rider close at the hip. The clip covers ticks 330 to 540 at six ticks per frame. It was assembled at 20 fps from the WebGL 2 Performance path with software rendering. We also checked ten individual Cinematic WebGPU views. The capture rate says nothing about live hardware performance.
 
 The real competition approach in horse1.mp4 from 1h20m15s shows a rider shortening and giving the reins over successive beats before the water. The head lowers and reaches forward while the forehand carries the weight. The rear approach in horse2.mp4 around 11 seconds is useful for the rider's silhouette through a change of direction. These views guide timing and posture. The 9.5 m/s cross-country motion is an extrapolation.
 

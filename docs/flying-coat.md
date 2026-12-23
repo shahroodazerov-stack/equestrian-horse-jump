@@ -1,6 +1,6 @@
 # The coat in flight · 0.10.260
 
-[Trackside replay](../evidence/circuit/flight-260/take.mp4) · [Panel comparison](../evidence/circuit/flight-260/panel.mp4) · [Rear view](../evidence/circuit/flight-260/back.jpg) · [WebGPU view](../evidence/circuit/flight-260/track.png)
+[Trackside replay](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/flight-260/take.mp4) · [Panel comparison](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/flight-260/panel.mp4) · [Rear view](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/flight-260/back.jpg) · [WebGPU view](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/flight-260/track.png)
 
 The side view at 5493.35–5494.35 seconds in horse1.mp4 shows a blue coat kicking up as the rider folds over a white and blue fence. It drops as the rider sits up around 5495 seconds. The rear view of the grey at 58–60.4 seconds in horse2.mp4 shows the coat staying close at the waist. The amplitude and timing here are artistic choices. Some real riders keep a shorter, snugger cut throughout.
 

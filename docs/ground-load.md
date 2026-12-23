@@ -1,6 +1,6 @@
 # Hoof weight and tack · 0.10.65
 
-[Listen to four pairs of game recordings](../evidence/circuit/ground-load.mp3). The first clip in each pair uses 0.10.64. The second uses the same commands, hoof events, sample choices and listening gain with the revised processing.
+[Listen to four pairs of game recordings](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/ground-load.mp3). The first clip in each pair uses 0.10.64. The second uses the same commands, hoof events, sample choices and listening gain with the revised processing.
 
 | Gait | Old / new start | Listening gain | RMS change | Peak change | Change in 300–700 Hz share |
 | --- | --- | ---: | ---: | ---: | ---: |

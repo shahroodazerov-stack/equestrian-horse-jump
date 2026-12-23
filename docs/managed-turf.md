@@ -6,9 +6,9 @@ In these matched Athens Challenge views, look left of the line for uninterrupted
 
 | 0.10.224 | 0.10.225 |
 | --- | --- |
-| [![Previous approach](../evidence/circuit/grass-225/before.jpg)](../evidence/circuit/grass-225/before.jpg) | [![Updated approach](../evidence/circuit/grass-225/after.jpg)](../evidence/circuit/grass-225/after.jpg) |
+| [![Previous approach](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/grass-225/before.jpg)](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/grass-225/before.jpg) | [![Updated approach](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/grass-225/after.jpg)](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/grass-225/after.jpg) |
 
-[Trackside at takeoff](../evidence/circuit/grass-225/track.jpg) · [Check Aachen in daylight](../evidence/circuit/grass-225/aachen.jpg) · [WebGPU chase view at fence 11](../evidence/circuit/grass-225/webgpu.jpg)
+[Trackside at takeoff](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/grass-225/track.jpg) · [Check Aachen in daylight](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/grass-225/aachen.jpg) · [WebGPU chase view at fence 11](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/grass-225/webgpu.jpg)
 
 The surface map now separates pale grass from exposed soil. The driest parts can yellow without turning brown. Traffic around the track and at each fence breaks through the turf more easily. A tight curve shifts part of the wear to the outside of the bend, based on the change of heading per metre. The simulated wear from prior rounds stays fixed when you change horse. Your own hoofprints and flying clippings still follow the replay.
 

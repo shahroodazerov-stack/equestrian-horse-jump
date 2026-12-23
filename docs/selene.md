@@ -10,8 +10,8 @@ Compare the same guided clear ride on Aegean lines in Athens, Grandstand camera,
 
 | Tick | Previous WebGL 2 | WebGL 2 | WebGPU |
 | --- | --- | --- | --- |
-| 1735 in shade | [Before](../evidence/circuit/blades-230/after.jpg) | [Now](../evidence/circuit/selene-231/gl-1735.jpg) | [Now](../evidence/circuit/selene-231/gpu-1735.jpg) |
-| 1983 in sunlight | [Before](../evidence/circuit/blades-230/exit.jpg) | [Now](../evidence/circuit/selene-231/gl-1983.jpg) | [Now](../evidence/circuit/selene-231/gpu-1983.jpg) |
+| 1735 in shade | [Before](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/blades-230/after.jpg) | [Now](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/selene-231/gl-1735.jpg) | [Now](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/selene-231/gpu-1735.jpg) |
+| 1983 in sunlight | [Before](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/blades-230/exit.jpg) | [Now](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/selene-231/gl-1983.jpg) | [Now](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/selene-231/gpu-1983.jpg) |
 
 ## Checks
 

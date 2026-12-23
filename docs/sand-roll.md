@@ -1,6 +1,6 @@
 # Sand under a trotting diagonal
 
-[Listen to the matched rides](../evidence/circuit/sand-roll.mp3). The earlier trot starts at 0 s and the new one at 4.5 s. The earlier accelerating ride starts at 9 s and its replacement at 17.5 s. Both stereo mixes use the game’s Web Audio buffers, at the same fivefold gain for listening. The crowd, room return and master compressor are excluded.
+[Listen to the matched rides](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/sand-roll.mp3). The earlier trot starts at 0 s and the new one at 4.5 s. The earlier accelerating ride starts at 9 s and its replacement at 17.5 s. Both stereo mixes use the game’s Web Audio buffers, at the same fivefold gain for listening. The crowd, room return and master compressor are excluded.
 
 On the isolated sand trot, the original contact swelled again after the weight went onto the foot. Replaying the two uploads helped distinguish hoof rhythm from the hard noise of a rail. In horse1.mp4 around 1h23m57s–1h24m06s the commentary, rail noise and outdoor ambience dominate. In horse2.mp4 around 54–62 s the low clustered impacts, breathing and separate loose material are much easier to hear. Neither provides an isolated recording of a horse trotting on sand. No audio was copied from either upload and no Suno credits were used.
 

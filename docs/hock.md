@@ -1,6 +1,6 @@
 # Hind clearance over the rails · 0.10.43
 
-[Watch the same effort with both simulations](../evidence/circuit/hock.mp4). Follow the dark leg between the tail and the white sock. Revision 15 is above and 16 below. The Trackside replay spans Athens Challenge ticks 744–856 at four-tick intervals, shown at 30 fps. These are silent centre crops of software WebGL 2 gameplay with the Cinematic horse and compact scenery. This machine rendered frames offline.
+[Watch the same effort with both simulations](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/hock.mp4). Follow the dark leg between the tail and the white sock. Revision 15 is above and 16 below. The Trackside replay spans Athens Challenge ticks 744–856 at four-tick intervals, shown at 30 fps. These are silent centre crops of software WebGL 2 gameplay with the Cinematic horse and compact scenery. This machine rendered frames offline.
 
 ## Motion
 

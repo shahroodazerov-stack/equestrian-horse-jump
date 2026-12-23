@@ -1,6 +1,6 @@
 # Skin over the stifle
 
-[Watch the hindquarters in slow motion](../evidence/circuit/haunch.mp4). Left is 0.10.98 and right is 0.10.99. The change is subtle. Watch how the fold under the rump opens as the leg starts to trail. The tightest bend still produces a deep hollow.
+[Watch the hindquarters in slow motion](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/haunch.mp4). Left is 0.10.98 and right is 0.10.99. The change is subtle. Watch how the fold under the rump opens as the leg starts to trail. The tightest bend still produces a deep hollow.
 
 This close-up uses the same clear Athens replay as [the hock comparison](gaskin.md). It follows the Cinematic rig in studio lighting on WebGL 2, sampling every fifth simulation tick from 777 to 867 and showing 12 frames per second. It isolates the surface. The camera, lighting and playback speed differ from live riding.
 

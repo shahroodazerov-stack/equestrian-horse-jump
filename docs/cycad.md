@@ -1,6 +1,6 @@
 # Breeze at fence five · 0.10.163
 
-[Watch the fronds](../evidence/circuit/cycad.mp4) · [Compare the leaf silhouette](../evidence/circuit/cycad.jpg)
+[Watch the fronds](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/cycad.mp4) · [Compare the leaf silhouette](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/cycad.jpg)
 
 In horse1.mp4 at 1:23:11.2–1:23:15.2 the camera follows the horse behind potted trees and a coloured wing. Fine tips, gaps and overlapping foliage break up the view of the rails. In the game a close inspection of the border beside Pegasus showed broad saw teeth and a gap under the flowers. The new leaflet curves down towards a narrow point. Paired green leaves under the blooms fill in the sides.
 

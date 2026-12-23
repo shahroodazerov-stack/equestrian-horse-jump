@@ -14,7 +14,7 @@ It is a Three.js r180 game in TypeScript, built with Vite 7, that needs WebGL 2.
 
 1. **No real graphics card has ever drawn this game during development.** Every picture was made and judged with a software renderer (SwiftShader). Frame rates are unknown. This is the first thing to measure, because it decides what comes next.
 2. **It is not ready to be sold.** The names of real venues are not cleared, the Windows program has never been started, and nobody outside development has played it. [Steam](steam.md) has the full list.
-3. **`main` is the released state.** `dist/` is tracked in Git and is the packaged game of the same commit.
+3. **`main` is the state that is merged and checked.** The packaged game is not in Git. `npm run build` writes it to `dist/`, byte for byte the same on every machine.
 
 | Document | For |
 | --- | --- |
@@ -35,13 +35,7 @@ The other notes in this folder each describe one detail at the build they name. 
 
 ## Run it
 
-From the repository, without building anything:
-
-```sh
-python3 -m http.server 8008 --bind 127.0.0.1 --directory dist
-```
-
-Then open http://127.0.0.1:8008/. To work on it, with Node 24:
+With Node 24:
 
 ```sh
 npm ci
@@ -116,7 +110,7 @@ All of this ran on four processor cores with a software renderer, partly several
 | `tour-ui`, `freestyle`, `brief-ready`, `entrance`, `rise-game`, `country`, `programme`, `crossing`, `cadence`, `pack` (two broken downloads refused, then played offline) | Passed on `6610cb7`, the build before the type on wide screens changed |
 | `interruption` | **Failed.** A change of tab held the clock, as it should. The test then wants that change between 3.27 and 4.06 seconds of the ride and got it at 4.50, because software drawing is slow. Repeat on a real card. It needs a screen or `xvfb-run` |
 
-**Pictures looked at:** the menu pictures of all 32 arenas and all eight landscapes, the evening classes of Shanghai, New York, AlUla and Stockholm, the start and a gallop in the Flathead Valley, fence 4 of Burghley park, the start at Norfolk on Performance. The [contact sheets](../evidence/circuit/game-012/arenas.jpg) show the [landscapes](../evidence/circuit/game-012/landscapes.jpg) and the [evenings](../evidence/circuit/game-012/evening.jpg) as well.
+**Pictures looked at:** the menu pictures of all 32 arenas and all eight landscapes, the evening classes of Shanghai, New York, AlUla and Stockholm, the start and a gallop in the Flathead Valley, fence 4 of Burghley park, the start at Norfolk on Performance. The [contact sheets](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/game-012/arenas.jpg) show the [landscapes](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/game-012/landscapes.jpg) and the [evenings](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/game-012/evening.jpg) as well.
 
 **Desktop:** a Linux package of an earlier commit (`9e8c1b2`, before the later arenas were merged) was built with Electron 45.8.2 and started twice under a virtual screen. It opened, saved a career, found it again after a restart, ran the first lesson and quit cleanly. The present build has not been packaged.
 
@@ -249,7 +243,7 @@ Arenas 0 to 9 are sites 0 to 9, 10 is the dressage court and 11 the course in At
 1. Set the same version in `package.json`, `package-lock.json` and `desktop/package.json`. The desktop build refuses to pack when they differ.
 2. Write what changed in [release.md](release.md).
 3. `npm test`, `npm run build`, then the browser checks above on `dist/`.
-4. Commit with `dist/`. Between releases commit without it, because it is 150 MB of files.
+4. Commit.
 5. Merge to `main`.
 6. For the desktop: `cd desktop && npm install && npm run build -- win32 linux`.
 
@@ -264,7 +258,7 @@ Arenas 0 to 9 are sites 0 to 9, 10 is the dressage court and 11 the course in At
 - **The ring is 90 by 120 metres everywhere.** All courses, stored rides and gardens depend on it.
 - **Do not raise `low` pictures by accident.** `low` is Performance. Check both with `LOW=1` and without.
 - **Pictures of the menu are stored files.** They do not follow a change to a venue until they are taken again.
-- **`evidence/` is 2.3 GB** of older pictures and measurements. Nothing in the game reads it. A shallow clone saves most of the wait.
+- **The history holds 2.3 GB** of older pictures and measurements (`evidence/`) and every packed build (`dist/`). They left the current tree after 0.12.0. `git clone --depth 1` skips them. Links in the notes lead to the last commit that had them.
 
 ## What the numbers mean
 

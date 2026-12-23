@@ -1,6 +1,6 @@
 # How overlapping hoof marks change the sand · 0.10.315
 
-[Compare .314 and .315 on WebGL 2](../evidence/circuit/ochre-315/sand.mp4) · [Watch the WebGPU run](../evidence/circuit/ochre-315/gpu.mp4)
+[Compare .314 and .315 on WebGL 2](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/ochre-315/sand.mp4) · [Watch the WebGPU run](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/ochre-315/gpu.mp4)
 
 Look just behind the heels before the red rails. Where several horses have pushed off in the same patch, a dark trail of overlapping marks used to turn nearly black in places. The altered surface still shows a worked line with softer edges. These are twelve samples in Follow with Thalia at the Athens Challenge, floodlit sand, Performance detail, ticks 676–841 at 15 tick intervals. Playback at 8 fps uses a reset camera for each pose. Both source videos show turf. Sand contrast is an artistic estimate.
 

@@ -4,7 +4,7 @@ The moving helmet exposed a dark, nearly horizontal band around the rider’s ne
 
 Project toward the jaw in skull coordinates before using its gradient. The correction tapers over 44 mm and stops after four steps at most. The underlying mesh, skin colour, cameras and lights are unchanged.
 
-![Top row previous WebGL 2, middle corrected WebGL 2, bottom corrected WebGPU](../evidence/circuit/nape.jpg)
+![Top row previous WebGL 2, middle corrected WebGL 2, bottom corrected WebGPU](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/nape.jpg)
 
 Crops of the Athens Schooling replay at ticks 635, 675, 695 and 1815, from approach through the jump and later turn. Same Cinematic rider on SwiftShader, with reduced WebGL 2 scenery. The upper neck now rolls into shade. There is still a strong edge directly under the chin and the two paths light the face differently under the helmet.
 

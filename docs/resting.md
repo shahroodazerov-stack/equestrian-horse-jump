@@ -2,7 +2,7 @@
 
 The Athens front, three-quarter and side portraits showed a rounded lower lip projecting almost as far as the upper one. A sharp groove below it left a heavy shadow. The upper border now rises on each side of the philtrum. The lower lip tapers more towards the corners and blends into a shallower fold above the chin.
 
-![Four rider views before and after](../evidence/circuit/resting.jpg)
+![Four rider views before and after](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/resting.jpg)
 
 The upper row shows 0.10.216. The lower row shows the same views in 0.10.217, including a fold over the rail on the right. The portraits use the live WebGL 2 materials and a diagnostic camera on a schooling replay.
 

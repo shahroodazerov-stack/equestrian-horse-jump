@@ -1,6 +1,6 @@
 # Grass and sand in the jumping ring · 0.10.19
 
-Compare the approach, landing and turn in [grass](../evidence/circuit/grass-scans.jpg) and [sand](../evidence/circuit/sand-scans.jpg). Each row has 0.10.18 on the left and 0.10.19 on the right. These are Performance frames from Athens Challenge on the grey at ticks 691, 818 and 914.
+Compare the approach, landing and turn in [grass](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/grass-scans.jpg) and [sand](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/sand-scans.jpg). Each row has 0.10.18 on the left and 0.10.19 on the right. These are Performance frames from Athens Challenge on the grey at ticks 691, 818 and 914.
 
 In the supplied competition clip at 1:20:01.4–1:20:03.3, the footing reads as a fairly quiet expanse in the long shot. The moving shadow of the horse is much clearer than the mowing pattern. In the second upload at 15.6–17.4 s, it is easy to judge the turn from behind as the horse crosses from sun to shade. I reduced the broad stripe contrast and added surface relief closer to the camera. The results still look soft in the distance. The lines on sand need more cross traffic.
 

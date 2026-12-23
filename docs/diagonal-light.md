@@ -4,8 +4,8 @@ The turf and sand both use a small repeating scan and a larger copy turned about
 
 | Camera and light | Grass | Sand |
 | --- | --- | --- |
-| Daylight, WebGL | [Approach and print](../evidence/circuit/diagonal-light-364/grass0.jpg) | [Approach and print](../evidence/circuit/diagonal-light-364/sand0.jpg) |
-| Floodlights, WebGPU | [Approach and print](../evidence/circuit/diagonal-light-364/grass1.jpg) | [Approach and print](../evidence/circuit/diagonal-light-364/sand1.jpg) |
+| Daylight, WebGL | [Approach and print](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/diagonal-light-364/grass0.jpg) | [Approach and print](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/diagonal-light-364/sand0.jpg) |
+| Floodlights, WebGPU | [Approach and print](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/diagonal-light-364/grass1.jpg) | [Approach and print](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/diagonal-light-364/sand1.jpg) |
 
 Read down the rows at ticks 750, 790 and 830 of the same schooling trace, then check the low camera by the print at tick 830. The left side uses 0.10.363 and the right uses 0.10.364. Each view is 720 × 406. The trace and the camera are fixed between builds.
 
@@ -17,4 +17,4 @@ This costs one extra filtered lookup in a texture that is already loaded. No dra
 
 For new captures, start the development server, set BASE to its root URL with a trailing slash and set OUT to an empty folder. Run `node tests/ground-light.mjs` on each build. Repeat with `GPU=1` in separate folders. Use `LOW=1` or `FALLBACK=1` for the reduced paths. Run `npx tsx tests/harrow.ts` for surface math and deterministic course wear.
 
-Across the three Follow samples on each surface, the lower-left ground patch changed by 2.46–3.09 RGB codes RMS by day and 1.85–2.26 at night on a 0–255 scale. Mean channel drift stayed below 0.20 codes. Close to the print the same region changed by less than one code RMS. The [recorded samples](../evidence/circuit/diagonal-light-364/measurement.json) are taken from individual browser JPEGs before assembly. They include image compression. This is a small shift in texture contrast.
+Across the three Follow samples on each surface, the lower-left ground patch changed by 2.46–3.09 RGB codes RMS by day and 1.85–2.26 at night on a 0–255 scale. Mean channel drift stayed below 0.20 codes. Close to the print the same region changed by less than one code RMS. The [recorded samples](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/diagonal-light-364/measurement.json) are taken from individual browser JPEGs before assembly. They include image compression. This is a small shift in texture contrast.

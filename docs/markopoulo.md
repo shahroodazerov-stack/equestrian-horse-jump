@@ -1,6 +1,6 @@
 # Markopoulo and the horse in motion · 0.10.1
 
-[Press stand and officials](../evidence/circuit/athens.jpg) · [Six coats](../evidence/circuit/horses.jpg) · [Grass and sand](../evidence/circuit/footing.jpg) · [Foreleg sequence](../evidence/circuit/reach.jpg)
+[Press stand and officials](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/athens.jpg) · [Six coats](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/horses.jpg) · [Grass and sand](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/footing.jpg) · [Foreleg sequence](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/reach.jpg)
 
 ## Watching the films
 
@@ -27,7 +27,7 @@ Each horse now uses its own mane, forelock, ear and tail palette. Selene has les
 
 The breastbone now carries a wider band of the lower chest, tapering toward the shoulders. The left and right forearm contributions change more gradually across the midline. This changes skinning in the rest pose. Joint positions, IK, reins, collision rules and recorded inputs are unchanged.
 
-In the [paired measurements](../evidence/circuit/strain.json), an outlier is an edge shorter than half or longer than one and a half times its rest length. The same edge can count in multiple poses. Both leads are pooled. The baseline is 9ce2e49. The [previous study](elbow.md) gives region bounds, tick ranges and the contact procedure.
+In the [paired measurements](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/strain.json), an outlier is an edge shorter than half or longer than one and a half times its rest length. The same edge can count in multiple poses. Both leads are pooled. The baseline is 9ce2e49. The [previous study](elbow.md) gives region bounds, tick ranges and the contact procedure.
 
 | Detail | Whole body, 44 poses | Forequarter, 308 poses | Compressed elbow edges before contact | Compressed elbow edges under load |
 | --- | ---: | ---: | ---: | ---: |

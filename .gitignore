@@ -13,3 +13,7 @@ local-zips-*/
 desktop/node_modules/
 desktop/stage/
 desktop/out/
+
+# Built by npm run build. Not kept in Git.
+/dist/
+/evidence/

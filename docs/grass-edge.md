@@ -2,7 +2,7 @@
 
 The moving Athens Challenge replay showed individual black and white specks in front of the aqueduct. Removing the blade layer left clean ground. A grass blade thinner than a pixel can cover one multisample location while missing the centre. Evaluating colour and normal at the pixel centre can extrapolate far beyond the triangle. Both renderers now request centroid interpolation on those two attributes. This keeps the shading sample on the covered part of the blade.
 
-![The same 259 by 64 pixel turf crop at three times size](../evidence/circuit/turf.png)
+![The same 259 by 64 pixel turf crop at three times size](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/turf.png)
 
 From top to bottom, WebGL 2 before and after, then WebGPU before and after. These are lossless enlargements from 97 ticks after takeoff. Compare the dark points near the centre of the top strip and the bright points at the right of the third. The moving camera also changes distance to the tufts. This test covers a small area at one resolution.
 

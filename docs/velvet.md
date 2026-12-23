@@ -1,6 +1,6 @@
 # Light along the lay of the coat
 
-Watch the neck and shoulder in [this short WebGPU run](../evidence/circuit/velvet.mp4). In horse1.mp4 at 1:22:11–1:22:13 a broad reflection moves across the bay as its neck flexes. In the game the effect is smaller and the chest is still too uniformly round.
+Watch the neck and shoulder in [this short WebGPU run](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/velvet.mp4). In horse1.mp4 at 1:22:11–1:22:13 a broad reflection moves across the bay as its neck flexes. In the game the effect is smaller and the chest is still too uniformly round.
 
 The Quality and Cinematic WebGPU shaders now recover two perpendicular axes from the deformed hair field and use them in direct GGX lighting. A shallow grazing response also follows the hair, scaled by exposure and length and fading over bare skin. This uses the existing geometry and texture samples. The atmospheric reflection remains isotropic. The diffuse adjustment happens before lighting on WebGPU and after diffuse lighting on WebGL. Close agreement at all angles is still unverified. Performance and WebGL keep their previous shaders.
 
