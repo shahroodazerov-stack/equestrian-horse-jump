@@ -243,9 +243,12 @@ export function careerPages(h:Host){
   const c=life(),y=state(),v=y.visit?.show===picked?y.visit:y.past?.show===picked?y.past:y.visit??y.past,s=v&&showOf(v.season,v.show),k=s&&classes(s)[i],d=v?.done[i]
   if(!s||!k||!d){show();return}
   picked=s.id;h.page('career','c-show');back='career'
-  const fell=Object.entries(d.falls[0]??{}).sort((a,b)=>b[1]-a[1]).slice(0,3),course=courseOf(s,v!.season,k,0),clear=d.rows.filter(q=>!q.r[0][0]&&!q.r[0][2]).length
-  const told=places[s.place].land?'':`<p>${many(clear,'clear first round')} from ${d.rows.length} starters.${fell.length?' Most rails fell at '+fell.map(([g,n])=>'fence '+label(course.g[+g])+' ('+n+')').join(', ')+'.':''}</p>`
-  frame(k.name,`${places[s.place].city} · ${days[k.day]} · ${m(k.tall)} · ${money(k.purse)}`,told+(sides(k,d.rows,k.stages-1)&&sides(k,d.rows,k.stages-1)+'<span class="tag">Riders</span>')+sheet(k,d.rows,k.stages-1,false),primary('c-show','Back to the show'),photo(s.place),'full',false)
+  const all=Object.entries(d.falls[0]??{}).sort((a,b)=>b[1]-a[1]),fell=all.slice(0,3),course=courseOf(s,v!.season,k,0),clear=d.rows.filter(q=>!q.r[0][0]&&!q.r[0][2]).length
+  // Where the rails came down, with a number only where it says something.
+  const names=fell.map(([g,n])=>label(course.g[+g])+(n>1?` (${n})`:'')),spots=(names.length>1?'fences '+names.slice(0,-1).join(', ')+' and ':'fence ')+names.at(-1)
+  const rails=!all.length?'':all.length<4?' Rails fell at '+spots+'.':all[0][1]>1?' Rails fell most often at '+spots+'.':` Rails fell at ${all.length} different fences.`
+  const told=places[s.place].land?'':`<p>${many(clear,'clear first round')} from ${d.rows.length} starters.${rails}</p>`
+  frame(k.name,`${places[s.place].city} · ${days[k.day]} · ${m(k.tall)} · ${money(k.purse)}`,told+(sides(k,d.rows,k.stages-1)&&sides(k,d.rows,k.stages-1)+'<span class="tag">Riders</span>')+sheet(k,d.rows,k.stages-1,false),'',photo(s.place),'full',false)
  }
 
  // --- Horses ------------------------------------------------------------------------
