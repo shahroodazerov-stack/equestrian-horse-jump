@@ -1,5 +1,4 @@
 import {aegean} from './aegean'
-import {localWing} from './local-wings'
 import {anthemion} from './anthemion'
 import {sow} from './flora'
 import {pergola} from './pergola'
@@ -12,29 +11,29 @@ import {aqueductWing} from './aqueduct'
 import {meander,meanderPanel} from './meander'
 import * as T from 'three'
 import type {Course,Gate} from '../content/courses'
-import {stops} from '../content/circuit'
 import {bake,box,group,mesh,rod,V} from './mesh'
 import {relief} from './floodlights'
+import {design,designOf,placeFiller,placeWing} from './arena/fences'
 
 const ivory=0xfff8df,stone=0xe5d7b7,slate=0x253848,blue=0x106cc3,sea=0x54cafe
 const {cos,sin,PI}=Math
 // Coordinates on a wing run outwards from the inside edge of the jump.
 // A half turn preserves triangle winding when baking the opposite wing.
+// Only Athens wears these: it was built first and has a design for almost every
+// fence. The other rings have three of their own each, see arena/fences.ts.
 function standard(c:Course,g:Gate){
- if(g.k!==1||c.mode===2)return ''
- const site=c.circuit?.site??0
- if(site&&(g.num===1||g.style===1))return stops[site].scene
- if(!site&&c.id==='school'&&g.num===2&&g.l)return 'anthemion'
- if(!site&&g.part&&g.num!==1&&c.id!=='school'&&g.num===c.g.find(a=>a.part===1&&a.num!==1&&a.k===1)?.num)return 'ionic'
- if(!site&&g.num===11&&!g.part&&!g.l&&g.h>=1.15)return 'courtyard'
- if(!site&&g.num===8&&!g.part&&!g.l&&g.h>=1.29&&g.style===3)return 'aqueduct'
- if(!site&&g.num===9&&!g.part&&g.h>=1.12)return 'meander'
- if(!site&&g.style===6&&!g.part&&g.num===c.g.find(a=>a.k===1&&a.style===6&&!a.part&&a.h>=1.1&&a.num>2&&a.num!==9)?.num)return 'pegasus'
- if(!site&&g.style===4&&g.l>=1&&!g.part&&g.num>=6&&
+ if(g.k!==1||c.mode===2||c.circuit?.site)return ''
+ if(c.id==='school'&&g.num===2&&g.l)return 'anthemion'
+ if(g.part&&g.num!==1&&c.id!=='school'&&g.num===c.g.find(a=>a.part===1&&a.num!==1&&a.k===1)?.num)return 'ionic'
+ if(g.num===11&&!g.part&&!g.l&&g.h>=1.15)return 'courtyard'
+ if(g.num===8&&!g.part&&!g.l&&g.h>=1.29&&g.style===3)return 'aqueduct'
+ if(g.num===9&&!g.part&&g.h>=1.12)return 'meander'
+ if(g.style===6&&!g.part&&g.num===c.g.find(a=>a.k===1&&a.style===6&&!a.part&&a.h>=1.1&&a.num>2&&a.num!==9)?.num)return 'pegasus'
+ if(g.style===4&&g.l>=1&&!g.part&&g.num>=6&&
     !c.g.some(a=>a.k===1&&a.style===4&&a.l>=1&&!a.part&&a.num>g.num))return 'span'
- if(!site&&g.style===5&&!g.part&&!g.l&&g.h>=1.1&&g.num>1&&
+ if(g.style===5&&!g.part&&!g.l&&g.h>=1.1&&g.num>1&&
     g.num===c.g.find(a=>a.k===1&&a.style===5&&!a.part&&!a.l&&a.h>=1.1&&a.num>1&&a.num!==9&&a.num!==11)?.num)return 'caique'
- if(!site&&g.style===0)return 'drachma'
+ if(g.style===0)return 'drachma'
  if(g.style===2)return 'lattice'
  return g.style===1?'athens':''
 }
@@ -42,6 +41,7 @@ function standard(c:Course,g:Gate){
 // Use the last undecorated tall vertical in these two colour families.
 // Keep original combination wings and the earlier named designs.
 export function wingStyle(c:Course,g:Gate){
+ const own=design(c,g);if(own)return own.name
  const style=standard(c,g)
  if(style||c.mode===2||c.circuit?.site)return style
  if(g.k===1&&g.num>1&&!g.part&&g.l>=1&&g.h>=1.05)return 'pergola'
@@ -193,108 +193,14 @@ function coins(p:T.Group,local:T.Group,w:number,y:number,l:number,side:number,lo
  }
 }
 
-function city(p:T.Group,style:string,y:number,trim:number,gold:number,n:number){
- const top=y-.08
- box(p,trim,.565,.083,0,.995,.166,.474)
- box(p,gold,.565,.176,0,.952,.029,.405)
- if(style==='cable'){
-  // Aachen's peaked roof and white guy lines.
-  for(const x of [.21,.91]){
-   rod(p,trim,V(x,.15,0),V(x,y,0),.055,.025)
-   for(let i=0;i<6;i++){
-    const u=.19+i*.149
-    rod(p,ivory,V(x,top,0),V(u,.51+.44*Math.abs(u-.56),0),.015,.015,6)
-   }
-   beam(p,trim,x,top,.56,.85,0,.074,.165)
-   beam(p,gold,x,top+.032,.56,.882,0,.022,.187)
-  }
-  box(p,trim,.56,.344,0,.83,.34,.175)
- }else if(style==='alpine'){
-  for(let j=-3;j<=3;j++)box(p,j%2?0x874626:0x9c5839,.56+j*.124,top*.403,0,.12,top*.64,.138)
-  for(const j of [-1,1]){
-   beam(p,ivory,.56+j*.394,.21,.56-j*.394,top*.68,.008,.061,.167)
-   beam(p,trim,.56+j*.485,top*.69,.56,top,.002,.115,.33)
-   beam(p,ivory,.56+j*.485,top*.69+.058,.56,top+.058,.002,.024,.342)
-  }
-  box(p,trim,.56,top*.68,0,.915,.1,.257)
-  box(p,gold,.56,top*.83,0,.16,.16,.145).rotation.z=.785
- }else if(style==='iron'||style==='glass'){
-  const paris=style==='glass',steel=paris?0x326761:trim
-  for(const j of [-1,1]){
-   const x=.56+j*.393
-   box(p,steel,x,(top-.456)*.5,0,.088,top-.456,.161)
-   for(const h of [.345,top-.46])box(p,gold,x,h,0,.114,.05,.202)
-   for(let k=0;k<3;k++)beam(p,steel,.56,.253,.56+j*(.065+.123*k),top-.445,0,.032,.062)
-  }
-  vault(p,steel,.56,top-.456,.44,.466,0,.068,.161,n)
-  if(paris){
-   for(let i=0;i<9;i++){
-    const a=i*PI/8
-    beam(p,gold,.56,top-.456,.56+.397*cos(a),top-.456+.415*sin(a),0,.026,.07)
-   }
-   box(p,steel,.56,top-.453,0,.77,.061,.171)
-  }else{
-   for(const [x,h] of [[.56,top-.221],[.399,top-.46],[.721,top-.46]])mesh(p,new T.TorusGeometry(.144,.033,6,n),steel,x,h,0)
-   box(p,gold,.56,top-.39,0,.133,.133,.099).rotation.z=.785
-  }
- }else if(style==='villa'||style==='royal'){
-  const rome=style==='villa',ty=top-.389
-  for(const j of [-1,1]){
-   const x=.56+j*.338
-   box(p,rome?stone:0x8d4839,x,ty*.5,0,.175,ty,.27)
-   for(const a of [.23,ty-.07])box(p,ivory,x,a,0,.232,.11,.345)
-   if(!rome)for(let k=0;k<7;k++)box(p,stone,x,.34+k*.105,0,.178,.011,.275)
-   if(rome)for(let k=-1;k<=1;k++)box(p,ivory,x+k*.051,ty*.5+.085,0,.029,ty-.37,.299)
-  }
-  if(rome){
-   vault(p,stone,.56,ty-.044,.429,.437,0,.165,.28,n)
-   for(let i=0;i<=8;i++){
-    const a=i*PI/8
-    beam(p,ivory,.56+.274*cos(a),ty-.044+.274*sin(a),.56+.425*cos(a),ty-.044+.425*sin(a),0,.022,.291)
-   }
-   box(p,ivory,.56,top-.095,0,.123,.236,.354)
-  }else{
-   slab(p,0x934d3b,[[.12,ty],[.56,top],[1,ty]],0,.224)
-   for(const j of [-1,1])beam(p,ivory,.56,top,.56+j*.46,ty,0,.076,.33)
-   box(p,ivory,.56,ty,0,.967,.098,.34)
-   box(p,gold,.56,ty+.144,0,.128,.128,.24).rotation.z=.785
-   for(let k=-3;k<=3;k++)box(p,trim,.56+k*.069,ty*.5,0,.037,ty,.094)
-  }
- }else if(style==='harbour'){
-  rod(p,slate,V(.481,.24,0),V(.481,y,0),.034,.017)
-  slab(p,ivory,[[.525,.527],[1.031,.527],[.92,top*.62],[.525,top]],0,.115)
-  slab(p,trim,[[.086,.527],[.435,.527],[.435,top*.9]],0,.114)
-  slab(p,trim,[[.087,.434],[1.049,.434],[.868,.205],[.307,.205]],0,.282)
-  for(const j of [-1,1])for(let i=0;i<3;i++)box(p,trim,.648,.614+i*.104,j*.062,.231,.048,.02)
- }else if(style==='crescent'){
-  for(let i=0;i<4;i++){
-   const x=.56+(i-1.5)*.218
-   beam(p,trim,x,.174,.56,top,0,.043,.089)
-  }
-  for(const j of [-1,1]){
-   beam(p,gold,.56,top,.56+j*.431,top*.553,0,.095,.158)
-   beam(p,gold,.56,.22,.56+j*.431,top*.553,0,.095,.158)
-  }
-  box(p,ivory,.56,top*.553,0,.398,.398,.151).rotation.z=.785
-  box(p,trim,.56,top*.553,0,.226,.226,.183).rotation.z=.785
- }else if(style==='hall'){
-  for(const j of [-1,1]){
-   const x=.56+.347*j
-   for(const a of [-1,1])box(p,trim,x+a*.089,top*.5,0,.046,top,.17)
-   for(let i=0;i<6;i++)beam(p,ivory,x+(-1)**i*.089,.19+(top-.19)*i/6,x-(-1)**i*.089,.19+(top-.19)*(i+1)/6,0,.027,.122)
-  }
-  for(const h of [.28,top-.067])box(p,trim,.56,h,0,.91,.104,.215)
-  box(p,gold,.56,top*.56,0,.548,.693,.146)
-  for(const j of [0,1])box(p,ivory,.56,top*.56,0,.113,.389,.174+j*.002).rotation.z=j*PI/2
- }
-}
-
 export function decorateWing(local:T.Group,p:T.Group,c:Course,g:Gate,side:number,y:number,low:boolean){
  const style=wingStyle(c,g)
  if(!style)return
+ const own=design(c,g)
+ if(own){placeWing(local,own,side,g.w/2,y,low);return}
  const w=g.w/2,wing=group(p,w*side)
  wing.rotation.y=side<0?PI:0
- const n=low?10:24,stop=stops[c.circuit?.site??0]
+ const n=low?10:24
  if(style==='anthemion')anthemion(wing,y,g.l,side,low)
  else if(style==='aqueduct')aqueductWing(wing,low)
  else if(style==='pergola')pergola(wing,y,g.l,side,low)
@@ -309,7 +215,7 @@ export function decorateWing(local:T.Group,p:T.Group,c:Course,g:Gate,side:number
  else if(style==='drachma')coins(wing,local,w,y,g.l,side,low)
  else if(style==='lattice'){
   tower(wing,y)
-  if(!c.circuit?.site&&g.h>=1.1){
+  if(g.h>=1.1){
    // The tower disappears into the baked fence. Record the foot
    // in the surviving batch, including the left tower's half turn.
    const foot=V(.765,0,.59*side)
@@ -318,10 +224,6 @@ export function decorateWing(local:T.Group,p:T.Group,c:Course,g:Gate,side:number
    const bases:T.Vector3[]=p.userData.planters??=[]
    bases.push(foot.applyMatrix4(wing.matrix))
   }
- }
- else{
-  city(wing,style,y,stop.trim,stop.gold,n)
-  if(style==='survey')localWing(local,c.circuit!.site,side,w,y,low)
  }
 }
 
@@ -377,6 +279,8 @@ function wavePanel(p:T.Group,g:Gate,level:number,low:boolean){
 }
 
 export function filler(p:T.Group,g:Gate,style:string,low=false){
+ // Beside the batch of the wings: it has a material of its own.
+ const own=designOf(style,g);if(own){placeFiller((p.parent??p) as T.Group,own,g.w,low);return}
  const level=g.h-(g.l?.11:0)
  if(style==='caique')planks(p,g.w,level)
  if(style==='courtyard')blueGate(p,g.w,level)

@@ -1,20 +1,25 @@
-// The permanent stands of the first arenas, each after the real one: Aachen,
-// Calgary, Dublin, Rome and Doha. Local x runs along the rail and negative z
+// The permanent stands of the first arenas, each after the real one: Athens,
+// Calgary, Dublin, Rome and Doha. Aachen has its own file, arena/aachen.ts. Local x runs along the rail and negative z
 // away from it. The lower rows belong to venue.ts. Everything behind and
 // above them, with the people up there, is built here.
 import {lamp} from './bulbs'
 import * as T from 'three'
-import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
-import {V,bake,box,group,rand,rod} from './mesh'
-import type {Patron} from './terrace'
+import {V,box,group,rand,rod} from './mesh'
+import type {Bay,Patron} from './terrace'
 import {glazing,pane} from './glazing'
+import {settle,shelter,type Finish,type Open} from './arena/surfaces'
+import {flagline,horseshoe,longStand} from './arena/aachen'
+export {horseshoe}
 
 const {sin,cos,PI,floor,round,hypot,atan2,max,min,abs}=Math
-export type Making={sc:T.Object3D,at:T.Object3D,w:number,side:number,low:boolean,night:boolean,trim:number,gold:number,seat:number,site:number,guests?:Patron[],chairs?:number[][]}
+export type Making={sc:T.Object3D,at:T.Object3D,w:number,side:number,low:boolean,night:boolean,trim:number,gold:number,seat:number,site:number,guests?:Patron[],chairs?:number[][],bays?:Bay[]}
 const pale=0xecebe5,steel=0x9ba2a5,concrete=0xb7b2a6,ink=0x222a30
 export const crest=6.96,rise=.386,run=.84
 // Where the flags of the back row stand on each of these.
-export const poles:Record<string,{y:number,z:number}>={markopoulo:{y:17,z:-13},soers:{y:16.3,z:-24.6},spruce:{y:18.2,z:-22},anglesea:{y:22.6,z:-27},iron:{y:14.6,z:-15.62},gradoni:{y:4.1,z:-13.4},shaqab:{y:11.6,z:-17}}
+export const poles:Record<string,{y:number,z:number}>={markopoulo:{y:17,z:-13},spruce:{y:18.2,z:-22},anglesea:{y:22.6,z:-27},iron:{y:14.6,z:-15.62},gradoni:{y:4.1,z:-13.4},shaqab:{y:11.6,z:-17}}
+
+// The foot of the flags behind a stand. Aachen has them on its two roofs.
+export const flagFeet=(kind:string|undefined,side:number)=>kind==='soers'?flagline(side):kind?poles[kind]:undefined
 
 type Kit={root:T.Group,frame:T.Group,half:number,r:()=>number,person:(x:number,y:number,z:number,sit:boolean,turn?:number)=>void,chair:(x:number,y:number,z:number,turn?:number,paint?:number)=>void}
 function kit(m:Making):Kit{
@@ -97,21 +102,25 @@ export function corner(m:Making,k:Kit,rows:number,o:{cx:number,cz:number,r0:numb
  k.root.add(sweep(p,f,o.paint,.92))
 }
 
-// Plain sheets of one finish become a single mesh that carries the paint.
-function gather(root:T.Group){
- const sets=new Map<string,T.Mesh<T.BufferGeometry,T.MeshStandardMaterial>[]>()
- for(const o of root.children)if(o instanceof T.Mesh&&o.material instanceof T.MeshStandardMaterial&&!o.material.map&&!o.material.transparent&&!o.material.emissiveMap&&!o.material.emissive.getHex()&&!o.material.vertexColors&&!Object.hasOwn(o.material,'onBeforeCompile')&&!o.geometry.index&&Object.keys(o.geometry.attributes).sort().join()==='normal,position'){const key=[o.material.roughness,o.material.metalness,o.material.side].join();sets.set(key,[...sets.get(key)??[],o])}
- for(const list of sets.values()){
-  if(list.length<2)continue
-  const g=mergeGeometries(list.map(o=>{o.updateMatrix();const g=o.geometry.clone().applyMatrix4(o.matrix),n=g.attributes.position.count,c=new Float32Array(3*n);for(let i=0;i<n;i++)o.material.color.toArray(c,3*i);g.setAttribute('color',new T.BufferAttribute(c,3));return g})),mat=list[0].material.clone()
-  mat.color.set(0xffffff);mat.vertexColors=true;const o=new T.Mesh(g,mat);o.castShadow=o.receiveShadow=true;root.remove(...list);for(const p of list){p.geometry.dispose();p.material.dispose()}root.add(o)
- }
-}
-function finish(m:Making,k:Kit){
- gather(k.root)
+// What each colour of these stands is made of. Anything else is painted steel,
+// or plaster where it was given a matt face.
+const made:Record<number,Finish>={
+ [concrete]:'precast',0xd9d6cc:'precast',0x928d81:'precast',0xb5b1a5:'precast',0x9c978b:'precast',0xa9a69d:'precast',0xbfae8d:'precast',0x8b8475:'precast',0xcfccc3:'concrete',0xd8d6ce:'concrete',[steel]:'zinc',
+ 0x5a3d28:'timber',0xcdbb98:'timber',0xb48a5c:'timber',0xa58a66:'timber',0x9c8462:'timber',0x7b6549:'timber',0x2f4a3b:'sheet',0x9da4a5:'sheet',0xdfe2e0:'sheet',0x5b6468:'sheet',0xe9dfc6:'render',0xcbd3d4:'render',
+ 0x5b87a0:'glass',0x7f98a0:'glass',0x8fa6ac:'glass',0x6d8288:'glass',0x9cc4d6:'glass',0xb3c3c4:'glass',0xc4d2d0:'glass',0x1d2a3a:'glass',0xd9c7a4:'stone',0xb9ab8f:'stone',0xcab68e:'stone',0xf7f5ee:'canvas',0xf3efe4:'canvas',0xf7f3e8:'canvas'}
+// Front edge, underside and depth of each roof, for the light below it.
+export const canopies:Record<string,(m:Making,half:number)=>Open|undefined>={
+ markopoulo:(_,h)=>shelter([18.3,-8.2],[1.6,-3.3],attica.back-1,h+8,(x,z)=>{const t=max(0,min(1,(attica.edge-z)/(attica.edge-attica.back)));return canopyAt(max(-attica.half,min(attica.half,x)),t).y-.1}),
+ spruce:(m,h)=>m.side===3?shelter([crest+8.6,-9.4],[1.6,-3.3],-28.4,h,(_,z)=>crest+8.75+(z+9.4)*.059):shelter([crest+11.7,-11.6],[1.6,-3.3],-29.2,h,(_,z)=>crest+11.8+(z+11.6)*.074),
+ anglesea:(_,h)=>shelter([22.1,-9.2],[1.6,-3.3],-31.6,h+4,(_x,z)=>z>-26.3?22.2+(z+9.2)*.082:20.8+(z+26.3)*.11),
+ // The old green stand of Dublin is built by wings.ts.
+ iron:(_,h)=>shelter([10.6,-3],[1.6,-3.3],-17,h,(_x,z)=>10.6-(z+3)*.25),
+ shaqab:(_,h)=>shelter([11,-15.9],[1.6,-3.3],-27.2,h,()=>11)}
+function finish(m:Making,k:Kit,kind=''){
+ // Sheets without a picture or a glow of their own join the frame. Turf stays turf.
+ for(const o of [...k.root.children])if(o instanceof T.Mesh&&o.castShadow&&o.material instanceof T.MeshStandardMaterial&&!o.material.map&&!o.material.transparent&&!o.material.emissiveMap&&!o.material.emissive.getHex()&&!o.material.vertexColors&&!Object.hasOwn(o.material,'onBeforeCompile'))k.frame.add(o)
  glazing(m.sc as T.Scene,k.frame,m.night,false,'Lounge windows')
- bake(k.frame,true,130)
- for(const o of k.frame.children)if(o instanceof T.Mesh)o.castShadow=o.receiveShadow=true
+ settle(k.frame,{cell:130,made,open:canopies[kind]?.(m,k.half)})
  return k.root
 }
 
@@ -155,48 +164,7 @@ function markopoulo(m:Making){
   k.root.add(sweep(r,g,white,.6));const b=canopyAt(x,.93);rod(frame,white,V(x,crest,back+1.6),V(x,b.y-.3,b.z),.13,.11,10)
  }
  for(let i=0;i<(m.low?8:16);i++){const x=-60+i*8,{y,z}=canopyAt(x,.09);lamp(frame,x,y-.36,z,1.9,.07,.24);if(i%3===1)box(frame,ink,x+3.2,y-.75,z-.4,.5,.9,.46)}
- return finish(m,k)
-}
-
-// ---------------------------------------------------------------- Aachen
-// A long flat steel roof on slim columns, a glazed gallery the whole length
-// of the back, and the flags of the nations along the top.
-function soers(m:Making){
- const k=kit(m),{frame,half}=k,L=half+3,floorY=crest+.1,white=0xf0efe9,back=-26.5
- flank(k,half,back,crest+.3,0xc9c6bb)
- // Promenade behind the last row, then the lounge.
- box(frame,0xa9a59a,0,crest-.12,-19.4,2*L,.3,8.4);rail(frame,-half,half,crest,-15.7,0xb7c8c6)
- front(m,k,{x0:-half,x1:half,y:floorY,h:3.5,z:-18.8,bay:2.63,frame:0xe6e5de,deep:6})
- box(frame,white,0,floorY+3.72,-20.6,2*L,.44,8.2);box(frame,m.trim,0,floorY+3.72,-16.46,2*L,.5,.08)
- // Rear wall towards the park.
- box(frame,0xd7d3c6,0,crest/2,back,2*L,crest,.3);for(let i=-9;i<=9;i++)box(frame,i%3?0x3c474d:0x55656c,i*6.1,2.2,back-.18,4.6,2.9,.1)
- front(m,k,{x0:-half,x1:half,y:floorY+3.94,h:2.5,z:-19.6,bay:3.5,frame:0xe6e5de,deep:5});rail(frame,-half,half,floorY+3.94,-16.7)
- const nose=[15.35,-2.2],tail=[14.55,back-1.4],line=(t:number)=>[nose[0]+(tail[0]-nose[0])*t,nose[1]+(tail[1]-nose[1])*t]
- k.root.add(sheet(-L,L,[[nose[0]+.62,nose[1]],[tail[0]+.62,tail[1]]],0xdfe0dc),sheet(-L,L,[[nose[0]+.18,nose[1]],[tail[0]+.18,tail[1]]],0xcfd0cb))
- // The deep band along the front edge, in the green of the club.
- box(frame,white,0,nose[0]+.42,nose[1]+.05,2*L+.2,1.3,.16);box(frame,m.trim,0,nose[0]+.44,nose[1]+.15,2*L-.4,.86,.06);box(frame,m.gold,0,nose[0]-.16,nose[1]+.15,2*L-.4,.07,.07)
- for(const s of [-1,1])bar(frame,white,s*(L+.04),.14,[nose[0]+.4,nose[1]],[tail[0]+.4,tail[1]],.86)
- const n=round(2*half/10.5)
- for(let i=0;i<=n;i++){
-  const x=-half+i*2*half/n
-  truss(frame,x,line,t=>.22+1.05*sin(min(1,t*1.5)*PI/2)*(1-.45*max(0,t-.6)/.4),m.low?7:12,white,.07)
-  rod(frame,white,V(x,crest,-15.95),V(x,line(.57)[0]-1,-15.95),.17,.15,12);rod(frame,white,V(x,0,back+.5),V(x,line(.93)[0]-.6,back+.5),.17,.15,10)
-  for(const s of [-1,1])rod(frame,white,V(x,12.3,-15.95),V(x+s*2.3,line(.57)[0]-.1,-15.95),.06,.06,6)
- }
- for(let j=1;j<(m.low?6:11);j++){const [y,z]=line(j/(m.low?6:11));box(frame,0xd3d4cf,0,y+.1,z,2*L,.12,.1)}
- // Loudspeakers and lamps under the roof.
- for(let i=0;i<n;i++){const x=-half+(i+.5)*2*half/n;box(frame,ink,x,nose[0]-.45,-3.3,.55,.8,.5);for(const z of [-9,-14.5]){for(const s of [-1,1])lamp(frame,x+s*2.6,line((z+2.2)/(back+.8))[0]-.3,z,1.4,.07,.2)}}
- // Boxes of flowers and the guests on the promenade.
- for(let i=0;i<n*2;i++){const x=-half+(i+.5)*half/n;box(frame,0xe9e6dc,x,crest+.24,-15.95,3.6,.42,.5);for(let q=0;q<(m.low?6:14);q++)box(frame,[0x3f6a2f,0x4f7a36,0xc8333c,0xe8e3d6,0xd9627a][floor(k.r()*5)],x+(k.r()-.5)*3.4,crest+.52+.14*k.r(),-15.95+(k.r()-.5)*.4,.26,.24,.24)}
- for(let i=0,q=m.low?30:110;i<q;i++)k.person((k.r()-.5)*2*(half-1),i%3?crest+.05:floorY+3.98,-16.4-(i%3?1.8:2.2)*k.r(),false)
- return finish(m,k)
-}
-// The horseshoe: rows round both far corners and a low wall behind.
-export function horseshoe(m:Making){
- const k=kit(m),half=k.half
- for(const s of [-1,1])corner(m,k,13,{cx:s*42,cz:2.2,r0:6.4,from:s*.03,to:s*(PI/2-.05),paint:0xb7b2a6,full:.74})
- void half
- return finish(m,k)
+ return finish(m,k,'markopoulo')
 }
 
 // ---------------------------------------------------------------- Calgary
@@ -233,7 +201,7 @@ function spruce(m:Making){
   for(let i=0,n=round(2*(half-5.25)/10.5);i<=n;i++){const x=-half+5.25+i*2*(half-5.25)/n;rod(frame,oak,V(x,crest+5,-22.6),V(x,y+.7,-22.6),.17,.17,10);rod(frame,oak,V(x,0,back+.2),V(x,y+.2,back+.2),.17,.17,8);truss(frame,x,t=>[y+1.3-1.3*t,-11.8-(-back-11.8)*t],t=>.2+.9*sin(min(1,t*1.4)*PI/2),8,oak,.07)}
   for(const x of [-half+18,half-18])gable(x,12,y+1.3,-13,3.4,11)
  }
- return finish(m,k)
+ return finish(m,k,'spruce')
 }
 
 // ---------------------------------------------------------------- Dublin
@@ -264,7 +232,7 @@ function anglesea(m:Making){
  for(let i=0,q=m.low?30:120;i<q;i++)k.person((k.r()-.5)*2*(half-1),i%3?crest+.04:top+.04,i%3?-16.1-1.8*k.r():z-rows*.86-.6-.7*k.r(),false)
  // Lamps and speakers in the edge of the roof.
  for(let i=0,n=round(2*half/7);i<n;i++)lamp(frame,-half+(i+.5)*2*half/n,front_[0]-.12,front_[1]-.9,2.2,.05,.22)
- return finish(m,k)
+ return finish(m,k,'anglesea')
 }
 
 // ---------------------------------------------------------------- Rome
@@ -300,7 +268,7 @@ function gradoni(m:Making){
  }
  // The rounded ends of the oval.
  if(m.side===0)for(const s of [-1,1])corner(m,k,7,{cx:s*44,cz:2.4,r0:6,from:s*.03,to:s*(PI/2-.04),paint:stone,seats:false,full:.5,y:1.5})
- return finish(m,k)
+ return finish(m,k,'gradoni')
 }
 
 // ---------------------------------------------------------------- rail side
@@ -322,7 +290,7 @@ function terrace(m:Making){
  // Boxes of flowers along the back.
  for(let i=0;i<n;i++){const x=-L+(i+.5)*2*L/n;box(frame,0xe9e4d6,x,1.45,-11.5,4.2,.5,.55);for(let q=0;q<(m.low?8:22);q++)box(frame,[0x47702f,0x3b6027,0xd9526a,0xf1ede2,0xe98aa0][floor(k.r()*5)],x+(k.r()-.5)*4,1.8+.2*k.r(),-11.5+(k.r()-.5)*.5,.26,.26,.26)}
  for(const s of [-1,1])for(let j=0;j<5;j++)box(frame,wood,s*(L+.3+j*.32),.5-j*.12,-9.2,.33,1-j*.24,3)
- return finish(m,k)
+ return finish(m,k,'terrace')
 }
 
 // ---------------------------------------------------------------- Doha
@@ -340,9 +308,9 @@ function shaqab(m:Making){
  }
  box(frame,sand,0,crest/2,back,2*L,crest+8,.5);for(let i=0,n=round(2*half/7);i<n;i++)box(frame,0x6d8288,-half+(i+.5)*2*half/n,4.4,back-.3,3,5.6,.1)
  for(let i=0,q=m.low?24:90;i<q;i++)k.person((k.r()-.5)*2*(half-1),crest+.05,-16.6-1.9*k.r(),false)
- return finish(m,k)
+ return finish(m,k,'shaqab')
 }
 
 export function grandstand(kind:string,m:Making){
- return kind==='markopoulo'?markopoulo(m):kind==='soers'?soers(m):kind==='spruce'?spruce(m):kind==='anglesea'?anglesea(m):kind==='gradoni'?gradoni(m):kind==='terrace'?terrace(m):shaqab(m)
+ return kind==='markopoulo'?markopoulo(m):kind==='soers'?longStand(m):kind==='spruce'?spruce(m):kind==='anglesea'?anglesea(m):kind==='gradoni'?gradoni(m):kind==='terrace'?terrace(m):shaqab(m)
 }
