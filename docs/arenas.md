@@ -88,6 +88,10 @@ Now: the real wings, colonnade, portico and lantern across the lawn, a terrace o
 
 `web/village.ts` fills the ground between the stands and the town in every surveyed venue: a warm-up ring with riders, grooms and practice fences, marquees with lit rooms and terraces, a street of traders, stables, lorries, cars, camera towers, lamps, hedges and flower tubs. It reads the survey and only uses open, level, dry ground outside the clear strip of the ring, so the same few parts lie differently in every place. The horses there are cards with pictures of the game's own horse (`tools/assets/horse/cards.mjs`).
 
+`web/fairs.ts` says what each show brings: its colours, how many marquees, lorries and cars, and where the television tower and the crane stand. Nobody parks on the beach in Miami or on the lawn of Versailles. Sides with only a rail, and the side of the gate, are lined with guests, parasols, flowers, hedges, flags and a string of lights. A lane ahead of an open ring stays clear, so that the Rock, the canal or the harbour can be seen down the middle.
+
+The first seconds of a class are a crane shot (`web/crane.ts`) that rises beside the ring and turns to what the place is known for.
+
 ## Evening
 
-Every surveyed venue except the night class in Doha can also be ridden in the last hour of sun (`circuit.hour === 'evening'`, `hours(site)` in `content/circuit.ts`). The sun stands fifteen degrees high, on a bearing between south-west and north-west that a late class can really have, and among those the one from which it reaches the ring best past the stands. The skies are photographed ones.
+Every surveyed venue except the night class in Doha can also be ridden in the last hour of sun (`circuit.hour === 'evening'`, `hours(site)` in `content/circuit.ts`). The sun stands fifteen degrees high, on a bearing between south-west and north-west that a late class can really have, and among those the one from which it reaches the ring best past the stands. The skies are photographed ones, with the depth of the blue and the gold and rose of the horizon given back (`tools/assets/places/skies.py`). Lamps under the stands, in the marquees, along the paths and behind the windows are alight (`web/bulbs.ts`, `web/glazing.ts`).
