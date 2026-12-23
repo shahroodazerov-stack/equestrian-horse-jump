@@ -39,6 +39,8 @@
 //   calm     with reduced motion
 //   ring=n   the nth championship course  title  the picture of the home screen
 //   done=n   the crowd n seconds after a clear round
+//   ride=FILE   a saved ride in a file of its own, as it lies in a save. After a fall eye= is
+//                  counted from where the horse was when the rider came off
 //   feel=type,value,side,ago   something happens to horse and rider that the ride does not know: the
 //                  number of the event in content/ride-events.ts, its strength, its side and how many
 //                  seconds ago. feel=30,1,1,0.6 is a fall to the right. eye= is then counted from there

@@ -1,5 +1,6 @@
 // What a view means. Shared by shoot.mjs and quick.mjs. The words are
 // explained at the top of shoot.mjs.
+import {readFileSync} from 'node:fs'
 const list=q=>q.slice(q.indexOf('=')+1).split(',')
 const box=text=>{
  const n=text.split(',').map(Number)
@@ -17,6 +18,7 @@ export function parse(v){
   else if(q==='calm')o.calm=true
   else if(q.startsWith('weather='))o.weather=list(q).map(Number)
   else if(q.startsWith('rider='))o.rider=list(q)
+  else if(q.startsWith('ride='))o.saved=JSON.parse(readFileSync(q.slice(5),'utf8'))
   else if(q.startsWith('feel='))o.feel=list(q).map(Number)
   else if(q.startsWith('m'))o.mount=Number(q.slice(1))
   else if(q.startsWith('eye='))o.eye={v:list(q).map(Number)}

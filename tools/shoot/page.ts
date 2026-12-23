@@ -9,7 +9,7 @@ import {travel} from '../../web/travel'
 import {hang} from '../../web/wardrobe'
 import {nearSettled} from '../../web/near-trees'
 import {relief} from '../../web/wild-relief'
-import {visit,tracks,stops} from '../../content/circuit'
+import {courseAt,visit,tracks,stops} from '../../content/circuit'
 import {schooling as source,dressage,xc,terrain,type Course} from '../../content/courses'
 import {trails} from '../../content/country'
 import {neutral} from '../../content/horse'
@@ -20,7 +20,7 @@ import {presets} from '../../web/view/presets'
 import {cropper,regionOf} from './crop'
 
 type Eye={v:number[],world?:boolean,gate?:boolean,title?:boolean}
-export type Ask={round?:boolean,calm?:boolean,weather?:number[],feel?:number[],rider?:string[],site:number,tick:number,cam:number,night:boolean,evening:boolean,mount:number,eye?:Eye,near?:number[],ring?:number,title?:boolean,at?:number[],home?:number[],herd?:number[],flock?:number[],done?:number,crop?:string|number[]}
+export type Ask={round?:boolean,calm?:boolean,weather?:number[],feel?:number[],saved?:any,rider?:string[],site:number,tick:number,cam:number,night:boolean,evening:boolean,mount:number,eye?:Eye,near?:number[],ring?:number,title?:boolean,at?:number[],home?:number[],herd?:number[],flock?:number[],done?:number,crop?:string|number[]}
 export type Way={preset?:keyof typeof presets,frames:number,pace:number,low:boolean,rich:boolean,draft?:boolean,fresh?:boolean,look?:number[],yard?:unknown,crop?:string|number[],times?:number}
 
 // Later versions of the game keep one simulation for each age of a ride.
@@ -93,13 +93,14 @@ export async function open(canvas:HTMLCanvasElement){
   const clothes=JSON.stringify(way.yard)
   if(clothes!==hung){hang(way.yard);hung=clothes;key=''}
   if(way.fresh&&key){hang(way.yard);key=''}
-  const next=[site,night,evening,mount,ring,low,rich,ask.weather,ask.rider,round,way.preset].join()
+  const next=[site,night,evening,mount,ring,low,rich,ask.weather,ask.rider,ask.saved?.id,round,way.preset].join()
   if(next!==key){
    key='';visited.clear()
    run=site===10?court:site===11?(field??=new Run(old,xc,0,trace.help,0,0,trace)):site>=200?(rides_[site+':'+mount]??=ridden(trails[site-200],mount%3)):ring===undefined?round?whole():arena:(rings[ring]??=new Run(wasm,tracks[ring],0,1))
    if(ask.rider)run=played[[ring,mount,ask.rider].join()]??=await play(ring===undefined?schooling:tracks[ring],mount,ask.rider)
+   if(ask.saved){const d=ask.saved;run=played[d.id]??=new Run(await core(d.version),d.c,d.horse,d.help,d.fatigue,d.choreography,d)}
    // Bypass the software compaction so this matches a real GPU.
-   let place:Course=site>=200?trails[site-200]:site===11?xc:site===10?test.c:visit(ring===undefined?schooling:tracks[ring],site>99?site-90:site,mount,site>99?stops[site-90].sand:night||site>=5,night,evening)
+   let place:Course=site>=200?trails[site-200]:site===11?xc:site===10?test.c:visit((ask.saved&&courseAt(site,ask.saved.c.id))??(ring===undefined?schooling:tracks[ring]),site>99?site-90:site,mount,site>99?stops[site-90].sand:night||site>=5,night,evening)
    // The weather hangs on the course. A ride without water is built as ever.
    if(ask.weather){
     const [wet,rain=0,cloud=rain?1:.5,mist=0,wind=4]=ask.weather
@@ -160,12 +161,13 @@ export async function open(canvas:HTMLCanvasElement){
    }
    view.actor.way.ride={events,c:run.course,version:22};return w
   }
+  if(ask.saved&&s[St.Down]>0){const now=s[0];run.seek(now-Math.round(s[St.Down]*120));from=run.s.slice();run.seek(now)}
   const over=(v:Float32Array)=>{v=feel(v);if(done===undefined)return v;v=v.slice();v[24]=run.course.g.length-1;v[19]=-1;v.fill(0,64,64+run.course.g.length);return v};s=over(s)
   if(title){s=s.slice();s.set(new Run(wasm,schooling,0,1).s);s[1]=-12;s[2]=-7;s[3]=(window as any).heading??1.9;eye??={title,v:[2.44,1.81,-2.05,tall?1.035:1.161,1.795,-.02,tall?42:Math.min(37,45*innerHeight/innerWidth)]}}
   const light=view.scene.userData,lit=look?.[2]??1
   if(lit!==(light.rated??1)){light.exposure*=lit/(light.rated??1);light.rated=lit}
   // The horse carries itself as in this ride, where it knows how to.
-  const own=(view.actor as any).way;if(own)own.ride=run.rec
+  const own=(view.actor as any).way;if(own&&!ask.feel)own.ride=run.rec
   view.reset();view.land.clear();run.restoreFooting(view.land.footing!.stepAt)
   view.land.board(s[26].toFixed(2),String(run.score),'GRE  124  ELENA VARDIS',run===court?'HALT AT X':'NEXT   '+s[24])
   const go=()=>view.draw(s,1/120,s[0]/120,cam,!!calm,6.1,47,0,0,done??run.landingAt(s),false,false,run.prepared,run.leanAt(s),run.lookAt(),run.rec.version,run.travelAt(),run.shoesAt())
@@ -188,7 +190,7 @@ export async function open(canvas:HTMLCanvasElement){
   const end=s[0],still=at_||title
   const aim=()=>{
    if(!eye||!lens)return
-   const e=eye.v,o=ask.feel?.[0]===30&&from||s,fx=Math.sin(o[3]),fz=-Math.cos(o[3])
+   const e=eye.v,o=(ask.saved||ask.feel?.[0]===30)&&from||s,fx=Math.sin(o[3]),fz=-Math.cos(o[3])
    const at=(d:number,u:number,l:number):[number,number,number]=>eye!.world?[d,u,l]:[o[1]+fx*d-fz*l,o[33]+u,-o[2]+fz*d+fx*l]
    lens.position.set(...at(e[0],e[1],e[2]));lens.lookAt(...at(e[3],e[4],e[5]))
    const to=at(e[3],e[4],e[5])
