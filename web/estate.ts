@@ -6,6 +6,7 @@ import {V,rand,clip} from './mesh'
 import {styles,type Style,type Region} from './estate-styles'
 import {forest} from './forest'
 import type {Plant} from './groves'
+import {shadeReach} from './sun-shadow'
 import {village} from './village'
 import {landmarks,beachClub,type Mark} from './landmarks'
 
@@ -364,7 +365,7 @@ export function estate(sc:T.Scene,name:string,region:Region,sun:T.Vector3,murk:n
      // Damp towards the water, dark below it.
      float reach=h.b<.5?(.5-h.b)*(.5-h.b)*400.:0.;float wet=smoothstep(5.5,.2,reach+1.6*(n1-.5))*step(.02,h.b);
      col*=mix(vec3(1.),vec3(.50,.47,.44),wet*(sand+.4*green));
-     open_=${evening?'.30+.52*h.r':'h.r'};float around=textureLod(shade,uv,4.5).g,near_=textureLod(shade,uv,2.5).g;cavity*=1.-.55*clamp(around*1.7,0.,1.)-.2*clamp(near_*1.5,0.,1.);
+     open_=mix(${low?'h.r':'1.'},${evening?'.30+.52*h.r':'h.r'},smoothstep(-9.,-1.,max(abs(q.x)-${shadeReach.x}.,abs(q.y)-${shadeReach.z}.)));float around=textureLod(shade,uv,4.5).g,near_=textureLod(shade,uv,2.5).g;cavity*=1.-.55*clamp(around*1.7,0.,1.)-.2*clamp(near_*1.5,0.,1.);
      {float tilt=1.-normalize(cross(dFdx(at3),dFdy(at3))).y;tilt=abs(tilt)>1.?2.-abs(tilt):abs(tilt);float wild_=smoothstep(.035,.10,tilt+.03*(big-.5))*${region.cliffs?'(1.-pave*step(tilt,.05))':'green'};
       float crown=noise(q*.16)*.5+noise(q*.37+5.)*.35+noise(q*.9)*.15;vec3 cloth=${region.crag?`vec3(${new T.Color(region.crag).toArray().map(v=>v.toFixed(4)).join(',')})*tone(15.,vec2(q.x+q.y,at3.y),m1)*(.6+.8*noise(vec2(at3.y*.35,q.x*.02)))`+(region.cliffs?'*(.75+.5*noise(q*.11))*mix(vec3(1.),vec3(.16,.26,.09),smoothstep(.40,.58,crown+.18*(noise(q*.045)-.5)))':''):'mix(vec3(.010,.022,.006),vec3(.052,.088,.022),smoothstep(.25,.8,crown))*(.7+.6*noise(q*.012))'};
       col=mix(col,cloth,wild_);}
@@ -375,7 +376,7 @@ export function estate(sc:T.Scene,name:string,region:Region,sun:T.Vector3,murk:n
     .replace('#include <aomap_fragment>','reflectedLight.directDiffuse*=open_;reflectedLight.directSpecular*=open_;reflectedLight.indirectDiffuse*=cavity;reflectedLight.indirectSpecular*=cavity*.5;')
     .replace('#include <fog_fragment>',veil(murk))
   }
-  mat.customProgramCacheKey=()=>'estate-ground'+murk+evening+(region.beach?'b':'')+(region.stripes?'s':'')
+  mat.customProgramCacheKey=()=>'estate-ground'+murk+evening+low+(region.beach?'b':'')+(region.stripes?'s':'')
   const m=new T.Mesh(g,mat);m.name='Surrounding ground';m.receiveShadow=true;m.frustumCulled=false;root.add(m)
  }
  const near=d.buildings.filter(b=>Math.hypot(b.p[0],b.p[1])<130),rest=d.buildings.filter(b=>!near.includes(b))

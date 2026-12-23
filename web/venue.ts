@@ -52,7 +52,7 @@ import {photographers} from './press'
 import {handFlags} from './hand-flags'
 import {decorateWing,filler,marker,wingStyle} from './wings'
 import {cabinet,scoreOffset,timingEnd} from './timing'
-import {arenaLight,westLane,projectedRoof,seatLight,terraceLight} from './arena-light'
+import {arenaLight,projectedRoof,seatLight,terraceLight} from './arena-light'
 import {galleryShade} from './gallery-shade'
 import {architecture} from './architecture'
 import {stops} from '../content/circuit'
@@ -556,7 +556,7 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:boolean,cr
  }
  const balconies=!dress&&stop.scene==='hall'?hosts():[]
  terraces(bays,guests,balconies)
- if(!dress)photographers(stop.scene==='cable'&&!c.night?westLane():undefined)
+ if(!dress)photographers()
  const flags=handFlags(sc,bays,c)
  const seating=(s:Float32Array)=>{flags?.(s);for(const track of broadcasts)track(s)}
  // One moulded shell per place, standing on the tread.

@@ -2,7 +2,7 @@ import {dates} from './dates'
 import {salons} from './salon'
 import {standards} from './standards'
 import {parade,printFlag} from './home-colours'
-import {arenaLight,westLane,pavilionShadow,seatLight,terraceLight} from './arena-light'
+import {arenaLight,pavilionShadow,seatLight,terraceLight} from './arena-light'
 import {daylightAxis} from './mast'
 import {collectingRing} from './collecting-ring'
 import type {Patron} from './terrace'
@@ -363,10 +363,10 @@ function fabric(sc:T.Scene,course:Course,panels:Piece[],flags:boolean,low:boolea
   }
  }
  pose(0)
- if(!flags&&(course.circuit?.site??0)<=1&&!course.night){
+ if(!flags&&!course.circuit?.site&&!course.night){
   // The tied panels move only a few centimetres between their pins.
   g.setAttribute('color',new T.BufferAttribute(new Float32Array(p.count*3).fill(1),3))
-  shadeBoundary(g,course.circuit?.site);m.material.vertexColors=true
+  shadeBoundary(g);m.material.vertexColors=true
  }
  g.computeBoundingSphere();g.boundingSphere!.radius+=.6
  return pose
@@ -527,8 +527,8 @@ export function fieldPost(low:boolean){
  const cap=enamel(new T.SphereGeometry(.101,n,low?5:7),y=>.69+2.7*y)
  return {shaft,lip,cap}
 }
-function shadeBoundary(g:T.BufferGeometry,site=0){
- const occlusion=site===0?railOcclusion:westLane()
+function shadeBoundary(g:T.BufferGeometry){
+ const occlusion=railOcclusion
  const {position:p,color:c}=g.attributes
  for(let i=0;i<p.count;i++){
   const k=occlusion(p.getX(i),p.getY(i),p.getZ(i))
@@ -684,7 +684,7 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,gue
  // behind the playable rail and uses baked contact strips for the posts.
  bake(solid,true,39)
  // The spatial batches share one set of vertex attributes.
- if((athens||room==='cable')&&!course.night)shadeBoundary((solid.children[0] as T.Mesh).geometry,course.circuit?.site)
+ if(athens&&!course.night)shadeBoundary((solid.children[0] as T.Mesh).geometry)
  for(const o of solid.children)if(o instanceof T.Mesh){o.castShadow=false;o.receiveShadow=false}
  const atlas=indoor?undefined:colours(stops[course.circuit?.site??0].flag??room)
  const rail=athens&&atlas?railFlags(sc,atlas.map!,course.night,low,sun):undefined

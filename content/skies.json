@@ -227,14 +227,14 @@
   "name": "qwantani_sunset",
   "elevation": 6.1,
   "rig": {
-   "sun": 4.5,
+   "sun": 5.4,
    "tint": [
     1.32,
     1,
     0.5
    ],
-   "sky": 1.05,
-   "exposure": 1.72,
+   "sky": 0.66,
+   "exposure": 1.86,
    "haze": 0.002,
    "disc": true
   }
@@ -243,14 +243,14 @@
   "name": "drackenstein_quarry",
   "elevation": 5.9,
   "rig": {
-   "sun": 4.2,
+   "sun": 5.2,
    "tint": [
     1.32,
     1,
     0.5
    ],
-   "sky": 1.15,
-   "exposure": 1.7,
+   "sky": 0.7,
+   "exposure": 1.86,
    "haze": 0.002,
    "disc": true
   }
@@ -259,14 +259,14 @@
   "name": "wasteland_clouds",
   "elevation": 7.7,
   "rig": {
-   "sun": 4.5,
+   "sun": 5.4,
    "tint": [
     1.32,
     1,
     0.5
    ],
-   "sky": 1.08,
-   "exposure": 1.7,
+   "sky": 0.68,
+   "exposure": 1.86,
    "haze": 0.002,
    "disc": true
   }
