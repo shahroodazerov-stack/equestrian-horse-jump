@@ -50,7 +50,7 @@ function fromHsl(h:number,s:number,l:number){
 // A shade close to one on the card goes by its name.
 const parts=(c:string)=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16))
 function near(c:string){
- const [r,g,b]=parts(c);let name='Own mix',best=26
+ const [r,g,b]=parts(c);let name='Own mix',best=40
  for(const [d,label] of dyes){const [x,y,z]=parts(d),gap=Math.hypot(r-x,g-y,b-z);if(gap<best){best=gap;name=label}}
  return name
 }

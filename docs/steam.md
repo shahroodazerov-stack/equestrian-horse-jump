@@ -71,7 +71,7 @@ Leave the store fields empty until step 2 is done. What is known today:
 - A graphics card with WebGL 2 in hardware. A software renderer works and is
   too slow to play.
 - Disk space: print it with `npm run build -- --stage` and add about 300 MB
-  for the shell. The unpacked Linux folder of December 2026 took 417 MB.
+  for the shell. The unpacked Linux folder of December 2026 took about 420 MB.
 
 ### Controllers
 
