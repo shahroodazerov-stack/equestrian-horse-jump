@@ -54,13 +54,13 @@ export function night(set:Stage,light:T.Object3D,o:{mare:Who,foal:Who,trust:numb
  const hand=grip(set.world),wisp=thing('wisp');hand.take('hand');wisp.scale.setScalar(1.25);wisp.position.set(0,-.012,.01);hand.root.add(wisp);wisp.visible=false
  const body=touch(foal,light,foal.limber),lens:Lens={from:V(),to:V(),fov:50,open:.006,bright:1.25}
  const damCalm=settle(3.2,8),foalCalm=settle(5.5,11),said=new Set<NightSay>(),say=(q:NightSay)=>{if(!said.has(q)){said.add(q);o.say?.(q)}}
- const s={t:0,clock:0,near:0,quiet:0,upset:0,allowed:o.trust>.93,rubbed:0,wet:1,held:0,lean:0,came:0,thump:9,nick:9,mind:0,steps:0}
+ const s={t:0,clock:0,near:0,quiet:0,upset:0,allowed:o.trust>.93,rubbed:0,wet:1,held:0,lean:0,came:0,thump:9,nick:9,mind:0,steps:0,tall:0}
  let stamp=0,last:Hit|undefined,now:Hit|undefined,damPose:ReturnType<Loose['pose']>|undefined,foalPose:ReturnType<Loose['pose']>|undefined,damNose=V(),face=V(),h_=0
  const ray=new T.Raycaster(),goes=V(),spare=V(),elbow=V(),shoulder=V(),up=V(0,1,0),grips=V(),normal=V(0,1,0),yours=V(),yourNormal=V(0,1,0)
  const world=(p:T.Vector3)=>p.applyMatrix4(foalPose!.root),wave=(t:number,n:number)=>.5*sin(t*.61+n*5.1)+.31*sin(t*1.07+n*9.7)+.19*sin(t*1.93+n*2.3)
  function view(w:number,h:number,calm:boolean){
   const a=w/h,tall=clip((1.2-a)/.6),u=o.still||calm?1:ease(s.came/4.6),away=1-u,in_=ease(s.lean)
-  const stands=ease((s.t-moments.tries[4]-2)/3),walks=ease((s.t-moments.walks-1)/8)
+  const stands=ease(s.tall*1.15),walks=ease((s.t-moments.walks-1)/8)
   lens.from.copy(b.at(mix(-.52,-.16,tall)+.30*walks*(1-tall),1.60,mix(.16,.40,tall)));lens.to.copy(b.at(mix(.22,.13,tall)-.26*walks,mix(.37,.36,tall)+.20*stands+.05*walks,-1.55));lens.fov=mix(43,67,tall)+7*stands-3*walks+(calm?0:1.2*sin(s.clock*.05))
   if(in_>0){lens.from.lerp(b.at(-.24,1.46,-.22),in_*.62);lens.to.lerp(b.at(.20,.36,-1.42),in_*.4)}
   if(away>0){lens.from.lerp(b.at(-1.75,1.60,3.9),away);lens.to.lerp(b.at(.15,1.25,-.8),away);lens.fov=mix(lens.fov,41,away)}
@@ -105,7 +105,8 @@ export function night(set:Stage,light:T.Object3D,o:{mare:Who,foal:Who,trust:numb
   s.clock+=dt;stamp++;s.came+=dt;s.thump+=dt;s.nick+=dt
   const here=s.came>4.2||calm||!!o.still,leans=h.down&&here
   s.lean=clip(s.lean+(leans?dt/feel.lean[0]:-dt/feel.lean[1]))
-  const lying=moment(s.t,goal).front<.12&&s.t<moments.tries[4],close=s.lean>feel.near,minds=close&&!s.allowed
+  const front=moment(s.t,goal).front;s.tall+=(front-s.tall)*(1-exp(-dt*(front>s.tall?2.1:.9)))
+  const lying=front<.12&&s.t<moments.tries[4],close=s.lean>feel.near,minds=close&&!s.allowed
   s.quiet=close?0:s.quiet+dt;s.mind=clip(s.mind+(minds||s.upset>0?dt/.7:-dt/1.9));s.upset=minds?1.8:max(0,s.upset-dt);if(minds)say('near')
   // She has seen that you keep your hands to yourself.
   if(!s.allowed&&s.t>moments.thumps[0]+2.5&&s.quiet>mix(feel.patience[0],feel.patience[1],o.trust)){s.allowed=true;s.nick=0;o.hears?.('nicker');say('allows')}
@@ -141,7 +142,7 @@ export function night(set:Stage,light:T.Object3D,o:{mare:Who,foal:Who,trust:numb
   box:b,dam,foal,spot,get state(){return s},get lens(){return lens},get foalPose(){return foalPose},get damPose(){return damPose},get last(){return last},
   step(dt:number,h:Hand,w:number,H:number,calm=false){for(let left=min(dt,.25);left>1e-5;left-=1/30)tick(min(left,1/30),h,w,H,calm);if(foalPose)set.ground(foal,foalPose)},
   // To a moment of the night, for whoever has seen it before or does not want to wait.
-  to(t:number){s.t=t;s.came=9;s.thump=9;s.lean=s.mind=0},
+  to(t:number){s.t=t;s.tall=moment(t,goal).front;s.came=9;s.thump=9;s.lean=s.mind=0},
   wet:o.wet??0,get rubbing(){return !!last&&s.steps>.6&&h_>.12},
   get over(){return s.t>moments.drinks+6},
   // How well you behaved, from 0 to 1, and how much of it is dry.
