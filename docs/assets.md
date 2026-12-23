@@ -10,8 +10,13 @@ Everything in `public/` with its author, source and licence. The packer writes t
 | Horizon pictures | [EOxCloudless](https://cloudless.eox.at) | EOX IT Services GmbH. Contains modified Copernicus Sentinel data 2016 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Adapted: draped over the survey and drawn as a panorama |
 | Horizon shape | [Terrain Tiles](https://registry.opendata.aws/terrain-tiles) | Mapzen, Tilezen and the [public surveys listed there](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) | Attribution |
 | Ground plans of 22 venues in `places/` | [OpenStreetMap](https://www.openstreetmap.org/copyright) | © OpenStreetMap contributors | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Adapted: buildings, water and trees around each arena, simplified and redrawn |
+| Clothes and hats of the public | [MakeHuman community assets](http://www.makehumancommunity.org/clothes.html): elvs_hooded_sweat_jacket1, elvs_male_shirt_untucked_bd1, elvs_ruffle_sleeve_peasant_blouse_1, elvs_male_trouser, elvs_male_flat_cap1, elvs_charity_veil1 | Elvaerwyn | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Adapted: recoloured, refitted, posed and pictured from several sides |
+| Winter jackets of the public | [MakeHuman community assets](http://www.makehumancommunity.org/clothes.html): elvs_emt_uniform_jacket_male, elvs_emt_uniform_jacket_female | Elvaerwyn and punkduck | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Adapted in the same way, without their markings |
+| Knitwear, coat, suit and hats of the public | [MakeHuman community assets](http://www.makehumancommunity.org/clothes.html): Knitted_Sweater_01, Knitted_Sweater_02, F_Cardigan_Long_Open_Front, M_Suit_01, Knitted_Hat_01 | Mindfront (Sweden) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Adapted in the same way |
+| Jeans and riding boots of the public | [MakeHuman community assets](http://www.makehumancommunity.org/clothes.html): male-classic-jeans, riding_boots; Tightjeans | punkduck | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); Tightjeans [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Adapted in the same way |
+| Straw and felt hats of the public | [MakeHuman community assets](http://www.makehumancommunity.org/clothes.html): cl_bowler_hat, cl_don_quixote_hat | culturalibre | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Adapted in the same way |
 
-The horse appears in the stills in `stable/`, `venues/` and `home-*.webp`, so the credit covers those too. The game shows these credits under Settings, Credits.
+The horse appears in the stills in `stable/`, `venues/` and `home-*.webp`, so the credit covers those too. The robes in the stands are our own, cut from the base figure, which is CC0. The game shows these credits under Settings, Credits.
 
 ## CC0
 

@@ -1,8 +1,13 @@
-"""The public: people dressed from CC0 wardrobes, posed and pictured from
+"""The public: people dressed from free wardrobes, posed and pictured from
 several sides, so that a full stand costs two triangles a head.
 
-    crowd.py DATA OUT [first last]      stands and paddock pictures
-    crowd.py DATA OUT --staff           officials as solid figures
+    crowd.py DATA OUT [seated standing rail]    the three sheets
+    crowd.py DATA OUT seated:22,24 rail:22      a few people again in sheets already made
+    crowd.py DATA OUT.png --proof seated        everyone once, to look at
+
+DATA holds the MakeHuman packs: sys and packs (CC0), ccby (CC BY, credited in
+docs/assets.md). Read the licence line of every garment: some that come with
+those packs are under the AGPL and stay out.
 """
 import json, os, sys
 import numpy as np
@@ -24,7 +29,7 @@ class Closet:
         self.data = data; self.cache = {}
 
     def folder(self, name):
-        for d in ('sys/clothes', 'packs/clothes', 'sys/hair', 'sys/eyebrows', 'sys/eyelashes', 'sys/eyes'):
+        for d in ('sys/clothes', 'packs/clothes', 'sys/hair', 'packs/hair', 'ccby/clothes', 'ccby/hair', 'sys/eyebrows', 'sys/eyelashes', 'sys/eyes'):
             p = f'{self.data}/{d}/{name}'
             if os.path.isdir(p):
                 return p
@@ -72,10 +77,10 @@ def split(f, uv, v, W):
     return f2, uv2, np.vstack([v, (v[a] + v[b]) / 2]), np.vstack([W, (W[a] + W[b]) / 2])
 
 
-def dye(tex, colour, keep=.0, white=None):
+def dye(tex, colour, keep=.0, white=None, soft=1.):
     """Recolour cloth but keep its shading; a print survives as a tone."""
     a = tex.copy(); y = a[..., :3] @ LUM; ref = np.percentile(y[a[..., 3] > .5], 60) if white is None else white
-    k = np.clip(y / max(ref, 1e-3), 0, 1.6)[..., None]
+    k = np.clip(y / max(ref, 1e-3), 0, 1.6)[..., None] ** soft
     a[..., :3] = (1 - keep) * k * colour + keep * a[..., :3]
     return a.astype('f4')
 
@@ -105,7 +110,9 @@ class Person:
         self.rest = {b: h.ends(b)[0] for b in lib.bones}; self.bone = {b: i for i, b in enumerate(lib.bones)}
         self.parts, self.hide = [], set()
         for w in spec['wear']:
-            self.wear(**(w if isinstance(w, dict) else dict(name=w)))
+            w = w if isinstance(w, dict) else dict(name=w)
+            if w['name'] == 'robe': self.robe(**{k: q for k, q in w.items() if k != 'name'})
+            else: self.wear(**w)
         q = lib.group == 'body'; f, ft = lib.faces[q], lib.ft[q]
         gone = np.zeros(len(h.v), bool); gone[list(self.hide)] = True
         k = ~gone[f].any(1); tone = closet.complexion(spec['skin']); s = np.array(spec.get('tan', (1, 1, 1)))
@@ -116,16 +123,16 @@ class Person:
         e = h.fit(closet.folder('low-poly')); t = closet.image(f"{closet.data}/sys/eyes/materials/{spec.get('eyes', 'brown')}_eye.png")
         self.piece(e['v'], e['f'], e['vt'], e['ft'], e['W'], np.dstack([t[..., :3] * .72, t[..., 3]]).astype('f4'))
 
-    def piece(self, v, f, vt, ft, W, tex, mask=0., solid=False, alpha=False, fold=0.):
+    def piece(self, v, f, vt, ft, W, tex, mask=0., solid=False, alpha=False, fold=0., quilt=0.):
         tri = np.concatenate([f[:, [0, 1, 2]], f[:, [0, 2, 3]]]); tt = np.concatenate([ft[:, [0, 1, 2]], ft[:, [0, 2, 3]]])
         k = (tri[:, 0] != tri[:, 1]) & (tri[:, 1] != tri[:, 2]) & (tri[:, 2] != tri[:, 0]); tri, tt = tri[k], tt[k]
         u, i = np.unique(tri, return_inverse=True)
         f, uv, v, W = i.reshape(tri.shape), vt[tt], v[u], W[u]
         while fold and len(v) < 9000:
             f, uv, v, W = split(f, uv, v, W)
-        self.parts.append(dict(v=v, f=f, uv=uv, W=W, tex=tex, mask=mask, solid=solid, alpha=alpha, fold=fold))
+        self.parts.append(dict(v=v, f=f, uv=uv, W=W, tex=tex, mask=mask, solid=solid, alpha=alpha, fold=fold, quilt=quilt))
 
-    def wear(self, name, colour=None, keep=0., region=None, push=0., mask=0., alpha=False, art=None, tex=None, fold=None):
+    def wear(self, name, colour=None, keep=0., region=None, push=0., mask=0., alpha=False, art=None, tex=None, fold=None, quilt=0.):
         a = self.h.fit(self.closet.folder(name)); f, ft, v = a['f'], a['ft'], a['v']; hidden = a['hidden']
         if region:
             from scipy.sparse import coo_matrix
@@ -142,12 +149,32 @@ class Person:
             n = np.zeros_like(v); t = np.concatenate([f[:, [0, 1, 2]], f[:, [0, 2, 3]]]); n = normals(v, t); v = v + n * push
         t = self.closet.texture(name) if tex is None else tex
         if colour is not None:
-            t = dye(t, hexa(colour), keep) if not alpha else np.dstack([np.broadcast_to(hexa(colour), t.shape[:2] + (3,)), t[..., 3]]).astype('f4')
+            t = dye(t, hexa(colour), keep, soft=.6 if mask else 1.) if not alpha else np.dstack([np.broadcast_to(hexa(colour), t.shape[:2] + (3,)), t[..., 3]]).astype('f4')
         if art:
             t = art(t)
         if fold is None:
             y = v[np.unique(f), 1]; fold = 0. if alpha or y.max() - y.min() < .25 or 'shoes' in name or 'hair' in self.closet.folder(name) else .006
-        self.piece(v, f, a['vt'], ft, a['W'], t, mask, alpha=alpha, fold=fold)
+        self.piece(v, f, a['vt'], ft, a['W'], t, mask, alpha=alpha, fold=fold, quilt=quilt)
+
+    def robe(self, colour, mask=0., loose=.03, fold=.006):
+        """A long robe with sleeves, cut from the suit and skirt that come with the base figure."""
+        lib = self.lib; W = lib.W; v = self.h.v.copy(); own = W.argmax(1); names = np.array(lib.bones); part = names[own]
+        pick = lambda g: lib.faces[lib.group == g]
+        arm = np.char.startswith(part, 'upperarm') | np.char.startswith(part, 'lowerarm'); hand = np.isin(part, [n for n in names if n.startswith(('hand', 'thumb', 'index', 'middle', 'ring', 'pinky'))])
+        head = np.isin(part, ('neck_01', 'head')); suit = pick('helper-tights'); y = v[:, 1]
+        suit = suit[(y[suit].min(1) > -.03) & ~hand[suit].all(1) & ~(head[suit].all(1) & (y[suit].min(1) > self.rest['neck_01'][1] + .045))]
+        f = np.concatenate([suit, pick('helper-skirt')]); tri = np.concatenate([f[:, [0, 1, 2]], f[:, [0, 2, 3]]]); n = normals(v, tri)
+        # Sleeves widen to the wrist. The cloth hangs over chest and back and does not follow them.
+        out = np.full(len(v), loose); a = arm & (W.max(1) > .3)
+        for s, _ in SIDES:
+            e, w = self.rest['lowerarm_' + s], self.rest['hand_' + s]; t = np.clip(((v - e) @ (w - e)) / ((w - e) @ (w - e)), 0, 1.1); k = a & np.char.endswith(part, '_' + s); out[k] = loose * (.8 + .9 * t[k])
+        skirt = np.unique(pick('helper-skirt')); out[skirt] += .007; v = v + n * out[:, None]; tall = v[skirt, 1].copy(); e = np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 3]], f[:, [3, 0]]]); e = np.concatenate([e, e[:, ::-1]]); deg = np.maximum(np.bincount(e[:, 0], minlength=len(v)), 1)[:, None]
+        for _ in range(9):
+            m = np.stack([np.bincount(e[:, 0], v[e[:, 1], c], len(v)) for c in range(3)], 1) / deg; m[np.bincount(e[:, 0], minlength=len(v)) == 0] = 0; k = np.bincount(e[:, 0], minlength=len(v)) > 0; v[k] = .5 * v[k] + .5 * m[k]
+        v[skirt, 1] = tall; low = tall.min(); hem = self.floor + .07; k = v[:, 1] < 0; v[k, 1] *= hem / low
+        body = np.unique(lib.faces[lib.group == 'body']); under = ~hand & ~head & ~np.char.startswith(part, 'foot') & ~np.char.startswith(part, 'ball') & (y > self.floor + .10)
+        self.hide.update(body[under[body]].tolist()); t = PLAIN.copy(); t[..., :3] = hexa(colour)
+        self.piece(v, f, np.zeros((1, 2)), np.zeros_like(f), W, t, mask, fold=fold)
 
     # Pose ---------------------------------------------------------------
     def order(self):
@@ -210,6 +237,22 @@ class Person:
                 w = np.array([.50, .155, k * .035]); F, O = np.array([.9, -.25, -k * .35]), np.array([0, 1, -k * .3]); pole = np.array([.2, 0, k * .5]); curl = 50
             elif kind == 'raise':
                 w = sh + np.array([.10 + j(.06), (.44 if legs == 'stand' else .33) + j(.02), k * (.15 + j(.07))]); F, O = np.array([.05, 1, k * .1]), np.array([.3, 0, -k]); pole = sh + np.array([.1, .1, k * .6]); curl = 60 if r.random() < .5 else 8
+            elif kind == 'head':
+                w = eye + np.array([.015, .105, k * .115]); F, O = np.array([-.35, .55, -k * .75]), np.array([-.3, .7, k * .5]); pole = np.array([.18, S + .05, k * .75]); curl = 14
+            elif kind == 'mouth':
+                w = eye + np.array([.085, -.165, k * .035]); F, O = np.array([-.25, 1, -k * .35]), np.array([1, .2, k * .3]); pole = np.array([.25, S - .6, k * .35]); curl = 22
+            elif kind == 'clapup':
+                w = np.array([.27, S + .035, k * .045]); F, O = np.array([.45, .9, -k * .05]), np.array([-.8, .5, 0]); curl = 10
+            elif kind == 'cup':
+                w = np.array([.30, S - .29, k * .10]); F, O = np.array([.75, .15, -k * .75]), np.array([-.1, 1, 0]); curl = 48
+            elif kind == 'talk':
+                w = np.array([.30, S - .30, k * .27]); F, O = np.array([.7, .45, k * .25]), np.array([-.3, .6, k * .8]); curl = 16
+            elif kind == 'rail':
+                w = np.array([.40, self.floor + 1.12, k * .10]); F, O = np.array([.55, -.12, -k * .8]), np.array([0, 1, 0]); pole = np.array([.10, S - .5, k * .55]); curl = 30
+            elif kind == 'over':
+                w = sh + np.array([-.02, -.03, k * .40]); F, O = np.array([.35, -.25, k]), np.array([.2, 1, 0]); pole = sh + np.array([-.35, -.2, k * .3]); curl = 26
+            elif kind == 'child':
+                w = sh + np.array([.07, -.36, k * .25]); F, O = np.array([.5, -.45, k * .7]), np.array([.2, 1, 0]); pole = sh + np.array([-.35, -.25, k * .25]); curl = 24
             elif kind == 'hang':
                 w = sh + np.array([.03, -.50, k * .075]); F, O = np.array([.08, -1, 0]), np.array([1, 0, 0]); pole = sh + np.array([-.3, -.3, k * .15]); curl = 28
             elif kind == 'pocket':
@@ -245,6 +288,9 @@ class Person:
                 r0 = p['v']; w = np.sort(p['W'], 1); joint = np.clip(1.4 * (1 - w[:, -1]), 0, 1); warp = np.stack([noise(r0 * 9, 5), noise(r0 * 9, 6), noise(r0 * 9, 7)], 1) * .035; q = (r0 + warp) * [17, 46, 17]
                 g = 1 - 2.2 * abs(noise(q, 1)); g2 = 1 - 2.2 * abs(noise((r0 + warp * 1.6) * [34, 60, 34], 2)); slack = .42 + .9 * joint + .35 * np.exp(-((r0[:, 1] - .10) / .10) ** 2)
                 v = v + n * (p['fold'] * slack * (.75 * g + .4 * g2 + .5 * noise(r0 * 13, 3)))[:, None]; n = normals(v, p['f'])
+                if p['quilt']:
+                    # Down stitched into bands that run round the body.
+                    v = v + n * (p['quilt'] * np.sqrt(abs(np.sin(np.pi * r0[:, 1] / .062))) - .5 * p['quilt'])[:, None]; n = normals(v, p['f'])
             out.append(dict(v=v, f=p['f'], n=n, uv=p['uv'], tex=p['tex'], mask=p['mask'], solid=p['solid'], alpha=p['alpha']))
         return out + self.props(arms)
 
@@ -268,6 +314,9 @@ class Person:
         out = []; e = self.eye; G = self.gaze; L, Rr = self.hands['l'], self.hands['r']; mid = (L + Rr) / 2
         if arms == 'phone':
             out.append(self.box(mid + [.035, .10, 0], (.009, .074, .15), axis([0, 0, 1], .06), 0x101114))
+        for s, k in SIDES:
+            if (arms[0 if k < 0 else 1] if isinstance(arms, (tuple, list)) else None) == 'cup':
+                c = self.hands[s] + [.075, .02, -k * .055]; out.append(self.tube(c - [0, .045, 0], c + [0, .055, 0], .029, self.spec.get('cup', 0xe9e4d8), 10, r2=.036))
         if arms == 'lens':
             c = e + G @ [.085, .0, 0]; out += [self.box(c, (.06, .09, .135), G, 0x121214), self.tube(c + G @ [.02, 0, 0], c + G @ [.15, 0, 0], .037, 0x161618, r2=.043), self.box(c + G @ [.0, .055, 0], (.05, .03, .05), G, 0x121214)]
         if arms == 'tele':
@@ -361,69 +410,204 @@ def picture(parts, az, el, w, h, scale, base, ss=4):
     return np.dstack([o[..., :3] / a, o[..., 3:4], o[..., 4:] / a])
 
 
-# Cast ----------------------------------------------------------------------
-CLOTH = [0x24406e, 0xe9e5da, 0x9c2b25, 0x27594f, 0x59626b, 0xdcc69a, 0xb4552f, 0x3b4060, 0x86a7c4, 0xf1efe9, 0x1d1f24, 0x7d3346, 0x6f8c5a, 0xe0a63a, 0xc9d4dc, 0x4f7fb0]
-JEANS = [None, None, 0x2b3440, 0x9aa3ab, 0xb9a887, 0xe4e0d6, 0x1d1f23, 0x5f5a4c]
-HAIR = [0x1b120d, 0x2c1b11, 0x4a2f1c, 0x0e0b0a, 0x7a5a35, 0xa98452, 0x5c2f19, 0x3a2a20]
 
 
-def member(i, rng, standing=False, formal=.18):
-    c = lambda a, p=None: a[rng.choice(len(a), p=p)]
-    male = i % 2 == 0; sex = 'male' if male else 'female'; race = c(['caucasian', 'asian', 'african'], [.70, .14, .16]); age = c([.50, .55, .60, .67, .73, .80, .86], [.17, .19, .16, .16, .13, .11, .08])
-    era = 'young' if age < .63 else 'middleage' if age < .77 else 'old'; mix = dict(caucasian=(1, 0, 0), african=(0, 1, 0), asian=(0, 0, 1))[race]
-    s = dict(body=dict(gender=float(male), age=age, muscle=.42 + .2 * rng.random(), weight=.40 + .32 * rng.random() ** 1.4, height=.42 + .16 * rng.random(), proportions=.6 + .2 * rng.random(), race=mix, cup=.3 + .3 * rng.random()), skin=f'{era}_{race}_{sex}')
-    if era == 'young' and race == 'caucasian':
-        s['skin'] = c(['young_caucasian_male', 'young_caucasian_male2', 'toigo_light_skin_male_bronze', 'toigo_light_skin_male_freckles', 'toigo_light_skin_male_ginger'] if male else ['young_caucasian_female', 'young_caucasian_female2', 'toigo_light_skin_female_bronze', 'toigo_light_skin_female_freckles', 'toigo_light_skin_female_ginger_2'])
-    if race == 'caucasian' and rng.random() < .55:
-        k = rng.random() * .22; s['tan'] = (1 - .5 * k, 1 - k, 1 - 1.35 * k)
-    s['eyes'] = c(['brown', 'blue', 'green', 'brownlight', 'brown']); s['hair'] = c(HAIR[:4]) if race != 'caucasian' else c(HAIR)
-    if era == 'old' or era == 'middleage' and rng.random() < .3:
-        s['hair'] = c([0x8d8a85, 0xb9b5ae, 0x5e5a56])
-    s['brow'] = c(['eyebrow001', 'eyebrow002', 'eyebrow006', 'eyebrow009'])
-    jeans = c(JEANS); w = []; tone = c(CLOTH); second = c(CLOTH); dressy = rng.random() < formal
-    low = lambda n: w.append(dict(name=n, region='low', push=.003, **({} if jeans is None else dict(colour=jeans))))
-    if male:
-        if dressy:
-            w.append(c(['male_elegantsuit01', 'toigo_male_suit_3', 'toigo_male_suit_tie_and_jacket', 'toigo_male_double-breasted_suit'])); s['formal'] = True
-        else:
-            k = c(['tee', 'polo', 'shirt', 'denim', 'jacket', 'sweater'], [.24, .30, .22, .09, .09, .06])
-            if k != 'polo' and k != 'sweater' or rng.random() < .5:
-                low('male_casualsuit04')
-            else:
-                w.append(dict(name=c(['toigo_wool_pants', 'cortu_cargo_pants']), colour=c([0x2a2c31, 0x8d8068, 0xb7a98a, 0x39414f])))
-            if k == 'tee': w.append(dict(name=c(['elvs_crude_t-shirt_male', 'toigo_basic_tucked_t-shirt']), colour=tone, push=.005, mask=1, art=(lambda t, a=hexa(tone), b=hexa(second): stripes(t, a, b, 46)) if rng.random() < .25 else None))
-            if k == 'polo': w.append(dict(name='namuhekam_male_polo_shirt', colour=tone, push=.010, mask=1, fold=.004))
-            if k == 'shirt': w.append(dict(name='male_casualsuit03', region='high', push=.004, mask=1, colour=c([0xdfe6ee, 0xf0eee8, 0x9fb8d2, 0xd7b9b4]), art=(lambda t, a=hexa(0xf0eee8), b=hexa(second): plaid(t, a, b, 60)) if rng.random() < .45 else None))
-            if k == 'denim': w.append(dict(name='male_casualsuit01', region='high', push=.004))
-            if k == 'jacket': w.append(dict(name='male_casualsuit05', region='high', push=.004, colour=c([0x3c4437, 0x2b3142, 0x6b5a45, 0x8f8a7d])))
-            if k == 'sweater': w.append(dict(name='toigo_fisherman_sweater', colour=tone, push=.005, mask=1))
-    else:
-        if dressy:
-            w.append(dict(name=c(['toigo_female_suit_2', 'toigo_female_double-breasted_suit']), colour=c([0x26304a, 0x8d2f3c, 0xd9d2c3, 0x2e6e72, 0x9a8fb0]), keep=.12)); s['formal'] = True
-        else:
-            k = c(['tee', 'tuck', 'tank', 'cami', 'blouse', 'sweater'], [.30, .20, .12, .12, .18, .08])
-            low(c(['female_casualsuit01', 'female_casualsuit01', 'female_casualsuit02']))
-            if k in ('tee', 'tuck'): w.append(dict(name='joepal_crude_t-shirt_female' if k == 'tee' else 'toigo_basic_tucked_t-shirt', colour=tone, push=.005, mask=1, art=(lambda t, a=hexa(0xefece4), b=hexa(second): stripes(t, a, b, 54)) if rng.random() < .3 else None))
-            if k == 'tank': w.append(dict(name='toigo_keyhole_tank_top', push=.004, mask=1, colour=tone, tex=np.ones((4, 4, 4), 'f4')))
-            if k == 'cami': w.append(dict(name='toigo_camisole_top', push=.004, mask=1, colour=tone, keep=.0))
-            if k == 'blouse': w.append(dict(name='female_elegantsuit01', region='high', push=.004, mask=1, colour=c([0xf0ede6, 0xc7d7e6, 0xe5c4c0, 0x3a4a6a]), tex=np.ones((4, 4, 4), 'f4')))
-            if k == 'sweater': w.append(dict(name='toigo_fisherman_sweater', colour=tone, push=.005, mask=1))
-    w.append(dict(name=c(['shoes05', 'shoes06', 'shoes01', 'shoes04', 'shoes05']) if not s.get('formal') else 'shoes04'))
-    hat = rng.random() < (.42 if not s.get('formal') else .3)
-    if male: h = c(['short01', 'short02', 'short03', 'short04']) if race != 'african' else 'afro01' if rng.random() < .4 else 'short01'
-    else: h = c(['long01', 'ponytail01', 'bob01', 'braid01', 'short03'], [.30, .28, .20, .13, .09]) if race != 'african' else c(['afro01', 'braid01', 'ponytail01'])
-    if hat and h == 'afro01': hat = False
-    w.append(dict(name=h, colour=s['hair'], keep=0.))
-    if hat:
-        w[-1]['push'] = -.009                               # hair flattened under the brim
-        k = c(['cap', 'straw', 'newsboy'] if male else ['straw', 'cap', 'cloche'], [.55, .33, .12] if male else [.52, .36, .12])
-        plain = np.ones((4, 4, 4), 'f4')
-        w.append(dict(name='toigo_maga_hat', tex=plain, colour=c([0x1f3a66, 0xe8e4da, 0x9f2a24, 0x20242b, 0xd8c49a]), fold=0, push=.005) if k == 'cap' else dict(name=c(['fedora01', 'fedora_cocked']), colour=c([0xe2d3ab, 0xefe7d3, 0xcdb789]), fold=0, push=.004) if k == 'straw' else dict(name='jujube_newsboy_cap' if k == 'newsboy' else 'aethelraed_unraed_cloche_hat', tex=plain, colour=c([0x6b6154, 0xe6ddc8, 0x3a4456]), fold=0))
-    g = rng.random(); s['glasses'] = 'sun' if g < .38 else 'clear' if g < .54 else None; s['paper'] = c([0xf0ede4, 0x2466a8, 0xd9a43b]); s['wear'] = w
+# Wardrobe -------------------------------------------------------------------
+# Cloth that takes its colour in the game is made in white and marked by a mask,
+# so one person can play many and a whole stand can be dressed for a country, a
+# season and the weather. Trousers, shirts under a jacket, hats and hair keep
+# the quiet colours they are made with.
+WHITE = 0xe6e6e6
+PLAIN = np.ones((4, 4, 4), 'f4')
+NAVY, INK, GREY, KHAKI, STONE, OLIVE, DENIM, ECRU = 0x232c40, 0x1c1e23, 0x565a60, 0x8f8068, 0xb3a78f, 0x4b4e3b, 0x36455c, 0xd9d2c2
+
+
+def cloth(name, **k): return dict(name=name, colour=k.pop('colour', WHITE), mask=k.pop('mask', 1.), **k)
+def lined(a, b, n): return lambda t: stripes(t, np.full(3, a), np.full(3, b), n)
+def checked(a, b, n): return lambda t: plaid(t, np.full(3, a), np.full(3, b), n)
+
+
+def top(kind, male, under=0xe9e7e0):
+    """What is worn above the waist, inner layer first."""
+    if kind == 'tee': return [cloth('elvs_crude_t-shirt_male' if male else 'joepal_crude_t-shirt_female', push=.005)]
+    if kind == 'tuck': return [cloth('toigo_basic_tucked_t-shirt', push=.005)]
+    if kind == 'stripe': return [cloth('elvs_crude_t-shirt_male' if male else 'joepal_crude_t-shirt_female', push=.005, art=lined(.85, .30, 50))]
+    if kind == 'polo': return [cloth('namuhekam_male_polo_shirt', push=.010, fold=.004)]
+    if kind == 'shirt': return [cloth('elvs_male_shirt_untucked_bd1', push=.004)] if male else [cloth('female_elegantsuit01', region='high', push=.004, tex=PLAIN)]
+    if kind == 'check': return [cloth('male_casualsuit03', region='high', push=.004, art=checked(.85, .36, 54))]
+    if kind == 'peasant': return [cloth('elvs_ruffle_sleeve_peasant_blouse_1', push=.004, tex=PLAIN)]
+    if kind == 'knit': return [cloth('mindfront_knitted_sweater_02' if male else 'mindfront_knitted_sweater_01', push=.005)]
+    if kind == 'jumper': return [cloth('toigo_fisherman_sweater' if male else 'janexx_old_female_sweater', push=.005)]
+    if kind == 'hoodie': return [cloth('elvs_hooded_sweat_jacket1', push=.008, fold=.008)]
+    if kind == 'field': return [cloth('male_casualsuit05', region='high', push=.006)]
+    if kind == 'parka': return [cloth('elvs_emt_uniform_jacket_male' if male else 'elvs_emt_uniform_jacket_female', push=.006, tex=PLAIN, fold=.009)]
+    if kind == 'coat': return [cloth('janexx_old_female_sweater', colour=under, mask=0., push=.003), cloth('mindfront_cardigan_long_open_front', push=.026, tex=PLAIN, fold=.007)]
+    if kind == 'gilet':
+        inner = dict(name='elvs_male_shirt_untucked_bd1', colour=under, push=.003) if male else dict(name='janexx_old_female_sweater', colour=under, push=.002)
+        return [inner, cloth('toigo_keyhole_tank_top', push=.030, tex=PLAIN, fold=.004, quilt=.011)]
+    if kind == 'suit': return [dict(name='mindfront_m_suit_01', push=.002)] if male else [dict(name='toigo_female_suit_2', colour=under, keep=0.)]
+    if kind == 'tweed': return [dict(name='male_elegantsuit01', colour=0x6a5f4c, keep=.25)]
+    if kind == 'thobe': return [cloth('robe')]
+    if kind == 'abaya': return [dict(name='robe', colour=0x15151a, loose=.042, fold=.007)]
+    if kind == 'dress': return [cloth('toigo_camisole_dress_with_full_skirt', push=.004)]
+    raise ValueError(kind)
+
+
+def legs(kind, male):
+    if kind == 'none': return []
+    if kind == 'breeches': return [dict(name='punkduck_female_tight_jeans', colour=0xcfc7b4, push=.003, fold=.003), dict(name='punkduck_riding_boots', colour=0x1a1816, push=.013)]
+    if kind == 'navybreeches': return [dict(name='punkduck_female_tight_jeans', colour=0x262d3d, push=.003, fold=.003), dict(name='punkduck_riding_boots', colour=0x2c1d14, push=.013)]
+    c = dict(beige=STONE, khaki=KHAKI, navy=NAVY, black=INK, grey=GREY, white=ECRU, dark=DENIM, blue=None)[kind]
+    if male: return [dict(name='male_casualsuit04', region='low', push=.003) if c is None else dict(name='elvs_male_trouser', colour=c, push=.003) if kind != 'dark' else dict(name='punkduck_male_classic_jeans', push=.003)]
+    return [dict(name='female_casualsuit01', region='low', push=.003) if c is None else dict(name='punkduck_female_tight_jeans', colour=c, push=.003, fold=.003)]
+
+
+def hat(kind):
+    if kind == 'cap': return [dict(name='toigo_maga_hat', tex=PLAIN, colour=NAVY, fold=0, push=.005)]
+    if kind == 'capw': return [dict(name='toigo_maga_hat', tex=PLAIN, colour=ECRU, fold=0, push=.005)]
+    if kind == 'capg': return [dict(name='toigo_maga_hat', tex=PLAIN, colour=0x2d3b30, fold=0, push=.005)]
+    if kind == 'panama': return [dict(name='fedora_cocked', colour=0xe0d8c4, fold=0, push=.004)]
+    if kind == 'flat': return [dict(name='elvs_male_flat_cap1', colour=0x5d5546, fold=0, push=.003)]
+    if kind == 'knit': return [dict(name='mindfront_knitted_hat_01', colour=0x3a3f4a, fold=0, push=.003)]
+    if kind == 'knitw': return [dict(name='mindfront_knitted_hat_01', colour=0xc9c2b4, fold=0, push=.003)]
+    if kind == 'wide': return [dict(name='culturalibre_cl_don_quixote_hat', tex=PLAIN, colour=0xcbb78c, fold=0, push=.003)]
+    if kind == 'ghutra': return [dict(name='elvs_charity_veil1', tex=PLAIN, colour=0xe9e6df, fold=.004, push=.004)]
+    if kind == 'shayla': return [dict(name='elvs_charity_veil1', tex=PLAIN, colour=0x17171c, fold=.004, push=.004)]
+    if kind == 'bowler': return [dict(name='culturalibre_cl_bowler_hat', colour=0x1b1c20, fold=0, push=.003)]
+    return []
+
+
+DARK, BROWN, FAIR, SAND, GINGER, SILVER, STEEL = 0x17110d, 0x35231a, 0x7a5c3a, 0xa08560, 0x5c3320, 0x9a968f, 0x5e5a56
+# sex, years, descent, build, hair, its colour, top, legs, hat, glasses, at rest, turn of the head, and in what weather
+SEATED = [
+    ('m', 45, 'c', .5, 'short02', BROWN, 'polo', 'beige', 'cap', 'sun', 'lap', .1, 'S'),
+    ('f', 38, 'c', .4, 'long01', FAIR, 'tuck', 'blue', '', 'sun', 'lap', -.5, 'S'),
+    ('m', 64, 'c', .7, 'short04', SILVER, 'shirt', 'khaki', 'panama', 'sun', 'fold', .1, 'S'),
+    ('f', 57, 'c', .5, 'bob01', SAND, 'peasant', 'white', 'wide', 'sun', 'read', .0, 'S'),
+    ('m', 28, 'a', .4, 'short01', DARK, 'tee', 'dark', '', None, 'knees', .2, 'S'),
+    ('f', 24, 'c', .3, 'long01', BROWN, 'tee', 'dark', '', None, 'knees', .35, 'S'),
+    ('m', 36, 'b', .5, 'short01', DARK, 'polo', 'navy', '', 'sun', 'lap', -.1, 'S'),
+    ('f', 47, 'a', .4, 'bob01', DARK, 'shirt', 'black', '', 'sun', 'lap', .1, 'SM'),
+    ('f', 11, 'c', .4, 'bob01', BROWN, 'tee', 'blue', '', None, 'knees', .0, 'SK'),
+    ('m', 9, 'c', .4, 'short02', SAND, 'stripe', 'navy', 'cap', None, 'lap', .2, 'SK'),
+    ('f', 68, 'c', .6, 'short03', SILVER, 'knit', 'beige', '', 'clear', 'lap', .0, 'SM'),
+    ('m', 52, 'c', .6, 'short03', STEEL, 'check', 'beige', '', None, ('lap', 'cup'), .15, 'SM'),
+    ('f', 34, 'c', .4, 'ponytail01', BROWN, 'gilet', 'dark', '', None, 'fold', .1, 'M'),
+    ('m', 41, 'c', .5, 'short02', FAIR, 'gilet', 'khaki', '', None, 'lap', -.15, 'M'),
+    ('m', 58, 'c', .6, 'short04', STEEL, 'suit', 'none', '', 'clear', 'lap', .1, 'SMF'),
+    ('f', 43, 'c', .4, 'bob01', BROWN, 'suit', 'none', '', None, 'read', .0, 'SMF'),
+    ('f', 29, 'b', .4, 'braid01', DARK, 'hoodie', 'black', '', None, ('cup', 'lap'), .45, 'M'),
+    ('m', 23, 'c', .4, 'short02', BROWN, 'jumper', 'dark', '', None, 'knees', .0, 'M'),
+    ('m', 67, 'c', .6, 'short04', SILVER, 'field', 'grey', 'flat', None, 'fold', .1, 'M'),
+    ('f', 61, 'c', .6, 'bob01', SILVER, 'jumper', 'navy', '', 'clear', 'lap', -.45, 'M'),
+    ('m', 46, 'c', .5, 'short03', BROWN, 'field', 'dark', '', None, 'lap', .1, 'MW'),
+    ('f', 33, 'a', .4, 'long01', DARK, 'parka', 'black', 'knitw', None, 'fold', .2, 'W'),
+    ('m', 42, 'c', .6, 'short01', DARK, 'thobe', 'none', 'ghutra', 'sun', 'lap', .1, 'G'),
+    ('f', 51, 'c', .5, 'bob01', FAIR, 'coat', 'black', '', None, 'lap', .3, 'W'),
+    ('f', 34, 'c', .5, 'short01', DARK, 'abaya', 'none', 'shayla', None, 'fold', -.2, 'G'),
+    ('f', 27, 'c', .4, 'ponytail01', BROWN, 'parka', 'dark', '', None, 'phone', .0, 'MW'),
+    ('f', 12, 'c', .4, 'long01', BROWN, 'parka', 'dark', 'knit', None, 'lap', .1, 'WK'),
+    ('m', 39, 'a', .5, 'short02', DARK, 'shirt', 'black', '', 'clear', 'fold', -.4, 'SM'),
+]
+FANS = [(0, 'capw', 'polo'), (5, '', 'stripe'), (17, 'cap', 'hoodie')]
+YOUNG = dict(m=['young_caucasian_male', 'young_caucasian_male2', 'toigo_light_skin_male_bronze', 'toigo_light_skin_male_freckles'], f=['young_caucasian_female', 'young_caucasian_female2', 'toigo_light_skin_female_bronze', 'toigo_light_skin_female_freckles'])
+
+
+STANDING = [
+    ('m', 47, 'c', .5, 'short03', BROWN, 'polo', 'beige', 'cap', 'sun', 'fold', .1, 'S'),
+    ('f', 35, 'c', .4, 'long01', FAIR, 'tee', 'blue', '', 'sun', ('hip', 'hang'), -.3, 'S'),
+    ('m', 56, 'c', .6, 'short04', STEEL, 'suit', 'none', '', 'clear', 'behind', .1, 'SMF'),
+    ('f', 44, 'c', .4, 'bob01', BROWN, 'shirt', 'white', '', 'sun', ('hang', 'cup'), .4, 'SM'),
+    ('m', 38, 'c', .5, 'short02', DARK, 'gilet', 'khaki', 'capg', None, 'pocket', -.1, 'M'),
+    ('m', 26, 'c', .4, 'short02', SAND, 'tee', 'dark', '', None, 'phone', .0, 'S'),
+    ('f', 52, 'c', .5, 'bob01', FAIR, 'gilet', 'dark', '', None, 'fold', .2, 'M'),
+    ('f', 22, 'c', .3, 'ponytail01', BROWN, 'tuck', 'breeches', '', None, ('hang', 'hip'), .1, 'S'),
+    ('m', 63, 'c', .6, 'short04', SILVER, 'field', 'grey', 'flat', None, 'behind', .0, 'M'),
+    ('f', 30, 'b', .4, 'braid01', DARK, 'hoodie', 'black', '', None, ('pocket', 'hang'), -.2, 'SM'),
+    ('f', 58, 'c', .5, 'bob01', SAND, 'peasant', 'white', 'wide', 'sun', 'read', .0, 'S'),
+    ('f', 32, 'a', .4, 'long01', DARK, 'parka', 'black', '', None, ('pocket', 'cup'), .3, 'MW'),
+    ('m', 44, 'c', .6, 'short03', BROWN, 'check', 'beige', '', None, ('pocket', 'talk'), .7, 'SM'),
+    ('f', 26, 'c', .4, 'ponytail01', SAND, 'jumper', 'navybreeches', '', None, 'fold', .0, 'M'),
+    ('m', 40, 'c', .6, 'short01', DARK, 'thobe', 'none', 'ghutra', None, 'behind', .1, 'G'),
+    ('f', 36, 'c', .5, 'short01', DARK, 'abaya', 'none', 'shayla', None, 'fold', -.1, 'G'),
+    # People who take part: two who wave, three who cheer, the press, stewards, the ring crew, officials.
+    ('m', 29, 'c', .4, 'short02', BROWN, 'polo', 'dark', '', None, ('hang', 'raise'), .1, 'M'),
+    ('f', 27, 'c', .4, 'long01', BROWN, 'tee', 'blue', '', None, ('hang', 'raise'), .0, 'M'),
+    ('m', 33, 'c', .5, 'short02', DARK, 'tee', 'beige', 'cap', None, 'raise', .0, 'M'),
+    ('f', 25, 'c', .4, 'ponytail01', FAIR, 'tuck', 'dark', '', None, 'raise', .1, 'M'),
+    ('m', 41, 'b', .5, 'short01', DARK, 'shirt', 'black', '', None, 'raise', .0, 'M'),
+    ('f', 37, 'c', .4, 'ponytail01', DARK, ('polo', 0x2a2d33, 0x355c80), 'black', 'cap', None, 'tele', 0, 'J'),
+    ('m', 45, 'c', .6, 'short03', STEEL, ('polo', 0xbdb7a9, 0x355c80), 'khaki', 'capw', None, 'tele', 0, 'J'),
+    ('m', 34, 'b', .5, 'short01', DARK, ('polo', 0x34383f, 0x6f6a5c), 'black', 'cap', None, 'tele', 0, 'J'),
+    ('m', 50, 'c', .5, 'short04', STEEL, ('polo', 0x22304a, 0), 'beige', 'cap', None, 'behind', 0, 'J'),
+    ('f', 31, 'c', .4, 'ponytail01', BROWN, ('polo', 0x22304a, 0), 'beige', 'cap', 'sun', ('hang', 'hip'), 0, 'J'),
+    ('m', 24, 'c', .4, 'short02', SAND, ('polo', 0x22304a, 0), 'beige', 'cap', None, 'fold', 0, 'J'),
+    ('f', 20, 'c', .4, 'ponytail01', FAIR, ('polo', 0x7e332a, 0), 'navy', '', None, 'hang', 0, 'J'),
+    ('m', 22, 'c', .5, 'short02', BROWN, ('polo', 0x7e332a, 0), 'navy', '', None, ('pocket', 'hang'), 0, 'J'),
+    ('f', 54, 'c', .5, 'bob01', SAND, 'suit', 'none', 'panama', None, 'read', 0, 'J'),
+    ('m', 61, 'c', .6, 'short04', SILVER, 'suit', 'none', 'panama', None, 'behind', 0, 'J'),
+    ('m', 57, 'c', .5, 'short04', STEEL, 'suit', 'none', 'bowler', None, 'fold', 0, 'J'),
+]
+# People of the sport at the rail: boots, breeches, padded vests, a coffee. The
+# last eight pictures show two people each, for the price of one.
+RAIL = [
+    ('f', 24, 'c', .4, 'ponytail01', BROWN, 'gilet', 'breeches', '', None, 'rail', .1, 'M'),
+    ('m', 48, 'c', .5, 'short03', BROWN, 'field', 'dark', 'cap', None, 'rail', -.2, 'M'),
+    ('f', 45, 'c', .5, 'bob01', FAIR, 'gilet', 'dark', '', 'sun', 'rail', .5, 'M'),
+    ('m', 60, 'c', .6, 'short04', SILVER, 'jumper', 'khaki', 'flat', None, 'rail', .1, 'M'),
+    ('f', 28, 'c', .4, 'ponytail01', SAND, 'tuck', 'breeches', 'cap', None, 'rail', -.3, 'SM'),
+    ('m', 33, 'c', .5, 'short02', BROWN, 'polo', 'beige', '', 'sun', 'rail', .2, 'S'),
+    ('f', 39, 'c', .4, 'long01', BROWN, 'shirt', 'blue', '', 'sun', ('hang', 'talk'), .9, 'SM'),
+    ('m', 52, 'c', .6, 'short04', STEEL, 'check', 'khaki', '', None, ('pocket', 'cup'), -.8, 'M'),
+    ('f', 19, 'c', .3, 'ponytail01', FAIR, 'hoodie', 'breeches', '', None, 'pocket', .2, 'MW'),
+    ('f', 31, 'c', .4, 'long01', DARK, 'tee', 'navybreeches', '', 'sun', ('hip', 'cup'), -.2, 'S'),
+    ('m', 43, 'c', .5, 'short02', DARK, 'shirt', 'dark', '', 'sun', 'fold', .1, 'SM'),
+    ('f', 29, 'a', .4, 'long01', DARK, 'parka', 'black', 'knitw', None, 'pocket', .1, 'MW'),
+    ('m', 35, 'c', .5, 'short02', FAIR, 'gilet', 'dark', 'cap', None, ('pocket', 'talk'), .7, 'M'),
+    ('m', 27, 'b', .5, 'short01', DARK, 'polo', 'navy', '', None, 'phone', 0, 'SM'),
+    ('f', 62, 'c', .6, 'bob01', SILVER, 'knit', 'beige', '', 'clear', 'read', 0, 'SM'),
+    ('f', 50, 'c', .5, 'short03', SAND, 'field', 'beige', '', None, 'behind', .1, 'M'),
+    ('f', 47, 'c', .5, 'bob01', BROWN, 'coat', 'black', '', None, 'fold', -.1, 'W'),
+    ('m', 22, 'c', .4, 'short02', BROWN, 'hoodie', 'grey', 'cap', None, 'pocket', 0, 'M'),
+    ('f', 21, 'c', .3, 'long01', SAND, 'stripe', 'blue', '', None, ('hang', 'pocket'), .4, 'S'),
+    ('f', 10, 'c', .4, 'long01', BROWN, 'tee', 'navybreeches', '', None, 'behind', .1, 'SK'),
+    ('m', 66, 'c', .6, 'short04', SILVER, 'tweed', 'none', 'flat', None, 'behind', 0, 'M'),
+    ('f', 41, 'c', .4, 'bob01', BROWN, 'suit', 'none', '', 'sun', ('hang', 'cup'), .3, 'SMF'),
+    ('m', 37, 'c', .5, 'short01', DARK, 'thobe', 'none', 'ghutra', 'sun', 'fold', .2, 'G'),
+    ('m', 55, 'c', .6, 'short01', STEEL, 'thobe', 'none', 'ghutra', None, 'behind', 0, 'G'),
+]
+# Two rows of the list above, how each holds the arms, the turn of both heads, and when.
+PAIRS = [(1, 2, ('pocket', 'over'), ('hang', 'pocket'), .3, -.3, 'M'), (5, 18, ('pocket', 'over'), 'fold', .2, -.2, 'S'), (10, 9, 'fold', ('cup', 'hang'), .8, -.7, 'S'), (7, 19, ('pocket', 'child'), 'hang', .0, .2, 'SM'),
+         (0, 8, 'rail', 'rail', .7, -.6, 'M'), (12, 11, 'rail', ('talk', 'cup'), .2, -.8, 'MW'), (3, 14, 'behind', 'read', .3, .0, 'M'), (4, 6, 'rail', 'fold', .1, -.7, 'SM')]
+
+
+def people_in(kind): return {'seated': len(SEATED) + len(FANS), 'standing': len(STANDING), 'rail': len(RAIL) + len(PAIRS)}[kind]
+
+
+def dressed(i, row, over=None):
+    """A person from one line of the tables."""
+    rng = np.random.default_rng(7100 + i); sex, years, race, build, hair, tint, up, low, head, glass, act, yaw, when = row; male = sex == 'm'
+    # The slider runs from birth at 0 over ten or so at .19 and twenty-five at .5 to ninety at 1.
+    age = float(np.interp(years, [0, 11, 25, 90], [0, .1875, .5, 1])); era = 'young' if years < 44 else 'middleage' if years < 60 else 'old'; long = {'c': 'caucasian', 'a': 'asian', 'b': 'african'}[race]
+    s = dict(body=dict(gender=float(male), age=age, muscle=.42 + .16 * rng.random(), weight=.34 + .46 * build, height=.42 + .16 * rng.random(), proportions=.6 + .2 * rng.random(), race=tuple(float(k == race) for k in 'cba'), cup=.3 + .3 * rng.random()),
+             skin=f'{era}_{long}_' + ('male' if male else 'female'), eyes=['brown', 'blue', 'green', 'brownlight'][i % 4] if race == 'c' else 'brown', hair=tint, brow=['eyebrow001', 'eyebrow002', 'eyebrow006', 'eyebrow009'][i % 4])
+    if era == 'young' and race == 'c': s['skin'] = YOUNG[sex][2 if when == 'G' else i % 4]
+    k = .10 * rng.random(); s['tan'] = (.95 - .4 * k, .96 - .8 * k, 1 - k)
+    under = [0xe4e2da, 0x9fb1c4, 0x2b3344, 0xd5cdbb][i % 4] if up in ('gilet', 'coat') else [0x3d3a3a, 0x5a5f68, 0x232c40, 0x2a3f46][i % 4]
+    if isinstance(up, tuple):                              # a shirt for the job, and a bib over it for the press
+        w = [dict(name='namuhekam_male_polo_shirt', colour=up[1], push=.010, fold=.004)] + ([dict(name='toigo_keyhole_tank_top', tex=PLAIN, colour=up[2], push=.026, fold=.007)] if up[2] else [])
+    else: w = top(up, male, under)
+    w += legs(low, male); boots = 'breeches' in low
+    if not boots: w.append(dict(name='shoes04', colour=INK) if up == 'suit' else dict(name=['shoes05', 'shoes06', 'shoes01'][i % 3], colour=[0xc9c4ba, 0x2a2724, 0x4a3526, 0x2c3240][i % 4]))
+    h = hat(head); w.append(dict(name=hair, colour=tint, keep=0., **(dict(push=-.009) if h else {}))); s['wear'] = w + h
+    s['glasses'] = glass; s['paper'] = [0xe9e5da, 0x35557a, 0xe9e5da][i % 3]; s['act'] = act; s['yaw'] = yaw; s['when'] = when
     return s
 
 
+# Pictures -------------------------------------------------------------------
 AZ = np.radians([-58, -29, 0, 29, 58])
+SIT = dict(w=128, h=176, scale=118., base=.53)         # hips at the origin
+UP = dict(w=128, h=176, scale=81.)                     # the same cell for a person on their feet
 
 
 def finish(sheet, out, name):
@@ -432,58 +616,85 @@ def finish(sheet, out, name):
     a = sheet[..., 3]; idx = edt(a < .35, return_distances=False, return_indices=True); full = sheet[idx[0], idx[1]]
     rgb = np.dstack([srgb(full[..., :3]), a]); Image.fromarray((rgb * 255 + .5).astype('u1'), 'RGBA').save(f'{out}/{name}.webp', quality=84, method=6, exact=True)
     n = full[..., 4:8].copy(); H, W = a.shape; n = n.reshape(H // 2, 2, W // 2, 2, 4).mean((1, 3)); n[..., :3] /= np.linalg.norm(n[..., :3], axis=2, keepdims=True) + 1e-6
-    Image.fromarray((np.dstack([n[..., 0] * .5 + .5, n[..., 1] * .5 + .5, n[..., 3]]) * 255 + .5).astype('u1')).save(f'{out}/{name}-relief.webp', quality=88, method=6)
+    # The mask of the cloth travels in the alpha channel, which stays exact: a blurred
+    # one lets the white of the cloth through. It keeps to the upper half, so that no
+    # decoder can lose the slopes beneath it.
+    Image.fromarray((np.dstack([n[..., 0] * .5 + .5, n[..., 1] * .5 + .5, np.full(n.shape[:2], .5), .5 + .5 * n[..., 3]]) * 255 + .5).astype('u1'), 'RGBA').save(f'{out}/{name}-relief.webp', quality=88, method=6, exact=True)
     print(name, [os.path.getsize(f'{out}/{name}{e}.webp') // 1024 for e in ('', '-relief')], 'KB')
 
 
-def staff(i, rng):
-    """People with a job at the ringside, in the clothes that go with it."""
-    male = i % 2 == 0; plain = np.ones((4, 4, 4), 'f4'); s = member(i, rng, True, 0); keep = [w for w in s['wear'] if 'hair' in SHOP[1].folder(w['name'])]; s['glasses'] = None if rng.random() < .5 else 'sun'
-    def trousers(c): return dict(name='toigo_wool_pants', colour=c) if male else dict(name='female_casualsuit01', region='low', colour=c, push=.003)
-    def top(c): return dict(name='namuhekam_male_polo_shirt', colour=c, push=.010, fold=.004) if male else dict(name='joepal_crude_t-shirt_female', colour=c, push=.007)
-    cap = lambda c: dict(name='toigo_maga_hat', tex=plain, colour=c, fold=0, push=.005)
-    for w in keep: w['push'] = -.009
-    if i < 24: s['wear'] = [trousers(0x23262c), top([0x22282f, 0xd8d3c6, 0x3c4c60][i % 3]), dict(name='toigo_keyhole_tank_top', tex=plain, colour=[0x2468a6, 0xb58a3c, 0x2468a6][i % 3], push=.024, fold=.007), 'shoes04', *keep, cap([0x20242b, 0xe8e4da, 0x2a3f63][i % 3])]; s['job'] = 'tele'
-    elif i < 27: s['wear'] = [trousers(0xb7a98a), top(0x1d4f8c), 'shoes05', *keep, cap(0x1d4f8c)]; s['job'] = ['behind', ('hang', 'hip'), 'fold'][i % 3]
-    elif i < 29: s['wear'] = [trousers(0x2b3142), top(0xc9402c), 'shoes05', *keep]; s['job'] = ('hang', 'pocket') if i % 2 else 'hang'
-    else: s['wear'] = [dict(name='toigo_male_suit_3') if male else dict(name='toigo_female_double-breasted_suit', colour=0x26304a, keep=.1), 'shoes04', *keep, dict(name='fedora01', colour=0xe9dfc6, fold=0, push=.004)]; s['job'] = ['read', 'behind', 'fold'][i % 3]
-    return s
+def seated(p, i, s, rays=40, az=AZ):
+    """Five things a seated person does: watch, clap twice, take it badly, and get up."""
+    rng = np.random.default_rng(300 + i); act = s['act']; yaw = s['yaw']; lap = act == 'knees'; out = []
+    watch = dict(arms=act, lean=(-.42 - .12 * rng.random()) if lap else .10 * rng.random() - .10, twist=yaw * .3, yaw=yaw * (act not in ('phone', 'read')), nod=-.40 if act == 'read' else .22 if lap else -.04)
+    clap = dict(lean=-.10, yaw=yaw * .3, nod=.02)
+    bad = dict(arms='head' if i % 3 else 'mouth', lean=-.16 if i % 3 else -.26, yaw=0, nod=-.20 if i % 2 else -.05)
+    for k in (watch, dict(arms='clapA', **clap), dict(arms='clapB', **clap), bad):
+        q = p.pose(rng=np.random.default_rng(i), **k); shade(q, rays); out += [picture(q, a, .06, SIT['w'], SIT['h'], SIT['scale'], SIT['base']) for a in az]
+    q = p.pose(arms='clapup' if i % 2 else 'raise', legs='stand', lean=-.03, nod=.05, rng=np.random.default_rng(i)); shade(q, rays)
+    return out + [picture(q, a, .06, UP['w'], UP['h'], UP['scale'], -p.floor + .02) for a in az]
 
 
 def job(a):
-    data, kind, i = a
+    data, kind, i, *rest = a; proof = bool(rest)
     global SHOP
     try: SHOP
     except NameError: SHOP = (Library(data + '/mpfb/data', data + '/sys'), Closet(data))
-    rng = np.random.default_rng(900 + i + (500 if kind == 'standing' else 0)); fan = kind == 'seated' and i >= 36
-    s = staff(i, rng) if kind == 'standing' and i >= 21 else member(i, rng, kind == 'standing', 0 if fan else .14 if kind == 'seated' else .24); p = Person(*SHOP, s); out = []; hand = None
-    if fan:
-        q = p.pose(arms=('lap', 'raise'), yaw=(rng.random() - .5) * .4, lean=-.05, nod=.03, rng=np.random.default_rng(i)); shade(q); out = [picture(q, az, .06, 146, 204, 134., .555) for az in AZ]; hand = p.hands['r'] + [.01, .07, 0]
+    az = np.radians([25]) if proof else AZ; rays = 14 if proof else 40; hand = None
+    if kind == 'seated' and i < len(SEATED):
+        s = dressed(i, SEATED[i]); p = Person(*SHOP, s); out = seated(p, i, s, rays, az)
     elif kind == 'seated':
-        rest = ['lap', 'lap', 'fold', 'knees', 'lap', 'phone', ('lap', 'shade'), 'lap', 'read', 'fold', 'lap', 'lens'][i % 12]; yaw = (rng.random() - .5) * .7
-        kw = dict(lean=-.5 - .1 * rng.random() if rest == 'knees' else .10 * rng.random() - .12, twist=(rng.random() - .5) * .25, yaw=yaw * (rest not in ('phone', 'lens')), nod=-.42 if rest == 'read' else -.06)
-        for arms, k in ((rest, kw), ('clapA', dict(lean=-.10, yaw=yaw * .5, nod=.02)), ('clapB', dict(lean=-.10, yaw=yaw * .5, nod=.02))):
-            q = p.pose(arms=arms, rng=np.random.default_rng(i), **k); shade(q); out += [picture(q, az, .06, 146, 204, 134., .555) for az in AZ]
+        who, head, up = FANS[i - len(SEATED)]; row = list(SEATED[who]); row[6], row[8] = up, head; s = dressed(i, row); p = Person(*SHOP, s)
+        q = p.pose(arms=('lap', 'raise'), yaw=.1, lean=-.05, nod=.03, rng=np.random.default_rng(i)); shade(q, rays); out = [picture(q, a, .06, SIT['w'], SIT['h'], SIT['scale'], SIT['base']) for a in az]; hand = p.hands['r'] + [.01, .07, 0]
     else:
-        rest = s.get('job') or (('hang', 'raise') if i in (16, 17) else 'raise' if i in (18, 19, 20) else ['fold', ('hang', 'pocket'), 'phone', ('hip', 'hang'), 'behind', 'pocket', 'clapB', ('pocket', 'shade')][i // 2 % 8])
-        q = p.pose(arms=rest, legs='stand', yaw=0 if rest == 'tele' else (rng.random() - .5) * .5, nod=-.05, lean=-.05 if rest == 'tele' else 0, rng=np.random.default_rng(i)); shade(q); out = [picture(q, az, .05, 128, 256, 112. if rest in ('raise', ('hang', 'raise')) else 131., -p.floor + .02) for az in np.arange(8) * np.pi / 4]
-        hand = p.hands['r'] - [0, p.floor, 0] + [.01, .07, 0]
-    return i, [o.astype('f4') for o in out], bool(s.get('formal')), None if hand is None else np.round(hand, 3).tolist()
+        az = np.radians([25]) if proof else np.arange(8) * np.pi / 4; table = STANDING if kind == 'standing' else RAIL
+        def stand(n, act, yaw):
+            s = dressed(n + (100 if kind == 'standing' else 200), table[n]); p = Person(*SHOP, s); r = np.random.default_rng(700 + i + n); reach = 'rail' in act
+            return s, p, p.pose(arms=act, legs='stand', yaw=0 if act in ('tele', 'phone', 'read') else yaw, twist=0 if reach else yaw * .25, nod=-.38 if act == 'read' else -.05, lean=-.05 if act == 'tele' else -.34 if act == 'rail' else 0, rng=r)
+        if kind == 'rail' and i >= len(RAIL):
+            a_, b_, *k, when = PAIRS[i - len(RAIL)]; s, p, q = stand(a_, k[0], k[2]); _, p2, q2 = stand(b_, k[1], k[3]); s['when'] = when
+            for part, dz in [(o, -.225) for o in q] + [(o, .225) for o in q2]:
+                part['v'] = part['v'] + [0, 0 if dz < 0 else p2.floor - p.floor, dz] if dz < 0 else part['v'] + [0, p.floor - p2.floor, dz]
+            # Only the first takes the colour of the game, or they would dress alike.
+            quiet = hexa([0xd3cfc4, 0x2c3850, 0x8298ae, 0x6d2f36, 0x3b4438, 0xc9c5ba, 0x4a5260, 0x9aa5ad][i % 8])
+            for part in q2:
+                if part['mask']: part['tex'] = np.dstack([part['tex'][..., :3] * quiet, part['tex'][..., 3]]).astype('f4'); part['mask'] = 0.
+            q = q + q2; scale = 112.
+        else:
+            act = table[i][10]; s, p, q = stand(i, act, table[i][11]); hand = p.hands['r'] - [0, p.floor, 0] + [.01, .07, 0]; scale = 112. if 'raise' in act else 131.
+        shade(q, rays); out = [picture(q, a, .05, 128, 256, scale, -p.floor + .02) for a in az]
+    return i, [o.astype('f4') for o in out], s['when'], None if hand is None else np.round(hand, 3).tolist()
+
+
+def proof(data, out, kind, n):
+    """Everyone once from the front quarter, twice as large, on grey."""
+    from multiprocessing import Pool
+    with Pool(2) as pool: rows = [im for _, im, *_ in pool.imap(job, [(data, kind, i, 1) for i in range(n)])]
+    k = max(len(r) for r in rows); h, w = rows[0][0].shape[:2]; per = max(1, 14 * 128 // (w * k)); S = np.full((h * ((n + per - 1) // per), w * k * per, 3), .10)
+    for i, r in enumerate(rows):
+        for j, o in enumerate(r):
+            y, x = i // per * h, (i % per * k + j) * w; m = o[..., 7:8]; c = o[..., :3] * (1 - m + m * np.array([.10, .13, .20])[None, None]) if i % 2 else o[..., :3]
+            light = .35 + .9 * np.clip(o[..., 4:7] @ unit(np.array([.4, .6, .7])), 0, 1)[..., None]; S[y:y + h, x:x + w] = S[y:y + h, x:x + w] * (1 - o[..., 3:4]) + c * light * 1.6 * o[..., 3:4]
+    Image.fromarray((srgb(S) * 255).astype('u1')).save(out)
 
 
 def main():
     from multiprocessing import Pool
-    data, out = sys.argv[1:3]; os.makedirs(out, exist_ok=True); info = {}
-    for kind, n, cw, ch, cols, size in (('seated', 40, 146, 204, 28, (4096, 4096)), ('standing', 32, 128, 256, 16, (4096, 2048))):
-        if len(sys.argv) > 3 and kind not in sys.argv[3:]: continue
-        sheet = np.zeros((*size, 8), 'f4'); formal, hands = [], []
-        with Pool(4) as pool:
-            for i, im, f, h in pool.imap(job, [(data, kind, i) for i in range(n)]):
-                first = i * 8 if kind == 'standing' else i * 15 if i < 36 else 540 + (i - 36) * 5
+    data, out = sys.argv[1:3]
+    if len(sys.argv) > 4 and sys.argv[3] == '--proof': return proof(data, out, sys.argv[4], people_in(sys.argv[4]))
+    os.makedirs(out, exist_ok=True)
+    for kind, n, cw, ch, cols, size in (('seated', people_in('seated'), 128, 176, 32, (4096, 4096)), ('standing', people_in('standing'), 128, 256, 16, (4096, 2048)), ('rail', people_in('rail'), 128, 256, 16, (4096, 2048))):
+        ask = {a.split(':')[0]: a.split(':')[1:] for a in sys.argv[3:]}
+        if ask and kind not in ask: continue
+        some = [int(q) for q in ask[kind][0].split(',')] if ask.get(kind) else None
+        sheet = np.load(f'{out}/{kind}.npy').astype('f4') if some else np.zeros((*size, 8), 'f4'); when, hands = [], []
+        with Pool(int(os.environ.get('JOBS', 2))) as pool:
+            for i, im, f, h in pool.imap(job, [(data, kind, i) for i in some or range(n)]):
+                first = i * 8 if kind != 'seated' else i * 25 if i < len(SEATED) else len(SEATED) * 25 + (i - len(SEATED)) * 5
                 for j, o in enumerate(im):
                     k = first + j; y, x = k // cols * ch, k % cols * cw; sheet[y:y + ch, x:x + cw] = o
-                formal.append(int(f)); hands.append(h); print(kind, i, flush=True)
-        finish(sheet, out, kind); print(kind, 'formal', [i for i, f in enumerate(formal) if f], 'hands', {i: h for i, h in enumerate(hands) if h and (kind == 'seated' or i in range(16, 21))})
+                when.append(f); hands.append(h); print(kind, i, flush=True)
+        np.save(f'{out}/{kind}.npy', sheet.astype('f2')); finish(sheet, out, kind); print(kind, json.dumps(when), {i: h for i, h in enumerate(hands) if h})
 
 
 if __name__ == '__main__':
