@@ -22,6 +22,7 @@ import type {Career,Horse} from '../../career'
 import {now} from '../shelf'
 import {ahead,behind,choices,coming,leaveIt,news,nothingNew,nothingYet,pages,ready,remember,reply,setDay,setWeek,weeksFor,type Ahead,type Change,type News} from '../board'
 import {bornWith,front} from './stalls'
+import {way} from './ways'
 import {mark,pen,ring,soft,strokes,type Dot} from './marks'
 
 type Aim='build'|'show'|'rest'
@@ -223,6 +224,7 @@ onScreen('yard-week',{open:()=>openWeek(horse?.id),frame(_,dt){
 }})
 onScreen('week-front',{open(){turned=false;app.backPage=from;render();again('week-turn')}})
 // From the yard it is the sheet of the horse one stands before.
+way({act:'yard-week',name:()=>tr`The week`,order:1})
 on('yard-week',()=>openWeek(app.screen==='yard'?front.horse?.id:undefined))
 // With the number of a horse behind it, for pages that show several: yard-week3.
 on('yard-week*',id=>openWeek(id))

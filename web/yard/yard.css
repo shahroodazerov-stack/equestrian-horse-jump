@@ -87,3 +87,5 @@ body.hc .yard{text-shadow:0 0 .2em #000,0 0 .5em #000,0 0 1em #000}
  .yard .hung:not(.board) b{top:auto;bottom:0}
 }
 @media(prefers-reduced-motion:reduce){.yard .lines p{animation:none;opacity:1}}
+/* Somebody is waiting behind this door. */
+.yard .ways .lit:not(.here){color:#ffd98a;text-shadow:0 0 .9em #ffb84d,0 1px 2px #000c}
