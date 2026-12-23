@@ -78,10 +78,12 @@ export type Bill={what:'wages'|'lease'|'feed'|'farrier'|'vet'|'cover'|'upkeep',s
 // the seventh year. Decided.
 export const keep=.09
 // In the order in which they are paid. Wages first, whatever happens. `built` is
-// what the yard has cost so far, `own` is true once it has been bought.
-export function bills(week:number,horses:number,built=0,own=false):Bill[]{
+// what the yard has cost so far, `own` is true once it has been bought. Of
+// `all` horses in the yard only `horses` are yours. The others give Tomek work,
+// but their owner pays for the rest.
+export function bills(week:number,horses:number,all=horses,built=0,own=false):Bill[]{
  return [
-  {what:'wages',sum:wage(horses)},{what:'feed',sum:v('feed')*horses},
+  {what:'wages',sum:wage(all)},{what:'feed',sum:v('feed')*horses},
   ...(week%quarter===3?[{what:'farrier' as const,sum:v('farrier')*horses}]:[]),
   {what:'vet',sum:v('routine')*horses},...(own?[]:[{what:'lease' as const,sum:v('lease')}]),{what:'cover',sum:v('cover')*horses},...(built?[{what:'upkeep' as const,sum:Math.round(built*keep/47)}]:[])]
 }
@@ -98,6 +100,9 @@ export const lessons=(rep:number,away=false)=>Math.round((away?5:10)*(v('lesson'
 // From here on a prize is worth telling at home: it pays for a whole show, with
 // the way there. Counted: two horses to a national show at 300 km cost 900.
 export const big=900
+// A horse that belongs to somebody else: the owner pays what it costs, and this
+// share of its prizes is yours. Decided.
+export const owner={share:1/3}
 // The federation pays for each aim of the year that was reached. Decided.
 export const reward=(rep:number)=>500+Math.round(rep/10)*450
 // What the firms of offerFor in web/career.ts pay, by the week and for a place

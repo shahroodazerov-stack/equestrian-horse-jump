@@ -1,0 +1,78 @@
+// The career as its pages use it. Each function does one thing by the rules of
+// web/career.ts and writes down what it changed. Nothing else has to call
+// notice.ts. tools/career/play.ts rides through here too, so what the scripts
+// show is what a player gets.
+//
+//   const d=desk(career,memory)          after a career was opened or founded
+//   d.arrive(id,horses)                  in place of K.arrive, and so on
+//
+// What comes back as `facts` is new since the button was pressed. Read
+// `memory.facts` for the rest.
+import {dice,nations} from '../../content/people'
+import type {Course} from '../../content/courses'
+import * as K from '../career'
+import type {RideEvent} from '../sim'
+import {plant,stamp,takes,wants} from '../rivals'
+import type {Fact,Memory,Result,Round} from './facts'
+import * as N from './notice'
+
+// Halvard, Luana and Valentin join the world, once, and the horses get their
+// names in the memory. For a new career and for one from before there was a
+// memory: `m` is then a blank one. Changes nothing the second time.
+export function join(c:K.Career,m:Memory):void{
+ const y=c.state!;m.ids=plant(y.world,y.seed,c.season,y.week,nations[y.team].home);N.remember(m,c,[])
+}
+// The rules that a desk works with. Another table of money can take their place.
+export type Rules=Pick<typeof K,'arrive'|'enter'|'ridden'|'endWeek'|'buy'|'sell'|'build'|'answer'>
+export type Options={rules?:Partial<Rules>
+ // Horses of the market that were looked at, by their place in the list. Keep
+ // it with the career: it is emptied when the list changes.
+ looked?:number[]
+ // Whether Valentin buys one of them that he could use.
+ buys?:(h:K.Horse)=>boolean}
+export type Done={facts:Fact[]}
+export type Ridden=Done&{verdict:K.Verdict,round:Round,result?:Result}
+export function desk(c:K.Career,m:Memory,o:Options={}){
+ const r:Rules={arrive:K.arrive,enter:K.enter,ridden:K.ridden,endWeek:K.endWeek,buy:K.buy,sell:K.sell,build:K.build,answer:K.answer,...o.rules},looked=o.looked??[]
+ const buys=o.buys??((h:K.Horse)=>dice(c.state!.seed,'valentin buys',c.season,c.state!.week,h.name)()<.6)
+ const note=(more:readonly Fact[])=>N.remember(m,c,more)
+ const act=<X>(does:()=>X,more:N.With={}):{x:X,facts:Fact[]}=>{const was=N.still(c),x=does();return {x,facts:note(N.changes(was,N.still(c),more))}}
+ // The market changes every fourth week. Its horses are known by the week in
+ // which they came and their place in the list.
+ const came=()=>stamp(c.season,c.state!.week-c.state!.week%4)
+ return {act,note,looked,
+  // '' or the reason why not, as in web/career.ts.
+  arrive(id:string,horses:number[],lift?:{km:number}){const {x,facts}=act(()=>r.arrive(c,id,horses),lift?{lift}:{});return {why:x,facts}},
+  enter(h:number){return r.enter(c,h)},
+  // One round. `course`, `events` and `result` are those of the ride, `raw` what
+  // web/career.ts wants to know besides. `heard` is told about the round before
+  // the class is closed.
+  ridden(course:Course,events:readonly RideEvent[],result:Parameters<typeof N.roundFact>[3],raw?:Partial<Parameters<typeof K.ridden>[1]>,heard?:(f:Round)=>void,big?:number):Ridden|undefined{
+   const t=K.ticket(c);if(!t)return
+   const where=N.whereOf(c,t),round=N.roundFact(where,course,events,result),was=N.still(c),show=t.show,horse=t.horse.id,verdict=r.ridden(c,{status:result.status,score:result.score,time:result.time,...raw} as Parameters<typeof K.ridden>[1]);if(!verdict)return
+   const facts=note([round]);heard?.(round)
+   if(verdict.again){facts.push(...note(N.changes(was,N.still(c))));return {verdict,round,facts}}
+   const out=N.resultFact({at:where.at,place:show.place,level:show.level,cls:t.cls},{...verdict,horse},m.ids)
+   facts.push(...note([out,...N.prizeFact(m.facts,out,big)]));facts.push(...note(N.changes(was,N.still(c))));return {verdict,round,facts,result:out}
+  },
+  endWeek():Done{
+   const eve=N.eve(c,m.ids),y=c.state!,market=y.market,since=came(),season=c.season;r.endWeek(c)
+   const facts=N.weekFacts(eve,N.still(c))
+   if(y.market!==market){
+    // `market` still holds what was not sold to you.
+    for(const i of looked){const h=market.find(h=>h.id===-1-i);if(!h)continue
+     // Valentin buys what he can use, and it stands in his yard from now on.
+     const his=wants(h)&&buys(h);if(his)takes(y.world,'valentin',h)
+     facts.push({...N.goneFact(since,i,h.paid,his?'valentin':undefined),at:eve.still.at});m.horses[N.stallOf(since,i)]=N.knownOf(h,season)}
+    looked.length=0
+   }
+   return {facts:note(facts)}
+  },
+  // The page of a horse in the market was opened. `i` is its place in the list now.
+  look(i:number){const h=c.state!.market[i];if(h&&!looked.includes(-1-h.id))looked.push(-1-h.id)},
+  buy(i:number){const {x,facts}=act(()=>r.buy(c,i));return {done:x,facts}},
+  sell(h:number,to?:N.With['to']){const {x,facts}=act(()=>r.sell(c,h),to?{to}:{});return {done:x,facts}},
+  build(id:string){const {x,facts}=act(()=>r.build(c,id));return {done:x,facts}},
+  answer(yes:boolean){r.answer(c,yes)}}
+}
+export type Desk=ReturnType<typeof desk>
