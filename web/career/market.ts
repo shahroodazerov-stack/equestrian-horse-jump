@@ -58,7 +58,7 @@ export const mask=(f:Flawed)=>f.out&&(f.k==='limit'||f.k==='old')?1:1-(1-{legs:.
 export function flawed(m:Mount,f?:Flawed):Mount{
  if(!f?.out)return m
  const n=(v:number)=>clamp(Math.round(v),0,100),left=1-(f.ease??0)
- switch(f.k){case 'legs':return {...m,power:n(m.power-8*left),courage:n(m.courage-6*left)};case 'wind':return {...m,stamina:n(m.stamina-26*left)};case 'hot':return {...m,temper:n(m.temper+26*left)};case 'shy':return {...m,courage:n(m.courage-24*left)};default:return m}
+ switch(f.k){case 'limit':return {...m,scope:n(m.scope-14)};case 'legs':return {...m,power:n(m.power-8*left),courage:n(m.courage-6*left)};case 'wind':return {...m,stamina:n(m.stamina-26*left)};case 'hot':return {...m,temper:n(m.temper+26*left)};case 'shy':return {...m,courage:n(m.courage-24*left)};default:return m}
 }
 
 // --- The advert ----------------------------------------------------------------------

@@ -214,6 +214,8 @@ function market(y:State,season:number,rank=0):Horse[]{
 // hardly matter which of them you buy: what sets it apart from a plain horse counts
 // for more than half as much again.
 function marked(r:HorseRecord):HorseRecord{
+ // With a life in it the yard has drawn the character, and draws it wide enough.
+ if(r.life)return r
  for(const k of ['care','courage','temper','stamina','stride'] as const)r.traits[k]=clamp(Math.round(50+(r.traits[k]-50)*1.6),0,100);return r
 }
 // The trainer sees how far a horse can go once it is within reach of it.
@@ -543,7 +545,7 @@ function surface(y:State,h:Horse,now:number){
  const f=h.flaw;if(!f||f.out||now<(f.at??0))return
  f.out=1
  if(f.k==='legs'&&!h.hurt)h.hurt={k:'strain',until:now+5+Math.floor(dice(y.seed,'lame',h.id)()*3)}
- if(f.k==='limit'){h.scope=Math.max(110,h.scope-10);h.grade=Math.min(h.grade,h.scope);if(h.record)h.record.traits.scope=Math.max(0,h.record.traits.scope-14)}
+ if(f.k==='limit'){h.scope=Math.max(110,h.scope-10);h.grade=Math.min(h.grade,h.scope)}
  if(f.k==='old'){h.age=Math.min(25,h.age+2);if(h.record)h.record.age=h.age}
 }
 export const reward=(y:State)=>M.reward(y.rep)
