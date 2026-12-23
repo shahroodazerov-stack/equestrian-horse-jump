@@ -6,11 +6,12 @@
 // The three riders also answer differently. The weak one hides things and goes
 // on, the fair one says how it is, the strong one wants to win.
 import {pathToFileURL} from 'node:url'
-import {dateOf,dates,inWeek,levels,places,type Show} from '../../content/season-plan'
+import {dateOf,dates,levels,places,showOf,type Show} from '../../content/season-plan'
 import * as K from '../../web/career'
 import type {Class} from '../../web/contest'
 import {dice} from '../../content/people'
 import {lineups,stamp} from '../../web/rivals'
+import type {Plan} from '../../web/career/plan'
 import {riders,type Fact,type Memory,type Rider,type Who} from '../../web/career/facts'
 import {aims,said as aimLine,type Aims,type Now} from '../../web/career/aims'
 import {keep,seasonOf,warmth,weekOf} from '../../web/career/memory'
@@ -35,7 +36,7 @@ export type Goal={at:number,aims:Aims,memory:Memory,now:Now}
 export type Telling={seed:number,level:Level,seasons:number,team?:string,horse?:string,forget?:boolean,on?:(s:Spoken)=>void}
 export function telling(o:Telling){
  const said:Spoken[]=[],goals:Goal[]=[],resting=new Map<number,number>(),sales:{h:number,price:number}[]=[]
- let year=1,dawn=false,scratched=false,moments=0
+ let plan:Plan|undefined,year=1,dawn=false,scratched=false,moments=0
  const write=(m:Memory,...f:Fact[])=>{m.facts.push(...f)}
  // What the career will do with an answer. Here it is done just well enough to go on.
  function carry(e:Effect,at:At,vows:Fact[]){
@@ -76,10 +77,10 @@ export function telling(o:Telling){
    c.cash+=q.price-K.saleOf(h);K.sell(c,h.id);write(at.memory,{k:'trade',at:now,what:'sold',h:q.h,price:q.price,to:'valentin'})
   }
   write(at.memory,...settle(at.memory,now))
-  const near=inWeek(c.season,y.week).filter(s=>K.admission(c,s).open).sort((a,b)=>K.trip(c,a,1).km-K.trip(c,b,1).km)[0]
-  const soon=near?[{at:now,place:near.place,level:near.level}]:[]
-  ask(at,['morning','plan','letter','market'],near?{soon}:{})
-  const view:Now={at:now,horses:y.horses.map(h=>({h:h.id,fresh:Math.round(h.fresh),ready:h.grade})),soon,licensed:K.licensed(y)}
+  // What comes next is what stands in the plan.
+  const stops=(plan?.season===c.season?plan.stops:[]).filter(q=>q.week>=y.week).flatMap(q=>{const s=showOf(c.season,q.show);return s?[{at:stamp(c.season,q.week),place:s.place,level:s.level,first:q.why.some(w=>w.k==='door')}]:[]})
+  ask(at,['morning','plan','letter','market'],stops.length?{soon:stops}:{})
+  const view:Now={at:now,horses:y.horses.map(h=>({h:h.id,fresh:Math.round(h.fresh),ready:h.grade})),soon:stops,doors:stops.filter(q=>q.first),licensed:K.licensed(y)}
   goals.push({at:now,aims:aims(at.memory,view),memory:{...at.memory,facts:[...at.memory.facts],horses:structuredClone(at.memory.horses)},now:view})
  }
  const open=(at:At)=>{if(!dawn){dawn=true;const {show,...rest}=at;ask(rest,'morning')}}
@@ -87,6 +88,7 @@ export function telling(o:Telling){
  const run=play({rash:{weak:.3,fair:.12,strong:.2}[o.level],seed:o.seed,level:o.level,seasons:o.seasons,...(o.team?{team:o.team}:{}),...(o.horse?{horse:o.horse}:{}),on:{
   home:h=>(resting.get(h.id)??0)>0&&resting.get(h.id)!>=nowOf(),
   theirs:h=>!!memory?.horses[h.id]?.owner,
+  plan(p){plan=p},
   arrive(at){memory=at.memory;career=at.career;open(at);ask(at,'arrive')},
   enter(at,k,h){
    scratched=false

@@ -66,7 +66,7 @@ export const valentin:Texts={
    '{Horse} finds it less strange every day.']},
   {lines:[
    'I have had a ditch dug for {horse}, two metres by one.',
-   'Without you I would have built it on the first day and not known why on the tenth.',
+   'Without you I would not have known on the tenth day why we fell into it on the first.',
    'I wanted to thank you for that in writing.']}],
  sixoclock:[
   {lines:[

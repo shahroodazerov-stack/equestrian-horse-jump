@@ -302,7 +302,7 @@ export const scenes:Scene[]=[
    return {facts:off.slice(-4),h:r.h,then:r,num:{count:off.length},only:off.length>1&&off.length<10?undefined:[0]}
   }},
  // He reads the small shows first, and asks about them.
- {id:'quiet',who:'halvard',where:['letter'],often:'season',weight:62,
+ {id:'quiet',who:'halvard',where:['letter'],often:'season',weight:58,
   find:(m,o)=>{
    if(!said(m,'buckets').length&&!said(m,'apple').length)return
    const r=rounds(m,{from:o.at-2,to:o.at-1,stage:0}).filter(r=>clear(r)&&r.tall>=120&&!r.saved?.length&&!r.fright?.length).at(-1),q=r&&resultOf(m,r);if(!r||!q||q.cast?.some(c=>c.who==='halvard'))return
@@ -324,6 +324,8 @@ export const scenes:Scene[]=[
   }},
  {id:'askme',who:'halvard',where:['evening'],often:'once',weight:76,
   find:(m,o)=>{
+   // He only asks somebody he has talked to before.
+   if(!said(m).some(s=>s.who==='halvard'&&s.at<o.at-3))return
    const list=results(m,{from:o.at,to:o.at}).filter(f=>f.cast?.some(c=>c.who==='halvard')),f=list.filter(f=>{const c=f.cast!.find(c=>c.who==='halvard')!;return !c.pos||c.pos>f.of*.3}).at(-1);if(!f)return
    const pos=f.cast!.find(c=>c.who==='halvard')!.pos,was=theirs(m,'halvard').filter(t=>t.pos===1&&t.at<o.at).at(-1)??results(m,{to:o.at-1}).filter(q=>q.cast?.some(c=>c.who==='halvard'&&c.pos===1)).at(-1)
    return {facts:[f,...(was?[was]:[])],h:f.h,then:was??f,num:{years:16+seasonOf(o.at),...(pos?{pos}:{})},places:was?{was:was.place}:undefined,only:was&&pos?undefined:[0]}
@@ -413,7 +415,7 @@ export const scenes:Scene[]=[
   find:(m,o)=>{
    const d=all(m,'door').filter(d=>d.what==='rank'&&o.at-d.at<6&&d.n>9).at(-1);return d&&(o.where==='letter'||here(o,'valentin'))?{facts:[d],h:first(m,o),num:{rank:d.n}}:undefined
   }},
- {id:'looked',who:'valentin',where:['arrive','evening','letter'],often:'season',weight:72,
+ {id:'looked',who:'valentin',where:['arrive','evening','letter'],often:'season',weight:58,
   find:(m,o)=>{
    const t=trades(m).filter(f=>f.what==='gone'&&f.to==='valentin'&&o.at-f.at<12).at(-1);return t&&(o.where==='letter'||here(o,'valentin'))?{facts:[t],h:t.h,then:t}:undefined
   }},
