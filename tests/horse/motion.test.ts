@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {SkinnedMesh} from 'three'
 import {gaits} from '../../web/horse/gait-trunk'
 import {rearWave,type Rear} from '../../web/horse/gait-rear'
-import {approachShape,good,hoofForm,jumpClock,jumpShape,plain,pushFor,formOf,type Form,type Shape} from '../../web/horse/jump-form'
+import {approachShape,good,hoofForm,jumpClock,jumpShape,plain,pushFor,formOf,formAt,type Form,type Shape} from '../../web/horse/jump-form'
 import {plain as still,styleOf,styles} from '../../web/horse/style-table'
 import {CHEST} from '../../web/horse/rig-bend'
 import {neutral} from '../../content/horse'
@@ -66,6 +66,11 @@ for(let f=0;f<=1;f+=.05)assert(Object.values(hoofForm(true,2,.9,f)).every(x=>Mat
 // The report of the core says what kind of jump it was.
 assert.deepEqual(formOf(undefined),none)
 assert.equal(formOf({off:-.9}).deep,1);assert.equal(formOf({off:.8}).long,1);assert.equal(formOf({off:0},.1).tired,1)
+
+const told=[{type:3,tick:100,index:0,jump:{off:0,up:4,impulsion:.8}},{type:5,tick:140,index:0},{type:22,tick:300,index:1},{type:3,tick:320,index:1,jump:{off:-.2,up:4,impulsion:.8}}],tall=()=>1.2
+assert.equal(formAt(told,99,tall),good);assert.equal(formAt(told,310,tall).deep,0);assert.equal(formAt(told,320,tall).deep,.5)
+assert(formAt(told,320,tall).over>formAt(told,319,tall).over+.1)
+assert.equal(formAt([{type:3,tick:5,index:0}],9,tall),good)
 
 // Six horses, and one for every record.
 assert.equal(styles[0],still);assert.deepEqual({...plain},{round:1,tight:0,twist:0,fling:1})

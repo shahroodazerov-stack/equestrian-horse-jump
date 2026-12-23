@@ -52,6 +52,20 @@ export function formOf(jump:Partial<Jump>|undefined,tank=1,height=1,shy=false):F
  }
 }
 
+// The same for any moment of a ride or a replay, from what has happened up to it.
+// Take-off 3, rail touched 5, rail down 6, a short stride put in 22, one left out 23.
+// Rides before 22 tell nothing of this and get a good jump.
+type Told={type:number,tick:number,index?:number,jump?:Partial<Jump>}
+export function formAt(events:readonly Told[],tick:number,height:(gate:number)=>number,tank=1):Form{
+ let i=events.length-1
+ while(i>=0&&(events[i].tick>tick||events[i].type!==3))i--
+ if(i<0||!events[i].jump)return good
+ const e=events[i];let shy=false,short=false,left=false
+ for(let k=i-1;k>=0&&events[k].type!==3;k--){const {type}=events[k];shy||=type===5||type===6;short||=type===22;left||=type===23}
+ const f=formOf(e.jump,tank,height(e.index??0),shy)
+ return {...f,deep:Math.max(f.deep,short?.5:0),long:Math.max(f.long,left?.5:0)}
+}
+
 // ---- Which horse ---------------------------------------------------------------
 // What belongs to the horse and not to this one jump. style-table.ts has the horses.
 export type Manner={
