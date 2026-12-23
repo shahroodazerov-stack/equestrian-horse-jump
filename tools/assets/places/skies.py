@@ -15,7 +15,9 @@ SKIES = {13: ('kloppenheim_03', sun(4.6, clear, 1.4, 1.53)), 14: ('-kloofendal_4
  17: ('aristea_wreck', sun(4.4, clear, 1.45, 1.53)), 18: ('-sunflowers', sun(4.9, clear, 1.2, 1.50)), 19: ('-kloofendal_38d_partly_cloudy', sun(4.9, clear, 1.2, 1.48)), 20: ('-pizzo_pernice', sun(5.3, clear, 1.08, 1.41)), 21: ('kloppenheim_07', sun(3.9, soft, 1.6, 1.60)),
  22: ('farm_field', sun(4.7, clear, 1.3, 1.53)), 23: ('scythian_tombs', sun(4.6, gold, 1.0, 1.71)), 24: ('citrus_orchard', sun(4.4, gold, 1.15, 1.71)), 25: ('qwantani', sun(5.1, warm, .98, 1.53)), 26: ('-rustig_koppie', sun(5.0, warm, 1.0, 1.62)),
  # Golden hour, for the evening classes.
- 27: ('qwantani_sunset', sun(5.4, late, .66, 1.86)), 28: ('drackenstein_quarry', sun(5.2, late, .70, 1.86)), 29: ('wasteland_clouds', sun(5.4, late, .68, 1.86))}
+ 27: ('qwantani_sunset', sun(5.4, late, .66, 1.86)), 28: ('drackenstein_quarry', sun(5.2, late, .70, 1.86)), 29: ('wasteland_clouds', sun(5.4, late, .68, 1.86)),
+ # Bad weather: rain clouds, a closed grey sky, and an evening that clears. web/light/skies.ts says when.
+ 30: ('overcast_soil', sun(.10, [.98, 1, 1.03], 2.0, 1.75, False)), 31: ('mud_road', sun(.42, [1, 1, .98], 2.7, 1.62, False)), 32: ('industrial_sunset', sun(3.6, gold, 1.0, 1.75))}
 # Photographed at dawn or dusk with the first stars out.
 STARRY = {'kloppenheim_07'}
 # A camera set for the sun leaves the rest of an evening sky grey. Give back
