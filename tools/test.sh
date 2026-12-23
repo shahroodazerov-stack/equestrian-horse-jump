@@ -1,8 +1,6 @@
-#!/bin/bash
-set -eu
-outdir="$(mktemp -d)"
-g++ -std=c++17 -ffp-contract=off -O2 tests/native.cpp -o "$outdir/native"
-"$outdir/native"
+# The list of tests that tools/tests.mjs runs, one command a line, in any order.
+# New tests go to tests/<department>/<name>.test.ts instead and need no line here.
+bash tools/native.sh
 npx --no-install tsc
 npx --no-install tsx tests/accept.ts
 npx --no-install tsx tests/contact.ts

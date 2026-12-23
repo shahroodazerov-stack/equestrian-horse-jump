@@ -1,0 +1,54 @@
+# Runs on every pull request and every merge. Everything goes side by side, so
+# the answer is there in a few minutes. docs/threads.md says how to run the same
+# checks on your own machine.
+name: Checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+env:
+  CHROME: /usr/bin/google-chrome
+jobs:
+  tests:
+    name: Tests ${{ matrix.part }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1/4, 2/4, 3/4, 4/4]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: {node-version: 24, cache: npm}
+      - run: npm ci --no-audit --no-fund
+      - run: node tools/tests.mjs ${{ matrix.part }}
+  pages:
+    name: Every page
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: {node-version: 24, cache: npm}
+      - run: npm ci --no-audit --no-fund
+      - run: node tools/pages.mjs
+  game:
+    name: Packed game opens and a round begins
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: {node-version: 24, cache: npm}
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - run: mkdir -p /tmp/pictures && node tests/start.mjs /tmp/pictures
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with: {name: pictures, path: /tmp/pictures, retention-days: 7}
