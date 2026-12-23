@@ -11,11 +11,13 @@ export const seasonOf=(at:Moment)=>Math.floor(at/52),weekOf=(at:Moment)=>at-52*M
 
 // All scales run from 0 to 100. On those of character and training 50 is the
 // horse of every ride before there was a yard, and changes nothing.
-export const tempers=['calm','bold','friendly','quick'] as const        // the other ends: hot, careful, proud, slow
+// The other ends are hot, timid, careless, proud and slow. Bold and careful are
+// two things: the best horses are both.
+export const tempers=['calm','bold','careful','friendly','quick'] as const
 export const skills=['strength','stamina','supple','rideable','technique','courage'] as const
 export type Temper=(typeof tempers)[number]
 export type Skill=(typeof skills)[number]
-export type Four=[number,number,number,number]
+export type Five=[number,number,number,number,number]
 export type Six=[number,number,number,number,number,number]
 export type Seven=[number,number,number,number,number,number,number]
 
@@ -42,12 +44,13 @@ export type Life={
  sire:string,dam:string           // keys of the stud book, or '' where the papers are lost
  genes:string                     // written by web/yard/genes
  face:string,legs:[string,string,string,string]
- frame:number,stride:number       // which of the six shapes, which of the three strides
+ frame:number                     // which of the six shapes
+ stride:number                    // natural length of the canter, 0 short to 100 long
  size:number                      // centimetres at the withers when grown
- nature:Four                      // the character it was born with, which its foals inherit
- drift:Four                       // what life has made of it, at most 20 either way
+ nature:Five                      // the character it was born with, which its foals inherit
+ drift:Five                       // what life has made of it, at most 20 either way
  likes:[string,string,string],fears:[string,string,string]
- known:number                     // bits: likes 0-2, fears 3-5, tempers 6-9. What the player has found out
+ known:number                     // bits: likes 0-2, fears 3-5, tempers 6-10. What the player has found out
  trust:number                     // in you. 50 is a horse that does its job for anyone
  sour:number                      // grows in a box and goes in a field
  skill:Six,cap:Six                // where it stands and how far it can come
@@ -97,19 +100,30 @@ export function remember(l:Life,thing:string,by:number,at:Moment){
  return l
 }
 
-// What the ride reads. Neutral for a horse without a life, so that old rides
-// stay what they were. Riding decides what each of them does.
-export type Mind={trust:number,calm:number,bold:number,careful:number,quick:number,strength:number,stamina:number,supple:number,rideable:number,technique:number,courage:number,sour:number,shy:[thing:string,feeling:number][]}
-export const plain:Mind={trust:50,calm:50,bold:50,careful:50,quick:50,strength:50,stamina:50,supple:50,rideable:50,technique:50,courage:50,sour:0,shy:[]}
-export function mindOf(l:Life|undefined,at:Moment):Mind{
- if(!l)return plain
- const t=(k:Temper)=>temper(l,k),[strength,stamina,supple,rideable,technique,courage]=l.skill
- // Oats without work make any horse hotter.
- const fed=clamp(t('calm')-heat(l))
- const things=new Set([...l.likes,...l.fears,...l.memory.map(m=>m[0])])
- return {trust:l.trust,calm:fed,bold:t('bold'),careful:clamp(100-t('bold')*.6-20+technique*.2),quick:t('quick'),strength,stamina,supple,rideable,technique,courage,sour:l.sour,
-  shy:[...things].map(k=>[k,Math.round(feeling(l,k,at))] as [string,number]).filter(q=>Math.abs(q[1])>=15)}
+// The simulation knows three strides: even, long and short.
+export const buildOf=(l:Life)=>l.stride>66?1:l.stride<34?2:0
+
+// What the ride reads: the eight traits of Riding, whole numbers, 50 a decent
+// national horse and 90 a championship horse. Everything the yard does for a
+// horse ends here, because only this is felt in the saddle. Each row says how
+// much of a trait comes from which quality.
+export type Traits={power:number,scope:number,care:number,courage:number,temper:number,stamina:number,stride:number,trust:number}
+const shares:Record<'power'|'scope'|'care'|'courage'|'stamina',Partial<Record<Skill|Temper,number>>>={
+ power:{strength:.80,technique:.20},
+ scope:{strength:.35,supple:.35,technique:.30},
+ care:{careful:.65,technique:.35},
+ courage:{courage:.60,bold:.40},
+ stamina:{stamina:1}
 }
+export function traitsOf(l:Life,at:Moment):Traits{
+ const of=(k:string)=>(tempers as readonly string[]).includes(k)?temper(l,k as Temper):skill(l,k as Skill)
+ const mixed=(k:keyof typeof shares)=>Object.entries(shares[k]).reduce((n,[q,w])=>n+w*of(q),0),whole=(n:number)=>Math.round(clamp(n))
+ const sore=clamp(60-l.body.legs)*.5+(l.body.hurt&&l.body.hurt[1]>at?20:0),flat=clamp(Math.abs(l.body.weight-50)-12)*.4
+ return {power:whole(mixed('power')-sore-flat),scope:whole(mixed('scope')-sore),care:whole(mixed('care')),courage:whole(mixed('courage')+(l.trust-50)*.2-l.sour*.15-sore*.5),
+  temper:whole(100-temper(l,'calm')+heat(l)+l.sour*.12-(skill(l,'rideable')-50)*.25),stamina:whole(mixed('stamina')-flat),stride:whole(l.stride),trust:whole(l.trust-l.sour*.25)}
+}
+// What it looks at twice, and what it goes past with its ears up.
+export const shyOf=(l:Life,at:Moment)=>[...new Set([...l.likes,...l.fears,...l.memory.map(m=>m[0])])].map(k=>[k,Math.round(feeling(l,k,at))] as [thing:string,feeling:number]).filter(q=>Math.abs(q[1])>=15)
 // Oats that the week does not use up.
 export const heat=(l:Life)=>clamp((l.feed[1]-1.2*l.plan.filter(d=>d>1).length)*6,0,30)
 
@@ -122,7 +136,7 @@ export function sound(l:unknown):l is Life{
  if(!l||typeof l!=='object')return false
  const q=l as Life,b=q.body
  return q.v===1&&num(q.seed,-1e12,1e12)&&[0,1,2].includes(q.sex)&&num(q.born,-52*40,52*400)&&word(q.sire)&&word(q.dam)&&word(q.genes,80)&&word(q.face)&&words(q.legs,4)
-  &&num(q.frame,0,5)&&num(q.stride,0,2)&&num(q.size,90,200)&&row(q.nature,4,0,100)&&row(q.drift,4,-20,20)&&words(q.likes,3)&&words(q.fears,3)&&num(q.known,0,1023)
+  &&num(q.frame,0,5)&&num(q.stride,0,100)&&num(q.size,90,200)&&row(q.nature,5,0,100)&&row(q.drift,5,-20,20)&&words(q.likes,3)&&words(q.fears,3)&&num(q.known,0,2047)
   &&num(q.trust,0,100)&&num(q.sour,0,100)&&row(q.skill,6,0,100)&&row(q.cap,6,0,100)&&row(q.plan,7,0,30)&&row(q.feed,3,0,20)&&num(q.field,0,2)
   &&!!b&&num(b.weight,0,100)&&num(b.shine,0,100)&&num(b.dirt,0,100)&&num(b.legs,0,100)&&[b.shod,b.teeth,b.jab].every(n=>num(n,-52*40,52*400))
   &&(b.hurt===undefined||Array.isArray(b.hurt)&&word(b.hurt[0])&&num(b.hurt[1],-1e5,1e5)&&num(b.hurt[2],-1,3))
