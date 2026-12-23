@@ -2,39 +2,68 @@
 // render lock. For judging a pose while working on it; what counts is stride.mjs.
 //   npx tsx tools/shoot/clay.ts OUT.png jump side
 //   npx tsx tools/shoot/clay.ts OUT.png canter behind '{"style":2,"times":[0,0.1,0.2]}'
-// What: walk, trot, canter, jump. Where from: side, behind, top. The rest as JSON:
-// times in seconds, form {"deep":1}, style 0 to 5, turn -1 to 1, cols, W, H. The rider
-// is drawn as sticks along the joints, the front rail as a blue post.
+//   npx tsx tools/shoot/clay.ts OUT.png canter side+behind '{"feel":{"type":21,"value":0.8,"side":1}}'
+// What: walk, trot, canter, jump, stand. Where from: side, behind, quarter, top, front, or two of
+// them with a plus, one row each. The rest as JSON: times in seconds, form {"deep":1},
+// style 0 to 5, turn -1 to 1, cols, W, H. The rider is drawn as sticks along the joints,
+// the front rail as a blue post.
+// feel is an event of the ride by its number in content/ride-events.ts, at second nought,
+// with the dip of the body that the core gives it from revision 22 on. look, tank, heat
+// and hand are the state beside it. idle is the seed of a horse that stands in the yard.
+// ride is a file with moments of a real ride: {events,course,version,from,e,frames} as
+// they come out of a Run, one frame a tick, times counted from the event e.
 import {readFileSync,writeFileSync} from 'node:fs'
 import {deflateSync} from 'node:zlib'
 import * as T from 'three'
 import {mare} from '../../tests/rig-canvas'
 import {Run} from '../../web/run'
 import {schooling} from '../../content/courses'
+import {St,stateSize} from '../../content/ride-events'
 import {styles} from '../../web/horse/style-table'
 import {good} from '../../web/horse/jump-form'
+import {calm,follow,type Told} from '../../web/horse/reactions'
 
 const {pair}=await import('../../web/pair')
-const [out='clay.png',what='jump',from='side',more='{}']=process.argv.slice(2),o=JSON.parse(more)
-const actor=pair(await mare(false),0,0,true,schooling)
+const [out='clay.png',what='jump',view='side',more='{}']=process.argv.slice(2),o=JSON.parse(more)
+type Frame={s:Float32Array,touch:number,prepared:number,turn:number,look:{head:number,eye:number},shoes:number[],version:number}
+const told=o.ride?JSON.parse(readFileSync(o.ride,'utf8')):undefined,course=told?.course??schooling
+const actor=pair(await mare(o.low??false),0,0,true,course)
 actor.way.form={...good,...o.form};if(o.style!==undefined)actor.way.manner=styles[o.style]
 const ride=JSON.parse(readFileSync('public/rounds.json','utf8')).find((r:{id:string})=>r.id==='balanced');ride.c=schooling;ride.version=14
 const run=new Run(new WebAssembly.Module(readFileSync('public/ride.wasm')),schooling,0,ride.help,0,0,ride)
 // Where the first steady stride of each gait begins in this ride, and how long it is.
-const [begin,long]=({jump:[781,0],trot:[230,87],canter:[432,75],walk:[60,100]} as Record<string,[number,number]>)[what]
-const times:number[]=o.times??(what==='jump'?[-.17,-.08,.01,.06,.11,.21,.38,.55,.72,.87,1.01,1.14]:Array.from({length:12},(_,i)=>i*long/1440))
-const W=o.W??420,H=o.H??300,cols=o.cols??4,rows=Math.ceil(times.length/cols),img=new Uint8Array(W*cols*H*rows*3).fill(120)
+const [begin,long]=({jump:[781,0],trot:[230,87],canter:[432,75],walk:[60,100],stand:[0,0]} as Record<string,[number,number]>)[what]
+const times:number[]=o.times??(what==='jump'?[-.17,-.08,.01,.06,.11,.21,.38,.55,.72,.87,1.01,1.14]:o.feel||told?[0,.1,.2,.35,.55,.85]:Array.from({length:12},(_,i)=>i*long/1440))
+const feel:Told|undefined=o.feel&&{tick:begin,value:.8,...o.feel}
+// What the core does with the body when it happens: metres, radians and seconds.
+const dips:Record<number,(a:number)=>number[]>={25:a=>[-.15*a,-.19*a,.34+.5*a],26:a=>[-.06*a,.05*a,.42],31:a=>[.07*a,-.20*a,.5]}
+function frame(t:number):Frame{
+ if(told){const f=told.frames[Math.round(told.e.tick+120*t)-told.from];return {...f,touch:f.touch??Infinity,s:Float32Array.from(f.s),version:told.version}}
+ run.seek(Math.round(begin+(feel?(t%.625+.625)%.625:t)*120))
+ const s=new Float32Array(stateSize);s.set(run.s);s[St.Tank]=o.tank??1;s[St.Heat]=o.heat??.2;s[St.Hand]=o.hand??.3;s[St.LookHow]=o.look??0;s[St.Seat]=1
+ if(feel){
+  s[0]=begin+t*120
+  const [up,tilt,span]=dips[feel.type]?.(feel.value!)??[0,0,1],h=t>0&&t<span?Math.sin(Math.PI*t/span)**2:0;s[16]+=up*h;s[18]+=tilt*h
+ }
+ return {s,touch:run.landingAt(),prepared:run.prepared,turn:o.turn??run.leanAt(),look:run.lookAt(),shoes:run.shoesAt(),version:run.rec.version}
+}
+const views=view.split('+'),W=o.W??420,H=o.H??300,cols=o.cols??(views.length>1?times.length:4),deep=Math.ceil(times.length/cols),rows=deep*views.length,img=new Uint8Array(W*cols*H*rows*3).fill(120)
+views.forEach((from,row)=>{
 const cam=new T.PerspectiveCamera(from==='side'?27:24,W/H,.1,100)
 if(from==='side'){cam.position.set(.12,1.35,9);cam.lookAt(.12,1.35,0)}
-else if(from==='behind'){cam.position.set(-6.2,1.9,.2);cam.lookAt(0,1.05,0)}
+else if(from==='behind'){cam.position.set(-6.4,2.7,.2);cam.lookAt(0,1.22,0)}
+else if(from==='quarter'){cam.position.set(-4.9,2.6,3.5);cam.lookAt(.05,1.26,0)}
+else if(from==='front'){cam.position.set(6.2,1.9,.2);cam.lookAt(0,1.15,0)}
 else{cam.position.set(-.2,8,0);cam.up.set(1,0,0);cam.lookAt(-.2,0,0)}
 cam.updateMatrixWorld();cam.updateProjectionMatrix()
 const g=actor.horse.geometry,n=g.attributes.position.count,index=g.index!.array,end=Math.min(index.length,g.drawRange.count)
 const at=new Float32Array(n*3),seen=new Float32Array(n*3),up=new Float32Array(n*3),v=new T.Vector3(),a=v.clone(),b=v.clone(),c=v.clone()
-const sun=new T.Vector3(from==='behind'?-.6:.25,.75,from==='behind'?.35:.6).normalize()
+const sun=new T.Vector3(from==='behind'||from==='quarter'?-.6:.25,.75,from==='behind'||from==='quarter'?.35:.6).normalize()
 times.forEach((t,k)=>{
- run.seek(Math.round(begin+t*120));const s=run.s,X=k%cols*W,Y=Math.floor(k/cols)*H,near=new Float32Array(W*H).fill(1e9)
- actor.pose(s,s[0]/120,0,run.landingAt(s),false,run.prepared,o.turn??run.leanAt(s),run.lookAt(),run.rec.version,run.shoesAt())
+ const {s,touch,prepared,turn,look,shoes,version}=frame(t),X=k%cols*W,Y=(row*deep+Math.floor(k/cols))*H,near=new Float32Array(W*H).fill(1e9)
+ if(told||feel||o.look||o.tank!==undefined||o.heat)follow(actor.way,told?{events:told.events,c:course,version}:{events:feel?[feel]:[],c:course,version:22},s)
+ if(o.plain)actor.way.mood=calm
+ actor.pose(s,s[0]/120,0,touch,false,prepared,turn,look,version,shoes)
  actor.root.position.set(0,0,0);actor.root.rotation.set(0,0,0);actor.root.updateMatrixWorld(true)
  const dot=(x:number,y:number,z:number,r:number,gr:number,bl:number)=>{if(x<0||y<0||x>=W||y>=H||near[y*W+x]<=z)return;near[y*W+x]=z;const i=((Y+y)*W*cols+X+x)*3;img[i]=r;img[i+1]=gr;img[i+2]=bl}
  for(let i=0;i<n;i++){actor.horse.getVertexPosition(i,v).toArray(at,3*i);const z=-a.copy(v).applyMatrix4(cam.matrixWorldInverse).z;v.project(cam);seen[3*i]=(v.x+1)/2*W;seen[3*i+1]=(1-v.y)/2*H;seen[3*i+2]=z}
@@ -52,6 +81,17 @@ times.forEach((t,k)=>{
    dot(x,y,w0*seen[p+2]+w1*seen[q+2]+w2*seen[r+2],235*l,190*l,150*l)
   }
  }
+ // The tail hangs on the ribs. Its locks are flat, so both sides are lit.
+ {
+  const m=actor.tail.mesh,q=m.geometry.attributes.position,list=m.geometry.index!.array,e=new Float32Array(q.count*3)
+  for(let i=0;i<q.count;i++){v.fromBufferAttribute(q,i).applyMatrix4(m.matrixWorld);const z=-a.copy(v).applyMatrix4(cam.matrixWorldInverse).z;v.project(cam);e.set([(v.x+1)/2*W,(1-v.y)/2*H,z],3*i)}
+  for(let i=0;i<list.length;i+=3){
+   const [p,r,u]=[list[i]*3,list[i+1]*3,list[i+2]*3],[x0,y0,x1,y1,x2,y2]=[e[p],e[p+1],e[r],e[r+1],e[u],e[u+1]],area=(x1-x0)*(y2-y0)-(x2-x0)*(y1-y0),l=60+40*((i*.618)%1)
+   if(Math.abs(area)>1e-9)for(let y=Math.max(0,Math.floor(Math.min(y0,y1,y2)));y<=Math.min(H-1,Math.max(y0,y1,y2));y++)for(let x=Math.max(0,Math.floor(Math.min(x0,x1,x2)));x<=Math.min(W-1,Math.max(x0,x1,x2));x++){
+    const w0=((x1-x)*(y2-y)-(x2-x)*(y1-y))/area,w1=((x2-x)*(y0-y)-(x0-x)*(y2-y))/area,w2=1-w0-w1;if(w0>=0&&w1>=0&&w2>=0)dot(x,y,w0*e[p+2]+w1*e[r+2]+w2*e[u+2],l,.7*l,.55*l)
+   }
+  }
+ }
  const stick=(p:T.Vector3,q:T.Vector3,thick:number,[r,gr,bl]:number[])=>{
   for(let u=0;u<=1;u+=.01){
    v.lerpVectors(p,q,u);const z=-a.copy(v).applyMatrix4(cam.matrixWorldInverse).z;v.project(cam)
@@ -63,9 +103,10 @@ times.forEach((t,k)=>{
  stick(actor.torso.position,actor.face.position,.10,coat)
  for(const l of actor.limbs){stick(l.thigh.position,l.shin.position,.07,white);stick(l.shin.position,l.shoe.position,.05,[20,20,20]);stick(l.arm.position,l.sleeve.position,.04,coat);stick(l.sleeve.position,l.hand.position,.035,coat)}
  if(from!=='top')stick(new T.Vector3(-3,0,0),new T.Vector3(3,0,0),.004,[60,90,50])
- if(what==='jump'&&from==='side')for(const f of [schooling.g[s[46]],schooling.g[s[24]]])if(f?.k){
+ if((what==='jump'||told)&&from==='side')for(const f of [course.g[s[46]],course.g[s[24]]])if(f?.k){
   const x=Math.sin(s[3])*(f.p[0]-s[1])+Math.cos(s[3])*(f.p[1]-s[2]);if(Math.abs(x)<3)stick(new T.Vector3(x,0,1.2),new T.Vector3(x,f.h,1.2),.03,[40,80,200])
  }
+})
 })
 // A PNG by hand: one filter byte of nought before every line.
 const crc=(d:Uint8Array)=>{let h=-1;for(const x of d){h^=x;for(let i=0;i<8;i++)h=h>>>1^(h&1?0xedb88320:0)}return (h^-1)>>>0}
