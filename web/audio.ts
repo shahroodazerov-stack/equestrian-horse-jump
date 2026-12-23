@@ -47,6 +47,9 @@ function fallback(h:Hit){
  }
  return pcm
 }
+// How much the ring is raised before the compressor. The clicks of the menu and
+// the calls to the rider get half of it.
+const lifted=3
 // The rider's own sounds and those of the ground have a slider each. The stand
 // has its own bus and is not in `ground`, however loud the rail was.
 export const busOf=(kind:Hit['kind']):Bus=>kind==='breath'||kind==='leather'||kind==='buckle'?'horse':'ground'
@@ -116,7 +119,10 @@ export class ArenaAudio{
   out.threshold.value=-8;out.knee.value=8;out.ratio.value=5;out.attack.value=.003;out.release.value=.22
   this.fx=a.createGain();this.music=a.createGain();this.amb=a.createGain()
   this.fx.gain.value=0;this.music.gain.value=0
-  this.fx.connect(out);this.music.connect(out);for(const key of ['ground','horse','space','bell','cue'] as const){
+  // The ring is mixed with room for the loudest fall of a pole. The lift brings
+  // a round to the level of a broadcast, and the compressor holds the falls.
+  const lift=a.createGain();lift.gain.value=lifted;this.fx.connect(lift).connect(out)
+  this.music.connect(out);for(const key of ['ground','horse','space','bell','cue'] as const){
    const bus=this.channels[key]=a.createGain();bus.connect(this.fx)
   }
   // Keep procedural audio available offline.
@@ -140,7 +146,7 @@ export class ArenaAudio{
   const now=this.a.currentTime
   const change=(node:GainNode,v:number)=>node.gain.setTargetAtTime(v,now,.018)
   change(this.fx!,c.mute?0:c.master*c.fx*.86);change(this.music!,c.mute?0:c.master*c.music*.56)
-  for(const key of Object.keys(this.channels) as Bus[])change(this.channels[key],c[`${key}Mix`])
+  for(const key of Object.keys(this.channels) as Bus[])change(this.channels[key],c[`${key}Mix`]*(key==='cue'?.58:1))
   this.compressor.threshold.setTargetAtTime(c.quiet?-24:-8,now,.02)
   this.compressor.ratio.setTargetAtTime(c.quiet?9:5,now,.02)
   this.correction=c.offsetMs/1000

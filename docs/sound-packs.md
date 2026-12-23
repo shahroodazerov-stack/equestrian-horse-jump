@@ -73,3 +73,7 @@ A rub is 0.1 to 3 cm deep and a knock 3 to 39 cm, most of them under 13. `force`
 The first run fetches the 47 previews and checks each against its digest. `measure.py` draws waveform and spectrogram of every take beside a real recording and writes a table with attack, length, centre and strong partials. `round.mjs` plays a whole ride through the engine of the game into a file and lists every sound with its time, take, level and place between the moments of the ride.
 
 `tests/sound/takes.test.ts` rides thirty rounds and checks that no moment is missing or doubled, that no take follows itself and that a seek repeats it. `tests/sound/packs.mjs` decodes the packs in Chromium and checks that every take starts at once and that the game plays without them.
+
+## How loud a round is
+
+The ring is mixed with room for the loudest fall of a pole and raised by a factor of three before the compressor. A round at Aachen comes out at about −23 LUFS with its highest peak just under 0 dBFS, which is the level of a television broadcast. The clicks of the menu and the calls to the rider get about half of the lift. Measure a change with `tools/sound/round.mjs OUT.mp3 '{…}' --wav` and `ffmpeg -i OUT.wav -af ebur128=peak=true -f null -`.
