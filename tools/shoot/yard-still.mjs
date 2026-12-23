@@ -6,7 +6,7 @@
 // Writes PNG. tools/assets/yard/stills.py turns them into public/stable/still-*.webp.
 import {chromium} from 'playwright'
 const [out,only]=process.argv.slice(2),base=process.env.BASE||'http://127.0.0.1:5183/',k=Number(process.env.K||1)
-const sizes={wide:[2240,960],tall:[912,960]},hours={day:[12.6,12],evening:[18.3,12],lamp:[21.6,12]}
+const sizes={wide:[2240,960],tall:[896,960]},hours={day:[12.6,12],evening:[18.3,12],lamp:[21.6,12]}
 const browser=await chromium.launch({executablePath:process.env.CHROME||'/opt/pw-browsers/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--use-angle=swiftshader']})
 try{for(const [shape,[W,H]] of Object.entries(sizes)){
  if(only&&only!==shape)continue
