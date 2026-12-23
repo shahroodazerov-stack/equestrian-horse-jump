@@ -326,5 +326,5 @@ export function loose(model:T.Object3D,{look,who,low=false,build=grown,shape=0}:
   tail.set(t,0,0,0,0,0,0,Infinity,1,0,dock)
   return c
  }
- return {root,horse,head,body,feet,skeleton,mane,tail:tail.mesh,material,state,film,pose,who,look}
+ return {root,horse,head,body,feet,skeleton,mane,limber:(g:T.BufferGeometry)=>limber(g,from,first,one),tail:tail.mesh,material,state,film,pose,who,look}
 }

@@ -15,7 +15,7 @@ export async function stage(r:T.WebGLRenderer,models:Models,still:Float32Array,q
  const {low}=quality,barn=await stableSet(r,models,still,quality),{world,camera}=barn,horses:Loose[]=[]
  const target=new T.Vector3()
  return {
-  world,camera,low,horses,sun:barn.sun,heading:-barn.heading,
+  world,camera,low,horses,light:models.light,sun:barn.sun,heading:-barn.heading,
   // A second horse shares the maps of the first and nothing else.
   add(look:Horse,who:Temper,build?:Build,shape=0){
    const h=withDetail(low,()=>loose(low&&models.light?models.light:models.full,{look,who,low,build,shape}))

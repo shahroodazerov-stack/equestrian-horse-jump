@@ -1,0 +1,110 @@
+// Dust in the coat and the shine under it. One small picture for each horse
+// keeps, centimetre by centimetre, how much dust is left and which way the hair
+// was last laid. The brush changes it, the shader shows it.
+import * as T from 'three'
+import {rand,clip} from '../../mesh'
+import {ease} from '../loose'
+import type {Loose} from '../loose'
+import type {Region} from '../hands'
+
+const W=270,H=226,left=-1.08,scale=100            // a centimetre to the cell, seen from the side
+const cell=(x:number,y:number)=>[(x-left)*scale,y*scale] as const
+// Names for the parts of a horse, from a point on the standing body.
+export function regionOf(p:T.Vector3):Region{
+ const {x,y}=p
+ if(y<.86&&Math.abs(p.z)>.04)return 'legs'
+ if(Math.hypot(x-1.06,(y-2.03)*1.1)<.13)return 'poll'
+ if(x>1.05-.45*(y-1.75)&&y>1.36&&x>.98)return 'face'
+ if(x>.18&&x<.56&&y>1.52)return 'withers'
+ if(x>.42+.55*Math.max(0,1.62-y)&&y>1.33)return 'neck'
+ if(x>.30)return 'shoulder'
+ if(x<-.46)return 'croup'
+ return y>1.38?'back':y<1.12?'belly':'back'
+}
+export type Coat=ReturnType<typeof dusty>
+// `soil` from 0 to 1: how it spent the night. `shine`: what good weeks left.
+export function dusty(l:Loose,soil:number,seed=1,shine=.2){
+ const data=new Uint8Array(W*H*4),r=rand(seed*977+13),map=new T.DataTexture(data,W,H,T.RGBAFormat)
+ map.magFilter=map.minFilter=T.LinearFilter
+ // It lay on one side. There the dust is thick, with a cake of mud at the
+ // hip, the elbow and the hock.
+ const cakes=Array.from({length:9},(_,i)=>{const side=r()<.72?1:0,spot=[[-.72,1.22,.17],[-.60,.98,.13],[.30,.98,.14],[.55,1.10,.11],[-.80,.62,.09],[-.15,.98,.20],[.75,1.45,.09],[-.86,1.02,.10],[.60,.60,.07]][i];return {side,x:spot[0]+.1*(r()-.5),y:spot[1]+.1*(r()-.5),r:spot[2]*(.6+.7*r())}})
+ const grid=Array.from({length:80*80},r),noise=(x:number,y:number)=>{const i=Math.floor(x),j=Math.floor(y),f=ease(x-i),g=ease(y-j),at=(a:number,b:number)=>grid[((a%80+80)%80)*80+(b%80+80)%80];return (at(i,j)*(1-f)+at(i+1,j)*f)*(1-g)+(at(i,j+1)*(1-f)+at(i+1,j+1)*f)*g}
+ for(let j=0;j<H;j++)for(let i=0;i<W;i++){
+  const x=i/scale+left,y=j/scale,k=4*(j*W+i),n=.55*noise(x*9,y*9)+.3*noise(x*23+7,y*23)+.15*noise(x*61,y*61+3)
+  for(let s=0;s<2;s++){
+   let d=.16+.40*clip((y-1.35)/.35)+.22*clip((1.0-y)/.6)+(s?.22:0)
+   // In drifts, as the straw let go of it.
+   d*=clip(-.55+2.9*n,.10,1.7)
+   for(const c of cakes)if(c.side===s)d+=.75*ease(1.25-Math.hypot(x-c.x,(y-c.y)*.8)/c.r+.9*(n-.5))
+   data[k+2*s]=Math.round(255*clip(d*soil*(x>1.0?.45:1)));data[k+2*s+1]=Math.round(128+100*shine)
+  }
+ }
+ map.needsUpdate=true
+ const material=l.material,before=material.onBeforeCompile.bind(material),key=material.customProgramCacheKey.bind(material)
+ const twitch={value:new T.Vector4(0,0,0,0)},clock={value:0}
+ material.onBeforeCompile=(s,q)=>{
+  before(s,q);Object.assign(s.uniforms,{coatMap:{value:map},twitch_:twitch,clock_:clock})
+  s.vertexShader='varying vec3 dustAt;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n dustAt=position;')
+  s.fragmentShader=`varying vec3 dustAt;uniform sampler2D coatMap;uniform vec4 twitch_;uniform float clock_;float dust_,laid_,cake_,grit_;
+   float dh_(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
+   float dn_(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(dh_(i),dh_(i+vec3(1,0,0)),f.x),mix(dh_(i+vec3(0,1,0)),dh_(i+vec3(1,1,0)),f.x),f.y),mix(mix(dh_(i+vec3(0,0,1)),dh_(i+vec3(1,0,1)),f.x),mix(dh_(i+vec3(0,1,1)),dh_(i+vec3(1,1,1)),f.x),f.y),f.z);}
+  `+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+   {
+    vec4 c_=texture2D(coatMap,vec2((dustAt.x+1.08)/2.70,dustAt.y/2.26));vec2 own_=mix(c_.ba,c_.rg,smoothstep(.02,-.02,dustAt.z));
+    float far_=smoothstep(.0012,.006,length(fwidth(dustAt)));
+    grit_=mix(dn_(dustAt*vec3(340.,520.,340.))*.6+dn_(dustAt*vec3(140.,60.,140.))*.4,.5,far_*.7);
+    float n_=dn_(dustAt*31.)*.6+dn_(dustAt*83.)*.4;
+    laid_=own_.y*2.-1.;dust_=clamp(own_.x*1.15-.25*(n_-.4)*step(.02,own_.x),0.,1.);
+    // Dust sits on the tips of the hair. Mud holds them together in scales.
+    cake_=smoothstep(.62,.86,dust_+.42*(n_-.5));
+    float shows_=dust_*mix(.38+.95*grit_,1.,far_*.6);
+    vec3 tone_=mix(vec3(.300,.240,.172),vec3(.170,.122,.078)*(.72+.6*n_),cake_);
+    float light_=dot(diffuseColor.rgb,vec3(.3,.6,.1));tone_=mix(tone_,tone_*.62,smoothstep(.2,.45,light_));
+    diffuseColor.rgb=mix(diffuseColor.rgb,tone_,clamp(shows_*.60+cake_*.34,0.,.92));
+    // Brushed the wrong way the roots show, and they are darker and duller.
+    diffuseColor.rgb*=1.-.22*max(0.,-laid_)*(.6+.8*grit_);
+    #ifdef HIDE_RICH
+     hideDye=diffuseColor.rgb;
+    #endif
+   }`).replace('#include <metalnessmap_fragment>',`#include <metalnessmap_fragment>
+   roughnessFactor=clamp(roughnessFactor+.42*dust_+.16*max(0.,-laid_)-.13*max(0.,laid_)*(1.-dust_),.2,1.);
+   `).replace('#include <clearcoat_normal_fragment_begin>',`
+   {
+    // Ruffled hair stands in tufts. A twitch runs over the skin in rings.
+    vec2 d_=vec2(dn_(dustAt*vec3(150.,55.,150.))-.5,dn_(dustAt*vec3(150.,55.,150.)+9.)-.5);
+    float rough_=max(0.,-laid_)*.75+cake_*.55;normal=normalize(normal+rough_*(d_.x*normalize(cross(normal,vec3(0.,1.,.01)))+d_.y*vec3(0.,1.,0.)));
+    if(twitch_.w>.001){
+     float r_=length(dustAt-twitch_.xyz),h_=twitch_.w*.0042*sin(r_*190.-clock_*70.)*exp(-r_*r_*120.);
+     vec3 P_=-vViewPosition,q0=dFdx(P_),q1=dFdy(P_),r1=cross(q1,normal),r2=cross(normal,q0);float det_=dot(q0,r1);
+     normal=normalize(abs(det_)*normal-sign(det_)*(dFdx(h_)*r1+dFdy(h_)*r2));
+    }
+   }
+   #include <clearcoat_normal_fragment_begin>`).replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>
+   material.specularColor*=(1.-.80*dust_)*(1.+.55*max(0.,laid_))*(1.-.45*max(0.,-laid_));material.sheenColor*=1.+.25*dust_;`)
+ }
+ material.customProgramCacheKey=()=>key()+'-dusty';material.needsUpdate=true
+ const at=(x:number,y:number,side:number)=>{const [u,v]=cell(x,y),i=Math.round(u),j=Math.round(v);return i<0||j<0||i>=W||j>=H?-1:4*(j*W+i)+(side<0?0:2)}
+ return {
+  map,twitch,clock,
+  dust(p:T.Vector3){const k=at(p.x,p.y,p.z);return k<0?0:data[k]/255},
+  laid(p:T.Vector3){const k=at(p.x,p.y,p.z);return k<0?0:data[k+1]/127.5-1},
+  // One touch of the brush: where, how wide, how firm, and whether it went
+  // with the hair (1) or against it (-1). Returns the dust that came out.
+  stroke(p:T.Vector3,wide:number,firm:number,lay:number){
+   const [u,v]=cell(p.x,p.y),R=wide*scale,out={dust:0}
+   for(let j=Math.max(0,Math.floor(v-R));j<=Math.min(H-1,v+R);j++)for(let i=Math.max(0,Math.floor(u-R));i<=Math.min(W-1,u+R);i++){
+    const q=Math.hypot(i-u,j-v)/R;if(q>=1)continue
+    const w=(1-ease((q-.55)/.45))*firm
+    for(let s=0;s<2;s++){
+     // Over the back both sides are under the same brush.
+     const near=(p.z<0)===(s===0)?1:Math.abs(p.z)<.06?1-Math.abs(p.z)/.06:0;if(!near)continue
+     const k=4*(j*W+i)+2*s,was=data[k],take=was*clip(w*near*(lay>0?.20:.085)*(was>200?.45:1));data[k]=was-take;out.dust+=take/255
+     data[k+1]+=(128+(lay>0?112:-92)-data[k+1])*clip(w*near*Math.abs(lay)*.24)
+    }
+   }
+   map.needsUpdate=true;return out.dust
+  },
+  dispose(){map.dispose()}
+ }
+}
