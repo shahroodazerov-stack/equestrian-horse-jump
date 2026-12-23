@@ -405,3 +405,27 @@ tr.me .move{color:inherit}
 .bid .offer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1.2rem;align-items:center}
 .bid .offer input{width:100%}
 .market td small{display:block;color:var(--soft)}
+/* The plan of the year. */
+.stopsofyear,.stopsofyear tbody{display:block;width:100%}
+.stopsofyear tr{display:grid;grid-template-columns:2.4rem minmax(0,15rem) minmax(0,1fr);border-top:1px solid var(--line);align-items:baseline}
+.stopsofyear .chapter{display:block;border:0}
+.stopsofyear .home td:last-child{grid-column:2/-1}
+.stopsofyear .chapter th{display:block;text-align:left;border:0;white-space:normal;background:none;padding:1rem 0 .3rem;font-weight:430}
+.stopsofyear tbody:first-child .chapter th{padding-top:.2rem}
+.stopsofyear .chapter b{font:600 1.3rem/1.2 var(--serif);color:var(--white)}
+.stopsofyear .chapter small{margin-left:.8rem;color:var(--soft)}
+.stopsofyear td{padding:.42rem .5rem .42rem 0;border:0;width:auto!important}
+.stopsofyear td:first-child{width:2.2rem;color:var(--soft);padding-left:.3rem;font-variant-numeric:tabular-nums}
+.stopsofyear td:nth-child(3){white-space:normal}
+.career.full .body>.yearplan{flex:none;align-items:start}
+@media (min-width:761px){.career.full .body>.yearplan{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}.yearplan>section:last-child{position:sticky;top:0;max-height:58vh;overflow:auto;scrollbar-width:thin}}
+.stopsofyear td small{margin-left:.6rem;color:var(--soft)}
+.stopsofyear .home td{padding-block:.16rem;color:var(--soft);font-size:.94em}
+.stopsofyear .done td{color:var(--soft)}
+.stopsofyear .to{cursor:pointer}
+.yearplan .venue{display:block;width:100%;aspect-ratio:16/6;object-fit:cover;margin-bottom:.7rem}
+.insteads b .fl{margin-right:.5em}
+.insteads li small{margin-left:.7rem;color:var(--soft)}
+.insteads li p{font-size:.96em;color:var(--soft);margin:0}
+.insteads li{align-items:start}
+@media (max-width:760px){.stopsofyear tr:not(.chapter){grid-template-columns:2.2rem minmax(0,1fr)}.stopsofyear td:nth-child(3){grid-column:2;padding-top:0}.stopsofyear .chapter small{display:block;margin:0}}

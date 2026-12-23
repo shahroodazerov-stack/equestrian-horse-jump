@@ -19,12 +19,13 @@ import {map} from './map'
 import {btn,panel,tabs,ui} from './ui'
 import {blank} from './career/facts'
 import {desk,join} from './career/desk'
-import {pass,propose,renew,type Plan} from './career/plan'
+import {add,drop,pass,propose,renew,swap,type Plan} from './career/plan'
 import {chapterAt} from '../content/season-shape'
 import {settle} from './career/story'
 import {talker} from './career/talk'
 import {passedText,reasons,weekPage} from './career/week'
 import {prizePage,ribbon,type Prize} from './career/pages/prize'
+import {planPage,type Open} from './career/pages/plan'
 import * as M from './career/market'
 import {least,lotPage,told,type Told} from './career/pages/market'
 import {back as harmed} from './career/harm'
@@ -69,6 +70,8 @@ const list=[tr`Week`,tr`Calendar`,tr`Horses`,tr`Rankings`,tr`Record`]
 
 export function careerPages(h:Host){
  let all=false,tab=0,sub:Record<number,number>={},picked='',taking:number[]=[],mount=0,rider=-1,verdict:K.Verdict|undefined,filter=0,sure='',back='home',own=0,leaf:number|undefined
+ // The line of the plan that is open.
+ let line:Open
  // The horse of the market that is looked at, what was said about it, what you would
  // offer, and the three fences that are being ridden with it.
  let lot=-1,heard:Told={},bid=0,trying:{i:number,out?:{say:string[]}}|undefined
@@ -175,22 +178,26 @@ export function careerPages(h:Host){
    return `<button class="showrow" data-act="c-show${s.id}"><img alt="" src="./venues/land-${l.id}-small.webp"><span><b>${l.name}</b><small>${fl(codes[l.flag])}${l.city}, ${l.region}</small></span><span class="far"><b>${metres(t.len)} m</b><small>${tr`${t.g.filter(g=>g.k&&!g.alt).length} fences · ${h.time(t.limit).slice(0,-3)}`}</small></span><span class="far when"><b>${done?done.n?ordinal(done.n):tr`Eliminated`:tr`Week ${s.week}`}</b><small>${s.legs.includes('combined')?tr`With dressage`:dates(s.week)}</small></span></button>`}).join('')}</div>`
  }
  function calendarPage(){
-  const c=life(),y=state();tab=1;back='home';h.page('career','home')
+  const c=life(),y=state();tab=1;back='home';h.page('career','home');redraw=calendarPage
   const mine=y.log.filter(q=>q.s===c.season),cell=(s:Show)=>{
    const res=mine.filter(q=>q.w===s.week&&q.p===s.place),top=res.filter(q=>q.n).sort((a,b)=>b.q-a.q||a.n-b.n)[0],open=s.week>=y.week&&K.admission(c,s).open,mark=s.legs.map(l=>specials[l]).join(', ')
    return `<button class="ev${s.week<y.week||!open?' shut':''}${res.length?' been':''}" data-act="c-show${s.id}">${fl(flagOf(s.place))}<b>${places[s.place].city}</b><i>${s.level?levels[s.level]:tr`Nat.`}</i>${mark?`<small>${mark}</small>`:''}${res.length?`<em>${top?ordinal(top.n):tr`Unplaced`}</em>`:''}</button>`}
+  const shown=filter-1
   let last=''
-  const rows=filter===2?'':Array.from({length:closing-opening+1},(_,i)=>opening+i).map(w=>{
-   const all=inWeek(c.season,w).filter(s=>filter===0||(filter===1?w>=y.week&&K.admission(c,s).open:mine.some(q=>q.w===w&&q.p===s.place)||w===y.week)),name=monthOf(w),first=name!==last;last=name
-   if(filter===3&&!all.length)return ''
+  const rows=shown===2?'':Array.from({length:closing-opening+1},(_,i)=>opening+i).map(w=>{
+   const all=inWeek(c.season,w).filter(s=>shown===0||(shown===1?w>=y.week&&K.admission(c,s).open:mine.some(q=>q.w===w&&q.p===s.place)||w===y.week)),name=monthOf(w),first=name!==last;last=name
+   if(shown===3&&!all.length)return ''
    const d=dateOf(w,3),e=dateOf(w,6),lane=(a:number,b:number)=>all.filter(s=>s.level>=a&&s.level<=b).map(cell).join('')
    return `<tr class="${w===y.week?'now':''}${first?' first':''}"${w===y.week?' id="now"':''}><th scope="row"><b>${w}</b><small>${d.day}${d.month===e.month?'':' '+month[d.month]}–${e.day} ${month[e.month]}</small></th><td>${lane(0,1)}</td><td>${lane(2,3)}</td><td>${lane(4,5)}</td></tr>`}).join('')
-  frame(tr`Calendar`,tr`${season(c)} · ${many(calendar(c.season).filter(s=>s.week>=y.week).length,'show')} to come`,`${tabs([tr`All shows`,tr`Open to you`,tr`Cross-country`,tr`Your season`],filter,'c-filter')}${filter===2?cross():`<div class="scroll year" tabindex="0" role="region" aria-label="${tr`Season calendar`}"><table><thead><tr><th>${tr`Week`}</th><th>${tr`National and 1*`}</th><th>${tr`2* and 3*`}</th><th>${tr`4* and 5*`}</th></tr></thead><tbody>${rows}</tbody></table></div>`}`,'',filter===2?'country':photo(inWeek(c.season,y.week).at(-1)!.place),'full')
+  frame(tr`Calendar`,tr`${season(c)} · ${many(calendar(c.season).filter(s=>s.week>=y.week).length,'show')} to come`,`${tabs([tr`The plan`,tr`All shows`,tr`Open to you`,tr`Cross-country`,tr`Your season`],filter,'c-filter')}${!filter?planPage(c,memory(),plan(),line,{flag:p=>fl(flagOf(p)),photo,result:(w,p)=>{const r=mine.filter(q=>q.w===w&&q.p===p&&q.n).sort((a,b)=>a.n-b.n)[0];return r?tr`${ordinal(r.n)}, ${say(kinds[r.k])} at ${m(r.h)}`:tr`Unplaced`}}):shown===2?cross():`<div class="scroll year" tabindex="0" role="region" aria-label="${tr`Season calendar`}"><table><thead><tr><th>${tr`Week`}</th><th>${tr`National and 1*`}</th><th>${tr`2* and 3*`}</th><th>${tr`4* and 5*`}</th></tr></thead><tbody>${rows}</tbody></table></div>`}`,!filter&&plan().stops.some(q=>q.mine)?btn('c-replan',tr`Hanneke’s plan again`,'secondary'):'',shown===2?'country':photo(inWeek(c.season,y.week).at(-1)!.place),'full')
+  if(!filter&&!line){const b=ui.querySelector('.body'),t=ui.querySelector('.stopsofyear .now');if(b&&t)b.scrollTop+=t.getBoundingClientRect().top-b.getBoundingClientRect().top-8}
   const now=document.getElementById('now');centre(now,'.scroll');centre(now,'.body')
  }
 
  // --- A show ------------------------------------------------------------------
  const best=(y:K.State,p:string)=>y.log.filter(q=>q.p===p&&q.n).sort((a,b)=>a.n-b.n||b.h-a.h)[0]
+ // On a phone the answer stands under the list, and the page goes there.
+ const toSide=()=>{const s=ui.querySelector('.yearplan>section:last-child');if(s&&s.getBoundingClientRect().top>innerHeight*.6)s.scrollIntoView()}
  function show(){
   const c=life(),y=state(),v=y.visit,s=showOf(c.season,picked)
   if(!s){week();return}
@@ -239,7 +246,7 @@ export function careerPages(h:Host){
    ${gate.open?`<span class="tag">${tr`Horses to take`}</span><div role="group" aria-label="${tr`Horses to take`}">${y.horses.map(q=>`<button class="stall pick" data-act="c-take${q.id}" aria-pressed="${taking.includes(q.id)}">${horseLine(q)}<span class="fresh"><small>${tr`Freshness`}</small><b>${pct(q.fresh)}</b>${bar(q.fresh,60)}</span></button>`).join('')}</div>
    ${steps.length>1?`<span class="tag">${tr`What you ride there`}</span><div class="scales" role="group" aria-label="${tr`What you ride there`}">${steps.map((q,i)=>`<button class="stall pick" data-act="c-much${i}" aria-pressed="${q.much===much}"><span><b>${q.name}</b><small>${q.about}</small></span><span class="far"><b>${many(q.classes,'class','classes')}</b><small>${q.fees?money(q.fees):''}</small></span></button>`).join('')}</div>`:''}
    <span class="tag">${tr`Journey`}</span><p>${tr`${metres(t.km)} km ${t.air?tr`by air`:tr`by road`} from ${t.from}. ${t.lift?tr`You cannot pay for it, so a neighbour takes you along.`:t.free?s.level===5?tr`The show pays for the horses.`:tr`The federation pays.`:money(t.cost)+(s.level===4?tr`, half of it paid by the show.`:!K.licensed(y)?tr`, half of it paid by your federation.`:'.')} Each horse arrives ${many(t.tired,'point')} less fresh.`}</p>${able?'':`<p>${tr`None of your horses is ready for the classes here.`}</p>`}`:''}${facts}`
-   act=s.week===y.week?gate.open?primary('c-travel',t.cost?tr`Travel for ${money(t.cost)}`:tr`Travel`):'':btn('c-until'+s.week,tr`Move on to week ${s.week}`,gate.open?'primary':'secondary')
+   act=s.week===y.week?gate.open?primary('c-travel',t.cost?tr`Travel for ${money(t.cost)}`:tr`Travel`):'':btn('c-until'+s.week,tr`Move on to week ${s.week}`,gate.open?'primary':'secondary')+(planned?btn('c-unplan'+s.id,tr`Take it out of the plan`,'secondary'):gate.open?btn('c-plan'+s.id,tr`Put it in the plan`,'secondary'):'')
   }
   frame(at.city,`${fl(at.flag)}${at.name} · ${[surface(s),lv(s)==='National'?tr`National show`:tr`${lv(s)} show`,dates(s.week,Math.min(...cs.map(k=>k.day))+2,Math.max(...cs.map(k=>k.day))+2)].filter(Boolean).join(' · ')}`,`<div class="duo"><section>${table([tr`Day`,tr`Class`,at.land?'>'+tr`Length`:'>'+tr`Height`,'>'+tr`Prizes`,'>'+tr`Fee`,'>'+tr`Points`,''],rows,tr`Classes`,'classes2'+(cs.some(k=>k.points)?'':' plainly'))}${here?facts:entries}</section><section>${voice}${side}</section></div>`,act,photo(s.place),'show')
  }
@@ -531,6 +538,12 @@ export function careerPages(h:Host){
    else if(x==='travel'){const s=showOf(c.season,picked),t=s&&K.trip(c,s,taking.length),{why}=now().arrive(picked,taking,t?.lift?{km:t.km}:undefined,much);if(why)h.toast(why);else{mount=0;tab=0}go(show)}
    else if(is('much')){const s=showOf(c.season,picked),q=s&&W.scales(c,s,taking)[n];if(q)much=q.much;again2(show)}
    else if(x==='ring'){const w=now().warmUp(mount),q=y.horses.find(q=>q.id===mount);if(!w||!q){show();return true}trying=undefined;warming={w,h:mount,met:0};h.store();h.prime(w.course,q.look%3);h.ride(w.course,0,0)}
+   else if(is('stop')){line={k:'stop',show:x.slice(4)};again2(calendarPage);toSide()}
+   else if(is('gap')){line={k:'gap',from:Math.floor(n/100),to:n%100};again2(calendarPage);toSide()}
+   else if(is('swap')&&line?.k==='stop'){const id=x.slice(4);y.plan=swap(c,plan(),line.show,id);line={k:'stop',show:id};go(()=>again2(calendarPage));ui.querySelector<HTMLElement>(`[data-act=c-stop${id}]`)?.focus({preventScroll:true});return true}
+   else if(is('plan')){const id=x.slice(4);y.plan=add(c,plan(),id);line={k:'stop',show:id};go(()=>again2(redraw))}
+   else if(is('unplan')){y.plan=drop(plan(),x.slice(6));line=undefined;go(()=>again2(redraw))}
+   else if(x==='replan'){y.plan=propose(c,memory());line=undefined;go(calendarPage)}
    else if(is('lot')){if(lot!==n||!heard){heard={};bid=0}lot=n;lotFor()}
    else if(is('test-')){
     const w=x.slice(5)
