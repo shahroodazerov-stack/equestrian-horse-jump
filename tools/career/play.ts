@@ -113,7 +113,7 @@ export function play(o:Options){
  const act=<X>(does:()=>X,more:N.With={}):X=>{const a=N.still(c),x=does();note(N.changes(a,N.still(c),more));return x}
  // The account by today's rules, or by the table of content/money.ts.
  const b=bank(o.money??'old',o.seed);P.use(b.till)
- const rides:{season:number,seconds:number}[]=[],cash:number[]=[],done:{season:number,shows:number,classes:number,rounds:number}[]=[]
+ const rides:{season:number,seconds:number,metres:number,stage:number}[]=[],cash:number[]=[],done:{season:number,shows:number,classes:number,rounds:number}[]=[]
  // Halvard, Luana and Valentin. The game does the same when a career is opened.
  m.ids=plant(c.state!.world,o.seed,c.season,c.state!.week,nations[c.state!.team].home);note([])
  let plan:Plan|undefined
@@ -156,7 +156,7 @@ export function play(o:Options){
       const t=K.ticket(c)!,where=N.whereOf(c,t),flat=t.course.mode===1
       const ride=flat?{events:[],result:{status:1,score:cap(Math.round((56+skills[o.level].eye*.12+bell(r)*3)*10)/10,45,82),time:106}}:rideOne(t.course,k,t.stage,h,habit(h.id),skills[o.level],t.fatigue,r)
       const f=N.roundFact(where,t.course,ride.events,ride.result),before=N.still(c)
-      rides.push({season,seconds:f.time});sum.rounds++
+      rides.push({season,seconds:f.time,metres:Math.round(t.course.len),stage:t.stage});sum.rounds++
       const v=b.ridden(c,{...ride.result,tired:cap(t.fatigue+.1,0,.85),...(k.kind==='phases'?{part:Math.round(ride.result.time*48)/100}:{})})!
       note([f]);on.round?.(f,at(open))
       if(!v.again){
