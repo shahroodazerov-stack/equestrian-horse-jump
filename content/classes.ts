@@ -9,11 +9,15 @@ import {cut,shortened} from './jumpoff'
 export const pace=(h:number)=>Math.round(322+Math.max(0,Math.min(50,h-110))*.56)
 // Spreads stop rising at 1.45 m. A short stride could not reach over more.
 const spread=145
+// The championship courses were laid out before the horse had a real stride. The
+// round itself stays as it is for the rides that know it.
+const old=new Set(['school','a','b','c','d','e','off'])
 const built=new Map<string,Course>()
 const flip=([x,y]:P):P=>[-x,y]
 // `tall` is the highest fence in centimetres. `turned` mirrors the plan, so the
 // same venue asks a different question the next time.
 export function raised(c:Course,tall:number,turned=false):Course{
+ if(old.has(c.id))c=respaced(c)
  const id=c.id+'h'+tall+(turned?'x':''),found=built.get(id)
  if(found)return found
  const top=Math.max(...c.g.filter(g=>g.k===1).map(g=>g.h)),wide=Math.min(1.1,.74+Math.max(0,tall-110)*.0074)

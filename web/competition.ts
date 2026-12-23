@@ -1,6 +1,7 @@
 import {Course,ring,schooling,dressage,xc,sector} from '../content/courses'
 import {rand} from './mesh'
 import {overTime,point,timed} from './judging'
+import {railAt} from './show'
 export const pairs=[
  {horse:'Thalia',name:'Elena Vardis',team:'GRE',bib:124,desc:'Dark bay warmblood · Balanced canter, responsive to a half-halt.'},
  {horse:'Orion',name:'Marcus Bell',team:'GBR',bib:209,desc:'Black warmblood · A long stride with more time needed to rebalance.'},
@@ -51,7 +52,8 @@ export function rivalResult(q:Rival,c:Course,seed:number):Result{
  let score=0,stops=0
  for(let g of c.g)if(g.k&&!g.alt){
   if(r()<.008+.013*(1-h))stops++
-  else if(c.mode!==2&&r()<(.11-.07*h)*g.h+(g.k===2?.08:0))score+=4
+  // The best of a championship ride like the best of a show, see railAt.
+  else if(c.mode!==2&&r()<(g.k===2?.08:railAt(g.h,.3+.6*h)))score+=4
  }
  time+=stops*9
  score+=c.mode===2?20*stops+(stops>1?20:0):4*stops
