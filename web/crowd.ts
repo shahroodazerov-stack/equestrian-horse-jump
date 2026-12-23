@@ -185,7 +185,7 @@ export function walkers(sc:T.Object3D,list:Person[],low:boolean){
 export function applaud(course:Course){
  let next=-1,at=-Infinity,fence=-1
  return (s:Float32Array)=>{
-  const clear=!Array.from(s.subarray(64,64+course.g.length)).some(Boolean)
+  let clear=true;for(let i=0;i<course.g.length;i++)if(s[64+i])clear=false
   if(s[0]<at){fence=-1;at=-Infinity}
   if(s[24]!==next){if(s[24]===next+1&&next>=0&&!s[64+next]){fence=next;at=s[0]}next=s[24]}
   if(fence>=0&&s[64+fence])fence=-1
