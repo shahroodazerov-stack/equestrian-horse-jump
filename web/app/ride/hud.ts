@@ -89,15 +89,16 @@ export function updateHud(){
   ...(limit?{left:clip(1-courseTime/limit)}:{}),hurry:!!limit&&limit-courseTime<10,late:late>0,line:above(limit,late)})
  nextup(app.course,next,app.horse,!!app.run.rec.wide,live&&shows('next',app.cfg)&&aids()<2&&app.course.g.length>4&&!s[29])
  card()
- condition(app.run,live&&shows('horse',app.cfg))
+ condition(live&&shows('horse',app.cfg))
  const call=live&&app.lessonAt>=0?coach(app.lessonAt,app.course,s):''
  const cue:[string,string,boolean?]|undefined=!live?undefined:j?aids()<2?testCue():undefined:marks&&g?rideCue(g):undefined
  const ready=!!cue?.[2],words=cue&&!call.includes('{'+cue[0]+'}')?(cue[0]?hint(cue[0]):'')+cue[1]:''
  if(words!==app.shown){el('cue').innerHTML=words;el('cue').className=ready?'ready':'';app.shown=words}
- // Balance, against the line it has to reach before the fence.
- const low=cue?.[0]==='collect'
+ // Balance, or the power for the next fence, against the line it has to reach.
+ // Where the horse's own display shows the power already, the words are enough.
+ const low=cue?.[0]==='collect'&&!(filling<1&&shows('horse',app.cfg)&&!el('condition').classList.contains('away'))
  el('bar').hidden=!low
- if(low)el('bar').style.setProperty('--v',(100*(filling<1?filling:clip(s[11]))).toFixed(0)+'%')
+ if(low)el('bar').style.setProperty('--v',(100*(filling<1?filling*.8:clip(s[11]))).toFixed(0)+'%')
  const reached=marks&&!!near?.ready&&near.last&&aids()===1
  if(reached&&!app.lastReady){if(app.cfg.beeps)app.audio.note(793,.036,.131);rumble(input.index,'spot',app.cfg.rumble)}
  app.lastReady=Number(reached)
