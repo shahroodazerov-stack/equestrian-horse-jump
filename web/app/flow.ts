@@ -2,6 +2,7 @@ import {tr} from '../../content/text'
 import {land,leave,move,tab as turnTab} from '../focus'
 import {wayBack} from '../interface/front'
 import {pressed} from '../tackroom'
+import {goOn} from '../show/away'
 import {btn,panel,ui} from '../ui'
 import {answer,on} from './actions'
 import {primary,toast} from './format'
@@ -24,10 +25,11 @@ export function page(name:string,back='home'){
  stopPulse()
  cancelPreview()
  if(name!=='brief')app.primed=undefined
- if(app.screen==='riding'&&['results','bow'].includes(name))app.audio.endRide()
- if(app.calibrating||name==='riding'||name==='replay'||app.screen==='replay'||app.screen==='salute'||app.screen==='results'||(app.screen==='riding'&&!['results','bow'].includes(name)))app.audio.clear()
+ // The ring is still on after the finish, until the page of the result comes.
+ if(['riding','away'].includes(app.screen)&&['results','bow'].includes(name))app.audio.endRide()
+ if(app.calibrating||name==='riding'||name==='replay'||app.screen==='replay'||app.screen==='salute'||app.screen==='results'||(app.screen==='riding'&&!['results','bow','away'].includes(name))||app.screen==='away'&&name!=='results')app.audio.clear()
  app.calibrating=0
- if(['riding','replay'].includes(app.screen)&&!['pause','riding'].includes(name))tell.leave()
+ if(['riding','replay','away'].includes(app.screen)&&!['pause','riding','away'].includes(name))tell.leave()
  app.reel=undefined;if(app.view)app.view.optics.side=0
  app.opening=false;app.openUntil=0;app.directed=undefined
  finishPresentation();app.backPage=wayBack(name,back);app.screen=name;input.clear();input.capture='';app.noticeUntil=0;app.modeHint='';canvas.style.cursor='';document.querySelector('.notice')?.remove()}
@@ -62,6 +64,10 @@ function perform(a:string){
  }
  if(app.screen==='bow'){
   if(['back','sheet','enter','padstart','pause'].includes(a))results()
+  return
+ }
+ if(app.screen==='away'){
+  if(['back','sheet','enter','padstart','pause'].includes(a))goOn()
   return
  }
  if(career.act(a))return

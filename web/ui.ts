@@ -11,7 +11,7 @@ const paths:Record<string,string>={
  close:'M6 6l12 12M6 18 18 6',restart:'M3 10a9 9 0 1 1 1 7M3 4v6h6',prev:'M6 4v16M18 4 8 12l10 8z',next:'M18 4v16M6 4l10 8-10 8z'
 }
 export const icon=(k:string)=>'<svg viewBox="0 0 24 24" aria-hidden="true" class="'+k+'"><path d="'+paths[k]+'"/></svg>'
-export const ui=document.getElementById('ui')!,live=document.getElementById('live')!
+export const ui=document.getElementById('ui')??document.createElement('div'),live=document.getElementById('live')!
 export const el=(q:string)=>document.getElementById(q)!
 export const announce=(txt:string)=>{live.textContent=txt}
 export const btn=(id:string,txt:string,cl='secondary',ico='')=>`<button class="${cl}" data-act="${id}">${say(txt)}${ico?icon(ico):''}</button>`
