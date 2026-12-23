@@ -65,7 +65,7 @@ function wet(){
     float comb=en(vec2(q.x*1.7+.25*q.y,q.y*.12))*.6+en(vec2(q.x*4.3+.6*q.y,q.y*.2))*.4;
     float lash=smoothstep(3.,9.5,q.y+4.*(comb-.5));
     // A bright door or window opposite must not whiten the whole globe.
-    clearcoatSpecularIndirect*=1.6/(1.+32.*dot(clearcoatSpecularIndirect,vec3(.3,.6,.1)))*(.20+.80*lidShade)*mix(1.,.30+.6*comb,lash)*(.55+.45*smoothstep(-13.,4.,dot(q,eyeUp)));clearcoatSpecularDirect*=.45+.55*lidShade;
+    clearcoatSpecularIndirect*=1.45/(1.+44.*dot(clearcoatSpecularIndirect,vec3(.3,.6,.1)))*(.20+.80*lidShade)*mix(1.,.30+.6*comb,lash)*(.55+.45*smoothstep(-13.,4.,dot(q,eyeUp)));clearcoatSpecularDirect*=.45+.55*lidShade;
    #endif
    `)
  }
@@ -97,10 +97,10 @@ function lashes(fit:Eye,side:number){
    }
   }
  }
- for(let i=0;i<150;i++){
-  const a=-26+48*(i+r())/150,[x,y,z]=margin(a),sheaf=Math.sin(a*2.1+1.3*Math.sin(a*.7)),mid=Math.max(0,1-((a+4)/27)**2)
+ for(let i=0;i<112;i++){
+  const a=-26+48*(i+r())/112,[x,y,z]=margin(a),sheaf=Math.sin(a*2.1+1.3*Math.sin(a*.7)),mid=Math.max(0,1-((a+4)/27)**2)
   const lean=-.012*(a+4)+.20*sheaf+.16*(r()-.5),fall=-(.62+.26*(r()-.5)+.10*(1-mid)),len=(8+15*mid**.7)*(.62+.5*r())
-  stalk(x,y+.4*(r()-.5),z+.6*r(),[-lean,fall,.80],len,.16+.16*r(),.10+.06*r())
+  stalk(x,y+.4*(r()-.5),z+.6*r(),[-lean,fall,.80],len,.16+.16*r(),.085+.05*r())
  }
  // Sparse and short under the eye.
  for(let i=0;i<26;i++){
@@ -111,7 +111,7 @@ function lashes(fit:Eye,side:number){
  return g
 }
 export function eyes(head:T.Object3D,skeleton:T.Skeleton,fit:Eye,low:boolean){
- const glass=wet(),hair=single(0x54453b),shape=globe(fit)
+ const glass=wet(),hair=single(0x3f322a),shape=globe(fit)
  return [-1,1].map(side=>{
   const ball=new T.Mesh(shape,glass),name=side<0?'LLid':'RLid'
   ball.position.set(fit.eye[0],fit.eye[1],Math.abs(fit.eye[2])*side)

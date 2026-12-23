@@ -140,7 +140,8 @@ export function moved(b:Readonly<Build>,p:readonly number[]):[number,number,numb
 
 // One copy of each geometry for each build. The place in the standing horse is kept as
 // rest, because markings, dapples and sweat are painted by it, and with the first
-// geometry the lists of joints, colours and corners are shared.
+// geometry the lists of joints, colours and corners are shared. part says: do not
+// throw it away with the horse, the next one wears it too.
 const copies=new WeakMap<T.BufferGeometry,Map<string,T.BufferGeometry>>()
 const keyOf=(b:Readonly<Build>)=>(Object.values(b) as number[]).map(v=>v.toFixed(3)).join()
 export function shaped(g:T.BufferGeometry,b:Readonly<Build>){
@@ -170,7 +171,7 @@ export function shaped(g:T.BufferGeometry,b:Readonly<Build>){
  }
  const s=new T.BufferGeometry();for(const [name,a] of Object.entries(g.attributes))s.setAttribute(name,a)
  s.setAttribute('position',new T.BufferAttribute(P,3));s.setAttribute('rest',p);if(N)s.setAttribute('normal',new T.BufferAttribute(N,3));if(Q)s.setAttribute('tangent',new T.BufferAttribute(Q,4));if(F)s.setAttribute('flow',new T.BufferAttribute(F,3))
- s.setIndex(g.index);s.setDrawRange(g.drawRange.start,g.drawRange.count);for(const q of g.groups)s.addGroup(q.start,q.count,q.materialIndex);s.userData={...g.userData}
+ s.setIndex(g.index);s.setDrawRange(g.drawRange.start,g.drawRange.count);for(const q of g.groups)s.addGroup(q.start,q.count,q.materialIndex);s.userData={part:'body',...g.userData}
  all.set(key,s);return s
 }
 // The measured places of ears, eyes, bit and dock on this body.
