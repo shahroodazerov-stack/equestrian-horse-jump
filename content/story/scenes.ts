@@ -299,7 +299,7 @@ export const scenes:Scene[]=[
    if(!here(o,'halvard')||o.h===undefined||!o.show)return
    const c=ground(o),q=c&&question(c),list=meetings(m,'halvard');if(!q||!list.length)return
    const mine=suits(q,build(m,o.h)),near=list.some(p=>p.ahead>0||p.s!==undefined&&Math.abs(p.s)<1.5)
-   return {facts:[list.at(-1)!.fact],h:o.h,much:near?12:0,num:{a:q.a,b:q.b,metres:q.metres,less:q.less,yours:mine},only:mine===q.less?[2,3]:[0,1]}
+   return {facts:[list.at(-1)!.fact],h:o.h,much:near?12:0,num:{a:q.a,b:q.b,metres:q.metres,less:q.less,yours:mine},only:mine===q.less?[2,3]:[0,1,4,5]}
   }},
  {id:'lookedup',who:'halvard',where:['after'],often:'season',weight:52,
   find:(m,o)=>{

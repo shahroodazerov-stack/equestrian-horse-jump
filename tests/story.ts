@@ -174,7 +174,7 @@ ok.ok(wet.length>3,JSON.stringify(wet));const water={n:5,kind:'water' as const}
  let lines_=0
  for(const look of [0,1,2])for(const s of calendar(2).filter(s=>s.level>1&&s.level<5).slice(0,40))for(const c of classes(s)){
   const m=memory(0,look),r=round(m,{season:1,week:40,place:'rome',level:3});result(m,r,{pos:9,cast:[{who:'halvard',pos:2,s:-1.1}]})
-  const o=now({season:2,where:'walk',week:s.week,day:c.day,show:s,here:['halvard'],cls:{cls:c.kind,tall:c.tall,stage:0}}),t=candidates(m,o).find(t=>t.scene==='line');if(t){readable(m,t);lines_++}
+  const o=now({season:2,where:'walk',week:s.week,day:c.day,show:s,here:['halvard'],cls:{cls:c.kind,tall:c.tall,stage:0}}),t=candidates(m,o).find(t=>t.scene==='line');if(t){readable(m,t);lines_++;ok.equal(t.found.num!.yours===t.found.num!.less,!t.found.only!.includes(0),'He only says that your horse can do the same when it can')}
  }
  ok.ok(lines_>30,'There is a line to talk about at most shows: '+lines_)
  const m=memory(),r=round(m,{week:30,place:'hickstead',level:4,cls:'grandprix',tall:150,faults:4,rails:[{n:7,kind:'oxer'}]});result(m,r,{pos:8,cast:[{who:'halvard',pos:1,f:-4}]})
