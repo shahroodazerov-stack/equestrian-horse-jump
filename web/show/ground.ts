@@ -17,7 +17,7 @@ export function survey(c:Course,scene:Object3D){
  const list:Disc[]=[...scene.userData.ringThings?.things??[]]
  if(c.mode===0||c.mode===3)list.push(...corner)
  // The boxes of flowers beside the fences, as a row of circles.
- for(const o of scene.children)if(o.name==='Flower border'){
+ for(const o of scene.children)if(o.name==='Flower border'&&o.userData.half){
   const [a,b]=o.userData.half as [number,number],n=ceil(a/b),r=b*1.15
   list.push(...turned(Array.from({length:n},(_,i)=>({x:(i-(n-1)/2)*2*(a-b)/max(1,n-1),z:0,r,h:.95})),o.position.x,o.position.z,o.rotation.y))
  }
