@@ -4,10 +4,11 @@
 import assert from 'node:assert/strict'
 import * as K from '../../web/career'
 import {checked,fresh} from '../../web/vault'
-import {remarks,pasts,waits,weekdays} from '../../content/yard/board'
+import {leads,remarks,pasts,waits,weekdays} from '../../content/yard/board'
+import {calendar} from '../../content/season-plan'
 import {work} from '../../content/yard/work'
 import {afterWeek} from '../../web/yard/calendar'
-import {ahead,behind,choices,leaveIt,news,nothingNew,nothingYet,pages,ready,reply,setDay,setWeek,weeksFor} from '../../web/yard/board'
+import {ahead,behind,choices,coming,leaveIt,news,nothingNew,nothingYet,pages,ready,remember,reply,setDay,setWeek,weeksFor} from '../../web/yard/board'
 import {hooks} from '../../web/yard/hooks'
 import {moment,write} from '../../web/yard/life'
 import {keep,lifeOf} from '../../web/yard/record'
@@ -44,6 +45,14 @@ for(const days of [[0,0,0,0,0,0,0],[2,2,2,2,2,2,2],[0,5,2,8,4,2,0]]){const n=not
 setDay(c,h,2,3);assert.equal(ahead(c,h).days[2].kind,3);leaveIt(c,h,1);assert.equal(ahead(c,h).own,false);assert.equal(h.plan,1)
 const best=weeksFor(c,h);whole(best);assert.ok(best[0].best&&best.filter(b=>b.best).length===1&&best.length>=3)
 
+// --- What the sheet draws, and the way back ------------------------------------------------------------------
+{const a=ahead(c,h),{ready:up,tired}=a.line;assert.ok(up.length===8&&tired.length===8);assert.equal(up[0],ready(c,h).score,'The line begins today');assert.equal(up[7],a.then.score,'and ends with what is said about Sunday')
+ assert.ok(!a.locked&&[...up,...tired].every(v=>v>=0&&v<=100));const g=ahead(c,h,[3,0,0,0,0,0,0]).line;assert.ok(g.tired[1]>g.tired[0]&&g.tired[7]<g.tired[1],'A gallop tires, and the field gives it back')}
+{const was=ahead(c,h),back=remember(c,h);setWeek(c,h,[6,6,6,6,6,6,6]);assert.ok(ahead(c,h).own);const legs=life(h);legs.body.legs-=7;keep(y,h,legs,at());back()
+ const now=ahead(c,h);assert.deepEqual([now.own,h.plan,now.days.map(d=>d.kind)],[was.own,1,was.days.map(d=>d.kind)],'The plan is what it was');assert.equal(life(h).body.legs,legs.body.legs,'and what has happened to the horse since stays');legs.body.legs+=7;keep(y,h,legs,at())}
+assert.equal(coming(c,h),undefined,'Without a plan of the season there is no show')
+{const show=calendar(c.season).find(s=>s.week>y.week+1)!;(y as {plan?:unknown}).plan={v:1,season:c.season,made:y.week,stops:[{show:show.id,week:show.week,h:[h.id],why:[]}],aims:[]};const to=coming(c,h)!;assert.equal(to.weeks,show.week-y.week);whole(leads('Thalia',to));whole(leads('Thalia'));delete (y as {plan?:unknown}).plan}
+
 // --- A sign asks, and the answer costs what it says ---------------------------------------------------------
 const ailing=write(life(h),at(),'sign','cough',-1);ailing.signs=[['cough',at(),-1]];keep(y,h,ailing,at())
 const ask=news(c).find(n=>n.kind==='ask')!;assert.ok(ask&&ask.key==='cough'&&ask.ask!.length===3&&ask.text.includes('coughs'));whole(ask);assert.equal(news(c)[0].kind,'ask','What waits for an answer comes first')
@@ -57,7 +66,7 @@ for(let n=0;n<120&&!shelfOf(y).young.some(q=>at()-q.life.born>4);n++){
  if(!mayCover(c,h.id)&&!dueOf(y,h.id)&&tries<9){tries++;const s=suitors(c).filter(s=>s.stallion).sort((a,b)=>a.fee-b.fee)[0];assert.equal(coverMare(c,h.id,s.key),'')}
  const all=news(c);whole(all);for(const q of all){seen.add(q.kind+' '+q.key);const t=`${c.season}/${y.week} [${q.kind}] ${q.text}`;if(q.kind!=='diary'&&q.text!==last)say(t);last=q.text}
  const d=dueOf(y,h.id);if(d&&!d.seen)assert.ok(all.some(q=>q.key==='scan')&&!all.some(q=>q.key==='due'||q.key==='infoal'&&q.at>=d.c.at),'Before the scan nobody knows')
- if(barred(y,h.id,at())){const a=ahead(c,h,[5,6,4,2,3,6,2]);assert.equal(a.notes.length,1);assert.ok(a.days.every(d=>[0,1,8,9].includes(d.does?.kind??d.kind)));assert.ok(a.notes[0].includes('foal'))}
+ if(barred(y,h.id,at())){const a=ahead(c,h,[5,6,4,2,3,6,2]);assert.ok(a.locked,'Nobody is asked for a plan that would not be kept');assert.equal(a.notes.length,1);assert.ok(a.days.every(d=>[0,1,8,9].includes(d.does?.kind??d.kind)));assert.ok(a.notes[0].includes('foal'))}
  K.endWeek(c);whole(behind(c,h)!);whole(ready(c,h))
 }
 for(const k of ['wait scan','news infoal','wait due','news born','wait name','wait lesson'])assert.ok(seen.has(k),'Never heard: '+k)

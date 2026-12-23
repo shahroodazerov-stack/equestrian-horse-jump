@@ -193,7 +193,19 @@ try{
   await p.reload();await p.waitForSelector('.home');await act(p,'settings');await act(p,'tab1')
   assert.equal((await p.locator('[data-act=bind-jump]').innerText()).trim(),'J','Keys are kept')
   await act(p,'reset');assert.equal((await p.locator('[data-act=bind-jump]').innerText()).trim(),'Space')
-  console.log('Keyboard: menu, settings, rebinding and reset')
+  // The week of a horse: the arrows go through the days and through what a day
+  // can be, Sunday answers at once, and there is a way back.
+  await visit(p,['found','stable','yard-week']);assert.equal(await at(p),'week-day0','The sheet starts on Monday')
+  const day=i=>p.locator(`[data-act=week-day${i}] strong`).innerText(),sunday=()=>p.locator('.sunday').innerText(),before=[await day(2),await sunday()]
+  await p.keyboard.press('ArrowRight');await p.keyboard.press('ArrowRight');assert.equal(await at(p),'week-day2')
+  for(let i=0;i<3;i++)await p.keyboard.press('ArrowDown')
+  assert.equal(await at(p),'week-day2','Up and down stay on the day');assert.notEqual(await day(2),before[0]);assert.notEqual(await sunday(),before[1]);await plate(p,'On a day of the week')
+  await p.keyboard.press('Enter');assert.match(await at(p),/^week-kind/,'Enter goes to what the day can be');await p.keyboard.press('ArrowRight');await p.keyboard.press('Enter');assert.equal(await at(p),'week-day2','and a choice leads back to the day')
+  const chosen=await day(2);await p.keyboard.press('Escape');await act(p,'yard-week');assert.equal(await day(2),chosen,'What was written still stands there')
+  await act(p,'week-groom');assert.equal(await day(2),before[0],'The groom writes his own week again')
+  await act(p,'week-turn');assert.equal(await at(p),'week-turn');await p.keyboard.press('Escape');assert.equal(await p.locator('.week .chart').count(),1,'Back from the back of the sheet is its front')
+  for(let i=0;i<9&&!await p.locator('.home').count();i++){await p.keyboard.press('Escape');await p.waitForTimeout(30)}
+  console.log('Keyboard: menu, settings, rebinding and reset, and a week written in the yard')
   await p.context().close()
  }
  if(!only||only==='pad'){
