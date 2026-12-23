@@ -6,7 +6,7 @@ import {stops} from '../content/circuit'
 const {min,exp}=Math
 const plans:Record<string,{level:number,jets:number[][]}>={
  // Position, full height and spread.
- versailles:{level:-1.1,jets:[[0,-262,24,5.5],...[-224,-262,-300,-338,-376,-414,-452].flatMap((z,i)=>[[-34-(i===1?14:0),z,13,3.2],[34+(i===1?14:0),z,13,3.2]]),...[0,1,2,3,4,5,6,7].map(i=>[11*Math.cos(i*Math.PI/4),-262+11*Math.sin(i*Math.PI/4),9,2])]}
+ versailles:{level:.5,jets:[[0,-112,26,5.5],...[-82,-93,-104,-115,-126,-137].flatMap(z=>[[-19,z,11,2.4],[19,z,11,2.4]]),...[0,1,2,3,4,5,6,7].map(i=>[9*Math.cos(i*Math.PI/4),-112+9*Math.sin(i*Math.PI/4),9,1.8]),[-9,-79.5,7,1.6],[9,-79.5,7,1.6]]}
 }
 export function fountains(sc:T.Scene,c:Course,light:number,late:boolean){
  const plan=plans[stops[c.circuit?.site??0].place??''];if(!plan)return undefined

@@ -2,10 +2,12 @@
 // the wall, v up it and o out of it. The same window or balcony then fits any
 // wall of any house, however it is turned.
 import * as T from 'three'
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {pane} from '../glazing'
 import {Body,along,type P3} from './body'
 import type {Work} from './parts'
 import {paint} from './surfaces'
+import {distant} from './sward'
 
 const {sin,cos,PI,hypot,max,min,round,atan2}=Math
 export class Face{
@@ -113,3 +115,64 @@ export function dial(k:Work,f:Face,u:number,v:number,r:number,low:boolean,rim:T.
  f.b.pipe(rim,ring(r+.06,.1),.085,low?4:7)
 }
 export const yawTo=(x:number,z:number,u:number,v:number)=>atan2(u-x,v-z)
+// A curved sheet: P gives a point for u and v from 0 to 1. The side where u
+// runs right and v runs up is the one that is seen; both draws the other too.
+export function membrane(b:Body,m:T.Material|((u:number,v:number)=>T.Material),P:(u:number,v:number)=>P3,nu:number,nv:number,both=false,lay:'u'|'v'='u'){
+ const e=.002,N=(u:number,v:number):P3=>{const a=P(max(0,u-e),v),c=P(min(1,u+e),v),d=P(u,max(0,v-e)),q=P(u,min(1,v+e)),x=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],y=[q[0]-d[0],q[1]-d[1],q[2]-d[2]],n=[x[1]*y[2]-x[2]*y[1],x[2]*y[0]-x[0]*y[2],x[0]*y[1]-x[1]*y[0]],l=hypot(...n)||1;return [n[0]/l,n[1]/l,n[2]/l]}
+ const p:P3[]=[],n:P3[]=[];for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){p.push(P(i/nu,j/nv));n.push(N(i/nu,j/nv))}
+ const back=(q:P3):P3=>[-q[0],-q[1],-q[2]]
+ for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=j*(nu+1)+i,c=a+1,d=a+nu+2,q=a+nu+1,k=typeof m==='function'?m((i+.5)/nu,(j+.5)/nv):m,[s,t]=lay==='u'?[a,c]:[a,q],w=hypot(p[t][0]-p[s][0],p[t][1]-p[s][1],p[t][2]-p[s][2])||1,l:P3=[(p[t][0]-p[s][0])/w,(p[t][1]-p[s][1])/w,(p[t][2]-p[s][2])/w]
+  b.tri(k,p[a],p[c],p[d],l,n[a],n[c],n[d]);b.tri(k,p[a],p[d],p[q],l,n[a],n[d],n[q])
+  if(both){b.tri(k,p[a],p[d],p[c],l,back(n[a]),back(n[d]),back(n[c]));b.tri(k,p[a],p[q],p[d],l,back(n[a]),back(n[q]),back(n[d]))}}
+}
+// A cast limb that changes its thickness as it bends: points with width and
+// depth, the width along side.
+export function limb(b:Body,m:T.Material,pts:P3[],sizes:[number,number][],side:P3){
+ const S=pts.map((p,i)=>{const a=pts[max(0,i-1)],c=pts[min(pts.length-1,i+1)],d=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],l=hypot(...d)||1,t=[d[0]/l,d[1]/l,d[2]/l],k=side[0]*t[0]+side[1]*t[1]+side[2]*t[2],s0=[side[0]-k*t[0],side[1]-k*t[1],side[2]-k*t[2]],q=hypot(...s0)||1,s=[s0[0]/q,s0[1]/q,s0[2]/q],u=[s[1]*t[2]-s[2]*t[1],s[2]*t[0]-s[0]*t[2],s[0]*t[1]-s[1]*t[0]],[w,h]=sizes[i];return [[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>[p[0]+s[0]*x*w/2+u[0]*y*h/2,p[1]+s[1]*x*w/2+u[1]*y*h/2,p[2]+s[2]*x*w/2+u[2]*y*h/2] as P3)})
+ for(let i=1;i<S.length;i++)for(let j=0;j<4;j++){const k=(j+1)%4;b.quad(m,S[i-1][k],S[i-1][j],S[i][j],S[i][k])}
+ b.quad(m,S[0][0],S[0][1],S[0][2],S[0][3]);const e=S[S.length-1];b.quad(m,e[3],e[2],e[1],e[0])
+}
+
+// Towers seen from the ring. A tower is a pile of tiers: a plan, a foot and a
+// head, and the plan it ends in. way: 0 curtain of glass, 1 bands of wall and
+// ribbons of glass, 2 upright fins, 3 wall with single windows, 4 plain wall.
+export type Tier={p:number[],q?:number[],b:number,h:number,glass:number,wall:number,way:0|1|2|3|4,storey?:number,bay?:number,round?:boolean,open?:boolean}
+export const plan=(x:number,z:number,rx:number,rz:number,n:number,turn=0)=>Array.from({length:n},(_,i)=>{const a=turn+2*PI*(i+.5)/n,k=n===4?1.4142:1;return [x+k*rx*sin(a),z+k*rz*cos(a)]}).flat()
+export function towers(root:T.Object3D,list:Tier[],o:{murk:number,k:number,name:string,lit?:number,cast?:boolean}){
+ const p:number[]=[],n:number[]=[],uv:number[]=[],g0:number[]=[],w0:number[]=[],how:number[]=[],c=new T.Color(),d=new T.Color();let seed=3
+ for(const t of list){
+  const N=t.p.length/2,q=t.q??t.p,X=(i:number)=>t.p[2*(i%N)],Z=(i:number)=>t.p[2*(i%N)+1],X1=(i:number)=>q[2*(i%N)],Z1=(i:number)=>q[2*(i%N)+1];c.set(t.glass);d.set(t.wall);seed=(seed*1.73+t.p[0]*.37)%97;let run=0,area=0,cx=0,cz=0
+  for(let i=0;i<N;i++){area+=X(i)*Z(i+1)-X(i+1)*Z(i);cx+=X(i)/N;cz+=Z(i)/N}
+  const put=(x:number,y:number,z:number,N3:number[],u:number,v:number,way:number)=>{p.push(x,y,z);n.push(...N3);uv.push(u,v);g0.push(c.r,c.g,c.b);w0.push(d.r,d.g,d.b);how.push(way,seed,t.storey??3.9,t.bay??1.5)}
+  for(let i=0;i<N;i++){const l=hypot(X(i+1)-X(i),Z(i+1)-Z(i)),fl=[-(Z(i+1)-Z(i))/l,0,(X(i+1)-X(i))/l],face=(fl[0]*((X(i)+X(i+1))/2-cx)+fl[2]*((Z(i)+Z(i+1))/2-cz))<0?-1:1,flat=[fl[0]*face,0,fl[2]*face],out=(j:number)=>{if(!t.round)return flat;const a=X(j)-cx,b=Z(j)-cz,m=hypot(a,b)||1;return [a/m,0,b/m]}
+   const A=[X(i),t.b,Z(i)],B=[X(i+1),t.b,Z(i+1)],C=[X1(i+1),t.h,Z1(i+1)],D=[X1(i),t.h,Z1(i)],q4:[number[],number,number,number[]][]=[[A,run,t.b,out(i)],[B,run+l,t.b,out(i+1)],[C,run+l,t.h,out(i+1)],[D,run,t.h,out(i)]]
+   // Whichever way the plan runs, the outside is what is seen.
+   const nx=(B[1]-A[1])*(D[2]-A[2])-(B[2]-A[2])*(D[1]-A[1]),nz=(B[0]-A[0])*(D[1]-A[1])-(B[1]-A[1])*(D[0]-A[0]),ok=nx*flat[0]+nz*flat[2]>0
+   for(const j of ok?[0,1,2,0,2,3]:[0,2,1,0,3,2]){const [P,u,v,m]=q4[j];put(P[0],P[1],P[2],m,u,v,t.way)}
+   if(i>1&&!t.open)for(const j of area<0?[0,i-1,i]:[0,i,i-1])put(X1(j),t.h,Z1(j),[0,1,0],X1(j),Z1(j),4);run+=l}
+ }
+ const g=new T.BufferGeometry();for(const [k,a,s] of [['position',p,3],['normal',n,3],['uv',uv,2],['glass_',g0,3],['wall_',w0,3],['how_',how,4]] as [string,number[],number][])g.setAttribute(k,new T.Float32BufferAttribute(a,s))
+ const m=new T.MeshStandardMaterial({roughness:.5,metalness:0,side:T.DoubleSide});m.onBeforeCompile=s=>{
+  s.vertexShader='attribute vec3 glass_,wall_;attribute vec4 how_;varying vec3 glass3,wall3;flat varying vec4 how4;varying vec2 on_;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nglass3=glass_;wall3=wall_;how4=how_;on_=uv;')
+  s.fragmentShader=`varying vec3 glass3,wall3;flat varying vec4 how4;varying vec2 on_;float th(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float pane_,lamp_;vec2 tip_;
+   float strip(float x,float a,float b,float w){return smoothstep(a-w,a+w,x)*(1.-smoothstep(b-w,b+w,x));}\n`+s.fragmentShader.replace('#include <map_fragment>',`{
+    vec2 k=on_/how4.wz,i=floor(k),f=fract(k),w=fwidth(k)*.6+.004;float way=how4.x,fade=1.-smoothstep(.35,1.1,max(w.x,w.y)*1.6);float glass=0.;
+    if(way<.5)glass=mix(.86,strip(f.x,.05,.95,w.x)*strip(f.y,.05,.97,w.y),fade)*mix(1.,.72+.28*step(.26,f.y),fade);
+    else if(way<1.5)glass=mix(.55,strip(f.y,.36,.94,w.y)*mix(1.,strip(f.x,.03,.97,w.x),.7),1.-smoothstep(.4,1.2,w.y*1.6));
+    else if(way<2.5)glass=mix(.6,strip(f.x,.30,.98,w.x)*mix(.55,1.,strip(f.y,.2,.98,w.y)),fade);
+    else if(way<3.5)glass=mix(.34,strip(f.x,.24,.76,w.x)*strip(f.y,.3,.82,w.y),fade);
+    float r=th(i+how4.y),r2=th(i.yx*1.7+how4.y),plant=step(.93,th(vec2(floor(on_.y/how4.z/11.),how4.y)))*step(way,3.5)*step(6.,mod(i.y,11.))*step(mod(i.y,11.),7.);
+    pane_=glass*(1.-plant);tip_=(vec2(r,r2)-.5)*.035*fade;lamp_=pane_*step(1.-${(o.lit??0).toFixed(2)},r)*mix(.35,1.,r2);
+    vec3 g=glass3*(.62+.5*r*fade+.25*(1.-fade))*mix(1.,1.5,step(.86,r2)*fade),wl=wall3*(.86+.2*th(vec2(floor(on_.y/how4.z),how4.y)))*(way>3.5?1.:.92);diffuseColor.rgb=mix(wl,g,pane_);}`)
+   .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(.72,.09,pane_);').replace('#include <metalnessmap_fragment>','float metalnessFactor=.74*pane_;')
+   .replace('#include <normal_fragment_maps>','normal=normalize(normal+pane_*vec3(tip_,0.));')
+   .replace('#include <emissivemap_fragment>',`totalEmissiveRadiance+=vec3(1.,.74,.42)*lamp_*${o.lit?'.9':'0.'};`)}
+ m.customProgramCacheKey=()=>'towers'+(o.lit??0);const e=new T.Mesh(g,distant(m,o.murk,o.k));e.name=o.name;e.userData.noShadow=!o.cast;e.castShadow=!!o.cast;root.add(e);return e
+}
+
+// Tubes of coloured light, one call for all. power is how far above white they burn.
+export type Tube={pts:P3[],r:number,c:number}
+export function neon(root:T.Object3D,list:Tube[],power:number,name='Neon'){
+ const any=new T.MeshBasicMaterial(),all:T.BufferGeometry[]=[],c=new T.Color();for(const t of list){const b=new Body(),g=new T.Group();b.pipe(any,t.pts,t.r,5,t.r,true);b.into(g);const o=(g.children[0] as T.Mesh).geometry,n=o.attributes.position.count,a=new Float32Array(3*n);c.set(t.c);for(let i=0;i<n;i++)a.set([c.r,c.g,c.b],3*i);o.deleteAttribute('lay');o.setAttribute('color',new T.BufferAttribute(a,3));all.push(o)}
+ const m=new T.Mesh(mergeGeometries(all),new T.MeshBasicMaterial({vertexColors:true,color:new T.Color(power,power,power)}));m.name=name;m.userData.noShadow=true;m.castShadow=false;root.add(m);return m
+}

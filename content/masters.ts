@@ -6,7 +6,7 @@ import {arc,gate,line,length,type Course,type Gate,type P} from './courses'
 // in metres along that straight, so a change of rein can cross the arena.
 type Bend=[number,number,number,number]
 export type Plan=[Bend[],number[][]]
-export function masters([turns,stations]:Plan,site:number,name:string,question:string,challenge=false):Course{
+export function masters([turns,stations]:Plan,site:number,name:string,question:string,challenge=false,asDrawn=false):Course{
  const {cos,sin,atan2,asin,PI,hypot}=Math
  const [x,,r,hand]=turns[0],start:P=[x+hand*r,-47]
  const route:P[]=[start],g:Gate[]=[gate(start,[0,1])]
@@ -38,7 +38,7 @@ export function masters([turns,stations]:Plan,site:number,name:string,question:s
   // exactly comes from the stride of a horse.
   const parts:number[]=[];row.forEach((v,k)=>parts.push(linked(v-row[k-1])?parts[k-1]+1:linked(row[k+1]-v)?1:0))
   const deep=parts.map((part,k)=>{const effort=g.length+k;return effort===water?2.7:!part&&(effort+site)%3===1?1.04:0})
-  const placed=rideable(row,deep,parts.map(p=>p>1),x=>once(route,[u+dx*x,v+dy*x]))
+  const placed=asDrawn?row:rideable(row,deep,parts.map(p=>p>1),x=>once(route,[u+dx*x,v+dy*x]))
   for(const [k,dist] of placed.entries()){
    const part=parts[k]
    if(part<2)num++
@@ -86,4 +86,5 @@ const plans:[string,string,...Plan][]=[
   [[-26,35,9,-1],[7,-13,13,1],[12,35,11,1],[-26,5,12,1],[28,14,9,-1],[23,-35,12,-1],[-11,36,10,1]],
   [[16,27,68],[17,28],[11,22],[17],[19,35],[15,26,37],[19,30,54],[22,33,49,64]]],
 ]
-export const finals=plans.map(([name,question,turns,rows],i)=>masters([turns,rows],i,name,question))
+export const final=(site:number,asDrawn=false)=>{const [name,question,turns,rows]=plans[site];return masters([turns,rows],site,name,question,false,asDrawn)}
+export const finals=plans.map((_,i)=>final(i))

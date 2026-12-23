@@ -35,4 +35,5 @@ const tracks:[string,string,...Plan][]=[
   [[16,28,38,54,65],[20,48,58],[],[20,52],[11,34,45],[11,21,31],[25,36],[33],[11,47]]],
 ]
 
-export const challenges=tracks.map(([name,question,turns,rows],i)=>masters([turns,rows],i,name,question,true))
+export const marathon=(site:number,asDrawn=false)=>{const [name,question,turns,rows]=tracks[site];return masters([turns,rows],site,name,question,true,asDrawn)}
+export const challenges=tracks.map((_,i)=>marathon(i))
