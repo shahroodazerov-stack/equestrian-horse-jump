@@ -62,8 +62,9 @@ A new test goes to `tests/<department>/<name>.test.ts`. It is found by itself.
 | `node tools/tests.mjs yard` | Only tests with that word in the name |
 | `CHROME=… node tools/pages.mjs` | Every page by keyboard, controller and touch, on a still picture |
 | `npm run build`, then `CHROME=… node tests/start.mjs /tmp/pictures` | The packed game opens and a round begins, without a graphics card |
+| `npm run build`, then `node tools/speed/pack.mjs speed-test.zip` | The speed test for a computer with a graphics card: one click, about ten minutes, and a report as a text file. In a browser it is the page `?speed` |
 
-`CHROME` is the path of a Chrome or Chromium. The same four run on every pull request and after every merge.
+`CHROME` is the path of a Chrome or Chromium. The first, third and fourth run on every pull request and after every merge.
 
 ## Where the old big files went
 
