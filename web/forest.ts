@@ -139,6 +139,10 @@ function stand(s:Stand,trees:readonly Plant[],look:Look){
  for(const a of [place,shape,dye]){a.clearUpdateRanges();if(n)a.addUpdateRange(0,n*a.itemSize);a.needsUpdate=true}
 }
 export function forest(sc:T.Scene,plan:readonly Plant[],site:number|string,field:boolean,look:Look){
+ // The pictures of shrubs take no cast shadow. Darken those that stand under a crown.
+ const cover=(p:Plant)=>{let d=1;if(p.h<4.5)for(const t of tall){const u=t.x-p.x,v=t.z-p.z,w=1.15*t.w;if(u*u+v*v<w*w)d=Math.min(d,.36+.64*Math.max(0,Math.sqrt(u*u+v*v)/t.w-.7)/.45)}return d}
+ const tall=plan.filter(p=>p.h>7&&p.kind!=='palm'),base=look.tint,under=new Map<Plant,number>();for(const p of plan){const d=cover(p);if(d<1)under.set(p,d)}
+ look={...look,tint:p=>(base?base(p):new T.Color(1,1,1)).multiplyScalar(under.get(p)??1)}
  const sets=cast(plan,site,field),made=plant(sc,new Map([...sets].map(([name,trees])=>[name,trees.length])),look,true)
  for(const [name,s] of made.stands)stand(s,sets.get(name)!,look)
  made.group.userData.close=nearTrees(made.group,[...made.stands.values()].filter(s=>built.test(s.name)).map(s=>({name:s.name,place:s.place,shape:s.shape,dye:s.dye,metres:s.e.metres[0],top:s.e.top,reach:s.reach!,through:lit(s.name)})),made.breeze)
@@ -209,6 +213,7 @@ function plant(sc:T.Scene,counts:Map<string,number>,look:Look,shade:boolean){
       lit1=mix(texture2D(sunlit,vec2(seen.x*.5+.5,1.-seen.y)).rgb,texture2D(sunlit,vec2(seen.z*.5+.5,1.-seen.w)).rgb,share);
       lit0=lit0*lit0*page2.w+page2.z;lit1=lit1*lit1*page2.w+page2.z;
       diffuseColor.rgb=mix(c0.rgb,c1.rgb,share)*dye*leaf;
+      ${name==='bush0'?'{float hi=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)),lo=min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b));diffuseColor.rgb*=mix(vec3(1.),vec3(.50,.30,.26),smoothstep(.66,.34,(hi-lo)/max(hi,.001)));}':''}
       #if UMBRELLA
       // Mature needles are a deep, dusty green over grey-brown plates.
       float bark=smoothstep(.98,1.14,diffuseColor.r/max(diffuseColor.g,.002));
@@ -218,7 +223,7 @@ function plant(sc:T.Scene,counts:Map<string,number>,look:Look,shade:boolean){
      .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=min(1.,lit1.z*1.15+.03);')
    }
    Object.assign(mat,{defines:{THROUGH:lit(name),UMBRELLA:Number(name.startsWith('stone'))}})
-   mat.customProgramCacheKey=()=>'crown'+sides+roof+/^(cypress|bush|stone)/.test(name)+(e.metres[0]>7)
+   mat.customProgramCacheKey=()=>'crown'+sides+roof+(name==='bush0')+/^(cypress|bush|stone)/.test(name)+(e.metres[0]>7)
    const m=new T.Mesh(g,mat);m.name=look.name+' · '+name+(roof?' from above':'');m.frustumCulled=false;m.userData.trees=n;m.userData.species=name;s.meshes.push(m)
    if(!roof&&shade){
     m.castShadow=true

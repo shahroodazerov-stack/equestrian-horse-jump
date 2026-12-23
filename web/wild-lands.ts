@@ -83,7 +83,7 @@ export const biomes:Record<string,Biome>={
  bluegrass:{plate:19,sun:[24,276],rig:{sun:5,tint:[1.16,1,.74],sky:1.0,exposure:1.50,disc:true},haze:.0009,horizon:'wellington',murk:2,
   hills:{rise:15,near:90,far:480,knoll:2.6,crag:0},rich:0x5f8f36,pale:0x8ea34e,litter:layer.moss,rock:layer.mossy,bank:layer.gravel,trail:layer.turf,trailTint:[.80,.86,.72],bare:.2,
   water:{deep:0x1b3630,shallow:0x5d7455,clear:.55,rush:.05},
-  woods:{...none,olive:['oak0+','maple0+','oak1+','maple1+','oak2+'],pine:['maple2+','oak2+'],cypress:['small0'],palm:['maple2+'],scrub:['bush0','flower1']},wood:[.026,.044,.014],
+  woods:{...none,olive:['oak0+','maple0+','oak1+','maple1+','oak2+'],pine:['maple2+','oak2+'],cypress:['small0'],palm:['maple2+'],scrub:['bush0','small0']},wood:[.026,.044,.014],
   dense:{near:.10,inside:.08,hills:.40,clear:15,shrubs:.03,size:17,mix:[.86,.10,.04]},
   herbs:[['green',.42,.95,0],['meadow',.30,.95,0],['wild',.18,.9,.2],['tall',.10,.9,0]],
   canvas:0x1c3a63,

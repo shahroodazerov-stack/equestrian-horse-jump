@@ -1,6 +1,9 @@
 """Trees grown by the habit of their species, not put together from one scan.
 
-    python3 -I grow.py LEAVES BARK OUT [name ...]        LOOK=1 stops at contact sheets
+    python3 -I grow.py LEAVES BARK OUT [name ...]
+
+A name with + at its end gives the summer dress. SHEET=1 also rewrites the
+shoot sheets and the barks. SIDES and SIDE set the number and size of views.
 
 LEAVES holds one folder per ambientCG leaf set (CC0), BARK the colour of the
 Poly Haven barks (CC0). From one grown tree come both forms the game draws:
