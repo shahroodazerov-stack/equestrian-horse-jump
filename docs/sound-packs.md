@@ -5,7 +5,7 @@ Three packs of short recordings play every rub, knock, rattle and fall of a pole
 | Pack | Groups and takes | Size |
 | --- | --- | ---: |
 | `sound/rail.flac` | rub 12, knock 16, rattle 12, loose 10, fallgrass 12, fallsand 10, clash 10, hopgrass 8, hopsand 8, rollgrass 6, rollsand 6 | 0.9 MB |
-| `sound/hooves.flac` | turf, sand, wet, water, wood, road, 16 each | 0.9 MB |
+| `sound/hooves.flac` | turf, sand, wet, water, wood, road, 16 each | 1.0 MB |
 | `sound/crowd.flac` | gasp 10, groan 10, mass 5 | 1.2 MB |
 
 Until a pack has loaded, or if it never does, the older sounds in `web/impacts.ts` and `sound/stride.wav` play at the same moments. Breath, tack and the scuff of a leaving foot still come from [stride.wav](field-audio.md).
