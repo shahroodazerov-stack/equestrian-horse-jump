@@ -119,7 +119,7 @@ export function cuts(film:Stock):Cut[]{
    const want=special&&make[special[0]](s).shot.look,parts=Math.min(3,Math.ceil((g.from-calm-back)/most)),each=(g.from-calm-back)/parts
    for(let n=0;n<parts;n++){
     const a=Math.round(back+n*each),b=Math.round(a+each),way=line(a,b)
-    const shots:Record<typeof between[number],()=>Shot>={corner:()=>corner(c,way).shot,wide:()=>wide(c,way).shot,follow:()=>riding.follow,portrait:()=>riding.portrait,stand:()=>riding.stand}
+    const shots:Record<typeof between[number],()=>Shot>={corner:()=>corner(c,way,[look(),n===parts-1?want:undefined]).shot,wide:()=>wide(c,way,8.5,2.9).shot,follow:()=>riding.follow,portrait:()=>riding.portrait,stand:()=>riding.stand}
     const free=rested(between).map(n=>shots[n]()).filter(q=>q.look!==look())
     const pick=free.find(q=>(n<parts-1||q.look!==want)&&shows(c,q,film,a,b)>.93)??free.find(q=>shows(c,q,film,a,b)>.8)
     if(pick){put(a,pick);from=g.from-calm}

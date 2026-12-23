@@ -126,23 +126,31 @@ export function row(c:Course,i:number,last:number,see:At[]):Found{
   return {at,to,fov:angle(2.6,half*.62,gap(at,to),aspect,inset),open:.02}
  }}}
 }
+// How he is seen from a place on his way: coming, going, or passing by.
+function facing(p:At,way:readonly At[]):Look{
+ const k=way.length>>1,a=way[k-1],b=way[k+1]??way[k],x=b[0]-a[0],z=b[2]-a[2],n=hypot(x,z)||1,q=way[k],d=hypot(p[0]-q[0],p[2]-q[2])||1
+ const to=(x*(p[0]-q[0])+z*(p[2]-q[2]))/n/d
+ return to>.55?'front':to<-.45?'behind':'side'
+}
 // From the edge of the ring into a turn. The lens follows and keeps his size.
-export function corner(c:Course,way:readonly At[],high=2.7):Found{
+// `not` are the pictures that stand beside it: this one has to be another.
+export function corner(c:Course,way:readonly At[],not:readonly (Look|undefined)[]=[],high=2.7):Found{
  const r=ring(c),mid=way[way.length>>1]
  const list:At[]=[]
  for(const x of [r.left+.8,r.right-.8,mix(r.left,r.right,.25),mix(r.left,r.right,.75)])for(const v of [r.low+.8,r.high-.8,mix(r.low,r.high,.25),mix(r.low,r.high,.5),mix(r.low,r.high,.75)])list.push([x,high,-v])
  const far=(p:At)=>hypot(p[0]-mid[0],p[2]-mid[2])
- list.sort((a,b)=>abs(far(a)-17)-abs(far(b)-17))
+ const cost=(p:At)=>{const f=facing(p,way);return abs(far(p)-17)+(f==='behind'?60:f==='side'?6:0)+(not.includes(f)?90:0)}
+ list.sort((a,b)=>cost(a)-cost(b))
  const {at,room}=place(c,list,way as At[],-1)
- return {room,shot:{name:'corner',cam:3,look:'front',eye:(horse,aspect,inset)=>{const to:At=[horse[0],1.5,horse[2]];return {at,to,fov:min(42,max(7,angle(2.15,2.7,gap(at,to),aspect,inset))),open:.035}}}}
+ return {room,shot:{name:'corner',cam:3,look:facing(at,way),eye:(horse,aspect,inset)=>{const to:At=[horse[0],1.5,horse[2]];return {at,to,fov:min(42,max(7,angle(2.15,2.7,gap(at,to),aspect,inset))),open:.035}}}}
 }
 // The ring from above, with the horse small in it. It closes in as he comes on.
-export function wide(c:Course,way:readonly At[],high=8.5):Found{
+export function wide(c:Course,way:readonly At[],high=8.5,near=4.2):Found{
  const r=ring(c),a=way[0]
  const list:At[]=[]
  for(const s of [1,-1])for(const k of [.42,.3,.55,.7])list.push([s*Math.sign(-a[0]||1)>0?r.right-.8:r.left+.8,high,-mix(r.low,r.high,-a[2]<0?k:1-k)])
  const {at,room}=place(c,list,way as At[],-1),far=gap(at,a)
  return {room,shot:{name:'wide',cam:7,look:'wide',eye:(horse,aspect,inset)=>{
-  const d=gap(at,horse),to:At=[horse[0],2.2,horse[2]];return {at,to,fov:min(50,max(13,angle(mix(4.2,7.5,smooth((d-18)/max(8,far-18))),7,d,aspect,inset))),open:.006}
+  const d=gap(at,horse),to:At=[horse[0],2.2,horse[2]];return {at,to,fov:min(50,max(13,angle(mix(near,1.7*near,smooth((d-18)/max(8,far-18))),near*1.6,d,aspect,inset))),open:.006}
  }}}
 }
