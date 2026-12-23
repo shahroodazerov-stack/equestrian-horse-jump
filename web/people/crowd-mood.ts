@@ -21,7 +21,7 @@ export type Told={events:readonly RideEvent[],version?:number,at?:(e:RideEvent)=
 export const told={of:(_:Float32Array):Told|undefined=>undefined}
 
 // Seconds from the fall until the rider sits up, and until the stand is quiet again.
-export const sitsUp=2.2,fallLasts=12
+export const sitsUp=2.6,fallLasts=12
 // How strong each event is from 0 to 1. `value` means something else for each, and
 // something else again before riding 22, see content/ride-events.ts.
 const own=(e:RideEvent)=>clip(e.value)
