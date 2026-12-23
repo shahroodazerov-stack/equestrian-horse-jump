@@ -46,11 +46,34 @@ export function loadLandscape(id:string){
 }
 
 type Spot={x:number,v:number,r:number}
+// Which tree a wood sends to a place. `edge` is 0 in the open and 1 deep in the wood, `slope` the fall of the
+// land, `crest` how far the place stands above the land around it in metres, `d` the way to the ride, `q` chance.
+type Site={x:number,v:number,edge:number,slope:number,crest:number,d:number,q:()=>number}
+const deal=(q:number,...list:readonly (readonly [string,number,number])[]):readonly [string,number]=>{let k=q*list.reduce((m,l)=>m+l[1],0);for(const [n,w,h] of list)if((k-=w)<=0)return [n,h];return [list[0][0],list[0][2]]}
+// Names and the height of a full-grown tree. The same places always get the same tree.
+export const planters:Record<string,(s:Site)=>readonly [string,number]>={
+ // An English park: beech in stands, birch where light reaches the ground, pines in dark groups on the crests,
+ // old oaks alone in the open, some of them still green, some already half bare.
+ autumn:({x,v,edge,slope,crest,d,q})=>{
+  const beech=noise(x*.0125+5,v*.0125+17)*.7+noise(x*.041+3,v*.041)*.3,pines=noise(x*.019+61,v*.019+9)*.65+noise(x*.06,v*.06+33)*.35+.05*clip(crest)+.05*smooth(60,170,d)
+  if(pines>.62)return deal(q(),['pine1',.62,22],['pine2',.38,17])
+  if(edge<.42&&d>24)return deal(q(),['oak0',.34,16.5],['oak1',.20,17.5],['oak1+',.20,17],['oak3',.16,15.5],['beech0',.10,17])
+  if(slope>.13&&q()<.55||edge<.62&&q()<.42)return deal(q(),['birch1',.6,14.5],['birch2',.4,11.5])
+  if(beech>.53)return deal(q(),['beech0',.42,18.5],['beech1',.42,20.5],['birch1',.05,14.5],['maple1!',.05,15],['oak1+',.06,17.5])
+  return deal(q(),['oak0',.25,16],['oak1',.18,17.5],['oak1+',.15,17],['oak3',.10,15.5],['maple0',.17,15],['maple1!',.07,15.5],['birch1',.08,14])
+ }
+}
+// One kind of tree for each stretch of an avenue.
+const avenues:Record<string,readonly (readonly [string,number])[]>={autumn:[['beech0',17.5],['oak0',16.5],['maple0',15.5],['oak1',17],['beech1',19],['oak1+',16.5]]}
 function woods(r:Relief,keep:readonly Spot[],gardens:readonly {kind:Species,x:number,v:number,h:number}[],low:boolean){
  const {b,c}=r,{f,r:river,l}=riverOf(c)!,q=rand(l.seed*977),plan:Plant[]=[],d0=b.dense,[m0,m1]=d0.mix
  const free=(x:number,v:number,w:number)=>keep.every(k=>Math.hypot(k.x-x,k.v-v)>k.r+w)
  const wet=(x:number,v:number,room:number)=>{if(l.strand)return v>l.strand-14;const [s,t]=f.local(x,v);return Math.abs(t-river.centre(s))<river.wide(s)+room}
- const add=(kind:Species,x:number,v:number,h:number,sink=.12)=>plan.push({kind,x,y:r.height(x,v)-sink-h*.004,z:-v,h,w:h*(kind==='cypress'?.2:kind==='scrub'?.62:kind==='palm'?.32:.40)*(.88+.3*q()),yaw:q()*6.283,tint:.75+.5*q()})
+ // Nobody plants a trunk into the last sixty metres before a fence.
+ const jumps=c.g.filter(g=>g.k>0),runIn=(x:number,v:number)=>r.near(x,v)<12.4&&jumps.some(g=>{const a=x-g.p[0],e=v-g.p[1];return a*a+e*e<64*64})
+ const planter=planters[c.land!] as typeof planters[string]|undefined,avenue=avenues[c.land!] as typeof avenues[string]|undefined
+ const crest=(x:number,v:number)=>r.height(x,v)-(r.height(x+45,v)+r.height(x-45,v)+r.height(x,v+45)+r.height(x,v-45))/4
+ const add=(kind:Species,x:number,v:number,h:number,sink=.12,name?:string)=>(kind==='scrub'||!runIn(x,v))&&plan.push({kind,...(name?{name}:{}),x,y:r.height(x,v)-sink-h*.004,z:-v,h,w:h*(kind==='cypress'?.2:kind==='scrub'?.62:kind==='palm'?.32:.40)*(.88+.3*q()),yaw:q()*6.283,tint:.75+.5*q()})
  const x1=r.box.x+r.box.z,z1=r.box.y+r.box.w
  for(const [gap,from,to] of [[d0.size>12?7.6:5.6,0,120],[11,120,270],[low?22:15,270,1e4]] as const){
   for(let z=r.box.y+4;z<z1-4;z+=gap)for(let x=r.box.x+4;x<x1-4;x+=gap){
@@ -61,6 +84,7 @@ function woods(r:Relief,keep:readonly Spot[],gardens:readonly {kind:Species,x:nu
    const p=smooth(1-share-.16,1-share+.16,patch);if(pick>p*(d>270?.94:.80)||!free(px,pv,4))continue
    const slope=Math.hypot(r.h[n+1]-r.h[n-1],r.h[n+r.nx]-r.h[n-r.nx])/(2*step);if(slope>.95)continue
    const kind:Species=turn<m0?'olive':turn<m0+m1?'pine':'cypress',edge=.72+.28*smooth(.2,.9,p)
+   if(planter){const [name,h]=planter({x:px,v:pv,edge:p,slope,crest:crest(px,pv),d,q});add(name.startsWith('pine')?'pine':'olive',px,pv,h*(.72+.44*q())*(edge*.5+.5),.12,name);continue}
    add(kind,px,pv,d0.size*(.68+.62*q())*edge*(d>270?1.12:1)*(kind==='cypress'&&c.land==='jungle'?.36:kind==='pine'&&c.land==='jungle'?.62:1))
   }
  }
@@ -78,14 +102,15 @@ function woods(r:Relief,keep:readonly Spot[],gardens:readonly {kind:Species,x:nu
    run+=Math.hypot(R[i][0]-R[i-1][0],R[i][1]-R[i-1][1]);if(run<gap)continue
    run=0;k++;if(noise(i*.0021*3+l.seed,4.2)<1-share-.08)continue
    const dx=R[i+2][0]-R[i-1][0],dv=R[i+2][1]-R[i-1][1],n=Math.hypot(dx,dv)
+   const line=avenue?.[Math.floor(noise(i*.0043+l.seed*.7,8.6)*17)%avenue.length]
    for(const side of [-1,1]){const o=side*(off+.8*q()),x=R[i][0]+dv/n*o,v=R[i][1]-dx/n*o;if(r.near(x,v)<off-1.2||wet(x,v,3)||!free(x,v,2)||c.g.some(g=>g.k&&Math.hypot(g.p[0]-x,g.p[1]-v)<9))continue
     for(let j=plan.length-1;j>=0;j--)if(Math.hypot(plan[j].x-x,plan[j].z+v)<(plan[j].kind==='scrub'?1.5:gap*.55))plan.splice(j,1)
-    add(kind,x,v,size*(.88+.26*q()))}
+    line?add(kind,x,v,line[1]*(.88+.26*q()),.12,line[0]):add(kind,x,v,size*(.88+.26*q()))}
   }
   if(!l.strand&&(c.land==='blossom'||c.land==='autumn'))for(let s=-430;s<430;s+=10.5)for(const side of [-1,1]){
    if(q()<.3)continue
    const [x,v]=f.at(s+3*q(),river.centre(s)+side*(river.wide(s)+6.5+2*q()));if(r.near(x,v)<14||!free(x,v,3))continue
-   add(kind,x,v,size*(.8+.3*q()))
+   if(planter){const [name,h]=deal(q(),['birch1',.45,14],['oak1+',.2,15],['birch2',.2,11.5],['maple1!',.15,14]);add(kind,x,v,h*(.8+.3*q()),.12,name)}else add(kind,x,v,size*(.8+.3*q()))
   }
  }
  // Trees along the crest of a waterfall, growth on its ledges and at its foot.
@@ -108,7 +133,7 @@ const stand:Record<string,(x:number,v:number,wood:number,d:number,wet:number,slo
  // Bracken takes whole banks at the edge of a wood and leaves the closed shade and the mown ride alone.
  bracken:(x,v,wood,d,wet,slope)=>smooth(.55,.66,noise(x*.031+40,v*.031)*.7+noise(x*.11,v*.11+8)*.3+.16*Math.min(1,slope*4)+.10*smooth(.05,.3,wood)-.10*smooth(.5,.85,wood))*smooth(5.5,9,d)*smooth(.6,1.6,wet),
  // Dock follows wheels and hooves, nettles the rich soil under the first trees and along walls.
- dock:(x,v,wood,d)=>smooth(.60,.74,noise(x*.09+3,v*.09+51)*.6+noise(x*.33,v*.33)*.4)*smooth(3.2,4.6,d)*smooth(20,9,d)*(1-smooth(.3,.6,wood)),
+ dock:(x,v,wood,d)=>smooth(.66,.80,noise(x*.09+3,v*.09+51)*.55+noise(x*.33,v*.33)*.45)*smooth(3.2,4.6,d)*smooth(20,9,d)*(1-smooth(.3,.6,wood)),
  nettle:(x,v,wood,d)=>smooth(.60,.72,noise(x*.07+77,v*.07)*.65+noise(x*.27,v*.27+5)*.35)*smooth(.08,.25,wood)*smooth(5,8,d),
  thistle:(x,v,wood,d)=>smooth(.62,.78,noise(x*.055+13,v*.055+29)*.6+noise(x*.3+9,v*.3)*.4)*smooth(4.4,7,d)*(1-smooth(.1,.35,wood)),
  rush:(x,v,wood,d,wet)=>smooth(2.6,.7,wet)*smooth(-.05,.12,wet)*smooth(.36,.55,noise(x*.13+21,v*.13))*smooth(4,6,d)*(1-.7*smooth(.4,.8,wood))
@@ -134,7 +159,7 @@ function ground(sc:T.Scene,r:Relief,wood:(x:number,v:number)=>number,fields:read
     while(main<w.length&&(p-=w[main])>0)main++
     if(main===w.length)main=planned?-1:main-1
    }
-   const t=index*amount+i;let u=x+3*(q()-.5),o=v+3*(q()-.5);const row=fields.length?onRow(fields,u,o):undefined;if(row)[u,o]=row
+   const t=index*amount+i;const loose=main<0||['bracken','thistle'].includes(b.herbs[main]?.[0])||!planned?3:1.5;let u=x+loose*(q()+q()-1),o=v+loose*(q()+q()-1);const row=fields.length?onRow(fields,u,o):undefined;if(row)[u,o]=row
    const y=r.height(u,o),d=r.near(u,o);let k=q()<.82||planned?main:Math.floor(q()*b.herbs.length);const none=k<0;if(none)k=0
    const wild=.6+.4*noise(u*.11+3,o*.11),open=none?0:c.land==='shore'?smooth(4.5,9,d):smooth(2.15,3.6,d+.7*(noise(u*.9,o*.9)-.5));let s=b.herbs[k][2]*(.62+.66*q())*wild*Math.min(1,.35+open*.75)*Number(open>.08)
    if(!l.strand){const [m,n]=f.local(u,o),far=Math.abs(n-river.centre(m))-river.wide(m);if(y<r.level[Math.round((-o-r.z0)/step)*r.nx+Math.round((u-r.x0)/step)]+.05)s=0;else if(far<3.2&&reeds>=0&&q()<.6&&d>7){k=reeds;s=kinds[reeds]==='rush'?.9+.5*q():1.35+.5*q()}}

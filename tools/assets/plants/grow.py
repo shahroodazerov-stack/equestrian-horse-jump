@@ -137,10 +137,10 @@ def pine_shoot(r):
     s = Shoot(r); main = s.twig([0, 0, 0], [0, 1, 0], r.uniform(.62, .72), .010, .06, 6)
     def brush(a, b, n):
         d = unit(b - a)
-        for i in range(n): t = 1 - .62 * i / n; f = r.uniform(0, 2 * np.pi); u = np.array([np.cos(f), .3 * np.sin(f), .8 + .5 * np.sin(f)]); s.leaf(a + (b - a) * t, unit(d + r.normal(size=3) * .22), u, .235 * r.uniform(.75, 1.15))
+        for i in range(n): t = 1 - .62 * i / n; f = r.uniform(0, 2 * np.pi); u = np.array([np.cos(f), .3 * np.sin(f), .8 + .5 * np.sin(f)]); s.leaf(a + (b - a) * t, unit(d + r.normal(size=3) * .22), u, .170 * r.uniform(.70, 1.2))
     for i in (2, 3, 4, 5):
-        for q in (-1, 1): e = np.radians(r.uniform(38, 62)); k = s.twig(main[i], [q * np.sin(e), np.cos(e), r.uniform(-.4, .5)], (.36 - .045 * i) * r.uniform(.7, 1.2), .006, .08, 3); brush(k[0] + (k[-1] - k[0]) * .25, k[-1], 4)
-    brush(main[3], main[-1], 6); return s
+        for q in (-1, 1): e = np.radians(r.uniform(38, 62)); k = s.twig(main[i], [q * np.sin(e), np.cos(e), r.uniform(-.4, .5)], (.36 - .045 * i) * r.uniform(.7, 1.2), .006, .08, 3); brush(k[0] + (k[-1] - k[0]) * .25, k[-1], 7)
+    brush(main[3], main[-1], 11); return s
 
 
 def dressed(s, sheets, shapes, bark_, fine):
@@ -318,11 +318,11 @@ def pine_leaves(season):
     """A brush of needles, drawn: pairs of stiff needles 12 cm long around the end of a candle."""
     from PIL import ImageDraw
     pools = []
-    for deep, tip in (([.034, .060, .029], [.092, .140, .062]), ([.042, .074, .032], [.110, .162, .068]), ([.050, .086, .034], [.132, .184, .070]), ([.058, .082, .034], [.155, .178, .066])):
+    for deep, tip in (([.030, .048, .026], [.088, .118, .062]), ([.037, .059, .030], [.104, .136, .068]), ([.044, .069, .032], [.124, .154, .070]), ([.054, .070, .034], [.150, .158, .070])):
         pool = []
         for k in range(8):
             r = np.random.default_rng(900 + k); n = 512; im = Image.new('RGBA', (n, n), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-            for i in range(58): t = r.random() ** .8; a = r.normal() * (.62 + .35 * t) * .95; o = np.array([n / 2 + r.normal() * 4, n - 14 - t * n * .52]); l = n * r.uniform(.34, .46); e = o + l * np.array([np.sin(a), -np.cos(a)]) + [np.sin(a) * abs(np.sin(a)) * 20, 0]; f = r.random(); c = np.array(deep) * (1 - f) + np.array(tip) * f; c = [.16, .105, .035] if r.random() < .035 else c; m = (o + e) / 2 + [r.normal() * 7, 0]; d.line([tuple(o), tuple(m), tuple(e)], fill=tuple(im8(srgb(np.array(c)))) + (255,), width=7, joint='curve')
+            for i in range(40): t = r.random() ** .8; a = r.normal() * (.62 + .35 * t) * .95; o = np.array([n / 2 + r.normal() * 4, n - 14 - t * n * .52]); l = n * r.uniform(.34, .46); e = o + l * np.array([np.sin(a), -np.cos(a)]) + [np.sin(a) * abs(np.sin(a)) * 20, 0]; f = r.random(); c = np.array(deep) * (1 - f) + np.array(tip) * f; c = [.16, .105, .035] if r.random() < .035 else c; m = (o + e) / 2 + [r.normal() * 7, 0]; d.line([tuple(o), tuple(m), tuple(e)], fill=tuple(im8(srgb(np.array(c)))) + (255,), width=8, joint='curve')
             d.line([(n / 2, n), (n / 2, n * .52)], fill=(74, 56, 40, 255), width=11); a = np.asarray(im, 'f4') / 255; t = np.dstack([lin(a[..., :3]), a[..., 3]]); i = distance_transform_edt(t[..., 3] < .5, return_distances=False, return_indices=True); t[..., :3] = t[..., :3][i[0], i[1]]; pool.append((t.astype('f4'), .5))
         pools.append(pool)
     return pools

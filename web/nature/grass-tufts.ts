@@ -101,7 +101,7 @@ const place=(r:Relief,g:Growth,apron:string)=>{const {b}=r,above=b.blade.above;r
   // Bunches of unequal height, and a few places where cattle, feet or drought have thinned them.
   float bare=smoothstep(.66,.80,noise(q*.47+81.)*.6+noise(q*1.9+3.)*.4)*(1.-rough_),tuft=mix(.42,1.90,bunch.y*bunch.y)*(1.28-.85*smoothstep(.10,.62,bunch.w));
   tall_*=mix(tuft,1.,rough_)*mix(1.,1.30,smoothstep(1.1,.2,abs(over-.3))*step(.55,bunch.z));
-  tall_=mix(tall_,(.056+.022*mid)*mix(1.,tuft,.85),mown)*mix(1.,.50,bare);rough_*=1.-mown;worn_*=1.-mown;there_=mix(there_,(1.-abs(kept.z))*(1.-.8*kept.w),mown)*(1.-.72*bare);worn_=max(worn_,.75*bare);
+  tall_=mix(tall_,(.056+.022*mid)*mix(1.,max(tuft,.62),.85),mown)*mix(1.,.55,bare);rough_*=1.-mown;worn_*=1.-mown;there_=mix(there_,(1.-abs(kept.z))*(1.-.8*kept.w),mown)*(1.-.60*bare);worn_=max(worn_,.75*bare);
   ${above===undefined?'':`there_*=smoothstep(${above.toFixed(2)},${(above+1.4).toFixed(2)},ground_)*smoothstep(.40,.56,noise(q*.16+4.)*.6+noise(q*.55)*.4);rough_=max(rough_,.8);`}
   ${g.own?`tone_=mix(${v3(b.blade.base)},${v3(b.blade.ripe)},smoothstep(.35,.7,mid)*.5);`:`
   float dry=clamp(.5+1.5*(big-.5)+.5*(mid-.5)+tilt*.8,0.,1.),t2=noise(q*.061+11.)*.6+noise(q*.17+2.)*.4,verge=smoothstep(3.4,1.2,route+1.1*(n1-.5));

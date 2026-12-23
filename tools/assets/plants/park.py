@@ -89,7 +89,7 @@ def nettle(seed):
 
 def thistle(seed):
     """Cirsium in autumn: a grey dead candelabra, spiny rags of leaves, white down where the flowers were."""
-    p = Pen(256, 512, seed); r = p.r; H = 3.7; stem = np.array([.175, .135, .075]); tops = []
+    p = Pen(256, 512, seed); r = p.r; H = 3.7; stem = np.array([.150, .108, .058]); tops = []
     def limb(a, b, w): m = (np.array(a) + b) / 2 + [r.normal() * .03, -.04]; p.line([a, m, b], stem, w); tops.append(np.array(b))
     p.line([[0, 0], [.03, 1.5], [-.01, H - .3]], stem, .040); tops.append(np.array([-.01, H - .3]))
     for i in range(7): y = 1.35 + i * .30; q = 1 if i % 2 else -1; b = [q * r.uniform(.30, .62) * (1.1 - .10 * i), min(H - .15, y + r.uniform(.5, .95))]; limb([0, y], b, .022); limb((np.array([0, y]) + b) / 2, np.array(b) + [q * r.uniform(-.28, .10), -r.uniform(.12, .3)], .016)
@@ -99,7 +99,7 @@ def thistle(seed):
         for u in np.linspace(.15, .95, 7): [p.leaf(np.array([0, y]) + d * L * u + [0, -.4 * L * u * u], [q * .6, s], L * .20 * (1.2 - u), .035, c * r.uniform(.8, 1.3)) for s in (-1, 1)]
     for c in tops:
         if r.random() < .5:                                             # blown open
-            for k in range(120): a = r.uniform(-1.9, 1.9); l = r.uniform(.05, .155) * (1.1 - .15 * abs(a)); p.line([c, c + l * np.array([np.sin(a), np.cos(a)])], np.array([.36, .30, .22]) * r.uniform(.6, 1.2), .006)
+            for k in range(120): a = r.uniform(-1.9, 1.9); l = r.uniform(.05, .155) * (1.1 - .15 * abs(a)); p.line([c, c + l * np.array([np.sin(a), np.cos(a)])], np.array([.27, .215, .145]) * r.uniform(.55, 1.2), .006)
         x, y = p.at(c - [0, .035])[0]; s = .055 * p.k; p.d.ellipse([x - s, y - s, x + s, y + s * 1.2], fill=p.ink([.12, .085, .042]))
     return p.done()
 
@@ -118,8 +118,8 @@ def rush(seed):
 def fallen(leaves):
     """Sixteen fallen leaves: scans of oak, beech and maple, dyed to what lies on the ground in October."""
     grow.LEAVES = leaves; oak, green, beech, gold = grow.cut('L012', 3, 6), grow.cut('L016', 0, 2), grow.cut('L015', 0, 4)[1:] + grow.cut('L011', 0, 3), grow.cut('L028', 1, 12)
-    tan, ochre, brown, dark, straw, amber = [.30, .185, .085], [.36, .205, .050], [.170, .088, .038], [.095, .052, .027], [.40, .285, .125], [.40, .17, .028]
-    pick = [(oak[0], tan), (oak[1], brown), (oak[2], ochre), (oak[3], brown), (oak[4], dark), (green[0], straw), (beech[0], amber), (beech[1], brown), (beech[2], ochre), (beech[3], tan), (gold[6], straw), (gold[1], ochre), (gold[2], brown), (gold[3], tan), (gold[4], [.45, .30, .045]), (gold[5], [.33, .075, .020])]; out = []
+    tan, ochre, brown, dark, straw, amber = [.27, .175, .090], [.32, .195, .062], [.155, .088, .044], [.090, .054, .031], [.37, .275, .135], [.31, .165, .048]
+    pick = [(oak[0], tan), (oak[1], brown), (oak[2], ochre), (oak[3], brown), (oak[4], dark), (green[0], straw), (beech[0], amber), (beech[1], brown), (beech[2], ochre), (beech[3], tan), (gold[6], straw), (gold[1], ochre), (gold[2], brown), (gold[3], tan), (gold[4], [.42, .29, .060]), (gold[5], [.22, .080, .036])]; out = []
     for i, (leaf, c) in enumerate(pick): t, _ = grow.dye(leaf, c, .55 if i < 10 else .30); body = np.flatnonzero((t[..., 3] > .5).sum(1) > t.shape[1] * .07); t = t[max(0, body[0] - 2):min(len(t), body[-1] + len(t) // 12)]; h, w = t.shape[:2]; k = 118 / max(h, w); q = grow.small(t, max(8, int(w * k)), max(8, int(h * k))); s = np.zeros((128, 128, 4), 'f4'); y, x = (128 - q.shape[0]) // 2, (128 - q.shape[1]) // 2; s[y:y + q.shape[0], x:x + q.shape[1]] = q; out.append(s)
     return out
 
@@ -154,13 +154,13 @@ KINDS = ['bracken', 'dock', 'thistle', 'rush', 'nettle']
 def build(kind, level):
     b = Bed(90 + KINDS.index(kind), level); r = b.r; f = lambda *a: a[level]; ring = lambda i, n, q: np.array([q * np.sqrt((i + .4) / n) * np.cos(i * G), -.015, q * np.sqrt((i + .4) / n) * np.sin(i * G)])
     if kind == 'bracken':
-        for i in range(f(13, 9, 5)):
-            at = ring(i, 13, .36); a = -i * G + r.normal() * .5; rise = r.uniform(.22, .50); lean = r.uniform(.05, .22); top = at + turn(a) @ np.array([np.sin(lean), np.cos(lean), 0]) * rise; x, y, w, h = CELL['late']
+        for i in range(f(15, 10, 5)):
+            at = ring(i, 15, .40); a = -i * G + r.normal() * .5; rise = r.uniform(.22, .50); lean = r.uniform(.05, .22); top = at + turn(a) @ np.array([np.sin(lean), np.cos(lean), 0]) * rise; x, y, w, h = CELL['late']
             if level < 2: side = turn(a) @ np.array([0, 0, 1.]) * .0055; t = np.linspace(0, 1, 2)[:, None, None]; b.grid(at + (top - at) * t + np.array([-1, 1.])[None, :, None] * side, np.stack(np.broadcast_arrays(x + 128 + np.array([-2, 2.])[None], y + h - 6 - t[..., 0] * 20), -1) / S, sway=.3)
             else: top = top * [1, .8, 1]
-            strip(b, top, a, ['gold', 'rust', 'rust', 'late'][i % 4], r.uniform(.40, .64), f(.27, .31, .40) * r.uniform(.85, 1.2), (lean + .30, r.uniform(1.6, 2.45)), f(4, 3, 2), f(.34, .3, 0))
+            strip(b, top, a, ['gold', 'rust', 'rust', 'late'][i % 4], r.uniform(.38, .66), f(.23, .27, .36) * r.uniform(.85, 1.2), (lean + .30, r.uniform(1.6, 2.45)), f(4, 3, 2), f(.34, .3, 0))
     if kind == 'dock':
-        for i in range(f(3, 3, 2)): strip(b, ring(i, 3, .16), i * 2.2, 'dock', r.uniform(.50, 1.0), f(.145, .17, .22), (r.uniform(-.05, .05), r.uniform(.05, .30)), f(3, 2, 1), cross=level < 2)
+        for i in range(f(3, 3, 2)): strip(b, ring(i, 3, .16), i * 2.2, 'dock', r.uniform(.45, .95), f(.125, .14, .16), (r.uniform(-.05, .05), r.uniform(.05, .30)), f(3, 2, 1), cross=level < 2)
         for i in range(f(7, 4, 0)): strip(b, ring(i, 7, .12), i * G, 'blade0' if i % 3 else 'blade1', r.uniform(.16, .30), r.uniform(.05, .075), (r.uniform(.5, .9), r.uniform(1.6, 2.5)), f(3, 2, 1), .25)
     if kind == 'thistle':
         for i in range(f(3, 2, 2)): strip(b, ring(i, 3, .22), i * 2.3, 'thistle', r.uniform(.70, 1.10), f(.42, .44, .48), (r.uniform(-.06, .06), r.uniform(.0, .22)), f(3, 2, 1), cross=level < 2)
