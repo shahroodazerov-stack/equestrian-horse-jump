@@ -64,5 +64,9 @@ for(const k of ['wait scan','news infoal','wait due','news born','wait name','wa
 
 // --- The save keeps the last week, and a broken one costs no more than a horse without a past ----------------------
 const back=checked({...fresh(),career:JSON.parse(JSON.stringify(c))}).career!;assert.deepEqual(behind(back,back.state!.horses[0]),behind(c,h))
+// A career from before there was a yard: ten weeks without it, saved, loaded, and gone on with.
+{const keepers={...hooks};delete hooks.week;delete hooks.record;let old=K.found({name:'Robin Sample',team:'BEL',rider:1,look:2,horse:'Paperboat',hard:1,seed:5},40000);old.state!.horses.push(K.newHorse(old.state!.nextHorse++,2,1,{name:'Old Rope',sex:0,age:9,grade:130,scope:150}));for(let i=0;i<10;i++)K.endWeek(old)
+ assert.ok(!old.state!.horses.some(h=>h.record?.life)&&!old.state!.yard,'Nothing of the yard is in it');old=checked({...fresh(),career:JSON.parse(JSON.stringify(old))}).career!;Object.assign(hooks,keepers)
+ for(const q of old.state!.horses){whole(ahead(old,q));whole(ready(old,q));assert.equal(behind(old,q),undefined)}whole(news(old));K.endWeek(old);for(const q of old.state!.horses)whole(behind(old,q)!);assert.equal(old.state!.horses.length,2)}
 const bytes=JSON.stringify(life(h).last).length;assert.ok(bytes<190,bytes+' bytes');say('\nThe last week of a horse takes',bytes,'bytes in the save')
 console.log('The board promises what the week does, asks what has to be answered, and keeps the secrets of the screen')

@@ -15,7 +15,7 @@ import {awayDays,day,eased,inHand,noted,planFor,readiness,type Seven} from './tr
 export type Week={away:boolean,rounds:number,tall:number,plan:number,vet?:number,quiet?:0|1|2}
 // What the groom makes of a plan: field and hedges for a mare in foal, a gentle
 // start after a long rest, and nothing that a sign speaks against.
-export const asDone=(l:Life,plan:Seven,kind:number,quiet:0|1|2,at:Moment):Seven=>quiet?plan.map((k,i)=>quiet===1&&k>1&&k!==9&&i%3===2?8:0) as Seven:spared(l,eased(l,plan,kind),at)
+export const asDone=(l:Life,plan:Seven,kind:number,quiet:0|1|2,at:Moment):Seven=>spared(l,quiet?plan.map((k,i)=>quiet===1&&k>1&&k!==9&&i%3===2?8:0) as Seven:eased(l,plan,kind),at)
 export function pass(was:Life,w:Week,at:Moment):Life{
  const l=structuredClone(matured(was,at)),b=l.body,seen=l.did?.[0]===at?l.did[1]:0,cm=heightOf(l.skill)
  // --- Seven days, as planned or as the groom had to change them
