@@ -71,10 +71,11 @@ struct World{
  float oldU,oldV,oldYaw,oldGround;
  float bobFrom[2],bobVel[2],bobAt,bobSpan; // height and pitch carried over a change of clock
  float tuck[2];                // forefeet held up before a fence
- float moving[2];              // how fast height and pitch change
- float time,travelled,recover; // seconds into the effort, metres of it, 1 to 0 after landing
+ float plain[2],moving[2];     // height and pitch without bumps, and how fast they change
+ float time,travelled,recover,finding; // seconds into the effort, metres of it, 1 to 0 after landing: for the pose, for the pace
  float base;                   // height of the ground where he left it
- float asked,lengthen,under,tempo,chip,backed,rear;
+ float asked,lengthen,under,tempo,backed,rear;
+ float full,size,quick;              // length of a whole stride at this canter, and what part of it this one is
  float endTick,release,wait,stopRate;
  float calm,fright,spareCare,search,slide,rush,steerWas,turned; // see where they are used
  float bumpAt,bumpFor,bump[3];                  // a dip of the body: height, pitch, roll
@@ -135,7 +136,7 @@ void lead(int i){ // back to the first part of a combination
 }
 void refuse(int i,int cause=0,float side=0){
  if(w.wait>0)return;
- s.request=0;w.asked=-1;w.backing=0;w.combo=0;w.chip=0;w.duck=0;
+ s.request=0;w.asked=-1;w.backing=0;w.combo=0;w.size=1;w.duck=0;
  if(side==0){
   w.wait=1.1f;s.target=0;
   w.stopRate=clamp(s.speed*s.speed/(2.f*max(.36f,s.dist-1.05f)),4.8f,24.f);
@@ -202,19 +203,20 @@ float whenAt(const Arc&a,float metres){
 // Everything that follows from the speed upwards.
 void shape(Arc&a,float drop=0){
  float nose=.80f*atanf(a.up/max(2.f,a.out));
- a.nose=nose;a.tail=.62f*nose;
- a.receive=.085f+shoulder*sinf(a.tail)*.62f;
+ a.nose=nose;a.tail=.68f*nose;
+ a.receive=.12f+shoulder*sinf(a.tail)*.62f;
  float rise=.5f*a.push*a.up-a.receive+drop;
  a.fly=(a.up+sqrtf(max(.04f,a.up*a.up+2*g0*rise)))/g0;
  a.total=a.push+a.fly;
  a.swing=-.72f*(a.nose+a.tail)/a.fly;
 }
+constexpr float landPhase=.43f; // where in the stride he is when the first forefoot touches down
 constexpr float early=.14f; // the forefeet have left the ground this long before the push
 float foreFold(const Arc&a,float t,float ahead){
  return a.foldF*ease(0,a.timeF,t+ahead)*(1-ease(a.total-.30f,a.total-.04f,t));
 }
 float hindFold(const Arc&a,float t){
- return a.foldH*ease(a.push-.02f,a.push+a.timeH,t)*(1-.35f*ease(a.total-.06f,a.total+.12f,t));
+ return a.foldH*ease(a.push-.02f,a.push+a.timeH,t)*(1-.5f*ease(a.total-.07f,a.total+.12f,t));
 }
 // Speed upwards that brings the feet over all rails with this much air, when
 // the body is D metres before the front rail as the hind feet come under.
@@ -261,7 +263,7 @@ Arc idea(const Gate&g,float speed,float under){
 float bestSpot(const Gate&g,float speed,float align){
  const Arc a=idea(g,speed,1);
  if(wet(g))return a.push*a.in+.42f;
- const float bias=.25f+.25f*clamp(g.depth/1.5f);
+ const float bias=.08f+.42f*clamp(g.depth/1.5f);
  const auto cost=[&](float D){return max(needFore(a,g,D,align,.08f)+bias,needHind(a,g,D,align,.08f));};
  float lo=1.f,hi=3.6f,c=lo+.381966f*(hi-lo),d=hi-.381966f*(hi-lo),at=cost(c),then=cost(d);
  for(int i=0;i<15;i++){
@@ -346,6 +348,17 @@ Doubt doubts(const Gate&g,float high,float off,float align){
  float sum=0;int most=0;
  for(int k=0;k<5;k++){sum+=part[k];if(part[k]>part[most])most=k;}
  return {sum,sum<.04f?0:names[most]==Sight&&s.trust<.4f?int(Trust):names[most]};
+}
+// The first stride after a fence is short, because he still finds his feet, and
+// the last one before it too, because his hind legs come under.
+float lastPart(){return 1-tune.lastShort;}
+struct Ahead{float now;int k;float miss;}; // metres to the end of this stride, whole strides after it, miss then
+Ahead ahead(float way){
+ const float st=max(.1f,w.full),now=(1-s.phase)*st*(w.jumped&&w.strides==0?.57f:w.size);
+ const float x=way-now,less=(w.strides==0&&w.jumped?tune.firstShort:0)+tune.lastShort;
+ const int k=max(1,(int)roundf(x/st+less));
+ const float miss=x-(k-less)*st;
+ return fabsf(x)<fabsf(miss)?Ahead{now,0,x}:Ahead{now,k,miss};
 }
 float boldness(float asked){
  return tune.boldBase+tune.boldCourage*w.t.courage+tune.boldTrust*s.trust+tune.boldPower*s.imp+firm()*(tune.boldLeg*max(0.f,s.pace)+tune.boldAsk*asked)-.10f*(1-s.seat);
@@ -434,11 +447,11 @@ void launch(int i,float off,float align,float will,int why){
  }
  w.leg[right?0:2]=1; // the trailing hind foot comes down now
  w.time=0;w.travelled=0;w.landLead=s.lead;
- for(int k=0;k<2;k++){w.bobVel[k]=w.moving[k]-(k?.9f:0);w.bobFrom[k]=(k?s.pitch-rear:s.height)+w.moving[k]*dt;}
+ for(int k=0;k<2;k++){w.bobVel[k]=w.moving[k]-(k?.9f:0);w.bobFrom[k]=w.plain[k]-(k?rear:0)+w.moving[k]*dt;}
  w.bobAt=-dt;w.bobSpan=.17f;
  w.active=i;w.hit=w.planes=w.signal=0;
  r.takeOff=along(g,s.u,s.v)*-1-align*(right?s.foot[0].x:s.foot[2].x);
- s.request=0;w.asked=-1;w.chip=0;
+ s.request=0;w.asked=-1;w.size=1;
  emit(TakeOff,i,s.dist,-1,-1,0,0,0,0,w.slot);
  if(r.off<-.55f||w.backed>0)emit(Chip,i,max(0.f,-off));
  else if(r.off>.62f)emit(LongSpot,i,off);
@@ -450,14 +463,15 @@ void launch(int i,float off,float align,float will,int why){
 // ground: now, one stride later, or after a short one.
 void moment(int i,float align){
  const Gate&g=gates[i];
- const float off=s.dist-s.spot,st=s.stride;
+ const float off=s.dist-s.spot,st=w.full;
  if(off>1.9f*st)return;
  // An aid from the stride before is half forgotten.
  const float asked=w.asked<0?0:ease(1.35f,.75f,w.asked*s.rate);
  // Under a wide fence there is no room for a deep spot.
  const float deep=tune.tooDeep*(1-.45f*clamp(g.depth/1.5f)*(1-wet(g)));
- const bool wait=off-st>-deep;
- const float then=wait?off-st:off;
+ const float next=st*w.size*lastPart();
+ const bool wait=off-next>-deep;
+ const float then=wait?off-next:off;
  const Arc a=idea(g,s.speed,1);
  const float plain=needs(a,i,s.spot,align,uphill[i]),real=min(plain+1,needs(a,i,s.spot+then,align,uphill[i]));
  const float high=max(usual(g),mix(plain,real,.4f))/max(.1f,thrust()*a.push+vault(s.speed));
@@ -467,18 +481,22 @@ void moment(int i,float align){
  if(wait){
   // One more whole stride. An aid now makes a hot horse rush and leaves a cold one unmoved.
   if(asked>0){w.rush=asked*w.t.temper;w.asked+=.35f*(1-w.t.temper);}
-  if(will<-.05f)balk(i,align,d.cause);
+  if(then-st*lastPart()<=-deep){
+   w.size*=lastPart();
+   if(will<-.05f)balk(i,align,d.cause);
+  }
   return;
  }
- const float shorter=clamp(off+.86f*deep,tune.chipShort*st,st),after=off-shorter;
+ // Or a short one, down to half a stride, so that he is not under the fence.
+ const float shorter=clamp(off+.86f*deep,tune.chipShort*st,next),after=off-shorter;
  const float brave=1.3f-.6f*w.t.courage;
- const float go=(off<0?sq(off/deep):brave*sq(off/tune.tooLong))-tune.askPull*asked,add=sq(after/deep)+.35f;
- if(add<go&&s.dist-shorter>1.2f){
-  w.chip=shorter/st;w.backed=1;
-  s.imp*=.88f;s.balance-=.10f*(1-w.chip)/.28f;
+ const float go=(off<0?sq(off/deep):brave*sq(off/tune.tooLong))-tune.askPull*asked,add=sq(after/deep)+.25f+.4f*(1-shorter/st);
+ if(add<go&&s.dist-shorter>1.1f){
+  w.size=shorter/st;w.backed=1;
+  s.imp*=1-.4f*(1-w.size);s.balance-=.34f*(1-w.size);
   return;
  }
- if(will<0||s.dist<1.f||s.start<0){balk(i,align,d.cause);return;}
+ if(will<0||s.start<0){balk(i,align,d.cause);return;}
  launch(i,off,align,will,d.cause);
 }
 
@@ -501,7 +519,7 @@ Foot flying(int i,float t){
  Foot f;
  if(fore){
   const float fold=foreFold(a,t,early+.02f-.04f*first)/max(.1f,a.foldF),open=ease(a.total-.24f,a.total-.01f,t);
-  f.x=mix(foreHome-.02f,foreFolded,fold)+open*mix(.13f,-.10f,first);
+  f.x=mix(foreHome-.02f,foreFolded,fold)+open*mix(.16f,.02f,first);
   // At the first contact the leg is long. The leading one still reaches.
   const float hang=a.receive-shoulder*sinf(a.tail);
   f.y=y+shoulder*sinf(p)+a.foldF*fold-open*(hang-.13f*(1-first));
@@ -592,6 +610,8 @@ void groundFeet(float dx,float dz){
    x+=.75f*k*(foreFolded-x);y+=k*max(0.f,.36f-y);flex+=k*max(0.f,.8f-flex);
   }
   if(gait==0&&!w.backing){x=home+side*(fore?.033f:-.035f);y=flex=0;stance=true;}
+  // The forefeet that took the landing stay down until the body has passed.
+  if(fore&&s.tick>0&&w.jumped&&w.strides==0&&prev&(1<<i)&&f.x>base-.62f)stance=true;
   if(w.leg[i]==2){
    // From the air back into the canter: straight to the next place it stands.
    const float at=w.fromAt[i],to=from>at?from:from+1,now=s.phase<at?s.phase+1:s.phase;
@@ -721,7 +741,7 @@ ABI int sim_load_course(int len,int version){
  s.air=s.focus=-1;s.lead=1;s.next=1;s.start=-1;s.dist=999;s.ground=terrain(s.u,s.v);s.rate=tune.cadence;
  s.balance=tune.poise;s.imp=mix(tune.ownLow,tune.ownHigh,w.t.temper);s.trust=w.t.trust;s.tank=1-clamp(settings[7]);s.fatigue=1-s.tank;
  s.seat=1;s.lookAt=s.left=-1;s.grip=w.grip;
- w.active=w.looked=-1;w.asked=-1;w.landLead=1;w.spareCare=1;
+ w.size=w.quick=1;w.active=w.looked=-1;w.asked=-1;w.landLead=1;w.spareCare=1;
  for(int i=0;i<n;i++){
   const Gate&g=gates[i];const float h=terrain(g.u,g.v);
   uphill[i]=h-terrain(g.u-2.4f*g.dx,g.v-2.4f*g.dv);downhill[i]=h-terrain(g.u+(g.depth+2.6f)*g.dx,g.v+(g.depth+2.6f)*g.dv);
@@ -763,9 +783,9 @@ void ride(){
  }
  speed*=1-.45f*w.turned;
  if(riderless)speed*=max(.45f,1-.18f*s.down);
- if(w.chip>0)speed*=.86f;
+ if(w.backed>0)speed*=.5f+.5f*w.size;
  w.turned=follow(w.turned,0,1.1f);w.rush=follow(w.rush,0,1.f);
- s.speed=follow(s.speed,speed,s.speed>speed?(tune.steady*(.55f+.5f*s.balance)+5*w.turned)*(1-.35f*pull):tune.quicken*(.6f+.4f*ease(0,.3f,s.tank)));
+ s.speed=follow(s.speed,speed,s.speed>speed?(tune.steady*(.55f+.5f*s.balance)+5*w.turned)*(1-.35f*pull):tune.quicken*(.6f+.4f*ease(0,.3f,s.tank))*(1-.7f*w.finding));
  s.gait=s.speed<.04f?0:s.speed<2.24f?1:s.speed<4.32f?2:s.speed<7.7f?3:4;
 
  if(w.duck!=0){wanted=w.duck*1.5f;w.duckAt+=dt;}
@@ -856,20 +876,20 @@ void canter(const Gate*g,float runway,float align){
  if(w.backing)s.rate=1.11f;
  float adjust=0;s.left=-1;s.miss=0;
  if(g&&s.gait>=3){
-  const float st=s.speed/s.rate;
-  // A stride that was cut short at landing is over sooner.
-  const float now=(1-s.phase)*st*(w.recover>0?.74f:w.chip>0?w.chip:1);
-  const float far=(runway-s.spot-now)/st,k=max(0.f,roundf(far));
-  s.miss=(far-k)*st;s.left=k+now/st;
+  w.full=s.speed/s.rate;
+  const Ahead a=ahead(runway-s.spot);
+  s.miss=a.miss;s.left=a.k+a.now/w.full;
   const float most=std::array<float,3>{tune.eyeOff,tune.eyeLittle,tune.eyeFull}[s.down>0?0:eyeLevel()];
   // The help with the distance sees well, not perfectly.
   const float aim=eyeLevel()==2?tune.eyeError*(2*chance(g-gates,1)-1):0;
-  if(k>0&&far<6.5f)adjust=-clamp((s.miss-aim)/(k*st),-most,most);
+  if(a.k>0&&s.left<7)adjust=-clamp((s.miss-aim)/((a.k-.1f)*w.full),-most,most);
  }
  w.tempo=follow(w.tempo,adjust,.5f);s.tempo=w.tempo;s.rate*=1+w.tempo;
+ w.full=s.rate?s.speed/s.rate:0;
+ // Quicker feet for a short stride and for finding them again after a fence.
+ w.quick=follow(w.quick,s.gait<3?1:w.jumped&&w.strides==0?1.75f:1/w.size,11);
+ s.rate*=w.quick;
  s.stride=s.rate?s.speed/s.rate:0;
- if(w.recover>0)s.rate*=1+.55f*ease(0,.3f,w.recover);
- if(w.chip>0)s.rate/=w.chip;
 }
 void land(){
  const int at=w.active;const Gate&g=gates[at];const Arc&a=w.a;Report&r=w.report[w.slot];
@@ -877,14 +897,14 @@ void land(){
  const int first=w.landLead>0?1:3;
  r.landing=along(g,s.u+dx*s.foot[first].x,s.v+dz*s.foot[first].x)-g.depth;
  const float effort=clamp(a.up/max(.5f,s.can));
- s.air=-1;s.phase=.38f;w.recover=1;
+ s.air=-1;s.phase=landPhase;w.recover=1;w.finding=1;w.quick=1.75f;
  for(int i=0;i<4;i++){
   if(i==first){w.leg[i]=1;continue;}
   const Foot b=flying(i,w.time),c=flying(i,w.time-dt);
-  w.vel[i]=times(minus(b,c),1/dt);w.from[i]=s.foot[i];w.from[i].y-=step(s.foot[i],dx,dz);w.leg[i]=2;w.fromAt[i]=.38f;
+  w.vel[i]=times(minus(b,c),1/dt);w.from[i]=s.foot[i];w.from[i].y-=step(s.foot[i],dx,dz);w.leg[i]=2;w.fromAt[i]=landPhase;
  }
- w.bobFrom[0]=s.height;w.bobVel[0]=climb(a,w.time);
- w.bobFrom[1]=s.pitch;w.bobVel[1]=a.swing*1.15f;w.bobAt=-9;w.bobSpan=.26f;
+ w.bobFrom[0]=w.plain[0];w.bobVel[0]=climb(a,w.time);
+ w.bobFrom[1]=w.plain[1];w.bobVel[1]=a.swing*1.15f;w.bobAt=-9;w.bobSpan=.26f;
  if(w.landLead!=s.lead){s.lead=w.landLead;w.wasLead=s.lead;emit(LeadChange);}
  // What the fence took.
  s.imp=clamp(s.imp*(1-tune.spend*effort*effort));
@@ -899,7 +919,7 @@ void land(){
  emit(Landing,at);
  if(!w.signal){refuse(at);return;}
  // A tipped, tired horse or one that hit the fence goes down on his knees.
- const float trip=tune.trip*(ease(.54f,.14f,s.balance)+.35f*touched+.25f*w.deep+.2f*(1-s.tank))-.42f;
+ const float trip=tune.trip*(ease(.48f,.12f,s.balance)+.35f*touched+.25f*w.deep+.2f*(1-s.tank))-.42f;
  if(trip>.1f&&s.down<=0)stumble(clamp(trip),first,touched>.4f?Touch:w.deep>.5f?Ground:s.tank<.35f?Tired:Balance);
  shake(tune.seatLand*(1.1f-s.balance)*(.4f+.6f*hard)*(1.3f-s.seat),Balance,0);
  // Something to be glad about.
@@ -937,6 +957,7 @@ ABI int sim_step(){
  if(buttons&8)w.asked=0;else if(w.asked>=0){w.asked+=dt;if(w.asked>1.25f)w.asked=-1;}
  if(buttons&16)s.change=1;
  w.backing=(buttons&64)&&s.gait==0&&s.target==0;
+ w.finding=max(0.f,w.finding-1.3f*dt); // he finds his feet before he picks up speed again
  w.recover=w.recover>0?max(0.f,w.recover-3.2f*dt):0;w.wait=max(0.f,w.wait-dt);
  const float u=s.u,v=s.v;
  if(s.air>=0){
@@ -1001,6 +1022,7 @@ ABI int sim_step(){
   s.phase+=dt*s.rate;
   if(s.phase>=1){
    s.phase-=1;under=true;w.strides++;
+   w.size=w.strides==1&&w.jumped?1-tune.firstShort:1;
    // The rider asks for the other lead, or the bend does.
    const bool wrong=s.gait>=3&&s.lead*s.turn<-.3f&&!w.duck;
    if(s.change||wrong){s.lead*=-1;s.change=0;emit(LeadChange);}
@@ -1011,8 +1033,10 @@ ABI int sim_step(){
  // feet reach farther under the body.
  float gather=0;
  if(s.focus>=0&&s.gait>=3&&s.air<0&&!s.status){
-  const float now=(1-s.phase)*s.stride*(w.chip>0?w.chip:1),off=s.dist-now-s.spot;
-  const bool last=off-s.stride<-tune.tooDeep*.8f&&off<1.5f*tune.tooLong;
+  const float now=(1-s.phase)*w.full*(w.jumped&&w.strides==0?.57f:w.size),off=s.dist-now-s.spot;
+  const bool last=off-w.full*lastPart()<-tune.tooDeep*.8f&&off<1.5f*tune.tooLong;
+  // He came round a corner and the fence is nearer than the end of the stride.
+  if(s.dist-now<1.15f&&w.strides>0)w.size=follow(w.size,clamp((s.dist-1.2f)/max(.05f,(1-s.phase)*w.full),.42f,w.size),9);
   if(last)gather=ease(2.2f,.1f,now);
   if(last&&helps(0)&&s.down<=0&&w.asked<0&&now/s.speed<.115f&&off>-1.f)w.asked=0; // asks for him, a little late
  }
@@ -1023,9 +1047,9 @@ ABI int sim_step(){
  if(s.air>=0)w.rear=0;
  s.request=w.asked<0?0:max(0.f,1.02f-w.asked);
  if(under&&s.focus>=0&&s.speed>2.6f&&!s.status&&s.down<=0){
-  w.chip=0;moment(int(s.focus),align);
+  moment(int(s.focus),align);
  }
- if(s.air<0&&w.wait<=0&&s.focus>=0&&s.dist<1.02f&&s.speed>.2f&&!s.status&&s.down<=0)refuse(int(s.focus),Distance);
+ if(s.air<0&&w.wait<=0&&s.focus>=0&&s.dist<.86f&&s.speed>.2f&&!s.status&&s.down<=0)refuse(int(s.focus),Distance);
  if(w.duck!=0&&s.air<0&&!s.status){
   const Gate&g=gates[w.ducked];const float near=along(g,s.u,s.v),toward=dx*g.dx+dz*g.dv;
   if(near>-.4f||toward<.35f||w.duckAt>1.2f)refuse(w.ducked,Line,w.duck);
@@ -1049,7 +1073,7 @@ ABI int sim_step(){
  }
  // Height and tilt of the body.
  Foot old[4];memcpy(old,s.foot,sizeof(old));
- const float wasHeight=s.height,wasPitch=s.pitch;
+ const float wasHeight=w.plain[0],wasPitch=w.plain[1];
  if(s.air>=0){
   s.air=min(1.f,w.time/w.a.total); // the last tick runs on to its end, so nothing is cut off
   s.lift=max(0.f,w.base+loft(w.a,w.time)-s.ground);s.rise=climb(w.a,w.time);s.pitch=tilt(w.a,w.time);
@@ -1074,7 +1098,7 @@ ABI int sim_step(){
   s.height+=h;s.pitch+=hermite(w.bobFrom[1],w.bobVel[1],0,0,w.bobSpan,w.bobAt);
   if(s.air<0&&w.recover>0)s.lift=max(0.f,h);
  }
- w.moving[0]=(s.height-wasHeight)/dt;w.moving[1]=(s.pitch-wasPitch)/dt;
+ w.moving[0]=(s.height-wasHeight)/dt;w.moving[1]=(s.pitch-wasPitch)/dt;w.plain[0]=s.height;w.plain[1]=s.pitch;
  s.roll=-.123f*s.steer*clamp(s.speed/6);
  if(w.bumpFor>0){
   w.bumpAt+=dt;const float x=w.bumpAt/w.bumpFor;

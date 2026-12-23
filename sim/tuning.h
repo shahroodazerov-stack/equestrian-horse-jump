@@ -61,7 +61,7 @@ X(readLow,      .40f,  "share", "horses without scope make up more of a wrong di
 X(readHigh,     .85f,  "share", "horses with scope make up more of a wrong distance") \
 X(habit,        2.30f, "m/s",   "every fence is jumped higher, up from a metre") \
 X(habitRise,    .85f,  "1/s",   "and higher ones much higher") \
-X(rockBack,     .055f, "share", "he gives up more speed for height") \
+X(rockBack,     .085f, "share", "he gives up more speed for height") \
 X(save,         .42f,  "m/s",   "a careful horse saves you from bigger mistakes") \
 /* Legs */ \
 X(foldFore,     .55f,  "m",     "the forefeet come up higher over every fence") \
@@ -82,7 +82,9 @@ X(eyeError,     .33f,  "m",     "the full help misses by more") \
 X(tooDeep,      .70f,  "m",     "he puts up with a deeper spot before he adds or stops") \
 X(tooLong,      .92f,  "m",     "he goes from farther off before he adds a stride") \
 X(askPull,      .85f,  "cost",  "the aid makes him leave out a stride more readily") \
-X(chipShort,    .72f,  "share", "the short stride he can put in is longer, so it helps less") \
+X(chipShort,    .50f,  "share", "the short stride he can put in is longer, so it helps less") \
+X(firstShort,   .23f,  "share", "the first stride after a fence is shorter, so doubles ride longer") \
+X(lastShort,    .17f,  "share", "the last stride before a fence is shorter") \
 /* The aid: when, before the hind feet push */ \
 X(aidRise,      .17f,  "s",     "the aid has to come earlier") \
 X(aidHold,      .30f,  "s",     "an early aid costs nothing for longer") \
@@ -107,7 +109,7 @@ X(buckOften,    .55f,  "share", "he bucks more often") \
 X(halfHeart,    .22f,  "share", "a horse in doubt jumps lower") \
 /* Heat: a hot horse gets stronger in the hand */ \
 X(heatHold,     .012f, "1/s",   "holding him with leg and hand heats him sooner") \
-X(heatJump,     .085f, "",      "every fence heats him more") \
+X(heatJump,     .062f, "",      "every fence heats him more") \
 X(heatCool,     .030f, "1/s",   "he calms down sooner when you leave him alone") \
 X(heatDeaf,     .50f,  "share", "a heated horse listens less to the hand") \
 X(heatPull,     .10f,  "share", "a heated horse runs faster") \
