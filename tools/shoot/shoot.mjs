@@ -30,6 +30,7 @@
 //   rider=good,1   the round of a scripted rider on the newest riding (pace, beginner, good or near,
 //                  and a seed). rider=old is the guided round of the riding before it, for comparison
 //   weather=wet,rain,cloud,mist,wind   each from 0 to 1, the wind in metres a second. weather=.9,.5 is steady rain
+//   turn=from,to,rain,cloud   what the weather turns to between two seconds of the ride. weather=0,0,.6:turn=2,10,.9 brings a shower
 //   crop=x,y,w,h      fractions of the frame, from the top left
 //   crop=NAME         head neck shoulder quarters front hind hoofs horse rider face fence, or a joint like LFFoot
 //   eye=ahead,up,side,ahead,up,side,fov   free camera around the horse, from and to
