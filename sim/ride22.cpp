@@ -927,7 +927,7 @@ void ride(){
  // Strength goes with pace, with holding him together, uphill and in deep ground.
  const float lasts=1+tune.staminaTrait*(.5f-w.t.stamina)*2;
  const float work=xc?tune.tireGallop/max(60.f,s.limit)*sq(sq(s.speed/9.5f)):tune.tireCanter*sq(s.speed/6);
- s.tank=clamp(s.tank-dt*lasts*(moving?work*(1+.6f*w.deep+1.4f*water+tune.tireHill*max(0.f,hill))+tune.tireFill*both*(xc?.3f:1):s.speed<3?-.004f:0));
+ s.tank=clamp(s.tank-dt*lasts*(moving?work*(1+.6f*w.deep+1.4f*water+tune.tireHill*max(0.f,hill))+tune.tireFill*both*(xc?.1f:1):s.speed<3?-.004f:0));
  s.fatigue=1-s.tank;
  if(s.tank<.22f&&!w.emptied){w.emptied=1;emit(Empty,-1,s.tank);}
 
