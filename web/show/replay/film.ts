@@ -153,11 +153,13 @@ export function through(c:PerspectiveCamera,e:Eye,inset:number){
 }
 // While a replay runs and nobody touches anything the bar with the buttons goes,
 // and the picture takes its place. Any key, the pad or the pointer brings it back.
-let touched=0,framed=0
+let touched=0,framed=0,known:Element|undefined
 const stir=()=>{touched=performance.now()}
 function rest(){
  const bar=ui.querySelector('.ride-ui'),now=performance.now(),dt=(now-framed)/1000;framed=now
  if(!bar)return
+ // Its time begins with its first picture, however long the ring took to load.
+ if(bar!==known){known=bar;stir()}
  const pad=input.index>=0?navigator.getGamepads()[input.index]:null
  if(!app.play||app.filming||pad?.buttons.some(b=>b.pressed)||pad?.axes.some(a=>Math.abs(a)>.4))stir()
  const asleep=!app.cfg.reduced&&!app.lesson&&now-touched>2800,full=Math.min(.52,Math.max(0,1-bar.getBoundingClientRect().top/innerHeight))

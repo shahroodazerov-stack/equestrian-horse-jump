@@ -105,6 +105,9 @@ try{
  }
  for(const [w,h] of [[844,390],[390,844]]){
   const p=await open({width:w,height:h},{hasTouch:true,isMobile:true});await p.locator('[data-act=archive]').first().tap();await p.locator('[data-act=watch0]').tap();await p.waitForSelector('#seek')
+  // However long the ring takes to load, the bar is there when the replay begins.
+  await until(p,()=>app.screen==='replay'&&app.lastView>0);assert.equal(await p.locator('.ride-ui.asleep').count(),0)
+  await p.evaluate(()=>window.dispatchEvent(new Event('pointermove')))
   await p.locator('[data-act=decisive]').tap();await until(p,()=>/took the/.test(document.querySelector('#why')?.innerText??''))
   const bad=await p.evaluate(()=>[...document.querySelectorAll('.ride-ui button,.ride-ui select,#why,#lines .tip:not([hidden])')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&(r.left<-1||r.right>innerWidth+1||r.top<-1||r.bottom>innerHeight+1)}).map(e=>e.outerHTML.slice(0,80)))
   assert.deepEqual(bad,[],`Inside ${w} × ${h}`);await shot(p,'touch-'+w)
