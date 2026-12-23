@@ -22,7 +22,7 @@ export function rides(c:Course):{calm:number,quick:number,time:number}{
 }
 // Nothing for a ground plan that leaves no good way round: the sprint of the
 // venue takes its place.
-function choose(c:Course):number[]|undefined{
+export function choose(c:Course):number[]|undefined{
  const all=groups(c),n=all.length,list:{z:number,keep:number[]}[]=[]
  const look=(keep:number[],efforts:number)=>{
   if(efforts>=6&&keep.length>4){

@@ -2,6 +2,7 @@
 import {coursesAt} from '../content/circuit'
 import {raised,sixbars} from '../content/classes'
 import {cut as shorter,shortened} from '../content/jumpoff'
+import {sunday,sundayOf} from '../content/sunday'
 import {trailOf} from '../content/country'
 import {places,type Show,type Tour} from '../content/season-plan'
 import {real} from '../content/strength'
@@ -57,7 +58,7 @@ export function classes(show:Show):Class[]{
  // The Grand Prix of a small show rides the course of this class, so this one goes by the city.
  else add(middle[level]==='clock'&&even?'jumpoff':middle[level],level<2?'Prize of '+at.city:names[2].name,has('derby')?2:3,t.h[1],t.purse[1],t.fee[1],Math.round(t.pts*.5),(middle[level]==='jumpoff'||level===0&&even)?2:1)
  // Sunday belongs to everybody. Whoever has no horse for the Grand Prix rides one
- // of their own, over the other half of the ground plan.
+ // of their own, over a course that nobody has ridden before.
  if(!level)add('jumpoff','Small Grand Prix',4,120,t.purse[1],t.fee[1],0,2,{upto:125,draw:9})
  const final=has('bronzeFinal')?'bronze':has('silverFinal')?'silver':has('worldFinal')?'gold':undefined
  const tour:Tour|undefined=level<2?'bronze':level<4?'silver':has('gold')?'gold':undefined
@@ -75,7 +76,8 @@ export function courseOf(show:Show,season:number,c:Class,stage=0):Course{
  switch(c.kind){
   case 'speed':return build(sprint)
   case 'clock':case 'phases':case 'nations':return build(classic)
-  case 'jumpoff':return build(stage?off(classic):classic,c.tall,c.upto?!x:x)
+  // Sunday's small class has a ground plan of its own, cut from the big one.
+  case 'jumpoff':{const own=c.upto?sundayOf(coursesAt(at.site!)):undefined,first=own?sunday(own):classic;return build(stage?off(first):first,c.tall,c.upto&&!own?!x:x)}
   case 'grandprix':{const first=show.level<2?classic:grand;return build(stage?off(first):first)}
   case 'derby':return derby
   case 'bars':return sixbars(Math.min(200,c.tall+stage*10))
