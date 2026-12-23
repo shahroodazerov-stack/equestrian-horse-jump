@@ -25,10 +25,10 @@ export const talk=[
   ta7:['{Left} to go. | And they are the {left} that matter. Everybody can jump the first half of this.',{clean:true,left:[4,8],stage:'first'},'ask state'],
   ta8:['What is {she} thinking now? | Nothing, I hope. If you are thinking you are late.',{clean:true,done:[5,14]},'ask think!'],
   ta10:['The horse seems strong. | {He} is. {She} {has} a choice now, fight {him} or sit still, and I know which one I would do.',{tempo:'quick',balanced:false},'ask'],
-  ta11:['There is a bit of a rattle to this round. | Two or three touches, yes. {He} is not picking up behind.',{rubs:[2,9]},'ask'],
+  ta11:['There is a bit of a rattle to this round. | Two or three touches, yes. {He} is not picking up behind.',{rubs:[2,3]},'ask'],
   ta12:['Eight faults, but there is a lot to like. | There is. Take two moments out of it and it is a clear round.',{faults:8,rails:2,since:[2,18]},'ask'],
   ta13:['We have not said much. | No. It is that sort of round.',{clean:true,rubs:0,done:[8,16],balanced:true},'ask quiet!'],
-  tj1:['Is this quick enough? | It is close. The next turn will tell us.',{stage:'jumpoff',clean:true,nturn:[80,300],left:[2,6]},'ask'],
+  tj1:['Is this quick enough? | It is close. The next turn will tell us.',{stage:'jumpoff',clean:true,is:f=>(f.up??f.down??9)<.7,nturn:[80,300],left:[2,6]},'ask'],
   tj2:['Would you take the inside here? | On this horse, yes. On mine I would have gone round and prayed.',{stage:'jumpoff',clean:true,nturn:[90,300]},'ask']
  }),
  ...caller('time',{
@@ -49,7 +49,7 @@ export const talk=[
   ta3:['Why is everybody having {nat} down? | Look at the turn in front of it. They come out of it tired and there is a big fence in the way.',{nmost:true,nturn:[80,300],nfell:[3,40]},'most why!'],
   ta4:['What do you want to see at the water? | Forward. Hand down, leg on, and no looking at it.',{nshape:'water'},'water'],
   ta6:['{Nat} coming up. That has been the hard one. | It is a perfectly fair fence. It is just in a very unfair place.',{nmost:true,nfell:[4,40],nturn:[80,300]},'most fair!'],
-  ta7:['The last line now, {left} jumps. | And tired legs. Keep the shoulders up and count.',{nturn:[60,300],is:f=>f.nline===f.left&&f.left!>1},'homeline']
+  ta7:['Round the end, and then {left} jumps in one line. | And tired legs. Keep the shoulders up and count.',{nturn:[60,300],is:f=>f.nline===f.left&&f.left!>1},'homeline']
  }),
  ...caller('turn',{
   ta1:['How much can you save on this turn? | Half a second, if you are lucky. I would not be paying for it in the first round.',{nturn:[90,300],nradius:[0,12],stage:'first'},'bend'],
@@ -95,8 +95,6 @@ export const talk=[
  ...expert('jump',{
   ta1:['Did you see that? {Air} centimetres. | I shut my eyes, Isolde.',{...clean,air:[1,4]},'air'],
   ta3:['I would buy that horse. | You say that every week.',{...clean,balanced:true,since:[6,18],rubs:0},'buy!']
- }),
- ...expert('sum',{
  }),
  ...caller('sum',{
   ta1:['Was that as good as it looked? | It was better. You do not see from here how little {she} had to do.',{clean:true,rubs:0,stage:'first'}],

@@ -98,7 +98,7 @@ export const detail=[
   dc4:['{He} had only {straight} metres to look at that, and still jumped it as if {he} had walked the course.',{...clean,turn:[80,300],straight:[1,6],air:[12,60]},'turned'],
   dc5:['Good eye. {She} found that one while the horse was still on the bend.',{...clean,turn:[80,300],straight:[0,5],balanced:true},'turned'],
   dd1:['Look at the time {he} has in the air to sort {his} legs out. That is scope.',{...clean,kind:'vertical',air:[25,60],high:[150,170]},'air'],
-  dd2:['{He} is being careful today. Every fence has had at least a hand on top.',{...clean,rubs:0,rails:0,air:[14,60],since:[6,18]},'air'],
+  dd2:['{He} is being careful today. Every fence has had at least a hand on top.',{...clean,least:[10,60],since:[6,18]},'air'],
   dd3:['Only {air} centimetres. {He} is saving {himself}, or {he} is getting tired. I am not sure which.',{...clean,air:[3,8],done:[9,18]},'air'],
   dd4:['That one was low. I would want a better canter to the next.',{...clean,air:[0,6],balanced:false},'air'],
   dd5:['Lower over that than I would like, but {he} knew where the rail was.',{...clean,air:[2,8],balanced:true},'air'],

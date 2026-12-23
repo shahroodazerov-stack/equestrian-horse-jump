@@ -76,9 +76,12 @@ const opening=(s:string)=>s.toLowerCase().replace(/[^\p{L}\p{N}' ]/gu,'').split(
 
 // Facts of one jump that must not leak into the story of another.
 const blank:Facts=Object.fromEntries((['at','num','kind','high','parts','elem','plane','hind','leg','strides','walked','out','added','hand','turn','radius','straight','soft','hard','air','daylight','why','here','before','speed','call','saved','big','combo','tempo','quicker','slower','better','worse','saves','extra','ridden','usual','usualN','alone','tightest','widest','fastest','slowest','clearHere','asPrev','pfast','pslow'] as Key[]).map(k=>[k,undefined]))
+const horse:Record<string,string>={he:'the horse',him:'the horse',his:'the horse’s',"he's":'the horse is',"he'd":'the horse would',"he'll":'the horse will'}
 type Weights=Partial<Record<Group,number>>
 const rate=120,few=210
-const big=new Set<Kind>(['stop','fall','runout','unseated','finish','out'])
+// These cut a sentence short. The others wait for its end, and if that takes too
+// long nobody mentions them.
+const big=new Set<Kind>(['stop','fall','runout','unseated','stumble','slip','spook','stirrup','finish','out'])
 const later=new Set<Kind>(['stumble','slip','spook','look','runout','stirrup','found','unseated','fall','buck','empty'])
 
 export class Commentary{
@@ -95,6 +98,7 @@ export class Commentary{
  private busy=-1e9
  private think=Infinity
  private cue:Group|undefined
+ private cued=0
  private lift=0
  private quiet=false
  private talk=0
@@ -107,7 +111,8 @@ export class Commentary{
  private landed=-1e9
  private last?:Moment
  private rails:Jump[]=[]
- private wet=0
+ private wets:number[]=[]
+ private airs:number[]=[]
  private rubs=0
  private owed:Jump[]=[]
  private owe=0
@@ -146,7 +151,7 @@ export class Commentary{
   const end=from+length*rate;let t=from,step=0
   if(on!=='after'){this.zero=from}
   this.on=on;this.gate=-1
-  if(on!=='after')this.f={...this.base}
+  this.f=on==='after'?this.closed():{...this.base,phase:on==='open'?'open':'enter'}
   while(step<9){
    this.now=t
    const room=(end-t)/rate-.6;if(room<1.2)break
@@ -170,7 +175,7 @@ export class Commentary{
  private take_(m:Moment){
   this.last=m;const t=m.tick
   switch(m.kind){
-   case 'start':this.began=t;this.busy=Math.min(this.busy,t);this.lift=t+this.ahead(-1,6)*rate;this.on='start';this.gate=0;this.cue='start';this.think=t+20;break
+   case 'start':this.began=t;this.busy=Math.min(this.busy,t);this.lift=t+this.ahead(-1,6.8)*rate;this.on='start';this.gate=0;this.cue='start';this.think=t+20;break
    case 'approach':{
     // Four strides out. Whoever is still talking about something else stops.
     const v=this.jump?.speed??6;this.lift=Math.min(this.lift,t+Math.round(16/v*rate));this.gate=m.gate
@@ -192,7 +197,7 @@ export class Commentary{
  }
  private react(cue:Group,m:Moment,wait:number){
   if(big.has(m.kind))this.hush(m.tick)
-  this.on=m.kind;this.gate=m.gate;this.cue=cue;this.quiet=false;this.think=m.tick+wait
+  this.on=m.kind;this.gate=m.gate;this.cue=cue;this.cued=m.tick;this.quiet=false;this.think=m.tick+wait
   if(m.kind==='stop'||m.kind==='runout')this.lift=m.tick+9*rate
  }
  private hush(t:number){
@@ -213,7 +218,7 @@ export class Commentary{
  private landing(m:Moment,j:Jump){
   const t=m.tick;this.prior=this.done_;this.done_=j;this.jump=j;this.landed=t;this.quiet=false;this.on=m.kind;this.gate=j.gate
   if(!j.related)this.line=[];this.line.push(j)
-  if(j.down)this.rails.push(j);if(j.wet)this.wet++;if(j.touched&&!j.down)this.rubs++
+  if(j.down)this.rails.push(j);if(j.wet)this.wets.push(j.gate);if(j.kind==='vertical'||j.kind==='oxer')this.airs.push(j.touched||j.air>9?0:Math.round(j.air*100));if(j.touched&&!j.down)this.rubs++
   this.streak=j.touched||j.wet?0:this.streak+1
   this.lift=t+Math.round(this.ahead(j.gate,j.speed)*rate)
   const room=(this.lift-t)/rate-.65,fell=j.down||j.wet
@@ -233,6 +238,7 @@ export class Commentary{
  private ponder(){
   const t=this.now;if(this.quiet)return
   if(this.busy>t){this.think=this.busy+20;return}
+  if(this.cue&&later.has(this.cue as Kind)&&t-this.cued>1.6*rate)this.cue=undefined
   const cue=this.cue,f=this.f=this.facts();this.cue=undefined
   if((!cue||cue==='neat')&&!this.over&&!this.halted&&f.final)return
   if(this.over){if(cue)this.pick({[cue]:9},8);return}
@@ -269,7 +275,8 @@ export class Commentary{
 
  // --- The facts of this instant --------------------------------------------
  private facts():Facts{
-  const m=this.last,j=this.jump,t=this.now,f:Facts={...this.base,...(m?sinceFacts(m):{})};if(!m)return f
+  const m=this.last,j=this.jump,t=this.now,f:Facts={...this.base,phase:'ride',...(m?sinceFacts(m):{})};if(!m)return f
+  if(this.airs.length>2){f.least=Math.min(...this.airs);f.spread=Math.max(...this.airs)-f.least}
   f.faults=(f.faults??0)+this.owe;f.clean=!f.faults&&!m.stops;f.clock=Math.max(0,m.clock+(this.over?0:(t-m.tick)/rate));f.rails=this.rails.length;f.rubs=this.rubs;f.since=this.streak
   const railed=this.rails.at(-1);if(railed)f.railAt=railed.label
   const next=this.over?undefined:this.all.find(w=>w.i>(j&&!this.halted?j.gate:m.gate-1)),halted=!!this.halted
@@ -289,6 +296,17 @@ export class Commentary{
   if(this.over)Object.assign(f,this.result(m))
   return f
  }
+ // After the finish the board counts this round too, and nobody is the last one
+ // before it any more.
+ private closed():Facts{
+  const {sit}=this,m=this.last,f:Facts={...this.f,phase:'after'};if(!m||!this.over)return f
+  const falls={...sit.falls};for(const g of [...this.rails.map(j=>j.gate),...this.wets])falls[g]=(falls[g]??0)+1
+  const mine={name:sit.rider.name,horse:sit.horse.name,nation:sit.rider.nation,faults:m.faults,time:Math.round(m.clock*100)/100,...(m.kind==='out'?{out:true}:{})}
+  for(const k of ['leader','leadHorse','leadF','leadT','leadClear','second','worst','worstKind','worstN','worst2','worst2N'] as const)delete f[k]
+  Object.assign(f,boardFacts({...sit,went:[...sit.went,mine],falls},this.all,this.course.limit))
+  for(const k of ['prev','prevHorse','prevF','prevClear','prevOut'] as const)delete f[k]
+  return f
+ }
  // One jump: how it was, against his last one and against everybody else's.
  private jumped(j:Jump):Facts{
   const even=this.course.len/this.course.limit,f:Facts={...jumpFacts(j,this.sit.falls[j.gate]??0,this.judged.has(j.gate),even),...compareFacts(j,Math.round((j.land-this.began)/rate*100)/100,this.sit.went),asked:Math.round(even*12)*5},p=this.prior
@@ -305,7 +323,7 @@ export class Commentary{
   if(out)return f
   const mine={faults:m.faults,time},board=ranking(this.sit.went),lead=board[0],place=1+this.sit.went.filter(q=>better(q,mine)<0).length,s=this.sit.class.stage
   f.time=time;if(time>limit)f.over=Math.ceil(time-limit);else f.under=Math.floor(limit-time)
-  f.timeOnly=m.faults>0&&!this.rails.length&&!m.stops&&!this.wet
+  f.timeOnly=m.faults>0&&!this.rails.length&&!m.stops&&!this.wets.length
   f.onlyRail=this.rails.length===1&&m.faults===4;f.onlyLast=f.onlyRail&&this.rails[0].last
   f.place=place;f.leads=place===1
   if(lead&&!lead.out){
@@ -318,6 +336,12 @@ export class Commentary{
 
  // --- Choosing --------------------------------------------------------------
  private roll(what:string,t:number){return dice(this.seed,this.sit.class.stage,this.sit.start.pos,what,t)()}
+ // She asked and she jumped, and one of them is the mare. Then the horse is
+ // called the horse the first time.
+ private apart(p:string){
+  if(this.say_.she!==this.say_.he||!/\{(she|hers?|herself|she'\w+)\}/i.test(p))return p
+  return p.replace(/\{(he|him|his|he's|he'd|he'll)\}/i,(_,w:string)=>{const v=horse[w.toLowerCase()];return w[0]<'a'?v[0].toUpperCase()+v.slice(1):v})
+ }
  private pick(w:Weights,room:number,f=this.f):boolean{
   const r=dice(this.seed,this.sit.class.stage,this.sit.start.pos,'pick',this.now),mem=this.memory,used=new Set(mem.used),clock=mem.clock+(this.now-this.zero)/rate
   const heard=new Set(mem.heard.filter(h=>clock-h[1]<few).map(h=>h[0])),known=new Set(mem.topics)
@@ -328,7 +352,7 @@ export class Commentary{
     const noise=r()*3.4
     if(used.has(l.id)||l.topic?.split(' ').some(q=>this.topics.has(q)||known.has(q))||!holds(l.when,f))continue
     const parts:string[]=[];let ok=true
-    for(const p of l.text.split(' | ')){const s=fill(p,f,this.say_);if(!s){ok=false;break}parts.push(s)}
+    for(const p of l.text.split(' | ')){const s=fill(this.apart(p),f,this.say_);if(!s){ok=false;break}parts.push(s)}
     if(!ok||parts.reduce((n,s)=>n+seconds(s)+.25,-.25)>room)continue
     if(parts.some(s=>heard.has(opening(s))))continue
     const score=base+l.weight+Object.keys(l.when).length*.55+noise-(l.voice===mem.last?mem.streak>1?3.2:1.1:0)

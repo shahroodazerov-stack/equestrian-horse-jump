@@ -12,6 +12,9 @@ export type Shape='vertical'|'oxer'|'water'|'double'|'treble'
 export type Why='turn'|'balance'|'early'|'slow'|'deep'|'long'|'fast'|'tired'|'line'|'sight'|'rider'
 export type Facts={
  // The show and the class.
+ // `phase` is when it is said: the first words of a class, the walk in, the ride
+ // or the pause after it.
+ phase?:'open'|'enter'|'ride'|'after'
  venue?:string,city?:string,land?:string,indoor?:boolean,sand?:boolean,light?:'day'|'evening'|'night',sky?:Weather,level?:number
  cls?:string,tall?:number,metres?:string,stage?:'first'|'second'|'jumpoff',limit?:number,efforts?:number,fences?:number
  // The course: what stands first and last, the numbers of the water and of the
@@ -28,6 +31,9 @@ export type Facts={
  horse?:string,sex?:'mare'|'gelding'|'stallion',hage?:number,colour?:string,lastCity?:string,lastF?:number,lastClear?:boolean,lastOut?:boolean,lastPlace?:number,firstT?:number,firstIn?:number
  // The round so far. `pace` is seconds behind an even pace, below zero ahead.
  faults?:number,clean?:boolean,rails?:number,rubs?:number,stops?:number,clock?:number,pace?:number,ahead?:number,behind?:number,done?:number,left?:number,part3?:number,railAt?:string,since?:number,timeOnly?:boolean
+ // The smallest room over any fence of this round in centimetres, 0 with a touch,
+ // and the largest less the smallest.
+ least?:number,spread?:number
  // Seconds against the leader at the same fence, both clear so far.
  up?:number,down?:number
  // The last jump. `here` counts today's rails at this fence with this one.
@@ -140,7 +146,7 @@ export function compareFacts(j:Jump,clock:number,went:readonly Went[]):Facts{
 // --- The show and the pair ----------------------------------------------
 export function pairFacts(s:Situation):Facts{
  const {show,rider,horse}=s,cls=s.class,f:Facts={venue:show.venue,city:show.city,land:show.country,indoor:show.indoor,sand:show.sand,light:show.light,sky:show.weather,level:show.level,
-  cls:cls.name,tall:cls.tall,metres:(cls.tall/100).toFixed(2),stage:cls.stage,rider:rider.name,last:rider.name.split(' ').slice(1).join(' ')||rider.name,horse:horse.name,country:rider.country,rank:rider.rank,age:rider.age,wins:rider.wins,sex:horse.sex,hage:horse.age,colour:horse.colour,you:!!rider.you}
+  cls:cls.name,tall:cls.tall,metres:(cls.tall/100).toFixed(2),stage:cls.stage,rider:rider.name,last:rider.name.split(' ').slice(1).join(' ')||rider.name,horse:horse.name,country:rider.country,rank:rider.rank,age:rider.age,wins:rider.wins,sex:horse.sex,hage:horse.age,colour:horse.colour?.toLowerCase(),you:!!rider.you}
  if(rider.nation&&show.nation)f.home=rider.nation===show.nation
  if(rider.champion!==undefined)f.champion=rider.champion
  if(rider.form!==undefined)f.form=rider.form>=5?'up':rider.form<=-5?'down':undefined
