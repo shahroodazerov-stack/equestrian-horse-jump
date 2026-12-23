@@ -75,6 +75,24 @@ export function soakFor(c:Course,low:boolean,shelter?:Shelter,onlyGround=false){
 }
 export function soakWith(w:Weather,seconds:number){now.value.set(w.wet,w.rain,seconds%4096,w.gust)}
 
+// For what flies up from the ground: how wet that ground is at a tick, 0 in a dry
+// ride, and whether a puddle lies at a place. The noise is that of the shader
+// below, so a hoof splashes where the picture shows water.
+let ground:(tick:number)=>number=()=>0
+export const wetness=(tick:number)=>ground(tick)
+export function wetBy(of?:(tick:number)=>number){ground=of??(()=>0)}
+const fract=(x:number)=>x-Math.floor(x),ease=(a:number,b:number,x:number)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)}
+function grain(x:number,y:number){let a=fract(x*.1031),b=fract(y*.1031),c=a;const d=a*(b+33.33)+b*(c+33.33)+c*(a+33.33);a+=d;b+=d;c+=d;return fract((a+b)*c)}
+function cloud(x:number,y:number){
+ const i=Math.floor(x),j=Math.floor(y),f=(t:number)=>t*t*(3-2*t),u=f(x-i),v=f(y-j),mix=(a:number,b:number,t:number)=>a+(b-a)*t
+ return mix(mix(grain(i,j),grain(i+1,j),u),mix(grain(i,j+1),grain(i+1,j+1),u),v)
+}
+export function puddleAt(x:number,z:number,wet:number,kind:'sand'|'turf'){
+ if(wet<=.42)return 0
+ const fray=kind==='turf'?.42:.32,lie=(cloud(x*.27+3,z*.27+3)*.62+cloud(x*1.1+11,z*1.1+11)*.38)*(.80-fray)+cloud(x*2.9+23,z*2.9+23)*.20+.5*fray
+ return ease(0,.06,ease(.42,1,wet)*kinds[kind].hold-lie+.02)
+}
+
 const pars=(low:boolean,rich:boolean,rooms:boolean)=>`
  uniform vec4 soakNow;
  float soakDamp=0.,soakFilm=0.,soakPool=0.;
@@ -134,7 +152,7 @@ function surface(k:Row,source:string,ground:boolean,kind:Kind,low:boolean,rooms:
   float limb=smoothstep(1.0,.84,r.y),order=.70*clamp((1.60-r.y)/.62,0.,1.)-.22*max(0.,soakUp.y)+.45*late*(1.-limb)+.20*limb*smoothstep(.185,.10,abs(r.z));
   float here=smoothstep(-.14,.22,level*1.14-order-.34*(ragged-.5))*smoothstep(0.,.30,level);`:`
   float here=clamp((level-late*.8)/max(.08,1.-late),0.,1.);`}
-  soakDamp=smoothstep(0.,${n(k.fill)},here);soakFilm=${n(k.film)}*smoothstep(.25,.85,here);
+  soakDamp=smoothstep(0.,${n(k.fill)},here);soakFilm=${n(k.film)}*smoothstep(.25,.85,here)${hair?'*(1.-.72*smoothstep(.10,.85,soakUp.y))':''};
   ${k.run&&rest==='soakAt'?`// Water gathers on an upright surface and runs down in streaks.
   float steep=1.-smoothstep(.35,.75,abs(soakUp.y));
   if(steep>0.){vec2 along=vec2(-soakUp.z,soakUp.x)/max(length(soakUp.xz),.01);float across_=dot(soakAt.xz,along);
@@ -150,7 +168,9 @@ function surface(k:Row,source:string,ground:boolean,kind:Kind,low:boolean,rooms:
   // Hair clumps into locks that point down and lies flat between them.
   {float far=smoothstep(.003,.012,px),lock=mix(soakNoise(vec2(r.x*130.+40.*r.z,r.y*34.))*.6+soakNoise(vec2(r.x*52.-17.*r.z,r.y*11.))*.4,soakNoise(vec2(r.x*23.+9.*r.z,r.y*8.)),far*.7)-.5;
    normal=normalize(normal+lock*.26*soakFilm*(1.-.5*far)*normalize(cross(normal,mat3(viewMatrix)[1].xyz)+1e-5));
-   diffuseColor.rgb*=1.+.34*lock*soakDamp;soakFilm*=clamp(.25+.85*ragged+.9*lock,.10,1.);}hideDye=diffuseColor.rgb;`:''}
+   diffuseColor.rgb*=1.+.34*lock*soakDamp;soakFilm*=clamp(.10+.85*ragged+1.1*lock,.04,1.);
+   // Here and there water stands on the hair, and only there it shines hard.
+   float stood=smoothstep(.66,.80,soakNoise(vec2(r.x*47.+21.*r.z,r.y*15.)))*smoothstep(-.02,.22,lock)*soakDamp*(1.-.7*far);soakFilm=max(soakFilm,.62*stood);}hideDye=diffuseColor.rgb;`:''}
   ${ground?`
   // Standing water: level, clear at the edge and clouded by what it lies on.
   if(soakPool>0.){
@@ -177,7 +197,7 @@ const film=(k:Row,hair:boolean)=>`
  if(soakFilm>0.){
   float grazing=1.-saturate(dot(normal,normalize(vViewPosition))),passed=1.-soakFilm*(.02+.98*grazing*grazing*grazing*grazing*grazing);
   material.specularColor=mix(material.specularColor,vec3(.0204),soakFilm*${k.water.toFixed(3)}*(1.-metalnessFactor));
-  material.specularF90=mix(material.specularF90,${hair?'.55':'1.'},soakFilm);
+  material.specularF90=mix(material.specularF90,${hair?'.38':'1.'},soakFilm);
   material.diffuseColor*=passed;
   #ifdef USE_CLEARCOAT
    material.clearcoat=max(material.clearcoat,soakFilm);material.clearcoatRoughness=mix(material.clearcoatRoughness,${Math.max(.0525,k.gloss*.7).toFixed(3)},soakFilm);

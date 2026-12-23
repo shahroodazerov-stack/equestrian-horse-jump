@@ -4,6 +4,7 @@ import type {Course} from '../../content/courses'
 import {stops} from '../../content/circuit'
 import {closed,skyKind} from './skies'
 import {spotFor} from './places'
+import {conditionsOf} from './conditions'
 
 export type Mood={
  fill:number                       // stops of light the camera gives the shade
@@ -40,6 +41,12 @@ export function moodOf(c:Course):MoodName|undefined{
 }
 // The row of this ride, with what is different at its place.
 export function moodFor(c:Course):Mood|undefined{
- const name=moodOf(c),own=spotFor(c)?.mood
- return name&&{...structuredClone(moods[name]),...own}
+ const name=moodOf(c),own=spotFor(c)?.mood,mood:Mood|undefined=name&&{...structuredClone(moods[name]),...own},{rain,wet}=conditionsOf(c)
+ // Wet ground is dark, and the camera leaves it dark: it would open and make dry
+ // sand of it again. Rain takes the colour out of what lies behind it.
+ if(mood&&(rain||wet)){
+  mood.open*=1-.20*wet-.12*rain;mood.colour*=1-.16*rain
+  mood.balance=mood.balance.map((v,i)=>v+([.985,1,1.02][i]-v)*.8*rain) as Mood['balance']
+ }
+ return mood
 }

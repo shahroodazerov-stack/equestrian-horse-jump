@@ -9,6 +9,7 @@ import * as T from 'three'
 import {economy,thrifty} from './lite'
 import {airSteps,airScale,type Airlight} from './airlight'
 import type {Mood} from './light/moods'
+import type {Fall} from './light/rain'
 import {presets,type Passes} from './view/presets'
 
 export type Shot={
@@ -785,6 +786,13 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
     travel.copy(shot.travel).applyMatrix3(view.setFromMatrix4(eye.matrixWorldInverse))
     shutter.uniforms.src.value=image.texture;texel(shutter,image)
     const to=next();run(shutter,to);image=to
+   }
+   // Rain falls into the finished picture, see web/light/rain.ts. Never into the
+   // one that the next frame looks back at.
+   const fall=shot.overlay?undefined:world.userData.fall as Fall|undefined
+   if(fall?.falling()){
+    if(!full.includes(image)){travel.setScalar(0);shutter.uniforms.src.value=image.texture;texel(shutter,image);const to=next();run(shutter,to);image=to}
+    fall.draw(renderer,eye,image,depth,{focus:lens.focus.value,strength:lens.strength.value,widest:lens.widest.value,calm:!shot.aperture})
    }
    if(!shot.overlay){
     let source=image

@@ -3,12 +3,13 @@
 import type * as T from 'three'
 import {weather as trodden} from '../nature/track'
 import {onVenue} from '../venue/parts'
-import {conditionsOf,dry,weather,weatherAt} from './conditions'
+import {conditionsOf,dry,everWet,weather,weatherAt,wetAt} from './conditions'
 import {moodFor} from './moods'
 import {show} from './nightfall'
 import {dampOf} from './places'
+import {rainfall} from './rain'
 import {driftClouds,turnLight} from './turn'
-import {soak,soakFor,soakWith,type Kind} from './soak'
+import {soak,soakFor,soakWith,wetBy,type Kind} from './soak'
 
 onVenue('mood',({scene,course})=>{
  scene.userData.mood=moodFor(course)
@@ -35,6 +36,8 @@ onVenue('wet',({scene,course,low})=>{
  skin('Standing blades','foliage');skin('Distant blades','foliage')
  // The track through a landscape draws its own mud and puddles.
  trodden.value.x=0
+ // Hooves throw up what the weather made of the ground. Dew is not enough for that.
+ wetBy(everWet(own)?tick=>wetAt(own,tick/120):undefined)
  if(!wet)return
  const w=own,now=weather()
  return {update:s=>{
@@ -42,3 +45,4 @@ onVenue('wet',({scene,course,low})=>{
   weatherAt(w,seconds,now);now.wet=Math.max(now.wet,damp);soakWith(now,seconds);trodden.value.x=now.wet
  }}
 })
+onVenue('rain',({scene,course,low,sun})=>rainfall(scene,course,low,sun))
