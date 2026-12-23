@@ -11,14 +11,27 @@ import {blank,cast,riders,type Fact,type FactOf,type FenceKind,type Known,type M
 export const seasonOf=(at:number)=>Math.floor(at/52),weekOf=(at:number)=>at%52
 export const weeksSince=(at:number,now:number)=>now-at
 // Newest first is what people think of, so most lists here come that way.
-export const all=<K extends Fact['k']>(m:Memory,...k:K[])=>m.facts.filter((f):f is FactOf<K>=>(k as string[]).includes(f.k))
-export const latest=<X extends Fact>(list:X[],ok:(f:X)=>unknown=()=>true):X|undefined=>list.filter(f=>ok(f)).at(-1)
+// The same list is asked a thousand times between two facts, so it is sorted
+// once by kind and by horse. A new fact, or a list cut short, sorts it again.
+type Shelf={n:number,a?:Fact,z?:Fact,by:Map<string,Fact[]>}
+const shelves=new WeakMap<Fact[],Shelf>(),none:Fact[]=[]
+function shelf(m:Memory,key:string):Fact[]{
+ const l=m.facts;let s=shelves.get(l)
+ if(!s||s.n!==l.length||s.a!==l[0]||s.z!==l.at(-1)){
+  s={n:l.length,a:l[0],z:l.at(-1),by:new Map()};const put=(k:string,f:Fact)=>{const q=s!.by.get(k);if(q)q.push(f);else s!.by.set(k,[f])}
+  for(const f of l){put(f.k,f);if(f.k==='round'||f.k==='result')put(f.k+f.h,f)}
+  shelves.set(l,s)
+ }
+ return s.by.get(key)??none
+}
+export const all=<K extends Fact['k']>(m:Memory,...k:K[]):readonly FactOf<K>[]=>(k.length===1?shelf(m,k[0]):m.facts.filter(f=>(k as string[]).includes(f.k))) as FactOf<K>[]
+export const latest=<X extends Fact>(list:readonly X[],ok:(f:X)=>unknown=()=>true):X|undefined=>list.filter(f=>ok(f)).at(-1)
 const same=(a:{at:number,place:string,cls:string,tall:number},b:{at:number,place:string,cls:string,tall:number})=>a.at===b.at&&a.place===b.place&&a.cls===b.cls&&a.tall===b.tall
 
 // --- Rounds ------------------------------------------------------------------
 export type Asked={h?:number,from?:number,to?:number,place?:string,stage?:number}
-export const rounds=(m:Memory,q:Asked={})=>all(m,'round').filter(f=>(q.h===undefined||f.h===q.h)&&(q.from===undefined||f.at>=q.from)&&(q.to===undefined||f.at<=q.to)&&(!q.place||f.place===q.place)&&(q.stage===undefined||f.stage===q.stage))
-export const results=(m:Memory,q:Asked={})=>all(m,'result').filter(f=>(q.h===undefined||f.h===q.h)&&(q.from===undefined||f.at>=q.from)&&(q.to===undefined||f.at<=q.to)&&(!q.place||f.place===q.place))
+export const rounds=(m:Memory,q:Asked={})=>(shelf(m,'round'+(q.h??'')) as Round[]).filter(f=>(q.from===undefined||f.at>=q.from)&&(q.to===undefined||f.at<=q.to)&&(!q.place||f.place===q.place)&&(q.stage===undefined||f.stage===q.stage))
+export const results=(m:Memory,q:Asked={})=>(shelf(m,'result'+(q.h??'')) as Result[]).filter(f=>(q.from===undefined||f.at>=q.from)&&(q.to===undefined||f.at<=q.to)&&(!q.place||f.place===q.place))
 export const done=(r:Round)=>r.end===Ends.Complete,clear=(r:Round)=>done(r)&&!r.faults
 export const resultOf=(m:Memory,r:Round)=>results(m,{h:r.h,from:r.at,to:r.at}).find(f=>same(f,r))
 export const roundsOf=(m:Memory,q:Result)=>rounds(m,{h:q.h,from:q.at,to:q.at}).filter(f=>same(f,q))
