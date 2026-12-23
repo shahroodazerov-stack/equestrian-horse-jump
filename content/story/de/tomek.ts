@@ -115,6 +115,24 @@ export const tomek:Texts={
   {lines:[
    'Der Eimer ist auch nur ein Eimer.',
    see('Er dreht ihn um, füllt ihn und trägt ihn zu {horse}.')]}],
+ grass:[
+  {lines:[
+   '{Call} steht mit den Vorderhufen auf dem Weg und mit der Nase im Gras.',
+   'Das erste Gras seit {since}. Ein Stück von {place} hat {er} gegessen.',
+   'Wenn jemand fragt: Das war schon so.']},
+  {lines:[
+   see('{Horse} hat einen kleinen grünen Schnurrbart.'),
+   'Wir sind um den Platz gegangen, außen herum. {Er} war sehr höflich dabei.',
+   'Den ganzen Winter Sand. {Er} hatte vergessen, dass man den Boden essen kann.']}],
+ oldbox:[
+  {lines:[
+   '{Call} ist direkt zu {sein}er Box vom letzten Jahr gegangen. Ich musste gar nicht führen.',
+   'Da steht jetzt jemand anders drin. Ein Schimmel.',
+   '{Er} hat guten Abend gesagt und ist weiter zu unserer.']},
+  {lines:[
+   'An den Wasserhahn hier erinnert {er} sich. Das ist der, der singt.',
+   see('Tomek dreht ihn auf. Er singt.'),
+   'Siehst du. Die Ohren.']}],
  phone:[
   {lines:[
    see('Dein Telefon liegt auf der Putzkiste, mit dem Display nach oben. Du hast es da nicht hingelegt.'),

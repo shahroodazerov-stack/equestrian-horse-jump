@@ -23,7 +23,9 @@ export type Coming={at:number,place:string,level:number}
 export type InClass={cls:Kind,tall:number,stage:number,big?:boolean}
 export type Moment={where:Where,at:number,day?:number,seed:number,horses:Stabled[],h?:number
  show?:{place:string,level:number},cls?:InClass
- here?:Rider[]                // which of the three are at this show
+ here?:Rider[]                // which of the three ride at this show
+ free?:Rider[]                // which of them ride nowhere this week and may come to look
+ called?:boolean              // named for the team at this show
  room?:number,cash?:number    // boxes that are free, money in the account
  soon?:Coming[]}              // the shows you have planned, next one first
 // What an answer does. The career carries it out, this file only says it.
@@ -45,6 +47,8 @@ export type Found={facts:Fact[]
  other?:number                // a second horse in the yard
  places?:Record<string,string>
  score?:[number,number]       // yours and theirs, as it is said and not always as it is
+ since?:number
+ heights?:Record<string,number>
  num?:Record<string,number>,name?:Record<string,string>
  only?:number[]}              // the takes that are true this time
 export type Often='once'|'season'|'horse'
@@ -65,6 +69,8 @@ export function candidates(m:Memory,o:Moment):Told[]{
   const before=said(m,s.id)
   // Nothing twice in a season, and nothing in January that was said in November.
   if(before.some(f=>s.often==='once'||f.at>o.at-apart||seasonOf(f.at)===seasonOf(o.at)))continue
+  // Small things that come every year stop being noticed. A third of them sit a season out.
+  if(s.often==='season'&&s.weight<72&&spoken.some(f=>f.at>o.at-5)&&dice(o.seed,'out',s.id,seasonOf(o.at))()<.34)continue
   let found:Found|undefined;try{found=s.find(m,o)}catch{found=undefined}
   if(!found||s.often==='horse'&&before.some(f=>f.h===found!.h))continue
   const weight=s.weight+(found.much??0)+(found.facts.some(f=>f.at===o.at)?8:0)-(prior?.who===s.who?now.length?14:5:0)+jitter
@@ -72,7 +78,8 @@ export function candidates(m:Memory,o:Moment):Told[]{
   const used=before.map(f=>f.take??0),order=dice(o.seed,'takes',s.id),list=textsOf('en')[s.id].map((_,i)=>({i,z:order()})).filter(q=>!found!.only||found!.only.includes(q.i))
   // The one that was heard least often, then the longest ago.
   list.sort((a,b)=>used.filter(k=>k===a.i).length-used.filter(k=>k===b.i).length||used.lastIndexOf(a.i)-used.lastIndexOf(b.i)||a.z-b.z)
-  if(list.length)out.push({scene:s.id,who:s.who,take:list[0].i,weight,found,moment:o})
+  // The same words two years running are worse than none.
+  if(list.length&&!before.some(f=>f.take===list[0].i&&f.at>o.at-110))out.push({scene:s.id,who:s.who,take:list[0].i,weight,found,moment:o})
  }
  return out.sort((a,b)=>b.weight-a.weight)
 }

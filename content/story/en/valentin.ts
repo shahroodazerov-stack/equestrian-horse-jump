@@ -68,6 +68,22 @@ export const valentin:Texts={
    'I have had a ditch dug for {horse}, two metres by one.',
    'Without you I would have built it on the first day and not known why on the tenth.',
    'I wanted to thank you for that in writing.']}],
+ sixoclock:[
+  {lines:[
+   '{Horse} is well. I thought that you would want to know and would not ask.',
+   '{He} looks over the door at six every morning.',
+   'Who used to come at six?']},
+  {lines:[
+   '{Horse} does not eat while anybody is watching. Was that so with you?',
+   see('You tell him that it was. He writes it down.'),
+   'Thank you. I had thought that it was me.']}],
+ list:[
+  {lines:[
+   'You are among the first {rank} now. I was looking for myself and came past you.',
+   'One is recognised from about a hundred onwards. It is not always pleasant.']},
+  {lines:[
+   'Among the first {rank}. My father’s office cuts the list out for me, every Monday.',
+   'This week they have underlined you as well. I did not ask them to.']}],
  looked:[
   {lines:[
    'I have bought {horse}. I am told that you had looked at {him} too.',

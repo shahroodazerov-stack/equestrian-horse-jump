@@ -10,7 +10,7 @@ import {dates,inWeek,levels,places,type Show} from '../../content/season-plan'
 import * as K from '../../web/career'
 import type {Class} from '../../web/contest'
 import {dice} from '../../content/people'
-import {stamp} from '../../web/rivals'
+import {lineups,stamp} from '../../web/rivals'
 import {riders,type Fact,type Memory,type Rider,type Who} from '../../web/career/facts'
 import {seasonOf,warmth,weekOf} from '../../web/career/memory'
 import {read,remember,scene,settle,type Effect,type Moment,type Told,type Where} from '../../web/career/story'
@@ -18,15 +18,21 @@ import {nearest} from '../../web/career/story'
 import type {Lang} from '../../content/story/text'
 import {play,tell as factLine,type At,type Level} from './play'
 
+// Who of the three rides nowhere this week.
+let week:{key:string,on:Set<number>}|undefined
+function idle(c:K.Career,m:Memory):Rider[]{
+ const y=c.state!,key=[y.seed,c.season,y.week].join('/');if(week?.key!==key)week={key,on:new Set(Object.values(lineups(y.world,y.seed,c.season,y.week,K.ranks(c),undefined)).flatMap(l=>l.riders))}
+ return riders.filter(r=>!week!.on.has(m.ids[r]!)&&!y.visit?.line.riders.includes(m.ids[r]!))
+}
 const ways:Record<Level,Record<string,number>>={
- weak:{dream:1,water:2,dontask:0,phone:1,note:1,askme:1,favour:0,rein:1,price:2,question:1,week:1,figure:1},
- fair:{dream:0,water:1,dontask:1,phone:0,note:0,askme:0,favour:1,rein:0,price:1,question:0,week:0,figure:0},
- strong:{dream:2,water:0,dontask:0,phone:2,note:0,askme:0,favour:0,rein:0,price:0,question:2,week:1}}
+ weak:{dream:1,water:2,double:2,dontask:0,phone:1,note:1,askme:1,favour:0,rein:1,price:2,question:1,week:1,figure:1},
+ fair:{dream:0,water:1,double:1,dontask:1,phone:0,note:0,askme:0,favour:1,rein:0,price:1,question:0,week:0,figure:0},
+ strong:{dream:2,water:0,double:0,dontask:0,phone:2,note:0,askme:0,favour:0,rein:0,price:0,question:2,week:1}}
 export type Spoken={told:Told,answer?:number,memory:Memory,at:number,where:Where,place?:string}
 export type Telling={seed:number,level:Level,seasons:number,team?:string,horse?:string,on?:(s:Spoken)=>void}
 export function telling(o:Telling){
  const said:Spoken[]=[],resting=new Map<number,number>(),sales:{h:number,price:number}[]=[]
- let dawn=false,scratched=false,moments=0
+ let year=1,dawn=false,scratched=false,moments=0
  const write=(m:Memory,...f:Fact[])=>{m.facts.push(...f)}
  // What the career will do with an answer. Here it is done just well enough to go on.
  function carry(e:Effect,at:At,vows:Fact[]){
@@ -49,7 +55,7 @@ export function telling(o:Telling){
  function ask(at:At,where:Where|Where[],more:Partial<Moment>={}){
   const c=at.career,y=c.state!,m=at.memory,now=stamp(c.season,y.week),v=y.visit
   const base:Omit<Moment,'where'>={at:now,seed:o.seed,horses:y.horses.map(h=>({h:h.id,fresh:Math.round(h.fresh),ready:h.grade,worth:K.valueOf(h)})),room:K.boxes(y)-y.horses.length,cash:c.cash,
-   ...(at.show?{show:{place:at.show.place,level:at.show.level}}:{}),...(v?{here:riders.filter(r=>v.line.riders.includes(m.ids[r]!))}:{}),...more}
+   ...(at.show?{show:{place:at.show.place,level:at.show.level}}:{}),...(v?{here:riders.filter(r=>v.line.riders.includes(m.ids[r]!)),free:idle(c,m),...(v.called?{called:true}:{})}:{}),...more}
   moments++
   const list=(Array.isArray(where)?where:[where]).map(where=>({...base,where})),t=list.length>1?nearest(m,list):scene(m,list[0]);if(!t)return
   const n=t.effects?.length,answer=n?Math.min(n-1,ways[o.level][t.scene]??Math.floor(dice(o.seed,'answer',t.scene,now)()*n)):undefined
@@ -88,8 +94,12 @@ export function telling(o:Telling){
   round(f,at){write(at.memory,...settle(at.memory,f.at))},
   result(f,at){const more={h:f.h,day:f.day,cls:{cls:f.cls,tall:f.tall,stage:0}};ask(at,'after',more);ask(at,'evening',more)},
   leave(at){ask(at,'drive')},
-  week(_,at){memory=at.memory;career=at.career;open(at);if(at.career.season<=o.seasons)morning(at)},
-  season(at,season){const m=at.memory,y=at.career.state!;ask({career:{...at.career,season,state:{...y,week:50}},memory:m},'winter')}
+  // Winter comes before January, although the week has turned already.
+  week(_,at){memory=at.memory;career=at.career;open(at);if(at.career.season===year)morning(at)},
+  season(at,season){
+   const y=at.career.state!,then={career:{...at.career,season,state:{...y,week:50}},memory:at.memory};ask(then,'winter');ask(then,'winter');year=at.career.season
+   if(year<=o.seasons)morning(at)
+  }
  }})
  function nowOf(){return career?stamp(career.season,career.state!.week):0}
  return {...run,said,moments}

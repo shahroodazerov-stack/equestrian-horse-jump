@@ -115,6 +115,24 @@ export const tomek:Texts={
   {lines:[
    'The bucket is only a bucket.',
    see('He turns it over, fills it and carries it to {horse}.')]}],
+ grass:[
+  {lines:[
+   '{Call} stood with {his} front feet on the path and {his} nose on the grass.',
+   'First grass since {since}. {He} has eaten a bit of {place}.',
+   'If somebody asks, it was like that before.']},
+  {lines:[
+   see('There is a small green moustache on {horse}.'),
+   'We walked round the ring, on the outside. {He} was very polite about it.',
+   'Sand all winter. {He} had forgotten that you can eat the floor.']}],
+ oldbox:[
+  {lines:[
+   '{Call} went straight to {his} box from last year. I didn’t have to lead.',
+   'There’s somebody else in it now. A grey.',
+   '{He} said good evening and went on to ours.']},
+  {lines:[
+   '{He} remembers the tap here. The one that sings.',
+   see('Tomek turns it on. It sings.'),
+   'You see. The ears.']}],
  phone:[
   {lines:[
    see('Your phone is lying on the tack trunk, face up. You didn’t put it there.'),

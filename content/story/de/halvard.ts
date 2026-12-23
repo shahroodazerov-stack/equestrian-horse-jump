@@ -16,6 +16,20 @@ export const halvard:Texts={
    see('Ein sehr großer Mann liest mit gesenktem Kopf den Zettel an deiner Boxentür.'),
    '{Horse}. {Place}, {tall}, null.',
    'Ich lese immer erst die kleinen Turniere. Bei den großen weiß ich, wie es ausgeht. Halvard.']}],
+ apple:[
+  {lines:[
+   'Was war {amfence} los?',
+   see('Du erzählst es ihm.'),
+   'Ja. Da hat {er} dich herausgeholt.',
+   'Meiner hat das einmal gemacht, im ersten Jahr. Dafür bekommt er bis heute jeden Abend einen Apfel.']},
+  {lines:[
+   '{Amfence} habe ich die Augen zugemacht.',
+   'Als ich wieder hinsah, war {er} drüben, und du warst noch drauf.',
+   'Bedank dich bei {ihm}. Ich glaube, du hattest wenig damit zu tun.']},
+  {lines:[
+   see('Vor der Box von {horse} steht ein sehr großer Mann mit einem Apfel in der Hand.'),
+   'Für {denfence}. {Er} weiß, wofür der ist.',
+   'Ich bin Halvard. Die andere Hälfte ist für dich, wenn du magst.']}],
  line:[
   {lines:[
    'Was hast du von der {a} zur {b}?',

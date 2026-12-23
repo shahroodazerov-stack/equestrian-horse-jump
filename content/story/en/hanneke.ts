@@ -37,6 +37,21 @@ export const hanneke:Texts={
     {say:'Back to small water, then. Eight weeks, nothing over 1.20.',reply:['Until {until}.',see('She rubs out one line with her boot and draws it again, closer.')]},
     {say:'It’s my eyes that go down, not {his}.',reply:['Yes.','Tomorrow you ride over these two lines until you have stopped looking for them.']},
     {say:'We go on. One day {he} will jump it.',reply:['Then I stand at the rail and count.','I can do that.']}]}],
+ double:[
+  {lines:[
+   'A combination is two fences and one decision.',
+   '{Horse} has stopped there {times}. {He} is asking who makes it.'],
+   answers:[
+    {say:'We build small ones at home. {He} should see a hundred of them.',reply:['Eighty centimetres, every morning, for three weeks.','{He} has to be bored by it.']},
+    {say:'I took my leg off.',reply:['Yes.','Tomorrow you count out loud from the first part to the last. When I cannot hear you, you have stopped riding.']},
+    {say:'We go on. {He} knows how it’s done.',reply:['{He} knows how. {He} does not know whether you are coming.']}]},
+  {lines:[
+   '{First} and {second}, both times in the combination.',
+   'Which of you was the first to stop?'],
+   answers:[
+    {say:'{He} was. {He} needs small ones, at home.',reply:['Three weeks, then. Eighty centimetres.','You put them up. I take them down again when {he} yawns.']},
+    {say:'I was.',reply:[see('She nods, and writes something down for the first time this morning.'),'Seven o’clock. We start with your leg.']},
+    {say:'I don’t know. We’ll see at the next one.',reply:['We will see it there. So will {he}.']}]}],
  healed:[
   {lines:[
    see('Hanneke stands at the gate with her hands behind her back. She says nothing until the girth is loose.'),
@@ -170,6 +185,67 @@ export const hanneke:Texts={
    '{Weeks} since the first morning, and here is Aachen. The small show.',
    'Count your steps from the gate to the middle.',
    'You will need the number again.']}],
+ dreamyear:[
+  {lines:[
+   'Two summers left for Aachen.',
+   see('She pushes the calendar across the table. Week twenty-seven has a ring round it, in every year.'),
+   'I have not rubbed anything out.']},
+  {lines:[
+   see('Hanneke has turned the calendar to July and left it there. It is December.'),
+   'One summer left. I would rather say it than have you count it.']},
+  {lines:[
+   'Week twenty-seven was the last of the three.',
+   see('She has drawn a ring round it in the next calendar as well. It is still wet.'),
+   'I did not ask you whether you still want it. I asked for a longer calendar.']},
+  {lines:[
+   'You said you wanted to make one yourself.',
+   '{Horse} was ready for {from} when you came. Now {he} is ready for {to}.',
+   'That is enough for one year. More is not better.']},
+  {lines:[
+   '{From} at the beginning, {to} now. {Horse}.',
+   see('She has drawn it as a line. It goes up in small steps, and one of the steps is very long.'),
+   'The long one is where you did nothing. I like that one.']},
+  {lines:[
+   'You have not started in one class with Halvard this year.',
+   'Next year, once. I do not mind which, and I do not mind who wins.']},
+  {lines:[
+   'You have ridden against Halvard {met}. {Ahead} times you were in front.',
+   'He knows the number too. I asked him.']}],
+ anthem:[
+  {lines:[
+   see('Hanneke holds {horse} while they play the anthem. She has put her glasses on. There is nothing to read.'),
+   'Get on with it. {He} is getting cold.']},
+  {lines:[
+   'Seven o’clock tomorrow.',
+   see('She walks off, comes back and takes the rosette out of your hand.'),
+   'Eight.']}],
+ chairs:[
+  {lines:[
+   'Last year it was number {n}.',
+   see('She has brought two folding chairs and puts them down next to it.'),
+   'Sit. We look at it until it is boring.']},
+  {lines:[
+   see('Hanneke eats her sandwich at number {n}. She has brought one for you.'),
+   'You were out here, last {month}. It is a fence.',
+   'Cheese or egg.']}],
+ congratulate:[
+  {lines:[
+   'I congratulate you on the price for {horse}.',
+   see('She says “I congratulate you” the way other people say “mind the step”.'),
+   'If you would tell me which horse I am to look at now, I will look at it.']},
+  {lines:[
+   see('Hanneke has crossed out {horse} on the training plan. She used a ruler.'),
+   'I hope you slept well.',
+   'There are {rounds} pages about {him}. You may have them, if they are of any use to you.']}],
+ jacket:[
+  {lines:[
+   see('Your team jacket is hanging on the box door. Somebody has ironed it. Hanneke has a plaster on her thumb.'),
+   'If anybody asks you whether {horse} can go once more, you do not answer.',
+   'You send them to me.']},
+  {lines:[
+   'I know where the team tent is. It has always been in the wrong place.',
+   see('She does up the top button of your jacket. Then she undoes it again.'),
+   'When they ask you tonight how {he} is, you tell the truth. Then you find me.']}],
  best:[
   {lines:[
    '{Starts} starts. I have marked the best round.',

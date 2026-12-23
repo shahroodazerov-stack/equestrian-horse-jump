@@ -68,6 +68,22 @@ export const valentin:Texts={
    'Ich habe für {horse} einen Graben ausheben lassen, zwei Meter mal einen.',
    'Ohne dich hätte ich am zehnten Tag nicht gewusst, warum wir am ersten gestürzt sind.',
    'Dafür wollte ich mich schriftlich bedanken.']}],
+ sixoclock:[
+  {lines:[
+   '{Horse} geht es gut. Ich dachte, du möchtest es wissen und fragst nicht.',
+   'Jeden Morgen um sechs schaut {er} über die Tür.',
+   'Wer ist bei euch um sechs gekommen?']},
+  {lines:[
+   '{Horse} frisst nicht, solange jemand zusieht. War das bei dir auch so?',
+   see('Du sagst ihm, dass es so war. Er schreibt es auf.'),
+   'Danke. Ich hatte gedacht, es liegt an mir.']}],
+ list:[
+  {lines:[
+   'Du bist jetzt unter den ersten {rank}. Ich habe mich selbst gesucht und kam an dir vorbei.',
+   'Ab ungefähr hundert wird man erkannt. Das ist nicht immer angenehm.']},
+  {lines:[
+   'Unter den ersten {rank}. Das Büro meines Vaters schneidet mir die Liste aus, jeden Montag.',
+   'Diese Woche haben sie auch dich unterstrichen. Darum gebeten habe ich nicht.']}],
  looked:[
   {lines:[
    'Ich habe {horse} gekauft. Man sagt mir, du hättest {ihn} dir auch angesehen.',

@@ -73,6 +73,15 @@ export const luana:Texts={
    see('Ein Foto: eine Schleife und eine Hand in einem geflickten Handschuh. Das Pferd ist nicht drauf.'),
    '{Place}. Keine Sorge, es zählt nur, wenn du dabei bist.',
    'Es hat schon jemand angerufen und gefragt, was {ride} kostet.']}],
+ timers:[
+  {lines:[
+   'Ich weiß genau, wo ich hier stehe. {Gap}, letztes Jahr im {month}, da vorn an der Lichtschranke.',
+   'Bin ich drüber weg.',
+   see('Sie geht um die Lichtschranke herum, nicht hindurch.')]},
+  {lines:[
+   'Weißt du noch, wie viel das war, letztes Jahr, hier?',
+   see('Du weißt es noch: {gap}. Du sagst, du müsstest nachsehen.'),
+   'Du lügst furchtbar schlecht. Danke.']}],
  favour:[
   {lines:[
    'Kann ich vor dir an den Übungssprung? Meiner von dieser Woche wird zum Drachen, wenn er stehen muss.',

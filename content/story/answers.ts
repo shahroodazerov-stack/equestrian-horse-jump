@@ -9,6 +9,7 @@ export type Weight={cost:Cost,warm?:Partial<Record<Who,number>>,half?:number}
 export const answers:Record<string,Weight[]>={
  dream:[{cost:'promise'},{cost:'promise',warm:{tomek:1}},{cost:'promise'}],
  water:[{cost:'promise',warm:{hanneke:1.2,tomek:.6}},{cost:'fresh',warm:{hanneke:2}},{cost:'warmth',warm:{hanneke:-1.4,tomek:-1}}],
+ double:[{cost:'fresh',warm:{hanneke:1.2}},{cost:'fresh',warm:{hanneke:2}},{cost:'warmth',warm:{hanneke:-1.2,tomek:-.8}}],
  week:[{cost:'chance',warm:{tomek:1.4}},{cost:'promise',warm:{tomek:-.6}}],
  dontask:[{cost:'warmth',warm:{hanneke:-1.5,tomek:-.6}},{cost:'chance',warm:{hanneke:2.2,tomek:1.4}},{cost:'warmth',warm:{hanneke:-.8,tomek:-.6}}],
  phone:[{cost:'chance',warm:{philippa:3,tomek:.6}},{cost:'warmth',warm:{philippa:-1,tomek:-.4}},{cost:'warmth',warm:{philippa:-1.6,tomek:-.8}}],

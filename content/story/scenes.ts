@@ -2,7 +2,7 @@
 // fact returns nothing, and then nobody speaks. `weight` says how much it
 // matters: 90 has to be told, 60 is important, below 40 it is only a quiet day.
 import {dice} from '../people'
-import {calendar} from '../season-plan'
+import {calendar,places} from '../season-plan'
 import {Ends} from '../ride-events'
 import type {Fact,Memory,Rider,Round,Trade} from '../../web/career/facts'
 import type {Effect,Found,Moment,Scene} from '../../web/career/story'
@@ -16,7 +16,10 @@ const yours=(m:Memory,h:number)=>!m.horses[h]?.owner
 const build=(m:Memory,h?:number)=>(h===undefined?0:horse(m,h)?.look??0)%3
 const ground=(o:Moment)=>o.cls&&o.show?courseFor({at:o.at,place:o.show.place,cls:o.cls.cls,tall:o.cls.tall,stage:o.cls.stage}):undefined
 // The round that has just been ridden, and what came of the class.
-const today=(m:Memory,o:Moment)=>rounds(m,{from:o.at,to:o.at}).filter(r=>o.day===undefined||r.day===undefined||r.day===o.day).at(-1)
+const todays=(m:Memory,o:Moment)=>rounds(m,{h:o.h,from:o.at,to:o.at}).filter(r=>o.day===undefined||r.day===undefined||r.day===o.day)
+const today=(m:Memory,o:Moment)=>todays(m,o).at(-1),opener=(m:Memory,o:Moment)=>todays(m,o).filter(r=>!r.stage).at(-1)
+// At the show, on the list or only there to look.
+const around=(o:Moment,who:Rider)=>here(o,who)||!!o.free?.includes(who)
 const won=(m:Memory,o:Moment)=>{const r=today(m,o);return r&&resultOf(m,r)}
 const bad=(r:Round)=>!done(r)||r.faults>=12
 const good=(n:number)=>Math.round(n/(n>=2e5?1e4:n>=5e4?5e3:n>=1e4?1e3:500))*(n>=2e5?1e4:n>=5e4?5e3:n>=1e4?1e3:500)
@@ -44,10 +47,18 @@ export const scenes:Scene[]=[
    [{k:'vow',to:'hanneke',what:'low',until:f.until!,h:f.h,n:120}],
    [{k:'fresh',h:f.h!,n:-8},{k:'cash',n:-150}],
    []]},
+ {id:'double',who:'hanneke',where:['morning','plan'],often:'horse',weight:72,
+  find:(m,o)=>{
+   for(const q of o.horses){
+    const f=fear(m,q.h,'combination'),a=f.stops.at(-2),b=f.stops.at(-1)
+    if(!a||!b||f.healed||o.at-b.at>3||a.at===b.at)continue
+    return {facts:[a,b],h:q.h,times:f.stops.length,then:b,places:{first:a.place,second:b.place},only:a.place===b.place?[0]:undefined}
+   }},
+  effects:(m,o,f)=>[[{k:'fresh',h:f.h!,n:-8},{k:'cash',n:-200}],[{k:'fresh',h:f.h!,n:-6}],[]]},
  {id:'healed',who:'hanneke',where:['after','evening'],often:'horse',weight:92,
   find:(m,o)=>{
-   const r=today(m,o);if(!r)return
-   const f=(['water','combination'] as const).map(k=>fear(m,r.h,k)).find(f=>f.healed===r);if(!f)return
+   const list=todays(m,o),f=list.length?(['water','combination'] as const).map(k=>fear(m,list[0].h,k)).find(f=>f.healed&&list.includes(f.healed)):undefined;if(!f)return
+   const r=f.healed!;if(f.stops.length<3&&o.at-f.stops.at(-1)!.at<3)return
    const last=f.stops.at(-1)!,a=f.stops.at(-2)!
    return {facts:[a,last,r],h:r.h,then:last,times:f.stops.length,places:{first:a.place,second:last.place},only:a.place===last.place||o.at-last.at<2?[o.at-last.at<2?1:0]:undefined}
   }},
@@ -94,7 +105,7 @@ export const scenes:Scene[]=[
   find:(m,o)=>{const r=today(m,o);return r&&r.end===Ends.Retired&&(r.stops?.length||r.faults>3)?{facts:[r],h:r.h,then:r}:undefined}},
  {id:'onefinger',who:'hanneke',where:['after'],often:'season',weight:62,
   find:(m,o)=>{
-   const r=today(m,o);if(!r||r.stage||!clear(r)||r.tall<120||rounds(m,{stage:0}).length<4)return
+   const r=opener(m,o);if(!r||!clear(r)||r.tall<120||rounds(m,{stage:0}).length<4)return
    const step=Math.floor(r.tall/10)*10;return firstClear(m,step)===r?{facts:[r],h:r.h,then:r,tall:r.tall,much:(step-120)/3}:undefined
   }},
  {id:'card',who:'hanneke',where:['morning','evening'],often:'once',weight:70,
@@ -112,6 +123,37 @@ export const scenes:Scene[]=[
    const s=said(m,'dream')[0];if(!s)return
    return {facts:[s],h:first(m,o),then:{at:s.at},only:o.show.level===5?[0,1]:[2,3]}
   }},
+ {id:'dreamyear',who:'hanneke',where:['winter'],often:'season',weight:82,
+  find:(m,o)=>{
+   const s=said(m,'dream')[0],v=vows(m,'hanneke').find(v=>v.what===m.dream),y=seasonOf(o.at),now=stamp(y,1);if(!m.dream||!s||!v||settled(m,v))return
+   if(m.dream==='aachen'){const left=seasonOf(v.until)-y;return {facts:[s,v],h:first(m,o),only:[left>1?0:left===1?1:2]}}
+   if(m.dream==='own'){
+    const q=o.horses.map(q=>({h:q.h,ups:all(m,'raised').filter(f=>f.h===q.h)})).filter(q=>q.ups.length>1).sort((a,b)=>b.ups.length-a.ups.length)[0];if(!q)return
+    const steps=q.ups.map((f,i)=>f.at-(q.ups[i-1]?.at??firstStart(m,q.h)?.at??f.at)),rest=Math.max(...steps)>9
+    return {facts:[s,...q.ups],h:q.h,tall:q.ups.at(-1)!.tall,heights:{from:q.ups[0].tall-5,to:q.ups.at(-1)!.tall},only:rest?[3,4]:[3]}
+   }
+   const met=meetings(m,'halvard',now),ahead=met.filter(q=>q.ahead>0).length,his=theirs(m,'halvard',now);if(!met.length&&!his.length)return
+   return met.length?{facts:met.slice(-4).map(q=>q.fact),h:first(m,o),num:{met:met.length,ahead},only:[6]}:{facts:[s,...his.slice(-2)],h:first(m,o),only:[5]}
+  }},
+ // The place remembers. So does she.
+ {id:'chairs',who:'hanneke',where:['arrive','walk'],often:'season',weight:66,
+  find:(m,o)=>{
+   if(!o.show)return
+   const r=rounds(m,{place:o.show.place,from:o.at-60,to:o.at-40}).filter(r=>!done(r)&&r.end!==Ends.Retired&&(r.fell||r.stops?.length)).at(-1),s=r&&(r.fell??r.stops!.at(-1)!);return r&&s?{facts:[r],h:first(m,o),then:r,spot:s,num:{n:s.n}}:undefined
+  }},
+ {id:'anthem',who:'hanneke',where:['after'],often:'season',weight:80,
+  find:(m,o)=>{const q=won(m,o);return q&&q.pos===1&&(q.cls==='grandprix'||q.cls==='final')&&!results(m,{to:o.at}).some(f=>f!==q&&f.pos===1&&f.cls===q.cls&&f.level>=q.level)?{facts:[q],h:q.h,then:q}:undefined}},
+ {id:'congratulate',who:'hanneke',where:['morning','plan','arrive'],often:'season',weight:76,
+  find:(m,o)=>{
+   const t=trades(m).filter(f=>f.what==='sold'&&f.price&&o.at-f.at<5&&o.at-f.at>0).at(-1);if(!t)return
+   const list=rounds(m,{h:t.h,stage:0});return list.filter(r=>done(r)&&r.faults<=4).length>3?{facts:[t],h:t.h,then:t,num:{rounds:Math.min(99,list.length*2+3)}}:undefined
+  }},
+ // Eleven Nations Trophies, and one of them she has told nobody about.
+ {id:'jacket',who:'hanneke',where:['eve','arrive'],often:'once',weight:93,
+  find:(m,o)=>{
+   if(o.cls&&o.cls.cls!=='nations'&&o.cls.cls!=='championship'||!o.cls&&!o.called)return
+   const r=rounds(m,{h:o.h??first(m,o)}).at(-1);return r&&{facts:[r],h:r.h}
+  }},
  {id:'best',who:'hanneke',where:['winter'],often:'season',weight:90,
   find:(m,o)=>{
    const s=seasonOf(o.at),list=rounds(m,{from:stamp(s,1),stage:0});if(list.length<4)return
@@ -126,20 +168,20 @@ export const scenes:Scene[]=[
  {id:'notebook',who:'tomek',where:['evening','morning'],often:'horse',weight:46,
   find:(m,o)=>{
    for(const q of o.horses){
-    const r=firstStart(m,q.h),k=horse(m,q.h);if(!r||!k||o.at-r.at>30)continue
+    const r=firstStart(m,q.h),k=horse(m,q.h);if(!r||!k||o.at-r.at>90)continue
     if(said(m,'notebook').some(s=>s.h===q.h))continue
     return {facts:[r],h:q.h,num:{nth:notebook(m,q.h)}}
    }}},
  {id:'puddle',who:'tomek',where:['evening'],often:'horse',weight:60,
   find:(m,o)=>{
-   const r=today(m,o);if(!r)return
-   const f=fear(m,r.h,'water');if(f.stops.length<2||f.stops.at(-1)!==r)return
+   const list=todays(m,o);if(!list.length)return
+   const f=fear(m,list[0].h,'water'),r=f.stops.at(-1);if(!r||f.stops.length<2||!list.includes(r))return
    return {facts:f.stops.slice(-2),h:r.h,then:r,times:f.stops.length}
   }},
  {id:'twodoors',who:'tomek',where:['evening'],often:'horse',weight:54,
   find:(m,o)=>{
-   const r=today(m,o);if(!r)return
-   const f=fear(m,r.h,'combination');if(f.stops.length<2||f.stops.at(-1)!==r)return
+   const list=todays(m,o);if(!list.length)return
+   const f=fear(m,list[0].h,'combination'),r=f.stops.at(-1);if(!r||f.stops.length<2||!list.includes(r))return
    return {facts:f.stops.slice(-2),h:r.h,then:r,times:f.stops.length}
   }},
  {id:'rail',who:'tomek',where:['drive'],often:'season',weight:68,
@@ -175,14 +217,25 @@ export const scenes:Scene[]=[
   }},
  {id:'pad',who:'tomek',where:['evening'],often:'season',weight:54,
   find:(m,o)=>{
-   const r=today(m,o),n=r?clears(m,r.h):0;if(!r||n<3||r.stage)return
+   const r=opener(m,o),n=r?clears(m,r.h):0;if(!r||n<3)return
    const list=rounds(m,{h:r.h,stage:0}).slice(-n);if(list[0].at===o.at)return
    return {facts:list.slice(-5),h:r.h,then:list[0],num:{run:n}}
   }},
  {id:'washed',who:'tomek',where:['evening'],often:'season',weight:56,
   find:(m,o)=>{
-   const r=today(m,o),s=said(m,'pad').at(-1);if(!r||r.stage||clear(r)||!s||s.h!==r.h||o.at-s.at>14||s.at===o.at)return
+   const r=opener(m,o),s=said(m,'pad').at(-1);if(!r||clear(r)||!s||s.h!==r.h||o.at-s.at>14||s.at===o.at)return
    return {facts:[s,r],h:r.h,then:s,only:[s.take??0]}
+  }},
+ {id:'grass',who:'tomek',where:['arrive','evening'],often:'season',weight:50,
+  find:(m,o)=>{
+   if(!o.show||weekOf(o.at)<9||weekOf(o.at)>30)return
+   const s=seasonOf(o.at),green=(p:string)=>{const q=places[p];return !!q&&!q.sand&&!q.indoor},h=o.h??first(m,o),list=rounds(m,{h,to:o.at-1});if(h===undefined||!green(o.show.place)||list.filter(r=>r.at>=stamp(s,1)).length<2||list.some(r=>r.at>o.at-14&&green(r.place)))return
+   const last=list.filter(r=>green(r.place)).at(-1);return {facts:[last??list[0],list.at(-1)!],h,then:last??list[0],place:o.show.place,...(last?{since:last.at}:{}),only:last?undefined:[1]}
+  }},
+ {id:'oldbox',who:'tomek',where:['arrive','evening'],often:'season',weight:56,
+  find:(m,o)=>{
+   if(!o.show)return
+   for(const q of o.horses){const r=rounds(m,{h:q.h,place:o.show.place,from:o.at-70,to:o.at-30}).at(-1);if(r)return {facts:[r],h:q.h,then:r}}
   }},
  {id:'phone',who:'tomek',where:['evening'],often:'season',weight:84,
   find:(m,o)=>{
@@ -194,7 +247,7 @@ export const scenes:Scene[]=[
   find:(m,o)=>{
    const w=weekOf(o.at);if(!o.room||w<6||w>26)return
    const list=rounds(m,{stage:0}),shows=new Set(list.map(r=>r.at));if(shows.size<4)return
-   const gave=list.filter(r=>r.end===Ends.Retired&&r.at>=o.at-3).at(-1),clean=list.filter(r=>clear(r)&&r.at>=o.at-3).at(-1),r=gave??clean;if(!r)return
+   const gave=list.filter(r=>r.end===Ends.Retired&&r.at>=o.at-3).at(-1),clean=list.filter(r=>clear(r)&&r.tall>=120&&r.at>=o.at-3).at(-1),r=gave??clean;if(!r)return
    const name=rivers[Math.floor(dice(o.seed,'george')()*rivers.length)]
    return {facts:[r],h:r.h,then:r,tall:r.tall,name:{mare:name},only:gave?[0]:[1,2]}
   },
@@ -214,13 +267,13 @@ export const scenes:Scene[]=[
   }},
  {id:'slowly',who:'philippa',where:['after'],often:'once',weight:100,
   find:(m,o)=>{
-   const r=today(m,o);if(!r||r.stage||r.place!=='dublin'||!clear(r)||m.horses[r.h]?.owner!=='philippa')return
+   const r=opener(m,o);if(!r||r.place!=='dublin'||!clear(r)||m.horses[r.h]?.owner!=='philippa')return
    const v=vows(m,'philippa','clear')[0];if(!v)return
    return {facts:[v,r],h:r.h,then:v}
   }},
  {id:'figure',who:'philippa',where:['letter','arrive','evening'],often:'season',weight:78,
   find:(m,o)=>{
-   const d=all(m,'money').filter(f=>f.what==='owing').at(-1),q=o.horses.find(q=>m.horses[q.h]?.owner==='philippa');if(!d||!q||o.at-d.at>5||(o.cash??0)>-300)return
+   const d=all(m,'money').filter(f=>f.what==='owing').at(-1),q=o.horses.find(q=>m.horses[q.h]?.owner==='philippa');if(!d||!q||o.at-d.at>5||(o.cash??0)>-800)return
    return {facts:[d],h:q.h,money:Math.round(-o.cash!/100)*100,until:o.at+14}
   },
   effects:(m,o,f)=>[[{k:'cash',n:1800},{k:'vow',to:'philippa',what:'even',until:f.until!}],[]]},
@@ -231,9 +284,14 @@ export const scenes:Scene[]=[
  // --- Halvard ----------------------------------------------------------------------
  {id:'buckets',who:'halvard',where:['arrive','evening'],often:'once',weight:80,
   find:(m,o)=>{
-   if(!here(o,'halvard')||meetings(m,'halvard').some(q=>q.fact.at<o.at-20))return
-   const list=rounds(m,{to:o.at-1,stage:0}),gave=list.filter(r=>r.end===Ends.Retired&&o.at-r.at<30).at(-1),clean=list.filter(r=>clear(r)&&r.tall>=125&&o.at-r.at<20).at(-1),r=gave??clean
+   if(!around(o,'halvard')||meetings(m,'halvard').some(q=>q.fact.at<o.at-20))return
+   const list=rounds(m,{to:o.at-1,stage:0}),gave=list.filter(r=>r.end===Ends.Retired&&o.at-r.at<30).at(-1),clean=list.filter(r=>clear(r)&&r.tall>=120&&o.at-r.at<20&&in_(o,r.h)).at(-1),r=gave??clean
    return r&&{facts:[r],h:r.h,then:r,tall:r.tall,only:gave?[0]:[1,2]}
+  }},
+ {id:'apple',who:'halvard',where:['after','evening'],often:'season',weight:60,
+  find:(m,o)=>{
+   if(!around(o,'halvard'))return
+   const r=todays(m,o).filter(r=>done(r)&&r.saved?.length).at(-1),s=r?.saved!.find(s=>!r.rails?.length||s.kind!=='combination');return r&&s?{facts:[r],h:r.h,then:r,spot:s,only:said(m,'buckets').length||meetings(m,'halvard').length>2?undefined:[2]}:undefined
   }},
  {id:'line',who:'halvard',where:['walk'],often:'season',weight:52,
   find:(m,o)=>{
@@ -291,6 +349,11 @@ export const scenes:Scene[]=[
   find:(m,o)=>{
    const f=theirs(m,'luana',o.at-1).filter(f=>f.pos===1).at(-1);return f&&meetings(m,'luana').length&&!rounds(m,{from:f.at,to:f.at,place:f.place}).length?{facts:[f],h:first(m,o),then:f,name:{ride:f.horse}}:undefined
   }},
+ {id:'timers',who:'luana',where:['arrive','gate'],often:'season',weight:70,
+  find:(m,o)=>{
+   if(!here(o,'luana')||!o.show)return
+   const q=meetings(m,'luana',o.at-60,o.at-40).filter(q=>q.fact.place===o.show!.place&&q.ahead>0&&q.s!==undefined&&q.s>0&&q.s<1.5&&!q.f).sort((a,b)=>a.s!-b.s!)[0];return q&&{facts:[q.fact],h:first(m,o),then:q.fact,gap:{s:q.s}}
+  }},
  {id:'favour',who:'luana',where:['gate'],often:'season',weight:58,
   find:(m,o)=>{
    if(!here(o,'luana')||o.cls?.stage||o.h===undefined||said(m,'rein').some(s=>o.at-s.at<20))return
@@ -325,6 +388,15 @@ export const scenes:Scene[]=[
    const t=trades(m).filter(f=>f.what==='sold'&&f.to==='valentin'&&o.at-f.at>5&&o.at-f.at<60).at(-1);if(!t||fear(m,t.h,'water').stops.length<2||fear(m,t.h,'water').healed)return
    const s=said(m,'question').find(s=>s.h===t.h);if(!s||s.answer===undefined)return
    return {facts:[s,t],h:t.h,then:t,only:s.answer===0?[2,3]:[0,1]}
+  }},
+ {id:'sixoclock',who:'valentin',where:['arrive','evening','letter'],often:'horse',weight:80,
+  find:(m,o)=>{
+   const t=trades(m).filter(f=>f.what==='sold'&&f.to==='valentin'&&o.at-f.at>2&&o.at-f.at<40).at(-1);if(!t||said(m,'question').some(s=>s.h===t.h)||rounds(m,{h:t.h}).length<6||o.where!=='letter'&&!here(o,'valentin'))return
+   return {facts:[rounds(m,{h:t.h})[0],t],h:t.h,then:t}
+  }},
+ {id:'list',who:'valentin',where:['arrive','evening','letter'],often:'season',weight:60,
+  find:(m,o)=>{
+   const d=all(m,'door').filter(d=>d.what==='rank'&&o.at-d.at<6&&d.n>9).at(-1);return d&&(o.where==='letter'||here(o,'valentin'))?{facts:[d],h:first(m,o),num:{rank:d.n}}:undefined
   }},
  {id:'looked',who:'valentin',where:['arrive','evening','letter'],often:'season',weight:72,
   find:(m,o)=>{

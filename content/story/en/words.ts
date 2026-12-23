@@ -53,13 +53,15 @@ export function wordsEn(m:Memory,f:Found,o:Moment):Record<string,string>{
  if(f.spot)out.fence=fence(f.spot)
  if(f.kind)out.kind=f.kind==='combination'?'combination':f.kind
  if(f.tall)out.tall=(f.tall/100).toFixed(2)
+ if(f.since)out.since=month(f.since)
+ for(const [k,v] of Object.entries(f.heights??{}))out[k]=(v/100).toFixed(2)
  if(f.gap?.s!==undefined)out.gap=seconds(f.gap.s)
  if(f.times!==undefined)out.times=times(f.times)
  if(f.money)out.money=number(f.money)
  if(f.less)out.less=number(f.less)
  if(f.until)out.until=month(f.until)
  if(f.score){out.you=number(f.score[0]);out.they=number(f.score[1])}
- for(const [k,v] of Object.entries(f.num??{}))out[k]=k==='pos'||k==='nth'?ordinal(v):k==='shows'||k==='wins'?times(v):number(v)
+ for(const [k,v] of Object.entries(f.num??{}))out[k]=k==='pos'||k==='nth'?ordinal(v):k==='shows'||k==='wins'||k==='met'?times(v):number(v)
  Object.assign(out,f.name)
  return out
 }

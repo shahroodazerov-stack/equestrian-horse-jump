@@ -37,6 +37,21 @@ export const hanneke:Texts={
     {say:'Dann zurück zum kleinen Wasser. Acht Wochen, nichts über 1,20.',reply:['Bis {until}.',see('Sie wischt den einen Strich mit dem Stiefel weg und zieht ihn neu, näher am anderen.')]},
     {say:'Ich schaue hinunter, nicht {er}.',reply:['Ja.','Morgen reitest du über diese zwei Striche, bis du aufhörst, sie zu suchen.']},
     {say:'Wir machen weiter. Irgendwann springt {er} es.',reply:['Dann stelle ich mich an den Rand und zähle.','Das kann ich.']}]}],
+ double:[
+  {lines:[
+   'Eine Kombination, das sind zwei Sprünge und eine Entscheidung.',
+   '{Horse} ist da {times} stehen geblieben. {Er} fragt, wer sie trifft.'],
+   answers:[
+    {say:'Wir bauen zu Hause kleine. {Er} soll hundert davon sehen.',reply:['Achtzig Zentimeter, jeden Morgen, drei Wochen lang.','Es muss {ihm} langweilig werden.']},
+    {say:'Ich habe das Bein weggenommen.',reply:['Ja.','Morgen zählst du laut, vom Einsprung bis zum Aussprung. Wenn ich dich nicht höre, reitest du nicht mehr.']},
+    {say:'Wir machen weiter. {Er} weiß, wie es geht.',reply:['Wie es geht, weiß {er}. Ob du mitkommst, weiß {er} nicht.']}]},
+  {lines:[
+   '{First} und {second}, beide Male in der Kombination.',
+   'Wer von euch beiden ist zuerst stehen geblieben?'],
+   answers:[
+    {say:'{Er}. {Er} braucht kleine, zu Hause.',reply:['Dann drei Wochen. Achtzig Zentimeter.','Du baust sie auf. Ich baue sie ab, sobald {er} gähnt.']},
+    {say:'Ich.',reply:[see('Sie nickt und schreibt zum ersten Mal an diesem Morgen etwas auf.'),'Sieben Uhr. Wir fangen mit deinem Bein an.']},
+    {say:'Weiß ich nicht. Sehen wir beim nächsten Mal.',reply:['Das sehen wir dann. {Er} auch.']}]}],
  healed:[
   {lines:[
    see('Hanneke steht am Tor, die Hände auf dem Rücken. Sie sagt nichts, bis der Gurt gelockert ist.'),
@@ -170,6 +185,67 @@ export const hanneke:Texts={
    '{Weeks} seit dem ersten Morgen, und wir sind in Aachen. Beim kleinen Turnier.',
    'Zähl die Schritte vom Tor bis zur Mitte.',
    'Du brauchst die Zahl noch einmal.']}],
+ dreamyear:[
+  {lines:[
+   'Für Aachen bleiben zwei Sommer.',
+   see('Sie schiebt den Kalender über den Tisch. Um die siebenundzwanzigste Woche ist ein Kringel, in jedem Jahr.'),
+   'Ich habe nichts ausradiert.']},
+  {lines:[
+   see('Hanneke hat den Kalender auf Juli gestellt und so hängen lassen. Es ist Dezember.'),
+   'Ein Sommer noch. Ich sage es dir lieber, als dass du es dir ausrechnest.']},
+  {lines:[
+   'Die siebenundzwanzigste Woche, das war die letzte von den dreien.',
+   see('Im nächsten Kalender hat sie wieder einen Kringel gemacht. Die Tinte ist noch feucht.'),
+   'Ich habe dich nicht gefragt, ob du noch willst. Ich habe einen längeren Kalender besorgt.']},
+  {lines:[
+   'Du wolltest eins selbst ausbilden.',
+   'Als du anfingst, war {horse} so weit für {from}. Jetzt ist {er} so weit für {to}.',
+   'Das reicht für ein Jahr. Mehr ist nicht besser.']},
+  {lines:[
+   'Am Anfang {from}, jetzt {to}. {Horse}.',
+   see('Sie hat es als Linie gezeichnet. Sie steigt in kleinen Stufen, und eine der Stufen ist sehr lang.'),
+   'Die lange ist da, wo du nichts gemacht hast. Die gefällt mir.']},
+  {lines:[
+   'Du bist dieses Jahr in keiner einzigen Prüfung mit Halvard gestartet.',
+   'Nächstes Jahr einmal. In welcher, ist mir gleich, und wer gewinnt, auch.']},
+  {lines:[
+   'Gegen Halvard bist du {met} geritten. {Ahead} Mal warst du vor ihm.',
+   'Er kennt die Zahl auch. Ich habe ihn gefragt.']}],
+ anthem:[
+  {lines:[
+   see('Hanneke hält {horse}, während die Hymne läuft. Sie hat die Brille aufgesetzt. Es gibt nichts zu lesen.'),
+   'Macht voran. {Ihm} wird kalt.']},
+  {lines:[
+   'Morgen um sieben.',
+   see('Sie geht weg, kommt zurück und nimmt dir die Schleife aus der Hand.'),
+   'Um acht.']}],
+ chairs:[
+  {lines:[
+   'Letztes Jahr war es die {n}.',
+   see('Sie hat zwei Klappstühle dabei und stellt sie daneben auf.'),
+   'Setz dich. Wir schauen hin, bis es langweilig wird.']},
+  {lines:[
+   see('Hanneke isst ihr Brot an der {n}. Für dich hat sie auch eins mitgebracht.'),
+   'Hier war letztes Jahr im {month} Schluss. Es ist ein Sprung.',
+   'Käse oder Ei.']}],
+ congratulate:[
+  {lines:[
+   'Ich gratuliere Ihnen zu dem Preis für {horse}.',
+   see('Seit wann sagt sie Sie zu dir?'),
+   'Wenn Sie mir sagen, welches Pferd ich mir jetzt ansehen soll, sehe ich es mir an.']},
+  {lines:[
+   see('Hanneke hat {horse} im Trainingsplan durchgestrichen. Mit dem Lineal.'),
+   'Ich hoffe, Sie haben gut geschlafen.',
+   'Über {ihn} gibt es {rounds} Seiten. Sie können sie haben, falls Sie dafür Verwendung finden.']}],
+ jacket:[
+  {lines:[
+   see('Deine Mannschaftsjacke hängt an der Boxentür. Jemand hat sie gebügelt. Hanneke hat ein Pflaster am Daumen.'),
+   'Wenn dich einer fragt, ob {horse} noch einmal kann, antwortest du nicht.',
+   'Du schickst ihn zu mir.']},
+  {lines:[
+   'Ich weiß, wo das Mannschaftszelt steht. Es steht seit jeher am falschen Platz.',
+   see('Sie macht dir den obersten Knopf zu. Dann macht sie ihn wieder auf.'),
+   'Wenn sie dich heute Abend fragen, wie es {ihm} geht, sagst du die Wahrheit. Danach suchst du mich.']}],
  best:[
   {lines:[
    '{Starts} Starts. Die beste Runde habe ich angestrichen.',
