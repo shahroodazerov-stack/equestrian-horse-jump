@@ -15,7 +15,7 @@ import {gaps} from '../../app/loop'
 import {canDraw,discardDraw} from '../../app/preview'
 import {onScreen,screenOf} from '../../app/screens'
 import {app,canvas} from '../../app/state'
-import {land} from '../../focus'
+import {land,take} from '../../focus'
 import {firstView} from '../../present'
 import {announce,legend,ui} from '../../ui'
 import {hourOf} from '../barn/hour'
@@ -66,7 +66,7 @@ function open(id?:number){
  foal=q;leaveNight();page('night','night-out');quality(true)
  const mine=++turn;mode='watch';rubbed=false;clock=0;given=q.name;document.body.classList.add('in-night','night-dark');canvas.classList.add('away')
  const m=mother(q);dam=m.name
- app.audio.clear();hear=ears(app.audio,()=>app.cfg.horseMix);hands=handOf(canvas,true);steer??=input.steerCam;acts??=input.action;input.steerCam=()=>{}
+ app.audio.clear();hear=ears(app.audio,()=>app.cfg.horseMix);hands=handOf(canvas,()=>!!hands?.hand.down);steer??=input.steerCam;acts??=input.action;input.steerCam=()=>{}
  input.action=a=>{if(mode==='watch'&&a==='confirm'){return}acts!(a)}
  render();speak(words.first(),20000)
  // The yard, if we come from there, is taken down before this is built.
@@ -108,6 +108,8 @@ function ask(){
  const c=career()!,y=c.state!,tells=story(y,foal!,c.season,now(c));given=freeName(y,foal!.id)
  ui.innerHTML=`<div class="yard night"><p class="watch">${watch()}</p><form><p>${tells[1]??''}</p><h2>${words.asks(foal!.life.sex===0)}</h2><input id="foalname" maxlength="30" autocomplete="off" spellcheck="false" aria-label="${words.name()}" value="${given}"><div><button type="submit" class="primary" data-act="night-name" data-first><b>${words.yes()}</b></button><button type="button" class="plain" data-act="back">${words.later()}</button></div></form></div>`
  ui.querySelector('form')!.addEventListener('submit',e=>{e.preventDefault();name()})
+ // Up and down lead out of the field, left and right stay with the letters.
+ ui.querySelector('#foalname')!.addEventListener('keydown',e=>{if(['ArrowDown','ArrowUp'].includes((e as KeyboardEvent).key)){e.preventDefault();e.stopPropagation();take(ui.querySelector<HTMLElement>('[data-act=night-name]'))}})
  announce(words.asks(foal!.life.sex===0)+' '+given);if(app.byHand)land('night')
 }
 // What the straw was good for goes with the foal, whether it has a name or not.

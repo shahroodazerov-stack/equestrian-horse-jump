@@ -37,9 +37,10 @@ const dark:Daylight={tone:[.012,.013,.020],pane:[.004,.006,.014],around:[.052,.0
 const day:Daylight={tone:[.30,.33,.38],pane:[.7,.76,.85],around:[.34,.38,.44],sun:[0,0,0],from:[0,1],lamp:.22}
 export type Night=ReturnType<typeof night>
 export function night(set:Stage,light:T.Object3D,o:{mare:Who,foal:Who,trust:number,wet?:number,day?:number,few?:boolean,still?:boolean,say?:(k:NightSay)=>void,hears?:(k:'thump'|'shake'|'nicker')=>void}){
- const b:Box=box(set),few=!!o.few,dam=set.add(o.mare.look,o.mare.who,undefined,0,o.mare.body),foal=set.add({...o.foal.look,mane:'hogged',tail:'natural',clip:'none',marks:'none',bonnet:'none'},o.foal.who,newborn),shape=shaping(newborn),k=shape.k
- // The first coat is wool. It has no shine to it, wet or dry.
+ const b:Box=box(set),few=!!o.few,dam=set.add(o.mare.look,o.mare.who,undefined,0,o.mare.body),foal=set.add({...o.foal.look,mane:'pulled',tail:'natural',clip:'none',marks:'none',bonnet:'none'},o.foal.who,newborn),shape=shaping(newborn),k=shape.k
+ // The first coat is wool. It has no shine to it, wet or dry, and under it are no veins yet.
  Object.assign(foal.material,{specularIntensity:.22,anisotropy:.12,roughness:.62})
+ foal.material.normalScale.setScalar(.45)
  // Tonight the light is inside, and the yard is what is dark.
  doorway.value.set(0,0,0,99);indoors(dam.root);indoors(foal.root)
  const lamp=lantern(),hangs=b.at(-.30,2.40,-.62),spot=new T.SpotLight(new T.Color(1,.73,.46),42,8,.90,1,1.9)
@@ -111,7 +112,7 @@ export function night(set:Stage,light:T.Object3D,o:{mare:Who,foal:Who,trust:numb
   // She has seen that you keep your hands to yourself.
   if(!s.allowed&&s.t>moments.thumps[0]+2.5&&s.quiet>mix(feel.patience[0],feel.patience[1],o.trust)){s.allowed=true;s.nick=0;o.hears?.('nicker');say('allows')}
   // Time goes on for it, except where it may lie: there it waits until it is quiet.
-  const gate=nextRest(s.t),busy=close&&s.allowed&&lying,before=s.t;let next=s.t+(here?dt:dt*.5)
+  const gate=nextRest(s.t),busy=(close||leans)&&s.allowed&&lying,before=s.t;let next=s.t+(here?dt:dt*.5)
   if(gate!==undefined&&next>gate&&s.t<=gate+1e-6&&(s.mind>.05||busy&&s.held<feel.wait&&s.rubbed<feel.rub)){next=gate;s.held+=dt}else if(gate!==undefined&&s.t<gate)s.held=0
   if(s.t>moments.stands+3&&next>moments.walks-.2&&s.t<moments.walks&&s.mind>.05)next=s.t
   s.t=next;const over=(x:number)=>before<x&&s.t>=x
