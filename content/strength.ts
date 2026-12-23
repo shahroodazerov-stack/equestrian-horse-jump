@@ -11,7 +11,7 @@ export const weakest=0,strongest=110,real=100
 // The number, how often a rail falls beside a real field, and how fast they
 // are against the clock. One line for every rung, smooth in between.
 const rungs:readonly (readonly [level:number,rails:number,pace:number])[]=[
- [0,2.5,.87],[20,2.15,.895],[50,1.7,.935],[80,1.34,.973],[100,1,1],[110,.66,1.024]]
+ [0,2.7,.91],[20,2.2,.932],[50,1.62,.962],[80,1.22,.986],[100,1,1],[110,.7,1.012]]
 // What the rungs are called. The number stands beside the word on every page.
 export const words:readonly {from:number,at:number,en:string,de:string,about:{en:string,de:string}}[]=[
  {from:0,at:20,en:'First shows',de:'Erste Turniere',about:{en:'They take their time, and rails fall.',de:'Sie lassen sich Zeit, und Stangen fallen.'}},
@@ -40,7 +40,7 @@ export const field=(n:number):Field=>({rails:along(1,n),pace:along(2,n)})
 // Forgiving, True to life and Hard of careers from before the number, as the
 // numbers that feel the same. Measured over whole fields, not chosen:
 // npx tsx tools/career/strength.ts old
-export const before=[86,99,108] as const
+export const before=[77,99,110] as const
 // The number of a career. `hard` is what an older save has.
 export const levelOf=(y:{level?:number,hard?:number}):number=>y.level!==undefined?whole(y.level):before[y.hard as 0]??real
 
