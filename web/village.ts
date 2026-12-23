@@ -364,7 +364,7 @@ function ringside(b:Bench,ground:Ground,side:number){
   for(let n=1+floor(r()*3.4);n>0&&x<w-1;n--,x+=.62+.3*r()){const p=at(x,-1.95);if(clear(x)&&p.dry&&(!low||r()<.5))crowdAt(b,g,x,p.y,-1.9-.35*r(),(r()-.5)*.7)}
   x+=.5+2.6*r()*r()
  }
- for(let x=-w+3;x<w-2;x+=6.4)if(clear(x-1.2)&&clear(x+1.2)&&at(x,-1.1).dry)for(let i=-1;i<=1;i++)sow(g,'patch',V(x+i*1.02,at(x,-1.1).y,-1.05-.1*(i&1)),r()*6,V(.92,1,.8),potted[(round(x/6.4)+i+20)%potted.length])
+ for(let x=-w+3;x<w-2;x+=6.4)if(clear(x-1.2)&&clear(x+1.2)&&at(x,-1.1).dry)for(let i=-1;i<=1;i++)sow(g,'patch',V(x+i*1.02,at(x,-1.1).y,-1.05-.1*(i&1)),r()*6,V(.95,1.15,.8),[potted[1],potted[3],potted[4],potted[0]][(round(x/6.4)+i+20)%4],1.25)
  const step=(2*w-6)/round((2*w-6)/7.4);let k=0
  for(let x=-w+3;x<w-2.9;x+=step,k++){
   const p=at(x,-5.3),q=at(x+step/2,-8.6);if(!clear(x)||!p.dry)continue
@@ -388,7 +388,7 @@ function ringside(b:Bench,ground:Ground,side:number){
 // In front of a grandstand there is only room for a ribbon of flowers at the rail.
 function kerb(b:Bench,side:number){
  const w=side%2?56:41,edge=side%2?45.62:60.62,step=b.light.low?14:7.1,g=group(b.g,side===1?-edge:side===3?edge:0,-.07,side===0?-edge:0);g.rotation.y=[0,PI/2,PI,-PI/2][side];g.updateWorldMatrix(true,true)
- for(let x=-w,k=side;x<=w;x+=step,k++)for(let i=-1;i<=1;i++)sow(g,'patch',V(x+i*.98,.04,.05*(i&1)),k*1.7+i*2.1,V(.86,i?.86:1.1,.62),potted[(k+(i?0:2))%potted.length])
+ for(let x=-w,k=side;x<=w;x+=step,k++)for(let i=-1;i<=1;i++)sow(g,'patch',V(x+i*.98,.04,.05*(i&1)),k*1.7+i*2.1,V(.9,i?1.05:1.35,.66),[potted[1],potted[3],potted[4],potted[0]][(k+(i?0:1))%4],1.25)
 }
 export function village(sc:T.Scene,parent:T.Group,d:Place,fair:Fair,ground:Ground,light:Light){
  const g=group(parent),r=rand(6301),b:Bench={g,cloth:new Canvas(),r,light,fair,bulbs:[],pools:[],flags:[],horses:[]},clear=(d.clear??[22,22,30,22]).map((v,i)=>fair.open?.[i]?min(v,13):max(v,fair.clear?.[i]??0)),map=plot(d,ground,clear),{low}=light
