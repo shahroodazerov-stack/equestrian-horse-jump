@@ -22,8 +22,9 @@ import {openHand} from '../barn/palm'
 import {stage,type Lens,type Models} from '../barn/stage'
 import {loadThings,restThings,thing} from '../barn/things'
 import type {Mood} from './stalls'
+import type {Build} from '../../horse/build'
 
-export type Guest={look:Horse,mood:Mood,slate:Slate,away?:boolean,dirt:number,shine:number,weight:number,beside?:Neighbour[],hour?:Hour,week?:number}
+export type Guest={look:Horse,mood:Mood,slate:Slate,away?:boolean,dirt:number,shine:number,weight:number,body?:Readonly<Build>,beside?:Neighbour[],hour?:Hour,week?:number}
 export type Way='in'|'left'|'right'|'back'
 // The first step into the barn. The still picture of a page that is not ready yet
 // was taken from here (tools/shoot/yard-still.mjs), so none of this can move
@@ -92,7 +93,7 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
  // Somebody steps up to a box: from the yard, from the next box, or after work.
  function show(g:Guest,from:Way){
   hear?.still();clear();const same=guest?.look===g.look&&!!horse;guest=g;if(!same)drop()
-  if(!horse&&!g.away)horse=set.add(g.look,{seed:g.mood.seed,lively:g.mood.lively})
+  if(!horse&&!g.away)horse=set.add(g.look,{seed:g.mood.seed,lively:g.mood.lively},undefined,0,g.body)
   if(!horse)set.bare();stood();shine(g.hour??sky);if(!same||from!=='back')others.sit(g.beside??[]);way=from;walked=0;Object.assign(heard,{bolt:0,blew:0,itched:false,sniff:0,given:'',munch:0,free:false,came:false});reads=0;reading=false;cut=true;shown=0
   // The one you come back to knows already who it is.
   if(horse)meet=meeting(stall!,horse,g.mood.manner,{seed:g.mood.seed,lively:g.mood.lively},from==='back'?1.6:from==='in'?-.35:.1)
@@ -100,7 +101,10 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
  }
  async function begin(kind:Hung,say:(key:string)=>void,treats=true){
   if(!horse||!guest)return
-  void treats;hear?.still();const g=guest,l=horse,m=g.mood.manner;clear();shown=0;palm.hold(V(),0,set.camera);if(!collar())l.head.add(thing('collar',leather()))
+  void treats;hear?.still();const g=guest,l=horse,m=g.mood.manner;clear();shown=0;palm.hold(V(),0,set.camera);if(!collar()){
+   // Buckled for this head.
+   const c=thing('collar',leather());c.traverse(o=>{if(o instanceof T.Mesh)o.geometry=l.bent(o.geometry,true)});l.head.add(c)
+  }
   const light=set.light??models.full
   if(kind==='groom')work={kind,over:0,scene:groom(set,l,light,m,{soil:clip(.10+g.dirt/52),shine:clip(g.shine/130),seed:g.mood.seed,say})}
   else if(kind==='feed')work={kind,over:0,scene:feed(set,l,m,{seed:g.mood.seed,say})}

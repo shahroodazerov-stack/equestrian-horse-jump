@@ -5,6 +5,7 @@ import * as T from 'three'
 import {V,clip,mix} from '../../mesh'
 import type {Horse} from '../../../content/wardrobe'
 import type {Manner} from '../hands'
+import type {Build} from '../../horse/build'
 import {chance,ease,type Loose} from '../loose'
 import type {Box} from './door'
 import type {Stage} from './stage'
@@ -14,7 +15,7 @@ import {indoors,thing} from './things'
 // The middle of each door in the frame of your own box, and which way it opens.
 const faces=-.927,doors=[[4.85,-2.0],[7.31,1.28]] as const
 const wide=[1.2,1.95]                                         // wider pictures than this show the first, and the second
-export type Neighbour={look:Horse,mood:{manner:Manner,seed:number,lively:number}}
+export type Neighbour={look:Horse,body?:Readonly<Build>,mood:{manner:Manner,seed:number,lively:number}}
 type Seat={who:Neighbour,horse:Loose,calm:ReturnType<typeof settle>,t:number,up:number,until:number,out:boolean,wait:number,plane:{value:T.Vector4},beside:{value:T.Vector4},n:number}
 export type Row=ReturnType<typeof row>
 export function row(set:Stage){
@@ -30,7 +31,7 @@ export function row(set:Stage){
   Object.assign(s,{up:0,out:false,wait:0,calm:settle(3.2,9),until:.5+1.5*chance(s.who.mood.seed,2)+.9*k-.5*s.who.mood.lively})
  }
  function seat(k:number,who:Neighbour){
-  const horse=set.beside(who.look,{seed:who.mood.seed,lively:who.mood.lively}),s={who,horse,t:7*chance(who.mood.seed,k),plane:{value:new T.Vector4()},beside:{value:new T.Vector4()},n:0} as Seat
+  const horse=set.beside(who.look,{seed:who.mood.seed,lively:who.mood.lively},who.body),s={who,horse,t:7*chance(who.mood.seed,k),plane:{value:new T.Vector4()},beside:{value:new T.Vector4()},n:0} as Seat
   indoors(horse.root,s.plane,s.beside);settleIn(k,s);seats[k]=s;pose(k,s,1e-3)
   // It is shown when the graphics card knows it, and until then its door is empty.
   void set.ready().catch(()=>{}).then(()=>{if(s.horse===horse&&seats.includes(s))horse.root.visible=shown})

@@ -28,7 +28,7 @@ import type {Deed} from '../hands'
 import {weekOf,type Life} from '../life'
 import {treats} from '../care'
 import {yard,type Way,type Yard} from './play'
-import {besides,dressed,firstLine,lifeIn,moodOf,papersIn,spent,stalls,store,type Stall,type Stalls} from './stalls'
+import {besides,bodyIn,dressed,firstLine,lifeIn,moodOf,papersIn,spent,stalls,store,type Stall,type Stalls} from './stalls'
 import {hourOf} from '../barn/hour'
 import {hideStill,showStill,whileNobodyWaits} from '../barn/still'
 
@@ -72,7 +72,7 @@ async function build(mine:number){
   made=got;step_('in')
  }catch(error){console.error(error);light();document.body.classList.remove('yard-far');if(mine===turn)toast(tr`The yard could not be shown. The groom looks after the horses.`)}
 }
-const guest=()=>{const s=stall(),l=now;return {look:looks(s),mood:l?moodOf(l,all.at):{manner:{} as never,seed:1,lively:.5},slate:slate(),away:!l,dirt:l?.body.dirt??0,shine:l?.body.shine??50,weight:l?.body.weight??50,beside:besides(all,at,looks),week:hour()[1],hour:hour()[0]}}
+const guest=()=>{const s=stall(),l=now;return {look:looks(s),mood:l?moodOf(l,all.at):{manner:{} as never,seed:1,lively:.5},slate:slate(),away:!l,dirt:l?.body.dirt??0,shine:l?.body.shine??50,weight:l?.body.weight??50,body:bodyIn(s,all.saved),beside:besides(all,at,looks),week:hour()[1],hour:hour()[0]}}
 // The same clothes stay the same object, so that nobody is built twice.
 const worn=new WeakMap<object,{key:string,look:ReturnType<typeof dressed>}>()
 function looks(s:Stall){const look=dressed(s.horse),key=JSON.stringify(look),had=worn.get(s.horse);if(had?.key===key)return had.look;worn.set(s.horse,{key,look});return look}

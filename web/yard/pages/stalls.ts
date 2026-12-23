@@ -12,6 +12,8 @@ import {mannerOf} from '../manner'
 import type {Manner} from '../hands'
 import {papersOf} from '../foal'
 import {keep,lifeOf,type Kept} from '../record'
+import {buildOf,builds,type Build} from '../../horse/build'
+import {recordOf} from '../../../content/horse'
 
 export type Stall={horse:Kept,seed:number,away?:string}
 export type Stalls={saved:boolean,at:Moment,list:Stall[]}
@@ -49,16 +51,20 @@ export function firstLine(all:Stalls,i:number,worked=false):string{
 }
 // Whoever else stands in the yard: your own horses first, the next boxes before
 // the far ones. If there are too few, the other doors belong to somebody else.
-export type Beside={look:Horse,mood:Mood}
+export type Beside={look:Horse,mood:Mood,body?:Readonly<Build>}
+// What it looks like without its coat. The horses of the single rides have the
+// body that they are ridden with, all others the one they were born with and what
+// food, work and years have made of it.
+export const bodyIn=(s:Stall,saved:boolean):Readonly<Build>=>saved?buildOf(s.horse.record??recordOf(s.horse,s.seed)):builds[s.horse.look%builds.length]
 const strangers=six.map((q,look)=>({name:q.name,look}))
 const lodgers=new Map<number,Beside>()
 export function besides(all:Stalls,i:number,looks:(s:Stall)=>Horse,most=2):Beside[]{
  const n=all.list.length,out:Beside[]=[]
- for(let k=1;k<n&&out.length<most;k++){const s=all.list[(i+k)%n];if(!s.away)out.push({look:looks(s),mood:moodOf(lifeIn(s,all.at),all.at)})}
+ for(let k=1;k<n&&out.length<most;k++){const s=all.list[(i+k)%n];if(!s.away)out.push({look:looks(s),mood:moodOf(lifeIn(s,all.at),all.at),body:bodyIn(s,all.saved)})}
  for(const q of strangers){
   if(out.length>=most)break
   if(all.list.some(s=>s.horse.look===q.look))continue
-  let b=lodgers.get(q.look);if(!b){const h={id:0,name:q.name,look:q.look,sex:1,age:9,grade:140,scope:160,rides:12,clear:5,fit:70} as Kept,s={horse:h,seed:6011+q.look*17};b={look:dressed(h),mood:moodOf(lifeIn(s,all.at),all.at)};lodgers.set(q.look,b)}
+  let b=lodgers.get(q.look);if(!b){const h={id:0,name:q.name,look:q.look,sex:1,age:9,grade:140,scope:160,rides:12,clear:5,fit:70} as Kept,s={horse:h,seed:6011+q.look*17};b={look:dressed(h),mood:moodOf(lifeIn(s,all.at),all.at),body:bodyIn(s,false)};lodgers.set(q.look,b)}
   out.push(b)
  }
  return out

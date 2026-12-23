@@ -7,6 +7,7 @@ import {withDetail} from '../../mesh'
 import {subject} from '../../broadcast'
 import {loose,type Build,type Loose,type Temper,type Wish} from '../loose'
 import type {Horse} from '../../../content/wardrobe'
+import type {Build as Frame} from '../../horse/build'
 
 export type Models={full:T.Object3D,light?:T.Object3D}
 // `bright` opens the lens for a dark corner, as a photographer would. `focus`
@@ -19,13 +20,13 @@ export async function stage(r:T.WebGLRenderer,models:Models,still:Float32Array,q
  return {
   world,camera,low,horses,shine:barn.shine,hangLamp:barn.hangLamp,light:models.light,sun:barn.sun,way:barn.way,out:barn.out,heading:-barn.heading,
   // A second horse shares the maps of the first and nothing else.
-  add(look:Horse,who:Temper,build?:Build,shape=0){
-   const h=withDetail(low,()=>loose(low&&models.light?models.light:models.full,{look,who,low,build,shape}))
+  add(look:Horse,who:Temper,build?:Build,shape=0,body?:Readonly<Frame>){
+   const h=withDetail(low,()=>loose(low&&models.light?models.light:models.full,{look,who,low,build,shape,body}))
    thrifty(h.root);subject(h.root);world.add(h.root);horses.push(h);return h
   },
   // One of the others in the yard. Seen from far away, so it is made of less.
-  beside(look:Horse,who:Temper){
-   const h=withDetail(true,()=>loose(models.light??models.full,{look,who,low:true}))
+  beside(look:Horse,who:Temper,body?:Readonly<Frame>){
+   const h=withDetail(true,()=>loose(models.light??models.full,{look,who,low:true,body}))
    thrifty(h.root);subject(h.root);h.root.visible=false;world.add(h.root);far.push(h);return h
   },
   // Off it goes. What it wore is let go only after the next picture, so that no
