@@ -46,7 +46,7 @@ export function circuit(){
  if(b)b.parentElement!.scrollLeft=b.offsetLeft-(b.parentElement!.clientWidth-b.offsetWidth)/2
 }
 // What the buttons do.
-on('circuit',()=>{if(app.screen==='home')app.wild=-1;circuit()})
+on('circuit',()=>{if(app.screen==='home'||app.screen==='else')app.wild=-1;circuit()})
 on('trails',()=>{app.wild=Math.max(0,app.wild);circuit()})
 on('city*',id=>{
  app.site=id;app.wild=-1;app.sand=stops[id].sand;circuit()

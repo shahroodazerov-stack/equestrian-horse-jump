@@ -9,7 +9,7 @@ import type {Approach} from './stride'
 const at=new Vector3()
 let x=0,y=0,index=-1,html=''
 export function hideMark(){const m=el('mark');if(m)m.hidden=true;index=-1}
-export function mark(c:Course,i:number,s:Float32Array,eye:PerspectiveCamera,a?:Approach){
+export function mark(c:Course,i:number,s:Float32Array,eye:PerspectiveCamera,a?:Approach,far=5.4){
  const box=el('mark'),g=c.g[i]
  if(!box||!g)return hideMark()
  const [du,dv]=g.d,side=g.w/2+(g.k?.3:0),u=g.p[0]+dv*side,v=g.p[1]-du*side
@@ -26,7 +26,7 @@ export function mark(c:Course,i:number,s:Float32Array,eye:PerspectiveCamera,a?:A
  py=clip(py,h*.13,h*.72)
  const jump=index!==i||box.hidden
  index=i;x=jump?px:x+(px-x)*(off?.25:1);y=jump?py:y+(py-y)*(off?.25:.6)
- const near=!!a&&a.last&&a.strides<5.4,strides=near?Math.max(1,Math.ceil(a.strides-.08)):0
+ const near=!!a&&a.last&&a.strides<far,strides=near?Math.max(1,Math.ceil(a.strides-.08)):0
  const name=g.k?label(g).replace(' • wide',''):g.num?'Finish':'Start'
  const next=`<b>${name}</b>`+(strides?'<i class="pips">'+'<i></i>'.repeat(strides)+'</i>':away>9?`<span>${Math.round(away)} m</span>`:'')
  if(next!==html||!box.firstChild){box.innerHTML=next;html=next}

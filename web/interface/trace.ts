@@ -1,0 +1,41 @@
+// A finished ride once more, without a picture: the line the horse took and
+// how much room its feet had. The feet are the ones that decided about the
+// rail, measured at the same place as in the simulation (judgeFoot).
+import type {Course} from '../../content/courses'
+import {Happens} from '../../content/ride-events'
+import {coreOf} from '../riding-core'
+import {Run} from '../run'
+import {empty} from '../sim'
+import type {Ride} from '../vault'
+export type Point={x:number,y:number,speed:number,tick:number,metres:number}
+export type Room={fore?:number,hind?:number}
+export type Trace={line:Point[],room:Map<number,Room>}
+const clean=.046 // Metres above the rail that count as clear.
+export function trace(ride:Ride,c:Course=ride.c,core=coreOf(ride.version)):Trace{
+ const run=new Run(core,c,ride.horse,ride.help,ride.fatigue,ride.start,ride),s=run.s
+ const line:Point[]=[],room=new Map<number,Room>(),old=new Float32Array(12)
+ let metres=0,lift=0,index=-1,last=-99
+ while(s[0]<ride.ticks&&!run.finished){
+  const x=s[1],y=s[2],flying=s[19]>=0
+  for(let i=0;i<4;i++)for(let k=0;k<3;k++)old[i*3+k]=s[48+i*4+k]
+  run.step(empty(),e=>{if(e.type===Happens.TakeOff){lift=e.tick;index=e.index;room.set(lift,{})}})
+  metres+=Math.hypot(s[1]-x,s[2]-y)
+  if(s[0]-last>=6||run.finished||s[0]>=ride.ticks){line.push({x:s[1],y:s[2],speed:s[28]&&s[5]<3?0:s[4],tick:s[0],metres});last=s[0]}
+  if(!flying||index<0)continue
+  const g=c.g[index],dx=Math.sin(s[3]),dz=Math.cos(s[3]),[gu,gv]=g.p,[du,dv]=g.d,r=room.get(lift)!
+  if(g.k===2||g.k===6)continue
+  for(let i=0;i<4;i++){
+   const f=48+i*4,o=i*3
+   const a=(x+old[o]*dx+old[o+2]*dz-gu)*du+(y+old[o]*dz-old[o+2]*dx-gv)*dv
+   const b=(s[1]+s[f]*dx+s[f+2]*dz-gu)*du+(s[2]+s[f]*dz-s[f+2]*dx-gv)*dv
+   for(let j=0;j<(g.l>.01?2:1);j++){
+    const plane=j?g.l:0
+    if(a>=plane||b<plane||a===b)continue
+    const toe=old[o+1]+(plane-a)/(b-a)*(s[f+1]-old[o+1]),rail=g.h-(!j&&g.l>.01?.11:0)
+    const spare=toe-rail-clean,k=i%2?'fore':'hind'
+    r[k]=Math.min(r[k]??Infinity,spare)
+   }
+  }
+ }
+ return {line,room}
+}

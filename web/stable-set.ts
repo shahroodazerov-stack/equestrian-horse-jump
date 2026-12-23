@@ -114,9 +114,19 @@ export async function stableSet(r:T.WebGLRenderer,models:{full:T.Object3D,light?
  sun.shadow.normalBias=.012;sun.shadow.bias=-.0004;sun.shadow.radius=paneFrom+15*.24/4.6
  // The barn steps back a little so that the horse stands out.
  const dim='.60'
- const uniforms={plate:{value:map},tripod:{value:tripod}}
+ // The way out of the barn, off until the yard opens it: how far its wall is,
+ // where the middle of it lies along the wall, half its width, its height. Then
+ // the direction of the sun outside and how bright its patch on the floor is.
+ const way={gateAt:{value:new T.Vector4(room.gable,0,0,0)},beamAt:{value:new T.Vector4(0,1,0,0)}},out={OUT_X:cos(axis).toFixed(6),OUT_Z:sin(axis).toFixed(6),OUT:'OUT_X,OUT_Z'}
+ const uniforms={plate:{value:map},tripod:{value:tripod},...way}
  const walls=new T.ShaderMaterial({uniforms,vertexShader:'varying vec3 at;void main(){vec4 p=modelMatrix*vec4(position,1.);at=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
-  fragmentShader:`varying vec3 at;${lookup}void main(){gl_FragColor=vec4(seen(at)*DIM,1.);}`,defines:{DIM:dim}})
+  fragmentShader:`varying vec3 at;uniform vec4 gateAt;${lookup}
+   void main(){
+    // The way out is cut into the gable. Without one the opening has no width.
+    vec2 g=vec2(dot(at.xz,vec2(OUT)),dot(at.xz,vec2(-OUT_Z,OUT_X)));
+    if(gateAt.z>0.&&g.x>gateAt.x-.05&&abs(g.y-gateAt.y)<gateAt.z&&at.y<gateAt.w)discard;
+    gl_FragColor=vec4(seen(at)*DIM,1.);
+   }`,defines:{DIM:dim,...out}})
  // The floor keeps its photographed light and only gives up what the pair hides.
  const floor=new T.ShaderMaterial({lights:true,uniforms:{...T.UniformsUtils.merge([T.UniformsLib.lights]),...uniforms},
   vertexShader:`varying vec3 at;
@@ -131,7 +141,7 @@ export async function stableSet(r:T.WebGLRenderer,models:{full:T.Object3D,light?
     #include <shadowmap_vertex>
     at=(modelMatrix*vec4(position,1.)).xyz;
    }`,
-  fragmentShader:`varying vec3 at;
+  fragmentShader:`varying vec3 at;uniform vec4 underAt,gateAt,beamAt;uniform vec3 feetAt[4];
    #include <common>
    #include <packing>
    #include <lights_pars_begin>
@@ -140,10 +150,22 @@ export async function stableSet(r:T.WebGLRenderer,models:{full:T.Object3D,light?
    ${lookup}
    void main(){
     // Four feet and a belly keep the windows off the ground between them.
-    vec2 q=mat2(HX,HZ,-HZ,HX)*at.xz;float under=exp(-dot(q*vec2(.80,1.75),q*vec2(.80,1.75))),foot=0.;
-    for(int i=0;i<4;i++){vec2 d=(q-vec2(i<2?.72:-.70,mod(float(i),2.)<.5?-.167:.167))*vec2(9.,11.);foot=max(foot,exp(-dot(d,d)));}
-    gl_FragColor=vec4(seen(at)*DIM*mix(.30,1.,getShadowMask())*(1.-.46*under)*(1.-.62*foot),1.);
-   }`,defines:{DIM:dim,HX:cos(heading).toFixed(5),HZ:(-sin(heading)).toFixed(5)}})
+    vec2 q=mat2(underAt.z,underAt.w,-underAt.w,underAt.z)*(at.xz-underAt.xy),b=q*vec2(.80,1.75);float under=exp(-dot(b,b)),foot=0.;
+    for(int i=0;i<4;i++){vec2 d=(q-feetAt[i].xy)*vec2(9.,11.);foot=max(foot,exp(-dot(d,d))*feetAt[i].z);}
+    // Sun through the open door. Its edges grow soft on the way in.
+    float sun=0.,glow=0.;
+    if(beamAt.w>0.){
+     vec2 g=vec2(dot(at.xz,vec2(OUT)),dot(at.xz,vec2(-OUT_Z,OUT_X))),d=vec2(dot(beamAt.xz,vec2(OUT)),dot(beamAt.xz,vec2(-OUT_Z,OUT_X)));
+     float t=(gateAt.x-g.x)/max(d.x,.05),e=.012+.020*t,y=t*beamAt.y;
+     sun=smoothstep(-e,e,gateAt.z-abs(g.y+t*d.y-gateAt.y))*smoothstep(-e,e,gateAt.w-y)*beamAt.w;
+     glow=.9*beamAt.w*exp(-.16*dot(g-vec2(gateAt.x,gateAt.y),g-vec2(gateAt.x,gateAt.y)));
+    }
+    gl_FragColor=vec4(seen(at)*DIM*((mix(.30,1.,getShadowMask())+glow)*(1.-.46*under)+vec3(1.10,.96,.76)*sun*mix(.05,1.,getShadowMask()))*(1.-.62*foot),1.);
+   }`,defines:{DIM:dim,...out}})
+ // Where the horse stands on the photographed floor, and its four feet. The
+ // yard moves them when it leads a horse through the barn.
+ const stood={underAt:{value:new T.Vector4(0,0,cos(heading),-sin(heading))},feetAt:{value:[[.72,-.167],[.72,.167],[-.70,-.167],[-.70,.167]].map(([x,z])=>new T.Vector3(x,z,1))}}
+ Object.assign(floor.uniforms,stood)
  // A lamp that is switched off sets these shaders apart from those of a venue
  // with the same lights, which must not carry the filter of the window.
  const barn=shell(walls,floor),mark=new T.PointLight(0,0);world.add(barn,sun,sun.target,mark)
@@ -197,7 +219,7 @@ export async function stableSet(r:T.WebGLRenderer,models:{full:T.Object3D,light?
   camera.fov=now.fov;camera.aspect=aspect;camera.lookAt(target)
  }
  return {
-  world,camera,
+  world,camera,stood,picture,sun,heading,way,out:{axis,wall:room.gable},
   get actor(){return actor},
   wear,
   look(next:Part,cut=false){part=next;turned=lifted=0;nearer=1;if(cut)fresh=true},

@@ -5,8 +5,8 @@
 SOURCES holds the 1K photographs from Poly Haven (NAME_d.jpg, _n, _r, _a) and
 ambientCG (NAME/NAME_1K-JPG_Color.jpg and so on), all CC0. WEAR is
 public/wear/wear.webp. LEAF is a leaf set of ambientCG for the clipped hedge.
-Out come two strips of 512 px squares, one below the other in the order of
-`order`: craft.webp has the colour, craft-n.webp the normal in red and green
+Out come two sheets of 512 px squares, four in a row in the order of `order`,
+because many graphics cards take no picture longer than 8192 px: craft.webp has the colour, craft-n.webp the normal in red and green
 and the roughness in blue. The mean of each colour is printed for the table in
 web/arena/fences-craft.ts, which paints with colour / mean.
 """
@@ -119,4 +119,6 @@ for name in order:
     # Bottom row first: a texture array cannot be turned over on its way to the card.
     colour.append(c[::-1]); detail.append(n[::-1])
 for parts, f, q in ((colour, 'craft', 80), (detail, 'craft-n', 84)):
-    Image.fromarray((np.clip(np.concatenate(parts), 0, 1) * 255 + .5).astype('u1')).save(f'{out}/{f}.webp', quality=q, method=6)
+    parts = parts + [np.zeros((N, N, 3), 'f4')] * (-len(parts) % 4)
+    sheet = np.concatenate([np.concatenate(parts[i:i + 4], 1) for i in range(0, len(parts), 4)])
+    Image.fromarray((np.clip(sheet, 0, 1) * 255 + .5).astype('u1')).save(f'{out}/{f}.webp', quality=q, method=6)

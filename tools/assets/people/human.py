@@ -62,11 +62,13 @@ class Library:
     def target(self, name):
         if name not in self.cache:
             path = f'{self.data}/targets/{name}.target.gz'
+            if not os.path.exists(path):                # the packs of the community lie beside it, unpacked
+                path = os.path.normpath(f'{self.data}/../../targets/{name}.target')
             if not os.path.exists(path):
                 self.cache[name] = None
             else:
                 d = np.zeros_like(self.base)
-                for line in gzip.open(path, 'rt'):
+                for line in (gzip.open if path.endswith('.gz') else open)(path, 'rt'):
                     p = line.split()
                     if len(p) == 4 and not p[0].startswith('#'):
                         d[int(p[0])] = [float(a) for a in p[1:]]

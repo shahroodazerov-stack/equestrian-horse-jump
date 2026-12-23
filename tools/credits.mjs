@@ -10,8 +10,11 @@ const acg=(...ids)=>ids.map(n=>'https://ambientcg.com/a/'+n).join(' ')
 const cc0='CC0 1.0',ours='The Last Stride'
 const horse={author:'artylobster (sculpture), The Last Stride (retopology, rig, hair, tack and maps)',
  source:'https://sketchfab.com/3d-models/f753ec2a20c24063ac0b9bccd04329b2 via tools/assets/horse',rights:'CC BY 4.0, "1801005 - Ping Pong" by artylobster, modified'}
-const human={author:'MakeHuman team and community: toigo, Elvaerwyn, Joel Palmius, Namuhekam, cortu, jujube, AEthelraed Unraed; The Last Stride (tailoring, pose and rig)',
+const human={author:'MakeHuman team and community: toigo, Elvaerwyn, Joel Palmius, Namuhekam, cortu, jujube, AEthelraed Unraed, Mika Suominen; The Last Stride (tailoring, pose and rig)',
  source:'http://www.makehumancommunity.org via tools/assets/people',rights:cc0}
+// The public wears clothes from the CC BY packs as well.
+const dressed={author:'MakeHuman team and community: toigo, Elvaerwyn, Joel Palmius, Namuhekam, Mindfront, punkduck, culturalibre; The Last Stride (tailoring, pose and pictures)',
+ source:'http://www.makehumancommunity.org via tools/assets/people/crowd.py',rights:'CC0 1.0 and CC BY 4.0: clothes by Elvaerwyn, Elvaerwyn and punkduck, Mindfront (Sweden), punkduck and culturalibre, modified. "Tightjeans" by punkduck CC BY 3.0, modified'}
 // Plate number in public/sky, Poly Haven name, photographers.
 const skies={0:['pizzo_pernice','Andreas Mischok and Jarod Guest'],1:['kloofendal_48d_partly_cloudy','Greg Zaal and Jarod Guest'],
  2:['rustig_koppie','Greg Zaal and Jarod Guest'],3:['kloofendal_overcast','Greg Zaal'],4:['table_mountain_1','Greg Zaal and Jarod Guest'],
@@ -103,7 +106,8 @@ export function credit(id){
   rights:'Open Database License 1.0, Terrain Tiles attribution',modification:'Surveyed around each ground and drawn from above by tools/assets/places/survey.py'}
  if(folder==='horse')return {...horse,modification:'Built by tools/assets/horse'}
  if(folder==='crowd'&&name.startsWith('horses'))return {...horse,modification:'The game’s horses and riders pictured from twelve sides, tools/assets/horse/cards.mjs'}
- if(folder==='rider'||folder==='crowd')return {...human,modification:folder==='rider'?'Three fictional riders with simulated cloth, tools/assets/people/dress.py':'Dressed figures pictured from several sides, tools/assets/people/crowd.py'}
+ if(folder==='crowd')return {...dressed,modification:'Dressed figures pictured from several sides, tools/assets/people/crowd.py'}
+ if(folder==='rider')return {...human,modification:'Three fictional riders with simulated cloth and painted skin, tools/assets/people/dress.py and skin.py'}
  if(folder==='stable'&&name==='loft')return {author:'Adrian Kubasa',source:haven('hayloft'),rights:cc0,modification:'Panorama of a hay barn, encoded by tools/assets/barn.py'}
  if(folder==='stable'||folder==='venues'||id.startsWith('home-'))return {author:ours,source:'tools/shoot/shoot.mjs',rights:'Photographed in the game. Includes the horse under CC BY 4.0, "1801005 - Ping Pong" by artylobster, modified',modification:'Still from the game, WebP'}
 }

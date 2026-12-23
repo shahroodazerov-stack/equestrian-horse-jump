@@ -11,10 +11,12 @@ export class Recordings {
  private menuOffset=0
  private menuStart=0
  constructor(private a:AudioContext,private music:GainNode,private space:GainNode){}
+ // For a mix that cannot wait for a late download, see tools/sound/round.mjs.
+ preload(){return Promise.all((['tribune','hillside','finish'] as const).map(key=>this.read(key)))}
  private read(key:Song){
   if(this.data.has(key)||this.pending.has(key)||this.failed.has(key))return
   this.pending.add(key)
-  fetch('./sound/'+key+'.mp3').then(response=>{
+  return fetch('./sound/'+key+'.mp3').then(response=>{
    if(!response.ok)throw new Error(key)
    return response.arrayBuffer()
   }).then(raw=>new OfflineAudioContext(2,1,32000).decodeAudioData(raw))

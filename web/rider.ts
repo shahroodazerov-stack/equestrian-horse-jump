@@ -9,33 +9,39 @@ import {weave} from './cloth'
 import {hairMaterial} from './hair'
 import {dress} from './tack'
 import {flag} from './flags'
+import {skinMaterial,type SkinMaps} from './people/skin-shader'
+import {eyeMaterial,eyeState,irises,type Lids} from './people/eye-shader'
+import {strandMaterial} from './people/face-strands'
 import type {Rider} from '../content/wardrobe'
 
 type P3=[number,number,number]
 
-// Skin from fair to deep. Each photographed face already has a tone of its
-// own, so a choice is applied as the ratio between the two.
-const flesh:P3[]=[[.70,.49,.40],[.62,.41,.31],[.53,.325,.225],[.42,.240,.155],[.30,.160,.098],[.190,.098,.060],[.105,.056,.037]],native=[2,5,1]
+// Skin from fair to deep. The faces carry only what differs from place to
+// place, so each of them can wear each tone.
+const flesh:P3[]=[[.70,.49,.40],[.62,.41,.31],[.53,.325,.225],[.42,.240,.155],[.30,.160,.098],[.190,.098,.060],[.105,.056,.037]]
 export const hairs:Record<string,[number,number]>={black:[0x0d0a09,0x181210],dark:[0x1b110c,0x33211a],brown:[0x2b1c14,0x4b3325],chestnut:[0x402a1e,0x6b4a34],auburn:[0x52291a,0x854a30],blonde:[0x7f6648,0xcdb189],ash:[0x6d5a44,0xa08a6c],grey:[0x5f5c59,0x97938e],white:[0xa9a49c,0xd8d3ca]}
 
-export type Build={fold:number,nod:number,pitch:number,hip:number,thigh:number,shin:number,upper:number,fore:number,globe:number,face:P3,neck:P3,skull:P3}&Record<`${'shoulder'|'elbow'|'wrist'|'hip_'|'knee'|'ankle'|'grip'|'eye'|'eye_'}${'L'|'R'}`,P3>
-type Asset={fit:Build,bones:string[],parts:Map<string,{geometry:T.BufferGeometry,base:number}>,skin:T.Texture,lash:T.Texture}
+export type Build={fold:number,nod:number,pitch:number,hip:number,thigh:number,shin:number,upper:number,fore:number,globe:number,face:P3,neck:P3,skull:P3,lidsL:Lids,lidsR:Lids,brim:P3}&Record<`${'shoulder'|'elbow'|'wrist'|'hip_'|'knee'|'ankle'|'grip'|'eye'|'eye_'}${'L'|'R'}`,P3>
+type Asset={fit:Build,bones:string[],parts:Map<string,{geometry:T.BufferGeometry,base:number}>,skin:SkinMaps}
 const people=['elena','marcus','marta'] as const,assets:(Asset|undefined)[]=[]
 const waiting:(Promise<void>|undefined)[]=[]
-async function picture(url:string,colour:boolean){
+async function picture(url:string,one=false,tiles=false){
  const img=new Image();img.src=url;await img.decode()
- const t=new T.Texture(img);t.anisotropy=8;t.needsUpdate=true
- if(colour)t.colorSpace=T.SRGBColorSpace
+ const t=new T.Texture(img);t.anisotropy=8;t.colorSpace=T.NoColorSpace
+ // Slopes are grey, so they take a quarter of the memory.
+ if(one)t.format=T.RedFormat
+ if(tiles){t.generateMipmaps=false;t.minFilter=T.LinearFilter;t.anisotropy=1}
+ t.needsUpdate=true
  return t
 }
 export function loadRider(which:number){
  return waiting[which]??=Promise.all([
-  new GLTFLoader().loadAsync(`./rider/${people[which]}.glb`).then(withLite),picture(`./rider/${people[which]}.webp`,true),picture(`./rider/${people[which]}-lash.webp`,false)
- ]).then(([gltf,skin,lash])=>{
+  new GLTFLoader().loadAsync(`./rider/${people[which]}.glb`).then(withLite),picture(`./rider/${people[which]}.webp`),picture(`./rider/${people[which]}-relief.webp`,true),picture(`./rider/${people[which]}-shade.webp`),picture(`./rider/${people[which]}-sun.webp`,true,true)
+ ]).then(([gltf,pigment,relief,shade,sun])=>{
   const parts=new Map<string,{geometry:T.BufferGeometry,base:number}>()
   gltf.scene.traverse(o=>{if(o instanceof T.Mesh)parts.set(o.geometry.userData.part,{geometry:o.geometry,base:o.geometry.userData.base})})
   const {fit,bones}=(gltf.parser.json as {extras:{fit:Build,bones:string[]}}).extras
-  assets[which]={fit,bones,parts,skin,lash}
+  assets[which]={fit,bones,parts,skin:{pigment,relief,shade,sun}}
  })
 }
 export const loadRiders=()=>Promise.all([0,1,2].map(loadRider)).then(()=>{})
@@ -58,89 +64,6 @@ function onBody(m:T.MeshStandardMaterial){
   shader.vertexShader='attribute vec3 _rest;varying vec3 body;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n body=_rest*2.;')
   shader.fragmentShader='varying vec3 body;\n'+bumpOf+shader.fragmentShader
  }
- return m
-}
-function complexion(map:T.Texture,which:number,shirt:T.Color,skin:number){
- const m=new T.MeshPhysicalMaterial({map,roughness:.46,ior:1.4,sheen:.12,sheenRoughness:.5,sheenColor:new T.Color(.55,.45,.40)})
- const dark=which===1,own=[new T.Color(.93,.83,.76),new T.Color(1.12,1.02,.98),new T.Color(.88,.86,.84)][which],from=flesh[native[which]],to=flesh[skin]??from
- own.setRGB(own.r*to[0]/from[0],own.g*to[1]/from[1],own.b*to[2]/from[2])
- const depth=T.MathUtils.clamp((.53-to[0])/.34,0,1)
- m.onBeforeCompile=shader=>{
-  Object.assign(shader.uniforms,{tint:{value:own},bleed:{value:new T.Vector3(.31,.12,.07).lerp(new T.Vector3(.24,.10,.06),depth)},shirt:{value:shirt}})
-  shader.vertexShader='attribute vec3 _rest;attribute vec4 color;varying vec3 body;varying float open_,under_;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n body=_rest*2.;open_=color.b;under_=color.r;')
-  shader.fragmentShader='varying vec3 body;varying float open_,under_;uniform vec3 tint,bleed,shirt;\n'+bumpOf+shader.fragmentShader
-   .replace('#include <map_fragment>',`#include <map_fragment>
-    vec3 mm=body*1000.;float blotch=nn(mm*.055)*.6+nn(mm*.19)*.4,mottle=nn(mm*.42)*.55+nn(mm*.95)*.45-.5,mole=smoothstep(.86,.93,nn(mm*.21+7.))*smoothstep(.35,.75,nn(mm*.7));
-    // Blood lies nearer the surface over the nose, cheeks and ears.
-    float az=abs(mm.z),warm=exp(-dot(vec2(az-34.,mm.y+34.)/vec2(19.,17.),vec2(az-34.,mm.y+34.)/vec2(19.,17.)))+.8*exp(-dot(vec2(az,mm.y+38.)/vec2(12.,12.),vec2(az,mm.y+38.)/vec2(12.,12.)))+smoothstep(66.,76.,az)*.8;
-    diffuseColor.rgb*=tint*(.90+.20*blotch)*mix(vec3(1.),vec3(1.10,.88,.86),clamp(warm,0.,1.)*${dark?'.35':'.55'});
-    float pore=smoothstep(.62,.30,nn(mm*vec3(2.1,2.1,2.1)))*exp(-max(length(fwidth(mm))*3.,0.));
-    diffuseColor.rgb*=1.-.10*pore;
-    // Uneven colour a few millimetres across, and the odd freckle.
-    diffuseColor.rgb*=1.+mottle*vec3(.10,.20,.20)-mole*vec3(.10,.20,.26)*${which===2?'.4':'1.'};
-    if(under_>.5)diffuseColor.rgb=shirt;`)
-   .replace('#include <roughnessmap_fragment>',`float roughnessFactor=roughness;
-    float shine=exp(-dot(vec2(az*.8,mm.y+20.)/vec2(16.,34.),vec2(az*.8,mm.y+20.)/vec2(16.,34.)))+.7*smoothstep(18.,34.,mm.y);
-    roughnessFactor+=-.09*shine+.10*(blotch-.5)+.10*pore;`)
-   .replace('#include <normal_fragment_maps>',`
-    float px=length(fwidth(mm));
-    float h_=(-pore*.055+.050*nn(mm*.9)*exp(-px*1.4)+.16*nn(mm*.24)*exp(-px*.5));
-    normal=relief(normal,-vViewPosition,h_*.001);`)
-   .replace('#include <lights_fragment_begin>',`
-    #undef RE_Direct
-    #define RE_Direct RE_Flesh
-    #include <lights_fragment_begin>
-    #undef RE_Direct
-    #define RE_Direct RE_Direct_Physical`)
-   .replace('#include <lights_physical_pars_fragment>',`#include <lights_physical_pars_fragment>
-    // Light wraps past the terminator, reddest first, and glows through the ears.
-    void RE_Flesh(const in IncidentLight light,const in vec3 P,const in vec3 N,const in vec3 view,const in vec3 coatN,const in PhysicalMaterial flesh,inout ReflectedLight sum){
-     RE_Direct_Physical(light,P,N,view,coatN,flesh,sum);
-     float d=dot(N,light.direction);vec3 wrap=max(vec3(0.),(vec3(d)+bleed)/((1.+bleed)*(1.+bleed)));
-     sum.directDiffuse+=light.color*step(under_,.5)*max(vec3(0.),wrap-max(0.,d))*flesh.diffuseColor*.31831*smoothstep(.15,.7,open_);
-     float ear=smoothstep(68.,78.,abs(body.z)*1000.)*smoothstep(-.10,-.07,body.y)*pow(max(0.,dot(view,-light.direction)),2.5);
-     sum.directDiffuse+=light.color*ear*vec3(.10,.018,.008);
-    }`)
-   .replace('#include <aomap_fragment>',`
-    vec3 bounce=mix(vec3(open_),vec3(1.),.35*vec3(.8,.35,.25));reflectedLight.indirectDiffuse*=bounce*open_/max(open_,.25);reflectedLight.indirectSpecular*=open_*open_;`)
- }
- m.customProgramCacheKey=()=>'complexion-'+which
- return m
-}
-function eye(which:number){
- const m=new T.MeshPhysicalMaterial({roughness:.32,clearcoat:1,clearcoatRoughness:.02,ior:1.38,specularIntensity:.4})
- const [ring,core]=([[[.085,.036,.014],[.17,.080,.030]],[[.040,.017,.008],[.075,.032,.014]],[[.040,.050,.036],[.13,.095,.045]]] as P3[][])[which]
- m.onBeforeCompile=shader=>{
-  Object.assign(shader.uniforms,{ring_:{value:new T.Vector3(...ring)},core_:{value:new T.Vector3(...core)}})
-  shader.vertexShader='attribute vec3 _rest;varying vec3 ball;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n ball=_rest*2.;')
-  shader.fragmentShader='varying vec3 ball;uniform vec3 ring_,core_;\n'+bumpOf+shader.fragmentShader.replace('#include <map_fragment>',`
-   vec3 b_=normalize(ball);float th=acos(clamp(b_.x,-1.,1.)),an=atan(b_.y,b_.z);
-   float q_=th/.375,fib=nn(vec3(cos(an)*9.,sin(an)*9.,q_*1.6))*.6+nn(vec3(cos(an)*23.,sin(an)*23.,q_*3.))*.4;
-   vec3 iris=mix(core_,ring_,smoothstep(.38,.86,q_+.16*(fib-.5)))*(.45+1.15*fib);iris*=1.-.72*smoothstep(.80,1.,q_);
-   iris=mix(vec3(.004),iris,smoothstep(.285,.335,q_));
-   vec3 white=mix(vec3(.44,.40,.37),vec3(.38,.22,.185),smoothstep(.75,1.25,th)*.7);
-   white=mix(white,vec3(.46,.12,.09),.30*smoothstep(.56,.70,nn(b_*vec3(5.,46.,20.)))*smoothstep(.5,1.1,th));
-   vec3 tone=mix(iris,white,smoothstep(.94,1.07,q_));
-   float lid=smoothstep(.50,.05,b_.y+.06)*smoothstep(-.62,-.22,b_.y);
-   diffuseColor.rgb=tone*(.34+.66*lid);`).replace('#include <aomap_fragment>',`
-   reflectedLight.indirectDiffuse*=.30+.55*lid;
-   #ifdef USE_CLEARCOAT
-    clearcoatSpecularIndirect*=.10+.75*lid;clearcoatSpecularDirect*=.3+.7*lid;
-   #endif`)
- }
- m.customProgramCacheKey=()=>'rider-eye'
- return m
-}
-function strands(map:T.Texture,hair:T.Color,low:boolean){
- const m=new T.MeshStandardMaterial({color:0xffffff,roughness:.7,side:T.DoubleSide,alphaToCoverage:!low})
- m.onBeforeCompile=shader=>{
-  Object.assign(shader.uniforms,{hairs:{value:map},brow:{value:hair}})
-  shader.vertexShader='attribute vec4 color;varying vec2 at;varying float lash_;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n at=uv;lash_=color.r;')
-  shader.fragmentShader='varying vec2 at;varying float lash_;uniform sampler2D hairs;uniform vec3 brow;\nfloat ds(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}\n'+shader.fragmentShader.replace('#include <map_fragment>',`
-   float a_=texture2D(hairs,at).r;${low?'if(a_*1.25<.16+.62*ds(gl_FragCoord.xy))discard;':'diffuseColor.a=clamp(a_*1.6-.12,0.,1.);if(diffuseColor.a<.04)discard;'}
-   diffuseColor.rgb=mix(brow,vec3(.008,.006,.005),lash_);`)
- }
- m.customProgramCacheKey=()=>'brow-'+low
  return m
 }
 // Fine worsted. Seams, the front edge and topstitching are drawn from the
@@ -304,7 +227,7 @@ function crested(team:string){
 const V=(p:P3)=>new T.Vector3(...p),one=new T.Vector3(1,1,1)
 export type Limb={thigh:T.Object3D,shin:T.Object3D,shoe:T.Object3D,arm:T.Object3D,sleeve:T.Object3D,hand:T.Object3D,wrist:T.Vector3}
 export function rider(which:number,mode:number,low:boolean,kit:Rider){
- const {fit,bones:names,parts,skin,lash}=assets[which]!,root=new T.Group();root.name='Rider'
+ const {fit,bones:names,parts,skin}=assets[which]!,root=new T.Group();root.name='Rider'
  const bones=names.map(n=>{const b=new T.Bone();b.name=n;b.matrixAutoUpdate=false;root.add(b);return b})
  const at=Object.fromEntries(names.map((n,i)=>[n,bones[i]])) as Record<string,T.Bone>
  const skeleton=new T.Skeleton(bones,names.map(()=>new T.Matrix4()))
@@ -317,8 +240,10 @@ export function rider(which:number,mode:number,low:boolean,kit:Rider){
  const silk=ink(kit.silk),collar=dressage?coat.clone().multiplyScalar(.6):ink(kit.collar),fair=hairTone.r+hairTone.g>.12
  const front=(({elena:[.085,.285],marcus:[.07,.275],marta:[.085,.285]}) as Record<string,[number,number]>)[people[which]]
  const shirt=xc?silk.clone().multiplyScalar(1.15):new T.Color(.80,.80,.785),gloss=fair?.55:kit.hair==='black'?.4:.8
+ const tone=flesh[Number(kit.skin)]??flesh[2],sight=eyeState()
  const make:Record<string,()=>T.Material>={
-  skin:()=>complexion(skin,which,shirt,Number(kit.skin)),eye:()=>eye(which),lash:()=>strands(lash,hairTone.clone().multiplyScalar(fair?.45:1),low),
+  skin:()=>skinMaterial({maps:skin,tone,shirt,roots:fair?.35:1}),eye:()=>eyeMaterial({iris:irises[which],lids:[fit.lidsL,fit.lidsR],globe:fit.globe,brim:fit.brim,skin:tone,state:sight}),
+  strand:()=>strandMaterial(hairTone.clone().multiplyScalar(fair?.45:.85),tip.clone().multiplyScalar(fair?.6:.9),low),
   hair:()=>hairMaterial({root:hairTone,tip,solid:true,scalp:true,gloss}),
   locks:()=>hairMaterial({root:hairTone,tip,fine:!low,gloss}),
   wool:()=>worsted(xc?silk:coat,fit,front,xc?1:0,kit.piping==='piped'?ink(kit.pipe):undefined),collar:()=>velvet(collar),linen:()=>linen(shirt),vest:()=>foam(ink(kit.vest),silk.clone(),kit.number),twill:()=>stretch(ink(dressage?'#e2e0da':kit.breeches)),
@@ -329,7 +254,7 @@ export function rider(which:number,mode:number,low:boolean,kit:Rider){
  for(const [name,{geometry}] of parts){
   if(!make[name]||name==='vest'&&!xc||xc&&(name==='collar'||name==='badge'))continue
   const m=new T.SkinnedMesh(geometry,make[name]());m.name='Rider '+name;m.bind(skeleton,new T.Matrix4());m.frustumCulled=false
-  m.castShadow=name!=='lash'&&name!=='eye'&&name!=='badge'&&name!=='locks';m.receiveShadow=true;root.add(m)
+  m.castShadow=name!=='strand'&&name!=='eye'&&name!=='badge'&&name!=='locks';m.receiveShadow=true;root.add(m)
  }
  // Frames of the pose in which the clothes were made.
  const q=new T.Quaternion(),e=new T.Euler(),x=new T.Vector3(),y=new T.Vector3(),z=new T.Vector3(),t=new T.Vector3()
@@ -362,6 +287,14 @@ export function rider(which:number,mode:number,low:boolean,kit:Rider){
  }
  const set=(b:T.Bone,m:T.Matrix4)=>{b.matrix.copy(m);b.matrixWorldNeedsUpdate=true}
  function wristOf(hand:T.Object3D,side:number,out:T.Vector3){return out.copy(arms[side].wristAt).applyQuaternion(hand.quaternion).add(hand.position)}
+ // Where the eyes point and how far the lids have come down.
+ function look(crown:T.Matrix4,life:{gaze:number,raise:number,close:number}){
+  sight.turn.value.setFromMatrix4(A.makeRotationFromEuler(e.set(0,-life.gaze,life.raise)));sight.shut.value=life.close*.92+life.raise*.3
+  arms.forEach(({S,eye:centre})=>{
+   A.makeRotationFromEuler(e.set(0,-life.gaze,life.raise));n.copy(centre).applyMatrix4(A);A.setPosition(n2.copy(centre).sub(n));set(at['Eye'+S],B.multiplyMatrices(crown,A))
+   A.makeRotationZ(-life.close*.92-life.raise*.3);n.copy(centre).applyMatrix4(A);A.setPosition(n2.copy(centre).sub(n));set(at['Lid'+S],B.multiplyMatrices(crown,A))
+  })
+ }
  function drive(torso:T.Object3D,lumbar:T.Matrix4,thoracic:T.Matrix4,head:T.Object3D,limbs:Limb[],life:{gaze:number,raise:number,close:number,swing:number}){
   torso.updateMatrix();head.updateMatrix()
   A.multiplyMatrices(torso.matrix,trunk0);set(at.Pelvis,A)
@@ -396,10 +329,8 @@ export function rider(which:number,mode:number,low:boolean,kit:Rider){
    l.shoe.updateMatrix();A.multiplyMatrices(l.shoe.matrix,a.foot);set(at['Foot'+S],A)
    // The skirts of the coat swing from the small of the back.
    A.makeRotationZ(life.swing*(1+.12*a.k)).setPosition(0,0,0);n.set(-.07,.09,0);n2.copy(n).applyMatrix4(A);A.setPosition(n.sub(n2));set(at['Tail'+S],B.multiplyMatrices(pelvis,A))
-   const centre=a.eye
-   A.makeRotationFromEuler(e.set(0,-life.gaze,life.raise));n.copy(centre).applyMatrix4(A);A.setPosition(n2.copy(centre).sub(n));set(at['Eye'+S],B.multiplyMatrices(crown,A))
-   A.makeRotationZ(-life.close*.92-life.raise*.3);n.copy(centre).applyMatrix4(A);A.setPosition(n2.copy(centre).sub(n));set(at['Lid'+S],B.multiplyMatrices(crown,A))
   })
+  look(crown,life)
  }
- return {root,fit,drive,wristOf,face,shoulder,sockets,skeleton,eyelet:[V(fit.eyeL),V(fit.eyeR)]}
+ return {root,fit,drive,look,wristOf,face,shoulder,sockets,skeleton,eyelet:[V(fit.eyeL),V(fit.eyeR)]}
 }

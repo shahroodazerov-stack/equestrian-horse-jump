@@ -1,0 +1,46 @@
+// The box beside the ring. It follows a ride tick by tick, lets the two voices
+// speak and keeps what they said, so that a replay has the same words.
+import type {Course} from '../../content/courses'
+import type {RideEvent} from '../sim'
+import {comment,Commentary,fresh,nextClass,type Memory,type Said} from './commentary'
+import {en as english} from './lines/en'
+import {Reader,type Moment} from './moments'
+import type {Situation} from './situation'
+
+// What was said in the rounds of this evening, by the name of the ride.
+const kept=new Map<string,Said[]>(),room=12
+let memory:Memory=fresh(),class_=''
+export const seedOf=(id:string)=>[...id].reduce((h,c)=>Math.imul(h^c.charCodeAt(0),16777619),2166136261)>>>0
+
+export class Booth{
+ readonly reader:Reader
+ private readonly talk:Commentary
+ constructor(course:Course,sit:Situation,private readonly id:string,seed=seedOf(id)){
+  // The first and the last round of one class share what has been said.
+  const now=[sit.show.city,sit.class.name.replace(/jump-?off/i,''),sit.start.of].join('|')
+  if(now!==class_){class_=now;memory=nextClass(memory)}
+  this.reader=new Reader(course)
+  this.talk=new Commentary(english,course,sit,seed,memory)
+  // Nobody walks in yet, so the introduction runs into the first canter.
+  this.talk.enter(9,0)
+ }
+ get said():readonly Said[]{return this.talk.said}
+ event(e:RideEvent,s:Float32Array){this.reader.event(e,s)}
+ step(s:Float32Array):Moment[]{
+  this.reader.step(s)
+  const list=this.reader.take();this.talk.hear(list,s[0]);return list
+ }
+ // The word about the result, for the seconds after the finish.
+ end(seconds:number){
+  this.talk.after(seconds)
+  kept.delete(this.id);kept.set(this.id,this.talk.said.slice())
+  if(kept.size>room)kept.delete(kept.keys().next().value!)
+ }
+}
+// The words to a stored round. One that was ridden before the game was opened
+// gets new ones, always the same for the same round.
+export function wordsTo(id:string,course:Course,sit:()=>Situation|undefined,moments:()=>readonly Moment[]):readonly Said[]{
+ const was=kept.get(id);if(was)return was
+ const s=sit();if(!s)return []
+ const said=comment(english,course,s,seedOf(id),moments(),fresh(),0,8).said.slice();kept.set(id,said);return said
+}

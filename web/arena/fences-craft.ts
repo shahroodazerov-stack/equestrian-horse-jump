@@ -34,18 +34,21 @@ export const lamp=(c:number,glow=2,o:Partial<Mat>={})=>M('glaze',c,{rough:.5,glo
 const blank=(bytes:number[])=>{const t=new T.DataArrayTexture(new Uint8Array(bytes),1,1,layers);t.needsUpdate=true;return t}
 const sheets={craftA:{value:blank(names.flatMap(n=>[...surfaces[n].slice(2) as unknown as number[],1].map(v=>v*255)))},craftB:{value:blank(names.flatMap(()=>[128,128,128,255]))}}
 let waiting:Promise<void>|undefined
-const strip=async(url:string,srgb:boolean)=>{
+const sheet=async(url:string,srgb:boolean)=>{
  const im=new Image();im.src=url;await im.decode()
- const N=im.naturalWidth,c=document.createElement('canvas');c.width=N;c.height=im.naturalHeight
+ // Four squares in a row: many graphics cards take no picture longer than 8192.
+ const N=im.naturalWidth/4,c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight
  const x=c.getContext('2d',{willReadFrequently:true})!;x.drawImage(im,0,0)
- const t=new T.DataArrayTexture(new Uint8Array(x.getImageData(0,0,N,c.height).data.buffer),N,N,Math.round(c.height/N))
+ const data=new Uint8Array(N*N*4*layers)
+ for(let i=0;i<layers;i++)data.set(x.getImageData(i%4*N,Math.floor(i/4)*N,N,N).data,i*N*N*4)
+ const t=new T.DataArrayTexture(data,N,N,layers)
  t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=8
  if(srgb)t.colorSpace=T.SRGBColorSpace
  t.needsUpdate=true;return t
 }
 // Called with everything else that loads before the first ride. A venue built
 // earlier shows plain colours and takes the surfaces over when they arrive.
-export const loadCraft=()=>waiting??=Promise.all([strip('./arena/craft.webp',true),strip('./arena/craft-n.webp',false)]).then(([a,b])=>{sheets.craftA.value=a;sheets.craftB.value=b},e=>{waiting=undefined;throw e})
+export const loadCraft=()=>waiting??=Promise.all([sheet('./arena/craft.webp',true),sheet('./arena/craft-n.webp',false)]).then(([a,b])=>{sheets.craftA.value=a;sheets.craftB.value=b},e=>{waiting=undefined;throw e})
 
 // Pictures of a place: tile panels, signs, cloth. Drawn once for each ring.
 const shader=(m:T.MeshStandardMaterial,art:T.Texture|undefined,soil:number,low:boolean)=>{
