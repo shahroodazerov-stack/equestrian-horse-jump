@@ -57,9 +57,10 @@ function consider(){
 }
 
 const growth=(a:Ahead)=>a.sums.builds.reduce((n,b)=>n+b[1],0)
-// Your own week is better than any of the three if it is as good for Sunday as
-// the best of them, or grows as much as the best and is clearly fresher.
-const found=()=>{const k=stands.days.map(d=>d.kind).join(),s=stands.then.score,most=[...offers].sort((a,b)=>b.grows-a.grows)[0];return stands.own&&!offers.some(o=>o.days.join()===k)&&(s>=Math.max(...offers.map(o=>o.score))||growth(stands)>=most.grows-.03&&s>=most.score+3)}
+// Your own week beats the three if it is as good for Sunday as the best of
+// them, or grows more than the one that grows most and is
+// readier as well.
+const found=()=>{const k=stands.days.map(d=>d.kind).join(),s=stands.then.score,most=[...offers].sort((a,b)=>b.grows-a.grows)[0];return stands.own&&!offers.some(o=>o.days.join()===k)&&(s>=Math.max(...offers.map(o=>o.score))||growth(stands)>=most.grows&&s>most.score)}
 
 // --- The front of the sheet ---------------------------------------------------------
 const pins='<i class="pin"></i><i class="pin"></i>'
@@ -203,11 +204,11 @@ function listen(){
 
 // --- The back of the sheet: the week that was ------------------------------------------------
 function renderBack(){
- const b=behind(c,horse),grew=(v:Change)=>`<div><dt>${v.name}</dt><dd>${v.now}</dd><dd class="${v.by>0?'up':v.by<0?'down':''}">${plus(v.by,Math.abs(v.by)<1?2:1)}</dd></div>`
- const diary=pages(c,horse,9),written=`<h3>${tr`What is written about ${horse.name}`}</h3>${diary.map(d=>`<p>${d.text}</p>`).join('')}`
+ const b=behind(c,horse),grew=(v:Change,_=0,l:Change[]=[])=>`<div><dt>${v.name}</dt><dd>${v.now}</dd><dd class="${v.by>0?'up':v.by<0&&!(l.length===4&&l[3]===v)?'down':''}">${plus(v.by,Math.abs(v.by)<1?2:1)}</dd></div>`
+ const diary=pages(c,horse,9),others=news(c).filter(n=>n.kind!=='ask'&&n.who!==horse.id).slice(0,b?5:8),written=`<h3>${tr`What is written about ${horse.name}`}</h3>${diary.map(d=>`<p>${d.text}</p>`).join('')}`
  ui.innerHTML=`<div class="cover week"><section class="sheet paper turned">${pins}${top(b?b.says:nothingYet(horse))}
  <div class="body click"><div class="plot">${b?`<div class="days">${b.days.map((d,i)=>`<div class="day did"><b><span class="long">${d.day}</span><span class="short">${shortDays()[i]}</span></b>${mark(d.kind)}<strong>${d.asked?`<s>${d.asked}</s> `:''}${d.name}</strong></div>`).join('')}</div>${b.lines.map(t=>`<p>${t}</p>`).join('')}
- <section class="grew"><h3>${tr`What came of it`}</h3><dl>${[...b.skills].sort((a,b)=>b.by-a.by).map(grew).join('')}</dl><dl>${b.body.map(grew).join('')}</dl></section>`:''}</div>
+ <section class="grew"><h3>${tr`What came of it`}</h3><dl>${[...b.skills].sort((a,b)=>b.by-a.by).map(grew).join('')}</dl><dl>${b.body.map(grew).join('')}</dl></section>`:''}${others.length?`<section class="yardnews"><h3>${tr`In the yard`}</h3>${others.map(n=>`<p>${n.text}</p>`).join('')}</section>`:''}</div>
  <div class="end diary">${written}</div></div>
  ${foot(`<button class="link" data-act="week-turn" data-first>${tr`This week`}</button>`)}</section></div>`
  announce(b?b.says:nothingYet(horse))

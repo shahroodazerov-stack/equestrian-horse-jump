@@ -131,6 +131,8 @@
 .week .grew dd:last-child{font-weight:480;font-size:1rem}
 .week .grew .up{font-weight:660}
 .week .grew .down{color:var(--fault)}
+.week .yardnews{padding:1.2rem .4rem 0}
+.week .yardnews p{margin-top:.3rem;max-width:none}
 .week .diary{gap:.5rem;overflow:hidden}
 .week .diary p{max-width:none;padding-bottom:.5rem;border-bottom:1px solid var(--line);line-height:1.36}
 body.hc #ui .week .sheet{background:#fff!important;--paper-ink:#000;--paper-soft:#000;--soft:#000;--line:#0007}
