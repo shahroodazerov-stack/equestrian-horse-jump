@@ -53,7 +53,8 @@
 .horse{display:grid;grid-template-columns:auto minmax(9em,1.25fr) minmax(0,3.6fr) auto;gap:.6rem 1.6rem;align-items:center;padding:.62rem .2rem;border-bottom:1px solid var(--line)}
 .horse>img{width:7em;height:5em;object-fit:cover}
 .horse .who small{display:block;color:var(--soft);margin-top:.2em}
-.horse .figs{margin:0;display:grid;grid-template-columns:1.5fr 1.3fr 1fr 1fr 1.35fr;gap:.7rem 1.4rem}
+.horse .figs{margin:0;display:grid;grid-template-columns:1.55fr 1.15fr .9fr .9fr 1.25fr;gap:.7rem 1.4rem}
+.horse .fig small{white-space:nowrap}
 .horse .fig b{font-size:1.12em}
 .deal{display:grid;gap:.55em;justify-items:end}
 .horse+p,.horse~p{margin:1.1rem 0}
@@ -70,6 +71,10 @@
 .goals td{white-space:normal}
 tr.won td{color:var(--gold)}
 /* Tables */
+.r1 :is(td,th):nth-child(1),.r2 :is(td,th):nth-child(2),.r3 :is(td,th):nth-child(3),.r4 :is(td,th):nth-child(4),.r5 :is(td,th):nth-child(5),.r6 :is(td,th):nth-child(6),.r7 :is(td,th):nth-child(7),.r8 :is(td,th):nth-child(8),.r9 :is(td,th):nth-child(9),.r10 :is(td,th):nth-child(10),.r11 :is(td,th):nth-child(11),.r12 :is(td,th):nth-child(12){text-align:right}
+.r1 :is(td,th):first-child{width:2.8em;padding-left:.3em!important;padding-right:.55em}
+.classend .scroll{max-height:none}
+.classend .duo{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:1.6rem clamp(1.4rem,2.6vw,3.4rem)}
 .career .scroll{max-height:none}
 .career.full .body{display:flex;flex-direction:column}
 .career.full .body>*{flex:none}
@@ -85,7 +90,8 @@ tr.won td{color:var(--gold)}
 .classes2+p,.classes2~p{margin-top:.9rem}
 .leaders .fl{margin-right:.6em}
 .mates{white-space:normal!important;color:var(--soft);font-size:.92em}
-tr.me .mates{color:inherit}
+tr.me .mates{color:var(--ink)}
+.career .stall+.inline{margin-top:1rem}
 .noteline{font-weight:620;color:var(--gold);margin-bottom:.4em}
 .ranks tr[data-cut] td{border-top:2px solid var(--white)}
 .move{color:var(--soft)}
@@ -97,7 +103,6 @@ tr.me .move{color:inherit}
 .weeks rect{stroke:none}
 .axis{display:flex;justify-content:space-between;color:var(--dim)}
 .ranks td:first-child{width:2.6em}
-.ranks td.n,.ranks th.n,.leaders td.n{text-align:right}
 /* The year on one page */
 .year table{table-layout:fixed}
 .year th:first-child{width:8.4em}
@@ -116,12 +121,13 @@ tr.me .move{color:inherit}
 .ev em{font-style:normal;margin-left:auto;font-weight:620}
 .ev.shut:not(.been){opacity:.46}
 /* Before the round */
-.ring{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.28fr) minmax(0,.86fr);gap:clamp(1.2rem,2.6vw,3.4rem);height:100%;min-height:0}
+.ring{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr) minmax(0,.8fr);gap:clamp(1.2rem,2.6vw,3.4rem);height:100%;min-height:0}
 .ring>section{min-height:0;min-width:0}
 .ring>section p{margin-bottom:.7em}
 .ring .stall{margin:.7rem 0 .2rem}
 .ring .order{height:100%;overflow:auto}
-.order td{padding:.36em .55em}
+.order :is(td,th){padding:.36em .5em}
+.order td:nth-child(3){overflow:hidden;text-overflow:ellipsis;max-width:8.5em}
 .order .wait td{color:var(--dim)}
 .order .wait .fl{opacity:.6}
 .plan{display:flex;align-items:flex-start;justify-content:center}
@@ -158,12 +164,17 @@ tr.me .move{color:inherit}
  .purse{gap:1.2rem}
  .purse .fig b{font-size:1.05em}
  .career .sheet>.tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1*var(--edge));padding:0 var(--edge)}
- .career .sheet>.tabs .tab{white-space:nowrap;padding:.6em .8em}
+ .career .sheet>.tabs .tab{white-space:nowrap;padding:.6em .68em}
  .showrow{grid-template-columns:5.6rem minmax(0,1fr) auto;gap:0 .8rem}
  .showrow.shut .far{max-width:8.4em}
  .trails .showrow{grid-template-columns:5.6rem minmax(0,1fr) auto}
  .trails .showrow .far:not(.when){display:none}
  .career.full .body{display:block}
+ .classend .duo{grid-template-columns:minmax(0,1fr)}
+ .leaders:not(.squads) :is(td,th):nth-child(3),.order :is(td,th):nth-child(3),.world :is(td,th):nth-child(4){display:none}
+ .career :is(td,th),.classend :is(td,th){padding-left:.42em;padding-right:.42em}
+ .horse .figs{grid-template-columns:repeat(3,1fr)}
+ .trails .when{min-width:7em}
  .ranked>section{overflow:visible}
  .year th:first-child{width:4.6em}
  .year tbody th small{display:block}

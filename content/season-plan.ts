@@ -1,5 +1,6 @@
 // The season, week by week. Fictional series at the real venues, with the
-// shows near the time of year at which each place holds its own.
+// shows near the time of year at which each place holds its own. Small shows
+// run on both sides of the Atlantic, so that every yard has some within reach.
 import {stops} from './circuit'
 import {surveyed} from './grounds'
 import {lands} from './country'
@@ -22,52 +23,52 @@ export type Show={id:string,week:number,place:string,level:number,legs:Leg[]}
 export const opening=3,closing=49
 const flags:Record<string,Leg>={G:'gold',D:'derby',T:'nations',B:'bars',X:'ride',C:'combined',b:'bronzeFinal',s:'silverFinal',t:'nationsFinal',W:'worldFinal',H:'championship'}
 const plan=`
-3 vejer 0|wellington 2|alula 4
+3 vejer 0|paris 0|mexico 0|wellington 2|alula 4
 4 geneva 0|wellington 3
-5 barcelona 0|vejer 1|wellington 4 B
-6 athens 0|vejer 2|alula 5 G
-7 cascais 1|vejer 3|wellington 4
-8 barcelona 0|jungle 0 X|miami 3|doha 4
-9 cascais 0|vejer 2|doha 5 G
-10 athens 1|wellington 2|vejer 3 B
-11 vejer 0|barcelona 1|wellington 4 T
-12 rome 1|barcelona 2|paris 5 G
+5 barcelona 0|miami 0|vejer 1|wellington 4 B
+6 athens 0|wellington 0|vejer 2|alula 5 G
+7 paris 0|cascais 1|mexico 1|vejer 3|wellington 4
+8 barcelona 0|jungle 0 X|wellington 0|miami 3|doha 4
+9 cascais 0|london 0|miami 1|vejer 2|doha 5 G
+10 mexico 0|athens 1|wellington 2|vejer 3 B
+11 vejer 0|geneva 0|miami 0|barcelona 1|wellington 4 T
+12 wellington 0|rome 1|barcelona 2|paris 5 G
 13 cascais 0|vejer 3|wellington 4
-14 versailles 0|blossom 0 X|cascais 2|mexico 3
+14 versailles 0|blossom 0 X|miami 0|cascais 2|mexico 3
 15 hickstead 0|barcelona 1|tokyo 4|miami 5 G
-16 chantilly 0|rome 2|mexico 4 B
+16 chantilly 0|wellington 0|rome 2|mexico 4 B
 17 rotterdam 0|athens 1|versailles 3|mexico 5 G
-18 dublin 0|sttropez 1|bluegrass 0 C|hamburg 3
-19 hickstead 0|stgallen 2|hamburg 4 D
+18 dublin 0|bluegrass 0 C|sttropez 1|hamburg 3
+19 hickstead 0|calgary 0|stgallen 2|hamburg 4 D
 20 versailles 1|athens 2|labaule 5 T
-21 falsterbo 0|barcelona 3|rome 5 G
-22 chantilly 1|dublin 2|stgallen 4 T
+21 falsterbo 0|newyork 0|barcelona 3|rome 5 G
+22 chantilly 1|calgary 1|dublin 2|stgallen 4 T
 23 cascais 0|rotterdam 2|sttropez 4 B
-24 rotterdam 0|alps 0 C|vejer 1|stockholm 5 G
+24 rotterdam 0|alps 0 C|newyork 0|vejer 1|stockholm 5 G
 25 hickstead 1|versailles 2|rotterdam 4 T
-26 hamburg 0|cascais 3|monaco 4
+26 hamburg 0|calgary 0|cascais 3|monaco 4
 27 lavender 0 X|sttropez 1|versailles 3|aachen 5 G
-28 dublin 1|chantilly 3|falsterbo 4 T D
-29 stgallen 0|barcelona 2|monaco 5 B
+28 dublin 1|newyork 1|chantilly 3|falsterbo 4 T D
+29 stgallen 0|calgary 0|barcelona 2|monaco 5 B
 30 falsterbo 1|versailles 2|hickstead 4 T D
-31 rotterdam 0|labaule 2|dublin 5 G
+31 rotterdam 0|newyork 0|labaule 2|dublin 5 G
 32 hamburg 1|athens 3|chantilly 4
-33 aachen 0|stockholm 2|london 5 G
-34 dublin 0|cascais 3|aachen 5 H
-35 labaule 1|heather 0 X|rotterdam 3|calgary 4
+33 aachen 0|calgary 1|stockholm 2|london 5 G
+34 dublin 0|newyork 0|cascais 3|aachen 5 H
+35 heather 0 X|labaule 1|rotterdam 3|calgary 4
 36 hickstead 0|hamburg 2|calgary 5 G
-37 versailles 1|athens 2|newyork 4 B
+37 calgary 0|versailles 1|athens 2|newyork 4 B
 38 chantilly 1 b|rome 3|newyork 5 G
-39 stgallen 0|vejer 2|rio 4
+39 stgallen 0|mexico 0|vejer 2|rio 4
 40 cascais 1|athens 3|barcelona 5 t
-41 vejer 0|shore 0 X|rome 2|sydney 4
-42 cascais 0|barcelona 3|shanghai 4
+41 vejer 0|shore 0 X|miami 0|rome 2|sydney 4
+42 cascais 0|wellington 1|barcelona 3|shanghai 4
 43 vejer 1|geneva 3|tokyo 4 B
-44 autumn 0 C|athens 1|paris 3 s
+44 autumn 0 C|mexico 0|athens 1|paris 3 s
 45 geneva 0|vejer 2|rio 4
-46 barcelona 1|doha 3|alula 4
-47 vejer 0|cascais 2|doha 4 B
-48 athens 0|vejer 1|london 4
+46 miami 0|barcelona 1|doha 3|alula 4
+47 vejer 0|wellington 0|cascais 2|doha 4 B
+48 athens 0|vejer 1|mexico 1|london 4
 49 barcelona 0|geneva 5 W`
 const base:Show[]=plan.trim().split('\n').flatMap(row=>{
  const cut=row.indexOf(' '),week=+row.slice(0,cut)

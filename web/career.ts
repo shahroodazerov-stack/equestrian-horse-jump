@@ -5,7 +5,7 @@ import {bell,dice,horseNames,nations,pickOf} from '../content/people'
 import {visit} from '../content/circuit'
 import {calendar,closing,distance,inWeek,opening,places,series,showOf,type Show,type Tour} from '../content/season-plan'
 import type {Course} from '../content/courses'
-import {classes,courseOf,phaseEnd,pointsOf,prizeOf,settle,sheets,standings,teamPrize,teams,through,tourPoints,type Class,type Row,type Standing,type Team} from './contest'
+import {classes,courseOf,phaseEnd,pointsOf,prizeOf,settle,sheets,stageName,standings,teamPrize,teams,through,tourPoints,type Class,type Row,type Standing,type Team} from './contest'
 import {lineups,newYear,people,ranking,stamp,travelled,weather,worth,type Rank,type Sheet,type World} from './rivals'
 
 // Ready for `grade` centimetres, able to learn up to `scope`. `good` counts
@@ -119,12 +119,13 @@ export function effortOf(c:Course,tall:number,h:Horse){
  const n=c.g.filter(g=>g.k&&!g.alt).length
  return tenth((c.len/(c.mode===2?125:90)+n*.42)*(1+Math.max(0,tall-125)*.006)*(1.32-.5*h.fit/100))
 }
-function market(y:State,season:number):Horse[]{
+// Every four weeks. A rider with a name is also shown a finished horse.
+function market(y:State,season:number,rank=0):Horse[]{
  const r=dice(y.seed,'market',season,Math.floor(y.week/4)),used=new Set([...y.horses.map(h=>h.name),...y.gone.map(h=>h.name),...y.world.riders.flatMap(q=>q.h.map(h=>h[0]))]),list:Horse[]=[],spare=[0,1,2,3,4,5].filter(k=>!y.horses.some(h=>h.look===k))
- for(let i=0;i<5;i++){
+ for(let i=0;i<(rank&&rank<=120?6:5);i++){
   const free=spare.filter(k=>!list.some(h=>h.look===k)),open=spare.filter(k=>!used.has(named[k][0])),star=i===4&&open.length&&r()<.55?pickOf(r,open):-1
-  const age=star>=0?9+Math.floor(r()*3):[5,6,7,8,10][i]+Math.floor(r()*2),look=star>=0?star:free.length&&r()<.7?pickOf(r,free):Math.floor(r()*6),cap=ripe(age)
-  const scope=star>=0?160:clamp(Math.round((141+bell(r)*10+i)/5)*5,125,160),grade=clamp(Math.min(cap,scope)-5*Math.floor(r()*3),110,scope)
+  const ready=i===5,age=star>=0||ready?9+Math.floor(r()*3):[5,6,7,8,10][i]+Math.floor(r()*2),look=star>=0?star:free.length&&r()<.7?pickOf(r,free):Math.floor(r()*6),cap=ripe(age)
+  const scope=star>=0?160:ready?r()<(rank<=40?.45:.2)?165:160:clamp(Math.round((141+bell(r)*10+i)/5)*5,125,160),grade=clamp(Math.min(cap,scope)-5*Math.floor(r()*3)-(ready?5:0),110,scope)
   let name=star>=0?named[star][0]:pickOf(r,horseNames);for(let k=0;star<0&&k<200&&used.has(name);k++)name=pickOf(r,horseNames)
   used.add(name)
   const h=newHorse(-1-i,look,season,{name,sex:star>=0?named[star][1]:Math.floor(r()*2.15),age,scope,grade,fit:48+Math.floor(r()*24),fresh:100})
@@ -134,7 +135,7 @@ function market(y:State,season:number):Horse[]{
  return list
 }
 // The trainer sees how far a horse can go once it is within reach of it.
-export const outlook=(h:Horse)=>h.scope-h.grade<=5?metres(h.scope):metres(Math.max(h.grade,h.scope-5))+' to '+metres(Math.min(165,h.scope+5))
+export const outlook=(h:Horse)=>h.scope-h.grade<=5?metres(h.scope):metres(Math.max(h.grade,h.scope-5)).slice(0,-2)+'–'+metres(Math.min(165,h.scope+5))
 // What can be built at home. Each step does one plain thing for the horses.
 export type Work={id:string,name:string,does:string[],cost:number[]}
 export const works:Work[]=[
@@ -227,16 +228,25 @@ export function ticket(c:Career):Ticket|undefined{
 // The course of a ticket, with your own pair on the start list.
 export function rideOf(c:Career,t:Ticket):Course{
  const y=c.state!,at=places[t.show.place],entry={mount:t.horse.look,rider:y.rider,name:y.name,team:y.team,horse:t.horse.name}
- return {...(at.land?t.course:visit(t.course,at.site!,t.horse.look,at.sand,at.site===0&&t.cls.kind==='grandprix')),entry}
+ // The strap and the results page name the class, not the track.
+ const round=stageName(t.cls,t.stage),name=[at.city,t.cls.name+(round?', '+round.toLowerCase():'')].join(' · ')
+ return {...(at.land?t.course:visit(t.course,at.site!,t.horse.look,at.sand,at.site===0&&t.cls.kind==='grandprix')),entry,name}
 }
 // The class as it stands, with your rounds among the others.
 export function rowsOf(y:State,l:Live):Row[]{
  const h=y.horses.find(q=>q.id===l.horse),me:Row={id:0,h:h?.name??'',r:l.me}
  return l.me.length?[...l.rows.slice(0,l.at),me,...l.rows.slice(l.at)]:l.rows
 }
+// Starting order of a round. A jump-off keeps the draw, the later rounds of a
+// final go in reverse order of standing.
+export function order(y:State,k:Class,l:Live,stage:number):Row[]{
+ if(!stage)return [...l.rows.slice(0,l.at),{id:0,h:y.horses.find(q=>q.id===l.horse)?.name??'',r:l.me},...l.rows.slice(l.at)]
+ const all=rowsOf(y,l),on=all.filter(q=>through(k,all,stage-1,q.id))
+ return k.kind==='grandprix'||k.kind==='jumpoff'||k.kind==='bars'?on:standings(k,on,stage-1).map(q=>q.row).reverse()
+}
 // Best time of those who have gone, once a time decides the round.
-export function chase(k:Class,l:Live,stage:number):{id:number,time:number}|undefined{
- const ran=l.rows.slice(0,stage?undefined:l.at)
+export function chase(y:State,k:Class,l:Live,stage:number):{id:number,time:number}|undefined{
+ const all=order(y,k,l,stage),ran=all.slice(0,all.findIndex(q=>!q.id))
  if((k.kind==='grandprix'||k.kind==='jumpoff')&&!stage||['nations','bars','combined'].includes(k.kind)||k.kind==='final'&&!stage||k.kind==='championship'&&stage)return
  let best:{id:number,time:number}|undefined
  for(const q of ran){const r=q.r[stage];if(!r||r[2]||r[0])continue;const t=k.kind==='phases'?r[3]!:r[1];if(!best||t<best.time)best={id:q.id,time:t}}
@@ -362,7 +372,7 @@ export function endWeek(c:Career){
  y.invites=y.invites.filter(q=>showOf(c.season,q.show)!.week>y.week)
  if(v){y.past=v;y.visit=undefined;delete y.visit}
  if(y.week>=closing)winter(c)
- else{y.week++;if(y.week%4===0)y.market=market(y,c.season);if(!y.offer)y.offer=offerFor(c)}
+ else{y.week++;if(y.week%4===0)y.market=market(y,c.season,rankOf(c));if(!y.offer)y.offer=offerFor(c)}
 }
 export const reward=(y:State)=>1500+whole(y.rep/10)*900
 
@@ -423,7 +433,7 @@ function winter(c:Career){
  }
  // Nobody starts a season on foot.
  if(!y.horses.length)y.horses.push(newHorse(y.nextHorse++,Math.floor(dice(y.seed,'gift',c.season)()*6),c.season+1,{name:pickOf(dice(y.seed,'gift',c.season),horseNames),age:7,grade:120,scope:145}))
- c.season++;y.week=opening;y.past=undefined;delete y.past;y.market=market(y,c.season);y.goals=goalsFor(y,c.season);y.review=1
+ c.season++;y.week=opening;y.past=undefined;delete y.past;y.market=market(y,c.season,rankOf(c));y.goals=goalsFor(y,c.season);y.review=1
  const gone=new Set(y.world.riders.map(q=>q.id));for(const id of Object.keys(y.duels))if(!gone.has(+id))delete y.duels[+id]
 }
 
@@ -439,7 +449,7 @@ export function advice(c:Career):string{
  }
  const rank=rankOf(c),rung=[2,3,4,5].find(l=>!rank||rank>gates[l])
  if(best.grade<cap)return count(left,'good round')+' at '+metres(best.grade-10)+' or higher and '+best.name+' moves up to '+metres(best.grade+5)+'.'
- if(best.grade>=best.scope&&y.horses.every(h=>h.grade>=h.scope)&&best.scope<155)return best.name+' has reached the height that suits this horse. For '+(best.scope<150?'1.50 m':'1.60 m')+' you will need another one.'
+ if(best.grade>=best.scope&&y.horses.every(h=>h.scope<=best.scope)&&best.scope<160)return best.name+' has reached the height that suits this horse. For '+(best.scope<150?'1.50 m':'the largest classes at 1.60 m')+' you will need another one.'
  if(rung)return 'World ranking '+gates[rung]+' opens the '+['','','2*','3*','4*','5*'][rung]+' shows. The Grand Prix brings most of the points.'
  return best.name+' may jump '+metres(cap)+' this year. Choose the shows that count.'
 }

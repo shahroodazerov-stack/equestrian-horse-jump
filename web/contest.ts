@@ -142,7 +142,7 @@ export function standings(c:Class,rows:readonly Row[],stage=c.stages-1):Standing
    case 'phases':key=[gone,a[0],a[3]??a[1]];break
    case 'grandprix':case 'jumpoff':key=b?[gone,0,0,b[2],b[2]?0:b[0],b[2]?0:b[1]]:[gone,a[0],1,0,0,a[1]];if(b)total=b[0];break
    case 'final':total=a[0]+(b?.[0]??0);key=b?[gone,b[2],0,total,b[1]]:[gone,0,1,a[0],a[1]];break
-   case 'bars':{const n=row.r.slice(0,stage+1).filter(q=>!q[0]&&!q[2]).length;total=n;key=[gone&&!n?1:0,-n,row.r.length>n?row.r[n][0]:0];break}
+   case 'bars':{const r=row.r.slice(0,stage+1),n=r.filter(q=>!q[0]&&!q[2]).length;total=n;key=[gone&&!n?1:0,-n,r[n]?.[0]??0];break}
    case 'combined':total=Math.round((a[0]+(b?.[0]??0))*10)/10;key=[gone||(b?.[2]??0),total,b?.[1]??a[0]];break
    case 'nations':total=a[0]+(b?.[0]??0);key=[gone,total,(a[1]+(b?.[1]??0))];break
    case 'championship':{
