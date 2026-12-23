@@ -73,7 +73,7 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
  }
  // Somebody steps up to a box: from the yard, from the next box, or after work.
  function show(g:Guest,from:Way){
-  clear();const same=guest?.look===g.look&&!!horse;guest=g;if(!same)drop()
+  hear?.still();clear();const same=guest?.look===g.look&&!!horse;guest=g;if(!same)drop()
   if(!horse&&!g.away)horse=set.add(g.look,{seed:g.mood.seed,lively:g.mood.lively})
   stood();way=from;walked=0;Object.assign(heard,{bolt:0,blew:0,itched:false,sniff:0,given:'',munch:0,free:false,came:false});reads=0;reading=false;cut=true;shown=0
   // The one you come back to knows already who it is.
@@ -82,7 +82,7 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
  }
  async function begin(kind:Hung,say:(key:string)=>void,treats=true){
   if(!horse||!guest)return
-  void treats;const g=guest,l=horse,m=g.mood.manner;clear();shown=0;palm.hold(V(),0,set.camera);if(!collar())l.head.add(thing('collar',leather()))
+  void treats;hear?.still();const g=guest,l=horse,m=g.mood.manner;clear();shown=0;palm.hold(V(),0,set.camera);if(!collar())l.head.add(thing('collar',leather()))
   const light=set.light??models.full
   if(kind==='groom')work={kind,over:0,scene:groom(set,l,light,m,{soil:clip(.10+g.dirt/52),shine:clip(g.shine/130),seed:g.mood.seed,say})}
   else if(kind==='feed')work={kind,over:0,scene:feed(set,l,m,{seed:g.mood.seed,say})}
