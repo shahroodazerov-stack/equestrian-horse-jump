@@ -129,7 +129,7 @@ export function report(){
  const ride=app.lastResult,c=app.course,r=ride.result,fresh=shown?.ride!==ride,q=shown=sheetOf(ride),a=q.account,session=app.round,out=app.outcome,lesson=app.lessonAt
  const own=c.entry?career.after():undefined,rounds=app.disk.rides.length
  if(fresh){whole=kept.open&&rounds>=3;part=0}
- const headline=r.status===Ends.Retired?tr`Retired`:r.status!==1?tr`Eliminated`:r.score?counted(+r.score.toFixed(2),'fault'):tr`Clear`
+ const headline=r.status===Ends.Retired?tr`Retired`:r.status!==1?lesson>=0?tr`Once more`:tr`Eliminated`:r.score?counted(+r.score.toFixed(2),'fault'):tr`Clear`
  const where=lesson>=0?`${lessonTitle(lesson)}. ${lessons[lesson].name}`:c.circuit||c.land?`${titleOf(c)}, ${townOf(c)}`:titleOf(c),who=entryName(c,app.horse)
  const said=sentence(q),fault=a.jumps.find(wrong),v=rivalry()
  const next=own?undefined:offer({clear:a.clear,done:a.done,time:r.time,place:v.place??0,gap:v.gap,...(fault?{fence:{index:fault.index,name:fault.fence}}:{})})

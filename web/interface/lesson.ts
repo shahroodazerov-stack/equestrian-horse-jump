@@ -20,7 +20,7 @@ const plans:Plan[]=[
  {of:5,line:true},
  {of:3,check:j=>Math.abs(j.side??0)>.8?{say:offMiddle(j),why:'line'}:undefined},
  {of:3,counts:i=>i>1,check:(j,l)=>{const p=l.power(j);return j.index>1&&p<.8?{say:unbalanced(Math.round(p*100),l.rich),why:'turn'}:undefined}},
- {of:4,check:(j,l)=>(j.early??0)>(l.rich?.3:.12)?{say:wrong(j,'early',j.fence,''),why:'early'}:Math.abs(j.off??0)>.45?{say:wrong(j,j.off!<0?'deep':'long',j.fence,''),why:'deep'}:undefined},
+ {of:4,check:(j,l)=>(j.early??0)>(l.rich?.36:.12)?{say:wrong(j,'early',j.fence,''),why:'early'}:Math.abs(j.off??0)>.45?{say:wrong(j,j.off!<0?'deep':'long',j.fence,''),why:'deep'}:undefined},
  {of:3,counts:i=>i%2===0,first:i=>i-1+i%2,check:(j,l)=>asked[j.index]&&l.ridden!==asked[j.index]?{say:counted(l.ridden,asked[j.index]),why:'deep'}:undefined},
  {of:3,counts:i=>[2,4,5].includes(i),first:i=>i===2||i===4?i-1:i,check:(j,l)=>strides[j.index]&&l.ridden!==strides[j.index]?{say:counted(l.ridden,strides[j.index]),why:'deep'}:undefined},
  {of:2,counts:i=>i===3||i===5,first:i=>i===3||i===5?i-1:i},

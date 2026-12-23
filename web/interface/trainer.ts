@@ -16,7 +16,7 @@ export type Facts={
  before?:string,after?:string,pace?:string,asked?:string,balance?:string,side?:string,where?:string,straight?:string,out?:string,soon?:string,close?:string,since?:string,strides?:string,spare?:string,touched?:string,height?:string,spread?:string,oxer?:string,far?:string,half?:string
  gap?:string,seconds?:string,metres?:string,extra?:string,mean?:string,loss?:string,time?:string,inside?:string,over?:string,place?:string,stops?:string
 }
-type Kind='one'|'many'|'stop'|'near'|'luck'|'lucks'|'behind'|'gold'|'slowly'|'win'|'clear'|'open'|'lesson'|'retired'|'out'|'wrong'|'finish'|'clock'|'overtime'
+type Kind='one'|'many'|'stop'|'near'|'luck'|'lucks'|'behind'|'gold'|'slowly'|'win'|'clear'|'open'|'lesson'|'once'|'retired'|'out'|'wrong'|'finish'|'clock'|'overtime'
 type Say={id:string,on:Matter|'',kind:Kind,need:(keyof Facts)[],text:(f:Record<keyof Facts,string>)=>string}
 const list:Say[]=[]
 const add=(kind:Kind,on:Matter|'',need:string,text:Say['text'])=>list.push({id:kind+(on&&'-'+on)+list.filter(q=>q.kind===kind&&q.on===on).length,on,kind,need:need?need.split(' ') as (keyof Facts)[]:[],text})
@@ -128,6 +128,10 @@ add('lesson','','',()=>tr`Two doubles, in and out. The second fence is ridden in
 add('lesson','','count',f=>tr`${f.Count} jumps and nothing fell. You can go to a show. It will feel quicker there. It is not.`)
 // An early end.
 add('retired','','',f=>tr`You took ${f.horse} out after ${f.fence}. That is allowed. Walk, then come back to that one.`)
+// A lesson that did not get to its end. Nobody is eliminated in a lesson.
+add('once','','fence',f=>tr`${f.fence} stopped you. That is what lessons are for. Again, and leg on six strides before it.`)
+add('once','','fence',f=>tr`Leave ${f.fence} behind you. Again from the start, and look at the next one while you land.`)
+add('once','','',()=>tr`Nobody counts here. Again, from the start.`)
 add('retired','','count',f=>tr`${f.Count} jumps today, then you stopped. ${f.fence} was the last. We start there next time.`)
 add('out','','stops',f=>tr`${f.stops} stops at ${f.fence}. We go back and make it a small fence. ${f.why}`)
 add('out','','',f=>tr`Out at ${f.fence}. It began before that. ${f.why}`)
@@ -204,6 +208,7 @@ export function choices(a:Account,s:Scene):{kinds:[Kind,Matter|''][],facts:Facts
  const tight=a.jumps.filter(j=>!j.faults&&room(j)<9).sort((x,y)=>room(x)-room(y))[0]
  const plain=(js:Jump[],more:Partial<Facts>,...kinds:[Kind,Matter|''][])=>out.push({kinds,facts:{...factsOf(a,s,js),...more},jumps:js})
  const between=(q:Section|undefined,pace:number):Partial<Facts>=>!q?{}:{before:spot(q.from),after:spot(q.to),seconds:q.seconds.toFixed(1),metres:q.ridden.toFixed(0),mean:(q.planned/pace).toFixed(1)}
+ if(s.lesson>=0&&!a.done)return plain(last?[last]:[],{},['once','']),out
  if(s.status===Ends.Retired)return plain(last?[last]:[],last?{count:inWords(a.jumps.length).toLowerCase(),Count:inWords(a.jumps.length)}:{},['retired','']),out
  if(s.status===Ends.WrongFence)return plain(last?[last]:[],{},[s.early?'finish':'wrong','']),out
  const top=weigh(a),fault=top.filter(q=>q.jumps.some(j=>j.faults||j.word==='stop'||j.word==='out'||j.word==='hit'))
