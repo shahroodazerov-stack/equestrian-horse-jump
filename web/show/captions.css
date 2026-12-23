@@ -1,16 +1,17 @@
-/* The voices beside the ring. A dark plate like the strap below it, and the name
-   on a small white one that ends in red, as everything the player reads. The
-   expert has the same plate in gold. It ends well before the middle, where the
-   fence and the calls to the rider stand. */
-#spoken{position:absolute;left:var(--pad);bottom:calc(max(4vh,16px) + 4.3em);width:max-content;max-width:min(29em,50vw - var(--pad) - 8.5em);display:grid;justify-items:start;color:var(--white)}
-#spoken b{font:700 .98em/1 'Barlow Condensed','Arial Narrow',Arial,sans-serif;letter-spacing:.035em;text-transform:uppercase;background:var(--white);color:var(--ink);padding:.3em .85em .28em .6em;box-shadow:inset -.24em 0 var(--red)}
-#spoken[data-voice=expert] b{background:var(--gold)}
-#spoken p{max-width:none;background:var(--plate);color:var(--white);font-size:max(1.22em,15px);font-weight:560;font-stretch:92%;line-height:1.3;padding:.45em .75em .5em .52em;text-wrap:balance}
+/* The voices beside the ring. A flat dark plate like the strap below it: the
+   name in the letter of all names, the words in the letter of all sentences. The
+   expert's name is in gold. It stands clear of the line above the strap, and ends
+   well before the middle, where the fence and the calls to the rider stand. */
+#spoken{position:absolute;left:var(--pad);bottom:calc(max(4vh,16px) + 6em);width:max-content;max-width:min(29em,50vw - var(--pad) - 8.5em);display:grid;justify-items:start;color:#fbf6ea;background:#0b0d0cb8;padding:.62em .95em .68em}
+#spoken b{font:540 1.02em/1.2 var(--serif);letter-spacing:-.005em;color:#d9d1c1}
+#spoken[data-voice=expert] b{color:var(--gold)}
+#spoken p{max-width:none;font-size:max(1.22em,15px);font-weight:520;font-stretch:92%;line-height:1.28;margin-top:.1em;text-wrap:balance}
+body.hc #spoken{background:#000}
 #spoken.in b{animation:spoken .26s both cubic-bezier(.2,.7,.2,1)}
 #spoken.in p{animation:spoken .34s both cubic-bezier(.2,.7,.2,1)}
 @keyframes spoken{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
 /* The caption for sounds has this place. It moves above the voices. */
-.hud:has(>#spoken:not([hidden])) #caption{bottom:calc(max(4vh,16px) + 4.6em + var(--spoken,0px))}
+.hud:has(>#spoken:not([hidden])) #caption{bottom:calc(max(4vh,16px) + 6.3em + var(--spoken,0px))}
 .hud-off #spoken{display:none}
 /* In a replay the strap is at the top and the bar for the time at the bottom. */
 .ride-ui~.hud #spoken{left:var(--edge);bottom:calc(var(--bar,30vh) + .6em)}
