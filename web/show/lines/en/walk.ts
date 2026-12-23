@@ -100,7 +100,7 @@ export const walk=[
   j11:['{Rider} and {horse}. Their first round only just made the time.',{stage:'jumpoff',firstIn:[0,1]}],
   j12:['The home rider in the jump-off. {Rider}, on {horse}.',{stage:'jumpoff',home:true}],
   j13:['{Rider}, and this could be quick. {Horse}.',{stage:'jumpoff',quick:true}],
-  j14:['{Rank:th} in the world, {rider}. {Horse} has one clear round behind {him} today.',{stage:'jumpoff',rank:[1,30]}],
+  j14:['{Rank:th} in the world, {rider}. {Horse} has one clear round behind {him} today.',{stage:'jumpoff',rank:[2,30]}],
   j15:['One more after this. {Rider}, on {horse}.',{stage:'jumpoff',togo:1}],
   j16:['{Rider} for {country}. {Horse} comes back for the short course.',{stage:'jumpoff'}],
   j17:['The mare {horse} next, and {rider}.',{stage:'jumpoff',sex:'mare'}],
@@ -157,9 +157,9 @@ export const walk=[
   h2:['You know everybody at a home show. That is the hard part. You know everybody.',{home:true},'wise home'],
   k1:['{She} {has} won here. You walk in differently when you have.',{wins:[1,9]},'wins'],
   k2:['A horse can have a favourite ring. So can a rider. {Last} has won in this one.',{wins:[1,9]},'wise wins'],
-  m1:['A {colour} like that gets dirty the minute you look away. Ask any groom.',{colour:'dapple grey'},'colour'],
-  m2:['Somebody was up at five washing those white socks.',{colour:'seal brown · white socks'},'colour'],
-  m3:['Chestnut mare. You are not supposed to say it any more, so I will not.',{colour:'chestnut',sex:'mare'},'colour'],
+  m1:['A {colour} like that gets dirty the minute you look away. Ask any groom.',{phase:'enter',colour:'dapple grey'},'colour'],
+  m2:['Somebody was up at five washing those white socks.',{phase:'enter',colour:'seal brown · white socks'},'colour'],
+  m3:['Chestnut mare. You are not supposed to say it any more, so I will not.',{phase:'enter',colour:'chestnut',sex:'mare'},'colour'],
   // The jump-off.
   j1:['{Horse} had {firstIn:one} seconds in hand in the first round. That is not a horse that needs chasing.',{stage:'jumpoff',firstIn:[8,30]},'first'],
   j3:['A clear round takes something out of them, even an easy one. You feel it at the first fence of the jump-off.',{stage:'jumpoff'},'wise first'],
@@ -237,7 +237,7 @@ export const walk=[
   b14:['If this is clear and slow, {leader} can still breathe.',{stage:'jumpoff',leadClear:true},'beat']
  }),
  ...expert('task',{
-  a1:['Do not ride the last round again. Ride this one.',{stage:'first',gone:[8,40]},'plan'],
+  a1:['Forget what the last five did in here. You ride your own.',{stage:'first',gone:[8,40]},'plan'],
   a2:['Forget the time for the first six fences. Get the canter, then think about the clock.',{stage:'first'},'plan'],
   a3:['You have {limit} seconds. The walk says you want {efforts} good jumps and no scenic route.',{stage:'first'},'plan'],
   a4:['Going first is not so bad. The ground is new and your head is empty.',{opener:true,stage:'first',indoor:false},'plan'],

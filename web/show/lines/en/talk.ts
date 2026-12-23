@@ -100,11 +100,11 @@ export const talk=[
   ta1:['Was that as good as it looked? | It was better. You do not see from here how little {she} had to do.',{clean:true,rubs:0,stage:'first'}],
   ta2:['One rail. Anything you would change? | The canter to {railAt}. Nothing else.',{onlyRail:true,stage:'first'}],
   ta3:['That got away from {last}. | It did, and it started a good while before the first rail.',{faults:[12,70],stage:'first'}],
-  ta4:['{Under} seconds under the time. Did {she} rush it? | No. {He} covers the ground, that is all. That is money in the jump-off.',{clean:true,under:[8,40],stage:'first'}],
+  ta4:['{Under} seconds under the time. Did {she} rush it? | No. {He} covers the ground, that is all. That is money in the jump-off.',{clean:true,under:[8,40],stage:'first'},'endtime'],
   ta5:['Hard to watch. | Harder to ride. {She} kept {him} together and brought {him} home. That counts for something.',{faults:[16,70],stage:'first'}],
   ta7:['Is that harder to take than a rail? | It is. A rail you can hear.',{timeOnly:true,stage:'first'}],
   tj1:['Is that going to be good enough? | It will take somebody very quick, or somebody very clever.',{stage:'jumpoff',clean:true,leads:true,togo:[1,20]}],
-  tj2:['Where did {she} lose it? | {OffBy}. Take your pick. One turn, one landing.',{stage:'jumpoff',clean:true,leads:false,offBy:[.1,1.5]}],
+  tj2:['Where did {she} lose it? | {OffBy}. Take your pick. One turn, one landing.',{stage:'jumpoff',clean:true,leads:false,offBy:[.1,1.5]},'gap'],
   tj3:['A pity. | No, no. {She} went to win it. You do not come back for a jump-off to finish fifth.',{stage:'jumpoff',faults:4,rails:1}]
  })
 ]
