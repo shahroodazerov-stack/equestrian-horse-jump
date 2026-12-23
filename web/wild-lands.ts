@@ -42,7 +42,7 @@ export const biomes:Record<string,Biome>={
   blade:{tall:1.3,cover:.75,base:[.065,.135,.022],ripe:[.12,.17,.04]},drift:'mist',mist:.85,village:'fazenda',falls:{back:105,rise:22,tall:.45},stones:1.1,rows:{kind:'palm',gap:13,off:11.5,share:.34,size:13}},
  shore:{plate:9,sun:[16.3,304],rig:{sun:5.0,tint:[1.18,1,.74],sky:1.12,exposure:1.42,disc:true},haze:.0011,
   hills:{rise:12,near:40,far:260,knoll:4.6,crag:0},rich:0x8d9250,pale:0xb9a670,litter:layer.dry,rock:layer.sand,bank:layer.sand,trail:layer.sand,trailTint:[2.02,1.76,1.40],bare:1,
-  water:{deep:0x0b4a5c,shallow:0x5fb3a4,clear:.8,rush:0,surf:1},
+  water:{deep:0x23474b,shallow:0x8d9c80,clear:.55,rush:0,surf:1},
   woods:{...none,olive:['pine0','stone0','pine0'],pine:['pine0','stone1'],cypress:['bush1'],palm:['pine0'],scrub:['bush1','bush2']},wood:[.026,.040,.018],
   dense:{near:.0,inside:.0,hills:.42,clear:16,shrubs:.16,size:11,mix:[.6,.4,0]},
   herbs:[['dune',.36,.95,0],['dry',.40,.85,0],['weeds',.06,.7,0],['heather',.18,.7,0]],

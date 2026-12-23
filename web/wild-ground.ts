@@ -3,6 +3,9 @@
 import * as T from 'three'
 import {step,type Relief} from './wild-relief'
 import {layer} from './wild-lands'
+import {breath,setWind,windShader} from './nature/wind'
+import {waterSheets,waveShader} from './nature/waves'
+import {ribs,surfShader} from './nature/strand'
 
 let sheets:[T.DataArrayTexture,T.DataArrayTexture]|undefined,going:Promise<void>|undefined
 const picture=async(url:string)=>{const i=new Image();i.src=url;await i.decode();return i}
@@ -27,14 +30,15 @@ const size=[2.1,2.4,3,2.6,2.2,3.6,2.6,3.4,2.4,2.6,8.5,3]
 const N=64,LOD=[1,2,4,8]
 export function groundMaterial(r:Relief,sun:T.Vector3,focus:T.IUniform,clock:T.IUniform,low:boolean){
  const {b}=r,[pic,rel]=sheets!,colour=(h:number)=>new T.Color(h)
- const m=new T.MeshStandardMaterial({roughness:.95}),far=low?46:92
+ const m=new T.MeshStandardMaterial({roughness:.95}),far=low?46:92,water=waterSheets(),sandy=b.bank===layer.sand;setWind(r.c.land)
  const uniforms={sheet:{value:pic},slopes:{value:rel},chart:{value:r.map!},relief_:{value:r.ground},box:{value:r.box},cells:{value:new T.Vector2(r.nx,r.nz)},rich:{value:colour(b.rich)},pale:{value:colour(b.pale)},
-  deep:{value:colour(b.water.deep)},shallow:{value:colour(b.water.shallow)},sunAt:{value:sun},focus,clock,means:{value:mean.map(v=>new T.Vector3(...v))}}
+  deep:{value:colour(b.water.deep)},shallow:{value:colour(b.water.shallow)},sunAt:{value:sun},focus,clock,breath,waveMap:{value:water.waves},laceMap:{value:water.lace},...(sandy?{ribMap:{value:ribs()}}:{}),means:{value:mean.map(v=>new T.Vector3(...v))}}
  m.onBeforeCompile=s=>{
   Object.assign(s.uniforms,uniforms)
   s.vertexShader='varying vec3 at3,up3;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nat3=(modelMatrix*vec4(transformed,1.)).xyz;up3=normal;')
   s.fragmentShader=`varying vec3 at3,up3;uniform highp sampler2DArray sheet,slopes;uniform sampler2D chart,relief_;uniform vec4 box;uniform vec2 cells;uniform vec3 rich,pale,deep,shallow,sunAt,focus,means[12];uniform float clock;
-   ${noiseShader}
+   ${low?'#define PLAIN':''}
+   ${noiseShader}${windShader}${waveShader}${sandy?surfShader+'uniform sampler2D ribMap;float mirror_;':''}
    const float size_[12]=float[12](${size.map(v=>v.toFixed(1)).join(',')});
    vec3 lay_,sumC,dx3,dy3;vec2 sumN;float sumW,sumA,open_,shine,cavity;
    void lay(float w,int l,vec2 p,vec2 px,vec2 py,vec3 tint,float flat_){
@@ -44,10 +48,20 @@ export function groundMaterial(r:Relief,sun:T.Vector3,focus:T.IUniform,clock:T.I
     w=pow(w,1.4)*exp(5.*(c.a-.5)*w*(1.-w)*4.);sumC+=w*c.rgb*tint;sumN+=w*(n.xy*2.-1.)*flat_;sumA+=w*n.z;sumW+=w;}
   `+s.fragmentShader.replace('#include <map_fragment>',`{
     vec2 q=at3.xz,uv=(q-box.xy)/box.zw;vec4 ch=texture2D(chart,uv);vec2 hl=texture2D(relief_,(uv*(cells-1.)+.5)/cells).rg;
-    float d=length(vViewPosition),away=smoothstep(22.,120.,d),route=ch.r*16.,wood=ch.g;
+    float d=length(vViewPosition),away=smoothstep(22.,120.,d),route=ch.r*16.,wood=ch.g,still=hl.g-at3.y,depth=still,path=0.;
     dx3=dFdx(at3);dy3=dFdy(at3);vec2 px=dx3.xz,py=dy3.xz;
+    ${sandy?'':'if(still>-.4)depth+=lapAt(q,clock);'}
+    // Under water the eye does not look straight on. The ray bends down at the
+    // surface, the bed seems to rise, and every ripple shifts the stones.
+    if(depth>0.){
+     vec3 ray=at3-cameraPosition;float top=hl.g+depth-still,k=clamp((cameraPosition.y-top)/max(.02,cameraPosition.y-at3.y),0.,1.);vec2 S=cameraPosition.xz+ray.xz*k;ray=normalize(ray);
+     vec2 tilt_=vec2(0.);${low?'':'if(d<70.)tilt_=sea(S,clock,vec3(.026,.062,.06)*gustAt(S,clock)+vec3(.004,.006,.004)).xy;'}
+     vec3 down=refract(ray,normalize(vec3(-tilt_.x,1.,-tilt_.y)),.752);float n=depth;q=S+down.xz/max(.3,-down.y)*n;
+     // The bed lies higher or lower there than where the straight line ends.
+     vec2 there=texture2D(relief_,((q-box.xy)/box.zw*(cells-1.)+.5)/cells).rg;n=clamp(mix(top-there.r,depth,.15),.0,30.);q=S+down.xz/max(.3,-down.y)*n;depth=max(.001,n);px*=k;py*=k;path=n/max(.35,-down.y)+n*1.15;
+    }
     float n1=noise(q*.93)*.5+noise(q*3.1)*.3+noise(q*9.7)*.2,big=noise(q*.021+7.)*.5+noise(q*.083)*.3+noise(q*.31)*.2,mid=noise(q*.37+23.)*.55+noise(q*1.3+5.)*.45;
-    vec3 N=normalize(up3);float tilt=1.-N.y,depth=hl.g-at3.y;
+    vec3 N=normalize(up3);float tilt=1.-N.y;
     sumC=vec3(0.);sumN=vec2(0.);sumW=sumA=1e-4;
     // Turf in two scans, coloured by rich and thin patches of soil.
     float dry_=clamp(.5+1.5*(big-.5)+.5*(mid-.5)+tilt*.8,0.,1.);
@@ -62,7 +76,7 @@ export function groundMaterial(r:Relief,sun:T.Vector3,focus:T.IUniform,clock:T.I
     ${b.bank===layer.sand?`lay(g_,${layer.sand},q,px,py,vec3(.65,.515,.345)/means[${layer.sand}]*(.88+.24*mid),1.);`:`lay(g_*.6,${layer.turf},q,px,py,grass/means[${layer.turf}],.8);lay(g_*.6,${layer.meadow},q2,px*.43,py*.43,grass/means[${layer.meadow}]*.95,.7);`}
     lay(leafy*(1.-rock)*(1.-shore)*(1.-worn),${b.litter},q,px,py,vec3(${b.litter===layer.moss?'.42,.50,.30':b.litter===layer.dry?'.46,.46,.36':b.litter===layer.leaves?'1.05,.88,.72':'1.15,1.1,.9'})*(.75+.5*mid),1.);
     if(rock>.01){vec2 qr=abs(N.x)>abs(N.z)?vec2(q.y,at3.y):vec2(q.x,at3.y),rx=abs(N.x)>abs(N.z)?vec2(dx3.z,dx3.y):dx3.xy,ry=abs(N.x)>abs(N.z)?vec2(dy3.z,dy3.y):dy3.xy;lay(rock*(1.-shore),${b.rock},qr,rx,ry,${b.rock===layer.cliff?`vec3(.30,.285,.26)/means[10]*(.75+.5*big)`:'vec3(.9+.3*big)'},1.1);}
-    lay(shore,${b.bank},q,px,py,${b.bank===layer.sand?'vec3(.62,.495,.340)/means['+layer.sand+']':'vec3(.92)'}*(.86+.28*mid),1.);
+    lay(shore,${b.bank},q,px,py,${b.bank===layer.sand?'vec3(.62,.495,.340)/means['+layer.sand+']':'vec3(1.14)'}*(.86+.28*mid),1.);
     lay(worn*(1.-shore),${b.trail},q,px,py,vec3(${b.trailTint.map(v=>v.toFixed(3)).join(',')})${b.bank===layer.sand?`*vec3(.265,.236,.198)/means[${layer.sand}]`:''}*(.86+.28*mid)${b.trail===layer.turf?'*grass/means[0]*1.05':''},1.);
     vec3 col=sumC/sumW;vec2 slope_=sumN/sumW*(1.-.75*away);cavity=mix(sumA/sumW,1.,.6*away);
     ${b.bank===layer.sand?`{float dune=smoothstep(.2,1.4,-depth)*smoothstep(.35,.62,noise(q*.07)*.6+noise(q*.31)*.4)*(1.-worn);col=mix(col,mix(vec3(.185,.185,.085),vec3(.36,.29,.165),mid)*(.7+.5*n1),dune*.50);g_*=dune*.3;
@@ -81,15 +95,31 @@ export function groundMaterial(r:Relief,sun:T.Vector3,focus:T.IUniform,clock:T.I
      for(int i=0;i<2;i++){vec2 g=(i==0?q:vec2(q.x*.8+q.y*.6,q.y*.8-q.x*.6))*${r.c.land==='blossom'?'31.':'13.'}+float(i)*17.3,cell=floor(g);float h=h2(cell),a=h2(cell+9.7)*6.28;vec2 o=fract(g)-.5-.28*(vec2(h2(cell+3.1),h2(cell+5.3))-.5);o=vec2(o.x*cos(a)+o.y*sin(a),o.y*cos(a)-o.x*sin(a))*vec2(1.,1.55);float k=step(h,f*.62)*smoothstep(.44,.34,length(o));vec3 ink=${r.c.land==='blossom'?'mix(vec3(.80,.50,.58),vec3(.86,.72,.75),h2(cell+1.9))':'mix(mix(vec3(.44,.21,.022),vec3(.33,.062,.018),h2(cell+1.9)),vec3(.15,.078,.032),step(.6,h2(cell+7.7)))'};fall=mix(fall,ink*(.75+.5*h2(cell+4.4)),k);one=max(one,k);}
      col=mix(mix(col,${r.c.land==='blossom'?'vec3(.72,.50,.55)':'vec3(.30,.13,.028)'},f*.30*(1.-near_)),fall,one*near_);}`:''}
     // Wet ground by the water, and the bed seen through it.
-    float damp=smoothstep(-.55,.02,depth+.18*(n1-.5));${b.bank===layer.sand?'damp=max(damp,.35*smoothstep(-1.1,-.4,depth+.5*(noise(q*.11)-.5)));':'damp=max(damp,worn*.5*smoothstep(.62,.8,noise(q*.13+40.)));'}col*=mix(vec3(1.),vec3(.52,.49,.46),damp);shine=damp*(1.-.5*away);
-    if(depth>0.){float path=depth*(1.+.55/max(.18,normalize(cameraPosition-at3).y));vec3 through=exp(-path*${(1.15/b.water.clear).toFixed(3)}*vec3(1.6,.62,.72));
-     float web=0.;{vec2 w=q*.9;float a=noise(w+vec2(clock*.35,0.)),e=noise(w*1.9-vec2(0.,clock*.5));web=pow(1.-abs(2.*fract(a+e*.6)-1.),5.)*exp(-depth*1.4)*(1.-away);}
-     vec3 body=mix(shallow,deep,1.-exp(-depth*1.3));col=mix(body*.75,col*(1.+1.6*web),through);slope_*=exp(-depth*2.);cavity=mix(cavity,1.,.7);shine=0.;}
+    float damp,film;
+    ${sandy?`{// The strand between the tides. The last sheet of water leaves it dark and bright
+     // at once. Higher up the ribs dry on their crests while water stands between them.
+     vec2 last=swashAt(still,q,clock);float up=-still,low_=smoothstep(1.15,.35,up+.45*(noise(q*.045)-.5)+.12*(n1-.5))*smoothstep(-.9,-.1,up);
+     vec2 z=q/3.3+.10*vec2(noise(q*.21),noise(q*.21+9.));vec4 rib=texture2D(ribMap,z);float big_=texture2D(ribMap,q/71.).a,own_=texture2D(ribMap,q/23.+.4).a;
+     float ribbed=low_*smoothstep(.10,.32,up+.10*own_)*smoothstep(.22,.46,own_+.25*(big_-.5));slope_=mix(slope_,(rib.xy-.502)*1.5,ribbed*.9);
+     // Water stands where the sand lies lowest: first between the ribs, then over them.
+     float stand=smoothstep(.40,.60,big_*.62+own_*.42)*low_*smoothstep(.10,.26,up)*smoothstep(.75,.45,up),pool=smoothstep(.04,-.10,rib.z*ribbed*.9-stand*1.25+.10);
+     damp=max(low_*clamp(mix(1.,.34,smoothstep(.18,.80,up))-.30*ribbed*rib.z+.35*stand,0.,1.),.98*last.y);film=max(max(pool,last.y*smoothstep(-.9,-.2,-up)*(1.-.0*up)),smoothstep(.0,.25,last.x));mirror_=film;slope_*=1.-.94*film;col*=mix(1.,.90+.16*rib.z,ribbed);}`
+    :`{// Water climbs a hand's breadth between the stones. The last wave leaves its mark and a line of leaves and foam.
+     float up=-still-.06*(n1-.5);damp=smoothstep(.34,.05,up);film=smoothstep(.15,.07,up);damp=max(damp*.5,film);
+     float mark=smoothstep(.045,.0,abs(up-.115-.05*(texture2D(laceMap,q*.071).b-.5)))*smoothstep(.42,.62,texture2D(laceMap,q*.37).r+.25*texture2D(laceMap,q*.05).b)*(1.-away)*(1.-rock)*step(-.5,still);
+     col=mix(col,${r.c.land==='autumn'?'mix(vec3(.16,.085,.035),vec3(.36,.17,.04),noise(q*31.))':r.c.land==='blossom'?'vec3(.66,.50,.52)':'mix(vec3(.11,.08,.05),vec3(.34,.31,.25),noise(q*37.))'},mark*.75);
+     damp=max(damp,worn*.5*smoothstep(.62,.8,noise(q*.13+40.)));}`}
+    if(depth>0.)damp=1.;col*=mix(vec3(1.),${sandy?'vec3(.46,.42,.39)':'vec3(.42,.39,.37)'},damp);shine=film*(1.-.5*away);
+    if(path>0.){
+     vec3 through=exp(-path*${(b.water.clear>1?.95:.42/b.water.clear).toFixed(3)}*vec3(${b.water.clear>1?'.52,.13,.11':'1.05,.70,.92'}));
+     // Ripples gather the sun into a net of light that wanders over the stones.
+     float web=1.;{float t=clock*.10;vec2 z=q*.42;float a=texture2D(laceMap,z+breath.xy*t).g,e=texture2D(laceMap,z*1.31+.37-breath.yx*t*.8).g,k=smoothstep(.0,.16,depth)*exp(-depth*.55)*(1.-away);web=mix(1.,.62+4.4*min(a,e),k);}
+     vec3 body=mix(shallow*.22,deep*.55,1.-exp(-depth*1.1));col=mix(body,col*web,through);slope_*=exp(-depth*.9);cavity=mix(cavity,1.,.5);shine=0.;}
     // Baked shade beyond the reach of the shadow map, and the dark of a wood.
     float dist=length(q-focus.xz);open_=mix(1.,.12+.88*ch.b,smoothstep(${(far*.72).toFixed(1)},${far.toFixed(1)},dist));cavity*=mix(1.,.40,wood);
     diffuseColor.rgb=max(col,vec3(.004));sumN=slope_;
    }`)
-   .replace('#include <roughnessmap_fragment>',`float roughnessFactor=mix(.95,${b.bank===layer.sand?'.15':'.34'},shine);`)
+   .replace('#include <roughnessmap_fragment>',`float roughnessFactor=mix(.95,${sandy?'.055':'.34'},shine);`)
    .replace('#include <normal_fragment_maps>','normal=normalize(normal+mat3(viewMatrix)*vec3(sumN.x,0.,-sumN.y));')
    .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.specularColor*=mix(.42,.9,shine);material.specularF90=mix(.14,.8,shine);')
    .replace('#include <aomap_fragment>','reflectedLight.directDiffuse*=open_;reflectedLight.directSpecular*=open_;reflectedLight.indirectDiffuse*=cavity;reflectedLight.indirectSpecular*=cavity*mix(.45,1.,shine);')
