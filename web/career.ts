@@ -6,7 +6,7 @@ import {visit} from '../content/circuit'
 import {calendar,closing,distance,inWeek,opening,places,series,showOf,type Show,type Tour} from '../content/season-plan'
 import type {Course} from '../content/courses'
 import {classes,courseOf,phaseEnd,pointsOf,prizeOf,settle,sheets,stageName,standings,teamPrize,teams,through,tourPoints,type Class,type Row,type Standing,type Team} from './contest'
-import {lineups,newYear,people,ranking,stamp,travelled,weather,worth,type Rank,type Sheet,type World} from './rivals'
+import {lineups,type Lineup,newYear,people,ranking,stamp,travelled,weather,worth,type Rank,type Sheet,type World} from './rivals'
 
 // Ready for `grade` centimetres, able to learn up to `scope`. `good` counts
 // the good rounds towards the next height. Plans: rest, work, jumping school.
@@ -183,6 +183,13 @@ export function trip(c:Career,s:Show,horses:number):Trip{
 }
 
 // --- A week at a show ------------------------------------------------------
+// The riders at a show of this week. The list is the same before and after the journey.
+export function lineOf(c:Career,s:Show):Lineup{
+ const y=c.state!,team=called(c,s),line=lineups(y.world,y.seed,c.season,y.week,ranks(c),team?y.team:undefined)[s.id]
+ // You take the seat of the fourth rider of your team.
+ if(team){const mates=line.riders.filter(q=>teamOf(y,q)===y.team);if(mates.length>3)line.riders=line.riders.filter(q=>q!==mates[3])}
+ return line
+}
 export function arrive(c:Career,id:string,horses:number[]):string{
  const y=c.state!,s=showOf(c.season,id)
  if(!s||s.week!==y.week||y.visit)return 'This show is not on this week.'
@@ -191,9 +198,7 @@ export function arrive(c:Career,id:string,horses:number[]):string{
  const t=trip(c,s,go.length);if(t.cost&&c.cash-t.cost<credit)return 'Your account cannot cover the journey.'
  c.cash-=t.cost;tally(y,'travel',-t.cost)
  for(const h of go)h.fresh=clamp(h.fresh-t.tired,0,100)
- const team=called(c,s),line=lineups(y.world,y.seed,c.season,y.week,ranks(c),team?y.team:undefined)[s.id]
- // You take the seat of the fourth rider of your team.
- if(team){const mates=line.riders.filter(q=>teamOf(y,q)===y.team);if(mates.length>3)line.riders=line.riders.filter(q=>q!==mates[3])}
+ const team=called(c,s),line=lineOf(c,s)
  y.visit={show:s.id,season:c.season,from:t.from,horses:go.map(h=>h.id),line,...(team?{called:1 as const}:{}),done:classes(s).map(()=>null),next:0}
  y.invites=y.invites.filter(q=>q.show!==s.id)
  return ''

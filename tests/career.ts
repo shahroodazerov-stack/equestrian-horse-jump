@@ -137,7 +137,7 @@ ok.equal(K.admission(c0,show(5,'worldFinal')).open,false);y0.tours.gold={0:[20,2
 {
  const s=show(5,'championship');lead(1);ok.equal(K.called(c0,s),false,'The team needs a horse for 1.60 m');y0.horses[0].grade=160;y0.horses[0].scope=160;ok.equal(K.called(c0,s),true);ok.equal(K.admission(c0,s).open,true)
  ok.equal(K.trip(c0,s,1).cost,0,'The federation pays for team riders')
- y0.week=s.week;lead(1);ok.equal(K.arrive(c0,s.id,[1]),'');const mates=y0.visit!.line.riders.filter(q=>K.teamOf(y0,q)==='BEL');ok.equal(mates.length,3,'You ride as the fourth of the team')
+ y0.week=s.week;lead(1);const seen=K.lineOf(c0,s);ok.equal(K.arrive(c0,s.id,[1]),'');ok.deepEqual(y0.visit!.line,seen,'The entries shown before the journey are those who ride');const mates=y0.visit!.line.riders.filter(q=>K.teamOf(y0,q)==='BEL');ok.equal(mates.length,3,'You ride as the fourth of the team')
 }
 
 // --- The order of start -------------------------------------------------------------
