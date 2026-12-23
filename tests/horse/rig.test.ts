@@ -55,10 +55,11 @@ const ahead=nose.clone().sub(dock).setY(0).normalize()
 assert(Math.abs(Math.atan2(ahead.x,-ahead.z)-.6)<.05,'heading')
 assert(Math.hypot(pointAt(bones,'back').x-12,pointAt(bones,'back').z-7)<.1)
 for(const [i,name] of (['stirrupBarL','stirrupBarR'] as const).entries()){
- // The strap begins on the bar, a finger's breadth under the skirt.
+ // The strap hangs from the bar inside the saddle and passes here on its way down.
  actor.root.updateMatrixWorld(true)
- const topEnd=actor.root.localToWorld(actor.limbs[i].leather.at[0].clone())
- assert(topEnd.distanceTo(pointAt(bones,name))<.03,name+' '+topEnd.distanceTo(pointAt(bones,name)))
+ const {at}=actor.limbs[i].leather,here=pointAt(bones,name),line=new T.Line3(),q=new T.Vector3()
+ const near=Math.min(...at.slice(1).map((end,k)=>{line.set(at[k],end);line.closestPointToPoint(actor.root.worldToLocal(here.clone()),true,q);return q.distanceTo(actor.root.worldToLocal(here.clone()))}))
+ assert(near<.012,name+' '+near)
 }
 const {thigh,shin,hip}=actor.person.fit
 assert(Math.abs(ironHeight(thigh+shin,hip,0)-points.ironL.at[1])<.002)

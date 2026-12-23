@@ -24,7 +24,8 @@ import {seatOf} from './ride-seat'
 const pi=Math.PI,{sin,cos}=Math,BIT=fit.bit,sx=[-1,1]
 // Fixed points of the horse, named in docs/horse-rig.md.
 const {gripR:{at:GRIP},ironR:{at:IRON},seat:{at:SEAT}}=rigPoints()
-const BAR=[.036,1.531] as const
+// The leather is buckled to the bar under the skirt and comes out at its lower edge.
+const BAR=[.105,1.598] as const
 // The reins, in metres: between fist and middle, how far they lie
 // round the neck, and how far the hands go along it over a fence.
 const REIN={apart:.092,bow:.052,least:.012,walk:.07,deepest:.075,along:.15,sink:.10}
@@ -40,7 +41,7 @@ export type Moment={s:Float32Array,look:{head:number,eye:number},cushionXC:Retur
  Record<'t'|'salute'|'touchdown'|'prepared'|'revision'|'fly'|'arc'|'phase'|'speed'|'k'|'col'|'landing'|'incoming'|'resume'|'active'|'walk'|'gallop'|'carriage'|'loadBlend'|'bob'|'pitch'|'rocking'|'sway'|'bend'|'roll'|'shoulderRoll'|'shift'|'barrel'|'drift'|'sink'|'soften'|'raise'|'yieldSeat'|'releaseSeat'|'slideBack'|'roundPush'|'interval'|'age'|'committed'|'before'|'impact'|'nod'|'mouth'|'rebound',number>&{wave:{neck:number,face:number}}
 export type Saddled={root:Group,horse:SkinnedMesh,who:number,mode:number,mount:number,low:boolean,plaited:boolean,leather:string,kit:Rider,reins:Rein[][]}
 // The stirrup leather lies on the flap from the bar down and hangs free below it.
-const LINKS=9
+const LINKS=11
 function leatherOf(rider:Group,kind:string){
  const m=loft(rider,bridleLeather(kind),Array.from({length:LINKS},(_,i)=>[i/(LINKS-1),.0135,.0024])) as Mesh,p=m.geometry.attributes.position,n=p.count/LINKS
  const at=Array.from({length:LINKS},()=>V()),along=V(),wide=V(),thin=V(),q=V()
@@ -160,9 +161,9 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins}
    const flex=Math.atan2(shank.x,shank.y)+sole,excess=Math.max(0,flex-.60)
    shoe.rotation.z=sole-excess+.17*Math.tanh(excess/.17)
    link(thigh,hip,knee);link(shin,knee,heel);shoe.position.copy(heel)
-   const eye=person.eyelet[j].clone().applyQuaternion(shoe.quaternion).add(heel).applyMatrix4(inverse),top=flank(BAR[0],BAR[1])-.014
+   const eye=person.eyelet[j].clone().applyQuaternion(shoe.quaternion).add(heel).applyMatrix4(inverse),top=flank(BAR[0],BAR[1])-.018
    for(let i=0;i<LINKS;i++){
-    const u=i/(LINKS-1),x=mix(BAR[0],eye.x,u),y=mix(BAR[1],eye.y,u),free=mix(top,side*eye.z,u),lie=flank(x,y)+.004-.018*ramp(y,1.488,1.520)
+    const u=i/(LINKS-1),x=mix(BAR[0],eye.x,u),y=mix(BAR[1],eye.y,u),free=mix(top,side*eye.z,u),lie=flank(x,y)+.004-.022*ramp(y,1.462,1.486)
     strap.at[i].set(x,y,side*(i===LINKS-1?free:.5*(free+lie+Math.sqrt((free-lie)**2+.00004)))).applyMatrix4(spine)
    }
    strap.lay()

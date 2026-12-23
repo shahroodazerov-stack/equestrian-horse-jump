@@ -44,7 +44,7 @@ const warmblood:Record<PointName,RigPoint>={
  pommel:{joint:'Spine',at:[.275,1.707,0]},
  cantle:{joint:'Spine',at:[-.280,1.721,0]},
  seat:{joint:'Spine',at:[-.034,1.733,0]},
- ...both('stirrupBar','Spine',.036,1.531,.205),
+ ...both('stirrupBar','Spine',.128,1.480,.227),
  ...both('iron','Spine',.059,1.142,.380),
  // the ground
  ...both('foreHoof','$FFoot',.699,0,.167),

@@ -82,7 +82,7 @@ export function seatOf(r:Riding):Seat{
  let high=.5*(off+Math.sqrt(off*off+.000144))-.006
  // Without the waves of the stride: where the hands find their place.
  const stand=LEAN.stand+LEAN.trot*trot+LEAN.canter*canter+LEAN.gallop*gallop,above=.045*trot+.016*canter+.074*gallop
- let ahead=.030*(post+trot*loaded)+.022*carriage*cos(phase-3.04)-.012*gallop,hand=0,down=0,loose=0,shin=0,sole=(6+3*trot+5*canter+gallop)*rad+.075*fall-.03*post
+ let ahead=.030*(post+trot*loaded)+.022*carriage*cos(phase-3.04)-.012*gallop,hand=0,down=0,loose=0,shin=0,sole=(8+3*trot+5*canter+gallop)*rad+.075*fall-.03*post
  const go=(q:number,w:number)=>{
   if(w<=0)return
   const much=mix(.74,1,size),leanAt=(t:number)=>rad*(15+(lean(t)-15)*(lean(t)>15?much:1))

@@ -94,7 +94,7 @@ The table names the left leg of each pair and its mirror. Hooves stand at x = .6
 | pommel | Spine | 0.275 | 1.707 | 0 | Head of the saddle |
 | cantle | Spine | -0.28 | 1.721 | 0 | Back edge of the saddle |
 | seat | Spine | -0.034 | 1.733 | 0 | Middle of the rider's hips, sitting |
-| stirrupBarL, stirrupBarR | Spine | 0.036 | 1.531 | ∓0.205 | Where the leather comes out under the skirt |
+| stirrupBarL, stirrupBarR | Spine | 0.128 | 1.480 | ∓0.227 | Where the leather comes out under the skirt |
 | ironL, ironR | Spine | 0.059 | 1.142 | ∓0.380 | The rider's ankle over the iron, for the first rider in jumping length |
 | foreHoofL, foreHoofR | LFFoot, RFFoot | 0.699 | 0 | ∓0.167 | Middle of the front shoe, on the ground |
 | hindHoofL, hindHoofR | LHFoot, RHFoot | -0.71 | 0 | ∓0.167 | Middle of the hind shoe, on the ground |

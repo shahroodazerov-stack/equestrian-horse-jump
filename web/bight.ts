@@ -86,10 +86,11 @@ export function bight(parent:T.Group,horse:T.SkinnedMesh,low:boolean,braids:bool
   crest.fit()
   const anchor=(q:T.Vector3,hand:T.Group,side:number,x:number,y:number,z:number)=>
    q.set(x,y,side*z).applyQuaternion(hand.quaternion).add(hand.position)
-  anchor(points[0],left,-1,.023,.031,-.009)
-  anchor(points[n],right,1,.023,.031,-.009)
-  anchor(a,left,-1,.019,.052,-.023)
-  anchor(b,right,1,.019,.052,-.023)
+  // The thumb presses it on the index finger, over which it falls to the front.
+  anchor(points[0],left,-1,.002,.045,-.012)
+  anchor(points[n],right,1,.002,.045,-.012)
+  anchor(a,left,-1,.043,.037,-.025)
+  anchor(b,right,1,.043,.037,-.025)
   // Swing the hanging span back as the rider closes the hip angle.
   // At the canter the horse can also raise its crest between the
   // hands. Trade vertical drop for rearward swing at nearly fixed radius.
@@ -124,6 +125,11 @@ export function bight(parent:T.Group,horse:T.SkinnedMesh,low:boolean,braids:bool
    const l=hull[k-1],h=hull[k]
    for(let j=l;j<h;j++)points[j].y+=mix(gap[l],gap[h],(j-l)/(h-l))
   }
+  // Leather that the neck has lifted does not get shorter: it bulges back over the withers.
+  let long=0
+  for(let i=2;i<n;i++)long+=points[i].distanceTo(points[i-1])
+  const spare=.31*.31-long*long,back=Math.sqrt(3/32*(spare+Math.sqrt(spare*spare+1e-5)))
+  for(let i=2;i<n-1;i++){const t=(i-1)/(n-2);points[i].x-=back*4*t*(1-t)}
   // Ease the two changes of direction over the gloved index fingers.
   for(let i=0;i<3;i++){
    u.copy(points[0])
