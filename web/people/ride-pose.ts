@@ -86,7 +86,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   if(known?.key!==key)known={key,plan:planOf(frame,start)}
   const {position:place,quaternion:q}=root;home.compose(place,q,unit)
   const world=(v:Vector3)=>v.clone().applyMatrix4(home),turned=(r:Quaternion)=>q.clone().multiply(r)
-  const from:Seated={hip:world(torso.position),turn:turned(torso.quaternion),chest:new Quaternion().setFromRotationMatrix(back.thoracic),face:turned(face.quaternion),
+  const from:Seated={hip:world(torso.position),turn:turned(torso.quaternion),chest:new Quaternion().setFromRotationMatrix(back.thoracic),face:turned(face.quaternion),head:world(face.position),
    shoulders:limbs.map(l=>world(l.arm.position)),elbows:limbs.map(l=>world(l.sleeve.position)),wrists:limbs.map(l=>world(l.wrist)),hands:limbs.map(l=>turned(l.hand.quaternion)),
    knees:limbs.map(l=>world(l.shin.position)),ankles:limbs.map(l=>world(l.shoe.position)),feet:limbs.map(l=>turned(l.shoe.quaternion))}
   const b:Body=fallenAt(frame,known.plan,t,from,world(V(.6,1.5,0)),xc?(x,z)=>terrain(x,-z):()=>place.y),{lumbar,thoracic}=spineOf(b.chest)
