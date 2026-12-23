@@ -160,7 +160,7 @@ export function careerPages(h:Host){
    }else{
     const shut=K.classOpen(c,s,k),able=K.eligible(y,k);if(!able.some(q=>q.id===mount))mount=[...able].sort((a,b)=>b.fresh-a.fresh)[0]?.id??0
     side=`<span class="tag">${days[k.day]}</span><h3>${k.name}</h3><p>${how[k.kind]}</p>${shut?`<p>${shut}.</p>`:`<div role="group" aria-label="Horse">${y.horses.filter(q=>v!.horses.includes(q.id)).map(q=>`<button class="stall pick" ${q.grade<k.need?'disabled':''} data-act="c-mount${q.id}" aria-pressed="${q.id===mount}">${horseLine(q)}<span class="fresh"><small>Freshness</small><b>${pct(q.fresh)}</b>${bar(q.fresh,60)}</span></button>`).join('')}</div>${tiredness(y.horses.find(q=>q.id===mount)!)}`}`
-    act=(shut?'':primary('c-enter',K.feeOf(c,s,k)?'Enter for '+money(K.feeOf(c,s,k)):'Enter'))+btn('c-skip',shut?'Next class':'Leave this class out','secondary')
+    act=(shut?'':primary('c-enter',K.feeOf(c,s,k)?'Enter for '+money(K.feeOf(c,s,k)):'Enter'))+(shut?primary('c-skip',v!.next<cs.length-1?'Next class':'End the show'):btn('c-skip','Leave this class out','secondary'))
    }
   }else if(s.week<y.week||old)side=facts
   else{
