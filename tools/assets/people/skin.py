@@ -1,0 +1,269 @@
+"""Skin of the riders' heads: a layout that spends its texels on the face, and
+the maps that go with it.
+
+    python3 -I skin.py DATA WHICH WORK OUT        (after dress.py, as often as needed)
+
+NAME.webp          pigment: red brown pigment, green blood, blue lips. .5 is the
+                   tone of the rider, so any of the seven skin tones can wear it
+NAME-relief.webp   slope of the surface across (left half) and up (right half)
+NAME-shade.webp    red open sky, green how thin the flesh is, blue oil
+"""
+import os, pickle, sys
+import numpy as np
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+WIDE, HIGH = 2048, 1536
+MID, EYE = .4825, .840                                   # middle of the face and height of the eyes in the old layout
+MM = 819.                                                # millimetres to one unit of the old layout
+
+
+def spread(knots, size):
+    """Texels for each millimetre along one axis, integrated to a place on the sheet."""
+    x = np.linspace(knots[0][0], knots[-1][0], 4000); k = np.array(knots)
+    from scipy.ndimage import gaussian_filter1d
+    d = gaussian_filter1d(np.interp(x, k[:, 0], k[:, 1]), 60, mode='nearest')
+    s = np.r_[0, np.cumsum((d[1:] + d[:-1]) / 2 * np.diff(x))]
+    return x, s / s[-1] * size, d * size / s[-1]
+
+
+ACROSS = spread([(-278, 1.0), (-165, 1.1), (-140, 4.2), (-88, 4.6), (-62, 7.6), (62, 7.6), (88, 4.6), (140, 4.2), (165, 1.1), (278, 1.0)], WIDE - 16)
+DOWN = spread([(-166, .5), (-62, .7), (-44, 6.8), (92, 7.2), (104, 5.), (130, 4.)], 1130)
+
+
+def islands(uv, f):
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    n = len(uv)
+    _, own = connected_components(coo_matrix((np.ones(3 * len(f)), (np.r_[f[:, 0], f[:, 1], f[:, 2]], np.r_[f[:, 1], f[:, 2], f[:, 0]])), shape=(n, n)), directed=False)
+    big = np.argmax(np.bincount(own)); mid = np.array([uv[own == i].mean(0) for i in range(own.max() + 1)])
+    head = ((mid > uv[own == big].min(0)) & (mid < uv[own == big].max(0))).all(1); throat = (mid[:, 1] > .8) & ~head
+    return head[own], throat[own]
+
+
+def layout(uv, f):
+    """The new place of every vertex in texels, x to the rider's left, y down."""
+    head, throat = islands(uv, f); new = np.full((len(uv), 2), 6.)
+    x = (uv[head, 1] - MID) * MM; y = (uv[head, 0] - EYE) * MM
+    new[head] = np.stack([8 + np.interp(x, *ACROSS[:2]), 4 + np.interp(y, *DOWN[:2])], 1)
+    new[throat] = np.stack([560 + (uv[throat, 0] - .239) * MM * 3.4, HIGH - 6 - (uv[throat, 1] - .791) * MM * 2.62], 1)
+    return new, head, throat
+
+
+class Sheet:
+    """Every texel knows its triangle, and so its place and normal on the head."""
+    def __init__(self, at, f, scale=1):
+        import trimesh
+        from trimesh.ray.ray_pyembree import RayMeshIntersector
+        self.w, self.h = WIDE // scale, HIGH // scale; self.f = f
+        q = np.c_[at / scale, np.zeros(len(at))]; r = RayMeshIntersector(trimesh.Trimesh(q, f, process=False), scale_to_box=False)
+        X, Y = np.meshgrid(np.arange(self.w) + .5, np.arange(self.h) + .5); o = np.c_[X.ravel(), Y.ravel(), np.full(X.size, 9.)]
+        loc, i, t = r.intersects_location(o, np.tile([0, 0, -1.], (len(o), 1)), multiple_hits=False)
+        a, b, c = (q[f[t, k], :2] for k in range(3)); p = loc[:, :2]; cr = lambda u, v: u[:, 0] * v[:, 1] - u[:, 1] * v[:, 0]; A = cr(b - a, c - a)
+        self.i, self.t = i, t; self.b = np.stack([cr(b - p, c - p), cr(c - p, a - p), cr(a - p, b - p)], 1) / A[:, None]
+        on = np.zeros(self.w * self.h, bool); on[i] = True; self.on = on.reshape(self.h, self.w)
+        from scipy.ndimage import distance_transform_edt
+        self.near = distance_transform_edt(~self.on, return_distances=False, return_indices=True)
+
+    def bake(self, a, fill=True):
+        a = np.asarray(a, float); one = a.ndim == 1; a = a.reshape(len(a), -1)
+        out = np.zeros((self.w * self.h, a.shape[1])); out[self.i] = (a[self.f[self.t]] * self.b[..., None]).sum(1); out = out.reshape(self.h, self.w, -1)
+        if fill:
+            out = out[self.near[0], self.near[1]]
+        return out[..., 0] if one else out
+
+
+
+def smooth(x, a, b):
+    t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
+
+
+def blob(p, at, size):
+    return np.exp(-(((p - at) / size) ** 2).sum(-1))
+
+
+def value(p, seed=0):
+    """Smooth noise in three dimensions, -1 to 1, one lump to a unit."""
+    from numba import njit
+    global _value
+    try:
+        f = _value
+    except NameError:
+        @njit(cache=False)
+        def f(p, seed):
+            out = np.empty(len(p))
+            for n in range(len(p)):
+                x, y, z = p[n]; i, j, k = int(np.floor(x)), int(np.floor(y)), int(np.floor(z)); a, b, c = x - i, y - j, z - k
+                a, b, c = a * a * a * (a * (a * 6 - 15) + 10), b * b * b * (b * (b * 6 - 15) + 10), c * c * c * (c * (c * 6 - 15) + 10); s = 0.
+                for q in range(8):
+                    u, v, w = q & 1, (q >> 1) & 1, q >> 2
+                    h = ((i + u) * 73856093) ^ ((j + v) * 19349663) ^ ((k + w) * 83492791) ^ (seed * 2654435761); h &= 0xffffffff; h = ((h ^ (h >> 15)) * 2246822519) & 0xffffffff; h = ((h ^ (h >> 13)) * 3266489917) & 0xffffffff; h ^= h >> 16
+                    s += (h / 2147483648. - 1.) * (a if u else 1 - a) * (b if v else 1 - b) * (c if w else 1 - c)
+                out[n] = s
+            return out
+        _value = f
+    return f(p.reshape(-1, 3), seed).reshape(p.shape[:-1])
+
+
+def pits(h, at, size, deep, mx, my):
+    """Press round pits into a height map. Places in texels, sizes in millimetres."""
+    from numba import njit
+    @njit(cache=False)
+    def go(h, at, size, deep, mx, my):
+        H, W = h.shape
+        for n in range(len(at)):
+            x, y = at[n]; i, j = int(y), int(x)
+            if i < 0 or j < 0 or i >= H or j >= W: continue
+            ax, ay = mx[i, j], my[i, j]; rx, ry = int(2.4 * size[n] / ax) + 1, int(2.4 * size[n] / ay) + 1
+            for a in range(max(0, i - ry), min(H, i + ry + 1)):
+                for b in range(max(0, j - rx), min(W, j + rx + 1)):
+                    d = (((b + .5 - x) * ax) ** 2 + ((a + .5 - y) * ay) ** 2) / size[n] ** 2
+                    if d < 5.8: h[a, b] -= deep[n] * (np.exp(-d) - .28 * np.exp(-d * .42))
+    go(h, at, size, deep, mx, my)
+
+
+# How each skin has lived: lines, pores, freckles, blood near the surface, brown patches, beard, and the photographs it borrows from.
+LIFE = dict(elena=dict(lines=.50, pores=.85, freckle=.35, blood=1.0, patch=.8, beard=0., photo='young_caucasian_female/young_lightskinned_female_diffuse', old='middleage_caucasian_female/middleage_lightskinned_female_diffuse', seed=3),
+            marcus=dict(lines=.55, pores=1.15, freckle=.12, blood=.75, patch=1.0, beard=1., photo='young_african_male/young_darkskinned_male_diffuse', old='middleage_african_male/middleage_darkskinned_male_diffuse', seed=8),
+            marta=dict(lines=1.0, pores=.95, freckle=1.0, blood=1.25, patch=.9, beard=0., photo='../../skins/skins/toigo_light_skin_female_ginger/young_lightskinned_female_diffuse_ginger', old='old_caucasian_female/old_lightskinned_female_diffuse', seed=5))
+RED = ['young_caucasian_female/young_lightskinned_female_diffuse', 'young_caucasian_female2/young_lightskinned_female_diffuse2', 'young_asian_female/young_lightskinned_female_diffuse3', 'young_caucasian_male2/young_lightskinned_male_diffuse2', 'middleage_caucasian_female/middleage_lightskinned_female_diffuse']
+
+
+def maps(part, parts, name, fit, data, out, brow=None):
+    """Bake the three pictures of one head and give its vertices their new places."""
+    from PIL import Image
+    from scipy.ndimage import gaussian_filter as blur, map_coordinates
+    from scipy.spatial import cKDTree
+    life = LIFE[name]; rng = np.random.default_rng(life['seed']); raw, f = part['uv'], part['f']; at, head, throat = layout(raw, f)
+    S = Sheet(at, f); on = S.on; UV = S.bake(raw); P = S.bake(part['r']) * 1000; lip = np.clip(S.bake(part['lip']), 0, 1)      # millimetres from between the eyes
+    # Millimetres to a texel, each way.
+    def pace(axis):
+        d = np.linalg.norm(np.gradient(P, axis=axis), axis=-1); d = np.where(on, d, np.nan); m = np.nanmedian(d); return np.clip(blur(np.nan_to_num(np.clip(d, m * .2, m * 6), nan=m), 6), .05, 1.5)
+    mx, my = pace(1), pace(0); k = on & (P[..., 0] > 10); print('texel', np.median(mx[k]).round(3), np.median(my[k]).round(3), 'mm')
+    def photo(n):
+        im = np.asarray(Image.open(os.path.normpath(f'{data}/sys/skins/{n}.png')).convert('RGB')).astype(float) / 255; H, W = im.shape[:2]; im = np.where(im > .04045, ((im + .055) / 1.055) ** 2.4, im / 12.92)
+        return np.stack([map_coordinates(im[..., k], [(1 - UV[..., 1]) * H - .5, UV[..., 0] * W - .5], order=1, mode='nearest') for k in range(3)], -1)
+    # Brown and red parted by what each takes from red and green light.
+    def parted(im):
+        r, g = -np.log(np.maximum(im[..., 0], .004)), -np.log(np.maximum(im[..., 1], .004)); D = .35 * 1. - .15 * .65
+        return (r * 1. - .15 * g) / D, (.35 * g - .65 * r) / D
+    # Landmarks.
+    r = part['r'] * 1000
+    # The red of the lips as five photographs agree on it. It follows the ridge of the figure's mouth.
+    raws = [np.asarray(Image.open(os.path.normpath(f'{data}/sys/skins/{n}.png')).convert('RGB')).astype(float) for n in RED]; im = np.mean(raws, 0); H_, W_ = im.shape[:2]
+    rosy = [map_coordinates(im[..., k], [(1 - UV[..., 1]) * H_ - .5, UV[..., 0] * W_ - .5], order=1, mode='nearest') for k in (0, 1)]; rosy = blur(np.log(np.maximum(rosy[0], 1) / np.maximum(rosy[1], 1)), 1.6)
+    lip = smooth(rosy, .235, .43) * smooth(lip, .45, .8); part['lip'] = map_coordinates(lip, [at[:, 1] - .5, at[:, 0] - .5], order=1) * (part['lip'] > .4)
+    mid = abs(r[:, 2]) < 14; tip = r[np.argmax(np.where(mid & (r[:, 1] > -60), r[:, 0], -99))]; lips = r[(part['lip'] > .5) & head]; mouth = np.array([lips[:, 0].max(), lips[:, 1].mean(), lips[:, 2].mean()]); half = np.ptp(lips[:, 2]) / 2
+    ear = r[np.argmax(np.where(r[:, 1] > -60, r[:, 2], 0))]; low = r[mid & (r[:, 0] > mouth[0] - 25)][:, 1].min(); print('nose', tip.round(), 'mouth', mouth.round(), half.round(), 'chin', round(low), 'ear', ear.round())
+    side = abs(P[..., 2]); p2 = np.stack([side, P[..., 1]], -1); front = smooth(P[..., 0], mouth[0] - 75, mouth[0] - 45)
+    # Distance to the opening of the lids, so that painted lashes and whites go.
+    lids = cKDTree(part['rim']); L = np.full(on.shape, 40.); w = (side < 60) & (abs(P[..., 1]) < 28); L[w] = lids.query(P[w] / 1000)[0] * 1000
+    clean = 1 - smooth(L, 2.0, 7.0)                                      # one where the photographs show an eye
+    def calm(a, s=22):
+        k = (1 - clean) * on + 1e-6; return a * (1 - clean) + clean * blur(a * k, s) / blur(k, s)
+
+    # Pigment -------------------------------------------------------------
+    red = 0
+    for n in RED:
+        m, h = parted(photo(n)); red = red + h / len(RED)
+    red = calm(red); lipless = np.where(lip > .02, np.nan, red); k = np.isfinite(lipless) * on * 1.; red0 = np.where(lip > .02, blur(np.nan_to_num(lipless) * k, 14) / np.maximum(blur(k, 14), 1e-3), red); base = np.median(red0[(front > .9) & (lip < .01) & on]); red0 = np.clip(red0 - base, -1.2, 1.6)
+    m, h = parted(photo(life['photo'])); m, h = calm(m), calm(h); band = lambda a, lo, hi: blur(a, lo) - blur(a, hi)
+    fine = np.clip(band(m, .8, 26), -.8, .8); veins = np.clip(band(h, 1.2, 22), -.8, .8)
+    n1, n2, n3 = value(P / 9., 1), value(P / 3.1, 2), value(P / 1.15, 3)
+    nose = blob(p2, [0, tip[1] + 1], [13, 10]); wing = blob(p2, [16, tip[1] - 3], [6, 8]); cheek = blob(p2, [37, tip[1] + 2], [20, 17]); chin = blob(p2, [0, low + 12], [15, 10]); ears = smooth(side, ear[2] - 12, ear[2] - 4) * smooth(P[..., 1], -48, -40)
+    under = blob(p2, [30, -15], [15, 6]); lidup = blob(p2, [31, 8], [17, 6]) ; brow_ = blob(p2, [0, 48], [60, 26]); jaw = smooth(P[..., 1], low + 26, low + 2) * front; around = np.clip(blob(p2, [0, mouth[1]], [32, 15]) - lip, 0, 1)
+    blood = .55 * red0 + .55 * veins + life['blood'] * (.55 * nose + .45 * wing + .42 * cheek * (1 + .35 * n1) + .22 * chin + .75 * ears + .20 * lidup + .18 * under) - .22 * brow_ - .16 * jaw - .10 * around + .10 * n1 + .13 * n2 + .11 * n3
+    edge = np.exp(-(L / 1.5) ** 2); blood += .8 * edge; upper = np.exp(-(L / .9) ** 2) * (P[..., 1] > 0)
+    brown = .75 * fine * life['patch'] + .06 * n1 + .05 * n2 + .05 * n3 + .22 * under + .16 * lidup + .14 * around - .10 * cheek + .10 * brow_ * .5
+    # Freckles: many small ones where the sun falls, a few moles.
+    tri = np.linalg.norm(np.cross(r[f[:, 1]] - r[f[:, 0]], r[f[:, 2]] - r[f[:, 0]]), axis=1) * (at[f].max(1) - at[f].min(1) > 0).all(1)
+    def strew(n, chance):
+        i = rng.choice(len(f), n, p=tri / tri.sum()); u = rng.random((n, 2)); u[u.sum(1) > 1] = 1 - u[u.sum(1) > 1]; b = np.c_[1 - u.sum(1), u]; q = (r[f[i]] * b[..., None]).sum(1); k = rng.random(n) < chance(q); return q[k], (at[f[i]] * b[..., None]).sum(1)[k]
+    sun = lambda q: np.clip(1.2 * blob(np.c_[abs(q[:, 2]), q[:, 1]], [24, tip[1] + 8], [30, 20]) + .35 * blob(np.c_[abs(q[:, 2]), q[:, 1]], [0, 40], [60, 30]), 0, 1) * (q[:, 0] > mouth[0] - 70)
+    spots = np.zeros(on.shape); q, a = strew(int(9000 * life['freckle']), sun); n = len(q)
+    if n: pits(spots, a, np.clip(rng.lognormal(np.log(.62), .38, n), .3, 1.9), rng.uniform(.15, .8, n), mx, my)
+    q, a = strew(150, lambda q: np.where(q[:, 1] < 40, .11, 0)); pits(spots, a, np.clip(rng.lognormal(np.log(.8), .3, len(q)), .5, 1.6), rng.uniform(.8, 1.9, len(q)), mx, my)
+    brown += np.clip(-spots, 0, 2.2) * (1 - lip) * .9
+    # The hairs of a shaved beard lie under the skin and darken it.
+    beard = life['beard'] * np.clip(smooth(P[..., 1], mouth[1] + 16, mouth[1] - 4) * smooth(side, 78, 58) * front - .0 + blob(p2, [0, mouth[1] + 11], [24, 6]), 0, 1) * (1 - smooth(lip, .0, .3)) * smooth(P[..., 1], low - 34, low - 8)
+    if life['beard']:
+        stub = np.zeros(on.shape); q, a = strew(60000, lambda q: (q[:, 1] < mouth[1] + 18) * 1.); pits(stub, a, rng.uniform(.13, .20, len(q)), rng.uniform(.5, 1.1, len(q)), mx, my); brown += beard * (.34 + .8 * np.clip(-stub, 0, 1.3))
+    # A darker ground under the hairs of the brow, and scalp under the hair.
+    if brow is not None:
+        t = cKDTree(np.vstack([brow[:, :3], brow[:, 3:]])); w = (P[..., 1] > 2) & (P[..., 1] < 60) & (side < 75) & on; d = np.full(on.shape, 99.); d[w] = t.query(P[w] / 1000)[0] * 1000; brown += .85 * np.exp(-(d / 1.5) ** 2) * (.72 + .28 * n3)
+    brown += .9 * upper
+    red_lip = smooth(lip + (.10 * n2 + .08 * n3) * (lip > .02) * (lip < .98), .12, .80); red_lip = blur(red_lip, 2.4)
+
+    # Relief, in millimetres ----------------------------------------------
+    h = .030 * value(P / 2.3, 4) + .016 * value(P / 1.1, 5) + .055 * value(P / 6.5, 6)
+    oily = np.clip(nose + .8 * wing + .55 * blob(p2, [0, 40], [38, 24]) + .55 * chin + .45 * blob(p2, [22, tip[1] + 6], [14, 16]), 0, 1)
+    # Fine furrows between small plates of skin.
+    seeds, _ = strew(150000, lambda q: (q[:, 0] > -95) * 1.); t = cKDTree(seeds); w = on & (P[..., 0] > mouth[0] - 110); d, _ = t.query(P[w], k=2, workers=2); g = np.zeros(on.shape); g[w] = np.exp(-((d[:, 1] - d[:, 0]) / .16) ** 2); h -= .020 * g * (1 - red_lip) * (.7 + .3 * value(P / 14., 9))
+    q, a = strew(130000, lambda q: (q[:, 0] > mouth[0] - 85) * np.clip(.28 + .72 * np.clip(blob(np.c_[abs(q[:, 2]), q[:, 1]], [16, tip[1] + 4], [24, 22]) + .5 * blob(np.c_[abs(q[:, 2]), q[:, 1]], [0, 42], [45, 26]) + .5 * blob(np.c_[abs(q[:, 2]), q[:, 1]], [0, low + 12], [16, 11]), 0, 1), 0, 1))
+    z = np.clip(blob(np.c_[abs(q[:, 2]), q[:, 1]], [10, tip[1] + 2], [17, 15]) + .7 * blob(np.c_[abs(q[:, 2]), q[:, 1]], [26, tip[1] + 4], [14, 14]), 0, 1); shy = np.exp(-(lids.query(q / 1000)[0] * 1000 / 7) ** 2)
+    pits(h, a, (.13 + .13 * z) * rng.uniform(.75, 1.35, len(q)), life['pores'] * (.026 + .050 * z) * rng.uniform(.4, 1.5, len(q)) * (1 - .8 * shy), mx, my)
+    # Lines that photographs of older faces show in the same places: at the eye, beside the nose, across the brow.
+    lum = calm(np.log(np.maximum(photo(life['old']).mean(-1), .003)), 14) * 1.; crease = np.clip(-band(lum, 1.1, 7.), 0, .5); old = blur(crease, .8) * smooth(P[..., 0], mouth[0] - 80, mouth[0] - 60) * (1 - smooth(lip, 0, .2)) * smooth(L, 1., 3.) * (1 - .8 * ears)
+    h -= life['lines'] * 1.1 * old
+    # Lines made by squinting into the sun: a fan from the outer corner, two folds under the lid.
+    for k in (-1, 1):
+        q = part['rim']; q = q[np.sign(q[:, 2]) == k] * 1000; o = q[np.argmax(abs(q[:, 2]))]; u, v = (side - abs(o[2])), P[..., 1] - o[1]; own = (np.sign(P[..., 2]) == k) & (u > -26) & (u < 30) & (abs(v) < 30)
+        rr, th = np.hypot(u + 5, v), np.arctan2(v, u + 5)
+        for th0, dp, ln in ((.62, .5, 15), (.30, .9, 19), (-.04, 1., 21), (-.36, .8, 18), (-.70, .45, 14)):
+            c_ = th0 + rng.normal(0, .05) + .010 * (rr - 9); h -= own * life['lines'] * .10 * dp * np.exp(-((th - c_) * rr / .34) ** 2) * smooth(rr, 6, 10) * smooth(rr, ln, ln - 8)
+        for dv, dp in ((5.6, .8), (8.8, .6)):
+            y0 = -dv - 3.2 * np.sqrt(np.clip(1 - ((u + 15) / 17) ** 2, 0, 1)); h -= own * life['lines'] * .075 * dp * np.exp(-((v - y0) / .42) ** 2) * smooth(abs(u + 15), 16, 9)
+    # Rings of the neck.
+    for y0, dp in ((low - 26, .10), (low - 47, .08)): h -= dp * np.exp(-((P[..., 1] - y0 - .10 * side + 1.6 * n1) / 1.5) ** 2) * smooth(P[..., 1], low - 8, low - 18) * (.5 + .5 * n1)
+    # Lips: creases run from the wet line out to the edge, deeper on the lower lip.
+    hz = P[..., 2] - mouth[2]; lower = smooth(P[..., 1], mouth[1] + 1.5, mouth[1] - 1.5); s = hz * (1 - .10 * (P[..., 1] - mouth[1]) / 6 * np.sign(.5 - lower)) + .35 * value(P / 2.2, 11); one = lambda x, k: value(np.stack([x, x * 0 + k, x * 0 + .5], -1), 12)
+    c1 = np.exp(-(one(s / 1.25, 3.) / .20) ** 2); c2 = np.exp(-(one(s / .62, 7.) / .24) ** 2); body = red_lip * smooth(abs(hz), half + 1, half - 7)
+    h -= body * (.115 * c1 + .050 * c2) * (.75 + .4 * lower) * (.6 + .4 * value(P / 3.5, 13)); h += .10 * blur(np.exp(-((lip - .42) / .20) ** 2) * (lip > .02), 1.5) * smooth(abs(hz), half, half - 12)
+    if life['beard']: h += beard * .05 * np.clip(-stub, 0, 1.2)
+    h *= 3.; h = h * on + blur(h, 3) * ~on; across = np.gradient(h, axis=1) / mx; up = -np.gradient(h, axis=0) / my; far = ~on & (blur(on * 1., 2) < .02); across[far] = up[far] = 0
+    print('slope', np.percentile(abs(across[on]), [50, 90, 99]).round(3), 'height', np.percentile(h[on], [1, 50, 99]).round(3))
+    hollow = np.clip(-band(h, .6, 5.), 0, .12) / .12
+
+    # Shade ----------------------------------------------------------------
+    Q = Sheet(at, f, 4); p, nrm = Q.bake(part['p']), Q.bake(part['n']); nrm /= np.maximum(np.linalg.norm(nrm, axis=-1, keepdims=True), 1e-9); import trimesh
+    from trimesh.ray.ray_pyembree import RayMeshIntersector
+    V, F, o = [], [], 0
+    for mat, a in parts.items():
+        for b in a:
+            if mat not in ('strand', 'eye', 'locks', 'vest') and (b['p'][:, 1].max() > .35): V.append(b['p']); F.append(b['f'] + o); o += len(b['p'])
+    ray = RayMeshIntersector(trimesh.Trimesh(np.vstack(V), np.vstack(F), process=False)); w = Q.on; pp, nn = p[w], nrm[w]; tt = np.cross(nn, np.where(abs(nn[:, 1:2]) < .9, [[0, 1., 0]], [[1., 0, 0]])); tt /= np.linalg.norm(tt, axis=1, keepdims=True); ss = np.cross(nn, tt); acc = np.zeros(len(pp)); N = 72
+    for i in range(N):
+        u = (i + rng.random(len(pp))) / N; a_ = rng.random(len(pp)) * 2 * np.pi; rr = np.sqrt(u); d = tt * (rr * np.cos(a_))[:, None] + ss * (rr * np.sin(a_))[:, None] + nn * np.sqrt(1 - u)[:, None]; org = pp + nn * .0004
+        loc, ri, _ = ray.intersects_location(org, d, multiple_hits=False); x = np.full(len(pp), 9.); x[ri] = np.linalg.norm(loc - org[ri], axis=1); acc += np.clip(x / .16, 0, 1) ** .7
+    open_ = np.zeros(w.shape); open_[w] = acc / N
+    # Flesh: how far a ray travels inside before it leaves on the other side.
+    solid = RayMeshIntersector(trimesh.Trimesh(part['p'], f, process=False)); thick = np.zeros(len(pp)); M = 24
+    for i in range(M):
+        u = (i + rng.random(len(pp))) / M * .35; a_ = rng.random(len(pp)) * 2 * np.pi; rr = np.sqrt(u); d = -(nn * np.sqrt(1 - u)[:, None] + tt * (rr * np.cos(a_))[:, None] + ss * (rr * np.sin(a_))[:, None]); org = pp - nn * .0003
+        loc, ri, _ = solid.intersects_location(org, d, multiple_hits=False); x = np.full(len(pp), .05); x[ri] = np.linalg.norm(loc - org[ri], axis=1); thick += np.exp(-x / .0042) / M
+    thin = np.zeros(w.shape); thin[w] = thick * (1 - np.exp(-(cKDTree(part['rim']).query(Q.bake(part['r'])[w])[0] / .015) ** 2)); near = Q.near; open_, thin = (blur(a[near[0], near[1]], s_) for a, s_ in ((open_, .9), (thin, 1.4)))
+    size = (WIDE // 2, HIGH // 2); grow = lambda a: np.asarray(Image.fromarray(a.astype('f')).resize(size, Image.BICUBIC)); less = lambda a: np.asarray(Image.fromarray(a.astype('f')).resize(size, Image.BOX))
+    oil = np.clip(.42 + .40 * oily + .22 * red_lip - .16 * cheek - .10 * beard + .07 * n1 + .10 * value(P / 24., 15), 0, 1)
+
+    to8 = lambda *a: (np.clip(np.stack(a, -1), 0, 1) * 255 + .5).astype('u1'); fill = lambda a: a[S.near[0], S.near[1]]
+    scale = lambda a, k: fill(.5 + a * k)
+    os.makedirs(out, exist_ok=True)
+    Image.fromarray(to8(scale(brown, .22), scale(blood, .22), fill(red_lip * .9 + .0 * hollow))).save(f'{out}/{name}.webp', quality=92, method=6)
+    Image.fromarray(np.hstack([to8(.5 + across * .625)[..., 0], to8(.5 + up * .625)[..., 0]])).save(f'{out}/{name}-relief.webp', quality=88, method=6)
+    Image.fromarray(to8(grow(open_), grow(np.clip(thin * 1.25, 0, 1)), less(oil))).save(f'{out}/{name}-shade.webp', quality=88, method=6)
+    part['uv'] = np.stack([at[:, 0] / WIDE, 1 - at[:, 1] / HIGH], 1)
+    # What lies in the sockets and the mouth reads one dark, wet corner of the sheet.
+    part['c'][:, 3] = (head | throat) * 1.
+    # How tightly the head is rounded at each point, one over millimetres in thirds.
+    own, g = part['own'], part['whole']; q = np.zeros((own.max() + 1, 3)); nq = q.copy(); q[own], nq[own] = part['p'] * 1000, part['n']; e = np.unique(np.sort(np.concatenate([g[:, [0, 1]], g[:, [1, 2]], g[:, [2, 0]]]), 1), axis=0)
+    d = q[e[:, 0]] - q[e[:, 1]]; k = ((nq[e[:, 0]] - nq[e[:, 1]]) * d).sum(1) / np.maximum((d * d).sum(1), .04); bend, num = np.zeros(len(q)), np.zeros(len(q))
+    for a in (0, 1): np.add.at(bend, e[:, a], k); np.add.at(num, e[:, a], 1)
+    bend = abs(bend / np.maximum(num, 1))
+    for _ in range(5):
+        s_ = np.zeros(len(q)); np.add.at(s_, e[:, 0], bend[e[:, 1]]); np.add.at(s_, e[:, 1], bend[e[:, 0]]); bend = .4 * bend + .6 * s_ / np.maximum(num, 1)
+    part['c'][:, 1] = np.clip(bend[own] / .33, 0, 1); print('bend', np.percentile(bend, [10, 50, 90, 99]).round(3))
+    print({k: os.path.getsize(f'{out}/{name}{k}.webp') // 1024 for k in ('', '-relief', '-shade')}, 'KB')
+
+
+if __name__ == '__main__':
+    data, which, work, out = sys.argv[1], int(sys.argv[2]), sys.argv[3], sys.argv[4]
+    d = pickle.load(open(f'{work}/parts{which}.pkl', 'rb')); maps(d['parts']['skin'][0], d['parts'], d['spec']['name'], d['fit'], data, out, d.get('brow'))

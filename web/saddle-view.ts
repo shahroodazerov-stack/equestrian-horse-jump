@@ -19,6 +19,6 @@ export function headless(rider:Object3D,on:boolean){
  rider.userData.headless=on
  rider.traverse(o=>{
   const m=(o as Mesh).material as Material|undefined
-  if(m&&/^Rider (skin|eye|lash|hair|shell|hard|linen|collar)$/.test(o.name))m.colorWrite=m.depthWrite=!on
+  if(m&&/^Rider (skin|eye|strand|locks|hair|shell|hard|linen|collar)$/.test(o.name))m.colorWrite=m.depthWrite=!on
  })
 }
