@@ -1,0 +1,184 @@
+// One lesson while it is being ridden. It listens to the ride, chooses what
+// Hanneke says, sees whether the goal of the lesson is met, and when something
+// goes wrong it says what happened and asks for the fence again. It draws
+// nothing and touches no page, so the tests ride through it as a player does.
+import type {Course,P} from '../../content/courses'
+import {Happens,St,packAssists} from '../../content/ride-events'
+import type {Run} from '../run'
+import type {RideEvent} from '../sim'
+import {approach} from '../stride'
+import {placeBefore,rideFrom} from './lesson-again'
+import {afterStop,counted,goals,lent,lines,offMiddle,unbalanced,wrong,type View} from './lesson-words'
+import {judge,liftOf,type Judged,type Why} from './verdict'
+type Reason=Why|'past'|'order'|'lost'
+// What a lesson looks for beyond a fence that stays up. `first` is the fence
+// from which it comes again. Nothing said means the goal is met there.
+type Plan={of:number,counts?:(i:number)=>boolean,first?:(i:number)=>number,check?:(j:Judged,l:Lesson)=>{say:string,why:Reason}|undefined,line?:boolean}
+const asked:Record<number,number>={2:6,4:7,6:5}
+const strides:Record<number,number>={2:5,4:4}
+const plans:Plan[]=[
+ {of:5,line:true},
+ {of:3,check:j=>Math.abs(j.side??0)>.8?{say:offMiddle(j),why:'line'}:undefined},
+ {of:3,counts:i=>i>1,check:(j,l)=>{const p=l.power(j);return j.index>1&&p<.8?{say:unbalanced(Math.round(p*100),l.rich),why:'turn'}:undefined}},
+ {of:4,check:(j,l)=>(j.early??0)>(l.rich?.3:.12)?{say:wrong(j,'early',j.fence,''),why:'early'}:Math.abs(j.off??0)>.45?{say:wrong(j,j.off!<0?'deep':'long',j.fence,''),why:'deep'}:undefined},
+ {of:3,counts:i=>i%2===0,first:i=>i-1+i%2,check:(j,l)=>asked[j.index]&&l.ridden!==asked[j.index]?{say:counted(l.ridden,asked[j.index]),why:'deep'}:undefined},
+ {of:3,counts:i=>[2,4,5].includes(i),first:i=>i===2||i===4?i-1:i,check:(j,l)=>strides[j.index]&&l.ridden!==strides[j.index]?{say:counted(l.ridden,strides[j.index]),why:'deep'}:undefined},
+ {of:2,counts:i=>i===3||i===5,first:i=>i===3||i===5?i-1:i},
+ {of:7}
+]
+export const honest=7 // In the last lesson nobody takes the rider back.
+const readable=(text:string)=>.5+.22*text.replace(/\{\w+\}/g,'x').split(/\s+/).length
+export class Lesson{
+ rich:boolean
+ count=0                    // canter strides since the last landing
+ ridden=0                   // and between the last landing and the last take-off
+ met=new Set<number>()      // what is done of the goal
+ mistakes:{tick:number,why:Reason,said:string}[]=[]
+ hold=0                     // seconds the ride waits, so that a sentence can be read
+ back=0                     // how often it went back
+ private words='';private since=-9;private next='';private asking=-9
+ private note?:{text:string,until:number}
+ private due?:{at:number,lift?:RideEvent,stop?:RideEvent}
+ private away?:{at:number,tick:number,first:number,index:number,text:string,why:Reason}
+ private tries=new Map<number,number>();private helped?:{index:number,line:boolean,ask:boolean}
+ private gone=false;private gait=0;private from=0;private landing=-999;private progress=0;private moved=0
+ private bends:{at:number,to:number,way:-1|1}[];private far:number[]
+ constructor(public run:Run,public course:Course,public number:number,private horse='Orion',private look:()=>string=()=>'',private lend:(ask:boolean)=>void=()=>{}){
+  this.rich=run.version>=22
+  this.plan=plans[number];run.follow=!!this.plan.line
+  this.far=[0];for(let i=1;i<course.route.length;i++)this.far.push(this.far[i-1]+Math.hypot(course.route[i][0]-course.route[i-1][0],course.route[i][1]-course.route[i-1][1]))
+  this.bends=bendsOf(course.route,this.far)
+  // The very first jump cannot fail. He goes by himself if nobody asks.
+  if(number===0){this.helped={index:1,line:false,ask:true};lend(true)}
+ }
+ private plan:Plan
+ get t(){return this.run.s[0]/120}
+ // The power of the canter where the horse left the ground.
+ power(j:Judged){return this.rich&&j.impulsion!==undefined?Math.min(1,j.impulsion*1.35):j.balance??1}
+ // Every event of the ride, in the middle of a step: only write down.
+ event(e:RideEvent){
+  const s=this.run.s
+  if(e.type===Happens.Step&&s[6]>=3&&s[19]<0&&e.limb===(s[8]>0?0:2))this.count++
+  if(e.type===Happens.Landing){this.count=0;this.landing=this.t;this.due={at:s[0]+42,lift:liftOf(this.run.rec.events,e)}}
+  if(e.type===Happens.TakeOff){this.due=undefined;this.ridden=this.count;this.gone=!this.run.rec.steps.some(q=>q.input[5]&8&&q.tick>s[0]-150)}
+  if(e.type===Happens.Refusal)this.due={at:s[0]+4,stop:e}
+ }
+ // After every step or every picture, when the simulation stands still. True
+ // when the ride has gone back and the picture has to follow.
+ frame():boolean{
+  const {run,course:c}=this,s=run.s,t=this.t
+  if(run.finished)return false
+  if(s[5]!==this.gait){this.gait=s[5];this.from=t}
+  if(this.number===0){if(s[6]>0&&s[4]>.6)this.met.add(-1);if(s[6]===2)this.met.add(-2);if(s[6]>=3){this.met.add(-1);this.met.add(-2);this.met.add(-3)}}
+  if(this.away){
+   if(s[0]>=this.away.at)return this.again()
+   return false
+  }
+  if(this.due&&s[0]>=this.due.at){
+   const {lift,stop}=this.due;this.due=undefined
+   if(lift||stop)this.weigh(judge(run.rec,c,(stop??lift)!))
+   return false
+  }
+  if(s[25]>=0&&s[19]<0&&s[4]>2)this.stray();else this.moved=t
+  return false
+ }
+ // One fence is behind the pair, or in front of it and not jumped.
+ private weigh(j:Judged){
+  const {plan}=this,bad=!!j.fault
+  const lack=bad||this.helped?undefined:plan.check?.(j,this)
+  if(!bad&&!lack){
+   if(this.helped&&j.index>=this.helped.index)this.release()
+   // What the horse did alone lets the lesson go on, and is not the rider's.
+   if((this.number===0||(plan.counts?.(j.index)??true))&&!plan.check?.(j,this))this.met.add(j.index)
+   return
+  }
+  this.fail(j.index,j.fence,(lack?.why??j.why) as Reason,lack?.say??wrong(j,j.why,j.fence,this.horse,this.rich),j.lift?.tick??j.tick,bad&&!j.lift?100:70)
+ }
+ private fail(index:number,fence:string,why:Reason,text:string,tick:number,wait:number){
+  const n=(this.tries.get(index)??0)+1;this.tries.set(index,n);this.release()
+  this.mistakes.push({tick:this.run.s[0],why,said:text})
+  this.note={text,until:this.t+readable(text)+.6};this.words=text;this.since=this.t
+  if(this.number===honest)return
+  this.away={at:this.run.s[0]+wait,tick,first:this.plan.first?.(index)??index,index,text,why}
+ }
+ // Past the fence, to the wrong fence, or nowhere at all.
+ private stray(){
+  const {run,course:c}=this,s=run.s,i=s[24],g=c.g[i];if(!g)return
+  const x=s[1]-g.p[0],y=s[2]-g.p[1],along=x*g.d[0]+y*g.d[1],across=Math.abs(x*g.d[1]-y*g.d[0])
+  const far=this.far[run.j]??0;if(far>this.progress+.5){this.progress=far;this.moved=this.t}
+  const other=approach(c,s),name=String(g.num)
+  const why:Reason|undefined=g.k&&along>1.4&&along<7&&across<16&&this.headed(g.d)?'past':other&&other.index!==i&&other.index>0&&other.strides<1.8&&c.g[other.index].k?'order':this.t-this.moved>9?'lost':undefined
+  if(!why)return
+  this.moved=this.t
+  if(this.number===honest){if(g.k)this.note={text:wrong(undefined,why,name,this.horse),until:this.t+3};return}
+  this.fail(i,name,why,wrong(undefined,why,name,this.horse),s[0],why==='order'?1:40)
+ }
+ private headed=(d:P)=>Math.sin(this.run.s[3])*d[0]+Math.cos(this.run.s[3])*d[1]>.3
+ private again(){
+  const {tick,first,index,text,why}=this.away!,{run}=this;this.away=this.due=undefined
+  // Riding past costs a turn, so it comes again from before the turn.
+  const turned=['past','lost','line','angle','turn','order'].includes(why)
+  rideFrom(run,placeBefore(run,tick,first,turned?8:5))
+  this.back++;this.count=0;this.landing=this.t-9;this.gait=run.s[5];this.from=this.t-9;this.progress=this.far[run.j]??0;this.moved=this.t
+  const n=this.tries.get(index)??1
+  let help=''
+  if(n>=2){
+   const line=turned||n>3,ask=!turned||n>3
+   this.helped={index,line,ask}
+   if(line)run.follow=true
+   if(ask)this.lend(true)
+   help=(line&&ask?lent.all:line?lent.line:lent.ask)(this.horse)
+  }
+  this.hold=Math.max(1.5,Math.min(4.2,readable(help||text)-(help?0:.6)))
+  this.note={text:help||text,until:this.t+(help?2.6:.4)};this.words=this.note.text;this.since=this.t
+  return true
+ }
+ private release(){if(this.helped){this.helped=undefined;this.lend(false);this.run.follow=!!this.plan.line}}
+ // The horse does it alone this time.
+ get alone(){return !!this.helped?.line||!!this.plan.line}
+ view():View{
+  const {run,course:c}=this,s=run.s,i=s[24],near=approach(c,s),mine=near&&near.index===i?near:undefined,at=this.far[run.j]??0
+  const bend=this.bends.find(b=>b.to>at+2.5),far=bend?bend.at-at:999
+  const next=c.g[i]?.k?i:c.g.length-1,fences=c.g.filter(g=>g.k).length
+  return {horse:this.horse,look:this.look(),gait:s[5],canter:s[5]>=3,in:this.t-this.from,started:s[25]>=0,next:s[25]<0?1:next,last:fences,
+   strides:mine&&s[25]>=0?mine.strides:Infinity,ready:!!mine?.ready&&mine.last,landed:this.t-this.landing,turn:bend&&far<3.5?bend.way:0,far,miss:this.rich&&mine?s[St.Miss]:0,rich:this.rich,alone:this.gone}
+ }
+ // The line on the screen now.
+ say():string{
+  const s=this.run.s,t=this.t
+  if(this.run.finished)return ''
+  if(this.note){if(t<this.note.until)return this.words=this.note.text;this.note=undefined}
+  if(s[28]&&s[5]<3&&s[4]<1.2&&this.number===honest)return this.words=afterStop()
+  const l=lines[this.number](this.view()),text=typeof l==='string'?l:'now' in l?l.now:l.stay
+  if(s[19]>=0)return this.words=typeof l!=='string'&&'stay' in l?text:''
+  if(text===this.words){this.asking=t;this.next=text;return text}
+  if(text!==this.next){this.next=text;this.asking=t}
+  // No flicker, and nothing goes before it can be read.
+  const stood=!this.words||t-this.since>Math.min(3,.6*readable(this.words))
+  if(typeof l!=='string'&&'now' in l||stood&&t-this.asking>=.12){this.words=text;this.since=t}
+  return this.words
+ }
+ // The goal at the edge of the picture, with a number or a level that lives.
+ goal():{text:string,of:number,done:number,number?:string,level?:number,enough?:number}{
+  const s=this.run.s,base={text:goals[this.number],of:this.plan.of,done:Math.min(this.plan.of,this.met.size)}
+  if(this.number===4&&s[24]%2===0&&s[25]>=0&&this.run.course.g[s[24]]?.k||this.number===5&&strides[s[24]])return {...base,number:this.count?String(this.count):''}
+  if(this.number===2)return {...base,level:this.rich?Math.min(1,s[St.Impulsion]*1.35):s[11],enough:.8}
+  return base
+ }
+ get done(){return this.run.s[29]===1&&!this.run.s[27]}
+}
+
+
+// Where the line bends, from and to, in metres along it. A gentle curve counts
+// as one bend.
+function bendsOf(route:P[],far:number[]){
+ const all:{at:number,to:number,way:-1|1}[]=[]
+ for(let i=1;i<route.length-1;i++){
+  const [a,b,d]=[route[i-1],route[i],route[i+1]],cross=(b[0]-a[0])*(d[1]-b[1])-(b[1]-a[1])*(d[0]-b[0]),size=Math.hypot(b[0]-a[0],b[1]-a[1])*Math.hypot(d[0]-b[0],d[1]-b[1])
+  if(!size||Math.abs(cross)/size<.012)continue
+  const way=cross<0?1:-1,last=all.at(-1)
+  if(last&&last.way===way&&far[i]-last.to<4)last.to=far[i];else all.push({at:far[i],to:far[i],way})
+ }
+ return all
+}
+export const helpOf=(run:Run,ask:boolean)=>run.version>=22?packAssists({eye:ask?2:1,takeOff:ask,balance:false,seat:true}):ask?0:1

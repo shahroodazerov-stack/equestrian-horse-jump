@@ -1,9 +1,10 @@
 import {tr} from '../../../content/text'
 import {coursesAt} from '../../../content/circuit'
 import {Course,intro,schooling} from '../../../content/courses'
-import {lessons as course4} from '../../../content/lessons'
+import {lessons as courses8} from '../../../content/lessons'
 import {programs} from '../../competition'
 import {front} from '../../interface/front'
+import {following,learned} from '../../interface/lesson-book'
 import {ui} from '../../ui'
 import {on} from '../actions'
 import {quality,settings} from '../apply'
@@ -18,13 +19,13 @@ export function goHome(){
  quality(true);app.view.prepare(schooling,0,false,app.cfg.quality!==1&&!app.view.software,app.view.software);app.view.land.board('0:00.00','0',tr`ATHENS`,'MARKOPOULO');app.menuDirty=true
  front()
 }
-// The next step of the riding lesson, until all four are ridden clear.
-export const passed=(c:Course)=>Object.entries(app.disk.best).some(([k,v])=>k.startsWith(c.id+'-')&&v>=0&&v<10000)
-export const nextLesson=()=>course4.findIndex(c=>!passed(c))
+// The next step of the riding lesson, until all eight are ridden clear.
+export const passed=(c:Course)=>learned(app.disk.best,courses8.indexOf(c))
+export const nextLesson=()=>following(app.disk.best)
 export const quickCourse=()=>app.disk.rides[0]?.c??intro
 export function startLesson(n:number){
  app.lessonAt=n
- app.round=undefined;app.course=course4[n];app.briefFrom='train';app.rehearsal=true
+ app.round=undefined;app.course=courses8[n];app.briefFrom='train';app.rehearsal=true
  app.rideStart=0;app.wide=false;app.planned=undefined;app.withGhost=false;begin()
 }
 export function resumable(){

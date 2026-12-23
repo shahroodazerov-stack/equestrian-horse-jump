@@ -210,38 +210,42 @@ try{
   await p.context().close()
  }
  if(!only||only==='lesson'){
-  // A new player's first minutes: four rounds on the marks alone. Steering is
-  // left to the horse, so this checks the timing the marks teach.
+  // The eight lessons on the marks alone. Steering is left to the horse, so
+  // this checks the timing the marks teach. The hands never hold anything, so
+  // some lessons go back a few seconds and then let the horse do it.
   const p=await open()
   await p.evaluate(()=>window.ride())
   await act(p,'lesson')
-  for(let n=0;n<4;n++){
+  for(let n=0;n<8;n++){
    await p.waitForFunction(()=>window.still.draws>5&&document.querySelector('#hud'))
    if(await p.locator('#card').count())assert.match(await p.locator('#card').textContent(),new RegExp('Lesson '+(n+1)))
-   await p.keyboard.press('KeyW');await p.keyboard.press('KeyL')
-   await p.evaluate(()=>{window.warp=3})
-   await p.locator('.stats .stat').first().waitFor({timeout:60000});await p.evaluate(()=>{window.warp=1})
+   // In the first one a press is a gait, and the horse keeps to the track.
+   for(let k=0;k<(n?1:3);k++)await p.keyboard.press('KeyW')
+   if(n)await p.keyboard.press('KeyL')
+   assert.equal(await p.locator('#goal').count(),n<7?1:0,'The goal of lesson '+(n+1));assert.ok(await p.locator('.strap').isVisible()===(n===7))
+   await p.evaluate(()=>{window.warp=5})
+   await p.locator('.stats .stat').first().waitFor({timeout:90000});await p.evaluate(()=>{window.warp=1})
    assert.equal(await heading(p),'Clear','Lesson '+(n+1))
    await sound(p,'Lesson result '+(n+1))
    // What she says, one press for the rest of it, and every fence on it.
    assert.match(await p.locator('.report blockquote').innerText(),/\d|jumps/)
-   if(n===3){
-    await act(p,'whole');assert.equal(await p.locator('.fencerow').count(),8);assert.equal(await p.locator('.courseplan .jump').count(),10)
+   if(n===7){
+    await act(p,'whole');assert.equal(await p.locator('.fencerow').count(),7);assert.equal(await p.locator('.courseplan .jump').count(),10)
     await sound(p,'The whole report');await reach(p,'The whole report')
     await act(p,'part1');assert.ok(await p.locator('.timerow').count()>5);await sound(p,'Where the time went')
     await act(p,'part0');await p.locator('.fencerow').first().click();await p.waitForSelector('#seek')
-    await p.keyboard.press('Escape');assert.equal(await p.locator('.report.whole .fencerow').count(),8,'Back from the replay the report lies open as before')
+    await p.keyboard.press('Escape');assert.equal(await p.locator('.report.whole .fencerow').count(),7,'Back from the replay the report lies open as before')
     await act(p,'whole')
    }
    // The plate has the cursor: from the finish to the next start it is one key.
-   if(n<3){assert.equal(await at(p),'lesson'+(n+1));await p.keyboard.press('Enter')}
+   if(n<7){assert.equal(await at(p),'lesson'+(n+1));await p.keyboard.press('Enter')}
   }
   assert.ok(await p.locator('[data-act=circuit]').count(),'The lesson ends at the Grand Prix')
   assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem('last-stride-awards')).sort()),['first','lesson'])
   await act(p,'home');assert.equal(await p.locator('[data-act=lesson]').count(),0,'The lesson leaves the menu once it is done')
   assert.equal(await p.locator('.home nav button').count(),3,'Three lines, not more')
-  assert.match(await p.locator('[data-act=ride]').innerText(),/Schooling round/)
-  console.log('Lesson: four clear rounds on the marks')
+  assert.match(await p.locator('[data-act=ride]').innerText(),/A first course/)
+  console.log('Lesson: eight clear rounds on the marks')
   // Restarting is immediate and costs one key.
   await visit(p,['else','comp','quick0']);await act(p,'start')
   await p.waitForFunction(()=>window.still.draws>5&&document.querySelector('#hud'))

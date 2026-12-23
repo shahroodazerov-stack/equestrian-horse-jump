@@ -117,10 +117,14 @@ add('open','','inside',f=>tr`Clear, and ${f.inside} seconds inside the time. In 
 add('clear','','spare',f=>tr`Clear. The closest was ${f.fence}, with ${f.spare} to spare. Remember how that canter felt.`)
 add('clear','','inside',f=>tr`Clear, and ${f.inside} seconds inside the time. You can wait at ${f.fence} and still be inside.`)
 add('clear','','pace asked',f=>tr`Nothing fell and nothing shook. ${f.pace} metres a minute where the course asks ${f.asked}. The same again, please.`)
-// The lesson.
-add('lesson','','pace',f=>tr`One fence, ${f.pace} metres a minute, and you asked at the right stride. Now two, with a turn between them.`)
-add('lesson','','straight',f=>tr`You had ${f.straight} metres straight before ${f.fence}. That is why it stayed up. Now we keep the balance in the turn.`)
-add('lesson','','balance',f=>tr`${f.balance} percent balance at ${f.fence}, out of a turn. Now a whole round, with the same canter.`)
+// The lessons, in their order. What it was, and what comes next.
+add('lesson','','pace',f=>tr`Walk, trot, canter and two jumps, at ${f.pace} metres a minute. More there is not. The rest is when. Next you steer.`)
+add('lesson','','count',f=>tr`${f.Count} fences, all in the middle. You looked before you turned. Now we watch the canter.`)
+add('lesson','','balance fence',f=>tr`${f.balance} percent balance at ${f.fence}, straight out of a turn. Remember how that feels. Now we count.`)
+add('lesson','','count',f=>tr`${f.Count} fences, each asked on the last stride. Now you make the stride longer and shorter.`)
+add('lesson','','',()=>tr`Six, seven, five. 24 metres stayed 24 metres. It was you who changed. Now with real fences.`)
+add('lesson','','',()=>tr`Five strides and four. You make them in the first stride after the landing, not in the last.`)
+add('lesson','','',()=>tr`Two doubles, in and out. The second fence is ridden in front of the first. Now a whole course.`)
 add('lesson','','count',f=>tr`${f.Count} jumps and nothing fell. You can go to a show. It will feel quicker there. It is not.`)
 // An early end.
 add('retired','','',f=>tr`You took ${f.horse} out after ${f.fence}. That is allowed. Walk, then come back to that one.`)
@@ -228,7 +232,7 @@ export function choices(a:Account,s:Scene):{kinds:[Kind,Matter|''][],facts:Facts
   plain(n>1?q.jumps:[first],{},...(n>1?[['many',q.matter]] as [Kind,Matter][]:[]),...(stopped?[['stop',q.matter]] as [Kind,Matter][]:[]),['one',q.matter])
  }
  if(a.clear&&s.lesson>=0){
-  const e=s.lesson===3?{count:inWords(a.jumps.length).toLowerCase(),Count:inWords(a.jumps.length)}:{}
+  const e={count:inWords(a.jumps.length).toLowerCase(),Count:inWords(a.jumps.length)}
   plain(a.jumps.slice(-1),e,['lesson',''])
   return out
  }
