@@ -29,10 +29,16 @@ const soles=new Map(actors.map(a=>{
   return [pick(k=>p.getX(k)),pick(k=>-p.getX(k)),pick(k=>p.getZ(k)-z),pick(k=>z-p.getZ(k))]
  })]
 }))
+// Skin on the middle line of the back where the studies glue their markers.
+const TOPLINE=[.30,-.05,-.33,-.42,-.56,-.78]
+const spots=new Map(actors.map(a=>{
+ const {position:p}=a.horse.geometry.attributes
+ return [a,TOPLINE.map(x=>{let best=0,d=9;for(let k=0;k<p.count;k++){if(p.getY(k)<1.45)continue;const e=Math.hypot(p.getX(k)-x,2*p.getZ(k));if(e<d){d=e;best=k}}return best})]
+}))
 // Level ground inside the cross-country field: a point where the hill has no slope.
 const level=[60,70];for(let i=0;i<4000;i++){const [u,v]=level,h=.05;level[0]+=40*(terrain(u+h,v)-terrain(u-h,v));level[1]+=40*(terrain(u,v+h)-terrain(u,v-h))}
 
-export type Sample={tick:number,phase:number,speed:number,lead:number,air:number,mask:number,joints:number[][],reach:number[],sole:T.Vector3[][],trunk:number,pelvis:number,neck:number,face:number,withers:number,croup:number,middle:number,head:number,far:number}
+export type Sample={tick:number,phase:number,speed:number,lead:number,air:number,mask:number,joints:number[][],reach:number[],sole:T.Vector3[][],trunk:number,pelvis:number,neck:number,face:number,withers:number,croup:number,middle:number,head:number,far:number,rear:{roll:number,yaw:number,bend:number,whole:number,swing:number,ribs:number,loin:number,croup:number,withers:number,hips:number[],hocks:number[],toes:number[]}}
 // Signed turn from one bone to the next, seen from the right side with the
 // nose to the right. Positive is a turn of the lower bone towards the nose.
 const turn=(a:T.Vector3,b:T.Vector3)=>Math.atan2(a.x*b.y-a.y*b.x,a.x*b.x+a.y*b.y)*deg
@@ -56,7 +62,13 @@ export function measure(actor:Actor,s:Float32Array,far:number):Sample{
  })
  const sole=soles.get(actor)!.map(four=>four.map(k=>{const p=horse.getVertexPosition(k,V());p.x+=far;return p}))
  const y=(n:string,x:number,h:number)=>V(x,h).applyMatrix4(bone(n)).y
- return {tick:s[0],phase:s[7],speed:s[4],lead:s[8],air:s[19],mask:s[15],joints,reach,sole,trunk:pitchOf(spine),pelvis:pitchOf(bone('Pelvis')),neck:pitchOf(bone('Neck')),face:pitchOf(bone('Poll')),
+ // Seen from above and from behind. Points on the skin of the topline: withers, the
+ // fifteenth rib, the third lumbar, the joint before the croup and the croup.
+ const on=(n:string,x:number,h:number,z=0)=>V(x,h,z).applyMatrix4(bone(n)),[W,R,L3,L,S]=spots.get(actor)!.map(k=>horse.getVertexPosition(k,V()))
+ const way=(a:T.Vector3,b:T.Vector3)=>Math.atan2(-(a.z-b.z),a.x-b.x)*deg,P=bone('Pelvis').elements,F=bone('Chest').elements,line=way(W,L)
+ const rear={roll:-Math.asin(P[9])*deg,yaw:Math.atan2(-P[2],P[0])*deg-line,bend:way(R,L)-way(W,R),whole:Math.atan2(-P[2],P[0])*deg-Math.atan2(-F[2],F[0])*deg,swing:-line,ribs:R.z-(W.z+L.z)/2,loin:L3.z-S.z,croup:S.z,withers:W.z,
+  hips:[-1,1].map(q=>on('Pelvis',-.50,1.50,.26*q).y),hocks:[0,2].map(i=>V().copy(binds[i][2]).applyMatrix4(bone(LEGS[i]+'Lower')).z),toes:[0,2].map(i=>s[50+4*i])}
+ return {rear,tick:s[0],phase:s[7],speed:s[4],lead:s[8],air:s[19],mask:s[15],joints,reach,sole,trunk:pitchOf(spine),pelvis:pitchOf(bone('Pelvis')),neck:pitchOf(bone('Neck')),face:pitchOf(bone('Poll')),
   withers:y('Spine',.2605,1.6344),croup:y('Pelvis',-.5402,1.6208),middle:y('Spine',.05,1.22),head:y('Poll',1.2594,1.8473),far}
 }
 
@@ -103,14 +115,14 @@ export function jump(index=3){
 // A mean with its deviation stands here as mean - deviation to mean + deviation.
 type Known=[number,number,string]
 export const REAL:Record<string,Record<string,Known>>={
- walk:{time:[1.2,1.4,'C'],foreDuty:[62,68,'C'],air:[0,0,'C'],trunk:[4,8,'A'],neckTurn:[10,18,'A'],headTurn:[4,10,'A'],neck:[7,13,'A'],face:[5,13,'A'],withers:[3.3,8,'A C'],croup:[7.9,12,'A C'],head:[8,16,'A C'],foreFetlock:[53,63,'D'],hindFetlock:[54,67,'D']},
- trot:{time:[.74,.82,'C'],foreDuty:[46,52,'C'],hindDuty:[37,43,'C'],air:[0,10,'C'],trunk:[1,3,'A'],neckTurn:[3,7,'A'],neck:[2,6,'A'],face:[3,7,'A'],withers:[8,10,'A C'],croup:[8,10,'A C'],head:[7,11,'A C'],foreFetlock:[76,89,'D'],hindFetlock:[84,94,'D']},
- canter:{time:[.55,.61,'B E'],foreDuty:[38,43,'B E'],hindDuty:[38,43,'B E'],trunk:[7,9,'A'],pelvis:[15,16,'G'],neckTurn:[8,16,'A'],headTurn:[8,14,'A'],neck:[5,11,'A'],face:[6,14,'A'],withers:[13,23,'A'],croup:[16,24,'A'],head:[18,28,'A'],knee:[80,96,'F']},
+ walk:{roll:[8.5,10.5,'G'],yaw:[7.7,9.7,'G'],bend:[10.5,13.5,'G'],pelvisTip:[6,8,'G'],loinAcross:[30,33,'O'],time:[1.2,1.4,'C'],foreDuty:[62,68,'C'],air:[0,0,'C'],trunk:[4,8,'A'],neckTurn:[10,18,'A'],headTurn:[4,10,'A'],neck:[7,13,'A'],face:[5,13,'A'],withers:[3.3,8,'A C'],croup:[7.9,12,'A C'],head:[8,16,'A C'],foreFetlock:[53,63,'D'],hindFetlock:[54,67,'D']},
+ trot:{roll:[5.9,12.9,'N'],yaw:[3.1,6.6,'N'],bend:[6,8.6,'G N'],pelvisTip:[5,10.5,'N'],loinAcross:[20,24,'O'],time:[.74,.82,'C'],foreDuty:[46,52,'C'],hindDuty:[37,43,'C'],air:[0,10,'C'],trunk:[1,3,'A'],neckTurn:[3,7,'A'],neck:[2,6,'A'],face:[3,7,'A'],withers:[8,10,'A C'],croup:[8,10,'A C'],head:[7,11,'A C'],foreFetlock:[76,89,'D'],hindFetlock:[84,94,'D']},
+ canter:{roll:[7,9.5,'G'],yaw:[5.2,7.2,'G'],bend:[8,10.6,'G'],swing:[5.5,8,'G'],time:[.55,.61,'B E'],foreDuty:[38,43,'B E'],hindDuty:[38,43,'B E'],trunk:[7,9,'A'],pelvis:[15,16,'G'],neckTurn:[8,16,'A'],headTurn:[8,14,'A'],neck:[5,11,'A'],face:[6,14,'A'],withers:[13,23,'A'],croup:[16,24,'A'],head:[18,28,'A'],knee:[80,96,'F']},
  'fast canter':{time:[.53,.56,'E'],foreDuty:[30,32,'E'],hindDuty:[30,32,'E'],trunk:[9,12,'I'],back:[7,9,'H'],withers:[17,20,'I']},
  gallop:{time:[.49,.52,'E'],foreDuty:[25,28,'E'],hindDuty:[26,29,'E'],trunk:[12,15,'I'],withers:[14,18,'I']}
 }
 const range=(v:number[])=>Math.max(...v)-Math.min(...v),mean=(v:number[])=>v.reduce((a,b)=>a+b,0)/v.length
-export type Result={speed:number,rate:number,stride:number,time:number,lead:number,order:{foot:string,at:number,contact:number,duty:number,slip:number,sink:number,float:number}[],air:number,split:number,joints:Record<string,{low:number,high:number,range:number,at:number}[]>,trunk:number,trunkUp:number,pelvis:number,back:number,neck:number,neckTurn:number,face:number,headTurn:number,withers:number,croup:number,head:number,headLow:number,withersLow:number,reach:number[][],jerk:{joint:string,deg:number,tick:number}}
+export type Result={speed:number,rate:number,stride:number,time:number,lead:number,order:{foot:string,at:number,contact:number,duty:number,slip:number,sink:number,float:number}[],air:number,split:number,joints:Record<string,{low:number,high:number,range:number,at:number}[]>,trunk:number,trunkUp:number,pelvis:number,back:number,neck:number,neckTurn:number,face:number,headTurn:number,withers:number,croup:number,head:number,headLow:number,withersLow:number,reach:number[][],rear:Record<string,number>,jerk:{joint:string,deg:number,tick:number}}
 // Whole strides from the footfalls of the first foot that lands after the suspension.
 export function study(all:Sample[]):Result{
  const n=all.length,starts:number[][]=LEGS.map((_,i)=>all.flatMap((q,k)=>k&&q.mask>>i&1&&!(all[k-1].mask>>i&1)?[k]:[]))
@@ -136,7 +148,10 @@ export function study(all:Sample[]):Result{
  const air=cut.filter(q=>!q.mask).length/cut.length,at=(f:(q:Sample)=>number,low=false)=>{const v=cut.slice(0,Math.round(one)).map(f);return v.indexOf(low?Math.min(...v):Math.max(...v))/one}
  const g=(f:(q:Sample)=>number)=>range(cut.map(f))
  return {speed,rate:1/time,stride:speed*time,time,lead:all[0].lead,order,air,split:canter?0:Math.max(...[[0,3],[1,2]].map(p=>{const [a,b]=p.map(i=>order.find(o=>o.i===i)!.at);return Math.abs(a-b)})),joints,trunk:g(q=>q.trunk),trunkUp:at(q=>q.trunk),pelvis:g(q=>q.pelvis),back:g(q=>q.pelvis-q.trunk),neck:g(q=>q.neck),neckTurn:g(q=>q.neck-q.trunk),face:g(q=>q.face),headTurn:g(q=>q.face-q.neck),withers:g(q=>q.withers),croup:g(q=>q.croup),head:g(q=>q.head),
-  headLow:at(q=>q.head,true),withersLow:at(q=>q.withers,true),reach:LEGS.map((_,i)=>[Math.min(...cut.map(q=>q.reach[i])),Math.max(...cut.map(q=>q.reach[i]))]),jerk}
+  headLow:at(q=>q.head,true),withersLow:at(q=>q.withers,true),reach:LEGS.map((_,i)=>[Math.min(...cut.map(q=>q.reach[i])),Math.max(...cut.map(q=>q.reach[i]))]),jerk,
+  // Hip points: how far the left one stands above the right one, there and back.
+  rear:{roll:g(q=>q.rear.roll),rollRight:at(q=>q.rear.roll),yaw:g(q=>q.rear.yaw),bend:g(q=>q.rear.bend),whole:g(q=>q.rear.whole),swing:g(q=>q.rear.swing),ribs:g(q=>q.rear.ribs)*1000,loinAcross:g(q=>q.rear.loin)*1000,croupAcross:g(q=>q.rear.croup)*1000,hips:g(q=>q.rear.hips[0]-q.rear.hips[1])*1000,
+   hocks:mean(cut.map(q=>q.rear.hocks[1]-q.rear.hocks[0]))*1000,toes:mean(cut.map(q=>q.rear.toes[1]-q.rear.toes[0]))*1000}}
 }
 
 // What a jump looks like from the outside: distances from the rail, times and
@@ -189,6 +204,12 @@ export function print(name:string,r:Result){
  put('withers up and down','withers',r.withers*100,'cm',1,'lowest at '+f2(r.withersLow))
  put('croup up and down','croup',r.croup*100,'cm')
  put('poll up and down','head',r.head*100,'cm',1,'lowest at '+f2(r.headLow))
+ put('pelvis rolls','roll',r.rear.roll,'°',1,'right side lowest at '+f2(r.rear.rollRight)+', hip points '+Math.round(r.rear.hips)+' mm up and down against each other')
+ put('pelvis turns','yaw',r.rear.yaw,'°')
+ put('pelvis tips on the trunk','pelvisTip',r.back,'°')
+ put('back bends sideways','bend',r.rear.bend,'°',1,'ribs '+Math.round(r.rear.ribs)+' mm out and back, '+r.rear.whole.toFixed(1)+' ° from the shoulders to the pelvis')
+ put('body swings','swing',r.rear.swing,'°',1,'croup '+Math.round(r.rear.croupAcross)+' mm across')
+ put('loin against croup','loinAcross',r.rear.loinAcross,'mm',0,'hocks '+Math.round(r.rear.hocks)+' mm apart, hind feet '+Math.round(r.rear.toes)+' mm')
  put('fore fetlock moves','foreFetlock',most(r.joints['fore fetlock']),'°',0)
  put('hind fetlock moves','hindFetlock',most(r.joints['hind fetlock']),'°',0)
  // A straight foreleg reads STRAIGHT in our skeleton, 180 in the laboratory.

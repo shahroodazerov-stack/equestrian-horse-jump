@@ -14,6 +14,7 @@ export const curl=(gaits:Gaits,fore:boolean)=>1-(fore?.52:.24)*gaits.walk
 // The leg folds as it leaves the ground behind and opens again as it reaches
 // forward. x is where the foot is, .699 m stands under the shoulder.
 export const folding=(x:number)=>1-.72*smooth((x-.72)/.42)
-export function swingLift(gaits:Gaits,preparation:number,loaded:number,air:boolean){
- return air?0:.6*gaits.canter*(1-.6*gaits.gallop)*loaded*(1-smooth((preparation-.5)/.4))
+// share is what this horse adds or takes off by its own way of going, at every gait.
+export function swingLift(gaits:Gaits,preparation:number,loaded:number,air:boolean,share=0,usual=.6){
+ return air?0:(usual*gaits.canter+share*(.35*gaits.walk+gaits.trot+.7*gaits.canter))*(1-.6*gaits.gallop)*loaded*(1-smooth((preparation-.5)/.4))
 }
