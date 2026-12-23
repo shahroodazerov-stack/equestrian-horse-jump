@@ -18,8 +18,9 @@ export type Load='hay'|'oats'|'balancer'
 const place={
  manger:[1.54,0,0],bench:[2.17,0,.70],turn:-.74,        // the bench stands across the way you look
  oats:[2.21,.52,.735],pellets:[2.46,.52,.965],hay:[1.94,.51,.485],
+ beside:[2.52,1.57,-1.02],face:[1.60,1.36,-.14],         // where one stands to give it something, and looks
  floor:.655,rim:.86                                     // inside of the trough
-}
+} as {manger:number[],bench:number[],turn:number,oats:number[],pellets:number[],hay:number[],beside:[number,number,number],face:[number,number,number],floor:number,rim:number}
 const feel={
  most:[4,5,3],                                          // scoops of each that fit into one feed
  near:.15,                                              // so close to a bucket the hand takes from it
@@ -47,7 +48,7 @@ export function feed(set:Stage,l:Loose,m:Manner,{heading=set.heading,at=V(),seed
  const wisp=thing('wisp'),mouth=new T.Group();mouth.position.set(1.372,1.462,0);mouth.add(wisp);l.head.add(mouth)
  // Falling oats.
  const many=170,grain=new T.InstancedMesh(new T.OctahedronGeometry(1,0),new T.MeshStandardMaterial({color:new T.Color(.55,.39,.18),roughness:.5}),many),drops=Array.from({length:many},()=>({p:V(0,-9,0),v:V(),spin:0,land:0}));grain.frustumCulled=false;grain.castShadow=true;set.world.add(grain);let next=0
- const s={time:0,phase:'fill' as 'fill'|'eat'|'done',near:0,back:0,idle:0,eat:0,pour:0,carry:undefined as Load|'treat'|undefined,treat:0,given:'',waited:true,asked:false,poured:0,level:0,over:0}
+ const s={time:0,phase:'fill' as 'fill'|'eat'|'done',near:0,back:0,idle:0,eat:0,pour:0,carry:undefined as Load|'treat'|undefined,treat:0,close:0,since:9,given:'',waited:true,asked:false,poured:0,level:0,over:0}
  const ration:[number,number,number]=[0,0,0],shown=[0,0,0],told=new Set<FeedSay>(),tell=(k:FeedSay)=>{if(!told.has(k)){told.add(k);say(k)}}
  const calm=settle(),ticks=ticking(),held=V();let lens:Lens={from:V(),to:V(),fov:36,open:.012},pose:ReturnType<Loose['pose']>|undefined,treat=''
  const world=(x:number,y:number,z:number)=>V(x,y,z).applyMatrix4(root),hand=V(),aim=V(),ray=new T.Raycaster(),q=V(),basis=new T.Matrix4(),turn=new T.Quaternion(),Z=V(0,0,1)
@@ -55,10 +56,12 @@ export function feed(set:Stage,l:Loose,m:Manner,{heading=set.heading,at=V(),seed
  function view():Lens{
   // Close by while there is work to do. Then two steps back, out of its way.
   const u=ease(s.over),to=V(1.50,.96,.20).lerp(V(1.18,1.02,0),u),a=mix(38,50,u)*PI/180,far=mix(1.40,2.5,u),rise=mix(24,9,u)*PI/180
-  return {from:world(to.x+far*cos(a)*cos(rise),to.y+far*sin(rise),to.z-far*sin(a)*cos(rise)),to:world(to.x,to.y,to.z),fov:mix(61,37,u),open:mix(.008,.014,u)}
+  // With a treat one steps up to its head, and stays a moment while it chews.
+  const v=ease(s.close),from=V(to.x+far*cos(a)*cos(rise),to.y+far*sin(rise),to.z-far*sin(a)*cos(rise)).lerp(V(...place.beside),v);to.lerp(V(...place.face),v)
+  return {from:from.applyMatrix4(root),to:to.applyMatrix4(root),fov:mix(mix(61,37,u),47,v),open:mix(.008,.014,max(u,v))}
  }
  function tick(dt:number,h:Hand,width:number,height:number){
-  s.time+=dt;lens=view()
+  s.time+=dt;s.since=s.carry==='treat'?0:s.since+dt;s.close=clip(s.close+(s.carry==='treat'||s.treat>0||s.since<1.6?dt/1.3:-dt/1.6));lens=view()
   const c=set.camera;c.position.copy(lens.from);c.fov=lens.fov;c.aspect=width/height;c.lookAt(lens.to);c.updateProjectionMatrix();c.updateMatrixWorld()
   ray.setFromCamera(new T.Vector2(h.x,h.y),c)
   // The hand runs over the things, a little above whatever is there.
