@@ -106,7 +106,7 @@ function rideOne(c:Course,k:Class,stage:number,h:K.Horse,habit:Habit,m:Skill,tir
  }
  end(Ends.Complete,1)
  return finish()
- function finish(){return {events,over,...reduceSheet(events,[])}}
+ function finish(){return {over,...reduceSheet(events,[])}}
 }
 
 const cap=(n:number,a:number,b:number)=>Math.min(b,Math.max(a,n))

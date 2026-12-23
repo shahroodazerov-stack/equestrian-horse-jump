@@ -18,6 +18,8 @@ import {play} from '../tools/career/play'
 import {ride} from '../tools/career/money'
 import {fare,purseOf} from '../tools/career/purse'
 import * as M from '../content/money'
+import {desk,join} from '../web/career/desk'
+import {checkedMemory,checkedPlan} from '../web/career/saved'
 
 const began=performance.now(),said=(what:string)=>console.log(what+' ('+Math.round((performance.now()-began)/100)/10+' s)')
 // --- Facts out of real rides ------------------------------------------------------
@@ -82,7 +84,8 @@ said('Facts out of rides and classes')
 // --- The three in the world ---------------------------------------------------------
 // Compared as they are saved, and without printing a world of three hundred riders.
 const same=(a:unknown,b:unknown,why:string)=>ok.ok(JSON.stringify(a)===JSON.stringify(b),why)
-const copy=<X>(x:X):X=>JSON.parse(JSON.stringify(x)),setup=(seed:number,team='BEL'):K.Setup=>({name:'Robin Sample',team,rider:0,look:0,horse:'Paperboat',hard:1,seed})
+const copy=<X>(x:X):X=>JSON.parse(JSON.stringify(x))
+function setup(seed:number,team='BEL'):K.Setup{return {name:'Robin Sample',team,rider:0,look:0,horse:'Paperboat',hard:1,seed}}
 {
  const c=K.found(setup(11)),y=c.state!,ids=castIds(y.world),as=copy(y.world)
  ok.equal(y.world.riders.filter(q=>q.cast).length,3);ok.deepEqual(Object.keys(ids).sort(),['halvard','luana','valentin'])
@@ -171,6 +174,19 @@ said('The three ride in the world, once, and nobody else rides otherwise')
  const d=P.due(c,p);ok.ok(p.stops[0].week>c.state!.week?!d:d!.show)
  while(!P.due(c,p)?.show)P.pass(c,m,p,undefined,5)
  const was=c.state!.week;ok.equal(was,p.stops[0].week);const quiet=P.pass(c,m,p);ok.ok(quiet.weeks>1&&quiet.for==='show'||['offer','invited'].includes(quiet.for),'The weeks pass until the next show');ok.ok(quiet.facts.length&&quiet.facts.every(f=>f.at>=stamp(1,was)))
+}
+// --- The desk, with one real ride, and what comes back out of a save -------------------------
+{
+ const c=K.found(setup(7)),m=blank();c.state!.world.riders=c.state!.world.riders.filter(q=>!q.cast);join(c,m);const n=c.state!.world.riders.length,ids=copy(m.ids);join(c,m);ok.equal(c.state!.world.riders.length,n);same(m.ids,ids,'Joined once')
+ const d=desk(c,m),p=P.propose(c,m),first=showOf(1,p.stops[0].show)!;while(c.state!.week<first.week)d.endWeek()
+ ok.equal(d.arrive(first.id,[1]).why,'');const at=classes(first).findIndex(k=>!K.classOpen(c,first,k));while(c.state!.visit!.next<at)K.skip(c);ok.equal(d.enter(1),'')
+ const t=K.ticket(c)!,ride=saddle(t.course,{aids:true,until:t.course.limit*2}),order:string[]=[],r=d.ridden(t.course,ride.events,ride.result,{tired:.2},f=>order.push(f.k,String(m.facts.at(-1)!==undefined&&m.facts.some(q=>q.k==='result'))))!
+ same(order,['round','false'],'The round is told before the class is closed');ok.equal(r.round.time,Math.round(ride.result.time*100)/100);ok.ok(r.verdict.again||r.result!.pos===r.verdict.place);ok.ok(r.facts.every(f=>m.facts.includes(f)))
+ c.state!.visit!.live=undefined;delete c.state!.visit!.live;d.look(2);d.look(2);same(d.looked,[2],'Looked at once');const name=c.state!.market[2].name;while(d.looked.length)d.endWeek();ok.ok(m.facts.some(f=>f.k==='trade'&&f.what==='gone'&&m.horses[f.h].name===name),'The horse that was looked at is gone')
+ const stored=checkedMemory(copy(m))!;same(stored,m,'The memory comes back whole');same(checkedPlan(copy(p),1),p,'And so does the plan')
+ ok.equal(checkedMemory({v:1,facts:'x'}),undefined);const odd=copy(m);(odd.facts as unknown[]).push({k:'round',at:60,place:'nowhere'},{k:'said',at:60,scene:'<b>'},{k:'later',at:60});same(checkedMemory(odd),m,'What cannot be read is left out')
+ ok.equal(checkedPlan(p,2),undefined,'Last year\'s plan is over');ok.equal(checkedPlan({...p,stops:[...p.stops,{show:'99nowhere',week:9,h:[],why:[]}]},1)!.stops.length,p.stops.length)
+ said('One desk writes everything down, and a save gives it back')
 }
 // --- The table of money -----------------------------------------------------------------
 {
