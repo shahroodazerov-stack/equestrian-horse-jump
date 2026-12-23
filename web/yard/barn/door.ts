@@ -29,7 +29,7 @@ export function box(set:Stage){
 const stands={
  comes:{x:.02,back:.97,turn:.02},      // chest against the door, neck over it
  looks:{x:.10,back:1.12,turn:.10},     // a step behind the door
- waits:{x:-.04,back:1.66,turn:.24},    // half turned, well back
+ waits:{x:-.52,back:1.72,turn:.86},    // half turned, well back
  turns:{x:-.04,back:1.56,turn:2.52}     // the tail to you and the head in the corner
 }
 // What the horse does from the moment the yard door creaks. Seconds since then.
