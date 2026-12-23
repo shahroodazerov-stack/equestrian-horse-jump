@@ -31,7 +31,7 @@ With little motion chosen in the settings there is no wipe, one speed (0.25), on
 | stop | A refusal, and the round went on | The first |
 | touch | Touched, and it stayed up | The hardest |
 | bold | A stride left out, or a take-off far out | The most |
-| turn | A turn more than 0.8 m shorter in radius than the track | The shortest against the track |
+| turn | A turn on less than 16 m, and more than 0.8 m shorter in radius than the track | The shortest against the track |
 | last | None of these | The last fence |
 
 A finished round with exactly one rail always gives that rail. The test rides over a hundred rounds to hold it to that.

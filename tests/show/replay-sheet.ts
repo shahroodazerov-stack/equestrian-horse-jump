@@ -5,10 +5,11 @@
 // It serves the files itself, as they are now. Take the lock for pictures:
 //   flock /tmp/render.lock npx tsx tests/show/replay-sheet.ts …
 // W and H are the size of the window, SMALL the part of it that is kept (.5), COLS the pictures in a row, RICH=1 the
-// best quality, PHONE=1 a touch screen. ONE=dir keeps every picture.
+// best quality, PHONE=1 a touch screen. ONE=dir keeps every picture. RIDE=file.json
+// shows a stored ride in place of a paper one.
 import {chromium} from 'playwright'
 import {execFileSync} from 'node:child_process'
-import {mkdirSync,mkdtempSync,writeFileSync} from 'node:fs'
+import {mkdirSync,mkdtempSync,readFileSync,writeFileSync} from 'node:fs'
 import {join} from 'node:path'
 import {analysis,cuts} from '../../web/director'
 import {decisive} from '../../web/show/replay/decisive'
@@ -17,7 +18,7 @@ import {serve} from '../../tools/shoot/host.mjs'
 import {again,describe,klass} from './rides'
 const [out='sheet.jpg',what='fence',site='0',course='0',seed='3',n='0',list='']=process.argv.slice(2)
 const env=process.env,W=+(env.W||1280),H=+(env.H||720),SMALL=+(env.SMALL||.5)
-const ride=klass(+site,+course,+n+1,+seed)[+n],film=new Stock(again(ride) as never),d=decisive(film,ride.result.status===1)!
+const ride=env.RIDE?JSON.parse(readFileSync(env.RIDE,'utf8')):klass(+site,+course,+n+1,+seed)[+n],film=new Stock(again(ride) as never),d=decisive(film,ride.result.status===1)!
 ride.id='sheet'
 const cut=what==='fence'?analysis(film,d):cuts(film),e=d.study.effort,h=d.study.hoof?.tick??e.lift+55
 const ticks=list?list.split(',').map(Number):what==='fence'

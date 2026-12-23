@@ -89,8 +89,9 @@ export function side(c:Course,i:number,w:Way,wide=0):Found{
  const {at,room}=place(c,list,w.see,i)
  return {room,shot:{name:'side',cam:3,look:'side',eye:(horse,aspect,inset)=>{
   // Before the take-off the frame comes in with the horse, after the landing it goes along.
-  const [h]=over(g,horse),reach=half-3.6,early=min(0,h-(mid-reach)),late=max(0,h-(mid+reach)),to=on(g,mid+soft(early)+soft(late),0,1.2)
-  return {at,to,fov:angle(2.75,half,gap(at,to),aspect,inset),open:.02}
+  // On an upright screen it is narrower and goes along earlier, or the horse would be a dot.
+  const slim=aspect<1,span=slim?half*.82:half,[h]=over(g,horse),reach=slim?.6:half-3.6,early=min(0,h-(mid-reach)),late=max(0,h-(mid+reach)),to=on(g,mid+soft(early)*(slim?.75:1)+soft(late)*(slim?.5:1),0,1.2)
+  return {at,to,fov:angle(2.75,span,gap(at,to),aspect,inset),open:.02}
  }}}
 }
 // A pan that starts from rest.

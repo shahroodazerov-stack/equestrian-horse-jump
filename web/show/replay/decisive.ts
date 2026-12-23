@@ -28,7 +28,7 @@ export const rules:Rule[]=[
  {kind:'touch',is:e=>!!e.touches.length,best:hard},
  // A clear round is won by a bolder distance or a shorter turn than the track asks for.
  {kind:'bold',is:e=>!!e.jump&&(omitted(e.jump)>0||far(e.jump)>0),best:e=>omitted(e.jump!)+far(e.jump!)},
- {kind:'turn',is:(e,r)=>!!e.jump&&saved(r,e.jump)>.8,best:(e,r)=>saved(r,e.jump!)},
+ {kind:'turn',is:(e,r)=>!!e.jump&&e.jump.radius<16&&saved(r,e.jump)>.8,best:(e,r)=>saved(r,e.jump!)},
  {kind:'last',is:()=>true,best:(e,r)=>r.film.efforts.indexOf(e)}
 ]
 const names:Record<Kind,()=>string>={out:()=>tr`Eliminated`,rail:()=>tr`Rail down`,water:()=>tr`Foot in the water`,stop:()=>tr`Refusal`,touch:()=>tr`Touched, and it stayed up`,turn:()=>tr`The shortest turn`,bold:()=>tr`The bold distance`,last:()=>tr`The last fence`}
@@ -55,5 +55,5 @@ function about(film:Stock,e:Effort,kind:Kind,r:Round):Decisive{
  // A turn is shown from the landing before it.
  const start=Math.max(0,kind==='turn'&&before?Math.max(before.down-10,e.lift-600):e.lift-runIn)
  const plus=e.jump?gained[kind]?.(e.jump,r):undefined
- return {gate:e.gate,label:name,kind,from:start,to:Math.min(film.ticks,e.down+(e.stop?110:land)),study:s,head:tr`Fence ${name}`+' · '+names[kind](),say:[...plus?[{when:'before' as const,text:plus}]:[],...s.say]}
+ return {gate:e.gate,label:name,kind,from:start,to:Math.min(film.ticks,e.down+(e.stop?110:land)),study:s,head:tr`Fence ${name}`+' · '+(kind==='touch'&&film.course.mode===2?tr`Touched`:names[kind]()),say:[...plus?[{when:'before' as const,text:plus}]:[],...s.say]}
 }

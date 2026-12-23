@@ -107,13 +107,17 @@ export const endWords:Row[]=[
  [f=>f.j.wet,()=>tr`A foot came down in the water.`],
  [f=>!!f.s.hoof?.down&&hind(f),f=>tr`The ${limbs[f.s.hoof!.limb]()} came ${cm(f.s.hoof!.air)} cm too low and took the ${rail(f)}.`],
  [f=>!!f.s.hoof?.down,f=>tr`The ${limbs[f.s.hoof!.limb]()} was ${cm(f.s.hoof!.air)} cm too low and took the ${rail(f)}.`],
+ [f=>!!f.s.hoof?.touched&&solid(f),f=>tr`The ${limbs[f.s.hoof!.limb]()} touched the fence.`],
  [f=>!!f.s.hoof?.touched,f=>tr`The ${limbs[f.s.hoof!.limb]()} touched the ${rail(f)}. It stayed up.`],
+ [f=>!!f.s.hoof&&f.s.hoof.air<.1&&solid(f),f=>tr`Only ${cm(f.s.hoof!.air)} cm between the ${limbs[f.s.hoof!.limb]()} and the fence.`],
  [f=>!!f.s.hoof&&f.s.hoof.air<.1,f=>tr`Only ${cm(f.s.hoof!.air)} cm between the ${limbs[f.s.hoof!.limb]()} and the ${rail(f)}.`],
  [f=>!!f.s.hoof&&f.j.kind==='oxer',f=>tr`${cm(f.s.hoof!.air)} cm of air over the ${rail(f)}.`],
  // A wall or a plank has no rail to clear.
  [f=>!!f.s.hoof,f=>tr`${cm(f.s.hoof!.air)} cm of air over the top.`],
  [always,()=>'']
 ]
+// The fences of open country are built to stay.
+const solid=(f:Facts)=>f.j.kind!=='oxer'&&f.j.kind!=='vertical'
 const rail=(f:Facts)=>f.j.kind!=='oxer'?tr`rail`:f.s.hoof!.plane?tr`back rail`:tr`front rail`
 // Why the horse stopped, as the run notes it at that moment, or as the ride says it.
 export const stopWords:Record<string,()=>string>={
