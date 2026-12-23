@@ -137,7 +137,7 @@ export function flora(sc:T.Scene,low:boolean,wind:boolean){
    const main=new T.InstancedBufferAttribute(new Float32Array(3*n),3),other=new T.InstancedBufferAttribute(new Float32Array(3*n),3)
    g.setAttribute('dyeMain',main);g.setAttribute('dyeOther',other)
    if(seasonal(kind))g.setAttribute('season',main)
-   const m=new T.InstancedMesh(g,palms(kind)?fronds:seasonal(kind)&&needles?needles:mat,n);m.count=0;m.name='Planting · '+kind+end;m.frustumCulled=false;m.castShadow=m.receiveShadow=true;m.customDepthMaterial=palms(kind)?feather:seasonal(kind)?fine:cast
+   const m=new T.InstancedMesh(g,palms(kind)?fronds:seasonal(kind)&&needles?needles:mat,n);m.count=0;m.name='Planting · '+kind+end;m.frustumCulled=false;m.receiveShadow=true;m.castShadow=!end||palms(kind);m.customDepthMaterial=palms(kind)?feather:seasonal(kind)?fine:cast
    sc.add(m);return {m,main,other}
   })
   return [{all,pair,near:new Uint8Array(all.length).fill(9),reach:kind.startsWith('bed')?1.2:kind==='date'?4.5:kind==='cane'?1.6:kind==='patch'?.6:kind==='brush'?.8:.35}]

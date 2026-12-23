@@ -140,6 +140,8 @@ const stand:Record<string,(x:number,v:number,wood:number,d:number,wet:number,slo
  dock:(x,v,wood,d)=>smooth(.66,.80,noise(x*.09+3,v*.09+51)*.55+noise(x*.33,v*.33)*.45)*smooth(3.2,4.6,d)*smooth(20,9,d)*(1-smooth(.3,.6,wood)),
  nettle:(x,v,wood,d)=>smooth(.60,.72,noise(x*.07+77,v*.07)*.65+noise(x*.27,v*.27+5)*.35)*smooth(.08,.25,wood)*smooth(5,8,d),
  thistle:(x,v,wood,d)=>smooth(.62,.78,noise(x*.055+13,v*.055+29)*.6+noise(x*.3+9,v*.3)*.4)*smooth(4.4,7,d)*(1-smooth(.1,.35,wood)),
+ // Ling lies over a moor in mats as wide as a room, with grass between them.
+ heather:(x,v,wood,d,wet)=>1.7*smooth(.49,.57,noise(x*.036+9,v*.036)*.62+noise(x*.13,v*.13+4)*.38)*smooth(4.2,7,d)*(1-smooth(.45,.8,wood))*smooth(.4,1.1,wet),
  rush:(x,v,wood,d,wet)=>smooth(2.6,.7,wet)*smooth(-.05,.12,wet)*smooth(.36,.55,noise(x*.13+21,v*.13))*smooth(4,6,d)*(1-.7*smooth(.4,.8,wood))
 }
 // Plants around the rider in three levels of detail.
@@ -148,7 +150,7 @@ function ground(sc:T.Scene,r:Relief,wood:(x:number,v:number)=>number,fields:read
  const live=undergrowth(sc,kinds,capacity);if(!live)return
  const roots=new Float32Array(16*capacity),tints=new Float32Array(3*capacity),kind=new Uint8Array(capacity),cells=Array.from({length:grid*grid},()=>({x:Infinity,v:Infinity})),wrap=(n:number)=>(n%grid+grid)%grid
  const matrix=new T.Matrix4(),size=new T.Vector3(),lean=new T.Matrix4(),seen=new T.Vector3(Infinity,0,0);let hx=0,hv=0,oa=Infinity,ob=Infinity,stale=true
- const {r:river,f,l}=riverOf(c)!,reeds=kinds.indexOf(kinds.includes('rush')?'rush':'tall'),planned=b.herbs.some(h=>stand[h[0]]),
+ const {r:river,f,l}=riverOf(c)!,reeds=kinds.indexOf(kinds.includes('rush')?'rush':'tall'),moor=c.land==='heather',habit=(k:string)=>k==='heather'&&!moor?undefined:stand[k],planned=b.herbs.some(h=>habit(h[0])),
   high=(x:number,v:number)=>r.height(x,v)-r.level[Math.min(r.h.length-1,Math.max(0,Math.round((-v-r.z0)/step)*r.nx+Math.round((x-r.x0)/step)))]
  function fill(a:number,e:number){
   const index=wrap(a)*grid+wrap(e),cell=cells[index];if(cell.x===a&&cell.v===e)return
@@ -156,10 +158,10 @@ function ground(sc:T.Scene,r:Relief,wood:(x:number,v:number)=>number,fields:read
   const q=rand(Math.imul(a,12255671)^Math.imul(e,349125177)^l.seed*7717);let x=0,v=0,main=0
   for(let i=0;i<amount;i++){
    if(i%5===0){
-    // One kind leads in every drift, others mix in.
+    // One kind leads in every drift, others mix in. The straight way to a fence stays as open as the ride.
     x=(a+q())*width;v=(e+q())*width
-    const shade=wood(x,v),near_=planned?c.g.reduce((m,g)=>g.k?Math.min(m,Math.hypot(x-g.p[0],v-g.p[1])):m,99):99,off=planned?r.near(x,v)*smooth(9,17,near_):0,wet=planned?high(x,v):0,fall=planned?Math.hypot(r.height(x+2,v)-r.height(x-2,v),r.height(x,v+2)-r.height(x,v-2))/4:0
-    const w=b.herbs.map(([kind,share,,at],k)=>stand[kind]?share*1.25*stand[kind](x,v,shade,off,l.strand?9:wet,fall):share*Math.max(.04,1-1.5*Math.abs(at-shade))*(.12+2.2*smooth(.36,.74,noise(x*.075+k*31.7,v*.075+k*7.1))));let p=q()*Math.max(w.reduce((m,n)=>m+n,0),planned?.22:0);main=0
+    const shade=wood(x,v),near_=planned?c.g.reduce((m,g)=>g.k?Math.min(m,Math.hypot(x-g.p[0],v-g.p[1])):m,99):99,lane=planned?c.g.reduce((m,g)=>{if(!g.k)return m;const a=x-g.p[0],e=v-g.p[1],k=-(a*g.d[0]+e*g.d[1]);return k>0&&k<58?Math.min(m,Math.abs(a*g.d[1]-e*g.d[0])+3*smooth(42,58,k)):m},99):99,off=planned?Math.min(r.near(x,v),lane)*smooth(9,17,near_):0,wet=planned?high(x,v):0,fall=planned?Math.hypot(r.height(x+2,v)-r.height(x-2,v),r.height(x,v+2)-r.height(x,v-2))/4:0
+    const w=b.herbs.map(([kind,share,,at],k)=>habit(kind)?share*1.25*habit(kind)!(x,v,shade,off,l.strand?9:wet,fall):share*Math.max(.04,1-1.5*Math.abs(at-shade))*(.12+2.2*smooth(.36,.74,noise(x*.075+k*31.7,v*.075+k*7.1))));let p=q()*Math.max(w.reduce((m,n)=>m+n,0),planned?.22:0);main=0
     while(main<w.length&&(p-=w[main])>0)main++
     if(main===w.length)main=planned?-1:main-1
    }
@@ -174,6 +176,8 @@ function ground(sc:T.Scene,r:Relief,wood:(x:number,v:number)=>number,fields:read
    matrix.makeRotationY(q()*6.283).scale(size.set(1,flat?1:.82+.42*q(),1).multiplyScalar(Math.max(.01,s)))
    lean.set(1,0,0,0,sx,1,sz,0,0,0,1,0,0,0,0,1);matrix.premultiply(lean).setPosition(u,y-(s<.05?.4:.006),-o);matrix.toArray(roots,16*t)
    kind[t]=row?rows:kinds.indexOf(b.herbs[k][0]);const z=.80+.36*q(),w1=.94+.12*q();tints.set([z*w1,z,z/w1],3*t)
+   // Ling late in its season: mauve, and brown where it has gone over.
+   if(moor&&b.herbs[k][0]==='heather'&&!row){const over=smooth(.42,.70,noise(u*.16+31,o*.16)*.7+.3*q());tints.set([z*(.56-.04*over),z*(.74+.12*over),z*(.70-.32*over)],3*t)}
   }
  }
  return {update(s:Float32Array){
