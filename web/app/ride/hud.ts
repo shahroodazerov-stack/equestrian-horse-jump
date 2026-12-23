@@ -7,6 +7,7 @@ import {rumble} from '../../haptics'
 import {map} from '../../map'
 import {hideMark,mark} from '../../marker'
 import {clip} from '../../mesh'
+import {stand} from '../../interface/tell'
 import {cameras} from '../../scene'
 import {phrase} from '../../score'
 import {RideEvent,gait} from '../../sim'
@@ -28,7 +29,7 @@ export function hudView(replay=false){
  const buttons=challenge(app.course)?[...touch.slice(0,4),['long','Lengthen'],...touch.slice(4)]:touch,button=([id,name]:string[])=>'<button data-held="'+id+'">'+(id==='jump'&&app.run.judge?'Prepare':name)+'</button>'
  const venue=app.lessonAt>=0?lessonTitle(app.lessonAt):app.course.mode===2&&!landOf(app.course)?'Attica':townOf(app.course)
  const info=`<div class="hud" id="hud">${replay?'':`<div class="corner">${only('pause','pause','Pause')}</div><div id="card"><b>${venue}</b><span>${titleOf(app.course)}</span></div>`}
- <div id="note"></div><div id="mark" hidden aria-hidden="true"></div><div id="rating" aria-hidden="true"></div>
+ <div id="note"></div><div id="mark" hidden aria-hidden="true"></div>
  <div id="prompt"><div id="cue"></div><div id="bar" hidden><i></i></div></div>
  <div class="strap${app.run.judge?' test':''}"><img src="${colours(p.team)}" alt="${p.team}" width="60" height="40"><span class="who"><b>${p.name}</b><small>${entryName(app.course,app.horse)}</small></span><span class="pens" id="pens"><span class="sr">${app.run.judge?'Score':'Faults'}</span><b id="fault"></b></span><span class="time" id="timer"><span class="sr">Time</span><b id="clock"></b></span><span class="tagline" id="clocktag"></span></div>
  <div id="caption" aria-hidden="true"></div><canvas id="radar" width="258" height="323" aria-label="Course map"></canvas></div>`
@@ -111,6 +112,7 @@ export function updateHud(){
 // The marks that live in the picture: the number over the next fence and the
 // take-off spot. They are set after the frame is drawn, from its own camera.
 export function drawMarks(dt:number){
+ stand(dt)
  const s=app.run.s,on=app.screen==='riding'&&app.hud&&app.cfg.cues&&aids()<2&&!app.run.judge&&!app.photo
  const wide=app.opening&&s[5]===0
  app.view.takeOff(app.course,s,on&&aids()===1?near:undefined,dt)
@@ -185,14 +187,6 @@ function replayMoment(){
   if(age<192)el('moment').textContent=j.done?'Final salute':age<39?'Gather reins':age<67?'Release right hand':age<129?'Salute':'Retake contact'
  }
  ;(el('seek') as HTMLInputElement).value=String(s[0]);el('replayclock').textContent=time(s[0]/120)+' / '+time(app.run.rec.ticks/120)
-}
-// A word as the horse leaves the ground, or the cost of a mistake.
-export function rate(txt:string,kind='',note=''){
- const e=document.getElementById('rating')
- if(!e||aids()===2&&kind!=='fault')return
- e.className='';e.innerHTML=`<b>${txt}</b>${note?`<span>${note}</span>`:''}`
- void e.offsetWidth // Restart the animation for back-to-back fences.
- e.className='show '+kind
 }
 // What the buttons do.
 on('hud',()=>{app.hud=!app.hud;updateHud();if(el('lesson'))el('lesson').classList.toggle('below',app.hud)})

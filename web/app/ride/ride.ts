@@ -7,7 +7,8 @@ import {advance} from '../../competition'
 import {Ghost,keepBest,personal,splitSheet} from '../../field'
 import {saluteAt} from '../../grip'
 import {rumble} from '../../haptics'
-import {coreOf,liveCore} from '../../riding-core'
+import {helpFor,helpNow,steer} from '../../interface/aids'
+import {coreOf,liveCore,newest} from '../../riding-core'
 import {Run} from '../../run'
 import {judgeJump,toBeat,twoRounds} from '../../show'
 import {RideEvent,empty} from '../../sim'
@@ -26,7 +27,7 @@ import {goHome,nextLesson} from '../pages/home'
 import {classResult,results,rivals} from '../pages/results'
 import {onScreen} from '../screens'
 import {app,motion} from '../state'
-import {aids,caption,hudView,notify,rate} from './hud'
+import {aids,caption,hudView,notify} from './hud'
 import {tell} from './listen'
 import {groundEvent} from './replay'
 // A restart goes straight back to the start. The opening shot is for the
@@ -35,7 +36,8 @@ export function begin(again=false){
  app.grace=0
  if(!arrived(app.course)){arrive(app.course,()=>begin(again));return}
  const from=app.screen
- page('riding');app.pausedSteps=[];app.run=new Run(liveCore(app.course.mode),app.course,app.horse,app.lessonAt>=0?1:app.cfg.help,app.course.entry?app.tiredFrom:app.round?.fatigue||0,app.rideStart)
+ page('riding');app.pausedSteps=[];app.run=new Run(liveCore(app.course.mode),app.course,app.horse,app.lessonAt>=0?1:helpFor(app.cfg,newest(app.course.mode)),app.course.entry?app.tiredFrom:app.round?.fatigue||0,app.rideStart)
+ if(app.lessonAt<0)steer(app.run,app.cfg)
  // Guided dressage follows the pattern, so the player can learn the aids.
  if(app.run.judge&&app.cfg.help===0)app.run.follow=true
  if(app.wide)app.run.rec.wide=true
@@ -58,9 +60,9 @@ export function begin(again=false){
 // the spot, where it earns a weak push instead of a refusal.
 function aidsNow(){
  const c=input.read(app.run.judge?.m?.special||0)
- c[6]=app.run.rec.help
+ c[6]=helpNow(app.run)
  if(c[5]&8){app.asked=app.run.s[0]}
- if(app.run.rec.help===1&&!app.run.judge)c[5]=app.aidOn(app.course,app.run.s,c[5])
+ if(c[6]===1&&!app.run.judge)c[5]=app.aidOn(app.course,app.run.s,c[5])
  return c
 }
 export function pause(reason=''){
@@ -92,14 +94,12 @@ function record(e:RideEvent){
   if(e.type===1&&s[6]>=3&&e.limb%2){rumble(input.index,(e.limb===3)===(s[8]>0)?'lead':'hoof',app.cfg.rumble);if((e.limb===3)===(s[8]>0))pulse()}
   if(e.type===2||e.type===9){caption(e.type===2?'Bell':'Bell and applause');rumble(input.index,'bell',app.cfg.rumble)}
   if(e.type===3&&app.course.mode!==1){
-   const jump=judgeJump(e.approach,app.course.g[e.index].w),early=app.asked<0?0:(e.tick-app.asked)/120-.5
-   app.streak=jump.grade>=2?app.streak+1:0
-   rate(jump.label,['bad','late','good','best'][jump.grade],jump.label==='Early'&&early>.05&&aids()===1?early.toFixed(1)+' s':'')
+   app.streak=judgeJump(e.approach,app.course.g[e.index].w).grade>=2?app.streak+1:0
    rumble(input.index,'takeoff',app.cfg.rumble)
   }
   if(e.type===12)rumble(input.index,app.course.g[e.index]?.k===2?'water':'land',app.cfg.rumble)
   if([6,7,8].includes(e.type)){
-   app.streak=0;rate(e.type===6?'Rail':e.type===7?'Refusal':'Water','fault','+'+(+e.value.toFixed(1)));announce(eventLabel(e)+', '+e.value+' faults')
+   app.streak=0;announce(eventLabel(e)+', '+e.value+' faults')
    caption(e.type===6?'Rail falls':e.type===7?'Horse stops':'Splash')
    rumble(input.index,e.type===6?'rail':'stop',app.cfg.rumble)
    if(e.type===7&&app.lessonAt<0&&aids()<2)notify('Hold '+hint('down')+' to step back, then ride at it again.',3.4)
