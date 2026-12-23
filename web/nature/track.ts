@@ -47,6 +47,9 @@ export function lieMap(r:Relief){
 }
 // ridden: how far the point belongs to the line; out_: unit vector away from
 // the line; over: metres beyond its ragged edge (negative inside).
+// Long stretches of the ride stay green: a field of horses only wears the turf
+// through where the ground is soft. The ground and the blades read the same answer.
+export const heldShader=`float heldAt(vec2 q){return smoothstep(.40,.60,noise(q*.058+5.3)*.62+noise(q*.19+3.1)*.38);}`
 export const trackShader=(r:Relief,low:boolean)=>`
  uniform sampler2D treadMap,lieMap;uniform vec2 weather;
  ${goingShader(r.c)}

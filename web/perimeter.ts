@@ -10,7 +10,9 @@ import {cover,tribune,footing,type Roof} from './stand-kit'
 import {canopies,grandstand,horseshoe,flagFeet} from './tribunes'
 import {lowerRows,owns} from './arena/rows'
 import {takes} from './arena/aachen'
+import {frame as strut,hedged,housed,reverse,stock,weather} from './arena/ring-boards'
 import {railed,timberRail} from './arena/ringside'
+import {hedgerow} from './village'
 import {gated,gateway,poleHeight,poles as gatePoles} from './arena/gates'
 import {paintBoard,sponsors} from './arena/sponsors'
 import {stairCut,plantedSoil,thatch} from './bank'
@@ -76,10 +78,11 @@ export function pennant(u:number,v:number,phase:number,time:number){
 }
 
 // Bands of the printed sheet: the show, five houses, the show on gold, and
-// one house twice over for the short returns at the corners.
-const bands=8,round=[0,1,2,6,3,4,7,5]
+// one house twice over for the short returns at the corners, and last what all
+// of them show at the back.
+const bands=9,round=[0,1,2,6,3,4,7,5]
 export function branding(course:Course,low:boolean){
- const site=course.circuit?.site??0,stop=stops[site],houses=Array.from({length:6},(_,k)=>sponsors[(site*5+k*3)%sponsors.length])
+ const site=course.circuit?.site??0,stop=stops[site],own=stock(site),houses=Array.from({length:6},(_,k)=>housed(sponsors[(site*5+k*3)%sponsors.length],own))
  const hex=(c:number,k=1)=>'#'+new T.Color(c).multiplyScalar(k).getHexString()
  // Each printed panel is about six times as wide as it is tall.
  // Match texel density on both axes so text and the reinforcing hems
@@ -92,6 +95,7 @@ export function branding(course:Course,low:boolean){
    ctx.beginPath();ctx.rect(0,0,1536,128);ctx.clip()
    // The scale is not square: 2.07 undoes it for letters and signs.
    const wide=(x:number,w:number,draw:(w:number,h:number)=>void)=>{ctx.save();ctx.translate(x,0);ctx.beginPath();ctx.rect(0,0,w,128);ctx.clip();ctx.scale(2.07,1);draw(w/2.07,128);ctx.restore()}
+   if(row===8){reverse(ctx,own,stop.city,stop.trim,wide);ctx.restore();continue}
    if(row===0||row===6){
     const paper=row?stop.gold:stop.trim,ink=row?hex(stop.trim,.6):'#fffaea'
     const fill=ctx.createLinearGradient(0,128,390,-210)
@@ -111,6 +115,7 @@ export function branding(course:Course,low:boolean){
     })
    }else if(row===7)for(const x of [0,768])wide(x,768,(w,h)=>paintBoard(ctx,{...houses[5],line:undefined},w,h))
    else wide(0,1536,(w,h)=>paintBoard(ctx,site===1?houses[row-1]:{...houses[row-1],line:undefined},w,h))
+   if(own.kind!=='cloth'){weather(ctx,own,row);ctx.restore();continue}
    for(let i=0;i<88;i++){
     const x=1536*i/88
     ctx.strokeStyle='rgba(10,36,70,'+(.013+.016*(1+sin(i*5.3)))+')'
@@ -141,8 +146,8 @@ export function branding(course:Course,low:boolean){
  })
  atlas.anisotropy=low?4:8
  const cloth=new T.MeshLambertMaterial({map:atlas,side:T.DoubleSide})
- // Ink does not come through to the back. There one sees the bare colour.
- cloth.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>','diffuseColor*=texture2D(map,gl_FrontFacing?vMapUv:vec2(.006,vMapUv.y));')}
+ // Ink does not come through to the back. That has a band of its own.
+ cloth.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',`{vec2 px=dFdx(vMapUv),py=dFdy(vMapUv);diffuseColor*=textureGrad(map,gl_FrontFacing?vMapUv:vec2(1.-vMapUv.x,fract(vMapUv.y*${bands}.)/${bands}.),px,py);}`)}
  cloth.customProgramCacheKey=()=>'printed-cloth'
  return cloth
 }
@@ -305,6 +310,7 @@ function railFlags(sc:T.Scene,atlas:T.Texture,night:boolean,low:boolean,sun:T.Ve
  return pose
 }
 
+const flat={sag:0,z:0}
 type Piece={x:number,y:number,z:number,turn:number,band:number,width:number,phase:number}
 function fabric(sc:T.Scene,course:Course,panels:Piece[],flags:boolean,low:boolean,atlas?:T.MeshLambertMaterial){
  const cols=flags?low?6:10:low?9:21,rows=flags?(course.circuit?.site?low?3:7:low?6:12):low?2:4
@@ -322,6 +328,8 @@ function fabric(sc:T.Scene,course:Course,panels:Piece[],flags:boolean,low:boolea
  const m=mesh(sc,g,atlas??branding(course,low))
  m.name=flags?'Crest flags':'Tied perimeter panels';m.castShadow=m.receiveShadow=false
  m.userData.pieces=panels.length
+ // Planks and walls stand still.
+ const stiff=!flags&&stock(course.circuit?.site??0).kind!=='cloth'
  const transmit=flags&&!course.night&&panels.some(a=>a.band>=16)
  const sun=daylightAxis(0).normalize()
  const tint=transmit?new T.BufferAttribute(new Float32Array(p.count*3).fill(1),3):null
@@ -329,8 +337,10 @@ function fabric(sc:T.Scene,course:Course,panels:Piece[],flags:boolean,low:boolea
   g.setAttribute('color',tint.setUsage(T.DynamicDrawUsage))
   m.material.vertexColors=true
  }
+ let posed=false
  function pose(time:number){
-  let t=0
+  if(stiff&&posed)return
+  let t=0;posed=true
   for(const a of panels){
    const c=cos(a.turn),s=sin(a.turn)
    if(flags&&a.band<16&&cols===10){
@@ -358,7 +368,7 @@ function fabric(sc:T.Scene,course:Course,panels:Piece[],flags:boolean,low:boolea
      const scale=a.width/flyLength
      p.setXYZ(t++,a.x+f.x*scale,a.y+f.y*scale,a.z+f.z*scale)
     }else{
-     const f=cloth(u,v,a.phase,time)
+     const f=stiff?flat:cloth(u,v,a.phase,time)
      p.setXYZ(t++,a.x+a.width*u*c+s*f.z,a.y+stripHeight*v-f.sag,a.z+c*f.z-a.width*u*s)
     }
    }
@@ -553,7 +563,7 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,gue
  const cloths:Piece[]=[],flags:Piece[]=[],solid=group(sc),land=group(sc),r=rand(903)
  const room=stops[course.circuit?.site??0].scene
  const indoor=room==='hall'||room==='glass'
- const entry=course.g[0].p[0],athens=!course.circuit?.site
+ const entry=course.g[0].p[0],athens=!course.circuit?.site,made=stock(course.circuit?.site??0),hedges:number[][]=[]
  if(indoor)salons(sc,enclosure(2,entry),room==='glass',low,guests)
  const soil=athens?plantedSoil(garden(0)):undefined
  const grass=indoor?undefined:canvasTexture(256,256,ctx=>{
@@ -610,15 +620,22 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,gue
     }
    }
    for(let j=0;j<count;j++){
-    const a=start+j*pitch+.036,band=round[(j+side*3)%bands]
+    const a=start+j*pitch+.036,band=round[(j+side*3)%round.length],at=(u:number)=>[c*u-(d+depth)*s,-s*u-(d+depth)*c]
+    if(hedged(made,j,count)){const near=j&&hedged(made,j-1,count)?0:.1,far=j<count-1&&hedged(made,j+1,count)?0:.1;hedges.push([...at(a-.036+near),...at(a-.036+pitch-far),-.02,1.44+.05*sin(j*2.7+side),.62]);continue}
     cloths.push({x:c*a-(d+depth)*s,y:.221,z:-s*a-(d+depth)*c,turn,width:pitch-.072,phase:r()*6,band})
-    box(root,steel,a-.036,.865,-3.021,.073,1.73,.088)
+    if(made.kind==='wall'){for(const u of j===count-1?[a-.036,a-.036+pitch]:[a-.036]){box(root,made.post,u,.85,-2.99,.42,1.70,.36);box(root,made.cap,u,.13,-2.99,.45,.26,.39)}}
+    else for(const u of made.hedge?[a-.036,a-.036+pitch]:[a-.036])box(root,made.post,u,.865,-3.021,made.kind==='cloth'?.073:.10,1.73,.088)
+    if(made.hedge)box(root,made.cap,a-.036+pitch/2,1.69,-2.99,pitch+.1,.05,.15)
+    if(!athens)strut(root,a-.036,pitch,made,side===2,low)
    }
-   board(steel,1.675,-3.011,.052,.067)
+   if(!made.hedge)board(made.cap,made.kind==='cloth'?1.675:1.70,made.kind==='cloth'?-3.011:-2.99,made.kind==='cloth'?.052:.045,made.kind==='cloth'?.067:made.kind==='wall'?.30:.15)
+   if(made.kind==='wall')board(made.cap,.13,-3.03,.24,.16)
    if(side===2&&athens)collectingRing(root,start,finish,low,course.night,guests)
   }
   // A mitred fabric return closes the gap behind the corner post.
-  cloths.push({x:-c*w-(d+depth)*s,y:.221,z:s*w-(d+depth)*c,
+  const corner=[-c*w-(d+depth)*s,s*w-(d+depth)*c]
+  if(made.hedge)hedges.push([...corner,corner[0]+depth*Math.SQRT2*cos(turn-3*PI/4),corner[1]-depth*Math.SQRT2*sin(turn-3*PI/4),-.02,1.46,.62])
+  else cloths.push({x:corner[0],y:.221,z:corner[1],
    turn:turn-3*PI/4,width:depth*Math.SQRT2,phase:r()*6,band:7})
   if(side===2)continue
   const own=stops[course.circuit?.site??0],built=own.sides?.[side].stand
@@ -703,7 +720,9 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,gue
  if(!hung)box(cabinet,shadow,0,2.94,-64.03,17.22,.281,1.12)
  // Only the original arena casts detailed shadows. This assembly sits
  // behind the playable rail and uses baked contact strips for the posts.
- bake(solid,true,39)
+ // On Performance one mesh is cheaper than the triangles behind the camera.
+ bake(solid,true,low?0:39)
+ if(hedges.length)hedgerow(land,hedges,low)
  // The spatial batches share one set of vertex attributes.
  if(athens&&!course.night)shadeBoundary((solid.children[0] as T.Mesh).geometry)
  for(const o of solid.children)if(o instanceof T.Mesh){o.castShadow=false;o.receiveShadow=false}

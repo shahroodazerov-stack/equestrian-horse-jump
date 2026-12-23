@@ -23,6 +23,7 @@ import {strands} from './horse/tail-strands'
 const LONG=1.358,DOCK=.185                       // metres; share of it that is bone
 const DX=fit.dock[0]-.012,DY=fit.dock[1]-.022
 const ease=(x:number)=>{const u=clip(x);return u*u*(3-2*u)}
+const quietly={clamp:0,flag:0,swish:0}
 // How far back the quarters reach at the height above the ground, every 5 cm.
 const seat=[-.42,-.70,-.862,-.928,-.950,-.960,-.971,-.981,-.987,-.985,-.976,-.957,-.927,-.890,-.834,-.72]
 const behind=(y:number)=>{const s=clip((y-.85)/.05,0,14.999),i=Math.floor(s);return seat[i]+(seat[i+1]-seat[i])*(s-i)}
@@ -128,7 +129,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse){
   }
   line[fine].copy(g[n])
  }
- function set(t:number,speed:number,phase:number,k:number,bend:number,seek:number,receive:number,touch=Infinity,lead=1,backPitch=0,dock=V(),flight=0,prepare=0,gathering=false){
+ function set(t:number,speed:number,phase:number,k:number,bend:number,seek:number,receive:number,touch=Infinity,lead=1,backPitch=0,dock=V(),flight=0,prepare=0,gathering=false,mood:{clamp:number,flag:number,swish:number}=quietly){
   const drive=clip(speed/8),push=.53*drive+.41*k,beat=drive*(1-k)
   // What each gait asks of the tail. All of it has faded where the core jumps
   // from the phase of the trot to that of the canter, and over a fence.
@@ -177,6 +178,14 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse){
    return coastGain*.72*kick*u*u*(3-2*u)*clip((touch+.52)/.14)
   }
   const momentum=coast(touch)
+  // As the forefeet take the weight the quarters are still going up and the tail is
+  // thrown over them: on Muybridge's plate 638 the dock stands steeply up between the
+  // first forefoot and the first hind foot. The hair runs after it and falls over last.
+  const landed=.70*carriage*(.70+.30*drive)*release
+  const thrown=(f:number,delay:number)=>{
+   const u=touch+.130-.10*f-.03*delay
+   return u<=0?0:landed*ease(u/.24)*(1-ease((u-.23)/.33))*(1.62*(1-ease((f-.10)/.48))-.52*ease((f-.40)/.50))
+  }
   // The heavy locks turn down first. Let the lighter locks ride the
   // crest through first hind support. Stretch only the falling part of
   // the wave and gather the ends before a second takeoff.
@@ -202,6 +211,11 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse){
    +bound*(.05+.24*ease((f-.10)/.32)+.20*f**3)*waveAt(1.95+5.97*f+.5*delay)
    +grounded*moving*gait.trot*.15*ease(f/.4)*Math.cos(2*phase-2.6*2*Math.PI*(f-.34)*.42+.5*delay)
   const hips=(f:number,delay:number)=>grounded*moving*f*(gait.walk*.20*Math.cos(phase-.7*f-.4*delay)+gait.trot*.11*Math.cos(phase-3.5-1.5*f-.4*delay))
+  // Fear presses the dock down between the quarters, pride and effort put it up and
+  // the hair falls over the end of it like water.
+  const felt=(f:number,delay:number)=>mood.flag*(1.42*(1-ease((f-.17-.1*delay)/.46))+.26)-mood.clamp*(.95*(1-ease((f-.12)/.34))+.12)
+  // Both at once is not twice as high.
+  const cast=(f:number,delay:number)=>{const a=thrown(f,delay),b=felt(f,delay);return a+b*(b>0?1-.75*clip(a/1.3):1)}
   for(const {guide:path,line,lag} of bundles){
    const drag=Math.max(0,lag)*hang
    let yaw=0,pitch=0
@@ -238,7 +252,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse){
     const through=inertia?inertia*(.49+f)*ramp((time+.143-.033*f)/.214)*(1-ramp((time-.205-.026*f)/.206)):0
     const desired=through+carryUp+sweep-.325-1.105*(1-Math.exp(-10*f))-.098*Math.sin(5*f)
        +beat*(.116+.184*f)*(1-release*pulse(touch-.136,.243))+push*(.28+.91*f)+rolling(f,delay)-drape
-       +(.68+.73*f-shaft)*lift+stroke+carry-.105*settle+backPitch*(1-Math.exp(-5*f))
+       +(.68+.73*f-shaft)*lift+stroke+carry-.105*settle+backPitch*(1-Math.exp(-5*f))+cast(f,delay)
     const swing=.095*Math.sin(t*2.3-4*f)+.36*waveAt(4.66*f)*beat*f+
        f*(.22*Math.sin(t*2.9-2.4*f)+.66*swish-.95*bend)+.14*delay*(drive+lift)
        +landingLead*(.40*lift-.25*settle)*f
@@ -248,7 +262,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse){
     // hanging component around the spine after applying the turn.
     // A delayed wave from the pelvis changes sign along the length.
     const side=f*clip((f-.32)/.43)*(1-.96*clip(k+lift*1.8))*(.29*beat*waveAt(5.55*f+.51*delay)+
-      (.085+.15*drive)*Math.sin(2.84*t-2.8*f+which)+.38*swish-.48*bend)+hips(f,delay)
+      (.085+.15*drive)*Math.sin(2.84*t-2.8*f+which)+.38*swish-.48*bend)+hips(f,delay)+mood.swish*(.16+.80*f-.20*delay)
     const down=Math.sin(pitch),across=Math.cos(pitch)*Math.sin(yaw)
     path[j].set(-Math.cos(pitch)*Math.cos(yaw),down*Math.cos(side)+across*Math.sin(side),
       across*Math.cos(side)-down*Math.sin(side))

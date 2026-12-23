@@ -10,6 +10,7 @@ import {following,learned} from '../../interface/lesson-book'
 import {ui} from '../../ui'
 import {on} from '../actions'
 import {quality,settings} from '../apply'
+import {presets} from '../../view/presets'
 import {page} from '../flow'
 import {begin} from '../ride/ride'
 import {onScreen} from '../screens'
@@ -26,7 +27,7 @@ export function goHome(){
  quality(true)
  // At the start one arena is built and drawn once, out of sight, so that the
  // first ride does not wait for it. After a ride its arena simply stays.
- if(!warm){warm=true;app.view.prepare(schooling,0,false,app.cfg.quality!==1&&!app.view.software,app.view.software);app.view.land.board('0:00.00','0',tr`ATHENS`,'MARKOPOULO')}
+ if(!warm){warm=true;app.view.prepare(schooling,0,false,app.cfg.quality!==1&&!app.view.software,app.view.software,app.cfg.quality===2?presets.balanced:undefined);app.view.land.board('0:00.00','0',tr`ATHENS`,'MARKOPOULO')}
  front();barn.open()
 }
 // The next step of the riding lesson, until all eight are ridden clear.

@@ -6,6 +6,7 @@ import type {Course} from '../content/courses'
 import {plate,rigFor,skyProbe,diffuseProbe,horizonColour,standLine,shareDiffuse,type Plate,type Rig} from './photo-sky'
 import {illumination} from './venue'
 import {distantSun,shareSun,shadeReach} from './sun-shadow'
+import {nearAir,veiled} from './light/air'
 import {stops} from '../content/circuit'
 import {biomes} from './wild-lands'
 
@@ -18,12 +19,18 @@ export function photographed(c:Course):Photo|undefined{
 // Seen from under a roof, paths, boards and people dilute the green.
 const turf:[number,number,number]=[.094,.106,.062],sand:[number,number,number]=[.40,.325,.235],dry:[number,number,number]=[.15,.135,.065]
 
-export function lightVenue(sc:T.Scene,c:Course,{plate:p,rig}:Photo,low:boolean,rich:boolean){
- shareDiffuse();shareSun()
+// What horse and stands see around them, and the light on open ground.
+export function surroundOf(c:Course,{plate:p,rig}:Photo){
  const axis=illumination(c).sun.clone().normalize()
  const floor=c.land?new T.Color(biomes[c.land].rich).multiplyScalar(.62).toArray() as [number,number,number]:c.mode===2?dry:c.mode===1||c.circuit?.sand?sand:turf
  const total=rig.sun*axis.y+rig.sky
  const surround=skyProbe(p,rig,axis,{ground:floor,total,stands:standLine(c)})
+ return {axis,total,surround}
+}
+
+export function lightVenue(sc:T.Scene,c:Course,{plate:p,rig}:Photo,low:boolean,rich:boolean){
+ shareDiffuse();shareSun();nearAir()
+ const {axis,total,surround}=surroundOf(c,{plate:p,rig})
  sc.environment=surround;sc.environmentIntensity=1
  sc.add(diffuseProbe(surround,1))
  const sun=new T.DirectionalLight(new T.Color(...rig.tint),rig.sun)
@@ -40,7 +47,7 @@ export function lightVenue(sc:T.Scene,c:Course,{plate:p,rig}:Photo,low:boolean,r
  sc.userData.ambient=rig.sky/Math.PI
  // Unlit scenery stores its colour under a white of one.
  sc.userData.white=total/Math.PI
- return {sun,distant,fog:new T.FogExp2(air,rig.haze)}
+ return {sun,distant,fog:new T.FogExp2(air,xc||dress?rig.haze:veiled(rig.haze))}
 }
 export function exposeUnlit(sc:T.Scene){
  const white=sc.userData.white as number|undefined

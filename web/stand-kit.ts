@@ -5,6 +5,8 @@ import * as T from 'three'
 import {V,box,group,rand,rod} from './mesh'
 import type {Patron} from './terrace'
 import {lamp} from './bulbs'
+import {stops} from '../content/circuit'
+import {roofed} from './arena/places'
 import {settle,shelter,type Finish,type Open} from './arena/surfaces'
 
 const crest=6.96,steel=0x9aa1a4,pale=0xe9e8e2
@@ -25,6 +27,9 @@ function membrane(points:number[][],faces:number[][],paint:number,rough=.8){
  return m
 }
 export function tribune(sc:T.Object3D,at:T.Object3D,w:number,roof:Roof,trim:number,gold:number,low:boolean,site:number,guests?:Patron[]){
+ // A place may bring a roof of its own over the same rows.
+ const side=((Math.round(at.rotation.y/(Math.PI/2))%4)+4)%4,own=roofed[stops[site].place??'']?.[side]
+ if(own){own.build({sc,at,w,side,low,night:false,trim,gold,seat:stops[site].seat,site,guests});return}
  const root=group(sc,at.position.x,at.position.y,at.position.z);root.rotation.copy(at.rotation);root.name='Grandstand frame'
  const frame=group(root),r=rand(631+site*17+Math.round(w)),half=Math.floor(w/5.25)*5.25,deck=roof==='canvas'?-22.2:-18.4,scrim=new T.Color(trim).multiplyScalar(.62).getHex()
  // The deck, its beams and the scrim that hides the frame below it.
