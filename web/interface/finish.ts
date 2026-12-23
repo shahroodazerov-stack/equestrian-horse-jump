@@ -55,7 +55,7 @@ export function ownStanding(q:{body:string,actions:string}):Standing|undefined{
 }
 const clock=(r:Row)=>r.clock??(r.time===undefined?'':time(r.time))
 function line(r:Row,slot:number){
- return `<div class="tvrow${r.you?' me':''}" style="--slot:${slot}"><span class="flag">${r.flag??teamFlag(r.team??'')}</span><b>${r.name}</b><span class="horse">${r.horse}</span><span class="n">${r.faults??tr`Out`}</span><span class="t">${clock(r)}</span></div>`
+ return `<div class="tvrow${r.you?' me':''}" style="--slot:${slot}"><span class="flag">${r.flag??teamFlag(r.team??'')}</span><b>${r.name}</b><span class="tvhorse">${r.horse}</span><span class="n">${r.faults??tr`Out`}</span><span class="t">${clock(r)}</span></div>`
 }
 function result(){
  const r=app.lastResult.result,p=entrant(),said=meaning({score:r.score,time:r.time,limit:app.course.limit,standing:board})

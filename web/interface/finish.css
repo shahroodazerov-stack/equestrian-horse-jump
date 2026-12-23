@@ -23,23 +23,24 @@
 .tvresult>*{transition:height .28s cubic-bezier(.4,0,.2,1)}
 /* The standings: the places stand, the names move. */
 .tvboard{position:absolute;left:var(--pad);bottom:calc(max(4vh,16px) + 14.6em);--row:2.72em;width:34em;max-width:calc(100vw - 2*var(--pad));white-space:nowrap;animation:tele-in .28s cubic-bezier(.2,.8,.3,1) backwards}
-.tvhead,.tvrow{display:grid;grid-template-columns:1.6em minmax(0,auto) minmax(0,1fr) 3em 5.4em;column-gap:.65em;align-items:center}
+.tvhead,.tvrow{display:grid;grid-template-columns:1.6em minmax(0,auto) minmax(0,1fr) 3em 5.4em;column-gap:.65em;align-items:baseline}
 .tvhead{height:2.1em;padding:0 1.1em 0 1.3em;background:var(--tv2);color:#e6dfd0;box-shadow:inset 0 -1px #fbf6ea1f}
 .tvhead span{font-size:1.05em;font-weight:520}
 .tvhead span:first-child{grid-column:1/4;font-weight:640;color:var(--white)}
 .tvhead span:nth-child(n+2){justify-self:end}
 .tvrows{position:relative;height:calc(var(--row)*var(--rows));background:var(--tv);overflow:hidden}
-.tvno{position:absolute;z-index:2;left:0;top:calc(var(--row)/1.1*var(--slot));width:2.8em;height:calc(var(--row)/1.1);display:grid;place-items:center end;padding-right:.55em;font-weight:660;font-size:1.1em;font-style:normal;color:#fff;mix-blend-mode:difference}
+.tvno{position:absolute;z-index:2;left:0;top:calc(var(--row)/1.1*var(--slot));width:2.8em;height:calc(var(--row)/1.1);display:grid;place-items:center end;padding:.12em .55em 0 0;font-weight:660;font-size:1.1em;font-style:normal;color:#fff;mix-blend-mode:difference}
 .tvrow{position:absolute;inset:0 0 auto;height:var(--row);padding:0 1.1em 0 3.5em;transform:translateY(calc(var(--row)*var(--slot)));transition:transform .5s cubic-bezier(.5,0,.15,1);box-shadow:inset 0 -1px #fbf6ea14}
-.tvrow .flag{grid-column:1}.tvrow b{grid-column:2}.tvrow .horse{grid-column:3}.tvrow .n{grid-column:4}.tvrow .t{grid-column:5}
-.tvrow .flag{display:grid}
+.tvrow .flag{grid-column:1}.tvrow b{grid-column:2}.tvrow .tvhorse{grid-column:3}.tvrow .n{grid-column:4}.tvrow .t{grid-column:5}
+.tvrow .flag{display:grid;align-self:center}
+.tvhead,.tvrow{align-content:center}
 .tvrow img{width:1.5em;height:1em;object-fit:cover}
 .tvrow b{font:540 1.2em/1.25 var(--serif);letter-spacing:-.008em;overflow:hidden;text-overflow:ellipsis}
-.tvrow .horse{color:#d9d1c1;overflow:hidden;text-overflow:ellipsis;font-weight:470}
+.tvrow .tvhorse{color:#d9d1c1;overflow:hidden;text-overflow:ellipsis;font-weight:470}
 .tvrow :is(.n,.t){justify-self:end;font-size:1.2em;font-weight:600;font-variant-numeric:tabular-nums}
 /* Yours is chalk on black turned round, the one light line on the board. */
 .tvrow.me{z-index:1;background:var(--white);color:#14100c;box-shadow:none}
-.tvrow.me .horse{color:#4d4338}
+.tvrow.me .tvhorse{color:#4d4338}
 .tvrow.me{transform:translate(-102%,calc(var(--row)*var(--slot)))}
 .placed .tvrow{transform:translateY(calc(var(--row)*var(--to)))}
 .placed .tvrow.me{animation:tele-place .82s cubic-bezier(.4,0,.15,1) both}
@@ -54,7 +55,7 @@ body.hc :is(.tvresult,.tvboard){outline:.13rem solid #fff}
  .tvresult,.tvboard{width:auto;right:var(--pad)}
  .tvtime{font-size:4.1em}.tvsum{height:5.6em}.tvsum>span{min-width:4.4em}.tvsum>span b{font-size:2.3em}
  .tvboard{bottom:calc(max(4vh,16px) + 15em)}
- .tvrow .horse{display:none}.tvrow{grid-template-columns:1.6em minmax(0,1fr) 0 3em 5.4em}
+ .tvrow .tvhorse{display:none}.tvrow{grid-template-columns:1.6em minmax(0,1fr) 0 3em 5.4em}
 }
 /* A low window has room for one of the two. */
 @media (max-height:560px){.tele:has(.tvboard) .tvresult{opacity:0;transition:opacity .2s}.tvboard{bottom:max(4vh,16px)}}
