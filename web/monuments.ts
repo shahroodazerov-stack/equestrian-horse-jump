@@ -80,7 +80,7 @@ export function chateau(root:T.Object3D,paint:Paint){
  const lawn=(x:number,w:number,c:number,z0:number,z1:number)=>{const o=box(g,c,x,-13.4,(z0+z1)/2,w,.6,Math.hypot(z1-z0,16));o.rotation.x=Math.atan2(16,z1-z0)};lawn(0,190,0xbfae86,118,420);lawn(0,44,0x6f8f45,132,412)
  // Clipped trees stand in blocks on either side of the lawn.
  const r=rand(1682);for(const s of [-1,1])for(let j=0;j<11;j++)for(let i=0;i<9;i++){const z=124+j*28,y=-4.6-j*1.5,h=15+4*r();box(g,leaf[floor(r()*3)],s*(38+i*17+4*r()),y+h/2-2,z,17,h,26)}
- close(g);g.traverse(o=>{if(o instanceof T.Mesh){const m=(o.material as T.MeshStandardMaterial).clone();m.onBeforeCompile=(o.material as T.MeshStandardMaterial).onBeforeCompile;o.material=paint(m);o.castShadow=o.receiveShadow=false}})
+ bake(g,true);g.traverse(o=>{if(o instanceof T.Mesh){const m=(o.material as T.MeshStandardMaterial).clone();m.onBeforeCompile=(o.material as T.MeshStandardMaterial).onBeforeCompile;o.material=paint(m);o.castShadow=o.receiveShadow=false}})
 }
 // Chelsea. The Doric portico of the Royal Hospital, the colonnade on either
 // side, and the lantern above the octagon.
