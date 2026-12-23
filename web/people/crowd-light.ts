@@ -62,8 +62,8 @@ export const crowdLight=`
  varying vec4 around; // sky above, neighbours, height on the body, distance
  void crowdShade(inout vec3 direct,inout vec3 ambient,inout vec3 shine){
   float low_=1.-smoothstep(.16,1.02,around.z),deep=around.y*low_;
-  float open_=mix(.86,1.,around.x)*(1.-.68*deep)*(1.-.16*around.y*smoothstep(1.16,.92,around.z)*smoothstep(.6,.92,around.z));
-  ambient*=open_*1.16;ambient+=ambient*seatGlow*deep*.55;
+  float open_=mix(1.12,1.,around.x)*(1.-.68*deep)*(1.-.16*around.y*smoothstep(1.16,.92,around.z)*smoothstep(.6,.92,around.z));
+  ambient*=open_*1.24;ambient+=ambient*seatGlow*deep*.55;
   // Lamps and a sun without a shadow map still stand above the heads.
   direct*=mix(1.,1.-.72*deep,beamed);shine*=open_*.7;
  }`

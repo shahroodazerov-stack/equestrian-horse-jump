@@ -241,9 +241,10 @@ export function crowd(sc:T.Scene,people:Person[],course:Course|undefined,low:boo
  }
  const upright=list.filter(p=>p.sheet!=='seated');if(upright.length&&!low)sc.add(footing(upright))
  const soul=feel(course)
+ // Ride events come in through hear(). `guests` are those who really came.
  return Object.assign((s:Float32Array,touchdown=Infinity)=>{
   live.ride.value.set(s[1],s[0]/120,-s[2],0)
   const m=soul.read(s,touchdown);live.mood.value.set(m.hush,m.breath,m.roar,m.polite)
   for(const k of ['gasp','groan','relief'] as const)live[k].value.set(m[k].x,m[k].z,m[k].age,m[k].power)
- },{hear:(e:Happened)=>soul.hear(e)})
+ },{hear:(e:Happened)=>soul.hear(e),guests:list})
 }
