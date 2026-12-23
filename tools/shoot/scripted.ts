@@ -8,17 +8,16 @@ import {schooling} from '../../content/courses'
 import {tracks} from '../../content/circuit'
 import {traitsOf} from '../../content/horses'
 import {trails} from '../../content/country'
-import {packAssists,presets} from '../../content/ride-events'
+import {packAssists} from '../../content/ride-events'
 import {neutral} from '../../content/horse'
-// "paces" is no round but the riding school: from the halt through walk and trot into the
-// canter, a circle to the right, a change of lead, a circle to the left, down to the halt
-// from the canter, a rein-back, and off again. No fence is asked for.
-const school:[number,number,number,number][]=[ // from second, bend, buttons once, buttons all the time
- [0,0,0,0],[.5,0,1,0],[3,0,1,0],[6,0,1,0],[8,.55,0,0],[11,0,0,0],[12,0,16,0],[13,-.55,0,0],[16,0,0,0],[17,0,4,0],[22,0,0,64],[25,0,0,0],[26,0,1,0],[27,0,1,0],[28,0,1,0],[31,0,2,0],[34,0,2,0],[37,0,2,0],[39,0,0,0]
-]
+import {help,place,teach} from './school'
+// "guided" with "land" is the guided gallop over a track of the country on the riding that the
+// country still has (21), tick for tick the one of quick.mjs without rider=.
+// "paces" is no round but the riding school (school.ts).
 export type Ask={rider?:string,seed?:number|string,ring?:number,land?:number,most?:number}
 export function ridden({rider='good',seed='1',ring,land,most=1e9}:Ask){
  if(rider==='paces')return paces()
+ if(rider==='guided')return guided(land??202)
  const c=land!==undefined?trails[land-200]:ring===undefined?schooling:tracks[ring],skill=skills[rider as 'good'],wasm=new WebAssembly.Module(readFileSync('public/ride22.wasm'))
  const r=new Run(wasm,c,0,packAssists(skill.help),0,3,undefined,{version:22,mount:{...neutral,...traitsOf(0)}}),man=new Rider(c,skill,String(seed))
  while(!r.finished&&r.s[0]<Math.min(most,120*c.limit*1.8))r.step(man.ride(r.s))
@@ -32,8 +31,11 @@ export function moment(run:Run,at:number|[number,number]=0){
  return e.tick
 }
 function paces(){
- const wasm=new WebAssembly.Module(readFileSync('public/ride22.wasm')),c={...schooling,spawn:[-30,-52] as [number,number],yaw:0,limit:999,g:[schooling.g[0],schooling.g[schooling.g.length-1]]}
- const r=new Run(wasm,c,0,packAssists(presets.expert),0,0,undefined,{version:22,mount:{...neutral,...traitsOf(0)}})
- for(let i=0;i<120*39&&!r.finished;i++){const t=i/120,k=school.findLastIndex(q=>q[0]<=t),q=school[k],m=empty();m[0]=q[1];m[1]=.25;m[5]=(Math.abs(t-q[0])<.004?q[2]:0)+q[3];m[6]=packAssists(presets.expert);r.step(m)}
- const d=structuredClone(r.finish(r.finished?0:6));d.c=c;return new Run(wasm,c,0,d.help,0,0,d)
+ const wasm=new WebAssembly.Module(readFileSync('public/ride22.wasm')),c=place(),d=teach(new Run(wasm,c,0,help,0,0,undefined,{version:22,mount:{...neutral,...traitsOf(0)}}))
+ d.c=c;return new Run(wasm,c,0,d.help,0,0,d)
+}
+function guided(land:number){
+ const wasm=new WebAssembly.Module(readFileSync('public/ride.wasm')),c=trails[land-200],r=new Run(wasm,c,0,0)
+ while(!r.finished&&r.s[0]<120*c.limit*1.8){const m=empty();m[6]=0;if(r.s[0]<4)m[5]=1;m[1]=.12;r.step(m)}
+ const d=structuredClone(r.rec);d.c=c;d.ticks=r.s[0];return new Run(wasm,c,0,0,0,0,d)
 }

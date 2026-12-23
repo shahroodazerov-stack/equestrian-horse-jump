@@ -13,12 +13,15 @@
 //  backwards  croup low, back round, nose in, one diagonal after the other.
 //  change     of lead: a higher moment in the air, the hips go over to the new side.
 //
-// Nothing is remembered. The canter begins at 4.32 m/s whenever it does, so the speed says
-// how long ago that was, and what the rider asked for in the last second stands in the
-// controls that every ride keeps. By eye, from photographs. For the lean see docs/gaits.md.
+// Next to nothing is remembered. The canter begins at 4.32 m/s whenever it does, so the speed
+// says how long ago that was, and what the rider asked for in the last second stands in the
+// controls that every ride keeps. Only how long he has stood nobody tells: life.ts keeps the
+// last tick at which he still went, and after a jump in time he simply stands. By eye, from photographs. For the lean see docs/gaits.md.
 import {clip} from '../mesh'
 import type {Mood} from './reactions'
 
+// For pictures of before and after: true takes everything of this file away again.
+export const study={off:false}
 const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
 const ramp=(x:number,a:number,b:number)=>smooth((x-a)/(b-a))
 const bump=(t:number,a:number,b:number,c:number)=>t<=0?0:smooth(t/a)*(1-smooth((t-a-b)/c))
@@ -28,6 +31,7 @@ const bump=(t:number,a:number,b:number,c:number)=>t<=0?0:smooth(t/a)*(1-smooth((
 // the trunk does already by turning over; this is what the legs still owe.
 const HIP=1.24
 export function legLean(speed:number,turn:number,trunk:number,ground:number){
+ if(study.off)return {side:0,down:0}
  const want=.74*Math.atan(speed*turn/9.81)*ground*ramp(speed,1.2,4.6),have=(HIP-.52)*Math.sin(trunk)
  const side=HIP*Math.sin(want)-have,in_=Math.sign(side)===Math.sign(want)?Math.tanh(Math.abs(side)/.30)*.30*Math.sign(side):0
  // The hip goes round the hoof, so the leg keeps its length.
@@ -36,24 +40,29 @@ export function legLean(speed:number,turn:number,trunk:number,ground:number){
 // What each gait does of its own accord. Slower than this means that he is held back.
 const own=[0,1.58,3.48,6]
 type Steps=readonly {tick:number,input:readonly number[]}[]
-// What the rider's hand asked for on the average of the last quarter of a second, and how
-// long ago he asked for another gait.
+// What the rider's hand asked for on the average of the last quarter of a second, how long
+// ago he asked for another gait, and for how much of the last half second he had him go
+// backwards (undefined where nobody kept the controls).
 export function askedFor(steps:Steps|undefined,tick:number,bend:number){
- if(!steps?.length)return {steer:bend,since:9}
+ if(!steps?.length)return {steer:bend,since:9,back:undefined}
  let i=steps.length-1;while(i>0&&steps[i].tick>tick)i--
- let steer=0,since=9,end=tick
+ let steer=0,since=9,back=0,end=tick
  for(let k=i;k>=0;k--){
   const {tick:from,input}=steps[k],a=clip((tick-end)/30),b=k?clip((tick-from)/30):1
   // Newer counts more: a triangle that is nought a quarter of a second ago.
-  steer+=input[0]*((1-(1-b)**2)-(1-(1-a)**2));end=from
+  steer+=input[0]*((1-(1-b)**2)-(1-(1-a)**2))
+  if(input[5]&64)back+=clip((tick-from)/60)-clip((tick-end)/60)
+  end=from
   if(since===9&&input[5]&7)since=Math.max(0,(tick-from)/120)
   if(tick-from>300)break
  }
- return {steer,since}
+ return {steer,since,back}
 }
-export type Seen={next?:{p:readonly number[]},steps?:Steps,changed?:number,stopped?:number}
-export function manage(m:Mood,s:Float32Array,free:number,{next,steps,changed=9,stopped=9}:Seen={}){
- const v=s[4],goal=Math.min(3,Math.max(0,Math.round(s[5]))),gait=s[6],w=free,{steer,since}=askedFor(steps,s[0],s[14]),asked=smooth(since/.32)*smooth((stopped-1)/.8)
+export type Seen={next?:{p:readonly number[]},steps?:Steps,changed?:number,stopped?:number,stood?:number}
+// stood is how many seconds he has stood since he last went.
+export function manage(m:Mood,s:Float32Array,free:number,{next,steps,changed=9,stopped=9,stood=9}:Seen={}){
+ if(study.off)return
+ const v=s[4],goal=Math.min(3,Math.max(0,Math.round(s[5]))),gait=s[6],w=free,{steer,since,back:hold}=askedFor(steps,s[0],s[14]),asked=smooth(since/.32)*smooth((stopped-1)/.8)
  // Up into the canter. The first two strides after 4.32 m/s are over at about 5.6.
  if(goal>=3&&v>2.6&&v<6){
   const up=w*ramp(v,3.75,4.45)*(1-ramp(v,4.75,5.85))
@@ -63,16 +72,18 @@ export function manage(m:Mood,s:Float32Array,free:number,{next,steps,changed=9,s
  if(goal>=1&&v<1.5&&gait<=1&&v>0){const off=w*bump(v,.5,.15,.8);m.neck-=.09*off;m.head+=.04*off;m.pitch-=.012*off}
  // Down again. held is nought once he goes the pace that is asked for.
  const above=v-own[goal]
- if(above>.05&&(gait>goal||goal<3)){
-  const held=w*asked*smooth(above/1.6),end=goal===0?w*asked*smooth(v/.35)*(1-ramp(v,.9,2.4)):0,sit=Math.min(1,held*.75+end*.55)
+ if(goal===0||above>.05&&(gait>goal||goal<3)){
+  // He does not spring up again as the last hoof stops: he sits, and then he lets go.
+  const held=w*asked*smooth(above/1.6),settle=v>.05?1:1-smooth((stood-.10)/.60),end=goal===0?w*asked*settle*(1-ramp(v,.9,2.4)):0,sit=Math.min(1,held*.75+end*.75)
   m.neck+=.17*sit;m.head-=.15*sit;m.tuck+=.22*sit;m.sink+=.062*sit;m.pitch+=.055*sit;m.arch+=.008*sit;m.up-=.012*sit;m.chest+=.018*sit
   m.jaw+=.18*sit;m.ears[0]-=.35*sit;m.ears[1]-=.35*sit;m.step+=.10*held;m.clamp+=.2*sit
  }
- // Backwards. The core walks the feet in pairs while the speed stays at nought.
- if(gait===0&&s[10]>.5){
+ // Backwards. The core walks the feet in pairs while the speed stays at nought. The croup
+ // stays down for all of it and gives a little with every pair that comes off the ground.
+ if(gait===0){
   let lift=0;for(let i=0;i<4;i++)lift=Math.max(lift,s[49+4*i])
-  const back=w*(.35+.65*smooth(lift/.07))*smooth(lift/.012)
-  m.tuck+=.19*back;m.sink+=.056*back;m.pitch+=.030*back;m.neck-=.05*back;m.head-=.19*back;m.arch+=.008*back;m.jaw+=.12*back;m.ears[0]-=.45*back;m.ears[1]-=.45*back
+  const back=w*(hold===undefined?(s[10]>.5?smooth(lift/.012):0):smooth(hold)*(1-smooth(v/.4)))*(.8+.2*smooth(lift/.08))
+  if(back){m.tuck+=.19*back;m.sink+=.056*back;m.pitch+=.030*back;m.neck-=.05*back;m.head-=.19*back;m.arch+=.008*back;m.jaw+=.12*back;m.ears[0]-=.45*back;m.ears[1]-=.45*back}
  }
  // A change of lead happens in the air, so that is higher once, and the hips change sides.
  if(changed<.6&&gait>=3){

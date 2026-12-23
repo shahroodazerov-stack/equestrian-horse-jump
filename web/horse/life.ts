@@ -80,14 +80,18 @@ export function ridden(m:Mood,t:number,seed:number,s:Float32Array,w:number){
  const blow=turnOf(t,17,1.6,seed,4);if(blow.a>.35)snort(m,blow.age,w*(1-still)*(1-prep)*.7)
  return bounded(m)
 }
-// All of it for one moment of a ride, from its events and the clock alone. Nothing is
-// remembered between two pictures, so forwards, backwards and slowly give the same horse.
+// All of it for one moment of a ride, from its events and the clock alone. Nothing but the
+// end of a halt (way.went) is remembered between two pictures, so forwards, backwards and slowly give the same horse.
 export function follow(way:Way,{events,c,version,steps}:Rode,s:Float32Array,clock=s[0]/120){
  way.form=version<22?good:formAt(events,s[0],i=>c.g[i]?.h??1,s[St.Tank])
  const ago=(type:number)=>{let i=events.length-1;while(i>=0&&(events[i].type!==type||events[i].tick>s[0]))i--;return i<0?Infinity:(s[0]-events[i].tick)/120}
  way.changed=ago(H.LeadChange)
+ // How long he has stood. The core does not tell, so the last picture of him going does,
+ // and one from another moment of the ride says nothing.
+ if(s[4]>.05)way.went=s[0]
+ const stood=way.went!==undefined&&s[0]>=way.went?(s[0]-way.went)/120:9
  way.mood=moodAt(events,s[0],s,version,clock,(m,free)=>{
-  manage(m,s,free,{next:c.mode===1?undefined:c.g[s[24]],steps,changed:way.changed,stopped:ago(H.Refusal)})
+  manage(m,s,free,{next:c.mode===1?undefined:c.g[s[24]],steps,changed:way.changed,stopped:ago(H.Refusal),stood})
   ridden(m,clock,way.seed??0,s,free)
  })
 }

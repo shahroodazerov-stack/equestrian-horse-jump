@@ -15,7 +15,7 @@
 // rider rides a round on the riding of today, without a browser: {"rider":"good","seed":1,
 // "ring":0,"at":[13,2]} looks round the third LeadChange of a good rider on the first
 // championship course, {"rider":"good","at":4310} round a tick, "land":203 takes a track of
-// the country. {"list":1} prints what happens in the ride and when, and draws nothing.
+// the country. "before":1 takes away what pace-change.ts does. {"list":1} prints what happens in the ride and when, and draws nothing.
 import {readFileSync,writeFileSync} from 'node:fs'
 import {deflateSync} from 'node:zlib'
 import * as T from 'three'
@@ -27,11 +27,13 @@ import {styles} from '../../web/horse/style-table'
 import {ridden,moment} from './scripted'
 import {good} from '../../web/horse/jump-form'
 import {follow,idle} from '../../web/horse/life'
+import {study} from '../../web/horse/pace-change'
 import {calm,type Told} from '../../web/horse/reactions'
 
 const {pair}=await import('../../web/pair')
 const [out='clay.png',what='jump',view='side',more='{}']=process.argv.slice(2),o=JSON.parse(more)
 type Frame={s:Float32Array,touch:number,prepared:number,turn:number,look:{head:number,eye:number},shoes:number[],version:number}
+study.off=!!o.before
 const live=o.rider?ridden(o):undefined
 if(live&&o.list){for(const e of live.rec.events)if(e.type!==1)console.log(e.tick,Object.entries(Happens).find(([,n])=>n===e.type)?.[0],e.index,(e.value??0).toFixed(2),e.side??'',e.limb??'');process.exit()}
 const told=o.ride?JSON.parse(readFileSync(o.ride,'utf8')):undefined,course=live?.course??told?.course??schooling

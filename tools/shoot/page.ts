@@ -17,9 +17,11 @@ import {traitsOf} from '../../content/horses'
 import {packAssists} from '../../content/ride-events'
 import {Rider,skills} from '../riding/players'
 import {cropper,regionOf} from './crop'
+import * as school from './school'
+import {study} from '../../web/horse/pace-change'
 
 type Eye={v:number[],world?:boolean,gate?:boolean,title?:boolean}
-export type Ask={weather?:number[],rider?:string[],site:number,tick:number,cam:number,night:boolean,evening:boolean,mount:number,eye?:Eye,near?:number[],ring?:number,title?:boolean,at?:number[],home?:number[],herd?:number[],flock?:number[],done?:number,crop?:string|number[]}
+export type Ask={weather?:number[],rider?:string[],site:number,tick:number,cam:number,night:boolean,evening:boolean,mount:number,eye?:Eye,near?:number[],ring?:number,title?:boolean,before?:boolean,at?:number[],home?:number[],herd?:number[],flock?:number[],done?:number,crop?:string|number[]}
 export type Way={frames:number,pace:number,low:boolean,rich:boolean,draft?:boolean,fresh?:boolean,look?:number[],yard?:unknown,crop?:string|number[],times?:number}
 
 // Later versions of the game keep one simulation for each age of a ride.
@@ -67,8 +69,13 @@ export async function open(canvas:HTMLCanvasElement){
  const ridden=(c:any,mount:number)=>{const r=new Run(wasm,c,mount,0);while(!r.finished&&r.s[0]<120*c.limit*1.8){const m=empty();m[6]=0;if(r.s[0]<4)m[5]=1;m[1]=.12;r.step(m)}const d=structuredClone(r.rec);d.c=c;d.ticks=r.s[0];return new Run(wasm,c,mount,0,0,0,d)}
  // The same course by a scripted rider on the newest riding, who makes his own way.
  const played:Record<string,Run>={},play=async(c:any,mount:number,[who,seed='1']:string[])=>{
-  const version=typeof riding!.newest==='function'?riding!.newest(0):riding!.newest,skill=skills[who as 'good'],wasm=await core(version)
+  const version=typeof riding!.newest==='function'?riding!.newest(0):riding!.newest,skill=skills[who as 'good']??skills.good
+  let wasm=await core(version)
   if(who==='old')return ridden(c,mount%3)
+  if(who==='paces'){
+   const c=school.place(),d=school.teach(new Run(wasm=await core(22),c,mount%3,school.help,0,0,undefined,{version:22,mount:{...neutral,...traitsOf(mount)}}))
+   d.c=c;return new Run(wasm,c,mount%3,d.help,0,0,d)
+  }
   const r=new Run(wasm,c,mount%3,packAssists(skill.help),0,3,undefined,{version,mount:{...neutral,...traitsOf(mount)}}),rider=new Rider(c,skill,seed)
   while(!r.finished&&r.s[0]<120*c.limit*1.8)r.step(rider.ride(r.s))
   const d=structuredClone(r.finish(r.finished?0:6));d.c=c
@@ -94,7 +101,7 @@ export async function open(canvas:HTMLCanvasElement){
   if(next!==key){
    key='';visited.clear()
    run=site===10?court:site===11?(field??=new Run(old,xc,0,trace.help,0,0,trace)):site>=200?(rides_[site+':'+mount]??=ridden(trails[site-200],mount%3)):ring===undefined?arena:(rings[ring]??=new Run(wasm,tracks[ring],0,1))
-   if(ask.rider)run=played[[ring,mount,ask.rider].join()]??=await play(ring===undefined?schooling:tracks[ring],mount,ask.rider)
+   if(ask.rider)run=played[[site>=200?site:ring,mount,ask.rider].join()]??=await play(site>=200?trails[site-200]:ring===undefined?schooling:tracks[ring],mount,ask.rider)
    // Bypass the software compaction so this matches a real GPU.
    let place:Course=site>=200?trails[site-200]:site===11?xc:site===10?test.c:visit(ring===undefined?schooling:tracks[ring],site>99?site-90:site,mount,site>99?stops[site-90].sand:night||site>=5,night,evening)
    // The weather hangs on the course. A ride without water is built as ever.
@@ -119,6 +126,9 @@ export async function open(canvas:HTMLCanvasElement){
   }
   run.seek(tick)
   let s=run.s
+  // What the horse feels and does comes from the events of the ride (web/horse/feature.ts).
+  view.scene.traverse(o=>{if(o.userData.way)o.userData.way.ride=ask.rider&&ask.rider[0]!=='old'?{events:run.rec.events,c:run.course,version:run.rec.version,steps:run.rec.steps}:undefined})
+  study.off=!!ask.before
   // Ride on until this many metres are left to a numbered jump.
   if(near){
    const g=run.course.g[near[0]]

@@ -232,9 +232,10 @@ export function moodAt(events:readonly Told[],tick:number,s:Float32Array,revisio
 // asked before every pose, so that the first picture after a seek is right as well.
 // A tool or a study that has no game around it puts its own ride into `ride`. seed is a
 // number of the horse for its small habits, ease is 1 for a horse at leisure in the yard.
-// changed is the time since the canter last changed its lead, in seconds.
+// changed is the time since the canter last changed its lead, in seconds. went is the last
+// tick at which he was seen going (life.ts).
 export type Rode={events:readonly Told[],c:Course,version:number,steps?:readonly {tick:number,input:readonly number[]}[]}
-export type Way={form:Readonly<Form>,manner:Readonly<Style>,mood:Readonly<Mood>,ride?:Rode,seed?:number,ease?:number,changed?:number,follow?:(s:Float32Array,revision:number,clock:number)=>void}
+export type Way={form:Readonly<Form>,manner:Readonly<Style>,mood:Readonly<Mood>,ride?:Rode,seed?:number,ease?:number,changed?:number,went?:number,follow?:(s:Float32Array,revision:number,clock:number)=>void}
 const waiting:((way:Way,course?:Course)=>void)[]=[]
 export const onHorse=(f:(way:Way,course?:Course)=>void)=>{waiting.push(f)}
 export const meet=(way:Way,course?:Course)=>{for(const f of waiting)f(way,course)}
