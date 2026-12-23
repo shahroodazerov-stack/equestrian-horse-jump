@@ -9,7 +9,7 @@ import {sow,potted} from './flora'
 import {ponies} from './ponies'
 import type {Place} from './estate'
 
-export type Fair={cloth?:number,trim:number,second?:number,timber?:number,halls?:number,shops?:number,lorries?:number,boxes?:number,cars?:number,warm?:number[],sand?:number,palms?:boolean,hedges?:boolean,cameras?:[number,number,number][],open?:boolean[],axis?:boolean}
+export type Fair={cloth?:number,trim:number,second?:number,timber?:number,halls?:number,shops?:number,lorries?:number,boxes?:number,cars?:number,warm?:number[],sand?:number,palms?:boolean,hedges?:boolean,cameras?:[number,number,number][],open?:boolean[],clear?:number[],axis?:boolean}
 type Ground={height:(x:number,z:number)=>number,wet:(x:number,z:number)=>number,paved:(x:number,z:number)=>number,inside:(q:number[],x:number,z:number)=>boolean}
 export type Light={sun:T.Vector3,night:boolean,evening:boolean,low:boolean,white:number}
 type Spot={x:number,z:number,yaw:number,y:number,drop:number,w:number,deep:number}
@@ -384,7 +384,7 @@ function ringside(b:Bench,ground:Ground,side:number){
  return fair.hedges===false?[]:hedges
 }
 export function village(sc:T.Scene,parent:T.Group,d:Place,fair:Fair,ground:Ground,light:Light){
- const g=group(parent),r=rand(6301),b:Bench={g,cloth:new Canvas(),r,light,fair,bulbs:[],pools:[],flags:[],horses:[]},clear=(d.clear??[22,22,30,22]).map((v,i)=>fair.open?.[i]?min(v,13):v),map=plot(d,ground,clear),{low}=light
+ const g=group(parent),r=rand(6301),b:Bench={g,cloth:new Canvas(),r,light,fair,bulbs:[],pools:[],flags:[],horses:[]},clear=(d.clear??[22,22,30,22]).map((v,i)=>fair.open?.[i]?min(v,13):max(v,fair.clear?.[i]??0)),map=plot(d,ground,clear),{low}=light
  g.name='Show village'
  const [c0,c1,c2,c3]=clear,E=46+c3,W=-46-c1,S=61+c2,F=-61-c0,hedges:number[][]=[]
  const put=(s:Spot)=>{const o=group(g,s.x,s.y,s.z);o.rotation.y=s.yaw;o.updateWorldMatrix(true,true);return o}
@@ -415,7 +415,7 @@ export function village(sc:T.Scene,parent:T.Group,d:Place,fair:Fair,ground:Groun
  for(const [x,z] of lamps.filter((_,i)=>i%2===0))for(const e of [-1,1])if(map.free(x+e*1.3,z))sow(g,'urn',V(x+e*1.3,ground.height(x+e*1.3,z)-.07,z),r()*6,1.1,potted[floor(r()*potted.length)])
  if(fair.hedges!==false)for(const [x,z] of lamps)for(const [ux,uz] of abs(x)/E>abs(z)/S?[[0,1],[0,-1]]:[[1,0],[-1,0]]){let l=2;while(l<9&&map.free(x+ux*l,z+uz*l))l+=1;if(l>4&&r()<.8){const X=x+ux*(l-1),Z=z+uz*(l-1);if(abs(ground.height(X,Z)-ground.height(x,z))<.5)hedges.push([x+ux*1.6,z+uz*1.6,X,Z,min(ground.height(x,z),ground.height(X,Z))-.1,1.05+.25*r(),.75])}}
  hedgerow(g,hedges,low)
- return {bench:b,map,taken:map.taken,finish(){
+ return {bench:b,map,clear,taken:map.taken,finish(){
   // Loose parts become a few large meshes. Canvas, glass and lamps stay apart.
   const windows=group(g);g.traverse(o=>{if(o instanceof T.Mesh&&o.userData.glazed)windows.userData.any=true})
   glazing(sc,g,light.night,false,'Marquee windows')

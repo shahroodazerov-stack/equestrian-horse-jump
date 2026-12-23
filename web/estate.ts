@@ -389,7 +389,8 @@ export function estate(sc:T.Scene,name:string,region:Region,sun:T.Vector3,murk:n
  const plan:Plant[]=[],r=rand(977),t=d.trees,count=t.length/5
  const shore=d.water.i.length?beach(found.shade,d.half):()=>-999,pave=channel(found.cover,d.half,0)
  const fair=region.fair===null?undefined:village(sc,root,d,region.fair??{trim:0x2c4a6b},{height:(x,z)=>height(d,x,z),wet:shore,paved:pave,inside:within},{sun:axis,night,evening,low,white})
- const free=(x:number,z:number)=>!fair?.taken.some(([a,b,c,e])=>x>a&&x<b&&z>c&&z<e)
+ // No tree grows through a grandstand.
+ const [c0,c1,c2,c3]=fair?.clear??[0,0,0,0],free=(x:number,z:number)=>!(fair&&x>-46-c1&&x<46+c3&&z>-61-c0&&z<61+c2)&&!fair?.taken.some(([a,b,c,e])=>x>a&&x<b&&z>c&&z<e)
  for(let i=0;i<count;i++){
   const [x,y,z,h,k]=t.slice(5*i,5*i+5);if(low&&Math.hypot(x,z)>260&&i%2||!free(x,z))continue
   plan.push({kind:k===3?'scrub':k===1?'pine':k===2?'palm' as Plant['kind']:k===5?'cypress':region.spires&&r()<region.spires?'cypress':'olive',x,y:y-.12,z,w:h*(k===1?.24:k===2?.3:k===3?.62:k===5?.21:.40)*(.85+.35*r()),h,yaw:r()*6.283,tint:.72+r()*.5})
