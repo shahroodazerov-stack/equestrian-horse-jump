@@ -48,12 +48,12 @@ function beams(sc:T.Scene,high:number,power:number){
  g.setAttribute('position',new T.Float32BufferAttribute([-1,0,0,1,0,0,1,1,0,-1,1,0],3));g.setIndex([0,1,2,0,2,3]);g.setAttribute('apex',new T.InstancedBufferAttribute(apex,4));g.instanceCount=n
  const live={time:{value:-1},pair:{value:new T.Vector3()}},m=new T.ShaderMaterial({name:'Show lights',transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,uniforms:{...live,power:{value:power}},vertexShader:`attribute vec4 apex;uniform float time;uniform vec3 pair;varying vec3 q;
    void main(){float a=time*(1.1+.5*apex.w)+apex.w*31.;vec3 roam=vec3(26.*sin(a),0.,38.*cos(a*.83)),to=mix(roam,pair,smoothstep(1.6+.8*apex.w,4.2+.8*apex.w,time)),d=to-apex.xyz,p=apex.xyz+d*position.y;
-    p+=normalize(cross(d,cameraPosition-p))*position.x*mix(.22,3.1,position.y);q=vec3(position.xy,apex.w);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
-  fragmentShader:`varying vec3 q;uniform float time,power;void main(){float e=1.-q.x*q.x,a=e*e*mix(1.,.16,pow(q.y,.55))*smoothstep(0.,.5,time)*(1.-smoothstep(8.5,${paperTime}.,time))*smoothstep(1.,.93,q.y);gl_FragColor=vec4(mix(vec3(1.,.86,.66),vec3(.72,.84,1.),step(.5,q.z))*a*power,1.);}`})
+    p+=normalize(cross(d,cameraPosition-p))*position.x*mix(.16,1.75,position.y);q=vec3(position.xy,apex.w);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
+  fragmentShader:`varying vec3 q;uniform float time,power;void main(){float e=1.-q.x*q.x,a=e*e*e*mix(1.,.12,pow(q.y,.45))*smoothstep(0.,.5,time)*(1.-smoothstep(8.5,${paperTime}.,time))*smoothstep(1.,.93,q.y);gl_FragColor=vec4(mix(vec3(1.,.86,.66),vec3(.72,.84,1.),step(.5,q.z))*a*power,1.);}`})
  m.userData.emitter=true;const o=new T.Mesh(g,m);o.name='Show lights';o.frustumCulled=false;o.visible=false;o.renderOrder=5;sc.add(o)
  return (t:number,s:Float32Array)=>{o.visible=t>0&&t<paperTime;live.time.value=t;live.pair.value.set(s[1],1.2,-s[2])}
 }
 export function celebrate(sc:T.Scene,c:Course,at:{light:number,low:boolean,night:boolean,open:boolean}){
- const hall=stops[c.circuit?.site??0].scene==='hall',a=paper(sc,c,at.light,at.low),b=at.night&&!hall?fireworks(sc,at.low):undefined,d=at.night||hall?beams(sc,hall?17:23,hall?.5:.34):undefined
+ const hall=stops[c.circuit?.site??0].scene==='hall',a=paper(sc,c,at.light,at.low),b=at.night&&!hall?fireworks(sc,at.low):undefined,d=at.night||hall?beams(sc,hall?17:23,hall?.24:.2):undefined
  return (t:number,s:Float32Array)=>{a(t);b?.(t);d?.(t,s)}
 }
