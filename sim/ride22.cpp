@@ -465,6 +465,8 @@ void launch(int i,float off,float align,float will,int why){
 
  s.air=0;s.launch=s.speed;s.effort=0;s.flight=a.total;
  s.danger=clamp(-1.2f*tuck,0,.3f);
+ // Out of a trot he pushes off from the hind foot that is under him.
+ if(s.gait<3)s.lead=s.foot[0].x>s.foot[2].x?1:-1;
  const bool right=s.lead>0;
  for(int k=0;k<4;k++){
   // The feet were measured a tick ago. Carry them on to this one.
