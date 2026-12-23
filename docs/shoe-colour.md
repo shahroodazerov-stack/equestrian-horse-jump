@@ -1,6 +1,6 @@
 # The sound of weight on the ground
 
-[Listen to four matched pairs](../evidence/circuit/shoe-colour.mp3). The first clip in each pair uses 0.10.131. Each revision uses the same listening gain. The walk and canter are on grass, trot is on sand and the gallop goes from pasture to packed ground.
+[Listen to four matched pairs](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/shoe-colour.mp3). The first clip in each pair uses 0.10.131. Each revision uses the same listening gain. The walk and canter are on grass, trot is on sand and the gallop goes from pasture to packed ground.
 
 | Gait | Previous | New | Gain | Previous 70–160 Hz share | Revised share |
 | --- | ---: | ---: | ---: | ---: | ---: |

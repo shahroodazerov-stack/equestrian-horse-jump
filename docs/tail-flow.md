@@ -1,6 +1,6 @@
 # Loose hair in the gallop · 0.10.117
 
-[Compare the tail as the horse accelerates](../evidence/circuit/tail-flow.mp4). Left shows 0.10.116, right the new movement. This is a crop from Trackside using tests/fast-ride.mjs on WebGL 2 Performance. Both views start at tick 330 with six ticks between frames, presented at 20 fps. The ground beyond the trail is still conspicuously bare.
+[Compare the tail as the horse accelerates](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/tail-flow.mp4). Left shows 0.10.116, right the new movement. This is a crop from Trackside using tests/fast-ride.mjs on WebGL 2 Performance. Both views start at tick 330 with six ticks between frames, presented at 20 fps. The ground beyond the trail is still conspicuously bare.
 
 In the competition video horse1.mp4 at 1h20m12s to 1h20m15s, the ends swing high above the dock as the forefeet land and fall into a loose taper as the horse leaves the combination. In the next few strides the free ends spread out and stream behind the horse. The previous gallop silhouette held together like a single cord. The revised bundles have different drag and length, with smaller movements reaching the outside locks. Cover hairs thin out towards the tips. The dock anchors stay fixed. The shapes still look coarse at close range and need assessment in side light.
 

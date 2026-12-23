@@ -1,6 +1,6 @@
 # Grandstands in motion · 0.10.44
 
-[Trackside at Athens](../evidence/circuit/terrace-pass.mp4) and [the Rome comparison](../evidence/circuit/terrace-rome.jpg) show the earlier build above and the revised seats below. The Athens centre strip follows a Challenge effort over 19 frames spaced eight simulation ticks apart. These are silent software WebGL 2 captures of the game with the Cinematic horse and compact scenery, encoded for 15 fps playback. The host rendered them offline.
+[Trackside at Athens](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/terrace-pass.mp4) and [the Rome comparison](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/terrace-rome.jpg) show the earlier build above and the revised seats below. The Athens centre strip follows a Challenge effort over 19 frames spaced eight simulation ticks apart. These are silent software WebGL 2 captures of the game with the Cinematic horse and compact scenery, encoded for 15 fps playback. The host rendered them offline.
 
 The wide pan in horse1.mp4 from 1:24:20 to 1:24:25.5 shows bright groups of shirts, hats and flags above blue seats as a bay turns towards the blue standards. At 00:46–48.5 in horse2.mp4 the grey turns into shadow against a pale crowd and a darker roof. Both inform contrast and spacing. Neither resolves individual facial features or gaze.
 

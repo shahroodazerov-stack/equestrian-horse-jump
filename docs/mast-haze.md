@@ -6,7 +6,7 @@ The night banks use a broader, cooler outer gradient on the existing glow sprite
 
 ## Inspection
 
-Compare [WebGL2](../evidence/circuit/haze-341/ridegl.mp4) and [WebGPU](../evidence/circuit/haze-341/ridegpu.mp4) from the saddle. 0.10.340 is on the left and 0.10.341 on the right. The Performance captures use Thalia on grass under floodlights in Athens Schooling. Contact replay ticks 500–644 by 16, HUD off, 720 × 405 trimmed to 404 lines, at 7.5 samples per second of simulation time. These SwiftShader samples establish appearance at those poses.
+Compare [WebGL2](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/haze-341/ridegl.mp4) and [WebGPU](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/haze-341/ridegpu.mp4) from the saddle. 0.10.340 is on the left and 0.10.341 on the right. The Performance captures use Thalia on grass under floodlights in Athens Schooling. Contact replay ticks 500–644 by 16, HUD off, 720 × 405 trimmed to 404 lines, at 7.5 samples per second of simulation time. These SwiftShader samples establish appearance at those poses.
 
 Each renderer submitted an extra two triangles and one draw per frame as a wider sprite entered the frustum. About 38,300 pixels in the upper 176 rows changed by over four levels in at least one channel on average. None exceeded that threshold from row 232 down. The glow still uses a flat camera-facing texture. Check for excessive wash close to the masts in the other venues and measure fill cost on hardware.
 

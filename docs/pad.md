@@ -1,6 +1,6 @@
 # The saddlecloth in motion
 
-[See the pad from the side](../evidence/circuit/pad.jpg) with WebGL 2 above and WebGPU below. Each row follows the same Athens Challenge approach, takeoff and descent at fence seven. The camera follows the saddle and most scenery is hidden. [See the Trackside sequence](../evidence/circuit/pad-track.jpg) with the arena visible on WebGL 2. Both use Cinematic detail and software rendering.
+[See the pad from the side](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/pad.jpg) with WebGL 2 above and WebGPU below. Each row follows the same Athens Challenge approach, takeoff and descent at fence seven. The camera follows the saddle and most scenery is hidden. [See the Trackside sequence](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/pad-track.jpg) with the arena visible on WebGL 2. Both use Cinematic detail and software rendering.
 
 The long competition footage around 1h23m25s–1h23m26.5s shows a dark pad with a fine, bright rim moving with the barrel. Circuit horses now wear the selected rider’s colours with light and gold piping and a white number badge. Other events retain a light pad. Both rendering paths read the quilting in the cloth’s texture coordinates. The stitch lines repeat every 50 mm along the length and height of the print. A filtered height map adds relief at close range.
 

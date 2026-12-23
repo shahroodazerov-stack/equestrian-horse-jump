@@ -8,8 +8,8 @@ Chamfered posts, foot blocks and caps flank the opening. Each inward face carrie
 
 | Software renderer | Game camera | Inspection camera |
 | --- | --- | --- |
-| WebGL2 Performance, grass at night | [Trackside](../evidence/circuit/standards-351/playgl.mp4) | [Post](../evidence/circuit/standards-351/detailgl.mp4) |
-| WebGPU Balanced, sand by day | [Follow](../evidence/circuit/standards-351/playgpu.mp4) | [Post](../evidence/circuit/standards-351/detailgpu.mp4) |
+| WebGL2 Performance, grass at night | [Trackside](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/standards-351/playgl.mp4) | [Post](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/standards-351/detailgl.mp4) |
+| WebGPU Balanced, sand by day | [Follow](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/standards-351/playgpu.mp4) | [Post](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/standards-351/detailgpu.mp4) |
 
 Build 350 on the left and 351 on the right, 15 samples spaced six simulation ticks apart at 20 fps. Look along the inside edge of the right post when the camera passes the obstacle number. Score, heading and game camera draw calls matched. The visible triangle increase was 148 in Performance and 23,892–23,916 in Balanced.
 

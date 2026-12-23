@@ -8,8 +8,8 @@ Each of the three secondary masts now casts an ellipse for each rounded volume o
 
 | Matched views | Mean share of pixels changed | Mean brightness of those pixels, before → after |
 | --- | ---: | ---: |
-| [WebGL2 Performance Tactical on grass](../evidence/circuit/beam-354/playgl.mp4) | 7.50% | 98.2 → 96.4 |
-| [WebGPU Balanced Trackside on sand](../evidence/circuit/beam-354/playgpu.mp4) | 1.47% | 139.7 → 137.6 |
+| [WebGL2 Performance Tactical on grass](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/beam-354/playgl.mp4) | 7.50% | 98.2 → 96.4 |
+| [WebGPU Balanced Trackside on sand](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/beam-354/playgpu.mp4) | 1.47% | 139.7 → 137.6 |
 
 Build 353 left and 354 right. Both software renders sample the same clear ride every seven ticks from 14947 to 15045 at simulation speed. Watch the space beside the pair and behind the rider during takeoff. The difference is soft. Brightness uses weighted RGB levels in the uncompressed captures. Heading, score, draw calls and triangle counts matched at every sample.
 

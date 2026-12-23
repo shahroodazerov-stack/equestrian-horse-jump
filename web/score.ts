@@ -1,17 +1,18 @@
 // Original 4/4 score at 96 bpm. Bars follow the reference freestyle ride.
 // Root motion, melody and ornaments are authored independently of rider position.
+import {tr} from '../content/text'
 type Section={bar:number,roots:number[],line:number[],minor:boolean,energy:number,title:string}
 const parts:Section[]=[
- {bar:0,roots:[50,46,48,45],line:[0,-1,7,12,10,-1,7,3],minor:true,energy:.38,title:'Entry'},
- {bar:12,roots:[53,48,50,46],line:[4,7,12,11,7,4,2,0],minor:false,energy:.56,title:'Across the diagonal'},
- {bar:27,roots:[43,46,50,45],line:[12,7,3,7,10,7,5,2],minor:true,energy:.92,title:'Canter'},
- {bar:43,roots:[50,48,46,45],line:[3,-1,5,7,12,-1,10,7],minor:true,energy:.51,title:'Passage'},
- {bar:57,roots:[53,48,46,50],line:[12,9,7,4,2,4,7,9],minor:false,energy:.91,title:'Changes'},
- {bar:72,roots:[46,53,48,45],line:[0,-1,4,-1,7,-1,2,0],minor:false,energy:.32,title:'Walk'},
- {bar:92,roots:[50,43,46,45],line:[0,3,7,5,10,7,12,10],minor:true,energy:.59,title:'Centre line'},
- {bar:106,roots:[50,53,48,45],line:[12,10,7,10,12,14,15,14],minor:true,energy:.95,title:'Return'},
- {bar:122,roots:[46,48,53,50],line:[7,9,12,7,4,7,2,0],minor:false,energy:.66,title:'Final diagonal'},
- {bar:132,roots:[43,45,50,50],line:[12,-1,7,5,3,-1,2,0],minor:true,energy:.4,title:'Salute'}
+ {bar:0,roots:[50,46,48,45],line:[0,-1,7,12,10,-1,7,3],minor:true,energy:.38,title:tr`Entry`},
+ {bar:12,roots:[53,48,50,46],line:[4,7,12,11,7,4,2,0],minor:false,energy:.56,title:tr`Across the diagonal`},
+ {bar:27,roots:[43,46,50,45],line:[12,7,3,7,10,7,5,2],minor:true,energy:.92,title:tr`Canter`},
+ {bar:43,roots:[50,48,46,45],line:[3,-1,5,7,12,-1,10,7],minor:true,energy:.51,title:tr`Passage`},
+ {bar:57,roots:[53,48,46,50],line:[12,9,7,4,2,4,7,9],minor:false,energy:.91,title:tr`Changes`},
+ {bar:72,roots:[46,53,48,45],line:[0,-1,4,-1,7,-1,2,0],minor:false,energy:.32,title:tr`Walk`},
+ {bar:92,roots:[50,43,46,45],line:[0,3,7,5,10,7,12,10],minor:true,energy:.59,title:tr`Centre line`},
+ {bar:106,roots:[50,53,48,45],line:[12,10,7,10,12,14,15,14],minor:true,energy:.95,title:tr`Return`},
+ {bar:122,roots:[46,48,53,50],line:[7,9,12,7,4,7,2,0],minor:false,energy:.66,title:tr`Final diagonal`},
+ {bar:132,roots:[43,45,50,50],line:[12,-1,7,5,3,-1,2,0],minor:true,energy:.4,title:tr`Salute`}
 ]
 const hz=(n:number)=>440*2**((n-69)/12)
 export function phrase(beat:number){

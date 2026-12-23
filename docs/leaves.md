@@ -4,7 +4,7 @@ The [previous comparison](olive.md) left excess blue in the full-detail ground. 
 
 The dense, cut surface now uses a physical material with specular intensity 0.17 in the Athens night jumping arena. The first trial at 0.24 lowered blue and darkened the leaves too much. The final trial also raises the diffuse red and green channels. The game keeps the scanned normals, roughness, blades, wear and local shadow maps. The change applies to the standard and Cinematic beds. Compact scenery retains the previous diffuse material. The intensity is an estimate for the aggregate surface seen from a distance.
 
-[WebGL2](../evidence/circuit/leaves-301/side.mp4) and [WebGPU](../evidence/circuit/leaves-301/gpu.mp4) show the former full grass on the left and current full grass on the right. The clips sample ticks 2028–2184 every 12 ticks at half speed. Both use the Cinematic grey in Athens Challenge at night.
+[WebGL2](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/leaves-301/side.mp4) and [WebGPU](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/leaves-301/gpu.mp4) show the former full grass on the left and current full grass on the right. The clips sample ticks 2028–2184 every 12 ticks at half speed. Both use the Cinematic grey in Athens Challenge at night.
 
 ## Display colour
 

@@ -2,7 +2,7 @@
 
 At about 1h20m17s in horse1.mp4 the horse crosses a vivid blue open water between clusters of palm fronds, pale rocks and low dark crevices. The white takeoff edge and paired flags read clearly against the turf. I used the spacing of those groups to frame the direction of travel.
 
-![Approach and banks](../evidence/circuit/oasis.jpg)
+![Approach and banks](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/oasis.jpg)
 
 Top row compares the previous and current approach in Athens on WebGL 2 with full scenery. Below are overhead side views in Athens and on sand at stop eight on WebGPU with Performance scenery. These are inspection cameras in the game scene using software graphics. The rider camera shows the trees, while Trackside omits the crowns and trunks to preserve visibility. Check for popping on a camera switch and obstruction in other lenses.
 

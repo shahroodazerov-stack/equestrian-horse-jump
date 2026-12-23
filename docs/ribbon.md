@@ -6,9 +6,9 @@ Bell wears a strip of gold with two red edges over the front panel of his compet
 
 ## Motion checks
 
-- [WebGL2 Cinematic](../evidence/circuit/ribbon-304/gl.mp4) uses the detailed character with lighter surroundings.
-- [WebGPU Cinematic](../evidence/circuit/ribbon-304/gpu.mp4) uses the detailed character and full scenery.
-- [WebGL2 Performance](../evidence/circuit/ribbon-304/compact.mp4) follows the faceted shell.
+- [WebGL2 Cinematic](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/ribbon-304/gl.mp4) uses the detailed character with lighter surroundings.
+- [WebGPU Cinematic](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/ribbon-304/gpu.mp4) uses the detailed character and full scenery.
+- [WebGL2 Performance](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/ribbon-304/compact.mp4) follows the faceted shell.
 
 The test places Marcus on Orion in the Schooling replay under floodlights. The clips show eleven close-up poses at half speed, ticks 604 through 724. These are software renders. TypeScript and the visor tests passed. The tests check the centre line, outward normals, edge width, peak and button after merging the mesh. All three riders were checked in both detail settings with and without a field cover.
 

@@ -17,12 +17,16 @@ import {foreCarry} from './pose'
 import {mouthing} from './attention'
 import {articulate} from './anatomy'
 import {fit} from './fit'
+import {rigPoints,ironHeight as ironsFor} from './horse/rig-points'
+import {strap,measured,type Grip} from './horse/rein-strap'
 import {hide} from './hide'
 import {breathing} from './coat'
 import {eyes} from './eyes'
 import {saddlery} from './tack'
 import {breakover,bearingToe,heelRoll} from './hoof'
 import {quarters} from './pelvis'
+import {gaits,trunkWave} from './horse/gait-trunk'
+import {curl,folding,swingLift} from './horse/gait-limb'
 import {plume} from './tail'
 import {balance,bendJoint,reach,turnAids} from './equitation'
 import {placeLeg,yieldPastern,arrivalSpeed,receivingAngle} from './limb'
@@ -30,6 +34,8 @@ import {terrain,type Course} from '../content/courses'
 import {clone} from 'three/addons/utils/SkeletonUtils.js'
 import {V,loft,mesh,group,material,clip,mix} from './mesh'
 const pi=Math.PI,{sin,cos}=Math,BIT=fit.bit
+// Fixed points of the horse, named in docs/horse-rig.md.
+const {gripR:{at:GRIP},stirrupBarR:{at:BAR},ironR:{at:IRON}}=rigPoints()
 const brass=material(0xe3b878,.25,.72)
 const sx=[-1,1]
 const apply=(p:T.Vector3,m:T.Matrix4)=>p.clone().applyMatrix4(m)
@@ -46,23 +52,14 @@ function link(g:T.Object3D,a:T.Vector3,b:T.Vector3){
  const d=b.clone().sub(a);g.position.copy(a);g.scale.y=d.length()
  g.quaternion.setFromUnitVectors(V(0,1,0),d.normalize())
 }
-// Elliptical leather section. A single flat ribbon disappears if viewed
-// edge-on. Orient the broad face across the tangent at every point.
-function rein(parent:T.Object3D,low:boolean,side:number,leather:string){
- const keeper=reinEnd(parent,side,low,leather),next=V()
- // Preserve the hand and bit contact centres. Give the edge-on leather
- // a little extra coverage at the smaller internal resolution.
- const thickness=low?.0064:.0042
- const n=spans,sides=6,geom=new T.BufferGeometry(),idx:number[]=[]
- const pos=new T.BufferAttribute(new Float32Array((n+1)*sides*3),3).setUsage(T.DynamicDrawUsage)
- for(let i=0;i<n;i++)for(let j=0;j<sides;j++){
-  const a=i*sides+j,b=i*sides+(j+1)%sides
-  idx.push(a,b,a+sides,b,b+sides,a+sides)
- }
- geom.setIndex(idx);geom.setAttribute('position',pos)
- const strap=mesh(parent,geom,bridleLeather(leather))
- strap.frustumCulled=false
- const first=V(),last=V(),tangent=V(),broad=V(),thin=V(),offset=V(),hang={sag:0,bow:0,time:Infinity,speed:0}
+// A flat strap from the bit to the hand. It turns by about 40 degrees on the
+// way, so the broad side shows from the rail and from the saddle.
+function rein(parent:T.Object3D,low:boolean,side:number,leather:string,grip:Grip){
+ const keeper=reinEnd(parent,side,low,leather),next=V(),n=spans
+ const {geometry,lay,done,material}=strap(n,leather,grip)
+ const band=measured(mesh(parent,geometry,material))
+ band.name='Rein';band.frustumCulled=false
+ const first=V(),last=V(),tangent=V(),out=V(),point=V(),hang={sag:0,bow:0,time:Infinity,speed:0}
  // A point on the rein as it lies now, counted from the bit.
  const along=(u:number,out:T.Vector3)=>{
   const {sag,bow,time,speed}=hang,arc=sin(u*pi);out.lerpVectors(first,last,u)
@@ -71,26 +68,19 @@ function rein(parent:T.Object3D,low:boolean,side:number,leather:string){
  function set(start:T.Vector3,grip:T.Vector3,sag:number,bow:number,time=Infinity,speed=0){
   first.copy(start);last.copy(grip);Object.assign(hang,{sag,bow,time,speed})
   for(let i=0;i<=n;i++){
-   const t=i/n,arc=sin(t*pi),rate=pi*cos(t*pi)
-   const wave=reinWave(t,time,sag,speed)
+   const t=i/n,rate=pi*cos(t*pi),wave=reinWave(t,time,sag,speed)
    const slope=wave?(reinWave(t+.001,time,sag,speed)-reinWave(t-.001,time,sag,speed))*500:0
    tangent.subVectors(grip,start);tangent.y-=sag*rate+slope;tangent.z+=bow*rate;tangent.normalize()
-   broad.set(-tangent.y,tangent.x,0).normalize()
-   thin.crossVectors(tangent,broad)
-   if(i===1){
-    next.lerpVectors(start,grip,t)
-    next.y-=arc*sag+wave;next.z+=arc*bow
-    keeper(start,next)
-   }
-   for(let j=0;j<sides;j++){
-    const a=j*2*pi/sides
-    offset.lerpVectors(start,grip,t).addScaledVector(broad,.009*cos(a)).addScaledVector(thin,thickness*sin(a))
-    pos.setXYZ(i*sides+j,offset.x,offset.y-arc*sag-wave,offset.z+arc*bow)
-   }
+   along(t,point)
+   if(i===1)keeper(start,next.copy(point))
+   // Upright at the ring. The fist takes it between two fingers with the
+   // thumb on top, so it turns flat on its way there and faces the rider.
+   const lean=.26*ramp(t,.04,.34)-.72*ramp(t,.40,.97),hold=ramp(t,.40,.43)
+   lay(i,point,tangent,out.set(0,sin(lean),side*cos(lean)),{width:.0084+.0011*hold,thick:.0019+.0008*hold,sewn:Number(t<.12),grip:hold})
   }
-  pos.needsUpdate=true;geom.computeVertexNormals()
+  done()
  }
- return {first,last,set,along,leather:strap}
+ return {first,last,set,along,leather:band}
 }
 // Millimetres of vertical displacement at the withers and croup.
 // End values vanish. Blend the two fractional endpoints, then evaluate
@@ -135,7 +125,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  const {mane,set:setMane}=crest(root,horse,turnout,plaited,bonnet)
  const tail=plume(body,low,mount,turnout)
  const rear=[V(),V(),V(),V()]
- const reins=sx.map(side=>Array.from({length:dress?2:1},()=>rein(root,low,side,leather)))
+ const reins=sx.map(side=>Array.from({length:dress?2:1},()=>rein(root,low,side,leather,dress?'stops':'rubber')))
  const fork=!dress&&turnout.breast==='martingale'?martingale(root,leather,turnout.metal==='brass',low):undefined,slides=reins.map(r=>r[0].along)
  // Rider. Hands, feet and seat are independent targets. The helmet stays level through the fold.
  const person=dressed(who,mode,low,kit),build=person.fit
@@ -143,16 +133,28 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  rider.add(person.root)
  const spare=dress?undefined:bight(rider,horse,low,plaited,leather)
  const armLength=(build.upper+build.fore+.080)/.588,legLength=build.thigh+build.shin
- // The irons are set so that the knee closes to the same angle for every leg.
- const ironHeight=1.741-Math.sqrt((legLength*(dress?.945:xc?.79:.80))**2-.09**2-(.355-build.hip)**2)
+ const ironHeight=ironsFor(legLength,build.hip,mode)
  const limbs=sx.map(()=>({thigh:group(rider),shin:group(rider),shoe:group(rider),arm:group(rider),sleeve:group(rider),hand:group(rider),
   wrist:V(),leather:loft(rider,bridleLeather(leather),[[0,.0135,.0032],[1,.0135,.0032]])}))
  function pose(s:Float32Array,clock=s[0]/120,salute=0,touchdown=Infinity,earlierSeat=false,prepared=1,turn=s[32],look={head:0,eye:0},revision=currentRevision,shoes?:number[]){
-  const t=clock,phase=s[7]*2*pi,breath=breathing(t,s[7],s[4]),air=s[19]>=0,k=s[35],speed=s[4],g=s[6],bob=s[16]-s[17],active=clip(speed*.57),col=s[13]
+  const t=clock,phase=s[7]*2*pi,breath=breathing(t,s[7],s[4]),air=s[19]>=0,k=s[35],speed=s[4],g=s[6],active=clip(speed*.57),col=s[13]
   const landing=air?Infinity:touchdown
   coatState.set(breath,clip(s[12]*2+.12*active),speed)
   root.position.set(s[1],s[33],-s[2]);root.rotation.y=pi/2-s[3]
-  let pitch=s[18]
+  const kind=field?.g[s[46]]?.k
+  // In a fast combination the next launch can arrive before the
+  // neck and rider have finished recovering. Gather both with the
+  // actual aid, and the wave of the stride with them. The limbs and
+  // the landing itself stay on the real clock.
+  const related=(field?.g[s[46]+1]?.part??0)>1
+  const gathering=related&&!xc&&kind===1&&landing<.58&&s[36]>0
+  const resume=gathering?mix(landing,.58,ramp(s[36],.30,.99)):landing
+  // The wave of the stride through trunk and neck. In the air the phase of the
+  // stride is held, so the wave fades there and comes back over the landing.
+  const stay=air?1-ease(clip(s[19]/.155)):ease(clip(landing/.32)),astride=air?ease(clip(1-s[19]/.232)):ease(clip(resume/.42))
+  const stride=gaits(speed),wave=trunkWave(phase,stride,active*stay,astride)
+  const bob=s[16]-s[17]+wave.height
+  let pitch=s[18]+wave.pitch
   const dx=sin(s[3]),dv=cos(s[3])
   const localHeight=(x:number,z:number)=>terrain(s[1]+dx*x+dv*z,s[2]+dv*x-dx*z)
   const grade=xc?Math.atan2(localHeight(.72,0)-localHeight(-.72,0),1.44):0
@@ -168,7 +170,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   // The load moves onto the leading pair as the first foreleg uncurls.
   const opening=air?ease(clip((arc-.494)/.192))*ease(clip((.94-arc)/.163)):0
   pitch+=(.098+.034*effort)*push-.102*brace+.182*opening
-  let sink=(.077+.038*effort)*push+.084*brace-.067*opening
+  let sink=(.077+.038*effort)*push+.084*brace-.067*opening-wave.height
   // The first flight tick holds the last height and pitch. A small
   // rise as the hind pair load rounds that corner. Near commitment the
   // preparation ramp is 1 - .75 * distance² + .25 * distance³.
@@ -254,7 +256,6 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   // following toe height through that interval or the croup will dip,
   // then rise again as the canter resumes. Leave older replays before
   // the introduction of the hind tuck (revision 8) alone.
-  const kind=field?.g[s[46]]?.k
   if(!xc&&revision>=8&&(kind===1||kind===2)&&incoming>-.185&&incoming<.25){
    const duration=s[43]*120
    const over=Math.ceil(duration)-duration
@@ -337,33 +338,23 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   // then reset at contact. Settle into the receiving beat in advance.
   const seek=air?ease(clip((arc-.54)/.46)):0
   const sway=sin(phase)*(1-seek)+sin((g===4?.575:.48)*2*pi)*seek
-  // The hind beat is phase zero. Lift the poll as the pelvis comes
-  // under, then let the crest reach down through leading fore support.
-  // Offset the trunk's rocking here so it does not invert this motion.
+  // The hind beat is phase zero. The nod of the stride itself comes from
+  // the wave above. Here are the bearing of the neck at the canter and the
+  // part of the trunk's rocking that the rider does not follow.
   const cantering=clip((speed-3.7)/1.45)
-  // The split diagonal at gallop delays the leading fore contact by
-  // .095 of a stride. Carry the neck through that extra beat. Reach
-  // lower at speed and open the jaw as the rider rises over the irons.
+  // Reach lower at speed and open the jaw as the rider rises over the irons.
   const gallop=ease(clip((speed-6.55)/2.72))
   const cycle=ease(cantering)*(dress?0:1)
-  // In a fast combination the next launch can arrive before the
-  // neck and rider have finished recovering. Gather both with the
-  // actual aid. Keep trunk and limb motion on the real landing clock.
-  const related=(field?.g[s[46]+1]?.part??0)>1
-  const gathering=related&&!xc&&kind===1&&landing<.58&&s[36]>0
-  const resume=gathering?mix(landing,.58,ramp(s[36],.30,.99)):landing
   const carriage=cycle*(air?ease(clip(1-arc/.232)):ease(clip(resume/.42)))
-  const beat=cos(phase-1.15-.19*gallop)
-  const rocking=.044*sin(phase-1.2)
-  const lift=(.19+.024*gallop)*beat-.016-.091*gallop-(.72+.26*gallop)*rocking
-  const baseNod=(1-active)*(.036*sin(t*1.7)+.022*breath)+active*(walk*.079*cos(2*phase)+(1-walk)*.049*sway)
-  const offset=carriageOffset(dress?0:mount,phase,active,walk,cycle*(1-.41*gallop),bend,arc,resume)
-  const baseAngle=mix(baseNod,lift,carriage)
+  const beat=wave.beat,rocking=.044*sin(phase-1.2)+wave.pitch
+  const baseNod=(1-active)*(.036*sin(t*1.7)+.022*breath)
+  const offset=carriageOffset(dress?0:mount,phase,active,stride.walk,stride.canter*(1-.41*gallop),bend,arc,resume,stride.trot)
+  const baseAngle=mix(baseNod,-.016-.091*gallop,carriage)+wave.neck
   const pollLift=xc?0:turnLift(bend,beat,gallop,col,carriage,mount)
-  const nod=baseAngle+offset.nod+pollLift+loadBlend*(.019*walk*sin(2*phase-.49)+.027*runWeight*sin(phase-.81))
+  const nod=baseAngle+offset.nod+pollLift
   // Keep a soft jaw as the base of the neck pivots. Let the bit
   // travel with the crest instead of swinging out on the up beat.
-  const jaw=mix(baseAngle*.31,-.276+.193*gallop-.79*(lift+rocking),carriage)+offset.jaw-.68*pollLift
+  const jaw=mix(baseNod*.31,-.276+.193*gallop+.79*(.016+.091*gallop),carriage)+wave.face+offset.jaw-.68*pollLift
   const yaw=neckYaw+offset.yaw+loadBlend*(walk*.036*sin(phase+.32)+.013*runWeight*leadWave)
   const turnNeck=new T.Matrix4().makeRotationY(yaw)
   turnNeck.setPosition(.51*(1-cos(yaw)),0,.51*sin(yaw))
@@ -395,7 +386,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const headM=neckM.clone().multiply(pivot(1.08,1.969,.43*k+.112*stretch+.153*catchLoad-.17*col-.106*(dress?1:0)+jaw+.234*mouth-flexion+reachJaw))
   const twist=new T.Matrix4().makeRotationY(.045*sin(.79*t)*(1-active)-.094*bend)
   headM.multiply(new T.Matrix4().makeTranslation(1.08,0,0)).multiply(twist).multiply(new T.Matrix4().makeTranslation(-1.08,0,0))
-  const pelvis=quarters(s,loadBlend,push,rounding,bend)
+  const pelvis=quarters(s,loadBlend,push,rounding,bend,stride.canter)
   const hind=spine.clone().multiply(pelvis.local)
   const inverseSpine=spine.clone().invert()
   move(body,spine);move(head,headM)
@@ -409,11 +400,16 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const limbsNow:T.Matrix4[][]=[],shoulders:T.Vector3[]=[]
   const open=xc?Number(g===4):ease(clip((speed-7.1)/.76))
   const duty=g===1?.63:g===2?.404:.295-.075*open
-  const carryFore=foreCarry(s)
+  const carryFore=foreCarry(s),knees=swingLift(stride,s[36],stay,air)
   const fall=revision>=20?arrivalSpeed(s[43],s[42],incoming,xc?localHeight:undefined):0
   for(let i=0;i<4;i++){
-   const fore=!!(i%2),side=i<2?-1:1,z=.167*side,l=48+i*4,toe=V(s[l],s[l+1],s[l+2]),flex=s[l+3]
-   if(fore)toe.x+=carryFore
+   const fore=!!(i%2),side=i<2?-1:1,z=.167*side,l=48+i*4,toe=V(s[l],s[l+1],s[l+2]);let flex=s[l+3]*(air?1:curl(stride,fore)),carry=0
+   if(fore){
+    toe.x+=carryFore
+    const high=Math.max(0,xc?toe.y+s[33]-localHeight(toe.x,toe.z):toe.y)
+    const more=knees*folding(toe.x)
+    toe.y+=more*high;flex*=1+.4*more;carry=more/.6*ease(clip(high/.2))
+   }
    // Estimate a support plane from the four extremities of the shoe. Use
    // the same local frame for the hoof mesh and the lowest skinned bone.
    const groundWeight=xc?clip(1-Math.max(0,toe.y+s[33]-localHeight(toe.x,toe.z))/.14):0
@@ -443,7 +439,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
    const unfold=air&&fore?ease(clip((arc-.564)/.149))*ease(clip((1-arc)/.124))*(leading?1:.55):0
    const gather=air&&fore?ease(clip((arc-.127)/.196))*ease(clip((.742-arc)/.182)):0
    const trailFold=!fore&&fence?.k===1?(leading?.34:.39)*ramp(arc,.154,.426)*(1-ramp(arc,.447,.714)):0
-   const {bind,points}=placeLeg(i,fore?spine:hind,foot,flex,unfold,gather,leading,trailFold,arc)
+   const {bind,points}=placeLeg(i,fore?spine:hind,foot,flex,unfold,gather,leading,trailFold,arc,carry)
    const [hip,A,B,C]=bind,[shoulder,upper,knee,ankle]=points
    if(!fore){
     rear[0].copy(upper).applyMatrix4(inverseSpine)
@@ -614,8 +610,8 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const lengthFor=(side:number)=>canterLength(carriageHeight(mount),speed,col,bend,side)
   const targets=sx.map((side,i)=>{
    const cue=aids[i]
-   const grip=apply(V(.405+.235*close-.035*col+cue.handForward,1.818-.049*k+nod*.076+cue.handUp,
-    (.209+.016*k+cue.handOut)*side),neckM)
+   const grip=apply(V(GRIP[0]+.235*close-.035*col+cue.handForward,GRIP[1]-.049*k+nod*.076+cue.handUp,
+    (GRIP[2]+.016*k+cue.handOut)*side),neckM)
    if(cushionXC){
     // The grip already anticipates lift. Cancel the extra motion
     // of its anchor to first order about the spine pivot.
@@ -659,8 +655,8 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
    // Let the lower leg come forward under load as the horse pitches
    // down. The longer dressage leathers already open the knee.
    const down=dress?0:k*Math.tanh(Math.max(0,-pitch)*2.6)**2
-   const heel=apply(V(dress?-.01:.059+.011*close+.104*down+aids[j].heelForward,
-    ironHeight-.025*down,.355*side),spine)
+   const heel=apply(V(dress?-.01:IRON[0]+.011*close+.104*down+aids[j].heelForward,
+    ironHeight-.025*down,IRON[2]*side),spine)
    reach(hip,heel,legLength*.992,.034)
    const knee=bendJoint(hip,heel,build.thigh,build.shin,1,apply(V(.21,1.365,.394*side),spine),lateral)
    const anklePitch=.085+.079*cantering-.015*k+.052*brace+clip(-bob,-.035,.039)
@@ -672,7 +668,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
    const excess=Math.max(0,flex-.52)
    shoe.rotation.z=anklePitch-excess+.17*Math.tanh(excess/.17)
    link(thigh,hip,knee);link(shin,knee,heel);shoe.position.copy(heel)
-   link(leather,apply(V(.036,1.531,.269*side),spine),heel.clone().add(person.eyelet[j].clone().applyQuaternion(shoe.quaternion)))
+   link(leather,apply(V(BAR[0],BAR[1],BAR[2]*side),spine),heel.clone().add(person.eyelet[j].clone().applyQuaternion(shoe.quaternion)))
    // Follow the motion of the crest with the knuckles outside the neck.
    const joint=sockets[j]
    const shoulder=at(SX+joint.x,SY+joint.y,SZ*side+joint.z)

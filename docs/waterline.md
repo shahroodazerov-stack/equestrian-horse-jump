@@ -2,7 +2,7 @@
 
 The eye in the three-quarter view had a straight lower edge and a thick band of shadow below the iris. The redesigned lower lid curves down under the iris, rises towards the outer corner and fades into the cheek. The pink inner margin carries a narrow highlight which fades as the rider blinks. The upper lid still narrows over a jump.
 
-![Open, closed and moving rider eyes](../evidence/circuit/waterline.jpg)
+![Open, closed and moving rider eyes](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/waterline.jpg)
 
 Left to right are 0.10.217 WebGL 2, 0.10.218 WebGL 2 and 0.10.218 WebGPU. The diagnostic lens moves from head-on to an oblique view, then follows the first rider through a blink at schooling ticks 434, 441 and 451 and the fold at 673. These software views magnify the eyes well beyond the riding camera.
 

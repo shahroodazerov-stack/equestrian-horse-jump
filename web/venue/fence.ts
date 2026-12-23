@@ -1,0 +1,219 @@
+// One jump of the course: wings, poles, fillers, water, flags and number.
+import * as T from 'three'
+import {stops} from '../../content/circuit'
+import {Course,Gate,label} from '../../content/courses'
+import {ochre} from '../anthemion'
+import {aqueductPanel,coping} from '../aqueduct'
+import {gunwale} from '../caique'
+import {countryJump,shore,skins,type Skins} from '../country-fence'
+import {ultramarine} from '../courtyard'
+import {fenceDepth} from '../fence-depth'
+import {relief} from '../floodlights'
+import {pot} from '../flora'
+import {shimmer} from '../ford'
+import {groundLine} from '../ground-line'
+import {huntGate} from '../hunt-gate'
+import {fall,polePose,water} from '../impacts'
+import {lagoon} from '../island'
+import {hoistFlag} from '../jump-flags'
+import {laurel} from '../laurel'
+import {timePost} from '../line-post'
+import {colour as meanderColour} from '../meander'
+import {bake,box,clip,group,mesh,rod,V} from '../mesh'
+import {numberBlock} from '../number-block'
+import {poolside,surface} from '../open-water'
+import {walnut} from '../pergola'
+import {cup,pole} from '../poles'
+import {pondWater,poolWater} from '../pond'
+import {railFinish} from '../rail-finish'
+import type {Rails} from '../rail-motion'
+import {socketRange,sortSockets,standard,wingBoard} from '../standard'
+import {decorateWing,filler,marker,wingStyle} from '../wings'
+import {blue,cos,field,metal,navy,pi,plaque,red,sin,white} from './kit'
+export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,skin?:Skins,enamel?:T.Material){
+ const [x,v]=g.p,local=group(sc,x,field(c,x,-v),-v),p=group(local)
+ local.userData.fence=true
+ local.rotation.y=-Math.atan2(...g.d)
+ const w=g.w*.5,h=g.h,k=g.k,style=g.style,ink=c.circuit?.site&&style%3===1?stops[c.circuit.site].trim:[navy,blue,0x2b80bc,0xae4528,0x406247,0x167b85,0x8e2635][style]
+ const design=wingStyle(c,g)
+ const fan=design==='anthemion'
+ const trim=fan?ochre:design==='pergola'?walnut:design==='island'?lagoon:design==='caique'?gunwale:design==='courtyard'?ultramarine:design==='pegasus'?0x183747:design==='ionic'?0xf09829:design==='lattice'?0xe7dabc:design&&c.circuit?.site?stops[c.circuit.site].trim:ink
+ const parts:T.Group[]=[]
+ for(let side of [-1,1]){
+  let x=(w+.14)*side,y=design==='aqueduct'?h+.095:k?Math.max(1.55,h+.44):2.08
+  if(k!==2&&(c.mode!==2||!k))rod(p,white,V(x,0,0),V(x,y+.29,0),.032)
+  if(c.mode!==2){if(k<3)for(const z of k===2?[.02,-g.l]:[0])hoistFlag(p,k===2?side*(w+.17):x,k===2?1.93:y+.282,z,side)}
+  else if(!k)marker(p,x,y,side)
+  else if(k<3){
+   let flag=new T.BufferGeometry(),f=side===1?.405:.335
+   const pts=[0,0,0,side*f,0,0,side*f,-.224,0,0,-.224,0]
+   if(side>0)pts[4]=-.112
+   flag.setAttribute('position',new T.Float32BufferAttribute(pts,3));flag.setIndex(side>0?[0,3,1]:[0,1,3,1,2,3])
+   flag.computeVertexNormals()
+   // Slim posts stand at all four corners of an open water.
+   for(const z of k===2?[.02,-g.l]:[0])mesh(p,flag,side<0?white:red,k===2?side*(w+.17):x,k===2?1.93:y+.276,z).castShadow=true
+  }
+  if(!k){
+   timePost(local,p,x,side,!!g.num,c.circuit?stops[c.circuit.site].trim:navy)
+   continue
+  }
+  if(k!==1){
+   if(c.mode===2){
+    const h0=field(c,g.p[0]+x*g.d[1],-v+x*g.d[0])-local.position.y,at=(y:number)=>V(x,h0*Math.max(0,1-y)+y,0)
+    // A plastic pole clipped to a driven stake, ringed for the longer way round.
+    rod(p,0x5b5148,at(-.12),at(.62),.034,.032,8);rod(p,white,at(.42),at(1.98),.021,.021,10)
+    rod(p,0x23262a,at(.44),at(.48),.039,.039,10);rod(p,0x23262a,at(.55),at(.59),.039,.039,10)
+    rod(p,side>0?red:white,at(1.36),at(1.52),.024,.024,10);if(g.alt)rod(p,0x15181b,at(1.2),at(1.30),.024,.024,10)
+    if(side>0){
+     const u=x+.34,ground=field(c,g.p[0]+u*g.d[1],-v+u*g.d[0])-local.position.y,centre=ground+.60
+     box(p,0x6a5a48,u,ground+.26,.105,.055,.72,.045)
+     box(p,g.alt?0x14181c:navy,u,centre,.135,.47,.47,.018)
+     plaque(local,label(g).replace(' • wide',' +'),u,centre,.151,.43)
+    }
+    continue
+   }
+   if(side>0){
+    const u=side*(w+.62)
+    if(c.circuit?.site){plaque(local,label(g),u,.28,.85,.52);box(p,navy,u,.28,.815,.654,.559,.058)}
+    else numberBlock(local,label(g),u,1.02)
+   }
+   continue
+  }
+  const X=x+.365*side
+  const foot=design==='span'?0x467624:design==='aqueduct'?0x64746b:design==='meander'?meanderColour(side):trim
+  if(design)decorateWing(local,p,c,g,side,y,low)
+  else if(style===3||style===5)huntGate(p,side,w,y,ink,low)
+  else{
+   wingBoard(p,'post',white,X+.307*side,y*.432,0,.104,y*.86,.106)
+   wingBoard(p,'shoe',ink,X+.307*side,.069,0,.193,.138,.77)
+   if(style===0){
+    relief(local,X,low)
+   }else if(style===2||style===6){
+    for(let j=-2;j<3;j++)rod(p,white,V(X+.104*j,.14,0),V(X+.104*j,y*.83,0),.056,.05,8)
+    for(let j of [.175,y*.8,y*.861])box(p,ink,X,j,0,.7,.095,.208)
+   }else if(style===4){
+    laurel(p,X-.019*side,side,y,ink,low)
+   }
+  }
+  for(let j=0;j<(g.l?2:1);j++){
+   let z=-j*g.l,level=h-(g.l&&!j?.11:0)
+   const span=design==='span',top=j&&span?level+.14:y
+   const paint=fan?ochre:design==='pergola'?walnut:design==='aqueduct'?0xa6b5a3:!j&&design==='meander'?foot:white
+   standard(p,side,w,z,top,level,paint,foot,!j||span,design!=='aqueduct',low)
+   if(design==='aqueduct')box(p,metal,side*(w+.039),level-.075,z,.155,.048,.18)
+  }
+  if(!design)pot(p,X,.43,style)
+  if(side===1&&!c.circuit?.site&&c.mode!==2)numberBlock(local,label(g),X+.36,1.133)
+  else if(side===1){
+   const z=design?.968:.85
+   plaque(local,label(g),X+.36,.28,z,.52);box(p,navy,X+.36,.28,z-.035,.654,.559,.058)
+   if(design){
+    box(p,navy,X+.36,.558,z-.119,.653,.082,.227)
+    box(p,blue,X+.36,.595,z-.119,.667,.025,.234)
+    box(p,navy,X+.36,.038,z-.119,.665,.074,.236)
+   }
+  }
+ }
+ if(k===1){
+  if(design==='aqueduct'){
+   // Offset the imitation stonework towards the takeoff side. The
+   // coping must slip off the cups and fall behind the entire panel.
+   aqueductPanel(p,g.w,h,low)
+   const rail=group(local,0,h,0)
+   coping(rail,g.w+.162)
+   bake(rail,true);parts.push(rail)
+  }else{
+   filler(p,g,design,low)
+   const cream=design==='lattice',wave=(design==='athens'||design==='ionic')&&h-(g.l?.11:0)>.9
+   for(let j=0;j<(g.l?2:1);j++){
+    let z=-j*g.l,level=h-(g.l&&!j?.11:0)
+    for(let b=0;b<3;b++){
+     if(b&&(fan&&(j||b===2)||design==='courtyard'||design==='caique'))continue
+     if(!j&&b===2&&(wave||cream||design==='meander'))continue
+     const rail=b===0?group(local,0,level,z):p
+     const height=level-b*.305,depth=z+.045*b
+     for(const side of [-1,1])cup(p,side,w,height,depth,low,b)
+     const layout=design==='meander'||(style===0&&c.night)?-1:style+(c.circuit?.site??0)
+     // The loose pole is already a single coloured mesh. Keep its UVs
+     // outside the static wing batch so the wear follows the fall.
+     const finish=b?undefined:enamel??railFinish()
+     pole(rail,g.w+.162,b?height:0,b?depth:0,layout,low,a=>
+      fan?(a%2?0xffdb86:ochre):design==='pergola'?(Math.abs(a-4)===2?0xffebbb:a%2?0xa46439:walnut):design==='island'?(a%2?0x9fdcf3:0x3b8ac5):design==='caique'?white:design==='ionic'?(Math.abs(a-4)===3?0x164898:0xf38c23):design==='courtyard'?ultramarine:design==='span'?(a===4||Math.abs(a-4)===3?white:0xcd251e):design==='pegasus'?(a%2?0xe5a83b:0xffda75):design==='meander'?(a===4?white:meanderColour(a-4)):a%2||(!b&&style===0&&c.night)?white:trim,finish,(.381966*i+.5437*j)%1)
+     if(b===0)parts.push(rail)
+    }
+   }
+  }
+  // The rear edge of the sill clears the lowest fixed rail.
+  if(!design&&(style===4||style===3))groundLine(p,g.w,ink,low)
+ }
+ let wind:ReturnType<typeof shimmer>|undefined
+ let pool:ReturnType<typeof surface>|undefined,ford:T.MeshStandardMaterial|undefined
+ if(k===2||water(g,c)){
+  const still=k===2?undefined:pondWater(),pool_=k===2?poolWater([g.w/2,g.l/2]):undefined
+  const l=still?14:g.l,width=g.w+(still?6:0)
+  const water_=still??pool_!
+  const pond=mesh(local,new T.PlaneGeometry(width,l,k===2?(low?32:60):low?32:52,k===2?(low?24:46):low?46:72),water_.material)
+  pond.geometry.rotateX(-pi/2);pond.position.z=-l*.5;pond.castShadow=false
+  const pos=pond.geometry.getAttribute('position'),shades:number[]=[]
+  for(let j=0;j<pos.count;j++){
+   let a=pos.getX(j),b=pos.getZ(j)-l*.5
+   const u=Math.abs(a)/(width/2),vEdge=Math.abs(b+l*.5)/(l*.5)
+   if(still){
+    a*=1+.042*sin(1.3*b)+.028*sin(2.9*b)+.019*cos(b*4.86)
+    b+=vEdge*(.21*sin(a*1.15)+.091*cos(a*3.7))
+    pos.setX(j,a);pos.setZ(j,b+l*.5)
+   }
+   // The pond keeps its depth in the last channel, the pool its foam.
+   shades.push(1,1,1,still?.99-.79*clip((Math.max(u,vEdge)-.77)*4):0)
+   pos.setY(j,still?.068+field(c,x+a*g.d[1]-b*g.d[0],-v+a*g.d[0]+b*g.d[1])-local.position.y:.052)
+  }
+  pond.geometry.setAttribute('color',new T.Float32BufferAttribute(shades,4))
+  pond.geometry.computeVertexNormals()
+  if(still){
+   pond.renderOrder=2
+   shore(local,g,low,skin??=skins())
+   pond.name='Crossing '+g.num
+   pond.userData.crossing=true
+   const swell=shimmer(pond.geometry)
+   wind=tick=>{swell(tick);still.set(tick)}
+   ford=still.material
+  }else{
+   pond.name='Open water'
+   pool=surface(pond.geometry as T.PlaneGeometry,g)
+   wind=tick=>water_.set(tick)
+   poolside(local,p,c,g)
+  }
+ }
+ const cloth=k>=3?countryJump(local,g,low,skin??=skins()):undefined
+ const sockets=k===1?sortSockets(p):0
+ bake(p,true)
+ let range:ReturnType<typeof socketRange>|undefined
+ if(k===1)for(const o of p.children)if(o instanceof T.Mesh){
+  fenceDepth(o.geometry)
+  if(sockets)range=socketRange(o.geometry,sockets)
+ }
+ for(const rail of parts)rail.userData.jumpingPole=true
+ const drops=parts.map((_,j)=>fall(g,j))
+ return {local,parts,pool,ford,range,update:(s:Float32Array,cam=0,rails?:Rails)=>{
+  pool?.draw(s[0])
+  wind?.(s[0])
+  cloth?.(s[0])
+  const tick=s[64+i]
+  parts.forEach((rail,j)=>{
+   const t=tick&&(j===0?tick<0:tick>0)?Math.max(0,(s[0]-Math.abs(tick))/120):0
+   const motion=t&&rails?.get(tick)
+   rail.userData.rolling=!!motion&&t<motion.duration
+   if(motion){
+    const {y,slide,tilt,yaw,spin}=motion.at(t)
+    rail.position.set(0,y,-g.l*j-slide)
+    rail.rotation.set(spin,yaw,tilt,'YZX')
+   }else{
+    // A standalone course inspection can supply a state without
+    // a ride history. Restore all three axes on every rewind.
+    const {y,slide,tilt}=polePose(drops[j],t)
+    rail.position.set(0,y,-g.l*j-slide)
+    rail.rotation.set(0,0,tilt*(i%2?-1:1),'YZX')
+   }
+  })
+ }}
+}

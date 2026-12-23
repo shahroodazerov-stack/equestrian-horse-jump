@@ -27,7 +27,7 @@ I fitted the offsets offline to edge lengths in these sets using bounded least s
 
 ## Motion review
 
-[WebGL2](../evidence/circuit/tuck-348/ridegl.mp4) · [WebGPU](../evidence/circuit/tuck-348/ridegpu.mp4)
+[WebGL2](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/tuck-348/ridegl.mp4) · [WebGPU](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/tuck-348/ridegpu.mp4)
 
 Previous build left, new build right. Daylight Athens Schooling, deep jump, Thalia, Cinematic horse with reduced scenery. The inspection camera follows the left hind leg from ticks 731 through 803 at six tick intervals. Each image comes from a freshly restored replay pose. The 20 fps clips show simulation time on software renderers. They do not measure real-time performance.
 

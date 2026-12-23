@@ -1,6 +1,6 @@
 # Tail recovery after landing
 
-[Watch the bay at Athens fence 11](../evidence/circuit/tail-recovery.mp4) · [Inspect 100 landings](../evidence/circuit/landing-227.json)
+[Watch the bay at Athens fence 11](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/tail-recovery.mp4) · [Inspect 100 landings](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/landing-227.json)
 
 In horse1.mp4, watch the dark horse at 4813.3–4813.7 seconds. The tail swings up above the point where it joins the body. Compare the grey at 5235.6–5236.6 seconds. The hair is high as the forelegs take the load and falls back as the horse moves on. These clips show why the brief lift and the return both matter. Broadcast perspective and motion blur limit any estimate of the height.
 

@@ -4,7 +4,7 @@ Watch the crowd behind the riders in horse1.mp4 at 5767.3–5768.8 and 5773.3–
 
 The Cinematic tracking cameras now estimate the distance travelled in 1/52 second at night. Daylight keeps 1/94 second. The depth filter and five-pixel radius cap remain in place. Stationary, comfort, mounted and Follow shots retain the previous settings.
 
-[WebGL2 comparison](../evidence/circuit/shutter-298/side.mp4) and [WebGPU comparison](../evidence/circuit/shutter-298/gpu.mp4) crop the same Trackside replay in Athens. Previous exposure above, longer below. Each samples 14 frames at half speed through the bend at ticks 2028–2184.
+[WebGL2 comparison](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/shutter-298/side.mp4) and [WebGPU comparison](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/shutter-298/gpu.mp4) crop the same Trackside replay in Athens. Previous exposure above, longer below. Each samples 14 frames at half speed through the bend at ticks 2028–2184.
 
 TypeScript and all 12 WebGL2 checks in tests/pan.mjs passed. Across the two resolutions, both detail settings and both shutters, the synthetic foreground had zero changed red levels, no measured colour bleed and identical results on repeat. The test also exercises the enabled cameras and comfort mode.
 

@@ -4,8 +4,8 @@ In horse1.mp4 at 5332.5–5336.5 and 5556.9–5558.25, the white boats read firs
 
 The new vertical keeps a separate white loose pole over two fixed boards. Look for it on the main Athens round at 4, Challenge at 6, variants A through D at 4, 10, 2 and 8 respectively, and the off-line course at 3. The art follows the existing span and height. No change to scoring, jump detection or timing.
 
-- [Follow with compact scenery, WebGL 2](../evidence/circuit/boat-269/follow.mp4)
-- [Portrait with full scenery, WebGPU](../evidence/circuit/boat-269/side.mp4)
+- [Follow with compact scenery, WebGL 2](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/boat-269/follow.mp4)
+- [Portrait with full scenery, WebGPU](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/boat-269/side.mp4)
 
 Both clips sample the Cinematic bay in Athens Challenge every 25 ticks around takeoff at 4978. They play at 4.8 fps from saved poses. The side angle exposes the curve of the gunwale. The painted wood is still very clean and the horse carries its nose close to its knees compared with the flight at 5568.08.
 

@@ -1,6 +1,6 @@
 # Hooves on grass · 0.10.312
 
-[Listen to four excerpts](../evidence/circuit/grass-steps-312/grass-steps.mp3). The first eight seconds compare the walk in .311 and .312. The next eight compare the canter in the same order. Each cut lasts 3.75 seconds followed by a quarter second of silence. Listening gain is fixed within each pair (14× walk, 5× canter). These are isolated mono game cues including tack and breathing. Stadium beds and music are off.
+[Listen to four excerpts](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/grass-steps-312/grass-steps.mp3). The first eight seconds compare the walk in .311 and .312. The next eight compare the canter in the same order. Each cut lasts 3.75 seconds followed by a quarter second of silence. Listening gain is fixed within each pair (14× walk, 5× canter). These are isolated mono game cues including tack and breathing. Stadium beds and music are off.
 
 The short reference at 16.4–25 seconds has space between contacts below the wind and commentary. In the competition at 5808–5817.5 seconds, the grey lands and moves on towards the coin wings. The feet sit low beneath voices and applause. No reference audio is included or sampled. This pass uses the existing recordings.
 

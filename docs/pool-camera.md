@@ -1,6 +1,6 @@
 # The approach to water · 0.10.265
 
-[Comparison in WebGPU](../evidence/circuit/lens-265/rise.mp4) · [Compact scenery in WebGL2](../evidence/circuit/lens-265/compact.mp4)
+[Comparison in WebGPU](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/lens-265/rise.mp4) · [Compact scenery in WebGL2](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/lens-265/compact.mp4)
 
 The crossing in horse1.mp4 at 5471.55–5473.2 seconds shows how the near crown can mask the horse from the side. The chase in horse2.mp4 at 36.2–39.2 seconds keeps the takeoff clear. In the previous Portrait view the player could lose the horse’s legs and half the saddle to the same near palm.
 

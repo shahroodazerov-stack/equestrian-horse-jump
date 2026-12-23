@@ -1,6 +1,6 @@
 # An aqueduct for Athens
 
-Watch [the approach](../evidence/circuit/aqueduct.jpg) from behind or [the whole jump](../evidence/circuit/aqueduct.mp4) from the side. Select Athens and ride to number eight on Attica Cup, Olive Crown or Attica Marathon. Watch the white and red flags. The openings beneath the arches are too small to ride through.
+Watch [the approach](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/aqueduct.jpg) from behind or [the whole jump](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/aqueduct.mp4) from the side. Select Athens and ride to number eight on Attica Cup, Olive Crown or Attica Marathon. Watch the white and red flags. The openings beneath the arches are too small to ride through.
 
 ## From the competition film to a working vertical
 

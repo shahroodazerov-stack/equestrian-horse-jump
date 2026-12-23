@@ -6,6 +6,6 @@ Look for it in Athens gp0s at 3, Challenge at 12 and rounds A to E at 2, 8, 10, 
 
 ## Replay checks
 
-* [Follow on grass](../evidence/circuit/village-288/follow.mp4) covers the approach and landing of Thalia over Challenge 12. With compact scenery on WebGL2 the renderer reported 258, 253, 248, 245 and 241 calls at ticks −60, −20, +20, +60 and +100 from takeoff in both builds.
-* [Trackside on sand](../evidence/circuit/village-288/side.mp4) shows the reverse shutters on WebGPU at full detail. The wings remain static while the camera passes. These 640 × 360 clips use sampled simulation ticks on software renderers. Playback rate gives no measure of GPU speed.
+* [Follow on grass](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/village-288/follow.mp4) covers the approach and landing of Thalia over Challenge 12. With compact scenery on WebGL2 the renderer reported 258, 253, 248, 245 and 241 calls at ticks −60, −20, +20, +60 and +100 from takeoff in both builds.
+* [Trackside on sand](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/village-288/side.mp4) shows the reverse shutters on WebGPU at full detail. The wings remain static while the camera passes. These 640 × 360 clips use sampled simulation ticks on software renderers. Playback rate gives no measure of GPU speed.
 * Type checking and both wing tests passed. Coverage includes 20 designs, 1,808 wing meshes, 370 lower panels, ray checks from both sides and 94 dynamic pole releases with reverse seeks. Inspect roof edge flicker and small window detail under hardware filtering. There is no physical weathering on the timber yet.

@@ -1,6 +1,6 @@
 # Open water in motion · 0.10.116
 
-[Watch the pool at Athens](../evidence/circuit/ripples.mp4). Look at the white edge and the highlight moving across the surface. One recorded test input is a hoof in the pool on the near left. The second is a fault on the far board to the right. The test injects both events into a game scene to make the response visible without the horse blocking it. The 30 frames are sampled six ticks apart on the WebGL 2 software path with full scenery.
+[Watch the pool at Athens](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/ripples.mp4). Look at the white edge and the highlight moving across the surface. One recorded test input is a hoof in the pool on the near left. The second is a fault on the far board to the right. The test injects both events into a game scene to make the response visible without the horse blocking it. The 30 frames are sampled six ticks apart on the WebGL 2 software path with full scenery.
 
 The open water now has moving highlights driven by the surface slope. Short wind waves cross at different angles. A footfall in the pool sends a ring across them. A water fault at the takeoff or landing board also sends a wave, projected onto that edge from the offending hoof. Near coincident contacts merge. The boards stay fixed, and the physics, scoring and cross-country water are unchanged.
 

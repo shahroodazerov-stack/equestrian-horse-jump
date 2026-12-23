@@ -4,7 +4,7 @@ At 5741.5–5742.7 in horse1.mp4, the bay comes down over the village fence. The
 
 The delay now varies down the length of each bundle. The middle changes direction before the ends and the outer hairs spread as they rise. The effect scales with flight duration, speed and the individual horse's carriage. It fades as the horse gathers for another jump. This is a pose calculated from replay time. There is no hair simulation between frames.
 
-[Trackside comparison on grass](../evidence/circuit/crest-289/track.mp4) shows 0.10.288 above and 0.10.289 below. [Follow on sand](../evidence/circuit/crest-289/follow.mp4) shows the new movement from behind. Both use Thalia at Athens Challenge 12 under floodlights, taking one sample every ten ticks and playing at half speed. The WebGL2 comparison uses compact scenery and the WebGPU view uses full scenery. The twelve WebGL2 draw counts match the earlier build. Both renderers run in software here.
+[Trackside comparison on grass](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/crest-289/track.mp4) shows 0.10.288 above and 0.10.289 below. [Follow on sand](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/crest-289/follow.mp4) shows the new movement from behind. Both use Thalia at Athens Challenge 12 under floodlights, taking one sample every ten ticks and playing at half speed. The WebGL2 comparison uses compact scenery and the WebGPU view uses full scenery. The twelve WebGL2 draw counts match the earlier build. Both renderers run in software here.
 
 ## Vertical position of the first long lock relative to its root
 

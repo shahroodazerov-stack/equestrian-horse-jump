@@ -1,6 +1,6 @@
 # A softer highlight on the riding helmet · 0.10.104
 
-[Compare five instants during the Athens effort](../evidence/circuit/helmet.jpg)
+[Compare five instants during the Athens effort](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/helmet.jpg)
 
 The first row shows the earlier WebGPU shell. The middle and bottom rows show the revised helmet on WebGPU and WebGL 2. Watch the line of the crown against the stands, the trim at the peak and the highlight above the vents. These are 960 × 540 replay crops. The two renderers use different background effects.
 

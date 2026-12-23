@@ -1,6 +1,6 @@
 # Palms at open water · 0.10.263
 
-[Follow before and after](../evidence/circuit/palms-263/banks.mp4) · [Portrait from WebGPU](../evidence/circuit/palms-263/bend.mp4)
+[Follow before and after](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/palms-263/banks.mp4) · [Portrait from WebGPU](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/palms-263/bend.mp4)
 
 The long competition in horse1.mp4 at 5471.55–5473.2 seconds shows the bay leaving shade through four palms. Notice how each crown points a different way and the plants rise out of broken stone. The chase camera in horse2.mp4 at 36.2–39.2 seconds keeps the white edge and the two flags easy to locate.
 

@@ -1,6 +1,6 @@
 # Balancing the upper body · 0.10.124
 
-[Watch the flying change from Follow](../evidence/circuit/steady.mp4). The horse moves from the right to the left lead a quarter second into the shot. The rider lets the belt follow the saddle and absorbs part of its lateral travel through the back. The movement is subtle at riding distance. This two-second software capture uses the Cinematic horse, simplified scenery and 48 frames from the live simulation rendered at five-tick intervals. Playback at 24 fps reproduces the ride clock. It cannot establish hardware performance.
+[Watch the flying change from Follow](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/steady.mp4). The horse moves from the right to the left lead a quarter second into the shot. The rider lets the belt follow the saddle and absorbs part of its lateral travel through the back. The movement is subtle at riding distance. This two-second software capture uses the Cinematic horse, simplified scenery and 48 frames from the live simulation rendered at five-tick intervals. Playback at 24 fps reproduces the ride clock. It cannot establish hardware performance.
 
 The previous rider correction accounted for the hip movement within the saddle. It omitted the travel of the entire rib cage. The torso now responds to both, estimated at the height of the seat. Banking into a turn still uses the original turn angle.
 

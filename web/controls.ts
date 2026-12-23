@@ -1,12 +1,13 @@
+import {tr} from '../content/text'
 import {Controls,empty} from './sim'
 import {clip} from './mesh'
 export const keys={
- up:['KeyW','Canter, hold for more pace'],down:['KeyS','Slower gait, hold for less pace'],left:['KeyA','Turn left'],right:['KeyD','Turn right'],jump:['Space','Jump, salute'],collect:['ShiftLeft','Collect'],long:['KeyE','Lengthen the stride'],short:['KeyQ','Shorten the stride'],lead:['KeyX','Change lead'],halt:['KeyH','Halt'],back:['KeyB','Step back from a halt'],latL:['KeyZ','Leg-yield left'],latR:['KeyV','Leg-yield right'],cam:['KeyC','Change camera'],retry:['KeyR','Restart'],pause:['Escape','Pause'],hud:['KeyU','Hide graphics'],line:['KeyL','Follow the line for me'],map:['KeyM','Course guide']
+ up:['KeyW',tr`Canter, hold for more pace`],down:['KeyS',tr`Slower gait, hold for less pace`],left:['KeyA',tr`Turn left`],right:['KeyD',tr`Turn right`],jump:['Space',tr`Jump, salute`],collect:['ShiftLeft',tr`Collect`],long:['KeyE',tr`Lengthen the stride`],short:['KeyQ',tr`Shorten the stride`],lead:['KeyX',tr`Change lead`],halt:['KeyH',tr`Halt`],back:['KeyB',tr`Step back from a halt`],latL:['KeyZ',tr`Leg-yield left`],latR:['KeyV',tr`Leg-yield right`],cam:['KeyC',tr`Change camera`],retry:['KeyR',tr`Restart`],pause:['Escape',tr`Pause`],hud:['KeyU',tr`Hide graphics`],line:['KeyL',tr`Follow the line for me`],map:['KeyM',tr`Course guide`]
 }
 export type Settings={bindings:Record<string,string>,help:number,quality:number,render:number,fps:number,blur:number,depth:boolean,shake:number,hud:number,hudSize:number,captions:boolean,contrast:boolean,text:number,reduced:boolean,hold:boolean,master:number,fx:number,horseMix:number,groundMix:number,spaceMix:number,bellMix:number,cueMix:number,quiet:boolean,rumble:number,layout:number,curve:number,beeps:boolean,offsetMs:number,music:number,mute:boolean,map:boolean,cues:boolean,dist:number,fov:number,sensitivity:number,deadzone:number,invert:boolean}
 export const defaultKeys=()=>Object.fromEntries(Object.entries(keys).map(([a,v])=>[a,v[0]]))
 export const defaults:Settings={bindings:defaultKeys(),help:1,quality:0,render:1,fps:0,blur:1,depth:true,shake:.6,hud:0,hudSize:1,captions:false,contrast:false,text:1,reduced:false,hold:false,master:1,fx:.8,horseMix:1,groundMix:1,spaceMix:1,bellMix:1,cueMix:1,quiet:false,rumble:.7,layout:0,curve:.5,beeps:false,offsetMs:0,music:.32,mute:false,map:true,cues:true,dist:6.1,fov:47,sensitivity:1,deadzone:.12,invert:false}
-const named:Record<string,string>={ShiftLeft:'Shift',ShiftRight:'R Shift',ControlLeft:'Ctrl',AltLeft:'Alt',Escape:'Esc',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',Backquote:'`',Minus:'-',Equal:'=',BracketLeft:'[',BracketRight:']',Semicolon:';',Quote:"'",Comma:',',Period:'.',Slash:'/',Backslash:'\\',Backspace:'⌫',Enter:'Enter',Tab:'Tab'}
+const named:Record<string,string>={ShiftLeft:tr`Shift`,ShiftRight:'R Shift',ControlLeft:tr`Ctrl`,AltLeft:tr`Alt`,Escape:tr`Esc`,ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',Backquote:'`',Minus:'-',Equal:'=',BracketLeft:'[',BracketRight:']',Semicolon:';',Quote:"'",Comma:',',Period:'.',Slash:'/',Backslash:'\\',Backspace:'⌫',Enter:'Enter',Tab:tr`Tab`}
 export const keyname=(code:string)=>named[code]??code.replace(/^(Key|Digit)/,'').replace('Numpad','Num ')
 // The arrow keys always steer, whatever the letters are set to.
 const spare:Record<string,string>={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'}
@@ -16,9 +17,9 @@ const spare:Record<string,string>={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left
 type Layout={name:string,buttons:Record<number,string>,go:number,steady:number,steer:number,look:number}
 const common={3:'cam',8:'retry',9:'pause',11:'centre',12:'up',13:'down',14:'latL',15:'latR'}
 export const layouts:Layout[]=[
- {name:'Standard',buttons:{...common,0:'jump',1:'stop',2:'lead',4:'short',5:'long'},go:7,steady:6,steer:0,look:2},
- {name:'Jump on the trigger',buttons:{...common,7:'jump',1:'stop',2:'lead',4:'short',5:'long',0:'up'},go:-1,steady:6,steer:0,look:2},
- {name:'Left-handed',buttons:{...common,0:'jump',1:'stop',2:'lead',4:'long',5:'short'},go:6,steady:7,steer:2,look:0}
+ {name:tr`Standard`,buttons:{...common,0:'jump',1:'stop',2:'lead',4:'short',5:'long'},go:7,steady:6,steer:0,look:2},
+ {name:tr`Jump on the trigger`,buttons:{...common,7:'jump',1:'stop',2:'lead',4:'short',5:'long',0:'up'},go:-1,steady:6,steer:0,look:2},
+ {name:tr`Left-handed`,buttons:{...common,0:'jump',1:'stop',2:'lead',4:'long',5:'short'},go:6,steady:7,steer:2,look:0}
 ]
 // Which button of a layout gives an aid, for the prompts.
 export function buttonFor(layout:number,aid:string){

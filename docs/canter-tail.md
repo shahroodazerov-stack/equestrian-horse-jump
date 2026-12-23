@@ -2,7 +2,7 @@
 
 In horse1.mp4 at 5769.5–5770.5 s, the grey horse turns, lifting the base of the tail first. The pale free ends crest above the quarters and then settle. The rear camera in horse2.mp4 around 29.2–32.3 s shows a smaller sideways sweep. Selene combines a stride-driven lift with the existing sideways motion. The lift varies with speed and the smoothed steering aid. It dies away as the rider prepares, stays out of flight and eases in after recovery. The other five mounts retain their previous motion.
 
-[WebGL2 before and after](../evidence/circuit/canter-296/side-comparison.mp4) shows the former motion on the left, the new one on the right. [WebGPU Trackside](../evidence/circuit/canter-296/gpu.mp4) shows the horse and rider together. Both sample Athens Challenge on grass under lights from ticks 2028 to 2184 every 12 ticks, at half speed. Both captures use the 205-joint horse. WebGL2 uses reduced scenery, WebGPU uses full scenery.
+[WebGL2 before and after](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/canter-296/side-comparison.mp4) shows the former motion on the left, the new one on the right. [WebGPU Trackside](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/canter-296/gpu.mp4) shows the horse and rider together. Both sample Athens Challenge on grass under lights from ticks 2028 to 2184 every 12 ticks, at half speed. Both captures use the 205-joint horse. WebGL2 uses reduced scenery, WebGPU uses full scenery.
 
 ## Checks
 

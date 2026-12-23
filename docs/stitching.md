@@ -1,6 +1,6 @@
 # A continuous seam · 0.10.177
 
-[Inspect the rider's clothing during a jump](../evidence/circuit/stitching.jpg). The first two rows show the rear view before and after the change. The next two repeat the comparison at an angle. The final two show the in-game Follow view in WebGL 2 and WebGPU. Read across for approach, lift, flight and a later bend at replay ticks 630, 666, 694 and 1815.
+[Inspect the rider's clothing during a jump](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/stitching.jpg). The first two rows show the rear view before and after the change. The next two repeat the comparison at an angle. The final two show the in-game Follow view in WebGL 2 and WebGPU. Read across for approach, lift, flight and a later bend at replay ticks 630, 666, 694 and 1815.
 
 In horse1.mp4 at 1:23:37.2–44.5, the light breeches rise with the rider over two fences, then meet the saddle as the horse heads into shade. In horse2.mp4 at 1:11.9–15.9 the approach is almost directly from behind. That angle exposed a bright rectangular patch on our rider at takeoff. The previous central piece had a different surface angle and shading from the two thigh pieces.
 

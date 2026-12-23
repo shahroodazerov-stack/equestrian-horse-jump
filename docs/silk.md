@@ -1,6 +1,6 @@
 # Tail edges in motion
 
-[Watch the Athens challenge](../evidence/circuit/silk.mp4). Above is 0.10.55. Below is 0.10.56. The clip crops the same trackside camera at ticks 783–861 every six ticks. Playback is at 60% speed. The source renders use the Cinematic pair and compact scenery in Chromium WebGL 2 with SwiftShader.
+[Watch the Athens challenge](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/silk.mp4). Above is 0.10.55. Below is 0.10.56. The clip crops the same trackside camera at ticks 783–861 every six ticks. Playback is at 60% speed. The source renders use the Cinematic pair and compact scenery in Chromium WebGL 2 with SwiftShader.
 
 The bay’s tail in the long competition at 53m53s to 53m57s keeps a continuous dark centre as the horse turns. The game showed scattered dark dots against the sky. The new tail keeps 81 opaque locks and draws the 35 outer ones with a wider translucent fibre texture, fading toward their tips. They share the moving vertex buffers. The central locks cast the shadow. This adds one colour pass per horse at full detail. Performance keeps the previous solid construction.
 

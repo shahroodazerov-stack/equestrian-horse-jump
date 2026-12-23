@@ -1,6 +1,6 @@
 # WebGPU shadows at entry
 
-[Compare the first frame with a second draw at the same tick](../evidence/circuit/first-shadow.jpg). The upper row shows 0.10.96, the lower row 0.10.97. Look to the left of the horse and at the bases of the clock posts. Both images on each row are from WebGPU in Follow. The course has just been prepared.
+[Compare the first frame with a second draw at the same tick](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/first-shadow.jpg). The upper row shows 0.10.96, the lower row 0.10.97. Look to the left of the horse and at the bases of the clock posts. Both images on each row are from WebGPU in Follow. The course has just been prepared.
 
 Three builds the light matrix before the shadow camera's first render. The camera still used the WebGL depth range at this point. The depth map then used WebGPU coordinates, so the first comparison could miss the shadow. Set the directional shadow camera's coordinate system and update its projection during scene construction. There is no additional render or delay.
 

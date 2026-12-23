@@ -1,6 +1,6 @@
 # Grass at push-off
 
-[Follow the white hind foot](../evidence/circuit/clippings.mp4). The top panel shows 0.10.91 and the bottom shows 0.10.92. The camera is deliberately low, with the first hind contact at 761 and the foot leaving at 782. Watch the patch below the shoe at release. The small flecks are much less apparent at normal riding distance.
+[Follow the white hind foot](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/clippings.mp4). The top panel shows 0.10.91 and the bottom shows 0.10.92. The camera is deliberately low, with the first hind contact at 761 and the foot leaving at 782. Watch the patch below the shoe at release. The small flecks are much less apparent at normal riding distance.
 
 The turning horse in horse1.mp4 at 54:21–54:23.6 passes over mottled, darkened turf. The broadcast view does not resolve the fragments themselves. In the previous game every dry step produced four identical green shapes, including walking. The revision ties the throw to the foot, speed and existing turf impression. A landing pushes loose material out at the toe and quarters. As a loaded hind hoof lifts, the short backwards spray follows the direction of release. Worn ground produces a greater proportion of dark soil. The cut and the free fragments share a release clock. Water keeps the splash.
 

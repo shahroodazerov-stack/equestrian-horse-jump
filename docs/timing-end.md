@@ -1,6 +1,6 @@
 # Athens timing end · 0.10.2
 
-[View six renders](../evidence/circuit/timing.jpg) · [Earlier film study](markopoulo.md) · [Grand Prix guide](grand-prix.md)
+[View six renders](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/timing.jpg) · [Earlier film study](markopoulo.md) · [Grand Prix guide](grand-prix.md)
 
 Enter Grand Prix, choose Athens and start a Schooling round. In Follow, the two boards sit beyond the line of the first fence. The left screen carries a side view of the pair. The right board shows the clock, faults and entry. The south collecting gate is behind the rider. The new geometry applies to Athens jumping, including the original competition. Dressage, cross-country and the other nine circuit settings keep their layouts.
 
@@ -45,7 +45,7 @@ BASE=http://127.0.0.1:8008/ node tests/play.mjs
 BASE=http://127.0.0.1:8008/ node tests/arena-clock.mjs
 ```
 
-[Saved screen and wind checks](../evidence/circuit/timing.json) cover Performance and Cinematic. Both returned the same image and fabric hashes after a backwards seek and a repeat of the jump. The separate rail and crowd test also passed on both levels.
+[Saved screen and wind checks](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/timing.json) cover Performance and Cinematic. Both returned the same image and fabric hashes after a backwards seek and a repeat of the jump. The separate rail and crowd test also passed on both levels.
 
 The guided first fence finished in 6.50 seconds. All 17 sampled board updates matched the HUD and the result showed the same final time. The compiled replay test matched all 74 time and penalty readings, including a fallen rail, ten seconds, the one-minute boundary and the finish. The play test also opened a replay, dressage, cross-country and a night ride.
 

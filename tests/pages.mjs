@@ -99,14 +99,32 @@ async function visit(p,path){
  await p.waitForTimeout(240)
 }
 try{
- const only=process.env.ONLY||'' // One part, to look into a failure.
- if(!only)for(const [w,h,touch] of [[1920,1080],[1280,720],[844,390,true],[390,844,true]]){
+ const only=process.env.ONLY||'' // One part: a width, keys, pad, lesson, many or text.
+ for(const [w,h,touch] of [[1920,1080],[1280,720],[844,390,true],[390,844,true]].filter(q=>!only||only===String(q[0]))){
   const p=await open({width:w,height:h},touch?{hasTouch:true,isMobile:true}:{})
   for(const [name,path] of Object.entries(routes)){
    await visit(p,path);await sound(p,`${name} at ${w} × ${h}`)
    if(w===1280)await reach(p,name)
   }
   console.log(Object.keys(routes).length+' pages fit '+w+' × '+h+(w===1280?', every control within reach of the arrows':''))
+  await p.context().close()
+ }
+ if(only==='text'){
+  // Which texts did not come through content/text? Names belong here, sentences do not.
+  const p=await open();await p.goto(base+(base.includes('?')?'&':'?')+'language=xx');await p.waitForSelector('.home')
+  const found=new Map()
+  for(const [name,path] of Object.entries({...routes,Career:['career']})){
+   await visit(p,path)
+   for(const line of await p.evaluate(()=>{
+    let html=document.querySelector('#ui').innerHTML,before
+    do{before=html;html=html.replace(/⟦[^⟦⟧]*⟧/g,'')}while(html!==before)
+    const box=document.createElement('template');box.innerHTML=html
+    const out=[],walk=document.createTreeWalker(box.content,NodeFilter.SHOW_TEXT);while(walk.nextNode())out.push(walk.currentNode.data.trim())
+    for(const e of box.content.querySelectorAll('[title],[aria-label]'))out.push(e.title,e.getAttribute('aria-label')??'')
+    return out.filter(t=>/\p{L}{3}/u.test(t))
+   }))if(!found.has(line))found.set(line,name)
+  }
+  console.log([...found].map(([t,name])=>name.padEnd(26)+t).join('\n'))
   await p.context().close()
  }
  if(!only||only==='keys'){

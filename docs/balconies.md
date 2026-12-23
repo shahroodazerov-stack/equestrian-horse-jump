@@ -4,7 +4,7 @@ In the long competition recording at 1:24:15–1:24:21, a horse passes behind th
 
 The Athens press pavilion now has broader piers, transverse roof rails, deeper soffits, shaded windows, desk occupants and folded tricolours on four balcony bays. The daylight jumping sessions fill vacancies in six blocks. New groups use a separate random sequence for each block. Existing spectators keep their seat assignments.
 
-![Old and new WebGL 2 pan, WebGPU landing and two views into the stands](../evidence/circuit/balconies.jpg)
+![Old and new WebGL 2 pan, WebGPU landing and two views into the stands](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/balconies.jpg)
 
 The first two rows show the previous and current WebGL 2 renders at 60 and 122 ticks after takeoff at fence seven. The third row is WebGPU at the same instants. The last row uses two inspection lenses on the press side. Both paths rendered the Athens Challenge with the Cinematic horse on SwiftShader. The guided run finished clear. The five WebGL 2 pan samples reported 225, 229, 229, 232 and 234 calls both before and after the change. These counts describe that render pass alone.
 

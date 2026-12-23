@@ -1,6 +1,6 @@
 # Riding into the sun
 
-[Mounted approach](../evidence/circuit/sunlit-248/approach.mp4) · [Before](../evidence/circuit/sunlit-248/before.jpg) · [After](../evidence/circuit/sunlit-248/after.jpg) · [Stand shadow on WebGPU](../evidence/circuit/sunlit-248/roof.jpg)
+[Mounted approach](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/sunlit-248/approach.mp4) · [Before](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/sunlit-248/before.jpg) · [After](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/sunlit-248/after.jpg) · [Stand shadow on WebGPU](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/sunlit-248/roof.jpg)
 
 The low shot around 5421–5426 seconds in horse1.mp4 shows a narrow band of bright yellow-green grass in front of a much cooler shaded strip. Watch the grey approaching the bright end of the arena in horse2.mp4 at 60–64 seconds for the view from behind the saddle.
 

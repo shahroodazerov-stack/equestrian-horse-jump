@@ -1,6 +1,6 @@
 # The outer thigh during the jump
 
-[Watch the comparison](../evidence/circuit/thigh-242/fold.mp4) · [Before](../evidence/circuit/thigh-242/before.jpg) · [After](../evidence/circuit/thigh-242/after.jpg) · [Full WebGPU view](../evidence/circuit/thigh-242/flight.png)
+[Watch the comparison](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/thigh-242/fold.mp4) · [Before](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/thigh-242/before.jpg) · [After](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/thigh-242/after.jpg) · [Full WebGPU view](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/thigh-242/flight.png)
 
 The fold above the hock came to a point when the horse tucked over Athens Challenge 7. It stayed visible when the arena was removed and the lights were changed. In the comparison the previous version is on the left and 0.10.242 is on the right. The clip shows the near hind leg on the 205-joint bay from ticks 6845 to 6965 at five-tick intervals, played at half speed. Both views use the same WebGL 2 replay with compact scenery. The stills isolate the rig at tick 6845.
 
@@ -10,7 +10,7 @@ The fit uses 24 mirrored stations across the back of each thigh. It balances lif
 
 ## Checks
 
-The [measurements](../evidence/circuit/thigh-242/measurements.json) compare the same input on builds 0.10.241 and 0.10.242. The three numbers for each region are counts above 150% and below 50% of rest length, followed by the root mean square fractional length error. Each edge is counted once per sampled pose. The schooling check includes both leads and two approaches. The second check covers nine Challenge efforts in Athens, Rome and London. These runs informed selection of the fit.
+The [measurements](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/thigh-242/measurements.json) compare the same input on builds 0.10.241 and 0.10.242. The three numbers for each region are counts above 150% and below 50% of rest length, followed by the root mean square fractional length error. Each edge is counted once per sampled pose. The schooling check includes both leads and two approaches. The second check covers nine Challenge efforts in Athens, Rome and London. These runs informed selection of the fit.
 
 | Detail | Schooling poses | Schooling samples below 10% | Challenge poses | Challenge samples below 10% | Challenge stifle RMS |
 | --- | ---: | ---: | ---: | ---: | ---: |

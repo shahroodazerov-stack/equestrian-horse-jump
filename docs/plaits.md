@@ -1,6 +1,6 @@
 # Plaits in the jumping ring · 0.10.179
 
-[Watch Selene over the first vertical from the saddle](../evidence/circuit/plaits.mp4) · [Compare both grooms on Selene and Orion](../evidence/circuit/plaits.jpg)
+[Watch Selene over the first vertical from the saddle](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/plaits.mp4) · [Compare both grooms on Selene and Orion](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/plaits.jpg)
 
 In horse1.mp4 at 1:23:46.55–1:23:47.50, the backlit crest shows a series of short rounded sections as the bay passes the camera. At 1:23:49.5–1:23:55.5 the silhouette stays close to the neck through a double. In horse2.mp4 at 1:15.9–1:19.9 the grey clears a fence, opens its frame and turns past the camera. The recordings give the overall outline and timing. The weave and number of sections are design choices.
 

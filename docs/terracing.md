@@ -2,7 +2,7 @@
 
 At 4954.4–4955.4 s in horse1.mp4 the camera follows the pair out of the shade with a low planted strip running between the blue base of the screen and the judging room. The finish close-up follows almost immediately. In horse2.mp4 at 49.3–52.4 s the same end is visible on the approach to the combination. These views inform scale and contrast. The bed construction, materials and plants are original interpretations.
 
-[Stair and bank comparison](../evidence/circuit/terracing.jpg) shows the old and new compact WebGL 2 view from the same point, followed by full WebGPU scenery and the WebGL 2 Cinematic replay at tick 848. The first three are inspection cameras. The bottom view includes the live arena screen and results.
+[Stair and bank comparison](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/terracing.jpg) shows the old and new compact WebGL 2 view from the same point, followed by full WebGPU scenery and the WebGL 2 Cinematic replay at tick 848. The first three are inspection cameras. The bottom view includes the live arena screen and results.
 
 The stair treads used to disappear into the slope. The bank now dips locally along each staircase and the treads have deeper risers, pale edges and side walls. The two upper beds on each side of the judging room have solid foundations and darker mortar between stone courses. The low apron planters share their construction. Hedge colour follows height, and each leaf or flower spray starts on a sampled triangle of the mound. The gallery no longer contains hidden upper beds.
 
