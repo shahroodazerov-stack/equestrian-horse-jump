@@ -114,7 +114,14 @@ ${crowdLight}
    if(h_.x>.040&&abs(h_.z)<.050+.018*lock(h_.y*70.+layer_)&&h_.y<.040+.026*lock(x_*1.7)+.05*h_.z*h_.z/.0025*.2)discard;
    diffuseColor.rgb*=1.+near_*(.95*lock(x_)-.50)+fine_*(.70*lock(y_)-.35);
    lean_=normalize(lean_+normalize(vec3(-h_.z,.02,h_.x))*(near_*.9*(lock(x_-.25)-lock(x_+.25))+fine_*.35*(lock(y_-.3)-lock(y_+.3))));
-  }lean_+=2.*cross(q_.xyz,cross(q_.xyz,lean_)+q_.w*lean_);
+  }
+  vec3 smooth_=normalize(s_.xyz*2.-1.);lean_+=2.*cross(q_.xyz,cross(q_.xyz,lean_)+q_.w*lean_);
+  if(kind_>1.5&&kind_<2.5){
+   // Towards the outline hair thins out into single locks. A hard edge is that of a helmet.
+   smooth_+=2.*cross(q_.xyz,cross(q_.xyz,smooth_)+q_.w*smooth_);vec4 pl=SLOT(52);float s=sin(pl.w),c=cos(pl.w),flip=sign(SLOT(53).w);
+   vec3 n=normalize((viewMatrix*vec4(vec3(s,0.,c)*smooth_.x+vec3(0.,smooth_.y,0.)+vec3(-c,0.,s)*smooth_.z*flip,0.)).xyz),h_=rest_-SLOT(63).xyz;float a_=atan(h_.z,h_.x+.014)+layer_;
+   float edge_=1.-abs(dot(n,normalize(vViewPosition)));if(edge_>.70&&edge_>.74+.34*lock(a_*37.+2.*h_.y*31.)*lock(h_.y*90.+a_*9.)+.30*lock(a_*11.))discard;
+  }
   vec4 e0=SLOT(58),w0=SLOT(59),e1=SLOT(60),w1=SLOT(61),h0=SLOT(62);
   shut_=(1.-.80*hides(at_,lean_,e0.xyz,w0.xyz,.046))*(1.-.80*hides(at_,lean_,e1.xyz,w1.xyz,.046))*(1.-.55*hides(at_,lean_,h0.xyz,h0.xyz+vec3(0.,.02,0.),.105)*step(at_.y,h0.y-.06));`)
    .replace('#include <opaque_fragment>','#include <opaque_fragment>\nif(how.w>.5)gl_FragColor.a=.96;')

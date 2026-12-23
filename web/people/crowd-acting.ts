@@ -22,7 +22,11 @@ export type Nature={guest:Guest,seated:boolean,act:string,fixed:boolean,child:bo
  // Who sits or stands beside, towards the right (1) or the left (-1), and a number both share.
  side:number,pair:number,first:boolean,
  // Somebody sits in front. And: this one rides too, and knows what a lost stirrup means.
- behind:boolean,rides:boolean}
+ behind:boolean,rides:boolean,
+ // A grown-up beside a child, who explains what there is to see.
+ shows:boolean,
+ // Field glasses and a start list, for forty years.
+ glass:boolean}
 export type Bearing={count:number,pose:Int16Array,weight:Float32Array,
  lean:number,twist:number,lift:number,bounce:number,sway:number,
  look:number,yaw:number,pitch:number,// a place to look at other than the horse, and how much
@@ -36,7 +40,7 @@ export function natures(list:Guest[],acts:(string|undefined)[]=[]):Nature[]{
  const all=list.map((g,i):Nature=>{
   const seated=g.sheet==='seated',who=g.who??0,act=acts[i]??(seated?seatedActs:g.sheet==='rail'?railActs:standingActs)[who]??'hang',p=g.phase
   return {guest:g,seated,act,fixed:act==='flag'||act==='lens',child:seated&&(seatedKit[who]??'').includes('K'),a:part(p*7.13),b:part(p*5.31),c:part(p*2.93),h:[0,1,2,3,4,5,6,7].map(k=>loop(p+g.x*.37+g.z*.61,k+1)),side:0,pair:i,first:true,
-   behind:!!g.behind,rides:g.sheet==='rail'?[0,4,8,9,19].includes(who):seated?!(seatedKit[who]??'').match(/[KG]/)&&loop(p+g.x*.37+g.z*.61,10)<.24:who===7||who===13}
+   behind:!!g.behind,rides:g.sheet==='rail'?[0,4,8,9,19].includes(who):seated?!(seatedKit[who]??'').match(/[KG]/)&&loop(p+g.x*.37+g.z*.61,10)<.24:who===7||who===13,shows:false,glass:(seated?[2,10,14,18,19]:g.sheet==='rail'?[3,14,20]:[8,10,30]).includes(who)}
  })
  all.forEach((n,i)=>{
   if(n.side)return
@@ -46,7 +50,7 @@ export function natures(list:Guest[],acts:(string|undefined)[]=[]):Nature[]{
    const dx=q.x-g.x,dz=q.z-g.z,d=hypot(dx,dz),across=-dx*c+dz*s;if(d<near&&abs(across)>.72*d&&cos(q.yaw-g.yaw)>.4){near=d;best=j;way=across>0?1:-1}
   }
   if(best<0)return
-  n.side=way;all[best].side=-way;all[best].pair=n.pair;all[best].first=false
+  n.side=way;all[best].side=-way;all[best].pair=n.pair;all[best].first=false;n.shows=!n.child&&all[best].child;all[best].shows=n.child&&!all[best].child
  })
  return all
 }
@@ -69,16 +73,17 @@ export function actor(poses:string[]){
   const f=part(now*(2.7+1.3*n.b)+n.guest.phase),close=f<.30?1-ease((f+.32)/.40):ease((f-.30)/.22)*(1-ease((f-.68)/.40))
   over(o,standing?N.sclapA:N.clapA,w);over(o,standing?N.sclapB:N.clapB,w*close)
  }
+ const studies=['read','lap','read','thighs','read']
  const idle:Record<string,string[]>={
   lap:['lap','thighs','fold','chin','watch','thighs','lap'],fold:['fold','lap','chin','thighs','watch'],read:['read','lap','thighs'],knees:['knees','thighs','chin','watch','knees'],cup:['cup','drink','lap','watch'],cupleft:['lap','fold','watch'],phone:['thighs','lap','watch'],
   hang:['watch','sfold','watch','stand'],behind:['watch','stand','sfold'],pocket:['watch','stand','sfold'],talk:['watch','stand'],rail:['watch'],raise:['watch']}
  return (n:Nature,now:number,m:Mood,free:number,o:Bearing)=>{
   const {a,b,c,h,seated}=n,g=n.guest;o.count=1;o.pose[0]=N.watch;o.weight[0]=1;o.lean=o.twist=o.lift=o.bounce=o.look=o.yaw=o.pitch=o.cheer=o.dismay=o.tied=0
   o.sway=.012*sin(now*(.31+.2*h[0])+g.phase*5)*free
-  if(n.fixed){o.sway=.006*sin(now*.7+g.phase*5);o.cheer=.5*swell(m.roar-.4*c,9,.4,2);return o}
+  if(n.fixed){o.sway=.006*sin(now*.7+g.phase*5);o.cheer=.5*swell(m.roar-.4*c,9,.4,2);const t=since(m.fall,.22,n);if(t>0){o.dismay=.8*ease(t/.2)*(1-ease((m.fall.age-sitsUp-.3)/.6));o.cheer=.45*swell(m.fall.age-sitsUp-.3,6,.7,1.5)}return o}
   const calm_=1-m.hush
   // Left alone, people settle anew every ten or twenty seconds, and talk.
-  const span=9+13*h[1],u=now/span+h[2]*7,k=floor(u),f=(u-k)*span,choice=idle[n.act]??idle.hang
+  const span=9+13*h[1],u=now/span+h[2]*7,k=floor(u),f=(u-k)*span,choice=n.glass&&seated&&h[3]<.6?studies:idle[n.act]??idle.hang
   const which=(q:number)=>{const r=loop(g.phase+q*.731,3);return r<.38?'watch':choice[floor(loop(g.phase-q*.417,5)*choice.length)]}
   const settle=ease(f/1.15),was=which(k-1),is=which(k)
   over(o,N[was],free*(was==='watch'?0:1));over(o,N[is],free*settle)
@@ -87,11 +92,13 @@ export function actor(poses:string[]){
    const talk=17+11*loop(n.pair,2),v=now/talk+loop(n.pair,4)*5,q=floor(v),s=(v-q)*talk,chatty=loop(n.pair+q*.37,6)<.46,w=chatty?swell(s-1.2-.3*h[3],talk*.62,.7,.9)*free*ease((calm_-.25)/.4):0
    if(w>0){
     const mine=(floor(s/3.4)&1)===(n.first?0:1),turn=part(s/3.4)*3.4,speak=mine?ease(turn/.4)*ease((3.4-turn)/.5):0
-    o.look=w;o.yaw=n.side*(.85+.15*h[4]);o.pitch=-.03+.03*sin(now*2.3+g.phase*9)*speak;o.twist=n.side*.16*w;o.cheer=w*(.18+.22*speak*(.5+.5*sin(now*(8+3*h[5])))*1.);if(n.act!=='rail'&&h[6]<.62)over(o,seated?N.talk:N.stalk,w*speak*(.55+.35*sin(now*2.1+g.phase)))
+    o.look=w;o.yaw=n.side*(.85+.15*h[4]);o.pitch=-.03+.03*sin(now*2.3+g.phase*9)*speak;o.twist=n.side*.16*w;o.cheer=w*(.18+.22*speak*(.5+.5*sin(now*(8+3*h[5])))*1.);if(n.act!=='rail'&&h[6]<.62)over(o,n.shows&&h[7]<.7?seated?N.point:N.spoint:seated?N.talk:N.stalk,w*speak*(n.shows?.92:.55+.35*sin(now*2.1+g.phase)))
+    // Who points looks where the finger goes, then back at the child.
+    if(n.shows)o.look*=1-.8*speak
    }
   }
   // The approach: forward on the seat, hands together, phones up. Over the fence nobody moves.
-  const tense=ease((m.hush-.45-.35*h[4])/.22),film=h[3]<.13&&n.act!=='rail'&&!n.child
+  const tense=ease((m.hush-.45-.35*h[4])/.22),film=h[3]<(n.glass?.6:.13)&&n.act!=='rail'&&!n.child
   o.lean-=(seated?.085:.035)*m.hush*(.5+h[5])+.03*m.breath*free;o.lift+=.5*m.breath*free;o.cheer*=calm_
   if(film)over(o,seated?N.phone:N.sphone,free*tense)
   else if(seated)over(o,h[5]<.05?N.clasp:h[5]<.24?N.knees:h[5]<.31?N.mouth:h[5]<.37?N.chin:n.act==='read'||n.act==='phone'?N.thighs:undefined,free*tense)
