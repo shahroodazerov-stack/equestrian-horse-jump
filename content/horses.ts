@@ -38,6 +38,9 @@ export const horses:readonly HorseSheet[]=[
  {name:'Tinderbox',look:2,coat:'liver',price:340000,traits:t(92,78,88,56,92,60,38,44),
   says:'On her day nobody beats her. You find out in the warm-up whether it is her day.'}
 ]
+// The horse under everybody's first lesson, whatever it looks like: he has done
+// this a thousand times and forgives a bad distance.
+export const schoolmaster:Character=t(85,85,90,90,30,80,50,90)
 export const horseNamed=(name:string)=>horses.find(h=>h.name===name)
 // The first six stand in the order of `mounts`, so a stock pair finds its traits by number.
 export const traitsOf=(mount:number)=>horses[mount]?.traits

@@ -35,7 +35,9 @@ The desktop program for Windows and Linux is built from `dist/`: see [Steam](ste
     node tools/demo.mjs
     npm run build
 
-`tools/compile.sh` holds the exact flags. `web/sim.ts` is the border between the two sides. `web/run.ts` records the inputs and restores snapshots. Build the traces again whenever inputs, movement or judging change. Recordings that would no longer play the same need a new revision. Rides of older revisions are still replayed: 5 and later by the current module, older ones by `public/ride-v4.wasm`.
+`tools/compile.sh` holds the exact flags. `web/sim.ts` is the border between the two sides. `web/run.ts` records the inputs and restores snapshots. Build the traces again whenever inputs, movement or judging change. Recordings that would no longer play the same need a new revision. Rides of older revisions are still replayed: 5 to 21 by this module, older ones by `public/ride-v4.wasm`.
+
+Single rounds are ridden on revision 22: `sim/ride22.cpp`, its numbers with their meaning in `sim/tuning.h`, built by `bash tools/compile-ride22.sh`, wrapped by `web/ride/core.ts`. `npx tsx tools/riding/table.ts` rides hundreds of rounds with four scripted riders and says who gets round clear at which height. `npx tsx tools/riding/story.ts good 140 1` tells one round fence by fence. The career, championships, dressage and the country are still on 21 (`ratedVersion` and `newest` in `web/riding-core.ts`).
 
 ## Models and pictures
 

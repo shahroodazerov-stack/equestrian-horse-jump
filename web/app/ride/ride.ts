@@ -1,5 +1,5 @@
 import {say,tr} from '../../../content/text'
-import {traitsOf} from '../../../content/horses'
+import {schoolmaster,traitsOf} from '../../../content/horses'
 import {neutral} from '../../../content/horse'
 import {Happens} from '../../../content/ride-events'
 import {bestKey} from '../../vault'
@@ -44,7 +44,7 @@ export function begin(again=false){
  const from=app.screen
  // The rivals of a championship and of the career were measured on the older riding.
  const version=app.course.entry||app.round?ratedVersion:newest(app.course.mode)
- const mount={...neutral,...traitsOf(app.course.circuit?.mount??app.horse)}
+ const mount={...neutral,...app.lessonAt>=0?schoolmaster:traitsOf(app.course.circuit?.mount??app.horse)}
  page('riding');app.pausedSteps=[];app.run=new Run(coreOf(version),app.course,app.horse,helpAt(app.lessonAt>=0?1:app.cfg.help,version),app.course.entry?app.tiredFrom:app.round?.fatigue||0,app.rideStart,undefined,{version,mount})
  // Guided dressage follows the pattern, so the player can learn the aids.
  if(app.run.judge&&app.cfg.help===0)app.run.follow=true

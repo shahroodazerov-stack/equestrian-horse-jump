@@ -25,7 +25,7 @@ The names and numbers are in [`content/ride-events.ts`](../content/ride-events.t
 | `Buck` | One to three strides after a fence | `value` | 0.5 s | Back up, head down |
 | `StirrupLost`, `StirrupFound` | Mostly on landing | `side`, `cause` | Between the two, read `St.Irons` | The iron swings, the foot looks for it, the other leg grips |
 | `Unseated` | The rider is thrown about and stays on | `value`, `side`, `cause` | 0.5 to 1.5 s, read `St.Seat` and `St.Lean` | Hands to the neck, one shoulder drops |
-| `RiderFall` | The rider leaves the saddle | `side`, `cause` | 3 s, read `St.Down`. Then `Out` with status 8 | The horse canters on with loose reins and slows down |
+| `RiderFall` | The rider leaves the saddle | `side`, `cause` | 3 s, read `St.Down`. Then `Eliminated` with status 8 | The horse canters on with loose reins and slows down |
 | `Jumped` | One stride after landing | `index`, `value` = how good, `jump` | – | The one short word on the screen, the note of the commentator |
 | `Empty` | The horse has little left | `value` = what is left | To the finish | Loud breath, flat canter, dropped back |
 
@@ -47,7 +47,7 @@ The whole takes 0.65 s over 1.00 m and up to 0.90 s over 1.70 m. It used to be 0
 
 - **Horse:** all of them. `Look`, `Spook`, `Stumble`, `Slip`, `Buck`, `Chip`, `LongSpot` and `RunOut` are movements of the horse. The body's path and the four feet come from the simulation. The rest of the pose is yours.
 - **Riders:** `Unseated`, `StirrupLost`, `StirrupFound`, `RiderFall`, `Buck`, `Spook`. Between events `St.Seat`, `St.Lean`, `St.Irons` and `St.Hand` say how he sits and how much he holds.
-- **Crowd:** `Rub`, `LongSpot`, `RunOut`, `Unseated` draw a gasp. `Rail`, `Refusal` and `RiderFall` a groan.
+- **Crowd:** `Rattle`, `LongSpot`, `RunOut`, `Unseated` draw a gasp. `Rail`, `Refusal` and `RiderFall` a groan.
 - **Sound and show:** `jump.fore` and `jump.hind` tell a clean jump from a lucky one. `cause` and `call` choose the line. `St.Tank` and `St.Heat` give breath and snorting.
 - **Career:** traits in, `Jumped`, `Rail`, `Refusal`, `RiderFall` and the last value of `St.Trust` and `St.Tank` out. Trust of the next day starts from there.
 - **Interface:** after each fence `jump.call` and `jump.cause`. During the approach `St.Left` and `St.Miss` for Club, `St.Impulsion` and `St.Heat` for everyone who wants them.
