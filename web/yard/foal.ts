@@ -1,6 +1,7 @@
 // From the covering to the first steps. Colour goes by Mendel, ability and
 // character by what both parents carry in the blood, which is not the same as
 // what they are, and by luck.
+import {dreads as feared,loves as loved} from '../../content/yard/things'
 import {bell,dice,pickOf,type Dice} from '../../content/people'
 import {books,heredity,newcomer,stallions,type Stallion} from '../../content/yard/stallions'
 import {colts,doubts,middling,plain,dreads,evenly,fillies,gifts,inherited,kin,loves,rare,ring,scenes,tooClose,traits,worries,type Say} from '../../content/yard/names'
@@ -108,7 +109,7 @@ const crossedOf=(c:Pick<Carrying,'sire'|'genes'|'seed'>,dam:Parent,own:Register,
 const close=(a:string,b:string,own:Register)=>[a,b].reduce((n,k)=>n+inbreeding(...parentsOf(k,own),own)/2,0)
 
 // --- The foal --------------------------------------------------------------------------------
-export const things={likes:['peppermint','apple','scratch','rain','company','roll'],fears:['bag','water','farrier','clippers','umbrella','lorry']}
+export const things={likes:loved.map(t=>t.key),fears:feared.map(t=>t.key)}
 export const three=(r:Dice,from:readonly string[],first?:string)=>{const rest=from.filter(q=>q!==first),out=first?[first]:[];while(out.length<3)out.push(rest.splice(Math.floor(r()*rest.length),1)[0]);return out as [string,string,string]}
 // The night of the birth: hour and minute, minutes until it stood, and until
 // it drank. Two in the morning is the usual hour, with a small second peak

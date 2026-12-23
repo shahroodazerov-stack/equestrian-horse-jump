@@ -2,18 +2,18 @@
 // agreement with what the career says about its height and its age. With
 // --print it shows the six horses of the game and what a market looks like.
 import assert from 'node:assert/strict'
-import {coats,type CoatId} from '../content/coats'
-import {stock} from '../content/wardrobe'
-import {dice} from '../content/people'
-import {six,stallions} from '../content/yard/stallions'
-import {coatOf,copies,exactCoat,read,sheetOf} from '../web/yard/genes'
-import {inbreeding,inBook,nameOf,parentsOf,sayLine,stallion,treeOf} from '../web/yard/pedigree'
-import {bookAt} from '../web/yard/foal'
-import {heightOf,jumpOf,levelOf} from '../web/yard/growth'
-import {lifeFor,sixth,type Before} from '../web/yard/origin'
-import {ageOf,moment,shyOf,sound,tempers,traitsOf,type Life} from '../web/yard/life'
-import * as K from '../web/career'
-import {checked,fresh} from '../web/vault'
+import {coats,type CoatId} from '../../content/coats'
+import {stock} from '../../content/wardrobe'
+import {dice} from '../../content/people'
+import {six,stallions} from '../../content/yard/stallions'
+import {coatOf,copies,exactCoat,read,sheetOf} from '../../web/yard/genes'
+import {inbreeding,inBook,nameOf,parentsOf,sayLine,stallion,treeOf} from '../../web/yard/pedigree'
+import {bookAt} from '../../web/yard/foal'
+import {heightOf,jumpOf,levelOf} from '../../web/yard/growth'
+import {lifeFor,sixth,type Before} from '../../web/yard/origin'
+import {ageOf,moment,shyOf,sound,tempers,traitsOf,type Life} from '../../web/yard/life'
+import * as K from '../../web/career'
+import {checked,fresh} from '../../web/vault'
 
 const print=process.argv.includes('--print'),ids=Object.keys(coats) as CoatId[],faces=['none','star','snip','both','stripe','blaze','bald'],legs=['none','coronet','pastern','sock','stocking'],now=moment(1,3)
 const dressed=(h:K.Horse,coat=stock.horses[h.look]):Before=>({...h,coat:coat.coat,face:coat.face,legs:coat.legs})

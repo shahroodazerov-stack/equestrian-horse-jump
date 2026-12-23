@@ -1,0 +1,32 @@
+// Where the life of a horse meets the rest of the game. The life is kept in
+// the slot `life` of its record, and everything else in the record that belongs
+// to the yard is worked out from it here and nowhere else.
+import {recordOf,type HorseRecord,type Slot} from '../../content/horse'
+import {horseOf} from '../../content/wardrobe'
+import {wardrobe} from '../wardrobe'
+import {buildOf,clamp,moment,sound,traitsOf,type Life,type Moment} from './life'
+import {lifeFor} from './origin'
+
+// As much of the career and its horses as is needed here.
+export type Kept={id:number,name:string,look:number,sex:number,age:number,grade:number,scope:number,fit?:number,rides?:number,clear?:number,record?:HorseRecord}
+export type Home={seed:number,week:number,horses:Kept[]}
+
+export function lifeOf(y:{seed:number},h:Kept,at:Moment):Life{
+ const own=h.record?.life
+ if(sound(own))return own
+ const wear={...horseOf(wardrobe(),h.look),...h.record?.looks}
+ return lifeFor({...h,coat:wear.coat,face:wear.face,legs:wear.legs},y.seed,at)
+}
+const whole=(n:number)=>Math.round(clamp(n))
+// What it was born with stands under traits, what it has learned under training.
+export function settled(r:HorseRecord,l:Life,at:Moment):HorseRecord{
+ const now=traitsOf(l,at),born=traitsOf({...l,skill:[l.cap[0],l.skill[1],l.cap[2],l.skill[3],l.cap[4],l.skill[5]]},at),[strength,,supple,rideable,technique]=l.skill,b=l.body
+ const sore=clamp(60-b.legs)*.6,dull=clamp(Math.abs(b.weight-50)-12)*.5,hurt=b.hurt&&b.hurt[1]>at?b.hurt:undefined
+ return {...r,traits:{power:born.power,scope:born.scope,care:now.care,courage:now.courage,temper:now.temper,stamina:now.stamina,stride:now.stride},
+  training:{strength:whole(strength-sore-dull),suppleness:whole(supple-sore),rideability:whole(rideable-l.sour*.1),technique:whole(technique)},trust:now.trust,
+  health:{condition:whole(b.weight),soundness:whole(b.legs),feet:whole(100-Math.max(0,at-b.shod)*11),...(hurt?{hurts:[{what:hurt[0],where:String(hurt[2]),since:at,until:hurt[1]}]}:{})},
+  life:l as unknown as Slot}
+}
+export function keep(y:{seed:number},h:Kept,l:Life,at:Moment){h.record=settled({...(h.record??recordOf(h,y.seed)),gait:h.record?.gait??buildOf(l)},l,at);return h}
+// Every horse of a career gets its life the first time the yard looks at it.
+export function settle(y:Home,season:number){const at=moment(season,y.week);for(const h of y.horses)if(!sound(h.record?.life))keep(y,h,lifeOf(y,h,at),at);return y}

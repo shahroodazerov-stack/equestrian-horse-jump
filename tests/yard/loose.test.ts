@@ -2,11 +2,11 @@
 // nothing that jumps between two frames, and two horses that share nothing.
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {carriage,grown,idle,limits,lips,shaping,type Build,type Temper,type Wish} from '../web/yard/loose'
-import {bearingToe} from '../web/hoof'
-import {landmarks} from '../web/anatomy'
-import {gait,halt,track,trot,walk} from '../web/yard/barn/gait'
-import {settle} from '../web/yard/barn/settle'
+import {carriage,grown,idle,limits,lips,shaping,type Build,type Temper,type Wish} from '../../web/yard/loose'
+import {bearingToe} from '../../web/hoof'
+import {landmarks} from '../../web/anatomy'
+import {gait,halt,track,trot,walk} from '../../web/yard/barn/gait'
+import {settle} from '../../web/yard/barn/settle'
 
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),dt=1/60,horses:Temper[]=[{seed:3,lively:.5},{seed:8,lively:.05},{seed:21,lively:.95}]
 const at=(m:T.Matrix4)=>V().setFromMatrixPosition(m)

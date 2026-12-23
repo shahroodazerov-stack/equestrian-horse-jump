@@ -86,7 +86,7 @@ export function lifeFor(h:Before,seed:number,at:Moment):Life{
   // Whoever has ridden a horse thirty times knows what it likes best.
   known:(rides>8?1:0)|(rides>20?8:0)|(rides>30?1<<6:0),
   trust:Math.round(clamp(48+Math.min(14,rides*.25)+Math.min(8,(h.clear??0)*.3)+(nature[3]-50)*.06,35,75)),sour:0,skill,cap,
-  plan:[0,2,2,0,3,2,0],feed:[8,3,1],field:1,
+  plan:[0,2,2,0,3,2,0],feed:[3,2,1],field:1,
   body:{weight:Math.round(48+r()*5),shine:55,dirt:22,legs:Math.round(96-Math.max(0,h.age-10)*1.5-r()*4),shod:at-Math.floor(r()*5),teeth:at-6-Math.floor(r()*36),jab:at-2-Math.floor(r()*24)},
   bonds:{},memory,diary:[[born,'born',night.hour,night.minute]]}
  return withGifts(l,at)

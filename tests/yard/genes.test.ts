@@ -2,11 +2,11 @@
 // each mating, and the statistics that say whether a difference is chance.
 // With --print it writes the table.
 import assert from 'node:assert/strict'
-import {coats,type CoatId} from '../content/coats'
-import {options} from '../content/wardrobe'
-import {dice} from '../content/people'
-import {common,counted,kinds,loci,moreCoats,papers,shades} from '../content/yard/coat-genes'
-import {anyGenes,baseOf,carries,coatOf,colourOf,copies,crossed,exactCoat,gamete,genesFor,known,lightness,markingsOf,oddsOf,paintOf,read,sheetOf,write,type Colour} from '../web/yard/genes'
+import {coats,type CoatId} from '../../content/coats'
+import {options} from '../../content/wardrobe'
+import {dice} from '../../content/people'
+import {common,counted,kinds,loci,moreCoats,papers,shades} from '../../content/yard/coat-genes'
+import {anyGenes,baseOf,carries,coatOf,colourOf,copies,crossed,exactCoat,gamete,genesFor,known,lightness,markingsOf,oddsOf,paintOf,read,sheetOf,write,type Colour} from '../../web/yard/genes'
 
 const print=process.argv.includes('--print'),foals=10000,ids=Object.keys(coats) as CoatId[],shade=' 5050505050'
 // How likely a difference like this is by chance alone: the upper tail of the

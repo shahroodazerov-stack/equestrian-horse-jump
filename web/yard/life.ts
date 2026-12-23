@@ -55,12 +55,14 @@ export type Life={
  sour:number                      // grows in a box and goes in a field
  skill:Six,cap:Six                // where it stands and how far it can come
  plan:Seven                       // one kind of work for each day, from content/yard/work
- feed:[hay:number,oats:number,balancer:number]
+ feed:[hay:number,oats:number,balancer:number]  // a day, in armfuls and scoops: up to 4, 5 and 3
  field:number                     // 0 stays in, 1 out by day, 2 lives out
  body:Body
  bonds:Record<number,number>      // other horses of the yard by number, -100 to 100
  memory:Memory[]
  diary:Entry[]
+ did?:[at:Moment,deeds:number]    // what you have done with it this week: 1 groomed, 2 fed, 4 led out
+ fed?:string[]                    // treats it has been offered
 }
 
 export const clamp=(n:number,a=0,b=100)=>Math.min(b,Math.max(a,n))
@@ -75,7 +77,7 @@ export const skill=(l:Life,k:Skill)=>l.skill[skills.indexOf(k)]
 export const knows=(l:Life,bit:number)=>!!(l.known>>bit&1)
 
 // The last sixty lines, and every line that is worth keeping for good.
-const kept=new Set(['born','named','bought','backed','first','clear','won','fell','foaled','ill','well','friend','retired'])
+const kept=new Set(['born','stood','learned','named','bought','backed','first','clear','won','fell','foaled','ill','well','friend','retired'])
 export function write(l:Life,at:Moment,what:string,...with_:(string|number)[]){
  l.diary.push([at,what,...with_])
  for(let i=0,over=l.diary.length-60;i<l.diary.length&&over>0;)if(kept.has(l.diary[i][1]))i++;else{l.diary.splice(i,1);over--}
@@ -103,10 +105,10 @@ export function remember(l:Life,thing:string,by:number,at:Moment){
 // The simulation knows three strides: even, long and short.
 export const buildOf=(l:Life)=>l.stride>66?1:l.stride<34?2:0
 
-// What the ride reads: the eight traits of Riding, whole numbers, 50 a decent
-// national horse and 90 a championship horse. Everything the yard does for a
-// horse ends here, because only this is felt in the saddle. Each row says how
-// much of a trait comes from which quality.
+// What the ride reads, whole numbers, 50 a decent national horse and 90 a
+// championship horse. Everything the yard does for a horse ends here, because
+// only this is felt in the saddle. Power and scope are what it was born with,
+// and the training beside them says how much of it has been woken.
 export type Traits={power:number,scope:number,care:number,courage:number,temper:number,stamina:number,stride:number,trust:number}
 const shares:Record<'power'|'scope'|'care'|'courage'|'stamina',Partial<Record<Skill|Temper,number>>>={
  power:{strength:.80,technique:.20},
@@ -120,12 +122,12 @@ export function traitsOf(l:Life,at:Moment):Traits{
  const mixed=(k:keyof typeof shares)=>Object.entries(shares[k]).reduce((n,[q,w])=>n+w*of(q),0),whole=(n:number)=>Math.round(clamp(n))
  const sore=clamp(60-l.body.legs)*.5+(l.body.hurt&&l.body.hurt[1]>at?20:0),flat=clamp(Math.abs(l.body.weight-50)-12)*.4
  return {power:whole(mixed('power')-sore-flat),scope:whole(mixed('scope')-sore),care:whole(mixed('care')),courage:whole(mixed('courage')+(l.trust-50)*.2-l.sour*.15-sore*.5),
-  temper:whole(100-temper(l,'calm')+heat(l)+l.sour*.12-(skill(l,'rideable')-50)*.25),stamina:whole(mixed('stamina')-flat),stride:whole(l.stride),trust:whole(l.trust-l.sour*.25)}
+  temper:whole(100-temper(l,'calm')+heat(l)+l.sour*.12-(skill(l,'rideable')-50)*.25),stamina:whole(mixed('stamina')-flat+(Math.min(l.feed[1],4)-2)*2),stride:whole(l.stride),trust:whole(l.trust-l.sour*.25)}
 }
 // What it looks at twice, and what it goes past with its ears up.
 export const shyOf=(l:Life,at:Moment)=>[...new Set([...l.likes,...l.fears,...l.memory.map(m=>m[0])])].map(k=>[k,Math.round(feeling(l,k,at))] as [thing:string,feeling:number]).filter(q=>Math.abs(q[1])>=15)
 // Oats that the week does not use up.
-export const heat=(l:Life)=>clamp((l.feed[1]-1.2*l.plan.filter(d=>d>1).length)*6,0,30)
+export const heat=(l:Life)=>tenth(clamp((l.feed[1]-.6-.55*l.plan.filter(d=>d>1).length)*7,0,30))
 
 // --- The save --------------------------------------------------------------
 const num=(n:unknown,a:number,b:number)=>typeof n==='number'&&Number.isFinite(n)&&n>=a&&n<=b
@@ -143,4 +145,5 @@ export function sound(l:unknown):l is Life{
   &&!!q.bonds&&typeof q.bonds==='object'&&Object.values(q.bonds).every(n=>num(n,-100,100))
   &&Array.isArray(q.memory)&&q.memory.length<=16&&q.memory.every(m=>Array.isArray(m)&&word(m[0])&&num(m[1],-100,100)&&num(m[2],-52*40,52*400))
   &&Array.isArray(q.diary)&&q.diary.length<=200&&q.diary.every(e=>Array.isArray(e)&&num(e[0],-52*40,52*400)&&word(e[1])&&e.slice(2).every(a=>typeof a==='number'?Number.isFinite(a):word(a)))
+  &&(q.did===undefined||Array.isArray(q.did)&&q.did.length===2&&num(q.did[0],-52*40,52*400)&&num(q.did[1],0,7))&&(q.fed===undefined||Array.isArray(q.fed)&&q.fed.length<=12&&q.fed.every(k=>word(k)))
 }
