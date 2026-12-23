@@ -106,7 +106,7 @@ function fill(trial?:readonly number[]){
  }
  all('.kinds button').forEach((b,k)=>b.setAttribute('aria-pressed',String(k===stands.days[sel].kind)))
  all('.trainer button').forEach((b,i)=>b.setAttribute('aria-pressed',String(offers[i].days.join()===stands.days.map(d=>d.kind).join())))
- const head=q('.trainer h4');if(head)head.textContent=told||(found()?beaten(trainer):wrote(trainer))
+ const head=q('.trainer h4');if(head){const nod=!told&&found();head.className=nod||told?'nod':'';head.textContent=told||(nod?beaten(trainer):wrote(trainer))}
  const undo=q<HTMLButtonElement>('[data-act=week-undo]'),groom=q('[data-act=week-groom]');if(undo)undo.hidden=same(stands,before)&&stands.own===before.own;if(groom)groom.hidden=!stands.own
  sunday(a,than);aim(a,than)
 }
@@ -205,7 +205,7 @@ function listen(){
 // --- The back of the sheet: the week that was ------------------------------------------------
 function renderBack(){
  const b=behind(c,horse),grew=(v:Change,_=0,l:Change[]=[])=>`<div><dt>${v.name}</dt><dd>${v.now}</dd><dd class="${v.by>0?'up':v.by<0&&!(l.length===4&&l[3]===v)?'down':''}">${plus(v.by,Math.abs(v.by)<1?2:1)}</dd></div>`
- const diary=pages(c,horse,9),others=news(c).filter(n=>n.kind!=='ask'&&n.who!==horse.id).slice(0,b?5:8),written=`<h3>${tr`What is written about ${horse.name}`}</h3>${diary.map(d=>`<p>${d.text}</p>`).join('')}`
+ const diary=pages(c,horse,12).filter(d=>!b?.lines.includes(d.text)).slice(0,9),others=news(c).filter(n=>n.kind!=='ask'&&n.who!==horse.id).slice(0,b?5:8),written=`<h3>${tr`What is written about ${horse.name}`}</h3>${diary.map(d=>`<p>${d.text}</p>`).join('')}`
  ui.innerHTML=`<div class="cover week"><section class="sheet paper turned">${pins}${top(b?b.says:nothingYet(horse))}
  <div class="body click"><div class="plot">${b?`<div class="days">${b.days.map((d,i)=>`<div class="day did"><b><span class="long">${d.day}</span><span class="short">${shortDays()[i]}</span></b>${mark(d.kind)}<strong>${d.asked?`<s>${d.asked}</s> `:''}${d.name}</strong></div>`).join('')}</div>${b.lines.map(t=>`<p>${t}</p>`).join('')}
  <section class="grew"><h3>${tr`What came of it`}</h3><dl>${[...b.skills].sort((a,b)=>b.by-a.by).map(grew).join('')}</dl><dl>${b.body.map(grew).join('')}</dl></section>`:''}${others.length?`<section class="yardnews"><h3>${tr`In the yard`}</h3>${others.map(n=>`<p>${n.text}</p>`).join('')}</section>`:''}</div>

@@ -95,6 +95,8 @@
 .week .groom{font-size:.98rem}
 .week .trainer{margin-top:auto}
 .week .trainer h4{font-weight:560;font-size:.95rem;color:var(--paper-soft);margin-bottom:.15rem}
+.week .trainer .nod{color:#1f1a3c;font:600 1.04rem/1.3 var(--serif);margin-bottom:.3rem}
+body.hc .week .trainer .nod{color:#000}
 .week .trainer button{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;width:calc(100% + .7rem);margin:0 0 0 -.7rem;padding:.32rem .55rem .4rem .7rem;border-top:1px solid var(--line);line-height:1.2}
 .week .trainer button.here{border-color:#0000}
 .week .trainer b{font:600 1.06rem/1.2 var(--serif)}
