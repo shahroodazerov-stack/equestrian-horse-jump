@@ -446,12 +446,14 @@ void launch(int i,float off,float align,float will,int why){
  const Arc good=idea(g,s.speed,1);
  const float best=needs(good,i,s.dist-off,align,air),full=mix(tune.thrustLow,tune.thrustHigh,w.t.power)*a.push;
  float loss[16]={};
- loss[Distance]=max(0.f,need-max(best,usual(g)));
+ // Over water every metre from the far edge has to be flown, and pace is what carries him.
+ const bool water=wet(g);const float metre=.5f*g0/max(4.f,a.out);
+ loss[Distance]=water?metre*max(0.f,off):max(0.f,need-max(best,usual(g)));
  loss[Impulsion]=full*(1-tune.thrustEmpty)*max(0.f,.8f-s.imp);
  loss[Balance]=full*(1-tune.thrustTipped)*max(0.f,.9f-s.balance)*2;
  loss[Line]=1.2f*(1-align)+full*tune.thrustBend*ease(.15f,.9f,fabsf(s.turn));
- loss[Fast]=full*max(0.f,s.speed-6.4f)*.12f-vault(s.speed);
- loss[Slow]=max(0.f,5.3f-s.speed)*.45f;
+ loss[Fast]=water?0:full*max(0.f,s.speed-6.4f)*.12f-vault(s.speed);
+ loss[Slow]=max(0.f,(water?6.4f:5.3f)-s.speed)*(water?.55f*metre:.45f);
  loss[Tired]=full*tune.thrustTired*sq(1-s.tank);
  loss[Aid]=full*.17f*max(0.f,.9f-under);
  loss[Ground]=full*(tune.thrustSlip*(1-s.grip)+tune.thrustDeep*w.deep);
@@ -1032,6 +1034,7 @@ void tell(){
  Report&r=w.report[w.slot];const float gap=min(r.fore,r.hind);
  const float good=clamp(.5f+3*clamp(gap,-.1f,.12f)+.3f*(r.landed-.6f)-.3f*fabsf(r.off));
  if(gap>.04f&&fabsf(r.off)<.35f)r.cause=0;
+ if(w.hit)r.saved=0; // he tried, but it fell
  // A careful horse takes a hard knock to heart.
  s.trust=clamp(s.trust+(gap<0?-.09f*w.t.care*clamp(-gap*6):.012f)-(fabsf(r.off)>.9f?.012f:0));
  emit(Jumped,r.index,good,-1,-1,0,0,r.cause,0,w.slot);
