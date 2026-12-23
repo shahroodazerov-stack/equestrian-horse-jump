@@ -4,7 +4,7 @@
 // reads the ride. Nothing is written back.
 import * as T from 'three'
 import type {Course} from '../content/courses'
-import {applaud} from './crowd'
+import {applaud,cast,standees,walkers} from './crowd'
 import {stirred} from './flora'
 import {rand} from './mesh'
 const {sin,cos,hypot,max,min,abs,PI,floor}=Math
@@ -90,10 +90,32 @@ function pigeons(sc:T.Scene,spots:{x:number,z:number}[],low:boolean,light:number
   })
  }
 }
+// The ring crew stand in pairs along the rail. Once the round is over they jog
+// in to the fences that are down, and stay with them.
+function ringCrew(sc:T.Scene,c:Course,low:boolean){
+ if(!standees())return undefined
+ const posts=[[-46.15,-22],[46.15,-20],[-46.15,22],[46.15,24]],n=posts.length*2,home=posts.flatMap(([x,z])=>[[x,z],[x,z+1.1]])
+ const place=walkers(sc,home.map(([x,z],i)=>({x,y:0,z,yaw:x<0?PI/2:-PI/2,size:.98+.05*sin(i*3),phase:i*1.37,shade:1,stand:true,who:cast.crew[i%2],follow:1})),low);place.setUsage(T.DynamicDrawUsage)
+ let still=true
+ return (s:Float32Array,after:number)=>{
+  if(after<0&&still)return
+  const down=after<0?[]:c.g.map((g,i)=>({g,i})).filter(({i})=>s[64+i]).slice(0,posts.length),used=new Set<number>()
+  for(let k=0;k<n;k++)place.setXYZW(k,home[k][0],0,home[k][1],home[k][0]<0?PI/2:-PI/2)
+  for(const {g} of down){
+   let best=-1,near=1e9;posts.forEach(([x,z],i)=>{const d=hypot(x-g.p[0],z+g.p[1]);if(!used.has(i)&&d<near){near=d;best=i}});used.add(best)
+   for(const e of [0,1]){
+    const k=2*best+e,side=(e?1:-1)*(g.w/2-.5),tx=g.p[0]+g.d[1]*side-g.d[0]*1.1,tz=-(g.p[1]-g.d[0]*side-g.d[1]*1.1),[x,z]=home[k],d=hypot(tx-x,tz-z),t=max(0,min(1,(after-.25*e)*4.4/d)),go=t>0&&t<1
+    place.setXYZW(k,x+(tx-x)*t,go?.045*abs(sin(after*9.5+e)):0,z+(tz-z)*t,t<1?Math.atan2(tx-x,tz-z):Math.atan2(g.d[0],-g.d[1]))
+   }
+  }
+  still=after<0;place.needsUpdate=true
+ }
+}
 export function answers(sc:T.Scene,c:Course,at:{press:Spot[],crowd:Spot[],night:boolean,low:boolean,open:boolean,light:number}){
  const jumping=c.mode===0||c.mode===3,worth=prized(c),watch=applaud(c)
  const flash=jumping&&!at.low?flashes(sc,at.press,at.crowd,at.night):undefined
  const flock=at.open&&jumping?pigeons(sc,perches(c),at.low,at.light):undefined
+ const crew=jumping?ringCrew(sc,c,at.low):undefined
  let up=-Infinity,which=-1,landed=-Infinity,before=-1,air=false,x=0,z=0
  return (s:Float32Array,touchdown=Infinity)=>{
   const now=s[0]/120;if(now<before){up=landed=-Infinity;air=false}before=now
@@ -104,6 +126,7 @@ export function answers(sc:T.Scene,c:Course,at:{press:Spot[],crowd:Spot[],night:
   const done=jumping&&s[19]<0&&s[24]===c.g.length-1&&Number.isFinite(touchdown),{clear}=watch(s)
   stirred.landed.value.set(x,z,now-landed<3?now-landed:-1,1);stirred.passing.value.set(s[1],-s[2],sin(s[3])*s[4],-cos(s[3])*s[4])
   if(flash){const t=now-up,busy=t<1.6||done&&clear;flash.show(busy);if(busy){flash.live.press.value.set(t,which<0?0:worth[which]);flash.live.phones.value=done&&clear?touchdown:-1}}
+  crew?.(s,done&&touchdown>1.4?touchdown-1.4:-1)
   flock?.(s,done&&clear&&touchdown>.6&&touchdown<.8)
  }
 }

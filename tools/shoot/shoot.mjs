@@ -3,7 +3,8 @@
 // Site 10 is the dressage court and 11 the cross-country field. Add
 // eye=ahead,up,side,ahead,up,side,fov for a free camera around the horse,
 // world=x,y,z,x,y,z,fov for a fixed one, or gate=n,ahead,up,side,fov to look
-// at jump n (aim at half its height). near=n,metres rides on to jump n, at=n,metres stands the pair before jump n, ring=n takes the nth championship course, title takes the picture on the home screen. LOOK=contrast,colour,exposure.
+// at jump n (aim at half its height). near=n,metres rides on to jump n, at=n,metres stands the pair before jump n, ring=n takes the nth championship course, title takes the picture on the home screen, done=n
+// shows the crowd n seconds after a clear round. LOOK=contrast,colour,exposure.
 import {chromium} from 'playwright'
 import {mkdirSync,writeFileSync} from 'node:fs'
 const [out='shots',...views]=process.argv.slice(2)
@@ -48,7 +49,7 @@ try{
   let key='',run=arena
   const rings=[]
   const tall=innerWidth<innerHeight*1.1
-  window.shoot=async({site,tick,cam,night,evening,mount,eye,near,ring,title,at:at_,home,herd})=>{
+  window.shoot=async({site,tick,cam,night,evening,mount,eye,near,ring,title,at:at_,home,herd,done})=>{
    const next=[site,night,evening,mount,ring].join()
    const t0=performance.now()
    if(next!==key){
@@ -74,11 +75,13 @@ try{
     s=s.slice();const g=run.course.g[at_[0]],[u,v]=g.d
     s[1]=g.p[0]-u*at_[1];s[2]=g.p[1]-v*at_[1];s[3]=Math.atan2(u,v);s[33]=run.course.mode===2?terrain(s[1],s[2]):0
    }
+   // Pretend that the round ended clear this many seconds ago.
+   const over=v=>{if(done===undefined)return v;v=v.slice();v[24]=run.course.g.length-1;v[19]=-1;v.fill(0,64,64+run.course.g.length);return v};s=over(s)
    if(title){s=s.slice();s.set(new Run(wasm,schooling,0,1).s);s[1]=-12;s[2]=-7;s[3]=window.heading??1.9;eye??={title,v:[2.44,1.81,-2.05,tall?1.035:1.161,1.795,-.02,tall?42:Math.min(37,45*innerHeight/innerWidth)]}}
    if(look?.[2])view.scene.userData.exposure*=look[2]/(view.scene.userData.rated??1),view.scene.userData.rated=look[2]
    view.reset();view.land.clear();run.restoreFooting(view.land.footing.stepAt)
    view.land.board(s[26].toFixed(2),String(run.score),'GRE  124  ELENA VARDIS',run===court?'HALT AT X':'NEXT   '+s[24])
-   const go=()=>view.draw(s,1/120,s[0]/120,cam,false,6.1,47,0,0,run.landingAt(s),false,false,run.prepared,run.leanAt(s),run.lookAt(),run.rec.version,run.travelAt(),run.shoesAt())
+   const go=()=>view.draw(s,1/120,s[0]/120,cam,false,6.1,47,0,0,done??run.landingAt(s),false,false,run.prepared,run.leanAt(s),run.lookAt(),run.rec.version,run.travelAt(),run.shoesAt())
    if(eye?.gate){
     const [n,ahead,up,side,fov,aim=.6]=eye.v,g=run.course.g[n%run.course.g.length],[u,v]=g.d
     const y=run===field?terrain(...g.p):0
@@ -105,7 +108,7 @@ try{
       const to=run.s[0];run.seek(Math.max(0,to-66))
       while(run.s[0]<to)run.step(empty(),e=>{if(e.type===1)view.land.step(e.u,e.v,run.s[3],e.tick,e.limb,e.value,e.impression)})
      }
-     s=run.s
+     s=over(run.s)
     }
     if(eye){
      const e=eye.v,fx=Math.sin(s[3]),fz=-Math.cos(s[3])
@@ -136,6 +139,7 @@ try{
    else if(q.startsWith('at='))o.at=q.slice(3).split(',').map(Number)
    else if(q.startsWith('herd='))o.herd=q.slice(5).split(',').map(Number)
    else if(q.startsWith('home='))o.home=q.slice(5).split(',').map(Number)
+   else if(q.startsWith('done='))o.done=Number(q.slice(5))
    else if(q.startsWith('ring='))o.ring=Number(q.slice(5))
    else if(q.startsWith('gate='))o.eye={gate:true,v:q.slice(5).split(',').map(Number)}
    else if(q.startsWith('world='))o.eye={world:true,v:q.slice(6).split(',').map(Number)}

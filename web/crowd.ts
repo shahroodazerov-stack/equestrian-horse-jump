@@ -172,6 +172,12 @@ function shadows(list:Person[],sun:T.Vector3,strength:number){
  const mesh=new T.Mesh(g,m);mesh.name='Public shadows';mesh.frustumCulled=false;mesh.renderOrder=1
  return mesh
 }
+// A few people who leave their place. Write to `place` and mark it for upload.
+export function walkers(sc:T.Object3D,list:Person[],low:boolean){
+ const mesh=cards('standing',list,{competitor:{value:new T.Vector4()},applause:{value:0},fall:{value:new T.Vector4(0,0,-1,0)},joy:{value:new T.Vector4(0,0,-1,0)}},low)
+ mesh.name='Ring crew';mesh.frustumCulled=false;sc.add(mesh)
+ return mesh.geometry.getAttribute('place') as T.InstancedBufferAttribute
+}
 // What there is to cheer for: the last fence jumped clear and how long ago,
 // and whether everything is still standing. Reads the ride, never feeds back.
 export function applaud(course:Course){
