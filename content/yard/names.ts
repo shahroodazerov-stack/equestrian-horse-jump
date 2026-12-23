@@ -97,3 +97,61 @@ export const handledIn:[string,string][]=[
  ['Søndergaard and Jago: Early handling of foals, 2010, search summary only','https://agris.fao.org/search/en/providers/122535/records/65de4e44b766d82b18fd0e02'],
  ['Henry, Richard-Yris, Hausberger: Influence of various human-foal interactions, 2006, search summary only','https://hal-univ-rennes1.archives-ouvertes.fr/hal-01359878']
 ]
+
+// --- What is said about a foal --------------------------------------------------
+// Sentences for the first two weeks, by the strongest trait of its character:
+// first when there is much of it, then when there is little. {he}, {his} and
+// {him} follow the foal, {like} and {fear} are filled in from its own list.
+export type Say=readonly string[]
+export const traits:Record<'calm'|'bold'|'careful'|'friendly'|'quick',[much:Say,little:Say]>={
+ calm:[
+  ['Slept through the thunderstorm with {his} chin on the dam’s hoof.','Lies flat in the straw at noon, and visitors ask whether {he} is all right.','Yawned at the vet.'],
+  ['Runs first and asks afterwards. The straw in the box is always on the wrong side.','Gallops round the dam eleven times before {he} remembers to drink.','A bucket fell over in the yard. {He} was at the far end before it stopped rolling.']],
+ bold:[
+  ['Walked out of the box on the second day to see what was behind the door.','Put {his} nose into the wheelbarrow, then a foot.','Barked at by the dog, and barked back in {his} own way.'],
+  ['Looks at the world from under the dam’s neck and thinks it can wait.','Needed four mornings for the step at the stable door.','A crow landed in the field. That was the end of the walk.']],
+ careful:[
+  ['Steps over the hose without touching it, every time.','Lifts all four feet over the threshold as if it were hot.','Found out what the electric fence does and has kept a metre away since.'],
+  ['Walks through the water bucket, not round it.','Has a scrape on every knee and does not seem to mind.','Leans on the gate. The gate gave way.']],
+ friendly:[
+  ['Leaves the milk to come and look at you.','Has decided that jackets are for chewing, above all yours.','Rests {his} head on whoever sits down in the straw.'],
+  ['Turns {his} back when you come in, with great dignity.','Lets {himself} be touched and makes clear that it is a favour.','Watches you from the far side of the dam. Always from the far side.']],
+ quick:[
+  ['Opened the bolt of the hay store at the age of nine days.','Had the headcollar on twice and holds {his} nose out for it now.','Learned from the dam how to call for supper.'],
+  ['Looks for the milk between the forelegs, still.','Shown the gap in the fence, {he} waits in front of the fence.','Forgets each morning what a brush is, and is pleased each morning.']]
+}
+// A foal of the middle on all five.
+export const evenly:Say=['Does what foals do: drinks, sleeps, and bites {his} mother in the tail.','No great opinions yet. Ask again in a month.','Good at everything a little, and at drinking very.']
+export const loves:Record<string,Say>={
+ peppermint:['One peppermint, and {he} has gone through every pocket since.'],apple:['Found half an apple in the grass and has believed in the grass ever since.'],scratch:['Scratched at the withers {he} pulls such a long lip that the whole yard comes to look.'],
+ rain:['Stands out in the rain while the others crowd under the roof.'],company:['Calls when the neighbour’s box is empty.'],roll:['Rolls at once wherever somebody has just swept.'],other:['Knows already what {he} likes.']}
+export const dreads:Record<string,Say>={
+ bag:['The feed bag rustled, and {he} was behind the dam.'],water:['Goes round every puddle. The dam goes through and waits.'],farrier:['The hiss of the forge sent {him} into the corner.'],
+ clippers:['The clippers hummed three boxes away, and {he} trembled.'],umbrella:['An umbrella went up in the yard. Not a good day.'],lorry:['Hides from the rattle of the ramp.'],other:['There is one thing in the yard {he} does not trust.']}
+// What the trainer sees when the foal trots beside the dam. Much, then little.
+export const gifts:Record<'strength'|'stamina'|'supple'|'rideable'|'technique'|'courage',[much:Say,little:Say]>={
+ strength:[['a hind leg like a spring','quarters that belong on a bigger horse'],['not much of an engine yet','light behind the saddle']],
+ stamina:[['lungs for two rounds and a jump-off','never out of breath'],['soon blown','likes a rest between two gallops']],
+ supple:[['a back that swings like a hammock','bends like a cat'],['a little stiff in the back','as straight as a plank']],
+ rideable:[['a mouth to be careful with','will be easy to sit on'],['will want to discuss things','not a horse for a nervous rider']],
+ technique:[['folds {his} knees over a straw bale already','quick with the forelegs'],['lets {his} forelegs hang','has not found out yet what knees are for']],
+ courage:[['the heart of a lion','would go through a wall if you asked nicely'],['will need a rider with confidence for two','looks for a way round first']]
+}
+// Whose child it is. {sire} and {dam} are names, {what} comes from `inherited`.
+export const kin={
+ sire:['That is {sire}: {what}.','{What}. {sire} all over.'],dam:['{What}, exactly as the dam.','From {dam} {he} has {what}.'],
+ both:['{What}, as both parents.','{What}. It could come from either side.'],
+ neither:['{What}, and nobody knows where that comes from.','{What}. Not from the sire, not from the dam.']
+}
+export const inherited:Record<string,[much:string,little:string]>={
+ strength:['the big hind leg','the light quarters'],stamina:['the wind','the short breath'],supple:['the soft back','the stiff back'],rideable:['the good manners','the strong will'],technique:['the quick knees','the lazy foreleg'],courage:['the heart','the second look at everything'],
+ calm:['the steady nerves','the hot blood'],bold:['the curiosity','the caution'],careful:['the respect for a pole','the indifference to a pole'],friendly:['the kind eye','the cool look down the nose'],quick:['the quick mind','the slow and thorough mind'],stride:['the long stride','the short, quick stride'],size:['the height','the small frame']
+}
+export const months=['January','February','March','April','May','June','July','August','September','October','November','December']
+// A loss is told in one sentence, and the season is over for this mare.
+export const losses:Record<'nature'|'wffs'|'frame',string>={
+ nature:'{dam} is not in foal any more. The vet says it happens to one in five, and that next spring is a good time.',
+ wffs:'{dam} lost her foal. Both parents carried the gene for fragile foals, and next time the test comes first.',
+ frame:'{dam} lost her foal. Both parents carried the frame gene, and next time the test comes first.'
+}
+export const empties:Say=['Nothing to see on the screen. {dam} comes into season again in three weeks.','Empty. {dam} does not mind, and there is another chance in three weeks.']

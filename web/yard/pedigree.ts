@@ -3,7 +3,7 @@
 // carries her own line in her key: her name, then the sires of her line, as in
 // `~Hagebutte:hart:kest:ninth`, by Hartholz out of a mare by Kestermond. Horses of
 // the player's yard stand in a small register of their own.
-import {dice,pickOf} from '../../content/people'
+import {dice,pickOf,type Dice} from '../../content/people'
 import {elders,heredity,stallions,type Stallion} from '../../content/yard/stallions'
 import {fillies,marePrefix} from '../../content/yard/names'
 
@@ -13,20 +13,28 @@ export type Register=Record<string,[name:string,sire:string,dam:string]>
 export const keyOf=(id:number)=>'own'+id
 const sires=new Map(stallions.map(s=>[s.key,s]))
 export const stallion=(key:string):Stallion|undefined=>sires.get(key)
-const line=(name:string,by:readonly string[])=>{const b=[...by];while(b.length&&!b.at(-1))b.pop();return b.length?marePrefix+name+':'+b.join(':'):marePrefix+name}
+// Two mares may share a name and a sire. A mark behind the name, which nobody
+// sees, keeps them apart.
+export function mareKey(name:string,by:readonly string[],mark=''):string{
+ const b=[...by];while(b.length&&!b.at(-1))b.pop()
+ return [marePrefix+name+(mark&&'#'+mark),...b].join(':')
+}
+export const markOf=(r:Dice)=>Math.floor(r()*46656).toString(36).padStart(3,'0')
 // A mare without a name in the papers gets one that never changes.
-const damOf=(child:string,by:readonly string[])=>by.some(q=>q)?line(pickOf(dice('dam',child,by.join('/')),fillies),by):''
-export const mareKey=line
+function damOf(child:string,by:readonly string[]){
+ if(!by.some(q=>q))return ''
+ const r=dice('dam',child,by.join('/'));return mareKey(pickOf(r,fillies),by,markOf(r))
+}
 
 export function parentsOf(key:string,own:Register={}):[sire:string,dam:string]{
  const mine=own[key];if(mine)return [mine[1],mine[2]]
- const s=sires.get(key);if(s)return [s.by,line(s.dam,s.out)]
+ const s=sires.get(key);if(s)return [s.by,mareKey(s.dam,s.out)]
  const e=elders[key];if(e)return [e[2],damOf(key,e.slice(3))]
  if(key.startsWith(marePrefix)){const [name,by='',...rest]=key.slice(1).split(':');return [by,damOf(name+':'+by,rest)]}
  return ['','']
 }
 export function nameOf(key:string,own:Register={}):string{
- return own[key]?.[0]??sires.get(key)?.name??elders[key]?.[0]??(key.startsWith(marePrefix)?key.slice(1).split(':')[0]:'')
+ return own[key]?.[0]??sires.get(key)?.name??elders[key]?.[0]??(key.startsWith(marePrefix)?key.slice(1).split(/[:#]/)[0]:'')
 }
 // Is there such a horse, so that a save with an unknown sire can be mended?
 export const inBook=(key:string,own:Register={})=>key===''||!!nameOf(key,own)

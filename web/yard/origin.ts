@@ -8,7 +8,7 @@ import {books,elders,heredity,six,stallions,type Known} from '../../content/yard
 import {fillies} from '../../content/yard/names'
 import {clamp,moment,seasonOf,traitsOf,type Five,type Life,type Memory,type Moment,type Six} from './life'
 import {genesFor,read,write} from './genes'
-import {inbreeding,mareKey,stallion,traitIndex} from './pedigree'
+import {inbreeding,mareKey,markOf,stallion,traitIndex} from './pedigree'
 import {bloodFrom,nightOf,shown,things,three} from './foal'
 import {jumpOf,levelOf} from './growth'
 
@@ -60,7 +60,7 @@ export function lifeFor(h:Before,seed:number,at:Moment):Life{
  if(known&&sire===known.by)dam=mareKey(known.dam,known.out)
  else{
   const lines=Object.keys(elders).filter(k=>elders[k][1]!=='slieve'&&elders[k][1]!=='mesa'||kind!=='warmblood')
-  for(let i=0;i<12;i++){dam=mareKey(pickOf(r,fillies),[pickOf(r,lines),pickOf(r,lines),pickOf(r,lines)]);if(inbreeding(sire,dam)<=.04)break}
+  for(let i=0;i<12;i++){dam=mareKey(pickOf(r,fillies),[pickOf(r,lines),pickOf(r,lines),pickOf(r,lines)],markOf(r));if(inbreeding(sire,dam)<=.04)break}
  }
  if(lost){sire='';dam=''}
  // --- Character. A horse by a bold sire is more often bold.
