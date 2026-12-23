@@ -7,6 +7,7 @@ A season has 47 weeks, from the winter shows in January to the World Final in De
 - **Entry.** National shows are open. Three good rounds at 1.30 m, four faults at most, give the international licence for one-star shows. The world ranking opens the rest: 190 for 2*, 120 for 3*, 70 for 4*, 35 for 5*. An invitation opens one show. The first four of a nation ride in the Nations Trophy and at the Championship, on a horse that is ready for the height.
 - **World ranking.** The best twenty results of the last 52 weeks count. Points come from the level of the show, the class and the place.
 - **Tours.** Bronze (national and 1* Grands Prix), Silver (2* and 3*) and Gold (twelve 5* Grands Prix). The best eight, eight and seven results count, and the first 20, 20 and 16 ride the finals.
+- **Entries.** The page of a show names its best riders before the journey is paid, so a rider can choose the weaker field. The list is the one that rides.
 - **Classes.** Speed class, two phases, clear round against the clock, jump-off class, Grand Prix with a jump-off, derby, six bars, two-round final, team class over two rounds, three-day championship, cross-country, and dressage with cross-country. A jump-off keeps the draw. Finals and championships start in reverse order of standing, and the start list only shows the results of those who have gone.
 - **Money.** Entry fees, travel by distance, upkeep of the yard, prize money for twelve places, goals of the trainer, and supporters. A rider who cannot pay for the journey to a national show is taken along. The single rides of the main menu pay nothing.
 
@@ -32,4 +33,4 @@ The simulation knows two things about a horse, and the career uses only these: t
 
 `disk.career` keeps `season`, `cash`, `places` and `owned` as before and adds `state`, which carries its own version. Older saves load unchanged. Up to three more careers wait in `disk.parked`. The class in progress is saved before every round, so a crash costs the round and nothing else.
 
-`tests/career.ts` checks the calendar, the courses, ranking, standings, order of start, entry rules, money over many seasons with a weak, a fair and a strong model of a rider, and saves.
+`tests/career-ui.mjs` opens every page at three sizes, enters a class, retires and reloads. `tests/career.ts` checks the calendar, the courses, ranking, standings, order of start, entry rules, money over many seasons with a weak, a fair and a strong model of a rider, and saves.

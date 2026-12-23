@@ -4,7 +4,7 @@
 
 **0.11.0 replaces everything the player sees.** The horse, riders, crowd, footing, plants, fences, buildings, skies and the camera are new. The simulation, the courses and the scoring are the same as in 0.10.471, and replays from revisions 5–21 still run.
 
-[Run the packaged game](#run-it) · [Changes by version](release.md) · [Models, pictures and sounds](assets.md) · [Visual review](art-review.json) · [Priorities](#work-to-resume-in-priority-order)
+[Run the packaged game](#run-it) · [Changes by version](release.md) · [Career](career.md) · [Models, pictures and sounds](assets.md) · [Visual review](art-review.json) · [Priorities](#work-to-resume-in-priority-order)
 
 This is a Three.js r180 browser game with a TypeScript presentation layer and a deterministic C++ simulation compiled to WebAssembly. The owner's target is a picture that looks like televised show jumping. The game needs WebGL 2. The WebGPU path was removed with the old materials.
 
