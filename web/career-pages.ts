@@ -50,7 +50,7 @@ export function careerPages(h:Host){
  const primary=(a:string,text:string)=>btn(a,text,'primary')
  // Every page of the career carries the same bar: money, ranking, sections.
  function frame(title:string,kicker:string,body:string,actions:string,ground:string,kind='',bars=true){
-  const c=life(),y=state(),r=K.rankOf(c)
+  const c=life(),y=state(),r=y.review?y.books.at(-1)!.rank:K.rankOf(c)
   panel(title,kicker,body,actions,true,back==='home'?'Main menu':'Back',ground,'career '+kind)
   const head=ui.querySelector('header')!
   head.insertAdjacentHTML('beforeend',`<div class="purse">${fig('Account',money(c.cash))}${K.licensed(y)?fig('World ranking',r?ordinal(r):'None yet'):fig('Licence',y.licence+' of 3')}</div>`)
@@ -320,7 +320,7 @@ export function careerPages(h:Host){
   back='home';h.page('career','home');tab=0
   const change=b.rank&&prev?.rank?prev.rank-b.rank:0
   frame('Season '+b.s,'The year in review',`<div class="figs big">${fig('World ranking',b.rank?ordinal(b.rank):'None yet',change?change>0?change+' places up':-change+' places down':'')}${fig('Classes',String(b.starts))}${fig('Wins',String(b.wins))}${fig('First three',String(b.top3))}${fig('Clear first rounds',b.starts?pct(100*b.clear/b.starts):'0%')}${fig('Prize money',money(b.prize))}${fig('Goals',b.goals+' of 4')}</div>
-  <div class="duo"><section>${b.best?`<span class="tag">Result of the year</span><p>${b.best.n?ordinal(b.best.n)+' place':'A start'} in the ${b.best.k==='final'?['','Bronze Tour Final','','Silver Tour Final','','World Final'][b.best.l]:kinds[b.best.k]} of ${places[b.best.p].city} at ${m(b.best.h)} with ${b.best.o}${b.best.e?', worth '+money(b.best.e):''}.</p>`:''}
+  <div class="duo"><section>${b.best?`<span class="tag">Result of the year</span><p>${b.best.n?ordinal(b.best.n):'A start'} in ${places[b.best.p].city} with ${b.best.o}. ${b.best.k==='final'?['','Bronze Tour Final','','Silver Tour Final','','World Final'][b.best.l]:kinds[b.best.k]}, ${m(b.best.h)}${b.best.e?', '+money(b.best.e):''}.</p>`:''}
   <span class="tag">Winners of the season</span><table class="plain">${w('World Final',b.finals.gold?.[0])}${w('The Championship',b.finals.championship?.[0])}${w('Silver Tour Final',b.finals.silver?.[0])}${w('Bronze Tour Final',b.finals.bronze?.[0])}${b.finals.nations?.[0]?row(['Nations Trophy',fl(b.finals.nations[0][1])+b.finals.nations[0][0].replace(/^the /,''),'']):''}</table>
   <span class="tag">Next season</span><table class="plain goals">${y.goals.map(g=>row([K.progress(c,g).text.trim(),''])).join('')}</table></section>
   <section><span class="tag">World ranking at the end of the year</span>${table(['>','Rider','>Points'],b.world.map((q,i)=>row([i+1,fl(q[1])+q[0],q[2].toFixed(1)],q[0]===y.name)),'Top ten')}<span class="tag">The horses</span>${y.horses.map(q=>`<div class="stall">${horseLine(q)}</div>`).join('')}</section></div>`,primary('c-year','Start season '+c.season),'8','full',false)
