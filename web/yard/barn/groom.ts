@@ -127,6 +127,8 @@ export function groom(set:Stage,l:Loose,light:T.Object3D,m:Manner,{soil=.8,seed=
   // Where a point of the standing body is in the picture now.
   screen(p:T.Vector3){const q=body.carried(p).applyMatrix4(root).project(set.camera);return [q.x,q.y] as const},
   share,
+  // Has anything been done at all?
+  get begun(){return count.all>.05||feet.some(f=>f>0)||felt.some(y=>y<.6)},
   deed():Groomed{
    return {did:'groom',clean:share(),lay:count.all?count.with/count.all:1,gentle:count.soft+count.hard?count.soft/(count.soft+count.hard):1,itched:s.itched,feet:feet.map(f=>f>=1) as Groomed['feet'],felt:felt.filter(y=>y<.22).length>=2,seconds:Math.round(s.time)}
   },

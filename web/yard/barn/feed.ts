@@ -147,6 +147,7 @@ export function feed(set:Stage,l:Loose,m:Manner,{heading=set.heading,at=V(),seed
   step(dt:number,h:Hand,width:number,height:number){ticks(dt,h,(d,at)=>tick(d,at,width,height));hold();if(pose)set.ground(l,pose)},
   draw(width:number,height:number,cut=false){set.draw(lens,width,height,cut)},
   get lens(){return lens},
+  get begun(){return ration.some(n=>n>0)||!!s.given},
   deed():Fed{return {did:'feed',ration:[...ration],...(s.given?{treat:s.given}:{}),waited:s.waited,seconds:Math.round(s.time)}},
   dispose(){set.world.remove(group,fist,scoop,palm,lock,arm.mesh,grain);l.head.remove(mouth);air.dispose();arm.mesh.geometry.dispose();grain.geometry.dispose();(grain.material as T.Material).dispose()}
  }

@@ -99,6 +99,7 @@ export type Foot={at:T.Vector3,flex:number,yaw:number}   // toe on the ground, h
 export type Wish={
  place?:T.Vector3,heading?:number     // where it stands, as a turn about the vertical
  look?:T.Vector3,heed?:number         // a point in the world it attends to, and how much
+ eye?:T.Vector3,watch?:number          // a point that only the eyes follow, and how much
  reach?:T.Vector3,near?:number        // a point in the world its lips go to, and how far they have come
  level?:number                        // -1 asleep, 0 as it likes, 1 head high
  pin?:number                          // ears flat back
@@ -347,7 +348,7 @@ export function loose(model:T.Object3D,{look,who,low=false,build=grown,shape=0}:
  const sight=eyes(head,skeleton,fit,low)
  const {mane,set:setMane}=crest(root,horse,look,false,false)
  mane.traverse(o=>{if(o instanceof T.SkinnedMesh){o.geometry=limber(o.geometry,from,first,one);o.bind(skeleton,o.bindMatrix)}})
- const tail=plume(body,low,shape,look),rear=[V(),V(),V(),V()],inverse=new T.Matrix4(),dock=V(),gaze=sight.map(()=>new T.Quaternion())
+ const tail=plume(body,low,shape,look),rear=[V(),V(),V(),V()],inverse=new T.Matrix4(),dock=V(),gaze=sight.map(()=>new T.Quaternion()),glance=V()
  const nostrils=['LNostril','RNostril'].map(n=>skeleton.getBoneByName(n)!)
  const shape_=shaping(build),part=new Map(skeleton.bones.map(b=>[b.name,b])),ears=['L','R'].map((n,k)=>({bone:part.get(n+'Ear')!,at:V(fit.ear[0],fit.ear[1],Math.abs(fit.ear[2])*(k?1:-1))}))
  const leg=['LH','LF','RH','RF'].map((n,i)=>(i%2?['Blade','Upper','Elbow','Lower','Carpus','Cannon','Fetlock','Foot']:['Hip','Upper','Stifle','Lower','Hock','Cannon','Fetlock','Foot']).map(k=>part.get(n+k)!))
@@ -380,12 +381,27 @@ export function loose(model:T.Object3D,{look,who,low=false,build=grown,shape=0}:
   for(const k of [0,2]){for(let j=0;j<3;j++)rear[j].copy(c.points[k][j+1]).applyMatrix4(inverse);rear[3].copy(c.points[k][4]).applyMatrix4(inverse);tail.leg(k/2,rear)}
   // The pupil stays level with the ground however the head is held.
   const level=atan2(c.face.elements[1],c.face.elements[0])
-  sight.forEach((e,k)=>{e.ball.quaternion.copy(e.rest).multiply(gaze[k].setFromEuler(euler.set(.10*drift(t*.6,who.seed+2),.16*drift(t*.45,who.seed+1),clip(level,-1.1,.5)*(k?1:-1)*.85)));e.follow()})
+  const seen=w.eye??w.look,watch=w.eye?w.watch??1:.7*(w.heed??0),mind=1-.8*watch
+  sight.forEach((e,k)=>{
+   let up=.10*drift(t*.6,who.seed+2)*mind,along=.16*drift(t*.45,who.seed+1)*mind
+   // The eyes are there before the head. Each turns as far as it can.
+   if(seen&&watch>0){const d=glance.copy(seen).applyMatrix4(m0.copy(c.root).multiply(c.head).invert()).sub(e.ball.position).applyQuaternion(q1.copy(e.rest).invert()),z=max(.2*d.length(),d.z);along+=watch*clip(atan2(d.x,z)*.8,-.34,.34);up-=watch*clip(atan2(d.y,z)*.6,-.16,.16)}
+   e.ball.quaternion.copy(e.rest).multiply(gaze[k].setFromEuler(euler.set(up,along,clip(level,-1.1,.5)*(k?1:-1)*.85)));e.follow()
+  })
   setMane(t,0,0,9)
   const d=V(-.917,1.506,0),moved=d.clone().applyMatrix4(c.hips).applyMatrix4(inverse).sub(d);dock.copy(moved)
   tail.set(t,0,0,0,0,0,0,Infinity,1,0,dock)
   // Whoever asks for the face wants it where it is.
   c.face=c.head;return c
  }
- return {root,horse,head,body,feet,skeleton,mane,limber:(g:T.BufferGeometry)=>limber(g,from,first,one),tail:tail.mesh,material,state,film,pose,who,look}
+ // Shapes are shared with the next horse and go back to the graphics card when
+ // it needs them. Bones, coat and hair are its own.
+ function dispose(){
+  root.traverse(o=>{
+   if(o instanceof T.SkinnedMesh)o.skeleton.dispose()
+   if(!(o instanceof T.Mesh||o instanceof T.Points||o instanceof T.Line))return
+   o.geometry.dispose();for(const m of [o.material].flat() as T.Material[])if(!m.userData.kept)m.dispose()
+  })
+ }
+ return {root,horse,head,body,feet,skeleton,mane,dispose,limber:(g:T.BufferGeometry)=>limber(g,from,first,one),tail:tail.mesh,material,state,film,pose,who,look}
 }

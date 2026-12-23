@@ -168,6 +168,19 @@ export function thing(name:Thing,leather='london'){
  for(const [part,geometry] of own){const m=new T.Mesh(geometry,stuff(part,leather));m.name=name+'-'+part;m.castShadow=m.receiveShadow=true;g.add(m)}
  return g
 }
+// Something made on the spot out of the stuff of the yard. It has no edges
+// worked out, so all of it counts as the middle of a board.
+export function made(geometry:T.BufferGeometry,kind:'beech'|'iron'|'wood',worn=.2){
+ const n=geometry.attributes.position.count,c=new Float32Array(4*n);for(let i=0;i<n;i++)c.set([.35,.45,1,worn],4*i)
+ geometry.setAttribute('color',new T.BufferAttribute(c,4));const m=new T.Mesh(geometry,stuff(kind,'london'));m.castShadow=m.receiveShadow=true;return m
+}
+// The graphics card can have its room back when the yard is left. Everything
+// stays in memory and is there at once the next time.
+export function restThings(){
+ for(const m of maps.values())m.dispose()
+ for(const m of oneOf.values())m.dispose()
+ for(const own of parts.values())for(const g of own.values())g.dispose()
+}
 // Where the rope hangs on the headcollar, in the frame of the head.
 export const chin=V(1.145,1.545,0)
 

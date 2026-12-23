@@ -3,6 +3,7 @@ import {moment} from './life'
 import {hooks} from './hooks'
 import {keep,lifeOf,settle} from './record'
 import {pass} from './week'
+import './pages/yard'
 
 // The yard has no season of its own to ask for, so it counts the years behind it.
 const seasonOf=(y:{books?:unknown[]})=>Math.max(1,y.books?.length??1)
