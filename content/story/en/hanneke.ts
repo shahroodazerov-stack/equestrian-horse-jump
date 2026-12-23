@@ -210,7 +210,7 @@ export const hanneke:Texts={
    'You have not started in one class with Halvard this year.',
    'Next year, once. I do not mind which, and I do not mind who wins.']},
   {lines:[
-   'You have ridden against Halvard {met}. {Ahead} times you were in front.',
+   '{Met} against Halvard. {Ahead} in front of him.',
    'He knows the number too. I asked him.']}],
  anthem:[
   {lines:[

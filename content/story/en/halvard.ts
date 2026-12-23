@@ -89,7 +89,7 @@ export const halvard:Texts={
    'What did you see at {fence}?',
    see('You tell him.'),
    'I saw the other {others}.',
-   'I’d have liked to have jumped those.']},
+   'I’d have liked to jump those myself.']},
   {lines:[
    'You lost to me at {fence}.',
    'I’ve gone through the other {others}. I didn’t beat you at any of them.']}],

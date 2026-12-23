@@ -29,6 +29,8 @@ export function aimsDe(m:Memory,a:Aim,now:number):string{
   case 'aachen':return a.left>0?`Das große Stadion in Aachen. In Hannekes Kalender ${a.left===1?'steht noch ein Sommer':'stehen noch '+number(a.left)+' Sommer'}.`:'Das große Stadion in Aachen. Hanneke hat den Juli wieder eingekringelt.'
   case 'aachendone':return 'Noch einmal Aachen. Das erste Mal war zum Schauen da.'
   case 'own':return `${h}${a.years?`, ${number(a.years)} Jahre alt,`:''} fehlerfrei über ${metres(a.tall)}, und ausgebildet hat ${mare?'sie':'ihn'} niemand außer dir.`
+  case 'owndone':return `Noch eins, von ganz unten an. ${h} ist fertig ausgebildet.`
+  case 'bestdone':return a.you+a.they?`Wieder vor Halvard sein. Dieses Jahr steht es ${number(a.you)} zu ${number(a.they)}, und er kennt die Zahl auch.`:'Wieder vor Halvard sein. Das erste Mal hat er nicht vergessen.'
   case 'best':return a.you+a.they?`In einem Jahr dreimal vor Halvard sein. Bisher ${number(a.you)} zu ${number(a.they)}.`:'In einem Jahr dreimal vor Halvard Nesset sein. Dafür müsste er dich erst einmal kennen.'
   case 'none':return now?'Noch kein Plan. Hanneke hat den Kalender auf den Tisch gelegt.':''
  }

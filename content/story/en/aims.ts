@@ -28,6 +28,8 @@ export function aimsEn(m:Memory,a:Aim,now:number):string{
   case 'aachen':return a.left>0?`The big ring at Aachen. ${a.left===1?'One summer':number(a.left)[0].toUpperCase()+number(a.left).slice(1)+' summers'} left on Hanneke’s calendar.`:'The big ring at Aachen. Hanneke has drawn the ring round July again.'
   case 'aachendone':return 'Aachen again. The first time was for looking.'
   case 'own':return `${h}${a.years?`, ${number(a.years)} years old,`:''} clear at ${metres(a.tall)}, and made by nobody but you.`
+  case 'owndone':return `Another one, from the small fences up. ${h} is made.`
+  case 'bestdone':return a.you+a.they?`In front of Halvard again. This year it stands ${number(a.you)}–${number(a.they)}, and he knows the number too.`:'In front of Halvard again. He has not forgotten the first year.'
   case 'best':return a.you+a.they?`Three times in front of Halvard in one year. So far ${number(a.you)}–${number(a.they)}.`:'Three times in front of Halvard Nesset in one year. He would have to see you first.'
   case 'none':return now?'No plan yet. Hanneke has put the calendar on the table.':''
  }

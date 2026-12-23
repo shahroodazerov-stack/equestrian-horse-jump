@@ -52,7 +52,8 @@ export type Found={facts:Fact[]
  num?:Record<string,number>,name?:Record<string,string>
  only?:number[]}              // the takes that are true this time
 export type Often='once'|'season'|'horse'
-export type Scene={id:string,who:Who,where:Where[],often:Often,weight:number,after?:string,find:(m:Memory,o:Moment)=>Found|undefined,effects?:(m:Memory,o:Moment,f:Found)=>Effect[][]}
+export type Scene={id:string,who:Who,where:Where[],often:Often,weight:number,after?:string,  // only once one of these has been said: people introduce themselves first
+ find:(m:Memory,o:Moment)=>Found|undefined,effects?:(m:Memory,o:Moment,f:Found)=>Effect[][]}
 export type Told={scene:string,who:Who,take:number,weight:number,found:Found,moment:Moment,effects?:Effect[][]}
 
 // --- The choice -------------------------------------------------------------------
@@ -66,6 +67,7 @@ export function candidates(m:Memory,o:Moment):Told[]{
  const out:Told[]=[],prior=now.at(-1)??near.at(-1),r=dice(o.seed,'scene',o.at,o.where)
  for(const s of scenes){
   const jitter=r()*4;if(!s.where.includes(o.where))continue
+  if(s.after&&!spoken.some(f=>s.after!.split(' ').includes(f.scene)))continue
   const before=said(m,s.id)
   // Nothing twice in a season, and nothing in January that was said in November.
   if(before.some(f=>s.often==='once'||f.at>o.at-(s.often==='season'&&s.weight<60?75:apart)||seasonOf(f.at)===seasonOf(o.at)))continue

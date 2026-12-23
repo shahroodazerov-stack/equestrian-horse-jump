@@ -210,7 +210,7 @@ export const hanneke:Texts={
    'Du bist dieses Jahr in keiner einzigen Prüfung mit Halvard gestartet.',
    'Nächstes Jahr einmal. In welcher, ist mir gleich, und wer gewinnt, auch.']},
   {lines:[
-   'Gegen Halvard bist du {met} geritten. {Ahead} Mal warst du vor ihm.',
+   '{Met} gegen Halvard. {Ahead} vor ihm.',
    'Er kennt die Zahl auch. Ich habe ihn gefragt.']}],
  anthem:[
   {lines:[

@@ -22,7 +22,7 @@ export const month=(at:number)=>months[dateOf(weekOf(at),3).month]
 const names:Record<string,string>={athens:'Athen',rome:'Rom',geneva:'Genf',mexico:'Mexiko-Stadt',sydney:'Sydney',tokyo:'Tokio',miami:'Miami'}
 export const place=(id:string)=>names[id]??places[id]?.city??id
 export const weeks=(n:number)=>n===1?'eine Woche':number(n)+' Wochen'
-export const times=(n:number)=>stem(n)+'mal'
+export const times=(n:number)=>n===0?'kein einziges Mal':stem(n)+'mal'
 export function ago(at:number,now:number){
  const n=now-at,years=seasonOf(now)-seasonOf(at)
  if(n<=0)return 'diese Woche'
@@ -69,7 +69,7 @@ export function wordsDe(m:Memory,f:Found,o:Moment):Record<string,string>{
  if(f.less)out.less=number(f.less)
  if(f.until)out.until=month(f.until)
  if(f.score){out.you=number(f.score[0]);out.they=number(f.score[1])}
- for(const [k,v] of Object.entries(f.num??{}))out[k]=k==='nth'?nth(v):k==='shows'||k==='wins'||k==='met'?times(v):['a','b','n'].includes(k)?noun(v):number(v)
+ for(const [k,v] of Object.entries(f.num??{}))out[k]=k==='nth'?nth(v):k==='shows'||k==='wins'||k==='met'||k==='ahead'?times(v):['a','b','n'].includes(k)?noun(v):number(v)
  Object.assign(out,f.name)
  return out
 }

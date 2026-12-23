@@ -58,9 +58,10 @@ export const scenes:Scene[]=[
  {id:'healed',who:'hanneke',where:['after','evening'],often:'horse',weight:92,
   find:(m,o)=>{
    const list=todays(m,o),f=list.length?(['water','combination'] as const).map(k=>fear(m,list[0].h,k)).find(f=>f.healed&&list.includes(f.healed)):undefined;if(!f)return
-   const r=f.healed!;if(f.stops.length<3&&o.at-f.stops.at(-1)!.at<3)return
+   // A clean one a week later is a good day. Nobody calls that over.
+   const r=f.healed!;if(o.at-f.stops.at(-1)!.at<3)return
    const last=f.stops.at(-1)!,a=f.stops.at(-2)!
-   return {facts:[a,last,r],h:r.h,then:last,times:f.stops.length,places:{first:a.place,second:last.place},only:a.place===last.place||o.at-last.at<2?[o.at-last.at<2?1:0]:undefined}
+   return {facts:[a,last,r],h:r.h,then:last,times:f.stops.length,places:{first:a.place,second:last.place},only:a.place===last.place?[0]:undefined}
   }},
  {id:'farside',who:'hanneke',where:['walk'],often:'season',weight:58,
   find:(m,o)=>{
@@ -270,12 +271,12 @@ export const scenes:Scene[]=[
   find:(m,o)=>{
    const r=opener(m,o);if(!r||r.place!=='dublin'||!clear(r)||m.horses[r.h]?.owner!=='philippa')return
    const v=vows(m,'philippa','clear')[0];if(!v)return
-   return {facts:[v,r],h:r.h,then:v}
+   return {facts:[v,r],h:r.h,then:v,only:o.at-v.at>14?undefined:[1]}
   }},
- {id:'figure',who:'philippa',where:['letter','arrive','evening'],often:'season',weight:78,
+ {id:'figure',who:'philippa',where:['plan','evening'],often:'season',weight:78,
   find:(m,o)=>{
    const d=all(m,'money').filter(f=>f.what==='owing').at(-1),q=o.horses.find(q=>m.horses[q.h]?.owner==='philippa');if(!d||!q||o.at-d.at>5||(o.cash??0)>-800)return
-   return {facts:[d],h:q.h,money:Math.round(-o.cash!/100)*100,until:o.at+14}
+   return {facts:[d],h:q.h,money:Math.round(-o.cash!/100)*100,until:o.at+14,only:o.where==='plan'?undefined:[0]}
   },
   effects:(m,o,f)=>[[{k:'cash',n:1800},{k:'vow',to:'philippa',what:'even',until:f.until!}],[]]},
  {id:'september',who:'philippa',where:['letter','arrive'],often:'season',weight:90,
@@ -295,7 +296,7 @@ export const scenes:Scene[]=[
    const r=todays(m,o).filter(r=>done(r)&&r.saved?.length).at(-1),s=r?.saved!.find(s=>!r.rails?.length||s.kind!=='combination');return r&&s?{facts:[r],h:r.h,then:r,spot:s,only:said(m,'buckets').length||meetings(m,'halvard').length>2?[0,1]:[2]}:undefined
   }},
  // He has fallen off more often than anybody here, and he counts it without shame.
- {id:'clapped',who:'halvard',where:['gate'],often:'season',weight:61,
+ {id:'clapped',who:'halvard',where:['gate'],often:'season',weight:61,after:'buckets apple',
   find:(m,o)=>{
    if(!o.free?.includes('halvard'))return
    const off=rounds(m,{to:o.at-1}).filter(r=>r.fell),r=off.at(-1);if(!r||o.at-r.at>9)return
@@ -308,24 +309,24 @@ export const scenes:Scene[]=[
    const r=rounds(m,{from:o.at-2,to:o.at-1,stage:0}).filter(r=>clear(r)&&r.tall>=120&&!r.saved?.length&&!r.fright?.length).at(-1),q=r&&resultOf(m,r);if(!r||!q||q.cast?.some(c=>c.who==='halvard'))return
    const c=courseFor(r);return {facts:[r,q],h:r.h,then:r,tall:r.tall,only:c&&lastNumber(c)>9?undefined:[0]}
   }},
- {id:'line',who:'halvard',where:['walk'],often:'season',weight:52,
+ {id:'line',who:'halvard',where:['walk'],often:'season',weight:52,after:'buckets apple',
   find:(m,o)=>{
    if(!here(o,'halvard')||o.h===undefined||!o.show)return
    const c=ground(o),q=c&&question(c),list=meetings(m,'halvard');if(!q||!list.length)return
    const mine=suits(q,build(m,o.h)),near=list.some(p=>p.ahead>0||p.s!==undefined&&Math.abs(p.s)<1.5)
    return {facts:[list.at(-1)!.fact],h:o.h,much:near?12:0,num:{a:q.a,b:q.b,metres:q.metres,less:q.less,yours:mine},only:mine===q.less?[2,3]:[0,1,4,5]}
   }},
- {id:'lookedup',who:'halvard',where:['after'],often:'season',weight:52,
+ {id:'lookedup',who:'halvard',where:['after'],often:'season',weight:52,after:'buckets apple',
   find:(m,o)=>{
    const r=today(m,o),q=won(m,o),c=q?.cast?.find(c=>c.who==='halvard');if(!r||!q||!c||!c.pos||!q.pos||q.pos<=c.pos)return
    const course=courseFor(r),n=course?.g.filter(g=>g.k&&!g.alt).length??0
    if(r.rails?.length===1&&c.f===-4)return {facts:[r,q],h:r.h,spot:r.rails[0],num:{others:n-1},much:6,only:[2,3]}
    if(r.best)return {facts:[r,q],h:r.h,spot:r.best,only:[0,1]}
   }},
- {id:'askme',who:'halvard',where:['evening'],often:'once',weight:76,
+ {id:'askme',who:'halvard',where:['evening'],often:'once',weight:76,after:'buckets apple',
   find:(m,o)=>{
-   // He only asks somebody he has talked to before.
-   if(!said(m).some(s=>s.who==='halvard'&&s.at<o.at-3))return
+   // He only asks somebody he has talked to more than once.
+   if(said(m).filter(s=>s.who==='halvard'&&s.at<o.at-3).length<2)return
    const list=results(m,{from:o.at,to:o.at}).filter(f=>f.cast?.some(c=>c.who==='halvard')),f=list.filter(f=>{const c=f.cast!.find(c=>c.who==='halvard')!;return !c.pos||c.pos>f.of*.3}).at(-1);if(!f)return
    const pos=f.cast!.find(c=>c.who==='halvard')!.pos,was=theirs(m,'halvard').filter(t=>t.pos===1&&t.at<o.at).at(-1)??results(m,{to:o.at-1}).filter(q=>q.cast?.some(c=>c.who==='halvard'&&c.pos===1)).at(-1)
    return {facts:[f,...(was?[was]:[])],h:f.h,then:was??f,num:{years:16+seasonOf(o.at),...(pos?{pos}:{})},places:was?{was:was.place}:undefined,only:was&&pos?undefined:[0]}
@@ -339,11 +340,11 @@ export const scenes:Scene[]=[
  // --- Luana -------------------------------------------------------------------------
  {id:'onenil',who:'luana',where:['after','evening'],often:'once',weight:80,
   find:(m,o)=>{
-   const list=meetings(m,'luana'),q=list[0];if(!q||list.length>3||q.fact.at!==o.at)return
+   const list=meetings(m,'luana'),q=list[0];if(!q||list.at(-1)!.fact.at!==o.at)return
    const l=list.at(-1)!;if(!l.ahead)return
-   const s=score(list);return {facts:[l.fact],h:l.fact.h,score:[s.you,s.they],only:list.length>1?s.you===s.they?[4]:l.ahead>0?[1]:[3]:l.ahead>0?[0,1]:[2,3]}
+   const s=score(list);return {facts:[l.fact],h:l.fact.h,score:[s.you,s.they],only:list.length>1?s.you===s.they?[4]:s.you>s.they?[1]:[3]:l.ahead>0?[0,1]:[2,3]}
   }},
- {id:'score',who:'luana',where:['arrive','gate'],often:'season',weight:60,
+ {id:'score',who:'luana',where:['arrive','gate'],often:'season',weight:60,after:'onenil',
   find:(m,o)=>{
    if(!here(o,'luana'))return
    const list=meetings(m,'luana',stamp(seasonOf(o.at),1),o.at).filter(q=>q.ahead),s=score(list);if(list.length<4||s.you===s.they||Math.max(s.you,s.they)>19)return
@@ -352,31 +353,31 @@ export const scenes:Scene[]=[
    if(s.you>s.they)return s.they&&lost?{facts:list.slice(-3).map(q=>q.fact),h:first(m,o),score:[s.they,s.they],place:lost.fact.place,only:s.you-s.they===1?[0,1]:[1,2]}:undefined
    return {facts:list.slice(-3).map(q=>q.fact),h:first(m,o),score:[s.you,s.they],num:{more:s.they+2},only:[3,4]}
   }},
- {id:'hundredths',who:'luana',where:['after','evening'],often:'season',weight:64,
+ {id:'hundredths',who:'luana',where:['after','evening'],often:'season',weight:64,after:'onenil',
   find:(m,o)=>{
    const r=today(m,o),q=meetings(m,'luana',o.at,o.at).filter(q=>q.s!==undefined&&!q.f&&Math.abs(q.s)<.6&&q.you&&q.they&&q.fact.h===r?.h).at(-1);if(!q||!q.ahead||!q.s)return
    return {facts:[q.fact],h:q.fact.h,gap:{s:q.s},much:Math.abs(q.s)<.2?10:0,only:q.ahead>0?[0,1]:[2,3]}
   }},
- {id:'suitcase',who:'luana',where:['after'],often:'season',weight:64,
+ {id:'suitcase',who:'luana',where:['after'],often:'season',weight:64,after:'onenil',
   find:(m,o)=>{
    const r=today(m,o);if(!r||done(r)||r.end===Ends.Retired||!here(o,'luana'))return
    const hers=meetings(m,'luana',o.at-40,o.at-1).filter(q=>!q.they).at(-1);return {facts:[r,...(hers?[hers.fact]:[])],h:r.h,then:hers?.fact??r,only:hers?undefined:[1]}
   }},
- {id:'postcard',who:'luana',where:['letter'],often:'season',weight:58,
+ {id:'postcard',who:'luana',where:['letter'],often:'season',weight:58,after:'onenil',
   find:(m,o)=>{
    const f=theirs(m,'luana',o.at-1).filter(f=>f.pos===1).at(-1);return f&&meetings(m,'luana').length&&!rounds(m,{from:f.at,to:f.at,place:f.place}).length?{facts:[f],h:first(m,o),then:f,name:{ride:f.horse}}:undefined
   }},
- {id:'timers',who:'luana',where:['arrive','gate'],often:'season',weight:70,
+ {id:'timers',who:'luana',where:['arrive','gate'],often:'season',weight:70,after:'onenil',
   find:(m,o)=>{
    if(!here(o,'luana')||!o.show)return
    const q=meetings(m,'luana',stamp(seasonOf(o.at)-1,1),stamp(seasonOf(o.at),1)).filter(q=>q.fact.place===o.show!.place&&q.ahead>0&&q.s!==undefined&&q.s>0&&q.s<1.5&&!q.f).sort((a,b)=>a.s!-b.s!)[0];return q&&{facts:[q.fact],h:first(m,o),then:q.fact,gap:{s:q.s}}
   }},
- {id:'favour',who:'luana',where:['gate'],often:'season',weight:58,
+ {id:'favour',who:'luana',where:['gate'],often:'season',weight:58,after:'onenil',
   find:(m,o)=>{
    if(!here(o,'luana')||o.cls?.stage||o.h===undefined||said(m,'rein').some(s=>o.at-s.at<20))return
    const list=meetings(m,'luana');return list.length>1?{facts:list.slice(-2).map(q=>q.fact),h:o.h}:undefined
   },effects:(m,o,f)=>[[{k:'fresh',h:f.h!,n:-4}],[]]},
- {id:'rein',who:'luana',where:['arrive','gate'],often:'once',weight:57,
+ {id:'rein',who:'luana',where:['arrive','gate'],often:'once',weight:57,after:'onenil',
   find:(m,o)=>{
    if(!here(o,'luana')||said(m,'favour').some(s=>o.at-s.at<20))return
    const list=meetings(m,'luana');return list.length>2?{facts:list.slice(-2).map(q=>q.fact),h:first(m,o)}:undefined

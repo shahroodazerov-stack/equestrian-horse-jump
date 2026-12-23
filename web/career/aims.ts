@@ -26,6 +26,7 @@ export type Aim=
  |{k:'duel',who:Rider,you:number,they:number}
  |{k:'aachen',h:number,level:number,left:number}|{k:'aachendone',h:number}
  |{k:'own',h:number,tall:number,years:number}|{k:'best',you:number,they:number}
+ |{k:'owndone',h:number}|{k:'bestdone',you:number,they:number}
  |{k:'none'}
 export type Aims={near:Aim,season:Aim,dream:Aim,facts:{near:Fact[],season:Fact[],dream:Fact[]}}
 export type Now={at:number,horses:Stabled[],soon?:Coming[],classes?:InClass[],here?:Rider[],licensed?:boolean,level?:number,doors?:Coming[]}
@@ -69,8 +70,8 @@ export function aims(m:Memory,o:Now):Aims{
   const v=vows(m,'hanneke').find(v=>v.what===m.dream);if(v)facts.dream=[v]
   switch(m.dream){
    case 'aachen':{if(v&&settled(m,v)){facts.dream=[firstHere(m,'aachen')];return {k:'aachendone',h}}return {k:'aachen',h,level:5,left:v?Math.max(0,seasonOf(v.until)-seasonOf(o.at)+(weekOf(o.at)<=27?1:0)):0}}
-   case 'own':{const mine=o.horses.filter(q=>!m.horses[q.h]?.owner).sort((a,b)=>(rounds(m,{h:a.h})[0]?.at??1e9)-(rounds(m,{h:b.h})[0]?.at??1e9))[0]?.h??h,born=horse(m,mine)?.born;return {k:'own',h:mine,tall:150,years:born===undefined?0:seasonOf(o.at)-born}}
-   case 'best':{const s=score(meetings(m,'halvard',seasonOf(o.at)*52));if(s.you+s.they)facts.dream=meetings(m,'halvard').slice(-2).map(q=>q.fact);return {k:'best',you:s.you,they:s.they}}
+   case 'own':{const mine=o.horses.filter(q=>!m.horses[q.h]?.owner).sort((a,b)=>(rounds(m,{h:a.h})[0]?.at??1e9)-(rounds(m,{h:b.h})[0]?.at??1e9))[0]?.h??h,born=horse(m,mine)?.born;if(v&&settled(m,v)){facts.dream=[settled(m,v)!];return {k:'owndone',h:mine}}return {k:'own',h:mine,tall:150,years:born===undefined?0:seasonOf(o.at)-born}}
+   case 'best':{const s=score(meetings(m,'halvard',seasonOf(o.at)*52));if(s.you+s.they)facts.dream=meetings(m,'halvard').slice(-2).map(q=>q.fact);return {k:v&&settled(m,v)?'bestdone':'best',you:s.you,they:s.they}}
    default:return {k:'none'}
   }
  }

@@ -18,7 +18,7 @@ export const month=(at:number)=>months[dateOf(weekOf(at),3).month]
 export const place=(id:string)=>places[id]?.city??id
 export const inside=(id:string)=>(id==='hickstead'?'at ':'in ')+place(id)
 export const weeks=(n:number)=>n===1?'one week':number(n)+' weeks'
-export const times=(n:number)=>n===1?'once':n===2?'twice':number(n)+' times'
+export const times=(n:number)=>n===0?'not once':n===1?'once':n===2?'twice':number(n)+' times'
 export function ago(at:number,now:number){
  const n=now-at,years=seasonOf(now)-seasonOf(at)
  if(n<=0)return 'this week'
@@ -61,7 +61,7 @@ export function wordsEn(m:Memory,f:Found,o:Moment):Record<string,string>{
  if(f.less)out.less=number(f.less)
  if(f.until)out.until=month(f.until)
  if(f.score){out.you=number(f.score[0]);out.they=number(f.score[1])}
- for(const [k,v] of Object.entries(f.num??{}))out[k]=k==='pos'||k==='nth'?ordinal(v):k==='shows'||k==='wins'||k==='met'?times(v):k==='rank'?number(v).replace(/^one hundred/,'hundred'):number(v)
+ for(const [k,v] of Object.entries(f.num??{}))out[k]=k==='pos'||k==='nth'?ordinal(v):k==='shows'||k==='wins'||k==='met'||k==='ahead'?times(v):k==='rank'?number(v).replace(/^one hundred/,'hundred'):number(v)
  Object.assign(out,f.name)
  return out
 }

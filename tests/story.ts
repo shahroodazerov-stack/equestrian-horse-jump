@@ -9,7 +9,7 @@ import {classes} from '../web/contest'
 import {cast,blank,type Fact,type Memory,type Result,type Round} from '../web/career/facts'
 import {all,checkedMemory,fear,has,keep,most,seasonOf,vows,warmth} from '../web/career/memory'
 import {candidates,hole,read,remember,scene,settle,type Moment,type Told} from '../web/career/story'
-import {aims,said as aimLine} from '../web/career/aims'
+import {aims,said as aimLine,type Aim} from '../web/career/aims'
 import {scenes} from '../content/story/scenes'
 import {answers} from '../content/story/answers'
 import {en} from '../content/story/en'
@@ -127,6 +127,8 @@ others.catch(()=>{})
 type Line_=Partial<Round>&{season?:number,week:number,place:string}
 const stamp=(s:number,w:number)=>s*52+w
 function memory(sex=0,look=0):Memory{const m=blank();m.horses[1]={name:'Paperboat',sex,look,born:-7,from:'home'};m.horses[2]={name:'Quiet Lantern',sex:1,look:2,born:-6,from:'market'};return m}
+// Halvard and Luana have told you who they are.
+const known=(m:Memory)=>{for(const [scene,who] of [['buckets','halvard'],['onenil','luana']] as const)m.facts.unshift({k:'said',at:stamp(1,3),scene,who});return m}
 const round=(m:Memory,q:Line_):Round=>{const {season=1,week,...more}=q,f:Round={k:'round',at:stamp(season,week),day:2,level:0,cls:'speed',tall:110,stage:0,h:1,fresh:90,end:1,faults:0,time:60,limit:70,...more};m.facts.push(f);return f}
 const result=(m:Memory,r:Round,q:Partial<Result>={}):Result=>{const f:Result={k:'result',at:r.at,day:r.day,place:r.place,level:r.level,cls:r.cls,tall:r.tall,h:r.h,pos:3,of:20,prize:0,points:0,...q};m.facts.push(f);return f}
 const now=(q:Partial<Moment>&{season?:number,week:number}):Moment=>{const {season=1,week,...more}=q;return {where:'after',at:stamp(season,week),day:2,seed:5,h:1,horses:[{h:1,fresh:90,ready:130,worth:40000},{h:2,fresh:90,ready:120,worth:9000}],...more}}
@@ -138,6 +140,13 @@ function brings(id:string,m:Memory,o:Moment,takes?:number[]){
 // A class with open water in it, and one without, as they stand in the calendar.
 const wet=calendar(1).flatMap(s=>s.level<2?classes(s).map(c=>({season:1,week:s.week,place:s.place,level:s.level,cls:c.kind,tall:c.tall,day:c.day})):[]).filter(q=>has({at:stamp(1,q.week),...q},'water').length&&!['ride','combined'].includes(q.cls)).reduce((list,q)=>list.some(p=>p.place===q.place||q.week-p.week<3)?list:[...list,q],[] as {season:number,week:number,place:string,level:number,cls:Round['cls'],tall:number,day:number}[])
 ok.ok(wet.length>3,JSON.stringify(wet));const water={n:5,kind:'water' as const}
+{ // Every aim has its sentence, in both languages, and each names a horse, a place or a person.
+ const m=memory(),at={place:'hickstead',at:stamp(1,20)},all_:Aim[]=[...(['water','combination','oxer','upright','timber','brush','bank','ford'] as const).map(kind=>({k:'over' as const,h:1,kind,...at})),{k:'finish',h:1,...at},{k:'back',h:1,...at},
+  ...[undefined,-.19,-1.4].flatMap(s=>(['halvard','luana','valentin'] as const).map(who=>({k:'ahead' as const,who,h:1,s,...at}))),{k:'height',h:1,tall:130,...at},...(['combination','oxer','upright'] as const).map(kind=>({k:'leave' as const,h:1,kind,...at})),{k:'new',h:2,...at},{k:'home',h:2},{k:'start',h:1,...at},{k:'start',h:2,...at},
+  {k:'dublin',h:2,at:stamp(1,34)},{k:'even',at:stamp(1,34)},{k:'licence',h:1},{k:'level',h:1,level:2,...at},{k:'summer',h:1,tall:145},...[[3,3],[2,4],[4,2]].flatMap(([you,they])=>(['luana','halvard'] as const).map(who=>({k:'duel' as const,who,you,they}))),
+  ...[0,1,2,3].map(left=>({k:'aachen' as const,h:1,level:5,left})),{k:'aachendone',h:1},{k:'own',h:1,tall:150,years:9},{k:'own',h:2,tall:150,years:0},{k:'owndone',h:1},{k:'best',you:0,they:0},{k:'best',you:1,they:4},{k:'bestdone',you:3,they:1},{k:'bestdone',you:0,they:0},{k:'none'}]
+ for(const a of all_)for(const l of ['en','de'] as const){const line=aimLine(m,a,{at:stamp(1,10),horses:[]},l);ok.ok(line.length>12&&line.length<=120&&/^[A-ZÄÖÜ]/.test(line)&&line.endsWith('.')&&!/undefined|NaN|null |[{}!]/.test(line)&&/Paperboat|Quiet Lantern|Hickstead|Aachen|Halvard|Hanneke|Philippa|Luana|Valentin|Dublin/.test(line),`${l} ${a.k}: ${line}`)}
+}
 { // The horse that stops at water, and one day does not.
  const m=memory(),[a,b,c,d]=wet;ok.ok(a.week<b.week&&b.week<c.week&&c.week<d.week,'Four shows with water')
  round(m,{...a,stops:[water],faults:4});round(m,{...b,stops:[water],faults:4})
@@ -173,24 +182,24 @@ ok.ok(wet.length>3,JSON.stringify(wet));const water={n:5,kind:'water' as const}
 { // Halvard walks a line, and asks what you saw.
  let lines_=0
  for(const look of [0,1,2])for(const s of calendar(2).filter(s=>s.level>1&&s.level<5).slice(0,40))for(const c of classes(s)){
-  const m=memory(0,look),r=round(m,{season:1,week:40,place:'rome',level:3});result(m,r,{pos:9,cast:[{who:'halvard',pos:2,s:-1.1}]})
+  const m=known(memory(0,look)),r=round(m,{season:1,week:40,place:'rome',level:3});result(m,r,{pos:9,cast:[{who:'halvard',pos:2,s:-1.1}]})
   const o=now({season:2,where:'walk',week:s.week,day:c.day,show:s,here:['halvard'],cls:{cls:c.kind,tall:c.tall,stage:0}}),t=candidates(m,o).find(t=>t.scene==='line');if(t){readable(m,t);lines_++;ok.equal(t.found.num!.yours===t.found.num!.less,!t.found.only!.includes(0),'He only says that your horse can do the same when it can')}
  }
  ok.ok(lines_>30,'There is a line to talk about at most shows: '+lines_)
- const m=memory(),r=round(m,{week:30,place:'hickstead',level:4,cls:'grandprix',tall:150,faults:4,rails:[{n:7,kind:'oxer'}]});result(m,r,{pos:8,cast:[{who:'halvard',pos:1,f:-4}]})
- brings('lookedup',m,now({week:30}),[2,3]);const n=memory(),q=round(n,{week:30,place:'hickstead',level:4,best:{n:3,kind:'oxer'}});result(n,q,{pos:8,cast:[{who:'halvard',pos:1,s:-2}]});brings('lookedup',n,now({week:30}),[0,1])
+ const m=known(memory()),r=round(m,{week:30,place:'hickstead',level:4,cls:'grandprix',tall:150,faults:4,rails:[{n:7,kind:'oxer'}]});result(m,r,{pos:8,cast:[{who:'halvard',pos:1,f:-4}]})
+ brings('lookedup',m,now({week:30}),[2,3]);const n=known(memory()),q=round(n,{week:30,place:'hickstead',level:4,best:{n:3,kind:'oxer'}});result(n,q,{pos:8,cast:[{who:'halvard',pos:1,s:-2}]});brings('lookedup',n,now({week:30}),[0,1])
  result(m,round(m,{week:35,place:'calgary',level:4,cls:'grandprix'}),{pos:5,cast:[{who:'halvard',pos:21,f:12}]})
- ok.ok(!candidates(m,now({where:'evening',week:35})).some(t=>t.scene==='askme'),'He asks nobody whom he has never talked to');m.facts.push({k:'said',at:stamp(1,28),scene:'buckets',who:'halvard'})
+ ok.ok(!candidates(m,now({where:'evening',week:35})).some(t=>t.scene==='askme'),'He asks nobody whom he has never talked to');m.facts.push({k:'said',at:stamp(1,28),scene:'quiet',who:'halvard'})
  const t=brings('askme',m,now({where:'evening',week:35}),[0,1])
  for(const yes of [0,1]){const n:Memory=structuredClone(m),r=remember(n,t,yes);n.facts.push(r.said,...r.vows);brings('told',n,now({where:'winter',week:50}),yes?[2,3]:[0,1])}
 }
 { // Halvard has only come to look.
- const m=memory(),off={kind:'oxer' as const,n:5};round(m,{week:9,place:'rome',end:2,fell:off});brings('clapped',m,now({where:'gate',week:11,free:['halvard']}),[0])
+ const m=known(memory()),off={kind:'oxer' as const,n:5};round(m,{week:9,place:'rome',end:2,fell:off});brings('clapped',m,now({where:'gate',week:11,free:['halvard']}),[0])
  round(m,{week:10,place:'cascais',end:2,fell:off});const t=brings('clapped',m,now({where:'gate',week:11,free:['halvard']}),[0,1]);ok.equal(t.found.num!.count,2)
- m.facts.push({k:'said',at:stamp(1,4),scene:'buckets',who:'halvard'});result(m,round(m,{week:12,place:'dublin',cls:'clock',tall:120}));brings('quiet',m,now({where:'letter',week:13}))
+ result(m,round(m,{week:12,place:'dublin',cls:'clock',tall:120}));brings('quiet',m,now({where:'letter',week:13}))
 }
 { // Luana sits on her suitcase, and the first score is even.
- const m=memory(),a=round(m,{week:20,place:'versailles'});result(m,a,{pos:4,cast:[{who:'luana',pos:0}]});round(m,{week:24,place:'rotterdam',end:2,stops:[water,water],faults:8})
+ const m=known(memory()),a=round(m,{week:20,place:'versailles'});result(m,a,{pos:4,cast:[{who:'luana',pos:0}]});round(m,{week:24,place:'rotterdam',end:2,stops:[water,water],faults:8})
  brings('suitcase',m,now({week:24,here:['luana']}),[0,1])
  const n=memory();result(n,round(n,{week:20,place:'versailles'}),{pos:4,cast:[{who:'luana',pos:7,s:.4}]});result(n,round(n,{week:20,place:'versailles',cls:'clock',day:3}),{pos:9,cast:[{who:'luana',pos:2,s:-.4}]});brings('onenil',n,now({week:20,day:3}),[4])
 }
