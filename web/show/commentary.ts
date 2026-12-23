@@ -148,10 +148,12 @@ export class Commentary{
  open(length:number){this.plan('open',length,step=>step?{place:3.4,course:4.2}:{place:6})}
  // The walk in. It ends at tick 0, when the ride begins, so its ticks are below 0.
  // Who it is comes first. In a jump-off, and for the first and the last to go,
- // what they have to do matters more than who they are.
- enter(length:number){
+ // what they have to do matters more than who they are. A ride that begins
+ // without a walk in gives the tick at which the words may start, 0 for at once.
+ // Whatever has not been said by the start line is not said any more.
+ enter(length:number,from=-length*rate){
   const b=this.base,off=this.sit.class.stage==='jumpoff',goal=off||b.opener||b.closer
-  this.plan('enter',length,step=>step===0?{who:9}:step===1?goal?{task:8,pair:3}:{pair:6,task:4.3,board:3}:step===2?goal?{pair:5,task:4,board:4,course:b.opener?4:1}:{task:6,board:3.4,course:3,pair:2}:{task:4,pair:3,board:3,course:3,place:1})
+  this.plan('enter',length,step=>step===0?{who:9}:step===1?goal?{task:8,pair:3}:{pair:6,task:4.3,board:3}:step===2?goal?{pair:5,task:4,board:4,course:b.opener?4:1}:{task:6,board:3.4,course:3,pair:2}:{task:4,pair:3,board:3,course:3,place:1},from)
  }
  // After the finish, until the next pair is called.
  after(length:number){
@@ -187,7 +189,7 @@ export class Commentary{
  private take_(m:Moment){
   this.last=m;const t=m.tick
   switch(m.kind){
-   case 'start':this.began=t;this.busy=Math.min(this.busy,t);this.lift=t+this.ahead(-1,6.8)*rate;this.on='start';this.gate=0;this.cue='start';this.think=t+20;break
+   case 'start':this.began=t;this.lift=t+this.ahead(-1,6.8)*rate;this.drop(t);if(this.busy>this.lift-.55*rate)this.hush(t);this.on='start';this.gate=0;this.cue='start';this.think=t+20;break
    case 'approach':{
     // Four strides out. Whoever would still be talking at the fence stops.
     const near=t+Math.round((m.room??15.5)/Math.max(3,m.speed??this.jump?.speed??6)*rate);this.lift=this.halted?near:Math.min(this.lift,near);this.halted=0;this.gate=m.gate
@@ -212,12 +214,14 @@ export class Commentary{
   this.on=m.kind;this.gate=m.gate;this.cue=cue;this.cued=m.tick;this.quiet=false;this.think=m.tick+wait
   if(m.kind==='stop'||m.kind==='runout')this.lift=m.tick+9*rate
  }
+ // Takes back what has not begun yet.
+ private drop(t:number){
+  while(this.said.length&&this.said.at(-1)!.at>=t){const s=this.said.pop()!,i=this.fresh_.indexOf(s);if(i>=0)this.fresh_.splice(i,1)}
+  this.busy=Math.min(this.busy,Math.max(t,this.said.at(-1)?.until??t))
+ }
  private hush(t:number){
   if(this.busy<=t)return
-  for(const s of this.said.slice(-2)){
-   if(s.at>=t){this.said.splice(this.said.indexOf(s),1);const i=this.fresh_.indexOf(s);if(i>=0)this.fresh_.splice(i,1)}
-   else if(s.until>t){s.until=t;s.cut=true}
-  }
+  this.drop(t);const s=this.said.at(-1);if(s&&s.until>t){s.until=t;s.cut=true}
   this.busy=t
  }
  // Seconds from here to the next take-off: metres along the track by his pace.
