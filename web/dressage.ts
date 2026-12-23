@@ -2,10 +2,14 @@ import {Mark,test,pct,stationary,scoreMark} from '../content/tests'
 import {len} from '../content/courses'
 import {angle,nearest} from './sim'
 import {clip} from './mesh'
+// The judging that new tests are ridden under. A saved test keeps its own: 2
+// brought the full circles, 3 a judge who goes on when a movement is missed.
+export const judging=3
 export class Judge{
  moves;marks:Mark[]=[];id:string;j=0;index=0;hold=0;start=0;errors=0;lastStep=0;beat=1;changes=0;progress=0;sum=[0,0,0,0];n=0;coverage=0;prev=0;total=0
  lastAngle=0;travel=0;samples=0;saluteTick=-1
- constructor(id:string,public revision=2){this.moves=test(id,revision);this.id=id}
+ close=false;astray=0;last=0
+ constructor(id:string,public revision=judging){this.moves=test(id,revision);this.id=id}
  get holdGoal(){return this.revision>=2&&this.m?.special===1?720:360}
  get m(){return this.moves[this.index]}
  get done(){return !this.m}
@@ -57,6 +61,14 @@ export class Judge{
    this.sum[3]+=s[11]
   }
   const finished=still?this.hold>=this.holdGoal&&(press||spec===1):ending&&final<1.82&&(!circle||this.travel>1.9*Math.PI)
+  // A movement that can't come any more scores nothing, and the test goes on:
+  // past the place of a halt, half a minute without one, or far off the line.
+  if(this.revision>=3&&!finished&&!omit){
+   this.close||=dist<2.5
+   const away=still?!this.hold&&(this.close&&dist>5||speed>.05&&tick-this.start>3600):dist>9||j===this.last&&speed>.5
+   this.astray=away?this.astray+1:0;this.last=j
+   omit=this.astray>=(still?30:dist>9?480:1200)
+  }
   if(!finished&&!omit)return
   if(finished&&!omit&&still&&spec!==1&&press)this.saluteTick=tick
   const metrics=this.sum.map(v=>v/Math.max(1,this.n))
@@ -68,6 +80,6 @@ export class Judge{
   this.marks.push(scoreMark(m,metrics,tick,omit,this.id==='music'))
   this.travel=this.samples=this.lastAngle=0
   this.index++;this.n=this.j=this.start=this.progress=this.errors=this.hold=this.changes=this.prev=this.coverage=this.total=0
-  this.sum=[0,0,0,0];this.lastStep=0;this.beat=1
+  this.sum=[0,0,0,0];this.lastStep=0;this.beat=1;this.close=false;this.astray=this.last=0
  }
 }
