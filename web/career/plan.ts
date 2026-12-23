@@ -258,7 +258,7 @@ function ahead(c:K.Career,q:Now,stops:Stop[],to:number,force=false):boolean{
 function foresee(c:K.Career,stops:Stop[]){
  for(const [i,p] of stops.entries()){
   const s=showOf(c.season,p.show)!,low=waterIn(s,c.season);if(!low||low>130)continue
-  const then=stops.slice(i+1).map(q=>showOf(c.season,q.show)!).find(q=>waterIn(q,c.season)>=low+10)
+  const then=stops.slice(i+1).map(q=>showOf(c.season,q.show)!).find(q=>q.place!==s.place&&waterIn(q,c.season)>=low+10)
   if(then)p.why.splice(p.why[0]?.k==='vow'||p.why[0]?.k==='final'?1:0,0,{k:'water',tall:low,then:then.place,high:waterIn(then,c.season)})
  }
 }
@@ -281,6 +281,16 @@ const aimOf=(c:K.Career,ch:Chapter,q:Now,goal:number,before:readonly Stop[]):Aim
  if(ch.id==='winter'&&grow)return raise
  if(ch.id==='spring'){const next=[190,120,70,35,12].find(n=>!q.rank||q.rank>n);if(next)return {chapter,k:'rank',n:next}}
  return {chapter,k:'top',level:goal}
+}
+// Reasons grow old: a horse is ready, a round for the licence is ridden. The
+// shows stay as they are, only what speaks for them is asked for again.
+export function renew(c:K.Career,m:Memory|undefined,p:Plan):Plan{
+ const y=c.state!,q=start(c),goal=goalOf(q),now=chapterAt(y.week),stops=p.stops.map((s):Stop=>{
+  if(s.week<y.week)return s
+  const why=weigh({c,m,q:copy(q),taken:[],goal},showOf(c.season,s.show)!,chapterAt(s.week))?.why.filter(w=>w.k!=='tour'||w.need);return why?.length?{...s,why}:s
+ }),late=stops.filter(s=>s.week>=y.week)
+ foresee(c,late);spread(late)
+ return {...p,stops,aims:p.aims.flatMap(a=>a.chapter===now.id?named(c,aimOf(c,now,q,goal,late),stops):[a])}
 }
 // A clear round somewhere is an aim only with a name.
 const named=(c:K.Career,a:Aim,stops:Stop[]):Aim[]=>{if(a.k!=='clear')return [a];const p=stops.filter(p=>chapterAt(p.week).id===a.chapter).at(-1);return p?[{...a,place:showOf(c.season,p.show)!.place}]:[]}

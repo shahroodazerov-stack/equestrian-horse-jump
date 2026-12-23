@@ -28,7 +28,7 @@ export function weekPage(c:K.Career,m:Memory,p:Plan,q:Parts):{body:string,action
  const why=show?reasons(c,p,show.id,m).slice(0,2):[]
  const card=show?`<button class="nextshow" data-act="c-show${show.id}"><img alt="" src="./venues/${q.photo(show.place)}.webp"><span class="name"><b>${places[show.place].city}</b><small>${q.flag(places[show.place].flag)}${say(level(show))}</small></span><span class="when"><b>${away?tr`In ${counted(away,'week')}`:tr`This week`}</b><small>${dates(show.week)}</small></span></button>
  ${off?`<p>${off}</p>`:''}${why.map((s,i)=>`<p class="${i?'':'says'}">${s}</p>`).join('')}
- <p class="muted">${big?tr`Up to ${K.metres(big.tall)}, ${money(big.purse)} in prizes.`:''} ${t?t.air?tr`${thousands(t.km)} km by air.`:tr`${thousands(t.km)} km by road.`:''}</p>`:`<p>${off||tr`Nothing more is planned this season.`}</p>`
+ <p class="muted">${big?tr`Up to ${K.metres(big.tall)}, ${money(big.purse)} in prizes.`:''} ${t?t.km<30?tr`Ten minutes from the yard.`:t.air?tr`${thousands(t.km)} km by air.`:tr`${thousands(t.km)} km by road.`:''}</p>`:`<p>${off||tr`Nothing more is planned this season.`}</p>`
  const list=late.length?`<table class="ledger stops"><tbody>${late.map(s=>{const w=showOf(c.season,s.show)!;return `<tr class="to" data-act="c-show${s.show}" tabindex="0" role="button"><td>${tr`Week ${s.week}`}</td><td>${q.flag(places[w.place].flag)}${places[w.place].city}</td><td>${s.why[0]?because(s.why[0],namesOf(c,m),lang()):''}</td></tr>`}).join('')}</tbody></table>`:''
  const body=`<div class="duo athome"><section>${q.talk}<dl class="ridefor">${q.aims.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>${q.letters}${q.stable}</section>
  <section>${card}<h4 class="chapter">${chapter.name[lang()]}</h4><p>${chapter.about[lang()]}${aim?` ${aimText(aim,namesOf(c,m),lang())}.`:''}</p>${list}</section></div>`
@@ -39,8 +39,8 @@ const inWeekOf=(c:K.Career)=>c.state!.past?[showOf(c.season,c.state!.past.show)?
 
 // Weeks that went by together leave one line: the thing worth a word.
 export function passedText(c:K.Career,m:Memory,p:Passed):string{
- const f=p.gist,said=f&&line(c,m,f),n=p.weeks>1?tr`${counted(p.weeks,'week')} at home.`:''
- return [n,said].filter(Boolean).join(' ')
+ const f=p.gist,said=f&&line(c,m,f)
+ return said?(p.weeks>1?tr`${counted(p.weeks,'week')} at home.`+' ':'')+said:''
 }
 function line(c:K.Career,m:Memory,f:Fact):string{
  const horse='h' in f&&f.h!==undefined?namesOf(c,m).horse(f.h):''

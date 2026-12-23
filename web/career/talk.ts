@@ -13,6 +13,7 @@ import {lineups,stamp,takes,wants} from '../rivals'
 import {aims,said as aimLine,type Now} from './aims'
 import {riders,type Memory,type Rider,type Vow,type Who} from './facts'
 import {all,warmth} from './memory'
+import * as R from './rail'
 import {nearest,read,remember,scene,type Coming,type Effect,type Moment,type Told,type Where} from './story'
 
 export type Host={
@@ -115,8 +116,23 @@ export function talker(h:Host){
   return `<div class="talk" data-who="${who}" aria-live="polite">${face?`<img class="face" alt="" src="./people/${who}-${face}.webp">`:''}<div><h4>${p.name}${fresh?`<small>${p.is[lang()]}</small>`:''}</h4>${r.lines.map(line).join('')}
   ${chosen?`<p class="mine">${plain(chosen.say)}</p>${chosen.reply.map(line).join('')}`:r.answers.length&&o.answer===undefined?`<div class="replies">${r.answers.map((a,i)=>`<button data-act="c-say${i}">${plain(a.say)}</button>`).join('')}</div>`:''}</div></div>`
  }
+ // One sentence at the rail, drawn like a scene and forgotten sooner.
+ const spoken=new WeakMap<object,string>()
+ function short(who:Who,lines:Line[],look:Look){
+  const face=faces[who]?.includes(look)?look:faces[who]?.[0]
+  return `<div class="talk rail" data-who="${who}">${face?`<img class="face" alt="" src="./people/${who}-${face}.webp">`:''}<div><h4>${people[who].name}</h4>${lines.map(line).join('')}</div></div>`
+ }
+ // `of` is the round or the show it belongs to: the same page says the same.
+ function once(of:object,make:()=>string){let t=spoken.get(of);if(t===undefined){t=make();spoken.set(of,t);h.store()}return t}
  return {
   ask,html,settleDeals,
+  rail(of:object,q:R.Heard){return once(of,()=>{
+   const m=h.memory(),y=h.life().state!,o=moment('after',{h:q.round.h,day:q.round.day}),t=R.said(m,q,o,y.heard??=[]);if(!t)return ''
+   return short(t.who,R.words(m,q,o,t,lang()),['fell','out','many','tired'].includes(t.key)?'worry':t.key.includes('win')?'joy':'rest')
+  })},
+  close(of:object,horse:number,q:{clears:number,rides:number,won:boolean}){return once(of,()=>{
+   const y=h.life().state!,t=R.closing(h.memory(),moment('drive',{}),horse,q,y.heard??=[]);return t.said?short(t.said.who,t.words(lang()),'rest'):''
+  })},
   at:(where:Where|Where[],more:Partial<Moment>={},key='')=>html(ask(where,more,key)),
   // An answer was pressed. True if the page has to be drawn again.
   answer(n:number){

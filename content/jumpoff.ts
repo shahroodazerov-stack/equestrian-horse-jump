@@ -82,10 +82,13 @@ export function cut(c:Course):Course{
  const keep=(plans as Record<string,number[]>)[c.id],out=keep&&build(c,keep);if(!out)throw Error('No jump-off for '+c.id)
  made.set(c.id,out);return out
 }
-// What is worth knowing on the way in: which fences are left, and the turn that
-// saves the most ground.
-function tip(c:Course,g:readonly Gate[],route:readonly P[]):string{
- const near=(r:readonly P[],q:Gate)=>r.reduce((b,p,i)=>len(p,q.p)<len(r[b],q.p)?i:b,0),way=(r:readonly P[],a:Gate,b:Gate)=>length(r.slice(near(r,a),near(r,b)+1))
- const nums=[...new Set(g.map(q=>q.num))],turns=g.slice(1).flatMap((b,i)=>b.num>g[i].num+1?[{a:g[i],b,n:way(c.route,g[i],b)-way(route,g[i],b)}]:[]).sort((p,q)=>q.n-p.n)[0]
- return `Fences ${nums.slice(0,-1).join(', ')} and ${nums.at(-1)} are left.`+(turns?` The time is won between ${turns.a.num} and ${turns.b.num}.`:'')
+// The turn that saves the most ground against the round before.
+export function shortcut(c:Course,j:Pick<Course,'g'|'route'>):{from:number,to:number,metres:number}|undefined{
+ const near=(r:readonly P[],q:Gate)=>r.reduce((b,p,i)=>len(p,q.p)<len(r[b],q.p)?i:b,0),way=(r:readonly P[],a:Gate,b:Gate)=>length(r.slice(near(r,a),near(r,b)+1)),g=j.g.filter(q=>q.k)
+ return g.slice(1).flatMap((b,i)=>b.num>g[i].num+1?[{from:g[i].num,to:b.num,metres:way(c.route,g[i],b)-way(j.route,g[i],b)}]:[]).sort((p,q)=>q.metres-p.metres)[0]
+}
+// What is worth knowing on the way in: which fences are left, and that turn.
+function tip(c:Course,g:Gate[],route:P[]):string{
+ const nums=[...new Set(g.map(q=>q.num))],turn=shortcut(c,{g,route})
+ return `Fences ${nums.slice(0,-1).join(', ')} and ${nums.at(-1)} are left.`+(turn?` The time is won between ${turn.from} and ${turn.to}.`:'')
 }
