@@ -54,13 +54,13 @@ const arena=(k:number)=>k===2||k===4||k===6||k===7
 const deeply=keeps(17)
 export const deep=(l:Life)=>l.deep??lastDays(l).reduce((n,k)=>n*deeply+(hard(k)?work[k].load:0)*(1-deeply),0)
 // How far beyond what it carries, from 0 on. One good week is free.
-export const stale=(l:Life,at:Moment)=>clamp((deep(l)/carries(l,at)-.17)/.2,0,1.5)
+export const stale=(l:Life,at:Moment)=>clamp((deep(l)/carries(l,at)-.36)/.35,0,1.5)
 
 export type Terms={vet?:number,tall?:number,rounds?:number}
 // One day. Changes the life it is given. `rounds` is for a day at a show.
 export function day(l:Life,kind:number,at:Moment,o:Terms={}):void{
  const k=work[kind]?kind:0,w:Work=work[k],n=k===round?Math.max(1,o.rounds??1):1,[fit,tired,used]=formOf(l),days=lastDays(l),hand=inHand(l),y=(at-l.born)/52,b=l.body
- const gap=hard(k)?[.55,.8][since(days)-1]??1:1,top=within(l,at),mine=paysOf(l),row=hard(k)&&days.length>0&&hard(days[days.length-1]),load=w.load*n*(row?1.22:1)*(k===3||k===5?1+.18*mine.heavy:1),most=carries(l,at)*1.6
+ const gap=hard(k)?[.55,.8][since(days)-1]??1:1,top=within(l,at),mine=paysOf(l),row=hard(k)&&days.length>0&&hard(days[days.length-1]),load=w.load*n*(row?1.14:1)*(k===3||k===5?1+.18*mine.heavy:1),most=carries(l,at)*1.6
  // The same again this week. What a quick horse knows it does not learn twice.
  const week=days.slice(-6),same=week.filter(q=>q===k).length,bored=k>1&&k!==8?Math.max(0,same-1)*mine.quick:0,shut=arena(k)?days.slice(-2).filter(arena).length*mine.hot:0,old_=stale(l,at)
  // A timid horse believes in a course when it has done the pieces before, has
@@ -84,7 +84,9 @@ export function day(l:Life,kind:number,at:Moment,o:Terms={}):void{
  if(w.calms&&hot>55)l.drift[0]=two(clamp(l.drift[0]+w.calms*(1-Math.abs(l.drift[0])/20),-20,20))
  // --- What it costs
  const recent=days.slice(-6).reduce((n,q)=>n+work[q].limb,w.limb*n)/7,steep=1+clamp((recent/Math.max(.7,used)-1.3)*.55,0,.8),old=1+Math.max(0,y-14)*.06,young=y<5?1.35:1
- const pays=w.limb*n*(k===round?1+3*Math.max(0,(o.tall??1)-1):1)*(hard(k)?[1.45,1.2][since(days)-1]??1:1)*steep*variety([...days,k])*old*young*(hard(k)?1.3*(1+.35*old_)*(k===3||k===5?1+1.1*mine.heavy:k===6||k===round?1+.55*mine.heavy:1):1)*(1+.07*Math.max(0,at-b.shod-6))
+ const wears=(hard(k)?[1.45,1.2][since(days)-1]??1:1)*steep*variety([...days,k])*old*young*(hard(k)?(k===round?1:1.12)*(1+.35*old_)*(k===3||k===5?1+1.1*mine.heavy:k===6||k===round?1+.55*mine.heavy:1):1)
+ // Everything at once is bad enough without being multiplied.
+ const pays=w.limb*n*(k===round?1+3*Math.max(0,(o.tall??1)-1):1)*(wears>1.5?1.5+(wears-1.5)*.3:wears)*(1+.07*Math.max(0,at-b.shod-6))
  b.legs=two(clamp(b.legs-pays+w.mends*(1+.2*(o.vet??0))*(l.field?1.05:.95)/old))
  // Mood: two hard days running, the arena again, the same again, a course too
  // soon. And out in the lanes a hot horse forgets all of it.
@@ -126,11 +128,11 @@ export function readiness(l:Life,at:Moment):Ready{
   const k=days[days.length-1-i];if(k===undefined)break
   const again=twice[seen.filter(q=>q===k).length]??0;seen.push(k)
   // A heavy horse needs a day longer until hard work turns into something.
-  const late=hard(k)&&mine.heavy>.45?1:0,weary=hard(k)?1+.4*mine.heavy:1,pieces=k===6&&mine.timid>0&&!days.slice(Math.max(0,days.length-4-i),days.length-1-i).includes(4)
+  const late=hard(k)&&mine.heavy>.45?1:0,weary=hard(k)?1+.25*mine.heavy:1,pieces=k===6&&mine.timid>0&&!days.slice(Math.max(0,days.length-4-i),days.length-1-i).includes(4)
   for(const [f,v] of Object.entries(work[k].felt) as [Felt,readonly number[]][]){
    const n=v[Math.max(0,i-late)];if(!n)continue
    // A course that came out of nowhere has frightened the timid one.
-   add(work[k].key,f,f==='courage'&&pieces?-1.6*n*mine.timid:f==='courage'&&k===6?n*again*(own.courage??1)*(1+.7*mine.timid):n*(n<0&&f!=='heat'?weary:again*(own[f]??1)))
+   add(work[k].key,f,f==='courage'&&pieces?-.9*n*mine.timid:f==='courage'&&k===6?n*again*(own.courage??1)*(1+.7*mine.timid):n*(n<0&&f!=='heat'?weary:again*(own[f]??1)))
   }
  }
  gave.set('spring',s*(s>0?5:9))
@@ -140,13 +142,13 @@ export function readiness(l:Life,at:Moment):Ready{
  // to have seen something new.
  if(days.length>6){
   const near=days.slice(-7);if(mine.timid&&!near.includes(6)&&!near.includes(round))add('unseen','courage',-4*mine.timid)
-  const kinds=new Set(near.filter(k=>k>1&&k!==9)).size;if(mine.quick&&kinds!==3)for(const f of ['rideable','care'] as const)add('change',f,(Math.min(5,kinds)-3)*1.5*mine.quick)
+  const rode=near.filter(k=>k>1&&k!==9),kinds=new Set(rode).size;if(mine.quick&&rode.length>2&&kinds!==3)for(const f of ['rideable','care'] as const)add('change',f,(Math.min(5,kinds)-3)*1.5*mine.quick)
  }
  if(rust){add('rust','rideable',-4*rust);add('rust','technique',-2.5*rust);add('rust','supple',-2.5*rust);add('rust','care',-1.5*rust);add('rust','heat',4*rust)}
  // Legs that are not quite cold, a head that is not quite glad, and weeks that
  // were too many: each is felt long before anybody would call the vet.
- if(b.legs<88){const n=(88-b.legs)*.09;add('legs','strength',-n);add('legs','supple',-n);add('legs','care',-n*.6)}
- {const n=stale(l,at)*2.2;if(n){add('weeks','strength',-n);add('weeks','stamina',-n);add('weeks','rideable',-n*.6);add('weeks','courage',-n*.4)}}
+ if(b.legs<88){const n=Math.min(28,88-b.legs)*.05;add('legs','strength',-n);add('legs','supple',-n);add('legs','care',-n*.6)}
+ {const n=stale(l,at)*1.5;if(n){add('weeks','strength',-n);add('weeks','stamina',-n);add('weeks','rideable',-n*.6);add('weeks','courage',-n*.4)}}
  if(l.sour>12){const n=(l.sour-12)*.075;add('mood','courage',-n);add('mood','rideable',-n);add('mood','strength',-n*.5)}
  // What the groom has seen this week is felt in the saddle too.
  for(const [k] of l.signs??[])for(const [f,v] of Object.entries(troubleOf(k)?.felt??{}) as [Felt,number][])add('sign',f,v)
@@ -157,7 +159,7 @@ export function readiness(l:Life,at:Moment):Ready{
  by.heat+=Math.max(0,hand-.3)*16
  by.rideable-=by.heat*.85*hot;by.care-=by.heat*.35*hot;by.strength+=by.heat*.8*cold;by.courage+=by.heat*.35*cold
  for(const k of parts)by[k]=Math.round(clamp(by[k],-12,9)*10)/10
- const score=Math.round(clamp(63+(by.strength*1.2+by.supple*.8+by.rideable+by.technique+by.stamina*.8+by.courage+by.care)*1.35-clamp(60-b.legs)*1.2))
+ const score=Math.round(clamp(62+(by.strength*1.2+by.supple*.8+by.rideable+by.technique+by.stamina*.8+by.courage+by.care)*1.12-clamp(60-b.legs)*1.2))
  const [fit]=formOf(l),sore=!!(b.hurt&&b.hurt[1]>at)||b.legs<50||(l.signs??[]).some(q=>q[0]==='heat'||q[0]==='short'),wild=clamp(usual+by.heat)>72&&by.heat>3
  const state:State=sore?'sore':hand<-.34?'over':fit<16?'soft':by.strength+by.stamina<-4?'flat':wild||hand>.6?'fresh':rust>.6?'rusty':score>=75?'right':'fair'
  // The three things that say most, the ones that agree with the state first.
@@ -204,7 +206,7 @@ export function advise(l:Life,at:Moment,aim:'build'|'show'|'rest'='build'):{key:
  // with the next one, which has to be a week of rest.
  const top=within(l,at),lag=l.skill.map((v,i)=>clamp((top[i]-v)/9,.25,2)*[1.3,.7,.8,.8,1.2,.7][i])
  for(const q of list){
-  const next=train(l,q.days,at),ready=readiness(next,at+1),n=aim==='show'?ready.score+(next.body.legs-90)*.3:next.skill.reduce((n,v,i)=>n+(v-l.skill[i])*lag[i],0)*12+(next.body.legs-80)*.08-next.sour*.3-Math.max(0,-.24-inHand(next))*60
+  const next=train(l,q.days,at),ready=readiness(next,at+1),n=aim==='show'?ready.score+(next.body.legs-90)*.3-Math.max(0,next.sour-12)*.2:next.skill.reduce((n,v,i)=>n+(v-l.skill[i])*lag[i],0)*12+(next.body.legs-90)*.12-Math.max(0,next.sour-8)*.12-Math.max(0,-.24-inHand(next))*60-Math.max(0,stale(next,at+1)-.35)*9
   if(n>mark){best={key:q.key,days:[...q.days] as Seven,ready};mark=n}
  }
  return best!
