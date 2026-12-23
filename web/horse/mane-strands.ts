@@ -19,8 +19,8 @@ const ramp=(x:number,a:number,b:number)=>{const u=clip((x-a)/(b-a));return u*u*(
 // n joints in a chain, how many locks on the crest, on the forehead and of short hair that
 // stands off the parting; length of a lock in metres, from and to; strands in all.
 const styles={
- pulled:{n:7,crest:104,brow:24,stray:34,long:[.100,.155],drag:.095,front:[.12,.205],most:5200,scale:.42,stiff:[420,120]},
- long:{n:11,crest:112,brow:30,stray:30,long:[.24,.42],drag:.150,front:[.20,.33],most:5600,scale:.80,stiff:[260,26]}
+ pulled:{n:7,crest:104,brow:24,stray:34,long:[.120,.178],drag:.095,front:[.12,.205],most:5200,scale:.42,stiff:[420,120],damp:16,broad:1.15},
+ long:{n:11,crest:112,brow:30,stray:30,long:[.24,.42],drag:.150,front:[.20,.33],most:5600,scale:.80,stiff:[260,30],damp:10,broad:1.6}
 } as const
 // What a mane is on a body that stands still: for every joint of every lock the place where
 // it rests, the skin below it with its normal and the joints of the horse that carry both.
@@ -36,7 +36,7 @@ const rests=new WeakMap<T.BufferGeometry,Map<string,Rest>>()
 function lay(horse:T.SkinnedMesh,style:ManeStyle,front:boolean,grown:number):Rest{
  const g=horse.geometry,key=style+front+grown.toFixed(2),known=rests.get(g)??new Map<string,Rest>();rests.set(g,known)
  const found=known.get(key);if(found)return found
- const {n,crest,brow,stray,long,front:fringe}=styles[style],own=bodyOf(horse.skeleton),fit=fitOf(own)
+ const {n,crest,brow,stray,long,front:fringe,broad}=styles[style],own=bodyOf(horse.skeleton),fit=fitOf(own)
  const P=g.attributes.position,N=g.attributes.normal,J=g.attributes.skinIndex,W=g.attributes.skinWeight,first=g.attributes.rest??P
  // Skin of neck and forehead in boxes of 3 cm, seen from the side.
  const box=.03,boxes=new Map<number,number[]>(),cell=(x:number,y:number)=>Math.floor(x/box)*1000+Math.floor(y/box)
@@ -99,15 +99,15 @@ function lay(horse:T.SkinnedMesh,style:ManeStyle,front:boolean,grown:number):Res
    for(let c=0;c<4;c++){o.bones[4*k+c]=J.getComponent(v,c);o.share[4*k+c]=W.getComponent(v,c)}
    o.room[k]=.0012+want*.45
    // At the crest the locks stand side by side without a gap. Below they draw together.
-   o.half[k]=(kind===2?.004:(kind===1?.0075:.0068)*(1-ramp(f,0,.5))+(.0062+.0062*r()*(1-f)+.0025*layer)*ramp(f,0,.4))*(1-.62*f**2.2)
+   o.half[k]=(kind===2?.004:(kind===1?.0075:.0068)*(1-ramp(f,0,.5))+(.0062+.0062*r()*(1-f)+.0025*layer)*broad*ramp(f,0,.4))*(1-.62*f**2.2)
    if(j)d.copy(p).sub(q.fromArray(o.at,3*k-3)).normalize()
   }
-  o.own.set([.60+.9*r(),.65+.8*r(),r()*6.283+x*21,kind],4*i)
+  o.own.set([.60+.9*r(),.65+.8*r(),r()*1.3+x*11,kind],4*i)
  }
  known.set(key,o);return o
 }
 export function maneStrands(parent:T.Object3D,horse:T.SkinnedMesh,style:ManeStyle,front:boolean,dyes:{at:(i:number,kind:number,x:number,y:number,z:number,r:()=>number)=>[T.Color,T.Color]},grown=1){
- const {most,scale,stiff,drag:blown}=styles[style],o=lay(horse,style,front,grown),{rows,n,crest}=o,knots=rows*(n+1)
+ const {most,scale,stiff,drag:blown,damp}=styles[style],o=lay(horse,style,front,grown),{rows,n,crest}=o,knots=rows*(n+1)
  const wide=2*(n+1),data=new Float32Array(4*wide*rows),curves=new T.DataTexture(data,wide,rows,T.RGBAFormat,T.FloatType);curves.name='Mane curves'
  const eye={value:new T.Vector4()},r=rand(2203)
  // Colours by lock, the same for the ribbon and its strands.
@@ -175,14 +175,16 @@ export function maneStrands(parent:T.Object3D,horse:T.SkinnedMesh,style:ManeStyl
   }
  }
  // One step of all chains. u says how far the horse has got from the last pose to this one.
- function step(t:number,speed:number,sweep:number,u:number,wet:number){
-  const gust=.55+.30*Math.sin(t*1.7)+.22*Math.sin(t*3.9+1),calm=.55*gust,heavy=1-.55*wet
+ function step(t:number,speed:number,sweep:number,u:number,wet:number,rate:number){
+  const gust=.55+.30*Math.sin(t*1.7)+.22*Math.sin(t*3.9+1),calm=.55*gust,heavy=1-.55*wet,keep=Math.exp(-damp*STEP)
+  // Hair clings to the hair beside it: locks go up and come down in waves, not one by one.
+  for(let i=1;i<crest-1;i++)for(let q=3*(i*(n+1)+1),e=q+3*n;q<e;q++)v[q]+=.20*(v[q-3*(n+1)]+v[q+3*(n+1)]-2*v[q])
   for(let i=0;i<rows;i++){
    const own=4*i,firm=o.own[own],drag=o.own[own+1],moment=o.own[own+2],kind=o.own[own+3],L=o.step[i],row=i*(n+1),free=kind===2?.35:1
    // The mane has been combed to the right, and there most of it stays.
    // The air breaks up behind the ears and the rider's hands: locks side by side lift
    // together, a little later towards the withers.
-   const a=t*(5.1+.55*speed)-moment,flap=Math.sin(a)+.5*Math.sin(1.83*a+moment*3)
+   const a=t*8.6-moment,flap=Math.sin(a)+.5*Math.sin(1.83*a+moment*3)
    const ax=-speed*(1+.16*flap)-.5*calm,ay=speed*(.10+.17*Math.sin(.83*a+1))+.18*calm,az=.75*calm*Math.sin(t*1.3+moment*.4)+speed*(kind===1?0:.07)+speed*.10*Math.sin(1.21*a+2)+sweep*speed*.12
    let k=3*row
    for(let c=0;c<3;c++){p[k+c]=was[k+c]+(aim[k+c]-was[k+c])*u;v[k+c]=0}
@@ -191,13 +193,22 @@ export function maneStrands(parent:T.Object3D,horse:T.SkinnedMesh,style:ManeStyl
     // Close to the skin the air is slow.
     const open=(.25+.75*Math.min(1,f*1.5))*(kind===1?.55:1),dx=ax*open-v[k],dy=ay*open-v[k+1],dz=az*open-v[k+2],D=blown*drag*free*heavy*Math.sqrt(dx*dx+dy*dy+dz*dz)
     const K=(stiff[0]+(stiff[1]-stiff[0])*Math.sqrt(f))*firm*(kind===2?2.2:1)*heavy
-    const X=p[k],Y=p[k+1],Z=p[k+2],damp=1-3.2*STEP
-    v[k]=(v[k]+(dx*D+(was[k]+(aim[k]-was[k])*u-X)*K)*STEP)*damp
-    v[k+1]=(v[k+1]+(dy*D-g0*free+(was[k+1]+(aim[k+1]-was[k+1])*u-Y)*K)*STEP)*damp
-    v[k+2]=(v[k+2]+(dz*D+(was[k+2]+(aim[k+2]-was[k+2])*u-Z)*K)*STEP)*damp
+    const X=p[k],Y=p[k+1],Z=p[k+2],ox=(aim[k]-was[k])*rate,oy=(aim[k+1]-was[k+1])*rate,oz=(aim[k+2]-was[k+2])*rate
+    // What is lost to friction is lost against the neck, which moves itself.
+    v[k]=ox+(v[k]-ox+(dx*D+(was[k]+(aim[k]-was[k])*u-X)*K)*STEP)*keep
+    v[k+1]=oy+(v[k+1]-oy+(dy*D-g0*free+(was[k+1]+(aim[k+1]-was[k+1])*u-Y)*K)*STEP)*keep
+    v[k+2]=oz+(v[k+2]-oz+(dz*D+(was[k+2]+(aim[k+2]-was[k+2])*u-Z)*K)*STEP)*keep
     let x=X+v[k]*STEP,y=Y+v[k+1]*STEP,z=Z+v[k+2]*STEP
+    // A lock does not kink: each link would go on where the last one pointed.
+    if(j>1){const b=3*(row+j-2),h=.16;x+=(2*p[back_]-p[b]-x)*h;y+=(2*p[back_+1]-p[b+1]-y)*h;z+=(2*p[back_+2]-p[b+2]-z)*h}
     // A link keeps its length.
-    let ex=x-p[back_],ey=y-p[back_+1],ez=z-p[back_+2],l=L/Math.max(1e-5,Math.sqrt(ex*ex+ey*ey+ez*ez));x=p[back_]+ex*l;y=p[back_+1]+ey*l;z=p[back_+2]+ez*l
+    let ex=x-p[back_],ey=y-p[back_+1],ez=z-p[back_+2],l=L/Math.max(1e-5,Math.sqrt(ex*ex+ey*ey+ez*ez))
+    // What the link pulls this joint back it pulls the joint above it forward: without
+    // this a chain that is only ever shortened from below whips by itself.
+    if(j>1){const s=.85/STEP;v[back_]-=ex*(l-1)*s;v[back_+1]-=ey*(l-1)*s;v[back_+2]-=ez*(l-1)*s}
+    x=p[back_]+ex*l;y=p[back_+1]+ey*l;z=p[back_+2]+ez*l
+    // How fast it goes is settled before the skin pushes: skin stops hair and never throws it.
+    let vx=(x-X)/STEP,vy=(y-Y)/STEP,vz=(z-Z)/STEP
     // The skin below it now: hair that streams back lies over the neck of the locks behind it.
     // What is pushed out of it must also keep its length, so a few times in turn.
     let touch=false
@@ -212,15 +223,17 @@ export function maneStrands(parent:T.Object3D,horse:T.SkinnedMesh,style:ManeStyl
       const over=(x-skin[s])*out[s]+(y-skin[s+1])*out[s+1]+(left>0?z-skin[s+2]:2*skin[top+2]-z-skin[s+2])*out[s+2]-o.room[row+j]
       if(over>-1e-4)break
       x-=over*out[s];y-=over*out[s+1];z-=over*out[s+2]*left
+      const into=(vx-ox)*out[s]+(vy-oy)*out[s+1]+(vz-oz)*out[s+2]*left;if(into<0){vx-=into*out[s];vy-=into*out[s+1];vz-=into*out[s+2]*left}
      }else{
       const over=(x-skin[s])*out[s]+(y-skin[s+1])*out[s+1]+(z-skin[s+2])*out[s+2]-o.room[row+j]
       if(over>-1e-4)break
       x-=over*out[s];y-=over*out[s+1];z-=over*out[s+2]
+      const into=(vx-ox)*out[s]+(vy-oy)*out[s+1]+(vz-oz)*out[s+2];if(into<0){vx-=into*out[s];vy-=into*out[s+1];vz-=into*out[s+2]}
      }
      touch=true
      ex=x-p[back_];ey=y-p[back_+1];ez=z-p[back_+2];l=L/Math.max(1e-5,Math.sqrt(ex*ex+ey*ey+ez*ez));x=p[back_]+ex*l;y=p[back_+1]+ey*l;z=p[back_+2]+ez*l
     }
-    const rub=touch?.90:1;v[k]=(x-X)/STEP*rub;v[k+1]=(y-Y)/STEP*rub;v[k+2]=(z-Z)/STEP*rub
+    const rub=touch?.88:1;v[k]=ox+(vx-ox)*rub;v[k+1]=oy+(vy-oy)*rub;v[k+2]=oz+(vz-oz)*rub
     p[k]=x;p[k+1]=y;p[k+2]=z
    }
   }
@@ -238,9 +251,9 @@ export function maneStrands(parent:T.Object3D,horse:T.SkinnedMesh,style:ManeStyl
   if(dt===0)return
   carry()
   const wet=clip(((program?.uniforms.soakNow?.value as T.Vector4|undefined)?.x??0)*1.8)
-  if(dt>0&&dt<.2){const steps=Math.max(1,Math.round(dt/STEP));for(let i=1;i<=steps;i++)step(last+dt*i/steps,speed,sweep,i/steps,wet)}
+  if(dt>0&&dt<.2){const steps=Math.max(1,Math.round(dt/STEP));for(let i=1;i<=steps;i++)step(last+dt*i/steps,speed,sweep,i/steps,wet,1/dt)}
   // From rest, for .4 s in the air of now.
-  else{was.set(aim);p.set(aim);v.fill(0);for(let i=47;i>=0;i--)step(t-i*STEP,speed,sweep,1,wet)}
+  else{was.set(aim);p.set(aim);v.fill(0);for(let i=47;i>=0;i--)step(t-i*STEP,speed,sweep,1,wet,0)}
   was.set(aim);last=t;lift()
  }
  return {set,ribbons,hairs,rest:o,points:p,skin,out}

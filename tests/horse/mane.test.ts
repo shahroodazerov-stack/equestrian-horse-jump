@@ -33,6 +33,18 @@ for(const mount of [2,4]){
   let worst=[0,0]
   for(const speed of [6,14])for(let i=1;i<=60;i++){pose(i/60);m.set(speed*10+i/60,speed,0);if(i%6===0){const c=check('at '+speed);worst=worst.map((w,k)=>Math.max(w,c[k]))}}
   assert.ok(worst[0]<.020&&worst[1]<.01*rows*n,`${style} on mount ${mount}: hair ${(1e3*worst[0]).toFixed(1)} mm in the neck, ${worst[1]} joints`)
+  // It swings with the neck and does not whip by itself: no lock is folded, no end darts.
+  let last:Float32Array|undefined,dart=0,fold=0;const count=60
+  for(let i=0;i<=count;i++){
+   pose(i/60);m.set(900+i/60,6,0);const p=m.points
+   for(let l=0;l<crest;l++){
+    const r=3*l*(n+1),e=r+3*n;if(last&&i>20)dart+=Math.hypot(...[0,1,2].map(c=>p[e+c]-p[r+c]-last![e+c]+last![r+c]))/(count-20)/crest
+    for(let j=1;j<n;j++){const k=r+3*j;let c=0;for(let z=0;z<3;z++)c+=(p[k+z]-p[k-3+z])*(p[k+3+z]-p[k+z]);if(c<.3*step[l]**2)fold++}
+   }
+   last=Float32Array.from(p)
+  }
+  fold/=count*crest*(n-1)
+  assert.ok(dart<(style==='long'?.040:.020)&&fold<.015,`${style}: ends dart ${(1e3*dart).toFixed(1)} mm in 1/60 s, ${(100*fold).toFixed(1)} % folded`)
   // At the gallop it streams, at rest it lies.
   let lie=0,fly=0
   pose(0);m.set(500,0,0);for(let i=0;i<crest;i++)lie+=m.points[3*(i*(n+1)+n)]-m.points[3*i*(n+1)]
@@ -41,7 +53,7 @@ for(const mount of [2,4]){
   assert.ok(first.every((v,i)=>v===m.points[i]),'the mane remembers across a seek');assert.ok(first.every(Number.isFinite))
   assert.ok(fly<lie-.02*crest,'it does not stream')
   assert.ok((m.hairs.geometry as T.InstancedBufferGeometry).instanceCount*m.hairs.geometry.index!.count/3<=125000)
-  console.log(mount,style,rows,'locks, in the neck',still.map(v=>+v.toFixed(4)),worst.map(v=>+v.toFixed(4)),'ends behind the roots',(lie/crest).toFixed(3),(fly/crest).toFixed(3))
+  console.log(mount,style,rows,'locks, in the neck',still.map(v=>+v.toFixed(4)),worst.map(v=>+v.toFixed(4)),'ends move, mm in 1/60 s',+(1e3*dart).toFixed(1),'folded',+fold.toFixed(4),'ends behind the roots',(lie/crest).toFixed(3),(fly/crest).toFixed(3))
  }
 }
 // On low the cards of public/horse/hair.glb stay, and a plaited or shaved horse has none of it.
