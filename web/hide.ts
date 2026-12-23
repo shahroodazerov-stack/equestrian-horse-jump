@@ -410,6 +410,11 @@ export function hide(look:Horse,low:boolean,built=false){
     {
      float upward=inverseTransformDirection(normal,viewMatrix).y,skim=1.-saturate(dot(normal,normalize(vViewPosition)));
      // What shines up from the ground is mostly lost between the hairs.
+     // At a glancing angle a smooth surface becomes a mirror. A coat does not: the hairs hide
+     // one another, and what is left has gone through pigment. Without this a bay horse wears a
+     // lilac stripe of sky down the front of its chest.
+     float glance_=skim*skim*furry*(1.-hideSweat*.5)*(1.-smoothstep(.15,.75,upward));
+     reflectedLight.indirectSpecular*=mix(vec3(1.),mix(vec3(.5),vec3(.62)*sqrt(hideDye/max(.004,max(hideDye.r,max(hideDye.g,hideDye.b)))),.75),glance_);
      reflectedLight.indirectSpecular*=mix(1.,smoothstep(-.9,.3,upward)*.7+.3,furry);upward=smoothstep(.05,1.,upward);
      // Black hair takes in most of the sky and stays black.
      float pour=mix(.42,1.,smoothstep(.0,.035,dot(hideDye,vec3(.3,.6,.1))))*furry*reachOf.z*hideAO*(1.-.75*hideWhite)*(1.-.6*hideShorn)*(1.-.8*hideFoam)*(1.+1.2*hideTuft+1.2*tone)*hidePatch*(1.+.6*hideSweat)*mix(.35,1.,smoothstep(.55,1.05,R.y))*(1.-.90*hideVelvet)*(1.-.55*smoothstep(1.08,1.20,restAt.x)*step(1.4,restAt.y))*(1.-.75*nose_);

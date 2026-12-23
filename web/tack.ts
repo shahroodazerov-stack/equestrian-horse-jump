@@ -8,6 +8,7 @@ import {pick,withLite} from './lite'
 import {weave,frameOf} from './cloth'
 import {hides} from './keeper'
 import type {Horse} from '../content/wardrobe'
+import {capOn} from './horse/cap-fit'
 
 type Part='leather'|'metal'|'cloth'|'rope'|'fleece'|'boot'|'knit'|'braid'|'gem'|'wrap'
 const parts=new Map<Part,{geometry:T.BufferGeometry,base:number}>()
@@ -194,7 +195,7 @@ export function saddlery(horse:T.SkinnedMesh,k:Kit){
  const worn=['','halter',...o.noseband==='flash'?['cavesson','flash']:[o.noseband],...dress||o.breast==='none'?[]:[o.breast==='martingale'?'martingale':'breast'],...dress?[]:[o.boots],o.browband]
  for(const [part,{geometry}] of parts){
   if(part==='knit'&&o.bonnet==='none')continue
-  const g=pick(geometry,worn)
+  const own=pick(geometry,worn),g=own&&part==='knit'?capOn(own,horse.geometry):own
   if(!g)continue
   const m=new T.SkinnedMesh(g,make[part]())
   m.name='Tack '+part;m.bind(horse.skeleton,new T.Matrix4());m.frustumCulled=false

@@ -6,6 +6,7 @@ import {mountOf,recordOf} from '../../content/horse'
 import {recordFor} from '../career'
 import type {Run} from '../run'
 import type {Ride} from '../vault'
+import {buildOf,onBody} from './build'
 import {good} from './jump-form'
 import {follow,idle} from './life'
 import {calm,onHorse,type Way} from './reactions'
@@ -26,17 +27,24 @@ function rideOf(s:Float32Array):Run|undefined{
 }
 // A horse of the career by its name on the start list. One that has been sold since
 // still moves like itself in an old replay if the ride has kept its figures.
-function mannerOf(way:Way,c:Ride['c'],mount?:Ride['mount'],horse=0){
- const e=c.entry
- if(!e){const n=c.circuit?.mount??horse;way.seed=n;way.manner=styles[n]??plain;return}
+type Entry=NonNullable<Ride['c']['entry']>
+function recordIn(e:Entry){
  const disk=game?.app.disk
  for(const k of disk?[disk.career,...disk.parked??[]]:[]){
   const y=k?.state,h=y?.horses.find(h=>h.name===e.horse&&h.look===e.mount)
-  if(y&&h){const record=recordFor(y,h);way.seed=record.id;way.manner=styleOf(mount??mountOf(record),record.id);return}
+  if(y&&h)return recordFor(y,h)
  }
- way.seed=[...e.horse].reduce((n,a)=>n*31+a.charCodeAt(0)|0,7)%9973
- way.manner=styleOf(mount??mountOf(recordOf({id:way.seed,name:e.horse,look:e.mount,sex:0,age:8})),way.seed)
 }
+// Somebody else's horse has no record. Its name stands for one, always the same.
+const strangerOf=(e:Entry)=>recordOf({id:[...e.horse].reduce((n,a)=>n*31+a.charCodeAt(0)|0,7)%9973,name:e.horse,look:e.mount,sex:0,age:8})
+function mannerOf(way:Way,c:Ride['c'],mount?:Ride['mount'],horse=0){
+ const e=c.entry
+ if(!e){const n=c.circuit?.mount??horse;way.seed=n;way.manner=styles[n]??plain;return}
+ const record=recordIn(e)??strangerOf(e)
+ way.seed=record.id;way.manner=styleOf(mount??mountOf(record),record.id)
+}
+// The same horse has the same body wherever it is ridden.
+onBody(({entry})=>entry?buildOf(recordIn(entry as Entry)??strangerOf(entry as Entry)):undefined)
 onHorse((way,course)=>{
  if(course?.entry)mannerOf(way,course)
  let known:Ride|undefined
