@@ -148,7 +148,7 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
  const colour=paint.map((v,i)=>v*(sand?1:[1.26,1,.60][i])).map(v=>sand?.86*v:1.16*(level+(v-level)*.84)) as [number,number,number]
  const history=rakedWear.get(mat)
  const ground={width,length,mid:court?-30:0,sand,base:paint,colour,history,
-  mower:sand?undefined:new T.Vector4(cut.x,cut.z,cut.rate,cut.phase),nap:sand?0:cut.strength*gain*1.15,
+  mower:sand?undefined:new T.Vector4(cut.x,cut.z,cut.rate,cut.phase),nap:sand?0:cut.strength*gain*2,
   harrow:sand?new T.Vector2(rake.x,-rake.z):undefined,
   lamps:c.night&&c.mode!==1&&!!stops[c.circuit?.site??0].place}
  photographGround(mat,ground)
