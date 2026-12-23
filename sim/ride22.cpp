@@ -421,7 +421,9 @@ void launch(int i,float off,float align,float will,int why){
  for(int k=0;k<4;k++){
   // He knows the usual jump well and judges the unusual one only in part.
   const float plain=needs(a,i,s.dist-off,align,air),real=needs(a,i,s.dist,align,air);
-  need=max(least,plain+mix(tune.readLow,tune.readHigh,w.t.scope)*(real-plain));
+  // Far below his limit he has the time and the power to improvise.
+  const float read=mix(tune.readLow,tune.readHigh,w.t.scope),spare=ease(.95f,.55f,plain/max(.1f,can));
+  need=max(least,plain+(read+(1-read)*tune.readSpare*spare)*(real-plain));
   a.up=softmin(need,can,.3f);
   // A careful horse finds a little more when the rider got it wrong. Not twice.
   const float gap=need-a.up-.12f;

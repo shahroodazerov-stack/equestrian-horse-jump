@@ -67,6 +67,7 @@ X(habit,        2.30f, "m/s",   "every fence is jumped higher, up from a metre")
 X(habitRise,    .85f,  "1/s",   "and higher ones much higher") \
 X(rockBack,     .085f, "share", "he gives up more speed for height") \
 X(save,         .42f,  "m/s",   "a careful horse saves you from bigger mistakes") \
+X(readSpare,    1.f,   "share", "a fence far below his limit forgives a bad distance more") \
 /* Legs */ \
 X(foldFore,     .55f,  "m",     "the forefeet come up higher over every fence") \
 X(foldForeHigh, .42f,  "m",     "and more so over high ones") \
