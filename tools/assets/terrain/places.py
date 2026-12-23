@@ -14,3 +14,12 @@ PLACES = dict(
 )
 # The newer arenas stand exactly where the survey puts them.
 PLACES.update({k: (*v['at'][:2], v.get('eye', 8), v['at'][2]) for k, v in SITES.items() if k not in PLACES})
+# The cross-country landscapes. Snow lies above the first height, whole above the second.
+LANDS = dict(
+    bernese=dict(at=(46.5665, 7.8965, 155), snow=(2050, 2750), near=900., clear=900.),    # the shelf of Muerren, facing Eiger, Moench and Jungfrau
+    oshino=dict(at=(35.4600, 138.8330, 241), snow=(1900, 2700), near=900., clear=900.),       # the village of Oshino, facing Mount Fuji
+    barva=dict(at=(10.290, -84.075, 250), near=900., clear=900.),                         # below the forests of Braulio Carrillo
+    luberon=dict(at=(43.880, 5.205, 13), near=900., clear=900.),                          # the plain between Gordes and the Luberon
+    affric=dict(at=(57.2665, -4.985, 44), near=900., clear=900.),                         # Loch Affric and the hills of Kintail
+)
+PLACES.update({k: (*v['at'][:2], v.get('eye', 8), v['at'][2]) for k, v in LANDS.items()})

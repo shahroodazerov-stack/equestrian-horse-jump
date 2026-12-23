@@ -149,9 +149,32 @@ const airShader=`
   vec3 scatter=airDiffuse+airDirect*phase*(density.x/max(density.y,.0001));
   return mix(c,scatter,opacity);
  }`
+// Sunlight between trunks, leaves, roofs and clouds, as beams in the air.
+// Walk from every point towards the sun and count the open sky on the way.
+const beamShader=`
+ varying vec2 at;
+ uniform sampler2D src;
+ uniform vec2 spot;
+ uniform float aspect;
+ ${unproject}
+ void main(){
+  vec2 go=spot-at;float far=length(go*vec2(aspect,1.));go*=min(1.,.62/max(far,1e-4));
+  float jitter=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),sum=0.,all=0.,w=1.;
+  for(int i=0;i<STEPS;i++){
+   vec2 q=at+go*(float(i)+jitter)/float(STEPS);
+   if(q.x<0.||q.y<0.||q.x>1.||q.y>1.){sum+=.35*w;all+=w;w*=.94;continue;}
+   float open=step(.999999,texture2D(depthMap,q).x)*smoothstep(.10,.75,min(1.,dot(texture2D(src,q).rgb,vec3(.3333))));
+   sum+=open*w;all+=w;w*=.94;
+  }
+  gl_FragColor=vec4(vec3(sum/all*smoothstep(1.7,.0,far)),1.);
+ }`
+const spreadShader=`
+ varying vec2 at;uniform sampler2D src;uniform vec2 pixel;
+ void main(){vec4 c=vec4(0.);for(int i=0;i<4;i++)c+=texture2D(src,at+pixel*vec2(i%2==0?-1.:1.,i<2?-1.:1.));gl_FragColor=c*.25;}`
 const combineShader=`
  varying vec2 at;
- uniform sampler2D src,contacts;
+ uniform sampler2D src,contacts,beams;
+ uniform vec3 beamKey;
  uniform vec2 pixel;
  uniform float ambient;
  ${unproject}
@@ -179,6 +202,7 @@ const combineShader=`
    c.rgb*=mix(vec3(1.),light,.86);
    c.rgb=atmosphere(at,c.rgb);
   }
+  if(beamKey.r>0.)c.rgb+=beamKey*texture2D(beams,at).r*(raw<1.?1.-exp(-distanceAt(at)*.045):.55);
   gl_FragColor=c;
  }`
 
@@ -601,9 +625,11 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
  const lens={focus:{value:5},strength:{value:0},widest:{value:16}}
  const contact=rich?make(occlusionShader,{reach:{value:.95}},{SLICES:3,STEPS:6}):undefined
  const calm=rich?make(smoothShader,{}):undefined
+ const beam=rich?make(beamShader,{spot:{value:new T.Vector2()},aspect:{value:1}},{STEPS:26}):undefined,spread=rich?make(spreadShader,{}):undefined
+ const shafts=[rich?own(surface()):undefined,rich?own(surface()):undefined],ahead=new T.Vector3(),toward=new T.Vector3()
  const air={airWorld:{value:new T.Matrix4()},airStep:{value:airScale},extinction:{value:0},towers:{value:new T.Vector3()},airField:{value:null as T.Data3DTexture|null},
   airSource:{value:new T.Vector3()},airDirect:{value:new T.Vector3()},airDiffuse:{value:new T.Vector3()}}
- const combine=rich?make(combineShader,{contacts:{value:null},ambient:{value:.35},...air}):undefined
+ const combine=rich?make(combineShader,{contacts:{value:null},beams:{value:null},beamKey:{value:new T.Vector3()},ambient:{value:.35},...air}):undefined
  const halve=rich?make(halveShader,{...lens}):undefined
  const bokeh=rich?make(bokehShader,{widest:lens.widest},{TAPS:44}):undefined
  const refocus=rich?make(focusShader,{soft:{value:null},...lens}):undefined
@@ -629,6 +655,7 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
   for(const t of [...full,...gathered])t.setSize(width,height)
   limbs?.field.setSize(Math.ceil(width/2),Math.ceil(height/2))
   for(const t of half)t?.setSize(Math.ceil(width/2),Math.ceil(height/2))
+  for(const t of shafts)t?.setSize(Math.ceil(width/3),Math.ceil(height/3))
   let w=width,h=height
   chain.forEach((t,i)=>{
    w=Math.max(2,Math.ceil(w/2));h=Math.max(2,Math.ceil(h/2));t.setSize(w,h)
@@ -685,6 +712,19 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
      else u.towers.value.setScalar(0)
      u.airSource.value.copy(field.towers?field.origin:field.sun)
      u.airDirect.value.copy(field.direct);u.airDiffuse.value.copy(field.diffuse)
+    }
+    // Beams of sunlight, only while the lens looks towards the sun.
+    const sun=world.userData.shafts as {sun:T.Vector3,key:T.Vector3}|undefined
+    u.beamKey.value.setScalar(0)
+    if(sun&&beam&&spread){
+     const facing=eye.getWorldDirection(ahead).dot(sun.sun)
+     if(facing>.12){
+      toward.copy(sun.sun).transformDirection(eye.matrixWorldInverse);const e=projection.elements,z=-toward.z
+      beam.uniforms.spot.value.set((toward.x*e[0]/z-e[8])*.5+.5,(toward.y*e[5]/z-e[9])*.5+.5);beam.uniforms.aspect.value=width/height
+      beam.uniforms.src.value=stage.texture;run(beam,shafts[0]!)
+      spread.uniforms.src.value=shafts[0]!.texture;texel(spread,shafts[0]!);run(spread,shafts[1]!)
+      u.beams.value=shafts[1]!.texture;u.beamKey.value.copy(sun.key).multiplyScalar(Math.min(1,(facing-.12)*2.2))
+     }
     }
     const to=next();run(combine,to);image=to
    }
