@@ -61,7 +61,11 @@ export const planters:Record<string,(s:Site)=>readonly [string,number]>={
   if(slope>.13&&q()<.55||edge<.62&&q()<.42)return deal(q(),['birch1',.6,14.5],['birch2',.4,11.5])
   if(beech>.53)return deal(q(),['beech0',.42,18.5],['beech1',.42,20.5],['birch1',.05,14.5],['maple1!',.05,15],['oak1+',.06,17.5])
   return deal(q(),['oak0',.25,16],['oak1',.18,17.5],['oak1+',.15,17],['oak3',.10,15.5],['maple0',.17,15],['maple1!',.07,15.5],['birch1',.08,14])
- }
+ },
+ // Holkham: Corsican pines planted behind the dunes to hold the sand, a dark wall towards the land, birch at its foot.
+ shore:({edge,d,q})=>edge<.35?deal(q(),['pine2',.62,10.5],['birch2',.22,8],['pine1',.16,14]):deal(q(),['pine1',.66,19.5],['pine2',.30,14.5],['birch2',.04,d>200?11:9]),
+ // The last of the old pine wood of the Highlands, birch along the burns and in the hollows.
+ heather:({x,v,edge,slope,crest,q})=>noise(x*.016+7,v*.016+3)*.7+noise(x*.05,v*.05)*.3+.05*clip(crest)-.10*slope+.06*edge>.50?deal(q(),['pine1',.52,16.5],['pine2',.40,13.5],['birch2',.08,9]):deal(q(),['birch1',.44,11.5],['birch2',.42,9],['pine2',.14,12])
 }
 // One kind of tree for each stretch of an avenue.
 const avenues:Record<string,readonly (readonly [string,number])[]>={autumn:[['beech0',17.5],['oak0',16.5],['maple0',15.5],['oak1',17],['beech1',19],['oak1+',16.5]]}
@@ -182,7 +186,7 @@ function ground(sc:T.Scene,r:Relief,wood:(x:number,v:number)=>number,fields:read
    const lens=1/Math.max(.35,camera.projectionMatrix.elements[5]/2.36),near=(low?0:6/lens)**2,mid=(low?8:16/lens)**2,far=(range*width-1.5)**2,start=(range*width-13)**2,count=live.levels.map(()=>[0,0,0])
    for(let i=0;i<capacity;i++){
     const o=16*i,x=roots[o+12],y=roots[o+13],z=roots[o+14],r2=(x-hx)**2+(z+hv)**2;if(r2>=far||Math.abs(roots[o+5])<.04)continue
-    const d2=(x-at.x)**2+(y-at.y)**2+(z-at.z)**2,level=d2<near?0:d2<mid?1:2,g=clip((far-r2)/(far-start)),k=g*g*(3-2*g);if(k<.03)continue
+    const d2=(x-at.x)**2+(y-at.y)**2+(z-at.z)**2,level=d2<near?0:d2<mid?1:2,g=clip((far-r2)/(far-start)),thin=planned&&level===2&&d2>30*30?1:0,k=g*g*(3-2*g)*(thin?1.22:1);if(k<.03||thin&&i%5>2)continue
     const {m,season}=live.levels[kind[i]][level],n=count[kind[i]][level]++,data=m.instanceMatrix.array
     for(let j=0;j<12;j++)data[16*n+j]=roots[o+j]*k
     for(let j=12;j<16;j++)data[16*n+j]=roots[o+j]

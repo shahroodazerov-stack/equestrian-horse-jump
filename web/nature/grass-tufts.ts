@@ -15,6 +15,7 @@ import {wake,wakeShader} from '../wake'
 import {aprons} from './apron'
 import {breath,windShader} from './wind'
 import {wildSheets} from '../flora'
+import {riverOf} from '../../content/country'
 import type {Impression} from '../footing'
 import type {Relief} from '../wild-relief'
 import type {Lawn} from '../lawn'
@@ -43,14 +44,16 @@ const prints=24
 type Ring={name:string,kind:'blade'|'stalk'|'leaf',reach:number,full:number,cell:number,tufts:number,blades:number,rows:readonly (readonly number[])[],least:number,wide:number}
 const rings=(low:boolean,g:Growth):Ring[]=>{
  const three=[0,.38,.74,1],two=[0,.52,1],one=[0,1],l:Ring[]=low?[
-  {name:'Standing blades',kind:'blade',reach:8,full:4.2,cell:2,tufts:70,blades:7,rows:[two],least:1.15,wide:1.5},
-  {name:'Distant blades',kind:'blade',reach:30,full:7,cell:5,tufts:9,blades:6,rows:[two,one],least:1.2,wide:1.8},
+  {name:'Standing blades',kind:'blade',reach:8,full:4.2,cell:2,tufts:62,blades:7,rows:[two,two,one],least:1.15,wide:1.6},
+  {name:'Distant blades',kind:'blade',reach:30,full:7,cell:5,tufts:8.5,blades:6,rows:[two,one],least:1.2,wide:1.8},
   {name:'Far tufts',kind:'blade',reach:96,full:22,cell:16,tufts:1,blades:4,rows:[one],least:1.3,wide:2.4}]:[
-  {name:'Standing blades',kind:'blade',reach:10,full:4.6,cell:1.6,tufts:150,blades:11,rows:[three,two],least:.82,wide:1.1},
-  {name:'Distant blades',kind:'blade',reach:40,full:9,cell:5,tufts:28,blades:8,rows:[two,two,one],least:.95,wide:1.4},
-  {name:'Far tufts',kind:'blade',reach:180,full:36,cell:20,tufts:2.6,blades:5,rows:[one],least:1.05,wide:2.2}]
- if(g.stalks>.01)l.push({name:'Seed heads',kind:'stalk',reach:low?24:52,full:low?6:12,cell:5,tufts:low?1.6:5,blades:low?3:5,rows:[low?[0,.78,.88,1]:[0,.42,.77,.88,1]],least:.55,wide:1})
- if(g.fall+g.herbs>.01)l.push({name:'Leaves in the grass',kind:'leaf',reach:low?9:16,full:low?4:7,cell:3,tufts:low?7:26,blades:4,rows:[],least:0,wide:1})
+  {name:'Standing blades',kind:'blade',reach:10,full:4.6,cell:1.6,tufts:108,blades:9,rows:[three,two,two],least:.86,wide:1.28},
+  {name:'Distant blades',kind:'blade',reach:40,full:9,cell:5,tufts:25,blades:7,rows:[two,one,one],least:1.0,wide:1.6},
+  {name:'Far tufts',kind:'blade',reach:180,full:36,cell:20,tufts:2.3,blades:5,rows:[one],least:1.1,wide:2.35}]
+ // On the dunes the far tufts are all there is to see, and they stand on every crest.
+ if(g.own)for(const [i,more,far] of [[1,1.25,1.5],[2,2.1,1.6]] as const)l[i]={...l[i],tufts:l[i].tufts*more,full:l[i].full*far}
+ if(g.stalks>.01)l.push({name:'Seed heads',kind:'stalk',reach:low?22:40,full:low?5:9.5,cell:4,tufts:low?1.4:4.4,blades:low?3:5,rows:[low?[0,.78,.88,1]:[0,.42,.77,.88,1]],least:.55,wide:1})
+ if(g.fall+g.herbs>.01)l.push({name:'Leaves in the grass',kind:'leaf',reach:low?9:12.5,full:low?3.4:5.2,cell:2,tufts:low?5:22,blades:4,rows:[],least:0,wide:1})
  return l
 }
 // The roots of one ring: a pattern of eight by eight cells that repeats over the
@@ -102,7 +105,10 @@ const place=(r:Relief,g:Growth,apron:string)=>{const {b}=r,above=b.blade.above;r
   float bare=smoothstep(.66,.80,noise(q*.47+81.)*.6+noise(q*1.9+3.)*.4)*(1.-rough_),tuft=mix(.42,1.90,bunch.y*bunch.y)*(1.28-.85*smoothstep(.10,.62,bunch.w));
   tall_*=mix(tuft,1.,rough_)*mix(1.,1.30,smoothstep(1.1,.2,abs(over-.3))*step(.55,bunch.z));
   tall_=mix(tall_,(.056+.022*mid)*mix(1.,max(tuft,.62),.85),mown)*mix(1.,.55,bare);rough_*=1.-mown;worn_*=1.-mown;there_=mix(there_,(1.-abs(kept.z))*(1.-.8*kept.w),mown)*(1.-.60*bare);worn_=max(worn_,.75*bare);
-  ${above===undefined?'':`there_*=smoothstep(${above.toFixed(2)},${(above+1.4).toFixed(2)},ground_)*smoothstep(.40,.56,noise(q*.16+4.)*.6+noise(q*.55)*.4);rough_=max(rough_,.8);`}
+  ${above===undefined?'':`// Marram holds the crests and the lee of the dunes, from where the highest tide has never been. Bare sand lies between.
+  float dry_=max(smoothstep(${above.toFixed(2)},${(above+1.4).toFixed(2)},ground_),smoothstep(15.,38.,${(riverOf(r.c)!.l.strand??1e4).toFixed(1)}+q.y+9.*(big-.5)));
+  float crest_=ground_-.25*(land_(q+vec2(9.,0.)).r+land_(q-vec2(9.,0.)).r+land_(q+vec2(0.,9.)).r+land_(q-vec2(0.,9.)).r);
+  there_*=dry_*smoothstep(.36,.60,noise(q*.10+4.)*.55+noise(q*.42)*.45+.22*clamp(crest_,-.8,.8));rough_=max(rough_,.8);there_*=1.-mown;`}
   ${g.own?`tone_=mix(${v3(b.blade.base)},${v3(b.blade.ripe)},smoothstep(.35,.7,mid)*.5);`:`
   float dry=clamp(.5+1.5*(big-.5)+.5*(mid-.5)+tilt*.8,0.,1.),t2=noise(q*.061+11.)*.6+noise(q*.17+2.)*.4,verge=smoothstep(3.4,1.2,route+1.1*(n1-.5));
   tone_=mix(rich_,pale_,dry);tone_=mix(vec3(dot(tone_,vec3(.3,.6,.1))),tone_,.92)*(.72+.5*mid)*vec3(.62,.63,.66)*mix(vec3(1.),mix(vec3(.74,.96,.70),vec3(1.34,1.10,.86),smoothstep(.36,.64,t2)),.8*(1.-verge));

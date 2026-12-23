@@ -154,11 +154,11 @@ KINDS = ['bracken', 'dock', 'thistle', 'rush', 'nettle']
 def build(kind, level):
     b = Bed(90 + KINDS.index(kind), level); r = b.r; f = lambda *a: a[level]; ring = lambda i, n, q: np.array([q * np.sqrt((i + .4) / n) * np.cos(i * G), -.015, q * np.sqrt((i + .4) / n) * np.sin(i * G)])
     if kind == 'bracken':
-        for i in range(f(15, 10, 5)):
+        for i in range(f(15, 10, 4)):
             at = ring(i, 15, .40); a = -i * G + r.normal() * .5; rise = r.uniform(.22, .50); lean = r.uniform(.05, .22); top = at + turn(a) @ np.array([np.sin(lean), np.cos(lean), 0]) * rise; x, y, w, h = CELL['late']
             if level < 2: side = turn(a) @ np.array([0, 0, 1.]) * .0055; t = np.linspace(0, 1, 2)[:, None, None]; b.grid(at + (top - at) * t + np.array([-1, 1.])[None, :, None] * side, np.stack(np.broadcast_arrays(x + 128 + np.array([-2, 2.])[None], y + h - 6 - t[..., 0] * 20), -1) / S, sway=.3)
             else: top = top * [1, .8, 1]
-            strip(b, top, a, ['gold', 'rust', 'rust', 'late'][i % 4], r.uniform(.38, .66), f(.23, .27, .36) * r.uniform(.85, 1.2), (lean + .30, r.uniform(1.6, 2.45)), f(4, 3, 2), f(.34, .3, 0))
+            strip(b, top, a, ['gold', 'rust', 'rust', 'late'][i % 4], r.uniform(.38, .66), f(.23, .27, .40) * r.uniform(.85, 1.2), (lean + .30, r.uniform(1.6, 2.45)), f(4, 3, 2), f(.34, .3, 0))
     if kind == 'dock':
         for i in range(f(3, 3, 2)): strip(b, ring(i, 3, .16), i * 2.2, 'dock', r.uniform(.45, .95), f(.125, .14, .16), (r.uniform(-.05, .05), r.uniform(.05, .30)), f(3, 2, 1), cross=level < 2)
         for i in range(f(7, 4, 0)): strip(b, ring(i, 7, .12), i * G, 'blade0' if i % 3 else 'blade1', r.uniform(.16, .30), r.uniform(.05, .075), (r.uniform(.5, .9), r.uniform(1.6, 2.5)), f(3, 2, 1), .25)

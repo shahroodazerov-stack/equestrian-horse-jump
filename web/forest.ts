@@ -147,7 +147,16 @@ export function forest(sc:T.Scene,plan:readonly Plant[],site:number|string,field
  look={...look,tint:p=>(base?base(p):new T.Color(1,1,1)).multiplyScalar(under.get(p)??1)}
  const sets=cast(plan,site,field),made=plant(sc,new Map([...sets].map(([name,trees])=>[name,trees.length])),look,true)
  for(const [name,s] of made.stands)stand(s,sets.get(name)!,look)
- made.group.userData.close=nearTrees(made.group,[...made.stands.values()].filter(s=>built.test(s.name)).map(s=>({name:s.name.replace('!',''),place:s.place,shape:s.shape,dye:s.dye,metres:s.e.metres[0],top:s.e.top,reach:s.reach!,through:lit(s.name)})),made.breeze)
+ const close=nearTrees(made.group,[...made.stands.values()].filter(s=>built.test(s.name)).map(s=>({name:s.name.replace('!',''),place:s.place,shape:s.shape,dye:s.dye,metres:s.e.metres[0],top:s.e.top,reach:s.reach!,through:lit(s.name)})),made.breeze)
+ // The crowns seen from above are for the high cameras. From the saddle no tree needs one, so they are not drawn.
+ const tops=[...made.stands.values()].map(s=>({s,low:sets.get(s.name)!.reduce((m,p)=>Math.min(m,p.y+p.h*.5),Infinity)}))
+ made.group.userData.close=(camera:T.Camera,limit:number,most:number)=>{
+  close(camera,limit,most);const at=camera.position
+  for(const {s,low} of tops){
+   let seen=false;if(at.y>low)for(const p of sets.get(s.name)!){const d=at.y-p.y-p.h*.5;if(d>0&&(p.x-at.x)**2+(p.z-at.z)**2<d*d*1.7){seen=true;break}}
+   s.meshes[1].visible=seen
+  }
+ }
  return made.wave
 }
 // Species that have a built form for the lens. Shrubs and palms keep their pictures.
