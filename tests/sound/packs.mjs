@@ -1,0 +1,51 @@
+// The packs in public/sound, loaded by web/sound/pack.ts in a real browser:
+// every take is there, starts at its attack, ends in silence and is as loud as
+// the index says. No server is needed. CHROMIUM names another browser.
+import assert from 'node:assert/strict'
+import {readFileSync,statSync} from 'node:fs'
+import {chromium} from 'playwright'
+import {transformWithEsbuild} from 'vite'
+const packs=['rail','hooves','crowd'],index=Object.fromEntries(packs.map(k=>[k,JSON.parse(readFileSync(`public/sound/${k}.json`,'utf8'))]))
+const bytes=packs.reduce((n,k)=>n+statSync(`public/sound/${k}.flac`).size,0)
+assert.ok(bytes<6e6)
+const {code}=await transformWithEsbuild(readFileSync('web/sound/pack.ts','utf8'),'pack.ts')
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM??'/opt/pw-browsers/chromium',args:['--no-sandbox']})
+try{
+ const page=await browser.newPage();let missing=''
+ await page.route('**/*',r=>{
+  const file=new URL(r.request().url()).pathname.slice(1)
+  if(file==='page')return r.fulfill({contentType:'text/html',body:'<!doctype html>'})
+  if(file==='pack.js')return r.fulfill({contentType:'text/javascript',body:code})
+  if(file===missing||!file.startsWith('sound/'))return r.fulfill({status:404,body:''})
+  return r.fulfill({body:readFileSync('public/'+file)})
+ })
+ await page.goto('http://sound.test/page')
+ const load=names=>page.evaluate(async names=>{
+  const {Packs}=await import('/pack.js'),p=new Packs();await p.load('/sound/')
+  return names.map(id=>{
+   const cut=id.lastIndexOf('-'),t=p.take(id.slice(0,cut),+id.slice(cut+1));if(!t)return null
+   const x=t.buffer.getChannelData(0),env=new Float32Array(x.length);let top=0,sum=0
+   for(let i=0;i<x.length;i++){sum+=x[i]*x[i]-(i>=44?x[i-44]*x[i-44]:0);env[i]=Math.sqrt(Math.max(0,sum)/44);top=Math.max(top,Math.abs(x[i]))}
+   const high=env.reduce((a,b)=>Math.max(a,b)),onset=env.findIndex(v=>v>high*.1)/t.buffer.sampleRate
+   return {rate:t.buffer.sampleRate,seconds:t.buffer.duration,first:x[0],last:x.at(-1),top,onset,loud:t.loud,finite:x.every(Number.isFinite)}
+  })
+ },names)
+ const names=packs.flatMap(k=>Object.keys(index[k].takes)),got=await load(names),worst={}
+ names.forEach((id,i)=>{
+  const t=got[i],pack=index[packs.find(k=>index[k].takes[id])],group=id.slice(0,id.lastIndexOf('-'))
+  assert.ok(t,'Missing '+id);assert.equal(t.rate,pack.rate)
+  assert.ok(Math.abs(t.seconds-pack.takes[id].len)<2/t.rate,id);assert.ok(t.finite&&t.top>.05&&t.top<=1,id)
+  assert.ok(Math.abs(t.first)<.003&&Math.abs(t.last)<.003,id+' does not begin and end in silence');assert.equal(t.loud,pack.takes[id].loud)
+  // A crowd swells and a rub slides. Everything else is a blow and has to sound
+  // on the tick it is asked for.
+  if(!['gasp','groan','mass','rub','rollgrass','rollsand'].includes(group))assert.ok(t.onset<.004,`${id} is ${(t.onset*1000).toFixed(1)} ms late`)
+  worst[group]=Math.max(worst[group]??0,+(t.onset*1000).toFixed(1))
+ })
+ const count=g=>names.filter(n=>n.startsWith(g+'-')).length
+ for(const g of ['rub','knock','rattle','loose','fallgrass','fallsand','clash','hopgrass','hopsand','gasp','groan'])assert.ok(count(g)>=8,'Too few of '+g)
+ for(const g of ['turf','sand','wet','water','wood','road'])assert.equal(count(g),16)
+ // One pack that does not arrive leaves the others as they are.
+ missing='sound/crowd.flac'
+ const rest=await load(['gasp-0','knock-0','turf-0']);assert.equal(rest[0],null);assert.ok(rest[1]&&rest[2])
+ console.log({takes:names.length,bytes,'latest onset in ms':worst})
+}finally{await browser.close()}
