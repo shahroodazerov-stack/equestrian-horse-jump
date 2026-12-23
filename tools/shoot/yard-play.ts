@@ -27,7 +27,7 @@ const size=()=>r.setSize(innerWidth,innerHeight,false);size();addEventListener('
 const loader=new GLTFLoader(),[body,light]=await Promise.all([loader.loadAsync('./horse/body.glb').then(withLite),loader.loadAsync('./horse/body-lite.glb'),loadHide(),loadTack(),loadHair(),loadCloth(),loadThings()])
 const wasm=await WebAssembly.compile(await (await fetch('/ride.wasm')).arrayBuffer())
 const set=await stage(r,{full:body.scene,light:light.scene},new Run(wasm,schooling,0,1).s,{low,rich:!low,software:false})
-const look={...horseOf(undefined,1),...(q.get('coat')?{coat:q.get('coat')}:{})} as ReturnType<typeof horseOf>
+const look={...horseOf(undefined,1),mane:'long',...(q.get('coat')?{coat:q.get('coat')}:{})} as ReturnType<typeof horseOf>
 const manner:Manner={itch:'withers',tickle:'belly',door:'comes',lively:Number(q.get('lively')??.5),greed:.6,pull:.5,ease:.5,startles:['light']}
 const l=set.add(look,{seed:3,lively:manner.lively});l.head.add(thing('collar','oak'))
 const hands=input(canvas),said:string[]=[],say=(key:string)=>{said.push(key)}

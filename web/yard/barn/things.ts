@@ -186,7 +186,7 @@ export function indoors(root:T.Object3D){
    m.onBeforeCompile=(s,r)=>{
     inner(s,r);s.uniforms.indoors_=doorway;s.uniforms.beside_=doorside
     s.vertexShader='varying float inside_;uniform vec4 indoors_,beside_;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n vec3 in_=(modelMatrix*vec4(transformed,1.)).xyz;inside_=min(dot(in_,indoors_.xyz)-indoors_.w,(2.35-abs(dot(in_,beside_.xyz)-beside_.w))*4.);')
-    s.fragmentShader='varying float inside_;\n'+s.fragmentShader.replace('vec3 totalDiffuse =',`{float dim_=mix(1.,.07,smoothstep(-.10,.95,inside_)),lamp_=mix(1.,.10,smoothstep(.25,1.5,inside_));reflectedLight.indirectDiffuse*=dim_;reflectedLight.indirectSpecular*=dim_*dim_;reflectedLight.directDiffuse*=lamp_;reflectedLight.directSpecular*=lamp_;}
+    s.fragmentShader='varying float inside_;\n'+s.fragmentShader.replace('vec3 totalDiffuse =',`{float dim_=mix(1.,.085,smoothstep(-.05,1.25,inside_)),lamp_=mix(1.,.12,smoothstep(.35,1.8,inside_));reflectedLight.indirectDiffuse*=dim_;reflectedLight.indirectSpecular*=dim_*dim_;reflectedLight.directDiffuse*=lamp_;reflectedLight.directSpecular*=lamp_;}
      vec3 totalDiffuse =`)
    }
    m.customProgramCacheKey=()=>key()+'-indoors'

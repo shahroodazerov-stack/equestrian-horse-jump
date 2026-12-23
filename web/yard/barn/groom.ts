@@ -16,6 +16,7 @@ import {ticking,type Hand} from './input'
 
 const regions:readonly Region[]=['face','poll','neck','withers','shoulder','back','belly','croup','legs']
 const feel={
+ bright:1.16,                 // the lens opened for the darker side of the barn
  arm:1.40,                    // how far you stand, in metres
  brush:{dandy:.072,body:.080,hand:.05,pick:.02} as Record<Tool,number>,
  firm:{dandy:1,body:.72,hand:.12,pick:0} as Record<Tool,number>,
@@ -39,10 +40,10 @@ export function groom(set:Stage,l:Loose,light:T.Object3D,m:Manner,{soil=.8,seed=
   const a=s.along,front=ease((a-.35)/.4)
   if(s.holding>=0&&s.lifted>.02){
    const fore=s.holding%2===1,z=(s.holding<2?-1:1),u=ease(s.lifted),far=V(fore?.02:-1.32,1.02,z*.62),at=V(fore?.33:-.93,.47,z*.16),home=V(a-.34,1.60,flank*(.24+feel.arm)),to=V(a+.06,1.42,flank*.12)
-   return {from:world(...home.lerp(far,u).toArray()),to:world(...to.lerp(at,u).toArray()),fov:mix(44,38,u),open:.010}
+   return {from:world(...home.lerp(far,u).toArray()),to:world(...to.lerp(at,u).toArray()),fov:mix(44,38,u),open:.010,bright:feel.bright}
   }
   const b=ease(s.bent)
-  return {from:world(a-mix(.34,.16,b),mix(mix(1.52,1.60,front),1.12,b),flank*(.24+feel.arm+.10*b)),to:world(a+mix(mix(-.02,.06,front),0,b),mix(mix(1.24,1.46,front),.50,b),flank*.12),fov:44,open:.010}
+  return {from:world(a-mix(.34,.16,b),mix(mix(1.52,1.60,front),1.12,b),flank*(.24+feel.arm+.10*b)),to:world(a+mix(mix(-.02,.06,front),0,b),mix(mix(1.24,1.46,front),.50,b),flank*.12),fov:44,open:.010,bright:feel.bright}
  }
  // Everything that happens in one sixtieth of a second.
  function tick(dt:number,h:Hand,width:number,height:number){

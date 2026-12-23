@@ -22,6 +22,8 @@ export async function open(W:number,H:number,low:boolean,frames:number){
  return async(name:string,fields:[string,string][],strip:number,span:number)=>{
   const f=Object.fromEntries(fields) as Record<string,string>,look={...horseOf(undefined,Number(f.mount??1))} as unknown as Record<string,unknown>
   for(const k of ['coat','mane','tail','face','clip'])if(f[k])look[k]=f[k]
+  // Nobody stands plaited in a box.
+  if(!f.mane)look.mane='long'
   if(f.legs)look.legs=f.legs.split('/')
   const view=views[name as keyof typeof views];if(!view)throw Error('No view '+name)
   const t0=performance.now(),show=await view(look as never,f),out:string[]=[],t=Number(f.t??4)

@@ -35,4 +35,4 @@ export function greeting(b:Box,m:Manner,you:T.Vector3,t:number):Wish{
   // A friendly one brings its nose over the door and a little to one side.
   reach:b.at(.30,1.40+.03*Math.sin(t*.9),.86),near:.62*u*(m.door==='comes'?1:m.door==='looks'?.35:0),hark:[u<1?you:undefined,undefined],flare:.5*ease((t-1.8)/.8)*(1-ease((t-3.4)/1.2))}
 }
-export function doorLens(b:Box):Lens{return {from:b.at(-.95,place.eye-.06,2.42),to:b.at(.06,1.52,.42),fov:33,open:.017}}
+export function doorLens(b:Box):Lens{return {from:b.at(-.95,place.eye-.06,2.42),to:b.at(.06,1.52,.42),fov:33,open:.017,bright:1.42}}
