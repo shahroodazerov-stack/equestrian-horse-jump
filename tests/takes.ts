@@ -7,7 +7,7 @@ import {ArenaAudio,busOf,type Heard} from '../web/audio'
 import {Impacts,timbres,type Hit} from '../web/impacts'
 import {Takes,mix} from '../web/sound/takes'
 import {layers,chorus} from '../web/sound/layers'
-import {people} from '../web/sound/answers'
+import {Answers,people} from '../web/sound/answers'
 import {Reader} from '../web/show/moments'
 import {empty} from '../web/sim'
 import {klass,again} from './show/rides'
@@ -35,7 +35,7 @@ import {schooling,xc} from '../content/courses'
 const files=Object.assign({},...['rail','hooves','crowd'].map(k=>JSON.parse(readFileSync(`public/sound/${k}.json`,'utf8')).takes)) as Record<string,{loud:number}>
 const has=(g:string,k:number)=>assert.ok(files[g+'-'+k],`No take ${g} ${k}`)
 const feet=['grass','sand','earth','water']
-let rounds=0,rubs=0,knocks=0,falls=0,answers=0,contacts=0
+let rounds=0,refusals=0,rubs=0,knocks=0,falls=0,answers=0,contacts=0
 const heavy:number[]=[],light:number[]=[]
 for(const [site,seed] of [[1,1],[8,2],[6,5]] as const)for(const ride of klass(site,0,10,seed)){
  const run=again(ride),c=ride.c,s=run.s,fx=new Impacts(),reader=new Reader(c),takes=new Takes()
@@ -73,14 +73,14 @@ for(const [site,seed] of [[1,1],[8,2],[6,5]] as const)for(const ride of klass(si
  const last=new Map<string,number>()
  for(const {l} of list)for(const p of l){assert.notEqual(last.get(p.group),p.take,p.group);last.set(p.group,p.take)}
  // The stand: a quarter to six tenths of a second later, one voice at a time.
- const told=reader.moments.filter(m=>['rub','knock','clear'].includes(m.kind))
+ const told=reader.moments.filter(m=>['rub','knock','clear','stop'].includes(m.kind)),bad=(k:string)=>k==='knock'||k==='stop'
  due.forEach((x,i)=>{
-  assert.ok(told.some(m=>(x.kind==='groan')===(m.kind==='knock')&&x.tick-m.tick>=30&&x.tick-m.tick<=72),`Nothing to ${x.kind} at`)
+  assert.ok(told.some(m=>(x.kind==='groan')===bad(m.kind)&&x.tick-m.tick>=30&&x.tick-m.tick<=72),`Nothing to ${x.kind} at`)
   assert.ok(!i||x.tick-due[i-1].tick>=20)
   if(i&&x.kind===due[i-1].kind)assert.ok(x.tick-due[i-1].tick>=80)
   for(const v of chorus(x,takes))has(v.group,v.take)
  })
- for(const m of told.filter(m=>m.kind==='knock'&&m.tick+66<ride.ticks))assert.ok(due.some(x=>x.kind==='groan'&&Math.abs(x.tick-m.tick)<180),'A rail without an answer')
+ for(const m of told.filter(m=>bad(m.kind)&&m.tick+66<ride.ticks))assert.ok(due.some(x=>x.kind==='groan'&&Math.abs(x.tick-m.tick)<180),'A rail or a refusal without an answer')
  // Back to the middle and on again: the same sounds, the same takes.
  const blow=touch.at(-1)
  if(blow){
@@ -91,10 +91,10 @@ for(const [site,seed] of [[1,1],[8,2],[6,5]] as const)for(const ride of klass(si
   assert.deepEqual(now.map(x=>[x.h.tick,x.h.kind,x.h.nth,x.l]),then.map(x=>[x.h.tick,x.h.kind,x.h.nth,x.l]))
  }
  for(const e of touch)((e.down?heavy:light)).push(list.find(x=>x.h.kind==='wood'&&x.h.tick===e.tick)!.h.force!)
- rubs+=up.length;knocks+=down.length;falls+=motion.length;answers+=due.length;contacts+=steps.length
+ refusals+=told.filter(m=>m.kind==='stop').length;rubs+=up.length;knocks+=down.length;falls+=motion.length;answers+=due.length;contacts+=steps.length
 }
-assert.ok(rubs>10&&knocks>10&&falls>8&&answers>12)
-console.log({rounds,contacts,rubs,knocks,falls,answers})
+assert.ok(rubs>10&&knocks>10&&falls>8&&answers>12&&refusals>3)
+console.log({rounds,contacts,rubs,knocks,falls,refusals,answers})
 
 // A harder blow is louder and comes from the heavier end of the group.
 {
@@ -158,5 +158,12 @@ console.log({rounds,contacts,rubs,knocks,falls,answers})
   assert.equal(heard.length,packs?4:0)
   assert.ok(heard.every(h=>h.bus==='space'));assert.equal(new Set(heard.map(h=>h.sound)).size,heard.length)
  }
+}
+// A rider on the ground takes the breath of a stand that was about to groan.
+{
+ const a=new Answers(),c=visit(coursesAt(1)[0],1,0,stops[1].sand),s=new Float32Array(128),said:string[]=[]
+ const at=(tick:number,...kinds:string[])=>{(a as any).reader={c,event(){},step(){},take:()=>kinds.splice(0).map(kind=>({kind,tick,value:0}))};s[0]=tick;a.step(c,s);said.push(...a.list.splice(0).map(x=>x.kind+x.force))}
+ at(1000,'stop');for(let i=1001;i<1020;i++)at(i);at(1020,'fall');for(let i=1021;i<1200;i++)at(i)
+ assert.deepEqual(said,['gasp1'])
 }
 console.log('Buses, wet ground, full and empty stands')

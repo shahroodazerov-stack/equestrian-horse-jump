@@ -15,7 +15,7 @@ Until a pack has loaded, or if it never does, the older sounds in `web/impacts.t
 1. `web/impacts.ts` turns the events of the simulation into hits: tick, place, level, and for the rail the force, the ground it falls on and how often it bounces. Falls and bounces come from the motion of the pole itself (`run.rails`), so the sound lands when the pole does.
 2. `web/sound/layers.ts` says which takes a hit is made of, how loud and how bright. This is the file for the balance.
 3. `web/sound/takes.ts` picks the take. The choice hangs on the tick, so a replay and a seek repeat it exactly, and no take follows itself.
-4. `web/sound/answers.ts` listens to the moments of the ride and lets the stand answer a rub, a very close jump or a rail. It speaks once for two rails in a double.
+4. `web/sound/answers.ts` listens to the moments of the ride and lets the stand answer a rub, a very close jump, a rail, a refusal or a fall. It speaks once for two rails in a double.
 5. `web/sound/surface.ts` says where a track is a bridge or a road. Nowhere yet: both functions return false until a course has one. The takes are ready.
 6. `web/audio.ts` puts them on their buses with distance, direction and echo.
 
@@ -34,8 +34,8 @@ In dB at a hit of level 1, for the loudest 50 ms of a take. Change them in `laye
 | Knock, and the pole leaving the cup | −8 to −4.5, −6.5 to −4 | −22 to −16 |
 | Fall on grass or sand, on another pole | −10, −11, −12 | −18 to −22 |
 | Bounce, roll | −6 or −8, −9 or −20 | −31 to −34 |
-| Groan of a full stand | −22, and the mass of a stadium at −23 | |
-| Breath in | 3 less than a groan, and less for a light rub | −27 to −33 |
+| Groan of a full stand, less for a refusal | −22, and the mass of a stadium at −23 | −24 to −28 a take, near −19 together |
+| Breath in | 3 less than a groan, and less for a light rub | −27 to −33 a take |
 
 A rub is 0.1 to 3 cm deep and a knock 3 to 39 cm, most of them under 13. `force` runs from 0 to 1 over 3 cm for a rub and from 3 to 15 cm for a knock.
 

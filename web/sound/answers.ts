@@ -4,8 +4,9 @@ import type {RideEvent} from '../sim'
 import {Reader} from '../show/moments'
 import {mix} from './takes'
 // The stand answers a rail: a breath in when it only moved, a groan when it
-// falls. It takes people a quarter to half a second, and they do it once. Two
-// rails in a double are one groan and, if they are far enough apart, a sigh.
+// falls, and a softer one for a refusal. It takes people a quarter to half a
+// second, and they do it once. Two rails in a double are one groan and, if they
+// are far enough apart, a sigh.
 export type Answer={tick:number,kind:'gasp'|'groan',size:number,force:number,again:boolean}
 // How full a place sounds, 1 for a stadium or a hall and near 0 for a field.
 // From the four sides of the ring as the venue describes them. A hall has none
@@ -46,12 +47,15 @@ export class Answers{
    if(m.kind==='rub')gasp(Math.min(1,m.value/.03))
    // Close enough for the stand to have seen it go.
    else if(m.kind==='clear'&&m.jump&&!m.jump.touched&&m.jump.air>0&&m.jump.air<.012)gasp(.15)
-   else if(m.kind==='knock'){
+   else if(m.kind==='unseated')gasp(.6)
+   // Whatever they were about to say, a rider on the ground takes their breath.
+   else if(m.kind==='fall'){this.last=this.groan=m.tick;this.wait={tick:m.tick+30+late%15,kind:'gasp',size,force:1,again:false}}
+   else if(m.kind==='knock'||m.kind==='stop'){
     const since=m.tick-this.groan
     if(since<110)continue
     // A breath not yet drawn turns into the groan.
     this.groan=this.last=m.tick
-    this.wait={tick:m.tick+36+late%30,kind:'groan',size,force:1,again:since<380}
+    this.wait={tick:m.tick+36+late%30,kind:'groan',size,force:m.kind==='stop'?.6:1,again:since<380}
    }
   }
  }
