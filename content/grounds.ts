@@ -28,7 +28,7 @@ export const grounds:Entry[]=[
  {city:'Falsterbo',name:'Skanör Heath',scene:'survey',place:'falsterbo',like:9,region:'skane',flag:'se',sky:14,murk:1.5,sides:[open,{roof:'canopy'},{},{}],
   seat:0x2d6d9d,trim:0x134b7c,gold:0xf4cf5a,light:'Baltic morning',sand:false,description:'Pines, heath and beach light on the last spit of land before the Baltic.'},
  {city:'Wellington',name:'Equestrian Village',scene:'survey',place:'wellington',footing:[217,194,157],like:6,region:'florida',flag:'us',sky:9,murk:1.6,sides:[open,{roof:'canopy'},{},{roof:'canopy'}],
-  seat:0xf0ece2,trim:0x1e5a45,gold:0xe9c46b,light:'Winter evening',sand:true,description:'Royal palms and lagoons at sundown, in the middle of the Florida season.'},
+  seat:0xf0ece2,trim:0x1e5a45,gold:0xe9c46b,light:'Winter morning',sand:true,description:'Royal palms and lagoons in the first sun, in the middle of the Florida season.'},
  {city:'Miami Beach',name:'Collins Park Beach',scene:'survey',place:'miami',footing:[241,223,191],like:6,region:'miami',flag:'us',sky:1,murk:1.2,sides:[open,{roof:'canvas'},{},open],
   seat:0xf2f0ea,trim:0x1f8f9c,gold:0xf3c36a,light:'Florida morning',sand:true,description:'White sand between the hotels of Collins Avenue and the Atlantic surf.'},
  {city:'New York',name:'Governors Island',scene:'survey',place:'newyork',footing:[217,191,151],like:3,region:'harbour',flag:'us',sky:15,murk:1.5,sides:[open,{roof:'canvas'},{},open],

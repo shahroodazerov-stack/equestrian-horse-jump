@@ -12,7 +12,7 @@ SITES = dict(
     stgallen=dict(at=(47.41030, 9.30468, 134), tree=15, sun=(239, 28), scatter=[(260, 0, 3, 500)]),
     rotterdam=dict(at=(51.9380, 4.5250, 20), tree=16, level=.4, flat=True, sun=(125, 30)),
     falsterbo=dict(at=(55.39948, 12.85517, 35), tree=8, coast=True, level=.5, flat=True, sun=(140, 28), scatter=[(260, 1, 5, 420), (400, 3, 5, 360)]),
-    wellington=dict(at=(26.63365, -80.27310, 317), tree=9, level=.2, flat=True, base=(0, 255, 0), sun=(245, 22), scatter=[(700, 2, 3, 520), (400, 0, 4, 520)], street=(13, 2)),
+    wellington=dict(at=(26.63365, -80.27310, 317), tree=9, level=.2, flat=True, base=(0, 255, 0), sun=(95, 25), scatter=[(700, 2, 3, 520), (400, 0, 4, 520)], street=(13, 2)),
     miami=dict(at=(25.7970, -80.1262, 0), tree=8, flatroofs=True, coast=True, level=.12, flat=True, apron=(0, 0, 255), base=(0, 0, 255), sun=(105, 30), scatter=[(220, 2, 2, 420)], street=(12, 2)),
     newyork=dict(at=(40.6900, -74.0165, 25), tree=12, coast=True, level=.15, flat=True, flatroofs=True, sun=(130, 28), cut=[(-829, -2439, 45)], marks=[('liberty', 40.68925, -74.0445, 0, 140), dict(k='freedom', x=-829, z=-2439, up=0, turn=20)]),
     mexico=dict(at=(19.42458, -99.19735, 9), tree=14, flatroofs=True, sun=(114, 33), street=(11, 0), marks=[('standard', 19.42433, -99.19665, 0, 270)]),
