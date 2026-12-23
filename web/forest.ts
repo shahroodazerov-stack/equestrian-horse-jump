@@ -2,7 +2,8 @@
 // six sides (eight for the grown species), or from above for the high cameras. Baked light from every
 // direction lets the sun rake, back-light and shade the crown as it would
 // the living one. The pictures are made in tools/assets/plants/trees.py and grow.py.
-import {nearTrees} from './near-trees'
+import {nearTrees,rocked} from './near-trees'
+import {breath} from './nature/wind'
 import * as T from 'three'
 import type {Plant,Species} from './groves'
 import {stops} from '../content/circuit'
@@ -112,8 +113,8 @@ const placing=(roof:boolean,depth:boolean,sides:number)=>{const wide=sides>6?4:3
  vec3 transformed=place.xyz+vec3(0.,shape.x*.62,0.)+(x_*position.x+z_*(position.y-.5))*shape.w*on;
  vec2 uv0=vec2(position.x+.5,1.-position.y)*page.zw+vec2(0.,${Math.ceil(sides/wide)}.*cell.y),uv1=uv0;even=0.;`:`
  vec3 x_=normalize(cross(vec3(0.,1.,0.),flat_)),z_=vec3(0.,1.,0.),up_=flat_;
- float bend=position.y*position.y*(sin(breeze*(.9+.3*shape.z)+shape.z*9.)+.4*sin(breeze*2.3+shape.z*31.))*.0045*shape.x;
- vec3 transformed=place.xyz+x_*(position.x*shape.y+bend)+vec3(0.,(position.y-page2.x)*page2.y*shape.x,0.);
+ float gust_=gustAt(place.xz,breeze),bend=rocking(position.y,shape,breeze,gust_);
+ vec3 transformed=place.xyz+leaning(position.y,shape,breeze,gust_)+x_*(position.x*shape.y+bend)+vec3(0.,(position.y-page2.x)*page2.y*shape.x,0.);
  vec2 uv0=(${cell('i0')}+vec2(position.x+.5,1.-position.y))*cell,uv1=(${cell('i1')}+vec2(position.x+.5,1.-position.y))*cell;`}
 `}
 export type Look={tint?:(p:Plant)=>T.Color,name:string}
@@ -184,14 +185,14 @@ function plant(sc:T.Scene,counts:Map<string,number>,look:Look,shade:boolean){
   const s:Stand={name,place,shape,dye,geometries:[],meshes:[],e};stands.set(name,s)
   const page=new T.Vector4(e.cell[0]/e.size[0],e.cell[1]/e.size[1],e.roof/e.size[0],e.roof/e.size[1])
   const uniforms={wood:{value:wood},sunlit:{value:sunlit},page:{value:page},// Shrubs are drawn denser than they grow. Let some light back in.
-   page2:{value:new T.Vector4(e.base/e.metres[1],e.metres[1]/e.top,name.startsWith('bush')?.10:.02,name.startsWith('bush')?1.9:1.18)},breeze,reach:{value:0},metres:{value:new T.Vector2(...e.metres)}}
+   page2:{value:new T.Vector4(e.base/e.metres[1],e.metres[1]/e.top,name.startsWith('bush')?.10:.02,name.startsWith('bush')?1.9:1.18)},breeze,breath,reach:{value:0},metres:{value:new T.Vector2(...e.metres)}}
   s.reach=uniforms.reach
   for(const roof of [false,true]){
    const g=new T.InstancedBufferGeometry()
    g.setAttribute('position',new T.Float32BufferAttribute([-.5,0,0,.5,0,0,-.5,1,0,.5,1,0],3))
    g.setAttribute('normal',new T.Float32BufferAttribute([0,1,0,0,1,0,0,1,0,0,1,0],3));g.setIndex([0,1,2,1,3,2])
    g.setAttribute('place',place);g.setAttribute('shape',shape);g.setAttribute('tone',dye);g.instanceCount=n;s.geometries.push(g)
-   const head='attribute vec4 place,shape;attribute vec3 tone;uniform vec4 page,page2;uniform float breeze;varying vec4 seen;varying float swap,steep,veil;varying vec3 dye;varying vec3 across,above,ahead;uniform float reach;\n'
+   const head=rocked+'attribute vec4 place,shape;attribute vec3 tone;uniform vec4 page,page2;uniform float breeze;varying vec4 seen;varying float swap,steep,veil;varying vec3 dye;varying vec3 across,above,ahead;uniform float reach;\n'
    const mat=new T.MeshLambertMaterial({side:T.DoubleSide})
    mat.onBeforeCompile=shader=>{
     Object.assign(shader.uniforms,uniforms)
@@ -241,7 +242,7 @@ function plant(sc:T.Scene,counts:Map<string,number>,look:Look,shade:boolean){
     const cast=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide})
     cast.onBeforeCompile=shader=>{
      Object.assign(shader.uniforms,uniforms)
-     shader.vertexShader='attribute vec4 place,shape;uniform vec4 page,page2;uniform float breeze;varying vec4 seen;\n'+shader.vertexShader.replace('#include <begin_vertex>',placing(false,true,sides)+'seen=vec4(uv0,uv1);')
+     shader.vertexShader=rocked+'attribute vec4 place,shape;uniform vec4 page,page2;uniform float breeze;varying vec4 seen;\n'+shader.vertexShader.replace('#include <begin_vertex>',placing(false,true,sides)+'seen=vec4(uv0,uv1);')
      shader.fragmentShader='uniform sampler2D wood;varying vec4 seen;\n'+shader.fragmentShader.replace('#include <map_fragment>','if(texture2D(wood,vec2(seen.x,1.-seen.y)).a<.5)discard;')
     }
     cast.customProgramCacheKey=()=>'crown shadow'+sides

@@ -4,6 +4,7 @@
 // near the picture stands whole while the built tree puts out its wood and then
 // one spray after the other, and only then dissolves leaf by leaf behind it.
 import * as T from 'three'
+import {breath,windShader} from './nature/wind'
 
 type Info={wood:number,faces:number,wide:boolean,sprays:number,at:number[],low:number,span:number,size:number,barks:[string,number,number,number][],
  // Grown trees (tools/assets/plants/grow.py) know which way each spray grows. Their sheets serve a whole species.
@@ -42,12 +43,19 @@ export const loadNear=async(names:readonly string[])=>{await Promise.all(names.m
 export const nearSettled=()=>Promise.all(models.values())
 const model=(name:string)=>{if(!models.has(name))models.set(name,read(name).catch(()=>undefined).then(m=>{done.set(name,m);return m}));return models.get(name)!}
 
-const stage=`
+// A crown rocks in its own time, and a gust that crosses the land leans it over
+// and wakes its leaves. The pictures in forest.ts move the same way.
+export const rocked=windShader+`
+ float rocking(float q,vec4 shape,float t,float gust){return q*q*(sin(t*(.9+.3*shape.z)+shape.z*9.)+.4*sin(t*2.3+shape.z*31.))*(.0030+.0072*gust)*shape.x;}
+ vec3 leaning(float q,vec4 shape,float t,float gust){return vec3(breath.x,0.,breath.y)*q*q*shape.x*.017*gust*(1.+.22*sin(t*1.7+shape.z*17.));}
+`
+const stage=rocked+`
  attribute vec4 place,shape,glow0,glow1;attribute vec3 dye0;attribute float kind;uniform vec4 box,crown;uniform float breeze,reach;
  flat varying float shown;varying vec4 g0;varying vec2 g1;varying vec3 dye,across,above,ahead,nrm;varying vec3 own_;
+ float gust_=0.;
  vec3 turned(vec3 p){float c=cos(place.w),s=sin(place.w);return vec3(p.x*c+p.z*s,p.y,p.z*c-p.x*s);}
  vec3 stood(out vec3 k){k=vec3(shape.y/crown.x,shape.x/crown.y,shape.y/crown.x);vec3 own=(position*box.y+box.x)*k;float q=max(0.,own.y)/shape.x;
-  float bend=q*q*(sin(breeze*(.9+.3*shape.z)+shape.z*9.)+.4*sin(breeze*2.3+shape.z*31.))*.0045*shape.x;return place.xyz+turned(own)+vec3(cos(shape.z*6.28),0.,sin(shape.z*6.28))*bend;}
+  gust_=gustAt(place.xz,breeze);float bend=rocking(q,shape,breeze,gust_);return place.xyz+turned(own)+vec3(cos(shape.z*6.28),0.,sin(shape.z*6.28))*bend+leaning(q,shape,breeze,gust_);}
  void common_(){g0=glow0*glow0;g1=glow1.xy*glow1.xy;dye=dye0;shown=clamp((reach*.995-distance(cameraPosition.xz,place.xz))/(reach*.135),0.,1.);own_=position*box.y;
   across=(viewMatrix*vec4(turned(vec3(1.,0.,0.)),0.)).xyz;above=(viewMatrix*vec4(0.,1.,0.,0.)).xyz;ahead=(viewMatrix*vec4(turned(vec3(0.,0.,1.)),0.)).xyz;}
 `
@@ -93,9 +101,9 @@ function leaves(m:Model,u:Record<string,T.IUniform>,through:string){
    wide*=smoothstep(0.,1.,(shown*1.25-.25-.75*fract(own*5.3))/.25); // Each spray opens in its own moment, after the wood.
 ${stem?`   // A twig keeps the way it grows and rolls its leaves towards the lens. One that
    // points at the lens would shrink to a line, so it leans aside by half.
-   vec3 Y=normalize(turned(axis.xyz*k_)+vec3(.035,.02,.035)*sin(breeze*vec3(1.7,2.3,1.9)+own));Y=normalize(Y-v_*dot(Y,v_)*.55);vec3 X=normalize(cross(Y,D));D=cross(X,Y);
+   vec3 Y=normalize(turned(axis.xyz*k_)+vec3(.035,.02,.035)*(.6+2.2*gust_)*sin(breeze*vec3(1.7,2.3,1.9)*(1.+.6*step(.5,fract(own*3.1)))+own));Y=normalize(Y-v_*dot(Y,v_)*.55);vec3 X=normalize(cross(Y,D));D=cross(X,Y);
    spot_+=(X*corner.x*.5+Y*(corner.y*.5+.5-${stem.toFixed(3)}))*wide;`:`   vec3 X=normalize(cross(vec3(0.,1.,0.),D)),Y=cross(D,X);float a_=turnOf(own);X=X*cos(a_)+Y*sin(a_);Y=cross(D,X);
-   spot_+=(X*corner.x+Y*corner.y)*wide*.5+vec3(.02,.012,.02)*sin(breeze*vec3(1.7,2.3,1.9)+own)*k_.y;`}
+   spot_+=(X*corner.x+Y*corner.y)*wide*.5+vec3(.02,.012,.02)*(.6+2.2*gust_)*sin(breeze*vec3(1.7,2.3,1.9)+own)*k_.y;`}
    float t_=floor(kind+.5);at_=vec2((mod(t_,4.)+corner.x*.5+.5)*.25,(floor(t_*.25)+.5-corner.y*.5)*${(1/(m.info.rows??2)).toFixed(6)});nrm=(viewMatrix*vec4(out_,0.)).xyz;sx=(viewMatrix*vec4(X,0.)).xyz;sy=(viewMatrix*vec4(Y,0.)).xyz;sz=(viewMatrix*vec4(D,0.)).xyz;vec3 objectNormal=normal;`)
    .replace('#include <begin_vertex>','vec3 transformed=spot_;').replace('void main()','float turnOf(float o){return (fract(o*3.7)-.5)*1.1+.07*sin(breeze*(1.3+.5*fract(o*7.))+o*5.);}\nvoid main()')
   s.fragmentShader='uniform sampler2D spray,relief;varying vec2 at_;varying vec3 sx,sy,sz;\n'+s.fragmentShader.replace('#include <lights_lambert_pars_fragment>','#include <lights_lambert_pars_fragment>\n'+light(true,through,!!stem))
@@ -113,7 +121,7 @@ export function nearTrees(group:T.Object3D,stands:readonly Near[],breeze:T.IUnif
  type Kind={s:Near,place:T.InstancedBufferAttribute,shape:T.InstancedBufferAttribute,dye:T.InstancedBufferAttribute,shapes:T.InstancedBufferGeometry[],meshes:T.Mesh[],reach:T.IUniform<number>}
  const kinds:Kind[]=[];let asked=false,reach=0,room=0
  const build=(s:Near,m:Model)=>{
-  const a=(n:number)=>{const q=new T.InstancedBufferAttribute(new Float32Array(n*room),n);q.setUsage(T.DynamicDrawUsage);return q},place=a(4),shape=a(4),dye=a(3),own={value:0},u={box:{value:new T.Vector4(m.info.low,m.info.span,0,0)},crown:{value:new T.Vector4(s.metres,s.top,0,0)},breeze,reach:own},shapes:T.InstancedBufferGeometry[]=[],meshes:T.Mesh[]=[]
+  const a=(n:number)=>{const q=new T.InstancedBufferAttribute(new Float32Array(n*room),n);q.setUsage(T.DynamicDrawUsage);return q},place=a(4),shape=a(4),dye=a(3),own={value:0},u={box:{value:new T.Vector4(m.info.low,m.info.span,0,0)},crown:{value:new T.Vector4(s.metres,s.top,0,0)},breeze,breath,reach:own},shapes:T.InstancedBufferGeometry[]=[],meshes:T.Mesh[]=[]
   for(const leafy of [false,true]){
    const g=new T.InstancedBufferGeometry(),set=leafy?m.crown:m.wood;for(const k of Object.keys(set))g.setAttribute(k,set[k]);g.setIndex(leafy?m.quads:m.index);g.setAttribute('place',place);g.setAttribute('shape',shape);g.setAttribute('dye0',dye);g.instanceCount=0
    const o=new T.Mesh(g,leafy?leaves(m,u,s.through):timber(m,u));o.name=(leafy?'Leaves · ':'Wood · ')+s.name;o.frustumCulled=false;o.visible=false;group.add(o);shapes.push(g);meshes.push(o)

@@ -1,5 +1,6 @@
 import {wake,wakeShader} from './wake'
 import * as T from 'three'
+import {breath,windShader} from './nature/wind'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 
 // Beds, ferns and planters built from photographs of real plants. Every kind
@@ -57,6 +58,8 @@ const sway=`
   float loose=color.a*color.a*.05*air.y,wave=air.x*2.1+dot(stand[3].xz,vec2(.29,.47))+dot(position.xz,vec2(1.7,2.3));
   vec3 push_=vec3(cos(air.z),0.,sin(air.z))*loose*(.6+.4*sin(wave))+vec3(sin(wave*2.7),.35*sin(wave*3.3),cos(wave*2.3))*loose*.16;
   #ifdef SEASON
+  // The gust that bows the grass bows them too, tall ones most.
+  {float g_=gustAt(stand[3].xz,air.x);push_.xz+=breath.xy*g_*color.a*color.a*.17*(1.+.35*sin(wave*1.3));}
   // Stems give way to a passing horse.
   {vec2 b=bow(stand[3].xz)*clamp(position.y*length(stand[1].xyz),0.,1.2)*.9;push_.xz+=b;push_.y-=dot(b,b)*.5;}
   #else
@@ -81,8 +84,8 @@ const lit=`
 function leafage(map:T.Texture,air:T.IUniform,season=false){
  const mat=new T.MeshStandardMaterial({map,side:T.DoubleSide,roughness:.72,vertexColors:true})
  mat.onBeforeCompile=s=>{
-  Object.assign(s.uniforms,{air,...stirred});if(season)s.uniforms.wake=wake
-  s.vertexShader=(season?wakeShader:'')+'#ifdef SEASON\nattribute vec3 season;\n#else\nattribute vec3 dyeMain,dyeOther;\n#endif\nuniform vec3 air;uniform vec4 landed,passing;varying vec4 leafy;varying vec3 petal;\n'+s.vertexShader
+  Object.assign(s.uniforms,{air,...stirred});if(season)Object.assign(s.uniforms,{wake,breath})
+  s.vertexShader=(season?wakeShader+windShader:'')+'#ifdef SEASON\nattribute vec3 season;\n#else\nattribute vec3 dyeMain,dyeOther;\n#endif\nuniform vec3 air;uniform vec4 landed,passing;varying vec4 leafy;varying vec3 petal;\n'+s.vertexShader
    .replace('#include <color_vertex>',`leafy=color;
     #ifdef SEASON
     petal=season;
@@ -97,8 +100,14 @@ function leafage(map:T.Texture,air:T.IUniform,season=false){
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec4 leafy;varying vec3 petal;')
    .replace('#include <lights_physical_pars_fragment>','#include <lights_physical_pars_fragment>\n'+lit)
    .replace('#include <map_fragment>',`
-    vec4 c=texture2D(map,vMapUv);
-    vec2 span=fwidth(vMapUv)*vec2(textureSize(map,0));float level=max(0.,log2(max(span.x,span.y)));
+    // Wild plants stay a step finer: a frond of fern would close to one broad leaf.
+    #ifdef SEASON
+    const float finer=1.25;
+    #else
+    const float finer=0.;
+    #endif
+    vec4 c=texture2D(map,vMapUv,-finer);
+    vec2 span=fwidth(vMapUv)*vec2(textureSize(map,0));float level=max(0.,log2(max(span.x,span.y))-finer);
     float solid=c.a*(1.+.2*level),dither=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
     if((solid-.42)/max(fwidth(solid),.1)+.5<.25+.5*dither)discard;
     #ifdef SEASON
