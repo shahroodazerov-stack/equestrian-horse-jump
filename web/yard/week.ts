@@ -1,11 +1,11 @@
 // One week in the yard. What you did not do yourself, the groom has done well
 // enough: nothing here waits for the player, and nothing punishes a week away.
 import {bell} from '../../content/people'
-import {clamp,drawn,remember,temper,tempers,tenth,write,type Life,type Moment} from './life'
+import {clamp,drawn,feeling,remember,temper,tempers,tenth,write,type Life,type Moment} from './life'
 import {needs,trusted,worthOf} from './care'
-import {heightOf} from './growth'
+import {heightOf,homebred} from './growth'
 import {spared,watch} from './health'
-import {awayDays,day,inHand,planFor} from './training'
+import {awayDays,day,eased,inHand,planFor} from './training'
 
 // What the week was, as the career knows it. `plan` is rest, flatwork or
 // jumping at home, unless the horse has a plan of your own. `rounds` were ridden
@@ -15,7 +15,7 @@ export type Week={away:boolean,rounds:number,tall:number,plan:number,vet?:number
 export function pass(was:Life,w:Week,at:Moment):Life{
  const l=structuredClone(was),b=l.body,seen=l.did?.[0]===at?l.did[1]:0,cm=heightOf(l.skill)
  // --- Seven days, as planned or as the groom had to change them
- const plan=planFor(l,w.plan),days=w.away?awayDays(Math.round(w.rounds)):spared(l,plan,at).map(k=>[k,0] as [number,number])
+ const plan=planFor(l,w.plan),days=w.away?awayDays(Math.round(w.rounds)):spared(l,eased(l,plan,w.plan),at).map(k=>[k,0] as [number,number])
  if(l.own!==clamp(w.plan,0,2))delete l.own
  l.plan=[...plan]
  for(const [k,rounds] of days)day(l,k,at,{vet:w.vet,tall:w.tall,rounds})
@@ -44,16 +44,25 @@ export function observe(l:Life,at:Moment):void{
  let n=r()*list.reduce((t,q)=>t+q[2],0);const [what,much]=list.find(q=>(n-=q[2])<0)??list[0]
  if(!l.diary.slice(-5).some(e=>e[2]===what))write(l,at,'seen',what,much,Math.floor(Math.abs(bell(r))*1e4)%997)
 }
-// What a ride leaves behind. The show asks this once a round is over.
-export type Ridden={faults:number,falls:number,stops:string[],over:string[],rubs:number,kind:number}
+// What a ride leaves behind. It is asked once a round is over. `done` is a round
+// that was ridden to the end, `kind` the mode of the course, 1 being dressage.
+export type Ridden={done:boolean,faults:number,falls:number,stops:string[],over:string[],rubs:number,kind:number,where?:string,tall?:number}
 export function ridden(was:Life,q:Ridden,at:Moment):Life{
  const l=structuredClone(was)
+ // The first class of a horse that was brought up here is a day for the diary.
+ if(q.where&&homebred(l)&&!l.diary.some(e=>e[1]==='first'))write(l,at,'first',q.where,q.tall??0)
  if(q.falls){trusted(l,-5);write(l,at,'fell')}
- else if(!q.faults&&!q.stops.length){trusted(l,1.3);write(l,at,'clear')}
- else if(q.stops.length)trusted(l,-.9*q.stops.length)
- else trusted(l,.35)
+ else if(q.kind===1)trusted(l,q.done?.35:0)
+ else if(q.stops.length){trusted(l,-.9*Math.min(3,q.stops.length));write(l,at,'stopped',q.stops[0],q.stops.length)}
+ else if(q.done&&!q.faults){trusted(l,1.3);write(l,at,'clear',...(q.where?[q.where,q.tall??0]:[]))}
+ else if(q.done)trusted(l,.35)
  // Fear of a kind of fence grows with a stop and heals with every quiet jump.
- for(const k of new Set(q.stops))remember(l,k,-16-(50-temper(l,'bold'))*.12,at)
- for(const k of new Set(q.over))if(!q.stops.includes(k)&&(l.fears.includes(k)||l.memory.some(m=>m[0]===k&&m[1]<0)))remember(l,k,7,at)
+ for(const k of new Set(q.stops))remember(l,k,-16-(50-temper(l,'bold'))*.12-(q.falls?14:0),at)
+ for(const k of new Set(q.over))if(!q.stops.includes(k)&&(l.fears.includes(k)||l.memory.some(m=>m[0]===k&&m[1]<0))){
+  // As it stood when the horse last met one. What time alone has healed is told
+  // on the day when it shows.
+  const last=l.memory.find(m=>m[0]===k)?.[2]??at,before=feeling(l,k,last);remember(l,k,7,at)
+  if(before<-15&&feeling(l,k,at)>=-15)write(l,at,'easy',k)
+ }
  return l
 }

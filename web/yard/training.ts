@@ -14,9 +14,12 @@ export type {Seven}
 export type Form=[fit:number,tired:number,used:number,days:string]
 const letter=(k:number)=>k.toString(36),two=(n:number)=>Math.round(n*100)/100,mean=(v:readonly number[])=>v.reduce((n,q)=>n+q,0)/v.length
 const keeps=(days:number)=>Math.exp(-1/days),slowly=keeps(slow),fast=keeps(quickly)
-// A horse that nobody has watched yet has been doing what its plan says.
+// A horse that nobody has watched yet has been ridden by somebody, whatever the
+// plan on its door says today. A youngster in the field has not.
 export function formOf(l:Life):Form{
  if(l.form)return l.form
+ const ridden=l.skill[3]>=20&&l.plan.reduce((n,k)=>n+(work[k]??work[0]).load,0)<200
+ if(ridden)return formOf({...l,plan:[...presets[1]]})
  const load=mean(l.plan.map(k=>(work[k]??work[0]).load)),limb=mean(l.plan.map(k=>(work[k]??work[0]).limb)),days=l.plan.map(letter).join('')
  return [two(load),two(load),two(limb),days+days]
 }
@@ -24,7 +27,7 @@ export const lastDays=(l:Life)=>[...formOf(l)[3]].map(c=>parseInt(c,36)).filter(
 // How much work a horse can turn into fitness. The rest only makes it tired.
 export const carries=(l:Life,at:Moment)=>{const y=(at-l.born)/52;return (28+.32*l.skill[1])*(y<4?.55:y<5?.75:y<7?.9:1)}
 // What a horse has in hand: +1 rested and fit, 0 in balance, -1 empty.
-export const inHand=(l:Life)=>{const [fit,tired]=formOf(l);return clamp((fit-tired)/Math.max(18,fit),-1,1)}
+export const inHand=(l:Life)=>{const [fit,tired]=formOf(l);return clamp((fit-tired)/Math.max(26,fit),-1,1)}
 const line=(points:readonly (readonly [number,number])[],x:number)=>{let i=1;while(i<points.length-1&&x>points[i][0])i++;const [a,b]=points[i-1],[c,d]=points[i];return b+(d-b)*clamp((x-a)/(c-a),0,1)}
 // Work builds a horse that has something in hand. It builds nothing in a tired
 // one, and takes something away from one that is empty.
@@ -118,6 +121,12 @@ export function readiness(l:Life,at:Moment):Ready{
 export const sayReady=(r:Ready,name:string):string=>states[r.state](name)
 export const sayWhy=(r:Ready,name:string):string[]=>r.why.map(([k,good])=>whys[k][good?0:1](name))
 
+// How fresh the career may call it. Its week gives back so many points whatever
+// was done in it, and this takes the rest away again: a horse with nothing in
+// hand starts tired, and with it the riding of revision 21, which knows nothing
+// else of a horse, feels the week. In balance and rested it costs nothing.
+export const freshest=(l:Life)=>Math.round(clamp(line([[-.9,30],[-.55,52],[-.34,72],[-.16,92],[-.05,100],[1,100]],inHand(l))-clamp(58-l.body.legs)*.5,20,100))
+
 // What the ride reads on that day. `settled` in record.ts says what the horse
 // can do, and this adds how it is today.
 const whole=(n:number)=>Math.round(clamp(n))
@@ -131,6 +140,9 @@ export function tuned(r:HorseRecord,l:Life,at:Moment):HorseRecord{
 // The plan that stands on the door. A plan of your own lasts until you choose
 // another one, or press one of the three plans on the page of the week.
 export const planFor=(l:Life,plan:number):Seven=>l.own===clamp(plan,0,2)?[...l.plan] as Seven:[...presets[clamp(plan,0,2)]] as Seven
+// A horse that comes back from the field is not put to a full week at once. The
+// groom knows that without being told. Somebody with a plan of his own does not.
+export const eased=(l:Life,days:Seven,plan:number):Seven=>l.own!==undefined||formOf(l)[0]>=23||nearest(days)===0?days:plan===2?[0,2,8,0,4,8,0]:[0,2,8,0,2,8,0]
 // Which of the three it comes closest to, for the page that knows only those.
 export const nearest=(days:readonly number[])=>days.filter(k=>k===4||k===6).length>1?2:days.filter(k=>k>1&&k!==9).length<2?0:1
 export function write7(l:Life,days:Seven):[life:Life,plan:number]{const plan=nearest(days);return [{...l,plan:[...days] as Life['plan'],own:plan},plan]}

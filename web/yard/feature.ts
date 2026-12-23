@@ -1,14 +1,22 @@
 // The yard says here what it adds to the game.
+import {barredFor} from '../../content/yard/breeding'
+import {app} from '../app/state'
+import {onRide} from '../app/ride/listen'
+import type {State} from '../career'
 import {moment} from './life'
 import {hooks} from './hooks'
-import {keep,lifeOf,settle} from './record'
-import {pass} from './week'
+import {keep,lifeOf} from './record'
+import {afterRide,afterWeek,kept,settleUp} from './calendar'
 import './pages/yard'
 
 // The yard has no season of its own to ask for, so it counts the years behind it.
 const seasonOf=(y:{books?:unknown[]})=>Math.max(1,y.books?.length??1)
 hooks.record=(y,h)=>{const at=moment(seasonOf(y as {books?:unknown[]}),y.week);return keep(y,{...h},lifeOf(y,h,at),at).record!}
 hooks.week=(y,season,away)=>{
- settle(y,season);const at=moment(season,y.week)
- for(const h of y.horses){const gone=away.includes(h.id);keep(y,h,pass(lifeOf(y,h,at),{away:gone,rounds:gone?3:0,tall:1,plan:h.plan,vet:y.works.care??0},at),at)}
+ afterWeek(y as State,season,away)
+ // Hay for those in the field. A career that is played by a script pays itself.
+ const c=app.disk?.career;if(c?.state===y)settleUp(c)
 }
+hooks.barred=(y,h,season)=>{const why=kept(y as State,h as State['horses'][number],season);return why?barredFor(why,h.name):''}
+// The round is told before the career has booked it, while its ticket is open.
+onRide({end:ride=>{if(ride.c.entry)afterRide(app.disk?.career,ride)}})

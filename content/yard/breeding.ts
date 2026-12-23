@@ -34,6 +34,8 @@ export const reasons:Record<string,(name:string)=>string>={
  last:()=>tr`You would have nothing to ride.`,
  taught:n=>tr`One new thing a week is enough for ${n}.`
 }
+// Why a horse has to stay at home this week, for the page of a show.
+export const barredFor=(why:'infoal'|'foal'|'ill',n:string)=>why==='ill'?tr`${n} is not well and stays at home.`:why==='infoal'?tr`${n} is in foal and has nothing to do at a show any more.`:tr`${n} has a foal at foot. One of them would have to stay behind, and neither will.`
 // What has happened, for the board in the tack room. One line each.
 export type NewsLine=(name:string,...more:(string|number)[])=>string
 export const news:Record<string,NewsLine>={

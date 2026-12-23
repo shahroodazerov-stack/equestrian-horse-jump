@@ -6,6 +6,7 @@ import {horseOf} from '../../content/wardrobe'
 import {wardrobe} from '../wardrobe'
 import {buildOf,clamp,moment,sound,traitsOf,type Life,type Moment} from './life'
 import {lifeFor} from './origin'
+import {tuned} from './training'
 
 // As much of the career and its horses as is needed here.
 export type Kept={id:number,name:string,look:number,sex:number,age:number,grade:number,scope:number,fit?:number,rides?:number,clear?:number,record?:HorseRecord}
@@ -19,7 +20,10 @@ export function lifeOf(y:{seed:number},h:Kept,at:Moment):Life{
 }
 const whole=(n:number)=>Math.round(clamp(n))
 // What it was born with stands under traits, what it has learned under training.
-export function settled(r:HorseRecord,l:Life,at:Moment):HorseRecord{
+// And how it is today lies over both: the last seven days are felt in the ride.
+export const settled=(r:HorseRecord,l:Life,at:Moment):HorseRecord=>tuned(able(r,l,at),l,at)
+// Without the last week: what this horse can do on an ordinary day.
+export function able(r:HorseRecord,l:Life,at:Moment):HorseRecord{
  const now=traitsOf(l,at),born=traitsOf({...l,skill:[l.cap[0],l.skill[1],l.cap[2],l.skill[3],l.cap[4],l.skill[5]]},at),[strength,,supple,rideable,technique]=l.skill,b=l.body
  const sore=clamp(60-b.legs)*.6,dull=clamp(Math.abs(b.weight-50)-12)*.5,hurt=b.hurt&&b.hurt[1]>at?b.hurt:undefined
  return {...r,traits:{power:born.power,scope:born.scope,care:now.care,courage:now.courage,temper:now.temper,stamina:now.stamina,stride:now.stride},

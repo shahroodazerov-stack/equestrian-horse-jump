@@ -10,7 +10,7 @@ import {moment,sound,temper,type Life} from '../../web/yard/life'
 import {lifeFor} from '../../web/yard/origin'
 import {within} from '../../web/yard/growth'
 import {settled} from '../../web/yard/record'
-import {advise,awayDays,carries,day,formOf,inHand,lastDays,nearest,planFor,readiness,sayReady,sayWhy,train,tuned,write7} from '../../web/yard/training'
+import {advise,awayDays,carries,day,formOf,inHand,lastDays,nearest,planFor,readiness,sayReady,sayWhy,train,write7} from '../../web/yard/training'
 import {answer,ill,signsOf,spared,visit} from '../../web/yard/health'
 import {pass} from '../../web/yard/week'
 
@@ -19,7 +19,7 @@ const at=moment(2,10),horse=(i:number,more={})=>({id:i,look:i%6,age:6+i%8,scope:
 const lives=Array.from({length:120},(_,i)=>lifeFor(horse(i),7+i,at)),ready=(l:Life,days:readonly number[])=>readiness(train(l,days,at),at+1)
 // In work for three weeks before anything is measured.
 const inWork=(l:Life)=>[0,1,2].reduce(q=>train(q,[0,2,5,8,2,4,0],at),l),fit=lives.map(inWork)
-const total=(l:Life,when=at+1)=>{const m=mountOf(tuned(settled(recordOf({id:1,name:'x',look:l.frame,sex:0,age:8},7),l,when),l,when));return mean([m.strength,m.suppleness,m.rideability,m.technique,m.care,m.courage,m.stamina])}
+const total=(l:Life,when=at+1)=>{const m=mountOf(settled(recordOf({id:1,name:'x',look:l.frame,sex:0,age:8},7),l,when));return mean([m.strength,m.suppleness,m.rideability,m.technique,m.care,m.courage,m.stamina])}
 
 // --- The table -------------------------------------------------------------------------
 assert.equal(kinds.length,10);assert.deepEqual(kinds.map(k=>k.key),['field','walk','flat','gallop','poles','hill','course','lunge','hack','box'],'The numbers of the save never change')
@@ -59,7 +59,7 @@ assert.deepEqual([1,3,7].map(n=>awayDays(n).reduce((s,q)=>s+q[1],0)),[1,3,7]);fo
  for(const l of best){const r=readiness(l,at+1);assert.ok(sayReady(r,'Thalia').includes('Thalia'));for(const s of sayWhy(r,'Thalia'))assert.ok(s.length>5&&!/undefined/.test(s));assert.ok(Object.values(r.by).every(n=>n>=-12&&n<=9));assert.deepEqual(readiness(JSON.parse(JSON.stringify(l)),at+1),r)}
  const shown=new Set(best.flatMap(l=>readiness(l,at+1).why.map(q=>q[0])));assert.ok(shown.size>=6,'Different reasons for different horses: '+[...shown])
  // The record stays one that the save takes, and the horse can be read from it again.
- const r=tuned(settled(recordOf({id:3,name:'x',look:0,sex:0,age:8},7),best[0],at),best[0],at);assert.deepEqual(checkedRecord(JSON.parse(JSON.stringify(r))),r)
+ const r=settled(recordOf({id:3,name:'x',look:0,sex:0,age:8},7),best[0],at);assert.deepEqual(checkedRecord(JSON.parse(JSON.stringify(r))),r)
  say('| Horse | Week | State | Score | Legs | In hand | Why |','| --- | --- | --- | ---: | ---: | ---: | --- |',...six.flatMap((k,i)=>{const l=inWork(lifeFor({...horse(i,{age:9,scope:155,grade:130}),id:0,look:i},7,at));return ([['groom',presets[1]],[advise(l,at,'show').key,advise(l,at,'show').days],['grass',presets[0]],['hard',[2,6,4,3,6,4,3]]] as [string,Seven][]).map(([n,d])=>{const q=train(l,d,at),r=readiness(q,at+1);return '| '+[k.name,n,r.state,r.score,q.body.legs.toFixed(0),inHand(q).toFixed(2),sayWhy(r,k.name).join(' ')].join(' | ')+' |'})}),'')
 }
 // --- The plan on the door ------------------------------------------------------------------------------
