@@ -387,3 +387,21 @@ tr.me .move{color:inherit}
 .wayon li small{color:var(--soft)}
 .wayon.short{border-left:2px solid #b8604a;padding-left:1rem;margin-top:.9rem}
 .wayon.short p{margin:0 0 .35em}
+/* A horse of the market. */
+.gap small{font:430 1rem/1 'Archivo Variable',Arial,sans-serif;color:var(--soft);margin-left:.6em}
+.lot .bid{margin-bottom:1.2rem}
+.lot .advert{padding:.9rem 1.2rem;margin:0 0 1rem;background:#f7f0dc;box-shadow:0 0 0 1px #6b4d2a2e,0 .3rem .9rem #3a27121f}
+.lot .advert p{margin:0;font:500 1.22rem/1.5 var(--serif);color:#2b221b}
+.steps{list-style:none;margin:0 0 1.1rem;padding:0}
+.steps li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.2rem 1.2rem;align-items:center;padding:.5rem 0;border-top:1px solid var(--line)}
+.steps li:last-child{border-bottom:1px solid var(--line)}
+.steps b{font-weight:640}
+.steps p{margin:.05rem 0 0}
+.steps .says{font-size:1.1rem}
+.steps .two{display:grid;gap:.3rem;justify-items:stretch}
+.bid .sum{display:flex;align-items:baseline;gap:.9rem;margin:0 0 .3rem}
+.bid .sum b{font:600 2.2rem/1.1 var(--serif);letter-spacing:-.02em;color:var(--white)}
+.bid .sum s{color:var(--soft)}
+.bid .offer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1.2rem;align-items:center}
+.bid .offer input{width:100%}
+.market td small{display:block;color:var(--soft)}

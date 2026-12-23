@@ -17,7 +17,7 @@ export const turnover=(deep:boolean,l:Lang=tongue())=>l==='de'?'Preise, Boxen un
 
 // --- The way back from nothing -----------------------------------------------------
 export type WayKind='dealer'|'half'|'back'|'swap'|'sale'|'loan'
-const sum=(n:number,l:Lang)=>l==='de'?Math.round(n).toLocaleString('de-DE')+'\u00a0€':'€'+Math.round(n).toLocaleString('en-GB')
+const sum=(n:number,l:Lang)=>l==='de'?Math.round(n).toLocaleString('de-DE')+'\u00a0€':'€'+Math.round(n).toLocaleString('en-GB').replace(/,/g,'\u00a0')
 export const wayName:Record<WayKind,Say>={loan:{en:'A horse on loan',de:'Ein geliehenes Pferd'},dealer:{en:'A week at the dealer’s',de:'Eine Woche beim Händler'},half:{en:'Sell half of the horse',de:'Das halbe Pferd verkaufen'},back:{en:'Buy your half back',de:'Deine Hälfte zurückkaufen'},swap:{en:'Give the horse for a younger one',de:'Das Pferd gegen ein jüngeres geben'},sale:{en:'Sell a horse',de:'Ein Pferd verkaufen'}}
 export function wayText(k:WayKind,n:number,horse:string,l:Lang=tongue(),other=''):string{
  const de=l==='de',s=sum(n,l)

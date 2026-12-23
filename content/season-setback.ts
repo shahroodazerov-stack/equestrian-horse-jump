@@ -25,7 +25,7 @@ export type StepKind='wait'|'other'|'smaller'|'loan'|'market'|'ground'|'treat'|'
 export const stepName:Record<StepKind,Say>={
  wait:{en:'Wait',de:'Warten'},other:{en:'Another horse',de:'Ein anderes Pferd'},smaller:{en:'One class lower',de:'Eine Klasse tiefer'},loan:{en:'A horse on loan',de:'Ein geliehenes Pferd'},market:{en:'Look for one',de:'Eins suchen'},
  ground:{en:'Teach from the ground',de:'Vom Boden aus unterrichten'},treat:{en:'Have it treated',de:'Behandeln lassen'},work:{en:'Work',de:'Arbeit'},live:{en:'Ride what it can do',de:'Reiten, was es kann'},sell:{en:'Sell',de:'Verkaufen'},school:{en:'It stays and teaches',de:'Es bleibt und unterrichtet'}}
-const sum=(n:number,l:Lang)=>l==='de'?Math.round(n).toLocaleString('de-DE')+'\u00a0€':'€'+Math.round(n).toLocaleString('en-GB')
+const sum=(n:number,l:Lang)=>l==='de'?Math.round(n).toLocaleString('de-DE')+'\u00a0€':'€'+Math.round(n).toLocaleString('en-GB').replace(/,/g,'\u00a0')
 export type Words={horse?:string,week?:number,city?:string,n?:number,tall?:number,flaw?:Flaw}
 export function stepText(k:StepKind,w:Words,l:Lang=tongue()):string{
  const de=l==='de',h=w.horse??'',s=sum(w.n??0,l),to=w.city?de?` Das erste Turnier danach ist ${w.city}.`:` The first show after that is ${w.city}.`:''

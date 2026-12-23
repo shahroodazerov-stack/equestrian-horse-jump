@@ -79,7 +79,7 @@ export function lookText(w:Look,f:Flaw|undefined,l:Lang=tongue()):string{
  return by[f][l]
 }
 // --- The price ------------------------------------------------------------------------
-const euro=(n:number,l:Lang)=>l==='de'?Math.round(n).toLocaleString('de-DE')+'\u00a0€':'€'+Math.round(n).toLocaleString('en-GB')
+const euro=(n:number,l:Lang)=>l==='de'?Math.round(n).toLocaleString('de-DE')+'\u00a0€':'€'+Math.round(n).toLocaleString('en-GB').replace(/,/g,'\u00a0')
 export type Reply='yes'|'counter'|'last'|'no'|'gone'
 export function offerText(r:Reply,sum:number,l:Lang=tongue()):string{
  const de=l==='de',s=euro(sum,l)

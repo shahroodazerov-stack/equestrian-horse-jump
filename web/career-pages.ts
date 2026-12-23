@@ -25,6 +25,8 @@ import {settle} from './career/story'
 import {talker} from './career/talk'
 import {passedText,reasons,weekPage} from './career/week'
 import {prizePage,ribbon,type Prize} from './career/pages/prize'
+import * as M from './career/market'
+import {least,lotPage,told,type Told} from './career/pages/market'
 import {back as harmed} from './career/harm'
 import {setback} from './career/setback'
 import {wayOn,wentWrong} from './career/pages/setback'
@@ -67,6 +69,9 @@ const list=[tr`Week`,tr`Calendar`,tr`Horses`,tr`Rankings`,tr`Record`]
 
 export function careerPages(h:Host){
  let all=false,tab=0,sub:Record<number,number>={},picked='',taking:number[]=[],mount=0,rider=-1,verdict:K.Verdict|undefined,filter=0,sure='',back='home',own=0,leaf:number|undefined
+ // The horse of the market that is looked at, what was said about it, what you would
+ // offer, and the three fences that are being ridden with it.
+ let lot=-1,heard:Told={},bid=0,trying:{i:number,out?:{say:string[]}}|undefined
  // How much of the show is ridden, chosen before the journey, and the warm-up that
  // is being ridden or was just ridden.
  let much:Much='all',warming:{w:W.Warm,h:number,met:number,out?:W.Warmed}|undefined
@@ -94,6 +99,8 @@ export function careerPages(h:Host){
  const bar=(n:number,low=0)=>`<span class="gauge${n<low?' low':''}" style="--v:${Math.round(n)}%"></span>`
  const spent=(a:Record<string,number>)=>`<div class="figs sums">${[...lines,'tack' as const].filter(k=>a[k]).map(k=>fig(lineOf(k),(a[k]>0?'+':'')+money(a[k]))).join('')}</div>`
  const fig=(k:string,v:string,note='')=>`<div class="fig"><span>${k}</span><b>${v}</b>${note?`<small>${note}</small>`:''}</div>`
+ // The canter of the horse itself, 0 even, 1 long, 2 short.
+ const strideOf=(q:K.Horse)=>{const n=K.recordFor(state(),q).traits.stride;return n>=60?1:n<=40?2:0}
  const primary=(a:string,text:string)=>btn(a,text,'primary')
  // Every page of the career carries the same bar: money, ranking, sections.
  function frame(title:string,kicker:string,body:string,actions:string,ground:string,kind='',bars=true){
@@ -288,6 +295,7 @@ export function careerPages(h:Host){
  }
  // Called from the results page of the game.
  function finished(r:Ride,c:Course){
+  if(trying&&!trying.out){trying.out=M.tried(life(),trying.i,r.events)??{say:[]};heard.ride=trying.out.say;return[]}
   if(warming&&!warming.out){warming.out=now().warmed(warming.h,warming.w,r.events);return[]}
   const t=K.ticket(life());if(!t)return
   let part:number|undefined
@@ -297,6 +305,7 @@ export function careerPages(h:Host){
  }
  let tired=0
  function after(){
+  if(trying?.out)return {wide:false,facts:'',body:'',voice:`<div class="talk"><div><h4>Hanneke Boswinkel</h4>${trying.out.say.map(l=>`<p class="says">${l}</p>`).join('')}</div></div>`,actions:primary('c-tried',tr`Back to ${state().market[trying.i]?.name??tr`the market`}`)}
   if(warming?.out){
    const o=warming.out,w=warming.w
    return {wide:false,facts:`<div class="stat"><span class="tiny">${tr`Goals`}</span><strong>${tr`${o.n} of ${o.of}`}</strong></div>`,body:'',
@@ -348,15 +357,25 @@ export function careerPages(h:Host){
 
  // --- Horses ------------------------------------------------------------------------
  function horses(){
-  const c=life(),y=state(),n=sub[2]??0;tab=2;back='home';h.page('career','home')
+  const c=life(),y=state(),n=sub[2]??0;tab=2;back='home';h.page('career','home');redraw=horses
   const away=y.visit?`<p>${tr`You can buy, sell and build when you are back from the show.`}</p>`:''
   const builds=[tr`Even stride`,tr`Long stride`,tr`Short stride`]
-  const mine=()=>`${y.horses.map(q=>`<div class="horse">${head(q.look)}<div class="who"><h3><button class="link" data-act="c-horse${q.id}">${q.name}</button></h3><small>${tr`${q.age} years, ${K.sexes[q.sex]}, ${builds[K.buildOf(q)].toLowerCase()}`}</small><small>${q.rides?tr`${many(q.rides,'round')}, ${q.clear} clear, ${many(q.wins,'win')}`:tr`Not started yet`}</small></div>
+  const mine=()=>`${y.horses.map(q=>`<div class="horse">${head(q.look)}<div class="who"><h3><button class="link" data-act="c-horse${q.id}">${q.name}</button></h3><small>${tr`${q.age} years, ${K.sexes[q.sex]}, ${builds[strideOf(q)].toLowerCase()}`}</small><small>${q.rides?tr`${many(q.rides,'round')}, ${q.clear} clear, ${many(q.wins,'win')}`:tr`Not started yet`}</small></div>
    <div class="figs">${fig(tr`Ready for`,m(q.grade),q.grade<Math.min(q.scope,K.ripe(q.age))?many(K.roundsFor(q.grade)-q.good,'good round')+' to '+m(q.grade+5):q.grade>=q.scope?'Full height reached':'Enough at '+q.age+' years')}${fig(tr`Outlook`,K.outlook(q))}<div class="fig"><span>${tr`Freshness`}</span><b>${pct(q.fresh)}</b>${bar(q.fresh,60)}</div><div class="fig"><span>${tr`Fitness`}</span><b>${pct(q.fit)}</b>${bar(q.fit)}</div>${fig(tr`Last rounds`,q.form||tr`None`,q.won?money(q.won)+' won':'')}</div>
    <div class="deal"><small class="muted">${tr`Week at home`}</small><select data-plan="${q.id}" aria-label="${tr`Week at home for ${q.name}`}">${K.plans.map((p,i)=>`<option value="${i}"${i===q.plan?' selected':''}>${p}</option>`).join('')}</select>${memory().horses[q.id]?.owner?`<small class="muted">${tr`Not yours to sell`}</small>`:y.horses.length>1&&!y.visit?btn('c-sell'+q.id,sure==='sell'+q.id?tr`Sell for ${money(K.saleOf(q))}?`:tr`Sell`,'link'):''}</div></div>`).join('')}<p>${tr`Freshness falls with every round and every journey and comes back at home. A horse that is not fresh starts the round with fatigue. A fit horse tires less and recovers sooner. A horse moves up after good rounds, four faults at most, at a class within 10 cm of its height.`}</p>${y.gone.length?`<span class="tag">${tr`No longer here`}</span><table class="ledger">${y.gone.slice(-8).reverse().map(g=>row([g.name,g.why,many(g.rides,'round'),many(g.wins,'win'),money(g.won)])).join('')}</table>`:''}`
-  const market=()=>`<p>${y.horses.length>=K.boxes(y)?tr`All ${K.boxes(y)} boxes are taken. Build another or sell a horse first.`:tr`New horses are shown every four weeks. You have ${many(K.boxes(y)-y.horses.length,'free box','free boxes')}.`}</p>${table([tr`Horse`,'>'+tr`Age`,tr`Stride`,'>'+tr`Ready for`,tr`Outlook`,'>'+tr`Fitness`,'>'+tr`Price`,''],y.market.map((q,i)=>`<tr><td><span class="hl">${head(q.look)}<span><b>${q.name}</b><small>${K.sexes[q.sex]}<i>${tr`, ${q.age} years, ${builds[K.buildOf(q)].split(' ')[0].toLowerCase()} stride. Ready for ${m(q.grade)}, outlook ${K.outlook(q)}.`}</i></small></span></span></td><td>${q.age}</td><td>${builds[K.buildOf(q)].split(' ')[0]}</td><td>${m(q.grade)}</td><td>${K.outlook(q)}</td><td>${pct(q.fit)}</td><td>${money(q.paid)}</td><td>${!y.visit&&y.horses.length<K.boxes(y)?c.cash>=q.paid?btn('c-buy'+i,sure==='buy'+i?tr`Buy ${q.name}?`:tr`Buy`,sure==='buy'+i?'secondary':'link'):`<small>${tr`Too dear`}</small>`:''}</td></tr>`),tr`Horses for sale`,'market')}`
+  const market=()=>`<p>${y.horses.length>=K.boxes(y)?tr`All ${K.boxes(y)} boxes are taken. Build another or sell a horse first.`:tr`New horses are shown every four weeks. You have ${many(K.boxes(y)-y.horses.length,'free box','free boxes')}.`}</p>${table([tr`Horse`,'>'+tr`Age`,tr`Stride`,'>'+tr`Ready for`,tr`Outlook`,tr`Seller`,'>'+tr`Price`],y.market.map((q,i)=>{const k=y.talks?.[q.id],s=M.sight(c,i)!;return row([`<span class="hl">${head(q.look)}<span><b>${q.name}</b><small>${K.sexes[q.sex]}<i>${tr`, ${q.age} years, ${builds[strideOf(q)].split(' ')[0].toLowerCase()} stride. Ready for ${m(q.grade)}, outlook ${K.outlook(q)}.`}</i></small></span></span>`,q.age,builds[strideOf(q)].split(' ')[0],m(q.grade),K.outlook(q),`${s.title}${k?.out?`<small>${tr`Not for you`}</small>`:k?.found?`<small>${tr`Something was found`}</small>`:k?`<small>${tr`Looked at`}</small>`:''}`,k&&k.ask>q.paid?`<b>${money(q.paid)}</b><small><s>${money(k.ask)}</s></small>`:money(q.paid)],false,'c-lot'+i)}),tr`Horses for sale`,'market')}`
   const yard=()=>`${table(['',tr`Now`,tr`Next step`,'>'+tr`Cost`,''],K.works.map(w=>{const at=K.step(y,w.id),cost=w.cost[at];return row([`<b>${w.name}</b>`,w.does[at],cost?w.does[at+1]:'Complete',cost?money(cost):'',cost&&!y.visit?c.cash>=cost?btn('c-build'+w.id,sure==='build'+w.id?tr`Build for ${money(cost)}?`:tr`Build`,sure==='build'+w.id?'secondary':'link'):'<small>Too dear</small>':''])}),tr`Buildings`,'works')}<p>${tr`Keeping the yard costs ${money(K.upkeep(y))} a week with ${many(y.horses.length,'horse')}.`}</p>${y.sponsors.length?`<span class="tag">${tr`Supporters`}</span><table class="ledger supporters">${y.sponsors.map(s=>row([s.name,s.trade[0].toUpperCase()+s.trade.slice(1),money(s.week)+' a week',money(s.podium)+' for the first three','Until season '+s.until])).join('')}</table>`:''}`
   frame(tr`Horses`,`${nations[y.team].yard}, ${K.federation(y.team)}`,tabs([tr`In the stable`,tr`For sale`,tr`Buildings`],n,'c-sub')+away+[mine,market,yard][n](),n?'':btn('yard',tr`To the yard`,'primary'),'12','full')
+ }
+
+ // A horse of the market, with everything that can be done before it is bought.
+ function lotFor(){
+  const c=life(),y=state(),q=y.market[lot];if(!q){sub[2]=1;horses();return}
+  tab=2;back='career';h.page('career','c-sub1');redraw=lotFor;now().look(lot)
+  const builds=[tr`Even stride`,tr`Long stride`,tr`Short stride`],k=y.talks?.[q.id];heard=told(c,lot,heard);bid=Math.min(Math.max(bid||Math.round(q.paid*.9/100)*100,least(q,k?.ask??q.paid)),q.paid)
+  const free=y.horses.length<K.boxes(y),busy=!k?.tried&&!M.trial(c,lot)
+  frame(q.name,tr`${q.age} years, ${K.sexes[q.sex]}`,lotPage(c,lot,{head:head(q.look),said:heard,bid,busy,figs:fig(tr`Ready for`,m(q.grade))+fig(tr`Outlook`,K.outlook(q))+fig(tr`Stride`,builds[strideOf(q)].split(' ')[0])+fig(tr`Fitness`,pct(q.fit))+fig(tr`Seller`,M.sight(c,lot)!.title)}),
+   k?.out||y.visit?'':!free?`<p class="muted">${tr`All ${K.boxes(y)} boxes are taken.`}</p>`:c.cash<q.paid?`<p class="muted">${tr`Too dear for the account today.`}</p>`:primary('c-buy'+lot,sure==='buy'+lot?tr`Sign for ${q.name}?`:tr`Buy for ${money(q.paid)}`),'12','full')
  }
 
  // One horse: what it is, what it has done, and the book about it.
@@ -511,7 +530,16 @@ export function careerPages(h:Host){
    else if(is('take')){taking=taking.includes(n)?taking.filter(q=>q!==n):[...taking,n];again2(show)}
    else if(x==='travel'){const s=showOf(c.season,picked),t=s&&K.trip(c,s,taking.length),{why}=now().arrive(picked,taking,t?.lift?{km:t.km}:undefined,much);if(why)h.toast(why);else{mount=0;tab=0}go(show)}
    else if(is('much')){const s=showOf(c.season,picked),q=s&&W.scales(c,s,taking)[n];if(q)much=q.much;again2(show)}
-   else if(x==='ring'){const w=now().warmUp(mount),q=y.horses.find(q=>q.id===mount);if(!w||!q){show();return true}warming={w,h:mount,met:0};h.store();h.prime(w.course,q.look%3);h.ride(w.course,0,0)}
+   else if(x==='ring'){const w=now().warmUp(mount),q=y.horses.find(q=>q.id===mount);if(!w||!q){show();return true}trying=undefined;warming={w,h:mount,met:0};h.store();h.prime(w.course,q.look%3);h.ride(w.course,0,0)}
+   else if(is('lot')){if(lot!==n||!heard){heard={};bid=0}lot=n;lotFor()}
+   else if(is('test-')){
+    const w=x.slice(5)
+    if(w==='ride'){const t=M.trial(c,lot);if(!t){lotFor();return true}warming=undefined;trying={i:lot};h.store();h.prime(t.course,y.market[lot].look%3);h.ride(t.course,0,0);return true}
+    if(w==='ask')heard.ask=M.ask(c,lot)?.say;else if(w==='papers')heard.papers=M.papers(c,lot)?.say;else{const t=M.vet(c,lot,w as 'small'|'large');if(t)heard.vet=t.say}
+    go(()=>again2(lotFor))
+   }
+   else if(x==='bid'){const t=M.offer(c,lot,bid);if(t){heard.bid=t.say;heard.agreed=t.reply==='yes';bid=0}go(()=>again2(lotFor))}
+   else if(x==='tried'){trying=undefined;lotFor()}
    else if(is('horse')){own=n;leaf=undefined;ownPage()}
    else if(is('leaf')){leaf=n;again2(ownPage)}
    else if(is('mount')){mount=n;again2(show)}
@@ -520,14 +548,14 @@ export function careerPages(h:Host){
    else if(x==='scratch'){if(wasSure==='scratch'){const v=y.visit!;v.live=undefined;delete v.live;K.skip(c);go(show)}else{sure='scratch';starting();const b=ui.querySelector('[data-act=c-scratch]');if(b)b.textContent=tr`Withdraw? The fee is not returned.`}}
    else if(x==='leave'){const t=weekEnds();taking=[];picked='';go(week);if(t)h.toast(t)}
    else if(is('help')){h.setHelp(n);starting()}
-   else if(x==='ride'||x==='warm'){warming=undefined;const t=K.ticket(c);if(!t){show();return true}h.store();h.ride(K.rideOf(c,t),t.fatigue,x==='warm'?1:0)}
+   else if(x==='ride'||x==='warm'){warming=undefined;trying=undefined;const t=K.ticket(c);if(!t){show();return true}h.store();h.ride(K.rideOf(c,t),t.fatigue,x==='warm'?1:0)}
    else if(x==='next')starting()
    else if(x==='prize')prizeGiving()
    else if(x==='back'){warming=undefined;picked=y.visit?.show??picked;show()}
    else if(is('sheet'))classSheet(n)
    else if(x==='yes'||x==='no'){now().answer(x==='yes');go(week)}
    else if(is('sell')){if(wasSure===x){now().sell(n);go(horses)}else{sure=x;again2(horses)}}
-   else if(is('buy')){if(wasSure===x){now().buy(n);sub[2]=0;go(horses)}else{now().look(n);sure=x;again2(horses)}}
+   else if(is('buy')){if(wasSure===x){now().buy(n);sub[2]=0;go(horses)}else{now().look(n);sure=x;again2(redraw)}}
    else if(is('build')){if(wasSure===x){now().build(x.slice(5));go(()=>again2(horses))}else{sure=x;again2(horses)}}
    else if(is('who')){rider=n;sure='kept';again2(rankings);const b=ui.querySelector('.body');if(b&&b.scrollHeight>b.clientHeight+1)b.scrollTop=0}
    else if(x==='older'||x==='newer'){page+=x==='older'?1:-1;record()}
@@ -556,7 +584,7 @@ export function careerPages(h:Host){
   const met=W.count(q.w.goals,q.w.course,run.rec.events),n=met.filter(m=>m.met).length;if(n<=q.met)return
   q.met=n;h.tell(tr`${n} of ${met.length} goals`,2)
  }})
- ui.addEventListener('input',e=>{const s=e.target as HTMLInputElement;if(s.id!=='level')return;const n=dialled(s);if(ui.querySelector('#ridername'))draft.level=n;else if(state()){L.setLevel(life(),n);h.store()}})
+ ui.addEventListener('input',e=>{const s=e.target as HTMLInputElement;if(s.id==='bid'){bid=+s.value;s.style.setProperty('--v',(100*(bid-+s.min)/Math.max(1,+s.max-+s.min)).toFixed(1)+'%');const b=ui.querySelector('[data-act=c-bid]');if(b)b.textContent=tr`Offer ${money(bid)}`;return}if(s.id!=='level')return;const n=dialled(s);if(ui.querySelector('#ridername'))draft.level=n;else if(state()){L.setLevel(life(),n);h.store()}})
  ui.addEventListener('change',e=>{const s=e.target as HTMLSelectElement,id=Number(s.dataset?.plan);if(!s.dataset?.plan)return;const q=state().horses.find(p=>p.id===id);if(q){q.plan=+s.value;h.store()}})
  return {act,open,starting,after,
   finished(r:Ride,c:Course,end:number){tired=end;return finished(r,c)??[]},
