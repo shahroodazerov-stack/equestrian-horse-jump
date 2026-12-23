@@ -50,15 +50,16 @@ const strandCurve=(last:number)=>`
     strandT=normalize(p2.xyz-p1.xyz+(p2.xyz-p0.xyz)*.5*(1.-a)+(p3.xyz-p1.xyz)*.5*a);
     vec3 out_=mix(texelFetch(curves,ivec2(j+${last+1},int(place.x+.5)),0).xyz,texelFetch(curves,ivec2(j+${last+2},int(place.x+.5)),0).xyz,a);
     vec3 B=normalize(cross(strandT,out_)+vec3(1e-6)),N=cross(B,strandT);
-    float grow=smoothstep(.02,.30,f),loose=shape.y*grow*f;
+    // Wet, the strands of a lock draw together into one cord.
+    float wet=smoothstep(.12,.60,soakNow.x),grow=smoothstep(.02,.30,f)*(1.-.75*wet),loose=shape.y*grow*f;
     // Every strand keeps its place in the lock, waves a little of its own and at the edge breaks away.
-    float over=place.y*c.w*1.15+.0035*grow*sin(f*(11.+9.*place.w)+place.w*50.)+loose*(.034*place.y+.014*sin(f*7.+place.w*31.));
+    float over=place.y*c.w*1.15*(1.-.66*wet*smoothstep(.05,.5,f))+.0035*grow*sin(f*(11.+9.*place.w)+place.w*50.)+loose*(.034*place.y+.014*sin(f*7.+place.w*31.));
     float up=.0035+.0065*grow*place.z+.0025*grow*sin(f*13.+place.w*23.)+loose*(.030*place.z+.012*sin(f*9.+place.w*17.));
     vec3 p=c.xyz+B*over+N*up;
     strandN=normalize(N+B*place.y*.55);
     vec3 to=eye.xyz-p;float px=length(to)*eye.w;
     vec3 across=normalize(cross(strandT,to)+vec3(1e-6));
-    return p+across*position.y*max(.00042*shape.z*(1.-.7*f*f*f),px*.62*(1.-.45*smoothstep(.8,1.,position.x)));}`
+    return p+across*position.y*max(.00042*shape.z*(1.-.7*f*f*f),px*.62*(1.+.5*wet)*(1.-.45*smoothstep(.8,1.,position.x)));}`
 // own: colour comes with the vertices. solid: no gaps between the strands.
 // scalp: every strand starts at its own distance from the hairline, and a net
 // holds the bun. fine: edges fade over a pixel by multisampled coverage.
@@ -70,7 +71,9 @@ export function hairMaterial(o:Options){
   if(o.sway)shader.uniforms.sway=o.sway
   if(o.pied)shader.uniforms.patchAt={value:patchesOf(o.pied)}
   if(o.strand)Object.assign(shader.uniforms,{curves:o.strand.curves,eye:o.strand.eye})
-  shader.vertexShader=`varying vec2 lockAt;varying vec4 lockOf;${o.sway?'varying float under_;':''}${o.pied?'varying float bare_;'+patchwork:''}\n${o.own?o.strand?'varying vec3 flowAt;'+strandCurve(o.strand.last):'attribute vec3 uv1,flow;varying vec3 flowAt;':'attribute vec4 color;'}\n${o.sway?'uniform vec4 sway;':''}\n`+(o.strand?shader.vertexShader.replace('#include <color_vertex>','vColor.rgb=mix(rootDye,tipDye,position.x);').replace('#include <beginnormal_vertex>','vec3 strandP=strandAt();vec3 objectNormal=strandN;'):shader.vertexShader).replace('#include <shadowmap_vertex>',T.ShaderChunk.shadowmap_vertex.replace(/directionalLightShadow\.shadowNormalBias/g,'(directionalLightShadow.shadowNormalBias+.055)')).replace('#include <begin_vertex>',`#include <begin_vertex>
+  // How far the rain has got (web/light/soak.ts sets it, nought when it is dry).
+  shader.vertexShader=`uniform vec4 soakNow;varying float wet_;varying vec2 lockAt;varying vec4 lockOf;${o.sway?'varying float under_;':''}${o.pied?'varying float bare_;'+patchwork:''}\n${o.own?o.strand?'varying vec3 flowAt;'+strandCurve(o.strand.last):'attribute vec3 uv1,flow;varying vec3 flowAt;':'attribute vec4 color;'}\n${o.sway?'uniform vec4 sway;':''}\n`+(o.strand?shader.vertexShader.replace('#include <color_vertex>','vColor.rgb=mix(rootDye,tipDye,position.x);').replace('#include <beginnormal_vertex>','vec3 strandP=strandAt();vec3 objectNormal=strandN;'):shader.vertexShader).replace('#include <shadowmap_vertex>',T.ShaderChunk.shadowmap_vertex.replace(/directionalLightShadow\.shadowNormalBias/g,'(directionalLightShadow.shadowNormalBias+.055)')).replace('#include <begin_vertex>',`#include <begin_vertex>
+   wet_=smoothstep(.12,.60,soakNow.x);
    ${o.sway?'under_=position.x-.497+.2*max(0.,1.65-position.y);':''}
    ${o.pied?'bare_=dyed(position,.05*sin(position.x*31.+color.r*4.));':''}
    ${o.strand?'transformed=strandP;flowAt=normalMatrix*strandT;lockAt=vec2(place.w*7.3,.12+.5*position.x);lockOf=vec4(fract(place.w*13.7),position.x,1.,0.);':o.own?'flowAt=normalMatrix*flow;lockAt=uv1.xy;lockOf=vec4(.5,uv1.y,uv1.z,0.);':'lockAt=uv;lockOf=color;'}
@@ -80,7 +83,7 @@ export function hairMaterial(o:Options){
     float gust=.62+.38*sin(sway.w*7.3+ph)+.22*sin(sway.w*13.1-ph*1.7-2.*color.g);
     transformed+=w*(sway.xyz*gust+vec3(.0025*sin(sway.w*5.1+ph),.0015*sin(sway.w*6.7+ph*1.3),.003*sin(sway.w*4.3-ph)));
    }`:''}`)
-  shader.fragmentShader=`${o.sway?'varying float under_;':''}${o.pied?'varying float bare_;':''}${o.own?'varying vec3 flowAt;':''}varying vec2 lockAt;varying vec4 lockOf;uniform sampler2D strandMap;uniform vec3 rootTone,tipTone;uniform float coverAt,gloss0;
+  shader.fragmentShader=`${o.sway?'varying float under_;':''}${o.pied?'varying float bare_;':''}${o.own?'varying vec3 flowAt;':''}varying float wet_;varying vec2 lockAt;varying vec4 lockOf;uniform sampler2D strandMap;uniform vec3 rootTone,tipTone;uniform float coverAt,gloss0;
    vec3 hairDye;float hairSky;
    vec3 fibre(vec3 L,vec3 V,vec3 N,vec3 S,float shift,float tight,float wide){
     vec3 H=normalize(L+V);vec3 a=normalize(S+N*shift);float d=dot(a,H);float s=sqrt(max(0.,1.-d*d));
@@ -109,6 +112,9 @@ export function hairMaterial(o:Options){
     if(lockOf.g<.04+.92*mix(clamp((own_-.2)*1.7,0.,1.),grain_,.35+.65*merge))discard;
    }`:''}
    float along=lockOf.g;
+   // Wet hair gathers into a few cords with gaps between them, darker and round.
+   float cord=fract(lockAt.x*6.3+lockOf.r*2.+.12*sin(along*7.))-.5,cling=wet_*smoothstep(.04,.55,along);
+   ${o.solid||o.scalp||o.strand?'cord=0.;':'if(cling*abs(cord)*2.>.60+.25*(st.r-.5))discard;'}
    ${o.own||o.solid||o.fine?'st.rb=mix(st.rb,vec2(.5),merge*.75);':`{
     st.rb=mix(st.rb,wide.rb,merge*.85);
    }`}
@@ -121,7 +127,7 @@ export function hairMaterial(o:Options){
    }`:''}
    ${o.scalp||o.fine?'':`// Pale hair is full of small shadows. In the sun it is cream and silver, not paper.
    dye/=1.+1.9*max(0.,dot(dye,vec3(.3,.6,.1))-.05);`}
-   hairDye=dye;
+   hairDye=dye*mix(vec3(1.),vec3(.40,.37,.34),wet_);dye=mix(dye,hairDye,.62);
    // The bake took every lock for solid. Light finds its way through, and
    // pale hair hands it on from strand to strand.
    hairSky=pow(clamp(lockOf.b,.004,1.),mix(1.,.62,clamp(1.4*sqrt(dot(dye,vec3(.25,.65,.10))),0.,1.)));diffuseColor.rgb=dye;
@@ -132,7 +138,7 @@ export function hairMaterial(o:Options){
    vec3 along0=cross(q1,normal)*s0.y+cross(normal,q0)*s1.y,over0=cross(q1,normal)*s0.x+cross(normal,q0)*s1.x;
    vec3 hairT=normalize(along0+vec3(1e-9)),hairB=normalize(over0+vec3(1e-9));`}
    hairT=normalize(hairT+hairB*(st.r-.5)*.22);
-   normal=normalize(normal+hairB*(st.b-.5)*1.25);
+   normal=normalize(normal+hairB*((st.b-.5)*1.25*(1.-.6*wet_)+cord*2.2*cling));
   `).replace('#include <lights_physical_fragment>',`
    #include <lights_physical_fragment>
    material.specularColor*=.12;
@@ -143,7 +149,7 @@ export function hairMaterial(o:Options){
    float gleam=mix(1.,clamp(.10+2.4*(lockTone-.18),.08,1.7),.85*merge);
   `).replace('#include <lights_fragment_begin>',`
    #undef RE_Direct
-   #define RE_Direct(L,P,N,V,C,M,R) RE_Direct_Physical(L,P,N,V,C,M,R);{vec3 f0=fibre(L.direction,V,N,hairT,-.10+glint,130.,20.),f1=fibre(L.direction,V,N,hairT,.16+glint,30.,9.);R.directSpecular+=L.color*gloss0*gleam*(vec3(.0112,.0102,.0092)*(f0.x+.2*f0.y)*f0.z+pow(max(hairDye,vec3(0.)),vec3(.58))*${o.own?'mix(.55,1.,smoothstep(.0,.05,dot(hairDye,vec3(.3,.6,.1))))*':''}(.066*f1.x+.018*f1.y)*f1.z)*(.35+.65*hairSky);R.directDiffuse+=L.color*hairDye*.318*.35*max(0.,.55-max(0.,dot(N,L.direction)))*hairSky;}
+   #define RE_Direct(L,P,N,V,C,M,R) RE_Direct_Physical(L,P,N,V,C,M,R);{vec3 f0=fibre(L.direction,V,N,hairT,-.10+glint*(1.-.5*wet_),130.+190.*wet_,20.),f1=fibre(L.direction,V,N,hairT,.16+glint,30.,9.);R.directSpecular+=L.color*gloss0*gleam*((1.+2.4*wet_)*vec3(.0112,.0102,.0092)*(f0.x+.2*f0.y)*f0.z+pow(max(hairDye,vec3(0.)),vec3(.58))*${o.own?'mix(.55,1.,smoothstep(.0,.05,dot(hairDye,vec3(.3,.6,.1))))*':''}(.066*f1.x+.018*f1.y)*f1.z)*(.35+.65*hairSky);R.directDiffuse+=L.color*hairDye*.318*.35*max(0.,.55-max(0.,dot(N,L.direction)))*hairSky;}
    #include <lights_fragment_begin>
    #undef RE_Direct
   `).replace('#include <aomap_fragment>',`

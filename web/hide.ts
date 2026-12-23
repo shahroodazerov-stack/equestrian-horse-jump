@@ -42,8 +42,11 @@ export const patchwork=`
   return d+ragged;}
 `
 export const patchesOf=(n:number)=>(patches[n-1]??patches[0]).map(p=>new T.Vector4(...p))
-// water comes from outside, 0 to 1: rain over the whole body, then the height in
-// metres up to which it stood in a ford or under a hose. Sweat follows the effort.
+// Rain belongs to web/light/soak.ts, which wets this material by its name. rainOn says
+// here how far it has got: then the short hair lies flat and nothing is wetted twice.
+// water is for what does not fall from the sky, the hose and the ford: 0 to 1 over the
+// whole body, then the height in metres up to which it stood. It gives way to rain.
+// Sweat follows the effort.
 // The short hair at the outline is drawn with the same coat: horse/coat-fur.ts.
 type Fur={material:T.Material,eye:{value:T.Vector4}}
 const furs=new WeakMap<T.Material,Fur>()
@@ -57,9 +60,9 @@ function tuft(shader:{vertexShader:string,fragmentShader:string}){
  shader.vertexShader='attribute vec2 corner;attribute vec3 tuft;uniform vec4 eye;varying vec4 tuftAt;\n'+shader.vertexShader.replace('#include <project_vertex>',`
   {
    vec3 N=normalize(objectNormal),L=normalize(objectTangent),to=normalize(eye.xyz-transformed);
-   float facing=dot(N,to),up=smoothstep(.40,.16,facing)*step(-.45,facing)*eye.w;
+   float facing=dot(N,to),up=smoothstep(.40,.16,facing)*step(-.45,facing)*eye.w*(1.-.45*rainOn),lie=1.-.86*rainOn;
    L=normalize(L+cross(N,L)*tuft.z*(.25+.35*tuft.y));
-   vec3 D=normalize(L+N*(.14+.42*tuft.y*tuft.y*tuft.y)),across=normalize(cross(D,to)+vec3(1e-6));
+   vec3 D=normalize(L+N*(.14+.42*tuft.y*tuft.y*tuft.y)*lie),across=normalize(cross(D,to)+vec3(1e-6));
    transformed+=(D*corner.y*tuft.x+across*corner.x*.0024*(.7+.6*tuft.y)-N*.0006)*up;
    tuftAt=vec4(corner,tuft.y,facing);
   }
@@ -106,11 +109,11 @@ export function hide(look:Horse,low:boolean,built=false){
     groomed:{value:new T.Vector2(clips[look.clip]??0,brushes[look.marks]??0)},patchAt:{value:patchesOf(pied)},
     socks:{value:new T.Vector4(...look.legs.map((l,i)=>(heights[l]??heights.none)[i%2]) as [number,number,number,number])},blaze:{value:new T.Vector4(...faces[look.face]??faces.none)},
     soil:{value:film.soil},bed:{value:film.bed}})
-   shader.vertexShader=(built?'attribute vec3 rest;':'')+'varying vec3 restAt,restLay;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n restAt='+(built?'rest':'position')+';restLay=tangent.xyz;')
+   shader.vertexShader=(built?'attribute vec3 rest;':'')+'varying vec3 restAt,restLay;varying float rainOn;uniform vec4 soakNow;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n rainOn=smoothstep(.12,.55,soakNow.x);restAt='+(built?'rest':'position')+';restLay=tangent.xyz;')
    shader.fragmentShader=`
-    varying vec3 restAt,restLay;
+    varying vec3 restAt,restLay;varying float rainOn;
     uniform sampler2D pigmentMap,formMap,strands;uniform vec2 water,shadeOf;uniform vec3 hideMotion,coatTone,paleTone,darkTone,bed;uniform vec4 reachOf,socks,soil,blaze,mixOf;uniform vec2 dapples,groomed;
-    float hideHorn,hideBare,hideSweat,hideWhite,hideFine,hideAO,hideShorn,hideBrush,hideForm,hideThin,hideVelvet,hidePatch,hideFoam,hideClump,hideTuft;vec3 hideDye;vec2 hideRise;${patchwork}
+    float hideHorn,hideBare,hideSweat,hideWhite,hideFine,hideAO,hideShorn,hideBrush,hideForm,hideThin,hideVelvet,hidePatch,hideFoam,hideClump,hideTuft,hideInk;vec3 hideDye;vec2 hideRise;${patchwork}
     float h1(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
     vec2 unroll(vec3 p){
      vec2 roll=vec2(mix(.75,-.75,smoothstep(-.90,1.20,p.x)),mix(.38,-.55,smoothstep(.45,1.60,p.y)))*(p.z<0.?-1.:1.)+vec2(.13,.09);
@@ -296,7 +299,7 @@ export function hide(look:Horse,low:boolean,built=false){
     // flank, and spreads from there. Water from outside covers the back
     // and runs down.
     hideSweat=0.;hideFoam=0.;hideClump=0.;
-    float heat=clamp(hideMotion.y,0.,1.),soak=max(water.x,smoothstep(.04,-.04,R.y-water.y+.05*cloudA)*step(.01,water.y));
+    float heat=clamp(hideMotion.y,0.,1.)*(1.-.75*rainOn),soak=max(water.x,smoothstep(.04,-.04,R.y-water.y+.05*cloudA)*step(.01,water.y))*(1.-rainOn);
     if(max(heat,soak)>.02){
      vec2 q0=(R.xy-vec2(.80,1.58))*vec2(3.0,3.4),q1=(R.xy-vec2(.70,1.16))*vec2(4.2,3.8),q2=(R.xy-vec2(.27,1.16))*vec2(5.6,2.6),q3=(R.xy-vec2(-.47,1.10))*vec2(5.0,3.4);
      float at_=max(max(exp(-dot(q0,q0)),.96*exp(-dot(q1,q1))),max(.92*exp(-dot(q2,q2)),.90*exp(-dot(q3,q3))));
@@ -329,6 +332,9 @@ export function hide(look:Horse,low:boolean,built=false){
      float film=load*smoothstep(.075+.05*cloudA,.0,R.y)*clamp(.75+1.3*cloudB+.8*cloudC,0.,1.)+.10*smoothstep(.30,.02,R.y)*clamp(.5+cloudA+cloudB,0.,1.);
      dye=mix(dye,bed*(1.+.4*cloudC),clamp(film,0.,.85));
     }
+    // Dark hair is smooth and thick and stands on dark skin. What it does not mirror it
+    // swallows: its lights are small and clear, and right beside them it is black.
+    hideInk=(1.-smoothstep(.014,.085,dot(dye,vec3(.3,.6,.1))))*(1.-hideVelvet)*(1.-hideHorn)*(1.-hideShorn)*(1.-hideFoam)*(1.-.55*smoothstep(1.08,1.20,R.x)*step(1.4,R.y));
     hideDye=dye;diffuseColor.rgb=dye;
    `).replace('#include <roughnessmap_fragment>',`
     float roughnessFactor=roughness;
@@ -337,7 +343,8 @@ export function hide(look:Horse,low:boolean,built=false){
     // The rims of the lids are damp rather than mirror-bright.
     float rim=(1.-smoothstep(.10,.42,hideAO))*step(1.2,R.x)*(1.-muzzle);roughnessFactor=mix(roughnessFactor,.62,rim);
     roughnessFactor=mix(roughnessFactor,.46+.2*cloudC,hideHorn);
-    roughnessFactor=clamp(roughnessFactor,.22,.9);
+    roughnessFactor*=mix(1.,.62,hideInk);
+    roughnessFactor=clamp(roughnessFactor,.20,.9);
    `).replace('#include <normal_fragment_maps>',`
     vec3 hairN;{
      vec2 m=(texture2D(normalMap,vNormalMapUv).xy*2.-1.)*mix(1.45,1.02,smoothstep(1.,1.12,R.x));
@@ -372,8 +379,9 @@ export function hide(look:Horse,low:boolean,built=false){
     material.specularColor*=mix(1.,clamp(.88+mix(2.6,1.5,smoothstep(.0,.10,dot(hideDye,vec3(.3,.6,.1))))*hideFine+1.9*tone+.35*cloudB,.2,2.6),furry);
     // Tufts lie a few degrees this way and that, so that the shine breaks up.
     vec3 strandT=tbn[0]+tbn[1]*(1.3*hideTuft+.18*hideForm);strandT=normalize(strandT-normal*dot(strandT,normal));
-    material.specularColor*=(1.-.86*hideVelvet*(1.-.5*throat_))*(1.-.7*rimmed)*mix(1.,.72*hidePatch,furry);
-    float returnWeight=(1.-.5*hideVelvet)*furry*reachOf.z*(.55+.45*hideAO)*(1.-.5*hideWhite)*(1.-.5*hideShorn);
+    // The hair of the face is short and stands steeper: it never shines in one sheet.
+    material.specularColor*=mix(1.,.55,hideInk)*mix(1.,.40,smoothstep(1.08,1.20,restAt.x)*step(1.4,restAt.y))*(1.-.86*hideVelvet*(1.-.5*throat_))*(1.-.7*rimmed)*mix(1.,.72*hidePatch,furry);
+    float returnWeight=(1.-.5*hideVelvet)*furry*reachOf.z*(.55+.45*hideAO)*(1.-.5*hideWhite)*(1.-.5*hideShorn)*mix(1.,.30,hideInk);
    `).replace('#include <lights_physical_pars_fragment>',`
     #include <lights_physical_pars_fragment>
     // Light that enters a strand, crosses it and returns. It takes the
@@ -404,7 +412,7 @@ export function hide(look:Horse,low:boolean,built=false){
      // Black hair takes in most of the sky and stays black.
      float pour=mix(.42,1.,smoothstep(.0,.035,dot(hideDye,vec3(.3,.6,.1))))*furry*reachOf.z*hideAO*(1.-.75*hideWhite)*(1.-.6*hideShorn)*(1.-.8*hideFoam)*(1.+1.2*hideTuft+1.2*tone)*hidePatch*(1.+.6*hideSweat)*mix(.35,1.,smoothstep(.55,1.05,R.y))*(1.-.90*hideVelvet);
      vec3 through=mix(vec3(.95,.98,1.02),sqrt(hideDye/max(.004,max(hideDye.r,max(hideDye.g,hideDye.b)))),.45);
-     reflectedLight.indirectSpecular+=radiance*through*max(0.,pour)*(.006+.026*upward*upward)*(.30+2.1*skim*skim*skim);
+     reflectedLight.indirectSpecular+=radiance*through*max(0.,pour)*mix(.006+.026*upward*upward,.038*pow(upward,5.),hideInk)*(.30+2.1*skim*skim*skim);
     }
     #endif
     vec3 hue=hideDye/max(.004,max(hideDye.r,max(hideDye.g,hideDye.b)));
@@ -413,7 +421,7 @@ export function hide(look:Horse,low:boolean,built=false){
     reflectedLight.indirectDiffuse*=mix(vec3(1.),sqrt(hue),.16*furry)*(1.+furry*(.38+.32*hideForm*(1.-smoothstep(.08,.42,dot(hideDye,vec3(.3,.6,.1))))+.5*tone)*(1.-.7*hideWhite));
    `)
   }
-  material.customProgramCacheKey=()=>'hide-4'+(low?'-low':'')+(built?'-built':'')
+  material.customProgramCacheKey=()=>'hide-5'+(low?'-low':'')+(built?'-built':'')
   if(!low){
    const hair=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.44,ior:1.5,anisotropy:.52,anisotropyRotation:Math.PI/2,side:T.DoubleSide,alphaToCoverage:true}),eye={value:new T.Vector4()}
    hair.normalMap=maps.relief;(hair as {defines?:Record<string,unknown>}).defines={...(hair as {defines?:Record<string,unknown>}).defines,HIDE_RICH:0}
@@ -421,7 +429,7 @@ export function hide(look:Horse,low:boolean,built=false){
    // two materials later, and the tufts must not get the coat's share as well.
    const paint=material.onBeforeCompile
    hair.onBeforeCompile=(shader,r)=>{paint.call(material,shader,r);shader.uniforms.eye=eye;tuft(shader)}
-   hair.customProgramCacheKey=()=>'hide-4-fur'+(built?'-built':'')
+   hair.customProgramCacheKey=()=>'hide-5-fur'+(built?'-built':'')
    furs.set(material,{material:hair,eye})
   }
  }
