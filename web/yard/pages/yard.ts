@@ -2,6 +2,7 @@
 // beside the box. There is no menu here: the barn is the page, and what is
 // written over it is no more than what somebody would say who stood there.
 import './../yard.css'
+import {front} from './stalls'
 import {tr} from '../../../content/text'
 import {after,live,nameThing} from '../../../content/yard/words'
 import {begin,besideLine,foundLine,hung,nameOfHung,slateOf,type Hung} from '../../../content/yard/box'
@@ -27,7 +28,7 @@ import type {Deed} from '../hands'
 import type {Life} from '../life'
 import {treats} from '../care'
 import {yard,type Way,type Yard} from './play'
-import {dressed,firstLine,front,lifeIn,moodOf,papersIn,stalls,store,type Stall,type Stalls} from './stalls'
+import {dressed,firstLine,lifeIn,moodOf,papersIn,stalls,store,type Stall,type Stalls} from './stalls'
 
 type Mode='box'|'slate'|'work'|'after'
 let made:Yard|undefined,turn=0,from='home',mode:Mode='box',at=0,all:Stalls,now:Life|undefined,kind:Hung|undefined

@@ -1,6 +1,11 @@
 // Who stands in the yard. With a career these are its own horses, and what is
 // done with them is saved. Without one the six of the single rides stand here,
 // each with a life of its own that lasts until the game is closed.
+import type {Register} from '../pedigree'
+import {homebred} from '../growth'
+import {sound} from '../life'
+import {shelfOf} from '../shelf'
+import {wornBy} from '../record'
 import {horseOf,type Horse} from '../../../content/wardrobe'
 import {six} from '../../../content/yard/stallions'
 import {places,showOf} from '../../../content/season-plan'
@@ -11,11 +16,7 @@ import {again,greets,shows} from '../../../content/yard/words'
 import {mannerOf} from '../manner'
 import type {Manner} from '../hands'
 import {papersOf} from '../foal'
-import type {Register} from '../pedigree'
-import {homebred} from '../growth'
-import {sound} from '../life'
-import {shelfOf} from '../shelf'
-import {keep,lifeOf,wornBy,type Kept} from '../record'
+import {keep,lifeOf,type Kept} from '../record'
 
 export type Stall={horse:Kept,seed:number,away?:string,own?:Register}
 export type Stalls={saved:boolean,at:Moment,list:Stall[]}
