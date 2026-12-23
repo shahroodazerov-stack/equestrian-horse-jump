@@ -59,7 +59,7 @@ const clamp=(v:number)=>Math.max(0,Math.min(1,v))
 // How loud each thing of revision 22 is, as [least, and more at full value]. The
 // levels of the takes themselves are in sound/layers.ts.
 const strength={
- look:[.024,.058],
+ look:[.032,.056],
  spook:{snort:[.05,.05],scrape:[.08,.09],heave:[.035,.05]},
  chip:[.028,.045],
  runout:{scrape:[.12,0],heave:[.07,0]},

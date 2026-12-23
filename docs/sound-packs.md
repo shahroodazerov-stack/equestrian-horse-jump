@@ -139,7 +139,7 @@ In dB at a hit of level 1, for the loudest 50 ms of a take. Change them in `laye
 | Breath of the horse, snort and grunt | −7 to −4.5, −4 | −33 to −43 |
 | Leather, stirrup iron, ring | −3 to −10, −5 to −10, 10 to −2 | |
 | Scuff through grass, sand | −3, −5 | |
-| Short blow, scrape, slide | −4, −5, −5 | −33 to −26 |
+| Short blow, scrape, slide | −4, −5, −5 | −31 to −21 |
 | Empty iron, saddle under a thrown rider | −4 | −36 to −30, −32 to −23 |
 | Body on the ground | −4 | −17 |
 | Push, landing, stumble, below 160 Hz | −8, −7, −7 | −24 to −17 |
