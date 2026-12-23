@@ -5,9 +5,9 @@ import assert from 'node:assert/strict'
 import {readFileSync,statSync} from 'node:fs'
 import {chromium} from 'playwright'
 import {transformWithEsbuild} from 'vite'
-const packs=['rail','hooves','crowd'],index=Object.fromEntries(packs.map(k=>[k,JSON.parse(readFileSync(`public/sound/${k}.json`,'utf8'))]))
-const bytes=packs.reduce((n,k)=>n+statSync(`public/sound/${k}.flac`).size,0)
-assert.ok(bytes<6e6)
+const packs=['rail','hooves','crowd','stand','horse'],file=k=>`public/sound/${k}.${k==='stand'?'mp3':'flac'}`,index=Object.fromEntries(packs.map(k=>[k,JSON.parse(readFileSync(`public/sound/${k}.json`,'utf8'))]))
+const bytes=packs.reduce((n,k)=>n+statSync(file(k)).size,0)
+assert.ok(bytes<8e6)
 const {code}=await transformWithEsbuild(readFileSync('web/sound/pack.ts','utf8'),'pack.ts')
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM??'/opt/pw-browsers/chromium',args:['--no-sandbox']})
 try{
@@ -30,20 +30,24 @@ try{
    return {rate:t.buffer.sampleRate,seconds:t.buffer.duration,first:x[0],last:x.at(-1),top,onset,loud:t.loud,finite:x.every(Number.isFinite)}
   })
  },names)
+ const swells=['gasp','groan','mass','rub','rollgrass','rollsand','open','hall','few','kids','far','clap','some','one','roar','ooh','bark','puff','blow','snort','grunt','creak','ring','iron','brush','drag']
  const names=packs.flatMap(k=>Object.keys(index[k].takes)),got=await load(names),worst={}
  names.forEach((id,i)=>{
   const t=got[i],pack=index[packs.find(k=>index[k].takes[id])],group=id.slice(0,id.lastIndexOf('-'))
   assert.ok(t,'Missing '+id);assert.equal(t.rate,pack.rate)
   assert.ok(Math.abs(t.seconds-pack.takes[id].len)<2/t.rate,id);assert.ok(t.finite&&t.top>.05&&t.top<=1,id)
-  assert.ok(Math.abs(t.first)<.003&&Math.abs(t.last)<.003,id+' does not begin and end in silence');assert.equal(t.loud,pack.takes[id].loud)
-  // A crowd swells and a rub slides. Everything else is a blow and has to sound
-  // on the tick it is asked for.
-  if(!['gasp','groan','mass','rub','rollgrass','rollsand'].includes(group))assert.ok(t.onset<.004,`${id} is ${(t.onset*1000).toFixed(1)} ms late`)
+  // The mp3 smears a clap by a few milliseconds. The stand is always faded in.
+  const edge=group==='one'?.006:.003
+  assert.ok(Math.abs(t.first)<edge&&Math.abs(t.last)<edge,id+' does not begin and end in silence');assert.equal(t.loud,pack.takes[id].loud)
+  // A crowd swells, a breath begins softly, leather and rings stir and a rub slides. Everything else is a
+  // blow and has to sound on the tick it is asked for.
+  if(!swells.includes(group))assert.ok(t.onset<.004,`${id} is ${(t.onset*1000).toFixed(1)} ms late`)
   worst[group]=Math.max(worst[group]??0,+(t.onset*1000).toFixed(1))
  })
  const count=g=>names.filter(n=>n.startsWith(g+'-')).length
  for(const g of ['rub','knock','rattle','loose','fallgrass','fallsand','clash','hopgrass','hopsand','gasp','groan'])assert.ok(count(g)>=8,'Too few of '+g)
  for(const g of ['turf','sand','wet','water','wood','road'])assert.equal(count(g),16)
+ for(const [g,n] of Object.entries({open:4,hall:3,few:3,kids:2,far:2,clap:7,some:7,one:12,roar:6,ooh:8,bark:5,puff:28,blow:6,snort:6,grunt:6,creak:14,ring:14,iron:6,brush:14,drag:14}))assert.equal(count(g),n,g)
  // One pack that does not arrive leaves the others as they are.
  missing='sound/crowd.flac'
  const rest=await load(['gasp-0','knock-0','turf-0']);assert.equal(rest[0],null);assert.ok(rest[1]&&rest[2])
