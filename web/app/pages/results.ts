@@ -5,6 +5,7 @@ import {lessons as course4} from '../../../content/lessons'
 import {challenge,goldTime} from '../../../content/pace'
 import {awards} from '../../awards'
 import {lessonTitle} from '../../coach'
+import {strength} from '../../interface/level-page'
 import {convert} from '../../competition'
 import {splitSheet} from '../../field'
 import {reduceSheet} from '../../judging'
@@ -25,7 +26,7 @@ import {career} from './career'
 import {finalRank,standings} from './championships'
 const season=()=>app.disk.career?.season??1
 const jumpOffCourse=(c:Course)=>visit(coursesAt(c.circuit!.site)[1],c.circuit!.site,c.circuit!.mount,c.circuit!.sand,!!c.circuit!.floodlights,!!c.circuit!.hour)
-export const rivals=()=>app.grandPrix&&!twoRounds(app.course)?field(app.grandPrix.course,app.horse,season(),app.course):field(app.course,app.horse,season(),twoRounds(app.course)?jumpOffCourse(app.course):undefined)
+export const rivals=()=>app.grandPrix&&!twoRounds(app.course)?field(app.grandPrix.course,app.horse,season(),app.course,strength()):field(app.course,app.horse,season(),twoRounds(app.course)?jumpOffCourse(app.course):undefined,strength())
 export function classResult(r:{status:number,score:number,time:number}):Outcome{
  const p=entrant(),done=r.status===1
  let me:Line={name:p.name,team:p.team,horse:entryName(app.course,app.horse),faults:r.score,time:r.time,you:true}
