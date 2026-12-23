@@ -1,27 +1,27 @@
 {
  "monaco": {
   "low": -1.2,
-  "high": 12.14
+  "high": 21.57
  },
  "athens": {
   "low": -1.2,
-  "high": 10.014
+  "high": 11.124
  },
  "calgary": {
   "low": -1.2,
-  "high": 11.771
+  "high": 2.665
  },
  "rome": {
   "low": -1.2,
-  "high": 4.745
+  "high": 2.526
  },
  "dublin": {
   "low": -1.2,
-  "high": 5.484
+  "high": 3.682
  },
  "aachen": {
   "low": -1.2,
-  "high": 2.804
+  "high": 5.161
  },
  "sussex": {
   "low": -1.2,
@@ -134,5 +134,13 @@
  "atholl": {
   "low": -1.2,
   "high": 6.732
+ },
+ "doha": {
+  "low": -1.2,
+  "high": 0.816
+ },
+ "london": {
+  "low": -1.2,
+  "high": 1.278
  }
 }

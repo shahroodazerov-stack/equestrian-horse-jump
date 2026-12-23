@@ -5,7 +5,9 @@ import {pane} from './glazing'
 import {V,mesh,group,box,rand} from './mesh'
 
 const {PI,cos,sin}=Math
-const green=0x23554e,lead=0x263f3c,patina=0x4a776b,bronze=0xb39757,gold=0xe4bf72
+// The first colour of the ironwork, a pale mignonette, came back with the
+// restoration of 2024. Gilding is sparing.
+const green=0x8ea592,lead=0x6d8577,patina=0xa7bba6,bronze=0xb9a878,gold=0xd9c48c
 const porcelain=0xf0e8cf,mint=0x85b8aa,ocean=0x236c7b,amber=0xe8a753
 const divisions=96
 

@@ -1,0 +1,162 @@
+// The venue answers the ride: photographers fire as a pair goes up over the
+// fences that matter, phones light up for a clear round, pigeons on the sand
+// take off ahead of the horse, and flowers shake in its wind. Everything here
+// reads the ride. Nothing is written back.
+import * as T from 'three'
+import type {Course} from '../content/courses'
+import {stops} from '../content/circuit'
+import {gardens} from './corners'
+import {applaud,cast,standees,walkers} from './crowd'
+import {stirred} from './flora'
+import {celebrate} from './celebrate'
+import {fountains} from './fountains'
+import {rand} from './mesh'
+const {sin,cos,hypot,max,min,abs,PI,floor}=Math
+type Spot={x:number,y:number,z:number}
+
+// Fences every picture desk wants: triple bars, water, combinations and the last.
+export function prized(c:Course){
+ return c.g.map((g,i)=>i===c.g.length-2?1:g.k===2||g.l>1.3?.9:g.part?.7:i===1?.5:.24)
+}
+function flashes(sc:T.Scene,places:Spot[],crowd:Spot[],night:boolean){
+ const all=[...places,...crowd],n=all.length;if(!n)return undefined
+ const g=new T.InstancedBufferGeometry(),at=new Float32Array(4*n),r=rand(6113)
+ g.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,1,-1,0,-1,1,0,1,1,0],3));g.setIndex([0,1,2,1,3,2])
+ all.forEach((p,i)=>at.set([p.x,p.y,p.z,(i<places.length?0:1)+.98*r()],4*i));g.setAttribute('at',new T.InstancedBufferAttribute(at,4));g.instanceCount=n
+ const live={press:{value:new T.Vector2(-1,0)},phones:{value:-1}},m=new T.ShaderMaterial({name:'Flashes',transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{...live,power:{value:night?5.5:4.2}},
+  vertexShader:`attribute vec4 at;uniform vec2 press;uniform float phones;varying vec2 q;varying float lit;
+   float pop(float t){return t<0.||t>.12?0.:t<.016?1.:exp(-(t-.016)*34.);}
+   void main(){float seed=fract(at.w),phone=step(1.,at.w);q=position.xy;
+    lit=phone<.5?(fract(seed*17.3)<press.y?pop(press.x-seed*.62)+.8*pop(press.x-seed*.62-.33):0.)
+     :phones<0.?0.:pop(mod(phones+seed*9.,.9+2.6*fract(seed*31.)))*smoothstep(0.,.8,phones)*(1.-smoothstep(5.5,8.,phones))*.62;
+    vec4 p=viewMatrix*vec4(at.xyz,1.);p.xy+=position.xy*(phone<.5?1.25:.62)*(.5+.012*-p.z)*step(.004,lit);p.z+=.3;gl_Position=projectionMatrix*p;}`,
+  fragmentShader:`varying vec2 q;varying float lit;uniform float power;void main(){float r=length(q),core=exp(-r*r*46.),ray=max(exp(-abs(q.x)*60.)*exp(-abs(q.y)*4.),exp(-abs(q.y)*60.)*exp(-abs(q.x)*4.)),halo=exp(-r*5.5)*.12;
+   gl_FragColor=vec4(vec3(.90,.95,1.)*(core*3.+ray*.8+halo)*lit*power*smoothstep(1.,.7,r),1.);}`})
+ m.userData.emitter=true;const o=new T.Mesh(g,m);o.name='Flashes';o.frustumCulled=false;o.renderOrder=6;sc.add(o)
+ return {live,show:(on:boolean)=>{o.visible=on}}
+}
+// Where a flock would sit: on open footing off the line, yet near enough to be put up.
+export function perches(c:Course){
+ const out:{x:number,z:number}[]=[]
+ const beds=gardens(c),free=(x:number,z:number)=>min(...beds.map(b=>hypot(x-b.x,z-b.z)-2),...c.g.map(g=>hypot(x-g.p[0],z+g.p[1])),...c.g.slice(1).map((g,i)=>{const a=c.g[i].p,b=g.p,dx=b[0]-a[0],dy=b[1]-a[1],t=max(0,min(1,((x-a[0])*dx+(-z-a[1])*dy)/(dx*dx+dy*dy||1)));return hypot(x-a[0]-t*dx,-z-a[1]-t*dy)}))
+ for(let k=0;k<3;k++){
+  let best=0,at={x:0,z:0}
+  for(let x=-37;x<=37;x+=3.7)for(let z=-52;z<=46;z+=4.9){
+   const d=free(x,z),apart=min(60,...out.map(o=>hypot(o.x-x,o.z-z)));if(d<7||apart<34)continue
+   const score=1/(1+abs(d-10.5))+.004*apart;if(score>best){best=score;at={x,z}}
+  }
+  if(best)out.push(at)
+ }
+ return out
+}
+// Body, neck and head, tail, and a wing of two joints on each side.
+function bird(){
+ const v:number[]=[],w:number[]=[],tri=(a:number[],b:number[],d:number[],k:number[])=>{v.push(...a,...b,...d);w.push(...k)}
+ const ring=[[.155,.035,.018],[.10,.055,.045],[0,.05,.062],[-.10,.04,.04],[-.17,.035,.016]],seg=6
+ for(let j=0;j<4;j++)for(let i=0;i<seg;i++){const p=(j:number,i:number)=>{const [x,y,q]=ring[j],a=2*PI*i/seg;return [x,y+q*.92*sin(a),q*cos(a)]};tri(p(j,i),p(j+1,i),p(j+1,i+1),[0,0,0]);tri(p(j,i),p(j+1,i+1),p(j,i+1),[0,0,0])}
+ for(let i=0;i<5;i++){const a=2*PI*i/5,b=2*PI*(i+1)/5,p=(a:number,x:number,y:number,q:number)=>[x,y+q*sin(a),q*cos(a)];tri(p(a,.13,.055,.026),p(b,.13,.055,.026),p(b,.185,.105,.021),[3,3,3]);tri(p(a,.13,.055,.026),p(b,.185,.105,.021),p(a,.185,.105,.021),[3,3,3]);tri(p(a,.185,.105,.021),p(b,.185,.105,.021),[.235,.10,0],[3,3,3])}
+ tri([-.15,.038,-.018],[-.15,.038,.018],[-.29,.03,.045],[0,0,0]);tri([-.15,.038,-.018],[-.29,.03,.045],[-.29,.03,-.045],[0,0,0])
+ for(const s of [-1,1]){const q=[[.085,.07,.03],[-.085,.06,.03],[.10,.07,.17],[-.06,.06,.17],[.01,.065,.345]].map(([x,y,z])=>[x,y,z*s]);tri(q[0],q[2],q[1],[1,1.5,1]);tri(q[1],q[2],q[3],[1,1.5,1.5]);tri(q[2],q[4],q[3],[1.5,2,1.5])}
+ const g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('wing',new T.Float32BufferAttribute(w,1))
+ return g
+}
+// Gulls by the sea, swallows inland, turning high over the ring all day.
+function circling(sc:T.Scene,c:Course,low:boolean,light:number){
+ const place=stops[c.circuit?.site??0].place??'',gulls=['monaco','miami','ramatuelle','cascais','falsterbo','labaule','sydney','newyork','rio','rotterdam'].includes(place),n=low?6:gulls?13:18,r=rand(9907),g=bird(),path=new Float32Array(4*n),own=new Float32Array(4*n)
+ for(let i=0;i<n;i++){path.set([-46+92*r(),-70+95*r(),gulls?11+20*r():7+17*r(),gulls?17+22*r():9+17*r()],4*i);own.set([r()*6.28,(r()<.3?-1:1)*(gulls?6.5+2*r():9+4*r()),r(),gulls?1.35+.35*r():.62+.12*r()],4*i)}
+ g.setAttribute('path',new T.InstancedBufferAttribute(path,4));g.setAttribute('own',new T.InstancedBufferAttribute(own,4));g.instanceCount=n
+ const time={value:0},m=new T.ShaderMaterial({name:'Circling birds',side:T.DoubleSide,uniforms:{time,light:{value:light}},vertexShader:`attribute float wing;attribute vec4 path,own;uniform float time;varying vec3 at_,tone_;
+   vec3 way(float t){float a=own.x+t*own.y/path.z;vec2 drift=9.*vec2(sin(t*.11+own.x*3.),cos(t*.09+own.x*5.));return vec3(path.x+drift.x+path.z*cos(a),path.w+2.6*sin(t*.23+own.x*7.)+${gulls?'.0':'1.6*sin(t*1.1+own.x*9.)'},path.y+drift.y+path.z*sin(a)*.8);}
+   void main(){vec3 c=way(time),f=normalize(way(time+.05)-c),s=normalize(cross(f,vec3(0.,1.,0.))),u=cross(s,f),q=position;
+    float work=smoothstep(.35,.6,sin(time*${gulls?'.5':'1.3'}+own.z*20.)),beat=sin(time*${gulls?'11.':'38.'}+own.z*30.)*work,o=wing>=1.&&wing<2.5?1.:0.,h=max(0.,wing-1.)*o;
+    q.z*=1.+o*.75;q.x*=1.-${gulls?'.42':'.2'}*h;q.x-=o*h*h*${gulls?'.13':'.16'};q.x+=o*${gulls?'.05*smoothstep(0.,.5,h)':'0.'};q.y+=o*abs(q.z)*(${gulls?'.16':'.06'}+.62*beat-h*(.12+.3*beat));
+    float bank=.5*sign(own.y);vec3 s2=s*cos(bank)+u*sin(bank),u2=u*cos(bank)-s*sin(bank);vec3 p=c+(f*q.x+u2*q.y+s2*q.z)*own.w;at_=p;
+    tone_=${gulls?'mix(vec3(.80,.81,.82),vec3(.10),step(1.8,wing)*step(wing,2.4))':'mix(vec3(.05,.06,.09),vec3(.55,.5,.44),step(position.y,.03)*(1.-o))'};gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
+  fragmentShader:`varying vec3 at_,tone_;uniform float light;void main(){vec3 n=normalize(cross(dFdx(at_),dFdy(at_)));gl_FragColor=vec4(tone_*(.44+.5*abs(n.y))*light,1.);
+   #include <colorspace_fragment>
+  }`})
+ m.userData.emitter=true;const o=new T.Mesh(g,m);o.name='Circling birds';o.frustumCulled=false;sc.add(o)
+ return (tick:number)=>{time.value=tick/120}
+}
+function pigeons(sc:T.Scene,spots:{x:number,z:number}[],low:boolean,light:number){
+ const per=low?6:11,n=spots.length*per;if(!n)return undefined
+ const r=rand(2207),home=new Float32Array(4*n),look=new Float32Array(4*n),coat=new Float32Array(3*n),c=new T.Color()
+ for(let i=0;i<n;i++){
+  const s=spots[floor(i/per)],a=r()*2*PI,d=.4+3.2*Math.sqrt(r());home.set([s.x+d*cos(a),.012,s.z+d*sin(a)*.8,floor(i/per)],4*i);look.set([r(),r(),r(),.80+.18*r()],4*i)
+  c.set([0x5a6169,0x666d75,0x4a5057,0x70777e,0x8d9298,0x6f5a4d][floor(r()*6)]).toArray(coat,3*i)
+ }
+ const g=bird();g.setAttribute('home',new T.InstancedBufferAttribute(home,4));g.setAttribute('look',new T.InstancedBufferAttribute(look,4));g.setAttribute('coat',new T.InstancedBufferAttribute(coat,3));g.instanceCount=n
+ const live={time:{value:0},up:{value:new T.Vector3(-1,-1,-1)},off:{value:[0,1,2].map(()=>new T.Vector2(1,0))}}
+ const m=new T.ShaderMaterial({name:'Pigeons',side:T.DoubleSide,uniforms:{...live,light:{value:light}},vertexShader:`attribute float wing;attribute vec4 home,look;attribute vec3 coat;uniform float time;uniform vec3 up;uniform vec2 off[3];varying vec3 at_,tone_;
+   vec3 course(float t,vec2 away){
+    // Up steeply and away, round in a wide circle, and down where they came from.
+    float a=atan(away.y,away.x)+(look.y-.5)*.8,k=smoothstep(0.,5.,t)*(1.-smoothstep(12.,17.5,t)),turn=(look.z<.8?1.:-1.)*.42*t;
+    vec2 r=vec2(cos(a+turn),sin(a+turn))*(19.+9.*look.x)*k;return home.xyz+vec3(r.x,(8.5+6.*look.y+1.2*sin(t*1.3+look.x*6.))*smoothstep(0.,3.2,t)*(1.-smoothstep(12.5,17.5,t)),r.y);}
+   void main(){int k=int(home.w+.5);float age=(k==0?up.x:k==1?up.y:up.z),t=age<0.?-1.:age-look.x*.55;vec2 away=k==0?off[0]:k==1?off[1]:off[2];
+    float fly=step(0.,t)*(1.-step(17.5,t)),a=look.y*6.2832+.7*sin(floor(time*.4+look.x*9.)*7.1);vec3 c=home.xyz,f=vec3(cos(a),0.,sin(a)),u=vec3(0.,1.,0.);vec3 q=position;
+    if(fly>.5){c=course(t,away);vec3 d=course(t+.06,away)-c;f=normalize(d+vec3(1e-4,0.,0.));float beat=sin(t*mix(42.,30.,smoothstep(0.,2.,t))+look.z*20.),glide=smoothstep(.55,.8,sin(t*1.7+look.x*12.))*smoothstep(3.,5.,t);
+     float lift=mix(beat*.95,.22,glide),w=min(1.,wing),h=wing>=1.&&wing<2.5?wing-1.:0.,o=wing>=1.&&wing<2.5?1.:0.;q.y+=o*(abs(q.z)-.03)*(lift+h*.5*(beat*.6+.1));q.z*=mix(1.,.82,o*abs(lift));}
+    else{// Wings folded, walking a little, picking at the sand.
+     float o=wing>=1.&&wing<2.5?1.:0.;q=mix(q,vec3(q.x-.10*abs(q.z)*2.,q.y+.018-abs(q.z)*.08,sign(q.z)*(.034+abs(q.z)*.05)),o);q.x-=o*abs(position.z)*.25;
+     float peck=smoothstep(.72,.95,sin(time*(1.1+look.z)+look.x*30.));if(wing>2.5){q.y-=peck*.085;q.x+=.02*sin(time*5.+look.x*9.)*(1.-peck);}q.y+=.055;c.xz+=.35*vec2(sin(time*.21+look.x*20.),cos(time*.17+look.y*20.));}
+    vec3 s=normalize(cross(f,u));u=cross(s,f);if(fly>.5){float bank=.5*smoothstep(1.5,4.,t)*(look.z<.8?1.:-1.);vec3 s2=s*cos(bank)-u*sin(bank);u=u*cos(bank)+s*sin(bank);s=s2;}
+    vec3 p=c+(f*q.x+u*q.y+s*q.z)*look.w;at_=p;tone_=coat*(wing>1.6&&wing<2.5?.45:wing>2.5?.72:1.)*(position.y<.03&&wing<.5?1.12:1.);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
+  fragmentShader:`varying vec3 at_,tone_;uniform float light;void main(){vec3 n=normalize(cross(dFdx(at_),dFdy(at_)));float l=.42+.58*abs(n.y);gl_FragColor=vec4(tone_*l*light,1.);
+   #include <colorspace_fragment>
+  }`})
+ m.userData.emitter=true;const o=new T.Mesh(g,m);o.name='Pigeons';o.frustumCulled=false;sc.add(o)
+ const since=[-Infinity,-Infinity,-Infinity];let last=-1
+ return (s:Float32Array,joy:boolean)=>{
+  const now=s[0]/120;if(now<last)since.fill(-Infinity);last=now;live.time.value=now
+  spots.forEach((p,i)=>{
+   const dx=p.x-s[1],dz=p.z+s[2],d=hypot(dx,dz)
+   if(now-since[i]>17.6&&(d<17&&s[4]>2.5||joy)){since[i]=now;live.off.value[i].set(dx/max(d,.1),dz/max(d,.1))}
+   live.up.value.setComponent(i,now-since[i]>17.6?-1:now-since[i])
+  })
+ }
+}
+// The ring crew stand in pairs along the rail. Once the round is over they jog
+// in to the fences that are down, and stay with them.
+function ringCrew(sc:T.Scene,c:Course,low:boolean){
+ if(!standees())return undefined
+ const posts=[[-46.15,-22],[46.15,-20],[-46.15,22],[46.15,24]],n=posts.length*2,home=posts.flatMap(([x,z])=>[[x,z],[x,z+1.1]])
+ const place=walkers(sc,home.map(([x,z],i)=>({x,y:0,z,yaw:x<0?PI/2:-PI/2,size:.98+.05*sin(i*3),phase:i*1.37,shade:1,stand:true,who:cast.crew[i%2],follow:1})),low);place.setUsage(T.DynamicDrawUsage)
+ let still=true
+ return (s:Float32Array,after:number)=>{
+  if(after<0&&still)return
+  const down=after<0?[]:c.g.map((g,i)=>({g,i})).filter(({i})=>s[64+i]).slice(0,posts.length),used=new Set<number>()
+  for(let k=0;k<n;k++)place.setXYZW(k,home[k][0],0,home[k][1],home[k][0]<0?PI/2:-PI/2)
+  for(const {g} of down){
+   let best=-1,near=1e9;posts.forEach(([x,z],i)=>{const d=hypot(x-g.p[0],z+g.p[1]);if(!used.has(i)&&d<near){near=d;best=i}});used.add(best)
+   for(const e of [0,1]){
+    const k=2*best+e,side=(e?1:-1)*(g.w/2-.5),tx=g.p[0]+g.d[1]*side-g.d[0]*1.1,tz=-(g.p[1]-g.d[0]*side-g.d[1]*1.1),[x,z]=home[k],d=hypot(tx-x,tz-z),t=max(0,min(1,(after-.25*e)*4.4/d)),go=t>0&&t<1
+    place.setXYZW(k,x+(tx-x)*t,go?.045*abs(sin(after*9.5+e)):0,z+(tz-z)*t,t<1?Math.atan2(tx-x,tz-z):Math.atan2(g.d[0],-g.d[1]))
+   }
+  }
+  still=after<0;place.needsUpdate=true
+ }
+}
+export function answers(sc:T.Scene,c:Course,at:{press:Spot[],crowd:Spot[],night:boolean,low:boolean,open:boolean,light:number,late:boolean}){
+ const jumping=c.mode===0||c.mode===3,worth=prized(c),watch=applaud(c)
+ const flash=jumping&&!at.low?flashes(sc,at.press,at.crowd,at.night):undefined
+ const flock=at.open&&jumping?pigeons(sc,perches(c),at.low,at.light):undefined
+ const birds=at.open?circling(sc,c,at.low,at.light):undefined
+ const party=jumping?celebrate(sc,c,at):undefined,jets=fountains(sc,c,at.light,at.late)
+ const crew=jumping?ringCrew(sc,c,at.low):undefined
+ let up=-Infinity,which=-1,landed=-Infinity,before=-1,air=false,x=0,z=0
+ return (s:Float32Array,touchdown=Infinity)=>{
+  const now=s[0]/120;if(now<before){up=landed=-Infinity;air=false}before=now
+  const flying=s[19]>=0
+  if(flying&&!air){up=now;which=min(c.g.length-1,max(0,s[24]))}
+  if(!flying&&air){landed=now;x=s[1];z=-s[2]}
+  air=flying
+  const done=jumping&&s[19]<0&&s[24]===c.g.length-1&&Number.isFinite(touchdown),{clear,fence,age}=watch(s)
+  stirred.landed.value.set(x,z,now-landed<3?now-landed:-1,1);stirred.passing.value.set(s[1],-s[2],sin(s[3])*s[4],-cos(s[3])*s[4])
+  if(flash){const t=now-up,busy=t<1.6||done&&clear;flash.show(busy);if(busy){flash.live.press.value.set(t,which<0?0:worth[which]);flash.live.phones.value=done&&clear?touchdown:-1}}
+  birds?.(s[0])
+  party?.(done&&clear?touchdown-.8:-1,s)
+  jets?.(s,fence<0?-1:age,done&&clear?touchdown:-1)
+  crew?.(s,done&&touchdown>1.4?touchdown-1.4:-1)
+  flock?.(s,done&&clear&&touchdown>.6&&touchdown<.8)
+ }
+}

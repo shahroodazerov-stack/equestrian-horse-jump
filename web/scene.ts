@@ -21,6 +21,7 @@ import {loadBlades} from './lawn'
 import {cover} from './cover'
 import {stops} from '../content/circuit'
 import {stand,standLens} from './grandstand'
+import {crane} from './crane'
 import {daylight} from './daylight'
 import {surfaceView} from './surface-view'
 import {joinedInstances} from './batches'
@@ -128,7 +129,7 @@ export async function gameView(canvas:HTMLCanvasElement){
    canopy?.release();canopy=undefined
    let mats=new Set<T.Material>(),geos=new Set<T.BufferGeometry>()
    sc.traverse(o=>{
-    if(o instanceof T.Mesh){mats.add(o.material);geos.add(o.geometry);if(o instanceof T.InstancedMesh)o.dispose()}
+    if(o instanceof T.Mesh||o instanceof T.Line){mats.add(o.material);geos.add(o.geometry);if(o instanceof T.InstancedMesh)o.dispose()}
     if(o instanceof T.DirectionalLight)o.shadow.dispose()
     if(o instanceof T.SkinnedMesh)o.skeleton.dispose()
     if(o instanceof T.Sprite){o.material.map?.dispose();o.material.dispose()}
@@ -178,6 +179,7 @@ export async function gameView(canvas:HTMLCanvasElement){
   if(tick!==undefined)trackHorn?.(tick)
   for(const write of streams)write()
  }
+ let lift=0
  function draw(s:Float32Array,dt:number,time:number,cam:number,comfort=false,dist=6.1,fov=47,salute=0,bottomInset=0,touchdown=Infinity,hindLens=false,earlierSeat=false,prepared=1,turn=s[32],look={head:0,eye:0},revision=currentRevision,travel=0,shoes?:number[],rails?:Rails){
   actor.pose(s,time,salute,touchdown,earlierSeat,prepared,turn,look,revision,shoes);land.update(s,cam,touchdown,shoes,rails)
   syncInstances(s[0])
@@ -218,6 +220,7 @@ export async function gameView(canvas:HTMLCanvasElement){
     fov=standLens(aspect,bottomInset)
     if(bottomInset>0)camera.setViewOffset(innerWidth,innerHeight,0,.5*innerHeight*bottomInset,innerWidth,innerHeight)
    }
+   if(cam===9){lift+=dt;const c=crane(course.circuit?.site??0,lift,aspect);pos=V(c.at[0],c.at[1],c.at[2]);target=V(c.to[0],c.to[1],c.to[2]);fov=c.fov}else lift=0
    if(cam===6){
     // Look from the side of the supporting foot. Keep the hoof and point
     // of the shoulder above the transport on both screen orientations.
@@ -271,7 +274,7 @@ export async function gameView(canvas:HTMLCanvasElement){
     // Leave the transport bar clear on replay.
     if(bottomInset>0)camera.setViewOffset(innerWidth,innerHeight,0,innerHeight*bottomInset*.54,innerWidth,innerHeight)
    }
-   if(cam!==2&&cam!==4&&cam!==8&&course.mode!==2){
+   if(cam!==2&&cam!==4&&cam!==8&&cam!==9&&course.mode!==2){
     const xbound=course.mode===1?19.35:44.7,zmin=course.mode===1?-69.45:-59.6,zmax=course.mode===1?9.5:59.6
     if(Math.abs(pos.x)>xbound||pos.z<zmin||pos.z>zmax)pos.y=Math.max(cam===7?stand.up:cam?3.69:2.74,pos.y)
    }

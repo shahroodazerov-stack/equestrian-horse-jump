@@ -1,12 +1,22 @@
 import {stops} from '../content/circuit'
 import {surveyed} from '../content/grounds'
+import evenings from '../content/evenings.json'
 import {clip,V} from './mesh'
 
 export function daylightAxis(site:number,dress=false){
- const place=!dress&&stops[site]?.place
+ // Doha rides at night and has no sun at all.
+ const place=!dress&&stops[site]?.scene!=='crescent'&&stops[site]?.place
  if(place){const [x,y,z]=surveyed(place).sun;return V(44*x,44*y,44*z)}
  return V([19,-14,26,-8,-27,12,21,0,0,-24][site],
   dress?21:[31,39,16,24,11,32,28,0,0,14][site],[-16,12,9,19,-9,-14,19,0,0,14][site])
+}
+
+// The last hour of sun, from the bearing and height at which it still reaches
+// most of the ring past stands, houses and hills. The table is worked out from
+// the surveys by tools/assets/places/evening.ts.
+export function eveningAxis(site:number){
+ const place=stops[site].place!,[az,height]=(evenings as unknown as Record<string,number[]>)[place]??[270,15],a=(az-surveyed(place).bearing)*Math.PI/180,e=height*Math.PI/180
+ return V(44*Math.sin(a)*Math.cos(e),44*Math.sin(e),-44*Math.cos(a)*Math.cos(e))
 }
 
 export const bankPitch=.41,bankHeight=21

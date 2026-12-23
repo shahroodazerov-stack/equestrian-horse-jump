@@ -72,7 +72,7 @@ The browser checks need the packaged game on a server.
 ```sh
 npx vite preview --port 4173 --strictPort &
 export BASE=http://127.0.0.1:4173/
-for t in delivery hub circuit-ui tour-ui lesson startup live play freestyle; do node tests/$t.mjs || break; done
+for t in delivery hub circuit-ui landscape-ui tour-ui lesson startup live play freestyle; do node tests/$t.mjs || break; done
 ```
 
 Without a graphics card these take hours. `tests/still.config.mjs` builds the same game on a still picture, and they then run in ten minutes. They say nothing about the picture in that case. Two more belong to the interface:

@@ -1,7 +1,6 @@
 import {strict as assert} from 'node:assert'
 import * as T from 'three'
-import {hull,fleet} from '../web/fleet'
-import {withDetail} from '../web/mesh'
+import {hull,moorings} from '../web/fleet'
 
 // Each strake continues into the next one. A dangling edge, an inverted
 // bow or two faces sharing an edge in the same direction fails here.
@@ -21,32 +20,30 @@ for(let i=0;i<index.count;i+=3){
 }
 for(const key of edges)assert(edges.has((key%p.count)*p.count+Math.floor(key/p.count)))
 assert(volume>500&&volume<1400)
+// Boats lie stern to the quay in four rows. Neighbours keep clear water
+// between them, every hull reaches through the surface, and none lies ashore.
 for(const low of [true,false]){
- let yachts=0,rigs=0,faces=0
- for(let side=0;side<4;side++){
-  const st=new T.Group(),w=side%2?60:45
-  withDetail(low,()=>fleet(st,w,side))
-  st.updateMatrixWorld()
-  let end=-w-.3
-  for(const ship of st.children){
-   if(!(ship instanceof T.Group))continue
-   const shell=new T.Box3().setFromObject(ship.children[0],true)
-   assert(shell.min.x>end&&shell.max.x<w+.25,'Adjacent hulls touch')
-   assert(shell.min.y<0&&shell.max.y>3,'Hull must extend through the waterline')
-   assert(shell.min.z> -37&&shell.max.z< -19.6)
-   end=shell.max.x
-   const caps=new T.Box3().setFromObject(ship,true)
-   if(ship.name==='Cutter'){rigs++;assert(caps.max.y>24)}
-   else{yachts++;assert(caps.max.y>18)}
-   ship.traverse(o=>{
-    if(o instanceof T.Mesh){
-     assert(o.geometry.index&&o.matrixWorld.elements.every(Number.isFinite))
-     faces+=o.geometry.index.count/3
-    }
-   })
+ const root=new T.Group();moorings(root,low);root.updateMatrixWorld(true)
+ const at=new T.Matrix4(),place=new T.Vector3(),turn=new T.Quaternion(),size=new T.Vector3(),boats=new Map<string,number[]>()
+ let faces=0
+ for(const o of root.children){
+  assert(o instanceof T.InstancedMesh)
+  const g=o.geometry as T.BufferGeometry;g.computeBoundingBox()
+  assert(g.index&&(g.attributes.position.array as Float32Array).every(Number.isFinite))
+  faces+=g.index.count/3*o.count
+  for(let i=0;i<o.count;i++){
+   o.getMatrixAt(i,at);at.decompose(place,turn,size)
+   const f=new T.Vector3(1,0,0).applyQuaternion(turn),key=place.x.toFixed(2)+' '+place.z.toFixed(2)
+   boats.set(key,[place.x,place.z,Math.round(f.x),Math.round(f.z),size.x])
+   assert(place.y+g.boundingBox!.min.y*size.y<0,'Hull must extend through the waterline')
   }
  }
- assert.equal(yachts+rigs,10)
- assert.equal(rigs,4)
- console.log({low,volume,yachts,rigs,faces})
+ const list=[...boats.values()]
+ for(const [x,,ax,,s] of list)if(ax<0&&x>-110)assert(x+18.4*s< -70.9,'A yacht lies on the quay')
+ for(const [i,a] of list.entries())for(const b of list.slice(i+1)){
+  if(a[2]!==b[2]||a[3]!==b[3]||Math.abs(a[2]?a[0]-b[0]:a[1]-b[1])>17*(a[4]+b[4]))continue
+  assert(Math.abs(a[2]?a[1]-b[1]:a[0]-b[0])>4.35*(a[4]+b[4]),'Adjacent hulls touch')
+ }
+ assert(list.length>80);assert(faces<(low?700000:1000000))
+ console.log({low,volume,boats:list.length,faces})
 }

@@ -45,8 +45,8 @@ export function dish(warm:boolean,power:number){
  return g
 }
 
-export function lightBank(scene:T.Scene,tower:T.Object3D,x:number,z:number){
- const warm=x<0
+export function lightBank(scene:T.Scene,tower:T.Object3D,x:number,z:number,level=1){
+ const warm=x<0||level<1
  const axis=bankAxis(Math.sign(x),Math.sign(z))
  const frame=group(tower,x,21,z)
  frame.rotation.set(Math.atan2(axis.y,Math.hypot(axis.x,axis.z)),Math.atan2(-axis.x,-axis.z),0,'YXZ')
@@ -68,7 +68,7 @@ export function lightBank(scene:T.Scene,tower:T.Object3D,x:number,z:number){
   // Keep the lip clear of the glowing face even at the far rail.
   // A centimetre of separation used to flicker at long distances.
   box(frame,0x80858a,u,v+.39,.287,.866,.047,.63)
-  const power=.92+.09*Math.cos(17*i+x)
+  const power=level*(.92+.09*Math.cos(17*i+x))
   mesh(bulbs,dish(warm,power),core,u,v,.358)
  }
  bake(bulbs);bulbs.name='Floodlights'
@@ -101,7 +101,7 @@ export function lightBank(scene:T.Scene,tower:T.Object3D,x:number,z:number){
    ctx.restore()
   }
  })
- const flare=new T.Sprite(new T.SpriteMaterial({map:tex,color:warm?0xffefcd:0xd4ecff,blending:T.AdditiveBlending,opacity:.36,transparent:true,depthWrite:false}))
+ const flare=new T.Sprite(new T.SpriteMaterial({map:tex,color:warm?0xffefcd:0xd4ecff,blending:T.AdditiveBlending,opacity:.36*level,transparent:true,depthWrite:false}))
  flare.name='Bank glow';flare.scale.set(65,44.2,1)
  flare.position.copy(frame.localToWorld(V(0,0,1.49)))
  scene.add(flare)

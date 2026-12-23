@@ -2,11 +2,12 @@ import {dates} from './dates'
 import {salons} from './salon'
 import {standards} from './standards'
 import {parade,printFlag} from './home-colours'
-import {arenaLight,westLane,pavilionShadow,seatLight,terraceLight} from './arena-light'
+import {arenaLight,pavilionShadow,seatLight,terraceLight} from './arena-light'
 import {daylightAxis} from './mast'
 import {collectingRing} from './collecting-ring'
 import type {Patron} from './terrace'
 import {tribune,footing,type Roof} from './stand-kit'
+import {grandstand,horseshoe,poles as standPoles} from './tribunes'
 import {stairCut,plantedSoil,thatch} from './bank'
 import {photographField} from './ground-scan'
 import {garden} from './park'
@@ -362,10 +363,10 @@ function fabric(sc:T.Scene,course:Course,panels:Piece[],flags:boolean,low:boolea
   }
  }
  pose(0)
- if(!flags&&(course.circuit?.site??0)<=1&&!course.night){
+ if(!flags&&!course.circuit?.site&&!course.night){
   // The tied panels move only a few centimetres between their pins.
   g.setAttribute('color',new T.BufferAttribute(new Float32Array(p.count*3).fill(1),3))
-  shadeBoundary(g,course.circuit?.site);m.material.vertexColors=true
+  shadeBoundary(g);m.material.vertexColors=true
  }
  g.computeBoundingSphere();g.boundingSphere!.radius+=.6
  return pose
@@ -526,8 +527,8 @@ export function fieldPost(low:boolean){
  const cap=enamel(new T.SphereGeometry(.101,n,low?5:7),y=>.69+2.7*y)
  return {shaft,lip,cap}
 }
-function shadeBoundary(g:T.BufferGeometry,site=0){
- const occlusion=site===0?railOcclusion:westLane()
+function shadeBoundary(g:T.BufferGeometry){
+ const occlusion=railOcclusion
  const {position:p,color:c}=g.attributes
  for(let i=0;i<p.count;i++){
   const k=occlusion(p.getX(i),p.getY(i),p.getZ(i))
@@ -535,7 +536,7 @@ function shadeBoundary(g:T.BufferGeometry,site=0){
  }
 }
 
-export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,guests:Patron[]=[]){
+export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,guests:Patron[]=[],chairs:number[][]=[]){
  walkway(sc,course,sun,low,enclosure)
  const banners=course.circuit?.site===8?standards(sc,low):undefined
  const cloths:Piece[]=[],flags:Piece[]=[],solid=group(sc),land=group(sc),r=rand(903)
@@ -610,8 +611,12 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,gue
   cloths.push({x:-c*w-(d+depth)*s,y:.221,z:s*w-(d+depth)*c,
    turn:turn-3*PI/4,width:depth*Math.SQRT2,phase:r()*6,band:side%2?2:1})
   if(side===2)continue
-  if(stops[course.circuit?.site??0].sides?.[side].open)continue
-  const own=stops[course.circuit?.site??0],kit=own.place?footing(own.sides?.[side].roof as Roof):undefined,crest=kit?.y??6.96,poleZ=kit?.z??-15.62
+  const own=stops[course.circuit?.site??0],built=own.sides?.[side].stand
+  if(own.sides?.[side].open){
+   if(built)grandstand(built,{sc,at:root,w,side,low,night:!!course.night,trim:own.trim,gold:own.gold,seat:own.seat,site:course.circuit!.site,guests,chairs})
+   continue
+  }
+  const kit=built?standPoles[built]:own.place&&!athens?footing(own.sides?.[side].roof as Roof):undefined,crest=kit?.y??6.96,poleZ=kit?.z??-15.62
   if(!grass){
    concourse(root,side,w,room==='glass',low)
    continue
@@ -620,14 +625,20 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,gue
    earth(green,-w-15.7,-40.3,crest,low,grass,false,soil)
    earth(green,-33.7,w+15.7,crest,low,grass,true,soil)
    box(root,shadow,-37,3.44,-13,6.71,6.93,6.7)
-  }else if(own.place)tribune(sc,root,w,own.sides?.[side].roof as Roof,own.trim,own.gold,low,course.circuit!.site,guests)
+  }else if(built==='iron')earth(green,-w-3,w+3,6.96,low,grass,false,soil)
+  else if(built){
+   const m={sc,at:root,w,side,low,night:!!course.night,trim:own.trim,gold:own.gold,seat:own.seat,site:course.circuit!.site,guests,chairs}
+   grandstand(built,m)
+  }else if(own.place&&!athens)tribune(sc,root,w,own.sides?.[side].roof as Roof,own.trim,own.gold,low,course.circuit!.site,guests)
   else earth(green,-w-15.7,w+15.7,crest,low,grass,false,soil)
-  if(!own.place||!own.sides?.[side].roof){
-  box(root,course.circuit?.site?stops[course.circuit.site].trim:0x6db0d8,0,crest+.601,-16.11,own.place?2*Math.floor(w/5.25)*5.25:2*w+29,1.23,.16)
-  box(root,0xa7c9dc,0,crest+1.227,-16.11,own.place?2*Math.floor(w/5.25)*5.25:2*w+29,.08,.166)
-  for(let j=own.place?-w+3:-w-13;j<(own.place?w-2:w+15);j+=6.03)box(root,steel,j,crest+.697,-16.01,.093,1.394,.113)
+  if(room==='cable'&&side===0)horseshoe({sc,at:root,w,side,low,night:!!course.night,trim:own.trim,gold:own.gold,seat:own.seat,site:1,guests,chairs})
+  if(!built&&(!own.place||athens||!own.sides?.[side].roof)){
+  const placed=own.place&&!athens
+  box(root,course.circuit?.site?stops[course.circuit.site].trim:0x6db0d8,0,crest+.601,-16.11,placed?2*Math.floor(w/5.25)*5.25:2*w+29,1.23,.16)
+  box(root,0xa7c9dc,0,crest+1.227,-16.11,placed?2*Math.floor(w/5.25)*5.25:2*w+29,.08,.166)
+  for(let j=placed?-w+3:-w-13;j<(placed?w-2:w+15);j+=6.03)box(root,steel,j,crest+.697,-16.01,.093,1.394,.113)
   }
-  if(side===0&&!own.place)for(const j of [-1,1]){
+  if(side===0&&(!own.place||athens))for(const j of [-1,1]){
    box(root,0x619abf,j*60.23,crest+.623,-15.69,2.18,1.29,.124).rotation.y=-j*PI/4
   }
   if(athens&&side===0){
@@ -642,7 +653,7 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,gue
   const poles=athens?28:long?16:14
   for(let i=0;i<poles;i++){
    const x=(i+.5-poles/2)*(2*w-1)/poles
-   if(!course.circuit?.site&&((side===1&&Math.abs(x)<39)||(side===3&&Math.abs(x-3)<30)))continue
+   if(!course.circuit?.site&&((side===1&&Math.abs(x)<39)||(side===3&&i%2)))continue
    const height=athens?5.94:4.82,y=crest+height,base=y-hoist-.16
    rod(root,white,V(x,crest,poleZ),V(x,y,poleZ),.076,.044,8)
    mesh(root,cap,0xd6b467,x,y+.014,poleZ).scale.setScalar(.73)
@@ -655,9 +666,9 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,gue
   }
  }
  if(room==='crescent')dates(sc,land)
- const cabinet=group(solid,athens?scoreOffset:0)
+ const spot=stops[course.circuit?.site??0].screen,hung=typeof spot==='object',cabinet=group(solid,athens?scoreOffset:typeof spot==='number'?spot:0)
  // Catwalk, working access ladder and cabinet supports at the timing end.
- for(const j of [-1,1]){
+ if(!hung)for(const j of [-1,1]){
   // A continuous rear wall or bank runs behind the scoreboard. The
   // opening is intentionally left clear of poles and braces.
   const x=6.3*j
@@ -668,12 +679,12 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,gue
   for(const a of [-1,1])box(cabinet,steel,x+a*.3,2.28,-64.788,.076,3.4,.082)
   if(!low)for(let i=0;i<11;i++)box(cabinet,steel,x,.689+i*.274,-64.839,.64,.061,.079)
  }
- box(cabinet,shadow,0,2.94,-64.03,17.22,.281,1.12)
+ if(!hung)box(cabinet,shadow,0,2.94,-64.03,17.22,.281,1.12)
  // Only the original arena casts detailed shadows. This assembly sits
  // behind the playable rail and uses baked contact strips for the posts.
  bake(solid,true,39)
  // The spatial batches share one set of vertex attributes.
- if((athens||room==='cable')&&!course.night)shadeBoundary((solid.children[0] as T.Mesh).geometry,course.circuit?.site)
+ if(athens&&!course.night)shadeBoundary((solid.children[0] as T.Mesh).geometry)
  for(const o of solid.children)if(o instanceof T.Mesh){o.castShadow=false;o.receiveShadow=false}
  const atlas=indoor?undefined:colours(stops[course.circuit?.site??0].flag??room)
  const rail=athens&&atlas?railFlags(sc,atlas.map!,course.night,low,sun):undefined

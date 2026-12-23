@@ -62,7 +62,7 @@ function validateRide(r:Ride){
  if(r.c.circuit){
   const {site,mount,sand}=r.c.circuit
   assert(mount%3===r.horse,"Grand Prix horse mismatch")
-  c=visit(c,site,mount,sand,r.c.circuit.floodlights)
+  c=visit(c,site,mount,sand,r.c.circuit.floodlights,r.c.circuit.hour==='evening')
  }
  if(r.c.entry){
   const {mount,rider,name,team,horse}=r.c.entry

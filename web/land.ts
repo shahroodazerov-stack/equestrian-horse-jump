@@ -9,7 +9,9 @@ import {biomes} from './wild-lands'
 
 type View={low:number,high:number}
 // How hazy the day is, against a clear one with sixty kilometres of sight.
-const places=['athens','aachen','calgary','dublin','rome','','monaco','','','sussex'],murk=[1.5,2.3,.85,3.2,1.9,1,1.25,1,1,3]
+// The dressage court borrows the hills of Athens. Every other horizon is
+// fetched on the way there.
+const places=['athens']
 const land=new Map<string,[HTMLImageElement,HTMLImageElement,View]>()
 let pending:Promise<void>|undefined
 const picture=async(url:string)=>{const i=new Image();i.src=url;await i.decode();return i}
@@ -18,7 +20,7 @@ async function one(name:string){
  if(land.has(name)||!book?.[name])return
  try{land.set(name,[await picture(`./land/${name}.webp`),await picture(`./land/${name}-form.webp`),book[name]])}catch{/* keep the drawn hills */}
 }
-// The horizon of a surveyed venue is fetched on the way there.
+// Keep the last few horizons only.
 export async function loadHorizon(name:string){
  await loadLand();await one(name)
  const newer=[...land.keys()].filter(k=>!places.includes(k));while(newer.length>2){const k=newer.shift()!;if(k!==name)land.delete(k)}
@@ -28,7 +30,7 @@ export function loadLand(){
  return pending??=(async()=>{
   try{
    book=await (await fetch('./land/land.json')).json() as Record<string,View>
-   await Promise.all(places.filter(Boolean).map(one))
+   await Promise.all(places.map(one))
   }catch{/* keep the drawn hills */}
  })()
 }
@@ -37,7 +39,7 @@ export const airShader=`vec3 decode(vec3 x){x=min(pow(x,vec3(2.2)),.9975);return
    vec3 air(vec2 d,float e){float t=clamp(e/1.5707963,0.,1.);t=t/(bias*(1.-t)+1.);return decode(texture2D(plate,vec2(fract((atan(d.y,d.x)-azimuth)/6.2831853),max(.004,t))).rgb)*gain;}`
 const HALF=6112,PAD=16
 export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:boolean){
- const site=c.circuit?.site??0,open=c.land?biomes[c.land]:undefined,found=land.get(open?open.horizon??'':stops[site].place??places[site])
+ const site=c.circuit?.site??0,open=c.land?biomes[c.land]:undefined,found=land.get(open?open.horizon??'':stops[site].place??'')
  if(!found)return false
  const [colour,form,{low:e0,high:e1}]=found,rad=Math.PI/180
  const texture=(img:HTMLImageElement,shrink:number)=>{
@@ -52,7 +54,7 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
  g.setAttribute('position',new T.Float32BufferAttribute(at,3));g.setIndex(index)
  const m=new T.ShaderMaterial({side:T.DoubleSide,transparent:true,depthWrite:false,fog:false,
   uniforms:{map:{value:map},slope:{value:slope},plate:{value:plate},azimuth:{value:p.azimuth},bias:{value:p.bias},gain:{value:rig.sky*1.25},span:{value:new T.Vector2(e0*rad,e1*rad)},
-   sun:{value:sun.clone().normalize()},key:{value:new T.Vector3(...rig.tint).multiplyScalar(rig.sun)},fill:{value:rig.sky},murk:{value:open?open.murk??1:stops[site].murk??murk[site]}},
+   sun:{value:sun.clone().normalize()},key:{value:c.night?new T.Vector3(.20,.27,.42):new T.Vector3(...rig.tint).multiplyScalar(rig.sun)},fill:{value:rig.sky},murk:{value:open?open.murk??1:(stops[site].murk??1)*(c.circuit?.hour==='evening'?1.4:1)}},
   vertexShader:'varying vec3 ray;void main(){ray=mat3(modelMatrix)*position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:`varying vec3 ray;uniform sampler2D map,slope,plate;uniform float azimuth,bias,gain,fill,murk;uniform vec2 span;uniform vec3 sun,key;
    ${airShader}
@@ -75,7 +77,13 @@ export function horizon(sky:T.Group,c:Course,p:Plate,rig:Rig,sun:T.Vector3,low:b
     vec2 d=ray.xz/flat_;vec2 s_=vec2(-d.y,d.x);vec3 veil=(air(normalize(d+.16*s_),.07)+air(normalize(d-.16*s_),.07)+air(normalize(d+.06*s_),.10)+air(normalize(d-.06*s_),.10)+air(normalize(d+.30*s_),.085)+air(normalize(d-.30*s_),.085))*.15;${open?'veil=mix(vec3(dot(veil,vec3(.3,.6,.1))),veil,.66)*vec3(1.05,1.,.95);':''}
     // Looking towards the sun, the near air is brighter than the sky behind.
     veil*=1.+.35*pow(max(0.,dot(normalize(ray),sun)),6.);
-    gl_FragColor=vec4(lit*through+veil*(1.-through),c.a);
+    vec3 towns=vec3(0.);
+    ${c.night&&!open?`// Farms and villages have their lamps on, thickest at the foot of the hills.
+    {float el=atan(ray.y/flat_)*57.29578,a=turn*360.;vec2 q=vec2(a/.11,el/.09),i=floor(q),o=fract(q)-.5;float r1=fract(sin(dot(i,vec2(127.1,311.7)))*43758.5453),r2=fract(sin(dot(i,vec2(269.5,183.3)))*43758.5453);
+     float crowd=.5+.5*sin(a*.21+1.)*sin(a*.083+2.);crowd*=.5+.5*sin(a*1.7+3.*sin(a*.6));float p=.34*crowd*exp(-max(0.,el-.4)*.42)*smoothstep(700.,1500.,far_)*smoothstep(-.5,-.1,el);
+     vec2 at_=(o-vec2(r2-.5,fract(r1*7.)-.5)*.6)*vec2(.11,.09);float px=length(vec2(length(gx),length(gy)))/flat_*57.3;float s=max(.006,px*.55);
+     towns=step(1.-p,r1)*exp(-dot(at_,at_)/(s*s))*mix(vec3(1.5,.86,.36),vec3(1.1,1.1,1.),step(.8,r2))*(.4+.9*r2)*min(1.,.011/s);}`:''}
+    gl_FragColor=vec4(lit*through+veil*(1.-through)+towns,c.a);
     #include <colorspace_fragment>
    }`})
  m.userData.emitter=true

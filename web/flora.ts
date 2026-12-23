@@ -41,6 +41,9 @@ export function pot(p:T.Group,x:number,z:number,k:number){
  sow(p,'pot',at,x*7+k*2.1,1,potted[k%potted.length]);((p.userData.planters??=[]) as T.Vector3[]).push(at)
 }
 
+// The air a horse drags along and the thump of a landing, for all plants near by.
+// A landing holds its place, age in seconds and weight; a pass the place and speed.
+export const stirred={landed:{value:new T.Vector4(0,0,-1,0)},passing:{value:new T.Vector4()}}
 const sway=`
  {
   #ifdef USE_INSTANCING
@@ -53,6 +56,9 @@ const sway=`
   #ifdef SEASON
   // Stems give way to a passing horse.
   {vec2 b=bow(stand[3].xz)*clamp(position.y*length(stand[1].xyz),0.,1.2)*.9;push_.xz+=b;push_.y-=dot(b,b)*.5;}
+  #else
+  {vec2 r_=stand[3].xz+(mat3(stand)*position).xz-passing.xy;float k_=color.a*color.a*exp(-dot(r_,r_)/6.5);push_+=vec3(passing.z,0.,passing.w)*k_*(.013+.007*sin(wave*7.));
+   vec2 g_=stand[3].xz+(mat3(stand)*position).xz-landed.xy;float d_=length(g_);if(landed.z>=0.)push_+=vec3(g_.x,.35*d_,g_.y)/max(d_,.3)*color.a*color.a*landed.w*.11*exp(-d_*d_/16.-landed.z*2.5)*sin(landed.z*21.-d_*1.7);}
   #endif
   transformed+=(transpose(mat3(stand))*push_)/dot(stand[0].xyz,stand[0].xyz);
  }`
@@ -72,8 +78,8 @@ const lit=`
 function leafage(map:T.Texture,air:T.IUniform,season=false){
  const mat=new T.MeshStandardMaterial({map,side:T.DoubleSide,roughness:.72,vertexColors:true})
  mat.onBeforeCompile=s=>{
-  s.uniforms.air=air;if(season)s.uniforms.wake=wake
-  s.vertexShader=(season?wakeShader:'')+'#ifdef SEASON\nattribute vec3 season;\n#else\nattribute vec3 dyeMain,dyeOther;\n#endif\nuniform vec3 air;varying vec4 leafy;varying vec3 petal;\n'+s.vertexShader
+  Object.assign(s.uniforms,{air,...stirred});if(season)s.uniforms.wake=wake
+  s.vertexShader=(season?wakeShader:'')+'#ifdef SEASON\nattribute vec3 season;\n#else\nattribute vec3 dyeMain,dyeOther;\n#endif\nuniform vec3 air;uniform vec4 landed,passing;varying vec4 leafy;varying vec3 petal;\n'+s.vertexShader
    .replace('#include <color_vertex>',`leafy=color;
     #ifdef SEASON
     petal=season;
@@ -92,8 +98,14 @@ function leafage(map:T.Texture,air:T.IUniform,season=false){
     vec2 span=fwidth(vMapUv)*vec2(textureSize(map,0));float level=max(0.,log2(max(span.x,span.y)));
     float solid=c.a*(1.+.2*level),dither=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
     if((solid-.42)/max(fwidth(solid),.1)+.5<.25+.5*dither)discard;
-    float bloom=step(.5,leafy.g)*smoothstep(1.45,2.3,c.r/max(c.g,.004));
-    c.rgb=mix(c.rgb,petal*pow(min(1.,c.r/.80),.9)*1.12,bloom);
+    #ifdef SEASON
+    const float off_=0.;
+    #else
+    // Far off a petal and the leaf behind it share one texel. Keep the petal.
+    float off_=clamp((level-1.2)/2.6,0.,1.);
+    #endif
+    float bloom=step(.5,leafy.g)*mix(smoothstep(1.45,2.3,c.r/max(c.g,.004)),.94,off_);
+    c.rgb=mix(c.rgb,petal*pow(min(1.,mix(c.r/.80,.86,.62*off_)),.9)*1.12,bloom);
     #ifdef SEASON
     c.rgb*=petal;
     #endif

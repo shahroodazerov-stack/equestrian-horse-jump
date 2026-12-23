@@ -4,6 +4,7 @@
 import * as T from 'three'
 import {V,bake,box,group,rand,rod} from './mesh'
 import type {Patron} from './terrace'
+import {lamp} from './bulbs'
 
 const crest=6.96,steel=0x9aa1a4,pale=0xe9e8e2
 export type Roof='canopy'|'canvas'|'timber'|undefined
@@ -52,7 +53,7 @@ export function tribune(sc:T.Object3D,at:T.Object3D,w:number,roof:Roof,trim:numb
   }
   if(!low)for(let k=1;k<m;k++){const [y,z]=line(k/m,-.1);box(frame,0xaeb3b3,0,y,z,2*half+1.4,.09,.07)}
   // Speakers and floodlights under the front edge.
-  for(let i=0;i<bents;i++){const x=-half+(i+.5)*2*half/bents;box(frame,0x2a2d30,x,front[0]-.42,front[1]-.5,.42,.62,.44)}
+  for(let i=0;i<bents;i++){const x=-half+(i+.5)*2*half/bents;box(frame,0x2a2d30,x,front[0]-.42,front[1]-.5,.42,.62,.44);for(const t of [.3,.72]){const [y,z]=line(t,-.24);lamp(frame,x,y,z,1.6,.06,.16)}}
  }
  if(roof==='timber'){
   // Posts, braces and boards under slate, falling from the brick wall behind.
@@ -62,6 +63,7 @@ export function tribune(sc:T.Object3D,at:T.Object3D,w:number,roof:Roof,trim:numb
   for(const t of [.02,.34,.67,.97]){const [y,z]=pitch(t,-.12);box(frame,bark,0,y,z,2*half+1.2,.22,.18)}
   for(let i=0;i<=bents;i++){
    const x=-half+i*2*half/bents;const [y,z]=pitch(.5,-.02),b=box(frame,bark,x,y,z,.14,.22,run);b.rotation.x=tilt
+   if(i<bents)for(const t of [.2,.72]){const l=pitch(t,-.3);lamp(frame,x+half/bents,l[0],l[1],.34,.14,.34)}
    if(i%2===0){const q=pitch(.34,-.2),p=1.9+(-q[1]-3.3)/12*(crest-.95);box(frame,bark,x,(q[0]+p)/2-.2,q[1],.2,q[0]-p+.6,.2);for(const s of [-1,1])rod(frame,bark,V(x,q[0]-1.35,q[1]),V(x+s*1.25,q[0]-.05,q[1]),.07,.07,6);rod(frame,bark,V(x,q[0]-1.35,q[1]),V(x,pitch(.10,-.12)[0],pitch(.10,-.12)[1]),.07,.07,6)}
   }
  }
@@ -87,7 +89,10 @@ export function tribune(sc:T.Object3D,at:T.Object3D,w:number,roof:Roof,trim:numb
    box(frame,i%2?0xf1efe9:0x6b4f38,x+(r()-.5),crest+.52,zc-.8-r(),1.7,1.04,.7)
    if(!low){for(let k=0;k<2;k++){const tx=x+(k-.5)*2.2,tz=zc+1.1+.4*r();rod(frame,0xf0eee8,V(tx,crest,tz),V(tx,crest+1.06,tz),.22,.34,10);rod(frame,0xf7f5ef,V(tx,crest+1.06,tz),V(tx,crest+1.09,tz),.38,.38,12);if(r()<.6)rod(frame,[0xb8324a,0xf3f0e6,0xd98aa0,0x7f3b8c][Math.floor(r()*4)],V(tx,crest+1.12,tz),V(tx,crest+1.34,tz),.1,.17,7)}}
   }
-  root.add(membrane(p,f,0xf6f5f0,.75),membrane(trimmed,tf,trim,.85))
+  const cloth=membrane(p,f,0xf6f5f0,.75);root.add(cloth,membrane(trimmed,tf,trim,.85))
+  // After dusk the canvas glows from the lamps below it.
+  if(sc.userData.dusk){const lit=cloth.material as T.MeshStandardMaterial;lit.emissive=new T.Color(1,.60,.28).multiplyScalar(.24)}
+  for(let i=0;i<n;i++)for(const s of [-1,1])lamp(frame,-half+(i+.5)*b+s*b*.24,crest+e-.12,zc+.2,.16,.16,.16)
   // Glass balustrade behind the last row of seats.
   box(frame,pale,0,crest+1.1,-15.55,2*half,.05,.07);box(frame,0x9fb3b6,0,crest+.55,-15.55,2*half,.95,.02)
   if(guests)for(let i=0,k=low?n:3*n;i<k;i++){
@@ -95,7 +100,7 @@ export function tribune(sc:T.Object3D,at:T.Object3D,w:number,roof:Roof,trim:numb
    guests.push({x:at.position.x+c*x+s*z,y:at.position.y+crest,z:at.position.z-s*x+c*z,yaw:y+(r()-.5)*1.5+(r()<.2?Math.PI*.8:0),size:.93+.13*r(),width:.86+.2*r(),kind:Math.floor(r()*8),shirt:Math.floor(r()*3),phase:r()*6.283,lean:0,shade:1.02-.2*r(),row:0})
   }
  }
- bake(frame,true,60)
+ bake(frame,true,110)
  for(const o of frame.children)if(o instanceof T.Mesh)o.castShadow=o.receiveShadow=true
  return root
 }

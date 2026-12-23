@@ -1,9 +1,10 @@
 // Render named broadcast views of the current source at full detail.
-// node tools/shoot/shoot.mjs OUT_DIR "site:tick:cam[:night][:mount]" ...
+// node tools/shoot/shoot.mjs OUT_DIR "site:tick:cam[:night|:evening][:mount]" ...
 // Site 10 is the dressage court and 11 the cross-country field. Add
 // eye=ahead,up,side,ahead,up,side,fov for a free camera around the horse,
 // world=x,y,z,x,y,z,fov for a fixed one, or gate=n,ahead,up,side,fov to look
-// at jump n (aim at half its height). near=n,metres rides on to jump n, at=n,metres stands the pair before jump n, ring=n takes the nth championship course, title takes the picture on the home screen. LOOK=contrast,colour,exposure.
+// at jump n (aim at half its height). near=n,metres rides on to jump n, at=n,metres stands the pair before jump n, ring=n takes the nth championship course, title takes the picture on the home screen, done=n
+// shows the crowd n seconds after a clear round. LOOK=contrast,colour,exposure.
 import {chromium} from 'playwright'
 import {mkdirSync,writeFileSync} from 'node:fs'
 const [out='shots',...views]=process.argv.slice(2)
@@ -51,13 +52,13 @@ try{
   let key='',run=arena
   const rings=[]
   const tall=innerWidth<innerHeight*1.1
-  window.shoot=async({site,tick,cam,night,mount,eye,near,ring,title,at:at_,home,herd,flock})=>{
-   const next=[site,night,mount,ring].join()
+  window.shoot=async({site,tick,cam,night,evening,mount,eye,near,ring,title,at:at_,home,herd,flock,done})=>{
+   const next=[site,night,evening,mount,ring].join()
    const t0=performance.now()
    if(next!==key){
     run=site===10?court:site===11?(field??=new Run(wasm,xc,0,trace.help,0,0,trace)):site>=200?(trails_[site+':'+mount]??=ridden(trails[site-200],mount%3)):ring===undefined?arena:(rings[ring]??=new Run(wasm,tracks[ring],0,1))
     // Bypass the software compaction so this matches a real GPU.
-    const place=site>=200?trails[site-200]:site===11?xc:site===10?test.c:visit(ring===undefined?schooling:tracks[ring],site>99?site-90:site,mount,site>99?stops[site-90].sand:night||site>=5,night)
+    const place=site>=200?trails[site-200]:site===11?xc:site===10?test.c:visit(ring===undefined?schooling:tracks[ring],site>99?site-90:site,mount,site>99?stops[site-90].sand:night||site>=5,night,evening)
     await travel(place)
     view.prepare(place,mount%3,low,rich&&!low,false)
     key=next
@@ -84,11 +85,13 @@ try{
     s=s.slice();const g=run.course.g[at_[0]],[u,v]=g.d
     s[1]=g.p[0]-u*at_[1];s[2]=g.p[1]-v*at_[1];s[3]=Math.atan2(u,v);s[33]=run.course.mode===2?terrain(s[1],s[2]):0
    }
+   // Pretend that the round ended clear this many seconds ago.
+   const over=v=>{if(done===undefined)return v;v=v.slice();v[24]=run.course.g.length-1;v[19]=-1;v.fill(0,64,64+run.course.g.length);return v};s=over(s)
    if(title){s=s.slice();s.set(new Run(wasm,schooling,0,1).s);s[1]=-12;s[2]=-7;s[3]=window.heading??1.9;eye??={title,v:[2.44,1.81,-2.05,tall?1.035:1.161,1.795,-.02,tall?42:Math.min(37,45*innerHeight/innerWidth)]}}
    if(look?.[2])view.scene.userData.exposure*=look[2]/(view.scene.userData.rated??1),view.scene.userData.rated=look[2]
    view.reset();view.land.clear();run.restoreFooting(view.land.footing.stepAt)
    view.land.board(s[26].toFixed(2),String(run.score),'GRE  124  ELENA VARDIS',run===court?'HALT AT X':'NEXT   '+s[24])
-   const go=()=>view.draw(s,1/120,s[0]/120,cam,false,6.1,47,0,0,run.landingAt(s),false,false,run.prepared,run.leanAt(s),run.lookAt(),run.rec.version,run.travelAt(),run.shoesAt())
+   const go=()=>view.draw(s,1/120,s[0]/120,cam,false,6.1,47,0,0,done??run.landingAt(s),false,false,run.prepared,run.leanAt(s),run.lookAt(),run.rec.version,run.travelAt(),run.shoesAt())
    if(eye?.gate){
     const [n,ahead,up,side,fov,aim=.6]=eye.v,g=run.course.g[n%run.course.g.length],[u,v]=g.d
     const y=run===field?terrain(...g.p):0
@@ -117,7 +120,7 @@ try{
       const to=run.s[0];run.seek(Math.max(0,to-66))
       while(run.s[0]<to)run.step(empty(),e=>{if(e.type===1)view.land.step(e.u,e.v,run.s[3],e.tick,e.limb,e.value,e.impression)})
      }
-     s=run.s
+     s=over(run.s)
     }
     if(eye){
      const e=eye.v,fx=Math.sin(s[3]),fz=-Math.cos(s[3])
@@ -137,9 +140,10 @@ try{
  for(const v of views){
   const [name,...opts]=v.includes('@')?v.split('@'):[v.replaceAll(':','-').replaceAll('=','').replaceAll(',','_'),v]
   const parts=opts.join('@').split(':')
-  const o={site:Number(parts[0]),tick:Number(parts[1]),cam:Number(parts[2]||0),night:false,mount:0}
+  const o={site:Number(parts[0]),tick:Number(parts[1]),cam:Number(parts[2]||0),night:false,evening:false,mount:0}
   for(const q of parts.slice(3)){
    if(q==='night')o.night=true
+   else if(q==='evening')o.evening=true
    else if(q==='title')o.title=true
    else if(q.startsWith('m'))o.mount=Number(q.slice(1))
    else if(q.startsWith('eye='))o.eye={v:q.slice(4).split(',').map(Number)}
@@ -148,6 +152,7 @@ try{
    else if(q.startsWith('flock='))o.flock=q.slice(6).split(',').map(Number)
    else if(q.startsWith('herd='))o.herd=q.slice(5).split(',').map(Number)
    else if(q.startsWith('home='))o.home=q.slice(5).split(',').map(Number)
+   else if(q.startsWith('done='))o.done=Number(q.slice(5))
    else if(q.startsWith('ring='))o.ring=Number(q.slice(5))
    else if(q.startsWith('gate='))o.eye={gate:true,v:q.slice(5).split(',').map(Number)}
    else if(q.startsWith('world='))o.eye={world:true,v:q.slice(6).split(',').map(Number)}
