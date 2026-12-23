@@ -99,6 +99,10 @@ export function luminaires(scene:T.Scene,lamps:T.Group){
 const frame=0x86959f,iron=0x394457,tray=0x232d3c,polished=0xcfd4d1
 // Reuse one complete frame at all 105 positions. The deck and its
 // hangers travel together when the geometry is split for culling.
+// Twenty-two metres up nobody sees a rounded edge, and every one costs thirty
+// triangles. A box of our own is left sharp when it is baked.
+const sharp=new T.BoxGeometry(1,1,1)
+const sharpen=(g:T.Object3D)=>g.traverse(o=>{if(o instanceof T.Mesh&&o.geometry.type==='BoxGeometry')o.geometry=sharp})
 function rig(){
  const g=new T.Group()
  for(let i=-2;i<=2;i++){
@@ -130,6 +134,7 @@ function rig(){
  mesh(g,new T.TubeGeometry(line,15,.061,5),tray)
  box(g,iron,-6.254,22.549,0,.228,.49,.817)
  box(g,0xbb683a,-6.367,22.52,0,.101,.247,.289)
+ sharpen(g)
  bake(g,true)
  const geometry=(g.children[0] as T.Mesh).geometry
  geometry.userData.preserveTint=true
@@ -214,7 +219,9 @@ function ducts(root:T.Group){
 }
 
 export function hallRoof(root:T.Group){
- ceiling(root)
- ducts(root)
- suspended(root)
+ const roof=new T.Group();root.add(roof)
+ ceiling(roof)
+ ducts(roof)
+ suspended(roof)
+ sharpen(roof)
 }

@@ -279,11 +279,14 @@ export class Craft{
   this.in(x,y,z,()=>{const [a,b,c,d]=mat.art??[0,0,1,1];this.raw(mat,[-w/2,-h/2,0,w/2,-h/2,0,w/2,h/2,0,-w/2,h/2,0],[0,0,1,0,0,1,0,0,1,0,0,1],[0,1,2,0,2,3],mat.art?[a,b,c,b,c,d,a,d]:undefined)},o)
  }
  // Shade in the joints and the places where it stands, before it is moved.
+ // A piece that is set down several times is shaded once.
+ private stood?:Float32Array
  private shaded(){
+  if(this.stood)return this.stood
   const g=new T.BufferGeometry(),c=new Float32Array(this.col)
   g.setAttribute('position',new T.BufferAttribute(new Float32Array(this.pos),3));g.setAttribute('normal',new T.BufferAttribute(new Float32Array(this.nor),3));g.setAttribute('color',new T.BufferAttribute(c,3));g.setIndex(this.idx)
   fenceDepth(g);this.col=Array.from(c)
-  return fenceFeet.get(g)!
+  return this.stood=fenceFeet.get(g)!
  }
  // Take in a finished piece at its place in the ring.
  feet:number[]=[]

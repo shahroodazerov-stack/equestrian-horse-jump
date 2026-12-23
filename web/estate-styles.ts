@@ -3,6 +3,8 @@
 import type {Fair} from './village'
 import type * as T from 'three'
 import type {Building} from './estate'
+import type {Plant} from './groves'
+import type {Mark} from './landmarks'
 
 // kind: 0 plain, 1 casements, 2 tall windows, 3 ribbon windows, 4 glass curtain
 // wall, 5 balconies, 6 shed or hall, 7 shops below tall windows, 8 church.
@@ -10,7 +12,9 @@ import type {Building} from './estate'
 type Skin=readonly [number,number]
 export type Style={kind:number,walls:readonly Skin[],roofs:readonly Skin[],deck:Skin,trim:readonly number[],storey:number,pitch:number,parapet:number,chimneys?:number}
 export type Region={grand?:number,house:Partial<Style>,block:Partial<Style>,office?:Partial<Style>,hall?:Partial<Style>,barn?:Partial<Style>,church?:Partial<Style>,palace?:Partial<Style>,hut?:Partial<Style>,stand?:Partial<Style>,
- shutter?:number,spires?:number,woods:string,lawn:number,field:number,earth:number,paving:number,stripes?:boolean,crag?:number,cliffs?:boolean,fair?:Fair|null,beach?:boolean,parasols?:number[],hut_?:number,surf?:number,chop?:number,fall?:number,deep?:number,shallow?:number,scans:{turf?:T.Texture,relief?:T.Texture}}
+ shutter?:number,spires?:number,woods:string,lawn:number,field:number,earth:number,paving:number,stripes?:boolean,crag?:number,cliffs?:boolean,fair?:Fair|null,beach?:boolean,parasols?:number[],hut_?:number,surf?:number,chop?:number,fall?:number,deep?:number,shallow?:number,scans:{turf?:T.Texture,relief?:T.Texture},
+ // What a place of its own clears away, and the trees it plants instead. See arena/places.ts.
+ keep?:(x:number,z:number,h:number)=>boolean,plants?:(Omit<Plant,'y'>&{up?:number})[],town?:(b:Building,far:boolean)=>Building|undefined,built?:Building[],mark?:(m:Mark)=>Mark|undefined,quay?:number}
 const brick=0,stock=1,render=2,ashlar=3,concrete=4,boards=5,sheet=6,clay=7,slate=8,gravel=9,limestone=10
 const base:Style={kind:1,walls:[[render,0xe4ddcc]],roofs:[[clay,0x9a5236]],deck:[gravel,0x8f8c84],trim:[0xeeebe2],storey:3.0,pitch:.72,parapet:1}
 const generic:Record<string,Partial<Style>>={
