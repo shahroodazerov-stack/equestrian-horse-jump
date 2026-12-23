@@ -145,7 +145,7 @@ const place=(r:Relief,g:Growth,apron:string)=>{const {b}=r,above=b.blade.above;r
   vec3 cut=mix(rich_,pale_,.42)*vec3(1.02,1.06,.94)*(1.+.17*kept.y)*(.86+.28*mid)*(.80+.40*n1);tone_=mix(tone_,mix(cut,tone_*1.35,.30),mown*.88);
   tone_*=mix(vec3(1.),mix(vec3(1.26,1.12,.90),mix(vec3(.70,.86,.76),vec3(.86,.96,.86),mown),smoothstep(.25,.95,bunch.y)),.62*(1.-rough_))*(1.+.22*mown);tone_=mix(tone_,vec3(dot(tone_,vec3(.3,.6,.1)))*vec3(1.42,1.02,.52),.60*bare);`}
  }`}
-const vertex=(ring:Ring,g:Growth,first:boolean)=>`
+const vertex=(ring:Ring,g:Growth,first:boolean,low:boolean)=>`
  vec4 root=texelFetch(roots,ivec2(gl_InstanceID%${wide_},gl_InstanceID/${wide_}),0);vec2 at=root.xy;float seed=root.w;
  float away=distance(cameraPosition.xz,at);
  // The fixed order of the tufts decides which one goes first. The rest stay evenly spread.
@@ -181,6 +181,8 @@ const vertex=(ring:Ring,g:Growth,first:boolean)=>`
    vec2 off=o*ringed*mix(${(.62/Math.sqrt(ring.tufts)).toFixed(4)},.05,tuss);${ring.kind==='stalk'?`born*=step(a.x,(rough_*1.15+.10*smoothstep(.09,.15,tall_))*${g.stalks.toFixed(2)})*step(h.w,.85);`:''}
    float dead=${ring.kind==='stalk'?'1.':`step(h.w,${g.dead.toFixed(3)}*(.55+.9*a.w)*(1.+.5*tuss)+.30*worn_)`},rosette=${ring.kind==='stalk'?'0.':`(1.-rough_)*step(a.x,${(g.herbs*.085).toFixed(3)})`};
    float len=tall_*born*${ring.kind==='stalk'?'mix(1.35,2.05,h.x)':`mix(.34,${mown.long.toFixed(2)},h.x*h.x*.7+h.x*.3)*mix(1.,.86,dead)`};len=mix(len,mix(.05,.10,h.x)*born,rosette);
+   ${low?`// Without smoothed edges a blade of two or three pixels is only a speck. The painted turf does better there.
+   len*=smoothstep(3.,8.,len/max(pix*away,1e-4));`:''}
    // How far the blade leans, as an angle to each side.
    vec2 B=o*mix(.16,.22+.40*ringed,tuss)+from*tuss*${ring.kind==='stalk'?'.30':'.85'}+(h.yz-.5)*${ring.kind==='stalk'?'.34':'mix(1.05,.42,tuss)'};B*=(.72+1.2*min(len,.5))*(1.+.45*dead*${ring.kind==='stalk'?'0.':'1.'});B=mix(B+nap_*.62,o*1.12,rosette);
    vec2 at_=at+off;float g2=gustAt(at_,clock),beat=clock*(2.5+1.9*h.x)+h.y*6.283-dot(at_,breath.xy)*1.25;
@@ -242,7 +244,7 @@ export function standing(sc:T.Object3D,r:Relief,records:Impression[],low:boolean
    s.vertexShader=`uniform sampler2D chart_,relief_;uniform vec4 box_,horse;uniform vec2 cells_;uniform vec3 rich_,pale_;uniform float pix,clock;uniform vec4 steps[${prints}];uniform highp sampler2D roots;
     varying vec4 leaf_;varying vec3 tone,along,air_;varying vec2 lean_;varying vec2 page_;const vec2 SHADE=vec2(${(far*.72).toFixed(1)},${far.toFixed(1)});
     ${noiseShader}${heldShader}${windShader}${wakeShader}${place(r,g,lawn.shader)}
-   `+s.vertexShader.replace('#include <beginnormal_vertex>',vertex(ring,g,k===0)).replace('#include <begin_vertex>','vec3 transformed=made;along=(viewMatrix*vec4(along,0.)).xyz;')
+   `+s.vertexShader.replace('#include <beginnormal_vertex>',vertex(ring,g,k===0,low)).replace('#include <begin_vertex>','vec3 transformed=made;along=(viewMatrix*vec4(along,0.)).xyz;')
    s.fragmentShader=(leaf?'uniform sampler2D clover,fallen;\n':'')+s.fragmentShader.replace('#include <lights_lambert_pars_fragment>','#include <lights_lambert_pars_fragment>\n'+light)
     .replace('#include <map_fragment>',leaf?`
      vec2 px_=dFdx(page_),py_=dFdy(page_);vec4 c=leaf_.z>.5?textureGrad(clover,page_,px_,py_):textureGrad(fallen,page_,px_,py_);if(c.a<.45)discard;diffuseColor.rgb=c.rgb*tone;`:ring.kind==='stalk'?`
