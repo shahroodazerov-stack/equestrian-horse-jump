@@ -195,7 +195,7 @@ Answers for the build as it stands. The person who signs has to confirm them.
 | Archivo and Barlow Condensed, OFL | Licence texts in the package | Nothing |
 | Sound made with Suno | Paid plan needed for commercial use | Confirm that the plan was active when each track was made, and file the receipt |
 | Electron, Chromium, FFmpeg | Licence files are in the package | Leave `LICENSES.chromium.html` in place |
-| **Real venue names**, such as Aachen, Hickstead, Spruce Meadows, Piazza di Siena, Royal Hospital Chelsea, RDS | **Not cleared** | A lawyer decides: ask each venue, or use invented names. Some are registered marks, and a name in the title or on a capsule is a larger risk than one in a menu |
+| **Real venue names**, such as Aachen, Hickstead, Spruce Meadows, Piazza di Siena, Royal Hospital Chelsea, RDS, and on the cross-country Burghley, Burnham Market and Pratoni del Vivaro | **Not cleared** | A lawyer decides: ask each venue, or use invented names. Some are registered marks, and a name in the title or on a capsule is a larger risk than one in a menu |
 | Recognisable buildings | **Not cleared** | Check panorama freedom in France, Italy and Greece, and for monuments the law on cultural property |
 | Olympic marks | The year was taken off the boards in Athens | Protected by their own laws in many countries. Keep the year, the rings and the word itself out of pictures and text. One venue is called Olympic Stadium (`content/grounds.ts`) |
 | The name The Last Stride | Not searched | Trade mark search in classes 9 and 41, and a search of the Steam store |
