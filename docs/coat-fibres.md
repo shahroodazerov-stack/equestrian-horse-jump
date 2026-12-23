@@ -1,6 +1,6 @@
 # Outer coat at riding distance · 0.10.35
 
-![Bay and grey before on the left and after on the right](../evidence/circuit/coat-fibres.jpg)
+![Bay and grey before on the left and after on the right](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/coat-fibres.jpg)
 
 The two top rows show the Footwork camera just after the Athens double. The bottom pair show the Portrait lens on the approach to touchdown. The moving reference for the broad coat highlight is the bay in horse1.mp4 around 1:19:58–1:20:00. The individual hairs are an artistic approximation.
 

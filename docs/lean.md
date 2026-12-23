@@ -2,7 +2,7 @@
 
 Each spectator in the first rows has a response delay based on distance and individual attention. The previous update copied the entire rest buffer for three and a quarter seconds near a fallen fence, even when the spectators had not started moving or had already settled. Now a block skips work outside the possible response window. It restores rest positions only if a previous reaction changed the geometry, and computes each spectator’s lean direction once per update.
 
-[WebGL2](../evidence/circuit/lean-302/gl.mp4) and [WebGPU](../evidence/circuit/lean-302/gpu.mp4) use a test camera on the first rows. A simulated rail event at tick 300 in a copy of the Schooling pose isolates the crowd motion. The clips show the bank from ticks 336–576 at 5 Hz.
+[WebGL2](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/lean-302/gl.mp4) and [WebGPU](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/lean-302/gpu.mp4) use a test camera on the first rows. A simulated rail event at tick 300 in a copy of the Schooling pose isolates the crowd motion. The clips show the bank from ticks 336–576 at 5 Hz.
 
 ## Verification
 

@@ -1,6 +1,6 @@
 # Seat in flight
 
-[Inspect the same three poses before and after](../evidence/circuit/seat-panel.jpg). The top row shows 0.10.133 at ticks 739, 755 and 779 of the Athens Challenge. In the middle pose the background is visible through the rider between the two thighs. The bottom row shows the new seat under the coat.
+[Inspect the same three poses before and after](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/seat-panel.jpg). The top row shows 0.10.133 at ticks 739, 755 and 779 of the Athens Challenge. In the middle pose the background is visible through the rider between the two thighs. The bottom row shows the new seat under the coat.
 
 A continuous section of twill spans the hips. Its crosswise axis tracks the line between the hip joints as the rider banks and the centre seam tilts with part of the forward fold. The shirt is inset under the coat at the rear. An earlier pass left a pale corner sticking through the jacket. The overlap with each leg is still visible at close range. A single skinned garment with a sculpted crotch and continuous creases would eliminate those junctions.
 

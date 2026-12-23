@@ -1,12 +1,12 @@
 # The upper hind leg in flight
 
-Look at the dark fold between the thigh and the rump in the [25-frame comparison](../evidence/circuit/hamstrings.mp4). The existing correction appears on the left. The revision on the right carries the outer hamstrings with the upper limb. The clip follows the spine through Athens Challenge ticks 492–684 at 15 samples per second. It uses the Cinematic pair in isolation on software WebGL 2. The course and saddle motion are unchanged.
+Look at the dark fold between the thigh and the rump in the [25-frame comparison](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/hamstrings.mp4). The existing correction appears on the left. The revision on the right carries the outer hamstrings with the upper limb. The clip follows the spine through Athens Challenge ticks 492–684 at 15 samples per second. It uses the Cinematic pair in isolation on software WebGL 2. The course and saddle motion are unchanged.
 
 The early version pulled the entire fold forwards and increased strain. The revised shape responds to each leg’s existing inverse kinematics signal. It falls off before reaching the inside of the leg, leaving the lower leg, bone lengths and toe targets alone. The same displacement applies to the surface and guard hairs. The visible change is small. A crease remains in the deepest tuck.
 
 ## Local strain
 
-The [counts](../evidence/circuit/hamstrings.json) cover 33 poses in each of four schooling replays per detail setting, both leads, balanced and deep approaches. Each edge in the selected part of the upper hind leg counts once per pose. The columns show the earlier and revised counts. A severe pinch is also counted in the compression column.
+The [counts](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/hamstrings.json) cover 33 poses in each of four schooling replays per detail setting, both leads, balanced and deep approaches. Each edge in the selected part of the upper hind leg counts once per pose. The columns show the earlier and revised counts. A severe pinch is also counted in the compression column.
 
 | Detail | Above 150% of rest length | Below 50% | Below 10% |
 | --- | ---: | ---: | ---: |

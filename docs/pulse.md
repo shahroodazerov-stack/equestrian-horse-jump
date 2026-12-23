@@ -1,6 +1,6 @@
 # Hoof spacing under load · 0.10.79
 
-[Listen to the opening ride](../evidence/circuit/pulse.mp4). The first and last high notes mark the timing line. The landing is followed by quick paired contacts. The thuds still sound heavy in this view. In horse1.mp4 at 54:05–54:14 the audience and commentary mask much of the sound on grass. That broadcast cannot provide a clean reference for each strike.
+[Listen to the opening ride](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/pulse.mp4). The first and last high notes mark the timing line. The landing is followed by quick paired contacts. The thuds still sound heavy in this view. In horse1.mp4 at 54:05–54:14 the audience and commentary mask much of the sound on grass. That broadcast cannot provide a clean reference for each strike.
 
 This is a live clear round in the packaged build using three W presses and the normal following camera. The clip retains the final 12 seconds of wall time, including held frames. The recording combines browser video with a copy of the game audio output aligned by estimated start time. It cannot measure exact synchronization or speaker latency. On Chromium 156 with software WebGL2 the browser recorded only 32 display callback intervals around the ride, including preparation. The canvas was 518 × 292 in a 720 × 405 viewport. The longest interval was 1,683 ms. The picture jumps past the airborne pose. The replay movies elsewhere show much more of the movement.
 
@@ -14,9 +14,9 @@ Two separate rides produced the same 47 contacts across 1,016 ticks with no simu
 
 | Dispatch log | Clock | Worst error | Mean error | Within 25 ms |
 | --- | --- | ---: | ---: | ---: |
-| [Heavier load](../evidence/circuit/pulse-before.json) | Earlier | 103.6 | 22.8 | 25 |
+| [Heavier load](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/pulse-before.json) | Earlier | 103.6 | 22.8 | 25 |
 | Same log | New | 55.5 | 23.0 | 24 |
-| [Lighter load](../evidence/circuit/pulse-after.json) | Earlier | 78.8 | 4.8 | 32 |
+| [Lighter load](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/pulse-after.json) | Earlier | 78.8 | 4.8 | 32 |
 | Same log | New | 20.3 | 3.3 | 35 |
 
 The largest errors decreased in both traces. The mean and the count within 25 ms got slightly worse in the heavier run. When audio time is lost, preserving the full simulation spacing forever would create a growing delay. Sustained stalls, more varied gaits, actual hardware timing and the tonal balance of the landing still need review.

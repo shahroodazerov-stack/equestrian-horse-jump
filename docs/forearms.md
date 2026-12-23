@@ -1,6 +1,6 @@
 # Reading the crowd
 
-[Inspect the long side beside the stairs](../evidence/circuit/forearms.jpg). Left shows the earlier figures. The capture uses a fixed WebGL camera in the Athens schooling replay at tick 1270. Notice the bent elbows below the two cameras in the middle rows.
+[Inspect the long side beside the stairs](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/forearms.jpg). Left shows the earlier figures. The capture uses a fixed WebGL camera in the Athens schooling replay at tick 1270. Notice the bent elbows below the two cameras in the middle rows.
 
 The previous forearms were a few triangles seen side-on. On the full scenery setting, sections oriented along the upper arm and forearm now model the sleeve opening, elbow, wrist and palm. The change affects the batched figures in the stands. Compact scenery and individual articulated figures by the rail keep their existing models.
 

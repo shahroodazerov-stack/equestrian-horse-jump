@@ -2,7 +2,7 @@
 
 Compare the same view from the riding surface. The earlier build is on the left. The current one is on the right.
 
-[Athens, Aachen, Calgary, Dublin and Rome](../evidence/circuit/gallery-0.jpg) · [Paris, Monaco, Doha, Geneva and London](../evidence/circuit/gallery-5.jpg) · [Measurements](../evidence/circuit/gallery-light.json)
+[Athens, Aachen, Calgary, Dublin and Rome](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/gallery-0.jpg) · [Paris, Monaco, Doha, Geneva and London](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/gallery-5.jpg) · [Measurements](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/gallery-light.json)
 
 Look under the Athens canopy and along the upper windows in Calgary. Sunlight now stops at the roof and the recessed sections receive cooler reflected light. In Paris, the entire shell wraps over the galleries. Its opaque geometry casts broad shade. The glass still needs a separate transmission model. The night venues use a weaker response so the house lights stay visible.
 

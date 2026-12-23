@@ -1,6 +1,6 @@
 # Light on the coat · 0.10.20
 
-[See the Cinematic jump](../evidence/circuit/athens-day.jpg) · [Compare Athens](../evidence/circuit/athens-light.jpg) · [Compare Rome](../evidence/circuit/rome-light.jpg)
+[See the Cinematic jump](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/athens-day.jpg) · [Compare Athens](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/athens-light.jpg) · [Compare Rome](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/rome-light.jpg)
 
 The comparisons show the same approach, jump and landing in Performance. The left column is 0.10.19. The right column is 0.10.20. These frames come from in-game cameras with the HUD hidden.
 

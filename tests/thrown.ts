@@ -22,13 +22,21 @@ for(const low of [false,true])for(const ground of ['water','sand','turf'] as Gro
  o.draw(126);const after=read(o)
  assert.ok(after[0].length>before[0].length)
  o.clear();o.strike({...m});o.draw(126);assert.deepEqual(read(o),after)
- const [home,push,trait,tone]=after
+ const [home,push,trait,tone]=after,fall=(o.mesh.geometry as T.InstancedBufferGeometry).getAttribute('fall').array;let drips=0
  for(let i=0;i<home.length;i+=4){
+  // Water also drips off the horse, later and further on, and falls to the ground there.
+  if(fall[i/4]>0){
+   drips++;const wait=(home[i+3]-100)/120,far=Math.hypot(home[i]-3,home[i+2]-2),high=home[i+1]-.5
+   assert.ok(wait>.1&&wait<1.7&&Math.abs(far-6*wait)<1.05,'a drip leaves the horse where it will be: '+[wait,far])
+   assert.ok(high>.2&&high<1.1&&Math.abs(high-fall[i/4])<1e-4&&trait[i+2]>=Math.sqrt(high/4.905),'a drip reaches the ground')
+   assert.ok(push[i+3]>0&&trait[i]<.01&&Math.floor(trait[i+3])===15&&tone.slice(i,i+4).every(v=>v>=0&&v<=1.3));continue
+  }
   assert.ok(Math.hypot(home[i]-3,home[i+2]-2)<.12&&home[i+1]>=.5&&home[i+1]<.6&&home[i+3]>=100)
   assert.ok(push[i+1]>0&&push[i+1]<9&&push[i+3]>0)
   assert.ok(trait[i]>0&&trait[i+1]<.7&&trait[i+2]>0&&trait[i+2]<2&&trait[i+3]<16)
   assert.ok(tone.slice(i,i+4).every(v=>v>=0&&v<=1.3))
  }
+ assert.equal(drips>0,ground==='water');assert.ok(drips<=(low?15:31))
  // A full course never outgrows the buffer.
  o.clear()
  for(let i=0;i<400;i++){o.strike(step(200+i*12,i%4,{off:210+i*12}));o.draw(215+i*12)}

@@ -1,6 +1,6 @@
 # Hooves on turf
 
-[Compare the steps at matched levels](../evidence/circuit/turf-brush.mp3). Each excerpt plays for 3.5 seconds with a short gap. Listening gain is applied equally to both versions.
+[Compare the steps at matched levels](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/turf-brush.mp3). Each excerpt plays for 3.5 seconds with a short gap. Listening gain is applied equally to both versions.
 
 | Sound | 0.10.219 | 0.10.220 | Listening gain |
 |---|---:|---:|---:|

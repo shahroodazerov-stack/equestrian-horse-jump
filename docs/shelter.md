@@ -1,6 +1,6 @@
 # Crossing the shade line · 0.10.106
 
-[Compare the horse, rider and floor](../evidence/circuit/shelter.jpg)
+[Compare the horse, rider and floor](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/shelter.jpg)
 
 The competition video at 1:20:43–1:20:51 follows the pair out of the sun as they ride along the Athens stands. In the earlier WebGPU build, the footing at the edge of the ring darkened but the horse stayed sunlit. Compare that top row with the new WebGPU result in the middle and WebGL 2 below. In the centre column, look at the shoulder before the hindquarters enter the shade.
 

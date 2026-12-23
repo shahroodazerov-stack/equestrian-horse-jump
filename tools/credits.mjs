@@ -1,6 +1,10 @@
 // Who made what ships in public/. One entry per folder or file, used by the
 // packer for dist/manifest.json. docs/assets.md is the version for readers.
-import {readFileSync} from 'node:fs'
+// New files: a department writes tools/credits/<department>.mjs with
+//   export default id=>id.startsWith('yard/')?{author,source,rights,modification}:undefined
+import {existsSync,readdirSync} from 'node:fs'
+const extra=new URL('./credits/',import.meta.url)
+const more=await Promise.all((existsSync(extra)?readdirSync(extra):[]).filter(f=>f.endsWith('.mjs')).sort().map(async f=>(await import(new URL(f,extra))).default))
 const haven=(...names)=>names.map(n=>'https://polyhaven.com/a/'+n).join(' ')
 const acg=(...ids)=>ids.map(n=>'https://ambientcg.com/a/'+n).join(' ')
 const cc0='CC0 1.0',ours='The Last Stride'
@@ -8,13 +12,6 @@ const horse={author:'artylobster (sculpture), The Last Stride (retopology, rig, 
  source:'https://sketchfab.com/3d-models/f753ec2a20c24063ac0b9bccd04329b2 via tools/assets/horse',rights:'CC BY 4.0, "1801005 - Ping Pong" by artylobster, modified'}
 const human={author:'MakeHuman team and community: toigo, Elvaerwyn, Joel Palmius, Namuhekam, cortu, jujube, AEthelraed Unraed; The Last Stride (tailoring, pose and rig)',
  source:'http://www.makehumancommunity.org via tools/assets/people',rights:cc0}
-// The sound packs name their recordings, and sources.json who made them.
-const packs=['rail','hooves','crowd'],takes=JSON.parse(readFileSync(new URL('./sound/sources.json',import.meta.url),'utf8'))
-function pack(name){
- const from=JSON.parse(readFileSync(new URL(`../public/sound/${name}.json`,import.meta.url),'utf8')).from.map(id=>takes[id])
- return {author:[...new Set(from.map(t=>t.author))].join(', '),source:from.map(t=>t.page).join(' '),rights:from.every(t=>t.licence===cc0)?cc0:from.filter(t=>t.licence!==cc0).map(t=>`${t.licence}, "${t.title}" by ${t.author}, modified`).join('. ')+'. The rest '+cc0,
-  modification:'Cut, filtered and layered by tools/sound/build.py'}
-}
 // Plate number in public/sky, Poly Haven name, photographers.
 const skies={0:['pizzo_pernice','Andreas Mischok and Jarod Guest'],1:['kloofendal_48d_partly_cloudy','Greg Zaal and Jarod Guest'],
  2:['rustig_koppie','Greg Zaal and Jarod Guest'],3:['kloofendal_overcast','Greg Zaal'],4:['table_mountain_1','Greg Zaal and Jarod Guest'],
@@ -53,11 +50,13 @@ const country={bark:['Dimitrios Savva',haven('pine_bark')],stone:['Amal Kumar',h
  slab:['Rob Tuytel',haven('sandstone_cracks')],timber:['Rob Tuytel',haven('rough_wood')],ends:[ours,'tools/assets/country.py']}
 const plants='Rob Tuytel, Rico Cilliers, Kless Gyzen, James Ray Cock and Jenelle van Heerden'
 const grown=['island_tree_01','island_tree_02','jacaranda_tree'],exotic=['pine_sapling_small','island_tree_01','island_tree_02','fern_02','pachira_aquatica_01']
-const trees={blossom:grown,maple:grown,beech:grown,oak:grown,giant:exotic,thicket:exotic,treefern:exotic,bamboo:['island_tree_01'],banana:['pine_sapling_small'],flower:['didelta_spinosa'],birch:['island_tree_01','island_tree_02'],gum:['jacaranda_tree','island_tree_01','island_tree_02'],palm:['palm_bark'],bush:['searsia_burchellii','searsia_lucida','didelta_spinosa'],cypress:['fir_sapling','pine_sapling_small'],fir:['fir_tree_01'],
+const trees={blossom:grown,beech:grown,giant:exotic,thicket:exotic,treefern:exotic,bamboo:['island_tree_01'],banana:['pine_sapling_small'],flower:['didelta_spinosa'],birch:['island_tree_01','island_tree_02'],gum:['jacaranda_tree','island_tree_01','island_tree_02'],palm:['palm_bark'],bush:['searsia_burchellii','searsia_lucida','didelta_spinosa'],cypress:['fir_sapling','pine_sapling_small'],fir:['fir_tree_01'],
  leaf:['jacaranda_tree','island_tree_01','island_tree_02'],olive:['island_tree_01','island_tree_02'],pine:['pine_tree_01'],small:['tree_small_02'],stone:['pine_sapling_small']}
+// Trees grown by tools/assets/plants/grow.py: leaves from ambientCG, bark from Poly Haven.
+const leafsets={oak:['LeafSet016','LeafSet012'],maple:['LeafSet010','LeafSet021','LeafSet027','LeafSet028']},barks={tree_bark_03:'Rob Tuytel',japanese_camphor_bark:'Charlotte Baglioni'}
 export function credit(id){
+ for(const own of more){const c=own(id);if(c)return c}
  const [folder,file='']=id.split('/'),name=file.replace(/\.\w+$/,'')
- if(folder==='sound'&&packs.includes(name))return pack(name)
  if(folder==='sky'){
   const [plate,author]=skies[name]??[]
   return plate&&{author,source:haven(plate+'_puresky'),rights:cc0,modification:'Upper hemisphere of a pure sky panorama, solar disc removed, encoded by tools/assets/skies.py'}
@@ -78,11 +77,14 @@ export function credit(id){
  if(folder==='trees'&&file==='near'){
   const own=(id.split('/')[2]??'').replace(/\.\w+$/,'').replace(/-n$/,'')
   if(own==='near')return {author:ours,source:'tools/assets/plants/near.py',rights:'Original work',modification:'Index of the built trees'}
+  if(barks[own.slice(5)])return {author:barks[own.slice(5)],source:haven(own.slice(5)),rights:cc0,modification:'Halved in size by tools/assets/plants/grow.py'}
+  if(leafsets[own.replace(/\d.*$|-.*$/,'')])return {author:'ambientCG (leaves), The Last Stride (trees)',source:acg(...leafsets[own.replace(/\d.*$|-.*$/,'')]),rights:cc0,modification:'Scanned leaves set on grown twigs and drawn as sprays by tools/assets/plants/grow.py'}
   const scans=own.startsWith('bark-')?['jacaranda_tree','island_tree_01','island_tree_02','fir_tree_01','pine_tree_01','pine_sapling_small','tree_small_02']:trees[own.replace(/\d.*$/,'')]
   return scans&&{author:'Rob Tuytel, Rico Cilliers, James Ray Cock and Jenelle van Heerden',source:haven(...scans),rights:cc0,modification:'Wood reduced and leaves drawn as sprays by tools/assets/plants/near.py'}
  }
  if(folder==='trees'){
   if(name==='trees'||name==='wild')return {author:ours,source:'tools/assets/plants/trees.py',rights:'Original work',modification:'Index of the tree pictures'}
+  const leaves=leafsets[name.replace(/\d.*$/,'')];if(leaves)return {author:'ambientCG (leaves), Rob Tuytel and Charlotte Baglioni (bark), The Last Stride (trees)',source:acg(...leaves)+' '+haven(...Object.keys(barks)),rights:cc0,modification:'Grown and drawn from nine sides with measured light by tools/assets/plants/grow.py'}
   const scans=trees[name.replace(/\d.*$/,'')]
   return scans&&{author:'Rob Tuytel, Rico Cilliers, James Ray Cock and Jenelle van Heerden',source:haven(...scans),rights:cc0,modification:'Assembled and drawn from seven sides with measured light by tools/assets/plants/trees.py'}
  }

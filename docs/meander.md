@@ -1,6 +1,6 @@
 # Fence nine in Athens
 
-[Watch the side camera](../evidence/circuit/key.mp4) as Thalia takes the ninth numbered fence of the Attica Marathon. The 21 frames span a second at 20 samples per second. They come from the replay at ticks 10023 to 10143 with a Cinematic pair and compact scenery on Chromium WebGL 2 via SwiftShader.
+[Watch the side camera](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/key.mp4) as Thalia takes the ninth numbered fence of the Attica Marathon. The 21 frames span a second at 20 samples per second. They come from the replay at ticks 10023 to 10143 with a Cinematic pair and compact scenery on Chromium WebGL 2 via SwiftShader.
 
 I followed the bay from the preceding landing to the turn in the long competition recording at 53m50s to 53m57s. The two colours separate the ends as the camera pans, and the depth of the open sides becomes clearer when the camera cuts overhead. The shorter recording at 11.5 to 14.6 seconds shows how much of the opening a following rider obscures. I checked both the approach behind the ears and the view from behind the pair.
 

@@ -16,7 +16,7 @@ export type Facts={
  // or the pause after it.
  phase?:'open'|'enter'|'ride'|'after'
  venue?:string,city?:string,land?:string,indoor?:boolean,sand?:boolean,light?:'day'|'evening'|'night',sky?:Weather,level?:number
- cls?:string,tall?:number,metres?:string,stage?:'first'|'second'|'jumpoff',limit?:number,efforts?:number,fences?:number
+ cls?:string,tall?:number,metres?:string,stage?:'first'|'second'|'jumpoff'|'only',limit?:number,efforts?:number,fences?:number
  // The course: what stands first and last, the numbers of the water and of the
  // treble, how many doubles, left and right turns, efforts in the last line.
  opens?:Shape,closes?:Shape,closeLabel?:string,water?:number,treble?:number,trebles?:number,doubles?:number,lefts?:number,rights?:number,rein?:'left'|'right',homeline?:number

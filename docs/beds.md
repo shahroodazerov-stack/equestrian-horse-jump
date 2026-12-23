@@ -1,6 +1,6 @@
 # Flowers at riding distance · 0.10.175
 
-[Four views in Athens](../evidence/circuit/beds.jpg) show 0.10.174 on the left and 0.10.175 on the right. Read down for the approach, turn, landing and Grandstand view. The first fence has a clear gap between the wings and flowers. Look further down the track for the distant colours.
+[Four views in Athens](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/beds.jpg) show 0.10.174 on the left and 0.10.175 on the right. Read down for the approach, turn, landing and Grandstand view. The first fence has a clear gap between the wings and flowers. Look further down the track for the distant colours.
 
 Far from the lens, the outline of a bloom uses fewer triangles and the leaf tips keep moving with the same wind. Near the camera and under magnification the original petals return. The distance calculation uses the focal length in screen pixels. The palm starts at the same point within each bed, so lowering a palm in front of the camera still leaves the flowers.
 

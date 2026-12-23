@@ -1,6 +1,6 @@
 # Light through grass blades
 
-[Inspect the paired grass views](../evidence/circuit/tips.jpg). Athens in compact detail is above Aachen in balanced detail. The left image in each pair shows 0.10.90. The right shows the new treatment on the same patch of grass. Both versions use the same recorded ride, lighting and WebGPU software adapter. The close camera omits the horse so you can see where the hoof disturbed the grass.
+[Inspect the paired grass views](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/tips.jpg). Athens in compact detail is above Aachen in balanced detail. The left image in each pair shows 0.10.90. The right shows the new treatment on the same patch of grass. Both versions use the same recorded ride, lighting and WebGPU software adapter. The close camera omits the horse so you can see where the hoof disturbed the grass.
 
 The front and reverse of each blade now share an upward-facing normal on WebGPU. This prevents subpixel leaves from flickering between a lit face and a dark reverse face. The existing WebGL material already used this convention. A small amount of transmitted light varies with the blade colour. Each clump contains both young green tips and straw-coloured ends.
 

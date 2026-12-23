@@ -1,6 +1,6 @@
 # The hind pair at the crest · 0.10.271
 
-[Grey on sand, previous above and revised below](../evidence/circuit/hocks-271/hind.mp4) · [Bay on grass](../evidence/circuit/hocks-271/bay.mp4)
+[Grey on sand, previous above and revised below](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/hocks-271/hind.mp4) · [Bay on grass](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/hocks-271/bay.mp4)
 
 In the side views at 5493.24–5494.45 and 5567.68–5569.68 of horse1.mp4 the hocks stay distinct below the rump when the rider begins opening at the hip. In the lower shot at 5588.2–5589.7 the hind shoes trail the saddle as the rider starts to rise. The chase shot at 58.55–60.95 of horse2.mp4 shows the hind pair disappearing behind the tail in projection. The profile makes the angles easier to see.
 
@@ -8,7 +8,7 @@ The adjustment redistributes bend along the hind chain as the fetlock travels be
 
 ## Test rides
 
-Compared [measurements from 0.10.270 and this build](../evidence/circuit/hocks-271/angles.json) using tests/gaskin.mjs on each Challenge route. We sampled both hind legs at 120 Hz from 26% to 94% of flight, alternating surfaces and detail levels across the ten venues. Counts are samples, so a single jump contributes many poses.
+Compared [measurements from 0.10.270 and this build](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/hocks-271/angles.json) using tests/gaskin.mjs on each Challenge route. We sampled both hind legs at 120 Hz from 26% to 94% of flight, alternating surfaces and detail levels across the ten venues. Counts are samples, so a single jump contributes many poses.
 
 | Measure | Previous | Current |
 | --- | ---: | ---: |

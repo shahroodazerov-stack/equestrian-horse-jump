@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {jointView} from './bends.ts'
 import {gameView} from '../web/scene'
+import {sides} from '../web/horse/rein-strap'
 import {schooling} from '../content/courses'
 import {Run} from '../web/run'
 import {empty,gait} from '../web/sim'
@@ -77,13 +78,13 @@ function render(target:number,cam=0,markers=true){
   const attr=strap.leather.geometry.getAttribute('position')
   const centre=(first:number)=>{
    let v=new T.Vector3()
-   for(let k=0;k<6;k++)v.add(new T.Vector3().fromBufferAttribute(attr,first+k))
-   return v.multiplyScalar(1/6)
+   for(let k=0;k<sides;k++)v.add(new T.Vector3().fromBufferAttribute(attr,first+k))
+   return v.multiplyScalar(1/sides)
   }
   const bit=new T.Vector3(1.377,1.507,.109*(j?1:-1)).applyMatrix4(actor.head.matrix)
   const ring=Math.abs(centre(0).distanceTo(bit)-.042)
-  const grip=centre(attr.count-6).distanceTo(actor.limbs[j].hand.position)
-  return [ring,grip,...centre(60).toArray()]
+  const grip=centre(attr.count-sides).distanceTo(actor.limbs[j].hand.position)
+  return [ring,grip,...centre(10*sides).toArray()]
  })
  const tail=actor.tail.ends.map(t=>t.toArray())
  return {joints,straps,tail,tick:t,mask:s[15],error:Math.max(...error),drift:Math.max(...drift),hands:actor.limbs.map(b=>b.hand.position.toArray()),seat:actor.torso.position.toArray(),matrices:actor.bones.map(b=>b.matrix.toArray())}

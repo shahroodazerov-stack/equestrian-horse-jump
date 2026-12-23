@@ -2,10 +2,10 @@
 
 The close view from [the previous build](limestone.md) showed grass between the water and the stones. The low plants also had wide triangular tips. In the long competition video around 1:29:25 the far edge is continuous and the plants break up the outline of the rocks. The approach in horse2.mp4 around 00:36.3 puts the white takeoff line in clear view.
 
-![Before, with grass at the edge](../evidence/circuit/stone-239/bank.jpg)
-![Current WebGL 2 view](../evidence/circuit/liner-240/gl.jpg)
-![Current WebGPU view](../evidence/circuit/liner-240/gpu.jpg)
-![Crossing the landing edge](../evidence/circuit/liner-240/flight.jpg)
+![Before, with grass at the edge](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/stone-239/bank.jpg)
+![Current WebGL 2 view](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/liner-240/gl.jpg)
+![Current WebGPU view](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/liner-240/gpu.jpg)
+![Crossing the landing edge](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/liner-240/flight.jpg)
 
 The liner runs down both long sides and ends under the white boards. The top edge sits 4 mm below the water surface. It starts 1 mm outside the measured width. The minimum clearance to the other bank geometry remains 14.8 mm, including the wind allowance. Each plant blade now tapers through two sections and bends at the tip. The banks still share a single mesh per water jump.
 

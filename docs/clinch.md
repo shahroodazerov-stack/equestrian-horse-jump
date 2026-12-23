@@ -1,6 +1,6 @@
 # Nail ends on the hoof · 0.10.207
 
-![Two instants at the sand surface. The left pair shows the old wall, the middle pair the revised wall on WebGL 2 and the right pair the revision on WebGPU.](../evidence/circuit/clinch.jpg)
+![Two instants at the sand surface. The left pair shows the old wall, the middle pair the revised wall on WebGL 2 and the right pair the revision on WebGPU.](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/clinch.jpg)
 
 A rounded stud positioned from the bottom outline could disappear into the sloped horn. Each flat nail end now sits on an edge between two rings of the actual mesh. Its dark seat, metallic colour and short lighter lip share the existing wall draw and material. Only the shoe has a separate metal response. At normal riding distance these details are too small to resolve.
 

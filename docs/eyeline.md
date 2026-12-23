@@ -1,6 +1,6 @@
 # Looking through a fence · 0.10.68
 
-[Watch the blink in Close-up](../evidence/circuit/eyeline.mp4). The 640 × 360 clip presents 33 consecutive ticks from the balanced schooling replay at quarter speed. It uses the in-game lens, regular rider and compact scenery on software WebGL 2. It is a frame-by-frame inspection of movement. It does not measure real-time playback speed.
+[Watch the blink in Close-up](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/eyeline.mp4). The 640 × 360 clip presents 33 consecutive ticks from the balanced schooling replay at quarter speed. It uses the in-game lens, regular rider and compact scenery on software WebGL 2. It is a frame-by-frame inspection of movement. It does not measure real-time playback speed.
 
 In horse1.mp4 at 3294–3303 seconds, the elevated arena view cuts to a rider whose head stays relatively steady while the horse moves underneath. The rider then reaches towards the neck. The film resolves this larger motion better than it resolves the eyes. The blink timing and smaller shifts in gaze are authored approximations.
 
@@ -15,6 +15,6 @@ The longer turn towards the next fence still leads the helmet. Both eyes share s
 
 ## Live follow camera
 
-[End of the introductory ride](../evidence/circuit/intro-68.mp4) and [animation callback intervals](../evidence/circuit/intro-68.json) come from a separate live keyboard run. The video begins 56.5 seconds into the browser recording at normal speed. Audio comes from the game's output bus, aligned using the ends of the two recordings. The start offset is an estimate. The run used tests/live.mjs with a 720 × 405 viewport, a longer startup timeout and WebGL 2. The canvas started at 518 × 292.
+[End of the introductory ride](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/intro-68.mp4) and [animation callback intervals](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/intro-68.json) come from a separate live keyboard run. The video begins 56.5 seconds into the browser recording at normal speed. Audio comes from the game's output bus, aligned using the ends of the two recordings. The start offset is an estimate. The run used tests/live.mjs with a 720 × 405 viewport, a longer startup timeout and WebGL 2. The canvas started at 518 × 292.
 
 The round scored clear, but the video skips the airborne pose entirely. Only 16 animation callback intervals were recorded on the ride HUD, with a maximum interval of 2.52 seconds. Several callbacks can share one pending draw. The browser was running on SwiftShader while tests were running. Watch the repeated frames and listen for the hoof rhythm across the long visual holds. The current build cannot be judged smooth on this path.

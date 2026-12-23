@@ -1,6 +1,6 @@
 # Loose hair over the neck · 0.10.208
 
-[Compare the same poses before and after, from left to right](../evidence/circuit/locks.jpg). The first two pairs follow Thalia over the seventh fence in the Athens Challenge, 24 and 102 ticks after takeoff. The close inspection lens isolates the horse and rider with reduced scenery and Cinematic geometry on WebGL 2. The wide pair uses the playable Trackside camera on WebGPU Performance over the cross-country ditch. Both paths run on SwiftShader.
+[Compare the same poses before and after, from left to right](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/locks.jpg). The first two pairs follow Thalia over the seventh fence in the Athens Challenge, 24 and 102 ticks after takeoff. The close inspection lens isolates the horse and rider with reduced scenery and Cinematic geometry on WebGL 2. The wide pair uses the playable Trackside camera on WebGPU Performance over the cross-country ditch. Both paths run on SwiftShader.
 
 At 1:25:40.6–1:25:47.2 in horse1.mp4, the bay crosses into shade, turns and passes close to the camera. The short bumps silhouetted against the stands are plaits. That style stays on Orion and Selene in show jumping. In horse2.mp4 at 0:29.6–0:33.6 the rider obscures most of the crest until the grey turns. The recordings guide the silhouette and camera checks. They do not resolve individual loose hairs. The shape of this longer style is an artistic choice.
 

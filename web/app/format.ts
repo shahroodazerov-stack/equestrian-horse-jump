@@ -1,0 +1,80 @@
+import {language,say,tr} from '../../content/text'
+import {coursesAt,stops} from '../../content/circuit'
+import {landOf} from '../../content/country'
+import {Course,label} from '../../content/courses'
+import {test} from '../../content/tests'
+import {Session} from '../competition'
+import {keys} from '../controls'
+import {drawn as hasFlag,flag as paintFlag} from '../flags'
+import {aid} from '../glyph'
+import {thousands} from '../show'
+import {RideEvent} from '../sim'
+import {announce,btn} from '../ui'
+import {lookOf} from '../wardrobe'
+import {input} from './input'
+import {app} from './state'
+export const time=(secs:number)=>{let ticks=Math.round(secs*100);return Math.floor(ticks/6000)+':'+String(Math.floor(ticks%6000/100)).padStart(2,'0')+'.'+String(ticks%100).padStart(2,'0')}
+export const primary=(action:string,text:string)=>btn(action,text,'primary','right')
+export const hint=(k:string)=>aid(input,k)
+// Aids are written into the texts by name or by their first keys. Show the
+// ones that are in force on the player's own device.
+const letters:Record<string,string>={V:'latR',Z:'latL',E:'long',X:'lead',Space:'jump',Shift:'collect'}
+export const spoken=(text:string)=>say(text).replace(/\{(\w+)\}/g,(_,k)=>hint(k)||keys[k as keyof typeof keys][1].split(',')[0].toLowerCase()).replace(/^[a-z]/,c=>c.toUpperCase())
+ .replace(/\b(Hold|with|Use|Touch|press|by) (V|Z|E|X|Space|Shift)\b/g,(_,verb,k)=>verb+' '+hint(letters[k]))
+export const stat=(k:string,v:string)=>`<div class="stat"><span class="tiny">${say(k)}</span><strong>${v}</strong></div>`
+const flag=(on:boolean)=>on?'checked':''
+export const title=(c:Course)=>c.mode===2?tr`Cross-country`:c.mode===1?tr`Dressage`:tr`Show jumping`
+const counted=(c:Course)=>{const n=c.g.filter(g=>g.k&&!g.alt).length;return c.mode===2?tr`${n} fences`:c.id==='intro'?tr`${n} effort`:tr`${n} efforts`}
+export const detail=(c:Course)=>c.mode===1?tr`${test(c.id).length} movements`+' · 20 × 60 m':counted(c)+' · '+thousands(c.len)+' m · '+time(c.limit).slice(0,-3)
+export const guideCanvas=`<canvas class="minimap" id="course" width="972" height="1140" aria-label="${tr`Plan of the course`}"></canvas>`
+const ruleset:Record<string,[string,string][]>={
+ 'Jumping faults':[[tr`Rail down, or a foot in the water`,'4'],[tr`First refusal`,'4'],[tr`Second refusal`,tr`Out`],[tr`Time, each 4 s over`,'1'],[tr`Twice the time allowed`,tr`Out`]],
+ 'Dressage marks':[[tr`Line`,'30%'],[tr`Rhythm`,'25%'],[tr`Execution`,'20%'],[tr`Balance`,'15%'],[tr`Transitions`,'10%'],[tr`Missed movement`,'0']],
+ 'Cross-country penalties':[[tr`First refusal`,'20'],[tr`Second refusal`,'40'],[tr`Third refusal`,tr`Out`],[tr`Time, each second over`,'0.4']]
+}
+const notes:Record<string,string>={
+ jump:tr`After three rounds the best 45 go on, at most three from each nation. Final A begins from zero and the best 20 reach Final B. Equal faults are placed by time.`,
+ short:tr`Both rounds count. Equal faults are placed by the time of the second.`,
+ team:tr`Four riders, and the best three count.`,
+ dress:tr`The mean of three tests decides, then the last test.`,
+ event:tr`Dressage counts as 1.5 times the distance from 100%. The best three of five count for the team. The best 25 jump again for the individual places.`
+}
+// A fold that opens below the edge of its page comes into view.
+export const reveal=(e:Event)=>{const d=e.target as HTMLDetailsElement;if(d.open)d.scrollIntoView({block:'nearest',behavior:app.cfg.reduced?'auto':'smooth'})}
+// The rules that matter on this course, as the judges would list them.
+export const rules=()=>`<table class="rules"><tbody>${ruleset[Object.keys(ruleset)[app.course.mode===3?0:app.course.mode]].map(([a,b])=>`<tr><td>${app.course.mode===3?a===tr`Time, each 4 s over`?tr`Time, each second over`:a:a}</td><td>${b}</td></tr>`).join('')}</tbody></table><p>${app.course.mode===1?tr`Movements are weighted by their coefficient.${(app.course.id==='music'?` ${tr`In the Freestyle, moving with the music is 14 % of each mark.`}`:'')}`:tr`Pass every fence with the red flag on your right. After a refusal in a combination, start it again from A. The clock keeps running.`}</p>${app.round?`<p>${notes[app.round.id]}</p>`:''}`
+export function toast(txt:string){
+ document.querySelector('.notice')?.remove()
+ let d=document.createElement('div');d.className='notice';d.textContent=txt;document.body.append(d)
+ setTimeout(()=>d.remove(),4000);announce(txt)
+}
+const prints=new Map<string,string>()
+export function colours(team:string){
+ if(!prints.has(team)){const c=document.createElement('canvas');c.width=180;c.height=120;const x=c.getContext('2d')!;x.scale(3,3);paintFlag(x,team);prints.set(team,c.toDataURL())}
+ return prints.get(team)!
+}
+export const boardLine=()=>{const p=entrant();return p.team+'   '+p.bib+'   '+p.name+'   '+entryName(app.course,app.horse)}
+export const mountOf=(c:Course,h:number)=>c.entry?c.entry.mount:c.circuit?c.circuit.mount:h
+export const entryName=(c:Course,h:number)=>c.entry?.horse??lookOf(mountOf(c,h)).horse.name
+// A ride of the career names its own rider and horse.
+// Rider, nation and number as entered. A championship keeps the names it began with.
+export const entrant=(q:Session|undefined=app.round,m=mountOf(app.course,app.horse))=>{
+ const {rider}=lookOf(m)
+ if(app.course.entry)return {name:app.course.entry.name,team:app.course.entry.team,bib:rider.number}
+ return q?.entrant??{name:rider.name,team:rider.team,bib:rider.number}
+}
+// At a venue the city is shown on its own, so leave it out of the title.
+export const townOf=(c:Course)=>landOf(c)?.city??stops[c.circuit?.site??0].city
+export const titleOf=(c:Course)=>c.name.startsWith(townOf(c)+' · ')?say(c.name.slice(townOf(c).length+3)):say(c.name)
+export const classes=[tr`Grand Prix`,tr`Speed class`,tr`Classic`,tr`Challenge`]
+export const kindOf=(c:Course)=>classes[coursesAt(c.circuit!.site).findIndex(q=>q.id===c.id)]??tr`Class`
+export const scenery=(c:Course)=>c.land?'land-'+c.land:c.mode===2?'country':c.mode===1?'dressage':c.night?c.circuit&&c.circuit.site?String(c.circuit.site):'night':String(c.circuit?.site??0)
+export function eventLabel(e:RideEvent){
+ const name=e.index>=0&&app.course.g[e.index]?label(app.course.g[e.index]):''
+ return ({2:tr`Clock started`,3:tr`Takeoff · ${name}`,4:tr`Cleared ${name}`,5:[tr`Left hind`,tr`Left fore`,tr`Right hind`,tr`Right fore`][e.limb]+' · '+(e.plane?tr`contact · ${name} back rail`:tr`contact · ${name}`),6:tr`Rail down · ${name}`,7:tr`Refusal · ${name}`,8:tr`Water or ditch · ${name}`,9:tr`Finish`,10:tr`Time penalties`,11:tr`Elimination`,12:tr`Landing · ${name}`,13:tr`Lead changed`,14:tr`Fixed obstacle`,15:tr`Wrong approach · ${name}`,16:tr`Finish crossed early`} as Record<number,string>)[e.type]||tr`Ride`
+}
+export const teamFlag=(team:string)=>!hasFlag(team)?'':`<img class="fl" alt="" src="${colours(team)}">`
+export function table(headers:string[],rows:string[],name=tr`Results`){
+ return `<div class="scroll" tabindex="0" role="region" aria-label="${name}"><table><thead><tr>${headers.map(h=>'<th>'+h+'</th>').join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`
+}
+export const ordinal=(n:number)=>language!=='en'?n+'.':n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]??'th')

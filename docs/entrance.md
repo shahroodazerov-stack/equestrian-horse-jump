@@ -4,7 +4,7 @@ The real competition at 5116–5119 seconds shows groups at different heights, s
 
 The two banks of temporary stands now follow the entrance along the south rail. The lower and upper decks have sightlines over each other. A narrow site takes one row. The walkway behind the arch continues past clipped hedging, lamps and a covered bay. The existing grandstand shader turns guests' heads towards the horse on both renderers. The architecture is an interpretation of the recording.
 
-![Approach, view through the arch and view from the saddle](../evidence/circuit/entrance.jpg)
+![Approach, view through the arch and view from the saddle](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/entrance.jpg)
 
 The columns show WebGL 2 and WebGPU. The middle row uses an inspection camera. The other two show Follow and Rider near the seventh fence in the same clear Athens Challenge replay. Software rendering, Cinematic detail, downsized from 800 × 450.
 

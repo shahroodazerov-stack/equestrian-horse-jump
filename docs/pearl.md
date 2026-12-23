@@ -1,6 +1,6 @@
 # Selene in the turn · 0.10.313
 
-Watch the [WebGL 2](../evidence/circuit/pearl-313/side.mp4) and [WebGPU](../evidence/circuit/pearl-313/gpu.mp4) comparisons. Left is .311 and right is .313. The intervening build only changed audio. Each side uses the same guided Athens Challenge, Trackside camera, Cinematic mesh and floodlit grass. These are 14 samples at ticks 2028 to 2184 in steps of 12, played at half speed. Rendering used Chromium with SwiftShader.
+Watch the [WebGL 2](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/pearl-313/side.mp4) and [WebGPU](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/pearl-313/gpu.mp4) comparisons. Left is .311 and right is .313. The intervening build only changed audio. Each side uses the same guided Athens Challenge, Trackside camera, Cinematic mesh and floodlit grass. These are 14 samples at ticks 2028 to 2184 in steps of 12, played at half speed. Rendering used Chromium with SwiftShader.
 
 In horse1.mp4 at 5817–5824 seconds, the grey turns away from the coin fence and jumps the yellow rails. The light on the shoulder is broad. It stays fairly even as the neck rises. The rear angle in horse2.mp4 at 29–34 seconds preserves more shade across the haunch. In our old view the silver spots and streaks across the shoulder competed with the moving highlights.
 

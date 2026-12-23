@@ -1,6 +1,6 @@
 # Ear movement and blinking · 0.10.23
 
-[Watch the four-second close-up](../evidence/circuit/attention.mp4)
+[Watch the four-second close-up](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/attention.mp4)
 
 The first two seconds show the right ear swivelling and an asymmetric blink cycle with a faster closure than reopening. The second shot crosses the short line between two fences. Look at the pinnae as the horse lands and gathers again. This silent 24 fps rig study follows the horse’s face against a plain backdrop. The camera changes side at the cut. A player’s view is wider.
 

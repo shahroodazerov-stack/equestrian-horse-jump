@@ -4,8 +4,8 @@ Watch a low camera circle the same print on two kinds of footing. Each clip star
 
 | Light and renderer | Moving camera | Three angles on grass | Three angles on sand |
 | --- | --- | --- | --- |
-| Day, WebGL 2 | [Film](../evidence/circuit/grain-relief-361/sun.mp4) | [Clippings](../evidence/circuit/grain-relief-361/sungrass.jpg) | [Grains](../evidence/circuit/grain-relief-361/sunsand.jpg) |
-| Floodlights, WebGPU | [Film](../evidence/circuit/grain-relief-361/lamp.mp4) | [Clippings](../evidence/circuit/grain-relief-361/lampgrass.jpg) | [Grains](../evidence/circuit/grain-relief-361/lampsand.jpg) |
+| Day, WebGL 2 | [Film](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/grain-relief-361/sun.mp4) | [Clippings](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/grain-relief-361/sungrass.jpg) | [Grains](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/grain-relief-361/sunsand.jpg) |
+| Floodlights, WebGPU | [Film](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/grain-relief-361/lamp.mp4) | [Clippings](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/grain-relief-361/lampgrass.jpg) | [Grains](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/grain-relief-361/lampsand.jpg) |
 
 ## How the ground takes light
 
@@ -15,7 +15,7 @@ Both detailed settings apply this tilt after the main ground normal and any rake
 
 ## How to review
 
-In the long competition recording, the wide turn around 6231–6235 seconds and the landing at 6237–6243 seconds show how quickly very fine detail merges into an even field. The film cannot resolve individual grains. This close camera is a separate material inspection. The difference is intentionally small at the ordinary Follow distance. The [pixel comparison](../evidence/circuit/grain-relief-361/surface.json) measures two JPEG captures in eight-bit channel values. Key 0 is Follow, keys 1–6 are close views. A larger difference does not establish greater realism.
+In the long competition recording, the wide turn around 6231–6235 seconds and the landing at 6237–6243 seconds show how quickly very fine detail merges into an even field. The film cannot resolve individual grains. This close camera is a separate material inspection. The difference is intentionally small at the ordinary Follow distance. The [pixel comparison](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/grain-relief-361/surface.json) measures two JPEG captures in eight-bit channel values. Key 0 is Follow, keys 1–6 are close views. A larger difference does not establish greater realism.
 
 With a development server running at the supplied BASE, run the following from the repository root.
 

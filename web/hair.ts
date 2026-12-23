@@ -8,16 +8,20 @@ import {coat} from '../content/coats'
 import type {Horse} from '../content/wardrobe'
 import {patchwork,patchesOf} from './hide'
 
-type Part='mane'|'forelock'|'plaits'|'thread'|'whiskers'|'long'|'lock'|'hogged'
+type Part='mane'|'forelock'|'plaits'|'thread'|'wisps'|'whiskers'|'long'|'lock'|'hogged'
 const parts=new Map<Part,{geometry:T.BufferGeometry,base:number}>()
 let strands:T.Texture|undefined,pending:Promise<void>|undefined
 export function loadHair(){
  return pending??=Promise.all([
-  new GLTFLoader().loadAsync('./horse/hair.glb').then(withLite).then(({scene})=>scene.traverse(o=>{
-   if(!(o instanceof T.Mesh))return
-   const {part,base}=o.geometry.userData as {part:Part,base:number}
-   parts.set(part,{geometry:o.geometry,base})
-  })),
+  // The loose hair, and what is sewn or grows singly: plaits, thread, feelers.
+  ...['hair','plaits'].map(async file=>{
+   const {scene}=await new GLTFLoader().loadAsync('./horse/'+file+'.glb').then(withLite)
+   scene.traverse(o=>{
+    if(!(o instanceof T.Mesh))return
+    const {part,base}=o.geometry.userData as {part:Part,base:number}
+    parts.set(part,{geometry:o.geometry,base})
+   })
+  }),
   (async()=>{
    const img=new Image();img.src='./horse/strands.webp';await img.decode()
    strands=new T.Texture(img);strands.wrapS=T.RepeatWrapping;strands.anisotropy=8;strands.needsUpdate=true
@@ -137,6 +141,24 @@ export function hairDepth(own=false){
  d.customProgramCacheKey=()=>'hair-depth-'+own
  return d
 }
+// Single hairs: feelers, and what escapes from a plait. From the rail each is
+// far finer than a pixel. It is drawn a pixel wide, covers only its true
+// share of it and goes before that share is too small to see.
+function single(color:T.ColorRepresentation){
+ const m=new T.MeshStandardMaterial({color,roughness:.5});m.alphaToCoverage=true
+ m.onBeforeCompile=shader=>{
+  shader.vertexShader='attribute vec4 color;varying vec2 share;\n'+shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+   {
+    // Half a pixel at this distance against half the width of the hair.
+    float half_=-(modelViewMatrix*vec4(transformed,1.)).z/(projectionMatrix[1][1]*900.),own_=.0006*color.a;
+    transformed+=normal*max(0.,half_*.8-own_);share=vec2(min(1.,own_/(half_*.8))*smoothstep(.0011,.0004,half_),color.g);
+   }`).replace('#include <project_vertex>',`#include <project_vertex>
+   if(share.x<.04)gl_Position=vec4(0.,0.,-2.,1.);`)
+  shader.fragmentShader='varying vec2 share;\n'+shader.fragmentShader.replace('#include <map_fragment>','diffuseColor.a=share.x*(1.-.55*share.y);diffuseColor.rgb*=1.+.7*share.y;')
+ }
+ m.customProgramCacheKey=()=>'single-hair'
+ return m
+}
 export function crest(root:T.Object3D,horse:T.SkinnedMesh,look:Horse,plaited:boolean,bonnet:boolean){
  const mane=new T.Group();mane.name='Mane';root.add(mane)
  const {pied,hair}=coat(look.coat),{mane:base,tip}=hair,pale=new T.Color(base).getHSL({h:0,s:0,l:0}).l>.2
@@ -150,20 +172,11 @@ export function crest(root:T.Object3D,horse:T.SkinnedMesh,look:Horse,plaited:boo
   m.castShadow=m.receiveShadow=true;mane.add(m)
   return m
  }
- // Feelers are finer than a pixel from the rail. Leave them out there.
- const feelers=new T.MeshStandardMaterial({color:pale?0x8d857c:0x1c1613,roughness:.45})
- feelers.onBeforeCompile=shader=>{shader.vertexShader='attribute vec4 color;\n'+shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
-  {
-   // Never let one fall below the width of a pixel, or it breaks into dots.
-   float d_=-(modelViewMatrix*vec4(transformed,1.)).z;
-   transformed+=normal*max(0.,.36*d_/(projectionMatrix[1][1]*450.)-.0006*color.a);
-  }`).replace('#include <project_vertex>',`#include <project_vertex>
-  if(-mvPosition.z>3.2*projectionMatrix[1][1])gl_Position=vec4(0.,0.,-2.,1.);`)}
- feelers.customProgramCacheKey=()=>'feelers'
- const fine=add('whiskers',feelers);if(fine)fine.castShadow=false
+ const fine=add('whiskers',single(pale?0x9a9188:0x2a211c));if(fine)fine.castShadow=false
  if(plaited){
   add('plaits',hairMaterial({root:dye.clone().multiplyScalar(1.15),tip:end.clone().lerp(dye,.6),solid:true,pied}),!bonnet)
-  add('thread',new T.MeshStandardMaterial({color:pale?0xd8d4cc:0x1a1614,roughness:.8}),!bonnet)
+  add('thread',new T.MeshStandardMaterial({color:pale?0xb9b4aa:0x231d1a,roughness:1}),!bonnet)
+  const stray=add('wisps',single(dye.clone().lerp(end,.35)),!bonnet);if(stray)stray.castShadow=false
   return {mane,plaited,set:()=>{}}
  }
  const mat=hairMaterial({root:dye,tip:end,sway,pied}),depth=hairDepth(),styles={pulled:['mane','forelock'],long:['long','lock'],hogged:['hogged']} as Record<string,Part[]>

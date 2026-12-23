@@ -11,7 +11,7 @@ export type Went={name:string,horse?:string,nation?:string,faults:number,time:nu
 export type Situation={
  show:{venue:string,city:string,country?:string,nation?:string,level?:number,indoor:boolean,sand:boolean,light:'day'|'evening'|'night',weather?:Weather}
  // `tall` in centimetres. `fresh` is how many come back clear for a jump-off.
- class:{name:string,kind:string,tall:number,stage:'first'|'second'|'jumpoff',purse?:number,seconds?:boolean}
+ class:{name:string,kind:string,tall:number,stage:'first'|'second'|'jumpoff'|'only',purse?:number,seconds?:boolean}
  // The place in the order of this stage, from 1.
  start:{pos:number,of:number}
  // Everybody who has gone in this stage, in that order.

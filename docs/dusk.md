@@ -1,6 +1,6 @@
 # Above the floodlights · 0.10.317
 
-[WebGL 2](../evidence/circuit/dusk-317/gl.mp4) · [WebGPU](../evidence/circuit/dusk-317/gpu.mp4)
+[WebGL 2](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/dusk-317/gl.mp4) · [WebGPU](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/dusk-317/gpu.mp4)
 
 In the low tracking shot at 5782.7–5785.7 seconds of horse1.mp4, the camera swings past the floodlights. White light spreads around the lamps while the sky between them falls away quickly to a dark blue. The wide approach at 37.5–41.5 seconds of horse2.mp4 gives a riding perspective on the distance between the ears, the wings and the roofline. It was filmed in daylight.
 

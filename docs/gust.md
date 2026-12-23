@@ -2,7 +2,7 @@
 
 In horse1.mp4 at 5157.2–5161.2 the camera passes the red rails and catches a row of backlit yellow and blue standards above the scoreboards. The long flags in Athens now share a travelling gust. They hang from a fixed bar. A curled hem lifts as the wind picks up, and the weave brightens where sunlight comes through from behind. Folded edges and a narrow seam catch light along each side. The national flags retain their own horizontal flight.
 
-![Wide and close views of a passing gust](../evidence/circuit/gust.jpg)
+![Wide and close views of a passing gust](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/gust.jpg)
 
 Left to right are the previous WebGL 2, current WebGL 2 and current WebGPU views in software. The first row looks past the press box at tick 734. The lower rows follow the same three standards at ticks 747 and 771. The score is held constant for comparison.
 

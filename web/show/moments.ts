@@ -5,6 +5,7 @@
 // A Reader follows a ride tick by tick and only ever says what is already
 // known. Used live and on a stored ride, it gives the same list.
 import type {Course,Gate} from '../../content/courses'
+import {Happens,causes,type Cause,type Detail,type Jump as Leap} from '../../content/ride-events'
 import {nearest,type RideEvent} from '../sim'
 import {label,len} from '../../content/courses'
 import {takeOff} from '../stride'
@@ -39,13 +40,12 @@ import {takeOff} from '../stride'
 // empty     the horse has little left
 export type Kind='start'|'approach'|'takeoff'|'rub'|'knock'|'rail'|'splash'|'clear'|'land'|'stop'|'clock'|'home'|'finish'|'out'
  |'look'|'spook'|'chip'|'long'|'runout'|'stumble'|'slip'|'stirrup'|'found'|'unseated'|'fall'|'buck'|'judged'|'empty'
-const later:Record<number,Kind>={20:'look',21:'spook',22:'chip',23:'long',24:'runout',25:'stumble',26:'slip',27:'stirrup',28:'found',29:'unseated',30:'fall',31:'buck',32:'judged',33:'empty'}
-// The order of web/ride/events.ts, which only ever grows at the end.
-export const causes=['none','distance','impulsion','balance','line','fast','slow','tired','aid','ground','height','sight','trust','rider','heat','touch'] as const
-export type Cause=typeof causes[number]
+const H=Happens
+const later:Record<number,Kind>={[H.Look]:'look',[H.Spook]:'spook',[H.Chip]:'chip',[H.LongSpot]:'long',[H.RunOut]:'runout',[H.Stumble]:'stumble',[H.Slip]:'slip',[H.StirrupLost]:'stirrup',[H.StirrupFound]:'found',[H.Unseated]:'unseated',[H.RiderFall]:'fall',[H.Buck]:'buck',[H.Jumped]:'judged',[H.Empty]:'empty'}
+export type {Cause}
 // The report that comes with take-off and with `judged`.
-export type Report={call:'deep'|'right'|'long',off:number,cause:Cause,forward:number,takeOff:number,landing:number,top:number,fore:number,hind:number,impulsion:number,landed:number,aid:number|null,saved:boolean}
-type Told=RideEvent&{cause?:number,side?:number,jump?:Partial<Report>}
+export type Report=Omit<Leap,'index'>
+type Told=RideEvent&Detail
 export type FenceKind='vertical'|'oxer'|'water'|'timber'|'bank'|'brush'|'ditch'
 export type Jump={
  gate:number,label:string,kind:FenceKind,height:number,spread:number
@@ -144,8 +144,8 @@ export class Reader{
  event(e:Told,s:Float32Array){
   const g=this.c.g[e.index]
   switch(e.type){
-   case 2:if(this.start<0){this.start=e.value;this.say('start',s,0)}break
-   case 3:{
+   case H.Start:if(this.start<0){this.start=e.value;this.say('start',s,0)}break
+   case H.TakeOff:{
     const align=Math.max(.5,Math.sin(s[3])*g.d[0]+Math.cos(s[3])*g.d[1]),prev=this.jumps.at(-1)
     const part=g.part,parts=part?this.c.g.filter(q=>q.num===g.num&&!q.alt&&q.k).length:1
     const flown=this.from?len(this.from,[s[1],s[2]]):0
@@ -157,23 +157,23 @@ export class Reader{
      ...(e.jump?{report:e.jump}:{}),from:[s[1],s[2]],land:0,to:[s[1],s[2]],peak:0,air:Infinity,leg:-1,plane:0,at:0,touched:false,down:false,wet:false}
     this.jumps.push(this.jump);this.told=e.index;this.say('takeoff',s,e.index);break
    }
-   case 5:{
+   case H.Rattle:{
     const down=s[64+e.index]===(e.plane?e.tick:-e.tick)
     if(this.jump){this.jump.touched=true;if(down)this.jump.down=true}
     this.say(down?'knock':'rub',s,e.index,{value:e.value});break
    }
-   case 6:{this.faults+=e.value;const jump=this.jumps.filter(j=>j.gate===e.index).at(-1);this.say('rail',s,e.index,{value:e.value,...(jump?{jump}:{})});break}
-   case 8:this.faults+=e.value;if(this.jump)this.jump.wet=true;this.say('splash',s,e.index,{value:e.value});break
-   case 7:this.stops++;this.faults+=e.value;this.jump=undefined;this.told=-1;this.say('stop',s,e.index,{value:e.value,...(e.side===undefined?{}:{side:e.side}),...(e.cause===undefined?{}:{cause:causes[e.cause]??'none'}),...(e.decision?{why:e.decision}:{})});this.again(s);break
-   case 12:{
+   case H.Rail:{this.faults+=e.value;const jump=this.jumps.filter(j=>j.gate===e.index).at(-1);this.say('rail',s,e.index,{value:e.value,...(jump?{jump}:{})});break}
+   case H.Water:this.faults+=e.value;if(this.jump)this.jump.wet=true;this.say('splash',s,e.index,{value:e.value});break
+   case H.Refusal:this.stops++;this.faults+=e.value;this.jump=undefined;this.told=-1;this.say('stop',s,e.index,{value:e.value,...(e.side===undefined?{}:{side:e.side}),...(e.cause===undefined?{}:{cause:causes[e.cause]??'none'}),...(e.decision?{why:e.decision}:{})});this.again(s);break
+   case H.Landing:{
     const j=this.jump;if(!j)break
     j.land=s[0];j.to=[s[1],s[2]]
     this.say(j.down||j.wet?'land':'clear',s,e.index)
     this.again(s);break
    }
-   case 10:this.faults+=e.value;break
-   case 9:this.over=true;this.say('finish',s,e.index,{value:e.value,clock:e.elapsed??s[26],status:1});break
-   case 11:case 17:case 18:if(!this.over){this.over=true;this.say('out',s,e.index,{value:e.value,clock:e.elapsed??s[26],status:e.status??s[29]})}break
+   case H.TimeFaults:this.faults+=e.value;break
+   case H.Finish:this.over=true;this.say('finish',s,e.index,{value:e.value,clock:e.elapsed??s[26],status:1});break
+   case H.Eliminated:case H.Retired:case H.Withdrawn:if(!this.over){this.over=true;this.say('out',s,e.index,{value:e.value,clock:e.elapsed??s[26],status:e.status??s[29]})}break
    default:{
     const kind=later[e.type];if(!kind)break
     const jump=this.jumps.filter(j=>j.gate===e.index).at(-1)

@@ -4,9 +4,9 @@ The grey in horse1.mp4 at 5769.5–5770.5 s and 5774.8–5777.8 s has a pale, wa
 
 Selene keeps her darker root. Past the middle of the tail, broader locks overlap and a denser fringe covers the gaps between them. The vertex colours approximate the light scattered inside the hair. There is no extra material, draw or texture. The existing fibres still taper to points.
 
-- [WebGL2 Trackside comparison](../evidence/circuit/flax-297/side-comparison.mp4) shows the earlier version on the left and the new one on the right.
-- [WebGPU Trackside](../evidence/circuit/flax-297/gpu.mp4) shows the whole horse under the Athens lights.
-- [WebGL2 Follow](../evidence/circuit/flax-297/chase.mp4) checks the silhouette in daylight.
+- [WebGL2 Trackside comparison](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/flax-297/side-comparison.mp4) shows the earlier version on the left and the new one on the right.
+- [WebGPU Trackside](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/flax-297/gpu.mp4) shows the whole horse under the Athens lights.
+- [WebGL2 Follow](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/flax-297/chase.mp4) checks the silhouette in daylight.
 
 These clips cover the same turn on Athens Challenge in 14 samples, ticks 2028–2184 at half speed. Cinematic horse, reduced scenery on WebGL2 and full scenery on WebGPU. The Trackside WebGL2 draws match the earlier version at every sample. In the leftmost 220 pixels of each frame, pixels whose Rec. 709 weighted display value changed by more than three levels averaged 17–20 levels brighter on a 255-point scale. This measures the change in this shot only.
 

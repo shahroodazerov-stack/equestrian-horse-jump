@@ -1,6 +1,6 @@
 # The trail margin in Attica · 0.10.118
 
-![Start, route choice and water crossing](../evidence/circuit/verge.jpg)
+![Start, route choice and water crossing](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/verge.jpg)
 
 The start of the full cross-country loop, the split line and the second crossing. The upper row uses WebGL 2 Performance. The lower row uses WebGPU Cinematic. These six views come from tests/verge-view.mjs, which samples nine positions in the recorded cross-country ride on each renderer. The grass also appears in practice. This field vegetation is an interpretation of the dry Attica setting. The supplied competition footage shows the jumping arena.
 

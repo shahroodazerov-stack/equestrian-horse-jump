@@ -1,6 +1,6 @@
 # Rebalancing after a vertical
 
-[Review the first stride after Athens 11](../evidence/circuit/rebalance.mp4). The side camera follows a clear Challenge round from tick 13256 to 13372. This is one second of software-rendered replay encoded at 30 fps.
+[Review the first stride after Athens 11](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/rebalance.mp4). The side camera follows a clear Challenge round from tick 13256 to 13372. This is one second of software-rendered replay encoded at 30 fps.
 
 In horse1.mp4 at 5175.65–5177.65 the horse comes off the blue gate low, carries the poll up, then reaches out as the rider sits back. The first hind push in the game now changes the inclination of the neck. The nose follows 50 ms later and the rider gives with the hands. A combination halves the delay and ends the response before the close second takeoff. Collection softens the motion. The open mouth and visible teeth in some competition footage still need a separate anatomical study.
 

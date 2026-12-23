@@ -1,6 +1,6 @@
 # The view beyond the rail · 0.10.21
 
-[See the Athens jump in Cinematic](../evidence/circuit/ridge-track.jpg) · [Compare Athens and Calgary](../evidence/circuit/ridge-0.jpg) · [Compare Monaco and Rome](../evidence/circuit/ridge-6.jpg)
+[See the Athens jump in Cinematic](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/ridge-track.jpg) · [Compare Athens and Calgary](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/ridge-0.jpg) · [Compare Monaco and Rome](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/ridge-6.jpg)
 
 The paired images show a crop from the same open corner of each arena, looking through the gap in the stands. The left side shows 0.10.20 and the right shows 0.10.21. The individual ridge shapes are artistic interpretations. The game does not use surveyed terrain.
 
