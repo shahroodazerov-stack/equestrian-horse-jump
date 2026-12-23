@@ -15,7 +15,8 @@ export function photographed(c:Course):Photo|undefined{
  const p=plate(c,illumination(c).sun)
  return p&&{plate:p,rig:rigFor(c)}
 }
-const turf:[number,number,number]=[.075,.105,.032],sand:[number,number,number]=[.40,.325,.235],dry:[number,number,number]=[.15,.135,.065]
+// Seen from under a roof, paths, boards and people dilute the green.
+const turf:[number,number,number]=[.094,.106,.062],sand:[number,number,number]=[.40,.325,.235],dry:[number,number,number]=[.15,.135,.065]
 
 export function lightVenue(sc:T.Scene,c:Course,{plate:p,rig}:Photo,low:boolean,rich:boolean){
  shareDiffuse();shareSun()
