@@ -15,11 +15,13 @@ import {app} from '../../app/state'
 import {current,take} from '../../focus'
 import {sound} from '../../interface/sound'
 import {trainer} from '../../interface/trainer'
+import {headOf} from '../../portraits'
 import {money} from '../../show'
 import {announce,legend,ui} from '../../ui'
 import type {Career,Horse} from '../../career'
+import {now} from '../shelf'
 import {ahead,behind,choices,coming,leaveIt,news,nothingNew,nothingYet,pages,ready,remember,reply,setDay,setWeek,weeksFor,type Ahead,type Change,type News} from '../board'
-import {front} from './stalls'
+import {bornWith,front} from './stalls'
 import {mark,pen,ring,soft,strokes,type Dot} from './marks'
 
 type Aim='build'|'show'|'rest'
@@ -62,9 +64,12 @@ const found=()=>{const k=stands.days.map(d=>d.kind).join(),s=stands.then.score,m
 // --- The front of the sheet ---------------------------------------------------------
 const pins='<i class="pin"></i><i class="pin"></i>'
 const waiting=(h:Horse)=>news(c).some(n=>n.kind==='ask'&&n.who===h.id)
+// Its photograph hangs beside the name. There is none of a horse that was bred
+// here: the pictures on the shelf show the six that everybody knows.
+const photo=()=>{const head=bornWith(horse,now(c))?'':headOf(horse.look);return head?`<figure class="likeness">${head}<i class="pin"></i></figure>`:''}
 function top(line:string){
  const list=c.state!.horses
- return `<header><div><h2>${horse.name}</h2><p class="today">${line}</p></div>${list.length>1?`<div class="tabs" data-main role="group" aria-label="${tr`Horse`}">${list.map((h,i)=>`<button class="tab${i===at?' active':''}" data-act="week-horse${i}" aria-pressed="${i===at}"${waiting(h)?` aria-label="${tr`${h.name}, and the groom has a question`}"`:''}>${h.name}${waiting(h)?'<i class="pin"></i>':''}</button>`).join('')}</div>`:''}</header>`
+ return `<header>${photo()}<div><h2>${horse.name}</h2><p class="today">${line}</p></div>${list.length>1?`<div class="tabs" data-main role="group" aria-label="${tr`Horse`}">${list.map((h,i)=>`<button class="tab${i===at?' active':''}" data-act="week-horse${i}" aria-pressed="${i===at}"${waiting(h)?` aria-label="${tr`${h.name}, and the groom has a question`}"`:''}>${h.name}${waiting(h)?'<i class="pin"></i>':''}</button>`).join('')}</div>`:''}</header>`
 }
 const foot=(left:string)=>`<footer class="bar"><div class="actions">${left}</div><div class="legend"><span>${legend.more}</span><button class="crumb" data-act="back"${stands.locked&&!ask?' data-first':''}><i>${legend.back}</i>${tr`Back`}</button></div></footer>`
 function render(){
@@ -77,7 +82,7 @@ function render(){
  <div class="end"><section class="sunday"></section>${ask?slip(ask):locked?'':`<section class="trainer"><h4></h4>${offers.map((o,i)=>`<button data-act="week-by${i}" data-try="w${i}"><b>${o.name}</b><small>${aims[o.aim](o.most)}</small><em>${o.score}</em></button>`).join('')}</section>`}</div>
  <ul class="news" aria-label="${tr`What is new`}">${fresh.length?fresh.map(n=>{const i=n.kind==='ask'?c.state!.horses.findIndex(h=>h.id===n.who):-1;return `<li>${i<0?n.text:`<button class="link" data-act="week-horse${i}">${n.text}</button>`}</li>`}).join(''):`<li>${nothingNew(c)}</li>`}</ul></div>
  ${foot(`<button class="link" data-act="week-turn">${tr`Last week`}</button>${locked?'':`<button class="link" data-act="week-undo">${tr`As it was`}</button><button class="link" data-act="week-groom">${tr`Leave it to the groom`}</button>`}`)}</section></div>`
- cur=undefined;fill();listen()
+ cur=undefined;drawn=false;fill();listen()
  announce([horse.name,ask?.text??line.today].join('. '))
 }
 const slip=(n:News)=>`<aside class="slip"><i class="pin"></i><p>${n.text}</p>${n.ask!.map((a,i)=>`<button data-act="week-say${a.choice}"${i?'':' data-first'}><span>${a.text}</span>${a.price?`<em>${money(a.price)}</em>`:''}</button>`).join('')}</aside>`
@@ -117,7 +122,7 @@ function sunday(a:Ahead,than:Ahead){
 
 // --- Ink and pencil --------------------------------------------------------------------
 type Line={ready:number[],tired:number[]}
-let cur:Line|undefined,goal:Line|undefined,ghost:number[]|undefined,moved=0,start:Line|undefined
+let drawn=false,cur:Line|undefined,goal:Line|undefined,ghost:number[]|undefined,moved=0,start:Line|undefined
 function aim(a:Ahead,than:Ahead){
  goal=a.line;ghost=than.line.ready.join()===a.line.ready.join()?undefined:than.line.ready
  if(!cur||app.cfg.reduced||matchMedia('(prefers-reduced-motion:reduce)').matches){cur=goal;start=undefined;chart()}else{start=cur;moved=0}
@@ -147,10 +152,11 @@ function chart(){
  ${stands.locked?'':`<rect class="zone" x="0" y="0" width="${w}" height="${right.toFixed(1)}"/><path class="right" d="M0 ${right.toFixed(1)}H${w}"/><text class="soft" x="${(w-end*2.6).toFixed(1)}" y="${(em*1.05).toFixed(1)}" text-anchor="end">${show?.weeks===1?tr`right for ${show.city}`:tr`right for a show`}</text>`}
  <g clip-path="url(#weary)"><path class="hatch" d="${strokes(w,h,8*k)}"/></g><path class="pencil" d="${pen(tired,1.3*k,5)}"/>
  ${ghost?`<path class="was" d="M${soft(dots(ghost)).map(p=>p.map(n=>n.toFixed(1)).join(' ')).join('L')}"/>`:''}
- <path class="ink" d="${pen(ink.filter((p,i)=>i<9||Math.hypot((p[0]-x1)/1.12,p[1]-yE)>end*.97),2.7*k,1)}"/><path class="ink" d="${pen(Array.from({length:12},(_,i):Dot=>{const a=i*.62;return [5+2*k*Math.cos(a),Y(cur!.ready[0])+2*k*Math.sin(a)]}),2*k,3)}"/>
+ <path class="ink${drawn?'':' drawing'}" d="${pen(ink.filter((p,i)=>i<9||Math.hypot((p[0]-x1)/1.12,p[1]-yE)>end*.97),2.7*k,1)}"/><path class="ink" d="${pen(Array.from({length:12},(_,i):Dot=>{const a=i*.62;return [5+2*k*Math.cos(a),Y(cur!.ready[0])+2*k*Math.sin(a)]}),2*k,3)}"/>
  <circle class="patch" cx="${x1}" cy="${yE.toFixed(1)}" r="${end}"/><path class="ink" d="${ring(x1,yE,end)}"/><text class="big" x="${x1}" y="${(yE+end*.38).toFixed(1)}" text-anchor="middle">${last}</text>
  <text class="soft" x="${today[0].toFixed(1)}" y="${today[1].toFixed(1)}">${tr`${first} today`}</text>
  <text x="${rl[0].toFixed(1)}" y="${rl[1].toFixed(1)}">${tr`how ready`}</text><text class="lead" x="${near[0].toFixed(1)}" y="${near[1].toFixed(1)}">${tr`how tired`}</text></svg>`
+ drawn=true
 }
 const mix=(a:number[],b:number[],t:number)=>a.map((v,i)=>v+(b[i]-v)*t)
 addEventListener('resize',()=>{if(app.screen==='yard-week')chart()})
@@ -217,6 +223,8 @@ onScreen('yard-week',{open:()=>openWeek(horse?.id),frame(_,dt){
 onScreen('week-front',{open(){turned=false;app.backPage=from;render();again('week-turn')}})
 // From the yard it is the sheet of the horse one stands before.
 on('yard-week',()=>openWeek(app.screen==='yard'?front.horse?.id:undefined))
+// With the number of a horse behind it, for pages that show several: yard-week3.
+on('yard-week*',id=>openWeek(id))
 on('week-horse*',i=>{if(i===at)return;at=i;read();front.horse=horse;render();again('week-horse'+i)})
 on('week-day*',i=>{const same_=sel===i;look(i);if(app.byHand&&same_)take(q<HTMLElement>(`[data-act=week-kind${stands.days[i].kind}]`))})
 on('week-kind*',k=>{put(sel,k);tried='k'+k;if(app.byHand)take(all('.day')[sel])})
