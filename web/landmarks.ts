@@ -3,7 +3,7 @@
 import * as T from 'three'
 import {V,bake,box,group,mesh,rand,rod} from './mesh'
 import {moorings} from './fleet'
-import {battersea,clockTower,hospital,judgesTower,shells} from './monuments'
+import {battersea,chateau,clockTower,hospital,judgesTower,shells} from './monuments'
 
 export type Mark={k:string,x:number,y:number,z:number,yaw?:number,s?:number}
 type Air={sun:T.Vector3,murk:number}
@@ -163,6 +163,7 @@ export function landmarks(root:T.Object3D,marks:Mark[],air:Air,sheet:[T.DataArra
   else if(m.k==='judges')judgesTower(g,night)
   else if(m.k==='clock')clockTower(g,night)
   else if(m.k==='hospital')hospital(g,p=>hazed(p,air.murk,k))
+  else if(m.k==='chateau')chateau(g,p=>hazed(p,air.murk,k))
   else if(m.k==='battersea')battersea(g,p=>hazed(p,air.murk,k))
   else if(m.k==='moorings')moorings(g,low)
   else if(m.k==='shell')shells(g,night,low)

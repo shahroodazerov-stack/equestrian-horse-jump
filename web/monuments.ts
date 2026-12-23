@@ -61,6 +61,27 @@ export function clockTower(root:T.Object3D,night:boolean){
  for(const y of [18.6,24.4])for(const s of [-1,1]){rod(g,0x2c3133,V(s*4.6,y,5),V(s*7.6,y,7.2),.14,.14,8);box(g,0x2c3133,0,y,7.35,16.4,.24,.24)}
  close(g);clocks(root,dial('#fbf8ee','#20251f','#2f4a3b'),2.5,31.9,5.62,night)
 }
+// Versailles. The garden front of the palace at the end of the Grand Canal,
+// on its terrace above the long lawn and the clipped woods.
+export function chateau(root:T.Object3D,paint:Paint){
+ const g=group(root),stone=0xe0cb9f,pale=0xf0e4c8,glass=0x4b5963,lead=0x848e96,leaf=[0x3f5a2c,0x4a6833,0x36502a]
+ const front=(x:number,z:number,w:number,bays:number)=>{
+  box(g,stone,x,13,z-12,w,26,24);for(const [y,h,d] of [[8.7,.9,1.3],[20.5,1,1.5],[26.4,1.1,1.9],[28.5,.35,.9]])box(g,pale,x,y,z+.2,w+.9,h,d)
+  box(g,pale,x,27.6,z+.1,w,1.5,.3);box(g,lead,x,28.4,z-13,w-6,3.2,17)
+  for(let i=0;i<bays;i++){
+   const u=x-w/2+w*(i+.5)/bays;box(g,glass,u,4.1,z+.12,2.3,6,.3);box(g,glass,u,14.4,z+.12,2.4,8.6,.3);box(g,glass,u,23.6,z+.12,2.1,3,.3)
+   box(g,pale,u+w/bays/2,14.6,z+.35,.95,11,.9);if(i%2===0)box(g,pale,u+w/bays/2,29.9,z,.9,2.3,.9)
+  }
+ }
+ front(0,0,104,23);front(-126,-82,148,33);front(126,-82,148,33)
+ // Porches of columns break the long line, each with statues above.
+ for(const x of [-35,0,35]){box(g,stone,x,4.4,2.4,15.6,8.8,4.8);box(g,pale,x,20.6,2.5,16.2,1.4,5.2);for(let i=0;i<6;i++){const u=x-6.6+i*2.64;rod(g,pale,V(u,8.9,4.1),V(u,20,4.1),.62,.52,8);box(g,pale,u,22.6,4,.9,2.7,.9)}for(const u of [-4.4,0,4.4])box(g,glass,x+u,4.2,4.86,2.5,6,.2)}
+ box(g,0xc9b98f,0,-1.1,52,300,2,120);for(const y of [-3.4,-6.2])box(g,pale,0,y,113+(-y-3.4)*3,120,2.4,2.4)
+ const lawn=(x:number,w:number,c:number,z0:number,z1:number)=>{const o=box(g,c,x,-13.4,(z0+z1)/2,w,.6,Math.hypot(z1-z0,16));o.rotation.x=Math.atan2(16,z1-z0)};lawn(0,190,0xbfae86,118,420);lawn(0,44,0x6f8f45,132,412)
+ // Clipped trees stand in blocks on either side of the lawn.
+ const r=rand(1682);for(const s of [-1,1])for(let j=0;j<11;j++)for(let i=0;i<9;i++){const z=124+j*28,y=-4.6-j*1.5,h=15+4*r();box(g,leaf[floor(r()*3)],s*(38+i*17+4*r()),y+h/2-2,z,17,h,26)}
+ close(g);g.traverse(o=>{if(o instanceof T.Mesh){const m=(o.material as T.MeshStandardMaterial).clone();m.onBeforeCompile=(o.material as T.MeshStandardMaterial).onBeforeCompile;o.material=paint(m);o.castShadow=o.receiveShadow=false}})
+}
 // Chelsea. The Doric portico of the Royal Hospital, the colonnade on either
 // side, and the lantern above the octagon.
 export function hospital(root:T.Object3D,paint:Paint){
