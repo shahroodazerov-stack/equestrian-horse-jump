@@ -29,7 +29,7 @@ const bale=(round=false):Put=>(k,x,y,z,turn,r)=>place(k,x,y+(round?.62:0),z,turn
  else{o.box(0,.20,0,.98,.40,.48,L.thatch,straw,0,.94+.12*r());for(const e of [-.24,.24])o.box(e,.20,0,.012,.412,.492,L.plain,[.33,.22,.08])}
 },round?Math.PI/2:0)
 const pumpkin=(s:number,c:C=[.62,.175,.018]):Put=>(k,x,y,z,turn,r)=>place(k,x,y,z,turn,o=>{
- const n=30,m=9,v=(i:number,j:number):P=>{const a=i/n*6.283,b=j/m*3.1416,rib=1-.085*Math.abs(Math.cos(a*5)),w=Math.sin(b)**.8*rib*s,h=s*.70*(1-Math.cos(b))*(1-.10*Math.exp(-((b-3.14)**2)*5))*(.96+.04*rib);return [w*Math.sin(a),h,w*Math.cos(a)]}
+ const n=30,m=9,v=(i:number,j:number):P=>{const a=i/n*6.283,b=j/m*3.1416,rib=1-.085*Math.abs(Math.cos(a*5)),w=Math.max(0,Math.sin(b))**.8*rib*s,h=s*.70*(1-Math.cos(b))*(1-.10*Math.exp(-((b-3.14)**2)*5))*(.96+.04*rib);return [w*Math.sin(a),h,w*Math.cos(a)]}
  for(let i=0;i<n;i++)for(let j=0;j<m;j++)o.face(v(i,j),v(i+1,j),v(i+1,j+1),v(i,j+1),L.plain,c,(.78+.30*Math.abs(Math.sin((i+.5)/n*6.283*5)))*(.93+.1*r()));o.beam([0,s*1.24,0],[s*.16,s*1.62,s*.05],s*.15,L.boards,[.14,.13,.05])
 })
 const sack:Put=(k,x,y,z,turn,r)=>place(k,x,y,z,turn,o=>{const j:C=[.40,.29,.16];lathe(o,0,0,[[.22,0],[.29,.06],[.30,.26],[.27,.46],[.15,.58],[.09,.61],[.16,.70],[.10,.71]],12,L.thatch,j,r());})

@@ -7,7 +7,7 @@ const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chro
 const base=process.env.BASE||'http://localhost:3000/'
 const page=await b.newPage({viewport:{width:1180,height:740}})
 const errors=[]
-page.setDefaultTimeout(50000)
+page.setDefaultTimeout(+process.env.TIMEOUT||50000)
 page.on('pageerror',error=>{errors.push(error);console.log('ERROR',error.message)})
 const click=async k=>page.locator('[data-act="'+k+'"]').first().click({force:true})
 const capture=name=>page.screenshot({path:'../'+name+'.png'})

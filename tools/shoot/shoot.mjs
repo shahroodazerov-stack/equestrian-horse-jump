@@ -19,6 +19,7 @@ const browser=await chromium.launch({executablePath:process.env.CHROME||'/opt/pw
 try{
  const p=await browser.newPage({viewport:{width:W,height:H}})
  p.setDefaultTimeout(600000)
+ if(process.env.TRACE)await p.addInitScript(()=>{const e=console.error;console.error=(...a)=>e(a.map(String).join(' '),new Error().stack.split('\n').slice(2,9).join(' | '))})
  p.on('pageerror',e=>console.log('PAGE',e.message))
  p.on('console',m=>{if(m.type()==='error'||m.type()==='warning')console.log(m.type(),m.text().slice(0,900))})
  await p.route('**/ride.html*',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><link rel="icon" href="data:,"><link rel="stylesheet" href="/node_modules/@fontsource/barlow-condensed/latin-600.css"><link rel="stylesheet" href="/node_modules/@fontsource/barlow-condensed/latin-700.css"><body style="margin:0"><canvas></canvas>'}))
@@ -107,6 +108,8 @@ try{
    if(eye?.title)lens.setViewOffset(innerWidth,innerHeight,-innerWidth*(tall?.117:.191),tall?innerHeight*.248:0,innerWidth,innerHeight)
    const end=s[0],still=at_||title
    window.again=go
+   // The trees beside the horse arrive after the first look at them.
+   go();await (await import('/web/near-trees.ts')).nearSettled();await new Promise(requestAnimationFrame)
    for(let f=frames-1;f>=0;f--){
     if(!still){
      run.seek(end-stride*f)

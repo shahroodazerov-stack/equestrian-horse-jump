@@ -66,6 +66,12 @@ export function credit(id){
   if(name.startsWith('homes'))return {author:'Rob Tuytel, Dario Barresi, Dimitrios Savva, Charlotte Baglioni and Amal Kumar',source:haven('dark_planks','weathered_planks','japanese_wooden_wall','painted_plaster_wall','stone_wall_04','white_stucco_02','rustic_stone_wall_02','thatch_roof_angled','clay_roof_tiles_02','roof_slates_02','roof_planks','weathered_plank_siding'),rights:cc0,modification:'Walls and roofs packed on one sheet by tools/assets/homesheet.py'}
   return {author:'Rob Tuytel, Dario Barresi, Dimitrios Savva, Amal Kumar and Rico Cilliers',source:haven('leaves_forest_ground','forest_leaves_03','mossy_rock','ganges_river_pebbles','coast_sand_01','forrest_ground_01','marble_cliff_04','river_small_rocks'),rights:cc0,modification:'Evened out and packed on one sheet by tools/assets/wildground.py'}
  }
+ if(folder==='trees'&&file==='near'){
+  const own=(id.split('/')[2]??'').replace(/\.\w+$/,'').replace(/-n$/,'')
+  if(own==='near')return {author:ours,source:'tools/assets/plants/near.py',rights:'Original work',modification:'Index of the built trees'}
+  const scans=own.startsWith('bark-')?['jacaranda_tree','island_tree_01','island_tree_02','fir_tree_01','pine_tree_01','pine_sapling_small','tree_small_02']:trees[own.replace(/\d.*$/,'')]
+  return scans&&{author:'Rob Tuytel, Rico Cilliers, James Ray Cock and Jenelle van Heerden',source:haven(...scans),rights:cc0,modification:'Wood reduced and leaves drawn as sprays by tools/assets/plants/near.py'}
+ }
  if(folder==='trees'){
   if(name==='trees'||name==='wild')return {author:ours,source:'tools/assets/plants/trees.py',rights:'Original work',modification:'Index of the tree pictures'}
   const scans=trees[name.replace(/\d.*$/,'')]
