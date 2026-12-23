@@ -936,7 +936,7 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false,cinematic=false)
   {ground:court?'sand':'turf',y:field(c,x,-v)+(c.mode===2?.045:.004)})
  sc.add(flung.mesh)
  // Every contact marks the ground and throws some of it up.
- const footing=print&&{stepAt(m:Impression){print.stepAt(m);flung.strike(m)},clear(){print.clear();flung.clear()}}
+ const footing=print&&{stepAt(m:Impression){print.stepAt(m);flung.strike(m);open?.tread(m)},clear(){print.clear();flung.clear();open?.settle()}}
  const people=crowd(sc,roster.splice(0),c,performanceMode,c.night||light.soft?undefined:light.sun)
  let level=0,peopleFrame=-Infinity,treeFrame=-Infinity
  function load(pressure:number){

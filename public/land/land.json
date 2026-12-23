@@ -115,24 +115,24 @@
   "low": -1.2,
   "high": 11.447
  },
- "bernese": {
+ "flathead": {
   "low": -1.2,
-  "high": 22.956
+  "high": 5.484
  },
- "barva": {
+ "gericino": {
   "low": -1.2,
-  "high": 7.426
+  "high": 7.195
  },
- "luberon": {
+ "asama": {
   "low": -1.2,
-  "high": 3.959
+  "high": 10.153
  },
- "affric": {
+ "vivaro": {
   "low": -1.2,
-  "high": 9.968
+  "high": 6.409
  },
- "oshino": {
+ "atholl": {
   "low": -1.2,
-  "high": 12.094
+  "high": 6.732
  }
 }

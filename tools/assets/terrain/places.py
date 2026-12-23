@@ -16,10 +16,10 @@ PLACES = dict(
 PLACES.update({k: (*v['at'][:2], v.get('eye', 8), v['at'][2]) for k, v in SITES.items() if k not in PLACES})
 # The cross-country landscapes. Snow lies above the first height, whole above the second.
 LANDS = dict(
-    bernese=dict(at=(46.5665, 7.8965, 155), snow=(2050, 2750), near=900., clear=900.),    # the shelf of Muerren, facing Eiger, Moench and Jungfrau
-    oshino=dict(at=(35.4600, 138.8330, 241), snow=(1900, 2700), near=900., clear=900.),       # the village of Oshino, facing Mount Fuji
-    barva=dict(at=(10.290, -84.075, 250), near=900., clear=900.),                         # below the forests of Braulio Carrillo
-    luberon=dict(at=(43.880, 5.205, 13), near=900., clear=900.),                          # the plain between Gordes and the Luberon
-    affric=dict(at=(57.2665, -4.985, 44), near=900., clear=900.),                         # Loch Affric and the hills of Kintail
+    flathead=dict(at=(48.3330, -114.1750, 82), snow=(1650, 2250), near=900., clear=900.),   # the head of the Flathead valley, facing the Swan range
+    gericino=dict(at=(-22.8560, -43.4300, 250), near=900., clear=900.),                      # Deodoro, below the Mendanha and Pedra Branca forests
+    asama=dict(at=(36.3450, 138.6000, 335), snow=(1650, 2250), near=900., clear=900.),       # Karuizawa, facing Mount Asama
+    vivaro=dict(at=(41.7470, 12.7640, 118), near=2100., clear=2100.),                          # the crater plain of Vivaro, facing Monte Cavo
+    atholl=dict(at=(56.7670, -3.8450, 187), near=900., clear=900.),                          # Blair Atholl, facing Beinn a' Ghlo
 )
 PLACES.update({k: (*v['at'][:2], v.get('eye', 8), v['at'][2]) for k, v in LANDS.items()})

@@ -48,7 +48,7 @@ try{
   let key='',run=arena
   const rings=[]
   const tall=innerWidth<innerHeight*1.1
-  window.shoot=async({site,tick,cam,night,mount,eye,near,ring,title,at:at_,home,herd})=>{
+  window.shoot=async({site,tick,cam,night,mount,eye,near,ring,title,at:at_,home,herd,flock})=>{
    const next=[site,night,mount,ring].join()
    const t0=performance.now()
    if(next!==key){
@@ -68,6 +68,13 @@ try{
    if(near){
     const g=run.course.g[near[0]]
     while((g.p[0]-s[1])**2+(g.p[1]-s[2])**2>near[1]**2&&s[0]<run.rec.ticks-20)run.seek(s[0]+20)
+   }
+   // Ride on until a flock takes off, then for this many seconds. A negative time looks at it at rest.
+   let stride=pace
+   if(flock){
+    const k=view.scene.getObjectByName('Countryside').userData.flocks[flock[0]];if(!k)return {png:'',prep:0,ms:0,calls:0,tris:0,horse:[]}
+    if(flock[1]>=0){run.seek(0);s=run.s;while(Math.hypot(k.x-s[1]-.9*s[4]*Math.sin(s[3]),k.v-s[2]-.9*s[4]*Math.cos(s[3]))>k.alarm*.8&&s[0]<run.rec.ticks-20){run.seek(s[0]+8);s=run.s};stride=Math.round(flock[1]*120/(frames-1));run.seek(s[0]+stride*(frames-1));s=run.s}
+    else{const n=flock[2]??5,a=flock[3]??0,{relief}=await import('/web/wild-relief.ts'),R_=relief(run.course),x=k.x+n*Math.cos(a),v=k.v+n*Math.sin(a);at_??=[14,20];eye={world:true,v:[x,Math.max(R_.height(x,v),-.1)+1.2,-v,k.x,Math.max(R_.height(k.x,k.v),-.1)+.2,-k.v,flock[4]??40]}}
    }
    // Stand the pair in stride this many metres before any jump of the field.
    if(at_){
@@ -99,7 +106,7 @@ try{
    window.again=go
    for(let f=frames-1;f>=0;f--){
     if(!still){
-     run.seek(end-pace*f)
+     run.seek(end-stride*f)
      // Water, sand and turf thrown up in the last half second.
      if(f===frames-1){
       const to=run.s[0];run.seek(Math.max(0,to-66))
@@ -133,6 +140,7 @@ try{
    else if(q.startsWith('eye='))o.eye={v:q.slice(4).split(',').map(Number)}
    else if(q.startsWith('near='))o.near=q.slice(5).split(',').map(Number)
    else if(q.startsWith('at='))o.at=q.slice(3).split(',').map(Number)
+   else if(q.startsWith('flock='))o.flock=q.slice(6).split(',').map(Number)
    else if(q.startsWith('herd='))o.herd=q.slice(5).split(',').map(Number)
    else if(q.startsWith('home='))o.home=q.slice(5).split(',').map(Number)
    else if(q.startsWith('ring='))o.ring=Number(q.slice(5))
