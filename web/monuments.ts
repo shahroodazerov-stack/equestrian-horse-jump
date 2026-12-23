@@ -64,7 +64,7 @@ export function clockTower(root:T.Object3D,night:boolean){
 // Chelsea. The Doric portico of the Royal Hospital, the colonnade on either
 // side, and the lantern above the octagon.
 export function hospital(root:T.Object3D,paint:Paint){
- const g=group(root),stone=0xd9ceb4,brick=0x8f4d3a,lead=0x7d8a88,copper=0x7fa08f
+ const g=group(root),stone=0xd9ceb4,brick=0x85574a,lead=0x7d8a88,copper=0x7fa08f
  box(g,brick,0,8,-7,27,16,14);box(g,stone,0,.5,6,26,1,9);for(let i=0;i<4;i++)box(g,stone,0,.2+i*.2,11+(3-i)*.5,24-i*.4,.4,1.2)
  for(const x of [-9.6,-3.4,3.4,9.6]){rod(g,stone,V(x,1,8),V(x,14.2,8),.98,.8,20);box(g,stone,x,1.3,8,2.4,.6,2.4);box(g,stone,x,14.4,8,2.3,.5,2.3)}
  box(g,stone,0,15.5,4.6,24.4,1.9,9.6);box(g,stone,0,16.7,4.7,26,.5,10.6)
