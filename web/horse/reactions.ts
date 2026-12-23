@@ -1,0 +1,235 @@
+// What a horse feels, as far as it shows: a look at a fence, a spook, a stumble, a foot
+// that slips, a buck, a stop, a touched rail, a tank that runs empty. The riding core
+// sends the events (content/ride-events.ts), moves the body and places the four hooves.
+// Everything between the hooves and the ears is made here, as numbers that pair.ts adds
+// to the pose of the stride.
+//
+// Like jumpShape in jump-form.ts these are pure functions of the seconds since the
+// event, its strength from 0 to 1, its side and its limb. Below .3 only somebody who
+// knows horses sees it, .8 everybody does. Nothing is remembered between two pictures.
+//
+// What the spine does, from photographs and from standing beside horses:
+//  look      the neck comes up out of the withers, the poll opens and the ears point
+//            like two fingers. The back hollows, the feet go higher and shorter. The head
+//            goes to either side to see the thing with both eyes.
+//  spook     the horse crouches behind and one shoulder drops away from the thing, while
+//            head and neck stay bent round to it. The quarters swing out towards it.
+//  stumble   the root of the neck falls, the nose goes down and out, the tail comes up.
+//            Then the head is thrown up and both hind legs come far under.
+//  slip      the hip over the sliding foot drops, the quarters fall away from it, head
+//            and neck go up against it.
+//  buck      chin to the chest, the back stands up like that of a cat, then the quarters
+//            are thrown open and twist.
+//  stop      it sits down on its hocks. In front everything is up and stiff: head high,
+//            back hollow, forelegs like posts.
+//  run-out   the neck is bent towards the hand that holds and the shoulder escapes the
+//            other way.
+import {clip} from '../mesh'
+import type {Form,Shape} from './jump-form'
+import type {Style} from './style-table'
+import {Happens as H,St,type Detail} from '../../content/ride-events'
+import type {Course} from '../../content/courses'
+
+// The turns of Shape (radians, metres) and what goes beyond a jump. Right is above
+// nought for bank and roll (that side sinks), left for every turn about the upright.
+export type Mood=Shape&{
+ up:number       // metres the trunk rises
+ bank:number     // the rib cage rolls, that side down
+ swing:number    // the whole body turns about its middle: nose left, quarters right
+ bend:number     // the neck to the side
+ face:number     // the head on the neck to the side
+ tilt:number     // the head tips over, right ear down
+ ears:number[]   // left and right: 1 pricked, -1 flat back, 0 what they do anyway
+ step:number     // knees and hocks higher, as knee and hock in style-table.ts
+ curl:number[]   // each foot folds more in the swing, as a share: 0 to 3 as the events count
+ jaw:number      // 0 shut to 1 open
+ nostril:number  // wide
+ lid:number      // eyelid, 1 shut
+ white:number    // of the eye. For eyes.ts, nobody draws it yet
+ heave:number    // how hard it breathes, 0 as ever to 1
+ puff:number     // breath out in a snort, 1 is all of it
+ clamp:number    // tail pressed down between the quarters
+ flag:number     // tail up
+ swish:number    // tail to the right, or left below nought
+ rest:number[]   // a hind foot rests on its toe, left and right. Standing only
+}
+export const blank=():Mood=>({pitch:0,neck:0,head:0,chest:0,tuck:0,arch:0,roll:0,yaw:0,sink:0,lift:0,
+ up:0,bank:0,swing:0,bend:0,face:0,tilt:0,ears:[0,0],step:0,curl:[0,0,0,0],jaw:0,nostril:0,lid:0,white:0,heave:0,puff:0,clamp:0,flag:0,swish:0,rest:[0,0]})
+export const calm:Readonly<Mood>=Object.freeze(blank())
+
+const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
+// Up in a seconds, stays for b, down in c.
+export const bell=(t:number,a:number,b:number,c:number)=>t<=0?0:smooth(t/a)*(1-smooth((t-a-b)/c))
+const both=(x:number)=>[x,x]
+const legSide=(limb:number)=>limb<2?-1:1
+type Part=Partial<Mood>
+
+// ---- One at a time ---------------------------------------------------------------
+// how is what is left of it now (St.LookHow), first the strength when it began.
+export function look(t:number,how:number,first=how):Part{
+ // He sees it all at once and gets used to it slowly.
+ const jerk=first*bell(t,.13,.10,.55),a=clip(how),blow=first*bell(t-.42,.05,.10,.30)
+ // The head goes to one side and to the other to get both eyes on it. From the saddle and
+ // from behind that is what shows of a look, with the tail: the rider covers the ears.
+ const snake=a*bell(t,.30,1.7,1.6)*Math.sin(4.3*t)
+ return {
+  neck:.215*a+.085*jerk,head:.085*a+.045*jerk,chest:.030*a,pitch:.022*a+.012*jerk,tuck:.035*a,sink:.012*a,
+  ears:both(clip(1.5*a+jerk)),step:.55*a,nostril:.5*a+.6*blow,puff:blow,white:.5*jerk,flag:.40*a+.20*jerk,lid:-.6*jerk,bend:.36*snake,face:.17*snake,bank:-.03*snake,swing:-.05*snake
+ }
+}
+// side is where he jumps to. What he has seen is on the other side.
+export function spook(t:number,a:number,side:number):Part{
+ const go=bell(t,.11,.10,.36),stare=bell(t,.15,.38,.75),crouch=bell(t,.09,.08,.30),out=bell(t-.04,.17,.08,.42),blow=bell(t-.72,.05,.10,.30)
+ return {
+  bank:side*.105*a*go,neck:a*(.20*stare-.05*crouch),bend:side*.40*a*stare,face:side*.27*a*stare,tilt:-side*.07*a*stare,head:.05*a*stare,
+  swing:-side*.115*a*out,yaw:-side*.075*a*out,roll:-side*.05*a*out,
+  tuck:.17*a*crouch,sink:.055*a*crouch,arch:.012*a*crouch,chest:-.03*a*crouch,
+  // The near ear stays on the thing, the other follows.
+  ears:side>0?[clip(1.6*a*stare),a*stare*.6]:[a*stare*.6,clip(1.6*a*stare)],white:clip(1.4*a*stare),lid:-.8*a*go,
+  nostril:.7*a*stare+.5*a*blow,puff:a*blow,clamp:a*bell(t,.07,.10,.16),flag:.95*a*bell(t-.22,.22,.22,.70),step:.3*a*stare
+ }
+}
+// The core lets the forehand down for .34 to .84 s. limb is the foot that failed.
+export function stumble(t:number,a:number,limb:number):Part{
+ const d=.34+.5*a,u=t/d,side=legSide(limb),fore=limb%2>0
+ const down=bell(u,.38,.14,.55),up=bell(u-.72,.42,.15,.85),under=bell(u-.42,.40,.12,.70)
+ const curl=[0,0,0,0];curl[limb<0?1:limb]=.35*a*down
+ if(!fore)return {
+  // Behind it is only a hip that gives way.
+  sink:.055*a*down,roll:side*.10*a*down,tuck:.10*a*under,up:.03*a*down,neck:.12*a*down,head:-.04*a*down,bank:side*.03*a*down,
+  ears:both(-.5*a*down),clamp:.5*a*down,flag:.4*a*up,curl
+ }
+ return {
+  neck:a*(-.52*down+.24*up),head:a*(.27*down-.10*up),chest:-.040*a*down,up:.022*a*down,bank:side*.060*a*down,bend:-side*.05*a*down,
+  tuck:a*(-.05*down+.19*under),sink:.030*a*under,arch:.012*a*under,
+  ears:both(a*(-.75*down+.7*up)),flag:a*.85*bell(u-.12,.40,.20,.95),nostril:.5*a*up,white:.6*a*down,lid:-.4*a*down,jaw:.35*a*down,curl
+ }
+}
+// A foot that slides. The hoof stays where the core has it, so the hip moves instead.
+export function slip(t:number,a:number,limb:number,side:number):Part{
+ const at=legSide(limb),out=side||at,go=bell(t,.075,.07,.28),back=bell(t-.13,.13,.05,.35)
+ if(limb%2)return {
+  chest:-.045*a*go,bank:at*.085*a*go,neck:a*(.12*go+.05*back),bend:-out*.10*a*go,head:.05*a*go,tuck:.08*a*back,
+  ears:both(-.4*a*go),flag:.4*a*back,swish:-out*.5*a*go,white:.5*a*go
+ }
+ return {
+  roll:at*.150*a*go,sink:.072*a*go,swing:-out*.112*a*go,yaw:-out*.060*a*go,bank:at*.090*a*go,tuck:a*(-.05*go+.11*back),
+  neck:a*(.15*go-.05*back),head:.05*a*go,bend:out*.09*a*go,
+  ears:both(a*(-.6*go+.4*back)),swish:-out*.9*a*go,flag:.35*a*bell(t-.04,.12,.10,.40),white:.5*a*go
+ }
+}
+// The core lowers the forehand and lifts the quarters for half a second. twist is the
+// side to which the quarters go.
+export function buck(t:number,a:number,twist:number):Part{
+ const hump=bell(t,.15,.05,.22),kick=bell(t-.17,.12,.05,.26),low=bell(t,.16,.17,.34),after=bell(t-.55,.18,.05,.45)
+ return {
+  neck:a*(-.74*low+.14*after),head:a*(-.32*low+.10*kick),bend:-twist*.09*a*low,
+  chest:-.085*a*low,arch:.042*a*hump,tuck:a*(.20*hump-.19*kick),pitch:-.055*a*kick,up:.012*a*hump,
+  roll:twist*.17*a*kick,yaw:twist*.12*a*kick,swing:twist*.05*a*kick,
+  ears:both(-a*bell(t,.10,.38,.35)),flag:a*bell(t-.08,.16,.18,.45),swish:twist*.8*a*bell(t-.15,.10,.05,.20)-twist*.5*a*bell(t-.40,.14,.02,.25),
+  curl:[.5*a*kick,0,.5*a*kick,0],white:.4*a*low,puff:.8*a*bell(t-.30,.05,.08,.25),nostril:.6*a*kick
+ }
+}
+// He sits down in front of it and stands. a is how much way he had on.
+export function stop(t:number,a:number):Part{
+ const sit=bell(t,.20,.32,.50),high=bell(t,.17,.55,.70),shut=bell(t-.10,.18,.45,.60)
+ return {
+  tuck:.27*a*sit,sink:.085*a*sit,arch:-.008*a*high,chest:.060*a*high,pitch:.085*a*sit,up:-.020*a*sit,
+  neck:.30*a*high,head:.10*a*high,ears:both(a*(-.75*bell(t,.10,.16,.30)+1.2*bell(t-.45,.25,.6,.6))),
+  jaw:.65*a*bell(t-.05,.13,.30,.45),white:.8*a*sit,lid:-.6*a*sit,nostril:.9*a*high,puff:a*bell(t-.95,.05,.12,.35),clamp:a*shut
+ }
+}
+// how runs up while he ducks out and down again when he is past. side is where he goes.
+export function runOut(how:number,side:number):Part{
+ return {
+  bend:side*.36*how,face:side*.20*how,tilt:side*.10*how,neck:.13*how,head:.10*how,
+  bank:side*.075*how,swing:-side*.060*how,yaw:side*.05*how,chest:.02*how,
+  ears:both(-.7*how),jaw:.75*how,white:.5*how,clamp:.45*how,nostril:.4*how
+ }
+}
+// A leg has touched a rail. Small: he is in the air and has no time.
+export function flinch(t:number,a:number,hind:boolean):Part{
+ const go=bell(t,.05,.03,.24),later=bell(t-.10,.10,.04,.30)
+ return {tuck:(hind?.09:.03)*a*go,arch:.008*a*go,neck:a*(.05*go+.05*later),head:-.05*a*go,ears:both(-.9*a*bell(t,.05,.10,.30)),
+  clamp:.5*a*go,flag:.35*a*later,white:.4*a*go,lid:.5*a*bell(t,.035,.02,.10)}
+}
+// What stays: how empty he is and how hot. t is the clock, for the tail.
+export function state(t:number,empty:number,hot:number,hand=.3):Part{
+ const e=smooth(empty),h=smooth(hot)*(1-.6*e),pull=h*smooth((hand-.35)/.4)
+ // Hot horses switch their tails, two or three times and then not for a while.
+ const slow=Math.max(0,Math.sin(.83*t+.9*Math.sin(.37*t))),lash=slow*slow*Math.sin(6.6*t)
+ return {
+  neck:-.175*e+.125*h,head:.075*e+.035*h-.05*pull,chest:-.022*e+.012*h,pitch:-.022*e,sink:-.008*e,tuck:-.02*e+.02*h,
+  ears:both(-.35*e-.25*pull),step:-.20*e+.30*h,jaw:.12*e+.55*pull,nostril:.75*e+.25*h,heave:e,clamp:.15*e,flag:.25*h,swish:.75*h*lash
+ }
+}
+
+// ---- What is going on now ----------------------------------------------------------
+const lists=['ears','curl','rest'] as const
+function add(m:Mood,p:Part,w=1){
+ if(w)for(const k in p){
+  const v=p[k as keyof Mood]
+  if(Array.isArray(v))(m[k as typeof lists[number]]).forEach((_,i,a)=>{a[i]+=w*v[i]})
+  else (m as unknown as Record<string,number>)[k]+=w*(v as number)
+ }
+}
+// Several at once may not ask for more than a neck can give.
+const within=(x:number,a:number,b:number)=>{
+ const m=(a+b)/2,h=(b-a)/2,u=(x-m)/h,s=.7,d=Math.abs(u)
+ return d<=s?x:m+Math.sign(u)*h*(s+(1-s)*Math.tanh((d-s)/(1-s)))
+}
+export function bounded(m:Mood){
+ m.neck=within(m.neck,-.80,.46);m.head=within(m.head,-.42,.36);m.bend=within(m.bend,-.55,.55);m.face=within(m.face,-.42,.42)
+ m.ears=m.ears.map(x=>clip(x,-1,1));m.step=clip(m.step,-.2,.6)
+ for(const k of ['jaw','nostril','white','heave','puff','clamp','flag'] as const)m[k]=clip(m[k])
+ return m
+}
+export type Told=Detail&{type:number,tick:number,index?:number,value?:number,limb?:number}
+const lasts:Record<number,number>={[H.Spook]:1.4,[H.Stumble]:1.8,[H.Slip]:.9,[H.Buck]:1.3,[H.Refusal]:1.7,[H.Rattle]:.6,[H.Rail]:.6,[H.RunOut]:1.9}
+// From the events of a ride and the tick. s is its state, of which only rides from
+// revision 22 on tell of a look, of strength and of heat.
+export function moodAt(events:readonly Told[],tick:number,s:Float32Array,revision:number,clock=tick/120,alive?:(m:Mood,free:number)=>void):Readonly<Mood>{
+ const m=blank(),now=revision>=22;let any=false,landed=Infinity,looked:Told|undefined
+ // The latest of each kind and limb is enough: what is older has faded.
+ for(let i=events.length-1;i>=0;i--){
+  const e=events[i],t=(tick-e.tick)/120
+  if(t<0)continue
+  if(e.type===H.Landing&&landed===Infinity)landed=t
+  if(e.type===H.Look&&!looked)looked=e
+  if(t>12)break
+  if(t>(lasts[e.type]??0))continue
+  const v=e.value??0,side=e.side??0,limb=e.limb??-1
+  if(e.type===H.Spook)add(m,spook(t,v,side||1))
+  else if(e.type===H.Stumble)add(m,stumble(t,v,limb))
+  else if(e.type===H.Slip)add(m,slip(t,v,limb,side))
+  else if(e.type===H.Buck)add(m,buck(t,v,e.tick%2?1:-1))
+  else if(e.type===H.Refusal&&!side)add(m,stop(t,now?1:.8))
+  else if(e.type===H.RunOut){
+   // Past it, or caught: a refusal follows, and he comes back.
+   const past=events.find(q=>q.type===H.Refusal&&q.tick>=e.tick&&q.tick<=tick),end=past?(tick-past.tick)/120:t-1.2
+   add(m,runOut(smooth(t/.24)*(1-smooth(end/.55)),side||1))
+  }else if(e.type===H.Rattle||e.type===H.Rail)add(m,flinch(t,e.type===H.Rail?.9:.55,limb>=0&&limb%2===0))
+  any=true
+ }
+ // Over a fence every neck does the same: what stays is taken off and comes back.
+ const free=s[19]>=0?1-smooth(s[19]/.23):smooth(landed/.42)
+ if(now){
+  const how=s[St.LookHow]
+  if(how>0&&free>0){add(m,look(looked?(tick-looked.tick)/120:9,how,looked?.value??how),free);any=true}
+  const empty=clip((.46-s[St.Tank])/.34),hot=clip((s[St.Heat]-.40)/.45)
+  if(empty||hot){add(m,state(clock,empty,hot,s[St.Hand]),free);m.heave=Math.max(m.heave,smooth(empty));any=true}
+ }
+ if(alive){alive(m,free);any=true}
+ return any?bounded(m):calm
+}
+
+// ---- Who fills it in -------------------------------------------------------------
+// Every horse that is made carries one of these in userData.way of its root. follow is
+// asked before every pose, so that the first picture after a seek is right as well.
+// A tool or a study that has no game around it puts its own ride into `ride`. seed is a
+// number of the horse for its small habits, ease is 1 for a horse at leisure in the yard.
+export type Rode={events:readonly Told[],c:Course,version:number}
+export type Way={form:Readonly<Form>,manner:Readonly<Style>,mood:Readonly<Mood>,ride?:Rode,seed?:number,ease?:number,follow?:(s:Float32Array,revision:number,clock:number)=>void}
+const waiting:((way:Way,course?:Course)=>void)[]=[]
+export const onHorse=(f:(way:Way,course?:Course)=>void)=>{waiting.push(f)}
+export const meet=(way:Way,course?:Course)=>{for(const f of waiting)f(way,course)}

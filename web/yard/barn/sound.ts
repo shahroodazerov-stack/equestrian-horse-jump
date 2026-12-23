@@ -1,0 +1,57 @@
+// What one hears in the barn: a bolt, a brush, a nose, a horse at its hay, and
+// the wind in the boards. All of it is recorded, quiet and close. There is no
+// music here. If the file is missing or the sound is off, nothing happens.
+import {clip} from '../../mesh'
+
+export type Cue='bolt1'|'bolt2'|'blow'|'sniff1'|'sniff2'|'sniff3'|'sniff4'
+export type Bed='dandy'|'body'|'chew'|'wind'
+// Where each lies in public/stable/yard.mp3, in seconds: from and how long.
+// tools/assets/yard/sounds.py writes this table.
+const lies:Record<Cue|Bed,[number,number]>={
+ bolt1:[0.120,0.800],bolt2:[1.040,0.830],blow:[1.990,1.370],sniff1:[3.480,0.840],sniff2:[4.440,0.720],sniff3:[5.280,0.680],sniff4:[6.080,0.740],
+ dandy:[6.940,3.600],body:[10.910,3.200],chew:[14.480,12.000],wind:[26.850,16.000]
+}
+// How loud each is at its loudest, and how fast it comes and goes, in seconds.
+const loud:Record<Cue|Bed,number>={bolt1:.20,bolt2:.24,blow:.20,sniff1:.46,sniff2:.46,sniff3:.46,sniff4:.46,dandy:1.05,body:.95,chew:.95,wind:.42},swell:Record<Bed,[number,number]>={dandy:[.020,.055],body:[.030,.080],chew:[.25,.30],wind:[1.6,.5]}
+let data:AudioBuffer|undefined,pending:Promise<void>|undefined
+// Decoded once for the whole game. Under three megabytes in memory.
+function load(){
+ return pending??=fetch('./stable/yard.mp3').then(r=>{if(!r.ok)throw Error('No sound of the yard');return r.arrayBuffer()}).then(b=>new OfflineAudioContext(1,1,32000).decodeAudioData(b)).then(b=>{data=b}).catch(()=>{})
+}
+export type Ears=ReturnType<typeof ears>
+export function ears(audio:{a?:AudioContext,fx?:GainNode},share:()=>number){
+ type Running={node:AudioBufferSourceNode,gain:GainNode,level:number,rate:number}
+ const beds=new Map<Bed,Running>(),once=new Set<AudioBufferSourceNode>(),played:string[]=[];let out:GainNode|undefined,over=false,nth=0
+ const ready=()=>!over&&!!data&&audio.a?.state==='running'&&!!audio.fx
+ const door=()=>{const a=audio.a!;if(!out){out=a.createGain();out.connect(audio.fx!)}out.gain.value=share();return out}
+ void load()
+ return {
+  // A sound that happens once. It reports whether it could.
+  play(cue:Cue,level=1,pan=0,rate=1){
+   if(!ready())return false
+   const a=audio.a!,node=a.createBufferSource(),gain=a.createGain(),side=a.createStereoPanner(),[from,long]=lies[cue]
+   node.buffer=data!;node.playbackRate.value=rate;gain.gain.value=loud[cue]*level;side.pan.value=clip(pan,-1,1);node.connect(gain).connect(side).connect(door())
+   once.add(node);node.onended=()=>{once.delete(node);node.disconnect();gain.disconnect();side.disconnect()};node.start(0,from,long);played.push(cue);if(played.length>20)played.shift();return true
+  },
+  sniff(level=1,pan=0){return this.play(('sniff'+(1+nth++%4)) as Cue,level,pan,.95+.1*((nth*.618)%1))},
+  // A sound that lasts, as loud as whatever makes it is busy. Ask every picture.
+  bed(name:Bed,level:number,rate=1){
+   if(!ready())return
+   const a=audio.a!,now=a.currentTime;let b=beds.get(name)
+   if(!b){
+    if(level<=.001)return
+    const node=a.createBufferSource(),gain=a.createGain(),[from,long]=lies[name];node.buffer=data!;node.loop=true;node.loopStart=from+.1;node.loopEnd=from+.1+long;gain.gain.value=0;node.connect(gain).connect(door());node.start(0,from+.1+(nth++*.37%1)*(long-.2));beds.set(name,b={node,gain,level:0,rate:1})
+   }
+   if(Math.abs(b.level-level)>.003){b.gain.gain.setTargetAtTime(level*loud[name],now,swell[name][level>b.level?0:1]);b.level=level}
+   if(Math.abs(b.rate-rate)>.01){b.node.playbackRate.setTargetAtTime(rate,now,.05);b.rate=rate}
+  },
+  // The hands go down. Only the wind stays.
+  still(){for(const k of beds.keys())if(k!=='wind')this.bed(k,0)},
+  get running(){return {beds:[...beds].map(([k,b])=>[k,b.level]),once:once.size,played:[...played],ready:ready()}},
+  dispose(){
+   over=true;const now=audio.a?.currentTime??0
+   for(const b of beds.values()){b.gain.gain.setTargetAtTime(0,now,.12);b.node.onended=()=>{b.node.disconnect();b.gain.disconnect()};b.node.stop(now+.8)}
+   beds.clear();const o=out;out=undefined;if(o)setTimeout(()=>o.disconnect(),2500)
+  }
+ }
+}

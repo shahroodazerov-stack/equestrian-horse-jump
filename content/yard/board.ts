@@ -1,0 +1,57 @@
+// What the board in the tack room says: the week to come, the week that was, how
+// ready a horse is, and what is new. The numbers come from web/yard/board.ts,
+// here they are put into words. A number is for those who want one. The sentence
+// has to do without it.
+import {counted,say,tr} from '../text'
+import {nameOfWork} from './work'
+import type {Skill} from '../../web/yard/life'
+
+export const weekdays=():string[]=>[tr`Monday`,tr`Tuesday`,tr`Wednesday`,tr`Thursday`,tr`Friday`,tr`Saturday`,tr`Sunday`]
+export const skillNames:Record<Skill,()=>string>={strength:()=>tr`Strength`,stamina:()=>tr`Wind`,supple:()=>tr`Suppleness`,rideable:()=>tr`Obedience`,technique:()=>tr`Jump`,courage:()=>tr`Courage`}
+export const bodyNames:Record<'legs'|'mood'|'trust'|'weight',()=>string>={legs:()=>tr`Legs`,mood:()=>tr`Mood`,trust:()=>tr`Trust`,weight:()=>tr`Weight`}
+export const boardName=(k:string)=>say(k)
+// How hard a day is, in one word.
+export const effort=(load:number,limb:number)=>limb>=1.5?tr`Hard`:load>=30?tr`Work`:load>=10?tr`Easy`:tr`Rest`
+
+// --- The week to come ---------------------------------------------------------------
+type Line=(name:string,...more:(string|number)[])=>string
+const work=(k:string|number)=>nameOfWork(Number(k)),on=(d:string|number)=>weekdays()[Number(d)]
+export const remarks:Record<string,Line>={
+ away:n=>tr`${n} is at the show. The board waits until Monday.`,
+ infoal:n=>tr`${n} is in foal. Whatever stands here, the groom makes it field and hedges.`,
+ foal:n=>tr`${n} has a foal at foot and stays in the field.`,
+ ill:(n,w)=>tr`${n} is not well. For ${counted(Number(w),'week')} the groom decides, not the board.`,
+ spared:(n,d,k,to)=>tr`${on(d)}: ${work(to)} instead of ${work(k)}, because of what the groom has seen. Not a day for ${n} to be brave.`,
+ back:n=>tr`${n} comes back from a long rest. The groom begins more gently than it says here.`,
+ close:(n,a,b)=>tr`${on(a)} and ${on(b)} are both hard on the legs. A tendon wants two quiet days in between.`,
+ same:n=>tr`The same few things again. What wears legs out is not work, it is the same work.`,
+ much:n=>tr`This is more than ${n} can carry. It will be tired and no better.`,
+ little:n=>tr`A quiet week. ${n} keeps what it has and gains nothing.`,
+ walls:n=>tr`Not one day outside. ${n} will tell the door what it thinks of that.`,
+ late:(n,d,k)=>tr`${work(k)} on ${on(d)}: too late in the week, if ${n} goes to a show in the next one.`,
+ good:n=>tr`Hard days, quiet days, and something to look at. ${n} can live with this.`
+}
+
+// --- The week that was ----------------------------------------------------------------
+export const pasts:Record<string,Line>={
+ none:n=>tr`Nobody has written anything about ${n} yet. After the first week there is something to read.`,
+ show:n=>tr`${n} was at the show. What it learned there stands below, and so does what it cost.`,
+ ill:n=>tr`${n} walked, ate and waited.`,
+ empty:n=>tr`${n} did everything that was asked, and it was too much.`,
+ up:(n,k)=>tr`A good week for ${n}. What grew most: ${k}.`,
+ even:n=>tr`${n} is where it was. That is allowed.`,
+ down:n=>tr`${n} has lost a little. It comes back faster than it came the first time.`,
+ rest:n=>tr`A week for the legs of ${n} and not for the ribbons.`
+}
+export const instead=(d:number,asked:number,did:number)=>tr`${on(d)}: ${work(did)} instead of ${work(asked)}. The groom had his reasons.`
+
+// --- What is new, and what waits for an answer ------------------------------------------
+export const waits:Record<string,Line>={
+ name:n=>tr`${n} has no name yet. Somebody has to say it first.`,
+ box:n=>tr`${n} is four and has carried a rider. It could have a box.`,
+ raw:n=>tr`${n} is old enough for a box and has never carried a rider.`,
+ lesson:(n,k)=>tr`${n} could learn something this week. ${say(String(k))}.`,
+ due:(n,w)=>Number(w)<1?tr`${n} will foal this week.`:tr`${n} will foal in about ${counted(Number(w),'week')}.`,
+ scan:(n,w)=>tr`The vet looks at ${n} in ${counted(Number(w),'week')}. Until then nobody knows.`
+}
+export const quiet=()=>tr`Nothing new. Hay is in, all four corners are swept, and the cat is asleep.`

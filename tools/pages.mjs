@@ -12,7 +12,7 @@ const server=spawn('node',[vite,'preview','--outDir',TARGET,'--port',port,'--str
 try{
  const DEV=`http://127.0.0.1:${port}/`
  for(let i=0;;i++){try{if((await fetch(DEV)).ok)break}catch{}if(i>60)throw Error('The server does not answer');await new Promise(r=>setTimeout(r,250))}
- const parts=process.argv.length>2?process.argv.slice(2):['lesson','many','1280','pad','1920','844','390','keys']
+ const parts=process.argv.length>2?process.argv.slice(2):['lesson','first','many','1280','pad','1920','844','390','keys']
  const one=ONLY=>new Promise(done=>{
   const child=spawn('node',['tests/pages.mjs'],{env:{...process.env,DEV,ONLY,ROUNDS:process.env.ROUNDS||'12'}})
   let out='';child.stdout.on('data',d=>out+=d);child.stderr.on('data',d=>out+=d)

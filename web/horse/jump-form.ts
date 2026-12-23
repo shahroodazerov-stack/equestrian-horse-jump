@@ -37,8 +37,8 @@ export type Form={
 export const good:Readonly<Form>=Object.freeze({deep:0,long:0,tired:0,over:0})
 // Which number comes from where:
 //  deep   Jumped or TakeOff .jump.off below 0, all of it at 0.70 m too close; at least
-//         .5 after the event Chip
-//  long   .jump.off above 0, all of it at 0.80 m too far; at least .5 after LongSpot
+//         .5 after the event Chip if that was 0.30 m or more
+//  long   .jump.off above 0, all of it at 0.80 m too far; at least .5 after such a LongSpot
 //  tired  state St.Tank from .45 down to .10, and .jump.impulsion below .35
 //  over   .jump.up against the speed that this fence needs, all of it at 1 m/s more.
 //         A horse that has just touched a rail (Rattle, Rail) adds .4 for one fence
@@ -55,15 +55,23 @@ export function formOf(jump:Partial<Jump>|undefined,tank=1,height=1,shy=false):F
 // The same for any moment of a ride or a replay, from what has happened up to it.
 // Take-off 3, rail touched 5, rail down 6, a short stride put in 22, one left out 23.
 // Rides before 22 tell nothing of this and get a good jump.
-type Told={type:number,tick:number,index?:number,jump?:Partial<Jump>}
+type Told={type:number,tick:number,index?:number,value?:number,jump?:Partial<Jump>}
 export function formAt(events:readonly Told[],tick:number,height:(gate:number)=>number,tank=1):Form{
  let i=events.length-1
  while(i>=0&&(events[i].tick>tick||events[i].type!==3))i--
  if(i<0||!events[i].jump)return good
- const e=events[i];let shy=false,short=false,left=false
- for(let k=i-1;k>=0&&events[k].type!==3;k--){const {type}=events[k];shy||=type===5||type===6;short||=type===22;left||=type===23}
+ const e=events[i];let shy=false,short=0,left=0
+ for(let k=i-1;k>=0&&events[k].type!==3;k--)shy||=events[k].type===5||events[k].type===6
+ // The core tells of a short stride or of one left out in the tick of the take-off, right
+ // after it. The one of the fence before is none of this jump's business.
+ for(let k=Math.max(0,i-4);k<events.length&&k<i+5;k++){
+  const {type,tick:at,index,value}=events[k]
+  if(at>tick||Math.abs(at-e.tick)>40||index!==e.index)continue
+  // A horse that fits one in and still comes right shows nothing: its value is metres.
+  if(type===22)short=.5*clip((value??1)/.30);if(type===23)left=.5*clip((value??1)/.30)
+ }
  const f=formOf(e.jump,tank,height(e.index??0),shy)
- return {...f,deep:Math.max(f.deep,short?.5:0),long:Math.max(f.long,left?.5:0)}
+ return {...f,deep:Math.max(f.deep,short),long:Math.max(f.long,left)}
 }
 
 // ---- Which horse ---------------------------------------------------------------
@@ -108,8 +116,8 @@ export function jumpShape(since:number,until:number,push:number,ready:number,for
  const rise=smooth(since/(.9*push))*smooth((.62-flight)/.55),fall=smooth((flight-.45)/.45)*smooth((until+.22)/.22)
  return {
   pitch:rise*(.21*deep-.17*long-.055*tired+.05*over)+fall*(-.14*deep+.13*long+.05*tired-.05*over),
-  neck:.250*catching+crest*(.24*deep-.13*long-.19*tired+.05*over-.40*(manner.round-1))-.14*rise*long,
-  head:-.150*catching+crest*(-.17*deep+.16*long+.05*tired-.06*over+.17*(manner.round-1))+.13*rise*long,
+  neck:.250*catching+crest*(.24*deep+.01*long-.19*tired+.05*over-.40*(manner.round-1))+.02*rise*long,
+  head:-.150*catching+crest*(-.17*deep+.33*long+.05*tired-.06*over+.17*(manner.round-1))+.22*rise*long,
   chest:-.085*crest*round,
   tuck:.135*sit-.060*open+.090*crest*round-.095*kick,
   arch:.006*sit+.034*crest*round,
@@ -140,6 +148,6 @@ export function hoofForm(fore:boolean,gap:number,foot:number,flight:number,form:
  const free=smooth((gap-.25)/.45)*smooth(foot/.30)
  if(!free)return {x:0,y:0,curl:0}
  const {deep,long,tired,over}=form,early=smooth((flight+.12)/.16)*smooth((.55-flight)/.30),late=smooth((flight-.45)/.2)*smooth((1-flight)/.18)
- if(fore)return {x:free*early*(.26*long-.10*deep),y:free*(early*(-.27*deep-.06*long-.12*tired+.07*over)+.09*early*manner.tight),curl:free*early*(-.45*deep-.42*long-.2*tired+.20*manner.tight+.1*over)}
+ if(fore)return {x:free*early*(.32*long-.10*deep),y:free*(early*(-.27*deep-.01*long-.12*tired+.07*over)+.09*early*manner.tight),curl:free*early*(-.45*deep-.42*long-.2*tired+.20*manner.tight+.1*over)}
  return {x:free*late*(-.14*(manner.fling-1)-.06*tired),y:free*late*(-.13*tired+.08*over+.12*(manner.fling-1)),curl:free*late*(-.2*tired+.15*over)}
 }

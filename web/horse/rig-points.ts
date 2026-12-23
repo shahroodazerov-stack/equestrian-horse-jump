@@ -3,6 +3,7 @@
 // on another body, but it keeps its name and its joint.
 import * as T from 'three'
 import {fit} from '../fit'
+import {bodyOf,moved,plainBody} from './build'
 
 export type Body='warmblood'|'thoroughbred'|'pony'
 export type PointName='withers'|'back'|'croup'|'dock'|'girth'|'breast'|'crest'|'poll'|'forehead'|'nose'|'chin'
@@ -50,7 +51,7 @@ const warmblood:Record<PointName,RigPoint>={
  ...both('foreHoof','$FFoot',.699,0,.167),
  ...both('hindHoof','$HFoot',-.710,0,.167)
 }
-// The other two bodies are added here with their own figures and the same names.
+// Other bodies are bent out of this one by horse/build.ts, points and all: ask pointAt.
 const bodies:Partial<Record<Body,Record<PointName,RigPoint>>>={warmblood}
 export const rigPoints=(body:Body='warmblood')=>bodies[body]??warmblood
 
@@ -64,9 +65,11 @@ export function ironHeight(leg:number,hip:number,mode:number,body:Body='warmbloo
 
 // The point in world space as the horse stands now. All joints rest at
 // identity, so a joint carries a point by its matrix alone.
+// Hands, seat, irons and the middle of the joints are the same on every body.
+const fixed=/^(seat|saddle|pommel|cantle|stirrupBar|iron|grip|shoulder|hip|foreHoof|hindHoof)/
 export function pointAt(skeleton:T.Skeleton,name:PointName,out=new T.Vector3(),body:Body='warmblood'){
  // The breast goes with the front of the back, once the horse has that joint (rig-bend.ts).
- const {joint,at}=rigPoints(body)[name],bone=(name==='breast'?skeleton.getBoneByName('Chest'):undefined)??skeleton.getBoneByName(joint)
+ const {joint,at:first}=rigPoints(body)[name],own=bodyOf(skeleton),at=plainBody(own)||fixed.test(name)?first:moved(own,first),bone=(name==='breast'?skeleton.getBoneByName('Chest'):undefined)??skeleton.getBoneByName(joint)
  if(!bone)throw Error('Missing horse joint '+joint)
  bone.updateWorldMatrix(true,false)
  return out.set(at[0],at[1],at[2]).applyMatrix4(bone.matrixWorld)
