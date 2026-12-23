@@ -67,7 +67,8 @@ export function loop(now:number){
    updateHud()
    const pose=rep&&!app.play?s:motion.sample(s,app.carry)
    const salute=app.run.judge?saluteAt(pose[0],app.run.judge.saluteTick,app.run.judge.done):0
-   const guide=live&&app.hud&&app.cfg.cues&&app.cfg.help===0&&app.run.follow&&(app.course.mode===0||app.course.mode===3)
+   // A lesson always shows the line: the first course is learned along it.
+   const guide=live&&app.hud&&(app.lessonAt>=0||app.cfg.cues&&app.cfg.help===0&&app.run.follow)&&(app.course.mode===0||app.course.mode===3)
    app.view.land.guide?.(guide?app.run.path:undefined,app.run.j)
    const wide=app.opening&&live&&s[5]===0&&s[25]<0&&now<app.openUntil
    if(app.opening&&!wide&&app.openUntil){app.opening=false;app.view.reset()}

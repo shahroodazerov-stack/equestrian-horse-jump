@@ -18,7 +18,11 @@ export function rideFrom(run:Run,k:number){
  own.collected=tick;own.contacts=own.contacts.filter(m=>m.tick<=tick);own.planted=[]
  for(const t of [...own.rails.drops.keys()])if(Math.abs(t)>tick)own.rails.drops.delete(t)
  run.attempt=r.events.at(-1)?.attempt??0
- run.j=nearest(run.path,run.s[1],run.s[2],Math.max(0,run.j-60),110)
+ // Where the pair is on its way: between the fence behind it and the one in
+ // front. Whoever got lost can have been near any other part of the way.
+ const path=run.path,to=run.s[24],g=run.course.g,at=(i:number)=>nearest(path,g[i].p[0],g[i].p[1],0,path.length)
+ const a=to>0?at(to-1):0,b=Math.max(a+1,g[to]?at(to):path.length)
+ run.j=nearest(path,run.s[1],run.s[2],a+b>>1,(b-a>>1)+3)
 }
 export {carried}
 // The best place to come from: in canter, on the ground, in balance, at least

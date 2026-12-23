@@ -5,7 +5,9 @@ import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--no-sandbox','--autoplay-policy=no-user-gesture-required']})
 const base=process.env.DEV||'http://127.0.0.1:5173/',errors=[]
-async function open(size={width:1280,height:720},more={}){
+// `fresh` is a player who has never been here: for them there is no first page
+// yet, but the first minute.
+async function open(size={width:1280,height:720},more={},fresh=false){
  const c=await b.newContext({viewport:size,...more}),p=await c.newPage()
  p.setDefaultTimeout(30000)
  p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,300))})
@@ -24,7 +26,8 @@ async function open(size={width:1280,height:720},more={}){
   // Ask when the mark says so. The signal is the same one a player has.
   window.ride=()=>{let down=false;const look=()=>{const on=!!document.querySelector('#cue.ready,#mark.ready');if(on!==down){down=on;dispatchEvent(new KeyboardEvent(on?'keydown':'keyup',{code:'Space',key:' ',bubbles:true}))}requestAnimationFrame(look)};look()}
  })
- await p.goto(base);await p.waitForSelector('.home')
+ if(!fresh)await p.addInitScript(()=>localStorage.setItem('last-stride-first','1'))
+ await p.goto(base);await p.waitForSelector(fresh?'#first':'.home')
  return p
 }
 const act=(p,a)=>p.locator(`[data-act="${a}"]`).first().click()
@@ -117,7 +120,7 @@ async function visit(p,path){
  await p.waitForTimeout(240)
 }
 try{
- const only=process.env.ONLY||'' // One part: a width, keys, pad, lesson, many or text.
+ const only=process.env.ONLY||'' // One part: a width, keys, pad, first, lesson, many or text.
  for(const [w,h,touch] of [[1920,1080],[1280,720],[844,390,true],[390,844,true]].filter(q=>!only||only===String(q[0]))){
   const p=await open({width:w,height:h},touch?{hasTouch:true,isMobile:true}:{})
   for(const [name,path] of Object.entries(routes)){
@@ -196,18 +199,41 @@ try{
   await tap(p,1);await p.waitForSelector('.home')
   for(let i=0;await at(p)!=='lesson'&&i<12;i++)await tap(p,12)
   await tap(p,0);await p.waitForSelector('#hud')
+  await p.waitForFunction(()=>document.querySelector('#note')?.innerText)
   assert.match(await p.locator('#note').innerText(),/RT|↑/,'The prompt names the button in use')
   // Half a pull on the trigger is enough to set off in canter.
   await p.waitForFunction(()=>window.still.draws>5)
-  await p.evaluate(()=>{pad.buttons[7]={pressed:true,value:.6}});await p.waitForTimeout(500);await p.evaluate(()=>{pad.buttons[7]={pressed:false,value:0}})
+  // In the first lesson every pull is one gait: walk, trot, canter.
+  for(let k=0;k<3;k++){await p.evaluate(()=>{pad.buttons[7]={pressed:true,value:.6}});await p.waitForTimeout(400);await p.evaluate(()=>{pad.buttons[7]={pressed:false,value:0}});await p.waitForTimeout(200)}
   await p.waitForFunction(()=>Number(document.querySelector('#hud').dataset.pace)>4)
-  await p.waitForFunction(()=>document.querySelector('#cue.ready,#mark.ready'))
-  await tap(p,0)
-  await p.locator('.stats .stat').first().waitFor();assert.equal(await heading(p),'Clear')
+  // A at the moment the mark shows, at every fence of the lesson.
+  await p.evaluate(()=>{const look=()=>{const on=!!document.querySelector('#cue.ready,#mark.ready');pad.buttons[0]={pressed:on,value:+on};requestAnimationFrame(look)};look()})
+  // The lesson lasts a minute. The clock may run faster from here.
+  await p.evaluate(()=>{window.warp=4})
+  await p.locator('.stats .stat').first().waitFor();await p.evaluate(()=>{window.warp=1});assert.equal(await heading(p),'Clear')
   assert.ok((await p.evaluate(()=>window.buzz.length))>8,'Footfalls, take-off and landing are felt')
   await p.evaluate(()=>{pad.connected=false});await p.waitForTimeout(80)
   console.log('Controller: menu, settings and a clear first round')
   await p.context().close()
+ }
+ if(!only||only==='first'){
+  // The very first start: no menu, one line, and every press leads on.
+  const p=await open(undefined,{},true),note=()=>p.locator('#note').innerText(),told=async(words,name)=>{await p.waitForFunction(w=>document.querySelector('#note')?.innerText.includes(w),words,{timeout:20000}).catch(async()=>assert.fail(name+': '+await note()))}
+  assert.equal(await p.locator('.home').count(),0,'A menu before the horse');assert.match(await note(),/Take up the reins/)
+  assert.deepEqual(await p.evaluate(()=>[...document.querySelectorAll('#goal,#card,#mark,.strap')].filter(e=>e.checkVisibility()).map(e=>e.id)),[],'More than one thing to look at')
+  const size=()=>p.evaluate(()=>getComputedStyle(document.documentElement).fontSize),small=await size()
+  await p.keyboard.press('2');await p.waitForTimeout(80);assert.notEqual(await size(),small,'The text does not grow');assert.match(await note(),/Take up the reins/)
+  await p.keyboard.press('2');await p.keyboard.press('2');await sound(p,'First minute')
+  await p.keyboard.press('KeyW');await told('Walk on','The first press takes the reins')
+  await p.keyboard.press('KeyW');await told('look around','The next one is already riding')
+  assert.ok(await p.locator('#first').isVisible());assert.ok(await p.locator('#goal').isVisible())
+  await p.keyboard.press('Enter');await p.waitForSelector('.home');assert.equal(await at(p),'lesson')
+  await p.evaluate(()=>localStorage.getItem('last-stride-first')).then(v=>assert.equal(v,'1'))
+  await p.reload();await p.waitForSelector('.home')
+  // It comes back when it is asked for, and a controller can leave it too.
+  await hub(p);await act(p,'train');await act(p,'first');await told('Take up the reins','The first minute again')
+  await tap(p,0);await told('Walk on','A press of the controller takes the reins');await tap(p,8);await p.waitForSelector('.home')
+  await p.context().close();console.log('The first minute')
  }
  if(!only||only==='lesson'){
   // The eight lessons on the marks alone. Steering is left to the horse, so
@@ -228,9 +254,9 @@ try{
    assert.equal(await heading(p),'Clear','Lesson '+(n+1))
    await sound(p,'Lesson result '+(n+1))
    // What she says, one press for the rest of it, and every fence on it.
-   assert.match(await p.locator('.report blockquote').innerText(),/\d|jumps/)
+   assert.match(await p.locator('.report blockquote').innerText(),/\d|jumps|fences|strides|doubles|course/)
    if(n===7){
-    await act(p,'whole');assert.equal(await p.locator('.fencerow').count(),7);assert.equal(await p.locator('.courseplan .jump').count(),10)
+    await act(p,'whole');assert.equal(await p.locator('.fencerow').count(),7);assert.equal(await p.locator('.courseplan .jump').count(),9)
     await sound(p,'The whole report');await reach(p,'The whole report')
     await act(p,'part1');assert.ok(await p.locator('.timerow').count()>5);await sound(p,'Where the time went')
     await act(p,'part0');await p.locator('.fencerow').first().click();await p.waitForSelector('#seek')

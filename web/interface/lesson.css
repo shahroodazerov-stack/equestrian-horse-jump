@@ -3,6 +3,8 @@
 /* Her voice has her letter, here as on the sheet after the ride. */
 #note.call{font-family:var(--serif);font-weight:540;letter-spacing:-.005em}
 .lesson .strap{display:none!important}
+/* The name of the lesson first, then in the same place its goal. */
+.lesson .carded #goal{visibility:hidden}
 #goal{position:absolute;left:var(--pad);bottom:max(4vh,16px);display:flex;align-items:center;gap:1.1em;height:3.3em;padding:0 1.15em;background:var(--plate);font-size:1.08em;font-weight:600;line-height:1.1}
 .tally{display:flex;gap:.34em;align-items:center}
 .tally u{width:.3em;height:1.35em;background:#ffffff38;transform:skewX(-9deg);transition:background .2s}

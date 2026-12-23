@@ -12,6 +12,7 @@ import {onRide} from '../app/ride/listen'
 import {app,motion} from '../app/state'
 import {saddle} from '../coach'
 import {lendHelp} from './aids'
+import {first,firstFrame,firstPad,leaveFirst} from './first'
 import {Lesson,helpOf,honest} from './lesson'
 import {carried} from './lesson-again'
 import './lesson.css'
@@ -25,12 +26,12 @@ onRide({
   document.body.classList.toggle('lesson',!!saddle.lesson&&n!==honest)
  },
  event(e,run,live){if(live&&saddle.lesson?.run===run)saddle.lesson.event(e)},
- leave(){saddle.lesson=undefined;document.body.classList.remove('lesson')}
+ leave(){leaveFirst();saddle.lesson=undefined;document.body.classList.remove('lesson')}
 })
 // In the first lesson one press is one gait: walk, trot, canter.
 let usual:(()=>number)|undefined
 function gaits(){
- usual??=input.ups
+ if(!usual){const act=input.action;usual=input.ups;input.action=a=>{if(!firstPad(a))act(a)}}
  input.ups=saddle.lesson?.number===0?()=>1:usual
 }
 // The trigger of a controller gives a gait as well, once for each pull.
@@ -43,6 +44,10 @@ function trigger(){
 export function lessonFrame(){
  const l=saddle.lesson
  if(!l||app.screen!=='riding'||l.run!==app.run)return
+ // The pull that takes up the reins does not walk on as well.
+ const waited=first.waiting;firstFrame()
+ if(waited)pulled=input.triggers>.4
+ if(first.waiting)return
  trigger()
  if(l.frame())back(l.hold)
  show(l)

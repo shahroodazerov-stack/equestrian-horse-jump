@@ -3,6 +3,7 @@ import {coursesAt} from '../../../content/circuit'
 import {Course,intro,schooling} from '../../../content/courses'
 import {lessons as courses8} from '../../../content/lessons'
 import {programs} from '../../competition'
+import {firstTime,startFirst} from '../../interface/first'
 import {front} from '../../interface/front'
 import {following,learned} from '../../interface/lesson-book'
 import {ui} from '../../ui'
@@ -15,6 +16,7 @@ import {onScreen} from '../screens'
 import {app} from '../state'
 import {pick} from './brief'
 export function goHome(){
+ if(firstTime()&&app.screen==='boot')return startFirst()
  page('home');app.round=undefined;app.rehearsal=false;app.lessonAt=-1;app.cam=0;app.hud=true;app.grandPrix=undefined
  quality(true);app.view.prepare(schooling,0,false,app.cfg.quality!==1&&!app.view.software,app.view.software);app.view.land.board('0:00.00','0',tr`ATHENS`,'MARKOPOULO');app.menuDirty=true
  front()

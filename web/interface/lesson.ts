@@ -41,11 +41,11 @@ export class Lesson{
  private due?:{at:number,lift?:RideEvent,stop?:RideEvent}
  private away?:{at:number,tick:number,first:number,index:number,text:string,why:Reason}
  private tries=new Map<number,number>();private helped?:{index:number,line:boolean,ask:boolean}
- private gone=false;private gait=0;private from=0;private landing=-999;private progress=0;private moved=0
+ private gone=false;private gait=0;private from=0;private landing=-999;private progress=0;private moved=0;private own=false
  private bends:{at:number,to:number,way:-1|1}[];private far:number[]
  constructor(public run:Run,public course:Course,public number:number,private horse='Orion',private look:()=>string=()=>'',private lend:(ask:boolean)=>void=()=>{}){
   this.rich=run.version>=22
-  this.plan=plans[number];run.follow=!!this.plan.line
+  this.plan=plans[number];run.follow=this.own=!!this.plan.line
   this.far=[0];for(let i=1;i<course.route.length;i++)this.far.push(this.far[i-1]+Math.hypot(course.route[i][0]-course.route[i-1][0],course.route[i][1]-course.route[i-1][1]))
   this.bends=bendsOf(course.route,this.far)
   // The very first jump cannot fail. He goes by himself if nobody asks.
@@ -124,6 +124,7 @@ export class Lesson{
   let help=''
   if(n>=2){
    const line=turned||n>3,ask=!turned||n>3
+   this.own=run.follow
    this.helped={index,line,ask}
    if(line)run.follow=true
    if(ask)this.lend(true)
@@ -133,7 +134,7 @@ export class Lesson{
   this.note={text:help||text,until:this.t+(help?2.6:.4)};this.words=this.note.text;this.since=this.t
   return true
  }
- private release(){if(this.helped){this.helped=undefined;this.lend(false);this.run.follow=!!this.plan.line}}
+ private release(){if(this.helped){this.helped=undefined;this.lend(false);this.run.follow=this.own}}
  // The horse does it alone this time.
  get alone(){return !!this.helped?.line||!!this.plan.line}
  view():View{
