@@ -13,7 +13,7 @@ try{
  await click('offline')
  await p.waitForFunction(()=>document.querySelector('#pack')?.textContent.includes('verified')&&!!navigator.serviceWorker.controller)
  await p.context().setOffline(true);await p.reload()
- await click('archive');await click('stance')
+ await click('archive');await p.locator('summary').click();await click('stance')
  const check=async(t,support)=>{
   await p.waitForFunction(t=>document.querySelector('#seek')?.value===String(t),t)
   if(support)assert.equal(await p.locator('#insight').innerText(),support)

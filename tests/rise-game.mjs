@@ -18,7 +18,7 @@ try{
   await p.waitForSelector('.home')
   console.log('Offline pack contains the first vertical. Reloaded with networking disabled.')
  }
- await click('archive');await click('rise')
+ await click('archive');await p.locator('summary').click();await click('rise')
  await p.waitForSelector('#seek')
  const tick=async t=>{
   await p.waitForFunction(n=>document.querySelector('#seek')?.value===String(n),t)

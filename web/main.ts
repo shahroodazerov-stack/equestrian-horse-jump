@@ -91,6 +91,8 @@ const notes:Record<string,string>={
  dress:'The mean of three tests decides, then the last test.',
  event:'Dressage counts as 1.5 times the distance from 100 %. The best three of five count for the team. The best 25 jump again for the individual places.'
 }
+// A fold that opens below the edge of its page comes into view.
+const reveal=(e:Event)=>{const d=e.target as HTMLDetailsElement;if(d.open)d.scrollIntoView({block:'nearest',behavior:cfg.reduced?'auto':'smooth'})}
 // The rules that matter on this course, as the judges would list them.
 const rules=()=>`<table class="rules"><tbody>${ruleset[Object.keys(ruleset)[course.mode===3?0:course.mode]].map(([a,b])=>`<tr><td>${course.mode===3?a.replace('4 s','second'):a}</td><td>${b}</td></tr>`).join('')}</tbody></table><p>${course.mode===1?'Movements are weighted by their coefficient.'+(course.id==='music'?' In the Freestyle, moving with the music is 14 % of each mark.':''):'Pass every fence with the red flag on your right. After a refusal in a combination, start it again from A. The clock keeps running.'}</p>${round?`<p>${notes[round.id]}</p>`:''}`
 function toast(txt:string){
@@ -373,7 +375,7 @@ function guide(){
   const count=straight?Math.max(0,(distance-last.l-3.6)/stride):0
   return `<tr><td>${g.k?label(g):''}</td><td>${g.k?['',g.l?'Oxer':'Vertical','Open water','Timber','Bank','Brush','Ditch'][g.k]:label(g)}</td><td>${g.h&&g.k!==2?g.h.toFixed(2):''}</td><td>${g.k&&g.l?g.l.toFixed(2):''}</td><td>${distance?distance.toFixed(1)+' m':''}</td><td>${count?count.toFixed(1):''}</td></tr>`}),'Fences')
  panel('Course guide',titleOf(course),`<div class="grid"><div><div class="card">${guideCanvas}</div><p class="under">${d?'Enter at A and ride towards C. X, in the middle, is marked on the plan only.':course.mode===2?'Where a fence has two pairs of flags, jump either one.':entryName(course,horse)+' covers '+stride.toFixed(2)+' m in a canter stride, with 1.80 m to land and 1.80 m to take off. Strides are counted on straight lines only.'}</p></div><div>${entries}<details><summary>Rules</summary>${rules()}</details></div></div>`,(!d?btn('walk','Walk the course'):'')+(!d&&course.mode!==2&&guideFrom==='brief'?btn('design','Plan the turns'):'')+btn('controls','Controls'),true)
- ui.querySelector('details')!.ontoggle=e=>(e.target as HTMLDetailsElement).open&&(e.target as HTMLElement).scrollIntoView({block:'nearest',behavior:cfg.reduced?'auto':'smooth'})
+ ui.querySelector('details')!.ontoggle=reveal
  map(el('course') as HTMLCanvasElement,course,guideFrom==='pause'?run.s:undefined,d?moves.flatMap(m=>m.path):planned||suggested(course,wide),true,true)
 }
 function design(){
@@ -431,11 +433,15 @@ const creditsPage=()=>`<div class="credits"><p>Original courses and fictional co
  <h4>Maps</h4><p>Mountains from Terrain Tiles by Mapzen and its public sources, with <a href="https://cloudless.eox.at" target="_blank" rel="noopener">EOxCloudless</a> by EOX IT Services GmbH, contains modified Copernicus Sentinel data 2016 (CC BY 4.0). Buildings, water and trees around the surveyed venues © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL).</p>
  <h4>Sound</h4><p>Menu music and location sounds made with Suno. Hooves and breaths combine simulation with CC0 recordings by craigsmith, gbnelso, Garuda1982 and mrrap4food on Freesound.</p>
  <h4>Type</h4><p>Archivo and Barlow Condensed (OFL).</p></div>`
+// The fold is still open after one of its clips.
+let slowed=false
 function archive(){
  page('archive')
  const film:[string,string,string][]=[['demo0','A clear round','Eight fences'],['demo1','A rail down','Quarter speed'],['compare','Three approaches','Balanced, deep and late'],['recovery','A refusal and a second try','Cross-country'],['riderclose','The rider over a vertical','Close-up'],['salutestudy','Halt and salute','Dressage']]
+ const slow:[string,string,string][]=[['extension','Into gallop','Cross-country'],['stance','The last stride','To the takeoff'],['push','Pushing off','Oxer'],['rise','Fold and release','First vertical'],['orion','The wide line','Cross-country']]
  const ride=(r:Ride,i:number)=>choice('watch'+i,(r.c.circuit?stops[r.c.circuit.site].city+' · ':'')+titleOf(r.c),entryName(r.c,r.horse)+' · '+time(r.result.time),false,r.result.status===1?r.c.mode===1?r.result.score.toFixed(2)+'%':r.result.score?+r.result.score.toFixed(1)+' faults':'Clear':endings[r.result.status])
- panel('Replays','',`<div class="grid"><div><span class="tag">Your rides</span>${disk.rides.length?disk.rides.map(ride).join(''):'<p>Your last eight rounds appear here.</p>'}</div><div><span class="tag">Study</span>${film.map(([id,name,note])=>choice(id,name,note)).join('')}</div></div>`,'',true)
+ panel('Replays','',`<div class="grid"><div><span class="tag">Your rides</span>${disk.rides.length?disk.rides.map(ride).join(''):'<p>Your last eight rounds appear here.</p>'}</div><div><span class="tag">Study</span>${film.map(([id,name,note])=>choice(id,name,note)).join('')}<details${slowed?' open':''}><summary>Slow motion</summary>${slow.map(([id,name,note])=>choice(id,name,note)).join('')}</details></div></div>`,'',true)
+ ui.querySelector('details')!.ontoggle=e=>{if(slowed!==(slowed=(e.target as HTMLDetailsElement).open))reveal(e)}
 }
 let walkPos=0,inspectionPose:Float32Array
 function walk(){
