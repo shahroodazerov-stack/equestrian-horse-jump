@@ -15,6 +15,11 @@ export function noise(x:number,y:number){
  return a+(b-a)*u+(c-a)*v+(a-b-c+hash(i+1,j+1))*u*v
 }
 export const hills=(x:number,y:number)=>noise(x,y)*.52+noise(x*2.13+7.7,y*2.13)*.27+noise(x*4.3,y*4.3+3.1)*.14+noise(x*8.9+1.2,y*8.9)*.07
+// The step a waterfall comes down, in ledges. One above, nothing below.
+// Metres downstream of the rock wall that the river falls over. The wall bends
+// forward on both sides like the seats of a theatre.
+export const ledge=(t:number,c0:number,wide:number)=>{const e=Math.abs(t-c0);return 16*smooth(wide+1,wide+42,e)-6*(noise(t*.07,3.3)-.5)*smooth(wide*.7,wide+12,e)}
+const cliff=(d:number)=>smooth(-1.6,-7,d)
 export type Relief={c:Course,b:Biome,x0:number,z0:number,nx:number,nz:number,h:Float32Array,level:Float32Array,route:Float32Array,inside:Uint8Array,
  height:(x:number,v:number)=>number,near:(x:number,v:number)=>number,chart:Uint8Array,cx:number,cz:number,box:T.Vector4,ground:T.DataTexture,map?:T.DataTexture}
 const made=new Map<string,Relief>()
@@ -65,12 +70,12 @@ export function relief(c:Course):Relief|undefined{
     y=raw+(g-raw)*keep
    }
   }else{
-   const [s,t]=f.local(x,v),c0=r.centre(s),wide=r.wide(s),e=Math.abs(t-c0),up=b.falls?smooth(1.6,-1.6,s+f.half+b.falls.back+.05*e+3*(noise(t*.13,3.3)-.5)):0,L=r.level(s)+up*(b.falls?.rise??0)
+   const [s,t]=f.local(x,v),c0=r.centre(s),wide=r.wide(s),e=Math.abs(t-c0),fs=b.falls?-f.half-b.falls.back:0,up=b.falls?cliff(s-fs-ledge(t,r.centre(fs),r.wide(fs))):0,L=r.level(s)+up*(b.falls?.rise??0)
    if(e<wide+15)level[n]=up>.02&&up<.98?-60:L
    if(d>corridor-3){
     let g=raw*.55+1.2+knoll*(hills(x*.011+3,v*.011)-.5)*2*smooth(14,60,d)
     // A step in the valley for the water to fall over.
-    if(b.falls)g+=up*b.falls.rise*smooth(210,90,e)
+    if(b.falls)g+=up*(1+.16*(hills(x*.03,v*.03)-.5))*b.falls.rise*smooth(210,90,e)
     if(!inside[n]){
      const out=Math.min(d,Math.max(0,e-46)*1.6),k=smooth(n0,n1,out),lump=hills(x*.0043+l.seed,v*.0043)
      g+=rise*k*(.30+1.05*lump)+rise*.35*smooth(n1*.6,n1*1.5,out)
