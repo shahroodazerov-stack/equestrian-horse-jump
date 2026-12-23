@@ -16,7 +16,7 @@ import type {Run} from '../../web/run'
 
 const {pair}=await import('../../web/pair'),deg=180/Math.PI
 export async function tracer(run:Run){
- const actor=pair(await mare(true),0,0,true,run.course),bones=actor.horse.skeleton.bones,bone=(n:string)=>bones.find(b=>b.name===n)!
+ const actor=pair(await mare(true),0,run.course.mode,true,run.course),bones=actor.horse.skeleton.bones,bone=(n:string)=>bones.find(b=>b.name===n)!
  const legs=['LH','LF','RH','RF'],joints=bones.filter(b=>!/Ear|Lid|Nostril|Jaw|Ribs/.test(b.name)),v=new Vector3(),w=new Vector3(),m=new Matrix4()
  const pitch=(a:Matrix4)=>Math.atan2(a.elements[1],a.elements[0])*deg
  let last:Quaternion[]|undefined,at=-9

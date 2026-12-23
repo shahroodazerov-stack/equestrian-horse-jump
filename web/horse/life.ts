@@ -13,6 +13,7 @@
 import {clip} from '../mesh'
 import {Happens as H,St} from '../../content/ride-events'
 import {formAt,good} from './jump-form'
+import {country} from './field-form'
 import {manage} from './pace-change'
 import {bell,blank,bounded,moodAt,type Mood,type Rode,type Way} from './reactions'
 
@@ -92,6 +93,7 @@ export function follow(way:Way,{events,c,version,steps}:Rode,s:Float32Array,cloc
  const stood=way.went!==undefined&&s[0]>=way.went?(s[0]-way.went)/120:9
  way.mood=moodAt(events,s[0],s,version,clock,(m,free)=>{
   manage(m,s,free,{next:c.mode===1?undefined:c.g[s[24]],steps,changed:way.changed,stopped:ago(H.Refusal),stood})
+  country(m,s,free,{c,landed:ago(H.Landing)})
   ridden(m,clock,way.seed??0,s,free)
  })
 }

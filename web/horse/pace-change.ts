@@ -37,8 +37,8 @@ export function legLean(speed:number,turn:number,trunk:number,ground:number){
  // The hip goes round the hoof, so the leg keeps its length.
  return {side:in_,down:HIP-Math.sqrt(HIP*HIP-in_*in_)}
 }
-// What each gait does of its own accord. Slower than this means that he is held back.
-const own=[0,1.58,3.48,6]
+// The most that each gait does when it is asked for. Faster than this and he is being held back.
+const own=[0,1.58,3.48,7.4,9.9]
 type Steps=readonly {tick:number,input:readonly number[]}[]
 // What the rider's hand asked for on the average of the last quarter of a second, how long
 // ago he asked for another gait, and for how much of the last half second he had him go
@@ -62,7 +62,7 @@ export type Seen={next?:{p:readonly number[]},steps?:Steps,changed?:number,stopp
 // stood is how many seconds he has stood since he last went.
 export function manage(m:Mood,s:Float32Array,free:number,{next,steps,changed=9,stopped=9,stood=9}:Seen={}){
  if(study.off)return
- const v=s[4],goal=Math.min(3,Math.max(0,Math.round(s[5]))),gait=s[6],w=free,{steer,since,back:hold}=askedFor(steps,s[0],s[14]),asked=smooth(since/.32)*smooth((stopped-1)/.8)
+ const v=s[4],goal=Math.min(4,Math.max(0,Math.round(s[5]))),gait=s[6],w=free,{steer,since,back:hold}=askedFor(steps,s[0],s[14]),asked=smooth(since/.32)*smooth((stopped-1)/.8)
  // Up into the canter. The first two strides after 4.32 m/s are over at about 5.6.
  if(goal>=3&&v>2.6&&v<6){
   const up=w*ramp(v,3.75,4.45)*(1-ramp(v,4.75,5.85))
@@ -72,7 +72,7 @@ export function manage(m:Mood,s:Float32Array,free:number,{next,steps,changed=9,s
  if(goal>=1&&v<1.5&&gait<=1&&v>0){const off=w*bump(v,.5,.15,.8);m.neck-=.09*off;m.head+=.04*off;m.pitch-=.012*off}
  // Down again. held is nought once he goes the pace that is asked for.
  const above=v-own[goal]
- if(goal===0||above>.05&&(gait>goal||goal<3)){
+ if(goal===0||above>.05){
   // He does not spring up again as the last hoof stops: he sits, and then he lets go.
   const held=w*asked*smooth(above/1.6),settle=v>.05?1:1-smooth((stood-.10)/.60),end=goal===0?w*asked*settle*(1-ramp(v,.9,2.4)):0,sit=Math.min(1,held*.75+end*.75)
   m.neck+=.17*sit;m.head-=.15*sit;m.tuck+=.22*sit;m.sink+=.062*sit;m.pitch+=.055*sit;m.arch+=.008*sit;m.up-=.012*sit;m.chest+=.018*sit
@@ -92,7 +92,8 @@ export function manage(m:Mood,s:Float32Array,free:number,{next,steps,changed=9,s
   m.yaw+=.045*hips;m.roll+=.035*hips;m.swing-=.022*hips;m.swish-=.55*hips;m.flag+=.25*leap
  }
  // The head goes to the inside before the body does. s[14] is how far the turn has come.
- let eye=.17*Math.tanh(1.3*(steer-s[14]))*smooth(v/1.2)
+ // In the bend it stays there, so that from the saddle his inside eye can be seen.
+ let eye=(.17*Math.tanh(1.3*(steer-s[14]))+.14*Math.tanh(1.9*s[14]))*smooth(v/1.2)
  // The next fence draws his eyes from 25 m on, once it is not behind him.
  if(next&&gait>=3){
   const x=next.p[0]-s[1],z=next.p[1]-s[2],far=Math.hypot(x,z);let to=Math.atan2(x,z)-s[3];to-=2*Math.PI*Math.round(to/(2*Math.PI))

@@ -183,7 +183,7 @@ const within=(x:number,a:number,b:number)=>{
  return d<=s?x:m+Math.sign(u)*h*(s+(1-s)*Math.tanh((d-s)/(1-s)))
 }
 export function bounded(m:Mood){
- m.neck=within(m.neck,-.80,.46);m.head=within(m.head,-.42,.36);m.bend=within(m.bend,-.55,.55);m.face=within(m.face,-.42,.42)
+ m.neck=within(m.neck,-.80,.46);m.head=within(m.head,-.42,.48);m.bend=within(m.bend,-.55,.55);m.face=within(m.face,-.42,.42)
  m.ears=m.ears.map(x=>clip(x,-1,1));m.step=clip(m.step,-.2,.6)
  for(const k of ['jaw','nostril','white','heave','puff','clamp','flag'] as const)m[k]=clip(m[k])
  return m

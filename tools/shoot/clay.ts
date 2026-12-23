@@ -3,7 +3,7 @@
 //   npx tsx tools/shoot/clay.ts OUT.png jump side
 //   npx tsx tools/shoot/clay.ts OUT.png canter behind '{"style":2,"times":[0,0.1,0.2]}'
 //   npx tsx tools/shoot/clay.ts OUT.png canter side+behind '{"feel":{"type":21,"value":0.8,"side":1}}'
-// What: walk, trot, canter, jump, stand. Where from: side, behind, quarter, top, front, or two of
+// What: walk, trot, canter, jump, stand. Where from: side, behind, quarter, top, front, follow (the camera of the game behind the pair), or two of
 // them with a plus, one row each. The rest as JSON: times in seconds, form {"deep":1},
 // style 0 to 5, turn -1 to 1, cols, W, H. The rider is drawn as sticks along the joints,
 // the front rail as a blue post.
@@ -37,7 +37,7 @@ study.off=!!o.before
 const live=o.rider?ridden(o):undefined
 if(live&&o.list){for(const e of live.rec.events)if(e.type!==1)console.log(e.tick,Object.entries(Happens).find(([,n])=>n===e.type)?.[0],e.index,(e.value??0).toFixed(2),e.side??'',e.limb??'');process.exit()}
 const told=o.ride?JSON.parse(readFileSync(o.ride,'utf8')):undefined,course=live?.course??told?.course??schooling
-const actor=pair(await mare(o.low??false),0,0,true,course)
+const actor=pair(await mare(o.low??false),0,course.mode,true,course)
 actor.way.form={...good,...o.form};if(o.style!==undefined)actor.way.manner=styles[o.style]
 const ride=JSON.parse(readFileSync('public/rounds.json','utf8')).find((r:{id:string})=>r.id==='balanced');ride.c=schooling;ride.version=14
 const run=new Run(new WebAssembly.Module(readFileSync('public/ride.wasm')),schooling,0,ride.help,0,0,ride)
@@ -65,6 +65,7 @@ const cam=new T.PerspectiveCamera(from==='side'?27:24,W/H,.1,100)
 if(from==='side'){cam.position.set(.12,1.35,9);cam.lookAt(.12,1.35,0)}
 else if(from==='behind'){cam.position.set(-6.4,2.7,.2);cam.lookAt(0,1.22,0)}
 else if(from==='quarter'){cam.position.set(-4.9,2.6,3.5);cam.lookAt(.05,1.26,0)}
+else if(from==='follow'){cam.fov=47;cam.position.set(-6.1,3.27,0);cam.lookAt(2.06,1.08,0)}
 else if(from==='front'){cam.position.set(6.2,1.9,.2);cam.lookAt(0,1.15,0)}
 else{cam.position.set(-.2,8,0);cam.up.set(1,0,0);cam.lookAt(-.2,0,0)}
 cam.updateMatrixWorld();cam.updateProjectionMatrix()
