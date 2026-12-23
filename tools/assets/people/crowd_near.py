@@ -307,8 +307,11 @@ def build(data, kind, i, shop, work):
     grow[is_skin] = 1.15 + 1.35 * np.clip(2. - d / .062, 0, 1)[is_skin]; grow[kindof == EYE] = 2.5; grow[kindof == HAIRY] = 1.25; grow[(kindof == CLOTH) & (P[:, 1] > head_y + .08)] = 1.15; grow[(P[:, 1] < p.floor * .45)] *= .72
     # Scale each triangle by its own factor: the pieces are cut apart anyway where it changes.
     atlas = xatlas.Atlas(); g3 = (P - e) * grow[:, None]; atlas.add_mesh(g3.astype('f4'), Fl.astype('u4')); co = xatlas.ChartOptions(); co.max_cost = float(os.environ.get('COST', 7)); co.normal_deviation_weight = float(os.environ.get('DEV', 1.2)); co.normal_seam_weight = float(os.environ.get('SEAM', 1)); co.max_iterations = 4; co.roundness_weight = .01; co.straightness_weight = float(os.environ.get('STRAIGHT', 6)); po = xatlas.PackOptions(); po.padding = 2; po.bruteForce = True; po.create_image = False
-    lo, hi_, best = 60., 360., None
-    for step in range(9):
+    lo, hi_, best = 130., 250., None                         # nearly everybody lies between
+    for step in range(12):
+        if step == 5:
+            if best: break
+            lo, hi_ = 50., 134.
         t = (lo + hi_) / 2; po.texels_per_unit = t; po.resolution = 0; atlas.generate(co, po); os.environ.get('DEBUG') and print(round(t), atlas.atlas_count, atlas.width, atlas.height, atlas.chart_count, atlas.utilization); ok = atlas.atlas_count == 1 and max(atlas.width, atlas.height) <= SIZE and min(atlas.width, atlas.height) <= SIZE - STRIP
         if ok: lo = t; vm, idx, uv = atlas[0]; uv = uv * [atlas.width, atlas.height]; best = (t, vm.astype(int), idx.astype(int), uv if atlas.height <= SIZE - STRIP else uv[:, ::-1].copy(), atlas.chart_count)
         else: hi_ = t

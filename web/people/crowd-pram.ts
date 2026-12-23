@@ -12,7 +12,10 @@ function sheet(rows:T.Vector3[][],colour:number){
  const n=rows[0].length,g=new T.BufferGeometry(),index:number[]=[]
  g.setAttribute('position',new T.Float32BufferAttribute(rows.flat().flatMap(p=>[p.x,p.y,p.z]),3))
  for(let i=0;i+1<rows.length;i++)for(let j=0;j+1<n;j++){const a=i*n+j,b=a+1,c=a+n,d=c+1;index.push(a,c,b,b,c,d)}
- g.setIndex(index);g.computeVertexNormals();return dye(g,colour)
+ g.setIndex(index);g.computeVertexNormals()
+ // Where the hoops meet, a corner has no face of its own: it takes the light of the point beside it.
+ const l=g.attributes.normal;for(let k=0;k<l.count;k++)if(hypot(l.getX(k),l.getY(k),l.getZ(k))<.01){const q=k%n?k-1:k+1;l.setXYZ(k,l.getX(q),l.getY(q),l.getZ(q))}
+ return dye(g,colour)
 }
 function dye(g:T.BufferGeometry,colour:number){
  const c=new T.Color(colour),n=g.attributes.position.count,a=new Float32Array(n*3);for(let i=0;i<n;i++)a.set([c.r,c.g,c.b],i*3)
