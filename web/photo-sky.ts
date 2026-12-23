@@ -6,11 +6,12 @@
 import * as T from 'three'
 import type {Course} from '../content/courses'
 import {stops} from '../content/circuit'
+import {surveyed} from '../content/grounds'
 import {clip} from './mesh'
 import skies from '../content/skies.json'
 import {biomes} from './wild-lands'
 
-const {PI,sin,cos,atan2,sqrt}=Math
+const {PI,sin,cos,atan2,sqrt,min,max}=Math
 export const plateWidth=4096,plateHeight=1024
 // Elevation of the sun in each source photograph, in degrees.
 const newer=skies as unknown as Record<string,{elevation:number,rig:Rig}>
@@ -47,7 +48,11 @@ export function plateFor(c:Course){
 }
 export function rigFor(c:Course):Rig{
  if(c.land){const b=biomes[c.land];return {...rigs[b.plate],...b.rig,haze:b.haze}}
- const rig=rigs[plateFor(c)],murk=(stops[c.circuit?.site??0].murk??1)*(c.circuit?.hour==='evening'?1.2:1)
+ let rig=rigs[plateFor(c)]
+ const murk=(stops[c.circuit?.site??0].murk??1)*(c.circuit?.hour==='evening'?1.2:1)
+ // A sun that stands low is warmer, and the shade under it bluer and deeper.
+ const day=(c.circuit?.site??0)>9&&!c.night&&c.circuit?.hour!=='evening'&&c.mode!==2,low=day?clip((.60-surveyed(stops[c.circuit!.site].place!).sun[1])/.14,0,1):0
+ if(low)rig={...rig,sun:max(rig.sun,4.9)*(1+.14*low),sky:min(rig.sky,1.15)*(1-.14*low),tint:rig.tint.map((v,i)=>v+(([1.15,1,.72][i]-v)*.8*low)) as Rig['tint']}
  // The survey of a newer venue is true to scale, and so is its air.
  return stops[c.circuit?.site??0].murk&&c.mode!==1&&c.mode!==2?{...rig,haze:.00022*murk,polar:c.night||c.circuit?.hour==='evening'?0:1}:rig
 }

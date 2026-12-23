@@ -227,6 +227,10 @@ const facadeMap=`
     vec3 pane=mix(vec3(.012,.016,.02)+tone*.05,tone*.16,span);
     float blind=step(.62,id)*inside(-(fv-(s-1.6*id2)),px);pane=mix(pane,vec3(.16),mix(blind,.16,even_)*.5*(1.-span));
     wall=mix(pane,vTrim*.55,bar*(1.-.6*far));glassy=1.-bar*(1.-.5*far);mirror=.13+.09*h1(seed*13.);blur=smoothstep(.12,.7,px);lean=vec2(id-.5,id2-.5)*.035*(1.-blur)*(1.-even_);roughly=.5;glow+=night*mix(step(.66,id2),.34,even_)*(1.-span)*vec3(1.,.82,.55)*.35;
+    // What is left of a tower from across the water: piers or belts, plant floors, a crown.
+    float big=smoothstep(.30,1.,px)*step(34.,H),kin=h1(seed*57.),pier=inside(2.6-abs(fract(u/7.2)-.5)*7.2,px),belt=inside(4.0-abs(fract(v/11.6)-.5)*11.6,px),plant=max(inside(abs(mod(v,61.)-56.)-2.6,px),inside(H-6.5-v,px));
+    float line_=max((kin<.45?pier*.8:kin<.78?belt*.75:pier*belt*.7),plant*.9)*big;vec2 pan=floor(vec2(u/7.2,v/11.6));
+    wall=mix(wall,mix(tone,vTrim,.35)*(kin<.6?.52:.2),line_);glassy*=1.-line_*.75;lean+=(vec2(h1(pan.x*3.1+pan.y*7.7+seed*5.),h1(pan.x*9.3+pan.y*2.9+seed*8.))-.5)*.05*big;
    }else if(style==5.){
     // Balconies: a pale slab edge, a rail, and shade behind.
     // Some bays carry a balcony the full width; others are plain wall with a window.

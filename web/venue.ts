@@ -44,7 +44,7 @@ import {timePost} from './line-post'
 import {aqueductPanel,coping} from './aqueduct'
 import {attend,cast,crowd,roster} from './crowd'
 import {answers} from './answer'
-import {corners} from './corners'
+import {corners,islands} from './corners'
 import {hoistFlag,jumpFlags} from './jump-flags'
 import {colour as meanderColour} from './meander'
 import {sandSpray} from './spray'
@@ -858,7 +858,7 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false,cinematic=false)
  const enamel=c.mode!==1&&c.g.some(g=>g.k===1)?railFinish():undefined
  const obs=c.mode===1?[]:c.g.map((g,i)=>obstacle(sc,c,g,i,performanceMode,skin,enamel))
  if(c.mode===2)obs.forEach((o,i)=>fieldMargin(o.local,c,c.g[i]))
- corners(sc,c,performanceMode)
+ corners(sc,c,performanceMode);islands(sc,c,performanceMode)
  const planted=flora(sc,performanceMode,border!=='glass'&&border!=='hall')
  const colours=jumpFlags(sc,border!=='glass'&&border!=='hall'),beds={step:(t:number)=>{planted?.step(t);colours?.step(t)},select(camera:T.PerspectiveCamera,height:number){planted?.select(camera,height);wild?.select(camera);closeTrees(sc,camera,performanceMode?0:cinematic?36:24,cinematic?26:12)}}
  const light=illumination(c)

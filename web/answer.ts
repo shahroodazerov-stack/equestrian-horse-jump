@@ -5,6 +5,7 @@
 import * as T from 'three'
 import type {Course} from '../content/courses'
 import {stops} from '../content/circuit'
+import {gardens} from './corners'
 import {applaud,cast,standees,walkers} from './crowd'
 import {stirred} from './flora'
 import {celebrate} from './celebrate'
@@ -37,7 +38,7 @@ function flashes(sc:T.Scene,places:Spot[],crowd:Spot[],night:boolean){
 // Where a flock would sit: on open footing off the line, yet near enough to be put up.
 export function perches(c:Course){
  const out:{x:number,z:number}[]=[]
- const free=(x:number,z:number)=>min(...c.g.map(g=>hypot(x-g.p[0],z+g.p[1])),...c.g.slice(1).map((g,i)=>{const a=c.g[i].p,b=g.p,dx=b[0]-a[0],dy=b[1]-a[1],t=max(0,min(1,((x-a[0])*dx+(-z-a[1])*dy)/(dx*dx+dy*dy||1)));return hypot(x-a[0]-t*dx,-z-a[1]-t*dy)}))
+ const beds=gardens(c),free=(x:number,z:number)=>min(...beds.map(b=>hypot(x-b.x,z-b.z)-2),...c.g.map(g=>hypot(x-g.p[0],z+g.p[1])),...c.g.slice(1).map((g,i)=>{const a=c.g[i].p,b=g.p,dx=b[0]-a[0],dy=b[1]-a[1],t=max(0,min(1,((x-a[0])*dx+(-z-a[1])*dy)/(dx*dx+dy*dy||1)));return hypot(x-a[0]-t*dx,-z-a[1]-t*dy)}))
  for(let k=0;k<3;k++){
   let best=0,at={x:0,z:0}
   for(let x=-37;x<=37;x+=3.7)for(let z=-52;z<=46;z+=4.9){
@@ -62,13 +63,13 @@ function bird(){
 // Gulls by the sea, swallows inland, turning high over the ring all day.
 function circling(sc:T.Scene,c:Course,low:boolean,light:number){
  const place=stops[c.circuit?.site??0].place??'',gulls=['monaco','miami','ramatuelle','cascais','falsterbo','labaule','sydney','newyork','rio','rotterdam'].includes(place),n=low?6:gulls?13:18,r=rand(9907),g=bird(),path=new Float32Array(4*n),own=new Float32Array(4*n)
- for(let i=0;i<n;i++){path.set([-46+92*r(),-70+95*r(),gulls?11+20*r():7+17*r(),gulls?17+22*r():9+17*r()],4*i);own.set([r()*6.28,(r()<.3?-1:1)*(gulls?6.5+2*r():9+4*r()),r(),gulls?2.5+.7*r():.62+.12*r()],4*i)}
+ for(let i=0;i<n;i++){path.set([-46+92*r(),-70+95*r(),gulls?11+20*r():7+17*r(),gulls?17+22*r():9+17*r()],4*i);own.set([r()*6.28,(r()<.3?-1:1)*(gulls?6.5+2*r():9+4*r()),r(),gulls?1.35+.35*r():.62+.12*r()],4*i)}
  g.setAttribute('path',new T.InstancedBufferAttribute(path,4));g.setAttribute('own',new T.InstancedBufferAttribute(own,4));g.instanceCount=n
  const time={value:0},m=new T.ShaderMaterial({name:'Circling birds',side:T.DoubleSide,uniforms:{time,light:{value:light}},vertexShader:`attribute float wing;attribute vec4 path,own;uniform float time;varying vec3 at_,tone_;
    vec3 way(float t){float a=own.x+t*own.y/path.z;vec2 drift=9.*vec2(sin(t*.11+own.x*3.),cos(t*.09+own.x*5.));return vec3(path.x+drift.x+path.z*cos(a),path.w+2.6*sin(t*.23+own.x*7.)+${gulls?'.0':'1.6*sin(t*1.1+own.x*9.)'},path.y+drift.y+path.z*sin(a)*.8);}
    void main(){vec3 c=way(time),f=normalize(way(time+.05)-c),s=normalize(cross(f,vec3(0.,1.,0.))),u=cross(s,f),q=position;
     float work=smoothstep(.35,.6,sin(time*${gulls?'.5':'1.3'}+own.z*20.)),beat=sin(time*${gulls?'11.':'38.'}+own.z*30.)*work,o=wing>=1.&&wing<2.5?1.:0.,h=max(0.,wing-1.)*o;
-    q.z*=1.+o*${gulls?'.55':'.75'};q.x-=o*h*h*${gulls?'.05':'.16'};q.y+=o*abs(q.z)*(${gulls?'.16':'.06'}+.62*beat-h*(.12+.3*beat));
+    q.z*=1.+o*.75;q.x*=1.-${gulls?'.42':'.2'}*h;q.x-=o*h*h*${gulls?'.13':'.16'};q.x+=o*${gulls?'.05*smoothstep(0.,.5,h)':'0.'};q.y+=o*abs(q.z)*(${gulls?'.16':'.06'}+.62*beat-h*(.12+.3*beat));
     float bank=.5*sign(own.y);vec3 s2=s*cos(bank)+u*sin(bank),u2=u*cos(bank)-s*sin(bank);vec3 p=c+(f*q.x+u2*q.y+s2*q.z)*own.w;at_=p;
     tone_=${gulls?'mix(vec3(.80,.81,.82),vec3(.10),step(1.8,wing)*step(wing,2.4))':'mix(vec3(.05,.06,.09),vec3(.55,.5,.44),step(position.y,.03)*(1.-o))'};gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
   fragmentShader:`varying vec3 at_,tone_;uniform float light;void main(){vec3 n=normalize(cross(dFdx(at_),dFdy(at_)));gl_FragColor=vec4(tone_*(.44+.5*abs(n.y))*light,1.);

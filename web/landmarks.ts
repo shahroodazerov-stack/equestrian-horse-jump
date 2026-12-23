@@ -43,9 +43,21 @@ function redeemer(root:T.Object3D,air:Air,k:number){
   for(let i=0;i<6;i++){const a=p[i],b=p[i+1],o=put(new T.BoxGeometry(abs(b[1]-a[1])+.05,a[0]*1.5,a[0]*1.35),(a[1]+b[1])/2,a[2]-.2,0);o.rotation.z=0}
   put(new T.BoxGeometry(5.5,5.4,1.5),s*4.4,27.8,-.2);put(new T.BoxGeometry(1.9,.7,1.1),s*15,30.2,.1)}
 }
+// Crimson sheet in narrow upright ribs, hung in panels that differ a little.
+function ribbed(m:T.MeshStandardMaterial){
+ const before=m.onBeforeCompile,key=m.customProgramCacheKey()
+ m.onBeforeCompile=(s,r)=>{before.call(m,s,r)
+  s.vertexShader='varying vec3 rib_;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nrib_=(modelMatrix*vec4(position,1.)).xyz;')
+  s.fragmentShader='varying vec3 rib_;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+   {vec3 n=abs(normalize(cross(dFdx(rib_),dFdy(rib_))));float u=n.x>n.z?rib_.z:rib_.x,far=1.-smoothstep(.12,.5,fwidth(u)),up=step(n.y,.5);
+    vec2 q=vec2(floor(u/3.6),floor(rib_.y/2.1)),h=fract(sin(vec2(dot(q,vec2(12.99,78.23)),dot(q,vec2(39.3,11.1))))*43758.5);
+    float rib=.5+.5*sin(u*7.2);diffuseColor.rgb*=mix(1.,.80+.30*rib,far*up)*(.9+.2*h.x)*(1.-.22*up*smoothstep(.47,.5,abs(fract(u/3.6)-.5))*far)*mix(.72,1.,smoothstep(30.,62.,rib_.y));}`)}
+ m.customProgramCacheKey=()=>key+'ribbed'
+ return m
+}
 // Four cores carry six courses of red beams, each wider than the one below.
 function pavilion(root:T.Object3D,air:Air,k:number){
- const red=hazed(new T.MeshStandardMaterial({color:0x92241d,roughness:.5}),air.murk,k),deep=hazed(new T.MeshStandardMaterial({color:0x5c1411,roughness:.6}),air.murk,k),pale=hazed(new T.MeshStandardMaterial({color:0xcfcac0,roughness:.8}),air.murk,k),glass=hazed(new T.MeshStandardMaterial({color:0x26343a,roughness:.12}),air.murk,k)
+ const red=ribbed(hazed(new T.MeshStandardMaterial({color:0x7d1b18,roughness:.58}),air.murk,k)),deep=ribbed(hazed(new T.MeshStandardMaterial({color:0x480f0e,roughness:.7}),air.murk,k)),pale=hazed(new T.MeshStandardMaterial({color:0xcfcac0,roughness:.8}),air.murk,k),glass=hazed(new T.MeshStandardMaterial({color:0x26343a,roughness:.12}),air.murk,k)
  const put=(m:T.Material,x:number,y:number,z:number,w:number,h:number,d:number)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=k===1;root.add(o)}
  for(const x of [-1,1])for(const z of [-1,1]){put(red,x*26,17,z*26,18.6,34,18.6);put(glass,x*26,14,z*26,18.9,24,9)}
  put(pale,0,4.5,8,168,9,150);put(pale,0,9.4,8,172,.8,154);for(let i=0;i<14;i++)put(glass,-78+i*12,4.6,83.2,9.4,6.4,.4)

@@ -303,7 +303,7 @@ function lampPost(b:Bench,x:number,y:number,z:number,style:number){
  else{rod(g,c,V(0,3.5,0),V(0,3.58,0),.15,.2,6);lantern(b,g,0,3.82,0,.19,7);rod(g,c,V(0,4.06,0),V(0,4.24,0),.24,.03,6);rod(g,c,V(0,4.24,0),V(0,4.36,0),.02,.012,5);for(let k=0;k<4;k++){const a=k*PI/2+PI/4;rod(g,c,V(.15*cos(a),3.58,.15*sin(a)),V(.21*cos(a),4.07,.21*sin(a)),.012,.012,4)}}
 }
 // A clipped hedge. Leaves are drawn in the shader, the shape is hand cut.
-function hedgerow(root:T.Group,list:number[][],low:boolean){
+export function hedgerow(root:T.Group,list:number[][],low:boolean){
  if(!list.length)return
  const p:number[]=[],i:number[]=[],r=rand(811)
  for(const [x0,z0,x1,z1,y,h,w] of list){
