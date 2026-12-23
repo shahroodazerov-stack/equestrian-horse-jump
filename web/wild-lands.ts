@@ -71,7 +71,7 @@ export const biomes:Record<string,Biome>={
   dense:{near:.13,inside:.10,hills:.50,clear:14,shrubs:.10,size:8.5,mix:[.46,.24,.30]},
   herbs:[['poppy',.40,1.12,0],['dry',.26,.95,0],['meadow',.20,1.0,0],['weeds',.07,.9,0],['tall',.12,.95,0]],
   canvas:0x5d4d88,
-  blade:{tall:.85,cover:.7,base:[.155,.150,.052],ripe:[.33,.265,.13]},drift:'pollen',mist:.1,village:'mas',style:'maures',stones:.5,span:'stone',rows:{kind:'cypress',gap:7.5,off:12.5,share:.26,size:11}},
+  blade:{tall:.95,cover:.8,base:[.235,.225,.082],ripe:[.47,.385,.195]},drift:'pollen',mist:.1,village:'mas',style:'maures',stones:.5,span:'stone',rows:{kind:'cypress',gap:7.5,off:12.5,share:.26,size:11}},
  heather:{plate:18,sun:[22,196],rig:{sun:4.3,tint:[1.12,1,.80],sky:1.35,exposure:1.55,disc:true},haze:.00066,horizon:'atholl',murk:2.0,dye:[1.35,.92,1.02],view:[226,50,.22],
   hills:{rise:84,near:54,far:430,knoll:4.6,crag:.5},rich:0x6f7d38,pale:0x9c8d52,litter:layer.moss,rock:layer.mossy,bank:layer.pebbles,trail:layer.trail,trailTint:[.72,.68,.64],bare:.45,
   water:{deep:0x14262c,shallow:0x4a5444,clear:.55,rush:.35},

@@ -1,6 +1,7 @@
 import {reflections} from './reflections'
 import {competitionBell} from './bell'
 import {Recordings} from './recordings'
+import {LandSound} from './wild-sound'
 import {Course} from '../content/courses'
 import {RideEvent} from './sim'
 import {fieldAudio} from './fieldAudio'
@@ -53,6 +54,7 @@ export class ArenaAudio{
   this.samples.clear()
  }
  private location?:Recordings
+ private land?:LandSound
  private active=new Set<AudioScheduledSourceNode>()
  private samples=new Map<string,AudioBuffer>()
  private channels={} as Record<Bus,GainNode>
@@ -69,9 +71,9 @@ export class ArenaAudio{
  }
  // Keep the wind bed alive. Stop scheduled one-shots, including notes that
  // have not yet started. Never re-use the audio epoch across a seek.
- endRide(){this.closeRoom();this.location?.clear();if(this.a)this.amb?.gain.setTargetAtTime(.002,this.a.currentTime,.15)}
+ endRide(){this.closeRoom();this.location?.clear();this.land?.clear();if(this.a)this.amb?.gain.setTargetAtTime(.002,this.a.currentTime,.15)}
  clear(){
-  this.location?.clear()
+  this.location?.clear();this.land?.clear()
   this.impacts.clear()
   this.barBeat=this.beat=-1;this.clock.reset();this.closeRoom()
   for(const node of this.active)try{node.stop()}catch{}
@@ -98,6 +100,7 @@ export class ArenaAudio{
     }
     void this.loadField().catch(()=>{/* Keep procedural audio available offline. */})
     this.location=new Recordings(a,this.music,this.channels.space)
+    this.land=new LandSound(a,this.channels.space)
     this.amb.connect(this.channels.space)
     const send=this.send=a.createGain();send.gain.value=0
     this.channels.horse.connect(send);this.channels.ground.connect(send);this.channels.bell.connect(send)
@@ -235,7 +238,8 @@ export class ArenaAudio{
     this.note(1450+Math.random()*680,.029*proximity,.78,0,true,pan,false,'space')
    }
   }
-  if(!home&&course&&s)this.location?.ride(s,course.mode,!!course.night,proximity)
+  if(!home&&course&&s)this.location?.ride(s,course.mode,!!course.night,proximity,course.land?.3:1)
+  if(!home&&course?.land&&s)this.land?.ride(s,course)
   this.amb!.gain.setTargetAtTime(background,now,.28)
   if(freestyle&&s){
    const music=s[26]/.625

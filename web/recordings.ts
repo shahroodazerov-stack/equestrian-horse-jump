@@ -60,7 +60,7 @@ export class Recordings {
   this.sustain('before-the-bell',.86,0)
   return !this.failed.has('before-the-bell')
  }
- ride(s:Float32Array,mode:number,night:boolean,proximity:number){
+ ride(s:Float32Array,mode:number,night:boolean,proximity:number,open=1){
   this.fade('before-the-bell')
   const t=s[0]/120
   this.read('finish')
@@ -69,7 +69,7 @@ export class Recordings {
   const near=Math.min(1,Math.max(0,(Math.abs(s[1])-15)/27))
   const level=mode===2?.004+.047*proximity**2:mode===1?.024:(night?.078:.064)+.043*near
   this.sustain('tribune',level,t)
-  this.sustain('hillside',night?0:mode===2?.093-.038*proximity:mode===1?.027:.018,t)
+  this.sustain('hillside',night?0:mode===2?open*(.093-.038*proximity):mode===1?.027:.018,t)
  }
  finish(strength:number){
   const buffer=this.data.get('finish')
