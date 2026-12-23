@@ -62,12 +62,12 @@ export async function fixed(set:Stage){
   async night(look:Horse,f:Fields):Promise<Show>{
    for(const h of set.horses.splice(0))set.world.remove(h.root)
    stall?.dispose();stall=undefined;work?.dispose()
-   const n=night(set,set.light!,{mare:{look:{...horseOf(undefined,Number(f.dam??0)),mane:'long',bonnet:'none'},who:{seed:3,lively:.4}},foal:{look:{...look,mane:'hogged'},who:{seed:7,lively:.7}},trust:Number(f.trust??.6),still:true,few:f.few==='1'}),hand={x:0,y:0,down:false,on:true};work=n;let began=false
+   const n=night(set,set.light!,{mare:{look:{...horseOf(undefined,Number(f.dam??0)),mane:'long',bonnet:'none'},who:{seed:3,lively:.4}},foal:{look:{...look,mane:'hogged',clip:'none',marks:'none',tail:'natural'},who:{seed:7,lively:.7}},trust:Number(f.trust??.6),still:true,few:f.few==='1'}),hand={x:0,y:0,down:false,on:true};work=n;let began=false;if(f.nofur)n.foal.root.traverse(q=>{if(q.name==='Short hair')q.visible=false});if(f.list)n.foal.root.traverse(q=>{if((q as {isMesh?:boolean}).isMesh)console.log(q.name,(q as never as {geometry:{userData:unknown}}).geometry.userData)});if(f.shade==='0')n.spot.castShadow=false;if(f.lamp==='0')n.spot.intensity=0;if(f.nomark==='1')set.shine({tone:[.012,.013,.020],pane:[.004,.006,.014],around:[.07,.08,.118],sun:[0,0,0],from:[0,1],lamp:0})
    return t=>{
-    const lead=Number(f.lead??1.6);if(!began||n.state.t>t){began=true;n.to(Math.max(0,t-lead));if(f.came)n.state.came=Number(f.came)}
+    const lead=Number(f.lead??1.6);if(!began||n.state.t>t){began=true;n.to(Math.max(0,t-lead));if(f.came)n.state.came=Number(f.came);if(f.dry)n.state.rubbed=9*Number(f.dry)}
     hand.down=f.hold==='1';if(f.allowed==='1')n.state.allowed=true;if(f.at){const [x,y]=f.at.split(',').map(Number);hand.x=x+.05*Math.sin(n.state.clock*7);hand.y=y}
     for(let i=0;n.state.t<t-1e-3&&i<900;i++)n.step(1/30,hand,16,9)
-    if(f.log)console.log(JSON.stringify(n.state));return {...n.lens,from:n.lens.from.clone(),to:n.lens.to.clone()}
+    if(f.log)console.log(JSON.stringify(n.state),JSON.stringify(n.foalPose?.bend));if(f.aim){const q=f.aim.split(',').map(Number);const to=n.box.at(q[0],q[1],q[2]);return {...n.lens,from:f.eye?n.box.at(...f.eye.split(',').map(Number) as [number,number,number]):n.lens.from.clone(),to,focus:undefined}}return {...n.lens,from:n.lens.from.clone(),to:n.lens.to.clone()}
    }
   },
   async feed(look:Horse,f:Fields):Promise<Show>{

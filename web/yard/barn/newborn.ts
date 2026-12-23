@@ -33,7 +33,7 @@ export function pose(s:Stance,shape:Shape):Pose&{slip:number}{
  const limbs:T.Matrix4[][]=[],shoulders:T.Vector3[]=[],soles:T.Matrix4[]=[],points:T.Vector3[][]=[],turn=new T.Quaternion().setFromAxisAngle(V(0,1,0),s.yaw);let slip=0
  const [,deep]=[0,shape.trunk.elements[5]]
  for(let i=0;i<4;i++){
-  const fore=i%2===1,own=i<2?-1:1,[H,A,B,C,D]=landmarks(i),body=fore?trunk:hips,h=H.clone().applyMatrix4(shape.trunk),root=h.clone().applyMatrix4(body),l=s.legs[i],on=ease(l.down)
+  const fore=i%2===1,own=i<2?-1:1,[H,A,B,C,D]=landmarks(i),body=fore?trunk:hips,h=H.clone().applyMatrix4(shape.trunk),l=s.legs[i],on=ease(l.down),root=h.clone().add(V(0,0,own*(fore?.066:.030)*(1-on))).applyMatrix4(body)
   const a=H.distanceTo(A)*deep,b=A.distanceTo(B),c=B.distanceTo(C),lim=limits[+fore]
   // On the ground: the toe stays, whatever the body does.
   const flex=.9*clip(l.up/.10)*(fore?1:.8),sole=new T.Matrix4().makeRotationY(s.yaw*.5).multiply(new T.Matrix4().makeRotationZ(-flex)).multiply(new T.Matrix4().makeTranslation(-bearingToe,0,0))
@@ -41,13 +41,15 @@ export function pose(s:Stance,shape:Shape):Pose&{slip:number}{
   const planted=sole.clone().multiply(new T.Matrix4().makeTranslation(-D.x,0,-D.z)),rest=C.clone().applyMatrix4(planted)
   // Folded: the forefoot under the elbow, the hind foot forward beside the belly,
   // both hind legs on the side that the belly shows.
-  const outer=own*-side,fold=fore?V(.30+.03*own,.085,own*.125-.05*side):V(-.29+.06*outer,.075+.045*max(0,-outer),own*.10-.19*side)
+  const outer=own*-side,fold=fore?V(.30+.03*own,.085,own*.165-.05*side):V(-.29+.06*outer,.075+.045*max(0,-outer),own*.14-.19*side)
   fold.applyQuaternion(turn).add(V(s.x,0,s.z));if(fore)fold.y+=max(0,root.y-.42)*.9;else fold.y+=max(0,root.y-.46)*.8
   const end=fold.lerp(rest,on);end.y+=.05*sin(PI*on)
   const d=end.clone().sub(root);let far=d.length();const most=a+(b+c)*.992;d.divideScalar(far)
   const reach=soft(far,most,.03);if(far-reach>slip&&on>.98)slip=far-reach;far=reach;end.copy(root).addScaledVector(d,far)
   // The plane of the leg holds hip and foot and lies along the body.
-  const n=V(0,0,1).transformDirection(body);n.addScaledVector(d,-n.dot(d)).normalize();const f=n.clone().cross(d),put=(u:number,v:number)=>root.clone().addScaledVector(d,u).addScaledVector(f,v)
+  const n=V(0,0,1).transformDirection(body);n.addScaledVector(d,-n.dot(d)).normalize()
+  // Folded, elbow and stifle lie beside the body and not in it.
+  const apart=(1-on)*(fore?.46:.72)*own*(fore?-1:1);n.multiplyScalar(cos(apart)).addScaledVector(n.clone().normalize().cross(d),-sin(apart)).normalize();const f=n.clone().cross(d),put=(u:number,v:number)=>root.clone().addScaledVector(d,u).addScaledVector(f,v)
   const free=acos(clip((a*a+far*far-(fore?.783:.812)**2)/(2*a*far),-1,1)),need=(e:number)=>acos(clip((a*a+far*far-e*e)/(2*a*far),-1,1))
   const angle=clip(soft(free,mix(lim.a,fore?.95:1.30,on),.25),need(lim.b),need((b+c)*.996)),w=fore?-1:1
   const p1=put(a*cos(angle),w*a*sin(angle)),e=end.clone().sub(p1),g=min(e.length(),(b+c)*.9995);e.normalize();const k=acos(clip((b*b+g*g-c*c)/(2*b*g),-1,1)),v=n.clone().cross(e),p2=p1.clone().addScaledVector(e,b*cos(k)).addScaledVector(v,-w*b*sin(k))

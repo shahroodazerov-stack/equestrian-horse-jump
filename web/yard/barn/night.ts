@@ -35,12 +35,14 @@ const feel={
 const dark:Daylight={tone:[.012,.013,.020],pane:[.004,.006,.014],around:[.072,.080,.118],sun:[0,0,0],from:[0,1],lamp:.30}
 export type Night=ReturnType<typeof night>
 export function night(set:Stage,light:T.Object3D,o:{mare:Who,foal:Who,trust:number,wet?:number,few?:boolean,still?:boolean,say?:(k:NightSay)=>void}){
- const b:Box=box(set),few=!!o.few,dam=set.add(o.mare.look,o.mare.who,undefined,0,o.mare.body),foal=set.add(o.foal.look,o.foal.who,newborn),shape=shaping(newborn),k=shape.k
+ const b:Box=box(set),few=!!o.few,dam=set.add(o.mare.look,o.mare.who,undefined,0,o.mare.body),foal=set.add({...o.foal.look,mane:'hogged',tail:'natural',clip:'none',marks:'none',bonnet:'none'},o.foal.who,newborn),shape=shaping(newborn),k=shape.k
+ // The first coat is wool. It has no shine to it, wet or dry.
+ Object.assign(foal.material,{specularIntensity:.22,anisotropy:.12,roughness:.62})
  // Tonight the light is inside, and the yard is what is dark.
  doorway.value.set(0,0,0,99);indoors(dam.root);indoors(foal.root)
  const lamp=lantern(),hangs=b.at(-.30,2.40,-.62),spot=new T.SpotLight(new T.Color(1,.70,.41),40,8,.98,.95,1.9)
  lamp.root.position.set(-.30,2.40,-.62);b.root.add(lamp.root);set.shine(dark);lamp.burn(.55);set.hangLamp(hangs.clone().setY(2.30));set.sun.visible=false
- spot.position.copy(hangs).y-=.03;spot.target.position.copy(b.at(.16,0,-1.50));spot.castShadow=true;spot.shadow.mapSize.setScalar(few?512:1536);spot.shadow.camera.near=.25;spot.shadow.camera.far=6;spot.shadow.bias=-.0006;spot.shadow.normalBias=.012;spot.shadow.radius=few?2:4
+ spot.position.copy(hangs).y-=.03;spot.target.position.copy(b.at(.16,0,-1.50));spot.castShadow=true;spot.shadow.mapSize.setScalar(few?512:1536);spot.shadow.camera.near=.25;spot.shadow.camera.far=6;spot.shadow.bias=-.0012;spot.shadow.normalBias=.02;spot.shadow.radius=few?2:4
  set.world.add(spot,spot.target);lamp.root.traverse(q=>{q.castShadow=false})
  const damTurn=b.heading+PI/2,at=b.at(mare.x,0,mare.z),side=(x:number,y:number,z:number)=>b.at(mare.x+x,y,mare.z+z)
  const lair=b.at(bed.x,0,bed.z),lay=b.heading+PI/2+bed.turn
@@ -87,9 +89,11 @@ export function night(set:Stage,light:T.Object3D,o:{mare:Who,foal:Who,trust:numb
   // First it tries her elbow. Everybody does.
   const nose=wrong.lerp(milkAt,ease((s.t-moments.finds+3.2)/2.6));nose.add(V(.012*sin(t*4.1)*drinks,.05*sin(t*2.3)*seeks*(1-drinks)+.016*sin(t*4.1)*drinks,.03*sin(t*1.7)*seeks*(1-drinks)))
   const shaken=m.shake*sin(t*21)*(1-.2*sin(t*5)),chin=foalPose?V(.86,.05,-.10+.35*clip(m.roll,-1,1)).applyMatrix4(foalPose.root):undefined
+  // From down there everybody is tall. The nose goes up to see them.
+  const lift=ease((m.level+.35)/.6)*(1-stood)*(1-m.limp)*(1-.7*ease(m.front*1.6))
   const pump=drinks*(s.t>moments.drinks-1?1:.3)*(t%5.2<4?1:.25)
   return {place:lair,heading:lay,body,look:see,heed:(.60-.45*m.limp)*(1-.6*m.shake)*(1-ease(max(0,m.level-.6)*2))*(1-drinks),level:clip(m.level+.10*wave(t*1.6,4)*(1-drinks),-1,1),
-   bend:[whip*.55+.30*ease((m.level+.35)/.6)*(1-stood)*(1-m.limp)+.10*max(0,m.level-.5)+.05*wave(t*2.2,2)*(.4+m.wobble)+.02*sin(t*9)*m.wobble,.06*wave(t*1.4,6)*(1+m.wobble)+.20*shaken,.55*shaken],
+   bend:[whip*.55+.30*lift+.10*max(0,m.level-.5)+.05*wave(t*2.2,2)*(.4+m.wobble)+.02*sin(t*9)*m.wobble,.06*wave(t*1.4,6)*(1+m.wobble)+.20*shaken,.55*shaken,lift*(.34+.10*wave(t*.8,9))],
    ...(chin?{reach:m.limp>.01?chin:nose,near:max(.92*ease(m.limp),.98*max(seeks*.82,drinks))}:{}),
    wag:[pump*.75*sin(t*13.5)+.10*wave(t*2,1)*stood,.25*pump+.12*stood],flare:.35*(1-lying)+.3*m.wobble+.5*exp(-s.thump),blow:.7*m.wobble+.4*lying*exp(-s.thump*.3),lip:.65*seeks+.35*drinks,chew:.75*drinks,
    doze:.35*lying*(1-ease(s.t/3))+.30*drinks*ease((s.t-moments.drinks-3)/4),hark:t%7<3.4?[damNose.clone(),you.clone()]:[damNose.clone(),damNose.clone()]}
