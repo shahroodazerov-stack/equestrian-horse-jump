@@ -18,10 +18,11 @@ export function straight(fences:[number,number,number?][],mode=0,kind=1):Course{
  const route:P[]=[[0,v0]];line(route,[0,v0+last+20])
  return {id:'test',name:'test',mode,night:false,question:'',g,route,spawn:[0,v0-6],yaw:0,len:last,limit:300}
 }
-export type Try={off:number,h:number,l?:number,imp?:number,speed?:number,aid?:number|null,align?:number,traits?:Traits,setup?:Setup,tune?:Record<string,number>,pace?:number,hand?:number,assist?:number}
+export type Try={off:number,h:number,l?:number,imp?:number,speed?:number,aid?:number|null,align?:number,traits?:Traits,setup?:Setup,tune?:Record<string,number>,say?:boolean,pace?:number,hand?:number,assist?:number}
 export type Tried=Try&{jump?:Jump,events:RideMoment[],gap:number}
 // One fence under set conditions. The horse is held at the pace and impulsion
-// asked for, and the fence is moved until he meets it at the wanted spot.
+// asked for, he never says no, and the fence is moved until he meets it at the
+// wanted spot. With say:true he has his own opinion.
 export function single(wasm:WebAssembly.Module,o:Try):Tried{
  let at=34,out:Tried={...o,events:[],gap:NaN}
  for(let round=0;round<12;round++){
@@ -29,7 +30,7 @@ export function single(wasm:WebAssembly.Module,o:Try):Tried{
   const c=straight([[at,o.h,o.l??0]])
   const f=c.g[1];f.d=[Math.sin(turn),Math.cos(turn)]
   const sim=new Core(wasm,c,{traits:o.traits,...o.setup}),s=sim.state
-  sim.tune({eyeOff:0,...o.tune})
+  sim.tune({eyeOff:0,...o.say?{}:{tooDeep:1.45,tooLong:4,boldBase:6,shyOften:0},...o.tune})
   if(o.speed)sim.tune({canter:o.speed,quicken:9,steady:9})
   if(o.imp!==undefined)sim.tune({ownLow:o.imp,ownHigh:o.imp,fade:9})
   const events:RideMoment[]=[];let jump:Jump|undefined

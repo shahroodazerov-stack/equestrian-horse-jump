@@ -40,7 +40,7 @@ if(process.argv[1].endsWith('steady.ts')){
   const b=new Core(wasm,c,{seed:5});let i=0
   const t0=process.hrtime.bigint();const rb=ride(b,()=>inputs[i++]);micro+=Number(process.hrtime.bigint()-t0)/1000;ticks+=rb.ticks
   same+=+(end.every((x,k)=>x===b.state[k])&&JSON.stringify(ra.events)===JSON.stringify(rb.events))
-  let x=17;const stops=Array.from({length:50},(_,k)=>k%3?1+(x=x*48271%2147483647)%(ra.ticks-2):ra.events.filter(e=>e.type===3)[k%12].tick+20)
+  let x=17;const stops=Array.from({length:50},(_,k)=>k%3?1+(x=x*48271%2147483647)%(ra.ticks-2):(j=>j[k%j.length]+20)(ra.events.filter(e=>e.type===3).map(e=>e.tick)))
   for(const stop of stops){
    const q=new Core(wasm,c,{seed:5});i=0
    while(q.state[0]<stop)q.step(inputs[i++],()=>{})

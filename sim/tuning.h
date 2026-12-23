@@ -21,6 +21,7 @@ X(ownLow,       .35f,  "share", "a cold horse keeps more power by himself") \
 X(ownHigh,      .50f,  "share", "a hot horse keeps more power by himself") \
 X(fill,         .95f,  "1/s",   "leg and hand together fill him faster") \
 X(fade,         .15f,  "1/s",   "stored power is lost sooner when you do nothing") \
+X(refill,       .30f,  "1/s",   "after a fence he comes back to his own power sooner") \
 X(loose,        .32f,  "1/s",   "leg without hand lets the power run out faster") \
 X(turnLeak,     .040f, "s/m",   "turns cost more power") \
 X(deepLeak,     .22f,  "1/s",   "deep ground costs more power") \
@@ -35,6 +36,10 @@ X(regainHand,   .70f,  "1/s",   "and sooner still with the hand") \
 X(turnTip,      .030f, "s/m",   "turns cost more balance") \
 X(landTip,      .13f,  "share", "every landing costs more balance") \
 X(landTipDrop,  .10f,  "share", "high and wide fences are harder to land from") \
+X(landFast,     .07f,  "share", "out of balance he runs on after a fence") \
+X(wobble,       .012f, "",      "a restless hand on the reins costs more balance") \
+X(poiseHill,    1.1f,  "",      "going downhill tips him on his forehand more") \
+X(trip,         1.0f,  "",      "he stumbles more often and worse") \
 /* Take-off: what he can */ \
 X(thrustLow,    13.6f, "m/s2",  "horses without power jump higher") \
 X(thrustHigh,   20.4f, "m/s2",  "horses full of power jump higher") \
@@ -42,6 +47,9 @@ X(thrustEmpty,  .70f,  "share", "less depends on impulsion") \
 X(thrustTipped, .80f,  "share", "less depends on balance") \
 X(thrustTired,  .24f,  "share", "a tired horse jumps lower") \
 X(thrustSlip,   .26f,  "share", "bad ground costs more height") \
+X(thrustDeep,   .10f,  "share", "deep ground costs more height") \
+X(thrustBend,   .16f,  "share", "taking off out of a turn costs more height") \
+X(vault,        .12f,  "",      "a fast horse gets more height out of his speed") \
 X(sweepEnd,     1.25f, "m",     "the hind feet push for longer") \
 X(underReach,   .20f,  "m",     "a well-timed aid is worth more height") \
 X(underSelf,    .42f,  "share", "he jumps better when you forget the aid") \
@@ -49,14 +57,18 @@ X(pushMost,     .235f, "s",     "slow horses get more height") \
 /* Take-off: what he thinks he needs */ \
 X(marginLow,    .015f, "m",     "careless horses leave more air over the rail") \
 X(marginHigh,   .17f,  "m",     "careful horses leave more air over the rail") \
+X(readLow,      .40f,  "share", "horses without scope make up more of a wrong distance") \
+X(readHigh,     .85f,  "share", "horses with scope make up more of a wrong distance") \
 X(habit,        2.30f, "m/s",   "every fence is jumped higher, up from a metre") \
 X(habitRise,    .85f,  "1/s",   "and higher ones much higher") \
 X(rockBack,     .055f, "share", "he gives up more speed for height") \
+X(save,         .42f,  "m/s",   "a careful horse saves you from bigger mistakes") \
 /* Legs */ \
 X(foldFore,     .55f,  "m",     "the forefeet come up higher over every fence") \
-X(foldForeHigh, .38f,  "m",     "and more so over high ones") \
-X(foldHind,     .60f,  "m",     "the hind feet come up higher over every fence") \
-X(foldHindHigh, .36f,  "m",     "and more so over high ones") \
+X(foldForeHigh, .42f,  "m",     "and more so over high ones") \
+X(foldHind,     .61f,  "m",     "the hind feet come up higher over every fence") \
+X(foldHindHigh, .41f,  "m",     "and more so over high ones") \
+X(scopeFold,    .07f,  "m",     "horses with scope keep their hind legs up longer over a spread") \
 X(foldCare,     .10f,  "m",     "careful horses tuck more") \
 X(foldTipped,   .16f,  "m",     "bad balance leaves the legs hanging") \
 X(foldTime,     .30f,  "s",     "he folds more slowly, so a deep spot is worse") \
@@ -86,9 +98,33 @@ X(doubtHigh,    .55f,  "",      "a fence near his limit worries him more") \
 X(doubtSpot,    .45f,  "",      "a bad distance worries him more") \
 X(doubtLine,    .40f,  "",      "a slanted line worries him more") \
 X(doubtSlow,    .55f,  "",      "he stops sooner when he is slow") \
-X(halfHeart,    .16f,  "share", "a horse in doubt jumps lower") \
+X(doubtLook,    .50f,  "",      "what he looks at worries him more") \
+X(look,         1.25f,  "",      "horses look at more things") \
+X(lookBack,     .14f,  "share", "he slows down more when he looks") \
+X(calmLeg,      .75f,  "1/s",   "the leg answers a look sooner") \
+X(shyOften,     .06f,  "share", "he jumps aside more often") \
+X(buckOften,    .55f,  "share", "he bucks more often") \
+X(halfHeart,    .22f,  "share", "a horse in doubt jumps lower") \
+/* Heat: a hot horse gets stronger in the hand */ \
+X(heatHold,     .012f, "1/s",   "holding him with leg and hand heats him sooner") \
+X(heatJump,     .085f, "",      "every fence heats him more") \
+X(heatCool,     .030f, "1/s",   "he calms down sooner when you leave him alone") \
+X(heatDeaf,     .50f,  "share", "a heated horse listens less to the hand") \
+X(heatPull,     .10f,  "share", "a heated horse runs faster") \
+X(heatOwn,      .28f,  "share", "heat fills him by itself") \
+/* The rider's seat, 1 is firm */ \
+X(seatBack,     .42f,  "1/s",   "he finds his balance again sooner") \
+X(seatSpot,     .30f,  "share", "a bad distance throws him about more") \
+X(seatTrip,     .55f,  "share", "stumbles, slips, spooks and bucks unseat him more") \
+X(seatStop,     .55f,  "share", "a stop unseats him more") \
+X(seatLand,     .16f,  "share", "hard landings unseat him more") \
+X(ironSeat,     .40f,  "share", "a stirrup goes sooner") \
+X(ironBack,     1.8f,  "s",     "it takes longer to find it again") \
 /* Strength, 1 is a full tank */ \
 X(tireCanter,   .0011f,"1/s",   "every second of canter tires him") \
+X(tireGallop,   .0011f,"1/s",   "every second of a gallop in the country tires him") \
+X(tireHill,     2.5f,  "",      "climbing tires him more") \
+X(emptySlow,    .28f,  "share", "an empty horse is slower") \
 X(tireFill,     .0030f,"1/s",   "holding him together tires him") \
 X(tireJump,     .0085f,"",      "every fence tires him") \
 X(staminaTrait, .55f,  "share", "stamina matters more")
