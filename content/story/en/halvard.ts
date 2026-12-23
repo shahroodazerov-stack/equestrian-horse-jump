@@ -51,30 +51,28 @@ export const halvard:Texts={
    'I liked all three.']}],
  line:[
   {lines:[
-   'What did you get from {a} to {b}?',
-   see('You tell him. He nods, and looks along the line again.'),
-   'I get {metres} metres. I’ll do {less}. You have a shorter horse, so {yours}.',
-   'It won’t be slow. It’ll only feel slow.']},
+   see('Halvard has put his cap down at number {a}. He walks to {b} and counts under his breath.'),
+   '{Metres} metres. {Less} for mine, {yours} for yours.',
+   'Bring me the cap when you walk it, would you?']},
   {lines:[
-   see('Halvard has walked from {a} to {b} three times. He waits until you have done it once.'),
-   '{Metres} metres. That’s {less} and a bit, and the bit is the trouble.',
-   'Mine can swallow the bit. Yours is better off with {yours}.']},
+   'I told the two behind us that it’s {less} from {a} to {b}. They’ve got long horses.',
+   'You haven’t. Take {yours}, and don’t look at what I do.']},
   {lines:[
-   '{A} to {b}. I’ll ride {less}, and it’ll look like a mistake until the last one.',
-   'Yours can do the same.',
-   'I thought you should know before I’ve shown everybody.']},
+   'By the coffee they’re all talking about {a} to {b}. {Metres} metres.',
+   'I’ll do {less}. Yours has the legs for it too.',
+   'You needn’t tell them. They’re having such a good time.']},
   {lines:[
-   'What do you want to do from {a} to {b}?',
-   see('He waits for the answer. He is in no hurry.'),
-   'It’s {metres} metres. I’ll do {less}. If I’m wrong I’ll come and tell you.']},
+   see('Halvard is standing at number {b}, looking back to number {a}.'),
+   'You see it better from here. {Less}, for both of us.',
+   'That’s the first thing we’ve ever had in common on foot.']},
   {lines:[
-   'They’ve built {a} to {b} so that nobody is happy. {Metres} metres.',
-   'I’ll do {less}, because mine has never waited for anybody in his life.',
-   'You can wait for {yours}.']},
+   '{A} to {b}. Your head says {less} and your horse says {yours}. What do you do?',
+   see('You say: {yours}.'),
+   'Good. I’ll do {less}. Mine has never asked me.']},
   {lines:[
-   see('Halvard stands halfway between {a} and {b} and looks at his boots.'),
-   'It’s {less} if you gallop and {yours} if you think.',
-   'I’m going to gallop. I’m too old to start thinking.']}],
+   'I’ve got big feet, so don’t trust my steps. {A} to {b}, {metres} metres.',
+   '{Less} for me and {yours} for you. What do you get?',
+   see('You tell him. He looks at your boots, and then at his.')]}],
  lookedup:[
   {lines:[
    'I was walking Nattergal round when you came to {fence}.',
