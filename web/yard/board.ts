@@ -8,6 +8,7 @@ import {says,unnamed} from '../../content/yard/breeding'
 import {sentence} from '../../content/yard/diary'
 import {troubleOf} from '../../content/yard/health'
 import {say} from '../../content/text'
+import {places,showOf} from '../../content/season-plan'
 import type {Career,Horse} from '../career'
 import {ageOf,skills,type Life,type Moment} from './life'
 import {answer,ill,signsOf} from './health'
@@ -33,18 +34,22 @@ export const ready=(c:Career,h:Horse):Readied=>told(readiness(lifeIn(c,h),now(c)
 // after the days before it. `legs`, `mood` and `spring` are what it costs, less
 // than nothing being a loss. `does` is what the groom makes of it, if not `kind`.
 export type Day={day:string,kind:number,name:string,says:string,effort:string,hard:boolean,builds:[name:string,by:number][],legs:number,mood:number,spring:number,does?:{kind:number,name:string}}
-export type Ahead={days:Day[],own:boolean,plan:number,sums:{builds:[name:string,by:number][],legs:number,mood:number,spring:number},then:Readied,notes:string[]}
+// `line` is for drawing: what it would be like on the evening of each day, and
+// how tired, both from 0 to 100, today first. `has` is what it has on Sunday.
+// `locked` is a week in which nothing that is written here would be done.
+export type Ahead={days:Day[],own:boolean,plan:number,locked:boolean,line:{ready:number[],tired:number[]},has:{legs:number,mood:number,spring:number},sums:{builds:[name:string,by:number][],legs:number,mood:number,spring:number},then:Readied,notes:string[]}
 export function ahead(c:Career,h:Horse,wish?:readonly number[]):Ahead{
  const y=c.state!,at=now(c),l=lifeIn(c,h),mare=barred(y,h.id,at),kept=wish?undefined:planFor(l,h.plan),asked=(wish??kept!).map(k=>kinds[k]?k:0) as Seven,own=!!wish||l.own===h.plan
  const plain=own?{...l,own:h.plan}:l,eases=eased(plain,asked,h.plan),real=asDone(plain,asked,h.plan,({infoal:1,foal:2,'':0} as const)[mare],at)
- const live=structuredClone(l),names=weekdays(),sums=new Map<string,number>()
+ const live=structuredClone(l),names=weekdays(),sums=new Map<string,number>(),weary=()=>Math.round((1-inHand(live))*50),line={ready:[readiness(live,at).score],tired:[weary()]}
  const days=asked.map((k,i):Day=>{
-  const s0=[...live.skill],legs=live.body.legs,mood=live.sour,has=inHand(live);day(live,real[i],at,{vet:y.works.care??0})
+  const s0=[...live.skill],legs=live.body.legs,mood=live.sour,has=inHand(live);day(live,real[i],at,{vet:y.works.care??0});line.ready.push(readiness(live,at+Number(i===6)).score);line.tired.push(weary())
   const builds=skills.map((q,j)=>[skillNames[q](),hundredth(live.skill[j]-s0[j])] as [string,number]).filter(q=>Math.abs(q[1])>=.01).sort((a,b)=>b[1]-a[1]);for(const [n,by] of builds)sums.set(n,(sums.get(n)??0)+by)
   return {day:names[i],kind:k,name:nameOfWork(k),says:say(work[k].says),effort:effort(work[k].load,work[k].limb),hard:hard(k),builds,legs:hundredth(live.body.legs-legs),mood:hundredth(mood-live.sour),spring:hundredth((inHand(live)-has)*100),...(real[i]!==k?{does:{kind:real[i],name:nameOfWork(real[i])}}:{})}
  })
  const sum=(k:'legs'|'mood'|'spring')=>hundredth(days.reduce((n,d)=>n+d[k],0))
- return {days,own,plan:h.plan,sums:{builds:[...sums].map(([n,by])=>[n,hundredth(by)] as [string,number]).filter(q=>Math.abs(q[1])>=.05).sort((a,b)=>b[1]-a[1]),legs:sum('legs'),mood:sum('mood'),spring:sum('spring')},then:told(readiness(live,at+1),h.name),notes:notesOn(h.name,l,live,asked,real,eases,mare,!!y.visit?.horses.includes(h.id),at)}
+ const gone=!!y.visit?.horses.includes(h.id)
+ return {days,own,plan:h.plan,locked:gone||!!mare||!!ill(l,at),line,has:{legs:Math.round(live.body.legs),mood:Math.round(100-live.sour),spring:Math.round(inHand(live)*100)},sums:{builds:[...sums].map(([n,by])=>[n,hundredth(by)] as [string,number]).filter(q=>Math.abs(q[1])>=.05).sort((a,b)=>b[1]-a[1]),legs:sum('legs'),mood:sum('mood'),spring:sum('spring')},then:told(readiness(live,at+1),h.name),notes:notesOn(h.name,l,live,asked,real,eases,mare,gone,at)}
 }
 // At most three, the most important first, and one good word if there is none.
 function notesOn(n:string,l:Life,then:Life,asked:Seven,real:Seven,eases:Seven,mare:string,gone:boolean,at:Moment):string[]{
@@ -72,6 +77,18 @@ export function setDay(c:Career,h:Horse,i:number,kind:number):void{const days=[.
 // Writes. Back to one of the three words that the groom understands: rest,
 // flatwork, jumping. He makes a week of it himself.
 export function leaveIt(c:Career,h:Horse,plan:number):void{const l=structuredClone(lifeIn(c,h));delete l.own;h.plan=Math.min(2,Math.max(0,plan));l.plan=[...presets[h.plan]] as Seven;keep(c.state!,h,l,now(c))}
+// Remembers what stands there now, and gives back a way to write it again. Only
+// the plan goes back, not what has happened to the horse since.
+export function remember(c:Career,h:Horse):()=>void{
+ const l=lifeIn(c,h),plan=h.plan,own=l.own,days=[...l.plan] as Life['plan']
+ return ()=>{const q=structuredClone(lifeIn(c,h));q.plan=[...days] as Life['plan'];if(own===undefined)delete q.own;else q.own=own;h.plan=plan;keep(c.state!,h,q,now(c))}
+}
+// The next show that this horse is planned for, and how many weeks away it is.
+export function coming(c:Career,h:Horse):{city:string,weeks:number}|undefined{
+ const y=c.state!;if(y.plan?.season!==c.season)return
+ const stop=y.plan.stops.filter(q=>q.week>=y.week&&q.h.includes(h.id)).sort((a,b)=>a.week-b.week)[0],show=stop&&showOf(c.season,stop.show),city=show&&places[show.place]?.city
+ return city?{city,weeks:show.week-y.week}:undefined
+}
 // Everything that a day can be, and weeks that a trainer would write. The first
 // of the weeks is the one he would take for this horse today.
 export const choices=():{kind:number,name:string,says:string,effort:string,hard:boolean}[]=>kinds.map((w,kind)=>({kind,name:nameOfWork(kind),says:say(w.says),effort:effort(w.load,w.limb),hard:hard(kind)}))

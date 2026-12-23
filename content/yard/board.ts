@@ -7,6 +7,7 @@ import {nameOfWork} from './work'
 import type {Skill} from '../../web/yard/life'
 
 export const weekdays=():string[]=>[tr`Monday`,tr`Tuesday`,tr`Wednesday`,tr`Thursday`,tr`Friday`,tr`Saturday`,tr`Sunday`]
+export const shortDays=():string[]=>[tr`Mon`,tr`Tue`,tr`Wed`,tr`Thu`,tr`Fri`,tr`Sat`,tr`Sun`]
 export const skillNames:Record<Skill,()=>string>={strength:()=>tr`Strength`,stamina:()=>tr`Wind`,supple:()=>tr`Suppleness`,rideable:()=>tr`Obedience`,technique:()=>tr`Jump`,courage:()=>tr`Courage`}
 export const bodyNames:Record<'legs'|'mood'|'trust'|'weight',()=>string>={legs:()=>tr`Legs`,mood:()=>tr`Mood`,trust:()=>tr`Trust`,weight:()=>tr`Weight`}
 export const boardName=(k:string)=>say(k)
@@ -55,3 +56,12 @@ export const waits:Record<string,Line>={
  scan:(n,w)=>tr`The vet looks at ${n} in ${counted(Number(w),'week')}. Until then nobody knows.`
 }
 export const quiet=()=>tr`Nothing new. Hay is in, all four corners are swept, and the cat is asleep.`
+
+// --- The sheet itself ----------------------------------------------------------------------
+// Where the week leads to. Without a show it leads to a better horse.
+export const leads=(n:string,to?:{city:string,weeks:number})=>!to?tr`No show on the plan for ${n}. Time to build.`:to.weeks<1?tr`${to.city} is this week. ${n} goes as it stands today.`:to.weeks===1?tr`${to.city} is next week. ${n} goes as it stands on Sunday.`:tr`${to.city} is in ${counted(to.weeks,'week')}. Time to build before it is time to rest.`
+export const aims:Record<'build'|'show'|'rest',()=>string>={build:()=>tr`To bring it on`,show:()=>tr`To have it right on Sunday`,rest:()=>tr`To give its legs back`}
+export const whose=(own:boolean)=>own?tr`Your week`:tr`The groom's week. Change a day and it is yours.`
+export const against=(n:number)=>n>0?tr`${n} better than before`:n<0?tr`${-n} worse than before`:''
+// The answer to a sign, once it has been given.
+export const answered:readonly Line[]=[n=>tr`The groom nods and says nothing. He will look at ${n} again tomorrow.`,n=>tr`Good. ${n} gets a quiet week, and the board makes way for it.`,n=>tr`Somebody comes this afternoon. ${n} stands at the gate already.`]
