@@ -9,8 +9,8 @@ export type Place={id:string,city:string,name:string,flag:string,lat:number,lon:
 const first:[string,string,number,number][]=[
  ['athens','GRE',37.892,23.941],['aachen','GER',50.793,6.096],['calgary','CAN',50.891,-114.099],['dublin','IRL',53.326,-6.229],['rome','ITA',41.914,12.486],
  ['paris','FRA',48.866,2.312],['monaco','MON',43.735,7.42],['doha','QAT',25.318,51.434],['geneva','SUI',46.234,6.118],['london','GBR',51.487,-.158]]
-export const codes:Record<string,string>={gb:'GBR',fr:'FRA',de:'GER',se:'SWE',ch:'SUI',nl:'NED',us:'USA',mx:'MEX',br:'BRA',cn:'CHN',jp:'JPN',au:'AUS',sa:'KSA',pt:'POR',es:'ESP',cr:'CRC'}
-const afield:Record<string,[number,number]>={alps:[46.593,7.908],jungle:[10.451,-84.017],shore:[38.381,-8.786],autumn:[52.65,-.48],blossom:[34.368,135.859],lavender:[43.911,5.2],heather:[57.27,-5.02],bluegrass:[38.047,-84.5]}
+export const codes:Record<string,string>={gb:'GBR',fr:'FRA',de:'GER',se:'SWE',ch:'SUI',nl:'NED',us:'USA',mx:'MEX',br:'BRA',cn:'CHN',jp:'JPN',au:'AUS',sa:'KSA',pt:'POR',es:'ESP',it:'ITA',cr:'CRC'}
+const afield:Record<string,[number,number]>={alps:[48.2,-114.31],jungle:[-22.86,-43.4],shore:[52.94,.73],autumn:[52.64,-.45],blossom:[36.35,138.6],lavender:[41.75,12.77],heather:[56.77,-3.85],bluegrass:[38.05,-84.5]}
 export const places:Record<string,Place>={}
 first.forEach(([id,flag,lat,lon],site)=>{const s=stops[site];places[id]={id,city:s.city,name:s.name,flag,lat,lon,site,sand:s.sand,indoor:s.scene==='hall'||s.scene==='glass'}})
 stops.forEach((s,site)=>{if(!s.place)return;const at=surveyed(s.place),id=s.place==='ramatuelle'?'sttropez':s.place;places[id]={id,city:s.city,name:s.name,flag:codes[s.flag!]??'',lat:at.lat,lon:at.lon,site,sand:s.sand,indoor:false}})
@@ -34,37 +34,37 @@ const plan=`
 11 vejer 0|geneva 0|miami 0|barcelona 1|wellington 4 T
 12 wellington 0|rome 1|barcelona 2|paris 5 G
 13 cascais 0|vejer 3|wellington 4
-14 versailles 0|blossom 0 X|miami 0|cascais 2|mexico 3
-15 hickstead 0|barcelona 1|tokyo 4|miami 5 G
+14 versailles 0|miami 0|cascais 2|mexico 3
+15 hickstead 0|shore 0 X|barcelona 1|tokyo 4|miami 5 G
 16 chantilly 0|wellington 0|rome 2|mexico 4 B
-17 rotterdam 0|athens 1|versailles 3|mexico 5 G
-18 dublin 0|bluegrass 0 C|sttropez 1|hamburg 3
+17 rotterdam 0|bluegrass 0 C|athens 1|versailles 3|mexico 5 G
+18 dublin 0|blossom 0 X|sttropez 1|hamburg 3
 19 hickstead 0|calgary 0|stgallen 2|hamburg 4 D
 20 versailles 1|athens 2|labaule 5 T
 21 falsterbo 0|newyork 0|barcelona 3|rome 5 G
 22 chantilly 1|calgary 1|dublin 2|stgallen 4 T
 23 cascais 0|rotterdam 2|sttropez 4 B
-24 rotterdam 0|alps 0 C|newyork 0|vejer 1|stockholm 5 G
+24 rotterdam 0|newyork 0|vejer 1|stockholm 5 G
 25 hickstead 1|versailles 2|rotterdam 4 T
 26 hamburg 0|calgary 0|cascais 3|monaco 4
-27 lavender 0 X|sttropez 1|versailles 3|aachen 5 G
+27 stockholm 0|sttropez 1|versailles 3|aachen 5 G
 28 dublin 1|newyork 1|chantilly 3|falsterbo 4 T D
 29 stgallen 0|calgary 0|barcelona 2|monaco 5 B
-30 falsterbo 1|versailles 2|hickstead 4 T D
+30 alps 0 C|falsterbo 1|versailles 2|hickstead 4 T D
 31 rotterdam 0|newyork 0|labaule 2|dublin 5 G
 32 hamburg 1|athens 3|chantilly 4
 33 aachen 0|calgary 1|stockholm 2|london 5 G
 34 dublin 0|newyork 0|cascais 3|aachen 5 H
 35 heather 0 X|labaule 1|rotterdam 3|calgary 4
-36 hickstead 0|hamburg 2|calgary 5 G
+36 hickstead 0|autumn 0 C|hamburg 2|calgary 5 G
 37 calgary 0|versailles 1|athens 2|newyork 4 B
 38 chantilly 1 b|rome 3|newyork 5 G
-39 stgallen 0|mexico 0|vejer 2|rio 4
+39 lavender 0 X|mexico 0|vejer 2|rio 4
 40 cascais 1|athens 3|barcelona 5 t
-41 vejer 0|shore 0 X|miami 0|rome 2|sydney 4
+41 vejer 0|miami 0|rome 2|sydney 4
 42 cascais 0|wellington 1|barcelona 3|shanghai 4
 43 vejer 1|geneva 3|tokyo 4 B
-44 autumn 0 C|mexico 0|athens 1|paris 3 s
+44 mexico 0|athens 1|paris 3 s
 45 geneva 0|vejer 2|rio 4
 46 miami 0|barcelona 1|doha 3|alula 4
 47 vejer 0|wellington 0|cascais 2|doha 4 B

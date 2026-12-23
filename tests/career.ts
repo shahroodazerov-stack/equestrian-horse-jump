@@ -212,6 +212,9 @@ for(const p of [weak,fair,strong]){
  const wasm=new WebAssembly.Module(readFileSync('public/ride.wasm')),run=new Run(wasm,course,2,0,t.fatigue);for(let i=0;i<240;i++)run.step(new Float32Array(8) as never)
  const ride=run.finish(6),kept=checked({...fresh(),rides:[JSON.parse(JSON.stringify(ride))]}).rides[0];ok.deepEqual(kept.c.entry,course.entry);ok.equal(kept.c.id,course.id)
  const bad=JSON.parse(JSON.stringify(ride));bad.c.entry.name='<b>x</b>';ok.throws(()=>checked({...fresh(),rides:[bad]}))
- for(const spoil of [(q:K.State)=>{q.week=99},(q:K.State)=>{q.horses=[]},(q:K.State)=>{q.horses[0].grade=300},(q:K.State)=>{q.world.riders[4].p=['x'] as never},(q:K.State)=>{q.visit!.show='nowhere'}]){const x=JSON.parse(JSON.stringify(c)) as K.Career;spoil(x.state!);ok.throws(()=>checked({...fresh(),career:x}))}
+ for(const spoil of [(q:K.State)=>{q.week=99},(q:K.State)=>{q.horses=[]},(q:K.State)=>{q.horses[0].grade=300},(q:K.State)=>{q.world.riders[4].p=['x'] as never},(q:K.State)=>{q.visit!.line.riders=0 as never}]){const x=JSON.parse(JSON.stringify(c)) as K.Career;spoil(x.state!);ok.throws(()=>checked({...fresh(),career:x}))}
+ // A calendar that changes between two versions costs the week and nothing else.
+ const moved=JSON.parse(JSON.stringify(c));moved.state.visit.show='5nowhere';moved.state.past={...moved.state.visit};moved.state.invites=[{show:'9nowhere',why:'x'},{show:'15tokyo',why:'x'}]
+ const home=checked({...fresh(),career:moved}).career!;ok.equal(home.state!.visit,undefined);ok.equal(home.state!.past,undefined);ok.equal(home.state!.invites.length,1);ok.equal(home.cash,c.cash);K.endWeek(home);ok.equal(home.state!.week,opening+1)
 }
 console.log('Career: calendar, lists, entry rules, money and saves hold.')

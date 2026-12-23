@@ -496,8 +496,11 @@ export function checkedState(y:State):State{
  must(num(y.rep,0,100)&&int(y.licence,0,3)&&Array.isArray(y.log)&&y.log.every(q=>int(q.s)&&int(q.w)&&places[q.p]&&text(q.o)&&num(q.f)&&num(q.t)&&num(q.e)&&int(q.n)),'results')
  must(Array.isArray(y.goals)&&Array.isArray(y.sponsors)&&y.sponsors.every(s=>text(s.name)&&num(s.week))&&Array.isArray(y.invites)&&Array.isArray(y.books)&&y.duels&&Array.isArray(y.news)&&y.honours&&Array.isArray(y.titles)&&Array.isArray(y.medals)&&y.sums&&Array.isArray(y.gone)&&y.works&&works.every(w=>int(y.works[w.id]??0,0,w.cost.length)),'records')
  const visit=(v?:Visit)=>!v||!!showOf(v.season,v.show)&&Array.isArray(v.horses)&&v.line&&Array.isArray(v.line.riders)&&int(v.next,0,9)&&Array.isArray(v.done)&&v.done.every(d=>!d||cleanRows(d.rows))&&(!v.live||int(v.live.i,0,9)&&cleanRows(v.live.rows)&&v.live.me.every(cleanSheet)&&y.horses.some(h=>h.id===v.live!.horse))
- must(visit(y.visit)&&visit(y.past),'show')
- return y
+ // A later version may move a show to another week. The rider is then at home
+ // in that week, with everything won so far.
+ const {visit:v,past:p,invites,...rest}=y,on=(q?:Visit)=>q&&!!showOf(q.season,q.show),kept={...rest,invites:invites.filter(q=>calendar(1).some(s=>s.id===q.show)),...(on(v)?{visit:v}:{}),...(on(p)?{past:p}:{})} as State
+ must(visit(kept.visit)&&visit(kept.past),'show')
+ return kept
 }
 export {classes,phaseEnd}
 export type {Class,Tour,Show}
