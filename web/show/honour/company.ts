@@ -45,7 +45,7 @@ function leaner(g:T.BufferGeometry,part:number){
  // No surface moves by more than about six millimetres.
  const [few]=MeshoptSimplifier.simplify(list,at,3,3*Math.floor(n*part/3),.006/MeshoptSimplifier.getScale(at,3))
  const own=new T.BufferGeometry();for(const [k,a] of Object.entries(g.attributes))own.setAttribute(k,a)
- own.setIndex(new T.BufferAttribute(few,1));own.boundingSphere=g.boundingSphere;own.boundingBox=g.boundingBox;own.userData={part:g.userData.part??'lean'};lean.set(g,own)
+ own.setIndex(new T.BufferAttribute(few,1));own.boundingSphere=g.boundingSphere;own.boundingBox=g.boundingBox;own.userData={part:g.userData.part};lean.set(g,own)
  return own
 }
 function short(root:T.Object3D){
@@ -54,6 +54,8 @@ function short(root:T.Object3D){
   if(!(o instanceof T.Mesh))return
   if(unseen.test(o.name)){gone.push(o);return}
   const part=share.find(([r])=>r.test(o.name))?.[1];if(part&&o instanceof T.SkinnedMesh&&o.geometry.index)o.geometry=leaner(o.geometry,part)
+  // The eyes are balls of four thousand triangles.
+  else if(o.geometry instanceof T.SphereGeometry)o.geometry=leaner(o.geometry,.25)
   // The shadow on the ground is made by what is large.
   if(!/Thalia|cloth|wool|twill|Rider boot|shell|Tail/.test(o.name))o.castShadow=false
  })

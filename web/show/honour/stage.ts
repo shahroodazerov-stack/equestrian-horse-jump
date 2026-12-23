@@ -25,9 +25,10 @@ import {onVenue} from '../../venue/parts'
 import {contactShadows} from '../../venue/shade'
 import {through} from '../replay/film'
 import type {At} from '../replay/stock'
+import {brief,full,lapping,lasts,still,type Cut} from './cuts'
 import {coatOf,friend,ready,type Friend} from './company'
 import {Marcher,bare,gap,standing} from './march'
-import {along,beside,eyeAt,fullest,lane,parade,post,wide,type Lane,type Parade,type Post} from './place'
+import {along,beside,enough,eyeAt,fullest,lane,parade,post,wide,type Lane,type Parade,type Post} from './place'
 import {rosette} from './rosette'
 import {rug} from './rug'
 import {ended,fromCareer,fromOutcome,takes,type Honour} from './when'
@@ -37,17 +38,6 @@ import './honour.css'
 // back how to end it before that. Until there is music of our own, nothing plays.
 export let anthem=(_seconds:number):(()=>void)=>()=>{}
 export const setAnthem=(play:typeof anthem)=>{anthem=play}
-
-// The shots, in seconds. `lap` are those at the canter.
-type Name='line'|'you'|'salute'|'post'|'lead'|'shoulder'
-type Cut={shot:Name,long:number}
-const full:Cut[]=[{shot:'line',long:4.4},{shot:'you',long:4},{shot:'salute',long:4.6},{shot:'post',long:4.8},{shot:'lead',long:4.2},{shot:'shoulder',long:4.6}]
-// A slow machine shows the two pictures that stand still. A canter at one picture a
-// second is no canter. With reduced motion it is one picture.
-const brief:Cut[]=[{shot:'line',long:4.5},{shot:'you',long:4.5}],still:Cut[]=[{shot:'you',long:7}]
-export const lapping=(n:Name)=>n==='post'||n==='lead'||n==='shoulder'
-export const lasts=(cuts:readonly Cut[])=>cuts.reduce((t,c)=>t+c.long,0)
-export {full}
 
 type One={who:Honour['three'][number],s:Float32Array,run?:Marcher,friend?:Friend,ribbon?:ReturnType<typeof rosette>,rug?:ReturnType<typeof rug>,shade?:(s:Float32Array,shoes?:number[])=>void,seed:number}
 type Show={honour:Honour,course:Course,cuts:Cut[],at:number,cut:number,built:number,painted:number,ticks:number,carry:number,ones:One[],ground:Parade,lane:Lane,post:Post,eye:PerspectiveCamera,loose:(()=>void)[],drawn:boolean}
@@ -86,7 +76,7 @@ function open(honour:Honour){
  const {course}=app,seats=app.view.scene.getObjectByName('Seated public') as Mesh|undefined
  const best=seats?fullest((seats.geometry.getAttribute('place') as InstancedBufferAttribute).array):1
  let way=lane(course,best);if(way.room<1.4){const other=lane(course,best===1?-1:1);if(other.room>way.room)way=other}
- const cuts=app.cfg.reduced?still:app.view.software&&!held?brief:full
+ const cuts=app.cfg.reduced?still:app.view.software&&!held?brief:way.room<enough?full.filter(q=>!lapping(q.shot)):full
  show={honour,course,cuts,at:0,cut:-1,built:0,painted:0,ticks:app.run.s[0],carry:0,ones:honour.three.map((who,i)=>({who,s:new Float32Array(0),seed:i})),ground:parade(course,best),lane:way,post:post(course,way,26,56),eye:new PerspectiveCamera(30,1,.04,1800),loose:[],drawn:false}
  ui.innerHTML=`<div class="honour"><div id="curtain"><small>${honour.class} · ${honour.city}</small><b>${tr`Prize-giving`}</b></div><div id="plate" role="status"></div><div class="on">${btn('onward',tr`Continue`)}</div></div>`
  for(const k of ['keydown','click'])addEventListener(k,press,{capture:true})
@@ -131,7 +121,7 @@ function plate(w:Show){
  const h=w.honour,me=h.three[h.mine],box=el('plate'),name=cut(w).shot
  const row=(q:Honour['three'][number])=>`<i>${ordinal(q.place)}</i>${teamFlag(q.team)}<b>${q.name}</b><span>${q.horse}</span>`
  const text=name==='line'?`<small>${h.side?h.class+' · '+h.side:h.class+' · '+h.city}</small>${h.three.map((q,i)=>`<div class="row${q.you?' me':''}" style="--n:${i}">${row(q)}</div>`).join('')}`:
-  name==='you'?`<div class="big"><i>${ordinal(me.place)}</i><div><b>${teamFlag(me.team)}${me.name}</b><span>${me.horse}</span></div></div>${w.cuts===full?'':h.lines.map(l=>`<p>${l}</p>`).join('')}`:
+  name==='you'?`<div class="big"><i>${ordinal(me.place)}</i><div><b>${me.name}</b><span>${teamFlag(me.team)}${me.horse}</span></div></div>${w.cuts===full?'':h.lines.map(l=>`<p>${l}</p>`).join('')}`:
   name==='salute'?`<p>${h.lines[0]}</p>`:name==='post'?`<p>${h.lines[1]}</p>`:''
  box.className=name;box.innerHTML=text;box.hidden=!text
 }
