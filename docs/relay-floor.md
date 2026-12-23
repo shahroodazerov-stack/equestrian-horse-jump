@@ -1,6 +1,6 @@
 # Ground beneath the relay horse · 0.10.267
 
-[Grass on WebGPU, previous view on the left](../evidence/circuit/floor-267/grass.mp4) · [Grey on sand](../evidence/circuit/floor-267/sand.mp4) · [Compact display](../evidence/circuit/floor-267/chase.mp4)
+[Grass on WebGPU, previous view on the left](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/floor-267/grass.mp4) · [Grey on sand](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/floor-267/sand.mp4) · [Compact display](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/floor-267/chase.mp4)
 
 During the run towards the boat in horse1.mp4 at 5556.55–5558.05, the horse's shadow separates from its shoes as it takes off. The chase over the black and yellow fence in horse2.mp4 at 58.6–60.6 shows a similar separation. The Athens arena board used to draw a fixed oval below the girth. At a walk that left the ends of the legs looking detached from the field.
 

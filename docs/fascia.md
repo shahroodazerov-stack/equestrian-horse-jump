@@ -1,6 +1,6 @@
 # The judges’ gallery at Markopoulo
 
-![Gallery views in the arena](../evidence/circuit/fascia.jpg)
+![Gallery views in the arena](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/fascia.jpg)
 
 The long competition film from 83 min 22 s to 83 min 26 s shows the building twice. First the horse comes out of shadow, then the camera tightens on the rider and the yellow wall crosses behind the saddle. The shorter clip from 60.7 to 62.6 seconds shows the blue band above the windows and the timing display to the right.
 

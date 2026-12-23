@@ -1,6 +1,6 @@
 # Grass under load · 0.10.112
 
-[Listen to the three pairs](../evidence/circuit/turf-sound.mp3). Listen for the gap between the initial step and the next contact, especially at a walk. Each pair uses identical inputs and gain.
+[Listen to the three pairs](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/turf-sound.mp3). Listen for the gap between the initial step and the next contact, especially at a walk. Each pair uses identical inputs and gain.
 
 | Passage | Previous | New | Listening gain |
 | --- | ---: | ---: | ---: |

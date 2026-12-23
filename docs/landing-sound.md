@@ -1,6 +1,6 @@
 # Hearing the turf on landing · 0.10.82
 
-[Listen to the isolated layers](../evidence/circuit/landing-sound.mp3) or [hear the complete live mix](../evidence/circuit/turf-live.mp3). The dry recording alternates 0.10.81 and 0.10.82. It contains the same 2.5-second passage six times with quarter-second gaps. Each passage uses 2.8× gain. The final pair has an additional sevenfold boost to expose the old audience effect.
+[Listen to the isolated layers](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/landing-sound.mp3) or [hear the complete live mix](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/turf-live.mp3). The dry recording alternates 0.10.81 and 0.10.82. It contains the same 2.5-second passage six times with quarter-second gaps. Each passage uses 2.8× gain. The final pair has an additional sevenfold boost to expose the old audience effect.
 
 | Start times in seconds | Layer |
 | --- | --- |

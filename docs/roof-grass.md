@@ -4,7 +4,7 @@ At 1:33:31–1:33:35 in horse1.mp4, the near grass stays dark green while the fa
 
 The daytime Athens grass shader now blocks up to 94% of the key light on both the underlying surface and individual blades. Less blue is added to the soil in shade because skylight already carries a cool tint. The existing canopy and mast lookup also governs this term. The ambient lighting and the horse's own moving shadow remain separate. Sand, night and other venues keep their previous shaders.
 
-[Chase camera comparison](../evidence/circuit/cover-278/approach.mp4) · [Matched view](../evidence/circuit/cover-278/match.jpg) · [WebGPU](../evidence/circuit/cover-278/gpu.mp4)
+[Chase camera comparison](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/cover-278/approach.mp4) · [Matched view](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/cover-278/match.jpg) · [WebGPU](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/cover-278/gpu.mp4)
 
 WebGL 2 shows 0.10.276 above 0.10.278, with the intervening spectator update included. It follows a guided clear Athens Challenge ride from tick 564 through 805 with Cinematic detail. WebGPU uses compact scenery and the same mount through tick 691. Frames are resampled to six per second. Check the palm tubs and the right wing of 1B against the darker turf.
 

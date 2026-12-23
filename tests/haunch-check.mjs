@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 const read=name=>JSON.parse(readFileSync(name,'utf8'))
 const reports=process.argv.slice(2)
 assert.equal(reports.length,2,'Expected the schooling and Challenge reports')
-const baseline=read(new URL('../evidence/circuit/thigh-242/measurements.json',import.meta.url))
+const baseline=read(new URL('./fixtures/earlier/thigh-242.json',import.meta.url))
 for(const [index,name] of reports.entries()){
  const rows=read(name),source=index?baseline.challengeBefore:baseline.schoolBefore
  assert.deepEqual(rows.map(t=>t.mode),['Cinematic','Balanced','Performance'])

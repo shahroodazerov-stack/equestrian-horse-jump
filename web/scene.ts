@@ -1,50 +1,33 @@
-import {receiveLight} from './riding-light'
-import type {Rails} from './rail-motion'
-import {loadCountry} from './country-fence'
-import {loadSkies} from './weather'
-import {headless,saddleView} from './saddle-view'
-import {deposit} from './deposit'
-import {loadHide} from './hide'
-import {loadTack} from './tack'
-import {loadHair} from './hair'
-import {loadRiders} from './rider'
-import {loadCrowd} from './crowd'
-import {loadForest} from './forest'
-import {loadFlora} from './flora'
-import {loadWear} from './wear'
-import {loadCloth} from './cloth'
-import {crosslight} from './crosslight'
-import {boom,portraitFocus,lensHeight,portraitAngle,waterLift} from './portrait-lens'
-import {groundDetail,loadGround} from './ground-scan'
-import {loadThrown} from './thrown'
-import {loadBlades} from './lawn'
-import {cover} from './cover'
-import {stops} from '../content/circuit'
-import {stand,standLens} from './grandstand'
-import {crane} from './crane'
-import {daylight} from './daylight'
-import {surfaceView} from './surface-view'
-import {joinedInstances} from './batches'
-import {broadcast,subject,tagSubject,type Shot} from './broadcast'
-import {exposeUnlit} from './daylit'
-import {shutterOpen,pupil} from './lens'
-import {pursuit,chaseFrame} from './pursuit'
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
-import {economy,thrifty,withLite} from './lite'
+import {stops} from '../content/circuit'
 import {Course} from '../content/courses'
-import {V,clip,withDetail,separate} from './mesh'
+import {joinedInstances} from './batches'
+import {broadcast,subject,tagSubject,type Shot} from './broadcast'
+import {cover} from './cover'
+import {crosslight} from './crosslight'
+import {daylight} from './daylight'
+import {exposeUnlit} from './daylit'
+import {deposit} from './deposit'
+import {groundDetail} from './ground-scan'
+import {pupil,shutterOpen} from './lens'
+import {economy,thrifty} from './lite'
+import {separate,withDetail} from './mesh'
 import {pair} from './pair'
-import {spot} from './spot'
-import {ridingLens,still as steadyLens,type Lens} from './feel'
-import {venue} from './venue'
-import {heightOn} from './wild-relief'
-import {waterMirror} from './water-mirror'
+import type {Rails} from './rail-motion'
 import {renderer} from './render'
+import {receiveLight} from './riding-light'
+import {headless} from './saddle-view'
+import {currentRevision} from './sim'
+import {spot} from './spot'
+import {surfaceView} from './surface-view'
+import {venue} from './venue'
+import {cameraman} from './view/cameras'
+import {ghost} from './view/ghost'
+import {loadModels} from './view/load'
 import {fitting} from './wardrobe'
-import {angle,currentRevision} from './sim'
-export const cameras=['Follow','Tactical','Rider','Trackside','Overhead','Portrait','Footwork','Grandstand','Close-up']
-const {sin,cos,PI}=Math
+import {waterMirror} from './water-mirror'
+export {cameras} from './view/cameras'
 export async function gameView(canvas:HTMLCanvasElement){
  const {r,gpu,software,backend}=await renderer(canvas)
  const smooth=software
@@ -55,41 +38,16 @@ export async function gameView(canvas:HTMLCanvasElement){
  const backdrop=document.createElement('div');canvas.before(backdrop);backdrop.id='behind';backdrop.hidden=true
  let saved=false,masked=false
  const loader=new GLTFLoader()
- // The full mesh is kept for close-ups. Lower geometry density is optional.
- const [{scene:model}]=await Promise.all([loader.loadAsync('./horse/body.glb').then(withLite),loadGround(),loadThrown(),loadBlades(),loadHide(),loadTack(),loadHair(),loadRiders(),loadCrowd(),loadForest(),loadFlora(),loadWear(),loadCloth(),loadSkies(),loadCountry()])
+ const model=await loadModels(loader)
  let lightModel:T.Group|undefined
  const optional=loader.loadAsync('./horse/body-lite.glb').then(asset=>{lightModel=asset.scene}).catch(()=>{})
  if(software)await optional
  const camera=new T.PerspectiveCamera(46,innerWidth/innerHeight,.04,1800)
  let sc:T.Scene,land:ReturnType<typeof venue>,actor:ReturnType<typeof pair>,course:Course,horse=-1,low=false,fitted=-1
  let reflection:ReturnType<typeof waterMirror>
- let comparison:ReturnType<typeof pair>|undefined
- const ghostInk=new T.MeshBasicMaterial({color:0x87f7fc,transparent:true,opacity:.27,depthWrite:false})
- // A single, depth-tested material keeps the ghost visually distinct. Fade
- // it at overlap so the player and the flags stay legible during a jump.
- function showGhost(s?:Float32Array,player?:Float32Array,turn?:number){
-  if(!s||!player||course.mode!==2){
-   if(comparison)comparison.root.visible=false
-   return
-  }
-  const gap=Math.hypot(s[1]-player[1],s[2]-player[2])
-  if(!comparison)prepareGhost()
-  const actor=comparison!
-  actor.root.visible=gap>2.3&&gap<75
-  if(!actor.root.visible)return
-  ghostInk.opacity=.23*clip((gap-2.3)/2.2)*clip((75-gap)/25)
-  actor.pose(s,s[0]/120,0,Infinity,false,1,turn)
- }
- function prepareGhost(){
-  if(comparison)return
-  comparison=withDetail(true,()=>pair(lightModel||model,0,2,true,course))
-  comparison.root.visible=false;thrifty(comparison.root)
-  comparison.root.traverse(o=>{
-   if(o instanceof T.Mesh){o.material=ghostInk;o.castShadow=o.receiveShadow=false}
-  })
-  sc.add(comparison.root)
- }
- const chase=pursuit()
+ const rival=ghost()
+ const prepareGhost=()=>rival.prepare(sc,lightModel||model,course)
+ const showGhost=(s?:Float32Array,player?:Float32Array,turn?:number)=>rival.show(sc,lightModel||model,course,s,player,turn)
  let banks:ReturnType<typeof crosslight>|undefined
  let canopy:ReturnType<typeof cover>|undefined
  let restoreIndirect:(()=>void)|undefined
@@ -97,9 +55,8 @@ export async function gameView(canvas:HTMLCanvasElement){
  let trackHorn:((tick:number)=>void)|undefined
  let streams:(()=>void)[]=[]
  let mark:ReturnType<typeof spot>|undefined
- const feel=ridingLens()
- let lens:Lens=steadyLens
- let yaw=0,reset=true,scale=1,offset=0,tilt=0
+ let scale=1
+ const crew=cameraman(camera,()=>optics)
  const resize=(s=scale)=>{
   const w=Math.round(innerWidth*s),h=Math.round(innerHeight*s)
   scale=s
@@ -113,18 +70,19 @@ export async function gameView(canvas:HTMLCanvasElement){
  function prepare(c:Course,h=0,perf=false,rich=false,reduceScenery=false){
   rich=rich&&!perf
   const light=perf||!!(reduceScenery&&software&&smooth)
-  reset=true;offset=tilt=0;saved=masked=false
-  showGhost()
+  crew.reset();saved=masked=false
+  rival.hide()
   if(course===c&&h===horse&&fitted===fitting()&&low===perf&&rich===cinematic&&light===compactVenue){land.clear();return}
   if(cinematic!==rich||light!==compactVenue){picture?.dispose();picture=undefined}
   picture??=broadcast(r,rich,light,!(software&&light))
   if(sc){
    sc.userData.airlight?.field.dispose()
-   land.relay?.dispose()
+   land.relay?.dispose();land.dispose()
    reflection?.dispose();reflection=undefined
    if(course?.mode===1||course?.mode===2||land.distant)sc.environment?.dispose()
-   restoreIndirect?.();restoreIndirect=undefined;land.indirect?.dispose()
+   // In the reverse order of their making, or a shader is left with one of them.
    restoreSun?.();restoreSun=undefined
+   restoreIndirect?.();restoreIndirect=undefined;land.indirect?.dispose()
    banks?.release();banks=undefined
    canopy?.release();canopy=undefined
    let mats=new Set<T.Material>(),geos=new Set<T.BufferGeometry>()
@@ -136,7 +94,7 @@ export async function gameView(canvas:HTMLCanvasElement){
    })
    mats.forEach(m=>{if(m instanceof T.MeshStandardMaterial||m instanceof T.MeshBasicMaterial||m instanceof T.MeshLambertMaterial)m.map?.dispose();if(m instanceof T.MeshPhysicalMaterial)m.bumpMap?.dispose();m.dispose()});geos.forEach(g=>g.dispose())
   }
-  comparison=undefined
+  rival.gone()
   groundDetail(perf)
   sc=new T.Scene();compactVenue=light;cinematic=rich;low=perf;course=c;horse=h;fitted=fitting()
   withDetail(perf,()=>{
@@ -179,121 +137,12 @@ export async function gameView(canvas:HTMLCanvasElement){
   if(tick!==undefined)trackHorn?.(tick)
   for(const write of streams)write()
  }
- let lift=0
  function draw(s:Float32Array,dt:number,time:number,cam:number,comfort=false,dist=6.1,fov=47,salute=0,bottomInset=0,touchdown=Infinity,hindLens=false,earlierSeat=false,prepared=1,turn=s[32],look={head:0,eye:0},revision=currentRevision,travel=0,shoes?:number[],rails?:Rails){
   actor.pose(s,time,salute,touchdown,earlierSeat,prepared,turn,look,revision,shoes);land.update(s,cam,touchdown,shoes,rails)
   syncInstances(s[0])
-  const aspect=camera.aspect,x=s[1],z=-s[2],y=s[33],h=s[17],home=cam===-1,narrow=aspect<1.1
-  const arena=course.mode===0||course.mode===3
-  const follow=chase(s,reset,comfort,aspect),cut=reset
-  const frame=chaseFrame(follow,dist,fov,aspect)
-  yaw=cam===0&&arena?frame.yaw:reset||comfort?s[3]:yaw+angle(s[3]-yaw)*(1-Math.exp(-dt*10))
-  reset=false
-  let a=yaw+offset,dx=sin(a),dz=-cos(a),ox=-dz,oz=dx
-  const pt=(d:number,l:number,side=0)=>V(x+dx*d+ox*side,y+l,z+dz*d+oz*side)
-  let pos=pt(-dist,3.27+.36*h),target=pt(2.06,1.08+.28*h)
-  if(home){
-   let drift=comfort?0:sin(time*.19)
-   pos=pt(2.44+.028*drift,1.81+.016*drift,-2.05-.027*drift)
-   target=pt(narrow?1.035:1.161,1.795,-.02)
-   fov=narrow?42:Math.min(37,45/aspect)
-   camera.setViewOffset(innerWidth,innerHeight,-innerWidth*(narrow?.117:.191),narrow?innerHeight*.248:0,innerWidth,innerHeight)
-  }else{
-   camera.clearViewOffset()
-   if(cam===1){pos=pt(-9,7.2+.22*h);target=pt(2.7,.6);fov=51}
-   if(cam===2){
-    const seat=saddleView(actor.face.position,h,turn,look.head,comfort)
-    pos=pt(seat.forward,seat.up,seat.side)
-    target=pt(seat.forward+11.74,seat.up-1.02-.25*h,seat.side+seat.look)
-    fov=68
-   }
-   if(cam===3){pos=pt(1,1.25+.41*h,6.4);target=pt(.19,1.26+.74*h);fov=narrow?61:33}
-   if(cam===3&&bottomInset>0){
-    const half=Math.max(1.93/(1-bottomInset),2.04/aspect)
-    fov=2*Math.atan(half/6.4)*180/PI
-    target=pt(.15,1.285+.55*h)
-    camera.setViewOffset(innerWidth,innerHeight,0,.5*innerHeight*bottomInset,innerWidth,innerHeight)
-   }
-   if(cam===7){
-    pos=pt(stand.ahead,stand.up+.41*h,stand.side)
-    target=pt(stand.focus,1.26+.74*h)
-    fov=standLens(aspect,bottomInset)
-    if(bottomInset>0)camera.setViewOffset(innerWidth,innerHeight,0,.5*innerHeight*bottomInset,innerWidth,innerHeight)
-   }
-   if(cam===9){lift+=dt;const c=crane(course.circuit?.site??0,lift,aspect);pos=V(c.at[0],c.at[1],c.at[2]);target=V(c.to[0],c.to[1],c.to[2]);fov=c.fov}else lift=0
-   if(cam===6){
-    // Look from the side of the supporting foot. Keep the hoof and point
-    // of the shoulder above the transport on both screen orientations.
-    const half=Math.max(.93/(1-bottomInset),1.15/aspect)
-    fov=2*Math.atan(half/3.31)*180/PI
-    pos=pt(hindLens?-.98:.46,1.16+.79*h,hindLens?-3.31:3.31)
-    target=pt(hindLens?-.62:.47,.71+.80*h)
-    camera.setViewOffset(innerWidth,innerHeight,0,innerHeight*bottomInset*.5,innerWidth,innerHeight)
-   }
-   if(cam===8){
-    // A dedicated replay lens follows the rider's head in world space.
-    // Orbit changes the viewing direction without moving the target.
-    const face=actor.face.position
-    const anchor=face.clone().applyQuaternion(actor.root.quaternion).add(actor.root.position)
-    target=anchor.add(V(0,.004,0))
-    pos=target.clone().add(V(.54*dx+.88*ox,.142,.54*dz+.88*oz))
-    fov=2*Math.atan(Math.max(.215/(1-bottomInset),.203/aspect)/1.042)*180/PI
-    camera.setViewOffset(innerWidth,innerHeight,0,innerHeight*bottomInset*.5,innerWidth,innerHeight)
-   }
-   if(cam===4){
-    const roof=stops[course.circuit?.site??0].scene
-    const indoor=roof==='hall'||roof==='glass'
-    pos=pt(-.1,indoor?20:32);target=pt(0,0);fov=indoor?82:59
-   }
-   if(cam===5&&arena){
-    pos=pt(boom.ahead,0,boom.side)
-    pos.y=y+lensHeight(pos.x,pos.z,h)+waterLift(course,pos.x,pos.z)
-    target=pt(boom.focus,portraitFocus(h))
-    fov=portraitAngle(aspect,bottomInset)
-    if(bottomInset>0)camera.setViewOffset(innerWidth,innerHeight,0,.5*innerHeight*bottomInset,innerWidth,innerHeight)
-   }else if(cam===5){pos=pt(3.82,1.56+.4*h,-3.9);target=pt(.53,1.38+.65*h);fov=32}
-   if(cam===5&&bottomInset>0&&course.id==='school'){
-    // A side view of both hands and the shoulder line at the vertical.
-    const half=Math.max(1.04/(1-bottomInset),1.31/aspect)
-    pos=pt(.38,1.79+.76*h,3.68);target=pt(.31,1.80+.76*h)
-    fov=2*Math.atan(half/3.68)*180/PI
-    camera.setViewOffset(innerWidth,innerHeight,0,.5*innerHeight*bottomInset,innerWidth,innerHeight)
-   }
-   if(cam===5&&course.mode===1&&bottomInset>0){
-    // Keep the open right hand and helmet above the replay controls.
-    pos=pt(1.44,2.27,2.99);target=pt(.17,1.953)
-    fov=2*Math.atan(Math.max(.70/(1-bottomInset),.9/aspect)/3.26)*180/PI
-    camera.setViewOffset(innerWidth,innerHeight,0,.48*innerHeight*bottomInset,innerWidth,innerHeight)
-   }
-   if(cam===0&&!narrow){pos=pt(-dist,2.86+.39*h,.52);target=pt(2.5,1.42+.36*h,.47)}
-   if(cam===0&&narrow){pos=pt(-dist*1.17,4.2+.38*h);fov=57}
-   if(cam===0&&arena&&!narrow){
-    const {back,height:high}=frame
-    pos=pt(-back,high)
-    target=pt(2.5,high-frame.drop,follow.look)
-    // Leave the transport bar clear on replay.
-    if(bottomInset>0)camera.setViewOffset(innerWidth,innerHeight,0,innerHeight*bottomInset*.54,innerWidth,innerHeight)
-   }
-   if(cam!==2&&cam!==4&&cam!==8&&cam!==9&&course.mode!==2){
-    const xbound=course.mode===1?19.35:44.7,zmin=course.mode===1?-69.45:-59.6,zmax=course.mode===1?9.5:59.6
-    if(Math.abs(pos.x)>xbound||pos.z<zmin||pos.z>zmax)pos.y=Math.max(cam===7?stand.up:cam?3.69:2.74,pos.y)
-   }
-   if(cam===0||cam===2){
-    // Behind the horse the lens opens and drops back with the pace.
-    const near=cam===2?.35:1
-    lens=comfort?steadyLens:feel.sample(s,touchdown,optics.shake*(cam===2?.6:1))
-    fov+=lens.wide*optics.speed*near
-    pos.x-=dx*lens.back*optics.speed*near;pos.z-=dz*lens.back*optics.speed*near
-    pos.y+=lens.up;target.y+=lens.up*.4+lens.tilt*pos.distanceTo(target)
-   }else lens=steadyLens
-   pos.y=Math.max(.4+y,pos.y+tilt)
-   // Open country can rise beside the horse. Lift the lens until it clears
-   // the ground under it and on the way to the pair.
-   if(course.mode===2&&cam!==2&&cam!==8)for(const part of [1,.75,.5,.25]){
-    const at=target.y+(pos.y-target.y)*part,ground=heightOn(course,target.x+(pos.x-target.x)*part,-target.z-(pos.z-target.z)*part)
-    pos.y+=Math.max(0,ground+(part===1?1.1:.6)-at)/part
-   }
-  }
+  const {pos,target,home,narrow,cut,h,x,z,lens,fov:angle_}=crew.frame(course,actor,{s,dt,time,cam,comfort,dist,fov,bottomInset,touchdown,hindLens,turn,look})
+  fov=angle_
+  const aspect=camera.aspect
   // On a tall viewport retain enough foreground to show the ground down to the controls.
   // From the saddle the near plane passes in front of the rider's own face,
   // so the hands, the reins and the rider's shadow all stay in the picture.
@@ -308,7 +157,7 @@ export async function gameView(canvas:HTMLCanvasElement){
   land.selectSockets(camera,canvas.height)
   if(!home||!saved)land.relay?.update(r,actor.root,actor.rider,s[0],h,camera,travel)
   if(!home)reflection?.update(r,camera)
-  land.distant?.render(r,comparison?[actor.root,comparison.root]:[actor.root],x,z)
+  land.distant?.render(r,rival.root?[actor.root,rival.root]:[actor.root],x,z)
   // Software GL cannot develop the stadium on every frame of the menu.
   // It shows the same portrait, photographed beforehand at full quality.
   const still=home&&software
@@ -342,5 +191,5 @@ export async function gameView(canvas:HTMLCanvasElement){
   eye.updateMatrixWorld()
   picture!(sc,eye,shot)
  }
- return {optics,jolt:feel.jolt,takeOff:(...of:Parameters<NonNullable<typeof mark>>)=>mark?.(...of),get camera(){return camera},photograph,lend,models:()=>({full:model as T.Object3D,light:lightModel as T.Object3D|undefined}),backend,gpu,software,r,get reflection(){return reflection},listener:()=>({u:camera.position.x,v:-camera.position.z,rightX:camera.matrixWorld.elements[0],rightV:-camera.matrixWorld.elements[2]}),prepare,prepareGhost,showGhost,draw,syncInstances,resize,get scale(){return scale},get scene(){return sc},get actor(){return actor},get land(){return land},rotate:(x:number,y:number)=>{offset+=x;tilt=clip(tilt+y,-1.3,5)},reset:()=>{reset=true;offset=tilt=0}}
+ return {optics,jolt:crew.jolt,takeOff:(...of:Parameters<NonNullable<typeof mark>>)=>mark?.(...of),get camera(){return camera},photograph,lend,models:()=>({full:model as T.Object3D,light:lightModel as T.Object3D|undefined}),backend,gpu,software,r,get reflection(){return reflection},listener:()=>({u:camera.position.x,v:-camera.position.z,rightX:camera.matrixWorld.elements[0],rightV:-camera.matrixWorld.elements[2]}),prepare,prepareGhost,showGhost,draw,syncInstances,resize,get scale(){return scale},get scene(){return sc},get actor(){return actor},get land(){return land},rotate:crew.rotate,reset:crew.reset}
 }

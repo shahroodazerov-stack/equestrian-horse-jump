@@ -1,6 +1,6 @@
 # Contact at the bit · 0.10.255
 
-[Landing close-up](../evidence/circuit/bit-255/contact.mp4) · [Two profiles of the grey](../evidence/circuit/bit-255/detail.jpg) · [Chase view](../evidence/circuit/bit-255/0-985.jpg)
+[Landing close-up](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/bit-255/contact.mp4) · [Two profiles of the grey](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/bit-255/detail.jpg) · [Chase view](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/bit-255/0-985.jpg)
 
 Watch the bay after Athens Challenge fence 11. The rider gathers the reins while the lower lip moves beneath the bit. The recording starts at touchdown on tick 13258 and runs for 25 frames at 24 fps. It uses the replay pose, WebGL 2 and a diagnostic camera with the background hidden. In the paired images the earlier WebGL rendering is on the left and the revised WebGPU rendering is on the right. The chase view shows how little of the bridle is visible from behind the grey at tick 985 of Aegean lines.
 

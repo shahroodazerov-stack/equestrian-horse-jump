@@ -1,6 +1,6 @@
 # Grand Prix stable · 0.10.6
 
-[Compare six builds](../evidence/circuit/builds.jpg) · [Desktop picker](../evidence/circuit/stable.jpg) · [Phone picker](../evidence/circuit/stable-phone.jpg) · [Geometry and contact data](../evidence/circuit/conformation.json)
+[Compare six builds](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/builds.jpg) · [Desktop picker](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/stable.jpg) · [Phone picker](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/stable-phone.jpg) · [Geometry and contact data](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/conformation.json)
 
 Choose **Grand Prix**, select a venue and pick a portrait or use the **Horse** dropdown. The selected name, coat, handling and build appear together. Change the venue to keep that horse and switch to the new venue’s suggested footing. Use **Review round** to confirm the pair.
 

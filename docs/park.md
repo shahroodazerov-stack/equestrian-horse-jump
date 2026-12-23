@@ -1,8 +1,8 @@
 # The view beyond the rail · 0.10.9
 
-![Five views of the same moment, earlier build at left and current build at right](../evidence/circuit/park.jpg)
+![Five views of the same moment, earlier build at left and current build at right](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/park.jpg)
 
-The comparison spans two builds. The left column uses 0.10.7. The right column uses 0.10.9. The [intermediate comparison](../evidence/circuit/atmosphere.jpg) isolates the sky, hills and footing work in 0.10.8. Each pair uses the same camera, horse, schooling course, simulation tick 748 and Performance graphics. The frames were captured in Chromium with software WebGL 2.
+The comparison spans two builds. The left column uses 0.10.7. The right column uses 0.10.9. The [intermediate comparison](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/atmosphere.jpg) isolates the sky, hills and footing work in 0.10.8. Each pair uses the same camera, horse, schooling course, simulation tick 748 and Performance graphics. The frames were captured in Chromium with software WebGL 2.
 
 ## What to look for
 
@@ -18,7 +18,7 @@ Run `npm test` for the numerical suite. The park check covers the eight determin
 
 The ten-venue survey captured 34 Performance views. The recorded horse joint transforms at tick 748 matched 0.10.8 in all 34. The five comparison pairs use cameras 98 in Athens, 5 in Rome, 99 and 0 in Monaco and 99 in Rome.
 
-The [Cinematic captures from Rome, Monaco and Paris](../evidence/circuit/park-cinematic.jpg) use the 100-bone, 350,000-triangle horse. Ten views across these three sites checked the glass material and the presence of trees outside the open venues. Paris had no exterior trees. These checks ran on the final renderer.
+The [Cinematic captures from Rome, Monaco and Paris](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/park-cinematic.jpg) use the 100-bone, 350,000-triangle horse. Ten views across these three sites checked the glass material and the presence of trees outside the open venues. Paris had no exterior trees. These checks ran on the final renderer.
 
 The production build passed the numerical suite and all 35 file checks. A packaged Monaco run paused while the software renderer was also capturing the ten venues. The earlier test assumed the horse would be moving five seconds after the first keypress and timed out trying to pause an already paused game. The revised test waits for forward travel and checks the canter cue. Running separately from the venue survey, it reached 5.7 m/s and restored Vesper's replay after retirement and reload. The display interruption safeguard remains in place. Measure the first frame and check automatic pauses on slower devices.
 

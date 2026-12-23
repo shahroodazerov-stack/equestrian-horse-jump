@@ -1,6 +1,6 @@
 # Open rings and indoor halls · 0.10.148
 
-[Listen to four spaces](../evidence/circuit/reflections.mp3). Rome begins at 0 seconds, Athens at 5, Paris at 10 and Geneva at 15. Headphones help. All four use the same dry canter performance on grass. Each passage includes a short pause so the decay can be heard. The clips use the game’s Web Audio nodes offline at six times the normal amplitude without a crowd, commentary, music or master compressor.
+[Listen to four spaces](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/reflections.mp3). Rome begins at 0 seconds, Athens at 5, Paris at 10 and Geneva at 15. Headphones help. All four use the same dry canter performance on grass. Each passage includes a short pause so the decay can be heard. The clips use the game’s Web Audio nodes offline at six times the normal amplitude without a crowd, commentary, music or master compressor.
 
 The first upload at 4950.6–4957.6 seconds has a subdued hoof rhythm, a sharp near landing, a rider call and then a crowd swell. The second at 42.3–49.3 seconds has much closer footfalls and breath with distinct spaces between the contacts. These are listening references. The original broadcasts are absent from the game.
 

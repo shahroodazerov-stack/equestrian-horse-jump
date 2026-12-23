@@ -1,6 +1,6 @@
 # The moving jaw · 0.10.172
 
-[Watch the turn around the muzzle](../evidence/circuit/lips.mp4) · [Compare the same four poses](../evidence/circuit/lips.jpg)
+[Watch the turn around the muzzle](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/lips.mp4) · [Compare the same four poses](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/lips.jpg)
 
 Watch the third column. Previously a black loop appeared under the jaw in flight. The lower part of the muzzle still took up to 16.5% of its movement from the torso on the full source mesh. The lip line and whiskers followed the head while the chin pulled away.
 

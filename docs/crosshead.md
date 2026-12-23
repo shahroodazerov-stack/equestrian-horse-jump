@@ -2,7 +2,7 @@
 
 The night final in horse1.mp4 at 1:34:25–1:34:42 sets the colour and contrast reference. The riding view in horse2.mp4 at 37.5–41.5 seconds keeps the fence easy to read between the tall masts. The precise lamp design is original.
 
-[Both banks at replay zoom](../evidence/circuit/lamps-281/reflectors.jpg) · [Schooling from the saddle](../evidence/circuit/lamps-281/bank.mp4)
+[Both banks at replay zoom](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/lamps-281/reflectors.jpg) · [Schooling from the saddle](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/lamps-281/bank.mp4)
 
 The upper row shows the warmer bank and the lower row shows the cooler bank. From left to right the crops are 0.10.280 WebGL 2, 0.10.281 WebGL 2 and 0.10.281 WebGPU. These are diagnostic lenses aimed at the glow of each bank. The target shifts slightly with the new reflector depth. The clip stacks a crop of the previous WebGL 2 view above the revision at Performance detail, ticks 585 through 717 in steps of 12. The offline replay runs at 10 fps.
 

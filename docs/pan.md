@@ -1,6 +1,6 @@
 # Trackside camera motion · 0.10.54
 
-[Watch the Athens comparison](../evidence/circuit/pan.mp4). The top view is 0.10.53 and the bottom is 0.10.54. Watch the far rail and the crowd behind the rider's sleeve. Both are matching crops from the third Challenge fence, sampled every six simulation ticks and shown at 60% speed. These are 14 frames of Cinematic software WebGL 2 with compact scenery.
+[Watch the Athens comparison](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/pan.mp4). The top view is 0.10.53 and the bottom is 0.10.54. Watch the far rail and the crowd behind the rider's sleeve. Both are matching crops from the third Challenge fence, sampled every six simulation ticks and shown at 60% speed. These are 14 frames of Cinematic software WebGL 2 with compact scenery.
 
 In the long competition recording at 1:24:19–1:24:20.8, the camera follows the bay into a rightward run. The crowd streaks behind the rider as the camera pans. The forward water approach in the second video at 0:36–0:39 needs the distant next fence to remain legible. The Follow, Tactical, Rider and Overhead views keep their existing optics. Close-up still uses the portrait focus pass.
 

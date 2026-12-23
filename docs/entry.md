@@ -25,4 +25,4 @@ Serve each staged build separately. These tests use the production page, with no
     BASE=http://127.0.0.1:4366/game/ node tests/brief-ready.mjs
     BASE=http://127.0.0.1:4366/game/ node tests/startup.mjs
 
-The raw [timing records](../evidence/checks/ready949.json) in Git include browser callback gaps, long tasks and graphics calls. The separate [live recording](release.md) includes the original game mix and recording overhead. Its frame sampler starts after the riding display appears, so it excludes most setup. The timings here are independent of the motion references. No new video segments were used for this performance change.
+The raw [timing records](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/checks/ready949.json) in Git include browser callback gaps, long tasks and graphics calls. The separate [live recording](release.md) includes the original game mix and recording overhead. Its frame sampler starts after the riding display appears, so it excludes most setup. The timings here are independent of the motion references. No new video segments were used for this performance change.

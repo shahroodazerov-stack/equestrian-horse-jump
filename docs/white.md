@@ -1,6 +1,6 @@
 # Bright sand in Monaco · 0.10.176
 
-[Compare the approach, jump, landing and turn](../evidence/circuit/white.jpg). The first row is WebGL 2 Cinematic at 0.10.174. The second is WebGPU Cinematic at 0.10.174. The last is WebGPU Cinematic at 0.10.176. A distant flower detail change also landed between the two builds. Look left of the horse in the first column. In the middle row the brightest grains almost merge into the ground.
+[Compare the approach, jump, landing and turn](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/white.jpg). The first row is WebGL 2 Cinematic at 0.10.174. The second is WebGPU Cinematic at 0.10.174. The last is WebGPU Cinematic at 0.10.176. A distant flower detail change also landed between the two builds. Look left of the horse in the first column. In the middle row the brightest grains almost merge into the ground.
 
 The WebGPU Cinematic image now retains the bright end of the lighting range through blur, then compresses the peaks before display conversion. The curve starts at 0.59 in linear light. Colour approaches white gradually as the source gets brighter. WebGL 2 uses this shape on supported floating-point targets before blur and occlusion. The order still differs.
 

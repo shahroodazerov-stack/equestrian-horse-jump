@@ -1,6 +1,6 @@
 # The neck in extension · 0.10.142
 
-[Watch the neck through takeoff](../evidence/circuit/cervical.mp4)
+[Watch the neck through takeoff](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/cervical.mp4)
 
 The left side shows the previous shape. On the right, watch the line rising from the shoulder toward the angle of the jaw. As the poll reaches forward, the lower band stands out and the upper lateral neck flattens a little. The correction follows the neck angle relative to the thorax. Banking on its own cannot trigger the effect. A relative surface displacement and its normal correction run on the body and the short guard hairs in full and Cinematic detail. Compact geometry keeps the prior motion.
 

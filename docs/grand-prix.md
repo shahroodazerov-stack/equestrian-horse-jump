@@ -17,13 +17,13 @@ Each city opens with a [Masters round of 18–20 efforts](masters.md) and retain
 | Geneva | Palexpo | Indoor trusses, suspended light banks and Swiss banners | Sand |
 | London | Royal Hospital | Brick wings, cupola and columned porticos under evening light | Sand |
 
-[Compare the ten settings](../evidence/circuit/venues.jpg) and [six horses](../evidence/circuit/horses.jpg). In the horse sheet, read left to right by row for Selene, Mistral, Vesper, Thalia, Orion and Sienna. The venue sheet uses Performance and the horse sheet uses Cinematic. The wide shots use a fixed survey camera for comparison. The portrait shots use the game camera.
+[Compare the ten settings](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/venues.jpg) and [six horses](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/horses.jpg). In the horse sheet, read left to right by row for Selene, Mistral, Vesper, Thalia, Orion and Sienna. The venue sheet uses Performance and the horse sheet uses Cinematic. The wide shots use a fixed survey camera for comparison. The portrait shots use the game camera.
 
 Choose a portrait or use the Horse list to change mounts. [Compare current builds](stable.md) and [watch the six horses canter and turn](carriage.md). The earlier horse sheet documents coat colours before the body changes.
 
 Thalia and dapple grey Selene use the balanced profile. Orion and buckskin Mistral use the longer stride. Sienna and seal brown Vesper use the shorter stride. Each pair shares a rider and motion rig. The new colours are painted into a separate geometry attribute in the resting pose, so they stay attached during movement. WebGL 2 adds the hair and sweat pass. The sand grid spans the jumping rail, with pressed impressions, grit and sand impacts. Footing does not alter the simulation's traction coefficients or scoring.
 
-[Compare the first jump at all ten sites](../evidence/circuit/opening-jumps.jpg). The [fence study](wings.md) describes the three Athens designs and the nine additional venue designs.
+[Compare the first jump at all ten sites](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/opening-jumps.jpg). The [fence study](wings.md) describes the three Athens designs and the nine additional venue designs.
 
 ## Competition film study
 
@@ -40,13 +40,13 @@ For horse1.mp4 the overview sampled 00:00–29:59 at one frame per minute, 30:00
 | horse2 · 00:13.12–00:14.81 | 6 fps | Chase view of a grey horse. The croup catches light while the turf stays muted. |
 | horse2 · 00:18–00:21.2 | 4 fps | Paired pale guide marks bend down the lane. The grey tail crosses the hindquarters as the rider and camera follow the line. |
 
-The [0.10.1 study](markopoulo.md) continues the film review with a daylight pan, the grey horse crossing into shade and two passages under lights. It includes [both surfaces at all ten venues](../evidence/circuit/footing.jpg).
+The [0.10.1 study](markopoulo.md) continues the film review with a daylight pan, the grey horse crossing into shade and two passages under lights. It includes [both surfaces at all ten venues](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/footing.jpg).
 
 [Timing end](timing-end.md) follows the pan at 1:28:04 into the rail view at 1:28:11. In Athens, look past the first jump from Follow to see the live video board to the left of the yellow control building. The elapsed time and faults appear separately to its right.
 
 ## Scenery
 
-[See the outdoor planting and galleries](park.md) and [compare five angles with the earlier build](../evidence/circuit/park.jpg). The [course guide](tour.md) lists all main rounds, sprints and time allowances.
+[See the outdoor planting and galleries](park.md) and [compare five angles with the earlier build](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/park.jpg). The [course guide](tour.md) lists all main rounds, sprints and time allowances.
 
 ## Verification and next work
 

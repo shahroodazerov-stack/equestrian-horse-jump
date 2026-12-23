@@ -1,6 +1,6 @@
 # Hoof contact and release · 0.10.27
 
-[Listen to the four pairs](../evidence/circuit/footing-mix.mp3)
+[Listen to the four pairs](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/footing-mix.mp3)
 
 Each pair plays the previous mix first. The timings come from the simulation. Each excerpt contains 3.5 seconds of game audio followed by half a second of silence. Both clips within a pair use the same playback gain. For listening, the gains are 15× for walk, 10× for trot, 6× for canter and 5× for gallop.
 

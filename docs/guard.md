@@ -1,6 +1,6 @@
 # Tail tips against the rail
 
-[Watch the compact horse pass the white rail](../evidence/circuit/guard.mp4). Above is the old tail. Below, a separate layer of softer hairs at the edge lets some of the background show through. The difference is easiest to see against the rail in the middle of the clip. The main locks remain quite pointed.
+[Watch the compact horse pass the white rail](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/guard.mp4). Above is the old tail. Below, a separate layer of softer hairs at the edge lets some of the background show through. The difference is easiest to see against the rail in the middle of the clip. The main locks remain quite pointed.
 
 In the second upload around 11–13 seconds the tail reads as a continuous mass with a broken outline as the horse moves away. In the competition at 54:21–54:23.6 the tail swings clear during a change of direction. The source resolution and broadcast angle give a silhouette reference. They do not resolve the individual hairs.
 

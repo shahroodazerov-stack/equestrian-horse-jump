@@ -8,8 +8,8 @@ Each fixed assembly now shades its own vertex colours at course setup. The bake 
 
 | Software renderer | Game camera | Inspection camera |
 | --- | --- | --- |
-| WebGL2 Performance, night on grass | [Trackside](../evidence/circuit/contact-shade-350/playgl.mp4) | [Right wing](../evidence/circuit/contact-shade-350/detailgl.mp4) |
-| WebGPU Balanced, daylight on sand | [Follow](../evidence/circuit/contact-shade-350/playgpu.mp4) | [Right wing](../evidence/circuit/contact-shade-350/detailgpu.mp4) |
+| WebGL2 Performance, night on grass | [Trackside](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/contact-shade-350/playgl.mp4) | [Right wing](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/contact-shade-350/detailgl.mp4) |
+| WebGPU Balanced, daylight on sand | [Follow](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/contact-shade-350/playgpu.mp4) | [Right wing](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/contact-shade-350/detailgpu.mp4) |
 
 Earlier build left, new build right. Thalia on a clear round. Each pair follows 15 successive samples at six tick intervals, played at 20 fps. Heading, score, tick, game camera submissions and triangle counts matched. Look at the undersides of the eaves and the narrow spaces between the houses. The posts and broad wall faces still look flat.
 

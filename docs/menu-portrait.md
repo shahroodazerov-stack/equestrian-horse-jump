@@ -1,6 +1,6 @@
 # Opening portrait · 0.10.61
 
-[Packaged opening screen at 960 × 540](../evidence/circuit/idle.jpg). On short laptop and tablet screens the buttons previously overlapped Thalia's eye. They now stack below the title at widths above 760 px, heights from 480 to 590 px and aspect ratios of at least 1.1. The stack also fits a seventh button for an ongoing championship.
+[Packaged opening screen at 960 × 540](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/idle.jpg). On short laptop and tablet screens the buttons previously overlapped Thalia's eye. They now stack below the title at widths above 760 px, heights from 480 to 590 px and aspect ratios of at least 1.1. The stack also fits a seventh button for an ongoing championship.
 
 ## Software WebGL 2
 

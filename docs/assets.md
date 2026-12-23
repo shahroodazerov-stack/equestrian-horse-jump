@@ -37,6 +37,7 @@ The builders live in [tools/assets](../tools/assets). Each file starts with the 
 | Folder | Builder |
 | --- | --- |
 | `horse/` | `tools/assets/horse` fits the body, unwraps it, lays the hair, sews the tack and writes the maps |
+| `horse/form.webp`, `horse/pigment.webp`, `horse/plaits.glb` | `muscle.py`, `pigment.py` and `plaits.py` in `tools/assets/horse`, from the finished body (`bound.py` reads it back) |
 | `rider/`, `crowd/` | `tools/assets/people` poses the figures, simulates and sews their clothes, and pictures the crowd from several sides |
 | `crowd/horses*` | `tools/assets/horse/cards.mjs` pictures the game’s horses from twelve sides in each beat of the walk, trot and canter |
 | `trees/`, `flora/` | `tools/assets/plants` |

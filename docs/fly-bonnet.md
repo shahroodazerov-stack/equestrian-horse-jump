@@ -6,8 +6,8 @@ The knit follows ten sections over the skull. Two cords trace the lower edge. A 
 
 | View | WebGL2 | WebGPU |
 |---|---|---|
-| Saddle | [Approach](../evidence/circuit/bonnet-339/seatgl.mp4) | [Approach](../evidence/circuit/bonnet-339/seatgpu.mp4) |
-| Detail | [Moving around the brow](../evidence/circuit/bonnet-339/browgl.mp4) | [Moving around the brow](../evidence/circuit/bonnet-339/browgpu.mp4) |
+| Saddle | [Approach](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/bonnet-339/seatgl.mp4) | [Approach](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/bonnet-339/seatgpu.mp4) |
+| Detail | [Moving around the brow](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/bonnet-339/browgl.mp4) | [Moving around the brow](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/bonnet-339/browgpu.mp4) |
 
 Compare 0.10.338 left and 0.10.339 right, Athens Schooling at night on grass. Both views use the same contact replay poses at ticks 557–689, stepping by 12. The second lens travels from the front to the side with the saddle camera’s rider visibility setting. Each Performance panel is 720 × 405 with the final row removed. These 10 fps samples use SwiftShader and do not measure display performance.
 

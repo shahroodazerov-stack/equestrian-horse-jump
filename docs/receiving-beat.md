@@ -1,6 +1,6 @@
 # The first forefoot takes weight · 0.10.108
 
-[Compare both descents at quarter speed](../evidence/circuit/receiving-beat.mp4) · [Measurements from all ten courses](../evidence/circuit/receiving-beat.json)
+[Compare both descents at quarter speed](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/receiving-beat.mp4) · [Measurements from all ten courses](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/receiving-beat.json)
 
 Watch the top of the shoulder as the lead leg stretches forward. The upper row shows the previous pose. The lower row carries the croup a little higher while the forehand takes the load. The two rows sample the same Athens Challenge effort at 60 Hz from ticks 792 to 878, played back at 15 fps. The neutral setting uses the Cinematic mesh and WebGL software rendering to isolate the change.
 

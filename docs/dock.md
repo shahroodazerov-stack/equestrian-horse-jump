@@ -1,10 +1,10 @@
 # Hindquarters and landing · 0.10.11
 
-[Watch the same two jumps in both builds](../evidence/circuit/dock.mp4)
+[Watch the same two jumps in both builds](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/dock.mp4)
 
 The top half shows 0.10.10 and the bottom shows 0.10.11. The first ride follows Selene in Athens on grass. The second follows Thalia in Monaco on sand. The Performance camera, course and riding inputs match at every frame. Both runs finished clear. The five-second comparison plays at 24 fps with the contact and tack sounds from the game. The audio is unchanged and omits the crowd and music.
 
-![Side view of the old and new landing in Monaco](../evidence/circuit/dock.jpg)
+![Side view of the old and new landing in Monaco](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/dock.jpg)
 
 ## Motion reference
 

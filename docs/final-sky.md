@@ -2,7 +2,7 @@
 
 The night final in horse1.mp4 opens with a zoom out from the moon at 1:34:25–1:34:34. Its warm face stays clear above the cooler flags and lights. From the riding camera, the priorities are a stable horizon and a clear view of the next fence, as in the approach at 37–41 seconds of horse2.mp4.
 
-[Opening view before and after](../evidence/circuit/moon-280/start.jpg) · [First fence from the saddle](../evidence/circuit/moon-280/saddle.mp4) · [WebGL 2 wide view](../evidence/circuit/moon-280/0-12.jpg) · [WebGPU long lens](../evidence/circuit/moon-280/0-11.jpg)
+[Opening view before and after](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/moon-280/start.jpg) · [First fence from the saddle](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/moon-280/saddle.mp4) · [WebGL 2 wide view](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/moon-280/0-12.jpg) · [WebGPU long lens](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/moon-280/0-11.jpg)
 
 Choose Athens, Floodlights and the saddle camera. The moon sits above the open end of the arena. The two extra camera views use 26° and 4.6° diagnostic lenses to inspect the sky. The clip follows a Schooling replay through the first fence, WebGL 2 Performance ticks 585–717 in steps of 12, played at 10 fps. The sequence is rendered offline.
 

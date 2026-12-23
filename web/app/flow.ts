@@ -1,0 +1,91 @@
+import {tr} from '../../content/text'
+import {land,leave,move,tab as turnTab} from '../focus'
+import {pressed} from '../tackroom'
+import {btn,panel,ui} from '../ui'
+import {answer,on} from './actions'
+import {primary,toast} from './format'
+import {input,relabelPage} from './input'
+import {career} from './pages/career'
+import {goHome} from './pages/home'
+import {results} from './pages/results'
+import {calibrate} from './pages/settings'
+import {closeBarn} from './pages/stable'
+import {cancelPreview,discardDraw,finishPresentation} from './preview'
+import {tell} from './ride/listen'
+import {saveClip,seek} from './ride/replay'
+import {stopPulse} from './ride/ride'
+import {screenOf} from './screens'
+import {app,canvas} from './state'
+export function page(name:string,back='home'){
+ if(app.screen==='stable')closeBarn()
+ leave(app.screen);app.photo?.end();app.photo=undefined;if(app.filming)void saveClip()
+ discardDraw()
+ stopPulse()
+ cancelPreview()
+ if(name!=='brief')app.primed=undefined
+ if(app.screen==='riding'&&['results','bow'].includes(name))app.audio.endRide()
+ if(app.calibrating||name==='riding'||name==='replay'||app.screen==='replay'||app.screen==='salute'||app.screen==='results'||(app.screen==='riding'&&!['results','bow'].includes(name)))app.audio.clear()
+ app.calibrating=0
+ if(['riding','replay'].includes(app.screen)&&!['pause','riding'].includes(name))tell.leave()
+ app.reel=undefined;if(app.view)app.view.optics.side=0
+ app.opening=false;app.openUntil=0;app.directed=undefined
+ finishPresentation();app.screen=name;app.backPage=back;input.clear();input.capture='';app.noticeUntil=0;app.modeHint='';canvas.style.cursor='';document.querySelector('.notice')?.remove()}
+export function confirmation(name:string,title:string,desc:string,act:string,yes:string,back='pause'){
+ page(name,back);panel(title,'','<p>'+desc+'</p>',primary(act,yes)+btn('back',tr`Cancel`),false,'')
+}
+function go(name:string){
+ if(name.startsWith('c-'))career.act(name)
+ else (screenOf(name)?.open??goHome)()
+}
+// After a change of page the cursor of a keyboard or controller waits on the
+// line the player is most likely to want.
+export function action(a:string){
+ const from=app.screen
+ perform(a)
+ if(app.screen!==from||a.startsWith('tab')&&!a.startsWith('tab-')){
+  if(input.device==='pad')relabelPage()
+  // In a replay the arrows step through time until Up or Down asks for the controls.
+  if(app.screen==='replay')app.byHand=false
+  if(app.byHand&&!['riding','walk','boot'].includes(app.screen))land(app.screen)
+ }
+}
+function perform(a:string){
+ if(a==='calibrate'){calibrate();return}
+ if(!a)return
+ if(app.photo){
+  if(a==='shutter')void app.photo.shutter()
+  else if(a==='back'||a==='pause'||a==='padstart'){app.photo.end();app.photo=undefined;app.lastView=0}
+  else if(a==='enter')(document.activeElement as HTMLElement)?.click()
+  else if(a.startsWith('go-')){app.byHand=true;move(a.slice(3) as 'up')}
+  return
+ }
+ if(app.screen==='bow'){
+  if(['back','sheet','enter','padstart','pause'].includes(a))results()
+  return
+ }
+ if(career.act(a))return
+ if(app.screen==='stable'&&/^(fit-|mount\d|horse\d|pad(prev|next))/.test(a)){pressed(a);app.lastView=0;return}
+ answer(a)
+}
+export async function unlock(){await app.audio.unlock();app.audio.set(app.cfg)}
+// What the buttons do.
+on('enter',()=>{
+ let b=document.activeElement as HTMLElement
+ if(ui.contains(b)&&b.matches('button,input,select,a.kit'))b.click()
+ else (ui.querySelector('.primary') as HTMLButtonElement||ui.querySelector('button:not(.crumb)') as HTMLButtonElement)?.click()
+})
+on('go-*',(_,a)=>{app.byHand=true;move(a.slice(3) as 'up')})
+on('tab-prev tab-next',(_,a)=>{app.byHand=true;turnTab(a==='tab-prev'?-1:1)})
+on('pad-x pad-y',(_,a)=>{if(app.screen==='replay')action(a==='pad-x'?'play':'cam')})
+on('centre',()=>app.view.reset())
+on('padstart',()=>action(app.screen==='pause'?'continue':'enter'))
+on('back',()=>{
+ if(app.screen==='home')return
+ if(app.screen==='walk'&&app.guideFrom==='pause'){app.view.draw(app.run.s,0,app.run.s[0]/120,app.cam,true,app.cfg.dist,app.cfg.fov,0,0,app.run.sinceTouchdown(),false,false,app.run.prepared,app.run.leanAt(),app.run.lookAt(),app.run.rec.version,app.run.travelAt(),app.run.shoesAt(),app.run.rails)}
+ if(app.screen==='replay'&&app.backPage==='results'){seek(app.run.rec.ticks);app.view.draw(app.run.s,0,app.run.s[0]/120,3,true,app.cfg.dist,app.cfg.fov,0,0,app.run.sinceTouchdown(),false,false,app.run.prepared,app.run.leanAt(),app.run.lookAt(),app.run.rec.version,app.run.travelAt(),app.run.shoesAt(),app.run.rails)}
+ go(app.backPage)
+})
+on('reload',()=>location.reload())
+on('gl',()=>{let url=new URL(location.href);url.searchParams.set('graphics','gl');location.replace(url.href)})
+on('full',()=>{if(window.desktop)window.desktop.fullscreen();else if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen?.().catch(()=>toast(tr`Full screen unavailable in this view.`))})
+on('quit',()=>window.desktop?.quit())

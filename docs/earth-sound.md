@@ -1,6 +1,6 @@
 # A gallop on packed earth · 0.10.121
 
-[Listen to both gallops](../evidence/circuit/earth-sound.mp3). The original begins immediately. The new mix starts at 6.5 seconds after a short gap. Both use the same straight acceleration and fivefold listening gain. Listen for the separation of the four contacts and the quieter grit after the initial weight. The test includes the horse and rider events, without the ambient track or competition announcer.
+[Listen to both gallops](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/earth-sound.mp3). The original begins immediately. The new mix starts at 6.5 seconds after a short gap. Both use the same straight acceleration and fivefold listening gain. Listen for the separation of the four contacts and the quieter grit after the initial weight. The test includes the horse and rider events, without the ambient track or competition announcer.
 
 The old low thump and the delayed grit merged at gallop. The new earth mix puts more weight into the start, allows a short grain sound to follow and varies that envelope with the selected impact and hoof pair. This uses the existing game sound bank. No extra samples or generation credits were used.
 

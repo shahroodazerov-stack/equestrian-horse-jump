@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import {BeatClock,RideClock,type Hit,type Timbre,horizon} from '../web/impacts'
 type Batch=[number,number,[number,Timbre,number,number][]]
 for(const version of ['before','after']){
- const {dispatch}:{dispatch:Batch[]}=JSON.parse(readFileSync('evidence/circuit/pulse-'+version+'.json','utf8'))
+ const {dispatch}:{dispatch:Batch[]}=JSON.parse(readFileSync('tests/fixtures/earlier/pulse-'+version+'.json','utf8'))
  const peaks=[]
  for(const clock of [new BeatClock(),new RideClock()]){
   let last:{tick:number,time:number}|undefined,count=0

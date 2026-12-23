@@ -1,6 +1,6 @@
 # Under the visor · 0.10.40
 
-[Play the matched approach and landing](../evidence/circuit/visor-focus.mp4) · [Inspect the full scenery](../evidence/circuit/visor-focus.jpg)
+[Play the matched approach and landing](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/visor-focus.mp4) · [Inspect the full scenery](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/visor-focus.jpg)
 
 The upper pane shows the previous lens. The lower pane uses the new one. Watch the top rail pass behind the helmet as the rider comes back up. The motion comparison uses compact scenery and the Cinematic pair in Athens, 36 samples at five simulation ticks per frame, encoded at 24 fps without sound. The baseline is 0.10.38. The intervening Portrait adjustment affects camera 5 only. The stills compare the same two versions at tick 691.
 

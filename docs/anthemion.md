@@ -1,6 +1,6 @@
 # Athens fan oxer · 0.10.327
 
-[WebGL2 approach](../evidence/circuit/anthemion-327/gl.mp4) · [WebGPU approach](../evidence/circuit/anthemion-327/gpu.mp4)
+[WebGL2 approach](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/anthemion-327/gl.mp4) · [WebGPU approach](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/anthemion-327/gpu.mp4)
 
 At 5927.02–5928.32 seconds in horse1.mp4 the dark bay clears an orange spread. The end view separates the two pairs of wings. The outer silhouette flares above a curled foot. The new Schooling fence 2 uses an original seven-leaf palmette on each standard, with a rib along each leaf, a scroll and a stepped base. The clip gives the general proportions. Fine ornament and paint colours are estimates. The view from behind in horse2.mp4 at 60–64 seconds guided the check for unobstructed space around the horse.
 

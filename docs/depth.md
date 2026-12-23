@@ -1,8 +1,8 @@
 # WebGPU contact shadows · 0.10.141
 
-[Follow over the first vertical](../evidence/circuit/depth.mp4) · [WebGL 2 method](contact-light.md)
+[Follow over the first vertical](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/depth.mp4) · [WebGL 2 method](contact-light.md)
 
-![Before and after on the same Grandstand and Close-up frames](../evidence/circuit/depth.jpg)
+![Before and after on the same Grandstand and Close-up frames](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/depth.jpg)
 
 On the right, look for shade under the pad, inside the folds of the front legs, around the boot and just inside the collar. The WebGPU Cinematic cameras now measure nearby obstructions from depth. The other quality modes and the WebGL 2 renderer are unchanged. The moving example covers ticks 625 through 795 of the school replay in Athens. The clip was assembled from 18 frames at 12 samples per game second. It uses a Cinematic horse with simplified scenery and no HUD. The paired stills use full scenery.
 

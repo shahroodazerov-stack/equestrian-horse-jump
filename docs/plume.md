@@ -1,6 +1,6 @@
 # Tail movement and fence planting · 0.10.17
 
-[Watch the approach in slow motion](../evidence/circuit/plume.mp4) · [Compare full rider views](../evidence/circuit/planting.jpg) · [Motion measurements](../evidence/circuit/plume.json)
+[Watch the approach in slow motion](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/plume.mp4) · [Compare full rider views](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/planting.jpg) · [Motion measurements](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/plume.json)
 
 The film follows the same Athens Challenge ride at half speed. Build 0.10.15 is on the left, 0.10.17 on the right. The still puts the earlier build above the new one. The camera, mount, jump, recording inputs and Performance profile match. The gallery shadows introduced in 0.10.16 are also present. The footage comes from the WebGL game.
 

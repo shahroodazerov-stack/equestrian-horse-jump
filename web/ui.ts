@@ -1,3 +1,4 @@
+import {say,tr} from '../content/text'
 const paths:Record<string,string>={
  ride:'M7 4l12 8-12 8z',right:'M5 12h14m-6-6 6 6-6 6',chev:'m9 6 6 6-6 6',back:'M19 12H5m6-6-6 6 6 6',
  cup:'M7 3h10v6a5 5 0 0 1-10 0V3Zm0 2H3v2a5 5 0 0 0 5 5m9-7h4v2a5 5 0 0 1-5 5m-4 2v5m-5 2h10m-7-2h4',
@@ -13,14 +14,14 @@ export const icon=(k:string)=>'<svg viewBox="0 0 24 24" aria-hidden="true" class
 export const ui=document.getElementById('ui')!,live=document.getElementById('live')!
 export const el=(q:string)=>document.getElementById(q)!
 export const announce=(txt:string)=>{live.textContent=txt}
-export const btn=(id:string,txt:string,cl='secondary',ico='')=>`<button class="${cl}" data-act="${id}">${txt}${ico?icon(ico):''}</button>`
-export const only=(id:string,k:string,desc:string)=>`<button class="iconbtn" data-act="${id}" title="${desc}" aria-label="${desc}">${icon(k)}</button>`
-export const choice=(id:string,title:string,desc:string,on=false,side='')=>btn(id,`<div><h3>${title}</h3><small>${desc}</small></div>${side?`<em>${side}</em>`:''}`,'choice'+(on?' selected':''))
-export const row=(id:string,name:string,heading:string,side='')=>btn(id,`<div><strong>${name}</strong>${heading?`<small>${heading}</small>`:''}</div>${side?`<em>${side}</em>`:''}`,'selectrow')
-export const tabs=(arr:string[],selected:number,id:string,main=false)=>`<div class="tabs"${main?' data-main':''}>`+arr.map((n,i)=>`<button class="tab${selected===i?' active':''}" data-act="${id+i}" aria-pressed="${selected===i}">${n}</button>`).join('')+'</div>'
+export const btn=(id:string,txt:string,cl='secondary',ico='')=>`<button class="${cl}" data-act="${id}">${say(txt)}${ico?icon(ico):''}</button>`
+export const only=(id:string,k:string,desc:string)=>`<button class="iconbtn" data-act="${id}" title="${say(desc)}" aria-label="${say(desc)}">${icon(k)}</button>`
+export const choice=(id:string,title:string,desc:string,on=false,side='')=>btn(id,`<div><h3>${say(title)}</h3><small>${say(desc)}</small></div>${side?`<em>${say(side)}</em>`:''}`,'choice'+(on?' selected':''))
+export const row=(id:string,name:string,heading:string,side='')=>btn(id,`<div><strong>${say(name)}</strong>${heading?`<small>${say(heading)}</small>`:''}</div>${side?`<em>${side}</em>`:''}`,'selectrow')
+export const tabs=(arr:string[],selected:number,id:string,main=false)=>`<div class="tabs"${main?' data-main':''}>`+arr.map((n,i)=>`<button class="tab${selected===i?' active':''}" data-act="${id+i}" aria-pressed="${selected===i}">${say(n)}</button>`).join('')+'</div>'
 // What the buttons in reach do on this page. The marks follow the device in
 // the player's hands.
-export const legend={back:'<kbd>Esc</kbd>',more:''}
+export const legend={back:`<kbd>${tr`Esc`}</kbd>`,more:''}
 export function relabel(back:string,more:string){
  legend.back=back;legend.more=more
  ui.querySelectorAll('.crumb i').forEach(e=>e.innerHTML=back)
@@ -35,18 +36,18 @@ ui.addEventListener('error',e=>{
  if(i.dataset.spare)i.style.visibility='hidden'
  else{i.dataset.spare='1';i.src='./venues/'+(at[1]?'country':'0'+(at[2]??''))+'.webp'}
 },true)
-const settings:Record<string,string>={Championships:'night',Training:'0','Cross-country school':'country',Stable:'dressage','Start list':'1','Final standings':'1',Replays:'6'}
-export function panel(title:string,kicker:string,body:string,actions='',wide=false,back='Back',photo=settings[title]??'',kind=''){
- const foot=back||actions?`<footer class="bar"><div class="actions">${actions}</div><div class="legend"><span>${legend.more}</span>${back?`<button class="crumb" data-act="back"><i>${legend.back}</i>${back}</button>`:''}</div></footer>`:''
- ui.innerHTML=`<div class="cover panel ${wide?'wide':''} ${photo?'':'over'} ${kind}">${photo?`<img class="ground" alt="" src="./venues/${photo}.webp">`:''}<section class="sheet"><header><h2>${title}</h2>${kicker?`<div class="kicker">${kicker}</div>`:''}</header><div class="body click">${body}</div>${foot}</section></div>`
- announce(title)
+const settings:Record<string,string>={[tr`Championships`]:'night',[tr`Training`]:'0','Cross-country school':'country',[tr`Stable`]:'dressage','Start list':'1','Final standings':'1',[tr`Replays`]:'6'}
+export function panel(title:string,kicker:string,body:string,actions='',wide=false,back=tr`Back`,photo=settings[title]??'',kind=''){
+ const foot=back||actions?`<footer class="bar"><div class="actions">${actions}</div><div class="legend"><span>${legend.more}</span>${back?`<button class="crumb" data-act="back"><i>${legend.back}</i>${say(back)}</button>`:''}</div></footer>`:''
+ ui.innerHTML=`<div class="cover panel ${wide?'wide':''} ${photo?'':'over'} ${kind}">${photo?`<img class="ground" alt="" src="./venues/${photo}.webp">`:''}<section class="sheet"><header><h2>${say(title)}</h2>${kicker?`<div class="kicker">${say(kicker)}</div>`:''}</header><div class="body click">${body}</div>${foot}</section></div>`
+ announce(say(title))
 }
 export function filesLink(){
- return document.documentElement.dataset.kit && navigator.onLine ? '<a href="./kit/" target="_blank" class="kit" rel="noopener">Game files ↗</a>' : ''
+ return document.documentElement.dataset.kit && navigator.onLine ? `<a href="./kit/" target="_blank" class="kit" rel="noopener">${tr`Game files ↗`}</a>` : ''
 }
 export type Front={first?:string,career?:string,quick?:string,quit?:boolean}
 export function home(active:string,mute:boolean,nosave:boolean,front:Front={}){
- const nav=(id:string,name:string,note='')=>btn(id,name+(note?`<small>${note}</small>`:''),'navitem')
- ui.innerHTML=`<div class="cover home"><h1>The Last Stride</h1><nav class="mainnav" aria-label="Main menu">${active?nav('resume','Continue',active):''}${front.first?nav('lesson',front.first):''}${nav('career','Career',front.career)}${nav('circuit','Grand Prix')}${nav('trails','Cross-country')}${nav('ride','Quick ride',front.quick)}${nav('comp','Championships')}${nav('stable','Stable')}${nav('train','Training')}${nav('archive','Replays')}${nav('settings','Settings')}${front.quit?nav('quit','Quit'):''}</nav><div class="foot"><button data-act="mute">${mute?'Sound off':'Sound on'}</button><button data-act="full">Full screen</button>${filesLink()}${nosave?'<span>Progress cannot be saved in this browser.</span>':''}</div></div>`
- announce('The Last Stride. Main menu.')
+ const nav=(id:string,name:string,note='')=>btn(id,say(name)+(note?`<small>${note}</small>`:''),'navitem')
+ ui.innerHTML=`<div class="cover home"><h1>${tr`The Last Stride`}</h1><nav class="mainnav" aria-label="${tr`Main menu`}">${active?nav('resume',tr`Continue`,active):''}${front.first?nav('lesson',front.first):''}${nav('career',tr`Career`,front.career)}${nav('circuit',tr`Grand Prix`)}${nav('trails',tr`Cross-country`)}${nav('ride',tr`Quick ride`,front.quick)}${nav('comp',tr`Championships`)}${nav('stable',tr`Stable`)}${nav('train',tr`Training`)}${nav('archive',tr`Replays`)}${nav('settings',tr`Settings`)}${front.quit?nav('quit',tr`Quit`):''}</nav><div class="foot"><button data-act="mute">${mute?tr`Sound off`:tr`Sound on`}</button><button data-act="full">${tr`Full screen`}</button>${filesLink()}${nosave?`<span>${tr`Progress cannot be saved in this browser.`}</span>`:''}</div></div>`
+ announce(tr`The Last Stride. Main menu.`)
 }

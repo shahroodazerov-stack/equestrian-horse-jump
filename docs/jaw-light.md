@@ -1,6 +1,6 @@
 # Light beneath the jaw · 0.10.274
 
-[Moving profile](../evidence/circuit/jaw-light-274/profile.mp4) · [WebGL 2 comparison](../evidence/circuit/jaw-light-274/pass1.jpg) · [WebGPU comparison](../evidence/circuit/jaw-light-274/compact.jpg)
+[Moving profile](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/jaw-light-274/profile.mp4) · [WebGL 2 comparison](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/jaw-light-274/pass1.jpg) · [WebGPU comparison](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/jaw-light-274/compact.jpg)
 
 The upper row of each comparison shows the previous lighting. Watch the diagonal line from under the earlobe to the underside of the chin. The face had its own model of the helmet shadow. The neck relied on the arena shadow map. Even though the two surfaces had similar normals, the light changed abruptly at their intersection.
 

@@ -6,7 +6,7 @@ Sixteen mirrored centres behind the thigh adjust the skin and normals with the e
 
 ## Trackside on the approach
 
-[WebGL2 Cinematic with compact scenery on grass by day](../evidence/circuit/sweep-356/playgl.mp4) · [WebGPU Balanced on sand at night](../evidence/circuit/sweep-356/playgpu.mp4)
+[WebGL2 Cinematic with compact scenery on grass by day](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/sweep-356/playgl.mp4) · [WebGPU Balanced on sand at night](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/sweep-356/playgpu.mp4)
 
 Build 355 on the left and 356 on the right, Athens Challenge 12 ticks 14947–15045 every seven ticks at simulation speed. Both sets matched on source ticks, heading, score, draw calls and triangle counts. A mean 0.129% and 0.119% of pixels changed respectively before encoding. Both used software rendering.
 

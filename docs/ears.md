@@ -1,8 +1,8 @@
 # Ears and forelock · 0.10.48
 
-[Compare the approaches to the Paris combination](../evidence/circuit/ears.mp4). The original saddle view is on the left. The right shows the new silhouette. The two crops come from ticks 778 to 874, sampled at 20 fps and shown at 10 fps using Cinematic horse detail, compact scenery and WebGL 2 on SwiftShader. The same horse and replay keep the head motion and listening behaviour matched.
+[Compare the approaches to the Paris combination](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/ears.mp4). The original saddle view is on the left. The right shows the new silhouette. The two crops come from ticks 778 to 874, sampled at 20 fps and shown at 10 fps using Cinematic horse detail, compact scenery and WebGL 2 on SwiftShader. The same horse and replay keep the head motion and listening behaviour matched.
 
-![Close comparisons with the old model on the left](../evidence/circuit/ears.jpg)
+![Close comparisons with the old model on the left](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/ears.jpg)
 
 The three pairs show the bay facing the camera, the chestnut from behind and the grey from the other side. These diagnostic cameras use the horse and lights from the Athens replay and hide the stadium. The head poses come from ticks 745, 35 and 130 respectively. The real bay turning in the shade in horse1.mp4 (1:24:43–1:24:46) provides a silhouette and head carriage reference. The footage cannot resolve individual hairs. The close detail here is an artistic interpretation.
 

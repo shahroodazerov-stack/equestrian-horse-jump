@@ -1,6 +1,6 @@
 # The horse’s mane · 0.10.5
 
-[Before and after](../evidence/circuit/mane.jpg) · [Two seconds over the first vertical](../evidence/circuit/mane.mp4)
+[Before and after](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/mane.jpg) · [Two seconds over the first vertical](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/mane.mp4)
 
 In **Grand Prix → Athens → Schooling round**, try Thalia or Selene and select **Rider** on the first approach. The comparison shows the same Performance poses in 0.10.4 on the left and 0.10.5 on the right. The two close-ups use a camera alongside the neck. The last row uses the playable Rider camera.
 

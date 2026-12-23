@@ -1,6 +1,6 @@
 # Grand Prix tour · 0.10.8
 
-[Watch the approach and landing in Athens and Monaco](../evidence/circuit/tour.mp4) · [See the Aachen result screens](../evidence/circuit/aachen.jpg)
+[Watch the approach and landing in Athens and Monaco](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/tour.mp4) · [See the Aachen result screens](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/aachen.jpg)
 
 ## Ride a round
 
@@ -29,7 +29,7 @@ The routes vary the order of verticals, spreads, doubles and trebles. Athens, Aa
 
 ## What changed in the picture
 
-![Matched views of Athens on grass, Monaco on sand and Rome at sunset. The earlier build is on the left.](../evidence/circuit/atmosphere.jpg)
+![Matched views of Athens on grass, Monaco on sand and Rome at sunset. The earlier build is on the left.](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/atmosphere.jpg)
 
 Each pair uses the same schooling replay, camera and simulation tick 748. The earlier build is on the left. The image on the right comes from the current Performance renderer. Compare the depth of the hills beyond the roofs, the contact around the flowers and the changing colour across the turf.
 
@@ -41,7 +41,7 @@ The current scenery still has repeated sections, simplified trees, flat glass an
 
 ## Reproduce the checks
 
-- Run `npm test` for the numerical suite. [Route results](../evidence/circuit/tour.json) list clear times for Thalia, Orion and Sienna, plus each sprint with Thalia lengthening continuously. Each of the other three horses shares one of these riding profiles. Footing changes appearance and contacts. The benchmark times match on grass and sand.
+- Run `npm test` for the numerical suite. [Route results](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/tour.json) list clear times for Thalia, Orion and Sienna, plus each sprint with Thalia lengthening continuously. Each of the other three horses shares one of these riding profiles. Footing changes appearance and contacts. The benchmark times match on grass and sand.
 - The suite checks 1,080 possible entries and rides 240 combinations of the new routes, horses and surfaces with Guided assistance. It checks bounds, fence order, clear scores, save restoration, final simulation state and seeking backwards in replay. For the sprint checks the balanced and agile profiles lengthen on straights. The long-stride profile keeps a regular canter. Holding full extension with Thalia incurred 12–24 faults in every sprint. Manual and Expert rides still need playtesting.
 - With Vite running on port 5173, run `BASE=http://localhost:5173/ node tests/circuit.mjs`. For the two Cinematic checks add `RICH=1 SITES=4,6` before the command. The six views in Rome and Monaco checked 100 horse bones and 350,000 body triangles. The 34 Performance views across ten venues checked 21 bones and 18,000 triangles.
 - Run `BASE=http://localhost:5173/ OUT=../tour-film node tests/tour-film.mjs` to capture 120 frames. Encode with `ffmpeg -framerate 24 -i ../tour-film/%03d.jpg -pix_fmt yuv420p -movflags +faststart tour.mp4`.

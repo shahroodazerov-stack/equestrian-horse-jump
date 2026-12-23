@@ -1,6 +1,6 @@
 # The green and gold section · 0.10.335
 
-[WebGL2](../evidence/circuit/brazil-335/gl.mp4) · [WebGPU](../evidence/circuit/brazil-335/gpu.mp4)
+[WebGL2](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/brazil-335/gl.mp4) · [WebGPU](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/brazil-335/gpu.mp4)
 
 At 6000.55–6004.55 seconds in horse1.mp4 the camera follows a Brazilian flag rising and folding among applauding spectators. The other video shows how little of the seating is visible from behind the rider near the board at 58–62 seconds. The new group is on the long side beneath the Athens press stand in jumping and jump-offs.
 

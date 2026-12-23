@@ -1,6 +1,6 @@
 # Reading the footing from the saddle
 
-![Before and after shots of grass and sand, with two Follow views](../evidence/circuit/weave.jpg)
+![Before and after shots of grass and sand, with two Follow views](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/weave.jpg)
 
 Rows one and two compare Athens grass and sand in WebGL 2. Version 0.10.163 is on the left, 0.10.164 on the right. The bottom row shows the Schooling replay at tick 750 in WebGL 2 on turf and WebGPU on sand. Compare the ground ahead of the fence with the ridges behind the hooves.
 

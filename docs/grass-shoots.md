@@ -6,7 +6,7 @@ Performance now bends the leading leaf and adds two shorter shoots pointing away
 
 ## Inspection
 
-[WebGL2](../evidence/circuit/tufts-344/ridegl.mp4) and [WebGPU](../evidence/circuit/tufts-344/ridegpu.mp4) show 0.10.343 on the left and 0.10.344 on the right. The daylight Athens Schooling replay follows Thalia’s right forefoot on grass. Each movie has 15 pairs of 720 × 405 views cropped to 404 high. The inspection camera follows the Footwork pass without the overlay, sampling ticks 566–650 every six simulation ticks for 20 fps playback. Look for the yellow-green forks crossing the dark edge of the shadow. The ground between clumps still looks flat at this distance.
+[WebGL2](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/tufts-344/ridegl.mp4) and [WebGPU](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/tufts-344/ridegpu.mp4) show 0.10.343 on the left and 0.10.344 on the right. The daylight Athens Schooling replay follows Thalia’s right forefoot on grass. Each movie has 15 pairs of 720 × 405 views cropped to 404 high. The inspection camera follows the Footwork pass without the overlay, sampling ticks 566–650 every six simulation ticks for 20 fps playback. Look for the yellow-green forks crossing the dark edge of the shadow. The ground between clumps still looks flat at this distance.
 
 Draw counts matched. Across the recorded passes the increase was 15,276–15,568 triangles on GL and 30,552–31,136 on GPU. About 14% of pixels changed in this close view. Mean luma among those pixels rose from 83.94 to 87.83 on GL and 90.04 to 94.21 on GPU, on an eight-bit scale.
 
