@@ -67,15 +67,16 @@ export type Shape={
  chest:number,tuck:number,arch:number   // front of the back, pelvis, and the loin in metres
  roll:number,yaw:number                 // of the pelvis against the ribs
  sink:number                            // of the quarters
+ lift:number                            // of the forearms, as a share by which the foot curls less
 }
-const still:Shape={pitch:0,neck:0,head:0,chest:0,tuck:0,arch:0,roll:0,yaw:0,sink:0}
+const still:Shape={pitch:0,neck:0,head:0,chest:0,tuck:0,arch:0,roll:0,yaw:0,sink:0,lift:0}
 
 // The last strides before the fence: strides to take-off, or Infinity. The neck goes
 // down and out in the stride before the last and comes up again with the forehand.
 export function approachShape(strides:number,ready:number):Shape{
  const low=ramp(strides,2.9,1.7)*ramp(strides,.10,.75),sit=ramp(ready,.70,1)
  if(!low&&!sit)return {...still}
- return {...still,pitch:-.014*low,neck:-.105*low,head:.052*low,tuck:.135*sit,sink:.022*sit,arch:.006*sit}
+ return {...still,pitch:-.014*low,neck:-.135*low,head:.066*low,tuck:.135*sit,sink:.022*sit,arch:.006*sit}
 }
 // In the air and over the landing. since and until are seconds from the start of the
 // push and to the first forefoot, below nought after it. ready is how well the horse
@@ -85,21 +86,24 @@ export function jumpShape(since:number,until:number,push:number,ready:number,for
  // Quarters down until the last part of the push, then everything opens.
  const sit=ramp(ready,.70,1)*(1-smooth((since-.18*push)/(.80*push))),open=smooth((since-.35*push)/(.65*push))*(1-smooth(flight/.30))
  // Round over the rail. A flat, tired or late jump has less of it.
- const crest=smooth((flight-.02)/.42)*smooth((.93-flight)/.42),round=manner.round*(1-.75*long)*(1-.45*tired)*(1+.30*over+.15*deep)
+ const crest=smooth((flight-.02)/.42)*smooth((.93-flight)/.42),round=manner.round*(1-.90*long)*(1-.65*tired)*(1+.50*over+.15*deep)
  // The quarters open out behind while the forelegs already look for the ground.
- const kick=smooth((flight-.52)/.26)*smooth((until+.05)/.18)*manner.fling*(1-.6*tired)*(1+.6*over)
+ const kick=smooth((flight-.52)/.26)*smooth((until+.05)/.18)*manner.fling*(1-.75*tired)*(1+.8*over)*(1-.4*long)
  // Head and neck come up against the weight that falls on the forehand.
  const catching=smooth((.15-until)/.16)*smooth((.34+until)/.30)
  const rise=smooth(since/(.9*push))*smooth((.62-flight)/.55),fall=smooth((flight-.45)/.45)*smooth((until+.22)/.22)
  return {
-  pitch:rise*(.115*deep-.090*long-.030*tired+.03*over)+fall*(-.085*deep+.075*long+.03*tired-.03*over),
-  neck:.250*catching+crest*(.13*deep-.15*long-.10*tired),
-  head:-.150*catching+crest*(-.08*deep+.13*long+.03*tired),
-  chest:-.105*crest*round,
-  tuck:.135*sit-.060*open+.115*crest*round-.150*kick,
-  arch:.006*sit+.020*crest*round,
+  pitch:rise*(.21*deep-.17*long-.055*tired+.05*over)+fall*(-.14*deep+.13*long+.05*tired-.05*over),
+  neck:.250*catching+crest*(.24*deep-.13*long-.19*tired+.05*over)-.14*rise*long,
+  head:-.150*catching+crest*(-.17*deep+.16*long+.05*tired-.06*over)+.13*rise*long,
+  chest:-.085*crest*round,
+  tuck:.135*sit-.060*open+.090*crest*round-.095*kick,
+  arch:.006*sit+.034*crest*round,
   roll:.20*manner.twist*crest*flight,yaw:.13*manner.twist*crest*flight,
-  sink:.022*sit
+  sink:.022*sit,
+  // Up to the horizontal with the push. Over the rail the trunk comes down between the
+  // forelegs: there the foot curls more instead, or the elbow would shut.
+  lift:.17*smooth((since-.5*push)/(.9*push))*smooth((.42-flight)/.34)*(1-.8*deep)*(1-.4*tired)*(1-.5*long)-.20*smooth((flight-.12)/.30)*smooth((.86-flight)/.30)
  }
 }
 // Hooves belong to the core. Only where a foot is well away from every rail may the
@@ -107,9 +111,9 @@ export function jumpShape(since:number,until:number,push:number,ready:number,for
 // foot the height the core gives it, side 1 for the leading foreleg. Returned are
 // metres forward and up, and a share by which the foot curls more.
 export function hoofForm(fore:boolean,gap:number,foot:number,flight:number,form:Form=good,manner:Manner=plain){
- const free=smooth((gap-.35)/.55)*smooth(foot/.30)
+ const free=smooth((gap-.25)/.45)*smooth(foot/.30)
  if(!free)return {x:0,y:0,curl:0}
- const {deep,long,tired,over}=form,early=smooth(flight/.12)*smooth((.55-flight)/.30),late=smooth((flight-.45)/.2)*smooth((1-flight)/.18)
- if(fore)return {x:free*early*(.15*long-.05*deep),y:free*(early*(-.17*deep-.05*long-.05*tired+.06*over)+.05*early*manner.tight),curl:free*early*(-.30*deep-.25*long+.15*manner.tight+.1*over)}
+ const {deep,long,tired,over}=form,early=smooth((flight+.12)/.16)*smooth((.55-flight)/.30),late=smooth((flight-.45)/.2)*smooth((1-flight)/.18)
+ if(fore)return {x:free*early*(.26*long-.10*deep),y:free*(early*(-.27*deep-.06*long-.12*tired+.07*over)+.05*early*manner.tight),curl:free*early*(-.45*deep-.42*long-.2*tired+.15*manner.tight+.1*over)}
  return {x:free*late*(-.08*(manner.fling-1)-.06*tired),y:free*late*(-.13*tired+.08*over+.05*(manner.fling-1)),curl:free*late*(-.2*tired+.15*over)}
 }

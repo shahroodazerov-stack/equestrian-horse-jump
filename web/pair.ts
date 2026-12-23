@@ -447,10 +447,13 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
     const more=knees*folding(toe.x)
     toe.y+=more*high;flex*=1+.4*more;carry=more/.6*ease(clip(high/.2))
    }
+   // The toe stays where it is judged. With less curl the fetlock comes up over it, and
+   // the forearm with it, to the horizontal.
+   if(air&&fore)flex*=1-form.lift*(side*s[8]>0?1:.8)
    if(air&&field&&s[46]>=0&&field.g[s[46]]){
     // A good and a bad jump differ in the hooves too, but only clear of the rails.
     const {p,d,l:deep}=field.g[s[46]],along=(s[1]+dx*toe.x+dv*toe.z-p[0])*d[0]+(s[2]+dv*toe.x-dx*toe.z-p[1])*d[1]
-    const more=hoofForm(fore,along<0?-along:Math.max(0,along-deep),toe.y,clip((fly*s[43]-shove)/Math.max(.2,s[43]-shove)),way.form,way.manner)
+    const more=hoofForm(fore,along<0?-along:Math.max(0,along-deep),toe.y,(fly*s[43]-shove)/Math.max(.2,s[43]-shove),way.form,way.manner)
     toe.x+=more.x;toe.y+=more.y;flex*=1+more.curl
    }
    // Estimate a support plane from the four extremities of the shoe. Use

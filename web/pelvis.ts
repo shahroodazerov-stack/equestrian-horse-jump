@@ -18,7 +18,9 @@ export function quarters(s:Float32Array,load:number,push:number,rounding:number,
  // the side of the raised hind leg is carried high and forward.
  const wave=rear?1-canter:0,own=1-wave
  const roll=-load*own*((.043+.026*canter)*height+(.018-.006*canter)*split)+(rear?.roll??0)+(jump?.roll??0)
- const yaw=load*(.053*own*(1-.62*canter)*split-(.031+.045*(rear?1:0))*bend)+(rear?.yaw??0)+(jump?.yaw??0)
+ // In a turn the back is bent from the poll to the dock: the tail end points inwards,
+ // 3 to 5 degrees on a small circle.
+ const yaw=load*(.053*own*(1-.62*canter)*split+.055*bend)+(rear?.yaw??0)+(jump?.yaw??0)
  // At the canter the loin does most of the work of the whole back: the
  // hips tuck under for both hind feet and open again behind the push.
  // Over a fence they open with the push and round over the rail.
