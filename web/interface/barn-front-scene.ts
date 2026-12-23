@@ -3,6 +3,7 @@
 // the yard. New here are only the light, the lens and what the horse minds.
 import * as T from 'three'
 import {V,mix,rand} from '../mesh'
+import {coat} from '../../content/coats'
 import type {Horse} from '../../content/wardrobe'
 import {box} from '../yard/barn/door'
 import {settle} from '../yard/barn/settle'
@@ -36,11 +37,14 @@ export async function barnScene(r:T.WebGLRenderer,models:Models,idle:Float32Arra
  // What the sun leaves in the shade takes a little of the blue of the sky.
  const sky=new T.HemisphereLight(0xffffff,0x000000,0);set.world.add(sky)
  const you=V(),ask=V(),at=V(),aside=[V(),V(),V()],ray=new T.Vector3()
+ // The light is measured for a bay. On black it lies as grey dust, on a grey it
+ // burns out, so for both the sun is lower.
+ const tone=coat(guest.look.coat).coat[0],gentle=tone<.06?mix(.55,1,Math.max(0,tone-.01)/.05):Math.max(.5,1-Math.max(0,tone-.2)*1.3)
  // The still was taken at this second. The living picture begins there.
  let time=20,heard=-9,asked=0,cut=true
  function sun(){
   const s=b.at(...light.from),o=b.at(0,1.4,.3);set.sun.position.copy(s).sub(o).setLength(9).add(o);set.sun.target.position.copy(o);set.sun.target.updateMatrixWorld()
-  set.sun.color.setRGB(...light.colour);set.sun.intensity=light.sun;set.world.environmentIntensity=light.sky
+  set.sun.color.setRGB(...light.colour);set.sun.intensity=light.sun*gentle;set.world.environmentIntensity=light.sky
   sky.color.setRGB(...light.shade);sky.groundColor.setRGB(...light.shade).multiplyScalar(.35);sky.intensity=light.cool;sky.position.copy(b.at(-3,3,3)).normalize()
   air.lay(s,o,b)
   aside[0].copy(b.at(-3.6,1.2,2.4));aside[1].copy(b.at(3.2,1.5,3.4));aside[2].copy(b.at(-1.2,1.0,4))
