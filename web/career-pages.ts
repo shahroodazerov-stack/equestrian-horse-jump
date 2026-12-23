@@ -138,7 +138,7 @@ export function careerPages(h:Host){
   if(!here)tab=tab===1?1:0
   if(here&&v!.live){const done=v!.live.me.length;if(!done||K.ticket(c)){starting();return}}
   const rows=cs.map((k,i)=>{
-   const d=(here?v:old)?.done[i],shut=K.classOpen(c,s,k),next=here&&v!.next===i,res=d?d.place?ordinal(d.place):'Eliminated':here&&i<v!.next?'Not ridden':''
+   const d=(here?v:old)?.done[i],shut=K.classOpen(c,s,k),next=here&&v!.next===i,res=d?d.place?ordinal(d.place):(d.rows.find(q=>!q.id)?.r.at(-1)?.[2]??1)>1?'Retired':'Eliminated':here&&i<v!.next?'Not ridden':''
    return row([days[k.day],`<b>${k.name}</b><small>${kinds[k.kind]===k.name?'':kinds[k.kind]}${k.tour?(kinds[k.kind]===k.name?'':' · ')+series[k.tour].name:''}</small>`,at.land?metres(courseOf(s,c.season,k,k.stages-1).len)+' m':m(k.tall),money(k.purse),k.fee?money(k.fee):'None',k.points||'',res||(next?'Next':shut&&gate.open?shut:'')],next,d?'c-sheet'+i:'')})
   const honour=y.honours[s.id]??Object.entries(y.honours).find(([id])=>id.slice(String(s.week).length)===s.place)?.[1],own=best(y,s.place)
   const facts=[honour?`<p>Last winner here: ${fl(honour[1])}${honour[0]} with ${honour[2]}.</p>`:'',own?`<p>Your best result here: ${ordinal(own.n)}, ${kinds[own.k]} at ${m(own.h)}, season ${own.s}.</p>`:''].join('')
@@ -159,10 +159,10 @@ export function careerPages(h:Host){
    const t=K.trip(c,s,Math.max(1,taking.length)),able=cs.some(k=>!K.classOpen(c,s,k))
    side=`<span class="tag">Entry</span><p>${gate.why}${gate.open?'.':' only.'}</p>
    ${gate.open?`<span class="tag">Horses to take</span><div role="group" aria-label="Horses to take">${y.horses.map(q=>`<button class="stall pick" data-act="c-take${q.id}" aria-pressed="${taking.includes(q.id)}">${horseLine(q)}<span class="fresh"><small>Freshness</small><b>${pct(q.fresh)}</b>${bar(q.fresh,60)}</span></button>`).join('')}</div>
-   <span class="tag">Journey</span><p>${metres(t.km)} km ${t.air?'by air':'by road'} from ${t.from}. ${t.lift?'You cannot pay for it, so a neighbour takes you along.':t.free?s.level===5?'The show pays for the horses.':'The federation pays.':money(t.cost)+(s.level===4?', half of it paid by the show.':!K.licensed(y)?', half of it paid by your federation.':'.')} Each horse arrives ${t.tired} points less fresh.</p>${able?'':'<p>None of your horses is ready for the classes here.</p>'}`:''}${facts}`
+   <span class="tag">Journey</span><p>${metres(t.km)} km ${t.air?'by air':'by road'} from ${t.from}. ${t.lift?'You cannot pay for it, so a neighbour takes you along.':t.free?s.level===5?'The show pays for the horses.':'The federation pays.':money(t.cost)+(s.level===4?', half of it paid by the show.':!K.licensed(y)?', half of it paid by your federation.':'.')} Each horse arrives ${many(t.tired,'point')} less fresh.</p>${able?'':'<p>None of your horses is ready for the classes here.</p>'}`:''}${facts}`
    act=s.week===y.week?gate.open?primary('c-travel',t.cost?'Travel for '+money(t.cost):'Travel'):'':btn('c-until'+s.week,'Move on to week '+s.week,gate.open?'primary':'secondary')
   }
-  frame(at.city,`${fl(at.flag)}${at.name} · ${[surface(s),lv(s)==='National'?'National show':lv(s)+' show',dates(s.week,cs[0].day+2>4?3:2)].filter(Boolean).join(' · ')}`,`<div class="duo"><section>${table(['Day','Class',at.land?'>Length':'>Height','>Prize money','>Fee','>Points',''],rows,'Classes','classes2')}${here?facts:''}</section><section>${side}</section></div>`,act,photo(s.place),'show')
+  frame(at.city,`${fl(at.flag)}${at.name} · ${[surface(s),lv(s)==='National'?'National show':lv(s)+' show',dates(s.week,cs[0].day+2>4?3:2)].filter(Boolean).join(' · ')}`,`<div class="duo"><section>${table(['Day','Class',at.land?'>Length':'>Height','>Prize money','>Fee','>Points',''],rows,'Classes','classes2'+(cs.some(k=>k.points)?'':' plainly'))}${here?facts:''}</section><section>${side}</section></div>`,act,photo(s.place),'show')
  }
  const tiredness=(q?:K.Horse)=>q?`<p>${q.name} starts with ${pct(K.fatigueOf(q)*100)} fatigue. ${K.fatigueOf(q)<.12?'You will not notice it.':K.fatigueOf(q)<.3?'Balance comes back a little more slowly after each fence.':'Rails fall more easily and balance is slow to come back.'}</p>`:''
 

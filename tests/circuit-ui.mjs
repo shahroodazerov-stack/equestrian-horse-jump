@@ -18,7 +18,7 @@ try{
  await act('circuit')
  const titles=new Set()
  for(let i=0;i<32;i++){
-  await act('city'+i)
+  await p.locator('[data-act=city'+i+']').evaluate(b=>b.click())
   const names=await p.locator('.classes b').allTextContents()
   assert.equal(names.length,4)
   assert.match(await p.locator('.classes [aria-pressed=true]').innerText(),/Challenge · (21|22|23|24) efforts/i)

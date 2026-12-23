@@ -52,7 +52,8 @@ export function classes(show:Show):Class[]{
  add('speed',names[1].name,has('derby')||cup?1:2,t.h[0],t.purse[0],t.fee[0],Math.round(t.pts*.35))
  if(cup)add('nations',has('nationsFinal')?'Nations Trophy Final':'Nations Trophy',2,level===5?155:150,has('nationsFinal')?800000:level===5?320000:200000,0,Math.round(t.pts*.8),2)
  if(has('bars'))add('bars','Six bars',3,level>4?170:level>3?165:160,level>4?70000:level>3?45000:20000,t.fee[0],Math.round(t.pts*.3),4,{need:t.h[1]})
- else add(middle[level]==='clock'&&even?'jumpoff':middle[level],names[2].name,has('derby')?2:3,t.h[1],t.purse[1],t.fee[1],Math.round(t.pts*.5),(middle[level]==='jumpoff'||level===0&&even)?2:1)
+ // The Grand Prix of a small show rides the course of this class, so this one goes by the city.
+ else add(middle[level]==='clock'&&even?'jumpoff':middle[level],level<2?'Prize of '+at.city:names[2].name,has('derby')?2:3,t.h[1],t.purse[1],t.fee[1],Math.round(t.pts*.5),(middle[level]==='jumpoff'||level===0&&even)?2:1)
  const final=has('bronzeFinal')?'bronze':has('silverFinal')?'silver':has('worldFinal')?'gold':undefined
  const tour:Tour|undefined=level<2?'bronze':level<4?'silver':has('gold')?'gold':undefined
  if(final)add('final',{bronze:'Bronze Tour Final',silver:'Silver Tour Final',gold:'World Final'}[final],4,{bronze:140,silver:150,gold:160}[final],{bronze:60000,silver:250000,gold:1200000}[final],0,{bronze:45,silver:90,gold:200}[final],2,{final})
