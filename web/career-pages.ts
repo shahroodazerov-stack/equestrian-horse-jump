@@ -88,7 +88,7 @@ export function careerPages(h:Host){
  const lv=(s:Show)=>s.level?levels[s.level]:'National'
  function showRow(s:Show){
   const c=life(),gate=K.admission(c,s),t=K.trip(c,s,1),at=places[s.place],{big,text}=headline(s)
-  return `<button class="showrow${gate.open?'':' shut'}" data-act="c-show${s.id}"><img alt="" src="./venues/${photo(s.place)}-small.webp"><span><b>${at.city}</b><small>${fl(at.flag)}${lv(s)} · ${text}</small></span><span class="far">${gate.open?`<b>${money(big.purse)}</b><small>${metres(t.km)} km${t.air?' by air':''}</small>`:`<small>${gate.why}</small>`}</span></button>`
+  return `<button class="showrow${gate.open?'':' shut'}" data-act="c-show${s.id}"><img alt="" src="./venues/${photo(s.place)}-small.webp"><span><b>${at.city}</b><small>${fl(at.flag)}${lv(s)} · ${text}</small></span><span class="far">${gate.open?`<b>${money(big.purse)} in prizes</b><small>${metres(t.km)} km${t.air?' by air':''}</small>`:`<small>${gate.why}</small>`}</span></button>`
  }
  function week(){
   const c=life(),y=state();tab=0
@@ -171,7 +171,7 @@ export function careerPages(h:Host){
    <span class="tag">Journey</span><p>${metres(t.km)} km ${t.air?'by air':'by road'} from ${t.from}. ${t.lift?'You cannot pay for it, so a neighbour takes you along.':t.free?s.level===5?'The show pays for the horses.':'The federation pays.':money(t.cost)+(s.level===4?', half of it paid by the show.':!K.licensed(y)?', half of it paid by your federation.':'.')} Each horse arrives ${many(t.tired,'point')} less fresh.</p>${able?'':'<p>None of your horses is ready for the classes here.</p>'}`:''}${facts}`
    act=s.week===y.week?gate.open?primary('c-travel',t.cost?'Travel for '+money(t.cost):'Travel'):'':btn('c-until'+s.week,'Move on to week '+s.week,gate.open?'primary':'secondary')
   }
-  frame(at.city,`${fl(at.flag)}${at.name} · ${[surface(s),lv(s)==='National'?'National show':lv(s)+' show',dates(s.week,cs[0].day+2>4?3:2)].filter(Boolean).join(' · ')}`,`<div class="duo"><section>${table(['Day','Class',at.land?'>Length':'>Height','>Prizes','>Fee','>Points',''],rows,'Classes','classes2'+(cs.some(k=>k.points)?'':' plainly'))}${here?facts:entries}</section><section>${side}</section></div>`,act,photo(s.place),'show')
+  frame(at.city,`${fl(at.flag)}${at.name} · ${[surface(s),lv(s)==='National'?'National show':lv(s)+' show',dates(s.week,Math.min(...cs.map(k=>k.day))+2,Math.max(...cs.map(k=>k.day))+2)].filter(Boolean).join(' · ')}`,`<div class="duo"><section>${table(['Day','Class',at.land?'>Length':'>Height','>Prizes','>Fee','>Points',''],rows,'Classes','classes2'+(cs.some(k=>k.points)?'':' plainly'))}${here?facts:entries}</section><section>${side}</section></div>`,act,photo(s.place),'show')
  }
  const tiredness=(q?:K.Horse)=>q?`<p>${q.name} starts with ${pct(K.fatigueOf(q)*100)} fatigue. ${K.fatigueOf(q)<.12?'You will not notice it.':K.fatigueOf(q)<.3?'Balance comes back a little more slowly after each fence.':'Rails fall more easily and balance is slow to come back.'}</p>`:''
 

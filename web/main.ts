@@ -271,7 +271,7 @@ function training(){
  page('train')
  const n=nextLesson()
  panel('Training','',`<div class="grid"><div><span class="tag">Riding lesson</span>${course4.map((c,i)=>choice('lesson'+i,c.name,c.question,false,passed(c)?'Clear':i===n?'Next':'')).join('')}</div>
- <div><span class="tag">Practice</span>${choice('field','Cross-country school','35 fences in eight sectors')}${[intro,...practice].map((c,i)=>i<2?'':choice('school'+i,c.name,detail(c))).join('')}</div></div>`,'',true)
+ <div><span class="tag">Practice</span>${choice('field','Cross-country school','35 fences in ten sectors')}${[intro,...practice].map((c,i)=>i<2?'':choice('school'+i,c.name,detail(c))).join('')}</div></div>`,'',true)
 }
 function fieldSchool(){
  page('field','train')
