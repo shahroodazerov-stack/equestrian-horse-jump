@@ -156,7 +156,7 @@ function dress(wait=0){
  const now=()=>{
   const l=look(),xc=!!current()?.xc,key=JSON.stringify([l,xc])
   if(!set||key===worn)return
-  worn=key;set.wear(l,xc?2:0)
+  worn=key;set.wear(l,xc?2:0,host.disk().career?.state?.horses.find(h=>h.look===l.mount)?.record)
  }
  if(wait)wearing=window.setTimeout(now,wait);else now()
 }

@@ -10,6 +10,9 @@ import {clip,separate,withDetail} from './mesh'
 import {windowShade,shareSun,paneFrom} from './sun-shadow'
 import {shareDiffuse,diffuseProbe} from './photo-sky'
 import type {Look} from './wardrobe'
+import {buildOf} from './horse/build'
+import {styleOf} from './horse/style-table'
+import {mountOf,type HorseRecord} from '../content/horse'
 
 export type Part='pair'|'head'|'face'|'mane'|'body'|'legs'|'tail'|'saddle'|'bridle'|'chest'|'boots'|'rider'|'coat'|'breeches'|'helmet'
 const {PI,sin,cos,atan2,hypot}=Math,rad=PI/180
@@ -210,9 +213,12 @@ export async function stableSet(r:T.WebGLRenderer,models:{full:T.Object3D,light?
    for(const m of [o.material].flat() as T.Material[])if(!m.userData.kept)m.dispose()
   })
  }
- function wear(look:Look,mode=0){
+ // A horse of the career is led in with its record: then it has its own body and
+ // stands in its own manner.
+ function wear(look:Look,mode=0,record?:HorseRecord){
   const last=actor
-  actor=withDetail(low,()=>pair(low&&models.light?models.light:models.full,look.mount%3,mode,low,undefined,false,look))
+  actor=withDetail(low,()=>pair(low&&models.light?models.light:models.full,look.mount%3,mode,low,undefined,false,record?{...look,build:buildOf(record)}:look))
+  if(record)Object.assign(actor.way,{seed:record.id,ease:1,manner:styleOf(mountOf(record),record.id)})
   separate(actor.root);thrifty(actor.root);subject(actor.root);world.add(actor.root)
   // Draw once with both before letting go, so that no shader is thrown away
   // that the new pair is about to use.

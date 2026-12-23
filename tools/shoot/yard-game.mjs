@@ -69,7 +69,7 @@ try{
   // Out to the first page and in again, so many times: nothing may pile up.
   else if(k==='round')for(let i=0;i<=+v;i++){
    const n=await p.evaluate(()=>({...s.view.r.info.memory,programs:s.view.r.info.programs?.length,listeners:listeners(),nodes:document.getElementsByTagName('*').length}));console.log('round',i,JSON.stringify(n));if(i===+v)break
-   await p.evaluate(()=>document.querySelector('[data-act=back]').click());await p.waitForSelector('.home');await run(.3);await p.waitForTimeout(200);if(!i)console.log('at home',JSON.stringify(await p.evaluate(()=>({...s.view.r.info.memory}))));await p.evaluate(()=>document.querySelector('[data-act=stable]').click());await up()
+   await p.evaluate(()=>document.querySelector('[data-act=back]').click());await p.waitForSelector('.home');await run(.3);await p.waitForTimeout(200);if(!i)console.log('at home',JSON.stringify(await p.evaluate(()=>({...s.view.r.info.memory}))));await act('stable');await up()
   }
   // What one picture costs.
   else if(k==='cost')console.log('cost',v,JSON.stringify(await p.evaluate(async()=>{const i=s.view.r.info,auto=i.autoReset;i.autoReset=false;i.reset();y.peek().made.draw();const c={calls:i.render.calls,triangles:i.render.triangles};i.autoReset=auto;return c})))
