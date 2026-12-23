@@ -3,12 +3,13 @@ import {stops} from '../content/circuit'
 import {waterAt} from '../content/country'
 import {Course} from '../content/courses'
 import {answers} from './answer'
+import {closeRing,openRing} from './arena/planters'
 import {borders} from './borders'
 import {clippings} from './clippings'
 import {corners,islands} from './corners'
 import {skins} from './country-fence'
 import {cast,crowd,roster} from './crowd'
-import {lightVenue,photographed} from './daylit'
+import {exposed,lightVenue,photographed} from './daylit'
 import {fieldMargin} from './dressing'
 import {fieldPrints} from './field-print'
 import {flora,sown} from './flora'
@@ -31,6 +32,7 @@ import {obstacle} from './venue/fence'
 import {illumination} from './venue/illumination'
 import {cos,field,sin} from './venue/kit'
 import {venueLight} from './venue/light'
+import {clearing,fitsIn,ownMaterials,ringOf,staysHere} from './venue/one-ring'
 import {parts} from './venue/parts'
 import {inGate,rectangle} from './venue/ring'
 import {contactShadows} from './venue/shade'
@@ -41,28 +43,42 @@ export {water,wet} from './impacts'
 export {obstacle} from './venue/fence'
 export {illumination} from './venue/illumination'
 export {field,letters} from './venue/kit'
-export function venue(sc:T.Scene,c:Course,performanceMode=false,cinematic=false){
+export function venue(sc:T.Scene,first:Course,performanceMode=false,cinematic=false){
+ // Where courses take turns in one ring, `c` is the one that stands there now,
+ // and everything that reads it while the horse moves follows the change.
+ const moves=staysHere(first),ring=moves?ringOf(first):first,c:Course=moves?{...first}:first
  roster.length=0;sown.length=0
  const photo=photographed(c),lit=!!photo&&!c.night
  castLight(lit)
- const enter=c.mode===0||c.mode===3?inGate(sc,c,performanceMode):()=>{}
- const {sky,updateGround,grove,court,wild,open,crowns}=landscape(sc,c,performanceMode,photo),arena=c.mode===2?undefined:stands(sc,c,performanceMode,cinematic,crowns),board=arena?.board??(()=>{})
+ const enter=c.mode===0||c.mode===3?inGate(sc,ring,performanceMode):()=>{}
+ const {sky,updateGround,grove,court,wild,open,crowns}=landscape(sc,ring,performanceMode,photo),arena=c.mode===2?undefined:stands(sc,ring,performanceMode,cinematic,crowns),board=arena?.board??(()=>{})
  if(c.mode===1)rectangle(sc,performanceMode)
- const border=c.mode===0||c.mode===3?borders(sc,c,performanceMode):undefined
- const skin=c.mode===2?skins():undefined
  const enamel=c.mode!==1&&c.g.some(g=>g.k===1)?railFinish():undefined
- const obs=c.mode===1?[]:c.g.map((g,i)=>obstacle(sc,c,g,i,performanceMode,skin,enamel))
- if(c.mode===2)obs.forEach((o,i)=>fieldMargin(o.local,c,c.g[i]))
- corners(sc,c,performanceMode);islands(sc,c,performanceMode)
- const planted=flora(sc,performanceMode,border!=='glass'&&border!=='hall')
- const colours=jumpFlags(sc,border!=='glass'&&border!=='hall'),beds={step:(t:number)=>{planted?.step(t);colours?.step(t)},select(camera:T.PerspectiveCamera,height:number){planted?.select(camera,height);wild?.select(camera);closeTrees(sc,camera,performanceMode?0:cinematic?36:24,cinematic?26:12)}}
+ const roofed=['glass','hall'].includes(stops[c.circuit?.site??0].scene)
+ // What belongs to the ring itself is planted first and stays.
+ if(moves){openRing(sc,0,performanceMode);corners(sc,ring,performanceMode);closeRing(sc)}
+ const steady=moves?flora(sc,performanceMode,!roofed):undefined
+ let planted:ReturnType<typeof flora>,colours:ReturnType<typeof jumpFlags>,border:string|undefined,obs:ReturnType<typeof obstacle>[]=[],standing:T.Object3D[]=[]
+ function build(){
+  const before=new Set(sc.children)
+  border=c.mode===0||c.mode===3?borders(sc,c,performanceMode):undefined
+  const skin=c.mode===2?skins():undefined
+  obs=c.mode===1?[]:c.g.map((g,i)=>obstacle(sc,c,g,i,performanceMode,skin,enamel))
+  if(c.mode===2)obs.forEach((o,i)=>fieldMargin(o.local,c,c.g[i]))
+  if(!moves)corners(sc,c,performanceMode)
+  islands(sc,c,performanceMode)
+  planted=flora(sc,performanceMode,!roofed);colours=jumpFlags(sc,!roofed)
+  standing=sc.children.filter(o=>!before.has(o))
+ }
+ build()
+ const beds={step:(t:number)=>{steady?.step(t);planted?.step(t);colours?.step(t)},select(camera:T.PerspectiveCamera,height:number){steady?.select(camera,height);planted?.select(camera,height);wild?.select(camera);closeTrees(sc,camera,performanceMode?0:cinematic?36:24,cinematic?26:12)}}
  const light=illumination(c)
  sc.userData.punch=c.mode===2?undefined:c.night?[.3,.012]:[.5,.03]
  // Fixed casters are already in the full court projection. The light
  // travelling with the horse still handles the moving pair.
  if(c.mode===1)for(const root of sc.children)if(root.userData.gallerySeats||root.userData.courtCaster)
   root.traverse(o=>{if(o instanceof T.Mesh)o.castShadow=false})
- const grass=border||c.mode===1?ringSoil(sc,c,performanceMode,light.sun):undefined
+ const grass=border||c.mode===1?ringSoil(sc,ring,performanceMode,light.sun,moves?c:undefined):undefined
  const measured=lit&&photo?lightVenue(sc,c,photo,performanceMode,cinematic):undefined
  const {main,sun}=venueLight(sc,c,{measured,light,sand:!!court,low:performanceMode,rich:cinematic,fords:obs,finish:()=>open?.finish()})
  const waves=c.mode===2?wakes():undefined
@@ -99,6 +115,7 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false,cinematic=false)
   peopleFrame=treeFrame=-Infinity
  }
  const pools=obs.flatMap(o=>o.pool?[o.pool]:[])
+ const old=clearing(sc)
   function crossed(s:Float32Array,index:number,limb:number,plane:number){
   const pool=obs[index]?.pool
   if(!pool||limb<0||limb>3)return
@@ -118,7 +135,14 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false,cinematic=false)
   for(const o of obs)o.range?.(camera.position.distanceTo(o.local.position),focal)
  }
  const added=parts({scene:sc,course:c,low:performanceMode,rich:cinematic,sun:main})
- return {dispose:()=>added.forEach(p=>p.dispose?.()),distant:measured?.distant,key:main,indirect:arena?.indirect,beds,selectSockets,crossed,load,board,relay:arena?.relay,guide,court,turfLayer,footing,blades,clear:()=>{load(0);blades?.clear();footing?.clear();guide?.();impacts=[];fragments.count=0;waves?.clear();pools.forEach(p=>p.clear());added.forEach(p=>p.clear?.())},step:(x:number,v:number,dir:number,tick:number,limb:number,speed=3.3,mark?:Impression)=>{
+ // Another course in the same ring. False when it needs a place of its own.
+ function change(next:Course){
+  if(!moves||!measured||!fitsIn(ring,next))return false
+  old.take(standing);Object.assign(c,next);build()
+  exposed(ownMaterials(sc,standing),sc);grass?.renew?.();measured.distant.stale();old.wait()
+  return true
+ }
+ return {change,dispose:()=>{old.empty();added.forEach(p=>p.dispose?.())},distant:measured?.distant,key:main,indirect:arena?.indirect,beds,selectSockets,crossed,load,board,relay:arena?.relay,guide,court,turfLayer,footing,blades,clear:()=>{load(0);blades?.clear();footing?.clear();guide?.();impacts=[];fragments.count=0;waves?.clear();pools.forEach(p=>p.clear());added.forEach(p=>p.clear?.())},step:(x:number,v:number,dir:number,tick:number,limb:number,speed=3.3,mark?:Impression)=>{
   if(wet(c,x,v)){
    flung.strike(mark||{x,v,dir,tick,limb,speed})
    waves?.add(x,-v,dir,tick,speed);pools.forEach(p=>p.add(x,v,tick));return
@@ -130,6 +154,7 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false,cinematic=false)
   }
   footing?.stepAt(mark||{x,v,dir,tick,limb,speed})
  },update:(s:Float32Array,cam=0,touchdown=Infinity,shoes?:number[],rails?:Rails)=>{
+  old.drawn()
   beds.step(s[0]);turfLayer?.update(s)
   enter(s);updateGround(s);waves?.update(s[0])
   people(s,touchdown);reply(s,touchdown)

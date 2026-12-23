@@ -48,8 +48,12 @@ export function exposeUnlit(sc:T.Scene){
  const seen=new Set<T.Material>()
  sc.traverse(o=>{
   if(!(o instanceof T.Mesh||o instanceof T.Sprite))return
-  const m=o.material as T.Material
-  if(seen.has(m)||m.userData.emitter||!(m instanceof T.MeshBasicMaterial||m instanceof T.SpriteMaterial))return
-  seen.add(m);m.color.multiplyScalar(white)
+  seen.add(o.material as T.Material)
  })
+ exposed(seen,sc)
+}
+// The same for things that come into a finished place.
+export function exposed(materials:Iterable<T.Material>,sc:T.Scene){
+ const white=sc.userData.white as number|undefined
+ if(white)for(const m of materials)if(!m.userData.emitter&&(m instanceof T.MeshBasicMaterial||m instanceof T.SpriteMaterial))m.color.multiplyScalar(white)
 }
