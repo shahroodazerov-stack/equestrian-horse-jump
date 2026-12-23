@@ -4,4 +4,5 @@ import {onLoad} from '../view/load'
 import {loadCraft} from './fences-craft'
 import {loadGreens} from './planters-leaves'
 import {loadSurfaces} from './surfaces'
+import './ring-join'
 onLoad(loadSurfaces);onLoad(loadCraft);onLoad(loadGreens)

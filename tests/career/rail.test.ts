@@ -79,7 +79,7 @@ for(const level of ['weak','fair','strong'] as const){
   ok.equal(!!t.met,!there.has(t.who),t.who+' at '+now);there.add(t.who)
   for(const l of ['en','de'] as const){const w=words(m,{round:r},o,t,l);sound(l,w,now,!!t.met);if(t.met)ok.ok(text(w[0]).includes(people[t.who].name),text(w[0]))}
  }}})
- ok.ok(heard.length<=60&&[...there].every(w=>heard.includes('met.'+w)),'A meeting is not forgotten')
+ ok.ok(heard.length<=160&&[...there].every(w=>heard.includes('met.'+w)),'A meeting is not forgotten')
 }
 ok.ok(count>100,'Only '+count+' rounds')
 console.log(`Rail: ${Object.values(en).flat().length} sentences in each language, ${count} rounds, none without a word`)

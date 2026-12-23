@@ -16,6 +16,7 @@ import {Ends,Happens} from '../../content/ride-events'
 import {app} from '../app/state'
 import {awards} from '../awards'
 import {lessonTitle} from '../coach'
+import {levelOffer} from './level-page'
 import {convert,order,placeOf} from '../competition'
 import {take} from '../focus'
 import {loadCore} from '../riding-core'
@@ -130,10 +131,12 @@ export function report(){
  const own=c.entry?career.after():undefined,rounds=app.disk.rides.length
  if(fresh){whole=kept.open&&rounds>=3;part=0}
  // A warm-up and a horse on trial are no class: the page is called what it was.
- const headline=own?.title?own.title:r.status===Ends.Retired?tr`Retired`:r.status!==1?tr`Eliminated`:r.score?counted(+r.score.toFixed(2),'fault'):tr`Clear`
+ const headline=own?.title?own.title:r.status===Ends.Retired?tr`Retired`:r.status!==1?lesson>=0?tr`Once more`:tr`Eliminated`:r.score?counted(+r.score.toFixed(2),'fault'):tr`Clear`
  const where=lesson>=0?`${lessonTitle(lesson)}. ${lessons[lesson].name}`:c.circuit||c.land?`${titleOf(c)}, ${townOf(c)}`:titleOf(c),who=entryName(c,app.horse)
  const said=sentence(q),fault=a.jumps.find(wrong),v=rivalry()
  const next=own?undefined:offer({clear:a.clear,done:a.done,time:r.time,place:v.place??0,gap:v.gap,...(fault?{fence:{index:fault.index,name:fault.fence}}:{})})
+ // After the first course: how strong the others should be, and why.
+ const first=own||session||q.filed?undefined:levelOffer(a,ride,lesson)
  const more=next&&another(next)
  // The career keeps its own buttons and tells its news above them.
  const notes=(own?.body.match(/<p class="noteline">.*?<\/p>/g)??[]).join('')
@@ -142,13 +145,13 @@ export function report(){
  part=Math.min(part,Math.max(0,parts.length-1))
  // Somebody of the career who was there speaks first. The trainer's look at the
  // round is on the whole report.
- const speech=!whole&&own?.voice?own.voice:said?`<blockquote>${said.text}<cite>${tr`${trainer}, trainer`}</cite></blockquote>`:''
- const earned=app.earned.map(id=>`<p class="earned"><b>${awards[id][0]}</b>${awards[id][1]}</p>`).join(''),words=`<div class="spoken">${speech}${notes&&!whole?notes:''}${earned}</div>`
+ const speech=!whole&&own?.voice?own.voice:said?`<blockquote>${first?.said??said.text}<cite>${tr`${trainer}, trainer`}</cite></blockquote>`:''
+ const earned=app.earned.map(id=>`<p class="earned"><b>${awards[id][0]}</b>${awards[id][1]}</p>`).join(''),words=`<div class="spoken">${speech}${notes&&!whole?notes:''}${earned}${first&&!whole?first.text:''}</div>`
  // Out of the archive the way back leads there, also after a replay.
  const filed=!!q.filed;if(filed)app.backPage='archive'
  const leave=c.entry?'':btn(filed?'back':'home',`<i>${legend.back}</i>${filed?tr`Replays`:tr`Main menu`}`,'crumb')
  const small=(more?btn(more,tr`Ride again`,'link'):'')+(parts.length?btn('whole',whole?tr`Less`:tr`The whole report`,'link'):'')+(ride.steps.length?btn('last',tr`Replay`,'link'):'')+(app.rehearsal&&c.mode===2&&!own?btn('practicebrief',tr`Practice options`,'link'):'')+(c.circuit&&!own?btn('circuit',tr`Choose a class`,'link'):'')
- const offered=own?own.actions:`<button class="primary" data-act="${next!.act}" data-first>${next!.text}</button>`
+ const offered=own?own.actions:`<button class="primary" data-act="${first?.act??next!.act}" data-first>${first?.button??next!.text}</button>`
  const top=`<header><div><h2>${headline}</h2><p class="kicker">${where}. ${who}.</p></div>`
  ui.innerHTML=`<div class="cover panel over report${whole?' whole':''}"><section class="sheet paper">${whole?`${top}${figures(q,true,own)}${words}</header><div class="body evidence">${c.mode===1||!a.line.length?'':drawing(q)}<div class="columns">${parts.length>1?`<div class="tabs" data-main>${parts.map((k,i)=>`<button class="tab${i===part?' active':''}" data-act="part${i}" aria-pressed="${i===part}">${k[0]}</button>`).join('')}</div>`:''}<div class="column">${parts[part]?.[1]??''}</div></div></div>`:own?.voice?`${top}</header><div class="body">${words}${figures(q,false,own)}</div>`:`${top}${figures(q,false,own)}</header><div class="body">${words}</div>`}<footer class="bar"><div class="actions">${offered}</div><div class="also">${small}${leave}</div></footer></section></div>`
  announce([headline,where,said?.text].filter(Boolean).join('. '))

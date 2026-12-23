@@ -1,0 +1,14 @@
+/* The first picture: the horse, the name of the game, one line. */
+#first{position:absolute;right:var(--pad);bottom:max(4vh,16px);display:flex;gap:.2em;height:3.3em;align-items:center;background:var(--plate);padding:0 .5em;font-size:1.02em}
+#first button{display:flex;align-items:center;gap:.5em;padding:.4em .7em;font-weight:560;color:var(--white);background:none}
+#first button:hover{background:#ffffff1c}
+#masthead{position:absolute;left:var(--pad);top:max(7vh,28px);opacity:0;transition:opacity .5s;pointer-events:none}
+#masthead h1{font:600 clamp(2.6rem,5.2vw,7rem)/.95 var(--serif);letter-spacing:-.02em;max-width:5.4em;text-shadow:0 1px 24px #0007,0 0 3px #0005}
+.waiting #masthead{opacity:1}
+/* Until the reins are taken up there is nothing else to look at. */
+.waiting :is(#goal,#card,#mark,#prompt,.corner,.strap,#radar){display:none!important}
+body.waiting #note.call{left:var(--pad);top:auto;bottom:max(4vh,16px);transform:none;font-size:2.3em}
+/* On the way to the canter: her line and the goal. No name card, no gate. */
+.first :is(#card,#mark){display:none!important}
+.first .carded #goal{visibility:visible}
+@media (max-width:900px){#first{right:auto;left:var(--pad);bottom:calc(max(4vh,16px) + 4em);flex-wrap:wrap;height:auto}body.waiting #note.call{bottom:calc(max(4vh,16px) + 8em)}}

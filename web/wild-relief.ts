@@ -5,6 +5,7 @@ import * as T from 'three'
 import {terrain,len,type Course,type P} from '../content/courses'
 import {riverOf,tide,inWater} from '../content/country'
 import {biomes,type Biome} from './wild-lands'
+import {kept} from './nature/apron'
 
 export const step=2.5,corridor=10.5
 const smooth=(a:number,b:number,x:number)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)}
@@ -24,7 +25,9 @@ export const ledge=(t:number,c0:number,wide:number)=>{const e=Math.abs(t-c0);ret
 export const crest=(e:number,side:number,wide:number,tall:number)=>(1+tall*smooth(wide+2,wide+30,e)*(.25+1.5*hills(e*.026+side*7.7,5.5)))*smooth(118,62,e)
 const cliff=(d:number)=>smooth(-1.6,-7,d)
 export type Relief={c:Course,b:Biome,x0:number,z0:number,nx:number,nz:number,h:Float32Array,level:Float32Array,route:Float32Array,inside:Uint8Array,
- height:(x:number,v:number)=>number,near:(x:number,v:number)=>number,chart:Uint8Array,cx:number,cz:number,box:T.Vector4,ground:T.DataTexture,map?:T.DataTexture}
+ height:(x:number,v:number)=>number,near:(x:number,v:number)=>number,
+ // How well a place is looked after for a fence, from 0 to 1: nothing grows wild where it is mown.
+ kept:(x:number,v:number)=>number,chart:Uint8Array,cx:number,cz:number,box:T.Vector4,ground:T.DataTexture,map?:T.DataTexture}
 const made=new Map<string,Relief>()
 export function relief(c:Course):Relief|undefined{
  const id=c.land
@@ -101,7 +104,7 @@ export function relief(c:Course):Relief|undefined{
  const ground=new T.DataTexture(half,nx,nz,T.RGFormat,T.HalfFloatType);ground.minFilter=ground.magFilter=T.LinearFilter;ground.needsUpdate=true
  const cx=Math.ceil((nx-1)*step/2),cz=Math.ceil((nz-1)*step/2)
  // Texel centres of the height map lie on the grid points.
- const out:Relief={c,b,x0,z0,nx,nz,h,level,route,inside,height:(x,v)=>sample(h,x,v),near:(x,v)=>sample(route,x,v),chart:new Uint8Array(cx*cz*4),cx,cz,box:new T.Vector4(x0,z0,(nx-1)*step,(nz-1)*step),ground}
+ const out:Relief={c,b,x0,z0,nx,nz,h,level,route,inside,height:(x,v)=>sample(h,x,v),near:(x,v)=>sample(route,x,v),kept:(x,v)=>kept(c,x,v),chart:new Uint8Array(cx*cz*4),cx,cz,box:new T.Vector4(x0,z0,(nx-1)*step,(nz-1)*step),ground}
  while(made.size>1){const k=made.keys().next().value!,g=made.get(k)!;g.ground.dispose();g.map?.dispose();made.delete(k)}
  made.set(id,out);void at;return out
 }
@@ -125,10 +128,14 @@ export function survey(r:Relief,trees:readonly {x:number,z:number,w:number,h:num
   const n=Math.max(1,Math.min(7,Math.round(t.h*Math.hypot(sun.x,sun.z)/Math.max(.12,sun.y)/(t.w+.5))))
   for(let i=0;i<=n;i++){const y=t.h*(.25+.65*i/n);stamp(shade,t.x+sun.x*k*y,t.z+sun.z*k*y,t.w*.95,.55,true)}
  }
+ const deep=new Uint8Array(cx*cz)
  for(let j=0;j<cz;j++)for(let i=0;i<cx;i++){
   const n=j*cx+i,x=x0+2*i,v=-(z0+2*j)
-  chart[4*n]=Math.min(255,r.near(x,v)*255/16);chart[4*n+1]=255*(1-Math.exp(-wood[n]));chart[4*n+2]=255*Math.exp(-1.7*shade[n]);chart[4*n+3]=Math.min(255,tall[n]*255/40)
+  chart[4*n]=Math.min(255,r.near(x,v)*255/16);deep[n]=255*(1-Math.exp(-wood[n]));
+  // No blades stand where the meadow is told that a deep wood grows. Ground mown for a fence borrows that,
+  // and the shader of the ground takes it back (apron.ts).
+  chart[4*n+1]=r.near(x,v)<8?Math.max(deep[n],225*kept(r.c,x,v)):deep[n];chart[4*n+2]=255*Math.exp(-1.7*shade[n]);chart[4*n+3]=Math.min(255,tall[n]*255/40)
  }
  const t=new T.DataTexture(chart,cx,cz,T.RGBAFormat);t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true
- r.map?.dispose();r.map=t;return {map:t,wood:(x:number,v:number)=>{const i=Math.round((x-x0)/2),j=Math.round((-v-z0)/2);return i<0||j<0||i>=cx||j>=cz?0:chart[4*(j*cx+i)+1]/255}}
+ r.map?.dispose();r.map=t;return {map:t,wood:(x:number,v:number)=>{const i=Math.round((x-x0)/2),j=Math.round((-v-z0)/2);return i<0||j<0||i>=cx||j>=cz?0:deep[j*cx+i]/255}}
 }

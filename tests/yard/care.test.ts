@@ -34,9 +34,9 @@ for(const l of lives.slice(0,20)){
 }
 // Fear of water heals by quiet jumps and grows by stops.
 {const l=structuredClone(lives[0]);l.fears=['water','bag','lorry'];let q=l
- for(let i=0;i<12;i++)q=ridden(q,{faults:0,falls:0,stops:[],over:['water'],rubs:0,kind:0},at+i)
+ for(let i=0;i<12;i++)q=ridden(q,{done:true,faults:0,falls:0,stops:[],over:['water'],rubs:0,kind:0},at+i)
  assert.ok(feeling(q,'water',at+12)>feeling(l,'water',at)+30)
- assert.ok(feeling(ridden(l,{faults:4,falls:0,stops:['water'],over:[],rubs:0,kind:0},at),'water',at)<-60)}
+ assert.ok(feeling(ridden(l,{done:true,faults:4,falls:0,stops:['water'],over:[],rubs:0,kind:0},at),'water',at)<-60)}
 // Too many oats for the work make a hot horse, and the ride can feel it.
 {const o=judge(lives[1],{...full[1],ration:[3,5,1]} as Deed,at),r=recordOf(horse(1),7);assert.ok(heat(o.life)>7);assert.ok(settled(r,o.life,at).traits.temper>settled(r,lives[1],at).traits.temper+6)}
 
