@@ -171,8 +171,13 @@ export function classOpen(c:Career,s:Show,k:Class):string{
 export const metres=(cm:number)=>(cm/100).toFixed(2)+'\u00a0m'
 
 // --- Horses ----------------------------------------------------------------
-// What a horse of this age may be asked to jump.
-export const ripe=(age:number)=>[110,115,125,135,140,150,165][clamp(age-5,0,6)]
+// What a horse of this age may be asked to jump. The championships of young horses
+// ask 1.20 to 1.25 m at five, 1.30 to 1.35 at six and 1.40 to 1.45 at seven, and only
+// the best go there, so this is the lower figure of each. After that come two years
+// in which it learns to do the same every week: with 1.50 m at eight the first horse
+// of a career would pay for everything in its second year. Its own scope and the
+// rounds it has gone well set a lower limit for nearly every horse.
+export const ripe=(age:number)=>[120,130,140,140,145,155,165][clamp(age-5,0,6)]
 export const roundsFor=(grade:number)=>grade<130?2:grade<145?3:grade<150?4:grade<155?5:6
 const worths:Record<number,number>={110:6,115:8,120:11,125:15,130:21,135:30,140:44,145:68,150:125,155:260,160:520,165:900}
 // What a character is worth: a careful, brave, quiet horse with stamina brings up

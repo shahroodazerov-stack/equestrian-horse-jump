@@ -3,6 +3,7 @@
 // builder raises the cups and shortens the time allowed.
 import {arc,gate,line,length,type Course,type Gate,type P} from './courses'
 import {cut,shortened} from './jumpoff'
+import {hasSunday,sunday} from './sunday'
 
 // Metres a minute that the time allowed is measured with, by the height of
 // the class in centimetres.
@@ -57,6 +58,7 @@ export function variant(id:string,tracks:readonly Course[]):Course|undefined{
  // gp5mjh120x: the jump-off of gp5m, at 1.20 m, mirrored.
  const m=/^([a-z]+\d*[ms]?)(j?)h(\d{3})(x?)$/.exec(id)
  if(!m)return
- const c=tracks.find(q=>q.id===m[1]),h=+m[3]
+ // masters5sh120: the Small Grand Prix, a part of masters5.
+ const big=m[1].endsWith('s')?tracks.find(q=>q.id===m[1].slice(0,-1)&&hasSunday(q)):undefined,c=tracks.find(q=>q.id===m[1])??(big&&sunday(big)),h=+m[3]
  return c&&h>=100&&h<=165&&h%5===0&&(!m[2]||shortened(c))?raised(m[2]?cut(c):c,h,!!m[4]):undefined
 }
