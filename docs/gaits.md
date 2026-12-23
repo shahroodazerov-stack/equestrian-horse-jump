@@ -79,13 +79,13 @@ Only the legs over the fence have a printed range here. Laboratories publish joi
 | Lands | trailing fore, 67 ms later leading fore, hind feet 375 and 517 ms | same order | right |
 | Takes off before, lands behind | 2.74 m, 3.41 m | no source opened | – |
 | Trunk | 21° up, 27° down | no source opened | – |
-| Back between trunk and pelvis | −2 to 3° | no source opened | by eye too stiff, the horse does not round itself over the rail |
+| Back between trunk and pelvis | −2 to 6°, before −2 to 3° | no source opened | by eye still stiff over the rail |
 | Neck against trunk | −41 to 0° | no source opened | – |
 | Biggest turn of a joint in 1/60 s | 26.7°, left knee just after take-off | – | fast, no jump |
 
 ## What is still wrong in the pose
 
-1. Take-off. The quarters do not sit down before the push and the back stays straight over the rail.
+1. Take-off. The quarters do not sit down before the push. Over the rail only the loin bends: the rib cage is one rigid bone from the withers to the last rib.
 2. The hind fetlock at the trot opens 6° too little under load.
 3. The trunk does not tilt at the trot, and the croup rises 2 cm too little at the walk.
 4. At a canter below 5 m/s and in the first 0.4 s after a landing the wave of the stride is still growing. That hides a jump in the phase, see the last line of the next chapter.
