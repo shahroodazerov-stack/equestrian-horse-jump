@@ -47,8 +47,16 @@ const plants='Rob Tuytel, Rico Cilliers, Kless Gyzen, James Ray Cock and Jenelle
 const grown=['island_tree_01','island_tree_02','jacaranda_tree'],exotic=['pine_sapling_small','island_tree_01','island_tree_02','fern_02','pachira_aquatica_01']
 const trees={blossom:grown,maple:grown,beech:grown,oak:grown,giant:exotic,thicket:exotic,treefern:exotic,bamboo:['island_tree_01'],banana:['pine_sapling_small'],flower:['didelta_spinosa'],birch:['island_tree_01','island_tree_02'],gum:['jacaranda_tree','island_tree_01','island_tree_02'],palm:['palm_bark'],bush:['searsia_burchellii','searsia_lucida','didelta_spinosa'],cypress:['fir_sapling','pine_sapling_small'],fir:['fir_tree_01'],
  leaf:['jacaranda_tree','island_tree_01','island_tree_02'],olive:['island_tree_01','island_tree_02'],pine:['pine_tree_01'],small:['tree_small_02'],stone:['pine_sapling_small']}
+const yard={boards:['Rob Tuytel',haven('wood_planks_dirt'),cc0,'Encoded as WebP, the roughness laid into the normals'],
+ straw:[ours,'tools/assets/yard/surfaces.py','Original work','Stalks laid at random and lit, generated'],
+ field:['Andreas Mischok',haven('lilienstein'),cc0,'The band a barn door can show, encoded by tools/assets/yard/field.py']}
 export function credit(id){
  const [folder,file='']=id.split('/'),name=file.replace(/\.\w+$/,'')
+ if(id==='stable/yard.glb')return {author:'The Last Stride; glove by the MakeHuman team and community',source:'tools/assets/yard/props.py and http://www.makehumancommunity.org',rights:'Original work, glove CC0 1.0',modification:'Box, barn door, headcollar, rope snap, brushes, buckets, manger, bench, feed and the open hand, modelled from numbers'}
+ if(folder==='stable'&&yard[name.replace(/-n$/,'')]){
+  const [author,source,rights,modification]=yard[name.replace(/-n$/,'')]
+  return {author,source,rights,modification}
+ }
  if(folder==='sky'){
   const [plate,author]=skies[name]??[]
   return plate&&{author,source:haven(plate+'_puresky'),rights:cc0,modification:'Upper hemisphere of a pure sky panorama, solar disc removed, encoded by tools/assets/skies.py'}
