@@ -9,7 +9,7 @@ A season has 47 weeks, from the winter shows in January to the World Final in De
 - **Tours.** Bronze (national and 1* Grands Prix), Silver (2* and 3*) and Gold (twelve 5* Grands Prix). The best eight, eight and seven results count, and the first 20, 20 and 16 ride the finals. All three finals lie in the last weeks of the year: Bronze in week 46, so that a first season has an end worth riding for.
 - **Entries.** The page of a show names its best riders before the journey is paid, so a rider can choose the weaker field. The list is the one that rides.
 - **Classes.** Speed class, two phases, clear round against the clock, jump-off class, Grand Prix with a jump-off, derby, six bars, two-round final, team class over two rounds, three-day championship, cross-country, and dressage with cross-country. A jump-off keeps the draw. Finals and championships start in reverse order of standing, and the start list only shows the results of those who have gone.
-- **Money.** Entry fees, travel by distance, upkeep of the yard, prize money for twelve places, lessons given in a week at home, goals of the trainer, and supporters. The overdraft ends at −€12 000. A rider who cannot pay for the journey to a national show is taken along, and one who has reached the end of the overdraft starts there without a fee, so no career ends for want of money. The accounts of each season are on the Record page and in the review. What was spent in the stable on equipment shows there as the rest. The single rides of the main menu pay nothing.
+- **Money.** Every price and prize is in `content/money.ts` with its source. A national show has a box and small fees and pays little, abroad one entry for each horse covers everything. Lessons are given every week, half as many with a show in it. Each week the yard is paid line by line (`K.billsOf`): wages, feed, farrier, vet, lease, insurance and repairs, below nothing as well. The bank stops at −€6 000. What somebody without money can do is `K.ways`: a week at the dealer's, a second horse sold, half of the only one, or a younger one for it. A neighbour takes along whoever can't pay for the lorry, and beyond 900 km for a share of the diesel, so no career ends for want of money. The account of a year adds up to the last euro (`K.accounts`, names of its lines in `content/season-ledger.ts`). A career from before these prices keeps its account, its horses and what was built, changes over with its next week, and hears it once (`K.newPrices`). A debt below the new limit is waited for.
 
 ## The plan of a year
 
@@ -19,7 +19,7 @@ A season has 47 weeks, from the winter shows in January to the World Final in De
 
 `web/career/facts.ts` says what is remembered, `web/career/notice.ts` makes those facts out of rides, classes and weeks, and `web/career/desk.ts` is the one place that the pages call: each function does one thing by the rules of `web/career.ts` and writes down what it changed. `web/career/saved.ts` reads the memory and the plan back out of a save. A memory that can't be read is left out and costs nothing else.
 
-`content/money.ts` is a table of prices and prizes with its sources for the next version of the money rules. Nothing in the game uses it yet. `npx tsx tools/career/money.ts sum` rides the same careers with today's rules and with the table.
+`npx tsx tools/career/money.ts sum 5 4,7,9 100` rides five seasons with a weak, a fair and a strong rider and prints the account. At 100, three careers each: the weak one ends its years between −1,004 and 2,222 euros and spends twenty weeks a year at the dealer's, the fair one goes from 3,200 to 55,000, the strong one from 14,000 to 215,000 with more left to want than that.
 
 ## Who speaks
 
@@ -101,7 +101,7 @@ What a trait does in the riding of revision 22, 198 rounds each at 1.40 m with t
 | `web/career/weekend.ts`, `showday.ts`, `ring.ts`, `content/season-weekend.ts` | the weekend: warm-up, what the ring shows, order of start |
 | `web/career/ratings.ts`, `content/season-ratings.ts` | ratings of riders, horses and yourself |
 | `content/season-shape.ts`, `web/career/plan.ts` | the five chapters, the plan and its reasons |
-| `content/money.ts` | prices and prizes for the next version, with sources |
+| `content/money.ts`, `content/season-ledger.ts` | prices and prizes with sources, the lines of the account in words |
 | `web/career.ts` | horses, week, entry rules, money, goals, winter, checks of a save |
 | `web/career-pages.ts`, `web/career.css` | the pages |
 

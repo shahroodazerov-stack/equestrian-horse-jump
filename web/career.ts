@@ -7,8 +7,10 @@ import {visit} from '../content/circuit'
 import {calendar,closing,distance,inWeek,opening,places,series,showOf,type Show,type Tour} from '../content/season-plan'
 import type {Course} from '../content/courses'
 import {levelOf,real,strongest} from '../content/strength'
+import * as M from '../content/money'
+import {lines,turnover,type Line,type WayKind} from '../content/season-ledger'
 import {checkedRecord,checkedSlot,recordOf,type HorseRecord,type Slot} from '../content/horse'
-import {classes,courseOf,phaseEnd,pointsOf,prizeOf,settle,sheets,stageName,standings,teamPrize,teams,through,tourPoints,type Class,type Row,type Standing,type Team} from './contest'
+import {classes,courseOf,phaseEnd,pointsOf,prizeOf,settle,sheets,stageName,standings,teamPrize,teams,through,tourPoints,stableOf,type Class,type Row,type Standing,type Team} from './contest'
 import {checkedMemory,checkedPlan} from './career/saved'
 import {cast,type Memory,type Who} from './career/facts'
 import type {Plan} from './career/plan'
@@ -17,7 +19,10 @@ import {lineups,type Lineup,newYear,people,ranking,stamp,travelled,weather,worth
 
 // Ready for `grade` centimetres, able to learn up to `scope`. `good` counts
 // the good rounds towards the next height. Plans: rest, work, jumping school.
-export type Horse={id:number,name:string,look:number,sex:number,age:number,grade:number,scope:number,good:number,fresh:number,fit:number,plan:number,paid:number,form:string,rides:number,clear:number,wins:number,won:number,since:number,record?:HorseRecord}
+export type Horse={id:number,name:string,look:number,sex:number,age:number,grade:number,scope:number,good:number,fresh:number,fit:number,plan:number,paid:number,form:string,rides:number,clear:number,wins:number,won:number,since:number,record?:HorseRecord,
+ // Somebody else's. The owner pays what it costs and keeps two thirds of its
+ // prizes, and it can't be sold.
+ owner?:Who}
 export type Rec={s:number,w:number,p:string,l:number,k:Class['kind'],h:number,o:string,n:number,of:number,f:number,t:number,e:number,q:number,j?:1,c?:1,
  // Strength of the others in this class. Not there in older saves.
  d?:number}
@@ -40,6 +45,11 @@ export type State={v:1,seed:number,name:string,team:string,rider:number,
  hard:number,level?:number,mute?:number,week:number,horses:Horse[],works:Record<string,number>,gone:{name:string,look:number,rides:number,wins:number,won:number,why:string}[],nextHorse:number,market:Horse[],world:World,p:number[],tours:Record<Tour,Record<number,number[]>>,rep:number,licence:number,visit?:Visit,past?:Visit,log:Rec[],goals:Goal[],sponsors:Sponsor[],offer?:Sponsor,invites:{show:string,why:string}[],books:Season[],duels:Record<number,[number,number]>,news:Winner[],honours:Record<string,[string,string,string,number]>,finals:Record<string,[string,string,string][]>,medals:[number,number,number],titles:{s:number,what:string,p:string,o:string,n:number}[],sums:Record<string,number>,was:number,review?:1,started:number,open?:number,yard?:Slot,
  // What happened, what is planned, which horses of the market were looked at, and
  // the horses that were promised to somebody during a show.
+ // The table of content/money.ts is in force and the player knows. `floor` is how
+ // far the bank waits for a debt from before it. `half` is a horse of which half
+ // was sold, `worn` the horses that started tired this week, `dealer` a week on
+ // other people's horses, `paid` every line of the account of last week.
+ table?:2,floor?:number,half?:{h:number,paid:number},worn?:number[],dealer?:1,paid?:{what:Line,sum:number,h?:number}[],
  memory?:Memory,plan?:Plan,looked?:number[],heard?:string[],deals?:{h:number,price:number,to:Who}[]}
 export type Career={season:number,cash:number,places:Record<string,number>,owned?:string[],state?:State}
 
@@ -53,7 +63,9 @@ export const start=12000
 // Prize money of single rides from before there was a career. It helps the
 // start along without buying the finished horse on the first day.
 export const carried=(cash=0)=>clamp(Math.round(cash/10)*10,0,40000)
-const credit=-12000
+// Where the bank stops. A debt from before the table of content/money.ts is
+// waited for until it is paid.
+export const limitOf=(c:Career)=>Math.min(M.limit,c.state?.floor??(c.state?.table||c.cash>=M.limit?0:c.cash-1000))
 
 export function newHorse(id:number,look:number,season:number,more:Partial<Horse>={}):Horse{
  return {id,name:named[look][0],look,sex:named[look][1],age:8,grade:125,scope:160,good:0,fresh:100,fit:62,plan:0,paid:0,form:'',rides:0,clear:0,wins:0,won:0,since:season,...more}
@@ -64,7 +76,7 @@ export const recordFor=(y:State,h:Horse):HorseRecord=>h.record??recordOf(h,y.see
 export type Setup={name:string,team:string,rider:number,look:number,horse:string,hard:number,level?:number,seed:number}
 export function found(o:Setup,cash=0,owned?:string[],places:Record<string,number>={}):Career{
  const world=people(o.seed,[o.name]),blank=()=>({bronze:{},silver:{},gold:{}})
- const y:State={v:1,seed:o.seed,name:o.name,team:o.team,rider:o.rider,hard:o.hard,...(o.level===undefined?{}:{level:levelOf(o)}),week:opening,horses:[newHorse(1,o.look,1,{name:o.horse,sex:Math.floor(dice(o.seed,'sex')()*2),age:8,grade:120,scope:150})],works:{},gone:[],nextHorse:2,market:[],world,p:[],tours:blank(),rep:0,licence:0,log:[],goals:[],sponsors:[],invites:[],books:[],duels:{},news:[],honours:{},finals:{},medals:[0,0,0],titles:[],sums:{},was:0,started:Date.now()}
+ const y:State={v:1,seed:o.seed,name:o.name,team:o.team,rider:o.rider,hard:o.hard,...(o.level===undefined?{}:{level:levelOf(o)}),week:opening,horses:[newHorse(1,o.look,1,{name:o.horse,sex:Math.floor(dice(o.seed,'sex')()*2),age:8,grade:120,scope:150})],works:{},gone:[],nextHorse:2,market:[],world,p:[],tours:blank(),rep:0,licence:0,log:[],goals:[],sponsors:[],invites:[],books:[],duels:{},news:[],honours:{},finals:{},medals:[0,0,0],titles:[],sums:{},was:0,table:2,started:Date.now()}
  // Ride the season before, so that the lists mean something on the first day.
  for(let week=opening;week<=closing;week++){finish(y,0,week,playWeek(y,0,week));weather(world,o.seed,0,week)}
  y.news=y.news.filter(q=>q.w===closing);y.books.push(book(y,0,0));y.tours=blank();y.finals={}
@@ -166,13 +178,16 @@ function market(y:State,season:number,rank=0):Horse[]{
 // The trainer sees how far a horse can go once it is within reach of it.
 export const outlook=(h:Horse)=>h.scope-h.grade<=5?metres(h.scope):metres(Math.max(h.grade,h.scope-5)).slice(0,-2)+'–'+metres(Math.min(165,h.scope+5))
 // What can be built at home. Each step does one plain thing for the horses.
+const wish=(id:string)=>M.wishes.find(w=>w.id===id)!.cost
 export type Work={id:string,name:string,does:string[],cost:number[]}
 export const works:Work[]=[
  {id:'boxes',name:tr`Boxes`,does:[tr`Room for 2 horses`,tr`Room for 3 horses`,tr`Room for 4 horses`,tr`Room for 5 horses`,tr`Room for 6 horses`],cost:[7000,22000,60000,140000]},
  {id:'gallop',name:tr`Gallop track`,does:[tr`Hacking on the lanes`,tr`Grass gallop: fitness grows a quarter faster`,tr`All-weather gallop: fitness grows by half more`],cost:[16000,85000]},
  {id:'care',name:tr`Horse care`,does:[tr`Vet on call`,tr`Physiotherapist: rest gives back a fifth more`,tr`Water treadmill: rest gives back two fifths more`],cost:[24000,120000]},
  {id:'lorry',name:tr`Transport`,does:[tr`Hired lorry`,tr`Own lorry: road travel costs a third less`,tr`Air-sprung lorry: half the price, and half as tiring`],cost:[32000,150000]},
- {id:'school',name:tr`Jumping arena`,does:[tr`Sand paddock: training up to 1.25 m`,tr`Sand arena: training up to 1.40 m`,tr`Full set of fences: training up to 1.50 m`],cost:[28000,140000]}]
+ {id:'school',name:tr`Jumping arena`,does:[tr`Sand paddock: training up to 1.25 m`,tr`Sand arena: training up to 1.40 m`,tr`Full set of fences: training up to 1.50 m`],cost:[28000,140000]},
+ {id:'indoor',name:tr`Indoor school`,does:[tr`Winter work outdoors, as the weather allows`,tr`Indoor school: no fitness is lost over the winter`],cost:[wish('indoor')]},
+ {id:'own',name:tr`The yard`,does:[tr`Leased`,tr`Yours: no lease to pay`],cost:[wish('own')]}]
 export const step=(y:State,id:string)=>y.works[id]??0
 export const boxes=(y:State)=>2+step(y,'boxes')
 export function build(c:Career,id:string){
@@ -184,28 +199,34 @@ export function buy(c:Career,i:number){
  c.cash-=h.paid;tally(y,'horses',-h.paid);y.market.splice(i,1);y.horses.push({...h,id:y.nextHorse++,since:c.season});return true
 }
 export function sell(c:Career,id:number){
- const y=c.state!,h=y.horses.find(q=>q.id===id);if(!h||y.horses.length<2||y.visit)return false
- const v=saleOf(h);c.cash+=v;tally(y,'horses',v);part(y,h,'Sold');return true
+ const y=c.state!,h=y.horses.find(q=>q.id===id);if(!h||h.owner||y.horses.length<2||y.visit)return false
+ const v=worthTo(y,h);if(y.half?.h===id)delete y.half
+ c.cash+=v;tally(y,'horses',v);part(y,h,'Sold');return true
 }
+// What a sale brings you: half of it if somebody else owns the other half.
+export const worthTo=(y:State,h:Horse)=>whole(saleOf(h)*(y.half?.h===h.id?1-M.ways.half.share:1))
 function part(y:State,h:Horse,why:string){y.horses=y.horses.filter(q=>q!==h);y.gone.push({name:h.name,look:h.look,rides:h.rides,wins:h.wins,won:h.won,why})}
-const tally=(y:State,k:string,n:number)=>{y.sums[k]=(y.sums[k]??0)+n}
+const tally=(y:State,k:Line|'wins'|'starts'|'top3'|'clear',n:number)=>{y.sums[k]=(y.sums[k]??0)+n}
 
 // --- Travel ----------------------------------------------------------------
 const land=(id:string)=>places[id].lon<-30?0:places[id].lon>60?2:places[id].lon>30?3:1
 const homeLand=(y:State)=>nations[y.team].home[1]<-30?0:1
-export type Trip={from:string,km:number,air:boolean,each:number,cost:number,free:boolean,lift:boolean,tired:number}
+// `road` is the lorry or the plane, `stable` the boxes or the entry of the horses,
+// `cost` both together.
+export type Trip={from:string,km:number,air:boolean,each:number,cost:number,road:number,stable:number,free:boolean,lift:boolean,tired:number}
 export function trip(c:Career,s:Show,horses:number):Trip{
  const y=c.state!,last=y.past&&y.past.season===c.season?showOf(c.season,y.past.show):undefined
  const tour=last&&s.week-last.week<=2&&land(last.place)===land(s.place)&&(land(s.place)!==homeLand(y)||distance(places[last.place],places[s.place])<travelled(nations[y.team].home,s.place))
  const km=tour?distance(places[last!.place],places[s.place]):travelled(nations[y.team].home,s.place)
  const air=tour?km>4200:land(s.place)!==homeLand(y)||km>4200
- const own=air?0:step(y,'lorry'),each=air?2400+km*.24:km*.16,base=(air?700:90+km*.72)
+ const own=air?0:step(y,'lorry'),each=air?2400+km*.24:km*M.figures.more[0]
  // Five-star shows bring the horses in themselves, four-star shows pay half.
  // The federation pays half for riders who do not hold the licence yet.
- const share=(s.level===5||called(c,s)?0:s.level===4||!licensed(y)?.5:1)*[1,.67,.5][own]
+ const share=(s.level===5||called(c,s)?0:s.level===4||!licensed(y)?.5:1)
  // Nobody is left at home for want of money: a neighbour has room on the lorry.
- const full=whole((base+each*horses)*share/10)*10,lift=!s.level&&!air&&c.cash<full
- return {from:tour?places[last!.place].city:nations[y.team].yard,km,air,each:whole(each),cost:lift?0:full,lift,free:s.level===5||called(c,s),tired:air?9:Math.min(12,whole(km/(own>1?340:170)))}
+ // Beyond a day's drive there is a share of the diesel to pay.
+ const full=M.journey(km,horses,air,own,share),lift=!s.level&&!air&&c.cash<Math.min(full,M.ways.dealer.below),road=lift?Math.min(full,whole(Math.max(0,km-M.nearby)*M.figures.more[0]*horses/10)*10):full,stable=called(c,s)?0:stableOf(s)*horses
+ return {from:tour?places[last!.place].city:nations[y.team].yard,km,air,each:whole(each),cost:road+stable,road,stable,lift,free:s.level===5||called(c,s),tired:air?9:Math.min(12,whole(km/(own>1?340:170)))}
 }
 
 // --- A week at a show ------------------------------------------------------
@@ -221,8 +242,8 @@ export function arrive(c:Career,id:string,horses:number[],much?:Much):string{
  if(!s||s.week!==y.week||y.visit)return tr`This show is not on this week.`
  const gate=admission(c,s);if(!gate.open)return gate.why
  const go=y.horses.filter(h=>horses.includes(h.id));if(!go.length)return tr`Choose at least one horse.`
- const t=trip(c,s,go.length);if(t.cost&&c.cash-t.cost<credit)return tr`Your account cannot cover the journey.`
- c.cash-=t.cost;tally(y,'travel',-t.cost)
+ const t=trip(c,s,go.length);if(t.cost&&c.cash-t.cost<limitOf(c))return tr`Your account cannot cover the journey.`
+ c.cash-=t.cost;tally(y,'travel',-t.road);tally(y,'stable',-t.stable)
  for(const h of go)h.fresh=clamp(h.fresh-t.tired,0,100)
  const team=called(c,s),line=lineOf(c,s)
  y.visit={show:s.id,season:c.season,from:t.from,horses:go.map(h=>h.id),line,...(team?{called:1 as const}:{}),done:classes(s).map(()=>null),next:0,...(much&&much!=='all'?{much}:{})}
@@ -250,14 +271,14 @@ export function onward(c:Career){
  const list=classes(s),may=mayRide(c,s,list);while(list[v.next]&&!may(v.next))skip(c)
 }
 // A national show lets a rider start who has reached the end of the overdraft.
-export const feeOf=(c:Career,s:Show,k:Class)=>s.level?k.fee:clamp(k.fee,0,Math.max(0,c.cash-credit))
+export const feeOf=(c:Career,s:Show,k:Class)=>s.level?k.fee:clamp(k.fee,0,Math.max(0,c.cash-limitOf(c)))
 export function enter(c:Career,horse:number):string{
  const y=c.state!,v=y.visit!,s=visiting(c)!,i=v.next,k=classes(s)[i],h=y.horses.find(q=>q.id===horse)
  if(v.live)return ''
  if(!k||!h||!v.horses.includes(horse)||!fits(h,k))return tr`This horse is not ready for ${metres(k?.need??0)}.`
  const shut=classOpen(c,s,k);if(shut)return shut
- const fee=feeOf(c,s,k);if(s.level>1&&c.cash<fee||c.cash-fee<credit)return tr`Your account does not cover the entry fee.`
- c.cash-=fee;tally(y,'fees',-fee)
+ const fee=feeOf(c,s,k);if(s.level>1&&c.cash<fee||c.cash-fee<limitOf(c))return tr`Your account does not cover the entry fee.`
+ c.cash-=fee;tally(y,'fees',-fee);if(h.fresh<M.trouble.below)(y.worn??=[]).push(h.id)
  const quota=k.final?quotaOf(y,k.final).filter(id=>id):undefined
  const {rows,falls}=sheets(y.world,s,c.season,k,i,v.line,y.seed,buildOf(h),levelOf(y),quota)
  const list=classes(s),before=qualifierOf(list,i),lot=dice(y.seed,'draw',c.season,s.id,i)()
@@ -343,7 +364,8 @@ function close(c:Career,notes:string[]):Verdict{
  const y=c.state!,v=y.visit!,l=v.live!,show=visiting(c)!,list=classes(show),cls=list[l.i],horse=y.horses.find(h=>h.id===l.horse)!
  const rows=settle(cls,rowsOf(y,l)),board=standings(cls,rows),mine=board.find(b=>!b.row.id)!,place=mine.place
  const side=cls.kind==='nations'||cls.kind==='championship'?teams(cls,rows,id=>teamOf(y,id)):undefined,team=side?.find(q=>q.team===y.team)?.place
- let prize=cls.kind==='nations'?teamPrize(cls,team??0):prizeOf(cls,board,place)
+ // The owner of the horse, or of the other half of it, has a share.
+ const won=cls.kind==='nations'?teamPrize(cls,team??0):prizeOf(cls,board,place),prize=whole(won*(horse.owner?M.owner.share:y.half?.h===horse.id?1-M.ways.half.share:1))
  const points=pointsOf(cls,place),of=rows.length,start=l.me[0]
  if(points)y.p.push(stamp(v.season,show.week)*10000+whole(points*10))
  y.p=y.p.filter(p=>Math.floor(p/10000)>stamp(v.season,show.week)-52)
@@ -415,12 +437,18 @@ function finish(y:State,season:number,week:number,played:Played[]){
  }
  for(const q of y.world.riders)if(q.p.length>12)q.p=q.p.filter(v=>Math.floor(v/10000)>at-52)
 }
-export const upkeep=(y:State)=>240+230*y.horses.length
-// A rider at home teaches, and a known one is paid better.
-export const lessons=(y:State)=>700+whole(y.rep/10)*150
+// What the steps of the yard have cost that were built so far.
+// The yard itself is not among them: it does not wear out.
+export const built=(y:State)=>works.filter(w=>w.id!=='own').reduce((n,w)=>n+w.cost.slice(0,step(y,w.id)).reduce((a,b)=>a+b,0),0)
+// The bills of this week, line by line, and their sum.
+export const billsOf=(y:State,week=y.week)=>M.bills(week,y.horses.filter(h=>!h.owner).length,y.horses.length,built(y),step(y,'own')>0)
+export const upkeep=(y:State)=>M.total(billsOf(y))
+// A rider at home teaches, a known one is paid better, and with a show in the week
+// there is time for half of it.
+export const lessons=(y:State,away=false)=>M.lessons(y.rep,away)
 // Where the money of this year came from and went. What was not booked by the
 // career was spent in the stable.
-export const ledger=['prize','lessons','sponsors','federation','fees','travel','keep','horses','works'] as const
+export const ledger=lines
 export function accounts(c:Career):Record<string,number>{
  const y=c.state!,out:Record<string,number>={};let rest=c.cash-(y.open??c.cash)
  for(const k of ledger){out[k]=y.sums[k]??0;rest-=out[k]}
@@ -434,22 +462,68 @@ export function endWeek(c:Career){
  finish(y,c.season,y.week,playWeek(y,c.season,y.week,v))
  weather(y.world,y.seed,c.season,y.week)
  for(const h of y.horses){
-  const away=v?.horses.includes(h.id),old=h.age>15,top=old?80:100,slow=(old?.8:1)*(.82+.36*h.fit/100)
-  h.fresh=tenth(clamp(h.fresh+(away?10:[31,20,12][h.plan]*[1,1.2,1.4][step(y,'care')])*slow,0,100))
-  h.fit=tenth(clamp(h.fit+(away?1.4:h.plan===0?-1.8:h.plan===1?4.4*[1,1.25,1.5][step(y,'gallop')]*(1-h.fit/112):1.2),25,top))
-  if(!away&&h.plan===2&&h.grade<Math.min([125,140,150][step(y,'school')],h.scope,ripe(h.age))&&dice(y.seed,'school',c.season,y.week,h.id)()<.5){h.good++;if(h.good>=roundsFor(h.grade)){h.good=0;h.grade+=5}}
+  const away=v?.horses.includes(h.id),plan=y.dealer&&!v?0:h.plan,old=h.age>15,top=old?80:100,slow=(old?.8:1)*(.82+.36*h.fit/100)
+  h.fresh=tenth(clamp(h.fresh+(away?10:[31,20,12][plan]*[1,1.2,1.4][step(y,'care')])*slow,0,100))
+  h.fit=tenth(clamp(h.fit+(away?1.4:plan===0?-1.8:plan===1?4.4*[1,1.25,1.5][step(y,'gallop')]*(1-h.fit/112):1.2),25,top))
+  if(!away&&plan===2&&h.grade<Math.min([125,140,150][step(y,'school')],h.scope,ripe(h.age))&&dice(y.seed,'school',c.season,y.week,h.id)()<.5){h.good++;if(h.good>=roundsFor(h.grade)){h.good=0;h.grade+=5}}
  }
- if(!v){const n=lessons(y);c.cash+=n;tally(y,'lessons',n)}
- // The yard waits for its money while the account is overdrawn.
- if(c.cash>0){const n=Math.min(c.cash,upkeep(y));c.cash-=n;tally(y,'keep',-n)}
- for(const s of y.sponsors){c.cash+=s.week;tally(y,'sponsors',s.week)}
- for(const g of y.goals)if(!g.done&&progress(c,g).at>=g.n){g.done=1;const pay=reward(y);c.cash+=pay;tally(y,'federation',pay);y.rep=clamp(tenth(y.rep+2.5),0,100)}
+ const paid:NonNullable<State['paid']>=[],pay=(what:Line,sum:number,h?:number)=>{c.cash+=sum;tally(y,what,sum);paid.push({what,sum,...(h?{h}:{})})}
+ pay('lessons',lessons(y,!!v));if(y.dealer&&!v)pay('rides',M.ways.dealer.sum)
+ for(const s of y.sponsors)pay('sponsors',s.week)
+ // Every bill is paid, below nothing as well: a debt costs what it costs.
+ for(const b of billsOf(y))pay(b.what,-b.sum)
+ // And one that nobody planned. A horse that started tired needs the vet more often.
+ for(const h of y.horses)if(!h.owner){const r=dice(y.seed,'vet',c.season,y.week,h.id),{week,tired,from,to}=M.trouble;if(r()<week*(y.worn?.includes(h.id)?tired:1))pay('vet',-whole((from+(to-from)*r()**2)/10)*10,h.id)}
+ delete y.worn;delete y.dealer;if(y.floor!==undefined){if(c.cash>=M.limit)delete y.floor;else y.floor=clamp(whole(c.cash)-1000,y.floor,M.limit)}
+ for(const g of y.goals)if(!g.done&&progress(c,g).at>=g.n){g.done=1;pay('federation',reward(y));y.rep=clamp(tenth(y.rep+2.5),0,100)}
+ y.paid=paid
  y.invites=y.invites.filter(q=>showOf(c.season,q.show)!.week>y.week)
  if(v){y.past=v;y.visit=undefined;delete y.visit}
  if(y.week>=closing)winter(c)
  else{y.week++;if(y.week%4===0)y.market=market(y,c.season,rankOf(c));if(!y.offer)y.offer=offerFor(c)}
 }
-export const reward=(y:State)=>1500+whole(y.rep/10)*900
+export const reward=(y:State)=>M.reward(y.rep)
+
+// --- The way back from nothing ------------------------------------------------
+// Each is something to ride or to decide, and only there when it is needed. `n` is
+// the money, `h` the horse, `i` the one of the market it is given for.
+export type Way={k:WayKind,n:number,h?:number,i?:number}
+export function ways(c:Career):Way[]{
+ const y=c.state!,x=M.ways,out:Way[]=[],mine=y.horses.filter(h=>!h.owner);if(y.visit)return out
+ if(c.cash<x.dealer.below)out.push({k:'dealer',n:x.dealer.sum})
+ if(c.cash<x.sale.below&&y.horses.length>1)for(const h of mine)out.push({k:'sale',n:worthTo(y,h),h:h.id})
+ if(y.half&&c.cash>=y.half.paid*x.half.back)out.push({k:'back',n:whole(y.half.paid*x.half.back/100)*100,h:y.half.h})
+ if(!y.half&&c.cash<x.half.below&&mine.length===1)out.push({k:'half',n:whole(valueOf(mine[0])*x.half.share/100)*100,h:mine[0].id})
+ // The only horse for a younger one that can go as far.
+ if(c.season>=x.swap.season&&c.cash<x.swap.below&&y.horses.length===1&&mine.length)for(const [i,q] of y.market.entries()){const h=mine[0],n=worthTo(y,h)-q.paid;if(q.scope>=h.scope&&q.age<h.age&&n>=worthTo(y,h)*(1-x.swap.most))out.push({k:'swap',n,h:h.id,i})}
+ return out
+}
+// Does one of them. false if it is not there any more.
+export function take(c:Career,w:Way):boolean{
+ const y=c.state!,q=ways(c).find(q=>q.k===w.k&&q.h===w.h&&q.i===w.i);if(!q)return false
+ switch(q.k){
+  case 'dealer':y.dealer=1;return true
+  case 'sale':return sell(c,q.h!)
+  case 'half':y.half={h:q.h!,paid:q.n};c.cash+=q.n;tally(y,'half',q.n);return true
+  case 'back':c.cash-=q.n;tally(y,'half',-q.n);delete y.half;return true
+  case 'swap':return swap(c,q.h!,q.i!)
+ }
+}
+// One horse for one of the market, and the difference in money. That is the only
+// way in which the last horse leaves.
+export function swap(c:Career,id:number,i:number):boolean{
+ const y=c.state!,h=y.horses.find(q=>q.id===id),q=y.market[i];if(!h||!q||h.owner||y.visit)return false
+ const v=worthTo(y,h);if(c.cash+v-q.paid<Math.min(0,c.cash))return false
+ c.cash+=v-q.paid;tally(y,'horses',v-q.paid);if(y.half?.h===id)delete y.half
+ y.market.splice(i,1);y.horses.push({...q,id:y.nextHorse++,since:c.season});part(y,h,'Sold');return true
+}
+// One sentence for a career that began with other prices. Nothing after the first
+// time. What was signed with a supporter stays as it was signed.
+export function newPrices(c:Career):string|undefined{
+ const y=c.state!;if(y.table)return
+ if(c.cash<M.limit)y.floor=whole(c.cash)-1000
+ y.table=2;return turnover(c.cash<M.limit)
+}
 
 // --- Goals, sponsors, winter -------------------------------------------------
 export type Progress={text:string,at:number,n:number}
@@ -487,7 +561,7 @@ const firms:[string,string][]=[['Mill Lane Feeds','feed merchants'],['Hallam and
 export function offerFor(c:Career):Sponsor|undefined{
  const y=c.state!,rung=[7,20,38,58].filter(n=>y.rep>=n).length;if(!rung||y.sponsors.length>=Math.min(2,rung))return
  const r=dice(y.seed,'firm',c.season,y.week);if(r()>.34)return
- const free=firms.filter(([n])=>!y.sponsors.some(s=>s.name===n)),[name,trade]=pickOf(r,free),k=[0,110,220,420,700][rung]*(.85+r()*.35)
+ const free=firms.filter(([n])=>!y.sponsors.some(s=>s.name===n)),[name,trade]=pickOf(r,free),k=[0,110,220,420,700][rung]*(.85+r()*.35)*M.firms
  return {name,trade,week:whole(k/10)*10,podium:whole(k*(1.4+r())/50)*50,starts:14+Math.floor(r()*8),until:c.season+(r()<.4?1:0),seen:0}
 }
 export function answer(c:Career,yes:boolean){const y=c.state!;if(y.offer&&yes&&y.sponsors.length<2)y.sponsors.push(y.offer);y.offer=undefined;delete y.offer}
@@ -503,7 +577,7 @@ function winter(c:Career){
  newYear(y.world,y.seed,c.season,[y.name])
  y.tours={bronze:{},silver:{},gold:{}};y.finals={};y.sums={};y.invites=[];y.sponsors=y.sponsors.filter(s=>s.until>c.season&&s.seen>=s.starts*.6).map(s=>({...s,seen:0}))
  for(const h of [...y.horses]){
-  h.age++;h.fresh=100;h.fit=tenth(clamp(h.fit-12,25,h.age>15?80:100));h.good=0;h.grade=h.age>16?Math.min(h.grade,[150,140,130][Math.min(2,h.age-17)]):h.grade
+  h.age++;h.fresh=100;h.fit=tenth(clamp(h.fit-(step(y,'indoor')?0:12),25,h.age>15?80:100));h.good=0;h.grade=h.age>16?Math.min(h.grade,[150,140,130][Math.min(2,h.age-17)]):h.grade
   if(h.age>19)part(y,h,'Retired to the field')
  }
  // Nobody starts a season on foot.
@@ -541,8 +615,8 @@ function must(ok:unknown,why:string):asserts ok{if(!ok)throw Error('Broken caree
 const cleanSheet=(r:Sheet)=>Array.isArray(r)&&r.length>2&&r.length<5&&r.every(n=>num(n,-1,1e5))
 const cleanRows=(rows:Row[])=>Array.isArray(rows)&&rows.length<80&&rows.every(q=>int(q.id)&&text(q.h)&&Array.isArray(q.r)&&q.r.length<5&&q.r.every(cleanSheet))
 export function checkedState(y:State):State{
- must(y&&y.v===1&&int(y.seed)&&text(y.name,30)&&nations[y.team]&&int(y.rider,0,2)&&int(y.hard,0,2)&&(y.level===undefined||int(y.level,0,strongest))&&(y.mute===undefined||int(y.mute))&&int(y.week,opening,closing),'rider')
- const horse=(h:Horse)=>int(h.id,-9)&&text(h.name,40)&&int(h.look,0,5)&&int(h.sex,0,2)&&int(h.age,4,25)&&int(h.grade,100,165)&&int(h.scope,100,165)&&int(h.good,0,9)&&num(h.fresh,0,100)&&num(h.fit,0,100)&&int(h.plan,0,2)&&num(h.paid,0)&&text(h.form)&&int(h.rides)&&int(h.wins)&&int(h.clear)&&num(h.won)
+ must(y&&y.v===1&&int(y.seed)&&text(y.name,30)&&nations[y.team]&&int(y.rider,0,2)&&int(y.hard,0,2)&&(y.level===undefined||int(y.level,0,strongest))&&(y.mute===undefined||int(y.mute))&&(y.table===undefined||y.table===2)&&(y.floor===undefined||num(y.floor,-1e6,0))&&(!y.half||int(y.half.h)&&num(y.half.paid,0))&&(y.worn===undefined||Array.isArray(y.worn)&&y.worn.every(n=>int(n)))&&(y.dealer===undefined||y.dealer===1)&&(y.paid===undefined||Array.isArray(y.paid)&&y.paid.every(q=>lines.includes(q.what)&&num(q.sum)&&(q.h===undefined||int(q.h))))&&int(y.week,opening,closing),'rider')
+ const horse=(h:Horse)=>int(h.id,-9)&&text(h.name,40)&&int(h.look,0,5)&&int(h.sex,0,2)&&int(h.age,4,25)&&int(h.grade,100,165)&&int(h.scope,100,165)&&int(h.good,0,9)&&num(h.fresh,0,100)&&num(h.fit,0,100)&&int(h.plan,0,2)&&num(h.paid,0)&&text(h.form)&&int(h.rides)&&int(h.wins)&&int(h.clear)&&num(h.won)&&(h.owner===undefined||cast.includes(h.owner))
  must(Array.isArray(y.horses)&&y.horses.length>0&&y.horses.length<=6&&y.horses.every(horse)&&Array.isArray(y.market)&&y.market.every(horse)&&int(y.nextHorse),'horses')
  must(y.world&&Array.isArray(y.world.riders)&&y.world.riders.length>100&&y.world.riders.length<600&&y.world.riders.every(q=>int(q.id,1)&&text(q.n)&&nations[q.t]&&num(q.s,0,100)&&Array.isArray(q.h)&&q.h.length&&q.h.every(h=>text(h[0])&&num(h[1])&&num(h[2]))&&Array.isArray(q.p)&&q.p.every(p=>int(p))),'world list')
  must(Array.isArray(y.p)&&y.p.every(p=>int(p))&&y.tours&&['bronze','silver','gold'].every(t=>y.tours[t as Tour]&&Object.values(y.tours[t as Tour]).every(a=>Array.isArray(a)&&a.every(n=>num(n)))),'points')

@@ -12,6 +12,7 @@ import {chapterAt,chapters,type Aim,type Chapter,type Why} from '../../content/s
 import {classes,courseOf,type Class} from '../contest'
 import {stamp} from '../rivals'
 import * as K from '../career'
+import * as M from '../../content/money'
 import {eve,remember,still,weekFacts} from './notice'
 import type {Fact,Memory} from './facts'
 
@@ -21,21 +22,13 @@ export type Stop={show:string,week:number,h:number[],why:Why[],or?:string,mine?:
 export type Plan={v:1,season:number,made:number,stops:Stop[],aims:Aim[]}
 
 // --- What things cost -------------------------------------------------------------
-// The plan asks for every price here. Today these are the rules of
-// web/career.ts. tools/career/money.ts puts the table of content/money.ts in
-// their place, to see how a plan does with it. Once the rules know the new table
-// this can go.
-export type Till={
- trip(c:K.Career,s:Show,horses:number):K.Trip&{stable?:number}  // everything paid on arrival, and the part of it that is the box
- fee(s:Show,k:Class,cash:number):number            // for one start
- week(y:K.State,week:number,horses:number,cash:number,away:boolean):number  // in less out, without sponsors
- limit:number}
-export const rules:Till={
- trip:K.trip,limit:-12000,
- fee:(s,k,cash)=>s.level?k.fee:Math.min(k.fee,Math.max(0,cash+12000)),
- week(y,_,__,cash,away){const n=away?0:K.lessons(y),had=cash+n;return n-(had>0?Math.min(had,K.upkeep(y)):0)}}
-let till=rules
-export const use=(t:Till=rules)=>{till=t}
+// The prices of web/career.ts for a career that is only thought of: `cash` is
+// what the account would hold by then. `week` is what comes in less what goes out,
+// without sponsors.
+const till={
+ trip:(c:K.Career,s:Show,horses:number)=>K.trip(c,s,horses),limit:M.limit,
+ fee:(s:Show,k:Class,cash:number)=>s.level?k.fee:Math.min(k.fee,Math.max(0,cash-M.limit)),
+ week:(y:K.State,week:number,horses:number,away:boolean)=>K.lessons(y,away)-M.total(M.bills(week,horses,horses,K.built(y),K.step(y,'own')>0))}
 
 // --- What is known about the pairs ------------------------------------------------
 const sandy=(s:Show)=>places[s.place].sand||places[s.place].indoor,wild=(s:Show)=>!!places[s.place].land
@@ -102,7 +95,7 @@ function goHome(c:K.Career,q:Now,away:number[]){
   const gone=away.includes(h.id),slow=.82+.36*h.fit/100,plan=h.fresh<72?0:1
   h.fresh=Math.min(100,h.fresh+(gone?10:[31,20][plan]*rest)*slow);h.fit=Math.min(100,Math.max(25,h.fit+(gone?1.4:plan?4.4*gallop*(1-h.fit/112):-1.8)))
  }
- q.cash+=till.week(y,q.week,q.horses.length,q.cash,!!away.length)+y.sponsors.reduce((n,s)=>n+s.week,0);q.week++
+ q.cash+=till.week(y,q.week,q.horses.length,!!away.length)+y.sponsors.reduce((n,s)=>n+s.week,0);q.week++
 }
 // Drives to one show and home again. Good rounds bring horse and rider on by
 // the share that this rider has shown so far.

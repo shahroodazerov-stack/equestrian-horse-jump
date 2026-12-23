@@ -26,9 +26,7 @@ import {moved,yours} from './ratings'
 export function join(c:K.Career,m:Memory):void{
  const y=c.state!;m.ids=plant(y.world,y.seed,c.season,y.week,nations[y.team].home);N.remember(m,c,[])
 }
-// The rules that a desk works with. Another table of money can take their place.
-export type Rules=Pick<typeof K,'arrive'|'enter'|'ridden'|'endWeek'|'buy'|'sell'|'build'|'answer'>
-export type Options={rules?:Partial<Rules>
+export type Options={
  // Horses of the market that were looked at, by their place in the list. Keep
  // it with the career: it is emptied when the list changes.
  looked?:number[]
@@ -37,7 +35,10 @@ export type Options={rules?:Partial<Rules>
 export type Done={facts:Fact[]}
 export type Ridden=Done&{verdict:K.Verdict,round:Round,result?:Result}
 export function desk(c:K.Career,m:Memory,o:Options={}){
- const r:Rules={arrive:K.arrive,enter:K.enter,ridden:K.ridden,endWeek:K.endWeek,buy:K.buy,sell:K.sell,build:K.build,answer:K.answer,...o.rules},looked=o.looked??[]
+ const looked=o.looked??[]
+ // Whose horse it is stands in the memory, because a person brought it.
+ const whose=()=>{for(const h of c.state!.horses){const w=m.horses[h.id]?.owner;if(w)h.owner=w;else delete h.owner}}
+ whose()
  const buys=o.buys??((h:K.Horse)=>dice(c.state!.seed,'valentin buys',c.season,c.state!.week,h.name)()<.6)
  const note=(more:readonly Fact[])=>N.remember(m,c,more)
  const act=<X>(does:()=>X,more:N.With={}):{x:X,facts:Fact[]}=>{const was=N.still(c),x=does();return {x,facts:note(N.changes(was,N.still(c),more))}}
@@ -47,20 +48,23 @@ export function desk(c:K.Career,m:Memory,o:Options={}){
  return {act,note,looked,
   // '' or the reason why not, as in web/career.ts.
   // `much` is how much of the show is ridden, see scales() in showday.ts.
-  arrive(id:string,horses:number[],lift?:{km:number},much?:Much){const {x,facts}=act(()=>r.arrive(c,id,horses,much),lift?{lift}:{});return {why:x,facts}},
+  arrive(id:string,horses:number[],lift?:{km:number},much?:Much){const {x,facts}=act(()=>K.arrive(c,id,horses,much),lift?{lift}:{});return {why:x,facts}},
   // The warm-up before the first class of a day, and the end of it.
   warmUp(h:number){return S.warmUp(c,h,m)},
   warmed(h:number,w:S.Warm,events:readonly RideEvent[]){
    const s=K.visiting(c),out=S.warmed(c,h,w,events);if(!s||!out)return
    return {...out,facts:note([{k:'warm',at:stamp(c.season,s.week),day:w.day,place:s.place,level:s.level,h,n:out.n,of:out.of}])}
   },
-  enter(h:number){return r.enter(c,h)},
+  enter(h:number){return K.enter(c,h)},
+  // What somebody without money can do. The list is K.ways, the words are in
+  // content/season-ledger.ts.
+  take(w:K.Way){const {x,facts}=act(()=>K.take(c,w));return {done:x,facts}},
   // One round. `course`, `events` and `result` are those of the ride, `raw` what
   // web/career.ts wants to know besides. `heard` is told about the round before
   // the class is closed.
-  ridden(course:Course,events:readonly RideEvent[],result:Parameters<typeof N.roundFact>[3],raw?:Partial<Parameters<typeof K.ridden>[1]>,heard?:(f:Round)=>void,big?:number):Ridden|undefined{
+  ridden(course:Course,events:readonly RideEvent[],result:Parameters<typeof N.roundFact>[3],raw?:Partial<Parameters<typeof K.ridden>[1]>,heard?:(f:Round)=>void):Ridden|undefined{
    const t=K.ticket(c);if(!t)return
-   const where=N.whereOf(c,t),round=N.roundFact(where,course,events,result),was=N.still(c),show=t.show,horse=t.horse.id,from=S.startOf(c),verdict=r.ridden(c,{status:result.status,score:result.score,time:result.time,...raw} as Parameters<typeof K.ridden>[1]);if(!verdict)return
+   whose();const where=N.whereOf(c,t),round=N.roundFact(where,course,events,result),was=N.still(c),show=t.show,horse=t.horse.id,from=S.startOf(c),verdict=K.ridden(c,{status:result.status,score:result.score,time:result.time,...raw} as Parameters<typeof K.ridden>[1]);if(!verdict)return
    const facts=note([round]);heard?.(round)
    if(verdict.again){facts.push(...note(N.changes(was,N.still(c))));return {verdict,round,facts}}
    const out=N.resultFact({at:where.at,place:show.place,level:show.level,cls:t.cls},{...verdict,horse},m.ids)
@@ -69,12 +73,12 @@ export function desk(c:K.Career,m:Memory,o:Options={}){
    if(from)Object.assign(out,{start:from.at,q:from.q})
    const seen=c.state!.visit!.done.filter(d=>d).length===1?S.learned(c):undefined
    if(seen){const track=courseOf(show,c.season,t.cls,0),i=track.g.findIndex(g=>g.k&&g.num===seen.fence&&(g.part||undefined)===seen.part);if(i>0)out.seen={spot:N.spotOf(track,i),down:seen.down,of:seen.of,...(seen.then?{then:seen.then.fence}:{})}}
-   facts.push(...note([out,...N.prizeFact(m.facts,out,big)]));facts.push(...note(N.changes(was,N.still(c))));return {verdict,round,facts,result:out}
+   facts.push(...note([out,...N.prizeFact(m.facts,out)]));facts.push(...note(N.changes(was,N.still(c))));return {verdict,round,facts,result:out}
   },
   // Your ratings, and what the last `n` rounds changed about them.
   rating(n=0){const rounds=m.facts.filter((f):f is Round=>f.k==='round'),y=c.state!,o={total:[...y.horses,...y.gone].reduce((n,h)=>n+h.rides,0)};return {...yours(rounds,o),moved:moved(rounds,n,o)}},
   endWeek():Done{
-   const eve=N.eve(c,m.ids),y=c.state!,market=y.market,since=came(),season=c.season;r.endWeek(c)
+   whose();const eve=N.eve(c,m.ids),y=c.state!,market=y.market,since=came(),season=c.season;K.endWeek(c)
    const facts=N.weekFacts(eve,N.still(c))
    if(y.market!==market){
     // `market` still holds what was not sold to you.
@@ -88,9 +92,9 @@ export function desk(c:K.Career,m:Memory,o:Options={}){
   },
   // The page of a horse in the market was opened. `i` is its place in the list now.
   look(i:number){const h=c.state!.market[i];if(h&&!looked.includes(-1-h.id))looked.push(-1-h.id)},
-  buy(i:number){const {x,facts}=act(()=>r.buy(c,i));return {done:x,facts}},
-  sell(h:number,to?:N.With['to']){const {x,facts}=act(()=>r.sell(c,h),to?{to}:{});return {done:x,facts}},
-  build(id:string){const {x,facts}=act(()=>r.build(c,id));return {done:x,facts}},
-  answer(yes:boolean){r.answer(c,yes)}}
+  buy(i:number){const {x,facts}=act(()=>K.buy(c,i));return {done:x,facts}},
+  sell(h:number,to?:N.With['to']){const {x,facts}=act(()=>K.sell(c,h),to?{to}:{});return {done:x,facts}},
+  build(id:string){const {x,facts}=act(()=>K.build(c,id));return {done:x,facts}},
+  answer(yes:boolean){K.answer(c,yes)}}
 }
 export type Desk=ReturnType<typeof desk>

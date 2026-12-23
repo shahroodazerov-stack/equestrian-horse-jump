@@ -5,6 +5,7 @@ import {Ends,Happens,type Jump} from '../../content/ride-events'
 import {fordsOf,type Course,type Gate} from '../../content/courses'
 import {calendar,inWeek,series,type Show} from '../../content/season-plan'
 import {real} from '../../content/strength'
+import {big} from '../../content/money'
 import {classes,settle,sheets,standings,through,type Class,type Row,type Standing} from '../contest'
 import {lineups,ranking,stamp} from '../rivals'
 import * as K from '../career'
@@ -217,9 +218,9 @@ export function weekFacts(e:Eve,after:Still,o:With={}):Fact[]{
  }
  return [...out,...changes(e.still,after,o)]
 }
-// A prize that is the biggest so far and worth telling at home. `least` is
-// today's measure. With content/money.ts it is `big` from there.
-export function prizeFact(facts:readonly Fact[],r:Result,least=5000):Fact[]{
+// A prize that is the biggest so far and worth telling at home: it pays for a
+// whole show with the way there.
+export function prizeFact(facts:readonly Fact[],r:Result,least=big):Fact[]{
  return r.prize>=least&&!facts.some(f=>f.k==='result'&&f!==r&&f.prize>=r.prize)?[{k:'money',at:r.at,...(r.day===undefined?{}:{day:r.day}),what:'big',n:r.prize}]:[]
 }
 // A horse that was looked at and is gone. Horses of the market have no number

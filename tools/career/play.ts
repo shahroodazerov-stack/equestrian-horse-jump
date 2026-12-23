@@ -27,7 +27,6 @@ import * as P from '../../web/career/plan'
 import type {Due,Plan} from '../../web/career/plan'
 import {chapterAt} from '../../content/season-shape'
 import {bank,type Bank} from './purse'
-import {big} from '../../content/money'
 
 export type Level='weak'|'fair'|'strong'
 // Chance of a rail at 1.20 m, pace above a quiet canter, chance of a stop and
@@ -52,7 +51,7 @@ export type On={
  week?(facts:Fact[],at:At):void       // everything that the end of the week brought
  season?(at:At,season:number):void    // called in the winter, with the year already booked
 }
-export type Options={seed:number,level:Level,seasons:number,team?:string,name?:string,horse?:string,look?:number,hard?:number,field?:number,busy?:boolean,rash?:number,money?:'old'|'new',extra?:number,lets?:boolean,on?:On}
+export type Options={seed:number,level:Level,seasons:number,team?:string,name?:string,horse?:string,look?:number,hard?:number,field?:number,busy?:boolean,rash?:number,extra?:number,lets?:boolean,on?:On}
 
 // What each horse is like, always the same for one career. Fear is the chance
 // of a stop at that kind of fence. It fades with every clean jump.
@@ -114,13 +113,12 @@ export function play(o:Options){
  const c=K.found({name:o.name??'Robin Sample',team:o.team??'BEL',rider:0,look:o.look??0,horse:o.horse??'Paperboat',hard:o.hard??1,...(o.field===undefined?{}:{level:o.field}),seed:o.seed},o.extra),m:Memory=blank(),r=dice('human',o.seed,o.level),on=o.on??{},habits=new Map<number,Habit>()
  const habit=(id:number)=>{let h=habits.get(id);if(!h)habits.set(id,h=habitOf(o.seed,id));return h}
  const at=(show?:Show):At=>({career:c,memory:m,bank:b,...(show?{show}:{})})
- // The account by today's rules, or by the table of content/money.ts.
- const b=bank(o.money??'old',o.seed,h=>!!on.theirs?.(h),o.lets);P.use(b.till)
+ const b=bank(o.lets)
  const rides:{season:number,seconds:number,metres:number,stage:number}[]=[],cash:number[]=[],done:{season:number,shows:number,classes:number,rounds:number}[]=[]
  // Halvard, Luana and Valentin. The game does the same when a career is opened.
  join(c,m)
  // Every action goes through the desk that the pages use, and is written down.
- const d=desk(c,m,{rules:b,buys:()=>r()<.6})
+ const d=desk(c,m,{buys:()=>r()<.6})
  let plan:Plan|undefined
  let last=-9
  while(c.season<=o.seasons){
@@ -137,9 +135,8 @@ export function play(o:Options){
    // One it cannot pay and goes to see all the same.
    const dear=wish.find(q=>q.h.paid<160000);if(dear&&!d.looked.length&&r()<.2)d.look(dear.i)
   }
-  // In the red with more than one horse: the one that brings most goes.
-  if(c.cash<-6000&&y.horses.length>1){const out=y.horses.filter(h=>!on.theirs?.(h)).sort((a,b)=>K.valueOf(b)-K.valueOf(a))[0];if(out)d.sell(out.id)}
-  d.act(()=>b.poor(c))
+  for(const h of y.horses)if(on.theirs?.(h))m.horses[h.id].owner??='philippa'
+  b.poor(c,d)
   if(y.offer)d.answer(true)
   // --- Which show -----------------------------------------------------------
   // The plan of the trainer is asked for again at the start of each chapter.
@@ -148,10 +145,10 @@ export function play(o:Options){
   const set=plan&&P.due(c,plan),rash=r()<(o.rash??(o.busy?.12:.06)),ready=y.horses.filter(h=>h.fresh>(rash?45:74)&&!on.home?.(h)),due=o.busy?y.week-last>=2+Math.floor(r()*3)||rash:rash
   if(set?.why)on.missed?.(at(),set)
   const open=set?.show??(ready.length&&due&&!set?inWeek(season,y.week).filter(s=>K.admission(c,s).open&&(!places[s.place].land||y.week>8&&!y.log.some(q=>q.s===season&&places[q.p].land)&&r()<.3)&&classes(s).some(k=>!K.classOpen(c,s,k)&&ready.some(h=>h.grade>=k.need)))
-   .map(s=>({s,z:s.level*3+(places[s.place].land?6:0)-b.till.trip(c,s,1).cost/900+r()})).filter(q=>b.till.trip(c,q.s,1).cost<Math.max(900,c.cash*.35+400)).sort((a,b)=>b.z-a.z)[0]?.s:undefined)
+   .map(s=>({s,z:s.level*3+(places[s.place].land?6:0)-K.trip(c,s,1).cost/900+r()})).filter(q=>K.trip(c,q.s,1).cost<Math.max(900,c.cash*.35+400)).sort((a,b)=>b.z-a.z)[0]?.s:undefined)
   if(open){
-   const go=set?.show?y.horses.filter(h=>set.h.includes(h.id)&&!on.home?.(h)):[...ready].sort((a,b)=>b.grade-a.grade).slice(0,3),t=b.till.trip(c,open,go.length)
-   if(go.length&&!d.arrive(open.id,go.map(h=>h.id),t.lift?{km:t.km}:undefined).why){
+   const go=set?.show?y.horses.filter(h=>set.h.includes(h.id)&&!on.home?.(h)):[...ready].sort((a,b)=>b.grade-a.grade).slice(0,3),t=K.trip(c,open,go.length)
+   if(go.length&&!d.arrive(open.id,go.map(h=>h.id),t.lift?{km:t.km}:undefined).why){delete c.state!.dealer
     last=y.week;sum.shows++;on.arrive?.(at(open),open,go.map(h=>h.id))
     for(const k of classes(open)){
      const h=K.classOpen(c,open,k)?undefined:K.eligible(y,k).filter(h=>h.fresh>(rash?38:52)).sort((a,b)=>k.kind==='grandprix'?b.grade-a.grade||b.fresh-a.fresh:b.fresh-a.fresh)[0]
@@ -161,7 +158,7 @@ export function play(o:Options){
       const t=K.ticket(c)!,flat=t.course.mode===1;on.gate?.(at(open),t)
       const ride=flat?{events:[],result:{status:1,score:cap(Math.round((56+skills[o.level].eye*.12+bell(r)*3)*10)/10,45,82),time:106}}:rideOne(t.course,k,t.stage,h,habit(h.id),skills[o.level],t.fatigue,r)
       const v=d.ridden(t.course,ride.events,ride.result,{tired:cap(t.fatigue+.1,0,.85),...(k.kind==='phases'?{part:Math.round(ride.result.time*48)/100}:{})},f=>{
-       rides.push({season,seconds:f.time,metres:Math.round(t.course.len),stage:t.stage});sum.rounds++;on.round?.(f,at(open))},b.table==='new'?big:undefined)!
+       rides.push({season,seconds:f.time,metres:Math.round(t.course.len),stage:t.stage});sum.rounds++;on.round?.(f,at(open))})!
       if(v.result){on.result?.(v.result,at(open));break}
      }
     }
@@ -170,10 +167,9 @@ export function play(o:Options){
   }
   for(const h of y.horses)h.plan=h.fresh<72?0:h.fit<80?1:2
   // --- The week ends ----------------------------------------------------------
-  const {facts}=d.endWeek();on.week?.(facts,at())
+  const {facts}=d.endWeek();b.book(c);on.week?.(facts,at())
   if(c.season>season){cash.push(c.cash);last=-9;on.season?.(at(),season)}
  }
- P.use()
  return {career:c,memory:m,rides,cash,done,bank:b}
 }
 
