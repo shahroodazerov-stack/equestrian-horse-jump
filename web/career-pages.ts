@@ -113,7 +113,7 @@ export function careerPages(h:Host){
  // --- Calendar --------------------------------------------------------------
  function cross(){
   const c=life(),all=calendar(c.season)
-  return `<div class="trails">${trails.map(t=>{const l=landOf(t)!,s=all.find(q=>q.place===l.id)!,done=state().log.find(q=>q.s===c.season&&q.p===l.id)
+  return `<div class="trails">${trails.map(t=>({t,l:landOf(t)!,s:all.find(q=>q.place===landOf(t)!.id)!})).sort((a,b)=>a.s.week-b.s.week).map(({t,l,s})=>{const done=state().log.find(q=>q.s===c.season&&q.p===l.id)
    return `<button class="showrow" data-act="c-show${s.id}"><img alt="" src="./venues/land-${l.id}-small.webp"><span><b>${l.name}</b><small>${fl(codes[l.flag])}${l.city}, ${l.region}</small></span><span class="far"><b>${metres(t.len)} m</b><small>${t.g.filter(g=>g.k&&!g.alt).length} fences · ${h.time(t.limit).slice(0,-3)}</small></span><span class="far when"><b>${done?done.n?ordinal(done.n):'Eliminated':'Week '+s.week}</b><small>${s.legs.includes('combined')?'With dressage':dates(s.week)}</small></span></button>`}).join('')}</div>`
  }
  function calendarPage(){
