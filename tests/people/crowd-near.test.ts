@@ -56,10 +56,10 @@ assert.equal(pack.couples.size,8);assert.equal(seatedActs.length,31);assert.equa
 // Behaviour: a function of the ride at one tick, and different people do different things.
 {
  const all=natures(list),act=actor(pack.poses),mood=feel(schooling),s=new Float32Array(200),o=bearing(),g=schooling.g[2];s[19]=-1;s[24]=3;s[4]=6;s[1]=g.p[0];s[2]=g.p[1]
- const at=(tick:number,rail:number,over=Infinity)=>{s[0]=tick;s[64+2]=rail;s[24]=Number.isFinite(over)?schooling.g.length-1:3;const m_=mood.read(s,over);return all.map(n=>{act(n,tick/120,m_,1,o);let best=0,sum=0;const w:number[]=[];for(let i=0;i<o.count;i++){sum+=o.weight[i];w[o.pose[i]]=(w[o.pose[i]]??0)+o.weight[i]}for(const k in w)if(w[k]>(w[best]??0))best=+k;assert(Math.abs(sum-1)<1e-5&&o.weight.every(x=>x>=0&&Number.isFinite(x)));return pack.poses[best]+(o.dismay>.4?' dismay':'')+(o.cheer>.5?' cheer':'')})}
+ const at=(tick:number,rail:number,over=Infinity)=>{s[0]=tick;s[64+2]=rail;s[24]=Number.isFinite(over)?schooling.g.length-1:3;const m_=mood.read(s,over);return all.map(n=>{act(n,tick/120,m_,1,o);let best=0,sum=0;const w:number[]=[];for(let i=0;i<o.count;i++){sum+=o.weight[i];w[o.pose[i]]=(w[o.pose[i]]??0)+o.weight[i]}for(const k in w)if(w[k]>(w[best]??0))best=+k;assert(Math.abs(sum-1)<1e-5&&o.weight.every(x=>x>=0&&Number.isFinite(x)));return pack.poses[best]+(o.dismay>.15?' dismay':'')+(o.cheer>.5?' cheer':'')})}
  const count=(l:string[],w:string)=>l.filter(x=>x.includes(w)).length/l.length
  const quiet=at(3000,0),fall=at(3090,3000),clear=at(3000,0,3.2),late=at(3000,0,30);assert.deepEqual(at(3000,0),quiet,'A second look found other people')
- assert(new Set(quiet).size>8,'Everybody sits alike');assert(count(fall,'dismay')>.15&&count(quiet,'dismay')===0);assert(count(clear,'cheer')>.8&&count(clear,'watch')<.2&&count(late,'cheer')<.1)
+ assert(new Set(quiet).size>8,'Everybody sits alike');assert(count(fall,'dismay')>.4&&count(quiet,'dismay')===0);assert(count(clear,'cheer')>.8&&count(clear,'watch')<.2&&count(late,'cheer')<.1)
  assert(all.filter(n=>n.side).length>.5*all.length);for(const n of all)if(n.side)assert.equal(all.filter(q=>q.pair===n.pair).length,2)
  const show=(l:string[])=>Object.entries(l.reduce((a,x)=>{a[x]=(a[x]??0)+1;return a},{} as Record<string,number>)).sort((a,b)=>b[1]-a[1]).slice(0,9).map(([k,v])=>k+' '+v).join(', ')
  console.log('Waiting:',show(quiet));console.log('A rail:',show(fall));console.log('Clear:',show(clear))

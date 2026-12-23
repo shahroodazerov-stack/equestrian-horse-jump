@@ -8,6 +8,7 @@ import {crowdLight} from './crowd-light'
 import {near,neighbourhood,share,type Lens} from './crowd-near'
 import {carrier,unpack,type Couple,type Shape} from './crowd-pack'
 import type {Mood} from './crowd-mood'
+import {movers} from './crowd-motion'
 import type {Guest} from './crowd-parties'
 
 // The switch. Off, everybody stays a card.
@@ -44,6 +45,7 @@ const bind=`
   around=vec4(set_.z,set_.w,p.y,distance(cameraPosition,place.xyz));
   return w;
  }`
+const bindBefore='uniform highp sampler2D stageThen;\n#define THEN(i) texelFetch(stageThen,ivec2(i,slot_),0)\n'+bind.slice(bind.indexOf(' vec3 posed(){')).replaceAll('SLOT(','THEN(').replace('posed()','before_()')
 const dressing=(m:T.Material,stage:{value:T.DataTexture})=>(s:T.WebGLProgramParametersWithUniforms)=>{
  s.uniforms.stage=stage
  s.vertexShader=s.vertexShader.replace('#include <batching_pars_vertex>','#include <batching_pars_vertex>\n'+bind)
@@ -93,7 +95,7 @@ export function figures(sc:T.Scene,list:Guest[],live:{nearTo:{value:T.Vector4},n
  #define SLOT(i) texelFetch(stage,ivec2(i,slot_),0)
  uniform highp sampler2D stage;uniform mediump sampler2DArray tiles,slopes;
  varying vec3 at_,rest_;varying vec4 turn_;varying vec2 on_;flat varying int slot_;flat varying float layer_,kind_;
- vec3 lean_;float shut_;
+ vec3 lean_;float shut_;vec4 how;
  // Locks of hair, falling from the crown. The baked picture is too coarse for them.
  float lock(float x){float i=floor(x),f=x-i;f*=f*(3.-2.*f);return mix(fract(sin(i*91.17)*437.5),fract(sin((i+1.)*91.17)*437.5),f);}
 ${crowdLight}
@@ -101,7 +103,7 @@ ${crowdLight}
  float hides(vec3 p,vec3 n,vec3 a,vec3 b,float r){vec3 k=b-a,d=a+k*clamp(dot(p-a,k)/max(1e-5,dot(k,k)),0.,1.)-p;float l=length(d);return max(0.,dot(n,d)/l)*min(1.,r/l)*smoothstep(r*1.02,r*1.45,l)*smoothstep(.42,.10,l);}
 `+q.fragmentShader
    .replace('#include <map_fragment>',`
-  vec4 how=SLOT(55);if(how.x<1.&&fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))>=how.x)discard;
+  how=SLOT(55);if(how.x<1.&&fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))>=how.x)discard;
   vec4 c_=texture(tiles,vec3(on_,layer_));if(clamp((c_.a-.5)/max(fwidth(c_.a),.08)+.5,0.,1.)<.5)discard;
   vec4 s_=texture(slopes,vec3(on_,layer_));vec4 dye=SLOT(53);
   diffuseColor.rgb=c_.rgb*mix(vec3(.88),dye.rgb,smoothstep(.62,.82,s_.a))*SLOT(54).y;
@@ -115,6 +117,7 @@ ${crowdLight}
   }lean_+=2.*cross(q_.xyz,cross(q_.xyz,lean_)+q_.w*lean_);
   vec4 e0=SLOT(58),w0=SLOT(59),e1=SLOT(60),w1=SLOT(61),h0=SLOT(62);
   shut_=(1.-.80*hides(at_,lean_,e0.xyz,w0.xyz,.046))*(1.-.80*hides(at_,lean_,e1.xyz,w1.xyz,.046))*(1.-.55*hides(at_,lean_,h0.xyz,h0.xyz+vec3(0.,.02,0.),.105)*step(at_.y,h0.y-.06));`)
+   .replace('#include <opaque_fragment>','#include <opaque_fragment>\nif(how.w>.5)gl_FragColor.a=.96;')
    .replace('#include <roughnessmap_fragment>','float roughnessFactor=kind_<.5?.9:kind_<1.5?.52:kind_<2.5?.58:kind_<3.5?.55:kind_<4.5?.22:.40;')
    .replace('#include <normal_fragment_maps>',`
   {vec4 pl=SLOT(52);float s=sin(pl.w),c=cos(pl.w),flip=sign(SLOT(53).w);vec3 n=lean_;if(gl_FrontFacing==(flip<0.))n=-n;
@@ -130,13 +133,22 @@ ${crowdLight}
  m.customProgramCacheKey=()=>'crowd-figure'
  const mesh=new Company(g,m,slots);mesh.name='Near public';mesh.frustumCulled=false;mesh.matrixAutoUpdate=false;mesh.receiveShadow=mesh.castShadow=true
  const depth=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide});depth.onBeforeCompile=dressing(depth,stage);depth.customProgramCacheKey=()=>'crowd-figure-shadow';mesh.customDepthMaterial=depth
+ // The same people once more for the field of movement, with this pose and the last.
+ const then_=new Float32Array(data.length),past=new Float32Array(data.length),pastOf=new Int32Array(crew.length),thenStage={value:new T.DataTexture(then_,wide,slots,T.RGBAFormat,T.FloatType)},clipNow={value:new T.Matrix4()},clipThen={value:new T.Matrix4()};let shownLast=0
+ const stir=new Company(g,new T.ShaderMaterial({side:T.DoubleSide,uniforms:{stage,stageThen:thenStage,clipNow,clipThen},
+  vertexShader:`#include <common>\n#include <batching_pars_vertex>\n${bind}\n${bindBefore}\nuniform mat4 clipNow,clipThen;varying vec4 here,there;
+   void main(){vec3 w=posed();here=clipNow*vec4(w,1.);there=clipThen*vec4(before_(),1.);gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
+  fragmentShader:'varying vec4 here,there;void main(){gl_FragColor=vec4((there.xy/there.w-here.xy/here.w)*.5,0.,there.w>.01?1.:0.);}'}),slots),stirIds=stir._indirectTexture
+ stir.name='Near public in motion';stir.frustumCulled=stir.matrixAutoUpdate=stir.visible=false
+ for(const m of movers.splice(0))m.mesh.removeFromParent()
+ movers.push({mesh:stir,clipNow,clipThen})
  const picked=mesh._indirectTexture,cast=order(slots),starts=[mesh._multiDrawStarts,new Int32Array(slots)],counts=[mesh._multiDrawCounts,new Int32Array(slots)],shown=[0,0]
- mesh.addEventListener('dispose' as never,()=>{});g.addEventListener('dispose',()=>{for(const t of [tiles,slopes,stage.value,picked,cast,mesh._matricesTexture])t.dispose();depth.dispose()})
+ mesh.addEventListener('dispose' as never,()=>{});g.addEventListener('dispose',()=>{for(const t of [tiles,slopes,stage.value,picked,cast,mesh._matricesTexture,thenStage.value,stirIds,stir._matricesTexture])t.dispose();stir.removeFromParent();(stir.material as T.Material).dispose();depth.dispose()})
  // Who they are.
  const nature=natures(crew,acts),choose=neighbourhood(list),act=actor(poses),o=bearing(),tone=new T.Color(),own=crew.map(q=>known.get(q.sheet+q.who)!)
  const has=(n:string)=>poses.indexOf(n),phones=new Set([has('phone'),has('sphone')]),cups=new Set([has('cup'),has('drink'),has('sdrink')]),papers=new Set([has('read')]),upright=new Set(['up','stand','sclapA','sclapB','raise_','pump','shead','smouth','sphone','hug','wave','sfold','stalk','spoint','sdrink'].map(has)),risen=has('rise')
  const Q=new Float32Array(26*4),A=new Float32Array(26*3),W=new Float32Array(10),R=new Int32Array(10),S:Float32Array[]=[]
- const lens:Lens={x:0,y:1e9,z:0,zoom:1,planes:new Float32Array(16)},clipM=new T.Matrix4(),state={now:0,x:0,z:0,mood:undefined as Mood|undefined},cost={ms:0,figures:0,triangles:0,shadow:0}
+ const lens:Lens={x:0,y:1e9,z:0,zoom:1,planes:new Float32Array(16)},clipM=new T.Matrix4(),state={now:0,x:0,z:0,mood:undefined as Mood|undefined},cost={ms:0,figures:0,triangles:0,shadow:0,moving:0}
  // Turn what hangs on a bone by an angle about one axis of the body.
  const twist=(b:number,axis:0|1|2,angle:number)=>{
   if(!angle)return;const h=angle/2,s=sin(h),c=cos(h),i=b*4,x=Q[i],y=Q[i+1],z=Q[i+2],w=Q[i+3]
@@ -193,8 +205,9 @@ ${crowdLight}
    const i4=b*4,i3=b*3,J=q.joints,x=Q[i4],y=Q[i4+1],z=Q[i4+2],w=Q[i4+3],jx=J[i3],jy=J[i3+1],jz=J[i3+2],cx=2*(y*jz-z*jy),cy=2*(z*jx-x*jz),cz=2*(x*jy-y*jx),tx=A[i3]-(jx+w*cx+y*cz-z*cy),ty=A[i3+1]-(jy+w*cy+z*cx-x*cz),tz=A[i3+2]-(jz+w*cz+x*cy-y*cx),r=row+b*8
    D[r]=x;D[r+1]=y;D[r+2]=z;D[r+3]=w;D[r+4]=.5*(tx*w+ty*z-tz*y);D[r+5]=.5*(ty*w+tz*x-tx*z);D[r+6]=.5*(tz*w+tx*y-ty*x);D[r+7]=-.5*(tx*x+ty*y+tz*z)
   }
+  const moves=!!stir.parent&&(o.count>1||o.bounce>0)
   const put=(t:number,a:number,b:number,c_:number,d:number)=>{const r=row+t*4;D[r]=a;D[r+1]=b;D[r+2]=c_;D[r+3]=d},v_=.76+.24*((p.phase*9.73%1+1)%1),soft=(w:number)=>{const x=min(1,max(0,(w-.3)/.35));return x*x*(3-2*x)}
-  tone.setHex(p.cloth);put(52,p.x,p.y,p.z,p.yaw);put(53,tone.r*v_,tone.g*v_,tone.b*v_,p.size*flip);put(54,own[i],p.shade,p.sky,p.packed);put(55,k,o.cheer,o.dismay,0);put(56,soft(phone),soft(cup),soft(paper),0)
+  tone.setHex(p.cloth);put(52,p.x,p.y,p.z,p.yaw);put(53,tone.r*v_,tone.g*v_,tone.b*v_,p.size*flip);put(54,own[i],p.shade,p.sky,p.packed);put(55,k,o.cheer,o.dismay,moves?1:0);put(56,soft(phone),soft(cup),soft(paper),0)
   const h3=(b:number,t:number,out=0)=>put(t,A[b*3],A[b*3+1]+out,A[b*3+2],0),J=q.joints;put(57,J[39],J[40],J[41],0);h3(10,58);h3(12,59);h3(11,60);h3(13,61);h3(5,62,.09);put(63,J[15],J[16],J[17],0)
  }
  const fill=(r:T.WebGLRenderer)=>{
@@ -205,23 +218,28 @@ ${crowdLight}
  const before=sc.onBeforeRender
  sc.onBeforeRender=(...all)=>{
   before.apply(sc,all);const [r,,eye]=all
-  shown[0]=shown[1]=0;live.nearEdge.value.set(0,1);mesh.visible=false
+  shown[0]=shown[1]=cost.moving=0;stir.visible=false;live.nearEdge.value.set(0,1);mesh.visible=false
   if(!nearFigures.on||!state.mood||!(eye instanceof T.PerspectiveCamera))return
   const e=eye.matrixWorld.elements;if(e[13]>400)return
   const t0=performance.now()
   lens.x=e[12];lens.y=e[13];lens.z=e[14];lens.zoom=2.7475/eye.projectionMatrix.elements[5]
   const m_=clipM.multiplyMatrices(eye.projectionMatrix,eye.matrixWorldInverse).elements,L=lens.planes
   for(let j=0;j<4;j++){const sgn=j&1?-1:1,a=j>>1,x=m_[3]+sgn*m_[a],y=m_[7]+sgn*m_[4+a],z=m_[11]+sgn*m_[8+a],w=m_[15]+sgn*m_[12+a],l=1/hypot(x,y,z);L[j*4]=x*l;L[j*4+1]=y*l;L[j*4+2]=z*l;L[j*4+3]=w*l}
+  past.set(data);pastOf.fill(-1);for(let j=0;j<shownLast;j++)pastOf[who[j]]=j;let stirred=0
   const found=choose(lens,most),t1=performance.now();let slot=0,tri=0;const ids=picked.image.data as unknown as Uint32Array
   live.nearTo.value.set(lens.x,lens.y,lens.z,lens.zoom);live.nearEdge.value.set(found.edge,found.band)
   for(let j=0;j<found.count&&slot<slots;j++){
    const k=share(found.distance[j],found.edge,found.band);if(k<=0)continue
    for(let i=firstOf[found.who[j]];i<firstOf[found.who[j]+1]&&slot<slots;i++){
     pose(slot,i,found.distance[j],k,found.edge,found.band);const run=runs[own[i]],lite=found.distance[j]>found.sharp?2:0
-    ids[slot]=slot;starts[0][slot]=run[lite]*4;counts[0][slot]=run[lite+1];tri+=run[lite+1]/3;who[slot]=i;slot++
+    ids[slot]=slot;starts[0][slot]=run[lite]*4;counts[0][slot]=run[lite+1];tri+=run[lite+1]/3;who[slot]=i
+    // Whoever is busy goes on the list of those that move, with the pose of a moment ago.
+    const at=slot*wide*4;if(data[at+55*4+3]){const j=pastOf[i];then_.set(j<0?data.subarray(at,at+wide*4):past.subarray(j*wide*4,(j+1)*wide*4),at);const l=stirIds.image.data as unknown as Uint32Array;l[stirred]=slot;stir._multiDrawStarts[stirred]=run[2]*4;stir._multiDrawCounts[stirred]=run[3];cost.moving+=run[3]/3;stirred++}
+    slot++
    }
   }
-  shown[0]=slot;if(slot){if(!filled)fill(r as T.WebGLRenderer);stage.value.needsUpdate=picked.needsUpdate=true;mesh.visible=true}
+  stir._multiDrawCount=stirred;stir.visible=stirred>0;if(stirred)thenStage.value.needsUpdate=stirIds.needsUpdate=true
+  shownLast=slot;shown[0]=slot;if(slot){if(!filled)fill(r as T.WebGLRenderer);stage.value.needsUpdate=picked.needsUpdate=true;mesh.visible=true}
   Object.assign(cost,{choose:t1-t0,ms:performance.now()-t0,figures:slot,triangles:tri,edge:found.edge})
  }
  const who=new Int32Array(slots),P=new T.Vector4()
