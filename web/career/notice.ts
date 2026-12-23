@@ -219,9 +219,10 @@ export function weekFacts(e:Eve,after:Still,o:With={}):Fact[]{
  }
  return [...out,...changes(e.still,after,o)]
 }
-// A prize that is the biggest so far and worth telling at home.
-export function prizeFact(facts:readonly Fact[],r:Result):Fact[]{
- return r.prize>=5000&&!facts.some(f=>f.k==='result'&&f!==r&&f.prize>=r.prize)?[{k:'money',at:r.at,...(r.day===undefined?{}:{day:r.day}),what:'big',n:r.prize}]:[]
+// A prize that is the biggest so far and worth telling at home. `least` is
+// today's measure. With content/money.ts it is `big` from there.
+export function prizeFact(facts:readonly Fact[],r:Result,least=5000):Fact[]{
+ return r.prize>=least&&!facts.some(f=>f.k==='result'&&f!==r&&f.prize>=r.prize)?[{k:'money',at:r.at,...(r.day===undefined?{}:{day:r.day}),what:'big',n:r.prize}]:[]
 }
 // A horse that was looked at and is gone. Horses of the market have no number
 // of their own, so they get one below zero that never comes twice.

@@ -95,6 +95,9 @@ export const trouble={week:.012,tired:4,below:60,from:140,to:780}
 // Ten lessons in a week at home, five in a week with a show. A name brings
 // better pay: from 45 to 80 € a lesson.
 export const lessons=(rep:number,away=false)=>Math.round((away?5:10)*(v('lesson')+35*Math.min(1,rep/100)))
+// From here on a prize is worth telling at home: it pays for a whole show, with
+// the way there. Counted: two horses to a national show at 300 km cost 900.
+export const big=900
 // The federation pays for each aim of the year that was reached. Decided.
 export const reward=(rep:number)=>500+Math.round(rep/10)*450
 // What the firms of offerFor in web/career.ts pay, by the week and for a place

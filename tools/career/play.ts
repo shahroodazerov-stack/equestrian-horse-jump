@@ -27,6 +27,7 @@ import * as P from '../../web/career/plan'
 import type {Due,Plan} from '../../web/career/plan'
 import {chapterAt} from '../../content/season-shape'
 import {bank,type Bank} from './purse'
+import {big} from '../../content/money'
 
 export type Level='weak'|'fair'|'strong'
 // Chance of a rail at 1.20 m, pace above a quiet canter, chance of a stop and
@@ -161,7 +162,7 @@ export function play(o:Options){
       note([f]);on.round?.(f,at(open))
       if(!v.again){
        const res=N.resultFact({at:where.at,place:open.place,level:open.level,cls:k},{...v,horse:h.id},m.ids)
-       note([res,...N.prizeFact(m.facts,res)]);note(N.changes(before,N.still(c)));on.result?.(res,at(open));break
+       note([res,...N.prizeFact(m.facts,res,b.table==='new'?big:undefined)]);note(N.changes(before,N.still(c)));on.result?.(res,at(open));break
       }
       note(N.changes(before,N.still(c)))
      }
