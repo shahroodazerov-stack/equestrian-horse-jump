@@ -34,9 +34,11 @@ async function ride(place:string,course:Course,quality:number,preset:string):Pro
  app.cfg.quality=quality
  app.lessonAt=-1;app.round=undefined;app.rehearsal=true;app.withGhost=false;app.wide=false;app.planned=undefined;app.rideStart=0
  app.course=course;app.horse=0
- const start=performance.now(),deadline=start+90000
+ goHome()
+ const start=performance.now(),deadline=start+90000,old=app.run
  begin()
- while(!on('riding')||app.startWait||app.presentation){
+ // The journey to a new place comes first. The ride begins after it.
+ while(app.run===old||!on('riding')||app.startWait||app.presentation){
   if(performance.now()>deadline)throw Error('No picture after 90 seconds')
   if(on('pause')){cell.held++;perform('continue')}
   await frame()
