@@ -138,7 +138,7 @@ check('the horse has a say, and the leg answers',()=>{
  assert.ok(early,'he made up his mind two strides out')
  assert.ok(stops(.2,.84).side>60,'at nearly fifty most timid horses run out')
 })
-check('a rider can fall, and the ride ends three seconds later',()=>{
+check('a rider can fall, and the ride ends when he sits up again',()=>{
  const hot:Traits={power:75,scope:70,care:60,courage:60,temper:95,stamina:60,stride:55,trust:50};let falls=0
  for(let seed=1;seed<=60;seed++){
   const core=new Core(wasm,ring[seed%5],{traits:hot,seed}),r=ride(core,rider(ring[seed%5],{pace:1,ask:null})),e=r.events.find(e=>e.type===Happens.RiderFall)
@@ -146,7 +146,7 @@ check('a rider can fall, and the ride ends three seconds later',()=>{
    falls++;
    // Never out of a clear sky: a stirrup went before, and he was thrown about more than once.
    assert.ok(r.events.some(q=>q.type===Happens.StirrupLost&&q.tick<e.tick-120),'he had lost a stirrup and had time to notice')
-   assert.ok(r.events.filter(q=>q.type===Happens.Unseated&&q.tick<e.tick).length>1,'he was warned');assert.equal(r.status,8);near((r.ticks-e.tick)/120,3,.05,'seconds without a rider')}
+   assert.ok(r.events.filter(q=>q.type===Happens.Unseated&&q.tick<e.tick).length>1,'he was warned');assert.equal(r.status,8);near((r.ticks-e.tick)/120,6.5,.05,'seconds without a rider');assert.ok(core.state[4]<2.2,'the horse has come back to a walk')}
   if(seed>6)continue
   const held=ride(new Core(wasm,ring[0],{traits:hot,seed}),rider(ring[0],{pace:1,ask:null,assist:packAssists({eye:0,takeOff:false,balance:false,seat:true})}))
   assert.ok(!held.events.some(e=>e.type===Happens.RiderFall),'the help with the seat holds him')

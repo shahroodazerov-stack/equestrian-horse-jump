@@ -1403,7 +1403,12 @@ ABI int sim_step(){
  }
  if(s.down>0){
   s.down+=dt;
-  if(s.down>=3&&!s.status)end(8,s.tick);
+  // Alone he goes on for a while, then he drops into a trot and a walk, and he
+  // stops before a fence. The ride is over when the rider sits up again and has
+  // been clapped at, or as soon as the player has seen enough.
+  if(s.down>2)s.target=min(s.target,s.down>3.6f?1.f:2.f);
+  if(s.focus>=0&&s.dist<3.2f&&s.air<0)s.target=0;
+  if(!s.status&&(s.down>=6.5f||(s.down>1.5f&&buttons)))end(8,s.tick);
  }
  // Height and tilt of the body.
  Foot old[4];memcpy(old,s.foot,sizeof(old));
