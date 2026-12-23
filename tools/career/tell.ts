@@ -78,7 +78,8 @@ export function telling(o:Telling){
   const c=at.career,y=c.state!,now=stamp(c.season,y.week)
   while(sales.length&&!y.visit){
    const q=sales.shift()!,h=y.horses.find(p=>p.id===q.h);if(!h||y.horses.length<2)continue
-   c.cash+=q.price-K.saleOf(h);K.sell(c,h.id);write(at.memory,{k:'trade',at:now,what:'sold',h:q.h,price:q.price,to:q.to});if(q.to==='valentin'&&wants(h))takes(y.world,'valentin',h)
+   const v=h.owner?0:K.saleOf(h);if(!(h.owner?K.handBack:K.sell)(c,h.id))continue
+   c.cash+=q.price-v;write(at.memory,{k:'trade',at:now,what:'sold',h:q.h,price:q.price,to:q.to});if(q.to==='valentin'&&wants(h))takes(y.world,'valentin',h)
   }
   write(at.memory,...settle(at.memory,now))
   // What comes next is what stands in the plan.

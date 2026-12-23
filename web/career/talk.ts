@@ -102,7 +102,7 @@ export function talker(h:Host){
   const c=h.life(),y=c.state!,m=h.memory();if(y.visit||!y.deals)return
   for(const d of y.deals){
    const q=y.horses.find(p=>p.id===d.h);if(!q||y.horses.length<2)continue
-   const v=K.saleOf(q);if(!K.sell(c,q.id))continue
+   const v=q.owner?0:K.saleOf(q);if(!(q.owner?K.handBack:K.sell)(c,q.id))continue
    // The books hold what was paid and not what the horse is worth.
    c.cash+=d.price-v;y.sums.horses=(y.sums.horses??0)+d.price-v;m.facts.push({k:'trade',at:week(),what:'sold',h:d.h,price:d.price,to:d.to})
    if(d.to==='valentin'&&wants(q))takes(y.world,'valentin',q)
