@@ -142,7 +142,7 @@ A rub is 0.1 to 3 cm deep and a knock 3 to 39 cm, most of them under 13. `force`
 
 ## Measuring and rebuilding
 
-    python3 -I tools/sound/build.py                          all five packs, some minutes
+    python3 -I tools/sound/build.py                          all five packs, about a minute
     python3 -I tools/sound/build.py --out /tmp/try rail      one pack, for a trial
     python3 tools/sound/measure.py out.png --ref a.mp3@1.2-1.5 -- public/sound/rail.json#knock
     node tools/sound/round.mjs out.mp3 '{"site":1,"course":0,"seed":1}'

@@ -25,6 +25,8 @@ from fractions import Fraction
 from functools import lru_cache
 from pathlib import Path
 
+# Many threads on small arrays only wait for each other.
+os.environ.setdefault('OPENBLAS_NUM_THREADS', '1')
 import numpy as np
 from scipy import signal
 
