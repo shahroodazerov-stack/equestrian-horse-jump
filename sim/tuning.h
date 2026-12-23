@@ -13,10 +13,12 @@ X(paceHand,     .215f, "share", "the hand takes more speed away") \
 X(quicken,      3.2f,  "m/s2",  "he picks up speed at once") \
 X(steady,       4.2f,  "m/s2",  "he comes back at once") \
 X(cadence,      1.70f, "1/s",   "shorter, quicker strides, so more take-off spots") \
-X(strideTrait,  .13f,  "share", "long-striding horses differ more from short ones") \
+X(strideTrait,  .07f,  "share", "long-striding horses are faster than short ones") \
+X(strideLong,   .14f,  "share", "and take longer, slower strides at the same pace") \
 X(lengthen,     .12f,  "share", "Q and E change the stride more, so a distance is easier to mend") \
 X(turnGrip,     5.95f, "m/s2",  "tighter turns at speed") \
 X(wade,         .26f,  "share", "water slows him down more") \
+X(pullUp,       7.f,   "m/s2",  "he pulls up harder before a fence that he has stopped at") \
 X(ownCheck,     .10f,  "share", "he steadies himself more before a fence in the country") \
 /* Impulsion: the engine */ \
 X(ownLow,       .35f,  "share", "a cold horse keeps more power by himself") \
@@ -48,7 +50,7 @@ X(studs,        .70f,  "share", "studs give back more of the hold that wet groun
 X(sink,         .60f,  "share", "deep ground is felt more") \
 /* Take-off: what he can */ \
 X(thrustLow,    16.3f, "m/s2",  "horses without power jump higher") \
-X(thrustHigh,   18.3f, "m/s2",  "horses full of power jump higher") \
+X(thrustHigh,   18.6f, "m/s2",  "horses full of power jump higher") \
 X(thrustEmpty,  .74f,  "share", "less depends on impulsion") \
 X(thrustTipped, .72f,  "share", "less depends on balance") \
 X(thrustTired,  .28f,  "share", "a tired horse jumps lower") \
@@ -64,7 +66,7 @@ X(pushMost,     .235f, "s",     "slow horses get more height") \
 X(marginLow,    .015f, "m",     "careless horses leave more air over the rail") \
 X(marginHigh,   .11f,  "m",     "careful horses leave more air over the rail") \
 X(readLow,      .35f,  "share", "horses without scope make up more of a wrong distance") \
-X(readHigh,     .60f,  "share", "horses with scope make up more of a wrong distance") \
+X(readHigh,     .65f,  "share", "horses with scope make up more of a wrong distance") \
 X(habit,        2.30f, "m/s",   "every fence is jumped higher, up from a metre") \
 X(habitRise,    .85f,  "1/s",   "and higher ones much higher") \
 X(rockBack,     .085f, "share", "he gives up more speed for height") \
@@ -82,10 +84,12 @@ X(foldFull,     .11f,  "m",     "full horses fold more over high fences, empty o
 X(foldTime,     .30f,  "s",     "he folds more slowly, so a deep spot is worse") \
 X(foldTimeHind, .30f,  "s",     "the hind legs fold more slowly") \
 X(cup,          .034f, "m",     "a pole stands a harder knock") \
+X(cupFlat,      1.0f,  "share", "at the highest fences the cups are flat and a touch is a rail") \
 /* Distance */ \
 X(eyeOff,       .012f, "share", "the horse helps more by himself") \
 X(eyeLittle,    .07f,  "share", "the small help with the distance does more") \
 X(eyeFull,      .09f,  "share", "the full help with the distance does more") \
+X(eyeHigh,      .50f,  "share", "the help with the distance does less at high fences") \
 X(eyeError,     .33f,  "m",     "the full help misses by more") \
 X(tooDeep,      .70f,  "m",     "he puts up with a deeper spot before he adds or stops") \
 X(tooLong,      .70f,  "m",     "he goes from farther off before he adds a stride") \

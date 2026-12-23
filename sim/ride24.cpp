@@ -212,7 +212,7 @@ constexpr float sweep=1.40f; // the longest way a standing foot goes back under 
 // Strides a second. Walk and trot get quicker and longer together.
 float cadence(int gait,float speed){
  if(gait<3)return gait==0?0:gait==1?.78f*(.5f+.5f*speed/1.5f):1.32f*(.65f+.35f*speed/3.3f);
- return tune.cadence*(1+.176f*ease(7.1f,9.5f,speed));
+ return tune.cadence*(1-tune.strideLong*(w.t.stride-.5f))*(1+.176f*ease(7.1f,9.5f,speed));
 }
 // While he crosses a rail the folded feet are here.
 constexpr float foreFolded=.50f,hindFolded=-1.33f,shoulder=.57f,croup=.71f;
@@ -928,7 +928,7 @@ void judgeFoot(int i,const Gate&g,Foot old,Foot f,int leg,float pu,float pv,floa
   const int bit=1<<(4*j+leg);
   if(w.planes&bit)continue;
   w.planes|=bit;emit(Rub,i,-gap,leg,j);
-  if(gap>-tune.cup)continue;
+  if(gap>-tune.cup*(1-tune.cupFlat*ease(1.35f,1.60f,g.h)))continue;
   if(g.kind==Pole){
    if(!w.hit){s.rails[i]=s.tick*(j?1:-1);w.release=s.tick+35;w.refTarget=i;w.chosen=leg;w.waiting=j;}
   }
@@ -1186,7 +1186,8 @@ void canter(const Gate*g,float runway,float align){
   const Ahead a=ahead(runway-s.spot,*g);
   s.miss=a.miss;s.left=a.k+a.now/w.full;
   // At a gallop between trees a horse sees his own stride. He has to.
-  const float most=max(s.mode==2&&s.down<=0?tune.fieldEye:0.f,std::array<float,3>{tune.eyeOff,tune.eyeLittle,tune.eyeFull}[s.down>0?0:eyeLevel()]);
+  // Up there no help replaces the eye of a rider: at 1.55 m less than half of it is left.
+  const float up=1-tune.eyeHigh*ease(1.15f,1.55f,g->h),most=max(s.mode==2&&s.down<=0?tune.fieldEye:tune.eyeOff,std::array<float,3>{0,tune.eyeLittle,tune.eyeFull}[s.down>0?0:eyeLevel()]*up);
   // The help with the distance sees well, not perfectly.
   const float aim=eyeLevel()==2?tune.eyeError*(2*chance(g-gates,1)-1):0;
   if(a.k>0&&s.left<7)adjust=-clamp((s.miss-aim)/((a.k-.1f)*w.full),-most,most);
@@ -1297,9 +1298,17 @@ ABI int sim_step(){
   s.u=clamp(s.u,-44,44);s.v=clamp(s.v,passage?-78.f:-59.f,59.f);
  }
  if(w.again&&s.air<0){
-  // The fence he stopped at is still there. In a walk nobody gets through it.
-  const Gate&g=gates[w.again];const float in=along(g,s.u,s.v)+closest,step=min(in,along(g,s.u,s.v)-along(g,u,v));
-  if(step>0&&in<closest+.6f&&fabsf(across(g,s.u,s.v))<g.width*.5f+.15f){s.u-=step*g.dx;s.v-=step*g.dv;if(sinf(s.yaw)*g.dx+cosf(s.yaw)*g.dv>.2f)s.speed=min(s.speed,.15f);}
+  // The fence he stopped at is still there. In a walk nobody gets through it, and
+  // coming at it faster he pulls up in time.
+  const Gate&g=gates[w.again];const float near=along(g,s.u,s.v),in=near+closest,to=sinf(s.yaw)*g.dx+cosf(s.yaw)*g.dv;
+  if(in<closest+.6f&&fabsf(across(g,s.u,s.v))<g.width*.5f+.15f){
+   if(to>.2f){
+    const float most=.15f+sqrtf(2*tune.pullUp*max(0.f,-in))/to;
+    if(s.speed>most){s.speed=most;s.target=0;s.gait=min(s.gait,s.speed<.2f?0.f:s.speed<2.24f?1.f:s.speed<4.32f?2.f:3.f);}
+   }
+   const float step=min(in,near-along(g,u,v));
+   if(step>0){s.u-=step*g.dx;s.v-=step*g.dv;}
+  }
  }
  s.ground=terrain(s.u,s.v);
  if(s.start<0){
