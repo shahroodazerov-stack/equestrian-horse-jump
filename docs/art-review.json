@@ -181,6 +181,7 @@
         "web/village.ts"
       ],
       "delivery": [
+        "crowd/near.bin",
         "crowd/rail-relief.webp",
         "crowd/rail.webp",
         "crowd/seated-relief.webp",

@@ -5,6 +5,7 @@
 // a fraction of a pixel apart and gathered into one, which settles hair,
 // distant rails and the crowd. A cut or a seek starts again from a single
 // frame, and that frame depends only on the current tick.
+import {movers} from './people/crowd-motion'
 import * as T from 'three'
 import {economy,thrifty} from './lite'
 import {airSteps,airScale,type Airlight} from './airlight'
@@ -347,6 +348,7 @@ function motion(){
   },
   draw(renderer:T.WebGLRenderer,eye:T.Camera,now:T.Matrix4,then:T.Matrix4){
    clipNow.value.copy(now);clipThen.value.copy(then)
+   for(const m of movers){m.clipNow.value.copy(now);m.clipThen.value.copy(then);if(m.mesh.parent!==scene)scene.add(m.mesh)}
    for(const {own,twin} of parts){
     twin.visible=own.visible;twin.matrixWorld.copy(own.matrixWorld)
     ;(twin as T.SkinnedMesh).bindMatrixInverse.copy((own as T.SkinnedMesh).bindMatrixInverse)
