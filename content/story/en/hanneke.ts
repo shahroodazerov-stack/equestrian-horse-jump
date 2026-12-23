@@ -211,7 +211,11 @@ export const hanneke:Texts={
    'Next year, once. I do not mind which, and I do not mind who wins.']},
   {lines:[
    '{Met} against Halvard. {Ahead} in front of him.',
-   'He knows the number too. I asked him.']}],
+   'He knows the number too. I asked him.']},
+  {lines:[
+   '{Ahead} in front of Halvard this year.',
+   'He was on a young horse, at a small show. He rides those so that they look at the flowers.',
+   'Next year, when he is trying.']}],
  anthem:[
   {lines:[
    see('Hanneke holds {horse} while they play the anthem. She has put her glasses on. There is nothing to read.'),

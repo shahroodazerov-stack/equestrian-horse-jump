@@ -10,7 +10,7 @@ import type {Lang,Line} from '../../content/story/text'
 import type {Course} from '../../content/courses'
 import type {Kind} from '../contest'
 import type {Dream,Fact,FenceKind,Kept,Memory,Rider,Said,Spot,Vow,Who} from './facts'
-import {all,has,meetings,open,passage,rounds,said,score,seasonOf,vows,clear} from './memory'
+import {all,earnest,has,open,passage,rounds,said,score,seasonOf,vows,clear} from './memory'
 
 // Where in a week a scene can stand. None of them holds anybody up: the scene
 // is beside the button and never in front of it.
@@ -144,7 +144,7 @@ export function settle(m:Memory,now:number):Kept[]{
    case 'aachen':{const r=since.find(r=>r.place==='aachen'&&r.level===5);return r?end('kept',r.at,r.day):[]}
    // Clear at 1.50 m on a horse that began with you at 1.30 m or below.
    case 'own':{const w=rounds(m,{from:v.at}).find(r=>r.tall>=150&&!r.stage&&clear(r)&&rounds(m,{h:r.h})[0].tall<=130);return w?end('kept',w.at,w.day):[]}
-   case 'best':{const q=meetings(m,'halvard',v.at).find((q,_,list)=>{const s=score(list.filter(p=>seasonOf(p.fact.at)===seasonOf(q.fact.at)&&p.fact.at<=q.fact.at));return s.you>=3&&s.you>s.they});return q?end('kept',q.fact.at,q.fact.day):[]}
+   case 'best':{const q=earnest(m,v.at).find((q,_,list)=>{const s=score(list.filter(p=>seasonOf(p.fact.at)===seasonOf(q.fact.at)&&p.fact.at<=q.fact.at));return s.you>=3&&s.you>s.they});return q?end('kept',q.fact.at,q.fact.day):[]}
    default:return now>v.until?end('kept',v.until+1):[]
   }
  })

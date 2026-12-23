@@ -6,7 +6,7 @@ import {calendar,places} from '../season-plan'
 import {Ends} from '../ride-events'
 import type {Fact,Memory,Rider,Round,Trade} from '../../web/career/facts'
 import type {Effect,Found,Moment,Scene} from '../../web/career/story'
-import {all,clear,clears,done,fear,fears,firstClear,firstStart,firstWin,has,horse,meetings,notebook,open,railed,results,resultOf,rounds,said,score,seasonOf,settled,theirs,trades,vows,warmth,weekOf,courseFor} from '../../web/career/memory'
+import {all,clear,clears,done,earnest,fear,fears,firstClear,firstStart,firstWin,has,horse,meetings,notebook,open,railed,results,resultOf,rounds,said,score,seasonOf,settled,theirs,trades,vows,warmth,weekOf,courseFor} from '../../web/career/memory'
 import {inCentimetres,lastNumber,question,suits,toFinish} from './ground'
 
 const stamp=(season:number,week:number)=>season*52+week
@@ -135,8 +135,11 @@ export const scenes:Scene[]=[
     const steps=q.ups.map((f,i)=>f.at-(q.ups[i-1]?.at??firstStart(m,q.h)?.at??f.at)),rest=Math.max(...steps)>9
     return {facts:[s,...q.ups],h:q.h,tall:q.ups.at(-1)!.tall,heights:{from:q.ups[0].tall-5,to:q.ups.at(-1)!.tall},only:rest?[3,4]:[3]}
    }
-   const met=meetings(m,'halvard',now),ahead=met.filter(q=>q.ahead>0).length,his=theirs(m,'halvard',now);if(!met.length&&!his.length)return
-   return met.length?{facts:met.slice(-4).map(q=>q.fact),h:first(m,o),num:{met:met.length,ahead},only:[6]}:{facts:[s,...his.slice(-2)],h:first(m,o),only:[5]}
+   const met=earnest(m,now),low=meetings(m,'halvard',now),easy=low.filter(q=>q.ahead>0),his=theirs(m,'halvard',now)
+   if(met.length)return {facts:met.slice(-4).map(q=>q.fact),h:first(m,o),num:{met:met.length,ahead:met.filter(q=>q.ahead>0).length},only:[6]}
+   // Beaten, but on a young horse at a small show.
+   if(low.length)return easy.length?{facts:easy.slice(-4).map(q=>q.fact),h:first(m,o),num:{ahead:easy.length,met:low.length},only:[7]}:undefined
+   return his.length?{facts:[s,...his.slice(-2)],h:first(m,o),only:[5]}:undefined
   }},
  // The place remembers. So does she.
  {id:'chairs',who:'hanneke',where:['arrive','walk'],often:'season',weight:66,
@@ -333,14 +336,15 @@ export const scenes:Scene[]=[
    // He only asks somebody he has talked to more than once.
    if(said(m).filter(s=>s.who==='halvard'&&s.at<o.at-3).length<2)return
    const list=results(m,{from:o.at,to:o.at}).filter(f=>f.cast?.some(c=>c.who==='halvard')),f=list.filter(f=>{const c=f.cast!.find(c=>c.who==='halvard')!;return !c.pos||c.pos>f.of*.3}).at(-1);if(!f)return
-   const pos=f.cast!.find(c=>c.who==='halvard')!.pos,was=theirs(m,'halvard').filter(t=>t.pos===1&&t.at<o.at).at(-1)??results(m,{to:o.at-1}).filter(q=>q.cast?.some(c=>c.who==='halvard'&&c.pos===1)).at(-1)
-   return {facts:[f,...(was?[was]:[])],h:f.h,then:was??f,num:{years:16+seasonOf(o.at),...(pos?{pos}:{})},places:was?{was:was.place}:undefined,only:was&&pos?undefined:[0]}
+   const pos=f.cast!.find(c=>c.who==='halvard')!.pos,was=theirs(m,'halvard').filter(t=>t.pos===1&&t.horse==='Nattergal'&&t.at<o.at).at(-1)
+   // At small shows he rides a young one, and Nattergal only comes along.
+   const small=f.level<2||!['grandprix','nations','final','championship'].includes(f.cls);return {facts:[f,...(was&&!small?[was]:[])],h:f.h,then:was&&!small?was:f,num:{years:16+seasonOf(o.at),...(pos?{pos}:{})},places:was?{was:was.place}:undefined,only:small?[2]:was&&pos?[0,1]:[0]}
   },
   effects:(m,o)=>[[{k:'vow',to:'halvard',what:'listen',until:o.at+52}],[]]},
  {id:'told',who:'halvard',where:['arrive','winter'],often:'once',weight:68,
   find:(m,o)=>{
    const s=said(m,'askme').find(s=>s.answer!==undefined&&o.at-s.at>7);if(!s||o.where==='arrive'&&!here(o,'halvard'))return
-   const f=results(m,{from:s.at,to:s.at})[0];return f&&{facts:[s,f],then:f,h:s.h,only:s.answer===0?[0,1]:[2,3]}
+   const f=results(m,{from:s.at,to:s.at})[0];return f&&{facts:[s,f],then:f,h:s.h,only:s.answer===0?[0,1]:s.take===2?[3]:[2,3]}
   }},
  // --- Luana -------------------------------------------------------------------------
  {id:'onenil',who:'luana',where:['after','evening'],often:'once',weight:80,

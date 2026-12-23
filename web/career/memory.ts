@@ -102,6 +102,10 @@ export const left=(m:Memory,h:number)=>latest(trades(m,h),f=>['sold','gone','ret
 // Tomek counts the horses in his care: nine before you, and yours in the order they came.
 export const notebook=(m:Memory,h:number)=>9+Object.keys(m.horses).map(Number).filter(k=>k<=h&&!trades(m,k).some(f=>f.what==='gone')).length
 
+// At national and one-star shows Halvard rides a young horse, and rides for the
+// round and not for the clock. To have been in front of him there counts for nothing.
+export const earnest=(m:Memory,from=0,to=1e9)=>meetings(m,'halvard',from,to).filter(q=>q.fact.level>1)
+
 // --- Promises ---------------------------------------------------------------------
 export const settled=(m:Memory,v:Vow)=>all(m,'kept','broke').find(f=>f.vow===v.id)
 export const vows=(m:Memory,to?:Who,what?:string)=>all(m,'vow').filter(v=>(!to||v.to===to)&&(!what||v.what===what))

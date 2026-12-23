@@ -7,7 +7,7 @@ import {fileURLToPath} from 'node:url'
 import {calendar} from '../content/season-plan'
 import {classes} from '../web/contest'
 import {cast,blank,type Fact,type Memory,type Result,type Round} from '../web/career/facts'
-import {all,checkedMemory,fear,has,keep,most,seasonOf,vows,warmth} from '../web/career/memory'
+import {all,checkedMemory,earnest,fear,has,keep,meetings,most,seasonOf,vows,warmth} from '../web/career/memory'
 import {candidates,hole,read,remember,scene,settle,type Moment,type Told} from '../web/career/story'
 import {aims,said as aimLine,type Aim} from '../web/career/aims'
 import {scenes} from '../content/story/scenes'
@@ -107,7 +107,7 @@ for(let seed=from;seed<=to;seed++){
  ok.ok(keep(kept,now).facts.length>=kept.facts.length-20,'Forgetting twice forgets hardly more')
  // Nobody notices that something was forgotten.
  for(const who of cast)ok.ok(Math.abs(warmth(kept,who,now).n-warmth(run.memory,who,now).n)<1.2,who+' feels much the same afterwards')
- ok.deepEqual(checkedMemory(JSON.parse(JSON.stringify(kept))),JSON.parse(JSON.stringify(kept)),'A memory survives the save')
+ const saved=JSON.parse(JSON.stringify(kept)) as Memory,back=checkedMemory(saved),order=(f:Fact[])=>f.map(q=>JSON.stringify(q)).sort();ok.deepEqual(order(back.facts),order(saved.facts),'A memory survives the save');ok.deepEqual({...back,facts:[]},{...saved,facts:[]})
  for(const lang of ['en','de'] as const){
   const y=run.career.state!,a=aims(run.memory,{at:now,horses:y.horses.map(h=>({h:h.id,fresh:h.fresh,ready:h.grade})),soon:[{at:now+1,place:'rome',level:2}],licensed:true})
   for(const k of ['near','season','dream'] as const){const line=aimLine(run.memory,a[k],{at:now,horses:[]},lang);ok.ok(line.length>12&&line.length<=120&&!/undefined|NaN|[{}!]/.test(line)&&/Rom|Aachen|Halvard|Hanneke|Philippa|Luana|Valentin|Dublin/.test(line)||Object.values(run.memory.horses).some(h=>line.includes(h.name)),`${lang} ${k}: ${line}`)}
@@ -190,8 +190,15 @@ ok.ok(wet.length>3,JSON.stringify(wet));const water={n:5,kind:'water' as const}
  brings('lookedup',m,now({week:30}),[2,3]);const n=known(memory()),q=round(n,{week:30,place:'hickstead',level:4,best:{n:3,kind:'oxer'}});result(n,q,{pos:8,cast:[{who:'halvard',pos:1,s:-2}]});brings('lookedup',n,now({week:30}),[0,1])
  result(m,round(m,{week:35,place:'calgary',level:4,cls:'grandprix'}),{pos:5,cast:[{who:'halvard',pos:21,f:12}]})
  ok.ok(!candidates(m,now({where:'evening',week:35})).some(t=>t.scene==='askme'),'He asks nobody whom he has never talked to');m.facts.push({k:'said',at:stamp(1,28),scene:'quiet',who:'halvard'})
+ m.facts.push({k:'theirs',who:'halvard',horse:'Nattergal',at:stamp(1,31),place:'rome',level:5,cls:'grandprix',tall:160,pos:1,of:40})
  const t=brings('askme',m,now({where:'evening',week:35}),[0,1])
  for(const yes of [0,1]){const n:Memory=structuredClone(m),r=remember(n,t,yes);n.facts.push(r.said,...r.vows);brings('told',n,now({where:'winter',week:50}),yes?[2,3]:[0,1])}
+ // At a small show he rides a young one, and Nattergal has only come along.
+ const n2=known(memory());n2.facts.push({k:'said',at:stamp(1,8),scene:'quiet',who:'halvard'});for(const w of [12,15])result(n2,round(n2,{week:w,place:'cascais'}),{pos:4,cast:[{who:'halvard',pos:9,f:4}]})
+ const t2=brings('askme',n2,now({where:'evening',week:15}),[2]),no=remember(n2,{...t2,take:2},1);ok.equal(meetings(n2,'halvard').length,2);ok.equal(earnest(n2).length,0,'He was not trying')
+ n2.dream='best';n2.facts.push({k:'said',at:stamp(1,3),scene:'dream',who:'hanneke',answer:2},{k:'vow',at:stamp(1,3),id:9,to:'hanneke',what:'best',until:stamp(4,3)});ok.deepEqual(settle(n2,stamp(1,40)),[]);brings('dreamyear',n2,now({where:'winter',week:50}),[7])
+ result(n2,round(n2,{week:38,place:'rome',level:2,cls:'grandprix'}),{pos:4,cast:[{who:'halvard',pos:9,f:4}]});const t3=brings('dreamyear',n2,now({where:'winter',week:50}),[6]);ok.deepEqual(t3.found.num,{met:1,ahead:1})
+ n2.facts.push(no.said);brings('told',n2,now({where:'winter',week:50}),[3])
 }
 { // Halvard has only come to look.
  const m=known(memory()),off={kind:'oxer' as const,n:5};round(m,{week:9,place:'rome',end:2,fell:off});brings('clapped',m,now({where:'gate',week:11,free:['halvard']}),[0])

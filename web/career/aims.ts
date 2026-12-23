@@ -5,7 +5,7 @@ import {Ends} from '../../content/ride-events'
 import {aimsDe} from '../../content/story/de/aims'
 import {aimsEn} from '../../content/story/en/aims'
 import type {Lang} from '../../content/story/text'
-import {done,has,closest,fears,firstClear,firstHere,horse,meetings,open,railed,results,rounds,score,seasonOf,settled,vows,weekOf} from './memory'
+import {done,earnest,has,closest,fears,firstClear,firstHere,horse,meetings,open,railed,results,rounds,score,seasonOf,settled,vows,weekOf} from './memory'
 import type {Fact,FenceKind,Memory,Rider} from './facts'
 import type {Coming,InClass,Moment,Stabled} from './story'
 
@@ -47,7 +47,7 @@ export function aims(m:Memory,o:Now):Aims{
   const cup=railed(m,{last:true,from:o.at-10}).at(-1);if(cup&&!rounds(m,{from:cup.round.at+1}).some(r=>r.stage&&done(r))&&o.horses.some(q=>q.h===cup.round.h)){facts.near=[cup.round,cup.result];return {k:'finish',h:cup.round.h,...at}}
   const was=rounds(m,{place:next.place,to:o.at-20}).filter(r=>r.end!==Ends.Complete).at(-1);if(was&&o.horses.some(q=>q.h===was.h)){facts.near=[was];return {k:'back',h:was.h,...at}}
   // Only what is still fresh. Nobody chases a tenth of a second for a year.
-  const c=closest(meetings(m,undefined,o.at-5).filter(q=>q.ahead<0&&q.s!==undefined&&!q.f&&(!o.here||o.here.includes(q.who))));if(c&&Math.abs(c.s!)<1.5){facts.near=[c.fact];return {k:'ahead',who:c.who,h,s:c.s,...at}}
+  const c=closest(meetings(m,undefined,o.at-5).filter(q=>q.ahead<0&&q.s!==undefined&&!q.f&&(q.who!=='halvard'||q.fact.level>1)&&(!o.here||o.here.includes(q.who))));if(c&&Math.abs(c.s!)<1.5){facts.near=[c.fact];return {k:'ahead',who:c.who,h,s:c.s,...at}}
   for(const q of [...o.horses].sort((a,b)=>b.fresh-a.fresh)){const step=[120,130,140,150,160].find(t=>!firstClear(m,t,q.h));if(step&&step<=q.ready){facts.near=rounds(m,{h:q.h}).slice(-1);return {k:'height',h:q.h,tall:step,...at}}}
   for(const q of o.horses){
    const few=rounds(m,{h:q.h,from:o.at-12}).slice(-5),down=few.flatMap(r=>r.rails??[]),kind=(['combination','oxer','upright'] as const).find(k=>few.filter(r=>r.rails?.some(s=>s.kind===k)).length>2)
@@ -62,7 +62,7 @@ export function aims(m:Memory,o:Now):Aims{
   if(o.licensed===false)return {k:'licence',h}
   // The next door that is nearly open, if somebody has looked it up.
   const door=o.doors?.find(d=>d.at>o.at);if(door)return {k:'level',h,level:door.level,place:door.place,at:door.at}
-  const s=seasonOf(o.at),duel=(['luana','valentin','halvard'] as const).map(who=>({who,list:meetings(m,who,s*52)})).filter(q=>q.list.length>4).map(q=>({...q,...score(q.list)})).sort((a,b)=>Math.abs(a.you-a.they)-Math.abs(b.you-b.they))[0]
+  const s=seasonOf(o.at),duel=(['luana','valentin','halvard'] as const).map(who=>({who,list:who==='halvard'?earnest(m,s*52):meetings(m,who,s*52)})).filter(q=>q.list.length>4).map(q=>({...q,...score(q.list)})).sort((a,b)=>Math.abs(a.you-a.they)-Math.abs(b.you-b.they))[0]
   if(duel&&Math.abs(duel.you-duel.they)<4&&weekOf(o.at)>20){facts.season=duel.list.slice(-3).map(q=>q.fact);return {k:'duel',who:duel.who,you:duel.you,they:duel.they}}
   const top=list?.ready??120;return {k:'summer',h,tall:Math.min(160,top+10)}
  }
@@ -71,7 +71,7 @@ export function aims(m:Memory,o:Now):Aims{
   switch(m.dream){
    case 'aachen':{if(v&&settled(m,v)){facts.dream=[firstHere(m,'aachen')];return {k:'aachendone',h}}return {k:'aachen',h,level:5,left:v?Math.max(0,seasonOf(v.until)-seasonOf(o.at)+(weekOf(o.at)<=27?1:0)):0}}
    case 'own':{const mine=o.horses.filter(q=>!m.horses[q.h]?.owner).sort((a,b)=>(rounds(m,{h:a.h})[0]?.at??1e9)-(rounds(m,{h:b.h})[0]?.at??1e9))[0]?.h??h,born=horse(m,mine)?.born;if(v&&settled(m,v)){facts.dream=[settled(m,v)!];return {k:'owndone',h:mine}}return {k:'own',h:mine,tall:150,years:born===undefined?0:seasonOf(o.at)-born}}
-   case 'best':{const s=score(meetings(m,'halvard',seasonOf(o.at)*52));if(s.you+s.they)facts.dream=meetings(m,'halvard').slice(-2).map(q=>q.fact);return {k:v&&settled(m,v)?'bestdone':'best',you:s.you,they:s.they}}
+   case 'best':{const s=score(earnest(m,seasonOf(o.at)*52));if(s.you+s.they)facts.dream=earnest(m).slice(-2).map(q=>q.fact);return {k:v&&settled(m,v)?'bestdone':'best',you:s.you,they:s.they}}
    default:return {k:'none'}
   }
  }

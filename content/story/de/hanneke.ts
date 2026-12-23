@@ -211,7 +211,11 @@ export const hanneke:Texts={
    'Nächstes Jahr einmal. In welcher, ist mir gleich, und wer gewinnt, auch.']},
   {lines:[
    '{Met} gegen Halvard. {Ahead} vor ihm.',
-   'Er kennt die Zahl auch. Ich habe ihn gefragt.']}],
+   'Er kennt die Zahl auch. Ich habe ihn gefragt.']},
+  {lines:[
+   '{Ahead} vor Halvard, dieses Jahr.',
+   'Auf einem jungen Pferd, auf einem kleinen Turnier. Die reitet er, damit sie sich die Blumen anschauen.',
+   'Nächstes Jahr, wenn er es ernst meint.']}],
  anthem:[
   {lines:[
    see('Hanneke hält {horse}, während die Hymne läuft. Sie hat die Brille aufgesetzt. Es gibt nichts zu lesen.'),

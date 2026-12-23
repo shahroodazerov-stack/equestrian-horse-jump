@@ -107,7 +107,14 @@ export const halvard:Texts={
    'Was hast du gesehen?'],
    answers:[
     {say:'Er ist {years}, und man hat es gesehen.',reply:['Ja. Ich wollte es einmal von jemand anderem hören.','Bei deinem komme ich und sage es dir. Versprich mir, dass ich darf.']},
-    {say:'Einen schlechten Tag. Den hat jeder mal.',reply:['Ja.','Er hat zurzeit die von allen.']}]}],
+    {say:'Einen schlechten Tag. Den hat jeder mal.',reply:['Ja.','Er hat zurzeit die von allen.']}]},
+  {lines:[
+   see('Halvard führt Nattergal an der Hand. Er hat ihn nur mitgebracht.'),
+   'Schau zu, wie er zum Tor geht und zurück. Was siehst du?',
+   'Sag es so, als könntest du mich nicht leiden.'],
+   answers:[
+    {say:'Ein Pferd, das {years} ist.',reply:[see('Er führt noch eine ganze Runde, bevor er etwas sagt.'),'Danke. Versprich mir, dass du zuhörst, wenn es einmal um deins geht.']},
+    {say:'Er sieht gut aus.',reply:['Ja. Das tut er seit {years} Jahren.',see('Er streicht ihm über den Hals und schaut dabei auf die Beine.')]}]}],
  told:[
   {lines:[
    'Ich habe Nattergal erzählt, was du in {place} gesagt hast.',

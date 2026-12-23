@@ -107,7 +107,14 @@ export const halvard:Texts={
    'What did you see?'],
    answers:[
     {say:'He’s {years}, and one could see it.',reply:['Yes. I wanted to hear it in somebody else’s voice.','When it’s yours, I’ll come and say it. Promise me you’ll let me.']},
-    {say:'A bad day. Everybody has one.',reply:['Yes.','He’s been having everybody’s.']}]}],
+    {say:'A bad day. Everybody has one.',reply:['Yes.','He’s been having everybody’s.']}]},
+  {lines:[
+   see('Halvard is leading Nattergal round in hand. He has only brought him along.'),
+   'Watch him walk to the gate and back. What do you see?',
+   'Say it as if you didn’t like me.'],
+   answers:[
+    {say:'A horse who is {years}.',reply:[see('He walks one more round before he says anything.'),'Thank you. Promise me you’ll listen when it’s about yours.']},
+    {say:'He looks well.',reply:['He does. He has looked well for {years} years.',see('He strokes the neck and looks at the legs.')]}]}],
  told:[
   {lines:[
    'I told Nattergal what you said {inplace}.',
