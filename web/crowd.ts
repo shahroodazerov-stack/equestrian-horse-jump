@@ -123,7 +123,9 @@ function cards(kind:'seated'|'standing',list:Person[],live:Live,low:boolean){
     vec2 card=vec2(position.x,position.y);
     float lean=reaction(fall.z,distance(fall.xy,vec2(place.x,-place.z)),trait.y)*fall.w;
     float breath=sin(competitor.y*(1.1+.5*fract(trait.y*2.))+trait.y*7.);
-    float up_=leap(place.xyz,trait.y);
+    float up_=leap(place.xyz,trait.y)+.07*delight(place.xyz,trait.y)*abs(sin(competitor.y*9.+trait.y*5.));
+    ${seated?`// Six in ten are on their feet for a clear round, a few at a time.
+    {float t_=applause-.25-1.3*fract(trait.y*2.9);up_+=step(.5,joy.w)*step(fract(trait.y*5.7),.62)*.36*smoothstep(0.,.38,t_)*(1.-smoothstep(6.2,7.2,t_));}`:''}
     float upper=smoothstep(${seated?'.42,1.':'.50,1.'},card.y);
     vec3 transformed=place.xyz+eye*${shape.push.toFixed(3)}+across*(card.x*${shape.metres[0].toFixed(4)}*trait.z+upper*.006*breath)
      +vec3(0.,(card.y*${shape.metres[1].toFixed(4)}-${shape.foot})*trait.z+upper*.004*breath+up_,0.)+facing*(upper*.15*lean)-vec3(0.,upper*.035*lean,0.);

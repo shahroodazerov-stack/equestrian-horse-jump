@@ -43,6 +43,7 @@ import {timePost} from './line-post'
 import {aqueductPanel,coping} from './aqueduct'
 import {attend,cast,crowd,roster} from './crowd'
 import {answers} from './answer'
+import {hoistFlag,jumpFlags} from './jump-flags'
 import {colour as meanderColour} from './meander'
 import {sandSpray} from './spray'
 import {fieldLight} from './stadium-light'
@@ -617,7 +618,8 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,skin?:Ski
  for(let side of [-1,1]){
   let x=(w+.14)*side,y=design==='aqueduct'?h+.095:k?Math.max(1.55,h+.44):2.08
   if(k!==2&&(c.mode!==2||!k))rod(p,white,V(x,0,0),V(x,y+.29,0),.032)
-  if(!k||(c.mode!==2&&k===1))marker(p,x,y,side)
+  if(c.mode!==2){if(k<3)for(const z of k===2?[.02,-g.l]:[0])hoistFlag(p,k===2?side*(w+.17):x,k===2?1.93:y+.282,z,side)}
+  else if(!k)marker(p,x,y,side)
   else if(k<3){
    let flag=new T.BufferGeometry(),f=side===1?.405:.335
    const pts=[0,0,0,side*f,0,0,side*f,-.224,0,0,-.224,0]
@@ -855,7 +857,7 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false,cinematic=false)
  const obs=c.mode===1?[]:c.g.map((g,i)=>obstacle(sc,c,g,i,performanceMode,skin,enamel))
  if(c.mode===2)obs.forEach((o,i)=>fieldMargin(o.local,c,c.g[i]))
  const planted=flora(sc,performanceMode,border!=='glass'&&border!=='hall')
- const beds={step:(t:number)=>planted?.step(t),select(camera:T.PerspectiveCamera,height:number){planted?.select(camera,height);wild?.select(camera)}}
+ const colours=jumpFlags(sc,border!=='glass'&&border!=='hall'),beds={step:(t:number)=>{planted?.step(t);colours?.step(t)},select(camera:T.PerspectiveCamera,height:number){planted?.select(camera,height);wild?.select(camera)}}
  const light=illumination(c)
  // Fixed casters are already in the full court projection. The light
  // travelling with the horse still handles the moving pair.
