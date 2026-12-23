@@ -121,7 +121,10 @@ What a trait does in the riding of revision 22, 198 rounds each at 1.40 m with t
 | `content/season-shape.ts`, `web/career/plan.ts` | the five chapters, the plan and its reasons |
 | `content/money.ts`, `content/season-ledger.ts` | prices and prizes with sources, the lines of the account in words |
 | `web/career.ts` | horses, week, entry rules, money, goals, winter, checks of a save |
-| `web/career-pages.ts`, `web/career.css` | the pages |
+| `web/career-pages.ts`, `web/career.css` | the pages and what every button does |
+| `web/career/pages/*` | one file for each page with a shape of its own: prize-giving, horse and notebook, year, strength, setback, market, plan |
+
+The pages change a career only through `web/career/desk.ts`, so everything that happens is remembered. A page that asks again before it does something keeps the button in `sure`. The warm-up and the three fences with a horse for sale are rides without a class: `warming` and `trying` hold them, and `after()` gives the report a title of its own.
 
 `disk.career` keeps `season`, `cash`, `places` and `owned` as before and adds `state`, which carries its own version. Older saves load unchanged. Up to three more careers wait in `disk.parked`. The class in progress is saved before every round, so a crash costs the round and nothing else.
 
