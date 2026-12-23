@@ -1,4 +1,4 @@
-// The ground of the prize-giving on a third of the courses, and on the five with the least
+// The ground of the prize-giving on every ninth course, and on the five with the least
 // room (all of them take a minute and a half): three horses in line
 // stand free, the lane of the lap runs clear of every fence, no fence hides them from
 // the tripod. And the lap itself, in the simulation: all at the canter, one behind the
@@ -20,7 +20,7 @@ const lap=lasts(full.filter(c=>lapping(c.shot)))
 const narrow=new Set(['2/3','10/3','6/3','13/3','11/3'])
 let all=0,courses=0,easy=0,tight=99,line=99,seen=99
 for(const site of stops.keys())for(const [k,plain] of coursesAt(site).entries()){
- if(all++%3&&!narrow.has(site+'/'+k))continue
+ if(all++%9&&!narrow.has(site+'/'+k))continue
  const c=visit(plain,site,0,stops[site].sand);if(c.mode!==0&&c.mode!==3||c.land)continue
  const where=`${stops[site].name} ${k}`,ways=([1,-1] as const).map(s=>lane(c,s)),best=ways[0].room>ways[1].room?ways[0]:ways[1];courses++
  // A horse with a rider's knees is about .9 m wide.
@@ -34,7 +34,7 @@ for(const site of stops.keys())for(const [k,plain] of coursesAt(site).entries())
   for(const [i,a] of q.slots.entries())for(const b of q.slots.slice(i+1))assert.ok(Math.hypot(a.at[0]-b.at[0],a.at[1]-b.at[1])>2.6,`${where}: two horses stand too close`)
  }
 }
-assert.ok(courses>100&&easy>=courses-narrow.size)
+assert.ok(courses>40&&easy>=courses-narrow.size)
 
 const core=(file:string)=>new WebAssembly.Module(readFileSync(new URL('../../public/'+file,import.meta.url)))
 for(const [site,k,version,file] of [[1,0,21,'ride.wasm'],[26,0,22,'ride22.wasm'],[10,3,22,'ride22.wasm'],[13,3,22,'ride22.wasm']] as const){

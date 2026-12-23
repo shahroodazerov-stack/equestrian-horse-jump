@@ -23,7 +23,7 @@ The table is `cuts.ts`. A slow machine gets the two pictures that stand still, n
 
 ## The ground
 
-`place.ts` is plain geometry. The lane was tried on all 352 courses, and the test takes a third of them. The fences stay where they are. The line stands at the place with the most room before the fullest stand. The lane of the lap follows the boards and bends in where a fence or a box of flowers stands in the way. It has 1.4 m of free ground on 347 courses and more than 1 m on four others. On the last one, a challenge at Spruce Meadows, there is no way for three horses, and the ceremony ends with the salute. Where the flowers stand is worked out by the rule of `web/borders.ts`, so whoever changes that rule changes `beds` in `place.ts` too. The tripod stands where no fence hides a horse and few are in front of it.
+`place.ts` is plain geometry. The lane was tried on all 352 courses, and the test takes every ninth. The fences stay where they are. The line stands at the place with the most room before the fullest stand. The lane of the lap follows the boards and bends in where a fence or a box of flowers stands in the way. It has 1.4 m of free ground on 347 courses and more than 1 m on four others. On the last one, a challenge at Spruce Meadows, there is no way for three horses, and the ceremony ends with the salute. Where the flowers stand is worked out by the rule of `web/borders.ts`, so whoever changes that rule changes `beds` in `place.ts` too. The tripod stands where no fence hides a horse and few are in front of it.
 
 ## The horses
 
