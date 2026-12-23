@@ -32,7 +32,7 @@ const feel={
  rub:4.2,                     // metres of straw over the coat until it is dry
  wait:16                      // and no foal waits longer than that to try again
 }
-const dark:Daylight={tone:[.012,.013,.020],pane:[.004,.006,.014],around:[.072,.080,.118],sun:[0,0,0],from:[0,1],lamp:.30}
+const dark:Daylight={tone:[.012,.013,.020],pane:[.004,.006,.014],around:[.052,.060,.094],sun:[0,0,0],from:[0,1],lamp:.24}
 // One in five comes by daylight. Then the lamp is on all the same, because nobody has thought of it.
 const day:Daylight={tone:[.30,.33,.38],pane:[.7,.76,.85],around:[.34,.38,.44],sun:[0,0,0],from:[0,1],lamp:.22}
 export type Night=ReturnType<typeof night>
@@ -42,7 +42,7 @@ export function night(set:Stage,light:T.Object3D,o:{mare:Who,foal:Who,trust:numb
  Object.assign(foal.material,{specularIntensity:.22,anisotropy:.12,roughness:.62})
  // Tonight the light is inside, and the yard is what is dark.
  doorway.value.set(0,0,0,99);indoors(dam.root);indoors(foal.root)
- const lamp=lantern(),hangs=b.at(-.30,2.40,-.62),spot=new T.SpotLight(new T.Color(1,.70,.41),40,8,.98,.95,1.9)
+ const lamp=lantern(),hangs=b.at(-.30,2.40,-.62),spot=new T.SpotLight(new T.Color(1,.73,.46),42,8,.90,1,1.9)
  lamp.root.position.set(-.30,2.40,-.62);b.root.add(lamp.root);set.shine(o.day?day:dark);lamp.burn(.55);set.hangLamp(hangs.clone().setY(2.30));set.sun.visible=false
  spot.position.copy(hangs).y-=.03;spot.target.position.copy(b.at(.16,0,-1.50));spot.castShadow=true;spot.shadow.mapSize.setScalar(few?512:1536);spot.shadow.camera.near=.25;spot.shadow.camera.far=6;spot.shadow.bias=-.0012;spot.shadow.normalBias=.02;spot.shadow.radius=few?2:4
  set.world.add(spot,spot.target);lamp.root.traverse(q=>{q.castShadow=false})
@@ -61,7 +61,7 @@ export function night(set:Stage,light:T.Object3D,o:{mare:Who,foal:Who,trust:numb
  function view(w:number,h:number,calm:boolean){
   const a=w/h,tall=clip((1.2-a)/.6),u=o.still||calm?1:ease(s.came/4.6),away=1-u,in_=ease(s.lean)
   const stands=ease((s.t-moments.tries[4]-2)/3),walks=ease((s.t-moments.walks-1)/8)
-  lens.from.copy(b.at(mix(-.52,-.16,tall),1.60,mix(.16,.40,tall)));lens.to.copy(b.at(mix(.22,.20,tall)-.30*walks,mix(.50,.46,tall)+.20*stands,-1.55));lens.fov=mix(42,64,tall)+2*stands+3*walks+(calm?0:1.2*sin(s.clock*.05))
+  lens.from.copy(b.at(mix(-.52,-.16,tall)+.30*walks*(1-tall),1.60,mix(.16,.40,tall)));lens.to.copy(b.at(mix(.22,.13,tall)-.26*walks,mix(.37,.36,tall)+.20*stands+.05*walks,-1.55));lens.fov=mix(43,67,tall)+7*stands-3*walks+(calm?0:1.2*sin(s.clock*.05))
   if(in_>0){lens.from.lerp(b.at(-.24,1.46,-.22),in_*.62);lens.to.lerp(b.at(.20,.36,-1.42),in_*.4)}
   if(away>0){lens.from.lerp(b.at(-1.75,1.60,3.9),away);lens.to.lerp(b.at(.15,1.25,-.8),away);lens.fov=mix(lens.fov,41,away)}
   if(!calm){lens.from.add(V(.006*sin(s.clock*.71),.005*sin(s.clock*1.13+1),.006*sin(s.clock*.57+2)));lens.from.y+=.016*sin(s.came*6.6)*away*u*4}
@@ -74,9 +74,9 @@ export function night(set:Stage,light:T.Object3D,o:{mare:Who,foal:Who,trust:numb
   // She licks along its back, then looks whether it is still there.
   const spotOn=world(V(mix(-.30,.16,.5+.5*wave(t*.9,3)),1.29,.02).applyMatrix4(new T.Matrix4().makeTranslation(0,0,0)).applyMatrix4(foalPose?foalPose.trunk:new T.Matrix4()));void back
   const drinks=ease((s.t-moments.finds)/2.5),up_=ease((s.t-moments.tries[4])/2)*(1-drinks),busy=t%11<7.4?1:0,licks=busy*(1-up_)*(1-mind)
-  const block=side(1.28,1.02,1.62),reach=spotOn.lerp(block,mind).add(V(0,.018*sin(t*5.2)*licks+.02,0))
+  const block=side(.80,.96,1.16),reach=spotOn.add(b.at(.24*up_,.06*up_,-.10*up_).sub(b.at(0,0,0))).lerp(block,mind).add(V(0,.018*sin(t*5.2)*licks+.02,0))
   const doze=drinks*ease((s.t-moments.drinks-4)/5)
-  return {place:at,heading:damTurn,look:mind>.4?you.clone():face.clone(),heed:mix(.75-.35*doze,.9,mind),reach,near:max(.90*mind*(.55+.45*ease(s.lean)),.94*licks*(1-.35*drinks),.45*(1-busy)*(1-up_)*(1-mind)),
+  return {place:at,heading:damTurn,look:mind>.4?you.clone():face.clone(),heed:mix(.75-.35*doze,.9,mind),reach,near:max(.90*mind*(.55+.45*ease(s.lean)),.94*licks*(1-.35*drinks),.86*up_*(1-mind),.45*(1-busy)*(1-up_)*(1-mind)),
    lip:.55*licks+.5*exp(-s.nick*s.nick*1.4),chew:.35*licks,level:mix(-.12-.35*doze,.35,mind)+.15*up_,pin:(o.trust<.6?.95:.7)*mind,flare:.5*mind+.8*exp(-s.nick*s.nick*1.4)+.2*up_,blow:.5*mind,doze:.42*doze,hark:mind>.3?[you.clone(),you.clone()]:[face.clone(),s.t%9<4?you.clone():face.clone()],still:1}
  }
  function foals(dt:number):Wish{

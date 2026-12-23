@@ -98,7 +98,7 @@ let quiet=0,line=''
 function speak(text:string,ms=6200){const p=ui.querySelector<HTMLElement>('.night .said');if(!p||!text)return;clearTimeout(quiet);line=text;p.textContent=text;p.classList.add('on');quiet=window.setTimeout(()=>p.classList.remove('on'),ms);announce(text)}
 const said=(k:NightSay)=>{const n=night(foal!);speak(nightly[k]({mare:dam,filly:foal!.life.sex===0,stood:n.stood,drank:n.drank}),k==='allows'||k==='stands'?9000:6200)}
 function render(){
- ui.innerHTML=`<div class="yard night"><p class="watch">${watch()}</p><p class="said" role="status"></p><footer><div class="ways"><button class="plain" data-act="night-on">${words.on()}</button><button class="crumb" data-act="back" data-first><i>${legend.back}</i>${tr`Back`}</button></div></footer></div>`
+ ui.innerHTML=`<div class="yard night"><p class="watch">${watch()}</p><p class="said" role="status"></p><footer><div class="ways"><button class="plain" data-act="night-on" data-first>${words.on()}</button><button class="crumb" data-act="back"><i>${legend.back}</i>${tr`Back`}</button></div></footer></div>`
 }
 // The name. One press is enough.
 function ask(){

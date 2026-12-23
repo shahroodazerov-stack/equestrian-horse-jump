@@ -33,7 +33,7 @@ export function pose(s:Stance,shape:Shape):Pose&{slip:number}{
  const limbs:T.Matrix4[][]=[],shoulders:T.Vector3[]=[],soles:T.Matrix4[]=[],points:T.Vector3[][]=[],turn=new T.Quaternion().setFromAxisAngle(V(0,1,0),s.yaw);let slip=0
  const [,deep]=[0,shape.trunk.elements[5]]
  for(let i=0;i<4;i++){
-  const fore=i%2===1,own=i<2?-1:1,[H,A,B,C,D]=landmarks(i),body=fore?trunk:hips,h=H.clone().applyMatrix4(shape.trunk),l=s.legs[i],on=ease(l.down),root=h.clone().add(V(0,0,own*(fore?.066:.030)*(1-on))).applyMatrix4(body)
+  const fore=i%2===1,own=i<2?-1:1,[H,A,B,C,D]=landmarks(i),body=fore?trunk:hips,h=H.clone().applyMatrix4(shape.trunk),l=s.legs[i],on=ease(l.down),root=h.clone().add(V(0,0,own*(fore?.066:.022)*(1-on))).applyMatrix4(body)
   const a=H.distanceTo(A)*deep,b=A.distanceTo(B),c=B.distanceTo(C),lim=limits[+fore]
   // On the ground: the toe stays, whatever the body does.
   const flex=.9*clip(l.up/.10)*(fore?1:.8),sole=new T.Matrix4().makeRotationY(s.yaw*.5).multiply(new T.Matrix4().makeRotationZ(-flex)).multiply(new T.Matrix4().makeTranslation(-bearingToe,0,0))
@@ -49,7 +49,7 @@ export function pose(s:Stance,shape:Shape):Pose&{slip:number}{
   // The plane of the leg holds hip and foot and lies along the body.
   const n=V(0,0,1).transformDirection(body);n.addScaledVector(d,-n.dot(d)).normalize()
   // Folded, elbow and stifle lie beside the body and not in it.
-  const apart=(1-on)*(fore?.46:.72)*own*(fore?-1:1);n.multiplyScalar(cos(apart)).addScaledVector(n.clone().normalize().cross(d),-sin(apart)).normalize();const f=n.clone().cross(d),put=(u:number,v:number)=>root.clone().addScaledVector(d,u).addScaledVector(f,v)
+  const apart=(1-on)*(fore?.46:.56)*own*(fore?-1:1);n.multiplyScalar(cos(apart)).addScaledVector(n.clone().normalize().cross(d),-sin(apart)).normalize();const f=n.clone().cross(d),put=(u:number,v:number)=>root.clone().addScaledVector(d,u).addScaledVector(f,v)
   const free=acos(clip((a*a+far*far-(fore?.783:.812)**2)/(2*a*far),-1,1)),need=(e:number)=>acos(clip((a*a+far*far-e*e)/(2*a*far),-1,1))
   const angle=clip(soft(free,mix(lim.a,fore?.95:1.30,on),.25),need(lim.b),need((b+c)*.996)),w=fore?-1:1
   const p1=put(a*cos(angle),w*a*sin(angle)),e=end.clone().sub(p1),g=min(e.length(),(b+c)*.9995);e.normalize();const k=acos(clip((b*b+g*g-c*c)/(2*b*g),-1,1)),v=n.clone().cross(e),p2=p1.clone().addScaledVector(e,b*cos(k)).addScaledVector(v,-w*b*sin(k))
@@ -100,7 +100,7 @@ function compose_(){
  line(28.2,.8,{a3:1,x3:.52,z3:.10,level:.30});line(28.9,.8,{a1:1,x1:.58,z1:-.12});line(29.2,.7,{a0:1,x0:.22,z0:-.13,roll:-.08});line(29.4,.7,{a2:1,x2:.20,z2:.14})
  line(30.05,.4,{level:-.25});line(30.35,.85,{rear:.90,front:.34,x:.10,level:.7},'h');line(30.35,.6,{roll:.03,wobble:1});line(31.15,.7,{front:.66,x:.13},'h')
  line(31.95,.75,{z1:-.36,x1:.66,z3:.30},'h');line(32.05,.55,{front:.03},'f');line(32.35,.4,{level:-.9},'f');line(32.62,.72,{rear:0,roll:.60,z:-.02,x:.03},'f');line(32.75,.6,{a0:0,a2:0,x0:0,x2:0,z0:0,z2:0,wobble:0,limp:.8})
- line(33.34,.16,{roll:.50},'h');line(33.5,.25,{roll:.56});line(34.6,1.2,{level:.25,limp:0});line(35,1.3,{roll:.28});line(34.7,.9,{a1:0,x1:0,z1:0})
+ line(33.34,.16,{roll:.50},'h');line(33.5,.4,{roll:.56,front:0});line(34.6,1.2,{level:.25,limp:0});line(35,1.3,{roll:.28});line(34.7,.9,{a1:0,x1:0,z1:0})
  line(35.6,.9,{a3:0,x3:0,z3:0});line(36.6,.25,{shake:.8});line(37.3,.4,{shake:0})
  // Four. All four, for as long as it takes to be surprised by it.
  line(39.4,.75,{a1:1,x1:.44,z1:-.13,level:.35});line(40,.75,{a3:1,x3:.36,z3:.14});line(40.4,.6,{a0:1,x0:.24,z0:-.14,roll:.05});line(40.55,.6,{a2:1,x2:.12,z2:.17});line(41,.35,{level:-.2})
