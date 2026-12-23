@@ -77,7 +77,7 @@ export const talk=[
  }),
  ...caller('board',{
   ta1:['{Clears} clear from {gone}. Is that what you expected? | A few less, to be honest. They are riding it well.',{stage:'first',gone:[10,40],is:f=>f.clears!/f.gone!>.28},'tally'],
-  ta2:['{Clears} clear from {gone}. Is it too hard? | It is big and it is square. That is what this class is for.',{stage:'first',gone:[10,40],is:f=>f.clears!/f.gone!<.18},'tally'],
+  ta2:['{Clears} clear from {gone}. Is it too hard? | It is big and it is square. That is what this class is for.',{stage:'first',tall:[145,170],gone:[10,40],is:f=>f.clears!/f.gone!<.18},'tally'],
   ta3:['{Fallen} rails down so far. | And I would say {worstN} of those were the same mistake.',{stage:'first',fallen:[12,300],worstN:[4,60]},'fallen worst'],
   ta4:['What is it about {worst}? | You get there with the canter you deserve.',{stage:'first',worstN:[4,60]},'worst bring!'],
   ta5:['Where would you like to see it changed? | Nowhere. If they all jumped it we would be here until Monday.',{stage:'first',gone:[8,40]},'changed!'],

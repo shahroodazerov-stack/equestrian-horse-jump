@@ -33,8 +33,11 @@ export const caller=table('caller'),expert=table('expert')
 
 // What was said before in this class. Keep it with a stored ride, and the ride
 // is spoken the same way again. `clock` runs in seconds from the first word.
-export type Memory={used:string[],topics:string[],heard:[string,number][],clock:number,last?:Voice,streak:number}
+// `old` are the lines of earlier classes, the latest last. They can come again,
+// but anything that has not been heard for a while goes first.
+export type Memory={used:string[],old?:string[],topics:string[],heard:[string,number][],clock:number,last?:Voice,streak:number}
 export const fresh=():Memory=>({used:[],topics:[],heard:[],clock:0,streak:0})
+export const nextClass=(m?:Memory):Memory=>({...fresh(),old:[...m?.old??[],...m?.used??[]].slice(-600)})
 export type Said={id:string,voice:Voice,text:string,at:number,until:number,group:Group,on:Kind|'open'|'enter'|'after',gate:number,cut?:boolean,sound?:string}
 
 export const holds=(w:When,f:Facts)=>{
@@ -290,7 +293,6 @@ export class Commentary{
   const railed=this.rails.at(-1);if(railed)f.railAt=railed.label
   const next=this.over?undefined:this.all.find(w=>w.i>(j&&!this.halted?j.gate:m.gate-1)),halted=!!this.halted
   f.left=next?this.all.filter(w=>w.i>=next.i).length:0;f.done=this.all.length-f.left
-  const downs=(i:number,upto?:Jump)=>(this.sit.falls[i]??0)+this.rails.filter(q=>q.gate===i&&q!==upto).length
   if(j&&!halted)Object.assign(f,this.jumped(j),{ago:(t-j.land)/rate})
   if(j&&!halted&&j.part>1&&j.part===j.parts){const n=parseInt(j.label);f.combo=!this.rails.some(q=>parseInt(q.label)===n)}
   if(next){
@@ -309,16 +311,16 @@ export class Commentary{
  // before it any more.
  private closed():Facts{
   const {sit}=this,m=this.last,f:Facts={...this.f,phase:'after'};if(!m||!this.over)return f
-  const falls={...sit.falls};for(const g of [...this.rails.map(j=>j.gate),...this.wets])falls[g]=(falls[g]??0)+1
+  const falls=sit.falls&&{...sit.falls};if(falls)for(const g of [...this.rails.map(j=>j.gate),...this.wets])falls[g]=(falls[g]??0)+1
   const mine={name:sit.rider.name,horse:sit.horse.name,nation:sit.rider.nation,faults:m.faults,time:Math.round(m.clock*100)/100,...(m.kind==='out'?{out:true}:{})}
   for(const k of ['leader','leadHorse','leadF','leadT','leadClear','second','worst','worstKind','worstN','worst2','worst2N'] as const)delete f[k]
-  Object.assign(f,boardFacts({...sit,went:[...sit.went,mine],falls},this.all,this.course.limit))
+  Object.assign(f,boardFacts({...sit,went:[...sit.went,mine],...(falls?{falls}:{})},this.all,this.course.limit))
   for(const k of ['prev','prevHorse','prevF','prevClear','prevOut'] as const)delete f[k]
   return f
  }
  // One jump: how it was, against his last one and against everybody else's.
  private jumped(j:Jump):Facts{
-  const even=this.course.len/this.course.limit,f:Facts={...jumpFacts(j,this.sit.falls[j.gate]??0,this.judged.has(j.gate),even),...compareFacts(j,Math.round((j.land-this.began)/rate*100)/100,this.sit.went),asked:Math.round(even*12)*5},p=this.prior
+  const even=this.course.len/this.course.limit,f:Facts={...jumpFacts(j,this.sit.falls&&(this.sit.falls[j.gate]??0),this.judged.has(j.gate),even),...compareFacts(j,Math.round((j.land-this.began)/rate*100)/100,this.sit.went),asked:Math.round(even*12)*5},p=this.prior
   if(p&&p!==j&&p.gate<j.gate&&j===this.done_){
    if(p.part>1&&p.related)f.pstrides=p.strides
    if(j.speed-p.speed>.3)f.quicker=true;if(p.speed-j.speed>.3)f.slower=true
@@ -347,7 +349,7 @@ export class Commentary{
  // --- Choosing --------------------------------------------------------------
  private roll(what:string,t:number){return dice(this.seed,this.sit.class.stage,this.sit.start.pos,what,t)()}
  private pick(w:Weights,room:number,f=this.f):boolean{
-  const {tongue}=this,r=dice(this.seed,this.sit.class.stage,this.sit.start.pos,'pick',this.now),mem=this.memory,used=new Set(mem.used),clock=mem.clock+(this.now-this.zero)/rate
+  const {tongue}=this,r=dice(this.seed,this.sit.class.stage,this.sit.start.pos,'pick',this.now),mem=this.memory,used=new Set(mem.used),old=new Set(mem.old),clock=mem.clock+(this.now-this.zero)/rate
   const heard=new Set(mem.heard.filter(h=>clock-h[1]<few).map(h=>h[0])),known=new Set(mem.topics)
   let best:{l:Line,parts:string[]}|undefined,top=-Infinity
   for(const g in w){
@@ -359,7 +361,7 @@ export class Commentary{
     for(const p of l.text.split(' | ')){const s=fill(tongue.before?.(p,this.say_)??p,f,this.say_,tongue);if(!s){ok=false;break}parts.push(s)}
     if(!ok||parts.reduce((n,s)=>n+seconds(s,tongue.pace)+.25,-.25)>room)continue
     if(parts.some(s=>heard.has(opening(s))))continue
-    const score=base+l.weight+Object.keys(l.when).length*.55+noise-(l.voice===mem.last?mem.streak>1?3.2:1.1:0)
+    const score=base+l.weight+Object.keys(l.when).length*.55+noise-(l.voice===mem.last?mem.streak>1?3.2:1.1:0)-(old.has(l.id)?4.5:0)
     if(score>top){top=score;best={l,parts}}
    }
   }

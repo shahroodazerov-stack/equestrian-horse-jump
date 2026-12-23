@@ -115,7 +115,8 @@ export function boardFacts(s:Situation,all:Way[],limit:number):Facts{
   f.late=went.filter(q=>!q.out&&q.time>limit).length
  }
  // Rails at each element. A fence only leads the list when it leads alone.
- const n=all.filter(w=>w.kind!=='water').map(w=>({w,n:s.falls[w.i]??0})).sort((a,b)=>b.n-a.n),of=(k:(w:Way)=>boolean)=>all.filter(k).reduce((q,w)=>q+(s.falls[w.i]??0),0)
+ const {falls}=s;if(!falls)return f
+ const n=all.filter(w=>w.kind!=='water').map(w=>({w,n:falls[w.i]??0})).sort((a,b)=>b.n-a.n),of=(k:(w:Way)=>boolean)=>all.filter(k).reduce((q,w)=>q+(falls[w.i]??0),0)
  f.fallen=n.reduce((q,o)=>q+o.n,0);f.peak=n[0]?.n??0;f.margin=f.peak-(n[1]?.n??0)
  if(n[0]?.n){f.worst=n[0].w.label;f.worstN=n[0].n;f.worstKind=n[0].w.shape;if(n[0].n===n[1]?.n){delete f.worst;delete f.worstN;delete f.worstKind}else if(n[1]?.n&&n[1].n!==n[2]?.n){f.worst2=n[1].w.label;f.worst2N=n[1].n}}
  if(all.some(w=>w.shape==='water'))f.waterN=of(w=>w.shape==='water')
@@ -154,7 +155,7 @@ export function pairFacts(s:Situation):Facts{
  if(rider.form!==undefined)f.form=rider.form>=5?'up':rider.form<=-5?'down':undefined
  if(rider.quick!==undefined)f.quick=rider.quick>=4
  if(rider.grass!==undefined)f.grass=rider.grass>=4
- const l=horse.last;if(l){f.lastCity=l.city;f.lastOut=!!l.out;if(!l.out){f.lastF=l.faults;f.lastClear=!l.faults;f.lastPlace=l.place}}
+ const l=horse.last;if(l&&l.city!==show.city){f.lastCity=l.city;f.lastOut=!!l.out;if(!l.out){f.lastF=l.faults;f.lastClear=!l.faults;f.lastPlace=l.place}}
  if(s.first){f.firstT=s.first.time;f.firstIn=Math.round((s.first.limit-s.first.time)*100)/100}
  return f
 }
@@ -171,9 +172,9 @@ export function reason(j:Jump,judged:boolean):Why|undefined{
  if(j.balance<.56)return j.radius<13?'turn':'balance'
  if(j.kind==='oxer'&&j.plane===1&&j.speed<5.6)return 'slow'
 }
-export function jumpFacts(j:Jump,before:number,judged:boolean,evenly:number):Facts{
- const turn=Math.abs(j.turn),f:Facts={at:j.label,num:parseInt(j.label),kind:j.kind,high:Math.round(j.height*100),parts:j.parts,elem:j.part,first:j.gate===1,final:j.last,fell:j.down||j.wet,touched:j.touched||j.wet,before,speed:Math.round(j.speed*60),balanced:j.balance>=.85,centred:Math.abs(j.offset)<.12}
- if(j.down||j.wet)f.here=before+1
+export function jumpFacts(j:Jump,before:number|undefined,judged:boolean,evenly:number):Facts{
+ const turn=Math.abs(j.turn),f:Facts={at:j.label,num:parseInt(j.label),kind:j.kind,high:Math.round(j.height*100),parts:j.parts,elem:j.part,first:j.gate===1,final:j.last,fell:j.down||j.wet,touched:j.touched||j.wet,...(before===undefined?{}:{before}),speed:Math.round(j.speed*60),balanced:j.balance>=.85,centred:Math.abs(j.offset)<.12}
+ if((j.down||j.wet)&&before!==undefined)f.here=before+1
  if(j.gate>1&&j.room){f.turn=Math.round(turn);if(turn>40){f.hand=j.turn<0?'left':'right';f.radius=Math.round(j.radius*10)/10}f.straight=Math.round(j.straight)
   if(j.related){f.strides=j.strides;f.walked=j.walked;if(j.part<2&&j.walked>3){f.out=Math.max(0,j.walked-j.strides);f.added=Math.max(0,j.strides-j.walked)}}}
  if(j.kind==='vertical'||j.kind==='oxer'){
@@ -187,12 +188,12 @@ export function jumpFacts(j:Jump,before:number,judged:boolean,evenly:number):Fac
  if(judged&&j.report?.saved!==undefined)f.saved=j.report.saved
  return f
 }
-export const nextFacts=(w:Way|undefined,falls:Readonly<Record<number,number>>,all:Way[],went:readonly Went[]=[]):Facts=>{
+export const nextFacts=(w:Way|undefined,known:Readonly<Record<number,number>>|undefined,all:Way[],went:readonly Went[]=[]):Facts=>{
  if(!w)return {}
- let row=0;for(let k=went.length-1;k>=0&&went[k].downs?.includes(w.i);k--)row++
+ const falls=known??{};let row=0;for(let k=went.length-1;k>=0&&went[k].downs?.includes(w.i);k--)row++
  const ridden=went.flatMap(q=>q.strides?.[w.i]===undefined?[]:[q.strides[w.i]]),usual=ridden.length>=5?modal(ridden):undefined
  const turn=Math.abs(w.turn),fell=w.parts>1?all.filter(q=>q.num===w.num).reduce((n,q)=>n+(falls[q.i]??0),0):falls[w.i]??0,most=Math.max(...all.map(q=>falls[q.i]??0))
- return {nat:w.parts>1?String(w.num):w.label,nnum:w.num,nkind:w.kind,nshape:w.shape,nelem:w.part,nhigh:w.high,nwide:Math.round(w.wide*100),nlast:w===all.at(-1),nline:w.line,nfell:fell,nmost:most>1&&(falls[w.i]??0)===most&&all.filter(q=>(falls[q.i]??0)===most).length===1,
+ return {nat:w.parts>1?String(w.num):w.label,nnum:w.num,nkind:w.kind,nshape:w.shape,nelem:w.part,nhigh:w.high,nwide:Math.round(w.wide*100),nlast:w===all.at(-1),nline:w.line,...(known?{nfell:fell}:{}),nmost:most>1&&(falls[w.i]??0)===most&&all.filter(q=>(falls[q.i]??0)===most).length===1,
   nprev:!!went.at(-1)?.downs?.includes(w.i),nrow:row,...(usual&&usual[1]>ridden.length*.6?{nusual:usual[0]}:{}),...inside(w,all),...(w.i>1?{nturn:Math.round(turn),...(turn>40?{nhand:w.turn<0?'left' as const:'right' as const,nradius:Math.round(w.radius*10)/10}:{}),nrel:w.rel,...(w.rel?{nwalk:w.walked,ndist:w.dist}:{})}:{})}
 }
 const inside=(w:Way,all:Way[]):Facts=>{

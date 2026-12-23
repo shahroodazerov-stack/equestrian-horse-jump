@@ -17,8 +17,9 @@ export type Situation={
  // Everybody who has gone in this stage, in that order.
  went:readonly Went[]
  // Faults today at each fence, a rail or a foot in the water, by its index in
- // course.g, before this round.
- falls:Readonly<Record<number,number>>
+ // course.g, before this round. An empty table says that nothing has fallen yet.
+ // Leave it out when nobody counted, and no line speaks of it.
+ falls?:Readonly<Record<number,number>>
  rider:{name:string,nation?:string,country?:string,rank?:number,age?:number,form?:number,wins?:number,champion?:boolean,you?:boolean,pronoun?:Pronoun,quick?:number,grass?:number}
  horse:{name:string,sex?:'mare'|'gelding'|'stallion',age?:number,colour?:string,last?:{city:string,faults:number,out?:boolean,place?:number}}
  // The clear round that brought this pair back for the jump-off.

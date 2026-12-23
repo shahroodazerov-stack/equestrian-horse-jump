@@ -181,8 +181,8 @@ export const going=[
   gg4:['{Last} is well inside the time.',{ahead:[6,40]},'clock'],
   gg5:['No worry about the {limit} seconds.',{ahead:[6,40],done:[7,18]},'clock'],
   gg6:['There is time to go wide if {she} want{s} it.',{ahead:[6,40],nturn:[80,300],stage:'first'},'clock'],
-  gg7:['{Pfast:one} seconds quicker than {prev} at the same fence.',{pfast:[1,20]},'clock'],
-  gg8:['{Prev} was {pslow:one} seconds quicker to here.',{pslow:[1,20]},'clock'],
+  gg7:['{Pfast:gap} quicker than {prev} at the same fence.',{stage:'jumpoff',pfast:[.5,20]},'clock'],
+  gg8:['{Prev} was {pslow:gap} quicker to here.',{stage:'jumpoff',pslow:[.5,20]},'clock'],
   gg9:['A little bit up on the time, not much.',{ahead:[1,3]},'clock'],
   gg10:['{Last} has to keep an eye on the time.',{pace:[-1.5,20],done:[4,18]},'clock']
  }),

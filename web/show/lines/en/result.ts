@@ -228,7 +228,7 @@ export const result=[
   b11:['That horse will win one of these. Today was not it.',{onlyRail:true,rubs:0,hage:[7,11],stage:'first'}],
   c3:['Eight looks worse than it was. There were some very good jumps in there.',{faults:8,rails:2,rubs:0,stage:'first'}],
   c4:['Back to grids and small fences for a week. {He} will come right.',{faults:[8,20],hage:[7,10],stage:'first'},'small!'],
-  c5:['It is a big class to find out in. Now they know what to work on.',{faults:[8,40],stage:'first'}],
+  c5:['It is a big class to find out in. Now they know what to work on.',{faults:[8,40],stage:'first',tall:[145,170]}],
   c6:['When you have one down you either tidy up or you come apart. That was somewhere between.',{faults:8,rails:2,stage:'first'}],
   d1:['A day to forget. You put them away, feed them, and do not talk about it until Tuesday.',{faults:[12,70],stage:'first'}],
   d2:['There comes a point where you ride for the finish and not for the score. That was a while ago.',{faults:[16,70],stage:'first'}],
@@ -253,7 +253,7 @@ export const result=[
   j8:['You go to win and you hit one. I would not take it back.',{stage:'jumpoff',faults:4,rails:1}],
   j9:['It was quick enough. That is what will annoy {her}.',{stage:'jumpoff',faults:4,is:f=>f.leadT!==undefined&&f.time!<f.leadT}],
   j10:['The first round was the good one. Remember that one.',{stage:'jumpoff',faults:[8,40]}],
-  j11:['Two clear rounds in one day over this. Take your hat off.',{stage:'jumpoff',clean:true}],
+  j11:['Two clear rounds in one day over this. Take your hat off.',{stage:'jumpoff',clean:true,tall:[145,170]}],
   j13:['Fast, tidy, nothing rushed. Nobody can complain about that winner.',{stage:'jumpoff',clean:true,leads:true,closer:true}],
   j14:['Last to go, knowing everything, and still you have to do it.',{stage:'jumpoff',leads:true,closer:true}]
  }),
@@ -309,7 +309,7 @@ export const result=[
  }),
  ...expert('board',{
   z1:['Go and find the groom. The groom has been up since four.',{stage:'jumpoff',phase:'after',closer:true},'groom!',2],
-  z2:['Now they put the fences down a hole, move the first one, and somebody finds a sandwich.',{stage:'first',phase:'after',closer:true,clears:[2,40]},'sandwich!',3],
+  z2:['Now they shorten the course, move the first fence, and somebody finds a sandwich.',{stage:'first',phase:'after',closer:true,clears:[2,40]},'sandwich!',3],
   b2:['If I had to walk it again I would spend ten minutes at {worst} and one at the rest.',{stage:'first',worstN:[5,40]},'worst'],
   b4:['Rails all over the place, and no one fence to blame. That is a well-built course.',{stage:'first',fallen:[20,300],is:f=>f.peak!<f.fallen!*.15},'worst'],
   b5:['{Clears} clear from {gone}. It is a fair track. It asks, it does not trick you.',{stage:'first',gone:[10,40],is:f=>f.clears!/f.gone!>=.15&&f.clears!/f.gone!<=.32},'tally'],
@@ -320,7 +320,7 @@ export const result=[
   b11:['{TrebleN} rails in the treble. You ride the first part and hope for the rest.',{stage:'first',trebleN:[5,60]},'treble'],
   b12:['The last fence has had {lastN} of them. Tired horse, happy rider, bang.',{stage:'first',lastN:[4,40]},'wise lastN'],
   b13:['Two in a row clear, and suddenly the course looks smaller to everybody in the collecting ring.',{stage:'first',run:2},'run'],
-  b14:['It was {dry} without a clear. That gets into people’s heads on the warm-up.',{stage:'first',dry:[5,30]},'dry'],
+  b14:['{Dry} rounds without a clear, and that gets into people’s heads on the warm-up.',{stage:'first',dry:[5,30]},'dry'],
   j1:['{LeadT} can be beaten. I would not like to be the one who has to.',{stage:'jumpoff',leadClear:true,togo:[1,20]},'lead'],
   j3:['You see what happens. One goes fast, and the next four go too fast.',{stage:'jumpoff',clears:[1,3],gone:[5,20]},'tally']
  })

@@ -213,7 +213,7 @@ export const trouble=[
   r8:['It was the back bar, and there was a bit too little canter for it.',{...lucky,plane:1,why:'slow'},'slow'],
   r9:['{Rubs} touches now. {He} is getting closer and closer to them.',{...lucky,rubs:[2,9]},'luck'],
   r10:['You get one of those in a round. Two if your grandmother was good.',{...lucky,rubs:1},'wise luck'],
-  r11:['Somebody up there rides.',{...lucky},'luck'],
+  r11:['Say thank you, and ride on.',{...lucky},'luck'],
   r13:['Flat over that one. {She} need{s} to sit {him} up before the next.',{...lucky,balanced:false,kind:'vertical'},'flat'],
   // A refusal.
   q1:['Too slow to it. You cannot jump from there, and {he} is right not to try.',{stops:[1,2],stopWhy:'pace'},'stop'],

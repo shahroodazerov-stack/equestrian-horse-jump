@@ -115,7 +115,7 @@ export const ride=[
   f1:['Nearly a foot over that. {He} did not need to, but it is nice to know.',{...clean,air:[27,33]},'air'],
   f2:['If {he} keeps jumping that high {he} will be tired by the last line.',{...clean,air:[26,80],left:[6,20]},'air'],
   f3:['That much room over the top is a horse that does not want to touch wood.',{...clean,air:[25,80]},'air'],
-  f4:['{Air} centimetres. In a class like this you take it.',{...clean,air:[3,8]},'air'],
+  f4:['{Air} centimetres. In a class like this you take it.',{...clean,air:[3,8],tall:[145,170]},'air'],
   f5:['Nothing in it there. An older rail in a shallower cup and that is four faults.',{...clean,air:[0,2]},'air'],
   f6:['Careful horse. {He} is the same height over every one of them.',{...clean,least:[8,60],spread:[0,9],since:[5,20]},'air'],
   g1:['Tight turn, and the canter was the same coming out as going in.',{...clean,turn:[90,280],radius:[0,9.5],balanced:true},'turned'],
