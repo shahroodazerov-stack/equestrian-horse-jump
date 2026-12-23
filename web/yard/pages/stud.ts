@@ -88,7 +88,7 @@ function slip(leaf:Leaf,no:string){
 }
 function covered(when:number,sire:string,lent:boolean,sure:boolean){
  const d=dates(when),year=Math.floor(d.foal/52)
- return `<aside class="slip paper told"><h4>${sure?tr`${mare.name} is in foal by ${sire}`:tr`${mare.name} has been to ${sire}`}</h4><ol>${sure?'':`<li>${steps.scan(month(d.scan))}</li>`}<li>${lent?steps.goes(month(d.stays)):steps.stays(month(d.stays))}</li><li>${steps.foal(month(d.foal))}</li><li>${steps.rides(year+3)}</li></ol><p class="soft">${tr`If it does not take, she comes into season again in three weeks, and the fee is paid already.`}</p></aside>`
+ return `<aside class="slip paper steps"><h4>${sure?tr`${mare.name} is in foal by ${sire}`:tr`${mare.name} has been to ${sire}`}</h4><ol>${sure?'':`<li>${steps.scan(month(d.scan))}</li>`}<li>${lent?steps.goes(month(d.stays)):steps.stays(month(d.stays))}</li><li>${steps.foal(month(d.foal))}</li><li>${steps.rides(year+3)}</li></ol><p class="soft">${tr`If it does not take, she comes into season again in three weeks, and the fee is paid already.`}</p></aside>`
 }
 function empty(){
  ui.innerHTML=`<div class="cover stud"><section class="book leather"><header><h2 class="foil">${tr`Stud book`}</h2></header><div class="pages none"><article class="leaf paper"><h3>${tr`You have no mare.`}</h3><p>${tr`A stallion can wait. Buy a mare of four or more, or keep a filly, and this book begins to mean something.`}</p></article></div><footer><button class="crumb" data-act="back" data-first><i>${legend.back}</i>${tr`Back`}</button></footer></section></div>`
