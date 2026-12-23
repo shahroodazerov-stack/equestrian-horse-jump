@@ -69,7 +69,7 @@ function keyDown(e:KeyboardEvent){
  if(e.key==='Escape'||e.code==='Backspace'){e.preventDefault();if(!e.repeat){app.byHand=true;if(app.screen!=='pause'||app.photo)action('back');else action('continue')}return}
  if(on?.matches('select')&&!e.key.startsWith('Arrow'))return
  if(app.screen==='replay'&&!app.photo&&!on?.matches('select')&&(!app.byHand||!on||on===document.body||on.id==='seek'||!e.key.startsWith('Arrow')&&!(on.matches('button')&&e.code==='Space'))){
-  const cmd=({Space:'play',ArrowLeft:'prev',ArrowRight:'next',KeyC:'cam',KeyU:'hud',KeyP:'photo'} as Record<string,string>)[e.code]
+  const cmd=({Space:'play',ArrowLeft:'prev',ArrowRight:'next',KeyC:'cam',KeyU:'hud',KeyP:'photo',KeyD:'decisive'} as Record<string,string>)[e.code]
   if(cmd){e.preventDefault();if(!e.repeat||cmd==='prev'||cmd==='next')action(cmd);return}
  }
  if(!e.repeat&&e.code==='KeyR'&&app.screen==='results'){action('retry');return}

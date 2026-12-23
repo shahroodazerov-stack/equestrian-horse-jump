@@ -1,7 +1,7 @@
 import {tr} from '../../content/text'
-import {camAt} from '../director'
 import {saluteAt} from '../grip'
 import {firstView} from '../present'
+import {aim,mark} from '../show/replay/film'
 import {el,ui} from '../ui'
 import {budget} from './apply'
 import {input} from './input'
@@ -71,9 +71,9 @@ export function loop(now:number){
    app.view.land.guide?.(guide?app.run.path:undefined,app.run.j)
    const wide=app.opening&&live&&s[5]===0&&s[25]<0&&now<app.openUntil
    if(app.opening&&!wide&&app.openUntil){app.opening=false;app.view.reset()}
-   if(app.directed){const shot=camAt(app.directed,s[0]);if(shot!==app.cam){app.cam=shot;app.view.reset()}}
+   if(rep)aim(pose)
    app.view.draw(pose,dt,pose[0]/120,wide?app.course.mode===0||app.course.mode===3?9:7:app.cam,app.cfg.reduced,app.cfg.dist,app.cfg.fov,salute,rep?app.bottomInset:0,app.run.sinceTouchdown(pose),rep&&(app.run.rec.id==='push'||app.run.rec.id==='stance'||app.run.rec.id==='extension'),rep&&app.run.rec.id==='rise-old',app.run.prepared,app.run.leanAt(pose),app.run.lookAt(pose),app.run.rec.version,app.run.travelAt(pose),app.run.shoesAt(pose),app.run.rails)
-   if(live)drawMarks(dt)
+   if(live)drawMarks(dt);else mark()
    if(rep&&(app.run.rec.id==='rise'||app.run.rec.id==='rise-old')){
     const t=s[0],step=t<721?tr`Canter`:t<781?tr`Approach`:t===781?tr`Takeoff`:t<800?tr`Fold`:t<828?tr`Rein release`:t<849?tr`Crest`:t<875?tr`Descent`:tr`Landing`
     el('moment').textContent=t+' · '+step

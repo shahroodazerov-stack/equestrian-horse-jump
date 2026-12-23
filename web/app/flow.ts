@@ -75,7 +75,7 @@ on('enter',()=>{
  else (ui.querySelector('.primary') as HTMLButtonElement||ui.querySelector('button:not(.crumb)') as HTMLButtonElement)?.click()
 })
 on('go-*',(_,a)=>{app.byHand=true;move(a.slice(3) as 'up')})
-on('tab-prev tab-next',(_,a)=>{app.byHand=true;turnTab(a==='tab-prev'?-1:1)})
+on('tab-prev tab-next',(_,a)=>{if(app.screen==='replay'&&!app.lesson){if(a==='tab-next')action('decisive');return}app.byHand=true;turnTab(a==='tab-prev'?-1:1)})
 on('pad-x pad-y',(_,a)=>{if(app.screen==='replay')action(a==='pad-x'?'play':'cam')})
 on('centre',()=>app.view.reset())
 on('padstart',()=>action(app.screen==='pause'?'continue':'enter'))
