@@ -80,7 +80,7 @@ for(const [site,seed] of [[1,1],[8,2],[6,5]] as const)for(const ride of klass(si
   if(i&&x.kind===due[i-1].kind)assert.ok(x.tick-due[i-1].tick>=80)
   for(const v of chorus(x,takes))has(v.group,v.take)
  })
- for(const m of told.filter(m=>bad(m.kind)&&m.tick+66<ride.ticks))assert.ok(due.some(x=>x.kind==='groan'&&Math.abs(x.tick-m.tick)<180),'A rail or a refusal without an answer')
+ for(const m of told.filter(m=>bad(m.kind)&&(m.kind==='stop'||m.tick+66<ride.ticks)))assert.ok(due.some(x=>x.kind==='groan'&&Math.abs(x.tick-m.tick)<180),'A rail or a refusal without an answer')
  // Back to the middle and on again: the same sounds, the same takes.
  const blow=touch.at(-1)
  if(blow){

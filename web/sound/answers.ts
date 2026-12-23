@@ -18,7 +18,8 @@ export function people(c:Course){
  return Math.min(1,.05+sides.reduce((n,s)=>n+(s.stand==='terrace'?.55:s.stand?1:s.open?.12:s.roof?.4:.8),0)/4)
 }
 export class Answers{
- // Due now. The engine plays and empties it.
+ // Due now, or in a moment if the ride has just ended. The engine plays and
+ // empties it.
  list:Answer[]=[]
  private wait?:Answer
  private reader?:Reader
@@ -37,6 +38,7 @@ export class Answers{
  }
  private read(c:Course){return this.reader?.c===c?this.reader:this.reader=new Reader(c)}
  private hear(c:Course){
+  let over=false
   for(const m of this.reader!.take()){
    const late=mix(m.tick),size=people(c)
    const gasp=(force:number)=>{
@@ -47,6 +49,7 @@ export class Answers{
    if(m.kind==='rub')gasp(Math.min(1,m.value/.03))
    // Close enough for the stand to have seen it go.
    else if(m.kind==='clear'&&m.jump&&!m.jump.touched&&m.jump.air>0&&m.jump.air<.012)gasp(.15)
+   else if(m.kind==='out'||m.kind==='finish')over=true
    else if(m.kind==='unseated')gasp(.6)
    // Whatever they were about to say, a rider on the ground takes their breath.
    else if(m.kind==='fall'){this.last=this.groan=m.tick;this.wait={tick:m.tick+30+late%15,kind:'gasp',size,force:1,again:false}}
@@ -55,8 +58,10 @@ export class Answers{
     if(since<110)continue
     // A breath not yet drawn turns into the groan.
     this.groan=this.last=m.tick
-    this.wait={tick:m.tick+36+late%30,kind:'groan',size,force:m.kind==='stop'?.6:1,again:since<380}
+    this.wait={tick:m.tick+36+late%30,kind:'groan',size,force:m.kind==='stop'?.6:1,again:m.kind==='knock'&&since<380}
    }
   }
+  // The ride is over and so are its steps: say now what is still to come.
+  if(over&&this.wait){this.list.push(this.wait);this.wait=undefined}
  }
 }

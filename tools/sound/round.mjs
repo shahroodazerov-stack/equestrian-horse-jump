@@ -8,7 +8,8 @@
 // place and bus, between the moments of the ride, and OUT.wav with --wav.
 // More to set: "wetness" 0 to 1, "packs":false for the computed sounds alone,
 // "solo":"ground" for one bus, "from" and "to" in seconds for a part of the ride,
-// "behind" for the listener in metres, "trace":"xc" for a ride in tests/traces.
+// "behind" for the listener in metres, "round":8 for the ninth of the class
+// whatever happens in it, "trace":"xc" for a ride in tests/traces.
 // A server on port 5181 is used if one runs. To render several at once, start it
 // first: npx vite --port 5181
 import {execFileSync,spawn} from 'node:child_process'
