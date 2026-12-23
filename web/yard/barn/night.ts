@@ -117,7 +117,7 @@ export function night(set:Stage,light:T.Object3D,o:{mare:Who,foal:Who,trust:numb
   s.lean=clip(s.lean+(leans?dt/feel.lean[0]:-dt/feel.lean[1]))
   const front=moment(s.t,goal).front;s.tall+=(front-s.tall)*(1-exp(-dt*(front>s.tall?2.1:.9)))
   const lying=front<.12&&s.t<moments.tries[4],close=s.lean>feel.near,minds=close&&!s.allowed
-  s.quiet=close?0:s.quiet+dt;s.mind=clip(s.mind+(minds||s.upset>0?dt/.7:-dt/1.9));s.upset=minds?1.8:max(0,s.upset-dt);s.aside=clip(s.aside+(s.mind>.25?dt/1.7:-dt/2.8));if(minds)say('near')
+  s.quiet=close?0:s.quiet+dt;s.mind=clip(s.mind+(minds||s.upset>0?dt/.7:-dt/1.9));s.upset=minds?1.8:max(0,s.upset-dt);s.aside=clip(s.aside+(s.mind>.25&&s.t<moments.stands?dt/1.7:-dt/2.8));if(minds)say('near')
   // She has seen that you keep your hands to yourself.
   if(!s.allowed&&s.t>moments.thumps[0]+2.5&&s.quiet>mix(feel.patience[0],feel.patience[1],o.trust)){s.allowed=true;s.nick=0;o.hears?.('nicker');say('allows')}
   // Time goes on for it, except where it may lie: there it waits until it is quiet.
