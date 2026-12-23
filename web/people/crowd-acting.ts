@@ -26,12 +26,15 @@ export type Nature={guest:Guest,seated:boolean,act:string,fixed:boolean,child:bo
  // A grown-up beside a child, who explains what there is to see.
  shows:boolean,
  // Field glasses and a start list, for forty years.
- glass:boolean}
+ glass:boolean,
+ // In the rain: how far the umbrella in the right hand is open at a time, or the
+ // programme over the head. crowd-rain.ts knows.
+ holds?:(now:number)=>number,covers?:(now:number)=>number}
 export type Bearing={count:number,pose:Int16Array,weight:Float32Array,
  lean:number,twist:number,lift:number,bounce:number,sway:number,
  look:number,yaw:number,pitch:number,// a place to look at other than the horse, and how much
- cheer:number,dismay:number,tied:number}
-export const bearing=():Bearing=>({count:0,pose:new Int16Array(10),weight:new Float32Array(10),lean:0,twist:0,lift:0,bounce:0,sway:0,look:0,yaw:0,pitch:0,cheer:0,dismay:0,tied:0})
+ cheer:number,dismay:number,tied:number,held:number}
+export const bearing=():Bearing=>({count:0,pose:new Int16Array(10),weight:new Float32Array(10),lean:0,twist:0,lift:0,bounce:0,sway:0,look:0,yaw:0,pitch:0,cheer:0,dismay:0,tied:0,held:0})
 
 // Company within an arm's reach on the same level.
 export function natures(list:Guest[],acts:(string|undefined)[]=[]):Nature[]{
@@ -78,7 +81,7 @@ export function actor(poses:string[]){
   lap:['lap','thighs','fold','chin','watch','thighs','lap'],fold:['fold','lap','chin','thighs','watch'],read:['read','lap','thighs'],knees:['knees','thighs','chin','watch','knees'],cup:['cup','drink','lap','watch'],cupleft:['lap','fold','watch'],phone:['thighs','lap','watch'],
   hang:['watch','sfold','watch','stand'],behind:['watch','stand','sfold'],pocket:['watch','stand','sfold'],talk:['watch','stand'],rail:['watch'],raise:['watch']}
  return (n:Nature,now:number,m:Mood,free:number,o:Bearing)=>{
-  const {a,b,c,h,seated}=n,g=n.guest;o.count=1;o.pose[0]=N.watch;o.weight[0]=1;o.lean=o.twist=o.lift=o.bounce=o.look=o.yaw=o.pitch=o.cheer=o.dismay=o.tied=0
+  const {a,b,c,h,seated}=n,g=n.guest;o.count=1;o.pose[0]=N.watch;o.weight[0]=1;o.lean=o.twist=o.lift=o.bounce=o.look=o.yaw=o.pitch=o.cheer=o.dismay=o.tied=o.held=0
   o.sway=.012*sin(now*(.31+.2*h[0])+g.phase*5)*free
   if(n.fixed){o.sway=.006*sin(now*.7+g.phase*5);o.cheer=.5*swell(m.roar-.4*c,9,.4,2);const t=since(m.fall,.22,n);if(t>0){o.dismay=.8*ease(t/.2)*(1-ease((m.fall.age-sitsUp-.3)/.6));o.cheer=.45*swell(m.fall.age-sitsUp-.3,6,.7,1.5)}return o}
   const calm_=1-m.hush
@@ -162,6 +165,9 @@ export function actor(poses:string[]){
   }
   // The cards of those on their feet only stand, so near the edge the figures do too.
   if(!seated)over(o,N.watch,1-free)
+  // One hand belongs to the umbrella. The rest of the body goes on living.
+  if(n.holds){const w=n.holds(now);if(w>0){o.held=w*free;over(o,seated?N.cup:N.stand,o.held);over(o,seated?N.drink:N.sdrink,(seated?.46:.52)*o.held);o.bounce*=1-o.held}}
+  if(n.covers)over(o,free<.5&&seated?N.bad:N.head,n.covers(now))
   // With hands at the face the head goes where the shoulders go.
   for(let i=0;i<o.count;i++)if(tying.has(o.pose[i]))o.tied+=o.weight[i]
   return o

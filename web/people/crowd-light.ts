@@ -52,7 +52,9 @@ export function openness(sc:T.Object3D,people:Guest[]){
   }
   p.sky=open
  }
- return {solid,probes:known.size}
+ // Whether a roof or a deck keeps the rain off somebody.
+ const over=(p:{x:number,y:number,z:number})=>{const i=floor(p.x/cell+half),k=floor(p.z/cell+half);if(i<0||k<0||i>=wide||k>=wide)return false;for(let j=max(0,floor((p.y+3.6)/cell));j<high;j++)if(grid[i+wide*(k+wide*j)])return true;return false}
+ return {solid,probes:known.size,over}
 }
 // What each fragment of a card receives. `at` is the height on the body, from
 // the tread to the crown, `room` how much sky is left and `crush` how many

@@ -15,10 +15,13 @@ export type Guest=Person&{sheet:'seated'|'standing'|'rail',cloth:number,mirror:b
  // Whether there is a figure to stand in for the card.
  near?:boolean,
  // Whether a head is in the way. Whoever wants to see gets up.
- behind?:boolean}
+ behind?:boolean,
+ // In the rain (crowd-rain.ts): what they wear or hold, how long they wait with it, its
+ // colour, towards whom the umbrella leans, whether they stay dry, and under whose umbrella.
+ gear?:number,wait?:number,dye?:number,shares?:number,dry?:boolean,under?:Guest}
 const place=(p:Person)=>(Math.imul(round(p.x*20),73856093)^Math.imul(round(p.y*20),19349663)^Math.imul(round(p.z*20),83492791))|0
 // Smooth noise over the ground, so that a block fills or empties as one.
-function drift(x:number,z:number,size:number){
+export function drift(x:number,z:number,size:number){
  const h=(i:number,j:number)=>{const n=sin(i*127.1+j*311.7)*43758.5453;return n-floor(n)},u=x/size,v=z/size,i=floor(u),j=floor(v),f=u-i,g=v-j,a=f*f*(3-2*f),b=g*g*(3-2*g)
  return (h(i,j)*(1-a)+h(i+1,j)*a)*(1-b)+(h(i,j+1)*(1-a)+h(i+1,j+1)*a)*b
 }
@@ -45,9 +48,10 @@ function parties(run:Person[],r:()=>number){
 }
 function draw(weights:number[],r:number){let sum=0;for(const w of weights)sum+=w;r*=sum;for(let i=0;i<weights.length;i++){r-=weights[i];if(r<=0)return i}return 0}
 
-export function invite(people:Person[],course?:Course):Guest[]{
- const cool=coolness(course),dress=dressOf(course),sold=attendance(course),out:Guest[]=[]
- const lists={seated:guestList(seatedKit,course),standing:guestList(standingKit,course),rail:guestList(railKit,course)},kits={seated:seatedKit,standing:standingKit,rail:railKit},young={seated:childrenOf(seatedKit,course),standing:[] as number[],rail:childrenOf(railKit,course)}
+// `chill` is what rain adds to the clothes of the day.
+export function invite(people:Person[],course?:Course,chill=0):Guest[]{
+ const cool=min(3,coolness(course)+chill),dress=dressOf(course),sold=attendance(course),out:Guest[]=[]
+ const lists={seated:guestList(seatedKit,course,chill),standing:guestList(standingKit,course,chill),rail:guestList(railKit,course,chill)},kits={seated:seatedKit,standing:standingKit,rail:railKit},young={seated:childrenOf(seatedKit,course,chill),standing:[] as number[],rail:childrenOf(railKit,course,chill)}
  // Everyone with a flag, a job or a fixed part keeps it, and their place.
  const free=(p:Person)=>p.who===undefined
  for(const p of people)if(!free(p)){const r=rand(place(p));out.push({...p,sheet:p.stand?'standing':'seated',cloth:p.dyed?colourFor(dress,cool,r(),r()):0xcfccc3,mirror:false,tilt:0,packed:0,sky:1})}

@@ -10,6 +10,7 @@ import {carrier,unpack,type Couple,type Shape} from './crowd-pack'
 import type {Mood} from './crowd-mood'
 import {movers} from './crowd-motion'
 import type {Guest} from './crowd-parties'
+import {Gear,type Rain} from './crowd-rain'
 
 // The switch. Off, everybody stays a card.
 export const nearFigures={on:true}
@@ -62,7 +63,7 @@ class Company extends T.Mesh{
 }
 const order=(n:number)=>{const w=Math.ceil(sqrt(n)),t=new T.DataTexture(new Uint32Array(w*w),w,w,T.RedIntegerFormat,T.UnsignedIntType);t.needsUpdate=true;return t}
 
-export function figures(sc:T.Scene,list:Guest[],live:{nearTo:{value:T.Vector4},nearEdge:{value:T.Vector2},grain:{value:number},seatGlow:{value:T.Vector3},ringGlow:{value:T.Vector3},beamed:{value:number}},most:number){
+export function figures(sc:T.Scene,list:Guest[],live:{nearTo:{value:T.Vector4},nearEdge:{value:T.Vector2},grain:{value:number},seatGlow:{value:T.Vector3},ringGlow:{value:T.Vector3},beamed:{value:number}},most:number,rain?:Rain){
  // A card with two people on it becomes two figures, each at half an arm from the middle.
  const crew:Guest[]=[],turnsOf:(Float32Array|undefined)[]=[],acts:(string|undefined)[]=[],firstOf=new Int32Array(list.length+1)
  list.forEach((g,i)=>{
@@ -137,7 +138,11 @@ ${crowdLight}
   #endif
   reflectedLight.indirectDiffuse*=shut_;reflectedLight.indirectSpecular*=shut_;`)
  }
- m.customProgramCacheKey=()=>'crowd-figure'
+ if(rain){
+  // Wet hair and shoulders are darker and shine. SLOT(56).w says how wet.
+  const dry=m.onBeforeCompile;m.onBeforeCompile=(q,r)=>{dry(q,r);q.fragmentShader=q.fragmentShader.replace('float roughnessFactor=','float wet_=SLOT(56).w*(.36+.64*clamp(lean_.y*1.4+.25,0.,1.))*smoothstep(.10,.95,at_.y+SLOT(54).z*0.);if(kind_>.5&&kind_<1.5)wet_*=.35;diffuseColor.rgb*=1.-(kind_>1.5&&kind_<2.5?.62:.50)*wet_;float roughnessFactor=mix(1.,.55,wet_)*(').replace('kind_<4.5?.22:.40;','kind_<4.5?.22:.40);')}
+ }
+ m.customProgramCacheKey=()=>rain?'crowd-figure-rain':'crowd-figure'
  const mesh=new Company(g,m,slots);mesh.name='Near public';mesh.frustumCulled=false;mesh.matrixAutoUpdate=false;mesh.receiveShadow=mesh.castShadow=true
  const depth=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide});depth.onBeforeCompile=dressing(depth,stage);depth.customProgramCacheKey=()=>'crowd-figure-shadow';mesh.customDepthMaterial=depth
  // The same people once more for the field of movement, with this pose and the last.
@@ -152,7 +157,9 @@ ${crowdLight}
  const picked=mesh._indirectTexture,cast=order(slots),starts=[mesh._multiDrawStarts,new Int32Array(slots)],counts=[mesh._multiDrawCounts,new Int32Array(slots)],shown=[0,0]
  mesh.addEventListener('dispose' as never,()=>{});g.addEventListener('dispose',()=>{for(const t of [tiles,slopes,stage.value,picked,cast,mesh._matricesTexture,thenStage.value,stirIds,stir._matricesTexture])t.dispose();stir.removeFromParent();(stir.material as T.Material).dispose();depth.dispose()})
  // Who they are.
- const nature=natures(crew,acts),choose=neighbourhood(list),act=actor(poses),o=bearing(),tone=new T.Color(),own=crew.map(q=>known.get(q.sheet+q.who)!)
+ const nature=natures(crew,acts),choose=neighbourhood(list),act=actor(poses),o=bearing(),guestOf=new Int32Array(crew.length),tone=new T.Color(),own=crew.map(q=>known.get(q.sheet+q.who)!)
+ list.forEach((g,i)=>guestOf.fill(i,firstOf[i],firstOf[i+1]))
+ if(rain)crew.forEach((g,i)=>{const n=nature[i],second=i>firstOf[guestOf[i]];if(g.gear||g.under)n.b=.9;if(g.gear===Gear.umbrella&&!second){n.a=n.c=.99;n.holds=rain.open(g)}if(g.gear===Gear.paper)n.covers=rain.open(g)})
  const has=(n:string)=>poses.indexOf(n),phones=new Set([has('phone'),has('sphone')]),cups=new Set([has('cup'),has('drink'),has('sdrink')]),papers=new Set([has('read')]),upright=new Set(['up','stand','sclapA','sclapB','raise_','pump','shead','smouth','sphone','hug','wave','sfold','stalk','spoint','sdrink'].map(has)),risen=has('rise')
  const Q=new Float32Array(26*4),A=new Float32Array(26*3),W=new Float32Array(10),R=new Int32Array(10),S:Float32Array[]=[]
  const lens:Lens={x:0,y:1e9,z:0,zoom:1,planes:new Float32Array(16)},clipM=new T.Matrix4(),state={now:0,x:0,z:0,mood:undefined as Mood|undefined},cost={ms:0,figures:0,triangles:0,shadow:0,moving:0}
@@ -214,8 +221,8 @@ ${crowdLight}
   }
   const moves=!!stir.parent&&(o.count>1||o.bounce>0)
   const put=(t:number,a:number,b:number,c_:number,d:number)=>{const r=row+t*4;D[r]=a;D[r+1]=b;D[r+2]=c_;D[r+3]=d},v_=.76+.24*((p.phase*9.73%1+1)%1),soft=(w:number)=>{const x=min(1,max(0,(w-.3)/.35));return x*x*(3-2*x)}
-  tone.setHex(p.cloth);put(52,p.x,p.y,p.z,p.yaw);put(53,tone.r*v_,tone.g*v_,tone.b*v_,p.size*flip);put(54,own[i],p.shade,p.sky,p.packed);put(55,k,o.cheer,o.dismay,moves?1:0);put(56,soft(phone),soft(cup),soft(paper),0)
-  const h3=(b:number,t:number,out=0)=>put(t,A[b*3],A[b*3+1]+out,A[b*3+2],0),J=q.joints;put(57,J[39],J[40],J[41],0);h3(10,58);h3(12,59);h3(11,60);h3(13,61);h3(5,62,.09);put(63,J[15],J[16],J[17],0)
+  tone.setHex(p.cloth);put(52,p.x,p.y,p.z,p.yaw);put(53,tone.r*v_,tone.g*v_,tone.b*v_,p.size*flip);put(54,own[i],p.shade*(rain?1-.34*rain.shaded(p,now):1),p.sky,p.packed);put(55,k,o.cheer,o.dismay,moves?1:0);put(56,soft(phone),n.holds?0:soft(cup),soft(paper),rain?rain.wet(p,now):0)
+  const h3=(b:number,t:number,out=0)=>put(t,A[b*3],A[b*3+1]+out,A[b*3+2],0),J=q.joints;put(57,J[39],J[40],J[41],o.held);h3(10,58);h3(12,59);h3(11,60);h3(13,61);h3(5,62,.09);put(63,J[15],J[16],J[17],0)
  }
  const fill=(r:T.WebGLRenderer)=>{
   filled=true;const to=new T.Vector3(),last=team.length-1,back=r.getRenderTarget()
@@ -248,6 +255,7 @@ ${crowdLight}
    }
   }
   stir._multiDrawCount=stirred;stir.visible=stirred>0;if(stirred)thenStage.value.needsUpdate=stirIds.needsUpdate=true
+  rain?.seat(slot,j=>who[j]===firstOf[guestOf[who[j]]]?guestOf[who[j]]:-1)
   shownLast=slot;shown[0]=slot;if(slot){if(!filled)fill(r as T.WebGLRenderer);stage.value.needsUpdate=picked.needsUpdate=true;mesh.visible=true}
   Object.assign(cost,{choose:t1-t0,ms:performance.now()-t0,figures:slot,triangles:tri,edge:found.edge})
  }
@@ -261,5 +269,5 @@ ${crowdLight}
   shown[1]=n;cast.needsUpdate=true;cost.shadow=tri;use(1)
  }
  sc.add(mesh);mesh.userData.cost=cost;mesh.visible=false
- return {mesh,cost,own,feel(s:Float32Array,m:Mood){state.now=s[0]/120;state.x=m.eyes[0];state.z=m.eyes[1];state.mood=m}}
+ return {mesh,cost,own,stage,feel(s:Float32Array,m:Mood){state.now=s[0]/120;state.x=m.eyes[0];state.z=m.eyes[1];state.mood=m}}
 }
