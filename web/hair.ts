@@ -42,7 +42,8 @@ export function hairMaterial(o:Options){
   Object.assign(shader.uniforms,{strandMap:{value:strandMap()},rootTone:{value:o.root},tipTone:{value:o.tip},coverAt:{value:o.cover??.44},gloss0:{value:o.gloss??1}})
   if(o.sway)shader.uniforms.sway=o.sway
   if(o.pied)shader.uniforms.patchAt={value:patchesOf(o.pied)}
-  shader.vertexShader=`varying vec2 lockAt;varying vec4 lockOf;${o.pied?'varying float bare_;'+patchwork:''}\n${o.own?'attribute vec2 uv1;attribute vec3 flow;varying vec3 flowAt;':'attribute vec4 color;'}\n${o.sway?'uniform vec4 sway;':''}\n`+shader.vertexShader.replace('#include <shadowmap_vertex>',T.ShaderChunk.shadowmap_vertex.replace(/directionalLightShadow\.shadowNormalBias/g,'(directionalLightShadow.shadowNormalBias+.055)')).replace('#include <begin_vertex>',`#include <begin_vertex>
+  shader.vertexShader=`varying vec2 lockAt;varying vec4 lockOf;${o.sway?'varying float under_;':''}${o.pied?'varying float bare_;'+patchwork:''}\n${o.own?'attribute vec2 uv1;attribute vec3 flow;varying vec3 flowAt;':'attribute vec4 color;'}\n${o.sway?'uniform vec4 sway;':''}\n`+shader.vertexShader.replace('#include <shadowmap_vertex>',T.ShaderChunk.shadowmap_vertex.replace(/directionalLightShadow\.shadowNormalBias/g,'(directionalLightShadow.shadowNormalBias+.055)')).replace('#include <begin_vertex>',`#include <begin_vertex>
+   ${o.sway?'under_=position.x-.497+.2*max(0.,1.65-position.y);':''}
    ${o.pied?'bare_=dyed(position,.05*sin(position.x*31.+color.r*4.));':''}
    ${o.own?'flowAt=normalMatrix*flow;lockAt=uv1;lockOf=vec4(.5,uv1.y,1.,0.);':'lockAt=uv;lockOf=color;'}
    ${o.sway?`{
@@ -51,7 +52,7 @@ export function hairMaterial(o:Options){
     float gust=.62+.38*sin(sway.w*7.3+ph)+.22*sin(sway.w*13.1-ph*1.7-2.*color.g);
     transformed+=w*(sway.xyz*gust+vec3(.0025*sin(sway.w*5.1+ph),.0015*sin(sway.w*6.7+ph*1.3),.003*sin(sway.w*4.3-ph)));
    }`:''}`)
-  shader.fragmentShader=`${o.pied?'varying float bare_;':''}${o.own?'varying vec3 flowAt;':''}varying vec2 lockAt;varying vec4 lockOf;uniform sampler2D strandMap;uniform vec3 rootTone,tipTone;uniform float coverAt,gloss0;
+  shader.fragmentShader=`${o.sway?'varying float under_;':''}${o.pied?'varying float bare_;':''}${o.own?'varying vec3 flowAt;':''}varying vec2 lockAt;varying vec4 lockOf;uniform sampler2D strandMap;uniform vec3 rootTone,tipTone;uniform float coverAt,gloss0;
    vec3 hairDye;float hairSky;
    vec3 fibre(vec3 L,vec3 V,vec3 N,vec3 S,float shift,float tight,float wide){
     vec3 H=normalize(L+V);vec3 a=normalize(S+N*shift);float d=dot(a,H);float s=sqrt(max(0.,1.-d*d));
@@ -59,6 +60,7 @@ export function hairMaterial(o:Options){
     return vec3(pow(s,tight),pow(s,wide),reach);}
   `+shader.fragmentShader.replace('#include <map_fragment>',`
    vec3 st=texture2D(strandMap,lockAt).rgb;
+   ${o.sway?'// The end of the mane lies under the saddle pad.\n   if(under_<.008*(st.r-.5))discard;':''}
    // Hold the coverage as the strands shrink below a pixel, and let them
    // merge into one soft sheen in place of a glitter of separate hairs.
    float lod=clamp(log2(max(length(dFdx(lockAt)*vec2(1.,.4)),length(dFdy(lockAt)*vec2(1.,.4)))*512.),0.,6.),merge=smoothstep(1.2,3.6,lod);
