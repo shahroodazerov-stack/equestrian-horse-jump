@@ -97,7 +97,8 @@ for(let seed=from;seed<=to;seed++){
   const w=warmth(run.memory,who,now);ok.ok(w.n>=-10&&w.n<=10)
   ok.ok(w.why.every(r=>run.memory.facts.includes(r.fact)&&r.why&&r.n),who+' has a reason for everything')
   ok.ok(Math.abs(w.why.reduce((n,r)=>n+r.n,0)-w.n)<.06*w.why.length+.06||Math.abs(w.n)===10,who+' feels nothing without a reason')
-  ok.ok(Math.abs(warmth(run.memory,who,now+520).n)<=Math.abs(w.n)+.5||w.n<0,who+' lets go in time')
+  // Two feelings can hold each other in balance, so each of them is looked at by itself. A promise that is late weighs more with time.
+  for(const r of warmth(run.memory,who,now+520).why.filter(r=>r.why!=='late')){const was=w.why.find(q=>q.fact===r.fact&&q.why===r.why);ok.ok(was&&Math.abs(r.n)<=Math.abs(was.n)*.75+.05,who+' lets go of '+r.why+' in time')}
  }
  // Forgetting.
  const kept=keep(run.memory,now),left=new Set(kept.facts),from=(seasonOf(now)-1)*52;mostFacts=Math.max(mostFacts,kept.facts.length)

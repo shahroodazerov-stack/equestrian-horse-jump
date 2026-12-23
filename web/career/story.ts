@@ -11,6 +11,7 @@ import type {Lang,Line} from '../../content/story/text'
 import type {Course} from '../../content/courses'
 import type {Kind} from '../contest'
 import type {Dream,Fact,FenceKind,Kept,Memory,Rider,Said,Spot,Vow,Who} from './facts'
+import {line as metLine,meeting,type Met} from './meet'
 import {all,earnest,has,open,passage,rounds,said,score,seasonOf,vows,clear} from './memory'
 
 // Where in a week a scene can stand. None of them holds anybody up: the scene
@@ -30,6 +31,7 @@ export type Moment={where:Where,at:number,day?:number,seed:number,horses:Stabled
  called?:boolean              // named for the team at this show
  room?:number,cash?:number    // boxes that are free, money in the account
  side?:Side                   // the national team, at the show for which it was named
+ heard?:readonly string[]     // what was said at the rail, so that nobody is introduced twice
  soon?:Coming[]}              // the shows you have planned, next one first
 // The three who ride for your country with you, in the order in which they go.
 // `f` are the faults of each round that has been ridden and `out` whether it
@@ -64,7 +66,7 @@ export type Found={facts:Fact[]
 export type Often='once'|'season'|'horse'
 export type Scene={id:string,who:Who,where:Where[],often:Often,weight:number,after?:string,  // only once one of these has been said: people introduce themselves first
  find:(m:Memory,o:Moment)=>Found|undefined,effects?:(m:Memory,o:Moment,f:Found)=>Effect[][]}
-export type Told={scene:string,who:Who,take:number,weight:number,found:Found,moment:Moment,effects?:Effect[][]}
+export type Told={scene:string,who:Who,take:number,weight:number,found:Found,moment:Moment,met?:Met,effects?:Effect[][]}
 
 // --- The choice -------------------------------------------------------------------
 // At most three at a show and one in a week at home. Each one after the first
@@ -103,8 +105,8 @@ export function scene(m:Memory,o:Moment):Told|undefined{
  for(const t of candidates(m,o)){
   // A line with a hole in it is worse than silence.
   if((['en','de'] as const).some(l=>hole(read(m,t,l))))continue
-  const s=scenes.find(q=>q.id===t.scene)!
-  return {...t,...(s.effects?{effects:s.effects(m,o,t.found)}:{})}
+  const s=scenes.find(q=>q.id===t.scene)!,met=meeting(m,t.who,o.where,o.seed,o.heard,t.scene+'/'+t.take)
+  return {...t,...(met?{met}:{}),...(s.effects?{effects:s.effects(m,o,t.found)}:{})}
  }
 }
 // At home a week has one page and several things that could stand on it. The
@@ -124,7 +126,7 @@ export function read(m:Memory,t:Told,lang:Lang='en'):Reading{
   return v===undefined?whole:slots[key]===undefined?v[0].toUpperCase()+v.slice(1):v
  })
  const line=(l:Line):Line=>typeof l==='string'?fill(l):{see:fill(l.see)}
- return {lines:take.lines.map(line),answers:(take.answers??[]).map(a=>({say:fill(a.say),reply:(a.reply??[]).map(line)}))}
+ return {lines:[...(t.met?[metLine(m,t.who,t.met,t.found.h??t.moment.h??t.moment.horses[0]?.h,lang)]:[]),...take.lines.map(line)],answers:(take.answers??[]).map(a=>({say:fill(a.say),reply:(a.reply??[]).map(line)}))}
 }
 
 // --- What stays of it ------------------------------------------------------------------

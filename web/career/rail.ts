@@ -11,11 +11,12 @@ import {brief as briefEn} from '../../content/story/en/words'
 import {brief as briefDe} from '../../content/story/de/words'
 import {clear as clean,clears,courseFor,done,rounds,seasonOf,spots} from './memory'
 import type {Moment} from './story'
+import {known,line as met,meeting,trim,type Met} from './meet'
 
 // The turn of the jump-off that saves the most ground, and what is left.
 export type Off={nums:number[],from:number,to:number}
 export type Heard={round:Round,result?:Result,again?:boolean,off?:Off,land?:boolean,who?:string}
-export type Said={who:Who,key:string,take:number}
+export type Said={who:Who,key:string,take:number,met?:Met}
 const other=(s:Spot)=>s.kind==='combination'||s.part?'combination':s.kind==='water'?'wet':s.kind==='oxer'?'oxer':'upright'
 export function keyOf(m:Memory,q:Heard):string{
  const r=q.round,w=q.result,down=r.rails??[],stops=r.stops??[],ever=rounds(m).filter(p=>p!==r)
@@ -65,16 +66,20 @@ const gapOf=(q:Heard,key:string)=>{const who=(['luana','halvard','valentin'] as 
 const lines=(m:Memory,q:Heard,o:Moment,l:Lang,key:string,take:number):Line[]=>{const g=gapOf(q,key),f=fill({...slotsOf(m,q,o,l),...extras(m,q,l),...(g!==undefined?{gap:wordsOf(l)(m,{facts:[],gap:{s:Math.abs(g)}},o).gap}:{})}),[,...list]=railOf(l)[key][take];return list.map(x=>typeof x==='string'?f(x):{see:f(x.see)})}
 const whole=(list:Line[])=>!list.some(x=>/[{}]|undefined|NaN/.test(typeof x==='string'?x:x.see))
 // `heard` holds what was said before, the latest last. It is kept with the career.
-export function said(m:Memory,q:Heard,o:Moment,heard:string[]):Said|undefined{return choose(guest(q,heard)??keyOf(m,q),o,heard,(key,i)=>(['en','de'] as const).every(l=>whole(lines(m,q,o,l,key,i))))}
-function choose(key:string,o:Moment,heard:string[],fits:(key:string,i:number)=>boolean):Said|undefined{
+export function said(m:Memory,q:Heard,o:Moment,heard:string[]):Said|undefined{
+ // The three say who they are before they say anything else, and that takes longer than a minute.
+ const g=guest(q,heard),own=g&&known(m,g.replace(/you$|they$/,'') as Rider,heard)?g:undefined
+ return choose(m,own??keyOf(m,q),o,heard,(key,i)=>(['en','de'] as const).every(l=>whole(lines(m,q,o,l,key,i))))}
+function choose(m:Memory,key:string,o:Moment,heard:string[],fits:(key:string,i:number)=>boolean):Said|undefined{
  const r=dice(o.seed,'rail',o.at,o.day??0,key),list=railOf('en')[key].map(([who],i)=>({who,i,z:r()})).filter(t=>fits(key,t.i)).sort((a,b)=>heard.lastIndexOf(key+'/'+a.i)-heard.lastIndexOf(key+'/'+b.i)||a.z-b.z)[0]
  if(!list)return
- heard.push(key+'/'+list.i);if(heard.length>60)heard.splice(0,heard.length-60)
- return {who:list.who,key,take:list.i}
+ const met=meeting(m,list.who,'rail',o.seed,heard);if(met)heard.push('met.'+list.who)
+ heard.push(key+'/'+list.i);trim(heard)
+ return {who:list.who,key,take:list.i,...(met?{met}:{})}
 }
-export const words=(m:Memory,q:Heard,o:Moment,t:Said,l:Lang):Line[]=>lines(m,q,o,l,t.key,t.take)
+export const words=(m:Memory,q:Heard,o:Moment,t:Said,l:Lang):Line[]=>[...(t.met?[met(m,t.who,t.met,q.round.h,l)]:[]),...lines(m,q,o,l,t.key,t.take)]
 // The last sentence of a show, when nobody has a story for the way home.
 export function closing(m:Memory,o:Moment,h:number,q:{clears:number,rides:number,won:boolean},heard:string[]):{said?:Said,words:(l:Lang)=>Line[]}{
- const key=q.won?'overwin':q.clears?'overgood':'overbad',told=(l:Lang,i:number)=>{const f=fill({...wordsOf(l)(m,{facts:[],h,num:{clears:q.clears,rides:q.rides}},o)}),[,...list]=railOf(l)[key][i];return list.map((x):Line=>typeof x==='string'?f(x):{see:f(x.see)})},t=choose(key,o,heard,(_,i)=>(['en','de'] as const).every(l=>whole(told(l,i))))
- return {said:t,words:l=>t?told(l,t.take):[]}
+ const key=q.won?'overwin':q.clears?'overgood':'overbad',told=(l:Lang,i:number)=>{const f=fill({...wordsOf(l)(m,{facts:[],h,num:{clears:q.clears,rides:q.rides}},o)}),[,...list]=railOf(l)[key][i];return list.map((x):Line=>typeof x==='string'?f(x):{see:f(x.see)})},t=choose(m,key,o,heard,(_,i)=>(['en','de'] as const).every(l=>whole(told(l,i))))
+ return {said:t,words:l=>t?[...(t.met?[met(m,t.who,t.met,h,l)]:[]),...told(l,t.take)]:[]}
 }

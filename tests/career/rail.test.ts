@@ -10,14 +10,17 @@ import {calendar} from '../../content/season-plan'
 import {classes} from '../../web/contest'
 import type {Moment} from '../../web/career/story'
 import {play} from '../../tools/career/play'
+import {people} from '../../content/story/people'
+import {meet as meetEn} from '../../content/story/en/meet'
+import {meet as meetDe} from '../../content/story/de/meet'
 
 ok.deepEqual(Object.keys(de),Object.keys(en),'Both languages know the same rounds')
 for(const k of Object.keys(en))ok.deepEqual(de[k].map(([who])=>who),en[k].map(([who])=>who),k+' is said by the same people')
 const text=(l:string|{see:string})=>typeof l==='string'?l:l.see,at=1*52+9
-const sound=(l:'en'|'de',lines:readonly (string|{see:string})[],of:string)=>{
- ok.ok(lines.length>0&&lines.length<3,of)
+const sound=(l:'en'|'de',lines:readonly (string|{see:string})[],of:string,met=false)=>{
+ ok.ok(lines.length>0&&lines.length<(met?4:3),of)
  for(const x of lines.map(text)){
-  ok.ok(!/[{}!'"]|undefined|NaN/.test(x),`${l} ${of}: ${x}`);ok.ok(x.length<=130,`${l} ${of} is too long: ${x}`);ok.ok(/^[A-ZÄÖÜ]/.test(x)&&/[.?”]$/.test(x),`${l} ${of}: ${x}`)
+  ok.ok(!/[{}!'"]|undefined|NaN/.test(x),`${l} ${of}: ${x}`);ok.ok(x.length<=(met?145:130),`${l} ${of} is too long: ${x}`);ok.ok(/^[A-ZÄÖÜ]/.test(x)&&/[.?”]$/.test(x),`${l} ${of}: ${x}`)
  }
 }
 const memory=():Memory=>{const m=blank();m.horses[1]={name:'Paperboat',sex:0,look:0,born:-7,from:'home'};return m}
@@ -43,29 +46,37 @@ for(const key of Object.keys(en).filter(k=>!/^(over|luana|halvard|valentin)/.tes
  // Asked often enough, everybody has said everything, and nothing twice too soon.
  const o:Moment={where:'after',at,day:2,seed:5,h:1,horses:[],show:{place:'paris',level:0}} as unknown as Moment,heard:string[]=[],takes=en[key].map(()=>said(m,q,o,heard)!)
  ok.equal(new Set(takes.map(t=>t.take)).size,en[key].length,key+' says all it can before it says it again')
- for(const t of takes)for(const l of ['en','de'] as const)sound(l,words(m,q,o,t,l),key+'/'+t.take)
+ for(const t of takes)for(const l of ['en','de'] as const)sound(l,words(m,q,o,t,l),key+'/'+t.take,!!t.met)
 }
 // The three, when it was close. Then not again for a while.
 for(const who of ['luana','halvard','valentin'] as const)for(const s of [.2,-.2]){
  const m=memory(),q:Heard={round:round(),result:{...result(6,-2),cast:[{who,pos:s>0?7:5,s}]}},key=who+(s>0?'you':'they');m.facts.push(q.round,q.result!)
+ // Nobody shouts at a stranger: before you have met, somebody else speaks.
+ ok.notEqual(said(m,q,{where:'after',at,day:2,seed:5,h:1,horses:[]} as unknown as Moment,[])!.key,key);m.facts.unshift({k:'said',at:at-3,scene:'onenil',who})
  ok.equal(guest(q,[]),key);ok.equal(guest(q,[key+'/0']),undefined);ok.equal(guest({...q,again:true},[]),undefined)
  const o={where:'after',at,day:2,seed:5,h:1,horses:[]} as unknown as Moment,all=en[key].map((_,i)=>said(m,q,o,en[key].map((_,k)=>k).filter(k=>k!==i).map(k=>key+'/'+k).concat(Array(5).fill('clear/0')))!)
  for(const t of all){ok.ok(t.key===key);for(const l of ['en','de'] as const)sound(l,words(m,q,o,t,l),key+'/'+t.take)}
  ok.equal(new Set(all.map(t=>t.take)).size,en[key].length)
 }
 for(const k of ['clear','upright','oxer','again','rails'])ok.ok(en[k].length>=(k==='clear'||k==='again'?10:6),'The common rounds need many words: '+k)
-for(const [won,clears] of [[true,2],[false,2],[false,0]] as const){const heard:string[]=[],o={where:'drive',at,seed:5,horses:[]} as unknown as Moment;for(let i=0;i<2;i++){const t=closing(memory(),o,1,{won,clears,rides:4},heard);ok.ok(t.said);for(const l of ['en','de'] as const)sound(l,t.words(l),t.said!.key)}}
+for(const [won,clears] of [[true,2],[false,2],[false,0]] as const){const heard:string[]=[],o={where:'drive',at,seed:5,horses:[]} as unknown as Moment;for(let i=0;i<2;i++){const t=closing(memory(),o,1,{won,clears,rides:4},heard);ok.ok(t.said);for(const l of ['en','de'] as const)sound(l,t.words(l),t.said!.key,!!t.said!.met)}}
 
+for(const [l,all] of [['en',meetEn],['de',meetDe]] as const)for(const [who,spots] of Object.entries(all))for(const [at,list] of Object.entries(spots)){
+ ok.equal(list.length,meetEn[who as 'tomek'][at as 'ring'].length);for(const x of list){ok.ok(x.includes(people[who as 'tomek'].name),x);sound(l,[{see:x.replace(/\{horses?\}/g,'Paperboat')}],who,true)}
+}
 // Three seasons of three riders: after every round there is a sentence, and
 // nobody says the same thing twice within a show.
 let count=0
 for(const level of ['weak','fair','strong'] as const){
- const heard:string[]=[];let last=''
+ const heard:string[]=[],there=new Set<string>();let last=''
  play({seed:21,level,seasons:3,on:{round(r,{memory:m}){
   const o:Moment={where:'after',at:r.at,day:r.day,seed:21,h:r.h,horses:[]} as unknown as Moment,t=said(m,{round:r},o,heard);ok.ok(t,'A round without a word');count++
   const now=t.key+'/'+t.take;ok.notEqual(now,last,'Said twice in a row: '+now);last=now
-  for(const l of ['en','de'] as const)sound(l,words(m,{round:r},o,t,l),now)
+  // Everybody says once who they are, and nobody twice.
+  ok.equal(!!t.met,!there.has(t.who),t.who+' at '+now);there.add(t.who)
+  for(const l of ['en','de'] as const){const w=words(m,{round:r},o,t,l);sound(l,w,now,!!t.met);if(t.met)ok.ok(text(w[0]).includes(people[t.who].name),text(w[0]))}
  }}})
+ ok.ok(heard.length<=60&&[...there].every(w=>heard.includes('met.'+w)),'A meeting is not forgotten')
 }
 ok.ok(count>100,'Only '+count+' rounds')
 console.log(`Rail: ${Object.values(en).flat().length} sentences in each language, ${count} rounds, none without a word`)

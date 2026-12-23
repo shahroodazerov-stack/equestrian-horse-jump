@@ -51,7 +51,7 @@ for(const key of all){
  const list=cases[key];ok.ok(list,key+' has no day here');let once=false
  list.forEach((c,day)=>{for(const indoor of [false,true])for(let k=0;k<14;k++){
   // The same class again and again, each time under another height, so that it counts as another one.
-  const heard=(cases as unknown as {heard?:Record<string,string[]>}).heard??={},mine=heard[key]??=[],place=indoor&&key==='big'?'geneva':undefined
+  const heard=(cases as unknown as {heard?:Record<string,string[]>}).heard??={},mine=heard[key]??=['met.luana','met.halvard','met.valentin'],place=indoor&&key==='big'?'geneva':undefined
   const r=round({...c.r,...(place?{place}:{}),tall:145-k-(indoor?20:0),day}),q=result({...c.q,...(place?{place}:{}),tall:145-k-(indoor?20:0),day}),m=memory([...c.past,r,q],c.more),p=read(m,q,mine)
   ok.ok(p,key);if(p.en.key===key)once=true
  }})
@@ -59,13 +59,15 @@ for(const key of all){
 }
 for(const p of parts)for(const k of Object.keys(en[p]))en[p][k].forEach((_,i)=>ok.ok(seen.has(`${p}/${k}/${i}`),`${p}/${k}/${i} is never said`))
 ok.equal(podium(memory([...plain]),result({pos:4}),{at:1,seed:1,names},[],'en'),undefined);ok.equal(podium(memory([...plain]),result({pos:1,cls:'nations',team:5}),{at:1,seed:1,names},[],'en'),undefined)
+// Nobody stands beside you and speaks before you have met.
+{const c=beat('luana',2),r=round({}),q=result({...c.q}),m=memory([...c.past,r,q]);ok.notEqual(podium(m,q,{at:q.at,seed:5,names},[],'en')!.who,'luana');m.facts.unshift({k:'said',at:at(1,9),scene:'onenil',who:'luana'});ok.equal(podium(m,q,{at:q.at,seed:5,names},[],'en')!.who,'luana')}
 // What comes after a class does not change its page.
 {const r=round({}),q=result({}),m=memory([...plain,r,q]),heard:string[]=[],a=read(m,q,heard)!;m.facts.push(round({at:at(3,30)}),result({at:at(3,30)}));ok.deepEqual(podium(m,q,{at:q.at,seed:5,names},heard,'en'),a.en)}
 
 // --- Three careers of six years -------------------------------------------------------
 const said:Record<string,{pages:number,soon:number,keys:Map<string,number>}>={}
 for(const [level,seed] of [['weak',5],['fair',7],['strong',3]] as const){
- const heard:string[]=[],mine=said[level]={pages:0,soon:0,keys:new Map<string,number>()},before:string[]=[]
+ const heard:string[]=['met.luana','met.halvard','met.valentin'],mine=said[level]={pages:0,soon:0,keys:new Map<string,number>()},before:string[]=[]
  play({level,seed,seasons:6,on:{result(q,{memory:m,career:c}){
   if(placeOf(q)<1||placeOf(q)>3)return
   const p=read(m,q,heard);ok.ok(p,'A place without a page');mine.pages++;mine.keys.set(p.en.key,(mine.keys.get(p.en.key)??0)+1)

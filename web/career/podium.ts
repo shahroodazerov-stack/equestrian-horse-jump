@@ -16,6 +16,7 @@ import type {Memory,Result,Rider,Round,Who} from './facts'
 import {riders} from './facts'
 import {all,done,horse,meetings,earnest,results,rounds,roundsOf,score,seasonOf} from './memory'
 import type {Moment} from './story'
+import {known,trim} from './meet'
 
 // `time` is the time that decided, in seconds. Without it the last round of the
 // class is asked. `names(0)` is the player.
@@ -28,15 +29,16 @@ export const placeOf=(q:Result)=>q.cls==='nations'?q.team??0:q.pos
 const timed=['speed','clock','phases','jumpoff','grandprix','derby','final']
 const who=(m:Memory,q:Result):Rider|undefined=>riders.find(w=>q.with&&m.ids[w]===q.with.id)??(q.pos===1?(q.cast??[]).filter(c=>c.pos===2||c.pos===3).sort((a,b)=>a.pos-b.pos)[0]?.who:undefined)
 
-type State={m:Memory,q:Result,o:Told,past:Result[],mine:Round[],n:number}
-const state=(m:Memory,q:Result,o:Told):State=>{
+type State={heard:readonly string[],m:Memory,q:Result,o:Told,past:Result[],mine:Round[],n:number}
+const state=(m:Memory,q:Result,o:Told,heard:readonly string[]):State=>{
  // Only what was there before this class. What comes later does not change the page.
  const past=results(m).filter(f=>f!==q&&(f.at<q.at||f.at===q.at&&m.facts.indexOf(f)<m.facts.indexOf(q)))
- return {m,q,o,past,mine:roundsOf(m,q),n:placeOf(q)}
+ return {heard,m,q,o,past,mine:roundsOf(m,q),n:placeOf(q)}
 }
 // The pages that could stand here, the rarest first. The last two always can.
-function keys({m,q,past,mine,n}:State):string[]{
- const team=q.cls==='nations',w=who(m,q),big=bigClass(m,q),out:string[]=[],k=horse(m,q.h),before=past.filter(f=>placeOf(f)===1&&f.cls!=='nations'),his=before.filter(f=>f.h===q.h),earlier=rounds(m,{to:q.at}).filter(r=>!mine.includes(r)&&(r.at<q.at||(r.day??0)<(q.day??0)))
+function keys({heard,m,q,past,mine,n}:State):string[]{
+ // Nobody stands beside you and speaks before you have met.
+ const team=q.cls==='nations',beside=who(m,q),w=beside&&known(m,beside,heard)?beside:undefined,big=bigClass(m,q),out:string[]=[],k=horse(m,q.h),before=past.filter(f=>placeOf(f)===1&&f.cls!=='nations'),his=before.filter(f=>f.h===q.h),earlier=rounds(m,{to:q.at}).filter(r=>!mine.includes(r)&&(r.at<q.at||(r.day??0)<(q.day??0)))
  if(team)return ['team'+n]
  if(n===1){
   if(!before.length)return ['maiden']
@@ -99,7 +101,7 @@ function slots({m,q,o,past,mine,n}:State,l:Lang):Record<string,string>{
 }
 export function podium(m:Memory,q:Result,o:Told,heard:string[],lang:Lang):Page|undefined{
  const n=placeOf(q);if(n<1||n>3)return
- const s=state(m,q,o),en=standOf('en'),words={en:slots(s,'en'),de:slots(s,'de')},clean=s.mine.length>0&&s.mine.every(r=>done(r)&&!r.rails?.length)
+ const s=state(m,q,o,heard),en=standOf('en'),words={en:slots(s,'en'),de:slots(s,'de')},clean=s.mine.length>0&&s.mine.every(r=>done(r)&&!r.rails?.length)
  if(places[q.place]?.indoor){words.en.hall='hall';words.de.hall='Halle'}
  const fill=(t:string,l:Lang)=>t.replace(/^[~^]/,'').replace(/\{(\w+)\}/g,(whole,key:string)=>{const small=key[0].toLowerCase()+key.slice(1),v=words[l][key]??words[l][small];return v===undefined?whole:words[l][key]===undefined?v[0].toUpperCase()+v.slice(1):v})
  type Part='call'|'page'|'see'|'line'
@@ -131,6 +133,6 @@ export function podium(m:Memory,q:Result,o:Told,heard:string[],lang:Lang):Page|u
  // Every page of a kind was used not long ago: then the one that rested longest.
  if(!shown.length){const k=keys(s)[0],page=draw('page',k);if(page)shown=[page]}
  if(!call||!shown.length)return
- heard.push([id,call,...shown].join(' '));if(heard.length>60)heard.splice(0,heard.length-60)
+ heard.push([id,call,...shown].join(' '));trim(heard)
  return show([call,...shown])
 }
