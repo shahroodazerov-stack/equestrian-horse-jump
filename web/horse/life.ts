@@ -13,6 +13,7 @@
 import {clip} from '../mesh'
 import {Happens as H,St} from '../../content/ride-events'
 import {formAt,good} from './jump-form'
+import {manage} from './pace-change'
 import {bell,blank,bounded,moodAt,type Mood,type Rode,type Way} from './reactions'
 
 const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
@@ -81,9 +82,12 @@ export function ridden(m:Mood,t:number,seed:number,s:Float32Array,w:number){
 }
 // All of it for one moment of a ride, from its events and the clock alone. Nothing is
 // remembered between two pictures, so forwards, backwards and slowly give the same horse.
-export function follow(way:Way,{events,c,version}:Rode,s:Float32Array,clock=s[0]/120){
+export function follow(way:Way,{events,c,version,steps}:Rode,s:Float32Array,clock=s[0]/120){
  way.form=version<22?good:formAt(events,s[0],i=>c.g[i]?.h??1,s[St.Tank])
- let i=events.length-1;while(i>=0&&(events[i].type!==H.LeadChange||events[i].tick>s[0]))i--
- way.changed=i<0?Infinity:(s[0]-events[i].tick)/120
- way.mood=moodAt(events,s[0],s,version,clock,(m,free)=>{ridden(m,clock,way.seed??0,s,free)})
+ const ago=(type:number)=>{let i=events.length-1;while(i>=0&&(events[i].type!==type||events[i].tick>s[0]))i--;return i<0?Infinity:(s[0]-events[i].tick)/120}
+ way.changed=ago(H.LeadChange)
+ way.mood=moodAt(events,s[0],s,version,clock,(m,free)=>{
+  manage(m,s,free,{next:c.mode===1?undefined:c.g[s[24]],steps,changed:way.changed,stopped:ago(H.Refusal)})
+  ridden(m,clock,way.seed??0,s,free)
+ })
 }

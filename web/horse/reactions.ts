@@ -69,12 +69,16 @@ type Part=Partial<Mood>
 export function look(t:number,how:number,first=how):Part{
  // He sees it all at once and gets used to it slowly.
  const jerk=first*bell(t,.13,.10,.55),a=clip(how),blow=first*bell(t-.42,.05,.10,.30)
- // The head goes to one side and to the other to get both eyes on it. From the saddle and
- // from behind that is what shows of a look, with the tail: the rider covers the ears.
- const snake=a*bell(t,.30,1.7,1.6)*Math.sin(4.3*t)
+ // The head goes to one side and stays there, then to the other, to get each eye on it.
+ // From the saddle and from behind that is what shows of a look, because the rider covers
+ // the ears: the head comes out beside his shoulder, higher than usual, and behind him the
+ // horse sucks back, quarters low and under, swaying against the neck, tail stiff and off
+ // the body, hocks high. All of that is only for a real fright. At .3 it is a glance.
+ const loud=smooth((a-.22)/.58),side=Math.tanh(2.1*Math.sin(3.3*t))/Math.tanh(2.1)*bell(t,.26,2.6,1.6),snake=side*(.26*a+.24*loud),back=loud*bell(t,.32,2.4,1.4)
  return {
-  neck:.215*a+.085*jerk,head:.085*a+.045*jerk,chest:.030*a,pitch:.022*a+.012*jerk,tuck:.035*a,sink:.012*a,
-  ears:both(clip(1.5*a+jerk)),step:.55*a,nostril:.5*a+.6*blow,puff:blow,white:.5*jerk,flag:.40*a+.20*jerk,lid:-.6*jerk,bend:.36*snake,face:.17*snake,bank:-.03*snake,swing:-.05*snake
+  neck:.20*a+.085*jerk+.115*loud,head:.075*a+.045*jerk+.03*loud,chest:.030*a+.020*loud,pitch:.018*a+.012*jerk+.050*back,tuck:.03*a+.17*back,sink:.010*a+.055*back,
+  ears:both(clip(1.5*a+jerk)),step:.35*a+.30*loud,nostril:.5*a+.6*blow,puff:blow,white:.5*jerk,flag:.25*a+.20*jerk+.55*back,lid:-.6*jerk,
+  bend:snake,face:.52*snake,tilt:-.16*snake,bank:-.12*snake,swing:-.24*snake,yaw:-.20*snake,roll:.10*snake,clamp:0
  }
 }
 // side is where he jumps to. What he has seen is on the other side.
@@ -113,9 +117,9 @@ export function slip(t:number,a:number,limb:number,side:number):Part{
   ears:both(-.4*a*go),flag:.4*a*back,swish:-out*.5*a*go,white:.5*a*go
  }
  return {
-  roll:at*.150*a*go,sink:.072*a*go,swing:-out*.112*a*go,yaw:-out*.060*a*go,bank:at*.090*a*go,tuck:a*(-.05*go+.11*back),
-  neck:a*(.15*go-.05*back),head:.05*a*go,bend:out*.09*a*go,
-  ears:both(a*(-.6*go+.4*back)),swish:-out*.9*a*go,flag:.35*a*bell(t-.04,.12,.10,.40),white:.5*a*go
+  roll:at*.150*a*go,sink:.088*a*go,swing:-out*.135*a*go,yaw:-out*.075*a*go,bank:at*.090*a*go,tuck:a*(-.05*go+.11*back),
+  neck:a*(.23*go-.05*back),head:.06*a*go,bend:out*.17*a*go,face:out*.08*a*go,
+  ears:both(a*(-.6*go+.4*back)),swish:-out*.9*a*go,flag:.75*a*bell(t-.04,.12,.14,.45),white:.5*a*go
  }
 }
 // The core lowers the forehand and lifts the quarters for half a second. twist is the
@@ -229,7 +233,7 @@ export function moodAt(events:readonly Told[],tick:number,s:Float32Array,revisio
 // A tool or a study that has no game around it puts its own ride into `ride`. seed is a
 // number of the horse for its small habits, ease is 1 for a horse at leisure in the yard.
 // changed is the time since the canter last changed its lead, in seconds.
-export type Rode={events:readonly Told[],c:Course,version:number}
+export type Rode={events:readonly Told[],c:Course,version:number,steps?:readonly {tick:number,input:readonly number[]}[]}
 export type Way={form:Readonly<Form>,manner:Readonly<Style>,mood:Readonly<Mood>,ride?:Rode,seed?:number,ease?:number,changed?:number,follow?:(s:Float32Array,revision:number,clock:number)=>void}
 const waiting:((way:Way,course?:Course)=>void)[]=[]
 export const onHorse=(f:(way:Way,course?:Course)=>void)=>{waiting.push(f)}

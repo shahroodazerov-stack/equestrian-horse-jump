@@ -31,6 +31,7 @@ import {pushing,rearWave} from './horse/gait-rear'
 import {styles,plain} from './horse/style-table'
 import {supple} from './horse/rig-bend'
 import {exert} from './horse/muscles'
+import {legLean} from './horse/pace-change'
 import {bodyFor,fitOf,shaped,wear,type Build} from './horse/build'
 import {approachShape,good,hoofForm,jumpClock,jumpShape,pushFor,railGap} from './horse/jump-form'
 import {calm,meet,type Way} from './horse/reactions'
@@ -371,6 +372,9 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const swing=new T.Matrix4().makeRotationX(barrel)
   swing.setPosition(0,1.22*(1-cos(barrel)),shift-1.22*sin(barrel))
   matrix.multiply(swing)
+  // The legs stand outside of the weight in a turn: pace-change.ts.
+  const {side:lean,down:lower}=legLean(speed,turn,incline,1-k)
+  matrix.elements[14]+=lean;matrix.elements[13]-=lower
   // In a turn the quarters follow the shoulders. A horse that has lost its balance
   // lets them drift out.
   const loosely=(1-k)*ease(clip((.80-s[11])/.45)),turned=aft.swing-(.012+.062*loosely)*bend+mood.swing
