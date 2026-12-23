@@ -21,7 +21,7 @@ const generic:Record<string,Partial<Style>>={
  tent:{kind:0,walls:[[render,0xeeeeea]],roofs:[[render,0xf1f1ed]],trim:[0xf5f5f1],storey:9,pitch:.5},
  stand:{kind:3,walls:[[concrete,0xb9b6ac],[sheet,0xd4d6d4]],roofs:[[sheet,0xc9cdcd]],trim:[0xe6e6e1],storey:4,pitch:.12,parapet:.3},
  hut:{kind:0,walls:[[boards,0x6a4f39],[render,0xd8d2c4],[brick,0x935541]],roofs:[[sheet,0x80807b],[clay,0x8d4c36],[slate,0x5c5f63]],trim:[0xe4e1d7],storey:3,pitch:.5},
- arena:{kind:8,walls:[[brick,0x7b4435]],roofs:[[slate,0x3c3a3a],[sheet,0x4a3a30]],trim:[0xa99a86],storey:11,pitch:.42},
+ arena:{kind:8,walls:[[brick,0x6d554e]],roofs:[[slate,0x3c3a3a],[sheet,0x4a3a30]],trim:[0xa99a86],storey:11,pitch:.42},
  palace:{kind:2,walls:[[ashlar,0xcbb890],[limestone,0xc9bd9f]],roofs:[[slate,0x596470]],trim:[0xe5dcc6],storey:4.8,pitch:.9}
 }
 export function styles(region:Region,b:Building):Style{
