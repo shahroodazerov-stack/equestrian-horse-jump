@@ -32,29 +32,43 @@ function wet(){
    vec3 bent=refract(-V0,normalize(eyeAt),1./1.34);
    vec2 iq=q+bent.xy/max(.25,-bent.z)*3.4*smoothstep(19.,10.,length(q));
    float limb=length(q/vec2(17.2,14.6)),iris=length(iq/vec2(15.8,13.2)),ang=atan(iq.y,iq.x);
-   float fibre=en(vec2(ang*26.,iris*3.))*.6+en(vec2(ang*61.,iris*6.))*.4;
-   vec3 sclera=mix(vec3(.040,.026,.019),vec3(.012,.008,.0065),smoothstep(1.35,1.02,limb));
-   vec3 tint=mix(vec3(.027,.0108,.0046),vec3(.0095,.0044,.0027),smoothstep(.40,.95,iris))*(.55+.9*fibre);
-   // Horizontal pupil, with the dark granules on its upper edge.
-   vec2 pq=iq-vec2(0.,.2);float bump_=1.1*en(vec2(iq.x*.9,4.))*smoothstep(0.,1.,pq.y)*smoothstep(7.,2.,abs(pq.x));
-   float pupil=length(max(abs(pq)-vec2(5.4,1.),0.))-3.0-bump_;
-   tint=mix(tint,vec3(.0035,.0040,.0060),smoothstep(.45,-.45,pupil));
-   vec3 tone=mix(sclera,tint,smoothstep(1.06,.97,limb));
+   // Threads run from the pupil outwards, gathered into folds.
+   float fibre=en(vec2(ang*26.,iris*3.))*.5+en(vec2(ang*61.,iris*6.))*.3+en(vec2(ang*9.,iris*9.))*.35;
+   // The white is brown near the iris. It shows, if at all, in the corners.
+   vec3 sclera=mix(vec3(.030,.019,.014),mix(vec3(.050,.030,.022),vec3(.20,.145,.118),smoothstep(20.5,24.5,abs(q.x))),smoothstep(1.10,1.34,limb));
+   vec3 tint=mix(vec3(.098,.038,.0135),vec3(.040,.0165,.0078),smoothstep(.45,.98,iris))*(.35+1.15*fibre);
+   // The cornea is a lens. It throws the light from above on the lower half of the iris.
+   float well=smoothstep(9.,-10.,iq.y+.12*iq.x);tint*=mix(.42,1.9,well*smoothstep(.98,.60,iris)+.22*well);
+   // Horizontal pupil, with the dark granules on its upper edge and small ones below.
+   vec2 pq=iq-vec2(0.,.2);
+   float bump_=2.3*pow(en(vec2(iq.x*.62+3.,4.)),1.4)*smoothstep(0.,1.,pq.y)*smoothstep(8.5,3.5,abs(pq.x))+.7*en(vec2(iq.x*.9,9.))*smoothstep(0.,-1.,pq.y)*smoothstep(8.,3.,abs(pq.x));
+   float pupil=length(max(abs(pq)-vec2(7.6,1.1),0.))-2.7-bump_;
+   vec3 deep=mix(vec3(.0030,.0036,.0062),vec3(.0075,.0088,.0135),smoothstep(3.,-5.,pq.y));
+   // The granules are loose, dull and brown black, before the pupil.
+   deep=mix(deep,vec3(.017,.0105,.0080)*(.5+en(iq*2.2)),smoothstep(-2.5,-.4,pupil+bump_*.6)*smoothstep(.4,1.4,pq.y));
+   tint=mix(tint,deep,smoothstep(.55,-.45,pupil));
+   // Where the cornea ends it is milky, and blue against the dark.
+   vec3 tone=mix(sclera,tint,smoothstep(1.07,.96,limb));
+   tone+=vec3(.0135,.0175,.0210)*exp(-pow((limb-.985)/.055,2.))*(.35+.65*smoothstep(-2.,10.,abs(q.y)));
    // Lids and lashes shade the top of the globe.
-   float lidShade=smoothstep(15.5,5.,q.y+.35*q.x*.4)*smoothstep(-16.,-9.,q.y);
-   diffuseColor.rgb=tone*(.25+.75*lidShade);
-   `).replace('#include <aomap_fragment>',`
-   reflectedLight.indirectDiffuse*=.35+.65*lidShade;
+   float lidShade=smoothstep(14.5,4.,q.y+.14*q.x)*smoothstep(-15.,-9.5,q.y);
+   diffuseColor.rgb=tone*(.22+.78*lidShade);
+  `).replace('#include <aomap_fragment>',`
+   reflectedLight.indirectDiffuse*=.42+.78*lidShade;
    #ifdef USE_CLEARCOAT
-    clearcoatSpecularIndirect*=.12+.88*lidShade;clearcoatSpecularDirect*=.35+.65*lidShade;
+    // What is mirrored in it is broken by the lashes at the top, and along the
+    // lower lid stands a line of tears that catches the light.
+    float comb=en(vec2(q.x*1.7+.25*q.y,q.y*.12))*.6+en(vec2(q.x*4.3+.6*q.y,q.y*.2))*.4;
+    float lash=smoothstep(3.,9.5,q.y+4.*(comb-.5));
+    clearcoatSpecularIndirect*=(.16+.84*lidShade)*mix(1.,.18+.5*comb,lash);clearcoatSpecularDirect*=.45+.55*lidShade;
    #endif
    `)
  }
- m.customProgramCacheKey=()=>'horse-eye'
+ m.customProgramCacheKey=()=>'horse-eye-2'
  return m
 }
 function lashes(fit:Eye,side:number){
- const pos:number[]=[],r=rand(41),n=70
+ const pos:number[]=[],r=rand(41),n=128
  const centre=V(fit.eye[0],fit.eye[1],Math.abs(fit.eye[2])*side)
  const back=V(fit.lid[0],fit.lid[1],0),length=back.length();back.normalize()
  const out=V(fit.gaze[0],fit.gaze[1],-fit.gaze[2]*side).normalize(),up=V().crossVectors(back,out).multiplyScalar(side<0?-1:1).normalize()
@@ -65,10 +79,10 @@ function lashes(fit:Eye,side:number){
   // Follow the globe outwards at this height, just under the lid.
   const depth=Math.sqrt(Math.max(1e-6,fit.globe**2-Math.min(.9*fit.globe**2,x*x*.55+arc*arc)))
   root.addScaledVector(out,depth+.0050)
-  const reach=(.022+.014*r())*(.5+.5*Math.sin(Math.PI*u)),lean=(u-.5)*1.05+.25*(r()-.5)
+  const reach=(.017+.014*r())*(.45+.55*Math.sin(Math.PI*Math.min(1,u*1.12))),lean=(u-.5)*1.05+.25*(r()-.5)
   const mid=root.clone().addScaledVector(out,reach*.62).addScaledVector(up,-reach*.20).addScaledVector(back,lean*reach*.4)
   const tip=root.clone().addScaledVector(out,reach).addScaledVector(up,-reach*.30).addScaledVector(back,lean*reach)
-  const w=.00055
+  const w=.00034+.00016*r()
   for(const [a,b,c] of [[root,mid,1],[mid,tip,0]] as [T.Vector3,T.Vector3,number][]){
    const s=c?w:w*.7,e=c?w*.7:w*.12
    const A=a.clone().addScaledVector(back,-s),B=a.clone().addScaledVector(back,s),C=b.clone().addScaledVector(back,e),D=b.clone().addScaledVector(back,-e)

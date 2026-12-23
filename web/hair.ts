@@ -7,6 +7,7 @@ import {withLite} from './lite'
 import {coat} from '../content/coats'
 import type {Horse} from '../content/wardrobe'
 import {patchwork,patchesOf} from './hide'
+import {fur} from './horse/coat-fur'
 
 type Part='mane'|'forelock'|'plaits'|'thread'|'wisps'|'whiskers'|'long'|'lock'|'hogged'
 const parts=new Map<Part,{geometry:T.BufferGeometry,base:number}>()
@@ -51,13 +52,13 @@ const strandCurve=(last:number)=>`
     vec3 B=normalize(cross(strandT,out_)+vec3(1e-6)),N=cross(B,strandT);
     float grow=smoothstep(.02,.30,f),loose=shape.y*grow*f;
     // Every strand keeps its place in the lock, waves a little of its own and at the edge breaks away.
-    float over=place.y*c.w*1.15+.0035*grow*sin(f*(11.+9.*place.w)+place.w*50.)+loose*(.045*place.y+.018*sin(f*7.+place.w*31.));
-    float up=.0035+.0065*grow*place.z+.0025*grow*sin(f*13.+place.w*23.)+loose*(.040*place.z+.012*sin(f*9.+place.w*17.));
+    float over=place.y*c.w*1.15+.0035*grow*sin(f*(11.+9.*place.w)+place.w*50.)+loose*(.034*place.y+.014*sin(f*7.+place.w*31.));
+    float up=.0035+.0065*grow*place.z+.0025*grow*sin(f*13.+place.w*23.)+loose*(.030*place.z+.012*sin(f*9.+place.w*17.));
     vec3 p=c.xyz+B*over+N*up;
     strandN=normalize(N+B*place.y*.55);
     vec3 to=eye.xyz-p;float px=length(to)*eye.w;
     vec3 across=normalize(cross(strandT,to)+vec3(1e-6));
-    return p+across*position.y*max(.00075*shape.z*(1.-.7*f*f*f),px*.62*(1.-.45*smoothstep(.8,1.,position.x)));}`
+    return p+across*position.y*max(.00042*shape.z*(1.-.7*f*f*f),px*.62*(1.-.45*smoothstep(.8,1.,position.x)));}`
 // own: colour comes with the vertices. solid: no gaps between the strands.
 // scalp: every strand starts at its own distance from the hairline, and a net
 // holds the bun. fine: edges fade over a pixel by multisampled coverage.
@@ -154,8 +155,8 @@ export function hairMaterial(o:Options){
    {
     // A strand is a thin round mirror: it shows the sky where the tail arches
     // over and the far side of the ring where it hangs. That draws its bends.
-    vec3 V=normalize(vViewPosition),N=normalize(V-hairT*dot(V,hairT)+normal*.35);
-    reflectedLight.indirectSpecular+=getIBLRadiance(V,N,.42)*gloss0*hairSky*(.012+.046*pow(clamp(.55+1.6*(st.r-.5)+.9*(lockTone-.5),0.,1.3),2.));
+    vec3 V=normalize(vViewPosition),N=normalize(V-hairT*dot(V,hairT)+normal*.3+vec3(1e-4));
+    reflectedLight.indirectSpecular+=getIBLRadiance(V,N,.42)*gloss0*hairSky*(.010+.034*pow(clamp(.55+1.6*(st.r-.5)+.9*(lockTone-.5),0.,1.3),2.));
    }
    #endif`:''}
   `)
@@ -193,7 +194,7 @@ function single(color:T.ColorRepresentation){
  return m
 }
 export function crest(root:T.Object3D,horse:T.SkinnedMesh,look:Horse,plaited:boolean,bonnet:boolean){
- const mane=new T.Group();mane.name='Mane';root.add(mane)
+ const mane=new T.Group();mane.name='Mane';root.add(mane);fur(mane,horse)
  const {pied,hair}=coat(look.coat),{mane:base,tip}=hair,pale=new T.Color(base).getHSL({h:0,s:0,l:0}).l>.2
  const dye=new T.Color(base),end=new T.Color(tip).lerp(dye,pale?.35:.6),sway:Breeze={value:new T.Vector4()}
  const add=(part:Part,mat:T.Material,all=true)=>{

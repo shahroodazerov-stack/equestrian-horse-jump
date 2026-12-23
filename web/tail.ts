@@ -46,7 +46,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse){
   const inner=i<heart,k=inner?i/heart:(i-heart)/(count-heart),phi=i*2.39996323
   const dist=i===0?0:inner?.78*Math.sqrt(k):.62+.42*Math.sqrt(random())
   // Where it grows: over the whole dock, thickest towards its end.
-  const root=i===0?0:DOCK*(inner?1.02*random()**.62:random()**.8)
+  const root=i===0?0:i%4===1?-.021+.05*random():DOCK*(inner?1.02*random()**.62:random()**.8)
   // The hair grows on the back and the sides of the dock. Below it is bare.
   const turn=((phi/Math.PI+1)%2+2)%2-1,sit=turn*1.95
   const x=dist*Math.cos(phi),z=dist*Math.sin(phi)
@@ -57,7 +57,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse){
   const tint=new T.Color(palette[i%6])
   // On a coloured horse white hair falls from the sides of the dock.
   if(pied&&Math.sin(phi+.6*dist)>(pied===2?.35:-.25))tint.copy(snow)
-  const twist=1.1*(random()-.5),roll=.9*(random()-.5),stay=.15+.55*random(),wave=random()*6.28,curl=.6+.8*random(),bright=((inner?.62:.86)+.42*random())*clump.tone
+  const twist=1.1*(random()-.5),roll=.9*(random()-.5),stay=.15+.55*random(),wave=random()*6.28,curl=.6+.8*random(),bright=(inner?.66:.86)+.42*random()
   const strip=random()*3,wide=(low?.34:.24)*(.8+.4*random())
   for(let j=0;j<=n;j++)for(let side=0;side<3;side++){
    const a=3*(i*(n+1)+j)+side
@@ -66,29 +66,29 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse){
    // The sun bleaches the ends, and most of all the hair that lies outside.
    const bleach=silver?(.10+.34*dist+.16*h+.29*h*dist+.08*Math.cos(3*phi+2*h)):.03*dist+.26*(.2+.8*dist)*clip((h-.25)/.75)**2
    hair.copy(tint).lerp(sun,clip(bleach))
-   const tone=bright*(.80+.34*f)*(1+.07*Math.sin(8*h+phi))
+   const tone=bright*(1+(clump.tone-1)*ease((h-.12)/.25))*(.80+.34*f)*(1+.07*Math.sin(8*h+phi))
    colors.push(tone*hair.r,tone*hair.g,tone*hair.b)
    uv.push(.93*dist+.016*side,.98*f)
    // Little light reaches the heart of the tail.
-   filament.push(strip+wide*side/2,.10+(level?.72:.90)*f,1-(inner?.62-.42*k:.10)*ease(4*h)*(1-.5*f))
+   filament.push(strip+wide*side/2,.066+(level?.74:.92)*f,1-(inner?.62-.42*k:.10)*ease(4*(h-root)+.2)*(1-.5*f))
   }
   const sections=Array.from({length:n+1},(_,j)=>{
-   const f=along(j),h=root+(reach-root)*f,s=clip(h,0,1.04)*fine,index=Math.min(fine-1,Math.floor(s))
-   const free=(h-root)*LONG,past=clip(DOCK+h-root,0,1.04)*fine,later=Math.min(fine-1,Math.floor(past))
+   const f=along(j),h=root+(reach-root)*f,s=h*fine,index=Math.max(0,Math.min(fine-1,Math.floor(s)))
+   const free=(h-root)*LONG,past=(DOCK+h-root)*fine,later=Math.min(fine-1,Math.floor(past))
    // Slim over the dock, widest at the hocks, then the bundles close.
    const open=ease(free/.34),part=ease((h-.30)/.48)*.86*(i?1:0)
    const w=full*(.074+.016*ease((h-.2)/.4)),d=full*(.064+.012*ease((h-.2)/.4))
    const px=x+(clump.x+.12*(x-clump.x)-x)*part,pz=z+(clump.z+.12*(z-clump.z)-z)*part
    const crimp=.012*curl*open*Math.sin(9*h+wave)
-   return {f,h,index,a:s-index,later,b:past-later,frame:Math.min(fine,Math.round(s)),
+   return {f,h,index,a:s-index,later,b:past-later,frame:Math.max(0,Math.min(fine,Math.round(s))),
     // Leaves the line of the dock and hangs from the place where it grows.
     fall:ease(free/.24)*(i?stay:0),
     // The first hairs come out of the skin.
-    under:.013*(1-ease(h*11)),
+    under:.013*(1-ease(h*11))*(i?.6:1),
     q:(i?-.021:0)*Math.cos(sit)*(1-open)-d*px*open+crimp*Math.cos(wave*3),w:.024*Math.sin(sit)*(1-open)+w*pz*open+crimp*Math.sin(wave*3),
     outer:Math.hypot(px,pz)*open,open,
-    r:.5*width*(.42+.58*ease(free/.16))*(1-.30*ease((f-.45)/.4))*(level?1:1-.62*ease((f-.80)/.22)),
-    turn:Math.atan2(z*w,-x*d)+twist+roll*f,sway:ease((h-.3)/.7)}
+    r:.5*width*(.24+.76*ease(free/.22))*(1-.30*ease((f-.45)/.4))*(level?1:1-.62*ease((f-.80)/.22)),
+    turn:Math.atan2(z*w,-x*d)+(twist+roll*f)*ease(free/.3),sway:ease((h-.3)/.7)}
   })
   return {group:clump.group,dist,sections,wave,clump:clump.wave,lag:i===0?0:.12+.70*dist*dist}
  })
@@ -322,7 +322,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse){
     axis.set(co*u.x+si*b.x,co*u.y+si*b.y,co*u.z+si*b.z).addScaledVector(tangent,-axis.dot(tangent)).normalize()
     edge.crossVectors(tangent,axis)
     // Light the tail as one rounded body, and each bundle as a smaller one on it.
-    const q=S.q/.07,w=S.w/.083
+    const even=1/Math.max(.018,Math.hypot(S.q,S.w)),q=S.q*even,w=S.w*even
     m0.set(q*u.x+w*b.x,q*u.y+w*b.y,q*u.z+w*b.z).addScaledVector(axis,.55)
     const at=row+4*j,to=row+4*(n+1+j)
     if(curves){
