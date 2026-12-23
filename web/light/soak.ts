@@ -129,7 +129,7 @@ function surface(k:Row,source:string,ground:boolean,kind:Kind,low:boolean,rooms:
   // looks down comes later, the inside of the legs last.
   float ragged=soakNoise(vec2(r.x*17.+3.*r.z,r.y*2.6))*.6+soakNoise(vec2(r.x*41.-5.*r.z,r.y*5.))*.4;
   float limb=smoothstep(1.0,.84,r.y),order=.70*clamp((1.60-r.y)/.62,0.,1.)-.22*max(0.,soakUp.y)+.45*late*(1.-limb)+.20*limb*smoothstep(.185,.10,abs(r.z));
-  float here=smoothstep(-.05,.09,level*1.14-order-.34*(ragged-.5))*smoothstep(0.,.30,level);`:`
+  float here=smoothstep(-.14,.22,level*1.14-order-.34*(ragged-.5))*smoothstep(0.,.30,level);`:`
   float here=clamp((level-late*.8)/max(.08,1.-late),0.,1.);`}
   soakDamp=smoothstep(0.,${n(k.fill)},here);soakFilm=${n(k.film)}*smoothstep(.25,.85,here);
   ${k.run&&rest==='soakAt'?`// Water gathers on an upright surface and runs down in streaks.

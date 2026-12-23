@@ -9,22 +9,32 @@ import {trails} from '../../content/country'
 import type {Course} from '../../content/courses'
 import {Run} from '../../web/run'
 import {empty} from '../../web/sim'
-import {coreFile,newest} from '../../web/riding-core'
+import {coreFile,newest,ratedVersion} from '../../web/riding-core'
 import {obstacle} from '../../web/venue'
 import {withDetail} from '../../web/mesh'
 import {cameraman,type Take} from '../../web/view/cameras'
 import {skins} from '../../web/country-fence'
+import {Rider,skills} from '../../tools/riding/players'
+import {packAssists} from '../../content/ride-events'
+import {neutral} from '../../content/horse'
 await backlot()
 const cores=new Map<string,WebAssembly.Module>()
 const core=(v:number)=>{const f=coreFile(v);let m=cores.get(f);if(!m)cores.set(f,m=new WebAssembly.Module(readFileSync('public/'+f)));return m}
-// A round that rides itself along the line.
+// A round that rides itself along the line, which the new riding no longer does.
 function guided(c:Course,steer?:(s:Float32Array)=>number,most=Infinity){
- const run=new Run(core(newest(0)),c,0,0),states:Float32Array[]=[],down:number[]=[]
+ const version=ratedVersion,run=new Run(core(version),c,0,0,0,0,undefined,{version}),states:Float32Array[]=[],down:number[]=[]
  while(!run.finished&&run.s[0]<Math.min(most,120*c.limit*1.8)){
   const m=empty();m[6]=0;if(run.s[0]<4)m[5]=1;if(c.mode===2)m[1]=.12
   const turn=steer?.(run.s);if(turn!==undefined){m[0]=turn;m[6]=1}
   run.step(m);states.push(run.s.slice());down.push(run.sinceTouchdown())
  }
+ return {states,down,course:c}
+}
+// A good rider in the new riding, with other speeds and another flight.
+function ridden(c:Course){
+ const version=newest(c.mode),skill=skills.near
+ const run=new Run(core(version),c,0,packAssists(skill.help),0,3,undefined,{version,mount:neutral}),rider=new Rider(c,skill,7),states:Float32Array[]=[],down:number[]=[]
+ while(!run.finished&&run.s[0]<120*c.limit*1.8){run.step(rider.ride(run.s));states.push(run.s.slice());down.push(run.sinceTouchdown())}
  return {states,down,course:c}
 }
 // Every triangle of a fence with its wings, flags, posts and hedges.
@@ -95,7 +105,7 @@ function framed(ride:ReturnType<typeof guided>,path:Path){
 }
 // Before the arc: 1.26 m and 3.67 m/s2 in Athens, 1.50 m and 18.05 m/s2 at Burghley.
 const athens=guided(visit(tracks[3],0,0,false)),burghley=guided(trails.find(t=>t.name==='Burghley park')!)
-for(const [name,ride,force] of [['Athens',athens,3.2],['Burghley',burghley,3.2]] as const){
+for(const [name,ride,force] of [['Athens',athens,3.2],['Athens, new riding',ridden(athens.course),3.2],['Burghley',burghley,3.2]] as const){
  assert(ride.states.at(-1)!==undefined)
  const path=film(ride),r=measure(ride,path),f=framed(ride,path);say(name,r)
  assert(r.report.length>=14,'the round goes over the fences')
