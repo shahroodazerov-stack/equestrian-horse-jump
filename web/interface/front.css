@@ -11,11 +11,11 @@
 /* The first start has one word to say. */
 .fresh .navitem{font-size:1.9rem;padding-block:1rem 1.05rem}
 /* A plate of this size is held by two rivets. */
-.riveted.here:before{content:'';position:absolute;z-index:0;inset:0;pointer-events:none;background:url(./material/rivet.webp) .42rem 50%/.74rem no-repeat,url(./material/rivet.webp) calc(100% - .42rem) 50%/.74rem no-repeat}
-body.hc .riveted.here:before{display:none}
+:is(.riveted,[data-page=pause] .primary).here:before{content:'';position:absolute;z-index:0;inset:0;pointer-events:none;background:url(./material/rivet.webp) .42rem 50%/.74rem no-repeat,url(./material/rivet.webp) calc(100% - .42rem) 50%/.74rem no-repeat}
+body.hc .here:before{background:none!important}
 /* Everything else */
 .hub{--flap:min(44rem,50vw)}
-.wall{display:grid;grid-template-columns:1fr 1fr;gap:1rem 1.1rem}
+.wall{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem 1.1rem}
 .framed{position:relative;display:block;--cap:3.5rem}
 .framed:first-child{grid-column:1/3}
 .framed img{display:block;width:100%;height:clamp(3.5rem,16vh,18rem);object-fit:cover;box-shadow:0 1px 3px #000c}
@@ -27,7 +27,7 @@ body.hc .riveted.here:before{display:none}
 .athome{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:.3rem 1.1rem;margin:1.1rem 0 0;align-items:start}
 .athome .navitem{font-size:1.25rem;padding:.5rem .7rem .55rem;margin-left:-.7rem;width:calc(100% + .7rem)}
 .athome .navitem small{font-size:.92rem;white-space:normal}
-.athome .riveted.here:before{content:none}
+.athome .home .riveted.riveted.here:before{content:none}
 @media (max-width:760px),(max-aspect-ratio:10/11){
  .home .sheet{padding-top:2.9rem;padding-bottom:2vh}
  .home h1{max-width:none;font-size:clamp(2.2rem,10vw,4rem);white-space:nowrap}
@@ -42,4 +42,12 @@ body.hc .riveted.here:before{display:none}
  .navitem{font-size:1.35rem;padding-block:.42rem .46rem}
  .mainnav{gap:.2rem}
  .home .foot{margin-top:2.4vh}
+ .framed{--cap:3.1rem}
+ .framed img{height:11vh}
+ .framed:first-child img{height:17vh}
+ .framed b{font-size:1.2rem;margin-top:.3rem}
+ .wall{gap:.6rem .9rem}
+ .athome{margin-top:.5rem;grid-template-columns:repeat(auto-fit,minmax(5.4rem,1fr))}
+ .athome .navitem{padding-block:.2rem .25rem}
+ .athome .navitem small{display:none}
 }

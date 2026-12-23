@@ -30,7 +30,7 @@ function slide(e:HTMLElement,a:Box,b:Box){
  const to={top:at.top,right:at.right,bottom:at.bottom,left:at.left,height:'auto'}
  e.animate([from,to],{duration:140,easing:'cubic-bezier(.3,.1,.2,1)',pseudoElement:'::after'})
  // The rivets of a large plate travel with it.
- if(e.matches('.riveted'))e.animate([{transform:`translate(${px(a.left-b.left)},${px((a.top+a.bottom-b.top-b.bottom)/2)})`},{transform:'none'}],{duration:140,easing:'cubic-bezier(.3,.1,.2,1)',pseudoElement:'::before'})
+ if(e.matches('.riveted,[data-page=pause] .primary'))e.animate([{transform:`translate(${px(a.left-b.left)},${px((a.top+a.bottom-b.top-b.bottom)/2)})`},{transform:'none'}],{duration:140,easing:'cubic-bezier(.3,.1,.2,1)',pseudoElement:'::before'})
 }
 export function lay(to:HTMLElement,move=true){
  const e=host(to)
@@ -66,7 +66,10 @@ ui.addEventListener('focusin',e=>{if(!bare.includes(app.screen)||app.photo)lay(e
 ui.addEventListener('focusout',e=>{
  const from=e.target as HTMLElement
  if(e.relatedTarget||typing(from))return
- setTimeout(()=>{if(document.hasFocus()&&from.isConnected&&!current()&&!bare.includes(app.screen))from.focus({preventScroll:true})})
+ setTimeout(()=>{
+  if(!document.hasFocus()||current()||bare.includes(app.screen))return
+  if(from.isConnected&&from.offsetWidth)from.focus({preventScroll:true});else settle()
+ })
 })
 // The mouse takes the plate along. Only a real movement counts: a page that
 // opens under a resting mouse keeps its plate on the main button.

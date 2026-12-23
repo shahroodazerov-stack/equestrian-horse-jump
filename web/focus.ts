@@ -3,7 +3,7 @@
 import {ui} from './ui'
 export const usable='button:not(:disabled),summary,input:not([hidden]),select,a[href],[tabindex="0"]'
 const all=()=>Array.from(ui.querySelectorAll<HTMLElement>(usable)).filter(e=>e.offsetWidth&&e.offsetHeight&&!e.closest('[inert]')&&!e.matches('details:not([open])>:not(summary),details:not([open])>:not(summary) *'))
-export const current=()=>{const e=document.activeElement as HTMLElement;return e!==ui&&ui.contains(e)?e:undefined}
+export const current=()=>{const e=document.activeElement as HTMLElement;return e!==ui&&ui.contains(e)&&e.offsetWidth?e:undefined}
 // A slider counts as the whole line it stands on.
 const box=(e:HTMLElement)=>(e.closest('.opt')??e).getBoundingClientRect()
 type Way='up'|'down'|'left'|'right'
