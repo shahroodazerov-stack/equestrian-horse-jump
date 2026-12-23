@@ -11,7 +11,7 @@ import {groundMaterial,groundTiles,loadWildGround,noiseShader} from './wild-grou
 import {wildWater} from './wild-water'
 import {forest,loadTrees,plantRegion} from './forest'
 import {undergrowth,loadWilds} from './flora'
-import {wildMeadow} from './lawn'
+import {standing} from './nature/grass-tufts'
 import type {Plant,Species} from './groves'
 import {rigFor,loadPlate,plate as skyPlate} from './photo-sky'
 import {peaks} from './wild-peaks'
@@ -198,7 +198,7 @@ export function wildLand(sc:T.Scene,c:Course,low:boolean){
  const tiles=groundTiles(root,r,groundMaterial(r,sun,focus,clock,low),low);tiles(c.spawn[0],-c.spawn[1])
  dressFences(root,r,low);stones(root,r,homes.keep,sun,key,rig.sky,clock,low);rockWall(root,r,low);const photo=b.falls?.peaks?skyPlate(c,sun):undefined,range=photo&&peaks(root,r,photo,rig,sun,low);root.userData.homes=homes.homes;root.userData.herds=meadows
  const wave=forest(root as unknown as T.Scene,plan,'wild-'+c.land,false,{name:'Trees'}),plants=ground(sc,r,wood,homes.fields,low)
- const cells=new T.Vector2(r.nx,r.nz),blades=b.blade.cover>0?(sunny:T.Vector3)=>wildMeadow(sc,map,r.ground,r.box,cells,b.blade,[],low,sunny):undefined
+ const hoofs:Impression[]=[],blades=b.blade.cover>0?(sunny:T.Vector3)=>standing(sc,r,hoofs,low,sunny):undefined;void map
  let tick=0
  const life=wildLife(root,r,meadows,key,rig.sky,clock,low),flushed=resting(root,r,clock,low,[...homes.keep,...meadows.map(m=>({x:m.x,v:m.v,r:15}))]);life.roam(V(c.spawn[0],2,-c.spawn[1]))
  const litter=({autumn:'leaves',blossom:'petals',jungle:'litter',heather:'litter'} as const)[c.land as 'autumn'],kick=litter&&kickUp(root,litter,(x,v)=>r.height(x,v),sun,key,rig.sky,clock,low)
@@ -206,8 +206,8 @@ export function wildLand(sc:T.Scene,c:Course,low:boolean){
  return {root,blades,wild:plants&&{select:(camera:T.PerspectiveCamera)=>{see(camera.position);plants.select(camera);tiles(camera.position.x,camera.position.z);life.roam(camera.position)}},
   // Water and air want the fog and sky, which are set up after the ground.
   finish(){wildWater(sc,root,r,sun,key,rig.sky,clock,low,range);waterfall(root,r,key,rig.sky,clock);mist(root,r,sc,sun,key,clock,low);sunbeams(root,r,plan,sun,key,clock,({jungle:1.5,autumn:1.15,blossom:.55,heather:.7,alps:.5,bluegrass:.6} as Record<string,number>)[c.land!]??0,low);adrift(root,b,sun,key,rig.sky,clock,low)},
-  // Leaves fly from the hooves.
-  tread:(m:Impression)=>kick?.strike(m),settle:()=>kick?.clear(),
+  // Leaves fly from the hooves, and the grass goes down under them.
+  tread(m:Impression){kick?.strike(m);hoofs.push(m);if(hoofs.length>400)hoofs.splice(0,200)},settle(){kick?.clear();hoofs.length=0},
   step(s:Float32Array){tick=s[0];clock.value=tick/120;focus.value.set(s[1],s[33],-s[2]);follow(s);life.meet(s);flushed(s);wave(tick);plants?.update(s);homes.step?.(tick/120)}}
 }
 void trailOf

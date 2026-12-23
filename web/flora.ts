@@ -20,6 +20,9 @@ export const loadFlora=()=>waiting??=Promise.all([
 export const loadWilds=()=>fetching??=Promise.all([new GLTFLoader().loadAsync('./flora/wilds.glb').then(({scene})=>scene.traverse(o=>{if(o instanceof T.Mesh)shapes.set('wilds-'+o.name,o.geometry)})),
  new T.TextureLoader().loadAsync('./flora/wilds.webp').then(t=>{t.flipY=false;t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;country=t})]).then(()=>{},e=>{fetching=undefined;throw e})
 
+// The sheet with fallen leaves and clover on it, for the grass.
+export const wildSheet=()=>country
+
 // Reflectance of real petals, in linear light.
 const petals={white:[.74,.72,.66],pink:[.72,.20,.36],rose:[.62,.05,.17],red:[.56,.022,.02],yellow:[.80,.49,.03],orange:[.78,.19,.012],violet:[.24,.07,.40],lilac:[.52,.34,.62],apricot:[.80,.42,.20]} as const
 type Petal=keyof typeof petals
