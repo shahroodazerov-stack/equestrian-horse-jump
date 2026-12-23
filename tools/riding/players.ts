@@ -8,7 +8,8 @@ import {empty,followLine,nearest,ahead,angle,type Controls} from '../../web/sim'
 import {len,type Course,type P} from '../../content/courses'
 import {approach} from '../../web/stride'
 import {Eye,cueOf,type Taught} from '../../web/ride/cue'
-import {walk,type Stop,type Walk} from './walk'
+import {roomToTurn,roundAgain} from '../../web/ride/round-again'
+import {walk,type Walk} from './walk'
 
 export type Skill={
  name:string
@@ -65,7 +66,7 @@ export class Rider{
  private asked=-1;private askAt=0
  private landed=-1e9;private air=false
  private way?:{path:P[],j:number}// around again after a stop
- private stopped=0
+ private stopped=0;private back=-1
  private hands=[0,0,0]           // leg, stride and hand as he holds them now
  private mean=[0,0,0]            // and as he has decided to
  private decided=-1e9
@@ -91,23 +92,6 @@ export class Rider{
   const bend=2*Math.sin(angle(Math.atan2(x,y)-yaw))/Math.max(d,Math.hypot(x,y))
   return clip(bend*speed/Math.min(1.21,5.95/Math.max(1,speed)),-1,1)
  }
- // After a stop he rides a circle and comes again, from far enough to find a canter.
- private around(s:Float32Array,q:Stop):P[]{
-  const [dx,dy]=q.g.d,[x,y]=[s[1],s[2]],side=(q.g.p[0]*dy-q.g.p[1]*dx)>0?-1:1,path:P[]=[]
-  const nx=dy*side,ny=-dx*side,fit=([a,b]:P):P=>[clip(a,-41,41),clip(b,-56,56)],r=5.5
-  const back=(x-q.g.p[0])*dx+(y-q.g.p[1])*dy,run=Math.max(2,17+back)
-  const arc=(cx:number,cy:number,f:number)=>{for(let i=1;i<=24;i++){const t=Math.PI*i/24;path.push(fit([cx-r*Math.cos(t)*nx+f*r*Math.sin(t)*dx,cy-r*Math.cos(t)*ny+f*r*Math.sin(t)*dy]))}}
-  // Half a circle away from the fence, a stretch back, half a circle on to the line.
-  const lane=[x+2*r*nx,y+2*r*ny]
-  path.push([x,y]);arc(x+r*nx,y+r*ny,back>-3&&back<0?-.35:1)
-  for(let i=1;i<=24;i++)path.push(fit([lane[0]-dx*run*i/24,lane[1]-dy*run*i/24]))
-  const from:P=[q.g.p[0]-dx*(run-back),q.g.p[1]-dy*(run-back)]
-  const m:P=[(lane[0]-dx*run+from[0])/2,(lane[1]-dy*run+from[1])/2],e:P=[lane[0]-dx*run-m[0],lane[1]-dy*run-m[1]]
-  for(let i=1;i<=24;i++){const t=Math.PI*i/24;path.push(fit([m[0]+e[0]*Math.cos(t)-dx*Math.hypot(...e)*Math.sin(t),m[1]+e[1]*Math.cos(t)-dy*Math.hypot(...e)*Math.sin(t)]))}
-  const goal:P=[q.g.p[0]+4*dx,q.g.p[1]+4*dy],start=path.at(-1)!,n=Math.ceil(len(start,goal)/.5)
-  for(let i=1;i<=n;i++)path.push([start[0]+(goal[0]-start[0])*i/n,start[1]+(goal[1]-start[1])*i/n])
-  return path
- }
  ride(s:Float32Array):Controls{
   const {skill,walk:w,c}=this,m=empty(),tick=s[0]
   m[6]=packAssists(skill.help)
@@ -121,7 +105,13 @@ export class Rider{
   if(this.air&&s[19]<0)this.landed=tick
   this.air=s[19]>=0
   // Stopped: around again
-  if(s[28]!==this.stopped){this.stopped=s[28];this.way={path:this.around(s,q),j:0};this.new(s[24])}
+  if(s[28]!==this.stopped){this.stopped=s[28];this.back=tick;this.new(s[24])}
+  if(this.back>=0){
+   // First he steps back until there is room to turn.
+   const {p,d}=q.g
+   if((p[0]-s[1])*d[0]+(p[1]-s[2])*d[1]<roomToTurn&&tick-this.back<600){if(tick-this.back>120)m[5]=64;return m}
+   this.back=-1;this.way={path:roundAgain([s[1],s[2]],q.g,c.mode!==2),j:0}
+  }
   const free=!this.way
   this.j=nearest(w.path,s[1],s[2],this.j,free?54:0)
   if(this.way){

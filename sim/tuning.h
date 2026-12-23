@@ -47,8 +47,8 @@ X(slipFrom,     .80f,  "share", "turns can be tighter before a foot slides") \
 X(studs,        .70f,  "share", "studs give back more of the hold that wet ground takes") \
 X(sink,         .60f,  "share", "deep ground is felt more") \
 /* Take-off: what he can */ \
-X(thrustLow,    16.4f, "m/s2",  "horses without power jump higher") \
-X(thrustHigh,   18.7f, "m/s2",  "horses full of power jump higher") \
+X(thrustLow,    16.3f, "m/s2",  "horses without power jump higher") \
+X(thrustHigh,   18.3f, "m/s2",  "horses full of power jump higher") \
 X(thrustEmpty,  .74f,  "share", "less depends on impulsion") \
 X(thrustTipped, .72f,  "share", "less depends on balance") \
 X(thrustTired,  .28f,  "share", "a tired horse jumps lower") \
@@ -63,8 +63,8 @@ X(pushMost,     .235f, "s",     "slow horses get more height") \
 /* Take-off: what he thinks he needs */ \
 X(marginLow,    .015f, "m",     "careless horses leave more air over the rail") \
 X(marginHigh,   .11f,  "m",     "careful horses leave more air over the rail") \
-X(readLow,      .40f,  "share", "horses without scope make up more of a wrong distance") \
-X(readHigh,     .75f,  "share", "horses with scope make up more of a wrong distance") \
+X(readLow,      .35f,  "share", "horses without scope make up more of a wrong distance") \
+X(readHigh,     .60f,  "share", "horses with scope make up more of a wrong distance") \
 X(habit,        2.30f, "m/s",   "every fence is jumped higher, up from a metre") \
 X(habitRise,    .85f,  "1/s",   "and higher ones much higher") \
 X(rockBack,     .085f, "share", "he gives up more speed for height") \
@@ -138,7 +138,7 @@ X(ironBack,     1.8f,  "s",     "it takes longer to find it again") \
 /* Strength, 1 is a full tank */ \
 X(tireCanter,   .0011f,"1/s",   "every second of canter tires him") \
 X(fieldEye,     .06f,  "share", "at a gallop the horse helps more with the distance by himself") \
-X(fieldThrust,  1.06f, "",      "horses jump higher across country than in the ring") \
+X(fieldThrust,  1.08f, "",      "horses jump higher across country than in the ring") \
 X(tireGallop,   .54f,  "share", "a whole country course at a gallop takes more of his strength") \
 X(tireHill,     2.5f,  "",      "climbing tires him more") \
 X(emptySlow,    .28f,  "share", "an empty horse is slower") \
