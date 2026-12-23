@@ -28,9 +28,10 @@ import {quarters} from './pelvis'
 import {gaits,trunkWave} from './horse/gait-trunk'
 import {curl,folding,swingLift} from './horse/gait-limb'
 import {pushing,rearWave} from './horse/gait-rear'
-import {styles,plain,type Style} from './horse/style-table'
+import {styles,plain} from './horse/style-table'
 import {supple} from './horse/rig-bend'
-import {approachShape,good,hoofForm,jumpClock,jumpShape,pushFor,railGap,type Form} from './horse/jump-form'
+import {approachShape,good,hoofForm,jumpClock,jumpShape,pushFor,railGap} from './horse/jump-form'
+import {calm,meet,type Way} from './horse/reactions'
 import {approach} from './stride'
 import {plume} from './tail'
 import {balance,bendJoint,reach,turnAids} from './equitation'
@@ -148,12 +149,13 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  const ironHeight=ironsFor(legLength,build.hip,mode)
  const limbs=sx.map(()=>({thigh:group(rider),shin:group(rider),shoe:group(rider),arm:group(rider),sleeve:group(rider),hand:group(rider),
   wrist:V(),leather:loft(rider,bridleLeather(leather),[[0,.0135,.0032],[1,.0135,.0032]])}))
- // How this jump went and how this horse moves. Whoever listens to the ride sets the
- // first, see formOf in jump-form.ts, and whoever knows the horse the second, see
- // styleOf in horse/style-table.ts. Left alone it is a good jump of one of the six.
- const way:{form:Readonly<Form>,manner:Readonly<Style>}={form:good,manner:styles[mount]??plain}
- root.userData.way=way
+ // How this jump went, how this horse moves and what it feels. web/horse/feature.ts
+ // knows the ride and the horse and fills it in before every pose. Left alone it is a
+ // good jump of one of the six, with nothing on its mind.
+ const way:Way={form:good,manner:styles[mount]??plain,mood:calm}
+ root.userData.way=way;meet(way,field)
  function pose(s:Float32Array,clock=s[0]/120,salute=0,touchdown=Infinity,earlierSeat=false,prepared=1,turn=s[32],look={head:0,eye:0},revision=currentRevision,shoes?:number[]){
+  way.follow?.(s,revision,clock)
   const t=clock,phase=s[7]*2*pi,breath=breathing(t,s[7],s[4]),air=s[19]>=0,k=s[35],speed=s[4],g=s[6],active=clip(speed*.57),col=s[13]
   const landing=air?Infinity:touchdown
   coatState.set(breath,clip(s[12]*2+.12*active),speed)
