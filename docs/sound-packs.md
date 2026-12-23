@@ -30,7 +30,7 @@ Four to six layers, each on its own side of the ring with its own kind of people
 
 Ten minutes of it, compared with themselves at every distance from 2 to 300 s: the wave never agrees by more than 0.01 and the loudness of six bands by no more than 0.07. The loop of 6.15 s that played here before has 1.0.
 
-Beside the people, and not hushed with them: flags over an open stand, slow round a stadium and quick on a field, near −51 dB, and a horse that calls outside the ring, about every one to two minutes. A small show hears it nearer, a hall through its doors.
+Beside the people, and not hushed with them: flags over an open stand, slow round a stadium and quick on a field, near −53 dB, and a horse that calls outside the ring, about every one to two minutes. A small show hears it nearer, a hall through its doors.
 
 `talk()` gives the mood from 0 to 1, from the state of the ride only.
 
@@ -92,7 +92,7 @@ In dB at a hit of level 1, for the loudest 50 ms of a take. Change them in `laye
 | Breath of the horse, snort and grunt | −7 to −4.5, −4 | −33 to −43 |
 | Leather, stirrup iron, ring | −3 to −10, −5 to −10, 10 to −2 | |
 | Scuff through grass, sand | −3, −5 | |
-| Murmur of a full stand, long loudness | −40 before the bus | −35 LUFS at a break, −41 on course |
+| Murmur of a full stand, long loudness | −41 before the bus | −33 LUFS at a break, −38 on course, −42 in a hush |
 
 A rub is 0.1 to 3 cm deep and a knock 3 to 39 cm, most of them under 13. `force` runs from 0 to 1 over 3 cm for a rub and from 3 to 15 cm for a knock.
 

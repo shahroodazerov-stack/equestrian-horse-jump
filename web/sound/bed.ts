@@ -33,7 +33,7 @@ export function layersOf(p:Place):Layer[]{
  for(const l of list)l.db-=sum
  // Flags over the stand, slow and heavy round a stadium, small and quick on a
  // field. One hears them when the people are quiet.
- if(!p.hall)list.push({group:'flag',takes:4,pan:.42,db:0,rate:p.mass>.5?.84:1.05,every:4.7,lag:.5,still:-51+3*p.near})
+ if(!p.hall)list.push({group:'flag',takes:4,pan:.42,db:0,rate:p.mass>.5?.84:1.05,every:4.7,lag:.5,still:-53+3*p.near})
  return list
 }
 // Piece number k of a layer. Neighbours come from different recordings.
@@ -54,7 +54,7 @@ export function neigh(p:Place,k:number){
 }
 // How loud the bed is, K-weighted and before the bus: at a break between rounds,
 // and how far a hush takes it down. A hoof has −28.
-export const level=(p:Place,mood:number)=>-40+6*Math.log10(p.size)+(p.hall?1:0)-19*(1-mood)**1.35
+export const level=(p:Place,mood:number)=>-41+6*Math.log10(p.size)+(p.hall?1:0)-19*(1-mood)**1.35
 const shape=(u:number)=>Math.sin(Math.PI/2*Math.min(1,Math.max(0,u)))
 type Voice={gain:GainNode,next:number,db:number}
 export class Bed{

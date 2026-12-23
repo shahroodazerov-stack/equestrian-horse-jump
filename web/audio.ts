@@ -328,7 +328,7 @@ export class ArenaAudio{
   // Real people make a place. With them there the wind only fills the gaps, and a
   // hush can be heard as one.
   const crowd=this.packs.count('open')>0
-  let background=home?.021:course?.mode===1?.016:(course?.night?.052:.041)*(crowd?.3:1)
+  let background=home?.021:course?.mode===1?.016:(course?.night?.052:.041)*(crowd?.2:1)
   let proximity=0
   if(s&&course?.mode===2){
    let pan=0
@@ -349,7 +349,7 @@ export class ArenaAudio{
   }
   if(!home&&course&&s){
    this.course=course
-   this.location?.ride(s,course.mode,!!course.night,proximity,course.land?.3:1,crowd?.45:1)
+   this.location?.ride(s,course.mode,!!course.night,proximity,course.land?.3:1,crowd?.3:1)
    // Across country people stand at the fences. Between them there is nobody.
    if(course.mode!==2||proximity>.02)this.bed?.ride(s,course,course.mode===2?1.6*proximity**1.5:1)
    else this.bed?.clear(.3)
