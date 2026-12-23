@@ -8,11 +8,12 @@ import {says,unnamed} from '../../content/yard/breeding'
 import {sentence} from '../../content/yard/diary'
 import {troubleOf} from '../../content/yard/health'
 import {say} from '../../content/text'
+import {places,showOf} from '../../content/season-plan'
 import type {Career,Horse} from '../career'
 import {ageOf,skills,type Life,type Moment} from './life'
 import {answer,ill,signsOf} from './health'
 import {asDone} from './week'
-import {advise,day,daysOf,eased,inHand,lastDays,planFor,readiness,sayReady,sayWhy,write7,type Ready,type Seven} from './training'
+import {advise,day,daysOf,eased,formOf,inHand,lastDays,planFor,readiness,sayReady,sayToday,sayWhy,write7,type Ready,type Seven} from './training'
 import {keep,lifeOf} from './record'
 import {learned} from './growth'
 import {keyOf} from './pedigree'
@@ -24,27 +25,32 @@ const hard=(k:number)=>work[k].limb>=1.5
 // --- Readiness -------------------------------------------------------------------------
 // One sentence, up to three reasons, and a number from 0 to 100 for those who
 // want one. `well` is for a colour or a sign, never the only thing that tells.
-export type Readied={state:Ready['state'],score:number,well:-1|0|1,says:string,why:string[]}
-const told=(r:Ready,name:string):Readied=>({state:r.state,score:r.score,well:r.state==='right'?1:['fair','fresh','rusty'].includes(r.state)?0:-1,says:sayReady(r,name),why:sayWhy(r,name)})
-export const ready=(c:Career,h:Horse):Readied=>told(readiness(lifeIn(c,h),now(c)),h.name)
+// `today` is the same for the morning, in a few words.
+export type Readied={state:Ready['state'],score:number,well:-1|0|1,says:string,today:string,why:string[]}
+const told=(r:Ready,name:string,turn=0):Readied=>({state:r.state,score:r.score,well:r.state==='right'?1:['fair','fresh','rusty'].includes(r.state)?0:-1,says:sayReady(r,name,turn),today:sayToday(r,name),why:sayWhy(r,name)})
+export const ready=(c:Career,h:Horse):Readied=>told(readiness(lifeIn(c,h),now(c)),h.name,now(c)+h.id)
 
 // --- The seven days to come ---------------------------------------------------------------
 // What a day builds is what it builds in this horse, on this day of this week,
 // after the days before it. `legs`, `mood` and `spring` are what it costs, less
 // than nothing being a loss. `does` is what the groom makes of it, if not `kind`.
 export type Day={day:string,kind:number,name:string,says:string,effort:string,hard:boolean,builds:[name:string,by:number][],legs:number,mood:number,spring:number,does?:{kind:number,name:string}}
-export type Ahead={days:Day[],own:boolean,plan:number,sums:{builds:[name:string,by:number][],legs:number,mood:number,spring:number},then:Readied,notes:string[]}
+// `line` is for drawing: what it would be like on the evening of each day, and
+// how tired, both from 0 to 100, today first. `has` is what it has on Sunday.
+// `locked` is a week in which nothing that is written here would be done.
+export type Ahead={days:Day[],own:boolean,plan:number,locked:boolean,line:{ready:number[],tired:number[]},has:{legs:number,mood:number,spring:number},sums:{builds:[name:string,by:number][],legs:number,mood:number,spring:number},then:Readied,notes:string[]}
 export function ahead(c:Career,h:Horse,wish?:readonly number[]):Ahead{
  const y=c.state!,at=now(c),l=lifeIn(c,h),mare=barred(y,h.id,at),kept=wish?undefined:planFor(l,h.plan),asked=(wish??kept!).map(k=>kinds[k]?k:0) as Seven,own=!!wish||l.own===h.plan
  const plain=own?{...l,own:h.plan}:l,eases=eased(plain,asked,h.plan),real=asDone(plain,asked,h.plan,({infoal:1,foal:2,'':0} as const)[mare],at)
- const live=structuredClone(l),names=weekdays(),sums=new Map<string,number>()
+ const live=structuredClone(l),names=weekdays(),sums=new Map<string,number>(),weary=()=>Math.round((1-inHand(live))*50),line={ready:[readiness(live,at).score],tired:[weary()]}
  const days=asked.map((k,i):Day=>{
-  const s0=[...live.skill],legs=live.body.legs,mood=live.sour,has=inHand(live);day(live,real[i],at,{vet:y.works.care??0})
+  const s0=[...live.skill],legs=live.body.legs,mood=live.sour,has=inHand(live);day(live,real[i],at,{vet:y.works.care??0});line.ready.push(readiness(live,at+Number(i===6)).score);line.tired.push(weary())
   const builds=skills.map((q,j)=>[skillNames[q](),hundredth(live.skill[j]-s0[j])] as [string,number]).filter(q=>Math.abs(q[1])>=.01).sort((a,b)=>b[1]-a[1]);for(const [n,by] of builds)sums.set(n,(sums.get(n)??0)+by)
   return {day:names[i],kind:k,name:nameOfWork(k),says:say(work[k].says),effort:effort(work[k].load,work[k].limb),hard:hard(k),builds,legs:hundredth(live.body.legs-legs),mood:hundredth(mood-live.sour),spring:hundredth((inHand(live)-has)*100),...(real[i]!==k?{does:{kind:real[i],name:nameOfWork(real[i])}}:{})}
  })
  const sum=(k:'legs'|'mood'|'spring')=>hundredth(days.reduce((n,d)=>n+d[k],0))
- return {days,own,plan:h.plan,sums:{builds:[...sums].map(([n,by])=>[n,hundredth(by)] as [string,number]).filter(q=>Math.abs(q[1])>=.05).sort((a,b)=>b[1]-a[1]),legs:sum('legs'),mood:sum('mood'),spring:sum('spring')},then:told(readiness(live,at+1),h.name),notes:notesOn(h.name,l,live,asked,real,eases,mare,!!y.visit?.horses.includes(h.id),at)}
+ const gone=!!y.visit?.horses.includes(h.id)
+ return {days,own,plan:h.plan,locked:gone||!!mare||!!ill(l,at),line,has:{legs:Math.round(live.body.legs),mood:Math.round(100-live.sour),spring:Math.round(inHand(live)*100)},sums:{builds:[...sums].map(([n,by])=>[n,hundredth(by)] as [string,number]).filter(q=>Math.abs(q[1])>=.05).sort((a,b)=>b[1]-a[1]),legs:sum('legs'),mood:sum('mood'),spring:sum('spring')},then:told(readiness(live,at+1),h.name,at+h.id),notes:notesOn(h.name,l,live,asked,real,eases,mare,gone,at)}
 }
 // At most three, the most important first, and one good word if there is none.
 function notesOn(n:string,l:Life,then:Life,asked:Seven,real:Seven,eases:Seven,mare:string,gone:boolean,at:Moment):string[]{
@@ -61,17 +67,33 @@ function notesOn(n:string,l:Life,then:Life,asked:Seven,real:Seven,eases:Seven,ma
  if(new Set(real).size<3&&load>120)out.push(r.same(n))
  if(!l.field&&!real.some(k=>k===0||k===8))out.push(r.walls(n))
  const end=[6,5].find(i=>hard(real[i]));if(end!==undefined)out.push(r.late(n,end,real[end]))
- if(!out.length)out.push(load<150?r.little(n):r.good(n))
+ if(!out.length)out.push(load<150?r.little(n,at):r.good(n,at))
  return out.slice(0,3)
 }
+// What a horse has behind it is guessed from its plan as long as nobody has
+// watched it for a week. So the guess is kept before the plan changes: what you
+// write for the days to come does not change the days before.
+const settled=(l:Life):Life=>({...l,form:formOf(l)})
 // Writes. One day of the week, or all seven. The plan is your own from then on.
 export function setWeek(c:Career,h:Horse,days:readonly number[]):void{
- const at=now(c),[l,plan]=write7(lifeIn(c,h),[0,1,2,3,4,5,6].map(i=>kinds[days[i]]?days[i]:0) as Seven);h.plan=plan;keep(c.state!,h,l,at)
+ const at=now(c),[l,plan]=write7(settled(lifeIn(c,h)),[0,1,2,3,4,5,6].map(i=>kinds[days[i]]?days[i]:0) as Seven);h.plan=plan;keep(c.state!,h,l,at)
 }
 export function setDay(c:Career,h:Horse,i:number,kind:number):void{const days=[...planFor(lifeIn(c,h),h.plan)];days[i]=kind;setWeek(c,h,days)}
 // Writes. Back to one of the three words that the groom understands: rest,
 // flatwork, jumping. He makes a week of it himself.
-export function leaveIt(c:Career,h:Horse,plan:number):void{const l=structuredClone(lifeIn(c,h));delete l.own;h.plan=Math.min(2,Math.max(0,plan));l.plan=[...presets[h.plan]] as Seven;keep(c.state!,h,l,now(c))}
+export function leaveIt(c:Career,h:Horse,plan:number):void{const l=structuredClone(settled(lifeIn(c,h)));delete l.own;h.plan=Math.min(2,Math.max(0,plan));l.plan=[...presets[h.plan]] as Seven;keep(c.state!,h,l,now(c))}
+// Remembers what stands there now, and gives back a way to write it again. Only
+// the plan goes back, not what has happened to the horse since.
+export function remember(c:Career,h:Horse):()=>void{
+ const l=lifeIn(c,h),plan=h.plan,own=l.own,days=[...l.plan] as Life['plan']
+ return ()=>{const q=structuredClone(lifeIn(c,h));q.plan=[...days] as Life['plan'];if(own===undefined)delete q.own;else q.own=own;h.plan=plan;keep(c.state!,h,q,now(c))}
+}
+// The next show that this horse is planned for, and how many weeks away it is.
+export function coming(c:Career,h:Horse):{city:string,weeks:number}|undefined{
+ const y=c.state!;if(y.plan?.season!==c.season)return
+ const stop=y.plan.stops.filter(q=>q.week>=y.week&&q.h.includes(h.id)).sort((a,b)=>a.week-b.week)[0],show=stop&&showOf(c.season,stop.show),city=show&&places[show.place]?.city
+ return city?{city,weeks:show.week-y.week}:undefined
+}
 // Everything that a day can be, and weeks that a trainer would write. The first
 // of the weeks is the one he would take for this horse today.
 export const choices=():{kind:number,name:string,says:string,effort:string,hard:boolean}[]=>kinds.map((w,kind)=>({kind,name:nameOfWork(kind),says:say(w.says),effort:effort(w.load,w.limb),hard:hard(kind)}))
@@ -108,8 +130,8 @@ export function news(c:Career,back=4):News[]{
  const y=c.state!,s=shelfOf(y),at=now(c),out:News[]=[],wait=(who:number,name:string,key:string,...more:(string|number)[])=>out.push({at,who,name,kind:'wait',key,text:waits[key](name,...more)})
  for(const h of y.horses){
   const l=lifeIn(c,h)
-  for(const [what,since,,choice] of signsOf(l)){const t=troubleOf(what),e=[...l.diary].reverse().find(e=>e[1]==='sign'&&e[2]===what);if(!t||choice!==undefined)continue
-   out.push({at:since,who:h.id,name:h.name,kind:'ask',key:what,text:e?sentence(e,h.name):t.sign(h.name,''),ask:[{choice:1,text:t.ease(h.name,''),price:0},{choice:2,text:t.help.says(h.name,''),price:t.help.price},{choice:0,text:t.on(h.name,''),price:0}]})}
+  for(const [what,since,leg,choice] of signsOf(l)){const t=troubleOf(what),e=[...l.diary].reverse().find(e=>e[1]==='sign'&&e[2]===what);if(!t||choice!==undefined)continue
+   out.push({at:since,who:h.id,name:h.name,kind:'ask',key:what,text:sentence(e??[since,'sign',what,leg],h.name),ask:[{choice:1,text:t.ease(h.name,''),price:0},{choice:2,text:t.help.says(h.name,''),price:t.help.price},{choice:0,text:t.on(h.name,''),price:0}]})}
   l.diary.forEach(e=>{if(loud.has(e[1])&&at-e[0]<=back)out.push({at:e[0],who:h.id,name:h.name,kind:'diary',key:e[1],text:sentence(e,h.name,h.id)})})
  }
  for(const d of s.due){
@@ -125,7 +147,7 @@ export function news(c:Career,back=4):News[]{
  for(const [when,key,name,...more] of s.news)if(at-when<=back)out.push({at:when,who:0,name,kind:'news',key,text:says(key,name,...more)})
  const order={ask:0,wait:1,news:2,diary:2};return out.filter(n=>n.text).sort((a,b)=>order[a.kind]-order[b.kind]||b.at-a.at)
 }
-export const nothingNew=()=>quiet()
+export const nothingNew=(c?:Career)=>quiet(c?now(c):0)
 // Writes. The answer to a sign, and the bill if somebody has to be called.
 export function reply(c:Career,h:Horse,what:string,choice:0|1|2):''|'money'{
  const y=c.state!,at=now(c),price=choice===2?troubleOf(what)?.help.price??0:0;if(c.cash<price)return 'money'

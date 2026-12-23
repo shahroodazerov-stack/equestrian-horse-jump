@@ -12,6 +12,7 @@ import {grip,type Tool} from './grip'
 import {motes} from './motes'
 import {settle} from './settle'
 import {touch,type Hit} from './touch'
+import {shod} from '../hoofs'
 import {ticking,type Hand} from './input'
 
 const regions:readonly Region[]=['face','poll','neck','withers','shoulder','back','belly','croup','legs']
@@ -29,7 +30,7 @@ const feel={
 export type Groom=ReturnType<typeof groom>
 export type GroomSay='itch'|'tickle'|'against'|'leg'|'foot'|'clean'
 export function groom(set:Stage,l:Loose,light:T.Object3D,m:Manner,{soil=.8,seed=1,shine=.2,heading=-256*Math.PI/180,place=V(),side=-1,say=()=>{}}:{soil?:number,seed?:number,shine?:number,heading?:number,place?:T.Vector3,side?:1|-1,say?:(what:GroomSay,at?:Region|number)=>void}={}){
- const coat=dusty(l,soil,seed,shine),body=touch(l,light,l.limber),hand=grip(set.world),air=motes(set.world,set.sun),r=rand(seed*31+5)
+ const coat=dusty(l,soil,seed,shine),body=touch(l,light,l.limber),hand=grip(set.world),air=motes(set.world,set.sun),unshoe=shod(l.feet),r=rand(seed*31+5)
  const count={with:0,all:0,soft:0,hard:0},feet:[number,number,number,number]=[0,0,0,0],felt=[1,1,1,1],told=new Set<string>()
  const s={itch:0,there:0,cross:0,sore:0,calm:0,twitch:0,stamp:0,lifted:0,holding:-1,turn:0,itched:false,time:0,along:.80,bent:0,goal:-1,press:0,speed:0}
  const calm=settle(9),ticks=ticking();let last:Hit|undefined,now:Hit|undefined,lens:Lens={from:V(),to:V(),fov:40,open:.012},pose:ReturnType<Loose['pose']>|undefined,stamp=0,tool:Tool='dandy',flank=side
@@ -132,6 +133,6 @@ export function groom(set:Stage,l:Loose,light:T.Object3D,m:Manner,{soil=.8,seed=
   deed():Groomed{
    return {did:'groom',clean:share(),lay:count.all?count.with/count.all:1,gentle:count.soft+count.hard?count.soft/(count.soft+count.hard):1,itched:s.itched,feet:feet.map(f=>f>=1) as Groomed['feet'],felt:felt.filter(y=>y<.22).length>=2,seconds:Math.round(s.time)}
   },
-  dispose(){hand.dispose();air.dispose();coat.dispose()}
+  dispose(){hand.dispose();air.dispose();coat.dispose();unshoe()}
  }
 }

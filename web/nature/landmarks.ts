@@ -75,7 +75,7 @@ export function landmarks(root:T.Group,r:Relief,low:boolean){
    const dye=colours[g.num%colours.length]
    const site=(S:number):W.Site=>({side,low,q,put:(x,z,spin,build,more={})=>add(side,x*S,z*S-g.l*.5,spin,build,{...more,up:(more.up??0)*S,size:(more.size??1)*S}),bed:(x,z,size,up=0,tall=1)=>{x*=S;z*=S;up*=S;size*=.4+.6*S;const [X,Z]=world(side*(edge+x),z-g.l*.5);if(up<.1&&inWater(c,X,-Z)&&!k0)return;const e=size*(.92+.16*q());sow(root,`bed${Math.floor(q()*3)}` as Kind,new T.Vector3(X,floor(X,Z)+up,Z),q()*6.28,new T.Vector3(e,e*1.15*tall,e),dye)}});wing(site(S));if(!k0)behind?.(site(1))
    // The mast: a peeled pole with a painted band, ten metres tall, and its long banner.
-   const mx=over?name==='Yew gate'?6.6:5.4:3.1+1.75*S,mz=over?2.4:3.1,tall=10.4,ink:C=side>0?[.40,.006,.012]:[.66,.655,.63],[X,Z]=world(side*(edge+mx),mz),y=floor(X,Z)
+   const mx=over?name==='Yew gate'?6.6:5.4:3.1+1.75*S,mz=over?2.4:3.1,tall=10.4,ink:C=side>0?[.27,.012,.016]:[.56,.55,.52],[X,Z]=world(side*(edge+mx),mz),y=floor(X,Z)
    add(side,mx,mz,0,k=>{const n=low?6:9,w=(i:number,s:number,h:number):[number,number,number]=>[s*Math.sin(i/n*6.2832),h,s*Math.cos(i/n*6.2832)];for(const [h0,h1,s0,s1,t] of [[-.4,1.2,.058,.055,[.60,.59,.56]],[1.2,1.75,.056,.054,ink],[1.75,tall,.054,.034,[.60,.59,.56]]] as [number,number,number,number,C][])for(let i=0;i<n;i++)k.face(w(i,s0,h0),w(i+1,s0,h0),w(i+1,s1,h1),w(i,s1,h1),L.plain,t);W.round_(k,0,tall+.05,0,.075,.085,.075,L.plain,[.55,.40,.12],8,6);k.beam([0,tall-.10,0],[1.82,tall-.10,0],.035,L.plain,[.72,.71,.68])})
    const n=low?4:7,m=low?5:10,v0=pos.length/3,seed=q(),wide=1.8,long=5.4
    for(let j=0;j<=m;j++)for(let i=0;i<=n;i++){
