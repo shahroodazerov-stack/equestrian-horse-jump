@@ -9,6 +9,7 @@ import {bell,dice,horseNames,nations} from '../content/people'
 import {along,classes,courseOf,phaseEnd,pointsOf,prizeOf,settle,sheets,standings,teams,through,tourPoints,type Class,type Row} from '../web/contest'
 import {lineups,newYear,people,ranking,stamp,worth} from '../web/rivals'
 import * as K from '../web/career'
+import {entries,figures,limit,purses,ways as help} from '../content/money'
 import {checked,fresh} from '../web/vault'
 import {Run} from '../web/run'
 
@@ -153,6 +154,9 @@ ok.equal(K.admission(c0,show(5,'worldFinal')).open,false);y0.tours.gold={0:[20,2
 }
 
 // --- A whole career, played by a model of a rider ------------------------------------
+// Since the table of content/money.ts is in force every bill is paid, below nothing
+// as well, and a journey costs what it costs. So this rider looks at the price of a
+// journey, and does what K.ways offers when the account runs dry.
 type Play={rail:number,gain:number}
 function play(seed:number,m:Play,seasons:number,hard=1){
  const c=K.found({name:'Robin Sample',team:'FRA',rider:0,look:0,horse:'Paperboat',hard,seed}),r=dice('play',seed),y=c.state!;let rides=0,first=0,low=0;const cash:number[]=[]
@@ -161,9 +165,10 @@ function play(seed:number,m:Play,seasons:number,hard=1){
   for(const w of K.works)if(c.cash>(w.cost[K.step(y,w.id)]??1e12)*2.6)ok.equal(K.build(c,w.id),true)
   const i=y.market.findIndex(h=>h.scope>=Math.max(...y.horses.map(q=>q.scope))&&h.paid<c.cash*.6);if(i>=0&&y.horses.length<K.boxes(y))ok.equal(K.buy(c,i),true)
   if(y.offer)K.answer(c,true)
-  const fit=y.horses.filter(h=>h.fresh>72),open=inWeek(c.season,y.week).filter(s=>!places[s.place].land&&K.admission(c,s).open&&classes(s).some(k=>!K.classOpen(c,s,k)&&fit.some(h=>h.grade>=k.need))).sort((a,b)=>b.level-a.level)[0]
+  for(const k of ['sale','half','dealer'] as const){const w=K.ways(c).filter(w=>w.k===k).sort((a,b)=>b.n-a.n)[0];if(w)ok.ok(K.take(c,w))}
+  const fit=y.horses.filter(h=>h.fresh>72),open=inWeek(c.season,y.week).filter(s=>!places[s.place].land&&K.admission(c,s).open&&classes(s).some(k=>!K.classOpen(c,s,k)&&fit.some(h=>h.grade>=k.need))&&K.trip(c,s,Math.min(3,fit.length)).cost<Math.max(900,c.cash*.35+400)).sort((a,b)=>b.level-a.level)[0]
   if(open&&fit.length&&K.arrive(c,open.id,fit.slice(0,3).map(h=>h.id))===''){
-   if(open.level&&!first)first=rides
+   delete y.dealer;if(open.level&&!first)first=rides
    for(const k of classes(open)){
     const h=K.classOpen(c,open,k)?undefined:K.eligible(y,k).filter(h=>h.fresh>48).sort((a,b)=>b.fresh-a.fresh)[0]
     if(!h||K.enter(c,h.id)){K.skip(c);continue}
@@ -187,7 +192,7 @@ const ranks=(p:ReturnType<typeof play>)=>p.c.state!.books.slice(1).map(b=>b.rank
 console.log('Weak rider  ',ranks(weak).join(' '),'cash',weak.cash.join(' '),'rides',weak.rides)
 console.log('Fair rider  ',ranks(fair).join(' '),'cash',fair.cash.join(' '),'rides',fair.rides,'first star after',fair.first)
 console.log('Strong rider',ranks(strong).join(' '),'cash',strong.cash.join(' '),'rides',strong.rides,'first star after',strong.first)
-ok.ok(weak.low>=-12000,'A weak season never ends the game: '+weak.low);ok.ok(weak.c.state!.log.length>60,'A weak rider keeps riding')
+ok.ok(weak.low>=limit,'A weak season never ends the game: '+weak.low);ok.ok(weak.c.state!.log.length>60,'A weak rider keeps riding')
 ok.ok(fair.first>8&&fair.first<45,'The first star comes within the first hours, not at once: '+fair.first)
 ok.ok(Math.min(...ranks(fair).filter(n=>n))<130,'A fair rider climbs');ok.ok(ranks(fair)[0]>110,'and not in one season')
 ok.ok(ranks(strong).at(-1)!<40&&ranks(strong)[0]>60,'A strong rider needs years for the top');ok.ok(strong.cash[0]<150000,'Money stays tight in the first season')
@@ -196,7 +201,7 @@ for(const p of [weak,fair,strong]){
  const y=p.c.state!,at=K.now(p.c);ok.equal(K.ranks(p.c).length,y.world.riders.length+1)
  ok.ok(y.books.length===p.cash.length+1&&JSON.stringify(p.c).length<420000,'Size of the save: '+JSON.stringify(p.c).length)
  for(const b of y.books.slice(1))ok.equal(y.log.filter(q=>q.s===b.s&&q.c).length,b.clear,'Clear first rounds of a season');ok.ok(!y.offer||y.offer.until>=p.c.season,'No contract for a year that is over')
- for(const b of y.books.slice(1)){ok.equal(b.acc!.tack,0,'Every euro of the season is booked');ok.ok(b.acc!.prize===b.prize&&b.acc!.fees<=0&&b.acc!.travel<=0&&b.acc!.keep<=0&&b.acc!.lessons>=0)}
+ for(const b of y.books.slice(1)){ok.equal(b.acc!.tack,0,'Every euro of the season is booked');ok.ok(b.acc!.prize===b.prize&&['fees','travel','stable','wages','feed','farrier','vet','lease','cover','upkeep'].every(k=>b.acc![k]<=0)&&b.acc!.wages<0&&b.acc!.lessons>0&&!b.acc!.keep)}
  ok.ok(y.p.every(v=>Math.floor(v/10000)<=at));ok.ok(y.world.riders.every(q=>q.p.length<70))
 }
 
@@ -218,6 +223,26 @@ for(const p of [weak,fair,strong]){
  // A calendar that changes between two versions costs the week and nothing else.
  const moved=JSON.parse(JSON.stringify(c));moved.state.visit.show='5nowhere';moved.state.past={...moved.state.visit};moved.state.invites=[{show:'9nowhere',why:'x'},{show:'15tokyo',why:'x'}]
  const home=checked({...fresh(),career:moved}).career!;ok.equal(home.state!.visit,undefined);ok.equal(home.state!.past,undefined);ok.equal(home.state!.invites.length,1);ok.equal(home.cash,c.cash);K.endWeek(home);ok.equal(home.state!.week,opening+1)
+}
+// --- Money -----------------------------------------------------------------------------
+{
+ const make=(cash=0)=>K.found({name:'Robin Sample',team:'BEL',rider:1,look:2,horse:'Paperboat',hard:1,seed:9},cash)
+ // One table in the classes, the journey and the week.
+ for(const s of calendar(1))for(const k of classes(s)){if(k.kind==='speed'&&!s.legs.includes('championship'))ok.equal(k.purse,purses[s.level][0]);if(s.level)ok.equal(k.kind==='ride'||k.kind==='combined'?40:0,k.fee,'Abroad one entry pays for everything')}
+ {const c=make(),s=show(0),t=K.trip(c,s,2);ok.equal(t.cost,t.road+t.stable);ok.equal(t.stable,2*figures.box[0]);c.state!.licence=3;ok.equal(K.trip(c,show(2),1).stable,entries[2]);c.state!.licence=0
+  const had=c.cash,week=K.lessons(c.state!)-K.upkeep(c.state!);K.endWeek(c);const y=c.state!,bill=y.paid!.reduce((n,q)=>n+q.sum,0);ok.equal(c.cash-had,bill);ok.ok(Math.abs(bill-week)<1||y.paid!.some(q=>q.h));ok.ok(y.paid!.some(q=>q.what==='wages'&&q.sum<0))}
+ // A career from before it: the account stays, the bank waits, and it is said once.
+ {const c=make();delete c.state!.table;c.cash=-11400;const had=JSON.parse(JSON.stringify(c.state!.horses)),back=checked({...fresh(),career:JSON.parse(JSON.stringify(c))}).career!;ok.equal(back.cash,-11400);ok.deepEqual(back.state!.horses,had)
+  ok.ok(K.limitOf(back)<-11400);ok.ok(K.newPrices(back)!.length>40);ok.equal(K.newPrices(back),undefined);ok.equal(K.limitOf(back),-12400);const s=inWeek(1,opening).find(s=>!s.level)!;ok.equal(K.arrive(back,s.id,[1]),'','and there is a way to the next small show')
+  back.state!.visit=undefined;delete back.state!.visit;back.cash=-5000;K.endWeek(back);ok.equal(K.limitOf(back),limit,'Out of the old debt the bank stops where it stops for everybody');ok.equal(K.newPrices(make()),undefined)}
+ // Below nothing: a week of work, half of the horse, a younger one for it.
+ {const c=make();c.cash=1000;ok.deepEqual(K.ways(c).map(w=>w.k),['dealer']);ok.ok(K.take(c,K.ways(c)[0]));const plan=c.state!.horses[0].fit,had=c.cash;K.endWeek(c);ok.ok(c.cash>had+80&&!c.state!.dealer&&c.state!.horses[0].fit<plan)
+  c.cash=-4000;const half=K.ways(c).find(w=>w.k==='half')!,h=c.state!.horses[0];ok.equal(half.n,Math.round(K.valueOf(h)*.5/100)*100);ok.ok(K.take(c,half));ok.equal(c.cash,half.n-4000);ok.ok(!K.ways(c).some(w=>w.k==='half'),'Only once');ok.equal(K.worthTo(c.state!,h),Math.round(K.saleOf(h)*.5))
+  const y=c.state!;checked({...fresh(),career:JSON.parse(JSON.stringify(c))});c.cash=half.n*1.2;ok.ok(K.take(c,K.ways(c).find(w=>w.k==='back')!)&&!y.half);ok.equal(c.cash,Math.round(half.n*1.2-Math.round(half.n*help.half.back/100)*100))
+  c.season=2;c.cash=-100;y.market=[{...K.newHorse(-1,3,1,{name:'Younger',age:6,grade:110,scope:h.scope}),paid:4000}];const w=K.ways(c).find(w=>w.k==='swap')!;ok.equal(w.n,K.saleOf(h)-4000);ok.ok(K.take(c,w));ok.deepEqual(y.horses.map(q=>q.name),['Younger']);ok.equal(c.cash,w.n-100)}
+ // A horse that is somebody else's: a third of the prize, no bills, not for sale.
+ {const c=make(),y=c.state!,one=K.upkeep(y);y.horses.push(K.newHorse(2,1,1,{name:'Hers',owner:'philippa'}));ok.equal(K.upkeep(y),one);ok.equal(K.sell(c,2),false);const s=inWeek(1,opening).find(s=>!s.level)!;K.arrive(c,s.id,[2]);ok.equal(K.enter(c,2),'');const t=K.ticket(c)!,had=c.cash,v=K.ridden(c,{status:1,score:0,time:t.course.len/7,tired:.1})!,w=v.again?K.ridden(c,{status:1,score:0,time:30,tired:.1})!:v
+  ok.equal(w.place,1);ok.equal(w.prize,Math.round(prizeOf(t.cls,w.board,1)/3));ok.equal(c.cash-had,w.prize)}
 }
 // --- Achievements ------------------------------------------------------------------
 {

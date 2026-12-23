@@ -16,7 +16,9 @@ import {bell,dice} from '../../content/people'
 import {dates,inWeek,levels,places,type Show} from '../../content/season-plan'
 import {Ends,Happens} from '../../content/ride-events'
 import type {Course} from '../../content/courses'
+import type {Mount as Body} from '../../content/horse'
 import * as K from '../../web/career'
+import * as M from '../../web/career/market'
 import {classes,type Class} from '../../web/contest'
 import {overTime,reduceSheet} from '../../web/judging'
 import type {RideEvent} from '../../web/sim'
@@ -27,7 +29,6 @@ import * as P from '../../web/career/plan'
 import type {Due,Plan} from '../../web/career/plan'
 import {chapterAt} from '../../content/season-shape'
 import {bank,type Bank} from './purse'
-import {big} from '../../content/money'
 
 export type Level='weak'|'fair'|'strong'
 // Chance of a rail at 1.20 m, pace above a quiet canter, chance of a stop and
@@ -52,24 +53,34 @@ export type On={
  week?(facts:Fact[],at:At):void       // everything that the end of the week brought
  season?(at:At,season:number):void    // called in the winter, with the year already booked
 }
-export type Options={seed:number,level:Level,seasons:number,team?:string,name?:string,horse?:string,look?:number,hard?:number,busy?:boolean,rash?:number,money?:'old'|'new',extra?:number,lets?:boolean,on?:On}
+export type Options={seed:number,level:Level,seasons:number,team?:string,name?:string,horse?:string,look?:number,hard?:number,field?:number,busy?:boolean,rash?:number,extra?:number,lets?:boolean,
+ // false: buys what is written in the advert, whoever it is.
+ careful?:boolean,on?:On}
 
 // What each horse is like, always the same for one career. Fear is the chance
 // of a stop at that kind of fence. It fades with every clean jump.
-export type Habit={kind?:FenceKind,fear:number,eyes:number,clean:number}
+export type Habit={kind?:FenceKind,fear:number,eyes:number}
 function habitOf(seed:number,id:number):Habit{
  const r=dice(seed,'habit',id),kinds:FenceKind[]=['water','combination','oxer','upright']
  const shy=id===1||r()<.45,first=seed%2?'water' as const:'combination' as const
- return {kind:shy?(id===1?first:kinds[Math.floor(r()*4)]):undefined,fear:shy?.2+.25*r():0,eyes:.004+.014*r(),clean:1-.05*Math.floor(r()*7)}
+ return {kind:shy?(id===1?first:kinds[Math.floor(r()*4)]):undefined,fear:shy?.2+.25*r():0,eyes:.004+.014*r()}
+}
+// What the character of a horse does to a round, measured with the new riding over
+// 1.40 m, twenty points up or down and everything else alike: care 31 and 71 % clear,
+// power 20 and 64, stamina 32 and 59, courage 36 and 52, temper 50 and 42.
+export function carried(b:Body,scope:number){
+ const power=b.power-(50+(scope-100)*1.45)/2,e=(n:number)=>Math.exp(n)
+ return {rail:e(-.03*(b.care-50)-.022*power+.005*(b.temper-50)),late:e(-.016*(b.stamina-50)),tired:Math.max(.2,1-(b.stamina-50)/60),stop:e(-.03*(b.courage-50)),pace:1+(b.temper-50)*.0006+(b.stride-50)*.0006}
 }
 
 // One round: the events that the simulation would send, then the score by the
 // real rules of web/judging.ts.
-function rideOne(c:Course,k:Class,stage:number,h:K.Horse,habit:Habit,m:Skill,tiredness:number,r:()=>number){
+function rideOne(c:Course,k:Class,stage:number,h:K.Horse,body:Body,habit:Habit,m:Skill,fatigue:number,r:()=>number){
+ const b=carried(body,h.scope),tiredness=fatigue*b.tired
  const events:RideEvent[]=[],add=(type:number,index:number,tick:number,more:Partial<RideEvent>={})=>events.push({type,index,tick:Math.max(Math.round(tick),(events.at(-1)?.tick??-1)+1),value:0,limb:-1,plane:-1,u:0,v:0,...more})
  const fences=c.g.map((g,i)=>({g,i})).filter(q=>q.g.k&&!q.g.alt),last=fences.at(-1)!.g.num,field=c.mode===2,race=stage>0&&k.kind!=='nations'
- const pace=[6.02,6.43,5.67][K.buildOf(h)]*(1+m.gain+(race?.03:0)+bell(r)*.012),whole=field?c.limit*(1.05-m.gain*1.6+bell(r)*.03):c.len/pace
- const hard=(1+Math.max(0,k.tall-120)*.018)*(1+tiredness*1.4)*(race?1.25:1)*habit.clean
+ const pace=[6.02,6.43,5.67][K.buildOf(h)]*b.pace*(1+m.gain+(race?.03:0)+bell(r)*.012),whole=field?c.limit*(1.05-m.gain*1.6+bell(r)*.03):c.len/pace
+ const hard=(1+Math.max(0,k.tall-120)*.018)*(1+tiredness*1.4)*(race?1.25:1)*b.rail
  let t=3,wait=0,stops=0,faults=0,over=0
  add(Happens.Start,0,t*120,{value:t*120})
  const tick=(share:number)=>(t+share*whole+wait)*120,end=(status:number,share:number)=>{
@@ -81,9 +92,9 @@ function rideOne(c:Course,k:Class,stage:number,h:K.Horse,habit:Habit,m:Skill,tir
   const kind=N.kindOf(c,i),share=(n+1)/(fences.length+1.4),end_=g.num===last,feared=habit.kind===kind
   let gone=false
   for(let tries=0;!gone;tries++){
-   const fear=(feared?habit.fear:0)*(tries?.35:1)
-   if(r()<habit.eyes+fear*.6)add(Happens.Look,i,tick(share)-50)
-   if(r()<m.stop*(1+tiredness)*(field?.8:1)+fear){
+   const fear=(feared?habit.fear*Math.min(1.8,b.stop):0)*(tries?.35:1)
+   if(r()<habit.eyes*b.stop+fear*.6)add(Happens.Look,i,tick(share)-50)
+   if(r()<m.stop*b.stop*(1+tiredness)*(field?.8:1)+fear){
     stops++;wait+=9+3*r();const cost=field?(stops===1?20:40):4;faults+=cost;add(Happens.Refusal,i,tick(share)-6,{value:cost});if(feared)habit.fear=Math.min(.6,habit.fear*1.06)
     if(stops>(field?2:1)){end(Ends.Disobedience,share);return finish()}
     if(!race&&stops===1&&faults>8&&r()<.3){end(Ends.Retired,share);return finish()}
@@ -93,7 +104,7 @@ function rideOne(c:Course,k:Class,stage:number,h:K.Horse,habit:Habit,m:Skill,tir
    const miss=r()<m.miss*(end_?1.9:1);if(miss)add(r()<.55?Happens.Chip:Happens.LongSpot,i,tick(share)-12)
    add(Happens.TakeOff,i,tick(share))
    if(r()<m.fall*(miss?6:1)*(field?1.8:1)){add(Happens.RiderFall,i,tick(share)+50);end(Ends.Fell,share);return finish()}
-   const down=!field&&r()<m.rail*hard*(end_?2.1:1)*(miss?3:1)*(g.l&&g.k===1?1.14:1)*(kind==='water'?.8:1)
+   const down=!field&&r()<m.rail*hard*(end_?2.1:1)*(miss?3:1)*(g.l&&g.k===1?1.14:1)*(kind==='water'?.8:1)*(share>.6?b.late:1)
    add(Happens.Cleared,i,tick(share)+70);over++
    if(down){faults+=4;add(kind==='water'?Happens.Water:Happens.Rail,i,tick(share)+72,{value:4})}
    add(Happens.Landing,i,tick(share)+74)
@@ -111,16 +122,24 @@ function rideOne(c:Course,k:Class,stage:number,h:K.Horse,habit:Habit,m:Skill,tir
 
 const cap=(n:number,a:number,b:number)=>Math.min(b,Math.max(a,n))
 export function play(o:Options){
- const c=K.found({name:o.name??'Robin Sample',team:o.team??'BEL',rider:0,look:o.look??0,horse:o.horse??'Paperboat',hard:o.hard??1,seed:o.seed},o.extra),m:Memory=blank(),r=dice('human',o.seed,o.level),on=o.on??{},habits=new Map<number,Habit>()
+ const c=K.found({name:o.name??'Robin Sample',team:o.team??'BEL',rider:0,look:o.look??0,horse:o.horse??'Paperboat',hard:o.hard??1,...(o.field===undefined?{}:{level:o.field}),seed:o.seed},o.extra),m:Memory=blank(),r=dice('human',o.seed,o.level),on=o.on??{},habits=new Map<number,Habit>()
  const habit=(id:number)=>{let h=habits.get(id);if(!h)habits.set(id,h=habitOf(o.seed,id));return h}
  const at=(show?:Show):At=>({career:c,memory:m,bank:b,...(show?{show}:{})})
- // The account by today's rules, or by the table of content/money.ts.
- const b=bank(o.money??'old',o.seed,h=>!!on.theirs?.(h),o.lets);P.use(b.till)
+ const b=bank(o.lets)
  const rides:{season:number,seconds:number,metres:number,stage:number}[]=[],cash:number[]=[],done:{season:number,shows:number,classes:number,rounds:number}[]=[]
  // Halvard, Luana and Valentin. The game does the same when a career is opened.
  join(c,m)
  // Every action goes through the desk that the pages use, and is written down.
- const d=desk(c,m,{rules:b,buys:()=>r()<.6})
+ const d=desk(c,m,{buys:()=>r()<.6})
+ // Somebody who can't ride well buys what is written there and pays what it says.
+ // The others ask, read the papers, call the vet and offer a tenth less.
+ const deal=(i:number)=>{
+  if(o.level!=='weak'&&o.careful!==false){
+   const h=c.state!.market[i];if(M.ask(c,i)?.found||M.papers(c,i)?.found||h.paid>6000&&M.vet(c,i,h.paid>25000?'large':'small')?.found)return
+   for(let b=M.offer(c,i,h.paid*.9);b?.reply==='counter';)b=M.offer(c,i,(h.paid*.9+b.price)/2)
+  }
+  d.buy(i)
+ }
  let plan:Plan|undefined
  let last=-9
  while(c.season<=o.seasons){
@@ -129,29 +148,33 @@ export function play(o:Options){
   // --- At home: build, buy, sell -------------------------------------------
   for(const w of K.works)if(c.cash>(w.cost[K.step(y,w.id)]??1e12)*2.6)d.build(w.id)
   const top=Math.max(...y.horses.map(q=>q.scope)),wish=y.market.map((h,i)=>({h,i})).filter(q=>q.h.scope>top||q.h.scope===top&&q.h.grade>Math.max(...y.horses.map(p=>p.grade))).sort((a,b)=>b.h.scope-a.h.scope||b.h.grade-a.h.grade)
-  const yes=wish.find(q=>q.h.paid<c.cash*.6)
-  if(yes){
+  const yes=wish.find(q=>q.h.paid<c.cash*.6&&!y.talks?.[q.h.id]?.out&&!y.talks?.[q.h.id]?.found)
+  // With one horse and an empty box, a second one that costs less than half of
+  // what is there. The better character of those that go high enough. Not in the
+  // first spring: Philippa asks for that box then.
+  const second=yes||season<2&&y.week<27||y.horses.length>1||K.boxes(y)<2?undefined:y.market.map((h,i)=>({h,i})).filter(q=>q.h.scope>=130&&q.h.age<13&&q.h.paid<c.cash*.45&&!y.talks?.[q.h.id]?.out&&!y.talks?.[q.h.id]?.found).sort((a,b)=>b.h.scope-a.h.scope||K.characterOf(b.h)-K.characterOf(a.h))[0]
+  if(second)deal(second.i)
+  else if(yes){
    if(y.horses.length>=K.boxes(y)){const out=y.horses.filter(h=>!on.theirs?.(h)).sort((a,b)=>a.scope-b.scope||a.grade-b.grade)[0];if(out)d.sell(out.id)}
-   if(y.horses.length<K.boxes(y))d.buy(yes.i)
+   if(y.horses.length<K.boxes(y))deal(yes.i)
   }else{
    // One it cannot pay and goes to see all the same.
    const dear=wish.find(q=>q.h.paid<160000);if(dear&&!d.looked.length&&r()<.2)d.look(dear.i)
   }
-  // In the red with more than one horse: the one that brings most goes.
-  if(c.cash<-6000&&y.horses.length>1){const out=y.horses.filter(h=>!on.theirs?.(h)).sort((a,b)=>K.valueOf(b)-K.valueOf(a))[0];if(out)d.sell(out.id)}
-  d.act(()=>b.poor(c))
+  for(const h of y.horses)if(on.theirs?.(h))m.horses[h.id].owner??='philippa'
+  b.poor(c,d)
   if(y.offer)d.answer(true)
   // --- Which show -----------------------------------------------------------
   // The plan of the trainer is asked for again at the start of each chapter.
   // Now and then this rider goes to one more show with a horse that is not rested.
   if(!o.busy&&(!plan||plan.season!==season||chapterAt(y.week).from===y.week)){plan=P.propose(c,m,{keep:plan?.season===season?plan.stops:[]});on.plan?.(plan,at())}
-  const set=plan&&P.due(c,plan),rash=r()<(o.rash??(o.busy?.12:.06)),ready=y.horses.filter(h=>h.fresh>(rash?45:74)&&!on.home?.(h)),due=o.busy?y.week-last>=2+Math.floor(r()*3)||rash:rash
+  const set=plan&&P.due(c,plan),rash=r()<(o.rash??(o.busy?.12:.06)),ready=y.horses.filter(h=>!h.hurt&&h.fresh>(rash?45:74)&&!on.home?.(h)),due=o.busy?y.week-last>=2+Math.floor(r()*3)||rash:rash
   if(set?.why)on.missed?.(at(),set)
   const open=set?.show??(ready.length&&due&&!set?inWeek(season,y.week).filter(s=>K.admission(c,s).open&&(!places[s.place].land||y.week>8&&!y.log.some(q=>q.s===season&&places[q.p].land)&&r()<.3)&&classes(s).some(k=>!K.classOpen(c,s,k)&&ready.some(h=>h.grade>=k.need)))
-   .map(s=>({s,z:s.level*3+(places[s.place].land?6:0)-b.till.trip(c,s,1).cost/900+r()})).filter(q=>b.till.trip(c,q.s,1).cost<Math.max(900,c.cash*.35+400)).sort((a,b)=>b.z-a.z)[0]?.s:undefined)
+   .map(s=>({s,z:s.level*3+(places[s.place].land?6:0)-K.trip(c,s,1).cost/900+r()})).filter(q=>K.trip(c,q.s,1).cost<Math.max(900,c.cash*.35+400)).sort((a,b)=>b.z-a.z)[0]?.s:undefined)
   if(open){
-   const go=set?.show?y.horses.filter(h=>set.h.includes(h.id)&&!on.home?.(h)):[...ready].sort((a,b)=>b.grade-a.grade).slice(0,3),t=b.till.trip(c,open,go.length)
-   if(go.length&&!d.arrive(open.id,go.map(h=>h.id),t.lift?{km:t.km}:undefined).why){
+   const go=set?.show?y.horses.filter(h=>!h.hurt&&set.h.includes(h.id)&&!on.home?.(h)):[...ready].sort((a,b)=>b.grade-a.grade).slice(0,3),t=K.trip(c,open,go.length)
+   if(go.length&&!d.arrive(open.id,go.map(h=>h.id),t.lift?{km:t.km}:undefined).why){delete c.state!.dealer
     last=y.week;sum.shows++;on.arrive?.(at(open),open,go.map(h=>h.id))
     for(const k of classes(open)){
      const h=K.classOpen(c,open,k)?undefined:K.eligible(y,k).filter(h=>h.fresh>(rash?38:52)).sort((a,b)=>k.kind==='grandprix'?b.grade-a.grade||b.fresh-a.fresh:b.fresh-a.fresh)[0]
@@ -159,9 +182,9 @@ export function play(o:Options){
      sum.classes++
      for(;;){
       const t=K.ticket(c)!,flat=t.course.mode===1;on.gate?.(at(open),t)
-      const ride=flat?{events:[],result:{status:1,score:cap(Math.round((56+skills[o.level].eye*.12+bell(r)*3)*10)/10,45,82),time:106}}:rideOne(t.course,k,t.stage,h,habit(h.id),skills[o.level],t.fatigue,r)
+      const ride=flat?{events:[],result:{status:1,score:cap(Math.round((56+skills[o.level].eye*.12+bell(r)*3)*10)/10,45,82),time:106}}:rideOne(t.course,k,t.stage,h,K.bodyOf(y,h),habit(h.id),skills[o.level],t.fatigue,r)
       const v=d.ridden(t.course,ride.events,ride.result,{tired:cap(t.fatigue+.1,0,.85),...(k.kind==='phases'?{part:Math.round(ride.result.time*48)/100}:{})},f=>{
-       rides.push({season,seconds:f.time,metres:Math.round(t.course.len),stage:t.stage});sum.rounds++;on.round?.(f,at(open))},b.table==='new'?big:undefined)!
+       rides.push({season,seconds:f.time,metres:Math.round(t.course.len),stage:t.stage});sum.rounds++;on.round?.(f,at(open))})!
       if(v.result){on.result?.(v.result,at(open));break}
      }
     }
@@ -170,10 +193,9 @@ export function play(o:Options){
   }
   for(const h of y.horses)h.plan=h.fresh<72?0:h.fit<80?1:2
   // --- The week ends ----------------------------------------------------------
-  const {facts}=d.endWeek();on.week?.(facts,at())
+  const {facts}=d.endWeek();b.book(c);on.week?.(facts,at())
   if(c.season>season){cash.push(c.cash);last=-9;on.season?.(at(),season)}
  }
- P.use()
  return {career:c,memory:m,rides,cash,done,bank:b}
 }
 

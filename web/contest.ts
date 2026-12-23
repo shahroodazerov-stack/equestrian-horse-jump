@@ -4,6 +4,8 @@ import {raised,sixbars} from '../content/classes'
 import {cut as shorter,shortened} from '../content/jumpoff'
 import {trailOf} from '../content/country'
 import {places,type Show,type Tour} from '../content/season-plan'
+import {real} from '../content/strength'
+import {entries,figures,purses,special,starts} from '../content/money'
 import {dice} from '../content/people'
 import type {Course} from '../content/courses'
 import {eventTest} from './competition'
@@ -30,43 +32,38 @@ export const how:Record<Kind,string>={
  ride:'Refusals cost 20, then 40. Each second over the time allowed costs 0.4.',
  combined:'Dressage penalties carry over to the cross-country the next day.',
  championship:'Speed round, team round and final. Each second behind the leader of the first costs half a fault.'}
-const table=[
- // speed, middle class, Grand Prix: height, purse and fee, then points of the Grand Prix.
- {h:[110,120,130],purse:[3500,6000,12000],fee:[30,50,90],pts:0},
- {h:[125,130,140],purse:[6000,10000,26000],fee:[80,120,260],pts:20},
- {h:[135,140,145],purse:[12000,20000,52000],fee:[150,220,480],pts:36},
- {h:[140,145,150],purse:[20000,36000,105000],fee:[240,350,850],pts:58},
- {h:[145,150,155],purse:[36000,62000,210000],fee:[340,520,1500],pts:84},
- {h:[145,150,160],purse:[55000,100000,500000],fee:[450,750,2500],pts:115}]
+// Height of the speed class, the middle class and the Grand Prix, then points of
+// the Grand Prix. What they pay and cost is in content/money.ts.
+const table=[{h:[110,120,130],pts:0},{h:[125,130,140],pts:20},{h:[135,140,145],pts:36},{h:[140,145,150],pts:58},{h:[145,150,155],pts:84},{h:[145,150,160],pts:115}]
 const middle:Kind[]=['clock','phases','jumpoff','phases','jumpoff','jumpoff']
 export const days=['Wednesday','Thursday','Friday','Saturday','Sunday']
 export const turned=(show:Show,season:number)=>(season+show.week)%2===1
 export function classes(show:Show):Class[]{
- const {level,legs}=show,t=table[level],at=places[show.place],has=(l:Show['legs'][number])=>legs.includes(l),list:Class[]=[]
+ const {level,legs}=show,t={...table[level],purse:purses[level],fee:level?[0,0,0]:starts},at=places[show.place],has=(l:Show['legs'][number])=>legs.includes(l),list:Class[]=[]
  if(has('ride')||has('combined')){
   const both=has('combined')
-  return [{kind:both?'combined':'ride',name:at.name,day:both?3:4,tall:110,purse:both?14000:9000,fee:both?160:120,points:0,need:110,stages:both?2:1}]
+  return [{kind:both?'combined':'ride',name:at.name,day:both?3:4,tall:110,purse:both?special.combined:special.ride,fee:40,points:0,need:110,stages:both?2:1}]
  }
  const names=coursesAt(at.site!),add=(kind:Kind,name:string,day:number,tall:number,purse:number,fee:number,points:number,stages=1,more:Partial<Class>={})=>list.push({kind,name,day,tall,purse,fee,points,need:tall,stages,...more})
  if(has('championship')){
-  add('speed',names[1].name,0,145,55000,450,40)
-  add('championship','The Championship',1,160,900000,0,230,3)
+  add('speed',names[1].name,0,145,special.speed,0,40)
+  add('championship','The Championship',1,160,special.championship,0,230,3)
   return list
  }
  const cup=has('nations')||has('nationsFinal'),even=show.week%2
  add('speed',names[1].name,has('derby')||cup?1:2,t.h[0],t.purse[0],t.fee[0],Math.round(t.pts*.35))
- if(cup)add('nations',has('nationsFinal')?'Nations Trophy Final':'Nations Trophy',2,level===5?155:150,has('nationsFinal')?800000:level===5?320000:200000,0,Math.round(t.pts*.8),2)
- if(has('bars'))add('bars','Six bars',3,level>4?170:level>3?165:160,level>4?70000:level>3?45000:20000,t.fee[0],Math.round(t.pts*.3),4,{need:t.h[1]})
+ if(cup)add('nations',has('nationsFinal')?'Nations Trophy Final':'Nations Trophy',2,level===5?155:150,has('nationsFinal')?special.nationsFinal:level===5?special.nations5:special.nations3,0,Math.round(t.pts*.8),2)
+ if(has('bars'))add('bars','Six bars',3,level>4?170:level>3?165:160,special.bars[level],t.fee[0],Math.round(t.pts*.3),4,{need:t.h[1]})
  // The Grand Prix of a small show rides the course of this class, so this one goes by the city.
  else add(middle[level]==='clock'&&even?'jumpoff':middle[level],level<2?'Prize of '+at.city:names[2].name,has('derby')?2:3,t.h[1],t.purse[1],t.fee[1],Math.round(t.pts*.5),(middle[level]==='jumpoff'||level===0&&even)?2:1)
  // Sunday belongs to everybody. Whoever has no horse for the Grand Prix rides one
  // of their own, over the other half of the ground plan.
- if(!level)add('jumpoff','Small Grand Prix',4,120,7000,60,0,2,{upto:125,draw:9})
+ if(!level)add('jumpoff','Small Grand Prix',4,120,t.purse[1],t.fee[1],0,2,{upto:125,draw:9})
  const final=has('bronzeFinal')?'bronze':has('silverFinal')?'silver':has('worldFinal')?'gold':undefined
  const tour:Tour|undefined=level<2?'bronze':level<4?'silver':has('gold')?'gold':undefined
- if(final)add('final',{bronze:'Bronze Tour Final',silver:'Silver Tour Final',gold:'World Final'}[final],4,{bronze:140,silver:150,gold:160}[final],{bronze:60000,silver:250000,gold:1200000}[final],0,{bronze:45,silver:90,gold:200}[final],2,{final})
- else add('grandprix',level<2?names[2].name:names[0].name,has('derby')?3:4,t.h[2],has('gold')?600000:t.purse[2],t.fee[2],has('gold')?130:t.pts,2,{...(tour?{tour}:{}),...(level?{}:{draw:2})})
- if(has('derby'))add('derby',names[3].name,4,145,level===4?120000:60000,600,Math.round(t.pts*.8))
+ if(final)add('final',{bronze:'Bronze Tour Final',silver:'Silver Tour Final',gold:'World Final'}[final],4,{bronze:140,silver:150,gold:160}[final],{bronze:special.bronze,silver:special.silver,gold:special.world}[final],0,{bronze:45,silver:90,gold:200}[final],2,{final})
+ else add('grandprix',level<2?names[2].name:names[0].name,has('derby')?3:4,t.h[2],has('gold')?special.gold:t.purse[2],t.fee[2],has('gold')?130:t.pts,2,{...(tour?{tour}:{}),...(level?{}:{draw:2})})
+ if(has('derby'))add('derby',names[3].name,4,145,Math.round(t.purse[2]*special.derby),0,Math.round(t.pts*.8))
  return list.sort((a,b)=>a.day-b.day)
 }
 // The course of one stage. The jump-off keeps the height of the class and is cut
@@ -93,6 +90,9 @@ export function phaseEnd(c:Course){
  let i=Math.round((c.g.length-2)*.52);while(c.g[i+1]?.part>1)i++
  return i
 }
+// What a horse pays to stand at a show: a box at a national one, abroad one entry
+// for everything, nothing at a championship.
+export const stableOf=(show:Show)=>places[show.place].land||!show.level?figures.box[0]:entries[show.level]
 // Riders of the show who start in this class, strongest last for the big ones.
 export type Row={id:number,h:string,r:Sheet[]}
 export type Sheets={rows:Row[],falls:Record<number,number>[]}
@@ -107,12 +107,15 @@ export function starters(w:World,line:Lineup,c:Class,seed:number,season:number,s
  // the others ride the same class with them or without them.
  return field.filter(q=>(q.cast?dice(seed,'start',season,show.id,index,q.cast):r)()<share)
 }
-export function sheets(w:World,show:Show,season:number,c:Class,place:number,line:Lineup,seed:number,build=0,hard=1,quota?:number[]):Sheets{
+// `level` is the strength of the other riders, see content/strength.ts.
+export function sheets(w:World,show:Show,season:number,c:Class,place:number,line:Lineup,seed:number,build=0,level=real,quota?:number[]):Sheets{
  const index=c.draw??place
  const at=places[show.place],grass=!at.sand&&!at.indoor,falls:Record<number,number>[]=[],big=show.level===5&&c.kind==='grandprix'||['final','championship','nations'].includes(c.kind)
  const grade=c.kind==='grandprix'||c.kind==='final'||c.kind==='championship'||c.kind==='nations'
+ // Everybody rides with dice of their own: a stronger field is the same day,
+ // ridden better, and nobody's round hangs on who went before.
  const r=dice(seed,'ride',season,show.id,index)
- const field=starters(w,line,c,seed,season,show,index,quota),own=(q:Rival,what:string)=>q.cast?dice(seed,what,season,show.id,index,q.cast):r,order=field.map(q=>({q,z:own(q,'draw')()})).sort((a,b)=>a.z-b.z).map(o=>({q:o.q,r:own(o.q,'ride')}))
+ const field=starters(w,line,c,seed,season,show,index,quota),own=(q:Rival,what:string)=>q.cast?dice(seed,what,season,show.id,index,q.cast):r,order=field.map(q=>({q,z:own(q,'draw')()})).sort((a,b)=>a.z-b.z).map(o=>({q:o.q,r:dice(seed,'ride',season,show.id,index,o.q.cast??o.q.id)}))
  const rows=order.map(({q,r}):Row=>{
   // The best horse is saved for the big class, the others do the rest.
   const h=q.cast&&q.cast!=='luana'&&show.level<2&&!at.land?green(q):grade&&q.cast?pick(q,show.place,own(q,'mount')):grade||q.h.length===1?q.h[0]:q.h[1+Math.floor(r()*(q.h.length-1))],out:Sheet[]=[]
@@ -121,7 +124,7 @@ export function sheets(w:World,show:Show,season:number,c:Class,place:number,line
    const course=courseOf(show,season,c,stage),land=!!at.land,tall=c.kind==='bars'?Math.min(200,c.tall+stage*10)-6:c.kind==='championship'?[150,155,160][stage]:c.kind==='derby'?146:c.tall
    const way=land?'field':patient(q,show.level)?'allowed':c.kind==='speed'||c.kind==='clock'||c.kind==='derby'||c.kind==='phases'||c.kind==='championship'&&!stage?'clock':(c.kind==='grandprix'||c.kind==='jumpoff')&&stage?'jumpoff':c.kind==='final'&&stage?'clock':'allowed'
    const split=c.kind==='phases'?1-(course.g[phaseEnd(course)]?along(course,phaseEnd(course)):.5):undefined
-   const sheet=round(q,h,{course,tall,way,big,grass,build,hard,split},r,falls[stage]??={})
+   const sheet=round(q,h,{course,tall,way,big,grass,build,level,split},r,falls[stage]??={})
    out.push(sheet)
    if(sheet[2])break
    if((c.kind==='grandprix'||c.kind==='jumpoff'||c.kind==='bars')&&sheet[0])break
