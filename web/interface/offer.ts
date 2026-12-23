@@ -5,24 +5,22 @@ import {trails} from '../../content/country'
 import type {Course} from '../../content/courses'
 import {lessons} from '../../content/lessons'
 import {challenge,goldTime} from '../../content/pace'
-import {answers,on} from '../app/actions'
+import {on} from '../app/actions'
 import {action} from '../app/flow'
 import {titleOf} from '../app/format'
 import {onRide} from '../app/ride/listen'
 import {begin} from '../app/ride/ride'
 import {app} from '../app/state'
 import {tr} from '../../content/text'
+import {mayFence} from './fence-again-page'
 export type Offer={text:string,act:string,again?:boolean,go?:()=>void}
 let ready:Offer|undefined
-// One fence again: the ride is taken up about eight seconds before it, with the
-// same horse, the same canter and the same line ("again" and the tick, see the
-// riding). It is practice. Classes that count against others, and lessons, which
-// send him back by themselves, stay with the whole round.
-export const fenceAgain={ride:(tick:number)=>app.lessonAt<0&&!app.round&&!app.course.entry&&answers('again'+tick)?'again'+tick:''}
+// One fence again, by the number of its jump in the round, see fence-again.ts.
+export const fenceAgain={ride:(n:number)=>mayFence(app.lastResult)?'fence'+n:''}
 // A round that was taken up on its way is practice, and is compared with none.
 const taken=new WeakSet<object>()
 export const practised=(ride:object)=>taken.has(ride)
-onRide({begin(run){if(run.s[0]>0)taken.add(run.rec)}})
+onRide({begin(run){if(run.from)taken.add(run.rec)}})
 // The same as a briefing does, without its page.
 function enter(c:Course,first?:typeof app.grandPrix){
  app.lessonAt=-1;app.round=undefined;app.grandPrix=first;app.course=c;app.briefFrom=c.circuit?'circuit':'home';app.rehearsal=false
@@ -40,10 +38,10 @@ const further=(like:Course,track:number):Offer=>{
  const site=(like.circuit!.site+1)%stops.length
  return {act:'offer',text:tr`On to ${stops[site].city}`,go:()=>travelOn(site,track,like)}
 }
-export type State={clear:boolean,done:boolean,time:number,place:number,gap?:number,fence?:{name:string,tick:number}}
+export type State={clear:boolean,done:boolean,time:number,place:number,gap?:number,fence?:{name:string,n:number}}
 export function offer(s:State):Offer{
  const c=app.course,q=app.round,out=app.outcome
- const once=s.fence?fenceAgain.ride(s.fence.tick):''
+ const once=s.fence?fenceAgain.ride(s.fence.n):''
  const repeat=():Offer=>once?{act:once,text:tr`Ride fence ${s.fence!.name} again`}:{act:'start',text:tr`Again`,again:true}
  const pick=():Offer=>{
   if(app.lessonAt>=0){

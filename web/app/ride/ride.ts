@@ -5,6 +5,7 @@ import {Happens} from '../../../content/ride-events'
 import {bestKey,type Ride} from '../../vault'
 import {segment} from '../../../content/field'
 import {challenge,goldTime} from '../../../content/pace'
+import type {Course} from '../../../content/courses'
 import {award,type Award} from '../../awards'
 import {arenasOf} from '../../career'
 import {advance} from '../../competition'
@@ -39,6 +40,7 @@ import {app,motion} from '../state'
 import {finish,televised,verdict} from '../../interface/finish'
 import {aids,caption,hudView,notify} from './hud'
 import {tell} from './listen'
+import {fenceEnds,fenceRow,fencing,quick} from '../../interface/fence-again-page'
 import {groundEvent} from './replay'
 // A restart goes straight back to the start. The opening shot is for the
 // first look at a course.
@@ -81,21 +83,24 @@ function aidsNow(){
 // A finished round from one moment on, with the rider in the saddle again. The
 // horse canters on after a short count. It is practice and counts for nothing.
 export function fromHere(ride:Ride,tick:number){
- page('riding');app.pausedSteps=[];app.course=ride.c;app.horse=ride.horse
- app.run=takeUp(coreOf(ride.version),ride,tick)
+ practise(takeUp(coreOf(ride.version),ride,tick),ride.c,ride.horse)
+ notify(tr`Practice from here. This round does not count.`,3)
+}
+// Puts the rider into the saddle of a ride that is under way.
+export function practise(run:Run,course:Course,horse:number){
+ page('riding');app.pausedSteps=[];app.course=course;app.horse=horse;app.run=run
  app.modeHint='';app.streak=0;app.asked=-1;app.aidOn=carried();quality();prepareRide(app.course,app.horse);app.cam=0;app.hud=true;app.view.reset()
  app.target=undefined;app.ghost=app.ghostPose=undefined;app.opening=false
  hudView();tell.begin(app.run,app.course);el('card').hidden=true
  app.carry=0;app.startWait=true;app.lastView=0;app.tickTime=0;app.grace=1500
- notify(tr`Practice from here. This round does not count.`,3)
 }
 export function pause(reason=''){
  if(app.screen==='riding')app.pausedSteps=input.steps.slice()
  page('pause','riding')
- const d=app.run.judge
+ const d=app.run.judge,fence=fenceRow()
  panel(tr`Paused`,titleOf(app.course),`<div class="stats">${stat(tr`Time`,time(app.run.s[26]))}${stat(d?tr`Score`:tr`Faults`,d?app.run.score.toFixed(2)+'%':String(+app.run.s[27].toFixed(1)))}</div>
  ${reason?'<p>'+reason+'</p>':''}${d&&!d.done?'<p class="now">'+say(d.m.name)+'. '+spoken(d.m.aid)+'.</p>':''}
- <div class="list">${app.course.entry?'':row('retry',tr`Restart`,'')}${app.lessonAt>=0?row('skip',tr`Skip this lesson`,''):''}${row('guide',tr`Course guide`,'')}${row('line',app.run.follow?tr`Steer it yourself`:tr`Follow the line for me`,'')}${d?row('omit',tr`Skip this movement`,tr`Scores zero`):''}${row('photo',tr`Photo mode`,'')}${d||app.lessonAt>=0?'':row('aids',tr`Assists`,'',aidsName())}${row('settings',tr`Settings`,'')}${app.lessonAt<0?row('retire',tr`Retire`,''):''}${app.course.entry?'':row('leave',tr`Main menu`,'')}</div>`,primary('continue',tr`Continue`),false,'')
+ <div class="list">${fence?row(fence.act,fence.name,''):''}${app.course.entry?'':row('retry',fencing()?tr`Ride the whole round`:tr`Restart`,'')}${app.lessonAt>=0?row('skip',tr`Skip this lesson`,''):''}${row('guide',tr`Course guide`,'')}${row('line',app.run.follow?tr`Steer it yourself`:tr`Follow the line for me`,'')}${d?row('omit',tr`Skip this movement`,tr`Scores zero`):''}${row('photo',tr`Photo mode`,'')}${d||app.lessonAt>=0?'':row('aids',tr`Assists`,'',aidsName())}${row('settings',tr`Settings`,'')}${app.lessonAt<0&&!fencing()?row('retire',tr`Retire`,''):''}${app.course.entry?'':row('leave',tr`Main menu`,'')}</div>`,primary('continue',tr`Continue`),false,'')
 }
 export function resume(){
  page('riding');input.steps=app.pausedSteps.slice();app.pausedSteps=[];hudView();el('card').hidden=true;app.startWait=true;app.carry=0;app.lastView=0
@@ -107,7 +112,7 @@ function countIn(ms:number){
  if(!app.grace){e?.remove();return}
  if(!e){e=document.createElement('div');e.id='count';e.setAttribute('role','status');ui.append(e)}
  // A lesson waits longer, so that a sentence can be read. Only the last three count.
- const n=app.grace>1500?'':String(Math.ceil(app.grace/500))
+ const n=app.grace>1500||app.grace<=quick()?'':String(Math.ceil(app.grace/500))
  if(e.textContent!==n)e.textContent=n
 }
 // A fence met well enough that nobody has to say anything.
@@ -151,6 +156,7 @@ function pulse(){
 }
 const earn=(id:Award)=>{if(award(id))app.earned.push(id)}
 export function endRide(retired=false){
+ if(fenceEnds())return
  app.lastResult=app.run.finish(retired?6:0)
  tell.end(app.lastResult,app.run)
  const r=app.lastResult.result

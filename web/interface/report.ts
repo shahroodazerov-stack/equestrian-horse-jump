@@ -23,8 +23,9 @@ import {loadCore} from '../riding-core'
 import {judgeJump,ranked} from '../show'
 import {announce,btn,legend,ui} from '../ui'
 import type {Ride} from '../vault'
-import {account,runUp,type Account,type Jump,type Section} from './account'
+import {account,type Account,type Jump,type Section} from './account'
 import {another,offer,practised} from './offer'
+import {fenced,mayFence} from './fence-again-page'
 import {plan,type Fell} from './plan'
 import {cm,perMinute,speak,trainer,type Said} from './trainer'
 import {near,phrase,words as called} from './verdict'
@@ -94,15 +95,16 @@ function figures(q:Sheet,all:boolean,own?:ReturnType<typeof career.after>){
 const distance=(j:Jump)=>j.off===undefined?'':Math.abs(j.off)<near?tr`right`:j.off<0?tr`${cm(j.off)} deep`:tr`${cm(j.off)} long`
 const spare=(v:number|undefined)=>v===undefined?'':v<0?tr`touched`:cm(v)
 const wrong=(j:Jump)=>j.faults>0||['stop','out','hit'].includes(j.word)
-function rows(a:Account,version:number){
+function rows(a:Account,ride:Ride){
  // Front and back are only told apart once the riding reports both.
- const both=version>=22,least=(j:Jump)=>{const l=[j.fore,j.hind].filter((v):v is number=>v!==undefined);return l.length?Math.min(...l):undefined}
- const one=(j:Jump)=>{
+ const both=ride.version>=22,least=(j:Jump)=>{const l=[j.fore,j.hind].filter((v):v is number=>v!==undefined);return l.length?Math.min(...l):undefined}
+ const more=mayFence(ride)
+ const one=(j:Jump,n:number)=>{
   const bad=wrong(j),call=j.word==='right'||j.word==='deep'||j.word==='long'?'':say(called[j.word]),why=phrase(j.why)
   // The fall itself stands where the room would be.
   const fell=j.word==='rail',room=(v:number|undefined)=>fell&&v!==undefined&&v<0?`<strong class="fell">${say(called.rail).toLowerCase()}</strong>`:spare(v)
   const text=[distance(j),j.pace===undefined?'':tr`${perMinute(j.pace)} metres a minute`,call,why].filter(Boolean).join(', '),note=[fell&&(both?Math.min(j.fore??9,j.hind??9):least(j)??9)<0&&why?'':call,why].filter(Boolean).join('. ')
-  return `<button class="fencerow${bad?' bad':j.good?'':' odd'}" data-act="${bad?'inspect':'moment'}${Math.max(0,(j.lift?.tick??j.tick)-(bad?125:160))}" data-index="${j.index}" aria-label="${tr`Fence ${j.fence}`}: ${text}"><b>${j.fence}</b><span>${distance(j)}</span><span>${j.pace===undefined?'':perMinute(j.pace)}</span>${both?`<span>${room(j.fore)}</span><span>${room(j.hind)}</span>`:`<span>${room(least(j))}</span>`}<em>${note}</em></button>`
+  return `<div class="fenceline"><button class="fencerow${bad?' bad':j.good?'':' odd'}" data-act="${bad?'inspect':'moment'}${Math.max(0,(j.lift?.tick??j.tick)-(bad?125:160))}" data-index="${j.index}" aria-label="${tr`Fence ${j.fence}`}: ${text}"><b>${j.fence}</b><span>${distance(j)}</span><span>${j.pace===undefined?'':perMinute(j.pace)}</span>${both?`<span>${room(j.fore)}</span><span>${room(j.hind)}</span>`:`<span>${room(least(j))}</span>`}<em>${note}</em></button>${more?`<button class="fencemore" data-act="fence${n}" aria-label="${tr`Ride fence ${j.fence} again`}">${tr`Ride`}</button>`:''}</div>`
  }
  return `<div class="fencerows${both?' both':''}"><div class="fencehead" aria-hidden="true"><span></span><span>${tr`Distance`}</span><span>${tr`Pace`}</span>${both?`<span>${tr`In front`}</span><span>${tr`Behind`}</span>`:`<span>${tr`To spare`}</span>`}<span></span></div>${a.jumps.map(one).join('')}</div>`
 }
@@ -132,22 +134,25 @@ export function report(){
  const headline=r.status===Ends.Retired?tr`Retired`:r.status!==1?lesson>=0?tr`Once more`:tr`Eliminated`:r.score?counted(+r.score.toFixed(2),'fault'):tr`Clear`
  const where=lesson>=0?`${lessonTitle(lesson)}. ${lessons[lesson].name}`:c.circuit||c.land?`${titleOf(c)}, ${townOf(c)}`:titleOf(c),who=entryName(c,app.horse)
  const said=sentence(q),fault=a.jumps.find(wrong),v=rivalry()
- const next=own?undefined:offer({clear:a.clear,done:a.done,time:r.time,place:v.place??0,gap:v.gap,...(fault?{fence:{name:fault.fence,tick:runUp(a.jumps,fault)}}:{})})
+ const next=own?undefined:offer({clear:a.clear,done:a.done,time:r.time,place:v.place??0,gap:v.gap,...(fault?{fence:{name:fault.fence,n:a.jumps.indexOf(fault)}}:{})})
  // After the first course: how strong the others should be, and why.
  const first=own||session||q.filed?undefined:levelOffer(a,ride,lesson)
- const more=next&&another(next)
+ // Three right in a row at the fence that fell: now the whole round.
+ const again=fenced(ride),through=again&&again.row>2&&next?.act.startsWith('fence')
+ const more=through?'':next&&another(next)
  // The career keeps its own buttons and tells its news above them.
  const notes=(own?.body.match(/<p class="noteline">.*?<\/p>/g)??[]).join('')
  const board=session?standings(session):out?leaders(out):own?.body??''
- const parts:[string,string][]=[[tr`Fences`,a.jumps.length?rows(a,ride.version):''],[tr`Time`,c.mode===2?fieldReport(ride)||clock(a):clock(a)],[session||out||own?tr`Standings`:'',board]].filter((q):q is [string,string]=>!!q[0]&&!!q[1])
+ const parts:[string,string][]=[[tr`Fences`,a.jumps.length?rows(a,ride):''],[tr`Time`,c.mode===2?fieldReport(ride)||clock(a):clock(a)],[session||out||own?tr`Standings`:'',board]].filter((q):q is [string,string]=>!!q[0]&&!!q[1])
  part=Math.min(part,Math.max(0,parts.length-1))
  const speech=said?`<blockquote>${first?.said??said.text}<cite>${tr`${trainer}, trainer`}</cite></blockquote>`:''
- const earned=app.earned.map(id=>`<p class="earned"><b>${awards[id][0]}</b>${awards[id][1]}</p>`).join(''),words=`<div class="spoken">${speech}${notes&&!whole?notes:''}${earned}${first&&!whole?first.text:''}</div>`
+ const practice=again?.text?`<p class="noteline">${again.text}</p>`:''
+ const earned=app.earned.map(id=>`<p class="earned"><b>${awards[id][0]}</b>${awards[id][1]}</p>`).join(''),words=`<div class="spoken">${speech}${practice}${notes&&!whole?notes:''}${earned}${first&&!whole?first.text:''}</div>`
  // Out of the archive the way back leads there, also after a replay.
  const filed=!!q.filed;if(filed)app.backPage='archive'
  const leave=c.entry?'':btn(filed?'back':'home',`<i>${legend.back}</i>${filed?tr`Replays`:tr`Main menu`}`,'crumb')
- const small=(more?btn(more,tr`Ride again`,'link'):'')+(parts.length?btn('whole',whole?tr`Less`:tr`The whole report`,'link'):'')+(ride.steps.length?btn('last',tr`Replay`,'link'):'')+(app.rehearsal&&c.mode===2&&!own?btn('practicebrief',tr`Practice options`,'link'):'')+(c.circuit&&!own?btn('circuit',tr`Choose a class`,'link'):'')
- const offered=own?own.actions:`<button class="primary" data-act="${first?.act??next!.act}" data-first>${first?.button??next!.text}</button>`
+ const small=(through?btn(next!.act,next!.text,'link'):'')+(more?btn(more,tr`Ride again`,'link'):'')+(parts.length?btn('whole',whole?tr`Less`:tr`The whole report`,'link'):'')+(ride.steps.length?btn('last',tr`Replay`,'link'):'')+(app.rehearsal&&c.mode===2&&!own?btn('practicebrief',tr`Practice options`,'link'):'')+(c.circuit&&!own?btn('circuit',tr`Choose a class`,'link'):'')
+ const offered=own?own.actions:`<button class="primary" data-act="${through?another({text:'',act:''})||'start':first?.act??next!.act}" data-first>${through?tr`Ride the whole round`:first?.button??next!.text}</button>`
  const top=`<header><div><h2>${headline}</h2><p class="kicker">${practised(ride)?tr`Practice.`+' ':''}${where}. ${who}.</p></div>`
  ui.innerHTML=`<div class="cover panel over report${whole?' whole':''}"><section class="sheet paper">${whole?`${top}${figures(q,true,own)}${words}</header><div class="body evidence">${c.mode===1||!a.line.length?'':drawing(q)}<div class="columns">${parts.length>1?`<div class="tabs" data-main>${parts.map((k,i)=>`<button class="tab${i===part?' active':''}" data-act="part${i}" aria-pressed="${i===part}">${k[0]}</button>`).join('')}</div>`:''}<div class="column">${parts[part]?.[1]??''}</div></div></div>`:`${top}${figures(q,false,own)}</header><div class="body">${words}</div>`}<footer class="bar"><div class="actions">${offered}</div><div class="also">${small}${leave}</div></footer></section></div>`
  announce([headline,where,said?.text].filter(Boolean).join('. '))

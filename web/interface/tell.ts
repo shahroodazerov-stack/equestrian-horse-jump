@@ -8,6 +8,7 @@ import type {RideEvent} from '../sim'
 import {ui} from '../ui'
 import {aidsOf} from './aids'
 import {lessonFrame} from './lesson-page'
+import {fenceFrame} from './fence-again-page'
 import {fenceBox,follower,numberBox,pairBox,type Box} from './beside'
 import {falls,judge,liftOf,phrase,words,type Judged} from './verdict'
 import {say,tr} from '../../content/text'
@@ -56,7 +57,7 @@ function hers(cue:string){
 }
 // After the frame is drawn, from its own camera.
 export function stand(dt:number){
- lessonFrame()
+ lessonFrame();fenceFrame()
  const hud=document.getElementById('hud'),run=app.run
  if(!hud||hud.hidden)return
  const w=document.getElementById('word'),prompt=document.getElementById('prompt'),text=hers(document.getElementById('cue')?.innerHTML??'')
