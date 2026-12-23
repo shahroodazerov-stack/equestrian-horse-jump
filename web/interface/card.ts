@@ -10,6 +10,7 @@ import {lookOf} from '../wardrobe'
 import {colours,entrant,entryName,mountOf,ordinal,time,titleOf,townOf} from '../app/format'
 import {app} from '../app/state'
 import {lessonTitle} from '../coach'
+import {order,programs} from '../competition'
 import {twoRounds} from '../show'
 import {watch} from './ahead'
 import {leader} from './gap'
@@ -24,7 +25,18 @@ function pair(){
  const best=c.entry?0:life?.places[c.id]??0
  return {horse:tr`${name}, ${small(say(coat(lookOf(mountOf(c,app.horse)).horse.coat).label))}`,done:best===1?tr`They have won here.`:best?tr`Best so far here: ${ordinal(best)}.`:''}
 }
+// Before the last round of a championship: who can still win it. A rail is what
+// a round can turn, so everybody within one of the lead still can.
+function still(){
+ const q=app.round,stages=q&&programs.find(p=>p.id===q.id)?.stages
+ if(!q||!stages||!q.stage||q.stage<stages.length-1||app.course.mode===1)return ''
+ const rows=order(q).filter(r=>!r.out),me=rows.find(r=>r.player),lead=rows[0],next=rows[1];if(!me||!next)return ''
+ const near=rows.filter(r=>r.total<=lead.total+4+1e-6).length,far=(a:number)=>+a.toFixed(2)
+ if(me===lead)return next.total===me.total?tr`You lead, level with ${next.name}. The last round decides.`:tr`You lead. ${next.name} is ${far(next.total-me.total)} behind.`
+ return me.total<=lead.total+4+1e-6?tr`${near} are within one rail of the lead. You are ${far(me.total-lead.total)} behind ${lead.name}.`:tr`${lead.name} leads. You are ${far(me.total-lead.total)} behind.`
+}
 export function needs(){
+ const last=still();if(last)return last
  const c=app.course,first=leader()
  if(first)return first.own?tr`To beat: your best round, ${watch(first.time)}.`:tr`${first.name} leads. To win, stay clear and under ${watch(first.time)}.`
  if(c.mode===1)return ''

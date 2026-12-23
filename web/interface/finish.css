@@ -31,7 +31,8 @@
 .tvrows{position:relative;height:calc(var(--row)*var(--rows));background:var(--tv);overflow:hidden}
 .tvno{position:absolute;z-index:2;left:0;top:calc(var(--row)/1.1*var(--slot));width:2.8em;height:calc(var(--row)/1.1);display:grid;place-items:center end;padding-right:.55em;font-weight:660;font-size:1.1em;font-style:normal;color:#fff;mix-blend-mode:difference}
 .tvrow{position:absolute;inset:0 0 auto;height:var(--row);padding:0 1.1em 0 3.5em;transform:translateY(calc(var(--row)*var(--slot)));transition:transform .5s cubic-bezier(.5,0,.15,1);box-shadow:inset 0 -1px #fbf6ea14}
-.tvrow .flag{display:contents}
+.tvrow .flag{grid-column:1}.tvrow b{grid-column:2}.tvrow .horse{grid-column:3}.tvrow .n{grid-column:4}.tvrow .t{grid-column:5}
+.tvrow .flag{display:grid}
 .tvrow img{width:1.5em;height:1em;object-fit:cover}
 .tvrow b{font:540 1.2em/1.25 var(--serif);letter-spacing:-.008em;overflow:hidden;text-overflow:ellipsis}
 .tvrow .horse{color:#d9d1c1;overflow:hidden;text-overflow:ellipsis;font-weight:470}
