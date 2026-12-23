@@ -1,0 +1,118 @@
+// The fixed viewpoints of the yard. They never move, so that two pictures
+// taken on different days can be laid side by side.
+import * as T from 'three'
+import type {Stage,Lens} from '../../web/yard/barn/stage'
+import type {Loose} from '../../web/yard/loose'
+import type {Horse} from '../../content/wardrobe'
+import {box,doorLens,greeting,type Box} from '../../web/yard/barn/door'
+import {thing,loadThings} from '../../web/yard/barn/things'
+import type {Manner} from '../../web/yard/hands'
+import {groom,type Groom} from '../../web/yard/barn/groom'
+const clamp=(x:number)=>Math.max(0,Math.min(1,x))
+import {gate,type Gate} from '../../web/yard/barn/gate'
+import {lead} from '../../web/yard/barn/lead'
+import {feed} from '../../web/yard/barn/feed'
+type Fields=Record<string,string>
+type Show=(t:number,cut:boolean)=>Lens
+export async function fixed(set:Stage){
+ const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),h=set.heading
+ // From the frame of the horse into the barn.
+ const world=(p:T.Vector3)=>p.applyAxisAngle(V(0,1,0),h)
+ let horse:Loose|undefined,stall:Box|undefined,work:{dispose:()=>void}|undefined
+ await loadThings()
+ const manner=(f:Fields):Manner=>({itch:'withers',tickle:'belly',door:(f.door??'comes') as Manner['door'],lively:Number(f.lively??.5),greed:Number(f.greed??.6),pull:.5,ease:.5,startles:f.startles?f.startles.split('+'):[],...(f.pull?{pull:Number(f.pull)}:{}),...(f.itch?{itch:f.itch as Manner['itch']}:{}),...(f.tickle?{tickle:f.tickle as Manner['tickle']}:{})})
+ const bring=(look:Horse,f:Fields)=>{
+  if(horse){set.world.remove(horse.root);set.horses.length=0}
+  stall?.dispose();stall=undefined;work?.dispose();work=undefined
+  // A foal of so many weeks, by its measures: trunk, depth, width, neck, head, ear, leg, bone.
+  const b=f.build?.split('/').map(Number)
+  horse=set.add(look,{seed:Number(f.seed??3),lively:Number(f.lively??.5)},b?{trunk:[b[0],b[1],b[2]],neck:b[3],head:b[4],ear:b[5],leg:b[6],bone:b[7]}:undefined)
+  if(f.bare!=='1')horse.head.add(thing('collar',f.leather??'oak'))
+  return horse
+ }
+ const orbit=(at:T.Vector3,turn:number,rise:number,far:number)=>{const a=turn*Math.PI/180,b=rise*Math.PI/180;return at.clone().add(V(far*Math.cos(b)*Math.cos(a),far*Math.sin(b),far*Math.cos(b)*Math.sin(a)))}
+ // The brush of a groom who knows the job: down the neck and over the
+ // shoulder, with the hair, lifted on the way back.
+ const strokes=(where:string,t:number)=>{
+  const lanes:Record<string,number[][]>={neck:[[1.00,1.93,.72,1.62],[.98,1.80,.74,1.46],[.86,1.80,.60,1.50],[.84,1.62,.60,1.28],[.66,1.62,.44,1.34],[.62,1.40,.50,1.05]],withers:[[.62,1.66,.30,1.55],[.52,1.63,.22,1.52]],belly:[[.30,1.10,-.10,1.02],[.10,1.06,-.35,1.02]],back:[[.25,1.48,-.35,1.44],[.15,1.36,-.40,1.34]]}
+  // Pick out a foot: short scrapes from heel to toe.
+  if(where.startsWith('foot')){const k=Number(where[4]),u=(t/.55)%1,fore=k%2===1;return {p:V((fore?.70:-.70)+(t<2.2?0:.04-.09*u),t<2.2?.22:0,(k<2?-1:1)*.15),down:true}}
+  if(where.startsWith('leg')){const k=Number(where[3]),u=clamp((t-1.6)/2.4);return {p:V((k%2?.66:-.78),.80-.72*u,(k<2?-1:1)*.19),down:true}}
+  const own=lanes[where]??lanes.neck,beat=.80,n=Math.floor(t/beat),u=t/beat-n,[x0,y0,x1,y1]=own[Math.floor(n/2)%own.length],on=u<.68,k=on?u/.68:1-(u-.68)/.32,e=k*k*(3-2*k)
+  return {p:V(x0+(x1-x0)*e,y0+(y1-y0)*e,-.22),down:on}
+ }
+ return {
+  async groom(look:Horse,f:Fields):Promise<Show>{
+   const l=bring(look,f),g:Groom=groom(set,l,set.light!,manner(f),{soil:Number(f.soil??.8),...(f.bearing?{heading:-Number(f.bearing)*Math.PI/180}:{})}),hand={x:0,y:0,down:false,on:true};work=g;g.take((f.tool??'dandy') as never)
+   let clock=0
+   return t=>{
+    while(clock<t-1e-4){const q=strokes(f.where??'neck',clock),b=f.back==='1';if(clock===0)g.step(1/60,hand,16,9);const [x,y]=g.screen(b?strokes(f.where??'neck',1e3-clock).p:q.p);hand.x=Math.max(-.99,Math.min(.99,x));hand.y=Math.max(-.99,Math.min(.99,y));hand.down=q.down&&Math.abs(x)<1&&Math.abs(y)<1;g.step(1/60,hand,16,9);clock+=1/60;if(f.log==='2'&&Math.round(clock*60)%12===1)console.log(JSON.stringify([+clock.toFixed(2),[x,y].map(v=>+v.toFixed(2)),g.state.holding,g.state.region,g.state.lifted,g.last?.rest.toArray().map(v=>+v.toFixed(2)),g.last?.leg]))}
+    if(f.log)console.log(JSON.stringify([hand,g.state,g.deed(),g.hand.root.visible,g.hand.root.matrix.elements.slice(12,15)]))
+    if(f.close){const at=V(0,.03,0).applyMatrix4(g.hand.root.matrix),e=g.hand.root.matrix.elements,out=V(e[4],e[5],e[6]),up=V(-e[8],-e[9],-e[10]),by=V(e[0],e[1],e[2]),a=Number(f.close)*Math.PI/180;return {from:at.clone().addScaledVector(out,.38).addScaledVector(up,.30*Math.cos(a)).addScaledVector(by,.30*Math.sin(a)),to:at,fov:34,open:.002}}
+    return {...g.lens,from:g.lens.from.clone(),to:g.lens.to.clone()}
+   }
+  },
+  async door(look:Horse,f:Fields):Promise<Show>{
+   const l=bring(look,f),b=stall=box(set),m=manner(f),lens=doorLens(b);b.shade(l);b.open(Number(f.open??0))
+   return t=>{set.ground(l,l.pose(t,greeting(b,m,lens.from,Number(f.since??t))));return {...lens,from:lens.from.clone(),to:lens.to.clone()}}
+  },
+  async feed(look:Horse,f:Fields):Promise<Show>{
+   const l=bring(look,f),g=feed(set,l,manner(f),{...(f.bearing?{heading:-Number(f.bearing)*Math.PI/180}:{})}),hand={x:0,y:0,down:false,on:true};work=g;let clock=0
+   // Two armfuls of hay, two scoops of oats, one of balancer.
+   const plan=(f.plan??'hay+hay+oats+oats+balancer').split('+') as ('hay'|'oats'|'balancer')[],each=2.1
+   return t=>{
+    while(clock<t-1e-4){
+     const n=Math.floor((clock-.5)/each),u=((clock-.5)/each-n)*each,k=clock>.5?plan[n]:undefined
+     if(k){const a=g.spots[k],b=g.spots.manger,v=clamp((u-.55)/.75),p=a.clone().lerp(b,v*v*(3-2*v)),[x,y]=g.screen(p);hand.x=x;hand.y=y;hand.down=u>.3&&u<1.45}else if(!(f.treat&&clock>Number(f.at??20))){hand.down=false;hand.x+=(.9-hand.x)*.05;hand.y+=(-.9-hand.y)*.05}
+     if(f.treat&&clock>Number(f.at??20)){if(!g.state.treat)g.offer(f.treat);const [x,y]=g.screen(g.nose());hand.x+=(x-hand.x)*.05;hand.y+=(y-hand.y)*.05}
+     g.step(1/60,hand,16,9);clock+=1/60
+    }
+    if(f.log)console.log(JSON.stringify([g.state,g.deed()]))
+    return {...g.lens,from:g.lens.from.clone(),to:g.lens.to.clone()}
+   }
+  },
+  async lead(look:Horse,f:Fields):Promise<Show>{
+   const l=bring(look,f),g=await lead(set,l,manner(f)),hand={x:0,y:Number(f.y??.1),down:true,on:true};work=g;let clock=0
+   return t=>{
+    // Somebody who knows how: walks, and stands when the horse stands.
+    while(clock<t-1e-4){const s=g.state;hand.down=clock>.6&&(f.bad==='1'||!s.fright);g.step(1/60,hand);clock+=1/60;if(f.log==='2'&&Math.round(clock*60)%30===1)console.log(JSON.stringify([+clock.toFixed(1),s.phase,s.fright??'',...[s.horse,s.pace,s.me,s.mine,s.going,s.square,s.tight,s.head].map(v=>+v.toFixed(2))]))}
+    if(f.close){const at=V(0,.03,0).applyMatrix4(g.hand.matrix),a=Number(f.close)*Math.PI/180,r=at.clone().sub(g.lens.from).normalize(),side=r.clone().cross(V(0,1,0)).normalize();return {from:at.clone().addScaledVector(r,-.42*Math.cos(a)).addScaledVector(side,.42*Math.sin(a)).add(V(0,Number(f.up??.12),0)),to:at,fov:40,open:.002}}
+    if(f.log)console.log(JSON.stringify([g.door,g.way.length,g.deed()]))
+    return {...g.lens,from:g.lens.from.clone(),to:g.lens.to.clone()}
+   }
+  },
+  async gate(look:Horse,f:Fields):Promise<Show>{
+   const l=bring(look,f),g:Gate=await gate(set);work=g
+   const far=Number(f.far??1.2),place=g.middle.clone().addScaledVector(g.u,-far).addScaledVector(g.v,.3).setY(0),heading=Math.atan2(-g.u.z,g.u.x)
+   return t=>{
+    g.light(place);const from=g.middle.clone().addScaledVector(g.u,-far-Number(f.behind??1.6)).addScaledVector(g.v,Number(f.side??-.85)).setY(1.64);g.eye(from)
+    set.ground(l,l.pose(t,{place,heading,level:.4}));return {from,to:from.clone().addScaledVector(g.u,3).addScaledVector(g.v,Number(f.aim??.9)).setY(1.4),fov:52,open:.006}
+   }
+  },
+  async pair(look:Horse,f:Fields):Promise<Show>{
+   const l=bring(look,f)
+   return t=>{
+    const to=V(.16,1.22,0),lens={from:world(orbit(to,Number(f.turn??58),Number(f.rise??2.5),Number(f.far??6.1))),to:world(to),fov:31,open:.030}
+    const eye=f.look==='me'?lens.from.clone():undefined
+    set.ground(l,l.pose(t,{heading:h,look:eye,heed:eye?Number(f.heed??1):0,level:Number(f.level??0),doze:Number(f.doze??0)}))
+    return lens
+   }
+  },
+  async head(look:Horse,f:Fields):Promise<Show>{
+   const l=bring(look,f)
+   return t=>{
+    const w={heading:h,level:Number(f.level??0),lip:Number(f.lip??0),chew:Number(f.chew??0),stretch:Number(f.stretch??0),pin:Number(f.pin??0),doze:Number(f.doze??0)},c=l.pose(t,w);set.ground(l,c)
+    const to=V(1.20,1.80,0).applyMatrix4(c.face)
+    return {from:world(orbit(to,Number(f.turn??52),Number(f.rise??2),Number(f.far??2.25))),to:world(to),fov:30,open:.018}
+   }
+  },
+  async low(look:Horse,f:Fields):Promise<Show>{
+   const l=bring(look,f)
+   return t=>{
+    const to=V(.35,.85,0),point=world(V(Number(f.x??1.25),Number(f.y??.02),Number(f.z??0)))
+    set.ground(l,l.pose(t,{heading:h,reach:point,near:Number(f.near??1),chew:Number(f.chew??0)}))
+    return {from:world(orbit(to,Number(f.turn??70),Number(f.rise??4),Number(f.far??5.4))),to:world(to),fov:31,open:.02}
+   }
+  }
+ }
+}

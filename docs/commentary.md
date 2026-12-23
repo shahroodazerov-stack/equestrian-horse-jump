@@ -1,0 +1,79 @@
+# The commentary
+
+Two people sit at the microphone. Fergal Dunmore calls what happens. Isolde Farrant rode at this level and says why it happened. Both are invented, and no line names a real rider, horse, company or federation.
+
+Every sentence is a row in a table. Nothing is made up during a ride: a sentence can only be chosen when all its conditions are known and true, and what is not known stays unsaid. That is the first rule of the whole thing.
+
+## How a sentence is chosen
+
+1. `web/show/moments.ts` turns a ride into moments: the start, four strides out, take-off, a rail, a landing, a refusal, the finish.
+2. The caller of the commentary gives it a `Situation`, which is plain data: the show, the class, the board so far, the rider, the horse. Everything in it that is optional may be left out.
+3. `web/show/facts.ts` works out about two hundred facts from the course, the situation and the moments. Examples: `why` (the reason of the last fault), `nusual` (the strides most of them rode there today), `left` (jumps to go).
+4. `web/show/commentary.ts` decides if there is time, and for what, and picks a line by weight, by the number of its conditions and by dice. The seed, the situation, the memory and the moments always give the same words, whether the moments arrive tick by tick or all at once.
+
+`talk.hear(moments, tick)` is all that a ride needs. `talk.enter(seconds)` is the walk in, `talk.after(seconds)` the pause after the finish, `talk.open(seconds)` the first words of a class. `talk.said` holds every sentence with its first and last tick.
+
+## When nobody speaks
+
+- From half a second before the take-off to the landing. A sentence that would run into it is not begun, or is cut when the pace has changed.
+- When the moment has passed. A word about a landing comes at once or not at all.
+- In the last line of a clear round.
+- When enough has been said. An ordinary round has speech in 35 to 50 percent of its time, a clear one in less.
+
+A refusal, a fall and the finish interrupt. A rail does not: it is said in the first gap, and if two fell in one combination they are said together.
+
+## Never twice
+
+`Memory` goes from round to round. In one class no line comes twice. In one round no topic comes twice, and a topic with `!` comes once in a class. The first two words of a sentence are blocked for three and a half minutes. `nextClass(memory)` starts a new class and remembers the last 600 lines, which then come only when nothing fresher fits.
+
+A replay says the same words only when it gets the memory as it was before that round. Keep a `structuredClone` of it, or keep `talk.said`.
+
+## How to add a line
+
+Lines live in `web/show/lines/en/`. Find the group and add a row:
+
+```ts
+...expert('why',{
+ t99:['{She} asked for a stride that was not there, and {he} did it anyway.',{...down,why:'early'},'early'],
+})
+```
+
+The row holds the text, the conditions, the topic and, seldom, a weight. The key has to be new in its group, because the id (`why.et99`) is what the memory keeps and what a recorded voice will be named after. Never give an old id to a new sentence.
+
+- **Conditions** are facts. A number wants that number, `[2,5]` a range with both ends, a list of words one of them. `is:f=>…` is for everything else. Whatever the sentence claims needs a condition, also when it seems obvious.
+- **Slots.** `{Strides}` says the number as a word and with a capital, `{pos:th}` makes it third, `{up:one}` keeps one decimal, `{leadBy:gap}` brings its own unit. An open slot makes the line impossible, so a slot is a condition too.
+- **People.** `{she} {her} {hers} {herself}` is always the rider and `{he} {him} {his} {himself}` always the horse. The words follow the pronoun of the rider and the sex of the horse. `{she} know{s}` gives they know. `web/show/pronouns.ts` holds the first names, and a name that is not in it gives they.
+- **Two voices.** ` | ` hands over to the other one. Both halves are one unit and need one gap. In the walk in it has to fit into seven seconds.
+- **Topic.** Lines that tell the same thing share a topic, also across groups. Without one, a horse is nine years old three times in one round.
+
+What a sentence should sound like: somebody who has ridden, talking to somebody who has watched before. No stacked adjectives, no exclamation marks, no puns, nothing that could be said about tennis. Some lines have two words.
+
+After that run the tests below. If the sentence makes a new kind of claim, write a rule for it in `tests/show/rules.ts`.
+
+## A second language
+
+A language is an object of the type `Tongue`: its lines, the names of its voices, how it says numbers and fences, its pronouns and the words per second. German gets its own lines with its own ids. The engine asks for nothing in English.
+
+## Captions
+
+`web/show/captions.ts` shows the sentence above the name strap at the lower left, with the name of the voice, in pages of two rows that stay long enough to be read. It looks only at `talk.said` and at the tick, so a replay may jump. Screen readers get the introduction, faults, stops and the result, never more than one in five seconds.
+
+## Where things are
+
+| File | Holds |
+| --- | --- |
+| `web/show/commentary.ts` | the engine, the types of a line and of a language |
+| `web/show/facts.ts` | every fact, and `logOf`, which keeps of a round what later rounds are compared with |
+| `web/show/situation.ts` | what has to be known from outside |
+| `web/show/from-career.ts` | the situation of your own round in a career |
+| `web/show/lines/en.ts`, `lines/en/` | English: words and numbers, and the lines by subject |
+| `web/show/pronouns.ts` | she, he or they for the first names of the world list |
+| `web/show/captions.ts`, `captions.css`, `reading.ts` | the caption and its timing |
+
+## Tests
+
+- `npx tsx tests/show/commentary.test.ts` rides three Grands Prix with forty riders and a jump-off and checks every sentence. `FULL=1` rides five, `SAY=1` prints how often each rule had something to check. Each class is judged a second time with other faults, because the riders in these tests always make the same ones.
+- `tests/show/rules.ts` holds about 230 rules. They read the finished English and look at the ride themselves, never at the conditions of the lines.
+- `npx tsx tests/show/career.test.ts` does the same with a career.
+- `node tests/show/captions.mjs` looks at the caption in a browser at eleven sizes and settings. It needs a dev server on port 5182.
+- `npx tsx tests/show/print-class.ts 1 11 out.txt 10` prints ten rounds as a script, with the site, the seed, the file and the number of rounds. `IDS=1` adds the ids.

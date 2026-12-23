@@ -8,6 +8,10 @@ import {fieldAudio} from './fieldAudio'
 import {Impacts,RideClock,Hit} from './impacts'
 import {voice,rate} from './voices'
 import type {Settings} from './controls'
+import {Packs} from './sound/pack'
+import {Takes} from './sound/takes'
+import {layers,chorus,type Layer} from './sound/layers'
+import type {Answer} from './sound/answers'
 type Bus='ground'|'horse'|'space'|'bell'|'cue'
 import {measure} from './score'
 // While stride.wav is loading (or unavailable), match the level and
@@ -43,6 +47,16 @@ function fallback(h:Hit){
  }
  return pcm
 }
+// How much the ring is raised before the compressor. The clicks of the menu and
+// the calls to the rider get half of it.
+const lifted=3
+// The rider's own sounds and those of the ground have a slider each. The stand
+// has its own bus and is not in `ground`, however loud the rail was.
+export const busOf=(kind:Hit['kind']):Bus=>kind==='breath'||kind==='leather'||kind==='buckle'?'horse':'ground'
+type Struck=Pick<Hit,'level'|'rate'|'pan'|'yielding'|'cut'>&{kind?:Hit['kind']}
+type Part={h:Struck,buffer:AudioBuffer,after:number,name:string,db:number}
+// One line for every sound as it is scheduled, for tools/sound/round.mjs.
+export type Heard={at:number,sound:string,bus:Bus,db:number,pan:number,rate:number}
 export class ArenaAudio{
  a?:AudioContext;fx?:GainNode;music?:GainNode;amb?:GainNode;noise?:AudioBuffer;beat=-1;barBeat=-1;next=0;cue=-1
  impacts=new Impacts()
@@ -53,6 +67,9 @@ export class ArenaAudio{
   this.bank=fieldAudio(await response.arrayBuffer())
   this.samples.clear()
  }
+ packs=new Packs()
+ takes=new Takes()
+ heard?:(h:Heard)=>void
  private location?:Recordings
  private land?:LandSound
  private active=new Set<AudioScheduledSourceNode>()
@@ -60,6 +77,7 @@ export class ArenaAudio{
  private channels={} as Record<Bus,GainNode>
  private compressor?:DynamicsCompressorNode
  private send?:GainNode
+ private stand?:GainNode
  private clock=new RideClock()
  private room?:Course
  private detach?:()=>void
@@ -89,35 +107,46 @@ export class ArenaAudio{
  }
  async unlock(){
   try{
-   if(!this.a){
-    let a=this.a=new AudioContext()
-    const out=this.compressor=a.createDynamicsCompressor();out.connect(a.destination)
-    out.threshold.value=-8;out.knee.value=8;out.ratio.value=5;out.attack.value=.003;out.release.value=.22
-    this.fx=a.createGain();this.music=a.createGain();this.amb=a.createGain()
-    this.fx.gain.value=0;this.music.gain.value=0
-    this.fx.connect(out);this.music.connect(out);for(const key of ['ground','horse','space','bell','cue'] as const){
-     const bus=this.channels[key]=a.createGain();bus.connect(this.fx)
-    }
-    void this.loadField().catch(()=>{/* Keep procedural audio available offline. */})
-    this.location=new Recordings(a,this.music,this.channels.space)
-    this.land=new LandSound(a,this.channels.space)
-    this.amb.connect(this.channels.space)
-    const send=this.send=a.createGain();send.gain.value=0
-    this.channels.horse.connect(send);this.channels.ground.connect(send);this.channels.bell.connect(send)
-    let buf=this.noise=a.createBuffer(1,a.sampleRate*3,a.sampleRate),b=buf.getChannelData(0)
-    for(let i=0;i<b.length;i++)b[i]=Math.random()*2-1
-    let wind=a.createBufferSource(),filter=a.createBiquadFilter();wind.buffer=buf;wind.loop=true;filter.type='lowpass';filter.frequency.value=700;wind.connect(filter).connect(this.amb);wind.start()
-    this.amb.gain.value=.02
-   }
-   if(this.a.state==='suspended')await this.a.resume()
+   if(!this.a)this.build(new AudioContext())
+   if(this.a!.state==='suspended')await this.a!.resume()
   }catch{}
+ }
+ // The whole desk, on the sound card or on an OfflineAudioContext. The promise
+ // is for the second: it holds once every recording is there or has failed.
+ build(a:AudioContext){
+  this.a=a
+  const out=this.compressor=a.createDynamicsCompressor();out.connect(a.destination)
+  out.threshold.value=-8;out.knee.value=8;out.ratio.value=5;out.attack.value=.003;out.release.value=.22
+  this.fx=a.createGain();this.music=a.createGain();this.amb=a.createGain()
+  this.fx.gain.value=0;this.music.gain.value=0
+  // The ring is mixed with room for the loudest fall of a pole. The lift brings
+  // a round to the level of a broadcast, and the compressor holds the falls.
+  const lift=a.createGain();lift.gain.value=lifted;this.fx.connect(lift).connect(out)
+  this.music.connect(out);for(const key of ['ground','horse','space','bell','cue'] as const){
+   const bus=this.channels[key]=a.createGain();bus.connect(this.fx)
+  }
+  // Keep procedural audio available offline.
+  const field=this.loadField().catch(()=>{}),packs=this.packs.load()
+  this.location=new Recordings(a,this.music,this.channels.space)
+  this.land=new LandSound(a,this.channels.space)
+  this.amb.connect(this.channels.space)
+  const send=this.send=a.createGain();send.gain.value=0
+  this.channels.horse.connect(send);this.channels.ground.connect(send);this.channels.bell.connect(send)
+  // The stand is part of the room. A little of it comes back from the walls.
+  this.stand=a.createGain();this.stand.connect(this.channels.space)
+  const back=a.createGain();back.gain.value=.35;this.stand.connect(back).connect(send)
+  let buf=this.noise=a.createBuffer(1,a.sampleRate*3,a.sampleRate),b=buf.getChannelData(0)
+  for(let i=0;i<b.length;i++)b[i]=Math.random()*2-1
+  let wind=a.createBufferSource(),filter=a.createBiquadFilter();wind.buffer=buf;wind.loop=true;filter.type='lowpass';filter.frequency.value=700;wind.connect(filter).connect(this.amb);wind.start()
+  this.amb.gain.value=.02
+  return Promise.all([field,packs])
  }
  set(c:Settings){
   if(!this.a||!this.compressor)return
   const now=this.a.currentTime
   const change=(node:GainNode,v:number)=>node.gain.setTargetAtTime(v,now,.018)
   change(this.fx!,c.mute?0:c.master*c.fx*.86);change(this.music!,c.mute?0:c.master*c.music*.56)
-  for(const key of Object.keys(this.channels) as Bus[])change(this.channels[key],c[`${key}Mix`])
+  for(const key of Object.keys(this.channels) as Bus[])change(this.channels[key],c[`${key}Mix`]*(key==='cue'?.58:1))
   this.compressor.threshold.setTargetAtTime(c.quiet?-24:-8,now,.02)
   this.compressor.ratio.setTargetAtTime(c.quiet?9:5,now,.02)
   this.correction=c.offsetMs/1000
@@ -134,7 +163,7 @@ export class ArenaAudio{
   }
   return b
  }
- strike(a:BaseAudioContext,h:Hit,b:AudioBuffer,at:number,dest:AudioNode){
+ strike(a:BaseAudioContext,h:Struck,b:AudioBuffer,at:number,dest:AudioNode){
   const src=a.createBufferSource(),env=a.createGain(),pan=a.createStereoPanner()
   src.buffer=b;src.playbackRate.value=h.rate;env.gain.value=h.level;pan.pan.value=h.pan
   if(h.yielding){
@@ -146,25 +175,54 @@ export class ArenaAudio{
    env.gain.setTargetAtTime(h.level+(turf?1.16:.79)*lift,at,.03/h.rate)
    env.gain.setTargetAtTime(h.level,at+(turf?.045:.037)/h.rate,.014/h.rate)
   }
-  src.connect(env).connect(pan).connect(dest)
+  let out:AudioNode=src.connect(env)
+  if(h.cut){const dull=a.createBiquadFilter();dull.type='lowpass';dull.frequency.value=h.cut;dull.Q.value=-3;out=out.connect(dull)}
+  out.connect(pan).connect(dest)
   this.track(src);src.start(at)
  }
+ private part(h:Struck,l:Layer):Part[]{
+  const take=this.packs.take(l.group,l.take)
+  if(!take)return []
+  return [{h:{...h,level:h.level*10**((l.level-take.loud)/20),rate:l.rate,pan:l.pan??h.pan,cut:l.cut},buffer:take.buffer,after:l.after,
+   name:l.group+' '+l.take,db:l.level+20*Math.log10(h.level)}]
+ }
+ // A hit in recorded takes if they are there, otherwise as it is computed.
+ private parts(a:BaseAudioContext,h:Hit):Part[]{
+  const found=layers(h,this.takes).flatMap(l=>this.part(h,l))
+  return found.length?found:[{h,buffer:this.buffer(a,h),after:0,name:h.kind+' '+h.sample,db:20*Math.log10(h.level)}]
+ }
+ private sound(a:BaseAudioContext,parts:Part[],at:number,dest:AudioNode,bus:Bus){
+  for(const p of parts){
+   this.strike(a,p.h,p.buffer,at+p.after,dest)
+   this.heard?.({at:at+p.after,sound:p.name,bus,db:p.db,pan:p.h.pan,rate:p.h.rate})
+  }
+ }
+ // Every hit of a list at its own time. The buffers come first: computing one can
+ // take long enough for the clock to move on. The game asks its clock for the
+ // times, the renderer of whole rounds knows them beforehand.
+ schedule(list:Hit[],when:()=>number[]){
+  const a=this.a!,all=list.map(h=>this.parts(a,h)),times=when()
+  list.forEach((h,i)=>{const bus=busOf(h.kind);this.sound(a,all[i],times[i],this.channels[bus],bus)})
+ }
+ respond(list:Answer[],when:()=>number[]){
+  const all=list.map(x=>chorus(x,this.takes).flatMap(l=>this.part({level:1,rate:1,pan:0},l))),times=when()
+  all.forEach((parts,i)=>this.sound(this.a!,parts,times[i],this.stand!,'space'))
+ }
+ // The echo of this place.
+ enter(c:Course){
+  if(this.room===c)return
+  this.closeRoom()
+  this.room=c
+  if(this.fx)this.detach=reflections(this.a!,this.send!,this.fx,c)
+  this.send!.gain.setTargetAtTime(1,this.a!.currentTime,.04)
+ }
  flush(tick:number,c:Course){
-  const a=this.a,list=this.impacts.hits
-  if(!a||a.state!=='running'){list.length=0;return}
-  if(this.room!==c){
-   this.closeRoom()
-   this.room=c
-   if(this.fx)this.detach=reflections(a,this.send!,this.fx,c)
-   this.send!.gain.setTargetAtTime(1,a.currentTime,.04)
-  }
-  if(!list.length)return
-  const b=list.map(h=>this.buffer(a,h)),times=this.clock.times(list,tick,a.currentTime)
-  for(let i=0;i<list.length;i++){
-   const h=list[i],dest=h.kind==='breath'||h.kind==='leather'||h.kind==='buckle'?'horse':'ground'
-   this.strike(a,h,b[i],times[i],this.channels[dest])
-  }
-  list.length=0
+  const a=this.a,list=this.impacts.hits,crowd=this.impacts.answers.list
+  if(!a||a.state!=='running'){list.length=crowd.length=0;return}
+  this.enter(c)
+  if(list.length)this.schedule(list,()=>this.clock.times(list,tick,a.currentTime))
+  if(crowd.length)this.respond(crowd,()=>crowd.map(x=>a.currentTime+Math.max(.003,.024+(x.tick-tick)/120)))
+  list.length=crowd.length=0
  }
  note(freq:number,gain:number,dur:number,delay=0,noise=false,pan=0,music=false,bus:Bus='cue'){
   const a=this.a;if(!a||a.state!=='running')return
@@ -181,8 +239,13 @@ export class ArenaAudio{
  play(e:RideEvent,c:Course,s:Float32Array,horse=0){
   if(!this.a||this.a.state!=='running')return
   this.impacts.event(e,c,s,horse)
+  this.signal(e,c,s)
+ }
+ // The bell and what follows it, at this moment.
+ signal(e:RideEvent,c:Course,s:Float32Array){
+  if(e.type===2)this.takes.start(e.tick)
   if(e.type===2||e.type===9){
-   const a=this.a,key='bell'+e.type
+   const a=this.a!,key='bell'+e.type
    let buffer=this.samples.get(key)
    if(!buffer){
     const pcm=competitionBell(a.sampleRate,e.type===9)

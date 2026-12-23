@@ -183,6 +183,7 @@ export function advanceRide(live:boolean){
    if(app.carry<2)motion.previous.set(s)
    const prev=app.run.judge?.index
    app.run.step(rep?empty():aidsNow(),record)
+   tell.step(app.run)
    if(audible)app.audio.impacts.step(app.course,s,app.run.rails)
    if(live&&app.run.judge&&app.run.judge.index!==prev){let a=app.run.judge.marks.at(-1)!;notify(say(a.name)+' <b>'+a.mark.toFixed(1)+'</b>',1.9)}
    app.carry--
