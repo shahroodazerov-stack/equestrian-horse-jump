@@ -100,7 +100,7 @@ export function tribune(sc:T.Object3D,at:T.Object3D,w:number,roof:Roof,trim:numb
    guests.push({x:at.position.x+c*x+s*z,y:at.position.y+crest,z:at.position.z-s*x+c*z,yaw:y+(r()-.5)*1.5+(r()<.2?Math.PI*.8:0),size:.93+.13*r(),width:.86+.2*r(),kind:Math.floor(r()*8),shirt:Math.floor(r()*3),phase:r()*6.283,lean:0,shade:1.02-.2*r(),row:0})
   }
  }
- bake(frame,true,60)
+ bake(frame,true,110)
  for(const o of frame.children)if(o instanceof T.Mesh)o.castShadow=o.receiveShadow=true
  return root
 }

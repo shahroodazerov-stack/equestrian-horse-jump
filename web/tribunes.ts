@@ -4,6 +4,7 @@
 // above them, with the people up there, is built here.
 import {lamp} from './bulbs'
 import * as T from 'three'
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {V,bake,box,group,rand,rod} from './mesh'
 import type {Patron} from './terrace'
 import {glazing,pane} from './glazing'
@@ -96,9 +97,20 @@ export function corner(m:Making,k:Kit,rows:number,o:{cx:number,cz:number,r0:numb
  k.root.add(sweep(p,f,o.paint,.92))
 }
 
+// Plain sheets of one finish become a single mesh that carries the paint.
+function gather(root:T.Group){
+ const sets=new Map<string,T.Mesh<T.BufferGeometry,T.MeshStandardMaterial>[]>()
+ for(const o of root.children)if(o instanceof T.Mesh&&o.material instanceof T.MeshStandardMaterial&&!o.material.map&&!o.material.transparent&&!o.material.emissiveMap&&!o.material.emissive.getHex()&&!o.material.vertexColors&&!Object.hasOwn(o.material,'onBeforeCompile')&&!o.geometry.index&&Object.keys(o.geometry.attributes).sort().join()==='normal,position'){const key=[o.material.roughness,o.material.metalness,o.material.side].join();sets.set(key,[...sets.get(key)??[],o])}
+ for(const list of sets.values()){
+  if(list.length<2)continue
+  const g=mergeGeometries(list.map(o=>{o.updateMatrix();const g=o.geometry.clone().applyMatrix4(o.matrix),n=g.attributes.position.count,c=new Float32Array(3*n);for(let i=0;i<n;i++)o.material.color.toArray(c,3*i);g.setAttribute('color',new T.BufferAttribute(c,3));return g})),mat=list[0].material.clone()
+  mat.color.set(0xffffff);mat.vertexColors=true;const o=new T.Mesh(g,mat);o.castShadow=o.receiveShadow=true;root.remove(...list);for(const p of list){p.geometry.dispose();p.material.dispose()}root.add(o)
+ }
+}
 function finish(m:Making,k:Kit){
+ gather(k.root)
  glazing(m.sc as T.Scene,k.frame,m.night,false,'Lounge windows')
- bake(k.frame,true,60)
+ bake(k.frame,true,130)
  for(const o of k.frame.children)if(o instanceof T.Mesh)o.castShadow=o.receiveShadow=true
  return k.root
 }
