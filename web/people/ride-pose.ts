@@ -186,7 +186,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins}
   const sway0=sit.base,elbow0=V(SEAT[0]+SX*cos(sway0)+SY*sin(sway0)+build.upper*sin(hang),SEAT[1]+sit.above-SX*sin(sway0)+SY*cos(sway0)-build.upper*cos(hang),0)
   const line=still.clone().setZ(0).sub(elbow0).normalize(),fist=elbow0.addScaledVector(line,build.fore+.080),low=1.80
   fist.x+=.03*loose;fist.y=.5*(fist.y+low+Math.sqrt((fist.y-low)**2+.0004))
-  const long=still.setZ(0).distanceTo(fist),follow=(1-loose*.45)*.9*(1-sit.give)*active
+  const long=still.setZ(0).distanceTo(fist),follow=(1-loose*.45)*.85*(1-sit.give)*active
   const targets=sx.map((side,i)=>{
    const cue=aids[i],apart=(REIN.apart+.026*sit.give+.75*cue.handOut)*side
    const grip=apply(V(fist.x-.02*col+cue.handForward,fist.y+cue.handUp,apart),spine).addScaledVector(stir,follow)

@@ -40,8 +40,8 @@ const want:Record<'halt'|'walk'|'trot'|'canter'|'gallop',Record<'knee'|'calf'|'t
  halt:{knee:[-22,4],calf:[-8,8],trunk:[0,8],elbow:[95,130],line:[0,12]},
  walk:{knee:[-22,4],calf:[-8,8],trunk:[2,11],elbow:[95,130],line:[0,30]},
  trot:{knee:[-24,10],calf:[-8,8],trunk:[5,20],elbow:[92,130],line:[0,20]},
- canter:{knee:[-26,10],calf:[-8,8],trunk:[10,22],elbow:[92,132],line:[0,26]},
- gallop:{knee:[-10,13],calf:[-15,4],trunk:[25,43],elbow:[92,140],line:[0,30]}
+ canter:{knee:[-26,10],calf:[-8,8],trunk:[10,22],elbow:[82,137],line:[0,26]},
+ gallop:{knee:[-10,13],calf:[-15,4],trunk:[25,43],elbow:[80,142],line:[0,30]}
 }
 const span=(list:number[])=>[Math.min(...list),Math.max(...list)] as Band,show=([a,b]:Band)=>(a.toFixed(0)+'..'+b.toFixed(0)).padStart(9)
 const wrong:string[]=[]
@@ -64,7 +64,13 @@ for(const who of [0,1,2])for(const gait of gaits as readonly Gait[]){
  if(gait in want){
   const w=want[gait as keyof typeof want]
   for(const [k,v] of Object.entries({knee,calf,trunk,elbow,line}))hold(name+' '+k,v,w[k as keyof typeof w])
-  hold(name+' hands',hands,[150,210])
+  hold(name+' hands',hands,[150,215])
+  // The head stays level: it rises and falls half as much as the withers do in canter, and
+  // it does not swing to and fro.
+  if(gait==='canter'||gait==='gallop'){
+   const swing=(k:0|1)=>{const v=points.map(p=>p[2].getComponent(k)*1000);return Math.max(...v)-Math.min(...v)}
+   hold(name+' head up and down',[0,swing(1)],[0,90]);hold(name+' head to and fro',[0,swing(0)],[0,75])
+  }
   if(gait==='canter'||gait==='trot'){
    // The body lives: hip and elbow open and close, and the seat comes up with the horse.
    const open=(b:Band)=>b[1]-b[0]

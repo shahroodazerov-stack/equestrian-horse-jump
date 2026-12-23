@@ -48,7 +48,7 @@ const heel=curve([[0,12],[.12,17],[.30,12],[.60,11],[.85,14],[1,19],[1.08,23],[1
 const LEAN={stand:.045,trot:.115,canter:.21,gallop:.33}
 // Lags in radians of the stride: pelvis first, then chest, then head.
 const ROUND=.035
-const LAG={pelvis:.30,chest:.75,head:1.15}
+const LAG={pelvis:1.5,chest:1.9,head:1.15}
 
 export type Riding={
  mode:number,phase:number,gaits:Gaits
@@ -75,14 +75,14 @@ export function seatOf(r:Riding):Seat{
  // The leading forefoot takes the weight at .62 of the stride: ankles and knees give.
  const fall=carriage*(.5+.5*cos(phase-2*PI*.62))
  // The pelvis stands a little steeper than the chest, so that the loin is long and flat.
- let pelvis=base-ROUND+.055*post-.95*rock(LAG.pelvis)-.6*step(.3),chest=base+ROUND+.045*post-.42*rock(LAG.chest)-.15*step(.8)
+ let pelvis=base-ROUND-.03*post-1.05*rock(LAG.pelvis)-.6*step(.3),chest=base+ROUND-.03*post-.1*rock(LAG.chest)-.15*step(.8)
  let head=.07*rock(LAG.head)
  // Close to the leather, never through it.
  const off=.045*trot*loaded+.045*post+.016*carriage+.074*gallop-.4*bob
  let high=.5*(off+Math.sqrt(off*off+.000144))-.006
  // Without the waves of the stride: where the hands find their place.
  const stand=LEAN.stand+LEAN.trot*trot+LEAN.canter*canter+LEAN.gallop*gallop,above=.045*trot+.016*canter+.074*gallop
- let ahead=.030*(post+trot*loaded)+.022*carriage*cos(phase-3.04)-.012*gallop,hand=0,prop=0,down=0,loose=0,shin=0,sole=(8+3*trot+5*canter+gallop)*rad+.075*fall-.03*post
+ let ahead=.030*(post+trot*loaded)-.030*carriage*(1+.6*gallop)*cos(phase-3.6)-.012*gallop,hand=0,prop=0,down=0,loose=0,shin=0,sole=(8+3*trot+5*canter+gallop)*rad+.075*fall-.03*post
  const go=(q:number,w:number)=>{
   if(w<=0)return
   const much=mix(.74,1,size),leanAt=(t:number)=>rad*(15+(lean(t)-15)*(lean(t)>15?much:1))
