@@ -5,9 +5,19 @@ import * as T from 'three'
 import {open as openShoot,type Ask,type Way} from '../shoot/page'
 import {partOf,parts,type Part} from './parts'
 
-type Count={calls:number,triangles:number}
+type Count={calls:number,triangles:number,inside?:number}
 type Row={part:Part,file:string,name:string,scene:Count,shadow:Count,mirror:Count}
 declare const meter:any,keeper:any
+// The share of an instanced batch that stands inside what this camera sees.
+// The rest is sent to the card and thrown away there.
+const reach=new T.Sphere(),grid=new T.Matrix4(),cone=new T.Frustum()
+function inside(m:T.InstancedMesh,camera:T.Camera){
+ if(!m.geometry.boundingSphere)m.geometry.computeBoundingSphere()
+ cone.setFromProjectionMatrix(grid.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
+ let n=0
+ for(let i=0;i<m.count;i++){m.getMatrixAt(i,grid);if(cone.intersectsSphere(reach.copy(m.geometry.boundingSphere!).applyMatrix4(grid.premultiply(m.matrixWorld))))n++}
+ return n/m.count
+}
 export async function open(){
  const {shoot,view}=await openShoot(keeper.canvas),r=view.r as T.WebGLRenderer
  const render=r.render.bind(r),shadow=(r.shadowMap.render as any).bind(r.shadowMap),draw=r.renderBufferDirect.bind(r)
@@ -34,6 +44,7 @@ export async function open(){
   const mat=material as T.Material,key=[part,file,name].join('|')
   let row=rows.get(key);if(!row)rows.set(key,row={part,file,name:name||mat.name||'(no name)',scene:none(),shadow:none(),mirror:none()})
   row[stage].calls+=c;row[stage].triangles+=t
+  if(mesh.isInstancedMesh&&mesh.count>1)row[stage].inside=(row[stage].inside??0)+t*inside(mesh,camera)
  }
  const listen=(go:()=>void)=>{
   rows=new Map();passes={calls:0,triangles:0,screens:0}

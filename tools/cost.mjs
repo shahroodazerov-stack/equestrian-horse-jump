@@ -6,7 +6,7 @@
 //   node tools/cost.mjs --quick                         six typical places, for a merge check
 //   node tools/cost.mjs Athens Burghley 7               places by name or by site number
 //   node tools/cost.mjs Athens --preset=performance     one preset (cinematic, balanced, performance)
-//   node tools/cost.mjs Rome --detail                   also the twenty largest things in the frame
+//   node tools/cost.mjs Rome --detail                   also the twenty largest things, and how much of a planting is in sight
 //   node tools/cost.mjs --quick --json=before.json      keep the numbers
 //   node tools/cost.mjs --quick --against=before.json   what has changed since
 // More: --evening   --jobs=2 pages at once   --out=FILE.md   --camera=3
@@ -66,7 +66,9 @@ try{
  }
  const n=Math.max(1,Math.min(Number(value('jobs',3)),jobs.length))
  await Promise.all([first,...await Promise.all(Array.from({length:n-1},page))].map(work))
-}finally{await browser.close();await vite.close();await free();if(process.stderr.isTTY)process.stderr.write('\n')}
+}catch(e){console.error(e.message.split('\n')[0]);process.exitCode=1}
+finally{await browser.close();await vite.close();await free();if(process.stderr.isTTY)process.stderr.write('\n')}
+if(process.exitCode)process.exit()
 const order=results.map(r=>r.site+(r.site>=200?1000:r.site===10||r.site===11?900:0))
 results=results.map((r,i)=>[r,order[i]]).sort((a,b)=>a[1]-b[1]||presets.indexOf(a[0].preset)-presets.indexOf(b[0].preset)).map(([r])=>r)
 for(const r of results)if(r.drawn.calls!==r.scene.calls+r.shadow.calls+r.mirror.calls+r.passes.calls)trouble.add(r.place+' '+r.preset+': '+r.drawn.calls+' draw calls reached the card, but the parts add up to '+(r.scene.calls+r.shadow.calls+r.mirror.calls+r.passes.calls))
@@ -98,14 +100,14 @@ const loose=new Map();for(const r of results)for(const q of r.rows)if(q.part==='
 text.push('','## Could not be assigned','',...(loose.size?[...loose].map(([n,c])=>'- '+n+' ('+c+' frames)'):['Nothing.']))
 if(flag('detail'))for(const r of results){
  text.push('','### '+r.place+', '+r.preset+': the largest things','',...head(['Thing','Made by','Part','Scene','Shadow','Mirror']))
- for(const q of r.rows.slice(0,20))text.push(line([q.name,q.file,titles[q.part],...['scene','shadow','mirror'].map(s=>q[s].calls?k(q[s].triangles)+' / '+q[s].calls:'')]))
+ for(const q of r.rows.slice(0,20))text.push(line([q.name,q.file,titles[q.part],...['scene','shadow','mirror'].map(s=>q[s].calls?k(q[s].triangles)+' / '+q[s].calls+(q[s].inside===undefined?'':', '+Math.round(100*q[s].inside/q[s].triangles)+'% inside'):'')]))
  text.push('','Largest textures: '+r.memory.largest.slice(0,8).map(t=>t.w+' x '+t.h+(t.d?' x '+t.d:'')+' '+t.mb+' MB').join(', '))
 }
 const against=value('against')
 if(against){
  const old=JSON.parse(readFileSync(against,'utf8')).results,rows=[]
  for(const r of results){
-  const o=old.find(q=>q.site===r.site&&q.preset===r.preset&&!!q.evening===!!r.evening);if(!o){rows.push([r.place,r.preset,'is new','',''] );continue}
+  const o=old.find(q=>q.site===r.site&&q.preset===r.preset&&!!q.evening===!!r.evening);if(!o){rows.push([r.place,r.preset,'not in that file','',''] );continue}
   for(const p of Object.keys(titles)){const a=both(o.parts[p]),b=both(r.parts[p]),dt=b.triangles-a.triangles,dc=b.calls-a.calls;if(Math.abs(dt)>Math.max(500,a.triangles*.01)||dc)rows.push([r.place,r.preset,titles[p],k(a.triangles)+' to '+k(b.triangles),a.calls+' to '+b.calls])}
   const a=mb(o.memory.textureBytes),b=mb(r.memory.textureBytes);if(Math.abs(a-b)>1)rows.push([r.place,r.preset,'Texture memory',a+' to '+b+' MB',''])
   if(o.memory.programs!==r.memory.programs)rows.push([r.place,r.preset,'Shaders',o.memory.programs+' to '+r.memory.programs,''])
