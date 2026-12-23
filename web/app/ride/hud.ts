@@ -13,7 +13,8 @@ import {stand} from '../../interface/tell'
 import {cameras} from '../../scene'
 import {phrase} from '../../score'
 import {RideEvent,gait} from '../../sim'
-import {approach,power} from '../../stride'
+import {approach} from '../../stride'
+import {cueOf} from '../../ride/cue'
 import {stepOf} from '../../ride/help'
 import {announce,btn,el,only,ui} from '../../ui'
 import {on} from '../actions'
@@ -91,13 +92,14 @@ export function updateHud(){
  const line=tag?`<small>${tag[0]}</small> <b>${tag[1]}</b>`:''
  if(line!==shownTag){el('clocktag').innerHTML=shownTag=line;el('clocktag').classList.toggle('warn',!!tag?.[2])}
  const call=live&&app.lessonAt>=0?coach(app.lessonAt,app.course,s):''
+ filling=1
  const cue:[string,string,boolean?]|undefined=!live?undefined:j?aids()<2?testCue():undefined:marks&&g?rideCue(g):undefined
- const ready=!!cue?.[2],words=cue&&!call.includes('{'+cue[0]+'}')?(cue[0]?hint(cue[0]):'')+cue[1]:''
+ const ready=!!cue?.[2],words=cue&&!(cue[0]&&call.includes('{'+cue[0]+'}'))?(cue[0]?hint(cue[0]):'')+cue[1]:''
  if(words!==app.shown){el('cue').innerHTML=words;el('cue').className=ready?'ready':'';app.shown=words}
- // Balance, against the line it has to reach before the fence.
- const low=cue?.[0]==='collect'
+ // Power or balance, against the line it has to reach before the fence.
+ const low=cue?.[0]==='collect'||!!cue&&filling<1
  el('bar').hidden=!low
- if(low)el('bar').style.setProperty('--v',(100*(filling<1?filling:clip(s[11]))).toFixed(0)+'%')
+ if(low)el('bar').style.setProperty('--v',(80*clip(filling)).toFixed(0)+'%')
  const reached=marks&&!!near?.ready&&near.last&&aids()===1
  if(reached&&!app.lastReady){if(app.cfg.beeps)app.audio.note(793,.036,.131);rumble(input.index,'spot',app.cfg.rumble)}
  app.lastReady=Number(reached)
@@ -138,31 +140,29 @@ function testCue():[string,string,boolean?]|undefined{
  if(!j.still&&j.moves[j.index+1]?.gait===0&&j.progress>.72&&len([s[1],s[2]],j.m.path.at(-1)!)<Math.max(1.75,s[4]*s[4]/9.4+.92))cue=['halt',tr`Halt at X`]
  return [cue[0],cue[1],j.still&&j.hold>=j.holdGoal]
 }
-let filling=1 // how full the canter is for the next fence
+let filling=1 // how far the thing asked for has come
 function rideCue(g:Course['g'][number]):[string,string,boolean?]|undefined{
  const s=app.run.s,xc=app.course.mode===2,timed=challenge(app.course)
- if(s[19]>=0||!(s[2]>-61||xc)||s[29])return
- filling=1
- if(s[28]&&s[5]===0&&s[21]<3.2)return ['down',tr`Hold to step back`]
- if(s[5]<3)return ['up',tr`Canter`]
- if(xc&&s[5]===3&&s[21]>18)return ['up',tr`Gallop`]
+ if(!(s[2]>-61||xc))return
+ const long=input.held.has('long')||input.triggers>.5,held=long?1:input.held.has('short')?-1:0
+ const {ask,way,fill}=cueOf(app.course,s,near,app.course.g.indexOf(g),held,(input.held.has('up')||input.triggers>0)&&(input.held.has('collect')||input.pressure>0))
  const zone=timed&&s[25]>=0?paceSections(app.course,app.run.path)[app.run.j]:Pace.Cruise
- if(near?.last&&near.strides<3.4){
-  const side=s[22],free=app.course.g[near.index].w*.5-.17
-  if(Math.abs(side)>free*.8)return aids()===0&&app.run.follow?undefined:[side>0?'left':'right',tr`Straighten`]
-  if(s[4]<4.2)return ['up',tr`Forward`]
- }
+ if(ask==='back')return ['down',tr`Hold to step back`]
+ if(ask==='canter')return ['up',tr`Canter`]
+ if(ask==='gallop')return ['up',tr`Gallop`]
+ // A screen without keys has nothing to change the stride with.
+ const other=way&&!timed&&input.device!=='touch'?hint(way>0?'long':'short')+(way>0?tr`Lengthen`:tr`Shorten`):'',both=(text:string):[string,string]=>['',other+(other?'&emsp;':'')+text]
+ if(ask==='left'||ask==='right')return aids()===0&&app.run.follow?undefined:both(hint(ask)+tr`Straighten`)
  if(timed&&(s[20]>0&&s[20]!==s[24]&&s[21]<7||g.part>1))return
- if(near?.last&&near.left<near.zone+.16*s[4]){
-  if(aids()===0||s[23]>0||app.streak>2)return
-  return ['jump',tr`Jump`,near.ready]
- }
- // Leg and hand together fill the canter. That is what clears a big fence.
- if(near?.last&&near.strides<7&&(filling=power(g,s))<1)return ['collect',hint('up')+tr`Build power`]
- const held=input.held.has('long')||input.triggers>.5
- if(zone===Pace.Extend)return held?undefined:['long',tr`Lengthen`]
- if(zone===Pace.Settle)return held?['long',tr`Release`]:undefined
- if(g.k&&s[11]<.8&&(s[20]===s[24]&&s[21]<22||Math.abs(s[32])>.3))return ['collect',tr`Collect`]
+ if(ask==='jump'||ask==='soon')return aids()===0||s[23]>0||app.streak>2?undefined:['jump',tr`Jump`,ask==='jump']
+ filling=fill
+ const power=ask==='power'?fill<.99?tr`Build power`:tr`Hold it`:''
+ if(power)return both(hint('up')+hint('collect')+power)
+ if(ask==='forward')return both(hint('up')+tr`Forward`)
+ if(other)return ['',other]
+ if(zone===Pace.Extend)return long?undefined:['long',tr`Lengthen`]
+ if(zone===Pace.Settle)return long?['long',tr`Release`]:undefined
+ if(ask==='collect')return ['collect',tr`Collect`]
 }
 function replayMoment(){
  const s=app.run.s,j=app.run.judge

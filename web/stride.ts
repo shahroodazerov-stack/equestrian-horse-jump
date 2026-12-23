@@ -15,7 +15,7 @@ export const inTime=.54
 // From revision 22 on the state tells more: the horse counts his own strides.
 // A buffer of the picture is always long, so its length says nothing. The ground
 // under a horse of the new riding always has some hold.
-const counts=(s:Float32Array)=>s[St.Grip]>0
+export const counts=(s:Float32Array)=>s[St.Grip]>0
 // The fence the horse is running to: metres and strides left to take-off, and
 // whether an aid given now would be on time.
 export type Approach={index:number,left:number,strides:number,zone:number,ready:boolean,last:boolean}

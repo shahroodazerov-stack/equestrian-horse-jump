@@ -1,5 +1,5 @@
 // How the game treats somebody at a keyboard who follows the prompts, on Club.
-// npx tsx tools/riding/player.ts [n=132] [who=keyboard,told] [horse=Thalia,Orion,Sienna] [tall=110,120,130,140] [tune=name:value]
+// npx tsx tools/riding/player.ts [n=132] [who=keyboard] [horse=Thalia,Orion,Sienna] [tall=110,120,130,140] [tune=name:value]
 import {ride,reasons,type Job,type Who} from './table'
 import {skills} from './players'
 import {knobs} from './round'
