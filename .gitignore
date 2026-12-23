@@ -9,3 +9,7 @@ __pycache__/
 
 local-review-*/
 local-zips-*/
+
+desktop/node_modules/
+desktop/stage/
+desktop/out/

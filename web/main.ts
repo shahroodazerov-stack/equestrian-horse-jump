@@ -31,6 +31,7 @@ import {lessons as course4} from '../content/lessons'
 import {photoMode,type Photo} from './photo'
 import {film,canFilm} from './clip'
 import {saveFile,stamp} from './save-file'
+import {mirror,recall,rides} from './disk'
 import {award} from './awards'
 import {Disk,fresh,Ride,openVault,save,checked} from './vault'
 import {ArenaAudio} from './audio'
@@ -87,14 +88,15 @@ function toast(txt:string){
  let d=document.createElement('div');d.className='notice';d.textContent=txt;document.body.append(d)
  setTimeout(()=>d.remove(),4000);announce(txt)
 }
-function persist(){save(disk).catch(()=>{storeOK=false;toast('Storage unavailable. This ride remains in this tab. Export it from Settings.')})}
+function persist(){mirror('progress',disk);save(disk).catch(()=>{storeOK=false;toast('Storage unavailable. This ride remains in this tab. Export it from Settings.')})}
 function settings(){
  input.cfg=cfg;audio.set(cfg)
  if(view)Object.assign(view.optics,{blur:cfg.blur,shake:cfg.shake,depth:Number(cfg.depth)})
  document.body.classList.toggle('hc',cfg.contrast)
  document.body.style.setProperty('--hud',String(cfg.hudSize))
  for(const [i,name] of ['full','minimal','off'].entries())document.body.classList.toggle('hud-'+name,cfg.hud===i)
- document.documentElement.style.fontSize=cfg.text===1?'':(cfg.text*16)+'px'
+ document.documentElement.style.setProperty('--text',String(cfg.text))
+ mirror('settings',cfg)
  try{localStorage.setItem('athens-04',JSON.stringify(cfg))}catch{}
 }
 const budget=new FrameBudget()
@@ -115,11 +117,12 @@ function quality(menu=false){
 async function init(){
  try{
   try{
+   await recall()
    const old=JSON.parse(localStorage.getItem('athens-04')||'{}')
    cfg={...defaults,...old,bindings:{...defaultKeys(),...old.bindings}}
    if(old.cap)cfg.fps=3
    if(old.haptic===false&&old.rumble===undefined)cfg.rumble=defaults.rumble
-   disk=await openVault()
+   disk=await openVault();disk=await rides()??disk
   }catch{storeOK=false}
   settings()
   el('stage').textContent='Bringing the horses in…'
@@ -1088,7 +1091,7 @@ function perform(a:string){
  }
  else if(a==='reload')location.reload()
  else if(a==='gl'){let url=new URL(location.href);url.searchParams.set('graphics','gl');location.replace(url.href)}
- else if(a==='full'){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen?.().catch(()=>toast('Full screen unavailable in this view.'))}
+ else if(a==='full'){if(window.desktop)window.desktop.fullscreen();else if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen?.().catch(()=>toast('Full screen unavailable in this view.'))}
  else if(a==='mute'){cfg.mute=!cfg.mute;settings();front();ui.querySelector<HTMLElement>('[data-act=mute]')?.focus()}
  else if(a==='circuit')circuit()
  else if(a.startsWith('city')){

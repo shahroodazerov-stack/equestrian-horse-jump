@@ -148,7 +148,7 @@ try{
   await p.waitForFunction(()=>Number(document.querySelector('#hud').dataset.pace)>4)
   await p.waitForFunction(()=>document.querySelector('#cue.ready,#mark.ready'))
   await tap(p,0)
-  await p.waitForSelector('.stats .stat');assert.equal(await heading(p),'Clear')
+  await p.locator('.stats .stat').first().waitFor();assert.equal(await heading(p),'Clear')
   assert.ok((await p.evaluate(()=>window.buzz.length))>8,'Footfalls, take-off and landing are felt')
   await p.evaluate(()=>{pad.connected=false});await p.waitForTimeout(80)
   console.log('Controller: menu, settings and a clear first round')
@@ -165,7 +165,7 @@ try{
    if(await p.locator('#card').count())assert.match(await p.locator('#card').textContent(),new RegExp('Lesson '+(n+1)))
    await p.keyboard.press('KeyW');await p.keyboard.press('KeyL')
    await p.evaluate(()=>{window.warp=3})
-   await p.waitForSelector('.stats .stat',{timeout:60000});await p.evaluate(()=>{window.warp=1})
+   await p.locator('.stats .stat').first().waitFor({timeout:60000});await p.evaluate(()=>{window.warp=1})
    assert.equal(await heading(p),'Clear','Lesson '+(n+1))
    await sound(p,'Lesson result '+(n+1))
    if(n<3)await act(p,'lesson'+(n+1))
@@ -207,12 +207,12 @@ try{
    return {heap:m.JSHeapUsedSize/1e6,nodes:m.Nodes,listeners:m.JSEventListeners}
   }
   const rounds=Number(process.env.ROUNDS||40)
-  await p.evaluate(()=>window.ride())
+  // Guided, so that a slow machine cannot miss a jump.
   const round=async()=>{
-   await act(p,'start');await p.waitForFunction(()=>document.querySelector('#hud'));await p.waitForTimeout(40)
-   await p.keyboard.press('KeyW');await p.waitForSelector('.stats .stat')
+   await act(p,'start');await p.locator('#hud').waitFor({state:'attached'});await p.waitForTimeout(40)
+   await p.keyboard.press('KeyW');await p.locator('.stats .stat').first().waitFor()
   }
-  await act(p,'train');await act(p,'lesson0');await p.waitForSelector('#hud');await p.waitForTimeout(60);await p.keyboard.press('KeyW');await p.waitForSelector('.stats .stat')
+  await act(p,'ride');await act(p,'help0')
   await p.evaluate(()=>{window.warp=6})
   // The archive keeps eight rides, so it has to be full before the count.
   for(let i=0;i<10;i++)await round()
