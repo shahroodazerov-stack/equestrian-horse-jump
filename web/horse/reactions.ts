@@ -74,7 +74,7 @@ export function look(t:number,how:number,first=how):Part{
  const snake=a*bell(t,.30,1.7,1.6)*Math.sin(4.3*t)
  return {
   neck:.215*a+.085*jerk,head:.085*a+.045*jerk,chest:.030*a,pitch:.022*a+.012*jerk,tuck:.035*a,sink:.012*a,
-  ears:both(clip(1.5*a+jerk)),step:.55*a,nostril:.5*a+.6*blow,puff:blow,white:.5*jerk,flag:.40*a+.20*jerk,lid:-.6*jerk,bend:.23*snake,face:.13*snake,bank:-.022*snake
+  ears:both(clip(1.5*a+jerk)),step:.55*a,nostril:.5*a+.6*blow,puff:blow,white:.5*jerk,flag:.40*a+.20*jerk,lid:-.6*jerk,bend:.36*snake,face:.17*snake,bank:-.03*snake,swing:-.05*snake
  }
 }
 // side is where he jumps to. What he has seen is on the other side.
@@ -113,7 +113,7 @@ export function slip(t:number,a:number,limb:number,side:number):Part{
   ears:both(-.4*a*go),flag:.4*a*back,swish:-out*.5*a*go,white:.5*a*go
  }
  return {
-  roll:at*.135*a*go,sink:.060*a*go,swing:-out*.070*a*go,yaw:-out*.060*a*go,bank:at*.030*a*go,tuck:a*(-.05*go+.11*back),
+  roll:at*.150*a*go,sink:.072*a*go,swing:-out*.112*a*go,yaw:-out*.060*a*go,bank:at*.090*a*go,tuck:a*(-.05*go+.11*back),
   neck:a*(.15*go-.05*back),head:.05*a*go,bend:out*.09*a*go,
   ears:both(a*(-.6*go+.4*back)),swish:-out*.9*a*go,flag:.35*a*bell(t-.04,.12,.10,.40),white:.5*a*go
  }
