@@ -54,7 +54,7 @@ export function layers(h:Hit,takes:Takes):Layer[]{
 // it is the more takes, and behind a big one the mass of a stadium.
 export function chorus(x:Answer,takes:Takes):Layer[]{
  const at=x.tick*8,groan=x.kind==='groan',r=(k:number)=>(Math.imul(x.tick+k*37,2654435761)>>>0)%1000/1000
- const level=-22+24*Math.log10(x.size)+(groan?0:-3+ratio(.55+.45*x.force))-(x.again?7:0),cut=5400-1500*x.size
+ const level=-22+18*Math.log10(x.size)+(groan?0:-3+ratio(.55+.45*x.force))-(x.again?7:0),cut=5400-1500*x.size
  // Never the same people on two sides of the ring.
  const first=takes.pick(x.kind,at,10)
  const one=(k:number,pan:number,less:number,after:number):Layer=>({group:x.kind,take:(first+3*k)%10,level:level-less,rate:.96+.08*r(k),after,cut,pan})

@@ -119,7 +119,7 @@ console.log({rounds,contacts,rubs,knocks,falls,answers})
 // A stadium and a hall are full, a field is not.
 {
  const size=(site:number)=>people(visit(coursesAt(site)[0],site,0,stops[site].sand))
- assert.ok(size(5)===1&&size(8)===1&&size(1)>.7&&size(20)<.5&&people(xc)<size(20)&&people(schooling)<size(20))
+ assert.ok(size(5)===1&&size(8)===1&&size(1)>.7&&size(20)<.5&&people(xc)<size(20)&&people(schooling)===size(0))
  assert.ok(stops.every((_,i)=>size(i)>0&&size(i)<=1))
 }
 // Each kind of sound on its own bus, with the packs and without them.

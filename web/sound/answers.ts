@@ -9,11 +9,10 @@ import {mix} from './takes'
 export type Answer={tick:number,kind:'gasp'|'groan',size:number,force:number,again:boolean}
 // How full a place sounds, 1 for a stadium or a hall and near 0 for a field.
 // From the four sides of the ring as the venue describes them. A hall has none
-// of its own: it is closed all round.
+// of its own: it is closed all round. Rounds outside the tour are ridden in Athens.
 export function people(c:Course){
  if(c.mode===2)return .12
- if(!c.circuit)return .2
- const sides=stops[c.circuit.site].sides
+ const sides=stops[c.circuit?.site??0].sides
  if(!sides)return 1
  return Math.min(1,.05+sides.reduce((n,s)=>n+(s.stand==='terrace'?.55:s.stand?1:s.open?.12:s.roof?.4:.8),0)/4)
 }
