@@ -54,6 +54,7 @@ A stumble, a lost iron and a rider thrown about often share a tick. Each `how` s
 - **Hooves.** On the flat, when he canters easily, they lose 2.6 dB. From 2.8 s before a take-off they come back, and in the last second they have 2 dB more than they used to (`gather` in `impacts.ts`).
 - **Take-off and landing** have a thud below 160 Hz, by the height and width of the fence (`push`, `land`). Over a course of national size the take-off has 5 dB more than before and the landing 2.5.
 - **The murmur** is 7 to 8 dB under the hooves between two lines, and 20 under them from 1.2 s before every fence until the landing.
+- **Groans** lose 2.4 dB from the fourth rail of a round on and 4.7 from the sixth.
 - **Two answers with hands** (`burst()` in `ovation.ts`): at the first combination that stays up, and after the last fence of a clear round. The second breaks the longest hush and runs into the bell.
 
 Five seconds at a time, in LUFS. `|` is the finish.

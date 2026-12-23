@@ -100,7 +100,9 @@ export class Answers{
     if(since<110)continue
     // A breath not yet drawn turns into the groan.
     this.groan=this.last=m.tick
-    this.wait={tick:m.tick+36+late%30,kind:'groan',size,force:m.kind==='stop'?.6:1,again:m.kind==='knock'&&since<380}
+    // The fourth rail is not news any more, and at the sixth they feel sorry.
+    const rails=c.g.reduce((n,_,k)=>n+(s[64+k]?1:0),0),tired=rails>5?.3:rails>3?.6:1
+    this.wait={tick:m.tick+36+late%30,kind:'groan',size,force:m.kind==='stop'?.6:tired,again:m.kind==='knock'&&since<380}
    }
   }
   // The ride is over and so are its steps: say now what is still to come.
