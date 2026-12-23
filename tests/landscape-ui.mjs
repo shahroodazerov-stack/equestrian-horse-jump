@@ -1,0 +1,35 @@
+// From the front page into a landscape: choose it, ride it, hear it, leave it.
+import {chromium} from 'playwright'
+import {strict as assert} from 'node:assert'
+const browser=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader']})
+const page=await browser.newPage({viewport:{width:1280,height:720}}),err=[],land=Number(process.env.LAND??3)
+page.on('pageerror',e=>err.push(e.stack))
+page.on('console',e=>{if(e.type()==='error')err.push(e.text().slice(0,300))})
+page.setDefaultTimeout(Number(process.env.TIMEOUT||240000))
+const shot=async name=>{if(process.env.OUT)await page.screenshot({path:process.env.OUT+'/'+name+'.png'})},click=a=>page.locator('[data-act="'+a+'"]').first().click({force:true})
+try{
+ // Count what the game plays: loops and single sounds with a side.
+ await page.addInitScript(()=>{
+  const heard=window.heard={loops:0,calls:0,stopped:0},make=BaseAudioContext.prototype.createBufferSource
+  BaseAudioContext.prototype.createBufferSource=function(){
+   const n=make.call(this),start=n.start,stop=n.stop;let long=false
+   n.start=function(...a){long=this.loop&&this.buffer.sampleRate===32000&&this.buffer.numberOfChannels===2;if(long)heard.loops++;else if(!this.loop&&this.buffer.sampleRate===32000&&this.buffer.numberOfChannels===1&&this.buffer.duration>.6)heard.calls++;return start.apply(this,a)}
+   n.stop=function(...a){if(long)heard.stopped++;return stop.apply(this,a)};return n
+  }
+ })
+ await page.goto(process.env.BASE||'http://localhost:5173/')
+ await page.locator('.home').waitFor()
+ await click('trails');await click('land'+land)
+ assert.equal(await page.locator('.cities [aria-pressed=true]').count(),1);assert.ok(await page.locator('.cities button:visible').count()>=8)
+ await page.waitForTimeout(800);await shot('land-choice')
+ await click('enterLand');await page.locator('[data-act=start]').waitFor();await page.waitForTimeout(800);await shot('land-brief')
+ await click('start');await page.locator('.hud').waitFor()
+ await page.keyboard.down('w');await page.waitForTimeout(Number(process.env.RIDE||25000));await shot('land-ride');await page.keyboard.up('w')
+ const at=await page.evaluate(()=>({...heard}));console.log('heard',JSON.stringify(at));assert.ok(at.loops>=1,'The landscape is silent')
+ await page.keyboard.press('Escape');await page.locator('[data-act=leave]').waitFor();await shot('land-paused')
+ await click('leave');if(!await page.locator('.home').count())await click('home')
+ await page.locator('.home').waitFor();const end=await page.evaluate(()=>({...heard}));assert.equal(end.stopped,end.loops,'A loop goes on after the ride')
+ // Grand Prix opens on a stadium, not on the landscape of the last visit.
+ await click('circuit');assert.ok(await page.locator('.classes').count())
+ assert.deepEqual(err,[]);console.log('landscape-ui passed')
+}catch(e){console.log(err.join('\n'));await shot('land-error').catch(()=>{});throw e}finally{await browser.close()}

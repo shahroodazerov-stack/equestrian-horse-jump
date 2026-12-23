@@ -102,10 +102,12 @@ try{
  await p.keyboard.press('w')
  // A timer can expire before a software-rendered ride has started.
  // Check actual forward travel and fail if the game pauses itself.
- await p.waitForFunction(()=>document.querySelector('[data-act=continue]')||
-  Number(document.getElementById('hud')?.dataset.pace)>=2)
- assert.equal(await p.locator('[data-act=continue]').count(),0,'Ride was interrupted')
- assert.doesNotMatch(await p.locator('#cue').innerText(),/canter/i)
+ // Read the hint in the same moment. A second later the horse may already
+ // have stopped at the first fence, where the hint is right to return.
+ const moving=await (await p.waitForFunction(()=>document.querySelector('[data-act=continue]')?{paused:true}:
+  Number(document.getElementById('hud')?.dataset.pace)>=2&&{cue:document.getElementById('cue').innerText})).jsonValue()
+ assert.ok(!moving.paused,'Ride was interrupted')
+ assert.doesNotMatch(moving.cue,/canter/i)
  await shot('ride')
  console.log((await p.locator('body').innerText()).slice(-220))
  await p.keyboard.press('Escape')

@@ -66,11 +66,11 @@ export function wildWater(sc:T.Scene,root:T.Object3D,r:Relief,sun:T.Vector3,key:
      s*=smoothstep(.0,.8,depth)*.9+.1;s+=vec2(dFdx(at3.y),dFdy(at3.y))*0.;}
     #else
     // Two copies of the ripples ride the current and take turns.
-    {float fast=.35+.9*rush;float t0=fract(clock*.22),t1=fract(t0+.5),m=abs(2.*t0-1.);
+    {float fast=.35+.9*rush,near_=1.-smoothstep(.02,.16,px);float t0=fract(clock*.22),t1=fract(t0+.5),m=abs(2.*t0-1.);
      // The pattern lies in the world and only drifts along the stream. Turned with
      // the stream it would be squeezed into stripes at every bend.
      for(int i=0;i<2;i++){float t=i==0?t0:t1,k=i==0?1.-m:m;vec2 z=q-flow_*fast*(t-.5)*4.5+float(i)*17.3;z+=.35*(pn(z*.31).yz);
-      s+=k*(pn(z*.62).yz*.045+pn(z*mat2(.8,.6,-.6,.8)*1.7).yz*mat2(.8,-.6,.6,.8)*.042+pn(z*4.9).yz*.030*calm)*(.45+1.1*rush+.5*smoothstep(.7,.1,depth));}
+      s+=k*(pn(z*.62).yz*.045+pn(z*mat2(.8,.6,-.6,.8)*1.7).yz*mat2(.8,-.6,.6,.8)*.042+pn(z*4.9).yz*.030*calm+pn(z*mat2(.6,.8,-.8,.6)*13.7).yz*mat2(.6,-.8,.8,.6)*.017*near_)*(.45+1.1*rush+.5*smoothstep(.7,.1,depth));}
      all_+=(1.-calm)*.0016;}
     #endif
     s+=wake.xy;vec3 n=normalize(vec3(-s.x,1.,-s.y));
@@ -80,7 +80,8 @@ export function wildWater(sc:T.Scene,root:T.Object3D,r:Relief,sun:T.Vector3,key:
     float c=clamp(-dot(eye,n),.02,1.),rough_=sqrt(all_);vec3 r=reflect(eye,n);r.y=abs(r.y)+rough_*1.2;r=normalize(r);
     float f=.02+.98*pow(1.-c,5.*exp(-2.69*rough_))/(1.+22.7*pow(rough_,1.5));vec3 sky_=heavens(r);
     #ifdef PEAKS
-    {float e=r.y/length(r.xz),top=texture2D(skyline,vec2(atan(r.z,r.x)/6.2831853,.5)).r*.5,k=e/max(top,.02);vec3 stone=mix(vec3(.045,.06,.045),vec3(.17),smoothstep(.25,.5,k));stone=mix(stone,vec3(.80,.84,.9),smoothstep(.45,.85,k+.3*(noise(vec2(atan(r.z,r.x)*60.,e*40.))-.5)));
+    {float e=r.y/length(r.xz),top=texture2D(skyline,vec2(atan(r.z,r.x)/6.2831853,.5)).r*.5,k=e/max(top,.02);vec3 stone=mix(vec3(.045,.06,.045),vec3(.17),smoothstep(.25,.5,k));float az=atan(r.z,r.x),rib=1.-abs(2.*noise(vec2(az*26.+e*11.,e*17.))-1.),lee=smoothstep(.36,.62,noise(vec2(az*19.-e*15.,e*13.+5.))*.65+noise(vec2(az*61.,e*47.))*.35);
+     vec3 snow=mix(vec3(.86,.88,.90),vec3(.33,.40,.52),lee*.85);snow=mix(snow,vec3(.19,.185,.18),smoothstep(.70,.88,rib)*.9);stone=mix(stone,snow,smoothstep(.40,.72,k+.3*(noise(vec2(az*60.,e*40.))-.5)));
      sky_=mix(sky_,mix(stone*.3183*(key*.62+fill*.8),air,.34),smoothstep(top+.006,top-.006,e)*step(.03,top));}
     #endif
     // The far bank and its trees, upside down.
