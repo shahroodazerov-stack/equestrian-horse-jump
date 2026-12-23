@@ -48,9 +48,16 @@ export function design(c:Course,g:Gate):Design|undefined{
 const named=new Map(identities.map((d,i)=>[d.fence,i]))
 export function designOf(style:string,g:Gate):Design|undefined{const [fence,v]=style.split(/-(?=\d$)/),site=named.get(fence);return site===undefined?undefined:{site,v:Number(v??0),name:style,...space(g.h,g.l,Number(v??0))}}
 const space=(h:number,l:number,v:number)=>{const level=h-(l?.11:0),rails=level>=1.24||v===1?3:2;return {rails,room:v===1?0:v===2?Math.min(.34,Math.max(.14,level-(rails===3?.685:.415))):Math.max(.14,Math.min(.62,level-(rails===3?.685:.415)))}}
+const apart=['hall','athens']
 const lay=(to:T.Object3D,site:number,k:Craft,l:Leaves,low:boolean)=>{
  const out:T.Mesh[]=[]
- if(k.idx.length){const m=k.build(craftMaterial(site,low,!!stops[site]?.sand,hasArt(site)?()=>artwork(site,low):undefined));m.name='Fence of the place';to.add(m);out.push(m)}
+ // By daylight all wings and fillers of a ring go into one mesh with its vessels
+ // and markers. Geneva and Athens under floodlight work out the shade of each
+ // fence for every lamp, and need them apart.
+ const lot=apart.includes(stops[site]?.scene)?undefined:ringLot(to)
+ if(lot)to.updateWorldMatrix(true,false)
+ if(k.idx.length&&lot)lot.craft.take(k,to.matrixWorld)
+ else if(k.idx.length){const m=k.build(craftMaterial(site,low,!!stops[site]?.sand,hasArt(site)?()=>artwork(site,low):undefined));m.name='Fence of the place';to.add(m);out.push(m)}
  // Its leaves go with the plants of the ring if those are not finished yet.
  if(l.idx.length){to.updateWorldMatrix(true,false);const lot=ringLot(to);if(lot)lot.leaves.take(l,to.matrixWorld);else{const m=l.build();to.add(m);out.push(m)}}
  return out

@@ -14,20 +14,13 @@ for(const low of [true,false])withDetail(low,()=>{
  const enamel=new T.MeshStandardMaterial()
  const jump=(i:number)=>obstacle(scene,course,course.g[i],i,low,undefined,enamel)
  const first=jump(1),second=jump(2),spread=jump(4)
- // The single map carries a number on each face and a recessed grip
- // on the lid. Check the final canvas coordinates including the Y flip.
- const sign=first.local.getObjectByName('Fence number 1A') as T.Mesh<T.BufferGeometry,T.MeshStandardMaterial>
- const map=sign.material.map!,{position,normal,uv}=sign.geometry.attributes
- map.updateMatrix()
- assert.equal(map.image.width,256);assert.equal(map.image.height,192)
- assert.equal(sign.geometry.index!.count,516)
- for(let side=0;side<4;side++){
-  const face=96+side*8,cap=224+side*8
-  const point=(i:number)=>map.transformUv(new T.Vector2(uv.getX(i),uv.getY(i)))
-  assert(point(face).x===0&&point(face+1).x===1&&point(face+2).y===0)
-  assert(point(face).y<point(cap+2).y&&point(cap+2).y<point(cap).y&&point(cap).y<1)
-  assert(position.getY(cap)>.46&&normal.getY(cap)>0)
- }
+ // The marker of the place stands on the turf beside the right-hand wing, and
+ // the figure is raised on its front and on its back.
+ const sign=first.local.getObjectByName('Fence number 1A') as T.Mesh<T.BufferGeometry>
+ sign.geometry.computeBoundingBox()
+ const {min,max}=sign.geometry.boundingBox!
+ assert(Math.abs(min.y)<.002&&max.y>.5&&max.y<1,'Marker height '+max.y)
+ assert(max.x-min.x<.75&&max.z-min.z<.5&&max.z>.05&&min.z<-.05)
  const a=course.g[1].w/2,b=course.g[4]
  spread.local.position.set(-8,0,-3)
  spread.local.rotation.y=.73
@@ -60,7 +53,7 @@ for(const low of [true,false])withDetail(low,()=>{
  assert(sample(first.local,0,0)<207)
  assert.equal(sample(first.local,0,.4),255)
  assert(sample(second.local,0,.245)<210)
- assert(sample(first.local,a+.865+.28,1.133+.334)<210)
+ assert(sample(first.local,a+.985,.62)<210,'No contact under the marker')
  const bed=scene.children.find(o=>o.name==='Flower border')!
  // The vessels are one mesh for the whole ring and still darken the ground
  // where each of them stands, and nowhere else.

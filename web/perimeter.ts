@@ -10,7 +10,7 @@ import {cover,tribune,footing,type Roof} from './stand-kit'
 import {canopies,grandstand,horseshoe,flagFeet} from './tribunes'
 import {lowerRows,owns} from './arena/rows'
 import {takes} from './arena/aachen'
-import {timberRail} from './arena/ringside'
+import {railed,timberRail} from './arena/ringside'
 import {gated,gateway,poleHeight,poles as gatePoles} from './arena/gates'
 import {paintBoard,sponsors} from './arena/sponsors'
 import {stairCut,plantedSoil,thatch} from './bank'
@@ -594,11 +594,11 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,gue
    board(0x7f817a,.023,-2.76,.092,.19)
    board(0x485361,.112,-3.082,.252,.1)
    if(!athens)board(0x626461,-.001,-.16,.024,.28)
-   if(room!=='cable')for(const y of [.312,.696,1.08]){
+   if(!railed(course.circuit?.site??0))for(const y of [.312,.696,1.08]){
     if(athens)mesh(root,fieldTube(span,y,side===3&&!course.night,low),white,x,y,-.1)
     else board(white,y,-.1,.094,.088)
    }
-   if(room!=='cable')for(let i=0;i<=posts;i++){
+   if(!railed(course.circuit?.site??0))for(let i=0;i<=posts;i++){
     const u=start+span*i/posts
     if(post){
      mesh(root,post.shaft,white,u,fitting.shaft,-.173)
@@ -680,8 +680,7 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,gue
    flags.push({x:c*x-(d-poleZ)*s,y:base,z:-s*x-(d-poleZ)*c,turn,phase:r()*PI*2,width:flyLength,band:parade(stops[course.circuit?.site??0].flag??room,course.circuit?.site??0,side,i)})
   }
  }
- // Aachen rides behind dark oak.
- if(room==='cable')timberRail(sc,[0,1,2,3].flatMap(side=>enclosure(side,entry).map(({start,finish})=>({side,start,finish}))),low)
+ if(railed(course.circuit?.site??0))timberRail(sc,[0,1,2,3].flatMap(side=>enclosure(side,entry).map(({start,finish})=>({side,start,finish}))),low,course.circuit!.site)
  const site=course.circuit?.site??0
  if(gated(site)){
   gateway(sc,site,entry,low)

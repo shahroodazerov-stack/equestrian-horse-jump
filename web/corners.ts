@@ -20,6 +20,8 @@ export function gardens(c:Course){
 export function islands(sc:T.Scene,c:Course,low:boolean){
  if(c.mode===0||c.mode===3){
   const site=c.circuit?.site??0
+  // One at each post of the way in.
+  if(c.circuit)for(const sign of [-1,1])planter(sc,site,{x:c.g[0].p[0]+sign*3.95,z:62.5,yaw:PI/2,size:'wing',seed:31+sign,low})
   for(const [n,s] of gardens(c).slice(0,low?1:2).entries()){
    const a=atan2(-s.x*.4,60-s.z)*.8+(n%2?-.35:.35),x=s.x+sin(a)*.2,z=s.z+cos(a)*.2
    planter(sc,site,{x,z,yaw:a,size:'corner',seed:71+n,low,fine:.6});planter(sc,site,{x:s.x-sin(a)*1.55,z:s.z-cos(a)*1.55,yaw:a+PI,size:'bed',seed:81+n,low,fine:.6})
