@@ -9,10 +9,12 @@ import {empty,currentRevision} from '../web/sim'
 import {schooling} from '../content/courses'
 import type {Ride} from '../web/vault'
 const sha=(f:string)=>createHash('sha256').update(readFileSync(f)).digest('hex').slice(0,16)
-for(const [file,hash] of Object.entries({'public/ride-v4.wasm':'7c6901d626f7ee8e','public/ride-v21.wasm':'50fa503c504ecbb0','sim/ride-v4.cpp':'b97038c2bdffe3ad','sim/ride-v21.cpp':'8187326edc857ab9'}))assert.equal(sha(file),hash,file+' is finished and must not change')
-assert.equal(currentRevision,newest)
-assert.deepEqual([4,5,21,22].map(coreFile),['ride-v4.wasm','ride-v21.wasm','ride-v21.wasm','ride.wasm'])
-const core=new WebAssembly.Module(readFileSync('public/ride-v21.wasm'))
+for(const [file,hash] of Object.entries({'public/ride-v4.wasm':'7c6901d626f7ee8e','public/ride.wasm':'50fa503c504ecbb0','sim/ride-v4.cpp':'b97038c2bdffe3ad','sim/ride.cpp':'8187326edc857ab9'}))assert.equal(sha(file),hash,file+' is finished and must not change')
+assert.equal(currentRevision,21)
+assert.equal(newest(1),21)
+assert.deepEqual([4,5,21].map(coreFile),['ride-v4.wasm','ride.wasm','ride.wasm'])
+assert.throws(()=>coreFile(99))
+const core=new WebAssembly.Module(readFileSync('public/ride.wasm'))
 const all:Ride[]=JSON.parse(readFileSync('public/rounds.json','utf8')).slice(0,5)
 const known={
  '0 school 8':244423937,

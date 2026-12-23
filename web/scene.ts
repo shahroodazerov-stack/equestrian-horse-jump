@@ -80,8 +80,9 @@ export async function gameView(canvas:HTMLCanvasElement){
    land.relay?.dispose();land.dispose()
    reflection?.dispose();reflection=undefined
    if(course?.mode===1||course?.mode===2||land.distant)sc.environment?.dispose()
-   restoreIndirect?.();restoreIndirect=undefined;land.indirect?.dispose()
+   // In the reverse order of their making, or a shader is left with one of them.
    restoreSun?.();restoreSun=undefined
+   restoreIndirect?.();restoreIndirect=undefined;land.indirect?.dispose()
    banks?.release();banks=undefined
    canopy?.release();canopy=undefined
    let mats=new Set<T.Material>(),geos=new Set<T.BufferGeometry>()

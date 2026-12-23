@@ -1,3 +1,4 @@
+import {challenge} from '../content/pace'
 import {courseAt,visit} from '../content/circuit'
 import {trails} from '../content/country'
 import {Course,intro} from '../content/courses'
@@ -5,18 +6,19 @@ import {linked,singles} from '../content/field'
 import {checkedMount,type Mount} from '../content/horse'
 import {lessons} from '../content/lessons'
 import {nations} from '../content/people'
-import {lastEnd,lastHappening} from '../content/ride-events'
+import {lastEnd,lastHappening,mostHelp,validDetail} from '../content/ride-events'
 import {Mark,scoreMark,test} from '../content/tests'
 import {checkedOwned,checkedYard,highest,plainName,type Yard} from '../content/wardrobe'
 import {checkedState,type Career} from './career'
 import {Result,Session,create,disciplines,programs} from './competition'
 import {nations as flags} from './flags'
 import {eventKey,reduceSheet} from './judging'
-import {RideEvent,Step,hash,supportedRevision} from './sim'
+import {RideEvent,Step,hash} from './sim'
+import {supported} from './riding-core'
 export type Ride={id:string,c:Course,horse:number,help:number,fatigue:number,start:number,version:number,hash:number,steps:Step[],events:RideEvent[],marks:Mark[],time:number,result:Result,ticks:number,follow:boolean,wide?:boolean,choreography?:number,mount?:Mount,ground?:Ground}
 // The day of the ride, for revisions that ask: how the ground is, by number of
 // the riding, and the seed of its chances.
-export type Ground={footing:number,seed:number}
+export type Ground={grip:number,deep:number,seed:number}
 // `parked` holds the careers that are not being played.
 export type Disk={version:number,career?:Career,parked?:Career[],yard?:Yard,session?:Session,rides:Ride[],pacers?:Ride[],best:Record<string,number>}
 export const fresh=():Disk=>({version:2,rides:[],best:{}})
@@ -62,7 +64,7 @@ function sameGates(c:Course,saved:Course){
 }
 function validateRide(r:Ride){
  const found=r.c.circuit?courseAt(r.c.circuit.site,r.c.id):known.find(q=>q.id===r.c.id)
- assert(found&&(r.version===4||supportedRevision(r.version))&&r.hash===hash(r.c)&&sameGates(found,r.c),'Ride version or course mismatch')
+ assert(found&&(r.version===4||supported(r.version))&&r.hash===hash(r.c)&&sameGates(found,r.c),'Ride version or course mismatch')
  let c:Course=found
  if(r.c.circuit){
   const {site,mount,sand}=r.c.circuit
@@ -75,14 +77,14 @@ function validateRide(r:Ride){
   c={...c,entry:{mount,rider,name,team,horse}}
  }
  // Restore authoritative dimensions, title, spawn and centreline from local content.
- assert(text(r.id,50)&&int(r.horse,0,2)&&int(r.help,0,2)&&int(r.start,0,4)&&finite(r.fatigue,0,1)&&
+ assert(text(r.id,50)&&int(r.horse,0,2)&&int(r.help,0,mostHelp(r.version))&&int(r.start,0,4)&&finite(r.fatigue,0,1)&&
   int(r.ticks,1,500000)&&typeof r.follow==='boolean'&&(r.wide===undefined||typeof r.wide==='boolean')&&validResult(r.result),'Invalid ride')
  assert(Array.isArray(r.steps)&&r.steps.length>0&&r.steps.length<=r.ticks&&r.steps[0].tick===1,'Missing inputs')
  let prev=0
  for(const step of r.steps){
   const v=step.input
   assert(int(step.tick,prev+1,r.ticks)&&Array.isArray(v)&&v.length===8&&v.every(x=>finite(x,-5,255))&&
-   int(v[5],0,255)&&int(v[6],0,2)&&int(v[7],-5,8)&&v.slice(0,5).every(x=>finite(x,-2,2)),'Broken input stream')
+   int(v[5],0,255)&&int(v[6],0,mostHelp(r.version))&&int(v[7],-5,8)&&v.slice(0,5).every(x=>finite(x,-2,2)),'Broken input stream')
   prev=step.tick
  }
  assert(Array.isArray(r.events)&&r.events.length<=r.ticks*24&&Array.isArray(r.marks),'Missing decisions')
@@ -90,11 +92,11 @@ function validateRide(r:Ride){
   assert(int(e.tick,1,r.ticks)&&int(e.index,-1,c.g.length)&&int(e.type,2,lastHappening)&&finite(e.value)&&int(e.limb,-1,3)&&int(e.plane,-1,1)&&
    (!e.id||e.id===eventKey(e))&&(e.status===undefined||int(e.status,1,lastEnd))&&(e.elapsed===undefined||finite(e.elapsed,0)),'Inconsistent decision')
   assert(e.workload===undefined||finite(e.workload,0,1),'Invalid workload')
-  assert((e.cause===undefined||finite(e.cause))&&(e.side===undefined||e.side===1||e.side===-1)&&(e.jump===undefined||e.jump&&['pace','line','balance','distance','scope'].every(k=>finite(e.jump![k as 'pace'],-1000,1000))),'Invalid detail')
+  assert(validDetail(e),'Invalid detail')
   if(e.approach)assert(Array.isArray(e.approach)&&e.approach.length===7&&e.approach.every(x=>finite(x)),'Invalid approach')
  }
  assert(r.mount===undefined||checkedMount(r.mount),'Invalid horse')
- assert(r.ground===undefined||finite(r.ground.footing,0,100)&&int(r.ground.seed,0,0xffffffff),'Invalid ground')
+ assert(r.ground===undefined||finite(r.ground.grip,0,1)&&finite(r.ground.deep,0,1)&&int(r.ground.seed,0,0xffffffff),'Invalid ground')
  assert(r.choreography===undefined||int(r.choreography,1,2),'Unsupported movement sheet')
  const sheet=c.mode===1?test(c.id,r.choreography??1):[]
  assert(r.marks.length<=sheet.length,'Invalid marks')
@@ -117,11 +119,14 @@ function validCareer(c:Career):Career{
  const owned=checkedOwned(c.owned)
  return {season:c.season,cash:c.cash,places:{...c.places},...(owned?{owned}:{}),...(c.state?{state:checkedState(c.state)}:{})}
 }
+// Where the best result of a ride is kept. Help of the new riding is another
+// number, so it gets a letter and never meets an old best.
+export const bestKey=(r:Ride)=>r.c.id+(r.c.circuit&&challenge(r.c)?'m'+r.c.circuit.mount:'')+'-'+(r.version<22?'':'a')+r.help+'-'+Number(r.follow)
 export function checked(x:Disk){
  assert(x&&[1,2].includes(x.version)&&Array.isArray(x.rides),'Unrecognized save')
  if(x.version===1)x={...fresh(),...x,version:2}
  assert(x.rides.length<=16&&x.best&&typeof x.best==='object'&&!Array.isArray(x.best)&&
-  Object.entries(x.best).every(([key,value])=>/^[a-z0-9]+-[0-2]-[01]$/.test(key)&&finite(value,-101,1e9)),'Broken archive')
+  Object.entries(x.best).every(([key,value])=>/^[a-z0-9]+-(?:[0-2]|a\d{1,2})-[01]$/.test(key)&&finite(value,-101,1e9)),'Broken archive')
  if(x.session)validSession(x.session)
  const pacers=x.pacers??[]
  assert(Array.isArray(pacers)&&pacers.length<=singles.length+linked.length+1&&new Set(pacers.map(r=>r.c.id)).size===pacers.length,'Invalid ghost archive')

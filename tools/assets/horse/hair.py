@@ -1,6 +1,6 @@
 """python3 hair.py WORK OUT
-Mane, forelock and button plaits as cards and braids on the fitted crest,
-with a strand texture. Channels: tone, root to tip, sky, freedom to move."""
+Mane and forelock as cards on the fitted crest, with a strand texture.
+plaits.py makes the plaits. Channels: tone, root to tip, sky, freedom to move."""
 import sys,os
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from fitting import *
@@ -91,6 +91,8 @@ def plaits():
         s=TOP*(.035+.90*(i+.5)/n);c=crest(s);tan=unit(crest(s+.008)-crest(s-.008));right=np.array([0,0,1.]);nup=unit(np.cross(right,tan));nup*=np.sign(nup[1]);button(c,tan,nup,right,1.12-.14*i/n)
     GROUP[0]=1;tuck();GROUP[0]=0
 plaits();whiskers()
+# plaits.py sews better ones and grows the feelers. These only keep the dice in step.
+for k in ('plaits','thread','whiskers'):parts.pop(k)
 # ---- a full mane, left to grow, and the forelock that goes with it
 def long():
     count=430
@@ -114,8 +116,8 @@ def hogged():
 kept,rng=rng,np.random.default_rng(401)
 long();hogged()
 rng=kept
-order=['mane','forelock','plaits','thread','whiskers','long','lock','hogged'];res=collect(order,choices=[[{'mane','forelock'},{'plaits','thread'},{'long','lock'},{'hogged'}]])
-np.savez('hair.npz',p=np.vstack([P]+[res[k]['p'] for k in order]).astype('f'),f=np.vstack([F]+[res[k]['f']+len(P)+sum(len(res[j]['p']) for j in order[:i]) for i,k in enumerate(order) if k in sys.argv[3:]]).astype('i4'),c=np.vstack([np.tile([.52,.40,.33],(len(P),1))]+[np.tile(c,(len(res[k]['p']),1)) for k,c in zip(order,[[.1,.09,.08],[.12,.1,.08],[.12,.1,.09],[.8,.8,.8],[.05,.05,.05],[.1,.09,.08],[.12,.1,.08],[.1,.09,.08]])]).astype('f'))
+order=['mane','forelock','long','lock','hogged'];res=collect(order,choices=[[{'mane','forelock'},{'long','lock'},{'hogged'}]])
+np.savez('hair.npz',p=np.vstack([P]+[res[k]['p'] for k in order]).astype('f'),f=np.vstack([F]+[res[k]['f']+len(P)+sum(len(res[j]['p']) for j in order[:i]) for i,k in enumerate(order) if k in sys.argv[3:]]).astype('i4'),c=np.vstack([np.tile([.52,.40,.33],(len(P),1))]+[np.tile(c,(len(res[k]['p']),1)) for k,c in zip(order,[[.1,.09,.08],[.12,.1,.08],[.1,.09,.08],[.12,.1,.08],[.1,.09,.08]])]).astype('f'))
 export.pack(out+'/hair.glb',res)
 # ---- strands: tone, cover, height across the fibre
 def strands(W=512,H=512,n=190):

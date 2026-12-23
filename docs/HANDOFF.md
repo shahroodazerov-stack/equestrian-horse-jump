@@ -79,8 +79,8 @@ The [goal](goal.md) is a game that passes for a television broadcast and can be 
 | Problem | Where | Note |
 | --- | --- | --- |
 | Frame rate unknown | everywhere | See step 1 |
-| A stall of more than three seconds pauses the ride and says "Display interrupted" | `web/main.ts`, search for the text | Meant as a safety. It fires often on software renderers and may on very slow machines |
-| "Grand Prix" on the first page opens with the Challenge class chosen, not the Grand Prix | `web/main.ts`, `track=3` | Tests may rely on it |
+| A stall of more than three seconds pauses the ride and says "Display interrupted" | `web/app/ride/ride.ts`, search for the text | Meant as a safety. It fires often on software renderers and may on very slow machines |
+| "Grand Prix" on the first page opens with the Challenge class chosen, not the Grand Prix | `web/app/state.ts`, `track:3` | Tests may rely on it |
 | Saudi Arabia shows as KSA without a flag | `web/flags.ts` or the sheet of flags | The flag carries writing that was not drawn |
 | Several venues share a photograph of the sky | `sky` in `content/grounds.ts` | Turned differently for each |
 | Evening classes: only Shanghai, New York, AlUla and Stockholm were looked at after the last change to sun and sky | `web/photo-sky.ts` | All four are good |
@@ -163,7 +163,7 @@ GAME=dist node tests/shell.mjs                     # the packed game behind the 
 2. `web/run.ts` passes them to the simulation and records them. A replay is this list of inputs, played again.
 3. `web/sim.ts` is the only border to the C++ code in `sim/ride.cpp`. It exposes a state of 128 numbers and a list of events (footfalls, take-off, rails, refusals). The most used: `s[1]`, `s[2]` place, `s[3]` heading, `s[4]` speed, `s[5]` the gait asked for, `s[6]` the gait the horse is in, `s[33]` height of the ground.
 4. `web/scene.ts` draws one state. Nothing in the picture is ever written back to the simulation. That is what keeps replays and scores exact.
-5. `web/main.ts` is the flow of pages and rides, `web/audio.ts` the sound.
+5. `web/app/` is the flow of pages and rides: `state.ts` holds what they share, `pages/` one file per page, `ride/` the live ride and its replay. `web/audio.ts` is the sound. [threads.md](threads.md) says how to add to any of it without touching the shared files.
 
 **Coordinates.** Courses use metres (x, v). The world has +X right, +Y up and −Z ahead, so z = −v.
 
@@ -173,7 +173,7 @@ GAME=dist node tests/shell.mjs                     # the packed game behind the 
 
 | Area | Where to look |
 | --- | --- |
-| Pages and flow | `web/main.ts` builds every page as text and `web/style.css` lays it out. `web/focus.ts` moves the selection for arrow keys and controllers. |
+| Pages and flow | `web/app/pages/` builds every page as text and `web/style.css` lays it out. `web/focus.ts` moves the selection for arrow keys and controllers. |
 | Aids | `web/controls.ts` holds keys, controller layouts, stick curve and touch. `web/glyph.ts` draws the key or button that the player is using. `web/haptics.ts` holds the vibration for each event. |
 | Take-off | `web/stride.ts` works out the take-off point from the figures of the simulation. `web/spot.ts` draws the white mark, `web/marker.ts` the number over the next fence. `tests/stride.ts` compares them with real jumps. |
 | Lesson | `content/lessons.ts` holds the four courses, `web/coach.ts` the sentences. |
@@ -192,7 +192,7 @@ GAME=dist node tests/shell.mjs                     # the packed game behind the 
 | Horse | `public/horse/` holds one body of 128,000 triangles (18,274 on Performance), hair and tack, on 48 joints. `web/pair.ts` poses it from the simulation. `web/hide.ts` shades the coat from the colours in `content/coats.ts`, `web/eyes.ts` the eyes, `web/tail.ts` the tail. |
 | Riders | `public/rider/` holds Elena, Marcus and Marta, about 222,000 triangles each, with simulated clothes. `web/rider.ts` shades skin, cloth and leather, `web/hair.ts` the hair and lashes. |
 | Footing | `web/ground-scan.ts` blends scanned turf, sand and earth. `web/lawn.ts` and `web/sward.ts` place blades around the camera. `web/field-print.ts` presses the hoofprints. |
-| Fences | `web/venue.ts` (`obstacle`) builds the jumps of the ring, `web/wings.ts` their wings, `web/country-fence.ts` the fixed fences, `web/fence-dress.ts` what stands beside them in a landscape. |
+| Fences | `web/venue/fence.ts` (`obstacle`) builds the jumps of the ring, `web/wings.ts` their wings, `web/country-fence.ts` the fixed fences, `web/fence-dress.ts` what stands beside them in a landscape. |
 | Arenas | `content/circuit.ts` lists the stops and their courses. `content/grounds.ts` describes the sides, footing and sky of each. `web/estate.ts` builds the town from the survey in `public/places/`. `web/tribunes.ts` and `web/perimeter.ts` build the stands, `web/monuments.ts` and `web/landmarks.ts` what is known about the place, `web/village.ts` and `web/fairs.ts` the show around the ring. |
 | What a venue answers | `web/answer.ts`, `web/crowd.ts`, `web/celebrate.ts`, `web/fountains.ts`, `web/jump-flags.ts`, `web/led-wall.ts` |
 | Landscapes | `content/country.ts` lays the tracks and rivers. `web/wild.ts` puts everything together and `web/wild-lands.ts` holds the colours, sun and plants of each land (`biomes`). `web/wild-relief.ts` is the ground, `web/wild-ground.ts` its surface, `web/wild-water.ts` and `web/wild-falls.ts` the water, `web/forest.ts` and `web/near-trees.ts` the trees, `web/wild-life.ts` the animals, `web/wild-homes.ts` and `web/wild-houses.ts` the buildings, `web/wild-sound.ts` the sound. |
@@ -253,7 +253,7 @@ Arenas 0 to 9 are sites 0 to 9, 10 is the dressage court and 11 the course in At
 - **A test server must be restarted after a build.** `vite preview` remembers the list of files and answers 404 for the new names.
 - **Some tests need another server.** `pages`, `home-layout` and `cadence` load source files and want the development server, the rest want the packaged game. `interruption` opens a real window.
 - **Tests that ride need a quiet machine.** The game pauses itself when a frame takes more than three seconds.
-- **Replays may have to wait for their venue.** `replay()` in `web/main.ts` returns a promise. Set up a study only after it.
+- **Replays may have to wait for their venue.** `replay()` in `web/app/ride/replay.ts` returns a promise. Set up a study only after it.
 - **`npm test` takes no notice of the picture.** A shader that does not compile passes it. Look at one still of each kind of place after a change to a shared material.
 - **The ring is 90 by 120 metres everywhere.** All courses, stored rides and gardens depend on it.
 - **Do not raise `low` pictures by accident.** `low` is Performance. Check both with `LOW=1` and without.

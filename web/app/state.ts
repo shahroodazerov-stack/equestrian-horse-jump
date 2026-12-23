@@ -1,3 +1,4 @@
+import {tr} from '../../content/text'
 import {hours} from '../../content/circuit'
 import {Course,P,intro} from '../../content/courses'
 import {ArenaAudio} from '../audio'
@@ -19,9 +20,9 @@ import {el} from '../ui'
 import {Disk,Ride,fresh} from '../vault'
 export const motion=new PoseBuffer()
 export const canvas=el('arena') as HTMLCanvasElement
-export const assists=['Guided','Club','Expert']
-const qualities=['Auto','Performance','Balanced','Cinematic']
-export const endings=['Riding','Complete','Disobedience limit','Wrong fence or direction','Time limit','Unsafe contact','Retired','Withdrawn','Fall of the rider']
+export const assists=[tr`Guided`,tr`Club`,tr`Expert`]
+const qualities=[tr`Auto`,tr`Performance`,tr`Balanced`,tr`Cinematic`]
+export const endings=[tr`Riding`,tr`Complete`,tr`Disobedience limit`,tr`Wrong fence or direction`,tr`Time limit`,tr`Unsafe contact`,tr`Retired`,tr`Withdrawn`,tr`Fall of the rider`]
 // Where this round leaves the class. A clear first round of a Grand Prix
 // waits for the jump-off. Single rides keep the best place of each class and
 // pay nothing: money is earned in the career.
@@ -33,7 +34,6 @@ export type State={
  ghost:Ghost|undefined
  ghostPose:Float32Array|undefined
  view:Awaited<ReturnType<typeof gameView>>
- wasm:WebAssembly.Module
  idle:Float32Array
  screen:string
  disk:Disk
@@ -130,7 +130,6 @@ export const app:State={
  ghost:undefined,
  ghostPose:undefined,
  view:undefined!,
- wasm:undefined!,
  idle:undefined!,
  screen:'boot',
  disk:fresh(),

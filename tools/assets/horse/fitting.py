@@ -1,19 +1,25 @@
 """Shared cutting table: surface queries on the fitted body, joint weights,
-straps, tubes and the export of skinned parts."""
+straps, tubes and the export of skinned parts.
+
+WORK may be an empty folder. Without the body.npz of body.py in it, the
+surface and its weights come from public/horse/body.glb (see bound.py)."""
 import os,sys,json,numpy as np,igl,trimesh
 from scipy.spatial import cKDTree,Delaunay
 from scipy.ndimage import gaussian_filter1d,gaussian_filter
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-import body,export
+import body,export,bound
 from body import ease
 unit=export.unit;J=export.J;JOINTS=export.JOINTS;M=np.array([1,1,-1.])
 work,out=sys.argv[1:3];os.chdir(work)
-d=np.load('body.npz');p,f,W,q=d['p'],d['f'],d['W'],d['q']
-R=export.local(p,export.split(W));R2=np.zeros_like(R)
-for k,i in J.items():R2[:,J['R'+k[1:]] if k[0]=='L' and 'R'+k[1:] in J else i]+=R[:,i]
-P=np.vstack([q,q*M]);F=np.vstack([f,f[:,::-1]+len(q)]);RR=export.join(P,np.vstack([R,R2]));RR/=RR.sum(1,keepdims=True)
-m=trimesh.Trimesh(P,F,process=False)
-N=np.vstack([export.normals(q,f)]*2);N[len(q):]*=M;k=abs(P[:,2])<1e-6;N[k,2]=0;N=unit(N)
+if os.path.exists('body.npz'):
+    d=np.load('body.npz');p,f,W,q=d['p'],d['f'],d['W'],d['q']
+    R=export.local(p,export.split(W));R2=np.zeros_like(R)
+    for k,i in J.items():R2[:,J['R'+k[1:]] if k[0]=='L' and 'R'+k[1:] in J else i]+=R[:,i]
+    P=np.vstack([q,q*M]);F=np.vstack([f,f[:,::-1]+len(q)]);RR=export.join(P,np.vstack([R,R2]));RR/=RR.sum(1,keepdims=True)
+    m=trimesh.Trimesh(P,F,process=False)
+    N=np.vstack([export.normals(q,f)]*2);N[len(q):]*=M;k=abs(P[:,2])<1e-6;N[k,2]=0;N=unit(N)
+else:
+    d=bound.load();assert d.joints==JOINTS;P,F,N,RR=d.p,d.f,unit(d.n),d.w/d.w.sum(1,keepdims=True)
 P=np.asfortranarray(P);F=np.asfortranarray(F.astype(np.int64))
 BOX=igl.AABB();BOX.init(P,F)
 def near(x):
