@@ -17,8 +17,21 @@ import {Run} from './run'
 import {PoseBuffer} from './pose'
 import {reduceSheet} from './judging'
 import {Session,advance,convert,placeOf,order,programs,pairs,practice,disciplines,create} from './competition'
-import {Input,keys,defaults,defaultKeys,keyname,Settings} from './controls'
-import {ui,el,announce,home,panel,choice,only,btn,row,tabs,icon,filesLink} from './ui'
+import {Input,keys,defaults,defaultKeys,keyname,buttonFor,Settings} from './controls'
+import {ui,el,announce,home,panel,choice,only,btn,row,tabs,icon,filesLink,relabel} from './ui'
+import {aid,button} from './glyph'
+import {move,land,leave,take,tab as turnTab} from './focus'
+import {sections,lines,row as optionRow,turn as turnOption,shown as optionText} from './options'
+import {approach,carried,canter} from './stride'
+import {mark,hideMark} from './marker'
+import {rumble} from './haptics'
+import {cuts,camAt,type Cut} from './director'
+import {coach,lessonTitle} from './coach'
+import {lessons as course4} from '../content/lessons'
+import {photoMode,type Photo} from './photo'
+import {film,canFilm} from './clip'
+import {saveFile,stamp} from './save-file'
+import {award} from './awards'
 import {Disk,fresh,Ride,openVault,save,checked} from './vault'
 import {ArenaAudio} from './audio'
 import {map} from './map'
@@ -40,13 +53,27 @@ const assists=['Guided','Club','Expert'],qualities=['Auto','Performance','Balanc
 const endings=['Riding','Complete','Disobedience limit','Wrong fence or direction','Time limit','Unsafe contact','Retired','Withdrawn']
 const time=(secs:number)=>{let ticks=Math.round(secs*100);return Math.floor(ticks/6000)+':'+String(Math.floor(ticks%6000/100)).padStart(2,'0')+'.'+String(ticks%100).padStart(2,'0')}
 const primary=(action:string,text:string)=>btn(action,text,'primary','right')
-const key=(k:string)=>keyname(cfg.bindings[k])
-const hint=(k:string)=>'<kbd>'+key(k)+'</kbd>'
+const hint=(k:string)=>aid(input,k)
+// Aids are written into the texts by name or by their first keys. Show the
+// ones that are in force on the player's own device.
+const letters:Record<string,string>={V:'latR',Z:'latL',E:'long',X:'lead',Space:'jump',Shift:'collect'}
+const spoken=(text:string)=>text.replace(/\{(\w+)\}/g,(_,k)=>hint(k)||keys[k as keyof typeof keys][1].split(',')[0].toLowerCase())
+ .replace(/\b(Hold|with|Use|Touch|press|by) (V|Z|E|X|Space|Shift)\b/g,(_,verb,k)=>verb+' '+hint(letters[k]))
 const stat=(k:string,v:string)=>`<div class="stat"><span class="tiny">${k}</span><strong>${v}</strong></div>`
 const flag=(on:boolean)=>on?'checked':''
 const input=new Input(cfg,action,(x,y)=>{if((x||y)&&view)view.rotate(x,y*(cfg.invert?-1:1))})
 // One tap from a halt asks for canter. In a dressage test each gait counts.
 input.ups=()=>screen!=='riding'||course.mode===1?1:Math.max(1,3-run.s[5])
+input.halted=()=>screen==='riding'&&run.s[4]<.3
+input.changed=()=>relabelPage()
+function relabelPage(){
+ const pad=input.device==='pad'
+ document.body.classList.toggle('pad',pad)
+ relabel(pad?button(input.pad,1):'<kbd>Esc</kbd>',pad?'<span>'+button(input.pad,0)+'Select</span>'+(ui.querySelector('.tabs[data-main],.zones')?'<span>'+button(input.pad,4)+button(input.pad,5)+'Section</span>':''):'')
+ shown=''
+}
+// The cursor follows keys and controller. A mouse needs none.
+let byHand=false
 const title=(c:Course)=>c.mode===2?'Cross-country':c.mode===1?'Dressage':'Show jumping'
 const detail=(c:Course)=>c.mode===1?test(c.id).length+' movements · 20 × 60 m':c.g.filter(g=>g.k&&!g.alt).length+(c.id==='intro'?' effort · ':' efforts · ')+Math.round(c.len).toLocaleString('en-US')+' m · '+time(c.limit).slice(0,-3)
 const guideCanvas='<canvas class="minimap" id="course" width="486" height="570" aria-label="Plan of the course"></canvas>'
@@ -62,7 +89,10 @@ function toast(txt:string){
 function persist(){save(disk).catch(()=>{storeOK=false;toast('Storage unavailable. This ride remains in this tab. Export it from Settings.')})}
 function settings(){
  input.cfg=cfg;audio.set(cfg)
+ if(view)Object.assign(view.optics,{blur:cfg.blur,shake:cfg.shake,depth:Number(cfg.depth)})
  document.body.classList.toggle('hc',cfg.contrast)
+ document.body.style.setProperty('--hud',String(cfg.hudSize))
+ for(const [i,name] of ['full','minimal','off'].entries())document.body.classList.toggle('hud-'+name,cfg.hud===i)
  document.documentElement.style.fontSize=cfg.text===1?'':(cfg.text*16)+'px'
  try{localStorage.setItem('athens-04',JSON.stringify(cfg))}catch{}
 }
@@ -76,21 +106,27 @@ function prepareRide(c:Course,h:number){
 function low(){return cfg.quality===1||cfg.quality===0&&view.software}
 function quality(menu=false){
  if(!view)return
- const s=cfg.quality===0?Math.min(1.25,devicePixelRatio,1740/innerWidth):[1,.67,.96,Math.min(1.6,Math.max(1.17,devicePixelRatio))][cfg.quality]
- budget.reset(!menu&&(low()||cfg.quality===3&&view.software)?Math.min(.72,680/innerWidth):Math.max(.5,s),view.software)
+ const s=(cfg.quality===0?Math.min(1.25,devicePixelRatio,1740/innerWidth):[1,.67,.96,Math.min(1.6,Math.max(1.17,devicePixelRatio))][cfg.quality])*(menu?1:cfg.render)
+ budget.reset(!menu&&(low()||cfg.quality===3&&view.software)?Math.min(.72,680/innerWidth):Math.min(2,Math.max(.4,s)),view.software)
  view.resize(budget.scale)
  view.land?.load(0)
 }
 async function init(){
  try{
-  try{cfg={...defaults,...JSON.parse(localStorage.getItem('athens-04')||'{}')};disk=await openVault()}catch{storeOK=false}
+  try{
+   const old=JSON.parse(localStorage.getItem('athens-04')||'{}')
+   cfg={...defaults,...old,bindings:{...defaultKeys(),...old.bindings}}
+   if(old.cap)cfg.fps=3
+   if(old.haptic===false&&old.rumble===undefined)cfg.rumble=defaults.rumble
+   disk=await openVault()
+  }catch{storeOK=false}
   settings()
   el('stage').textContent='Bringing the horses in…'
   const res=await fetch('./ride.wasm')
   if(!res.ok)throw Error('Missing ride.wasm')
   wasm=await WebAssembly.compile(await res.arrayBuffer())
   view=await gameView(canvas)
-  quality();el('stage').textContent='Opening the arena…'
+  settings();quality();el('stage').textContent='Opening the arena…'
   idle=new Run(wasm,schooling,0,1).s.slice()
   idle[1]=-12;idle[2]=-7;idle[3]=1.9
   goHome();drawIdle(1);el('load').remove()
@@ -162,6 +198,7 @@ function previewArena(){
 }
 let calibrating=0
 function page(name:string,back='home'){
+ leave(screen);photo?.end();photo=undefined;if(filming)void saveClip()
  discardDraw()
  stopPulse()
  cancelPreview()
@@ -169,21 +206,38 @@ function page(name:string,back='home'){
  if(screen==='riding'&&['results','bow'].includes(name))audio.endRide()
  if(calibrating||name==='riding'||name==='replay'||screen==='replay'||screen==='salute'||screen==='results'||(screen==='riding'&&!['results','bow'].includes(name)))audio.clear()
  calibrating=0
- reel=undefined;opening=false;openUntil=0
+ reel=undefined;opening=false;openUntil=0;directed=undefined
  finishPresentation();screen=name;backPage=back;input.clear();input.capture='';noticeUntil=0;modeHint='';canvas.style.cursor='';document.querySelector('.notice')?.remove()}
 function goHome(){
- page('home');round=undefined;rehearsal=false;cam=0;hud=true;grandPrix=undefined
+ page('home');round=undefined;rehearsal=false;lessonAt=-1;cam=0;hud=true;grandPrix=undefined
  quality(true);view.prepare(schooling,0,false,cfg.quality!==1&&!view.software,view.software);view.land.board('0:00.00','0','ATHENS','MARKOPOULO');menuDirty=true
- home(resumable(),cfg.mute,!storeOK)
+ front()
+}
+// The next step of the riding lesson, until all four are ridden clear.
+const passed=(c:Course)=>Object.entries(disk.best).some(([k,v])=>k.startsWith(c.id+'-')&&v>=0&&v<10000)
+const nextLesson=()=>course4.findIndex(c=>!passed(c))
+let lessonAt=-1
+const quickCourse=()=>disk.rides[0]?.c??intro
+function front(){
+ const n=nextLesson(),last=disk.rides[0]
+ home(resumable(),cfg.mute,!storeOK,{first:n<0||disk.rides.some(r=>r.c.circuit)?'':n?'Riding lesson':'Learn to ride',quick:last&&last.c!==intro?(last.c.circuit?stops[last.c.circuit.site].city+', ':'')+titleOf(last.c):'',quit:!!window.desktop})
+ relabelPage()
+}
+function startLesson(n:number){
+ lessonAt=n
+ round=undefined;course=course4[n];briefFrom='train';rehearsal=true
+ rideStart=0;wide=false;planned=undefined;withGhost=false;begin()
 }
 function selectProgram(){
  page('comp');const d=disciplines[disc],q=disk.session
- panel('Championships','',tabs(disciplines.map(d=>d.title),disc,'disc')+
+ panel('Championships','',tabs(disciplines.map(d=>d.title),disc,'disc',true)+
  `<div class="grid"><div>${q&&!q.ended?choice('resume','Continue · '+programs.find(p=>p.id===q.id)!.name,resumable()):q?.ended?choice('standings','Final standings',programs.find(p=>p.id===q.id)!.name):''}${d.programs.map(i=>choice('program'+i,programs[i].name,programs[i].desc)).join('')}</div><div><span class="tag">Single rounds</span>${d.courses.map((c,i)=>row('quick'+i,c.name,detail(c))).join('')}</div></div>`,'',true)
 }
 function training(){
  page('train')
- panel('Training','',choice('field','Cross-country school','35 fences in eight sectors')+[intro,...practice].map((c,i)=>choice('school'+i,c.name,detail(c))).join(''))
+ const n=nextLesson()
+ panel('Training','',`<div class="grid"><div><span class="tag">Riding lesson</span>${course4.map((c,i)=>choice('lesson'+i,c.name,c.question,false,passed(c)?'Clear':i===n?'Next':'')).join('')}</div>
+ <div><span class="tag">Practice</span>${choice('field','Cross-country school','35 fences in eight sectors')}${[intro,...practice].map((c,i)=>i<2?'':choice('school'+i,c.name,detail(c))).join('')}</div></div>`,'',true)
 }
 function fieldSchool(){
  page('field','train')
@@ -211,7 +265,7 @@ function pairing(){
  panel('Stable','',pairs.map((p,i)=>choice('horse'+i,p.name+' & '+p.horse,p.team+' · '+p.desc,i===horse)).join(''))
 }
 function pick(c:Course,from:string,training=false,session?:Session){
- round=session;course=c;briefFrom=from;rehearsal=training;if(round)horse=round.horse
+ lessonAt=-1;round=session;course=c;briefFrom=from;rehearsal=training;if(round)horse=round.horse
  rideStart=0;wide=false;planned=undefined;withGhost=false;brief()
 }
 let site=0,mount=0,track=3,sand=false,athensNight=false
@@ -268,19 +322,21 @@ function brief(){
  page('brief',briefFrom)
  const p=pairs[horse],d=course.mode===1,xc=course.mode===2,open=!!course.circuit
  const stage=open?stops[course.circuit!.site].city+' · '+kindOf(course)+' · '+(course.circuit!.sand?'Sand':'Grass')+(course.circuit!.floodlights?' · Floodlights':''):round?programs.find(a=>a.id===round!.id)!.name+' · Round '+(round.stage+1):title(course)
- const timed=challenge(course),leader=open?rivals():undefined,mark=leader&&toBeat(leader),first=leader&&ranked(leader)[0]
+ const timed=challenge(course),leader=open?rivals():undefined,lead=leader&&toBeat(leader),first=leader&&ranked(leader)[0]
  const route=d?test(course.id).flatMap(m=>m.path):planned||suggested(course,wide)
- const efforts=course.g.filter(g=>g.k&&!g.alt).length
- const facts=d?stat('Movements',String(test(course.id).length)):stat(efforts===1?'Effort':'Efforts',String(efforts))+stat('Length',Math.round(course.len).toLocaleString('en-US')+' m')+stat('Time allowed',time(course.limit).slice(0,-3))
- const race=timed?`<div class="goldgoal">Gold · Clear in ${time(goldTime(course,horse)).slice(0,-3)} or less</div>`:''
- const target=open&&first?twoRounds(course)&&!grandPrix?`<p>${leader!.filter(q=>q.off).length} clear rounds so far. A clear round takes you to the jump-off.</p>`:mark?`<p>${first.name} leads in ${time(mark)}.</p>`:'':''
+ const jumps=course.g.filter(g=>g.k&&!g.alt),high=Math.max(...jumps.map(g=>g.h))
+ const facts=d?stat('Movements',String(test(course.id).length))+stat('Arena','20 × 60 m'):stat(jumps.length===1?'Effort':'Efforts',String(jumps.length))+(xc?'':stat('Height',high.toFixed(2)+' m'))+stat('Length',Math.round(course.len).toLocaleString('en-US')+' m')+stat('Time allowed',time(course.limit).slice(0,-3))
+ const goal=(name:string,note:string,value:string,kind='')=>`<div class="${kind}"><b>${name}</b><small>${note}</small><strong>${value}</strong></div>`
+ const race=(timed?goal('Gold','Clear round',time(goldTime(course,horse)).slice(0,-3),'goldgoal'):'')+(open&&first&&lead?goal(first.name,first.horse,time(lead)):'')
+ const target=(race?'<div class="goals">'+race+'</div>':'')+(open&&first&&twoRounds(course)&&!grandPrix?`<p>${leader!.filter(q=>q.off).length} clear so far. A clear round goes to the jump-off.</p>`:'')
+ const fresh=disk.rides.length<3
  const pressed=(k:string,verb:string)=>`<span>${hint(k)}${verb}</span>`
- const keysline=d?pressed('up','Trot')+pressed('halt','Halt')+pressed('jump','Salute')+pressed('line','Line help'):pressed('up',xc?'Canter, gallop':'Canter')+'<span>'+hint('left')+hint('right')+'Turn</span>'+(cfg.help?pressed('jump','Jump'):'')+pressed('long','Lengthen')+pressed('collect','Collect')
- panel(titleOf(course),stage,`<div class="grid"><section><div class="stats">${facts}</div>${race}${target}<p>${course.question}</p>
- <div class="pairrow"><div><h3>${p.name} &amp; ${entryName(course,horse)}</h3><span class="tiny">${p.team} ${p.bib}</span></div>${open?btn('circuit','Change','link push'):round&&round.stage?'':btn('pair','Change','link push')}</div>
- <span class="tag">Riding aids</span>${tabs(assists,cfg.help,'help')}<p>${['The horse follows the line and jumps for you.','You steer and time each jump.','No cues and no map.'][cfg.help]}</p>
+ const keysline=!fresh?'':d?pressed('up','Trot')+pressed('halt','Halt')+pressed('jump','Salute')+pressed('line','Line help'):pressed('up',xc?'Canter, gallop':'Canter')+'<span>'+hint('left')+hint('right')+'Turn</span>'+(cfg.help?pressed('jump','Jump'):'')+pressed('long','Lengthen')+pressed('collect','Collect')
+ panel(titleOf(course),stage,`<div class="grid event"><section><div class="stats">${facts}</div><p>${course.question}</p>${target}
+ <div class="pairrow"><img alt="" src="./stable/head-${open?course.circuit!.mount:horse}.webp"><div><h3>${p.name} &amp; ${entryName(course,horse)}</h3><small>${p.team} ${p.bib}</small></div>${open?btn('circuit','Change','link push'):round&&round.stage?'':btn('pair','Change','link push')}</div>
+ <span class="tag">Riding aids</span>${tabs(assists,cfg.help,'help')}<p>${d?['The horse follows the pattern. You ask for the gaits and movements.','You ride the pattern. Prompts name each aid.','No prompts.'][cfg.help]:['The horse follows the line and jumps. You set the pace.','You steer and ask for each jump. A white mark shows the spot.','No marks, no plan.'][cfg.help]}</p>
  ${xc&&course.g.some(g=>g.alt)?'<span class="tag">At split fences</span>'+tabs(['Direct','Wide'],Number(wide),'route'):''}
- ${ghostControl()}<div class="keys">${keysline}</div>${round?btn('draw','Start list and standings','link'):''}${round&&round.stage?`<p>Carried score ${round.field.find(q=>q.player)!.total.toFixed(2)}${round.id==='dress'?'%':''}</p>`:''}</section><section class="card">${timed?`<div class="maptabs" role="group" aria-label="Show course section">${['Whole','Start','Middle','Finish'].map((name,i)=>`<button data-stage="${i}" aria-pressed="${!i}">${name}</button>`).join('')}</div>`:''}${guideCanvas}${timed?'<div class="keyline"><span>Lengthen</span><span>Settle</span></div>':''}</section></div>`,
+ ${ghostControl()}${keysline?`<div class="keys">${keysline}</div>`:''}${round?btn('draw','Start list and standings','link'):''}${round&&round.stage?`<p>Carried score ${round.field.find(q=>q.player)!.total.toFixed(2)}${round.id==='dress'?'%':''}</p>`:''}</section><section class="card">${timed?`<div class="maptabs" role="group" aria-label="Show course section">${['Whole','Start','Middle','Finish'].map((name,i)=>`<button data-stage="${i}" aria-pressed="${!i}">${name}</button>`).join('')}</div>`:''}${guideCanvas}${timed?'<div class="keyline"><span>Lengthen</span><span>Settle</span></div>':''}</section></div>`,
  primary('start','Ride')+(!d&&!xc?btn('warm','Walk in'):'')+btn('guide','Course guide')+btn('controls','Controls'),true,'Back',scenery(course))
  const plan=el('course') as HTMLCanvasElement
  map(plan,course,undefined,route,true,true)
@@ -293,45 +349,34 @@ function brief(){
 }
 function guide(){
  page('guide',guideFrom)
- const d=course.mode===1,moves=d?test(course.id):[]
- let entries=d?moves.map((m,i)=>`<div class="setting"><span>${i+1}. ${m.name}<br><small>${m.aid}</small></span><b>×${m.coef}</b></div>`).join(''):course.g.map((g,i)=>{
- let prev=i-1
- while(prev>0&&(course.g[prev].num===g.num&&g.alt||course.g[prev].alt&&!wide))prev--
- const last=course.g[prev],distance=i?len(last.p,g.p):0
- const straight=i&&last.k&&g.k&&last.d[0]*g.d[0]+last.d[1]*g.d[1]>.96&&course.mode!==2
- const step=3.6*[1,1.074,.943][horse]
- const count=straight?Math.max(0,(distance-last.l-3.6)/step):0
- return `<div class="setting"><strong>${label(g)}</strong><span>${['Timing gate',g.l?'Oxer':'Vertical','Open water','Timber','Bank','Brush','Ditch'][g.k]} ${g.h&&g.k!==2?g.h.toFixed(2)+' m':''}</span><span>${distance?distance.toFixed(1)+' m':''}${count?'<br><small>≈ '+count.toFixed(1)+' strides</small>':''}</span></div>`}).join('')
- panel('Course guide',course.name,`<div class="grid"><div><div class="card">${guideCanvas}</div><span class="tag">Read the line</span><p>${d?'Enter at A, ride towards C. Interior X is marked on the plan only.':course.mode===2?'The preferred line is marked in gold. At a split both sets of flags count. Compare your elapsed time with the pace shown over the clock.':('Distances are straight lines. For '+entryName(course,horse)+', allow a '+(3.6*[1,1.074,.943][horse]).toFixed(2)+' m canter stride with 1.8 m each for landing and takeoff. The estimates start after the back rail and exclude bends.')}</p></div><div>${entries}</div></div>`+rules,btn('back','Return')+(!d?btn('walk','Inspect line'):'')+(!d&&course.mode!==2&&guideFrom==='brief'?btn('design','Plan turns'):'')+btn('controls','Controls'),true)
+ const d=course.mode===1,moves=d?test(course.id):[],stride=canter(horse)*.6
+ const entries=d?table(['','Movement','Aid','×'],moves.map((m,i)=>`<tr><td>${i+1}</td><td>${m.name}</td><td>${spoken(m.aid)}</td><td>${m.coef}</td></tr>`),'Movements'):table(['','Fence','Height','Spread','From the last','Strides'],course.g.map((g,i)=>{
+  let prev=i-1
+  while(prev>0&&(course.g[prev].num===g.num&&g.alt||course.g[prev].alt&&!wide))prev--
+  const last=course.g[prev],distance=i?len(last.p,g.p):0
+  const straight=i&&last.k&&g.k&&last.d[0]*g.d[0]+last.d[1]*g.d[1]>.96&&course.mode!==2
+  const count=straight?Math.max(0,(distance-last.l-3.6)/stride):0
+  return `<tr><td>${g.k?label(g):''}</td><td>${g.k?['',g.l?'Oxer':'Vertical','Open water','Timber','Bank','Brush','Ditch'][g.k]:label(g)}</td><td>${g.h&&g.k!==2?g.h.toFixed(2):''}</td><td>${g.k&&g.l?g.l.toFixed(2):''}</td><td>${distance?distance.toFixed(1)+' m':''}</td><td>${count?count.toFixed(1):''}</td></tr>`}),'Fences')
+ panel('Course guide',titleOf(course),`<div class="grid"><div><div class="card">${guideCanvas}</div><p class="under">${d?'Enter at A and ride towards C. X, in the middle, is marked on the plan only.':course.mode===2?'The preferred line is gold. At a split both pairs of flags count.':entryName(course,horse)+' covers '+stride.toFixed(2)+' m in a canter stride, with 1.80 m to land and 1.80 m to take off. Strides are counted on straight lines only.'}</p></div><div>${entries}<details><summary>Rules</summary>${rules}</details></div></div>`,(!d?btn('walk','Walk the course'):'')+(!d&&course.mode!==2&&guideFrom==='brief'?btn('design','Plan the turns'):'')+btn('controls','Controls'),true)
  map(el('course') as HTMLCanvasElement,course,guideFrom==='pause'?run.s:undefined,d?moves.flatMap(m=>m.path):planned||suggested(course,wide),true,true)
 }
 function design(){
  page('design','guide')
- const path=(planned||course.route).slice()
- panel('Plan turns',course.name,`<div class="grid"><div class="card">${guideCanvas}</div><section><span class="tag">Your line</span><p>Drag the gold line sideways to shape a turn. The last metres at every element stay fixed. Line assistance follows your adjustments on this ride.</p><label for="designpace">Check a speed</label><input id="designpace" type="range" min="4" max="9" step=".1" value="${(6*[1,1.074,.943][horse]).toFixed(1)}" style="width:100%"><p id="radius" class="coach"></p><p>The dashed circle shows the tightest turn at this speed. Orange sections need more room or a slower approach. The shaded strip is 1.25 m wide. Check clearance around the wings yourself.</p></section></div>`,primary('back','Use line')+btn('redraw','Reset line')+btn('walk','Inspect line'),true)
+ const path=(planned||course.route).slice(),pace=canter(horse).toFixed(1)
+ panel('Plan the turns',titleOf(course),`<div class="grid"><div class="card">${guideCanvas}</div><section><p>Drag the line sideways to widen or tighten a turn. The last metres in front of a fence stay straight. Guided aids and the marks follow your line.</p><label class="opt" for="designpace"><span>Speed</span><input id="designpace" type="range" min="4" max="9" step=".1" value="${pace}"></label><p id="radius" class="coach"></p><p>The dashed circle is the tightest turn at this speed. Orange parts need more room or less pace.</p></section></div>`,primary('back','Use this line')+btn('redraw','Reset')+btn('walk','Walk the course'),true)
  planner(course,path,horse,()=>planned=path)
-}
-function option(key:keyof Settings,label:string,items?:string[],min=0,max=1,step=.05){
- const v=cfg[key]
- const ctrl=items?`<select data-pref="${key}">${items.map((o,i)=>`<option value="${i}" ${i===v?'selected':''}>${o}</option>`).join('')}</select>`:typeof v==='boolean'?`<input type="checkbox" data-pref="${key}" ${flag(v)}>`:`<div class="inline"><output>${v}</output><input type="range" data-pref="${key}" min="${min}" max="${max}" step="${step}" value="${v}"></div>`
- return `<label class="setting"><span>${label}</span>${ctrl}</label>`
 }
 function preferences(){
  page('settings',settingFrom)
- const sub=[
- option('help','Riding aids',assists)+option('cues','Timing and line cues')+option('map','Course map')+option('hold','Tap to latch stride, collection, lateral and backing aids')+option('sensitivity','Steering sensitivity',undefined,.55,1.5)+option('deadzone','Stick dead zone',undefined,.05,.4)+option('invert','Invert camera tilt')+`<p id="pad">${input.pad?'Controller connected':'No controller detected'}</p>`,
- '<p>Select an action, then press a new key. Conflicts swap the two bindings.</p>'+Object.entries(keys).map(([id,k])=>`<div class="setting">${k[1]}${btn('bind-'+id,hint(id),'inline')}</div>`).join('')+`<span class="tag">Standard controller</span><p>Left stick steers. D-pad up and down step gaits, left and right apply lateral aids. Triggers adjust pace. Bumpers change stride. South requests an effort, west collects, east changes lead, north changes view. Right stick looks around. Menu pauses.</p>`,
- option('quality','Graphics',qualities)+'<p>Cinematic adds the full coat, a photographic lens, ambient occlusion, nearby colour bounce and reflections in water and glass. Reduced camera motion keeps the background sharp and steadies the view from the saddle. Without a graphics processor the game simplifies the scenery. Choose Performance if motion slows.</p>'+option('cap','Cap at 30 fps')+option('dist','Camera distance',undefined,4.8,8,.1)+option('fov','Field of view',undefined,39,61,1)+option('reduced','Reduced camera motion')+option('contrast','High contrast')+option('text','Text size',undefined,.95,1.35)+option('fx','Arena effects')+option('music','Music')+option('mute','Mute all audio')+btn('tab4','Mix and timing'),
- `<h3>${storeOK?'Local storage ready':'Session only'}</h3><p>Settings, completed rounds and the current championship stay in this browser. Your eight most recent rides are kept for replay.</p><div class="pairrow">${btn('export','Export save')}${btn('import','Import save')}<input id="file" hidden type="file" accept=".json"></div>
- ${import.meta.env.PROD?btn('offline','Install or check offline copy','secondary')+'<p id="pack" role="status">Checking the size of the game…</p>':''}
- ${filesLink()}<span class="tag">About this build</span><p>The Last Stride · ${buildVersion} · ${view.backend} · WebAssembly<br>Original courses and fictional competitors. Horse adapted from “1801005 - Ping Pong” by <a href="https://sketchfab.com/3d-models/f753ec2a20c24063ac0b9bccd04329b2" target="_blank" rel="noopener">artylobster</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, with a new coat, rig, mane, tail and tack. Riders and spectators tailored on MakeHuman figures with clothes and hair by toigo, Elvaerwyn, Joel Palmius, Namuhekam, cortu, jujube and AEthelraed Unraed (CC0). Skies by Greg Zaal, Jarod Guest, Andreas Mischok, Sergej Majboroda and Dimitrios Savva, plants, timber and stone by Rob Tuytel, Rico Cilliers, James Ray Cock, Jenelle van Heerden, Kless Gyzen, Charlotte Baglioni, Dimitrios Savva and Amal Kumar via Poly Haven (CC0). Cloth, leather, turf and sand scans by ambientCG (CC0). Mountains from Terrain Tiles by Mapzen and its public sources, with <a href="https://cloudless.eox.at" target="_blank" rel="noopener">EOxCloudless</a> by EOX IT Services GmbH, contains modified Copernicus Sentinel data 2016 (CC BY 4.0). Buildings, water and trees around the surveyed venues © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL). Menu music and location sounds made with Suno. Hooves and breaths combine simulation with CC0 recordings by craigsmith, gbnelso, Garuda1982 and mrrap4food on Freesound. Grand Prix arenas are artistic interpretations of real venues. This independent game has no official affiliation. Type set in Barlow Condensed and Manrope.</p>`+rules,
- option('horseMix','Breathing and tack')+option('groundMix','Footfalls and obstacles')+option('spaceMix','Air and crowd')+option('bellMix','Clock bell')+option('cueMix','Riding cues')+
- option('beeps','Audible timing cue')+option('quiet','Reduced dynamic range')+option('haptic','Controller vibration')+
- '<span class="tag">Freestyle timing</span><p>Compare four clicks with the beat indicator. If you hear a click late, increase the advance. This only changes music playback. The judge and clock stay fixed.</p>'+
- option('offsetMs','Extra advance (ms)',undefined,-100,100,5)+
- '<div class="pairrow">'+btn('calibrate','Test four beats')+'<strong id="pulse" role="status">Ready</strong></div>']
- panel('Settings','The Last Stride',tabs(['Riding','Controls','Picture & sound','Saves & guide','Audio'],settingTab,'tab')+sub[settingTab],primary('back','Done')+(settingTab===1?btn('reset','Reset keys'):''))
- if(settingTab===3&&import.meta.env.PROD){
+ const name=sections[settingTab],list=lines[name]
+ const rows=list?.map((l,i)=>optionRow(cfg,l,i)).join('')??''
+ const extra=name==='Controls'?Object.entries(keys).map(([id,k])=>`<div class="opt"><span>${k[1]}</span>${btn('bind-'+id,'<kbd>'+keyLabel(id)+'</kbd>','keycap')}</div>`).join(''):
+ name==='Controller'?`<p id="pad" class="under">${padName()}</p><div class="padmap">${padTable()}</div>`:
+ name==='Sound'?`<label class="opt" data-delay><span>Freestyle music advance</span><input type="range" data-pref="offsetMs" aria-label="Freestyle music advance" min="-100" max="100" step="5" value="${cfg.offsetMs}"><output>${cfg.offsetMs} ms</output></label><div class="opt"><span>Four beats to compare</span>${btn('calibrate','Play','keycap')}<output id="pulse" role="status">Ready</output></div>`:
+ name==='Save data'?savePage():name==='Credits'?creditsPage():''
+ panel('Settings','',tabs(sections,settingTab,'tab',true)+(list?`<div class="options"><div>${rows}${extra}</div><aside id="about"></aside></div>`:extra),primary('back','Done')+(list?btn('reset','Reset '+name.toLowerCase()):''),true)
+ if(list)explain(ui.querySelector<HTMLElement>('[data-line]')!)
+ if(name==='Save data'&&import.meta.env.PROD){
   const pack=el('pack')
   if(offlineText)pack.textContent=offlineText
   else fetch('./manifest.json').then(r=>r.json()).then((items:{bytes:number}[])=>{
@@ -339,10 +384,42 @@ function preferences(){
   }).catch(()=>{if(!offlineText)pack.textContent='Connect to the host to install game files.'})
  }
 }
+const keyLabel=(id:string)=>keyname(cfg.bindings[id])
+const padName=()=>input.pad?input.pad.replace(/\s*\(.*$/,''):'No controller connected'
+function padTable(){
+ const id=input.pad,use:[string,string][]=[['up','Canter, more pace'],['down','Slower gait'],['jump','Jump, salute'],['collect','Collect'],['short','Shorten'],['long','Lengthen'],['lead','Change lead'],['stop','Halt, step back'],['cam','Camera'],['retry','Restart'],['pause','Pause'],['latL','Leg-yield left'],['latR','Leg-yield right']]
+ return use.map(([k,name])=>`<span>${button(id,buttonFor(cfg.layout,k))}${name}</span>`).join('')
+}
+function explain(row:HTMLElement|null){
+ const about=document.getElementById('about')
+ if(!about||!row)return
+ const l=lines[sections[settingTab]]?.[Number(row.dataset.line)]
+ about.innerHTML=l?`<h3>${l.name}</h3><p>${l.note}</p>`:row.dataset.delay!==undefined?'<h3>Freestyle music advance</h3><p>Raise it if the beat reaches you late, as it does with wireless headphones. Judging and the clock stay as they are.</p>':''
+}
+// A choice takes effect at once, also behind the pause menu.
+function applied(key:string){
+ settings()
+ if(key==='quality'||key==='render'){
+  quality();menuDirty=true
+  if(key==='quality'&&settingFrom==='pause'){prepareRide(course,horse);if(view.land.footing)run.restoreFooting(view.land.footing.stepAt)}
+ }
+ if(key==='layout'&&document.querySelector('.padmap'))document.querySelector('.padmap')!.innerHTML=padTable()
+ if(key==='rumble')rumble(input.index,'land',cfg.rumble)
+}
+const savePage=()=>`<div class="grid"><section><h3>${storeOK?window.desktop?'Saved on this computer':'Saved in this browser':'Not saved'}</h3><p>${storeOK?'Settings, results, the current championship and your last eight rides.':'This browser does not allow storage. Export the save before you close the page.'}</p><div class="pairrow">${btn('export','Export save')}${btn('import','Import save')}<input id="file" hidden type="file" accept=".json"></div></section><section>
+ ${import.meta.env.PROD&&!window.desktop?'<h3>Play offline</h3>'+btn('offline','Install or check','secondary')+'<p id="pack" role="status">Checking the size of the game…</p>':''}${filesLink()}<p>Version ${buildVersion} · ${view.backend}</p></section></div>`
+const creditsPage=()=>`<div class="credits"><p>Original courses and fictional competitors. Grand Prix arenas are artistic interpretations of real venues. This independent game has no official affiliation.</p>
+ <h4>Horse</h4><p>Adapted from “1801005 - Ping Pong” by <a href="https://sketchfab.com/3d-models/f753ec2a20c24063ac0b9bccd04329b2" target="_blank" rel="noopener">artylobster</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, with a new coat, rig, mane, tail and tack.</p>
+ <h4>Riders and spectators</h4><p>MakeHuman figures with clothes and hair by toigo, Elvaerwyn, Joel Palmius, Namuhekam, cortu, jujube and AEthelraed Unraed (CC0).</p>
+ <h4>Skies, plants and surfaces</h4><p>Greg Zaal, Jarod Guest, Andreas Mischok, Sergej Majboroda, Dimitrios Savva, Rob Tuytel, Rico Cilliers, James Ray Cock, Jenelle van Heerden, Kless Gyzen, Charlotte Baglioni and Amal Kumar via Poly Haven (CC0). Cloth, leather, turf and sand scans by ambientCG (CC0).</p>
+ <h4>Maps</h4><p>Mountains from Terrain Tiles by Mapzen and its public sources, with <a href="https://cloudless.eox.at" target="_blank" rel="noopener">EOxCloudless</a> by EOX IT Services GmbH, contains modified Copernicus Sentinel data 2016 (CC BY 4.0). Buildings, water and trees around the surveyed venues © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL).</p>
+ <h4>Sound</h4><p>Menu music and location sounds made with Suno. Hooves and breaths combine simulation with CC0 recordings by craigsmith, gbnelso, Garuda1982 and mrrap4food on Freesound.</p>
+ <h4>Type</h4><p>Archivo and Barlow Condensed (OFL).</p></div>`
 function archive(){
  page('archive')
- const film:[string,string,string][]=[['demo0','A clear round','Eight fences'],['demo1','A rail down','Quarter speed'],['compare','Three approaches','Balanced, deep and late'],['riderclose','Close-up of the rider','First vertical'],['rise','Fold and release','First vertical'],['stance','Last stride','Takeoff'],['push','Pushing off','Oxer'],['extension','Into gallop','Cross-country'],['orion','Wide line','Cross-country'],['recovery','Refusal and second try','Cross-country'],['salutestudy','Halt and salute','Dressage']]
- panel('Replays','',`<div class="grid"><div><span class="tag">Your rides</span>${disk.rides.length?disk.rides.map((r,i)=>choice('watch'+i,r.c.name,entryName(r.c,r.horse)+' · '+(r.result.status===1?r.c.mode===1?r.result.score.toFixed(2)+'%':r.result.score?r.result.score+' faults':'Clear':endings[r.result.status])+' · '+time(r.result.time))).join(''):'<p>Your last eight rounds are kept here.</p>'}</div><div><span class="tag">Technique</span>${film.map(([id,name,note])=>choice(id,name,note)).join('')}</div></div>`,'',true)
+ const film:[string,string,string][]=[['demo0','A clear round','Eight fences'],['demo1','A rail down','Quarter speed'],['compare','Three approaches','Balanced, deep and late'],['recovery','A refusal and a second try','Cross-country'],['riderclose','The rider over a vertical','Close-up'],['salutestudy','Halt and salute','Dressage']]
+ const ride=(r:Ride,i:number)=>choice('watch'+i,(r.c.circuit?stops[r.c.circuit.site].city+' · ':'')+titleOf(r.c),entryName(r.c,r.horse)+' · '+time(r.result.time),false,r.result.status===1?r.c.mode===1?r.result.score.toFixed(2)+'%':r.result.score?+r.result.score.toFixed(1)+' faults':'Clear':endings[r.result.status])
+ panel('Replays','',`<div class="grid"><div><span class="tag">Your rides</span>${disk.rides.length?disk.rides.map(ride).join(''):'<p>Your last eight rounds appear here.</p>'}</div><div><span class="tag">Study</span>${film.map(([id,name,note])=>choice(id,name,note)).join('')}</div></div>`,'',true)
 }
 let walkPos=0,inspectionPose:Float32Array
 function walk(){
@@ -367,25 +444,28 @@ const replaySize=new ResizeObserver(([entry])=>{
   lastView=0
  }
 })
-const touch=[['left','◀'],['right','▶'],['down','−'],['up','+'],['jump','Effort']]
+const touch=[['left','◀'],['right','▶'],['down','−'],['up','+'],['jump','Jump']]
 function hudView(replay=false){
- const p=pairs[horse]
+ const p=pairs[horse],rec=run.rec,end=Math.max(1,rec.ticks)
  const buttons=challenge(course)?[...touch.slice(0,4),['long','Extend'],touch[4]]:touch
- const info=`<div class="hud" id="hud">${replay?'':`<div class="corner">${only('pause','pause','Pause')}</div><div id="card"><b>${course.circuit?stops[course.circuit.site].city:'Athens'}</b><span>${titleOf(course)}</span></div>`}
- <div id="note"></div><div id="rating" aria-hidden="true"></div><div id="aim" hidden><i></i><span></span></div>
- <div id="prompt"><div id="pips"></div><div id="cue"></div></div>
- <div class="strap"><img src="${colours(p.team)}" alt="${p.team}" width="60" height="40"><span class="who"><b>${p.name}</b><small>${entryName(course,horse)}</small></span><span class="pens" id="pens"><span class="sr">${run.judge?'Score':'Faults'}</span><b id="fault"></b></span><span class="time" id="timer"><span class="sr">Time</span><b id="clock"></b></span></div>
- <div id="clocktag"></div><canvas id="radar" width="258" height="323" aria-label="Course map"></canvas></div>`
- ui.innerHTML=(replay?`<div class="ride-ui"><div class="inline">${btn('back','Exit replay','link','back')}<span class="tiny">${course.name}</span><span id="moment"></span><span class="push" id="replayclock"></span></div>
- <input id="seek" aria-label="Replay position" type="range" min="0" max="${run.rec.ticks}" value="0">
+ const venue=course.circuit?stops[course.circuit.site].city:lessonAt>=0?lessonTitle(lessonAt):course.mode===2?'Attica':'Athens'
+ const info=`<div class="hud" id="hud">${replay?'':`<div class="corner">${only('pause','pause','Pause')}</div><div id="card"><b>${venue}</b><span>${titleOf(course)}</span></div>`}
+ <div id="note"></div><div id="mark" hidden aria-hidden="true"></div><div id="rating" aria-hidden="true"></div>
+ <div id="prompt"><div id="cue"></div><div id="bar" hidden><i></i></div></div>
+ <div class="strap"><img src="${colours(p.team)}" alt="${p.team}" width="60" height="40"><span class="who"><b>${p.name}</b><small>${entryName(course,horse)}</small></span><span class="pens" id="pens"><span class="sr">${run.judge?'Score':'Faults'}</span><b id="fault"></b></span><span class="time" id="timer"><span class="sr">Time</span><b id="clock"></b></span><span class="tagline" id="clocktag"></span></div>
+ <div id="caption" aria-hidden="true"></div><canvas id="radar" width="258" height="323" aria-label="Course map"></canvas></div>`
+ const ticks=rec.events.filter(e=>e.type===3||e.type===7).map(e=>`<i style="left:${(100*e.tick/end).toFixed(2)}%"${rec.events.some(q=>[6,7,8,14].includes(q.type)&&q.index===e.index&&Math.abs(q.tick-e.tick)<140)?' class="bad"':''}>${course.g[e.index]?label(course.g[e.index]).replace(' • wide',''):''}</i>`).join('')
+ ui.innerHTML=(replay?`<div class="ride-ui"><div class="inline"><b id="moment"></b><span class="tiny">${titleOf(course)}</span><span class="push" id="replayclock"></span></div>
+ <div class="track">${ticks}<input id="seek" aria-label="Replay position" type="range" min="0" max="${rec.ticks}" value="0"></div>
  <div class="inline">${only('prev','prev','Previous tick')}${only('play','pause','Play or pause')}${only('next','next','Next tick')}
- <select id="speedplay" aria-label="Playback speed">${[.05,.25,.5,1,2].map(v=>'<option '+(v===1?'selected':'')+' value="'+v+'">'+v+'×</option>').join('')}</select>${btn('cam',icon('camera')+'<span id="camname">'+cameras[cam]+'</span>','inline')}${btn('hud','Graphics','link')}
- <select class="push" aria-label="Jump to moment" id="bookmark"><option value="-1">Moments</option>${run.rec.id==='salute'?['Gather reins','Hand over','Salute','Retake'].map((m,i)=>'<option value="'+(run.rec.marks[1].tick+[0,34,86,161][i])+'">'+m+'</option>').join(''):''}${run.rec.events.filter(e=>[2,3,5,6,7,8,9,12,15].includes(e.type)).map(e=>'<option value="'+Math.max(0,e.tick-(e.type===12?4:45))+'">'+eventLabel(e)+'</option>').join('')}${run.rec.marks.map(m=>'<option value="'+Math.max(0,m.tick-300)+'">'+m.name+'</option>').join('')}</select></div></div>`:'')+info+(replay?'':`<div class="touch">${buttons.map(([id,name])=>'<button data-held="'+id+'" class="'+(id==='down'?'push':'')+'">'+(id==='jump'&&run.judge?'Prepare':name)+'</button>').join('')}</div>`)
- replaySize.disconnect();bottomInset=0;shown=''
+ <select id="speedplay" aria-label="Playback speed">${[.05,.25,.5,1,2].map(v=>'<option '+(v===1?'selected':'')+' value="'+v+'">'+v+'×</option>').join('')}</select>${btn('cam','<kbd>C</kbd><span id="camname">'+camName()+'</span>','plain')}${btn('hud','<kbd>U</kbd>Graphics','plain')}${btn('photo','<kbd>P</kbd>Photo','plain')}${canFilm()?btn('clip','Save clip','plain'):''}
+ <select class="push" aria-label="Jump to moment" id="bookmark"><option value="-1">Moments</option>${rec.id==='salute'?['Gather reins','Hand over','Salute','Retake'].map((m,i)=>'<option value="'+(rec.marks[1].tick+[0,34,86,161][i])+'">'+m+'</option>').join(''):''}${rec.events.filter(e=>[2,3,5,6,7,8,9,12,15].includes(e.type)).map(e=>'<option value="'+Math.max(0,e.tick-(e.type===12?4:45))+'">'+eventLabel(e)+'</option>').join('')}${rec.marks.map(m=>'<option value="'+Math.max(0,m.tick-300)+'">'+m.name+'</option>').join('')}</select>${btn('back','<kbd>Esc</kbd>Back','plain')}</div></div>`:'')+info+(replay?'':`<div class="touch">${buttons.map(([id,name])=>'<button data-held="'+id+'" class="'+(id==='down'?'push':'')+'">'+(id==='jump'&&run.judge?'Prepare':name)+'</button>').join('')}</div>`)
+ replaySize.disconnect();bottomInset=0;shown='';hideMark()
  if(replay)replaySize.observe(ui.querySelector('.ride-ui')!)
  canvas.style.cursor='grab'
  updateHud()
 }
+const camName=()=>directed?'Director':cameras[cam]
 function eventLabel(e:RideEvent){
  const name=e.index>=0&&course.g[e.index]?label(course.g[e.index]):''
  return ({2:'Clock started',3:'Takeoff · '+name,4:'Cleared '+name,5:['Left hind','Left fore','Right hind','Right fore'][e.limb]+' contact · '+name+(e.plane?' back rail':''),6:'Rail down · '+name,7:'Refusal · '+name,8:'Water or ditch · '+name,9:'Finish',10:'Time penalties',11:'Elimination',12:'Landing · '+name,13:'Lead changed',14:'Fixed obstacle',15:'Wrong approach · '+name,16:'Finish crossed early'} as Record<number,string>)[e.type]||'Ride'
@@ -393,77 +473,115 @@ function eventLabel(e:RideEvent){
 function notify(txt:string,seconds=2.2){
  modeHint=txt;noticeUntil=performance.now()+seconds*1000;announce(txt)
 }
+// Names a sound for players who cannot hear it.
+let captionUntil=0
+function caption(txt:string){
+ if(!cfg.captions||!el('caption'))return
+ el('caption').textContent=txt;captionUntil=performance.now()+1900
+}
+let near:ReturnType<typeof approach>
+// Who the aids are for: the lesson is always ridden with the marks on.
+const aids=()=>run.replaying?run.rec.help:lessonAt>=0?1:cfg.help
 function updateHud(){
  if(!el('hud'))return
- const s=run.s,j=run.judge,courseTime=s[26],expert=cfg.help===2||!cfg.cues
+ const s=run.s,j=run.judge,courseTime=s[26],live=!run.replaying,marks=live&&aids()<2&&cfg.cues
  const split=s[25]>=0&&course.g[s[24]+1]?.alt
- const g=course.g[s[25]<0?0:s[24]+(split&&(run.rec.wide||s[20]===s[24]+1)?1:0)]
+ const next=s[25]<0?0:s[24]+(split&&(run.rec.wide||s[20]===s[24]+1)?1:0),g=course.g[next]
  const screenHud=el('hud')
- screenHud.hidden=!hud
+ screenHud.hidden=!hud||live&&cfg.hud===2
  screenHud.dataset.pace=s[4].toFixed(1)
  let fault=j?run.score.toFixed(1)+'%':String(+s[27].toFixed(1)),clock=time(courseTime)
  view.land.board(clock,fault,pairs[horse].team+'   '+pairs[horse].bib+'   '+pairs[horse].name+'   '+entryName(course,horse),j?'MOVEMENT  '+Math.min(j.index+1,j.moves.length):s[29]===1?'FINISH':'NEXT   '+(g?label(g):'FINISH'))
  if(screen==='replay')replayMoment()
- if(!hud)return
+ near=j?undefined:approach(course,s)
+ if(screenHud.hidden)return
  write('clock',clock);write('fault',fault)
  el('pens').classList.toggle('hit',!j&&s[27]>0)
- const timer=el('timer'),limit=!j&&s[31]>0?s[31]:0
- timer.classList.toggle('late',!!limit&&courseTime>limit)
+ const timer=el('timer'),limit=!j&&s[31]>0?s[31]:0,late=limit?courseTime-limit:0
+ timer.classList.toggle('late',late>0)
  timer.style.setProperty('--spent',String(limit?clip(courseTime/limit):0))
- // One line beside the strap: the time to beat, or the pace across country.
- let side=''
- if(j)side=course.id==='music'&&s[25]>=0?phrase(Math.floor(s[26]/.625)).part.title+' · 96 BPM':'Movement '+Math.min(j.index+1,j.moves.length)+' / '+j.moves.length+' · '+(j.m?.name||'Salute')
- else if(!run.replaying&&course.mode===2&&s[25]>=0&&!expert){
+ // Beside the clock: the time to beat, the time allowed, or the pace.
+ let tag:[string,string,boolean?]|undefined
+ if(j)tag=course.id==='music'&&s[25]>=0?[phrase(Math.floor(s[26]/.625)).part.title,'96 BPM']:['Movement '+Math.min(j.index+1,j.moves.length)+' of '+j.moves.length,(j.m?.name||'Salute').replace(/^.* · /,'')]
+ else if(live&&course.mode===2&&s[25]>=0&&aids()<2){
   const delta=Math.round(s[26]-progressAt(course,run.j)*s[31])
-  side=delta===0?'On pace':Math.abs(delta)+' s '+(delta>0?'behind':'ahead')
- }else if(!run.replaying&&target&&!s[27])side=time(target)+' to beat'
- write('clocktag',side)
- const cue:[string,string,boolean?]|undefined=run.replaying?undefined:j?testCue():expert?undefined:g?rideCue(g):undefined
- const ready=!!cue?.[2],words=cue?(cue[0]?`<kbd>${cue[0]}</kbd>`:'')+cue[1]:''
+  tag=[delta===0?'On':delta>0?'Behind':'Ahead of',delta===0?'pace':Math.abs(delta)+' s']
+ }else if(limit&&late>0)tag=['Over time','+'+(course.mode===2?(.4*Math.ceil(late)).toFixed(1):Math.ceil(late/(course.mode===3?1:4))),true]
+ else if(limit&&limit-courseTime<10)tag=['Allowed',Math.ceil(limit-courseTime)+' s left',true]
+ else if(live&&target&&!s[27])tag=['To beat',time(target)]
+ else if(limit)tag=['Allowed',time(limit).slice(0,-3)]
+ const line=tag?`<small>${tag[0]}</small> <b>${tag[1]}</b>`:''
+ if(line!==shownTag){el('clocktag').innerHTML=shownTag=line;el('clocktag').classList.toggle('warn',!!tag?.[2])}
+ const cue:[string,string,boolean?]|undefined=!live?undefined:j?aids()<2?testCue():undefined:marks&&g?rideCue(g):undefined
+ const ready=!!cue?.[2],words=cue?(cue[0]?hint(cue[0]):'')+cue[1]:''
  if(words!==shown){el('cue').innerHTML=words;el('cue').className=ready?'ready':'';shown=words}
- if(ready&&!lastReady&&cfg.cues&&cfg.beeps&&!expert&&!run.replaying)audio.note(793,.036,.131);lastReady=Number(ready)
- // Strides left before takeoff, and the way to a fence out of the picture.
- const near=!j&&!run.replaying&&!expert&&s[19]<0&&s[5]>=3&&s[20]>=0&&s[20]===s[24]&&s[21]<20
- const strides=near?Math.min(4,Math.max(1,Math.round((s[21]-2.2)/Math.max(s[9],1)))):0
- if(el('pips').childElementCount!==strides)el('pips').innerHTML='<i></i>'.repeat(strides)
- const turn=g&&!j?angle(Math.atan2(g.p[0]-s[1],g.p[1]-s[2])-s[3]):0
- const lost=!!g&&!j&&!run.replaying&&!expert&&s[19]<0&&Math.abs(turn)>.66&&len([s[1],s[2]],g.p)>7
- const aim=el('aim');aim.hidden=!lost
- if(lost){aim.className=turn>0?'right':'left';aim.lastElementChild!.textContent=g.k?label(g):g.num?'Finish':'Start'}
- write('note',performance.now()<noticeUntil?modeHint:'')
- el('radar').hidden=!cfg.map||expert
- if(cfg.map&&!expert)map(el('radar') as HTMLCanvasElement,course,s,run.path,true,false,run.replaying?undefined:ghostPose)
+ // Balance, against the line it has to reach before the fence.
+ const low=cue?.[0]==='collect'
+ el('bar').hidden=!low
+ if(low)el('bar').style.setProperty('--v',(100*clip(s[11])).toFixed(0)+'%')
+ const reached=marks&&!!near?.ready&&near.last&&aids()===1
+ if(reached&&!lastReady){if(cfg.beeps)audio.note(793,.036,.131);rumble(input.index,'spot',cfg.rumble)}
+ lastReady=Number(reached)
+ const call=live&&lessonAt>=0?spoken(coach(lessonAt,course,s)):''
+ const note=performance.now()<noticeUntil?modeHint:call
+ if(note!==shownNote){el('note').innerHTML=shownNote=note;el('note').classList.toggle('call',note===call&&!!call)}
+ if(captionUntil&&performance.now()>captionUntil){el('caption').textContent='';captionUntil=0}
+ const radar=el('radar'),plan=cfg.map&&aids()<2&&cfg.hud===0&&lessonAt<0
+ radar.hidden=!plan
+ if(plan){
+  // On the straight to a fence the eyes belong on the fence.
+  radar.classList.toggle('calm',live&&(s[19]>=0||!!near?.last&&near.strides<5))
+  map(radar as HTMLCanvasElement,course,s,run.path,true,false,live?ghostPose:undefined)
+ }
 }
-let shown='',target:number|undefined
+// The marks that live in the picture: the number over the next fence and the
+// take-off spot. They are set after the frame is drawn, from its own camera.
+function drawMarks(dt:number){
+ const s=run.s,on=screen==='riding'&&hud&&cfg.cues&&aids()<2&&!run.judge&&!photo
+ const wide=opening&&s[5]===0
+ view.takeOff(course,s,on&&aids()===1?near:undefined,dt)
+ if(!on||cfg.hud===2||wide||s[29]||cam===4){hideMark();return}
+ const split=s[25]>=0&&course.g[s[24]+1]?.alt
+ const i=s[25]<0?0:s[24]+(split&&(run.rec.wide||s[20]===s[24]+1)?1:0)
+ if(s[19]>.05&&s[19]<.75&&s[24]===s[34]){hideMark();return}
+ mark(course,i,s,view.camera,near&&near.index===i?near:undefined)
+}
+let shown='',shownTag='',shownNote='',target:number|undefined
 const write=(id:string,txt:string)=>{const e=el(id);if(e.textContent!==txt)e.textContent=txt}
 function testCue():[string,string,boolean?]|undefined{
  const s=run.s,j=run.judge!
  if(j.done)return
- let cue:[string,string]=['',j.m.aid]
- if(j.still)cue=j.hold>=j.holdGoal?[key('jump'),'Salute']:s[4]>.01?[key('halt'),'Halt at X']:['','Hold still · '+(3-j.hold/120).toFixed(1)+' s']
- if(j.m.special===1)cue=[key('jump'),'Hold · Piaffe '+Math.max(0,(j.holdGoal-j.hold)/120).toFixed(1)+' s']
- else if(j.m.special>1&&j.m.special<=3)cue=[key('jump'),j.m.aid]
- if(s[6]!==j.m.gait&&!j.still)cue=[s[6]<j.m.gait?key('up'):key('down'),gait[j.m.gait]]
- if(!j.still&&j.moves[j.index+1]?.gait===0&&j.progress>.72&&len([s[1],s[2]],j.m.path.at(-1)!)<Math.max(1.75,s[4]*s[4]/9.4+.92))cue=[key('halt'),'Halt at X']
- return [cue[0],cue[1],j.hold>=j.holdGoal]
+ let cue:[string,string]=['',spoken(j.m.aid)]
+ if(j.still)cue=j.hold>=j.holdGoal?['jump','Salute']:s[4]>.01?['halt','Halt at X']:['','Hold still · '+Math.ceil(3-j.hold/120)+' s']
+ if(j.m.special===1)cue=['jump','Hold · Piaffe '+Math.max(0,Math.ceil((j.holdGoal-j.hold)/120))+' s']
+ if(s[6]!==j.m.gait&&!j.still)cue=[s[6]<j.m.gait?'up':'down',gait[j.m.gait]]
+ if(!j.still&&j.moves[j.index+1]?.gait===0&&j.progress>.72&&len([s[1],s[2]],j.m.path.at(-1)!)<Math.max(1.75,s[4]*s[4]/9.4+.92))cue=['halt','Halt at X']
+ return [cue[0],cue[1],j.still&&j.hold>=j.holdGoal]
 }
+// Good jumps in a row. After three the player has the timing, and the word
+// gives way to the mark on the ground until the next mistake.
+let streak=0
 function rideCue(g:Course['g'][number]):[string,string,boolean?]|undefined{
  const s=run.s,xc=course.mode===2,timed=challenge(course)
- if(s[19]>=0||!(s[2]>-61||xc))return
- if(s[5]<3)return [key('up'),'Canter']
- if(xc&&s[5]===3&&s[21]>18)return [key('up'),'Gallop']
+ if(s[19]>=0||!(s[2]>-61||xc)||s[29])return
+ if(s[28]&&s[5]===0&&s[21]<3.2)return ['back','Step back']
+ if(s[5]<3)return ['up','Canter']
+ if(xc&&s[5]===3&&s[21]>18)return ['up','Gallop']
  const zone=timed&&s[25]>=0?paceSections(course,run.path)[run.j]:Pace.Cruise
- if(timed&&(s[20]>0&&s[20]!==s[24]&&s[21]<7||g.part>1))return
- if(s[20]>=0&&s[21]<=(xc?10.2:timed?5.8:7.13)){
-  if(Math.abs(s[22])>course.g[s[20]].w*.5-.17)return ['','Straighten']
-  if(s[4]<4)return [key('up'),'Forward']
-  if(cfg.help===0||s[23]>0)return
-  return [key('jump'),'Jump',true]
+ if(near?.last&&near.strides<3.4){
+  const side=s[22],free=course.g[near.index].w*.5-.17
+  if(Math.abs(side)>free*.8)return aids()===0&&run.follow?undefined:[side>0?'left':'right','Straighten']
+  if(s[4]<4.2)return ['up','Forward']
  }
- const held=input.held.has('long')
- if(zone===Pace.Extend)return held?undefined:[key('long'),'Lengthen']
- if(zone===Pace.Settle)return held?[key('long'),'Release']:undefined
- if(g.k&&s[20]===s[24]&&s[21]<20&&s[11]<.8)return [key('collect'),'Collect']
+ if(timed&&(s[20]>0&&s[20]!==s[24]&&s[21]<7||g.part>1))return
+ if(near?.last&&near.left<near.zone+.16*s[4]){
+  if(aids()===0||s[23]>0||streak>2)return
+  return ['jump','Jump',near.ready]
+ }
+ const held=input.held.has('long')||input.triggers>.5
+ if(zone===Pace.Extend)return held?undefined:['long','Lengthen']
+ if(zone===Pace.Settle)return held?['long','Release']:undefined
+ if(g.k&&s[11]<.8&&(s[20]===s[24]&&s[21]<22||Math.abs(s[32])>.3))return ['collect','Collect']
 }
 function replayMoment(){
  const s=run.s,j=run.judge
@@ -497,11 +615,10 @@ function replayMoment(){
  ;(el('seek') as HTMLInputElement).value=String(s[0]);el('replayclock').textContent=time(s[0]/120)+' / '+time(run.rec.ticks/120)
 }
 // A word as the horse leaves the ground, or the cost of a mistake.
-let streak=0
-function rate(txt:string,kind=''){
+function rate(txt:string,kind='',note=''){
  const e=document.getElementById('rating')
- if(!e||cfg.help===2&&kind!=='fault')return
- e.className='';e.textContent=txt
+ if(!e||aids()===2&&kind!=='fault')return
+ e.className='';e.innerHTML=`<b>${txt}</b>${note?`<span>${note}</span>`:''}`
  void e.offsetWidth // Restart the animation for back-to-back fences.
  e.className='show '+kind
 }
@@ -515,20 +632,37 @@ function arrive(c:Course,then:()=>void){
  document.body.append(note)
  travel(c).then(()=>{note.remove();if(ticket===journey)then()},()=>{note.remove();if(ticket===journey)toast('Unable to load '+stops[c.circuit!.site].city+'. Check the connection and try again.')})
 }
-function begin(){
- if(!arrived(course)){arrive(course,begin);return}
- page('riding');pausedSteps=[];run=new Run(wasm,course,horse,cfg.help,round?.fatigue||0,rideStart)
+// A restart goes straight back to the start. The opening shot is for the
+// first look at a course.
+function begin(again=false){
+ if(!arrived(course)){arrive(course,()=>begin(again));return}
+ const from=screen
+ page('riding');pausedSteps=[];run=new Run(wasm,course,horse,lessonAt>=0?1:cfg.help,round?.fatigue||0,rideStart)
+ // Guided dressage follows the pattern, so the player can learn the aids.
+ if(run.judge&&cfg.help===0)run.follow=true
  if(wide)run.rec.wide=true
  if(planned)run.line=planned
- modeHint='';streak=0;quality();prepareRide(course,horse);cam=0;hud=true;view.reset()
+ modeHint='';streak=0;asked=-1;aidOn=carried();quality();prepareRide(course,horse);cam=0;hud=true;view.reset()
  target=course.circuit&&(!twoRounds(course)||grandPrix)?toBeat(rivals()):undefined
  hudView()
  const best=rehearsal&&withGhost?personal(disk,course):undefined
  ghost=best?new Ghost(wasm,best):undefined;ghostPose=undefined
  if(ghost)view.prepareGhost()
  if(course.mode===1)notify('Enter at A in trot',3.4)
- opening=!cfg.reduced&&course.mode!==1
+ again=again||from==='riding'||from==='pause'
+ opening=!cfg.reduced&&course.mode!==1&&!again&&lessonAt<0
+ if(again)el('card').hidden=true
  carry=0;startWait=true;lastView=0;tickTime=0
+}
+let asked=-1,aidOn=carried()
+// The aids of this tick. Below Expert an aid that comes too soon is kept for
+// the spot, where it earns a weak push instead of a refusal.
+function aidsNow(){
+ const c=input.read(run.judge?.m?.special||0)
+ c[6]=run.rec.help
+ if(c[5]&8){asked=run.s[0]}
+ if(run.rec.help===1&&!run.judge)c[5]=aidOn(course,run.s,c[5])
+ return c
 }
 let previousCore:WebAssembly.Module|undefined
 async function watchArchive(r:Ride){
@@ -579,6 +713,9 @@ function replay(r:Ride,tick=0,comparison?:Ride[]){
  lesson=comparison
  replayFrom=screen==='results'?'results':'archive'
  page('replay',replayFrom);course=r.c;horse=r.horse;cam=3;hud=false;seekSpeed=1;play=true
+ // A whole round is cut like a broadcast. A moment keeps the side view.
+ directed=!tick&&!comparison&&!r.id.startsWith('demo')?cuts(r):undefined
+ if(directed)cam=directed[0].cam
  run=new Run(r.version===4?previousCore!:wasm,course,horse,r.help,r.fatigue,r.start,r)
  quality();prepareRide(course,horse);view.reset();hudView(true);seek(tick);startWait=true
 }
@@ -587,6 +724,7 @@ function groundEvent(e:RideEvent){
  if(e.type===1)view.land.step(e.u,e.v,s[3],e.tick,e.limb,e.value,e.impression)
  else if(e.type===8)view.land.crossed(s,e.index,e.limb,e.plane)
 }
+let directed:Cut[]|undefined
 function seek(t:number){
  audio.clear()
  motion.reset()
@@ -603,30 +741,34 @@ function seek(t:number){
 let pausedSteps:number[]=[]
 function pause(reason=''){
  if(screen==='riding')pausedSteps=input.steps.slice()
-
  page('pause','riding')
  const d=run.judge
  panel('Paused',titleOf(course),`<div class="stats">${stat('Time',time(run.s[26]))}${stat(d?'Score':'Faults',d?run.score.toFixed(2)+'%':String(+run.s[27].toFixed(1)))}</div>
- ${reason?'<p>'+reason+'</p>':''}${d&&!d.done?'<p>'+d.m.name+'. '+d.m.aid+'</p>':''}
- ${row('retry','Restart','')}${row('guide','Course guide','')}${row('line',run.follow?'Steer it yourself':'Follow the line for me','')}${row('settings','Settings','')}
- ${d?row('omit','Skip this movement','Scores zero'):''}
- ${row('retire','Retire','')}${row('leave','Main menu','')}`,primary('continue','Continue'),false,'')
+ ${reason?'<p>'+reason+'</p>':''}${d&&!d.done?'<p>'+d.m.name+'. '+spoken(d.m.aid)+'</p>':''}
+ <div class="list">${row('retry','Restart','')}${row('guide','Course guide','')}${row('line',run.follow?'Steer it yourself':'Follow the line for me','')}${d?row('omit','Skip this movement','Scores zero'):''}${row('photo','Photo mode','')}${row('settings','Settings','')}${lessonAt<0?row('retire','Retire',''):''}${row('leave','Main menu','')}</div>`,primary('continue','Continue'),false,'')
 }
 function resume(){
- page('riding');input.steps=pausedSteps.slice();pausedSteps=[];hudView();startWait=true;carry=0;lastView=0
+ page('riding');input.steps=pausedSteps.slice();pausedSteps=[];hudView();el('card').hidden=true;startWait=true;carry=0;lastView=0
 }
 function record(e:RideEvent){
  const s=run.s
  groundEvent(e)
+ if(e.type===6||e.type===5||e.type===14)view.jolt(e.type===5?.35:e.type===6?.8:1)
  if(!run.replaying){
+  if(e.type===1&&s[6]>=3&&e.limb%2){rumble(input.index,(e.limb===3)===(s[8]>0)?'lead':'hoof',cfg.rumble);if((e.limb===3)===(s[8]>0))pulse()}
+  if(e.type===2||e.type===9){caption(e.type===2?'Bell':'Bell and applause');rumble(input.index,'bell',cfg.rumble)}
   if(e.type===3&&course.mode!==1){
-   const mark=judgeJump(e.approach,course.g[e.index].w)
-   streak=mark.grade===3?streak+1:0
-   rate(mark.label+(streak>2?' ×'+streak:''),mark.grade===3?'best':'')
+   const jump=judgeJump(e.approach,course.g[e.index].w),early=asked<0?0:(e.tick-asked)/120-.5
+   streak=jump.grade>=2?streak+1:0
+   rate(jump.label,['bad','late','good','best'][jump.grade],jump.label==='Early'&&early>.05&&aids()===1?early.toFixed(1)+' s':'')
+   rumble(input.index,'takeoff',cfg.rumble)
   }
+  if(e.type===12)rumble(input.index,course.g[e.index]?.k===2?'water':'land',cfg.rumble)
   if([6,7,8].includes(e.type)){
-   streak=0;rate('+'+(+e.value.toFixed(1)),'fault');announce(eventLabel(e)+', '+e.value+' faults')
-   if(e.type===7)notify('Refusal. Hold '+key('back')+' to step back, then ride at it again.',3.4)
+   streak=0;rate(e.type===6?'Rail':e.type===7?'Refusal':'Water','fault','+'+(+e.value.toFixed(1)));announce(eventLabel(e)+', '+e.value+' faults')
+   caption(e.type===6?'Rail falls':e.type===7?'Horse stops':'Splash')
+   rumble(input.index,e.type===6?'rail':'stop',cfg.rumble)
+   if(e.type===7&&lessonAt<0&&aids()<2)notify('Hold '+hint('back')+' to step back, then ride at it again.',3.4)
   }
   if(e.type===4&&course.mode===2&&course.id==='xc'&&segment(course.g[e.index].num).b===course.g[e.index].num){
    const name=segment(course.g[e.index].num).name
@@ -637,13 +779,12 @@ function record(e:RideEvent){
   if([14,15,16].includes(e.type))notify(eventLabel(e),2)
  }
  if(!run.replaying||seekSpeed===1)audio.play(e,course,s,horse)
- if(!run.replaying&&cfg.haptic&&input.pad&&(e.type===12||e.type===6)){
-  const dislodged=e.type===6
-  try{
-   const motor=navigator.getGamepads?.()[input.index]?.vibrationActuator
-   motor?.playEffect('dual-rumble',{duration:dislodged?105:64,strongMagnitude:dislodged?.075:.18,weakMagnitude:dislodged?.28:.045}).catch(()=>{})
-  }catch{} // Unsupported motors cannot affect the ride.
- }
+}
+// A blink beside the strap for every stride, for riders who cannot hear them.
+function pulse(){
+ if(!cfg.captions)return
+ const strap=ui.querySelector('.strap')
+ strap?.classList.remove('beat');void (strap as HTMLElement)?.offsetWidth;strap?.classList.add('beat')
 }
 let bowStart=0
 function endRide(retired=false){
@@ -658,8 +799,11 @@ function endRide(retired=false){
   }
  }
  if(course.mode===2&&r.status===1)keepBest(disk,lastResult)
+ honours(r)
  if(round){advance(round,r,run.s[12]);disk.session=round}
  outcome=course.circuit?classResult(r):undefined
+ if(outcome?.place===1){if(twoRounds(outcome.class)){award('grandprix');award('jumpoff')}}
+ if(new Set(Object.keys(disk.career?.places??{}).map(k=>k.replace(/\D/g,''))).size>=10)award('tour10')
  persist()
  if(!retired&&!cfg.reduced&&run.judge?.saluteTick===run.s[0]){
   // Results and championship state are committed before the presentation.
@@ -667,6 +811,19 @@ function endRide(retired=false){
   ui.innerHTML='<div class="bow">'+btn('sheet','View marks')+'</div>'
   bowStart=performance.now();lastView=0
  }else results()
+}
+function honours(r:{status:number,score:number,time:number}){
+ if(r.status!==1)return
+ const clear=course.mode!==1&&!r.score
+ if(clear)award('first')
+ if(nextLesson()<0)award('lesson')
+ if(clear&&course.night)award('night')
+ if(clear&&challenge(course)&&r.time<=goldTime(course,horse))award('gold')
+ if(clear&&course.circuit&&run.rec.help===2)award('expert')
+ if(clear&&course.id==='xc'&&r.time<=course.limit)award('field')
+ if(course.mode===1&&r.score>=70)award('dressage')
+ const lifts=run.rec.events.filter(e=>e.type===3)
+ if(clear&&run.rec.help>0&&lifts.length>=10&&lifts.every(e=>judgeJump(e.approach,course.g[e.index].w).grade>=2))award('perfect')
 }
 // Where this round leaves the class. A clear first round of a Grand Prix
 // waits for the jump-off, and the best placing of a season is paid once.
@@ -751,25 +908,29 @@ function fieldReport(ride:Ride){
 }
 function results(){
  page('results')
- const r=lastResult,d=course.mode===1,res=r.result,q=round,out=outcome
+ const r=lastResult,d=course.mode===1,res=r.result,q=round,out=outcome,lesson=lessonAt
  const sheet=reduceSheet(r.events,r.marks,d)
  const miss=sheet.events.find(e=>[6,7,8,14,15].includes(e.type))
  const jumps=d?[]:jumpMarks(r)
- const analysis=d?table(['Movement','×','Mark','Notes'],r.marks.map(m=>`<tr><td>${btn('moment'+Math.max(0,m.tick-450),m.name,'link')}</td><td>${m.coef}</td><td>${m.mark.toFixed(2)}</td><td>${m.reason}</td></tr>`),'Test marks'):
- jumps.length?'<div class="fences" role="group" aria-label="Fences. Select one to watch it.">'+jumps.map(q=>`<button class="g${q.grade}" data-act="moment${Math.max(0,q.tick-160)}" title="${q.name}">${q.fence}<small>${q.name}</small></button>`).join('')+'</div>':''
+ const analysis=d?table(['Movement','×','Mark','Notes'],r.marks.map(m=>`<tr><td>${btn('moment'+Math.max(0,m.tick-450),m.name,'link')}</td><td>${m.coef}</td><td>${m.mark.toFixed(1)}</td><td>${m.reason}</td></tr>`),'Test marks'):
+ jumps.length?'<div class="fences" role="group" aria-label="Fences. Select one to watch it.">'+jumps.map(q=>`<button class="g${q.grade}" data-act="moment${Math.max(0,q.tick-160)}">${q.fence}<small>${q.name}</small></button>`).join('')+'</div>':''
  const takeoff=miss&&r.events.find(e=>e.type===3&&e.attempt===miss.attempt)
  const approach=takeoff?.approach||miss?.approach
- const reason=!miss?'':miss.type===7?({pace:'Build a steady canter before the approach.',line:'Move towards the centre of the flags earlier.',angle:'Leave more room to straighten out of the turn.',request:'Ask once, '+(course.mode===2?'6–10':challenge(course)?'4–5.5':'3–7')+' metres from the fence.'} as Record<string,string>)[miss.decision||'request']:
- miss.type===6?(approach&&approach[1]<.72?'Collect before the turn to keep the horse balanced.':'Let the canter settle and ask a little later.'):
- miss.type===8?'Keep the canter forward to the far edge.':'Jump the fences in order with the red flag on your right.'
+ const late=miss?.type===6&&approach&&approach[4]>.25&&approach[1]>=.72
+ const reason=!miss?'':miss.type===7?({pace:'He was too slow. Build a steady canter first.',line:'He came in beside the middle. Aim for the centre earlier.',angle:'He came in at an angle. Leave room to straighten after the turn.',request:'No aid at the spot. Ask on the last stride, '+(course.mode===2?'6–10':challenge(course)?'4–5.5':'3–6')+' m out.'} as Record<string,string>)[miss.decision||'request']:
+ miss.type===6?(approach&&approach[1]<.72?'He lost his balance in the turn. Collect before it.':late?'The aid came a stride too soon. Wait for the last stride.':'Let the canter settle and ask a little later.'):
+ miss.type===8?'Keep the canter forward to the far edge.':'Jump the fences in order, with the red flag on your right.'
  const musical=d&&course.id==='music'&&r.marks.length?stat('Timing',(100*r.marks.reduce((total,m)=>total+m.metrics[5]*m.coef,0)/r.marks.reduce((total,m)=>total+m.coef,0)).toFixed(1)+'%'):''
- const coaching=miss?`<p>${eventLabel(miss)}. ${reason} ${btn('inspect'+Math.max(0,(takeoff?.tick||miss.tick)-125),'Watch it','link')}</p>`:''
+ const coaching=miss?`<p class="why"><b>${eventLabel(miss)}</b>${reason} ${btn('inspect'+Math.max(0,(takeoff?.tick||miss.tick)-125),'Watch it','link')}</p>`:''
  const gold=challenge(course)&&res.status===1?goldTime(course,horse):0
  const reward=gold&&!res.score?res.time<=gold?'Gold':(res.time-gold).toFixed(2)+' s from gold':''
  const headline=res.status!==1?endings[res.status]:d?res.score.toFixed(2)+'%':res.score?+res.score.toFixed(2)+(res.score===1?' fault':' faults'):'Clear'
- const facts=(out?.place?stat('Place',ordinal(out.place)):'')+(out?.won?stat('Prize money',money(out.won)):'')+stat('Time',time(res.time))+(jumps.length?stat('Style',String(styleScore(jumps.map(q=>q.grade)))):'')+musical+(course.id==='event'?stat('Eventing penalties',String(convert(res.score))):'')+(!d&&res.status===1&&res.score&&sheet.timeFaults?stat('Time faults',String(sheet.timeFaults)):'')
- panel(headline,titleOf(course)+' · '+entryName(course,horse),`<div class="${q?'grid':''}"><div>${reward?`<div class="goldgoal">${reward}</div>`:''}<div class="stats">${facts}</div>${coaching}${analysis}${course.mode===2?fieldReport(r):''}${out?leaders(out):''}</div>${q?standings(q):''}</div>`,
- (out?.waiting?primary('jumpOff','Ride the jump-off'):q?.reason==='Championship complete'?primary('salute','Closing salute'):q&&!q.ended?primary('resume','Next round'):course===intro&&res.status===1?primary('school1','Schooling round'):!q?primary('start','Ride again'):primary('comp','Championships'))+(course.circuit?btn('circuit','Choose a class'):'')+(rehearsal&&course.mode===2?btn('practicebrief','Practice options'):'')+(r.steps.length?btn('last','Replay'):'')+btn('home','Main menu'),!!q||d||course.mode===2,'')
+ const facts=(out?.place?stat('Place',ordinal(out.place)):'')+stat('Time',time(res.time))+(out?.won?stat('Prize money',money(out.won)):'')+(jumps.length?stat('Style',String(styleScore(jumps.map(q=>q.grade)))):'')+musical+(course.id==='event'?stat('Eventing penalties',String(convert(res.score))):'')+(!d&&res.status===1&&res.score&&sheet.timeFaults?stat('Time faults',String(sheet.timeFaults)):'')
+ const clear=res.status===1&&!res.score,after=lesson>=0&&clear?lesson+1:lesson
+ const go=lesson>=0?after===course4.length?primary('circuit','Enter a Grand Prix')+btn('train','Training'):after>lesson?primary('lesson'+after,'Next: '+course4[after].name)+btn('start','Ride again'):primary('start','Try again')+btn('train','Training'):
+ (out?.waiting?primary('jumpOff','Ride the jump-off'):q?.reason==='Championship complete'?primary('salute','Closing salute'):q&&!q.ended?primary('resume','Next round'):!q?primary('start','Ride again'):primary('comp','Championships'))+(course.circuit?btn('circuit','Choose a class'):'')+(rehearsal&&course.mode===2?btn('practicebrief','Practice options'):'')
+ panel(headline,(lesson>=0?lessonTitle(lesson)+' · ':'')+titleOf(course)+' · '+entryName(course,horse),`<div class="${q?'grid':''}"><div>${reward?`<div class="goldgoal">${reward}</div>`:''}<div class="stats">${facts}</div>${coaching}${analysis}${course.mode===2?fieldReport(r):''}${out?leaders(out):''}</div>${q?standings(q):''}</div>`,
+ go+(r.steps.length?btn('last','Replay'):'')+btn('home','Main menu'),!!q||d||course.mode===2,'')
  if(!view.software&&!cfg.reduced&&!d&&r.steps.length)rollReel(jumps)
 }
 type JumpMark=Mark&{fence:string,tick:number,name:string,height:number}
@@ -794,6 +955,7 @@ function leaders(out:Outcome){
 }
 // The best and worst jumps run in slow motion behind the result.
 let reel:{run:Run,ticks:number[],i:number,at:number}|undefined
+const reelCams=[3,7,5]
 function rollReel(jumps:JumpMark[]){
  if(!jumps.length)return
  const order=[...jumps].sort((a,b)=>Number(b.grade===0)-Number(a.grade===0)||b.height-a.height).slice(0,3)
@@ -808,8 +970,39 @@ function drawReel(dt:number){
  const r=reel!,s=r.run.s
  r.at+=Math.min(dt,.05)*120*.4
  while(s[0]<r.at&&!r.run.finished&&s[0]<r.run.rec.ticks)r.run.step(empty(),e=>{if(e.type===1)view.land.step(e.u,e.v,s[3],e.tick,e.limb,e.value,e.impression)})
- view.draw(s,dt,s[0]/120,3,false,cfg.dist,cfg.fov,0,0,r.run.sinceTouchdown(),false,false,r.run.prepared,r.run.leanAt(),r.run.lookAt(),r.run.rec.version,r.run.travelAt(),r.run.shoesAt(),r.run.rails)
+ view.draw(s,dt,s[0]/120,reelCams[r.i],false,cfg.dist,cfg.fov,0,0,r.run.sinceTouchdown(),false,false,r.run.prepared,r.run.leanAt(),r.run.lookAt(),r.run.rec.version,r.run.travelAt(),r.run.shoesAt(),r.run.rails)
  if(r.at>r.ticks[r.i]+125||s[0]>=r.run.rec.ticks||r.run.finished){r.i=(r.i+1)%r.ticks.length;cueReel()}
+}
+// Director comes first in the round of replay cameras.
+function nextCamera(){
+ if(screen==='replay'&&!lesson){
+  if(directed){directed=undefined;cam=0}
+  else if(cam===7&&run.rec.id!=='salute')directed=cuts(run.rec)
+  else cam=visorStudy?(cam===8?3:8):cycleCamera(cam,true)
+ }else cam=visorStudy&&screen==='replay'?(cam===8?3:8):cycleCamera(cam,screen==='replay')
+ if(directed)cam=camAt(directed,run.s[0])
+ view.reset();lastView=0
+ if(screen==='replay')el('camname').textContent=camName();else notify(cameras[cam])
+}
+let photo:Photo|undefined
+function takePhoto(){
+ if(!run||photo)return
+ if(screen==='replay'&&play)action('play')
+ const s=()=>run.s
+ photo=photoMode(view,canvas,s,()=>view.draw(run.s,1/120,run.s[0]/120,3,false,cfg.dist,cfg.fov,0,0,run.sinceTouchdown(),false,false,run.prepared,run.leanAt(),run.lookAt(),run.rec.version,run.travelAt(),run.shoesAt(),run.rails),msg=>msg&&toast(msg))
+}
+let filming:ReturnType<typeof film>|undefined
+async function saveClip(){
+ const b=ui.querySelector<HTMLElement>('[data-act=clip]')
+ if(filming){
+  const f=filming;filming=undefined;b?.classList.remove('live');if(b)b.textContent='Save clip'
+  const {blob,ending}=await f.stop()
+  if(blob.size)toast('Saved '+await saveFile('The Last Stride '+stamp()+'.'+ending,blob))
+  return
+ }
+ try{filming=film(canvas,audio.tap())}catch{toast('This browser cannot save video.');return}
+ b?.classList.add('live');if(b)b.textContent='Stop and save'
+ if(!play)action('play')
 }
 function confirmation(name:string,title:string,desc:string,act:string,back='pause'){
  page(name,back);panel(title,course.name,'<p>'+desc+'</p>',primary(act,'Confirm')+btn('back','Cancel'),false,'')
@@ -832,12 +1025,6 @@ function go(name:string){
  else if(name==='settings')preferences()
  else goHome()
 }
-function nav(step:number){
- let focusables=Array.from(ui.querySelectorAll<HTMLElement>('button,input:not([hidden]),select,a.kit')).filter(el=>el.offsetHeight)
- if(!focusables.length)return
- const i=focusables.indexOf(document.activeElement as HTMLElement)
- focusables[(i<0?(step>0?0:focusables.length-1):(i+step+focusables.length)%focusables.length)].focus()
-}
 async function calibrate(){
  await unlock()
  if(screen!=='settings'||!el('pulse'))return
@@ -857,9 +1044,26 @@ async function calibrate(){
  }
  meter()
 }
+// After a change of page the cursor of a keyboard or controller waits on the
+// line the player is most likely to want.
 function action(a:string){
+ const from=screen
+ perform(a)
+ if(screen!==from||a.startsWith('tab')&&!a.startsWith('tab-')){
+  if(input.device==='pad')relabelPage()
+  if(byHand&&!['riding','walk','boot'].includes(screen))land(screen)
+ }
+}
+function perform(a:string){
  if(a==='calibrate'){calibrate();return}
  if(!a)return
+ if(photo){
+  if(a==='shutter')void photo.shutter()
+  else if(a==='back'||a==='pause'||a==='padstart'){photo.end();photo=undefined;lastView=0}
+  else if(a==='enter')(document.activeElement as HTMLElement)?.click()
+  else if(a.startsWith('go-')){byHand=true;move(a.slice(3) as 'up')}
+  return
+ }
  if(screen==='bow'){
   if(['back','sheet','enter','padstart','pause'].includes(a))results()
   return
@@ -870,7 +1074,10 @@ function action(a:string){
   if(ui.contains(b)&&b.matches('button,input,select,a.kit'))b.click()
   else (ui.querySelector('.primary') as HTMLButtonElement||ui.querySelector('button:not(.crumb)') as HTMLButtonElement)?.click()
  }
- else if(a==='upnav'||a==='downnav')nav(a==='upnav'?-1:1)
+ else if(a.startsWith('go-')){byHand=true;move(a.slice(3) as 'up')}
+ else if(a==='tab-prev'||a==='tab-next'){byHand=true;turnTab(a==='tab-prev'?-1:1)}
+ else if(a==='pad-x'||a==='pad-y'){if(screen==='replay')action(a==='pad-x'?'play':'cam')}
+ else if(a==='centre')view.reset()
  else if(a==='padstart')action(screen==='pause'?'continue':'enter')
  else if(a==='back'){
   if(screen==='home')return
@@ -881,7 +1088,7 @@ function action(a:string){
  else if(a==='reload')location.reload()
  else if(a==='gl'){let url=new URL(location.href);url.searchParams.set('graphics','gl');location.replace(url.href)}
  else if(a==='full'){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen?.().catch(()=>toast('Full screen unavailable in this view.'))}
- else if(a==='mute'){cfg.mute=!cfg.mute;settings();home(resumable(),cfg.mute,!storeOK)}
+ else if(a==='mute'){cfg.mute=!cfg.mute;settings();front();ui.querySelector<HTMLElement>('[data-act=mute]')?.focus()}
  else if(a==='circuit')circuit()
  else if(a.startsWith('city')){
   site=id;sand=stops[id].sand;circuit()
@@ -908,7 +1115,16 @@ function action(a:string){
   pick(visit(coursesAt(site)[track],site,mount,sand,!site&&athensNight),'circuit')
  }
  else if(a==='enterGP'){horse=mount%3;pick(visit(coursesAt(site)[track],site,mount,sand,!site&&athensNight),'circuit')}
- else if(a==='ride')pick(intro,'home',true)
+ else if(a==='ride'){
+  const c=quickCourse(),at=c.circuit
+  if(at){({site,mount,sand}=at);if(!site)athensNight=!!at.floodlights;track=Math.max(0,coursesAt(site).findIndex(q=>q.id===c.id));horse=mount%3}
+  pick(c,'home',!at)
+ }
+ else if(a==='lesson')startLesson(Math.max(0,nextLesson()))
+ else if(/^lesson\d$/.test(a))startLesson(id)
+ else if(a==='photo')takePhoto()
+ else if(a==='clip')void saveClip()
+ else if(a==='quit')window.desktop?.quit()
  else if(a==='home')goHome()
  else if(a==='draw')drawList()
  else if(a==='standings')classification()
@@ -926,10 +1142,16 @@ function action(a:string){
  else if(a.startsWith('single'))pick(singles[id],'field',true)
  else if(a.startsWith('ghost')){withGhost=!!id;brief()}
  else if(a==='archive')archive()
- else if(a==='settings'||a==='controls'){settingFrom=screen;settingTab=a==='controls'?1:0;preferences()}
+ else if(a==='settings'||a==='controls'){settingFrom=screen;settingTab=a==='controls'?input.pad?2:1:settingTab;preferences()}
  else if(a.startsWith('tab')){settingTab=id;preferences()}
  else if(a.startsWith('bind-')){input.capture=a.slice(5);const target=ui.querySelector('[data-act="'+a+'"]')!;target.textContent='Press a key…'}
- else if(a==='reset'){cfg.bindings=defaultKeys();settings();preferences()}
+ else if(a==='reset'){
+  const name=sections[settingTab]
+  for(const l of lines[name]??[])Object.assign(cfg,{[l.key]:defaults[l.key]})
+  if(name==='Controls')cfg.bindings=defaultKeys()
+  if(name==='Sound')cfg.offsetMs=0
+  settings();quality();preferences();toast(name+' reset')
+ }
  else if(a.startsWith('disc')){disc=id;selectProgram()}
  else if(a.startsWith('quick'))pick(disciplines[screen==='brief'?0:disc].courses[id],screen==='brief'?'home':'comp')
  else if(a.startsWith('school'))pick([intro,...practice][id],'train',true)
@@ -951,19 +1173,21 @@ function action(a:string){
  else if(a==='design')design()
  else if(a==='redraw'){planned=undefined;design()}
  else if(a==='practicebrief')brief()
- else if(a==='start'||a==='warm'){rideStart=a==='warm'?1:0;begin()}
+ else if(a==='start'||a==='warm'){const again=screen==='results'||screen==='restart';rideStart=a==='warm'?1:again?rideStart:0;begin(again)}
  else if(a==='continue')resume()
  else if(a==='pause'||a==='lost')pause(a==='lost'?'Controller disconnected. Continue on the keyboard or reconnect.':'')
  else if(a==='retry'){
-  if(rehearsal)begin()
-  else{if(screen==='riding')pause();confirmation('restart','Restart round','The current attempt will be discarded. Earlier championship scores remain.','start')}
+  // Only a championship round is worth a question.
+  if(screen==='results'){if(!round&&!outcome?.waiting)begin(true)}
+  else if(rehearsal||!round)begin(true)
+  else{if(screen==='riding')pause();confirmation('restart','Restart the round','This attempt is discarded. Earlier championship scores stay.','start')}
  }
  else if(a==='leave')confirmation('leave','Leave the arena','Discard this attempt and return to the main menu. Your last completed round remains saved.','home')
  else if(a==='retire')confirmation('retire','Retire from this round','Retirement ends the current attempt and any active championship.','retired')
  else if(a==='retired')endRide(true)
- else if(a==='cam'){cam=screen==='replay'&&visorStudy?(cam===8?3:8):cycleCamera(cam,screen==='replay');view.reset();lastView=0;if(screen==='replay')el('camname').textContent=cameras[cam];else notify(cameras[cam])}
+ else if(a==='cam'){nextCamera()}
  else if(a==='hud'){hud=!hud;updateHud();if(el('lesson'))el('lesson').classList.toggle('below',hud)}
- else if(a==='line'){run.follow=!run.follow;if(screen==='pause')resume();notify('Line assistance '+(run.follow?'on':'off'))}
+ else if(a==='line'){run.follow=!run.follow;if(screen==='pause')resume();notify(run.follow?'Following the line':'You have the reins')}
  else if(a==='omit'){resume();input.queue|=128}
  else if(a==='compare'){
   fetch('./rounds.json').then(q=>q.json()).then((d:Ride[])=>{
@@ -1139,17 +1363,29 @@ async function installOffline(){
  finally{installing=false}
 }
 async function unlock(){await audio.unlock();audio.set(cfg)}
+document.addEventListener('pointerdown',e=>{byHand=false;input.use(e.pointerType==='touch'?'touch':'keys')},true)
 document.addEventListener('click',e=>{
- let b=(e.target as HTMLElement).closest<HTMLElement>('[data-act]')
+ const on=e.target as HTMLElement,line=on.closest<HTMLElement>('[data-step]')
+ if(line){stepOption(line,on.classList.contains('less')?-1:1);return}
+ let b=on.closest<HTMLElement>('[data-act]')
  if(b){unlock();action(b.dataset.act!)}
 })
+function stepOption(line:HTMLElement,by:number){
+ const key=line.dataset.step as Parameters<typeof turnOption>[1],{value}=turnOption(cfg,key,by)
+ line.querySelector('output')!.textContent=value
+ line.setAttribute('aria-label',line.querySelector('span')!.textContent+': '+value)
+ applied(key);explain(line)
+}
+ui.addEventListener('step',e=>stepOption(e.target as HTMLElement,(e as CustomEvent).detail))
+for(const kind of ['focusin','pointerover'])ui.addEventListener(kind,e=>{if(screen==='settings')explain((e.target as HTMLElement).closest('[data-line],[data-delay]'))})
 ui.addEventListener('input',e=>{
  let b=e.target as HTMLInputElement
  if(b.dataset.pref){
-  let v=b.type==='checkbox'?b.checked:Number(b.value)
-  Object.assign(cfg,{[b.dataset.pref]:v});settings()
-  if(b.type==='range')b.previousElementSibling!.textContent=b.value
-  if(b.dataset.pref==='quality'){quality();menuDirty=true;if(settingFrom==='pause'){prepareRide(course,horse);if(view.land.footing)run.restoreFooting(view.land.footing.stepAt)}}
+  const key=b.dataset.pref,v=Number(b.value)
+  Object.assign(cfg,{[key]:v});applied(key)
+  const out=b.parentElement!.querySelector('output')
+  if(out)out.textContent=key==='offsetMs'?v+' ms':optionText(key,v)
+  b.style.setProperty('--v',(100*(v-Number(b.min))/(Number(b.max)-Number(b.min))).toFixed(1)+'%')
  }
  if(b.id==='seek'){play=false;seek(+b.value);ui.querySelector<HTMLElement>('[data-act="play"]')!.innerHTML=icon('ride')}
  if(b.id==='walk'){walkPos=+b.value;walkFrame()}
@@ -1166,28 +1402,36 @@ ui.addEventListener('change',async e=>{
  }
 })
 function keyDown(e:KeyboardEvent){
- if(e.metaKey||e.ctrlKey||e.altKey||screen==='boot')return
+ if(e.metaKey||e.ctrlKey||e.altKey&&e.code!=='AltLeft'||screen==='boot')return
  if(!audio.a)unlock()
+ input.use('keys')
  if(input.capture){
   e.preventDefault()
-  const other=input.find(e.code)
-  if(other)cfg.bindings[other]=cfg.bindings[input.capture]
-  cfg.bindings[input.capture]=e.code
-  input.capture='';const top=ui.querySelector('.body')!.scrollTop;settings();preferences();ui.querySelector('.body')!.scrollTop=top;return
+  if(e.code==='Escape'&&input.capture!=='pause'){input.capture='';preferences();return}
+  const old=input.capture,other=Object.keys(cfg.bindings).find(k=>cfg.bindings[k]===e.code)
+  if(other)cfg.bindings[other]=cfg.bindings[old]
+  cfg.bindings[old]=e.code
+  input.capture='';const top=ui.querySelector('.body')!.scrollTop;settings();preferences();ui.querySelector('.body')!.scrollTop=top
+  take(ui.querySelector<HTMLElement>('[data-act="bind-'+old+'"]'));return
  }
  if(screen==='riding'){
   const k=input.find(e.code)
   if(k){e.preventDefault();if(!e.repeat)input.press(k,true)}
   return
  }
- if(e.key==='Escape'){e.preventDefault();if(!e.repeat)action('back');return}
- if((document.activeElement as HTMLElement)?.matches('select,input'))return
- if(screen==='replay'){
-  const cmd=({Space:'play',ArrowLeft:'prev',ArrowRight:'next',KeyC:'cam',KeyU:'hud'} as Record<string,string>)[e.code]
-  if(cmd){e.preventDefault();action(cmd);return}
+ const on=document.activeElement as HTMLElement|null
+ if(e.key!=='Escape'&&on?.matches('input:not([type=range]):not([type=checkbox]),textarea'))return
+ if(e.key==='Escape'||e.code==='Backspace'){e.preventDefault();if(!e.repeat){byHand=true;if(screen!=='pause'||photo)action('back');else action('continue')}return}
+ if(on?.matches('select')&&!e.key.startsWith('Arrow'))return
+ if(screen==='replay'&&!photo&&(!on||on===document.body||!ui.contains(on)||on.id==='seek'||!e.key.startsWith('Arrow')&&!(on.matches('button')&&e.code==='Space'))){
+  const cmd=({Space:'play',ArrowLeft:'prev',ArrowRight:'next',KeyC:'cam',KeyU:'hud',KeyP:'photo'} as Record<string,string>)[e.code]
+  if(cmd){e.preventDefault();if(!e.repeat||cmd==='prev'||cmd==='next')action(cmd);return}
  }
- if(['ArrowDown','ArrowUp','ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();nav(['ArrowDown','ArrowRight'].includes(e.key)?1:-1)}
- if(e.code==='Enter'&&!(document.activeElement as HTMLElement)?.matches('button,a.kit')){e.preventDefault();action('enter')}
+ if(!e.repeat&&e.code==='KeyR'&&screen==='results'){action('retry');return}
+ if(!e.repeat&&e.code==='KeyP'&&screen==='pause'){action('photo');return}
+ if(!e.repeat&&(e.code==='KeyQ'||e.code==='KeyE')){action(e.code==='KeyQ'?'tab-prev':'tab-next');return}
+ if(e.key.startsWith('Arrow')){e.preventDefault();action('go-'+e.key.slice(5).toLowerCase());return}
+ if(e.code==='Enter'&&!on?.matches('button,a,summary')){e.preventDefault();action('enter')}
 }
 window.addEventListener('keydown',keyDown)
 window.addEventListener('keyup',e=>{const k=input.find(e.code);if(k)input.press(k,false)})
@@ -1197,8 +1441,8 @@ window.addEventListener('pointermove',()=>{
  ui.classList.add('awake');clearTimeout(drowsy)
  drowsy=window.setTimeout(()=>ui.classList.remove('awake'),2400)
 },{passive:true})
-canvas.onpointerdown=e=>{if(screen==='riding'||screen==='replay'){pointer=e.pointerId;canvas.setPointerCapture(pointer);canvas.style.cursor='grabbing'}}
-canvas.onpointermove=e=>{if(e.pointerId===pointer){view.rotate(e.movementX*-.005,e.movementY*.009*(cfg.invert?-1:1));lastView=0}}
+canvas.onpointerdown=e=>{if(photo)return;if(screen==='riding'||screen==='replay'){pointer=e.pointerId;canvas.setPointerCapture(pointer);canvas.style.cursor='grabbing'}}
+canvas.onpointermove=e=>{if(!photo&&e.pointerId===pointer){view.rotate(e.movementX*-.005,e.movementY*.009*(cfg.invert?-1:1));lastView=0}}
 canvas.onlostpointercapture=()=>{pointer=-1;canvas.style.cursor='grab'}
 canvas.ondblclick=()=>view?.reset()
 ui.onpointerdown=e=>{let b=(e.target as HTMLElement).closest<HTMLElement>('[data-held]');if(b){b.setPointerCapture(e.pointerId);input.press(b.dataset.held!,true)}}
@@ -1226,9 +1470,9 @@ function advanceRide(live:boolean){
   while(carry>=1&&!run.finished&&(!rep||s[0]<run.rec.ticks)){
    if(carry<2)motion.previous.set(s)
    const prev=run.judge?.index
-   run.step(rep?empty():input.read(run.judge?.m?.special||0),record)
+   run.step(rep?empty():aidsNow(),record)
    if(audible)audio.impacts.step(course,s,run.rails)
-   if(live&&run.judge&&run.judge.index!==prev){let a=run.judge.marks.at(-1)!;notify(a.name+'  ·  '+a.mark.toFixed(1),1.54)}
+   if(live&&run.judge&&run.judge.index!==prev){let a=run.judge.marks.at(-1)!;notify(a.name+' <b>'+a.mark.toFixed(1)+'</b>',1.9)}
    carry--
   }
   if(audible)audio.flush(s[0],course)
@@ -1257,10 +1501,20 @@ function startPulse(){
   advanceRide(live)
  },1000/120)
 }
+// Shortest time between frames for each frame limit, in milliseconds.
+const gaps=[0,15.4,24,32]
 function loop(now:number){
  let dt=Math.max(.001,(now-prevClock)/1000);prevClock=now
- input.poll(screen==='riding',Math.min(dt,.09));let live=screen==='riding',rep=screen==='replay'
- if(screen==='settings'&&el('pad'))el('pad').textContent=input.pad?input.pad+' · dead zone '+cfg.deadzone:'No controller detected'
+ input.poll(screen==='riding'&&!photo,Math.min(dt,.09));let live=screen==='riding',rep=screen==='replay'
+ if(screen==='settings'&&el('pad')&&el('pad').textContent!==padName()){el('pad').textContent=padName();const map=document.querySelector('.padmap');if(map)map.innerHTML=padTable()}
+ if(photo){
+  const pad=input.index>=0?navigator.getGamepads()[input.index]:null
+  if(pad){
+   const [x,y]=input.stick(pad.axes[2]||0,pad.axes[3]||0),near=(pad.buttons[6]?.value||0)-(pad.buttons[7]?.value||0)
+   if(x||y)photo.turn(x*dt*1.7,y*dt);if(near)photo.zoom(near*dt*1.2)
+  }
+  photo.frame();requestAnimationFrame(loop);return
+ }
  if(live||rep){
   const s=run.s
   if(presentation){
@@ -1282,14 +1536,14 @@ function loop(now:number){
   if(screen!=='riding'&&screen!=='replay'){requestAnimationFrame(loop);return}
   if(rep&&(s[0]>=run.rec.ticks||run.finished)&&play)actionStop()
   if(live&&run.finished){updateHud();view.draw(s,dt,s[0]/120,cam,cfg.reduced,cfg.dist,cfg.fov,0,0,run.sinceTouchdown(),false,false,run.prepared,run.leanAt(),run.lookAt(),run.rec.version,run.travelAt(),run.shoesAt(),run.rails);endRide();requestAnimationFrame(loop);return}
-  if(startWait||!lastView||((!rep||play)&&now-lastView>=(cfg.cap?32:0)&&canDraw())){
+  if(startWait||!lastView||((!rep||play)&&now-lastView>=gaps[cfg.fps]&&canDraw())){
    discardDraw()
    if(live&&ghost){
     ghostPose=ghost.at(s[25]<0?-1:s[26])
     view.showGhost(ghostPose,s,ghost.run.leanAt())
    }
    if(live&&!startWait&&cfg.quality===0){
-    const next=budget.frame(now,cfg.cap,s[19]>=0||run.landingAt()<.38)
+    const next=budget.frame(now,cfg.fps>1,s[19]>=0||run.landingAt()<.38)
     if(next){
      view.land.load(next.level)
      if(Math.abs(view.scale-next.scale)>.001)view.resize(next.scale)
@@ -1302,7 +1556,9 @@ function loop(now:number){
    view.land.guide?.(guide?run.path:undefined,run.j)
    const wide=opening&&live&&s[5]===0&&s[25]<0&&now<openUntil
    if(opening&&!wide&&openUntil){opening=false;view.reset()}
+   if(directed){const shot=camAt(directed,s[0]);if(shot!==cam){cam=shot;view.reset()}}
    view.draw(pose,dt,pose[0]/120,wide?7:cam,cfg.reduced,cfg.dist,cfg.fov,salute,rep?bottomInset:0,run.sinceTouchdown(pose),rep&&(run.rec.id==='push'||run.rec.id==='stance'||run.rec.id==='extension'),rep&&run.rec.id==='rise-old',run.prepared,run.leanAt(pose),run.lookAt(pose),run.rec.version,run.travelAt(pose),run.shoesAt(pose),run.rails)
+   if(live)drawMarks(dt)
    if(rep&&(run.rec.id==='rise'||run.rec.id==='rise-old')){
     const t=s[0],step=t<721?'Canter':t<781?'Approach':t===781?'Takeoff':t<800?'Fold':t<828?'Rein release':t<849?'Crest':t<875?'Descent':'Landing'
     el('moment').textContent=t+' · '+step
@@ -1339,7 +1595,7 @@ function loop(now:number){
    lastView=now
   }
  }else if(screen==='results'&&reel){
-  if(now-lastView>=(cfg.cap?32:0)&&canDraw()){drawReel(dt);lastView=now}
+  if(now-lastView>=gaps[cfg.fps]&&canDraw()){drawReel(dt);lastView=now}
  }else if(screen==='salute'){
   const t=(now-ceremonyStart)*.001
   if(!lastView||now-lastView>(view.software?145:32)){

@@ -72,7 +72,7 @@ export function map(canvas:HTMLCanvasElement,c:Course,s?:Float32Array,route=c.ro
      while(i<last&&zones[i]===z){
       i++;ctx.lineTo(px(route[i][0]),py(route[i][1]))
      }
-     ctx.strokeStyle=z===Pace.Extend?'#6fe3b4':'#ff9a63'
+     ctx.strokeStyle=z===Pace.Extend?'#59c2ff':'#ff9d3c'
      ctx.lineWidth=full?7:3.5;ctx.stroke()
     }
    }
