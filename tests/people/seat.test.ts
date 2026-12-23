@@ -39,9 +39,9 @@ type Band=[number,number]
 const want:Record<'halt'|'walk'|'trot'|'canter'|'gallop',Record<'knee'|'calf'|'trunk'|'elbow'|'line',Band>>={
  halt:{knee:[-22,4],calf:[-8,8],trunk:[0,8],elbow:[95,130],line:[0,12]},
  walk:{knee:[-22,4],calf:[-8,8],trunk:[2,11],elbow:[95,130],line:[0,30]},
- trot:{knee:[-22,6],calf:[-8,8],trunk:[5,20],elbow:[92,130],line:[0,20]},
- canter:{knee:[-22,6],calf:[-8,8],trunk:[10,22],elbow:[92,132],line:[0,26]},
- gallop:{knee:[-10,24],calf:[-15,4],trunk:[25,43],elbow:[92,140],line:[0,30]}
+ trot:{knee:[-24,10],calf:[-8,8],trunk:[5,20],elbow:[92,130],line:[0,20]},
+ canter:{knee:[-26,10],calf:[-8,8],trunk:[10,22],elbow:[92,132],line:[0,26]},
+ gallop:{knee:[-10,13],calf:[-15,4],trunk:[25,43],elbow:[92,140],line:[0,30]}
 }
 const span=(list:number[])=>[Math.min(...list),Math.max(...list)] as Band,show=([a,b]:Band)=>(a.toFixed(0)+'..'+b.toFixed(0)).padStart(9)
 const wrong:string[]=[]
@@ -57,7 +57,7 @@ for(const who of [0,1,2])for(const gait of gaits as readonly Gait[]){
  const knee=span(all.flatMap(r=>r.knee)),calf=span(all.flatMap(r=>r.calf)),trunk=of(r=>r.trunk),hip=of(r=>r.hip),elbow=of(r=>r.elbow),line=of(r=>r.line),seat=of(r=>r.seat),hands=of(r=>r.hands)
  console.log(name.padEnd(12),[knee,calf,trunk,hip,elbow,line,seat,hands].map(show).join(''))
  // No part of the leg is in the horse itself.
- hold(name+' in the horse',of(r=>r.skin),[0,2]);hold(name+' in the saddle',of(r=>r.inside),[0,22])
+ hold(name+' in the horse',of(r=>r.skin),[0,2]);hold(name+' in the saddle',of(r=>r.inside),[0,26])
  // The heel is the lowest point of the rider.
  hold(name+' heel',of(r=>r.heel),[5,24])
  hold(name+' kneecap',of(r=>Math.abs(r.kneeOut)),[0,25])
@@ -75,7 +75,7 @@ for(const who of [0,1,2])for(const gait of gaits as readonly Gait[]){
   const over=(t:number)=>t>.3&&t<.62,land=(t:number)=>t>.95&&t<1.1
   hold(name+' trunk before',of(r=>r.trunk,t=>t<-.05),[11,24]);hold(name+' trunk in the air',of(r=>r.trunk,over),[49,63]);hold(name+' trunk landing',of(r=>r.trunk,land),[18,33])
   hold(name+' hip in the air',of(r=>r.hip,over),[65,100]);hold(name+' hip landing',of(r=>r.hip,land),[104,136])
-  hold(name+' knee',knee,[-22,40]);hold(name+' calf',calf,[-14,8]);hold(name+' elbow',elbow,[62,150]);hold(name+' hands',hands,[150,275])
+  hold(name+' knee',knee,[-26,14]);hold(name+' calf',calf,[-14,8]);hold(name+' elbow',elbow,[62,150]);hold(name+' hands',hands,[150,275])
   // Fist, forearm and mouth in one line once the neck is stretched.
   hold(name+' line in the air',of(r=>r.line,t=>t>.45&&t<.8),[0,25])
  }

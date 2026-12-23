@@ -58,7 +58,7 @@ export type Riding={
  ready:number,size:number                      // prepared for the take-off, and how big the jump is, 0 to 1
  deep:number,long:number                       // how it went, see jump-form.ts
 }
-export type Seat={pelvis:number,chest:number,head:number,lift:number,ahead:number,give:number,low:number,slack:number,heel:number,base:number,above:number,shin:number}
+export type Seat={pelvis:number,chest:number,head:number,lift:number,ahead:number,give:number,catch:number,low:number,slack:number,heel:number,base:number,above:number,shin:number}
 export function seatOf(r:Riding):Seat{
  const {mode,phase,gaits,active,carriage,loaded,pitch,rocking,bob,sway,air,arc,since,ready,size}=r
  const dress=mode===1,{walk,trot,canter,gallop}=gaits
@@ -69,7 +69,7 @@ export function seatOf(r:Riding):Seat{
  if(dress){
   // Long leathers, upright, the loin takes the swing.
   const upright=-.045+.06*sway*active+slope
-  return {pelvis:-(upright+.5*rock(.2)+.4*step(.2)),chest:-(upright-.12*rock(.7)),head:0,lift:-.14*bob,ahead:.012*carriage*cos(phase-3.04),give:0,low:0,slack:0,heel:.085,base:-upright,above:0,shin:0}
+  return {pelvis:-(upright+.5*rock(.2)+.4*step(.2)),chest:-(upright-.12*rock(.7)),head:0,lift:-.14*bob,ahead:.012*carriage*cos(phase-3.04),give:0,catch:0,low:0,slack:0,heel:.085,base:-upright,above:0,shin:0}
  }
  const base=LEAN.stand+LEAN.trot*trot+LEAN.canter*canter+LEAN.gallop*gallop+.055*ready-slope
  // The leading forefoot takes the weight at .62 of the stride: ankles and knees give.
@@ -82,20 +82,20 @@ export function seatOf(r:Riding):Seat{
  let high=.5*(off+Math.sqrt(off*off+.000144))-.006
  // Without the waves of the stride: where the hands find their place.
  const stand=LEAN.stand+LEAN.trot*trot+LEAN.canter*canter+LEAN.gallop*gallop,above=.045*trot+.016*canter+.074*gallop
- let ahead=.030*(post+trot*loaded)+.022*carriage*cos(phase-3.04)-.012*gallop,hand=0,down=0,loose=0,shin=0,sole=(8+3*trot+5*canter+gallop)*rad+.075*fall-.03*post
+ let ahead=.030*(post+trot*loaded)+.022*carriage*cos(phase-3.04)-.012*gallop,hand=0,prop=0,down=0,loose=0,shin=0,sole=(8+3*trot+5*canter+gallop)*rad+.075*fall-.03*post
  const go=(q:number,w:number)=>{
   if(w<=0)return
   const much=mix(.74,1,size),leanAt=(t:number)=>rad*(15+(lean(t)-15)*(lean(t)>15?much:1))
   // Too close: thrown forward. Too far: the body stays behind and the hands slip on.
-  const early=ramp(q,.02,.20)*(1-ramp(q,.45,.80)),form=early*(.15*r.deep-.25*r.long)
+  const early=ramp(q,.02,.22)*(1-ramp(q,.45,.80)),form=early*(.13*r.deep-.22*r.long)
   pelvis=mix(pelvis,leanAt(q)-ROUND+.7*form,w);chest=mix(chest,leanAt(q-.035)+ROUND+form,w)
   head*=1-w;high=mix(high,.001*lift(q)*mix(.8,1,size)-.02*early*r.long,w)
-  ahead=mix(ahead,.001*back(q)+.03*early*(r.deep-1.5*r.long),w)
-  hand=mix(hand,give(q)*mix(.8,1,size),w);down=mix(down,low(q),w);loose=mix(loose,slack(q),w);shin=mix(shin,swing(q)*Math.tanh(Math.max(0,-pitch)*3),w);sole=mix(sole,heel(q)*rad,w)
+  ahead=mix(ahead,.001*back(q)+.03*early*(r.deep-r.long),w)
+  hand=mix(hand,give(q)*mix(.8,1,size),w);prop+=w*early*r.deep;down=mix(down,low(q),w);loose=mix(loose,slack(q),w);shin=mix(shin,swing(q)*Math.tanh(Math.max(0,-pitch)*3),w);sole=mix(sole,heel(q)*rad,w)
  }
  // Out of the last landing first, then into this jump.
  const after=1+since/LAND
  if(after<1.63)go(after,1-ramp(after,1.14,1.62))
  if(air)go(arc,ramp(arc,0,.22))
- return {pelvis,chest,head,lift:high,ahead,give:hand,low:down,slack:loose,heel:sole,base:stand,above,shin}
+ return {pelvis,chest,head,lift:high,ahead,give:hand,catch:prop,low:down,slack:loose,heel:sole,base:stand,above,shin}
 }

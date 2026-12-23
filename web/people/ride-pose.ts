@@ -191,7 +191,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins}
    const cue=aids[i],apart=(REIN.apart+.026*sit.give+.75*cue.handOut)*side
    const grip=apply(V(fist.x-.02*col+cue.handForward,fist.y+cue.handUp,apart),spine).addScaledVector(stir,follow)
    // Over a fence the hands go along the neck.
-   if(sit.give>0)grip.lerp(apply(V(GRIP[0]+REIN.along*sit.give,GRIP[1]-REIN.sink*sit.low+nod*.076,apart),neckM),ramp(sit.give,0,.8))
+   if(sit.give>0)grip.lerp(apply(V(GRIP[0]+REIN.along*sit.give+.11*sit.catch,GRIP[1]-REIN.sink*sit.low+nod*.076,apart),neckM),ramp(sit.give,0,.8))
    if(cushionXC){
     // The grip already expects the lift. Take out the extra motion of its anchor.
     grip.x+=cushionXC.angle*.59

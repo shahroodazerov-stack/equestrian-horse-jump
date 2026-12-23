@@ -2,7 +2,7 @@
 // what the calf gives when it lies on it, and how much room each rider's leg needs.
 import type {BufferGeometry} from 'three'
 import type {Vector3} from 'three'
-import {V,clip} from '../mesh'
+import {V,clip,mix} from '../mesh'
 import {bendJoint} from './joints'
 
 // ---- The side of the horse -------------------------------------------------------
@@ -91,17 +91,18 @@ export function roomOf(parts:Iterable<BufferGeometry>,bones:Bones):Room{
 }
 
 // ---- Leg on horse ----------------------------------------------------------------
-// How far cloth, leather and flesh give under thigh, knee and calf.
-const PRESS={thigh:-.007,shin:.013},most=(a:number,b:number)=>.5*(a+b+Math.sqrt((a-b)**2+.00006))
+// How far cloth, leather and flesh give: much under the thigh, which is soft, a little
+// under the calf, not at all under the bones of the knee.
+const PRESS={thigh:(at:number)=>mix(.024,-.014,clip((at-.5)/.35)),shin:()=>.014},most=(a:number,b:number)=>.5*(a+b+Math.sqrt((a-b)**2+.00006))
 // Where the knee has to lie, in metres from the middle, so that thigh and knee are on the
 // saddle and the calf below on the horse. All in the frame of the ribs, for the right leg:
 // the hip, the knee as it is now and the ankle.
 export function kneeOn(room:Room,hip:P3,knee:P3,foot:P3){
  let z=-1
- const press=(from:P3,to:P3,list:Spot[],give:number,down:boolean)=>{
+ const press=(from:P3,to:P3,list:Spot[],give:(at:number)=>number,down:boolean)=>{
   const dx=to[0]-from[0],dy=to[1]-from[1],n=Math.hypot(dx,dy)
   for(const {at,off,inside} of list){
-   const need=flank(from[0]+dx*at+off*dy/n,from[1]+dy*at-off*dx/n)+inside-give
+   const need=flank(from[0]+dx*at+off*dy/n,from[1]+dy*at-off*dx/n)+inside-give(at)
    z=most(z,down?(need-to[2]*at)/(1-at):(need-from[2]*(1-at))/at)
   }
  }
