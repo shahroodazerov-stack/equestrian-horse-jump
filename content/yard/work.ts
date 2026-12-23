@@ -99,6 +99,20 @@ export const states:Record<'right'|'fair'|'dull'|'fresh'|'rusty'|'flat'|'over'|'
  sore:n=>tr`${n} is sore. Not a horse to take anywhere.`,
  soft:n=>tr`${n} is soft. Willing for six fences, and there are twelve.`
 }
+// The same again in other words, so that a good spell is not one sentence ten
+// times. The first word is always the state itself.
+export const others:Partial<Record<keyof typeof states,readonly Line[]>>={
+ right:[n=>tr`${n} is right. One sees it from the gate: a long neck, and air under the stride.`,n=>tr`${n} is right. The groom says nothing, which is how he says it.`,n=>tr`${n} is right. Do not touch anything now.`],
+ fair:[n=>tr`${n} is well. It would jump a clear round, if somebody rode one.`,n=>tr`${n} is fine. Fine wins small classes.`],
+ rusty:[n=>tr`${n} is rested and has forgotten half of it. The other half comes back at the fourth fence.`],
+ dull:[n=>tr`${n} is dull. It will do what you ask, and you will have to ask.`],
+ flat:[n=>tr`${n} is flat. Everything is there, only a stride late.`]
+}
+// How it is on this morning, in a few words.
+export const mornings:Record<keyof typeof states,Line>={
+ right:n=>tr`${n} is right today.`,fair:n=>tr`${n} is well today.`,dull:n=>tr`${n} is a little dull today.`,rusty:n=>tr`${n} is rested today, and a little out of practice.`,
+ fresh:n=>tr`${n} is fresh today, and the whole yard has heard it.`,flat:n=>tr`${n} is flat today.`,over:n=>tr`${n} is over the top today. Grass, not plans.`,sore:n=>tr`${n} is sore today.`,soft:n=>tr`${n} is soft today, and wants work.`
+}
 // Where it comes from, for whoever wants to know. By the kind of work, first
 // what it gave and then what it cost.
 export const whys:Record<string,[good:Line,bad:Line]>={

@@ -4,7 +4,7 @@
 // wall and not a form. The way back lies beside it.
 import './week.css'
 import {tr} from '../../../content/text'
-import {against,aims,answered,leads,shortDays,weekdays} from '../../../content/yard/board'
+import {against,aims,answered,beaten,leads,shortDays,weekdays,wrote} from '../../../content/yard/board'
 import {on} from '../../app/actions'
 import {persist} from '../../app/apply'
 import {page} from '../../app/flow'
@@ -14,6 +14,7 @@ import {onScreen} from '../../app/screens'
 import {app} from '../../app/state'
 import {current,take} from '../../focus'
 import {sound} from '../../interface/sound'
+import {trainer} from '../../interface/trainer'
 import {money} from '../../show'
 import {announce,legend,ui} from '../../ui'
 import type {Career,Horse} from '../../career'
@@ -21,7 +22,7 @@ import {ahead,behind,choices,coming,leaveIt,news,nothingNew,nothingYet,pages,rea
 import {mark,pen,ring,soft,strokes,type Dot} from './marks'
 
 type Aim='build'|'show'|'rest'
-type Offer={aim:Aim,name:string,days:readonly number[],score:number,most:string}
+type Offer={aim:Aim,name:string,days:readonly number[],score:number,most:string,grows:number}
 let c:Career,at=0,sel=0,from='home',turned=false,horse:Horse,stands:Ahead,before:Ahead,back:()=>void,offers:Offer[]=[],ask:News|undefined,told=''
 const q=<T extends Element=HTMLElement>(s:string)=>ui.querySelector<T>('.week '+s)
 const all=(s:string)=>[...ui.querySelectorAll<HTMLElement>('.week '+s)]
@@ -48,9 +49,14 @@ function read(){
 }
 function consider(){
  const to=coming(c,horse),order:Aim[]=to&&to.weeks<2?['show','build','rest']:['build','show','rest']
- offers=order.map(aim=>{const w=weeksFor(c,horse,aim).find(w=>w.best)!;const a=ahead(c,horse,w.days);return {aim,name:w.name,days:w.days,score:a.then.score,most:a.sums.builds[0]?.[0]??''}}).filter((o,i,l)=>l.findIndex(p=>p.name===o.name)===i)
+ offers=order.map(aim=>{const w=weeksFor(c,horse,aim).find(w=>w.best)!;const a=ahead(c,horse,w.days);return {aim,name:w.name,days:w.days,score:a.then.score,most:a.sums.builds[0]?.[0]??'',grows:growth(a)}}).filter((o,i,l)=>l.findIndex(p=>p.name===o.name)===i)
  ask=news(c).find(n=>n.kind==='ask'&&n.who===horse.id)
 }
+
+const growth=(a:Ahead)=>a.sums.builds.reduce((n,b)=>n+b[1],0)
+// Your own week is better than any of the three if it is as good for Sunday as
+// the best of them, or grows as much as the best and is clearly fresher.
+const found=()=>{const k=stands.days.map(d=>d.kind).join(),s=stands.then.score,most=[...offers].sort((a,b)=>b.grows-a.grows)[0];return stands.own&&!offers.some(o=>o.days.join()===k)&&(s>=Math.max(...offers.map(o=>o.score))||growth(stands)>=most.grows-.03&&s>=most.score+3)}
 
 // --- The front of the sheet ---------------------------------------------------------
 const pins='<i class="pin"></i><i class="pin"></i>'
@@ -64,14 +70,14 @@ function render(){
  const line=ready(c,horse)
  if(turned){renderBack();return}
  const locked=stands.locked,fresh=news(c).filter(n=>n!==ask&&!(n.kind==='ask'&&n.who===horse.id)).slice(0,3)
- ui.innerHTML=`<div class="cover week"><section class="sheet paper${locked?' locked':''}${ask?' asked':''}${app.byHand?' byhand':''}">${pins}${top(line.says+(locked||ask?'':' '+leads(horse.name,coming(c,horse))))}
+ ui.innerHTML=`<div class="cover week"><section class="sheet paper${locked?' locked':''}${ask?' asked':''}${app.byHand?' byhand':''}">${pins}${top(line.today+(locked||ask?'':' '+leads(horse.name,coming(c,horse))))}
  <div class="body click"><div class="plot"><div class="chart" aria-hidden="true"></div><div class="days" role="group" aria-label="${tr`Seven days`}">${stands.days.map((_,i)=>`<button class="day" data-act="week-day${i}"${locked?' disabled':''}${i===sel&&!ask?' data-first':''}></button>`).join('')}</div>
  ${locked?'':`<div class="about" role="status"><h3></h3><p></p><p class="does"></p></div><div class="kinds" role="group" aria-label="${tr`What a day can be`}">${choices().map(k=>`<button data-act="week-kind${k.kind}" data-try="k${k.kind}">${mark(k.kind)}<span>${k.name}</span></button>`).join('')}</div>`}</div>
- <div class="end"><section class="sunday"></section>${ask?slip(ask):locked?'':`<section class="trainer"><h4>${told?told:tr`What the trainer would write`}</h4>${offers.map((o,i)=>`<button data-act="week-by${i}" data-try="w${i}"><b>${o.name}</b><small>${aims[o.aim](o.most)}</small><em>${o.score}</em></button>`).join('')}</section>`}</div>
- <ul class="news" aria-label="${tr`What is new`}">${fresh.length?fresh.map(n=>{const i=n.kind==='ask'?c.state!.horses.findIndex(h=>h.id===n.who):-1;return `<li>${i<0?n.text:`<button class="link" data-act="week-horse${i}">${n.text}</button>`}</li>`}).join(''):`<li>${nothingNew()}</li>`}</ul></div>
+ <div class="end"><section class="sunday"></section>${ask?slip(ask):locked?'':`<section class="trainer"><h4></h4>${offers.map((o,i)=>`<button data-act="week-by${i}" data-try="w${i}"><b>${o.name}</b><small>${aims[o.aim](o.most)}</small><em>${o.score}</em></button>`).join('')}</section>`}</div>
+ <ul class="news" aria-label="${tr`What is new`}">${fresh.length?fresh.map(n=>{const i=n.kind==='ask'?c.state!.horses.findIndex(h=>h.id===n.who):-1;return `<li>${i<0?n.text:`<button class="link" data-act="week-horse${i}">${n.text}</button>`}</li>`}).join(''):`<li>${nothingNew(c)}</li>`}</ul></div>
  ${foot(`<button class="link" data-act="week-turn">${tr`Last week`}</button>${locked?'':`<button class="link" data-act="week-undo">${tr`As it was`}</button><button class="link" data-act="week-groom">${tr`Leave it to the groom`}</button>`}`)}</section></div>`
  cur=undefined;fill();listen()
- announce([horse.name,ask?.text??line.says].join('. '))
+ announce([horse.name,ask?.text??line.today].join('. '))
 }
 const slip=(n:News)=>`<aside class="slip"><i class="pin"></i><p>${n.text}</p>${n.ask!.map((a,i)=>`<button data-act="week-say${a.choice}"${i?'':' data-first'}><span>${a.text}</span>${a.price?`<em>${money(a.price)}</em>`:''}</button>`).join('')}</aside>`
 // What a day gives and takes, in few words under its picture, and with numbers for the one day that is looked at.
@@ -93,6 +99,7 @@ function fill(trial?:readonly number[]){
  }
  all('.kinds button').forEach((b,k)=>b.setAttribute('aria-pressed',String(k===stands.days[sel].kind)))
  all('.trainer button').forEach((b,i)=>b.setAttribute('aria-pressed',String(offers[i].days.join()===stands.days.map(d=>d.kind).join())))
+ const head=q('.trainer h4');if(head)head.textContent=told||(found()?beaten(trainer):wrote(trainer))
  const undo=q<HTMLButtonElement>('[data-act=week-undo]'),groom=q('[data-act=week-groom]');if(undo)undo.hidden=same(stands,before)&&stands.own===before.own;if(groom)groom.hidden=!stands.own
  sunday(a,than);aim(a,than)
 }

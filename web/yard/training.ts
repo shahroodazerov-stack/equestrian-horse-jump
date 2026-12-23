@@ -2,7 +2,7 @@
 // Two curves run through everything: fitness, which comes and goes slowly, and
 // tiredness, which comes and goes in days. A third one remembers what the legs
 // are used to. The sources and what is ours stand in content/yard/work.ts.
-import {boards,presets,quickly,round,slow,states,whys,work,type Felt,type Seven,type Work} from '../../content/yard/work'
+import {boards,mornings,others,presets,quickly,round,slow,states,whys,work,type Felt,type Seven,type Work} from '../../content/yard/work'
 import {troubleOf} from '../../content/yard/health'
 import {clamp,heat,skills,temper,type Life,type Moment,type Six} from './life'
 import {within} from './growth'
@@ -119,7 +119,9 @@ export function readiness(l:Life,at:Moment):Ready{
  return {state,score,by,why}
 }
 // Fair is a wide word. Its lower half has a sentence of its own.
-export const sayReady=(r:Ready,name:string):string=>states[r.state==='fair'&&r.score<63?'dull':r.state](name)
+const stateOf=(r:Ready):State=>r.state==='fair'&&r.score<63?'dull':r.state
+export const sayReady=(r:Ready,name:string,turn=0):string=>{const k=stateOf(r),all=[states[k],...(others[k]??[])];return all[Math.abs(turn)%all.length](name)}
+export const sayToday=(r:Ready,name:string):string=>mornings[stateOf(r)](name)
 export const sayWhy=(r:Ready,name:string):string[]=>r.why.map(([k,good])=>whys[k][good?0:1](name))
 
 // How fresh the career may call it. Its week gives back so many points whatever

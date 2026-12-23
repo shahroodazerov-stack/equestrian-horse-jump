@@ -16,6 +16,7 @@ export const effort=(load:number,limb:number)=>limb>=1.5?tr`Hard`:load>=30?tr`Wo
 
 // --- The week to come ---------------------------------------------------------------
 type Line=(name:string,...more:(string|number)[])=>string
+const turn=(t:unknown,all:(()=>string)[])=>all[Math.abs(Number(t)||0)%all.length]()
 const work=(k:string|number)=>nameOfWork(Number(k)),on=(d:string|number)=>weekdays()[Number(d)]
 export const remarks:Record<string,Line>={
  away:n=>tr`${n} is at the show. The board waits until Monday.`,
@@ -27,10 +28,10 @@ export const remarks:Record<string,Line>={
  close:(n,a,b)=>tr`${on(a)} and ${on(b)} are both hard on the legs. A tendon wants two quiet days in between.`,
  same:n=>tr`The same few things again. What wears legs out is not work, it is the same work.`,
  much:n=>tr`This is more than ${n} can carry. It will be tired and no better.`,
- little:n=>tr`A quiet week. ${n} keeps what it has and gains nothing.`,
+ little:(n,t)=>turn(t,[()=>tr`A quiet week. ${n} keeps what it has and gains nothing.`,()=>tr`Nobody gets tired in this week, and nobody gets better.`]),
  walls:n=>tr`Not one day outside. ${n} will tell the door what it thinks of that.`,
  late:(n,d,k)=>tr`${work(k)} on ${on(d)}: too late in the week, if ${n} goes to a show in the next one.`,
- good:n=>tr`Hard days, quiet days, and something to look at. ${n} can live with this.`
+ good:(n,t)=>turn(t,[()=>tr`Hard days, quiet days, and something to look at. ${n} can live with this.`,()=>tr`Nothing in here that a horse would complain about.`,()=>tr`Work, grass, work. After a week like this ${n} sleeps lying down.`,()=>tr`The hard days stand far enough apart. ${n} will thank you with its legs.`])
 }
 
 // --- The week that was ----------------------------------------------------------------
@@ -55,8 +56,20 @@ export const waits:Record<string,Line>={
  due:(n,w)=>Number(w)<1?tr`${n} will foal this week.`:tr`${n} will foal in about ${counted(Number(w),'week')}.`,
  scan:(n,w)=>tr`The vet looks at ${n} in ${counted(Number(w),'week')}. Until then nobody knows.`
 }
-export const quiet=()=>tr`Nothing new. Hay is in, all four corners are swept, and the cat is asleep.`
+export const quiet=(week=0)=>turn(week,[
+ ()=>tr`Nothing new. Hay is in, all four corners are swept, and the cat is asleep.`,
+ ()=>tr`Nothing new. Somebody has oiled the gate, and nobody admits it.`,
+ ()=>tr`Nothing new. The cat has moved from the oats to the straw.`,
+ ()=>tr`Nothing new. One bucket is missing, and one horse looks innocent.`,
+ ()=>tr`Nothing new. The swallows have looked at the third beam again.`,
+ ()=>tr`Nothing new. The radio plays, and all ears point the other way.`,
+ ()=>tr`Nothing new. The groom has whistled all morning, so the horses must have eaten up.`,
+ ()=>tr`Nothing new. The cat has had a mouse and tells everybody.`
+])
 
+// What your own week looks like to somebody who has written a thousand of them.
+export const wrote=(who:string)=>tr`What ${who} would write`
+export const beaten=(who:string)=>tr`${who} reads yours twice and puts the pencil down.`
 // --- The sheet itself ----------------------------------------------------------------------
 // Where the week leads to. Without a show it leads to a better horse.
 export const leads=(n:string,to?:{city:string,weeks:number})=>!to?tr`No show on the plan for ${n}. Time to build.`:to.weeks<1?tr`${to.city} is this week. ${n} goes as it stands today.`:to.weeks===1?tr`${to.city} is next week. ${n} goes as it stands on Sunday.`:tr`${to.city} is in ${counted(to.weeks,'week')}. Time to build before it is time to rest.`

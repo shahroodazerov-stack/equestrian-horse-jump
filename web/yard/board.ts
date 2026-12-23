@@ -13,7 +13,7 @@ import type {Career,Horse} from '../career'
 import {ageOf,skills,type Life,type Moment} from './life'
 import {answer,ill,signsOf} from './health'
 import {asDone} from './week'
-import {advise,day,daysOf,eased,inHand,lastDays,planFor,readiness,sayReady,sayWhy,write7,type Ready,type Seven} from './training'
+import {advise,day,daysOf,eased,inHand,lastDays,planFor,readiness,sayReady,sayToday,sayWhy,write7,type Ready,type Seven} from './training'
 import {keep,lifeOf} from './record'
 import {learned} from './growth'
 import {keyOf} from './pedigree'
@@ -25,9 +25,10 @@ const hard=(k:number)=>work[k].limb>=1.5
 // --- Readiness -------------------------------------------------------------------------
 // One sentence, up to three reasons, and a number from 0 to 100 for those who
 // want one. `well` is for a colour or a sign, never the only thing that tells.
-export type Readied={state:Ready['state'],score:number,well:-1|0|1,says:string,why:string[]}
-const told=(r:Ready,name:string):Readied=>({state:r.state,score:r.score,well:r.state==='right'?1:['fair','fresh','rusty'].includes(r.state)?0:-1,says:sayReady(r,name),why:sayWhy(r,name)})
-export const ready=(c:Career,h:Horse):Readied=>told(readiness(lifeIn(c,h),now(c)),h.name)
+// `today` is the same for the morning, in a few words.
+export type Readied={state:Ready['state'],score:number,well:-1|0|1,says:string,today:string,why:string[]}
+const told=(r:Ready,name:string,turn=0):Readied=>({state:r.state,score:r.score,well:r.state==='right'?1:['fair','fresh','rusty'].includes(r.state)?0:-1,says:sayReady(r,name,turn),today:sayToday(r,name),why:sayWhy(r,name)})
+export const ready=(c:Career,h:Horse):Readied=>told(readiness(lifeIn(c,h),now(c)),h.name,now(c)+h.id)
 
 // --- The seven days to come ---------------------------------------------------------------
 // What a day builds is what it builds in this horse, on this day of this week,
@@ -49,7 +50,7 @@ export function ahead(c:Career,h:Horse,wish?:readonly number[]):Ahead{
  })
  const sum=(k:'legs'|'mood'|'spring')=>hundredth(days.reduce((n,d)=>n+d[k],0))
  const gone=!!y.visit?.horses.includes(h.id)
- return {days,own,plan:h.plan,locked:gone||!!mare||!!ill(l,at),line,has:{legs:Math.round(live.body.legs),mood:Math.round(100-live.sour),spring:Math.round(inHand(live)*100)},sums:{builds:[...sums].map(([n,by])=>[n,hundredth(by)] as [string,number]).filter(q=>Math.abs(q[1])>=.05).sort((a,b)=>b[1]-a[1]),legs:sum('legs'),mood:sum('mood'),spring:sum('spring')},then:told(readiness(live,at+1),h.name),notes:notesOn(h.name,l,live,asked,real,eases,mare,gone,at)}
+ return {days,own,plan:h.plan,locked:gone||!!mare||!!ill(l,at),line,has:{legs:Math.round(live.body.legs),mood:Math.round(100-live.sour),spring:Math.round(inHand(live)*100)},sums:{builds:[...sums].map(([n,by])=>[n,hundredth(by)] as [string,number]).filter(q=>Math.abs(q[1])>=.05).sort((a,b)=>b[1]-a[1]),legs:sum('legs'),mood:sum('mood'),spring:sum('spring')},then:told(readiness(live,at+1),h.name,at+h.id),notes:notesOn(h.name,l,live,asked,real,eases,mare,gone,at)}
 }
 // At most three, the most important first, and one good word if there is none.
 function notesOn(n:string,l:Life,then:Life,asked:Seven,real:Seven,eases:Seven,mare:string,gone:boolean,at:Moment):string[]{
@@ -66,7 +67,7 @@ function notesOn(n:string,l:Life,then:Life,asked:Seven,real:Seven,eases:Seven,ma
  if(new Set(real).size<3&&load>120)out.push(r.same(n))
  if(!l.field&&!real.some(k=>k===0||k===8))out.push(r.walls(n))
  const end=[6,5].find(i=>hard(real[i]));if(end!==undefined)out.push(r.late(n,end,real[end]))
- if(!out.length)out.push(load<150?r.little(n):r.good(n))
+ if(!out.length)out.push(load<150?r.little(n,at):r.good(n,at))
  return out.slice(0,3)
 }
 // Writes. One day of the week, or all seven. The plan is your own from then on.
@@ -142,7 +143,7 @@ export function news(c:Career,back=4):News[]{
  for(const [when,key,name,...more] of s.news)if(at-when<=back)out.push({at:when,who:0,name,kind:'news',key,text:says(key,name,...more)})
  const order={ask:0,wait:1,news:2,diary:2};return out.filter(n=>n.text).sort((a,b)=>order[a.kind]-order[b.kind]||b.at-a.at)
 }
-export const nothingNew=()=>quiet()
+export const nothingNew=(c?:Career)=>quiet(c?now(c):0)
 // Writes. The answer to a sign, and the bill if somebody has to be called.
 export function reply(c:Career,h:Horse,what:string,choice:0|1|2):''|'money'{
  const y=c.state!,at=now(c),price=choice===2?troubleOf(what)?.help.price??0:0;if(c.cash<price)return 'money'
