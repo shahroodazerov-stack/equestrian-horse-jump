@@ -24,9 +24,16 @@ try{
  await page.waitForTimeout(800);await shot('land-choice')
  await click('enterLand');await page.locator('[data-act=start]').waitFor();await page.waitForTimeout(800);await shot('land-brief')
  await click('start');await page.locator('.hud').waitFor()
- await page.keyboard.down('w');await page.waitForTimeout(Number(process.env.RIDE||25000));await shot('land-ride');await page.keyboard.up('w')
- const at=await page.evaluate(()=>({...heard}));console.log('heard',JSON.stringify(at));assert.ok(at.loops>=1,'The landscape is silent')
- await page.keyboard.press('Escape');await page.locator('[data-act=leave]').waitFor();await shot('land-paused')
+ // Without a graphics card a picture can take longer than the three seconds
+ // after which the game holds the clock. Go on each time.
+ await page.keyboard.press('w')
+ const until=Date.now()+Number(process.env.RIDE||60000);let at={loops:0},goes=0
+ while(Date.now()<until&&(at.loops<1||goes<2)){
+  if(await page.locator('[data-act=continue]').count()){await click('continue');goes++;await page.keyboard.press('w')}
+  await page.waitForTimeout(1500);at=await page.evaluate(()=>({...heard}))
+ }
+ await shot('land-ride');console.log('heard',JSON.stringify(at),'after',goes,'holds');assert.ok(at.loops>=1,'The landscape is silent')
+ if(!await page.locator('[data-act=leave]').count())await page.keyboard.press('Escape');await page.locator('[data-act=leave]').waitFor();await shot('land-paused')
  await click('leave');if(!await page.locator('.home').count())await click('home')
  await page.locator('.home').waitFor();const end=await page.evaluate(()=>({...heard}));assert.equal(end.stopped,end.loops,'A loop goes on after the ride')
  // Grand Prix opens on a stadium, not on the landscape of the last visit.

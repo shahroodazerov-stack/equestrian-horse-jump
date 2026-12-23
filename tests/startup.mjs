@@ -32,8 +32,9 @@ try{
  if(process.argv.includes('--before')){assert.equal(await paused(),1);returnBefore()}
  else{
   assert.equal(await paused(),0)
-  await p.waitForFunction(()=>document.querySelector('#clock')?.textContent>='0:00.55',null,{polling:80})
-  const before=await p.evaluate(()=>{window.stallAgain=true;return document.getElementById('clock').textContent})
+  // Read the clock and stop the picture in one step. The ride lasts six
+  // seconds and could be over before a second request arrives.
+  const before=await (await p.waitForFunction(()=>{const t=document.querySelector('#clock')?.textContent;return t>='0:00.55'&&(window.stallAgain=true,t)},null,{polling:80})).jsonValue()
   await p.waitForSelector('[data-act="continue"]')
   // The ride goes on without a picture for up to three seconds. Then the
   // guard holds the clock until the rider continues.
