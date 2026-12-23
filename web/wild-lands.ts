@@ -3,7 +3,7 @@
 import type {Rig} from './photo-sky'
 import type {Species} from './groves'
 
-export type Herb='fern'|'broad'|'meadow'|'poppy'|'alpine'|'lavender'|'heather'|'reed'|'dune'|'weeds'|'leaves'|'petals'|'green'|'dry'|'tall'|'wild'|'bracken'|'dock'|'thistle'|'rush'|'nettle'
+export type Herb='fern'|'broad'|'meadow'|'poppy'|'alpine'|'lavender'|'heather'|'reed'|'dune'|'weeds'|'leaves'|'petals'|'green'|'dry'|'tall'|'wild'|'bracken'|'dock'|'thistle'|'rush'|'nettle'|'lavandin'|'campo'|'window'|'heliconia'|'taro'|'fronds'
 // Layers of the ground sheet, in the order of tools/assets/wildground.py.
 export const layer={turf:0,meadow:1,dry:2,leaves:3,litter:4,mossy:5,pebbles:6,sand:7,trail:8,moss:9,cliff:10,gravel:11}
 export type Biome={
@@ -67,11 +67,11 @@ export const biomes:Record<string,Biome>={
  lavender:{plate:24,sun:[17,252],rig:{sun:4.9,tint:[1.22,1,.66],sky:.95,exposure:1.60,disc:true},haze:.00085,horizon:'vivaro',murk:2.2,view:[157,60,.35],
   hills:{rise:46,near:70,far:460,knoll:3,crag:.45},rich:0x8a8f48,pale:0xb9a565,litter:layer.dry,rock:layer.cliff,bank:layer.gravel,trail:layer.trail,trailTint:[1.28,1.16,1.0],bare:.7,
   water:{deep:0x18463f,shallow:0x6a9478,clear:.8,rush:.15},
-  woods:{...none,olive:['olive0','olive1'],pine:['stone0','leaf1','stone1'],cypress:['cypress0','cypress1'],palm:['leaf2'],scrub:['bush1','bush2']},wood:[.036,.044,.020],
+  woods:{...none,olive:['olive2','olive3'],pine:['stone2','stone3','leaf1'],cypress:['cypress2','cypress3'],palm:['leaf2'],scrub:['bush1','bush2']},wood:[.036,.044,.020],
   dense:{near:.13,inside:.10,hills:.50,clear:14,shrubs:.10,size:8.5,mix:[.46,.24,.30]},
-  herbs:[['poppy',.40,1.12,0],['dry',.26,.95,0],['meadow',.20,1.0,0],['weeds',.07,.9,0],['tall',.12,.95,0]],
+  herbs:[['campo',.62,1.05,0],['dry',.22,.95,0],['tall',.12,.95,0],['weeds',.05,.9,0]],
   canvas:0x5d4d88,
-  blade:{tall:.95,cover:.8,base:[.235,.225,.082],ripe:[.47,.385,.195]},drift:'pollen',mist:.1,village:'mas',style:'maures',stones:.5,span:'stone',rows:{kind:'cypress',gap:7.5,off:12.5,share:.26,size:11}},
+  blade:{tall:.95,cover:.8,base:[.235,.225,.082],ripe:[.47,.385,.195]},drift:'pollen',mist:.1,village:'mas',style:'maures',stones:.5,span:'stone',rows:{kind:'cypress',gap:6.4,off:11.6,share:.20,size:11}},
  heather:{plate:18,sun:[22,196],rig:{sun:4.3,tint:[1.12,1,.80],sky:1.35,exposure:1.55,disc:true},haze:.00066,horizon:'atholl',murk:2.0,dye:[1.35,.92,1.02],view:[226,50,.22],
   hills:{rise:84,near:54,far:430,knoll:4.6,crag:.5},rich:0x6f7d38,pale:0x9c8d52,litter:layer.moss,rock:layer.mossy,bank:layer.pebbles,trail:layer.trail,trailTint:[.72,.68,.64],bare:.45,
   water:{deep:0x14262c,shallow:0x4a5444,clear:.55,rush:.35},

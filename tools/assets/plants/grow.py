@@ -174,6 +174,66 @@ def spruce_shoot(r):
     needles(main); return s
 
 
+def olive_shoot(r):
+    """Olea europaea: stiff whips with narrow leaves in crossed pairs, all pointing on along the twig."""
+    s = Shoot(r); main = s.twig([0, 0, 0], [0, 1, 0], r.uniform(.78, .88), .006, .09, 8)
+    def pairs(P, first, gap, size):
+        run = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]; t = first; k = 0
+        while t < run[-1] + .001:
+            q = np.array([np.interp(t, run, P[:, j]) for j in range(3)]); i = min(max(1, np.searchsorted(run, t)), len(P) - 1); d = unit(P[i] - P[i - 1]); side = unit(np.cross(d, [0, 0, 1.] if k % 2 else [.7, 0, .7])); k += 1
+            for e in (-1, 1):
+                if r.random() < .93: s.leaf(q, d * r.uniform(.75, 1.2) + side * e * r.uniform(.45, .95), [r.normal() * .5, r.normal() * .5, 1], size * r.uniform(.72, 1.15))
+            t += gap * r.uniform(.8, 1.2)
+        s.leaf(P[-1], unit(P[-1] - P[-2]), [r.normal() * .4, 0, 1], size * .8)
+    for i in range(1, 8):
+        for q in (-1, 1):
+            if r.random() < .24: continue
+            a = np.radians(r.uniform(24, 58)); k = s.twig(main[i], [q * np.sin(a), np.cos(a), r.normal() * .45], (.42 - .036 * i) * r.uniform(.55, 1.2), .0032, .10, 5); pairs(k, .03, .034, .092)
+    pairs(main, .10, .036, .092); return s
+
+
+def cypress_shoot(r):
+    """Cupressus sempervirens: a dense plume of cords, every branch laid up against the next."""
+    s = Shoot(r); main = s.twig([0, 0, 0], [0, 1, 0], r.uniform(.74, .84), .008, .06, 8)
+    for i in range(1, 9):
+        for q in (-1, 1, 0):
+            a = np.radians(r.uniform(12, 40)); L = (.46 - .036 * i) * r.uniform(.6, 1.15); k = s.twig(main[i - 1], [q * np.sin(a) + r.normal() * .1, np.cos(a), .35 if q == 0 else r.normal() * .3], L, .003, .07, 3)
+            for j in (0, 1, 2, 3): d = unit(k[min(3, j + 1)] - k[max(0, j - 1)] + r.normal(size=3) * .02); s.leaf(k[j], d + [r.normal() * .22, 0, r.normal() * .2], [r.normal() * .5, r.normal() * .2, 1], .185 * r.uniform(.75, 1.1))
+    s.leaf(main[-1], [0, 1, 0], [0, 0, 1], .20); s.leaf(main[-2], [.1, 1, 0], [.4, 0, 1], .19); return s
+
+
+def giant_shoot(r):
+    """A tree of the canopy: stout twigs, long leathery leaves in whorls at their ends, the youngest upright and pale."""
+    s = Shoot(r); main = s.twig([0, 0, 0], [0, 1, 0], r.uniform(.60, .72), .010, .16, 6)
+    def whorl(p, d, n, size):
+        side = unit(np.cross(d, [0, 0, 1.])); up = np.array([0, 0, 1.])
+        for i in range(n): a = (i + r.random() * .5) / n * 2 * np.pi; t = r.uniform(.55, 1.75); e = d * np.cos(t) + (side * np.cos(a) + up * np.sin(a) * .5) * np.sin(t) + [0, -.18, 0]; s.leaf(p, e, up + r.normal(size=3) * .35 - .2 * d, size * r.uniform(.65, 1.12))
+    for i in range(1, 6):
+        for q in ((-1, 1) if i < 4 else (1 if i % 2 else -1,)): a = np.radians(r.uniform(38, 72)); k = s.twig(main[i], [q * np.sin(a), np.cos(a), r.uniform(-.4, .4)], (.36 - .04 * i) * r.uniform(.6, 1.2), .006, .16, 3); whorl(k[-1], unit(k[-1] - k[-2]), r.integers(5, 9), .165)
+    whorl(main[-1], unit(main[-1] - main[-2]), 9, .17); whorl(main[3], np.array([0, .6, .8]), 5, .15); return s
+
+
+def palm_shoot(r):
+    """Syagrus: leaflets leave the rib in bunches, each in its own plane. They are long, soft and split at the end, and hang."""
+    s = Shoot(r)
+    for i in range(7): a = r.normal() * .34; s.leaf([r.normal() * .02, 0, 0], [np.sin(a), np.cos(a), r.normal() * .3], [r.normal() * .7, 0, 1], r.uniform(.62, .94))
+    return s
+
+
+def bromeliad_shoot(r):
+    """A guest on the bough: a funnel of stiff straps, red at its heart."""
+    s = Shoot(r)
+    for i in range(20): a = r.uniform(-1.35, 1.35); s.leaf([.06 * np.sin(a), .02, r.normal() * .02], [np.sin(a), np.cos(a) * .9 + .1, r.normal() * .35], [0, -.3, 1], r.uniform(.40, .74) * (1 - .25 * abs(a) / 1.35))
+    return s
+
+
+def climber_shoot(r):
+    """Philodendron on a trunk: large hearts that hang one over the other."""
+    s = Shoot(r); s.twig([0, 0, 0], [0, 1, 0], .8, .010, .1, 4)
+    for i in range(11): y = .10 + .070 * i; q = 1 if i % 2 else -1; s.leaf([q * r.uniform(.02, .12), y + .10, .02 + r.random() * .05], [q * r.uniform(.2, .9), -.75, r.uniform(0, .3)], [r.normal() * .3, .25, 1], r.uniform(.22, .36))
+    return s
+
+
 def dressed(s, sheets, shapes, bark_, fine):
     """The shoot as surfaces: every leaf a bent, folded blade. Also the place and area of each leaf."""
     n = len(s.leaves); u, v = np.meshgrid([-1., 0, 1], [0, .45, 1.]); u, v = u.ravel(), v.ravel(); V, N, U = np.zeros((n, 9, 3)), np.zeros((n, 9, 3)), np.zeros((n, 9, 2)); C, A = np.zeros((n, 3)), np.zeros(n); r = np.random.default_rng(n)
@@ -247,6 +307,13 @@ class Grown:
                     P.append(way(1.)); k = max(2, int(round(l / g['gap'])))
                     for t in (np.arange(k) + .55) / k:
                         for q in (-1, 1): fan = (.12 + .36 * l * (1.02 - t)) * r.uniform(.25, 1.0) * min(1., .4 + t * 2); Q.append(way(t) + side_(e) * q * fan + e * fan * .45 + np.array([0, -.10 - .22 * fan + r.normal() * .05, 0])); S.append(g['clump']); B.append(i)
+            elif g['tiers'] == 'flame':                                              # a cypress: every bough turns up at once and lies against the stem
+                stem = n; lump = r.random(4) * 6; N = g['boughs']
+                for i in range(N):
+                    u = (i + r.random()) / N; y0 = g['low'] + (H * .955 - g['low']) * u; a = i * 2.39996 + r.normal() * .3; full = min(1., .55 + 3.6 * u) * (1.02 - u) ** .52 * (1 + .13 * np.sin(a * 2 + y0 * .9 + lump[0]) + .10 * np.sin(a * 3 - y0 * 1.7 + lump[1])) * r.uniform(1 - g['ragged'], 1.08); R_ = W / 2 * full; e = np.array([np.cos(a), 0, np.sin(a)]); l = (1.5 + 1.5 * (1 - u)) * r.uniform(.7, 1.15); l = min(l, H - y0 - .1); b = X[int(np.argmin(np.abs(X[:stem, 1] - y0)))].copy(); last = int(np.argmin(np.abs(X[:stem, 1] - y0))); way = lambda t: b + e * R_ * min(1., t * 1.5) ** .75 + np.array([0, l * t ** 1.15, 0])
+                    for t in (.33, .66, 1.): n = walk(X, par, D, L, n, last, way(t), .25, g['crook'], .2); last = n - 1
+                    P.append(way(1.))
+                    for t in np.linspace(.22, 1.05, max(3, int(round(l / g['gap'])))): Q.append(way(t) + side_(e) * r.normal() * .16 * full + e * .02); S.append(g['clump']); B.append(i)
             else:                                                                    # an old cherry: from a low fork up and outwards, long and nearly level, and down at the end
                 ways = []; a = r.random() * 6
                 for m, (l0, l1), (h0, h1), arch in g['tiers']:
@@ -285,7 +352,11 @@ class Grown:
         # Pipes: each twig asks for its share of wood, and length adds a little.
         load = np.full(n, .035); load[tip] += 1
         for i in range(n - 1, 0, -1): load[self.par[i]] += load[i]
-        power = np.log(g['trunk'] / .0045) / np.log(load[1]); self.r = .0045 * np.maximum(load, 1) ** power; self.load = load; self.boughs = P
+        power = np.log(g['trunk'] / .0045) / np.log(load[1]); self.r = .0045 * np.maximum(load, 1) ** power; self.load = load; self.boughs = P; self.hang = []
+        # Lianas: from a bough down to the ground, or in a long loop to the next one.
+        up = np.flatnonzero((X[:n, 1] > g['bole'] * .95) & (self.r > .05) & (np.hypot(X[:n, 0], X[:n, 2]) > g['width'] * .12))
+        for i in range(g.get('lianas', 0)):
+            a = X[r.choice(up)].copy(); loop = i % 3 == 0; b = X[r.choice(up)].copy() if loop else np.array([a[0] + r.normal() * 1.2, -.2, a[2] + r.normal() * 1.2]); t = np.linspace(0, 1, 22)[:, None]; q = a + (b - a) * t; q[:, 1] -= (np.sin(np.pi * t[:, 0]) * r.uniform(4, 9) if loop else 0); q += np.stack([np.sin(t[:, 0] * 9 + i), 0 * t[:, 0], np.cos(t[:, 0] * 7 + i * 2)], 1) * .30 * np.sin(np.pi * t); self.hang.append((q, np.full(22, r.uniform(.030, .062))))
 
     def limbs(self):
         """Every limb from its fork to its end, thick ones first. At a fork the stronger child goes on."""
@@ -305,7 +376,7 @@ class Grown:
                     more = own + r * np.array([-.4, 0, .45, 1.1, 2., 3.4]); at = np.union1d(run, more[(more > 0) & (more < run[-1])]); P = np.stack([np.interp(at, run, P[:, k]) for k in range(3)], 1); w = np.interp(at, run, w); run = at
                 w = np.minimum(w * (1 + .62 * np.exp(-np.maximum(0, run - own * .95) / (1.15 * r))), own * .94)
             out.append((P, w))
-        return sorted(out, key=lambda q: -q[1][min(1, len(q[1]) - 1)] * len(q[0]) ** .35)
+        return sorted(out, key=lambda q: -q[1][min(1, len(q[1]) - 1)] * len(q[0]) ** .35) + self.hang
 
 
 @nb.njit(cache=True)
@@ -330,6 +401,11 @@ def tube(P, w, sides, tile, flare=None):
     A = np.array(A); B = np.cross(t, A); th = np.linspace(0, 2 * np.pi, sides + 1); R = np.repeat(w[:, None], sides + 1, 1)
     if flare is not None:
         y = P[:, 1][:, None]; r = np.random.default_rng(flare[1]); k = r.integers(4, 7); bend = r.random() * 6; lobe = .5 + .5 * np.cos(th * k + bend) * .8 + .25 * np.cos(th * (k - 2) + 1); R = R * (1 + flare[0] * np.exp(-np.maximum(y + .05, 0) / .30) * (.25 + .95 * lobe) + .16 * np.exp(-np.maximum(y, 0) / 1.1) * (.6 + .6 * lobe) + flare[0] * 1.15 * np.exp(-np.maximum(y - .02, 0) / .17) * np.maximum(0, np.cos(th * k + bend)) ** 3 * (.55 + .45 * np.cos(th * 2 + bend * 3)) + .035 * np.cos(th * 3 + y * .5 + 1) + .025 * np.cos(th * 5 - y * .9))
+        if len(flare) > 2 and flare[2] == 'hollow':                                  # an olive of three hundred years: ropes of wood wound around an empty heart
+            turn = th + y * .85 + .35 * np.sin(y * 2.1); R = R * (1 + (.20 * np.cos(turn * 3 + .8) + .13 * np.cos(turn * 5 + 2) + .07 * np.cos(turn * 8)) * np.clip(1.5 - y * .30, .25, 1))
+            for a0, y0, da, dy, deep in ((1.2, .62, .34, .55, .66), (3.9, 1.05, .25, .38, .50), (5.3, .30, .28, .30, .40)): R = R * (1 - deep * np.exp(-(((turn - a0 + np.pi) % (2 * np.pi) - np.pi) / da) ** 2) * np.exp(-((y - y0) / dy) ** 2))
+        if len(flare) > 2 and flare[2] == 'buttress':                                # planks of living wood, taller than the horse, that hold a giant in thin soil
+            for i in range(5): a0 = (i + .5 * r.random()) / 5 * 2 * np.pi; up = r.uniform(4.6, 7.2); out_ = r.uniform(3.0, 5.0); da = (th - a0 - .10 * np.sin(y * 1.1 + i) + np.pi) % (2 * np.pi) - np.pi; fall = np.clip(1 - np.maximum(y, 0) / up, 0, 1); R = R + w[0] * out_ * fall ** 3.1 * np.exp(-(da / (.10 + .12 * (1 - fall))) ** 2)
         R *= 1 + .12 * np.exp(-((y - r.uniform(1.2, 2.2)) / .22) ** 2) * np.maximum(0, np.cos(th - r.random() * 6)) ** 4
     n = A[:, None] * np.cos(th)[None, :, None] + B[:, None] * np.sin(th)[None, :, None]; v = P[:, None] + n * R[..., None]; wide = max(1, round(2 * np.pi * w[0] / tile)); run = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]
     uv = np.stack(np.broadcast_arrays((np.linspace(0, 1, sides + 1) * wide)[None], run[:, None] * max(1 / tile, wide / (2 * np.pi * max(w[0], .02)) * .6)), -1); k = np.arange((len(P) - 1) * (sides + 1)).reshape(-1, sides + 1)[:, :-1].ravel(); q = sides + 1; f = np.r_[np.c_[k, k + 1, k + q], np.c_[k + 1, k + q + 1, k + q]]
@@ -340,15 +416,17 @@ def tube(P, w, sides, tile, flare=None):
 def timber(tree, g, most, seed):
     """The limbs as one mesh in about so many triangles, thickest first."""
     V, N, U, F, K = [], [], [], [], []; at = used = 0
-    for i, (P, w) in enumerate(tree.limbs()):
+    limbs = tree.limbs()
+    if g.get('foot') == 'buttress': P, w = limbs[0]; j = int(np.argmax(P[:, 1] > 7.4)); hang = len(tree.hang); limbs = [(P[:j + 1], w[:j + 1]), (P[j - 1:], w[j - 1:])] + tree.hang + limbs[1:-hang or None]   # only the planks at the foot need many sides
+    for i, (P, w) in enumerate(limbs):
         trunk = i == 0; k = spare(P, w, .010 if most > 1e5 else .012 if w.max() > .1 else .030, .05 if trunk else .10)
         if trunk: k |= (P[:, 1] < 2.4)
         P, w = P[k], w[k]
         if trunk:                                                                    # more rings where the roots leave it
             y = P[:, 1]; m = int(np.argmax(y > 1.3)) + 1; old = np.arange(m, dtype=float); new = np.union1d(old, np.interp([.05, .12, .20, .31, .46, .66, .95], y[:m], old)); P = np.r_[np.stack([np.interp(new, old, P[:m, q]) for q in range(3)], 1), P[m:]]; w = np.r_[np.interp(new, old, w[:m]), w[m:]]
-        s = 30 if trunk else 10 if w[1] > .16 else 8 if w[1] > .09 else 6 if w[1] > .045 else 4 if w[1] > .02 else 3; cost = 2 * s * (len(P) - 1)
+        s = (60 if g.get('foot') == 'buttress' else 36 if 'foot' in g else 12 if w[1] < .16 else 30) if trunk else 10 if w[1] > .16 else 8 if w[1] > .09 else 6 if w[1] > .045 else 4 if w[1] > .02 else 3; cost = 2 * s * (len(P) - 1)
         if used + cost > most: continue
-        used += cost; v, n, u, f = tube(P, w, s, g['tile'], (g['flare'], seed) if trunk else None); V.append(v); N.append(n); U.append(u); F.append(f + at); at += len(v); K.append(np.repeat(w < g['fine'][0] if 'fine' in g else np.zeros(len(w), bool), s + 1))
+        used += cost; v, n, u, f = tube(P, w, s, g['tile'], (g['flare'], seed, g.get('foot')) if trunk else None); V.append(v); N.append(n); U.append(u); F.append(f + at); at += len(v); K.append(np.repeat(w < g['fine'][0] if 'fine' in g else np.zeros(len(w), bool), s + 1))
     return np.concatenate(V), np.concatenate(N), np.concatenate(U), np.concatenate(F), np.concatenate(K)
 
 
@@ -438,6 +516,57 @@ def spruce_leaves(season):
     return pools
 
 
+def lance(seed, colour, wide=.2, blunt=.8, rib=.35, n=256, split=0., gloss=.22):
+    """A blade with a pale rib, one half turned to the light. `split` tears its edge between the veins."""
+    r = np.random.default_rng(seed); w = int(np.ceil(n * wide * 1.12 / 2) * 2); y, x = (np.mgrid[:n, :w] + .5) / n; x = x - w / n / 2; t = 1 - y; half = wide / 2 * np.sin(np.pi * np.clip(t * .99 + .005, 0, 1) ** blunt) ** .8
+    if split: half = half * (1 - split * np.clip(np.sin(t * 34 + np.sign(x) * .8 + abs(x) * 9) * 3 - 1.6, 0, 1) * (t > .12))
+    m = np.clip((half - abs(x)) * n * .6 + .5, 0, 1); veins = .5 + .5 * np.sin((t - abs(x) * 1.2) * 62); c = np.array(colour) * (1 + gloss * np.sign(x) * np.clip(abs(x) * 40, 0, 1) + .06 * veins + .10 * soft(r, n, 9, 22)[:, :w])[..., None]; c = c * (.86 + .26 * t)[..., None]
+    k = np.clip(1.4 - abs(x) * n * .22 / max(wide * 4, .4), 0, 1)[..., None] * rib; c = c * (1 - k) + (np.array(colour) * 1.5 + .05) * k; return np.dstack([np.clip(c, 0, .9), m]).astype('f4'), .5
+
+
+def olive_leaves(season):
+    """Grey-green above, silver below. In every bunch some show their pale side."""
+    pale = ([.245, .275, .215], [.29, .315, .255]); return [[lance(k * 40 + i, np.array(top) * f, .205, .92) for i, f in enumerate((1, .8, 1.15, .95, 1.05, .9, 1.1))] + [lance(k * 40 + 20 + i, np.array(pale[i % 2]) * q, .205, .92, .2, gloss=.08) for i in range(3 + (k == 2))] for k, (top, q) in enumerate((([.054, .072, .036], .80), ([.070, .090, .046], .92), ([.092, .112, .060], 1.), ([.112, .130, .062], 1.)))]
+
+
+def cypress_leaves(season):
+    """A plume of green cords, drawn: no needles, only scales laid one on the other."""
+    from PIL import ImageDraw
+    pools = []
+    for deep, tip in (([.016, .031, .017], [.046, .070, .033]), ([.021, .040, .020], [.060, .092, .040]), ([.028, .051, .024], [.078, .114, .048]), ([.042, .060, .028], [.108, .128, .058])):
+        pool = []
+        for k in range(8):
+            r = np.random.default_rng(1200 + k); n = 384; w = n * 5 // 8; im = Image.new('RGBA', (w, n), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+            def cord(o, a, l, wd, f):
+                p = np.array(o, float); steps = max(3, int(l / 9))
+                for i in range(steps): t = i / steps; e = p + l / steps * np.array([np.sin(a), -np.cos(a)]); g_ = np.clip(f + .5 * t + r.normal() * .10, 0, 1); c = np.array(deep) * (1 - g_) + np.array(tip) * g_; s_ = wd * (1 - .55 * t) * (1.15 if i % 2 else .85); d.line([tuple(p), tuple(e)], fill=tuple(im8(srgb(c))) + (255,), width=max(3, int(s_))); p = e; a += r.normal() * .05
+            for i in range(17): t = i / 17; q = 1 if i % 2 else -1; o = [w / 2 + r.normal() * 3, n - 6 - t * n * .72]; a = q * np.radians(r.uniform(20, 44)); l = n * (.40 - .20 * t) * r.uniform(.7, 1.1); cord(o, a, l, 13, .1 + .4 * t); [cord(np.array(o) + l * u * np.array([np.sin(a), -np.cos(a)]), a + v * .55, l * .42, 10, .3 + .4 * t) for u, v in ((.35, 1), (.55, -1), (.7, 1))]
+            cord([w / 2, n - 4], 0, n * .93, 15, .2); a = np.asarray(im, 'f4') / 255; t = np.dstack([lin(a[..., :3]), a[..., 3]]); i = distance_transform_edt(t[..., 3] < .5, return_distances=False, return_indices=True); t[..., :3] = t[..., :3][i[0], i[1]]; pool.append((t.astype('f4'), .5))
+        pools.append(pool)
+    return pools
+
+
+def stone_leaves(season):
+    """Pinus pinea: the brushes of a black pine in a fresher, yellower green."""
+    return [[(np.dstack([np.clip(t[..., :3] * [1.30, 1.36, .86], 0, .8), t[..., 3:]]).astype('f4'), f) for t, f in p] for p in pine_leaves(season)]
+
+
+def giant_leaves(season):
+    """Dark and glossy inside, sunlit outside, and a flush of young leaves that open bronze."""
+    return [[lance(500 + 30 * k + i, np.array(c) * f, .36, .84, .45) for i, f in enumerate((1, .82, 1.14, .9, 1.06, .95))] + [lance(520 + 30 * k + i, extra, .34, .84, .45) for i, extra in enumerate(more)] for k, (c, more) in enumerate((([.030, .058, .015], []), ([.046, .086, .019], []), ([.074, .124, .024], [[.13, .155, .03]]), ([.112, .158, .030], [[.21, .115, .045], [.165, .175, .036]])))]
+
+
+def palm_leaves(season):
+    """Leaflets like straps, folded along the rib. The oldest ones are straw."""
+    return [[lance(700 + 20 * k + i, np.array(c) * f, w, .62, .5, 512) for i, (f, w) in enumerate(((1, .060), (.85, .052), (1.15, .066), (.95, .058), (1.05, .048)))] for k, c in enumerate(([.040, .072, .018], [.062, .104, .024], [.092, .138, .032], [.215, .150, .075]))]
+
+
+def bromeliad_leaves(): return [lance(800 + i, c, .13, .55, .1, 256) for i, c in enumerate(([.060, .098, .030], [.085, .120, .036], [.050, .080, .030], [.110, .130, .040], [.34, .050, .030], [.42, .085, .030]))]
+
+
+def climber_leaves(): return [lance(830 + i, np.array([.032, .068, .018]) * f, .74, .60, .5, 256, .42) for i, f in enumerate((1, 1.3, .8, 1.6, 1.1))]
+
+
 # Barks that no scan gives --------------------------------------------------------
 def soft(r, n, w, h):
     """Noise that closes on itself: blots so wide and so high in pixels, from about -1 to 1."""
@@ -470,7 +599,17 @@ def spruce_bark(n=512):
     r = np.random.default_rng(4); a = soft(r, n, 9, 13); f = .6 * soft(r, n, 3, 4) + .4 * soft(r, n, 1.2, 1.6); rim = np.exp(-(a / .10) ** 2); red = np.clip(a * 1.6, 0, 1)[..., None]; b = np.array([.165, .142, .122]) * (1 + .30 * f)[..., None]; b = b * (1 - red * .5) + np.array([.170, .108, .078]) * red * .5; return b, np.clip(.75 + .20 * f - .62 * rim, 0, 1)
 
 
-PAINTED = {'beech': beech_bark, 'birch': birch_bark, 'cherry': cherry_bark, 'spruce': spruce_bark}
+def olive_bark(n=512):
+    """Grey ropes of wood with deep black seams between them, a breath of green lichen."""
+    r = np.random.default_rng(5); a = soft(r, n, 7, 60); a = a + .5 * soft(r, n, 3, 26); f = .6 * soft(r, n, 2, 7) + .4 * soft(r, n, 1.2, 1.6); seam = np.exp(-(a / .16) ** 2); moss = np.clip(soft(r, n, 24, 40) * 1.5 - .55, 0, 1)[..., None]; b = np.array([.205, .186, .158]) * (1 + .30 * f + .14 * np.clip(a, -1, 1))[..., None]; b = b * (1 - moss * .4) + np.array([.175, .190, .125]) * moss * .4; return b, np.clip(.78 + .16 * f - .74 * seam, 0, 1)
+
+
+def palm_bark(n=512):
+    """Grey and smooth, ringed where every leaf has stood."""
+    r = np.random.default_rng(6); y, x = np.mgrid[:n, :n]; f = .5 * soft(r, n, 26, 5) + .5 * soft(r, n, 2, 9); wave = 3 * np.sin(x / n * 2 * np.pi * 2) + 2 * np.sin(x / n * 2 * np.pi * 5 + 1); ring = np.exp(-(((y + wave) % 64 - 32) / 4.2) ** 2); pale = np.clip(soft(r, n, 16, 12) * 1.8 - .7, 0, 1)[..., None]; b = np.array([.225, .208, .178]) * (1 + .26 * f)[..., None]; b = b * (1 - pale * .45) + np.array([.34, .335, .295]) * pale * .45; return b * (1 - .35 * ring)[..., None], np.clip(.80 + .12 * f - .45 * ring, 0, 1)
+
+
+PAINTED = {'olive': olive_bark, 'palm': palm_bark, 'beech': beech_bark, 'birch': birch_bark, 'cherry': cherry_bark, 'spruce': spruce_bark}
 
 oak = dict(shoot=oak_shoot, leaves=oak_leaves, bark='tree_bark_03', wood=(.047, .039, .031), twig=(.075, .060, .048), tile=1.0, size=.82, sprays=3800, tilt=(.45, .75), light=.54, even=(.80, .90), crook=.17, way=.42, rise=22, firm=.22, flare=.62, belly=.36, skirt=-.72, square=2.7, taper=0, ragged=.13, bough=2.1, clumps=10, clump=.80, twigs=8.5, holes=.12)
 maple = dict(shoot=maple_shoot, leaves=maple_leaves, bark='japanese_camphor_bark', wood=(.055, .046, .037), twig=(.085, .062, .048), tile=1.3, size=.80, sprays=3800, tilt=(.75, .45), light=.56, even=(.80, .92), crook=.085, way=.30, rise=48, firm=.55, flare=.42, belly=.34, skirt=-.75, square=2.4, taper=.12, ragged=.10, bough=1.6, clumps=7, clump=.82, twigs=8.5, holes=.08)
@@ -479,7 +618,20 @@ birch = dict(shoot=birch_shoot, leaves=birch_leaves, bark='birch', wood=(.40, .3
 pine = dict(shoot=pine_shoot, leaves=pine_leaves, bark='pine_bark', wood=(.092, .070, .055), twig=(.070, .050, .036), tile=1.2, size=.96, sprays=1250, tilt=(.70, .45), light=.30, even=(.92, .92), crook=.050, way=.20, rise=14, firm=.60, flare=.22, belly=.40, skirt=-.70, square=2.1, taper=.30, ragged=.30, bough=1.15, clumps=6, clump=.50, twigs=3.4, holes=.18, turn=.5)
 cherry = dict(shoot=cherry_shoot, leaves=cherry_leaves, cell=384, bark='cherry', wood=(.058, .046, .042), twig=(.060, .038, .036), tile=.9, size=.86, sprays=3600, tilt=(.60, .55), light=.21, even=(1.10, 1.10), crook=.125, way=.34, rise=30, firm=.30, flare=.55, belly=.42, ragged=.10, clumps=3, clump=.62, twigs=5.4, holes=.10, gap=.92, fan=1.75, dip=.62, flat=.42, weep=.10, turn=.52)
 spruce = dict(shoot=spruce_shoot, leaves=spruce_leaves, bark='spruce', wood=(.066, .052, .042), twig=(.050, .034, .024), tile=1.1, size=1.0, sprays=3700, tilt=(.62, .52), light=.40, even=(.90, .90), crook=.030, way=.30, rise=-8, firm=.4, flare=.20, belly=.36, tiers='whorls', cone=.84, drop=.30, gap=.66, ragged=.22, clump=.28, twigs=2.7, holes=.03, flat=.40, weep=.95, outward=.65, turn=.50)
+olive = dict(shoot=olive_shoot, leaves=olive_leaves, cell=384, bark='olive', wood=(.112, .100, .084), twig=(.140, .130, .100), tile=.9, size=.66, sprays=3500, tilt=(.55, .60), light=.34, even=(.95, .95), crook=.20, way=.34, rise=40, firm=.30, flare=.60, foot='hollow', belly=.36, skirt=-.55, square=2.2, taper=.05, ragged=.34, bough=.95, clumps=9, clump=.42, twigs=7.0, holes=.20, weep=.30, turn=.55)
+cypress = dict(shoot=cypress_shoot, leaves=cypress_leaves, cell=384, bark='spruce', wood=(.120, .095, .075), twig=(.050, .040, .026), tile=.9, size=.64, sprays=3300, tilt=(.15, .95), light=.40, even=(.92, .92), crook=.030, way=.30, rise=70, firm=.4, flare=.25, belly=.40, tiers='flame', gap=.42, ragged=.24, clump=.20, twigs=3.2, holes=.02, flat=1.6, weep=-1.5, outward=.16, turn=.50, limbs=5200)
+stone = dict(shoot=pine_shoot, leaves=stone_leaves, bark='pine_bark', wood=(.200, .128, .088), twig=(.095, .066, .046), tile=1.3, size=.78, sprays=3000, tilt=(.85, .35), light=.34, even=(.92, .92), crook=.060, way=.24, rise=36, firm=.45, flare=.24, belly=.12, skirt=-.10, square=2.4, taper=.0, ragged=.20, bough=1.62, clumps=12, clump=.44, twigs=6.0, holes=.05, flat=.46, turn=.52)
+giant = dict(shoot=giant_shoot, leaves=giant_leaves, bark='beech', wood=(.178, .166, .138), twig=(.10, .085, .060), tile=2.4, size=1.35, sprays=3300, tilt=(.80, .45), light=.44, even=(.90, .90), crook=.10, way=.24, rise=26, firm=.50, flare=.10, foot='buttress', belly=.34, skirt=-.42, square=2.2, taper=.10, ragged=.26, bough=2.3, clumps=9, clump=.95, twigs=7.5, holes=.12, flat=.42, turn=.46, limbs=10500, lianas=9, guests=((bromeliad_shoot, bromeliad_leaves, 34, 'bough', (.7, 1.15)), (climber_shoot, climber_leaves, 60, 'trunk', (1.1, 1.45))))
 SPECIES = {
+    'olive2': dict(olive, height=6.6, width=8.2, bole=1.25, low=1.7, lead=.34, trunk=.50, boughs=26, heart=3, lean=(.8, -.4), seed=211),
+    'olive3': dict(olive, height=5.4, width=5.6, bole=1.15, low=1.4, lead=.40, trunk=.26, boughs=18, heart=2, lean=(-.5, .3), seed=223, sprays=2500, turn=.60),
+    'cypress2': dict(cypress, height=14.5, width=2.3, bole=.4, low=.10, lead=.985, trunk=.20, boughs=135, lean=(.10, .05), seed=227),
+    'cypress3': dict(cypress, height=11.0, width=2.2, bole=.4, low=.08, lead=.985, trunk=.15, boughs=100, lean=(-.15, .10), seed=229, ragged=.42, sprays=2500, turn=.58),
+    'stone2': dict(stone, height=14.2, width=16.0, bole=8.4, low=10.7, lead=.70, trunk=.36, boughs=22, heart=2, lean=(1.0, -.5), seed=233),
+    'stone3': dict(stone, height=11.0, width=11.5, bole=5.9, low=7.9, lead=.68, trunk=.25, boughs=14, heart=1, lean=(-.9, .4), seed=239, bough=1.25, sprays=2300),
+    'giant2': dict(giant, height=33.0, width=22.0, bole=17.5, low=19.0, lead=.78, trunk=.66, boughs=25, heart=3, lean=(.8, .5), seed=241),
+    'giant3': dict(giant, height=26.0, width=15.0, bole=13.0, low=13.0, lead=.86, trunk=.42, boughs=24, heart=2, lean=(-.9, .6), seed=251, bough=1.8, ragged=.32, sprays=2700, lianas=6, turn=.60),
+    'palm3': dict(form='palm', shoot=palm_shoot, leaves=palm_leaves, cell=384, bark='palm', wood=(.235, .218, .185), twig=(.10, .12, .045), tile=1.2, size=1.12, light=.42, even=(.92, .92), flare=.35, height=13.5, width=8.0, trunk=.17, fronds=23, long=4.5, seed=257, limbs=5200),
     'cherry0': dict(cherry, height=8.6, width=14.5, bole=1.25, low=1.6, lead=0, trunk=.31, lean=(1.6, .5), seed=151, turn=.62, tiers=((7, (.86, 1.02), (.34, .46), .16), (7, (.58, .84), (.60, .74), .14), (5, (.22, .52), (.86, .97), .06))),
     'cherry1': dict(cherry, height=10.0, width=12.5, bole=1.7, low=2.0, lead=0, trunk=.27, lean=(-1.4, .8), seed=163, turn=.64, tiers=((6, (.80, 1.02), (.40, .54), .15), (7, (.56, .84), (.66, .80), .12), (5, (.20, .50), (.90, .99), .05))),
     'cherry2': dict(cherry, height=7.6, width=8.6, bole=1.9, low=1.0, lead=0, trunk=.21, lean=(.5, .5), seed=167, turn=.40, weep=1.9, outward=.10, dip=1.1, fan=1.0, curtain=4.2, clumps=2, twigs=4.4, crook=.10, tiers=((6, (.72, 1.0), (.62, .74), .34), (6, (.40, .70), (.80, .90), .26), (4, (.12, .36), (.90, .98), .10))),
@@ -514,7 +666,11 @@ class Art:
         shoots = [g['shoot'](np.random.default_rng(100 + i)) for i in range(VARIANTS)]; self.fine, self.far, self.C, self.A = [], [], [], []
         for pool in g['leaves'](season):
             sheets, shapes = atlas(pool, r)
-            for s in shoots: a, C, A = dressed(s, sheets, shapes, twig, True); self.fine.append(a); self.far.append(dressed(s, sheets, shapes, twig, False)[0]); self.C.append(C); self.A.append(A)
+            for s in shoots: self.add(s, sheets, shapes, twig)
+        self.stages = len(self.fine) // VARIANTS
+        for shoot, pool, *_ in g.get('guests', ()): self.add(shoot(np.random.default_rng(140)), *atlas(pool(), r), twig)
+
+    def add(self, s, sheets, shapes, twig): a, C, A = dressed(s, sheets, shapes, twig, True); self.fine.append(a); self.far.append(dressed(s, sheets, shapes, twig, False)[0]); self.C.append(C); self.A.append(A)
 
     def sheet(self, ss=3):
         """The pictures of the sprays: colour, cover, relief and how deep a leaf lies."""
@@ -561,11 +717,42 @@ def dress(g, tree, art):
     else: keep = np.ones(len(at), bool)
     at, axis, bough, size = at[keep], axis[keep], bough[keep], size[keep] * g['size'] * r.uniform(.82, 1.16, keep.sum()); lift, out_ = g['tilt']; out = unit(at - tree.centre * [1, .75, 1]); out = unit((at - tree.centre) * [1, 0, 1] + [0, .35, 0]) if g.get('tiers') == 'whorls' else out; axis = unit(axis + g.get('outward', .30) * out + r.normal(size=axis.shape) * .15 - np.array([0, g.get('weep', 0), 0])); size = size * np.clip(1.25 * (1 - (at[:, 1] - at[:, 1].min()) / np.ptp(at[:, 1])) + .46, 0, 1) if g.get('tiers') == 'whorls' else size; Z = lift * np.array([0, 1., 0]) + out_ * out + r.normal(size=out.shape) * .30; Z = unit(Z - axis * (Z * axis).sum(1, keepdims=True)); X = np.cross(axis, Z); R = np.stack([X, axis, Z], 2)
     high = (at[:, 1] - at[:, 1].min()) / np.ptp(at[:, 1]); far = np.linalg.norm((at - tree.centre) / [g['width'] / 2, g['height'] * .6, g['width'] / 2], axis=1); own = r.normal(size=bough.max() + 1); wave = np.sin(at @ np.array([.55, .35, -.45]) + 1) * .5; turned = np.clip(g['turn'] + .34 * (high - .5) + .55 * (far - .72) + .13 * own[bough] + .10 * wave + r.normal(size=len(at)) * .11, 0, .999)
-    stage = (turned * (len(art.fine) // VARIANTS)).astype(int); tile = stage * VARIANTS + r.integers(VARIANTS, size=len(at)); tone = np.exp(r.normal(size=(len(at), 1)) * .09 + .07 * own[bough][:, None]) * (1 + r.normal(size=(len(at), 3)) * .035); return at, axis, Z, R, size, tile, np.clip(tone, .72, 1.38), out
+    stage = (turned * art.stages).astype(int); tile = stage * VARIANTS + r.integers(VARIANTS, size=len(at)); tone = np.exp(r.normal(size=(len(at), 1)) * .09 + .07 * own[bough][:, None]) * (1 + r.normal(size=(len(at), 3)) * .035); tone = np.clip(tone, .72, 1.38)
+    if 'guests' in g: at, axis, Z, R, size, tile, tone, out = visit(g, tree, art, r, (at, axis, Z, R, size, tile, tone, out))
+    return at, axis, Z, R, size, tile, tone, out
+
+
+def visit(g, tree, art, r, old):
+    """What lives on a giant: bromeliads along the boughs, climbers around the trunk, leaves on the lianas."""
+    at, axis, Z, size, tile = [], [], [], [], []
+    for k, (_, _, n, where, (a, b)) in enumerate(g['guests']):
+        t = len(art.fine) - len(g['guests']) + k; y = tree.X[:, 1]; top = g['bole'] if where == 'trunk' else 1e9; pick = np.flatnonzero((y > 1.2) & (y < g['bole'] * .8) & (tree.r > g['trunk'] * .5) if where == 'trunk' else (y > g['bole'] * .9) & (tree.r > .06) & (tree.r < .30) & (abs(tree.D[:, 1]) < .85))
+        for i in r.choice(pick, min(n, len(pick)) if where != 'trunk' else n): e = unit(np.r_[r.normal(size=2), 0][[0, 2, 1]]); low = where == 'trunk'; at.append(tree.X[i] + (e * tree.r[i] * 1.02 + [0, r.uniform(-.1, .1), 0] if low else [0, tree.r[i] * .8, 0])); axis.append([0, 1, 0] if low else unit([r.normal() * .3, 1, r.normal() * .3])); Z.append(e); size.append(r.uniform(a, b)); tile.append(t)
+    for P, _ in tree.hang:
+        for i in range(3, len(P) - 2, 3): at.append(P[i]); axis.append(unit([r.normal() * .5, -.8, r.normal() * .5])); Z.append(unit(r.normal(size=3) * [1, .2, 1])); size.append(r.uniform(.6, 1.25)); tile.append(VARIANTS + r.integers(VARIANTS))
+    at, axis, Z, size, tile = map(np.array, (at, axis, Z, size, tile)); Z = unit(Z - axis * (Z * axis).sum(1, keepdims=True)); R = np.stack([np.cross(axis, Z), axis, Z], 2); tone = np.exp(r.normal(size=(len(at), 1)) * .12) * np.ones(3); return tuple(np.concatenate(q) for q in zip(old, (at, axis, Z, R, size, tile, tone, Z)))
+
+
+class Palm:
+    """One stem and its crown of feathers. Young ones stand, old ones hang, the last are dry and lie against the stem."""
+
+    def __init__(self, g, seed):
+        r = np.random.default_rng(seed); H = g['height'] - g['long'] * .52; t = np.linspace(0, 1, 26); bend = np.array([.9, -.4]); y = -.3 + (H + .3) * t; w = g['trunk'] * (1 + .30 * np.exp(-np.maximum(y, 0) / .5) - .10 * t + .10 * np.sin(np.pi * t) ** 2); stem = np.stack([bend[0] * t ** 2, y, bend[1] * t ** 2], 1); self.wood = [(stem, w)]; top = stem[-1]; neck = np.stack([top + [0, d, 0] for d in (0, .35, .75, 1.05)]); self.wood.append((neck, np.array([.13, .15, .11, .05]))); self.at = []; n = g['fronds']; self.centre = top + [0, .8, 0]
+        for i in range(n + 3):
+            old = i / (n - 1); dry = i >= n; a = i * 2.39996 + r.normal() * .18; L = g['long'] * r.uniform(.86, 1.08) * (.62 if i < 2 else .8 if dry else 1); a0 = np.radians(84 - 62 * min(1, old) ** .9 + r.normal() * 5) if not dry else np.radians(-30); drop = np.radians((78 + 52 * old) if not dry else 58) * r.uniform(.85, 1.1); e = np.array([np.cos(a), 0, np.sin(a)]); s = np.linspace(0, 1, 15); el = a0 - drop * s ** 1.35; d = np.outer(np.cos(el), e) + np.outer(np.sin(el), [0, 1, 0]); P = top + [0, .78 - .5 * min(1.2, old), 0] + e * .10 + np.r_[np.zeros((1, 3)), np.cumsum((d[1:] + d[:-1]) / 2 * L / 14, 0)]; self.wood.append((P, .030 * (1 - .86 * s) + .003)); side = np.array([-e[2], 0, e[0]]); twist = r.normal() * .5
+            for u in np.arange(.16, 1.0, .030 / (L / 4.1)):
+                p = np.array([np.interp(u, s, P[:, k]) for k in range(3)]); f = unit(np.array([np.interp(u, s, d[:, k]) for k in range(3)])); q_ = np.sin(np.pi * min(1, .12 + .90 * u)) ** .55
+                for q in (-1, 1): lift = r.uniform(-.15, .75) - .5 * u; ax = unit(side * q * np.cos(twist * u) + f * (.45 + .9 * u) + np.array([0, lift - .55 * old, 0]) + r.normal(size=3) * .10); self.at.append((p, ax, unit(np.array([0, 1., 0]) + r.normal(size=3) * .35), q_ * r.uniform(.78, 1.1) * (.8 if dry else 1), 3 if dry else 0 if old > .72 else 2 if old < .30 else 1, old))
+
+    def limbs(self): return self.wood
+
+
+def feathers(g, tree, art):
+    r = np.random.default_rng(g['seed'] + 9); at, axis, Z, size, stage, old = map(np.array, zip(*tree.at)); axis = unit(axis - [0, .55, 0]); Z = unit(Z - axis * (Z * axis).sum(1, keepdims=True)); R = np.stack([np.cross(axis, Z), axis, Z], 2); out = unit((at - tree.centre) + [0, .5, 0]); return at, axis, Z, R, size * g['size'], stage * VARIANTS + r.integers(VARIANTS, size=len(at)), np.clip(np.exp(r.normal(size=(len(at), 1)) * .10) * np.ones(3), .72, 1.38), out
 
 
 def build(name, season, SIDES=8, WIDE=512, TALL=512):
-    g = SPECIES[name]; tree = Grown(g, g['seed']); art = Art(g, season); at, axis, Z, R, size, tile, tone, out = dress(g, tree, art); stems = timber(tree, g, 1e9, g['seed']); w = trees.Tree()
+    g = SPECIES[name]; palm = g.get('form') == 'palm'; tree = (Palm if palm else Grown)(g, g['seed']); art = Art(g, season); at, axis, Z, R, size, tile, tone, out = (feathers if palm else dress)(g, tree, art); stems = timber(tree, g, 1e9, g['seed']); w = trees.Tree()
     thin = stems[4][stems[3]].all(1)                                              # young wood is darker than the white of an old birch
     for part, tint in ((stems[3][~thin], art.tint), (stems[3][thin], art.tint * g.get('fine', (0, 1))[1])):
         if len(part): w.items.append((dict(v=stems[0], n=stems[1], uv=stems[2], f=part, tex=art.bark, leaf=False), np.eye(3, dtype='f4'), np.eye(3, dtype='f4'), np.zeros(3, 'f4'), tint.astype('f4')))

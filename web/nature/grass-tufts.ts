@@ -109,7 +109,7 @@ export function shape(ring:Ring){
  const geo=new T.InstancedBufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(at,3));geo.setIndex(index);return geo
 }
 // Where grass grows and how tall. Used once per vertex.
-const place=(r:Relief,g:Growth,apron:string)=>{const {b}=r,above=b.blade.above;return `${apron}
+const place=(r:Relief,g:Growth,apron:string,tilled=false)=>{const {b}=r,above=b.blade.above;return `${apron}
  vec4 four(vec2 p){return fract(sin(vec4(dot(p,vec2(12.9898,78.233)),dot(p,vec2(39.346,11.135)),dot(p,vec2(73.156,52.235)),dot(p,vec2(27.168,91.417))))*vec4(4375.85,2215.47,3571.13,5113.71));}
  vec2 land_(vec2 p){return textureLod(relief_,((p-box_.xy)/box_.zw*(cells_-1.)+.5)/cells_,0.).rg;}
  float tall_,rough_,there_,worn_,ground_,mown_;vec4 bunch;vec2 slope_,nap_;vec3 tone_;vec4 chart4;
@@ -135,6 +135,7 @@ const place=(r:Relief,g:Growth,apron:string)=>{const {b}=r,above=b.blade.above;r
   float bare=smoothstep(.70,.84,noise(q*.47+81.)*.6+noise(q*1.9+3.)*.4)*(1.-rough_),tuft=mix(.42,1.90,bunch.y*bunch.y)*(1.28-.85*smoothstep(.10,.62,bunch.w));
   tall_*=mix(tuft,1.,rough_)*mix(1.,1.30,smoothstep(1.1,.2,abs(over-.3))*step(.55,bunch.z));
   tall_=mix(tall_,(${mown.low}+${mown.more}*mid)*clamp(tuft,${mown.bunch[0]},${mown.bunch[1]}),mown)*mix(1.,.55,bare);rough_*=1.-mown;worn_*=1.-mown;there_=mix(there_,(1.-abs(kept.z))*(1.-.8*kept.w),mown)*(1.-.60*bare);worn_=max(worn_,.75*bare);
+  ${tilled?'// The hoe keeps a field of lavender clean.\n  there_*=1.-smoothstep(.40,.60,textureLod(tilled,(q-box_.xy)/box_.zw,0.).r);':''}
   ${above===undefined?'':`// Marram holds the crests and the lee of the dunes, from where the highest tide has never been. Bare sand lies between.
   float dry_=max(smoothstep(${above.toFixed(2)},${(above+1.4).toFixed(2)},ground_),smoothstep(15.,38.,${(riverOf(r.c)!.l.strand??1e4).toFixed(1)}+q.y+9.*(big-.5)));
   float crest_=ground_-.25*(land_(q+vec2(9.,0.)).r+land_(q-vec2(9.,0.)).r+land_(q+vec2(0.,9.)).r+land_(q-vec2(0.,9.)).r);
@@ -229,10 +230,10 @@ const light=`
  #undef RE_Direct
  #define RE_Direct RE_Blade
 `
-export function standing(sc:T.Object3D,r:Relief,records:Impression[],low:boolean,sun:T.Vector3):Lawn|undefined{
+export function standing(sc:T.Object3D,r:Relief,records:Impression[],low:boolean,sun:T.Vector3,tilled?:T.Texture):Lawn|undefined{
  if(typeof document==='undefined')return
  const g=growths[r.c.land!]??autumn,{b}=r,steps=Array.from({length:prints},()=>new T.Vector4()),horse={value:new T.Vector4()},clock={value:0},meshes:T.Mesh[]=[]
- const shared={chart_:{value:r.map!},relief_:{value:r.ground},box_:{value:r.box},cells_:{value:new T.Vector2(r.nx,r.nz)},rich_:{value:new T.Color(b.rich)},pale_:{value:new T.Color(b.pale)},breath,wake,horse,clock,steps:{value:steps}}
+ const shared={chart_:{value:r.map!},relief_:{value:r.ground},box_:{value:r.box},cells_:{value:new T.Vector2(r.nx,r.nz)},rich_:{value:new T.Color(b.rich)},pale_:{value:new T.Color(b.pale)},breath,wake,horse,clock,steps:{value:steps},...(tilled?{tilled:{value:tilled}}:{})}
  const far=low?46:92,sheets=wildSheets(),lawn=aprons(r.c,r.box)
  rings(low,g).forEach((ring,k)=>{
   if(ring.kind==='leaf'&&!sheets)return
@@ -244,7 +245,7 @@ export function standing(sc:T.Object3D,r:Relief,records:Impression[],low:boolean
    Object.assign(s.uniforms,shared,lawn.uniforms,{roots:{value:roots},pix},leaf?{clover:{value:sheets![0]},fallen:{value:sheets![1]}}:{})
    s.vertexShader=`uniform sampler2D chart_,relief_;uniform vec4 box_,horse;uniform vec2 cells_;uniform vec3 rich_,pale_;uniform float pix,clock;uniform vec4 steps[${prints}];uniform highp sampler2D roots;
     varying vec4 leaf_;varying vec3 tone,along,air_;varying vec2 lean_;varying vec2 page_;const vec2 SHADE=vec2(${(far*.72).toFixed(1)},${far.toFixed(1)});
-    ${noiseShader}${heldShader}${windShader}${wakeShader}${place(r,g,lawn.shader)}
+    ${noiseShader}${heldShader}${windShader}${wakeShader}${tilled?'uniform sampler2D tilled;':''}${place(r,g,lawn.shader,!!tilled)}
    `+s.vertexShader.replace('#include <beginnormal_vertex>',vertex(ring,g,k===0,low)).replace('#include <begin_vertex>','vec3 transformed=made;along=(viewMatrix*vec4(along,0.)).xyz;')
    s.fragmentShader=(leaf?'uniform sampler2D clover,fallen;\n':'')+s.fragmentShader.replace('#include <lights_lambert_pars_fragment>','#include <lights_lambert_pars_fragment>\n'+light)
     .replace('#include <map_fragment>',leaf&&g.petals?`
