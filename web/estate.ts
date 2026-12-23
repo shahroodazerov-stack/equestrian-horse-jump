@@ -221,11 +221,12 @@ const facadeMap=`
    float far=smoothstep(.35,1.3,px/ww*.9);
    if(style==4.){
     // Curtain wall: glass from slab to slab behind a fine grid.
-    float grid=min(abs(abs(fu)-w*.5),min(fv,s-fv)),bar=inside(grid-.045,px),span=inside(fv-.85,px);
+    float grid=min(abs(abs(fu)-w*.5),min(fv,s-fv)),even_=smoothstep(.25,.70,px/w),bar=mix(inside(grid-.045,px)*min(1.,.16/px),.14,even_),span=mix(inside(fv-.85,px),.85/s,smoothstep(.3,.8,px/s));
+    // Too far off to tell the panes apart, the wall is one even sheet.
     vec3 tone=mix(vTint.rgb,vTrim,.1);
     vec3 pane=mix(vec3(.012,.016,.02)+tone*.05,tone*.16,span);
-    float blind=step(.62,id)*inside(-(fv-(s-1.6*id2)),px);pane=mix(pane,vec3(.16),blind*.5*(1.-span));
-    wall=mix(pane,vTrim*.55,bar*(1.-.6*far));glassy=1.-bar*(1.-.5*far);mirror=.13+.09*h1(seed*13.);blur=smoothstep(.12,.7,px);lean=vec2(id-.5,id2-.5)*.035*(1.-blur);roughly=.5;glow+=night*step(.66,id2)*(1.-span)*vec3(1.,.82,.55)*.35;
+    float blind=step(.62,id)*inside(-(fv-(s-1.6*id2)),px);pane=mix(pane,vec3(.16),mix(blind,.16,even_)*.5*(1.-span));
+    wall=mix(pane,vTrim*.55,bar*(1.-.6*far));glassy=1.-bar*(1.-.5*far);mirror=.13+.09*h1(seed*13.);blur=smoothstep(.12,.7,px);lean=vec2(id-.5,id2-.5)*.035*(1.-blur)*(1.-even_);roughly=.5;glow+=night*mix(step(.66,id2),.34,even_)*(1.-span)*vec3(1.,.82,.55)*.35;
    }else if(style==5.){
     // Balconies: a pale slab edge, a rail, and shade behind.
     // Some bays carry a balcony the full width; others are plain wall with a window.
