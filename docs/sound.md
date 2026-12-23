@@ -4,13 +4,14 @@
 
 | Sound | Made from |
 | --- | --- |
-| Hooves, jump poles, the breath and the groan of the stand | [Real recordings](sound-packs.md), cut, filtered and layered. Nothing generated |
-| Breath, tack, scuffs | [Real recordings](field-audio.md) under a computed low end |
+| Hooves, jump poles, breath, tack, scuffs | [Real recordings](sound-packs.md), cut, filtered and layered. Nothing generated |
+| Murmur, hush, breath, groan and applause of the stand | [Real recordings](sound-packs.md#the-murmur) as well |
+| What plays until those have loaded | [Older recordings](field-audio.md) under a computed low end |
 | Bell, count-in and menu sounds | Computed while the game runs |
-| Menu music, the murmur of the stand, the hillside, the closing applause | Generated with Suno, listed below |
+| Menu music, the hillside | Generated with Suno, listed below |
 | Freestyle score | Computed from written notes |
 
-The rest of this page describes the four Suno recordings as of 0.9.19. [Masters rounds](masters.md) covers the 205-joint horse.
+The rest of this page describes the Suno recordings as of 0.9.19. Two of the four are still played. The tribune and the clear round have been replaced by real people and are no longer in `public/`. Their sources are kept. [Masters rounds](masters.md) covers the 205-joint horse.
 
 Once you make a selection the programme opens with a flute over piano and strings. Leave the menu and the phrase fades away. Ride through a turn close to a grandstand, listen for the crowd to build, then try the field and the dressage court. The field opens into insects and leaves, with a distant spectator group at each question. The dressage audience is subdued. The night session drops the afternoon insects. A finished round has a short round of applause. The official bell, feet, breathing, tack, water and timber still follow the game. Freestyle retains the original 96 BPM score for judging.
 
@@ -31,7 +32,7 @@ The four chosen source MP3s are in audio-source/. These credits describe provena
 
 ## Rebuilding and testing
 
-Production includes the four prepared stereo MP3s under sound/. No Suno connection, streaming, runtime generation service or key is required. Their total payload is 1,189,544 bytes. Four decoded stereo buffers at 32,000 Hz and 32 bits per channel occupy about 20.36 million bytes together, before browser overhead. The music plays from its previous position on returning to the programme. Location loops use simulation time when created, so a seek restores an appropriate offset. A late decode cannot itself start playback. A missing or unsupported track leaves the synthesis path available.
+Production includes two of the four prepared stereo MP3s under sound/. `tools/sound.py` still makes all four, so delete tribune.mp3 and finish.mp3 after it has run. No Suno connection, streaming, runtime generation service or key is required. Their total payload is 1,071,736 bytes. Two decoded stereo buffers at 32,000 Hz and 32 bits per channel occupy about 17.8 million bytes together, before browser overhead. The music plays from its previous position on returning to the programme. Location loops use simulation time when created, so a seek restores an appropriate offset. A late decode cannot itself start playback. A missing or unsupported track leaves the synthesis path available.
 
 From the source folder, use Python 3, NumPy and SciPy from tools/requirements.txt and FFmpeg with libmp3lame. The checked build used FFmpeg 7.1.5. The optional edit recipe is separate from the standard build, so a normal installation need not re-encode lossy audio.
 
@@ -45,4 +46,4 @@ From another shell in the source folder with Chromium installed, run the followi
     BASE=http://127.0.0.1:4209/game/ node tests/programme.mjs
     BASE=http://127.0.0.1:4209/game/ node tests/mix-live.mjs
 
-The first test inspects decoded stereo samples, timing and cancellation from actual menu, riding and replay actions, and retries the menu with all MP3s unavailable. The second checks calibration, cancellation of individual footfalls and controller output through a fixture. Browser measurements do not verify a physical speaker, vibration actuator or headphones. The short atmosphere loops can become recognizable during a long halt.
+The first test inspects decoded stereo samples, timing and cancellation from actual menu, riding and replay actions, and retries the menu with all MP3s unavailable. The second checks calibration, cancellation of individual footfalls and controller output through a fixture. Browser measurements do not verify a physical speaker, vibration actuator or headphones.
