@@ -24,10 +24,13 @@ The horse appears in the stills in `stable/`, `venues/` and `home-*.webp`, so th
 | Bark, timber, stone, dry grass, track | [Poly Haven](https://polyhaven.com/textures): palm_bark, withered_grass (Charlotte Baglioni), pine_bark (Dimitrios Savva), rocky_trail_02, rustic_stone_wall_02 (Amal Kumar), rough_wood, sandstone_cracks, plywood (Rob Tuytel) |
 | Forest floor, banks, cliffs of the landscapes | [Poly Haven](https://polyhaven.com/textures): leaves_forest_ground, forest_leaves_03, mossy_rock, ganges_river_pebbles, coast_sand_01, forrest_ground_01, marble_cliff_04, river_small_rocks (Rob Tuytel, Dario Barresi, Dimitrios Savva, Amal Kumar, Rico Cilliers) |
 | Walls and roofs of the villages | [Poly Haven](https://polyhaven.com/textures): dark_planks, roof_slates_02, roof_planks, thatch_roof_angled (Rob Tuytel); weathered_planks (Dario Barresi, Dimitrios Savva); japanese_wooden_wall (Charlotte Baglioni); painted_plaster_wall, stone_wall_04, rustic_stone_wall_02, clay_roof_tiles_02 (Amal Kumar); white_stucco_02, weathered_plank_siding (Dimitrios Savva) |
+| Concrete, brick, plaster and timber of the stands (`places/finishes*.webp`) | [Poly Haven](https://polyhaven.com/textures): concrete_layers_02, red_brick_03 (Rob Tuytel), granular_concrete (Dario Barresi, Michael Jenkins), concrete_wall_007 (Dario Barresi, Rico Cilliers, Charlotte Baglioni), painted_plaster_wall (Amal Kumar); [ambientCG](https://ambientcg.com): Wood049 |
+| Finishes of the fences, planters and numbers (`arena/craft*.webp`) | [Poly Haven](https://polyhaven.com/textures): rough_wood, red_brick, sandstone_cracks, coral_mud_01, white_plaster_02, blue_metal_plate, reed_roof_03 (Rob Tuytel), oak_veneer_01 (Jenelle van Heerden), pine_bark (Dimitrios Savva), clay_plaster, farm_soil, ganges_river_pebbles (Amal Kumar), rust_coarse_01 (Dimitrios Savva, Rico Cilliers), rough_linen (colormass, Rico Cilliers), concrete_wall_008 (Dario Barresi, Charlotte Baglioni); [ambientCG](https://ambientcg.com): Travertine003, Marble012, Granite002B, Metal051A, Metal048C, Wicker008A, WoodSiding013, Moss002, LeafSet009 |
+| Leaves of the planters (`arena/greens.webp`) | [ambientCG](https://ambientcg.com): LeafSet005, 009, 010, 023, 024, Foliage001, 002, 008; [Poly Haven](https://polyhaven.com/models): fern_02 (Rob Tuytel, Rico Cilliers). Petals, palm fronds, fruit and clipped box are own work |
 | Cloth, leather, turf, sand, scratches | [ambientCG](https://ambientcg.com): Fabric019, 036, 061, 062, 063, Leather026, 030, Grass004, 005, Ground054, Scratches005, SurfaceImperfections008, 013 |
 | Hooves and breath | Freesound recordings by craigsmith, gbnelso, Garuda1982 and mrrap4food. See [field-audio.md](field-audio.md) |
 
-Music and crowd sounds were made with Suno. See [sound.md](sound.md). Barlow Condensed and Archivo use the SIL Open Font License 1.1. Three.js uses the MIT licence.
+Music and crowd sounds were made with Suno. See [sound.md](sound.md). Barlow Condensed and Archivo use the SIL Open Font License 1.1. The outlines in `web/arena/numbers-figures.ts` are figures of Barlow Condensed Bold. Three.js uses the MIT licence.
 
 ## How they were made
 
@@ -43,6 +46,8 @@ The builders live in [tools/assets](../tools/assets). Each file starts with the 
 | `land/` | `tools/assets/terrain` |
 | `sky/` | `tools/assets/skies.py`, `tools/assets/places/skies.py` |
 | `places/` | `tools/assets/places/survey.py` |
+| `places/finishes*.webp` | `tools/assets/places/finishes.py` packs the twelve finishes of `web/arena/surfaces.ts`. Steel, sheet, canvas, stone joints, glass-fibre and glass are drawn by it |
+| `arena/` | `tools/assets/craft.py`, `tools/assets/greens.py` |
 | `footing/` | `tools/assets/footing.py`, `tools/assets/blades.py`, `tools/assets/thrown.py` |
 | `wild/` | `tools/assets/wildground.py`, `tools/assets/homesheet.py`, `tools/assets/animals.py` |
 | `country/`, `wear/`, `cloth/` | `tools/assets/country.py`, `tools/assets/wear.py`, `tools/assets/detail.py` |
