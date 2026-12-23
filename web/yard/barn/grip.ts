@@ -16,15 +16,23 @@ const held:Record<Tool,{palm:[number,number,number],turn:[number,number,number],
  hand:{palm:[0,.034,.0],turn:[.16,0,0],lift:0}
 }
 // Where the arm leaves the glove, in the frame of the hand, and which way.
-export const cuffAt=[-.084,.034,.013] as const,cuffTo=[-.94,.34,.02] as const
+export const cuffAt=[-.082,.0385,.0125] as const,cuffTo=[-.94,.34,.02] as const
 let wool:T.Material|undefined
 function knitted(){
  if(wool)return wool
- const m=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.92,sheen:.6,sheenRoughness:.6,sheenColor:new T.Color(.16,.19,.20)})
- wool=dress(m,'yard-sleeve',{tile:{value:weave('knit')}},'uniform sampler2D tile;vec3 tl_;',`
-  tl_=texture2D(tile,at*vec2(9.,9.)).rgb;float rib_=smoothstep(.075,.070,at.y)*(.5+.5*sin(at.x*760.));
-  diffuseColor.rgb=vec3(.105,.160,.172)*(.36+1.10*tl_.b)*(1.-.35*rib_);
- `,'','normal=bend(normal,-vViewPosition,at,(tl_.xy*2.-1.)*1.3);')
+ // A thick jumper, stitch by stitch: columns of small Vs, each half of a V a
+ // strand of its own. The cuff is ribbed.
+ const m=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.95,sheen:1,sheenRoughness:.42,sheenColor:new T.Color(.085,.10,.105)})
+ wool=dress(m,'yard-sleeve',{tile:{value:weave('knit')}},`uniform sampler2D tile;vec2 lean_;
+  float hk_(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}`,`
+  float cuff_=smoothstep(.066,.060,at.y);vec2 k_=at/vec2(.0088,.0070);float c_=fract(k_.x)-.5,row_=k_.y-abs(c_)*1.3,s_=fract(row_)-.5,d_=clamp((abs(c_)-.25)*4.,-1.,1.);
+  float see_=1.-smoothstep(.35,.9,max(length(fwidth(k_)),0.));
+  float high_=sqrt(max(0.,1.-.85*d_*d_))*(1.-1.5*s_*s_),one_=hk_(vec2(floor(k_.x)*2.+step(0.,c_),floor(row_))),yarn_=hk_(floor(at*vec2(2600.,1900.)));
+  float rib_=.5+.5*sin(at.x*640.);high_=mix(high_,.35+.65*rib_,cuff_);
+  lean_=see_*mix(vec2(sign(c_)*d_*.95,s_*1.5),vec2(-cos(at.x*640.)*.9,s_*.5),cuff_);
+  vec3 dye_=mix(vec3(.070,.098,.112),vec3(.125,.150,.155),one_*.55+.25*texture2D(tile,at*3.).b);
+  diffuseColor.rgb=dye_*mix(.72,.22+.92*high_,see_)*(.86+.28*yarn_*see_)*mix(.45,1.,smoothstep(.1,.9,trim.b));
+ `,'','normal=bend(normal,-vViewPosition,at,lean_*.85);')
  return wool
 }
 // From the cuff over the elbow to a shoulder outside the picture. The wool
@@ -35,12 +43,12 @@ const bump=(h:number,a:number)=>.5*Math.sin(h*1.7+2.1*Math.cos(a)+.6)+.3*Math.si
 export function sleeve(){
  const nv=(rows+1)*(ring+1),pos=new T.BufferAttribute(new Float32Array(3*nv),3).setUsage(T.DynamicDrawUsage),nor=new T.BufferAttribute(new Float32Array(3*nv),3).setUsage(T.DynamicDrawUsage),uv:number[]=[],col:number[]=[],idx:number[]=[],size:number[]=[]
  for(let i=0;i<=rows;i++){
-  const h=long*(i/rows)**1.25,cuff=h<.072,R=cuff?.0312+.0062*ease_(h/.05):.040+.017*Math.min(1,(h-.072)/.30)+.0060*Math.exp(-(((h-.085)/.018)**2))
+  const h=long*(i/rows)**1.25,cuff=h<.072,R=cuff?.0295+.0085*ease_(h/.045):.040+.017*Math.min(1,(h-.072)/.30)+.0060*Math.exp(-(((h-.085)/.018)**2))
   for(let j=0;j<=ring;j++){
    const a=j/ring*2*Math.PI,inner=.5+.5*Math.cos(a-2.2),wave=Math.sin(h*71+1.3*Math.sin(a+.7)+6*bump(h*7,a))
    const fold=cuff?.0006*Math.sin(24*a):(.0036*Math.max(-.35,wave)*(.20+.80*Math.exp(-((h-.125)**2)/.003)+.9*inner*Math.exp(-((h-.30)**2)/.005))+.0050*bump(h*11+3,a)+.0022*bump(h*27,a*2))
    size.push(i===0?.0002:i===1?R*.94:R+fold);uv.push(a*.05,h);col.push(1,0,i<2?.16:clip(.74+fold*60,.45,1),.5)
-   if(i&&j<ring){const k=i*(ring+1)+j;idx.push(k-ring-1,k,k+1,k+1,k-ring,k-ring-1)}
+   if(i&&j<ring){const k=i*(ring+1)+j;idx.push(k-ring-1,k+1,k,k+1,k-ring-1,k-ring)}
   }
  }
  const g=new T.BufferGeometry();g.setAttribute('position',pos);g.setAttribute('normal',nor);g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setAttribute('color',new T.Float32BufferAttribute(col,4));g.setIndex(idx)
@@ -50,7 +58,7 @@ export function sleeve(){
  const first=V()
  function reach(wrist:T.Vector3,elbow:T.Vector3,shoulder:T.Vector3,out:T.Vector3){
   // A wrist bends so far and no farther.
-  q.copy(elbow).sub(wrist).normalize();out.addScaledVector(q,Math.max(0,.9-out.dot(q))).normalize();first.copy(wrist).addScaledVector(out,.075)
+  q.copy(elbow).sub(wrist).normalize();out.addScaledVector(q,Math.max(0,.9-out.dot(q))).normalize();first.copy(wrist).addScaledVector(out,.10)
   for(let i=0;i<=rows;i++){
    const u=(i/rows)**1.25,v=1-u;p.copy(wrist).multiplyScalar(v*v*v).addScaledVector(first,3*u*v*v).addScaledVector(elbow,3*u*u*v).addScaledVector(shoulder,u*u*u)
    t.copy(first).sub(wrist).multiplyScalar(v*v).addScaledVector(q.copy(elbow).sub(first),2*u*v).addScaledVector(q.copy(shoulder).sub(elbow),u*u).normalize();n.set(-t.y,t.x,.0001).normalize();b.crossVectors(t,n)

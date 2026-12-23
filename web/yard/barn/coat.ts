@@ -60,9 +60,9 @@ export function dusty(l:Loose,soil:number,seed=1,shine=.2){
     // Dust sits on the tips of the hair. Mud holds them together in scales.
     float m_=dn_(dustAt*19.+2.5*n_)*.5+dn_(dustAt*47.)*.3+dn_(dustAt*120.)*.2;cake_=smoothstep(.62,1.02,dust_+.70*(m_-.5));
     float shows_=dust_*mix(.38+.95*grit_,1.,far_*.6);
-    vec3 tone_=mix(vec3(.246,.224,.160),vec3(.170,.122,.078)*(.72+.6*n_),cake_);
+    vec3 tone_=mix(vec3(.232,.214,.166),vec3(.170,.122,.078)*(.72+.6*n_),cake_);
     float light_=dot(diffuseColor.rgb,vec3(.3,.6,.1));tone_=mix(tone_,tone_*.62,smoothstep(.2,.45,light_));
-    diffuseColor.rgb=mix(diffuseColor.rgb,tone_,clamp(shows_*.54+cake_*.34,0.,.92));
+    diffuseColor.rgb=mix(diffuseColor.rgb,tone_,clamp(shows_*.60+cake_*.34,0.,.92));
     // Brushed the wrong way the roots show, and they are darker and duller.
     diffuseColor.rgb*=1.-.22*max(0.,-laid_)*(.6+.8*grit_);
     // Clean and laid flat, the coat is deeper in colour than on the tray.

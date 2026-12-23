@@ -162,7 +162,7 @@ def bristles(L,B,rows,cols,length,g,hairs,spread,r=.00034,power=2.6,waist=0.,sof
                 for s in range(3):
                     w0,w1=r*(1-.12*s),r*(1-.12*(s+1));A,B_,C_,D=p[s]-t*w0,p[s]+t*w0,p[s+1]+t*w1,p[s+1]-t*w1;V+=[A,B_,C_,A,C_,D];nn=unit(np.cross(t,d)+lean*.6);N+=[nn]*6;u0,u1=s/3,(s+1)/3;C+=[[u0,tone,.35+.65*u0,sh],[u0,tone,.35+.65*u0,sh],[u1,tone,.35+.65*u1,sh],[u0,tone,.35+.65*u0,sh],[u1,tone,.35+.65*u1,sh],[u1,tone,.35+.65*u1,sh]]
     V=np.array(V);add('bristle',V,np.arange(len(V)).reshape(-1,3),V[:,[0,2]],np.array(C),np.array(N),group=g)
-back(.205,.064,.026,'beech','dandy',3.2,.10);bristles(.205,.064,5,17,.048,'dandy',26,.16,.00042,3.2,.10)
+back(.205,.064,.026,'beech','dandy',3.2,.10);bristles(.205,.064,6,21,.048,'dandy',24,.15,.00056,3.2,.10)
 back(.195,.090,.017,'beech','body',2.3,0,.006);bristles(.195,.090,11,24,.021,'body',16,.10,.00030,2.3,0,.05)
 # The hand strap of the body brush: webbing with a leather edge.
 a=np.linspace(-.047,.047,26);top=.017+.040*(1-(a/.047)**4);pos=np.stack([np.stack([np.full(26,s*.026),top+o,a],1) for s,o in ((-1,0),(-.97,.0018),(0,.0024),(.97,.0018),(1,0))],1);q=pos.reshape(-1,3);f=grid(26,5)
@@ -291,5 +291,5 @@ for me,p in [(m_,q) for m_ in j['meshes'] for q in m_['primitives']]:
     if (p.get('extras') or me.get('extras') or {}).get('part')!='hide':continue
     b=p['attributes'];V=acc(b['POSITION']).astype(float);JI=acc(b['JOINTS_0']).astype(int);WW=acc(b['WEIGHTS_0']);T=acc(p['indices']).reshape(-1,3).astype(int);m=(WW*((JI==26)|(JI==25))).sum(1)>.5;T=T[m[T].all(1)];ids,inv=np.unique(T,return_inverse=True);T=inv.reshape(-1,3);V=V[ids];UV=acc(b['TEXCOORD_0']).astype(float)[ids];N_=acc(b['NORMAL']).astype(float)[ids][:,:3];C=acc(b['COLOR_0']).astype(float)[ids]
     # The palm at the origin, fingers along +X, the thumb towards +Z before it is placed.
-    o=np.array([.3973,.0717,.1866]);V=V-o;T=T[(V[T][:,:,0]>-.103).all(1)];print('hand',V.min(0).round(3),V.max(0).round(3));add('glove',V,T,UV,np.stack([C[:,0],C[:,1],C[:,2],C[:,3] if C.shape[1]>3 else C[:,0]],1),unit(N_),group='hand')
+    o=np.array([.3973,.0717,.1866]);V=V-o;T=T[(V[T][:,:,0]>-.103).any(1)];V[:,0]=np.maximum(V[:,0],-.103);print('hand',V.min(0).round(3),V.max(0).round(3));add('glove',V,T,UV,np.stack([C[:,0],C[:,1],C[:,2],C[:,3] if C.shape[1]>3 else C[:,0]],1),unit(N_),group='hand')
 write(sys.argv[1])

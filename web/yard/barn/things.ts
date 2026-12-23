@@ -93,7 +93,7 @@ function beech(){
 function bristle(){
  const m=new T.MeshStandardMaterial({color:0xffffff,roughness:.5,side:T.DoubleSide})
  return placed(dress(m,'x',{},'',`
-  diffuseColor.rgb=mix(vec3(.24,.135,.060),vec3(.52,.375,.215),trim.r*.75+.35*(trim.g-.5))*trim.a*1.1;
+  diffuseColor.rgb=mix(vec3(.33,.205,.095),vec3(.66,.49,.285),trim.r*.75+.35*(trim.g-.5))*trim.a*1.15;
  `,'',''),'bristle')
 }
 function straw(){
@@ -130,12 +130,18 @@ function garden(kind:'carrot'|'apple'){
 }
 function glove(){
  const m=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.72,sheen:.35,sheenRoughness:.55,sheenColor:new T.Color(.17,.11,.07)})
- return placed(dress(m,'x',{tile:{value:weave('leather')}},'uniform sampler2D tile;vec3 tl_;',`
-  tl_=texture2D(tile,at*7.).rgb;float w_=nn_(on_*46.),k_=nn_(on_*vec3(190.));
-  // Roughout leather, darkest where it grips.
-  diffuseColor.rgb=vec3(.082,.043,.022)*(.62+.40*w_+.45*(tl_.b-.5)+.12*k_);
+ return placed(dress(m,'x',{tile:{value:weave('leather')}},'uniform sampler2D tile;vec3 tl_;float rib_,lean2_;',`
+  tl_=texture2D(tile,at*7.).rgb;float w_=nn_(on_*46.),k_=nn_(on_*vec3(190.)),c_=nn_(on_*vec3(95.,240.,240.)+3.*w_);
+  // Three stitched ribs run from the knuckles over the back, as on every
+  // riding glove. They end before the wrist.
+  float top_=smoothstep(.012,.026,on_.z)*smoothstep(-.062,-.050,on_.x)*smoothstep(.030,.018,on_.x),y_=on_.y-.004+.12*on_.x,q_=(y_-.018*clamp(floor(y_/.018+.5),-1.,1.))/.0013;
+  rib_=top_*exp(-q_*q_)*.9;lean2_=top_*q_*exp(-q_*q_);float hole_=top_*smoothstep(.55,.0,abs(abs(q_)-1.5))*step(.45,fract(on_.x*420.));
+  // Roughout leather, darkest where it grips, pale in its creases.
+  float crease_=smoothstep(.45,.95,c_);
+  diffuseColor.rgb=vec3(.108,.060,.032)*(.60+.46*w_+.8*(tl_.b-.5)+.20*k_)*(1.+.30*rib_-.12*crease_);
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.30,.235,.15),hole_*.55);
   diffuseColor.rgb*=mix(.55,1.,smoothstep(.1,.8,trim.b));
- `,'roughnessFactor+=.2*(tl_.b-.5)-.12*w_;','normal=bend(normal,-vViewPosition,at,(tl_.xy*2.-1.)*.55);'),'glove')
+ `,'roughnessFactor+=.2*(tl_.b-.5)-.12*w_;','normal=bend(normal,-vViewPosition,at,(tl_.xy*2.-1.)*1.1);'),'glove')
 }
 const tone=(a:readonly number[])=>new T.Color().setRGB(a[0],a[1],a[2])
 function stuff(kind:Stuff,leather:string):T.Material{
