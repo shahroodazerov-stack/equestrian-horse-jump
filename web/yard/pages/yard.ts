@@ -20,6 +20,7 @@ import {onScreen,screenOf} from '../../app/screens'
 import {app,canvas} from '../../app/state'
 import {land} from '../../focus'
 import {firstView} from '../../present'
+import {front} from './stalls'
 import {announce,legend,ui} from '../../ui'
 import {input as handOf,type Input} from '../barn/input'
 import {ears,type Ears} from '../barn/sound'
@@ -43,6 +44,8 @@ const hush=()=>{for(const t of timers.splice(0))clearTimeout(t)}
 export function openYard(){
  watch()
  all=stalls(app.disk.career);at=Math.min(at,all.list.length-1)
+ // Whoever has turned the sheets in the tack room comes back to the horse of the last one.
+ const last=all.list.findIndex(q=>q.horse===front.horse);if(last>=0)at=last
  page('yard','yard-out');quality(true)
  mode='box';note='';worked=false;pointed=undefined;hush()
  document.body.classList.add('in-yard');canvas.classList.add('away')
@@ -106,7 +109,7 @@ function render(){
  const s=stall(),n=s.horse.name,q=slate(),line=now?firstLine(all,at,worked):q.about
  ui.innerHTML=`<div class="yard ${mode}"><header><h2>${n}</h2><p role="status">${note||line}</p>${all.saved?'':`<small>${tr`Without a career this lasts until you close the game.`}</small>`}</header>
  <div class="things">${hung.map(thingButton).join('')}<button class="hung board" data-act="yard-slate" data-hung="slate"><b>${tr`Slate`}</b></button></div>
- <footer>${all.list.length>1?`<div class="zones boxes" role="group" aria-label="${tr`Boxes`}">${all.list.map((q,i)=>`<button data-act="yard-box${i}" aria-pressed="${i===at}">${q.horse.name}</button>`).join('')}</div>`:''}<div class="ways"><button class="plain" data-act="yard-dress">${tr`Dress`}</button><button class="crumb" data-act="back"><i>${legend.back}</i>${tr`Back`}</button></div></footer></div>`
+ <footer>${all.list.length>1?`<div class="zones boxes" role="group" aria-label="${tr`Boxes`}">${all.list.map((q,i)=>`<button data-act="yard-box${i}" aria-pressed="${i===at}">${q.horse.name}</button>`).join('')}</div>`:''}<div class="ways">${all.saved?`<button class="plain" data-act="yard-week">${tr`The week`}</button>`:''}<button class="plain" data-act="yard-dress">${tr`Dress`}</button><button class="crumb" data-act="back"><i>${legend.back}</i>${tr`Back`}</button></div></footer></div>`
  announce(tr`${n}. ${line}`);place()
 }
 function readSlate(){
