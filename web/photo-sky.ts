@@ -10,6 +10,8 @@ import {surveyed} from '../content/grounds'
 import {clip} from './mesh'
 import skies from '../content/skies.json'
 import {biomes} from './wild-lands'
+import {moodOf,moods} from './light/moods'
+import {skyKind,closed,weatherLight,weatherPlate} from './light/skies'
 
 const {PI,sin,cos,atan2,sqrt,min,max}=Math
 export const plateWidth=4096,plateHeight=1024
@@ -21,7 +23,7 @@ for(const [id,s] of Object.entries(newer))photographed[+id]=s.elevation
 // Irradiance of the sun on a surface facing it, colour of that light,
 // irradiance of the sky on level ground and the exposure of the camera.
 // Clear skies keep the measured ratio of about five to one.
-export type Rig={sun:number,tint:[number,number,number],sky:number,exposure:number,haze:number,disc:boolean,polar?:number}
+export type Rig={sun:number,tint:[number,number,number],sky:number,exposure:number,haze:number,disc:boolean,polar?:number,mist?:number,filter?:number}
 const noon=[1.05,1,.9] as [number,number,number]
 const rigs:Record<number,Rig>={
  0:{sun:5.4,tint:[1.06,1,.89],sky:1.02,exposure:1.37,haze:.0021,disc:true},
@@ -42,19 +44,27 @@ for(const [id,s] of Object.entries(newer))rigs[+id]=s.rig
 // Three golden skies: clear with a band of smoke, broken cloud, and high wisps.
 export const dusk=(site:number)=>site===4?28:27+(site+2)%3
 export function plateFor(c:Course){
+ const weather=weatherPlate(c)
+ if(weather!==undefined)return weather
  const site=c.circuit?.site??0
  if(c.land)return biomes[c.land].plate
  return c.mode===2?12:c.mode===1?0:site===0&&c.night?11:c.circuit?.hour==='evening'?dusk(site):stops[site].sky??site
 }
 export function rigFor(c:Course):Rig{
+ const rig=weatherLight(c,clearRig(c),rigs),mood=moodOf(c),polar=rig.polar??0
+ // A clear blue sky is dark enough behind its polarizing filter.
+ const filter=mood?1-(1-moods[mood].sky)*(1-.75*polar):1
+ return filter===1?rig:{...rig,filter}
+}
+function clearRig(c:Course):Rig{
  if(c.land){const b=biomes[c.land];return {...rigs[b.plate],...b.rig,haze:b.haze}}
- let rig=rigs[plateFor(c)]
+ let rig=rigs[plateFor({...c,conditions:undefined})]
  const murk=(stops[c.circuit?.site??0].murk??1)*(c.circuit?.hour==='evening'?1.2:1)
  // A sun that stands low is warmer, and the shade under it bluer and deeper.
  const day=(c.circuit?.site??0)>9&&!c.night&&c.circuit?.hour!=='evening'&&c.mode!==2,low=day?clip((.60-surveyed(stops[c.circuit!.site].place!).sun[1])/.14,0,1):0
  if(low)rig={...rig,sun:max(rig.sun,4.9)*(1+.14*low),sky:min(rig.sky,1.15)*(1-.14*low),tint:rig.tint.map((v,i)=>v+(([1.15,1,.72][i]-v)*.8*low)) as Rig['tint']}
  // The survey of a newer venue is true to scale, and so is its air.
- return stops[c.circuit?.site??0].murk&&c.mode!==1&&c.mode!==2?{...rig,haze:.00022*murk,polar:c.night||c.circuit?.hour==='evening'?0:[1,2,12,14,25,26].includes(plateFor(c))?.08:1}:rig
+ return stops[c.circuit?.site??0].murk&&c.mode!==1&&c.mode!==2?{...rig,haze:.00022*murk,polar:c.night||c.circuit?.hour==='evening'?0:[1,2,12,14,25,26].includes(plateFor({...c,conditions:undefined}))?.08:1}:rig
 }
 
 const plates=new Map<number,HTMLImageElement>()
@@ -63,6 +73,7 @@ export function loadPlates(){
  if(typeof Image==='undefined')return Promise.resolve()
  return pending??=Promise.all(Object.keys(photographed).filter(id=>+id<13).map(id=>loadPlate(+id))).then(()=>{})
 }
+export const plateReady=(id:number)=>plates.has(id)||typeof Image==='undefined'
 export function loadPlate(id:number){
  if(plates.has(id)||typeof Image==='undefined')return Promise.resolve()
  return new Promise<void>(done=>{
@@ -85,7 +96,8 @@ export type Plate={id:number,image:HTMLImageElement,azimuth:number,bias:number}
 export function plate(c:Course,sun:T.Vector3):Plate|undefined{
  const id=plateFor(c),image=plates.get(id)
  if(!image)return
- return {id,image,azimuth:atan2(sun.z,sun.x),bias:elevationBias(id,sun)}
+ // A closed sky has no bright part to turn to the sun.
+ return {id,image,azimuth:atan2(sun.z,sun.x),bias:closed(skyKind(c))||id===30?0:elevationBias(id,sun)}
 }
 
 let sampler:{id:number,data:Uint8ClampedArray,width:number,height:number}|undefined
@@ -119,17 +131,21 @@ export function horizonColour(p:Plate,gain:number){
 }
 
 export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
- const map=new T.Texture(p.image)
- map.colorSpace=T.NoColorSpace;map.wrapS=T.RepeatWrapping;map.wrapT=T.ClampToEdgeWrapping
- map.minFilter=T.LinearFilter;map.magFilter=T.LinearFilter;map.generateMipmaps=false;map.needsUpdate=true
+ const map=plateMap(p)
  const mat=new T.ShaderMaterial({
   side:T.BackSide,depthWrite:false,fog:false,
-  uniforms:{plate:{value:map},azimuth:{value:p.azimuth},bias:{value:p.bias},gain:{value:rig.sky*1.25},
+  uniforms:{plate:{value:map},azimuth:{value:p.azimuth},bias:{value:p.bias},gain:{value:rig.sky*1.25*(rig.filter??1)},
    sun:{value:sun.clone().normalize()},disc:{value:rig.disc?rig.sun:0},polar:{value:rig.polar??0},tint:{value:new T.Vector3(...rig.tint)}},
   vertexShader:`varying vec3 ray;
    void main(){ray=mat3(modelMatrix)*position;vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position=p.xyww;gl_Position.z*=.99999;}`,
   fragmentShader:`varying vec3 ray;uniform sampler2D plate;uniform float azimuth,bias,gain,disc,polar;uniform vec3 sun,tint;
    vec3 decode(vec3 x){x=min(pow(x,vec3(2.2)),.9975);return x/(1.-x);}
+   #ifdef MISTY
+   uniform vec3 murky;uniform float mist;
+   #endif
+   #ifdef TURNS
+   uniform sampler2D nextPlate;uniform float nextAzimuth,nextBias,nextGain,turned;uniform vec2 upwind;
+   #endif
    void main(){
     vec3 d=normalize(ray);
     float t=clamp(asin(clamp(d.y,0.,1.))/1.5707963,0.,1.);
@@ -138,6 +154,14 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
     vec3 c=decode(texture2D(plate,vec2(u,max(.0008,e))).rgb)*gain;
     // A filter on the lens takes the glare out of clear blue air.
     c*=mix(vec3(1.),vec3(.46,.76,1.02),polar*clamp((c.b-c.r)/max(c.b,1e-4)*1.15,0.,1.));
+    #ifdef TURNS
+    // The other sky comes up from where the wind blows.
+    float here=smoothstep(0.,1.,turned*1.7-.7*(.5-.5*dot(normalize(d.xz+1e-4),upwind)));
+    c=mix(c,decode(texture2D(nextPlate,vec2(fract((atan(d.z,d.x)-nextAzimuth)/6.2831853),max(.0008,t/(nextBias*(1.-t)+1.)))).rgb)*nextGain,here);
+    #endif
+    #ifdef MISTY
+    c=mix(c,murky,mist*exp(-max(0.,d.y)*(5.-4.2*mist)));
+    #endif
     if(disc>0.){
      // The sun covers half a degree. Limit it well above white so the
      // camera optics can spread it without a single pixel dominating.
@@ -149,8 +173,27 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
    }`
  })
  mat.name='Photographed sky'
+ // Mist hides the sky as well, from the horizon upwards.
+ if(rig.mist){mat.defines={MISTY:''};Object.assign(mat.uniforms,{mist:{value:rig.mist},murky:{value:horizonColour(p,rig.sky)}})}
  mat.addEventListener('dispose',()=>map.dispose())
  return mat
+}
+
+const plateMap=(p:Plate)=>{
+ const map=new T.Texture(p.image)
+ map.colorSpace=T.NoColorSpace;map.wrapS=T.RepeatWrapping;map.wrapT=T.ClampToEdgeWrapping
+ map.minFilter=T.LinearFilter;map.magFilter=T.LinearFilter;map.generateMipmaps=false;map.needsUpdate=true
+ return map
+}
+// Give a sky a second plate to turn into during the ride. Returns its uniforms:
+// turned goes from 0 to 1, upwind is where the new clouds come from, x and z.
+export function skyTurns(mat:T.ShaderMaterial,p:Plate,rig:Rig){
+ const map=plateMap(p)
+ mat.defines={...mat.defines,TURNS:''}
+ Object.assign(mat.uniforms,{nextPlate:{value:map},nextAzimuth:{value:p.azimuth},nextBias:{value:p.bias},nextGain:{value:rig.sky*1.25*(rig.filter??1)},turned:{value:0},upwind:{value:new T.Vector2(0,-1)}})
+ if(rig.mist&&!mat.uniforms.mist){mat.defines.MISTY='';Object.assign(mat.uniforms,{mist:{value:0},murky:{value:horizonColour(p,rig.sky)}})}
+ mat.addEventListener('dispose',()=>map.dispose());mat.needsUpdate=true
+ return mat.uniforms
 }
 
 export type Surround={ground:[number,number,number],total:number,stands?:(x:number,z:number)=>number,crowd?:[number,number,number]}
@@ -227,11 +270,13 @@ export function standLine(c:Course){
 }
 let shared=false
 // Standard materials would add the diffuse environment again on top of
-// the harmonics. Keep their specular lookup and drop the second copy.
+// the harmonics. Keep their specular lookup and drop the second copy. The
+// halls and the floodlit nights have no harmonics: there it stays, also after
+// a visit to the stable or to a sunny ring.
 export function shareDiffuse(){
  if(shared)return
  shared=true
  const chunk=T.ShaderChunk.lights_fragment_maps,line='iblIrradiance += getIBLIrradiance( geometryNormal );'
  if(!chunk.includes(line))throw Error('Unexpected lighting shader')
- T.ShaderChunk.lights_fragment_maps=chunk.replace(line,'')
+ T.ShaderChunk.lights_fragment_maps=chunk.replace(line,`\n#ifndef USE_LIGHT_PROBES\n${line}\n#endif\n`)
 }

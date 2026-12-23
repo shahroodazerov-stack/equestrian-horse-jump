@@ -44,7 +44,7 @@ export const kinds={
  stone:   row(.44,.40,.65,.26,1,  0,  .6, .40),
  paving:  row(.30,.35,.80,.18,1,  .45,0,  0),
  metal:   row(0,  .50,.80,.14,0,  0,  .5, .50),
- foliage: row(.22,.45,.60,.32,1,  0,  0,  .45)
+ foliage: row(.44,.45,.60,.32,1,  0,  0,  .45)
 } satisfies Record<string,Row>
 export type Kind=keyof typeof kinds
 
@@ -120,6 +120,8 @@ function surface(k:Row,source:string,ground:boolean,kind:Kind,low:boolean,rooms:
   float lie=broad*${n(low?1-fray:.80-fray)}${low?'':'+soakNoise(p*2.9+23.)*.20'}+(1.-hollow)*${n(fray)},rise=level>.42?smoothstep(.42,1.,level)*${n(k.hold)}-lie+.02-(1.-soakUp.y)*6.:-1.;
   soakPool=smoothstep(0.,.022+px*.4,rise);
   soakDamp=max(soakDamp,smoothstep(-.12,0.,rise));
+  ${kind==='turf'?`// Grass stands through its puddles: between the blades there is only half a mirror.
+  soakPool*=mix(smoothstep(.30,.62,soakNoise(p*vec2(41.,33.))),.52,smoothstep(.006,.03,px));`:''}
   soakFilm=${n(k.film)}*smoothstep(.30,.95,level)*mix(.30,1.,max(hollow*hollow,smoothstep(-.20,-.01,rise)))*soakDamp;
   `:`
   vec3 r=${rest};float late=${n(k.under)}*(1.-smoothstep(-.75,.30,soakUp.y));
@@ -127,7 +129,7 @@ function surface(k:Row,source:string,ground:boolean,kind:Kind,low:boolean,rooms:
   // looks down comes later, the inside of the legs last.
   float ragged=soakNoise(vec2(r.x*17.+3.*r.z,r.y*2.6))*.6+soakNoise(vec2(r.x*41.-5.*r.z,r.y*5.))*.4;
   float limb=smoothstep(1.0,.84,r.y),order=.70*clamp((1.60-r.y)/.62,0.,1.)-.22*max(0.,soakUp.y)+.45*late*(1.-limb)+.20*limb*smoothstep(.185,.10,abs(r.z));
-  float here=smoothstep(-.05,.09,level*1.14-order-.34*(ragged-.5))*smoothstep(0.,.30,level);`:`
+  float here=smoothstep(-.14,.22,level*1.14-order-.34*(ragged-.5))*smoothstep(0.,.30,level);`:`
   float here=clamp((level-late*.8)/max(.08,1.-late),0.,1.);`}
   soakDamp=smoothstep(0.,${n(k.fill)},here);soakFilm=${n(k.film)}*smoothstep(.25,.85,here);
   ${k.run&&rest==='soakAt'?`// Water gathers on an upright surface and runs down in streaks.
@@ -137,6 +139,9 @@ function surface(k:Row,source:string,ground:boolean,kind:Kind,low:boolean,rooms:
    thread=smoothstep(.42,.70,thread);soakFilm*=mix(1.,.45+.75*thread,steep*${n(k.run)});soakDamp*=mix(1.,.62+.38*thread,steep*${n(k.run)}*(1.-soakDamp*soakDamp));}`:''}
   `}
   diffuseColor.rgb=mix(diffuseColor.rgb,soakDark(diffuseColor.rgb,${n(k.back)}),soakDamp);
+  ${kind==='foliage'?`// Water stands on leaves in beads. From afar they are an even seventh of the leaf.
+  {vec3 cell=floor(soakAt*vec3(110.,60.,110.));float close=1.-smoothstep(.004,.016,length(fwidth(soakAt)));
+   soakBead=mix(.14,2.3*smoothstep(.88,.97,soakHash(cell.xz+cell.y*17.3)),close);}`:''}
   ${hair?`// Between wet hairs the dark skin shows. On a pale horse it is what one sees first.
   {float pale=dot(diffuseColor.rgb,vec3(.3,.6,.1));diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.62,.60,.61)+vec3(.004),soakDamp*smoothstep(.05,.30,pale)*(.55+.45*ragged));}
   // Hair clumps into locks that point down and lies flat between them.
@@ -181,9 +186,9 @@ const film=(k:Row,hair:boolean)=>`
  }`
 // Lambert materials have no reflection of their own. The sky comes from the light
 // probe, the sun from the light that already reached the surface, shadow included.
-const lambert=`
+const lambert=(leaf:boolean)=>`
  if(soakFilm>0.){
-  vec3 view=normalize(vViewPosition);float facing=saturate(dot(normal,view)),fresnel=(.02+.98*pow(1.-facing,5.))*soakFilm;
+  vec3 view=normalize(vViewPosition);float facing=saturate(dot(normal,view)),fresnel=(.02+${leaf?'.50':'.98'}*pow(1.-facing,5.))*soakFilm${leaf?'*soakBead':''};
   reflectedLight.directDiffuse*=1.-fresnel;reflectedLight.indirectDiffuse*=1.-fresnel;
   #if defined(USE_LIGHT_PROBES)
    totalEmissiveRadiance+=getLightProbeIrradiance(lightProbe,reflect(-view,normal))*RECIPROCAL_PI*fresnel;
@@ -192,7 +197,7 @@ const lambert=`
   {vec3 L=directionalLights[0].direction,H=normalize(L+view);float toLight=saturate(dot(normal,L)),a=max(soakGloss,.10);a*=a;
    float reached=clamp(reflectedLight.directDiffuse.g/max(1e-4,diffuseColor.g*RECIPROCAL_PI*directionalLights[0].color.g*toLight),0.,1.);
    float nh=saturate(dot(normal,H)),d=nh*nh*(a*a-1.)+1.,f=.02+.98*pow(1.-saturate(dot(view,H)),5.);
-   totalEmissiveRadiance+=directionalLights[0].color*soakFilm*reached*toLight*min(f*a*a/(d*d*12.566*max(.08,facing*toLight)),6.);}
+   totalEmissiveRadiance+=directionalLights[0].color*soakFilm${leaf?'*(.12+2.*soakBead)':''}*reached*toLight*min(f*a*a/(d*d*12.566*max(.08,facing*toLight)),6.);}
   #endif
  }
 `
@@ -209,9 +214,9 @@ export function soak<M extends T.Material>(m:M,kind:Kind):M{
   // A copy of a wet material that calls the first one's shader is wet already.
   if(!active||shader.fragmentShader.includes('soakNow'))return
   const standard=m instanceof T.MeshStandardMaterial,source=shader.fragmentShader,ground=k.hold>0,hair=kind==='coat'&&source.includes('returnWeight')
-  let text=before(source,['void main()'],pars(light,ground,covered)+(standard?'':' float soakGloss=.5;\n'))
+  let text=before(source,['void main()'],pars(light,ground,covered)+' float soakBead=1.'+(standard?';\n':',soakGloss=.5;\n'))
   text=text&&before(text,standard?['#include <lights_physical_fragment>']:['#include <lights_lambert_fragment>'],surface(k,source+(standard?'roughnessFactor':''),ground,kind,light,covered))
-  text=text&&(standard?before(text,['#include <lights_fragment_begin>','vec3 geometryPosition = - vViewPosition;'],film(k,hair)):before(text,['vec3 outgoingLight ='],lambert))
+  text=text&&(standard?before(text,['#include <lights_fragment_begin>','vec3 geometryPosition = - vViewPosition;'],film(k,hair)):before(text,['vec3 outgoingLight ='],lambert(kind==='foliage')))
   if(!text){console.warn('A material stays dry: '+(m.name||id));return}
   shader.uniforms.soakNow=now
   if(covered)Object.assign(shader.uniforms,{soakRoof:roof.map,soakArea:roof.area,soakTop:roof.top})
