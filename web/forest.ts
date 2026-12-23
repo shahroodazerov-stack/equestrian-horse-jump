@@ -73,11 +73,17 @@ export function loadForest(){
  })()
 }
 const lobes=`
- uniform sampler2D wood,sunlit;uniform vec4 page,page2;varying vec4 seen;varying float swap,steep,veil;varying vec3 dye;varying vec3 across,above,ahead;
+ uniform sampler2D wood,sunlit;uniform vec4 page,page2;uniform vec2 metres;varying vec4 seen;varying float swap,steep,veil;varying vec3 dye;varying vec3 across,above,ahead;
  // The nearest of many scattered leaves: distance from its middle, its own number and the light across it.
  vec4 leaves(vec2 g){vec2 i=floor(g);vec4 r=vec4(9.,0.,0.,0.);
   for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 o=i+vec2(x,y),h=fract(sin(vec2(dot(o,vec2(127.1,311.7)),dot(o,vec2(269.5,183.3))))*43758.5453),d=o+h-g;float a=6.2832*fract(h.x*7.3+h.y*3.1);vec2 e=vec2(d.x*cos(a)+d.y*sin(a),(d.y*cos(a)-d.x*sin(a))*1.7);float k=dot(e,e)+1.5*abs(e.x*e.y)+.35*e.x*e.x;if(k<r.x)r=vec4(k,fract(h.x*17.3+h.y*9.1),.5*e.x-.25*abs(e.y),a);}
   return r;}
+ // One tree changes into another leaf by leaf, inside clumps the size of a bough. Both
+ // are fixed in the picture itself, so nothing lies on the screen and nothing crawls.
+ float lump(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);vec4 h=fract(sin(vec4(0.,1.,57.,58.)+dot(i,vec2(1.,57.)))*43758.5453);return mix(mix(h.x,h.y,f.x),mix(h.z,h.w,f.x),f.y);}
+ float turn_(vec2 q,vec2 metres,float fine){vec2 p=q*metres;float n=smoothstep(.12,.88,lump(p*.9+7.)*.62+lump(p*2.3+31.)*.38);return mix(n,leaves(p*6.5).y,.45*fine);}
+ // How much of the picture stands: all of it at one, none at zero, soft for the width of a leaf's edge.
+ float stands(float n,float k){return smoothstep(0.,.07,k*1.07-n);}
  vec3 lit0,lit1;
  void RE_Crown(const in IncidentLight directLight,const in vec3 geometryPosition,const in vec3 geometryNormal,const in vec3 geometryViewDir,const in vec3 geometryClearcoatNormal,const in LambertMaterial material,inout ReflectedLight reflectedLight){
   vec3 l=directLight.direction,d=vec3(dot(l,across),dot(l,above),dot(l,ahead)),w=d*d;
@@ -162,7 +168,7 @@ function plant(sc:T.Scene,counts:Map<string,number>,look:Look,shade:boolean){
   const s:Stand={name,place,shape,dye,geometries:[],meshes:[],e};stands.set(name,s)
   const page=new T.Vector4(e.cell[0]/e.size[0],e.cell[1]/e.size[1],e.roof/e.size[0],e.roof/e.size[1])
   const uniforms={wood:{value:wood},sunlit:{value:sunlit},page:{value:page},// Shrubs are drawn denser than they grow. Let some light back in.
-   page2:{value:new T.Vector4(e.base/e.metres[1],e.metres[1]/e.top,name.startsWith('bush')?.10:.02,name.startsWith('bush')?1.9:1.18)},breeze,reach:{value:0}}
+   page2:{value:new T.Vector4(e.base/e.metres[1],e.metres[1]/e.top,name.startsWith('bush')?.10:.02,name.startsWith('bush')?1.9:1.18)},breeze,reach:{value:0},metres:{value:new T.Vector2(...e.metres)}}
   s.reach=uniforms.reach
   for(const roof of [false,true]){
    const g=new T.InstancedBufferGeometry()
@@ -174,29 +180,29 @@ function plant(sc:T.Scene,counts:Map<string,number>,look:Look,shade:boolean){
    mat.onBeforeCompile=shader=>{
     Object.assign(shader.uniforms,uniforms)
     shader.vertexShader=head+shader.vertexShader.replace('#include <beginnormal_vertex>',placing(roof,false)+`
-     seen=vec4(uv0,uv1);swap=even;steep=${roof?'high':'1.-high'};dye=tone;veil=max(floor(place.w/6.2831853+.0005)/16.,reach>0.?1.-smoothstep(reach*.82,reach,distance(cameraPosition.xz,place.xz)):0.);
+     seen=vec4(uv0,uv1);swap=even;steep=${roof?'high':'1.-high'};dye=tone;veil=max(floor(place.w/6.2831853+.0005)/16.,reach>0.?1.-smoothstep(reach*.70,reach*.86,distance(cameraPosition.xz,place.xz)):0.);
      across=(viewMatrix*vec4(x_,0.)).xyz;above=(viewMatrix*vec4(z_,0.)).xyz;ahead=(viewMatrix*vec4(up_,0.)).xyz;
      vec3 objectNormal=normalize(up_*.45+vec3(0.,.8,0.)+x_*position.x*.8);`).replace('#include <begin_vertex>','')
     if(roof)shader.vertexShader=shader.vertexShader.replace('above=(viewMatrix*vec4(z_,0.)).xyz;ahead=(viewMatrix*vec4(up_,0.)).xyz','above=(viewMatrix*vec4(z_,0.)).xyz;ahead=(viewMatrix*vec4(0.,1.,0.,0.)).xyz')
     shader.fragmentShader=shader.fragmentShader.replace('#include <lights_lambert_pars_fragment>','#include <lights_lambert_pars_fragment>\n'+lobes)
      .replace('#include <map_fragment>',`
       vec4 c0=texture2D(wood,vec2(seen.x,1.-seen.y)),c1=texture2D(wood,vec2(seen.z,1.-seen.w));
-      float dither=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
-      if(steep<min(dither+.004,.996)||dither<veil)discard;
       // Smaller mip levels thin a crown. Restore its cover before the cut.
       vec2 span=fwidth(seen.xy)*vec2(textureSize(wood,0));float level=max(0.,log2(max(span.x,span.y)));
+      float stays=1.,mixed=swap;
+      if(steep<.999||veil>0.||swap>0.&&swap<1.){float n=turn_(fract(seen.xy/page.xy),metres,smoothstep(2.2,1.,max(span.x,span.y)*.5));mixed=clamp((swap*1.16-.08-n)/.16+.5,0.,1.);stays=stands(n,min(1.,steep*2.))*stands(1.-n,1.-veil);if(stays<=0.)discard;}
       // Up close a pixel of the picture covers several leaves. Give each its own edge and light.
       float close_=${e.metres[0]>7?'smoothstep(1.05,.30,max(span.x,span.y))':'0.'},leaf=1.;
       // Bark is one surface, dark and brown, never split into leaves.
-      {vec3 b=mix(c0.rgb,c1.rgb,swap);close_*=1.-smoothstep(.96,1.06,b.r/max(b.g,.002))*(1.-smoothstep(.17,.23,b.r));}
+      {vec3 b=mix(c0.rgb,c1.rgb,mixed);close_*=1.-smoothstep(.96,1.06,b.r/max(b.g,.002))*(1.-smoothstep(.17,.23,b.r));}
      vec2 cut_=vec2(0.);
       if(close_>0.){vec2 g=seen.xy*vec2(textureSize(wood,0))*.62;vec4 a=leaves(g),b=leaves(g*1.31+17.3);
        // Front leaves, then the darker ones between them, then the gaps.
        float front=smoothstep(.40,.30,a.x),behind=smoothstep(.46,.34,b.x);
        leaf=mix(mix(.30,.52+.34*b.y,behind),.80+.42*a.y+.55*a.z,front);leaf=mix(1.,leaf,close_);cut_.x=close_*mix(mix(-.60,-.05,behind),.16,front);}
-      float solid=(mix(c0.a,c1.a,swap)+cut_.x*step(.02,mix(c0.a,c1.a,swap)))*(1.+.22*level),edge=(solid-${/^(cypress|bush|stone)/.test(name)?'.24':'.38'})/max(fwidth(solid),.12)+.5;
-      if(edge<.25+.5*dither)discard;
-      float t0=(1.-swap)*(c0.a+1e-3),t1=swap*(c1.a+1e-3),share=t1/(t0+t1);
+      float solid=(mix(c0.a,c1.a,mixed)+cut_.x*step(.02,mix(c0.a,c1.a,mixed)))*(1.+.22*level)*mix(.3,1.,stays)*step(.001,stays),edge=(solid-${/^(cypress|bush|stone)/.test(name)?'.24':'.38'})/max(fwidth(solid),.12)+.5;
+      if(edge<.5)discard;
+      float t0=(1.-mixed)*(c0.a+1e-3),t1=mixed*(c1.a+1e-3),share=t1/(t0+t1);
       vec2 half_=vec2(.5,1.);
       lit0=mix(texture2D(sunlit,vec2(seen.x*.5,1.-seen.y)).rgb,texture2D(sunlit,vec2(seen.z*.5,1.-seen.w)).rgb,share);
       lit1=mix(texture2D(sunlit,vec2(seen.x*.5+.5,1.-seen.y)).rgb,texture2D(sunlit,vec2(seen.z*.5+.5,1.-seen.w)).rgb,share);
