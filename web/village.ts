@@ -385,6 +385,11 @@ function ringside(b:Bench,ground:Ground,side:number){
  }
  return fair.hedges===false?[]:hedges
 }
+// In front of a grandstand there is only room for a ribbon of flowers at the rail.
+function kerb(b:Bench,side:number){
+ const w=side%2?56:41,edge=side%2?45.62:60.62,step=b.light.low?14:7.1,g=group(b.g,side===1?-edge:side===3?edge:0,-.07,side===0?-edge:0);g.rotation.y=[0,PI/2,PI,-PI/2][side];g.updateWorldMatrix(true,true)
+ for(let x=-w,k=side;x<=w;x+=step,k++)for(let i=-1;i<=1;i++)sow(g,'patch',V(x+i*.98,.04,.05*(i&1)),k*1.7+i*2.1,V(.86,i?.86:1.1,.62),potted[(k+(i?0:2))%potted.length])
+}
 export function village(sc:T.Scene,parent:T.Group,d:Place,fair:Fair,ground:Ground,light:Light){
  const g=group(parent),r=rand(6301),b:Bench={g,cloth:new Canvas(),r,light,fair,bulbs:[],pools:[],flags:[],horses:[]},clear=(d.clear??[22,22,30,22]).map((v,i)=>fair.open?.[i]?min(v,13):max(v,fair.clear?.[i]??0)),map=plot(d,ground,clear),{low}=light
  g.name='Show village'
@@ -408,7 +413,7 @@ export function village(sc:T.Scene,parent:T.Group,d:Place,fair:Fair,ground:Groun
  for(let k=0,n=fair.boxes??2;k<n;k++){const s=map.find(33,12,[E+30,W-30][k%2],S+44,120,{slope:2,hard:-.3});if(s)stables(b,s,30,8)}
  for(let k=0,left=fair.lorries??10;left>0&&k<4;k++){const s=map.find(38,17,[W-30,E+30,0,W-60][k],S+30,130,{hard:.8,slope:2.2,wood:3});if(!s)continue;const o=put(s);for(let i=0;i<5&&left>0;i++,left--){lorry(b,o,-15.2+i*7.4,0,(r()-.5)*1.2,-PI/2,[0xe9e8e3,0x22384f,0xd9d7cf,0x2b2f33,0x6d1f22,0xe9e8e3,0x234233][floor(r()*7)],[fair.trim,0xb59a5b,0x2f5f8a,0x9b2f2d][floor(r()*4)],r()<.6);if(r()<.7){const p=world(o,-15.2+i*7.4+3.4,0,-3-3*r());b.horses.push({x:p.x,y:p.y,z:p.z,yaw:r()*6.28,coat:r(),gait:'stand'});crowdAt(b,o,-15.2+i*7.4+2.3,0,-3.4,r()*6,cast.crew[i%2])}}}
  for(let k=0,left=fair.cars??60;left>0&&k<6;k++){const s=map.find(32,17,[W-50,E+50,E+50,W-50,0,0][k],[S+20,S+20,F-20,F-20,F-60,S+90][k],110,{hard:1,slope:2.4,wood:2,margin:1});if(!s)continue;const o=put(s);for(const z of [-5.6,5.6])for(let i=0;i<11&&left>0;i++,left--)if(r()<.88)car(b,o,-14.2+i*2.84+(r()-.5)*.2,0,z+(r()-.5)*.5,(z<0?PI/2:-PI/2)+(r()-.5)*.05,coats[floor(r()*coats.length)],r()<.45)}
- for(const [i,o] of (fair.open??[]).entries())if(o)hedges.push(...ringside(b,ground,i))
+ for(const [i,o] of (fair.open??[]).entries())if(o)hedges.push(...ringside(b,ground,i));else if(i!==2)kerb(b,i)
  // Television has its towers and a crane at the corners of the ring.
  for(const [x,z,crane] of fair.cameras??[])lens(b,x,z,!!crane)
  // Single tents, lamps, planters and flags in what is left around the ring.
