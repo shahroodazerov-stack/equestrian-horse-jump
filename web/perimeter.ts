@@ -666,9 +666,9 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,gue
   }
  }
  if(room==='crescent')dates(sc,land)
- const cabinet=group(solid,athens?scoreOffset:0)
+ const spot=stops[course.circuit?.site??0].screen,hung=typeof spot==='object',cabinet=group(solid,athens?scoreOffset:typeof spot==='number'?spot:0)
  // Catwalk, working access ladder and cabinet supports at the timing end.
- for(const j of [-1,1]){
+ if(!hung)for(const j of [-1,1]){
   // A continuous rear wall or bank runs behind the scoreboard. The
   // opening is intentionally left clear of poles and braces.
   const x=6.3*j
@@ -679,7 +679,7 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,gue
   for(const a of [-1,1])box(cabinet,steel,x+a*.3,2.28,-64.788,.076,3.4,.082)
   if(!low)for(let i=0;i<11;i++)box(cabinet,steel,x,.689+i*.274,-64.839,.64,.061,.079)
  }
- box(cabinet,shadow,0,2.94,-64.03,17.22,.281,1.12)
+ if(!hung)box(cabinet,shadow,0,2.94,-64.03,17.22,.281,1.12)
  // Only the original arena casts detailed shadows. This assembly sits
  // behind the playable rail and uses baked contact strips for the posts.
  bake(solid,true,39)
