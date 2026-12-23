@@ -45,9 +45,3 @@ export function panel(title:string,kicker:string,body:string,actions='',wide=fal
 export function filesLink(){
  return document.documentElement.dataset.kit && navigator.onLine ? `<a href="./kit/" target="_blank" class="kit" rel="noopener">${tr`Game files ↗`}</a>` : ''
 }
-export type Front={first?:string,career?:string,quick?:string,quit?:boolean}
-export function home(active:string,mute:boolean,nosave:boolean,front:Front={}){
- const nav=(id:string,name:string,note='')=>btn(id,say(name)+(note?`<small>${note}</small>`:''),'navitem')
- ui.innerHTML=`<div class="cover home"><h1>${tr`The Last Stride`}</h1><nav class="mainnav" aria-label="${tr`Main menu`}">${active?nav('resume',tr`Continue`,active):''}${front.first?nav('lesson',front.first):''}${nav('career',tr`Career`,front.career)}${nav('circuit',tr`Grand Prix`)}${nav('trails',tr`Cross-country`)}${nav('ride',tr`Quick ride`,front.quick)}${nav('comp',tr`Championships`)}${nav('stable',tr`Stable`)}${nav('train',tr`Training`)}${nav('archive',tr`Replays`)}${nav('settings',tr`Settings`)}${front.quit?nav('quit',tr`Quit`):''}</nav><div class="foot"><button data-act="mute">${mute?tr`Sound off`:tr`Sound on`}</button><button data-act="full">${tr`Full screen`}</button>${filesLink()}${nosave?`<span>${tr`Progress cannot be saved in this browser.`}</span>`:''}</div></div>`
- announce(tr`The Last Stride. Main menu.`)
-}

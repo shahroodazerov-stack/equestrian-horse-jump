@@ -48,7 +48,7 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false,cinematic=false)
  const enter=c.mode===0||c.mode===3?inGate(sc,c,performanceMode):()=>{}
  const {sky,updateGround,grove,court,wild,open,crowns}=landscape(sc,c,performanceMode,photo),arena=c.mode===2?undefined:stands(sc,c,performanceMode,cinematic,crowns),board=arena?.board??(()=>{})
  if(c.mode===1)rectangle(sc,performanceMode)
- const border=c.mode===0||c.mode===3?borders(sc,c):undefined
+ const border=c.mode===0||c.mode===3?borders(sc,c,performanceMode):undefined
  const skin=c.mode===2?skins():undefined
  const enamel=c.mode!==1&&c.g.some(g=>g.k===1)?railFinish():undefined
  const obs=c.mode===1?[]:c.g.map((g,i)=>obstacle(sc,c,g,i,performanceMode,skin,enamel))

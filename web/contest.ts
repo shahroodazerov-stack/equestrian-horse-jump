@@ -1,16 +1,21 @@
 // The classes of a show: what is jumped, how it is judged and what it pays.
 import {coursesAt} from '../content/circuit'
 import {raised,sixbars} from '../content/classes'
+import {cut as shorter,shortened} from '../content/jumpoff'
 import {trailOf} from '../content/country'
 import {places,type Show,type Tour} from '../content/season-plan'
 import {dice} from '../content/people'
 import type {Course} from '../content/courses'
 import {eventTest} from './competition'
-import {ability,flat,round,sizes,type Lineup,type Rival,type Sheet,type World} from './rivals'
+import {ability,flat,green,patient,pick,round,sizes,type Lineup,type Rival,type Sheet,type World} from './rivals'
 
 export type Kind='speed'|'clock'|'phases'|'jumpoff'|'grandprix'|'derby'|'bars'|'nations'|'final'|'ride'|'combined'|'championship'
 // `need` is the height a horse has to be ready for, in centimetres.
-export type Class={kind:Kind,name:string,day:number,tall:number,purse:number,fee:number,points:number,need:number,stages:number,tour?:Tour,final?:Tour}
+export type Class={kind:Kind,name:string,day:number,tall:number,purse:number,fee:number,points:number,need:number,stages:number,tour?:Tour,final?:Tour,
+ // Horses that are ready for more than this stay out of it.
+ upto?:number,
+ // The number its dice are thrown with, where that is not its place in the list.
+ draw?:number}
 export const kinds:Record<Kind,string>={speed:'Speed class',clock:'Against the clock',phases:'Two phases',jumpoff:'Jump-off class',grandprix:'Grand Prix',derby:'Derby',bars:'Six bars',nations:'Nations Trophy',final:'Final',ride:'Cross-country',combined:'Dressage and cross-country',championship:'Championship'}
 export const how:Record<Kind,string>={
  speed:'One short round. Faults, then the fastest time.',
@@ -54,23 +59,27 @@ export function classes(show:Show):Class[]{
  if(has('bars'))add('bars','Six bars',3,level>4?170:level>3?165:160,level>4?70000:level>3?45000:20000,t.fee[0],Math.round(t.pts*.3),4,{need:t.h[1]})
  // The Grand Prix of a small show rides the course of this class, so this one goes by the city.
  else add(middle[level]==='clock'&&even?'jumpoff':middle[level],level<2?'Prize of '+at.city:names[2].name,has('derby')?2:3,t.h[1],t.purse[1],t.fee[1],Math.round(t.pts*.5),(middle[level]==='jumpoff'||level===0&&even)?2:1)
+ // Sunday belongs to everybody. Whoever has no horse for the Grand Prix rides one
+ // of their own, over the other half of the ground plan.
+ if(!level)add('jumpoff','Small Grand Prix',4,120,7000,60,0,2,{upto:125,draw:9})
  const final=has('bronzeFinal')?'bronze':has('silverFinal')?'silver':has('worldFinal')?'gold':undefined
  const tour:Tour|undefined=level<2?'bronze':level<4?'silver':has('gold')?'gold':undefined
  if(final)add('final',{bronze:'Bronze Tour Final',silver:'Silver Tour Final',gold:'World Final'}[final],4,{bronze:140,silver:150,gold:160}[final],{bronze:60000,silver:250000,gold:1200000}[final],0,{bronze:45,silver:90,gold:200}[final],2,{final})
- else add('grandprix',level<2?names[2].name:names[0].name,has('derby')?3:4,t.h[2],has('gold')?600000:t.purse[2],t.fee[2],has('gold')?130:t.pts,2,tour?{tour}:{})
+ else add('grandprix',level<2?names[2].name:names[0].name,has('derby')?3:4,t.h[2],has('gold')?600000:t.purse[2],t.fee[2],has('gold')?130:t.pts,2,{...(tour?{tour}:{}),...(level?{}:{draw:2})})
  if(has('derby'))add('derby',names[3].name,4,145,level===4?120000:60000,600,Math.round(t.pts*.8))
  return list.sort((a,b)=>a.day-b.day)
 }
-// The course of one stage. The jump-off keeps the height of the class.
+// The course of one stage. The jump-off keeps the height of the class and is cut
+// from the round before it.
 export function courseOf(show:Show,season:number,c:Class,stage=0):Course{
  const at=places[show.place]
  if(at.land)return c.kind==='combined'&&!stage?eventTest:trailOf(at.land)!
- const [grand,sprint,classic,derby]=coursesAt(at.site!),x=turned(show,season),build=(q:Course,tall=c.tall,y=x)=>raised(q,tall,y)
+ const [grand,sprint,classic,derby]=coursesAt(at.site!),off=(q:Course)=>shortened(q)?shorter(q):sprint,x=turned(show,season),build=(q:Course,tall=c.tall,y=x)=>raised(q,tall,y)
  switch(c.kind){
   case 'speed':return build(sprint)
   case 'clock':case 'phases':case 'nations':return build(classic)
-  case 'jumpoff':return build(stage?sprint:classic)
-  case 'grandprix':return build(stage?sprint:show.level<2?classic:grand)
+  case 'jumpoff':return build(stage?off(classic):classic,c.tall,c.upto?!x:x)
+  case 'grandprix':{const first=show.level<2?classic:grand;return build(stage?off(first):first)}
   case 'derby':return derby
   case 'bars':return sixbars(Math.min(200,c.tall+stage*10))
   case 'final':return stage?build(classic,c.tall,!x):build(grand)
@@ -87,26 +96,30 @@ export function phaseEnd(c:Course){
 // Riders of the show who start in this class, strongest last for the big ones.
 export type Row={id:number,h:string,r:Sheet[]}
 export type Sheets={rows:Row[],falls:Record<number,number>[]}
-export function starters(w:World,line:Lineup,c:Class,seed:number,season:number,show:Show,index:number,quota?:number[]):Rival[]{
+export function starters(w:World,line:Lineup,c:Class,seed:number,season:number,show:Show,place:number,quota?:number[]):Rival[]{
+ const index=c.draw??place
  const by=new Map(w.riders.map(q=>[q.id,q])),r=dice(seed,'start',season,show.id,index),field=line.riders.map(id=>by.get(id)!).filter(Boolean)
  if(quota)return quota.map(id=>by.get(id)!).filter(Boolean)
  if(c.kind==='nations'||c.kind==='championship'){const set=new Set(line.teams),n:Record<string,number>={};return field.filter(q=>set.has(q.t)&&(n[q.t]=(n[q.t]??0)+1)<=4)}
  if(c.kind==='grandprix'||c.kind==='ride'||c.kind==='combined')return field
  const share={bars:.36,derby:.6,speed:.72,clock:.8,phases:.8,jumpoff:.8}[c.kind as 'speed']??.8
- return field.filter(()=>r()<share)
+ // The three of the story draw from dice of their own, here and below, so that
+ // the others ride the same class with them or without them.
+ return field.filter(q=>(q.cast?dice(seed,'start',season,show.id,index,q.cast):r)()<share)
 }
-export function sheets(w:World,show:Show,season:number,c:Class,index:number,line:Lineup,seed:number,build=0,hard=1,quota?:number[]):Sheets{
+export function sheets(w:World,show:Show,season:number,c:Class,place:number,line:Lineup,seed:number,build=0,hard=1,quota?:number[]):Sheets{
+ const index=c.draw??place
  const at=places[show.place],grass=!at.sand&&!at.indoor,falls:Record<number,number>[]=[],big=show.level===5&&c.kind==='grandprix'||['final','championship','nations'].includes(c.kind)
  const grade=c.kind==='grandprix'||c.kind==='final'||c.kind==='championship'||c.kind==='nations'
  const r=dice(seed,'ride',season,show.id,index)
- const field=starters(w,line,c,seed,season,show,index,quota),order=field.map(q=>({q,z:r()})).sort((a,b)=>a.z-b.z).map(o=>o.q)
- const rows=order.map((q):Row=>{
+ const field=starters(w,line,c,seed,season,show,index,quota),own=(q:Rival,what:string)=>q.cast?dice(seed,what,season,show.id,index,q.cast):r,order=field.map(q=>({q,z:own(q,'draw')()})).sort((a,b)=>a.z-b.z).map(o=>({q:o.q,r:own(o.q,'ride')}))
+ const rows=order.map(({q,r}):Row=>{
   // The best horse is saved for the big class, the others do the rest.
-  const h=grade||q.h.length===1?q.h[0]:q.h[1+Math.floor(r()*(q.h.length-1))],out:Sheet[]=[]
+  const h=q.cast&&q.cast!=='luana'&&show.level<2&&!at.land?green(q):grade&&q.cast?pick(q,show.place,own(q,'mount')):grade||q.h.length===1?q.h[0]:q.h[1+Math.floor(r()*(q.h.length-1))],out:Sheet[]=[]
   for(let stage=0;stage<c.stages;stage++){
    if(c.kind==='combined'&&!stage){out.push(flat(q,h,r));continue}
    const course=courseOf(show,season,c,stage),land=!!at.land,tall=c.kind==='bars'?Math.min(200,c.tall+stage*10)-6:c.kind==='championship'?[150,155,160][stage]:c.kind==='derby'?146:c.tall
-   const way=land?'field':c.kind==='speed'||c.kind==='clock'||c.kind==='derby'||c.kind==='phases'||c.kind==='championship'&&!stage?'clock':(c.kind==='grandprix'||c.kind==='jumpoff')&&stage?'jumpoff':c.kind==='final'&&stage?'clock':'allowed'
+   const way=land?'field':patient(q,show.level)?'allowed':c.kind==='speed'||c.kind==='clock'||c.kind==='derby'||c.kind==='phases'||c.kind==='championship'&&!stage?'clock':(c.kind==='grandprix'||c.kind==='jumpoff')&&stage?'jumpoff':c.kind==='final'&&stage?'clock':'allowed'
    const split=c.kind==='phases'?1-(course.g[phaseEnd(course)]?along(course,phaseEnd(course)):.5):undefined
    const sheet=round(q,h,{course,tall,way,big,grass,build,hard,split},r,falls[stage]??={})
    out.push(sheet)

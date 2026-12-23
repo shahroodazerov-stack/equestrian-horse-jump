@@ -1,0 +1,220 @@
+// The page of the yard. You come in, a head comes round, and three things hang
+// beside the box. There is no menu here: the barn is the page, and what is
+// written over it is no more than what somebody would say who stood there.
+import './../yard.css'
+import {tr} from '../../../content/text'
+import {after,live,nameThing} from '../../../content/yard/words'
+import {begin,besideLine,foundLine,hung,nameOfHung,slateOf,type Hung} from '../../../content/yard/box'
+import {on} from '../../app/actions'
+import {low,persist,quality} from '../../app/apply'
+import {page} from '../../app/flow'
+import {toast} from '../../app/format'
+import {input} from '../../app/input'
+import {gaps} from '../../app/loop'
+import {career} from '../../app/pages/career'
+import {goHome} from '../../app/pages/home'
+import {stable} from '../../app/pages/stable'
+import {canDraw,discardDraw} from '../../app/preview'
+import {onScreen} from '../../app/screens'
+import {app,canvas} from '../../app/state'
+import {land} from '../../focus'
+import {firstView} from '../../present'
+import {announce,legend,ui} from '../../ui'
+import {input as handOf,type Input} from '../barn/input'
+import {judge} from '../care'
+import type {Deed} from '../hands'
+import type {Life} from '../life'
+import {treats} from '../care'
+import {yard,type Way,type Yard} from './play'
+import {dressed,lifeIn,moodOf,papersIn,stalls,store,type Stall,type Stalls} from './stalls'
+
+type Mode='box'|'slate'|'work'|'after'
+let made:Yard|undefined,turn=0,from='home',mode:Mode='box',at=0,all:Stalls,now:Life|undefined,kind:Hung|undefined
+let hands:Input|undefined,pointed:Hung|undefined,showing=false,running=false,steer:typeof input.steerCam|undefined,acts:typeof input.action|undefined,note='',timers:number[]=[],told=new Set<string>(),field:1|2=1
+const stall=():Stall=>all.list[at],life=()=>now!
+const later=(ms:number,f:()=>void)=>{const t=turn;timers.push(window.setTimeout(()=>{if(t===turn&&app.screen==='yard')f()},ms))}
+const hush=()=>{for(const t of timers.splice(0))clearTimeout(t)}
+
+// --- Coming and going ---------------------------------------------------------
+export function openYard(){
+ all=stalls(app.disk.career);at=Math.min(at,all.list.length-1)
+ page('yard','yard-out');quality(true)
+ mode='box';note='';pointed=undefined;hush()
+ document.body.classList.add('in-yard');canvas.classList.add('away')
+ now=stall().away?undefined:lifeIn(stall(),all.at)
+ hands?.dispose();hands=handOf(canvas);steer??=input.steerCam;acts??=input.action
+ input.steerCam=(x,y)=>{if(mode!=='box'||!hands)return;const h=hands.hand;h.on=true;h.x=Math.max(-1,Math.min(1,h.x+x*.8));h.y=Math.max(-1,Math.min(1,h.y-y))}
+ render();if(made)step_('in');else void build()
+}
+async function build(){
+ const mine=++turn,models=app.view.models()
+ // Without a picture the page still answers, as in the tests of the interface.
+ if(!models)return
+ try{
+  const v=app.view,cinematic=app.cfg.quality===3||app.cfg.quality!==1&&!v.software
+  const got=await yard(v.r,models,app.idle,{low:low(),rich:cinematic,software:v.software},()=>[innerWidth,innerHeight])
+  if(mine!==turn||app.screen!=='yard'){got.dispose();return}
+  made=got;step_('in')
+ }catch(error){console.error(error);if(mine===turn)toast(tr`The yard could not be shown. The groom looks after the horses.`)}
+}
+const guest=()=>{const s=stall(),l=now;return {look:looks(s),mood:l?moodOf(l,all.at):{manner:{} as never,seed:1,lively:.5},slate:slate(),away:!l,dirt:l?.body.dirt??0,shine:l?.body.shine??50,weight:l?.body.weight??50}}
+// The same clothes stay the same object, so that nobody is built twice.
+const worn=new WeakMap<object,{key:string,look:ReturnType<typeof dressed>}>()
+function looks(s:Stall){const look=dressed(s.horse),key=JSON.stringify(look),had=worn.get(s.horse);if(had?.key===key)return had.look;worn.set(s.horse,{key,look});return look}
+const slate=()=>{const s=stall(),h=s.horse;return now?slateOf(h,now,all.at,papersIn(s,all.at)):{name:h.name,about:s.away?tr`At the show in ${s.away}`:'',blood:'',rows:[],found:[],standing:tr`Back when you are.`,trust:h.record?.trust??50}}
+// Into the light once the first picture has really been drawn.
+function step_(way:Way){
+ if(!made)return
+ showing=running=false;canvas.classList.add('away');made.show(guest(),way);const mine=turn
+ made.set.ready().catch(()=>{}).then(()=>{if(mine===turn)running=true});app.lastView=0
+}
+function leaveYard(){
+ turn++;hush();hands?.dispose();hands=undefined;made?.dispose();made=undefined;kind=undefined;showing=running=false
+ if(steer){input.steerCam=steer;steer=undefined}if(acts){input.action=acts;acts=undefined}
+ document.body.classList.remove('in-yard');canvas.classList.remove('away');app.menuDirty=true;app.lastView=0
+}
+// Whatever other page comes to the front, the barn is taken down.
+new MutationObserver(()=>{if(app.screen!=='yard'&&document.body.classList.contains('in-yard'))leaveYard()}).observe(ui,{childList:true})
+
+// --- What is written over the picture ----------------------------------------
+const thingButton=(k:Hung)=>`<button class="hung" data-act="yard-do-${k}" data-hung="${k}"${k==='groom'?' data-first':''}${now?'':' disabled'}><b>${nameOfHung(k)}</b><small>${now?besideLine(k,now,all.at,stall().horse.name):''}</small></button>`
+function render(){
+ const s=stall(),n=s.horse.name,q=slate()
+ ui.innerHTML=`<div class="yard ${mode}"><header><h2>${n}</h2><p role="status">${note||(now?q.standing:q.about)}</p>${all.saved?'':`<small>${tr`Without a career this lasts until you close the game.`}</small>`}</header>
+ <div class="things">${hung.map(thingButton).join('')}<button class="hung board" data-act="yard-slate" data-hung="slate"><b>${tr`Slate`}</b></button></div>
+ <footer>${all.list.length>1?`<div class="zones boxes" role="group" aria-label="${tr`Boxes`}">${all.list.map((q,i)=>`<button data-act="yard-box${i}" aria-pressed="${i===at}">${q.horse.name}</button>`).join('')}</div>`:''}<div class="ways"><button class="plain" data-act="yard-dress">${tr`Dress`}</button><button class="crumb" data-act="back"><i>${legend.back}</i>${tr`Back`}</button></div></footer></div>`
+ announce(now?tr`${n}. ${q.standing}`:tr`${n}. ${q.about}`);place()
+}
+function readSlate(){
+ const q=slate();mode='slate';app.backPage='yard-box';made?.read(true)
+ ui.innerHTML=`<div class="yard slate"><section class="written" aria-label="${tr`Slate`}"><h2>${q.name}</h2><p>${q.about}</p><p>${q.blood}</p><dl>${q.rows.map(([k,v,n])=>`<div><dt>${k}</dt><dd>${v}${n?` <span>${n}</span>`:''}</dd></div>`).join('')}${q.found.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl><p>${q.standing} <span>${q.trust}</span></p></section><footer><div class="ways"><button class="crumb" data-act="back" data-first><i>${legend.back}</i>${tr`Back`}</button></div></footer></div>`
+ announce([q.name,q.about,q.blood,...q.rows.map(r=>r.join(' ')),...q.found.map(r=>r.join(' ')),q.standing+' '+q.trust].join('. '));if(app.byHand)land('yard')
+}
+const tools:[string,()=>string][]=[['dandy',()=>tr`Dandy brush`],['body',()=>tr`Body brush`],['hand',()=>tr`Hand`],['pick',()=>tr`Hoof pick`]]
+let tool='dandy',treat=''
+function workButtons(){
+ if(kind==='groom')return tools.map(([id,name],i)=>`<button data-act="yard-tool${i}" aria-pressed="${tool===id}">${name()}</button>`).join('')+`<button data-act="yard-side">${tr`Other side`}</button>`
+ if(kind==='feed')return treats.map((id,i)=>`<button data-act="yard-treat${i}" aria-pressed="${treat===id}">${upper(nameThing(id))}</button>`).join('')
+ return ([[1,tr`Out for the day`],[2,tr`Out day and night`]] as const).map(([n,name])=>`<button data-act="yard-field${n}" aria-pressed="${field===n}">${name}</button>`).join('')
+}
+const upper=(t:string)=>t.charAt(0).toUpperCase()+t.slice(1)
+function renderWork(){
+ ui.innerHTML=`<div class="yard work"><p class="said" role="status"></p><footer><div class="zones tools" role="group" aria-label="${nameOfHung(kind!)}">${workButtons()}</div><div class="ways"><button class="crumb" data-act="back"><i>${legend.back}</i>${tr`Done`}</button></div></footer></div>`
+}
+const relight=()=>{const row=ui.querySelector('.tools');if(row)row.innerHTML=workButtons()}
+// One line at a time, small and low, gone after a few seconds.
+let quiet=0
+function speak(text:string,ms=4600){const p=ui.querySelector<HTMLElement>('.said');if(!p||!text)return;clearTimeout(quiet);p.textContent=text;p.classList.add('on');quiet=window.setTimeout(()=>p.classList.remove('on'),ms)}
+
+// --- The deed -----------------------------------------------------------------
+function dip(f:()=>void){canvas.classList.add('away');later(made?260:0,f)}
+function start(k:Hung){
+ if(!now||mode!=='box')return
+ kind=k;mode='work';told=new Set();tool='dandy';treat='';field=now.field===2?2:1;pointed=undefined;app.backPage='yard-done';hush()
+ renderWork();hands?.dispose();hands=handOf(canvas,true)
+ // The stick is the hand now, and the big button presses.
+ input.action=a=>{if(mode!=='work'){acts!(a);return}if(a==='back'||a==='padstart'||a==='pause')acts!('back');else if(a==='tab-prev'||a==='tab-next')swap(a==='tab-next'?1:-1);else if(a==='pad-y')acts!('yard-side');else if(a==='pad-x')swap(1)}
+ dip(()=>{
+  const n=stall().horse.name;showing=running=false
+  const ready=()=>{if(!made)return;const mine=turn;made.set.ready().catch(()=>{}).then(()=>{if(mine===turn)running=true});app.lastView=0
+   later(700,()=>{const by=input.device==='pad'?'pad':input.device==='touch'?'touch':app.byHand?'keys':'mouse';speak(begin[k][by](),7000)})}
+  void made?.begin(k,key=>{const line=live[k][key];if(line&&!told.has(key)){told.add(key);speak(line(n))}}).then(ready,e=>{console.error(e);back_()})
+ })
+}
+function swap(by:number){
+ if(kind==='groom'){const i=tools.findIndex(q=>q[0]===tool);choose((i+by+tools.length)%tools.length)}
+ else if(kind==='feed'){const i=treats.indexOf(treat);offer((i+by+treats.length+1)%(treats.length+1))}
+ else setField(field===1?2:1)
+}
+const scene=()=>made?.work?.scene as unknown as Record<string,(...a:unknown[])=>void>|undefined
+function choose(i:number){tool=tools[i][0];scene()?.take(tool);relight()}
+function offer(i:number){const id=treats[i];treat=treat===id||!id?'':id;scene()?.offer(treat||undefined);relight()}
+function setField(n:number){field=n===2?2:1;relight()}
+// It can be over at any moment. What was done counts, and what was only begun
+// is no reason for a page of words.
+function finish(){
+ if(mode!=='work'||!kind)return
+ mode='after';app.backPage='yard-box';const deed=made?.stop();input.action=acts!
+ ui.innerHTML='<div class="yard after"></div>'
+ if(!deed){back_();return}
+ if(deed.did==='lead')deed.field=made!.work&&(made!.work.scene as {free?:boolean}).free?field:now!.field as 0|1|2
+ settleDeed(deed)
+}
+function settleDeed(deed:Deed){
+ const s=stall(),n=s.horse.name,was=now!,o=judge(was,deed,all.at)
+ store(s,o.life,all.at);now=lifeIn(s,all.at);if(all.saved)persist()
+ const lines=o.said.slice(0,3).map(([k,...more])=>after[k]?.(n,...more)).filter(Boolean).map(t=>`<p>${t}</p>`)
+ for(const k of o.found)lines.push(`<p class="found">${foundLine(k,o.life,n)}</p>`)
+ const q=slate(),by=o.trust;lines.push(`<p class="stands">${q.standing} <span>${by?tr`Trust ${q.trust}, ${by>0?'+':'−'}${Math.abs(by).toFixed(1)}`:tr`Trust ${q.trust}`}</span></p>`)
+ note=deed.did==='lead'&&deed.field?tr`Evening. ${n} is in again and smells of grass.`:''
+ // The horse first, then the words.
+ later(2000,()=>{
+  if(mode!=='after')return
+  ui.innerHTML=`<div class="yard after"><div class="lines" role="status">${lines.map((l,i)=>l.replace('<p','<p style="--n:'+i+'"')).join('')}</div><footer><div class="ways"><button class="crumb" data-act="back" data-first><i>${legend.back}</i>${tr`Back to the box`}</button></div></footer></div>`
+  announce(lines.map(l=>l.replace(/<[^>]+>/g,'')).join(' '));if(app.byHand)land('yard')
+ })
+}
+// Back at the box. It has not forgotten what happened a minute ago.
+function back_(){
+ const worked=mode==='after'||mode==='work';hush();mode='box';kind=undefined;app.backPage='yard-out';hands?.dispose();hands=handOf(canvas);if(acts)input.action=acts
+ if(!worked){made?.read(false);render();if(app.byHand)land('yard');return}
+ dip(()=>{render();step_('back');if(app.byHand)land('yard');if(note)later(7000,()=>{note='';const p=ui.querySelector('.yard.box header p');if(p)p.textContent=slate().standing})})
+}
+function walkTo(i:number){
+ if(mode!=='box'||i===at||!all.list[i])return
+ const way=i>at?'right':'left';at=i;note='';now=stall().away?undefined:lifeIn(stall(),all.at);pointed=undefined
+ hush();render();dip(()=>step_(way))
+ ui.querySelector<HTMLElement>(`[data-act=yard-box${i}]`)?.focus({preventScroll:true})
+}
+
+// --- One picture after another ------------------------------------------------
+// The buttons lie on the things that they stand for.
+function place(){
+ if(!made||mode!=='box')return
+ for(const k of [...hung,'slate'] as const){
+  const e=ui.querySelector<HTMLElement>(`[data-hung=${k}]`),p=k==='slate'?made.slate():made.spot(k);if(!e||!p)continue
+  const w=Math.max(p.w,.03),h=Math.max(p.h,.05),out=p.x-w/2>.97||p.y-h/2>.95||p.x+w/2<.02
+  e.classList.toggle('off',out);if(out)continue
+  e.style.cssText=`left:${(100*(p.x-w/2)).toFixed(2)}%;top:${(100*(p.y-h/2)).toFixed(2)}%;width:${(100*w).toFixed(2)}%;height:${(100*h).toFixed(2)}%`
+  e.classList.toggle('flip',p.x>.80);e.classList.toggle('flop',p.x<.22)
+ }
+}
+onScreen('yard',{open:openYard,frame(t,dt){
+ app.audio.loop(true,undefined)
+ if(!made||!running)return
+ const w=mode==='work'&&hands
+ if(w)hands!.step(dt)
+ // The first picture is drawn in the dark. Only when it is there does the
+ // clock of the horse begin.
+ if(showing||mode==='after')made.step(dt,hands?.hand??{x:0,y:0,on:false,down:false},app.cfg.reduced,pointed)
+ const s=made.work?.scene as {state?:{phase?:string}}|undefined;if(mode==='work'&&(s?.state?.phase==='gone'||s?.state?.phase==='done'&&(made.work!.over||false)))finish()
+ const software=app.view.software
+ if(!showing){
+  if(!app.pendingDraw){made.draw();app.pendingDraw=firstView(app.view.r);return}
+  if(!canDraw())return
+  discardDraw();showing=true;canvas.classList.remove('away');app.lastView=0
+ }
+ if(t-app.lastView<(software?40:gaps[app.cfg.fps]-1.5)||!canDraw())return
+ discardDraw();made.draw();app.lastView=t;place()
+ if(software)app.pendingDraw=firstView(app.view.r)
+}})
+onScreen('yard-out',{open(){leaveYard();if(from==='career')career.open();else goHome()}})
+onScreen('yard-box',{open:back_})
+onScreen('yard-done',{open:finish})
+on('yard',()=>{from=app.screen==='career'?'career':'home';openYard()})
+on('yard-do-*',(_,a)=>start(a.slice(8) as Hung))
+on('yard-slate',readSlate)
+on('yard-box*',walkTo)
+on('yard-tool*',choose)
+on('yard-treat*',offer)
+on('yard-field*',setField)
+on('yard-side',()=>scene()?.cross?.())
+on('yard-dress',()=>{const look=stall().horse.look;leaveYard();app.mount=look;app.stableFrom='yard';stable()})
+for(const [kind_,go] of [['pointerover',1],['focusin',1],['pointerout',0],['focusout',0]] as const)ui.addEventListener(kind_,e=>{
+ if(app.screen!=='yard'||mode!=='box')return
+ const k=(e.target as HTMLElement).closest<HTMLElement>('[data-hung]')?.dataset.hung;if(k&&k!=='slate')pointed=go?k as Hung:pointed===k?undefined:pointed
+})
+addEventListener('resize',()=>{if(app.screen==='yard'){made?.resized();app.lastView=0}})
+
+// For the tests: what stands where at the moment.
+export const peek=()=>({made,mode,life:now,hand:hands?.hand,showing,running,at,all})
