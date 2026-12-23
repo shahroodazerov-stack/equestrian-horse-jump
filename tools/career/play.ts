@@ -26,7 +26,7 @@ import * as N from '../../web/career/notice'
 import * as P from '../../web/career/plan'
 import type {Due,Plan} from '../../web/career/plan'
 import {chapterAt} from '../../content/season-shape'
-import {bank} from './purse'
+import {bank,type Bank} from './purse'
 
 export type Level='weak'|'fair'|'strong'
 // Chance of a rail at 1.20 m, pace above a quiet canter, chance of a stop and
@@ -36,7 +36,7 @@ export const skills:Record<Level,Skill>={
  weak:{rail:.07,gain:-.01,stop:.011,miss:.07,fall:.0022,eye:54},
  fair:{rail:.03,gain:.015,stop:.005,miss:.04,fall:.0010,eye:66},
  strong:{rail:.013,gain:.05,stop:.002,miss:.025,fall:.0005,eye:76}}
-export type At={career:K.Career,memory:Memory,show?:Show}
+export type At={career:K.Career,memory:Memory,show?:Show,bank?:Bank}
 export type On={
  plan?(plan:Plan,at:At):void          // a new plan, at the start of each chapter
  arrive?(at:At,show:Show,horses:number[]):void
@@ -108,7 +108,7 @@ const cap=(n:number,a:number,b:number)=>Math.min(b,Math.max(a,n))
 export function play(o:Options){
  const c=K.found({name:o.name??'Robin Sample',team:o.team??'BEL',rider:0,look:o.look??0,horse:o.horse??'Paperboat',hard:o.hard??1,seed:o.seed},o.extra),m:Memory=blank(),r=dice('human',o.seed,o.level),on=o.on??{},habits=new Map<number,Habit>()
  const habit=(id:number)=>{let h=habits.get(id);if(!h)habits.set(id,h=habitOf(o.seed,id));return h}
- const at=(show?:Show):At=>({career:c,memory:m,...(show?{show}:{})}),note=(more:Fact[])=>N.remember(m,c,more)
+ const at=(show?:Show):At=>({career:c,memory:m,bank:b,...(show?{show}:{})}),note=(more:Fact[])=>N.remember(m,c,more)
  // An action of the career, with everything that it changed written down.
  const act=<X>(does:()=>X,more:N.With={}):X=>{const a=N.still(c),x=does();note(N.changes(a,N.still(c),more));return x}
  // The account by today's rules, or by the table of content/money.ts.

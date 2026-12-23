@@ -72,13 +72,18 @@ export const quarter=6                    // weeks between two visits of the far
 // four horses on he works for nobody else, and with six he needs help.
 export const hours=(horses:number)=>horses<3?8:horses<4?20:40
 export const wage=(horses:number)=>Math.round(v('groom')*hours(horses)+(horses>5?v('second'):0))
-export type Bill={what:'wages'|'lease'|'feed'|'farrier'|'vet'|'cover',sum:number}
-// In the order in which they are paid. Wages first, whatever happens.
-export function bills(week:number,horses:number):Bill[]{
+export type Bill={what:'wages'|'lease'|'feed'|'farrier'|'vet'|'cover'|'upkeep',sum:number}
+// What was built has to be raked, watered, serviced and insured: this share of
+// its price every year. Without it a rider at the top runs out of worries in
+// the seventh year. Decided.
+export const keep=.09
+// In the order in which they are paid. Wages first, whatever happens. `built` is
+// what the yard has cost so far, `own` is true once it has been bought.
+export function bills(week:number,horses:number,built=0,own=false):Bill[]{
  return [
   {what:'wages',sum:wage(horses)},{what:'feed',sum:v('feed')*horses},
   ...(week%quarter===3?[{what:'farrier' as const,sum:v('farrier')*horses}]:[]),
-  {what:'vet',sum:v('routine')*horses},{what:'lease',sum:v('lease')},{what:'cover',sum:v('cover')*horses}]
+  {what:'vet',sum:v('routine')*horses},...(own?[]:[{what:'lease' as const,sum:v('lease')}]),{what:'cover',sum:v('cover')*horses},...(built?[{what:'upkeep' as const,sum:Math.round(built*keep/47)}]:[])]
 }
 export const total=(list:readonly Bill[])=>list.reduce((n,b)=>n+b.sum,0)
 // A visit that nobody planned. The chance is for one horse in one week. A horse
@@ -128,4 +133,5 @@ export const wishes:{id:string,name:string,cost:number,week?:number,does:string}
  {id:'pupil',name:'A pupil who rides',cost:0,week:Math.round(2299*12/52),does:'Works the horses that stay at home while you are away'},
  {id:'indoor',name:'Indoor school',cost:260000,does:'Work goes on from November to March. Fitness no longer falls in winter'},
  {id:'foal',name:'A foal from your own mare',cost:9000,week:32,does:'Three years in the field, then a horse that nobody has ridden before you'},
+ {id:'his',name:'A horse that Valentin rides',cost:1400000,does:'The best horse he has. He sells, if you ask him yourself'},
  {id:'own',name:'The yard, bought',cost:480000,does:'No lease, a field for the old ones, and nobody can give you notice'}]

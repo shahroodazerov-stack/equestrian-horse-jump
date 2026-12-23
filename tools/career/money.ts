@@ -9,18 +9,18 @@ import * as K from '../../web/career'
 import {play,type Level} from './play'
 import type {Account,Line} from './purse'
 
-export const lines:Line[]=['prize','lessons','rides','sponsors','federation','half','wages','feed','farrier','vet','lease','cover','road','stable','starts','horses','works']
+export const lines:Line[]=['prize','lessons','rides','sponsors','federation','half','wages','feed','farrier','vet','lease','cover','upkeep','road','stable','starts','horses','works','wishes']
 export type Run={level:Level,seed:number,cash:number[],years:Account[],low:number,rank:number[],rep:number[],horses:string[],wins:number[],left:number[],next:number[],dealer:number,catch:number,halves:number,visits:number,red:number,tops:number[]}
 // What is still to be had: every step of the yard, and the best horse there is.
-export function wanting(c:K.Career){
+export function wanting(c:K.Career,had:readonly string[]=[]){
  const y=c.state!,steps=K.works.flatMap(w=>w.cost.slice(K.step(y,w.id))),next=K.works.map(w=>w.cost[K.step(y,w.id)]).filter(n=>n>0),best=Math.max(...y.horses.map(h=>h.scope))
- return {left:steps.reduce((n,x)=>n+x,0)+(best<165?900000:0)+M.wishes.reduce((n,w)=>n+w.cost,0),next:Math.min(...next.filter(n=>n>c.cash),best<165?900000:480000)}
+ return {left:steps.reduce((n,x)=>n+x,0)+(best<165?900000:0)+M.wishes.filter(w=>!had.includes(w.id)).reduce((n,w)=>n+w.cost,0),next:Math.min(...[...next,...best<165?[900000]:[],...M.wishes.filter(w=>!had.includes(w.id)).map(w=>w.cost)].filter(n=>n>c.cash),Infinity)}
 }
 export function ride(level:Level,seed:number,seasons:number,money:'old'|'new'='new'):Run{
  const out:Run={level,seed,cash:[],years:[],low:0,rank:[],rep:[],horses:[],wins:[],left:[],next:[],dealer:0,catch:0,halves:0,visits:0,red:0,tops:[]}
  const r=play({level,seed,seasons,money,on:{
   week(_,at){if(at.career.cash<0)out.red++},
-  season(at){const c=at.career,y=c.state!,b=y.books.at(-1)!,w=wanting(c);out.rank.push(b.rank);out.wins.push(b.wins);out.rep.push(Math.round(y.rep));out.horses.push(y.horses.map(h=>h.grade+'/'+h.scope).join(' '));out.left.push(w.left);out.next.push(w.next);out.tops.push(Math.max(...y.log.filter(q=>q.s===b.s&&!places[q.p].land).map(q=>q.l),0))}}})
+  season(at){const c=at.career,y=c.state!,b=y.books.at(-1)!,w=wanting(c,at.bank?.wishes);out.rank.push(b.rank);out.wins.push(b.wins);out.rep.push(Math.round(y.rep));out.horses.push(y.horses.map(h=>h.grade+'/'+h.scope).join(' '));out.left.push(w.left);out.next.push(w.next);out.tops.push(Math.max(...y.log.filter(q=>q.s===b.s&&!places[q.p].land).map(q=>q.l),0))}}})
  out.cash=r.cash;out.years=r.bank.years.slice(0,seasons);out.low=r.bank.low;Object.assign(out,{dealer:r.bank.dealer,catch:r.bank.catch,halves:r.bank.halves,visits:r.bank.visits})
  return out
 }

@@ -36,10 +36,12 @@ export function fare(c:K.Career,s:Show,horses:number):Fare{
 }
 export const till:Till={
  trip:fare,fee:start,limit:M.limit,
- week:(y,week,horses,_,away)=>M.lessons(y.rep,away)-M.total(M.bills(week,horses))}
+ week:(y,week,horses,_,away)=>M.lessons(y.rep,away)-M.total(M.bills(week,horses,built(y)))}
 
-export type Line='prize'|'lessons'|'rides'|'sponsors'|'federation'|'half'|'wages'|'lease'|'feed'|'farrier'|'vet'|'cover'|'road'|'stable'|'starts'|'horses'|'works'
+export type Line='prize'|'lessons'|'rides'|'sponsors'|'federation'|'half'|'wages'|'lease'|'feed'|'farrier'|'vet'|'cover'|'upkeep'|'road'|'stable'|'starts'|'horses'|'works'|'wishes'
 export type Account=Partial<Record<Line,number>>
+// What the steps of the yard have cost that were built so far.
+export const built=(y:K.State)=>K.works.reduce((n,w)=>n+w.cost.slice(0,K.step(y,w.id)).reduce((a,b)=>a+b,0),0)
 // What a career calls in place of web/career.ts.
 export type Bank={
  table:'old'|'new',till:Till,years:Account[],low:number,
@@ -50,7 +52,7 @@ export type Bank={
  // Every purchase and sale, so that the account knows of it.
  deal<X>(c:K.Career,line:'horses'|'works',does:()=>X):X
  poor(c:K.Career):void                                    // before a week: what somebody without money does
- half?:{h:number,paid:number},halves:number,dealer:number,catch:number,visits:number}
+ wishes:string[],half?:{h:number,paid:number},halves:number,dealer:number,catch:number,visits:number}
 
 export function bank(kind:'old'|'new',seed:number):Bank{
  const book=():Account=>b.years.at(-1)!,put=(line:Line,n:number)=>{if(n)book()[line]=Math.round((book()[line]??0)+n)}
@@ -61,7 +63,7 @@ export function bank(kind:'old'|'new',seed:number):Bank{
  const sums=(c:K.Career,season:number)=>c.season===season?c.state!.sums:c.state!.books.at(-1)!.acc??{}
  let working=false,worn=new Set<number>()
  const b:Bank=kind==='old'?{
-  table:'old',till:rules,years:[{}],low:0,halves:0,dealer:0,catch:0,visits:0,poor(){},
+  table:'old',till:rules,years:[{}],low:0,wishes:[],halves:0,dealer:0,catch:0,visits:0,poor(){},
   arrive:(c,id,h)=>note(c,'road',()=>K.arrive(c,id,h)),enter:(c,h)=>note(c,'starts',()=>K.enter(c,h)),
   ridden(c,r){const y=c.state!,was=y.sums.sponsors??0,had=c.cash,v=K.ridden(c,r),firms=(y.sums.sponsors??0)-was;put('sponsors',firms);put('prize',c.cash-had-firms);return v},deal:(c,l,f)=>note(c,l,f),
   endWeek(c){
@@ -69,7 +71,7 @@ export function bank(kind:'old'|'new',seed:number):Bank{
    for(const [k,l] of [['lessons','lessons'],['sponsors','sponsors'],['federation','federation'],['keep','lease']] as const)put(l,(now[k]??0)-(was[k]??0))
    b.low=Math.min(b.low,c.cash);if(c.season>season)b.years.push({})
   }}:{
-  table:'new',till,years:[{}],low:0,halves:0,dealer:0,catch:0,visits:0,
+  table:'new',till,years:[{}],low:0,wishes:[],halves:0,dealer:0,catch:0,visits:0,
   deal:(c,l,f)=>note(c,l,f),
   arrive(c,id,horses){
    const s=showOf(c.season,id)!,t=fare(c,s,horses.length);if(t.cost&&c.cash-t.cost<M.limit)return 'Your account cannot cover the journey.'
@@ -98,6 +100,8 @@ export function bank(kind:'old'|'new',seed:number):Bank{
    if(c.cash<x.half.below&&y.horses.length===1&&!b.half){const h=y.horses[0],n=Math.round(K.valueOf(h)*x.half.share/100)*100;b.half={h:h.id,paid:n};b.halves++;pay(c,'half',n)}
    if(b.half&&!y.horses.some(h=>h.id===b.half!.h))b.half=undefined
    if(b.half&&c.cash>b.half.paid*x.half.back*1.8){pay(c,'half',-Math.round(b.half.paid*x.half.back/100)*100);b.half=undefined}
+   // Whoever has built everything goes on wishing.
+   if(K.works.every(w=>K.step(y,w.id)===w.cost.length))for(const w of M.wishes)if(!b.wishes.includes(w.id)&&c.cash>w.cost*1.4+60000){b.wishes.push(w.id);pay(c,'wishes',-w.cost)}
   },
   endWeek(c){
    const y=c.state!,season=c.season,week=y.week,away=!!y.visit,rep=y.rep,had={...y.sums},done=y.goals.filter(g=>g.done).length,horses=y.horses.map(h=>h.id)
@@ -105,7 +109,8 @@ export function bank(kind:'old'|'new',seed:number):Bank{
    lent(c,()=>K.endWeek(c))
    const now=sums(c,season),over=c.season>season,goals=(over?y.books.at(-1)!.goals:y.goals.filter(g=>g.done).length)-done
    pay(c,'lessons',M.lessons(rep,away));if(working){b.dealer++;pay(c,'rides',M.ways.dealer.sum)}
-   for(const q of M.bills(week,horses.length))pay(c,q.what==='wages'?'wages':q.what,-q.sum)
+   for(const q of M.bills(week,horses.length,built(y)+M.wishes.filter(w=>w.id==='indoor'&&b.wishes.includes(w.id)).reduce((n,w)=>n+w.cost,0),b.wishes.includes('own')))pay(c,q.what,-q.sum)
+   for(const w of M.wishes)if(w.week&&b.wishes.includes(w.id))pay(c,'wages',-w.week)
    for(const id of horses){const r=dice(seed,'vet',season,week,id);if(r()<M.trouble.week*(worn.has(id)?M.trouble.tired:1)){b.visits++;pay(c,'vet',-Math.round((M.trouble.from+(M.trouble.to-M.trouble.from)*r()**2)/10)*10)}}
    pay(c,'sponsors',((now.sponsors??0)-(had.sponsors??0))*M.firms);for(let i=0;i<goals;i++)pay(c,'federation',M.reward(rep))
    worn=new Set();working=false
