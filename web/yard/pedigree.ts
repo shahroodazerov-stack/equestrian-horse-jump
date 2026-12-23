@@ -90,10 +90,11 @@ export function kinship(a:string,b:string,own:Register={},deep=4):number{
 export const inbreeding=(sire:string,dam:string,own:Register={},generations=5)=>kinship(sire,dam,own,generations-1)
 export const inbredOf=(key:string,own:Register={})=>{const [s,d]=parentsOf(key,own);return inbreeding(s,d,own)}
 
-// What it costs. Two large studies found nothing at low values and fewer foals
-// beyond: Finnhorses from 7.5 per cent on, trotters from 15. So the first six
-// per cent are free, and after that it grows steadily. How much strength and
-// courage go with it is ours.
+// What it costs. In 66,000 Finnish matings there was nothing at low values and
+// fewer foals beyond: Finnhorses from 7.5 per cent on, trotters from 15. So the
+// first six per cent are free, and after that it grows steadily. How much
+// strength and courage go with it is ours. Sairanen and others, Animal 2009,
+// https://resolve.cambridge.org/core/journals/animal/article/effects-of-inbreeding-and-other-genetic-components-on-equine-fertility/4F1F7BEF4D16ECA9C9D8644B62498134
 export const freeOf=.0625
 export type Cost={f:number,strength:number,stamina:number,courage:number,size:number,fertile:number,says:string}
 export function costOf(f:number):Cost{
