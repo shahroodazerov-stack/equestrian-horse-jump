@@ -4,6 +4,7 @@ several sides, so that a full stand costs two triangles a head.
     crowd.py DATA OUT [seated standing rail]    the three sheets
     crowd.py DATA OUT seated:22,24 rail:22      a few people again in sheets already made
     crowd.py DATA OUT.png --proof seated        everyone once, to look at
+    crowd.py DATA web/people/crowd-necks.ts --necks   where heads part from shoulders
 
 DATA holds the MakeHuman packs: sys and packs (CC0), ccby (CC BY, credited in
 docs/assets.md). Read the licence line of every garment: some that come with
@@ -111,7 +112,7 @@ class Person:
         self.parts, self.hide = [], set()
         for w in spec['wear']:
             w = w if isinstance(w, dict) else dict(name=w)
-            if w['name'] == 'robe': self.robe(**{k: q for k, q in w.items() if k != 'name'})
+            if w['name'] in ('robe', 'vest'): self.sewn(shape=w['name'], **{k: q for k, q in w.items() if k != 'name'})
             else: self.wear(**w)
         q = lib.group == 'body'; f, ft = lib.faces[q], lib.ft[q]
         gone = np.zeros(len(h.v), bool); gone[list(self.hide)] = True
@@ -156,21 +157,24 @@ class Person:
             y = v[np.unique(f), 1]; fold = 0. if alpha or y.max() - y.min() < .25 or 'shoes' in name or 'hair' in self.closet.folder(name) else .006
         self.piece(v, f, a['vt'], ft, a['W'], t, mask, alpha=alpha, fold=fold, quilt=quilt)
 
-    def robe(self, colour, mask=0., loose=.03, fold=.006):
-        """A long robe with sleeves, cut from the suit and skirt that come with the base figure."""
+    def sewn(self, shape, colour, mask=0., loose=.03, fold=.006, quilt=0.):
+        """A long robe with sleeves, or a padded vest, cut from the suit and skirt that come with the base figure."""
         lib = self.lib; W = lib.W; v = self.h.v.copy(); own = W.argmax(1); names = np.array(lib.bones); part = names[own]
         pick = lambda g: lib.faces[lib.group == g]
         arm = np.char.startswith(part, 'upperarm') | np.char.startswith(part, 'lowerarm'); hand = np.isin(part, [n for n in names if n.startswith(('hand', 'thumb', 'index', 'middle', 'ring', 'pinky'))])
         head = np.isin(part, ('neck_01', 'head')); suit = pick('helper-tights'); y = v[:, 1]
         suit = suit[(y[suit].min(1) > -.03) & ~hand[suit].all(1) & ~(head[suit].all(1) & (y[suit].min(1) > self.rest['neck_01'][1] + .045))]
-        f = np.concatenate([suit, pick('helper-skirt')]); tri = np.concatenate([f[:, [0, 1, 2]], f[:, [0, 2, 3]]]); n = normals(v, tri)
+        if shape == 'vest':                                # to the hip, off at the shoulder seam, with a collar
+            x = np.array([b.startswith(('upperarm', 'lowerarm')) for b in lib.bones]); sleeve = W[:, x].sum(1); suit = suit[(sleeve[suit].mean(1) < .55) & (y[suit].min(1) > -.045)]
+        f = suit if shape == 'vest' else np.concatenate([suit, pick('helper-skirt')]); tri = np.concatenate([f[:, [0, 1, 2]], f[:, [0, 2, 3]]]); n = normals(v, tri)
         # Sleeves widen to the wrist. The cloth hangs over chest and back and does not follow them.
         out = np.full(len(v), loose); a = arm & (W.max(1) > .3)
         for s, _ in SIDES:
             e, w = self.rest['lowerarm_' + s], self.rest['hand_' + s]; t = np.clip(((v - e) @ (w - e)) / ((w - e) @ (w - e)), 0, 1.1); k = a & np.char.endswith(part, '_' + s); out[k] = loose * (.8 + .9 * t[k])
         skirt = np.unique(pick('helper-skirt')); out[skirt] += .007; v = v + n * out[:, None]; tall = v[skirt, 1].copy(); e = np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 3]], f[:, [3, 0]]]); e = np.concatenate([e, e[:, ::-1]]); deg = np.maximum(np.bincount(e[:, 0], minlength=len(v)), 1)[:, None]
-        for _ in range(9):
+        for _ in range(9 if shape == 'robe' else 4):
             m = np.stack([np.bincount(e[:, 0], v[e[:, 1], c], len(v)) for c in range(3)], 1) / deg; m[np.bincount(e[:, 0], minlength=len(v)) == 0] = 0; k = np.bincount(e[:, 0], minlength=len(v)) > 0; v[k] = .5 * v[k] + .5 * m[k]
+        if shape == 'vest': return self.piece(v, f, np.zeros((1, 2)), np.zeros_like(f), W, np.dstack([np.broadcast_to(hexa(colour), (4, 4, 3)), np.ones((4, 4))]).astype('f4'), mask, fold=fold, quilt=quilt)
         v[skirt, 1] = tall; low = tall.min(); hem = self.floor + .07; k = v[:, 1] < 0; v[k, 1] *= hem / low
         body = np.unique(lib.faces[lib.group == 'body']); under = ~hand & ~head & ~np.char.startswith(part, 'foot') & ~np.char.startswith(part, 'ball') & (y > self.floor + .10)
         self.hide.update(body[under[body]].tolist()); t = PLAIN.copy(); t[..., :3] = hexa(colour)
@@ -203,6 +207,9 @@ class Person:
         R['neck_01'] = axis(y, (twist + yaw) * .5) @ axis(z, lean * .55 + nod * .4); R['head'] = axis(y, twist + yaw) @ axis(z, nod)
         M = self.matrices(R); at = lambda b, p: (M[b] @ np.append(p, 1))[:3]
         eye = at('head', (self.J('l-eye') + self.J('r-eye')) / 2); T = R['spine_03']; self.eye = eye; self.gaze = R['head']
+        # Where the head may be parted from the shoulders, unless a hand or a veil is in the way.
+        high = {'phone', 'raise', 'tele', 'lens', 'head', 'mouth', 'clapup', 'shade', 'over'} & set((arms,) if isinstance(arms, str) else arms) or any(w['name'] == 'elvs_charity_veil1' for w in self.spec['wear'])
+        global NECK; NECK = None if high else (1.3 * at('neck_01', rest['neck_01']) - .3 * at('head', rest['head']), twist + yaw)
         for s, k in SIDES:
             a, b, c = (rest[n + '_' + s] for n in ('thigh', 'calf', 'foot'))
             if legs == 'sit':
@@ -444,7 +451,7 @@ def top(kind, male, under=0xe9e7e0):
     if kind == 'coat': return [cloth('janexx_old_female_sweater', colour=under, mask=0., push=.003), cloth('mindfront_cardigan_long_open_front', push=.026, tex=PLAIN, fold=.007)]
     if kind == 'gilet':
         inner = dict(name='elvs_male_shirt_untucked_bd1', colour=under, push=.003) if male else dict(name='janexx_old_female_sweater', colour=under, push=.002)
-        return [inner, cloth('toigo_keyhole_tank_top', push=.030, tex=PLAIN, fold=.004, quilt=.011)]
+        return [inner, cloth('vest', loose=.030, fold=.004, quilt=.012)]
     if kind == 'suit': return [dict(name='mindfront_m_suit_01', push=.002)] if male else [dict(name='toigo_female_suit_2', colour=under, keep=0.)]
     if kind == 'tweed': return [dict(name='male_elegantsuit01', colour=0x6a5f4c, keep=.25)]
     if kind == 'thobe': return [cloth('robe')]
@@ -536,8 +543,8 @@ STANDING = [
     ('m', 33, 'c', .5, 'short02', DARK, 'tee', 'beige', 'cap', None, 'raise', .0, 'M'),
     ('f', 25, 'c', .4, 'ponytail01', FAIR, 'tuck', 'dark', '', None, 'raise', .1, 'M'),
     ('m', 41, 'b', .5, 'short01', DARK, 'shirt', 'black', '', None, 'raise', .0, 'M'),
-    ('f', 37, 'c', .4, 'ponytail01', DARK, ('polo', 0x2a2d33, 0x355c80), 'black', 'cap', None, 'tele', 0, 'J'),
-    ('m', 45, 'c', .6, 'short03', STEEL, ('polo', 0xbdb7a9, 0x355c80), 'khaki', 'capw', None, 'tele', 0, 'J'),
+    ('f', 37, 'c', .4, 'ponytail01', DARK, ('polo', 0x2a2d33, 0x33475c), 'black', 'cap', None, 'tele', 0, 'J'),
+    ('m', 45, 'c', .6, 'short03', STEEL, ('polo', 0xbdb7a9, 0x33475c), 'khaki', 'capw', None, 'tele', 0, 'J'),
     ('m', 34, 'b', .5, 'short01', DARK, ('polo', 0x34383f, 0x6f6a5c), 'black', 'cap', None, 'tele', 0, 'J'),
     ('m', 50, 'c', .5, 'short04', STEEL, ('polo', 0x22304a, 0), 'beige', 'cap', None, 'behind', 0, 'J'),
     ('f', 31, 'c', .4, 'ponytail01', BROWN, ('polo', 0x22304a, 0), 'beige', 'cap', 'sun', ('hang', 'hip'), 0, 'J'),
@@ -615,11 +622,12 @@ def finish(sheet, out, name):
     from scipy.ndimage import distance_transform_edt as edt
     a = sheet[..., 3]; idx = edt(a < .35, return_distances=False, return_indices=True); full = sheet[idx[0], idx[1]]
     rgb = np.dstack([srgb(full[..., :3]), a]); Image.fromarray((rgb * 255 + .5).astype('u1'), 'RGBA').save(f'{out}/{name}.webp', quality=84, method=6, exact=True)
-    n = full[..., 4:8].copy(); H, W = a.shape; n = n.reshape(H // 2, 2, W // 2, 2, 4).mean((1, 3)); n[..., :3] /= np.linalg.norm(n[..., :3], axis=2, keepdims=True) + 1e-6
+    n = full[..., 4:8].copy(); H, W = a.shape; wash = n[..., 3].reshape(H // 2, 2, W // 2, 2).max((1, 3)); n = n.reshape(H // 2, 2, W // 2, 2, 4).mean((1, 3)); n[..., :3] /= np.linalg.norm(n[..., :3], axis=2, keepdims=True) + 1e-6
     # The mask of the cloth travels in the alpha channel, which stays exact: a blurred
-    # one lets the white of the cloth through. It keeps to the upper half, so that no
+    # one lets the white of the cloth through. For the same reason a cell of four counts
+    # as cloth when any of them is. It keeps to the upper half, so that no
     # decoder can lose the slopes beneath it.
-    Image.fromarray((np.dstack([n[..., 0] * .5 + .5, n[..., 1] * .5 + .5, np.full(n.shape[:2], .5), .5 + .5 * n[..., 3]]) * 255 + .5).astype('u1'), 'RGBA').save(f'{out}/{name}-relief.webp', quality=88, method=6, exact=True)
+    Image.fromarray((np.dstack([n[..., 0] * .5 + .5, n[..., 1] * .5 + .5, np.full(n.shape[:2], .5), .5 + .5 * wash]) * 255 + .5).astype('u1'), 'RGBA').save(f'{out}/{name}-relief.webp', quality=88, method=6, exact=True)
     print(name, [os.path.getsize(f'{out}/{name}{e}.webp') // 1024 for e in ('', '-relief')], 'KB')
 
 
@@ -678,10 +686,31 @@ def proof(data, out, kind, n):
     Image.fromarray((srgb(S) * 255).astype('u1')).save(out)
 
 
+def necks(data, out):
+    """The neck in every picture, across and up in parts of the cell, and which way the face is turned."""
+    import base64
+    global picture, shade
+    def shade(*a): pass
+    def picture(parts, az, el, w, h, scale, base):
+        if NECK is None: return np.array([.5, 2, 0])
+        D = np.array([np.cos(el) * np.cos(az), np.sin(el), np.cos(el) * np.sin(az)]); X = unit(np.cross([0, 1., 0], D)); Y = np.cross(D, X); q, turn = NECK
+        return np.array([.5 + q @ X * scale / w, (q @ Y + base) * scale / h, turn])
+    rows, start = [], {}
+    for kind in ('seated', 'standing', 'rail'):
+        start[kind] = len(rows)
+        for i in range(people_in(kind)):
+            o = job((data, kind, i))[1]
+            if kind == 'rail' and i >= len(RAIL): o = [np.array([.5, 2, 0])] * 8
+            rows += o
+    text = base64.b64encode((np.array(rows) * 8192).round().astype('<i2').tobytes()).decode()
+    open(out, 'w').write(f'// The neck in every picture of the public: across, up, and the turn of the\n// face, in 1/8192. Written by tools/assets/people/crowd.py --necks.\nexport const neckAt={json.dumps(start).replace(chr(34), "").replace(" ", "")}\nexport const necks=\'{text}\'\n'); print(len(rows), start, len(text))
+
+
 def main():
     from multiprocessing import Pool
     data, out = sys.argv[1:3]
     if len(sys.argv) > 4 and sys.argv[3] == '--proof': return proof(data, out, sys.argv[4], people_in(sys.argv[4]))
+    if '--necks' in sys.argv: return necks(data, out)
     os.makedirs(out, exist_ok=True)
     for kind, n, cw, ch, cols, size in (('seated', people_in('seated'), 128, 176, 32, (4096, 4096)), ('standing', people_in('standing'), 128, 256, 16, (4096, 2048)), ('rail', people_in('rail'), 128, 256, 16, (4096, 2048))):
         ask = {a.split(':')[0]: a.split(':')[1:] for a in sys.argv[3:]}

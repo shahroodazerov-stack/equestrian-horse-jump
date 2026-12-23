@@ -7,6 +7,7 @@ import {stops} from '../content/circuit'
 import type {Course} from '../content/courses'
 import {crowdLight,openness,shadowOf} from './people/crowd-light'
 import {feel,type Happened} from './people/crowd-mood'
+import {neckAt,necks} from './people/crowd-necks'
 import {crush,invite,pairFrom,type Guest} from './people/crowd-parties'
 
 export type Person={x:number,y:number,z:number,yaw:number,size:number,phase:number,shade:number,
@@ -21,6 +22,15 @@ export function attend(o:T.Object3D,at:T.Vector3,yaw:number,more:Partial<Person>
  o.updateWorldMatrix(true,false)
  const p=at.clone().applyMatrix4(o.matrixWorld),f=new T.Vector3(Math.sin(yaw),0,Math.cos(yaw)).transformDirection(o.matrixWorld)
  roster.push({x:p.x,y:p.y,z:p.z,yaw:Math.atan2(f.x,f.z),size:1,phase:0,shade:1,...more})
+}
+// Where the head parts from the shoulders in every picture.
+let parting:T.DataTexture|undefined
+function neckTable(){
+ if(parting)return parting
+ const raw=atob(necks),bytes=Uint8Array.from(raw,c=>c.charCodeAt(0)),whole=new Int16Array(bytes.buffer),n=whole.length/3,data=new Float32Array(64*Math.ceil(n/64)*4)
+ for(let i=0;i<n;i++)for(let k=0;k<3;k++)data[i*4+k]=whole[i*3+k]/8192
+ parting=new T.DataTexture(data,64,data.length/256,T.RGBAFormat,T.FloatType);parting.needsUpdate=true
+ return parting
 }
 type Sheet={colour:T.Texture,relief:T.Texture}
 type Kind='seated'|'standing'|'rail'
@@ -89,21 +99,28 @@ function cards(kind:Kind,list:Guest[],live:Live,low:boolean,throws=true){
  const m=low?new T.MeshLambertMaterial({color:0xffffff}):new T.MeshStandardMaterial({color:0xffffff,roughness:.86})
  m.side=T.DoubleSide
  m.onBeforeCompile=shader=>{
-  Object.assign(shader.uniforms,live,{people:{value:sheet.colour},relief_:{value:sheet.relief}})
-  shader.vertexShader=common(kind)+acting+'attribute vec3 cloth;varying vec4 frame;varying vec3 wash,across,ahead;varying vec3 swap;varying vec4 around;vec4 cellAt;float pose_,up_;\n'+shader.vertexShader
+  Object.assign(shader.uniforms,live,{people:{value:sheet.colour},relief_:{value:sheet.relief},neckTable:{value:neckTable()}})
+  shader.vertexShader=common(kind)+acting+'attribute vec3 cloth;uniform sampler2D neckTable;varying vec2 on_;varying vec4 body_,head_,shift_;varying vec3 wash,across,ahead;varying vec4 swap;varying vec3 nape;varying vec4 around;float pose_,up_;\nvec3 neckOf(float k){int i=int(k+.5)+'+neckAt[kind]+';return texelFetch(neckTable,ivec2(i%64,i/64),0).xyz;}\n'+shader.vertexShader
    .replace('#include <beginnormal_vertex>',`
     vec3 facing=vec3(sin(place.w),0.,cos(place.w)),right=vec3(-facing.z,0.,facing.x);
     vec3 eye=cameraPosition-place.xyz;eye.y=0.;eye=normalize(eye);
     vec2 horse=ride.xz-place.xz;float gap=length(horse),flip=sign(trait.z);
     // Heads and shoulders come round after the horse, all of them in the approach.
     float seen=atan(dot(horse,right.xz),dot(horse,facing.xz)),keen=mix(.30+.55*fract(trait.y*4.7),.94+.12*fract(trait.y*4.7),mood.x);
-    float follow=clamp(seen,-1.25,1.25)*${seated?'.66':'.80'}*trait.w*keen*smoothstep(150.,35.,gap)+.055*(1.-mood.x)*sin(ride.y*.7+trait.y*9.);
-    float a=atan(dot(eye,right),dot(eye,facing))-follow;a=(mod(a+3.14159265,6.2831853)-3.14159265)*flip;
+    pose_=act(up_);float first=${seated?'trait.x<27.5?trait.x*25.+pose_*5.:700.+(trait.x-28.)*5.':'trait.x*8.'};${seated?'if(trait.x>27.5)pose_=0.;':''}
+    // The shoulders give way a little and the head does the rest. Where a hand or
+    // a veil joins the two, the whole person turns.
+    vec3 n0=neckOf(first);float whole=step(1.5,n0.y),reach=trait.w*keen*smoothstep(150.,35.,gap),idle=.055*(1.-mood.x)*sin(ride.y*.7+trait.y*9.);
+    float aim=clamp(seen,-1.3,1.3),turned=aim*mix(.24,${seated?'.66':'.80'},whole)*reach+idle,view=atan(dot(eye,right),dot(eye,facing));
+    float rest_=-n0.z*flip,gaze=turned+clamp(mix(rest_,aim-turned,min(1.,reach)),-1.02,1.02);
+    float a=(mod(view-turned+3.14159265,6.2831853)-3.14159265)*flip,h=(mod(view-gaze+3.14159265,6.2831853)-3.14159265)*flip-n0.z;
     across=normalize(cross(vec3(0.,1.,0.),eye));ahead=eye;
-    pose_=act(up_);
-    ${seated?`float turn=clamp(a/.50615+2.,0.,4.),i0=min(3.,floor(turn)),i1=i0+1.,w=turn-i0,first=trait.x<27.5?trait.x*25.+pose_*5.:700.+(trait.x-28.)*5.;if(trait.x>27.5)pose_=0.;`
-     :`float turn=mod(a/.785398+8.,8.),i0=floor(turn),i1=mod(i0+1.,8.),w=turn-i0,first=trait.x*8.;`}
-    swap=vec3(smoothstep(.22,.78,w),flip,lit.x);cellAt=vec4(cellOf(first+i0),cellOf(first+i1));
+    ${seated?`float turn=clamp(a/.50615+2.,0.,4.),i0=min(3.,floor(turn)),i1=i0+1.,w=turn-i0,turnH=clamp(h/.50615+2.,0.,4.),j0=min(3.,floor(turnH)),j1=j0+1.,wH=turnH-j0;`
+     :`float turn=mod(a/.785398+8.,8.),i0=floor(turn),i1=mod(i0+1.,8.),w=turn-i0,turnH=mod(h/.785398+8.,8.),j0=floor(turnH),j1=mod(j0+1.,8.),wH=turnH-j0;`}
+    w=smoothstep(.22,.78,w);wH=smoothstep(.22,.78,wH);
+    swap=vec4(w,flip,lit.x,wH);body_=vec4(cellOf(first+i0),cellOf(first+i1));head_=vec4(cellOf(first+j0),cellOf(first+j1));
+    vec2 stem=mix(neckOf(first+i0).xy,neckOf(first+i1).xy,w),s0=neckOf(first+j0).xy-stem,s1=neckOf(first+j1).xy-stem;
+    shift_=vec4(s0.x,-s0.y,s1.x,-s1.y);nape=vec3(stem,whole);
     wash=cloth;
     vec3 objectNormal=eye;`)
    .replace('#include <begin_vertex>',`
@@ -115,14 +132,21 @@ function cards(kind:Kind,list:Guest[],live:Live,low:boolean,throws=true){
     vec3 transformed=place.xyz+eye*${shape.push.toFixed(3)}+facing*(stands*.16+upper*bow)+right*(lit.w*max(0.,high_))+across*(position.x*metres.x*size+upper*.006*breath)
      +vec3(0.,high_*size+upper*(.004*breath-.035*bad+.02*mood.y)-stands*(1.-min(1.,up_))*.42+max(0.,up_-1.),0.);
     around=vec4(lit.y,lit.z,high_,distance(cameraPosition,place.xyz));
-    vec2 on=vec2(flip<0.?1.-uv.x:uv.x,1.-uv.y);frame=vec4(cellAt.xy+on*CELL,cellAt.zw+on*CELL);`)
-  shader.fragmentShader='uniform sampler2D people,relief_;varying vec4 frame;varying vec3 wash,across,ahead;varying vec3 swap;vec3 form;\n'+crowdLight+'\n'+shader.fragmentShader
+    vec2 on=vec2(flip<0.?1.-uv.x:uv.x,1.-uv.y);on_=on;`)
+  shader.fragmentShader=`#define CELL vec2(${shape.cell})
+uniform sampler2D people,relief_;varying vec2 on_;varying vec4 body_,head_,shift_;varying vec3 wash,across,ahead;varying vec4 swap;varying vec3 nape;vec3 form;
+${crowdLight}
+`+shader.fragmentShader
    .replace('#include <map_fragment>',`
-    vec4 c0=texture2D(people,vec2(frame.x,1.-frame.y)),c1=texture2D(people,vec2(frame.z,1.-frame.w));
-    float solid=mix(c0.a,c1.a,swap.x);
+    // Above the nape the picture comes from where the head is looking.
+    bool head=nape.z<.5&&1.-on_.y>nape.y+.10*abs(on_.x-nape.x);
+    vec2 p0=clamp(head?on_+shift_.xy:on_,.004,.996),p1=clamp(head?on_+shift_.zw:on_,.004,.996),dx=dFdx(on_)*CELL,dy=dFdy(on_)*CELL;dx.y=-dx.y;dy.y=-dy.y;
+    vec2 u0=(head?head_.xy:body_.xy)+p0*CELL,u1=(head?head_.zw:body_.zw)+p1*CELL;u0.y=1.-u0.y;u1.y=1.-u1.y;float w_=head?swap.w:swap.x;
+    vec4 c0=textureGrad(people,u0,dx,dy),c1=textureGrad(people,u1,dx,dy);
+    float solid=mix(c0.a,c1.a,w_);
     float edge=clamp((solid-.5)/max(fwidth(solid),.08)+.5,0.,1.);if(edge<.5)discard;
-    float t0=(1.-swap.x)*(c0.a+1e-3),t1=swap.x*(c1.a+1e-3);float share=t1/(t0+t1);
-    vec3 r_=mix(texture2D(relief_,vec2(frame.x,1.-frame.y)).rga,texture2D(relief_,vec2(frame.z,1.-frame.w)).rga,share);r_.z=smoothstep(.58,.86,r_.z);
+    float t0=(1.-w_)*(c0.a+1e-3),t1=w_*(c1.a+1e-3);float share=t1/(t0+t1);
+    vec3 r_=mix(textureGrad(relief_,u0,dx,dy).rga,textureGrad(relief_,u1,dx,dy).rga,share);r_.z=smoothstep(.54,.80,r_.z);
     form=vec3(r_.xy*2.-1.,0.);form.z=sqrt(max(.05,1.-dot(form.xy,form.xy)));form.x*=swap.y;
     vec3 body=mix(c0.rgb,c1.rgb,share)*mix(vec3(.88),wash,r_.z)*swap.z;
     // Air and distance take the colour out before they take the light.
@@ -172,6 +196,19 @@ function shadows(list:Guest[],sun:T.Vector3,strength:number,kind:Kind){
  const mesh=new T.Mesh(g,m);mesh.name='Public shadows';mesh.frustumCulled=false;mesh.renderOrder=1
  return mesh
 }
+// Feet darken the ground they stand on, whatever the sun does.
+function footing(list:Guest[]){
+ const g=new T.InstancedBufferGeometry()
+ g.setAttribute('position',new T.Float32BufferAttribute([-1,0,-1,1,0,-1,-1,0,1,1,0,1],3));g.setIndex([0,2,1,1,2,3])
+ g.setAttribute('place',new T.InstancedBufferAttribute(new Float32Array(list.flatMap(p=>[p.x,p.y,p.z,(p.sheet==='rail'&&p.who!>=pairFrom?.62:.36)*p.size])),4));g.setAttribute('turn',new T.InstancedBufferAttribute(new Float32Array(list.map(p=>p.yaw)),1));g.instanceCount=list.length
+ const m=new T.ShaderMaterial({transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,
+  vertexShader:`attribute vec4 place;attribute float turn;varying vec2 on;
+   void main(){on=position.xz;float c=cos(turn),s=sin(turn);vec2 q=vec2(position.x*place.w,position.z*.27);gl_Position=projectionMatrix*viewMatrix*vec4(place.xyz+vec3(q.x*c+q.y*s,.014,-q.x*s+q.y*c),1.);}`,
+  fragmentShader:'varying vec2 on;void main(){float d=max(0.,1.-dot(on,on));gl_FragColor=vec4(.012,.013,.018,.56*d*d);}'})
+ m.userData.emitter=true
+ const mesh=new T.Mesh(g,m);mesh.name='Public footing';mesh.frustumCulled=false;mesh.renderOrder=1
+ return mesh
+}
 // A few people who leave their place. Write to `place` and mark it for upload.
 export function walkers(sc:T.Object3D,list:Person[],low:boolean){
  const mesh=cards('standing',list.map(p=>({...p,sheet:'standing' as const,cloth:0xcfccc3,mirror:false,tilt:0,packed:0,sky:1})),calm(),low,false)
@@ -194,7 +231,7 @@ export function crowd(sc:T.Scene,people:Person[],course:Course|undefined,low:boo
  const list=invite(people,course),live=calm(),fixed=!!sc.getObjectByName('Distant shadow'),seat=stops[course?.circuit?.site??0].seat,tint=new T.Color(seat)
  crush(list);const above=openness(sc,list)
  // Light bounced off the floodlit ring reaches faces the masts miss.
- if(course?.night)for(const p of list)p.shade*=1.5
+ if(course?.night)for(const p of list)p.shade*=stops[course.circuit?.site??0].scene==='crescent'?1.25:.92
  live.seatGlow.value.set(tint.r,tint.g,tint.b);live.beamed.value=fixed?0:1
  for(const kind of ['seated','standing','rail'] as const){
   const some=list.filter(p=>p.sheet===kind);if(!some.length)continue
@@ -202,6 +239,7 @@ export function crowd(sc:T.Scene,people:Person[],course:Course|undefined,low:boo
   // Where no fixed shadow map covers the ground, lay the picture there.
   if(kind!=='seated'&&!fixed&&sun&&sun.y>.04&&strength>0)sc.add(shadows(some.filter(p=>p.shade>.7),sun,strength,kind))
  }
+ const upright=list.filter(p=>p.sheet!=='seated');if(upright.length&&!low)sc.add(footing(upright))
  const soul=feel(course)
  return Object.assign((s:Float32Array,touchdown=Infinity)=>{
   live.ride.value.set(s[1],s[0]/120,-s[2],0)

@@ -55,10 +55,10 @@ const amount=(kit:string,t:number)=>{
  const s=Math.max(0,Math.min(1,1.62-.72*t)),w=Math.max(0,Math.min(1,(t-1.55)/1.1)),m=Math.max(0,Math.min(1,t*.62))*(1-.45*w)
  return Math.max(kit.includes('S')?s:0,kit.includes('M')?m:0,kit.includes('W')?w:0)
 }
-// How often each figure comes to this show.
+// How often each figure comes to this show. Sun hats stay at home at night.
 export function guestList(kits:string[],c?:Course){
  const p=placeOf(c),t=coolness(c),mix={g:0,a:.05,b:.06,...p.who},n={a:0,b:0,g:0,o:0}
- const kind=(k:string)=>k.includes('G')?'g':k.includes('a')?'a':k.includes('b')?'b':'o',raw=kits.map(k=>k.includes('G')?1:amount(k,t)*(k.includes('K')?0:k.includes('F')?.55:k.includes('h')?.35+1.6*(p.brim??0):1))
+ const kind=(k:string)=>k.includes('G')?'g':k.includes('a')?'a':k.includes('b')?'b':'o',raw=kits.map(k=>k.includes('G')?1:amount(k,t)*(k.includes('K')?0:k.includes('F')?.55:k.includes('h')?(.35+1.6*(p.brim??0))*(c?.night?.12:c?.circuit?.hour==='evening'?.5:1):1))
  raw.forEach((v,i)=>n[kind(kits[i])]+=v)
  const rest=1-mix.g-mix.a-mix.b,to={g:mix.g,a:mix.a,b:mix.b,o:Math.max(0,rest)}
  return raw.map((v,i)=>{const k=kind(kits[i]);return n[k]?v/n[k]*to[k]:0})
