@@ -31,8 +31,12 @@ const act=(p,a)=>p.locator(`[data-act="${a}"]`).first().click()
 const at=p=>p.evaluate(()=>document.activeElement?.dataset?.act||document.activeElement?.dataset?.pref||document.activeElement?.dataset?.step||'')
 const heading=p=>p.locator('h1,h2').first().innerText()
 const tap=async(p,i)=>{
- await p.evaluate(i=>{pad.connected=true;pad.buttons[i]={pressed:true,value:1}},i);await p.waitForTimeout(60)
- await p.evaluate(i=>{pad.buttons[i]={pressed:false,value:0}},i);await p.waitForTimeout(60)
+ // The game reads a pad once a frame. Hold and release for two frames at
+ // least, or a busy machine never sees the press.
+ for(const down of [true,false]){
+  await p.evaluate(([i,down])=>{pad.connected=true;pad.buttons[i]={pressed:down,value:+down};return new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))},[i,down])
+  await p.waitForTimeout(60)
+ }
 }
 // Nothing runs off the page or under the footer, and every control in sight
 // can be reached with the arrows.
