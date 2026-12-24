@@ -44,7 +44,7 @@ export const wrong:Record<Manner3,Record<Sort,Line>>={
  friend:{
   thing:()=>tr`Followed the lead horse and did not look.`,
   way:()=>tr`Pushed past the lead horse and got stuck.`,
-  skin:()=>tr`Chewed the lead horse’s tail, stood for nothing.`},
+  skin:()=>tr`Did not stand still behind the lead horse.`},
  again:{
   thing:()=>tr`Bored after the second time.`,
   way:()=>tr`Stopped going in after the third time.`,
