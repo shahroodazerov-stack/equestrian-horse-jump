@@ -26,7 +26,7 @@ type Job={ride:Ride,shot:Shot,turn:number,print:Print}
 let queue:Job[]=[],ring:unknown,now_:{job:Job,steps:ReturnType<typeof develop>,scale:number}|undefined,timer=0,made=0
 // For the pictures of a test, where nobody waits and the processor draws.
 export const trial={always:false,get left(){return queue.length+(now_?1:0)}}
-const able=()=>!!app.view&&(!app.view.software||trial.always)&&!!app.view.scene
+const able=()=>!!app.view&&(!app.view.software||trial.always)&&!!app.view.scene?.children
 
 // What the round was, out of the class that is being ridden. Asked before the result is
 // written, because the ticket is gone afterwards.
