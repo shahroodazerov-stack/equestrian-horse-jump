@@ -46,20 +46,20 @@ export function* search(course:Course,want:Want,mount:Mount,look:Look,seed:numbe
  if(want.status||!(want.time>0))return
  const r=dice('watch',seed,course.id),version=more.version??measured,who=saddle(version),c:Course=look?{...course,entry:look}:course,way=walk(course),len=want.from===undefined?course.len:way.at[way.at.length-1]-way.stops[want.from].at
  const goal=len/want.time,gates=course.g.flatMap((g,i)=>g.k===1&&!g.alt?[i]:[]),rails=Math.floor(want.faults/4)
- let best:Found|undefined,off=0,n=0,sum=0
+ let best:Found|undefined,off=0,n=0,sum=0;yield
  for(let k=0;k<tries;k++){
   // The first tries ride as planned. Later ones look a little to both sides.
   const fast=Math.min(2,Math.max(-1.2,(goal-quiet-off)/answers+(k<2?0:.09*(r()-.5)*Math.min(4,k/4))))
-  const run=new Run(more.core,c,0,packAssists(who.help),0,0,undefined,{version,mount,ground:more.ground}),rider=new Rider(course,who,Math.floor(r()*1e9),fast)
+  const run=new Run(more.core,c,0,packAssists(who.help),0,0,undefined,{version,mount,ground:more.ground}),rider=new Rider(course,who,Math.floor(r()*1e9),fast);yield
   // As many mistakes as there are rails on the sheet. The sheet doesn't say at which fence.
   const slips=new Set<number>();while(slips.size<Math.min(rails,gates.length))slips.add(gates[Math.floor(r()*gates.length)])
   const how=r()
   if(slips.size)rider.slip=i=>slips.has(i)?how<.5?{eye:r()<.5?-.42:.42}:{late:.14+.1*r()}:undefined
   const till=120*Math.min(course.limit*2,want.time*1.25+(want.from===undefined?0:course.limit)+12)
   // A rail too many and the rest of the round is not worth riding.
-  while(!run.finished&&run.s[0]<till&&run.s[27]<=want.faults&&!run.s[28]){run.step(rider.ride(run.s));if(run.s[0]%60===0)yield}
-  if(!run.finished)continue
-  const ride=run.finish(0),time=timeOf(ride,want.from);if(ride.result.status!==1)continue
+  while(!run.finished&&run.s[0]<till&&run.s[27]<=want.faults&&!run.s[28]){run.step(rider.ride(run.s));if(run.s[0]%40===0)yield}
+  yield;if(!run.finished)continue
+  const ride=run.finish(0),time=timeOf(ride,want.from);if(ride.result.status!==1)continue;yield
   sum+=len/time-answers*fast;off=sum/++n-quiet
   if(Math.abs(ride.result.score-want.faults)>.01)continue
   const stretch=want.time/time

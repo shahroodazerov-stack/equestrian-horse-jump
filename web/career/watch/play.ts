@@ -83,7 +83,7 @@ function draw(r:Round){
 // Faults and time as they are at this tick.
 function read(){
  const {r,f,run,mine}=film!,s=run.s,{faults,time,from}=r.job.want,seconds=film!.out?time:clock(f,time,s[0],from),got=(mine?.his??0)+(film!.out?faults:s[27]),limit=r.job.course.limit,g=app.course.g[s[24]]
- strap({seconds,running:!film!.out,minutes:false,fault:String(+got.toFixed(1)),points:got,score:false,...(from===undefined?{left:Math.min(1,Math.max(0,1-seconds/limit))}:{}),hurry:from===undefined&&limit-seconds<10&&!film!.out,late:from===undefined&&seconds>limit,...(mine?{line:{text:tr`You`,value:(mine.faults||mine.his?mine.faults+' / ':'')+mine.time.toFixed(2)}}:{})})
+ strap({seconds,running:!film!.out,minutes:false,fault:String(+got.toFixed(1)),points:got,score:false,...(from===undefined?{left:Math.min(1,Math.max(0,1-seconds/limit))}:{}),hurry:from===undefined&&limit-seconds<10&&!film!.out,late:from===undefined&&seconds>limit,...(mine?{line:{text:mine.faults||mine.his?tr`Your round`:tr`Your time`,value:(mine.faults||mine.his?mine.faults+' / ':'')+mine.time.toFixed(2)}}:{})})
  app.view.land.board(written(seconds),String(+got.toFixed(1)),boardLine(),film!.out?tr`FINISH`:tr`NEXT   ${g?label(g):tr`FINISH`}`)
 }
 function board(){

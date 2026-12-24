@@ -10,7 +10,7 @@ import type {Answer} from './worker'
 export type Job={course:Course,want:Want,mount:Mount,look:Look,seed:string,tries:number,version:number,ground:Ground}
 export type Told=(i:number,found?:Found)=>void
 // How long a slice of the page's own thread is, in milliseconds, and the rest between two.
-const slice=5,pause=12
+const slice=4,pause=12
 
 // `told` comes once for each job. The function that comes back ends the search.
 export function hunt(jobs:Job[],told:Told,core:(version:number)=>WebAssembly.Module=coreOf):()=>void{
