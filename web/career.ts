@@ -617,10 +617,8 @@ function finish(y:State,season:number,week:number,played:Played[]){
    if(q&&cls.kind==='championship'&&b.place&&b.place<4)q.m[b.place-1]++
   }
   if(first?.place&&['grandprix','final','championship','derby','ride','combined'].includes(cls.kind))y.news.push({w:week,p:show.place,l:show.level,c:cls.kind==='grandprix'?cls.tour==='gold'?'Gold Tour':'Grand Prix':cls.name,i:first.row.id,n:nameOf(y,first.row.id),t:teamOf(y,first.row.id),h:first.row.h})
-  if(first?.place&&['grandprix','final','championship','ride','combined'].includes(cls.kind)){
-   const n=nameOf(y,first.row.id),t=teamOf(y,first.row.id);y.honours[show.id]=[n,t,first.row.h,season]
-   if(hasBoard(show)&&onBoard(cls.kind))write(y,show,{s:season,n,t,h:first.row.h,...(first.row.id?{}:{you:1})})
-  }
+  if(first?.place&&['grandprix','final','championship','ride','combined'].includes(cls.kind))y.honours[show.id]=[nameOf(y,first.row.id),teamOf(y,first.row.id),first.row.h,season]
+  if(first?.place&&hasBoard(show)&&onBoard(cls))write(y,show,{s:season,n:nameOf(y,first.row.id),t:teamOf(y,first.row.id),h:first.row.h,...(first.row.id?{}:{you:1}),...(cls.upto?{small:1}:{})})
   const key=cls.final??(cls.kind==='championship'?'championship':show.legs.includes('nationsFinal')&&cls.kind==='nations'?'nations':'')
   if(key==='championship'||key==='nations'){
    const list=teams(cls,rows,id=>teamOf(y,id)).slice(0,3);y.finals[key==='nations'?'nations':'teams']=list.map(q=>[federation(q.team),q.team,String(q.total)])
