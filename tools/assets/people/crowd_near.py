@@ -23,7 +23,8 @@ from PIL import Image
 
 SIZE, STRIP = 512, 40                                    # a tile, and the strip for things held and worn
 HERE = os.path.dirname(os.path.abspath(__file__))
-HAIR = {'short01', 'short02', 'short03', 'short04', 'bob01', 'long01', 'ponytail01', 'braid01'}
+PLAINHAIR = {'culturalibre_hair_05', 'culturalibre_hair_17'}
+HAIR = PLAINHAIR | {'bob02', 'toigo_blunt_bob', 'toigo_curled_under_bob', 'toigo_inverted_bob', 'elvs_short_daisy_hair', 'elvs_adrienne_hair', 'elvs_lady_hippy_hair', 'elvs_lara_hair', 'short01', 'short02', 'short03', 'short04', 'bob01', 'long01', 'ponytail01', 'braid01'}
 HATS = {'toigo_maga_hat', 'fedora_cocked', 'elvs_male_flat_cap1', 'mindfront_knitted_hat_01', 'culturalibre_cl_don_quixote_hat', 'elvs_charity_veil1', 'culturalibre_cl_bowler_hat'}
 # What the surface is, for the light in the game.
 CLOTH, SKIN, HAIRY, LEATHER, EYE, THING = range(6)
@@ -88,9 +89,9 @@ def poses_of(kind, i, s):
 # People with a job at the ring. They are always figures and have no card of their own:
 # with Performance the crew, a steward or an official stands in for them.
 JOBS = [
-    ('f', 25, 'c', .4, 'ponytail01', SAND, ('polo', 0x2b3d5c, 0), 'dark', '', None, 'fold', 0, 'J'),          # the groom
+    ('f', 25, 'c', .4, 'ponytail01/bun', C.MOUSE, ('polo', 0x2b3d5c, 0), 'dark', '', None, 'fold', 0, 'J'),          # the groom
     ('m', 58, 'c', .6, 'short04', SILVER, 'field', 'beige', 'capg', 'clear', 'fold', 0, 'J'),                 # the course builder
-    ('f', 42, 'c', .4, 'bob01', BROWN, 'gilet', 'dark', '', None, 'behind', 0, 'J'),                          # the vet
+    ('f', 42, 'c', .4, 'ponytail01', BROWN, 'gilet', 'dark', '', None, 'behind', 0, 'J'),                          # the vet
 ]
 
 
@@ -152,7 +153,7 @@ def slighter(s):
     male = s['body']['gender'] > .5; s = dict(s); s['body'] = dict(s['body'])
     if s['body']['age'] < .3: return s
     s['body']['more'] = [('torso/measure-shoulder-dist-decr', .75 if male else .45), ('torso/torso-muscle-dorsi-decr', .8 if male else .5), ('torso/torso-vshape-decr', .35 if male else .0), ('arms/' + 'l-upperarm-muscle-decr', .7), ('arms/' + 'r-upperarm-muscle-decr', .7)]
-    s['wear'] = [dict(w, cut=.36, loose=.020, quilt=.009) if isinstance(w, dict) and w['name'] == 'vest' else w for w in s['wear']]; return s
+    s['wear'] = [dict(w, cut=.22, loose=.020, quilt=.009) if isinstance(w, dict) and w['name'] == 'vest' else w for w in s['wear']]; return s
 def everyone(): return [('seated', i) for i in range(len(SEATED) + len(FANS))] + [('standing', i) for i in range(len(STANDING))] + [('rail', i) for i in range(len(RAIL))] + [('pair', i) for i in range(len(C.PAIRS))] + [('job', i) for i in range(len(JOBS))]
 
 
@@ -384,18 +385,26 @@ def bake(hi, everything, P, N, F, part, uv, s, hair, eye, head_y):
             c = q['v'][q['f']].mean(1); j = cKDTree(c).query(pos[m[lost]])[1]; tri[lost] = j; loc[lost] = c[j]
         g = q['f'][tri]; a, b, c = q['v'][g[:, 0]], q['v'][g[:, 1]], q['v'][g[:, 2]]; e0, e1, e2 = b - a, c - a, loc - a; d00, d01, d11, d20, d21 = (e0 * e0).sum(1), (e0 * e1).sum(1), (e1 * e1).sum(1), (e2 * e0).sum(1), (e2 * e1).sum(1); den = d00 * d11 - d01 * d01 + 1e-18
         w1 = np.clip((d11 * d20 - d01 * d21) / den, 0, 1)[:, None]; w2 = np.clip((d00 * d21 - d01 * d20) / den, 0, 1)[:, None]; w0 = 1 - w1 - w2
-        n = q['n'][g[:, 0]] * w0 + q['n'][g[:, 1]] * w1 + q['n'][g[:, 2]] * w2; n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-9; real[m] = n; where[m] = loc
+        n = q['n'][g[:, 0]] * w0 + q['n'][g[:, 1]] * w1 + q['n'][g[:, 2]] * w2; n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-9; real[m] = nor[m] if q['name'] in PLAINHAIR else n; where[m] = loc
         tuv = q['uv'][tri]; u = tuv[:, 0] * w0 + tuv[:, 1] * w1 + tuv[:, 2] * w2; e = sample(q['tex'], u[:, 0], u[:, 1]); rgb[m] = e[:, :3]; wash[m] = q['mask']
-        if q['name'] in HAIR: alpha[m] = e[:, 3]
+        if q['name'] in HAIR:
+            alpha[m] = e[:, 3]
+            if q['name'] in PLAINHAIR:                           # painted in one tone: strands that run from the crown
+                w = loc - (eye + [-.105, .13, 0]); a = np.arctan2(w[:, 2], w[:, 0]); d = np.linalg.norm(w, axis=1); k = np.stack([np.cos(a) * 26, np.sin(a) * 26, d * 9], 1); rgb[m] *= (.98 + .24 * noise(k * .8, 21) + .12 * noise(k * [1.9, 1.9, 1.2], 22))[:, None].clip(.55, 1.5)
         if q['name'] == 'skin':
             up = pos[m][:, 1] > head_y
+            brow_ = np.linalg.norm(pos[m] - (eye + [.02, .045, 0]), axis=1) < .022      # a bald crown has the tone of the forehead, not that of a wig cap
+            if brow_.any(): crown = np.clip((pos[m][:, 1] - eye[1] - .045) / .025, 0, 1)[:, None] * .75; rgb[m] = rgb[m] * (1 - crown) + rgb[m][brow_].mean(0) * (.55 + .45 * rgb[m].mean(1, keepdims=True) / rgb[m][brow_].mean()) * crown
             for brow in (z for z in hi if z['alpha']):       # drawn on the skin beneath them
                 near = m[(np.linalg.norm(pos[m] - eye, axis=1) < .11) & up]; rb = tracer(brow['v'], brow['f']); o = pos[near] + nor[near] * .012; L, r, j = rb.intersects_location(o, -nor[near], multiple_hits=False); good = np.linalg.norm(L - o[r], axis=1) < .017; r, j, L = r[good], j[good], L[good]
                 g = brow['f'][j]; a, b, c = (brow['v'][g[:, z]] for z in range(3)); e0, e1, e2 = b - a, c - a, L - a; d00, d01, d11, d20, d21 = (e0 * e0).sum(1), (e0 * e1).sum(1), (e1 * e1).sum(1), (e2 * e0).sum(1), (e2 * e1).sum(1); den = d00 * d11 - d01 * d01 + 1e-18
                 w1 = ((d11 * d20 - d01 * d21) / den)[:, None]; w2 = ((d00 * d21 - d01 * d20) / den)[:, None]; tuv = brow['uv'][j]; u = tuv[:, 0] * (1 - w1 - w2) + tuv[:, 1] * w1 + tuv[:, 2] * w2; e = sample(brow['tex'], u[:, 0], u[:, 1]); a = np.clip(e[:, 3:4] * 1.15, 0, .92)
                 rgb[near[r]] = rgb[near[r]] * (1 - a) + (e[:, :3] * .8 + rgb[near[r]] * .12) * a
             if hair is not None:                               # skin under the hair takes its colour
-                sk = m[up]; rh = tracer(hair['v'], hair['f']); L, r, j = rh.intersects_location(pos[sk] + nor[sk] * .0005, nor[sk], multiple_hits=False); d = np.full(len(sk), 1.); d[r] = np.linalg.norm(L - pos[sk][r], axis=1); k_ = np.clip((.030 - d) / .012, 0, 1)[:, None] * .93
+                sk = m[up]; rh = tracer(hair['v'], hair['f']); L, r, j = rh.intersects_location(pos[sk] + nor[sk] * .0005, nor[sk], multiple_hits=False); d = np.full(len(sk), 1.)
+                g = hair['f'][j]; a, b, c = (hair['v'][g[:, z]] for z in range(3)); e0, e1, e2 = b - a, c - a, L - a; d00, d01, d11, d20, d21 = (e0 * e0).sum(1), (e0 * e1).sum(1), (e1 * e1).sum(1), (e2 * e0).sum(1), (e2 * e1).sum(1); den = d00 * d11 - d01 * d01 + 1e-18; w1 = ((d11 * d20 - d01 * d21) / den)[:, None]; w2 = ((d00 * d21 - d01 * d20) / den)[:, None]
+                tuv = hair['uv'][j]; thick = sample(hair['tex'], *(tuv[:, 0] * (1 - w1 - w2) + tuv[:, 1] * w1 + tuv[:, 2] * w2).T)[:, 3] > .35; r, L = r[thick], L[thick]      # where the picture of the wig is empty the skin stays bare
+                d[r] = np.linalg.norm(L - pos[sk][r], axis=1); k_ = np.clip((.030 - d) / .012, 0, 1)[:, None] * .93
                 k_ *= 1 - window(pos[sk], eye)[:, None]          # but not the face behind a long fringe: the game parts it there
                 rgb[sk] = rgb[sk] * (1 - k_) + (hue * .55 + rgb[sk] * .06) * k_
     # Sky light in folds, under a collar or a chin. What arms and laps take away is worked out in the game.
@@ -456,19 +465,19 @@ def extras(p, s, A, colour, slope, top, eye):
         del p.tube
     if s.get('job') == 0:                                   # the groom's towel, laid over the left shoulder, and the hoof pick in the back pocket
         V = np.vstack([q['v'] for q in p.parts if q['mask'] or len(q['v']) > 500]); sh = p.h.joint('joint-l-shoulder'); z0 = sh[2] * .62; top_ = lambda x, z: V[(abs(V[:, 0] - x) < .025) & (abs(V[:, 2] - z) < .025) & (abs(V[:, 1] - sh[1]) < .13), 1].max(initial=sh[1] - .01); face = lambda y, z, k: k * (k * V[(abs(V[:, 1] - y) < .022) & (abs(V[:, 2] - z) < .03), 0]).max(initial=.05)
-        spot(300, y0, 22, 38, hexa(0xc8c4b6)); spot(300, y0 + 3, 22, 3, hexa(0x35557a)); spot(300, y0 + 32, 22, 3, hexa(0x35557a)); path = []
-        for y in np.linspace(sh[1] - .30, sh[1] - .06, 5): path.append(lambda z, y=y: [face(y, z, 1) + .012, y, z])
-        for x in (.055, .015, -.025, -.06): path.append(lambda z, x=x: [x, top_(x, z) + .011, z])
-        for y in np.linspace(sh[1] - .07, sh[1] - .26, 4): path.append(lambda z, y=y: [face(y, z, -1) - .012, y, z])
+        spot(400, y0, 22, 38, hexa(0xc8c4b6)); spot(400, y0 + 3, 22, 3, hexa(0x35557a)); spot(400, y0 + 32, 22, 3, hexa(0x35557a)); path = []
+        for y in np.linspace(sh[1] - .30, sh[1] - .06, 5): path.append(lambda z, y=y: [face(y, z, 1) + .017, y, z])
+        for x in (.055, .015, -.025, -.06): path.append(lambda z, x=x: [x, top_(x, z) + .021, z])
+        for y in np.linspace(sh[1] - .07, sh[1] - .26, 4): path.append(lambda z, y=y: [face(y, z, -1) - .018, y, z])
         P, uv, F = [], [], []; W_ = 4
         for a, f_ in enumerate(path):
-            for b in range(W_ + 1): z = z0 + (b / W_ - .5) * .135; q = np.array(f_(z)); q[1] += .006 * np.sin(b * 2.4 + a); P.append(q); uv.append([301 + 20 * b / W_, y0 + 1 + 36 * a / (len(path) - 1)])
+            for b in range(W_ + 1): z = z0 + (b / W_ - .5) * .135; q = np.array(f_(z)); q[1] += .006 * np.sin(b * 2.4 + a); P.append(q); uv.append([401 + 20 * b / W_, y0 + 1 + 36 * a / (len(path) - 1)])
         P = np.array(P); g = P.reshape(len(path), W_ + 1, 3); g[1:-1] = .25 * g[:-2] + .5 * g[1:-1] + .25 * g[2:]; g[1:-1, :, 0] += np.sign(g[1:-1, :, 0]) * .004; P = g.reshape(-1, 3)
         for a in range(len(path) - 1):
             for b in range(W_): k = a * (W_ + 1) + b; F += [[k, k + 1, k + W_ + 2], [k, k + W_ + 2, k + W_ + 1]]
         n_ = normals(P, np.array(F)); n_ = n_ if n_[:, 1].mean() > 0 else -n_; add(P, F, uv, 'spine_03', CLOTH, N=n_); A['F'][-1] = np.array(F)
-        spot(326, y0, 8, 20, hexa(0xb23a22)); spot(326, y0 + 20, 8, 18, hexa(0x9aa0a4)); y = .02; x = face(y, .085, -1) - .010
-        for a, b, r_, v in ((-.03, .055, .0085, 8), (.05, .10, .0035, 30)): q = p.tube(np.array([x, y + a, .085]), np.array([x - .004, y + b, .090]), r_, 0xb23a22, 6); add(q['v'], q['f'], np.tile([329, y0 + v], (len(q['v']), 1)), 'pelvis', THING, N=q['n'])
+        spot(426, y0, 8, 20, hexa(0xb23a22)); spot(426, y0 + 20, 8, 18, hexa(0x9aa0a4)); y = .02; x = face(y, .085, -1) - .010
+        for a, b, r_, v in ((-.03, .055, .0085, 8), (.05, .10, .0035, 30)): q = p.tube(np.array([x, y + a, .085]), np.array([x - .004, y + b, .090]), r_, 0xb23a22, 6); add(q['v'], q['f'], np.tile([429, y0 + v], (len(q['v']), 1)), 'pelvis', THING, N=q['n'])
     # In the right hand or both: placed in the pose that uses them, brought back to rest.
     def box(c, size, R): v_ = np.array([[x, y, z] for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)]) * np.array(size) / 2; return v_ @ R.T + c
     faces = [[0, 1, 3, 2], [4, 6, 7, 5], [0, 4, 5, 1], [2, 3, 7, 6], [0, 2, 6, 4], [1, 5, 7, 3]]
@@ -510,12 +519,12 @@ def wisps(q, A, colour, eye, seed, hat):
     away from the eye and is a line everywhere else."""
     name = q['name']
     if name == 'short01': return
-    r = np.random.default_rng(900 + seed); long, tied = name in ('long01', 'bob01'), name in ('ponytail01', 'braid01'); c = eye + [-.085, .02, 0]; v = q['v']; d = v - c; far = np.linalg.norm(d, axis=1); ray = tracer(v, q['f'])
+    r = np.random.default_rng(900 + seed); long, tied = name in ('long01', 'bob01', 'bob02', 'elvs_short_daisy_hair', 'toigo_curled_under_bob'), name in ('ponytail01', 'braid01'); c = eye + [-.085, .02, 0]; v = q['v']; d = v - c; far = np.linalg.norm(d, axis=1); ray = tracer(v, q['f'])
     out = d / far[:, None]; open_ = np.nonzero(~ray.intersects_any(v + out * .003, out))[0]; face = (v[:, 0] > eye[0] - .035) & (abs(v[:, 2]) < .058) & (v[:, 1] < eye[1] + .075); open_ = open_[~face[open_] & (v[open_, 1] > c[1] - (.24 if long else .10))]
     if hat: open_ = open_[v[open_, 1] < c[1] + .015]
     if len(open_) < 20: return
     at = r.choice(open_, 60 if long else 26 if tied else 52); p = v[at]; n = out[at]; crown = c + [-.02, .12, 0]; flow = (p - crown) * [1, .4, 1] / .10 + [0, -.9, 0] + r.normal(0, .45, p.shape); flow -= n * (flow * n).sum(1, keepdims=True); flow /= np.linalg.norm(flow, axis=1, keepdims=True) + 1e-9
-    size = r.random((len(at), 1)) ** 1.6; reach = (.030 + .034 * r.random((len(at), 1))) if long else (.016 + .018 * r.random((len(at), 1))); lift = (.007 + .016 * size) if long else (.003 + .006 * size) if tied else (.005 + .010 * size)
+    size = r.random((len(at), 1)) ** 1.6; reach = (.030 + .034 * r.random((len(at), 1))) if long else (.016 + .018 * r.random((len(at), 1))); lift = (.006 + .012 * size) if long else (.003 + .005 * size) if tied else (.003 + .006 * size)
     low = 1 - (.68 if long or tied else .30) * np.clip((p[:, 1:2] - c[1] - .01) / .06, 0, 1)      # the crown lies flat
     reach, lift = reach * (.4 + .6 * low), lift * low; P = np.stack([p - n * .006, p - n * .004 + flow * reach * .62, p + flow * reach + n * lift], 1).reshape(-1, 3); F = np.arange(len(P)).reshape(-1, 3)
     own = A['P'][0]; k = np.nonzero(A['kind'][0] == HAIRY)[0]; uv = A['uv'][0][k]; full = colour[np.clip(uv[:, 1].astype(int), 0, SIZE - 1), np.clip(uv[:, 0].astype(int), 0, SIZE - 1), 3] > .9; k = k[full]
