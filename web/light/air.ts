@@ -37,8 +37,9 @@ export function houseLights(){
    // The three bridges leave slightly darker sand between them.
    if(fogDensity<1.5){float to=(abs(mod(at.z+60.,40.)-20.))/10.;gl_FragColor.rgb*=mix(vec3(.82+.20*exp(-to*to)),vec3(.56,.57,.59),max(smoothstep(0.,5.,out_),up*.8));}
    // Four banks aimed at a quarter of the ring each: brightest there, a little less in
-   // the middle and at the rail. The first rows still catch some of it, the roofs nothing.
-   else if(fogDensity>2.5){vec2 q=(abs(at.xz)-vec2(21.,30.))/vec2(26.,32.);gl_FragColor.rgb*=mix(vec3(.70+.38*exp(-dot(q,q))),vec3(.30,.31,.33)*(1.-.82*smoothstep(3.,15.,at.y)),smoothstep(-.5,7.,out_));}
+   // the middle and at the rail. The first rows still catch some of it, the roofs little, and what stands a
+   // hundred metres off has only the light of its own windows.
+   else if(fogDensity>2.5){vec2 q=(abs(at.xz)-vec2(21.,30.))/vec2(26.,32.);gl_FragColor.rgb*=mix(vec3(.70+.38*exp(-dot(q,q))),vec3(.34,.35,.37)*(1.-.80*smoothstep(3.,15.,at.y))*mix(1.,.045,smoothstep(16.,80.,out_)),smoothstep(-.5,7.,out_));}
    // The masts reach the middle best, and the last metres of sand are left to the shells.
    else gl_FragColor.rgb*=mix(vec3(1.-.42*smoothstep(.35,1.15,length(at.xz/vec2(46.,62.)))),vec3(.62,.50,.40),smoothstep(-2.,7.,out_-2.*(1.-up)));
   }
