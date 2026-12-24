@@ -22,9 +22,16 @@ on('watch-lead',()=>void play(app.disk.career!,()=>screenOf('brief')!.open!()))
 onRide({begin:()=>rest()})
 // Whoever is still to go and can pass you. As long as that is so nobody names a place.
 export const held=()=>!!app.disk.career&&!!waiting(app.disk.career)
+// What would give the result away waits as well: an achievement for the win is shown by the
+// platform at once. Nothing is lost if the game is closed in these seconds.
+let kept:(()=>void)[]=[]
+const release=()=>{const all=kept;kept=[];for(const f of all)f()}
+export const afterwards=(f:()=>void)=>{if(held())kept.push(f);else f()}
+if(typeof addEventListener!=='undefined')addEventListener('pagehide',release)
 // Called before the page of the result opens. True while the last fences are shown, and
 // `done` opens the page after them. Once for each round.
 export function lastToGo(done:()=>void):boolean{
- const q=app.disk.career&&waiting(app.disk.career);if(!q)return false
- seen();void import('./play').then(({show})=>show(q.r,q.found,done,q.mine),done);return true
+ const q=app.disk.career&&waiting(app.disk.career);if(!q){release();return false}
+ const on=()=>{release();done()}
+ seen();void import('./play').then(({show})=>show(q.r,q.found,on,q.mine),on);return true
 }
