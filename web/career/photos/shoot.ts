@@ -30,8 +30,10 @@ export const horseOf=(s:Float32Array):Horse=>({x:s[1],y:s[33],z:-s[2],up:s[17],y
 const stride=34
 const forehand=(s:Float32Array)=>s[53]+s[61]
 // A rail that was called down still lies in its cups for a moment, and a print of it there
-// shows nothing. He waits until it hangs this far below them, and no longer than this.
-const sunk=.18,patience=50
+// shows nothing. He waits until it hangs this far below them, and no longer than this. But
+// the horse has to be in the air still: a rail that rolls out late is shown under the hind
+// feet that hit it, and not behind a horse that canters away.
+const sunk=.12,patience=60,landing=.24
 export function dropped(run:Run,i:number):number{return run.rails.poles(i).reduce((n,p,k)=>Math.max(n,p.y-(run.rails.at(i,k,run.s[0])?.y??p.y)),0)}
 // One step is one `next()`. It returns early with nothing where no place has a free view.
 export function* develop(view:View,wasm:WebAssembly.Module,ride:Ride,shot:Shot,o:{turn:number,sun?:[number,number],not?:readonly Style[],budget?:number,now?:()=>number,gather?:number}):Generator<undefined,{place:Place,fov:number,cut:[number,number,number,number]}|undefined>{
@@ -44,7 +46,7 @@ export function* develop(view:View,wasm:WebAssembly.Module,ride:Ride,shot:Shot,o
   run=make();yield
  }
  yield* until(tick)
- if(shot.kind==='rail'){for(let k=0;k<patience&&!run.finished&&dropped(run,shot.gate)<sunk;k++)run.step(empty(),e=>{if(e.type===1)view.land.step(e.u,e.v,run.s[3],e.tick,e.limb,e.value,e.impression)});yield}
+ if(shot.kind==='rail'){for(let k=0;k<patience&&!run.finished&&run.s[17]>landing&&dropped(run,shot.gate)<sunk;k++)run.step(empty(),e=>{if(e.type===1)view.land.step(e.u,e.v,run.s[3],e.tick,e.limb,e.value,e.impression)});yield}
  const s=run.s,h=horseOf(s),place=placeFor(ride.c,h,shot.kind,shot.gate,o.turn,o.sun,o.not)
  if(place.room<-.35)return
  // The pair stands as it will be drawn, so what has to be in the frame is measured on it.
