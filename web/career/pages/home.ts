@@ -50,9 +50,9 @@ export function duelEnd(d:Duel,o:Outcome,me:{name:string,team:string},flag:(team
 }
 export function lineEnd(w:Waits,list:Try[]):Page{
  const n=list.filter(t=>t.right).length,at=told(w.there,w.line)
- return {title:tr`${n} of ${lineTries} clear`,wide:false,facts:'',voice:`<ol class="linetries">${list.map(t=>`<li>${sayTry(t)}</li>`).join('')}</ol><p>${tr`In ${places[w.show.place].city} it is ${at.name}, at ${metres(tallOf(w.there))}.`}</p>`,body:'',actions:back()}
+ return {title:tr`${n} of ${lineTries} clear`,wide:false,facts:'',voice:`<ol class="linetries">${list.map(t=>`<li><b>${t.n}</b>${sayTry(t)}</li>`).join('')}</ol><p>${tr`${places[w.show.place].city}: fences ${at.name}, ${metres(tallOf(w.there))}`}</p>`,body:'',actions:back()}
 }
 // At the show, beside the plan of the course.
-export const lineKnown=(q:{name:string,strides:string,n:number,of:number})=>`<p class="linehome"><b>${tr`Ridden at home: ${q.name}`}</b> ${tr`${high(q.strides)}, ${q.n} of ${q.of} clear.`}</p>`
+export const lineKnown=(q:{name:string,n:number,of:number})=>`<dl class="ridefor wishes"><div><dt>${tr`At home`}</dt><dd>${tr`Fences ${q.name}: ${q.n} of ${q.of} clear`}</dd></div></dl>`
 // Beside the head to head at the shows, on the page of a rider.
 export const homeMet=(you:number,they:number)=>`<div class="fig"><span>${tr`At home`}</span><b>${you} : ${they}</b></div>`
