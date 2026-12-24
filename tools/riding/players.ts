@@ -171,10 +171,10 @@ export class Rider{
  // The canter he wants on a horse that his aids push on: so fast, and so well gathered.
  private think(s:Float32Array,o:Float32Array,q:Stop){
   const {skill,c,walk:w}=this,want=plan(q,this.fast),stride=Math.max(2.4,o[9]||3.6),away=this.way?20:(q.at-w.at[this.j])/stride-.6
-  const cruise=clip(c.len/c.limit*1.07,5.8,6.6)+this.fast,near=away<7
+  const cruise=clip(c.len/c.limit*1.16,6.2,7)+this.fast,near=away<6
   const bend=Math.max(...[2,8,14].map(k=>Math.abs(w.turn[Math.min(this.j+k,w.turn.length-1)]||0)))
   let speed=near?want.speed:cruise,gather=near?want.fill*.9:.5
-  if(bend>.08)speed=Math.min(speed,5.5)
+  if(bend>.08)speed=Math.min(speed,6)
   if(near&&this.skip==='fill')gather=.2
   const strides=o[St.Left]
   let still=false

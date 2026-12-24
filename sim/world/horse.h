@@ -124,7 +124,7 @@ inline void step(Horse&h,const Aids&a,const Ground&e,const Traits&t){
   // At the girth he gives way with his ribs, behind it with the hindquarters.
   if(a.behind[i]>.5f)h.wide+=i?-one:one;else h.yield[i]+=one*.35f;
   // Off the beat it takes more out of him than it gives: he tightens against it.
-  const float off=(1-open)*(1-open);h.wild=least(1,h.wild+one*off*.40f);h.work=most(.05f,h.work-one*off*.24f*ease_[h.gait]);
+  const float off=(1-open)*(1-open)*(1-open);h.wild=least(1,h.wild+one*off*.52f);h.work=most(.05f,h.work-one*off*.28f*ease_[h.gait]);
   h.wish=least(1,h.wish+one*open*open*.9f);
  }
  h.wild=toward(h.wild,0,.8f);
@@ -147,7 +147,7 @@ inline void step(Horse&h,const Aids&a,const Ground&e,const Traits&t){
     // weight over his shoulders or a stiff hand in his back keep it out behind.
     const float want=.20f+.27f*h.spring+.13f*ask/(1+.45f*ask)-.34f*a.ahead-.10f*h.wild+.05f*seat*within(-a.ahead/.15f,0,1);
     h.under[i]+=(within(want,.06f,.62f)-h.under[i])*.62f;
-    const float more=.235f*ask/(1+.5f*ask)*(h.gait>2?1.f:h.gait>1?.80f:.62f);
+    const float more=.28f*ask/(1+.5f*ask)*(h.gait>2?1.f:h.gait>1?.80f:.62f);
     h.work=within(h.work+more,.05f,2.3f*t.power);
     h.ask[i]=0;
    }
@@ -188,7 +188,7 @@ inline void step(Horse&h,const Aids&a,const Ground&e,const Traits&t){
  const float s=h.bend+1.6f*h.rib<0?-1.f:1.f,outer=h.pull[s>0?0:1],held=within(outer/70,0,1.3f);
  const float bent=most(0,h.bend*s),escape=bent*(1-.85f*least(held,1))*(1.15f-.35f*carried);
  const float tip=(.75f*a.side*seat+.05f*a.look*(.5f+.5f*seat)+.13f*h.rib);
- const float lead_=within(tip*1.15f+s*(.34f*bent-.30f*escape)+.62f*held*h.rib+.10f*least(0,h.bend*s)*s,-.42f,.42f);
+ const float lead_=within(tip*1.15f+s*(.34f*bent-.30f*escape)+1.f*held*h.rib+.10f*least(0,h.bend*s)*s,-.42f,.42f);
  const float trail=within(-.30f*h.rib+.10f*h.wide-s*.10f*escape+.25f*a.side*seat,-.30f,.30f);
  // How hard the feet stand together, so that the mean over a stride is his weight.
  const float mean=stand*4*(2.f/3),press=weight>0?whole*g/mean:0;
@@ -218,7 +218,7 @@ inline void step(Horse&h,const Aids&a,const Ground&e,const Traits&t){
  // tips him, and the inner hind foot under him holds him up.
  const float need=within((h.speed*h.turn+3.2f*(lead_-h.lean*.12f))/g,-.55f,.55f);
  h.lean=toward(h.lean,within(need+man*a.side*2.6f/(whole*tall),-.6f,.6f),7.5f+3.f*carried);
- h.poise=toward(h.poise,1-within(positive(h.lean-ay/g)*2.2f+.25f*wrong+.6f*h.crossed,0,1),3);
+ h.poise=toward(h.poise,1-within(positive(h.lean-h.speed*h.turn/g)*2.2f+.25f*wrong+.6f*h.crossed,0,1),3);
  h.crossed=toward(h.crossed,0,1.1f*(1+carried));
 
  // 7. The stride: as long as the speed and the rate make it. Gathered he canters a little
