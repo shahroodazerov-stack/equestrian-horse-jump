@@ -42,7 +42,7 @@ import {plume} from './tail'
 import {ownTail} from './horse/tail-strands'
 import {balance} from './equitation'
 import {placeLeg,yieldPastern,arrivalSpeed,receivingAngle} from './limb'
-import {terrain,type Course} from '../content/courses'
+import {groundAt,terrain,type Course} from '../content/courses'
 import {clone} from 'three/addons/utils/SkeletonUtils.js'
 import {V,mesh,group,material,clip,mix} from './mesh'
 const pi=Math.PI,{sin,cos}=Math
@@ -188,7 +188,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const bob=s[16]-s[17]+wave.height
   let pitch=s[18]+wave.pitch+going.pitch
   const dx=sin(s[3]),dv=cos(s[3])
-  const localHeight=(x:number,z:number)=>terrain(s[1]+dx*x+dv*z,s[2]+dv*x-dx*z)
+  const localHeight=(x:number,z:number)=>{const u=s[1]+dx*x+dv*z,v=s[2]+dv*x-dx*z;return field?groundAt(field,u,v):terrain(u,v)}
   const grade=xc?Math.atan2(localHeight(.72,0)-localHeight(-.72,0),1.44):0
   pitch+=grade*(1-k*.75)
   // The pelvis follows the pushing hind pair. At the opposite end of

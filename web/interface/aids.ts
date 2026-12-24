@@ -1,6 +1,8 @@
 // The assists. One full simulation for everybody, and six switches on top of
 // it. Guided, Club and Expert are three ways to set them all at once.
 import {packAssists,presets,unpackAssists} from '../../content/ride-events'
+import {helpAtHome,skillOf} from '../../content/exercises'
+import type {Course} from '../../content/courses'
 import type {Settings} from '../controls'
 import type {Run} from '../run'
 import type {Ease} from './lesson'
@@ -28,6 +30,11 @@ export const presetOf=(a:Aids):Preset|undefined=>presetNames.find(p=>names.every
 export function helpFor(cfg:Held,version:number,a=aidsOf(cfg)){
  return version>=22?packAssists(a):a.takeOff?0:a.marks?1:2
 }
+// At home with the trainer he rides the aid himself that the exercise is about.
+export function helpOn(course:Course,cfg:Held,version:number){
+ const skill=skillOf(course),help=helpFor(cfg,version)
+ return skill&&version>=22?packAssists(helpAtHome(skill,unpackAssists(help))):help
+}
 export function setAids(cfg:Held,a:Aids){
  cfg.aids={...a};cfg.help=helpFor(cfg,21,a);cfg.cues=cued(a)
 }
@@ -52,12 +59,12 @@ export function most(a:number,b:number,version:number){
 // The line is the page's own help: it steers where the rider does not.
 export function steer(run:Run,cfg:Held){
  if(run.judge||run.replaying)return
- run.follow=aidsOf(cfg).line
+ run.follow=aidsOf(cfg).line&&skillOf(run.course)!=='line'
  if(run.follow||!run.s[0])run.rec.follow=run.follow
 }
 export function change(run:Run,cfg:Held){
  if(run.judge||run.replaying)return
- const help=helpFor(cfg,run.version)
+ const help=helpOn(run.course,cfg,run.version)
  now.set(run,help);run.rec.help=run.s[0]?most(run.rec.help,help,run.version):help
  steer(run,cfg)
 }

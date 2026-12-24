@@ -4,6 +4,7 @@
 // follow, and your own slides into its place. One press at any moment goes on
 // to the report. Every number is the one the report shows: the same rows, the
 // same order.
+import {skillOf} from '../../content/exercises'
 import {order,placeOf} from '../competition'
 import {ranked} from '../show'
 import {coreOf} from '../riding-core'
@@ -85,7 +86,7 @@ export function verdict(){
 // How far the pair moves to the right in the picture, as a share of half its
 // width, so that no leg is behind the board.
 export const aside=()=>innerWidth>innerHeight*1.25?.3:0
-export const televised=()=>app.lessonAt<0&&app.course.mode!==1&&app.lastResult.result.status===1&&app.lastResult.steps.length>0
+export const televised=()=>app.lessonAt<0&&!skillOf(app.course)&&app.course.mode!==1&&app.lastResult.result.status===1&&app.lastResult.steps.length>0
 // They cross the line once more, then the fence that decided, or the last one.
 function roll(){
  const r=app.lastResult;if(app.view.software||app.cfg.reduced)return
