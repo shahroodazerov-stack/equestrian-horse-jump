@@ -33,7 +33,9 @@ export function crafted(warm:number){
      vec3 wood=(l==20?tint:vec3(.27,.215,.150))*(.64+.62*broad)*(1.-.34*late*near_)*(.90+.20*mix(.5,fibre,fine));
      // Cracks that opened as the trunk dried: from the bark to the heart, dark, each with an end.
      float a_=atan(p.z,p.x)/6.2832*7.+.55*grain3(vec3(p.xz/max(.05,length(p.xz))*1.4,p.y*.75)),kind=c31(vec3(floor(a_+.5),3.,7.)),c_=abs(fract(a_+.5)-.5)*max(.12,length(p.xz))*.9,open_=smoothstep(.36,.60,grain3(vec3(kind*37.,p.y*.62,5.)))*step(.30,kind),crack=(1.-smoothstep(.004,.012+.022*open_+reach*.5,c_))*open_;
-     if(l==20){float silver=smoothstep(-.25,.85,N.y)*.42+.22*grain3(p*1.7+5.);float grey_=dot(wood,vec3(.3,.5,.2));wood=mix(wood,vec3(1.06,1.,.90)*grey_*1.12,silver);diffuseColor.rgb=wood*(.80+.34*ridge*near_);gloss_=.86;}
+     if(l==20){
+      // Oiled every spring where the tint is a strong one: there the wood keeps its colour.
+      float oiled=smoothstep(.66,.78,1.-tint.b/max(tint.r,.001)),silver=(smoothstep(-.25,.85,N.y)*.42+.22*grain3(p*1.7+5.))*(1.-.72*oiled);float grey_=dot(wood,vec3(.3,.5,.2));wood=mix(wood,vec3(1.06,1.,.90)*grey_*1.12,silver);diffuseColor.rgb=wood*(.80+.34*ridge*near_);gloss_=.86;}
      else{
       // Brush strokes that lie across the form, thin on every ridge, gone where hands and weather have been.
       float stroke=grain3(p*vec3(5.,26.,5.)),off=grain3(p*2.6+1.)*.55+grain3(p*9.7)*.30+.24*ridge+.20*smoothstep(.9,.0,p.y),bare=smoothstep(.735,.775,off),lip=smoothstep(.70,.735,off)-bare;
@@ -42,7 +44,7 @@ export function crafted(warm:number){
      // Rain runs down in dark threads; the foot stays wet, and moss has come up from the ground and sits on every ledge.
      float run=smoothstep(.56,.84,grain3(vec3(p.x*6.,p.y*.35,p.z*6.)+21.));diffuseColor.rgb*=1.-.26*run*smoothstep(.75,-.2,N.y);
      diffuseColor.rgb*=mix(vec3(.42,.42,.36),vec3(1.),smoothstep(-.05,.85,p.y+.5*(grain3(p*2.1+2.)-.5)));
-     float moss=smoothstep(.70,.86,grain3(p*2.4+11.)*.52+grain3(p*8.3)*.26+(l==20?.44*smoothstep(1.35,.0,p.y):.30*smoothstep(.55,.0,p.y))+.10*N.y+.10*ridge);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.062,.088,.020)*(.55+.9*grain3(p*31.)),moss*.88);crev_=mix(crev_,1.,moss);gloss_=mix(gloss_,.97,moss);
+     float moss=smoothstep(.70,.86,grain3(p*2.4+11.)*.52+grain3(p*8.3)*.26+(l==20?.44*smoothstep(1.35,.0,p.y):.30*smoothstep(.55,.0,p.y))+.10*N.y+.10*ridge-.13*smoothstep(1.3,2.3,p.y));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.062,.088,.020)*(.55+.9*grain3(p*31.)),moss*.88);crev_=mix(crev_,1.,moss);gloss_=mix(gloss_,.97,moss);
     }else if(l==22||l==23){
      // Paper that was folded once and opened again: worn pale along each edge, fibres in the sheet, wet at the foot.
      vec3 b=vec3(u,max(0.,1.-u.x-u.y));float e=min(min(b.x,b.y),b.z),w_=fwidth(e),edge=1.-smoothstep(.006,.020+w_,e),shy=1.-smoothstep(.0,.16,e),fib=grain3(p*vec3(90.,14.,38.));

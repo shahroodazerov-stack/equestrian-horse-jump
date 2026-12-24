@@ -20,7 +20,7 @@ const tube=(k:Kit,nu:number,nv:number,rows:readonly (readonly [number,number,num
 
 // —— The bear ——
 export const bear=(k:Kit,d:number)=>{
- const coat:C=[.345,.210,.108],pale:C=[.52,.375,.215],burnt:C=[.075,.050,.032],fine=d>0
+ const coat:C=[.47,.245,.100],pale:C=[.68,.46,.235],burnt:C=[.075,.050,.032],fine=d>0
  // Tufts, as the tip of the saw leaves them: long, uneven, scorched in the cuts and sanded on the ridge.
  const tuft=(x:number,y:number)=>lap(x+.35*noise(x*.9,y*.8),y+.8*noise(x*.6+7,y*.5)),fur=(q:number,c:C=coat)=>q<.16?burnt:tone(c,.55+.72*q)
  const nu=of(d,12,34,58)
