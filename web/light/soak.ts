@@ -204,7 +204,7 @@ function surface(k:Row,source:string,ground:boolean,kind:Kind,low:boolean,rooms:
 const film=(k:Row,hair:boolean)=>`
  if(soakFilm>0.){
   float grazing=1.-saturate(dot(normal,normalize(vViewPosition))),passed=1.-soakFilm*(.02+.98*grazing*grazing*grazing*grazing*grazing);
-  material.specularColor=mix(material.specularColor,vec3(.0204),soakFilm*${k.water.toFixed(3)}*(1.-metalnessFactor));
+  material.specularColor=mix(material.specularColor,vec3(${hair?'.0204':'mix(.0204,.05,soakPool)'}),soakFilm*${k.water.toFixed(3)}*(1.-metalnessFactor));
   material.specularF90=mix(material.specularF90,${hair?'mix(.38,.85,soakSun)':'1.'},soakFilm);
   material.diffuseColor*=passed;
   #ifdef USE_CLEARCOAT
