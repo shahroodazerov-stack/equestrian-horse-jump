@@ -102,8 +102,8 @@ function press(){
 }
 function finish(){
  const {run}=film!;if(film!.out)return
- if(run.s[0]<run.rec.ticks)run.seek(run.rec.ticks)
- film!.out=new RideOut(run,app.course);film!.cut=undefined;film!.age=0;board();read();app.view.reset()
+ if(run.s[0]<run.rec.ticks){run.seek(run.rec.ticks);film!.cut=undefined}
+ film!.out=new RideOut(run,app.course);film!.age=0;board();read()
 }
 export function end(){
  const q=film;if(!q)return
@@ -116,10 +116,11 @@ export function end(){
 }
 function aim(pose:Float32Array){
  const q=film!,s=q.run.s;let shot
- if(!q.out){
+ // The camera that brought the horse home stays with it for the first second.
+ if(!q.out||!q.out.shot||q.out.at<1.1){
   const now=cutAt(q.list,s[0]);if(now!==q.cut){q.cut=now;app.cam=now.cam;app.view.reset()}
   const horse:At=[pose[1],pose[33]+1.24+pose[17],-pose[2]];shot=now.shot?.eye?.(horse,innerWidth/innerHeight,0)
- }else if(q.out.shot&&q.out.at>1.1){
+ }else{
   // From the ground, as after every round of your own. The board stands on the left.
   const {at}=q.out.shot,to:At=[pose[1]+.5*Math.sin(pose[3]),1.42+pose[33],-pose[2]-.5*Math.cos(pose[3])],away=Math.hypot(to[0]-at[0],to[2]-at[2]),k=innerWidth>innerHeight*1.25?.58*innerWidth/innerHeight/away:0
   shot={at,to:[to[0]+k*(to[2]-at[2]),to[1],to[2]-k*(to[0]-at[0])] as At,fov:Math.min(34,2*Math.atan(1.95/away)*180/Math.PI),open:.03}
