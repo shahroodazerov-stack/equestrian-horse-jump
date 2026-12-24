@@ -253,11 +253,10 @@ try{
   for(let i=0;await at(p)!=='lesson'&&i<12;i++)await tap(p,12)
   await tap(p,0);await p.waitForSelector('#hud')
   await p.waitForFunction(()=>document.querySelector('#note')?.innerText)
-  assert.match(await p.locator('#note').innerText(),/RT|↑/,'The prompt names the button in use')
-  // Half a pull on the trigger is enough to set off in canter.
+  assert.match(await p.locator('#note').innerText(),/LS ↑/,'The prompt names the button in use')
   await p.waitForFunction(()=>window.still.draws>5)
-  // In the first lesson every pull is one gait: walk, trot, canter.
-  for(let k=0;k<3;k++){await p.evaluate(()=>{pad.buttons[7]={pressed:true,value:.6}});await p.waitForTimeout(400);await p.evaluate(()=>{pad.buttons[7]={pressed:false,value:0}});await p.waitForTimeout(200)}
+  // In the first lesson every push of the stick is one gait: walk, trot, canter.
+  for(let k=0;k<3;k++){await p.evaluate(()=>{pad.axes[1]=-.9});await p.waitForTimeout(400);await p.evaluate(()=>{pad.axes[1]=0});await p.waitForTimeout(200)}
   await p.waitForFunction(()=>Number(document.querySelector('#hud').dataset.pace)>4)
   // A at the moment the mark shows, at every fence of the lesson.
   await p.evaluate(()=>{const look=()=>{const on=!!document.querySelector('#cue.ready,#mark.ready');pad.buttons[0]={pressed:on,value:+on};requestAnimationFrame(look)};look()})
@@ -312,7 +311,7 @@ try{
    assert.equal(await heading(p),'Clear','Lesson '+(n+1))
    await sound(p,'Lesson result '+(n+1))
    // What she says, one press for the rest of it, and every fence on it.
-   assert.match(await p.locator('.report blockquote').innerText(),/\d|jumps|fences|strides|doubles|course/)
+   assert.match(await p.locator('.report blockquote').innerText(),/\d|jumps|fences|turn|strides|doubles|course/)
    if(n===7){
     await act(p,'whole');assert.equal(await p.locator('.fencerow').count(),7);assert.equal(await p.locator('.courseplan .jump').count(),9)
     await sound(p,'The whole report');await reach(p,'The whole report')
