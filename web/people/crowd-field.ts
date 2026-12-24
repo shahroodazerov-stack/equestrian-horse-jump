@@ -1,0 +1,166 @@
+// The public of a cross-country course. Nobody has a seat: people come in twos
+// and in families, stand behind the rope where a fence can be seen, bring a dog,
+// a rug, a chair, a shooting stick, and stroll on to the next one. They follow
+// from the fences and the track alone, so every course has them.
+import type {Course,Gate} from '../../content/courses'
+import {fordsOf} from '../../content/courses'
+import {inWater,waterAt} from '../../content/country'
+import {ropeOffset} from '../banks'
+import {heightOn} from '../wild-relief'
+import {rand} from '../mesh'
+import type {Person} from '../crowd'
+import type {Guest} from './crowd-parties'
+import {colourFor,coolness,dressOf,guestList,pale,railKit,seatedKit,standingKit,wool,warmth} from './crowd-wardrobe'
+
+const {sin,cos,atan2,hypot,floor,min,max,abs,PI,sqrt}=Math
+export type Thing={kind:'chair'|'stick'|'bale'|'rug'|'dog'|'sits'|'terrier'|'pram'|'board',x:number,y:number,z:number,yaw:number,colour:number,size:number,
+ // Where the hand is that holds the lead.
+ hand?:[number,number,number]}
+export type Field={people:Guest[],things:Thing[],walkers:Guest[]}
+
+// The fences everybody wants to have seen: the water, the last one, and what the course is known for.
+const known:Record<string,number[]>={autumn:[2,9],alps:[4],jungle:[5],shore:[1],blossom:[4],lavender:[1],heather:[4],bluegrass:[5]}
+export const fences=(c:Course)=>c.g.filter(g=>g.k&&!g.alt&&g.num>0)
+export function famous(c:Course,g:Gate){return fordsOf(c).includes(g.num)||g.num===fences(c).at(-1)!.num||!!known[c.land??'']?.includes(g.num)}
+// Metres before the fence (z) and to the side of it (x), as seen from the track.
+export const across=(g:Gate,x:number,v:number):[number,number]=>{const a=x-g.p[0],b=v-g.p[1];return [a*g.d[1]-b*g.d[0],-(a*g.d[0]+b*g.d[1])]}
+// Where a horse takes off, lands or runs out. The rope says how wide that is.
+export const kept={before:30,behind:24}
+export function onTheLine(c:Course,x:number,v:number){return c.g.some(g=>{const [a,z]=across(g,x,v);return z<kept.before&&z>-kept.behind&&abs(a)<(g.k?ropeOffset(c,g)+.3:6.5)})}
+// Distance to the track. The points lie closer together than people stand.
+export function track(c:Course){
+ const cells=new Map<string,number[]>(),S=12,key=(x:number,v:number)=>floor(x/S)+','+floor(v/S);c.route.forEach((p,i)=>{const k=key(p[0],p[1]),l=cells.get(k);if(l)l.push(i);else cells.set(k,[i])})
+ return (x:number,v:number)=>{let d=99;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(const i of cells.get(key(x+a*S,v+b*S))??[])d=min(d,hypot(c.route[i][0]-x,c.route[i][1]-v));return d}
+}
+// Nobody leans on a rope, and suits and robes stay in town.
+const strollers=new Set([6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]),kids={rail:[19],seated:[8,9,26]},couples=[24,25,26,27,30]
+type Spot={x:number,v:number,yaw:number}
+
+export function fieldPeople(c:Course,others:readonly Person[]=[],low=false):Field{
+ const people:Guest[]=[],things:Thing[]=[],near=track(c),dress=dressOf(c),cool=coolness(c),cells=new Map<string,{x:number,z:number,r:number,who:number}[]>(),cell=(x:number,z:number)=>floor(x/2)+','+floor(z/2)
+ const claim=(x:number,z:number,r:number,who=-1)=>{const k=cell(x,z),l=cells.get(k);if(l)l.push({x,z,r,who});else cells.set(k,[{x,z,r,who}])}
+ const about=(x:number,z:number,reach:number)=>{const out:{x:number,z:number,r:number,who:number}[]=[],n=Math.ceil(reach/2);for(let a=-n;a<=n;a++)for(let b=-n;b<=n;b++)out.push(...cells.get(cell(x+2*a,z+2*b))??[]);return out}
+ for(const p of others)claim(p.x,p.z,p.stand?.45:1.5)
+ // Tents of the officials (dressing.ts) and the tops of the banks keep their room.
+ const ground=(x:number,v:number)=>heightOn(c,x,v)
+ const free=(x:number,v:number,r=.3)=>{
+  if(near(x,v)<6.2||onTheLine(c,x,v)||inWater(c,x,v))return false
+  const y=ground(x,v);if(y<(waterAt(c,x,v)??-99)+.12)return false
+  if(abs(ground(x+.7,v)-ground(x-.7,v))>.62||abs(ground(x,v+.7)-ground(x,v-.7))>.62)return false
+  return about(x,-v,2).every(o=>hypot(o.x-x,o.z+v)>o.r+r-.12)
+ }
+ const weigh=(kit:string[],may:(i:number)=>boolean)=>guestList(kit,c).map((w,i)=>may(i)&&!kit[i].match(/[GK]/)?w*(kit[i].includes('F')?0:1):0)
+ const lists={rail:weigh(railKit,i=>strollers.has(i)),standing:weigh(standingKit,i=>i<14),seated:weigh(seatedKit,i=>i<28)},kitOf={rail:railKit,standing:standingKit,seated:seatedKit}
+ const draw=(w:number[],r:number)=>{let s=0;for(const v of w)s+=v;r*=s;for(let i=0;i<w.length;i++){r-=w[i];if(r<=0)return i}return 0}
+ const add=(at:Spot,sheet:'rail'|'standing'|'seated',r:()=>number,more:Partial<Guest>={}):Guest=>{
+  const base={rail:0,standing:100,seated:200}[sheet];let who=more.who??draw(lists[sheet],r())
+  // Nobody stands near their double.
+  if(more.who===undefined){const here=new Set(about(at.x,-at.v,5).map(o=>o.who));for(let i=0;i<12&&here.has(base+who);i++)who=draw(lists[sheet],r())}
+  const kit=kitOf[sheet][who]??'';let cloth=colourFor(dress,cool,r(),r());if(pale(cloth)&&(warmth[sheet].includes(who)||r()<.5))cloth=wool(r())
+  const child=kit.includes('K'),g:Guest={x:at.x,y:ground(at.x,at.v),z:-at.v,yaw:at.yaw,phase:r()*6.283,shade:1,stand:sheet!=='seated',sheet,cloth,mirror:r()<.5,tilt:(r()-.5)*.09,
+   // Broad and slight, tall and short: more of it than among those who sit in rows.
+   size:(.915+.16*sqrt(r()))*(child?.80+.24*r():1),packed:0,sky:1,...more,who}
+  people.push(g);claim(at.x,-at.v,sheet==='seated'?.42:.30,base+who);return g
+ }
+ const put=(kind:Thing['kind'],x:number,v:number,yaw:number,colour:number,size=1,hand?:[number,number,number])=>{things.push({kind,x,y:ground(x,v),z:-v,yaw,colour,size,hand})}
+ // A company around one place. `see` is where they look, `back` the way out from the rope.
+ const company=(x:number,v:number,see:(x:number,v:number)=>number,back:[number,number],r:()=>number,{row=0,strolls=false}={}):number=>{
+  const u=r(),before=people.length,along:[number,number]=[-back[1],back[0]],yaw=see(x,v)
+  const at=(a:number,b:number):[number,number]=>[x+along[0]*a+back[0]*b,v+along[1]*a+back[1]*b]
+  const person=(a:number,b:number,turn=0,more:Partial<Guest>={},sheet?:'rail'|'standing')=>{const [px,pv]=at(a,b);if(!free(px,pv))return;return add({x:px,v:pv,yaw:see(px,pv)+turn+(r()-.5)*.34},sheet??(r()<.62?'rail':'standing'),r,more)}
+  const dog=(p:Guest|undefined)=>{
+   if(!p)return;const q=r(),kind=q<.42?'dog':q<.72?'sits':'terrier',s=r()<.5?-1:1,a=p.yaw+s*(1.0+.5*r()),d=.62+.3*r(),dx=p.x+sin(a)*d,dv=-(p.z+cos(a)*d);if(!free(dx,dv,.2))return
+   claim(dx,-dv,.35);const coats=kind==='terrier'?[0xb9ad98,0x6d4a2c,0x2a2320]:[0x16130f,0xa98452,0x3b2416,0x8c4f26,0x2a2622]
+   put(kind,dx,dv,p.yaw+(r()-.5)*1.5,coats[floor(r()*coats.length)],.9+.2*r(),[p.x+sin(p.yaw-s*-1.35)*.30*p.size,p.y+.86*p.size,p.z+cos(p.yaw-s*-1.35)*.30*p.size])
+  }
+  const sit=(a:number,b:number,on:'chair'|'stick'|'bale',more:Partial<Guest>={})=>{const [px,pv]=at(a,b);if(!free(px,pv,.4))return;const p=add({x:px,v:pv,yaw:see(px,pv)+(r()-.5)*.2},'seated',r,more);p.shade=1;if(on!=='bale')put(on,px,pv,p.yaw,on==='chair'?[0x27432f,0x26324a,0x5b2a26,0x3a3c3f][floor(4*r())]:0x5a3b22);return p}
+  if(row>=2&&u<(row>2?.62:.22)){
+   // On the grass behind: a rug, a basket, two low chairs, somebody on their feet beside it.
+   const [rx,rv]=at(0,.6);if(free(rx,rv,.9)){put('rug',rx,rv,yaw+(r()-.5)*.6,[0x4a2a22,0x2a3440,0x34402f,0x6b5d43][floor(4*r())]);claim(rx,-rv,.95);const n=r();sit(-1.35,.5,'chair');if(n<.7)sit(1.4,.7,'chair');person(.2,-1.05,(r()-.5)*.8);if(n<.55)person(.75,-.95,.2,{who:kids.rail[0]},'rail');const [px,pv]=at(-2.4,1.1);if(r()<.35&&free(px,pv,.4)){put('pram',px,pv,yaw+PI/2+(r()-.5)*.8,0);claim(px,-pv,.6)}}
+  }else if(!row&&u<.028){
+   // A bale of straw that somebody has left at the rope.
+   const [bx,bv]=at(0,.28);if(free(bx,bv,.7)){put('bale',bx,bv,yaw,0xb59a5a);sit(-.33,.22,'bale');sit(.34,.22,'bale')}
+  }else if(u<.065&&row<2){sit(0,.1,'stick');if(r()<.6)person(.72,.1)}
+  else if(u<.115){
+   // A child sits on the shoulders and sees better than anybody.
+   const p=person(0,0,0,{who:[12,17,10][floor(3*r())],size:1.02+.05*r()},'rail');if(p){const k=add({x:p.x-sin(p.yaw)*.03,v:-(p.z-cos(p.yaw)*.03),yaw:p.yaw},'seated',r,{who:kids.seated[cool>1.7&&r()<.5?2:floor(2*r())],size:.60+.05*r()});k.y=p.y+1.50*p.size-.47*k.size;k.phase=p.phase;k.follow=0;person(.62,.05,-.2)}
+  }else if(u<.24)person(0,0)
+  else if(u<.33){const q=couples[floor(r()*couples.length)];person(0,0,(r()-.5)*.3,{who:q,size:1},'rail')}
+  else if(u<.62){
+   // Two who came together. Half of them turn a little to each other.
+   const t=r()<.5?.35+.4*r():0,a=person(-.31,0,t);person(.32,.06*r(),-t);if(r()<(strolls?.34:.12))dog(a)
+  }else if(u<.80){
+   // A family: the children in front, one in a pushchair now and then.
+   const a=person(-.36,.22),b=person(.40,.25,-.2);person(.02,-.10,0,{who:kids.rail[0]},'rail');if(r()<.15){const [px,pv]=at(1.35,.3);if(free(px,pv,.4)){put('pram',px,pv,yaw+PI/2+(r()-.5)*.9,0);claim(px,-pv,.6)}}else if(r()<(strolls?.4:.16))dog(b??a)
+  }else{
+   // Friends in a loose ring, who watch when there is something to watch.
+   const n=3+floor(2.6*r()),turn=r()*6.28,wide=.36+.07*n;for(let i=0;i<n;i++){const a=turn+i/n*2*PI+.4*r();person(wide*cos(a)*1.15,.25+wide*sin(a)*.7,r()<.4?(r()-.5)*2.2:0)}
+  }
+  return people.length-before
+ }
+ for(const g of fences(c)){
+  const rope=ropeOffset(c,g),river=fordsOf(c).includes(g.num),r=rand(g.num*7717+g.part*389+31),loved=famous(c,g),want=(loved?84+22*r():42+18*r())*(g.part?.45:1)*(low?.42:1),wings=c.land&&!river,plan:{side:number,z:number,out:number,row:number,score:number}[]=[]
+  // Most of them stand where he takes off and where he lands, one side is always fuller than the other.
+  const better=r()<.5?-1:1
+  for(const side of [-1,1])for(let row=0;row<4;row++)for(const way of [1,-1]){
+   const from=way>0?wings?4.6:1.2:wings?-6.2:-1.6,end=way>0?26:-23
+   for(let z=from+way*r()*1.6;way>0?z<end:z>end;z+=way*(1.35+1.9*r()*r()+row*.55))plan.push({side,z,row,out:rope+.62+row*.86+.34*r()+(row===3?1.3:0),score:(row<3?row*.62:1.1)+abs(z-(way>0?8:-9))/7.5+(side===better?0:.55)+1.5*r()})
+  }
+  plan.sort((a,b)=>a.score-b.score);let count=0
+  for(const p of plan){
+   if(count>=want)break
+   const x=g.p[0]+p.side*p.out*g.d[1]-p.z*g.d[0],v=g.p[1]-p.side*p.out*g.d[0]-p.z*g.d[1]
+   // At a tent of the officials there is no view.
+   if((c.land?[17,24,-24,-30]:[-11]).some(z=>abs(p.z-z)<3.6)&&p.out>8.4&&(c.land?river||g.num===2:true))continue
+   // Everybody looks at the fence, and those beside it along the way he comes.
+   const see=(px:number,pv:number)=>{const [a,z]=across(g,px,pv),ahead=z>0?z*.42:z*.55,tx=g.p[0]-ahead*g.d[0],tv=g.p[1]-ahead*g.d[1];return atan2(tx-px,-(tv-pv))+(a>0?.12:-.12)*(z>0?1:-1)}
+   count+=company(x,v,see,[p.side*g.d[1],-p.side*g.d[0]],r,{row:p.row})
+  }
+  // Without a landscape nobody has put a judge there yet: a chair, a list on a board, and a steward with a whistle.
+  if(!c.land&&!g.part)for(const z of [7.5,10.5,-8.5]){
+   const side=g.num%2?1:-1,x=g.p[0]+side*(rope+1.6)*g.d[1]-z*g.d[0],v=g.p[1]-side*(rope+1.6)*g.d[0]-z*g.d[1],yaw=atan2(g.p[0]-x,-(g.p[1]-v));if(!free(x,v,.1))continue
+   add({x,v,yaw},'seated',r,{who:[10,14,18,19][g.num%4]});put('chair',x,v,yaw,0x26324a);put('board',x,v,yaw,0);const a=yaw+1.5;if(free(x+sin(a)*.95,v-cos(a)*.95))add({x:x+sin(a)*.95,v:v-cos(a)*.95,yaw},'standing',r,{who:24+g.num%3,cloth:0xcfccc3});break
+  }
+ }
+ // Some walk on to the next fence, along the rope or against the stream. They set out so that
+ // the horse overtakes them on their way: place and step follow from the time alone.
+ const r=rand(90001),R=c.route,walkers:Guest[]=[];let gone=0,next=14
+ if(!low){
+  const far=new Float64Array(R.length);for(let i=1;i<R.length;i++)far[i]=far[i-1]+hypot(R[i][0]-R[i-1][0],R[i][1]-R[i-1][1])
+  const pace=far[R.length-1]/c.limit,list=fences(c),idx=(g:Gate)=>{let b=0,d=1e9;for(let i=0;i<R.length;i++){const q=hypot(R[i][0]-g.p[0],R[i][1]-g.p[1]);if(q<d){d=q;b=i}}return b}
+  for(let k=0;k+1<list.length;k++)for(let party=0;party<2;party++){
+   const i0=idx(list[k]),i1=idx(list[k+1]);if(far[i1]-far[i0]<75||r()<.12)continue
+   const side=party?-1:1,out=7.5+1.1*r();let run:number[][]=[],best:number[][]=[]
+   for(let i=i0+3,last=-9;i<i1-3;i++){
+    if(far[i]-last<.9)continue;last=far[i];const dx=R[i+3][0]-R[i-3][0],dv=R[i+3][1]-R[i-3][1],l=hypot(dx,dv)||1,x=R[i][0]+side*out*dv/l,v=R[i][1]-side*out*dx/l
+    const ox=.45*dv/l,ov=-.45*dx/l;if(free(x,v,.75)&&free(x+ox,v+ov)&&free(x-ox,v-ov)){run.push([x,v,far[i]]);if(run.length>best.length){best=run}}else run=[]
+   }
+   if(best.length<34)continue
+   // As far as they get in a minute and a half.
+   const most=Math.min(best.length,95),from=floor((best.length-most)*r()),line=best.slice(from,from+most);if(r()<.28)line.reverse()
+   const S=[0];for(let i=1;i<line.length;i++)S.push(S[i-1]+hypot(line[i][0]-line[i-1][0],line[i][1]-line[i-1][1]))
+   for(const [x,v] of line)claim(x,-v,.62)
+   const L=S.at(-1)!,speed=1.05+.28*r(),meets=(line[0][2]+line.at(-1)![2])/2/pace+4*(r()-.5),n=r()<.2?1:r()<.72?2:3,soft=.8
+   for(let j=0;j<n;j++){
+    const lag=j===2?.95:.12*j,off=n===1?0:j===2?.1:j?.36:-.36,who=draw(lists.rail,r()),g:Guest={x:line[0][0],y:0,z:-line[0][1],yaw:0,phase:r()*6.283,shade:1,stand:true,who,sheet:'rail',cloth:colourFor(dress,cool,.2+.8*r(),r()),mirror:r()<.5,tilt:0,size:.93+.13*r(),packed:0,sky:1,job:'walks',step:0,going:0}
+    g.walk=now=>{
+     const q=(now-meets)*speed+L/2-lag,u=q<-soft?0:q<soft?(q+soft)**2/(4*soft):q>L+soft?L:q>L-soft?L-(L+soft-q)**2/(4*soft):q,w=max(0,min(1,q<L/2?(q+soft)/(2*soft):(L+soft-q)/(2*soft)))
+     let i=Math.min(line.length-2,max(0,floor(u/L*(line.length-1))));while(i>0&&S[i]>u)i--;while(i<line.length-2&&S[i+1]<u)i++
+     const f=(u-S[i])/(S[i+1]-S[i]||1),a=line[max(0,i-2)],b=line[Math.min(line.length-1,i+3)],dx=b[0]-a[0],dv=b[1]-a[1],l=hypot(dx,dv)||1,x=line[i][0]+(line[i+1][0]-line[i][0])*f+off*dv/l,v=line[i][1]+(line[i+1][1]-line[i][1])*f-off*dx/l
+     g.x=x;g.z=-v;g.y=ground(x,v);const on=atan2(dx,-dv),way=line[0][2]<line.at(-1)![2]?-1:1,look=way*side*1.35*(1-w)*(1-w);g.yaw=on-look;g.going=w;g.step=u/(1.40*g.size)*2*PI+g.phase
+    };g.walk(0);walkers.push(g)
+   }
+  }
+ }
+ // On the way from one to the next: thin, on either side, and with more dogs.
+ for(let i=6;i<R.length-6;i++){
+  gone+=hypot(R[i][0]-R[i-1][0],R[i][1]-R[i-1][1]);if(gone<next)continue
+  gone=0;next=(low?26:9)+17*r()
+  const dx=R[i+5][0]-R[i-5][0],dv=R[i+5][1]-R[i-5][1],l=hypot(dx,dv)||1,side=r()<.5?-1:1,back:[number,number]=[side*dv/l,-side*dx/l],out=7.1+2.6*r()*r(),x=R[i][0]+back[0]*out,v=R[i][1]+back[1]*out
+  if(c.g.some(g=>hypot(g.p[0]-x,g.p[1]-v)<27))continue
+  const strolls=r()<.2,on=atan2(dx,-dv)+(r()<.7?0:PI)
+  // Half of them are on their way, the others have stopped because he comes.
+  company(x,v,(px,pv)=>strolls?on:atan2(-back[0],back[1])-side*.45*(r()<.5?1:.4),back,r,{strolls:true})
+ }
+ return {people,things,walkers}
+}
