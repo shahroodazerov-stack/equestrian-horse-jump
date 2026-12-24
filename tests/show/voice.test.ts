@@ -46,8 +46,14 @@ const play=async(said:Said[],from:number,to:number,speaker=new Speaker(shelf,des
  made.length=0;const s=say(240,'This is Thalia, a mare.',{pieces:['This is …','Thalia,','a mare.']}),speaker=await play([s],0,300);assert.equal(made.length,3);assert.ok(speaker.speaking)
  s.cut=true;s.until=310;await play([s],300,330,speaker);assert.ok(made.every(n=>!n.on));released=0
  const own=new Shelf(),key=(t:string,h:number):[string,number,number,number,number]=>[keyOf('caller',t),0,0,1,h];own.fill({packs:['a'],list:[key('This is …',60),key('Ana,',50),key('Lane.',60),key('68,',90),key('.42.',80),key('Time,',50)]})
- assert.deepEqual(own.find('caller',['This is …','Ana Lane.'])!.map(x=>+x.at.toFixed(2)),[0,.47,.84]);assert.equal(own.find('caller',['Time,','68.42.'])!.length,3);assert.equal(own.find('caller',['This is …','Thalia.']),undefined)
- assert.ok(Math.abs(own.spoken('caller',['This is …','Ana Lane.'])!-1.44)<.001)
+ assert.deepEqual(own.find('caller',['This is …','Ana Lane.'])!.map(x=>+x.at.toFixed(2)),[0,.5,.9]);assert.equal(own.find('caller',['Time,','68.42.'])!.length,3);assert.equal(own.find('caller',['This is …','Thalia.']),undefined)
+ assert.ok(Math.abs(own.spoken('caller',['This is …','Ana Lane.'])!-1.5)<.001)
+ // Between two phrases there is a breath, longer after a full stop, and the man at the
+ // loudspeakers takes the longest.
+ for(const voice of ['caller','expert','ring'] as const){
+  const two=new Shelf(),one=(t:string):[string,number,number,number,number]=>[keyOf(voice,t),0,0,1,100];two.fill({packs:['a'],list:['In third place,','That’s it.','Heller.'].map(one)})
+  const [comma,stop]=['In third place,','That’s it.'].map(t=>two.find(voice,[t,'Heller.'])![1].at-1);assert.ok(comma>0&&stop>comma+.1&&stop<.5,`${voice}: ${comma}, ${stop}`)
+ }
 }
 // Cut in the middle, and a jump back and forth.
 {

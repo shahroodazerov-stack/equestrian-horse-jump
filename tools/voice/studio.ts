@@ -2,8 +2,9 @@
 //   fergal_rail_c3.wav, isolde_pair_eb1_mare.wav, fergal_time_b2_41-7.wav
 // Who, on what occasion, which line, and what changes in it. A second take has
 // _take2 at the end. tools/voice/pack.py finds the words by this name.
-import type {Voice} from '../../web/show/commentary'
-export const people:Record<Voice,string>={caller:'fergal',expert:'isolde'}
+import type {Call} from '../../web/show/ring/lines'
+import type {Voice} from '../../web/show/voice/shelf'
+export const people:Record<Voice,string>={caller:'fergal',expert:'isolde',ring:'announcer'}
 const spelt:Record<string,string>={ß:'ss',ø:'o',æ:'ae',ł:'l',œ:'oe'}
 export const plain=(s:string)=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f’']/g,'').replace(/[ßøæłœ]/g,c=>spelt[c]).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')
 export function fileOf(voice:Voice,id:string,...change:string[]){
@@ -52,5 +53,31 @@ export const moments:Record<string,[when:string,how:string,voice:number]>={
  empty:['The horse is getting tired.','Concerned, low.',2],
  end:['Through the finish.','A clear round lifts. With faults it is level and kind.',4],
  out:['The round is over early.','Nobody enjoys saying it.',2],
- sum:['After the round, looking back on it.','Winding down. One thought.',2]
+ sum:['After the round, looking back on it.','Winding down. One thought.',2],
+ part:['A piece of a number, in the middle of anything.','Plain, as in a time that you read out.',2],
+ more:['A piece of a number, in the middle of anything.','Plain, as in a time that you read out.',2]
+}
+// The same for the man at the loudspeakers. He does not comment. He reads out what
+// everybody in the ground has to know, for people who sit far away from him.
+export const calls:Record<Call,[when:string,how:string,voice:number]>={
+ open:['The class begins.','A welcome. Every word has to reach the last row.',3],
+ ground:['Before the first rider.','A notice. The numbers clearly.',2],
+ ride:['A pair comes into the ring.','The same every time, like the name of a station.',3],
+ last:['The last pair comes in.','As before. The crowd does the rest.',3],
+ again:['A pair comes back for the jump-off.','As before, a little more awake.',3],
+ clear:['The result: no faults.','Clear is good news. The time is a number.',3],
+ lead:['The result: no faults, and the best so far.','Lift it. The crowd wants to shout.',4],
+ off:['The result: no faults in the first round.','Good news, and what happens next.',3],
+ faults:['The result with faults.','Level. No pity.',2],
+ over:['The result: too slow.','Level.',2],
+ one:['The result: a second too slow.','Level.',2],
+ out:['Eliminated.','Quiet and plain.',2],
+ gone:['The rider gives up.','Quiet and plain.',2],
+ third:['The prize-giving, the first name.','Festive. A stop before the name.',3],
+ second:['The prize-giving, the second name.','A step more than the third.',4],
+ winner:['The prize-giving. This is the one.','Take your time, and then give the name everything.',5],
+ shared:['The prize-giving, two at the top.','Like a winner, twice.',4],
+ thirdTeam:['The prize-giving of a team class.','Festive.',3],
+ secondTeam:['The prize-giving of a team class.','A step more than the third.',4],
+ winnerTeam:['The prize-giving of a team class.','Take your time, and then give the country everything.',5]
 }

@@ -17,8 +17,9 @@ from manner import manner,CASTS
 from words import Words,plain
 
 # Seconds of quiet that a full stop and a comma are worth. The caller has the
-# next fence in his neck, she has ridden it already.
-STILL={'caller':(.36,.12),'expert':(.52,.2)}
+# next fence in his neck, she has ridden it already, and the man at the loudspeakers
+# waits for his own echo.
+STILL={'caller':(.36,.12),'expert':(.52,.2),'ring':(.6,.26)}
 def breathe(x,marks,still,gap):
     """Makes the pauses inside a line as long as they should be. The silence goes
     in where the pause is quietest, so nothing is stretched and nothing clicks."""
@@ -33,7 +34,7 @@ def breathe(x,marks,still,gap):
     return np.concatenate([*out,x[at:]])
 
 LOUD={'rail':1.5,'stop':1.2,'rub':.6,'end':.8,'board':-.5}
-SHORT,ROW,FAST=20,{'expert':35},{'caller':4.6,'expert':4.}
+SHORT,ROW,FAST=20,{'expert':35},{'caller':4.6,'expert':4.,'ring':3.4}
 class Booth:
     def __init__(self,model):
         import torch;torch.set_num_threads(2)
