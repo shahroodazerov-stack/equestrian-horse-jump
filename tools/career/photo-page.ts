@@ -28,7 +28,8 @@ export async function open(canvas:HTMLCanvasElement){
  await openCores()
  const view=await gameView(canvas),rides=new Map<string,Ride>();let key='';const w=window as unknown as Record<string,unknown>;w.view=view
  // rider=stop takes all pace away from a timid horse before the third fence, as in
- // tools/shoot/scripted.ts. `only` picks one of the pictures, `turn` where the list of places begins.
+ // tools/shoot/scripted.ts. rider=fall is a hot horse and somebody without a seat: at
+ // site 4 on version 26 seeds 22 and 39 end on the ground. `only` picks one of the pictures, `turn` where the list of places begins.
  w.photos=async({site,k=3,mount=0,rider='near',seed='1',version=25,past=[],low,evening=false,only,turn=0,fast=0,frames=5,course,want}:{past?:Style[],course?:Course,want?:{kind?:string,num?:string,clear?:boolean},frames?:number,site:number,k?:number,mount?:number,rider?:string,seed?:string,version?:number,low?:boolean,evening?:boolean,only?:number,turn?:number,fast?:number})=>{
   const name=[course?course.id+course.name:site,k,mount,low,evening].join(),preset=presets[low?'performance':'cinematic'],c:Course=course??visit(coursesAt(site)[k],site,mount,stops[site].sand,false,evening)
   if(name!==key){await travel(c);view.prepare(c,mount%3,preset.low,preset.rich,false,preset);key=name}
@@ -39,7 +40,7 @@ export async function open(canvas:HTMLCanvasElement){
    // the career says: clear, or the rail at that fence.
    const suits=(r:Ride)=>!want||(!want.clear||r.result.status===1&&!r.result.score)&&(!want.num||r.events.filter(e=>e.type===6).length===1&&r.events.some(e=>e.type===6&&label(c.g[e.index])===want.num))
    for(let n=0;n<(want?48:1)&&!(ride&&suits(ride));n++){
-   const stop=rider==='stop',skill=skills[(stop?'near':want?.num&&n%3?'good':rider) as 'near'],mountOf={...neutral,...traitsOf(mount),...stop?{courage:5,trust:15}:{}},run=new Run(coreOf(version),c,mount%3,packAssists(skill.help),0,0,undefined,{version,mount:mountOf}),man=new Rider(c,skill,seed+(n?'/'+n:''),fast)
+   const stop=rider==='stop',off=rider==='fall',skill=off?{...skills.beginner,help:{...skills.beginner.help,seat:false},feel:.6,wander:.5,half:.6}:skills[(stop?'near':want?.num&&n%3?'good':rider) as 'near'],mountOf={...neutral,...traitsOf(mount),...stop?{courage:5,trust:15}:off?{power:75,scope:70,care:60,courage:60,temper:95,stamina:60,stride:55,trust:50}:{}},run=new Run(coreOf(version),c,mount%3,packAssists(skill.help),0,0,undefined,{version,mount:mountOf}),man=new Rider(c,skill,seed+(n?'/'+n:''),off?1:fast)
    while(!run.finished&&run.s[0]<120*c.limit*1.8){const k=man.ride(run.s);if(stop&&run.s[24]===3&&run.s[21]<13&&run.s[19]<0){k[1]=-1;k[2]=0;k[3]=0;k[5]=run.s[21]<7&&run.s[5]>2?2:0}run.step(k)}
    ride=structuredClone(run.finish(run.finished?0:6));ride.c=c;rides.set(id,ride)
    }

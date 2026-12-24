@@ -18,7 +18,7 @@ try{
  await p.evaluate(async()=>{await (await import('/tools/career/photo-page.ts')).open(document.querySelector('canvas'))})
  for(const v of views){
   const [site,...more]=v.split(':'),o=Object.fromEntries(more.map(q=>q.split('='))),t0=Date.now()
-  const ask={site:+site,...(o.k?{k:+o.k}:{}),...(o.m?{mount:+o.m}:{}),...(o.rider?{rider:o.rider}:{}),...(o.seed?{seed:o.seed}:{}),...(o.only?{only:+o.only}:{}),...(o.turn?{turn:+o.turn}:{}),...(o.fast?{fast:+o.fast}:{}),...(process.env.FRAMES?{frames:+process.env.FRAMES}:{}),low:'low' in o,evening:'evening' in o}
+  const ask={site:+site,...(o.k?{k:+o.k}:{}),...(o.m?{mount:+o.m}:{}),...(o.rider?{rider:o.rider}:{}),...(o.seed?{seed:o.seed}:{}),...(o.only?{only:+o.only}:{}),...(o.turn?{turn:+o.turn}:{}),...(o.fast?{fast:+o.fast}:{}),...(o.v?{version:+o.v}:{}),...(o.kind?{want:{kind:o.kind}}:{}),...(process.env.FRAMES?{frames:+process.env.FRAMES}:{}),low:'low' in o,evening:'evening' in o}
   try{const got=await p.evaluate(a=>window.photos(a),ask);console.log(v,JSON.stringify(got.score),((Date.now()-t0)/1000).toFixed(1)+' s');for(const {data,...q} of got.list){const name=`${v.replace(/[:=]/g,'-')}-${q.i}`;if(data)writeFileSync(`${out}/${name}.jpg`,Buffer.from(data,'base64'));console.log(' ',name,JSON.stringify(q))}}
   catch(e){console.log('FAILED',v,String(e).slice(0,900))}
  }
