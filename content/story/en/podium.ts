@@ -5,7 +5,7 @@ export const podium:Stand={
  call:s=>[s.event,s.team?`${s.place}, ${s.nation??'the team'}`:`${s.place}, ${s.name}${s.nation?', '+s.nation:''}, on ${s.horse}`,s.owner?'Owner, '+s.owner:'',[s.faults,s.time?s.time+' seconds':''].filter(Boolean).join(', ')].filter(Boolean).map(t=>t[0].toUpperCase()+t.slice(1)+'.').join(' '),
  line:{
   maiden:[
-   ['hanneke','That is the first one. {Horse} stays on the lorry until I have seen the legs, then we eat.'],
+   ['hanneke','That is the first one. I look at {horse}’s legs, then we eat.'],
    ['hanneke','First win. Get the vet card back from the office before you do anything else.']],
   aachen:[
    ['hanneke','You won the Grand Prix of Aachen. I have to sit down, where is Tomek.'],
