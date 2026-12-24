@@ -211,7 +211,7 @@ export function classOpen(c:Career,s:Show,k:Class):string{
  if(k.final&&!qualified(y,k.final))return tr`First ${series[k.final].places} of the ${series[k.final].name}`
  if((k.kind==='nations'||k.kind==='championship')&&!called(c,s))return tr`Team riders only`
  if(k.upto&&!y.horses.some(h=>h.grade<=k.upto!))return tr`For horses that are not ready for more than ${metres(k.upto)}`
- if(y.visit?.show===s.id&&y.visit.off!==undefined&&classes(s)[y.visit.off]?.name===k.name)return tr`Cancelled. The ring is under water.`
+ if(y.visit?.show===s.id&&y.visit.off!==undefined&&classes(s)[y.visit.off]?.name===k.name)return tr`Cancelled, the ring is under water.`
  const l=k.seats||k.back?sunday(c,s):undefined
  if(k.seats&&l?.over&&!l.in)return l.you?tr`${l.seats} ride on Sunday. You are ${l.you}.`:tr`${l.seats} ride on Sunday. You have no result here.`
  if(k.back&&!(l?.over&&!l.in))return tr`For riders who are not in the Grand Prix`
@@ -526,7 +526,7 @@ export function ridden(c:Career,ride:Ridden):Verdict|undefined{
  if(!flatwork&&course.mode!==2){
   if(good){
    if(!q.score)horse.clear++
-   if(cls.tall>=130&&stage===0&&y.licence<3){y.licence++;if(y.licence===3)notes.push(tr`You hold the international licence. One-star shows are open to you.`)}
+   if(cls.tall>=130&&stage===0&&y.licence<3){y.licence++;if(y.licence===3)notes.push(tr`With the international licence you can enter one-star shows.`)}
    if(cls.tall>=horse.grade-10&&horse.grade<Math.min(horse.scope,ripe(horse.age))&&(!stage||cls.kind==='nations')){horse.good++;if(horse.good>=roundsFor(horse.grade)){horse.good=0;horse.grade+=5;notes.push(tr`${horse.name} is ready for ${metres(horse.grade)}.`)}}
   }else if(out||q.score>11)horse.good=Math.max(0,horse.good-1)
  }

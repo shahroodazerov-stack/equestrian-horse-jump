@@ -9,7 +9,7 @@ export const tomek:Texts={
   {lines:['I’ve cleaned out {horse}’s box. Next time tell me before the lorry’s in the yard.']},
   {lines:['I still have {horse}’s hay netted for the whole week. Who gets that now?']}],
  week:[
-  {lines:['{Call} has done {count} shows in {span} weeks. {He} needs a week in the field.'],answers:[
+  {lines:['{Call} did {count} shows in {span} weeks, now {he} needs a week in the field.'],answers:[
    {say:'Okay, we skip {next}.',reply:['Good. I’ll get the field rug out.']},
    {say:'After {next}, I promise.',reply:['I’ve written that down.']}]},
   {lines:['{First}, {second}, {third}, and now {next}. When does {call} get a week off?'],answers:[

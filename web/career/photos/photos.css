@@ -5,7 +5,9 @@
 .prints .lot>*{display:grid;grid-template-rows:auto 1fr auto;align-content:start;min-width:0;padding:0;text-align:left;background:none;color:inherit}
 .prints .lot .says{margin:.5em 0 0;font-size:.92em;line-height:1.3}
 .prints .lot b{margin-top:.15em;font-weight:680;font-variant-numeric:tabular-nums}
-.prints .lot button:is(:hover,.here,:focus-visible) b{text-decoration:underline;text-decoration-thickness:.14em;text-underline-offset:.22em}
+/* What had never been before stands on a line of its own over the fence. */
+.prints .says .first,.album p .first{display:block;margin:0;font-size:1em;font-weight:680}
+.prints .lot button:is(:hover,.here,:focus-visible)>b{text-decoration:underline;text-decoration-thickness:.14em;text-underline-offset:.22em}
 .print{display:block;position:relative;background:#fff;padding:3.2% 3.2% 5.4%;box-sizing:border-box}
 .print img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover}
 .print i{position:absolute;right:3.4%;bottom:0;height:5.4cqw;line-height:5.4cqw;font:500 clamp(8px,2.7cqw,15px)/5.2cqw 'Archivo Variable',Arial,sans-serif;letter-spacing:.02em;color:#3a3d40;font-variant-numeric:tabular-nums;white-space:nowrap}
