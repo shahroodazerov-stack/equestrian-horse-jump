@@ -2,14 +2,18 @@
 // national class and a five-star Grand Prix can share a ground plan: the
 // builder raises the cups and shortens the time allowed.
 import {arc,gate,line,length,type Course,type Gate,type P} from './courses'
+import {respaced} from './distances'
 import {cut,cutBefore,shortened} from './jumpoff'
-import {hasSunday,sunday} from './sunday'
+import {hasSunday,sunday,sundayBefore} from './sunday'
 
 // Metres a minute that the time allowed is measured with, by the height of
 // the class in centimetres.
 export const pace=(h:number)=>Math.round(322+Math.max(0,Math.min(50,h-110))*.56)
 // Spreads stop rising at 1.45 m. A short stride could not reach over more.
 const spread=145
+// The championship courses were laid out before the horse had a real stride. The
+// round itself stays as it is for the rides that know it.
+const old=new Set(['school','a','b','c','d','e','off'])
 const built=new Map<string,Course>()
 const flip=([x,y]:P):P=>[-x,y]
 // `tall` is the highest fence in centimetres. `turned` mirrors the plan, so the
@@ -17,7 +21,7 @@ const flip=([x,y]:P):P=>[-x,y]
 export function raised(c:Course,tall:number,turned=false):Course{
  const id=c.id+'h'+tall+(turned?'x':''),found=built.get(id)
  if(found)return found
- const made=lift(c,id,tall,turned);built.set(id,made);return made
+ const made=lift(old.has(c.id)?respaced(c):c,id,tall,turned);built.set(id,made);return made
 }
 function lift(c:Course,id:string,tall:number,turned:boolean):Course{
  const top=Math.max(...c.g.filter(g=>g.k===1).map(g=>g.h)),wide=Math.min(1.1,.74+Math.max(0,tall-110)*.0074)
@@ -61,6 +65,6 @@ export function variant(id:string,tracks:readonly Course[],before=false):Course|
  const m=/^([a-z]+\d*[ms]?)(j?)h(\d{3})(x?)$/.exec(id)
  if(!m)return
  // masters5sh120: the Small Grand Prix, a part of masters5.
- const big=m[1].endsWith('s')?tracks.find(q=>q.id===m[1].slice(0,-1)&&hasSunday(q)):undefined,small=big&&sunday(big),c=tracks.find(q=>q.id===m[1])??small,h=+m[3]
- return c&&h>=100&&h<=165&&h%5===0&&(!m[2]||shortened(c))?before&&c!==small?lift(m[2]?cutBefore(c):c,id,h,!!m[4]):raised(m[2]?cut(c):c,h,!!m[4]):undefined
+ const big=m[1].endsWith('s')?tracks.find(q=>q.id===m[1].slice(0,-1)&&hasSunday(q)):undefined,small=big&&(before?sundayBefore(big):sunday(big)),c=tracks.find(q=>q.id===m[1])??small,h=+m[3]
+ return c&&h>=100&&h<=165&&h%5===0&&(!m[2]||shortened(c))?before?lift(m[2]?cutBefore(c):c,id,h,!!m[4]):raised(m[2]?cut(c):c,h,!!m[4]):undefined
 }

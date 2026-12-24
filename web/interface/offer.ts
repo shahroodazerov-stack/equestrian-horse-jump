@@ -5,24 +5,26 @@ import {trails} from '../../content/country'
 import type {Course} from '../../content/courses'
 import {lessons} from '../../content/lessons'
 import {challenge,goldTime} from '../../content/pace'
-import {answers,on} from '../app/actions'
+import {on} from '../app/actions'
 import {action} from '../app/flow'
 import {titleOf} from '../app/format'
 import {onRide} from '../app/ride/listen'
 import {begin} from '../app/ride/ride'
 import {app} from '../app/state'
 import {tr} from '../../content/text'
+import {mayFence} from './fence-again-page'
+import {todayJumpOff,todayWords} from './today-page'
+import {firstOffer} from './first-class-page'
+import {isFirstClass} from './first-class'
+import {placed} from './rosette-won'
 export type Offer={text:string,act:string,again?:boolean,go?:()=>void}
 let ready:Offer|undefined
-// One fence again: the ride is taken up about eight seconds before it, with the
-// same horse, the same canter and the same line ("again" and the tick, see the
-// riding). It is practice. Classes that count against others, and lessons, which
-// send him back by themselves, stay with the whole round.
-export const fenceAgain={ride:(tick:number)=>app.lessonAt<0&&!app.round&&!app.course.entry&&answers('again'+tick)?'again'+tick:''}
+// One fence again, by the number of its jump in the round, see fence-again.ts.
+export const fenceAgain={ride:(n:number)=>mayFence(app.lastResult)?'fence'+n:''}
 // A round that was taken up on its way is practice, and is compared with none.
 const taken=new WeakSet<object>()
 export const practised=(ride:object)=>taken.has(ride)
-onRide({begin(run){if(run.s[0]>0)taken.add(run.rec)}})
+onRide({begin(run){if(run.from)taken.add(run.rec)}})
 // The same as a briefing does, without its page.
 function enter(c:Course,first?:typeof app.grandPrix){
  app.lessonAt=-1;app.round=undefined;app.grandPrix=first;app.course=c;app.briefFrom=c.circuit?'circuit':'home';app.rehearsal=false
@@ -40,20 +42,24 @@ const further=(like:Course,track:number):Offer=>{
  const site=(like.circuit!.site+1)%stops.length
  return {act:'offer',text:tr`On to ${stops[site].city}`,go:()=>travelOn(site,track,like)}
 }
-export type State={clear:boolean,done:boolean,time:number,place:number,gap?:number,fence?:{name:string,tick:number}}
+export type State={clear:boolean,done:boolean,time:number,place:number,gap?:number,fence?:{name:string,n:number}}
 export function offer(s:State):Offer{
  const c=app.course,q=app.round,out=app.outcome
- const once=s.fence?fenceAgain.ride(s.fence.tick):''
+ const once=s.fence?fenceAgain.ride(s.fence.n):''
  const repeat=():Offer=>once?{act:once,text:tr`Ride fence ${s.fence!.name} again`}:{act:'start',text:tr`Again`,again:true}
  const pick=():Offer=>{
   if(app.lessonAt>=0){
    const next=app.lessonAt+1
-   return !s.clear?repeat():next<lessons.length?{act:'lesson'+next,text:tr`Next: ${lessons[next].name}`}:{act:'circuit',text:tr`Enter a Grand Prix`}
+   return !s.clear?repeat():next<lessons.length?{act:'lesson'+next,text:tr`Next: ${lessons[next].name}`}:firstOffer()?{act:'first-class',text:tr`Ride your first class`}:{act:'circuit',text:tr`Enter a Grand Prix`}
   }
   if(q?.reason==='Championship complete')return {act:'salute',text:tr`Closing salute`}
   if(q&&!q.ended)return {act:'offer',text:tr`Ride the next round`,go:()=>{action('resume');begin()}}
   if(q)return {act:'comp',text:tr`Championships`}
-  if(out?.waiting)return {act:'offer',text:tr`Ride the jump-off`,go:()=>enter(twin(coursesAt(c.circuit!.site)[1],c.circuit!.site,c),app.grandPrix)}
+  if(out?.waiting)return {act:'offer',text:tr`Ride the jump-off`,go:()=>{if(!todayJumpOff())enter(twin(coursesAt(c.circuit!.site)[1],c.circuit!.site,c),app.grandPrix)}}
+  // The class of the day has been ridden: to the sheet of the month.
+  if(todayWords()?.counted)return {act:'today',text:tr`On to the month`}
+  // The first class went well: a horse of his own is next.
+  if(out&&isFirstClass(c)&&!app.disk.career?.state&&(s.clear||placed(s.place,out.rows.length)))return {act:'career',text:tr`Start a career`}
   if(c.circuit&&out){
    const track=Math.max(0,coursesAt(c.circuit.site).findIndex(k=>k.id===out.class.id)),timed=challenge(c)
    if(timed)return !s.clear?repeat():s.time<=goldTime(c,app.horse)?further(c,track):{act:'start',text:tr`Again, ${(s.time-goldTime(c,app.horse)).toFixed(2)} s to gold`,again:true}

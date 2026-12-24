@@ -13,7 +13,7 @@ import * as T from 'three'
 import type {Course} from '../../content/courses'
 import {rand} from '../mesh'
 import {landing} from './landing'
-import {blown,conditionsOf,everFalls,turnedAt,weather,weatherAt} from './conditions'
+import {blown,conditionsOf,everFalls,steamAt,weather,weatherAt} from './conditions'
 
 export type Lens={focus:number,strength:number,widest:number,calm:boolean}
 export type Fall={
@@ -148,8 +148,7 @@ export function rainfall(sc:T.Scene,c:Course,low:boolean,key:T.DirectionalLight)
   u.pace.value.set(v*Math.sin(s[3]),0,-v*Math.cos(s[3]))
   u.base.value=s[33]
   // The sun comes back on wet ground.
-  const k=w.change
-  u.steam.value=k&&k.rain<w.rain&&k.cloud<.75?turnedAt(w,t)*Math.max(0,1-now.rain*3)*Math.min(1,now.wet*1.4)*Math.exp(-Math.max(0,t-k.to)/90):0
+  u.steam.value=steamAt(w,t,now)
   splashes?.pair.set(s[1],s[33]+s[17],-s[2],s[3])
   u.air.value.copy(fog?.color??sc.userData.white??new T.Color(.5,.5,.5))
   u.lamp.value.copy(key.color).multiplyScalar(key.intensity*.05)
