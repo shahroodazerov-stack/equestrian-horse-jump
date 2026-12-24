@@ -1,0 +1,237 @@
+// What lights horse, rider and tack from below and from the sides is the place
+// they stand in: the grass, the sand, the shade of a stand, the white rail, the
+// hedge. Two things are looked at once, when a place is built.
+//
+// From above: the light that leaves the ground, with the shadows of everything
+// that stands still and without the pair. A surface that looks down finds its
+// light there, blurred by how high it is. So a belly is green over grass and
+// beige over sand, and darkens when he canters into the shade of a stand.
+//
+// From the middle of the ring: a small cube of the real place. Leather, boots
+// and coat mirror it as if its walls stood where the ring ends, and what comes
+// from the sides and from above is worked out for the spot where he is.
+//
+// Everything here follows from the place and the moment, never from the pictures
+// that were drawn before. Only by day: at night and in the hall lamps do the
+// work, and there the old light stays.
+import * as T from 'three'
+import {equirect} from '../photo-sky'
+import {onVenue} from '../venue/parts'
+import {shade} from './contact'
+
+type Box={x:number,z:number,w:number,l:number}
+export const place={
+ groundLight:{value:null as T.Texture|null},           // colour: what the sky alone makes of the ground. Alpha: how much more the sun does
+ groundBox:{value:new T.Vector4(0,0,1,1)},             // corner and size in metres
+ groundSky:{value:new T.Vector3()},                    // times the first
+ groundSun:{value:new T.Vector3()},                    // times the first and the second
+ roomEye:{value:new T.Vector3()},                      // where the cube was taken
+ roomHalf:{value:new T.Vector3(1,1,1)},                // half the size of the room round it, and its height
+ shadowAt:{value:new T.Vector4(0,0,1,1)},              // where his own shadow lies on the ground, half its length and width
+ shadowTurn:{value:new T.Vector2(0,1)},                // the way it lies
+ around:{value:Array.from({length:9},()=>new T.Vector3())} // light from the sides and above, as nine harmonics
+}
+const texel=.1875
+const pars=`
+ uniform vec3 bodyAt_;uniform sampler2D groundLight;uniform vec4 groundBox,shadowAt;uniform vec3 groundSky,groundSun,roomEye,roomHalf,around[9];uniform vec2 shadowTurn;
+ // How much of a soft round patch of the ground lies in his own shadow.
+ float ownShadow(vec2 at,float wide){
+  vec2 d=at-shadowAt.xy,q=abs(vec2(dot(d,shadowTurn),dot(d,vec2(-shadowTurn.y,shadowTurn.x))));
+  vec2 a=(shadowAt.zw-q)/wide,b=(shadowAt.zw+q)/wide;
+  a=a/sqrt(1.+a*a);b=b/sqrt(1.+b*b);vec2 s=.5*(a+b);return clamp(s.x*s.y,0.,1.);
+ }
+ vec3 groundSeen(vec2 at,float wide,float cloud){
+  vec4 g=textureLod(groundLight,clamp((at-groundBox.xy)/groundBox.zw,0.,1.),max(0.,log2(wide*2./${texel})));
+  float own=ownShadow(at,wide);
+  // Under him the sky is partly hidden as well.
+  vec2 d=at-bodyAt_.xz;float under=.42*exp(-dot(d,d)/(1.+2.*wide*wide))/(1.+.6*wide*wide);
+  return g.rgb*(groundSky*(1.-under)+groundSun*g.a*cloud*(1.-.94*own));
+ }
+ vec3 roomRay(vec3 p,vec3 r){
+  vec3 c=vec3(roomEye.x,0.,roomEye.z),q=p-c,s=mix(vec3(-1.),vec3(1.),step(0.,r));
+  vec3 wall=vec3(s.x*roomHalf.x,r.y>0.?roomHalf.y:0.,s.z*roomHalf.z),t=(wall-q)/(r+s*1e-5);
+  return normalize(q+r*max(.01,min(t.x,min(t.y,t.z)))+c-roomEye);
+ }
+`
+const underAt={value:new T.Vector3()}
+
+const done=new WeakSet<T.Material>()
+export function litByPlace(m:T.Material,env:T.Texture,cloudy:boolean){
+ if(done.has(m)||!(m instanceof T.MeshStandardMaterial||m instanceof T.MeshLambertMaterial))return
+ done.add(m)
+ const standard=m instanceof T.MeshStandardMaterial
+ if(standard){m.envMap=env}
+ const compile=m.onBeforeCompile,key=m.customProgramCacheKey,id=key.call(m)
+ m.customProgramCacheKey=()=>id+'-place'+(cloudy?'-clouds':'')
+ m.onBeforeCompile=(shader,r)=>{
+  compile.call(m,shader,r);Object.assign(shader.uniforms,place,{bodyAt_:underAt})
+  const mirror=T.ShaderChunk.envmap_physical_pars_fragment.replaceAll('envMapRotation * reflectVec','envMapRotation * roomRay(cameraPosition-vViewPosition*mat3(viewMatrix),reflectVec)')
+  shader.fragmentShader=pars+shader.fragmentShader
+   // The older light of a hall by the place, web/riding-light.ts, says the same less exactly.
+   .replace(/reflectedLight\.indirectDiffuse\*=[^;]*fetchX[^;]*;/,'')
+   .replace('#include <envmap_physical_pars_fragment>',mirror)
+   .replace('#include <lights_fragment_maps>',`#include <lights_fragment_maps>
+    {
+     vec3 p_=cameraPosition-vViewPosition*mat3(viewMatrix),n_=inverseTransformDirection(geometryNormal,viewMatrix);
+     float high_=max(.03,p_.y),wide_=.12+.95*high_,cloud_=1.;
+     ${cloudy?'#if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 1\n cloud_=cloudShade(directionalLights[ 1 ].color,p_);\n #endif':''}
+     // Straight down he looks at what lies under him, sideways at what lies further out.
+     irradiance=max(vec3(0.),shGetIrradianceAt(n_,around))+PI*(.5-.5*n_.y)*groundSeen(p_.xz+n_.xz*high_*1.1,wide_*(1.+.8*length(n_.xz)),cloud_);
+     #if defined( RE_IndirectSpecular )
+      iblIrradiance=vec3(0.);
+      // What a boot or a hoof mirrors from the ground lies partly in his shadow.
+      vec3 r_=reflect(-normalize(cameraPosition-p_),n_);if(r_.y<-.05){vec2 hit_=p_.xz+r_.xz*high_/-r_.y;radiance*=1.-.72*ownShadow(hit_,.25+high_*.5);}
+     #endif
+    }
+   `)
+ }
+ m.needsUpdate=true
+}
+
+// ---- Looking at the place ---------------------------------------------------
+type Face={data:Uint16Array,to:T.Matrix4}
+const side=96
+const flat=(x:number)=>T.DataUtils.fromHalfFloat(x)
+// Seven pictures from the middle of the ring: colour before the open sky.
+function cubeOf(r:T.WebGLRenderer,sc:T.Scene,at:T.Vector3):Face[]{
+ const eye=new T.PerspectiveCamera(90,1,.3,1200),target=new T.WebGLRenderTarget(side,side,{type:T.HalfFloatType,colorSpace:T.LinearSRGBColorSpace,minFilter:T.LinearFilter,magFilter:T.LinearFilter})
+ const out:Face[]=[]
+ for(const [x,y,z,ux,uy,uz] of [[1,0,0,0,1,0],[-1,0,0,0,1,0],[0,1,0,0,0,1],[0,-1,0,0,0,1],[0,0,1,0,1,0],[0,0,-1,0,1,0]]){
+  eye.position.copy(at);eye.up.set(ux,uy,uz);eye.lookAt(at.x+x,at.y+y,at.z+z);eye.updateMatrixWorld()
+  r.setRenderTarget(target);r.clear();r.render(sc,eye);r.shadowMap.autoUpdate=false
+  const data=new Uint16Array(4*side*side);r.readRenderTargetPixels(target,0,0,side,side,data)
+  out.push({data,to:new T.Matrix4().extractRotation(eye.matrixWorld).transpose()})
+ }
+ target.dispose()
+ return out
+}
+// Red, green, blue and how much is covered along a direction from the middle.
+export function faceAt(faces:readonly Face[],x:number,y:number,z:number,out:number[]){
+ for(const {data,to} of faces){
+  const e=to.elements,vz=-(e[2]*x+e[6]*y+e[10]*z);if(vz<=0)continue
+  const u=(e[0]*x+e[4]*y+e[8]*z)/vz,v=(e[1]*x+e[5]*y+e[9]*z)/vz
+  if(Math.abs(u)>1.0001||Math.abs(v)>1.0001)continue
+  const i=Math.min(side-1,Math.max(0,Math.floor((u*.5+.5)*side))),j=Math.min(side-1,Math.max(0,Math.floor((v*.5+.5)*side))),k=4*(j*side+i)
+  for(let q=0;q<4;q++)out[q]=flat(data[k+q])
+  return out
+ }
+ out[0]=out[1]=out[2]=out[3]=0;return out
+}
+const {PI,sin,cos,min,max,abs}=Math
+type Look={rays:Float32Array,room:Float32Array,sky:Float32Array}
+const W=48,H=24
+// The light from the sides and from above for a point in the ring. The walls are
+// where they are, and the sky is far away.
+export function harmonics(l:Look,half:T.Vector3,eye:T.Vector3,p:T.Vector3,out:T.Vector3[]){
+ for(const v of out)v.set(0,0,0)
+ const qx=p.x-eye.x,qz=p.z-eye.z
+ for(let i=0;i<W*H/2;i++){
+  const x=l.rays[4*i],y=l.rays[4*i+1],z=l.rays[4*i+2],w=l.rays[4*i+3]
+  const t=max(.01,min((half.x*(x<0?-1:1)-qx)/(x||1e-5),min((half.y-p.y)/y,(half.z*(z<0?-1:1)-qz)/(z||1e-5))))
+  const hx=qx+x*t,hy=p.y+y*t-eye.y,hz=qz+z*t,d=Math.hypot(hx,hy,hz)
+  const a=Math.floor(((Math.atan2(hz,hx)/(2*PI)+.5)%1)*W),b=min(H-1,max(0,Math.floor((Math.asin(hy/d)/PI+.5)*H))),k=4*(b*W+min(W-1,a)),s=4*((i/W|0)+H/2)*W+4*(i%W)
+  const open=1-min(1,l.room[k+3]),c0=(l.room[k]+open*l.sky[s])*w,c1=(l.room[k+1]+open*l.sky[s+1])*w,c2=(l.room[k+2]+open*l.sky[s+2])*w
+  const basis=[.282095,.488603*y,.488603*z,.488603*x,1.092548*x*y,1.092548*y*z,.315392*(3*z*z-1),1.092548*x*z,.546274*(x*x-y*y)]
+  for(let q=0;q<9;q++){const v=out[q],f=basis[q];v.x+=c0*f;v.y+=c1*f;v.z+=c2*f}
+ }
+ return out
+}
+// Means of a finer picture of directions, W by H.
+export function coarse(data:Float32Array,w:number,h:number){
+ const out=new Float32Array(4*W*H),n=new Float32Array(W*H)
+ for(let j=0;j<h;j++){const r=cos(((j+.5)/h-.5)*PI);for(let i=0;i<w;i++){const k=(j*H/h|0)*W+(i*W/w|0),s=4*(j*w+i);n[k]+=r;for(let q=0;q<4;q++)out[4*k+q]+=r*data[s+q]}}
+ for(let i=0;i<4*W*H;i++)out[i]/=n[i>>2]||1
+ return out
+}
+export function raysOf(){
+ const out=new Float32Array(2*W*H)
+ for(let j=0;j<H/2;j++)for(let i=0;i<W;i++){const el=(j+.5)/H*PI,a=((i+.5)/W-.5)*2*PI,r=cos(el),k=4*(j*W+i);out[k]=r*cos(a);out[k+1]=sin(el);out[k+2]=r*sin(a);out[k+3]=r*(2*PI/W)*(PI/H)}
+ return out
+}
+
+const quad=(fragmentShader:string,uniforms:Record<string,T.IUniform>)=>{
+ const tri=new T.Mesh(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3)),new T.ShaderMaterial({depthTest:false,depthWrite:false,uniforms,vertexShader:'varying vec2 at;void main(){at=position.xy*.5+.5;gl_Position=vec4(position,1.);}',fragmentShader:'varying vec2 at;'+fragmentShader}))
+ tri.frustumCulled=false;const sc=new T.Scene();sc.add(tri);return {sc,done(){tri.geometry.dispose();(tri.material as T.Material).dispose()}}
+}
+const skyThings=/^(Cloud layer|Photographed sky|Standing blades|Distant blades|Take-off spot|Approach marks|Shoe shade \d|Body shade|Loose (sand|grass)|Thrown footing|Flashes|Paper|Compacted sand|Pressed sand)$/
+const lum=(v:{x:number,y:number,z:number})=>.2126*v.x+.7152*v.y+.0722*v.z
+
+onVenue('bounce',({scene,course,low,sun})=>{
+ const old=scene.getObjectByName('Diffuse surround') as T.LightProbe|undefined
+ if(low||!old||course.mode===2||!(scene.environment instanceof T.DataTexture))return
+ const dress=course.mode===1,box:Box=dress?{x:-20,z:-72,w:40,l:84}:{x:-48,z:-64,w:96,l:128},eye=new T.Vector3(0,1.6,dress?-30:0)
+ const first=scene.environment as T.DataTexture,wide=first.image.width,tall=first.image.height,far=first.image.data as unknown as Uint16Array
+ let stale=true,busy=false,ground:T.WebGLRenderTarget|undefined,mirror:T.WebGLRenderTarget|undefined,look:Look|undefined,pair:T.Object3D|undefined,coat:T.Material[]=[]
+ let base=1
+ const beam=new T.Vector3(),up=new T.Vector3(),cloudy=!!(scene.getObjectByName('Distant shadow') as T.DirectionalLight|undefined)
+ // The sky over open ground now, against the one of the pictures.
+ const sky=()=>scene.userData.ambient as number??1
+ function capture(r:T.WebGLRenderer){
+  const far_=scene.getObjectByName('Distant shadow') as T.DirectionalLight|undefined,colour=far_?.color.clone(),power=sun.intensity,tone=sun.color.clone()
+  const target=r.getRenderTarget(),clear=r.getClearColor(new T.Color()),alpha=r.getClearAlpha(),automatic=r.shadowMap.autoUpdate,hidden:T.Object3D[]=[],cap=shade.bodyA.value[0].w
+  const probes=scene.children.filter((o):o is T.LightProbe=>o instanceof T.LightProbe).map(o=>[o,o.intensity] as const),env=scene.environmentIntensity
+  scene.traverse(o=>{if(o.visible&&(o===pair||skyThings.test(o.name)||o instanceof T.Sprite)){hidden.push(o);o.visible=false}})
+  const size=[Math.round(box.w/texel),Math.round(box.l/texel)] as const,half=()=>new T.WebGLRenderTarget(...size,{type:T.HalfFloatType,colorSpace:T.LinearSRGBColorSpace,minFilter:T.LinearFilter,magFilter:T.LinearFilter})
+  const skyOnly=half(),both=half()
+  try{
+   shade.bodyA.value[0].w=0;far_?.color.setRGB(0,0,0);r.setClearColor(0,0);r.shadowMap.autoUpdate=true
+   const above=new T.OrthographicCamera(-box.w/2,box.w/2,box.l/2,-box.l/2,.01,12);above.position.set(box.x+box.w/2,6,box.z+box.l/2);above.up.set(0,0,-1);above.lookAt(above.position.x,0,above.position.z);above.updateMatrixWorld()
+   sun.intensity=0;r.setRenderTarget(skyOnly);r.clear();r.render(scene,above);r.shadowMap.autoUpdate=false
+   // A white sun of one on top. Its own colour comes back in below, also while the weather turns.
+   sun.intensity=1;sun.color.setRGB(1,1,1);r.setRenderTarget(both);r.clear();r.render(scene,above)
+   sun.intensity=power;sun.color.copy(tone)
+   ground?.dispose();ground=new T.WebGLRenderTarget(...size,{type:T.HalfFloatType,minFilter:T.LinearMipmapLinearFilter,magFilter:T.LinearFilter,generateMipmaps:true,depthBuffer:false});ground.texture.name='Light from the ground'
+   // Rows run from the near corner on, as in the picture of the open sky.
+   const join=quad(`uniform sampler2D a,b;void main(){vec2 p=vec2(at.x,1.-at.y);vec3 s=max(texture2D(a,p).rgb,1e-4),t=texture2D(b,p).rgb;gl_FragColor=vec4(min(s,4.),clamp(dot(t-s,vec3(.2126,.7152,.0722))/dot(s,vec3(.2126,.7152,.0722)),0.,20.));}`,{a:{value:skyOnly.texture},b:{value:both.texture}})
+   r.setRenderTarget(ground);r.render(join.sc,new T.Camera());join.done()
+   const faces=cubeOf(r,scene,eye)
+   // One picture of all directions: the place, and the photographed sky where nothing stands before it.
+   const w=384,h=192,all=new Float32Array(4*w*h),room=new Float32Array(4*w*h),skies=new Float32Array(4*w*h),c=[0,0,0,0]
+   for(let j=0;j<h;j++){const el=((j+.5)/h-.5)*PI,y=sin(el),q=cos(el);for(let i=0;i<w;i++){
+    const a=((i+.5)/w-.5)*2*PI,k=4*(j*w+i),s=4*(min(tall-1,(j+.5)*tall/h|0)*wide+min(wide-1,(i+.5)*wide/w|0));faceAt(faces,q*cos(a),y,q*sin(a),c)
+    const open=1-min(1,max(0,c[3]))
+    for(let n=0;n<3;n++){const v=min(20,max(0,c[n]||0)),o=flat(far[s+n]);room[k+n]=v;skies[k+n]=o;all[k+n]=v+open*o}
+    room[k+3]=1-open;all[k+3]=1
+   }}
+   look={rays:raysOf(),room:coarse(room,w,h),sky:coarse(skies,w,h)}
+   const tex=equirect(all,w,h,'The place around the ring'),maker=new T.PMREMGenerator(r);mirror?.dispose();mirror=maker.fromEquirectangular(tex);maker.dispose();tex.dispose()
+   for(const m of coat)if(m instanceof T.MeshStandardMaterial)m.envMap=mirror.texture
+   base=sky()
+   // What the sky alone gives level ground, to take its colour out of the first picture again.
+   const sum=new T.Vector3(),n=new T.Vector3(0,1,0);old!.sh.getIrradianceAt(n,sum);up.copy(sum)
+  }finally{
+   shade.bodyA.value[0].w=cap;if(far_&&colour)far_.color.copy(colour);sun.intensity=power;sun.color.copy(tone)
+   for(const [o,v] of probes)o.intensity=v
+   scene.environmentIntensity=env
+   for(const o of hidden)o.visible=true
+   skyOnly.dispose();both.dispose();r.shadowMap.autoUpdate=automatic;r.setClearColor(clear,alpha);r.setRenderTarget(target)
+  }
+ }
+ const before=scene.onBeforeRender
+ scene.onBeforeRender=(...all)=>{
+  before.apply(scene,all);if(busy||scene.overrideMaterial)return
+  const [r]=all
+  if(!pair?.parent){
+   const body=scene.getObjectByName('Thalia');if(!body)return
+   pair=body;while(pair.parent&&pair.parent!==scene)pair=pair.parent
+  }
+  if(stale){
+   stale=false;busy=true
+   try{capture(r);before.apply(scene,all)}finally{busy=false}
+   place.groundLight.value=ground!.texture;place.groundBox.value.set(box.x,box.z,box.w,box.l);place.roomEye.value.copy(eye);place.roomHalf.value.set(dress?25:50,40,dress?46:64)
+   if(!coat.length)pair.traverse(o=>{if(o instanceof T.Mesh)for(const m of [o.material].flat())if(!coat.includes(m)&&!(m instanceof T.ShaderMaterial)){coat.push(m);litByPlace(m,mirror!.texture,cloudy)}})
+  }
+  const at=shade.bodyAt.value,now=sky()/base;underAt.value.set(at.x,at.y,at.z)
+  place.groundSky.value.setScalar(now)
+  // The first picture carries the colour of the sky, so the sun is measured against that.
+  beam.set(sun.color.r,sun.color.g,sun.color.b).multiplyScalar(sun.intensity)
+  const grey=lum(up);place.groundSun.value.set(beam.x*grey/up.x,beam.y*grey/up.y,beam.z*grey/up.z)
+  // His shadow lies where the sun throws the middle of his body, longer the lower it stands.
+  const p=sun.position,t=sun.target.position,sx=p.x-t.x,sy=max(1,p.y-t.y),sz=p.z-t.z,a=shade.bodyA.value[0],b=shade.bodyB.value[0],dx=b.x-a.x,dz=b.z-a.z,l=Math.hypot(dx,dz)||1,hx=sx/sy,hz=sz/sy
+  place.shadowTurn.value.set(dx/l,dz/l)
+  place.shadowAt.value.set(at.x-hx*(at.y+.15),at.z-hz*(at.y+.15),1.05+.5*abs(hx*dx/l+hz*dz/l),.33+.62*abs(-hx*dz/l+hz*dx/l))
+  harmonics(look!,place.roomHalf.value,eye,underAt.value,place.around.value);for(const v of place.around.value)v.multiplyScalar(now)
+  for(const m of coat)if(m instanceof T.MeshStandardMaterial){m.userData.mirror??=m.envMapIntensity;m.envMapIntensity=m.userData.mirror*now}
+ }
+ return {change(){stale=true},dispose(){scene.onBeforeRender=before;ground?.dispose();mirror?.dispose();if(place.groundLight.value===ground?.texture)place.groundLight.value=null}}
+})
