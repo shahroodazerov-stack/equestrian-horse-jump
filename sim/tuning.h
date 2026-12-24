@@ -74,9 +74,9 @@ X(slipFrom,     .80f,  "share", "turns can be tighter before a foot slides") \
 X(studs,        .70f,  "share", "studs give back more of the hold that wet ground takes") \
 X(sink,         .60f,  "share", "deep ground is felt more") \
 /* Take-off: what he can */ \
-X(thrustLow,    16.3f, "m/s2",  "horses without power jump higher") \
-X(thrustHigh,   18.6f, "m/s2",  "horses full of power jump higher") \
-X(thrustEmpty,  .74f,  "share", "less depends on impulsion") \
+X(thrustLow,    15.6f, "m/s2",  "horses without power jump higher") \
+X(thrustHigh,   19.2f, "m/s2",  "horses full of power jump higher") \
+X(thrustEmpty,  .76f,  "share", "less depends on impulsion") \
 X(thrustTipped, .72f,  "share", "less depends on balance") \
 X(thrustTired,  .28f,  "share", "a tired horse jumps lower") \
 X(thrustSlip,   .26f,  "share", "bad ground costs more height") \

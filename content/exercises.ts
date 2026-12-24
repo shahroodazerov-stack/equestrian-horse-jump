@@ -21,7 +21,7 @@ export const ownAid:Record<Skill,'takeOff'|'balance'|'seat'>={oxer:'takeOff',dou
 export const helpAtHome=(skill:Skill,a:Assists):Assists=>({...a,[ownAid[skill]]:false})
 // The strides between two poles that lie 24 m apart. As the canter comes they are six.
 export const between=24
-const counts:Partial<Record<Skill,readonly number[]>>={late:[6,5,5,6,5],calm:[6,6,7,6,7],distance:[6,5,6,7,5]}
+const counts:Partial<Record<Skill,readonly number[]>>={late:[6,5,5,6,5],calm:[6,6,7,6,7],distance:[6,5,7,5,6]}
 export const askedOf=(c:Pick<Course,'id'>,side:number)=>counts[skillOf(c)!]?.[side-1]
 export const skillOf=(c:Pick<Course,'id'>)=>c.id.startsWith('home-')?c.id.split('-')[1] as Skill:undefined
 
@@ -61,8 +61,12 @@ export function homeRide(skill:Skill,tall=110):Course{
   turn:[tr`Out of the turn`,tr`Five tight turns with a rail after each. Hold the outside rein, or he drifts past the middle.`],
   calm:[tr`Seven short ones`,tr`24 metres between the poles. Six strides, six, seven, six, seven.`],
   line:[tr`Narrow fences`,tr`From 2.80 down to 1.80 metres. Straight, with both reins.`],
-  distance:[tr`Six, five, seven`,tr`24 metres between the poles. Six strides, five, six, seven, five.`]}[skill]
+  distance:[tr`Six, five, seven`,tr`24 metres between the poles. Six strides, five, seven, five, six.`]}[skill]
  return {id:'home-'+skill+'-'+tall,name,question,mode:0,night:false,route,g,spawn:[sides[0],-54],yaw:0,len:l,limit:Math.ceil(l/3.2)}
+}
+// The course that belongs to an id, for rides out of a save.
+export function homeCourse(id:string){
+ const [home,skill,tall]=id.split('-');return home==='home'&&skills.includes(skill as Skill)&&/^\d{2,3}$/.test(tall??'')?homeRide(skill as Skill,Number(tall)):undefined
 }
 
 // --- What was right --------------------------------------------------------------

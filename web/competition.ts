@@ -4,7 +4,10 @@ import {rand} from './mesh'
 import {overTime,point,timed} from './judging'
 import {railAt} from './show'
 import {newest} from './riding-core'
-import {measured,older,strain} from './career/riding'
+import {older,strain} from './career/riding'
+// The first riding that had rivals of its own in a championship. Those of 24 and later
+// ride like the best of a show.
+const begun=23
 export const pairs=[
  {horse:'Thalia',name:'Elena Vardis',team:'GRE',bib:124,desc:'Dark bay warmblood · Balanced canter, responsive to a half-halt.'},
  {horse:'Orion',name:'Marcus Bell',team:'GBR',bib:209,desc:'Black warmblood · A long stride with more time needed to rebalance.'},
@@ -23,7 +26,7 @@ export const programs=[
 // The rounds as they were when all of them stood at one height. A championship that was
 // begun then is ridden to its end over the same fences.
 const level:Record<string,Course[]>={jump:ring.slice(0,5),short:ring.slice(3,5),team:[ring[0],ring[1]],event:[eventTest,xc,ring[0],ring[3]]}
-export const stagesOf=(s:Pick<Session,'id'|'v'>):Course[]=>(s.v??older)<measured&&level[s.id]||programs.find(p=>p.id===s.id)!.stages
+export const stagesOf=(s:Pick<Session,'id'|'v'>):Course[]=>(s.v??older)<begun&&level[s.id]||programs.find(p=>p.id===s.id)!.stages
 export const disciplines=[
  {title:'Jumping',courses:[schooling,...ring],programs:[0,1,2]},
  {title:'Dressage',courses:[practice[1],gp,special,music],programs:[3]},
@@ -72,7 +75,7 @@ export function rivalResult(q:Rival,c:Course,seed:number,riding=older):Result{
   const duration=c.id==='gp'?340:c.id==='special'?420:c.id==='music'?342:c.id==='event'?106:135
   return {status:1,score:52+h*21+r()*10,time:duration*(.94+r()*.14)}
  }
- const then=!c.mode&&riding===measured
+ const then=!c.mode&&riding===begun
  let time=Math.round(100*c.len/(then?field.pace+field.swift*h+field.day*r():(c.mode===2?8.84:5.48)+.92*r()+h*.35))/100
  let score=0,stops=0
  for(let g of c.g)if(g.k&&!g.alt){
@@ -82,7 +85,7 @@ export function rivalResult(q:Rival,c:Course,seed:number,riding=older):Result{
    continue
   }
   if(r()<.008+.013*(1-h))stops++
-  else if(c.mode!==2&&r()<(riding>measured?g.k===2?.08:railAt(g.h,.3+.6*h):(.11-.07*h)*g.h+(g.k===2?.08:0)))score+=4
+  else if(c.mode!==2&&r()<(riding>begun?g.k===2?.08:railAt(g.h,.3+.6*h):(.11-.07*h)*g.h+(g.k===2?.08:0)))score+=4
  }
  time+=stops*9
  score+=c.mode===2?20*stops+(stops>1?20:0):4*stops

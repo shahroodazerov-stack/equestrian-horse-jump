@@ -16,7 +16,7 @@ import {rumble} from '../../haptics'
 import {coreVersion,realAids} from '../../ride/core'
 import {groundOf} from '../../ride/ground'
 import {asksHimself,helpAt} from '../../ride/help'
-import {helpFor,helpNow,steer} from '../../interface/aids'
+import {helpNow,helpOn,steer} from '../../interface/aids'
 import {aidsName} from '../../interface/aids-page'
 import {coreOf,newest,ratedVersion,schoolVersion} from '../../riding-core'
 import {Run,again as takeUp} from '../../run'
@@ -28,7 +28,7 @@ import {announce,btn,el,panel,row,ui} from '../../ui'
 import {on} from '../actions'
 import {persist,prepareRide,quality} from '../apply'
 import {confirmation,page} from '../flow'
-import {eventLabel,hint,primary,spoken,stat,time,titleOf} from '../format'
+import {backHint,canterHint,eventLabel,primary,spoken,stat,time,titleOf} from '../format'
 import {input} from '../input'
 import {arrive} from '../pages/brief'
 import {career} from '../pages/career'
@@ -55,7 +55,7 @@ export function begin(again=false){
  const day=app.course.entry&&app.disk.career?today(app.disk.career,app.course.entry.horse):undefined;if(day)app.tiredFrom=day.fatigue
  const version=day?.version??(app.course.entry?ratedVersion:app.lessonAt>=0?schoolVersion:app.round?ridingOf(app.round,app.course):newest(app.course.mode))
  const mount=day?.mount??{...neutral,...app.lessonAt>=0?schoolmaster:traitsOf(app.course.circuit?.mount??app.horse)}
- page('riding');app.pausedSteps=[];quality();prepareRide(app.course,app.horse);app.run=new Run(coreOf(version),app.course,app.horse,app.lessonAt>=0?helpAt(1,version):helpFor(app.cfg,version),app.course.entry?app.tiredFrom:app.round?tiredOf(app.round,app.course):0,app.rideStart,undefined,{version,mount,ground:groundOf(app.course),things:app.view.things})
+ page('riding');app.pausedSteps=[];quality();prepareRide(app.course,app.horse);app.run=new Run(coreOf(version),app.course,app.horse,app.lessonAt>=0?helpAt(1,version):helpOn(app.course,app.cfg,version),app.course.entry?app.tiredFrom:app.round?tiredOf(app.round,app.course):0,app.rideStart,undefined,{version,mount,ground:groundOf(app.course),things:app.view.things})
  if(app.lessonAt<0)steer(app.run,app.cfg)
  // Guided dressage follows the pattern, so the player can learn the aids.
  if(app.run.judge&&app.cfg.help===0)app.run.follow=true
@@ -142,7 +142,7 @@ function record(e:RideEvent){
    app.streak=0;announce(tr`${eventLabel(e)}, ${e.value} faults`)
    caption(e.type===6?tr`Rail falls`:e.type===7?tr`Horse stops`:tr`Splash`)
    rumble(input.index,e.type===6?'rail':'stop',app.cfg.rumble)
-   if(e.type===7&&app.lessonAt<0&&aids()<2)notify(app.run.round?tr`${hint('up')} takes him around, and he comes again.`:tr`Hold ${hint('down')} to step back, then ride at it again.`,3.4)
+   if(e.type===7&&app.lessonAt<0&&aids()<2)notify(app.run.round?tr`${canterHint()} takes him around, and he comes again.`:tr`Hold ${backHint()} to step back, then ride at it again.`,3.4)
   }
   if(e.type===4&&app.course.mode===2&&app.course.id==='xc'&&segment(app.course.g[e.index].num).b===app.course.g[e.index].num){
    const name=segment(app.course.g[e.index].num).name
