@@ -86,7 +86,7 @@ export function before(){
  const c=app.course,pic=scenery(c),town=townOf(c)
  // An arena that is built already stands there with the page. No still between.
  const there=standsBuilt()&&!low()
- ui.innerHTML=`<div class="cover stage before${there?' alive':''}"><img class="ground" alt="" style="--hx:${horseAt(pic)}" src="./venues/${pic}.webp"><div id="boards" aria-hidden="true"></div><header><div><h1${town.length>11?' class="long"':''}>${town}</h1><p>${under()}</p></div><dl>${facts().map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></header>${c.entry&&app.disk.career?.state?.visit?.live?`<div class="word">${career.word()}</div>`:''}<footer class="bar">${foot()}</footer></div>`
+ ui.innerHTML=`<div class="cover stage before${there?' alive':''}"><img class="ground" alt="" style="--hx:${horseAt(pic)}" src="./venues/${pic}.webp"><div id="boards" aria-hidden="true"></div><header><div><h1${town.length>11?' class="long"':''} style="--len:${Math.max(...town.split(/[ -]/).map(w=>w.length))}">${town}</h1><p>${under()}</p></div><dl>${facts().map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></header>${c.entry&&app.disk.career?.state?.visit?.live?`<div class="word">${career.word()}</div>`:''}<footer class="bar">${foot()}</footer></div>`
  announce(town+'. '+under())
 }
 const redo=(act?:string)=>{const f=ui.querySelector('.before>.bar');if(!f)return;f.innerHTML=foot();(act?f.querySelector<HTMLElement>(`[data-act="${act}"]`):f.querySelector<HTMLElement>('.actions button'))?.focus({preventScroll:true})}

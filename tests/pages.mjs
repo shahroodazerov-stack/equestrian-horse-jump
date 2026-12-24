@@ -222,7 +222,7 @@ try{
     do{before=html;html=html.replace(/⟦[^⟦⟧]*⟧/g,'')}while(html!==before)
     const box=document.createElement('template');box.innerHTML=html
     const out=[],walk=document.createTreeWalker(box.content,NodeFilter.SHOW_TEXT);while(walk.nextNode())out.push(walk.currentNode.data.trim())
-    for(const e of box.content.querySelectorAll('[title],[aria-label]'))out.push(e.title,e.getAttribute('aria-label')??'')
+    for(const e of box.content.querySelectorAll('[title],[aria-label]'))out.push(e.title??'',e.getAttribute('aria-label')??'')
     return out.filter(t=>/\p{L}{3}/u.test(t))
    }))if(!found.has(line))found.set(line,name)
   }
