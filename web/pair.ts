@@ -517,10 +517,10 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
     toe.x+=thrown*ease(clip((toe.x-.62)/.36))*ease(clip(high/.12))
     if(!air&&hung)toe.x-=overshoot(toe.x,high)
     if(revision>=23&&side*s[8]>0)toe.x+=receiving(incoming,toe.x,!!(s[15]&1<<i),revision)
-   }else if(hocks||carriedOn||mood.curl[i]){
+   }else if(hocks||carriedOn||mood.curl[i]||mood.trail){
     const high=Math.max(0,xc?toe.y+s[33]-localHeight(toe.x,toe.z):toe.y)
     toe.y+=(hocks+.7*Math.min(0,mood.curl[i]))*high;flex*=1+.4*hocks
-    toe.x+=carriedOn*ease(clip((toe.x+.80)/.40))*ease(clip(high/.12))
+    toe.x+=carriedOn*ease(clip((toe.x+.80)/.40))*ease(clip(high/.12))-(air?0:mood.trail*stay)*ease(clip((-.70-toe.x)/.60))*ease(clip(high/.10))
    }
    flex*=1+mood.curl[i]
    // Standing at ease a hind foot is put down on its toe, a little forward (life.ts).
@@ -609,7 +609,7 @@ function breeze(c:Course){
 // ends above the dock (99 degrees out, 23 now): there the weight takes it down, and the bend of the back does not throw it.
 function carriedTail(mood:Readonly<Mood>,own:number,bend:number,pull:number){
  const heavy=bend?ease(clip(Math.abs(pull)/.28)):0;if(!own&&!heavy)return mood
- return {swish:mood.swish,open:mood.open,lay:.55*heavy*bend,flag:(1-.75*heavy)*(own?Math.max(mood.flag,own*(1-mood.clamp)):mood.flag),clamp:own?Math.max(mood.clamp,-own*(1-mood.flag)):mood.clamp}
+ return {swish:mood.swish,open:mood.open,still:mood.still*(1-heavy),lay:.55*heavy*bend,flag:(1-.75*heavy)*(own?Math.max(mood.flag,own*(1-mood.clamp)):mood.flag),clamp:own?Math.max(mood.clamp,-own*(1-mood.flag)):mood.clamp}
 }
 // The ribs about the line of the vertebrae, share of the whole: the belly swings below it.
 function swung({rise,side,roll,yaw,tilt}:Ribs,share:number){
