@@ -25,11 +25,15 @@ export type Sheet={
  under?:string
  body:string,actions:string,back:string
  // How far the letters reach, as a share of the width: the horse stands right of it.
- reach?:number}
+ reach?:number
+ // A horse at its door in place of an arena, see door.ts.
+ door?:string
+ // What left and right do on this page.
+ hint?:string}
 export function sheet(q:Sheet){
  const town=q.kind.startsWith('town'),x=horseAt(q.picture)
- ui.innerHTML=`<div class="cover stage panel campaign ${q.kind}">${town?`<img class="ground" alt="" style="--hx:${x};--ox:${x<.5?0:60}%" src="./venues/${q.picture}.webp">`:groundOf(q.picture,q.reach??0)}<header>${q.tab===undefined?`<h1>${q.title}</h1>`:chapters(q.tab,q.title)}${q.purse?.length?`<dl class="account">${q.purse.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`:''}</header>${q.under??''}<div class="body">${q.body}</div>
- <footer class="bar"><div class="actions">${q.actions}</div><div class="legend"><span>${legend.more}</span><button class="crumb" data-act="back"><i>${legend.back}</i>${q.back}</button></div></footer></div>`
+ ui.innerHTML=`<div class="cover stage panel campaign ${q.kind}">${q.door??(town?`<img class="ground" alt="" style="--hx:${x};--ox:${x<.5?0:60}%" src="./venues/${q.picture}.webp">`:groundOf(q.picture,q.reach??0))}<header>${q.tab===undefined?`<h1 style="--len:${Math.max(8,q.title.length)}">${q.title}</h1>`:chapters(q.tab,q.title)}${q.purse?.length?`<dl class="account">${q.purse.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`:''}</header>${q.under??''}<div class="body">${q.body}</div>
+ <footer class="bar"><div class="actions">${q.actions}</div><div class="legend"><span>${legend.more}</span>${q.hint?`<div class="how"><kbd>←</kbd><kbd>→</kbd>${q.hint}</div>`:''}<button class="crumb" data-act="back"><i>${legend.back}</i>${q.back}</button></div></footer></div>`
  announce(q.title)
 }
 // The name of a place, across the picture.

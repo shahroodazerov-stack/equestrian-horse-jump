@@ -17,6 +17,10 @@
   linear-gradient(90deg,rgb(var(--night)/.86) 0,rgb(var(--night)/.8) calc(var(--flap)*.45),rgb(var(--night)/.6) calc(var(--flap)*.75),rgb(var(--night)/.34) var(--flap),rgb(var(--night)/.12) calc(var(--flap) + 9vw),rgb(var(--night)/0) calc(var(--flap) + 18vw))}
 .campaign.town:before{background:linear-gradient(180deg,rgb(var(--night)/.86) 0,rgb(var(--night)/.6) 24vh,rgb(var(--night)/.34) 40vh,rgb(var(--night)/0) 56vh),
   linear-gradient(0deg,rgb(var(--night)/.95) 0,rgb(var(--night)/.84) 14vh,rgb(var(--night)/.56) 28vh,rgb(var(--night)/0) 46vh)}
+/* Where numbers stand over the whole width the right half of the picture stays clear. */
+.campaign:is(.honours,.year).panel:before{background:linear-gradient(180deg,rgb(var(--night)/.86) 0,rgb(var(--night)/.56) 22vh,rgb(var(--night)/.2) 42vh,rgb(var(--night)/0) 50vh),linear-gradient(0deg,rgb(var(--night)/.96) 0,rgb(var(--night)/.84) 20vh,rgb(var(--night)/.5) 38vh,rgb(var(--night)/0) 56vh),linear-gradient(90deg,rgb(var(--night)/.6) 0,rgb(var(--night)/.4) 34vw,rgb(var(--night)/0) 66vw)}
+/* A picture that has been moved on goes into black before its mirrored part shows. */
+.campaign .ground[aria-hidden]{-webkit-mask-image:linear-gradient(90deg,#000 0,#0009 calc(var(--by)*.4),#0000 calc(var(--by)*.9));mask-image:linear-gradient(90deg,#000 0,#0009 calc(var(--by)*.4),#0000 calc(var(--by)*.9))}
 /* The name of the page, and beneath it what it is about. */
 .stage h1,.cover .sheet>header h2{font-size:2.9rem;font-weight:840;font-stretch:125%;letter-spacing:-.022em;line-height:.98;text-transform:uppercase}
 .cover .sheet>header .kicker{margin-top:.7rem;font-size:1.32rem;font-weight:600;font-stretch:80%;color:var(--white);line-height:1.15}
@@ -35,12 +39,15 @@ body.hc :is(.panel,.home):before{background:#000c}
  :is(.panel,.home):before{background:linear-gradient(0deg,rgb(var(--night)/.97) 0,rgb(var(--night)/.92) 58vh,rgb(var(--night)/0) 84vh)}
  .campaign.campaign:before{background:linear-gradient(180deg,rgb(var(--night)/.8) 0,rgb(var(--night)/.5) 17vh,rgb(var(--night)/0) 27vh),linear-gradient(0deg,rgb(var(--night)) 0,rgb(var(--night)) 39vh,rgb(var(--night)/.72) 47vh,rgb(var(--night)/0) 62vh)}
  .campaign.leaf.leaf:before{background:rgb(var(--night)/.8)}
+ .campaign.town.year.panel:before{background:linear-gradient(180deg,rgb(var(--night)/.8) 0,rgb(var(--night)/.5) 17vh,rgb(var(--night)/0) 32vh),linear-gradient(0deg,rgb(var(--night)) 0,rgb(var(--night)) 39vh,rgb(var(--night)/.72) 46vh,rgb(var(--night)/0) 58vh)}
+ .campaign.honours.panel:before{background:rgb(var(--night)/.62)}
+ .campaign.atdoor.atdoor:before{background:linear-gradient(180deg,rgb(var(--night)/.7) 0,rgb(var(--night)/.3) 14vh,rgb(var(--night)/0) 24vh),linear-gradient(0deg,rgb(var(--night)) 0,rgb(var(--night)) 41vh,rgb(var(--night)/.7) 50vh,rgb(var(--night)/0) 64vh)}
  .stage h1,.cover .sheet>header h2{font-size:1.9rem}
  .bar .primary{font-size:1.4rem;min-height:3rem}
- .bar .secondary{font-size:.9rem;min-height:2.6rem;padding-inline:.7rem}
+ .bar .secondary{font-size:.94rem;min-height:2.6rem;padding-inline:.7rem}
 }
 @media (max-height:590px) and (min-aspect-ratio:11/10){
  .stage h1,.cover .sheet>header h2{font-size:1.9rem}
  .bar .primary{font-size:1.35rem;min-height:2.6rem}
- .bar .secondary{font-size:.86rem;min-height:2.3rem;padding-inline:.7rem}
+ .bar .secondary{font-size:.94rem;min-height:2.3rem;padding-inline:.7rem}
 }
