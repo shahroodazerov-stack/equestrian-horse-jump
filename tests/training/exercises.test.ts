@@ -8,12 +8,12 @@ import {packAssists,presets,unpackAssists} from '../../content/ride-events'
 import {neutral} from '../../content/horse'
 import {Rider,skills as riders} from '../../tools/riding/players'
 import {Run} from '../../web/run'
-import {measured} from '../../web/career/riding'
+import {schooled} from '../../web/career/riding'
 import {coreFile} from '../../web/riding-core'
 import {helpOn} from '../../web/interface/aids'
 import {checked,fresh,type Ride} from '../../web/vault'
 import {ask,sayTry,sum} from '../../web/training/words'
-const wasm=new WebAssembly.Module(readFileSync('public/'+coreFile(measured)))
+const wasm=new WebAssembly.Module(readFileSync('public/'+coreFile(schooled)))
 let done=0;const check=(name:string,f:()=>void)=>{f();done++;console.log('ok',name)}
 check('every exercise fits the ring and asks five times',()=>{
  for(const skill of skills)for(const tall of [70,110,160]){
@@ -35,7 +35,7 @@ check('he rides the one aid himself, and only that one',()=>{
  assert.equal(helpOn({...homeRide('turn'),id:'school'},{help:0,cues:true} as any,25),packAssists(presets.guided))
 })
 function ride(skill:Skill,who:'pace'|'good'|'near',seed:number):Ride{
- const c=homeRide(skill,110),as=riders[who],k={...as,help:helpAtHome(skill,unpackAssists(packAssists(as.help,measured)))},run=new Run(wasm,c,0,packAssists(k.help,measured),0,0,undefined,{version:measured,mount:neutral}),man=new Rider(c,k,seed)
+ const c=homeRide(skill,110),as=riders[who],k={...as,help:helpAtHome(skill,unpackAssists(packAssists(as.help,schooled)))},run=new Run(wasm,c,0,packAssists(k.help,schooled),0,0,undefined,{version:schooled,mount:neutral}),man=new Rider(c,k,seed)
  man.told=i=>c.g[i]?.part===2?askedOf(c,c.g[i].num):undefined
  while(!run.finished&&run.s[0]<120*150){const n=askedOf(c,c.g[run.s[24]]?.num??0);if(n)man.fast=who==='pace'?0:(6-n)*(n>6?.9:.5);run.step(man.ride(run.s))}
  return run.finish(run.finished?0:6)

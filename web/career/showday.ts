@@ -17,12 +17,13 @@ import {places,type Show} from '../../content/season-plan'
 import type {Mount} from '../../content/horse'
 import {dice} from '../../content/people'
 import type {Course} from '../../content/courses'
+import {skillOf} from '../../content/exercises'
 import * as T from '../../content/season-weekend'
 import * as K from '../career'
 import {courseOf,type Class} from '../contest'
 import type {Memory,Round} from './facts'
 import * as W from './weekend'
-import {older,strain,versionFor} from './riding'
+import {older,schooled,strain,versionFor} from './riding'
 import {drilled} from './training'
 
 type Lang=T.Lang
@@ -76,13 +77,14 @@ export function mountFor(c:K.Career,h:number):Mount{
 // What a ride gets from the career, in the terms of web/run.ts: the riding of its
 // class, the horse as it is today and how tired it is. Between two classes, for the
 // warm-up and for a horse of the market that is tried, `name` says which horse.
-// A class that was started on the older riding is finished on it.
+// A class that was started on the older riding is finished on it. `course` is what is
+// ridden there: an exercise has a riding of its own.
 export type Today={version:number,mount:Mount,fatigue:number}
-export function today(c:K.Career,name?:string):Today|undefined{
+export function today(c:K.Career,name?:string,course?:Course):Today|undefined{
  const y=c.state,t=y&&K.ticket(c);if(!y)return
  if(t){const version=Math.min(versionFor(t.course.mode),y.visit!.live!.v??older);return {version,mount:mountFor(c,t.horse.id),fatigue:version===older?t.fatigue:strain(t.fatigue)}}
  const own=y.horses.find(h=>h.name===name),h=own??y.market.find(h=>h.name===name)
- return h&&{version:versionFor(0),mount:own?mountFor(c,own.id):K.bodyOf(y,h),fatigue:own?strain(K.fatigueOf(own)):0}
+ return h&&{version:course&&skillOf(course)?schooled:versionFor(0),mount:own?mountFor(c,own.id):K.bodyOf(y,h),fatigue:own?strain(K.fatigueOf(own)):0}
 }
 
 // --- What the classes give to each other ------------------------------------------

@@ -6,8 +6,9 @@ import {calendar,places} from '../../content/season-plan'
 import {mountNames} from '../../content/horse'
 import {coreAt,ridden} from '../../tools/career/saddle'
 import * as K from '../../web/career'
-import {courseOf} from '../../web/contest'
-import {measured,older,strain} from '../../web/career/riding'
+import {homeRide} from '../../content/exercises'
+import {classes,courseOf} from '../../web/contest'
+import {measured,older,schooled,strain} from '../../web/career/riding'
 import {mountFor,today} from '../../web/career/showday'
 import {supported} from '../../web/riding-core'
 import {Run} from '../../web/run'
@@ -45,6 +46,7 @@ ok.ok(supported(measured)&&measured>older)
 {
  const c=found();c.state!.visit!.live=undefined;ok.equal(today(c),undefined);const d=today(c,'Paperboat')!;ok.equal(d.version,measured);ok.deepEqual(d.mount,mountFor(c,1),'For the warm-up')
  const q=c.state!.market[0];ok.equal(today(c,q.name)!.version,measured,'And a horse of the market that is tried');ok.equal(today(c,'Nobody'),undefined)
+ ok.equal(today(c,'Paperboat',homeRide('turn'))!.version,schooled,'What the trainer sets has its own riding');ok.equal(today(c,'Paperboat',courseOf(calendar(1)[0],1,classes(calendar(1)[0])[0],0))!.version,measured)
 }
 // The country and dressage stay where they are.
 {
