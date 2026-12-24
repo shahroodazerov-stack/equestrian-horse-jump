@@ -29,7 +29,7 @@ play({level:(o.level??'fair') as Level,seed:+(o.seed??7),seasons:season,on:{
   const c=at.career,m=at.memory,y=c.state!;y.memory=m;saved=JSON.stringify(c)
   const nth=(f:{at:number,h:number,cls:string,tall:number})=>m.facts.find(q=>q.k==='result'&&q.at===f.at&&q.h===f.h&&q.cls===f.cls&&q.tall===f.tall) as {pos:number,of:number}|undefined
   const add=(key:string,r:Round|undefined,kind?:string)=>{
-   const g=r&&rode.get(id(r));if(!r||!g||places[r.place].land||jobs.some(j=>j.print.id===id(r)))return
+   const g=r&&rode.get(id(r));if(!r||!g||r.fell||places[r.place].land||jobs.some(j=>j.print.id===id(r)))return
    const q=nth(r),rail=r.rails?.length===1&&(kind==='rail'||r.rails[0].last)?r.rails[0]:undefined
    jobs.push({key,course:g.course,look:m.horses[r.h].look,want:{...(rail?{kind:'rail',num:rail.n+(rail.part?' ABC'[rail.part]:'')}:kind?{kind}:{}),...(clear(r)?{clear:true}:{})},
     print:{id:id(r),of:y.seed,h:r.h,horse:m.horses[r.h].name,at:r.at,season:seasonOf(r.at),week:r.at%52,place:r.place,level:r.level,cls:r.cls,name:g.name,tall:r.tall,day:r.day??3,stage:r.stage,nr:places[r.place].city.replace(/[^A-Za-z]/g,'').slice(0,3).toUpperCase()+' '+(1000+(r.at*7919+r.tall*31)%8900),made:r.at,held:1,...(q?.pos?{pos:q.pos,among:q.of}:{})}})

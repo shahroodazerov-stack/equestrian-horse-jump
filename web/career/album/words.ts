@@ -10,11 +10,14 @@ import {label} from '../../../content/courses'
 import {seasonOf,weekOf,classOf,showOf,results,rounds} from '../memory'
 import {Ends} from '../../../content/ride-events'
 import type {Memory,Round,Spot} from '../facts'
+import {caption} from '../photos/words'
 import {tally,type Leaf} from './choose'
 
 // `big` is the figure and `unit` what it counts. `rows` stand only on the page of the
 // numbers: what is counted, this year, and the year before.
-export type Words={when:string,where:string,big:string,unit:string,lines:string[],credit:string,rows?:[what:string,now:string,then:string][],before?:string,
+export type Words={when:string,where:string,big:string,unit:string,lines:string[],credit:string,
+ // Under the number of the print: which fence it is.
+ fence?:string,rows?:[what:string,now:string,then:string][],before?:string,
  // On the cover: where he rode that year, with the days.
  list?:[when:string,where:string][]}
 // `horse` is the name on the front of the four pages of one that leaves: its days are of
@@ -46,6 +49,8 @@ export function wordsOf(d:Leaf,o:Book):Words{
  const w:Words={when:o.horse?tr`${dayOf(d.at,(r??q)?.day)}, season ${seasonOf(d.at)}`:dayOf(d.at,(r??q)?.day),where:place?.city??'',big:'',unit:'',lines:[],credit:d.print?.nr??(place&&d.k!=='sum'?place.land?tr`The country at ${place.city}`:tr`The ring in ${place.city}`:'')},is=(big:string,unit:string,...lines:string[])=>Object.assign(w,{big,unit,lines:lines.filter(Boolean)})
  // A print of another day tells its own place and date, or the caption would be wrong.
  if(d.print&&(d.trade||d.weeks||d.k==='cover'||d.k==='horse'))w.credit+=', '+places[d.print.place].city+(d.print.season===o.season?'':' '+tr`season ${d.print.season}`)
+ // The rail that is told in large figures is not told twice.
+ if(d.print&&d.k==='day'&&!(d.key==='cost'&&d.print.shot.kind==='rail'))w.fence=caption(d.print.shot)
  switch(d.key){
   case 'cover':{
    const t=tally(m,{from:d.at,to:d.at+51}),names=t.horses.map(h=>m.horses[h].name)
