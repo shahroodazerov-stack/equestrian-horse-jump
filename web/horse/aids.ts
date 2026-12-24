@@ -42,13 +42,36 @@ export function rhythm(s:Float32Array,events:readonly Counted[]=[]){
  const kept=gap<0?.75:far>.9?.6:far>.55||landed<.42?.85:0,gain=.20+.16*smooth((.35-far)/.23)+(Math.abs(fold)<.15&&mouth<.15?.08:0)
  const before=clip(kept?now/kept:(now-gain)/(1-gain));return before+(now-before)*smooth(t/.7)
 }
+// The hand. .5 is a rein that is held and says nothing. A hard one bends him from the withers:
+// the head comes out beside the leg of the rider, low, and the body goes on straight.
+// In a turn the outside rein holds his shoulder and does not bend him: there it only lets the neck
+// stand straighter. The inside one alone pulls the neck round, and that is what one should see.
+export function pulls(s:Float32Array){
+ const hardL=smooth((clip(s[Aid.ReinL])-.50)/.45),hardR=smooth((clip(s[Aid.ReinR])-.50)/.45),apart=hardL-hardR,corner=s[4]*s[32]/9.81
+ return {one:apart*(corner*apart>0?1-.85*smooth(Math.abs(corner)/.20):1),both:Math.min(hardL,hardR)}
+}
+// A hand goes from nothing to all in a tenth of a second and back, and what the core works out from
+// it turns round from one tick to the next. Half a ton does not: it starts late, swings over and
+// arrives. Without this the head jumped 6 degrees a tick at the moment the rider let go. The
+// jaw and the ears answer at once (answer), so nothing of it is lost for his hand.
+// It needs the picture before. After a leap in the ride there is none, and then he simply is so.
+export type Slow={tick:number,one:number,both:number,frame:number,forehand:number,hang:number,against:number,turn:number,wish?:number[]}
+const slows=['one','both','frame','forehand','hang','against','turn'] as const
+const asked=(s:Float32Array):Slow=>({tick:s[0],...pulls(s),frame:s[Aid.Frame],forehand:s[Aid.Forehand],hang:s[Aid.Hang],against:s[Aid.Against],turn:s[32]})
+export function yields(h:Slow|undefined,s:Float32Array):Slow{
+ const to=asked(s),dt=h?s[0]-h.tick:-1;if(!h?.wish||dt<0||dt>40)return {...to,wish:slows.map(k=>to[k])}
+ // Two springs in a row that never swing past, exact for any number of ticks between two pictures.
+ const x=dt/6,e=Math.exp(-x),wish=[...h.wish]
+ slows.forEach((k,i)=>{const u=to[k],w=h.wish![i]-u;wish[i]=u+w*e;to[k]=u+((h[k]-u)+w*x)*e})
+ return {...to,wish}
+}
 // free is nought over a fence, where the jump has the body, t the clock in seconds.
-export function ridden(m:Mood,s:Float32Array,version:number,free:number,t:number,events?:readonly Counted[]){
+export function ridden(m:Mood,s:Float32Array,version:number,free:number,t:number,events?:readonly Counted[],slow:Slow=asked(s)){
  if(version<since)return
  const go=smooth(s[4]/1.1),w=free*go,phase=2*Math.PI*s[7],held=clip(s[Aid.ReinL]),right=clip(s[Aid.ReinR])
  // The middle of the frame is how this horse goes when nobody asks for more.
  // One who fights the hand is hollow and not long, though the core calls both strung out.
- const f=s[Aid.Frame],round=w*smooth((f-.50)/.38),long=w*smooth((.44-f)/.36)*(1-.85*smooth(s[Aid.Against]*1.3)),heavy=w*smooth(s[Aid.Forehand]*1.4),hang=w*clip(s[Aid.Hang],-1,1),cross=free*(.35+.65*go)*smooth(s[Aid.Against]*1.05),flow=w*smooth(rhythm(s,events))
+ const {frame:f,against}=slow,round=w*smooth((f-.50)/.38),long=w*smooth((.44-f)/.36)*(1-.85*smooth(against*1.3)),heavy=w*smooth(slow.forehand*1.4),hang=w*clip(slow.hang,-1,1),cross=free*(.35+.65*go)*smooth(against*1.05),flow=w*smooth(rhythm(s,events))
  // The bound of the canter: how high he stands over the ground just now, -1 to 1, from the core
 // itself (state[16] less state[17]). What goes into the croup alone cannot pull a foreleg out.
  const canter=s[6]>=3,high=clip((s[16]-s[17])/.075,-1,1)
@@ -79,12 +102,7 @@ export function ridden(m:Mood,s:Float32Array,version:number,free:number,t:number
   const wring=8.3*t+.9*Math.sin(2.1*t),hard=.62+.38*smooth(.5+.9*Math.sin(1.3*t))
   m.swish+=cross*1.55*hard*Math.sin(wring);m.flag+=cross*hard*(.30+.38*Math.cos(wring));m.clamp+=cross*hard*Math.max(0,-.45*Math.cos(wring));ears(m,-1.0*cross)
  }
- // The hand. .5 is a rein that is held and says nothing. A hard one bends him from the withers:
- // the head comes out beside the leg of the rider, low, and the body goes on straight.
- const hardL=smooth((held-.50)/.45),hardR=smooth((right-.50)/.45),apart=hardL-hardR,both=Math.min(hardL,hardR),lost=w*smooth((.42-Math.max(held,right))/.42)
- // In a turn the outside rein holds his shoulder and does not bend him: there it only lets the neck
- // stand straighter. The inside one alone pulls the neck round, and that is what one should see.
- const corner=s[4]*s[32]/9.81,one=apart*(corner*apart>0?1-.85*smooth(Math.abs(corner)/.20):1)
+ const {one,both}=slow,lost=w*smooth((.42-Math.max(held,right))/.42)
  // The lens of the game stands half a metre to the right of him, so what he does to the left has the
  // rider in front of it: there the neck goes farther round, and the quarters fall out more.
  const left=smooth(one*3);add(m,free*one,{bend:.44+.12*left,face:.34+.06*left,tilt:-.10-.05*left,swing:.040+.065*left,yaw:.02*left})
