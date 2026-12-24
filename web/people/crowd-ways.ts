@@ -69,13 +69,16 @@ export function comers(seated:Person[],list:Guest[],c:Course|undefined):{list:Gu
   };g.walk(0);walkers.push(g)
  }
  const away=(w:Way)=>w.steps.length>1?atan2(w.steps[1].x-w.steps[0].x,w.steps[1].z-w.steps[0].z):0
- sides.forEach((l,k)=>{
+ // A long stand has a second set towards its end, or a camera at the rail finds the stairs empty.
+ const sets=[...sides.map(l=>({l,by:0})),...sides.filter(l=>l.length>5).map((l,i)=>({l,by:i?-25:25}))]
+ sets.forEach(({l,by},i)=>{
+  const k=i%2
   // The tray. He stops two rows too low, looks along them, and goes on.
-  const a=take(l,k?-9:6);if(a){const n=a.steps.length,j=min(n-1,5+floor(4*r())),out=away(a);set(person({figure:'job3',who:0,cloth:pale(dress.some[0])?0xd2cfc6:colour()}),plan([{at:a.steps[1],wait:4+5*r(),yaw:out},{at:a.steps[j-2],wait:3.2,yaw:out+1.1},{at:a.steps[j],wait:6+3*r(),yaw:out-1.35},{at:a.steps[1],wait:.1}],.60),40*r())}
+  const a=take(l,(k?-9:6)+by);if(a){const n=a.steps.length,j=min(n-1,5+floor(4*r())),out=away(a);set(person({figure:'job3',who:0,cloth:pale(dress.some[0])?0xd2cfc6:colour()}),plan([{at:a.steps[1],wait:4+5*r(),yaw:out},{at:a.steps[j-2],wait:3.2,yaw:out+1.1},{at:a.steps[j],wait:6+3*r(),yaw:out-1.35},{at:a.steps[1],wait:.1}],.60),40*r())}
   // A child by the hand: his left in the right one of the grown-up.
-  const b=take(l,k?12:-7);if(b){const n=b.steps.length,j=min(n-1,4+floor(5*r())),off=50*r(),p=plan([{at:b.steps[0],wait:5+6*r(),yaw:away(b)+PI},{at:b.steps[j],wait:4+3*r(),yaw:away(b)+1.3},{at:b.steps[0],wait:.1}],.46),warm=cool<2;set(person({sheet:'rail',who:r()<.5?6:10,figure:undefined,size:1}),p,off,-.26);if(warm)set(person({sheet:'rail',who:19,size:.86}),p,off,.27)}
+  const b=take(l,(k?12:-7)+by);if(b){const n=b.steps.length,j=min(n-1,4+floor(5*r())),off=50*r(),p=plan([{at:b.steps[0],wait:5+6*r(),yaw:away(b)+PI},{at:b.steps[j],wait:4+3*r(),yaw:away(b)+1.3},{at:b.steps[0],wait:.1}],.46),warm=cool<2;set(person({sheet:'rail',who:r()<.5?6:10,figure:undefined,size:1}),p,off,-.26);if(warm)set(person({sheet:'rail',who:19,size:.86}),p,off,.27)}
   // The late guest: up the stairs, past the knees of four or five, and down on the seat that was kept.
-  const d=take(l,k?2:-1);if(d){
+  const d=take(l,(k?2:-1)+by);if(d){
    const n=d.steps.length;let j=min(n-2,3+floor(3*r()));const run=d.runs[j],e=min(run.length-1,3+floor(3*r())),seat=run[e]
    if(seat){
     list=list.filter(g=>!(g.sheet==='seated'&&hypot(g.x-seat.x,g.z-seat.z)<.30&&abs(g.y-seat.y)<.2))
