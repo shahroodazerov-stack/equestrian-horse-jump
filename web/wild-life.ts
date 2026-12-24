@@ -32,12 +32,12 @@ const coats:Record<string,string>={
  blackface:`fur=vec3(.53,.49,.40)*(.70+.46*noise(at.xy*9.+seed*9.))*mix(vec3(1.),vec3(.70,.62,.48),smoothstep(.55,.30,at.y));if(part>.5&&part<3.5||part>5.5&&part<6.5)fur=mix(vec3(.028,.026,.025),vec3(.45),smoothstep(.62,.70,noise(at.xy*21.+seed*5.)));if(part>3.5&&part<4.5&&at.y>.2)fur=vec3(.36,.31,.22);`,
  stag:`fur=mix(vec3(.165,.085,.042),vec3(.105,.058,.032),smoothstep(.95,1.14,at.y))*(.8+.4*noise(at.xy*6.));fur=mix(fur,vec3(.10,.066,.042),smoothstep(.40,.62,at.x)*smoothstep(1.35,.95,at.y)*.6);if(at.x<-.66&&at.y>.8)fur=vec3(.50,.42,.29);if(part>1.5&&part<2.5)fur=vec3(.03);if(part>2.5&&part<3.5)fur=vec3(.12,.075,.045);if(part>3.5&&part<4.5)fur=at.y<.1?vec3(.03):vec3(.20,.155,.10);`,
  // Fallow bucks and does of an English park in October: grey brown, darker along the back, a white seat with a black edge.
- fallow:`float dark=smoothstep(.2,.8,noise(vec2(seed*37.,2.)));fur=mix(vec3(.225,.150,.085),vec3(.105,.075,.050),dark)*(.8+.4*noise(at.xy*6.))*mix(1.12,.72,smoothstep(.90,1.12,at.y));fur=mix(fur,vec3(.34,.29,.22),smoothstep(.80,.70,at.y)*step(part,.5));if(at.x<-.655&&at.y>.80)fur=abs(at.z)>.088?vec3(.03):vec3(.60,.57,.50);if(part>6.5&&part<7.5)fur=under>.5?vec3(.62,.59,.53):vec3(.035,.028,.024);if(part>1.5&&part<2.5)fur=vec3(.03);if(part>2.5&&part<3.5)fur=vec3(.15,.11,.075);if(part>3.5&&part<4.5)fur=at.y<.1?vec3(.03):vec3(.21,.165,.115);`,
+ fallow:`float dark=smoothstep(.2,.8,noise(vec2(seed*37.,2.)));fur=mix(vec3(.225,.150,.085),vec3(.105,.075,.050),dark)*(.8+.4*noise(at.xy*6.))*mix(1.12,.72,smoothstep(.90,1.12,at.y));fur=mix(fur,vec3(.34,.29,.22),smoothstep(.82,.74,at.y)*smoothstep(.38,.22,abs(at.x))*step(part,.5)*.8);if(at.x<-.655&&at.y>.80)fur=abs(at.z)>.088?vec3(.03):vec3(.60,.57,.50);if(part>6.5&&part<7.5)fur=under>.5?vec3(.62,.59,.53):vec3(.035,.028,.024);if(part>1.5&&part<2.5)fur=vec3(.03);if(part>2.5&&part<3.5)fur=vec3(.15,.11,.075);if(part>3.5&&part<4.5)fur=at.y<.1?vec3(.03):vec3(.21,.165,.115);`,
  // Whitetails in June: red brown, a pale throat, and the white flag that goes up when they leave.
- whitetail:`fur=mix(vec3(.275,.140,.062),vec3(.180,.095,.048),smoothstep(.95,1.12,at.y))*(.82+.36*noise(at.xy*6.));fur=mix(fur,vec3(.46,.41,.33),smoothstep(.80,.70,at.y)*step(part,.5));if(at.x<-.67&&at.y>.78)fur=vec3(.60,.56,.48);if(part>6.5&&part<7.5)fur=under>.5?vec3(.72,.70,.65):vec3(.20,.105,.052);if(part>1.5&&part<2.5)fur=vec3(.03);if(part>3.5&&part<4.5)fur=at.y<.1?vec3(.03):vec3(.25,.155,.085);`,
- sika:`fur=vec3(.40,.225,.105)*(.8+.35*noise(at.xy*6.));vec2 g=at.xy*12.+1.9*vec2(noise(at.xy*4.1+3.),noise(at.xy*4.1+8.));float dot_=smoothstep(.30,.14,length(fract(g)-.5+.34*(vec2(noise(floor(g)*3.1),noise(floor(g)*3.1+7.))-.5)))*step(.42,noise(floor(g)*1.7+seed*9.))*smoothstep(.86,.95,at.y)*step(part,.5)*smoothstep(.55,.35,at.x);fur=mix(fur,vec3(.62,.55,.43),dot_*.6);fur=mix(fur,vec3(.50,.42,.31),smoothstep(.82,.72,at.y)*step(part,.5));if(at.x<-.68)fur=vec3(.62,.58,.5);if(part>1.5&&part<2.5)fur=vec3(.03);if(part>3.5&&part<4.5)fur=at.y<.1?vec3(.03):vec3(.24,.18,.12);`
+ whitetail:`fur=mix(vec3(.275,.140,.062),vec3(.180,.095,.048),smoothstep(.95,1.12,at.y))*(.82+.36*noise(at.xy*6.));fur=mix(fur,vec3(.46,.41,.33),smoothstep(.82,.74,at.y)*smoothstep(.38,.22,abs(at.x))*step(part,.5)*.8);if(at.x<-.67&&at.y>.78)fur=vec3(.60,.56,.48);if(part>6.5&&part<7.5)fur=under>.5?vec3(.72,.70,.65):vec3(.20,.105,.052);if(part>1.5&&part<2.5)fur=vec3(.03);if(part>3.5&&part<4.5)fur=at.y<.1?vec3(.03):vec3(.25,.155,.085);`,
+ sika:`fur=vec3(.40,.225,.105)*(.8+.35*noise(at.xy*6.));vec2 g=at.xy*12.+1.9*vec2(noise(at.xy*4.1+3.),noise(at.xy*4.1+8.));float dot_=smoothstep(.30,.14,length(fract(g)-.5+.34*(vec2(noise(floor(g)*3.1),noise(floor(g)*3.1+7.))-.5)))*step(.42,noise(floor(g)*1.7+seed*9.))*smoothstep(.86,.95,at.y)*step(part,.5)*smoothstep(.55,.35,at.x);fur=mix(fur,vec3(.62,.55,.43),dot_*.6);fur=mix(fur,vec3(.50,.42,.31),smoothstep(.84,.76,at.y)*smoothstep(.66,.74,at.y)*step(part,.5));if(at.x<-.68)fur=vec3(.62,.58,.5);if(part>1.5&&part<2.5)fur=vec3(.03);if(part>3.5&&part<4.5)fur=at.y<.1?vec3(.03):vec3(.24,.18,.12);`
 }
-const herds:Partial<Record<string,Herd[]>>={alps:[{kind:'cow',coat:'alpine',n:9,herds:3,size:1},{kind:'deer',coat:'whitetail',n:5,herds:2,size:.96}],heather:[{kind:'sheep',coat:'blackface',n:11,herds:4,size:1.06},{kind:'deer',coat:'stag',n:6,herds:2,size:1.12}],autumn:[{kind:'deer',coat:'fallow',n:9,herds:2,size:.94},{kind:'sheep',coat:'fleece',n:13,herds:3,size:1.1}],blossom:[{kind:'deer',coat:'sika',n:6,herds:4,size:.86}],lavender:[{kind:'sheep',coat:'fleece',n:12,herds:2,size:1.05}]}
+const herds:Partial<Record<string,Herd[]>>={alps:[{kind:'cow',coat:'alpine',n:9,herds:3,size:1},{kind:'deer',coat:'whitetail',n:7,herds:2,size:1.02}],heather:[{kind:'sheep',coat:'blackface',n:11,herds:4,size:1.06},{kind:'deer',coat:'stag',n:8,herds:2,size:1.18}],autumn:[{kind:'deer',coat:'fallow',n:10,herds:2,size:1},{kind:'sheep',coat:'fleece',n:13,herds:3,size:1.1}],blossom:[{kind:'deer',coat:'sika',n:6,herds:4,size:.86}],lavender:[{kind:'sheep',coat:'fleece',n:12,herds:2,size:1.05}]}
 type Flock={n:number,groups:number,span:number,back:number,tip:number,belly:number,beat:number,glide:number,high:readonly [number,number],wide:readonly [number,number],speed:number,near:number,vee?:boolean}
 const flocks:Partial<Record<string,Flock[]>>={
  shore:[{n:11,groups:5,span:1.35,back:0x9aa2a6,tip:0x17181a,belly:0xf0efe9,beat:7.5,glide:.65,high:[5,20],wide:[10,46],speed:8,near:46}],
@@ -74,7 +74,7 @@ export function pastures(r:Relief,keep:Spot[]):{kind:Herd,x:number,v:number}[]{
 }
 // How near a horse may come before they move off (metres from the middle of the herd), how far they go, how
 // fast, and how long they look before they do.
-const shy={cow:undefined,sheep:{near:37,far:27,pace:4.6,look:.8},deer:{near:44,far:66,pace:10.5,look:1.0}}
+const shy={cow:undefined,sheep:{near:52,far:36,pace:5.2,look:.5},deer:{near:58,far:78,pace:10.2,look:.7}}
 type Shy={near:number,far:number,pace:number,look:number}
 // Metres run after t seconds: they come to their pace within a second and pull up over the last quarter.
 const gone=(k:Shy,far:number,t:number):number=>{if(t<=0)return 0;const on=.9,slow=far*.28,flat=far-slow-k.pace*on/2,t1=on+flat/k.pace,t2=2*slow/k.pace;return t<on?k.pace*t*t/(2*on):t<t1?k.pace*(t-on/2):t<t1+t2?far-slow+k.pace*(t-t1)*(1-(t-t1)/(2*t2)):far}
@@ -86,7 +86,7 @@ function retreat(r:Relief,m:{x:number,v:number},far:number,ahead:number):number|
   let ok=true,w=0
   for(let d=6;ok&&d<=far+10;d+=5)for(const o of [-8,0,8]){const x=m.x+d*Math.cos(a)-o*Math.sin(a),v=m.v+d*Math.sin(a)+o*Math.cos(a),e=r.near(x,v),[s,t]=f.local(x,v)
    if(e<Math.min(home-4,24)||e<Math.max(19,fenced)||(l.strand===undefined?Math.abs(t-river.centre(s))<river.wide(s)+7:v>l.strand-30)){ok=false;break}w+=Math.min(90,e)*.01}
-  w+=5*Math.cos(a-ahead);if(ok&&w>score){score=w;best=a}
+  w+=13*Math.cos(a-ahead);if(ok&&w>score){score=w;best=a}
  }
  return best
 }
@@ -110,7 +110,7 @@ export function wildLife(root:T.Object3D,r:Relief,meadows:readonly {kind:Herd,x:
  if(shapes)for(const kind of new Set(meadows.map(m=>m.kind))){
   const all:Beast[]=[]
   meadows.forEach((m,herd)=>{if(m.kind!==kind)return;const n=Math.round(kind.n*(low?.6:1)),lead=q()*6.283;for(let i=0;i<n;i++)for(let k=0;k<6;k++){
-   const a=q()*6.283,d=2.5+11.5*Math.sqrt(q()),x=m.x+d*Math.cos(a)*1.25,v=m.v+d*Math.sin(a);if(r.near(x,v)<Math.max(kind.kind==='sheep'?13:19,fenced)||all.some(s=>Math.hypot(s.x-x,s.z+v)<(kind.kind==='cow'?2.6:1.3)))continue
+   const a=q()*6.283,d=2.5+(kind.kind==='deer'?8:11.5)*Math.sqrt(q()),x=m.x+d*Math.cos(a)*1.25,v=m.v+d*Math.sin(a);if(r.near(x,v)<Math.max(kind.kind==='sheep'?13:19,fenced)||all.some(s=>Math.hypot(s.x-x,s.z+v)<(kind.kind==='cow'?2.6:1.3)))continue
    all.push({x,z:-v,turn:q()<.6?lead+(q()-.5)*1.1:q()*6.283,size:kind.size*(.88+.2*q()),herd,graze:q()<.68,late:q(),veer:(q()-.5)*.7,buck:Number(q()<(bucks[kind.coat]??1)),slot:[0,0]});break
   }})
   if(!all.length)continue

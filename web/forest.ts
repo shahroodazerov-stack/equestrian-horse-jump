@@ -225,7 +225,11 @@ function plant(sc:T.Scene,counts:Map<string,number>,look:Look,shade:boolean){
       lit0=mix(texture2D(sunlit,vec2(seen.x*.5,1.-seen.y)).rgb,texture2D(sunlit,vec2(seen.z*.5,1.-seen.w)).rgb,share);
       lit1=mix(texture2D(sunlit,vec2(seen.x*.5+.5,1.-seen.y)).rgb,texture2D(sunlit,vec2(seen.z*.5+.5,1.-seen.w)).rgb,share);
       lit0=lit0*lit0*page2.w+page2.z;lit1=lit1*lit1*page2.w+page2.z;
-      diffuseColor.rgb=mix(c0.rgb,c1.rgb,share);${twoTone(name)?'// The dye is for the leaves, not for the bark.\n      diffuseColor.rgb*=mix(vec3(dot(dye,vec3(.3,.6,.1))),dye,smoothstep(1.9,2.8,diffuseColor.g/max(diffuseColor.b,.002)))*leaf;':'diffuseColor.rgb*=dye*leaf;'}
+      diffuseColor.rgb=mix(c0.rgb,c1.rgb,share);
+      // Grey bark has almost as much blue as green, a leaf never has. Bark takes no dye, and it looks out sideways,
+      // over the ground and into the wood, so that it counts less of the sky than a leaf in its place.
+      float stem_=${twoTone(name)?'1.-smoothstep(1.9,2.8,diffuseColor.g/max(diffuseColor.b,.002))':'smoothstep(1.02,1.16,diffuseColor.r/max(diffuseColor.g,.002))'};
+      diffuseColor.rgb*=${twoTone(name)?'mix(dye,vec3(dot(dye,vec3(.3,.6,.1))),stem_)':'dye'}*leaf;
       ${name==='bush0'?'{float hi=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)),lo=min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b));diffuseColor.rgb*=mix(vec3(1.),vec3(.50,.30,.26),smoothstep(.66,.34,(hi-lo)/max(hi,.001)));}':''}
       #if UMBRELLA
       // Mature needles are a deep, dusty green over grey-brown plates.
@@ -233,7 +237,7 @@ function plant(sc:T.Scene,counts:Map<string,number>,look:Look,shade:boolean){
       diffuseColor.rgb=mix(vec3(dot(diffuseColor.rgb,vec3(.3,.6,.1))),diffuseColor.rgb,.62)*mix(vec3(.80,.82,.80),vec3(2.1,1.85,1.7),bark);
       #endif`)
      .replace('#include <normal_fragment_begin>','vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;')
-     .replace('#include <aomap_fragment>',petals(name)?'reflectedLight.indirectDiffuse*=(min(1.,lit1.z*1.05)+.18)*vec3(1.17,.95,.87);':`reflectedLight.indirectDiffuse*=min(1.,lit1.z*1.15+.03)*${filtered('lit1.z')};`)
+     .replace('#include <aomap_fragment>',petals(name)?'reflectedLight.indirectDiffuse*=(min(1.,lit1.z*1.05)+.18)*vec3(1.17,.95,.87);':`reflectedLight.indirectDiffuse*=min(1.,lit1.z*1.15+.03)*${filtered('lit1.z*(1.-.65*stem_)')};`)
    }
    Object.assign(mat,{defines:{THROUGH:petals(name)?'vec3(1.10,.98,1.03)':`(vec3(1.25,1.35,.62)*${lit(name)})`,UMBRELLA:Number(/^stone[01]/.test(name))}})
    mat.customProgramCacheKey=()=>'crown'+sides+roof+petals(name)+(name==='bush0')+twoTone(name)+/^(cypress[01]|bush|stone[01])/.test(name)+(e.metres[0]>7)

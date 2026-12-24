@@ -73,7 +73,8 @@ const light=(leaf:boolean,through:string,stem=false,petal=through.startsWith('ve
  #define RE_Direct RE_Near
 `
 // The less of the sky a place sees, the more of its light has come through leaves or up from the ground. Without
-// this a stem in the shade takes the blue of the open sky and turns violet when the sun is low.
+// this a stem in the shade takes the blue of the open sky and turns violet when the sun is low. A stem looks out
+// sideways into the wood and over the grass, so it counts a third of the sky that a leaf at its place would.
 export const filtered=(open:string)=>`mix(vec3(1.26,1.05,.60),vec3(1.),smoothstep(.10,.85,${open}))`
 const shade=`reflectedLight.indirectDiffuse*=min(1.,(g1.y*1.18+.02)*1.15+.03)*mix(.55,1.,deep_)*${filtered('g1.y')};`
 // White petals throw the light on, so that the inside of a cherry is never dark.
@@ -93,7 +94,7 @@ function timber(m:Model,u:Record<string,T.IUniform>){
     vec2 e=vec2(max(1./512.,length(fwidth(bark_.xy))*.35),0.),slope=vec2(H_(e.xy)-H_(-e.xy),H_(e.yx)-H_(-e.yx))/(2.*e.x);
     vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition),r1=cross(py,normal),r2=cross(normal,px);vec2 u1=dFdx(bark_.xy),u2=dFdy(bark_.xy);
     float det=dot(px,r1);vec3 g=sign(det)*(dot(slope,u1)*r1+dot(slope,u2)*r2);normal=normalize(abs(det)*normal-g*.045*(1.-smoothstep(16.,40.,length(vViewPosition))));}vec3 nonPerturbedNormal=normal;`)
-   .replace('#include <aomap_fragment>',shade)
+   .replace('#include <aomap_fragment>',shade.replace(filtered('g1.y'),filtered('g1.y*.35')))
  }
  mat.customProgramCacheKey=()=>'near wood '+m.tints.length;return mat
 }
