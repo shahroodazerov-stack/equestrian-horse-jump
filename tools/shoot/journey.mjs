@@ -4,6 +4,8 @@
 //   curl -s 127.0.0.1:5296 --data-binary $'open=fresh\nrun=2\nshot=barn'
 // Steps, one a line:
 //   open=fresh or open=known     the page anew, as somebody who was never here, or was
+//   open=FILE.json               the same with a career that `save` has kept, from any port
+//   save=FILE.json               keeps everything the game has stored
 //   run=SEC                      time goes by, 30 steps a second, nothing is drawn
 //   until=EXPRESSION             the same until it is true, a minute at most
 //   film=SEC/EVERY/NAME          a picture every so many seconds
@@ -16,7 +18,7 @@
 // down in each step, drawn or not: FOLDER/trace.json. journey.py says where the cuts lie.
 // The browser stays. Only steps that draw take the render lock.
 import {createServer} from 'node:http'
-import {mkdirSync,writeFileSync} from 'node:fs'
+import {mkdirSync,readFileSync,writeFileSync} from 'node:fs'
 import {join} from 'node:path'
 import {serve,start} from './host.mjs'
 import {take} from './lock.mjs'
@@ -24,9 +26,11 @@ const [out,port='5296']=process.argv.slice(2),W=Number(process.env.W||640),H=Num
 mkdirSync(out,{recursive:true})
 const {vite,base}=await serve(text=>console.log(text),5297),browser=await start()
 let p,shots=[],trace=[],size={width:W,height:H},patches=[]
-async function open(fresh){
+async function open(how){
+ const fresh=how==='fresh',kept=how.endsWith('.json')?JSON.parse(readFileSync(how,'utf8')):undefined
+ for(const o of kept?.origins??[])o.origin=new URL(base).origin
  await p?.context().close();shots=[];trace=[]
- const c=await browser.newContext({viewport:size});p=await c.newPage();p.setDefaultTimeout(600000)
+ const c=await browser.newContext({viewport:size,...(kept?{storageState:kept}:{})});p=await c.newPage();p.setDefaultTimeout(600000)
  p.on('pageerror',e=>say('PAGE '+(e.stack??e.message).slice(0,600)));p.on('console',m=>{if(m.type()==='error'&&!/websocket|vite/i.test(m.text()))say('error '+m.text().slice(0,400))})
  await p.routeWebSocket(/./,()=>{})
  for(const file of new Set(patches.map(q=>q[0])))await p.route(u=>u.pathname==='/'+file,async r=>{
@@ -70,7 +74,8 @@ async function shot(name){
 }
 async function step(line){
  const [k,...rest]=line.split('='),v=rest.join('=')
- if(k==='open')return open(v==='fresh')
+ if(k==='open')return open(v)
+ if(k==='save')return p.context().storageState({path:v,indexedDB:true})
  if(k==='patch'){patches.push(v.split('|'));return}
  if(k==='size'){const [width,height]=v.split('x').map(Number);size={width,height};return p?.setViewportSize(size)}
  if(k==='hold')return p.evaluate(()=>window.hold())
