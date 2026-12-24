@@ -90,16 +90,22 @@ function firs(root:T.Object3D,list:number[][],low:boolean){
 // ---------------------------------------------------------------- mountains
 const cam=(deg:number,d:number):[number,number]=>[-30+d*sin(deg*PI/180),66-d*cos(deg*PI/180)]
 const rid=(x:number,y:number)=>1-abs(2*ripple(x,y)-1)
-// The chain bends round the valley. A tilted wall: meadows at its foot, bands of
-// scree, then rock in ribs up to a crest that is broken into teeth.
+// The chain bends round the valley. Beds of limestone lie one on another and dip
+// to the west: a cliff, a ledge that holds the snow, the next cliff. Gullies of
+// every width cut through them, lean the way the joints run, and drop their
+// stones in cones on the meadows.
+const gullies=[[-262,15,30,.5],[-172,34,46,-.3],[-88,11,26,.2],[-22,22,40,.55],[62,12,24,-.45],[128,40,52,.25],[232,10,22,.6],[296,17,34,-.2],[402,46,60,.35],[486,11,28,-.5],[538,19,36,.1],[655,38,54,-.35],[716,10,24,.4],[812,24,42,.3],[905,13,26,-.4],[985,36,50,.2]]
 const alp=(x:number,z:number)=>{
- const zc=-905+.42*max(0,x-330)+30*(ripple(x*.004,3)-.5),wx=x+26*(ripple(x*.017,z*.017)-.5),k=(zc-z)/210,t=max(0,min(1,1+(k<0?k:-k*1.15))),g=(c:number,w:number)=>exp(-pow(abs((x-c)/w),1.5))
- const crest=128+96*g(270,120)+58*g(30,90)+66*g(560,95)+44*g(800,110)+40*g(-190,120)+50*g(1010,120)+(34*rid(wx*.0125,1.3)+22*rid(wx*.031,4.7)+11*rid(wx*.075,8.1)-30),p=t<.42?.30*pow(t/.42,1.15):.30+.70*pow((t-.42)/.58,.86)
- const ribs=(rid(wx*.021+.0008*z,2.2+z*.0016)-.5)*46+(rid(wx*.052,z*.006)-.5)*20+(ripple(x*.12,z*.05)-.5)*9
- return max(-4,crest*1.16*p+ribs*p*(1-.62*p)*1.15+10*(ripple(x*.03,z*.03)-.5)*t-4)
+ const zc=-905+.42*max(0,x-330)+44*(ripple(x*.0046,3)-.5)+16*(ripple(x*.021,8)-.5),wx=x+58*(ripple(x*.0072,z*.0095)-.5)+20*(ripple(x*.026,z*.03)-.5),d=zc-z,k=d/210,t=max(0,min(1,1+(k<0?k:-k*1.15))),g=(c:number,w:number)=>exp(-pow(abs((x-c)/w),1.5))
+ const crest=128+96*g(270,120)+58*g(30,90)+66*g(560,95)+44*g(800,110)+40*g(-190,120)+50*g(1010,120)+(34*rid(wx*.0125,1.3)+22*rid(wx*.031,4.7)+12*rid(wx*.075,8.1)-20),p=t<.42?.30*pow(t/.42,1.15):.30+.70*pow((t-.42)/.58,.86)
+ let cut=0,cone=0;for(const [c,w,e,lean] of gullies){const u=wx-c+lean*d*.55,q=w*(.45+.9*t);cut+=e*exp(-pow(abs(u)/q,1.7));const v=abs(x-c+lean*115)/(w*1.1+95*(1-t)*.62+6);cone+=e*.62*max(0,1-v)}
+ const butt=(rid(wx*.0092+d*.0011,z*.0034+2)-.5)*64+(ripple(wx*.027,z*.024)-.5)*30+(ripple(wx*.07,z*.06)-.5)*12,rock=ease(.36,.56,t),raw=crest*1.16*p+(butt-cut*1.05)*p*(1-.5*p)*1.2
+ // The beds: thick and thin, never level, thrown a little at every fault.
+ const bed=(y:number,h:number,o:number)=>{const s=y/h+o,f=s-floor(s);return h*(floor(s)+ease(.38,.97,f)-o)},fault=.35*floor(3*ripple(x*.0052+9,1.5)),o=x*.0062+fault+.9*ripple(x*.011,z*.012),y=raw+rock*(1-.8*ease(.74,.98,t))*(.46*(bed(raw,46,o)-raw)+.26*(bed(raw,17,o*2.1+3)-raw))
+ return max(-4,y+cone*(1-rock)*ease(.05,.3,t)+9*(ripple(x*.03,z*.03)-.5)*t-4)
 }
 function mountains(root:T.Object3D,low:boolean){
- summit(root,{x0:-720,x1:1330,z0:-1130,z1:-430,nx:low?150:400,nz:low?46:128,h:alp,name:'Alpstein',murk:1.2,k:1.5,mist:1.7,damp:46,rock:0x9d978b,rock2:0x63625f,line:150,soft:24,gully:1.05,steep:.66,tree:72,wood:0x2f4b2e,wood2:0x7b9a4c,grain:1.7})
+ summit(root,{x0:-720,x1:1330,z0:-1130,z1:-430,nx:low?150:400,nz:low?46:128,h:alp,name:'Alpstein',murk:1.2,k:1.5,mist:1.7,damp:46,rock:0x9d978b,rock2:0x63625f,line:150,soft:24,gully:1.05,steep:.66,tree:72,wood:0x2f4b2e,wood2:0x7b9a4c,grain:1.9,run:.3})
  // Foothills with woods and clearings between.
  massif(root,wilds(1.25,1.4,{rock:0x7f9a4e,rock2:0x6b8742,wood:0x25412a,wood2:0x5f8040,steep:.4,crown:7}),{x0:-640,x1:900,z0:-560,z1:-350,nx:low?80:220,nz:low?14:36,h:(x,z)=>(24+44*ripple(x*.0085+4,z*.0085)+12*ripple(x*.03,z*.03))*ease(-352,-440,z)*ease(-558,-500,z)*(.55+.45*ease(420,120,abs(x-300)))-3,name:'Foothills'})
 }

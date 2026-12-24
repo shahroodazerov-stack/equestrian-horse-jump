@@ -6,7 +6,9 @@ import type {Making} from '../tribunes'
 import type {Open} from './surfaces'
 import {alula} from './alula'
 import {athens} from './athens'
+import {barcelona} from './barcelona'
 import {calgary} from './calgary'
+import {cascais} from './cascais'
 import {chantilly} from './chantilly'
 import {doha} from './doha'
 import {dublin} from './dublin'
@@ -23,11 +25,14 @@ import {newyork} from './newyork'
 import {paris} from './paris'
 import {rio} from './rio'
 import {rome} from './rome'
+import {rotterdam} from './rotterdam'
 import {shanghai} from './shanghai'
 import {stgallen} from './stgallen'
 import {stockholm} from './stockholm'
 import {sydney} from './sydney'
 import {tokyo} from './tokyo'
+import {ramatuelle} from './tropez'
+import {vejer} from './vejer'
 import {versailles} from './versailles'
 import {wellington} from './wellington'
 
@@ -35,5 +40,5 @@ import {wellington} from './wellington'
 export type Roofed={build:(m:Making)=>unknown,way?:string,open?:(half:number)=>Open,full?:number,paint?:(x:number,row:number)=>number}
 export type Setting={roofs?:Record<number,Roofed>,fair?:Partial<Fair>,land?:Partial<Pick<Region,'keep'|'plants'|'town'|'built'|'mark'|'quay'>>,build?:(m:Making)=>unknown}
 // A place by its survey, a hall by its scene.
-export const settings:Record<string,Setting>={athens,calgary,chantilly,doha,dublin,glass:paris,hall:geneva,hamburg,hickstead,london,newyork,rome,rio,stockholm,versailles,mexico,miami,monaco,shanghai,alula,tokyo,falsterbo,sydney,wellington,labaule,stgallen}
+export const settings:Record<string,Setting>={athens,calgary,chantilly,doha,dublin,glass:paris,hall:geneva,hamburg,hickstead,london,newyork,rome,rio,stockholm,versailles,mexico,miami,monaco,shanghai,alula,tokyo,falsterbo,sydney,wellington,labaule,stgallen,barcelona,vejer,cascais,ramatuelle,rotterdam}
 export const roofed:Record<string,Record<number,Roofed>|undefined>=Object.fromEntries(Object.entries(settings).map(([k,v])=>[k,v.roofs]))

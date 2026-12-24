@@ -16,7 +16,7 @@ import type {Setting} from './places'
 import {aired} from './sward'
 import {paint,settle} from './surfaces'
 
-const {sin,cos,PI,abs,round,max}=Math
+const {sin,cos,PI,abs,round,max,min}=Math
 const brick=()=>paint('brick',0x7e4f42),warm=()=>paint('brick',0x97583f),stone=()=>paint('stone',0xe4d9c0),white=()=>paint('timber',0xf3f0e6),lead=()=>paint('zinc',0x8f9a9c),glass=()=>paint('glass',0x27343b),slates=()=>[0x565d65,0x5f676e,0x4d545c].map(c=>paint('stone',c)),black=()=>paint('steel',0x1c1f21)
 
 // An eight-sided lantern: arches between posts, a bell of lead, a gilded ball.
@@ -47,6 +47,25 @@ function stand(m:Making){
    for(const s of [-1,1])stack(b,new Face(b,s*half*.98,0,-14),0,0,10,16,low)
    b.slab(S,0,13.6,-11,4.6,1.6,4.6);lantern(b,0,14.2,-11,.62,low)
   }})
+}
+
+// ---------------------------------------------------------------- the long gallery
+// Over the rows on the right an orangery of the same brick: tall arched windows,
+// a walk of white columns level with the last row, slate and dormers, a clock over the gate.
+function orangery(m:Making){
+ const {k,end}=begin(m,()=>1,923),{b}=k,low=m.low,f=new Face(b,0,6.4,-21.7,0),B=brick(),S=stone(),W=white(),R=slates(),L=50,D=11,H=8.6;f.box(B,-L-6,L+6,-6.6,.3,-D-2,5.2,'b');{const g=new Face(b,0,0,-15.75);arches(g,B,{u0:-L-6,u1:L+6,n:22,v0:.5,v1:6.7,w:2.9,spring:3.9,deep:.6,glass:glass(),bars:W,trim:S,low});g.box(S,-L-6,L+6,-.3,.5,-.7,.15,'b');for(let i=0;i<=22;i+=2){const u=-L-6+i*(2*L+12)/22;g.box(S,max(-L-6,u-.45),min(L+6,u+.45),.5,6.7,0,.14,'k')}}f.box(S,-L-6.1,L+6.1,.3,.6,-D-2.1,6,'')
+ for(const s of [-1,1]){const u0=s>0?6.5:-L+5,u1=s>0?L-5:-6.5;arches(f,B,{u0,u1,n:9,v0:.6,v1:H,w:2.5,spring:5.2,deep:.5,glass:glass(),bars:W,trim:warm(),low});cornice(f,W,u0,u1,H+.7,low,.8);f.box(B,u0,u1,H-.05,H+.7,-1,0,'b');for(let i=0;i<=9;i++){const u=u0+i*(u1-u0)/9;f.box(S,u-.32,u+.32,.6,H,0,.16,'k')}
+  // The walk: pairs of columns under a flat roof of lead, a rail of stone on it.
+  f.box(S,u0,u1,4.6,5.1,3.2,4.6);b.quad(W,f.at(u0,4.6,.1),f.at(u1,4.6,.1),f.at(u1,4.6,3.2),f.at(u0,4.6,3.2),[1,0,0]);f.box(lead(),u0,u1,5.1,5.2,.1,4.75);for(let i=0;i<=9;i++){const u=u0+i*(u1-u0)/9;for(const q of low?[0]:[-.36,.36]){const p=f.at(min(u1-.3,max(u0+.3,u+q)),0,4);column(b,W,p[0],7,p[2],4,.2,low)}}
+  hip(f,{u0:u0-.6,u1:u1+.6,o0:-D-.6,o1:.8,v:H+.85,rise:4.6,tiles:R,trim:lead(),step:low?1.6:.5});for(let i=0;i<4;i++)dormer(b,f,u0+(i+1)*(u1-u0)/5,H+1.5,-1.1,low,1.4);for(const q of [.12,.88])stack(b,f,u0+(u1-u0)*q,-D*.5,H+2,H+8,low)
+  // A house of two floors closes each end.
+  const g=new Face(b,...f.at(s*L,0,1.2),f.yaw);g.box(B,-5.6,5.6,0,12.4,-D-2,0,'b');quoins(g,-5.6,5.6,.6,12,low);for(const u of [-3,0,3]){g.window(k,u,7.6,1.4,2.5,{bars:[3,4]});if(u)g.window(k,u,2,1.4,3,{bars:[3,4]})}g.box(S,-1.3,1.3,.6,4.6,0,.2,'k');g.box(black(),-.85,.85,.6,3.7,.2,.26,'k');g.box(S,-5.7,5.7,6.2,6.5,0,.2,'k');cornice(g,W,-5.6,5.6,12.5,low,.9);hip(g,{u0:-6.4,u1:6.4,o0:-D-2.8,o1:.8,v:12.65,rise:4.2,tiles:R,trim:lead(),step:low?1.6:.5});stack(b,g,-3.4,-D*.55,14,19.4,low)}
+ // The gate in the middle: a stone arch, a clock, a lantern.
+ {const g=new Face(b,...f.at(0,0,1.4),f.yaw);arches(g,S,{u0:-6.5,u1:6.5,n:1,v0:.6,v1:10.6,w:5,spring:5.4,deep:1.2,glass:paint('render',0x2a2f33),trim:S,low});g.box(B,-6.5,6.5,.6,10.6,-D-2,-1.3,'k');g.box(S,-6.5,6.5,9.4,10.6,-1.4,.1);for(const s of [-1,1])for(const u of [4.1,5.5]){const p=g.at(s*u,0,.7);column(b,W,p[0],7,p[2],8.2,.38,low)}g.box(S,-6.8,6.8,8.8,9.5,0,1.3);pediment(g,S,-6.8,6.8,10.6,3,1.2,D,R[0]);dial(k,new Face(b,...g.at(0,0,1.25),g.yaw),0,11.9,.95,low,gold(),'#14213d');const p=g.at(0,0,-4.6);b.slab(S,p[0],20,p[2],4.8,3,4.8);lantern(b,p[0],21.4,p[2],.66,low)}
+ // Chairs and lemon trees in tubs along the walk.
+ const r=k.r;for(let i=0;i<18;i++){const u=-L+7+i*(2*L-14)/17;if(abs(u)<6.4)continue;const p=f.at(u,0,5.2);b.turn(W,p[0],p[2],[[.5,7],[.62,7.7],[.55,7.72]],4);b.turn(paint('timber',0x6b5236),p[0],p[2],[[.06,7.7],[.05,8.6]],5);ball(b,paint('canvas',0x3c6236),p[0],9.15,p[2],.72,low?6:10);for(let j=0;j<(low?0:7);j++){const a=j*2.4;ball(b,paint('canvas',0xf0c53c),p[0]+.66*cos(a),8.9+.09*j,p[2]+.66*sin(a),.09,4)}}
+ for(let i=0,n=low?22:96;i<n;i++){const u=(r()-.5)*2*(L-6),o=.8+4.8*r();k.person(...f.at(u,.6,o),false,(r()-.5)*(o>4?.9:3.4))}
+ const root=end();root.name='Orangery';return root
 }
 
 // ---------------------------------------------------------------- the hospital
@@ -103,9 +122,9 @@ function build(m:Making){
 }
 const plane=(x:number,z:number,h:number)=>({kind:'olive' as const,x,z,h,w:h*.52,yaw:x+z,tint:.86+.2*sin(x*3+z)**2})
 export const london:Setting={
- roofs:{1:{build:stand,way:'brick',open:shadeOf(shape),full:.82}},build,
- fair:{open:[false,false,true,true],clear:[140,26,30,22],rows:[]},
- land:{keep:(x,z,h)=>!(z<-60&&z>-175&&abs(x)<130)&&!(x<-60&&x>-215&&abs(z)<150)&&!(z>195&&z<268&&abs(x+14)<165&&h>0)&&!(z>100&&z<=195&&abs(x)<95&&h>0),built:Array.from({length:13},(_,i)=>({...box(142+6*sin(i*2.1)+(i%2)*3,-150+i*15.4,17,15,[19,17.5,21,18,20][i%5],['#8a5a4a','#e9e2d2','#7d5044','#96604c','#efe9db'][i%5],0,2,'#565d65'),k:1})),
+ roofs:{1:{build:stand,way:'brick',open:shadeOf(shape),full:.82},3:{build:orangery,way:'brick',open:shadeOf(shape),full:.8}},build,
+ fair:{open:[false,false,true,false],clear:[140,26,30,50],rows:[]},
+ land:{keep:(x,z,h)=>!(z<-60&&z>-175&&abs(x)<130)&&!(x<-60&&x>-215&&abs(z)<150)&&!(z>195&&z<268&&abs(x+14)<165&&h>0)&&!(z>100&&z<=195&&abs(x)<95&&h>0)&&!(x>44&&x<88&&abs(z)<66&&h>0),built:Array.from({length:13},(_,i)=>({...box(142+6*sin(i*2.1)+(i%2)*3,-150+i*15.4,17,15,[19,17.5,21,18,20][i%5],['#8a5a4a','#e9e2d2','#7d5044','#96604c','#efe9db'][i%5],0,2,'#565d65'),k:1})),
   mark:m=>m.k==='hospital'?undefined:{...m,x:206,z:-452,yaw:-.42},
   plants:[plane(-88,-84,22),plane(-98,-104,25),plane(96,-66,25),plane(112,-52,23),plane(118,-86,26),plane(104,-34,22),plane(112,-10,24),plane(94,-82,23),plane(104,-100,26),plane(98,-122,24),plane(-60,-138,25),plane(-36,-136,23),plane(34,-138,24),plane(58,-140,26),plane(80,-142,23),plane(-82,-134,22),plane(-84,-40,22),plane(-86,-12,24),plane(-83,18,21),plane(-88,44,23)]}
 }
