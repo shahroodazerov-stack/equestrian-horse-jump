@@ -124,7 +124,8 @@ export const trial={
  get state(){return now_&&{seen:now_.seen,at:now_.stage?.at,still:now_.still,cut:now_.cut,says:now_.a.says}},
  to(t:number){
   const w=now_;if(!w?.stage||!w.seen)return
-  while(w.stage.at<t-1e-6)w.stage.step(Math.min(1/60,t-w.stage.at),heard(w))
-  plate(w);discardDraw();draw(w,1/60);return this.state
+  // The last pictures before it are drawn one after the other: each rests on the one before.
+  while(w.stage.at<t-1e-6){w.stage.step(Math.min(1/60,t-w.stage.at),heard(w));if(w.stage.at>t-.12){discardDraw();draw(w,1/60)}}
+  plate(w);return this.state
  }
 }

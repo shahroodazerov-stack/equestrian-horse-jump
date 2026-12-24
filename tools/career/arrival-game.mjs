@@ -29,7 +29,7 @@ try{
  await press('c-found');await p.waitForSelector('.arrival');await pic('0-photo')
  while(!(await ask('state'))?.seen)await new Promise(r=>setTimeout(r,500))
  say('the ring stands',JSON.stringify(await ask('state')))
- if((await ask('state')).still)await pic('still');else for(const t of shots){await ask('to',t);await ask('to',t);await pic('at-'+t)}
+ if((await ask('state')).still)await pic('still');else for(const t of shots){await ask('to',t);await pic('at-'+t)}
  // A key, a click (END=click) or a button of the controller (END=pad) ends it, and the page
  // of the start comes with the same ring.
  const how=process.env.END||'key'

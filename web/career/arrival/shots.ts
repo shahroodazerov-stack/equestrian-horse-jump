@@ -46,7 +46,7 @@ type View=[at:At,to:At,fov:number]
 const views:Record<string,View[]>={
  // The roof is the place. From low down it fills the picture as it does for whoever
  // stands there, and once from the gallery one sees the shadow of its ribs on the sand.
- paris:[[[-14,3.4,55],[2,24,-30],64],[[-36,15,54],[8,5,-24],56],[[27,3.8,54],[-8,21,-34],63]]
+ paris:[[[-14,3.4,55],[2,26,-30],64],[[-36,15,54],[8,5,-24],56],[[27,3.8,54],[-8,21,-34],63]]
 }
 const nameOf=(c:Course)=>{const site=c.circuit?.site??0;return stops[site].place??(site===5?'paris':site===8?'geneva':'')}
 export function viewsOf(c:Course):View[]{
