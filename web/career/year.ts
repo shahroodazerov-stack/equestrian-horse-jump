@@ -5,6 +5,7 @@
 // `year(memory,season,lang)` looks only at what was known that winter. Nothing
 // is stored: the same facts give the same list years later. The words are in
 // content/story/*/year.ts.
+import {people} from '../../content/story/people'
 import {classesOf,wentOf,wordsOf,yearOf} from '../../content/story/language'
 import type {Lang} from '../../content/story/text'
 import {all,clear,closest,done,horse,meetings,results,rounds,score,seasonOf,settled,trades,vows} from './memory'
@@ -42,7 +43,11 @@ function daysOf(m:Memory,from:number,to:number):Day[]{
  // The first clear round at a height, for each horse, and not the small ones.
  const best=new Map<number,number>();for(const r of rounds(m,{to}).filter(r=>r.h>0&&!r.stage&&clear(r)&&horse(m,r.h))){const step=Math.floor(r.tall/10)*10;if(step<=(best.get(r.h)??110))continue;best.set(r.h,step);if(r.at>=from)put(r.at,'height',60+(step-120)/2,[r],there(r))}
  for(const t of trades(m).filter(t=>t.at>=from&&t.at<=to&&t.h>0&&m.horses[t.h])){
-  const key={bought:'bought',sold:'sold',retired:'retired',refused:'refused'}[t.what as 'bought'],z={bought:84,sold:90,retired:91,refused:50}[t.what as 'bought'];if(key&&(t.price||t.what!=='refused'))put(t.at,t.what==='sold'&&!t.price?'left':key,z,[t],{h:t.h,...(t.price?{money:t.price}:{})})
+  const key={bought:'bought',sold:'sold',retired:'retired',refused:'refused'}[t.what as 'bought'],z={bought:84,sold:90,retired:91,refused:50}[t.what as 'bought'];if(key&&(t.price||t.what!=='refused')){
+   // A horse that belongs to somebody else comes and goes and is not paid for.
+   const own=m.horses[t.h].owner,k=t.what==='sold'&&!t.price?'left':t.what==='bought'&&own?'came':key
+   put(t.at,k,z,[t],{h:t.h,...(t.price?{money:t.price}:{}),...(own?{name:{owner:people[own].name}}:{})})
+  }
  }
  for(const b of all(m,'body'))if(b.at>=from&&b.at<=to&&b.what==='hurt'&&(b.weeks??0)>1&&b.h>0&&m.horses[b.h])put(b.at,'hurt',72,[b],{h:b.h,num:{off:b.weeks!}})
  for(const v of vows(m,'philippa','clear')){const s=settled(m,v);if(s&&s.at>=from&&s.at<=to&&v.h!==undefined&&m.horses[v.h])put(s.at,s.k==='kept'?'dublin':'dublin.broke',93,[v,s],{h:v.h,then:{at:s.at,place:v.place}})}

@@ -22,7 +22,7 @@ export const notebook:Notes={
  'aachen.small':['Aachen, small show. Box by the road, noisy. Ear plugs in at night.'],
  'stars':['{Place}, {stars}. Vet check 14.00, passed.','{Place}. First time {stars}. No straw there, only shavings. Bring own next time.','{Place}, {stars}. Stable pass needed after 22.00.'],
  'team':['{Place}, team. Flag pad has to go back washed.','{Place}, team. Four horses, one wash box. Go before seven.','{Place}, team. Plaited twice, rain.'],
- 'dublin':['Dublin. Clear. Mrs Adeyemi phoned 20.10.','Dublin, clear, as she asked. Photo sent.'],
+ 'dublin':['Dublin. Clear. Mrs Adeyemi phoned 20.10.','Dublin, clear. Photo sent to Mrs Adeyemi.'],
  'final':['{Place}, final. Legs iced morning and evening. Trotted up sound.','{Place}, final. Farrier there checked all four, tightened one.','Final, {place}. Two electrolytes, not one, it was hot.'],
  // --- Water and doubles -----------------------------------------------------------
  'water.stop.1':['{Place}. Stopped at the water. No mark on {him}.','{Place}. No at the water. Hanneke wants the tarp out at home.'],

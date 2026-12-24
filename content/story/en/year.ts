@@ -17,6 +17,7 @@ export const year:Record<string,string>={
  'final.out':'{Month}, {place}: the final with {horse}, {went}.',
  aachen:'{Month}, Aachen: Grand Prix with {horse}, {went}.',
  bought:'{Month}: bought {horse}.',
+ came:'{Month}: {horse} came to you, owner {owner}.',
  sold:'{Month}: sold {horse} for {money}.',
  left:'{Month}: {horse} left the yard.',
  retired:'{Month}: {horse} goes to the field, no more shows.',
