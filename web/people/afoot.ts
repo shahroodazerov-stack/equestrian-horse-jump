@@ -22,7 +22,7 @@ export const LOOP=24
 export const looks=['rest','warm','cold','worry','hurt','joy'] as const
 export type Look=typeof looks[number]
 export type Said={from:number,seconds:number} // when the sentence begins and how long it takes to say
-export type Stands={look:Look,t:number,you?:Vector3,says?:Said,before?:Way['follow']}
+export type Stands={look:Look,t:number,you?:Vector3,says?:Said,free?:boolean,before?:Way['follow']} // free: no hand on the horse, for a picture of the person alone
 
 const {sin,cos,exp,PI}=Math,tau=2*PI
 const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
@@ -48,6 +48,7 @@ const scores:Record<Look,Score>={
  hurt:{slump:.13,eyes:[[0,'down'],[4.6,'board'],[7.6,'down'],[9.6,'horse'],[13.2,'you'],[18.6,'down'],[21,'horse']],near:[[0,'neck'],[9.8,'stroke'],[13.6,'neck']],far:[[0,'hang']],weight:[[0,-1],[15,-.4],[20,-1]],breath:[2.2,17.6],shakes:[7.7]},
  joy:{slump:-.05,eyes:[[0,'you'],[4.4,'horse'],[8,'board'],[11.6,'you'],[17.4,'nose'],[21.6,'you']],near:[[0,'neck'],[4.5,'pat'],[7.6,'neck']],far:[[0,'hang'],[17.6,'nose'],[21.3,'hang']],weight:[[0,-1],[17.2,.6],[21.8,-1]],nods:[9.4,12.6],breath:[8.2]}
 }
+const alone={near:[[0,'hang']],far:[[0,'hang']]} as const,scoreOf=(look:Look,free?:boolean):Score=>free?{...scores[look],...alone}:scores[look]
 // Two entries of a list, how far the second has come, for how long it is on, and when the first one began. Before the first one
 // the last one still holds.
 function on<K>(list:readonly (readonly [number,K])[],t:number,takes:number):readonly [K,K,number,number,number]{
@@ -64,8 +65,8 @@ const round=(t:number,n:number,late=0)=>sin(tau*n*t/LOOP+late)
 // ---- The horse ----------------------------------------------------------------------------
 // It stands beside its rider and knows where he is: one ear is always with him. When a hand comes
 // to its nose it brings the head round, and when it is scratched it makes a long lip.
-export function mindOf({look,t}:Stands,clock:number,seed:number):Mood{
- const own=idle(clock,seed,.45),q=((t%LOOP)+LOOP)%LOOP,score=scores[look],m:Mood={...easy(),...own,ears:[...own.ears],curl:[...own.curl],rest:[...own.rest]}
+export function mindOf({look,t,free}:Stands,clock:number,seed:number):Mood{
+ const own=idle(clock,seed,.45),q=((t%LOOP)+LOOP)%LOOP,score=scoreOf(look,free),m:Mood={...easy(),...own,ears:[...own.ears],curl:[...own.curl],rest:[...own.rest]}
  const nose=share(score.far,q,1.1,'nose'),nice=share(score.near,q,.9,'scratch','stroke'),pat=share(score.near,q,.5,'pat')
  m.neck+=-.13-.30*nose-.05*nice;m.head+=.02+.10*nose;m.bend+=.10+.26*nose+.05*nice;m.face+=.05+.12*nose;m.lid+=.10+.25*nice+.12*nose
  m.ears[0]=mix(m.ears[0]*.4-.34+.16*round(q,3,seed),.25,.7*nose);m.ears[1]=mix(m.ears[1]*.7+.12,.35,.7*nose)
@@ -74,12 +75,12 @@ export function mindOf({look,t}:Stands,clock:number,seed:number):Mood{
  return m
 }
 // Puts the rider on the ground, or without a look back into the saddle.
-export function afoot(actor:{root:{userData:Record<string,unknown>},way:Way},look?:Look,seconds=0,{you,says}:{you?:Vector3,says?:Said}={}){
+export function afoot(actor:{root:{userData:Record<string,unknown>},way:Way},look?:Look,seconds=0,{you,says,free}:{you?:Vector3,says?:Said,free?:boolean}={}){
  const {root:{userData},way}=actor,had=userData.afoot as Stands|undefined
  if(!look){if(had){way.follow=had.before;delete userData.afoot}return}
  const now:Stands=had??{look,t:seconds,before:way.follow}
  if(!had)way.follow=(s,revision,clock)=>{now.before?.(s,revision,clock);way.mood=mindOf(now,clock??0,way.seed??0)}
- userData.afoot=Object.assign(now,{look,t:seconds,you,says})
+ userData.afoot=Object.assign(now,{look,t:seconds,you,says,free})
 }
 
 // ---- The body -----------------------------------------------------------------------------
@@ -98,8 +99,8 @@ export type Beside={
  wrist:(q:Quaternion,j:number)=>Vector3 // from where the rein lies in a hand to its wrist
 }
 export type Standing=Body&{face_:Face,gaze:number,raise:number,close:number,flat:number[],closed:number[],sway:number}
-export function standsAt(b:Frame,{look,t:at_,says}:Stands,h:Beside,who:number):Standing{
- const t=((at_%LOOP)+LOOP)%LOOP,score=scores[look],mood=score.slump
+export function standsAt(b:Frame,{look,t:at_,says,free}:Stands,h:Beside,who:number):Standing{
+ const t=((at_%LOOP)+LOOP)%LOOP,score=scoreOf(look,free),mood=score.slump
  const breath=round(t,look==='hurt'||look==='joy'?8:7),sigh=often(score.breath,t,a=>bell(a-.35,.35,.35,1.1)),inhale=often(score.breath,t,a=>bell(a,.30,.05,.4))
  const eyeOf=apply(V(1.24,1.86,-.10),h.headM),noseAt=apply(V(1.42,1.60,-.02),h.headM)
  // ---- Where to look, before the trunk is there: from about where the eyes will be.
@@ -194,9 +195,9 @@ function mien(look:Look,t:number,seen:number,dear:number,sigh:number,who:number)
  if(look==='rest'){both('smile',.07+.10*dear,.05+.08*dear);both('cheek',.06+.12*dear);f.browOut+=.06*seen}
  if(look==='warm'){const w=.55+.45*Math.max(seen,.7*dear)+.05*stir(5);both('cheek',.62*w,.58*w);both('smile',.52*w,.46*w);f.grin+=.42*w*seen;f.browOut+=.10*seen;f.press=0}
  if(look==='joy'){const w=.80+.20*seen+.05*stir(7);both('cheek',.88*w,.84*w);both('smile',.66*w,.62*w);f.grin+=.85*w;f.jaw+=.05+.10*seen*Math.max(0,stir(9));f.browOut+=.14;f.press=0}
- if(look==='cold'){both('browDown',.24+.10*seen,.20+.10*seen);f.press+=.22;f.close+=.10;f.down+=.06;both('nose',.06)}
- if(look==='worry'){f.browIn+=.62+.08*stir(3);both('browDown',.12,.16);f.press+=.14*(1-seen);f.down+=.14;f.jaw+=.04*seen;f.wide+=.10*seen}
- if(look==='hurt'){f.browIn+=.44+.12*seen;both('browDown',.10,.14);f.press+=.26+.10*seen;f.down+=.26;both('cheek',.10);f.close+=.07}
+ if(look==='cold'){both('browDown',.40+.12*seen,.34+.12*seen);f.press+=.30;f.close+=.13;f.down+=.20;both('nose',.14,.08)}
+ if(look==='worry'){f.browIn+=.86+.08*stir(3);both('browDown',.14,.20);f.press+=.14*(1-seen);f.down+=.26;f.jaw+=.05*seen;f.wide+=.16*seen}
+ if(look==='hurt'){f.browIn+=.78+.16*seen;both('browDown',.12,.18);f.press+=.30+.10*seen;f.down+=.50;both('cheek',.16);f.close+=.10}
  f.jaw+=.12*sigh;f.blow+=.55*sigh;f.press*=1-sigh;f.close+=.12*sigh
  return f
 }

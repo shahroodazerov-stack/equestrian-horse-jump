@@ -29,7 +29,7 @@ const lights:Record<string,{site:number,evening?:boolean,sun:[number,number],nig
 export type Shot={who:number,look:Look,t:number,light?:string,mount?:number,coat?:string,
  eye?:number[],to?:number[],fov?:number, // in the frame of the horse; without it the good shot of the report
  head?:number[], // or a portrait: bearing from the way she is turned in degrees, height over the eyes, metres, field of view, and where the eyes are in the picture
- pick?:[number,number],hide?:string,plate?:{file:string,x:number,y?:number,h?:number,power?:number},away?:boolean,// away: she does not look into the lens
+ pick?:[number,number],hide?:string,free?:boolean,plate?:{file:string,x:number,y?:number,h?:number,power?:number},away?:boolean,// away: she does not look into the lens
  says?:number,open?:number,expose?:number,feel?:Record<string,number>,bare?:boolean,alone?:boolean}
 // Four metres from her, at the height of her eyes, a long lens: from her knees to the ears of the horse.
 export const good={eye:[4.05,1.55,-3.35],to:[1.02,1.42,-.36],fov:21}
@@ -65,7 +65,7 @@ export async function open(W:number,H:number){
  return async(q:Shot,frames=5)=>{
   if(q.who>2)await loadRider(q.who)
   const next=[q.who,q.light,q.mount,q.coat,q.plate?.file].join();if(next!==key){await build(q);key=next}
-  const set=()=>{afoot(actor,q.look,q.t,{you:q.away?undefined:cam.position.clone(),says:q.says===undefined?undefined:{from:q.t-q.says,seconds:3}});s[0]=Math.round(q.t*120)+1200;actor.pose(s,s[0]/120);if(q.feel)actor.person.feel(q.feel);actor.root.updateMatrixWorld(true)}
+  const set=()=>{afoot(actor,q.look,q.t,{free:q.free,you:q.away?undefined:cam.position.clone(),says:q.says===undefined?undefined:{from:q.t-q.says,seconds:3}});s[0]=Math.round(q.t*120)+1200;actor.pose(s,s[0]/120);if(q.feel)actor.person.feel(q.feel);actor.root.updateMatrixWorld(true)}
   set();const v={...good,...q},eye=new T.Vector3(...actor.person.fit.face)
   if(q.head){
    // From the eyes: the head as it stands now, the lens beside it.

@@ -6,12 +6,12 @@
 export const looks=['rest','warm','cold','worry','hurt','joy']
 const at=(bearing,up=.02,far=1.9,x=.05,y=-.12)=>[bearing,up,far,13.4,bearing>0?x:-x,y]
 export const portraits={
- halvard:{all:{who:3,light:'cloud',alone:true,away:true},
+ halvard:{all:{who:3,light:'cloud',expose:.84,alone:true,away:true,free:true},
   rest:{t:5,plate:{file:'halvard',x:.35},head:at(24)},warm:{t:4,plate:{file:'halvard',x:.62},head:at(-16)},cold:{t:9.5,plate:{file:'halvard',x:.24},head:at(40)},
   worry:{t:8.5,plate:{file:'halvard',x:.7},head:at(-34,.04)},hurt:{t:15.5,plate:{file:'halvard',x:.45},head:at(10,.05,1.85)},joy:{t:3,plate:{file:'halvard',x:.3},head:at(-25)}},
- luana:{all:{who:4,light:'low',alone:true,away:true},
+ luana:{all:{who:4,light:'low',alone:true,away:true,free:true},
   rest:{t:5,plate:{file:'luana',x:.4},head:at(-28)},warm:{t:4,plate:{file:'luana',x:.65},head:at(20)},cold:{t:9.5,plate:{file:'luana',x:.28},head:at(-44)},
   worry:{t:8.5,plate:{file:'luana',x:.55},head:at(12,.04)},hurt:{t:15.5,plate:{file:'luana',x:.72},head:at(-12,.05,1.85)},joy:{t:3,plate:{file:'luana',x:.35},head:at(30)}},
- valentin:{all:{who:5,light:'hall',alone:true,away:true},
+ valentin:{all:{who:5,light:'hall',expose:.52,alone:true,away:true,free:true},
   rest:{t:5,plate:{file:'valentin',x:.6},head:at(16)},warm:{t:4,plate:{file:'valentin',x:.35},head:at(-22)},cold:{t:9.5,plate:{file:'valentin',x:.72},head:at(36)},
   worry:{t:8.5,plate:{file:'valentin',x:.45},head:at(-8,.04)},hurt:{t:15.5,plate:{file:'valentin',x:.28},head:at(44,.05,1.85)},joy:{t:3,plate:{file:'valentin',x:.65},head:at(-32)}}}
