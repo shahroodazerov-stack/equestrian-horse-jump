@@ -124,6 +124,21 @@ Only the legs over the fence have a printed range here. Laboratories publish joi
 
 `formOf()` makes them, and `formAt()` for any moment of a ride from its events. `web/horse/feature.ts` asks before every pose, so a replay, slow motion and a seek backwards show the same jump. The core reports `Chip` and `LongSpot` after the take-off of the same tick: they count only for that fence. Rides from before revision 22 keep the good jump. The hooves belong to the core: `hoofForm()` moves one by up to about 30 cm in a jump that went wrong, only where it is more than 25 cm from every rail, and `tests/horse/hoof-room.ts` holds the picture to that.
 
+## How a leg hangs on the body
+
+From version 22 on. No bone holds a foreleg to the trunk. The blade turns about its upper border on the ribs, so the point of the shoulder goes round on a circle: up and forward with the leg, down and back until the hoof leaves the ground (`glide` in `web/limb.ts`). Behind him the hoof rolls over its toe before it leaves the ground, 50° at the end (`rollOver` in `web/horse/gait-limb.ts`). The toe stays where the core has it. In front the core swings the forefoot up to 15 cm farther than where it will stand. The picture takes that off again (`overshoot`).
+
+Before that the top of the leg was simply drawn towards the hoof. How far it is out of its place, in centimetres, on version 23, fore from the circle and hind from the socket (`npx tsx tools/shoot/trace.ts`):
+
+| | Fore, before | now | Hind, before | now |
+| --- | --- | --- | --- | --- |
+| Walk | 12.1 | 5.4 | 5.8 | 3.3 |
+| Trot | 13.2 | 7.7 | 6.9 | 3.3 |
+| Canter, 6.4 m/s | 10.3 | 4.6 | 14.3 | 6.5 |
+| Three jumps of a round | 14.5 | 9.1 | 20.2 | 9.9 |
+
+What is left comes in the last hundredth of a second before a forefoot lands, and in the first stride of a canter.
+
 ## Each horse its own way of going
 
 `web/horse/style-table.ts`. The core has the length of the stride and where each hoof stands. The table has the rest. All of it is by eye, after types that any horse person knows. Nothing was measured on six horses. The table below is what `tests/horse/going.test.ts` measures on all six in one and the same ride with one and the same body: height of the poll, how far it nods, angle of the nose, how far the withers go up and down, how high the end of the tail hangs, how high fore and hind foot come up. Centimetres and degrees.

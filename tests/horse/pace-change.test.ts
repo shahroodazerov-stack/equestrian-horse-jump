@@ -36,13 +36,15 @@ type Seen=ReturnType<Awaited<ReturnType<typeof tracer>>>
 const ways:Seen[][][]=[]
 for(const off of [false,true]){study.off=off;const at=await tracer(run);ways.push(parts.map(([,from,to])=>{const r:Seen[]=[];for(let t=from;t<=to;t++)r.push(at(t));return r}))}
 study.off=false
-const [now,was]=ways,of=(name:string,w=now)=>w[parts.findIndex(p=>p[0]===name)],top=(r:Seen[],k:'slide'|'socket'|'turn')=>r.reduce((m,x)=>Math.max(m,x[k]),0)
+const [now,was]=ways,of=(name:string,w=now)=>w[parts.findIndex(p=>p[0]===name)],top=(r:Seen[],k:'slide'|'socket'|'turn'|'hoof')=>r.reduce((m,x)=>Math.max(m,x[k]),0)
 parts.forEach(([name],i)=>{
  // A hoof that carries is where the core has it, to the tenth of a millimetre.
  assert(top(now[i],'slide')<.01,`${name}: a hoof slides ${top(now[i],'slide')} cm`)
  // Bones do not stretch. What they lack in reach is taken from the shoulder and the hip.
  assert(top(now[i],'socket')<top(was[i],'socket')+4,`${name}: a leg is pulled ${top(now[i],'socket')} cm out of the body, it was ${top(was[i],'socket')}`)
  assert(top(now[i],'turn')<8.6,`${name}: a joint turns by ${top(now[i],'turn')}° in one tick`)
+ // A hoof that has begun to roll over its toe stands upright 50 ms later, 60° farther.
+ assert(top(now[i],'hoof')<13,`${name}: a hoof turns by ${top(now[i],'hoof')}° in one tick`)
  for(let t=1;t<now[i].length;t++)for(const k of ['croup','poll'] as const){
   const step=(now[i][t][k]-was[i][t][k])-(now[i][t-1][k]-was[i][t-1][k])
   assert(Math.abs(step)<1.3,`${name}: ${k} jumps by ${step.toFixed(2)} cm at tick ${parts[i][1]+t}`)

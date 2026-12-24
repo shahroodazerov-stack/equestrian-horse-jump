@@ -23,7 +23,7 @@ import {saddlery} from './tack'
 import {breakover,bearingToe,heelRoll} from './hoof'
 import {quarters} from './pelvis'
 import {contactOf,gaitsOf,ownWave,trunkWave} from './horse/gait-trunk'
-import {curl,folding,swingLift} from './horse/gait-limb'
+import {curl,folding,overshoot,rollOver,swingLift} from './horse/gait-limb'
 import {pushing,rearWave} from './horse/gait-rear'
 import {styles,plain} from './horse/style-table'
 import {supple} from './horse/rig-bend'
@@ -473,6 +473,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
     const more=knees*folding(toe.x)
     toe.y+=more*high;flex*=1+.4*more;carry=clip(more/.6)*ease(clip(high/.2))
     toe.x+=thrown*ease(clip((toe.x-.62)/.36))*ease(clip(high/.12))
+    if(!air&&revision>=22)toe.x-=overshoot(toe.x,high)
    }else if(hocks||carriedOn){
     const high=Math.max(0,xc?toe.y+s[33]-localHeight(toe.x,toe.z):toe.y)
     toe.y+=hocks*high;flex*=1+.4*hocks
@@ -508,7 +509,9 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
    sole.setPosition(toe)
    // Keep the forward edge of the bearing surface fixed as the heel
    // lifts. The fetlock, skinned foot and rigid shoe share this pivot.
-   if(fore&&xc)breakover(sole,toe.x,flex,speed)
+   const over=revision<22?0:rollOver(fore,toe.x,xc?toe.y+s[33]-localHeight(toe.x,toe.z):toe.y,flex)
+   if(over&&over>(fore&&xc?heelRoll(toe.x,flex,speed):0))tipOver(sole,over)
+   else if(fore&&xc)breakover(sole,toe.x,flex,speed)
    const footBase=V(fore?.699:-.71,0,z),foot=sole.clone().multiply(new T.Matrix4().makeTranslation(-footBase.x,0,-footBase.z))
    const clearance=xc?toe.y+s[33]-localHeight(toe.x,toe.z):toe.y
    const leading=side*s[8]>0
@@ -516,11 +519,11 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
    // over. Move its peak loading forward during that short support.
    const first=fore&&!leading?ease(clip((incoming+.067)/.065))*(1-ease(clip((incoming-.063)/.07))):0
    const impact=fore&&fall>0?receivingAngle(incoming,leading,fall,s[42]):undefined
-   yieldPastern(foot,fore,toe.x-footBase.x-.19*first,clearance,s[9]*duties[fore?0:1]*(1-.36*first),speed,flex,impact)
+   yieldPastern(foot,fore,toe.x-footBase.x-.19*first,clearance,s[9]*duties[fore?0:1]*(1-.36*first),speed,flex+over,impact)
    const unfold=air&&fore?ease(clip((arc-.564)/.149))*ease(clip((1-arc)/.124))*(leading?1:.55):0
    const gather=air&&fore?ease(clip((arc-.127)/.196))*ease(clip((.742-arc)/.182)):0
    const trailFold=!fore&&fence?.k===1?(leading?.34:.39)*ramp(arc,.154,.426)*(1-ramp(arc,.447,.714)):0
-   const {bind,points}=placeLeg(i,fore?chest:hind,foot,flex,unfold,gather,leading,trailFold,arc,carry)
+   const {bind,points}=placeLeg(i,fore?chest:hind,foot,flex,unfold,gather,leading,trailFold,arc,carry,revision>=22)
    const [hip,A,B,C]=bind,[shoulder,upper,knee,ankle]=points
    if(!fore){
     rear[0].copy(upper).applyMatrix4(inverseSpine)
@@ -550,3 +553,8 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
 function ease(x:number){return x*x*(3-2*x)}
 // How he carries his tail by habit, under what he feels.
 function carriedTail(mood:Readonly<Mood>,own:number){return own?{swish:mood.swish,flag:Math.max(mood.flag,own*(1-mood.clamp)),clamp:Math.max(mood.clamp,-own*(1-mood.flag))}:mood}
+// The hoof stands up on the forward edge of its toe, as breakover in hoof.ts does it.
+function tipOver(sole:T.Matrix4,angle:number){
+ const m=new T.Matrix4().makeRotationZ(-angle)
+ m.setPosition(bearingToe*(1-cos(angle)),bearingToe*sin(angle),0);sole.multiply(m)
+}

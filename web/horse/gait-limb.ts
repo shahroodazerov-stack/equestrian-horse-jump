@@ -15,6 +15,14 @@ export const curl=(gaits:Gaits,fore:boolean,long=false)=>1-(long?fore?.68:.52:fo
 // The leg folds as it leaves the ground behind and opens again as it reaches
 // forward. x is where the foot is, .699 m stands under the shoulder.
 export const folding=(x:number)=>1-.72*smooth((x-.72)/.42)
+// The heel comes up while the toe still bears, as soon as the leg behind him gets too short:
+// the hoof rolls over its toe and leaves the ground standing almost upright. x is where the
+// foot is, high its height over the ground. From there on the curl of the core takes over.
+export const rollOver=(fore:boolean,x:number,high:number,flex:number)=>
+ .88*smooth(((fore?.46:-1.02)-x)/(fore?.50:.54))*(1-smooth((high-.01)/.15))*(1-smooth(flex/1.1))
+// The core swings a forefoot up to 15 cm farther than where it will stand and draws it back. No
+// leg is that long. This is what the picture takes off again while the foot is clear of the ground.
+export const overshoot=(x:number,high:number)=>x<=1.31?0:.88*(x-1.31)*smooth((x-1.31)/.05)*smooth(high/.035)
 // share is what this horse adds or takes off by its own way of going, at every gait.
 export function swingLift(gaits:Gaits,preparation:number,loaded:number,air:boolean,share=0,usual=.6){
  return air?0:(usual*gaits.canter+share*(.85*gaits.walk+gaits.trot+.7*gaits.canter))*(1-.6*gaits.gallop)*loaded*(1-smooth((preparation-.5)/.4))
