@@ -105,7 +105,7 @@ export function dusk(set:Stage,light:T.Object3D,o:{horse:{look:Horse,who:Temper,
   if(s.phase==='film'&&then.over&&s.care==='walk')rests()
   const to_=s.phase!=='legs'?0:s.led>=0?side_[[3,2,1,0][s.led]]:s.grab>=0?side_[s.grab]:s.side;s.side=still?to_:s.side+(to_-s.side)*min(1,dt*2.6)
   const seen_=s.phase==='film'?then.tick(dt,w,H,still):undefined;if(seen_)Object.assign(lens,then.lens);else view(w,H,still)
-  const c=set.camera;c.position.copy(lens.from);c.fov=lens.fov;c.aspect=w/H;c.filmOffset=side(w,H,c.fov,seen_?s.care==='peace'?.22:.12:mix(.15,.03,ease(s.bent)));c.lookAt(lens.to);c.updateProjectionMatrix();c.updateMatrixWorld()
+  const c=set.camera;c.position.copy(lens.from);c.fov=lens.fov;c.aspect=w/H;c.filmOffset=side(w,H,c.fov,seen_?s.care==='peace'?.22:s.care==='walk'?.34:.10:mix(.15,.03,ease(s.bent)));c.lookAt(lens.to);c.updateProjectionMatrix();c.updateMatrixWorld()
   if(o.habit==='bang'&&s.t<1.9&&sin(s.t*7.4)<0&&sin((s.t-dt)*7.4)>=0)o.hears?.('thud')
   if(s.phase==='after'&&s.since>1.3&&s.since-dt<=1.3)o.hears?.(s.good?'blow':'thud')
   if(seen_){hand.show(false);pose=l.pose(s.t,calm(dt,seen_));then.after(dt,pose);return}

@@ -25,7 +25,7 @@ const under:Daylight={tone:[.10,.092,.10],pane:[.0005,.0006,.0009],around:[.30,.
 export type Deed=ReturnType<typeof deed>
 export function deed(set:Stage,b:Box,l:Loose,o:{spot:T.SpotLight,aisle:T.PointLight,lamp:ReturnType<typeof lantern>,night:Daylight,meter:{power:number,lens:number},stand:{at:T.Vector3,heading:number},few?:boolean}){
  const boots=iceBoots(l),lens:Lens={from:V(),to:V(),fov:40,open:.010,bright:1.2*o.meter.lens},s={t:0,on:false,care:'peace' as Care,how:'takes' as Taking,scene:-1,foot:0,breath:0}
- const shape=shaping(grown),rest=lying({front:0,rear:0,roll:.30,x:0,z:0,yaw:0,legs:[0,1,2,3].map(()=>({down:0,x:0,z:0,up:0})) as never},shape)
+ const shape=shaping(grown),rest=lying({front:0,rear:0,roll:.22,x:0,z:0,yaw:0,legs:[0,1,2,3].map(()=>({down:0,x:0,z:0,up:0})) as never},shape)
  // --- The way under the lamps ---
  const {axis,wall}=set.out,u=V(cos(axis),0,sin(axis)),v=V(-sin(axis),0,cos(axis)),door=u.clone().multiplyScalar(wall).addScaledVector(v,1.95),from=(a:number,c:number)=>door.clone().addScaledVector(u,a).addScaledVector(v,c),flat=(p:T.Vector3)=>[p.x,p.z] as [number,number]
  // Straight down the aisle to the wide door, a little across it, as one walks a horse that is tired.

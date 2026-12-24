@@ -53,7 +53,7 @@ export function pose(s:Stance,shape:Shape):Pose&{slip:number}{
   // The plane of the leg holds hip and foot and lies along the body.
   const n=V(0,0,1).transformDirection(body);n.addScaledVector(d,-n.dot(d)).normalize()
   // Folded, elbow and stifle lie beside the body and not in it.
-  const apart=(1-on)*(fore?.46:.56)*own*(fore?-1:1);n.multiplyScalar(cos(apart)).addScaledVector(n.clone().normalize().cross(d),-sin(apart)).normalize();const f=n.clone().cross(d),put=(u:number,v:number)=>root.clone().addScaledVector(d,u).addScaledVector(f,v)
+  const apart=(1-on)*(fore?.46:.56+1.05*max(0,outer)*(far_!==1?1:0))*own*(fore?-1:1);n.multiplyScalar(cos(apart)).addScaledVector(n.clone().normalize().cross(d),-sin(apart)).normalize();const f=n.clone().cross(d),put=(u:number,v:number)=>root.clone().addScaledVector(d,u).addScaledVector(f,v)
   const free=acos(clip((a*a+far*far-(fore?.783:.812)**2)/(2*a*far),-1,1)),need=(e:number)=>acos(clip((a*a+far*far-e*e)/(2*a*far),-1,1))
   const angle=clip(soft(free,mix(lim.a,fore?.95:1.30,on),.25),need(lim.b),need((b+c)*.996)),w=fore?-1:1
   const p1=put(a*cos(angle),w*a*sin(angle)),e=end.clone().sub(p1),g=min(e.length(),(b+c)*.9995);e.normalize();const k=acos(clip((b*b+g*g-c*c)/(2*b*g),-1,1)),v=n.clone().cross(e),p2=p1.clone().addScaledVector(e,b*cos(k)).addScaledVector(v,-w*b*sin(k))
