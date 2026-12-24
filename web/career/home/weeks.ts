@@ -59,11 +59,14 @@ export function weeksOf(c:K.Career,m:Memory,p:Plan,drill:boolean):{list:Entry[],
  const last=s.stop.week-1,now=y.week,here=(f:Fact)=>f.at>=stamp(c.season,s.from)&&f.at<=stamp(c.season,s.stop.week),list:Entry[]=[]
  const did=m.facts.filter((f):f is FactOf<'drill'>=>f.k==='drill'&&here(f)).at(-1),met=rings(m).filter(here),guest=met.filter(f=>f.what==='guest').at(-1),line=met.filter(f=>f.what==='line').at(-1),ask=met.filter(f=>f.what==='asked').at(-1)
  const weekOf=(f:Fact)=>f.at-stamp(c.season,0)
- if(did)list.push({k:'drill',week:weekOf(did),day:tuesday,done:did});else if(drill&&now<=s.stop.week)list.push({k:'drill',week:now,day:tuesday})
+ const own=!line&&last>=now&&!!lineOf(c,p),guestWeek=Math.max(now,comes(s)),visit=!guest&&!!ask&&guestWeek<=last&&!!host(c,s)
+ // The trainer speaks of last Sunday in the week after it. Whoever lets that week go by has
+ // somebody else before them, and is asked again only if nobody comes.
+ if(did)list.push({k:'drill',week:weekOf(did),day:tuesday,done:did});else if(drill&&now<=s.stop.week&&(now<=s.from||!visit&&!own))list.push({k:'drill',week:now,day:tuesday})
  if(guest)list.push({k:'guest',week:weekOf(guest),day:thursday,done:guest})
- else if(ask){const week=Math.max(now,comes(s));if(week<=last&&host(c,s))list.push({k:'guest',week,day:thursday})}
+ else if(visit)list.push({k:'guest',week:guestWeek,day:thursday})
  if(line)list.push({k:'line',week:weekOf(line),day:friday,done:line})
- else if(last>=now&&lineOf(c,p))list.push({k:'line',week:last,day:last===comes(s)?saturday:friday})
+ else if(own)list.push({k:'line',week:last,day:last===comes(s)?saturday:friday})
  if(!list.length)return
  list.push({k:'show',week:s.stop.week,day:wednesday})
  return {list,next:list.find(e=>!e.done)}

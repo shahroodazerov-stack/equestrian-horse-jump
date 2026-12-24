@@ -43,7 +43,7 @@ const kept=(r:Ride)=>checked(JSON.parse(JSON.stringify({...fresh(),rides:[r],bes
 for(const c of [duelRide(0,false,110),duelRide(3,true,125)]){const r=ride(c,3);ok.ok(r.ticks/120<45);ok.equal(kept(r).c.id,c.id)}
 
 // --- Careers: who comes, which line, in which order -------------------------------------------
-let gaps=0,guests=0,lines=0,sample:{c:K.Career,m:Memory,p:Plan}|undefined,luana:typeof sample,rides=0
+let gaps=0,guests=0,lines=0,later=0,sample:{c:K.Career,m:Memory,p:Plan}|undefined,luana:typeof sample,rides=0
 const copy=<T,>(x:T):T=>JSON.parse(JSON.stringify(x))
 for(const [level,seed] of [['weak',3],['fair',8],['strong',5]] as const){
  let last=-1,before=0
@@ -58,6 +58,8 @@ for(const [level,seed] of [['weak',3],['fair',8],['strong',5]] as const){
    sample??={c:copy(c),m:copy(m),p:copy(p)};if(a.who===m.ids.luana&&d.sum)luana??={c:copy(c),m:copy(m),p:copy(p)}
   }
   const w=weeksOf(c,m,p,true)!,at=w.list.map(e=>e.week*7+e.day);ok.ok(w.list.length<5&&w.list.at(-1)!.k==='show');ok.equal(w.next,w.list.find(e=>!e.done));ok.deepEqual(at,[...at].sort((a,b)=>a-b),'One after the other');ok.ok(w.list.slice(0,-1).every(e=>(e.done||e.week>=y.week)&&e.week<s.stop.week))
+  // A week goes by without the trainer's ride: then it is the turn of the next one.
+  if(s.from===y.week&&w.list.length>2&&s.stop.week-y.week>2){const c2=copy(c);c2.state!.week++;const k=weeksOf(c2,m,p,true)?.next?.k;ok.ok(k==='guest'||k==='line',k+' is next a week later');later++}
   const l=lineOf(c,p);if(!l)return
   lines++
   // The course is the one that stands there when you come: the class of that show.
@@ -82,7 +84,7 @@ for(const [level,seed] of [['weak',3],['fair',8],['strong',5]] as const){
   }
  }}})
 }
-console.log({gaps,guests,lines,rides});ok.ok(gaps>50&&lines>gaps*.7&&rides===3);ok.ok(guests>gaps*.3&&guests<gaps*.75,'Not every time');ok.ok(sample&&luana)
+console.log({gaps,guests,lines,later,rides});ok.ok(gaps>50&&lines>gaps*.7&&rides===3&&later>5);ok.ok(guests>gaps*.3&&guests<gaps*.75,'Not every time');ok.ok(sample&&luana)
 
 // --- Won, lost, and one more try -------------------------------------------------------------
 {
