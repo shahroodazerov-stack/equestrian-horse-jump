@@ -45,9 +45,9 @@ export function runway(from:number,v:number,k=1){
  function leap(q:Fence,off:number,m:Manner,front:number,hind:number,next?:number):Leap{
   const {at:R,high:h,wide:w}=q,fh=R-off,land=landing(h)+.25*m.flat-.20*m.deep+.10*m.long,f1=R+w+land,J=fh+.16*k,leaves=fh+1.18*k,lands=f1-1.02*k,ends=f1+1.0*k,len=lands-leaves
   const up=clip(.05+.37*h+.12*m.deep-.10*m.flat,.06,.68),dive=clip(.02+.30*h+.05*m.deep-.05*m.flat,.04,.60),y0=.735*k*sin(up)-.03,y1=.69*k*sin(dive)+.01
-  // Belly and folded legs have to pass over it, and one that lets its knees hang
+  // Belly and folded legs have to pass over it, but no horse hangs in the air, and one that lets its knees hang
   // needs more room for the same rail.
-  const n=clip(m.neat-.55*m.flat-.50*m.deep),knees=mix(.36,.76,n),over=h+.05+mix(.46,spine-knees,.6)*k-spine*k+max(-.03,.55*front),apex=max(over-(y0+y1)/2,g/8*(len/max(4.4,s.v))**2),time=sqrt(8*apex/g),air=min(len/time,max(4.4,s.v)),lift=g/8*(len/air)**2,y=lift
+  const n=clip(m.neat-.55*m.flat-.50*m.deep),knees=mix(.36,.76,n),over=h+.05+mix(.46,spine-knees,.6)*k-spine*k+max(-.03,.55*front),apex=min(max(over-(y0+y1)/2,g/8*(len/max(4.4,s.v))**2),g/8*(len/3.9)**2),time=sqrt(8*apex/g),air=min(len/time,max(4.4,s.v)),lift=g/8*(len/air)**2,y=lift
   const a0=(y1-y0+4*y)/len,a1=(y1-y0-4*y)/len,turn=-(up+dive)/len
   const Y:Key[]=[[J-1.0*k,0,0],[J,-.055,.02],[leaves,y0,a0],...[.25,.5,.75].map(u=>[leaves+u*len,mix(y0,y1,u)+4*y*u*(1-u),(y1-y0+4*y*(1-2*u))/len] as Key),[lands,y1,a1],[f1-.12*k,-.045,-.02],[f1+.62*k,-.01,.05],[ends+1.4*k,0,0]]
   const P:Key[]=[[J-1.0*k,0,0],[J-.25*k,-.035,.10],[J+.12*k,.08*up/.5,.42*up/.5],[leaves,up,turn*.8],[lands,-dive,turn],[f1-.10*k,-dive*.62,.35*dive],[ends,.055,.05],[ends+1.4*k,0,0]]
@@ -86,7 +86,8 @@ export function runway(from:number,v:number,k=1){
    x=mix(mix(a.f,q.x,start),b.f,end);y=mix(q.y*start,0,end);flex=mix(mix(mix(.75,1.30,start),1.55,open),.15,soft(under*1.15));w=start*(1-end)
   }
   if(exact){const t=l.touch[i];if(t.length){const [p0,d0]=t[0],[p1,d1]=t[t.length-1];d=p<=p0?d0*soft((p-a.off)/(p0-a.off)):p>=p1?d1*soft((b.on-p)/(b.on-p1)):mix(d0,d1,ease((p-p0)/(p1-p0||1)))}}
-  return {x,y:max(0,y+d),flex,u,air:w}
+  // It touches the ground only where it is going to stand.
+  return {x,y:max(0,y+d,min(.12,.35*min(abs(x-a.f),abs(b.f-x)))),flex,u,air:w}
  }
  // One picture. `t` moves only what lives by itself.
  function wish(p:number,line:Line,ground:(x:number,z:number)=>number):{place:T.Vector3,heading:number,sway:NonNullable<Wish['sway']>,bend:NonNullable<Wish['bend']>,feet:[Foot,Foot,Foot,Foot],arch:[number,number],leap?:Leap,air:number}{

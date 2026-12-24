@@ -24,21 +24,22 @@ try{
  const t0=Date.now();for(;;){if(await p.evaluate(()=>{tick(1);return lane.peekLane().showing}))break;await p.waitForTimeout(60);if(Date.now()-t0>60000)throw Error('the lane stays dark')}console.log('light after',Date.now()-t0)
  const drawn=async name=>{await p.evaluate(async()=>{for(let i=0;i<3;i++){s.lastView=0;tick(4);const w=present.firstView(s.view.r);while(w.poll()==='pending')await new Promise(r=>setTimeout(r,8));w.dispose()}});await p.waitForTimeout(120);await p.screenshot({path:out+name+'.png'})}
  const wanted=shots.filter(q=>q.includes('=')).map(q=>q.split('=')[1].split('/').map(v=>isNaN(v)?v:Number(v)))
+ let changed=0
  for(let n=0;n<Number(rounds);n++){
   const mine=wanted.filter(w=>w[0]===n+1).map(w=>w[1])
   for(let stage=0;stage<400;stage++){
    const state=await p.evaluate(([player,n,mine])=>{
     const key=(code,on)=>dispatchEvent(new KeyboardEvent(on?'keydown':'keyup',{code,key:code,bubbles:true,cancelable:true})),q=lane.peekLane(),P=()=>lane.peekLane()
     for(let i=0;i<6;i++){
-     const {play,s:game,mode}=P();if(mode!=='lane'||!play)return {over:true};const st=play.state,g=game.going,h=game.h
+     const {play,s:game,mode}=P();if(mode!=='lane'||!play)return {over:true};const st=play.state,g=game.going,h=game.h,was=st.p,phase=st.phase
      if(st.phase==='lane'&&!st.done){
       const left=-st.p-1.6,need=h.pace+Math.min(1,Math.max(-.4,(play.set.high-115)/45))*.45
       const want=player==='holds'?true:player==='never'?false:player==='half'?st.t<3:player==='late'?left<9:h.own+(g.v-h.own)*Math.exp(-Math.max(0,left)/g.v/(h.answer*1.55))<need-.02&&g.v<need+.5&&left>5*h.frets
       if(want!==!!window.down){window.down=want;key('Space',want)}
      }else if(window.down){window.down=false;key('Space',false)}
      s.lastView=1e15;tick(1000/60);window.time=(window.time??0)+1/60
-     const now=P();if(now.play&&now.play.state.phase==='lane'&&st.phase!=='lane'&&game.tries.length>n)return {next:true}
-     for(const m of mine)if(typeof m==='number'&&st.phase==='lane'&&st.p<m&&now.play.state.p>=m||m==='slow'&&st.phase==='slow'&&st.p>.9&&!window.shotslow||m==='far'&&st.phase==='far'&&st.t>1&&!window.shotfar){if(m==='slow')window.shotslow=1;if(m==='far')window.shotfar=1;return {shot:m}}
+     const now=P();if(now.play&&now.play.state.phase==='lane'&&phase!=='lane'&&game.tries.length>n)return {next:true}
+     for(const m of mine)if(typeof m==='number'&&phase==='lane'&&was<m&&now.play.state.p>=m||m==='slow'&&st.phase==='slow'&&st.p>.9&&!window.shotslow||m==='far'&&st.phase==='far'&&st.t>1&&!window.shotfar){if(m==='slow')window.shotslow=1;if(m==='far')window.shotfar=1;return {shot:m}}
     }
     return {phase:P().play?.state.phase,tries:P().s.tries.length,t:P().play?.state.t}
    },[player,n,mine])
@@ -46,7 +47,7 @@ try{
    if(state.shot!==undefined)await drawn(`-${n+1}-${state.shot}`)
    if(state.next)break
    // In the slow picture it reads the numbers and changes the oxer.
-   if(state.phase==='far'&&state.t<.12){
+   if(state.phase==='far'&&changed<=n){changed=n+1
     const t=await p.evaluate(([player])=>{const {s:game}=lane.peekLane(),t=game.tries.at(-1),key=code=>dispatchEvent(new KeyboardEvent('keydown',{code,key:code,bubbles:true,cancelable:true})),ok=t.went==='clear'||t.went==='touched';if(ok){key('ArrowUp');if(Math.min(t.front,t.hind)>7)key('ArrowUp')}else if(game.tries.at(-2)?.high===t.high)key('ArrowDown');if(player==='reads'&&Math.abs(t.off)>.09)key(t.off>0?'ArrowLeft':'ArrowRight');return {...t,time:+window.time.toFixed(1),set:lane.peekLane().set}},[player])
     console.log(n+1,`${t.high}/${t.wide}/${t.far}`,t.went,t.front,t.hind,'pace',t.pace,'off',t.off,'fret',t.fret.toFixed(2),'seconds',t.time,'next',Object.values(t.set).join('/'))
    }

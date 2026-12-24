@@ -170,7 +170,7 @@ export async function school(r:T.WebGLRenderer,models:Models,quality:Quality,wis
  const step=(dt:number)=>{
   st.clock+=dt;st.t+=dt
   if(st.phase==='walk')return
-  const slow=st.slow?mix(.20,.34,abs(clip((st.p-.2)/2.6,-1,1))):1,before=st.p
+  const slow=st.slow?mix(.24,.46,abs(clip((st.p-.4)/2.4,-1,1))):1,before=st.p
   if(!st.slow){if(!st.done)canter(s,set,dt,st.phase==='lane'?st.hold:.35*Number(s.going.v<s.h.pace-.2));else if(!st.try_||st.try_.went!=='stopped')s.going.v+=(s.h.own+.4-s.going.v)*dt*.8;plan()}
   st.pace=s.going.v;let v=rw.speed(st.p,s.going.v);const halt=rw.state.halt
   if(halt!==undefined)v=min(v,Math.sqrt(max(0,2*7.6*(halt-st.p)))+.02)
@@ -183,7 +183,7 @@ export async function school(r:T.WebGLRenderer,models:Models,quality:Quality,wis
    else if(st.p>l.ends+1.6){st.slow=true;st.phase='slow';st.p=l.J-.15;st.cut=true;for(const r of [ox.front,ox.back]){r.hit=-1;r.kind=''}wish.say?.('landed',st.try_)}
   }
   if(st.phase==='slow'&&st.p>l.first+.9)far()
-  if(st.phase==='far'&&(st.t>4.2||st.p>78))round()
+  if(st.phase==='far'&&(st.t>3.6||st.p>78))round()
  }
  // It canters round on the other side, and somebody is busy with the poles.
  function far(){st.slow=false;fresh();rw=runway(34,s.going.v,k);next=3;steps=rw.feet.map(()=>[]);Object.assign(st,{phase:'far',p:34,t:0,cut:true,open:true,done:false});wish.say?.('slowed',st.try_)}
