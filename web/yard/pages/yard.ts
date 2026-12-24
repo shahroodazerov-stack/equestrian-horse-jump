@@ -111,7 +111,7 @@ function render(){
  const s=stall(),n=s.horse.name,q=slate(),line=now?firstLine(all,at):q.about
  ui.innerHTML=`<div class="yard ${mode}"><header><h2>${n}</h2><p role="status">${line}</p>${all.saved?'':`<small>${tr`No career: nothing here is saved.`}</small>`}</header>
  <div class="things">${hung.map(thingButton).join('')}<button class="hung board" data-act="yard-slate" data-hung="slate"><b>${tr`Slate`}</b></button></div>
- <footer>${all.list.length>1?`<div class="zones boxes" role="group" aria-label="${tr`Boxes`}">${all.list.map((q,i)=>`<button data-act="yard-box${i}" aria-pressed="${i===at}">${q.horse.name}</button>`).join('')}</div>`:''}<div class="ways">${waysOn(all.saved)}<button class="plain" data-act="yard-dress">${tr`Tack room`}</button><button class="crumb" data-act="back"><i>${legend.back}</i>${tr`Back`}</button></div></footer></div>`
+ <footer>${all.list.length>1?`<div class="zones boxes" role="group" aria-label="${tr`Boxes`}">${all.list.map((q,i)=>`<button data-act="yard-box${i}" aria-pressed="${i===at}">${q.horse.name}</button>`).join('')}</div>`:''}<div class="ways" style="flex-wrap:wrap;justify-content:flex-end">${waysOn(all.saved)}<button class="plain" data-act="yard-dress">${tr`Tack room`}</button><button class="crumb" data-act="back"><i>${legend.back}</i>${tr`Back`}</button></div></footer></div>`
  announce([n,line].filter(Boolean).join('. '));place()
 }
 function readSlate(){
