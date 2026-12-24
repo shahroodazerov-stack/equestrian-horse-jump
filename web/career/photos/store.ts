@@ -8,8 +8,8 @@ import type {Career} from '../../career'
 import type {Kind as Cls} from '../../contest'
 import type {Shot} from './moments'
 // `at` is stamp(season,week) of the show. `of` is the career: its seed, because three can
-// lie side by side. `kept` is set once it is paid for. `mark` is a place among the first
-// three: these go last when the drawer is full.
+// lie side by side. `kept` is what was paid for it, and the others
+// are gone after the Monday.
 export type Print={id:string,of:number,h:number,horse:string,at:number,season:number,week:number,place:string,level:number,cls:Cls,name:string,tall:number,day:number,stage:number,shot:Shot,nr:string,made:number,kept?:number,pos?:number,among?:number}
 export const most=40
 const drawer='last-stride-pictures',shelf='prints'
@@ -26,10 +26,12 @@ export const ready:Promise<void>=typeof indexedDB==='undefined'?Promise.resolve(
  }catch{done()}
 })
 const write=(f:(s:IDBObjectStore)=>void)=>{try{if(db)f(db.transaction(shelf,'readwrite').objectStore(shelf))}catch{}}
-// Those that nobody bought go first, then the oldest without a rosette, then the oldest.
-export const goes=(all:readonly Print[],keep=most):Print[]=>{
- const rank=(p:Print)=>!p.kept?0:p.pos&&p.pos<=3?2:1
- return [...all].sort((a,b)=>rank(a)-rank(b)||a.at-b.at||a.made-b.made).slice(0,Math.max(0,all.length-keep))
+// Forty that were bought, and beside them those of the weekend until Monday. When the
+// drawer is full the oldest goes, and one with a rosette goes last.
+const proofs=12
+export const goes=(all:readonly Print[]):Print[]=>{
+ const old=(a:Print,b:Print)=>a.at-b.at||a.made-b.made,ribbon=(p:Print)=>+!!(p.pos&&p.pos<=3),bought=all.filter(p=>p.kept).sort((a,b)=>ribbon(a)-ribbon(b)||old(a,b)),loose=all.filter(p=>!p.kept).sort(old)
+ return [...loose.slice(0,Math.max(0,loose.length-proofs)),...bought.slice(0,Math.max(0,bought.length-most))]
 }
 export function drop(ids:readonly string[]){
  for(const id of ids){const u=urls.get(id);if(u)URL.revokeObjectURL(u);urls.delete(id);write(s=>s.delete(id))}
@@ -42,6 +44,7 @@ export function put(print:Print,blob:Blob){
 export function keep(id:string,more:Partial<Print>){
  const p=list.find(p=>p.id===id);if(!p)return
  Object.assign(p,more);write(s=>{const q=s.get(id);q.onsuccess=()=>{if(q.result)s.put({...q.result,print:{...p}},id)}})
+ drop(goes(list).map(p=>p.id))
 }
 export const urlOf=(p:Print)=>urls.get(p.id)??''
 export const all=(c:Career)=>list.filter(p=>p.of===c.state?.seed)

@@ -55,3 +55,33 @@ assert.equal(made({kind:'last',last:1}),'Number 8, the oxer, 1.45\u00a0m, the la
 assert.equal(made({kind:'turn',from:'4',seconds:2.9}),'The turn from 4 to 8, 2.9 s')
 console.log(`Pictures: ${taken} of ${rides} rounds, ${free} with a free view, ${tight} without a place; ${[...kinds].map(([k,n])=>k+' '+n).join(', ')}.`)
 console.log([...texts].slice(0,12).join('\n'))
+// Monday. Two rounds of a show have been photographed: three prints at most, one is bought,
+// its price is gone from the account, and the others are gone from the drawer.
+{
+ const {all,goes,prints,put}=await import('../../web/career/photos/store'),{buy,offered,price}=await import('../../web/career/photos/sale'),{weekend}=await import('../../web/career/monday')
+ const {play}=await import('../../tools/career/play'),{rounds}=await import('../../web/career/memory')
+ type Print=Parameters<typeof put>[0];type Shot_=Print['shot']
+ const pic=new Blob([new Uint8Array(1000)],{type:'image/jpeg'}),wait:string[]=[];let mondays=0
+ play({level:'fair',seed:4,seasons:1,on:{week(_,at){
+  const c=at.career,m=at.memory,w=weekend(c),seed=c.state!.seed;if(w===undefined)return
+  const rode=rounds(m,{from:w,to:w});mondays++
+  const make=(r:typeof rode[number],i:number,kind:Kind,at=r.at):Print=>({id:[seed,at,r.day,r.stage,i].join('.'),of:seed,h:r.h,horse:'Paperboat',at,season:c.season,week:at%52,place:r.place,level:r.level,cls:r.cls,name:'Class',tall:r.tall,day:r.day??3,stage:r.stage,nr:'PAR 1000',made:mondays*100+i,shot:{tick:100+i,kind,gate:i,num:String(i),fence:'oxer',tall:r.tall/100,wide:1} as Shot_})
+  put(make(rode[0],9,'effort',w-1),pic)
+  rode.forEach((r,k)=>(['effort','rail','last'] as const).forEach((kind,i)=>put(make(r,i,kind),pic)))
+  const list=offered(c,m),cash=c.cash
+  assert.equal(list.length,3);assert.ok(list.every(p=>p.at===w),'Nothing from the show before');assert.equal(new Set(list.map(p=>p.shot.kind)).size,3)
+  if(rode.length>2&&wait.length<4){
+   // With an empty account there is nothing to buy, and the prints still hang there.
+   c.cash=0;assert.equal(buy(c,m,list[0].id),false);assert.equal(offered(c,m).length,3);c.cash=cash
+   assert.equal(buy(c,m,list[1].id),true);assert.equal(cash-c.cash,price(list[1].level));wait.push(list[1].id);c.cash=cash
+   assert.deepEqual(offered(c,m),[]);assert.deepEqual(all(c).filter(p=>!p.kept),[]);assert.equal(buy(c,m,list[0].id),false)
+  }
+  assert.deepEqual(prints(c).map(p=>p.id),wait,'What was kept stays, in the order of time')
+ }}})
+ assert.ok(mondays>5&&wait.length===4)
+ // A full drawer: the oldest without a rosette goes, and there is still room for the new ones.
+ const p=(id:number,more:Partial<Print>={})=>({id:String(id),at:id,made:id,...more}) as Print,forty=Array.from({length:42},(_,i)=>p(i+1,{kept:30,pos:i<2?1:9}))
+ assert.deepEqual(goes(forty).map(q=>q.id),['3','4']);assert.deepEqual(goes([...forty.slice(2),...Array.from({length:9},(_,i)=>p(90+i))]),[])
+ assert.deepEqual(goes(Array.from({length:14},(_,i)=>p(i+1))).map(q=>q.id),['1','2']);assert.deepEqual([0,3,5].map(price),[25,40,60])
+ console.log(`Mondays: ${mondays}, kept ${wait.length}.`)
+}
