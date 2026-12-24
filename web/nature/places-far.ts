@@ -171,7 +171,7 @@ export const cherry:readonly Place[]=[
  {name:'Tea house',size:1.3,part:.375,off:[16,28],room:9,build:teaHouse,tall:6,turn:.35,path:[0,7.5]},
  {name:'Pagoda',part:.53,great:true,off:[66,140],room:15,build:pagoda,tall:28,far:1300,path:[0,9]},
  {name:'Bell tower',size:1.3,part:.67,off:[14,25],room:7,build:bellTower,tall:7,far:600,path:[0,5]},
- {name:'Water mill',size:1.25,part:0,ford:[1,-40],bank:5.0,flow:true,turn:-.8,room:8,build:waterMill,tall:7,far:600},
+ {name:'Water mill',size:1.25,part:0,ford:[1,-40],bank:5.0,flow:true,turn:.8,room:8,build:waterMill,tall:7,far:600},
  {name:'Second lantern walk',size:1.25,part:.90,gate:6.4,room:0,build:lanternWalk,tall:3.5}
 ]
 export const deodoro:readonly Place[]=[

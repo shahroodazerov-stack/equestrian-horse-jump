@@ -29,7 +29,7 @@ export const biomes:Record<string,Biome>={
   water:{deep:0x0f6e76,shallow:0x4fb3aa,clear:.72,rush:.9},
   woods:{...none,olive:['spruce0','spruce1'],pine:['pine1','pine2'],cypress:['spruce1','birch1+'],scrub:['bush0','small0'],palm:['birch1+','birch2+','spruce0!']},wood:[.020,.040,.014],
   dense:{near:.10,inside:.10,hills:.72,clear:16,shrubs:.06,size:15,mix:[.86,.08,.06]},
-  herbs:[['alpine',.42,.92,0],['meadow',.34,1.05,0],['green',.26,.95,0],['fern',.08,.8,1],['wild',.10,.9,.4]],
+  herbs:[['alpine',.42,1.08,0],['meadow',.34,1.05,0],['green',.26,.95,0],['fern',.08,.8,1],['wild',.10,.9,.4]],
   canvas:0x7c2420,
   blade:{tall:1.25,cover:.95,base:[.105,.175,.032],ripe:[.20,.20,.075]},drift:'pollen',mist:.15,village:'ranch',style:'alps',falls:{back:120,rise:18,tall:.80,peaks:true},fence:'rail',stones:1.3,span:'timber'},
  jungle:{plate:1,sun:[34,64],rig:{sun:4.6,tint:[1.12,1,.78],sky:1.25,exposure:1.62,disc:true},haze:.0011,horizon:'gericino',murk:5,

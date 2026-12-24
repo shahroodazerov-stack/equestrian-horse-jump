@@ -243,7 +243,7 @@ const stand:Record<string,(x:number,v:number,wood:number,d:number,wet:number,slo
  // Poppies come where the soil was turned: in sheets as large as a room, thick in the middle, and then none for a long way.
  campo:(x,v,wood,d)=>1.5*smooth(.55,.67,noise(x*.034+19,v*.034+7)*.66+noise(x*.12+2,v*.12)*.34+.07*smooth(16,6,d))*smooth(3.0,4.6,d)*(1-smooth(.35,.7,wood)),
  // Lupins fill a hollow from side to side, blue as water, and leave the next one to the grass.
- alpine:(x,v,wood,d)=>1.9*smooth(.50,.60,noise(x*.031+51,v*.031+9)*.68+noise(x*.12+6,v*.12)*.32)*smooth(3.6,6,d)*(1-smooth(.4,.75,wood)),
+ alpine:(x,v,wood,d)=>3.6*smooth(.47,.55,noise(x*.031+51,v*.031+9)*.68+noise(x*.12+6,v*.12)*.32)*smooth(3.6,6,d)*(1-smooth(.4,.75,wood)),
  // Bracken takes whole banks at the edge of a wood and leaves the closed shade and the mown ride alone.
  bracken:(x,v,wood,d,wet,slope)=>smooth(.55,.66,noise(x*.031+40,v*.031)*.7+noise(x*.11,v*.11+8)*.3+.16*Math.min(1,slope*4)+.10*smooth(.05,.3,wood)-.10*smooth(.5,.85,wood))*smooth(5.5,9,d)*smooth(.6,1.6,wet),
  // Dock follows wheels and hooves, nettles the rich soil under the first trees and along walls.
