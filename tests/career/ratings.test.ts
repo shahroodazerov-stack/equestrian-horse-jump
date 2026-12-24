@@ -52,11 +52,14 @@ const even=(z:number)=>{for(let i=0;;i++){const m=beast(z,i),d=natureOf(m);if(na
 if(existsSync('tools/riding/round.ts')){
  process.env.RIDE22=`public/ride${measured}.wasm`
  const {round:real,rounds,entitled}=await import('../../tools/riding/round' as string),{skills}=await import('../../tools/riding/players' as string),tall=140,n=+(process.env.ROUNDS??22)
- const go=(t:Partial<Body>)=>{const s={rails:0,late:0,looks:0};for(const q of rounds(tall,n)){const r=real(q.course,skills.good,{seed:q.seed,traits:{...neutral,...entitled(tall),...t}}),f=r.fences as {rail:boolean,look:number}[];s.rails+=r.rails;s.late+=f.filter((x,i)=>i>f.length*.6&&x.rail).length;s.looks+=f.filter(x=>x.look>.1).length}return s}
+ const go=(t:Partial<Body>)=>{const s={rails:0,late:0,looks:0,heat:0};for(const q of rounds(tall,n)){const r=real(q.course,skills.good,{seed:q.seed,traits:{...neutral,...entitled(tall),...t}}),f=r.fences as {rail:boolean,look:number,heat:number}[];s.rails+=r.rails;s.late+=f.filter((x,i)=>i>f.length*.6&&x.rail).length;s.looks+=f.filter(x=>x.look>.1).length;s.heat+=f.reduce((a,x)=>a+x.heat,0)/f.length/n}return s}
  const rate=(t:Partial<Body>)=>{const m={...neutral,...entitled(tall),...t},r=recordOf({id:1,name:'A',look:0,sex:0,age:9});for(const k of ['power','scope','care','courage','temper','stamina','stride'] as const)r.traits[k]=m[k];return R.horseOf(r)}
  const base={...neutral,...entitled(tall)} as Body
  for(const [k,key,what] of [['power','power','rails'],['care','care','rails'],['courage','courage','looks'],['stamina','stamina','late']] as const){const a={[k]:base[k]-22},b={[k]:base[k]+22},[x,y]=[go(a),go(b)];ok.ok(rate(b)[key]>rate(a)[key]&&y[what]<x[what],`${key}: ${what} ${x[what]} and ${y[what]}`);console.log(key,what,x[what],y[what])}
- {const a={temper:base.temper+22},b={temper:base.temper-22},[x,y]=[go(a),go(b)];ok.ok(rate(b).rideability>rate(a).rideability&&y.rails<x.rails);console.log('rideability rails',x.rails,y.rails)}
+ // Easier to shorten: how strong he is in the hand in front of the fences. Up to 25 it was read
+ // off the rails. On 26 a hot horse brings his own canter along and has fewer of them under a
+ // rider who drives every stride himself, and he pulls all the same.
+ {const a={temper:base.temper+22},b={temper:base.temper-22},[x,y]=[go(a),go(b)];ok.ok(rate(b).rideability>rate(a).rideability&&y.heat<x.heat*.8,`rideability: ${x.heat} and ${y.heat} in the hand`);console.log('rideability, in the hand',x.heat.toFixed(2),y.heat.toFixed(2),'rails',x.rails,y.rails)}
 }
 for(let i=0;i<200;i++){const q=R.horseOf(recordOf({id:i,name:'A',look:i%6,sex:0,age:8,scope:125+i%8*5,grade:120},5));for(const k of [...T.horseKeys,'all'] as const)ok.ok(Number.isInteger(q[k])&&q[k]>0&&q[k]<100)}
 // --- You ---------------------------------------------------------------------------------------
