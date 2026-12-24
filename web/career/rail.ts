@@ -22,6 +22,8 @@ export function keyOf(m:Memory,q:Heard):string{
  const r=q.round,w=q.result,down=r.rails??[],stops=r.stops??[],ever=rounds(m).filter(p=>p!==r)
  if(r.end===Ends.Fell||r.fell)return 'fell'
  if(r.end===Ends.Retired)return 'retired'
+ if(r.end===Ends.WrongFence)return 'wrong'
+ if(r.end===Ends.TimeLimit&&!stops.length)return 'slow'
  if(r.end!==Ends.Complete)return stops.length?'out':'other'
  const clear=!r.faults,newly=clear&&!r.stage&&r.tall>=120&&!ever.some(p=>p.tall>=r.tall&&!p.faults&&p.end===Ends.Complete)
  if(q.again)return q.off?newly?'againfirst':'again':'onward'
@@ -31,6 +33,8 @@ export function keyOf(m:Memory,q:Heard):string{
  if(w&&w.pos&&w.pos<4)return 'placed'
  if(clear)return newly?'clearfirst':q.land?'land':'clear'
  if(q.land&&!stops.length)return 'land'
+ // Out there it does not fall down, and the horse knows it.
+ if(stops.length&&q.land)return 'landstop'
  if(stops.length)return stops.at(-1)!.kind==='water'?'stopwater':'stop'
  if(r.faults>15)return 'many'
  if(down.length>1)return r.fresh<66?'tired':'rails'

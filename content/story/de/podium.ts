@@ -7,17 +7,22 @@ export const podium:Stand={
   maiden:[
    'Sieg {imevent}, und hier zum ersten Mal: {name} mit {horse}. {Time} Sekunden.',
    'Platz eins, in {time} Sekunden, und ein Name, der auf unserer Liste noch nie ganz oben stand: {name} mit {horse}.',
-   'Und Platz eins {imevent}: {horse}, geritten von {name}. Es ist ihr erster Sieg.'],
+   'Und Platz eins {imevent}: {horse}, geritten von {name}. Es ist ihr erster Sieg.',
+   'Für {nation}, und zum ersten Mal auf Platz eins: {name} mit {horse}.'],
   big:[
    'Meine Damen und Herren, der Sieg {imevent} geht an {name} und {horse}.',
    'Platz eins {imevent}: {horse} und {name}. Der Vorsprung: {gap}.',
-   'Der Sieg {imevent}, vor {who}: {name} mit {horse}.'],
+   'Der Sieg {imevent}, vor {who}: {name} mit {horse}.',
+   'Meine Damen und Herren, der Sieg {imevent} geht an {nation}: {name} mit {horse}.',
+   'Für {nation} auf Platz eins {imevent}: {horse}, geritten von {name}. Auf Platz zwei, für {whonation}: {who}.'],
   again:[
    'Zum {nth_} Mal ein Sieg in {here}: {name}, heute mit {horse}.',
-   'Platz eins, und das in {here} zum {nth_} Mal: {name} mit {horse}.'],
+   'Platz eins, und das in {here} zum {nth_} Mal: {name} mit {horse}.',
+   'Für {nation}, und zum {nth_} Mal auf Platz eins in {here}: {name} mit {horse}.'],
   only:[
    'Die einzige Runde ohne Fehler {imevent}: {name} mit {horse}.',
-   'Platz eins, fehlerfrei, und das sonst niemand: {horse}, geritten von {name}.'],
+   'Platz eins, fehlerfrei, und das sonst niemand: {horse}, geritten von {name}.',
+   'Für {nation}, die einzige Nullrunde {imevent}: {horse} mit {name}.'],
   win:[
    'Platz eins: {name} und {horse}, in {time} Sekunden. Der Vorsprung: {gap}.',
    'Der Sieg, in {time} Sekunden: {name} mit {horse}. Dahinter {who}. Der Abstand: {gap}.',
@@ -25,20 +30,31 @@ export const podium:Stand={
    'Vor {who}, in {time} Sekunden: {name} mit {horse}. Der Abstand: {gap}.',
    'Platz eins, mit {fgap} weniger als {who}: {name} mit {horse}.',
    'Der Sieg {imevent} geht an {horse} und {name}.',
-   'Von {of} Startern auf Platz eins: {name} mit {horse}.'],
+   'Von {of} Startern auf Platz eins: {name} mit {horse}.',
+   'Der Sieg {imevent}, für {nation}: {name} mit {horse}.',
+   'Platz eins {imevent}: {name}, für {nation}, mit {horse}. Platz zwei, für {whonation}: {who}.',
+   'Für {nation}, in {time} Sekunden, auf Platz eins: {horse}, geritten von {name}.'],
   second:[
    'Platz zwei, in {time} Sekunden, hinter {who}: {name} mit {horse}. Der Abstand: {gap}.',
    'Auf Platz zwei: {horse}, geritten von {name}. Der Abstand zum Sieg: {gap}.',
    'Platz zwei {imevent}: {name} mit {horse}. Gewonnen hat {who}.',
-   'Platz zwei von {of}: {horse} mit {name}.'],
+   'Platz zwei von {of}: {horse} mit {name}.',
+   'Platz zwei {imevent}, für {nation}: {name} mit {horse}.',
+   'Platz zwei, für {nation}, hinter {who}, für {whonation}: {name} mit {horse}. Der Abstand: {gap}.'],
   third:[
    'Platz drei, in {time} Sekunden: {name} mit {horse}.',
    'Auf Platz drei, hinter {who}: {horse}, geritten von {name}. Der Abstand: {gap}.',
    'Platz drei {imevent}: {name} mit {horse}.',
-   'Platz drei von {of}: {horse} mit {name}.'],
-  team1:['Die siegreiche Mannschaft in {here}. Darin, mit {horse}: {name}.','Platz eins, vier Reiter und eine Summe. Einer Runde davon gehört dieser Name: {name}, mit {horse}.'],
-  team2:['Die Mannschaft auf Platz zwei in {here}. Darin, mit {horse}: {name}.'],
-  team3:['Die Mannschaft auf Platz drei in {here}. Darin, mit {horse}: {name}.']
+   'Platz drei von {of}: {horse} mit {name}.',
+   'Platz drei {imevent}, für {nation}: {name} mit {horse}.',
+   'Für {nation} auf Platz drei: {horse}, geritten von {name}.'],
+  team1:['Die siegreiche Mannschaft in {here}. Darin, mit {horse}: {name}.','Platz eins, vier Reiter und eine Summe. Einer Runde davon gehört dieser Name: {name}, mit {horse}.',
+   'Platz eins im Nationenpreis in {here}: die Mannschaft {ofnation}. Darin, mit {horse}: {name}.',
+   'Der Nationenpreis in {here} geht an {nation}. Eine der vier Runden dafür kam von {name} und {horse}.'],
+  team2:['Die Mannschaft auf Platz zwei in {here}. Darin, mit {horse}: {name}.',
+   'Platz zwei im Nationenpreis in {here}: die Mannschaft {ofnation}. Darin, mit {horse}: {name}.'],
+  team3:['Die Mannschaft auf Platz drei in {here}. Darin, mit {horse}: {name}.',
+   'Platz drei im Nationenpreis in {here}: die Mannschaft {ofnation}. Darin, mit {horse}: {name}.']
  },
  page:{
   // --- Der allererste. Den gibt es in einer Karriere einmal. ------------------------

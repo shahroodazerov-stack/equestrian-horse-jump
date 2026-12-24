@@ -11,6 +11,7 @@ import {places} from '../../content/season-plan'
 import {briefOf,wordsOf} from '../../content/story/language'
 import {bigClass} from '../../content/story/found'
 import {standOf} from '../../content/story/podium'
+import {nationOf} from '../../content/story/nations'
 import type {Lang} from '../../content/story/text'
 import type {Memory,Result,Rider,Round,Who} from './facts'
 import {riders} from './facts'
@@ -19,8 +20,9 @@ import type {Moment} from './story'
 import {known,trim} from './meet'
 
 // `time` is the time that decided, in seconds. Without it the last round of the
-// class is asked. `names(0)` is the player.
-export type Told={at:number,seed:number,names:(id:number)=>string,time?:number}
+// class is asked. `names(0)` is the player, and `nation(0)` the code of the
+// country the player rides for. Without it no country is read out.
+export type Told={at:number,seed:number,names:(id:number)=>string,nation?:(id:number)=>string|undefined,time?:number}
 export type Page={key:string,call:string,see:string,who?:Who,line?:string,late?:string}
 // `late` is something that is seen in the evening. Only the first win and the big days have it.
 
@@ -68,6 +70,24 @@ function calls({m,q,past,mine,n}:State):string[]{
  if(!before.length)return ['maiden']
  return [...(bigClass(m,q)?['big']:[]),...(before.some(f=>f.place===q.place&&f.at<q.at)?['again']:[]),...(q.with?.f&&mine.length&&mine.every(r=>done(r)&&!r.faults)?['only']:[]),'win']
 }
+// The name of the class as it is said in the middle of a sentence.
+function eventOf(cls:string,city:string,over:string,ueber:string,inhere:string):[string,string]{
+ switch(cls){
+  case 'grandprix':return ['in the Grand Prix of '+city,'im Großen Preis von '+city]
+  case 'final':return ['in the final','im Finale']
+  case 'championship':return ['in the Championship','im Championat']
+  case 'nations':return ['in the Nations Trophy','im Nationenpreis']
+  case 'derby':return ['in the Derby','im Derby']
+  case 'bars':return ['in the six bars','im Springen über sechs Barren']
+  case 'speed':return ['in the speed class '+over,'im Zeitspringen '+ueber]
+  case 'clock':return ['in the class against the clock, '+over,'im Springen gegen die Uhr '+ueber]
+  case 'phases':return ['in the two phases '+over,'im Zwei-Phasen-Springen '+ueber]
+  case 'jumpoff':return ['in the class with a jump-off, '+over,'im Springen mit Stechen '+ueber]
+  case 'ride':return ['in the cross-country '+inhere,'im Gelände von '+city]
+  case 'combined':return ['in the dressage and cross-country '+inhere,'in Dressur und Gelände von '+city]
+  default:return [over,'im Springen '+ueber]
+ }
+}
 function slots({m,q,o,past,mine,n}:State,l:Lang):Record<string,string>{
  const en=l==='en',last=mine.at(-1),w=who(m,q),time=o.time??last?.time,mark=mine.find(r=>!r.stage)?.best??last?.best,gap=q.with?.s&&!q.with.f?Math.abs(q.with.s):undefined,wins=past.filter(f=>f.pos===1&&f.cls!=='nations'),here=wins.filter(f=>f.place===q.place).length+1
  const list=w==='halvard'?earnest(m,0,q.at):w?meetings(m,w,0,q.at):[],s=score(list),moment={where:'after',at:q.at,seed:o.seed,horses:[],h:q.h,show:{place:q.place,level:q.level}} as Moment
@@ -81,6 +101,9 @@ function slots({m,q,o,past,mine,n}:State,l:Lang):Record<string,string>{
  if(year&&placeOf(q)<4&&!mine.includes(year)&&(year.faults||!done(year)))out.lastyear=briefOf(l)(year).replace(/^Null$/,'null')
  Object.assign(out,{name:o.names(0),horses:/[sxzß]$/.test(name)?name+'’':name+'s'})
  if(q.with)out.who=o.names(q.with.id)
+ Object.assign(out,nationOf(o.nation?.(0),l))
+ // Two of one country are not told apart by it.
+ const theirs=q.with&&o.nation?.(q.with.id);if(theirs&&theirs!==o.nation?.(0)&&nationOf(theirs,l).nation)out.whonation=nationOf(theirs,l).nation
  if(time&&timed.includes(q.cls)&&!(last&&!done(last)))out.time=en?time.toFixed(2):time.toFixed(2).replace('.',',')
  if(q.with?.f&&Number.isInteger(q.with.f))out.fgap=en?word({x:Math.abs(q.with.f)}).x+(Math.abs(q.with.f)===1?' fault':' faults'):Math.abs(q.with.f)===1?'einem Fehlerpunkt':word({x:Math.abs(q.with.f)}).x+' Fehlerpunkten'
  out.of=word({of:q.of}).of;if(q.of<6)delete out.of
@@ -95,8 +118,7 @@ function slots({m,q,o,past,mine,n}:State,l:Lang):Record<string,string>{
  const with_=wins.filter(f=>f.h===q.h).length+1;out.wins=en?word({x:with_}).x+' wins':word({x:with_}).x+' Siege';if(with_<3)delete out.wins
  if(born!==undefined)out.years=word({x:seasonOf(q.at)-born}).x
  const tall=(q.tall/100).toFixed(2),city=out.here??''
- out.inevent=q.cls==='grandprix'?'in the Grand Prix of '+city:q.cls==='final'?'in the final':q.cls==='championship'?'in the Championship':q.cls==='derby'?'in the Derby':q.cls==='bars'?'in the six bars':['ride','combined'].includes(q.cls)?out.inhere??'':'over '+tall+' metres'
- out.imevent=q.cls==='grandprix'?'im Großen Preis von '+city:q.cls==='final'?'im Finale':q.cls==='championship'?'im Championat':q.cls==='derby'?'im Derby':q.cls==='bars'?'im Springen über sechs Barren':['ride','combined'].includes(q.cls)?'in '+city:'im Springen über '+tall.replace('.',',')+' Meter'
+ const over='over '+tall+' metres',ueber='über '+tall.replace('.',',')+' Meter',names=eventOf(q.cls,city,over,ueber,out.inhere??'');out.inevent=names[0];out.imevent=names[1]
  return out
 }
 // What was chosen, as it stands in `heard`: the class in eight letters, then the

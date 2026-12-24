@@ -159,6 +159,11 @@ export function settle(m:Memory,now:number):Kept[]{
    // The week after the next show belongs to the horse. That week is `until`.
    case 'week':{const r=since.find(r=>r.at===v.until);return r?end('broke',r.at,r.day):now>v.until?end('kept',v.until+1):[]}
    case 'rest':{const r=since.find(r=>r.at>v.at&&r.at<=v.until);return r?end('broke',r.at,r.day):now>v.until?end('kept',v.until+1):[]}
+   // Not over this height with a young horse, and not more shows than this.
+   case 'under':{const r=since.find(r=>r.at<=v.until&&r.tall>(v.n??0));return r?end('broke',r.at,r.day):now>v.until?end('kept',v.until+1):[]}
+   case 'few':{const ats=[...new Set(since.filter(r=>r.at<=v.until).map(r=>r.at))],at=ats[v.n??0];return at!==undefined?end('broke',at):now>v.until?end('kept',v.until+1):[]}
+   // The last show of an old horse. Two months later it really was the last.
+   case 'last':{const r=since.find(r=>r.at>v.until);return r?end('broke',r.at,r.day):now>v.until+8?end('kept',v.until+9):[]}
    // Out of the red by then.
    case 'even':{const f=all(m,'money').find(f=>f.what==='even'&&f.at>v.at&&f.at<=v.until);return f?end('kept',f.at):now>v.until?end('broke',v.until+1):[]}
    case 'aachen':{const r=since.find(r=>r.place==='aachen'&&r.level===5);return r?end('kept',r.at,r.day):[]}
