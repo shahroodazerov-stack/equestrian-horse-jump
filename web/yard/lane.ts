@@ -46,13 +46,17 @@ export type Try=Set&{went:Went,front:number,hind:number,pace:number,off:number,f
 export type Going={v:number,fret:number,off:number,held:number}
 export type Session={h:Jumper,tries:Try[],mood:number,extra:number,going:Going}
 export const begin=(h:Jumper):Session=>({h,tries:[],mood:mix(.965,1,h.knows)-.07*h.shy,extra:0,going:{v:h.own+.35,fret:0,off:0,held:0}})
+// Near the end of what it can, every horse backs off a little. The bold one and
+// the one that trusts you less than the others. So the last tries of an evening
+// need somebody at the corner, whatever horse it is.
+export const alone=(h:Jumper,s:Set)=>h.own-clip((s.high/h.top-.76)/.20)*mix(1.05,.55,h.bold)*(1.15-.35*h.trust)
 export const wants=(h:Jumper,s:Set)=>h.pace+clip((s.high-115)/45,-.4,1)*.45
 // The first picture of each round finds it a little below its best pace.
-export function turnIn(s:Session,set:Set){const g=s.going;g.v=clip(mix(g.v,s.h.own+.25,.6),4.1,6);g.fret*=.35;g.held=0;g.off=(g.v-wants(s.h,set))/.9}
+export function turnIn(s:Session,set:Set){const g=s.going;g.v=clip(mix(g.v,alone(s.h,set)+.25,.6),4,6);g.fret*=.35;g.held=0;g.off=(g.v-wants(s.h,set))/.9}
 // A sixtieth of a second of canter. `hold` is 0 or 1, or anything between them.
 export function canter(s:Session,set:Set,dt:number,hold:number){
  const {h,going:g}=s,need=wants(h,set);g.held=hold>0?g.held+dt:max(0,g.held-dt*2)
- g.v+=(h.own+h.gain*hold-g.v)*min(1,dt/(hold?h.answer:h.answer*1.55))
+ g.v+=(alone(h,set)+h.gain*hold-g.v)*min(1,dt/(hold?h.answer:h.answer*1.55))
  // It minds being sent once it is going well already.
  const enough=clip((g.v-need+.05)/.45);g.fret=clip(g.fret+(hold*h.frets*(.10+1.3*enough)-(1-hold)*.85)*dt)
  g.off=(g.v-need)/.9

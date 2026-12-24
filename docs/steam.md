@@ -193,9 +193,15 @@ Answers for the build as it stands. The person who signs has to confirm them.
 - Prize money and world ranking are play money. Nothing is bought.
 - No chat, no accounts, no content from other players, no advertising.
 - The game connects to nothing. No data about the player leaves the computer.
-- **Generated content has to be declared.** The menu music and location sounds
-  were made with Suno (`docs/sound.md`). Code, courses and texts were written
-  with the help of an AI model. Check which pictures and textures, if any, came
+- **Generated content has to be declared.** The voices of the
+  two commentators and of the ring announcer are synthetic, made beforehand
+  with Kokoro-82M (`docs/voices.md`). One location sound, the hillside, was
+  made with Suno (`docs/sound.md`). The music was composed for the game and is
+  played from recorded notes (`docs/music.md`). A proposal for the store page:
+  "The voices of the commentators and the ring announcer are synthetic. Their
+  words were written for this game, and no real person's voice was copied."
+  Studio recordings would take the voices off this list. Code, courses and
+  texts were written with the help of an AI model. Check which pictures and textures, if any, came
   from an image model: `docs/assets.md` lists the source of each.
 - Expected age rating: for everyone. The questionnaire of the rating body
   decides.
@@ -208,6 +214,7 @@ Answers for the build as it stands. The person who signs has to confirm them.
 | Figures, skies, plants, surfaces, CC0 | Credited in the game | Nothing |
 | Terrain, satellite and map data | Credited in the game | OpenStreetMap data is ODbL: keep the notice and say where the derived data can be had |
 | Archivo and Barlow Condensed, OFL | Licence texts in the package | Nothing |
+| Voices spoken with Kokoro-82M | Credited in the game | Apache 2.0, only built-in voices and blends of them. Nothing while the stand-ins are in, and nothing once a studio replaces them |
 | Sound made with Suno | Paid plan needed for commercial use | Confirm that the plan was active when each track was made, and file the receipt |
 | Electron, Chromium, FFmpeg | Licence files are in the package | Leave `LICENSES.chromium.html` in place |
 | **Real venue names**, such as Aachen, Hickstead, Spruce Meadows, Piazza di Siena, Royal Hospital Chelsea, RDS, and on the cross-country Burghley, Burnham Market and Pratoni del Vivaro | **Not cleared** | A lawyer decides: ask each venue, or use invented names. Some are registered marks, and a name in the title or on a capsule is a larger risk than one in a menu |

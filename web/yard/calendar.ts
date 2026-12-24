@@ -15,6 +15,8 @@ import {heightOf,jumpOf,levelOf,within} from './growth'
 import {mountFor,reportOf} from './rounds'
 import {barred,passShelf,settleUp} from './shelf'
 import {ill} from './health'
+import {cared,eveOf,evenings,findOf,sensible} from './evening'
+import {energyOf} from './effect'
 
 // The week after this one. Between two seasons lie five weeks without a page.
 export const nextWeek=(season:number,week:number):Moment=>week>=closing?moment(season+1,opening):moment(season,week+1)
@@ -33,6 +35,16 @@ export function tookPart(c:Career,q:Ridden):Horse|undefined{
 }
 // What a horse of the career brings to a course, for the riding that reads it.
 export function mountOn(c:Career,h:Horse,course?:Course):Mount{const y=c.state!,at=moment(c.season,y.week),l=lifeOf(y,h,at);return mountFor(h.record??keep(y,h,l,at).record!,l,at,course)}
+
+// --- An evening at the show -------------------------------------------------------------
+// The groom has done what is sensible, whether you come to the stable or not. The
+// career asks for it as soon as a day is over. If you do come, yours counts.
+export function nightFalls(y:State){
+ for(const e of evenings(y)){
+  const l=lifeOf(y,e.h,e.at);if(eveOf(l,e))continue
+  const [find,leg]=findOf(l,e.at,e.day,{rounds:e.rounds,down:e.down,energy:energyOf(l,e.at)});keep(y,e.h,cared(l,e.at,e.day,find,leg,sensible(find),false),e.at)
+ }
+}
 
 // --- A week is over ---------------------------------------------------------------------
 // What each horse did at the show: rounds, and the highest class for its grade.
