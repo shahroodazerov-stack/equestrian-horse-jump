@@ -46,7 +46,6 @@ export function whereOf(q:Sheet){
 }
 // Six numbers with two decimals each, or the percent of a dressage test.
 const resultOf=(faults:number,time:number)=>app.course.mode===1?faults.toFixed(2)+'%':`${+faults.toFixed(2)} / ${timeOf(app.course,time)}`
-const nationHere=()=>(app.course.entry?fromCareer(app.disk.career):fromOutcome(app.outcome))?.nation
 // --- The standings ----------------------------------------------------------------
 // Five lines. Yours begins at the foot of them and goes up to its place, and those
 // that it passes move down and get their new number.
@@ -122,7 +121,7 @@ export function after(){
  const notes=own?[...plain(own.body).querySelectorAll('.noteline')].map(e=>e.innerHTML):[],note=[again?.text,day?.next,own||q.filed?'':lineWords(a.clear),...notes].filter(Boolean)[0]??''
  const because=atHome?atHome.text:first?.said??reason(q,at),why=because.replace(/^(\d+\.\d\d s|[^.]{1,26}\.(?!\d))/,'<b>$1</b>'),show=at?five(at):app.lessonAt>=0?ladder(app.lessonAt,done&&a.clear):'',list=pressed(q,own,row,at),fresh=last!==ride;last=ride
  ui.innerHTML=`<div class="cover stage panel over after ${head.kind}${out?' out':''}${fresh?'':' settled'}"><div class="body"><p class="where">${whereOf(q)}</p>
- <div class="top"><h1 class="large">${head.big}${head.small?`<sup>${head.small}</sup>`:''}${placed(place,app.outcome?.rows.length)?ribbon(place,nationHere()):''}</h1><div class="sum">${sum?`<strong>${sum}</strong>`:''}${gain?`<span>${gain}</span>`:''}${paid.length?`<p class="paid">${paid.map(p=>`<span>${p}</span>`).join('')}</p>`:''}</div></div>
+ <div class="top"><h1 class="large">${head.big}${head.small?`<sup>${head.small}</sup>`:''}${placed(place,app.outcome?.rows.length)?ribbon(place):''}</h1><div class="sum">${sum?`<strong>${sum}</strong>`:''}${gain?`<span>${gain}</span>`:''}${paid.length?`<p class="paid">${paid.map(p=>`<span>${p}</span>`).join('')}</p>`:''}</div></div>
  ${show}${why?`<p class="why">${why}</p>`:''}${own?.voice??''}${note?`<p class="note">${note}</p>`:''}${first?.text??''}</div>
  <footer class="bar"><div class="actions">${list.map((o,i)=>press(o,!i)).join('')}</div><div class="legend"><span>${legend.more}</span><button class="crumb" data-act="${q.filed?'back':c.entry?'back':'home'}"><i>${legend.back}</i>${q.filed?tr`Replays`:c.entry?tr`The show`:tr`Main menu`}</button></div></footer></div>`
  announce([whereOf(q),head.big+(head.small??''),sum,gain,because].filter(Boolean).join('. '))

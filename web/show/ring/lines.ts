@@ -1,7 +1,7 @@
 // What the ring announcer says over the loudspeakers. He is no commentator: he reads
 // out what everybody in the ground has to know. Each has several forms, the fullest
 // first. If nobody has recorded a name, the next one does without it.
-export type Call='open'|'ground'|'ride'|'last'|'again'|'clear'|'lead'|'off'|'faults'|'over'|'one'|'out'|'gone'|'third'|'second'|'winner'|'shared'|'thirdTeam'|'secondTeam'|'winnerTeam'
+export type Call='open'|'ground'|'ride'|'last'|'again'|'clear'|'lead'|'off'|'faults'|'over'|'one'|'out'|'gone'|'sixth'|'fifth'|'fourth'|'third'|'second'|'winner'|'shared'|'thirdTeam'|'secondTeam'|'winnerTeam'
 export const lines:Record<Call,readonly string[]>={
  // A class begins.
  open:['Ladies and gentlemen, welcome to {city}. This is {cls}.','Ladies and gentlemen, this is {cls}.'],
@@ -19,7 +19,10 @@ export const lines:Record<Call,readonly string[]>={
  one:['One fault, for the time.'],
  out:['The pair is eliminated.'],
  gone:['The rider has retired.'],
- // The prize-giving, from the third to the first.
+ // The prize-giving, from the last to the first.
+ sixth:['In sixth place, for {country}, {rider}.','In sixth place, for {country}, riding {horse}.','In sixth place, for {country}.'],
+ fifth:['In fifth place, for {country}, {rider}.','In fifth place, for {country}, riding {horse}.','In fifth place, for {country}.'],
+ fourth:['In fourth place, for {country}, {rider}.','In fourth place, for {country}, riding {horse}.','In fourth place, for {country}.'],
  third:['In third place, for {country}, {rider}.','In third place, for {country}, riding {horse}.','In third place, for {country}.'],
  second:['In second place, for {country}, {rider}.','In second place, for {country}, riding {horse}.','In second place, for {country}.'],
  winner:['The winner of {cls}, for {country}, {rider}, riding {horse}.','The winner of {cls}, for {country}, riding {horse}.','The winner of {cls}, for {country}, {rider}.','The winner of {cls}, for {country}.'],

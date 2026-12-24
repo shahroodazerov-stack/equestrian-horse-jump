@@ -5,7 +5,7 @@
 // First the event at second nought (tests/people/jolt-kit.ts), then the sheet: times in
 // seconds, views side, other, quarter, behind, front, top or [x,y,z, x,y,z, fov], W, H,
 // cols, who 0 to 2, high for the full models, world to stand still while the horse goes on,
-// follow to stay with a rider who has come off.
+// follow to stay with a rider who has come off, mode 1 for the tailcoat and 2 for the country.
 // A film of a real ride through the camera that follows, cut to the rider: the first word is then
 // {"ride":"FILE","tick":1500} with a ride as it lies in a save, or {"ride":{"rider":"good"},"tick":900}
 // as in scripted.ts, and the view is "follow". zoom=1 is the size of a 1280 x 720 screen.
@@ -15,12 +15,15 @@ import * as T from 'three'
 import {stage} from '../../tests/people/jolt-kit'
 import {pieces} from '../../web/people/suit'
 import {poseOf,savedRide} from '../../tests/people/behind-kit'
+import {aided,begins} from '../../tests/people/aids-kit'
 import {mare} from '../../tests/rig-canvas'
 import {ridden} from './scripted'
 import {chaseFrame,pursuit} from '../../web/pursuit'
 const [out='clay.png',what='{"type":21,"value":0.8,"side":-1}',more='{}']=process.argv.slice(2),scene=JSON.parse(what),o=JSON.parse(more)
 async function film(){
- const {pair}=await import('../../web/pair'),run=typeof scene.ride==='string'?savedRide(scene.ride):ridden(scene.ride),actor=pair(await mare(!o.high),o.who??0,run.course.mode,!o.high,run.course)
+ const {pair}=await import('../../web/pair'),run=typeof scene.ride==='string'?savedRide(scene.ride):scene.ride.aid?aided(scene.ride.aid):ridden(scene.ride),actor=pair(await mare(!o.high),o.who??0,o.mode??run.course.mode,!o.high,run.course)
+ // {"aid":"early"} is a ride of tests/people/aids-kit.ts. It counts from the aid or the take-off.
+ if(scene.ride.aid)scene.tick??=begins(run,scene.ride.aid)
  const show=(_:unknown,t:number)=>{const s=poseOf(actor,run,scene.tick+Math.round(t*120));actor.root.updateMatrixWorld(true);return s}
  // Where the lens is: it has to have followed for a while.
  const behind=(t:number)=>{const chase=pursuit(),at=scene.tick+Math.round(t*120);let f=chase(run.s,true,false,16/9);for(let k=Math.max(0,at-240);k<=at;k+=4){run.seek(k);f=chase(run.s,k===Math.max(0,at-240),false,16/9)}run.seek(at);return {...chaseFrame(f,6.1,47,16/9),turn:f.look}}
@@ -34,7 +37,9 @@ const tones:Record<string,number[]>={skin:[225,170,140],wool:[60,75,140],collar:
 const v=new T.Vector3(),a=v.clone(),b=v.clone(),c=v.clone()
 views.forEach((view,row)=>times.forEach((t,k)=>{
  show(scene,t)
- const X=k%cols*W,Y=(row*deep+Math.floor(k/cols))*H,near=new Float32Array(W*H).fill(1e9),e=typeof view==='string'?eyes[view]:view
+ const X=k%cols*W,Y=(row*deep+Math.floor(k/cols))*H,near=new Float32Array(W*H).fill(1e9),e=(typeof view==='string'?eyes[view]:view).slice()
+ // In a real ride the horse goes anywhere: the lens stays at his side.
+ if(scene.ride&&view!=='follow')for(const i of [0,3]){const y=actor.root.rotation.y,x=e[i],z=e[i+2];e[i]=x*Math.cos(y)+z*Math.sin(y);e[i+2]=z*Math.cos(y)-x*Math.sin(y)}
  const home=o.world?new T.Vector3(...o.world as [number,number,number]):actor.root.position.clone()
  if(o.follow&&actor.way.fallen)home.lerp(actor.way.fallen.at.clone().setY(actor.root.position.y),Math.min(1,actor.way.fallen.since/.6))
  const cam=new T.PerspectiveCamera(e[6],W/H,.1,100);cam.position.set(e[0],e[1],e[2]).add(home);if(view==='top')cam.up.set(1,0,0);cam.lookAt(e[3]+home.x,e[4]+home.y,e[5]+home.z)
@@ -74,11 +79,10 @@ views.forEach((view,row)=>times.forEach((t,k)=>{
   if(!(m===actor.horse||tack||rides&&(tones[part]||part==='suit')||/^Rein/.test(m.name)||m.name==='Leather'))return
   if(o.alone&&!rides)return
   const at=new Float32Array(p.count*3),end=Math.min(g.index!.count,g.drawRange.count)
-  const suit=part==='suit',{open,palms}=m.userData,{color,_rest:rest}=g.attributes
+  const suit=part==='suit',{open,hands}=m.userData,{color,_rest:rest}=g.attributes
   for(let i=0;i<p.count;i++){
-   // As the shader of the suit does it: a glove opens to the flat hand.
-   const flat=suit&&Math.round(rest.getW(i)*32.767)===pieces.indexOf('hide')&&color.getW(i)<.5?open.value.getComponent(+(p.getZ(i)>0)):0
-   if(flat&&m instanceof T.SkinnedMesh){v.fromBufferAttribute(p,i).lerp(a.fromBufferAttribute(rest,i).multiplyScalar(2).applyMatrix4(palms.value[+(p.getZ(i)>0)]),flat);m.applyBoneTransform(i,v)}
+   // As the shader of the suit does it: a hand between two of its states.
+   if(suit&&m instanceof T.SkinnedMesh&&Math.round(rest.getW(i)*32.767)===pieces.indexOf('hide')&&color.getW(i)<.5){hands.place(Math.round(rest.getX(i)*32767),open.value.getComponent(+(p.getZ(i)>0)),v);m.applyBoneTransform(i,v)}
    else if(m instanceof T.SkinnedMesh)m.getVertexPosition(i,v);else v.fromBufferAttribute(p,i)
    v.applyMatrix4(m.matrixWorld).toArray(at,3*i)}
   if(suit){const by:number[][]=pieces.map(()=>[]),x=g.index!;for(let i=0;i<end;i+=3)by[Math.round(rest.getW(x.getX(i))*32.767)].push(x.getX(i),x.getX(i+1),x.getX(i+2));by.forEach((l,k)=>{if(l.length)list.push([at,l,l.length,tones[pieces[k]]??[190,190,190]])});return}
