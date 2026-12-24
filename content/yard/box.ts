@@ -2,9 +2,11 @@
 // there. A groom writes down what the next groom has to know: a word and a number.
 import {counted,say,tr} from '../text'
 import {doneThis} from '../../web/yard/care'
+import {habitOf} from '../../web/yard/evening'
 import {hooks} from '../../web/yard/hooks'
 import {ageOf,heat,knows,tempers,temper,type Life,type Moment} from '../../web/yard/life'
 import {sayLine,type Register} from '../../web/yard/pedigree'
+import {habitLine} from './evening'
 import {ills,troubleOf} from './health'
 import {leg} from './diary'
 import {nameThing,natureOf,standingOf} from './words'
@@ -48,7 +50,9 @@ export function slateOf(h:{name:string,sex:number,age?:number},l:Life,at:Moment,
    [tr`Field`,[tr`In`,tr`By day`,tr`Day and night`][l.field]??'','']
   ],
   // What has not been found out has no line.
-  found:([[tr`Likes`,list(loves)],[tr`Shies at`,list(fears)],[tr`Temper`,list(own)]] as [string,string][]).filter(q=>q[1]),
+  found:([[tr`Likes`,list(loves)],[tr`Shies at`,list(fears)],[tr`Temper`,list(own)],
+   // What only this one does, for somebody who was in the show stable in the evening.
+   [tr`Evenings`,l.eve?.[5]?habitLine[habitOf(l)]():'']] as [string,string][]).filter(q=>q[1]).slice(0,3),
   standing:standingOf(),trust:whole(l.trust)
  }
 }

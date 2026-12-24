@@ -4,7 +4,7 @@
 //   flock /tmp/render.lock node tools/yard/evening.mjs OUT-PREFIX step step ...   (BASE: a server of your own)
 // SET is run before the horse leaves for the show (with c, h the horse, l its life). Steps:
 //   act=yard-evening, box (waits for light), at=k (the pointer over leg k), press, release, wait=2.5, real=300, key=ArrowDown,
-//   shot=name, until=... (runs until it is true), eval=... (with c, h, K the career, V the rules, E the page)
+//   home (the show ends and it is Monday: act=yard opens the box then, barn waits for light), shot=name, until=... (runs until it is true), eval=... (with c, h, K the career, V the rules, E the page, Y the yard)
 import {chromium} from 'playwright'
 const [out,...steps]=process.argv.slice(2),W=Number(process.env.W||1280),H=Number(process.env.H||720),base=process.env.BASE||'http://127.0.0.1:5183/'
 const browser=await chromium.launch({executablePath:process.env.CHROME||'/opt/pw-browsers/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--use-angle=swiftshader']})
@@ -19,7 +19,7 @@ try{
   window.hold=()=>{mine=clock();held=true};window.tick=ms=>{mine+=ms;const q=queue;queue=[];for(const f of q)f(mine)}
  },Number(process.env.Q||3))
  await p.goto(base);await p.waitForSelector('.home')
- await p.evaluate(async()=>{const own=f=>performance.getEntriesByType('resource').map(e=>e.name).find(u=>u.split('?')[0].endsWith(f))??f;window.s=(await import(own('/web/app/state.ts'))).app;window.K=await import(own('/web/career.ts'));window.C=await import(own('/web/contest.ts'));window.P=await import(own('/content/season-plan.ts'));window.R=await import(own('/web/yard/record.ts'));window.L=await import(own('/web/yard/life.ts'));window.V=await import(own('/web/yard/evening.ts'));window.E=await import(own('/web/yard/pages/evening.ts'))})
+ await p.evaluate(async()=>{const own=f=>performance.getEntriesByType('resource').map(e=>e.name).find(u=>u.split('?')[0].endsWith(f))??f;window.s=(await import(own('/web/app/state.ts'))).app;window.K=await import(own('/web/career.ts'));window.C=await import(own('/web/contest.ts'));window.P=await import(own('/content/season-plan.ts'));window.R=await import(own('/web/yard/record.ts'));window.L=await import(own('/web/yard/life.ts'));window.V=await import(own('/web/yard/evening.ts'));window.E=await import(own('/web/yard/pages/evening.ts'));window.Y=await import(own('/web/yard/pages/yard.ts'))})
  const act=a=>p.evaluate(a=>{let b=document.querySelector(`[data-act="${a}"]`);if(!b){b=document.createElement('button');b.dataset.act=a;document.querySelector('#ui').firstElementChild.append(b)}b.click()},a)
  await act('career');await p.locator('#horsename').fill('Bright Harbour');await act('c-look'+(process.env.LOOK||3));await act('c-found');
 await p.evaluate(([set,faults])=>{
@@ -40,6 +40,8 @@ await p.evaluate(([set,faults])=>{
   const [k,...rest]=step.split('='),v=rest.join('='),t=Date.now()
   if(k==='act'){await act(v);await p.waitForTimeout(300)}
   else if(k==='box')await lit(()=>{tick(1);return E.peekEvening().showing},'the box')
+  else if(k==='home')await p.evaluate(()=>{while(C.classes(K.visiting(c))[c.state.visit.next])K.skip(c);K.endWeek(c);window.l=R.lifeOf(c.state,h,L.moment(c.season,c.state.week))})
+  else if(k==='barn')await lit(()=>{tick(1);return Y.peek().showing},'the barn')
   else if(k==='at'){const q=await p.evaluate(k=>E.peekEvening().play.where(k),+v);await p.mouse.move((q[0]+1)/2*W,(1-q[1])/2*H,{steps:3});await run(.1)}
   else if(k==='key'){await p.keyboard.press(v);await p.waitForTimeout(200)}
   else if(k==='press')await p.mouse.down()

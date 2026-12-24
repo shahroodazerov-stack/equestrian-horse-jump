@@ -1,5 +1,5 @@
-// The box at a show, in the evening. One lamp, and the horse stands across the
-// box with its head to you. You kneel, and a hand goes down each leg. Before and
+// The box at a show, in the evening. One lamp, the door is open, and the horse
+// stands across the box with its head to you. You kneel, and a hand goes down each leg. Before and
 // after that it does the small thing that it does every evening.
 import * as T from 'three'
 import {V,clip,mix} from '../../mesh'
@@ -10,6 +10,7 @@ import type {Daylight} from '../../stable-set'
 import type {Lens,Stage} from '../barn/stage'
 import {box} from '../barn/door'
 import {grip} from '../barn/grip'
+import {metered} from '../barn/key'
 import {lantern} from '../barn/hour'
 import {ticking,type Hand} from '../barn/input'
 import {settle} from '../barn/settle'
@@ -19,29 +20,33 @@ import type {Care,Find,Habit} from '../evening'
 
 const {sin,max,min,PI,floor}=Math
 // Where it stands, in metres of the box: to the right of the door and behind it.
-const stand={x:-.42,z:-1.62},feel={hold:.55,knee:.80,arrive:3.6}
+const stand={x:-.58,z:-1.70,turn:.20},feel={hold:.60,arrive:3.6}
 const night:Daylight={tone:[.085,.080,.090],pane:[.006,.008,.018],around:[.36,.32,.32],sun:[0,0,0],from:[0,1],lamp:.9}
 export type Dusk=ReturnType<typeof dusk>
 export function dusk(set:Stage,light:T.Object3D,o:{horse:{look:Horse,who:Temper,body?:Readonly<Build>},find:Find,leg:number,habit:Habit,near:0|1|2,few?:boolean,page?:()=>number,felt?:(leg:number)=>void,hears?:(k:'thud'|'blow'|'sniff')=>void}){
  const b=box(set),l:Loose=set.add(o.horse.look,o.horse.who,undefined,0,o.horse.body),body=touch(l,light,l.limber),hand=grip(set.world),calm=settle(4.2,10),ticks=ticking()
  // Tonight the light is inside. One lamp over the horse, and it throws a shadow.
  doorway.value.set(0,0,0,99);indoors(l.root);set.shine(night);set.sun.visible=false
- const lamp=lantern(),hangs=b.at(.30,2.42,-.95),spot=new T.SpotLight(new T.Color(1,.80,.58),64,8,1.05,1,1.7)
+ // A grey burns out in the light that a bay needs, so the lamp and the lens know the coat.
+ const meter=metered(o.horse.look.coat),lamp=lantern(),hangs=b.at(.30,2.42,-.95),spot=new T.SpotLight(new T.Color(1,.80,.58),60*meter.power,8,1.05,1,1.7)
  lamp.root.position.set(.30,2.42,-.95);b.root.add(lamp.root);lamp.burn(.7);set.hangLamp(hangs.clone().setY(2.32))
  spot.position.copy(hangs).y-=.03;spot.target.position.copy(b.at(.05,.35,-1.66));spot.castShadow=true;spot.shadow.mapSize.setScalar(o.few?512:1536);spot.shadow.camera.near=.25;spot.shadow.camera.far=6;spot.shadow.bias=-.0012;spot.shadow.normalBias=.02;spot.shadow.radius=o.few?2:4
  set.world.add(spot,spot.target);lamp.root.traverse(q=>{q.castShadow=false})
  // The lamp of the aisle behind you, weak and wide, so that legs in the shade of the belly can be seen.
- const aisle=new T.PointLight(new T.Color(1,.88,.74),5.5,7,1.6);aisle.position.copy(b.at(.55,1.75,.55));set.world.add(aisle)
- const heading=b.heading+PI/2,at=b.at(stand.x,0,stand.z),root=new T.Matrix4().makeRotationY(heading).setPosition(at)
- const s={t:0,phase:'comes' as 'comes'|'legs'|'after',since:0,bent:0,goal:0,held:[0,0,0,0],press:0,led:-1,ledFor:0,care:'peace' as Care,good:true,beat:9,over:-1}
- const lens:Lens={from:V(),to:V(),fov:40,open:.010,bright:1.3},ray=new T.Raycaster(),at_=V(),normal=V(0,0,1),elbow=V(),shoulder=V(),spare=V();let now:Hit|undefined,stamp=0,pose:ReturnType<Loose['pose']>|undefined
- hand.take('hand')
+ const aisle=new T.PointLight(new T.Color(1,.88,.74),5.5*Math.sqrt(meter.power),7,1.6);aisle.position.copy(b.at(.55,1.75,.55));set.world.add(aisle)
+ const heading=b.heading+PI/2-stand.turn,at=b.at(stand.x,0,stand.z),root=new T.Matrix4().makeRotationY(heading).setPosition(at)
+ const s={t:0,phase:'comes' as 'comes'|'legs'|'after',since:0,bent:0,goal:0,held:[0,0,0,0],press:0,led:-1,ledFor:0,side:0,grab:-1,ran:0,was:false,care:'peace' as Care,good:true,beat:9,over:-1}
+ const lens:Lens={from:V(),to:V(),fov:40,open:.010,bright:1.16*meter.lens},ray=new T.Raycaster(),at_=V(),normal=V(0,0,1),elbow=V(),shoulder=V(),spare=V();let now:Hit|undefined,stamp=0,pose:ReturnType<Loose['pose']>|undefined
+ hand.take('hand');b.open(1.25)
  // The middle of each cannon bone, on the side that faces the lamp.
  const cannon=[0,1,2,3].map(k=>{const all=(body.samples.legs??[]).filter(p=>p.y>.24&&p.y<.44&&(p.x>0)===(k%2===1)&&(p.z>0)===(k>1)),m=V();for(const p of all)m.add(p);return m.multiplyScalar(1/max(1,all.length))})
  function view(w:number,h:number,still:boolean){
   const a=w/h,tall=clip((1.2-a)/.6),u=ease(s.bent),home=still?1:ease(s.t/2.6)
-  lens.from.copy(b.at(mix(.86,.60,tall),1.60,mix(-.06,.30,tall))).lerp(b.at(mix(.72,.40,tall),.86,mix(.16,.75,tall)),u);lens.to.copy(b.at(mix(.02,.40,tall),1.40,-1.66)).lerp(b.at(mix(-.50,-.26,tall),mix(.47,.30,tall),-1.62),u);lens.fov=mix(mix(46,58,tall),mix(50,62,tall),u)
-  if(home<1){lens.from.lerp(b.at(.1,1.62,1.5),1-home);lens.to.lerp(b.at(.1,1.35,-1.2),1-home)}
+  // First you stand in the open door and have the whole head in front of you. Then
+  // you kneel in the straw, and move over to the leg that the hand goes to.
+  const x=s.side*mix(.46,.22,tall)
+  lens.from.copy(b.at(mix(-.30,.10,tall),1.48,mix(.55,.95,tall))).lerp(b.at(mix(-.02,.0,tall)+x,mix(.86,1.0,tall),mix(-.44,.35,tall)),u);lens.to.copy(b.at(mix(.30,.34,tall),mix(1.13,.62,tall),-1.60)).lerp(b.at(mix(-.44,-.30,tall)+.7*x,mix(.42,.02,tall),-1.66),u);lens.fov=mix(mix(50,62,tall),mix(60,64,tall),u)
+  if(home<1){lens.from.lerp(b.at(-.05,1.62,1.95),1-home);lens.to.lerp(b.at(.15,1.30,-1.4),1-home)}
   if(!still){lens.from.add(spare.set(.005*sin(s.t*.71),.005*sin(s.t*1.13+1)+.012*sin(s.t*6.4)*(1-home)*home*3,.005*sin(s.t*.57+2)))}
   lens.focus=u<.5&&pose?lens.from.distanceTo(nose())+.12:undefined
  }
@@ -87,26 +92,38 @@ export function dusk(set:Stage,light:T.Object3D,o:{horse:{look:Horse,who:Temper,
   if(k<.02)return base
   const h=habit(k),out:Wish={...base,...h};out.look=h.look??(o.habit==='lip'?base.look:you.clone());out.heed=h.heed??mix(base.heed??0,.7,k);out.level=mix(base.level??0,h.level??base.level??0,k);if(o.habit!=='bang'&&k>.4)delete out.stamp;return out
  }
+ const side_=[-1,1,-1,1]
+ // The leg next to a pointer that has just missed it, for thumbs and arrow keys.
+ function next(h:Hand,wide:number){let best=-1,least=.24;for(let k=0;k<4;k++)for(const y of [.24,.40,.56]){const q=body.carried(spare.copy(cannon[k]).setY(y)).applyMatrix4(root).project(set.camera),d=Math.hypot((q.x-h.x)*wide,q.y-h.y);if(d<least){least=d;best=k}}return best}
  function tick(dt:number,h:Hand,w:number,H:number,still:boolean){
   s.t+=dt;s.since+=dt;stamp++;s.beat+=dt
   if(s.phase==='comes'&&s.t>feel.arrive+1.6)begin()
   s.goal=s.phase==='legs'?1:0;s.bent=still?s.goal:clip(s.bent+Math.sign(s.goal-s.bent)*min(Math.abs(s.goal-s.bent),dt*1.25))
+  // You move over to the leg that you have taken, and stay there until the next.
+  const to_=s.phase!=='legs'?0:s.led>=0?side_[[3,2,1,0][s.led]]:s.grab>=0?side_[s.grab]:s.side;s.side=still?to_:s.side+(to_-s.side)*min(1,dt*2.6)
   view(w,H,still);const c=set.camera;c.position.copy(lens.from);c.fov=lens.fov;c.aspect=w/H;c.filmOffset=side(w,H,c.fov);c.lookAt(lens.to);c.updateProjectionMatrix();c.updateMatrixWorld()
   if(o.habit==='bang'&&s.t<1.9&&sin(s.t*7.4)<0&&sin((s.t-dt)*7.4)>=0)o.hears?.('thud')
   if(s.phase==='after'&&s.since>1.3&&s.since-dt<=1.3)o.hears?.(s.good?'blow':'thud')
   now=undefined;let down=h.down,on=h.on
   if(s.phase==='legs'&&s.bent>.55){
-   if(s.led>=0){
-    // Somebody who has done it a thousand times: two legs on this side, two behind them.
-    const k=[3,2,1,0][s.led],p=spare.copy(cannon[k]).setY(mix(.52,.20,clip(s.ledFor/.75)));s.ledFor+=dt;const to=body.carried(p).applyMatrix4(root);ray.set(lens.from,to.sub(lens.from).normalize());on=true;down=s.ledFor>.08
-    now=body.hit(ray.ray,stamp);if(now&&now.leg!==k)now={...now,leg:k}
-    if(s.ledFor>.85||s.held[k]>=1){s.held[k]=max(s.held[k],1);if(s.ledFor>.62){done(k);s.ledFor=0;s.led=s.led<3?s.led+1:-1}}
-   }else{ray.setFromCamera(new T.Vector2(h.x,h.y),c);if(on)now=body.hit(ray.ray,stamp)}
-  }
+   const holds=s.led<0&&h.down
+   // Whoever presses takes a leg, and the hand goes down it for as long as he holds.
+   if(!holds)s.grab=-1
+   else if(!s.was){ray.setFromCamera(new T.Vector2(h.x,h.y),c);const q=body.hit(ray.ray,stamp);s.grab=q&&q.leg>=0&&q.rest.y<1?q.leg:next(h,w/H);s.ran=0}
+   s.was=holds
+   const k=s.led>=0?[3,2,1,0][s.led]:s.grab
+   if(k>=0){
+    const gone=s.led>=0?s.ledFor+=dt:s.ran+=dt,to=body.carried(spare.copy(cannon[k]).setY(mix(.52,.20,clip(gone/.75)))).applyMatrix4(root).clone();ray.set(lens.from,V().subVectors(to,lens.from).normalize());on=true;down=gone>.08
+    now=body.hit(ray.ray,stamp)
+    // A leg behind another one is felt all the same.
+    if(now&&now.leg!==k)now={...now,leg:k,at:to.addScaledVector(ray.ray.direction,-.05)}
+    if(s.led<0){const was=s.held[k];s.held[k]=was+dt/feel.hold;if(was<1&&s.held[k]>=1)done(k)}
+    else if(s.ledFor>.85||s.held[k]>=1){s.held[k]=max(s.held[k],1);if(s.ledFor>.62){done(k);s.ledFor=0;s.led=s.led<3?s.led+1:-1}}
+   }else{down=false;ray.setFromCamera(new T.Vector2(h.x,h.y),c);if(on)now=body.hit(ray.ray,stamp)}
+  }else s.was=false
   const lies=!!now&&down;s.press+=((lies?1:0)-s.press)*min(1,dt*12)
   if(now){
    at_.lerp(now.at,at_.lengthSq()?min(1,dt*18):1);normal.lerp(now.normal,min(1,dt*12)).normalize()
-   if(lies&&s.led<0&&now.leg>=0&&now.rest.y<feel.knee){const k=now.leg,was=s.held[k];s.held[k]=was+dt/feel.hold;if(was<1&&s.held[k]>=1)done(k)}
   }
   const seen=(!!now||s.press>.05)&&s.bent>.4;hand.show(seen)
   if(seen){shoulder.set(.44,-.60,-.36).applyQuaternion(c.quaternion).add(lens.from);elbow.set(.13,-.26,.20).applyQuaternion(c.quaternion).add(at_).lerp(shoulder,.14);hand.lay(at_,normal,elbow,shoulder,s.press,.08)}

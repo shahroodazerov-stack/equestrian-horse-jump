@@ -6,14 +6,14 @@ body.in-evening canvas#arena{transition:opacity .18s}
 .evening{position:absolute;inset:0;pointer-events:none;color:#fff}
 .evening section{position:absolute;left:0;top:0;bottom:0;width:min(23rem,34vw);padding:5.4vh 1.6rem 3.6vh var(--edge);display:flex;flex-direction:column;background:#111315;pointer-events:auto}
 .evening :is(h2,p,dl,dd){margin:0}
-.evening h2{font-size:2.1rem;line-height:1.02}
+.evening h2{margin:0;font-family:inherit;font-size:2.1rem;font-weight:800;font-stretch:78%;letter-spacing:0;line-height:1.02}
 .evening .when{margin-top:.4rem;color:#b9bdc2;font-variant-numeric:tabular-nums}
 .evening .legs{margin-top:2rem}
 .evening .legs div{display:flex;justify-content:space-between;padding:.42rem 0;border-top:1px solid #ffffff2e}
 .evening .legs dt{color:#b9bdc2}
 .evening .legs .warm :is(dt,dd){color:#fff;font-weight:700}
 .evening .legs dd{min-height:1.3em}
-.evening .found{margin-top:.9rem;min-height:2.8em;line-height:1.4}
+.evening .found{color:#fff;margin-top:.9rem;min-height:2.8em;line-height:1.4}
 .evening .picks{margin-top:auto}
 .evening .row,.evening .cols{display:grid;grid-template-columns:1fr 4rem 4rem;align-items:baseline;width:calc(100% + 1rem);margin-inline:-.5rem;padding:.62rem .5rem;border-top:1px solid #ffffff2e;text-align:left;font-variant-numeric:tabular-nums}
 .evening div.row,.evening button.row b{white-space:nowrap}
