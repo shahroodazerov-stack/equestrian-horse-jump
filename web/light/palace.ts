@@ -4,10 +4,12 @@
 // quarter on the seats. The feet of the ribs are lit from below, their crown is dark.
 import * as T from 'three'
 import type {Course} from '../../content/courses'
+import {stops} from '../../content/circuit'
 import {diffuseProbe,equirect} from '../photo-sky'
 import {followSun} from '../sun'
 import {palaceHaze} from './air'
 import {lampTurn,lateUnderGlass} from './places'
+import {closed,skyKind} from './skies'
 
 type P3=[number,number,number]
 const {PI,cos,sin,max,exp,hypot,min}=Math
@@ -65,13 +67,13 @@ export function palaceLamps(sc:T.Scene,c:Course,sun:T.DirectionalLight,rich=fals
  sc.background=new T.Color(.004,.005,.007)
  // Cloth is no brighter than what lights it from below. The lamps burn.
  const tone=(name:string,by:number)=>sc.traverse(o=>{if(o.name===name&&o instanceof T.Mesh)(o.material as T.MeshBasicMaterial).color.multiplyScalar(by)})
- tone('White cloth',.10);tone('Show lamps',3.2);tone('Light in the salons',.8);tone('Dial of the great clock',.75)
+ tone('White cloth',.06);tone('Show lamps',3.2);tone('Light in the salons',.8);tone('Dial of the great clock',.75)
  sc.traverse(o=>{if(overhead.test(o.name)||trussed(o))o.traverse(q=>{q.userData.noShadow=true})})
 
  // All light is that of the lamps. The sky of the row in places.ts only sets the exposure.
  const old=sc.getObjectByName('Diffuse surround') as T.LightProbe|undefined,around=hallAtNight()
  if(old){const next=diffuseProbe(around,1);old.sh.copy(next.sh);old.intensity=1}
- sc.environment=around;sc.environmentIntensity=1;sc.userData.ambient=.11
+ sc.environment=around;sc.userData.hall=around;sc.environmentIntensity=1;sc.userData.ambient=.11
  sc.fog=new T.FogExp2(0x07080a,palaceHaze)
 
  // The rows on the right are the key. Those on the left stand against them and are a
@@ -79,7 +81,7 @@ export function palaceLamps(sc:T.Scene,c:Course,sun:T.DirectionalLight,rich=fals
  const far=sc.getObjectByName('Distant shadow') as T.DirectionalLight|undefined
  if(far){far.shadow.intensity=.86;far.shadow.radius=4}
  sun.shadow.radius=4.5;sun.shadow.intensity=.94
- const second=new T.DirectionalLight(new T.Color(1,.99,.96),sun.intensity*.62),from=lampTurn(...palaceSecond);second.name='Lamps on the left'
+ const second=new T.DirectionalLight(new T.Color(.99,1,1.01),sun.intensity*.62),from=lampTurn(...palaceSecond);second.name='Lamps on the left'
  second.position.copy(from);sc.add(second,second.target);mine.push(second,second.target)
  let follow:ReturnType<typeof followSun>|undefined
  if(rich){
@@ -97,6 +99,21 @@ export function palaceLamps(sc:T.Scene,c:Course,sun:T.DirectionalLight,rich=fals
   m.name=k?'Lamp faces':'Lamp housings';m.userData.noShadow=true;m.frustumCulled=false;sc.add(m);mine.push(m);bin.push(m)
  }
  return {update:(s:Float32Array)=>follow?.(s[1],0,-s[2]),dispose(){for(const o of mine)sc.remove(o);for(const o of bin)o.dispose();second.shadow.dispose()}}
+}
+// By day the light falls through a vault of milky glass. On a grey day it still comes
+// from above and a little from the side where the sun stands behind the cloud, so a
+// horse has a wide soft shadow, and the iron only a breath of one. The rooms behind
+// the gallery have the same lamps as in the evening, and beside daylight they are dim.
+export function palaceDay(sc:T.Scene,c:Course,sun:T.DirectionalLight){
+ if(c.mode===1||c.mode===2||c.land||stops[c.circuit?.site??0].scene!=='glass'||lateUnderGlass(c))return
+ const salon=(sc.getObjectByName('Light in the salons') as T.Mesh|undefined)?.material as T.MeshBasicMaterial|undefined
+ salon?.color.multiplyScalar(.5)
+ if(!closed(skyKind(c)))return
+ const far=sc.getObjectByName('Distant shadow') as T.DirectionalLight|undefined
+ if(!far)return
+ sun.intensity=1.25;sun.color.setRGB(1,1,.985);sun.shadow.radius=11;sun.shadow.intensity=.92;far.shadow.intensity=.30
+ for(const o of sc.children)if(o instanceof T.LightProbe)o.intensity*=.82
+ sc.environmentIntensity*=.82
 }
 // Degrees to the right of straight ahead and degrees of height, as in places.ts.
 const palaceSecond:[number,number]=[-104,50]

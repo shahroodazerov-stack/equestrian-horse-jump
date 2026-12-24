@@ -43,9 +43,10 @@ export function houseLights(){
    // the iron, and the light is gone before it reaches the crown.
    else if(fogDensity>3.5){
     vec2 q=vec2((abs(at.x)-20.)/11.,(mod(abs(at.z)-9.,16.)-8.)/6.8),k=vec2(at.x/10.,(abs(at.z)-38.)/8.);
-    float pool=.56+.48*exp(-dot(q,q))+.30*exp(-dot(k,k)),wall=smoothstep(47.,60.,max(abs(at.x),abs(at.z)-15.))*smoothstep(9.,12.,at.y);
-    pool*=1.-.42*smoothstep(-9.,1.,max(abs(at.x)-43.5,abs(at.z)-58.5));
-    float high=mix(.30,.17,smoothstep(3.,12.,at.y))*mix(1.,.55,smoothstep(16.,34.,at.y));
+    float pool=.42+.66*exp(-dot(q,q))+.42*exp(-dot(k,k)),wall=smoothstep(47.,60.,max(abs(at.x),abs(at.z)-15.))*smoothstep(9.,12.,at.y);
+    pool*=1.-.46*smoothstep(-14.,1.,max(abs(at.x)-43.5,abs(at.z)-58.5));
+    // The sand lights the vault from below.
+    float high=mix(mix(.30,.17,smoothstep(3.,12.,at.y)),.46,smoothstep(15.,26.,at.y));
     gl_FragColor.rgb*=mix(vec3(pool),vec3(high)+vec3(1.10,.93,.70)*wall*1.25*exp(-max(0.,at.y-11.)/8.),max(smoothstep(0.,5.,out_),up));
    }
    // Four banks aimed at a quarter of the ring each: brightest there, a little less in

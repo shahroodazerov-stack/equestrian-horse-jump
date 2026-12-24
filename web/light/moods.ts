@@ -33,6 +33,8 @@ export const moods={
  late:   row(.18, .62, .042, .10, .02, .12, 1.12,   1.0,   1.14, 1,   [1.01,1,.985]),
  country:row(.34, .50, .024, .15, .02, .15, 1.10,   1.0,   1.10, 1.1, true_),
  grey:   row(.24, .60, .030, .10, .01, .20, 1.10,   1.0,   1.26, 1.25,true_),
+ // A grey day under a glass roof. The iron stands black against it.
+ vault:  row(.08, .66, .050, .05, 0,   .15, 1.22,   1.0,   1.04, 1.3, true_),
  // The sun is back on wet ground.
  after:  row(.36, .62, .032, .14, .02, .20, 1.12,   1.0,   1.10, 1,   true_),
  blue:   row(.24, .50, .020, .06, .01, 0,   1.10,   1.04,  1.08, 1,   true_),
@@ -45,11 +47,11 @@ export type MoodName=keyof typeof moods
 export function moodOf(c:Course):MoodName|undefined{
  const own=spotFor(c)?.row
  if(c.night||own)return own
- if(closed(skyKind(c)))return 'grey'
+ const scene=stops[c.circuit?.site??0].scene
+ if(closed(skyKind(c)))return scene==='glass'&&c.mode!==1&&c.mode!==2?'vault':'grey'
  if(skyKind(c)==='sunbreak')return 'after'
  if(c.mode===2)return 'country'
  if(c.circuit?.hour==='evening')return 'late'
- const scene=stops[c.circuit?.site??0].scene
  if(scene==='hall'||scene==='glass')return
  return 'midday'
 }
