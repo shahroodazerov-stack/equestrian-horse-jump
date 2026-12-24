@@ -16,6 +16,9 @@ export function goalLines(q:Horizons,only:readonly K[]=['round','weekend','seaso
  const list=only.flatMap(k=>q[k]?[`<div><dt>${names[k]}</dt><dd>${clean(q[k]!.text)}</dd></div>`]:[])
  return list.length?`<dl class="ridefor">${list.join('')}</dl>`:''
 }
+// Under the word about a round: what was missing to the next place, and where that puts
+// you for the weekend.
+export const goalNotes=(q:Horizons)=>[q.round,q.weekend].flatMap(g=>g?[`<p class="noteline">${clean(g.text)}</p>`]:[]).join('')
 // How the last meeting ended, from your side.
 function last(q:Rival):string{
  const l=q.last;if(!l)return ''

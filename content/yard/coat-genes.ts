@@ -28,20 +28,29 @@ export type Locus={
  id:string,name:string,gene:string,chromosome:number
  alleles:string            // strongest first
  rule:'dominant'|'recessive'|'incomplete'
- says:string               // what a breeder would say
  paper:Paper[],ours?:string // what is not in the paper
 }
 export const loci:readonly Locus[]=[
- {id:'E',name:'Extension',gene:'MC1R',chromosome:3,alleles:'Ee',rule:'dominant',says:'E allows black hair. Two e make a chestnut, whatever else is there.',paper:['breeds'],ours:'The rare second chestnut allele, e with a, is counted as e.'},
- {id:'A',name:'Agouti',gene:'ASIP',chromosome:22,alleles:'Aa',rule:'dominant',says:'A keeps black to the points, which makes a bay. Two a leave the horse black.',paper:['breeds']},
- {id:'C',name:'Cream',gene:'SLC45A2',chromosome:21,alleles:'Cn',rule:'incomplete',says:'One copy turns chestnut to palomino and bay to buckskin, and hides in a black. Two copies give cream with blue eyes.',paper:['cream','breeds'],ours:'Pearl, on the same gene, is not in the game. It is a colour of Iberian horses.'},
- {id:'D',name:'Dun',gene:'TBX3',chromosome:8,alleles:'Dud',rule:'dominant',says:'D dilutes the body and leaves the eel stripe. u keeps a faint stripe without dilution, d neither.',paper:['dun','breeds']},
- {id:'G',name:'Grey',gene:'STX17',chromosome:25,alleles:'GSn',rule:'incomplete',says:'Every grey has a grey parent. G is born dark and white at about ten. S, the slow form, first shows at five to seven and never turns white.',paper:['grey','greying','breeds']},
- {id:'K',name:'White patterns',gene:'KIT',chromosome:3,alleles:'TRWn',rule:'dominant',says:'T is tobiano, R roan, W the small white of W20 that adds to face and legs.',paper:['roan','roanOmia','white','breeds'],ours:'Roan and tobiano are treated as forms of one gene. Both lie at KIT, and the exact change behind roan is still not known.'},
- {id:'Z',name:'Silver',gene:'PMEL',chromosome:6,alleles:'Zn',rule:'dominant',says:'Bleaches black hair, mane and tail most. A chestnut carries it unseen.',paper:['silver','breeds']},
- {id:'F',name:'Flaxen',gene:'not known',chromosome:0,alleles:'nf',rule:'recessive',says:'Two f give a chestnut a pale mane.',paper:[],ours:'No gene has been found. Treated here as one recessive gene, which is how it looks in families.'},
- {id:'O',name:'Frame',gene:'EDNRB',chromosome:17,alleles:'On',rule:'dominant',says:'One copy adds white to the face. Two copies are lethal white. Test before covering.',paper:['frame','breeds'],ours:'The frame pattern itself cannot be drawn yet. A carrier shows a white face.'},
- {id:'P',name:'WFFS',gene:'PLOD1',chromosome:2,alleles:'nP',rule:'recessive',says:'One copy means nothing for the horse. Two copies end the pregnancy or the foal cannot live. Test before covering.',paper:['wffs','lost']}
+ // E allows black hair. Two e make a chestnut, whatever else is there.
+ {id:'E',name:'Extension',gene:'MC1R',chromosome:3,alleles:'Ee',rule:'dominant',paper:['breeds'],ours:'The rare second chestnut allele, e with a, is counted as e.'},
+ // A keeps black to the points, which makes a bay. Two a leave the horse black.
+ {id:'A',name:'Agouti',gene:'ASIP',chromosome:22,alleles:'Aa',rule:'dominant',paper:['breeds']},
+ // One copy turns chestnut to palomino and bay to buckskin, and hides in a black. Two copies give cream with blue eyes.
+ {id:'C',name:'Cream',gene:'SLC45A2',chromosome:21,alleles:'Cn',rule:'incomplete',paper:['cream','breeds'],ours:'Pearl, on the same gene, is not in the game. It is a colour of Iberian horses.'},
+ // D dilutes the body and leaves the eel stripe. u keeps a faint stripe without dilution, d neither.
+ {id:'D',name:'Dun',gene:'TBX3',chromosome:8,alleles:'Dud',rule:'dominant',paper:['dun','breeds']},
+ // Every grey has a grey parent. G is born dark and white at about ten. S, the slow form, first shows at five to seven and never turns white.
+ {id:'G',name:'Grey',gene:'STX17',chromosome:25,alleles:'GSn',rule:'incomplete',paper:['grey','greying','breeds']},
+ // T is tobiano, R roan, W the small white of W20 that adds to face and legs.
+ {id:'K',name:'White patterns',gene:'KIT',chromosome:3,alleles:'TRWn',rule:'dominant',paper:['roan','roanOmia','white','breeds'],ours:'Roan and tobiano are treated as forms of one gene. Both lie at KIT, and the exact change behind roan is still not known.'},
+ // Bleaches black hair, mane and tail most. A chestnut carries it unseen.
+ {id:'Z',name:'Silver',gene:'PMEL',chromosome:6,alleles:'Zn',rule:'dominant',paper:['silver','breeds']},
+ // Two f give a chestnut a pale mane.
+ {id:'F',name:'Flaxen',gene:'not known',chromosome:0,alleles:'nf',rule:'recessive',paper:[],ours:'No gene has been found. Treated here as one recessive gene, which is how it looks in families.'},
+ // One copy adds white to the face. Two copies are lethal white. Test before covering.
+ {id:'O',name:'Frame',gene:'EDNRB',chromosome:17,alleles:'On',rule:'dominant',paper:['frame','breeds'],ours:'The frame pattern itself cannot be drawn yet. A carrier shows a white face.'},
+ // One copy means nothing for the horse. Two copies end the pregnancy or the foal cannot live. Test before covering.
+ {id:'P',name:'WFFS',gene:'PLOD1',chromosome:2,alleles:'nP',rule:'recessive',paper:['wffs','lost']}
 ]
 // Extension and KIT share chromosome 3 and travel together more often than
 // not. The linkage is published, the distance was not to be found, so this
@@ -51,13 +60,18 @@ export const apart=.2
 // What no laboratory can test. Each runs from 0 to 99 with 50 in the middle,
 // is inherited in the way of height or speed, and is ours. `herits` is the
 // share that comes from the parents.
-export type Shade={id:string,name:string,herits:number,spread:number,says:string,paper:Paper[],ours:string}
+export type Shade={id:string,name:string,herits:number,spread:number,paper:Paper[],ours:string}
 export const shades:readonly Shade[]=[
- {id:'dark',name:'Shade',herits:.7,spread:16,says:'Bright or dark within the same colour: seal brown and liver chestnut are at the top of it.',paper:['shade'],ours:'A region beside Agouti is known to darken bays. Nobody knows how much, and the shade of chestnuts is open.'},
- {id:'dapples',name:'Dapples',herits:.5,spread:16,says:'Dapples in a dark coat.',paper:[],ours:'No gene known. Feed and season do as much.'},
- {id:'pace',name:'Pace of greying',herits:.57,spread:16,says:'How early a grey turns white.',paper:['greying'],ours:''},
- {id:'flecks',name:'Flecks',herits:.4,spread:16,says:'Rust-coloured flecks in a white coat, far more often with one copy of grey than with two.',paper:['greying'],ours:''},
- {id:'white',name:'White on face and legs',herits:.55,spread:16,says:'More in chestnuts than in bays, more behind than in front.',paper:['white','legs'],ours:'Seven known places in the blood explain half of it. Here they are one number.'}
+ // Bright or dark within the same colour: seal brown and liver chestnut are at the top of it.
+ {id:'dark',name:'Shade',herits:.7,spread:16,paper:['shade'],ours:'A region beside Agouti is known to darken bays. Nobody knows how much, and the shade of chestnuts is open.'},
+ // Dapples in a dark coat.
+ {id:'dapples',name:'Dapples',herits:.5,spread:16,paper:[],ours:'No gene known. Feed and season do as much.'},
+ // How early a grey turns white.
+ {id:'pace',name:'Pace of greying',herits:.57,spread:16,paper:['greying'],ours:''},
+ // Rust-coloured flecks in a white coat, far more often with one copy of grey than with two.
+ {id:'flecks',name:'Flecks',herits:.4,spread:16,paper:['greying'],ours:''},
+ // More in chestnuts than in bays, more behind than in front.
+ {id:'white',name:'White on face and legs',herits:.55,spread:16,paper:['white','legs'],ours:'Seven known places in the blood explain half of it. Here they are one number.'}
 ]
 
 // How much less white a breed wears, on the scale of the shade `white`. Of 38,825

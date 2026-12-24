@@ -3,28 +3,18 @@
 // through, a fallen oak beside the line, a temple on the hill. Each stands once.
 import * as T from 'three'
 import {rand} from '../mesh'
-import {inWater} from '../../content/country'
+import {inWater,riverOf} from '../../content/country'
 import {Kit,L,houseMaterial,lathe,roof,type C,type P} from '../wild-houses'
 import {noise,type Relief} from '../wild-relief'
 import {board,hedge,round_,soft,sweep} from './wings'
+import {tau,turned,limb,fern,lime,pale,oak,fresh,grey,white,iron,brick,dark,straw,gold,yew,ivy,type Lay,type Build,type Mark,type Place} from './place-kit'
+import {kentucky,flathead} from './places-america'
+import {highlands,castelli} from './places-europe'
+import {cherry,deodoro} from './places-far'
+import {flutter} from './banners'
+import {breath} from './wind'
 
-const {sin,cos,PI,abs,hypot,max,min,round}=Math,tau=2*PI
-const lime:C=[.52,.445,.315],pale:C=[.60,.55,.44],oak:C=[.30,.205,.115],fresh:C=[.43,.30,.155],grey:C=[.27,.235,.19],white:C=[.66,.65,.60],iron:C=[.035,.036,.038],brick:C=[.33,.125,.070],dark:C=[.10,.070,.045],straw:C=[.47,.335,.120],gold:C=[.56,.40,.11],yew:C=[.030,.062,.018],ivy:C=[.045,.085,.022]
-// Height of the ground at a place of the thing itself, against the point it stands on.
-type Lay={k:Kit,low:boolean,q:()=>number,at:(x:number,z:number)=>number}
-type Build=(o:Lay)=>void
-const turned=(k:Kit,x:number,z:number,rows:readonly (readonly [number,number])[],n:number,l:number,t:C,edge=.62)=>{const from=k.p.length/3;lathe(k,x,z,rows,n,l,t);soft(k,from,edge)}
-// A limb in space, thick at one end. It ends in a point or a broken stump.
-function limb(k:Kit,p:readonly P[],r0:number,r1:number,n:number,t:C,rough=.12){
- const from=k.p.length/3,ring:P[][]=[];let s:P=[1,0,0]
- for(let i=0;i<p.length;i++){
-  const a=p[max(0,i-1)],b=p[min(p.length-1,i+1)],d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],w=hypot(...d)||1,x=d.map(v=>v/w),e=s[0]*x[0]+s[1]*x[1]+s[2]*x[2];if(!i&&abs(x[0])>.8)s=[0,0,1]
-  const o=i||abs(x[0])<=.8?[s[0]-e*x[0],s[1]-e*x[1],s[2]-e*x[2]]:[-x[2]*x[0],-x[2]*x[1],1-x[2]*x[2]],m=hypot(...o)||1;s=o.map(v=>v/m) as P;const u=[x[1]*s[2]-x[2]*s[1],x[2]*s[0]-x[0]*s[2],x[0]*s[1]-x[1]*s[0]],r=r0+(r1-r0)*i/(p.length-1)
-  ring.push(Array.from({length:n+1},(_,j)=>{const a=j/n*tau,q=r*(1+rough*2*(noise(cos(a)*1.7+i*.6+p[0][0],sin(a)*1.7+i*.35)-.5));return [p[i][0]+q*(s[0]*cos(a)+u[0]*sin(a)),p[i][1]+q*(s[1]*cos(a)+u[1]*sin(a)),p[i][2]+q*(s[2]*cos(a)+u[2]*sin(a))] as P}))
- }
- for(let i=0;i+1<ring.length;i++)for(let j=0;j<n;j++)k.face(ring[i][j],ring[i][j+1],ring[i+1][j+1],ring[i+1][j],L.boards,t,.8+.4*noise(i*1.3,j*.8),[i*.5,j*.2]);const e=ring.at(-1)!,c=p.at(-1)!;for(let j=0;j<n;j++)k.tri(c,e[j],e[j+1],L.cut,[t[0]*1.7,t[1]*1.6,t[2]*1.4],[0,0],[.1,0],[.1,.1]);soft(k,from,.35)
-}
-const fern=(k:Kit,x:number,y:number,z:number,s:number,t:C,q:()=>number,n=9)=>{for(let i=0;i<n;i++){const a=i/n*tau+q(),r=s*(.7+.5*q()),h=s*(.55+.35*q()),w=s*.17,ca=cos(a),sa=sin(a),p=(u:number,o:number):P=>[x+r*u*ca-o*sa,y+h*sin(u*2.3)*1.1,z+r*u*sa+o*ca];for(let j=0;j<3;j++){const u=j/3,v=(j+1)/3,e=w*sin((u*.9+.1)*PI),f=j===2?.01:w*sin((v*.9+.1)*PI);k.face(p(u,-e),p(u,e),p(v,f),p(v,-f),L.plain,t,.75+.5*q())}}}
+const {sin,cos,PI,abs,hypot,max,min,round}=Math
 
 // An oak that came down in some winter, its root plate standing like a wall.
 const fallenOak:Build=({k,low,q,at})=>{
@@ -191,11 +181,11 @@ const parishBuild:Build=({k,low})=>{
 const board_=(k:Kit,z:number,y:number)=>{const o=new Kit();board(o,[[-.62,.10],[-.20,-.16],[.22,-.14],[.42,.12],[.66,.06],[.54,.30],[.34,.42],[.22,.18],[-.12,.14],[-.42,.52]],.05,L.plain,gold);for(let i=0;i<o.p.length;i+=3){k.p.push(o.p[i],y+o.p[i+1],z+o.p[i+2])}k.n.push(...o.n);k.m.push(...o.m);k.c.push(...o.c)}
 export function parish(root:T.Object3D,r:Relief,x:number,v:number,low:boolean){
  let b=r.c.route[0],e=1e9;for(const p of r.c.route){const d=hypot(p[0]-x,p[1]-v);if(d<e){e=d;b=p}}
- const face=Math.atan2(b[0]-x,-(b[1]-v))+.55,cs=cos(face),sn=sin(face),k=new Kit();k.far=low;parishBuild({k,low,q:rand(5),at:()=>0});const y0=min(...[[0,0],[0,14],[0,-16],[7,0],[-7,0]].map(([a,b])=>r.height(x+a*cs+b*sn,-(-v-a*sn+b*cs))))+.25
+ const face=Math.atan2(b[0]-x,-(b[1]-v))+.55,cs=cos(face),sn=sin(face),k=new Kit();k.far=low;parishBuild({k,low,q:rand(5),at:()=>0,water:0,wide:0});const y0=min(...[[0,0],[0,14],[0,-16],[7,0],[-7,0]].map(([a,b])=>r.height(x+a*cs+b*sn,-(-v-a*sn+b*cs))))+.25
  for(let i=0;i<k.p.length;i+=3){const a=k.p[i],b=k.p[i+2],e=k.n[i],f=k.n[i+2];k.p[i]=x+a*cs+b*sn;k.p[i+1]+=y0;k.p[i+2]=-v-a*sn+b*cs;k.n[i]=e*cs+f*sn;k.n[i+2]=-e*sn+f*cs}
  const g=k.geometry(),o=new T.Mesh(g,houseMaterial(.25));o.name='Park · Parish church';o.castShadow=o.receiveShadow=true;g.computeBoundingSphere();o.userData.far=low?700:1100;root.add(o)
 }
-export type Mark={name:string,at:number,side:number,turn?:number,room:number,build:Build,gate?:number,tree?:number,far?:number,tall:number,look?:boolean}
+export type {Mark}
 export const marks:Record<string,readonly Mark[]>={autumn:[
  {name:'Seat round the great oak',at:58,side:14.5,room:6,build:seat,tree:23,tall:2},
  {name:'Fallen oak',at:158,side:-12.5,turn:.22,room:9,build:fallenOak,tall:4},
@@ -233,9 +223,73 @@ export const marks:Record<string,readonly Mark[]>={autumn:[
 type Spot={x:number,v:number,r:number}
 // Along the route: where, and which way it runs there.
 export function along(route:readonly (readonly number[])[],s:number){let i=1;for(;i<route.length-1;i++){const w=hypot(route[i][0]-route[i-1][0],route[i][1]-route[i-1][1]);if(s<=w)break;s-=w}const a=route[i-1],b=route[i],w=hypot(b[0]-a[0],b[1]-a[1])||1,e=route[min(route.length-1,i+6)],f=route[max(0,i-7)],g=hypot(e[0]-f[0],e[1]-f[1])||1;return {x:a[0]+(b[0]-a[0])*min(1,s/w),v:a[1]+(b[1]-a[1])*min(1,s/w),d:[(e[0]-f[0])/g,(e[1]-f[1])/g] as const}}
-export function park(root:T.Object3D,r:Relief,keep:Spot[],solid:{x:number,z:number,w:number,h:number}[],trees:{kind:'olive'|'pine'|'cypress'|'palm'|'scrub',x:number,v:number,h:number}[],low:boolean){
- const {c}=r,list=marks[c.land!]??[];let skin:T.Material|undefined;const placed:{mark:Mark,x:number,v:number}[]=[]
- for(const m of list){
+// The six landscapes whose courses are still being built: the places say in which part of the ride they
+// stand, and the course says where that is today.
+export const places:Record<string,readonly Place[]>={bluegrass:kentucky,alps:flathead,heather:highlands,lavender:castelli,blossom:cherry,jungle:deodoro}
+export type Stood={mark:Mark|Place,x:number,v:number,face:number,s:number}
+// Metres along the ride at every point of the route, and where its fences stand.
+function measured(r:Relief){
+ const R=r.c.route,m=[0];for(let i=1;i<R.length;i++)m.push(m[i-1]+hypot(R[i][0]-R[i-1][0],R[i][1]-R[i-1][1]))
+ const jumps=r.c.g.filter(g=>g.k).map(g=>{let k=0,best=1e9;for(let i=0;i<R.length;i++){const e=(R[i][0]-g.p[0])**2+(R[i][1]-g.p[1])**2;if(e<best){best=e;k=i}}return m[k]})
+ return {total:m[m.length-1],m,jumps,free:(s:number)=>jumps.reduce((n,j)=>min(n,abs(j-s)),1e9)}
+}
+const levelAt=(r:Relief,x:number,v:number)=>r.level[min(r.h.length-1,max(0,round((-v-r.z0)/2.5)*r.nx+round((x-r.x0)/2.5)))]
+// Looks for the ground that suits a place: dry, level, sixty metres of riding away from every fence, clear of
+// everything that stands already, and where a rider sees it coming ahead of him, not when he is abreast of it.
+export function standOf(r:Relief,p:Place,keep:readonly Spot[],w=measured(r)):Stood|undefined{
+ const {c}=r,room=p.room*(p.size??1),q=rand(round(p.part*997)+p.name.length*131+7),want=p.part*w.total,turn=p.turn??0,face=(x:number,v:number,e:{x:number,v:number})=>Math.atan2(e.x-x,-(e.v-v))
+ if(p.ford){
+  const {f,r:river,l}=riverOf(c)!,[which,along_]=p.ford,sg=which?1:-1,cross=sg*f.half;void l
+  for(let i=0;i<14;i++){
+   const s=cross+along_+Math.sign(along_)*3*i,mid=river.centre(s),wide=river.wide(s);let t=mid,turned_=0;if(p.bank!==undefined){const far=which?-1:1;t=mid+far*(wide+p.bank)}
+   const [x,v]=f.at(s,t);if(r.near(x,v)<room+7||keep.some(k=>hypot(k.x-x,k.v-v)<k.r+room*.4))continue
+   // The rider comes down to the ford and has it ahead of him.
+   let k=0,best=1e9;const [a,b]=f.at(cross,0);c.route.forEach((o,i)=>{const e=(o[0]-a)**2+(o[1]-b)**2;if(e<best){best=e;k=i}});const eye=along(c.route,max(0,w.m[k]-78))
+   if(p.across){const e=-Math.sign(along_)||1;turned_=Math.atan2(e*f.e[0],-e*f.e[1])}
+   else if(p.bank===undefined)turned_=face(x,v,eye)
+   else{const [m,n]=f.at(s,mid);turned_=Math.atan2(m-x,-(n-v))+(p.flow?-PI/2:0)}
+   return {mark:p,x,v,face:turned_+turn,s:w.m[k]}
+  }return
+ }
+ if(p.gate){
+  let best=-1e9,at=-1;for(let s=max(60,want-150);s<min(w.total-40,want+150);s+=3){const o=along(c.route,s),a=along(c.route,s-22),b=along(c.route,s+22),bend=1-(a.d[0]*b.d[0]+a.d[1]*b.d[1]),y=r.height(o.x,o.v);let rough=0,wet=0;for(const e of [-1,1])for(const m of [7.5,14,24]){const x=o.x+o.d[1]*e*m,v=o.v-o.d[0]*e*m,h=r.height(x,v);rough=max(rough,abs(h-y)/(m*.12+1));if(h<levelAt(r,x,v)+.4)wet=1;if(m>7.5&&r.near(x,v)<m-2.5)wet+=.3}
+   const g=-max(0,66-w.free(s))*.16-bend*22-rough*1.3-wet*9-abs(s-want)*.006;if(g>best){best=g;at=s}}
+  if(at<0)return;const o=along(c.route,at);return {mark:p,x:o.x,v:o.v,face:Math.atan2(-o.d[0],o.d[1]),s:at}
+ }
+ const [o0,o1]=p.off??[12,30],eyes=p.great?[280,220,160,110,70]:[125,95,68];let best=-1e9,found:Stood|undefined
+ for(let i=0;i<(p.great?2600:1700);i++){
+  const reach=p.great?190:85,s=max(60,min(w.total-30,want+(q()*2-1)*reach)),side=q()<.5?-1:1,off=o0+(o1-o0)*q()**1.4,o=along(c.route,s),x=o.x+o.d[1]*side*off,v=o.v-o.d[0]*side*off,free=w.free(s)
+  const d=r.near(x,v);if(d<max(o0*.86,room*.82+6.6)||free<44&&d<44||keep.some(k=>hypot(k.x-x,k.v-v)<k.r+room*.72))continue
+  const y=r.height(x,v);let lo=y,hi=y,wet=false;for(const m of [.45,.85])for(let j=0;j<8;j++){const a=j*PI/4,X=x+cos(a)*room*m,V=v+sin(a)*room*m,h=r.height(X,V);lo=min(lo,h);hi=max(hi,h);if(h<levelAt(r,X,V)+.45)wet=true}if(wet||hi-lo>(p.great?6.5:3.4))continue
+  // What the rider sees of it on the way: ahead, a little to one side, no hill between.
+  let seen=0;for(const back of eyes){const e=along(c.route,max(0,s-back)),eye=r.height(e.x,e.v)+2.6,dx=x-e.x,dv=v-e.v,l=hypot(dx,dv),a=abs(Math.atan2(dx*e.d[1]-dv*e.d[0],dx*e.d[0]+dv*e.d[1]));let hid=0;for(let j=1;j<9;j++)hid=max(hid,r.height(e.x+dx*j/9,e.v+dv*j/9)-(eye+(y+1-eye)*j/9));seen+=(a>.66?0:1-max(0,a-.34)*1.6-max(0,.09-a)*5)*max(0,1-hid*.35);void l}
+  const e=along(c.route,max(0,s-(p.great?170:85))),g=seen*(p.great?2.2:3)/eyes.length*3-(hi-lo)*(p.great?.55:.95)-max(0,62-free)*.09-abs(s-want)/reach*.8+(p.great?min(9,y-r.height(e.x,e.v))*.30-hypot(x-e.x,v-e.v)*.004:-off*.03)
+  if(g>best){best=g;found={mark:p,x,v,face:face(x,v,e)+turn*(side>0?-1:1),s}}
+ }
+ return found
+}
+// Paths that lead from the ride to a door. The ground is told that people walk there (wild.ts).
+// Who stands where today, for the tests and for whoever takes a picture.
+export const stood=new WeakMap<Relief,readonly Stood[]>()
+export const footpaths=new WeakMap<Relief,{x:number,v:number}[][]>()
+export function park(root:T.Object3D,r:Relief,keep:Spot[],solid:{x:number,z:number,w:number,h:number}[],trees:{kind:'olive'|'pine'|'cypress'|'palm'|'scrub',x:number,v:number,h:number,name?:string}[],low:boolean){
+ const {c}=r;let skin:T.Material|undefined;const placed:Stood[]=[]
+ // `y0` is the height of the ground at the place. The mesh stands on it, so that rain and splash find the foot of its walls.
+ // From afar a plainer build of the same place is drawn, the one that Performance always has.
+ const raise=(m:Mark|Place,x:number,v:number,face:number,q:()=>number,again?:()=>number)=>{
+  const z_=(m as Place).size??1,cs=cos(face),sn=sin(face),y0=r.height(x,v),rv=riverOf(c)!,[s]=rv.f.local(x,v),world=(a:number,b:number)=>[x+(a*cs+b*sn)*z_,v+(a*sn-b*cs)*z_] as const
+  const made=(low:boolean,q:()=>number)=>{
+  const k=new Kit();k.far=low;m.build({k,low,q,at:(a,b)=>(r.height(...world(a,b))-y0)/z_,water:rv.l.strand?0:(rv.r.level(s)-y0)/z_,wide:rv.l.strand?0:rv.r.wide(s)/z_})
+  for(let i=0;i<k.p.length;i+=3){const a=k.p[i]*z_,b=k.p[i+2]*z_,e=k.n[i],f=k.n[i+2];k.p[i]=x+a*cs+b*sn;k.p[i+1]*=z_;k.p[i+2]=-v-a*sn+b*cs;k.n[i]=e*cs+f*sn;k.n[i+2]=-e*sn+f*cs}
+  const g=k.geometry(),mesh=new T.Mesh(g,skin??=houseMaterial(.25));mesh.position.y=y0;mesh.name='Park · '+m.name;mesh.castShadow=mesh.receiveShadow=true;g.computeBoundingSphere();mesh.userData.far=m.far??420;root.add(mesh);return mesh}
+  const fine=made(low,q);if(low)fine.userData.far*=.6;else if(again){const far=made(true,again),near=125+2*m.tall*z_;far.name+=' · afar';far.castShadow=false;far.userData.instead=fine;fine.userData.far=Math.min(near,far.userData.far)}
+  if(m.room){keep.push({x,v,r:m.room*z_});solid.push({x,z:-v,w:m.room*z_*.8,h:m.tall*z_*.6})}
+  return {world,y0,z_}
+ }
+ const flank=(o:{x:number,v:number,d:readonly [number,number]})=>{for(const e of [-1,1])for(let a=8;a<40;a+=5)keep.push({x:o.x+o.d[1]*e*a,v:o.v-o.d[0]*e*a,r:4.5})}
+ // Between the ride and a place the woods stay open, so that it can be seen for longer than a moment.
+ const open=(x:number,v:number,from:{x:number,v:number},great:boolean)=>{for(let i=1;i<(great?9:7);i++)keep.push({x:x+(from.x-x)*i/10,v:v+(from.v-v)*i/10,r:great?9+i*.6:7})}
+ for(const m of marks[c.land!]??[]){
   const o=along(c.route,m.at),q=rand(round(m.at)*7+13);let x=o.x+o.d[1]*m.side,v=o.v-o.d[0]*m.side
   // A destination looks for the best rise near its place: high, dry, away from every other thing.
   if(m.look){
@@ -247,17 +301,39 @@ export function park(root:T.Object3D,r:Relief,keep:Spot[],solid:{x:number,z:numb
     const g=y*.7-fall*1.4-hid*6-l*.02-Number(i>=600)*4;if(g>best){best=g;bx=u;bv=w}
    }x=bx;v=bv}
   // It faces the rider who is still seventy metres away, or stands across the ride.
-  const from=along(c.route,max(0,m.at-(m.look?100:70))),face=m.gate?Math.atan2(-o.d[0],o.d[1]):Math.atan2(from.x-x,-(from.v-v))+(m.turn??0),cs=cos(face),sn=sin(face),y0=r.height(x,v),k=new Kit();k.far=low
-  m.build({k,low,q,at:(a,b)=>r.height(x+a*cs+b*sn,-(-v-a*sn+b*cs))-y0})
-  for(let i=0;i<k.p.length;i+=3){const a=k.p[i],b=k.p[i+2],e=k.n[i],f=k.n[i+2];k.p[i]=x+a*cs+b*sn;k.p[i+1]+=y0;k.p[i+2]=-v-a*sn+b*cs;k.n[i]=e*cs+f*sn;k.n[i+2]=-e*sn+f*cs}
-  const g=k.geometry(),mesh=new T.Mesh(g,skin??=houseMaterial(.25));mesh.name='Park · '+m.name;mesh.castShadow=mesh.receiveShadow=true;g.computeBoundingSphere();mesh.userData.far=(m.far??420)*(low?.6:1);root.add(mesh);placed.push({mark:m,x,v})
-  if(m.room){keep.push({x,v,r:m.room});solid.push({x,z:-v,w:m.room*.8,h:m.tall*.6})}
-  if(m.gate)for(const e of [-1,1])for(let a=8;a<40;a+=5)keep.push({x:o.x+o.d[1]*e*a,v:o.v-o.d[0]*e*a,r:4.5})
-  if(m.tree)trees.push({kind:'olive',x,v,h:m.tree})
-  // Between the ride and a far destination the woods stay open, so that it can be seen for longer than a moment.
-  if(!m.gate)for(let i=1;i<(m.look?9:7);i++)keep.push({x:x+(from.x-x)*i/10,v:v+(from.v-v)*i/10,r:m.look?9+i*.6:7})
+  const from=along(c.route,max(0,m.at-(m.look?100:70))),face=m.gate?Math.atan2(-o.d[0],o.d[1]):Math.atan2(from.x-x,-(from.v-v))+(m.turn??0);raise(m,x,v,face,q);placed.push({mark:m,x,v,face,s:m.at})
+  if(m.gate)flank(o);if(m.tree)trees.push({kind:'olive',x,v,h:m.tree});if(!m.gate)open(x,v,from,!!m.look)
  }
- return placed
+ const list=places[c.land!];if(!list)return placed
+ // The great ones choose first, then what belongs to the water, then the rest in the order of the ride.
+ const w=measured(r),paths:{x:number,v:number}[][]=[],rank=(p:Place)=>p.great?0:p.ford?1:p.gate?2:3
+ for(const p of [...list].sort((a,b)=>rank(a)-rank(b)||a.part-b.part)){
+  const at=standOf(r,p,keep,w);if(!at)continue
+  const {x,v,face,s}=at,seed=round(p.part*7919)+p.name.length*37+3,{world,y0,z_}=raise(p,x,v,face,rand(seed),rand(seed));placed.push(at)
+  if(p.gate){flank(along(c.route,s));continue}
+  for(const [name,a,b,h] of (typeof p.trees==='function'?p.trees(riverOf(c)!.r.wide(riverOf(c)!.f.local(x,v)[0])/z_):p.trees)??[]){const [X,V]=world(a,b);if(r.near(X,V)>8.5&&r.height(X,V)>levelAt(r,X,V)+.4){trees.push({kind:name.startsWith('cypress')?'cypress':'olive',x:X,v:V,h,name});keep.push({x:X,v:V,r:2})}}
+  if(p.ford)for(const back of [35,75,115])open(x,v,along(c.route,max(0,s-back)),false);else for(const back of p.great?[70,120,170,225]:[70,105])open(x,v,along(c.route,max(0,s-back)),!!p.great)
+  if(p.path){
+   // It leaves the ride a little before the place and comes to the door in one easy curve.
+   const [X,V]=world(...p.path),[dx,dv]=world(p.path[0],p.path[1]+1);let k=0,best=1e9;c.route.forEach((o,i)=>{const e=abs(hypot(o[0]-X,o[1]-V));const m=w.m[i],g=e+(m>s?8:0)+max(0,20-w.free(m))*2;if(g<best){best=g;k=i}});const a=c.route[k],l=hypot(a[0]-X,a[1]-V),o=along(c.route,w.m[k]),n=max(4,round(l/1.2)),line:{x:number,v:number}[]=[]
+   for(let i=0;i<=n;i++){const u=i/n,z=1-u,c1=[X+(dx-X)*l*.38,V+(dv-V)*l*.38],c2=[a[0]-o.d[0]*l*.28+(X-a[0])*.30,a[1]-o.d[1]*l*.28+(V-a[1])*.30],f=(j:0|1)=>z**3*[X,V][j]+3*z*z*u*c1[j]+3*z*u*u*c2[j]+u**3*a[j],y=.7*(noise(i*.21+p.part*50,3)-.5);line.push({x:f(0)+y,v:f(1)-y})}
+   if(l<130){paths.push(line);for(let i=2;i<line.length;i+=3)keep.push({x:line[i].x,v:line[i].v,r:2.2})}
+  }
+  if(p.smoke&&!low){const [X,V]=world(p.smoke[0],p.smoke[2]);smoke(root,X,y0+p.smoke[1]*z_,-V,p.name)}
+ }
+ footpaths.set(r,paths);stood.set(r,placed);return placed
+}
+// Smoke over a chimney: a dozen soft clouds that rise, open out and lean with the wind.
+function smoke(root:T.Object3D,x:number,y:number,z:number,name:string){
+ const n=18,g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,1,-1,0,1,1,0,-1,1,0],3));g.setIndex([0,1,2,0,2,3]);g.setAttribute('own',new T.InstancedBufferAttribute(new Float32Array(Array.from({length:n},(_,i)=>i/n)),1));g.instanceCount=n;g.boundingSphere=new T.Sphere(new T.Vector3(x,y+6,z),14)
+ const m=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{clock:flutter,breath,from:{value:new T.Vector3(x,y,z)}},vertexShader:`attribute float own;uniform float clock;uniform vec4 breath;uniform vec3 from;varying vec2 p_;varying vec2 a_;
+  void main(){float u=fract(own+clock*.058),s=fract(own*7.31)*6.28;vec3 c=from+vec3(0.,u*7.2+.3*u*(1.-u),0.);float lean=u*u*4.6+.9*u;c.xz+=breath.xy*lean+.40*u*vec2(sin(s+clock*.5+u*5.),cos(s*1.7+clock*.4+u*4.));
+   vec4 v=viewMatrix*vec4(c,1.);float r=.20+1.55*pow(u,.82),t=s+clock*.12*(own>.5?1.:-1.);v.xy+=r*mat2(cos(t),-sin(t),sin(t),cos(t))*position.xy;gl_Position=projectionMatrix*v;p_=position.xy;a_=vec2(u,s);}`,
+  fragmentShader:`varying vec2 p_;varying vec2 a_;float h_(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}float n_(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h_(i),h_(i+vec2(1.,0.)),f.x),mix(h_(i+vec2(0.,1.)),h_(i+1.),f.x),f.y);}
+  void main(){float r=length(p_),k=n_(p_*1.7+a_.y)*.62+n_(p_*3.9+a_.y*3.)*.38,a=smoothstep(1.,.10,r+.75*(k-.45))*smoothstep(0.,.07,a_.x)*(1.-smoothstep(.35,1.,a_.x))*.34;if(a<.004)discard;gl_FragColor=vec4(vec3(.50,.53,.57)*(.80+.35*k),a);
+  #include <colorspace_fragment>
+  }`})
+ m.userData.emitter=true;const o=new T.Mesh(g,m);o.name='Smoke · '+name;o.renderOrder=7;o.userData.far=420;root.add(o)
 }
 // Every fence stands in a clearing. No trunk within twelve metres of the line a horse takes over the last
 // sixty, and room for the wings, so that no leaf hangs over what they are there to show. The woods add

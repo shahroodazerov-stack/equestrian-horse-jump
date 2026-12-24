@@ -8,16 +8,16 @@ export const loves:readonly Thing[]=[
  {key:'peppermint',name:'peppermints',where:['hand']},
  {key:'apple',name:'apples',where:['hand']},
  {key:'carrot',name:'carrots',where:['hand']},
- {key:'scratch',name:'a scratch in the right place',where:['brush']},
- {key:'rain',name:'standing in the rain',where:['field']},
+ {key:'scratch',name:'being scratched',where:['brush']},
+ {key:'rain',name:'rain',where:['field']},
  {key:'company',name:'company',where:['field','home']},
- {key:'roll',name:'a good roll',where:['field']}
+ {key:'roll',name:'rolling',where:['field']}
 ]
 // `shape` means that the way to the field can show it.
 export const dreads:readonly Thing[]=[
- {key:'bag',name:'an empty feed sack',where:['way'],shape:true},
+ {key:'bag',name:'feed sacks',where:['way'],shape:true},
  {key:'umbrella',name:'umbrellas',where:['way','show'],ride:'crowd',shape:true},
- {key:'water',name:'water on the ground',where:['way','show'],ride:'water',shape:true},
+ {key:'water',name:'puddles',where:['way','show'],ride:'water',shape:true},
  {key:'farrier',name:'the farrier',where:['home']},
  {key:'clippers',name:'the clippers',where:['home']},
  {key:'lorry',name:'the lorry',where:['home','show']}

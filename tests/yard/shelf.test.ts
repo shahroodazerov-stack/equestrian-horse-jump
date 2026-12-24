@@ -42,7 +42,7 @@ const due=dueOf(y,mare)!;assert.equal(barred(y,mare,due.c.at+barredFrom-1),'');a
 
 // --- The night, the name, the first weeks ---------------------------------------------------
 until(()=>shelfOf(y).young.length>0,60);const s=()=>shelfOf(c.state!),f=()=>s().young[0];assert.ok(sound(f().life)&&f().life.dam===keyOf(mare)&&!dueOf(y,mare))
-assert.ok(board().some(t=>t.includes('two of them'))&&board().some(t=>t.includes('looks at her side')),'You are told before it comes, and when it is there');assert.equal(kept(y,y.horses[0],c.season),'foal')
+assert.ok(board().some(t=>t.includes('has foaled'))&&board().some(t=>t.includes('udder filling')),'You are told before it comes, and when it is there');assert.equal(kept(y,y.horses[0],c.season),'foal')
 const n=night(f());assert.ok(n.stood>=12&&n.stood<=143&&f().life.diary.some(e=>e[1]==='stood'&&e[2]===n.stood));const told=story(y,f(),c.season,now());say(told.join('\n'));assert.ok(told.length>=4&&told.every(t=>!/undefined|NaN|\{/.test(t)))
 assert.ok(unnamed(true,'Thalia').includes('Thalia'));assert.equal(nameFoal(c,f().id,'<b>'),false);assert.equal(nameFoal(c,f().id,'  '),false);assert.ok(nameFoal(c,f().id,' Small Hours '));assert.equal(f().name,'Small Hours');assert.equal(papers(y,c.season)[keyOf(f().id)][0],'Small Hours')
 assert.equal(sellYoung(c,f().id),'early','Not from under its dam');if(!inSeasonNow())until(inSeasonNow)
@@ -57,7 +57,7 @@ const offers=pasture(c);assert.ok(offers.length>=2&&offers.every(o=>sound(o.life
 c.cash=60000;const id0=y.nextHorse;assert.equal(spent(()=>assert.equal(buyYoung(c,offers.length-1),'')),offers.at(-1)!.price);assert.equal(s().young.at(-1)!.id,id0);assert.ok(s().young.at(-1)!.life.diary.some(e=>e[1]==='bought'))
 assert.equal(pasture(c).length,offers.length-1);assert.equal(mayMove(c,f().id),'early')
 {const v=valueOf(y,s().young.at(-1)!.life,c.season,now());let got=-spent(()=>assert.equal(sellYoung(c,id0),''));assert.ok(got>0&&got<v,'A dealer has to live too');assert.equal(s().young.length,1);assert.ok(board().some(t=>t.includes('has been sold')))}
-until(()=>ageOf(f().life,now())>=4,300);const l4=f().life;say('At four, brought up by the groom:',JSON.stringify(l4.diary.filter(e=>['learned','backed','balked'].includes(e[1])).map(e=>e[2]??'backed')));assert.ok(l4.diary.some(e=>e[1]==='backed'),'The groom has backed it by now');assert.ok(board().some(t=>t.includes('is four'))&&board().some(t=>t.includes('turned an ear')))
+until(()=>ageOf(f().life,now())>=4,300);const l4=f().life;say('At four, brought up by the groom:',JSON.stringify(l4.diary.filter(e=>['learned','backed','balked'].includes(e[1])).map(e=>e[2]??'backed')));assert.ok(l4.diary.some(e=>e[1]==='backed'),'The groom has backed it by now');assert.ok(board().some(t=>t.includes('is four'))&&board().some(t=>t.includes('is backed')))
 assert.ok(sound(l4)&&l4.trust>30&&l4.sour<15)
 
 // --- Into a box ---------------------------------------------------------------------------------------

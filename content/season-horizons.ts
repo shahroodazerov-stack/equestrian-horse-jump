@@ -38,7 +38,7 @@ export const words:T={
  line:(o,l)=>l==='de'?`${o.seats} reiten am Sonntag. Du bist ${nth(o.you,l)}${o.name?`, ${o.name} hat den letzten Platz`:''}`:`${o.seats} ride on Sunday. You are ${nth(o.you,l)}${o.name?`, ${o.name} has the last place`:''}`,
  back:l=>l==='de'?'Trostspringen am Sonntag für alle, die nicht dabei sind':'Consolation class on Sunday for those who are not in',
  paid:(o,l)=>l==='de'?`${euros(o.won,l)} gewonnen, ${euros(o.cost,l)} hat das Turnier gekostet`:`${euros(o.won,l)} won, the show cost ${euros(o.cost,l)}`,
- duel:(o,l)=>l==='de'?`${o.name} ${o.they}, du ${o.you}`:`${o.name} ${o.they}, you ${o.you}`,
+ duel:(o,l)=>l==='de'?`Gegen ${o.name}: ${o.you} zu ${o.they}`:`Against ${o.name}: ${o.you} to ${o.they}`,
  next:(o,l)=>l==='de'?`${o.city}, ${star(o.stars,l)}, ${o.weeks?o.weeks===1?'nächste Woche':`in ${o.weeks} Wochen`:'diese Woche'}`:`${o.city}, ${star(o.stars,l)}, ${o.weeks?o.weeks===1?'next week':`in ${o.weeks} weeks`:'this week'}`,
  licence:(o,l)=>l==='de'?`${o.have} von 3 guten Runden über 1,30 m für die internationale Lizenz`:`${o.have} of 3 good rounds at 1.30 m for the international licence`,
  rank:(o,l)=>l==='de'?`Platz ${o.gate} der Weltrangliste öffnet ${o.stars}*. Du bist ${o.you?nth(o.you,l):'noch nicht drauf'}`:`World ranking ${o.gate} opens ${o.stars}*. You are ${o.you?nth(o.you,l):'not on it yet'}`,

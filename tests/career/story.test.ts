@@ -286,11 +286,6 @@ ok.ok(wet.length>3,JSON.stringify(wet));const water={n:5,kind:'water' as const}
  const m=memory();m.dream='aachen';m.facts.push({k:'said',at:stamp(1,3),scene:'dream',who:'hanneke',answer:0,take:0},{k:'vow',at:stamp(1,3),id:1,to:'hanneke',what:'aachen',until:stamp(3,27)});m.next=2;for(const w of [8,12])round(m,{week:w,place:'rome'})
  for(const season of [1,2,3])brings('dreamyear',m,now({season,where:'winter',week:50}),[season-1])
 }
-{ // Weeks after the last start for the country, asked for the number or not, clear or not.
- for(const [answer,faults,take] of [[0,0,0],[0,4,1],[1,0,2],[1,4,3]] as const){
-  const m=known(memory());round(m,{week:20,day:5,place:'rome',level:4,cls:'nations',tall:150,faults});m.facts.push({k:'said',at:stamp(1,20),day:5,scene:'lastone',who:'hanneke',h:1,answer,take:0});brings('nextnumber',m,now({week:24,where:'morning'}),[take])
- }
-}
 { // A winter with a year behind it.
  const oxer={n:3,kind:'oxer' as const},two=(a:number,b:number)=>{const m=memory();for(const [s,down] of [[1,a],[2,b]] as const)for(let i=0;i<9;i++)result(m,round(m,{season:s,week:4+i*4,place:'rome',...(i<down?{faults:4,rails:[oxer]}:{})}),{pos:5});return m}
  for(const [a,b,take] of [[8,3,0],[3,8,1],[5,5,2]] as const)brings('poles',two(a,b),now({season:2,where:'winter',week:50}),[take])

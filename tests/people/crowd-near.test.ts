@@ -24,7 +24,7 @@ const eye=new T.PerspectiveCamera(),m=new T.Matrix4(),f=new T.Frustum()
 function lens(from:number[],to:number[],fov:number):Lens{
  eye.fov=fov;eye.aspect=16/9;eye.updateProjectionMatrix();eye.position.fromArray(from);eye.lookAt(to[0],to[1],to[2]);eye.updateMatrixWorld();f.setFromProjectionMatrix(m.multiplyMatrices(eye.projectionMatrix,eye.matrixWorldInverse))
  const planes=new Float32Array(16);f.planes.slice(0,4).forEach((p,i)=>planes.set([p.normal.x,p.normal.y,p.normal.z,p.constant],i*4))
- return {x:from[0],y:from[1],z:from[2],zoom:2.7475/eye.projectionMatrix.elements[5],planes}
+ return {x:from[0],y:from[1],z:from[2],zoom:2.7475/eye.projectionMatrix.elements[5],planes,tall:1080}
 }
 const point=new T.Vector3(),away=(i:number,l:Lens)=>Math.hypot(list[i].x-l.x,list[i].y+.8-l.y,list[i].z-l.z)*l.zoom
 let last=NaN,most=0,slowest=0
@@ -46,10 +46,11 @@ assert(most>.95*near.most);assert.equal(choose(lens([0,6000,0],[1,7000,0],50),ne
 {const t=performance.now();const l=lens([43,2.4,-6],[52,3.6,-8],42);for(let i=0;i<200;i++)choose(l,near.most);const ms=(performance.now()-t)/200;assert(ms<.3,'Choosing takes '+ms.toFixed(2)+' ms');console.log({figures:most,choosing:+ms.toFixed(3),slowest:+slowest.toFixed(2)})}
 // The file.
 const raw=readFileSync('public/crowd/near.bin'),pack=await unpack(raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.length) as ArrayBuffer)
-assert(statSync('public/crowd/near.bin').size<6e6);assert.equal(carrier.length,26);carrier.forEach((c,i)=>assert(c<i))
+assert(statSync('public/crowd/near.bin').size<8e6);assert.equal(carrier.length,26);carrier.forEach((c,i)=>assert(c<i))
 for(const [kind,n] of [['seated',31],['standing',32],['rail',24]] as const)for(let i=0;i<n;i++){
  const q=pack.people.get(kind+i);assert(q,'No figure for '+kind+' '+i);const {shape:s}=q
  assert(s.full.length/3<4200&&s.lite.length<s.full.length*.75,kind+i+' has '+s.full.length/3+' triangles');for(const k of s.full)assert(k<s.n);for(const k of s.lite)assert(k<s.n);assert(s.poses[0]===0)
+ assert(s.far.index.length/3>=300&&s.far.index.length/3<=500&&s.far.n<800,kind+i+' has '+s.far.index.length/3+' triangles far away');for(const k of s.far.index)assert(k<s.far.n);for(let v=0;v<s.far.n;v++)assert(s.far.skin[v*8]<26&&s.far.skin[v*8+3]>=8)
  let tall=0;for(let v=0;v<s.n;v++)tall=Math.max(tall,s.position[v*4+1]/6000-s.floor);assert(tall>1.2&&tall<2.15,kind+i+' is '+tall+' m tall')
 }
 assert.equal(pack.couples.size,8);assert.equal(seatedActs.length,31);assert.equal(standingActs.length,32);assert.equal(railActs.length,24);assert.equal(railKit.length,pairFrom+8);assert.equal(seatedKit.length,28)
@@ -62,5 +63,7 @@ assert.equal(pack.couples.size,8);assert.equal(seatedActs.length,31);assert.equa
  assert(new Set(quiet).size>8,'Everybody sits alike');assert(count(fall,'dismay')>.4&&count(quiet,'dismay')===0);assert(count(clear,'cheer')>.8&&count(clear,'watch')<.2&&count(late,'cheer')<.1)
  assert(all.filter(n=>n.side).length>.5*all.length);for(const n of all)if(n.side)assert.equal(all.filter(q=>q.pair===n.pair).length,2)
  const show=(l:string[])=>Object.entries(l.reduce((a,x)=>{a[x]=(a[x]??0)+1;return a},{} as Record<string,number>)).sort((a,b)=>b[1]-a[1]).slice(0,9).map(([k,v])=>k+' '+v).join(', ')
+ // Nobody may take a pose that their figure has not learned: nothing would be left of them.
+ for(let t=0;t<9000;t+=333){s[0]=3000+t;s[66]=0;s[24]=3;const m_=mood.read(s);for(const n of all){const f=pack.people.get(n.guest.sheet+n.guest.who);if(!f)continue;act(n,s[0]/120,m_,1,o);let sum=0;for(let i=0;i<o.count;i++)if(f.shape.poses[o.pose[i]]>=0)sum+=o.weight[i];assert(sum>.5,n.guest.sheet+n.guest.who+' knows only '+sum.toFixed(2)+' of what they do')}}
  console.log('Waiting:',show(quiet));console.log('A rail:',show(fall));console.log('Clear:',show(clear))
 }

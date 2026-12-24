@@ -105,11 +105,24 @@ def job_poses(kind, i):
 
 def row_of(kind, i):
     """The same line of the wardrobe, dressed as crowd.py dresses it."""
-    if kind == 'job': s = dressed(i + 300, JOBS[i]); s['job'] = i; return s
+    if kind == 'job':
+        s = dressed(i + 300, JOBS[i]); s['job'] = i
+        if i == 0: s['wear'] = plainly(s['wear'], 'joepal_crude_t-shirt_female'); s['wear'] = [dict(name='shoes01', colour=0x4b3323) if isinstance(w, dict) and w['name'].startswith('shoes') else w for w in s['wear']]      # yard boots
+        return s
     if kind == 'seated':
         if i < len(SEATED): return dressed(i, SEATED[i])
         who, head, up = FANS[i - len(SEATED)]; row = list(SEATED[who]); row[6], row[8] = up, head; return dressed(i, row)
-    return dressed(i + (100 if kind == 'standing' else 200), (STANDING if kind == 'standing' else RAIL)[i])
+    s = dressed(i + (100 if kind == 'standing' else 200), (STANDING if kind == 'standing' else RAIL)[i])
+    if kind == 'standing' and 21 <= i <= 28: s['wear'] = plainly(s['wear'])
+    return s
+
+
+def plainly(wear, name='toigo_basic_tucked_t-shirt'):
+    """Whoever works lifts the arms. The polo shirt is sewn double and tears at the sleeve
+    then, so they wear a shirt of one sheet."""
+    return [dict(name=name, colour=w['colour'], push=.004, fold=.004) if isinstance(w, dict) and w['name'] == 'namuhekam_male_polo_shirt' else w for w in wear]
+
+
 # How far from the skin each layer may stand, in metres. The wardrobe was cut for
 # bodies of every size and hangs on ours like something borrowed.
 STAND = dict([(n, .010) for n in ('elvs_crude_t-shirt_male', 'joepal_crude_t-shirt_female', 'namuhekam_male_polo_shirt', 'elvs_ruffle_sleeve_peasant_blouse_1', 'toigo_keyhole_tank_top')] + [('toigo_basic_tucked_t-shirt', .007)] +
@@ -131,12 +144,12 @@ def tailor(p, names):
     for q, name in zip(p.parts, names):
         low = name in TROUSERS; L = STAND.get(name) or TROUSERS.get(name)
         if not L: continue
-        if 'toigo_keyhole_tank_top' in names: L = .021 if 'keyhole' in name else .006 if 'polo' in name else L      # the bib over the shirt
+        if 'toigo_keyhole_tank_top' in names: L = .022 if 'keyhole' in name else .009 if 'tucked' in name else L      # the bib over the shirt
         v = q['v']; d, j = tree.query(v, k=4); w = 1 / (d + .002) ** 2; w /= w.sum(1, keepdims=True); nb = (N[j] * w[..., None]).sum(1); nb /= np.linalg.norm(nb, axis=1, keepdims=True) + 1e-9; gap = ((v[:, None] - B[j]) * N[j]).sum(2); gap = (gap * w).sum(1)
         y = v[:, 1]; sh = near(v, rest['upperarm_l'] + [0, .02, 0], .105) + near(v, rest['upperarm_r'] + [0, .02, 0], .105)
         if low: limit = L * (.42 + .58 * ramp(y, -.02, -.16)) * (1 + .55 * ramp(y, p.floor * .55, p.floor * .92))
         else:
-            tucked = 'tucked' in name; own = L * (.72 if double and name != 'vest' else 1); limit = own * (1 - .55 * np.clip(sh, 0, 1)) * (1 + .35 * np.exp(-((y - waist) / .07) ** 2)) + (0 if tucked else (.034 if 'polo' in name and 'toigo_keyhole_tank_top' in names else .016) * ramp(y, .10, -.06)) + (.006 * ramp(y, .0, -.12) if name in JACKETS else 0)
+            tucked = 'tucked' in name; own = L * (.72 if double and name != 'vest' else 1); limit = own * (1 - .55 * np.clip(sh, 0, 1)) * (1 + .35 * np.exp(-((y - waist) / .07) ** 2)) + (0 if tucked else .016 * ramp(y, .10, -.06)) + (.006 * ramp(y, .0, -.12) if name in JACKETS else 0)
             if name in JACKETS: limit = limit + .012 * near(v, rest['neck_01'] + [.03, .02, 0], .09)     # a collar stands
         # A fold is not made by one point. Neighbours move together, and all sheets by one share.
         _, k = cKDTree(v).query(v, k=min(36, len(v))); share_ = np.minimum(1, limit / np.maximum(gap[k].max(1), 1e-4))
@@ -147,6 +160,31 @@ def tailor(p, names):
         for _ in range(4): inner = .5 * inner + .5 * np.bincount(e[:, 0], inner[e[:, 1]], len(v)) / deg
         shift = shift - (.009 if name in JACKETS else .0065) * np.clip(1.6 * inner - .3, 0, 1)
         q['out'] = nb / (np.linalg.norm(nb, axis=1, keepdims=True) + 1e-9); q['v'] = v + q['out'] * shift[:, None]; q['fold'] = .0022 if 'suit_01' in name or 'elegantsuit01' in name and 'female' not in name else min(q['fold'], .0032 if name in JACKETS else .38 * L)
+
+
+    for q, name in zip(p.parts, names):
+        # A bib and a waistcoat hang from the collar bone. They do not follow an arm that goes up.
+        if name in ('toigo_keyhole_tank_top', 'vest'):
+            for b in ('_l', '_r'):
+                a = [i for i, n in enumerate(p.lib.bones) if n.startswith(('upperarm', 'lowerarm')) and n.endswith(b)]; w = q['W'][:, a].sum(1); q['W'] = q['W'].copy(); q['W'][:, a] = 0; q['W'][:, p.lib.bones.index('clavicle' + b)] += .55 * w; q['W'][:, p.lib.bones.index('spine_03')] += .45 * w
+    tops = [(q, n) for q, n in zip(p.parts, names) if n in STAND]; low = [(q, n) for q, n in zip(p.parts, names) if n in TROUSERS]
+    for q, n in low:
+        for o, m in tops:
+            if 'tucked' not in m: beneath(q, o, .007)
+    bib = next((q for q, n in tops if n in ('toigo_keyhole_tank_top', 'vest')), None)
+    for q, n in tops:
+        if bib is not None and q is not bib: beneath(q, bib, .004, False)
+
+
+def beneath(q, over, room, hem=True):
+    """What another garment covers keeps `room` below it, or it comes through in the next pose."""
+    v, o = q['v'], over['v']; n = q.get('out'); n = normals(v, q['f']) if n is None else n; m = over['out']; tree = cKDTree(o); d, j = tree.query(v, k=6); near_ = d[:, 0] < .05
+    # Only the outer sheet counts, and only where there is cloth on both sides of the place.
+    gap = np.where((normals(o, over['f'])[j] * m[j]).sum(2) > 0, ((o[j] - v[:, None]) * m[j]).sum(2), 9.); gap = gap.min(1); c = (o[j].mean(1) - v); side = c - m[j[:, 0]] * (c * m[j[:, 0]]).sum(1, keepdims=True); inside = near_ & (np.linalg.norm(side, axis=1) < .012)
+    if hem: inside &= v[:, 1] > o[:, 1].min() + .004
+    push = np.where(inside & (gap < 5), np.clip(room - gap, 0, .035), 0.); _, k = cKDTree(v).query(v, k=9)
+    for _ in range(3): push = np.maximum(push, .5 * push + .5 * push[k].mean(1))
+    q['v'] = v - n * push[:, None]
 
 
 def slighter(s):
@@ -266,8 +304,8 @@ def build(data, kind, i, shop, work):
             y = tex[..., :3] @ [.2126, .7152, .0722]; m = np.percentile(y[tex[..., 3] > .5], 60); tex = tex.copy(); tex[..., :3] *= (np.clip(y / m, .02, 3) ** -.5)[..., None]
         hi.append(dict(name=name, v=v, n=n, f=f, uv=q['uv'], W=q['W'], tex=tex, mask=q['mask'], alpha=q['alpha']))
     # Skin that lies close beneath a garment gives way, or it shows through where the cloth creases.
-    under_ = np.vstack([q['v'] for q in hi if q['name'] in STAND or q['name'] in TROUSERS] or [np.full((1, 3), 9.)]); bare = next(q for q in hi if q['name'] == 'skin'); trunk = np.isin(np.array(lib.bones)[bare['W'].argmax(1)], [b for b in lib.bones if b.startswith(('pelvis', 'spine', 'clavicle', 'upperarm', 'thigh'))]); near_ = cKDTree(under_).query(bare['v'])[0]
-    bare['v'] = bare['v'] - bare['n'] * (.008 * np.clip((.018 - near_) / .006, 0, 1) * trunk)[:, None]
+    under_ = np.vstack([q['v'] for q in hi if q['name'] in STAND or q['name'] in TROUSERS] or [np.full((1, 3), 9.)]); bare = next(q for q in hi if q['name'] == 'skin'); trunk = np.isin(np.array(lib.bones)[bare['W'].argmax(1)], [b for b in lib.bones if b.startswith(('pelvis', 'spine', 'clavicle', 'upperarm', 'thigh', 'calf'))]); near_ = cKDTree(under_).query(bare['v'])[0]
+    bare['v'] = bare['v'] - bare['n'] * ((.017 if 'toigo_keyhole_tank_top' in names else .008) * np.clip((.018 - near_) / .006, 0, 1) * trunk)[:, None]
     cover = next((q for q in hi if q['name'] in HATS and 'veil' not in q['name']), None); thatch = next((q for q in hi if q['name'] in HAIR), None)
     if cover and thatch: under(thatch, cover, (h.joint('joint-l-eye') + h.joint('joint-r-eye')) / 2 + [-.085, .02, 0])
     # What blocks light and sight: everything but brows, lashes and thin hair.

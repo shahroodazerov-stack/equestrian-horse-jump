@@ -51,6 +51,15 @@ def calm(c, used):
     return np.where(used[..., None], c, out).clip(0, 255).astype('u1')
 
 
+def distant(z):
+    """The third level: places with their slope, the picture's places, bones, triangles, and one small picture."""
+    from crowd_far import TILE, far, oct16
+    q = far(z); u, first = np.unique(q['F'].ravel(), return_index=True); order = u[np.argsort(first)]; new = np.full(len(q['P']), -1); new[order] = np.arange(len(order)); F = new[q['F']]; P, N, W, uv, K = (q[k][order] for k in ('P', 'N', 'W', 'uv', 'kind'))
+    top = np.argsort(-W, 1)[:, :3]; w = np.take_along_axis(W, top, 1); w /= w.sum(1, keepdims=True); w5 = np.floor(w * 63).astype(int); w5[:, 0] += 63 - w5.sum(1); top = np.where(w5 > 0, top, 0)
+    streams = [np.hstack([np.round(P * UNIT).astype('i2'), oct16(N)[:, None]]), np.hstack([top, w5[:, 1:], K[:, None]]).astype('u1').astype('i1'), np.round(np.clip(uv, 0, TILE) * 64).astype('i2')]
+    tile = calm(q['tile'], q['used']); return dict(far=[len(P), len(F)]), [zlib.compress(b''.join(squeeze(s) for s in streams) + F.astype('<u2').tobytes(), 9), image(tile, 80)]
+
+
 def one(a):
     from crowd_near import lighter
     work, kind, i = a; z = np.load(f'{work}/{kind}-{i:02d}.npz'); full, lite = walk([z['full'], lighter(z)])
@@ -67,7 +76,8 @@ def one(a):
     used = paint(z['uv'], z['full'], 512, 512)[0] >= 0; used = binary_dilation(used, iterations=2); used[471:] = True; colour = calm(z['colour'], used); colour[..., 3] = np.where(used, z['colour'][..., 3], 255)
     q, r = int(os.environ.get('Q', 58)), int(os.environ.get('R', 58)); slope = calm(z['slope'], used).astype('f4'); slope[..., 3] = z['slope'][..., 3]; slope = slope.reshape(256, 2, 256, 2, 4).mean((1, 3)); n = slope[..., :3] / 127.5 - 1; n /= np.linalg.norm(n, axis=2, keepdims=True) + 1e-6; slope = np.dstack([n * 127.5 + 127.5, np.where(slope[..., 3] > 190, 255, 128)]).clip(0, 255).astype('u1')
     parts = [zlib.compress(squeeze(s), 9) for s in streams]; os.environ.get('DEBUG') and print([len(p) for p in parts], len(at), len(P))
-    return dict(kind=kind, who=i, n=len(P), points=len(at), faces=int(len(f)), full=len(full), lite=len(lite), floor=round(float(z['floor']), 4), poses=[str(p) for p in z['poses']]), [zlib.compress(body, 9), image(colour, q), image(slope, r)]
+    more, blobs = distant(z)
+    return dict(kind=kind, who=i, n=len(P), points=len(at), faces=int(len(f)), full=len(full), lite=len(lite), floor=round(float(z['floor']), 4), poses=[str(p) for p in z['poses']], **more), [zlib.compress(body, 9), image(colour, q), image(slope, r)] + blobs
 
 
 def pack(work, out, people):
@@ -86,7 +96,7 @@ def pack(work, out, people):
         z = np.load(f); b = small3(z['turns']).astype('<u4').tobytes(); pairs.append(dict(who=int(f[-6:-4]), of=z['who'].tolist(), quiet=int(z['quiet']), acts=z['acts'].tolist(), at=[at, len(b)])); data.append(b); at += len(b)
     head = json.dumps(dict(poses=names, people=table, pairs=pairs), separators=(',', ':')).encode(); os.makedirs(os.path.dirname(out) or '.', exist_ok=True)
     open(out, 'wb').write(struct.pack('<I', len(head)) + head + b''.join(data)); size = lambda k: sum(r['at'][k][1] for r in table) / 1e6
-    print(f'{len(table)} people, {os.path.getsize(out) / 1e6:.2f} MB: shape and bearing {size(0):.2f}, colour {size(1):.2f}, slopes {size(2):.2f}. {sum(r["full"] for r in table) / len(table):.0f} and {sum(r["lite"] for r in table) / len(table):.0f} triangles, {sum(r["n"] for r in table) / len(table):.0f} vertices each')
+    print(f'{len(table)} people, {os.path.getsize(out) / 1e6:.2f} MB: shape and bearing {size(0):.2f}, colour {size(1):.2f}, slopes {size(2):.2f}, light level {size(3) + size(4):.2f}. {sum(r["full"] for r in table) / len(table):.0f} and {sum(r["lite"] for r in table) / len(table):.0f} triangles, {sum(r["n"] for r in table) / len(table):.0f} vertices each')
 
 
 def splice(work, old, people):

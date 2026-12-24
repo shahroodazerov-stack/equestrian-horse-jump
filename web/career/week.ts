@@ -28,7 +28,7 @@ export function weekPage(c:K.Career,m:Memory,p:Plan,q:Parts):{body:string,action
  const show=here??(stop&&showOf(c.season,stop.show))
  const tired=[...y.horses].sort((a,b)=>a.fresh-b.fresh)[0]
  // Why the show of the plan has to do without you, or you without it.
- const off=d&&d.why?{tired:tr`${tired.name} is at ${Math.round(tired.fresh)} per cent. This week belongs to the field.`,money:tr`The account does not reach that far this week.`,shut:tr`The planned show does not take you yet. This one does.`,horse:tr`None of the horses is ready for that show yet.`}[d.why]:''
+ const off=d&&d.why?{tired:tr`${tired.name} is at ${Math.round(tired.fresh)}% freshness and needs this week off.`,money:tr`Not enough money for the journey this week.`,shut:tr`You cannot enter the planned show yet. This one is open to you.`,horse:tr`None of your horses is ready for the planned show.`}[d.why]:''
  const big=show&&[...classes(show)].filter(k=>!K.classOpen(c,show,k)).sort((a,b)=>b.tall-a.tall||b.purse-a.purse)[0],away=show?show.week-y.week:0
  const way=show?K.trip(c,show,Math.max(1,d?.h.length??1)).cost:0,why=show?reasons(c,p,show.id,m)[0]:''
  const card=show?`<button class="nextshow" data-act="c-show${show.id}"><img alt="" src="./venues/${q.photo(show.place)}.webp"><span class="name"><b>${places[show.place].city}</b><small>${q.flag(places[show.place].flag)}${say(level(show))}</small></span><span class="when"><b>${away?tr`In ${counted(away,'week')}`:tr`This week`}</b><small>${dates(show.week)}</small></span></button>
