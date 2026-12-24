@@ -391,7 +391,9 @@ inline void step(Horse&h,const Aids&a,const Ground&e,const Traits&t){
   // Work that a canter cannot use at this pace any more stretches him into a gallop.
   else if(h.gait==3&&h.speed>7.9f&&h.work>1.45f&&h.hold<120)h.gait=4;
   else if(h.gait==4){if(h.speed<7.3f||(h.speed<8.3f&&h.hold>95))h.gait=3;}
-  else if(h.speed<2.3f-1.4f*K*carried||(h.work<.74f&&h.speed<5.2f)||(h.speed<3.5f&&h.spring<.42f&&h.work<.95f))h.gait=2;
+  // A schooled horse trots as soon as hand and seat hold him and no leg keeps the canter, with
+  // all the spring that he had: that way he goes from the pirouette into the passage.
+  else if(h.speed<2.3f-1.4f*K*carried||(stops>.45f&&h.speed<4.6f)||(h.work<.74f&&h.speed<5.2f)||(h.speed<3.5f&&h.spring<.42f&&h.work<.95f))h.gait=2;
   // The change of lead happens in the moment when no foot is down. It takes a clear
   // word, and enough spring for both ends to change together.
   else if(K>.5f?a.lift*(float)h.lead<-.3f:say*(float)h.lead<-.40f){h.lead=-h.lead;if(h.spring<.40f||h.speed<3.4f)h.crossed=1;}

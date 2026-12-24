@@ -203,17 +203,22 @@ void minds(){
 void weight(){
  const float to=helps(2)||helps(0)?0:clamp(input.lateral,-1,1);
  const float now=(s.height-w.rose)/dt,up=(now-w.heave)/dt,on=(s.speed-w.went)/dt;w.rose=s.height;w.heave=now;w.went=s.speed;
- rider::Move m{};m.pitch=clamp(s.pitch,-.5f,.6f);m.lean=clamp(w.body.lean,-.5f,.5f);
- m.az=clamp(up,-9.f,20.f);m.ax=clamp(on,-9.f,9.f);m.ay=clamp(s.turn*s.speed,-9.f,9.f);
+ // A deep saddle, long stirrups and a hip that swings along take half of it away.
+ rider::Move m{};m.pitch=.45f*clamp(s.pitch,-.5f,.6f);m.lean=clamp(w.body.lean,-.5f,.5f);
+ m.az=.5f*clamp(up,-9.f,20.f);m.ax=.6f*clamp(on,-9.f,9.f);m.ay=clamp(s.turn*s.speed,-9.f,9.f);
  rider::Want q{};q.ahead=to>0?.17f*to:.13f*to;q.side=.08f*s.steer;q.up=w.high;q.grip=1;
  if(!(w.man.mass>0))rider::set(w.man);
  rider::step(w.man,q,m);
+ // The knee rolls in front and the cantle behind bring him back to where he wants to sit.
+ const float out=w.man.ahead-q.ahead;if(size(out)>.10f){const float back=dt*9*(out-(out>0?.10f:-.10f));w.man.ahead-=back;w.man.vx-=w.man.vx*dt*6;}
  w.sat=w.man.ahead>0?w.man.ahead/.17f:w.man.ahead/.13f;s.weight=follow(s.weight,clamp(w.sat,-1,1),12);
 }
 void ride(){
  horse::Horse&b=w.body;const Nature n=nature();horse::Aids a{};
  s.steer=follow(s.steer,clamp(input.steer,-1,1),9);
- a.rein=w.rein;a.up=w.high;a.ahead=helps(2)||helps(0)?0:w.sat>0?.17f*w.sat:.13f*w.sat*(1-.35f*settings[33]);
+ a.rein=w.rein;a.up=w.high;const float sits=clamp(input.lateral,-1,1);
+ // With help he never loses his seat, and what he asks with it is all that arrives.
+ a.ahead=helps(0)?0:helps(2)?(sits>0?.12f:.13f)*sits:w.sat>0?.17f*w.sat:.13f*w.sat*(1-.35f*settings[33]);
  if(helps(0))trained(a);
  else{
   // The hands. Each rein is taken for itself, and a light contact is always there.

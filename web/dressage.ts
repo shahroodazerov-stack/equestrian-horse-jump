@@ -1,4 +1,4 @@
-import {Mark,test,pct,stationary,scoreMark} from '../content/tests'
+import {Mark,test,track,pct,stationary,scoreMark} from '../content/tests'
 import {len} from '../content/courses'
 import {angle,nearest} from './sim'
 import {clip} from './mesh'
@@ -34,7 +34,7 @@ export class Judge{
   let j=nearest(p,u,v,this.j,8),dist=len(p[j],[u,v]),final=len(p.at(-1)!,[u,v])
   const circle=this.revision>=2&&m.name.includes('20 m circle')
   if(circle){
-   const theta=Math.atan2(v-30,u),r=Math.hypot(u,v-30)
+   const theta=Math.atan2(v-30,u),r=Math.hypot(u,v-30)+(this.revision<4?0:10-track)
    if(this.samples&&r>6.6&&r<13.4)this.travel+=angle(theta-this.lastAngle)
    this.lastAngle=theta;this.samples++
    dist=Math.max(dist,Math.abs(r-10))
