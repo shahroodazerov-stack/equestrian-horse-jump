@@ -30,7 +30,7 @@ export function strip(q:Strip):string{
 }
 // One line about the one that is next, and no more.
 function about(q:Strip):string{
- const k=q.next?.k,say=k==='drill'&&q.drill?tr`${q.drill.why}. ${q.drill.need} of ${tries} right: ${lines[q.k!]}.`
+ const k=q.next?.k,say=k==='drill'&&q.drill?tr`${q.drill.why}. With ${q.drill.need} of ${tries} right here, expect ${lines[q.k!]}.`
   :k==='guest'&&q.duel?[tr`One jump-off, ${q.duel.course.g.filter(g=>g.k).length} fences at ${metres(tallOf(q.duel.course))}.`,q.duel.sum?tr`The loser pays the entry in ${q.city}, ${money(q.duel.sum)}.`:tr`The loser puts the poles away.`,q.before&&q.before[0]+q.before[1]?tr`${q.before[0]} : ${q.before[1]} so far.`:''].filter(Boolean).join(' ')
   :k==='line'&&q.line?tr`${high(told(q.line.there,q.line.line).strides)}. ${lineTries} times at ${metres(tallOf(q.line.course))}.`:''
  return say?`<p>${clean(say)}</p>`:''
