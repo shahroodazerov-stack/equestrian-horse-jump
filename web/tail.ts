@@ -296,10 +296,12 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
   const hips=(f:number,delay:number)=>grounded*moving*f*(gait.walk*.20*Math.cos(phase-.7*f-.4*delay)+gait.trot*.11*Math.cos(phase-3.5-1.5*f-.4*delay))
   // Fear presses the dock down between the quarters, pride and effort put it up and
   // the hair falls over the end of it like water.
-  const felt=(f:number,delay:number)=>mood.flag*(1.42*(1-ease((f-.17-.1*delay)/.46))+.26)-mood.clamp*(.95*(1-ease((f-.12)/.34))+.12)
+  const felt=(f:number,delay:number)=>mood.flag*(1.42*(1-ease((f-.17-.1*delay)/.40))+.26*(1-ease((f-.45)/.4)))-mood.clamp*(.95*(1-ease((f-.12)/.34))+.12)
   // Both at once is not twice as high.
   // On ropes the throw of the landing comes by itself out of the croup that shoots up: there the muscle does half.
-  const cast=(f:number,delay:number)=>{const a=thrown(f,delay)*(strings?.5:1),b=felt(f,delay);return a+b*(b>0?1-.75*clip(a/1.3):1)}
+  // And a dock that is carried by the canter already has little room above it: more than level it does not go, and the hair falls from it.
+  const room=1.18-Math.min(.6,carried)
+  const cast=(f:number,delay:number)=>{const a=thrown(f,delay)*(strings?.5:1),x=felt(f,delay),b=x>0?room*Math.tanh(x/room):x;return a+b*(b>0?1-.75*clip(a/1.3):1)}
   for(const {guide:path,line,lag} of strings?bundles.slice(0,1):bundles){
    const drag=Math.max(0,lag)*hang
    let yaw=0,pitch=0
