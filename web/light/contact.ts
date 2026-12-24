@@ -83,15 +83,15 @@ export function grounded(m:T.Material){
 // ---- The capsules ----------------------------------------------------------
 type End={bone:number,at:T.Vector3}
 type Limb={mesh:T.SkinnedMesh,a:End,b:End,r:number}
-// Which bones make one capsule. The first name of a row gives nothing but its name.
-const horse:[RegExp,number?][]=[
+// Which bones make one capsule.
+const horse:[RegExp][]=[
  [/^(Spine|LRibs|RRibs|Chest)$/],[/^(Pelvis|Loin|LHHip|RHHip)$/],[/^(NeckRoot|Neck)$/],[/^(Nape|Poll|Jaw|[LR]Nostril)$/],
  ...['LH','RH'].flatMap(s=>[[RegExp(`^${s}(Upper|Stifle)$`)],[RegExp(`^${s}(Lower|Hock)$`)],[RegExp(`^${s}(Cannon|Fetlock)$`)],[RegExp(`^${s}Foot$`)]] as [RegExp][]),
  ...['LF','RF'].flatMap(s=>[[RegExp(`^${s}(Upper|Elbow|Lower)$`)],[RegExp(`^${s}(Carpus|Cannon|Fetlock)$`)],[RegExp(`^${s}Foot$`)]] as [RegExp][])]
 const rider:[RegExp][]=[[/^(Lumbar|Thorax|Pelvis|Clav[LR])$/],[/^(ThighL|HipL|KneeL)$/],[/^(ThighR|HipR|KneeR)$/]]
 // Lay a capsule through the skin that hangs on these bones: along its longest way,
 // as thick as the skin lies away from that line.
-export function limbs(mesh:T.SkinnedMesh,rows:readonly (readonly [RegExp,number?])[]):Limb[]{
+export function limbs(mesh:T.SkinnedMesh,rows:readonly (readonly [RegExp])[]):Limb[]{
  const p=mesh.geometry.attributes.position,si=mesh.geometry.attributes.skinIndex,sw=mesh.geometry.attributes.skinWeight,names=mesh.skeleton.bones.map(b=>b.name)
  const row=names.map(n=>rows.findIndex(([r])=>r.test(n))),step=max(1,Math.floor(p.count/24000)),sets:{x:number,y:number,z:number,bone:number}[][]=rows.map(()=>[])
  for(let i=0;i<p.count;i+=step){
@@ -119,7 +119,7 @@ const m4=new T.Matrix4(),v3=new T.Vector3()
 const place=(l:Limb,e:End,to:T.Vector4,r:number)=>{
  const {mesh}=l,s=mesh.skeleton
  m4.multiplyMatrices(s.bones[e.bone].matrixWorld,s.boneInverses[e.bone]).multiply(mesh.bindMatrix)
- v3.copy(e.at).applyMatrix4(m4);if(mesh.bindMode==='detached'){}
+ v3.copy(e.at).applyMatrix4(m4)
  to.set(v3.x,v3.y,v3.z,r)
 }
 export function follow(list:readonly Limb[],zenith:number){
@@ -221,8 +221,9 @@ onVenue('contact',({scene,course,low})=>{
  scene.userData.contact=true
  const before=scene.onBeforeRender
  scene.onBeforeRender=(...all)=>{
-  before.apply(scene,all);if(busy)return
-  const [r]=all
+  before.apply(scene,all);const [r,,eye]=all
+  // The distant shadow aims at empty sky, with half of the place put away.
+  if(busy||(eye as T.PerspectiveCamera).far<=1)return
   if(!pair?.parent){
    const body=scene.getObjectByName('Thalia') as T.SkinnedMesh|undefined,suit=scene.getObjectByName('Rider suit') as T.SkinnedMesh|undefined
    if(!body)return

@@ -95,7 +95,7 @@ export function litByPlace(m:T.Material,env:T.Texture,cloudy:boolean){
 type Face={data:Uint16Array,to:T.Matrix4}
 const side=96
 const flat=(x:number)=>T.DataUtils.fromHalfFloat(x)
-// Seven pictures from the middle of the ring: colour before the open sky.
+// Six pictures from the middle of the ring: colour before the open sky.
 function cubeOf(r:T.WebGLRenderer,sc:T.Scene,at:T.Vector3):Face[]{
  const eye=new T.PerspectiveCamera(90,1,.3,1200),target=new T.WebGLRenderTarget(side,side,{type:T.HalfFloatType,colorSpace:T.LinearSRGBColorSpace,minFilter:T.LinearFilter,magFilter:T.LinearFilter})
  const out:Face[]=[]
@@ -212,8 +212,8 @@ onVenue('bounce',({scene,course,low,sun})=>{
  }
  const before=scene.onBeforeRender
  scene.onBeforeRender=(...all)=>{
-  before.apply(scene,all);if(busy||scene.overrideMaterial)return
-  const [r]=all
+  before.apply(scene,all);const [r,,lens]=all
+  if(busy||scene.overrideMaterial||(lens as T.PerspectiveCamera).far<=1)return
   if(!pair?.parent){
    const body=scene.getObjectByName('Thalia');if(!body)return
    pair=body;while(pair.parent&&pair.parent!==scene)pair=pair.parent
