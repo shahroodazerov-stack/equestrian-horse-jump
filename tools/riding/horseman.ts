@@ -45,7 +45,9 @@ export class Horseman{
    const take=phase>.02&&phase<.5&&gait>=3
    this.grip+=clip((take?want:want*.35)-this.grip,-10/120,7/120)
    let l=this.grip,r=this.grip
-   if(turn>.12&&!air&&!gives&&!help.turn){const out=.42*turn,inn=.20*turn;if(inner){r=Math.max(r,inn);l=Math.max(l,out)}else{l=Math.max(l,inn);r=Math.max(r,out)}}
+   if(turn>.12&&!air&&!gives&&!help.turn){
+    // The inner rein opens the turn, and the outer one takes over as he comes round.
+    const still=clip(1.1*turn-s[32]*side/.80),out=.42*turn*(1-.7*still),inn=.20*turn+.55*still;if(inner){r=Math.max(r,inn);l=Math.max(l,out)}else{l=Math.max(l,inn);r=Math.max(r,out)}}
    m[2]=fine(r-l);m[3]=fine((l+r)/2)
    m[4]=air?0:gives?0:-.35*clip(q.gather*1.3-.4)
   }

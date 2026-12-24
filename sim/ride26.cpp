@@ -1421,7 +1421,9 @@ void helped(horse::Aids&a,float wanted){
  }
  if(turns()){a.look=wanted;a.side=.08f*wanted;}
  if(turns()&&turn>.03f){
-  a.hand[out]=max(a.hand[out],.036f*turn);a.hand[in]=max(a.hand[in],.036f*turn);
+  // The inner rein opens the turn, and the outer one takes over as he comes round.
+  const float still=clamp(1.2f*turn-(wanted>0?b.turn:-b.turn)/.65f,0,1);
+  a.hand[out]=max(a.hand[out],.036f*turn*(1-.7f*still));a.hand[in]=max(a.hand[in],.036f*turn+.045f*still);
   // The inner leg bends him and gives back what the turn takes, and little more: the pace stays with the rider.
   const float q=gone(in),lost=clamp((costs(b.speed)-b.work)/.19f+tune.legKeeps,.35f,.9f)*(1-.8f*max(w.hand[0],w.hand[1]));
   if(q>.03f&&q<.16f)a.leg[in]=max(a.leg[in],firm()*lost*turn*45*r/.13f);
@@ -1459,12 +1461,12 @@ void carry(float wanted){
  const float left=clamp(input.collection-.5f*input.stride),right=clamp(input.collection+.5f*input.stride);
  const float sharp=1+.25f*settings[32],hold=firm();
  for(int i=0;i<2;i++){
-  const float to=helps(1)?0:i?right:left;w.hand[i]=follow(w.hand[i],to,to>w.hand[i]?7.f:11.f);
+  const float to=helps(1)?0:i?right:left;w.hand[i]=follow(w.hand[i],to,to>w.hand[i]?12.f:15.f);
   a.hand[i]=.075f*w.hand[i]*sharp*hold;
  }
  a.rein=w.rein-.030f*before;
  // The weight, the seat, and where he looks. The outer leg lies behind the girth.
- s.steer=follow(s.steer,wanted,5.4f*(1-.5f*w.recover)*(.5f+.5f*hold));
+ s.steer=follow(s.steer,wanted,10.f*(1-.5f*w.recover)*(.5f+.5f*hold));
  // The look and the seat tell him where to. Reins and legs are what turns him.
  a.look=tune.lookTurns*s.steer;a.side=tune.seatTurns*s.steer;a.ahead=w.sat>0?.17f*w.sat:.13f*w.sat;a.up=w.high;
  // Two legs that do the same drive. One that does more bends him, and then the outer one goes behind the girth.

@@ -110,7 +110,7 @@ inline void step(Horse&h,const Aids&a,const Ground&e,const Traits&t){
  h.hold=toward(h.hold,both,3);
  h.neck=toward(h.neck,within(both*.00026f*soft,0,.075f),4.5f);
  const float across=h.pull[1]-h.pull[0];
- h.bend=toward(h.bend,within(across*.0052f*(.6f+.4f*soft)+.05f*t.crooked,-.75f,.75f),5);
+ h.bend=toward(h.bend,within(across*.0052f*(.6f+.4f*soft)+.05f*t.crooked,-.75f,.75f),9);
 
  // 2. The legs of the rider. A hind foot can answer while it is about to leave the ground
  // or on its way. While it carries, the push only bothers him.
@@ -131,7 +131,7 @@ inline void step(Horse&h,const Aids&a,const Ground&e,const Traits&t){
  h.wild=toward(h.wild,0,.8f);
  // The ribs give way to a leg: he bends round it, if the outer rein lets him no farther.
  const float girth=(h.yield[0]-h.yield[1]);
- h.rib=toward(h.rib,within(.30f*h.bend-1.05f*girth,-.34f,.34f)*(.6f+.4f*t.supple),6.f);
+ h.rib=toward(h.rib,within(.30f*h.bend-1.05f*girth,-.34f,.34f)*(.6f+.4f*t.supple),10.f);
 
  // 3. The feet. A foot that lands takes with it all that was asked of it in the air.
  const float before=h.phase;if(h.gait>0)h.phase+=h.rate*dt;bool round=h.phase>=1;if(round)h.phase-=1;
