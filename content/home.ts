@@ -1,5 +1,5 @@
-// The training ring at the player's own yard. Lessons, the exercises of the week and
-// the practice round are ridden here, in front of a trainer and nobody else.
+// The training ring at the player's own yard. Lessons, the exercises of the week, the
+// line of the next show, the jump-off against a guest and the practice round are ridden here.
 // This file is the one place that says which courses those are. It changes only
 // where a course stands: route, fences and ids stay, so that saved rides still play.
 import {arc,gate,length,line,type Course,type Gate,type P} from './courses'
@@ -34,7 +34,7 @@ export function freeRide():Course{
 
 // --- who stands here ----------------------------------------------------------------------
 const taught=new Set([...lessons,...formerly].map(c=>c.id))
-const exercise=(id:string)=>/^home-[a-z]+-\d+(-body)?$/.test(id)
+const exercise=(id:string)=>/^(home-[a-z]+-\d+(-body)?|way-.+|duel-\d.*)$/.test(id)
 // Training on the flat ground of a ring. A show, a dressage test, a night class
 // and the open country have places of their own.
 export const atHome=(c:Course)=>!!c.home||c.mode===0&&!c.circuit&&!c.land&&!c.night&&(taught.has(c.id)||exercise(c.id)||c.id===freeId)

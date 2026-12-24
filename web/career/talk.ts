@@ -15,7 +15,7 @@ import {riders,type Memory,type Rider,type Vow,type Who} from './facts'
 import {all,warmth} from './memory'
 import * as R from './rail'
 import {side} from './side'
-import {monday,type Word} from './monday'
+import {loud,monday,weekend,type Word} from './monday'
 import {nearest,read,remember,scene,type Coming,type Effect,type Moment,type Told,type Where} from './story'
 
 export type Host={
@@ -149,8 +149,14 @@ export function talker(h:Host){
    h.store();if(page)h.redraw()
    return html(o)
   },
-  // The Monday after a show. The page may be drawn again, the words stay.
-  monday(){const y=h.life().state!,p=y.past;if(!p)return;if(!mondays.has(p)){mondays.set(p,monday(h.life(),h.memory()));h.store()}return mondays.get(p)},
+  // The first page at home. On the Monday after a show somebody speaks of that show, or
+  // nobody does: a fall or a win first, then a decision that came out of it, then who has
+  // seen it or read about it. The page may be drawn again, the words stay.
+  week(){
+   const c=h.life(),p=c.state!.past,about=weekend(c),scene=(more:Partial<Moment>={})=>html(ask(['morning','plan','letter','market'],more));if(!p||about===undefined)return scene()
+   const heard=()=>{if(!mondays.has(p)){mondays.set(p,monday(c,h.memory()));h.store()}const w=mondays.get(p);return w?short(w.who,[w.text],'rest'):''}
+   return (mondays.has(p)||loud(c,h.memory()))&&heard()||scene({about})||heard()
+  },
   // One line that somebody else has already chosen.
   one:(who:Who,text:string)=>short(who,[text],'rest'),
   // What you ride for, in three sentences.

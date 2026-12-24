@@ -13,6 +13,9 @@
 
 
 
+/* The bar runs across the picture. On a white page it ends with the paper:
+   its dark letters cannot be read on the photograph. */
+.career.full .sheet>.bar{width:100%}
 .career .body{padding-top:0;padding-right:.6rem}
 .duo{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(1.5rem,3.6vw,5rem)}
 .fl{display:inline-block;width:1.62em;height:1.08em;object-fit:cover;outline:1px solid var(--line);outline-offset:-1px;vertical-align:-.14em;margin-right:.6em}
@@ -89,7 +92,7 @@
 .ledger td{padding:.42em .7em .42em 0;color:var(--soft)}
 .ledger td:last-child{text-align:right;padding-right:.2em}
 .ledger tr.me td:last-child{padding-right:.6em}
-.ledger tr.me td{color:var(--ink)}
+.ledger tr.me td{color:var(--white)}
 .aims td{white-space:normal}
 tr.won td{color:var(--white)}
 /* Tables */
@@ -106,7 +109,7 @@ tr.won td{color:var(--white)}
 .career tr.to:hover td,.career tr[aria-selected=true] td{background:var(--tint)}
 .classes2 td{white-space:nowrap;vertical-align:middle}
 .classes2 td b{font-weight:620}
-.classes2 td small{display:block;color:var(--soft)}
+.classes2 td small{display:block;color:var(--soft);white-space:normal}
 .classes2 td:last-child{white-space:normal;max-width:11em;color:var(--soft);font-size:.92em}
 /* A national show has no points to give. */
 .plainly :is(td,th):nth-child(6){display:none}
@@ -114,7 +117,7 @@ tr.won td{color:var(--white)}
 .classes2+p,.classes2~p{margin-top:.9rem}
 .leaders .fl{margin-right:.6em}
 .mates{white-space:normal!important;color:var(--soft);font-size:.92em}
-tr.me .mates{color:var(--ink)}
+tr.me .mates{color:var(--white)}
 .career .stall+.inline{margin-top:1rem}
 .career [role=group]+p{margin-top:.8em}
 .career p .fl{margin:0 .4em 0 .15em}
@@ -189,6 +192,9 @@ tr.me .move{color:inherit}
 @media (max-width:760px),(max-aspect-ratio:10/11){
  .duo,.ring,.ranked{grid-template-columns:minmax(0,1fr);height:auto}
  .career .sheet{gap:.9rem}
+ /* The picture is 17vh high. The page begins where it ends. */
+ .panel.career.wide .sheet{height:83vh;padding-top:.9rem}
+ .career .bar .actions{flex:1 1 0;min-width:0}
  .career header{gap:.3rem 1rem}
  .career header .kicker{flex-basis:100%;order:3}
  .wallet{gap:1.2rem}
@@ -201,7 +207,7 @@ tr.me .move{color:inherit}
  .trails .showrow .far:not(.when){display:none}
  .career.full .body{display:block}
  .classend .duo{grid-template-columns:minmax(0,1fr)}
- .leaders:not(.squads) :is(td,th):nth-child(3),.order :is(td,th):nth-child(3),.world :is(td,th):is(:nth-child(4),:nth-child(6)){display:none}
+ .leaders:not(.squads) :is(td,th):nth-child(3),.order :is(td,th):nth-child(3),.tours :is(td,th):nth-child(3),.world :is(td,th):is(:nth-child(4),:nth-child(6)){display:none}
  .career :is(td,th),.classend :is(td,th){padding-left:.42em;padding-right:.42em}
  .career .ledger td{padding:.42em .4em .42em 0;vertical-align:top}
  .career .ledger td:last-child{white-space:normal}
@@ -232,6 +238,13 @@ tr.me .move{color:inherit}
  .order td:nth-child(2){white-space:normal;max-width:none}
  .order :is(td,th){padding-left:.3em;padding-right:.3em}
 }
+/* Place and purse share one row on every window that lies across. */
+@media (min-width:761px) and (min-aspect-ratio:10/11){
+ .career header{flex-wrap:nowrap;gap:1.5rem}
+ .career header .kicker{flex:1 1 auto;min-width:0;line-height:1.15}
+ .wallet{flex:none;gap:1.6rem}
+}
+@media (max-height:590px) and (min-aspect-ratio:11/10){.career header .kicker{font-size:1.02rem}}
 /* People. What they say stands in the letter of the race cards, what you see
    while they say it stands beside it in the plain one. */
 .talk{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 1.2rem;margin-bottom:1.3rem}
@@ -245,14 +258,17 @@ tr.me .move{color:inherit}
 .sees{color:var(--soft);font-size:.96em}
 .talk .mine{font-size:1.06em;font-weight:500;line-height:1.38;color:var(--soft);padding-left:1.1em;border-left:2px solid var(--white);margin:.7em 0}
 .replies{display:grid;justify-items:start;gap:.15rem;margin:.7em 0 0 -.7em}
-.replies button{text-align:left;padding:.42em .7em;font-size:1.06em;font-weight:500;line-height:1.38}
-.replies button:hover,.replies button:focus-visible{background:var(--white);color:var(--ink);outline:0}
+.replies button{text-align:left;padding:.42em .7em;font-size:1.06em;font-weight:500;line-height:1.38;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.3em}
+.replies button:hover,.replies button:focus-visible{background:var(--white);color:var(--ink);outline:0;text-decoration:none}
 .quiet .says{font-size:1.1em}
 .ridefor{margin:0 0 1.2rem}
 .ridefor>div{display:grid;grid-template-columns:6em minmax(0,1fr);gap:.8em;padding:.48em 0;border-top:1px solid var(--line)}
 .ridefor>div:last-child{border-bottom:1px solid var(--line)}
 .ridefor dt{color:var(--soft)}
 .ridefor dd{margin:0}
+/* Two lists that follow each other are one: no empty box with a double line. */
+.ridefor:has(+.ridefor){margin-bottom:0}.ridefor:has(+.ridefor)>div:last-child{border-bottom:0}.ridefor.ridefor+.ridefor{margin-top:0}
+.nextshow+.ridefor{margin-top:0}.nextshow+.ridefor>div:first-child{border-top:0}
 .nextshow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;width:100%;margin-bottom:.8rem;border-bottom:1px solid var(--line)}
 .nextshow>img{grid-column:1/3;width:100%;aspect-ratio:16/5;object-fit:cover}
 
@@ -276,8 +292,11 @@ tr.me .move{color:inherit}
 .either>i{display:flex;align-items:center;gap:.7em;height:0;margin:.3em 0;font-size:.95em;line-height:1;color:var(--soft)}
 .either>i:before{content:'';flex:1;border-top:1px solid var(--line)}
 @media (min-width:900px) and (min-aspect-ratio:7/5){
- .athome .nextshow{aspect-ratio:16/4.2;margin-bottom:.6rem}
- .athome.full .nextshow{aspect-ratio:16/3.3}
+ .athome .nextshow{margin-bottom:.6rem}
+ .athome .nextshow>img{aspect-ratio:16/4.2}
+ .athome.full .nextshow>img,.weeksathome~.athome .nextshow>img{aspect-ratio:16/3.2}
+ /* Season and rival are one list. */
+ .athome .ridefor:has(+.foe){margin-bottom:0}.athome .ridefor:has(+.foe)>div:last-child{border-bottom:0}.athome .ridefor+.foe{margin-top:0}
  .athome.full .stall{padding-block:.12rem .18rem}
  .athome .nextshow .name b{font-size:1.7em}
  .athome .talk{margin-bottom:.9rem}
@@ -321,8 +340,8 @@ tr.me .move{color:inherit}
 .giving .three td:last-child{text-align:right}
 .giving .ribbon{position:absolute;z-index:2;left:calc(var(--flap) + (100vw - var(--flap))/2);top:50%;width:min(27rem,68vh,calc((100vw - var(--flap))*.78));transform:translate(-50%,-52%);text-align:center}
 .rosette{display:block;width:100%;height:auto;overflow:visible}
-.rosette .place{font-size:74px;font-weight:700;font-stretch:82%;text-anchor:middle;fill:var(--white)}
-.rosette .sash{font-size:25px;font-weight:700;font-stretch:82%;fill:var(--white)}
+.rosette .place{font-size:74px;font-weight:700;font-stretch:82%;text-anchor:middle;fill:#0b0c0d}
+.rosette .sash{font-size:25px;font-weight:700;font-stretch:82%;fill:#0b0c0d}
 .giving .purse{position:absolute;inset:auto 0 -3.4rem;font-size:2rem;font-weight:800;font-stretch:78%;line-height:1;color:var(--white);margin:0 auto;max-width:none}
 #ui[data-enter=in] .giving .ribbon{animation:pinned .5s cubic-bezier(.2,1.2,.35,1) .12s both}
 @keyframes pinned{from{opacity:0;transform:translate(-50%,-60%) scale(1.16)}}
@@ -480,7 +499,7 @@ tr.me .move{color:inherit}
 .stopsofyear,.stopsofyear tbody{display:block;width:100%}
 .stopsofyear tr{display:grid;grid-template-columns:2.4rem minmax(0,15rem) minmax(0,1fr);border-top:1px solid var(--line);align-items:baseline}
 .stopsofyear .chapter{display:block;border:0}
-.stopsofyear .home td:last-child{grid-column:2/-1}
+.stopsofyear .weekoff td:last-child{grid-column:2/-1}
 .stopsofyear .chapter th{display:block;text-align:left;border:0;white-space:normal;background:none;padding:1rem 0 .3rem;font-weight:430}
 .stopsofyear tbody:first-child .chapter th{padding-top:.2rem}
 .stopsofyear .chapter b{font-size:1.3rem;font-weight:700;font-stretch:82%;line-height:1.2;color:var(--white)}
@@ -489,9 +508,9 @@ tr.me .move{color:inherit}
 .stopsofyear td:first-child{width:2.2rem;color:var(--soft);padding-left:.3rem;font-variant-numeric:tabular-nums}
 .stopsofyear td:nth-child(3){white-space:normal}
 .career.full .body>.yearplan{flex:none;align-items:start}
-@media (min-width:761px){.career.full .body>.yearplan{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:clamp(1.4rem,2.8vw,4rem)}.stopsofyear tr{grid-template-columns:2.4rem minmax(0,13rem) minmax(0,1fr)}.yearplan>section:last-child{position:sticky;top:0;max-height:58vh;overflow:auto;scrollbar-width:thin}}
+@media (min-width:761px){.career.full .body>.yearplan{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:clamp(1.4rem,2.8vw,4rem)}.stopsofyear tr{grid-template-columns:2.4rem minmax(0,14.8rem) minmax(0,1fr)}.yearplan>section:last-child{position:sticky;top:0;max-height:58vh;overflow:auto;scrollbar-width:thin}}
 .stopsofyear td small{margin-left:.6rem;color:var(--soft)}
-.stopsofyear .home td{padding-block:.16rem;color:var(--soft);font-size:.94em}
+.stopsofyear .weekoff td{padding-block:.16rem;color:var(--soft);font-size:.94em}
 .stopsofyear .done td{color:var(--soft)}
 .stopsofyear .to{cursor:pointer}
 .yearplan .venue{display:block;width:100%;aspect-ratio:16/6;object-fit:cover;margin-bottom:.7rem}

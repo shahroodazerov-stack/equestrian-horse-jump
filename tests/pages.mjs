@@ -118,7 +118,7 @@ async function sound(p,name){
  })
  assert.deepEqual(bad,[],name)
 }
-async function reach(p,name){
+async function reach(p,name,again=2){
  // What is folded away counts as well.
  await p.evaluate(()=>document.querySelectorAll('#ui details').forEach(d=>d.open=true))
  await p.evaluate(()=>document.activeElement?.blur())
@@ -149,6 +149,12 @@ async function reach(p,name){
   }
  }
  const missed=await p.evaluate(seen=>[...document.querySelectorAll('#ui [data-n]')].filter(e=>!e.dataset.n.startsWith('new')&&!seen.includes(e.dataset.n)).map(e=>e.textContent.trim().slice(0,24)||e.outerHTML.slice(0,60)),[...seen])
+ // A page may go on by itself while it is walked, as when the probe has found the foal: some of what
+ // was counted is gone then, and what stands there now is walked from the start.
+ if(missed.length&&again&&await p.evaluate(all=>document.querySelectorAll('#ui [data-n]:not([data-n^=new])').length<all,all)){
+  await p.evaluate(()=>document.querySelectorAll('#ui [data-n]').forEach(e=>delete e.dataset.n))
+  return reach(p,name,again-1)
+ }
  assert.deepEqual(missed,[],name+': out of reach of the arrows')
 }
 // Pages and the way to each from the main menu.
