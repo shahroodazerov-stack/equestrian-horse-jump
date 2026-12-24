@@ -16,6 +16,7 @@ import {feed} from '../barn/feed'
 import {groom} from '../barn/groom'
 import {hang,type Hanging} from '../barn/hung'
 import type {Hand} from '../barn/input'
+import {faceLight} from '../barn/key'
 import {lead} from '../barn/lead'
 import {meeting,type Meeting} from '../barn/meet'
 import {openHand} from '../barn/palm'
@@ -38,13 +39,17 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
  const [set]=await Promise.all([stage(r,models,idle,quality),loadThings()])
  let stall:Box|undefined,things:Hanging|undefined,horse:Loose|undefined,meet:Meeting|undefined,work:Work|undefined,guest:Guest|undefined,narrow=false
  let clock=0,walked=0,way:Way='in',reads=0,reading=false,shown=0,cut=true,pointed:Hung|undefined
- const others=row(set),lamp=lantern();let sky:Hour={at:13,wet:0},puss:Cat|undefined,called=false,over=false
+ const others=row(set),lamp=lantern(),face=faceLight(set);let sky:Hour={at:13,wet:0},puss:Cat|undefined,called=false,over=false
  // How strong the sun is on the floor: long in the morning and in the evening.
  const beams=(d:ReturnType<typeof daylight>)=>puss?.light(d.sun,(1-.86*sky.wet)*clip((d.sun[0]-.5)*1.6)*(.24+.55*clip(1.05-d.from[1])))
  const palm=openHand(set.world),was={x:0,y:0},ray=new T.Raycaster(),lens:Lens={from:V(),to:V(),fov:33,open:.016,bright:1.4},hand={x:0,y:0,on:false,down:false};let speed=0,sharp=3
  // What has been heard already, so that nothing sounds twice.
  const heard={bolt:0,blew:0,itched:false,sniff:0,given:'',munch:0,free:false,came:false}
- const shine=(h:Hour)=>{sky=h;const d=daylight(h,guest?.week);set.shine(d);lamp.burn(d.lamp);beams(d)}
+ const shine=(h:Hour)=>{
+  sky=h;const d=daylight(h,guest?.week);set.shine(d);lamp.burn(d.lamp);beams(d)
+  // Who looks over the door stands in the light of the aisle. Work has its own.
+  if(stall&&guest&&!work)face.on(stall,h,guest.week,guest.look.coat??'bright');else face.off()
+ }
  // The cat comes when everything else is there. A phone held upright does not see that far.
  function call(){
   called=true;void loadCat().then(async m=>{if(over)return;const c=puss=cat(set,m);if(stall)c.face(stall);beams(daylight(sky,guest?.week));await set.ready().catch(()=>{});if(!over)c.shown()}).catch(()=>{})
@@ -54,9 +59,9 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
  // left and the wall with everything on the right.
  function stand():Lens{
   const [w,h]=size(),a=w/h,b=stall!
-  if(narrow){const fov=52,near=clip(.60/(Math.tan(fov*PI/360)*a),1.7,3.4);return {from:b.at(-.10,1.60,near+.45),to:b.at(.02,1.30,.2),fov,open:.009,bright:1.42}}
+  if(narrow){const fov=40,near=clip(.60/(Math.tan(fov*PI/360)*a),1.9,4.2);return {from:b.at(-.42,1.62,near+.55),to:b.at(.06,1.36,.2),fov,open:.011,bright:face.lens}}
   // The narrower the picture, the farther back.
-  const far=mix(3.35,2.75,clip((a-1.25)/.75));return {from:b.at(-.62,1.60,far),to:b.at(.47,1.47,.15),fov:mix(41,36,clip((a-1.25)/.75)),open:.010,bright:1.42}
+  const far=mix(3.35,2.92,clip((a-1.25)/.75));return {from:b.at(-.92,1.60,far),to:b.at(.54,1.47,.15),fov:mix(33,27.5,clip((a-1.25)/.75)),open:.013,bright:face.lens}
  }
  function view(dt:number,calm:boolean){
   const at=stand(),b=stall!,long={in:2.9,left:1.5,right:1.5,back:1.0}[way];walked=calm?long:Math.min(long,walked+dt)
@@ -102,7 +107,7 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
  }
  async function begin(kind:Hung,say:(key:string)=>void,treats=true){
   if(!horse||!guest)return
-  void treats;hear?.still();const g=guest,l=horse,m=g.mood.manner;clear();shown=0;palm.hold(V(),0,set.camera);if(!collar()){
+  void treats;hear?.still();set.shine(daylight(sky,guest.week));face.off();const g=guest,l=horse,m=g.mood.manner;clear();shown=0;palm.hold(V(),0,set.camera);if(!collar()){
    // Buckled for this head.
    const c=thing('collar',leather());c.traverse(o=>{if(o instanceof T.Mesh)o.geometry=l.bent(o.geometry,true)});l.head.add(c)
   }
@@ -186,6 +191,6 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
   // The hand goes down. What was done so far is what was done.
   stop():Deed|undefined{if(!work||work.over)return undefined;work.over=1e-3;palm.hold(V(),0,set.camera);return work.scene.begun?work.scene.deed():undefined},
   draw(){const [w,h]=size();if(work)work.scene.draw(w,h,cut);else set.draw(lens,w,h,cut);cut=false},
-  dispose(){over=true;clear();others.dispose();puss?.dispose();lamp.dispose();drop();palm.dispose();set.dispose();restThings()}
+  dispose(){over=true;clear();others.dispose();puss?.dispose();lamp.dispose();face.dispose();drop();palm.dispose();set.dispose();restThings()}
  }
 }

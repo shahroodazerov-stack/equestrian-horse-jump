@@ -39,7 +39,8 @@ export function greeting(b:Box,m:Manner,you:T.Vector3,t:number):Wish{
  const wall=b.at(-1.1,1.1,-1.9),smell=.5*ease((t-1.8)/.8)*(1-ease((t-3.4)/1.2))
  if(m.door==='comes')
   // The nose comes over the door and on towards you, both ears in front of it.
-  return {place,heading,look:wall.lerp(you,u),heed:.70,level:mix(-.35,mix(.02,.30,m.lively),u),reach:b.at(-.06+.02*Math.sin(t*.7),1.52+.03*Math.sin(t*.9),1.04),near:.92*u,hark:u<.4?[you,undefined]:[you,you],flare:smell}
+  // It takes in who that is with the nose far out, and then stands and looks.
+  return {place,heading:heading+.08*u,look:wall.lerp(you,u),heed:.66,level:mix(-.35,mix(.20,.34,m.lively),u),reach:b.at(.04+.02*Math.sin(t*.7),1.50+.03*Math.sin(t*.9),.98),near:mix(.52,.86,2*smell)*u,hark:u<.4?[you,undefined]:[you,you],flare:smell}
  if(m.door==='looks')
   // The head goes up behind the door. It has seen you, and that will do.
   return {place,heading,look:wall.lerp(you,u),heed:.62,level:mix(-.40,mix(.15,.50,m.lively),u),reach:b.at(.2,1.5,.3),near:0,hark:[you,u>.7?you:undefined],flare:smell}
