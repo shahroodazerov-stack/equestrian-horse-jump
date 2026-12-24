@@ -54,7 +54,7 @@ export function because(w:Why,q:Names,l:Lang):string{
   case 'surface':return de?`${w.sand?'Sand':'Gras'}. Darauf war ${q.horse(w.h)} in ${w.clear} von ${w.of} Prüfungen null, auf ${w.sand?'Gras':'Sand'} in ${w.clear2} von ${w.of2}.`:`${w.sand?'Sand':'Grass'}. ${q.horse(w.h)} was clear in ${w.clear} of ${w.of} classes on it, on ${w.sand?'grass':'sand'} in ${w.clear2} of ${w.of2}.`
   case 'back':return w.pos===1?de?'Hier hast du schon einmal gewonnen.':'You have won here before.':de?`Hier warst du schon einmal auf Platz ${count(w.pos,l)}.`:`You have been ${nth(w.pos)} here before.`
   case 'near':if(w.km<30)return de?'Zu Hause, ohne Fahrt.':'At home, no journey.';return de?`Nur ${w.km} Kilometer weit.`:`Only ${w.km} km away.`
-  case 'indoor':return de?'Halle. Kurze Linien und enge Wendungen.':'Indoors. Short lines and tight turns.'
+  case 'indoor':return de?'Halle. Kurze Linien und enge Wendungen.':'Indoors, with short lines and tight turns.'
   case 'purse':return de?`${w.fee}\u00a0€ Nenngeld für alles, und zwölf Plätze verdienen.`:`€${w.fee} to enter everything, and twelve places are paid.`
   case 'big':return de?`Das größte Turnier, für das du in diesen Wochen nennen kannst.`:`The biggest show you can enter in these weeks.`
   case 'country':return de?'Gelände, einmal im Jahr.':'Cross-country, once a year.'

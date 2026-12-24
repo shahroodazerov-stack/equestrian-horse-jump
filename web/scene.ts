@@ -56,8 +56,9 @@ export async function gameView(canvas:HTMLCanvasElement){
  let sc:T.Scene,land:ReturnType<typeof venue>,actor:ReturnType<typeof pair>,course:Course,horse=-1,low=false,fitted=-1
  let reflection:ReturnType<typeof waterMirror>
  const rival=ghost()
- const prepareGhost=()=>rival.prepare(sc,lightModel||model,course)
- const showGhost=(s?:Float32Array,player?:Float32Array,turn?:number)=>rival.show(sc,lightModel||model,course,s,player,turn)
+ // `who` is somebody who rides at your home, and `taken` the coat of your own horse.
+ const prepareGhost=(who?:Parameters<typeof rival.prepare>[3],taken?:string[])=>rival.prepare(sc,lightModel||model,course,who,taken,land.indirect)
+ const showGhost=(s?:Float32Array,player?:Float32Array,turn?:number)=>rival.show(sc,lightModel||model,course,s,player,turn,camera.position)
  let banks:ReturnType<typeof crosslight>|undefined
  let canopy:ReturnType<typeof cover>|undefined
  let restoreIndirect:(()=>void)|undefined

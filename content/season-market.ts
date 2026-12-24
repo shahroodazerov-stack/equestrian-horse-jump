@@ -89,7 +89,7 @@ export type Reply='yes'|'counter'|'last'|'no'|'gone'
 export function offerText(r:Reply,sum:number,l:Lang=tongue()):string{
  const de=l==='de',s=euro(sum,l)
  return r==='yes'?de?`Handschlag bei ${s}.`:`You shake hands at ${s}.`:r==='counter'?de?`„${s}, und der Halfter ist dabei.“`:`“${s}, and the head collar is yours.”`:r==='last'?de?`„${s}. Darunter bleibt es hier.“`:`“${s}. Below that it stays here.”`
-  :r==='no'?de?'Zu wenig. Der Preis bleibt.':'That’s too low, the price stays.':de?'Das Pferd geht zurück in die Box. Hier wird dir keins mehr verkauft.':'The horse goes back to its box. It is no longer for sale to you.'
+  :r==='no'?de?'Zu wenig. Der Preis bleibt.':'That’s too low, the price stays.':de?'Das Pferd geht zurück in die Box. Hier wird dir keins mehr verkauft.':'They will not sell you this horse any more.'
 }
 // --- And in May --------------------------------------------------------------------------
 export function outText(f:Flaw,horse:string,l:Lang=tongue()):string{
