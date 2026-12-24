@@ -1498,10 +1498,12 @@ void carry(float wanted){
   -1.6f*s.lookHow*(1-.6f*s.pace)-.8f*sq(1-s.tank)+(s.mode==2&&s.target>3?1.f:0.f)-(helps(0)&&s.target<b.gait?2.f:0.f);
  t.crooked=straight*(clamp(w.crooked/tune.crooked,-1,1)*(1.4f-.5f*s.tank)+.7f*w.aside+.5f*home*over*(1-.5f*s.trust));
  const horse::Ground e={s.grip,hill,min(1.f,w.deep+.8f*water)};
- const int was=b.gait,lead=b.lead;const float phase=b.phase;
+ const int was=b.gait,lead=b.lead;const float phase=b.phase,work=b.work;
  // Short and quick strides, before a fence and after it, are strides of the same body.
  const float own=b.rate,now=own*w.pulse,part=2.5f*dt/(1+2.5f*dt);
  b.rate=now;horse::step(b,a,e,t);b.rate=own+(b.rate-now+part*(now-own)); // his own beat goes on underneath
+ // With the fence right in front of him he leaves the ground as he came to it, and changes nothing any more.
+ if(s.left>=0&&s.left<.5f&&was>=3&&(b.gait<was||b.lead!=lead)){b.gait=was;b.lead=lead;b.work=max(b.work,work);}
  w.pace=mix(w.pace,b.speed,3.5f*dt);
  w.rounded=b.phase<phase;
  // What throws him out of his stride: a stumble, a short one before the fence, a fright.
