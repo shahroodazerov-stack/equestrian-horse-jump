@@ -27,7 +27,7 @@ try{
  await p.goto((process.env.BASE||'http://127.0.0.1:5197/')+'?graphics=gl');await p.waitForSelector('.home');lap('the game is open')
  await p.evaluate(`(async()=>{const own=f=>performance.getEntriesByType('resource').map(e=>e.name).find(u=>u.split('?')[0].endsWith(f))??f;window.s=(await import(own('/web/app/state.ts'))).app;window.w=await import(own('/web/career/watch/watch.ts'));window.fv=(await import(own('/web/present.ts'))).firstView;s.disk.career=${saved};const n=document.createElement('button');n.dataset.act='career';document.querySelector('.home nav').append(n);n.click()})()`)
  await p.waitForSelector('[data-act=c-ride]');lap('the page before the start')
- const button=o.page?'[data-act=c-watch]':''
+ const button=o.page?'[data-act=watch-lead]':''
  await p.evaluate(`window.t1=performance.now();if(!${!!button})w.prepare(s.disk.career)`)
  await p.waitForFunction('w.ready(s.disk.career)');lap('found: '+JSON.stringify(await p.evaluate('w.ready(s.disk.career)'))+' after '+Math.round(await p.evaluate('performance.now()-t1') as number)+' ms')
  if(button){await p.waitForSelector(button);await p.screenshot({path:out+'page.png'})}
