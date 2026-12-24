@@ -49,32 +49,47 @@ export function ridden(m:Mood,s:Float32Array,version:number,free:number,t:number
  // The middle of the frame is how this horse goes when nobody asks for more.
  // One who fights the hand is hollow and not long, though the core calls both strung out.
  const f=s[Aid.Frame],round=w*smooth((f-.50)/.38),long=w*smooth((.44-f)/.36)*(1-.85*smooth(s[Aid.Against]*1.3)),heavy=w*smooth(s[Aid.Forehand]*1.4),hang=w*clip(s[Aid.Hang],-1,1),cross=free*(.35+.65*go)*smooth(s[Aid.Against]*1.05),flow=w*smooth(rhythm(s,events))
- add(m,round,{neck:.215,head:-.42,chest:.014,up:-.004,pitch:.009,tuck:.205,sink:.074,arch:.014,step:.42,under:.075,bounce:.05,crest:.034,flag:.40})
+ // The bound of the canter: how high he stands over the ground just now, -1 to 1, from the core
+// itself (state[16] less state[17]). What goes into the croup alone cannot pull a foreleg out.
+ const canter=s[6]>=3,high=clip((s[16]-s[17])/.075,-1,1)
+ // Collected. The croup is let down between two bent hocks and springs up out of them, the tail
+ // stands off it in one quiet arch.
+ add(m,round,{neck:.215,head:-.42,chest:.014,up:-.009,pitch:.009,tuck:.245,sink:.104-.034*high,arch:.014,step:.60,under:.085,bounce:.05,crest:.034,flag:.80})
  ears(m,-.18*round)
- add(m,long,{neck:-.235,head:.235,chest:-.026,up:-.012,pitch:-.014,tuck:-.100,sink:-.014,arch:-.006,step:-.24,under:-.075,bounce:-.34,crest:-.010,clamp:.45})
- // Every forefoot that comes down drives him a little farther into the ground.
- const thud=s[6]>=3?.5-.5*Math.cos(phase-.7):.5-.5*Math.cos(2*phase-.4)
- add(m,heavy,{neck:-.265-.035*thud,head:.115,chest:-.056-.014*thud,up:-.020,pitch:-.038-.030*thud,tuck:-.050,sink:-.022-.020*thud,step:-.30,under:-.030,bounce:-.24,crest:-.006,clamp:.30*(1-thud),flag:.42*thud})
+ // Strung out. No spring in him: he lies flat and low over the ground, hind feet trail and are
+ // hardly picked up, the tail hangs straight down and does nothing.
+ add(m,long,{neck:-.235,head:.235,chest:-.030,up:-.040,pitch:-.010,tuck:-.115,sink:-.004+.055*high,arch:-.006,step:-.30,under:-.12,bounce:-.28,crest:-.010,clamp:.58,lilt:-.45})
+ m.curl[0]-=.55*long;m.curl[2]-=.55*long
+ // On the forehand. Every forefoot that comes down drives him a little farther into the ground and
+ // the croup is thrown up over it: from behind a rump that knocks against the rider's back.
+ const thud=canter?.5-.5*Math.cos(phase-1.30):.5-.5*Math.cos(2*phase-.4)
+ add(m,heavy,{neck:-.265-.035*thud,head:.115,chest:-.050-.014*thud,up:-.066,pitch:-.050-.030*thud,tuck:-.050-.030*thud,sink:-.028-.040*thud,step:-.30,under:-.030,bounce:-.10,crest:-.006,clamp:.60*(1-thud),flag:.40*thud})
  // Above nought to the right. The neck bends the other way, the quarters swing out behind it.
  const g=Math.sign(hang)*Math.abs(hang)**1.15
- add(m,g,{bank:.125,bend:.31,face:.10,tilt:.13,swing:-.125,yaw:-.075,roll:.055})
+ add(m,g,{bank:.128,bend:.31,face:.10,tilt:.13,swing:-.140,yaw:-.085,roll:.060})
  add(m,Math.abs(g),{neck:-.035,head:.055,jaw:.14,step:-.08})
  m.ears[g>0?1:0]-=.35*Math.abs(g)
  if(cross){
   // The jaw is never still. Two slow beats that do not fit each other.
-  const work=.62+.38*Math.sin(5.1*t+1.3*Math.sin(1.9*t)),side=Math.tanh(1.8*Math.sin(2.3*t+.8*Math.sin(.71*t)))
-  add(m,cross,{neck:.285,head:.33+.05*work,chest:.022*(1-round),up:-.012,pitch:.012*(1-round),tuck:-.125,arch:-.020,crest:-.040,jaw:.55+.35*work,step:.12,under:-.060,bounce:-.10,clamp:.35,white:.45,nostril:.35,bend:.055*side,face:.12*side,tilt:-.12*side,swing:-.045*side,yaw:-.03*side})
+  const work=.62+.38*Math.sin(5.1*t+1.3*Math.sin(1.9*t)),side=Math.tanh(3.2*Math.sin(2.3*t+.8*Math.sin(.71*t)))
+  // He carries his head where the hand cannot reach it: poll and ears stand beside the head of
+  // his rider, first on one side and then on the other. Behind him the hind legs are short and quick.
+  add(m,cross,{neck:.420,head:.30+.05*work,chest:.022*(1-round),up:-.012,pitch:.012*(1-round),tuck:-.125,arch:-.020,crest:-.040,jaw:.55+.35*work,step:.30,under:-.075,bounce:-.10,white:.45,nostril:.35,bend:.42*side,face:.24*side,tilt:-.18*side,swing:-.045*side,yaw:-.03*side})
   // The tail goes round and round. It stops for a moment and begins again.
-  m.swish+=cross*(1.05*Math.sin(8.3*t+.9*Math.sin(2.1*t))*(.45+.55*smooth(.5+.9*Math.sin(1.3*t))));ears(m,-1.0*cross)
+  const wring=8.3*t+.9*Math.sin(2.1*t),hard=.62+.38*smooth(.5+.9*Math.sin(1.3*t))
+  m.swish+=cross*1.55*hard*Math.sin(wring);m.flag+=cross*hard*(.30+.38*Math.cos(wring));m.clamp+=cross*hard*Math.max(0,-.45*Math.cos(wring));ears(m,-1.0*cross)
  }
- // The hand. .5 is a rein that is held and says nothing.
+ // The hand. .5 is a rein that is held and says nothing. A hard one bends him from the withers:
+ // the head comes out beside the leg of the rider, low, and the body goes on straight.
  const hardL=smooth((held-.50)/.50),hardR=smooth((right-.50)/.50),one=hardL-hardR,both=Math.min(hardL,hardR),lost=w*smooth((.42-Math.max(held,right))/.42)
- add(m,free*one,{bend:.105,face:.205,tilt:-.055})
- add(m,free*Math.abs(one),{head:-.055,jaw:.20,neck:.012})
+ add(m,free*one,{bend:.44,face:.34,tilt:-.10,swing:.030})
+ add(m,free*Math.abs(one),{head:-.055,jaw:.20,neck:-.030})
  add(m,free*both,{neck:.065,head:-.135,jaw:.24,chest:.012,step:.06})
  add(m,lost,{neck:-.055,head:.105})
  const spring=.5+.5*Math.cos((s[6]>=3?1:2)*phase+.6)
- add(m,flow,{neck:.050+.02*spring,head:.02,up:-.004*round,pitch:0,step:.34*(1-.4*round),bounce:.21*(1-.95*round),flag:.48,nostril:.20,lid:-.12,tuck:.03,swish:.30*Math.sin(phase+.4)});ears(m,.85*flow)
+ // Back and quarters swing through, and the tail goes with them from one side to the other, once in
+ // every stride and as even as a bell.
+ add(m,flow,{neck:.050+.02*spring,head:.02,up:-.004*round,pitch:0,step:.34*(1-.4*round),bounce:.10*(1-.95*round),flag:.60*(1-.3*round),nostril:.20,lid:-.12,tuck:.03,swish:1.05*Math.sin(phase+.4),roll:.040*Math.sin(phase-.6),yaw:-.030*Math.sin(phase-.2)});ears(m,.85*flow)
  // Over the fence: who does not let go of the reins catches him in the mouth. The neck cannot
  // go out, so the back goes down and the hind legs drop after it.
  // It ends at the landing: what he takes up there is a rein again.
@@ -151,4 +166,4 @@ export function answer(m:Mood,s:Float32Array,version:number,steps:Steps|undefine
 }
 // A bent neck, a raised one and one with the throat out can come together. What no vertebra can
 // do is held off by bounded() in reactions.ts; here only what this file has added of its own.
-export function kept(m:Mood){m.crest=clip(m.crest,-.045,.045);m.under=clip(m.under,-.10,.11);m.bounce=clip(m.bounce,-.45,.26);return m}
+export function kept(m:Mood){m.crest=clip(m.crest,-.045,.045);m.under=clip(m.under,-.13,.11);m.bounce=clip(m.bounce,-.45,.26);return m}

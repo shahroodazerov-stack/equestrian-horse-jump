@@ -19,6 +19,7 @@ import {country} from './field-form'
 import {askedFor,asking,manage,wanted} from './pace-change'
 import {digs,gathers,lands} from './weight'
 import {uneven} from './odd'
+import {quartersOf} from './stride-behind'
 import {bell,blank,bounded,moodAt,type Mood,type Rode,type Way} from './reactions'
 
 const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
@@ -123,7 +124,7 @@ export function follow(way:Way,ride:Rode,s:Float32Array,clock=s[0]/120){
   manage(m,s,free,{next:c.mode===1?undefined:c.g[s[24]],steps,changed:way.changed,stopped:refused,stood,ran:fast})
   country(m,s,free,{c,landed:ago(H.Landing)})
   // What it weighs: before the fence, behind it and in the corners (weight.ts).
-  const land=ago(H.Landing);gathers(m,s,free,c,version,refused,feet.left);lands(m,s,land,over(events,s[0],c),version);digs(m,s,free,s[32],version)
+  const land=ago(H.Landing);gathers(m,s,free,c,version,refused,feet.left);lands(m,s,land,over(events,s[0],c),version);digs(m,s,free,s[32],version);if(c.mode!==1)quartersOf(m,s,free,version)
   const riderless=s[St.Down]>0
   if(!riderless){aided(m,s,version,free,clock,events);answer(m,s,version,steps,free,way.seed??0);kept(m)}
   ridden(m,clock,way.seed??0,s,riderless?0:free,way.manner)
