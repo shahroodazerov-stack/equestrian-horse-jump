@@ -26,7 +26,7 @@ import {carried} from '../../stride'
 import {arrived} from '../../travel'
 import {announce,btn,el,panel,row,ui} from '../../ui'
 import {on} from '../actions'
-import {company,persist,prepareRide,quality} from '../apply'
+import {persist,prepareRide,quality} from '../apply'
 import {confirmation,page} from '../flow'
 import {minutes,timeOf} from '../../interface/names'
 import {backHint,canterHint,eventLabel,primary,spoken,stat,titleOf} from '../format'
@@ -204,7 +204,7 @@ export function endRide(retired=false){
  app.earned=[]
  honours(r)
  if(app.round){advance(app.round,r,app.run.s[12]);app.disk.session=app.round}
- if(app.course.entry){career.finished(app.lastResult,app.course,app.run.s[12]).forEach(id=>afterwards(()=>earn(id)));company(app.course)}
+ if(app.course.entry)career.finished(app.lastResult,app.course,app.run.s[12]).forEach(id=>afterwards(()=>earn(id)))
  app.outcome=app.course.circuit&&!app.course.entry?classResult(r):undefined
  if(app.outcome)todayDone(app.outcome,r)
  if(app.outcome?.place===1&&challenge(app.outcome.class))earn('gold')
