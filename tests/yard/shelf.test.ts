@@ -50,7 +50,9 @@ function inSeasonNow(){return ['','soon','full'].includes(mayCover(c,mare))}
 assert.ok(lessonsFor(f(),now()).length>0);const first=lessonsFor(f(),now())[0].id;assert.deepEqual(lesson(c,f().id,first,1),{went:'well'});assert.deepEqual(lesson(c,f().id,first,1),{no:'taught'},'One new thing a week');round()
 
 // --- Years pass, and the field costs hay ---------------------------------------------------------
-const keepBefore=c.state!.sums.keep??0,wk=c.state!.week;K.endWeek(c);const alone=-(c.state!.sums.keep??0)+(c.state!.week>wk?keepBefore:0);assert.ok(alone>=K.upkeep(y)+prices.young-1||c.state!.week<wk,'A youngster in the field costs hay '+alone)
+const keepBefore=c.state!.sums.keep??0,wk=c.state!.week;K.endWeek(c);const alone=-(c.state!.sums.keep??0)+(c.state!.week>wk?keepBefore:0);assert.ok(alone>=prices.young-1||c.state!.week<wk,'A youngster in the field costs hay '+alone)
+// Hay for the field is a line of its own. The bills for the horses in the barn stand beside it, each under its name.
+const bills=K.billsOf(y,wk).reduce((n,b)=>n+b.sum,0),named=new Set(K.billsOf(y,wk).map(b=>b.what)),paidFor=-(y.paid??[]).filter(p=>named.has(p.what)).reduce((n,p)=>n+p.sum,0);assert.ok(bills>0&&paidFor>=bills-1,`The barn is paid as well: ${paidFor} of ${bills}`)
 const offers=pasture(c);assert.ok(offers.length>=2&&offers.every(o=>sound(o.life)&&o.price>0&&o.price<60000));assert.deepEqual(pasture(c).map(o=>o.price),offers.map(o=>o.price))
 c.cash=60000;const id0=y.nextHorse;assert.equal(spent(()=>assert.equal(buyYoung(c,offers.length-1),'')),offers.at(-1)!.price);assert.equal(s().young.at(-1)!.id,id0);assert.ok(s().young.at(-1)!.life.diary.some(e=>e[1]==='bought'))
 assert.equal(pasture(c).length,offers.length-1);assert.equal(mayMove(c,f().id),'early')
