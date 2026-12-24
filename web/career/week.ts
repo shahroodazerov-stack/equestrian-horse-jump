@@ -20,9 +20,9 @@ export const namesOf=(c:K.Career,m?:Memory):Names=>({horse:id=>c.state!.horses.f
 export const reasons=(c:K.Career,p:Plan|undefined,id:string,m?:Memory)=>(p?.stops.find(q=>q.show===id)?.why??[]).map(w=>because(w,namesOf(c,m),lang()))
 export const level=(s:Show)=>s.level?tr`${levels[s.level]} show`:tr`National show`
 
-// `odd` is what nobody saw coming, `session` the one ride of the week, `numbers` what
-// this season is about. Each is empty as long as there is nothing.
-export type Parts={talk:string,odd:string,session:string,numbers:string,stable:string,letters:string,photo:(place:string)=>string,flag:(team:string)=>string}
+// `session` is the one ride of the week, `numbers` what this season is about. Each is
+// empty as long as there is nothing.
+export type Parts={talk:string,session:string,numbers:string,stable:string,letters:string,photo:(place:string)=>string,flag:(team:string)=>string}
 export function weekPage(c:K.Career,m:Memory,p:Plan,q:Parts):{body:string,actions:string,ground:string}{
  const y=c.state!,d=due(c,p),here=d?.show,stop=here?p.stops.find(s=>s.week===y.week):p.stops.find(s=>s.week>y.week&&inTime(c,s))
  const show=here??(stop&&showOf(c.season,stop.show))
@@ -33,7 +33,7 @@ export function weekPage(c:K.Career,m:Memory,p:Plan,q:Parts):{body:string,action
  const way=show?K.trip(c,show,Math.max(1,d?.h.length??1)).cost:0,why=show?reasons(c,p,show.id,m)[0]:''
  const card=show?`<button class="nextshow" data-act="c-show${show.id}"><img alt="" src="./venues/${q.photo(show.place)}.webp"><span class="name"><b>${places[show.place].city}</b><small>${q.flag(places[show.place].flag)}${say(level(show))}</small></span><span class="when"><b>${away?tr`In ${counted(away,'week')}`:tr`This week`}</b><small>${dates(show.week)}</small></span></button>
  ${off?`<p>${off}</p>`:''}${why?`<p class="says">${why}</p>`:''}${big?`<p class="muted">${tr`Up to ${K.metres(big.tall)}, ${money(big.purse)} in prizes.`}${way?` ${tr`Journey ${money(way)}.`}`:''}</p>`:''}`:`<p>${off||tr`Nothing more is planned this season.`}</p>`
- const body=`<div class="duo athome"><section>${q.talk}${q.odd}${q.session}${q.letters}${q.stable}</section><section>${card}${q.numbers}</section></div>`
+ const body=`<div class="duo athome"><section>${q.talk}${q.session}${q.letters}${q.stable}</section><section>${card}${q.numbers}</section></div>`
  // One press to the ring: the weeks at home go by, the horses of the plan are loaded
  // and the way is paid. The picture of the show leads to its page, for whoever wants
  // to take another horse along or see the list first.

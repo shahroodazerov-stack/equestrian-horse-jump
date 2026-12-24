@@ -10,7 +10,7 @@ import {homecoming,spoken} from '../../web/career/evening'
 import {blank} from '../../web/career/facts'
 import {firstShow,inTime,ready,sound,waiting} from '../../web/career/onward'
 import {propose} from '../../web/career/plan'
-import {slots} from '../../web/career/slots'
+import {rival} from '../../web/career/rival'
 import {classes} from '../../web/contest'
 import {play} from '../../tools/career/play'
 
@@ -27,7 +27,7 @@ for(const [seed,level] of [[3,'fair'],[6,'strong']] as const){
   if(mine.some(d=>d.place===1))ok.ok(e.says,'A win is not passed over')
   else plain++
   if(e.next){
-   const s=showOf(c.season,e.next.show)!;ok.ok(s.week>show.week,'It lies ahead');ok.equal(e.next.week,s.week);ok.equal(e.next.place,s.place);ok.equal(e.next.dates,dates(s.week));ok.equal(e.next.kind,e.next.cls?'class':'plan','No rival is named as long as there is none')
+   const s=showOf(c.season,e.next.show)!;ok.ok(s.week>show.week,'It lies ahead');ok.equal(e.next.week,s.week);ok.equal(e.next.place,s.place);ok.equal(e.next.dates,dates(s.week));ok.equal(e.next.kind,rival(c)?'rival':e.next.cls?'class':'plan','No rival is named as long as there is none')
    if(e.next.cls)ok.ok(classes(s).some(k=>k.kind===e.next!.cls&&k.tall===e.next!.tall&&!K.classOpen(c,s,k)&&y.horses.some(h=>K.fits(h,k))),'A class that you may ride')
   }else last++
   const heard=(y.heard??[]).length;spoken(c,m);if(e.says)ok.ok((y.heard??[]).length>=Math.min(heard,1),'What was said is noted')
@@ -36,10 +36,9 @@ for(const [seed,level] of [[3,'fair'],[6,'strong']] as const){
 ok.ok(evenings>30,evenings+' evenings');ok.ok(silent>plain*.25&&silent<plain*.75,`Without a win somebody speaks on some evenings and not on others: ${silent} of ${plain} silent`);ok.ok(last>0&&last<8,'Only the last one of a year has nothing after it: '+last)
 // --- With a rival ---------------------------------------------------------------------------
 {
- const found=()=>{const c=K.found({name:'Robin Sample',team:'BEL',rider:0,look:0,horse:'Paperboat',hard:1,seed:5}),m=blank();join(c,m);c.state!.plan=propose(c,m);return {c,m}},{c,m}=found(),was=slots.rival
+ const found=()=>{const c=K.found({name:'Robin Sample',team:'BEL',rider:0,look:0,horse:'Paperboat',hard:1,seed:5}),m=blank();join(c,m);c.state!.plan=propose(c,m);return {c,m}},{c,m}=found(),y=c.state!,one=y.world.riders[7]
  ok.equal(homecoming(c,m).ribbon,undefined);ok.equal(homecoming(c,m).says,undefined,'Nobody talks about a show that was not')
- for(const won of [true,false]){slots.rival=()=>({id:7,name:'Luana Prates',team:'BRA',horse:'Golden Waltz',you:1,they:2,last:{place:'Paris',week:3,won,gap:.42}});const n=homecoming(c,m).next!;ok.equal(n.kind,'rival');ok.deepEqual(n.rival,{name:'Luana Prates',team:'BRA',horse:'Golden Waltz',gap:won?.42:-.42})}
- slots.rival=was
+ for(const won of [true,false]){y.foe={id:one.id,since:0,lot:[],form:[],last:{p:'paris',w:3,s:1,won,gap:won?.42:-.42}};const n=homecoming(c,m).next!;ok.equal(n.kind,'rival');ok.deepEqual(n.rival,{name:one.n,team:one.t,horse:one.h[0][0],gap:won?.42:-.42})}
 }
 // --- The first day ----------------------------------------------------------------------------
 let far=0

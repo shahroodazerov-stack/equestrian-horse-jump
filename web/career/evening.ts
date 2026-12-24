@@ -14,7 +14,7 @@ import type {Memory,Who} from './facts'
 import {inTime} from './onward'
 import {propose} from './plan'
 import {closing} from './rail'
-import {slots} from './slots'
+import {rival} from './rival'
 import type {Moment} from './story'
 
 // `gap` as in the memory: seconds, above zero if you were in front.
@@ -44,7 +44,7 @@ export function homecoming(c:K.Career,m:Memory,l:Lang=tongue()):Homecoming{
 // rider who is nearest to you.
 function nextOf(c:K.Career,m:Memory,after:number):Next|undefined{
  const y=c.state!,p=y.plan?.season===c.season?y.plan:propose(c,m),stop=p.stops.find(q=>q.week>after&&inTime(c,q)),s=stop&&showOf(c.season,stop.show);if(!s)return
- const big=classes(s).filter(k=>!K.classOpen(c,s,k)&&y.horses.some(h=>K.fits(h,k))).sort((a,b)=>b.tall-a.tall||b.purse-a.purse)[0],foe=slots.rival(c),gap=foe?.last?.gap
- return {kind:foe?'rival':big?'class':'plan',week:s.week,dates:dates(s.week),show:s.id,place:s.place,...(big?{cls:big.kind,tall:big.tall}:{}),...(foe?{rival:{name:foe.name,team:foe.team,horse:foe.horse,...(gap!==undefined?{gap:foe.last!.won?Math.abs(gap):-Math.abs(gap)}:{})}}:{})}
+ const big=classes(s).filter(k=>!K.classOpen(c,s,k)&&y.horses.some(h=>K.fits(h,k))).sort((a,b)=>b.tall-a.tall||b.purse-a.purse)[0],foe=rival(c),gap=foe?.last?.gap
+ return {kind:foe?'rival':big?'class':'plan',week:s.week,dates:dates(s.week),show:s.id,place:s.place,...(big?{cls:big.kind,tall:big.tall}:{}),...(foe?{rival:{name:foe.name,team:foe.team,horse:foe.horse,...(gap!==undefined?{gap}:{})}}:{})}
 }
 export function spoken(c:K.Career,m:Memory):void{said(c,m,'en',c.state!.heard??=[])}
