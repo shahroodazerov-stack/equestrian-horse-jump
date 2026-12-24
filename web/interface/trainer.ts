@@ -16,7 +16,7 @@ export type Facts={
  before?:string,after?:string,pace?:string,asked?:string,side?:string,where?:string,straight?:string,out?:string,soon?:string,close?:string,since?:string,touched?:string,height?:string,spread?:string,far?:string,half?:string
  gap?:string,seconds?:string,metres?:string,extra?:string,mean?:string,loss?:string,over?:string,stops?:string,spare?:string
 }
-type Kind='one'|'many'|'near'|'luck'|'lucks'|'behind'|'gold'|'clear'|'open'|'once'|'out'|'wrong'|'finish'|'clock'|'overtime'
+type Kind='one'|'many'|'near'|'luck'|'lucks'|'behind'|'clear'|'open'|'once'|'out'|'wrong'|'finish'|'clock'|'overtime'
 type Say={id:string,on:Matter|'',kind:Kind,need:(keyof Facts)[],text:(f:Record<keyof Facts,string>)=>string}
 const list:Say[]=[]
 const add=(kind:Kind,on:Matter|'',need:string,text:Say['text'])=>list.push({id:kind+(on&&'-'+on)+list.filter(q=>q.kind===kind&&q.on===on).length,on,kind,need:need?need.split(' ') as (keyof Facts)[]:[],text})
@@ -89,8 +89,6 @@ add('behind','','gap extra before after',f=>tr`${f.gap} s behind. You rode ${f.e
 add('behind','','gap seconds before after mean',f=>tr`${f.gap} s behind. You took ${f.seconds} s from ${f.before} to ${f.after}, the leader’s pace gives ${f.mean}. Ride on there.`)
 add('behind','','gap loss before after',f=>tr`${f.gap} s behind. From ${f.before} to ${f.after} you have been ${f.loss} s quicker before.`)
 add('behind','','gap spare',f=>tr`${f.gap} s behind. You had ${f.spare} to spare at ${f.fence}. Turn shorter to it.`)
-add('gold','','gap extra before after',f=>tr`${f.gap} s over the time to beat. You rode ${f.extra} m too many, most of them from ${f.before} to ${f.after}. Turn sooner there.`)
-add('gold','','gap seconds before after mean',f=>tr`${f.gap} s over the time to beat. You took ${f.seconds} s from ${f.before} to ${f.after}. It has to be ${f.mean}.`)
 add('overtime','','over seconds metres before after',f=>tr`${f.over} for the time. You took ${f.seconds} s for the ${f.metres} m from ${f.before} to ${f.after}. Ride on there.`)
 add('overtime','','over extra',f=>tr`${f.over} for the time. You rode ${f.extra} m too many. Turn shorter.`)
 add('overtime','','over asked',f=>tr`${f.over} for the time. The course asks ${f.asked} m/min. Ride on after the landing.`)
@@ -113,7 +111,7 @@ export const perMinute=(v:number)=>String(Math.round(v*60))
 // A fence at the beginning of a sentence.
 const cap=(s:string)=>s.replace(/(^|[.?:] )(\p{Ll})/gu,(_,a,b)=>a.includes(':')?a+b:a+b.toUpperCase())
 export type Scene={course:Course,horse:string,status:number,time:number,limit:number,lesson:number
- place?:number,gap?:number,pace?:number,waiting?:boolean,gold?:number,early?:boolean}
+ place?:number,gap?:number,pace?:number,waiting?:boolean,early?:boolean}
 // Where most of the time went, against somebody's average pace over the course.
 export function costliest(a:Account,pace:number,by:'ridden'|'seconds'='seconds'):Section|undefined{
  // The way to the finish is short and always a little slow. It has to earn it.
@@ -184,7 +182,6 @@ export function choices(a:Account,s:Scene):{kinds:[Kind,Matter|''][],facts:Facts
   const longer=a.extra>=4?{extra:a.extra.toFixed(0)}:{},pace=s.pace??a.asked,q=costliest(a,pace,'extra' in longer?'ridden':'seconds')
   const slow=q&&q.seconds>q.planned/pace+.1?between(q,pace):{before:q&&spot(q.from),after:q&&spot(q.to)}
   if(a.timeFaults)plain([],{over:counted(+a.timeFaults.toFixed(1),'fault'),asked:perMinute(a.asked),...longer,...slow},['overtime',''])
-  else if(s.gold&&s.time>s.gold)plain([],{gap:(s.time-s.gold).toFixed(2),...longer,...slow},['gold',''])
   else if(s.gap&&s.gap>0)plain([],{gap:s.gap.toFixed(2),...(tight&&room(tight)>.15?{fence:tight.fence,spare:cm(room(tight))}:{}),...longer,...slow,...lost()},['behind',''])
  }
  const lost=():Partial<Facts>=>{

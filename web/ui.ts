@@ -17,7 +17,7 @@ export const el=(q:string)=>document.getElementById(q)!
 export const announce=(txt:string)=>{live.textContent=txt}
 export const btn=(id:string,txt:string,cl='secondary',ico='')=>`<button class="${cl}" data-act="${id}">${say(txt)}${ico?icon(ico):''}</button>`
 export const only=(id:string,k:string,desc:string)=>`<button class="iconbtn" data-act="${id}" title="${say(desc)}" aria-label="${say(desc)}">${icon(k)}</button>`
-export const choice=(id:string,title:string,desc:string,on=false,side='')=>btn(id,`<div><h3>${say(title)}</h3><small>${say(desc)}</small></div>${side?`<em>${say(side)}</em>`:''}`,'choice'+(on?' selected':''))
+export const choice=(id:string,title:string,desc:string,on=false,side='')=>btn(id,`<div><h3>${say(title)}</h3>${desc?`<small>${say(desc)}</small>`:''}</div>${side?`<em>${say(side)}</em>`:''}`,'choice'+(on?' selected':''))
 export const row=(id:string,name:string,heading:string,side='')=>btn(id,`<div><strong>${say(name)}</strong>${heading?`<small>${say(heading)}</small>`:''}</div>${side?`<em>${side}</em>`:''}`,'selectrow')
 export const tabs=(arr:string[],selected:number,id:string,main=false)=>`<div class="tabs"${main?' data-main':''}>`+arr.map((n,i)=>`<button class="tab${selected===i?' active':''}" data-act="${id+i}" aria-pressed="${selected===i}">${say(n)}</button>`).join('')+'</div>'
 // What the buttons in reach do on this page. The marks follow the device in

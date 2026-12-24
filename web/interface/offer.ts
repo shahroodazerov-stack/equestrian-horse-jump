@@ -4,7 +4,7 @@ import {coursesAt,hours,stops,visit} from '../../content/circuit'
 import {trails} from '../../content/country'
 import type {Course} from '../../content/courses'
 import {lessons} from '../../content/lessons'
-import {challenge,goldTime} from '../../content/pace'
+import {challenge} from '../../content/pace'
 import {on} from '../app/actions'
 import {action} from '../app/flow'
 import {titleOf} from '../app/format'
@@ -62,7 +62,7 @@ export function offer(s:State):Offer{
   if(out&&isFirstClass(c)&&!app.disk.career?.state&&(s.clear||placed(s.place,out.rows.length)))return {act:'career',text:tr`New career`}
   if(c.circuit&&out){
    const track=Math.max(0,coursesAt(c.circuit.site).findIndex(k=>k.id===out.class.id)),timed=challenge(c)
-   if(timed)return !s.clear?repeat():s.time<=goldTime(c,app.horse)?further(c,track):{act:'start',text:tr`Again, ${(s.time-goldTime(c,app.horse)).toFixed(2)} s to gold`,again:true}
+   if(timed)return !s.clear?repeat():s.place===1?further(c,track):{act:'start',text:s.gap?tr`Again, ${s.gap.toFixed(2)} s behind`:tr`Again`,again:true}
    // After a jump-off it is the class that is ridden again, from its first round.
    const whole=out.class.id===c.id?undefined:out.class
    if(s.clear&&s.place===1)return track?{act:'offer',text:tr`Ride the Grand Prix`,go:()=>enter(twin(coursesAt(c.circuit!.site)[0],c.circuit!.site,c))}:further(c,0)

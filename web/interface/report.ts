@@ -3,36 +3,38 @@
 // press opens the rest: the plan with the line that was ridden, every fence,
 // where the time went, and the standings.
 import {lessons} from '../../content/lessons'
-import {challenge,goldTime} from '../../content/pace'
+import {challenge} from '../../content/pace'
 import {on} from '../app/actions'
 import {prepareRide,quality} from '../app/apply'
 import {page} from '../app/flow'
-import {entryName,ordinal,stat,table,time,titleOf,townOf} from '../app/format'
+import {entryName,ordinal,stat,table,titleOf,townOf} from '../app/format'
 import {arrive} from '../app/pages/brief'
 import {career} from '../app/pages/career'
 import {finalRank,standings} from '../app/pages/championships'
 import {fieldReport,leaders,rollReel} from '../app/pages/results'
 import {Ends,Happens} from '../../content/ride-events'
 import {app} from '../app/state'
-import {awards} from '../awards'
 import {lessonTitle} from '../coach'
 import {levelOffer} from './level-page'
 import {convert,order,placeOf} from '../competition'
 import {take} from '../focus'
 import {loadCore} from '../riding-core'
-import {judgeJump,ranked} from '../show'
+import {judgeJump,ranked,twoRounds} from '../show'
+import {conditionsOf,everWet} from '../light/conditions'
 import {announce,btn,legend,ui} from '../ui'
 import type {Ride} from '../vault'
 import {account,type Account,type Jump,type Section} from './account'
 import {another,offer,practised} from './offer'
+import {allowed,timeOf} from './names'
+import {beats,recordOf} from './records'
 import {fenced,mayFence} from './fence-again-page'
 import {plan,type Fell} from './plan'
 import {todayWords} from './today-page'
-import {lineWords} from './first-class-page'
-import {cm,perMinute,speak,trainer,type Said} from './trainer'
 import {placed,ribbons} from './rosette-won'
 import {tonesOf} from '../show/honour/rosette'
 import {fromCareer,fromOutcome} from '../show/honour/when'
+import {lineWords} from './first-class-page'
+import {cm,perMinute,speak,trainer,type Said} from './trainer'
 import {near,phrase,words as called} from './verdict'
 import {counted,say,tr} from '../../content/text'
 import './report.css'
@@ -70,7 +72,7 @@ function sheetOf(ride:Ride):Sheet{
 function sentence(q:Sheet){
  if(q.said)return q.said
  const {ride,account:a}=q,r=ride.result,v=rivalry(),c=app.course
- q.said=speak(a,{course:c,horse:entryName(c,app.horse),status:r.status,time:r.time,limit:c.limit,lesson:app.lessonAt,place:v.place,gap:v.gap,pace:v.pace,waiting:app.outcome?.waiting,early:ride.events.some(e=>e.type===Happens.EarlyFinish),...(challenge(c)?{gold:goldTime(c,app.horse),pace:c.len/goldTime(c,app.horse)}:{})})
+ q.said=speak(a,{course:c,horse:entryName(c,app.horse),status:r.status,time:r.time,limit:c.limit,lesson:app.lessonAt,place:v.place,gap:v.gap,pace:v.pace,waiting:app.outcome?.waiting,early:ride.events.some(e=>e.type===Happens.EarlyFinish)})
  return q.said
 }
 const figure=(name:string,value:string,kind='')=>stat(name,value).replace('"stat"',`"stat ${kind}"`)
@@ -84,18 +86,18 @@ function figures(q:Sheet,all:boolean,own?:ReturnType<typeof career.after>){
  else if(session){const all=order(session),me=all.find(k=>k.player)!;if(!me.out)list.push(figure(tr`Place so far`,tr`${ordinal(placeOf(session,all,me))} of ${all.filter(k=>!k.out).length}`))}
  else if(out?.waiting)list.push(figure(tr`In the jump-off`,counted(out.rows.filter(k=>!k.out&&!k.faults).length,'rider')))
  if(own?.facts)list.push(own.facts)
- if(r.time)list.push(figure(tr`Time`,time(r.time)))
+ if(r.time)list.push(figure(tr`Time`,timeOf(c,r.time)))
  if(v.gap!==undefined)list.push(figure(v.then?tr`To beat`:tr`To the leader`,tr`${plus(v.gap)} s`))
  else if(v.faults)list.push(figure(tr`To the leader`,counted(v.faults,'fault')))
  else if(v.lead!==undefined)list.push(figure(tr`Ahead by`,tr`${v.lead.toFixed(2)} s`,'better'))
- if(a.clear&&challenge(c)){const g=r.time-goldTime(c,app.horse);list.push(g>0?figure(tr`To gold`,tr`${plus(g)} s`):figure(tr`Gold`,tr`${(-g).toFixed(2)} s inside`,'better'))}
+ if(a.clear&&c.circuit&&!c.entry&&!out?.waiting&&!twoRounds(out?.class??c)&&!everWet(conditionsOf(c))&&beats(c,r.time))list.push(figure(tr`New record`,tr`${(recordOf(c)!.time-r.time).toFixed(2)} s faster`,'better'))
  if(a.better&&a.done&&(all||list.length<3)){
   const f=r.score-a.better.score,t=r.time-a.better.time
   list.push(f?figure(tr`To your best`,f>0?counted(+f.toFixed(1),'fault'):tr`${counted(+(-f).toFixed(1),'fault')} better`,f<0?'better':''):figure(tr`To your best`,tr`${plus(t)} s`,t<0?'better':''))
  }
  if(a.timeFaults&&(all||!a.better))list.push(figure(tr`For the time`,counted(+a.timeFaults.toFixed(1),'fault')))
  if(c.id==='event')list.push(figure(tr`Eventing penalties`,String(convert(r.score))))
- if(all||list.length<3)list.push(figure(tr`Time allowed`,time(c.limit).slice(0,-3)))
+ if(all||list.length<3)list.push(figure(tr`Time allowed`,allowed(c)))
  return `<div class="stats">${(all?list:list.slice(0,own?.facts?4:3)).join('')}</div>`
 }
 const distance=(j:Jump)=>j.off===undefined?'':Math.abs(j.off)<near?tr`right`:j.off<0?tr`${cm(j.off)} deep`:tr`${cm(j.off)} long`
@@ -114,8 +116,6 @@ function rows(a:Account,ride:Ride){
  }
  return `<div class="fencerows${both?' both':''}"><div class="fencehead" aria-hidden="true"><span></span><span>${tr`Distance`}</span><span>${tr`Pace`}</span>${both?`<span>${tr`In front`}</span><span>${tr`Behind`}</span>`:`<span>${tr`To spare`}</span>`}<span></span></div>${a.jumps.map(one).join('')}</div>`
 }
-const post=(n:string)=>n==='S'?tr`Start`:n==='F'?tr`Finish`:n
-// From fence to fence: seconds, metres against the line, and what it cost.
 // The fences as a judge writes them: the number, and below it what it cost.
 const scored=(a:Account)=>a.jumps.length>1?`<ol class="scored">${a.jumps.map(j=>`<li${wrong(j)?' class="bad"':''}><span>${j.fence}</span><b>${+j.faults.toFixed(1)}</b></li>`).join('')}</ol>`:''
 // A round that was placed shows its ribbon, flat, in the colours that the country
@@ -128,15 +128,17 @@ function ribbon(){
  const [cloth,second,button]=place<4?tonesOf(first?.nation??'',place).map(hex):[ribbons[place-1].cloth,'#f3efe6','#f3efe6']
  return `<svg class="wonribbon" viewBox="0 0 64 104" role="img" aria-label="${tr`Ribbon for place ${place}`}"><path fill="${second}" stroke="#0b0c0d" stroke-width=".8" d="M34 40L52 96L43 93L37 101L23 45Z"/><path fill="${cloth}" d="M30 40L12 96L21 93L27 101L41 45Z"/><circle cx="32" cy="32" r="30" fill="${cloth}"/><circle cx="32" cy="32" r="21" fill="${second}"/><circle cx="32" cy="32" r="15" fill="${button}"/><text x="32" y="39.4" fill="#0b0c0d">${place}</text></svg>`
 }
+const post=(n:string)=>n==='S'?tr`Start`:n==='F'?tr`Finish`:n
+// From fence to fence: seconds, metres against the line, and what it cost.
 function clock(a:Account){
  if(!a.sections.length)return ''
- const gold=challenge(app.course),best=a.sections.some(q=>q.best!==undefined),over=(q:Section)=>best?q.seconds-(q.best??q.seconds):q.seconds-q.allowed
+ const best=a.sections.some(q=>q.best!==undefined),over=(q:Section)=>best?q.seconds-(q.best??q.seconds):q.seconds-q.allowed
  const most=Math.max(.6,...a.sections.map(q=>Math.abs(over(q)))),dear=a.sections.reduce((m,q)=>over(q)>over(m)?q:m)
  const line=(q:Section)=>{
   const d=over(q),m=q.ridden-q.planned
   return `<div class="timerow${q===dear&&d>.1?' dear':''}"><b>${tr`${post(q.from)} to ${post(q.to)}`}</b><span>${q.seconds.toFixed(2)}</span><span>${Math.round(q.ridden)}</span><span>${Math.abs(m)<.5?'':plus(m,0)}</span><i class="${d>0?'lost':'won'}" style="--long:${(Math.abs(d)/most).toFixed(3)}"><u></u></i><span>${plus(d)}</span></div>`
  }
- return `<div class="timerows"><div class="fencehead"><span></span><span>${tr`Seconds`}</span><span>${tr`Metres`}</span><span>${tr`Longer`}</span><span class="against">${best?tr`Against your best round here`:gold?tr`Against the time for gold`:tr`Against the time allowed`}</span></div>${a.sections.map(line).join('')}</div>`
+ return `<div class="timerows"><div class="fencehead"><span></span><span>${tr`Seconds`}</span><span>${tr`Metres`}</span><span>${tr`Longer`}</span><span class="against">${best?tr`Against your best round here`:challenge(app.course)?tr`Against a fast round`:tr`Against the time allowed`}</span></div>${a.sections.map(line).join('')}</div>`
 }
 const key=(a:Account)=>`<div class="inks"><span class="slower">${tr`slower`}</span><span class="steady">${tr`steady`}</span><span class="faster">${tr`faster`}</span><small>${tr`The course asks ${perMinute(a.asked)} m/min.`}</small></div>`
 function drawing(q:Sheet){
@@ -168,7 +170,7 @@ export function report(){
  // round is on the whole report.
  const speech=!whole&&own?.voice?own.voice:said?`<blockquote>${first?.said??said.text}<cite>${tr`${trainer}, trainer`}</cite></blockquote>`:''
  const practice=again?.text?`<p class="noteline">${again.text}</p>`:''
- const earned=app.earned.map(id=>`<p class="earned"><b>${awards[id][0]}</b>${awards[id][1]}</p>`).join(''),words=`<div class="spoken">${speech}${practice}${day?.next?`<p class="noteline">${day.next}</p>`:''}${ring?`<p class="noteline">${ring}</p>`:''}${notes&&!whole?notes:''}${earned}${first&&!whole?first.text:''}</div>`
+ const words=`<div class="spoken">${speech}${practice}${day?.next?`<p class="noteline">${day.next}</p>`:''}${ring?`<p class="noteline">${ring}</p>`:''}${notes&&!whole?notes:''}${first&&!whole?first.text:''}</div>`
  // Out of the archive the way back leads there, also after a replay.
  const filed=!!q.filed;if(filed)app.backPage='archive'
  const leave=c.entry?'':btn(filed?'back':'home',`<i>${legend.back}</i>${filed?tr`Replays`:tr`Main menu`}`,'crumb')

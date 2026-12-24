@@ -347,7 +347,7 @@ try{
   await p.keyboard.press('Escape');assert.equal(await heading(p),'Paused')
   await p.keyboard.press('Escape');await p.waitForSelector('#hud')
   // Back at a canter, the ride and its clock wait for a count of three.
-  await p.keyboard.press('KeyW');await p.waitForFunction(()=>document.getElementById('clock').textContent>'0:00.40')
+  await p.keyboard.press('KeyW');await p.waitForFunction(()=>parseFloat(document.getElementById('clock').textContent)>.4)
   await p.keyboard.press('Escape');await p.waitForSelector('.stats .stat');await p.keyboard.press('Escape')
   await p.waitForSelector('#count');const held=await p.locator('#clock').innerText();await p.waitForTimeout(300)
   assert.equal(await p.locator('#count').count(),1);assert.equal(await p.locator('#clock').innerText(),held)

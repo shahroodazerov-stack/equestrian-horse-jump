@@ -8,17 +8,18 @@ import {on} from '../actions'
 import {persist,prepareRide,quality} from '../apply'
 import {action,confirmation,page} from '../flow'
 import {detail,entrant,entryName,ordinal,primary,table,teamFlag} from '../format'
+import {rider} from '../../interface/names'
 import {onScreen} from '../screens'
 import {app,endings} from '../state'
 import {pick} from './brief'
 import {resumable} from './home'
 export function selectProgram(){
  page('comp');const d=disciplines[app.disc],q=app.disk.session
- panel(tr`Championships`,'',`${tabs(disciplines.map(d=>d.title),app.disc,'disc',true)}<div class="grid"><div><span class="tag">${tr`Full competition`}</span>${q&&!q.ended?choice('resume',tr`Continue · ${programs.find(p=>p.id===q.id)!.name}`,resumable()):q?.ended?choice('standings','Final standings',programs.find(p=>p.id===q.id)!.name):''}${d.programs.map(i=>choice('program'+i,programs[i].name,programs[i].desc)).join('')}</div><div><span class="tag">${tr`Single round`}</span>${d.courses.map((c,i)=>row('quick'+i,c.name,detail(c))).join('')}</div></div>`,'',true)
+ panel(tr`Championships`,'',`${tabs(disciplines.map(d=>d.title),app.disc,'disc',true)}<div class="grid"><div><span class="tag">${tr`Full competition`}</span>${q&&!q.ended?choice('resume',programs.find(p=>p.id===q.id)!.name,resumable()):q?.ended?choice('standings','Final standings',programs.find(p=>p.id===q.id)!.name):''}${d.programs.map(i=>choice('program'+i,programs[i].name,programs[i].desc)).join('')}</div><div><span class="tag">${tr`Single round`}</span>${d.courses.map((c,i)=>row('quick'+i,c.name,detail(c))).join('')}</div></div>`,'',true)
 }
 export function standings(q:Session){
  const ranked=order(q),p=ranked.find(a=>a.player)!,place=placeOf(q,ranked,p)
- return `<div><span class="tag">${tr`Individual · ${p.out?tr`Not advancing`:tr`${place} of ${ranked.filter(a=>!a.out).length}`}`}</span><p>${say(q.reason)}</p>${p.results.length?'<div class="stages">'+p.results.map((value,i)=>'<div><span class="tiny">'+programs.find(a=>a.id===q.id)!.stages[i].name+'</span><strong>'+(value.status===1?value.score.toFixed(2)+(q.id==='dress'?'%':''):endings[value.status])+'</strong></div>').join('')+'</div>':''}${table([tr`Place`,tr`Rider`,tr`Team`,tr`Total`],ranked.map((a,i)=>`<tr class="${a.player?'me':''}"><td>${a.out?'—':placeOf(q,ranked,a)}</td><td>${teamFlag(a.team)}${a.name}</td><td>${a.team}</td><td>${a.total.toFixed(2)}${q.id==='dress'?'%':''}</td></tr>`),tr`Individual standings`)}${(q.teams.length?`<span class="tag">${tr`Teams · ${q.id==='event'&&q.stage>=3||q.ended?'Final':tr`Provisional`}`}</span><p>${tr`Three counting scores per nation. Your team’s omitted scores are from ${q.teams.find(t=>t.team===p.team)?.drop.join(', ')||tr`no riders`}.`}</p>${table([tr`Place`,tr`Team`,tr`Total`,tr`Counting riders`],q.teams.map((t,i)=>`<tr class="${t.team===p.team?'me':''}"><td>${t.total>=99999?'—':1+q.teams.findIndex(a=>Math.abs(a.total-t.total)<.001)}</td><td>${teamFlag(t.team)}${t.team}</td><td>${t.total>=99999?tr`Incomplete`:t.total.toFixed(2)}</td><td>${t.names.join(' · ')}</td></tr>`),tr`Team standings`)}`:'')}</div>`
+ return `<div><span class="tag">${tr`Individual · ${p.out?tr`Not advancing`:tr`${place} of ${ranked.filter(a=>!a.out).length}`}`}</span><p>${say(q.reason)}</p>${p.results.length?'<div class="stages">'+p.results.map((value,i)=>'<div><span class="tiny">'+programs.find(a=>a.id===q.id)!.stages[i].name+'</span><strong>'+(value.status===1?value.score.toFixed(2)+(q.id==='dress'?'%':''):endings[value.status])+'</strong></div>').join('')+'</div>':''}${table([tr`Place`,tr`Rider`,tr`Team`,tr`Total`],ranked.map((a,i)=>`<tr class="${a.player?'me':''}"><td>${a.out?'':placeOf(q,ranked,a)}</td><td>${teamFlag(a.team)}${rider(a.name)}</td><td>${a.team}</td><td>${a.total.toFixed(2)}${q.id==='dress'?'%':''}</td></tr>`),tr`Individual standings`)}${(q.teams.length?`<span class="tag">${tr`Teams · ${q.id==='event'&&q.stage>=3||q.ended?'Final':tr`Provisional`}`}</span><p>${tr`Three counting scores per nation. Your team’s omitted scores are from ${q.teams.find(t=>t.team===p.team)?.drop.join(', ')||tr`no riders`}.`}</p>${table([tr`Place`,tr`Team`,tr`Total`,tr`Counting riders`],q.teams.map((t,i)=>`<tr class="${t.team===p.team?'me':''}"><td>${t.total>=99999?'—':1+q.teams.findIndex(a=>Math.abs(a.total-t.total)<.001)}</td><td>${teamFlag(t.team)}${t.team}</td><td>${t.total>=99999?tr`Incomplete`:t.total.toFixed(2)}</td><td>${t.names.join(' · ')}</td></tr>`),tr`Team standings`)}`:'')}</div>`
 }
 export function drawList(){
  const q=app.round!
@@ -26,7 +27,7 @@ export function drawList(){
  const riders=q.field.filter(row=>!row.out)
  const current=riders.findIndex(row=>row.player)+1
  panel('Start list',programs.find(p=>p.id===q.id)!.name,
-  `<div class="grid"><section><h3>${app.course.name}</h3><p>${tr`You start ${ordinal(current)} of ${riders.length}.`}</p>${table(['',tr`Rider`,tr`Team`,tr`No.`],riders.map((r,i)=>`<tr class="${r.player?'me':''}"><td>${i+1}</td><td>${teamFlag(r.team)}${r.name}</td><td>${r.team}</td><td>${r.bib}</td></tr>`),tr`Starting order`)}</section>${(q.stage?standings(q):`<section><h3>${tr`Team ${entrant(q,q.horse).team}`}</h3>${table([tr`No.`,tr`Rider`],riders.filter(r=>r.team===entrant(q,q.horse).team).map(r=>`<tr class="${r.player?'me':''}"><td>${r.bib}</td><td>${r.name}</td></tr>`),tr`Your team`)}</section>`)}</div>`,
+  `<div class="grid"><section><h3>${app.course.name}</h3><p>${tr`You start ${ordinal(current)} of ${riders.length}.`}</p>${table(['',tr`Rider`,tr`Team`,tr`No.`],riders.map((r,i)=>`<tr class="${r.player?'me':''}"><td>${i+1}</td><td>${teamFlag(r.team)}${rider(r.name)}</td><td>${r.team}</td><td>${r.bib}</td></tr>`),tr`Starting order`)}</section>${(q.stage?standings(q):`<section><h3>${tr`Team ${entrant(q,q.horse).team}`}</h3>${table([tr`No.`,tr`Rider`],riders.filter(r=>r.team===entrant(q,q.horse).team).map(r=>`<tr class="${r.player?'me':''}"><td>${r.bib}</td><td>${rider(r.name)}</td></tr>`),tr`Your team`)}</section>`)}</div>`,
   primary('start',tr`Ride`)+btn('withdraw',tr`Withdraw`),true)
  // Your own line in the middle of the list, not nine riders you don't look for.
  const list=ui.querySelector<HTMLElement>('.scroll'),me=list?.querySelector<HTMLElement>('.me')
@@ -57,8 +58,8 @@ export function salute(){
  app.ceremony[1]=venue.mode===1?0:5;app.ceremony[2]=venue.mode===1?30:-21;app.ceremony[3]=-.23
  quality();prepareRide(venue,q.horse);app.view.reset()
  app.view.land.board('FINAL',rank===Infinity?'–':String(rank),p.team+'   '+p.name,tr`CHAMPIONSHIP`)
- ui.innerHTML=`<div class="ceremony"><div><span class="tiny">${program.name} · ${p.team}</span><h3>${name} &nbsp; / &nbsp; ${p.name} &amp; ${entryName(app.course,app.horse)}</h3></div>${btn('back',tr`Standings`,'primary','right')}</div>`
- announce(tr`${name} · ${p.name} and ${entryName(app.course,app.horse)}`)
+ ui.innerHTML=`<div class="ceremony"><div><span class="tiny">${program.name} · ${p.team}</span><h3>${name}: ${rider(p.name)}, ${entryName(app.course,app.horse)}</h3></div>${btn('back',tr`Standings`,'primary','right')}</div>`
+ announce(tr`${name}. ${p.name}, ${entryName(app.course,app.horse)}`)
  app.ceremonyStart=performance.now();app.lastView=0
  app.audio.closing(rank)
 }
@@ -66,7 +67,7 @@ export function salute(){
 on('draw',()=>drawList())
 on('standings',()=>classification())
 on('salute',()=>salute())
-on('withdraw',()=>confirmation('withdraw',tr`Withdraw?`,tr`The championship ends here. Your scores so far stay on the sheet.`,'withdrawn',tr`Withdraw`,'draw'))
+on('withdraw',()=>confirmation('withdraw',tr`Withdraw?`,tr`This ends the championship.`,'withdrawn',tr`Withdraw`,'draw'))
 on('withdrawn',()=>{
 if(!app.round)return
  advance(app.round,{score:0,time:0,status:7},app.round.fatigue)
@@ -76,7 +77,7 @@ on('comp',()=>selectProgram())
 on('disc*',id=>{app.disc=id;selectProgram()})
 on('quick*',id=>pick(disciplines[app.screen==='brief'?0:app.disc].courses[id],app.screen==='brief'?'home':'comp'))
 on('program*',id=>{
- if(app.disk.session&&!app.disk.session.ended)confirmation('replace',tr`Start again?`,tr`The first round you finish replaces the championship you have saved.`,'new'+id,tr`Start`,'comp')
+ if(app.disk.session&&!app.disk.session.ended)confirmation('replace',tr`Start again?`,tr`This replaces the saved championship after its first round.`,'new'+id,tr`Start`,'comp')
  else action('new'+id)
 })
 on('new*',id=>pick(programs[id].stages[0],'comp',false,create(programs[id].id,app.horse,undefined,entrant(undefined,app.horse))))

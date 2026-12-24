@@ -66,8 +66,12 @@ export const entrant=(q:Session|undefined=app.round,m=mountOf(app.course,app.hor
 }
 // At a venue the city is shown on its own, so leave it out of the title.
 export const townOf=(c:Course)=>landOf(c)?.city??stops[c.circuit?.site??0].city
-export const titleOf=(c:Course)=>c.name.startsWith(townOf(c)+' · ')?say(c.name.slice(townOf(c).length+3)):say(c.name)
-export const classes=[tr`Grand Prix`,tr`Speed class`,tr`Classic`,tr`Challenge`]
+// A class is called what it is: Grand Prix 1.40 m. Shows give their classes
+// names of sponsors, and this game has none. The career writes its own.
+const tall=(c:Course)=>(Math.round(Math.max(...c.g.filter(g=>g.k).map(g=>g.h))*20)/20).toFixed(2)
+const plainName=(c:Course)=>{const i=c.circuit&&!c.entry?coursesAt(c.circuit.site).findIndex(q=>q.id===c.id):-1;return classes[i]&&`${classes[i]} ${tall(c)} m`}
+export const titleOf=(c:Course)=>plainName(c)||(c.name.startsWith(townOf(c)+' · ')?say(c.name.slice(townOf(c).length+3)):say(c.name))
+export const classes=[tr`Grand Prix`,tr`Speed class`,tr`Classic`,tr`Speed Derby`]
 export const kindOf=(c:Course)=>classes[coursesAt(c.circuit!.site).findIndex(q=>q.id===c.id)]??tr`Class`
 export const scenery=(c:Course)=>c.land?'land-'+c.land:c.mode===2?'country':c.mode===1?'dressage':c.night?c.circuit&&c.circuit.site?String(c.circuit.site):'night':String(c.circuit?.site??0)
 export function eventLabel(e:RideEvent){

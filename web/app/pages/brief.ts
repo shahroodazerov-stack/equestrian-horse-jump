@@ -2,7 +2,7 @@ import {say,tr} from '../../../content/text'
 import {liveCore} from '../../riding-core'
 import {stops} from '../../../content/circuit'
 import {Course,label,len,suggested} from '../../../content/courses'
-import {challenge,goldTime} from '../../../content/pace'
+import {challenge} from '../../../content/pace'
 import {test} from '../../../content/tests'
 import {Session,programs} from '../../competition'
 import {map} from '../../map'
@@ -16,11 +16,14 @@ import {btn,el,panel,tabs,ui} from '../../ui'
 import {on} from '../actions'
 import {prepareRide,quality,settings} from '../apply'
 import {page} from '../flow'
-import {entrant,entryName,guideCanvas,hint,kindOf,mountOf,primary,reveal,rules,scenery,spoken,stat,table,time,title,titleOf,toast,townOf} from '../format'
+import {entrant,entryName,guideCanvas,hint,kindOf,mountOf,primary,reveal,rules,scenery,spoken,stat,table,title,titleOf,toast,townOf} from '../format'
 import {previewArena} from '../preview'
 import {pause} from '../ride/ride'
 import {aidsOf,presetAids,presetNames,presetOf,setAids} from '../../interface/aids'
 import {asked,atGate,firstRide,gate} from '../../interface/gate-page'
+import {allowed,rider,seconds} from '../../interface/names'
+import {recordOf} from '../../interface/records'
+import {conditionsOf,everWet} from '../../light/conditions'
 import {onScreen} from '../screens'
 import {app,assists} from '../state'
 import {career} from './career'
@@ -40,14 +43,16 @@ export function brief(){
  // The first time only what decides. Everything else is one press away.
  if(firstRide(app.course)){atGate(stage,tr`Back`);previewArena();return}
  const timed=challenge(app.course),leader=open?rivals():undefined,lead=leader&&toBeat(leader),first=leader&&ranked(leader)[0]
+ // Where one round decides, the record of the course on dry ground.
+ const record=open&&!twoRounds(app.course)&&!app.grandPrix&&!everWet(conditionsOf(app.course))?recordOf(app.course):undefined
  const route=d?test(app.course.id).flatMap(m=>m.path):app.planned||suggested(app.course,app.wide)
  const jumps=app.course.g.filter(g=>g.k&&!g.alt),high=Math.max(...jumps.map(g=>g.h))
- const facts=d?stat(tr`Movements`,String(test(app.course.id).length))+stat(tr`Arena`,'20 × 60 m'):stat(xc?jumps.length===1?tr`Fence`:tr`Fences`:jumps.length===1?tr`Effort`:tr`Efforts`,String(jumps.length))+(xc?'':stat(tr`Height`,high.toFixed(2)+' m'))+stat(tr`Length`,thousands(app.course.len)+' m')+stat(tr`Time allowed`,time(app.course.limit).slice(0,-3))
+ const facts=d?stat(tr`Movements`,String(test(app.course.id).length))+stat(tr`Arena`,'20 × 60 m'):stat(xc?jumps.length===1?tr`Fence`:tr`Fences`:jumps.length===1?tr`Effort`:tr`Efforts`,String(jumps.length))+(xc?'':stat(tr`Height`,high.toFixed(2)+' m'))+stat(tr`Length`,thousands(app.course.len)+' m')+stat(tr`Time allowed`,allowed(app.course))
  const goal=(name:string,note:string,value:string,kind='')=>`<div class="${kind}"><b>${name}</b><small>${note}</small><strong>${value}</strong></div>`
  // No time leads the first round of a Grand Prix. Every clear round rides again.
  const openingRound=open&&twoRounds(app.course)&&!app.grandPrix
- const race=(timed?goal(tr`Gold`,tr`Clear round`,time(goldTime(app.course,app.horse)).slice(0,-3),'goldgoal'):'')+(open&&first&&lead&&!openingRound?goal(first.name,first.horse,time(lead)):'')
- const target=(race?'<div class="goals">'+race+'</div>':'')+(openingRound?`<p>${tr`${leader!.filter(q=>q.off).length} clear so far. A clear round goes to the jump-off.`}</p>`:'')
+ const race=(open&&first&&lead&&!openingRound?goal(rider(first.name),first.horse,seconds(lead)):'')+(record?goal(tr`Record`,`${rider(record.name)}, ${record.year}`,seconds(record.time)):'')
+ const target=(race?'<div class="goals">'+race+'</div>':'')+(openingRound?`<p>${tr`${leader!.filter(q=>q.off).length} clear so far. Clear goes to the jump-off.`}</p>`:'')
  const fresh=app.disk.rides.length<3,own=!d&&!presetOf(aidsOf(app.cfg))
  const pressed=(k:string,verb:string)=>hint(k)&&`<span>${hint(k)}${verb}</span>`
  const keysline=!fresh?'':d?pressed('up',tr`Trot`)+pressed('halt',tr`Halt`)+pressed('jump',tr`Salute`)+pressed('line',tr`Line help`):`${pressed('up',xc?tr`Canter, gallop`:tr`Canter`)}<span>${tr`${hint('left')}${hint('right')}Turn`}</span>${(app.cfg.help?pressed('jump',tr`Jump`):'')}${pressed('long',tr`Lengthen`)}${pressed('collect',tr`Collect`)}`
