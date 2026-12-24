@@ -125,7 +125,7 @@ Only the legs over the fence have a printed range here. Laboratories publish joi
 
 ## How a leg hangs on the body
 
-From version 22 on. No bone holds a foreleg to the trunk. The blade turns about its upper border on the ribs, so the point of the shoulder goes round on a circle: up and forward with the leg, down and back until the hoof leaves the ground (`glide` in `web/limb.ts`). Behind him the hoof rolls over its toe before it leaves the ground, 50° at the end (`rollOver` in `web/horse/gait-limb.ts`). The toe stays where the core has it. In front the core swings the forefoot up to 15 cm farther than where it will stand. The picture takes that off again (`overshoot`).
+From version 22 on, and in the country from 21 on. No bone holds a foreleg to the trunk. The blade turns about its upper border on the ribs, so the point of the shoulder goes round on a circle: up and forward with the leg, down and back until the hoof leaves the ground (`glide` in `web/limb.ts`). Behind him the hoof rolls over its toe before it leaves the ground, 50° at the end (`rollOver` in `web/horse/gait-limb.ts`). The toe stays where the core has it. In front the core swings the forefoot up to 15 cm farther than where it will stand. The picture takes that off again (`overshoot`).
 
 Before that the top of the leg was simply drawn towards the hoof. How far it is out of its place, in centimetres, on version 23, fore from the circle and hind from the socket (`npx tsx tools/shoot/trace.ts`):
 

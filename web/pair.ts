@@ -460,6 +460,8 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
    ears[j].set((outward-.158*sx[j])*own-.05*flat*sx[j],(swivel+.12*sx[j])*own+sx[j]*(.02*on-.95*flat),(pitch+.327-(1-focus.focus)*way.manner.ears*(way.manner.ears>0?.20:.46))*own-.02*on+.78*flat)
   }
   const flare=clip(.15+.116*breath+.356*active+.238*active*breath+.12*k+mood.nostril*(.5+.3*breath)+.5*mood.puff,0,1.6)
+  // The country is still ridden on version 21, so its horses get their shoulders as well.
+  const hung=revision>=(xc?21:22)
   const limbsNow:T.Matrix4[][]=[],shoulders:T.Vector3[]=[]
   // Share of the stride for which a foot stands, fore and hind.
   const open=Number(g===4),duties=g===1?[.63,.63]:g===2?revision<23?[.404,.404]:[.49,.40]:Array(2).fill(revision<23&&xc?.295-.075*open:contactOf(speed,revision))
@@ -475,7 +477,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
     const more=knees*folding(toe.x)
     toe.y+=more*high;flex*=1+.4*more;carry=clip(more/.6)*ease(clip(high/.2))
     toe.x+=thrown*ease(clip((toe.x-.62)/.36))*ease(clip(high/.12))
-    if(!air&&revision>=22)toe.x-=overshoot(toe.x,high)
+    if(!air&&hung)toe.x-=overshoot(toe.x,high)
     if(revision>=23&&side*s[8]>0)toe.x+=receiving(incoming,toe.x)
    }else if(hocks||carriedOn){
     const high=Math.max(0,xc?toe.y+s[33]-localHeight(toe.x,toe.z):toe.y)
@@ -512,7 +514,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
    sole.setPosition(toe)
    // Keep the forward edge of the bearing surface fixed as the heel
    // lifts. The fetlock, skinned foot and rigid shoe share this pivot.
-   const over=revision<22?0:rollOver(fore,toe.x,xc?toe.y+s[33]-localHeight(toe.x,toe.z):toe.y,flex)
+   const over=!hung?0:rollOver(fore,toe.x,xc?toe.y+s[33]-localHeight(toe.x,toe.z):toe.y,flex)
    if(over&&over>(fore&&xc?heelRoll(toe.x,flex,speed):0))tipOver(sole,over)
    else if(fore&&xc)breakover(sole,toe.x,flex,speed)
    const footBase=V(fore?.699:-.71,0,z),foot=sole.clone().multiply(new T.Matrix4().makeTranslation(-footBase.x,0,-footBase.z))
@@ -526,7 +528,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
    const unfold=air&&fore?ease(clip((arc-.564)/.149))*ease(clip((1-arc)/.124))*(leading?1:.55):0
    const gather=air&&fore?ease(clip((arc-.127)/.196))*ease(clip((.742-arc)/.182)):0
    const trailFold=!fore&&fence?.k===1?(leading?.34:.39)*ramp(arc,.154,.426)*(1-ramp(arc,.447,.714)):0
-   const {bind,points}=placeLeg(i,fore?chest:hind,foot,flex,unfold,gather,leading,trailFold,arc,carry,revision>=22)
+   const {bind,points}=placeLeg(i,fore?chest:hind,foot,flex,unfold,gather,leading,trailFold,arc,carry,hung)
    const [hip,A,B,C]=bind,[shoulder,upper,knee,ankle]=points
    if(!fore){
     rear[0].copy(upper).applyMatrix4(inverseSpine)
