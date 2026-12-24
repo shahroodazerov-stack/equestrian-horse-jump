@@ -47,7 +47,7 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
  // What is already there is used while the rest is on its way.
  const [set]=await Promise.all([stage(r,models,idle,quality),loadThings()])
  let stall:Box|undefined,things:Hanging|undefined,horse:Loose|undefined,meet:Meeting|undefined,work:Work|undefined,guest:Guest|undefined,narrow=false
- let asked:Frame='',held:Frame='',lean=0,tilt=0,clock=0,walked=0,way:Way='in',reads=0,reading=false,shown=0,cut=true,pointed:Aim|undefined,prizes:Ribbons|undefined,airing:ReturnType<typeof boots>|undefined,cold:ReturnType<typeof ice>|undefined,rack:Wall|undefined,close=0,closer=false,ranks:readonly Rosette[]=[],first_=0,unwrap:(()=>void)|undefined,helps=0,quiet=0
+ let asked:Frame='',held:Frame='',lean=0,clock=0,walked=0,way:Way='in',reads=0,reading=false,shown=0,cut=true,pointed:Aim|undefined,prizes:Ribbons|undefined,airing:ReturnType<typeof boots>|undefined,cold:ReturnType<typeof ice>|undefined,rack:Wall|undefined,close=0,closer=false,ranks:readonly Rosette[]=[],first_=0,unwrap:(()=>void)|undefined,helps=0,quiet=0
  const others=row(set),lamp=lantern(),face=faceLight(set);let sky:Hour={at:13,wet:0},puss:Cat|undefined,called=false,over=false
  // How strong the sun is on the floor: long in the morning and in the evening.
  const beams=(d:ReturnType<typeof daylight>)=>puss?.light(d.sun,(1-.86*sky.wet)*clip((d.sun[0]-.5)*1.6)*(.24+.55*clip(1.05-d.from[1])))
@@ -76,20 +76,21 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
  // holds the camera sees how high the head goes and tilts up as far as that
  // needs. It stays there, so that the picture does not nod with the horse. The
  // page says where its letters end, as a part of its height.
- let room=.15;const tip=V()
- function headroom(at:Lens,dt:number){
+ let room=.15,tilt:Record<Frame,number>={'':0,week:0,stud:0};const tip=V()
+ function headroom(at:Lens,dt:number,k:Frame,room:number){
   const p=meet?.pose;if(!p)return
   const over=Math.atan((1-2*room-.03)*Math.tan(at.fov*PI/360)),ahead=V().subVectors(at.to,at.from).setY(0),far=ahead.length();ahead.divideScalar(far)
   let need=0
   for(const z of [-.095,.095]){tip.set(1.15,2.215,z).applyMatrix4(p.head).applyMatrix4(p.root).sub(at.from);need=Math.max(need,Math.tan(Math.atan2(tip.y,tip.dot(ahead))-over)*far-(at.to.y-at.from.y))}
   // The highest place counts, and one gets there before the first picture or gently.
-  tilt=Math.max(tilt,cut?need:tilt+(Math.min(need,.30)-tilt)*Math.min(1,dt*3))
+  const had=tilt[k];tilt[k]=Math.max(had,cut?need:had+(Math.min(need,.30)-had)*Math.min(1,dt*3));at.to.y+=tilt[k]
  }
  // For the week the head stands in the middle and high, over the seven days. A
  // stallion fills the picture, and the left third is for what is said of him.
  function other(k:Frame):Lens{
   const b=stall!,[w,h]=size(),a=w/h,wide=clip((a-1.25)/.75)
-  if(narrow){const l=stand();return {...l,from:l.from.clone().add(b.at(0,0,.35).sub(b.at(0,0,0))),to:b.at(.06,k==='week'?.86:.98,.2)}}
+  // Upright the number of the week stands beside the head, so the head goes to the left.
+  if(narrow){const l=stand(),week=k==='week';return {...l,from:l.from.clone().add(b.at(0,0,.35).sub(b.at(0,0,0))),to:b.at(week?.36:.06,week?.99:.98,.2)}}
   // Neither the slate nor the halter may lie under the number at the top right.
   if(k==='week'){const x=mix(-.50,-.62,clip((a-1.8)/.4));return {from:b.at(x-.20,1.56,mix(3.75,3.3,wide)),to:b.at(x,1.25,.15),fov:mix(35,31,wide),open:.013,bright:face.lens}}
   return {from:b.at(-.06,1.55,mix(3.1,2.6,wide)),to:b.at(-.27,1.50,.2),fov:mix(34,28.5,wide),open:.012,bright:face.lens}
@@ -99,17 +100,17 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
  const goes=.80,comes=.75
  function approach(at:Lens,dt:number,calm:boolean){
   close=closer?calm?goes+comes:Math.min(goes+comes,close+dt):calm?0:close>goes?goes:Math.max(0,close-dt)
-  if(close>=goes&&!rack&&closer){rack=wall(stall!,ranks as Rosette[],first_,set.low);thrifty(rack.root);cut=true;set.shine(daylight(sky,guest?.week));face.wall(stall!,rack.middle(),sky,guest?.week)}
+  if(close>=goes&&!rack&&closer){rack=wall(stall!,ranks as Rosette[],first_,set.low,narrow);thrifty(rack.root);cut=true;set.shine(daylight(sky,guest?.week));face.wall(stall!,rack.middle(),sky,guest?.week)}
   if(rack&&(close<goes||!closer)){rack.dispose();rack=undefined;cut=true;shine(sky)}
-  if(rack){Object.assign(at,rack.lens(narrow,(close-goes)/comes),{bright:face.lens});return}
+  if(rack){Object.assign(at,rack.lens((close-goes)/comes),{bright:face.lens});return}
   const p=prizes?.newest;if(!close||!p)return
   const u=close/goes,q=closer?u**1.7:ease(u),o=stall!.out;at.from.lerp(p.clone().addScaledVector(o,1.55),q);at.to.lerp(p,q);at.fov=mix(at.fov,narrow?34:26,q);at.focus=mix(at.focus??1,1.5,q)
  }
  function view(dt:number,calm:boolean){
-  const at=stand();headroom(at,dt);at.to.y+=tilt
+  const at=stand();headroom(at,dt,'',room)
   const b=stall!,long={in:2.9,left:1.5,right:1.5,back:1.0}[way];walked=calm?long:Math.min(long,walked+dt)
   lean=calm?+!!asked:clip(lean+(asked?dt:-dt)/.55);if(asked)held=asked
-  if(lean>0&&held){const o=other(held),q=ease(lean);at.from.lerp(o.from,q);at.to.lerp(o.to,q);at.fov=mix(at.fov,o.fov,q)}
+  if(lean>0&&held){const o=other(held),q=ease(lean);headroom(o,dt,held,narrow?.11:.02);at.from.lerp(o.from,q);at.to.lerp(o.to,q);at.fov=mix(at.fov,o.fov,q)}
   // Out of the still picture one starts slowly, and not before the real one has
   // come through: two pictures that move against each other are a ghost.
   const u=Math.max(0,walked/long),k=way==='in'?1-(1-u**1.45)**2:1-(1-u)**2.6,left=1-k
@@ -149,7 +150,7 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
   hear?.still();clear();const same=guest?.look===g.look&&!!horse;guest=g;if(!same)drop()
   if(!horse&&!g.away)horse=set.add(g.look,{seed:g.mood.seed,lively:g.mood.lively},undefined,0,g.body)
   unwrap?.();unwrap=horse&&g.warm!==undefined?wrapped(horse,g.warm):undefined;
-  if(!horse)set.bare();stood();shine(g.hour??sky);if(!same||from!=='back')others.sit(g.beside??[],!!g.fresh);way=from;tilt=0;walked=from==='in'?-.6:0;Object.assign(heard,{bolt:0,blew:0,itched:false,sniff:0,given:'',munch:0,free:false,came:false});reads=0;reading=false;cut=true;shown=0
+  if(!horse)set.bare();stood();shine(g.hour??sky);if(!same||from!=='back')others.sit(g.beside??[],!!g.fresh);way=from;tilt={'':0,week:0,stud:0};walked=from==='in'?-.6:0;Object.assign(heard,{bolt:0,blew:0,itched:false,sniff:0,given:'',munch:0,free:false,came:false});reads=0;reading=false;cut=true;shown=0
   // The one you come back to knows already who it is.
   if(horse)meet=meeting(stall!,horse,g.mood.manner,{seed:g.mood.seed,lively:g.mood.lively},from==='back'?1.6:from==='in'?-.35:.1,g.back?.tired)
   set.ready().catch(()=>{});view(0,false)

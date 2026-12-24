@@ -65,7 +65,7 @@ addEventListener('pointermove',e=>{
 })
 const let_=(e:PointerEvent)=>{
  const h=held,w=rack();held=undefined;if(!h||!w||!mine())return
- if(h.far<6){const i=w.under((e.clientX-innerWidth/2)*metre(),-(e.clientY-innerHeight/2)*metre(),innerWidth<innerHeight*.95);if(e.type==='pointerup')go(i);return}
+ if(h.far<6){const i=w.under((e.clientX-innerWidth/2)*metre(),-(e.clientY-innerHeight/2)*metre());if(e.type==='pointerup')go(i);return}
  w.let(performance.now()-h.t>90?0:h.v)
 }
 addEventListener('pointerup',let_);addEventListener('pointercancel',let_)

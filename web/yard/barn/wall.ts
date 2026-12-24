@@ -13,7 +13,7 @@ import {made} from './things'
 import type {Rosette} from '../won'
 
 type P=[number,number,number]
-const step_=.166,rows_=.372,size=1.17                          // metres from one to the next, from rail to rail, and how large they are
+const step_=.166,size=1.17                          // metres from one to the next, and how large they are
 const slots=64,cuts=4,cell=[160,512] as const,across=16         // how many hang at once, and the sheet with their writing
 const right=-1.03,edge=-.865,front=.098                         // of the box: where the last one hangs, where the boards end, and how far they stand out
 const wander=1.15                                              // so far the eye goes along the boards, then the boards come along
@@ -79,7 +79,9 @@ function cloths(map:T.Texture,time:{value:number}){
  return {m,deep}
 }
 export type Wall=ReturnType<typeof wall>
-export function wall(b:Box,list:readonly Rosette[],at:number,low=false){
+export function wall(b:Box,list:readonly Rosette[],at:number,low=false,narrow=false){
+ // Held upright the letters stand over the middle, and the rail above keeps clear of them.
+ const rows_=narrow?.52:.372
  const n=list.length,rails=n<=7?1:n<=20?2:3,per=Math.ceil(n/rails),own:{dispose():void}[]=[],root=new T.Group(),time={value:0}
  root.name='wall of rosettes';b.root.add(root)
  // Where one hangs, counted along the upper rail first, the newest at the right.
@@ -87,7 +89,7 @@ export function wall(b:Box,list:readonly Rosette[],at:number,low=false){
  const lastRow=n-per*(rails-1),place=(i:number)=>{const row=Math.floor(i/per),col=i%per;return {row,col}},top=1.53+rows_*(rails-1)/2,wild=(i:number)=>rand(733+41*i)()
  const where=(i:number)=>{const {row,col}=place(i);return {x:right-step_*(per-1-col),y:top-rows_*row}};void lastRow
  // --- Boards, rails and pins
- const long=step_*per+7.5,left=edge-long,planks=7,high=.205,low_=.62
+ const long=step_*per+7.5,left=edge-long,planks=9,high=.205,low_=.62
  for(let i=0;i<planks;i++){
   const g=new T.BoxGeometry(long,high-.004,.022,1,1,1),uv=g.getAttribute('uv') as T.BufferAttribute,p=g.getAttribute('position'),shift=.37*i
   for(let k=0;k<uv.count;k++)uv.setXY(k,(p.getY(k)+high/2)+shift*1.7,p.getX(k)*.5+shift*2.3)
@@ -151,7 +153,7 @@ export function wall(b:Box,list:readonly Rosette[],at:number,low=false){
   drag(dx:number,dy:number){pull.on=true;pull.x=clip(eye.x-dx,where(0).x-.06,where(per-1<n?per-1:n-1).x+.06)-eye.x;pull.y=dy;eye.x+=pull.x;eye.y=clip(eye.y+dy,top-rows_*(rails-1),top);now=nearest(eye.x,eye.y)},
   let(v:number){if(!pull.on)return;pull.on=false;now=nearest(eye.x-v*.22,eye.y)},
   // What hangs where somebody has pressed, in metres from the middle.
-  under(dx:number,dy:number,narrow:boolean){return nearest(eye.x+dx-(narrow?0:.05),eye.y+dy-.015)},
+  under(dx:number,dy:number){return nearest(eye.x+dx-(narrow?0:.05),eye.y+dy-.015)},
   // One picture further. True for each that is passed.
   step(dt:number){
    time.value+=dt;const w=where(now),was=eye.x
@@ -167,7 +169,7 @@ export function wall(b:Box,list:readonly Rosette[],at:number,low=false){
   },
   middle(){return b.at(eye.x+root.position.x,eye.y,front)},
   // Where one stands. `near` 1 is all the way, below it one is still coming.
-  lens(narrow:boolean,near:number):Lens{
+  lens(near:number):Lens{
    const x_=eye.x+root.position.x,y=eye.y-.030,far=mix(1.55,1.12,ease(near))*(narrow?1.10:1),fov=narrow?34:26
    return {from:b.at(x_-.045,y+.035,front+far),to:b.at(x_+(narrow?0:-.05),y+(narrow?.02:.012),front+.03),fov,open:.022,focus:far-.095}
   },
