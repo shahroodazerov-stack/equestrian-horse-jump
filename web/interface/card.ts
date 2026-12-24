@@ -10,7 +10,7 @@ import {lookOf} from '../wardrobe'
 import {colours,entrant,entryName,mountOf,ordinal,time,titleOf,townOf} from '../app/format'
 import {app} from '../app/state'
 import {lessonTitle} from '../coach'
-import {order,programs} from '../competition'
+import {order,stagesOf} from '../competition'
 import {twoRounds} from '../show'
 import {watch} from './ahead'
 import {moment,type Moment} from './decides'
@@ -30,7 +30,7 @@ function pair(){
 // Before the last round of a championship: who can still win it. A rail is what
 // a round can turn, so everybody within one of the lead still can.
 function still():Moment|undefined{
- const q=app.round,stages=q&&programs.find(p=>p.id===q.id)?.stages
+ const q=app.round,stages=q&&stagesOf(q)
  if(!q||!stages||!q.stage||q.stage<stages.length-1||app.course.mode===1)return
  const rows=order(q).filter(r=>!r.out),me=rows.find(r=>r.player),lead=rows[0],next=rows[1];if(!me||!next)return
  const near=rows.filter(r=>r.total<=lead.total+4+1e-6).length,far=(a:number)=>+a.toFixed(2)
