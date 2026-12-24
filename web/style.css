@@ -204,7 +204,8 @@ details p{margin-bottom:.6em}
 .classes em{color:var(--soft)}
 .fit{display:grid;gap:.3rem;align-items:start}
 .fit .tabs{margin:0 0 0 -.8rem}
-.stop .primary{margin-left:calc(-1*var(--in));width:max-content}
+/* It stays in sight below the choices, also with large letters. */
+.stop .primary{position:sticky;bottom:0;z-index:2;margin-left:calc(-1*var(--in));width:max-content;background:var(--page)}
 .mountchip{display:flex;align-items:center;gap:.75em;width:calc(100% + 2*var(--in));margin-inline:calc(-1*var(--in));padding:.25em var(--in)}
 .mountchip b{font-size:1.2rem;font-weight:700;font-stretch:82%}
 .mountchip img{width:3.6em;height:2.4em;object-fit:cover;display:block}
@@ -412,6 +413,6 @@ body.hc :is(.sheet,.ride-ui,.ceremony,#lesson,.bow){outline:.13rem solid #fff}
  .stop{gap:.5rem}.stop h3{font-size:1.7rem}
  .classes button{min-height:1.9rem}
  .classes b{white-space:nowrap}
- .stop .primary{position:sticky;bottom:0;z-index:2;flex:none;width:calc(100% + 2*var(--in));min-height:2.3rem;background:var(--page)}
+ .stop .primary{width:calc(100% + 2*var(--in));min-height:2.3rem}
 }
 #about:not(:has(p)){display:none}
