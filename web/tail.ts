@@ -9,6 +9,11 @@ import {gaits,type Gaits} from './horse/gait-trunk'
 import {strands} from './horse/tail-strands'
 import {builds,moved,plainBody,standard,type Build} from './horse/build'
 import {careOf,straws,type Care} from './horse/care'
+import {hangingRopes,horseOf,skinOf,type Breeze,type Hanging} from './horse/tail-ropes'
+import {ropes,points} from './physics/tail'
+import {worldModule} from './physics/module'
+import {economy} from './lite'
+import {wetNow} from './light/soak'
 
 // The tail in three layers that share one set of curves: a dense heart of
 // broad locks, finer locks over it, and near the camera single strands that
@@ -22,6 +27,10 @@ import {careOf,straws,type Care} from './horse/care'
 // behind a dock that rises and sinks 12 cm in every stride was worked out once,
 // link by link with weight and wind: a wave of .3 radians in the middle and
 // of .5 at the ends runs down it and arrives half a stride late.
+//
+// That is how it still goes far away, on LOW=1 and without world.wasm. Near the camera the dock
+// alone is worked out, and from its end hang the nine ropes of web/physics/tail.ts
+// (horse/tail-ropes.ts): each bundle of locks lies between the two nearest to it.
 const LONG=1.358,DOCK=.185                       // metres; share of it that is bone
 const DX=fit.dock[0]-.012,DY=fit.dock[1]-.022
 const ease=(x:number)=>{const u=clip(x);return u*u*(3-2*u)}
@@ -40,8 +49,16 @@ function rump(b:Readonly<Build>){
   const [p,q]=[line[k-1],line[k]],f=clip((y-p[1])/Math.max(1e-4,q[1]-p[1]),-.5,1.5);return p[0]+(q[0]-p[0])*f-dx-clear
  })
 }
-export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Readonly<Build>=builds[which]??standard,care:Readonly<Care>=careOf(build)){
- const reachOf=rump(build),behind=(y:number)=>{const s=clip((y-.85)/.05,0,14.999),i=Math.floor(s);return reachOf[i]+(reachOf[i+1]-reachOf[i])*(s-i)}
+// Nobody sees beyond this what hangs on ropes and what does not. Metres, through the lens of the game.
+const NEAR=25
+// How far down a lock no longer stands where it grew on the dock but where its ropes have it,
+// and how much of its own width the ropes then make for it.
+const WALKS=-2.21,TROTS=-1.08,CANTERS=-1.96              // when in the stride the dock is highest
+const roped=(h:number)=>ease((h-DOCK)*LONG/.42),HELD=.62
+export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Readonly<Build>=builds[which]??standard,care:Readonly<Care>=careOf(build),breeze?:Breeze){
+ const own=horseOf(parent),behindHim=own&&!low?skinOf(own.body.geometry):undefined
+ // Where the skin is there to be asked it says itself how far the quarters reach.
+ const reachOf=behindHim?seat.map((x,i)=>i<2?x:Math.min(-.5,behindHim.back(.85+.05*i+parent.position.y,0,.01,.012))-parent.position.x):rump(build),behind=(y:number)=>{const s=clip((y-.85)/.05,0,14.999),i=Math.floor(s);return reachOf[i]+(reachOf[i+1]-reachOf[i])*(s-i)}
  const random=rand(20542),count=low?60:264,n=low?13:21
  const geo=new T.BufferGeometry(),indices:number[]=[],colors:number[]=[]
  const pos=new T.BufferAttribute(new Float32Array(3*count*(n+1)*3),3).setUsage(T.DynamicDrawUsage)
@@ -102,17 +119,25 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
     // The first hairs come out of the skin.
     under:.013*(1-ease(h*11))*(i?.6:1),
     q:(i?-.021:0)*Math.cos(sit)*(1-open)-d*px*open+crimp*Math.cos(wave*3),w:.024*Math.sin(sit)*(1-open)+w*pz*open+crimp*Math.sin(wave*3),
-    outer:Math.hypot(px,pz)*open,open,
+    outer:Math.hypot(px,pz)*open,open,roped:roped(h),
     r:.5*width*(.24+.76*ease(free/.22))*(1-.30*ease((f-.45)/.4))*(level?1:1-.62*ease((f-.80)/.22)),
     turn:Math.atan2(z*w,-x*d)+(twist+roll*f)*ease(free/.3),sway:ease((h-.3)/.7)}
   })
-  return {group:clump.group,dist,sections,wave,clump:clump.wave,lag:i===0?0:.12+.70*dist*dist}
+  return {group:clump.group,tuft:clumps.indexOf(clump),dist,sections,wave,clump:clump.wave,lag:i===0?0:.12+.70*dist*dist}
  })
+ // Which two of the eight outer ropes a bundle lies between, how far out, and how near to each.
+ // The first of them hangs to his left, the third above, and so round.
+ const strung=clumps.map(({x,z})=>{const a=((Math.atan2(x,-z)/(2*Math.PI)+1)%1)*8,i=Math.floor(a)%8;return {one:1+i,two:1+(i+1)%8,f:a-Math.floor(a),out:Math.min(1.1,Math.hypot(x,z))}})
+ // The ropes hang from the end of the dock to the end of the hair.
+ const lowest=level?.79:1,spare=economy(false);economy(spare)
+ let hung:Hanging|undefined|false=spare?false:undefined,distance=0,nearest=Infinity
  geo.setIndex(indices);geo.setAttribute('position',pos);geo.setAttribute('color',new T.Float32BufferAttribute(colors,3))
  geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
  geo.setAttribute('uv1',new T.Float32BufferAttribute(filament,3))
  const tint=new T.Color(1,1,1),gloss=(silver?.8:1)*(1+.35*care.bloom)
  const o=mesh(parent,geo,hairMaterial({root:tint,tip:tint,own:true,cover:.33,gloss}));o.frustumCulled=false;o.name='Tail'
+ const lens=V(),here=V()
+ o.onBeforeRender=(_r,_s,camera)=>{const e=camera.projectionMatrix.elements;if(e[15])return;nearest=Math.min(nearest,lens.setFromMatrixPosition(camera.matrixWorld).distanceTo(here.setFromMatrixPosition(o.matrixWorld))*2.3/e[5])}
  o.customDepthMaterial=hairDepth(true)
  const nor=new T.BufferAttribute(new Float32Array(pos.count*3),3).setUsage(T.DynamicDrawUsage)
  geo.setAttribute('normal',nor)
@@ -133,6 +158,8 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
  const guide=bundles[0].line,cx=new Float32Array(n+1),cy=cx.slice(),cz=cx.slice(),slid=cx.slice()
  const frames=guide.map(()=>({normal:V(),binormal:V(),fan:0,drift:0,burst:0}))
  const tangent=V(),axis=V(),edge=V(),m0=V(),m1=V()
+ // One line for each bundle, and the last one for the middle of the tail.
+ const tufts=clumps.map(()=>Array.from({length:fine+1},()=>V())),laid=new Float32Array(3*ropes*(fine+1)),asked={at:V(),along:V(),up:V()};let strungNow=false
  // A smooth curve through the links, so the hair never shows a corner.
  function smooth(g:T.Vector3[],line:T.Vector3[]){
   for(let j=0;j<n;j++){
@@ -144,7 +171,42 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
   }
   line[fine].copy(g[n])
  }
- function set(t:number,speed:number,phase:number,k:number,bend:number,seek:number,receive:number,touch=Infinity,lead=1,backPitch=0,dock=V(),flight=0,prepare=0,gathering=false,mood:{clamp:number,flag:number,swish:number}=quietly,gait:Gaits=gaits(speed)){
+ // Puts the ropes to the end of the dock, which the lines of the waves have found, and lays the
+ // middle of the tail and every bundle along them.
+ type Moving={t:number,speed:number,phase:number,touch:number,flight:number,gait:Gaits,swish:number,wet:number,turn:number}
+ function onRopes(ropes_:Hanging,{t,speed,phase,touch,flight,gait,swish,wet,turn}:Moving,x:number,y:number,z:number){
+  const s=DOCK*fine,first=Math.floor(s),long=lowest-DOCK
+  asked.at.lerpVectors(guide[first],guide[first+1],s-first);asked.along.subVectors(guide[first+1],guide[first-1]).normalize()
+  asked.up.set(asked.along.y,-asked.along.x,0).normalize();x+=DX;y+=DY;asked.at.x+=x;asked.at.y+=y;asked.at.z+=z
+  // How high the dock was a moment ago, for a tail that has no past: over the stride, or over the fence.
+  const rate=.78*gait.walk+1.38*gait.trot+(1.5+.035*speed)*gait.canter
+  const bob=(p:number)=>.033*gait.walk*Math.cos(2*p-WALKS)+.022*gait.trot*Math.cos(2*p-TROTS)+.07*gait.canter*Math.cos(p-CANTERS)
+  const arc=(at:number)=>{const u=(at+flight)/Math.max(.1,flight);return u<=0||u>=1?0:1.22*flight*flight*4*u*(1-u)}
+  const before=(ago:number)=>arc(touch-ago)-arc(touch)+(touch>0?bob(phase-2*Math.PI*rate*ago)-bob(phase):0)
+  const p=ropes_.to(t,{at:asked.at,along:asked.along,up:asked.up,speed,turn,long:long*LONG,swing:-.34*swish,wet,before})
+  const from=Math.ceil(s),last=points-1
+  for(let r=0;r<ropes;r++)for(let j=from;j<=fine;j++){
+   const u=(j-s)/(fine*long)*last,i=Math.min(last-1,Math.floor(u)),f=u-i,g=f*f,h=g*f,a=3*(points*r+Math.max(0,i-1)),b=3*(points*r+i),c=b+3,d=3*(points*r+Math.min(last,i+2)),to=3*(r*(fine+1)+j)
+   for(let k=0;k<3;k++)laid[to+k]=.5*(2*p[b+k]+(p[c+k]-p[a+k])*f+(2*p[a+k]-5*p[b+k]+4*p[c+k]-p[d+k])*g+(3*p[b+k]-p[a+k]-3*p[c+k]+p[d+k])*h)
+  }
+  for(let j=from;j<=fine;j++)guide[j].set(laid[3*j]-x,laid[3*j+1]-y,laid[3*j+2]-z)
+  strung.forEach(({one,two,f,out},c)=>{
+   const line=tufts[c]
+   for(let j=0;j<=fine;j++){
+    line[j].copy(guide[j]);if(j<from)continue
+    const w=out*roped(j/fine),a=3*(one*(fine+1)+j),b=3*(two*(fine+1)+j),m=3*j
+    line[j].x+=w*(laid[a]+(laid[b]-laid[a])*f-laid[m]);line[j].y+=w*(laid[a+1]+(laid[b+1]-laid[a+1])*f-laid[m+1]);line[j].z+=w*(laid[a+2]+(laid[b+2]-laid[a+2])*f-laid[m+2])
+   }
+  })
+ }
+ function set(t:number,speed:number,phase:number,k:number,bend:number,seek:number,receive:number,touch=Infinity,lead=1,backPitch=0,dock=V(),flight=0,prepare=0,gathering=false,mood:{clamp:number,flag:number,swish:number,lay?:number}=quietly,gait:Gaits=gaits(speed),turning=0){
+  if(nearest<1e9){distance=nearest;nearest=Infinity}
+  if(hung===undefined&&worldModule())hung=hangingRopes(parent,breeze)??false
+  // One that was on ropes stays on them a little longer than it takes to get there.
+  const strings=hung&&distance<NEAR+(strungNow?3:0)?hung:undefined;strungNow=!!strings
+  if(strings){const [flag,clamp,swish]=strings.begin(t,[mood.flag,mood.clamp,mood.swish],[8,8,26]);mood={flag,clamp,swish}}
+  // The wave has no weight: what the turn does to it was worked out and is given to it.
+  else if(mood.lay)mood={...mood,swish:mood.swish+mood.lay}
   const drive=clip(speed/8),push=.53*drive+.41*k,beat=drive*(1-k)
   // What each gait asks of the tail. All of it has faded where the core jumps
   // from the phase of the trot to that of the canter, and over a fence.
@@ -230,8 +292,9 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
   // the hair falls over the end of it like water.
   const felt=(f:number,delay:number)=>mood.flag*(1.42*(1-ease((f-.17-.1*delay)/.46))+.26)-mood.clamp*(.95*(1-ease((f-.12)/.34))+.12)
   // Both at once is not twice as high.
-  const cast=(f:number,delay:number)=>{const a=thrown(f,delay),b=felt(f,delay);return a+b*(b>0?1-.75*clip(a/1.3):1)}
-  for(const {guide:path,line,lag} of bundles){
+  // On ropes the throw of the landing comes by itself out of the croup that shoots up: there the muscle does half.
+  const cast=(f:number,delay:number)=>{const a=thrown(f,delay)*(strings?.5:1),b=felt(f,delay);return a+b*(b>0?1-.75*clip(a/1.3):1)}
+  for(const {guide:path,line,lag} of strings?bundles.slice(0,1):bundles){
    const drag=Math.max(0,lag)*hang
    let yaw=0,pitch=0
    for(let j=1;j<=n;j++){
@@ -285,28 +348,32 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
    }
    smooth(path,line)
   }
+  const back=dock.x,rise=dock.y,wet=strings?ease((wetNow()-.12)/.48):0
+  if(strings)onRopes(strings,{t,speed,phase,touch,flight,gait,swish:mood.swish,wet,turn:turning},back,rise,dock.z)
   // Sweep each actual lock around the curved guide. The cross-section
   // must rotate through the crest of the flick or the fan turns edge-on.
   // The lateral axis stays well defined even when the hair hangs vertically.
   for(let j=0;j<=fine;j++){
    const a=frames[j],f=j/fine,age=touch-.22*f
    tangent.subVectors(guide[Math.min(j+1,fine)],guide[Math.max(0,j-1)]).normalize()
-   a.normal.set(-tangent.y,tangent.x,0).normalize()
+   if(strings&&j){const flat=Math.hypot(tangent.x,tangent.y),k=ease((.5-flat)/.4);a.normal.set(-tangent.y,tangent.x,0).multiplyScalar((1-k)/Math.max(.01,flat)).addScaledVector(frames[j-1].normal,k).addScaledVector(tangent,-a.normal.dot(tangent)).normalize()}
+   else a.normal.set(-tangent.y,tangent.x,0).normalize()
    a.binormal.crossVectors(tangent,a.normal)
    // Successive groups of locks ride the pressure wave at slightly
    // different times. Use the same impulse on every seek and on both LODs.
    // The centre stretches the fan on longer flights. Keep the
    // loose locks together through the fastest part of that rise.
+   if(strings){a.fan=a.drift=a.burst=0;continue}
    const gust=(.027*release*pulse(age+.042,.153)+.047*momentum*pulse(age-.105,.129))*cohesion
    const flare=turn?.063*turn*(1+Math.cos(phase-2.71*f)):0
    a.burst=f*(gust+flare*.65)*drive
    a.fan=f*(.022*drive*f+gust+flare)
    a.drift=.010*drive*f*f*waveAt(4.2*f)
   }
-  const wind=.35+.65*drive,back=dock.x,rise=dock.y
+  const wind=.35+.65*drive
   let v=0
   for(let i=0;i<count;i++){
-   const {sections,group,wave,clump,dist,lag}=locks[i],path=bundles[group].line
+   const {sections,group,tuft,wave,clump,dist,lag}=locks[i],path=strings?tufts[tuft]:bundles[group].line
    const first=sections[0],row=8*(n+1)*i
    // Where the lock leaves the dock, and the end of the dock, from where the hair hangs free.
    m0.lerpVectors(guide[first.index],guide[first.index+1],first.a)
@@ -315,18 +382,18 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
     const S=sections[j],{h,a,index}=S,{normal:u,binormal:b,fan,drift,burst}=frames[S.frame]
     axis.lerpVectors(guide[index],guide[index+1],a)
     edge.lerpVectors(path[index],path[index+1],a)
-    axis.lerp(edge,lag*S.open)
+    axis.lerp(edge,strings?1:lag*S.open)
     edge.lerpVectors(path[S.later],path[S.later+1],S.b).sub(m1).add(m0)
     axis.lerp(edge,S.fall)
     // The bundles open in the wind and when the tail slaps down, each at its own
     // moment. Single locks at the edge flutter by themselves.
-    const sway=S.sway,apart=1+sway*(.30*drive*drive+(low?5.2:2.6)*fan+(low?2.2:1.5)*burst),stir=sway*drive*S.outer
-    const q=S.q*apart+stir*(.034*Math.sin(clump-3.6*h+4.2*t)+.012*Math.sin(10*t-13*h+wave))+.004*sway*wind*Math.sin(1.7*t+clump)-1.75*burst*sway*S.outer*(.55+Math.sin(wave*6.4))
-    const w=S.w*apart+stir*(.026*Math.sin(clump*1.7-3.1*h+3.7*t)+.010*Math.sin(9*t-12*h+wave*2))+drift*dist+.006*sway*wind*Math.sin(1.3*t+2.1*clump)
+    const sway=S.sway,apart=1+sway*(.30*drive*drive+(low?5.2:2.6)*fan+(low?2.2:1.5)*burst),stir=sway*drive*S.outer*(strings?.5:1),hold=strings?(1-HELD*S.roped)*(1-.45*wet*S.open):1
+    const q=S.q*apart*hold+stir*(.034*Math.sin(clump-3.6*h+4.2*t)+.012*Math.sin(10*t-13*h+wave))+.004*sway*wind*Math.sin(1.7*t+clump)-1.75*burst*sway*S.outer*(.55+Math.sin(wave*6.4))
+    const w=S.w*apart*hold+stir*(.026*Math.sin(clump*1.7-3.1*h+3.7*t)+.010*Math.sin(9*t-12*h+wave*2))+drift*dist+.006*sway*wind*Math.sin(1.3*t+2.1*clump)
     const x=back+DX+S.under+axis.x+q*u.x+w*b.x,y=rise+DY+axis.y+q*u.y+w*b.y,r=S.r
     // Keep the upper locks between the hocks as they trail behind
     // the saddle. Release the fan towards the tips and on landing.
-    const trail=clip((k-.03)*2.4)*clip(h*5.5)*clip((.79-h)*4.3)
+    const trail=strings?0:clip((k-.03)*2.4)*clip(h*5.5)*clip((.79-h)*4.3)
     const across=axis.z+q*u.z+w*b.z
     cx[j]=x;cy[j]=y;cz[j]=dock.z+across+(trail?trail*(.03*Math.tanh(axis.z/.03)-axis.z-.14*(across-axis.z)):0)
     // Nothing goes into the quarters: the hair lies over them and slides. A hock
