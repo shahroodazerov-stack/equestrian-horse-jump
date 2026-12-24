@@ -208,8 +208,8 @@ export function countryJump(node:T.Group,g:Gate,low:boolean,skin:Skins){
   }
   skew(x0-.02,back(x0)-.01,x1+.02,back(x1)-.01,h-.16,h+.004,.10,1.12)
   for(const x of [-w+.12,0,w-.12,p*(e-.12)])log(parts.timber,new T.Vector3(x,at(x,.055)-.12,.055),new T.Vector3(x+.015*(r()-.5),h-.12-.05*r(),.055),.056,.05,1.05,.95,.004)
-  // Fir on the part beyond the flag: nobody is to jump there.
-  for(const [u,z,k_] of [[.30,.30,.9],[.74,.26,1.05],[.72,.68,1.]] as const)sow(node,'brush',new T.Vector3(p*(w+more*u),h-.03,-deep*z),r()*.5,new T.Vector3(.62,.62*k_,1.5),['white','white'],.8+.3*r())
+  // Fir on the part beyond the flag: nobody is to jump there. The model hangs down from its tips.
+  for(const [u,z,k_] of [[.30,.30,.9],[.74,.26,1.05],[.72,.68,1.]] as const)sow(node,'brush',new T.Vector3(p*(w+more*u),h-.03+.44*.75*k_,-deep*z),r()*.5,new T.Vector3(.62,.75*k_,1.5),['white','white'],.8+.3*r())
  }else if(edge&&k===3){
   // The log at the lip of a drop: one great trunk, bedded on sleepers set into the platform.
   const R=Math.min(l*.5,h*.30),foot=h-2*R*.97,n=Math.max(1,Math.round((foot+.08)/.23)),s=(foot+.08)/n

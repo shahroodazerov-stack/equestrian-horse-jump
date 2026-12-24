@@ -241,7 +241,7 @@ export function track(l:Land,sites:readonly Site[]=plans[l.id],id=(stepped.has(l
   // A high edge falls off to its sides over more metres than a low one. It is narrower by that, or it would dig a hole beside a bank that two low steps have raised.
   const falls=(h:number)=>1.5*Math.abs(h)+.3,least=Math.min(...edges.map(e=>falls(e.h)),s.ramp?falls(s.ramp[2]):9)
   if(s.ramp){const [far,climb,h]=s.ramp,{p,f}=station(start[i]);steps.push({p:[p[0]-far*f[0],p[1]-far*f[1]],d:f,w,h,l:climb,flat:end+far-climb,back})}
-  for(const e of edges){const {p,f}=station(start[i]+e.at);steps.push({p,d:f,w:w-2*(falls(e.h)-least),h:e.h,l:lip,flat:end-e.at-lip,back})}
+  for(const e of edges){const {p,f}=station(start[i]+e.at);steps.push({p,d:f,w:w-1.2*(falls(e.h)-least),h:e.h,l:lip,flat:end-e.at-lip,back})}
  })
  g.push(gate(route.at(-1)!,station(total-.5).f,num+1))
  const hill=length(route,true)
