@@ -62,7 +62,8 @@ struct State{
  // it), then the horse: collected, on the forehand, hanging to a side, against the hand,
  // and how well the last leg aid met the stride.
  float reinL,reinR,leg,weight,frame,forehand,hang,against,beat; //157
- float spare[26]; //166
+ float aids; //166, 1: in this riding leg, reins and weight are the rider's own
+ float spare[25]; //167
 };
 // One effort. All of it is fixed when the hind feet come under.
 struct Arc{
@@ -814,8 +815,8 @@ Beat footOf(int i,int gait,float phase,float rate,bool right){
  const float home=fore?foreHome:hindHome+tune.underReach*w.under;
  const float reach=w.backing?-.545f:clamp(s.speed/max(.3f,rate)*duty,0,sweep);
  if(q<duty)return {home+reach*(.5f-q/duty),0,0,from,q,duty,true};
- const float t=(q-duty)/(1-duty);
- return {home+reach*(-.5f+ease(.05,.85,t)-.12f*wave(2*t)),amp*wave(t)*(.95f+.15f*wave(2*t)),(fore?1.1f:.72f)*wave(t)*ease(.99,.35,t),from,q,duty,false};
+ const float t=(q-duty)/(1-duty); // a hind foot reaches out and comes back a little, a foreleg is not that long
+ return {home+reach*(-.5f+ease(.05,.85,t)-(fore&&t>.5f?.03f:.12f)*wave(2*t)),amp*wave(t)*(.95f+.15f*wave(2*t)),(fore?1.1f:.72f)*wave(t)*ease(.99,.35,t),from,q,duty,false};
 }
 bool rightFirst(int gait){return gait==1||s.lead>0;}
 // When the gait changes he goes on from the moment of the new stride that is
@@ -1146,7 +1147,7 @@ ABI int sim_load_course(int len,int version){
  if(settings[3]==1&&s.mode!=2){s.u=gates[0].u;s.v=-74;s.yaw=0;}
  s.speed=std::array<float,5>{0,1.5f,3.3f,tune.canter,tune.gallop}[int(s.gait)];
  s.air=s.focus=-1;s.lead=1;s.next=1;s.start=-1;s.dist=999;s.ground=bearing(s.u,s.v);s.rate=s.gait?cadence(int(s.gait),s.speed):tune.cadence;
- s.balance=tune.poise;s.imp=mix(tune.ownLow,tune.ownHigh,w.t.temper);s.trust=w.t.trust;s.tank=1-clamp(settings[7]);s.fatigue=1-s.tank;
+ s.aids=1;s.balance=tune.poise;s.imp=mix(tune.ownLow,tune.ownHigh,w.t.temper);s.trust=w.t.trust;s.tank=1-clamp(settings[7]);s.fatigue=1-s.tank;
  s.seat=s.will=1;s.lookAt=s.left=s.surface=s.slider=-1;w.slipFoot=-1;w.wet=settings[27];w.passes=settings[28];w.placed=placed;
  if(placed){tread(s.u,s.v,1);w.grip=w.toGrip;w.deep=w.toDeep;}
  s.grip=w.grip;
@@ -1376,7 +1377,7 @@ void ride(){
  // The inside rein bends his neck, the outside rein holds his shoulder and turns him.
  // Without it he looks where he is asked to go and goes on outwards.
  const float apart=hands&&!riderless?w.apart:0,outside=clamp(-sign(s.steer)*apart)*ease(.05f,.3f,fabsf(s.steer)),inside=clamp(sign(s.steer)*apart);
- const float shoulders=hands?clamp(.30f+1.1f*s.collect+.25f*deep+.75f*outside-.25f*inside):1,falls=(1-shoulders)*fabsf(s.steer);
+ const float shoulders=hands?clamp(.30f+1.1f*s.collect+.25f*deep+.75f*outside-.8f*inside):1,falls=(1-shoulders)*fabsf(s.steer);
  if(hands&&!riderless)wanted*=1-tune.shoulder*(1-shoulders);
  if(w.duck!=0){wanted=w.duck*1.5f;w.duckAt+=dt;}
  s.steer=follow(s.steer,wanted,(w.duck!=0?9:5.4f)*(1-.6f*w.recover)*(.5f+.5f*(w.duck!=0?1:hold+riderless)));

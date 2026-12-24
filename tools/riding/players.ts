@@ -75,13 +75,10 @@ export class Rider{
  private trim=0                  // what this horse needs more or less than others
  // For trials: makes a mistake on purpose at this fence.
  slip?:(i:number)=>{eye?:number,late?:number,skip?:string}|undefined
- private body?:Hands;private fingers?:Keys
- // `aids`: the ride is of version 25 or later, where leg, hand and seat are his own.
- constructor(public c:Course,public skill:Skill,seed:string|number,public fast=0,aids=true){
+ private body?:Hands;private fingers?:Keys;private own:Dice
+ constructor(public c:Course,public skill:Skill,seed:string|number,public fast=0){
   this.walk=walk(c);this.r=dice('rider',skill.name,c.id,seed)
-  const own=dice('body',skill.name,c.id,seed)
-  if(aids&&skill.body)this.body=new Hands(skill.help,skill.body,()=>bell(own))
-  if(aids&&skill.body?.keys)this.fingers=new Keys(skill.help)
+  this.own=dice('body',skill.name,c.id,seed)
  }
  private new(i:number){
   const {half,see,clock,forget}=this.skill,r=this.r
@@ -101,6 +98,8 @@ export class Rider{
  }
  ride(s:Float32Array):Controls{
   const {skill,walk:w,c}=this,m=empty(),tick=s[0]
+  // From version 25 on leg, hand and seat are his own.
+  if(s[St.Aids]&&skill.body&&!this.body){this.body=new Hands(skill.help,skill.body,()=>bell(this.own));if(skill.body.keys)this.fingers=new Keys(skill.help)}
   m[6]=packAssists(skill.help)
   // Keep what he saw. He answers to the picture of a moment ago.
   const shot=new Float32Array(192);for(const k of seen)shot[k]=s[k];shot[0]=tick;shot.set(this.hands,HAND)

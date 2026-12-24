@@ -2,24 +2,12 @@
 // lands, and whether body and feet go over the edge without a jerk.
 //   npx tsx tools/riding/physics/steps.ts [who=plain|brave|careful] [pace=0..1] [n=20]
 import {Core,module,neutral,quiet,Happens,St,type RideEvent} from './lib'
-import {gate,groundAt,line,type Course,type P,type Step} from '../../../content/courses'
+import {groundAt} from '../../../content/courses'
+import {track,type Piece} from './track'
 import {packAssists} from '../../../content/ride-events'
 const arg=(k:string,d:string)=>process.argv.find(a=>a.startsWith(k+'='))?.slice(k.length+1)??d
 const wasm=await module(),n=+arg('n','20'),pace=+arg('pace','.3'),hold=+arg('hold','.3')
 const who={plain:neutral,brave:{...neutral,courage:85,power:75},careful:{...neutral,care:85,courage:35}}[arg('who','plain')]!
-// Fences and steps along one line, in metres from the start. h of a step is what changes.
-type Piece={at:number,log?:number,step?:number,flat?:number}
-export function track(pieces:Piece[]):Course{
- const v0=40,steps:Step[]=[],g=[gate([0,v0],[0,1])]
- for(const [i,q] of pieces.entries()){
-  const l=q.log?.35:.15
-  g.push(gate([0,v0+q.at],[0,1],i+1,q.log??Math.max(0,q.step??0),l,0,0,q.log?3:7,5))
-  if(q.step)steps.push({p:[0,v0+q.at+(q.log?l:0)],d:[0,1],w:9,h:q.step,l:.15,flat:q.flat??14,back:12})
- }
- const end=v0+pieces.at(-1)!.at+34;g.push(gate([0,end],[0,1],pieces.length+1))
- const route:P[]=[[0,v0-8]];line(route,[0,end+6])
- return {id:'steps',name:'',mode:2,land:'test',fords:[],night:false,question:'',g,route,spawn:[0,v0-7],yaw:0,len:end-v0,limit:200,steps}
-}
 const cases:Record<string,Piece[]>={
  'up 0.6':[{at:45,step:.6}],'up 0.9':[{at:45,step:.9}],'up 1.1':[{at:45,step:1.1}],
  'drop 0.6':[{at:45,step:-.6}],'drop 1.0':[{at:45,step:-1}],'drop 1.5':[{at:45,step:-1.5}],
@@ -36,7 +24,7 @@ for(const [name,pieces] of Object.entries(cases)){
   const core=new Core(wasm,c,{traits:who,seed:k,ground:{grip:.9,deep:.1}}),s=core.state,all:RideEvent[]=[];let before=0,tilt=0,after=0,body=0,foot=0,was:number[]=[],wasFoot:number[][]=[],seat=1,air=0,landed=0
   const jumps:any[]=[]
   while(!s[29]&&s[0]<120*60){
-   const m=quiet();if(s[0]<2)m[5]=1;m[1]=pace;m[3]=s[20]>0&&s[21]<14?hold:0;m[6]=packAssists({eye:2,takeOff:true,balance:true,seat:false})
+   const m=quiet();if(s[0]<2)m[5]=1;m[1]=pace;m[3]=s[20]>0&&s[21]<14?hold:0;m[6]=packAssists({eye:2,takeOff:true,balance:true,seat:true})
    const v=s[4],y0=s[19]
    core.step(m,e=>{all.push(e);if(e.type===Happens.Jumped&&e.jump)jumps.push(e.jump)})
    if(y0<0&&s[19]>=0)before=v
