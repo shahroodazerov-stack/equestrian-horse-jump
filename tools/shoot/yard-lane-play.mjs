@@ -33,8 +33,8 @@ try{
     for(let i=0;i<6;i++){
      const {play,s:game,mode}=P();if(mode!=='lane'||!play)return {over:true};const st=play.state,g=game.going,h=game.h,was=st.p,phase=st.phase
      if(st.phase==='lane'&&!st.done){
-      const left=-st.p-1.6,need=h.pace+Math.min(1,Math.max(-.4,(play.set.high-115)/45))*.45
-      const want=player==='holds'?true:player==='never'?false:player==='half'?st.t<3:player==='late'?left<9:h.own+(g.v-h.own)*Math.exp(-Math.max(0,left)/g.v/(h.answer*1.55))<need-.02&&g.v<need+.5&&left>5*h.frets
+      const A=h=>h.own-Math.min(1,Math.max(0,(play.set.high/h.top-.76)/.2))*(1.05-.5*h.bold)*(1.15-.35*h.trust),left=-st.p-1.6,need=h.pace+Math.min(1,Math.max(-.4,(play.set.high-115)/45))*.45
+      const want=player==='holds'?true:player==='never'?false:player==='half'?st.t<3:player==='late'?left<9:A(h)+(g.v-A(h))*Math.exp(-Math.max(0,left)/g.v/(h.answer*1.55))<need-.02&&g.v<need+.5&&left>5*h.frets
       if(want!==!!window.down){window.down=want;key('Space',want)}
      }else if(window.down){window.down=false;key('Space',false)}
      // SKIP=1: one press during the slow picture, as soon as both numbers stand there.

@@ -409,7 +409,7 @@ export function arrive(c:Career,id:string,horses:number[],much?:Much):string{
 export const visiting=(c:Career)=>{const v=c.state?.visit;return v?showOf(v.season,v.show):undefined}
 export const eligible=(y:State,k:Class)=>y.horses.filter(h=>y.visit!.horses.includes(h.id)&&!h.hurt&&fits(h,k))
 // Days passed at the show freshen every horse a little.
-function overnight(y:State,days:number){for(const h of y.horses)if(y.visit!.horses.includes(h.id))h.fresh=clamp(h.fresh+(step(y,'groom')?5:3)*days,0,100)}
+function overnight(y:State,days:number){yard.night?.(y);for(const h of y.horses)if(y.visit!.horses.includes(h.id))h.fresh=clamp(h.fresh+(step(y,'groom')?5:3)*days,0,100)}
 export function skip(c:Career){
  const y=c.state!,v=y.visit;if(!v||v.live)return
  const list=classes(visiting(c)!),day=list[v.next]?.day??0;v.next++
