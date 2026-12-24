@@ -18,6 +18,7 @@ export type Shot={
  focus:number          // distance to the subject in metres
  aperture:number       // diameter of the entrance pupil in metres
  travel?:T.Vector3     // movement of the camera while the shutter is open
+ spin?:T.Quaternion    // and its turn, from this view to the one when it opened
  overlay?:boolean      // keep the background transparent
  exposure?:number
  dt?:number             // seconds since the last picture. Without them the iris is right at once, as for a photograph
@@ -503,10 +504,11 @@ const shutterShader=`
  uniform sampler2D src;
  uniform vec2 pixel;
  uniform vec3 travel;
+ uniform mat3 swung;
  uniform float longest;
  ${unproject}
  vec2 sweep(vec2 uv){
-  vec3 q=positionAt(uv)+travel;
+  vec3 q=swung*positionAt(uv)+travel;
   vec4 clip=projection*vec4(q,1.);
   if(clip.w<.05)return vec2(0.);
   vec2 d=(uv-(clip.xy/clip.w*.5+.5))/pixel;
@@ -769,7 +771,7 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
  const tri=new T.Mesh(geo),scene=new T.Scene(),cam=new T.Camera()
  tri.frustumCulled=false;scene.add(tri)
  const materials:T.ShaderMaterial[]=[],targets:T.WebGLRenderTarget[]=[stage]
- const projection=new T.Matrix4(),view=new T.Matrix3(),travel=new T.Vector3()
+ const projection=new T.Matrix4(),view=new T.Matrix3(),travel=new T.Vector3(),swung=new T.Matrix3(),spun=new T.Matrix4()
  const make=(fragmentShader:string,uniforms:Record<string,T.IUniform>,defines:Record<string,number|string>={})=>{
   const m=new T.ShaderMaterial({vertexShader,fragmentShader,defines,depthTest:false,depthWrite:false,
    uniforms:{src:{value:null},pixel:{value:new T.Vector2()},depthMap:{value:depth},projection:{value:projection},...uniforms}})
@@ -787,7 +789,7 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
  const halve=rich?make(halveShader,{...lens}):undefined
  const bokeh=rich?make(bokehShader,{widest:lens.widest},{TAPS:passes.blur}):undefined
  const refocus=rich?make(focusShader,{soft:{value:null},...lens}):undefined
- const shutter=make(shutterShader,{travel:{value:travel},longest:{value:26}})
+ const shutter=make(shutterShader,{travel:{value:travel},swung:{value:swung},longest:{value:26}})
  const settle=steady?make(settleShader,{past:{value:null},shake:{value:new T.Vector2()},moves:{value:null},before:{value:new T.Matrix4()},gain:{value:1},keep:{value:0}}):undefined
  const down=make(downShader,{}),up=make(upShader,{wide:{value:null},share:{value:.5}})
  const grade=make(gradeShader,{glow:{value:null},exposure:{value:1},aspect:{value:1},overlay:{value:0},meter:{value:null},contrast:{value:1},colour:{value:1},punch:{value:new T.Vector2()},fill:{value:0},leaf:{value:0},toe:{value:0},shade:{value:new T.Vector4()},balance:{value:new T.Vector3(1.045,1,.945)},glass:{value:new T.Vector4()}},{RICH:Number(rich),WHOLE:float?'1.':'2.55'})
@@ -917,7 +919,9 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
     last.clip.copy(seen);last.frames++
    }
    finish.uniforms.single.value=Number(!settle||!!shot.overlay||last.frames<3)
-   if(shot.travel&&!shot.overlay&&shot.travel.lengthSq()>.000004){
+   // A turn of five thousandths of a degree is still a pixel on the longest lens.
+   if(shot.travel&&!shot.overlay&&(shot.travel.lengthSq()>.000004||shot.spin&&Math.abs(shot.spin.w)<1-1e-9)){
+    if(shot.spin)swung.setFromMatrix4(spun.makeRotationFromQuaternion(shot.spin));else swung.identity()
     travel.copy(shot.travel).applyMatrix3(view.setFromMatrix4(eye.matrixWorldInverse))
     shutter.uniforms.src.value=image.texture;texel(shutter,image)
     const to=next();run(shutter,to);image=to
@@ -926,7 +930,7 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
    // one that the next frame looks back at.
    const fall=shot.overlay?undefined:world.userData.fall as Fall|undefined
    if(fall?.falling()){
-    if(!full.includes(image)){travel.setScalar(0);shutter.uniforms.src.value=image.texture;texel(shutter,image);const to=next();run(shutter,to);image=to}
+    if(!full.includes(image)){travel.setScalar(0);swung.identity();shutter.uniforms.src.value=image.texture;texel(shutter,image);const to=next();run(shutter,to);image=to}
     fall.draw(renderer,eye,image,depth,{focus:lens.focus.value,strength:lens.strength.value,widest:lens.widest.value,calm:!shot.aperture})
    }
    if(!shot.overlay){
