@@ -5,8 +5,8 @@ import {Ends} from '../../content/ride-events'
 import {aimsDe} from '../../content/story/de/aims'
 import {aimsEn} from '../../content/story/en/aims'
 import type {Lang} from '../../content/story/text'
-import {done,earnest,has,closest,fears,firstClear,firstHere,horse,meetings,open,railed,results,rounds,score,seasonOf,settled,vows,weekOf} from './memory'
-import type {Fact,FenceKind,Memory,Rider} from './facts'
+import {clears,done,earnest,has,closest,fears,firstClear,firstHere,horse,meetings,open,railed,results,rounds,score,seasonOf,settled,vows,weekOf} from './memory'
+import type {Fact,FenceKind,Memory,Rider,Spot} from './facts'
 import type {Coming,InClass,Moment,Stabled} from './story'
 
 // One aim as data. The words are in content/story/en and de.
@@ -19,15 +19,15 @@ export type Aim=
  |{k:'leave',h:number,kind:FenceKind,place:string,at:number}       // what has been coming down
  |{k:'new',h:number,place:string,at:number}                        // a place you have not ridden at
  |{k:'home',h:number}                                              // a week in the field
- |{k:'start',h:number,place:string,at:number}
- |{k:'dublin',h:number,at:number}|{k:'even',h?:number,at:number}   // a promise
+ |{k:'start',h:number,place:string,at:number,row?:number,was?:{spot:Spot,place:string,at:number}}  // what fell last time, here or anywhere, or how often nothing did
+ |{k:'dublin',h:number,at:number,tall?:number}|{k:'even',h?:number,at:number}   // a promise
  |{k:'licence',h:number}|{k:'level',h:number,level:number,place:string,at:number}
  |{k:'summer',h:number,tall:number}
  |{k:'duel',who:Rider,you:number,they:number}
  |{k:'aachen',h:number,level:number,left:number}|{k:'aachendone',h:number}
  |{k:'own',h:number,tall:number,years:number}|{k:'best',you:number,they:number}
  |{k:'owndone',h:number}|{k:'bestdone',you:number,they:number}
- |{k:'none'}
+ |{k:'none',h?:number}
 export type Aims={near:Aim,season:Aim,dream:Aim,facts:{near:Fact[],season:Fact[],dream:Fact[]}}
 export type Now={at:number,horses:Stabled[],soon?:Coming[],classes?:InClass[],here?:Rider[],licensed?:boolean,level?:number,doors?:Coming[]}
 
@@ -38,7 +38,7 @@ export function aims(m:Memory,o:Now):Aims{
  function near():Aim{
   const tired=[...o.horses].sort((a,b)=>a.fresh-b.fresh)[0]
   if(tired&&tired.fresh<62&&o.horses.every(q=>q.fresh<70)){facts.near=rounds(m,{h:tired.h}).slice(-2);return {k:'home',h:tired.h}}
-  if(!next)return tired&&tired.fresh<70?{k:'home',h:tired.h}:{k:'none'}
+  if(!next)return tired&&tired.fresh<70?{k:'home',h:tired.h}:{k:'none',...(m.horses[h]?{h}:{})}
   const at={place:next.place,at:next.at},here=o.classes??[]
   for(const q of o.horses){
    const f=fears(m,q.h).find(f=>f.stops.length>1&&!f.healed&&o.at-f.stops.at(-1)!.at<20&&(f.kind!=='water'||!here.length||here.some(c=>has({at:next.at,place:next.place,cls:c.cls,tall:c.tall,stage:0},'water').length)))
@@ -54,10 +54,13 @@ export function aims(m:Memory,o:Now):Aims{
    if(kind&&down.length>2){facts.near=few.filter(r=>r.rails?.some(s=>s.kind===kind));return {k:'leave',h:q.h,kind,...at}}
   }
   if(!rounds(m,{place:next.place}).length){facts.near=rounds(m,{h}).slice(-1);return {k:'new',h,...at}}
-  facts.near=rounds(m,{h}).slice(-1);return {k:'start',h,...at}
+  // Nothing presses. Then it is the fence that fell here a year ago, or the one that fell last time.
+  const past=rounds(m,{h,stage:0}),old=past.filter(r=>r.place===next.place&&seasonOf(r.at)<seasonOf(next.at)&&r.rails?.length).at(-1),last=past.at(-1),fell=old??(last?.rails?.length?last:undefined),row=clears(m,h)
+  if(fell){facts.near=[fell];return {k:'start',h,...at,was:{spot:fell.rails![0],place:fell.place,at:fell.at}}}
+  facts.near=past.slice(-Math.max(1,row));return {k:'start',h,...at,...(row>1?{row}:{})}
  }
  function season():Aim{
-  const v=open(m,'philippa').find(v=>v.what==='clear'&&seasonOf(v.until)===seasonOf(o.at)&&v.h!==undefined);if(v){facts.season=[v];return {k:'dublin',h:v.h!,at:v.until}}
+  const v=open(m,'philippa').find(v=>(v.what==='clear'||v.what==='dublin')&&seasonOf(v.until)===seasonOf(o.at)&&v.h!==undefined);if(v){facts.season=[v];return {k:'dublin',h:v.h!,at:v.until,...(v.n?{tall:v.n}:{})}}
   const e=open(m,'philippa','even')[0];if(e){facts.season=[e];return {k:'even',h:o.horses.find(q=>m.horses[q.h]?.owner==='philippa')?.h,at:e.until}}
   if(o.licensed===false)return {k:'licence',h}
   // The next door that is nearly open, if somebody has looked it up.

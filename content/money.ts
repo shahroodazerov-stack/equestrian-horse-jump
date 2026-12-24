@@ -1,6 +1,6 @@
-// What a career costs and what it brings: one table for the next slice. The
-// rules in web/career.ts do not use it yet. tools/career/money.ts rides five
-// seasons with it and prints the account.
+// What a career costs and what it brings. The rules of web/career.ts and
+// web/contest.ts take every price from here. tools/career/money.ts rides five
+// seasons and prints the account.
 //
 // The idea: at a national show nobody lives from prize money. A rider lives
 // from lessons, from other people's horses and from bringing on young ones. The
@@ -103,6 +103,9 @@ export const big=900
 // A horse that belongs to somebody else: the owner pays what it costs, and this
 // share of its prizes is yours. Decided.
 export const owner={share:1/3}
+// What a horse that doesn't jump any more earns with children in the saddle, its
+// hay already taken off. Decided. No more than three of them.
+export const school={sum:40,most:3}
 // The federation pays for each aim of the year that was reached. Decided.
 export const reward=(rep:number)=>500+Math.round(rep/10)*450
 // What the firms of offerFor in web/career.ts pay, by the week and for a place
@@ -112,6 +115,7 @@ export const firms=.5
 
 // --- The way back from nothing ----------------------------------------------------------
 export const limit=-6000                  // where the bank stops. Decided.
+export const nearby=900                   // kilometres that a neighbour drives anyway. Decided.
 // Each of these is something to ride or to decide, not a button that gives money.
 export const ways={
  // A week on the young horses of a dealer: twenty hours. Your own are led out

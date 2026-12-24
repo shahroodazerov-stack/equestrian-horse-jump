@@ -40,3 +40,5 @@ export async function stableSet(){
  const none=()=>{}
  return {wear:none,look:none,part:'pair',turn:none,zoom:none,margin:none,draw:none,moving:false,ready:async()=>{},hold:none,portrait:()=>'',dispose:none}
 }
+// The barn is unpacked ahead of time while nobody waits. Here there is none.
+export const unpack=async()=>{}

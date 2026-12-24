@@ -13,6 +13,7 @@ import {skinMaterial,type SkinMaps} from './people/skin-shader'
 import {eyeMaterial,eyeState,irises,type Lids} from './people/eye-shader'
 import {picture as photo} from './view/textures'
 import {strandMaterial} from './people/face-strands'
+import {pressLeg,roomOf,type Room} from './people/ride-fit'
 import type {Rider} from '../content/wardrobe'
 
 type P3=[number,number,number]
@@ -23,7 +24,7 @@ const flesh:P3[]=[[.70,.49,.40],[.62,.41,.31],[.53,.325,.225],[.42,.240,.155],[.
 export const hairs:Record<string,[number,number]>={black:[0x0d0a09,0x181210],dark:[0x1b110c,0x33211a],brown:[0x2b1c14,0x4b3325],chestnut:[0x402a1e,0x6b4a34],auburn:[0x52291a,0x854a30],blonde:[0x7f6648,0xcdb189],ash:[0x6d5a44,0xa08a6c],grey:[0x5f5c59,0x97938e],white:[0xa9a49c,0xd8d3ca]}
 
 export type Build={fold:number,nod:number,pitch:number,hip:number,thigh:number,shin:number,upper:number,fore:number,globe:number,face:P3,neck:P3,skull:P3,lidsL:Lids,lidsR:Lids,brim:P3}&Record<`${'shoulder'|'elbow'|'wrist'|'hip_'|'knee'|'ankle'|'grip'|'eye'|'eye_'}${'L'|'R'}`,P3>
-type Asset={fit:Build,bones:string[],parts:Map<string,{geometry:T.BufferGeometry,base:number}>,skin:SkinMaps}
+type Asset={fit:Build,bones:string[],parts:Map<string,{geometry:T.BufferGeometry,base:number}>,room:Room,skin:SkinMaps}
 const people=['elena','marcus','marta'] as const,assets:(Asset|undefined)[]=[]
 const waiting:(Promise<void>|undefined)[]=[]
 async function picture(url:string,one=false,tiles=false){
@@ -42,7 +43,8 @@ export function loadRider(which:number){
   const parts=new Map<string,{geometry:T.BufferGeometry,base:number}>()
   gltf.scene.traverse(o=>{if(o instanceof T.Mesh)parts.set(o.geometry.userData.part,{geometry:o.geometry,base:o.geometry.userData.base})})
   const {fit,bones}=(gltf.parser.json as {extras:{fit:Build,bones:string[]}}).extras
-  assets[which]={fit,bones,parts,skin:{pigment,relief,shade,sun}}
+  const legs=['twill','boot'].map(n=>parts.get(n)!.geometry);pressLeg(legs,fit)
+  assets[which]={fit,bones,parts,room:roomOf(legs,fit),skin:{pigment,relief,shade,sun}}
  })
 }
 export const loadRiders=()=>Promise.all([0,1,2].map(loadRider)).then(()=>{})
@@ -228,7 +230,7 @@ function crested(team:string){
 const V=(p:P3)=>new T.Vector3(...p),one=new T.Vector3(1,1,1)
 export type Limb={thigh:T.Object3D,shin:T.Object3D,shoe:T.Object3D,arm:T.Object3D,sleeve:T.Object3D,hand:T.Object3D,wrist:T.Vector3}
 export function rider(which:number,mode:number,low:boolean,kit:Rider){
- const {fit,bones:names,parts,skin}=assets[which]!,root=new T.Group();root.name='Rider'
+ const {fit,bones:names,parts,room,skin}=assets[which]!,root=new T.Group();root.name='Rider'
  const bones=names.map(n=>{const b=new T.Bone();b.name=n;b.matrixAutoUpdate=false;root.add(b);return b})
  const at=Object.fromEntries(names.map((n,i)=>[n,bones[i]])) as Record<string,T.Bone>
  const skeleton=new T.Skeleton(bones,names.map(()=>new T.Matrix4()))
@@ -266,7 +268,7 @@ export function rider(which:number,mode:number,low:boolean,kit:Rider){
  const placed=(p:T.Vector3,ex:number,ey:number,ez:number)=>new T.Matrix4().compose(p,q.setFromEuler(e.set(ex,ey,ez)),one)
  const trunk0=placed(new T.Vector3(),0,0,fit.fold).invert(),head0=placed(V(fit.face),0,0,fit.nod).invert()
  const local=(p:P3)=>V(p).applyMatrix4(trunk0)
- const shoulder=local(fit.shoulderR),face=local(fit.face),neck=V(fit.neck),skull=V(fit.skull)
+ const shoulder=local(fit.shoulderR),face=local(fit.face),nape=local(fit.neck),neck=V(fit.neck),skull=V(fit.skull)
  const arms=['L','R'].map((S,i)=>{
   const k=i?1:-1,g=(n:string)=>V((fit as unknown as Record<string,P3>)[n+S])
   const sh=g('shoulder'),el=g('elbow'),wr=g('wrist'),hp=g('hip_'),kn=g('knee'),an=g('ankle')
@@ -333,5 +335,5 @@ export function rider(which:number,mode:number,low:boolean,kit:Rider){
   })
   look(crown,life)
  }
- return {root,fit,drive,look,wristOf,face,shoulder,sockets,skeleton,eyelet:[V(fit.eyeL),V(fit.eyeR)]}
+ return {root,fit,room,drive,look,wristOf,face,nape,shoulder,sockets,skeleton,eyelet:[V(fit.eyeL),V(fit.eyeR)]}
 }

@@ -6,7 +6,7 @@ import {strap as flat,measured} from './horse/rein-strap'
 import {mesh} from './mesh'
 
 // Set by tools/assets/horse/tack.py, in the frame of the standing horse.
-const root:[number,number,number]=[.8414,1.2625,0],length=.45
+const root:[number,number,number]=[.8414,1.2625,0],length=.465
 const {sin,cos,PI,sqrt,max}=Math
 type Along=(u:number,out:T.Vector3)=>T.Vector3
 export function martingale(parent:T.Object3D,leather:string,brass:boolean,low:boolean){

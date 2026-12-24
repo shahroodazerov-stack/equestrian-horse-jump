@@ -36,11 +36,11 @@ export function hours(q:Count,p:Player,words:Record<string,number>){
  const list={ride,course,before,pages,watch,home,talk};return {list,hours:Object.values(list).reduce((a,b)=>a+b,0)/60}
 }
 export type Met={shows:number,same:number,ahead:number,behind:number,wins:number,starts:number}
-export function year(level:Level,seed:number,seasons:number,money:'old'|'new'='new'){
+export function year(level:Level,seed:number,seasons:number){
  const met:Record<Rider,Met>[]=[],count:Count[]=[],others:Map<number,number>[]=[],places:string[][]=[],where:Partial<Record<Rider,number>>[]=[]
  const at=(n:number)=>{while(met.length<n){met.push(Object.fromEntries(riders.map(w=>[w,{shows:0,same:0,ahead:0,behind:0,wins:0,starts:0}])) as Record<Rider,Met>);others.push(new Map());places.push([]);where.push({})}return n-1}
  let plan=''
- const r=play({level,seed,seasons,money,on:{
+ const r=play({level,seed,seasons,on:{
   plan(p,a){if(a.career.state!.week<12||!plan)plan=planText(a.career,a.memory,p,'en')},
   arrive(a,s){const i=at(a.career.season),line=a.career.state!.visit!.line.riders;places[i].push(s.id)
    for(const w of riders)if(line.includes(a.memory.ids[w]!)){met[i][w].shows++}

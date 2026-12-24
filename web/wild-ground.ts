@@ -49,7 +49,7 @@ export function groundMaterial(r:Relief,sun:T.Vector3,focus:T.IUniform,clock:T.I
     vec2 q=at3.xz,uv=(q-box.xy)/box.zw;vec4 ch=texture2D(chart,uv);vec2 hl=texture2D(relief_,(uv*(cells-1.)+.5)/cells).rg;
     float d=length(vViewPosition),away=smoothstep(22.,120.,d),route=ch.r*16.,wood=ch.g,still=hl.g-at3.y,depth=still,path=0.;
     dx3=dFdx(at3);dy3=dFdy(at3);vec2 px=dx3.xz,py=dy3.xz;
-    ${sandy?'':'if(still>-.4)depth+=lapAt(q,clock);'}
+    ${sandy?'still=tongues(still,q);depth=still;':'if(still>-.4)depth+=lapAt(q,clock);'}
     // Under water the eye does not look straight on. The ray bends down at the
     // surface, the bed seems to rise, and every ripple shifts the stones.
     if(depth>0.){

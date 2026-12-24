@@ -210,6 +210,7 @@ export function undergrowth(sc:T.Scene,kinds_:readonly string[],capacity:number)
   const old=own.has(kind),page=old?0:october.has(kind)?2:1,g=shapes.get((old?'':'wilds-')+kind+end)!.clone(),season=new T.InstancedBufferAttribute(new Float32Array(3*capacity),3).setUsage(T.DynamicDrawUsage)
   g.setAttribute('season',season)
   const m=new T.InstancedMesh(g,mats[page],capacity);m.count=0;m.name='Undergrowth · '+kind+end;m.frustumCulled=false;m.receiveShadow=true;m.castShadow=k<2&&kind!=='leaves'&&kind!=='petals';m.customDepthMaterial=cast[page]
+  if(m.castShadow)thinShadow(m,k?.42:.34)
   m.instanceMatrix.setUsage(T.DynamicDrawUsage);sc.add(m);return {m,season}
  }))
  return {levels,step:(tick:number)=>{breeze(air,tick/120)}}
