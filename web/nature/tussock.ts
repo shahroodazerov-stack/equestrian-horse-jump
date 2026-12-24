@@ -11,7 +11,7 @@ const kept:Record<string,number>={bluegrass:.40,alps:.55,blossom:.55,jungle:.50,
 export function living(hex:number,land?:string){
  const c=new T.Color(hex),l=c.r*.2126+c.g*.7152+c.b*.0722,k=kept[land??'']??.78
  // Hue of turf at arm's length, over its own luminance.
- const red=land==='autumn'?.84:land==='bluegrass'?.74:.93,blue=land==='heather'?.60:land==='bluegrass'?.60:.42
+ const red=land==='autumn'?.84:land==='bluegrass'?.74:.93,blue=land==='heather'?.60:land==='bluegrass'?.54:.42
  return new T.Color(l*red+(c.r-l*red)*k,l*1.07+(c.g-l*1.07)*k,l*blue+(c.b-l*blue)*k).multiplyScalar(land==='bluegrass'?.86:land==='heather'?1.16:.96)
 }
 // Needs `noise` and `windHash`. q is x and z of the world, warp the answer of `bent`.
@@ -40,7 +40,7 @@ export const tussockShader=(land?:string)=>`
   c=mix(c,lum*vec3(1.50,1.11,.47),${(.52*(thirst[land??'']??1)).toFixed(3)}*thirst);c=mix(c,c*vec3(.62,.86,1.02),.62*lush);
 ${land==='bluegrass'?`  // A horse pasture: clover in dark mats, places where they stand and stamp, orchard grass gone to straw.
   float mat_=smoothstep(.56,.64,noise(q*.31+120.)*.55+noise(q*1.15+33.)*.30+noise(q*4.7)*.15)*(1.-thirst),stamp=smoothstep(.60,.72,noise(q*.115+71.)*.62+noise(q*.63+19.)*.26+noise(q*3.1+5.)*.12),old_=smoothstep(.55,.68,noise(q*.052+15.)*.7+noise(q*.27+64.)*.3);
-  c=mix(c,lum*vec3(.62,1.10,.60)*(.66+.5*noise(q*17.)),.72*mat_);c=mix(c,lum*vec3(1.55,1.06,.52),.40*old_*(.4+.8*noise(q*1.4+2.)));c=mix(c,lum*vec3(1.42,1.0,.60)*.80,.62*stamp);
+  c=mix(c,lum*vec3(.74,1.10,.47)*(.66+.5*noise(q*17.)),.72*mat_);c=mix(c,lum*vec3(1.42,1.10,.54),.40*old_*(.4+.8*noise(q*1.4+2.)));c=mix(c,lum*vec3(1.42,1.0,.60)*.80,.62*stamp);
 `:''}  return c*mix(vec3(1.),${land==='bluegrass'?'vec3(.44,.62,.76)':'vec3(.58,.76,.84)'},.80*coarse);
  }
 `
