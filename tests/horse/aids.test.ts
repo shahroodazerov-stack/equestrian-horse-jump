@@ -1,0 +1,46 @@
+// How he is ridden shows in the horse (web/horse/aids.ts): nothing on rides from before 25, every
+// aid a movement without a jump, hooves where the core has them, two or three of them together
+// with a neck that stays whole, and an answer within four ticks of the hand or the leg.
+import assert from 'node:assert/strict'
+import {Aid,answer,heard,ridden as aided,since} from '../../web/horse/aids'
+import {blank,bounded,type Mood} from '../../web/horse/reactions'
+import {ridden} from '../../tools/shoot/scripted'
+import {tracer} from '../../tools/shoot/trace'
+
+const state=(o:Partial<Record<keyof typeof Aid,number>>={})=>{const s=new Float32Array(192);s[4]=5.8;s[6]=3;s[7]=.3;s[19]=-1;s[Aid.ReinL]=s[Aid.ReinR]=.5;s[Aid.Frame]=.47;for(const k in o)s[Aid[k as keyof typeof Aid]]=o[k as keyof typeof Aid]!;return s}
+const flat=(m:Mood)=>Object.values(m).flat() as number[],size=(m:Mood)=>Math.max(...flat(m).map(Math.abs))
+const of=(o:Parameters<typeof state>[0],version=since,free=1)=>{const m=blank();aided(m,state(o),version,free,3.1);return m}
+// An older ride has other things in these places, or nothing.
+assert.equal(size(of({Frame:1,Against:1,Hang:1,Flow:1},since-1)),0)
+// Nobody asks for anything: the horse as he is.
+assert(size(of({}))<1e-6)
+// A hint at .3, plain at .8, and the more the more.
+for(const k of ['Forehand','Hang','Against','Flow'] as const){const [a,b]=[.3,.8].map(x=>size(bounded(of({[k]:x}))));assert(a>.01&&a<.42*b,`${k}: ${a} at .3, ${b} at .8`)}
+assert(of({Hang:-.8}).bank<0&&of({Hang:.8}).bank>0,'he leans on the side that hangs')
+assert(of({ReinL:1}).face>.1&&of({ReinR:1}).face<-.1,'the poll gives to the rein')
+// Over the fence only the mouth counts, and only if he is held.
+assert(size(of({Frame:1,Forehand:1,Flow:1,ReinL:.5,ReinR:.4},since,0))<1e-6);assert(of({ReinL:.9,ReinR:.9},since,0).tuck<-.05)
+
+// At once: nothing before the aid, an ear and a jaw or a flank within four ticks, the same after a seek.
+const none=[0,0,0,0,0,0,0,0],steps=[{tick:0,input:none},{tick:100,input:[0,0,0,0,0,1,0,0]},{tick:101,input:none},{tick:400,input:[-.6,0,0,0,0,0,0,0]}]
+const shows=(tick:number)=>{const m=blank(),s=state();s[0]=tick;answer(m,s,23,steps,1,4);return m}
+assert.equal(size(shows(99)),0);assert.equal(heard(steps,99).leg.length,0);assert.deepEqual(heard(steps,103).leg,[3/120])
+assert(shows(104).twitch>.5&&shows(105).ears[0]<-.35,'the leg is heard');assert.equal(size(shows(399)),0)
+assert(shows(404).jaw>.1&&shows(405).ears[0]<-.3,'the hand is heard')
+assert.deepEqual(shows(104),shows(104));assert(size(shows(260))===0,'and it is over again')
+const beat=(b:number)=>{const m=blank(),s=state({Beat:b,Leg:.6});s[0]=124;answer(m,s,since,steps,1,4);return m}
+assert(beat(1).puff>.1&&beat(1).swish===0);assert(Math.abs(beat(0).swish)>.2&&beat(0).puff===0)
+
+// In a real ride: walk, trot, canter, both hands.
+const run=ridden({rider:'paces'}),kinds:[string,Parameters<typeof state>[0]][]=[['nothing',{}],['frame',{Frame:1}],['strung out',{Frame:0,ReinL:0,ReinR:0}],['forehand',{Forehand:1}],['hang',{Hang:-1,Against:.4}],
+ ['against',{Against:1,ReinL:1,ReinR:1}],['frame and against',{Frame:.95,Against:.8,Hang:.6}],['flow in a frame',{Flow:1,Frame:.9}],['everything',{Frame:1,Forehand:1,Hang:1,Against:1,Flow:1,ReinL:1}]]
+for(const [name,o] of kinds){
+ const f=await tracer(run,{version:since,lay:s=>{for(const [k,v] of Object.entries({ReinL:.5,ReinR:.5,Frame:.47,...o}))s[Aid[k as keyof typeof Aid]]=v}})
+ let turn=0,slide=0,socket=0,where='',low=99,high=-99,open=-99
+ for(const from of [230,560,840,1180])for(let t=from;t<from+80;t++){const q=f(t);if(q.turn>turn){turn=q.turn;where=q.where+' at '+t}slide=Math.max(slide,q.slide);socket=Math.max(socket,q.socket);low=Math.min(low,q.neck);high=Math.max(high,q.neck);open=Math.max(open,Math.abs(q.head-q.neck))}
+ console.log(name.padEnd(18),'neck',low.toFixed(0),'to',high.toFixed(0),' poll',open.toFixed(0),' turn',turn.toFixed(1),where,' slide',slide.toFixed(1),' socket',socket.toFixed(1))
+ assert(turn<17,`${name}: ${where} turns ${turn}° in a tick`);assert(slide<.6,`${name}: a hoof slides ${slide} cm`);assert(low>-48&&high<40&&open<48,`${name}: neck ${low} to ${high}, poll ${open}`)
+ // The blade glides on the ribs, and 14 cm of the horse as he goes are that.
+ assert(socket<19,`${name}: a leg is pulled out by ${socket} cm`)
+}
+console.log('Ridden and heard')

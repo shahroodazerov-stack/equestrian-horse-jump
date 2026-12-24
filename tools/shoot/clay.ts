@@ -7,6 +7,10 @@
 // them with a plus, one row each. The rest as JSON: times in seconds, form {"deep":1},
 // style 0 to 5, turn -1 to 1, cols, W, H. The rider is drawn as sticks along the joints,
 // the front rail as a blue post.
+// aid is how he is ridden from version 25 on, on any ride: {"aid":"frame:.9,against:.6"}, words flow,
+// reinL, reinR, leg, weight, frame, forehand, hang, against, beat. "aids":["","frame:.9"] makes a row for each.
+// "tap":{"tick":840,"kind":"leg","beat":.9} is one aid at that tick, leg, left or right, laid over the ride.
+// "eye":[ahead,up,side,ahead,up,side,opening] looks from one place to another, whatever `from` says.
 // feel is an event of the ride by its number in content/ride-events.ts, at second nought,
 // with the dip of the body that the core gives it from revision 22 on. look, tank, heat
 // and hand are the state beside it. idle is the seed of a horse that stands in the yard.
@@ -34,6 +38,7 @@ import {good} from '../../web/horse/jump-form'
 import {follow,idle} from '../../web/horse/life'
 import {study} from '../../web/horse/pace-change'
 import {calm,type Told} from '../../web/horse/reactions'
+import {Aid,since} from '../../web/horse/aids'
 
 const {pair}=await import('../../web/pair')
 const [out='clay.png',what='jump',view='side',more='{}']=process.argv.slice(2),o=JSON.parse(more)
@@ -55,6 +60,18 @@ const times:number[]=o.times??(what==='jump'?[-.17,-.08,.01,.06,.11,.21,.38,.55,
 const feel:Told|undefined=o.feel&&{tick:begin,value:.8,...o.feel}
 // What the core does with the body when it happens: metres, radians and seconds.
 const dips:Record<number,(a:number)=>number[]>={25:a=>[-.15*a,-.19*a,.34+.5*a],26:a=>[-.06*a,.05*a,.42],31:a=>[.07*a,-.20*a,.5]}
+// Words to places of the state. What is not named is a quiet horse on a soft contact.
+const quiet={flow:0,reinl:.5,reinr:.5,leg:0,weight:0,frame:.47,forehand:0,hang:0,against:0,beat:0} as Record<string,number>
+const placeOf=Object.fromEntries(Object.entries(Aid).map(([k,i])=>[k.toLowerCase(),i]))
+let aid:string|undefined=o.aid
+function ride25(s:Float32Array){if(aid===undefined)return;const said={...quiet,...Object.fromEntries(aid.split(',').filter(Boolean).map(q=>{const [k,v]=q.split(':');return [k.toLowerCase(),+v]}))};for(const k in said)s[placeOf[k]]=said[k]}
+// The controls of the ride with one more aid in them, and what the core would make of it.
+function tapped(steps:typeof lives[0]['rec']['steps'],s:Float32Array){
+ const q=o.tap as {tick:number,kind?:string,beat?:number}|undefined;if(!q)return steps
+ const before=steps.filter(x=>x.tick<q.tick),was=before.at(-1)?.input??[0,0,0,0,0,0,0,0],now=[...was] as typeof steps[0]['input'];if(q.kind==='left')now[0]=-.5;else if(q.kind==='right')now[0]=.5;else now[5]=1
+ const t=s[0]-q.tick;if(t>=0&&(q.kind??'leg')==='leg'){s[Aid.Leg]=Math.max(0,1-t/60);s[Aid.Beat]=q.beat??0}
+ return [...before,{tick:q.tick,input:now},{tick:q.tick+(q.kind==='leg'||!q.kind?1:40),input:was},...steps.filter(x=>x.tick>q.tick+40)] as typeof steps
+}
 let from_=live?moment(live,Array.isArray(o.ats)?o.ats[0]:o.at):0
 // One whole stride by its phase, and the ticks of it.
 function strideFrom(run:Run,tick:number,n:number){
@@ -77,9 +94,10 @@ function frame(t:number):Frame{
  }
  return {s,touch:run.landingAt(),prepared:run.prepared,turn:o.turn??run.leanAt(),look:run.lookAt(),shoes:run.shoesAt(),version:run.rec.version}
 }
-const shown=o.stride??(o.fps?Math.round(o.fps*(o.seconds??2)):times.length),list=view.split('+').flatMap(from=>(lives.length>1?lives:[live]).flatMap((run,i)=>((o.styles??[undefined]) as (number|undefined)[]).map(style=>({from,run,style,i}))))
+const shown=o.stride??(o.fps?Math.round(o.fps*(o.seconds??2)):times.length),list=view.split('+').flatMap(from=>(lives.length>1?lives:[live]).flatMap((run,i)=>((o.aids??[o.aid]) as (string|undefined)[]).flatMap(said=>((o.styles??[undefined]) as (number|undefined)[]).map(style=>({from,run,style,i,said})))))
 const W=o.W??420,H=o.H??300,cols=o.cols??(list.length>1?shown:Math.min(shown,4)),deep=Math.ceil(shown/cols),rows=deep*list.length,img=new Uint8Array(W*cols*H*rows*3).fill(o.outline?205:120)
-list.forEach(({from,run:own,style,i:nth},row)=>{
+list.forEach(({from,run:own,style,i:nth,said},row)=>{
+aid=said
 live=own;if(style!==undefined)actor.way.manner=styles[style]
 // Each riding has its own moment for the same thing: "ats":[820,811].
 if(live)from_=moment(live,Array.isArray(o.ats)?o.ats[nth]:o.at)
@@ -92,13 +110,15 @@ else if(from==='quarter'){cam.position.set(-4.9,2.6,3.5);cam.lookAt(.05,1.26,0)}
 else if(from==='follow'){cam.fov=47;cam.position.set(-6.1,3.27,0);if(o.zoom)cam.lookAt(0,1.22,0);else cam.lookAt(2.06,1.08,0)}
 else if(from==='front'){cam.position.set(6.2,1.9,.2);cam.lookAt(0,1.15,0)}
 else{cam.position.set(-.2,8,0);cam.up.set(1,0,0);cam.lookAt(-.2,0,0)}
+if(o.eye){const [a,b,c,d,e,f,g]=o.eye;cam.fov=g??24;cam.position.set(a,b,c);cam.lookAt(d,e,f)}
 cam.zoom=o.zoom??1;cam.updateMatrixWorld();cam.updateProjectionMatrix()
 const g=actor.horse.geometry,n=g.attributes.position.count,index=g.index!.array,end=Math.min(index.length,g.drawRange.count)
 const at=new Float32Array(n*3),seen=new Float32Array(n*3),up=new Float32Array(n*3),v=new T.Vector3(),a=v.clone(),b=v.clone(),c=v.clone()
 const sun=new T.Vector3(from==='behind'||from==='quarter'?-.6:.25,.75,from==='behind'||from==='quarter'?.35:.6).normalize()
 times.forEach((t,k)=>{
  const {s,touch,prepared,turn,look,shoes,version}=frame(t),X=k%cols*W,Y=(row*deep+Math.floor(k/cols))*H,near=new Float32Array(W*H).fill(1e9)
- if(live||told||feel||o.look||o.tank!==undefined||o.heat)follow(actor.way,live?{events:o.over===undefined?live.rec.events:[...live.rec.events,{type:Happens.Finish,tick:o.over}],c:course,version:live.rec.version,steps:live.rec.steps,start:live.rec.start}:told?{events:told.events,c:course,version}:{events:feel?[feel]:[],c:course,version:22},s)
+ ride25(s);const at25=(v:number)=>aid===undefined?v:Math.max(v,since)
+ if(live||told||feel||aid!==undefined||o.look||o.tank!==undefined||o.heat)follow(actor.way,live?{events:o.over===undefined?live.rec.events:[...live.rec.events,{type:Happens.Finish,tick:o.over}],c:course,version:at25(live.rec.version),steps:tapped(live.rec.steps,s),start:live.rec.start}:told?{events:told.events,c:course,version}:{events:feel?[feel]:[],c:course,version:at25(22)},s)
  if(o.idle!==undefined)actor.way.mood=idle(t,o.idle)
  if(o.say)console.log(t,actor.way.form,s[19].toFixed(2),(s[18]*57.3).toFixed(1))
  if(o.plain)actor.way.mood=calm

@@ -13,6 +13,7 @@
 import {clip} from '../mesh'
 import {Happens as H,St} from '../../content/ride-events'
 import {afterwards} from './afterwards'
+import {answer,kept,ridden as aided} from './aids'
 import {formAt,good} from './jump-form'
 import {country} from './field-form'
 import {asking,manage,wanted} from './pace-change'
@@ -116,6 +117,7 @@ export function follow(way:Way,ride:Rode,s:Float32Array,clock=s[0]/120){
   manage(m,s,free,{next:c.mode===1?undefined:c.g[s[24]],steps,changed:way.changed,stopped:refused,stood})
   country(m,s,free,{c,landed:ago(H.Landing)})
   const riderless=s[St.Down]>0
+  if(!riderless){aided(m,s,version,free,clock);answer(m,s,version,steps,free,way.seed??0);kept(m)}
   ridden(m,clock,way.seed??0,s,riderless?0:free,way.manner)
   afterwards(m,events,s,free,way.seed??0,way.manner.jig)
  })

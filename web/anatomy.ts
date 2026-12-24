@@ -15,7 +15,7 @@ export function landmarks(i:number){
 const chain=['LH','LF','RH','RF']
 const names=(i:number)=>i%2?['Blade','Upper','Elbow','Lower','Carpus','Cannon','Fetlock','Foot']:['Hip','Upper','Stifle','Lower','Hock','Cannon','Fetlock','Foot']
 const binding=[0,1,2,3].map(landmarks)
-const p=V(),q=V(),a=new T.Quaternion(),b=new T.Quaternion(),one=V(1,1,1),scratch=new T.Matrix4()
+const p=V(),q=V(),a=new T.Quaternion(),b=new T.Quaternion(),one=V(1,1,1),scratch=new T.Matrix4(),raised=new T.Matrix4()
 // A joint turned half way between its neighbours keeps the volume of the
 // skin that a straight blend of two matrices would pinch.
 function between(out:T.Matrix4,u:T.Matrix4,v:T.Matrix4,at:T.Vector3,share=.5){
@@ -53,12 +53,14 @@ export function articulate(skeleton:T.Skeleton,fit:Fit){
  const ear=[-1,1].map(s=>V3(fit.ear,s)),eye=[-1,1].map(s=>V3(fit.eye,s)),hinge=V(...fit.jaw as [number,number,number])
  // The upper lid turns about the line between the corners of the eye.
  const corner=V(fit.lid[0],fit.lid[1],0).normalize(),lift=new T.Matrix4()
- return function set(trunk:T.Matrix4,hips:T.Matrix4,crest:T.Matrix4,face:T.Matrix4,limbs:T.Matrix4[][],shoulders:T.Vector3[],life:Life,chest=trunk,arch=0){
-  place(spine,trunk);place(front,chest);place(pelvis,hips);place(neck,crest);place(head,face)
-  between(loin.matrix,trunk,hips,lumbar,.62);between(root.matrix,chest,crest,neckRoot)
+ return function set(trunk:T.Matrix4,hips:T.Matrix4,crest:T.Matrix4,face:T.Matrix4,limbs:T.Matrix4[][],shoulders:T.Vector3[],life:Life,chest=trunk,arch=0,crown=0){
+  place(spine,trunk);place(front,chest);place(pelvis,hips);place(neck,crown?raised.makeTranslation(-.70*crown,.71*crown,0).premultiply(crest):crest);place(head,face)
+  between(loin.matrix,trunk,hips,lumbar,.62);between(root.matrix,chest,neck.matrix,neckRoot)
+  // crown: the neck between withers and poll is carried up into an arch, or the throat stands
+  // out below it. Its two ends stay where they are.
   // A back that rounds stands higher between its two ends than a hinge would.
   if(arch)loin.matrix.multiply(scratch.makeTranslation(0,arch,0))
-  between(nape.matrix,crest,face,poll)
+  between(nape.matrix,neck.matrix,face,poll)
   for(const o of [loin,root,nape])o.matrixWorldNeedsUpdate=true
   inverse.copy(chest).invert()
   limbs.forEach((m,i)=>{
