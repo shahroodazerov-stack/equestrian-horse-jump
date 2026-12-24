@@ -85,17 +85,23 @@ export const luana:Texts={
    'Du lügst furchtbar schlecht. Danke.']}],
  favour:[
   {lines:[
-   'Kann ich vor dir an den Übungssprung? Meiner von dieser Woche wird zum Drachen, wenn er stehen muss.',
-   'Du darfst Nein sagen. Ich würde Nein sagen.'],
+   'Kann ich vor dir an den Übungssprung? Wenn meiner stehen muss, fängt er an zu denken.',
+   'Das kann er nicht gut.'],
    answers:[
-    {say:'Mach. Wir warten.',reply:['Ich schreib’s nicht auf. Aber ich merk’s mir.']},
-    {say:'Nein. Meins steht auch nicht gern.',reply:['Fair. Ich hab gesagt, du darfst. Nicht, dass ich es schön finde.']}]},
+    {say:'Mach. Wir warten.',reply:['Dafür hast du was gut. Ich erwähn’s nicht, also vergiss du es bitte nicht.']},
+    {say:'Nein. Meins steht auch nicht gern.',reply:['Na gut. Dann sind wir alle vier nervös. Ist nur gerecht.']}]},
   {lines:[
-   'Wer von uns beiden ist der nettere Mensch? Schnell, ich brauche den Übungssprung.',
-   see('Ihr Pferd geht seitwärts vorbei, mit ihr obendrauf.')],
+   see('Luanas Pferd kommt seitwärts vorbei. Sie schaut woandershin, als gehörte es jemand anderem.'),
+   'Bis es läutet, gehört der nicht zu mir. Darf er zuerst an den Übungssprung?'],
    answers:[
-    {say:'Du. Nimm ihn.',reply:['Stimmt nicht. Aber danke.']},
-    {say:'Ich war zuerst da.',reply:['Das sagt mein Vater auch. Zu allem.']}]}],
+    {say:'Darf er.',reply:[see('Auf dem Rückweg zieht sie bei {horse} einen verdrehten Zügel gerade und sagt nichts.')]},
+    {say:'Ich war zuerst da.',reply:['Das sagt mein Vater auch. Zu allem.']}]},
+  {lines:[
+   'Ich brauche neunzig Sekunden und einen Sprung. Du hast beides.',
+   'Ich frage nett. Das hab ich geübt.'],
+   answers:[
+    {say:'Neunzig. Ich zähle.',reply:[see('Sie braucht vierundachtzig. Im Vorbeireiten hält sie dir die Uhr unter die Nase.')]},
+    {say:'Frag jemand anderen.',reply:['Hab ich schon. Alle haben gesagt, ich soll dich fragen.']}]}],
  rein:[
   {lines:[
    'Nicht lachen. Das ist ein Schnürsenkel.',
