@@ -1,5 +1,6 @@
 // The part of shoot.mjs and quick.mjs that runs in the page. It asks the game
 // for one state and one camera and hands back the finished picture.
+import {crowded,most} from './units'
 import * as T from 'three'
 import {gameView} from '../../web/scene'
 import {Run} from '../../web/run'
@@ -257,6 +258,7 @@ export async function open(canvas:HTMLCanvasElement){
   const png=part?cut.read(part):canvas.toDataURL('image/png').split(',')[1]
   lap('png')
   const info=view.r.info.render as any
+  if('getContext' in view.r)for(const q of crowded(view.r as T.WebGLRenderer))console.error(`A shader reads ${q.n} pictures, a graphics card reads ${most}: ${q.names.join(', ')}`)
   return {png,prep:Math.round(t1-t0),ms:Math.round(performance.now()-t1),calls:info.drawCalls??info.calls,tris:info.triangles,horse:[s[1],s[33],-s[2],s[3]],...(part?{crop:[part.x,part.y,part.w,part.h]}:{}),...(way.times?{times}:{}),...(top?{slowest:top.list()}:{})}
  }
  Object.assign(window,{view,shoot})
