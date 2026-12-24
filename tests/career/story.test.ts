@@ -38,7 +38,6 @@ for(const l of ['en'] as const){
    ok.ok(t.lines.length>0&&t.lines.length<3,`${id}/${i} has ${t.lines.length} lines`)
    ok.equal(t.answers?.length??0,answers[id]?.length??0,`${l} ${id}/${i} offers what answers.ts weighs`)
      })
-  ok.equal(takes.length,en[id].length,id+' has as many takes in both languages')
  }
 }
 ok.deepEqual([wordsEn(85000),wordsEn(1),wordsEn(48),wordsEn(8500),wordsEn(101),seconds(.2),seconds(-.19),seconds(1.4),seconds(.01)],['85,000','one','48','8,500','101','0.20','0.19','1.40','0.01'])

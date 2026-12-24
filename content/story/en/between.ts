@@ -17,10 +17,10 @@ export const between:Record<string,string[]>={
  'luana.away':['Haven’t seen that lorry since {month}. Broke, or what?'],
  'luana.long':['{Years} now, and still parks across two places.'],
  // --- Halvard ----------------------------------------------------------------------
- 'halvard.none':['Small shows so far, I think. I don’t follow those.'],
- 'halvard.you':['Beat me {times} now. I’d like to talk about something else.','Good at the last line. I should have seen that earlier.'],
- 'halvard.they':['Rides well. Waits too long at the oxers, I’ve said so.','I offered to walk a course together. The horse is nice.'],
- 'halvard.even':['Level, I think. Ask my groom, he writes it down.'],
+ 'halvard.none':['Small shows so far, I think. I don’t follow those.','I’ve seen the lorry. Good lorry, new tyres.'],
+ 'halvard.you':['Beat me {times} now. I’d like to talk about something else.','Good at the last line. I should have seen that earlier.','{You}–{they}. I had the young horse in some of those.','We park next to each other. It’s {times} now and I still lend out my jump leads.'],
+ 'halvard.they':['Rides well. Waits too long at the oxers, I’ve said so.','Behind me most of the time. My groom says it’s {they}–{you}.','I offered to walk a course together. The horse is nice.','{They}–{you}, and I only count the bigger shows.','I’d put a stronger bit in for the jump-off, but I wasn’t asked.','Asked me about the distance once and then did something else.'],
+ 'halvard.even':['Level, I think. Ask my groom, he writes it down.','{You} all, without the small shows.'],
  'halvard.gap.you':['{Gap} {inplace}. I took a pull at the double, that was all it was.'],'halvard.gap.they':['{Gap} {inplace}. That was luck, the ground was better when I went.'],
  'halvard.won':['Won {inplace}. I left before the prize-giving, we had a ferry.'],
  'halvard.true':['Told me Nattergal looked old. I was cross for a week.'],'halvard.kind':['Said Nattergal looked good. He didn’t.'],
@@ -28,7 +28,7 @@ export const between:Record<string,string[]>={
  'halvard.fell':['Fell off {inplace}. Walked out alone, so it can’t have been much.'],
  'halvard.healed':['{Horse} used to stop. Hanneke says it took a tarpaulin and a lot of mornings.'],
  'halvard.rested':['Left a show out to rest a horse. The organiser rang me to fill the box.'],
- 'halvard.away':['Not seen since {month}. I’ll ask Tomek if I meet him at the diesel pump.'],
+ 'halvard.away':['Not seen since {month}. I’ll ask Tomek if I meet him at the diesel pump.','Not on a list since {month}. Is the horse lame?','I kept a parking space free. That was in {month}.','Not since {month}. The farrier says the lorry is for sale.'],
  'halvard.long':['We’ve known each other {years}. I still get the horse’s name wrong.'],
  // --- Valentin ---------------------------------------------------------------------
  'valentin.none':['I don’t know the horses yet. Send me the passports.'],

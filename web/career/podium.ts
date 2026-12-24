@@ -62,10 +62,10 @@ function keys({heard,m,q,past,mine,n}:State):string[]{
  if(w&&(w!=='halvard'||q.level>1))out.push('behind'+w)
  return [...out,n===2?'second':'third']
 }
-// The class as it stands on the sheet.
+// The class as it stands on the sheet. It is English until the German is written.
 const kinds:Record<string,string>={grandprix:'Grand Prix',final:'Final',championship:'Championship',nations:'Nations Trophy',derby:'Derby',bars:'Six bars',speed:'Speed class',clock:'Class against the clock',phases:'Two phases',jumpoff:'Class with jump-off',ride:'Cross-country',combined:'Dressage and cross-country'}
 function sheet({m,q,o,mine,n}:State,l:Lang){
- const last=mine.at(-1),k=horse(m,q.h),city=places[q.place]?.city??q.place,time=o.time??last?.time,nation=nationOf(o.nation?.(0),l).nation,team=q.cls==='nations'
+ const last=mine.at(-1),k=horse(m,q.h),city=places[q.place]?.city??q.place,time=o.time??last?.time,nation=nationOf(o.nation?.(0),'en').nation,team=q.cls==='nations'
  const height=['nations','ride','combined','bars'].includes(q.cls)?'':', '+(q.tall/100).toFixed(2),faults=last&&done(last)&&!team?last.faults?`${last.faults} fault${last.faults===1?'':'s'}`:'no faults':undefined
  return standOf(l).call({event:`${kinds[q.cls]??'Class'}, ${city}${height}`,place:['first','second','third'][n-1]+' place',name:o.names(0),horse:k?.name??'',team,...(nation?{nation}:{}),...(k?.owner&&!team?{owner:people[k.owner].name}:{}),...(faults?{faults}:{}),...(time&&timed.includes(q.cls)&&last&&done(last)?{time:time.toFixed(2)}:{})})
 }
