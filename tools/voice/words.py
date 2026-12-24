@@ -25,7 +25,8 @@ def speech(text):
     t=re.sub(r'(\d+)\.(\d\d) m\b',lambda m:small[int(m[1])]+(' metre' if m[1]=='1' else ' metres')+(' '+number(int(m[2])) if int(m[2]) else ''),t)
     # Hundredths one by one, as the board shows them: point four two, point oh five.
     t=re.sub(r'(\d+)\.(\d+)',lambda m:number(int(m[1]))+' point '+' '.join('oh' if d=='0' else small[int(d)] for d in m[2]),t)
-    t=re.sub(r"\b([Tt])hat'll\b",r"[\1hat'll](/ðˈatəl/)",t)
+    t=re.sub(r"\b([Tt])h(at|ere)'ll\b",lambda m:f"[{m[0]}](/{'ðˈatəl' if m[2]=='at' else 'ðˈɛəɹəl'}/)",t)
+    t=re.sub(r'(?<!\d)\.(\d+)',lambda m:' point '+' '.join('oh' if d=='0' else small[int(d)] for d in m[1]),t)
     t=re.sub(r'(\d+)(?:st|nd|rd|th)\b',lambda m:nth(int(m[1])),t)
     t=re.sub(r'(\d+)([ABC])\b',lambda m:number(int(m[1]))+' '+'[{0}](/{1}/)'.format(m[2],{'A':'ˈA','B':'bˈiː','C':'sˈiː'}[m[2]]),t)
     # The dictionary says in-too the lead, word by word. People say intuh.

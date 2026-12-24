@@ -19,7 +19,9 @@ import {people as story} from '../../content/story/people'
 import {horses} from '../../content/horses'
 import {fileOf,moments,people,plain} from './studio'
 
-export type Row={file:string,voice:Voice,kind:'line'|'phrase'|'number'|'name',group:string,text:string,read:string,when:string,how:string,energy:number,room:number,n:number,after?:string}
+export type Row={file:string,voice:Voice,kind:'line'|'phrase'|'number'|'name',group:string,text:string,read:string,when:string,how:string,energy:number,room:number,n:number,after?:string,
+ // A piece of a sentence: what is spoken before it, the piece, and what follows.
+ say?:[before:string,piece:string,after:string]}
 const [out,times='2']=process.argv.slice(2),turn=(l:Line,i:number):Voice=>i%2?l.voice==='caller'?'expert':'caller':l.voice
 const heard:Record<Voice,Map<string,number>>={caller:new Map(),expert:new Map()}
 const tongue:Tongue={...en,spoken:(_,p)=>seconds(p.join(' '),en.pace)}
@@ -36,11 +38,11 @@ for(const [k,site] of [...stops.keys()].entries())for(let q=0;q<+times;q++){
  }
 }
 const rows:Row[]=[],told=new Set<string>(),names=new Set<string>()
-const add=(voice:Voice,kind:Row['kind'],group:string,file:string,text:string,read=text,after?:string)=>{
+const add=(voice:Voice,kind:Row['kind'],group:string,file:string,text:string,read=text,after?:string,say?:Row['say'])=>{
  if(told.has(voice+text))return
  let name=file,n=2;while(names.has(name))name=file+'_'+n++
  told.add(voice+text);names.add(name);const [when,how,energy]=moments[group]??['','',2]
- rows.push({file:name,voice,kind,group,text,read,when,how,energy,room:Math.round(seconds(read.replace(/…/g,''),en.pace)*10)/10,n:heard[voice].get(text)??0,...(after?{after}:{})})
+ rows.push({file:name,voice,kind,group,text,read,when,how,energy,room:Math.round(seconds(read.replace(/…/g,''),en.pace)*10)/10,n:heard[voice].get(text)??0,...(after?{after}:{}),...(say?{say}:{})})
 }
 // How a phrase is read: with a name or a number in its place, which is cut off
 // again.
@@ -56,8 +58,11 @@ for(const l of en.lines){
    // Left and right belong to their phrase. Every other slot is #its-name.
    const text=en.before!(t,say).replace(/\{([^}:]+)(?::(\w+))?\}/g,(m,k:string,form?:string)=>{const low=k[0].toLowerCase()+k.slice(1);return low in say?m:en.inside!.has(low)?side:`${from}#${low}${form?'_'+form:''}${to}`})
    const full=fill(text,{},say,en);if(!full)throw Error(l.id+': '+text)
-   const phrases=pieces(full).filter(p=>p[0]!=='#'),before=i?parts[i-1].replace(/\{[^}]+\}/g,'…'):undefined
-   for(const [n,p] of phrases.entries())add(voice,p.includes('…')?'phrase':'line',l.group,fileOf(voice,l.id+(i?'/2':''),...(phrases.length>1?[String(n+1)]:[]),...(sexes.length>1&&/\b(he|him|his|himself|he[’\w]+|she|her|hers|herself|she[’\w]+)\b/i.test(p)?[sex]:[]),...(side&&p.includes(side)?[side]:[])),p,p.includes('…')?example(full):p,before)
+   const all=pieces(full),phrases=all.filter(p=>p[0]!=='#'),before=i?parts[i-1].replace(/\{[^}]+\}/g,'…'):undefined
+   for(const [n,p] of phrases.entries()){
+    const k=all.indexOf(p),next=p.endsWith('…')?example(all[k+1]).slice(0,-1):p.startsWith('…')?example(all[k-1]).slice(0,-1):''
+    add(voice,p.includes('…')?'phrase':'line',l.group,fileOf(voice,l.id+(i?'/2':''),...(phrases.length>1?[String(n+1)]:[]),...(sexes.length>1&&/\b(he|him|his|himself|he[’\w]+|she|her|hers|herself|she[’\w]+)\b/i.test(p)?[sex]:[]),...(side&&p.includes(side)?[side]:[])),p,p.includes('…')?example(full):p,before,p.endsWith('…')?['',p.slice(0,-2),' '+next+'.']:next?[next,p.slice(1),'']:undefined)
+   }
   }
  }
 }
@@ -91,9 +96,9 @@ for(const voice of ['caller','expert'] as const){
   else add(voice,p.includes('…')?'phrase':'line','more',`${people[voice]}_more_${plain(p)}`,p)
  }
  for(const [p,n] of made)all.set(p,n)
- for(const p of parts)if(made.has(p))add(voice,'phrase','part',`${people[voice]}_part_${plain(p)}${p.endsWith('.')?'_down':p.endsWith(',')?'_up':''}`,p,/^\d+ and/.test(p)?p.replace('…','7.'):p)
+ for(const p of parts)if(made.has(p))add(voice,'phrase','part',`${people[voice]}_part_${plain(p)}${p.endsWith('.')?'_down':p.endsWith(',')?'_up':''}`,p,/^\d+ and/.test(p)?p.replace('…','7.'):p,undefined,p.endsWith('…')?['',p.slice(0,-2),' 7.']:p.startsWith('…')?[/second/.test(p)?'Two tenths':'5',p.slice(1,-1),p.endsWith(',')?', then.':'.']:['4 ',p,' 7.'])
  for(const [title,kind,values] of lists)if(values.some(v=>both(v).some(p=>made.has(p))))
-  for(const v of values)for(const [j,p] of both(v).entries())add(voice,kind,title,`${people[voice]}_${title==='horse'?'horse':kind}_${plain(v.replace(/^\./,'point '))}_${j?'down':'up'}`,p)
+  for(const v of values)for(const [j,p] of both(v).entries())add(voice,kind,title,`${people[voice]}_${title==='horse'?'horse':kind}_${plain(v.replace(/^\./,'point '))}_${j?'down':'up'}`,p,p,undefined,[/^\./.test(v)?(j?'It is 68':'68'):j?kind==='name'?'This is ':'It is ':'',v,j?'.':', then.'])
 }
 writeFileSync(out,JSON.stringify({rides,sentences,rows})+'\n')
 const count=(v:Voice,k:Row['kind'])=>rows.filter(r=>r.voice===v&&r.kind===k)
