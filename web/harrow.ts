@@ -32,7 +32,7 @@ const rings=[
 // broken shell in Miami. Measured beside the horse in the picture behind him, not guessed:
 // a value a tenth larger makes the patch about five steps of 255 darker.
 const undo:Record<string,number[]>={
- monaco:[1.09,1.16,1.37],
+ monaco:[1.18,1.27,1.54],
  doha:[0.69,0.83,1.31],
  hall:[1.42,1.83,2.79],
  london:[0.84,0.87,1.06],
@@ -40,7 +40,7 @@ const undo:Record<string,number[]>={
  wellington:[1.07,1.11,1.26],
  miami:[1.49,1.64,2.18],
  newyork:[1.10,1.12,1.34],
- mexico:[1.35,1.38,1.56],
+ mexico:[1.26,1.23,1.30],
  rio:[1.05,1.07,1.19],
  shanghai:[0.96,1.01,1.23],
  tokyo:[0.97,0.98,1.18],
