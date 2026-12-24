@@ -18,7 +18,7 @@ import {stamp} from '../../web/rivals'
 import {checked,fresh} from '../../web/vault'
 import {play} from '../../tools/career/play'
 
-const langs=['en','de'] as const,copy=<X>(x:X):X=>JSON.parse(JSON.stringify(x)),began=performance.now(),said=(what:string)=>console.log(what+' ('+Math.round((performance.now()-began)/100)/10+' s)')
+const langs=['en'] as const,copy=<X>(x:X):X=>JSON.parse(JSON.stringify(x)),began=performance.now(),said=(what:string)=>console.log(what+' ('+Math.round((performance.now()-began)/100)/10+' s)')
 const base=K.found({name:'Robin Sample',team:'BEL',rider:0,look:0,horse:'Paperboat',hard:1,seed:7}),start=(cash=0)=>{const c=copy(base);c.cash=cash;return c}
 const clean=(t:string)=>ok.ok(t.length>8&&t.length<190&&!/undefined|NaN|!|champion|journey|believe|Reise/.test(t),t)
 const saved=(c:K.Career)=>checked({...fresh(),career:copy(c)}).career!

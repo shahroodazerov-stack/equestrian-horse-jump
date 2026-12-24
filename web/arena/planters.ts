@@ -1,6 +1,7 @@
 // What stands in the grass beside a fence and in the corners of a ring. Every
 // place has its own vessel, its own plants and one rule for their colours.
 // `x` runs along the fence, +z faces the horse that comes.
+import {comeTo} from './wear'
 import {strips} from './glance'
 import * as T from 'three'
 import {stops} from '../../content/circuit'
@@ -151,13 +152,37 @@ const makes:Record<Vessel,Make>={
   if(size==='bed'){jar(0,-.05,.34,.50);tree(g,0,.46,-.05,.86,.40,'citrus',{fruit:lemon});for(const s of [-1,1]){jar(s*.84,.05,.29,.40);ol(s*.84,.38,.05,.34,.72,d[s>0?0:1])}return}
   jar(0,-.25,.46,.66);tree(g,0,.60,-.25,1.25,.62,'citrus',{fruit:lemon,n:210,size:.25});for(const s of [-1,1]){jar(s*1.15,-.05,.40,.54);ol(s*1.15,.50,-.05,.46,1.05,d[0]);jar(s*1.95,.75,.27,.36);tree(g,s*1.95,.34,.75,.55,.24,'citrus',{fruit:lemon})}jar(-.5,.85,.25,.30);ol(-.5,.28,.85,.26,.42,d[1]);k.turn(c,[[.2,0],[.205,.02],[.255,.40],[.27,.41]],.45,.26,1.0,{rz:PI/2-.1,ry:.4,n:18});l.dome('feather',[.85,.10,1.18],[.3,.12,.2],14,.2)
  },
- // White boxes on one line, orange over white, lilac low between them.
+ // What the florists of the Cours-la-Reine bring in on the morning of the show. No two
+ // fences are dressed alike: one orange tree from the orangery, a stall of cut flowers,
+ // lilac in wicker, or a bay and the can it is watered with.
  orangery(g){
-  const {k,l,size,d,paint:[,w]}=g,m=painted(w),orange=M('glaze',0xe8791b,{rough:.5,wear:0})
-  const low=(x:number,z:number,a:number,n:number,p:T.Color[])=>bush(g,[x,.10,z],[a,.24,.26],'broad','lilacs',p,n,.22,.30,1.2)
-  if(size==='wing'){caisse(g,0,0,.62,m);bush(g,[0,.28,0],[.20,.20,.20],'citrus','lilacs',d[0],24,.18,.24,1.1);return}
-  if(size==='bed'){for(const x of [-.82,.82]){caisse(g,x,0,1,m);tree(g,x,.44,0,.88,.36,'citrus',{fruit:orange})}chest(k,m,0,0,0,.94,.26,.42);bed(g,0,.22,0,.9,.38);low(0,0,.44,40,d[0]);l.dome('lilacs',[0,.36,0],[.36,.18,.2],12,.32,{bloom:true,tint:d[1][0]});return}
-  for(const [x,z,s] of [[-1.35,.1,1],[0,-.45,1.3],[1.35,.1,1]]){caisse(g,x,z,s,m);tree(g,x,.44*s,z,.92*s,.38*s,'citrus',{fruit:orange,size:.2*s})};for(const s of [-1,1]){hedge(g,s*.68,0,.62,1.1,.26,.24);low(s*.68,.95,.55,34,d[s>0?1:0])}
+  const {k,l,size,d,r}=g,green=painted(0x31493e,{wear:.55}),orange=M('glaze',0xe8791b,{rough:.5,wear:0}),zinc=M('zinc',0xa9b2b4,{rough:.42,metal:.7,wear:.45}),cane=M('wicker',0xa87d4c,{rough:.85,wear:.3}),clay=M('clay',0xb9694a,{wear:.5,rough:.85}),near=k.fine>.8&&!k.low
+  const low=(x:number,z:number,a:number,n:number,p:T.Color[],y=.10)=>bush(g,[x,y,z],[a,.24,.26],'broad','lilacs',p,n,.22,.30,1.2)
+  // The black hose that keeps it all alive, a dripper every hand's breadth.
+  const drip=(x:number,y:number,z:number,q:number)=>{if(!near)return;const m=M('zinc',0x191b1c,{rough:.7,wear:.1});k.in(x,y,z,()=>k.in(0,0,0,()=>k.bar(m,arc(0,0,q,q,.3,2*PI-.2,14),0,.013,.013),{rx:-PI/2}));k.rod(m,[x+q,y,z+.02],[x+q+.09,y-.02,z+.05],.007,.007,5);k.rod(m,[x+q+.09,y-.02,z+.05],[x+q+.13,.02,z+.12],.007,.007,5);for(let i=0;i<4;i++)k.rod(m,[x+q*cos(i*1.5+.6),y,z+q*sin(i*1.5+.6)],[x+q*.8*cos(i*1.5+.6),y-.03,z+q*.8*sin(i*1.5+.6)],.004,.004,4)}
+  // Petals and a leaf or two that have come down since the sweeping.
+  const fallen=(x:number,z:number,w:number,n:number,c:T.Color)=>{if(near)l.dome('lilacs',[x,.012,z],[w,.004,.24],n,.075,{bloom:true,tint:c.clone().lerp(new T.Color(.52,.40,.24),.55),from:.6,shade:1})}
+  const basket=(x:number,z:number,w:number,h:number,y=0)=>{k.turn(cane,[[w*.76,0],[w*.84,.02],[w*.98,h*.55],[w,h*.92],[w*1.06,h*.96],[w,h],[w*.92,h*.97],[w*.90,h*.86]],x,y,z,{n:18});earth(g,x,y+h*.84,z,w*.88)}
+  const bucket=(x:number,y:number,z:number,leaf:Sprig,flower:Sprig,p:T.Color[],s=1)=>{k.turn(zinc,[[.085*s,0],[.088*s,.01],[.115*s,.21*s],[.122*s,.215*s],[.122*s,.225*s],[.108*s,.225*s],[.105*s,.17*s]],x,y,z,{n:14});for(const e of [-1,1])k.box(zinc,x+e*.117*s,y+.19*s,z,.02,.035,.03,{b:0});bush(g,[x,y+.30*s,z],[.15*s,.15*s,.14*s],leaf,flower,p,17,.17,.17,1.35)}
+  if(size==='wing'){basket(0,0,.25,.24);bush(g,[0,.30,0],[.24,.22,.24],'broad','lilacs',d[0],24,.18,.24,1.1);fallen(0,.2,.3,5,d[0][0]);return}
+  if(size==='bed'){
+   const way=Math.floor(r()*4)%4
+   if(way===0){caisse(g,-.62,0,1.05,green);tree(g,-.62,.46,0,.92,.37,'citrus',{fruit:orange});drip(-.62,.475,0,.15);pot(k,clay,.10,.08,.17,.24,0,.13);earth(g,.10,.22,.08,.15);bush(g,[.10,.29,.08],[.17,.15,.17],'geranium','geraniums',d[1],20,.17,.16,1.1);basket(.66,-.02,.30,.27);low(.66,-.02,.31,34,d[0],.32);fallen(.45,.25,.5,9,d[0][0]);return}
+   if(way===1){
+    // Three steps of a stall, buckets of cut flowers, and the slate with the price.
+    const m=M('wood',0x4e6358,{rough:.8,wear:.7});for(let j=0;j<3;j++){const y=.13+j*.20,z=.28-j*.23;for(const q of [-.055,.055])k.box(m,0,y,z+q,1.70,.024,.10);for(const s of [-1,1])k.box(m,s*.78,y/2,z,.05,y,.17)}for(const s of [-1,1])k.rod(m,[s*.82,.0,.34],[s*.82,.56,-.24],.018,.018,5)
+    const kinds:[Sprig,Sprig,T.Color[]][]=[['rose','roses',d[0]],['broad','lilacs',d[0]],['strap','marigolds',[C(0xf4e7b2),C(0xffffff)]],['broad','lilacs',[C(0xf6f1ea),C(0xe9dcec)]],['rose','roses',[C(0xc4455a),C(0xe07a86)]]]
+    for(let i=0;i<8;i++){const j=i%3,q=kinds[(i*2+round(r()*2))%5];bucket(-.60+(i/7)*1.2+(j-1)*.04,.142+j*.20,.28-j*.23,q[0],q[1],q[2],.94+.14*r())}
+    bucket(1.02,0,.16,'broad','lilacs',d[1],1.15);fallen(0,.45,.9,14,d[1][0]);return}
+   if(way===2){for(const [x,z,w,h,c] of [[-.74,-.03,.33,.30,0],[.02,.10,.25,.22,1],[.70,-.06,.31,.34,0]] as const){basket(x,z,w,h);low(x,z,w*1.02,round(100*w),d[c],h+.06)}drip(-.74,.27,-.03,.16);drip(.70,.31,-.06,.15);fallen(0,.28,.9,12,d[0][0]);return}
+   k.turn(zinc,[[.27,0],[.29,.02],[.31,.38],[.33,.40],[.33,.42],[.29,.42],[.28,.34]],-.50,0,-.04,{n:20});earth(g,-.50,.36,-.04,.28);cone(g,-.50,.36,-.04,.27,1.10);drip(-.50,.385,-.04,.21)
+   chest(k,green,.52,0,-.02,.86,.27,.38);bed(g,.52,.235,-.02,.80,.32);low(.52,-.02,.42,40,d[0],.27)
+   // The watering can, put down where the hand let go of it.
+   k.in(.02,0,.26,()=>{k.turn(zinc,[[.105,0],[.11,.01],[.105,.20],[.06,.24],[.055,.25]],0,0,0,{n:16});k.rod(zinc,[.09,.05,0],[.27,.25,0],.016,.012,7);k.rod(zinc,[.262,.24,0],[.285,.262,0],.014,.042,9);k.bar(zinc,arc(-.05,.20,.085,.11,.5,3.6,10),0,.02,.012)},{ry:.7})
+   fallen(.4,.3,.6,8,d[0][0]);return
+  }
+  // At the corner of the ring: one tree, not three, with its company at its feet.
+  caisse(g,-.75,-.2,1.3,green);tree(g,-.75,.57,-.2,1.2,.50,'citrus',{fruit:orange,size:.26});hedge(g,.75,0,-.25,1.5,.55,.36);basket(.10,.45,.34,.30);low(.10,.45,.36,38,d[0],.34);basket(.95,.42,.28,.24);low(.95,.42,.30,30,d[1],.30);fallen(.3,.8,.8,8,d[0][0])
  },
  // White cubes, agaves drawn with a knife, one cloud of rose.
  cube(g){
@@ -394,7 +419,7 @@ const makes:Record<Vessel,Make>={
 export type Place={x:number,z:number,yaw?:number,size?:Size,seed?:number,low?:boolean,y?:number,fine?:number}
 // Between `openRing` and `closeRing` everything goes into one lot. A planter
 // asked for at any other time stands there at once.
-export const openRing=(root:T.Object3D,site:number,low:boolean)=>openLot(root,{site,low,craft:new Craft(low,site),leaves:new Leaves(low,site)})
+export const openRing=(root:T.Object3D,site:number,low:boolean)=>(comeTo(site),openLot(root,{site,low,craft:new Craft(low,site),leaves:new Leaves(low,site),wings:[]}))
 const finish=(to:T.Object3D,site:number,k:Craft,l:Leaves,low:boolean,depth:boolean)=>{
  const out:T.Mesh[]=[]
  if(k.idx.length){const m=k.build(craftMaterial(site,low,!!stops[site]?.sand,hasArt(site)?()=>artwork(site,low):undefined),depth);m.name='Planters';strips(m);to.add(m);out.push(m)}
@@ -403,9 +428,9 @@ const finish=(to:T.Object3D,site:number,k:Craft,l:Leaves,low:boolean,depth:boole
 }
 export function closeRing(root:T.Object3D){
  const lot=closeLot(root);if(!lot)return []
- const {craft:k,leaves:l,site,low}=lot
+ const {craft:k,leaves:l,site,low,wings}=lot
  // Under the name of the beds the roof and the far shadows of a ring find it.
- const to=new T.Group();to.name='Flower border';root.add(to);return finish(to,site,k,l,low,false)
+ const to=new T.Group();to.name='Flower border';root.add(to);const out=finish(to,site,k,l,low,false);if(k.idx.length)out[0].userData.wings=wings;return out
 }
 // The same vessel for someone who builds it into a larger piece.
 export const vessel=(site:number,size:Size,k:Craft,l:Leaves)=>{const id=identity(site);makes[id.vessel]({k,l,size,site,paint:id.paint,d:id.dyes.map(p=>[...dyes(p)]),r:l.r})}
@@ -413,9 +438,13 @@ export function planter(parent:T.Object3D,site:number,{x,z,y=0,yaw=0,size='wing'
  if(low)fine=min(fine,.3)
  const k=new Craft(low,seed*13+site,fine),l=new Leaves(low,seed*17+site,fine)
  vessel(site,size,k,l)
- const at=new T.Matrix4().makeRotationY(yaw).setPosition(x,y,z);parent.updateWorldMatrix(true,false)
+ // Nobody sets out pots with a ruler. Each is turned a little, one has been on a cart too
+ // often and is smaller, and what grows in it is taller or shorter than next door. The
+ // garden of a corner is built where it stands and stays as it is.
+ const odd=(n:number)=>{const q=Math.sin(seed*12.9898+site*78.233+n*37.719+x*1.31+z*.77)*43758.5453;return q-Math.floor(q)},loose=size==='corner'?0:size==='bed'?.4:1,s=1-loose*(odd(1)<.22?.17:.07*odd(2))
+ const at=new T.Matrix4().makeRotationY(yaw+loose*(odd(3)-.5)*.62).scale(new T.Vector3(s,s,s)).setPosition(x+loose*.10*(odd(4)-.5),y,z+loose*.10*(odd(5)-.5)),grown=new T.Matrix4().makeScale(1,1+(size==='corner'?.10:.26)*(odd(6)-.55),1);parent.updateWorldMatrix(true,false)
  const lot=ringLot(parent)
- if(lot){at.premultiply(parent.matrixWorld);lot.craft.take(k,at);lot.leaves.take(l,at);return}
+ if(lot){at.premultiply(parent.matrixWorld);lot.craft.take(k,at);lot.leaves.take(l,at.clone().multiply(grown));return}
  const g=new T.Group();g.name='Planter';g.applyMatrix4(at);parent.add(g);finish(g,site,k,l,low,true);return g
 }
 // A row of vessels for a look at the family.

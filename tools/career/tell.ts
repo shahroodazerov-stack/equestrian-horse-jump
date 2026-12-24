@@ -19,7 +19,6 @@ import {keep,seasonOf,vows,warmth,weekOf} from '../../web/career/memory'
 import {read,remember,scene,settle,type Effect,type Moment,type Told,type Where} from '../../web/career/story'
 import {nearest} from '../../web/career/story'
 import type {Lang} from '../../content/story/text'
-import {month as monat,place as ort} from '../../content/story/de/words'
 import {play,tell as factLine,type At,type Level} from './play'
 
 // Who of the three rides nowhere this week.
@@ -124,13 +123,12 @@ export function telling(o:Telling){
 let memory:Memory|undefined,career:K.Career|undefined
 
 export const names:Record<Who,string>={hanneke:'Hanneke',tomek:'Tomek',philippa:'Philippa',halvard:'Halvard',luana:'Luana',valentin:'Valentin'}
-const german:Record<Where,string>={morning:'morgens',plan:'Planung',arrive:'Ankunft',eve:'am Abend davor',walk:'Parcoursbesichtigung',gate:'am Einritt',after:'nach der Runde',evening:'abends im Stall',drive:'Heimfahrt',market:'Markt',letter:'Brief',winter:'Winter'}
 export function printed(s:Spoken,lang:Lang='en',grey=true):string{
  const r=read(s.memory,s.told,lang),out:string[]=[],week=weekOf(s.at),dim=(t:string)=>grey?'\x1b[90m'+t+'\x1b[0m':'  · '+t
- const de=lang==='de',a=dateOf(week,3),b=dateOf(week,6),date=week>49?(de?'Winter':'winter'):de?`${a.day}.${a.month===b.month?'':' '+monat(s.at)}–${b.day}. ${monat(s.at+(a.month===b.month?0:1))}`:dates(week)
- const where=s.place?de?ort(s.place):places[s.place].city:de?'zu Hause':'at home'
- out.push(`[${seasonOf(s.at)} · ${date} · ${where} · ${de?german[s.where]:s.where}] ${names[s.told.who]}  (${s.told.scene}/${s.told.take})`)
- const line=(l:typeof r.lines[number],by=' ')=>out.push(typeof l==='string'?`${by} ${lang==='de'?'„'+l+'“':'“'+l+'”'}`:`${by} ${l.see}`)
+ const date=week>49?'winter':dates(week)
+ const where=s.place?places[s.place].city:'at home'
+ out.push(`[${seasonOf(s.at)} · ${date} · ${where} · ${s.where}] ${names[s.told.who]}  (${s.told.scene}/${s.told.take})`)
+ const line=(l:typeof r.lines[number],by=' ')=>out.push(typeof l==='string'?`${by} “${l}”`:`${by} ${l.see}`)
  r.lines.forEach(l=>line(l))
  r.answers.forEach((a,i)=>{out.push(`   ${i===s.answer?'▸':'·'} ${a.say}`);if(i===s.answer)a.reply.forEach(l=>line(l,'    '))})
  out.push(...s.told.found.facts.map(f=>dim(`${seasonOf(f.at)}/${weekOf(f.at)} ${'place' in f&&f.place?places[f.place].city+' ':''}${f.k==='said'?'said '+f.scene+(f.answer!==undefined?' → '+f.answer:''):f.k==='vow'?`vow to ${f.to}: ${f.what} until ${seasonOf(f.until)}/${weekOf(f.until)}`:factLine(f,s.memory)}`)))
@@ -141,7 +139,7 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  const run=telling({level,seed:+seed,seasons:+seasons}),shows=run.done.reduce((n,d)=>n+d.shows,0)
  // Once a month what you ride for, as far as it has changed.
  const goals=run.goals.filter((g,i,l)=>g.at<=run.said.at(-1)!.at&&(!i||dateOf(weekOf(g.at),3).month!==dateOf(weekOf(l[i-1].at),3).month)),shown:Record<string,string>={}
- const heads=lang==='de'?{near:'Als Nächstes',season:'Dieses Jahr',dream:'Irgendwann'}:{near:'Next',season:'This year',dream:'One day'}
+ const heads={near:'Next',season:'This year',dream:'One day'}
  const tellGoals=(to:number)=>{while(goals.length&&goals[0].at<to){const g=goals.shift()!,out=(['near','season','dream'] as const).flatMap(k=>{const s=aimLine(g.memory,g.aims[k],g.now,lang);if(shown[k]===s)return [];shown[k]=s;return ['   '+heads[k]+': '+s]});if(out.length)console.log(out.join('\n')+'\n')}}
  for(const s of run.said){tellGoals(s.at);console.log(printed(s,lang,!plain)+'\n')}
  const now=stamp(run.career.season,run.career.state!.week),count=(ok:(s:Spoken)=>unknown)=>run.said.filter(ok).length

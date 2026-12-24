@@ -45,7 +45,8 @@ export const spots:Record<string,Spot>={
  // Six in the evening in May. One of the few with a warm low sun.
  rome:{plate:25,sun:[146,24],rig:s(5.1,[1.17,1,.74],.95,1.50,.0004),clouds:false,row:'late',mood:{balance:[1.015,1,.98]}},
  // Daylight through the glass roof.
- glass:{plate:5,row:'midday',rig:{sun:4.0,tint:[1.03,1,.96],sky:1.5},mood:{fill:.30,open:1.06}},
+ // No clouds: they took the sun from the horse and left the ribs of the roof beside him.
+ glass:{plate:5,row:'midday',clouds:false,rig:{sun:4.0,tint:[1.03,1,.96],sky:1.5},mood:{fill:.30,open:1.06,toe:2.1}},
  // Two in the afternoon, beside the water.
  monaco:{plate:6,sun:[-112,56],rig:s(5.8,[1.05,1,.93],1.15,1.28,.0003),clouds:false},
  // Twenty minutes after sunset. web/light/nightfall.ts lights the ring.
@@ -119,6 +120,10 @@ export const evenings:Record<string,Spot>={
 // The masts of a night class are higher than the roofs, or each roof would put a
 // quarter of the ring in the dark.
 export const lampAxis=(side:number,end:number)=>V(31*side,40,32*end)
+// Paris after dark, web/light/palace.ts. The sky over the roof is black and the light
+// comes from the lamps under the ribs, straight down and from everywhere.
+const palace:Spot={plate:33,sun:[-70,74],rig:s(3.6,[1.0,1,.97],.75,1.52,.0003,{disc:false,polar:0}),clouds:false,row:'lamps',mood:{fill:.24,open:1.06,toe:2.3,sky:.03}}
+export const lateUnderGlass=(c:Course)=>c.mode!==2&&!c.land&&stops[c.circuit?.site??0].scene==='glass'&&(c.conditions?.hour??0)>=19
 // A night class under four banks of lamps, web/light/nightfall.ts. A camera that
 // shows white rails as white shows the sky black.
 export const nights:Record<string,Spot>=Object.fromEntries(['athens','wellington','calgary','mexico','sydney','newyork','rome'].map(p=>[p,{plate:11,rig:{sun:0,sky:.03,haze:.0003,disc:false,polar:0},row:'lamps'} satisfies Spot]))
@@ -150,7 +155,7 @@ export const spotOf=(site:number):Spot|undefined=>spots[stops[site]?.place??stop
 export function spotFor(c:Course):Spot|undefined{
  if(c.mode===1)return
  if(c.circuit?.floodlights)return nights[stops[c.circuit.site].place??'']
- const spot=c.land?lands[c.land]:c.mode===2?undefined:c.circuit?.hour==='evening'?eveningSpot(c.circuit.site):spotOf(c.circuit?.site??0)
+ const spot=c.land?lands[c.land]:c.mode===2?undefined:lateUnderGlass(c)?palace:c.circuit?.hour==='evening'?eveningSpot(c.circuit.site):spotOf(c.circuit?.site??0)
  return spot&&(c.night||!skyKind(c))?spot:undefined
 }
 export const dampOf=(c:Course)=>c.night?0:spotFor(c)?.damp??0

@@ -1,6 +1,6 @@
 // The mark printed on the button the player is holding: a key cap for the
 // keyboard, the real symbols for a controller.
-import {buttonFor,keyname,type Input} from './controls'
+import {aidButtons,buttonFor,keyname,type Input} from './controls'
 const shapes:Record<string,string>={cross:'M7 7l10 10M17 7 7 17',circle:'M12 6.2a5.8 5.8 0 1 1-.01 0Z',square:'M7 7h10v10H7z',triangle:'M12 6l6 10.6H6z'}
 type Family='xbox'|'sony'|'nintendo'
 export function family(id:string):Family{
@@ -17,11 +17,14 @@ export function button(id:string,i:number){
  return `<kbd class="pad${i<4?' face':''}">${shapes[name]?`<svg viewBox="0 0 24 24" aria-label="${name}"><path d="${shapes[name]}"/></svg>`:name}</kbd>`
 }
 const touch:Record<string,string>={up:'+',down:'−',left:'◀',right:'▶'}
-// What to press for a riding aid.
-export function aid(input:Input,k:string){
+// What to press for a riding aid. With the aids of a rider a controller has other
+// buttons for them (from version 25 on).
+export function aid(input:Input,k:string,rider=!!input.saddle()){
  if(input.device==='pad'){
   if(k==='left'||k==='right')return `<kbd class="pad">${input.cfg.layout===2?'RS':'LS'} ${k==='left'?'←':'→'}</kbd>`
-  return button(input.pad,buttonFor(input.cfg.layout,k))
+  if(!rider)return button(input.pad,buttonFor(input.cfg.layout,k))
+  if(k==='up'||k==='down')return `<kbd class="pad">${input.cfg.layout===2?'RS':'LS'} ${k==='up'?'↑':'↓'}</kbd>`
+  return aidButtons(input.cfg.layout,k).map(i=>button(input.pad,i)).join('')
  }
  if(input.device==='touch')return touch[k]?'<kbd>'+touch[k]+'</kbd>':''
  return '<kbd>'+keyname(input.cfg.bindings[k])+'</kbd>'

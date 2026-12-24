@@ -22,13 +22,13 @@ export function row(set:Stage){
  const root=new T.Group(),shell=new T.MeshBasicMaterial({color:new T.Color(.0095,.0070,.0050),side:T.BackSide}),inside=new T.BoxGeometry(3.96,2.42,2.1).translate(0,1.23,-1.12)
  const places=doors.map(([x,z])=>{const g=new T.Group();g.position.set(x,0,z);g.rotation.y=faces;g.add(thing('front'),thing('door'),new T.Mesh(inside,shell));root.add(g);return g})
  root.name='row';root.traverse(o=>{o.castShadow=false})
- const seats:(Seat|undefined)[]=[],you=V(),look=V(),hay=V(),nose=V();let home:Box|undefined,wants:Neighbour[]=[],clock=0,shown=true,pending=false,turn=0
+ const seats:(Seat|undefined)[]=[],you=V(),look=V(),hay=V(),nose=V();let home:Box|undefined,wants:Neighbour[]=[],clock=0,shown=true,pending=false,turn=0,up=false
  const at=(k:number,x:number,y:number,z:number)=>places[k].localToWorld(V(x,y,z))
  const drop=(k:number)=>{const s=seats[k];if(s)set.remove(s.horse);seats[k]=undefined}
  // Head down at the hay, behind a door of its own and in a dark of its own.
  function settleIn(k:number,s:Seat){
   const o=at(k,0,0,0),out=at(k,0,0,1).sub(o),side=at(k,1,0,0).sub(o);s.plane.value.set(-out.x,0,-out.z,-out.dot(o));s.beside.value.set(side.x,0,side.z,side.dot(o))
-  Object.assign(s,{up:0,out:false,wait:0,calm:settle(9,9),until:.5+1.5*chance(s.who.mood.seed,2)+.9*k-.5*s.who.mood.lively})
+  Object.assign(s,{up:0,out:false,wait:0,calm:settle(9,9),until:.5+1.5*chance(s.who.mood.seed,2)+.9*k-.5*s.who.mood.lively,...(up?{out:true,until:9+6*chance(s.who.mood.seed,5),up:.35}:{})})
  }
  function seat(k:number,who:Neighbour){
   const horse=set.beside(who.look,{seed:who.mood.seed,lively:who.mood.lively},who.body),s={who,horse,t:7*chance(who.mood.seed,k),plane:{value:new T.Vector4()},beside:{value:new T.Vector4()},n:0} as Seat
@@ -51,9 +51,10 @@ export function row(set:Stage){
   root,
   // Your own box has been built again, and the others stand opposite it.
   face(b:Box){home=b;b.root.add(root);root.updateMatrixWorld(true)},
-  // Who is there today. The same horse stays the same horse.
-  sit(all:Neighbour[]){
-   wants=all.slice(0,doors.length);const had=seats.splice(0).filter(s=>!!s)
+  // Who is there today. The same horse stays the same horse. When the lorry has
+  // brought somebody home with a new rosette they are up already and look over.
+  sit(all:Neighbour[],awake=false){
+   up=awake;wants=all.slice(0,doors.length);const had=seats.splice(0).filter(s=>!!s)
    wants.forEach((w,k)=>{const i=had.findIndex(s=>s.who.look===w.look);if(i>=0){const s=had.splice(i,1)[0];settleIn(k,s);seats[k]=s}})
    for(const s of had)set.remove(s.horse)
    clock=0;pending=true

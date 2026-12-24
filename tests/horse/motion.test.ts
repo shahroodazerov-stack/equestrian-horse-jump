@@ -128,7 +128,9 @@ for(const low of [true,false]){
   for(let k=0;k<4;k++){
    const at=j.getComponent(i,k),part=w.getComponent(i,k);sum+=part
    assert(at<names.length&&part>=0)
-   if(at===chest&&part>.3){front++;assert(p.getX(i)>.24)}
+   // From the pommel on the skin goes with the chest: a back that bends needs the length of the
+   // saddle for it (rig-bend.ts). Under the seat, behind .15 m, it may not.
+   if(at===chest&&part>.3){front++;assert(p.getX(i)>.15)}
   }
   assert(Math.abs(sum-1)<.02,`point ${i} has ${sum} of its weight`)
  }

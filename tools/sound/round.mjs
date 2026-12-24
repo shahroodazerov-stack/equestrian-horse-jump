@@ -88,10 +88,11 @@ async function render({ride,site,course,o}){
   const shelf=new Shelf('/sound/voice/');await shelf.open()
   const said=comment({...en,spoken:shelf.spoken},c,fromSingle(c,ride.horse,{name:'Robin Hale',team:'CAN',horse:'Thalia'},[],'only'),o.seed??1,reader.moments,undefined,9,8).said
   for(const x of said){
-   const t=x.at/120-o.from,clip=shelf.find(x.voice,x.text);if(t<0)continue
-   note(t,(x.voice==='caller'?'CALLER ':'EXPERT ')+x.text+(clip?'':'  (caption only)'))
-   if(!clip)continue
-   const b=await shelf.read(clip),node=a.createBufferSource();node.buffer=b;node.connect(audio.voice);node.start(t);if(x.cut)node.stop(x.until/120-o.from+.09);at(t,()=>audio.under(b.duration,5))
+   const t=x.at/120-o.from,clips=shelf.find(x.voice,x.pieces??[x.text]);if(t<0)continue
+   note(t,(x.voice==='caller'?'CALLER ':'EXPERT ')+x.text+(clips?'':'  (caption only)'))
+   if(!clips)continue
+   for(const c of clips){const node=a.createBufferSource();node.buffer=await shelf.read(c.clip);node.connect(audio.voice);node.start(t+c.at);if(x.cut)node.stop(x.until/120-o.from+.09)}
+   const last=clips.at(-1);at(t,()=>audio.under(last.at+last.clip.seconds,5))
   }
  }
  for(const [frame,list] of jobs)a.suspend(frame*128/rate).then(()=>{for(const f of list)f();a.resume()})

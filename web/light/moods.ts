@@ -17,6 +17,7 @@ export type Mood={
  open:number                       // how far the lens is open beside what the meter says
  sky:number                        // times the brightness of the sky in the picture. A grey one runs into white behind a ring that is exposed well
  balance:[number,number,number]    // what the camera calls white
+ toe?:number                       // how many stops under the plain picture the darkest shade may lie. 1.7 without it, more is blacker
 }
 const row=(fill:number,curve:number,black:number,calm:number,cool:number,leaf:number,contrast:number,colour:number,open:number,sky:number,balance:Mood['balance']):Mood=>({fill,punch:[curve,black],calm,cool,leaf,contrast,colour,open,sky,balance})
 // Set against photographs of live shows (notes.md of the department, slice 6): white
@@ -36,7 +37,9 @@ export const moods={
  after:  row(.36, .62, .032, .14, .02, .20, 1.12,   1.0,   1.10, 1,   true_),
  blue:   row(.24, .50, .020, .06, .01, 0,   1.10,   1.04,  1.08, 1,   true_),
  lamps:  row(.10, .50, .020, .06, 0,   .15, 1.12,   1.0,   1.26, 1,   true_),
- final:  row(.22, .50, .020, .06, 0,   0,   1.10,   1.02,  1.02, 1,   true_)
+ final:  row(.22, .50, .020, .06, 0,   0,   1.10,   1.02,  1.02, 1,   true_),
+ // The barn at home. Its light is in web/yard/barn/hour.ts.
+ barn:   row(.20, .30, .010, 0,   0,   0,   1.05,    .92,  1,    1,   true_)
 }
 export type MoodName=keyof typeof moods
 export function moodOf(c:Course):MoodName|undefined{
@@ -52,7 +55,7 @@ export function moodOf(c:Course):MoodName|undefined{
 }
 // The row of this ride, with what is different at its place.
 export function moodFor(c:Course):Mood|undefined{
- const name=moodOf(c),own=spotFor(c)?.mood,mood:Mood|undefined=name&&{...structuredClone(moods[name]),...own},{rain,wet}=conditionsOf(c)
+ const name=moodOf(c),own=spotFor(c)?.mood,mood:Mood|undefined=name&&{...structuredClone(moods[name]),...name==='blue'||name==='lamps'||name==='final'?{toe:2.8}:name==='late'?{toe:2.1}:{},...own},{rain,wet}=conditionsOf(c)
  // Wet ground is dark, and the camera leaves it dark: it would open and make dry
  // sand of it again. Rain takes the colour out of what lies behind it.
  if(mood&&(rain||wet)){

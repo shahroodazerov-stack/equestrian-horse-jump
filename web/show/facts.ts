@@ -74,6 +74,8 @@ export type Way={i:number,label:string,num:number,part:number,parts:number,kind:
  // To this fence from the one before: metres and strides between them, the turn
  // in degrees to the right, its tightest radius, and metres along the track.
  room:number,walked:number,turn:number,radius:number,along:number,rel:boolean,dist:'long'|'short'|'fair',line:number}
+// Everybody but the player is called by the family name.
+const family=(n:string)=>n.split(' ').slice(1).join(' ')||n
 const deg=180/Math.PI,joined=(w:Way)=>w.rel&&w.walked<8
 export function ways(c:Course):Way[]{
  const at=[0];for(let k=1;k<c.route.length;k++)at[k]=at[k-1]+len(c.route[k-1],c.route[k])
@@ -112,8 +114,8 @@ export function boardFacts(s:Situation,all:Way[],limit:number):Facts{
  if(done){
   f.dry=dry;f.run=run
   const prev=went[done-1],[a,b]=ranking(went)
-  f.prev=prev.name;f.prevHorse=prev.horse;f.prevOut=!!prev.out;if(!prev.out)f.prevF=prev.faults;f.prevClear=!prev.out&&!prev.faults
-  if(!a.out){f.leader=a.name;f.leadHorse=a.horse;f.leadF=a.faults;f.leadT=a.time;f.leadClear=!a.faults
+  f.prev=family(prev.name);f.prevHorse=prev.horse;f.prevOut=!!prev.out;if(!prev.out)f.prevF=prev.faults;f.prevClear=!prev.out&&!prev.faults
+  if(!a.out){f.leader=family(a.name);f.leadHorse=a.horse;f.leadF=a.faults;f.leadT=a.time;f.leadClear=!a.faults
    if(b&&!b.out&&b.faults===a.faults)f.second=Math.round((b.time-a.time)*100)/100}
   f.late=went.filter(q=>!q.out&&q.time>limit).length
  }
@@ -154,7 +156,7 @@ export function compareFacts(j:Jump,clock:number,went:readonly Went[]):Facts{
 // --- The show and the pair ----------------------------------------------
 export function pairFacts(s:Situation):Facts{
  const {show,rider,horse}=s,cls=s.class,f:Facts={venue:show.venue,city:show.city,land:show.country,indoor:show.indoor,sand:show.sand,light:show.light,sky:show.weather,level:show.level,
-  cls:cls.name,tall:cls.tall,metres:(cls.tall/100).toFixed(2),stage:cls.stage,rider:rider.name,last:rider.name.split(' ').slice(1).join(' ')||rider.name,horse:horse.name,nation:rider.nation,country:rider.country,rank:rider.rank,age:rider.age,wins:rider.wins,sex:horse.sex,hage:horse.age,colour:horse.colour?.toLowerCase(),you:!!rider.you}
+  cls:cls.name,tall:cls.tall,metres:(cls.tall/100).toFixed(2),stage:cls.stage,rider:rider.name,last:family(rider.name),horse:horse.name,nation:rider.nation,country:rider.country,rank:rider.rank,age:rider.age,wins:rider.wins,sex:horse.sex,hage:horse.age,colour:horse.colour?.toLowerCase(),you:!!rider.you}
  if(rider.nation&&show.nation)f.home=rider.nation===show.nation
  if(rider.champion!==undefined)f.champion=rider.champion
  if(rider.form!==undefined)f.form=rider.form>=5?'up':rider.form<=-5?'down':undefined

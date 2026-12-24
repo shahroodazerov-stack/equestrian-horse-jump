@@ -26,7 +26,10 @@ import {blank,type Fact,type FenceKind,type Memory,type Result,type Round} from 
 import * as N from '../../web/career/notice'
 import {desk,join} from '../../web/career/desk'
 import * as P from '../../web/career/plan'
+import {drilled,type Drill,type Session,type Trained} from '../../web/career/training'
+import {askedOf,skillOf,tries} from '../../content/exercises'
 import type {Due,Plan} from '../../web/career/plan'
+import type {Sudden,When} from '../../web/career/sudden'
 import {chapterAt} from '../../content/season-shape'
 import {strain} from '../../web/career/riding'
 import type {Much} from '../../web/career/weekend'
@@ -55,12 +58,16 @@ export type On={
  round?(f:Round,at:At):void
  result?(f:Result,at:At):void
  leave?(at:At,show:Show):void         // the show is over, the week is not
+ trained?(at:At,s:Session,out:Trained):void   // a ride at home
+ sudden?(at:At,q:Sudden,i:number,text:string|undefined,facts:Fact[]):void   // what nobody saw coming, and the answer
  week?(facts:Fact[],at:At):void       // everything that the end of the week brought
  season?(at:At,season:number):void    // called in the winter, with the year already booked
 }
 export type Options={seed:number,level:Level,seasons:number,team?:string,name?:string,horse?:string,look?:number,hard?:number,field?:number,busy?:boolean,rash?:number,extra?:number,lets?:boolean,
  // false: buys what is written in the advert, whoever it is.
  careful?:boolean,
+ // false: never rides at home for a reason.
+ trains?:boolean,
  // How much of every show is ridden. All of it if you say nothing.
  much?:Much,on?:On}
 
@@ -128,6 +135,26 @@ function rideOne(c:Course,k:Class,stage:number,h:K.Horse,body:Body,habit:Habit,m
 }
 
 const cap=(n:number,a:number,b:number)=>Math.min(b,Math.max(a,n))
+// The exercises at home want the hand and the leg, which a round of dice has not got. So
+// each of the five tries is right as often as for the scripted riders of the simulation:
+// npx tsx tools/riding/exercises.ts n=10 who=beginner,good,near tall=130
+const nicely:Record<Level,Record<Drill,number>>={
+ weak:{oxer:.82,double:.8,late:.46,water:.78,turn:.95,calm:.9,line:.95,distance:.8},
+ fair:{oxer:.96,double:.56,late:.8,water:.72,turn:.86,calm:.64,line:.84,distance:.7},
+ strong:{oxer:1,double:.82,late:.92,water:.98,turn:1,calm:.72,line:1,distance:.92}}
+export function atHome(c:Course,right:(k:Drill)=>boolean):RideEvent[]{
+ const k=skillOf(c)!,out:RideEvent[]=[];let tick=120
+ for(let side=1;side<=tries;side++){
+  const good=right(k),want=askedOf(c,side)
+  for(const [index,g] of c.g.entries()){
+   if(!g.k||g.num!==side)continue
+   tick+=240;out.push({type:Happens.TakeOff,index,tick,approach:[8,1,1,good?0:.9,0,0]} as unknown as RideEvent)
+   if(!good&&(k==='oxer'||k==='water'))out.push({type:k==='water'?Happens.Water:Happens.Rail,index,tick:tick+40,value:4} as unknown as RideEvent)
+   out.push({type:Happens.Jumped,index,tick:tick+80,value:1,jump:{call:'right',saved:false,fold:good?0:.9,mouth:0,...(want?{strides:want+(good?1:2)}:{})}} as unknown as RideEvent)
+  }
+ }
+ return out
+}
 export function play(o:Options){
  const c=K.found({name:o.name??'Robin Sample',team:o.team??'BEL',rider:0,look:o.look??0,horse:o.horse??'Paperboat',hard:o.hard??1,...(o.field===undefined?{}:{level:o.field}),seed:o.seed},o.extra),m:Memory=blank(),r=dice('human',o.seed,o.level),on=o.on??{},habits=new Map<number,Habit>()
  const habit=(id:number)=>{let h=habits.get(id);if(!h)habits.set(id,h=habitOf(o.seed,id));return h}
@@ -148,6 +175,12 @@ export function play(o:Options){
   d.buy(i)
  }
  let plan:Plan|undefined
+ // The ride at home has dice of its own.
+ const own=dice('home',o.seed,o.level),yard={kind:'clock',tall:110} as Class
+ // A rail that rattles and stays is not in rideOne, because no class counts it. About two
+ // for one that falls, as with the riders of tools/career/drills.ts.
+ // So have the answers to what nobody saw coming.
+ const lot=dice('sudden',o.seed,o.level),say=(when:When,s:Show)=>{const q=d.sudden(when);if(!q)return;const i=Math.floor(lot()*q.choices.length),{text,facts}=d.decide(q.id,i);on.sudden?.(at(s),q,i,text,facts)}
  let last=-9
  while(c.season<=o.seasons){
   const y=c.state!,season=c.season,sum=done.find(q=>q.season===season)??(done.push({season,shows:0,classes:0,rounds:0}),done.at(-1)!)
@@ -187,20 +220,27 @@ export function play(o:Options){
    const go=set?.show?y.horses.filter(h=>!h.hurt&&set.h.includes(h.id)&&!on.home?.(h)):[...ready].sort((a,b)=>b.grade-a.grade).slice(0,3),t=K.trip(c,open,go.length)
    if(go.length&&!d.arrive(open.id,go.map(h=>h.id),t.lift?{km:t.km}:undefined,o.much).why){delete c.state!.dealer
     last=y.week;sum.shows++;on.arrive?.(at(open),open,go.map(h=>h.id))
+    say('arrive',open)
     for(const k of classes(open)){
      const h=K.classOpen(c,open,k)||o.much&&!K.mayRide(c,open)(y.visit!.next)?undefined:K.eligible(y,k).filter(h=>h.fresh>(rash?38:52)).sort((a,b)=>k.kind==='grandprix'?b.grade-a.grade||b.fresh-a.fresh:b.fresh-a.fresh)[0]
      if(!h||on.enter?.(at(open),k,h)===false||d.enter(h.id)){K.skip(c);continue}
+     say('before',open);if(!y.visit!.live)continue
      sum.classes++
      for(;;){
       const t=K.ticket(c)!,flat=t.course.mode===1;on.gate?.(at(open),t)
-      const ride=flat?{events:[],result:{status:1,score:cap(Math.round((56+skills[o.level].eye*.12+bell(r)*3)*10)/10,45,82),time:106}}:rideOne(t.course,k,t.stage,h,K.bodyOf(y,h),habit(h.id),skills[o.level],t.fatigue,r)
+      const ride=flat?{events:[],result:{status:1,score:cap(Math.round((56+skills[o.level].eye*.12+bell(r)*3)*10)/10,45,82),time:106}}:rideOne(t.course,k,t.stage,h,drilled(K.bodyOf(y,h),h.drill),habit(h.id),skills[o.level],t.fatigue,r)
       const v=d.ridden(t.course,ride.events,ride.result,{tired:cap(t.fatigue+.1,0,.85),...(k.kind==='phases'?{part:Math.round(ride.result.time*48)/100}:{})},f=>{
        rides.push({season,seconds:f.time,metres:Math.round(t.course.len),stage:t.stage});sum.rounds++;on.round?.(f,at(open))})!
       if(v.result){on.result?.(v.result,at(open));break}
      }
     }
-    on.leave?.(at(open),open)
+    say('after',open);on.leave?.(at(open),open)
    }
+  }
+  // A week at home is one ride, for the first horse that has a reason for it.
+  if(!y.visit&&o.trains!==false)for(const h of y.horses){
+   const s=d.session(h.id);if(!s)continue
+   const out=d.trained(h.id,s.id,atHome(s.course,q=>own()<nicely[o.level][q]))!;on.trained?.(at(),s,out);break
   }
   for(const h of y.horses)h.plan=h.fresh<72?0:h.fit<80?1:2
   // --- The week ends ----------------------------------------------------------

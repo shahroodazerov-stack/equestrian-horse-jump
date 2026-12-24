@@ -11,6 +11,8 @@ const challenges=stops.map((_,i)=>coursesAt(i)[3])
 const wasm=new WebAssembly.Module(readFileSync('public/ride.wasm'))
 assert.equal(challenges.length,stops.length)
 const routes=new Set<string>()
+// 1/2 and 2/2 ride half of the places and half of the delays each.
+const [part,parts]=(process.argv[2]??'1/1').split('/').map(Number),mine=(i:number)=>i%parts===part-1
 for(const [i,c] of challenges.entries()){
  assert.equal(coursesAt(i)[3],c)
  assert(c.len>=830&&c.g.length>=23&&c.g.some(g=>g.k===2))
@@ -38,6 +40,7 @@ for(const [i,c] of challenges.entries()){
  }
  // Two strides can be short ones or long ones, and that has to change within the course.
  assert(Math.max(...gaps)-Math.min(...gaps)>=.3,c.name+' asks the same distance every time')
+ if(!mine(i))continue
  const times=[]
  for(const [mount] of mounts.entries())for(const sand of [false,true]){
   const course=visit(c,i,mount,sand)
@@ -101,7 +104,7 @@ assert.equal(routes.size,stops.length)
 
 // Each delay applies to both the pace and effort commands. Use the
 // Club prompt threshold and the same airborne suppression as the HUD.
-for(const delay of [12,24,36,42]){
+for(const delay of [12,24,36,42].filter((_,i)=>mine(i))){
  let wins=0,clean=0,req=0,ref=0
  const bad=[]
  for(const c of challenges)for(const h of [0,1,2]){

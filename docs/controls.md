@@ -1,17 +1,19 @@
 # Riding
 
-**Learn to ride** on the first page is the place to start: four short rounds, about five minutes. The first is one fence, the last is the schooling round of eight. Each adds one thing: the spot, the turn, balance, then all three on the clock.
+**Learn to ride** on the first page is the place to start: eight short rides, about eight minutes. Gaits and the first leg, steering, the leg in the beat, take and give, shorter and longer strides, going with him over the fence, a combination, a first course. Each puts one more aid into your hands, and what has not been taught yet the horse and your rider do by themselves. After a mistake it goes back a few seconds and says what happened.
 
 ## Aids
 
+From version 25 on the keys of show jumping and cross-country are the aids of a rider: a leg, two reins and the weight.
+
 | Keyboard | Controller, Standard layout | Aid |
 | --- | --- | --- |
-| W | Right trigger | Canter. From a halt one press goes straight to canter on a jumping course. Hold for more pace. |
-| S | D-pad down | One gait down. Hold for less pace. Hold at a halt, after a refusal, to step back. |
+| W | Left stick up | Canter. From a halt one press goes straight to canter. In the saddle: weight forward, the light seat. Over a fence it goes with him. |
+| S | Left stick down | Weight back, deep in the saddle. Hold at a halt, after a refusal, to step back. |
 | A D, arrow keys | Left stick | Turn. A tap is a touch on the rein and the turn grows while the key is held. |
-| Space | A | Jump. In dressage: salute, or prepare the movement. |
-| Shift | Left trigger | Collect. Gives balance back before and in a turn. |
-| Q / E | LB / RB | Shorten or lengthen the stride. |
+| Space | A, LB or RB | Leg. It drives when it comes in the beat, as the hind feet leave the ground. Between two strides it only makes him dull. |
+| Q / E | Left trigger / right trigger | Left rein, right rein. |
+| Shift | Both triggers | Both reins. Take him together, and let go before he leans on the hand: the balance comes when it is given back. |
 | X | X | Change lead. |
 | H / B | B | Halt. Step back from a halt. |
 | Z / V | D-pad left, right | Leg-yield. |
@@ -22,36 +24,42 @@
 | R | View | Start the round again. A championship round asks first. |
 | Esc | Menu | Pause. |
 
-Every key can be changed in **Settings → Controls**. A key that is already taken swaps places. **Settings → Controller** has three layouts, the response curve and the dead zone of the sticks, and the strength of the vibration.
+Every key can be changed in **Settings → Controls**. A key that is already taken swaps places. **Settings → Controller** has three layouts (reins on the triggers, legs on the triggers, left-handed), the response curve and the dead zone of the sticks, and the strength of the vibration.
 
 Menus work with the arrow keys and Enter, with a controller, by touch or with a mouse. Q and E, or the bumpers, change the page of the settings.
 
 After a pause at a canter the ride and its clock wait for a count of three.
+
+In a dressage test the keys keep their other meaning: W and S for the pace, Space to salute or to prepare the movement, Shift to collect, Q and E for shorter and longer strides. On a controller the right trigger is the pace, the left one collects, LB and RB change the stride.
 
 ## Riding aids
 
 | | Guided | Club | Expert |
 | --- | --- | --- | --- |
 | Steering | Follows the line. Your rein takes over. | Yours | Yours |
-| Jump | The horse jumps on a balanced approach | Yours | Yours |
+| Leg | By itself | Yours | Yours |
+| Reins | By themselves. One rein asks for a longer or a shorter stride. | Yours | Yours |
+| Distance | He makes the strides fit | He helps a little | Yours |
+| Weight over the fence | Your rider goes with him | Your rider goes with him | Yours |
 | White mark on the ground and prompts | Yes | Yes | No |
-| Asked a stride too early | | He keeps it for the spot. It costs balance and often a rail. | He stops |
 
 ## The jump
 
-The horse leaves the ground at the white mark. An aid in the last half second before it gets the full push. The word after the jump says how it was: Perfect, Good, or what was missing: Early, Off centre, Unbalanced, Slow. The number over the next fence shows where to go. On the plan of a Grand Prix, blue stretches ask for a longer stride and orange ones for a shorter one.
+The horse jumps by himself where his stride takes him, as a horse does. What he has for it is what you brought: the power your leg put into the canter and the hand kept there, the balance, the distance and the line. Nobody asks for the jump. Your part in the air is to go with him, neither before him nor behind him, and to leave his mouth alone. The word after the jump says what was missing. The number over the next fence shows where to go. On the plan of a Grand Prix, blue stretches ask for a longer stride and orange ones for a shorter one.
 
-One aid carries through a combination. Two separate fences need two.
-
-A turn takes balance and a turn at speed takes more. Collect before it, turn wide, and come back to the middle of the fence at least four strides before it.
+A turn takes balance and a turn at speed takes more. Take him together before it, let go, turn wide, and come back to the middle of the fence at least four strides before it.
 
 After a refusal wait for the halt, hold S to step back a few metres, and canter at the same fence again.
+
+## Five tries with the trainer
+
+**Training** has eight exercises to ride: an oxer, a double, the time, water, the turn, a calm horse, the line and the distance. Each is ridden five times in a little over a minute, with only the one aid it is about in your own hands. The trainer says after every try what happened.
 
 ## The other disciplines
 
 **Dressage.** Enter at A in trot. The next movement stands at the foot of the picture and the letters are on the ground. Hold Space in passage, piaffe and pirouettes. Halt just before X, stand for three seconds, then salute with Space. Dressage training includes a 20 m circle. Freestyle adds music at 96 beats a minute, and movements that end near a beat earn better phrasing marks.
 
-**Cross-country.** Gallop takes one more step up than canter. The time against the ideal pace stands beside the clock. Choose Direct or Wide before the ride. At a split either flagged way counts once. Ask for the jump about 6 to 10 m out. In practice your best round can ride with you as a ghost.
+**Cross-country.** Gallop takes one more step up than canter. The time against the ideal pace stands beside the clock. Choose Direct or Wide before the ride. At a split either flagged way counts once. In practice your best round can ride with you as a ghost.
 
 **Eventing** takes one pair through all three phases.
 

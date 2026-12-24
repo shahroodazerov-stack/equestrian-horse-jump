@@ -4,6 +4,7 @@
 // follow, and your own slides into its place. One press at any moment goes on
 // to the report. Every number is the one the report shows: the same rows, the
 // same order.
+import {skillOf} from '../../content/exercises'
 import {order,placeOf} from '../competition'
 import {ranked} from '../show'
 import {coreOf} from '../riding-core'
@@ -15,6 +16,7 @@ import {career} from '../app/pages/career'
 import {onScreen} from '../app/screens'
 import {on} from '../app/actions'
 import {app} from '../app/state'
+import {held} from '../career/watch/page'
 import {report} from './report'
 import {tr} from '../../content/text'
 import {boardOf,meaning,type Row,type Standing} from './finish-words'
@@ -35,7 +37,7 @@ function standing():Standing|undefined{
   const all=order(q),name=entryName(app.course,app.horse)
   return {open:!q.ended,points:true,rows:all.map((r):Row=>({place:placeOf(q,all,r),team:r.team,name:r.name,horse:r.player?name:'',...(r.out?{}:{faults:+r.total.toFixed(2),time:r.results.at(-1)?.time}),you:r.player}))}
  }
- if(app.course.entry)return ownStanding(career.after())
+ if(app.course.entry)return held()?undefined:ownStanding(career.after())
 }
 // The table the career shows on its own page. Two columns count: the faults of
 // the last round somebody rode with the time beside them, or the total. The
@@ -85,7 +87,7 @@ export function verdict(){
 // How far the pair moves to the right in the picture, as a share of half its
 // width, so that no leg is behind the board.
 export const aside=()=>innerWidth>innerHeight*1.25?.3:0
-export const televised=()=>app.lessonAt<0&&app.course.mode!==1&&app.lastResult.result.status===1&&app.lastResult.steps.length>0
+export const televised=()=>app.lessonAt<0&&!skillOf(app.course)&&app.course.mode!==1&&app.lastResult.result.status===1&&app.lastResult.steps.length>0
 // They cross the line once more, then the fence that decided, or the last one.
 function roll(){
  const r=app.lastResult;if(app.view.software||app.cfg.reduced)return

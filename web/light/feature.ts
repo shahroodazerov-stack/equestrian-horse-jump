@@ -3,12 +3,15 @@
 import type * as T from 'three'
 import {weather as trodden} from '../nature/track'
 import {onVenue} from '../venue/parts'
+import './contact'
+import './bounce'
 import {conditionsOf,dry,everWet,weather,weatherAt,wetAt} from './conditions'
 import {lowMist} from './low-mist'
 import {moodFor} from './moods'
 import {show} from './nightfall'
 import {dampOf,sandTone,spotFor} from './places'
 import {puddles} from './puddles'
+import {palaceLamps} from './palace'
 import {rainfall} from './rain'
 import {driftClouds,turnLight} from './turn'
 import {soak,soakFor,soakWith,sunOnWet,wetBy,type Kind} from './soak'
@@ -21,6 +24,8 @@ onVenue('mood',({scene,course})=>{
 })
 // The house lights go down in Geneva, and Doha switches its lamps on.
 onVenue('night',({scene,course,low})=>show(scene,course,low))
+// Paris on Saturday evening.
+onVenue('palace',({scene,course,sun})=>palaceLamps(scene,course,sun))
 // Shadows of clouds drift over the place, wherever a photographed sky lights it.
 onVenue('clouds',({scene,course})=>{
  const light=scene.getObjectByName('Distant shadow') as T.DirectionalLight|undefined,drift=light&&driftClouds(light,course)
