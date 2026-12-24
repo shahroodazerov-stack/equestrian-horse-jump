@@ -28,14 +28,14 @@ export const podium:Stand={
    ['hanneke','Good. {He} has one easy week now, I don’t care what is on.']],
   tenth:[['tomek','That’s {n} wins. No room for ribbons on the lorry door, they’re in the feed bin.']],
   firstgp:[
-   ['hanneke','First Grand Prix you win, and you still took off too deep at the second one.'],
+   ['hanneke','First Grand Prix you win, and you still get too deep when you are nervous.'],
    ['tomek','Grand Prix. The money should come in six weeks, last time it was eleven.']],
   hisfirst:[
    ['tomek','First one for {horse}. Hold on in the lap of honour, {he} hasn’t done one.'],
    ['hanneke','{Horse} can do more than this height. Not this month.']],
   luana:[
    ['luana','{Gap}. I had the wrong studs in, ask anybody.'],
-   ['luana','You cut in front of the planks? I didn’t know that was allowed. I’d have done it.'],
+   ['luana','You turned inside there? I was going to do that and then I didn’t.'],
    ['luana','You pay for the drinks. Winner pays, that’s the rule since today.']],
   halvard:[
    ['halvard','Well done. I took one more to the last, that was the {gap}.'],
@@ -56,22 +56,22 @@ export const podium:Stand={
    ['hanneke','{Gap}. You lost more than that when you looked round for the clock.'],
    ['tomek','{Gap}, on the board. I had already started to pack.']],
   sunday:[
-   ['hanneke','That was a good jump-off. The turn to the planks was too wide, but okay.'],
+   ['hanneke','That was a good jump-off. The turns were still too wide, but okay.'],
    ['tomek','We are loaded in an hour. If you want to talk to people, do it now.'],
    ['hanneke','Ja, okay. Walk {him} for twenty minutes, not ten.'],
    ['tomek','Bring the rug back after the lap, it’s the sponsor’s and they count them.'],
    ['philippa','I saw it on the phone. The picture stopped at the last fence, so I had to call Tomek.']],
   win:[
-   ['hanneke','Good. The {fence} was the best one. The first line was still too fast.'],
+   ['hanneke','Good. {Fence} was the best one. The first line was still too fast.'],
    ['tomek','I need {him} back in ten minutes, the farrier waits.'],
    ['hanneke','Ja, okay.'],
    ['tomek','Prize money goes to the office, you have to sign. Bring your own pen.'],
    ['hanneke','Fine. Leave the class tomorrow out, {he} has done enough.'],
-   ['tomek','He lost a stud in the ring, right hind. I have two left of that size.'],
+   ['tomek','{He} lost a stud in the ring, right hind. I have two left of that size.'],
    ['hanneke','You won, so I say it quietly. Your left leg was in Belgium again.']],
   firstplaced:[
    ['tomek','That’s a ribbon. They’ll want your number bib back, it’s a ten euro deposit.'],
-   ['hanneke','Placed. Good. The time was in the corner after five, we do that at home on Tuesday.']],
+   ['hanneke','Placed. Good. The time went in the corners, we do that at home on Tuesday.']],
   bigplaced:[
    ['hanneke','{Posn}. With this start list I take that.'],
    ['philippa','{Posn}, is that with money or only the ribbon?']],
@@ -79,16 +79,16 @@ export const podium:Stand={
    ['luana','{Gap}. Put that on the lorry.'],
    ['luana','I’m going out first in the lap, you eat my dust.']],
   behindhalvard:[
-   ['halvard','You were quicker to the oxer. I had the last line.'],
+   ['halvard','You were quicker at the start, I think. I had the last line.'],
    ['halvard','Are you driving tonight? The road over the pass is shut until six.']],
   behindvalentin:[
    ['valentin','You left it open on the left, thank you. The table is on me, bring Tomek.'],
    ['valentin','Second is fine. That horse needs a stronger rider at the end, I say it as a friend.']],
   second:[
-   ['hanneke','{Gap}. It was the turn after the double, I showed you that on foot.'],
+   ['hanneke','{Gap}. It was the turns, I showed you that on foot.'],
    ['tomek','Second pays the diesel and the tolls, I worked it out.'],
    ['hanneke','Second is okay. Don’t pull at the last one.'],
-   ['luana','I watched from the bar. You waited at the wall, why?']],
+   ['luana','I watched from the bar. You waited in the last line, why?']],
   third:[
    ['hanneke','Third. {Who} did one less to the last, you had room for that.'],
    ['tomek','Third. {He} is dripping, so quick with the photo.'],

@@ -19,15 +19,15 @@ export const owner:Texts={
    {say:'Yes. August.',reply:['Put it in an email, please.']},
    {say:'No. Take the offer.',reply:['Okay. I’ll ring him now.']}]}],
  legs:[
-  {lines:['There’s heat in {his} left front. {Outs} shows since {month}.','Dublin is in {togo}. What do we do?'],answers:dublin},
-  {lines:['Left front is warm, I’ve had it under the hose for half an hour.','{Outs} shows since {month}, and Dublin is in {togo}.'],answers:dublin}],
+  {lines:['There’s heat in {horse}’s left front. {Outs} shows since {month}.','Dublin is in {togo}. What do we do?'],answers:dublin},
+  {lines:['{Horse}’s left front is warm. I’ve had it under the hose for half an hour.','{Outs} shows since {month}, and Dublin is in {togo}.'],answers:dublin}],
  bill:[
   {lines:['Clear in Dublin, and now {he}’s lame. The vet says {off}.']},
-  {lines:['{He}’s lame on the left front. The vet says {off}. Walking in hand, nothing else.']},
+  {lines:['{Horse}’s lame on the left front. The vet says {off}. Walking in hand, nothing else.']},
   {lines:['The leg’s cold. We were lucky. Don’t do that to me again.']}],
  trot:[
   {lines:['{Off} of walking in hand. I trotted {him} up this morning and {he}’s sound.']},
-  {lines:['{He}’s sound, the vet has been. You can ride {him} again. Walk first.']}],
+  {lines:['{Horse} is sound, the vet has been. You can ride {him} again. Walk first.']}],
  thecost:[
   {lines:['I got my clear round, and a vet’s bill for {off}. {Horse} stays with you.']},
   {lines:['{Off} off and no clear round. The other man doesn’t want {him} now, so {he} stays.']},

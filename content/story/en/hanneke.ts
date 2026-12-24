@@ -69,7 +69,7 @@ export const hanneke:Texts={
   {lines:['You were in front of Halvard {ahead}, but he was on the young horse. I don’t count that.']}],
  chairs:[
   {lines:['Last year you went out here, at {fence}. Walk today’s course twice.']},
-  {lines:['You did not finish here last {month}. It was {fence}. Look at it again.']}],
+  {lines:['Last {month} you got as far as {fence} here. Look at it again.']}],
  congratulate:[
   {lines:['So {horse} is gone. You could have told me before.']},
   {lines:['You sold {horse}. I had just got {his} canter right.','Which one do I train now?']}],
