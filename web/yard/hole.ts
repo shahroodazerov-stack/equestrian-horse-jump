@@ -50,7 +50,8 @@ export function took(was:Life,at:Moment,q:Hole,first:boolean):Life{
  l.body.legs=tenth(clamp(l.body.legs-.35*q.asked-.35*many))
  if(q.last==='clear'){if(first){l.trust=tenth(max(l.trust,min(92,l.trust+.6+.25*min(4,q.asked))));remember(l,'upright',q.asked>1?8:4,at)}}
  else{l.trust=tenth(clamp(l.trust-(q.last==='stop'?1.2:.6)));remember(l,'upright',q.last==='stop'?-14:-7,at)}
- if(first&&q.asked>=.75)l.upright=[clamp(knownOf(was,at)+(q.last==='clear'?1:-1),0,knows.most),at]
+ // Once a week, by the first ride that goes near the limit.
+ if(l.upright?.[1]!==at&&q.asked>=.75)l.upright=[clamp(knownOf(was,at)+(q.last==='clear'?1:-1),0,knows.most),at]
  if(q.best>(old?.[0]??0)){l.tall=[q.best,at,...(old&&old[1]!==at?[old[0],old[1]]:old?[old[2],old[3]]:[0,at]) as [number,Moment]];write(l,at,'hole',q.best)}
  return l
 }
