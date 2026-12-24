@@ -25,6 +25,7 @@ import {night as scene,type Night,type Who} from '../barn/night'
 import {ears,type Ears} from '../barn/sound'
 import {stage,type Stage} from '../barn/stage'
 import {loadThings,restThings} from '../barn/things'
+import {didOnce,isNew} from '../known'
 import {moment,seasonOf,weekOf} from '../life'
 import {keyOf} from '../pedigree'
 import {find,freeName,lesson,nameFoal,night,now,shelfOf,type Young} from '../shelf'
@@ -147,7 +148,8 @@ onScreen('night',{open:()=>open(foal?.id),frame(t,dt){
  const software=app.view.software,still={x:0,y:0,on:false,down:false};hands?.step(dt)
  if(showing){
   play.step(dt,mode==='watch'&&hands?hands.hand:still,innerWidth,innerHeight,app.cfg.reduced);clock+=dt
-  if(clock>1&&clock-dt<=1&&play.state.t<9&&mode==='watch')speak(nightHint[input.device==='pad'?'pad':input.device==='touch'?'touch':app.byHand?'keys':'mouse'](),6000)
+  if(clock>1&&clock-dt<=1&&play.state.t<9&&mode==='watch'&&isNew('lean'))speak(nightHint[input.device==='pad'?'pad':input.device==='touch'?'touch':app.byHand?'keys':'mouse'](),6000)
+  if(mode==='watch'&&hands?.hand.down&&isNew('lean'))didOnce('lean')
   listen();if(play.over&&mode==='watch')ask()
   const w=watch();if(w!==shownAt){shownAt=w;const e=ui.querySelector('.watch');if(e)e.textContent=w}
  }else if(!app.pendingDraw){play.step(1e-3,still,innerWidth,innerHeight,app.cfg.reduced);play.draw(innerWidth,innerHeight,true);app.pendingDraw=firstView(app.view.r);return}

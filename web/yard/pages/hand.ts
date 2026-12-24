@@ -19,6 +19,7 @@ import {input as handOf,type Input} from '../barn/input'
 import {ears,type Ears} from '../barn/sound'
 import {stage,type Stage} from '../barn/stage'
 import {loadThings,restThings} from '../barn/things'
+import {didOnce,isNew} from '../known'
 import {seasonOf} from '../life'
 import {now} from '../shelf'
 import {felt,kicker,type Waiting} from '../waiting'
@@ -72,9 +73,9 @@ onScreen('yard-hand',{open:()=>{if(w)openHand(w,from)},frame(t,dt){
  const software=app.view.software,none={x:0,y:0,on:false,down:false};hands?.step(dt)
  if(showing){
   play.step(dt,hands?.hand??none,innerWidth,innerHeight,app.cfg.reduced);hear?.bed('wind',.4);hear?.bed('chew',play.state.kicks<2&&play.state.since>1.5?.42:0,.96)
-  if(play.over)end(words.end())
+  if(play.over){didOnce('flank');end(words.end())}
  }else if(!app.pendingDraw){play.step(1e-3,none,innerWidth,innerHeight,app.cfg.reduced);play.draw(innerWidth,innerHeight,true);app.pendingDraw=firstView(app.view.r);return}
- if(!showing){if(!canDraw())return;discardDraw();showing=true;canvas.classList.remove('away');document.body.classList.remove('flank-dark');app.lastView=0;later(500,()=>{if(!play?.state.laid)speak(words.hint[input.device==='pad'?'pad':input.device==='touch'?'touch':app.byHand?'keys':'mouse'](),12000)})}
+ if(!showing){if(!canDraw())return;discardDraw();showing=true;canvas.classList.remove('away');document.body.classList.remove('flank-dark');app.lastView=0;later(500,()=>{if(!play?.state.laid&&isNew('flank'))speak(words.hint[input.device==='pad'?'pad':input.device==='touch'?'touch':app.byHand?'keys':'mouse'](),12000)})}
  if(t-app.lastView<(software?40:gaps[app.cfg.fps]-1.5)||!canDraw())return
  discardDraw();play.draw(innerWidth,innerHeight);app.lastView=t
  if(software)app.pendingDraw=firstView(app.view.r)

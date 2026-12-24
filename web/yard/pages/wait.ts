@@ -22,6 +22,7 @@ import {find,freeName,nameFoal,night,now,shelfOf,type Watch,type Young} from '..
 import {keyOf,nameOf} from '../pedigree'
 import {papers} from '../shelf'
 import {twins} from '../foal'
+import {didOnce,isNew} from '../known'
 import {month} from '../meadow'
 import {ask,cameraCosts,filly,one,proud,rings,saw,wait,waiting,watch,type Waiting} from '../waiting'
 import {openHand} from './hand'
@@ -45,7 +46,7 @@ export function openWait(id?:number){
  at=w;turn++;timers.splice(0).forEach(clearTimeout);page('yard-wait','wait-out')
  if(w.hour==='watch'){render_watch();return}
  const n=rings(w.due),h=w.hour;picture=undefined;Object.assign(s,{x:h==='sex'?0:.02,to:0,t:0,drawn:-1,dwell:0,found:0,far:[false,false],led:false,done:false,since:0})
- text=h==='sex'?sex.begins():scan.hint[input.device==='pad'?'pad':input.device==='touch'?'touch':app.byHand?'keys':'mouse']();choices=h==='sex'?button('wait-know',sex.yes(),'',true)+button('wait-quiet',sex.no()):button('wait-seek',scan.seek(),'',true)
+ text=h==='sex'?sex.begins():!isNew('scan')?'':scan.hint[input.device==='pad'?'pad':input.device==='touch'?'touch':app.byHand?'keys':'mouse']();choices=h==='sex'?button('wait-know',sex.yes(),'',true)+button('wait-quiet',sex.no()):button('wait-seek',scan.seek(),'',true)
  ui.innerHTML=`<div class="cover wait"><section class="vet"><div class="glass"><canvas aria-hidden="true"></canvas><p class="side"><span></span><span></span></p><p class="mark"></p><svg class="caliper" viewBox="0 0 62 70" aria-hidden="true"></svg></div><div class="aside_"><h2>${name()}</h2><p class="when">${after(now(c)-w.due.c.at)}</p><p class="line" role="status"></p><div class="picks"></div></div></section><footer><button class="crumb" data-act="back"><i>${legend.back}</i>${tr`Back`}</button></footer></div>`
  picture=sonogram(q<HTMLCanvasElement>('canvas')!,h==='sex'?filly(w.due)?'filly':'colt':n===0?'empty':h==='scan'?n===2?'two':'one':n===2?'hearts':'heart',Math.abs(w.due.c.seed)+17)
  listen();say(text,choices);if(app.byHand)land('yard-wait')
@@ -93,7 +94,7 @@ function kept(){
 function there(){
  const {due,hour}=at!,spots=picture!.spots;s.dwell=s.since=0
  if(!spots.length){s.done=true;saw(c,due,'scan');persist();say(scan.none(),button('wait-on',scan.on(),'',true));return}
- measure();sound('press');s.found++
+ measure();sound('press');s.found++;if(!s.led)didOnce('scan')
  const o=spots[s.found-1]
  if(s.found<spots.length)kept()
  if(hour==='scan'){
