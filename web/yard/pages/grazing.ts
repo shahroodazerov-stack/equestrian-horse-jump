@@ -1,7 +1,9 @@
 // Who is out in the field, as the field wants to know them: how each looks, how
 // far it has grown, and whose foal it is.
-import type {Career} from '../../career'
+import {recordOf} from '../../../content/horse'
+import type {Career,Horse} from '../../career'
 import {bodyAt,partOf} from '../growth'
+import {lociOf} from '../genes'
 import {ageOf,seasonOf,type Life,type Moment} from '../life'
 import {keyOf} from '../pedigree'
 import {now,shelfOf} from '../shelf'
@@ -22,7 +24,12 @@ export const most=8
 // than eight at once are a herd that nobody can tell apart.
 export function herdOf(c:Career,chosen?:number):Grazer[]{
  const y=c.state!,at=now(c),s=shelfOf(y),all=stalls(c),out:Grazer[]=[]
- const plainly=(id:number,name:string,l:Life)=>({seed:y.seed,horse:{id,name,look:l.frame%6,sex:l.sex,age:seasonOf(at)-seasonOf(l.born),grade:120,scope:130,rides:0,clear:0,fit:60,record:{life:l}}} as unknown as Stall)
+ // Those that only live in the field have no page in the book of the stable. For
+ // the picture they get one, with the genes they were born with.
+ const plainly=(id:number,name:string,l:Life):Stall=>{
+  const h:Horse={id,name,look:l.frame%6,sex:l.sex,age:Math.max(1,seasonOf(at)-seasonOf(l.born)),grade:120,scope:130,rides:0,clear:0,fit:60} as Horse
+  return {seed:y.seed,horse:{...h,record:{...recordOf(h,y.seed),genes:lociOf(l.genes),life:l}}} as unknown as Stall
+ }
  const add=(q:Stall,l:Life,more:Partial<Grazer>={})=>{if(out.some(g=>g.id===q.horse.id))return;const m=moodOf(l,at);out.push({id:q.horse.id,look:dressed(q.horse,at),who:{seed:m.seed,lively:m.lively},body:bodyIn(q,true),trust:l.trust/100,...more})}
  const due=(id:number)=>{const d=s.due.find(d=>d.mare===id&&!d.lent&&d.seen);return d?wide(Math.max(0,48-(at-d.c.at))):undefined}
  for(const q of s.old){const b=due(q.id);add(plainly(q.id,q.name,q.life),q.life,{old:ageOf(q.life,at)>15,...(b?{build:b}:{})})}
