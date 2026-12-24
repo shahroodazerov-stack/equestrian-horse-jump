@@ -1,5 +1,5 @@
 // The clock, how the round stands, the finish, and what the board says then.
-import {caller,expert} from '../../commentary'
+import {caller,expert,plain} from '../../commentary'
 
 export const result=[
  // --- The clock ----------------------------------------------------------------
@@ -108,6 +108,9 @@ export const result=[
  }),
  // --- The finish -------------------------------------------------------------------
  ...caller('end',{
+  // When every other line has been used today. The result is never left out.
+  x1:['{Last}, {faults}.',{clean:false},'',plain],
+  x2:['{Last}, clear.',{clean:true},'',plain],
   b16:['Just the one down. {RailAt}.',{onlyRail:true,stage:'first'}],
   b17:['{Time}, one down at {railAt}.',{onlyRail:true,stage:'first'}],
   b18:['One rail, at {railAt}, so no jump-off for {last}.',{onlyRail:true,stage:'first',clears:[2,40]}],
@@ -298,6 +301,8 @@ export const result=[
   d5:['Sometimes they just don’t jump well and you’ve no idea why.',{faults:[12,70],stage:'first'}],
   d7:['Too quick, and {he} got long and flat. Every time.',{rails:[3,14],root:['turn','balance'],tempo:'quick',stage:'first'}],
   e1:['Oh no, all that, and it’s the time.',{timeOnly:true,stage:'first'}],
+  e5:['Take the trotting out and that’s inside the time.',{timeOnly:true,is:f=>(f.trots??0)>=(f.over??9)},'',4],
+  e6:['Broke to trot twice, and that’s where the time went.',{timeOnly:true,trots:2,over:[1,9]},'',4],
   e2:['One fewer stride in one of those turns, and it’s a clear.',{timeOnly:true,over:1,stage:'first'}],
   e3:['Just needed to go a bit more forward.',{timeOnly:true,stage:'first'}],
   e4:['Bit wide a couple of times, and that’s your time fault.',{timeOnly:true,over:[1,2],stage:'first'}],
