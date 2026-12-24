@@ -1,0 +1,68 @@
+/* The page before a ride: the arena from edge to edge, one shade above and one
+   below, and the letters on them. */
+.before{display:flex;flex-direction:column;justify-content:space-between;padding:5.2vh var(--edge) 4vh}
+.before:before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgb(var(--night)/.82) 0,rgb(var(--night)/.5) 13vh,rgb(var(--night)/0) 31vh),linear-gradient(0deg,rgb(var(--night)/.94) 0,rgb(var(--night)/.72) 10vh,rgb(var(--night)/0) 25vh)}
+.before .ground.ground{position:absolute;inset:0;object-fit:cover;z-index:-2;width:100%;height:100%;object-position:calc(100%*var(--hx,.5)) 50%}
+.before.alive .ground{display:none}
+.before>header{display:flex;justify-content:space-between;align-items:flex-start;gap:3rem}
+.before h1{font-size:min(4.7rem,13.2vw);font-weight:850;letter-spacing:-.028em;margin-left:-.05em;line-height:.9}
+.before h1.long{font-size:min(3.6rem,9.6vw)}
+.before header p{margin-top:.62em;font-size:1.46rem;font-weight:620;font-stretch:80%;line-height:1.1;color:var(--white)}
+.before dl{margin:.2rem 0 0;display:grid;grid-template-columns:auto auto;gap:.5rem 1.1rem;align-items:baseline;text-align:right;font-size:1.36rem;font-stretch:78%;line-height:1}
+.before dl div{display:contents}
+.before dt{color:var(--white);font-weight:500}
+.before dd{margin:0;font-weight:760}
+/* The number boards on their sticks. The point of a mark is where the stick ends. */
+#boards{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#boards b{position:absolute;left:0;top:0;width:0;height:0;will-change:transform;visibility:hidden;font-stretch:88%;font-weight:800;line-height:1}
+#boards b.up{visibility:visible}
+#boards i{position:absolute;left:-1px;top:0;width:2px;height:var(--stem,0);background:#fff}
+#boards span{position:absolute;bottom:0;left:0;transform:translateX(-50%);height:1em;min-width:1em;padding:0 .2em;display:grid;place-items:center;background:#fff;color:#0b0c0d}
+#boards .key i,#boards .key span{background:var(--red)}
+#boards .key span{color:#fff}
+#boards b.up span{animation:before-up .16s cubic-bezier(.2,.8,.3,1)}
+@keyframes before-up{from{transform:translate(-50%,.5em)}}
+.before .bar{display:flex;align-items:center;justify-content:space-between;gap:2rem;min-height:3.9rem}
+.before .bar .actions{display:flex;align-items:center;flex-wrap:wrap;margin-left:0;gap:.2rem .4rem}
+.before .bar .primary{font-size:2.5rem;font-weight:840;letter-spacing:-.022em;min-height:3.9rem;margin-right:.9rem}
+.before .bar .secondary{font-size:1.12rem;min-height:3rem}
+.before .secondary small{margin-left:.5em;font-size:1em;font-weight:560;font-stretch:80%;text-transform:none;color:var(--soft)}
+.before .bar .legend.prompts{display:flex;align-items:center;align-self:center;margin:0;padding:0;gap:1.5rem;flex:none}
+.before .prompts button{display:flex;align-items:center;font-weight:600;font-stretch:90%;font-size:.88rem;padding:.35em 0;color:var(--white);background:none}
+.before .prompts :is(i.k,i.p){display:contents}
+body:not(.pad) .before i.p,body.pad .before i.k{display:none}
+.before .prompts .here:after{inset:-.1em -.75em}
+/* On the way down the letters are gone first. */
+.before.leaving{z-index:5;pointer-events:none}
+.before.leaving>header{animation:before-off-up .18s cubic-bezier(.5,0,.8,.4) forwards}
+.before.leaving>.bar{animation:before-off-down .18s cubic-bezier(.5,0,.8,.4) forwards}
+.before.leaving #boards{display:none}
+.before.leaving:before{animation:before-off .24s linear forwards}
+@keyframes before-off-up{to{transform:translateY(-32vh)}}
+@keyframes before-off-down{to{transform:translateY(24vh)}}
+@keyframes before-off{to{opacity:0}}
+@media (max-width:760px),(max-aspect-ratio:10/11){
+ .before{padding:3vh var(--edge) 2vh}
+ .before>header{display:block}
+ .before dl{margin-top:1rem;justify-content:start;font-size:1.1rem}
+ .before dl div{display:flex;gap:.5em}
+ .before .bar{display:block}
+ .before .actions{display:grid;justify-items:start}
+ .before .bar .secondary{min-height:2.5rem}
+ .before .prompts{margin-top:1rem}
+}
+@media (max-height:590px) and (min-aspect-ratio:11/10){
+ .before h1{font-size:2.9rem}
+ .before header p{font-size:1.15rem}
+ .before dl{font-size:1.1rem;gap:.3rem}
+ .before .bar .primary{font-size:1.7rem;min-height:2.8rem}
+ .before .bar .secondary{font-size:.92rem;min-height:2.6rem;padding-inline:.7rem}
+}
+/* While the camera comes down there is nothing on the picture. The strap slides
+   in just before he has the reins, the fences and the course with them. */
+.hud.coming>*{visibility:hidden!important}
+.hud.came .strap{animation:before-strap .34s cubic-bezier(.16,.84,.3,1)}
+.hud.came :is(.nextup,#radar){animation:before-side .34s cubic-bezier(.16,.84,.3,1)}
+@keyframes before-strap{from{transform:translateX(-46rem)}}
+@keyframes before-side{from{transform:translateX(24rem)}}
+@media (prefers-reduced-motion:reduce){.hud.came :is(.strap,.nextup,#radar){animation:none}}

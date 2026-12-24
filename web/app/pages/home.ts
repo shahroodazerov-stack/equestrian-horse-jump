@@ -56,5 +56,5 @@ on('home',()=>goHome())
 onScreen('home',{open:goHome})
 // The other menus keep the music of the first page, and the horse goes on
 // looking while somebody chooses.
-onScreen('home settings brief comp train archive pair circuit field aids level',{frame(now,dt){menuMusic();barn.frame(now,dt)}})
+onScreen('home settings comp train archive pair circuit field aids level',{frame(now,dt){menuMusic();barn.frame(now,dt)}})
 function menuMusic(){if((app.screen==='home'||app.backPage!=='pause')&&!app.calibrating)app.audio.loop(true,undefined)}

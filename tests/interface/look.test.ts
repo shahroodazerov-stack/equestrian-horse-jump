@@ -31,6 +31,7 @@ const allowed:[sheet:string,piece:string,why:string][]=[
  ['web/style.css','url(/home-','The same still on the first page'],
  ['web/interface/stage.css','linear-gradient(','The one shade between picture and letters. It is made here for all pages and nowhere else'],
  ['web/interface/stage.css','text-transform:uppercase','The name of a page and what one can choose stand in wide capitals'],
+ ['web/interface/before.css','linear-gradient(','Before a ride the letters stand on the living arena, on its upper and lower edge: the shade of the stage comes from the side'],
  ['web/interface/front.css','text-transform:uppercase','The choices of the main menu'],
  ['web/interface/look.css','text-transform:uppercase','The mark, which the loading page and the main menu share'],
  ['web/style.css','url(/film/','The first picture of the film: the game opens on it']

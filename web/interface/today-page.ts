@@ -9,7 +9,7 @@ import {page} from '../app/flow'
 import {ordinal,stat,titleOf} from '../app/format'
 import {notify} from '../app/ride/hud'
 import {onRide} from '../app/ride/listen'
-import {begin} from '../app/ride/ride'
+import {brief} from '../app/pages/brief'
 import {onScreen,screenOf} from '../app/screens'
 import {app,type Outcome} from '../app/state'
 import type {Course} from '../../content/courses'
@@ -39,7 +39,7 @@ export function todayLine(brief=false):{act:string,name:string,fact:string}{
 function enter(d:Day,c:Course){
  app.lessonAt=-1;app.round=undefined;app.course=c;app.horse=d.mount%3;app.briefFrom='today';app.rehearsal=false
  app.rideStart=0;app.wide=false;app.planned=undefined;app.withGhost=false
- begin()
+ brief()
 }
 export function rideToday(d=today(dayOf())){
  at={day:d,counts:!mine(d),open:false,level:against()};app.grandPrix=undefined;enter(d,d.course)
