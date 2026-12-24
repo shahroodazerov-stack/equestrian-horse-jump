@@ -259,7 +259,7 @@ try{
   for(let i=0;i<9&&!await p.locator('.home').count();i++){await p.keyboard.press('Escape');await p.waitForTimeout(30)}
   // The first night: one press gives the name, and then the light is out.
   await visit(p,['foaled','stable','yard-night','night-on']);const name=await p.locator('#foalname').inputValue();assert.ok(name.length>2,'A name is suggested');await plate(p,'The name of a foal')
-  await p.locator('#foalname').focus();await p.keyboard.press('Enter');assert.match(await p.locator('.night .lines').innerText(),new RegExp('^'+name),'Enter in the field is enough')
+  await p.locator('#foalname').focus();await p.keyboard.press('Enter');await p.waitForSelector('#foalname',{state:'detached'});assert.match(await p.locator('.night header').textContent(),new RegExp('^'+name),'Enter in the field is enough')
   await p.keyboard.press('Escape');await p.waitForSelector('.yard.box');assert.equal(await p.locator('[data-act=yard-night]').count(),0,'No light when everybody has a name')
   await stored(p);await p.reload();await p.waitForSelector('.home');await p.evaluate(()=>{window.founded='foaled'});await visit(p,['foaled','stable']);assert.equal(await p.locator('[data-act=yard-night]').count(),0,'The name is saved')
   for(let i=0;i<9&&!await p.locator('.home').count();i++){await p.keyboard.press('Escape');await p.waitForTimeout(30)}

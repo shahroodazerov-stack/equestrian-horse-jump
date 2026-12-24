@@ -1,56 +1,56 @@
 /* The eleven months on the stage (stage.css). The grey picture of the vet lies
    from edge to edge, and the day is the one large figure. The watch and the
    morning stand on the photograph of the barn. */
-.wait.wait{--flap:18vw;position:absolute;inset:0;overflow:hidden;background:#0b0c0d;color:#fff;font-variant-numeric:tabular-nums}
-.wait :is(h1,p){margin:0;max-width:none;color:#fff}
-.wait .glass{position:absolute;inset:0;z-index:-2;touch-action:none}
-.wait .glass>canvas:first-child,.wait .caliper{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.wait .glass>canvas:first-child{cursor:ew-resize}
-.wait .caliper{pointer-events:none;fill:none;stroke:#fff;stroke-width:.32}
-.wait .caliper .dots{stroke-dasharray:.4 .9}
-.wait .caliper .pen{stroke:#c8102e;stroke-width:.6}
-.wait .kept{position:absolute;right:var(--edge);top:6vh;width:15vw;border:2px solid #fff}
-.wait .glass .mm{position:absolute;pointer-events:none;padding:0 .3em;background:#fff;color:#0b0c0d;font-size:1.32rem;font-weight:720;font-stretch:78%;line-height:1.3;letter-spacing:0;text-transform:none;white-space:nowrap}
-.wait .glass .mm:empty{display:none}
-.wait .side{position:absolute;left:var(--edge);right:var(--edge);top:50%;display:flex;justify-content:space-between;pointer-events:none;font-size:1.15rem;font-weight:640;font-stretch:80%;color:#fff}
-.wait header{position:absolute;left:var(--edge);top:6vh;max-width:60vw;pointer-events:none}
-.wait header p{margin-top:.7rem;font-size:1.32rem;font-weight:600;font-stretch:80%;line-height:1.2}
-.wait footer{position:absolute;left:var(--edge);right:var(--edge);bottom:4vh;pointer-events:none}
-.wait footer :is(button,input){pointer-events:auto}
-.wait .tall{font-size:1.5rem;font-weight:600;font-stretch:78%;line-height:1}
-.wait .tall b{font-size:7.4rem;font-weight:740;font-stretch:76%;letter-spacing:-.02em;line-height:.92}
-.wait .line{min-height:1.25em;margin-top:.5rem;font-size:1.32rem;font-weight:560;font-stretch:80%;line-height:1.25;max-width:44rem}
-.wait .bar{margin-top:.8rem}
-.wait .bar .pick{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:.3rem;text-align:left}
-.wait .bar .pick b{font-weight:inherit}
-.wait .bar .pick small{font-size:1.15rem;font-weight:560;font-stretch:80%;letter-spacing:0;line-height:1.15;text-transform:none}
-.wait input{width:min(30rem,100%);margin-top:.6rem;padding:.3rem 0;border:0;border-bottom:var(--redge) solid #fff;border-radius:0;background:none;color:#fff;font:inherit;font-size:3.4rem;font-weight:740;font-stretch:78%;line-height:1.1;outline:0}
-.wait input:focus{border-color:#c8102e}
+.expecting.expecting{--flap:18vw;position:absolute;inset:0;overflow:hidden;background:#0b0c0d;color:#fff;font-variant-numeric:tabular-nums}
+.expecting :is(h1,p){margin:0;max-width:none;color:#fff}
+.expecting .glass{position:absolute;inset:0;z-index:-2;touch-action:none}
+.expecting .glass>canvas:first-child,.expecting .caliper{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.expecting .glass>canvas:first-child{cursor:ew-resize}
+.expecting .caliper{pointer-events:none;fill:none;stroke:#fff;stroke-width:.32}
+.expecting .caliper .dots{stroke-dasharray:.4 .9}
+.expecting .caliper .pen{stroke:#c8102e;stroke-width:.6}
+.expecting .kept{position:absolute;right:var(--edge);top:6vh;width:15vw;border:2px solid #fff}
+.expecting .glass .mm{position:absolute;pointer-events:none;padding:0 .3em;background:#fff;color:#0b0c0d;font-size:1.32rem;font-weight:720;font-stretch:78%;line-height:1.3;letter-spacing:0;text-transform:none;white-space:nowrap}
+.expecting .glass .mm:empty{display:none}
+.expecting .side{position:absolute;left:var(--edge);right:var(--edge);top:50%;display:flex;justify-content:space-between;pointer-events:none;font-size:1.15rem;font-weight:640;font-stretch:80%;color:#fff}
+.expecting header{position:absolute;left:var(--edge);top:6vh;max-width:60vw;pointer-events:none}
+.expecting header p{margin-top:.7rem;font-size:1.32rem;font-weight:600;font-stretch:80%;line-height:1.2}
+.expecting footer{position:absolute;left:var(--edge);right:var(--edge);bottom:4vh;pointer-events:none}
+.expecting footer :is(button,input){pointer-events:auto}
+.expecting .tall{font-size:1.5rem;font-weight:600;font-stretch:78%;line-height:1}
+.expecting .tall b{font-size:7.4rem;font-weight:740;font-stretch:76%;letter-spacing:-.02em;line-height:.92}
+.expecting .line{min-height:1.25em;margin-top:.5rem;font-size:1.32rem;font-weight:560;font-stretch:80%;line-height:1.25;max-width:44rem}
+.expecting .bar{margin-top:.8rem}
+.expecting .bar .pick{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:.3rem;text-align:left}
+.expecting .bar .pick b{font-weight:inherit}
+.expecting .bar .pick small{font-size:1.15rem;font-weight:560;font-stretch:80%;letter-spacing:0;line-height:1.15;text-transform:none}
+.expecting input{width:min(30rem,100%);margin-top:.6rem;padding:.3rem 0;border:0;border-bottom:var(--redge) solid #fff;border-radius:0;background:none;color:#fff;font:inherit;font-size:3.4rem;font-weight:740;font-stretch:78%;line-height:1.1;outline:0}
+.expecting input:focus{border-color:#c8102e}
 @media(max-width:760px),(max-aspect-ratio:10/11){
- .wait.panel:before{inset:0 0 -40vh}
- .wait header{top:3.4vh;max-width:none;right:var(--edge)}
- .wait header p{margin-top:.4rem;font-size:1.15rem}
+ .expecting.panel:before{inset:0 0 -40vh}
+ .expecting header{top:3.4vh;max-width:none;right:var(--edge)}
+ .expecting header p{margin-top:.4rem;font-size:1.15rem}
  /* The screen of the machine is black above the skin, and there stands the name. */
- .wait .glass{inset:calc(3.4vh + 3.6rem) 0 0}
- .wait .kept{top:.6rem;width:30vw}
- .wait footer{bottom:2.2vh}
- .wait .tall b{font-size:5.4rem}
- .wait .line{font-size:1.15rem}
- .wait .bar{flex-wrap:wrap;margin-top:.5rem}
- .wait .bar .actions{flex-wrap:wrap;width:100%}
- .wait .bar .primary{width:100%}
- .wait .bar .pick small{font-size:1rem}
- .wait input{font-size:2.4rem}
+ .expecting .glass{inset:calc(3.4vh + 3.6rem) 0 0}
+ .expecting .kept{top:.6rem;width:30vw}
+ .expecting footer{bottom:2.2vh}
+ .expecting .tall b{font-size:5.4rem}
+ .expecting .line{font-size:1.15rem}
+ .expecting .bar{flex-wrap:wrap;margin-top:.5rem}
+ .expecting .bar .actions{flex-wrap:wrap;width:100%}
+ .expecting .bar .primary{width:100%}
+ .expecting .bar .pick small{font-size:1rem}
+ .expecting input{font-size:2.4rem}
 }
 @media(max-height:590px) and (min-aspect-ratio:11/10){
- .wait header{top:4vh}
- .wait header p{margin-top:.3rem;font-size:1.05rem}
- .wait .kept{top:4vh}
- .wait footer{bottom:3vh}
- .wait .tall b{font-size:4.4rem}
- .wait .line{font-size:1.1rem;margin-top:.2rem}
- .wait .bar{margin-top:.3rem}
- .wait .bar .pick{gap:.15rem}
- .wait .bar .pick small{font-size:1rem}
- .wait input{font-size:2rem;margin-top:.2rem}
+ .expecting header{top:4vh}
+ .expecting header p{margin-top:.3rem;font-size:1.05rem}
+ .expecting .kept{top:4vh}
+ .expecting footer{bottom:3vh}
+ .expecting .tall b{font-size:4.4rem}
+ .expecting .line{font-size:1.1rem;margin-top:.2rem}
+ .expecting .bar{margin-top:.3rem}
+ .expecting .bar .pick{gap:.15rem}
+ .expecting .bar .pick small{font-size:1rem}
+ .expecting input{font-size:2rem;margin-top:.2rem}
 }

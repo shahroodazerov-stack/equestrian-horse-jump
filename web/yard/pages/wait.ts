@@ -35,7 +35,7 @@ let c:Career,from='yard',at:Waiting|undefined,picture:Sonogram|undefined,foal:Yo
 const s={x:0,to:0,t:0,drawn:-1,dwell:0,found:0,far:[false,false],led:false,done:false,since:0}
 let text='',choices='',timers:number[]=[],turn=0
 const later=(ms:number,f:()=>void)=>{const t=turn;timers.push(window.setTimeout(()=>{if(t===turn&&app.screen==='yard-wait')f()},ms))}
-const q=<T extends Element=HTMLElement>(k:string)=>ui.querySelector<T>('.wait '+k),name=()=>at!.mare.name
+const q=<T extends Element=HTMLElement>(k:string)=>ui.querySelector<T>('.expecting '+k),name=()=>at!.mare.name
 
 // --- Coming and going -------------------------------------------------------------
 export function openWait(id?:number){
@@ -48,7 +48,7 @@ export function openWait(id?:number){
  if(w.hour==='watch'){render_watch();return}
  const n=rings(w.due),h=w.hour;picture=undefined;Object.assign(s,{x:h==='sex'?0:.02,to:0,t:0,drawn:-1,dwell:0,found:0,far:[false,false],led:false,done:false,since:0})
  text=h==='sex'?sex.begins():!isNew('scan')?'':scan.hint[input.device==='pad'?'pad':input.device==='touch'?'touch':app.byHand?'keys':'mouse']();choices=h==='sex'?button('wait-know',sex.yes(),'',true)+button('wait-quiet',sex.no()):button('wait-seek',scan.seek(),'',true)
- ui.innerHTML=`<div class="wait panel stage"><div class="glass"><canvas aria-hidden="true"></canvas><p class="side"><span></span><span></span></p><p class="mm"></p><svg class="caliper" viewBox="0 0 62 70" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg></div><header><h1>${name()}</h1></header><footer><p class="tall"><b>${day.now((now(c)-w.due.c.at)*7)}</b> ${day.of()}</p><p class="line" role="status"></p>${row('')}</footer></div>`
+ ui.innerHTML=`<div class="expecting panel stage"><div class="glass"><canvas aria-hidden="true"></canvas><p class="side"><span></span><span></span></p><p class="mm"></p><svg class="caliper" viewBox="0 0 62 70" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg></div><header><h1>${name()}</h1></header><footer><p class="tall"><b>${day.now((now(c)-w.due.c.at)*7)}</b> ${day.of()}</p><p class="line" role="status"></p>${row('')}</footer></div>`
  picture=sonogram(q<HTMLCanvasElement>('canvas')!,h==='sex'?filly(w.due)?'filly':'colt':n===0?'empty':h==='scan'?n===2?'two':'one':n===2?'hearts':'heart',Math.abs(w.due.c.seed)+17)
  listen();say(text,choices);if(app.byHand)land('yard-wait')
 }
@@ -57,7 +57,7 @@ const button=(act:string,t:string,small='',first=false)=>`<button class="primary
 const row=(b:string)=>`<div class="bar"><div class="actions picks">${b}</div><div class="legend"><button class="crumb" data-act="back"><i>${legend.back}</i>${tr`Back`}</button></div></div>`
 function say(t:string,b:string){
  text=t;const p=q('.line'),row=q('.picks');if(!p||!row)return
- p.textContent=t;if(row.innerHTML!==b){const held=row.contains(document.activeElement)||!!document.activeElement?.closest('.wait footer')||!!ui.querySelector('.wait footer .here');row.innerHTML=b;if(b&&(held||app.byHand))take(row.querySelector<HTMLElement>('[data-first]')??q<HTMLElement>('.legend button'),false)}
+ p.textContent=t;if(row.innerHTML!==b){const held=row.contains(document.activeElement)||!!document.activeElement?.closest('.expecting footer')||!!ui.querySelector('.expecting footer .here');row.innerHTML=b;if(b&&(held||app.byHand))take(row.querySelector<HTMLElement>('[data-first]')??q<HTMLElement>('.legend button'),false)}
  choices=b;announce(t)
 }
 
@@ -68,7 +68,7 @@ function listen(){
 }
 const nudge=(by:number)=>{if(s.done||at?.hour==='sex'||at?.hour==='watch')return false;s.led=false;s.to=Math.max(-1,Math.min(1,s.to+by));return true}
 // While left and right belong to the probe, up and down go along the row.
-const along=(by:number)=>{if(s.done||!at||at.hour==='sex'||at.hour==='watch')return false;const list=[...ui.querySelectorAll<HTMLElement>('.wait footer button')],i=list.indexOf(document.activeElement as HTMLElement);take(list[(i+by+list.length)%list.length]);return true}
+const along=(by:number)=>{if(s.done||!at||at.hour==='sex'||at.hour==='watch')return false;const list=[...ui.querySelectorAll<HTMLElement>('.expecting footer button')],i=list.indexOf(document.activeElement as HTMLElement);take(list[(i+by+list.length)%list.length]);return true}
 ui.addEventListener('keydown',e=>{if(app.screen!=='yard-wait'||(e.target as HTMLElement).matches('input'))return;if((e.key==='ArrowUp'||e.key==='ArrowDown')&&along(e.key==='ArrowDown'?1:-1)){e.preventDefault();e.stopPropagation();app.byHand=true;return}if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&at&&nudge(e.key==='ArrowRight'?.09:-.09)){e.preventDefault();e.stopPropagation();app.byHand=true}})
 const mine:typeof input.action=a=>{if(app.screen==='yard-wait'&&at&&((a==='go-left'||a==='go-right')&&nudge(a==='go-right'?.09:-.09)||(a==='go-up'||a==='go-down')&&along(a==='go-down'?1:-1)))return;passOn(a)}
 function frame(_t:number,dt:number){
@@ -83,7 +83,7 @@ function frame(_t:number,dt:number){
   if(goal){const near=Math.abs(s.x-goal.at)*46<2.6;s.dwell=near?s.dwell+dt:0;if(s.dwell>.75&&s.since>1.2)there()}
   else if(!spots.length&&s.far[0]&&s.far[1])there()
  }
- if(s.t-s.drawn>.075){s.drawn=s.t;picture.draw(s.x,s.t,2.5,app.cfg.reduced);const [l,r]=ui.querySelectorAll('.wait .side span');if(l){l.textContent=s.x<-.12?machine.left():'';r.textContent=s.x>.12?machine.right():''}}
+ if(s.t-s.drawn>.075){s.drawn=s.t;picture.draw(s.x,s.t,2.5,app.cfg.reduced);const [l,r]=ui.querySelectorAll('.expecting .side span');if(l){l.textContent=s.x<-.12?machine.left():'';r.textContent=s.x>.12?machine.right():''}}
 }
 // The picture covers the page, so a point of it is looked for from the middle.
 function pin(o:{x:number,y:number,size:number}){const m=q('.mm')!,b=q('.glass')!.getBoundingClientRect(),k=Math.max(b.width/62,b.height/70);m.style.left=Math.min(b.width/2+(o.x+o.size/2-31)*k+14,b.width-110)+'px';m.style.top=b.height/2+(o.y-35)*k-18+'px'}
@@ -104,7 +104,7 @@ function there(){
  const o=spots[s.found-1]
  if(s.found<spots.length)kept()
  if(hour==='scan'){
-  if(s.found<spots.length){say(scan.there(o.size),choices);later(2600,()=>{ui.querySelector('.wait .caliper')!.innerHTML='';q('.mm')!.textContent='';if(!s.led)say(scan.other(),choices)});return}
+  if(s.found<spots.length){say(scan.there(o.size),choices);later(2600,()=>{ui.querySelector('.expecting .caliper')!.innerHTML='';q('.mm')!.textContent='';if(!s.led)say(scan.other(),choices)});return}
   s.done=true
   if(spots.length===2){say(scan.two(),button('wait-one',scan.pinch(),scan.odds(Math.round(twins.early*100)),true)+button('wait-both',scan.leave(),scan.leaves(Math.round(twins.alone*100))));return}
   saw(c,due,'scan');persist();say(scan.one(o.size,month(due.c.at+48)),button('wait-on',scan.on(),'',true));return
@@ -121,7 +121,7 @@ const ground=(of:'lamp'|'day')=>`<img class="ground" alt="" src="./stable/still-
 // --- Who sits up -------------------------------------------------------------------------------
 function render_watch(){
  picture=undefined;const n=name(),price=cameraCosts(c),l=at!.mare.life,by=(k:Watch,t:string,small:string,first=false)=>button('wait-by-'+k,t,small,first)
- ui.innerHTML=`<div class="wait panel stage">${ground('lamp')}<header><h1>${n}</h1><p>${nights.signs()}</p></header><footer><p class="tall"><b>${day.now((now(c)-at!.due.c.at)*7)}</b> ${day.of()}</p><p class="line">${at!.due.lent?'':proud(l)?nights.proud():nights.dear()}</p>${row(by('you',nights.you(),nights.youSays(),true)+by('camera',nights.camera(),nights.cameraSays(price?money(price):''))+by('alone',nights.alone(),nights.nobody()))}</footer></div>`
+ ui.innerHTML=`<div class="expecting panel stage">${ground('lamp')}<header><h1>${n}</h1><p>${nights.signs()}</p></header><footer><p class="tall"><b>${day.now((now(c)-at!.due.c.at)*7)}</b> ${day.of()}</p><p class="line">${at!.due.lent?'':proud(l)?nights.proud():nights.dear()}</p>${row(by('you',nights.you(),nights.youSays(),true)+by('camera',nights.camera(),nights.cameraSays(price?money(price):''))+by('alone',nights.alone(),nights.nobody()))}</footer></div>`
  announce(nights.title(n)+'. '+nights.signs());if(app.byHand)land('yard-wait')
 }
 
@@ -133,7 +133,7 @@ function openMorning(){
  if(app.screen!=='yard-morning')from=app.screen
  at=undefined;picture=undefined;turn++;page('yard-morning','wait-out')
  const f=foal,found=morning.found[f.miss??1](damOf(f)),{hour,minute}=night(f),given=freeName(c.state!,f.id)
- ui.innerHTML=`<div class="wait panel stage">${ground('day')}<header><h1>${form.born(f.life.sex===0,`${String(hour).padStart(2,'0')}:${String(minute).padStart(2,'0')}`)}</h1><p class="found">${found}</p></header><footer><input id="foalname" maxlength="30" autocomplete="off" spellcheck="false" aria-label="${form.name()}" value="${given}"><div class="bar"><div class="actions picks"><button class="primary" data-act="wait-name" data-first>${form.yes()}</button><button class="secondary" data-act="back">${form.later()}</button></div></div></footer></div>`
+ ui.innerHTML=`<div class="expecting panel stage">${ground('day')}<header><h1>${form.born(f.life.sex===0,`${String(hour).padStart(2,'0')}:${String(minute).padStart(2,'0')}`)}</h1><p class="found">${found}</p></header><footer><input id="foalname" maxlength="30" autocomplete="off" spellcheck="false" aria-label="${form.name()}" value="${given}"><div class="bar"><div class="actions picks"><button class="primary" data-act="wait-name" data-first>${form.yes()}</button><button class="secondary" data-act="back">${form.later()}</button></div></div></footer></div>`
  q('#foalname')!.addEventListener('keydown',e=>{const k=(e as KeyboardEvent).key;if(k==='ArrowDown'||k==='ArrowUp'){e.preventDefault();e.stopPropagation();take(q<HTMLElement>('[data-act=wait-name]'))}else if(k==='Enter'){e.preventDefault();named()}})
  announce(found);if(app.byHand)land('yard-morning')
 }
