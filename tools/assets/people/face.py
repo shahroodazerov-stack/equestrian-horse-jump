@@ -47,7 +47,24 @@ def normals(v, f):
     return n / (np.linalg.norm(n, axis=1, keepdims=True) + 1e-15)
 
 
-def bake(lib, which, out):
+def round_the_eye(h, data):
+    """Lids slide over the ball and its cornea and never through them. Half way along a straight
+    line they would dip in again, so the end of the way lies a little further out."""
+    ball = h.fit(data + '/sys/eyes/high-poly')['v']; eyes = []
+    for k in (-1, 1):
+        p = ball[np.sign(ball[:, 2]) == k]; r = np.ptp(p[:, 1]) / 2; eyes.append((np.array([p[:, 0].max() - r * 1.03, *((p.max(0) + p.min(0)) / 2)[1:]]), r))
+    def out(v0, v):
+        v = v.copy()
+        for c, r in eyes:
+            a, b = v0 - c, v - c; la, lb = np.linalg.norm(a, axis=1), np.linalg.norm(b, axis=1); way = np.linalg.norm(v - v0, axis=1); near = (la < r + .004) & (way > 1e-5)
+            th = np.arccos(np.clip(b[:, 0] / np.maximum(lb, 1e-9), -1, 1)); rc = .0086; x0 = r * np.cos(.375) - np.sqrt(rc ** 2 - (r * np.sin(.375)) ** 2)
+            bulge = np.where(th < .42, x0 * np.cos(th) + np.sqrt(np.maximum(rc ** 2 - (x0 * np.sin(th)) ** 2, 0)), r); need = np.maximum(r, bulge) + .0004 + way ** 2 / (7 * r)
+            v = np.where((near & (lb < need))[:, None], c + b * (np.maximum(lb, need) / np.maximum(lb, 1e-9))[:, None], v)
+        return v
+    return out
+
+
+def bake(lib, which, out, data):
     import trimesh
     from scipy.spatial import cKDTree
     F = Figure(lib, which); h = F.h; name = F.spec['name']; g = model(f'{out}/{name}.glb'); skin, hair = g['skin'], g['strand']
@@ -64,12 +81,16 @@ def bake(lib, which, out):
     e = np.vstack([tri[:, :2], tri[:, 1:]]); nh, of = connected_components(coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), shape=(len(parent),) * 2), directed=False)
     order = np.lexsort((hair['TEXCOORD_0'][:, 1], of)); first = np.r_[True, of[order][1:] != of[order][:-1]]; root = np.empty(nh, int); root[of[order][first]] = order[first]
     dist, near = cKDTree(skin['POSITION']).query(hair['POSITION'][root], k=4); w = 1 / np.maximum(dist, 2e-4) ** 2; w /= w.sum(1, keepdims=True)
-    P, N = [], []
+    P, N = [], []; clear = round_the_eye(h, data)
     for title, mix in SHAPES:
         d = sum(lib.target('faceunits/' + t) * a for t, a in mix.items()); d = h.metres(d) - h.metres(np.zeros_like(d))
-        V2, _ = cut((h.v + d)[k]); p = (V2 - V1)[own] @ M.T; n = (normals(V2, F1) - n0)[own] @ M.T
+        V2, _ = cut((h.v + d)[k]); V2 = clear(V1, V2); p = (V2 - V1)[own] @ M.T; n = (normals(V2, F1) - n0)[own] @ M.T
         # The skin follows only as far as it hangs on the head.
         P.append(np.vstack([p, (p[near] * w[..., None]).sum(1)])); N.append(np.vstack([n, np.zeros((nh, 3))]))
+        if title == 'jaw':
+            e = at - E; m = abs(e[:, 2]) < .004
+            for y in (-.07, -.09, -.10, -.11, -.12, -.13):
+                i = np.flatnonzero(m & (abs(e[:, 1] - y) < .003) & (e[:, 0] > -.05)); print('   middle', y, e[i].mean(0).round(3), (p[i].mean(0) * 1e3).round(1)) if len(i) else None
         print(f'  {title:10s} up to {np.linalg.norm(p, axis=1).max() * 1e3:5.1f} mm, {int((np.linalg.norm(p, axis=1) > 5e-5).sum())} vertices')
     P, N = np.array(P), np.array(N); moves = np.linalg.norm(P, axis=2).max(0) > 1e-4; row = np.zeros(moves.sum() * 0 + len(moves), int); row[moves] = np.arange(moves.sum()) + 1      # row 0 stands still
     P, N = P[:, moves], N[:, moves]; ns = len(at); rows = np.concatenate([row[:ns], row[ns:][of]]).astype('<u2'); body, shapes = [], []
@@ -83,4 +104,4 @@ def bake(lib, which, out):
 
 if __name__ == '__main__':
     data, out = sys.argv[1:3]; lib = Library(data + '/mpfb/data', data + '/sys')
-    for w in [int(a) for a in sys.argv[3:]] or range(3): bake(lib, w, out)
+    for w in [int(a) for a in sys.argv[3:]] or range(3): bake(lib, w, out, data)

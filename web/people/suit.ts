@@ -61,16 +61,16 @@ function tailored(k:Piece,s:Stuff){
  const own=[...s.pars.matchAll(/(?:uniform\s+)?(?:sampler2D|float|vec[234]|int)\s+([^;(]+);/g)].flatMap(m=>m[1].split(',').map(n=>n.trim().replace(/\[.*/,''))),named=(t='')=>own.reduce((t,n)=>t.replace(word(n),k+'_'+n),t)
  return {uniforms:Object.fromEntries(Object.entries(s.uniforms).map(([n,v])=>[k+'_'+n,v])),pars:named(s.pars),colour:named(s.colour),bumpy:named(s.bumpy),normal:named(s.normal),after:named(s.after)}
 }
-export function suitMaterial(stuffs:readonly [Piece,Stuff][],extra:string,bare:{value:number}){
+export function suitMaterial(stuffs:readonly [Piece,Stuff][],extra:string,bare:{value:number},jaw:{value:T.Vector4}){
  const m=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.5,sheen:1,sheenRoughness:.5,clearcoat:.5,side:T.DoubleSide}),all=stuffs.map(([k,s])=>({k,s,id:pieces.indexOf(k),...tailored(k,s)}))
  const each=(f:(q:typeof all[number])=>string|undefined)=>all.map(q=>{const t=f(q);return t?`if(kind_==${q.id}){${t}\n}`:''}).filter(Boolean).join('else ')
  const size=pieces.length,table=(f:(s:Stuff)=>T.Vector4)=>{const t=Array.from({length:size},()=>new T.Vector4());for(const q of all)t[q.id]=f(q.s);return {value:t}}
  // Roughness, sheen's roughness, lacquer and its roughness. Sheen's colour times its strength.
  const looks=table(s=>new T.Vector4(s.rough,s.sheenRough??.5,s.coat??0,s.coatRough??.1)),sheens=table(s=>{const c=s.sheenTone??new T.Color(0,0,0);return new T.Vector4(c.r,c.g,c.b,0).multiplyScalar(s.sheen??0)})
  m.onBeforeCompile=shader=>{
-  Object.assign(shader.uniforms,{looks_:looks,sheens_:sheens,bare_:bare},...all.map(q=>q.uniforms))
-  shader.vertexShader='attribute vec4 color,_rest;varying vec4 trim;varying vec2 at;varying vec3 body;flat varying int kind_;uniform float bare_;\n'+shader.vertexShader
-   .replace('#include <begin_vertex>','#include <begin_vertex>\n trim=color;at=uv;body=_rest.xyz*2.;kind_=int(_rest.w*32.767+.5);')
+  Object.assign(shader.uniforms,{looks_:looks,sheens_:sheens,bare_:bare,jaw_:jaw},...all.map(q=>q.uniforms))
+  shader.vertexShader='attribute vec4 color,_rest;varying vec4 trim;varying vec2 at;varying vec3 body;flat varying int kind_;uniform float bare_;uniform vec4 jaw_;\n'+shader.vertexShader
+   .replace('#include <begin_vertex>','#include <begin_vertex>\n trim=color;at=uv;body=_rest.xyz*2.;kind_=int(_rest.w*32.767+.5);\n // The chin strap gives way when the mouth opens.\n if(kind_==4&&color.a>.5&&jaw_.w>0.){vec3 p_=position-jaw_.xyz;transformed+=jaw_.w*smoothstep(-.055,-.095,p_.y)*smoothstep(-.050,-.004,p_.x)*vec3(-.021,-.016,0.);}')
    // From the saddle the head is left out.
    .replace('#include <project_vertex>',`#include <project_vertex>\n if(bare_>.5&&(${head.map(n=>'kind_=='+pieces.indexOf(n)).join('||')}))gl_Position=vec4(2.,2.,2.,1.);`)
   shader.fragmentShader='varying vec4 trim;varying vec2 at;varying vec3 body;flat varying int kind_;uniform vec4 looks_['+size+'],sheens_['+size+'];\n'+extra+frameOf+'\n'+all.map(q=>q.pars).join('\n')+'\n'+shader.fragmentShader

@@ -259,8 +259,8 @@ export function rider(which:number,mode:number,low:boolean,kit:Rider){
   ...(xc?[['vest',()=>foam(ink(kit.vest),silk.clone(),kit.number)]]:[['collar',()=>velvet(collar)],['badge',()=>crested(kit.team)]]) as [Piece,()=>Stuff][],
   ['boot',()=>polished(ink(kit.boot).multiplyScalar(.8),dressage?'plain':kit.legwear)],
   ['shell',()=>xc?shell(silk.clone(),silk.clone(),true,'silk'):shell(ink(kit.shell),ink(kit.panel),false,kit.helmet)],['hard',()=>hardware(xc,kit.buttons)]]
- const bare={value:0},cut=suitMesh(suit,wears.map(w=>w[0]),suitMaterial([...wears.map(([n,f])=>[n,f()] as [Piece,Stuff]),['hair',hairFromAfar(hairTone,tip)]],bumpOf,bare),low)
- cut.name='Rider suit';cut.userData.bare=bare;cut.bind(skeleton,new T.Matrix4());cut.frustumCulled=false;cut.castShadow=cut.receiveShadow=true;root.add(cut)
+ const bare={value:0},jaw={value:new T.Vector4()},cut=suitMesh(suit,wears.map(w=>w[0]),suitMaterial([...wears.map(([n,f])=>[n,f()] as [Piece,Stuff]),['hair',hairFromAfar(hairTone,tip)]],bumpOf,bare,jaw),low)
+ cut.name='Rider suit';cut.userData.bare=bare;cut.userData.jaw=jaw;jaw.value.set(...fit.face,0);cut.bind(skeleton,new T.Matrix4());cut.frustumCulled=false;cut.castShadow=cut.receiveShadow=true;root.add(cut)
  for(const [name,make] of Object.entries(alive)){
   const single=name==='hair'||name==='locks'||name==='strand'
   if(single&&low)continue
@@ -301,14 +301,15 @@ export function rider(which:number,mode:number,low:boolean,kit:Rider){
  function wristOf(hand:T.Object3D,side:number,out:T.Vector3){return out.copy(arms[side].wristAt).applyQuaternion(hand.quaternion).add(hand.position)}
  // Where the eyes point and how far the lids have come down.
  function look(crown:T.Matrix4,life:{gaze:number,raise:number,close:number}){
-  sight.turn.value.setFromMatrix4(A.makeRotationFromEuler(e.set(0,-life.gaze,life.raise)));sight.shut.value=life.close*.92+life.raise*.3
+  sight.turn.value.setFromMatrix4(A.makeRotationFromEuler(e.set(0,-life.gaze,life.raise)));sight.shut.value=life.close*.92+life.raise*.3-.40*wide
   arms.forEach(({S,eye:centre})=>{
    A.makeRotationFromEuler(e.set(0,-life.gaze,life.raise));n.copy(centre).applyMatrix4(A);A.setPosition(n2.copy(centre).sub(n));set(at['Eye'+S],B.multiplyMatrices(crown,A))
    A.makeRotationZ(-life.close*.92-life.raise*.3);n.copy(centre).applyMatrix4(A);A.setPosition(n2.copy(centre).sub(n));set(at['Lid'+S],B.multiplyMatrices(crown,A))
   })
  }
  // How much of each movement in web/people/face-shapes.ts the face shows.
- function feel(f:Partial<Record<Shape,number>>){shapes.forEach((n,i)=>felt.value[i>>2].setComponent(i&3,f[n]??0))}
+ let wide=0
+ function feel(f:Partial<Record<Shape,number>>){wide=f.wide??0;cut.userData.jaw.value.w=f.jaw??0;shapes.forEach((n,i)=>felt.value[i>>2].setComponent(i&3,f[n]??0))}
  // An iron without a boot in it: where its eye is and how it is turned. Undefined puts it
  // back on the boot.
  const irons:(T.Matrix4|undefined)[]=[undefined,undefined]

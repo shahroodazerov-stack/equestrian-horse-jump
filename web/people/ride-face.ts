@@ -32,7 +32,7 @@ export type Face=Record<Shape,number>&{
 export const blank=():Face=>({...Object.fromEntries(shapes.map(n=>[n,0])) as Record<Shape,number>,gaze:0,raise:0,close:0,nod:0,turn:0,blinks:true})
 const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)},{exp,sin,min,max,hypot}=Math
 // Which side of the mouth goes first, and how much each of the three shows.
-const tempers=[{left:1,right:.72,much:1},{left:.70,right:1,much:.9},{left:1,right:.84,much:1.12}] as const
+const tempers=[{left:1,right:.82,much:1},{left:.84,right:1,much:.95},{left:1,right:.88,much:1.08}] as const
 const LATE={brow:0,eyes:.09,mouth:.19}
 const lag=(n:number)=>((n*.61803)%1+1)%1
 
@@ -52,7 +52,7 @@ export function effort(t:number,fly:number):Part{
 }
 export function relief(t:number,much=1):Part{
  const brow=bell(t-.10,.16,.25,.6),eyes=bell(t-.18,.2,.25,.6),mouth=bell(t-.30,.14,.16,.42)
- return {browIn:.16*much*brow,browOut:.10*much*brow,jaw:.13*much*mouth,blow:.55*much*mouth,cheekL:-.06*eyes,cheekR:-.06*eyes}
+ return {browIn:.16*much*brow,browOut:.10*much*brow,jaw:.11*much*mouth,blow:.32*much*mouth,cheekL:-.06*eyes,cheekR:-.06*eyes}
 }
 export function wince(t:number,a:number,side:number):Part{
  // He hears it before he feels it. Half a second, then it is over.
@@ -69,12 +69,12 @@ export function joy(t:number,who:number):Part{
  const w=tempers[who]??tempers[0],fade=1-.34*smooth((t-4.5)/4),wave=.92+.08*sin(1.9*t+who)
  const brow=bell(t-.25,.45,.4,2.2),eyes=smooth((t-.45)/.95)*fade*wave,mouth=smooth((t-.85)/1.35)*fade,other=smooth((t-1.03)/1.45)*fade,breath=bell(t-.55,.30,.30,.70)
  const left=w.left>w.right?mouth:other,right=w.left>w.right?other:mouth
- return {browOut:.22*brow,browIn:.12*brow,cheekL:.62*w.much*eyes*(.4+.6*w.left),cheekR:.62*w.much*eyes*(.4+.6*w.right),smileL:.58*w.much*w.left*left,smileR:.58*w.much*w.right*right,
+ return {browOut:.22*brow,browIn:.12*brow,cheekL:.62*w.much*eyes*(.4+.6*w.left),cheekR:.62*w.much*eyes*(.4+.6*w.right),smileL:.66*w.much*w.left*left,smileR:.66*w.much*w.right*right,
   jaw:.10*breath+.075*mouth,noseL:.10*left,noseR:.10*right,blow:.25*breath*(1-mouth),nod:.02*eyes}
 }
 export function honest(t:number):Part{
  const brow=bell(t-.3,.35,.9,1.6),breath=bell(t-.55,.28,.30,.80),after=smooth((t-1.5)/.7)*(1-.5*smooth((t-4.5)/2)),down=bell(t-1.05,.45,1.15,.8)
- return {browIn:.34*brow,browDownL:.10*brow,browDownR:.14*brow,jaw:.16*breath,blow:.62*breath,press:.30*after,down:.16*after,cheekL:.10*after,cheekR:.06*after,raise:-.34*down,nod:-.17*down,close:.10*down}
+ return {browIn:.34*brow,browDownL:.10*brow,browDownR:.14*brow,jaw:.13*breath,blow:.36*breath,press:.30*after,down:.16*after,cheekL:.10*after,cheekR:.06*after,raise:-.34*down,nod:-.17*down,close:.10*down}
 }
 // On the ground: eyes squeezed shut where he hits it, then open. When he sits up, worry.
 export function fallen(t:number,lands:number,sits:number):Part{
