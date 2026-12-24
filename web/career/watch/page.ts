@@ -9,7 +9,9 @@ import {onRide} from '../../app/ride/listen'
 import {play,prepare,ready,rest,seen,waiting} from './watch'
 
 function button(){
- const q=app.screen==='brief'&&ready(app.disk.career!),bar=ui.querySelector('[data-act=c-ride]')?.parentElement
+ // Before the very first round of a career there is the course and one button.
+ const c=app.disk.career!,y=c.state,green=!y?.log.length&&!y?.visit?.live?.me.length
+ const q=app.screen==='brief'&&!green&&ready(c),bar=ui.querySelector('[data-act=c-ride]')?.parentElement
  if(!q||!bar||bar.querySelector('[data-act=watch-lead]'))return
  const html=btn('watch-lead',q.text),link=bar.querySelector('.link')
  if(link)link.insertAdjacentHTML('beforebegin',html);else bar.insertAdjacentHTML('beforeend',html)
