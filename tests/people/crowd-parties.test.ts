@@ -7,6 +7,7 @@ import {schooling,xc} from '../../content/courses'
 import {crush,invite,rows} from '../../web/people/crowd-parties'
 import {colourFor,coolness,dressOf,guestList,railKit,seatedKit,standingKit} from '../../web/people/crowd-wardrobe'
 import {feel} from '../../web/people/crowd-mood'
+import {Happens} from '../../content/ride-events'
 import {attendance} from '../../web/season'
 import {reservation} from '../../web/seating'
 import {rand} from '../../web/mesh'
@@ -52,7 +53,7 @@ for(const q of [0,.3,.7,.999])for(const r of [0,.5,.99])assert(Number.isFinite(c
  s[1]=g.p[0]-60;s[2]=g.p[1];const far=mood.read(s).hush;s[1]=g.p[0]-12;const near=mood.read(s);assert(near.hush>far+.4&&near.breath===0)
  s[19]=.4;assert.equal(mood.read(s).breath,1);s[19]=-1
  s[64+2]=1180;assert(mood.read(s).groan.age>0&&mood.read(s).groan.power===1);s[0]=1100;assert.equal(mood.read(s).groan.age,-1,'They groan before the rail falls')
- s[0]=1200;mood.hear({name:'Rub',tick:1150,x:3,v:4,value:1});mood.hear({name:'Rub',tick:1150,x:3,v:4,value:1});assert(Math.abs(mood.read(s).gasp.power-.5)<1e-6&&mood.read(s).gasp.z===-4)
+ s[0]=1200;const told={events:[{type:Happens.Rattle,tick:1150,index:-1,value:1,limb:0,plane:0,u:0,v:0}],version:22,at:()=>[3,4] as const};assert(Math.abs(mood.read(s,Infinity,told).gasp.power-.5)<1e-6&&mood.read(s,Infinity,told).gasp.z===-4);s[0]=1100;assert(mood.read(s,Infinity,told).gasp.age<0,'They hear what has not happened');s[0]=1200
  const again=JSON.stringify(mood.read(s));s[0]=9000;mood.read(s);s[0]=1200;assert.equal(JSON.stringify(mood.read(s)),again,'A rewind felt different')
  s[24]=schooling.g.length-1;assert(mood.read(s,2).polite===2&&mood.read(s,2).roar===0);s[64+2]=0;assert(mood.read(s,2).roar===2)
  assert.equal(feel(xc).read(s,2).roar,0)

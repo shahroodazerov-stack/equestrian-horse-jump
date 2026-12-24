@@ -3,8 +3,10 @@
 import {bell,dice,horseNames,nations,pickOf,type Dice} from '../content/people'
 import {distance,inWeek,opening,places,type Show} from '../content/season-plan'
 import type {Course} from '../content/courses'
+import {field as forceOf,real} from '../content/strength'
 import {roster} from './show'
 import {riders as named,type Rider} from './career/facts'
+import {loads} from './career/ring'
 
 export type Mount=[name:string,age:number,quality:number]
 // Skill runs from 0 to 100. Pace, nerve, taste for grass and form run from
@@ -236,33 +238,76 @@ function errand(w:World,q:Rival,seed:number,season:number,week:number,shows:read
  return list.at(-1)?.s.id
 }
 
+// --- What kind of horse and what kind of rider ----------------------------------
+// A horse of the list has one number for its quality. Around it, always the same
+// for the same name, lies what it is good at. The five add up to its quality, so
+// none is better than another of the same number, only different.
+export type Nature={power:number,care:number,courage:number,stamina:number,rideability:number}
+export const natures=['power','care','courage','stamina','rideability'] as const satisfies readonly (keyof Nature)[]
+const known=new Map<string,number[]>()
+export function natureOf(h:Mount):Nature{
+ let d=known.get(h[0]);if(!d){const r=dice(0,'nature',h[0]),v=natures.map(()=>bell(r)*7.5),m=v.reduce((a,b)=>a+b,0)/5;if(known.size>4000)known.clear();known.set(h[0],d=v.map(x=>clamp(x-m,-15,15)))}
+ return Object.fromEntries(natures.map((k,i)=>[k,clamp(whole(h[2]+d[i]),1,99)])) as Nature
+}
+// How much a rider has seen, 1 to 99: years in the saddle, and how far they came.
+export const seenOf=(q:Pick<Rival,'b'|'s'>)=>clamp(whole(4+(q.b-19)*2.1+.32*q.s),1,99)
+// How fast a pair is against the clock, about 0 to 1.
+export const swiftOf=(a:number,q:Pick<Rival,'s'|'q'>)=>clamp((a*62+q.s*.22+13+q.q*1.7)/100,0,1.05)
+// Rails of one fence for a pair of this ability at this height. `push` is 1 in a
+// jump-off, .7 against the clock and 0 where only the faults count.
+export const railOf=(a:number,tall:number,push:number,power=0,care=0)=>(rough.height*Math.exp((tall/100-reach(a+.4*power))/rough.over)+rough.always*(1.2-a)*(1-care*2.2))*(1+rough.haste*push)
+
 // One round. A rider is measured by the height they are at home at: above it
 // rails fall quickly, below it they seldom do.
 // `out` is 1 for an elimination and 2 for a rider who retired.
 export type Sheet=[faults:number,time:number,out:number,part?:number]
-export type Task={course:Course,tall:number,way:'clock'|'allowed'|'jumpoff'|'field',big:boolean,grass:boolean,build:number,hard:number,split?:number}
+// `level` is the strength of the field from content/strength.ts, 0 to 110.
+export type Task={course:Course,tall:number,way:'clock'|'allowed'|'jumpoff'|'field',big:boolean,grass:boolean,build:number,level?:number,split?:number}
 // Metres a second of a quiet clear round on an even stride. A field is set to
 // most of the difference in stride of the horse it meets, so that no build of
 // horse is a handicap.
-const stride=[6.02,6.02*1.047,6.02*.955]
+const quiet=6.08,stride=[quiet,quiet*1.047,quiet*.955]
+// What everybody gains or loses at this height against the clock, before anyone is
+// quicker than another. `push` as in railOf.
+export const gainOf=(push:number,tall:number)=>(push===1?clock.off:clock.speed)-clock.high*clamp((tall-120)/40,0,1.2)
 export const ability=(q:Rival,h:Mount,grass:boolean,big:boolean)=>clamp((.6*q.s+.4*h[2]+.55*q.f+(grass?.3:-.3)*q.g+(big?.35*q.k:0))/100,.05,1.02)
-const reach=(a:number)=>1.18+.47*a
+const reach=(a:number)=>1.164+.402*a
+// Rails of one fence at the strength of real fields. The first part grows with
+// the height above what a pair is at home at, the second is what happens to
+// everybody at every height: a bad distance, a horse that looks elsewhere.
+const rough={height:.0282,over:.126,always:.0285,haste:.65}
+// Against the clock, as shares of a quiet pace, set against the scripted riders of
+// tools/career/balance.ts on the riding of today: where a class starts, what the
+// quickest have over the slowest, what the height takes (between 1.20 and 1.60 m a
+// horse that jumps clear goes a third of a metre a second slower), and how much a
+// rider decides on the day. Who dares more has more rails, too.
+export const clock={speed:.016,off:.036,swift:.066,high:.105,day:.026,dares:.3}
 export function round(q:Rival,h:Mount,t:Task,r:Dice,falls?:Record<number,number>):Sheet{
  const a=ability(q,h,t.grass,t.big),{course:c}=t,field=t.way==='field',push=t.way==='jumpoff'?1:t.way==='clock'?.7:0
- const rail=.061*Math.exp((t.tall/100-reach(a))/.2)*(1+.45*push)*[1.25,1,.72][t.hard]
+ const force=forceOf(t.level??real),z=natureOf(h),own=(k:keyof Nature)=>(z[k]-h[2])/100,rail=railOf(a,t.tall,push,own('power'),own('care'))*force.rails
+ // A horse that looks stops more often, a rider who has seen much less often. One
+ // without stamina has its rails down on the way home.
+ const stop=.055*Math.max(.15,1-own('courage')*5)*(1.5-seenOf(q)/100),home=1-own('stamina')*2.5,late=c.g.length*.6
+ const load=field?undefined:loads(c)
+ const dare=push?bell(r):0,risk=Math.exp(clock.dares*dare)
  let faults=0,stops=0,out=0
  for(let i=1;i<c.g.length-1;i++){
   const g=c.g[i];if(g.alt||!g.k)continue
   if(field){if(r()<.011*(1.5-a)*(c.fords?.includes(g.num)?2.4:1)){stops++;faults+=stops===1?20:40}if(stops>2){out=1;break}continue}
-  const p=rail*(g.l&&g.k===1?1.14:1)*(g.part>1?1.3:1)*(i===1?.7:g.num===c.g.at(-2)!.num?1.25:1)
+  const p=rail*risk*(load!.get(i)??1)*(i>late?home:1)
   if(r()<p){faults+=4;if(falls)falls[i]=(falls[i]??0)+1}
-  if(r()<rail*.055){stops++;faults+=4;if(stops>1||r()<.3){out=stops>1?1:2;break}}
+  if(r()<rail*stop){stops++;faults+=4;if(stops>1||r()<.3){out=stops>1?1:2;break}}
  }
- const swift=clamp((a*62+q.s*.22+13+q.q*1.7)/100,0,1.05),v=stride[t.build]*[.982,1,1.02][t.hard]
+ const swift=swiftOf(a,q)+own('rideability')*.5,v=stride[t.build]*force.pace
  let time:number
  if(field)time=c.limit*(1.075-.12*swift+bell(r)*.028)+stops*11
  else if(t.way==='allowed')time=Math.min(c.limit*(.988-.032*swift+bell(r)*.019),c.limit*1.05)+stops*9
- else time=c.len/(v*(1+clamp((push===1?.004:-.012)+.066*swift+bell(r)*.0165,-.03,.1)))+stops*9
+ else{
+  time=c.len/(v*(1+clamp(gainOf(push,t.tall)+clock.swift*swift+clock.day*dare,-.06,.103)))
+  // Whoever is slow is still in time, as long as nothing goes wrong.
+  const near=c.limit*.93,room=c.limit*.055;if(time>near)time=near+room*(1-Math.exp((near-time)/room))
+  time+=stops*9
+ }
  time=Math.max(c.len/(v*1.103)*Number(!field),time);time=whole(time*100)/100
  const over=Math.max(0,time-c.limit)
  faults+=field?whole(4*Math.ceil(over))/10:Math.ceil(over/(c.mode===3?1:4))

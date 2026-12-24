@@ -17,12 +17,12 @@ export async function serve(say,port=5190){
   before=plain;when=Date.now();say('error '+plain,true)
  }
  const vite=await createServer({root,logLevel:'error',customLogger:log,cacheDir:root+'/node_modules/.vite-shoot',
-  server:{host:'127.0.0.1',port,hmr:false,watch:null},optimizeDeps:{include:['three','three/addons/loaders/GLTFLoader.js']}})
+  server:{host:'127.0.0.1',port,hmr:false,watch:null},optimizeDeps:{include:['three','three/addons/loaders/GLTFLoader.js','three/addons/loaders/KTX2Loader.js']}})
  await vite.listen()
  return {vite,base:'http://127.0.0.1:'+vite.httpServer.address().port+'/'}
 }
 const fonts=['600','700'].map(w=>`<link rel="stylesheet" href="/node_modules/@fontsource/barlow-condensed/latin-${w}.css">`).join('')
-export const page=body=>'<!doctype html><link rel="icon" href="data:,">'+fonts+'<body style="margin:0">'+body
+export const page=body=>'<!doctype html><link rel="icon" href="data:,">'+fonts+'<body style="margin:0"><main id="ui" hidden></main><div id="live" hidden></div>'+body
 export const start=()=>{
  const gpu=process.env.GPU==='1'
  const flags=gpu?['--enable-unsafe-webgpu','--use-vulkan=swiftshader','--enable-features=Vulkan','--disable-features=VulkanFromANGLE']:[]

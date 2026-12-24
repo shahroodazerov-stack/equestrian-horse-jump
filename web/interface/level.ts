@@ -48,13 +48,14 @@ export function propose(q:Seen):Proposal{
  const level=!q.done||worth<.35?10:worth<.6?20:worth<.8?35:worth<1||q.swift<.95?50:q.swift<.99?65:80
  return {level,aids:!q.done||q.stops>1||share<.5?'guided':worth>=1&&q.swift>=.99?'expert':'club'}
 }
-// One or two sentences with what was counted.
-export function because(q:Seen):string{
+// One or two sentences with what was counted. Beside the trainer's own remark
+// the count is enough: she has said already why.
+export function because(q:Seen,why=true):string{
  const {fences,jumped,met,down,stops,cost}=q,first=cost[0]?.[0]
  const count=met===fences?tr`You met all ${fences} fences right.`:met<2?tr`You jumped ${jumped} of ${fences} fences.`:stops?tr`You met ${met} of ${fences} fences right, with ${counted(stops,'refusal')}.`:down?tr`You met ${met} of ${fences} fences right, with ${counted(down,'rail')} down.`:tr`You met ${met} of ${fences} fences right.`
  const more=!first?q.swift>=.95?tr`And that at ${Math.round(q.pace*60)} metres a minute.`:'':
   ({turn:tr`The turns cost you balance.`,distance:tr`The last stride did not always fit.`,ask:tr`The moment to ask was the hard part.`,line:tr`You were not always in the middle.`,pace:tr`The canter was not always strong enough.`})[first]
- return more?count+' '+more:count
+ return why&&more?count+' '+more:count
 }
 // Where a round would end up in a Grand Prix: the average over some weeks.
 export function placeAt(n:number,faults:number,classes:readonly Course[]){

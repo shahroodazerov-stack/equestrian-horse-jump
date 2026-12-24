@@ -1,7 +1,7 @@
 // Die drei Ziele auf Deutsch. Jedes nennt ein Pferd, einen Ort oder einen Menschen.
 import type {Aim} from '../../../web/career/aims'
 import type {Memory} from '../../../web/career/facts'
-import {month,number,place,seconds} from './words'
+import {ago,fence,month,number,place,seconds} from './words'
 import {levels} from '../../season-plan'
 
 const people={halvard:'Halvard',luana:'Luana',valentin:'Valentin'}
@@ -19,8 +19,11 @@ export function aimsDe(m:Memory,a:Aim,now:number):string{
   case 'leave':return `Mit ${h} ${in_} ${{combination:'die Kombination',oxer:'die Oxer',upright:'die Steilsprünge'}[a.kind as 'oxer']} liegen lassen.`
   case 'new':return `Zum ersten Mal nach ${place(a.place)}, mit ${h}.`
   case 'home':return `Eine Woche Wiese für ${h}.`
-  case 'start':return `Mit ${h} ${in_} über den Parcours, und ${mare?'sie':'er'} geht zufrieden nach Hause.`
-  case 'dublin':return `Mit ${h} null in Dublin, bis ${month(a.at)}. Philippa hat es mit Bleistift aufgeschrieben.`
+  case 'start':{
+   if(a.was)return a.was.place===a.place?`${big(in_)} fiel ${ago(a.was.at,now)} ${fence(a.was.spot)[0]}. Diesmal bleibt er liegen, mit ${h}.`:`In ${place(a.was.place)} fiel ${fence(a.was.spot)[0]}. ${big(in_)} bleibt alles liegen, mit ${h}.`
+   return a.row?`${big(number(a.row))} Nullrunden hintereinander mit ${h}. Die nächste ist ${in_}.`:`Mit ${h} nach ${place(a.place)} und zurück, und Tomek hat nichts aufzuschreiben als das Heu.`
+  }
+  case 'dublin':if(a.tall)return `Mit ${h} in Dublin null über ${(a.tall/100).toFixed(2).replace('.',',')}, bis Ende August. In Klammern steht noch ein Name.`;return `Mit ${h} null in Dublin, bis ${month(a.at)}. Philippa hat es mit Bleistift aufgeschrieben.`
   case 'even':return `Bis ${month(a.at)} aus den roten Zahlen. Philippa möchte eine Null sehen.`
   case 'licence':return `Drei gute Runden über 1,30 mit ${h}, dann stehen dir die Turniere im Ausland offen.`
   case 'level':return `Mit ${h} im ${month(a.at)} nach ${place(a.place)}, zum ersten Mal ${levels[a.level]}.`
@@ -32,6 +35,6 @@ export function aimsDe(m:Memory,a:Aim,now:number):string{
   case 'owndone':return `Noch eins, von ganz unten an. ${h} ist fertig ausgebildet.`
   case 'bestdone':return a.you+a.they?`Wieder vor Halvard sein. Dieses Jahr steht es ${number(a.you)} zu ${number(a.they)}, und er kennt die Zahl auch.`:'Wieder vor Halvard sein. Das erste Mal hat er nicht vergessen.'
   case 'best':return a.you+a.they?`In einem Jahr dreimal vor Halvard sein. Bisher ${number(a.you)} zu ${number(a.they)}.`:'In einem Jahr dreimal vor Halvard Nesset sein. Dafür müsste er dich erst einmal kennen.'
-  case 'none':return now?'Noch kein Plan. Hanneke hat den Kalender auf den Tisch gelegt.':''
+  case 'none':if(h)return `Kein Turnier im Kalender. Hanneke hat hinter der Scheune eine Kombination für ${h} aufgebaut.`;return now?'Noch kein Plan. Hanneke hat den Kalender auf den Tisch gelegt.':''
  }
 }

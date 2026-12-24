@@ -34,7 +34,7 @@ export function weatherLight<R extends Light>(c:Course,base:R,rigs:Record<number
   if(haze===base.haze)return base
   // Mist in the sun: the light spreads from the sun to the whole sky.
   const mist=Math.min(1,w.mist*1.2+.35*w.rain)
-  return {...base,haze,mist,sun:base.sun*(1-.55*w.mist),sky:base.sky*(1+.7*w.mist),disc:base.disc&&w.mist<.5}
+  return {...base,haze,mist:Math.max(base.mist??0,mist),sun:base.sun*(1-.55*w.mist),sky:base.sky*(1+.7*w.mist),disc:base.disc&&w.mist<.5}
  }
  const own={...rigs[kinds[k].plate],...kinds[k].light}
  // Thicker rain is darker, and the camera doesn't hide all of it.

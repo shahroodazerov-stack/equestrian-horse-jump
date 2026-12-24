@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {Vector3} from 'three'
-import {visit,coursesAt} from '../content/circuit'
+import {challengeBefore} from './fixtures/earlier/challenge'
 import {Run} from '../web/run'
 import {empty} from '../web/sim'
 import {landmarks} from '../web/limb'
@@ -13,7 +13,7 @@ import {hoofRoom} from './horse/hoof-room'
 import {mare} from './rig-canvas'
 const {pair}=await import('../web/pair')
 const wasm=new WebAssembly.Module(readFileSync('public/ride.wasm'))
-const c=visit(coursesAt(0)[3],0,1,false)
+const c=challengeBefore(0,1,false)
 const scene=await mare(true)
 const actor=pair(scene,1,c.mode,true,c),{tail,bones}=actor
 function markers(run:Run,s=run.s,ready=run.prepared){

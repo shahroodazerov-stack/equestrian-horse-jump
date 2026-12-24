@@ -1,5 +1,6 @@
 import {challenge} from '../content/pace'
 import {courseAt,visit} from '../content/circuit'
+import {courseBefore} from '../content/before'
 import {trails} from '../content/country'
 import {Course,intro} from '../content/courses'
 import {linked,singles} from '../content/field'
@@ -14,7 +15,7 @@ import {judging} from './dressage'
 import {Result,Session,create,disciplines,programs} from './competition'
 import {nations as flags} from './flags'
 import {eventKey,reduceSheet} from './judging'
-import {checkedConditions} from './light/conditions'
+import {checkedConditions,conditionsOf,everWet} from './light/conditions'
 import {RideEvent,Step,hash} from './sim'
 import {supported} from './riding-core'
 export type Ride={id:string,c:Course,horse:number,help:number,fatigue:number,start:number,version:number,hash:number,steps:Step[],events:RideEvent[],marks:Mark[],time:number,result:Result,ticks:number,follow:boolean,wide?:boolean,choreography?:number,mount?:Mount,ground?:Ground}
@@ -66,12 +67,15 @@ function sameGates(c:Course,saved:Course){
 }
 function validateRide(r:Ride){
  const found=r.c.circuit?courseAt(r.c.circuit.site,r.c.id):known.find(q=>q.id===r.c.id)
- assert(found&&(r.version===4||supported(r.version))&&r.hash===hash(r.c)&&sameGates(found,r.c),'Ride version or course mismatch')
+ // A ride from before the fences stood to the stride has them where they were.
+ const old=found&&r.c.circuit&&!sameGates(found,r.c)?courseBefore(r.c.circuit.site,r.c.id):undefined
+ assert(found&&(r.version===4||supported(r.version))&&r.hash===hash(r.c)&&sameGates(old??found,r.c),'Ride version or course mismatch')
  let c:Course=found
  if(r.c.circuit){
   const {site,mount,sand}=r.c.circuit
   assert(mount%3===r.horse,"Grand Prix horse mismatch")
   c=visit(c,site,mount,sand,r.c.circuit.floodlights,r.c.circuit.hour==='evening')
+  if(old)c={...c,g:old.g,route:old.route,len:old.len,limit:old.limit,question:r.c.circuit.floodlights?c.question:old.question.replace(' under floodlights','')}
  }
  if(r.c.entry){
   const {mount,rider,name,team,horse}=r.c.entry
@@ -124,8 +128,9 @@ function validCareer(c:Career):Career{
  return {season:c.season,cash:c.cash,places:{...c.places},...(owned?{owned}:{}),...(c.state?{state:checkedState(c.state)}:{})}
 }
 // Where the best result of a ride is kept. Help of the new riding is another
-// number, so it gets a letter and never meets an old best.
-export const bestKey=(r:Ride)=>r.c.id+(r.c.circuit&&challenge(r.c)?'m'+r.c.circuit.mount:'')+'-'+(r.version<22?'':'a')+r.help+'-'+Number(r.follow)
+// number, so it gets a letter and never meets an old best. So does a ride with
+// rain or wet ground, which must not beat a dry one or be beaten by it.
+export const bestKey=(r:Ride)=>r.c.id+(r.c.circuit&&challenge(r.c)?'m'+r.c.circuit.mount:'')+(everWet(conditionsOf(r.c))?'w':'')+'-'+(r.version<22?'':'a')+r.help+'-'+Number(r.follow)
 export function checked(x:Disk){
  assert(x&&[1,2].includes(x.version)&&Array.isArray(x.rides),'Unrecognized save')
  if(x.version===1)x={...fresh(),...x,version:2}

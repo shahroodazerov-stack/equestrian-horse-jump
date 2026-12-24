@@ -1,3 +1,4 @@
+import {rideable} from './distances'
 import {arc,gate,length,type Course,type Gate,type P} from './courses'
 
 // Each line has a south and north abscissa. Paired turns meet the
@@ -29,7 +30,7 @@ const sprints:Plan[]=[
  ['Lac sprint','Collect through the double and accelerate past the suites.',[35,2,-21],[35,15,-33],[31,-34],[[-26,-3,8],[15,-10],[-18,0,17,28]],0],
  ['Thames sprint','Stay forward on the sweeping bend and shorten into the last double.',[-28,-4,34],[-28,2,26],[24,-30],[[-29,-9,8],[8,-14],[-15,7,18]],0]
 ]
-export function build([name,question,south,north,ends,stations,water]:Plan,site:number,off:boolean):Course{
+export function build([name,question,south,north,ends,stations,water]:Plan,site:number,off:boolean,asDrawn=false):Course{
  const heights=[1.25,1.34,1.29,1.39,1.31,1.37,1.27]
  const start:P=[south[0],-47],route:P[]=[start],g:Gate[]=[gate(start,[0,1])]
  let num=0
@@ -43,10 +44,15 @@ export function build([name,question,south,north,ends,stations,water]:Plan,site:
   }
   const n=Math.ceil(Math.hypot(to-from,b-a)/.42)
   for(let j=1;j<=n;j++)route.push(point(from+(to-from)*j/n))
-  for(const [j,v] of row.entries()){
+  // Along the line the plan counts metres from the middle of the ring, up on the
+  // way there and down on the way back. The bend of the line is small enough.
+  const parts:number[]=[];row.forEach((v,k)=>parts.push(Math.abs(v-row[k-1])<13?parts[k-1]+1:Math.abs(v-row[k+1])<13?1:0))
+  const wide=parts.map((part,k)=>g.length+k===water?2.75:!part&&(g.length+k+site)%3===1?1.04:0)
+  const placed=asDrawn?row:rideable(row.map(v=>sign*v+100),wide,parts.map(p=>p>1)).map(v=>sign*(v-100))
+  for(const [j,v] of placed.entries()){
    const t=(v-from)/(to-from),dx=6*t*(1-t)*(b-a)/(to-from)
    const y=sign/Math.hypot(1,dx)
-   const part=Math.abs(v-row[j-1])<13?g.at(-1)!.part+1:Math.abs(v-row[j+1])<13?1:0
+   const part=parts[j]
    if(part<2)num++
    const effort=g.length,style=effort===1?1:(num*3+site+(off?1:0))%7
    const open=water===effort,spread=!part&&(effort+site)%3===1
@@ -62,4 +68,5 @@ export function build([name,question,south,north,ends,stations,water]:Plan,site:
  const len=length(route)
  return {id:'gp'+site+(off?'s':'m'),name,question,mode:off?3:0,night:false,route,g,spawn:[start[0],-54],yaw:0,len,limit:Math.ceil(len/(off?6.12:5.52))}
 }
-export const tour=plans.map((p,i)=>[build(p,i,false),build(sprints[i],i,true)])
+export const rounds=(site:number,asDrawn=false)=>[build(plans[site],site,false,asDrawn),build(sprints[site],site,true,asDrawn)]
+export const tour=plans.map((_,i)=>rounds(i))

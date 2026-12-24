@@ -9,12 +9,14 @@ import {identity} from './identity'
 import {call,crewOf,finalDay,lenses,prizes} from './ring-life'
 import {Leaves} from './planters-leaves'
 import {ringLot} from './planters-lot'
-import {room,settle,turned,type Disc} from './ring-plan'
+import {beside,room,settle,turned,type Disc} from './ring-plan'
 import {spare,type Prop} from './ring-props'
 import {ringSets,type Item} from './ring-sets'
 // What the filling may cost, in triangles.
 export const share={high:172000,low:42000}
 const spares=[spare(1),spare(2)],press=lenses(),table=prizes()
+// Two trees of one kind are never of one green.
+const shade=new T.Color()
 const {hypot,PI,abs,max,ceil,min}=Math
 // A finished piece with the ground it covers, as a row of discs.
 type Piece={k:Craft,l:Leaves,feet:Disc[],reach:number,deep:number,tris:number}
@@ -34,32 +36,39 @@ export function dressRing(sc:T.Scene,c:Course,low:boolean){
  const start=lot.craft.tris+lot.leaves.tris,limit=low?share.low:share.high*(sets.part??1),used=()=>lot.craft.tris+lot.leaves.tris-start
  // Each piece is built once and set down as often as the ring asks for it.
  const piece=(p:Prop)=>{let m=made.get(p);if(!m){const n=made.size*7+site,fine=low?.4:.5,k=new Craft(low,n,fine),l=new Leaves(low,n,fine);p({k,l,size:'corner',site,paint:id.paint,d:id.dyes.map(d=>[...dyes(d)]),r:l.r});m=measure(k,l,p);made.set(p,m)}return m}
- const set=(p:Prop,x:number,z:number,ry:number,s=1)=>{const {k,l}=piece(p),m=new T.Matrix4().makeRotationY(ry).scale(new T.Vector3(s,s,s)).setPosition(x,0,z);lot.craft.take(k,m);lot.leaves.take(l,m);call(sc,p,x,z,ry,s);out.push(...feet(p,x,z,ry,s))}
+ const set=(p:Prop,x:number,z:number,ry:number,s=1)=>{const {k,l}=piece(p),m=new T.Matrix4().makeRotationY(ry).scale(new T.Vector3(s,s,s)).setPosition(x,0,z);lot.craft.take(k,m);lot.leaves.take(l,m,shade.setRGB(.90+.24*lot.leaves.r(),.91+.18*lot.leaves.r(),.88+.20*lot.leaves.r()));call(sc,p,x,z,ry,s);out.push(...feet(p,x,z,ry,s))}
  const feet=(p:Prop,x:number,z:number,ry:number,s=1)=>turned(piece(p).feet.map(d=>({x:d.x*s,z:d.z*s,r:d.r*s,h:d.h*s})),x,z,ry),cost=(p:Prop)=>piece(p).tris
  const clear=(p:Prop,x:number,z:number,ry:number)=>feet(p,x,z,ry).every(d=>at.free(d)>=0&&!stood.some(o=>hypot(o.x-d.x,o.z-d.z)<o.R+d.r+.4))
  const price=(g:readonly Item[])=>g.reduce((a,[p])=>a+cost(p),0)
- const groups=(list:readonly Item[][],n:number,part:number,first=0)=>{for(let i=0;i<n;i++){
+ // Few and strong: a ring is composed when nothing more could go away.
+ const many=low?11:23,count=()=>stood.filter(o=>o.kind!==undefined).length
+ const groups=(list:readonly Item[][],n:number,part:number,first=0,air=2.6)=>{for(let i=0;i<n&&count()<many;i++){
   const kind=first+i%list.length,g=list[i%list.length];if(used()+price(g)>limit*part)continue
-  const spot=settle(at,g.flatMap(([p,x,z,ry=0,s])=>feet(p,x,z,ry,s)),stood,(i%3)*9,kind);if(!spot)continue
+  // The first two are the frame of the picture, one on each side.
+  const spot=settle(at,g.flatMap(([p,x,z,ry=0,s])=>feet(p,x,z,ry,s)),stood,(i%3)*9,kind,first||i>1?0:i?-1:1,air);if(!spot)continue
   stood.push({...spot,kind});turned(g.map(([,x,z])=>({x,z,r:0,h:0})),spot.x,spot.z,spot.ry).forEach((q,j)=>set(g[j][0],q.x,q.z,spot.ry+(g[j][3]??0),g[j][4]))
  }}
  // Performance leaves out what is dear, so that the ring is full there too.
  const rich=low?[...sets.groups].sort((a,b)=>price(a)-price(b)).slice(0,ceil(sets.groups.length*.7)):sets.groups
- const day:Item[][]=[...finalDay(c)?[[[table,0,0]]] as Item[][]:[],[[press,0,0]]]
+ const day:Item[][]=[...finalDay(c)?[[[table,0,0]]] as Item[][]:[],...c.circuit?[[[press,0,0]]] as Item[][]:[]]
  groups([...rich.slice(0,2),...day,...rich.slice(2)],rich.length+day.length,.70)
- // A tall one outside the bed of each fence, now left, now right.
+ // A tall one outside the bed of every other fence, now left, now right, and not
+ // where it would stand before the landmark.
  if(sets.flank.length)c.g.filter(g=>g.k).forEach((g,i)=>{
-  if(low&&i%2)return
-  const p=sets.flank[i%sets.flank.length],{reach,tris}=piece(p),ry=Math.atan2(-g.d[0],g.d[1])
-  for(const s of i%2?[-1,1]:[1,-1]){
-   const d=s*(g.w/2+4.7+reach),x=g.p[0]+d*g.d[1],z=-g.p[1]+d*g.d[0];if(used()+tris>limit*.86||!clear(p,x,z,ry))continue
+  if(i%2)return
+  const p=sets.flank[(i>>1)%sets.flank.length],{reach,tris}=piece(p),ry=Math.atan2(-g.d[0],g.d[1])
+  for(const s of i%4?[-1,1]:[1,-1]){
+   const d=s*(g.w/2+4.7+reach),x=g.p[0]+d*g.d[1],z=-g.p[1]+d*g.d[0];if(used()+tris>limit*.86||abs(beside(at,x,z))<.07&&z>-20||!clear(p,x,z,ry))continue
    stood.push({x,z,R:reach});set(p,x,z,ry);if(g.num%3)break
   }})
  // Then what is tall and light, and more fences that wait, one after the other.
- const wait=low?[]:[1,2].map(v=>spares[v-1]).map((p,i):Item[]=>[[p,0,0,i?-.5:.6],[sets.flank[i%sets.flank.length],i?2.9:-2.9,-1.3]])
- groups(sets.more?sets.fill:[...sets.fill.slice(0,2),wait[0],...sets.fill.slice(2),wait[1]].filter(Boolean),sets.more??40,.93,20)
+ const wait=low?[]:[1].map(v=>spares[v-1]).map((p,i):Item[]=>[[p,0,0,i?-.5:.6],[sets.flank[i%sets.flank.length],i?2.9:-2.9,-1.3]])
+ const fill=sets.more?sets.fill:[...sets.fill.slice(0,2),...wait,...sets.fill.slice(2)]
+ groups(fill,sets.more??30,.93,20)
+ // A course that leaves little room gets its groups closer together.
+ if(count()<(low?7:19)&&!sets.more)groups(fill,30,.95,20,.7);if(sets.more&&count()<7)groups(fill,8,.95,20,.7)
  // Along the rail, with gaps, so that the boards still speak.
- if(sets.edge.length){let i=0;for(const [side,half,off] of [[-1,54,0],[1,54,3],[0,38,1]] as const)for(let u=-half+off;u<=half;u+=low?17:sets.pace??8.5){
+ if(sets.edge.length){let i=0;for(const [side,half,off] of [[-1,54,0],[1,54,3],[0,38,1]] as const)for(let u=-half+off;u<=half;u+=low?17:(sets.pace??8.5)*1.2){
   const p=sets.edge[i++%sets.edge.length],{deep,reach,tris}=piece(p),w=43.5-deep,x=side?side*w:u,z=side?u:-58.4+deep,ry=side?-side*PI/2:0;if(used()+tris>limit)break
   if(clear(p,x,z,ry)){stood.push({x,z,R:reach});set(p,x,z,ry)}
  }}

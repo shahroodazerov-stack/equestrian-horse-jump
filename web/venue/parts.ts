@@ -5,7 +5,8 @@ import type * as T from 'three'
 import type {Course} from '../../content/courses'
 import type {Rails} from '../rail-motion'
 export type Place={scene:T.Scene,course:Course,low:boolean,rich:boolean,sun:T.DirectionalLight}
-export type Part={update?:(s:Float32Array,cam:number,rails?:Rails)=>void,clear?:()=>void,dispose?:()=>void}
+// `change` is called when another course has been set up in the same ring.
+export type Part={update?:(s:Float32Array,cam:number,rails?:Rails)=>void,clear?:()=>void,change?:()=>void,dispose?:()=>void}
 const makers=new Map<string,(p:Place)=>Part|undefined>()
 export function onVenue(name:string,make:(p:Place)=>Part|undefined){
  if(makers.has(name))throw Error('Two parts of a venue named '+name)

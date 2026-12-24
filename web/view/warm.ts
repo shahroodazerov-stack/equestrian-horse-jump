@@ -1,0 +1,40 @@
+// NOTHING NEW DURING A RIDE. A shader that is compiled or a picture that goes to
+// the card in the middle of a ride stops it for a moment. So everything that
+// belongs to the venue is made ready behind the loading screen, also what the
+// first picture did not show: water and sand that a hoof will throw up, leaves
+// round a fence, a tent behind the camera. tools/cost-hitches.mjs lists what
+// still comes late.
+import * as T from 'three'
+export function warm(r:T.WebGLRenderer,sc:T.Scene,camera:T.Camera){
+ // Clods and blades get their colours with the first hoof, and with them another
+ // shader. White from the start is the same picture.
+ sc.traverse(o=>{if(o instanceof T.InstancedMesh&&!o.count&&!o.instanceColor&&(!o.name||o.name.startsWith('Loose')))o.setColorAt(0,new T.Color(1,1,1))})
+ const was=r.getRenderTarget(),room=new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,colorSpace:T.LinearSRGBColorSpace})
+ r.setRenderTarget(room);r.compile(sc,camera)
+ // The sky to come, if the weather turns. three makes a set of blurred copies of
+ // a sky when it first lights something.
+ const next=sc.userData.nextEnvironment as T.Texture|undefined,now=sc.environment
+ if(next&&next!==now){sc.environment=next;r.compile(sc,camera);sc.environment=now;r.compile(sc,camera)}
+ const seen=new Set<T.Texture>(),show=(v:unknown)=>{
+  if(Array.isArray(v)){if((v[0] as T.Texture|undefined)?.isTexture)v.forEach(show);return}
+  const t=v as T.Texture|undefined
+  if(!t?.isTexture||t.isRenderTargetTexture||seen.has(t))return
+  seen.add(t)
+  if(t.version>0&&t.image&&!(r.properties.get(t) as {__webglInit?:boolean}).__webglInit)r.initTexture(t)
+ }
+ sc.traverse(o=>{
+  const {material,customDepthMaterial}=o as T.Mesh
+  for(const m of [material,customDepthMaterial].flat() as (T.Material|undefined)[])if(m){
+   const own=(r.properties.get(m) as {uniforms?:Record<string,T.IUniform>}).uniforms??(m as T.ShaderMaterial).uniforms
+   if(own)for(const u of Object.values(own))show(u?.value)
+   show((m as T.MeshStandardMaterial).map)
+  }
+ })
+ r.setRenderTarget(was);room.dispose()
+}
+// What a venue read from files for itself alone, its map from above, hills and
+// sky, leaves the card with it. Shared pictures carry a name and stay.
+export function letGo(r:T.WebGLRenderer,m:T.Material){
+ const own=(r.properties.get(m) as {uniforms?:Record<string,T.IUniform>}).uniforms
+ if(own)for(const u of Object.values(own)){const t=u?.value as T.Texture|undefined;if(t?.isTexture&&!t.name&&!t.isRenderTargetTexture&&t.image instanceof HTMLImageElement)t.dispose()}
+}

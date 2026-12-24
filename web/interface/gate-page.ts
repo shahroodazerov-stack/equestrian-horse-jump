@@ -7,10 +7,23 @@ import {app} from '../app/state'
 import {headOf} from '../portraits'
 import {canter} from '../stride'
 import {btn,panel,ui} from '../ui'
-import {advice,deciders} from './gate'
+import {advice,deciders,type Decider,type Spoken} from './gate'
 import {plan} from './plan'
 import {trainer} from './trainer'
 import './gate.css'
+// What she said at the last gates. Kept, so that it also holds the next evening.
+const book='last-stride-gate'
+let heard:string[]=[],here:{course:string,said:Spoken}|undefined
+try{const q=JSON.parse(localStorage.getItem(book)??'[]');if(Array.isArray(q))heard=q.filter(s=>typeof s==='string').slice(-12)}catch{}
+// The same gate says the same thing, also after a look at the course guide.
+function speak(c:Course,list:readonly Decider[],horse:string){
+ const course=place(c)
+ if(here?.course!==course){
+  here={course,said:advice(list,horse,heard)};heard=[...heard,here.said.id].slice(-12)
+  try{localStorage.setItem(book,JSON.stringify(heard))}catch{}
+ }
+ return here.said.text
+}
 const place=(c:Course)=>c.id+'/'+(c.circuit?.site??'')
 // The long briefing was asked for, for this course.
 export const gate={full:''}
@@ -23,6 +36,6 @@ export function atGate(stage:string,back:string){
  panel(titleOf(c),stage,`<div class="gate"><figure class="planned paper">${plan(c,line,5.8,new Map())}</figure><section>
  <div class="pairrow">${headOf(mountOf(c,app.horse))}<div><h3>${horse}</h3><small>${tr`with ${p.name}`}</small></div></div>
  <ol>${list.map(q=>`<li data-index="${q.index}"><b>${q.name}</b><span>${q.why}</span></li>`).join('')}</ol>
- <blockquote>${advice(list,horse)}<cite>${tr`${trainer}, trainer`}</cite></blockquote></section></div>`,primary('start',tr`Ride`)+btn('details',tr`Horse, aids and prizes`),true,back,scenery(c))
+ <blockquote>${speak(c,list,horse)}<cite>${tr`${trainer}, trainer`}</cite></blockquote></section></div>`,primary('start',tr`Ride`)+btn('details',tr`Horse, aids and prizes`),true,back,scenery(c))
  for(const q of list)ui.querySelector(`.jump[data-at="${q.index}"]`)?.classList.add('on')
 }

@@ -7,7 +7,8 @@ import {settings} from '../app/apply'
 import {page} from '../app/flow'
 import {onScreen} from '../app/screens'
 import {app} from '../app/state'
-import {aidsOf,change,presetAids,presetNames,presetOf,setAids,working,type Aids,type Preset} from './aids'
+import {saddle} from '../coach'
+import {aidsOf,change,easeOf,presetAids,presetNames,presetOf,setAids,working,type Aids,type Preset} from './aids'
 import {tr} from '../../content/text'
 import './aids-page.css'
 type Name=keyof Aids
@@ -59,7 +60,7 @@ function step(l:HTMLElement,by:number){
 // The lines change in place, so that the cursor stays where it is.
 function keep(a:Aids){
  setAids(app.cfg,a);settings()
- if(from==='pause'&&app.lessonAt<0)change(app.run,app.cfg)
+ if(from==='pause'){if(saddle.lesson?.run===app.run)saddle.lesson.help(easeOf(app.cfg));else if(app.lessonAt<0)change(app.run,app.cfg)}
  const top=document.getElementById('presets')!,act=(document.activeElement as HTMLElement)?.dataset.act
  top.innerHTML=head(a)
  if(act?.startsWith('preset-'))top.querySelector<HTMLElement>(`[data-act="${act}"]`)?.focus({preventScroll:true})

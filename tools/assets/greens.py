@@ -9,6 +9,11 @@ Sprigs are laid out of those leaves, light over dark as they grow. Petals are
 drawn here, white, so that each arena can dye them. Out comes a sheet of 8 by 8
 cells of 256 pixels; the order is `cells`, and web/arena/planters-leaves.ts
 repeats it.
+Below it lie the twigs of the small trees: 4 by 4 cells of 512 pixels, each as
+many centimetres wide as `twigs` says, with leaves at their real size. Under
+those, at half the size, stands which way every leaf of a twig looks.
+A fourth argument names an earlier sheet whose upper part is kept as it is:
+drawing the twigs alone takes a quarter of the time.
 """
 import sys
 import numpy as np
@@ -16,6 +21,7 @@ from PIL import Image, ImageDraw
 from scipy.ndimage import distance_transform_edt
 
 src, flora, out = sys.argv[1:4]
+keep = sys.argv[4] if len(sys.argv) > 4 else None
 C, S = 256, 2
 N = C * S
 rng = np.random.default_rng(77)
@@ -51,12 +57,14 @@ def dye(leaf, col, spread=.12):
 
 
 class Cell:
-    def __init__(self):
-        self.im = Image.new('RGBA', (N, N)); self.a = None
+    n = N
+
+    def __init__(self, n=N):
+        self.n = n; self.im = Image.new('RGBA', (n, n)); self.a = None
 
     def put(self, spr, x, y, angle, length, ratio=None, light=1., pivot=1.):
         """Lay a sprite with its foot at x, y (cell units, y up), pointing `angle` from upright, clockwise."""
-        h, w = spr.shape[:2]; L = max(3, int(length * N)); W = max(2, int(L * (ratio or w / h)))
+        h, w = spr.shape[:2]; L = max(3, int(length * self.n)); W = max(2, int(L * (ratio or w / h)))
         s = spr.copy(); s[..., :3] = np.clip(s[..., :3] * light, 0, 1)
         im = Image.fromarray((s * 255).astype('u1'), 'RGBA').resize((W, L), Image.LANCZOS)
         big = Image.new('RGBA', (2 * max(W, L) + 4,) * 2); c = big.width // 2
@@ -64,18 +72,18 @@ class Cell:
         self.im.alpha_composite(big, *self._at(big, x, y)) if self._ok(big, x, y) else self._clip(big, x, y)
 
     def _at(self, big, x, y):
-        return ((int(x * N) - big.width // 2, int((1 - y) * N) - big.height // 2),)
+        return ((int(x * self.n) - big.width // 2, int((1 - y) * self.n) - big.height // 2),)
 
     def _ok(self, big, x, y):
-        (a, b), = self._at(big, x, y); return a >= 0 and b >= 0 and a + big.width <= N and b + big.height <= N
+        (a, b), = self._at(big, x, y); return a >= 0 and b >= 0 and a + big.width <= self.n and b + big.height <= self.n
 
     def _clip(self, big, x, y):
-        (a, b), = self._at(big, x, y); l, t = max(0, -a), max(0, -b); r, d = min(big.width, N - a), min(big.height, N - b)
+        (a, b), = self._at(big, x, y); l, t = max(0, -a), max(0, -b); r, d = min(big.width, self.n - a), min(big.height, self.n - b)
         if r > l and d > t: self.im.alpha_composite(big.crop((l, t, r, d)), (a + l, b + t))
 
     def stem(self, pts, w, col=(.30, .36, .16)):
-        d = ImageDraw.Draw(self.im); q = [(x * N, (1 - y) * N) for x, y in pts]
-        d.line(q, fill=tuple(int(v * 255) for v in col) + (255,), width=max(1, int(w * N)), joint='curve')
+        d = ImageDraw.Draw(self.im); q = [(x * self.n, (1 - y) * self.n) for x, y in pts]
+        d.line(q, fill=tuple(int(v * 255) for v in col) + (255,), width=max(1, int(w * self.n)), joint='curve')
 
 
 # ---- petals, drawn white ----
@@ -393,13 +401,197 @@ def f_poppy(c):
         for i in range(6): c.put(P['wide'], x, y, 2 * pi * i / 6 + x * 9, r, 1.1, .66 + .06 * i)
 
 
-sheet = np.zeros((8 * C, 8 * C, 4), 'f4')
-print(len(cells), ' '.join(cells))
-for k, (name, f) in enumerate(cells.items()):
-    c = Cell(); f(c); a = np.asarray(c.im, 'f4') / 255
-    # Shrink with the colour weighed by its cover, then run the colour out under the edge.
-    p = a[..., :3] * a[..., 3:]; q = lambda z: z.reshape(C, S, C, S, -1).mean((1, 3)); w = q(a[..., 3:]); rgb = q(p) / np.maximum(w, 1e-4)
-    i = distance_transform_edt(w[..., 0] < .35, return_distances=False, return_indices=True); rgb = rgb[i[0], i[1]]
-    w[:2] = w[-2:] = 0; w[:, :2] = w[:, -2:] = 0
-    y, x = divmod(k, 8); sheet[y * C:(y + 1) * C, x * C:(x + 1) * C] = np.dstack([rgb, w])
+# ---- twigs at their real size ----
+T, TN = 512, 1024
+rng2 = np.random.default_rng(5)
+
+
+class Twig(Cell):
+    """A cell in metres, with a second picture that keeps the way each leaf looks."""
+    def __init__(self, metres):
+        super().__init__(TN); self.m = metres; self.way = Image.new('RGBA', (TN, TN)); self.todo = []
+
+    def leaf(self, spr, x, y, a, cm, ratio, depth, tone=1., tilt=.45, fold=.40):
+        """Foot at x, y in cell units; `depth` 0 lies at the back in the shade, 1 in front."""
+        self.todo.append((depth + rng2.normal(0, .06), spr, x, y, a, cm / 100 / self.m, ratio, tone, tilt, fold))
+
+    def wood(self, pts, cm, col):
+        self.todo.append((-.2, pts, cm / 100 / self.m, col))
+
+    def draw(self):
+        for q in sorted(self.todo, key=lambda q: q[0]):
+            if len(q) == 4:
+                self.stem(q[1], q[2], q[3]); continue
+            d, spr, x, y, a, l, ratio, tone, tilt, fold = q
+            roll, pitch = rng2.normal(0, tilt), rng2.normal(0, tilt * .8); L = max(4, int(l * TN * np.cos(pitch * .8))); W = max(3, int(l * TN * ratio * max(.30, np.cos(roll * 1.25))))
+            k = np.clip(d, 0, 1) ** .8; light = tone * (.30 + .74 * k) * (1 + .10 * np.sin(roll))
+            im = np.asarray(Image.fromarray((np.clip(spr, 0, 1) * 255).astype('u1'), 'RGBA').resize((W, L), Image.LANCZOS), 'f4') / 255
+            u = np.linspace(-1, 1, W)[None, :]; half = 1 + .13 * np.sign(u) * np.sign(roll + .01); rib = 1 + .22 * np.exp(-(u / .10) ** 2) * (W > 9)
+            c = im.copy(); c[..., :3] *= light * (half * rib)[..., None]
+            across = np.sin(roll) * .85 + fold * np.sign(u) * np.minimum(1, abs(u) * 4) * np.ones((L, 1)); along = np.sin(pitch) * .8
+            nx, ny = across * np.cos(a) + along * np.sin(a), -across * np.sin(a) + along * np.cos(a)
+            n = np.dstack([nx * .5 + .5, ny * .5 + .5, np.full_like(nx, k), im[..., 3]])
+            size = 2 * max(W, L) + 4; o = size // 2, x, y
+            for to, src_ in ((self.im, c), (self.way, n)):
+                big = Image.new('RGBA', (size, size)); big.paste(Image.fromarray((np.clip(src_, 0, 1) * 255).astype('u1'), 'RGBA'), (o[0] - W // 2, o[0] - L)); big = big.rotate(-np.degrees(a), resample=Image.BICUBIC)
+                left, top = int(x * TN) - o[0], int((1 - y) * TN) - o[0]; l0, t0 = max(0, -left), max(0, -top); r, b = min(size, TN - left), min(size, TN - top)
+                if r > l0 and b > t0: to.alpha_composite(big.crop((l0, t0, r, b)), (left + l0, top + t0))
+
+
+def line(x, y, a, length, bend=0., n=12):
+    """A shoot from x, y towards `a` (0 is up, clockwise), curling by `bend`."""
+    p = [(x, y, a)]
+    for i in range(n): a += bend / n; x += length / n * np.sin(a); y += length / n * np.cos(a); p.append((x, y, a))
+    return p
+
+
+def along(p, t):
+    j = min(len(p) - 2, int(t * (len(p) - 1))); k = t * (len(p) - 1) - j; return [p[j][q] * (1 - k) + p[j + 1][q] * k for q in range(3)]
+
+
+def leaves_on(c, p, spr, cols, cm, ratio, step, angle, depth, start=.12, pairs=False, taper=.35, tone=1., tilt=.45, droop=0., jit=.16):
+    """Leaves left and right along a shoot, smaller and younger towards its end."""
+    L = sum(np.hypot(p[i + 1][0] - p[i][0], p[i + 1][1] - p[i][1]) for i in range(len(p) - 1)) * c.m * 100; n = max(2, int(L * (1 - start) / step))
+    for i in range(n + 1):
+        t = start + (1 - start) * i / n; x, y, a = along(p, min(t, .999)); end = i == n
+        for s in ((0,) if end else (-1, 1) if pairs else (1 if i % 2 else -1,)):
+            col = cols[rng2.integers(len(cols))]; young = 1 + .28 * max(0, t - .6)
+            b = a + s * angle * (1 - .35 * t) + rng2.normal(0, jit); b += droop * np.sin(pi - b) * .9
+            c.leaf(dye2(spr[rng2.integers(len(spr))], col), x, y, b, cm * (1 - taper * t) * rng2.uniform(.78, 1.12), ratio * rng2.uniform(.88, 1.12), depth + rng2.normal(0, .12), tone * young, tilt)
+
+
+def dye2(leaf, col, spread=.10):
+    lum = leaf[..., :3] @ (.3, .55, .15); m = leaf[..., 3] > .5; k = (lum / lum[m].mean())[..., None]
+    c = np.array(col) * (1 + rng2.normal(0, spread)) * (1 + rng2.normal(0, spread * .4, 3)); return np.dstack([np.clip(c * (.45 + .55 * k), 0, 1), leaf[..., 3]])
+
+
+def branch(c, spr, cols, cm, ratio, step, angle, side=9, reach=.40, lean=0., length=.92, bend=0., x=.5, y=.0, spread=.95, wood=(.34, .30, .22), w=.5, first=.16, pairs=False, tilt=.45, droop=0., taper=.35, tone=1., back=True):
+    """A twig: one shoot with shorter ones left and right, each with its leaves."""
+    p = line(x, y, lean, length, bend); c.wood([q[:2] for q in p], w, wood)
+    for i in range(side):
+        t = first + (.90 - first) * i / max(1, side - 1); X, Y, a = along(p, t); s = 1 if i % 2 else -1; l = reach * (1 - .68 * t) * rng2.uniform(.75, 1.15)
+        q = line(X, Y, a + s * spread * rng2.uniform(.7, 1.15), l, -s * rng2.uniform(.1, .6) + droop * s * .8, 8); c.wood([v[:2] for v in q], w * .55, wood)
+        leaves_on(c, q, spr, cols, cm, ratio, step, angle, rng2.choice([.18, .45, .8, .95]) if back else .7, .10, pairs, taper, tone, tilt, droop)
+    leaves_on(c, p, spr, cols, cm, ratio, step * 1.15, angle, .85, .22, pairs, taper, tone, tilt, droop)
+
+
+def needles(c, p, cm, ratio, step, angle, col, depth, tone=1., start=0., jit=.18):
+    L = sum(np.hypot(p[i + 1][0] - p[i][0], p[i + 1][1] - p[i][1]) for i in range(len(p) - 1)) * c.m * 100; n = max(4, int(L / step))
+    for i in range(n):
+        t = start + (1 - start) * i / n; x, y, a = along(p, t); young = 1 + .35 * max(0, t - .7) * 3
+        for s in (-1, 1): c.leaf(dye2(needle, col, .13), x, y, a + s * angle * (1 - .5 * t) * rng2.uniform(.55, 1.2), cm * (1 - .35 * t ** 3) * rng2.uniform(.8, 1.1), ratio, depth + rng2.normal(0, .16), tone * young, .5, .0)
+
+
+O, B2, L2 = [(.36, .41, .27), (.33, .39, .25), (.40, .44, .31), (.56, .59, .50)], [(.17, .27, .09), (.20, .31, .10), (.15, .24, .08)], [(.25, .37, .13), (.29, .41, .14), (.22, .34, .12)]
+soft = [heart[0], heart[2], heart[4], toothed[0], toothed[1]]
+twigs = {}
+twig = lambda m: lambda f: twigs.setdefault(f.__name__, (m, f))
+
+
+@twig(.46)
+def t_olive(c):
+    for a, l, b in ((-.52, .74, .3), (.50, .78, -.25), (.02, .92, .12)): branch(c, oval, O, 5.6, .20, 1.15, .62, side=8, reach=.36, lean=a, length=l, bend=b, wood=(.42, .39, .32), pairs=True, spread=.75, w=.4)
+@twig(.46)
+def t_olive2(c):
+    for a, l, b in ((-.38, .80, .25), (.05, .93, -.18), (.42, .74, -.35)): p = line(.5, .0, a, l, b); c.wood([q[:2] for q in p], .32, (.45, .42, .34)); leaves_on(c, p, oval, O, 5.4, .19, 1.35, .62, .7, .16, True)
+@twig(.56)
+def t_lime(c):
+    for a, l, b in ((-.60, .70, .2), (.58, .72, -.3), (0, .86, -.15)): branch(c, soft, L2, 6.2, .86, 2.3, 1.0, side=7, reach=.34, lean=a, length=l, bend=b, spread=.95, droop=.25, tilt=.62, w=.4)
+@twig(.56)
+def t_lime2(c):
+    for a, l, b in ((-.5, .66, .3), (.02, .88, .2), (.5, .62, -.4)): p = line(.5, .02, a, l, b); c.wood([q[:2] for q in p], .32, (.33, .27, .18)); leaves_on(c, p, soft, L2, 6.0, .84, 2.3, 1.05, .7, .15, droop=.3, tilt=.62)
+@twig(.52)
+def t_birch(c):
+    for a, l, b in ((-.58, .74, -.2), (.55, .78, .25), (0, .92, .2)): branch(c, [toothed[0], toothed[1], heart[1], heart[3]], [(.33, .45, .15), (.38, .50, .17), (.29, .41, .13)], 3.9, .74, 1.6, 1.0, side=9, reach=.36, lean=a, length=l, bend=b, wood=(.30, .22, .17), w=.24, spread=.72, droop=.35, tilt=.65)
+@twig(.52)
+def t_birch2(c):
+    for a, l, b in ((-.42, .80, -.35), (-.1, .92, .3), (.22, .86, .5), (.5, .70, .5)): p = line(.5, .0, a, l, b); c.wood([q[:2] for q in p], .2, (.30, .22, .17)); leaves_on(c, p, [toothed[0], toothed[1], heart[1]], [(.33, .45, .15), (.40, .52, .18)], 3.6, .72, 1.9, 1.0, .7, .12, droop=.4, tilt=.65)
+@twig(.42)
+def t_bay(c):
+    for a, l, b in ((-.60, .70, .25), (.58, .72, -.2), (0, .86, .1)): branch(c, oval, [(.12, .24, .07), (.15, .28, .08), (.18, .32, .09), (.10, .20, .06)], 6.8, .40, 1.7, .85, side=7, reach=.32, lean=a, length=l, bend=b, spread=.85, wood=(.28, .32, .14), tilt=.5, w=.4)
+@twig(.38)
+def t_rose(c):
+    for a, l, b in ((-.60, .72, .2), (.60, .70, -.3), (0, .88, -.12)): branch(c, [toothed[0], toothed[1], oval[1], oval[4]], [(.19, .30, .12), (.22, .34, .12), (.27, .34, .13), (.16, .26, .10)], 3.7, .66, 1.35, .95, side=8, reach=.34, lean=a, length=l, bend=b, spread=.9, wood=(.30, .30, .14), tilt=.6, w=.34)
+@twig(.62)
+def t_fir(c):
+    k = (.17, .265, .14); p = line(.5, 0, 0, .97, .05); c.wood([q[:2] for q in p], .7, (.33, .24, .15)); needles(c, p, 1.7, .10, .22, .85, k, .85)
+    for i in range(24):
+        t = .03 + .86 * i / 23; x, y, a = along(p, t); s = 1 if i % 2 else -1; q = line(x, y, a + s * rng2.uniform(.80, 1.05), .50 * (1 - t) ** .75 * rng2.uniform(.8, 1.1) + .05, -s * rng2.uniform(.2, .5), 8); d = rng2.choice([.35, .6, .85, 1.]); c.wood([v[:2] for v in q], .3, (.35, .25, .15)); needles(c, q, 1.6, .10, .24, .80, k, d)
+        for j in range(5):
+            u = .16 + .16 * j; X, Y, b = along(q, u); w = line(X, Y, b + (1 if j % 2 else -1) * .8, .14 * (1 - .6 * t) * (1.1 - u), 0, 3); needles(c, w, 1.4, .10, .26, .8, k, d - .1)
+@twig(.40)
+def t_fir2(c):
+    k = (.18, .285, .14)
+    for x0, a, l, b in ((.5, -.62, .62, .55), (.5, .60, .66, -.55), (.5, -.28, .84, .35), (.5, .30, .80, -.3), (.5, .0, .95, .1)):
+        p = line(x0, 0, a, l, b); d = rng2.choice([.5, .75, .95]); c.wood([q[:2] for q in p], .4, (.36, .26, .16)); needles(c, p, 1.7, .10, .20, .80, k, d)
+        for i in range(6): t = .2 + .11 * i; x, y, e = along(p, t); s = 1 if i % 2 else -1; needles(c, line(x, y, e + s * .75, .20 * (1.2 - t), -s * .3, 5), 1.5, .10, .22, .8, k, d - .1)
+@twig(.42)
+def t_pine(c):
+    k = (.25, .35, .13)
+    for a, l, b in ((-.75, .50, .5), (.72, .52, -.5), (-.36, .68, .2), (.38, .64, -.2), (0, .72, .1)):
+        p = line(.5, 0, a, l, b); d = rng2.choice([.45, .7, .95]); c.wood([q[:2] for q in p], .8, (.40, .29, .19))
+        for i in range(120): t = .45 + .55 * rng2.random() ** .6; x, y, e = along(p, min(t, .999)); c.leaf(dye2(needle, k, .14), x, y, e + rng2.normal(0, .62) * (1.35 - t * .5), 10.5 * rng2.uniform(.7, 1.05), .018, d + rng2.normal(0, .2), 1, .35, 0)
+@twig(.30)
+def t_pad(c):
+    k = (.17, .29, .11)
+    for i in range(26):
+        x = .5 + rng2.normal(0, .20); y = .06 + .30 * rng2.random(); a = (x - .5) * 1.7 + rng2.normal(0, .18); d = rng2.uniform(.2, 1); p = line(x, y, a, .30, 0, 3); c.wood([q[:2] for q in p], .4, (.33, .23, .15))
+        for j in range(60): t = rng2.random(); X, Y, e = along(p, min(t, .999)); c.leaf(dye2(needle, k, .14), X, Y, e + rng2.normal(0, .55), 5.2 * rng2.uniform(.7, 1.05), .030, d + rng2.normal(0, .15), 1 + .25 * t, .35, 0)
+@twig(.34)
+def t_cypress(c):
+    k = (.16, .25, .10)
+    for i in range(30):
+        x = .5 + rng2.normal(0, .15); y = rng2.uniform(0, .38); a = (x - .5) * 1.1 + rng2.normal(0, .12); d = rng2.uniform(.15, 1); p = line(x, y, a, rng2.uniform(.32, .55), rng2.normal(0, .2), 6); c.wood([q[:2] for q in p], .16, (.17, .22, .09))
+        for j in range(9): t = .15 + .09 * j; X, Y, e = along(p, t); s = 1 if j % 2 else -1; needles(c, line(X, Y, e + s * .55, .15 * (1.15 - t), -s * .3, 4), .75, .30, .20, .45, k, d)
+        needles(c, p, .75, .30, .20, .4, k, d + .05)
+@twig(.58)
+def t_bamboo(c):
+    g = [(.30, .43, .14), (.36, .48, .17), (.26, .38, .12), (.52, .52, .24)]
+    for a, l, b in ((-.62, .62, -.6), (.0, .86, .3), (.60, .66, .7), (-.28, .76, .3), (.30, .74, -.4)):
+        p = line(.5, .02, a, l, b); c.wood([q[:2] for q in p], .24, (.46, .50, .22)); d = rng2.choice([.4, .7, .95])
+        # Leaves hang in hands of four to six from each joint.
+        for i in range(7):
+            x, y, e = along(p, .2 + .79 * i / 6)
+            for j in range(5): c.leaf(dye2(oval[rng2.integers(6)], g[rng2.integers(4)]), x, y, e + (j - 2) * .42 + rng2.normal(0, .2) + (.5 if np.sin(e) > 0 else -.5), 11 * rng2.uniform(.7, 1.1), .125, d + rng2.normal(0, .15), 1, .5)
+@twig(.34)
+def t_box(c):
+    # Thins out towards its rim, so that a clipped ball does not show the squares.
+    for i in range(2600):
+        x, y = rng2.uniform(.03, .97), rng2.uniform(.03, .97); q = np.hypot(x - .5, y - .5); d = i / 2600 * .95 + .02
+        if q > .48 or rng2.random() < (q - .30) * 4.5: continue
+        c.leaf(dye2(round_[rng2.integers(len(round_))], [(.20, .31, .09), (.24, .36, .10), (.16, .26, .08), (.30, .41, .13)][rng2.integers(4)]), x, y, rng2.uniform(0, 6.3), 1.75 * rng2.uniform(.8, 1.15), .62, d, 1, .6)
+@twig(.24)
+def t_box2(c):
+    for i in range(13):
+        x = .5 + rng2.normal(0, .17); p = line(x, 0, (x - .5) * 1.4 + rng2.normal(0, .18), rng2.uniform(.42, .92), rng2.normal(0, .3)); c.wood([q[:2] for q in p], .14, (.32, .36, .15)); leaves_on(c, p, round_ + oval[:3], [(.25, .37, .11), (.32, .45, .14), (.20, .31, .09)], 1.8, .60, .85, .85, rng2.uniform(.2, 1), .08, True, .3)
+
+
+if keep: sheet = np.asarray(Image.open(keep).convert('RGBA'), 'f4')[:8 * C] / 255
+else:
+    sheet = np.zeros((8 * C, 8 * C, 4), 'f4')
+    print(len(cells), ' '.join(cells))
+    for k, (name, f) in enumerate(cells.items()):
+        c = Cell(); f(c); a = np.asarray(c.im, 'f4') / 255
+        # Shrink with the colour weighed by its cover, then run the colour out under the edge.
+        p = a[..., :3] * a[..., 3:]; q = lambda z: z.reshape(C, S, C, S, -1).mean((1, 3)); w = q(a[..., 3:]); rgb = q(p) / np.maximum(w, 1e-4)
+        i = distance_transform_edt(w[..., 0] < .35, return_distances=False, return_indices=True); rgb = rgb[i[0], i[1]]
+        w[:2] = w[-2:] = 0; w[:, :2] = w[:, -2:] = 0
+        y, x = divmod(k, 8); sheet[y * C:(y + 1) * C, x * C:(x + 1) * C] = np.dstack([rgb, w])
+
+
+def shrink(im, half):
+    """Smaller, with the colour weighed by its cover and run out under the edge."""
+    a = np.asarray(im, 'f4') / 255; n = len(a) // half; q = lambda z: z.reshape(n, half, n, half, -1).mean((1, 3)); w = q(a[..., 3:]); rgb = q(a[..., :3] * a[..., 3:]) / np.maximum(w, 1e-4)
+    i = distance_transform_edt(w[..., 0] < .35, return_distances=False, return_indices=True); return rgb[i[0], i[1]], w
+
+
+low = np.zeros((4 * T, 4 * T, 4), 'f4'); way = np.ones((2 * T, 4 * T, 4), 'f4'); way[..., :2] = .5
+to_srgb = lambda v: np.where(v < .0031308, v * 12.92, 1.055 * np.maximum(v, 1e-6) ** (1 / 2.4) - .055)
+for k, (name, (metres, f)) in enumerate(twigs.items()):
+    c = Twig(metres); f(c); c.draw(); y, x = divmod(k, 4); rgb, w = shrink(c.im, TN // T); w[:2] = w[-2:] = 0; w[:, :2] = w[:, -2:] = 0
+    low[y * T:(y + 1) * T, x * T:(x + 1) * T] = np.dstack([rgb, w]); n, w = shrink(c.way, 2 * TN // T); n[..., :2] = .5 + (n[..., :2] - .5) * np.clip(w * 2, 0, 1)
+    way[y * T // 2:(y + 1) * T // 2, x * T // 2:(x + 1) * T // 2, :3] = n; print(name, metres, len(c.todo), 'cover', round(float(low[y * T:(y + 1) * T, x * T:(x + 1) * T, 3].mean()), 2))
+# The renderer reads the sheet as colour, so the directions are written that way too.
+way[..., :3] = to_srgb(way[..., :3])
+sheet = np.vstack([sheet, low, way])
 Image.fromarray((np.clip(sheet, 0, 1) * 255 + .5).astype('u1'), 'RGBA').save(out, quality=84, method=6, exact=True)

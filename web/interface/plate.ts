@@ -7,7 +7,7 @@ import {app} from '../app/state'
 import {sound} from './sound'
 type Box={left:number,top:number,right:number,bottom:number}
 // In the ring there is no brass, and before the start there is no page.
-const bare=['boot','riding','salute','bow']
+const bare=['boot','riding','salute','bow','away']
 // These documents are paper. Everything else is a flap of leather.
 const papers=['guide','design','draw','standings']
 // A line of the settings is one control, whatever stands in it.

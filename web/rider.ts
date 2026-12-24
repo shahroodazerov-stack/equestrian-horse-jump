@@ -11,6 +11,7 @@ import {dress} from './tack'
 import {flag} from './flags'
 import {skinMaterial,type SkinMaps} from './people/skin-shader'
 import {eyeMaterial,eyeState,irises,type Lids} from './people/eye-shader'
+import {picture as photo} from './view/textures'
 import {strandMaterial} from './people/face-strands'
 import {pressLeg,roomOf,type Room} from './people/ride-fit'
 import type {Rider} from '../content/wardrobe'
@@ -37,16 +38,35 @@ async function picture(url:string,one=false,tiles=false){
 }
 export function loadRider(which:number){
  return waiting[which]??=Promise.all([
-  new GLTFLoader().loadAsync(`./rider/${people[which]}.glb`).then(withLite),picture(`./rider/${people[which]}.webp`),picture(`./rider/${people[which]}-relief.webp`,true),picture(`./rider/${people[which]}-shade.webp`),picture(`./rider/${people[which]}-sun.webp`,true,true)
+  new GLTFLoader().loadAsync(`./rider/${people[which]}.glb`).then(withLite),photo('rider/'+people[which],{near:true}),picture(`./rider/${people[which]}-relief.webp`,true),picture(`./rider/${people[which]}-shade.webp`),picture(`./rider/${people[which]}-sun.webp`,true,true)
  ]).then(([gltf,pigment,relief,shade,sun])=>{
   const parts=new Map<string,{geometry:T.BufferGeometry,base:number}>()
   gltf.scene.traverse(o=>{if(o instanceof T.Mesh)parts.set(o.geometry.userData.part,{geometry:o.geometry,base:o.geometry.userData.base})})
-  const {fit,bones}=(gltf.parser.json as {extras:{fit:Build,bones:string[]}}).extras
+  const {fit,bones:model}=(gltf.parser.json as {extras:{fit:Build,bones:string[]}}).extras
+  // The irons hang on the boot in the model. In the game each has a joint of its own, so
+  // that one can be lost. They are the second tone of the hardware, see hardware().
+  const bones=[...model,'IronL','IronR'],hard=parts.get('hard')?.geometry
+  if(hard)unhook(hard,fit,model.length)
   const legs=['twill','boot'].map(n=>parts.get(n)!.geometry);pressLeg(legs,fit)
   assets[which]={fit,bones,parts,room:roomOf(legs,fit),skin:{pigment,relief,shade,sun}}
  })
 }
 export const loadRiders=()=>Promise.all([0,1,2].map(loadRider)).then(()=>{})
+
+// The irons are the second tone of the hardware. Their treads have the tone of the sole
+// and are known by their place: a piece of its own right under the ball of the foot.
+function unhook(g:T.BufferGeometry,fit:Build,first:number){
+ const {position:p,color:c,skinIndex:j,skinWeight:w}=g.attributes,list=g.index!.array,root=Int32Array.from({length:p.count},(_,i)=>i)
+ const top=(i:number)=>{while(root[i]!==i)i=root[i]=root[root[i]];return i}
+ for(let i=0;i<list.length;i+=3){const a=top(list[i]);root[top(list[i+1])]=a;root[top(list[i+2])]=a}
+ const from=new Float32Array(p.count).fill(9),to=new Float32Array(p.count).fill(-9),v=new T.Vector3()
+ const boots=[-1,1].map(k=>new T.Matrix4().compose(V(k>0?fit.ankleR:fit.ankleL),new T.Quaternion().setFromEuler(new T.Euler(0,-k*.16,.12)),one).invert())
+ for(let i=0;i<p.count;i++){const x=v.fromBufferAttribute(p,i).applyMatrix4(boots[+(v.z>0)]).x,k=top(i);from[k]=Math.min(from[k],x);to[k]=Math.max(to[k],x)}
+ for(let i=0;i<p.count;i++){
+  const tone=Math.floor(c.getW(i)*16),k=top(i)
+  if(tone===1||tone===4&&from[k]>.08&&to[k]-from[k]<.075){j.setXYZW(i,first+(p.getZ(i)>0?1:0),0,0,0);w.setXYZW(i,1,0,0,0)}
+ }
+}
 
 const bumpOf=`
  vec3 relief(vec3 N,vec3 P,float h){
@@ -277,7 +297,7 @@ export function rider(which:number,mode:number,low:boolean,kit:Rider){
   return {k,S,sh,el,wr,hp,kn,an,hand,wristAt:wr.clone().applyMatrix4(hand),turn:na.clone(),
    arm:basis(sh,el.clone().sub(sh),na).invert(),fore:basis(el,wr.clone().sub(el),na).invert(),
    thigh:basis(hp,kn.clone().sub(hp),nl).invert(),shin:basis(kn,an.clone().sub(kn),nl).invert(),
-   foot:placed(an,0,-k*.16,.12).invert(),eye:g('eye_'),flip:nl}
+   foot:placed(an,0,-k*.16,.12).invert(),iron:new T.Matrix4().makeTranslation(V((fit as unknown as Record<string,P3>)['eye'+S]).negate()).multiply(placed(an,0,-k*.16,.12).invert()),eye:g('eye_'),flip:nl}
  })
  const sockets=arms.map(a=>local((fit as unknown as Record<string,P3>)['shoulder'+a.S]))
  const A=new T.Matrix4(),B=new T.Matrix4(),pq=new T.Quaternion(),rq=new T.Quaternion(),ps=new T.Vector3(),n=new T.Vector3(),n2=new T.Vector3(),u=new T.Vector3(),v=new T.Vector3()
@@ -297,7 +317,11 @@ export function rider(which:number,mode:number,low:boolean,kit:Rider){
    A.makeRotationZ(-life.close*.92-life.raise*.3);n.copy(centre).applyMatrix4(A);A.setPosition(n2.copy(centre).sub(n));set(at['Lid'+S],B.multiplyMatrices(crown,A))
   })
  }
- function drive(torso:T.Object3D,lumbar:T.Matrix4,thoracic:T.Matrix4,head:T.Object3D,limbs:Limb[],life:{gaze:number,raise:number,close:number,swing:number}){
+ // An iron without a boot in it: where its eye is and how it is turned. Undefined puts it
+ // back on the boot.
+ const irons:(T.Matrix4|undefined)[]=[undefined,undefined]
+ function iron(side:number,m?:T.Matrix4){irons[side]=m}
+ function drive(torso:T.Object3D,lumbar:T.Matrix4,thoracic:T.Matrix4,head:T.Object3D,limbs:Limb[],life:{gaze:number,raise:number,close:number,swing:number},loose=false){
   torso.updateMatrix();head.updateMatrix()
   A.multiplyMatrices(torso.matrix,trunk0);set(at.Pelvis,A)
   const pelvis=at.Pelvis.matrix
@@ -323,16 +347,16 @@ export function rider(which:number,mode:number,low:boolean,kit:Rider){
    n.copy(a.turn).transformDirection(at['Hand'+S].matrix);basis(el,u.copy(wr).sub(el),n,B).multiply(a.fore)
    set(at['Twist'+S],B)
    const hp=l.thigh.position,kn=l.shin.position,an=l.shoe.position
-   n.crossVectors(n2.copy(kn).sub(hp),u.copy(an).sub(hp));if(n.z<0)n.negate()
+   n.crossVectors(n2.copy(kn).sub(hp),u.copy(an).sub(hp));if((loose?n.dot(z.setFromMatrixColumn(pelvis,2)):n.z)<0)n.negate()
    basis(hp,n2,n,B).multiply(a.thigh);set(at['Thigh'+S],B)
    basis(kn,u.copy(an).sub(kn),n,B).multiply(a.shin);set(at['Shin'+S],B)
    half(at['Knee'+S].matrix,at['Thigh'+S].matrix,at['Shin'+S].matrix,a.kn,kn);at['Knee'+S].matrixWorldNeedsUpdate=true
    half(at['Hip'+S].matrix,pelvis,at['Thigh'+S].matrix,a.hp,hp);at['Hip'+S].matrixWorldNeedsUpdate=true
-   l.shoe.updateMatrix();A.multiplyMatrices(l.shoe.matrix,a.foot);set(at['Foot'+S],A)
+   l.shoe.updateMatrix();A.multiplyMatrices(l.shoe.matrix,a.foot);set(at['Foot'+S],A);set(at['Iron'+S],irons[i]?B.multiplyMatrices(irons[i]!,a.iron):A)
    // The skirts of the coat swing from the small of the back.
    A.makeRotationZ(life.swing*(1+.12*a.k)).setPosition(0,0,0);n.set(-.07,.09,0);n2.copy(n).applyMatrix4(A);A.setPosition(n.sub(n2));set(at['Tail'+S],B.multiplyMatrices(pelvis,A))
   })
   look(crown,life)
  }
- return {root,fit,room,drive,look,wristOf,face,nape,shoulder,sockets,skeleton,eyelet:[V(fit.eyeL),V(fit.eyeR)]}
+ return {root,fit,room,drive,iron,look,wristOf,face,nape,shoulder,sockets,skeleton,eyelet:[V(fit.eyeL),V(fit.eyeR)]}
 }

@@ -7,6 +7,7 @@ import {pane,glazing} from './glazing'
 import {attend,cast} from './crowd'
 import {sow,potted} from './flora'
 import {ponies} from './ponies'
+import {glance} from './arena/glance'
 import type {Place} from './estate'
 
 export type Fair={cloth?:number,trim:number,second?:number,timber?:number,halls?:number,shops?:number,lorries?:number,boxes?:number,cars?:number,warm?:number[],sand?:number,palms?:boolean,hedges?:boolean,cameras?:[number,number,number][],open?:boolean[],clear?:number[],axis?:number,rows?:Row[],under?:number}
@@ -416,6 +417,8 @@ export function village(sc:T.Scene,parent:T.Group,d:Place,fair:Fair,ground:Groun
   glazing(sc,g,light.night,false,'Marquee windows')
   const keep=g.children.filter(o=>o instanceof T.Mesh&&['Warm-up sand','Clipped hedges'].includes(o.name));for(const o of keep)o.removeFromParent();windows.removeFromParent()
   g.traverse(o=>{if(o instanceof T.Mesh&&o.userData.glazed)o.visible=false})
+  // Thousands of cables, bottles and bolts are finer than a pixel from the ring.
+  glance(g,low)
   bake(g,true,low?400:70)
   // Its shadows lie in the map of the whole arena. The map around the horse, drawn anew for every picture, can do without.
   for(const o of g.children)if(o instanceof T.Mesh){o.castShadow=false;o.receiveShadow=true}
@@ -437,11 +440,15 @@ function stall(b:Bench,g:T.Group,i:number){
  }
  pagoda(b,g,0,0,5,{counter:true,back:true,paint:i%5===1?(fair.second??0xf4f1e8):fair.cloth??0xf4f1e8,band:i%2?fair.trim:fair.second??fair.trim})
 }
-// Bulbs as small bright balls, with a soft pool of light under the big ones.
+// Bulbs as small bright discs, with a soft pool of light under the big ones.
 function lampsOut(g:T.Group,b:Bench,light:Light){
  const n=b.bulbs.length/4,on=light.night||light.evening
  if(n){
-  const m=new T.MeshBasicMaterial({color:on?new T.Color(1,.70,.36).multiplyScalar(light.night?7:5):new T.Color(.95,.90,.80)}),o=new T.InstancedMesh(new T.IcosahedronGeometry(1,light.low?0:1),m,n),q=new T.Matrix4()
+  // Bulbs are discs that turn to whoever looks, at least a pixel wide.
+  const m=new T.MeshBasicMaterial({color:on?new T.Color(1,.70,.36).multiplyScalar(light.night?7:5):new T.Color(.95,.90,.80)}),o=new T.InstancedMesh(new T.CircleGeometry(1,light.low?5:9),m,n),q=new T.Matrix4()
+  m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <project_vertex>',`vec4 mvPosition=viewMatrix*modelMatrix*vec4(instanceMatrix[3].xyz,1.);
+   mvPosition.xy+=position.xy*max(instanceMatrix[0].x,-mvPosition.z*.0007);gl_Position=projectionMatrix*mvPosition;`)}
+  m.customProgramCacheKey=()=>'village-bulb'
   for(let i=0;i<n;i++)o.setMatrixAt(i,q.makeScale(b.bulbs[4*i+3],b.bulbs[4*i+3],b.bulbs[4*i+3]).setPosition(b.bulbs[4*i],b.bulbs[4*i+1],b.bulbs[4*i+2]))
   o.name='Village lamps';o.frustumCulled=false;g.add(o)
  }

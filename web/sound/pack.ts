@@ -1,9 +1,9 @@
 // Recordings of real timber, hooves and crowds, cut into takes by
-// tools/sound/build.py: one FLAC and one index per pack. Until a pack has
+// tools/sound/build.py: one file and one index per pack. Until a pack has
 // arrived, or if it never does, the computed sounds in voices.ts play instead.
 export type Take={buffer:AudioBuffer,loud:number}
 type Index={file:string,rate:number,takes:Record<string,{at:number,len:number,hit:number,loud:number}>}
-const packs=['rail','hooves','crowd'] as const
+const packs=['menu','rail','hooves','crowd','horse','moments','stand'] as const
 export class Packs{
  private groups=new Map<string,Take[]>()
  private pending?:Promise<unknown>
@@ -22,9 +22,12 @@ export class Packs{
   // are the same samples on every machine.
   const a=new OfflineAudioContext(1,1,index.rate),pcm=(await a.decodeAudioData(raw)).getChannelData(0)
   const found=new Map<string,Take[]>()
+  let copied=0
   for(const [id,t] of Object.entries(index.takes)){
    const cut=id.lastIndexOf('-'),group=id.slice(0,cut),n=Math.round(t.len*index.rate),from=Math.round(t.at*index.rate)
    if(from+n>pcm.length)throw Error('Short '+index.file)
+   // Five minutes of crowd are 30 MB. Copied in one go they could cost a picture.
+   if((copied+=n)>2e6){copied=0;await new Promise(ok=>setTimeout(ok))}
    const buffer=a.createBuffer(1,n,index.rate)
    buffer.getChannelData(0).set(pcm.subarray(from,from+n))
    if(!found.has(group))found.set(group,[])

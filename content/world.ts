@@ -49,9 +49,16 @@ function advice(c:Course,i:number,sprint=false){
  const key=treble&&!sprint?[`The treble is fence ${treble.num}. Sit tall going in.`,`Ride straight to the treble at ${treble.num}.`,`Save impulsion for the treble at ${treble.num}.`][i%3]:sprint?['Turn early and ride forward to the flags.','Take every inside line you can hold.','Let the stride open whenever the way is clear.'][i%3]:'Meet each double straight.'
  return `${open} ${hands} ${key} The last fence is ${finish}.`
 }
-export const world=plans.map((p,i)=>{
- const [grand,long,classic,short]=names[i],{site}=p
- const all=[masters(p.masters as unknown as Plan,site,grand,''),build([short,'',...p.sprint,0] as unknown as TourPlan,site,true),build([classic,'',...p.round,0] as unknown as TourPlan,site,false),masters(p.challenge as unknown as Plan,site,long,'',true)]
+// Seen with the full help in the saddle: with fences that stand to the stride it
+// clears these courses only if one of them starts from half a metre further on.
+// Line, fence on the line, metres.
+const nudges:Record<string,readonly (readonly [number,number,number])[]>={gp24m:[[3,0,-.5]],gp25m:[[3,0,-.5]],gp27m:[[2,0,.5]],challenge16:[[8,1,.5]],challenge27:[[0,0,1],[0,1,-.5]]}
+const nudged=(id:string,rows:number[][])=>rows.map((row,i)=>row.map((x,k)=>x+(nudges[id]?.find(n=>n[0]===i&&n[1]===k)?.[2]??0)))
+export function worldCourses(i:number,asDrawn=false):Course[]{
+ const [grand,long,classic,short]=names[i],p=plans[i],{site}=p,rows=(id:string,r:number[][])=>asDrawn?r:nudged(id,r)
+ const [south,north,ends,lines]=p.round as [number[],number[],number[],number[][]],[turns,stations]=p.challenge as unknown as Plan
+ const all=[masters(p.masters as unknown as Plan,site,grand,'',false,asDrawn),build([short,'',...p.sprint,0] as unknown as TourPlan,site,true,asDrawn),build([classic,'',south,north,ends,rows(`gp${site}m`,lines),0] as unknown as TourPlan,site,false,asDrawn),masters([turns,rows('challenge'+site,stations as number[][])],site,long,'',true,asDrawn)]
  all.forEach((c,k)=>c.question=advice(c,i+k,k===1))
- return {site,gold:p.gold,courses:all}
-})
+ return all
+}
+export const world=plans.map((p,i)=>({site:p.site,gold:p.gold,courses:worldCourses(i)}))

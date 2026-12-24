@@ -1,10 +1,13 @@
 // At the gate, before a round that is ridden for the first time: the three
-// fences that will decide it, and why. All of it is read off the course: its
-// heights, its turns and the metres between two fences.
+// fences that will decide it, and why. Which ones is counted: scripted riders of
+// three kinds have ridden every course, and content/splits.json knows how often
+// each fence fell. Why is read off the course: its heights, its turns and the
+// metres between two fences. A course nobody has ridden goes by that alone.
 import {tr} from '../../content/text'
 import type {Course} from '../../content/courses'
 import {nameOf} from './account'
-export type Reason='double'|'water'|'turn'|'distance'|'height'|'wide'
+import {known} from './splits'
+export type Reason='double'|'water'|'turn'|'distance'|'height'|'wide'|'often'
 export type Decider={index:number,name:string,reason:Reason,why:string,weight:number}
 const {hypot,atan2,abs,min,max,sin,cos}=Math
 const bend=(a:number)=>abs(atan2(sin(a),cos(a)))
@@ -20,7 +23,7 @@ function comingTo(c:Course,i:number,from:number){
  }
  return {straight,round:round*180/Math.PI}
 }
-export function deciders(c:Course,stride:number,most=3):Decider[]{
+export function deciders(c:Course,stride:number,most=3,falls=known(c)?.[1]??''):Decider[]{
  const jumps=c.g.map((g,i)=>({g,i})).filter(({g})=>g.k&&!g.alt),high=max(...jumps.map(q=>q.g.h)),wide=max(...jumps.map(q=>q.g.k===2?0:q.g.l))
  const seen:Record<string,number>={},all:Decider[]=[]
  for(const {g,i} of jumps){
@@ -41,24 +44,36 @@ export function deciders(c:Course,stride:number,most=3):Decider[]{
   if(g.h>=high-.005&&g.k!==2)say('height',.8,tr`${g.h.toFixed(2)} metres. Nothing is higher here.`)
   if(g.l>=wide-.005&&g.l>1&&g.k!==2)say('wide',.7,tr`${g.l.toFixed(2)} metres wide. It asks for canter.`)
  }
+ const places=c.g.map((g,i)=>g.k&&!g.alt?i:-1).filter(i=>i>=0),counted=falls.length===places.length
+ // The parts of a combination are one fence for whoever rides at it.
+ const often=(i:number)=>counted?places.reduce((n,k,j)=>c.g[k].num===c.g[i].num?n+parseInt(falls[j],36)/35:n,0):0
+ if(counted)for(const {g,i} of jumps)if(g.part<2)all.push({index:i,name:g.part?String(g.num):nameOf(c,i),reason:'often',why:tr`It looks like nothing. It falls more often than most.`,weight:.35})
  // One reason for each fence, and rather three different ones than three turns.
  const taken:Decider[]=[]
  while(taken.length<most){
-  const best=all.filter(q=>!taken.some(t=>t.index===q.index)).map(q=>({q,w:q.weight*.62**(seen[q.reason]??0)+q.index*.001})).sort((a,b)=>b.w-a.w)[0]
+  const best=all.filter(q=>!taken.some(t=>t.index===q.index)).map(q=>({q,w:often(q.index)*100+q.weight*.62**(seen[q.reason]??0)+q.index*.001})).sort((a,b)=>b.w-a.w)[0]
   if(!best)break
-  taken.push(best.q);seen[best.q.reason]=(seen[best.q.reason]??0)+1
+  taken.push({...best.q,weight:best.w});seen[best.q.reason]=(seen[best.q.reason]??0)+1
  }
  return taken.sort((a,b)=>a.index-b.index)
 }
-// What she says at the gate: about the one that weighs most.
-export function advice(list:readonly Decider[],horse:string):string{
- const q=[...list].sort((a,b)=>b.weight-a.weight)[0];if(!q)return tr`Ride ${horse} forward and stay in the middle.`
- return ({
-  double:()=>tr`Come to number ${q.name} in balance, and the rest jumps itself.`,
-  water:()=>tr`At the water look at the far edge, and keep riding.`,
-  turn:()=>tr`Look for number ${q.name} while you are still in the air before it.`,
-  distance:()=>tr`Decide in front of number ${q.name} when you land, not in the middle.`,
-  height:()=>tr`Bring ${horse} to number ${q.name} on the last good stride and sit still.`,
-  wide:()=>tr`Ride to number ${q.name} as if you were late for it.`
- })[q.reason]()
+// What she says at the gate: about the one that decides most. `heard` are the
+// sentences of the last gates, newest last. She has several for each reason,
+// so that two gates in a row never sound alike.
+const words:Record<Reason,((n:string,horse:string)=>string)[]>={
+ double:[n=>tr`Come to number ${n} in balance, and the rest jumps itself.`,n=>tr`Sit up the moment you land inside number ${n}.`,n=>tr`Jump into number ${n} quietly, because the way out is what falls.`],
+ water:[()=>tr`At the water look at the far edge, and keep riding.`,()=>tr`Six strides before the water I want to see you go forward.`,()=>tr`Ride at the water as if it were half a metre wider.`],
+ turn:[n=>tr`Look for number ${n} while you are still in the air before it.`,n=>tr`Stay out in the turn to number ${n}, those two metres come back to you.`,n=>tr`Leg and hand all through the turn to number ${n}, then let go.`],
+ distance:[n=>tr`Decide in front of number ${n} when you land, not in the middle.`,n=>tr`Count to number ${n} out loud, it helps.`,n=>tr`Land, look, choose your strides to number ${n}, and stay with them.`],
+ height:[(n,horse)=>tr`Bring ${horse} to number ${n} on the last good stride and sit still.`,n=>tr`A short canter with a lot of power is what number ${n} wants.`,(n,horse)=>tr`Wait with your shoulders at number ${n}, ${horse} does the jumping.`],
+ wide:[n=>tr`Ride to number ${n} as if you were late for it.`,n=>tr`Keep the leg on over number ${n}, it is the back rail that falls.`,n=>tr`Open the canter six strides before number ${n}.`],
+ often:[n=>tr`Nobody talks about number ${n}, and it keeps falling.`,n=>tr`Ride number ${n} as carefully as the big ones.`,n=>tr`Do not rest at number ${n}.`]
+}
+export type Spoken={id:string,text:string}
+export function advice(list:readonly Decider[],horse:string,heard:readonly string[]=[]):Spoken{
+ const q=[...list].sort((a,b)=>b.weight-a.weight)[0];if(!q)return {id:'none',text:tr`Ride ${horse} forward and stay in the middle.`}
+ // The one that was said longest ago, or never.
+ const all=words[q.reason].map((say,k)=>({id:q.reason+k,say})),old=(id:string)=>heard.lastIndexOf(id)
+ const best=all.reduce((a,b)=>old(b.id)<old(a.id)?b:a)
+ return {id:best.id,text:best.say(q.name,horse)}
 }

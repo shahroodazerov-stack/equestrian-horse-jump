@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {Matrix4,PerspectiveCamera,SkinnedMesh,Triangle,Vector3} from 'three'
-import {visit,coursesAt} from '../content/circuit'
+import {challengeBefore} from './fixtures/earlier/challenge'
 import {paceSections,Pace} from '../content/pace'
 import {Run} from '../web/run'
 import {empty} from '../web/sim'
@@ -68,7 +68,7 @@ function hockPoint(horse:SkinnedMesh,side:number){
 for(const level of ['compact','regular','cinematic']){
  const low=level==='compact'
  const scene=await mare(low)
- const c=visit(coursesAt(0)[3],0,0,false)
+ const c=challengeBefore(0,0,false)
  const run=new Run(wasm,c,0,0),zones=paceSections(c)
  const actor=pair(scene,0,c.mode,low,c)
  const {horse,bones,tail}=actor
