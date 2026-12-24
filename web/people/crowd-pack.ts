@@ -27,7 +27,7 @@ export const unit=6000,shift=2000
 const root=Math.SQRT2
 async function inflate(b:Uint8Array){return new Uint8Array(await new Response(new Blob([b as BlobPart]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer())}
 // A turn in 32 bits: which part is the largest, and the other three.
-function turnsOf(view:DataView,from:number,n:number){
+export function turnsOf(view:DataView,from:number,n:number){
  const turns=new Float32Array(n*4)
  for(let i=0;i<n;i++,from+=4){
   const w=view.getUint32(from,true),big=w>>>30,v=[w>>>20&1023,w>>>10&1023,w&1023].map(q=>(q/1023-.5)*root)
