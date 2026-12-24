@@ -4,7 +4,7 @@ import {stops,tracks,visit} from '../../content/circuit'
 import type {Conditions} from '../../web/light/conditions'
 import {forecast,dry} from '../../web/light/conditions'
 import {moodOf,moods,type Mood} from '../../web/light/moods'
-import {mistHaze} from '../../web/light/skies'
+import {frontOf,mistHaze} from '../../web/light/skies'
 import {afterTurn,mixMood} from '../../web/light/turn'
 import {ShaderChunk} from 'three'
 import {plateFor,rigFor,shareDiffuse} from '../../web/photo-sky'
@@ -17,7 +17,7 @@ for(const [site,s] of stops.entries())for(const evening of [false,true]){
  // A dry record and no record are the same picture.
  assert.equal(plateFor(at(site,evening,dry)),plate);assert.deepEqual(rigFor(at(site,evening,dry)),rig)
  const rain=at(site,evening,like({rain:.6,wet:.8,cloud:1})),grey=at(site,evening,like({cloud:.9})),passed=at(site,evening,like({wet:.6,cloud:.5}))
- assert.equal(plateFor(rain),30);assert.equal(plateFor(grey),31);assert.equal(plateFor(passed),evening?32:30)
+ assert.equal(plateFor(rain),30);assert.equal(plateFor(grey),31);assert.equal(plateFor(passed),evening?32:frontOf(bare).plate)
  assert.ok(rigFor(rain).sun<.2&&rigFor(grey).sun<.6,'no sun through a closed sky')
  assert.ok(rigFor(passed).sun>3,'after the shower the sun is back')
  // Rain takes away the view, but where haze is the mood of the place there is little left to take.

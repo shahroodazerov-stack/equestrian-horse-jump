@@ -128,18 +128,23 @@ const routes={
 Object.assign(routes,{'The week':['found','stable','yard-week'],'The week that was':['found','stable','yard-week','week-turn'],
  'The stud book':['found','stable','yard-stud'],'The field':['found','stable','yard-field-page'],'Other fields':['found','stable','yard-field-page','field-others'],'A youngster':['found','stable','yard-field-page','field-others','field-buy']})
 Object.assign(routes,{'A light in the box':['foaled','stable','yard-night'],'The name of a foal':['foaled','stable','yard-night','night-on']})
-// Another save: a mare has foaled this week, and there is a light in her box.
-const born=JSON.parse(spawnSync('node_modules/.bin/tsx',['tools/yard/foaled.ts'],{encoding:'utf8',maxBuffer:1e8}).stdout)
-async function foaled(p){
- if(!await p.evaluate(()=>window.founded==='foal')){
+Object.assign(routes,{'The grey picture':['scanned','stable','yard-wait','wait-seek'],'Filly or colt':['asked','stable','yard-wait'],'Who sits up':['watched','stable','yard-wait'],'Who sat up':['watched','stable','yard-wait','wait-by-you'],
+ 'The morning after':['scanned','stable','yard-morning'],'A letter':['scanned','stable','yard-letters']})
+// Other saves: a mare has foaled this week and there is a light in her box, or
+// she is two, ten or forty-six weeks in foal.
+const saved=(file,...more)=>JSON.parse(spawnSync('node_modules/.bin/tsx',['tools/yard/'+file,...more],{encoding:'utf8',maxBuffer:1e8}).stdout)
+const saves={foaled:['foaled.ts'],scanned:['waited.ts','2'],asked:['waited.ts','10'],watched:['waited.ts','46']},read_={}
+async function foaled(p,which='foaled'){
+ const born=read_[which]??=saved(...saves[which])
+ if(which==='watched'||!await p.evaluate(which=>window.founded===which,which)){
   await p.evaluate(disk=>new Promise((done,no)=>{const q=indexedDB.open('stride_athens');q.onerror=no;q.onsuccess=()=>{const tx=q.result.transaction('progress','readwrite'),s=tx.objectStore('progress');s.clear();s.put(disk,'now');tx.oncomplete=()=>{q.result.close();done()};tx.onerror=no}}),born)
-  await p.reload();await p.waitForSelector('.home');await p.evaluate(()=>{window.founded='foal'})
+  await p.reload();await p.waitForSelector('.home');await p.evaluate(which=>{window.founded=which},which)
  }
  await hub(p)
 }
 async function visit(p,path){
  for(let i=0;i<9&&!await p.locator('.home').count();i++){await p.keyboard.press('Escape');await p.waitForTimeout(30)}
- for(const a of path){await (a==='else'?hub(p):a==='found'?found(p):a==='foaled'?foaled(p):act(p,a));await p.waitForTimeout(40)}
+ for(const a of path){await (a==='else'?hub(p):a==='found'?found(p):saves[a]?foaled(p,a):act(p,a));await p.waitForTimeout(40)}
  await p.waitForTimeout(240)
 }
 try{
@@ -226,7 +231,7 @@ try{
   await visit(p,['foaled','stable','yard-night','night-on']);const name=await p.locator('#foalname').inputValue();assert.ok(name.length>2,'A name is suggested');await plate(p,'The name of a foal')
   await p.locator('#foalname').focus();await p.keyboard.press('Enter');assert.match(await p.locator('.night .lines').innerText(),new RegExp('^'+name),'Enter in the field is enough')
   await p.keyboard.press('Escape');await p.waitForSelector('.yard.box');assert.equal(await p.locator('[data-act=yard-night]').count(),0,'No light when everybody has a name')
-  await p.reload();await p.waitForSelector('.home');await p.evaluate(()=>{window.founded='foal'});await visit(p,['foaled','stable']);assert.equal(await p.locator('[data-act=yard-night]').count(),0,'The name is saved')
+  await p.reload();await p.waitForSelector('.home');await p.evaluate(()=>{window.founded='foaled'});await visit(p,['foaled','stable']);assert.equal(await p.locator('[data-act=yard-night]').count(),0,'The name is saved')
   for(let i=0;i<9&&!await p.locator('.home').count();i++){await p.keyboard.press('Escape');await p.waitForTimeout(30)}
   console.log('Keyboard: menu, settings, rebinding and reset, a week written in the yard, and a foal with a name')
   await p.context().close()

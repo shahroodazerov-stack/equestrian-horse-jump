@@ -1,6 +1,9 @@
 import type {Conditions} from '../web/light/conditions'
 export type P=[number,number]
-export type Gate={p:P,d:P,w:number,h:number,l:number,k:number,num:number,part:number,alt:number,style:number}
+export type Gate={p:P,d:P,w:number,h:number,l:number,k:number,num:number,part:number,alt:number,style:number,
+ // A corner, from version 24 of the riding on: 1 is a point on the left flag and the full
+ // depth l on the right one, -1 the other way round. In between the point is blunter.
+ corner?:number}
 // Who rides, when that is not one of the three stock pairs: the look of the
 // horse, the figure in the saddle, and the names on the start list.
 export type Entry={mount:number,rider:number,name:string,team:string,horse:string}

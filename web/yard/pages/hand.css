@@ -1,0 +1,9 @@
+body.in-flank{background:#0a0705}
+body.in-flank #behind{visibility:hidden}
+body.in-flank canvas#arena{transition:opacity .8s}
+.yard.flank:before{height:32vh;background:linear-gradient(0deg,#070403d4,#07040370 45%,transparent)}
+.yard.flank .said{bottom:calc(3.6vh + 3.9rem);max-width:46rem;margin-inline:auto;text-wrap:balance;font:500 1.42rem/1.42 var(--serif)}
+.yard.flank footer{justify-content:flex-end}
+body.hc .flank .said{background:#000}
+@media(max-width:700px) and (max-aspect-ratio:5/4),(max-aspect-ratio:19/20){.yard.flank .said{bottom:calc(3.6vh + 4.2rem);font-size:1.18rem}}
+@media(max-height:480px) and (min-aspect-ratio:19/20){.yard.flank .said{bottom:calc(3.6vh + 3rem);font-size:1.06rem}}

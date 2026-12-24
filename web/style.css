@@ -136,7 +136,7 @@ details p{margin-bottom:.6em}
 .career.full{--flap:min(78rem,88vw)}
 .career .sheet{font-size:.94rem;padding-right:2.4rem}
 .sheet select{width:8.8em}
-.career:has(.found){--flap:min(64rem,74vw)}
+.career:has(.founding){--flap:min(64rem,74vw)}
 /* Two columns need room for both. With large text there is none. */
 .wide:not(.arrive,:has(.minimap)) .sheet>.body{container-type:inline-size}
 @container (max-width:50rem){.duo.duo,.ranked.ranked{grid-template-columns:minmax(0,1fr)}}

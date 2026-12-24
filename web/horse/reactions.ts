@@ -171,7 +171,7 @@ export function state(t:number,empty:number,hot:number,hand=.3):Part{
 
 // ---- What is going on now ----------------------------------------------------------
 const lists=['ears','curl','rest'] as const
-function add(m:Mood,p:Part,w=1){
+export function add(m:Mood,p:Part,w=1){
  if(w)for(const k in p){
   const v=p[k as keyof Mood]
   if(Array.isArray(v))(m[k as typeof lists[number]]).forEach((_,i,a)=>{a[i]+=w*v[i]})

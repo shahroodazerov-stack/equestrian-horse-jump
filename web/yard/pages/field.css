@@ -4,6 +4,34 @@
 .meadow header h2{font-size:2.7rem}
 .meadow header{width:max-content;max-width:100%;background:var(--plate);padding:.6rem 1rem}
 .meadow .pickets{flex:1;min-height:0;display:grid;grid-template-columns:20.5rem minmax(0,43rem);gap:1.6rem;align-items:end;justify-content:space-between;padding:1.1rem 0 .8rem}
+.meadow:not(.others) .pickets{grid-template-columns:9.3rem minmax(0,1fr) minmax(0,26.5rem);gap:1.3rem;padding:.6rem 0 .9rem}
+/* As soon as the real field is there the photograph goes, and what is left of
+   the page lies at the edges: the post you lean on, a paper, a row of names. */
+body.in-meadow{background:#57683c}
+body.in-meadow #behind{visibility:hidden}
+body.in-meadow canvas#arena{transition:opacity .7s}
+/* The paper covers the right side, so the middle of the picture moves over. */
+@media (min-aspect-ratio:11/10){body.in-meadow canvas#arena{transform:translateX(-6%) scale(1.12)}}
+/* Upright the paper lies over the lower half, and the horse would stand behind it. */
+@media (max-aspect-ratio:11/10){body.in-meadow canvas#arena{transform:translateY(-24%)}}
+.meadow .open_{align-self:end;justify-self:center;display:grid;justify-items:center;gap:.5rem;padding-bottom:.2rem;pointer-events:none}
+.meadow .open_ .callme{pointer-events:auto;color:#fff;background:var(--plate);padding:.4em .8em;font-weight:560;visibility:hidden}
+body.meadow-live .meadow .open_ .callme{visibility:visible}
+.meadow .open_ .outsays{max-width:30rem;color:#fff;background:var(--plate);padding:.5em .9em;font-size:1.1rem;line-height:1.36;font-weight:500;opacity:0;transition:opacity .4s}
+.meadow .open_ .outsays.on{opacity:1}
+/* The names stand at the foot of the picture, and beside them the paper hangs
+   down to the edge, so that nothing that can be pressed is folded away. */
+.meadow.cover>.herd{display:flex;align-items:stretch;gap:.15rem;flex:none;max-width:calc(100% - 28.2rem);align-self:flex-start;overflow-x:auto;overflow-y:hidden;padding:.35rem .4rem .4rem}
+.meadow.cover>.herd h4{align-self:center;padding:0 .5rem 0 .8rem;font-size:.95rem;white-space:nowrap}
+.meadow.cover>.herd h4:first-child{padding:0 .5rem 0 .5rem}
+.meadow.cover>.herd button{flex:none;width:auto;padding:.38rem 1.9rem .44rem .75rem}
+.meadow .pickets>.post{align-self:end;height:min(100%,27rem);}
+.meadow:not(.others) .card{grid-template-columns:minmax(0,1fr);min-height:0;align-self:end;max-height:calc(100% + 5.2rem);margin-bottom:-5.2rem}
+.meadow:not(.others) .card h3{font-size:2rem}
+.meadow:not(.others) .text{padding:1.3rem 1.5rem 1rem 1.6rem}
+.meadow:not(.others) .card.known{display:block;padding-right:0}
+.meadow:not(.others) .known .print{float:right;width:7.6rem;height:9.6rem;margin:1.2rem 1.3rem .4rem .8rem}
+.meadow:not(.others) .known .text{display:block}
 .meadow .herd{align-self:end;max-height:100%;overflow:auto;scrollbar-width:none;padding:.75rem .7rem .9rem}
 .meadow .herd h4{padding:.7rem .7rem .25rem;font-size:.98rem;font-weight:700;font-stretch:82%;line-height:1.1;color:var(--white)}
 .meadow .herd h4:first-child{padding-top:.2rem}
@@ -74,6 +102,12 @@ body.hc .meadow .herd :is(small,b,button,h4){color:#fff}
 body.hc .meadow .herd .here,body.hc .meadow .herd .here :is(small,b,em){color:#000}
 body.hc .meadow .post{background:#000}
 @media (max-height:520px) and (min-aspect-ratio:11/10){
+ .meadow:not(.others) .pickets{grid-template-columns:0 minmax(0,1fr) minmax(0,21rem);gap:0}
+ .meadow .pickets>.post{visibility:hidden}
+ .meadow.cover>.herd{margin:0;max-width:calc(100% - 21.8rem)}
+ .meadow.cover>.herd h4{display:none}
+ .meadow:not(.others) .card{height:auto;max-height:calc(100% + 3.6rem);margin-bottom:-3.6rem}
+ .meadow:not(.others) .known .print{display:none}
  .meadow.cover{padding:.5rem .9rem .3rem}
  .meadow header{position:absolute}
 .meadow header h2{font-size:2.7rem}
@@ -96,9 +130,18 @@ body.hc .meadow .post{background:#000}
 }
 @media (max-aspect-ratio:11/10){
  .meadow.cover{padding:.9rem .7rem .5rem;background-size:auto 100%}
-.meadow header h2{font-size:2.7rem}
-.meadow header{width:max-content;max-width:100%;background:var(--plate);padding:.6rem 1rem}
- .meadow .pickets{display:flex;flex-direction:column;align-items:stretch;gap:.7rem;padding:.6rem 0 .3rem;justify-content:flex-end}
+ .meadow header h2{font-size:1.9rem}
+ .meadow .pickets .primary{white-space:normal}
+ .meadow .pickets,.meadow:not(.others) .pickets{display:flex;flex-direction:column;align-items:stretch;gap:.7rem;padding:.6rem 0 .3rem;justify-content:flex-end}
+ .meadow .pickets>.post{display:none}
+ .meadow .open_{justify-self:auto;align-self:center;margin-top:auto}
+ .meadow.cover>.herd{max-width:none;align-self:stretch}
+ .meadow.cover>.herd h4{display:none}
+ .meadow:not(.others) .card{order:0;margin-block:0;max-height:58%}
+ .meadow .card .primary{max-width:100%;white-space:normal;text-align:left}
+ .meadow:not(.others) .known .print{width:5.6rem;height:7rem}
+ .meadow:not(.others) .card h3{font-size:1.6rem}
+ .meadow:not(.others) blockquote{font-size:1.06rem;margin-top:.5rem}
  .meadow .herd{display:flex;align-self:stretch;flex:none;overflow-x:auto;padding:.3rem;max-height:none}
  .meadow .herd h4{display:none}
  .meadow .herd button{flex:none;width:auto;min-width:9.6rem;padding-right:1.9rem}

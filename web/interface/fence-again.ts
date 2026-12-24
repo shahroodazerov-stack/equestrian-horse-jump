@@ -6,6 +6,7 @@
 import type {Ride} from '../vault'
 import type {RideEvent} from '../sim'
 import {Happens} from '../../content/ride-events'
+import type {Things} from '../ride/core'
 import {again as takeUp,type Run} from '../run'
 import {runUp} from './account'
 import {peek,rideFrom} from './lesson-again'
@@ -32,11 +33,11 @@ export class FenceLoop{
  private since=0     // when it was said
  // `n` counts the jumps of the round as the report does. `live` is a round that
  // is only held and goes on afterwards.
- constructor(wasm:WebAssembly.Module,ride:Ride,n:number,private horse:string,readonly live=false){
+ constructor(wasm:WebAssembly.Module,ride:Ride,n:number,private horse:string,readonly live=false,ring?:Things){
   const all=round(ride),at=all[n]
   this.first=at;this.index=at.index;this.fence=at.fence
   const goal=at.lift?.tick??at.tick
-  this.run=takeUp(wasm,ride,Math.max(1,goal-3*second))
+  this.run=takeUp(wasm,ride,Math.max(1,goal-3*second),ring)
   this.k=place(this.run,all,at)
   this.own=this.run.follow
   this.back()

@@ -1,6 +1,6 @@
 import {say,tr} from '../../../content/text'
 import {liveCore} from '../../riding-core'
-import {Session,advance,create,disciplines,order,placeOf,programs} from '../../competition'
+import {Session,advance,create,disciplines,order,placeOf,programs,stagesOf} from '../../competition'
 import {clip} from '../../mesh'
 import {Run} from '../../run'
 import {announce,btn,choice,panel,row,tabs,ui} from '../../ui'
@@ -19,7 +19,7 @@ export function selectProgram(){
 }
 export function standings(q:Session){
  const ranked=order(q),p=ranked.find(a=>a.player)!,place=placeOf(q,ranked,p)
- return `<div><span class="tag">${tr`Individual · ${p.out?tr`Not advancing`:tr`${place} of ${ranked.filter(a=>!a.out).length}`}`}</span><p>${say(q.reason)}</p>${p.results.length?'<div class="stages">'+p.results.map((value,i)=>'<div><span class="tiny">'+programs.find(a=>a.id===q.id)!.stages[i].name+'</span><strong>'+(value.status===1?value.score.toFixed(2)+(q.id==='dress'?'%':''):endings[value.status])+'</strong></div>').join('')+'</div>':''}${table([tr`Place`,tr`Rider`,tr`Team`,tr`Total`],ranked.map((a,i)=>`<tr class="${a.player?'me':''}"><td>${a.out?'':placeOf(q,ranked,a)}</td><td>${teamFlag(a.team)}${rider(a.name)}</td><td>${a.team}</td><td>${a.total.toFixed(2)}${q.id==='dress'?'%':''}</td></tr>`),tr`Individual standings`)}${(q.teams.length?`<span class="tag">${tr`Teams · ${q.id==='event'&&q.stage>=3||q.ended?'Final':tr`Provisional`}`}</span><p>${tr`Three counting scores per nation. Your team’s omitted scores are from ${q.teams.find(t=>t.team===p.team)?.drop.join(', ')||tr`no riders`}.`}</p>${table([tr`Place`,tr`Team`,tr`Total`,tr`Counting riders`],q.teams.map((t,i)=>`<tr class="${t.team===p.team?'me':''}"><td>${t.total>=99999?'—':1+q.teams.findIndex(a=>Math.abs(a.total-t.total)<.001)}</td><td>${teamFlag(t.team)}${t.team}</td><td>${t.total>=99999?tr`Incomplete`:t.total.toFixed(2)}</td><td>${t.names.join(' · ')}</td></tr>`),tr`Team standings`)}`:'')}</div>`
+ return `<div><span class="tag">${tr`Individual · ${p.out?tr`Not advancing`:tr`${place} of ${ranked.filter(a=>!a.out).length}`}`}</span><p>${say(q.reason)}</p>${p.results.length?'<div class="stages">'+p.results.map((value,i)=>'<div><span class="tiny">'+stagesOf(q)[i].name+'</span><strong>'+(value.status===1?value.score.toFixed(2)+(q.id==='dress'?'%':''):endings[value.status])+'</strong></div>').join('')+'</div>':''}${table([tr`Place`,tr`Rider`,tr`Team`,tr`Total`],ranked.map((a,i)=>`<tr class="${a.player?'me':''}"><td>${a.out?'':placeOf(q,ranked,a)}</td><td>${teamFlag(a.team)}${rider(a.name)}</td><td>${a.team}</td><td>${a.total.toFixed(2)}${q.id==='dress'?'%':''}</td></tr>`),tr`Individual standings`)}${(q.teams.length?`<span class="tag">${tr`Teams · ${q.id==='event'&&q.stage>=3||q.ended?'Final':tr`Provisional`}`}</span><p>${tr`Three counting scores per nation. Your team’s omitted scores are from ${q.teams.find(t=>t.team===p.team)?.drop.join(', ')||tr`no riders`}.`}</p>${table([tr`Place`,tr`Team`,tr`Total`,tr`Counting riders`],q.teams.map((t,i)=>`<tr class="${t.team===p.team?'me':''}"><td>${t.total>=99999?'—':1+q.teams.findIndex(a=>Math.abs(a.total-t.total)<.001)}</td><td>${teamFlag(t.team)}${t.team}</td><td>${t.total>=99999?tr`Incomplete`:t.total.toFixed(2)}</td><td>${t.names.join(' · ')}</td></tr>`),tr`Team standings`)}`:'')}</div>`
 }
 export function drawList(){
  const q=app.round!
@@ -52,7 +52,7 @@ export function salute(){
  const q=app.disk.session!,p=entrant(q,q.horse),program=programs.find(k=>k.id===q.id)!
  const rank=finalRank(q),name=rank===Infinity?tr`Incomplete`:(['',tr`Gold`,tr`Silver`,tr`Bronze`][rank]||tr`Place ${rank}`)
  page('salute','standings')
- const venue=program.stages.at(-1)!
+ const venue=stagesOf(q).at(-1)!
  const still=new Run(liveCore(venue.mode),venue,q.horse,1)
  app.ceremony=still.s.slice()
  app.ceremony[1]=venue.mode===1?0:5;app.ceremony[2]=venue.mode===1?30:-21;app.ceremony[3]=-.23
@@ -84,7 +84,7 @@ on('new*',id=>pick(programs[id].stages[0],'comp',false,create(programs[id].id,ap
 on('resume',()=>{
 if(!app.disk.session)return
  let q=structuredClone(app.disk.session)
- if(!q.ended)pick(programs.find(p=>p.id===q.id)!.stages[q.stage],'home',false,q)
+ if(!q.ended)pick(stagesOf(q)[q.stage],'home',false,q)
 })
 onScreen('comp',{open:selectProgram})
 onScreen('draw',{open:drawList})

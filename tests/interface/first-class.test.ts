@@ -29,7 +29,7 @@ assert.equal(starters(50).length,11)
 function rides(c:Course,line:boolean,n:number){
  const help=packAssists(presets.club),out:{done:boolean,score:number,time:number,place:number}[]=[]
  for(let k=0;k<n;k++){
-  const b=new Beginner(100+k),run=new Run(wasm,c,0,help,0,0,undefined,{version:23,mount:{...neutral,...traitsOf(0)},ground:groundOf(c)}),s=run.s
+  const b=new Beginner(100+k),run=new Run(wasm,c,0,help,0,0,undefined,{version:24,mount:{...neutral,...traitsOf(0)},ground:groundOf(c)}),s=run.s
   b.input.ups=()=>Math.max(1,3-s[5]);b.input.halted=()=>s[4]<.3;b.input.reverses=()=>true
   while(!run.finished&&s[0]<120*240){
    const near=approach(c,s)

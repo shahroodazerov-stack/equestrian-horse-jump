@@ -129,7 +129,9 @@ export function hairMaterial(o:Options){
    }`}
    vec3 dye=mix(rootTone,tipTone,smoothstep(.25,1.05,along))*(.55+.95*st.r)*(.8+.4*lockOf.r);
    ${o.pied?'dye=mix(dye,vec3(.50,.465,.41)*(.62+.8*st.r)*(.86+.28*lockOf.r),smoothstep(-.02,.03,bare_+.05*(st.r-.5)));':''}
-   ${o.own?'dye=vColor.rgb*(.34+1.3*dot(vColor.rgb,vec3(.3,.6,.1)));dye*=.62+.85*st.r;diffuseColor.rgb=vec3(1.);':''}
+   // At the edge of a thin strand the colour is carried on past its end and falls below nought.
+   // A power of that is no number, and the picture had black squares there.
+   ${o.own?'dye=max(vColor.rgb,vec3(0.));dye*=.34+1.3*dot(dye,vec3(.3,.6,.1));dye*=.62+.85*st.r;diffuseColor.rgb=vec3(1.);':''}
    ${o.scalp?`if(lockOf.a>.5){
     vec2 k_=lockAt*vec2(.9,34.);k_=vec2(k_.x+k_.y,k_.x-k_.y);vec2 e_=abs(fract(k_)-.5),y_=fwidth(k_);
     float net=max(smoothstep(.5-.05-y_.x,.5,e_.x)*min(1.,.1/y_.x),smoothstep(.5-.05-y_.y,.5,e_.y)*min(1.,.1/y_.y));dye*=1.-.6*net;
@@ -185,6 +187,13 @@ export function hairMaterial(o:Options){
  m.customProgramCacheKey=()=>'hair-'+[!!o.own,!!o.solid,!!o.scalp,!!o.sway,!!o.fine,...(o.pied?['pied']:[]),...(o.strand?['strand'+[o.strand.last,o.strand.scale,!!o.strand.ribbon]]:[])].join()
  return m
 }
+// The hair of a rider far away, as one of the pieces of web/people/suit.ts: the same strands
+// and the same hairline, without the light inside each hair.
+export function hairFromAfar(root:T.Color,tip:T.Color){
+ return {rough:.62,sheen:.25,sheenRough:.45,sheenTone:tip.clone(),uniforms:{strandMap:{value:strandMap()},rootTone:{value:root},tipTone:{value:tip}},pars:'uniform sampler2D strandMap;uniform vec3 rootTone,tipTone;vec3 st;',colour:`
+  st=texture2D(strandMap,at).rgb;float own_=texture2D(strandMap,vec2(at.x,.22)).r;if(trim.g<.04+.92*mix(clamp((own_-.2)*1.7,0.,1.),.5,.6))discard;
+  diffuseColor.rgb=mix(rootTone,tipTone,smoothstep(.25,1.05,trim.g))*(.55+.95*st.r)*(.8+.4*trim.r);`}
+}
 // The shadow pass needs the same gaps.
 export function hairDepth(own=false){
  const d=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide})
@@ -220,9 +229,10 @@ export function single(color:T.ColorRepresentation){
     transformed+=normal*max(0.,half_*.8-own_);share=vec2(min(1.,own_/(half_*.8))*smoothstep(.0016,.0006,half_),color.g);
    }`).replace('#include <project_vertex>',`#include <project_vertex>
    if(share.x<.04)gl_Position=vec4(0.,0.,-2.,1.);`)
-  shader.fragmentShader='varying vec2 share;\n'+shader.fragmentShader.replace('#include <map_fragment>','diffuseColor.a=share.x*(1.-.55*share.y);diffuseColor.rgb*=1.+.7*share.y;')
+  // A hair is no mirror at a flat angle: with the sun beside it, it stood there as a white dot.
+  shader.fragmentShader='varying vec2 share;\n'+shader.fragmentShader.replace('#include <map_fragment>','diffuseColor.a=share.x*(1.-.55*share.y);diffuseColor.rgb*=1.+.7*share.y;').replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\n material.specularColor*=.5;material.specularF90*=.12;')
  }
- m.customProgramCacheKey=()=>'single-hair'
+ m.customProgramCacheKey=()=>'single-hair-2'
  return m
 }
 export function crest(root:T.Object3D,horse:T.SkinnedMesh,look:Horse,plaited:boolean,bonnet:boolean,low=true){
@@ -240,21 +250,21 @@ export function crest(root:T.Object3D,horse:T.SkinnedMesh,look:Horse,plaited:boo
  }
  const fine=add('whiskers',single(pale?0xa89f95:0x3d3029));if(fine)fine.castShadow=false
  if(plaited){
-  add('plaits',hairMaterial({root:dye.clone().multiplyScalar(1.15),tip:end.clone().lerp(dye,.6),solid:true,pied}),!bonnet)
+  add('plaits',hairMaterial({root:dye.clone().multiplyScalar(1.15),tip:end.clone().lerp(dye,.6),solid:true,gloss:.7,pied}),!bonnet)
   add('thread',new T.MeshStandardMaterial({color:pale?0xb9b4aa:0x231d1a,roughness:1}),!bonnet)
   const stray=add('wisps',single(dye.clone().lerp(end,.35)),!bonnet);if(stray)stray.castShadow=false
   return {mane,plaited,set:()=>{}}
  }
  // Where every detail is drawn, a loose mane hangs hair by hair.
- if(!low&&look.mane!=='hogged'&&horse.geometry.attributes.skinIndex){
+ if(!low&&horse.geometry.attributes.skinIndex){
   const body=coat(look.coat).hair,palette=body.tail.map(h=>new T.Color(h)),streak=new T.Color(body.streak),bare=new T.Color().setRGB(.50,.465,.41),patches=pied?patchesOf(pied):[]
-  const long=look.mane==='long',hairy=maneStrands(mane,horse,long?'long':'pulled',!bonnet,{at(i,kind,x,y,z,r){
+  const long=look.mane==='long',brush=look.mane==='hogged',hairy=maneStrands(mane,horse,long?'long':brush?'hogged':'pulled',!bonnet&&!brush,{at(i,kind,x,y,z,r){
    // The mane of a coloured horse is white where it grows from white skin.
    if(patches.length&&kind!==1&&!patches.some(q=>Math.hypot(x-q.x,y-q.y,z-q.z)<q.w)){const t=.75+.35*r();return [bare.clone().multiplyScalar(t*.8),bare.clone().multiplyScalar(t)]}
-   const a=palette[i%palette.length].clone().lerp(dye,.35).lerp(streak,.22*r()**2).multiplyScalar(.62+.36*r())
+   const a=palette[i%palette.length].clone().lerp(dye,.35).lerp(streak,.22*r()**2).multiplyScalar((.62+.36*r())*(brush?1.7:1))
    return [a,a.clone().lerp(new T.Color(tip),(pale?.35:.22)*(.5+r()))]
   // Nobody pulls the mane of a heavy horse with hair on its heels as short.
-  }},long?1:1+1.1*bodyOf(horse.skeleton).feather)
+  }},long||brush?1:1+1.1*bodyOf(horse.skeleton).feather)
   return {mane,plaited,set:(t:number,speed:number,sweep:number,_touch:number)=>hairy.set(t,speed,sweep)}
  }
  const mat=hairMaterial({root:dye,tip:end,sway,pied}),depth=hairDepth(),styles={pulled:['mane','forelock'],long:['long','lock'],hogged:['hogged']} as Record<string,Part[]>

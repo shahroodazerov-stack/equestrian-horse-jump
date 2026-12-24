@@ -12,6 +12,7 @@ import {notify} from '../app/ride/hud'
 import {pause,practise,resume} from '../app/ride/ride'
 import {app,motion} from '../app/state'
 import {coreOf} from '../riding-core'
+import {Core} from '../ride/core'
 import type {Run} from '../run'
 import {carried} from '../stride'
 import {announce} from '../ui'
@@ -36,11 +37,10 @@ export function rideFence(ride:Ride,n:number,live=false){
  if(!mayFence(ride)||!round(ride)[n])return
  held=live?{run:app.run,steps:app.pausedSteps.slice(),streak:app.streak,target:app.target,ghost:app.ghost,cam:app.cam}:undefined
  if(!live)sum=undefined
- loop=new FenceLoop(coreOf(ride.version),ride,n,entryName(ride.c,ride.horse),live)
- breath=0;practise(loop.run,ride.c,ride.horse)
+ breath=0;practise(()=>(loop=new FenceLoop(coreOf(ride.version),ride,n,entryName(ride.c,ride.horse),live,app.view.things)).run,ride.c,ride.horse)
  html=goal=''
  // It counts for nothing, and that is said once.
- if(!said){said=true;notify(tr`Fence ${loop.fence} again. Practice.`,3.2)}
+ if(!said){said=true;notify(tr`Fence ${loop!.fence} again. Practice.`,3.2)}
 }
 function back(alone=false){
  if(!loop)return
@@ -125,7 +125,8 @@ export function fenceRow():{act:string,name:string}|undefined{
  return all.length?{act:'fence-last',name:tr`Ride fence ${all.at(-1)!.fence} again`}:undefined
 }
 on('fence*',n=>rideFence(app.lastResult,n))
-on('fence-last',()=>rideFence(app.run.rec,round(app.run.rec).length-1,true))
+// A round that is still going on has not written down yet what he went round.
+on('fence-last',()=>{const {rec,sim}=app.run;rideFence(sim instanceof Core?{...rec,things:sim.minded}:rec,round(rec).length-1,true)})
 on('fence-more',()=>back())
 on('fence-out',()=>out())
 on('fence-round',()=>whole())

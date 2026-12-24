@@ -4,7 +4,7 @@ import {standardArms} from './standards'
 import {luminaires,hallRoof} from './palexpo'
 import {barrelFrame,cupola} from './glass-roof'
 import {lunette,palaisArcade} from './grand-palais'
-import {passage} from './passage'
+import {passage,wayIn} from './passage'
 import {glazing,pane} from './glazing'
 import {pressLip} from './arena-light'
 import * as T from 'three'
@@ -154,30 +154,6 @@ function pavilion(st:T.Group){
  box(g,pearl,0,14.95,-18.9,56.7,.3,6.6)
 }
 
-// Open ends of the collecting ring stay clear for both directions of entry.
-// A stair on each flank leads up to the officials' glass-fronted booth.
-function officials(st:T.Group,trim:number,gold:number){
- const g=group(st,0,0,-16)
- box(g,ink,0,3.52,-3,34,7.04,6)
- for(let i=-4;i<=4;i++){
-  const x=i*3.71
-  pane(g,i%3?windowBlue:0x496775,x,5.53,.04,3.6,2.71,.16)
-  box(g,ivory,x,5.43,.17,.082,2.81,.1)
-  box(g,ivory,x,6.32,.18,3.66,.064,.11)
-  box(g,trim,x,3.54,.18,3.7,1.21,.29)
- }
- box(g,gold,0,3.02,.36,34.2,.26,.12)
- box(g,pearl,0,7.61,-1.91,36,.28,9.6).rotation.x=-.073
- box(g,pearl,0,7.92,2.86,36,.34,.17)
- for(let x=-16;x<=16;x+=4)rod(g,ivory,V(x,3,.4),V(x,7.83,2.66),.113,.086,6)
- for(const j of [-1,1]){
-  for(let i=0;i<19;i++)box(g,stone,j*(17.11+i*.32),1.51-i*.079,-1.03,.33,3.02-i*.158,2.32)
-  for(const z of [-2.17,.13]){
-   span(g,ivory,j*17,3.88,j*23,.94,z,.072,.088)
-   for(let i=0;i<7;i++)box(g,ivory,j*(17+i),3.42-i*.49,z,.074,.92,.08)
-  }
- }
-}
 function winterGarden(root:T.Group,glass:boolean){
  const panes=group(root)
  if(glass){barrelFrame(root,panes);cupola(root,panes)}
@@ -211,7 +187,7 @@ export function architecture(sc:T.Scene,site:number,night:boolean,entry=-30){
  for(let side=0;side<4;side++){
   const long=!!(side%2),w=long?60:45,d=long?45:60,a=side*PI/2
   const g=group(root,-d*sin(a),0,-d*cos(a));g.rotation.y=a
-  if(side===2&&!glass&&!hall)officials(g,trim,gold)
+  // In the open the forecourt of the place stands here: web/arena/forecourt.ts.
   if(scene==='athens'){
    if(side===3){
     pavilion(g)
@@ -224,7 +200,7 @@ export function architecture(sc:T.Scene,site:number,night:boolean,entry=-30){
    loges(g,side)
    standardArms(g,side)
   }
-  if(side===2&&site!==0)passage(g,entry,trim,gold,['iron','villa','royal','alpine'].includes(scene))
+  if(side===2)glass||hall?passage(g,entry,trim,gold,['iron','villa','royal','alpine'].includes(scene)):wayIn(g,entry,site)
  }
  glazing(sc,root,night,glass||hall)
  bake(root,true,44)

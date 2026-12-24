@@ -24,6 +24,12 @@ export function sheet(canvas:HTMLCanvasElement,c:Course,s?:Float32Array,full=fal
  const scale=Math.min(w/size[0],h/size[1])
  return {unit,w,h,scale,px:(x:number)=>w*.5+(x-X)*scale,py:(y:number)=>h*.5-(y-Y)*scale,X,Y}
 }
+// The sheet in the shape of the course: a long ring gets a long sheet, up to what
+// the page has room for. Otherwise a narrow course is small and the paper empty.
+export function shaped(canvas:HTMLCanvasElement,c:Course,most:number){
+ const xs=c.route.map(a=>a[0]),ys=c.route.map(a=>a[1]),wide=Math.max(...xs)-Math.min(...xs)+22,tall=Math.max(...ys)-Math.min(...ys)+20
+ canvas.height=Math.round(canvas.width*clip(tall/wide,.8,Math.max(.8,most)))
+}
 // Across country the small map turns with the horse: he stands always at the
 // same place, low in the middle, and what lies ahead lies above him. So a turn
 // to the left is a line to the left. North does not help anybody at a gallop.

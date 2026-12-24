@@ -35,7 +35,7 @@ assert.ok(Object.keys(asks).length===6&&Math.min(...Object.values(asks))>40)
 // Another computer, another order of asking: the same day.
 const again=JSON.stringify(today(from+17));for(let i=100;i<200;i++)today(from+i);assert.equal(JSON.stringify(today(from+17)),again)
 // Ridden. All 400 with ALL=1, otherwise every seventh.
-const core=new WebAssembly.Module(readFileSync('public/ride23.wasm')),step=process.env.ALL?1:7,skill=skills.good
+const core=new WebAssembly.Module(readFileSync('public/ride24.wasm')),step=process.env.ALL?1:7,skill=skills.good
 let days=0,clear=0,tried=0,faults=0;const hard:string[]=[];let kept:Ride|undefined
 for(let i=0;i<400;i+=step){
  const d=today(from+i)
@@ -43,7 +43,7 @@ for(let i=0;i<400;i+=step){
   days++;let done=false,best=99
   for(let k=0;k<4&&!done;k++){
    tried++
-   const run=new Run(core,c,d.mount%3,packAssists(skill.help),0,0,undefined,{version:23,mount:{...neutral,...traitsOf(d.mount)},ground:groundOf(c)}),r=new Rider(c,skill,k+1)
+   const run=new Run(core,c,d.mount%3,packAssists(skill.help),0,0,undefined,{version:24,mount:{...neutral,...traitsOf(d.mount)},ground:groundOf(c)}),r=new Rider(c,skill,k+1)
    while(!run.finished&&run.s[0]<c.limit*300)run.step(r.ride(run.s))
    const ride=run.finish();done=ride.result.status===1;if(done){best=ride.result.score;kept??=ride;faults+=best;if(!best)clear++}
   }

@@ -9,7 +9,7 @@ import type {Course} from '../../../content/courses'
 import {award,type Award} from '../../awards'
 import {arenasOf} from '../../career'
 import {today} from '../../career/showday'
-import {advance} from '../../competition'
+import {advance,ridingOf,tiredOf} from '../../competition'
 import {Ghost,keepBest,personal,splitSheet} from '../../field'
 import {saluteAt} from '../../grip'
 import {rumble} from '../../haptics'
@@ -51,18 +51,18 @@ export function begin(again=false){
  app.grace=0
  if(!arrived(app.course)){arrive(app.course,()=>begin(again));return}
  const from=app.screen
- // The rivals of a championship were measured on the older riding. The career
- // says itself which one its class is ridden on, and brings its own horse.
+ // A championship and the career say themselves which riding they are ridden on,
+ // because their rivals were measured against it. The career brings its own horse.
  const day=app.course.entry&&app.disk.career?today(app.disk.career,app.course.entry.horse):undefined;if(day)app.tiredFrom=day.fatigue
- const version=day?.version??(app.course.entry||app.round?ratedVersion:newest(app.course.mode))
+ const version=day?.version??(app.course.entry?ratedVersion:app.round?ridingOf(app.round,app.course):newest(app.course.mode))
  const mount=day?.mount??{...neutral,...app.lessonAt>=0?schoolmaster:traitsOf(app.course.circuit?.mount??app.horse)}
- page('riding');app.pausedSteps=[];app.run=new Run(coreOf(version),app.course,app.horse,app.lessonAt>=0?helpAt(1,version):helpFor(app.cfg,version),app.course.entry?app.tiredFrom:app.round?.fatigue||0,app.rideStart,undefined,{version,mount,ground:groundOf(app.course)})
+ page('riding');app.pausedSteps=[];quality();prepareRide(app.course,app.horse);app.run=new Run(coreOf(version),app.course,app.horse,app.lessonAt>=0?helpAt(1,version):helpFor(app.cfg,version),app.course.entry?app.tiredFrom:app.round?tiredOf(app.round,app.course):0,app.rideStart,undefined,{version,mount,ground:groundOf(app.course),things:app.view.things})
  if(app.lessonAt<0)steer(app.run,app.cfg)
  // Guided dressage follows the pattern, so the player can learn the aids.
  if(app.run.judge&&app.cfg.help===0)app.run.follow=true
  if(app.wide)app.run.rec.wide=true
  if(app.planned)app.run.line=app.planned
- app.modeHint='';app.streak=0;app.asked=-1;app.aidOn=carried();quality();prepareRide(app.course,app.horse);app.cam=0;app.hud=true;app.view.reset()
+ app.modeHint='';app.streak=0;app.asked=-1;app.aidOn=carried();app.cam=0;app.hud=true;app.view.reset()
  app.target=app.course.entry?career.target():app.course.circuit&&(!twoRounds(app.course)||app.grandPrix)?toBeat(rivals()):undefined
  hudView()
  const best=app.rehearsal&&app.withGhost?personal(app.disk,app.course):undefined
@@ -88,13 +88,15 @@ function aidsNow(){
 // A finished round from one moment on, with the rider in the saddle again. The
 // horse canters on after a short count. It is practice and counts for nothing.
 export function fromHere(ride:Ride,tick:number){
- practise(takeUp(coreOf(ride.version),ride,tick),ride.c,ride.horse)
+ practise(()=>takeUp(coreOf(ride.version),ride,tick,app.view.things),ride.c,ride.horse)
  notify(tr`Practice. Does not count.`,3)
 }
-// Puts the rider into the saddle of a ride that is under way.
-export function practise(run:Run,course:Course,horse:number){
- page('riding');app.pausedSteps=[];app.course=course;app.horse=horse;app.run=run
- app.modeHint='';app.streak=0;app.asked=-1;app.aidOn=carried();quality();prepareRide(app.course,app.horse);app.cam=0;app.hud=true;app.view.reset()
+// Puts the rider into the saddle of a ride that is under way. A new ride is made
+// once the ring stands, because the horse goes round what is in it.
+export function practise(ridden:Run|(()=>Run),course:Course,horse:number){
+ page('riding');app.pausedSteps=[];app.course=course;app.horse=horse
+ quality();prepareRide(app.course,app.horse);app.run=typeof ridden==='function'?ridden():ridden
+ app.modeHint='';app.streak=0;app.asked=-1;app.aidOn=carried();app.cam=0;app.hud=true;app.view.reset()
  app.target=undefined;app.ghost=app.ghostPose=undefined;app.opening=false
  hudView();tell.begin(app.run,app.course);el('card').hidden=true
  app.carry=0;app.startWait=true;app.lastView=0;app.tickTime=0;app.grace=1500

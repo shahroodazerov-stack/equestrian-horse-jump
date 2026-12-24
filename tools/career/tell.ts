@@ -15,7 +15,7 @@ import {lineups,stamp,takes,wants} from '../../web/rivals'
 import type {Plan} from '../../web/career/plan'
 import {riders,type Fact,type Memory,type Rider,type Who} from '../../web/career/facts'
 import {aims,said as aimLine,type Aims,type Now} from '../../web/career/aims'
-import {keep,seasonOf,warmth,weekOf} from '../../web/career/memory'
+import {keep,seasonOf,vows,warmth,weekOf} from '../../web/career/memory'
 import {read,remember,scene,settle,type Effect,type Moment,type Told,type Where} from '../../web/career/story'
 import {nearest} from '../../web/career/story'
 import type {Lang} from '../../content/story/text'
@@ -29,9 +29,9 @@ function idle(c:K.Career,m:Memory):Rider[]{
  return riders.filter(r=>!week!.on.has(m.ids[r]!)&&!y.visit?.line.riders.includes(m.ids[r]!))
 }
 const ways:Record<Level,Record<string,number>>={
- weak:{dream:1,water:2,double:2,dontask:0,phone:1,note:1,askme:1,favour:0,rein:1,price:2,question:1,week:1,figure:1},
- fair:{dream:0,water:1,double:1,dontask:1,phone:0,note:0,askme:0,favour:1,rein:0,price:1,question:0,week:0,figure:0},
- strong:{dream:2,water:0,double:0,dontask:0,phone:2,note:0,askme:0,favour:0,rein:0,price:0,question:2,week:1}}
+ weak:{dream:1,water:2,double:2,dontask:0,phone:1,note:1,askme:1,favour:0,rein:1,price:2,question:1,week:1,figure:1,howhigh:2,saywhich:1,doweask:0},
+ fair:{dream:0,water:1,double:1,dontask:1,phone:0,note:0,askme:0,favour:1,rein:0,price:1,question:0,week:0,figure:0,howhigh:0,saywhich:0,doweask:1},
+ strong:{dream:2,water:0,double:0,dontask:0,phone:2,note:0,askme:0,favour:0,rein:0,price:0,question:2,week:1,howhigh:1,saywhich:2,doweask:0}}
 export type Spoken={told:Told,answer?:number,memory:Memory,at:number,where:Where,place?:string}
 export type Goal={at:number,aims:Aims,memory:Memory,now:Now}
 export type Telling={seed:number,level:Level,seasons:number,team?:string,horse?:string,forget?:boolean,winter?:(m:Memory,now:number)=>void,on?:(s:Spoken)=>void}
@@ -91,7 +91,8 @@ export function telling(o:Telling){
  const open=(at:At)=>{if(!dawn){dawn=true;const {show,...rest}=at;ask(rest,'morning')}}
  const inClass=(k:Class,stage:number)=>({cls:k.kind,tall:k.tall,stage})
  const run=play({rash:{weak:.3,fair:.12,strong:.2}[o.level],seed:o.seed,level:o.level,seasons:o.seasons,...(o.team?{team:o.team}:{}),...(o.horse?{horse:o.horse}:{}),on:{
-  home:h=>(resting.get(h.id)??0)>0&&resting.get(h.id)!>=nowOf(),
+  // The fair one means it when the last show of a horse has a name.
+  home:h=>(resting.get(h.id)??0)>0&&resting.get(h.id)!>=nowOf()||o.level==='fair'&&!!memory&&vows(memory,'tomek','last').some(v=>v.h===h.id&&v.until<nowOf()),
   theirs:h=>!!memory?.horses[h.id]?.owner,
   plan(p){plan=p},
   arrive(at){memory=at.memory;career=at.career;open(at);ask(at,'arrive')},

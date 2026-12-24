@@ -4,6 +4,7 @@
 // looks at the first page, so that most never wait at all.
 import {unpack} from '../../stable-set'
 import {sets,type Hour} from './hour'
+import {kindOf} from './outdoors'
 import {fetchSound} from './sound'
 import {loadThings} from './things'
 
@@ -11,12 +12,15 @@ const ready=new Map<string,HTMLImageElement>()
 const tall=()=>innerWidth<innerHeight*.95
 const light=(h:Hour,week:number)=>{const left=sets(((week%52)+52)%52)-h.at;return left<.25?'lamp':left<2.6?'evening':'day'}
 export const stillOf=(h:Hour,week:number)=>`./stable/still-${light(h,week)}${tall()?'-tall':''}.webp`
+// The field has one for each light. Winter and tall windows have none of their
+// own yet: see tools/assets/yard/field-stills.py.
+export const fieldStillOf=(h:Hour,week:number,seed=0)=>`./stable/field-${{dawn:'dawn',day:'day',fair:'day',evening:'evening',dusk:'evening',grey:'grey',winter:'dawn'}[kindOf(h,week,seed)]}.webp`
 function picture(src:string){
  let i=ready.get(src);if(!i){i=new Image();i.decoding='sync';i.alt='';i.src=src;ready.set(src,i)}
  return i
 }
-export function showStill(h:Hour,week:number){
- hideStill(true);const src=stillOf(h,week),i=picture(src).cloneNode() as HTMLImageElement
+export function showStill(h:Hour,week:number,src=stillOf(h,week)){
+ hideStill(true);const i=picture(src).cloneNode() as HTMLImageElement
  i.id='yard-still';i.alt='';i.setAttribute('aria-hidden','true');i.classList.toggle('early',h.at<9.4&&src.includes('day'));i.classList.toggle('wet',h.wet>.3&&src.includes('day'))
  document.body.insertBefore(i,document.getElementById('arena'));document.body.classList.add('yard-first')
  // Seen before anything heavy begins, but never waited for.

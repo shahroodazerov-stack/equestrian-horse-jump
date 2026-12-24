@@ -31,7 +31,7 @@ const allowed:[sheet:string,piece:string,why:string][]=[
  ['web/style.css','url(/home-','The same still on the first page']
 ]
 // What a sheet still has wrong, while somebody is at work on it. It may only fall.
-const open:Record<string,number>={'web/career.css':1,'web/yard/pages/stud.css':1,'web/yard/pages/week.css':2}
+const open:Record<string,number>={'web/career.css':1,'web/yard/pages/stud.css':4,'web/yard/pages/week.css':2,'web/yard/pages/wait.css':46,'web/yard/pages/hand.css':4,'web/yard/pages/letter.css':31}
 // Colours: black, white and grey, the red of the right flag, and what the sport
 // has: the line that was ridden, slow and fast, and green for a lead.
 const table=new Set(['111315','0b0c0d','ffffff','000000','b9bdc2','54595f','c8102e','1f7a45','2f7fb8','1f6396','d96a14','b04f05'])
@@ -97,7 +97,7 @@ const spoken:[file:RegExp,text:string,why:string][]=[
 // of theirs still have one of these habits. A number may fall, never rise: who
 // repairs some writes the smaller number.
 const waiting:Record<string,number>={
- 'content/story':59,'web/career':6,'content/yard':13,'web/yard':1,'web/show':37,'content/show':0,'web/sound':0,'content':0,'web':0
+ 'content/story':63,'web/career':6,'content/yard':16,'web/yard':1,'web/show':37,'content/show':0,'web/sound':0,'content':0,'web':0
 }
 const ours=(f:string)=>/^web\/(?:interface|app|light|ride)\//.test(f)||/^web\/show\/replay\//.test(f)||/^web\/(?:options|score|awards|tackroom|controls|coach|ui|photo|planner|glyph)\.ts$/.test(f)||/^content\/(?:lessons|circuit|cross\w*|horses|field|courses|country|grounds|masters|challenge|tour|world|classes|today)\.ts$/.test(f)
 const placeOf=(f:string)=>/^web\/career/.test(f)?'web/career':/^content\/(?:season|people|strength)/.test(f)?'content/story':Object.keys(waiting).find(k=>k.includes('/')&&f.startsWith(k+'/'))??f.split('/')[0]

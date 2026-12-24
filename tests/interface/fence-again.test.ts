@@ -17,9 +17,9 @@ import {approach} from '../../web/stride'
 import type {Ride} from '../../web/vault'
 import {Rider,skills,type Skill} from '../../tools/riding/players'
 import {ride as old,wasm as wasm21} from './rider'
-const core=new WebAssembly.Module(readFileSync('public/ride23.wasm'))
+const core=new WebAssembly.Module(readFileSync('public/ride24.wasm'))
 function ridden(c:Course,horse:number,skill:Skill,seed:number,early=0):Run{
- const run=new Run(core,c,horse%3,packAssists(skill.help),0,0,undefined,{version:23,mount:{...neutral,...traitsOf(horse)},ground:{grip:1,deep:.2,seed:hash(c)&0xffff}}),r=new Rider(c,skill,seed);run.follow=skill.line
+ const run=new Run(core,c,horse%3,packAssists(skill.help),0,0,undefined,{version:24,mount:{...neutral,...traitsOf(horse)},ground:{grip:1,deep:.2,seed:hash(c)&0xffff}}),r=new Rider(c,skill,seed);run.follow=skill.line
  if(early)r.slip=i=>i%3===0?{eye:.45}:undefined
  while(!run.finished&&run.s[0]<c.limit*300)run.step(r.ride(run.s))
  return run
@@ -68,7 +68,7 @@ for(const [c,horse,skill,seed] of [[gp(3,0),1,skills.good,3],[gp(9,2),2,skills.n
 }
 // A round that is only held goes on as if nothing had been.
 {
- const c=gp(3,0),mount={...neutral,...traitsOf(1)},make=()=>new Run(core,c,1,packAssists(skills.good.help),0,0,undefined,{version:23,mount})
+ const c=gp(3,0),mount={...neutral,...traitsOf(1)},make=()=>new Run(core,c,1,packAssists(skills.good.help),0,0,undefined,{version:24,mount})
  const ends=[false,true].map(stop=>{
   const run=make(),r=new Rider(c,skills.good,7)
   while(!run.finished){
