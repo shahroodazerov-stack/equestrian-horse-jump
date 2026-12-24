@@ -736,6 +736,9 @@ const finishShader=`
    vec3 b=a*.5+.25*(texture2D(src,at-d*pixel*.5).rgb+texture2D(src,at+d*pixel*.5).rgb);
    float l=dot(b,vec3(.299,.587,.114));
    c=l<low||l>high?a:b;
+   // A step gives way by half at most. What would change more is no edge but a
+   // small thing of its own, like the light in an eye.
+   c=mix(c,m.rgb,smoothstep(.38,.62,abs(dot(c,vec3(.299,.587,.114))-m.a)/range));
   }else{
    // Contrast adaptive detail, as added by the camera control unit.
    vec3 mx=max(m.rgb,max(max(n.rgb,s.rgb),max(e.rgb,w.rgb))),mn=min(m.rgb,min(min(n.rgb,s.rgb),min(e.rgb,w.rgb)));
