@@ -61,3 +61,7 @@ export const aims:Record<'build'|'show'|'rest',(most:string)=>string>={build:k=>
 export const against=(n:number)=>n>0?'+'+n:n<0?'−'+-n:''
 // The answer to a sign, once it has been given.
 export const answered:readonly Line[]=[()=>tr`Goes on as planned.`,()=>tr`Easy week written in.`,()=>tr`Comes this afternoon.`]
+// The nearest thing ahead, under the name of a horse.
+export const showIn=(city:string,days:number,tall:string)=>tall?tr`${city} in ${counted(days,'day')}, ${tall}`:tr`${city} in ${counted(days,'day')}`
+export const foalIn=(weeks:number)=>weeks<1?tr`Foal this week`:tr`Foal in ${counted(weeks,'week')}`
+export const scanIn=(weeks:number)=>tr`Scan in ${counted(weeks,'week')}`

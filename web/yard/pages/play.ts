@@ -33,6 +33,8 @@ import type {Build} from '../../horse/build'
 export type Guest={look:Horse,mood:Mood,slate:Slate,away?:boolean,dirt:number,shine:number,weight:number,body?:Readonly<Build>,beside?:Neighbour[],hour?:Hour,week?:number,won?:Rosette[],fresh?:number,back?:Back,warm?:number}
 export type Aim=Hung|'won'
 export type Way='in'|'left'|'right'|'back'
+// Where one stands: at the box, or for a page with other words on it.
+export type Frame=''|'week'|'stud'
 // The first step into the barn. The still picture of a page that is not ready yet
 // was taken from here (tools/shoot/yard-still.mjs), so none of this can move
 // without taking it again. `dusk`: how dark it is for eyes that come from outside.
@@ -44,7 +46,7 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
  // What is already there is used while the rest is on its way.
  const [set]=await Promise.all([stage(r,models,idle,quality),loadThings()])
  let stall:Box|undefined,things:Hanging|undefined,horse:Loose|undefined,meet:Meeting|undefined,work:Work|undefined,guest:Guest|undefined,narrow=false
- let clock=0,walked=0,way:Way='in',reads=0,reading=false,shown=0,cut=true,pointed:Aim|undefined,prizes:Ribbons|undefined,airing:ReturnType<typeof boots>|undefined,cold:ReturnType<typeof ice>|undefined,unwrap:(()=>void)|undefined,helps=0,quiet=0
+ let asked:Frame='',held:Frame='',lean=0,clock=0,walked=0,way:Way='in',reads=0,reading=false,shown=0,cut=true,pointed:Aim|undefined,prizes:Ribbons|undefined,airing:ReturnType<typeof boots>|undefined,cold:ReturnType<typeof ice>|undefined,unwrap:(()=>void)|undefined,helps=0,quiet=0
  const others=row(set),lamp=lantern(),face=faceLight(set);let sky:Hour={at:13,wet:0},puss:Cat|undefined,called=false,over=false
  // How strong the sun is on the floor: long in the morning and in the evening.
  const beams=(d:ReturnType<typeof daylight>)=>puss?.light(d.sun,(1-.86*sky.wet)*clip((d.sun[0]-.5)*1.6)*(.24+.55*clip(1.05-d.from[1])))
@@ -69,8 +71,18 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
   // The narrower the picture, the farther back.
   const far=mix(3.35,2.92,clip((a-1.25)/.75));return {from:b.at(-.92,1.60,far),to:b.at(.54,1.47,.15),fov:mix(33,27.5,clip((a-1.25)/.75)),open:.013,bright:face.lens}
  }
+ // For the week the head stands in the middle and high, over the seven days. A
+ // stallion fills the picture, and the left third is for what is said of him.
+ function other(k:Frame):Lens{
+  const b=stall!,[w,h]=size(),a=w/h,wide=clip((a-1.25)/.75)
+  if(narrow){const l=stand();return {...l,from:l.from.clone().add(b.at(0,0,.35).sub(b.at(0,0,0))),to:b.at(.06,k==='week'?.86:.98,.2)}}
+  if(k==='week')return {from:b.at(-.72,1.56,mix(3.7,3.25,wide)),to:b.at(.10,1.06,.15),fov:mix(35,31,wide),open:.013,bright:face.lens}
+  return {from:b.at(-.10,1.52,mix(3.1,2.62,wide)),to:b.at(-.34,1.33,.2),fov:mix(34,29,wide),open:.012,bright:face.lens}
+ }
  function view(dt:number,calm:boolean){
   const at=stand(),b=stall!,long={in:2.9,left:1.5,right:1.5,back:1.0}[way];walked=calm?long:Math.min(long,walked+dt)
+  lean=calm?+!!asked:clip(lean+(asked?dt:-dt)/.55);if(asked)held=asked
+  if(lean>0&&held){const o=other(held),q=ease(lean);at.from.lerp(o.from,q);at.to.lerp(o.to,q);at.fov=mix(at.fov,o.fov,q)}
   // Out of the still picture one starts slowly, and not before the real one has
   // come through: two pictures that move against each other are a ghost.
   const u=Math.max(0,walked/long),k=way==='in'?1-(1-u**1.45)**2:1-(1-u)**2.6,left=1-k
@@ -196,7 +208,7 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
   const c=set.camera,m=p.clone().project(c),far=p.distanceTo(c.position),k=1/(far*Math.tan(c.fov*PI/360)),[w,h]=size();return {x:.5+m.x/2,y:.5-m.y/2,w:half[0]*k*h/w,h:half[1]*k,seen:m.z<1}
  }
  return {
-  set,show,begin,step,
+  set,show,begin,step,frame(k:Frame,now=false){asked=k;if(k)held=k;if(now)lean=+!!k},
   get work(){return work},get meet(){return meet},get horse(){return horse},get lens(){return work?work.scene.lens:lens},get near(){return way!=='in'||walked/2.9>.42},get settled(){return walked>.99*({in:2.9,left:1.5,right:1.5,back:1.0}[way])},
   // For the still pictures: nobody at home, and the door shut.
   empty(){stall?.open(0)},
