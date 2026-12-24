@@ -3,7 +3,11 @@
 import assert from 'node:assert/strict'
 import {runner,paces} from '../../web/yard/barn/run'
 import {buildAt} from '../../web/yard/barn/newborn'
-import {outside} from '../../web/yard/barn/meadow-set'
+import {animal,type Sheep} from '../../web/yard/barn/herd'
+import {Matrix4,Vector3} from 'three'
+import type {Loose} from '../../web/yard/loose'
+import type {Grazer} from '../../web/yard/barn/out'
+import {field,outside} from '../../web/yard/barn/meadow-set'
 
 const dt=1/60,ground=(x:number,z:number)=>.2*Math.sin(x*.2)*Math.cos(z*.17)
 for(const k of [1,.72])for(const turn of [.5,-.5]){
@@ -37,4 +41,24 @@ for(let w=1;w<100;w++)for(const key of ['leg','trunk'] as const){const a=buildAt
 // Every hour of every week has a sky, and the sun is above the ground.
 const kinds=new Set<string>();for(let week=0;week<52;week+=3)for(let at=5;at<22;at+=.5)for(const wet of [0,.8]){const o=outside({at,wet},week,5);kinds.add(o.kind);assert.ok(o.sun.y>.05&&Math.abs(o.sun.length()-1)<1e-6)}
 for(const k of ['dawn','evening','grey','winter'])assert.ok(kinds.has(k),k)
+// Twenty minutes in the field with five of them. Nobody goes through the rails or
+// through a friend, all of them eat most of the time, the foal is never lost.
+const horse={lips:new Vector3(1.4,.1,0),pose:()=>({root:new Matrix4(),face:new Matrix4()})} as unknown as Loose
+for(const still of [false,true]){
+ const herd:Sheep[]=[],said:string[]=[],who=(id:number,lively:number,more:object={})=>({id,look:{},who:{seed:id*3,lively},trust:.8,...more}) as unknown as Grazer
+ const around={ground,near:()=>9,box:field,trough:new Vector3(...[-11.5,.8,18.4]),wind:0,gate:field.gate,still,wet:0,cold:0,others:()=>herd,say:(k:string,id:number)=>{said.push(k+id)},hears(){},print(){}}
+ const five=[who(1,.3),who(2,.8,{dam:1,build:buildAt(7)}),who(3,.9,{build:buildAt(58)}),who(4,.1,{old:true}),who(5,.4)],spots=[[-2,-5],[-1,-3.5],[6,-14],[-7,-20],[10,-26]]
+ five.forEach((g,i)=>herd.push(animal(g,horse,{x:spots[i][0],z:spots[i][1],heading:i,doing:'graze'},around)))
+ const eats=herd.map(()=>0),fast=herd.map(()=>0);let near=9,close='',lost=0,when=''
+ for(let i=0;i<20*60*30;i++){
+  for(const a of herd){a.watch(new Vector3(0,1.6,8));a.tick(1/30)}
+  herd.forEach((a,j)=>{const r=a.run.state;assert.ok(r.x>field.x0+.6&&r.x<field.x1-.6&&r.z>field.z0+.6&&r.z<field.z1-.6,a.g.id+' went through the rails, '+a.s.doing+[r.x,r.z,r.heading,r.speed,r.turning,i/30].map(n=>n.toFixed(2)));if(a.s.doing==='graze')eats[j]++;if(r.speed>3.6)fast[j]++
+   for(const b of herd.slice(j+1)){if(b.g.dam===a.g.id)continue;const d=Math.hypot(b.run.state.x-r.x,b.run.state.z-r.z);if(d<near){near=d;close=a.g.id+a.s.doing+' '+b.g.id+b.s.doing}}})
+  const d=herd[0].here.distanceTo(herd[1].here);if(d>lost){lost=d;when=herd[1].s.doing+' '+herd[0].s.doing+' '+(i/30).toFixed(0)}
+ }
+ const all=20*60*30;if(process.env.SHOW)console.log({k:herd.map(a=>a.k.toFixed(3)),still,near,close,lost,when,eats:eats.map(n=>(n/all).toFixed(2)),fast:fast.map(n=>(n/30).toFixed(0)),said:[...new Set(said)]})
+ assert.ok(near>.8,'through each other: '+close+' '+near);assert.ok(lost<16,'the foal was left '+lost+' '+when);eats.forEach((n,i)=>assert.ok(n/all>(i===1?.08:.3),five[i].id+' eats '+n/all));if(still)assert.equal(fast.reduce((a,b)=>a+b),0,'nobody runs in a still field');else assert.ok(fast[1]>0&&fast[2]>0,'the young ones play')
+ // A hand is held out: trust comes, distrust looks and goes on eating.
+ herd[4].g.trust=.2;assert.equal(herd[4].call(new Vector3(0,1.6,8),new Vector3(0,1.1,7),new Vector3(0,0,6)),false);assert.equal(herd[4].s.doing,'stare')
+}
 console.log('field ok')

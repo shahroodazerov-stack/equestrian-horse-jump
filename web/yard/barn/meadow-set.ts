@@ -43,7 +43,7 @@ const skies:Record<Kind,Sky>={
  evening:{plate:29,source:7.7,rig:{sun:5.0,tint:[1.30,1,.53],sky:1.02,exposure:1.66,haze:.0024,disc:true},mood:'late'},
  dusk:{plate:32,source:4.2,rig:{sun:.30,tint:[1.15,.92,.86],sky:.62,exposure:1.92,haze:.0044,disc:false},mood:'late'},
  grey:{plate:31,source:61.5,rig:{sun:.42,tint:[1,1,.98],sky:2.5,exposure:1.50,haze:.0052,disc:false},mood:'grey'},
- winter:{plate:2,source:28.3,rig:{sun:4.2,tint:[1.20,1,.68],sky:1.15,exposure:1.60,haze:.0021,disc:true},mood:'late'}
+ winter:{plate:2,source:28.3,rig:{sun:4.2,tint:[1.20,1,.68],sky:1.25,exposure:1.58,haze:.0015,disc:true},mood:'late'}
 }
 export type Outside=ReturnType<typeof outside>
 // Which sky, where the sun stands and how the grass is at this time of the year.
@@ -53,7 +53,7 @@ export function outside({at,wet}:Hour,week:number,seed=0){
  const elevation=kind==='grey'?46:kind==='dusk'?4.5:clip(up,kind==='evening'?6.2:kind==='dawn'?9.5:12,kind==='evening'?17:kind==='dawn'?21:36)
  // From the end of the wood on the left to the foot of the hill on the right.
  const bearing=mix(.655,.812,u)*2*PI,sun=V(cos(bearing)*cos(elevation*rad),sin(elevation*rad),sin(bearing)*cos(elevation*rad))
- return {kind,sky:skies[kind],sun,cold,wet,mist:kind==='dawn'?.95-.5*clip((at-rise)/3.4):kind==='grey'?.30:kind==='dusk'?.45:kind==='winter'?.35:kind==='evening'?.12:0,low:elevation<18}
+ return {kind,sky:skies[kind],sun,cold,wet,mist:kind==='dawn'?.95-.5*clip((at-rise)/3.4):kind==='grey'?.30:kind==='dusk'?.45:kind==='winter'?.16:kind==='evening'?.12:0,low:elevation<18}
 }
 
 // --- The land ---------------------------------------------------------------------------
@@ -138,6 +138,7 @@ export async function meadow(r:T.WebGLRenderer,quality:Quality,hour:Hour,week:nu
  const a=asin(o.sun.y)/(PI/2),e=o.sky.source/90,plate:Plate={id:o.sky.plate,image:sky,azimuth:atan2(o.sun.z,o.sun.x),bias:o.kind==='grey'?0:(a/e-1)/(1-a)}
  const dome=new T.Mesh(new T.SphereGeometry(1,64,32),skyDome(plate,o.sun,rig));dome.name='Sky of the field';dome.scale.setScalar(300);dome.frustumCulled=false;dome.renderOrder=-30;dome.userData.horizon=true
  const air=horizonColour(plate,rig.sky);if(o.low&&rig.disc)air.lerp(new T.Color(...rig.tint).multiplyScalar(air.g*1.1),.30)
+ if(o.kind==='winter')air.multiplyScalar(.70)
  world.fog=new T.FogExp2(air,rig.haze);world.add(dome,backdrop(wood,o,air,low))
  // Leaves and the wet: in June it is green to the ground, in January it is short and pale.
  const pale=o.cold,b={rich:blend(0x5f8733,0x7d7b45,pale*.85),pale:blend(0x96a04e,0xa39562,pale*.9),litter:layer.moss,rock:layer.mossy,bank:layer.gravel,trail:layer.trail,trailTint:o.wet>.3?[.46,.52,.52]:[.70,.78,.74],bare:.62,hills:{rise:0,near:0,far:1,knoll:0,crag:0},
@@ -151,7 +152,8 @@ export async function meadow(r:T.WebGLRenderer,quality:Quality,hour:Hour,week:nu
  growths.yard={...growths.bluegrass,line:mix(.062,.046,pale),side:mix(.135,.075,pale),rough:mix(.33,.20,pale),share:.36,clump:.55,dead:mix(.14,.55,pale),stalks:mix(.62,.35,pale),herbs:mix(.95,.3,pale),fall:0,wide:.0060,straw:[.47,.38,.20],head:[.36,.29,.17]}
  const hoofs:Impression[]=[],blades=standing(root,relief,hoofs,low,o.sun)
  for(const m of blades?.meshes??[]){const mat=m.material as T.Material,key=mat.customProgramCacheKey();mat.customProgramCacheKey=()=>'yard-'+key+(pale>.6)+pale.toFixed(2)}
- const plan=field.trees.map(t=>({kind:'olive' as const,x:t.x,y:ground(t.x,t.z)-.05,z:t.z,w:t.w,h:t.h,yaw:t.yaw,tint:.9,name:t.name})),wave=forest(root as unknown as T.Scene,plan,'parkland',false,{name:'Trees of the field',tint:()=>new T.Color(1,1,1).lerp(new T.Color(1.15,.82,.50),pale*.8)})
+ const plan=field.trees.map(t=>({kind:'olive' as const,x:t.x,y:ground(t.x,t.z)-.05,z:t.z,w:t.w,h:t.h,yaw:t.yaw,tint:.9,name:t.name})),wave=forest(root as unknown as T.Scene,plan,'parkland',false,{name:'Trees of the field',tint:()=>new T.Color(1,1,1).lerp(new T.Color(1.62,.80,.42),pale)})      // oaks keep their brown leaves until spring
+
  const built=furniture(root,ground,skins(),low),plants=herbs(root,ground,(x,z)=>relief.near(x,-z),o,low,seed),fogs=o.mist>.05?mist(root,ground,air,o,clock,low):undefined
  // --- light
  const surround=skyProbe(plate,rig,o.sun,{ground:[.085,.105,.045],total:rig.sun*o.sun.y+rig.sky,stands:(x,z)=>{const u=(atan2(z,x)/(2*PI)+1)%1;return (u<.5?20:u<.62?20-(u-.5)*125:u>.96?12:4)*rad},crowd:[.045,.060,.030]})
