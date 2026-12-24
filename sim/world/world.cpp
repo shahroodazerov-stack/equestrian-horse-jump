@@ -4,6 +4,7 @@
 #include "ground.h"
 #include "tail.h"
 #include "water.h"
+#include "horse.h"
 #define ABI extern "C" __attribute__((visibility("default")))
 extern "C" void*memset(void*d,int v,unsigned long n){char*p=(char*)d;while(n--)*p++=(char)v;return d;}
 extern "C" void*memcpy(void*d,const void*s,unsigned long n){char*p=(char*)d;const char*q=(const char*)s;while(n--)*p++=*q++;return d;}
@@ -71,3 +72,13 @@ ABI int water_part(int i){
  const char*o=(const char*)&pool;const void*const p[]={pool.rest,pool.high,pool.u,pool.w,pool.foam,pool.thing,pool.splash,&pool.now,&pool.splashed,&pool.drag,&pool.x0,&pool.v0};
  return (int)((const char*)p[i]-o);
 }
+
+// The ridden horse on its own, for the bench and the tests. The ride carries it inside.
+static horse::Horse ridden;static horse::Aids aids;static horse::Ground under{1,0,0};static horse::Traits traits{1,1,1,1,0};
+ABI horse::Horse*horse_at(){return &ridden;}
+ABI horse::Aids*horse_aids(){return &aids;}
+ABI horse::Ground*horse_ground(){return &under;}
+ABI horse::Traits*horse_traits(){return &traits;}
+ABI void horse_set(float speed,int lead){horse::set(ridden,speed,lead);}
+ABI void horse_step(){horse::step(ridden,aids,under,traits);}
+ABI int horse_size(){return sizeof(horse::Horse);}
