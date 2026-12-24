@@ -80,7 +80,8 @@ const className=(i:number,c:Course)=>classes[i]&&`${classes[i]} ${tall(c)} m`
 const plainName=(c:Course)=>c.circuit&&!c.entry?className(coursesAt(c.circuit.site).slice(0,4).findIndex(q=>c.id.startsWith(q.id)),c):undefined
 export const titleOf=(c:Course)=>plainName(c)||(c.name.startsWith(townOf(c)+' · ')?say(c.name.slice(townOf(c).length+3)):say(c.name))
 export const classes=[tr`Grand Prix`,tr`Speed class`,tr`Classic`,tr`Speed Derby`]
-export const scenery=(c:Course)=>atHome(c)?'home':c.land?'land-'+c.land:c.mode===2?'country':c.mode===1?'dressage':c.night?c.circuit&&c.circuit.site?String(c.circuit.site):'night':String(c.circuit?.site??0)
+// The picture of a place under public/venues. At home it is the horse in its box.
+export const scenery=(c:Course)=>atHome(c)?'../home-wide':c.land?'land-'+c.land:c.mode===2?'country':c.mode===1?'dressage':c.night?c.circuit&&c.circuit.site?String(c.circuit.site):'night':String(c.circuit?.site??0)
 export function eventLabel(e:RideEvent){
  const name=e.index>=0&&app.course.g[e.index]?label(app.course.g[e.index]):''
  return ({2:tr`Clock started`,3:tr`Takeoff · ${name}`,4:tr`Cleared ${name}`,5:[tr`Left hind`,tr`Left fore`,tr`Right hind`,tr`Right fore`][e.limb]+' · '+(e.plane?tr`contact · ${name} back rail`:tr`contact · ${name}`),6:tr`Rail down · ${name}`,7:tr`Refusal · ${name}`,8:tr`Water or ditch · ${name}`,9:tr`Finish`,10:tr`Time penalties`,11:tr`Elimination`,12:tr`Landing · ${name}`,13:tr`Lead changed`,14:tr`Fixed obstacle`,15:tr`Wrong approach · ${name}`,16:tr`Finish crossed early`,
