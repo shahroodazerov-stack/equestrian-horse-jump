@@ -5,6 +5,9 @@
 import * as T from 'three'
 import {Kit,L,lathe,roof,type C,type P} from '../wild-houses'
 import {noise} from '../wild-relief'
+import {owl} from './carvings'
+import {H} from './crafted'
+import {limb} from './place-kit'
 
 export type Site={side:1|-1,low:boolean,q:()=>number,
  // Build something at a place beside the flag. The ground is found for it.
@@ -199,17 +202,10 @@ export const woodshed=(tile:C=[.24,.17,.11],wood:C=fresh):Wing=>s=>{
  });s.put(.75,1.35,.3,k=>{trunk(k,[0,.32,-.32],[0,.32,.32],.32,12);k.beam([.12,.6,.1],[.55,1.25,-.1],.05,L.boards,fresh);k.box(.12,.66,.1,.10,.18,.03,L.plain,iron)});for(let i=0;i<3;i++)s.bed(1.5+i*.8,1.15,.75)
 }
 // An owl taller than a man, carved into the stump it sits on.
-export const owls=(t:C=[.40,.27,.145],face:C=[.66,.53,.34],stump:C=bark):Wing=>s=>{
- const n=n_(s,22,14),owl=(k:Kit,e:number)=>{
-  turned(k,0,0,[[1.02*e,-.35],[.86*e,.05],[.72*e,.55*e],[.70*e,.95*e]],n,L.boards,stump);disc_(k,.96*e,.70*e,n,fresh)
-  turned(k,0,0,([[.50,.93],[.66,1.15],[.78,1.62],[.77,2.05],[.68,2.42],[.62,2.62],[.66,2.86],[.64,3.10],[.50,3.34],[.22,3.48],[.02,3.52]] as const).map(([a,b])=>[a*e,b*e] as [number,number]),n,L.boards,t,.3)
-  // Rows of cut feathers down the breast, wings folded at the sides.
-  for(let j=0;j<6;j++)for(let i=0;i<6-(j%2);i++){const a=(i-(5-(j%2))/2)*.26,y=(1.30+j*.19)*e,r=(j<1?.72:j<4?.785:.76)*e,p=(b:number,h:number,o:number):P=>[(r+o)*sin(a+b),y+h*e,(r+o)*cos(a+b)];k.tri(p(-.12,.10,.0),p(0,-.10,.065),p(.12,.10,.0),L.boards,face,[0,.1],[.1,0],[.2,.1],.80+.25*(j%2))}
-  for(const f of [-1,1]){round_(k,f*.66*e,1.78*e,-.10*e,.22*e,.86*e,.52*e,L.boards,[t[0]*.66,t[1]*.62,t[2]*.6],12,9);for(let j=0;j<4;j++)k.beam([f*.84*e,(1.45+j*.2)*e,(.12-.05*j)*e],[f*.72*e,(1.02+j*.2)*e,(-.36-.03*j)*e],.05*e,L.boards,dark)
-   const x=f*.27*e,z=.60*e;for(const [r,o,c] of [[.33,0,face],[.17,.05,[.10,.065,.035]],[.135,.075,[.70,.42,.05]],[.075,.095,[.008,.008,.010]]] as const)for(let i=0;i<14;i++){const a=i/14*tau,b=(i+1)/14*tau,q=(w:number,y=0):P=>[x+r*e*cos(w),(2.92+y)*e+r*e*sin(w),z+o*e-(r>.3?.13*e*abs(cos(w)*(f*cos(w)>0?1:.1)):0)];k.tri([x,2.92*e,z+(o+.03)*e],q(a),q(b),r>.15?L.boards:L.plain,c as C)}
-   const ear:P[]=[[f*.20*e,3.26*e,.40*e],[f*.60*e,3.14*e,.22*e],[f*.50*e,3.82*e,.22*e],[f*.36*e,3.20*e,-.05*e]];k.tri(ear[0],ear[1],ear[2],L.boards,t);k.tri(ear[1],ear[3],ear[2],L.boards,t);k.tri(ear[3],ear[0],ear[2],L.boards,t);k.beam([f*.10*e,3.18*e,.60*e],[f*.52*e,3.36*e,.42*e],.10*e,L.boards,face);for(let i=-1;i<2;i++)k.beam([(f*.26+i*.09)*e,1.0*e,.45*e],[(f*.26+i*.10)*e,.90*e,.74*e],.075*e,L.boards,[.10,.075,.05])}
-  k.tri([-.09*e,2.86*e,.66*e],[0,2.58*e,.74*e],[.09*e,2.86*e,.66*e],L.plain,[.30,.22,.08]);k.tri([-.09*e,2.86*e,.66*e],[.09*e,2.86*e,.66*e],[0,2.92*e,.80*e],L.plain,[.36,.27,.10])
- };s.put(1.12,0,.28,k=>owl(k,1));s.put(2.95,-.35,-.1,k=>owl(k,.58));s.put(2.35,1.15,1.1,k=>trunk(k,[0,.26,-.65],[0,.26,.65],.27,12));for(let i=0;i<3;i++)s.bed(.5+i*1.2,1.25,.75)
+export const owls=(barn=true,back?:C,breast?:C):Wing=>s=>{
+ const d=s.low?1:2,o={barn,...back?{back}:{},...breast?{breast}:{}}
+ // The old one watches the fence, the young one looks up at whoever is coming.
+ s.put(1.25,0,.10,k=>owl(k,d,1,o));s.put(3.20,.42,-.20,k=>owl(k,1,.56,{...o,turn:.30,seed:3}));s.put(2.55,1.55,1.1,k=>limb(k,[[0,.20,-.80],[.03,.23,0],[0,.21,.75]],.26,.22,d>1?18:10,bark,.10,H.wood,true));for(let i=0;i<3;i++)s.bed(.5+i*1.2,1.55,.75)
 }
 const disc_=(k:Kit,y:number,r:number,n:number,t:C)=>{for(let i=0;i<n;i++){const a=i/n*tau,b=(i+1)/n*tau;k.tri([0,y,0],[r*sin(a),y,r*cos(a)],[r*sin(b),y,r*cos(b)],L.cut,t,[0,0],[r*sin(a),r*cos(a)],[r*sin(b),r*cos(b)])}}
 // A red squirrel with its acorn, carved for a giant: the tail is what is seen from far away.

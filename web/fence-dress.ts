@@ -7,6 +7,8 @@ import {themeOf} from '../content/country'
 import {Kit,L,lathe,houseMaterial,type C,type P} from './wild-houses'
 import type {Relief} from './wild-relief'
 import {greatOf,landmarks,pairOf} from './nature/landmarks'
+import {stalls} from './nature/stalls'
+import {markLanes} from './nature/lanes'
 import {dry} from './nature/ashore'
 import {breadth,builtGround} from './nature/ground-steps'
 
@@ -76,7 +78,7 @@ type Bloom=Parameters<typeof sow>[5]
 const beds:Record<string,readonly Bloom[]>={alps:[['yellow','white'],['violet','white'],['white','yellow'],['violet','lilac']],jungle:[['pink','violet'],['orange','red'],['rose','pink'],['red','yellow']],shore:[['white','lilac'],['pink','white'],['violet','white'],['white','yellow']],autumn:[['orange','yellow'],['red','orange'],['apricot','orange'],['yellow','apricot']],blossom:[['pink','white'],['rose','pink'],['white','pink'],['pink','lilac']],lavender:[['violet','lilac'],['lilac','violet'],['violet','violet'],['red','pink']],heather:[['violet','lilac'],['lilac','pink'],['violet','rose'],['lilac','white']],bluegrass:[['red','red'],['white','violet'],['red','white'],['rose','red']]}
 export function dressFences(root:T.Group,r:Relief,low:boolean){
  const {c}=r,land=c.land!,own=sets[land];if(!own)return
- builtGround(root,r,low);landmarks(root,r,low)
+ builtGround(root,r,low);landmarks(root,r,low);stalls(root,r,low);markLanes(root,r,low)
  const hold=new T.Vector3();let skin:T.Material|undefined
  for(const g of c.g){
   if(!g.num||g===c.g.at(-1))continue

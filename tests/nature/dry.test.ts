@@ -18,7 +18,7 @@ import {sown} from '../../web/flora'
 // built up from the bed. The torii, the boats and the mills at the water belong to web/nature/places-*.ts.
 const wadesByRight=(name:string)=>/^(Landmark|Great) \d+ · /.test(name)
 const wrong=new Map<string,number>(),no=(text:string)=>wrong.set(text,(wrong.get(text)??0)+1)
-let people=0,tables=0,guests=0,flowers=0,near=0
+let stands=0,people=0,tables=0,guests=0,flowers=0,near=0
 for(const c of trails){
  const r=relief(c)!
  for(const low of [false,true]){
@@ -29,11 +29,13 @@ for(const c of trails){
   assert.ok(desks.length>=3*.8*c.g.filter(g=>g.k&&!g.alt&&!(g.part>1)).length,c.land+': the judges have been left out instead of moved')
   for(const b of sown.slice(from))if(b.kind.startsWith('bed')&&b.at.elements[13]<r.height(b.x,-b.z)+.1){flowers++;if((above(r,b.x,-b.z)??1)<0)no(c.land+': flowers in the water')}
   for(const o of root.children as T.Mesh[])if(o.name==='Fence dressing'){const p=o.geometry.getAttribute('position');for(let i=0;i<p.count;i+=9){const x=p.getX(i),v=-p.getZ(i);if((above(r,x,v)??1)<0){no(c.land+': casks or crates in the water');break}}}
-   else if(!wadesByRight(o.name)&&!/^(Built ground|Fence banners)/.test(o.name))assert.fail('what is '+o.name+'?')
+   // The stall where the crowd gets its tea, all of it from peg to peg, and its flags (web/nature/stalls.ts).
+   else if(/^Stall/.test(o.name)){const p=o.geometry.getAttribute('position');stands++;for(let i=0;i<p.count;i+=7){const x=p.getX(i),v=-p.getZ(i);if((above(r,x,v)??1)<0){no(c.land+': '+o.name+' in the water');break}}}
+   else if(!wadesByRight(o.name)&&!/^(Built ground|Fence banners|Longer way)/.test(o.name))assert.fail('what is '+o.name+'?')
   // The crowd along the ropes, its chairs, rugs and stakes (web/people/crowd-field.ts).
   const field=fieldPeople(c,roster,low);for(const p of field.people){guests++;if((above(r,p.x,-p.z)??1)<.02)no(c.land+': a guest in the water')}
  }
 }
 for(const [t,n] of wrong)console.log('wrong:',t,n)
-assert.equal(wrong.size,0,'see above');assert.ok(near>40,'the banks are not empty: '+near)
+assert.ok(stands>=3*2*trails.length,'every course has a stall and its flags: '+stands);assert.equal(wrong.size,0,'see above');assert.ok(near>40,'the banks are not empty: '+near)
 console.log(`dry feet: ${people} officials and watchers, ${near} of them by the water, ${tables/3} desks, ${guests} guests and ${flowers} beds on eight courses`)
