@@ -76,7 +76,8 @@ export function litByPlace(m:T.Material,env:T.Texture,cloudy:boolean){
      float high_=max(.03,p_.y),wide_=.12+.95*high_,cloud_=1.;
      ${cloudy?'#if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 1\n cloud_=cloudShade(directionalLights[ 1 ].color,p_);\n #endif':''}
      // Straight down he looks at what lies under him, sideways at what lies further out.
-     irradiance=max(vec3(0.),shGetIrradianceAt(n_,around))+PI*(.5-.5*n_.y)*groundSeen(p_.xz+n_.xz*high_*1.1,wide_*(1.+.8*length(n_.xz)),cloud_);
+     // His legs stand between the belly and the grass, and take a third of it.
+     irradiance=max(vec3(0.),shGetIrradianceAt(n_,around))+PI*(.5-.5*n_.y)*mix(1.,.55,smoothstep(-.2,-.9,n_.y))*groundSeen(p_.xz+n_.xz*high_*1.1,wide_*(1.+.8*length(n_.xz)),cloud_);
      // Light goes from hair to hair and from fold to fold before it is gone.
      irradiance*=${/^hide-|^hair-/.test(id)?'1.5':'1.2'};
      #if defined( RE_IndirectSpecular )

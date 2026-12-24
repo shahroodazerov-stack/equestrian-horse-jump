@@ -211,7 +211,7 @@ const combineShader=`
    vec3 bounce=min(near.rgb*1.7/ambient,vec3(1.4));
    vec3 light=open+(1.-open)*bounce*.62;
    // The skin of the pair already knows its own hollows. Counted twice he turns black.
-   c.rgb*=mix(vec3(1.),light,apart>.5&&c.a<.97?.35:.86);
+   c.rgb*=mix(vec3(1.),light,apart>.5&&c.a<.97?.5:.86);
    c.rgb=atmosphere(at,c.rgb);
   }
   c.rgb=mistOver(at,c.rgb,raw);
