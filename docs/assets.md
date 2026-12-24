@@ -73,6 +73,8 @@ The builders live in [tools/assets](../tools/assets). Each file starts with the 
 | `country/`, `wear/`, `cloth/` | `tools/assets/country.py`, `tools/assets/wear.py`, `tools/assets/detail.py` |
 | `stable/loft.webp` | `tools/assets/barn.py` encodes the panorama. `web/stable-set.ts` lays it back onto the walls it was taken from |
 | `stable/yard.glb`, `stable/boards*`, `stable/straw*`, `stable/field.webp` | `tools/assets/yard`: `props.py` models what a hand meets in the yard, `surfaces.py` prepares boards and lays straw, `field.py` encodes the field. The glove is the rider’s own |
+| `stable/wood.webp` | `tools/assets/yard/wood.py` cuts the Lilienstein panorama out of its sky. `web/yard/barn/meadow-set.ts` stands it behind the field |
+| `stable/field-*.webp` | The empty field, photographed in the game with `tools/shoot/yard-field.mjs`, packed by `tools/assets/yard/field-stills.py`. It stands there while the field is fetched |
 | `stable/head-*.webp`, `venues/` | Photographed in the game with `tools/shoot/shoot.mjs` |
 | `home-*.webp` | The barn behind the first page, photographed in the game: `web/interface/barn-front-scene.ts` |
 | `stable/hands.glb` | `tools/assets/yard/hands.py` poses the hand of the MakeHuman base mesh (CC0: `base.obj`, `default.mhskel`, `default_weights.mhw`) and makes it a work glove. It takes the place of the hands in `yard.glb` |
