@@ -45,7 +45,7 @@ export function after(ride:Ride,of:Of){
  ring=undefined;angles=[]
  // Each of a round from another place.
  const from=Math.floor(dice(id)()*6)
- queue=shots(ride).map((shot,i)=>({ride,shot,turn:from+i,print:{...of,id:id+'.'+i,shot,nr:number(of,ride,i),made:++made}}))
+ queue=shots(ride,3,sunOf(app.view.scene)).map((shot,i)=>({ride,shot,turn:from+i,print:{...of,id:id+'.'+i,shot,nr:number(of,ride,i),made:++made}}))
  wake()
 }
 export function stop(){

@@ -36,11 +36,13 @@ const bend=(c:Course,a:number,b:number)=>{const p=c.g[a].d,q=c.g[b].d;return aco
 export const round=(x:number,d=2)=>+x.toFixed(d)
 
 // `most` pictures, the best first. A round that was not worth the way to the fence, or
-// a test without fences, has none.
-export function shots(r:Taken,most=3):Shot[]{
+// a test without fences, has none. `sun` is the way the light falls along the ground: of two
+// fences of the same size he has gone to the one that is jumped into the light.
+export function shots(r:Taken,most=3,sun?:readonly [number,number]):Shot[]{
  const c=r.c;if(c.mode===1||!r.ticks)return []
  const all=efforts(r).filter(e=>c.g[e.i]?.k),tallest=max(0,...all.map(e=>c.g[e.i].h)),clear=r.result.status===Ends.Complete&&!r.result.score
- const found:(Shot&{n:number})[]=[],add=(n:number,kind:Kind,tick:number,i:number,more:Partial<Shot>={})=>{found.push({n,kind,tick:max(1,min(r.ticks-1,Math.round(tick))),...about(c,i),...more})}
+ const dark=(i:number)=>sun?.7*max(0,.2+c.g[i].d[0]*sun[0]-c.g[i].d[1]*sun[1]):0
+ const found:(Shot&{n:number})[]=[],add=(n:number,kind:Kind,tick:number,i:number,more:Partial<Shot>={})=>{found.push({n:n-dark(i),kind,tick:max(1,min(r.ticks-1,Math.round(tick))),...about(c,i),...more})}
  const air=(e:Effort,k:number)=>e.lift+k*(e.down-e.lift)
  for(const e of all){
   const g=c.g[e.i]

@@ -23,7 +23,7 @@ import {add,drop,pass,propose,renew,swap,type Plan} from './career/plan'
 import {chapterAt} from '../content/season-shape'
 import {settle} from './career/story'
 import {talker} from './career/talk'
-import {sunday,type Shown} from './career/monday'
+import {sunday,waits,weekend,type Shown} from './career/monday'
 import {passedText,reasons,weekPage} from './career/week'
 import {atStake,wishList} from './career/pages/stake'
 import {homecoming,spoken} from './career/evening'
@@ -202,10 +202,8 @@ export function careerPages(h:Host){
   back='home';h.page('career','home')
   if(y.review){review();return}
   if(session?.out)session.seen=true
-  const m2=memory(),p=plan(),call=callBox(calling(c),c.cash,head),voice=call?'':once('week',()=>talk.at(['morning','plan','letter','market'])),q=call?undefined:drill()?.q
-  // Whoever wasn't at the show has read how it went. A win or a fall is worth a second voice.
-  const word=talk.monday(),heard=word&&(!voice||word.must)?talk.one(word.who,word.text):''
-  const page=weekPage(c,m2,p,{talk:call+heard+voice+wayOn(c,wrong(),sure),
+  const m2=memory(),p=plan(),call=waits(c,p)?'':callBox(calling(c),c.cash,head),after=weekend(c)!==undefined,voice=call&&!after?'':once('week',()=>talk.week(),after),q=call?undefined:drill()?.q
+  const page=weekPage(c,m2,p,{talk:voice+call+wayOn(c,wrong(),sure),
    session:q?sessionBox(q):session?.out?sessionEnd(session.out,true):'',numbers:aims('week',['season'])+foe(),about:horizons(c,m2,'week').season?.about,stable:stable(sunday(c,m2)),prints:P.monday(c,m2),letters,photo,flag:fl})
   frame(tr`Week ${y.week}`,`${dates(y.week)} · ${season(c)}`,page.body,page.actions,page.ground)
  }

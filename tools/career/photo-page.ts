@@ -38,7 +38,7 @@ export async function open(canvas:HTMLCanvasElement){
    while(!run.finished&&run.s[0]<120*c.limit*1.8)run.step(man.ride(run.s))
    ride=structuredClone(run.finish(run.finished?0:6));ride.c=c;rides.set(id,ride)
   }
-  const list=shots(ride),out:unknown[]=[],not:Style[]=[]
+  const list=shots(ride,3,sunOf(view.scene)),out:unknown[]=[],not:Style[]=[]
   for(const [i,shot] of list.entries()){
    if(only!==undefined&&i!==only)continue
    const make=(gather:number)=>develop(view,coreOf(ride!.version),ride!,shot,{turn:turn+i,sun:sunOf(view.scene),not,gather});let steps=make(1),n=steps.next()

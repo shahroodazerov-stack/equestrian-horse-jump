@@ -38,7 +38,7 @@ export const hanneke:Texts={
   {lines:['Water at number {n}. Look at the fence behind it and keep your leg on.']}],
  dontask:[
   {lines:['{Horse} is tired, that was {count} rounds in {span} weeks.','I would not start {him} tomorrow.'],answers:[
-   {say:'{He} starts. One more.',reply:['It is your horse.']},
+   {say:'{He} starts, one more.',reply:['It is your horse.']},
    {say:'Okay, scratch {him}, the fee is gone.',reply:['Good. I tell the office.']},
    {say:'I’ll decide in the morning.',reply:['The start list closes at eight.']}]},
   {lines:['I walked {him} tonight. {He} is flat. {Count} rounds in {span} weeks.','So what do we do tomorrow?'],answers:[
@@ -46,7 +46,7 @@ export const hanneke:Texts={
    {say:'{He} has the day off, the fee is gone.',reply:['Good. Then Tomek can take {him} out on the grass.']},
    {say:'Ask me tomorrow.',reply:['I am in the stable at six.']}]}],
  polite:[
-  {lines:['{Horse} was tired today. You saw it and you rode.']},
+  {lines:['You saw that {horse} was tired today and you rode.']},
   {lines:['I have nothing to say about today, I see you on Tuesday.']},
   {lines:['I said leave {him} in the stable. You started {him}. Good night.']}],
  finish:[
