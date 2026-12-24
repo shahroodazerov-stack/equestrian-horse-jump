@@ -31,6 +31,7 @@ import {supple} from './horse/rig-bend'
 import {dirty,soiling} from './horse/soil'
 import {at,exert,shakeAt} from './horse/muscles'
 import {marksFor} from './horse/marks'
+import {atHome} from '../content/home'
 import {careOf} from './horse/care'
 import {mouth} from './horse/mouth'
 import {heldBack,legLean} from './horse/pace-change'
@@ -134,7 +135,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  const body=group(root),head=group(root),saddle=group(body)
  const dress=mode===1,xc=mode===2
  const bonnet=turnout.bonnet!=='none',leather=dress?'black':turnout.leather
- const tack=saddlery(horse,{turnout,leather,team:kit.team,number:kit.number,mode,low})
+ const tack=saddlery(horse,{turnout,leather,team:kit.team,number:field&&atHome(field)?0:kit.number,mode,low})
  root.add(tack)
  const ears=[new T.Euler(),new T.Euler()]
  const gaze=gazing(field),sight=eyes(head,horse.skeleton,fit_,low,gaze)

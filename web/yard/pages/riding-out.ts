@@ -48,7 +48,9 @@ export function goRiding(horse:Kept,then:()=>void){
  requestAnimationFrame(()=>setTimeout(async()=>{
   if(now!==mine)return
   try{
-   const ride=await rideOut(made.set,models,app.idle,{horse:{look:{...lookOf(horse.look),horse:wornBy(horse,all.at)},body:bodyIn(stall,all.saved),seed:mood.seed,lively:mood.lively},...h})
+   // Whoever rides for this career, in the colours of its nation, and no number at home.
+   const own=lookOf(horse.look),y=app.disk.career?.state,rider={...own.rider,team:y?.team??own.rider.team,number:0}
+   const ride=await rideOut(made.set,models,app.idle,{horse:{look:{...own,rider,who:y?.rider??own.who,horse:wornBy(horse,all.at)},body:bodyIn(stall,all.saved),seed:mood.seed,lively:mood.lively},...h})
    if(now!==mine){if(peek().made===made)ride.dispose();return}
    mine.ride=ride;await made.set.ready().catch(()=>{});if(now!==mine)return
    mine.ready=true;for(const k of tries)if(isNew(k)){didOnce(k);break}
