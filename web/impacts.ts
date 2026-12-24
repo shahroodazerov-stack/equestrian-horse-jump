@@ -9,7 +9,7 @@ import {Answers,biggest} from './sound/answers'
 import {smooth} from './sound/place'
 import {St,Happens as H} from '../content/ride-events'
 import {mix as shuffle} from './sound/takes'
-import {Ear,against,going,leap,told} from './sound/ear'
+import {Ear,against,between,going,leap,told} from './sound/ear'
 import {bridge,road} from './sound/surface'
 
 // A landscape draws its own river. Older tracks have a pool at two jumps.
@@ -54,7 +54,7 @@ export type Hit={tick:number,kind:Timbre,level:number,sample:number,pan:number,l
 // the rail where it is, and a tap on one that is already on its way down.
 // What the rider does: the saddle that comes up under him, his leg on the girth and
 // his hand on the rein. And the long breath of a horse who is pleased.
-export type How='snort'|'grunt'|'huff'|'heave'|'swing'|'scrape'|'skid'|'stagger'|'push'|'land'|'body'|'rap'|'tap'|'lift'|'leg'|'rein'|'blow'
+export type How='snort'|'grunt'|'huff'|'heave'|'swing'|'scrape'|'skid'|'stagger'|'push'|'land'|'body'|'rap'|'tap'|'lift'|'leg'|'rein'|'caught'|'sit'|'blow'
 type Listener={u:number,v:number,rightX:number,rightV:number}
 export function space(l:Listener,x:number,v:number,near:boolean){
  const dx=x-l.u,dv=v-l.v,d=Math.hypot(dx,dv)
@@ -75,7 +75,8 @@ const strength={
  unseated:{heave:[.035,.085],swing:[.022,.045]},
  fall:{heave:[.12,0],swing:[.08,0],body:[.21,0]},
  buck:{grunt:[.03,.045],heave:[.04,.065],ring:[.004,.006]},
- lift:[.004,.022],leg:[.03,.05],rein:[.012,.03]
+ lift:[.004,.022],leg:[.03,.05],rein:[.012,.03],
+ caught:[.02,.06],sit:[.025,.055]
 }
 // The rider leaves the saddle and is on the ground this much later, in seconds.
 // Between two ticks, so that rounding never makes it none or two.
@@ -259,6 +260,11 @@ export class Impacts{
   }else if(e.type===12){
    const g=c.g[e.index]
    if(g?.k&&g.k!==2)this.say('scuff','land',s,[.05,.2],effort(g),0,{on,good:this.leap})
+  }else if(e.type===H.Jumped&&!s[St.Down]){
+   // A stride behind the fence. With a rider on the ground nobody asks.
+   const {mouth,seat}=between(e.jump)
+   if(mouth>0){this.say('leather','caught',s,strength.caught,mouth);if(mouth>.3)this.say('breath','huff',s,strength.look,mouth)}
+   if(seat>0)this.say('leather','sit',s,strength.sit,seat)
   }else if(e.type===7)this.nose(s,.05,{how:'snort'})
   else if(e.type===H.Look)this.say('breath','huff',s,strength.look,e.value)
   // Something beside the track, and he jumps away from it.
