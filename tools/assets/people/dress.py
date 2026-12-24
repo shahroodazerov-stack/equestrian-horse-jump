@@ -23,7 +23,7 @@ LUMBAR, THORAX = .14, .31
 # Length of the lashes, drawing of the brow, number and length of its hairs.
 LOOKS = dict(elena=dict(lash=.0083, brow=1, hairs=820, browlen=.0070, thin=.0029), marcus=dict(lash=.0060, brow=12, hairs=860, browlen=.0068, thin=.0040), marta=dict(lash=.0076, brow=10, hairs=820, browlen=.0070, thin=.0031),
              # The three of the career. beard: hairs of a full beard kept short. curls: locks that the plait has let go.
-             halvard=dict(lash=.0052, brow=9, hairs=900, browlen=.0086, thin=.0044, beard=5600), luana=dict(lash=.0086, brow=3, hairs=900, browlen=.0066, thin=.0036, plait=1, curls=26), valentin=dict(lash=.0064, brow=4, hairs=780, browlen=.0064, thin=.0030))
+             halvard=dict(lash=.0052, brow=9, hairs=900, browlen=.0086, thin=.0044, beard=5600), luana=dict(lash=.0086, brow=3, hairs=900, browlen=.0066, thin=.0036, plait=1, curls=64), valentin=dict(lash=.0064, brow=4, hairs=780, browlen=.0064, thin=.0030))
 # What the coat does at the shoulder: how far the seam comes in, how much of the sleeve goes. Below nought it was bought too wide.
 SHOULDERS = dict(elena=(.007, .07), marcus=(.027, .17), marta=(.008, .08), halvard=(.020, .10), luana=(-.013, -.07), valentin=(.030, .18))
 # How firmly the left and the right hand hold the rein.
@@ -1324,17 +1324,17 @@ class Outfit(Wardrobe):
         """What the plait never holds: corkscrews before and behind the ear and at the nape, and a halo of frizz."""
         rng = np.random.default_rng(47); many = LOOKS[self.F.spec['name']]['curls']; K = 17; rows, wide, tone = [], [], []
         for j in range(many):
-            k = 1 if j % 2 else -1; at = ((.037, .010), (.041, .022), (-.014, -.040), (-.034, -.054), (-.050, -.060), (.030, .006))[int(rng.integers(0, 6)) if j > 5 else j // 1 % 6]
-            z = k * (abs(ear[2]) - .018) * (rng.uniform(0, .9) if at[0] < -.02 else 1.); x = np.array([[at[0] + ear[0] + E[0] + rng.normal(0, .003), at[1] + E[1] + rng.normal(0, .003), z]]); x, nn, *_ = skull.near(x)
+            k = 1 if j % 2 else -1; at = ((.040, .012), (.047, .024), (.058, .040), (.036, .002), (-.014, -.040), (-.034, -.054), (-.050, -.060), (-.020, -.030))[(j // 2) % 8]
+            z = k * (abs(ear[2]) - .018) * (rng.uniform(0, .9) if at[0] < -.02 else 1.); x = np.array([[at[0] + ear[0] + E[0] + rng.normal(0, .0035), at[1] + E[1] + rng.normal(0, .004), z]]); x, nn, *_ = skull.near(x)
             long = rng.uniform(.026, .046) if at[0] > 0 else rng.uniform(.022, .042); r = rng.uniform(.0022, .0036); wound = rng.uniform(2.2, 3.6) * 2 * np.pi * (1 if rng.random() < .5 else -1); c0 = rng.random() * 6.28; c = [x[0] + nn[0] * .001]; d = unit(nn[0] * .9 + np.array([-.35, -.4, 0]))
             for i in range(1, K):
                 d = unit(d * .66 + .34 * np.array([-.12, -1.1, 0])); q = c[-1] + d * long / (K - 1)
                 for S_ in (skull, shell_):
                     b, m, l, *_ = S_.near(q[None]); q = q + m[0] * max(0., r * .9 + .0006 - l[0]) if np.linalg.norm(q - b[0]) < .02 else q
                 c.append(q)
-            c = np.array(c); g = unit(np.gradient(c, axis=0)); o = unit(nn[0] - g * (g @ nn[0])[:, None]); s = np.cross(g, o); t = np.linspace(0, 1, K); h = int(rng.integers(9, 15)); a = c0 + wound * t
+            c = np.array(c); g = unit(np.gradient(c, axis=0)); o = unit(nn[0] - g * (g @ nn[0])[:, None]); s = np.cross(g, o); t = np.linspace(0, 1, K); h = int(rng.integers(11, 20)); a = c0 + wound * t
             for q in range(h):
-                e = rng.normal(0, .42); R = r * np.clip(t * 5, 0, 1) * (1 + .25 * rng.normal()) * (1 - .25 * t); rows.append(c + o * (np.cos(a + e) * R)[:, None] + s * (np.sin(a + e) * R)[:, None] + rng.normal(0, .0002, 3)); wide.append(.000058 * rng.uniform(.7, 1.3)); tone.append(rng.random())
+                e = rng.normal(0, .42); R = r * np.clip(t * 5, 0, 1) * (1 + .25 * rng.normal()) * (1 - .25 * t); rows.append(c + o * (np.cos(a + e) * R)[:, None] + s * (np.sin(a + e) * R)[:, None] + rng.normal(0, .0002, 3)); wide.append(.000070 * rng.uniform(.7, 1.3)); tone.append(rng.random())
         path = np.array(rows); keep = bands.query(path.reshape(-1, 3))[0].reshape(len(path), K).min(1) > .0022; path = path[keep]; print('curls', len(path)); self.hairs(path, np.array(wide)[keep], .6, [('Head', len(path))], np.array(tone)[keep])
         # The halo: short crinkled hairs along the whole hairline.
         s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(H, axis=0), axis=1))]; n = 900; at = np.stack([np.interp(rng.uniform(.10, .262, n), s, H[:, i]) for i in (0, 1)], 1) + rng.normal(0, .0025, (n, 2)); k = np.where(rng.random(n) < .5, -1, 1); z = k * (abs(ear[2]) - .018); nape = at[:, 0] < -.030; z = np.where(nape, z * rng.random(n), z)

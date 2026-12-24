@@ -22,9 +22,10 @@ import type {Rider} from '../content/wardrobe'
 
 type P3=[number,number,number]
 
-// Skin from fair to deep. The faces carry only what differs from place to
+// Skin from fair to deep, and with a fraction in between, as in 3.5. The faces carry only what differs from place to
 // place, so each of them can wear each tone.
 const flesh:P3[]=[[.70,.49,.40],[.62,.41,.31],[.53,.325,.225],[.42,.240,.155],[.30,.160,.098],[.190,.098,.060],[.105,.056,.037]]
+const fleshOf=(skin:string):P3=>{const n=Number(skin),i=Math.floor(n),a=flesh[i]??flesh[2],b=flesh[i+1];return n===i||!b?a:a.map((v,k)=>v*(b[k]/v)**(n-i)) as P3}
 export const hairs:Record<string,[number,number]>={black:[0x0d0a09,0x181210],dark:[0x1b110c,0x33211a],brown:[0x2b1c14,0x4b3325],chestnut:[0x402a1e,0x6b4a34],auburn:[0x52291a,0x854a30],blonde:[0x7f6648,0xcdb189],ash:[0x6d5a44,0xa08a6c],grey:[0x5f5c59,0x97938e],white:[0xa9a49c,0xd8d3ca],
  // Blond that has gone grey, as Halvard has it. The player is not offered it.
  fallow:[0x7a6f5f,0xb3a78f]}
@@ -376,7 +377,7 @@ export type Limb={thigh:T.Object3D,shin:T.Object3D,shoe:T.Object3D,arm:T.Object3
 const beards:{shaved:number,full?:P3}[]=[{shaved:0},{shaved:1},{shaved:0},{shaved:0,full:[.235,.190,.135]},{shaved:0},{shaved:.45}]
 export function rider(asked:number,mode:number,low:boolean,given:Rider){
  // Nobody waits in the ring for a rival who is still on the way: until then somebody else rides in his clothes.
- const own_=kitOf(asked),kit=own_?{...given,...own_}:given,which=assets[asked]?asked:standIn(asked);if(which!==asked)void loadRider(asked)
+ const own_=kitOf(asked),kit=own_?{...given,...own_}:given,which=assets[asked]?asked:standIn(asked);if(which!==asked)loadRider(asked).catch(()=>{waiting[asked]=undefined})
  const {fit,bones:own,parts,room,skin,suit,moves,hands,sheet,cut:tailed}=assets[which]!,names=tailed?[...own,...['L','R'].flatMap(s=>Array.from({length:JOINTS},(_,i)=>'Tail'+s+(i+1)))]:own,root=new T.Group();root.name='Rider'
  const bones=names.map(n=>{const b=new T.Bone();b.name=n;b.matrixAutoUpdate=false;root.add(b);return b})
  const at=Object.fromEntries(names.map((n,i)=>[n,bones[i]])) as Record<string,T.Bone>
@@ -389,7 +390,7 @@ export function rider(asked:number,mode:number,low:boolean,given:Rider){
  if(dressage){const l=Math.max(coat.r,coat.g,coat.b);coat.lerp(rgb(0x0c0d12),.45).multiplyScalar(Math.min(1,.030/Math.max(.001,l)))}
  const silk=ink(kit.silk),collar=dressage?coat.clone().multiplyScalar(.6):ink(kit.collar).multiplyScalar(.58),fair=hairTone.r+hairTone.g>.12
  const shirt=xc?silk.clone().multiplyScalar(1.15):new T.Color(.80,.80,.785),gloss=fair?.55:kit.hair==='black'?.4:.8
- const stir={value:new T.Vector4()},tone=flesh[Number(kit.skin)]??flesh[2],sight=eyeState(),felt=still()
+ const stir={value:new T.Vector4()},tone=fleshOf(kit.skin),sight=eyeState(),felt=still()
  // Skin, eyes and hair are living things with a light of their own.
  const alive:Record<string,()=>T.Material>={
   skin:()=>skinMaterial({maps:skin,tone,shirt,roots:fair?.35:1,beard:beards[which].shaved,full:beards[which].full,drawn:low,moves,felt}),eye:()=>eyeMaterial({iris:irises[which],lids:[fit.lidsL,fit.lidsR],globe:fit.globe,brim:fit.brim,skin:tone,state:sight}),
