@@ -6,12 +6,13 @@
 // through the real Input, on a clock of the game.
 // The same seed rides the same ride.
 import type {Course} from '../../content/courses'
+import {St} from '../../content/ride-events'
 import {Input,defaults} from '../../web/controls'
 import {rand} from '../../web/mesh'
 import {angle} from '../../web/sim'
 import type {Approach} from '../../web/stride'
 // What stands on the screen. Aids are written in braces, as in the lessons.
-export type Seen={line:string,cue?:string,near?:Approach,target:number,alone?:boolean,path?:readonly (readonly [number,number])[],j?:number}
+export type Seen={eased?:boolean,line:string,cue?:string,near?:Approach,target:number,alone?:boolean,path?:readonly (readonly [number,number])[],j?:number}
 let clock=0
 performance.now=()=>clock*1000
 // The line that asks for a hand in the air. It is not meant for the moment it is read.
@@ -24,7 +25,7 @@ export class Beginner{
  private r:()=>number
  private known=new Set<string>();private told=0;private line?:Heard;private cue?:Heard
  private legs=0;private legging=0;private aimed=false;private folds=0;private plan=0;private planned=-1;private wander=0;private seen:[number,number][]=[];private holding=new Map<string,number>()
- private touch=0;private pause=0
+ private touch=0;private pause=0;private knock=0;private stopped=0;private waited?:Heard
  private later:[number,()=>void][]=[]
  // `schooled`: straight from the lessons. He knows by himself that the last strides want a leg.
  constructor(seed:number,public steady=1,private schooled=false){if(schooled)this.legs=30;this.r=rand(seed);this.input.device='keys'}
@@ -51,7 +52,7 @@ export class Beginner{
     if(!h.done){this.hold('down',clock+3.2);this.later.push([clock+3.6,()=>this.tap('up')])}
    }
    else if(/\bhold\b[^.]*$/i.test(before)||h===this.cue&&k!=='up')this.hold(k,clock+this.within(.25,.45))
-   else if(!h.done)this.tap(k)
+   else if(!h.done){this.tap(k);if(/twice/.test(t))this.later.push([clock+.4,()=>this.tap(k)])}
   }
   h.done=true
  }
@@ -60,22 +61,27 @@ export class Beginner{
   clock=t
   this.line=this.hear(q.line,this.line,false);this.cue=this.hear(q.cue??'',this.cue,true)
   this.obey(this.line);this.obey(this.cue)
-  this.later=this.later.filter(([at,go])=>at>clock||(go(),false))
+  const due=this.later.filter(([at])=>at<=clock);this.later=this.later.filter(([at])=>at>clock);for(const [,go] of due)go()
   for(const [k,until] of this.holding)if(clock>until){this.holding.delete(k);this.input.press(k,false)}
   this.leg(q,s);this.fold(q,s);this.steer(q,c,s)
  }
- // The words say when: as he lifts. He goes on for a few strides after they are gone,
- // and what he taps is a little less beside the beat every time.
+ // The words say when: on the third beat, and before version 26 as he lifts. He goes on for a
+ // few strides after they are gone, and what he taps is a little less beside the beat every time.
+ // On a horse that waits for his legs he first knocks as often as he can.
  private leg(q:Seen,s:Float32Array){
-  const h=this.line
+  const h=this.line,own=s[St.Aids]>1&&!q.eased,rate=Math.max(.6,s[10])
   if(this.schooled&&q.near&&q.near.strides<8)this.legging=clock+.1
-  if(h&&clock>=h.at&&h.text.includes('{jump}'))this.legging=clock+2.5
+  if(h&&clock>=h.at&&/\{jump\}|Keep it/.test(h.text))this.legging=clock+2.5
+  // A horse that has stopped under him twice for want of a leg gets one in every stride from then on.
+  if(own&&h!==this.waited&&h&&clock>=h.at&&/waits for your legs/.test(h.text)){this.waited=h;this.stopped++}
+  if(own&&(this.schooled||this.stopped>1))this.legging=clock+.1
+  if(own&&s[5]<3){if(clock<=this.legging&&clock>this.knock){this.knock=clock+this.within(.38,.6);this.tap('jump',this.within(.1,.2))}return}
   if(clock>this.legging||s[19]>=0||s[5]<3)return
-  const to=(1-s[7]%1)/Math.max(.6,s[10])
-  if(to>.45)this.aimed=false
+  const to=own?((1.5+.17*rate-s[7]%1)%1)/rate:(1-s[7]%1)/rate
+  if(to>(own?.75/rate:.45))this.aimed=false
   if(this.aimed)return
   if(!this.plan)this.plan=.17+this.within(-1,1)*Math.max(.09,.24-.02*this.legs)*this.steady
-  if(to<=this.plan||to<.02){this.plan=0;this.aimed=true;this.legs++;if(this.r()>.12)this.tap('jump',.09)}
+  if(to<=this.plan||to<.02){this.plan=0;this.aimed=true;this.legs++;if(this.r()>.12)this.tap('jump',own?/longer, in every/.test(h?.text??'')?this.within(.2,.32):this.within(.1,.2):.09);if(h&&clock>=h.at&&/\{collect\} and give, in every stride/.test(h.text))this.hold('collect',clock+this.within(.2,.3))}
  }
  // Told to go with him, he waits for the horse to leave the ground: twice too late, and
  // then he sees it coming.

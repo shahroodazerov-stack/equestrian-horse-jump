@@ -23,8 +23,10 @@ export function aboard(course:Course,skill:Skill,seed:number|string,fast=0):Ride
  const rider=new Rider(course,skill,seed,fast),mind=rider as unknown as Mind,think=mind.think.bind(rider)
  mind.think=(s,...rest)=>{
   think(s,...rest);const q=mind.idea
+  // In a turn he has half of it already, and here he takes the other half as well.
+  const turning=Math.abs(q.speed-6-.5*fast)<1e-6
   if(s[5]<3)mind.idea={...q,speed:Math.max(q.speed,6.5),gather:0}
-  else if(fast>0)mind.idea={...q,speed:Math.min(most,q.speed+fast),gather:q.gather*Math.max(.3,1-.4*fast)}
+  else if(fast>0)mind.idea={...q,speed:Math.min(most,q.speed+fast*(turning?.5:1)),gather:q.gather*Math.max(.3,1-.4*fast)}
  }
  return rider
 }

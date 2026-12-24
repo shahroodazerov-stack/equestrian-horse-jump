@@ -12,12 +12,13 @@ import {trailsBefore} from '../../content/country-before'
 import {coreFile,newest} from '../../web/riding-core'
 import {Happens,packAssists,presets} from '../../content/ride-events'
 import {neutral} from '../../content/horse'
+import {ownBody} from '../../web/ride/core'
 import {help,place,teach} from './school'
 // "guided" with "land" is the guided gallop over a track of the country on the riding that the
 // country still has (21), or over Attica with "land":11, tick for tick the one of quick.mjs without rider=.
 // "paces" is no round but the riding school (school.ts). version rides it on another riding
 // than the newest: 22, 23. "stop" is a rider who takes all pace away from a timid horse
-// before the third fence, as in page.ts. "balk" is one fence on a straight line and a
+// before the third fence, as in page.ts, with the aids of that riding. "balk" is one fence on a straight line and a
 // horse that stops at it out of the canter. grip makes the riding school slippery: "grip":.3.
 // "before" takes the guided gallop over the fences as they stood until this round, for a test
 // that looks at fixed moments of that ride.
@@ -29,7 +30,9 @@ export function ridden({rider='good',seed='1',ring,land,before,most=1e9,version=
  if(rider==='guided')return guided(land??202,before)
  const c=land!==undefined?trails[land-200]:ring===undefined?schooling:tracks[ring],stop=rider==='stop',skill=skills[(stop?'near':rider) as 'good'],wasm=module(version)
  const r=new Run(wasm,c,0,packAssists(skill.help),0,3,undefined,{version,mount:{...neutral,...stop?{courage:5,trust:15}:traitsOf(horse)}}),man=new Rider(c,skill,String(seed))
- const hand=()=>{const k=man.ride(r.s);if(stop&&r.s[24]===3&&r.s[21]<13&&r.s[19]<0){k[1]=-1;k[2]=0;k[3]=0;k[5]=r.s[21]<7&&r.s[5]>2?2:0}return k}
+ const hand=()=>{const k=man.ride(r.s);if(stop&&r.s[24]===3&&r.s[21]<13&&r.s[19]<0){
+  // On a horse with a body that is no leg and both hands closed.
+  if(version>=ownBody){k[2]=k[8]=k[9]=0;k[3]=.95}else{k[1]=-1;k[2]=0;k[3]=0;k[5]=r.s[21]<7&&r.s[5]>2?2:0}}return k}
  while(!r.finished&&r.s[0]<Math.min(most,120*c.limit*1.8))r.step(hand())
  const d=structuredClone(r.finish(r.finished?0:6));d.c=c
  return new Run(wasm,c,0,d.help,0,3,d)
