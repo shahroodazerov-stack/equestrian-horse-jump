@@ -25,7 +25,7 @@ const lesson=(q:First|undefined)=>{
  const c=app.disk.career,m=c?.state?.memory,h=horse();if(!c||!m||!h||q&&q.do!=='fence'||!q&&rests(c,h))return
  // It is about the last show. Once ridden, or two weeks later, the box has nothing to say about
  // it any more. The page of the week goes on offering it.
- const past=c.state!.past,show=past&&showOf(past.season,past.show),then=past&&show&&stamp(past.season,show.week);if(then===undefined||(h.drill?.at??-1)>=then||stamp(c.season,c.state!.week)-then>2)return
+ const past=c.state!.past,show=past&&showOf(past.season,past.show),then=past&&show&&stamp(past.season,show.week);if(then===undefined||(h.drill?.at??-1)>then||stamp(c.season,c.state!.week)-then>2)return
  return session(c,m,h.id)?.id.split('-')[0] as Drill|undefined
 }
 way({act:'monday-first',order:-1,when:()=>{const q=wanted();return !!q||!!lesson(q)},lit:()=>wanted()?.do==='leg',name:()=>{const q=wanted(),t=lesson(q);return t?names[t]:q?firstWord(q):''}})

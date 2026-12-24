@@ -16,7 +16,8 @@ import {day} from './training'
 
 // --- Who may, and what stays --------------------------------------------------------------
 // Grown and backed, sound, and not tired out. The career counts how fresh it is.
-export const mayRide=(l:Life,at:Moment,h:{fresh?:number,hurt?:unknown}={})=>ageOf(l,at)>=4&&learned(l,'back')&&(h.fresh??100)>=35&&!h.hurt&&l.body.legs>=50&&!(l.body.hurt&&l.body.hurt[1]>at)
+export const rideFrom=35
+export const mayRide=(l:Life,at:Moment,h:{fresh?:number,hurt?:unknown}={})=>ageOf(l,at)>=4&&learned(l,'back')&&(h.fresh??100)>=rideFrom&&!h.hurt&&l.body.legs>=50&&!(l.body.hurt&&l.body.hurt[1]>at)
 export const rodeBit=8,enough=60,hack=8
 export const rode=(l:Life,at:Moment)=>l.did?.[0]===at&&!!(l.did[1]&rodeBit)
 // Once a week a ride of a minute or more is an easy day for this horse, and it likes

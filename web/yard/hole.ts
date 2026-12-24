@@ -35,10 +35,10 @@ export type Tall=[cm:number,at:Moment,before:number,then:Moment]
 // one near its limit, one less after a rail or a stop. From the third week without it, it goes.
 type Known=[n:number,at:Moment]
 type Kept=Life&{tall?:Tall,upright?:Known}
-export const knows={most:10,power:1.8,scope:1.8,technique:1}
+export const knows={most:10,power:2.4,scope:2.4,care:2}
 export const knownOf=(l:Life,at:Moment):number=>{const q=(l as Kept).upright;return Array.isArray(q)&&q.length===2&&q.every(Number.isFinite)?clamp(q[0]-.5*max(0,at-q[1]-2),0,knows.most):0}
 // The horse in its own ring. What it learned at this fence it has here, not at a show.
-export const ownRing=(m:Mount,n:number):Mount=>n?{...m,power:min(100,m.power+knows.power*n),scope:min(100,m.scope+knows.scope*n),technique:min(100,m.technique+knows.technique*n)}:m
+export const ownRing=(m:Mount,n:number):Mount=>n?{...m,power:min(100,m.power+knows.power*n),scope:min(100,m.scope+knows.scope*n),care:min(100,m.care+knows.care*n)}:m
 export const tallOf=(l:Life):Tall|undefined=>{const q=(l as Kept).tall;return Array.isArray(q)&&q.length===4&&q.every(Number.isFinite)&&q[0]>=lowest&&q[0]<=highest?q:undefined}
 // What it is ready for where nothing but its life is known.
 export const readyFor=(l:Life)=>heightOf(l.skill)
