@@ -44,7 +44,7 @@ let made:Yard|undefined,turn=0,from='home',mode:Mode='box',at=0,all:Stalls,now:L
 let hands:Input|undefined,pointed:Aim|undefined,showing=false,running=false,steer:typeof input.steerCam|undefined,acts:typeof input.action|undefined,timers:number[]=[],hear:Ears|undefined,told=new Set<string>(),field:1|2=1
 const stall=():Stall=>all.list[at],life=()=>now!
 // The pages that have the barn behind them, and what they want of it.
-const rooms=['yard','yard-week','yard-stud','yard-letters','yard-won'],inRoom=()=>rooms.includes(app.screen)
+const rooms=['yard','yard-week','yard-stud','yard-letters','yard-won','yard-riding'],inRoom=()=>rooms.includes(app.screen)
 type Under={frame:Frame,guest?:()=>Omit<Guest,'hour'|'week'|'beside'>}
 let under:Under|undefined
 const later=(ms:number,f:()=>void)=>{const t=turn;timers.push(window.setTimeout(()=>{if(t===turn&&inRoom())f()},ms))}
@@ -271,7 +271,7 @@ export function frame(t:number,dt:number){
  if(!showing){
   if(!app.pendingDraw){made.draw();app.pendingDraw=firstView(app.view.r);return}
   if(!canDraw())return
-  discardDraw();showing=true;canvas.classList.remove('away');light();hideStill();app.lastView=0
+  discardDraw();showing=true;canvas.classList.remove('away');light();hideStill();app.lastView=0;if(app.screen==='yard')later(900,()=>{for(const f of onceShown)f()})
  }
  if(t-app.lastView<(software?40:gaps[app.cfg.fps]-1.5)||!canDraw())return
  discardDraw();made.draw();app.lastView=t;if(here)place();document.body.classList.toggle('yard-far',mode==='box'&&!made.near)
@@ -298,5 +298,7 @@ on('yard-side',()=>scene()?.cross?.())
 on('yard-dress',()=>{const look=stall().horse.look;leaveYard();app.mount=look;app.stableFrom='yard';stable()})
 addEventListener('resize',()=>{if(inRoom()){letters();made?.resized();app.lastView=0}})
 
+// Called a moment after the box has come into the light.
+export const onceShown:(()=>void)[]=[]
 // For the tests: what stands where at the moment.
 export const peek=()=>({made,hear,mode,life:now,hand:hands?.hand,showing,running,at,all})

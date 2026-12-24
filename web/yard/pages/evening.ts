@@ -25,8 +25,9 @@ import {input as handOf,type Input} from '../barn/input'
 import {ears,type Ears} from '../barn/sound'
 import {stage,type Stage} from '../barn/stage'
 import {loadThings,restThings} from '../barn/things'
+import {loadLeader} from '../barn/leader'
 import {energyOf} from '../effect'
-import {cared,cares,eveOf,eveningDue,finds,findOf,habitOf,met,minutes,nearness,takes,type Care,type Evening,type Find} from '../evening'
+import {aheadOf,cared,cares,eveOf,eveningDue,finds,findOf,habitOf,met,minutes,nearness,takes,type Care,type Evening,type Find} from '../evening'
 import {didOnce,isNew} from '../known'
 import type {Life} from '../life'
 import {keep,lifeOf} from '../record'
@@ -46,7 +47,7 @@ const known=()=>felt.every(Boolean)||find==='leg'&&felt[leg]
 function open(){
  const c=app.disk?.career,due=c&&eveningDue(c);if(!c?.state||!due)return
  guard();down();if(app.screen!=='yard-evening')from=screenOf(app.screen)?.open?app.screen:'career'
- e=due;l=lifeOf(c.state,e.h,e.at);const old=eveOf(l,e);[find,leg]=old?[finds[old[2]],old[3]]:findOf(l,e.at,e.day,{rounds:e.rounds,down:e.down,energy:energyOf(l,e.at)})
+ e=due;l=lifeOf(c.state,e.h,e.at);const old=eveOf(l,e);[find,leg]=old?[finds[old[2]],old[3]]:findOf(l,e.at,e.day,{rounds:e.rounds,down:e.down,energy:energyOf(l,e.at)},aheadOf(e))
  felt=[false,false,false,false];chosen=undefined;ended=false;page('yard-evening','evening-out');quality(true)
  const mine=++turn;document.body.classList.add('in-evening');canvas.classList.add('away')
  app.audio.clear();hear=ears(app.audio,()=>app.cfg.horseMix);hands=handOf(canvas,()=>!!hands?.hand.down);steer??=input.steerCam;acts??=input.action
@@ -58,7 +59,7 @@ const across=(own:Horse):Horse=>({...stock.horses[/dapple|steel|white|flea|creme
 async function build(mine:number){
  const models=app.view?.models();if(!models)return
  try{
-  const v=app.view,rich=app.cfg.quality===3||app.cfg.quality!==1&&!v.software,[s]=await Promise.all([stage(v.r,models,app.idle,{low:low(),rich,software:v.software}),loadThings()])
+  const v=app.view,rich=app.cfg.quality===3||app.cfg.quality!==1&&!v.software,[s]=await Promise.all([stage(v.r,models,app.idle,{low:low(),rich,software:v.software}),loadThings(),...(low()?[]:[loadLeader().catch(()=>{})])])
   if(mine!==turn){s.dispose();return}
   const mood=moodOf(l,e!.at),stall={seed:app.disk.career!.state!.seed,horse:e!.h} as Stall
   set=s;play=dusk(s,models.light??models.full,{horse:{look:dressed(e!.h,e!.at),who:{seed:mood.seed,lively:mood.lively*(find==='hot'?1:.6)},body:bodyIn(stall,true)},find,leg,habit:habitOf(l),near:nearness(l),other:across(dressed(e!.h,e!.at)),few:low(),felt:touched,
@@ -79,7 +80,7 @@ function guard(){if(guarded)return;guarded=true;new MutationObserver(()=>{if(app
 // Tomorrow as the ride will read it, for each thing that could be done. What you
 // have never done with this one is worth what it is worth with any horse.
 function tomorrow(care:Care,guess=!met(l,care)){
- const then=cared(l,e!.at,e!.day,find,leg,care,true,guess),h=keep({seed:app.disk.career!.state!.seed},{...e!.h},then,e!.at)
+ const then=cared(l,e!.at,e!.day,find,leg,care,true,guess,aheadOf(e!)),h=keep({seed:app.disk.career!.state!.seed},{...e!.h},then,e!.at)
  return {energy:energyOf(then,e!.at),supple:h.record!.training.suppleness}
 }
 type Two=ReturnType<typeof tomorrow>
@@ -113,7 +114,7 @@ function offer(){
 let plain:Two|undefined,then_:Two|undefined
 function done(care:Care){
  if(!e||chosen||!known())return
- plain=tomorrow(care,true);then_=tomorrow(care,false);known_=met(l,care);chosen=care;const c=app.disk.career!,how=takes(l,care);l=cared(l,e.at,e.day,find,leg,care,true);keep(c.state!,e.h,l,e.at);persist()
+ plain=tomorrow(care,true);then_=tomorrow(care,false);known_=met(l,care);chosen=care;const c=app.disk.career!,how=takes(l,care);l=cared(l,e.at,e.day,find,leg,care,true,false,aheadOf(e));keep(c.state!,e.h,l,e.at);persist()
  q('.felt')?.remove();note('');top_().classList.add('afterwards')
  if(!play||!showing){finish();return}
  play.after(care,how||'takes');if(app.cfg.reduced)play.skip()
