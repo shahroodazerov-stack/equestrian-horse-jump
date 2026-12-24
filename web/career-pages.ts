@@ -335,7 +335,7 @@ export function careerPages(h:Host){
   ${whole?`<span class="tag">${tr`Riding aids`}</span>${tabs(h.aids,h.help(),'c-help')}`:''}</section>
   <section>${table(['>',tr`Rider`,tr`Horse`,...ranked?['>'+tr`Rank`]:[],...carry?[`>${(k.kind==='combined'?tr`Dressage`:k.kind==='championship'?tr`So far`:tr`First`)}`]:[],flat?'>'+tr`Penalties`:'>'+tr`Faults`,...timed?['>'+tr`Time`]:[],'>'+tr`Place`],rows,'Start list','order')}</section>
   <section class="plan">${flat?'':`<canvas class="minimap" id="course" width="486" height="570" aria-label="${tr`Plan of the course`}"></canvas>`}</section></div>`,
-  primary('c-ride',tr`Ride`)+(ring?btn('c-ring',warm?tr`Into the warm-up ring`:tr`Warm up first`,'secondary'):flat||at.land?'':btn('c-warm',tr`Walk in`,'secondary'))+btn('guide',tr`Course guide`,'secondary')+(whole?btn('weekend',tr`The weekend on one sheet`,'link'):btn('c-list',tr`Start list, ${list.length}`,'link'))+(first&&(whole||!green)?btn('c-scratch',tr`Withdraw`,'link'):''),photo(s.place),'entry',false)
+  primary('c-ride',tr`Ride`)+(ring?btn('c-ring',warm?tr`Into the warm-up ring`:tr`Warm up first`,'secondary'):flat||at.land?'':btn('c-warm',tr`Walk in`,'secondary'))+(green&&!whole?'':btn('guide',tr`Course guide`,'secondary'))+(whole?btn('weekend',tr`The weekend on one sheet`,'link'):btn('c-list',tr`Start list, ${list.length}`,'link'))+(first&&(whole||!green)?btn('c-scratch',tr`Withdraw`,'link'):''),photo(s.place),'entry',false)
   const plan=document.getElementById('course') as HTMLCanvasElement|null;if(plan){
    // On a phone the numbers have to be seen under it.
    if(course.mode!==2)shaped(plan,course,innerWidth>760?ui.querySelector('.ring')!.clientHeight/plan.clientWidth:1.1)
