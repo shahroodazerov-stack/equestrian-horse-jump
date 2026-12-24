@@ -125,6 +125,16 @@ export class Rails{
    if(kept.length)this.told.set(i,kept);else this.told.delete(i)
   }
  }
+ // Somebody has set fence i to another height while nothing of it moved. What came before
+ // stays as it was, and from here on it stands and falls at the new one.
+ renew(i:number){
+  this.plans.delete(i);const w=this.world;if(!w)return
+  if(this.free)w.gates(this.c)
+  const parts=this.told.get(i);if(!parts)return
+  this.build(w,i);this.called.set(i,0);this.busy.delete(i);parts.push({start:this.last,down:0,rail:-1,frames:[],wings:[],sounds:[],knocks:[],still:true})
+ }
+ // Whether a pole of it still moves.
+ moves(i:number){return this.busy.has(i)}
  // Everything that met something at this fence in one tick, for the ear and for the
  // riders of a class who find the ground as it is.
  knocks(i:number,tick:number){return (this.told.get(i)??[]).flatMap(p=>p.knocks.filter(k=>k.tick===tick).map(k=>k.k))}

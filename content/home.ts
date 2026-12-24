@@ -17,10 +17,16 @@ const spare=44,up:P=[0,1],down:P=[0,-1]
 const far=(g:Gate)=>Math.abs(g.p[0])>60||Math.abs(g.p[1])>90
 // The fences of a course that really stand in the ring.
 export const standing=(c:Course)=>c.g.map((g,i)=>({g,i})).filter(q=>!far(q.g))
-export function freeRide():Course{
+// The first fence from the gate is the one that somebody puts up a hole whenever it was
+// jumped clear, see web/yard/hole.ts. It is an upright with two poles over old planks, a
+// third pole goes in under them from 1.15 m on and a fourth from 1.45 m, as anybody would.
+export const rising=1,holeStep=.05
+export const risingHere=(c:Course,g:Gate)=>c.id===freeId&&c.g[rising]===g
+export const risingPoles=(h:number)=>({front:2+ +(h>1.145)+ +(h>1.445),back:0,room:.36})
+export function freeRide(high=.85):Course{
  const jump=(p:P,d:P,h:number,l=0,style=0)=>gate(p,d,1,h,l,style)
  const fences=[
-  jump([-29,8],up,.70,0,3),jump([24,-20],up,.85,0,0),jump([2,14],down,.80,.75,5),
+  jump([-29,8],up,high,0,0),jump([24,-20],up,.70,0,3),jump([2,14],down,.80,.75,5),
   // Out and in with one stride between them.
   jump([27,14],up,.70,0,2),jump([27,21.6],up,.75,0,4),
   // Three poles on the ground, a stride from one to the next.

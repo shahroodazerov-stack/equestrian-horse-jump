@@ -1,6 +1,7 @@
 // Which fence stands where, and how many poles it has. No drawing here, so that the
 // physics of the poles (web/physics) can ask the same question.
 import type {Course,Gate} from '../../content/courses'
+import {risingHere,risingPoles} from '../../content/home'
 import {identities,identity} from './identity'
 
 // `num` tells a place that has more than three wings which one this fence wears.
@@ -59,6 +60,7 @@ export type Poles={front:number,back:number,room:number,hung?:Hung[]}
 // How many poles hang over each other in each of the two planes, the top one
 // included. `room` is the height of what stands on the ground below them.
 export function polesAt(c:Course,g:Gate):Poles{
+ if(risingHere(c,g))return risingPoles(g.h)
  const own=design(c,g);if(own)return {front:own.rails,back:g.l?1:0,room:own.room}
  const style=wingStyle(c,g);if(style==='aqueduct')return {front:1,back:0,room:Math.max(0,g.h-.16)}
  const wave=(style==='athens'||style==='ionic')&&g.h-(g.l?.11:0)>.9
