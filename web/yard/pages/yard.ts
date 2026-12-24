@@ -44,7 +44,7 @@ let hands:Input|undefined,pointed:Aim|undefined,showing=false,running=false,stee
 const stall=():Stall=>all.list[at],life=()=>now!
 // The pages that have the barn behind them, and what they want of it.
 const rooms=['yard','yard-week','yard-stud'],inRoom=()=>rooms.includes(app.screen)
-type Under={frame:Frame,guest?:()=>Guest}
+type Under={frame:Frame,guest?:()=>Omit<Guest,'hour'|'week'|'beside'>}
 let under:Under|undefined
 const later=(ms:number,f:()=>void)=>{const t=turn;timers.push(window.setTimeout(()=>{if(t===turn&&inRoom())f()},ms))}
 const hush=()=>{for(const t of timers.splice(0))clearTimeout(t)}
@@ -111,7 +111,7 @@ const slate=()=>{const s=stall(),h=s.horse;return now?slateOf(h,now,all.at,paper
 // Into the light once the first picture has really been drawn.
 function step_(way:Way){
  if(!made)return
- showing=running=false;canvas.classList.add('away');stood=under?.guest?undefined:stall().horse;made.frame(under?.frame??'',true);made.show(under?.guest?.()??guest(),way);const mine=turn
+ showing=running=false;canvas.classList.add('away');stood=under?.guest?undefined:stall().horse;made.frame(under?.frame??'',true);const other=under?.guest?.();made.show(other?{...other,beside:besides(all,at,looks),week:hour()[1],hour:hour()[0]}:guest(),way);const mine=turn
  made.set.ready().catch(()=>{}).then(()=>{if(mine===turn)running=true});app.lastView=0
 }
 function leaveYard(){
@@ -148,7 +148,7 @@ function row(){
 }
 function render(){
  const s=stall(),n=s.horse.name,q=slate(),line=now?firstLine(all,at)||nextLine(own(),s.horse)||(all.saved?'':tr`No career: nothing here is saved.`):q.about
- ui.innerHTML=`<div class="cover stage panel yard box"><header><div><h1>${n}</h1><p role="status">${line}</p></div>${all.list.length>1?`<nav class="names" aria-label="${tr`Boxes`}">${all.list.map((q,i)=>`<button data-act="yard-box${i}" aria-pressed="${i===at}">${q.horse.name}</button>`).join('')}</nav>`:''}</header>
+ ui.innerHTML=`<div class="cover stage panel yard box"><header><div><h1 style="--n:${n.length}">${n}</h1><p role="status">${line}</p></div>${all.list.length>1?`<nav class="names" aria-label="${tr`Boxes`}">${all.list.map((q,i)=>`<button data-act="yard-box${i}" aria-pressed="${i===at}">${q.horse.name}</button>`).join('')}</nav>`:''}</header>
  <div class="things">${hung.map(place_).join('')}<button class="hung board" data-act="yard-slate" data-hung="slate"><b>${tr`Slate`}</b></button>${now&&monday().fresh?`<button class="hung" data-act="yard-pin" data-hung="won"><b>${tr`Hang up the rosette`}</b></button>`:''}</div>${row()}</div>`
  announce([n,line].filter(Boolean).join('. '));place()
 }

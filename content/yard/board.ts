@@ -65,3 +65,6 @@ export const answered:readonly Line[]=[()=>tr`Goes on as planned.`,()=>tr`Easy w
 export const showIn=(city:string,days:number,tall:string)=>tall?tr`${city} in ${counted(days,'day')}, ${tall}`:tr`${city} in ${counted(days,'day')}`
 export const foalIn=(weeks:number)=>weeks<1?tr`Foal this week`:tr`Foal in ${counted(weeks,'week')}`
 export const scanIn=(weeks:number)=>tr`Scan in ${counted(weeks,'week')}`
+export const groomsWeek=()=>tr`Groom's week`
+export const forMare=(name:string)=>tr`For ${name}`
+export const useHim=()=>tr`Use him`

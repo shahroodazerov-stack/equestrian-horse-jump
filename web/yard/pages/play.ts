@@ -69,14 +69,15 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
   const [w,h]=size(),a=w/h,b=stall!
   if(narrow){const fov=40,near=clip(.60/(Math.tan(fov*PI/360)*a),1.9,4.2);return {from:b.at(-.42,1.62,near+.55),to:b.at(.06,1.36,.2),fov,open:.011,bright:face.lens}}
   // The narrower the picture, the farther back.
-  const far=mix(3.35,2.92,clip((a-1.25)/.75));return {from:b.at(-.92,1.60,far),to:b.at(.54,1.47,.15),fov:mix(33,27.5,clip((a-1.25)/.75)),open:.013,bright:face.lens}
+  const far=mix(3.35,2.92,clip((a-1.25)/.75));return {from:b.at(-.92,1.60,far),to:b.at(.54,1.50,.15),fov:mix(33,28,clip((a-1.25)/.75)),open:.013,bright:face.lens}
  }
  // For the week the head stands in the middle and high, over the seven days. A
  // stallion fills the picture, and the left third is for what is said of him.
  function other(k:Frame):Lens{
   const b=stall!,[w,h]=size(),a=w/h,wide=clip((a-1.25)/.75)
   if(narrow){const l=stand();return {...l,from:l.from.clone().add(b.at(0,0,.35).sub(b.at(0,0,0))),to:b.at(.06,k==='week'?.86:.98,.2)}}
-  if(k==='week')return {from:b.at(-.72,1.56,mix(3.7,3.25,wide)),to:b.at(.10,1.06,.15),fov:mix(35,31,wide),open:.013,bright:face.lens}
+  // Neither the slate nor the halter may lie under the number at the top right.
+  if(k==='week'){const x=mix(-.36,-.62,clip((a-1.8)/.4));return {from:b.at(x-.26,1.56,mix(3.75,3.3,wide)),to:b.at(x,1.21,.15),fov:mix(35,31,wide),open:.013,bright:face.lens}}
   return {from:b.at(-.10,1.52,mix(3.1,2.62,wide)),to:b.at(-.34,1.33,.2),fov:mix(34,29,wide),open:.012,bright:face.lens}
  }
  function view(dt:number,calm:boolean){
