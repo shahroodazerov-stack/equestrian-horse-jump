@@ -89,16 +89,16 @@ function rowOf(leaf:Leaf,no:string){
  if(how)return `<button class="primary" data-act="stud-cover" data-first>${tr`Cover`}</button>${leaf.s.ways.map(w=>word('stud-road-'+w,roads[w](),` aria-pressed="${road===w}"`)).join('')}${word('stud-lent',tr`Embryo transfer`,` aria-pressed="${lent}"`)}`
  return `${no?`<button class="primary" data-act="stud-next" data-first>${tr`Next`}</button>`:`<button class="primary" data-act="stud-use" data-first>${useHim()}</button>`}${sorts.map(([k,name],i)=>word('stud-sort'+i,name(),` aria-pressed="${by===k}"`)).join('')}${sheet(c.state!,mare.id,now(c))?'':word('stud-test',tr`Test colour`+` ${money(prices.lab)}`)}${word('stud-blood',tr`Pedigree`,` aria-pressed="${blood}"`)}`
 }
-const back=()=>`<div class="legend"><span class="turns"><button data-act="stud-prev" tabindex="-1" aria-label="${tr`Previous`}"><kbd>←</kbd></button><button data-act="stud-next" tabindex="-1" aria-label="${tr`Next`}"><kbd>→</kbd></button></span><button class="crumb" data-act="back"><i>${legend.back}</i>${tr`Back`}</button></div>`
+const back=()=>`<div class="legend"><span class="turns"${how?' hidden':''}><button data-act="stud-prev" tabindex="-1" aria-label="${tr`Previous`}"><kbd>←</kbd></button><button data-act="stud-next" tabindex="-1" aria-label="${tr`Next`}"><kbd>→</kbd></button></span><button class="crumb" data-act="back"><i>${legend.back}</i>${tr`Back`}</button></div>`
 function empty(){
  ui.innerHTML=`<div class="cover stage panel yard stud"><header><div><h1>${tr`Stud book`}</h1><p>${tr`A mare has to be four or older.`}</p></div></header><footer class="bar"><div class="legend"><button class="crumb" data-act="back" data-first><i>${legend.back}</i>${tr`Back`}</button></div></footer></div>`
 }
 function render(){
  app.backPage=how?'stud-front':from
  if(!mare){empty();return}
- const leaf=list[at],s=leaf.s.stallion,no=mayCover(c,mare.id),price=how?costOf(c,mare.id,leaf.s,road,lent):leaf.s.fee,size=s?.size??find(c.state!,leaf.s.own!,now(c))!.life.size,stop=whyNot(no)
+ const leaf=list[at],s=leaf.s.stallion,no=mayCover(c,mare.id),price=how?costOf(c,mare.id,leaf.s,road,lent):leaf.s.fee,poor=how&&c.cash<price,size=s?.size??find(c.state!,leaf.s.own!,now(c))!.life.size,stop=poor?reason('money',mare.name):whyNot(no)
  ui.innerHTML=`<div class="cover stage panel yard stud"><header><div><h1 style="--n:${leaf.s.name.length}">${leaf.s.name}</h1><p>${line(leaf.s.key)}, ${age(yearsOf(leaf))}, ${m(size)}</p></div><section class="number"><strong>${price?money(price):tr`No fee`}</strong><small>${tr`${at+1} of ${list.length}`}</small></section></header>
- <div class="foot">${blood?pedigree(leaf):match(leaf)}${stop?`<p class="stop">${stop}</p>`:''}<footer class="bar"><div class="actions">${rowOf(leaf,no)}</div>${back()}</footer></div></div>`
+ <div class="floor">${blood?pedigree(leaf):match(leaf)}${stop?`<p class="whynot">${stop}</p>`:''}<footer class="bar"><div class="actions">${rowOf(leaf,no)}</div>${back()}</footer></div></div>`
  announce([leaf.s.name,line(leaf.s.key),price?money(price):tr`No fee`,tr`${at+1} of ${list.length}`].join(', '))
 }
 
@@ -141,4 +141,6 @@ on('stud-lent',()=>{lent=!lent;sound('press');render();again('stud-lent')})
 on('stud-blood',()=>{blood=!blood;sound('press');render();again('stud-blood')})
 on('stud-use',()=>{how=true;sound('press');render();again('stud-cover')})
 on('stud-test',()=>{const no=test(c,mare.id);if(no){toast(reason(no,mare.name));return}persist();sound('press');list=leaves(c,mare.id,by);at=Math.max(0,list.findIndex(l=>l.s.key===key));blood=true;render();again('stud-blood')})
-on('stud-cover',()=>{const no=coverMare(c,mare.id,key,road,lent);if(no){toast(reason(no,mare.name));return}persist();how=lent=false;all=mares(c);mare=all[who];sound('press');render();again('back')})
+on('stud-cover',()=>{const no=coverMare(c,mare.id,key,road,lent);if(no==='money')return
+ if(no){toast(reason(no,mare.name));return}
+ persist();how=lent=false;all=mares(c);mare=all[who];sound('press');render();again('back')})

@@ -12,13 +12,13 @@
 .stud .passes li b{font-weight:760}
 .stud .passes li span{font-weight:560;font-size:1.32rem}
 .stud .passes :is(.down,.same){color:var(--soft)}
-.stud .passes p,.stud .stop{max-width:none;font-size:1.32rem;font-weight:600;font-stretch:80%;line-height:1.2;color:var(--white)}
+.stud .passes p,.stud .whynot{max-width:none;font-size:1.32rem;font-weight:600;font-stretch:80%;line-height:1.2;color:var(--white)}
 .stud .passes .warn{margin-top:.3rem;color:var(--soft)}
-.stud .stop{margin-bottom:.7rem}
+.stud .whynot{margin-bottom:.7rem}
 .stud .bar .secondary[aria-pressed=true]:not(.here):before{content:'';position:absolute;inset:auto 1rem .5rem;height:.14rem;background:currentColor}
 .stud .bar .secondary{position:relative}
 .stud .bar .primary+.secondary{margin-left:.6rem}
-.stud .turns{display:flex;gap:.1rem}
+.stud .turns:not([hidden]){display:flex;gap:.1rem}
 .stud .turns button{padding:.5rem .1rem}
 /* The papers, only for whoever asks for them. */
 .stud .blood{width:min(30rem,48vw)}
@@ -38,8 +38,8 @@
  .stud h1[style]{font-size:min(3.4rem,calc(34rem/var(--n)))}
  .stud .number strong{font-size:3.6rem}
  .stud .passes{width:46vw;margin-bottom:.6rem}
- .stud .stop{margin-bottom:.3rem}
+ .stud .whynot{margin-bottom:.3rem}
  .stud .passes li{font-size:1.32rem}
- .stud .passes li span,.stud .passes p,.stud .passes h2,.stud .stop{font-size:1.1rem}
+ .stud .passes li span,.stud .passes p,.stud .passes h2,.stud .whynot{font-size:1.1rem}
  .stud .passes ul{margin:.3rem 0}
 }

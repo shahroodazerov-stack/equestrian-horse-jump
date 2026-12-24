@@ -43,7 +43,7 @@ let made:Yard|undefined,turn=0,from='home',mode:Mode='box',at=0,all:Stalls,now:L
 let hands:Input|undefined,pointed:Aim|undefined,showing=false,running=false,steer:typeof input.steerCam|undefined,acts:typeof input.action|undefined,timers:number[]=[],hear:Ears|undefined,told=new Set<string>(),field:1|2=1
 const stall=():Stall=>all.list[at],life=()=>now!
 // The pages that have the barn behind them, and what they want of it.
-const rooms=['yard','yard-week','yard-stud'],inRoom=()=>rooms.includes(app.screen)
+const rooms=['yard','yard-week','yard-stud','yard-letters'],inRoom=()=>rooms.includes(app.screen)
 type Under={frame:Frame,guest?:()=>Omit<Guest,'hour'|'week'|'beside'>}
 let under:Under|undefined
 const later=(ms:number,f:()=>void)=>{const t=turn;timers.push(window.setTimeout(()=>{if(t===turn&&inRoom())f()},ms))}
@@ -131,14 +131,15 @@ function watch(){
   if(app.screen!=='yard'||mode!=='box')return
   const e_=e.target as HTMLElement,thing=e_.closest<HTMLElement>('[data-hung]'),k=thing?.dataset.hung??e_.closest<HTMLElement>('[data-act^=yard-do-]')?.dataset.act!.slice(8);if(!k)return
   if(k!=='slate')pointed=go?k as Aim:pointed===k?undefined:pointed
-  const on=!!go&&(kind_==='pointerover'?(e as PointerEvent).pointerType!=='touch':app.byHand);ui.querySelector(`[data-hung=${k}]`)?.classList.toggle('on',on)
+  if(kind_==='focusin'&&!app.byHand)return
+  const on=!!go&&(kind_!=='pointerover'||(e as PointerEvent).pointerType!=='touch');ui.querySelector(`[data-hung=${k}]`)?.classList.toggle('on',on)
   if(on&&thing&&kind_==='pointerover')take(ui.querySelector<HTMLElement>(`button[data-act=yard-do-${k}]`),false)
  })
 }
 
 // --- What is written over the picture ----------------------------------------
 // A place in the picture. The word at it comes when somebody points there.
-const place_=(k:Hung)=>`<span class="hung"${now?` data-act="yard-do-${k}"`:''} data-hung="${k}" aria-hidden="true"><b>${nameOfHung(k)}</b><small>${now?besideLine(k,now,all.at,stall().horse.name):''}</small></span>`
+const place_=(k:Hung)=>`<span class="hung"${now?` data-act="yard-do-${k}"`:''} data-hung="${k}" aria-hidden="true"><span><b>${nameOfHung(k)}</b><small>${now?besideLine(k,now,all.at,stall().horse.name):''}</small></span></span>`
 const escape_=()=>`<div class="legend"><button class="crumb" data-act="back"><i>${legend.back}</i>${tr`Back`}</button></div>`
 // The row at the lower edge: what waits for you first, then the three things one
 // does with the hands, then the ways that lead on.
@@ -149,7 +150,7 @@ function row(){
 function render(){
  const s=stall(),n=s.horse.name,q=slate(),line=now?firstLine(all,at)||nextLine(own(),s.horse)||(all.saved?'':tr`No career: nothing here is saved.`):q.about
  ui.innerHTML=`<div class="cover stage panel yard box"><header><div><h1 style="--n:${n.length}">${n}</h1><p role="status">${line}</p></div>${all.list.length>1?`<nav class="names" aria-label="${tr`Boxes`}">${all.list.map((q,i)=>`<button data-act="yard-box${i}" aria-pressed="${i===at}">${q.horse.name}</button>`).join('')}</nav>`:''}</header>
- <div class="things">${hung.map(place_).join('')}<button class="hung board" data-act="yard-slate" data-hung="slate"><b>${tr`Slate`}</b></button>${now&&monday().fresh?`<button class="hung" data-act="yard-pin" data-hung="won"><b>${tr`Hang up the rosette`}</b></button>`:''}</div>${row()}</div>`
+ <div class="things">${hung.map(place_).join('')}<button class="hung board" data-act="yard-slate" data-hung="slate"><span><b>${tr`Slate`}</b></span></button>${now&&monday().fresh?`<button class="hung" data-act="yard-pin" data-hung="won"><span><b>${tr`Hang up the rosette`}</b></span></button>`:''}</div>${row()}</div>`
  announce([n,line].filter(Boolean).join('. '));place()
 }
 function readSlate(){

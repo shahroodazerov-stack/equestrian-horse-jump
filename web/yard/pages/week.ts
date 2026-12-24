@@ -77,14 +77,14 @@ function render(){
  if(turned){renderBack();return}
  const locked=stands.locked,shown=shortDays()
  ui.innerHTML=`<div class="cover stage panel yard week${locked?' locked':''}${ask?' asked':''}">${top(lineOf(),locked?'':`<section class="number sunday"><strong></strong><span></span><small>${tr`Ready on Sunday`}</small></section>`)}
- <div class="foot"><div class="chart" aria-hidden="true"></div><div class="bar days" role="group" aria-label="${tr`Seven days`}">${stands.days.map((_,i)=>`<button class="day secondary" data-act="week-day${i}"${locked?' disabled':''}${i===sel&&!ask?' data-first':''}><b>${shown[i]}</b><strong></strong><small></small></button>`).join('')}</div>
+ <div class="floor"><div class="chart" aria-hidden="true"></div><div class="bar days" role="group" aria-label="${tr`Seven days`}">${stands.days.map((_,i)=>`<button class="day secondary" data-act="week-day${i}"${locked?' disabled':''}${i===sel&&!ask?' data-first':''}><b>${shown[i]}</b><strong></strong><small></small></button>`).join('')}</div>
  <footer class="bar"><div class="actions">${rowOf()}</div>${legends()}</footer></div></div>`
  cur=undefined;fill();listen()
  announce([horse.name,lineOf(),locked?'':tr`Ready on Sunday`+' '+stands.then.score].filter(Boolean).join('. '))
 }
 function rowAgain(first?:string){
  const row=q('footer .actions');if(!row)return
- row.innerHTML=rowOf();q('.foot')!.classList.toggle('picking',picking);undoes()
+ row.innerHTML=rowOf();q('.floor')!.classList.toggle('picking',picking);undoes()
  if(first)take(q<HTMLElement>(`[data-act="${first}"]`)??undefined,false)
 }
 // A choice that would change nothing is not there.
@@ -144,7 +144,13 @@ const kinds=()=>choices().length
 function steer(way:string):boolean{
  if(turned||stands.locked)return false
  const e=current(),i=Number(e?.dataset.act?.match(/^week-day(\d)$/)?.[1]??-1)
- if(i<0){if(way==='up'&&e?.closest('footer')){app.byHand=true;const was=picking;if(was)pick(false);take(all('.day')[sel],false);return true}return false}
+ if(i<0){
+  if(!e?.closest('footer')||way==='down')return false
+  app.byHand=true
+  if(way==='up'){if(picking)pick(false);take(all('.day')[sel],false);return true}
+  // Along the row, and from its end to its beginning.
+  const row=all('footer button').filter(b=>b.offsetWidth);take(row[(row.indexOf(e)+(way==='right'?1:-1)+row.length)%row.length],false);return true
+ }
  app.byHand=true
  if(way==='up'||way==='down'){sel=i;if(picking)pick(false);put(i,(stands.days[i].kind+(way==='down'?1:-1)+kinds())%kinds());return true}
  const n=i+(way==='right'?1:-1),to=all('.day')[n];if(!to){take(way==='right'?q<HTMLElement>('footer button'):q<HTMLElement>('.names button')??q<HTMLElement>('footer .crumb'),false);return true}
@@ -175,7 +181,7 @@ function listen(){
 function renderBack(){
  const b=behind(c,horse),changes=b?[...b.skills,...b.body].filter(v=>Math.abs(v.by)>=.05).sort((a,b)=>Math.abs(b.by)-Math.abs(a.by)).slice(0,6):[],shown=shortDays(),row=(v:Change)=>`<div${v.by<0?' class="down"':''}><dt>${v.name}</dt><dd>${v.now}</dd><dd>${plus(v.by,Math.abs(v.by)<1?1:0)}</dd></div>`
  ui.innerHTML=`<div class="cover stage panel yard week turned">${top(b?b.says:nothingYet(horse))}
- <div class="foot">${changes.length?`<dl class="grew" aria-label="${tr`Change`}">${changes.map(row).join('')}</dl>`:''}${b?`<div class="bar days">${b.days.map((d,i)=>`<div class="day secondary"><b>${shown[i]}</b><strong>${d.name}</strong><small></small></div>`).join('')}</div>`:''}
+ <div class="floor">${changes.length?`<dl class="grew" aria-label="${tr`Change`}">${changes.map(row).join('')}</dl>`:''}${b?`<div class="bar days">${b.days.map((d,i)=>`<div class="day secondary"><b>${shown[i]}</b><strong>${d.name}</strong><small></small></div>`).join('')}</div>`:''}
  <footer class="bar"><div class="actions"><button class="secondary" data-act="week-turn" data-first>${tr`This week`}</button></div>${legends()}</footer></div></div>`
  announce([b?b.says:nothingYet(horse),...changes.map(v=>`${v.name} ${v.now}, ${plus(v.by,1)}`),...(b?.lines??[])].join('. '))
 }

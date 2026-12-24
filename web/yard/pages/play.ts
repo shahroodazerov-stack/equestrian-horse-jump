@@ -78,7 +78,7 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
   if(narrow){const l=stand();return {...l,from:l.from.clone().add(b.at(0,0,.35).sub(b.at(0,0,0))),to:b.at(.06,k==='week'?.86:.98,.2)}}
   // Neither the slate nor the halter may lie under the number at the top right.
   if(k==='week'){const x=mix(-.50,-.62,clip((a-1.8)/.4));return {from:b.at(x-.20,1.56,mix(3.75,3.3,wide)),to:b.at(x,1.25,.15),fov:mix(35,31,wide),open:.013,bright:face.lens}}
-  return {from:b.at(-.06,1.55,mix(3.1,2.6,wide)),to:b.at(-.27,1.47,.2),fov:mix(34,28.5,wide),open:.012,bright:face.lens}
+  return {from:b.at(-.06,1.55,mix(3.1,2.6,wide)),to:b.at(-.27,1.50,.2),fov:mix(34,28.5,wide),open:.012,bright:face.lens}
  }
  function view(dt:number,calm:boolean){
   const at=stand(),b=stall!,long={in:2.9,left:1.5,right:1.5,back:1.0}[way];walked=calm?long:Math.min(long,walked+dt)
