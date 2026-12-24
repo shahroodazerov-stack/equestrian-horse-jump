@@ -238,7 +238,12 @@ export function moodAt(events:readonly Told[],tick:number,s:Float32Array,revisio
 // changed is the time since the canter last changed its lead, in seconds. went is the last
 // tick at which he was seen going (life.ts).
 export type Rode={events:readonly Told[],c:Course,version:number,steps?:readonly {tick:number,input:readonly number[]}[]}
-export type Way={form:Readonly<Form>,manner:Readonly<Style>,mood:Readonly<Mood>,ride?:Rode,seed?:number,ease?:number,changed?:number,went?:number,told?:Rode,fallen?:{at:import('three').Vector3,since:number},follow?:(s:Float32Array,revision:number,clock:number)=>void}
+// back is how the place under the saddle moves with the stride, filled in by every pose: rise up,
+// push forward and across to the right in metres; roll (right side sinks), side (the back is bent
+// under him, hollow on the right), turn (nose to the left) and tilt (nose up) in radians. All of it
+// is in the matrix that carries the saddle already; hips and loin of a rider need it in numbers.
+export type Back={rise:number,push:number,roll:number,side:number,turn:number,across:number,tilt:number}
+export type Way={back:Back,form:Readonly<Form>,manner:Readonly<Style>,mood:Readonly<Mood>,ride?:Rode,seed?:number,ease?:number,changed?:number,went?:number,told?:Rode,fallen?:{at:import('three').Vector3,since:number},follow?:(s:Float32Array,revision:number,clock:number)=>void}
 const waiting:((way:Way,course?:Course)=>void)[]=[]
 export const onHorse=(f:(way:Way,course?:Course)=>void)=>{waiting.push(f)}
 export const meet=(way:Way,course?:Course)=>{for(const f of waiting)f(way,course)}

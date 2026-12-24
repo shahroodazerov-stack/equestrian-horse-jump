@@ -55,7 +55,7 @@ export function articulate(skeleton:T.Skeleton,fit:Fit){
  const corner=V(fit.lid[0],fit.lid[1],0).normalize(),lift=new T.Matrix4()
  return function set(trunk:T.Matrix4,hips:T.Matrix4,crest:T.Matrix4,face:T.Matrix4,limbs:T.Matrix4[][],shoulders:T.Vector3[],life:Life,chest=trunk,arch=0){
   place(spine,trunk);place(front,chest);place(pelvis,hips);place(neck,crest);place(head,face)
-  between(loin.matrix,trunk,hips,lumbar);between(root.matrix,chest,crest,neckRoot)
+  between(loin.matrix,trunk,hips,lumbar,.62);between(root.matrix,chest,crest,neckRoot)
   // A back that rounds stands higher between its two ends than a hinge would.
   if(arch)loin.matrix.multiply(scratch.makeTranslation(0,arch,0))
   between(nape.matrix,crest,face,poll)

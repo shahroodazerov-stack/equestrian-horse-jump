@@ -3,7 +3,8 @@
 //  walk    the trunk tips up over each forefoot and the head sinks there, twice a
 //          stride. The croup travels farther than the withers.
 //  trot    head and withers go up and down twice, alike on both diagonals. One nod
-//          for a whole stride is the sign by which a vet finds a lame forelimb.
+//          for a whole stride is the sign by which a vet finds a lame forelimb. The trunk
+//          tips up in front in the first half of each contact and down after it.
 //  canter  the trunk is highest in front over the first hind foot and lowest over
 //          the leading forefoot, about 8 degrees. The neck turns half as far and
 //          stands highest in the moment in the air, so that the head rises and
@@ -57,9 +58,9 @@ export function trunkWave(phase:number,gaits:Gaits,loaded:number,astride:number)
  const two=2*phase,tip=TIP-.45*gallop,air=AIR-.25*gallop,rock=.070+.045*gallop,nod=.070-.025*gallop
  // .044 sin and .024 sin are the rocking and the rise of the riding core.
  return {
-  pitch:walk*.062*cos(two-FORE)+canter*(rock*cos(phase-tip)-.044*Math.sin(phase-1.2)),
+  pitch:walk*.062*cos(two-FORE)+trot*.015*cos(two-2.76)+canter*(rock*cos(phase-tip)-.044*Math.sin(phase-1.2)),
   height:-walk*.024*Math.sin(two),
-  neck:-walk*.182*cos(two-FORE)+trot*.035*cos(two-.75)+canter*nod*cos(phase-air),
+  neck:-walk*.182*cos(two-FORE)+trot*.050*cos(two-.45)+canter*nod*cos(phase-air),
   // The poll opens a little after the neck has gone down.
   face:walk*.060*cos(two-FORE-1.05)+trot*.004*cos(two-.75)-canter*.082*(1-.35*gallop)*cos(phase-.70),
   beat:cos(phase-air)

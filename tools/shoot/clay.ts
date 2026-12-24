@@ -19,7 +19,7 @@
 // stride picks its pictures out of one whole stride, that many, evenly by the phase, from the
 // first one that begins after `at`: {"rider":"paces","at":820,"stride":8}. With it two
 // ridings or two horses can stand under each other: "versions":[22,23] and "styles":[0,1,2]
-// make a row each. "over":T has the round end without a fault at tick T ("faults":4 with), and "fell":T
+// make a row each. "fps":24 with "seconds":3 takes every picture of a film from `at` on, for a sheet that is cut up again. "over":T has the round end without a fault at tick T ("faults":4 with), and "fell":T
 // puts the rider on the ground then, for what the horse does afterwards. "zoom":1.3 comes closer. "outline":1 draws the shape of the horse alone, black, without a rider.
 import {readFileSync,writeFileSync} from 'node:fs'
 import {deflateSync} from 'node:zlib'
@@ -77,18 +77,19 @@ function frame(t:number):Frame{
  }
  return {s,touch:run.landingAt(),prepared:run.prepared,turn:o.turn??run.leanAt(),look:run.lookAt(),shoes:run.shoesAt(),version:run.rec.version}
 }
-const shown=o.stride??times.length,list=view.split('+').flatMap(from=>(lives.length>1?lives:[live]).flatMap((run,i)=>((o.styles??[undefined]) as (number|undefined)[]).map(style=>({from,run,style,i}))))
+const shown=o.stride??(o.fps?Math.round(o.fps*(o.seconds??2)):times.length),list=view.split('+').flatMap(from=>(lives.length>1?lives:[live]).flatMap((run,i)=>((o.styles??[undefined]) as (number|undefined)[]).map(style=>({from,run,style,i}))))
 const W=o.W??420,H=o.H??300,cols=o.cols??(list.length>1?shown:Math.min(shown,4)),deep=Math.ceil(shown/cols),rows=deep*list.length,img=new Uint8Array(W*cols*H*rows*3).fill(o.outline?205:120)
 list.forEach(({from,run:own,style,i:nth},row)=>{
 live=own;if(style!==undefined)actor.way.manner=styles[style]
 // Each riding has its own moment for the same thing: "ats":[820,811].
 if(live)from_=moment(live,Array.isArray(o.ats)?o.ats[nth]:o.at)
+if(live&&o.fps){times.length=0;times.push(...Array.from({length:Math.round(o.fps*(o.seconds??2))},(_,i)=>i/o.fps))}
 if(live&&o.stride){times.length=0;times.push(...strideFrom(live,from_,o.stride))}
 const cam=new T.PerspectiveCamera(from==='side'?27:24,W/H,.1,100)
 if(from==='side'){cam.position.set(.12,o.zoom?1.22:1.35,9);cam.lookAt(.12,o.zoom?1.22:1.35,0)}
 else if(from==='behind'){cam.position.set(-6.4,2.7,.2);cam.lookAt(0,1.22,0)}
 else if(from==='quarter'){cam.position.set(-4.9,2.6,3.5);cam.lookAt(.05,1.26,0)}
-else if(from==='follow'){cam.fov=47;cam.position.set(-6.1,3.27,0);cam.lookAt(2.06,1.08,0)}
+else if(from==='follow'){cam.fov=47;cam.position.set(-6.1,3.27,0);if(o.zoom)cam.lookAt(0,1.22,0);else cam.lookAt(2.06,1.08,0)}
 else if(from==='front'){cam.position.set(6.2,1.9,.2);cam.lookAt(0,1.15,0)}
 else{cam.position.set(-.2,8,0);cam.up.set(1,0,0);cam.lookAt(-.2,0,0)}
 cam.zoom=o.zoom??1;cam.updateMatrixWorld();cam.updateProjectionMatrix()
@@ -140,6 +141,8 @@ times.forEach((t,k)=>{
  }
  const coat=[40,50,110],white=[230,230,225]
  if(!o.outline)stick(actor.torso.position,actor.face.position,.10,coat)
+ // Hips and shoulders across: how a rider is carried shows in these two lines.
+ if(!o.outline){const [l,r]=actor.limbs;stick(l.thigh.position,r.thigh.position,.09,[70,80,150]);stick(l.arm.position,r.arm.position,.05,coat)}
  if(!o.outline)for(const l of actor.limbs){stick(l.thigh.position,l.shin.position,.07,white);stick(l.shin.position,l.shoe.position,.05,[20,20,20]);stick(l.arm.position,l.sleeve.position,.04,coat);stick(l.sleeve.position,l.hand.position,.035,coat)}
  if(from!=='top')stick(new T.Vector3(-3,0,0),new T.Vector3(3,0,0),.004,[60,90,50])
  if((what==='jump'||told||live)&&from==='side')for(const f of [course.g[s[46]],course.g[s[24]]])if(f?.k){

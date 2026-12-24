@@ -24,7 +24,7 @@ import {breakover,bearingToe,heelRoll} from './hoof'
 import {quarters} from './pelvis'
 import {contactOf,gaitsOf,ownWave,trunkWave} from './horse/gait-trunk'
 import {curl,folding,overshoot,receiving,rollOver,swingLift} from './horse/gait-limb'
-import {pushing,rearWave} from './horse/gait-rear'
+import {pushing,rearWave,ribWave,type Ribs} from './horse/gait-rear'
 import {styles,plain} from './horse/style-table'
 import {supple} from './horse/rig-bend'
 import {exert} from './horse/muscles'
@@ -150,7 +150,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  // How this jump went, how this horse moves and what it feels. web/horse/feature.ts
  // knows the ride and the horse and fills it in before every pose. Left alone it is a
  // good jump of one of the six, with nothing on its mind.
- const way:Way={form:good,manner:styles[mount]??plain,mood:calm}
+ const way:Way={form:good,manner:styles[mount]??plain,mood:calm,back:{rise:0,push:0,roll:0,side:0,turn:0,across:0,tilt:0}}
  root.userData.way=way;root.userData.build=build_;meet(way,field)
  function pose(s:Float32Array,clock=s[0]/120,salute=0,touchdown=Infinity,earlierSeat=false,prepared=1,turn=s[32],look={head:0,eye:0},revision=currentRevision,shoes?:number[]){
   way.follow?.(s,revision,clock)
@@ -392,7 +392,15 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   // rider, give way to the side where the back is bent, and to the outside of a turn.
   const base=pivot(0,1.22,pitch).premultiply(veer).premultiply(matrix)
   base.premultiply(new T.Matrix4().makeTranslation(drift,s[16]-sink,0))
-  const spine=base.clone().multiply(new T.Matrix4().makeTranslation(0,0,aft.ribs-.017*bend))
+  const level=base.clone().multiply(new T.Matrix4().makeTranslation(0,0,aft.ribs-.017*bend))
+  // The place under the saddle swings in this trunk, and the rider is carried by it.
+  const ribs=ribWave(phase,s[8],stride,loadBlend,air?astride*(1-ease(clip(arc/.155))):astride)
+  for(const part of ['rise','side','roll','yaw','tilt'] as const)ribs[part]*=way.manner.back*(part==='roll'?1+own*.35*(manner.roll-1):1)
+  const spine=level.clone().multiply(swung(ribs,1)),carried=spine.clone().invert().multiply(level)
+  // The same in numbers, for the rider: where the place under him goes and turns with the stride,
+  // against a trunk that would only be carried along. Nought at the halt and in the air.
+  const tipped=wave.pitch+going.pitch+stride.canter*astride*.044*sin(phase-1.2)+ribs.tilt
+  Object.assign(way.back,{rise:loadBlend*(s[16]-s[17])+wave.height+ribs.rise,push:-.40*tipped,roll:barrel-mood.bank+ribs.roll,side:aft.bend,turn:aft.swing+ribs.yaw,across:shift+aft.ribs+ribs.side+.40*(barrel-mood.bank)+.16*ribs.roll,tilt:tipped})
   // Blend by speed through gait changes. During flight phase is held,
   // then reset at contact. Settle into the receiving beat in advance.
   const seek=air?ease(clip((arc-.54)/.46)):0
@@ -443,7 +451,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const reachJaw=fence?.k===1?flightJaw(arc,mount,fence.l):0
   const lipMotion=mouthing(t,mount,mouth,col)
   // The front end of the back: withers, shoulders and neck turn against the ribs.
-  const chest=base.clone().multiply(pivotY(.30,1.32,form.chest,-.5*aft.bend-.030*bend))
+  const chest=base.clone().multiply(swung(ribs,.45)).multiply(pivotY(.30,1.32,form.chest,-.5*aft.bend-.030*bend))
   const neckM=chest.clone().multiply(turnNeck).multiply(pivot(.575,1.46,nod+form.neck-form.chest+.067*rebound+counter-.315*k-.172*stretch-.119*impact-.261*catchLoad+.071*col-.065*ease(clip((speed-6.6)/1.93))-extend))
   const headM=neckM.clone().multiply(pivot(1.08,1.969,form.head+.43*k+.112*stretch+.153*catchLoad-.17*col-.106*(dress?1:0)+jaw+.234*mouth-flexion+reachJaw))
   const twist=new T.Matrix4().makeRotationFromEuler(new T.Euler(mood.tilt,.045*sin(.79*t)*(1-active)-.094*bend+mood.face,0))
@@ -459,6 +467,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   for(let j=0;j<2;j++){
    const {pitch,outward,swivel}=pinna(focus,sx[j])
    // Pricked, or flat against the neck: what it feels comes before its habit.
+  pelvis.dock.add(V(-.917,1.506,0)).applyMatrix4(carried).sub(V(-.917,1.506,0))
    const e=mood.ears[j],on=Math.max(0,e),flat=Math.max(0,-e),own=1-Math.abs(e)
    ears[j].set((outward-.158*sx[j])*own-.05*flat*sx[j],(swivel+.12*sx[j])*own+sx[j]*(.02*on-.95*flat),(pitch+.327-(1-focus.focus)*way.manner.ears*(way.manner.ears>0?.20:.46))*own-.02*on+.78*flat)
   }
@@ -565,4 +574,9 @@ function carriedTail(mood:Readonly<Mood>,own:number){return own?{swish:mood.swis
 function tipOver(sole:T.Matrix4,angle:number){
  const m=new T.Matrix4().makeRotationZ(-angle)
  m.setPosition(bearingToe*(1-cos(angle)),bearingToe*sin(angle),0);sole.multiply(m)
+// The ribs about the line of the vertebrae, share of the whole: the belly swings below it.
+function swung({rise,side,roll,yaw,tilt}:Ribs,share:number){
+ const m=new T.Matrix4().makeRotationFromEuler(new T.Euler(share*roll,share*yaw,share*tilt)),o=V(-.02,1.46,0)
+ return m.setPosition(o.clone().sub(o.applyMatrix4(m)).add(V(0,share*rise,share*side)))
+}
 }
