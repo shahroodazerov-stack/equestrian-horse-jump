@@ -10,7 +10,7 @@ import {neutral} from '../../content/horse'
 import {Run} from '../../web/run'
 import {coreFile,newest} from '../../web/riding-core'
 import {cameraman,type Take} from '../../web/view/cameras'
-import {follow} from '../../web/view/follow'
+import {follow,standing,weight} from '../../web/view/follow'
 import {Rider,skills} from '../../tools/riding/players'
 const course=visit(tracks[3],1,0,false),version=newest(course.mode)
 const run=new Run(new WebAssembly.Module(readFileSync('public/'+coreFile(version))),course,0,packAssists(skills.good.help),0,3,undefined,{version,mount:neutral}),rider=new Rider(course,skills.good,1)
@@ -89,4 +89,13 @@ const steady=film(0,true),seat=film(2,true),saddle=film(2)
 console.log('up and down in half a second: Follow',(100*range(now)).toFixed(1),'cm, saddle',(100*range(saddle)).toFixed(1),'cm, reduced motion',(100*range(steady)).toFixed(1),(100*range(seat)).toFixed(1))
 assert(range(film(0,false,1,0,1))>range(film(0,false,1,0,.3)),'the setting Camera movement counts')
 assert(steady.every(f=>f.roll===0&&Math.abs(f.pos.y-steady[0].pos.y-.0)<.4)&&seat.every(f=>f.roll===0),'reduced motion neither leans nor shakes')
+// From a walk to a canter in a second and a half: the lens opens without a jump, and horse
+// and rider keep their size while the stands behind them move away.
+{
+ const carry=weight(),f={yaw:0,look:0,h:0,inset:.27},all:{fov:number,size:number}[]=[]
+ for(let i=0;i<480;i++){const v=1.3+4.7*Math.min(1,Math.max(0,(i-120)/180)),r=carry(f,0,v,i/120,!i),p=standing(r.f,6.1,47,v,0,r.walk);all.push({fov:p.fov,size:1/(p.back*Math.tan(p.fov*Math.PI/360))})}
+ const [slow,quick]=[all[100],all.at(-1)!],turn=Math.max(...all.slice(1).map((q,i)=>Math.abs(q.fov-all[i].fov)*120))
+ console.log('lens at a walk',slow.fov.toFixed(0),'degrees, at a canter',quick.fov.toFixed(0)+', at most',turn.toFixed(1),'degrees a second, the pair',(100*quick.size/slow.size-100).toFixed(0)+'% larger')
+ assert(quick.fov-slow.fov>4&&turn<7&&Math.abs(quick.size/slow.size-1)<.08)
+}
 console.log('pace: ok')
