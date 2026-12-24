@@ -81,15 +81,20 @@ export function ridden(m:Mood,s:Float32Array,version:number,free:number,t:number
  }
  // The hand. .5 is a rein that is held and says nothing. A hard one bends him from the withers:
  // the head comes out beside the leg of the rider, low, and the body goes on straight.
- const hardL=smooth((held-.50)/.50),hardR=smooth((right-.50)/.50),one=hardL-hardR,both=Math.min(hardL,hardR),lost=w*smooth((.42-Math.max(held,right))/.42)
- add(m,free*one,{bend:.44,face:.34,tilt:-.10,swing:.030})
+ const hardL=smooth((held-.50)/.45),hardR=smooth((right-.50)/.45),apart=hardL-hardR,both=Math.min(hardL,hardR),lost=w*smooth((.42-Math.max(held,right))/.42)
+ // In a turn the outside rein holds his shoulder and does not bend him: there it only lets the neck
+ // stand straighter. The inside one alone pulls the neck round, and that is what one should see.
+ const corner=s[4]*s[32]/9.81,one=apart*(corner*apart>0?1-.85*smooth(Math.abs(corner)/.20):1)
+ // The lens of the game stands half a metre to the right of him, so what he does to the left has the
+ // rider in front of it: there the neck goes farther round, and the quarters fall out more.
+ const left=smooth(one*3);add(m,free*one,{bend:.44+.12*left,face:.34+.06*left,tilt:-.10-.05*left,swing:.040+.065*left,yaw:.02*left})
  add(m,free*Math.abs(one),{head:-.055,jaw:.20,neck:-.030})
  add(m,free*both,{neck:.065,head:-.135,jaw:.24,chest:.012,step:.06})
  add(m,lost,{neck:-.055,head:.105})
  const spring=.5+.5*Math.cos((s[6]>=3?1:2)*phase+.6)
  // Back and quarters swing through, and the tail goes with them from one side to the other, once in
  // every stride and as even as a bell.
- add(m,flow,{neck:.050+.02*spring,head:.02,up:-.004*round,pitch:0,step:.34*(1-.4*round),bounce:.10*(1-.95*round),flag:.60*(1-.3*round),nostril:.20,lid:-.12,tuck:.03,swish:1.05*Math.sin(phase+.4),roll:.040*Math.sin(phase-.6),yaw:-.030*Math.sin(phase-.2)});ears(m,.85*flow)
+ add(m,flow,{neck:.050+.02*spring,head:.02,up:-.004*round,pitch:0,step:.34*(1-.4*round),bounce:.10*(1-.95*round),flag:.60*(1-.3*round),nostril:.20,lid:-.12,tuck:.03,swish:.74*Math.sin(phase+.4),roll:.040*Math.sin(phase-.6),yaw:-.030*Math.sin(phase-.2)});ears(m,.85*flow)
  // Over the fence: who does not let go of the reins catches him in the mouth. The neck cannot
  // go out, so the back goes down and the hind legs drop after it.
  // It ends at the landing: what he takes up there is a rein again.

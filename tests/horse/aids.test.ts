@@ -18,6 +18,15 @@ assert(size(of({}))<1e-6)
 for(const k of ['Forehand','Hang','Against','Flow'] as const){const [a,b]=[.3,.8].map(x=>size(bounded(of({[k]:x}))));assert(a>.01&&a<.42*b,`${k}: ${a} at .3, ${b} at .8`)}
 assert(of({Hang:-.8}).bank<0&&of({Hang:.8}).bank>0,'he leans on the side that hangs')
 assert(of({ReinL:1}).face>.1&&of({ReinR:1}).face<-.1,'the poll gives to the rein')
+// In a turn to the right the left rein is the outside one: it holds the shoulder and does not bend him.
+// The right one alone pulls the neck round.
+{const turning=(o:Parameters<typeof state>[0])=>{const m=blank(),s=state(o);s[32]=.6;aided(m,s,since,1,3.1);return m.bend};assert(Math.abs(turning({ReinL:.9}))<.12&&turning({ReinR:.9,ReinL:.45})<-.3,'the outside rein bends him')}
+// From behind (docs/gaits.md): what each of them does to croup and tail, and nobody else.
+{const at=(o:Parameters<typeof state>[0],phase:number)=>{const m=blank(),s=state(o);s[7]=phase;aided(m,s,since,1,3.1+phase*.6);return bounded(m)},round=(o:Parameters<typeof state>[0],k:'sink'|'swish'|'flag'|'pitch')=>{const v=Array.from({length:24},(_,i)=>at(o,i/24)[k]);return [Math.min(...v),Math.max(...v)]}
+ assert(round({Frame:.8},'sink')[0]>.06&&round({Frame:.8},'flag')[0]>.5&&round({Frame:.8},'swish')[1]===0,'collected: low behind, a quiet high tail')
+ assert(round({Forehand:.8},'sink')[1]<0&&round({Forehand:.8},'pitch')[1]-round({Forehand:.8},'pitch')[0]>.02,'heavy: the croup is high and rocks')
+ assert(round({Flow:.8},'swish')[1]>.5&&round({Flow:.8},'swish')[0]<-.5&&round({Flow:.8},'flag')[0]>.3,'flow: a tail that swings to both sides')
+ assert(at({Frame:.1},.3).clamp>.3&&at({Frame:.1},.3).step<-.15,'strung out: a dead tail and feet that are not picked up');assert(at({Against:.8},.3).neck>.3,'against: the head above the hand')}
 // Over the fence only the mouth counts, and only if he is held.
 assert(size(of({Frame:1,Forehand:1,Flow:1,ReinL:.5,ReinR:.4},since,0))<1e-6);assert(of({ReinL:.9,ReinR:.9},since,0).tuck<-.05)
 
