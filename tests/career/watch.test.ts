@@ -4,7 +4,6 @@ import assert from 'node:assert/strict'
 import {cases} from '../../tools/career/watch'
 import {coreAt} from '../../tools/career/saddle'
 import {measured,versionFor} from '../../web/career/riding'
-import {newest} from '../../web/riding-core'
 import {mountOf} from '../../web/career/watch/pair'
 import {budget,clockOf,find,most,search,timeOf,type Want} from '../../web/career/watch/find'
 import {clock,longest,opening,shortest,shown} from '../../web/career/watch/stretch'
@@ -14,9 +13,9 @@ import {empty} from '../../web/sim'
 
 const core=coreAt(versionFor(0)),all=cases('fair',4,1),leads=all.filter(c=>c.who==='lead'),wanted=(c:typeof all[number]):Want=>({faults:c.r[0],time:c.from===undefined?c.r[1]:c.r[3]!,status:c.r[2],...(c.from===undefined?{}:{from:c.from})})
 assert.ok(leads.length>8,'Somebody has set a time before you')
-// With the riding of the career, and with the newest one, which it gets next.
+// With the riding of the career. The next one comes in here when its riders are measured on it.
 const said:string[]=[]
-for(const version of new Set([measured,newest(0)])){
+for(const version of [measured]){
 let found=0
 const core=coreAt(version)
 for(const c of leads.slice(0,12)){

@@ -1,10 +1,10 @@
 // Paint, signs and small helpers that every part of a venue uses.
 import * as T from 'three'
-import {Course,terrain} from '../../content/courses'
+import {Course,groundAt} from '../../content/courses'
 import {canvasTexture,mesh,V} from '../mesh'
 export const white=0xfffbeb,navy=0x0e2e58,blue=0x1156ac,gold=0xd5a34c,red=0xbf2e25,stone=0xcdc5b5,metal=0x9da5aa
 export const {sin,cos,PI:pi}=Math
-export const field=(course:Course,x:number,z:number)=>course.mode===2?terrain(x,-z):0
+export const field=(course:Course,x:number,z:number)=>course.mode===2?groundAt(course,x,-z):0
 export function sign(w:number,h:number,draw:(ctx:CanvasRenderingContext2D)=>void,lit=true){
  let map=canvasTexture(w,h,draw);return lit?new T.MeshStandardMaterial({map,side:T.DoubleSide}):new T.MeshBasicMaterial({map,side:T.DoubleSide})
 }

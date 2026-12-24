@@ -4,6 +4,7 @@
 import * as T from 'three'
 import {picture} from './view/textures'
 import {turfShader,turfUniforms,type Turf} from './nature/show-turf'
+import {arenaSand} from './nature/arena-sand'
 
 const files=['turf','turf-n','sand','sand-groomed','sand-ridden','meadow','meadow-n','dry','dry-n','trail','trail-n'] as const
 export type Scan=typeof files[number]
@@ -42,6 +43,7 @@ export type Ground={
 export function photographGround(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,g:Ground){
  const albedo=scan(g.sand?'sand':'turf'),relief=scan(g.sand?'sand-groomed':'turf-n'),ridden=scan('sand-ridden')
  if(!albedo||!relief||!ridden)return false
+ if(g.sand&&arenaSand(mat,g,{albedo,ridden}))return true
  mat.normalMap=null;mat.bumpMap=null
  const standard=mat instanceof T.MeshStandardMaterial
  if(standard){mat.roughness=1;mat.metalness=0}

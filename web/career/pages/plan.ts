@@ -42,7 +42,7 @@ const option=(c:K.Career,s:Show,cost:string[],act:string,name:string,d:Draw)=>`<
 
 export function planPage(c:K.Career,m:Memory,p:Plan,open:Open,d:Draw):string{
  const y=c.state!,l=tongue(),names=namesOf(c,m),off=rests(p),now=chapterAt(y.week),at=p.stops.find(q=>open?.k==='stop'&&q.show===open.show)
- const been=new Map(y.log.filter(q=>q.s===c.season).map(q=>[q.w,q.p])),gap=(from:number,to:number)=>`<tr class="home to" data-act="c-gap${from*100+to}" tabindex="0" role="button"${open?.k==='gap'&&open.from===from?' aria-selected="true"':''}><td></td><td colspan="2">${tr`${counted(to-from+1,'week')} at home`}</td></tr>`
+ const been=new Map(y.log.filter(q=>q.s===c.season).map(q=>[q.w,q.p])),gap=(from:number,to:number)=>`<tr class="weekoff to" data-act="c-gap${from*100+to}" tabindex="0" role="button"${open?.k==='gap'&&open.from===from?' aria-selected="true"':''}><td></td><td colspan="2">${tr`${counted(to-from+1,'week')} at home`}</td></tr>`
  // What was said about one show is not said about the next one again.
  const told=new Set<string>(),whyOf=(q:Plan['stops'][number])=>{const t=truly(c,p,q).map(w=>because(w,names,l)).find(t=>!told.has(t))??'';told.add(t);return t}
  const list=chapters.map(ch=>{

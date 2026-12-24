@@ -4,6 +4,10 @@
 #include "ground.h"
 #include "tail.h"
 #include "water.h"
+#include "horse.h"
+#include "over.h"
+#include "rider.h"
+#include "strap.h"
 #define ABI extern "C" __attribute__((visibility("default")))
 extern "C" void*memset(void*d,int v,unsigned long n){char*p=(char*)d;while(n--)*p++=(char)v;return d;}
 extern "C" void*memcpy(void*d,const void*s,unsigned long n){char*p=(char*)d;const char*q=(const char*)s;while(n--)*p++=*q++;return d;}
@@ -27,6 +31,8 @@ ABI float*world_pose(int i){
  float*p=out;for(int e=0;e<all[i].plan.rails;e++){const solid::Body&b=all[i].rail[e];*p++=b.p.x;*p++=b.p.y;*p++=b.p.z;*p++=b.q.x;*p++=b.q.y;*p++=b.q.z;*p++=b.q.w;}
  return out;
 }
+// Two numbers for each wing: left and right of the front, then of the back.
+ABI fence::Wing*world_wings(int i){return all[i].wing;}
 // Lays a rail down somewhere, at rest. in: place and turn.
 ABI void world_put(int i,int e){solid::Body&b=all[i].rail[e];b.p={in[0],in[1],in[2]};b.q={in[3],in[4],in[5],in[6]};b.v=b.w={0,0,0};all[i].awake=1;all[i].calm=0;}
 
@@ -71,3 +77,43 @@ ABI int water_part(int i){
  const char*o=(const char*)&pool;const void*const p[]={pool.rest,pool.high,pool.u,pool.w,pool.foam,pool.thing,pool.splash,&pool.now,&pool.splashed,&pool.drag,&pool.x0,&pool.v0};
  return (int)((const char*)p[i]-o);
 }
+
+// The ridden horse on its own, for the bench and the tests. The ride carries it inside.
+static horse::Horse ridden;static horse::Aids aids;static horse::Ground under{1,0,0};static horse::Traits traits{1,1,1,1,0};
+ABI horse::Horse*horse_at(){return &ridden;}
+ABI horse::Aids*horse_aids(){return &aids;}
+ABI horse::Ground*horse_ground(){return &under;}
+ABI horse::Traits*horse_traits(){return &traits;}
+ABI void horse_set(float speed,int lead){horse::set(ridden,speed,lead);}
+ABI void horse_step(){horse::step(ridden,aids,under,traits);}
+ABI int horse_size(){return sizeof(horse::Horse);}
+
+// A ride whose poles decide the faults, see over.h: the page builds the same fence
+// and puts the same feet to it.
+static over::Gate gates[96];static over::Way way;static float at[64];
+ABI over::Gate*over_gate(int i){return &gates[i];}
+ABI float*over_state(){return at;}
+ABI void over_set(int i){fence::set(all[i],over::plan(gates[i]));all[i].held=0;}
+ABI int over_near(int i){return over::near(gates[i],at);}
+ABI void over_feet(int i){over::feet(all[i],gates[i],at);}
+ABI int over_gone(int i,int plane){return over::gone(all[i],plane);}
+// For the bench: what the ride does with it.
+ABI void over_clear(){way={};}
+ABI over::Told*over_step(int n){static over::Told t;t=over::step(way,gates,n,at);return &t;}
+
+// The rider on their own, see rider.h.
+static rider::Rider sits;static rider::Want wants;static rider::Move moves;
+ABI rider::Rider*rider_at(){return &sits;}
+ABI rider::Want*rider_want(){return &wants;}
+ABI rider::Move*rider_move(){return &moves;}
+ABI void rider_set(float mass){rider::set(sits,mass);}
+ABI void rider_step(){rider::step(sits,wants,moves);}
+
+// The leather of one horse, see strap.h: up to eight pieces.
+static strap::Strap leather[8];static strap::In held;
+ABI strap::In*strap_in(){return &held;}
+ABI void strap_step(int i,int ticks){strap::step(leather[i],held,ticks);}
+ABI void strap_hang(int i){strap::hang(leather[i],held);}
+ABI void strap_carry(int i,float ahead){for(auto&v:leather[i].v)v.x+=ahead;}
+ABI strap::Strap*strap_at(int i){return &leather[i];}
+ABI int strap_size(){return sizeof(strap::Strap);}

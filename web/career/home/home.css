@@ -1,6 +1,6 @@
 /* The weeks at home, beside each other on the page of the week. The white board with the
    red edge is the one that is next. */
-.weeksathome{margin:0 0 1.5rem}
+.weeksathome{margin:0 0 1.2rem}
 .weeksathome ol{display:flex;list-style:none;margin:0;padding:0;border-top:1px solid #ffffff40}
 .weeksathome li{flex:1 1 0;min-width:0}
 .weeksathome li,.weeksathome button{font-stretch:80%;line-height:1.25}
@@ -11,8 +11,8 @@
 .weeksathome b{font-weight:640;font-size:1.16em;overflow-wrap:anywhere}
 .weeksathome .did b{font-weight:480}
 .weeksathome button{display:flex;flex-direction:column;width:100%;height:100%;text-align:left;background:#fff;color:#0b0c0d;border:0;border-right:.42rem solid #c8102e;border-radius:0;font-family:inherit;font-size:inherit;cursor:pointer}
-.weeksathome button :is(span,small){color:#3c4146}
-.weeksathome button:hover{background:#e9ebec}
+.weeksathome button :is(span,small){color:#54595f}
+.weeksathome button:hover{background:#b9bdc2}
 .weeksathome button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .weeksathome button[aria-busy]{opacity:.7}
 .weeksathome p{margin:.7rem 0 0;max-width:64ch}
