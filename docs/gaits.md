@@ -134,10 +134,10 @@ Only the legs over the fence have a printed range here. Laboratories publish joi
 
 | | What the body does | Lasts |
 | --- | --- | --- |
-| Look | neck up, poll open, ears like two fingers, higher steps, a snort | while `St.LookHow` is above 0 |
+| Look | neck up, poll open, ears like two fingers, higher steps, a snort. From .3 on the head comes out beside the rider, first on one side and then on the other, and he sucks back behind | while `St.LookHow` is above 0 |
 | Spook | crouches, the shoulder drops away from the thing, head and neck stay bent to it, quarters swing out, tail clamps, then flags | 1.4 s |
 | Stumble | root of the neck falls, nose down and out, then the head is thrown up and the hind legs come under. Behind it is a hip that gives way | 1.8 s |
-| Slip | the hip over that foot drops, quarters fall away, neck goes up against it | 0.9 s |
+| Slip | the hip (or the shoulder) over that foot drops, the body falls away from it, neck goes up against it, tail out to the side | 0.9 s |
 | Buck | chin to the chest, back like a cat, then the quarters open and twist | 1.3 s |
 | Refusal | sits on the hocks, hollow back, head high, jaw open | 1.7 s |
 | Run-out | neck bent to the hand that holds, shoulder escapes the other way | until he is past or stopped |
@@ -150,6 +150,27 @@ Rides from before revision 22 know only refusal, run-out and rail. `tests/horse/
 `web/horse/life.ts` is what it does when nothing happens: tail at flies and at the leg before some take-offs, an ear back for the rider, a snort, a shake of the head. A horse at leisure also yawns and rests a hind leg. After work it heaves at the walk and at the halt (`s[12]`, also in old rides). The clock and a number of the horse decide, so it can be reproduced.
 
 At the landing the dock is thrown up over the quarters between the first forefoot and the first hind foot, as on Muybridge's plate 638. The hair runs after it and falls over last.
+
+## Turns, changes of pace, and the country
+
+`web/horse/pace-change.ts` and `web/horse/field-form.ts` lay this over the pose through the same numbers as the reactions (the mood). By eye, from photographs. Only the lean follows a formula. `npx tsx tools/shoot/trace.ts '{"rider":"paces","from":2040,"to":2280}'` prints withers, croup, neck and head tick by tick with and without it.
+
+| | What the body does | Against the horse without it |
+| --- | --- | --- |
+| Turn | the line from the feet to the weight leans in by three quarters of atan(v²/(g r)), trunk and legs together. The head goes in before the body, and at the next fence from 25 m on | 15° in a circle of 12 m at 6.5 m/s, half of it was there before |
+| Strike-off | croup down, neck and withers up, from 3.75 to 5.85 m/s | croup 8 cm lower, poll 12 cm higher |
+| Halt, down a gait | hind legs under, back round, neck up. After the last hoof has stopped he sits for another .7 s and lets go | croup 10 to 15 cm lower, poll 9 to 13 cm higher |
+| Rein-back | croup low, nose in, as long as it is asked for | croup 7 cm lower |
+| Change of lead | one higher moment, the hips go over, the tail swings | |
+| Gallop | from 7.0 m/s on, full at 9.4: neck out, nose ahead of it, the loin folds and opens with the stride, tail streams | neck 10° lower and through 22° in a stride instead of 16°, pelvis against trunk 18° instead of 7° |
+| Uphill, 9 % | weight forward, neck low, the loin pushes | neck 19° lower |
+| Downhill, 8 % | croup down, hocks under, neck up | croup 14 cm lower, neck 16° higher than on the level |
+| In front of water | comes back and up, ears on it, from 24 m on | neck 15 to 25° higher |
+| In the water | high knees and hocks, neck up, one ear back | |
+| Lands lower than he took off | looks down, comes down with the neck up, folds in the first stride. Full at .42 m | neck 18° higher at the landing |
+| Ditch | looks down into it, then long and flat with the neck out | |
+
+Slope, drop, water and ditch are read from the course and its terrain, so nothing is asked of the core. The core has one clock less than needed: nothing tells how long a horse has stood. `way.went` keeps the last tick at which he was seen going, the only thing in this department that is remembered between two pictures.
 
 ## What is still wrong in the pose
 

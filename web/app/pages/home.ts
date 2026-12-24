@@ -3,24 +3,32 @@ import {coursesAt} from '../../../content/circuit'
 import {Course,intro,schooling} from '../../../content/courses'
 import {lessons as courses8} from '../../../content/lessons'
 import {programs} from '../../competition'
-import {firstTime,startFirst} from '../../interface/first'
+import {first,firstTime,startFirst} from '../../interface/first'
+import {barnFront} from '../../interface/barn-front'
 import {front} from '../../interface/front'
 import {following,learned} from '../../interface/lesson-book'
 import {ui} from '../../ui'
 import {on} from '../actions'
 import {quality,settings} from '../apply'
 import {presets} from '../../view/presets'
-import {drawIdle} from '../boot'
 import {page} from '../flow'
 import {begin} from '../ride/ride'
 import {onScreen} from '../screens'
 import {app} from '../state'
 import {pick} from './brief'
+// The horse behind the first page. He stays on the pages that lie over him and
+// is led away before anything else needs the canvas.
+const barn=barnFront(),over=['home','else','settings','aids','level','comp','circuit','train','field','archive','career','found']
+new MutationObserver(()=>{if(barn.on&&!first.on&&app.screen!=='boot'&&!over.includes(app.screen))barn.close()}).observe(ui,{childList:true})
+let warm=false
 export function goHome(){
  if(firstTime()&&app.screen==='boot')return startFirst()
  page('home');app.round=undefined;app.rehearsal=false;app.lessonAt=-1;app.cam=0;app.hud=true;app.grandPrix=undefined
- quality(true);app.view.prepare(schooling,0,false,app.cfg.quality!==1&&!app.view.software,app.view.software,app.cfg.quality===2?presets.balanced:undefined);app.view.land.board('0:00.00','0',tr`ATHENS`,'MARKOPOULO');app.menuDirty=true
- front()
+ quality(true)
+ // At the start one arena is built and drawn once, out of sight, so that the
+ // first ride does not wait for it. After a ride its arena simply stays.
+ if(!warm){warm=true;app.view.prepare(schooling,0,false,app.cfg.quality!==1&&!app.view.software,app.view.software,app.cfg.quality===2?presets.balanced:undefined);app.view.land.board('0:00.00','0',tr`ATHENS`,'MARKOPOULO')}
+ front();barn.open()
 }
 // The next step of the riding lesson, until all eight are ridden clear.
 export const passed=(c:Course)=>learned(app.disk.best,courses8.indexOf(c))
@@ -46,10 +54,7 @@ on('lesson',()=>startLesson(Math.max(0,nextLesson())))
 on('lesson*',id=>startLesson(id))
 on('home',()=>goHome())
 onScreen('home',{open:goHome})
-// The pair stands on the first page. The other menus keep its music.
-onScreen('home',{frame(now){
- if(app.menuDirty||!app.cfg.reduced&&now-app.lastView>(app.view.software?650:50)){drawIdle(now*.001);app.lastView=now}
- menuMusic()
-}})
-onScreen('settings brief comp train archive pair',{frame:menuMusic})
+// The other menus keep the music of the first page, and the horse goes on
+// looking while somebody chooses.
+onScreen('home settings brief comp train archive pair circuit field aids',{frame(now,dt){menuMusic();barn.frame(now,dt)}})
 function menuMusic(){if((app.screen==='home'||app.backPage!=='pause')&&!app.calibrating)app.audio.loop(true,undefined)}

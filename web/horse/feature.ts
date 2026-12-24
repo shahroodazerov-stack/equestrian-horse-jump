@@ -6,7 +6,9 @@ import {mountOf,recordOf} from '../../content/horse'
 import {recordFor} from '../career'
 import type {Run} from '../run'
 import type {Ride} from '../vault'
-import {buildOf,onBody} from './build'
+import {moment} from '../yard/life'
+import {wornBy} from '../yard/record'
+import {buildOf,onBody,onCoat} from './build'
 import {good} from './jump-form'
 import {follow,idle} from './life'
 import {calm,onHorse,type Way} from './reactions'
@@ -28,13 +30,14 @@ function rideOf(s:Float32Array):Run|undefined{
 // A horse of the career by its name on the start list. One that has been sold since
 // still moves like itself in an old replay if the ride has kept its figures.
 type Entry=NonNullable<Ride['c']['entry']>
-function recordIn(e:Entry){
+function find(e:Entry){
  const disk=game?.app.disk
  for(const k of disk?[disk.career,...disk.parked??[]]:[]){
   const y=k?.state,h=y?.horses.find(h=>h.name===e.horse&&h.look===e.mount)
-  if(y&&h)return recordFor(y,h)
+  if(k&&y&&h)return {k,y,h}
  }
 }
+const recordIn=(e:Entry)=>{const f=find(e);return f&&recordFor(f.y,f.h)}
 // Somebody else's horse has no record. Its name stands for one, always the same.
 const strangerOf=(e:Entry)=>recordOf({id:[...e.horse].reduce((n,a)=>n*31+a.charCodeAt(0)|0,7)%9973,name:e.horse,look:e.mount,sex:0,age:8})
 function mannerOf(way:Way,c:Ride['c'],mount?:Ride['mount'],horse=0){
@@ -45,6 +48,8 @@ function mannerOf(way:Way,c:Ride['c'],mount?:Ride['mount'],horse=0){
 }
 // The same horse has the same body wherever it is ridden.
 onBody(({entry})=>entry?buildOf(recordIn(entry as Entry)??strangerOf(entry as Entry)):undefined)
+// And its own coat, face and legs, as the yard shows it this week.
+onCoat(({entry})=>{const f=entry?find(entry as Entry):undefined;return f&&wornBy(f.h,moment(f.k.season,f.y.week))})
 onHorse((way,course)=>{
  if(course?.entry)mannerOf(way,course)
  let known:Ride|undefined

@@ -11,6 +11,7 @@ import {dress} from './tack'
 import {flag} from './flags'
 import {skinMaterial,type SkinMaps} from './people/skin-shader'
 import {eyeMaterial,eyeState,irises,type Lids} from './people/eye-shader'
+import {picture as photo} from './view/textures'
 import {strandMaterial} from './people/face-strands'
 import {pressLeg,roomOf,type Room} from './people/ride-fit'
 import type {Rider} from '../content/wardrobe'
@@ -37,7 +38,7 @@ async function picture(url:string,one=false,tiles=false){
 }
 export function loadRider(which:number){
  return waiting[which]??=Promise.all([
-  new GLTFLoader().loadAsync(`./rider/${people[which]}.glb`).then(withLite),picture(`./rider/${people[which]}.webp`),picture(`./rider/${people[which]}-relief.webp`,true),picture(`./rider/${people[which]}-shade.webp`),picture(`./rider/${people[which]}-sun.webp`,true,true)
+  new GLTFLoader().loadAsync(`./rider/${people[which]}.glb`).then(withLite),photo('rider/'+people[which],{near:true}),picture(`./rider/${people[which]}-relief.webp`,true),picture(`./rider/${people[which]}-shade.webp`),picture(`./rider/${people[which]}-sun.webp`,true,true)
  ]).then(([gltf,pigment,relief,shade,sun])=>{
   const parts=new Map<string,{geometry:T.BufferGeometry,base:number}>()
   gltf.scene.traverse(o=>{if(o instanceof T.Mesh)parts.set(o.geometry.userData.part,{geometry:o.geometry,base:o.geometry.userData.base})})

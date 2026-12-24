@@ -2,6 +2,8 @@ import {tr} from '../../content/text'
 import {land,leave,move,tab as turnTab} from '../focus'
 import {wayBack} from '../interface/front'
 import {pressed} from '../tackroom'
+import {goOn} from '../show/away'
+import {entered} from '../show/entrance'
 import {btn,panel,ui} from '../ui'
 import {answer,on} from './actions'
 import {primary,toast} from './format'
@@ -24,11 +26,13 @@ export function page(name:string,back='home'){
  stopPulse()
  cancelPreview()
  if(name!=='brief')app.primed=undefined
- if(app.screen==='riding'&&['results','bow'].includes(name))app.audio.endRide()
- if(app.calibrating||name==='riding'||name==='replay'||app.screen==='replay'||app.screen==='salute'||app.screen==='results'||(app.screen==='riding'&&!['results','bow'].includes(name)))app.audio.clear()
+ // The ring is still on after the finish, until the page of the result comes.
+ if(['riding','away'].includes(app.screen)&&['results','bow'].includes(name))app.audio.endRide()
+ if(app.calibrating||name==='riding'||name==='replay'||app.screen==='replay'||app.screen==='salute'||app.screen==='results'||(app.screen==='riding'&&!['results','bow','away'].includes(name))||app.screen==='away'&&name!=='results')app.audio.clear()
  app.calibrating=0
- if(['riding','replay'].includes(app.screen)&&!['pause','riding'].includes(name))tell.leave()
+ if(['riding','replay','away'].includes(app.screen)&&!['pause','riding','away'].includes(name))tell.leave()
  app.reel=undefined;if(app.view)app.view.optics.side=0
+ if(app.opening)entered()
  app.opening=false;app.openUntil=0;app.directed=undefined
  finishPresentation();app.backPage=wayBack(name,back);app.screen=name;input.clear();input.capture='';app.noticeUntil=0;app.modeHint='';canvas.style.cursor='';document.querySelector('.notice')?.remove()}
 export function confirmation(name:string,title:string,desc:string,act:string,yes:string,back='pause'){
@@ -64,6 +68,10 @@ function perform(a:string){
   if(['back','sheet','enter','padstart','pause'].includes(a))results()
   return
  }
+ if(app.screen==='away'){
+  if(['back','sheet','enter','padstart','pause'].includes(a))goOn()
+  return
+ }
  if(career.act(a))return
  if(app.screen==='stable'&&/^(fit-|mount\d|horse\d|pad(prev|next))/.test(a)){pressed(a);app.lastView=0;return}
  answer(a)
@@ -76,7 +84,7 @@ on('enter',()=>{
  else (ui.querySelector('.primary') as HTMLButtonElement||ui.querySelector('button:not(.crumb)') as HTMLButtonElement)?.click()
 })
 on('go-*',(_,a)=>{app.byHand=true;move(a.slice(3) as 'up')})
-on('tab-prev tab-next',(_,a)=>{app.byHand=true;turnTab(a==='tab-prev'?-1:1)})
+on('tab-prev tab-next',(_,a)=>{if(app.screen==='replay'&&!app.lesson){if(a==='tab-next')action('decisive');return}app.byHand=true;turnTab(a==='tab-prev'?-1:1)})
 on('pad-x pad-y',(_,a)=>{if(app.screen==='replay')action(a==='pad-x'?'play':'cam')})
 on('centre',()=>app.view.reset())
 on('padstart',()=>action(app.screen==='pause'?'continue':'enter'))

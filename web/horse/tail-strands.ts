@@ -32,6 +32,7 @@ export function strands(parent:T.Object3D,{count,n,colors,gloss,level,heart}:Loc
  g.instanceCount=most
  const eye={value:new T.Vector4()},white=new T.Color(1,1,1)
  const m=hairMaterial({root:white,tip:white,own:true,gloss,strand:{curves:{value:curves},eye,last:n}})
+ m.addEventListener('dispose',()=>curves.dispose())
  const o=new T.Mesh(g,m);o.name='Tail strands';o.frustumCulled=false;o.castShadow=false;o.receiveShadow=true;parent.add(o)
  const at=new T.Vector3(),mid=new T.Vector3(),back=new T.Matrix4()
  o.onBeforeRender=(_r,_s,camera)=>{
