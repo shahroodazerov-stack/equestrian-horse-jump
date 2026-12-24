@@ -23,5 +23,8 @@
  .tackpage .switches button{padding-block:min(.3rem,1.08vh) min(.34rem,1.2vh);min-width:17rem}
  .tackpage .switches span{font-size:min(1.3rem,4.8vh)}.tackpage .switches output{font-size:min(1.02rem,4vh);margin-top:.12rem}
  .tackpage #aid p{font-size:1.05rem}
- .tackpage .bar{min-height:2.4rem}
+ .tackpage #aid{height:min(3.2rem,12.6vh)}
+ .tackpage .bar{min-height:min(2.4rem,8.6vh)}
+ .tackpage .prompts{height:min(2rem,8.6vh)}
+ .tackpage .prompts>*{height:min(2rem,8.6vh)}
 }
