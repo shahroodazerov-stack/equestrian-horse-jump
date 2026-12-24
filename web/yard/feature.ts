@@ -2,9 +2,10 @@
 import {barredFor} from '../../content/yard/breeding'
 import {app} from '../app/state'
 import {onRide} from '../app/ride/listen'
-import type {State} from '../career'
+import type {Career,State} from '../career'
 import {moment} from './life'
 import {hooks} from './hooks'
+import {sellYoung,sought} from './shelf'
 import {keep,lifeOf} from './record'
 import {afterRide,afterWeek,kept,settleUp} from './calendar'
 import './pages/yard'
@@ -22,5 +23,7 @@ hooks.week=(y,season,away)=>{
  const c=app.disk?.career;if(c?.state===y)settleUp(c)
 }
 hooks.barred=(y,h,season)=>{const why=kept(y as State,h as State['horses'][number],season);return why?barredFor(why,h.name):''}
+hooks.sought=c=>sought(c as Career)
+hooks.sold=(c,id,price)=>!sellYoung(c as Career,id,price)
 // The round is told before the career has booked it, while its ticket is open.
 onRide({end:ride=>{if(ride.c.entry)afterRide(app.disk?.career,ride)}})

@@ -81,7 +81,10 @@ export type Found=When&{k:'found',h:number,what:string,knew?:1}
 // You are out yourself. `what` is a Bone of content/season-setback.ts. It is over
 // after `weeks`, and nobody writes that down.
 export type Off=When&{k:'off',what:string,weeks:number}
-export type Fact=Round|Result|Theirs|Home|Trade|Raised|Door|Money|Body|Care|Vow|Kept|Said|Year|Warmed|Found|Off
+// Somebody wanted something of this season and got it, or did not. `what` is an Ask
+// of content/season-wishes.ts.
+export type Wished=When&{k:'wish',who:'federation'|'owner'|'sponsor',what:string,ok:0|1,h?:number}
+export type Fact=Wished|Round|Result|Theirs|Home|Trade|Raised|Door|Money|Body|Care|Vow|Kept|Said|Year|Warmed|Found|Off
 export type FactOf<K extends Fact['k']>=Extract<Fact,{k:K}>
 
 // What is remembered of a horse after it has left.
