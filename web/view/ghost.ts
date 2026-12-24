@@ -9,6 +9,7 @@ import {pair} from '../pair'
 import {friend,ready,type Friend} from '../show/honour/company'
 import type {Placed} from '../show/honour/when'
 import {beside} from './beside'
+type Switched={defines?:Record<string,unknown>}
 void ready()
 export function ghost(){
  let comparison:ReturnType<typeof pair>|undefined,who:Friend|undefined,name='',own=new Map<T.Material,T.Material>(),seen=0,abreast=beside(),at=new Float32Array(0),then=0
@@ -58,11 +59,12 @@ export function ghost(){
   if(guest){
    who=friend(sc,model,course,guest,taken,light);comparison=who.actor
    // Materials of its own, because this pair fades and yours must not. The dots of the
-   // hash close up entirely as soon as it is all there.
+   // hash close up entirely as soon as it is all there. A copy forgets the switches of the
+   // shader, and without them a coat is not drawn at all.
    comparison.root.traverse(o=>{
     if(!(o instanceof T.Mesh)||Array.isArray(o.material))return
     const from=o.material as T.Material;let m=own.get(from)
-    if(!m){m=from.clone();m.onBeforeCompile=from.onBeforeCompile;m.customProgramCacheKey=from.customProgramCacheKey;m.userData=from.userData;m.alphaHash=true;own.set(from,m)}
+    if(!m){m=from.clone();const on=(from as Switched).defines;if(on)(m as Switched).defines={...on};m.onBeforeCompile=from.onBeforeCompile;m.customProgramCacheKey=from.customProgramCacheKey;m.userData=from.userData;m.alphaHash=true;own.set(from,m)}
     o.material=m
    })
    comparison.root.visible=false;return
