@@ -172,7 +172,7 @@ export const stones=(tint:C=[1,1,1],rail=true):Body=>b=>{
 // A plastered wall under pantiles, as every vineyard has one.
 export const tiled=(wash:C=[.56,.34,.19],tile:C=[.44,.19,.095]):Body=>b=>{
  const {w,l,r,low,top,low0}=b,h=.16,e=.09,H=top-h,z0=.0,z1=-l
- const nx=low?8:b.slim?16:46,ny=low?2:9,gone=(x:number,v:number)=>.62*bump(5.3,x*.55,v*.9+1.7)+.30*bump(2.2,x*2.3,v*4.1)-.52*(v-.30)*(v>.3?1.25:.5)
+ const nx=low?8:b.slim?16:46,ny=low?2:9,off_=b.g.num*3.7,gone=(x:number,v:number)=>.62*bump(5.3,(x+off_)*.55,v*.9+1.7)+.30*bump(2.2,(x+off_)*2.3,v*4.1)-.52*(v-.30)*(v>.3?1.25:.5)
  b.patch(nx,ny,(u,v)=>{const x=(2*u-1)*w,off=gone(x,v)>.10;return [x,low0+(H-low0)*v,z0+.014*bump(2,x*1.3,v*3)-.02*v-(off?.030:0)]},L.stucco,(u,v)=>{const x=(2*u-1)*w,o=gone(x,v);return o>.02?dim([.40,.255,.155],.72+.12*bump(4,x*9,v*13)):dim(wash,(.90+.14*bump(8,x*.8,v*2.2))*(v<.16?.72:v>.86?.84:1)*(o>-.05?.80:1))},2*w,H-low0);b.patch(4,1,(u,v)=>[(2*u-1)*w,low0+(H-low0)*v,z1],L.stucco,wash,2*w,H-low0,[0,0,-1])
  for(const s of [-1,1])b.k.box(s*(w-.13),(low0+H)/2+.02,-l/2,.30,H-low0+.04,l+.07,L.rubble,[.44,.34,.23])
  // Where the plaster has come off, long flat bricks show in their courses, laid as the Romans did.
@@ -255,11 +255,11 @@ export const market=(what:keyof typeof fruits|string,paint:C=old,stand:C=[1,1,1]
 }
 // Fish on broken ice, side by side and head to tail: mackerel with their tiger backs, bass, a few bream.
 function shoal(b:Bench,bx:(u:number,v:number,t:number)=>P,W:number,d:number,lip:number,what:string){
- const {r,low,k:K}=b,kind=Math.floor(r()*3),back:C=([[.060,.125,.135],[.20,.225,.22],[.30,.165,.13]] as C[])[kind],side:C=([[.52,.56,.54],[.56,.57,.54],[.60,.46,.40]] as C[])[kind],n=low?2:kind===2?2:3,one=r()<.5?-1:1;void what
- b.patch(low?2:9,low?1:4,(u,v)=>bx((2*u-1)*.97,v,lip*.50+.018*sin(u*23+v*9)*sin(v*17+u*5)),L.plain,(u,v)=>dim([.55,.60,.62],.80+.30*abs(sin(u*37+v*21))),1,1,[0,1,.6])
+ const {r,low,k:K}=b,kind=Math.floor(r()*3),back:C=([[.060,.125,.135],[.20,.225,.22],[.30,.165,.13]] as C[])[kind],side:C=([[.52,.56,.54],[.56,.57,.54],[.60,.46,.40]] as C[])[kind],n=low?2:kind===2?2:3,one=r()<.5?-1:1,bed=Math.max(lip*.50,.072);void what
+ b.patch(low?2:9,low?1:4,(u,v)=>bx((2*u-1)*.97,v,bed+.018*sin(u*23+v*9)*sin(v*17+u*5)),L.plain,(u,v)=>dim([.55,.60,.62],.80+.30*abs(sin(u*37+v*21))),1,1,[0,1,.6])
  for(let a=0;a<n;a++){const e=r()<.8?one:-one,v0=(a+.5)/n+.04*(r()-.5),u0=.07*(r()-.5),turn=.10*(r()-.5),half=(kind===2?.40:.34)/n,len=(kind===2?.80:.88)+.06*r(),nu=low?5:12,nv=low?2:5,belly=(t:number)=>t>.88?.0:Math.max(0,sin(PI*Math.min(1,t/.90)**.62))**.75
   // t from the nose to the root of the tail, a over the back from the rider's side to the far one.
-  const at=(t:number,h:number,up:number)=>bx(u0+e*(1-2*t)*len,v0+turn*(1-2*t)+h,lip*.56+up)
+  const at=(t:number,h:number,up:number)=>bx(u0+e*(1-2*t)*len,v0+turn*(1-2*t)+h,bed+lip*.06+up)
   b.patch(nu,nv,(t,q)=>{const g=belly(t)*(1-t*.12)+(t>.80?.16*(1-(t-.80)/.2*.3):.03),A=PI*q;return at(t,-half*g*cos(A),.012+.052*g*sin(A))},L.plain,(t,q)=>{const bar=kind===0&&q>.55&&sin(t*70+q*5)>.1,c=q>.60?back:q>.42?mix(back,side,.55):side;return dim(bar?dim(back,.35):t<.20&&q<.8?mix(c,[.42,.40,.36],.4):c,.82+.30*abs(sin(t*31+q*7)))},1,.2,[0,1,.6])
   K.tri(at(.93,0,.03),at(1.07,half*.95,.05),at(1.02,0,.035),L.plain,dim(back,.9));K.tri(at(.93,0,.03),at(1.02,0,.035),at(1.07,-half*.95,.035),L.plain,dim(back,1.1))
   if(!low){const o=at(.085,-half*.10,.060);K.box(o[0],o[1],o[2]+.008,.026,.026,.012,L.plain,[.60,.52,.25]);K.box(o[0],o[1]+.001,o[2]+.013,.015,.015,.012,L.plain,[.010,.010,.010]);const g1=at(.19,-half*.5,.050),g2=at(.175,half*.45,.062);K.beam(g1,g2,.007,L.plain,[.16,.08,.07])}
@@ -435,9 +435,14 @@ export const blankets=():Body=>b=>{
 }
 // —— Narrow ones and green ones ——
 // Peat cut last summer, dried on edge, turfs on top.
+// Peats are stacked on their ends, leaning on one another, every course against the lean of the one below: the herringbone of the Highlands. A course laid flat ties
+// them, and here and there one has slipped.
 export const peat=():Body=>b=>{
- const {w,l,r,low,top,low0}=b,H=top-(b.brush?0:.085),n=Math.max(3,Math.round((H-low0)/(low?.26:.125))),s=(H-low0)/n;if(!b.brush)rollEdge(b,H)
- for(let j=0;j<n;j++)along(b,low?.60:.29,(x,i,m,q)=>{const X=x+(j%2?q*.24:-q*.24)+.012*(r()-.5),W=Math.min(q-.012,2*(w-abs(X)));if(W<.06)return;void i;void m;b.k.box(X,low0+s*(j+.5),-l/2+.02*(r()-.5),W,s-.010,l-.03+.03*(r()-.5),L.thatch,[.058,.037,.024],.05*(r()-.5),.72+.75*r())})
+ const {w,l,r,low,top,low0}=b,H=top-(b.brush?0:.085),C_:C=[.058,.037,.024];if(!b.brush)rollEdge(b,H)
+ b.k.box(0,(low0+H)/2,-l/2,2*w-.10,H-low0-.02,l-.14,L.thatch,dim(C_,.5))
+ const flat=.085,rows=low?2:Math.max(2,Math.round((H-low0-flat)/.27)),s=(H-low0-flat)/rows
+ for(let j=0;j<rows;j++){const lean=(j%2?-1:1)*.34,d=low?.26:.098;for(let x=-w+.10;x<w-.09;x+=d*(.94+.12*r())){const slip=r()<.06?.05:0,y=low0+s*(j+.5)-slip*.3;for(const z of low?[-l/2]:[-.055,-l+.055]){const X=x+.012*(r()-.5),Z=z+(z>-l/2?1:-1)*(slip+.020*(r()-.5)),L_=s*(.50+.03*r()),t=L_*(lean+.10*(r()-.5));if(low)b.k.box(X,y,Z,d*.84,s,l-.02,L.thatch,C_,0,.7+.7*r());else b.k.beam([Math.max(-w+.05,Math.min(w-.05,X-t)),y-L_,Z],[Math.max(-w+.05,Math.min(w-.05,X+t)),y+L_,Z],d*.88,L.thatch,dim(C_,.60+.85*r()),.115)}}}
+ along(b,low?.60:.30,(x,i,m,q)=>{void i;void m;b.k.box(x,H-flat/2,-l/2+.02*(r()-.5),q-.014,flat-.006,l+.02*(r()-.5),L.thatch,C_,.04*(r()-.5),.72+.7*r())})
 }
 // The rounded edge of turf on a bank.
 function rollEdge(b:Bench,H:number){const {w,l,r,low,top}=b;b.patch(low?8:36,low?4:8,(u,v)=>{const a=PI*v,x=(2*u-1)*(w+.03);return [x,H-.05+(top-H+.05)*sin(a)**.5-.010*(1+sin(x*9+v*3)),-l/2+(l/2+.03+.012*sin(x*7))*cos(a)]},L.hedge,(u,v)=>dim([.105,.125,.034],(.75+.5*r())*(v<.15||v>.85?.65:1)),2*w,l+.2,[0,1,.2])}
