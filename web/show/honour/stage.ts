@@ -173,8 +173,10 @@ function advance(w:Show,step:number){
  if(!lapping(cut(w).shot)){w.carry=0;return true}
  for(;w.carry>=1;w.carry--)for(const [i,o] of w.ones.entries())o.run!.tick(i?w.ones[i-1].run!.at:undefined,e=>{
   if(e.type!==1)return
-  const s=o.run!.run.s;app.view.land.step(e.u,e.v,s[3],e.tick,e.limb,e.value,e.impression);app.audio.play(e,w.course,s,app.horse)
+  // Three horses have three clocks. For the ear there is one.
+  const s=o.run!.run.s,tick=Math.floor(w.ticks-w.carry);app.view.land.step(e.u,e.v,s[3],tick,e.limb,e.value,e.impression);app.audio.play({...e,tick},w.course,s,app.horse)
  })
+ app.audio.flush(w.ticks,w.course)
  return true
 }
 function draw(w:Show,now:number,dt:number){

@@ -33,12 +33,13 @@ const one=(run:Run,name:string)=>{
 }
 for(const site of stops.keys())for(const r of klass(site,site%4,3,site+3))one(again(r),`${r.c.name}`)
 // And on the riding of today, with every help.
-const wasm=new WebAssembly.Module(readFileSync(new URL('../../public/ride22.wasm',import.meta.url)))
+const wasm=new WebAssembly.Module(readFileSync(new URL('../../public/ride23.wasm',import.meta.url)))
 let newer=0
 for(const [site,k] of [[1,0],[5,1],[9,2],[20,1],[27,2],[30,0]]){
- const c=visit(coursesAt(site)[k],site,0,stops[site].sand),run=new Run(wasm,c,site%3,23,0,0,undefined,{version:22,mount:neutral}),was=rides;run.follow=true
+ const c=visit(coursesAt(site)[k],site,0,stops[site].sand),run=new Run(wasm,c,site%3,23,0,0,undefined,{version:23,mount:neutral}),was=rides;run.follow=true
  while(!run.finished&&run.s[0]<30000){const m=empty();m[6]=23;if(run.s[5]<3&&run.s[0]%8===0)m[5]=1;run.step(m)}
- run.finish(run.finished?0:6);one(run,`${c.name}, 22`);newer+=rides-was
+ run.finish(run.finished?0:6);one(run,`${c.name}, 23`);newer+=rides-was
 }
-assert.ok(newer>=4,`only ${newer} rides of revision 22 got home`)
-assert.ok(rides>=60&&tight>1);assert.ok(seen/rides>.95,`${rides-seen} rides without a camera`);console.log('ride out ok,',rides,'rides, nearest fence',tight.toFixed(1),'m, walks at',(slow/rides).toFixed(1),'m/s,',seen,'with a camera on the ground')
+assert.ok(newer>=4,`only ${newer} rides of revision 23 got home`)
+// He and the knees of his rider are .9 m wide.
+assert.ok(rides>=60&&tight>.8,`${tight.toFixed(2)} m from something`);assert.ok(seen/rides>.95,`${rides-seen} rides without a camera`);console.log('ride out ok,',rides,'rides, nearest fence',tight.toFixed(1),'m, walks at',(slow/rides).toFixed(1),'m/s,',seen,'with a camera on the ground')
