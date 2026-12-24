@@ -98,7 +98,7 @@ function guard(){if(guarded)return;guarded=true;new MutationObserver(()=>{if(app
 let quiet=0,line=''
 function speak(text:string,ms=6200){const p=ui.querySelector<HTMLElement>('.night .said');if(!p||!text)return;clearTimeout(quiet);line=text;p.textContent=text;p.classList.add('on');quiet=window.setTimeout(()=>p.classList.remove('on'),ms);announce(text)}
 function render(){
- ui.innerHTML=`<div class="yard night"><p class="watch">${watch()}</p><p class="said" role="status"></p><footer><div class="ways"><button class="plain" data-act="night-on" data-first>${words.on()}</button><button class="crumb" data-act="back"><i>${legend.back}</i>${tr`Back`}</button></div></footer></div>`
+ ui.innerHTML=`<div class="night panel stage"><header><h1>${dam}</h1><p class="said" role="status"></p></header><footer><p class="watch">${watch()}</p><div class="bar"><div class="actions"><button class="primary" data-act="night-on" data-first>${words.on()}</button></div><div class="legend"><button class="crumb" data-act="back"><i>${legend.back}</i>${tr`Back`}</button></div></div></footer></div>`
 }
 // The name. One press is enough.
 function ask(){
@@ -106,7 +106,7 @@ function ask(){
  if(foal!.name){finish();return}
  mode='name';hands?.dispose();hands=undefined;if(acts)input.action=acts
  const n=night(foal!),head=words.born(foal!.life.sex===0,`${String(n.hour).padStart(2,'0')}:${String(n.minute).padStart(2,'0')}`);given=freeName(career()!.state!,foal!.id)
- ui.innerHTML=`<div class="yard night"><form><h2>${head}</h2><input id="foalname" maxlength="30" autocomplete="off" spellcheck="false" aria-label="${words.name()}" value="${given}"><div><button type="button" class="primary" data-act="night-name" data-first><b>${words.yes()}</b></button><button type="button" class="plain" data-act="back">${words.later()}</button></div></form></div>`
+ ui.innerHTML=`<div class="night panel stage"><header><h1>${dam}</h1><p>${head}</p></header><footer><form><input id="foalname" maxlength="30" autocomplete="off" spellcheck="false" aria-label="${words.name()}" value="${given}"><div class="bar"><div class="actions"><button type="button" class="primary" data-act="night-name" data-first>${words.yes()}</button><button type="button" class="secondary" data-act="back">${words.later()}</button></div></div></form></footer></div>`
  ui.querySelector('form')!.addEventListener('submit',e=>{e.preventDefault();name()})
  // Up and down lead out of the field, left and right stay with the letters.
  ui.querySelector('#foalname')!.addEventListener('keydown',e=>{if(['ArrowDown','ArrowUp'].includes((e as KeyboardEvent).key)){e.preventDefault();e.stopPropagation();take(ui.querySelector<HTMLElement>('[data-act=night-name]'))}})
@@ -130,7 +130,7 @@ function name(){
 function finish(){
  mode='after';hands?.dispose();hands=undefined;if(acts)input.action=acts
  const lines=[foal!.name,...(named>0?[words.trust(named)]:[])];named=0
- ui.innerHTML=`<div class="yard night after"><div class="lines" role="status">${lines.map((l,i)=>`<p style="--n:${i}">${l}</p>`).join('')}</div><footer><div class="ways"><button class="crumb" data-act="back" data-first><i>${legend.back}</i>${words.done()}</button></div></footer></div>`
+ ui.innerHTML=`<div class="night panel stage"><header role="status"><h1>${lines[0]}</h1>${lines.slice(1).map(l=>`<p>${l}</p>`).join('')}</header><footer><div class="bar"><div class="actions"><button class="primary" data-act="back" data-first>${words.done()}</button></div></div></footer></div>`
  announce(lines.join(' '));if(app.byHand)land('night')
 }
 // On to the next thing worth seeing.
