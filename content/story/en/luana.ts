@@ -84,17 +84,23 @@ export const luana:Texts={
    'You’re a terrible liar. Thank you.']}],
  favour:[
   {lines:[
-   'Can I have the practice fence before you? The one I’ve got this week turns into a kite if it has to stand.',
-   'You can say no. I’d say no.'],
+   'Can I go before you at the practice fence? If this one has to stand, he starts to think.',
+   'He isn’t good at it.'],
    answers:[
-    {say:'Go on. We’ll wait.',reply:['I won’t write it down. I’ll remember it, though.']},
-    {say:'No. Mine doesn’t like standing either.',reply:['Fair. I said you could say no. I never said I’d like it.']}]},
+    {say:'Go on. We’ll wait.',reply:['That’s one I owe you. I won’t mention it, so please don’t forget it.']},
+    {say:'No. Mine doesn’t like standing either.',reply:['Fine. Then we’re all four nervous. That’s only fair.']}]},
   {lines:[
-   'Which of us is the nicer person? Quickly, I need the practice fence.',
-   see('Her horse goes past sideways, with her on it.')],
+   see('Luana’s horse comes past sideways. She looks the other way, as if it were somebody else’s.'),
+   'That one isn’t mine until the bell goes. Could he have the practice fence first?'],
    answers:[
-    {say:'You are. Take it.',reply:['I’m not. But thank you.']},
-    {say:'I was here first.',reply:['My father says that. About everything.']}]}],
+    {say:'He can have it.',reply:[see('On the way back she pulls a twisted rein straight on {horse}’s neck, and says nothing.')]},
+    {say:'I was here first.',reply:['My father says that. About everything.']}]},
+  {lines:[
+   'I need ninety seconds and one fence. You’ve got both.',
+   'I’m asking nicely. I’ve been practising.'],
+   answers:[
+    {say:'Ninety. I’m counting.',reply:[see('It takes her eighty-four. She holds the watch under your nose as she rides past.')]},
+    {say:'Ask one of the others.',reply:['I have. They all said I should ask you.']}]}],
  rein:[
   {lines:[
    'Don’t laugh. That’s a bootlace.',

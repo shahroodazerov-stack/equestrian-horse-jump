@@ -86,12 +86,17 @@ export const valentin:Texts={
    'Diese Woche haben sie auch dich unterstrichen. Darum gebeten habe ich nicht.']}],
  looked:[
   {lines:[
-   'Ich habe {horse} gekauft. Man sagt mir, du hättest {ihn} dir auch angesehen.',
-   'Ich hätte {ihn} trotzdem gekauft. Aber ich hätte es dir vorher gesagt.']},
+   'Ich habe {horse} gekauft. Der Verkäufer hat dreimal erwähnt, dass du auch da warst.',
+   'Ich vermute, es wurde jedes Mal teurer.',
+   'Ich habe es bezahlt. Nun wüsste ich gern, was du gesehen hast.']},
   {lines:[
-   '{Horse} steht jetzt bei mir.',
-   'Man erzählt, du hättest {ihm} zweimal die Hufe hochgenommen. Was war mit den Hufen?',
-   see('Den Bleistift hat er schon in der Hand.')]}],
+   'Du hast dir {horse} angesehen, und ich habe {ihn} gekauft. Mein Vater nennt das Arbeitsteilung.',
+   see('Valentin knöpft einen Knopf zu, der schon zu war.'),
+   'Freundlich war es wohl nicht gemeint. Weder für dich noch für mich.']},
+  {lines:[
+   '{Horse} beißt, auf der linken Seite. Wusstest du das?',
+   see('Du wusstest es nicht.'),
+   'Dann haben wir beide etwas gelernt, und ich habe dafür bezahlt.']}],
  centimetres:[
   {lines:[
    '{Gap}.',
