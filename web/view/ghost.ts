@@ -11,11 +11,18 @@ import type {Placed} from '../show/honour/when'
 import {beside} from './beside'
 void ready()
 export function ghost(){
- let comparison:ReturnType<typeof pair>|undefined,who:Friend|undefined,name='',own=new Map<T.Material,T.Material>(),seen=0,abreast=beside(),at=new Float32Array(0)
+ let comparison:ReturnType<typeof pair>|undefined,who:Friend|undefined,name='',own=new Map<T.Material,T.Material>(),seen=0,abreast=beside(),at=new Float32Array(0),then=0
  const ghostInk=new T.MeshBasicMaterial({color:0x87f7fc,transparent:true,opacity:.27,depthWrite:false})
  // A single, depth-tested material keeps the ghost visually distinct. Fade
  // it at overlap so the player and the flags stay legible during a jump.
  function show(sc:T.Scene,model:T.Object3D,course:Course,s?:Float32Array,player?:Float32Array,turn?:number,eye?:T.Vector3){
+  const dt=!player||player[0]<then?0:Math.min(1,(player[0]-then)/120);then=player?.[0]??0
+  // Over the finish the round is at its end. The horse canters on and is gone in a few strides.
+  if(!s&&player&&who&&seen>0&&at.length){
+   seen=clip(seen-2.6*dt);comparison!.root.visible=seen>.02
+   at[1]+=6.5*dt*Math.sin(at[3]);at[2]+=6.5*dt*Math.cos(at[3]);for(const m of own.values())m.opacity=seen
+   if(seen>.02)comparison!.pose(at,at[0]/120,0,Infinity,false,1,turn);return
+  }
   if(!s||!player||course.mode!==2&&!who){
    if(comparison)comparison.root.visible=false
    seen=0;return
@@ -29,7 +36,7 @@ export function ghost(){
    // third of a second and comes back.
    const {by,clear}=abreast(course,s,player);if(at.length!==s.length)at=new Float32Array(s.length)
    at.set(s);at[1]+=by*Math.cos(s[3]);at[2]-=by*Math.sin(s[3])
-   seen=clip(seen+(clear&&(!eye||open(at,player,eye))?.05:-.09))
+   seen=clip(seen+(clear&&(!eye||open(at,player,eye))?3:-5)*dt)
    actor.root.visible=seen>.02;if(!actor.root.visible)return
    for(const m of own.values())m.opacity=seen
    actor.pose(at,s[0]/120,0,Infinity,false,1,turn);return
@@ -73,7 +80,7 @@ export function ghost(){
   if(clear&&who){const back=new Map([...own].map(([a,b])=>[b,a]));comparison!.root.traverse(o=>{if(o instanceof T.Mesh)o.material=back.get(o.material as T.Material)??o.material});who.drop()}
   else if(clear)comparison?.root.removeFromParent()
   for(const m of own.values())m.dispose()
-  own=new Map();comparison=who=undefined;name='';seen=0;abreast=beside()
+  own=new Map();comparison=who=undefined;name='';seen=then=0;abreast=beside()
  }
  return {show,prepare,get root(){return comparison?.root},hide(){if(comparison)comparison.root.visible=false;seen=0},gone}
 }

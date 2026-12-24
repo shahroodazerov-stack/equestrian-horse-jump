@@ -10,6 +10,7 @@ import {chromium} from 'playwright'
 import {propose} from '../../web/career/plan'
 import {asked,lineOf,span,weeksOf} from '../../web/career/home/weeks'
 import {remember} from '../../web/career/notice'
+import {stamp} from '../../web/rivals'
 import {play} from './play'
 
 const [out,...rest]=process.argv.slice(2),o=Object.fromEntries(rest.map(a=>a.split('=') as [string,string])),W=+(process.env.W??960),H=+(process.env.H??540)
@@ -21,7 +22,7 @@ if(!saved)play({level:'fair',seed:+(o.seed??5),seasons:1,on:{week(_,{career:c,me
  const a=asked(c,m,p);if(o.line?!!a||!lineOf(c,p):!a)return
  if(a)remember(m,c,[a]);const next=weeksOf(c,m,p,false)?.next;if(next?.k!==(o.line?'line':'guest')||next.week!==y.week)return
  // The trainer has had their turn.
- for(const h of y.horses)h.drill={k:'line',at:(c.season-1)*52+y.week}
+ for(const h of y.horses)h.drill={k:'line',at:stamp(c.season,y.week)}
  saved=JSON.stringify({...c,state:{...y,memory:m}});console.log('season',c.season,'week',y.week)
 }}})
 if(!saved)throw Error('No such week')
@@ -40,7 +41,7 @@ try{
  // From here on nobody looks while time passes. The scripted rider holds the reins.
  await p.evaluate(`(async()=>{hold();const {Rider,skills}=await import('/tools/riding/players.ts');const run=s.run,step=run.step.bind(run),r=new Rider(s.course,skills['${o.who??'near'}'],3,${+(o.fast??.4)});run.step=()=>step(r.ride(run.s))})()`)
  const draw=()=>p.evaluate(`(async()=>{for(let i=0;i<3;i++){s.lastView=1e-9;tick(i?1:16);const v=fv(s.view.r);while(v.poll()==='pending')await new Promise(d=>setTimeout(d,20));v.dispose();s.pendingDraw=undefined}})()`)
- const pass=(ms:number)=>p.evaluate(`(()=>{for(let t=0;t<${ms};t+=33){s.pendingDraw={poll:()=>'pending',dispose(){}};tick(33)}s.pendingDraw=undefined})()`)
+ const pass=(ms:number)=>p.evaluate(`(()=>{for(let t=0;t<${ms};t+=33){s.pendingDraw={poll:()=>'pending',dispose(){}};s.lastDisplay=performance.now();tick(33)}s.pendingDraw=undefined})()`)
  const every=+(o.every??2)*1000;await pass(+(o.from??4)*1000)
  for(let i=0;i<30&&await p.evaluate('s.screen')==='riding';i++){
   await draw();await p.screenshot({path:`${out}${String(i).padStart(2,'0')}.png`});lap('picture '+i+' at '+await p.evaluate(`(s.run.s[0]/120).toFixed(1)+' s, clock '+s.run.s[26].toFixed(2)`)+', '+String(await p.evaluate(`document.querySelector('#ui').innerText.replace(/\\s+/g,' ').trim()`)).slice(0,160));await pass(every)
