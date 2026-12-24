@@ -18,13 +18,16 @@ export function corner(w:Way,soil?:Soil,kind?:Partial<Kind>){
  while(h.body.yaw-from.yaw<Math.PI/2&&ticks<1200){h.step(aids(h,w),soil);const b=h.body;out+=Math.max(0,-b.drift)/120;used=Math.max(used,...b.feet.map(f=>f.used));ticks++}
  const b=h.body;return {done:ticks<1200,seconds:ticks/120,deep:b.v-from.v,wide:b.x-from.x,out,from:from.speed,to:b.speed,pushFrom:from.push,push:b.push,used,body:b}
 }
+// A light leg on every stride keeps a common horse in his canter. Without it he falls into a
+// trot after about eight strides.
+const light=70
 export const lines:Record<string,Way>={
- 'nothing':{},'leg in the beat, open hand':{leg:150,rein:-.03},'leg off the beat, open hand':{leg:150,rein:-.03,off:.45},'leg in the beat, closed hand':{leg:150,hand:.045,rein:.01},
- 'hand without leg':{hand:.045,rein:.01},'weight over his shoulders':{ahead:.2,up:.2},'sits behind':{ahead:-.12,up:0}
+ 'nothing':{},'light leg in the beat':{leg:light},'leg in the beat, open hand':{leg:150,rein:-.03},'leg off the beat, open hand':{leg:150,rein:-.03,off:.45},'leg in the beat, closed hand':{leg:150,hand:.045,rein:.01},
+ 'hand without leg':{hand:.045,rein:.01},'light leg, weight over his shoulders':{leg:light,ahead:.2,up:.2},'light leg, sits behind':{leg:light,ahead:-.12,up:0}
 }
 export const turns:Record<string,Way>={
- 'weight and look':{side:.08,look:1,up:.05},'inside rein':{inner:.05,up:.05},'inside rein, with weight':{inner:.05,side:.08,look:1,up:.05},
- 'outside rein, inside leg':{outer:.035,inner:.02,innerLeg:200,side:.05,look:1,up:.05},'the same with both legs':{outer:.035,inner:.02,innerLeg:200,leg:150,side:.05,look:1,up:.05}
+ 'weight and look':{leg:light,side:.08,look:1,up:.05},'inside rein':{leg:light,inner:.05,up:.05},'inside rein, with weight':{leg:light,inner:.05,side:.08,look:1,up:.05},
+ 'outside rein, inside leg':{leg:light,outer:.035,inner:.02,innerLeg:220,side:.05,look:1,up:.05},'the same with both legs':{outer:.035,inner:.02,innerLeg:220,leg:160,side:.05,look:1,up:.05}
 }
 if(process.argv[1]?.endsWith('bench.ts')){
  const f=(n:number)=>+n.toFixed(2)

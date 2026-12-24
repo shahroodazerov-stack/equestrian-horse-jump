@@ -7,27 +7,36 @@ import {join} from 'node:path'
 import {Ridden,still} from '../../web/physics/horse'
 import {aids,corner,lines,module,straight,turns,type Way} from '../../tools/physics/bench'
 // Straight on.
-const S=Object.fromEntries(Object.entries(lines).map(([n,w])=>[n,straight(w)])),open=S['leg in the beat, open hand'],off=S['leg off the beat, open hand'],closed=S['leg in the beat, closed hand'],hand=S['hand without leg'],none=S.nothing
-assert.ok(Math.abs(none.speed-5.6)<.6&&none.rate>1.55&&none.rate<1.9,'left alone he canters on')
-assert.ok(open.length>none.length+.7&&open.length>closed.length+1.2,'the same leg makes a long stride or a short one')
-assert.ok(closed.rear>none.rear+.04&&closed.underL>none.underL+.1&&closed.push>none.push+.2,'gathered he carries himself behind')
+const S=Object.fromEntries(Object.entries(lines).map(([n,w])=>[n,straight(w)])),open=S['leg in the beat, open hand'],off=S['leg off the beat, open hand'],closed=S['leg in the beat, closed hand'],hand=S['hand without leg'],none=S['light leg in the beat'],ahead=S['light leg, weight over his shoulders']
+assert.ok(Math.abs(none.speed-6.5)<.6&&none.rate>1.55&&none.rate<1.9,'a light leg keeps him in his canter')
+assert.ok(open.length>none.length+.45&&open.length>closed.length+1.2,'the same leg makes a long stride or a short one')
+assert.ok(closed.rear>none.rear+.04&&closed.underL>none.underL+.1&&Math.abs(closed.speed-S.nothing.speed)<.4&&closed.push>S.nothing.push+.7,'gathered he carries himself behind, and at the same speed has far more to jump with')
 assert.ok(hand.rear<closed.rear-.03&&hand.push<closed.push-.3&&hand.push<none.push,'hand without leg gathers nobody')
 assert.ok(open.length>off.length+.3&&open.push>off.push+.5,'a leg off the beat is half lost')
-assert.ok(S['weight over his shoulders'].rear<none.rear-.05&&S['weight over his shoulders'].push<none.push-.3)
+assert.ok(ahead.rear<none.rear-.05&&ahead.push<none.push-.3)
+// Nobody rides him: he falls into a trot after six to nine strides, a keen one later. A tap
+// without a look at the beat, every .6 s, is worse than none.
+{
+ const alone=(forward:number,tap:boolean)=>{let strides=0,push=0,speed=0;for(let p=0;p<12;p++){const h=new Ridden(6,1,{forward},module());let last=0,on=true
+  for(let i=0;i<960;i++){const a=still();if(tap&&(i+6*p)%72<18)a.leg=[150,150];h.step(a);const b=h.body;if(b.gait<3)on=false;if(on&&b.phase<last)strides++;last=b.phase;if(i>480){push+=b.push;speed+=b.speed}}}return {strides:strides/12,push:push/12/479,speed:speed/12/479}}
+ const common=alone(1,false),keen=alone(1.35,false),blind=alone(1,true)
+ assert.ok(common.strides>=6&&common.strides<=9,`${common.strides} strides`);assert.ok(keen.strides>common.strides+1)
+ assert.ok(blind.push<common.push-.1&&blind.speed<common.speed,`${JSON.stringify(blind)} against ${JSON.stringify(common)}`)
+}
 // The same turn, several ways.
 const T=Object.fromEntries(Object.entries(turns).map(([n,w])=>[n,corner(w)])),seat=T['weight and look'],inside=T['inside rein'],proper=T['outside rein, inside leg'],both=T['the same with both legs']
 for(const [n,r] of Object.entries(T))assert.ok(r.done&&r.used<1.001,n)
-assert.ok(inside.out>3*seat.out&&inside.out>1.8*proper.out,`out over the shoulder: ${inside.out}, ${seat.out}, ${proper.out}`)
-assert.ok(proper.wide<.6*inside.wide&&proper.wide<.6*seat.wide,'the outside rein turns tightest')
+assert.ok(inside.out>2.4*seat.out&&inside.out>1.8*proper.out,`out over the shoulder: ${inside.out}, ${seat.out}, ${proper.out}`)
+assert.ok(proper.wide<.67*inside.wide&&proper.wide<.6*seat.wide,'the outside rein turns tightest')
 assert.ok(seat.from-seat.to<inside.from-inside.to-.4,'weight costs least speed')
 assert.ok(both.push>proper.push+.2&&both.to>proper.to+.4&&both.wide>proper.wide+2,'more leg keeps the jump and needs more room')
 // Weight before the rein: he leans first and turns tighter in the first second.
 {
- const late=(first:number)=>{const h=new Ridden(6,1,undefined,module());for(let i=0;i<240;i++)h.step(still());const from=h.body.yaw;for(let i=0;i<150;i++)h.step(aids(h,i<30?(first?{side:.08,look:1}:{}):{side:.08,look:1,...turns['outside rein, inside leg']}));return h.body.yaw-from}
+ const late=(first:number)=>{const h=new Ridden(6,1,undefined,module());for(let i=0;i<240;i++)h.step(aids(h,{leg:70}));const from=h.body.yaw;for(let i=0;i<150;i++)h.step(aids(h,i<30?(first?{leg:70,side:.08,look:1}:{leg:70}):{side:.08,look:1,...turns['outside rein, inside leg']}));return h.body.yaw-from}
  assert.ok(late(1)>late(0)*1.08,`${late(1)} against ${late(0)}`)
 }
 // On wet turf the same turn takes more of what the ground can hold, and he goes wider when it holds no more.
-{const w:Way={...turns['outside rein, inside leg'],outer:.06,innerLeg:280,side:.08},dry=corner(w),wet=corner(w,{grip:.6,slope:0,deep:.3}),ice=corner(w,{grip:.3,slope:0,deep:0});assert.ok(wet.used>dry.used*1.3&&ice.wide>dry.wide*1.1,`${dry.wide} ${wet.wide} ${ice.wide}; ${dry.used} ${wet.used}`)}
+{const w:Way={...turns['outside rein, inside leg'],outer:.06,innerLeg:280,side:.08},dry=corner(w),wet=corner(w,{grip:.6,slope:0,deep:.3}),ice=corner(w,{grip:.2,slope:0,deep:0});assert.ok(wet.used>dry.used*1.3&&wet.used<1.001&&ice.used<1.001&&ice.wide>dry.wide*1.4,`${dry.wide} ${wet.wide} ${ice.wide}; ${dry.used} ${wet.used}`)}
 // Left and right are the same, and a crooked horse is not.
 {
  const mirror=(w:Way,lead:number,sign:number)=>{const h=new Ridden(6,lead,undefined,module());for(let i=0;i<600;i++){const a=aids(h,{});a.side=sign*.05;a.hand=sign>0?[0,.04]:[.04,0];h.step(a)};return h.body},a=mirror({},1,1),b=mirror({},-1,-1)
@@ -61,8 +70,8 @@ console.log({long:open.length,short:closed.length,wide:Object.values(T).map(r=>+
   const outer:[number,number]=side>0?[1,0]:[0,1],inner:[number,number]=side>0?[0,1]:[1,0]
   go(3,{leg:80});const walk=go(6,{});assert.equal(way.join(', '),'halt, walk');assert.ok(walk.speed>1.3&&walk.speed<2.1)
   go(3,{leg:130});const trot=go(6,{});assert.equal(way.join(', '),'halt, walk, trot');assert.ok(trot.speed>3&&trot.speed<4.3)
-  go(4,{leg:200,side:.05*side},outer);const canter=go(4,{});assert.equal(way.join(', '),'halt, walk, trot, canter'+own);assert.ok(canter.speed>5&&canter.speed<6.6)
+  go(4,{leg:200,side:.05*side},outer);const canter=go(4,{leg:70});assert.equal(way.join(', '),'halt, walk, trot, canter'+own);assert.ok(canter.speed>5&&canter.speed<7.1)
   go(3,{leg:150,hand:.03,side:-.08*side,look:-side},inner);assert.equal(way.at(-1),'canter'+other,way.join(', '));assert.equal(way.length,5)
-  go(3,{});go(14,{hand:.055,ahead:-.08,up:0});assert.equal(way.slice(5).join(', '),'trot, walk, halt');assert.equal(h.body.speed,0)
+  go(3,{leg:70});go(14,{hand:.055,ahead:-.08,up:0});assert.equal(way.slice(5).join(', '),'trot, walk, halt');assert.equal(h.body.speed,0)
  }
 }
