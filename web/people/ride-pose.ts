@@ -253,7 +253,8 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   // The eyes stay level: of what the trunk hangs over, the head takes a fifth.
   if(j_){face.rotation.x+=j_.tilt+.20*(j_.tip+j_.bend);face.rotation.y+=j_.face+.25*j_.turn}
   if(does){torso.rotation.x+=does.tilt;torso.rotation.y-=.35*does.turn;face.rotation.x-=.4*does.tilt}
-  if(bears)face.rotation.x+=bears.face
+  // The neck stays with the movement of the horse while the trunk sits against it, and in a good canter it takes the bound.
+  if(bears){face.rotation.x+=bears.face;face.position.z+=bears.neck;face.position.y-=bears.rails*bob}
   if(pat){face.rotation.z-=.17*pat.look;face.rotation.y-=by*.20*pat.look;torso.rotation.y-=by*.05*pat.lean}
   // ---- Legs ---------------------------------------------------------------------
   // They lie on the horse, so they are worked out in the frame of its ribs.

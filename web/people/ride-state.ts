@@ -24,11 +24,11 @@ const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
 // Metres and radians on top of the seat of the gait. Forward, up and right are above nought.
 export type Bearing={
  pelvis:number,chest:number,ahead:number,lift:number,head:number
- across:number,hips:number,sway:number,face:number // hips to one side and lower there, one shoulder lower, the helmet over to it
+ across:number,hips:number,sway:number,face:number,neck:number // hips to one side and lower there, one shoulder lower, the helmet over to it
  shoulders:[number,number]                        // forward, up
  foot:[number,number,number][],sole:number        // each foot forward, up, out; heel down
  hand:[number,number,number][],elbow:number[]     // each hand forward, up, away from the other; elbows out
- quiet:number,swing:number                        // what is left of the life in arms and calves, and how far the hips go
+ quiet:number,swing:number,rails:number           // what is left of the life in arms and calves, how far the hips go, how much of the bound the neck takes
 }
 // How much of each there is, 0 to 1, hang with its side. A horse that is ridden well still hangs by a half and is
 // a little long now and then: that shows in him and not yet in the rider. Out of the saddle there is no back to read. The horse reads the same numbers in web/horse/aids.ts, so
@@ -57,13 +57,13 @@ export function bearingOf(b:Bears,phase:number,canter:number,t:number,who:number
   ahead:h*(-.004+.018*tug)-.012*x+l*(-.014+.012*shove)+.006*r,
   lift:h*(.006+.022*tug)-.004*x-.006*l,
   head:h*(-.06-.14*tug)+x*(.03+.10*both)+l*.10-.02*r,
-  across:-.046*g,hips:-.075*g,sway:-.185*g,face:.15*g,
-  shoulders:[h*(.020+.050*tug)+x*(-.030+.030*both)+.016*l-.022*r,h*(-.004-.016*tug)+.034*x-.012*l-.022*r],
+  across:-.046*g,hips:-.075*g,sway:-.185*g,face:.15*g,neck:.034*g,
+  shoulders:[h*(.020+.050*tug)+x*(-.030+.030*both)+.016*l-.022*r,h*(-.004-.016*tug)+.026*x-.012*l-.022*r],
   foot:[-1,1].map(k=>[h*(.030+.018*tug)+.050*x-l*(.012+.050*kick)-.024*r,-.012*r+.006*l*kick,l*(.006+.034*open-.012*kick)-.010*r+.012*a*(k*side<0?1:0)] as [number,number,number]),
   sole:.06*h*tug+.08*x-l*(.05+.09*kick)+.07*r,
-  hand:[-1,1].map((k,i)=>[h*(.050+.085*tug)+x*(.050+.060*jolt[i])+l*(.004+.018*go*sin(phase+PI*i+.6))+.020*r,h*(-.018-.030*tug)+x*(.030-.022*jolt[i])+l*(-.012+.012*go*cos(phase+PI*i))+.022*r,
+  hand:[-1,1].map((k,i)=>[h*(.050+.085*tug)+x*(.046+.074*jolt[i])+l*(.004+.018*go*sin(phase+PI*i+.6))+.020*r,h*(-.018-.030*tug)+x*(.030-.022*jolt[i])+l*(-.012+.012*go*cos(phase+PI*i))+.022*r,
    .012*h+.018*x+l*(.040+.016*go*sin(2*phase+PI*i))-.020*r+.02*a*(k*side<0?1:0)] as [number,number,number]),
   elbow:[-1,1].map((k,i)=>h*(-.020-.012*tug)+x*(.020-.020*jolt[i])+l*(.046+.016*go*sin(phase+PI*i))-.034*r-.012*f+.030*a*(k*side<0?1:-.4)),
-  quiet:(1-.75*f)*(1-.5*r)*(1-.6*x),swing:1+.14*f+.04*r-.45*x-.15*h
+  quiet:(1-.75*f)*(1-.5*r)*(1-.6*x),swing:1+.14*f+.04*r-.45*x-.15*h,rails:.10*f+.08*r
  }
 }
