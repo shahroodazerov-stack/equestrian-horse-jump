@@ -6,7 +6,7 @@
 //
 // The way runs along x. The near side of a horse that walks along it is at -z.
 import * as T from 'three'
-import {V,clip} from '../../mesh'
+import {V} from '../../mesh'
 import {ease} from '../loose'
 import type {Horse} from '../../../content/wardrobe'
 import type {Loose} from '../loose'
@@ -133,10 +133,9 @@ export function showlane(set:Stage,o:{other?:Horse,few?:boolean}){
  // At the end of the way stands the next row, across it.
  put(own(new T.BoxGeometry(.05,1.25,10)),plank,-30,.62,0);put(own(new T.BoxGeometry(.05,.3,10)),plank,-30,2.4,0);for(let z=-4;z<=4;z+=1.33)put(post,plank,-29.95,1.25,z,PI/2)
  // --- What stands in front of the doors at a show ---
- const trunk=own(new T.BoxGeometry(1.02,.60,.54)),rim=own(new T.BoxGeometry(1.05,.035,.57)),bench=thing('bench'),bucket=thing('bucket')
+ const trunk=own(new T.BoxGeometry(1.02,.60,.54)),rim=own(new T.BoxGeometry(1.05,.035,.57)),bucket=thing('bucket')
  for(const [x,side,m] of [[-5.6,-1,navy],[-1.55,1,green],[2.55,-1,navy],[-10,1,navy],[6.7,1,green]] as const){put(trunk,m,x,.31,side*(lane.side-.36));put(rim,m,x,.625,side*(lane.side-.36))}
  for(const [x,z] of [[-3.4,-(lane.side-.25)],[3.75,-(lane.side-.25)],[-.45,lane.side-.27]] as const)for(const p of bucket.children as T.Mesh[])put(p.geometry,iron,x,0,z,x)
- void bench
  // --- Lamps on their wires, and the damp air that they light ---
  const hung=lamps.map(p=>{const q=lantern();q.root.position.copy(p);q.root.children[1].visible=false;q.root.traverse(m=>{m.castShadow=false});root.add(q.root);q.burn(.8)
   const a=V(p.x,2.74,-lane.side+1.0),b=V(p.x,2.74,lane.side-1.0),c=p.clone().add(V(0,.16,0)),wire=new T.CatmullRomCurve3([a.setY(3.42),c.clone().lerp(a,.5).add(V(0,-.05,0)),c,c.clone().lerp(b.setY(3.42),.5).add(V(0,-.05,0)),b]);put(own(new T.TubeGeometry(wire,24,.006,5)),iron,0,0,0)
@@ -144,7 +143,7 @@ export function showlane(set:Stage,o:{other?:Horse,few?:boolean}){
  const haze=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,uniforms:{tint_:shared.tint_},
   vertexShader:'varying vec3 n_,v_;varying float h_;void main(){vec4 p=modelViewMatrix*vec4(position,1.);n_=normalize(normalMatrix*normal);v_=-p.xyz;h_=uv.y;gl_Position=projectionMatrix*p;}',
   fragmentShader:'varying vec3 n_,v_;varying float h_;uniform vec3 tint_;void main(){float f=abs(dot(normalize(n_),normalize(v_)));gl_FragColor=vec4(tint_*.050*pow(f,3.6)*pow(h_,2.8)*smoothstep(.3,1.6,length(v_)),1.);}'});made.push(haze)
- const cone=own(new T.ConeGeometry(2.35,2.6,40,12,true).translate(0,-1.3,0)),veils=lamps.map(p=>{const m=new T.Mesh(cone,haze);m.position.copy(p).setY(p.y+.02);m.renderOrder=4;root.add(m);return m})
+ const cone=own(new T.ConeGeometry(2.35,2.6,40,12,true).translate(0,-1.3,0));for(const p of lamps){const m=new T.Mesh(cone,haze);m.position.copy(p).setY(p.y+.02);m.renderOrder=4;root.add(m)}
  // --- Somebody is awake ---
  const seat={x:(-3+.62)*lane.door,z:lane.side},plane={value:new T.Vector4(0,0,1,seat.z)},beside={value:new T.Vector4(1,0,0,seat.x)};let other:Loose|undefined
  const calm=settle(6,9)
@@ -159,7 +158,7 @@ export function showlane(set:Stage,o:{other?:Horse,few?:boolean}){
   step(t:number,dt:number,you:T.Vector3){if(other)other.pose(t+3,calm(dt,{place:V(seat.x+.02,0,seat.z+.98),heading:PI/2,look:you,heed:.62,level:.12,reach:V(seat.x+.06+.03*sin(t*.6),1.55+.02*sin(t*.8),seat.z-.86),near:.86,hark:[you,you],still:1,chew:t%5<2?.4:0}))},
   // Four feet and a belly on wet ground.
   ground(h:Loose,m:T.Matrix4){const e=m.elements;shared.under_.value.set(e[12],e[14],e[0],-e[2]);h.feet.forEach((f,i)=>{const p=V().setFromMatrixPosition(f.matrix).applyMatrix4(m);shared.feet_.value[i].set(p.x,p.z,Math.exp(-Math.max(0,p.y)*22))})},
-  dispose(){if(other)set.remove(other);set.world.remove(root);for(const q of hung)q.dispose();for(const m of made)m.dispose();void veils;void clip}
+  dispose(){if(other)set.remove(other);set.world.remove(root);for(const q of hung)q.dispose();for(const m of made)m.dispose()}
  }
 }
 // Boards side by side along x, as one sees them from below.
