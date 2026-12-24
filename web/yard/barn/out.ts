@@ -52,7 +52,7 @@ export const out:OutOf=async(r,models,_idle,quality,wish)=>{
  ;[...grownUps].sort((a,b)=>Number(b.id===head)-Number(a.id===head)).forEach((g,i)=>{
   const deep=[0,7.5,13,18,25][i%5]+Math.floor(i/5)*5,side=[0,-3.4,4.6,-8.5,2.5][i%5]*(1+.2*q()),p=V(-2,0,-5).addScaledVector(ahead,deep).addScaledVector(across,side);p.set(clip(p.x,box.x0+4,box.x1-4),0,clip(p.z,box.z0+4,box.z1-4))
   // Side on to you, one this way and one that.
-  spots.set(g.id,{x:p.x,z:p.z,heading:atan2(-across.z,across.x)+(i%2?PI:0)+(q()-.5)*.9+(i%2?-.25:.25)})
+  spots.set(g.id,{x:p.x,z:p.z,heading:atan2(-across.z,across.x)+(i%2?PI:0)+(q()-.5)*.7+(i%2?.34:-.34)})
  })
  for(const g of foals){const m=spots.get(g.dam!)!,h=m.heading;spots.set(g.id,{x:m.x-.5*cos(h)+1.4*sin(h),z:m.z+.5*sin(h)+1.4*cos(h),heading:h+.2})}
  const own=new WeakMap<Loose,Grazer>()

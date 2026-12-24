@@ -16,6 +16,7 @@ export async function open(W:number,H:number,low:boolean){
  const canvas=document.querySelector('canvas')!,{r}=await renderer(canvas);r.setSize(W,H,false);tagSubject();r.info.autoReset=false
  const loader=new GLTFLoader(),[body,light]=await Promise.all([loader.loadAsync('./horse/body.glb').then(withLite),loader.loadAsync('./horse/body-lite.glb'),loadHide(),loadTack(),loadHair(),loadThings()])
  let now:Awaited<ReturnType<NonNullable<typeof out>>>|undefined
+ // side=left,up,ahead and eye=x,y,z put the camera beside the horse, aim=x,y,z where it looks.
  // f: hour, week, wet, seed, herd=mare+foal+young+old+two, coat=, free=1, do=circle, at=id, t=seconds, call=after.
  return async(f:Record<string,string>,strip:number,span:number,frames:number)=>{
   now?.dispose();const coat=(c:string,m=0,face='none')=>({...horseOf(undefined,m),coat:c,face,mane:'long'}) as Grazer['look'],trust=Number(f.trust??.8)
@@ -34,7 +35,7 @@ export async function open(W:number,H:number,low:boolean){
    to(until+(strip>1?span*i/(strip-1):0))
    for(let k=0;k<frames;k++){
     if(k)now.tick(1/240,W,H,false)
-    const c=p.camera;if(f.eye){const a=p.herd.find(h=>h.g.id===Number(f.at??1))!.here,[x,y,z]=f.eye.split(',').map(Number),[u,v,w]=(f.aim??'0,1.1,0').split(',').map(Number);c.position.set(a.x+x,a.y+y,a.z+z);c.fov=Number(f.fov??30);c.lookAt(a.x+u,a.y+v,a.z+w);p.lens.focus=Math.hypot(x-u,y-v,z-w)}
+    const c=p.camera;if(f.eye||f.side){const h=p.herd.find(h=>h.g.id===Number(f.at??1))!,a=h.here,[q,y,l]=(f.side??f.eye).split(',').map(Number),t=h.run.state.heading,x=f.side?l*Math.cos(t)-q*Math.sin(t):q,z=f.side?-l*Math.sin(t)-q*Math.cos(t):l,[u,v,w]=(f.aim??'0,1.1,0').split(',').map(Number);c.position.set(a.x+x,a.y+y,a.z+z);c.fov=Number(f.fov??30);c.lookAt(a.x+u,a.y+v,a.z+w);p.lens.focus=Math.hypot(x-u,y-v,z-w)}
     r.info.reset();now.draw(W,H);info.calls=r.info.render.calls;info.triangles=r.info.render.triangles}
    shots.push(canvas.toDataURL('image/png').split(',')[1])
   }
