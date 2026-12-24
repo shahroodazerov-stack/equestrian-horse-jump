@@ -15,7 +15,7 @@ const wrong=new Map<string,number>(),ok=(good:boolean,text:string,by=0)=>{if(!go
 const triangles=(o:T.Object3D)=>{let n=0;o.traverse(m=>{if(m instanceof T.Mesh){const p=m.geometry.getAttribute('position');for(let i=0;i<p.array.length;i++)if(!Number.isFinite(p.array[i]))assert.fail(m.name+' has a hole in it');n+=(m.geometry.index?.count??p.count)/3*(m instanceof T.InstancedMesh?m.count:1)}});return n}
 // What stands within reach of the lens, as sight() in web/cells.ts decides it, in the direction of the ride.
 const inView=(root:T.Object3D,x:number,z:number,dx:number,dz:number)=>{
- let n=0,calls=0;for(const o of root.children as T.Mesh[]){const b=o.geometry.boundingSphere!,ex=b.center.x-x,ez=b.center.z-z,d=Math.hypot(ex,ez);if(d-b.radius>(o.userData.far??1e9))continue;if(d>b.radius&&(ex*dx+ez*dz)/d<.62-b.radius/Math.max(d,1))continue;calls++;n+=(o.geometry.index?.count??o.geometry.getAttribute('position').count)/3}return [n,calls]
+ let n=0,calls=0;for(const o of root.children as T.Mesh[]){const b=o.geometry.boundingSphere!,ex=b.center.x-x,ez=b.center.z-z,d=Math.hypot(ex,ez);if(d-b.radius>(o.userData.far??1e9)||d-b.radius<(o.userData.instead?.userData.far??-1e9))continue;if(d>b.radius&&(ex*dx+ez*dz)/d<.62-b.radius/Math.max(d,1))continue;calls++;n+=(o.geometry.index?.count??o.geometry.getAttribute('position').count)/3}return [n,calls]
 }
 // Flowers are drawn in shared batches. A bed is 1 300 triangles near the lens and a picture far away.
 const most={fence:0,calls:0,park:0,parkCalls:0,low:0,lowPark:0};let fences=0,people=0,places=0
