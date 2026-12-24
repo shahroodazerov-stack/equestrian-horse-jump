@@ -67,6 +67,7 @@ const stored=p=>p.evaluate(()=>new Promise((done,failed)=>{const q=indexedDB.ope
 // The brass plate is the cursor: one on every page, never two, never none, on
 // the control that has the focus and inside the window.
 async function plate(p,name){
+ await still(p)
  const bad=await p.evaluate(()=>{
   const all=[...document.querySelectorAll('.here,.rim')],e=document.activeElement,r=all[0]?.getBoundingClientRect()
   return all.length!==1?all.length+' plates':!all[0].contains(e)?'the plate is not where the focus is: '+e.outerHTML.slice(0,80):r.bottom<=0||r.top>=innerHeight||r.right<=0||r.left>=innerWidth?'the plate lies outside the window: '+all[0].textContent.slice(0,30):''
@@ -377,7 +378,7 @@ try{
   await p.keyboard.press('Escape');await p.waitForSelector('#hud')
   // Back at a canter, the ride and its clock wait for a count of three.
   await p.keyboard.press('KeyW');await p.waitForFunction(()=>parseFloat(document.getElementById('clock').textContent)>.4)
-  await p.keyboard.press('Escape');await p.waitForSelector('.after');await p.keyboard.press('Escape')
+  await p.keyboard.press('Escape');await p.waitForSelector('.stats .stat');await p.keyboard.press('Escape')
   await p.waitForSelector('#count');const held=await p.locator('#clock').innerText();await p.waitForTimeout(300)
   assert.equal(await p.locator('#count').count(),1);assert.equal(await p.locator('#clock').innerText(),held)
   await p.waitForFunction(t=>!document.getElementById('count')&&document.getElementById('clock').textContent>t,held)

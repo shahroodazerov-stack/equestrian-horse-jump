@@ -5,6 +5,7 @@ import {tr} from '../../content/text'
 import {test} from '../../content/tests'
 import type {Course} from '../../content/courses'
 import * as K from '../career'
+import {ready} from '../career/watch/watch'
 import {programs} from '../competition'
 import {personal} from '../field'
 import {button} from '../glyph'
@@ -66,7 +67,8 @@ function choices():[Choice[],Choice[]]{
  const c=app.course,d=c.mode===1,xc=c.mode===2,list=!!(c.entry||app.round),sheet=c.entry?'before-list':'draw'
  const horse:Choice[]=c.entry||app.round&&app.round.stage||dayRidden(c)?[]:[[c.circuit&&!app.round?'circuit':'pair',tr`Horse`]]
  const first:Choice[]=[d?['guide',tr`The test`]:['walk',tr`Walk the course`],...horse,...(list&&!horse.length?[[sheet,tr`Start list`] as Choice]:[]),['aids',tr`Assists`]]
- const rest:Choice[]=[...(list&&horse.length?[[sheet,tr`Start list`] as Choice]:[]),...(d?[]:[['guide',tr`Course guide`] as Choice]),
+ const life=c.entry?app.disk.career:undefined,y=life?.state,seen=life&&(y!.log.length||y!.visit?.live?.me.length)?ready(life):undefined
+ const rest:Choice[]=[...(seen?[['watch-lead',seen.text] as Choice]:[]),...(list&&horse.length?[[sheet,tr`Start list`] as Choice]:[]),...(d?[]:[['guide',tr`Course guide`] as Choice]),
   ...(xc&&c.g.some(g=>g.alt)?[['before-way',tr`Route`,app.wide?tr`Wide`:tr`Direct`] as Choice]:[]),...(d||xc?[]:[['design',tr`Plan the turns`] as Choice]),
   ...(app.rehearsal&&xc&&personal(app.disk,c)?[['before-ghost',tr`Best ride`,app.withGhost?tr`On`:tr`Off`] as Choice]:[]),...(d||xc?[]:[['before-walkin',tr`Walk in`] as Choice]),['controls',tr`Controls`]]
  return [first,rest]
@@ -103,8 +105,8 @@ function ride(walkIn:number){
  })
 }
 export const fresh=()=>{more=false}
-// Whoever asked for the start list of the career gets its page, once.
-export const asked={list:false}
+// The round of the leader has been found meanwhile: it is one of the choices now.
+export const again=()=>{if(ui.querySelector('.before')&&!ui.querySelector('[data-act=watch-lead]'))redo((document.activeElement as HTMLElement)?.dataset?.act)}
 on('before-ride',()=>ride(0))
 on('before-walkin',()=>ride(1))
 on('before-more',()=>{more=true;redo()})
@@ -113,4 +115,5 @@ on('before-less',()=>{more=false;redo()})
 onScreen('brief',{back:()=>{if(!more||!ui.querySelector('.before'))return false;more=false;redo();return true}})
 on('before-way',()=>{app.wide=!app.wide;relay();redo('before-way')})
 on('before-ghost',()=>{app.withGhost=!app.withGhost;redo('before-ghost')})
-on('before-list',()=>{asked.list=true;career.starting();app.backPage='brief'})
+// The whole of it, also for the first round of a career.
+on('before-list',()=>career.act('c-list'))
