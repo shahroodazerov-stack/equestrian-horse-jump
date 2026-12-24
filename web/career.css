@@ -13,6 +13,9 @@
 
 
 
+/* The bar runs across the picture. On a white page it ends with the paper:
+   its dark letters cannot be read on the photograph. */
+.career.full .sheet>.bar{width:100%}
 .career .body{padding-top:0;padding-right:.6rem}
 .duo{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(1.5rem,3.6vw,5rem)}
 .fl{display:inline-block;width:1.62em;height:1.08em;object-fit:cover;outline:1px solid var(--line);outline-offset:-1px;vertical-align:-.14em;margin-right:.6em}
@@ -189,6 +192,9 @@ tr.me .move{color:inherit}
 @media (max-width:760px),(max-aspect-ratio:10/11){
  .duo,.ring,.ranked{grid-template-columns:minmax(0,1fr);height:auto}
  .career .sheet{gap:.9rem}
+ /* The picture is 17vh high. The page begins where it ends. */
+ .panel.career.wide .sheet{height:83vh;padding-top:.9rem}
+ .career .bar .actions{flex:1 1 0;min-width:0}
  .career header{gap:.3rem 1rem}
  .career header .kicker{flex-basis:100%;order:3}
  .wallet{gap:1.2rem}
@@ -232,6 +238,12 @@ tr.me .move{color:inherit}
  .order td:nth-child(2){white-space:normal;max-width:none}
  .order :is(td,th){padding-left:.3em;padding-right:.3em}
 }
+/* A telephone held across has no row to give away: place and purse share one. */
+@media (max-height:590px) and (min-aspect-ratio:11/10){
+ .career header{flex-wrap:nowrap;gap:1.6rem}
+ .career header .kicker{flex:1 1 auto;min-width:0;font-size:1.02rem;line-height:1.15}
+ .wallet{flex:none;gap:1.5rem}
+}
 /* People. What they say stands in the letter of the race cards, what you see
    while they say it stands beside it in the plain one. */
 .talk{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 1.2rem;margin-bottom:1.3rem}
@@ -253,6 +265,8 @@ tr.me .move{color:inherit}
 .ridefor>div:last-child{border-bottom:1px solid var(--line)}
 .ridefor dt{color:var(--soft)}
 .ridefor dd{margin:0}
+/* Two lists that follow each other are one: no empty box with a double line. */
+.ridefor:has(+.ridefor){margin-bottom:0}.ridefor:has(+.ridefor)>div:last-child{border-bottom:0}
 .nextshow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;width:100%;margin-bottom:.8rem;border-bottom:1px solid var(--line)}
 .nextshow>img{grid-column:1/3;width:100%;aspect-ratio:16/5;object-fit:cover}
 
@@ -492,7 +506,7 @@ tr.me .move{color:inherit}
 .stopsofyear td:first-child{width:2.2rem;color:var(--soft);padding-left:.3rem;font-variant-numeric:tabular-nums}
 .stopsofyear td:nth-child(3){white-space:normal}
 .career.full .body>.yearplan{flex:none;align-items:start}
-@media (min-width:761px){.career.full .body>.yearplan{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:clamp(1.4rem,2.8vw,4rem)}.stopsofyear tr{grid-template-columns:2.4rem minmax(0,13rem) minmax(0,1fr)}.yearplan>section:last-child{position:sticky;top:0;max-height:58vh;overflow:auto;scrollbar-width:thin}}
+@media (min-width:761px){.career.full .body>.yearplan{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:clamp(1.4rem,2.8vw,4rem)}.stopsofyear tr{grid-template-columns:2.4rem minmax(0,14.8rem) minmax(0,1fr)}.yearplan>section:last-child{position:sticky;top:0;max-height:58vh;overflow:auto;scrollbar-width:thin}}
 .stopsofyear td small{margin-left:.6rem;color:var(--soft)}
 .stopsofyear .weekoff td{padding-block:.16rem;color:var(--soft);font-size:.94em}
 .stopsofyear .done td{color:var(--soft)}

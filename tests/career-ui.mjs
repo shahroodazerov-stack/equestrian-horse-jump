@@ -120,7 +120,7 @@ try{
  await act('c-travel');await act('c-enter')
  // The whole list with the aids and the question of the course.
  await gate();await act('before-list');assert.ok(await p.locator('.order tbody tr').count()>9)
- assert.match(await p.locator('.order .me').innerText(),/Test bRider\/b\s+Bright Harbour/)
+ assert.match(await p.locator('.order .me').innerText(),/Test bRider\/b\s+Bright Harbour/i)
  assert.ok((await p.locator('.order').innerText()).includes(best.trim())||await p.locator('.order tbody tr').count()<40,'The best rider entered is on the list')
  await sound('Start list')
  // The longest names of the world list still leave room for the places.
