@@ -164,6 +164,8 @@ onVenue('bounce',({scene,course,low,sun})=>{
  if(low||!old||course.mode===2||!(scene.environment instanceof T.DataTexture))return
  const dress=course.mode===1,box:Box=dress?{x:-20,z:-72,w:40,l:84}:{x:-48,z:-64,w:96,l:128},eye=new T.Vector3(0,1.6,dress?-30:0)
  const first=scene.environment as T.DataTexture,wide=first.image.width,tall=first.image.height,far=first.image.data as unknown as Uint16Array
+ // Lamps in a hall are too small for the cube. palace.ts brings a picture of them that has the right strength.
+ const lamps=()=>{const t=scene.userData.hall as T.DataTexture|undefined;return t&&t.image.width===wide?t.image.data as unknown as Uint16Array:undefined}
  let stale=true,busy=false,ground:T.WebGLRenderTarget|undefined,mirror:T.WebGLRenderTarget|undefined,look:Look|undefined,pair:T.Object3D|undefined,coat:T.Material[]=[]
  let base=1
  const beam=new T.Vector3(),up=new T.Vector3(),cloudy=!!(scene.getObjectByName('Distant shadow') as T.DirectionalLight|undefined)
@@ -189,11 +191,11 @@ onVenue('bounce',({scene,course,low,sun})=>{
    r.setRenderTarget(ground);r.render(join.sc,new T.Camera());join.done()
    const faces=cubeOf(r,scene,eye)
    // One picture of all directions: the place, and the photographed sky where nothing stands before it.
-   const w=384,h=192,all=new Float32Array(4*w*h),room=new Float32Array(4*w*h),skies=new Float32Array(4*w*h),c=[0,0,0,0]
+   const shine=lamps(),w=384,h=192,all=new Float32Array(4*w*h),room=new Float32Array(4*w*h),skies=new Float32Array(4*w*h),c=[0,0,0,0]
    for(let j=0;j<h;j++){const el=((j+.5)/h-.5)*PI,y=sin(el),q=cos(el);for(let i=0;i<w;i++){
     const a=((i+.5)/w-.5)*2*PI,k=4*(j*w+i),s=4*(min(tall-1,(j+.5)*tall/h|0)*wide+min(wide-1,(i+.5)*wide/w|0));faceAt(faces,q*cos(a),y,q*sin(a),c)
     const open=1-min(1,max(0,c[3]))
-    for(let n=0;n<3;n++){const v=min(20,max(0,c[n]||0)),o=flat(far[s+n]);room[k+n]=v;skies[k+n]=o;all[k+n]=v+open*o}
+    for(let n=0;n<3;n++){const v=min(20,max(0,c[n]||0)+(shine?max(0,flat(shine[s+n])-.25):0)),o=flat(far[s+n]);room[k+n]=v;skies[k+n]=o;all[k+n]=v+open*o}
     room[k+3]=1-open;all[k+3]=1
    }}
    look={rays:raysOf(),room:coarse(room,w,h),sky:coarse(skies,w,h)}

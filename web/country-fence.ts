@@ -2,10 +2,12 @@
 // and fir tops packed upright. Every surface is photographed; the outline
 // stays inside the height and spread that the judges measure.
 import * as T from 'three'
-import {terrain,type Gate} from '../content/courses'
+import {groundAt as built,terrain,type Course,type Gate} from '../content/courses'
+import {trails} from '../content/country'
 import {rand,clip,mesh} from './mesh'
 import {scan} from './ground-scan'
 import {sow} from './flora'
+import {edgeOf,fall} from './nature/ground-steps'
 const {sin,cos,PI,abs,hypot}=Math
 
 const names=['bark','stone','timber','slab','ends'] as const
@@ -45,8 +47,15 @@ export function skins():Skins{
  }
  return {bark:make('bark',.93,1.5),stone:make('stone',.94,1.5),timber:make('timber',.86,1.4),slab:make('slab',.92,1.2),ends:make('ends',.9,1),earth:make('earth',.96,1.6)}
 }
-export function groundAt(g:Gate,x:number,z:number){
- return terrain(g.p[0]+x*g.d[1]-z*g.d[0],g.p[1]-x*g.d[0]-z*g.d[1])-terrain(...g.p)
+export function groundAt(g:Gate,x:number,z:number,c?:Course){
+ const u=g.p[0]+x*g.d[1]-z*g.d[0],v=g.p[1]-x*g.d[0]-z*g.d[1]
+ return c?built(c,u,v)-built(c,...g.p):terrain(u,v)-terrain(...g.p)
+}
+// A fence is handed over without its course. Only a course with steps is asked for: there the ground is not the meadow.
+const homes=new WeakMap<Gate,Course|null>()
+export function homeOf(g:Gate){
+ let c=homes.get(g);if(c===undefined)homes.set(g,c=trails.find(t=>t.steps&&t.g.some(q=>q.p[0]===g.p[0]&&q.p[1]===g.p[1]&&q.k===g.k))??null)
+ return c??undefined
 }
 
 class Sheet{
@@ -84,7 +93,9 @@ function rock(at:(x:number,z:number)=>number,r:()=>number,low:boolean,s:Sheet,x:
  })
 }
 export function countryJump(node:T.Group,g:Gate,low:boolean,skin:Skins){
- const {h,l,k}=g,w=g.w/2,r=rand(33179*g.num+g.alt*1709),at=(x:number,z:number)=>groundAt(g,x,z)
+ const {h,l,k}=g,w=g.w/2,r=rand(33179*g.num+g.alt*1709),c=homeOf(g),at=(x:number,z:number)=>groundAt(g,x,z,c),edge=edgeOf(c,g)
+ // A fence on a bank stands on the bank. Whoever set the group down may know only the meadow under it.
+ if(c){const lift=built(c,...g.p)-node.position.y;if(Math.abs(lift)>.02){const on=new T.Group();on.position.y=lift;node.add(on);node.updateWorldMatrix(true,true);node=on}}
  const parts={bark:new Sheet,stone:new Sheet,timber:new Sheet,slab:new Sheet,ends:new Sheet,earth:new Sheet}
  // A log or stake between two points, never quite round or straight.
  function log(s:Sheet,a:T.Vector3,b:T.Vector3,radius:number,taper:number,tile:number,light=1,wander=.012,cap=true){
@@ -127,9 +138,85 @@ export function countryJump(node:T.Group,g:Gate,low:boolean,skin:Skins){
    for(let j=1;j<7;j++)if(sign>0)o.index.push(n0,n0+j+1,n0+j);else o.index.push(n0,n0+j,n0+j+1)
   }
  }
+ // The face of a step, as a builder makes it: sleepers or round logs laid one on the other, held by posts on
+ // the low side, each course as long as the earth behind it needs, so that the ends step down with the bank.
+ function revet(){
+  const q=edge!,rise=q.h,dir=rise>0?1:-1,ze=-(k===7?0:l),half=q.w/2+fall(q),H=abs(rise),round=['heather','alps'].includes(c!.land!),tall=round?.27:.235,n=Math.max(2,Math.round((H+.10)/tall)),s=(H+.10)/n
+  // z of the outer face on the low side, and how high the earth stands behind it at x.
+  const out=rise>0?ze+.05:ze-.15-.05,low_=(x:number)=>at(x,rise>0?ze+.12:ze-.15-.12),top=(x:number)=>at(x,rise>0?ze-.2:ze+.03)
+  // The courses lie level on the floor. Where the ground is dug out and rises at both ends, the lower ones are the shorter ones, on a bank the upper ones.
+  const flat=q.w/2-.15,f0=low_(-flat),f1=low_(flat),floor=(x:number)=>f0+(f1-f0)*(x+flat)/(2*flat)
+  for(let i=0;i<n;i++){
+   const y0=-.10+i*s,need=y0+s*.72;let a=-half,b=half
+   const bare=(x:number)=>low_(x)>floor(x)+y0+s*.62||top(x)-floor(x)<need-.02
+   while(a<0&&bare(a))a+=.06;while(b>0&&bare(b))b-=.06
+   a-=.10+.18*r();b+=.10+.18*r();if(b-a<.8)continue
+   const last=i===n-1,joint=(i%2?.31:-.36)*half+.3*(r()-.5),lift=last?.025:0
+   for(const [x0,x1] of (b-a>5.2&&!last||b-a>6.4)?[[a,joint-.006],[joint+.006,b]]:[[a,b]]){
+    if(x1-x0<.4)continue
+    const g0=floor(x0)+y0,g1=floor(x1)+y0,light=(.80+.30*r())*(i?1:.8)
+    if(round)log(parts.bark,new T.Vector3(x0,g0+s/2+lift,out-dir*(s*.36)+.01*(r()-.5)),new T.Vector3(x1,g1+s/2+lift,out-dir*(s*.36)+.01*(r()-.5)),s*.525,.05,.98,light+.1,.009)
+    else beam(x0,x1,g0+.004+lift,g0+s-(last?0:.006)+lift,Math.min(out,out-dir*.20),Math.max(out,out-dir*.20)+0,light*.92,g1-g0,.8)
+   }
+  }
+  // Posts, driven in before the wall and cut off below its lip.
+  const m=Math.max(3,Math.round(2*half/1.75))
+  for(let i=0;i<=m;i++){
+   const x=-half+.35+(2*half-.7)*i/m+.12*(r()-.5),h0=top(x)-low_(x);if(h0<.24)continue
+   const z=out+dir*(round?.085:.060);log(round?parts.bark:parts.timber,new T.Vector3(x,low_(x)-.15,z),new T.Vector3(x+.02*(r()-.5),low_(x)+h0*(.86+.08*r()),z-dir*.02),round?.075:.066,.04,round?.6:1.05,.98,.004)
+  }
+  // Earth has crumbled along the foot, and grass hangs over the lip where no hoof has worn it off.
+  const nx=low?14:46,run=2*half
+  parts.earth.grid(nx,3,(i,j)=>{
+   const x=-half+run*i/nx,e=clip(Math.min(i,nx-i)/3),wide=(.20+.16*bump(H*7,x*1.4,3)+.10*sin(x*5.3+H))*e+.02,z=out+dir*(.02+wide*j/3),y=low_(x)+(.085*e+.05*bump(3,x*2.1,j))*(1-j/3)*(1-j/3)-.012*(j===3?2:0)
+   return [x,y,z,x/1.5,z/1.5,.50+.14*bump(8,x*3,j),1.05]
+  })
+  if(!low||H>.5)for(let i=0,n2=low?10:34;i<n2;i++){
+   const x=-half+.2+(run-.4)*r(),hoof=clip((abs(x)-w*.42)/(w*.5));if(r()>.16+.84*hoof)continue
+   const z=(rise>0?ze-.20:ze+.02+(k===7?0:l+.08))+dir*(k===7||rise>0?-.05-.14*r():.02+.10*r()),k_=.55+.55*r();if(k!==7&&abs(x)<w+.25)continue
+   sow(node,r()<.7?'green':'tall',new T.Vector3(x,at(x,z)-.03,z),r()*6.28,new T.Vector3(k_,k_*(.62+.4*r()),k_),['white','white'],.72+.25*r())
+  }
+ }
+ // A board or a beam from one point to another at an angle to the front, standing or lying.
+ function skew(x0:number,z0:number,x1:number,z1:number,y0:number,y1:number,t:number,light:number){
+  const s=parts.timber,L=hypot(x1-x0,z1-z0),ax=(x1-x0)/L,az=(z1-z0)/L,U=r(),V=r(),px=-az*t/2,pz=ax*t/2,ring=[[1,y0],[1,y1],[-1,y1],[-1,y0],[1,y0]] as const;let v=0
+  for(let j=0;j<4;j++){const [a,ya]=ring[j],[b,yb]=ring[j+1],e=hypot((b-a)*t/2,yb-ya);s.grid(low?1:5,1,(i,m)=>{const q=i/(low?1:5),o=m?b:a,y=m?yb:ya,X=x0+(x1-x0)*q+px*o,Z=z0+(z1-z0)*q+pz*o;return [X,y,Z,U+(v+m*e)/1.05,V+q*L/1.05,light*(.92+.12*bump(U*9,q*L,j))*soiled(y-at(X,Z)),1.03]});v+=e}
+ }
  const slim=g.w<=2.7
  const stones=k===3&&g.num%3===2,sleepers=(k===3&&g.num%3===1)||k===4&&g.num%2===1||k===5&&g.num%2===0
- if(k===6){
+ if(edge)revet()
+ if(k===7){
+  // Nothing stands on a step. The flags are all there is.
+ }else if(g.corner){
+  // A corner: courses of sleepers along the front, others along the slanting back, closed at the deep end and
+  // decked with boards. The point is a hand wide, as the rules want it. The timber runs on past the flag at the
+  // deep end and opens farther, as every builder leaves it: the eye sees a wedge and not a box.
+  const p=g.corner,more=1.15,e=w+more,x0=p>0?-w:-e,x1=p>0?e:w,tip=.14
+  const back=(x:number)=>-(tip+(l-tip)*Math.max(0,.5+p*x/(2*w))),deep=-back(p*e)
+  const low0=Math.min(at(x0,0),at(x1,0),at(p*e,-deep),at(p*w,-l),0)-.10,n=Math.max(3,Math.round((h-.07-low0)/.235)),s=(h-.07-low0)/n
+  for(let i=0;i<n;i++){
+   const y=low0+i*s,light=.80+.32*r()
+   beam(x0-.01*r(),x1+.01*r(),y+.004,y+s-.004,-.13,0,light)
+   skew(x0,back(x0)+.06,x1,back(x1)+.06,y+.004,y+s-.004,.12,light*.9)
+   skew(p*(e-.07),-.10,p*(e-.07),-deep+.09,y+.004,y+s-.004,.13,.75+.3*r())
+  }
+  // The deck: boards along the front, each ending where the back cuts it off.
+  const m=Math.max(6,Math.round(deep/.17)),d=deep/m
+  for(let i=0;i<m;i++){
+   const z1=-i*d,z0=z1-d+.008,t=clip((-z0-tip)/(deep-tip))*(x1-x0),a=p>0?Math.min(x1-.12,x0+t):x0-.03,b=p>0?x1+.03:Math.max(x0+.12,x1-t)
+   beam(i?a:x0-.03,i?b:x1+.03,h-.07,h,z0,z1+(i?0:.03),.92+.26*r(),0,.9)
+  }
+  skew(x0-.02,back(x0)-.01,x1+.02,back(x1)-.01,h-.16,h+.004,.10,1.12)
+  for(const x of [-w+.12,0,w-.12,p*(e-.12)])log(parts.timber,new T.Vector3(x,at(x,.055)-.12,.055),new T.Vector3(x+.015*(r()-.5),h-.12-.05*r(),.055),.056,.05,1.05,.95,.004)
+  // Fir on the part beyond the flag: nobody is to jump there. The model hangs down from its tips.
+  for(const [u,z,k_] of [[.30,.30,.9],[.74,.26,1.05],[.72,.68,1.]] as const)sow(node,'brush',new T.Vector3(p*(w+more*u),h-.03+.44*.75*k_,-deep*z),r()*.5,new T.Vector3(.62,.75*k_,1.5),['white','white'],.8+.3*r())
+ }else if(edge&&k===3){
+  // The log at the lip of a drop: one great trunk, bedded on sleepers set into the platform.
+  const R=Math.min(l*.5,h*.30),foot=h-2*R*.97,n=Math.max(1,Math.round((foot+.08)/.23)),s=(foot+.08)/n
+  for(let i=0;i<n;i++)beam(-w+.05+.03*r(),w-.05-.03*r(),-.08+i*s+.004,-.08+(i+1)*s-.004,-l+.03,-.03,.78+.3*r())
+  log(parts.bark,new T.Vector3(-w-.10,h-R,-l/2),new T.Vector3(w+.12,h-R,-l/2),R*.965,.035,.98,1.08,.006)
+  for(const x of [-w+.34,w-.34])for(const z of [.045])log(parts.bark,new T.Vector3(x,at(x,z)-.12,z),new T.Vector3(x+.02,h-R*1.05,z),.060,.07,.6,1.02,.005)
+ }else if(k===6){
   // Open earth between boards. The boards mark both judged edges.
   const nx=low?16:44,nz=low?6:14,seed=r()*30
   parts.earth.grid(nx,nz,(i,j)=>{
@@ -207,7 +294,7 @@ export function countryJump(node:T.Group,g:Gate,low:boolean,skin:Skins){
   }
  }
  for(const [name,s] of Object.entries(parts) as [Skin,Sheet][])if(s.pos.length){
-  const o=mesh(node,s.geometry(),skin[name]);o.name=['','','','Timber','Bank','Brush','Ditch'][k]+' '+g.num+(g.alt?' • outside':'')+' '+name
+  const o=mesh(node,s.geometry(),skin[name]);o.name=['','','','Timber','Bank','Brush','Ditch','Step'][k]+' '+g.num+(g.alt?' • outside':'')+' '+name
  }
  return pennants(node,g,low)
 }

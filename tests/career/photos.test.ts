@@ -50,7 +50,7 @@ for(const site of stops.keys()){
 assert.ok((kinds.get('turn')??0)>2,`${kinds.get('turn')} turns`)
 assert.ok(free/taken>.9,`${free} of ${taken} with a free view`);assert.ok(tight/taken<.04)
 // A rail and a stop go before a good jump, and a stop is told as one.
-const stop=shots(ridden({rider:'stop',seed:'1'}).rec);assert.equal(stop[0]?.kind,'stop');assert.match(caption(stop[0]),/refusal$/)
+const stop=shots(ridden({rider:'stop',seed:'1',version}).rec);assert.equal(stop[0]?.kind,'stop');assert.match(caption(stop[0]),/refusal$/)
 const made=(s:Partial<Shot>):string=>caption({tick:1,kind:'effort',gate:1,num:'8',fence:'oxer',tall:1.45,wide:1.5,...s})
 assert.equal(made({}),'Number 8, the oxer, 1.45\u00a0m');assert.equal(made({kind:'rail',num:'7B',fence:'vertical'}),'Number 7B, the upright, 1.45\u00a0m, rail down')
 assert.equal(made({kind:'last',last:1}),'Number 8, the oxer, 1.45\u00a0m, the last');assert.equal(made({fence:'water',wide:3.8}),'Number 8, the water, 3.80\u00a0m')

@@ -6,6 +6,7 @@
 // distant rails and the crowd. A cut or a seek starts again from a single
 // frame, and that frame depends only on the current tick.
 import {movers} from './people/crowd-motion'
+import {sleeve,type Sleeve} from './people/suit'
 import * as T from 'three'
 import {economy,thrifty} from './lite'
 import {airSteps,airScale,type Airlight} from './airlight'
@@ -18,6 +19,7 @@ export type Shot={
  focus:number          // distance to the subject in metres
  aperture:number       // diameter of the entrance pupil in metres
  travel?:T.Vector3     // movement of the camera while the shutter is open
+ spin?:T.Quaternion    // and its turn, from this view to the one when it opened
  overlay?:boolean      // keep the background transparent
  exposure?:number
  dt?:number             // seconds since the last picture. Without them the iris is right at once, as for a photograph
@@ -302,14 +304,14 @@ const focusShader=`
 // and a rein took the movement of the neck behind it and faded away.
 // Loose hair has none of its own and takes that of the skin it grows on.
 const carried=/^(Short hair|whiskers|wisps|Tail strands|Rider (strand|locks))$/
-function motion(){
+export function motion(){
  const field=new T.WebGLRenderTarget(1,1,{type:T.HalfFloatType,minFilter:T.NearestFilter,magFilter:T.NearestFilter,colorSpace:T.LinearSRGBColorSpace}),scene=new T.Scene()
  scene.matrixWorldAutoUpdate=false
  const clipNow={value:new T.Matrix4()},clipThen={value:new T.Matrix4()}
  type Part={own:T.Mesh,twin:T.Mesh,anchor:T.Matrix4,bones?:T.DataTexture,last?:T.BufferAttribute}
  let parts:Part[]=[],of:T.Object3D|undefined
- const material=(anchorThen:T.Matrix4,boneThen?:T.DataTexture,laid=false,strap=false)=>new T.ShaderMaterial({side:T.DoubleSide,defines:{...(laid?{LAID:''}:{}),...(strap?{STRAP:''}:{})},
-  uniforms:{clipNow,clipThen,anchorThen:{value:anchorThen},boneThen:{value:boneThen??null}},
+ const material=(anchorThen:T.Matrix4,boneThen?:T.DataTexture,laid=false,strap=false,suit?:Sleeve)=>new T.ShaderMaterial({side:T.DoubleSide,defines:{...(suit?{SUIT:''}:{}),...(laid?{LAID:''}:{}),...(strap?{STRAP:''}:{})},
+  uniforms:{clipNow,clipThen,anchorThen:{value:anchorThen},boneThen:{value:boneThen??null},...suit},
   vertexShader:`
    #include <common>
    #include <skinning_pars_vertex>
@@ -321,6 +323,10 @@ function motion(){
    #ifdef STRAP
    attribute vec3 core;
    #endif
+   #ifdef SUIT
+   attribute vec4 color,_rest;varying vec4 trim;flat varying int kind_;
+   ${sleeve.pars}
+   #endif
    #ifdef USE_SKINNING
    mat4 boneBefore(float i){
     int size=textureSize(boneThen,0).x,j=int(i)*4,x=j%size,y=j/size;
@@ -330,9 +336,17 @@ function motion(){
    void main(){
     vec4 p=vec4(position,1.),world,past;
     #ifdef USE_SKINNING
+     mat4 now0=getBoneMatrix(skinIndex.x),now1=getBoneMatrix(skinIndex.y),now2=getBoneMatrix(skinIndex.z),now3=getBoneMatrix(skinIndex.w),was0=boneBefore(skinIndex.x),was1=boneBefore(skinIndex.y),was2=boneBefore(skinIndex.z),was3=boneBefore(skinIndex.w);
+     #ifdef SUIT
+      int side_=position.z>0.?1:0;float upper=upper_(color,_rest),fore=side_==0?fore_.x:fore_.y;trim=color;kind_=int(_rest.w*32.767+.5);
+      if(upper>0.){
+       p.xyz=laid_(position,upper,side_);mat4 f=getBoneMatrix(fore)*upper,e=boneBefore(fore)*upper;float r=1.-upper;
+       now0=now0*r+f;now1=now1*r+f;now2=now2*r+f;now3=now3*r+f;was0=was0*r+e;was1=was1*r+e;was2=was2*r+e;was3=was3*r+e;
+      }
+     #endif
      vec4 b=bindMatrix*p;
-     world=modelMatrix*bindMatrixInverse*(getBoneMatrix(skinIndex.x)*b*skinWeight.x+getBoneMatrix(skinIndex.y)*b*skinWeight.y+getBoneMatrix(skinIndex.z)*b*skinWeight.z+getBoneMatrix(skinIndex.w)*b*skinWeight.w);
-     past=anchorThen*(boneBefore(skinIndex.x)*b*skinWeight.x+boneBefore(skinIndex.y)*b*skinWeight.y+boneBefore(skinIndex.z)*b*skinWeight.z+boneBefore(skinIndex.w)*b*skinWeight.w);
+     world=modelMatrix*bindMatrixInverse*(now0*b*skinWeight.x+now1*b*skinWeight.y+now2*b*skinWeight.z+now3*b*skinWeight.w);
+     past=anchorThen*(was0*b*skinWeight.x+was1*b*skinWeight.y+was2*b*skinWeight.z+was3*b*skinWeight.w);
     #elif defined(LAID)
      vec4 more=vec4(0.);
      #ifdef STRAP
@@ -348,7 +362,15 @@ function motion(){
    }`,
   fragmentShader:`
    varying vec4 here,there;
-   void main(){gl_FragColor=vec4((there.xy/there.w-here.xy/here.w)*.5,0.,there.w>.01?1.:0.);}`})
+   #ifdef SUIT
+   // From the saddle head and trunk are not in the picture, so nothing there may move with them.
+   varying vec4 trim;flat varying int kind_;${sleeve.gone}
+   #endif
+   void main(){
+    #ifdef SUIT
+     if(gone_(trim,kind_))discard;
+    #endif
+    gl_FragColor=vec4((there.xy/there.w-here.xy/here.w)*.5,0.,there.w>.01?1.:0.);}`})
  const shown=(o:T.Object3D)=>{for(let q=o.parent;q&&q!==of;q=q.parent)if(!q.visible)return false;return true}
  const release=()=>{
   for(const p of parts){
@@ -378,7 +400,7 @@ function motion(){
    }
    const source=o.skeleton,size=Math.max(4,Math.ceil(Math.sqrt(source.bones.length*4)/4)*4)
    const bones=new T.DataTexture(new Float32Array(size*size*4),size,size,T.RGBAFormat,T.FloatType)
-   const twin=new T.SkinnedMesh(o.userData.whole??o.geometry,material(anchor,bones))
+   const twin=new T.SkinnedMesh(o.userData.whole??o.geometry,material(anchor,bones,false,false,o.userData.sleeve))
    twin.skeleton=source;twin.bindMatrix.copy(o.bindMatrix);twin.bindMode=T.DetachedBindMode
    twin.frustumCulled=twin.matrixAutoUpdate=twin.matrixWorldAutoUpdate=false
    scene.add(twin);parts.push({own:o,twin,anchor,bones})
@@ -402,7 +424,7 @@ function motion(){
    clipNow.value.copy(now);clipThen.value.copy(then)
    for(const m of movers){m.clipNow.value.copy(now);m.clipThen.value.copy(then);if(m.mesh.parent!==scene)scene.add(m.mesh)}
    for(const {own,twin} of parts){
-    twin.visible=own.visible&&shown(own);twin.matrixWorld.copy(own.matrixWorld)
+    twin.visible=own.visible&&shown(own)&&[own.material].flat()[0].colorWrite;twin.matrixWorld.copy(own.matrixWorld)
     if(own instanceof T.SkinnedMesh)(twin as T.SkinnedMesh).bindMatrixInverse.copy((own as T.SkinnedMesh).bindMatrixInverse)
    }
    const alpha=renderer.getClearAlpha(),automatic=renderer.shadowMap.autoUpdate
@@ -503,10 +525,11 @@ const shutterShader=`
  uniform sampler2D src;
  uniform vec2 pixel;
  uniform vec3 travel;
+ uniform mat3 swung;
  uniform float longest;
  ${unproject}
  vec2 sweep(vec2 uv){
-  vec3 q=positionAt(uv)+travel;
+  vec3 q=swung*positionAt(uv)+travel;
   vec4 clip=projection*vec4(q,1.);
   if(clip.w<.05)return vec2(0.);
   vec2 d=(uv-(clip.xy/clip.w*.5+.5))/pixel;
@@ -769,7 +792,7 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
  const tri=new T.Mesh(geo),scene=new T.Scene(),cam=new T.Camera()
  tri.frustumCulled=false;scene.add(tri)
  const materials:T.ShaderMaterial[]=[],targets:T.WebGLRenderTarget[]=[stage]
- const projection=new T.Matrix4(),view=new T.Matrix3(),travel=new T.Vector3()
+ const projection=new T.Matrix4(),view=new T.Matrix3(),travel=new T.Vector3(),swung=new T.Matrix3(),spun=new T.Matrix4()
  const make=(fragmentShader:string,uniforms:Record<string,T.IUniform>,defines:Record<string,number|string>={})=>{
   const m=new T.ShaderMaterial({vertexShader,fragmentShader,defines,depthTest:false,depthWrite:false,
    uniforms:{src:{value:null},pixel:{value:new T.Vector2()},depthMap:{value:depth},projection:{value:projection},...uniforms}})
@@ -787,7 +810,7 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
  const halve=rich?make(halveShader,{...lens}):undefined
  const bokeh=rich?make(bokehShader,{widest:lens.widest},{TAPS:passes.blur}):undefined
  const refocus=rich?make(focusShader,{soft:{value:null},...lens}):undefined
- const shutter=make(shutterShader,{travel:{value:travel},longest:{value:26}})
+ const shutter=make(shutterShader,{travel:{value:travel},swung:{value:swung},longest:{value:26}})
  const settle=steady?make(settleShader,{past:{value:null},shake:{value:new T.Vector2()},moves:{value:null},before:{value:new T.Matrix4()},gain:{value:1},keep:{value:0}}):undefined
  const down=make(downShader,{}),up=make(upShader,{wide:{value:null},share:{value:.5}})
  const grade=make(gradeShader,{glow:{value:null},exposure:{value:1},aspect:{value:1},overlay:{value:0},meter:{value:null},contrast:{value:1},colour:{value:1},punch:{value:new T.Vector2()},fill:{value:0},leaf:{value:0},toe:{value:0},shade:{value:new T.Vector4()},balance:{value:new T.Vector3(1.045,1,.945)},glass:{value:new T.Vector4()}},{RICH:Number(rich),WHOLE:float?'1.':'2.55'})
@@ -917,7 +940,9 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
     last.clip.copy(seen);last.frames++
    }
    finish.uniforms.single.value=Number(!settle||!!shot.overlay||last.frames<3)
-   if(shot.travel&&!shot.overlay&&shot.travel.lengthSq()>.000004){
+   // A turn of five thousandths of a degree is still a pixel on the longest lens.
+   if(shot.travel&&!shot.overlay&&(shot.travel.lengthSq()>.000004||shot.spin&&Math.abs(shot.spin.w)<1-1e-9)){
+    if(shot.spin)swung.setFromMatrix4(spun.makeRotationFromQuaternion(shot.spin));else swung.identity()
     travel.copy(shot.travel).applyMatrix3(view.setFromMatrix4(eye.matrixWorldInverse))
     shutter.uniforms.src.value=image.texture;texel(shutter,image)
     const to=next();run(shutter,to);image=to
@@ -926,7 +951,7 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
    // one that the next frame looks back at.
    const fall=shot.overlay?undefined:world.userData.fall as Fall|undefined
    if(fall?.falling()){
-    if(!full.includes(image)){travel.setScalar(0);shutter.uniforms.src.value=image.texture;texel(shutter,image);const to=next();run(shutter,to);image=to}
+    if(!full.includes(image)){travel.setScalar(0);swung.identity();shutter.uniforms.src.value=image.texture;texel(shutter,image);const to=next();run(shutter,to);image=to}
     fall.draw(renderer,eye,image,depth,{focus:lens.focus.value,strength:lens.strength.value,widest:lens.widest.value,calm:!shot.aperture})
    }
    if(!shot.overlay){

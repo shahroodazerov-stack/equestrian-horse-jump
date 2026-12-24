@@ -3,7 +3,7 @@
 import {strict as ok} from 'node:assert'
 import {calendar,places,showOf} from '../../content/season-plan'
 import type {Course} from '../../content/courses'
-import {trails} from '../../content/country'
+import {trailOf} from '../../content/country'
 import {classes,courseOf,settle,sheets,standings,type Class,type Row} from '../../web/contest'
 import {castIds,castOf,companion,green,lineups,nattergal,newYear,people,plant,ranking,stamp,takes} from '../../web/rivals'
 import * as K from '../../web/career'
@@ -52,7 +52,7 @@ const where={at:60,place:'rome',level:2,cls:cls('grandprix',2),stage:0,h:3,fresh
   ok.equal(f.faults,4*((f.rails?.length??0)+(f.stops?.length??0))+(f.late??0),s.id+' '+k.name);ok.equal(f.end,r.result.status);ok.equal(f.time,Math.round(r.result.time*100)/100)
   for(const q of [...f.rails??[],...f.stops??[]]){const g=c.g.filter(g=>g.k&&g.num===q.n&&(g.part||undefined)===q.part);ok.equal(g.length,1);ok.equal(N.kindOf(c,g[0]),q.kind);ok.equal(!!q.last,q.n===c.g.filter(g=>g.k).at(-1)!.num);ok.equal(!!q.first,q.n===1)}
  }
- const land=trails[0],ride=saddle(land,{aids:true,until:90}),half=N.roundFact({...where,cls:cls('ride')},land,ride.events,ride.result);ok.equal(half.end,6,'Pulled up halfway')
+ const land=trailOf('alps')!,ride=saddle(land,{aids:true,until:90}),half=N.roundFact({...where,cls:cls('ride')},land,ride.events,ride.result);ok.equal(half.end,6,'Pulled up halfway')
  ok.equal(N.kindOf(land,land.g.find(g=>land.fords!.includes(g.num))!),'ford');ok.deepEqual([...new Set(land.g.filter(g=>g.k).map(g=>N.kindOf(land,g)))].sort(),['brush','combination','ford','timber'])
  said(rides+felled+4+' real rides tell the truth')
 }

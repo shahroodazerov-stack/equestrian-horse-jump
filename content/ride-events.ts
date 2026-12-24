@@ -77,16 +77,17 @@ export function validDetail({cause,side,jump}:Detail){
 
 // Help is a set of switches over one and the same simulation. From 22 on they
 // travel as one number, 0 to 23, in the seventh control and in `help` of the
-// saved ride. Older rides know 0 guided, 1 club and 2 expert.
-export type Assists={eye:0|1|2,takeOff:boolean,balance:boolean,seat:boolean}
-export const packAssists=(a:Assists)=>a.eye+3*+a.takeOff+6*+a.balance+12*+a.seat
-export const unpackAssists=(n:number):Assists=>({eye:n%3 as 0|1|2,takeOff:Math.floor(n/3)%2===1,balance:Math.floor(n/6)%2===1,seat:n>=12})
+// saved ride. From 26 on the turn is one more, 24 on top. Older rides know 0
+// guided, 1 club and 2 expert.
+export type Assists={eye:0|1|2,takeOff:boolean,balance:boolean,seat:boolean,turn?:boolean}
+export const packAssists=(a:Assists,version=25)=>a.eye+3*+a.takeOff+6*+a.balance+12*+a.seat+24*+(version>=26&&!!a.turn)
+export const unpackAssists=(n:number):Assists=>({eye:n%3 as 0|1|2,takeOff:Math.floor(n/3)%2===1,balance:Math.floor(n/6)%2===1,seat:Math.floor(n/12)%2===1,...(n>=24?{turn:true}:{})})
 export const presets:Record<'guided'|'club'|'expert',Assists>={
- guided:{eye:2,takeOff:true,balance:true,seat:true},
- club:{eye:1,takeOff:false,balance:false,seat:true},
+ guided:{eye:2,takeOff:true,balance:true,seat:true,turn:true},
+ club:{eye:1,takeOff:false,balance:false,seat:true,turn:true},
  expert:{eye:0,takeOff:false,balance:false,seat:false}
 }
-export const mostHelp=(version:number)=>version>=22?23:2
+export const mostHelp=(version:number)=>version>=26?47:version>=22?23:2
 
 // The state of a ride from 128 on, from 22 on. 0 to 127 stay as they were.
 export const St={
@@ -117,6 +118,15 @@ export const St={
  Hang:163,       // the side he hangs to, -1 left, 1 right
  Against:164,    // how much he goes against the hand, 0 to 1
  Beat:165,       // how well the last leg aid met the stride, 0 to 1
- Aids:166        // 1: leg, reins and weight are the rider's own
+ Aids:166,       // 1: leg, reins and weight are the rider's own, 2: and each leg for itself (26)
+ // From version 26 on, where the horse is a body that the aids push on.
+ Rein:167,       // how long the reins are, a notch at a time: -2 long to 2 short
+ Perch:168,      // how the rider sits, 0 deep in the saddle to 3 well out of it
+ LegL:169,       // his left leg, 0 to 1
+ LegR:170,       // and his right one
+ Bend:171,       // the neck of the horse, below 0 to the left
+ Drift:172,      // metres a second that he goes sideways, below 0 to the left
+ Length:173,     // metres of a stride
+ Mood:174        // what he has in mind himself: above 0 he runs on, below 0 he sucks back
 } as const
 export const stateSize=192
