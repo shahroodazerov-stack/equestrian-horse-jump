@@ -12,7 +12,8 @@ import {planOf,type FencePlan} from './physics/plan'
 //
 // From version 26 on nothing is called down: the ride works out the same poles with the
 // same feet, and what falls there falls here. `free` stands for those rides, and `built` is
-// what they say of the poles that hung there on the day.
+// what they say of the poles that hung there on the day. From 30 on `floor` is what stood
+// and lay under them.
 //
 // Every tick is worked out once and kept. So a replay that jumps back, a slow motion
 // and a still show the same pole at the same moment, in whatever order they ask.
@@ -30,9 +31,9 @@ export class Rails{
  private busy=new Set<number>()
  private called=new Map<number,number>()
  private feet:Feet
- constructor(private c:Course,private free=false,private built?:number[][]){this.feet=new Feet(c)}
- private plan(i:number){let p=this.plans.get(i);if(!p){p=planOf(this.c,this.c.g[i],this.built?polesOf(this.built[i]):undefined);this.plans.set(i,p)}return p}
- private begin(){const w=new World(worldModule()!);if(this.free)w.gates(this.c,this.built);return w}
+ constructor(private c:Course,private free=false,private built?:number[][],private floor?:number[][]){this.feet=new Feet(c)}
+ private plan(i:number){let p=this.plans.get(i);if(!p){p=planOf(this.c,this.c.g[i],this.built?polesOf(this.built[i]):undefined,this.floor?.[i]);this.plans.set(i,p)}return p}
+ private begin(){const w=new World(worldModule()!);if(this.free)w.gates(this.c,this.built,this.floor);return w}
  // A fence as it was built.
  private build(world:World,i:number){if(this.free)world.build(i);else world.set(i,this.plan(i))}
  step(s:Float32Array){

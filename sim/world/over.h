@@ -13,7 +13,12 @@ using namespace solid;
 // what stands under them. base: the ground of the place it stands on, where the
 // course has hills, and `hills` 0 where it has none.
 struct Gate{float x,v,dx,dv,width,spread,height;int front,back;float room;int sand;float base;int hills;
- int hung;fence::Board board[3];};        // planks and gates in the front plane, under the poles or instead of them
+ int hung;fence::Board board[3];          // planks and gates in the front plane, under the poles or instead of them
+ // From version 30 on: what stands on the ground as a hoof meets it, its middle, depth and
+ // height, and the poles that lie there or are crossed there, from one end to the other. The
+ // end that hangs in a hook comes first.
+ float bodyZ,bodyDeep,hard;int lying;float line[3][6];
+};
 
 // What the ride keeps of its horse, by place: across and up the course, radians, the
 // ground under him, and from 48 on for each foot how far ahead of his middle it is,
@@ -33,11 +38,16 @@ inline fence::Plan plan(const Gate&g){
  fence::Plan p{};const float half=g.width*.5f+.081f;
  for(int j=0;j<(g.spread>0?2:1);j++)for(int b=0;b<(j?g.back:g.front)&&p.rails<fence::most_rails;b++)
   // A pole of 3.6 m weighs 12 to 15 kg. The front one of a spread is lower.
-  p.rail[p.rails++]={g.height-(g.spread>0&&!j?.11f:0)-(float)b*.305f,(float)j*g.spread-.045f*(float)b,half,2*half*3.85f,j?.018f:.020f,j,0,0,0};
+  p.rail[p.rails++]={g.height-(g.spread>0&&!j?.11f:0)-(float)b*.305f,(float)j*g.spread-.045f*(float)b,half,2*half*3.85f,j?.018f:.020f,j,0,0,0,0,{},{}};
  // Boards hang in flat cups, and come after all poles.
  for(int b=0;b<g.hung&&b<3&&p.rails<fence::most_rails;b++){
-  const fence::Board&d=g.board[b];p.rail[p.rails++]={d.y,-.045f*(float)(b+g.front),half,d.mass,.012f,0,1,d.tall,d.thick};
+  const fence::Board&d=g.board[b];p.rail[p.rails++]={d.y,-.045f*(float)(b+g.front),half,d.mass,.012f,0,1,d.tall,d.thick,0,{},{}};
  }
+ for(int b=0;b<g.lying&&b<3&&p.rails<fence::most_rails;b++){
+  const float*k=g.line[b];const V a{k[0],k[1],k[2]},c{k[3],k[4],k[5]};const float l=size(c-a);
+  p.rail[p.rails++]={.5f*(a.y+c.y),.5f*(a.z+c.z),.5f*l,l*3.85f,.020f,0,0,0,0,a.y>.15f?2:1,a,c};
+ }
+ p.bodyZ=g.bodyZ;p.bodyDeep=g.bodyDeep;p.hard=g.hard;
  p.width=g.width;p.top=most(1.55f,g.height+.44f);p.wall=g.room;p.wallZ=.02f;p.wallDeep=.17f;p.depth=g.spread;
  p.bounce=g.sand?.14f:.24f;p.rub=g.sand?.62f:.5f;p.roll=g.sand?.02f:.009f;
  return p;
@@ -81,6 +91,7 @@ struct Told{
  V blow;                                  // kg m/s that the horse gets back: x right, y up, z the way of the jump
  float hard;                              // the fastest meeting of a leg and a pole in this tick, m/s
  float behind;                            // metres that the blow has put a leg behind its way
+ int low;                                 // a bit for each leg that met something on the ground and no pole of the fence
 };
 inline bool whole(const Way&w,int i){return !(w.fallen[i>>5]>>(i&31)&1);}
 // The builders have put it up again.
@@ -99,14 +110,15 @@ inline Told step(Way&w,const Gate*g,int n,const float*s){
   const Gate&q=g[o.gate-1];const bool by=near(q,s);o.ticks++;
   if(by)feet(o.f,q,s);else for(int k=0;k<4;k++)fence::noLeg(o.f,k);
   fence::step(o.f);
-  V sum{0,0,0};for(int e=0;e<o.f.plan.rails;e++)sum=sum+o.f.press[e];
-  float hard=0,behind=0;int touched=0;
+  V sum{0,0,0};for(int e=0;e<=fence::most_rails;e++)sum=sum+o.f.press[e];
+  float hard=0,behind=0;int touched=0,low=0;
   for(int j=0;j<o.f.knocked;j++)if(o.f.knocks[j].with>=30)hard=most(hard,o.f.knocks[j].speed);
   // met is 6 in the very ticks in which a leg and a pole push each other.
-  if(by)for(int k=0;k<4;k++)if(o.f.met[k]==6){touched|=1<<k;behind=most(behind,size(o.f.to[k]-o.f.leg_[k].p));}
+  if(by)for(int k=0;k<4;k++)if(o.f.met[k]==6){(o.f.low[k]==2?low:touched)|=1<<k;behind=most(behind,size(o.f.to[k]-o.f.leg_[k].p));}
   int now=0;for(int j=0;j<2;j++)if(!(o.down>>j&1)&&gone(o.f,j))now|=1<<j;
   if(now){o.down|=now;w.fallen[(o.gate-1)>>5]|=1<<((o.gate-1)&31);}
-  if(now||(touched&&!t.down))t={o.gate-1,now,touched,sum*-1,hard,behind};
+  if(now||(touched&&!t.down))t={o.gate-1,now,touched,sum*-1,hard,behind,low};
+  else if(low&&t.gate<0)t={o.gate-1,0,0,sum*-1,hard,behind,low};
   if(!by&&!o.f.awake)o={};
  }
  return t;

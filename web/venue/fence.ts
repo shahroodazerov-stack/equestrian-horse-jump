@@ -5,8 +5,9 @@ import {Course,Gate,label} from '../../content/courses'
 import {ochre} from '../anthemion'
 import {hungBoard} from '../arena/fence-boards'
 import {rockWings} from '../arena/fence-rock'
+import {floorAt,linesIn} from '../arena/fence-floor'
 import {makeOf} from '../arena/fence-style'
-import {apart,design as designOfPlace,dress,poleTone,tonesOf} from '../arena/fences'
+import {apart,design as designOfPlace,dress,floorTone,poleTone,tonesOf} from '../arena/fences'
 import {identity} from '../arena/identity'
 import {numberMarker} from '../arena/numbers'
 import {flagPost,lineSign} from '../arena/ring-line'
@@ -51,7 +52,7 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,skin?:Ski
  const parts:T.Group[]=[]
  // Every pole lies in its cups by itself. `order` is that of the physics: from the top
  // down, first the front plane and then the back one.
- const order:{rail:T.Group,j:number,b:number,level:number}[]=[]
+ const order:{rail:T.Group,j:number,b:number,level:number,rest?:T.Quaternion}[]=[]
  // At home the fences are older, and nobody hangs flags and numbers on them.
  const home=c.home&&k!==2?homeFence(local,c,g,i,low,homeMaterial(low),enamel??railFinish(0)):undefined
  if(home){parts.push(...home.parts);order.push(...home.order)}
@@ -168,6 +169,13 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,skin?:Ski
     for(const side of [-1,1])flatCup(p,side,w,d.y,.045*b,low)
     wood.castShadow=wood.receiveShadow=true;rail.add(wood);order.push({rail,j:0,b,level:d.y})
    })
+   // Last the poles that lie on the ground or are crossed there. Nothing but their weight holds them.
+   if(own)linesIn(floorAt(c,g)).forEach(([p0,p1],n)=>{
+    const m=V(...p0).add(V(...p1)).multiplyScalar(.5),way=V(...p1).sub(V(...p0)),long=way.length(),rail=group(local,m.x,m.y,m.z)
+    if(way.x<0)way.negate()
+    const rest=new T.Quaternion().setFromUnitVectors(V(1,0,0),way.normalize());rail.quaternion.copy(rest)
+    pole(rail,long,0,0,own.make*2+site+1,low,a=>floorTone(own,a),enamel??railFinish(site),(.19*n+.11*g.num)%1);order.push({rail,j:0,b:own.rails+own.hung.length+n,level:m.y,rest})
+   })
   }
   // The rear edge of the sill clears the lowest fixed rail.
   if(!design&&(style===4||style===3))groundLine(p,g.w,ink,low)
@@ -218,7 +226,7 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,skin?:Ski
   fenceDepth(o.geometry)
   if(sockets)range=socketRange(o.geometry,sockets)
  }
- for(const {rail,level} of order){rail.userData.jumpingPole=true;rail.userData.level=level;rail.rotation.order='YZX'}
+ for(const {rail,level,rest} of order){rail.userData.jumpingPole=true;rail.userData.level=level;if(rest)rail.userData.rest=[rail.position.clone(),rest];else rail.rotation.order='YZX'}
  const drops=parts.map((_,j)=>fall(g,j)),rock=k===1&&!low?rocking(local,i,g.w,g.l,Math.max(1.55,g.h+.44)):undefined,lean=k===1&&!low?rockWings(local,i,g.l):undefined
  return {local,parts,pool,ford,range,update:(s:Float32Array,cam=0,rails?:Rails)=>{
   pool?.draw(s[0])
@@ -235,6 +243,7 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,skin?:Ski
     rail.userData.rolling=pose.moving;rail.userData.fallen=pose.y<level-.06
     return
    }
+   if(rail.userData.rest){const [p,q]=rail.userData.rest as [T.Vector3,T.Quaternion];rail.position.copy(p);rail.quaternion.copy(q);rail.userData.rolling=rail.userData.fallen=false;return}
    // A standalone course inspection can supply a state without a ride history. Then
    // only the top pole falls. Restore all three axes on every rewind.
    const t=!b&&!rails?.history&&tick&&(j===0?tick<0:tick>0)?Math.max(0,(s[0]-Math.abs(tick))/120):0

@@ -17,7 +17,7 @@ import {obstacle} from '../../web/venue'
 import type {Controls} from '../../web/sim'
 await backlot()
 setWorld(new WebAssembly.Module(readFileSync('public/world.wasm')))
-const help=packAssists(presets.club,26),wasm=new WebAssembly.Module(readFileSync('public/ride26.wasm')),version=26
+const help=packAssists(presets.club,30),wasm=new WebAssembly.Module(readFileSync('public/ride30.wasm')),version=30
 let fell=0,other=0
 for(const [k,site] of [1,4,7,12,18,23].entries()){
  const c=visit(coursesAt(site)[k%3],site,0,stops[site].sand)
