@@ -31,7 +31,7 @@ function depth(f:Figure,x:number,y:number):Hit{
  return {...top,off}
 }
 // The trunk with one or two figures in its front, on a second log. `ground`: what the bared wood was stained with.
-export function carved(b:Bench,figures:readonly {f:Figure,x:number,flip?:number,size?:number,y?:number}[],ground:C=[.40,.27,.145]){
+export function carved(b:Bench,figures:readonly {f:Figure,x:number,flip?:number,size?:number,y?:number}[],ground:C=[.365,.225,.080]){
  const {w,l,h,r,low,parts,low0,at,k}=b,R=Math.min(.315,(h-low0-.10)/2,(l+.62)/2-.04),y0=h-R,z0=-l/2,foot=(y0-R-low0)/2
  // Two logs below, side by side, and wedges: it stands where it was laid with the crane.
  if(foot>.04)for(const e of [.17,-.17])b.log(parts.bark,V(-w-.12-.1*r(),low0+foot,z0+e),V(w+.12+.1*r(),low0+foot,z0+e*1.05),max(.09,foot*1.08),.05,.98,.80+.16*r(),.012)
@@ -66,7 +66,7 @@ export function carved(b:Bench,figures:readonly {f:Figure,x:number,flip?:number,
 // —— Who sleeps, swims and lies in wait there. All of them look to the left; `flip` turns them round. ——
 const ink:C=[.018,.014,.012]
 const fur=(c:C,s=1)=>(t:number,q:number,x:number,y:number):C=>dim(c,.86+.30*s*bump(2.7,x*9+y*3,y*31-x*3)+.10*(1-q))
-const fox=(c:C,pale:C):Figure=>{const coat=(t:number,q:number,x:number,y:number):C=>mix(fur(c)(t,q,x,y),dim(c,.55),ease(.10,.24,y)*.55),sock:C=[.060,.036,.026]
+const fox=(c:C,pale:C):Figure=>{const coat=(t:number,q:number,x:number,y:number):C=>mix(mix(fur(c,1.5)(t,q,x,y),dim(c,.42),ease(.07,.20,y)*.75),[.40,.245,.110],ease(-.05,-.16,y)*.55),sock:C=[.060,.036,.026]
  return {wide:2.62,keen:-.62,limbs:[
   {p:[[.66,-.02,.185],[.28,.02,.215],[-.16,.0,.205],[-.52,.0,.170],[-.78,-.02,.130]],c:coat,out:.19,join:'body'},
   {p:[[.60,-.10,.185],[.44,-.16,.13]],c:coat,out:.17,on:.035,join:'body'},
@@ -118,7 +118,7 @@ function big(k:number,[a,b]:readonly [number,number],l:readonly Limb[]):readonly
 export type Kind='fox'|'hound'|'seal'
 export const beast=(kind:Kind,c:C,c2:C,ground?:C)=>(b:Bench)=>{
  const s=b.g.num%2?1:-1,one=kind==='fox'?fox(c,c2):kind==='hound'?hound(c,c2):seal(c,[.075,.070,.064]),two=kind==='seal'?seal(c2,[.13,.12,.10]):one
- carved(b,b.slim?[{f:one,x:0,flip:s,size:.68}]:kind==='seal'?[{f:one,x:-s*1.08,flip:s,size:.98},{f:two,x:s*1.52,flip:-s,size:.64,y:-.09}]:[{f:one,x:-s*1.02,flip:s,size:.98},{f:two,x:s*.90,flip:s,size:.48,y:-.12},{f:two,x:s*1.93,flip:-s,size:.42,y:-.13}],ground)
+ carved(b,b.slim?[{f:one,x:0,flip:s,size:.68}]:kind==='seal'?[{f:one,x:-s*1.08,flip:s,size:.98},{f:two,x:s*1.52,flip:-s,size:.64,y:-.09}]:[{f:one,x:-s*1.02,flip:s,size:.98},{f:two,x:s*.93,flip:s,size:.54,y:-.045},{f:two,x:s*1.97,flip:-s,size:.44,y:-.075}],ground)
 }
 export const crocodile=(c:C,pale:C)=>(b:Bench)=>carved(b,[{f:caiman(c,pale),x:0,flip:b.g.num%2?1:-1,size:b.slim?.4:1}],[.36,.23,.12])
 export const kois=(red:C,white:C)=>(b:Bench)=>carved(b,b.slim?[{f:koi(red,white,3),x:0,size:.72}]:[{f:koi(red,white,3),x:-1.18},{f:koi(red,white,7),x:1.20,flip:-1}],[.055,.085,.105])
