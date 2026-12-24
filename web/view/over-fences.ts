@@ -1,4 +1,4 @@
-// The camera that follows trails the horse by five metres and rides low, so it
+// The camera that follows trails the horse by more than four metres and rides low, so it
 // crosses every fence just after the landing. Here it rises over the fence like a crane:
 // it stays low until about the last stride, stands highest while the fence lies below it
 // and comes down again at once. The height of the fence decides how far it rises, and
@@ -7,15 +7,15 @@
 import type {Course} from '../../content/courses'
 import {clip} from '../mesh'
 export const arc={
- clear:2.45,     // metres of air between the lens and the top rail
+ clear:2.35,     // metres of air between the lens and the top rail
  wings:1.05,     // an arena fence counts as at least this high, because its wings stand 1.85 m high however low the rails lie
  most:2.8,       // it never rises more than this, and comes near it slowly
- long:9.6,      // metres that a rise of one metre takes, on the way up and on the way down. Twice the rise takes 1.4 times as long
- behind:5.9,     // metres that the lens is behind the horse when it crosses the fence
+ long:9,      // metres that a rise of one metre takes, on the way up and on the way down. Twice the rise takes 1.4 times as long
+ behind:5.4,     // metres that the lens is behind the horse when it crosses the fence
  late:.5,        // metres past the front rail where it stands highest, and before the back rail where it begins to sink
  line:26,        // fences no further apart than this and nearly on one line share an arc
  hold:13.5,sag:13, // between two of them it stays up as far as the first number, and comes all the way down when they stand so much further apart. Any lower would be a jerk
- country:2.82,   // in open country the horse is faster, so the arc is longer by this
+ country:3.05,   // in open country the horse is faster, so the arc is longer by this
  beside:1.7,     // room for the wings on both sides
  out:10,         // metres beside that where the arc fades
  force:4.5,      // metres per second squared, the most that the lens is pushed up or down
@@ -23,14 +23,18 @@ export const arc={
  pass:8,         // the same around the wings of any fence that the lens swings past,
  edge:4,         // which count from the middle of the lane outwards within so many metres,
  calmly:5,       // and the lens answers to them this fast and no faster, because it can swing at nine metres a second
- grow:1.4,       // metres it falls back as well while it is up. Without them it has to look down so far that the sky leaves the picture
- middle:.75,     // how much of its place beside the horse it gives up over the fence
- tilt:.45,       // how much of the rise it looks down again. At 1 the pair keeps its exact place
+ grow:1.8,       // metres it falls back as well while it is up. Without them it has to look down so far that the sky leaves the picture
+ middle:1,       // how much of its place beside the horse it gives up over the fence
+ tilt:.38,       // how much of the rise it looks down again. At 1 the pair keeps its exact place
+ steep:.47,      // the same in open country, where the ground falls away under him
  calm:.7,        // the same with reduced motion, where it neither rises nor falls back
  still:.62       // the constant height in place of the arc with reduced motion
 }
 // Neither speed nor force jumps at the ends of this step.
 const step=(t:number)=>{t=clip(t);return t*t*t*(t*(t*6-15)+10)}
+// The same for the way up and down, but it pushes evenly and not only in the middle, so
+// with the same force the arc is 7% shorter.
+const heave=(t:number):number=>{t=clip(t);if(t>.5)return 1-heave(1-t);const u=4*t-1;return 5/16*(u*u/2-u**6/30+.8*u+1/3)}
 // Rises like the line and bends below the most without a corner.
 const soft=(m:number)=>m/(1+(m/(arc.most||1e-9))**6)**(1/6)
 type Fence={x:number,v:number,dx:number,dv:number,half:number,deep:number,top:number,at:number,gate:number}
@@ -83,7 +87,7 @@ export function overFences(course:Course,ground:(x:number,v:number)=>number){
  // How high it is by the metres that the lens is past the first rail.
  const way=({list,down}:Line,at:number,long:number)=>{
   const end=list.at(-1)!
-  let k=step((at-arc.late)/long+1)*(1-step((at-end.at-end.deep+arc.late)/long))
+  let k=heave((at-arc.late)/long+1)*(1-heave((at-end.at-end.deep+arc.late)/long))
   for(let i=1;i<list.length;i++){const from=list[i-1].at+list[i-1].deep;k*=1-down[i-1]*.5*(1-Math.cos(2*Math.PI*clip((at-from)/(list[i].at-from))))}
   return k
  }

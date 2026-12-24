@@ -36,7 +36,7 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
   const shot=chaseFrame(follow,dist,fov,aspect)
   // The low stand behind the horse. A tall screen, the dressage court and reduced
   // motion keep the high one.
-  const ride=carry(follow,look.head,s[0]/120,cut),low=cam===0&&!narrow&&!comfort&&course.mode!==1?standing(ride.f,dist,fov,s[4],ride.head):undefined
+  const ride=carry(follow,look.head,s[4],s[0]/120,cut),low=cam===0&&!narrow&&!comfort&&course.mode!==1?standing(ride.f,dist,fov,s[4],ride.head,ride.walk):undefined
   yaw=low?low.yaw:cam===0&&arena?shot.yaw:reset||comfort?s[3]:yaw+angle(s[3]-yaw)*(1-Math.exp(-dt*10))
   reset=false
   let a=yaw+offset,dx=sin(a),dz=-cos(a),ox=-dz,oz=dx
@@ -143,7 +143,7 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
     const flight=over!(pos.x,-pos.z,x,-z,y+(low?low.high:arena?2.74:2.86),s[24],s[0]/120),up=comfort?arc.still:flight.lift,hop=follow.h
     pos.y-=hop;target.y-=hop
     if(up>0){
-     const back=Math.hypot(pos.x-x,pos.z-z),ahead=Math.hypot(target.x-pos.x,target.z-pos.z),to=raise(back,pos.y-y,pos.y-target.y,ahead,up,comfort?0:arc.grow*flight.share,comfort?arc.calm:arc.tilt)
+     const back=Math.hypot(pos.x-x,pos.z-z),ahead=Math.hypot(target.x-pos.x,target.z-pos.z),to=raise(back,pos.y-y,pos.y-target.y,ahead,up,comfort?0:arc.grow*flight.share,comfort?arc.calm:course.mode===2?arc.steep:arc.tilt)
      const nearer=back-to.back
      pos.x+=dx*nearer;pos.z+=dz*nearer;pos.y=y+to.height
      target.y=pos.y-(ahead-nearer)*Math.tan(to.pitch)
@@ -154,7 +154,8 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
    if(cam!==2&&cam!==4&&cam!==8&&cam<9&&course.mode!==2){
     const xbound=course.mode===1?19.35:44.7,zmin=course.mode===1?-69.45:-59.6,zmax=course.mode===1?9.5:59.6
     // Behind the boards of the ring it has to look over them. The low lens rises on its way there.
-    if(low){const k=clip(1+Math.max(Math.abs(pos.x)-xbound,zmin-pos.z,pos.z-zmax)/9),lack=2.7-pos.y,up=.5*(lack+Math.hypot(lack,.4))*k*k*k*(k*(k*6-15)+10);pos.y+=up;target.y+=up*.6}
+    // It also goes back a little, or the hoofs would leave the picture.
+    if(low){const k=clip(1+Math.max(Math.abs(pos.x)-xbound,zmin-pos.z,pos.z-zmax)/9),lack=2.5-pos.y,up=.5*(lack+Math.hypot(lack,.4))*k*k*k*(k*(k*6-15)+10);pos.y+=up;pos.x-=dx*.7*up;pos.z-=dz*.7*up;target.y+=up*.6}
     else if(Math.abs(pos.x)>xbound||pos.z<zmin||pos.z>zmax)pos.y=Math.max(cam===7?stand.up:cam?3.69:2.74,pos.y)
    }
    if(own)lens=own
