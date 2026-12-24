@@ -404,13 +404,14 @@ export function hide(look:Horse,low:boolean,built=false){
       float behind_=smoothstep(-.35,-.55,R.x),low_=smoothstep(.66,.06,R.y),belly_=max(.55*smoothstep(1.14,.93,R.y)*smoothstep(.58,.80,R.y),.60*behind_*smoothstep(1.02,.60,R.y)),dry_=1.-.55*rainOn;
       float powder_=worn_*max(low_,belly_)*clamp(.46+.9*cloudB+.7*cloudC+.7*cloudA+.4*tone,0.,1.)*dry_;
       // Drops of every size, the large ones few and ragged and drawn out by the way they fell.
-      float dense_=worn_*max(smoothstep(1.30,.10,R.y),.30*smoothstep(.55,.75,R.x)),drop_=0.;
+      float dense_=1.28*worn_*max(smoothstep(1.30,.10,R.y),.30*smoothstep(.55,.75,R.x)),drop_=0.;
       vec3 q=R*vec3(47.,31.,47.)+vec3(cloudB,cloudC,cloudA)*.55;float size_=cloud3(q*.83+5.)*cloud3(q*.31+2.);
       drop_=smoothstep(.0,.07,size_*1.05*dense_-cells(q).x*.62-.10*cloudC-.03);
       if(px<.0030){vec3 k=R*vec3(210.,150.,210.);drop_=max(drop_,.85*smoothstep(.0,.10,cloud3(k*.23)*.62*dense_-cells(k).x*.62)*(1.-smoothstep(.0012,.0030,px)));}
       drop_*=1.-smoothstep(.005,.013,px);
-      float dirt_=clamp(.62*powder_+.80*drop_,0.,.86)*(1.-hideHorn);
-      dye=mix(dye,mix(bed,vec3(dot(bed,vec3(.4,.5,.1))),.38)*(.88+.5*cloudC+.3*tone),dirt_);hideFine*=1.-.5*dirt_;hideThin=max(hideThin,dirt_);
+      float dirt_=clamp(.90*powder_+.88*drop_,0.,.90)*(1.-hideHorn);
+      // Dried on, it is paler than the ground it came from.
+      dye=mix(dye,mix(bed,vec3(dot(bed,vec3(.4,.5,.1))),.38)*1.55*(.88+.5*cloudC+.3*tone),dirt_);hideFine*=1.-.5*dirt_;hideThin=max(hideThin,dirt_);
      }
     }
     // Horn: tubules down the wall, a ring for every month it grew, following the coronet, a
@@ -554,7 +555,7 @@ export function hide(look:Horse,low:boolean,built=false){
     reflectedLight.indirectDiffuse*=mix(vec3(1.),sqrt(hue),.16*furry)*(1.+furry*(.38+.32*hideForm*(1.-smoothstep(.08,.42,dot(hideDye,vec3(.3,.6,.1))))+.5*tone)*(1.-.7*hideWhite));
    `)
   }
-  material.customProgramCacheKey=()=>'hide-17'+(low?'-low':'')+(built?'-built':'')
+  material.customProgramCacheKey=()=>'hide-18'+(low?'-low':'')+(built?'-built':'')
   // The joints stand as they will be drawn when the coat is.
   const read:T.Material['onBeforeRender']=(_r,_s,_c,_g,o)=>{const k=(o as unknown as T.SkinnedMesh).skeleton;if(k)fold(k,bend)}
   material.onBeforeRender=read
@@ -565,7 +566,7 @@ export function hide(look:Horse,low:boolean,built=false){
    // two materials later, and the tufts must not get the coat's share as well.
    const paint=material.onBeforeCompile
    hair.onBeforeCompile=(shader,r)=>{paint.call(material,shader,r);shader.uniforms.eye=eye;tuft(shader)}
-   hair.customProgramCacheKey=()=>'hide-17-fur'+(built?'-built':'')
+   hair.customProgramCacheKey=()=>'hide-18-fur'+(built?'-built':'')
    hair.onBeforeRender=read;furs.set(material,{material:hair,eye})
   }
  }
