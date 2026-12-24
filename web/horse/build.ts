@@ -16,6 +16,7 @@ import {fit} from '../fit'
 import {seeded,type HorseRecord} from '../../content/horse'
 import type {Horse} from '../../content/wardrobe'
 import {known,marksOf,owned} from './marks'
+import {careFrom,keptAs} from './care'
 
 export type Build={
  neck:number      // thicker, deeper at the throat; below 0 slender
@@ -75,7 +76,7 @@ export function buildOf(h:Pick<HorseRecord,'shape'|'genes'|'id'|'age'|'health'|'
  b.age=clip((h.age-13)/11);b.topline-=.6*b.age
  for(const k in b)b[k as keyof Build]=within(b[k as keyof Build],-1.1,1.15)
  // Its scars and whorls come with its number, so whoever wears this body wears them too.
- b.feather=clip(b.feather);return owned(b,marksOf(h.id,(h as {name?:string}).name))
+ b.feather=clip(b.feather);return keptAs(owned(b,marksOf(h.id,(h as {name?:string}).name)),careFrom(h))
 }
 export const plainBody=(b:Readonly<Build>):boolean=>b===standard||(Object.values(b) as number[]).every(v=>v===0)
 

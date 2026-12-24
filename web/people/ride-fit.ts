@@ -97,7 +97,8 @@ const PRESS={thigh:(at:number)=>mix(.024,-.014,clip((at-.5)/.35)),shin:()=>.014}
 // Where the knee has to lie, in metres from the middle, so that thigh and knee are on the
 // saddle and the calf below on the horse. All in the frame of the ribs, for the right leg:
 // the hip, the knee as it is now and the ankle.
-export function kneeOn(room:Room,hip:P3,knee:P3,foot:P3){
+// more: how much deeper a calf goes in that is used, for flesh and ribs both give.
+export function kneeOn(room:Room,hip:P3,knee:P3,foot:P3,more=0){
  let z=-1
  const press=(from:P3,to:P3,list:Spot[],give:(at:number)=>number,down:boolean)=>{
   const dx=to[0]-from[0],dy=to[1]-from[1],n=Math.hypot(dx,dy)
@@ -107,7 +108,7 @@ export function kneeOn(room:Room,hip:P3,knee:P3,foot:P3){
   }
  }
  press(hip,knee,room.thigh,PRESS.thigh,false);const saddle=z
- press(knee,foot,room.shin,PRESS.shin,true)
+ press(knee,foot,room.shin,()=>PRESS.shin()+more,true)
  return {z,saddle}
 }
 // The knee between hip and ankle. Each turn of the loop brings it closer to where the
@@ -115,11 +116,11 @@ export function kneeOn(room:Room,hip:P3,knee:P3,foot:P3){
 // leg and joint are from reaching that place.
 export type Lengths={thigh:number,shin:number,hip:number}
 const forward=V(0,0,1)
-export function kneeOf(room:Room,leg:Lengths,hip:Vector3,foot:Vector3,turns=4,follow?:(lift:number)=>void){
+export function kneeOf(room:Room,leg:Lengths,hip:Vector3,foot:Vector3,turns=4,follow?:(lift:number)=>void,more=0){
  let wide=.285,knee=V(),lift=0
  for(let i=0;i<turns;i++){
   knee=bendJoint(hip,foot,leg.thigh,leg.shin,1,V(.21,1.365,wide),forward)
-  const on=kneeOn(room,[hip.x,hip.y,hip.z],[knee.x,knee.y,knee.z],[foot.x,foot.y,foot.z])
+  const on=kneeOn(room,[hip.x,hip.y,hip.z],[knee.x,knee.y,knee.z],[foot.x,foot.y,foot.z],more)
   wide=on.z;lift=on.z-on.saddle;follow?.(lift)
  }
  return {knee,lift,short:wide-knee.z}

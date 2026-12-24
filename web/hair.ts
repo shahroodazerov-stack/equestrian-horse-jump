@@ -184,7 +184,11 @@ export function hairMaterial(o:Options){
     // A strand is a thin round mirror: it shows the sky where the tail arches
     // over and the far side of the ring where it hangs. That draws its bends.
     vec3 V=normalize(vViewPosition),N=normalize(V-hairT*dot(V,hairT)+normal*.3+vec3(1e-4));
-    reflectedLight.indirectSpecular+=getIBLRadiance(V,N,.42)*gloss0*hairSky*${o.strand?.scale?'.6*':''}(.010+.034*pow(clamp(.55+1.6*(st.r-.5)+.9*(lockTone-.5),0.,1.3),2.));
+    // A black tail seen from behind hung there as a hole: hair by hair it gives back a little of
+    // the light from all sides, brown and not blue, for that light has been through it.
+    vec3 round_=getIBLRadiance(V,N,.42);round_=mix(round_,dot(round_,vec3(.3,.6,.1))*vec3(1.10,.98,.88),.72);
+    // Wet hair is black: the drops stand in for the gloss, and nothing scatters between the strands.
+    reflectedLight.indirectSpecular+=round_*(1.-.64*wet_)*gloss0*${o.strand?.scale?'hairSky*.6*(.010+.034':'mix(hairSky,sqrt(hairSky),.5)*(.016+.060'}*pow(clamp(.55+1.6*(st.r-.5)+.9*(lockTone-.5),0.,1.3),2.));
    }
    #endif`:''}
   `)
