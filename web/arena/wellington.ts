@@ -71,7 +71,8 @@ function clubhouse(root:T.Object3D,low:boolean){
  for(const s of [-1,1]){const a=s>0?19:-41,c=a+22;arches(new Face(b,...f.at(0,0,-3)),W,{u0:a,u1:c,n:5,v0:1.2,v1:7.6,w:3,spring:4.6,deep:.9,trim:coral(),low});f.box(shade(),a,c,1.2,7.4,-9,-8.8,'');for(let i=0;i<5;i++)f.box(glass(),a+(i+.5)*4.4-1,a+(i+.5)*4.4+1,1.3,4.6,-8.8,-8.7,'k');f.box(coral(),a,c,7.4,7.9,-20,-2.7);courses(b,t,f.at(a-.3,7.9,-1.8),f.at(c+.3,7.9,-1.8),f.at(c+.3,11.4,-11),f.at(a-.3,11.4,-11),st,W);courses(b,t,f.at(c+.3,7.9,-20.4),f.at(a-.3,7.9,-20.4),f.at(a-.3,11.4,-11),f.at(c+.3,11.4,-11),1.2);
   const g=new Face(b,...f.at(s*46,0,0));block(g,{u0:-5.4,u1:5.4,v0:1.2,v1:11.8,o:1.6,deep:13,n:1,low,floors:[7.6],h:2.4,w:1.6});arches(new Face(b,...g.at(0,0,1.7)),chalk(),{u0:-5.4,u1:5.4,n:1,v0:1.2,v1:6.8,w:3.4,spring:4.2,deep:.1,trim:coral(),glass:glass(),bars:white(),low});hip(g,{u0:-6.5,u1:6.5,o0:-12.5,o1:2.7,v:11.8,rise:4,tiles:t,trim:coral(),step:st})}
  campanile(new Face(b,...f.at(27,0,-15)),4.6,0,1.16,low);for(const u of [-12,9]){f.box(W,u-1,u+1,17,22.6,-13,-11,'b');f.box(coral(),u-1.3,u+1.3,22.2,22.8,-13.3,-10.7)}
- const g=group(root);b.into(g);settle(g,{open:(x,y,z,_nx,_ny,nz)=>z<-126.9&&y<9.8&&y>1.6&&z>-133.5&&abs(x+19)<19?.42:nz<-.5?.6:1});g.name='Clubhouse'
+ // Built at one size and set down larger, so that it holds the end of the ring.
+ const g=group(root);g.scale.setScalar(1.3);g.position.set(5.7,0,60.3);b.into(g);settle(g,{open:(x,y,z,_nx,_ny,nz)=>z<-126.9&&y<9.8&&y>1.6&&z>-133.5&&abs(x+19)<19?.42:nz<-.5?.6:1});g.name='Clubhouse'
 }
 // A white loggia along the right rail, tables in its shade.
 function loggia(k:Work,low:boolean){
@@ -95,9 +96,9 @@ function jets(root:T.Object3D,list:Jet[],level:number,light:number){
    }`});m.userData.emitter=true;const o=new T.Mesh(g,m);o.name='Jets';o.frustumCulled=false;o.renderOrder=3;o.userData.noShadow=true;o.onBeforeRender=()=>{time.value=performance.now()/1000%3600};root.add(o)
 }
 function lagoon(root:T.Object3D,k:Work,m:Making){
- const {b}=k,low=m.low,S=coral(),[x0,x1,z0,z1]=[24,120,-122,-74];pool(root,{x0,x1,z0,z1,y:.42,colour:0x21484a,name:'Lagoon'});kerb(b,S,x0,x1,z0,z1,.62,1.1);jets(root,[[60,-90,19,4.6],[36,-86,11,2.6],[48,-82,11,2.6],[72,-82,11,2.6],[84,-86,11,2.6],[96,-92,11,2.6],[36,-104,9,2.2],[108,-98,9,2.2]],.42,m.night?.8:1.25)
+ const {b}=k,low=m.low,S=coral(),[x0,x1,z0,z1]=[54,124,-122,-74];pool(root,{x0,x1,z0,z1,y:.42,colour:0x21484a,name:'Lagoon'});kerb(b,S,x0,x1,z0,z1,.62,1.1);jets(root,[[76,-88,19,4.6],[60,-85,11,2.6],[67,-81,11,2.6],[86,-81,11,2.6],[95,-85,11,2.6],[104,-92,11,2.6],[60,-102,9,2.2],[112,-98,9,2.2]],.42,m.night?.8:1.25)
  // A round temple on its island, eight columns under a green dome.
- const x=62,z=-108,n=low?12:28;b.turn(S,x,z,[[8.6,-.5],[8.6,.9],[8.1,1.1],[7.4,1.1],[7.4,1.5],[0,1.52]],n);for(let i=0;i<8;i++){const a=(i+.5)*PI/4;column(b,chalk(),x+5.4*sin(a),1.5,z+5.4*cos(a),6.6,.42,low)}b.turn(chalk(),x,z,[[5.9,8.1],[6.2,8.2],[6.2,9.1],[6.6,9.3],[6.6,9.7],[5.8,9.8],[4.8,8.4]],n);b.turn(leafy(),x,z,Array.from({length:9},(_,i)=>{const t=i/8*1.45;return [5.9*cos(t),9.8+5*sin(t)]}),n);pineapple(b,paint('zinc',0xd6ab4c),x,14.5,z,1.5,low)
+ const x=79,z=-107,n=low?12:28;b.turn(S,x,z,[[8.6,-.5],[8.6,.9],[8.1,1.1],[7.4,1.1],[7.4,1.5],[0,1.52]],n);for(let i=0;i<8;i++){const a=(i+.5)*PI/4;column(b,chalk(),x+5.4*sin(a),1.5,z+5.4*cos(a),6.6,.42,low)}b.turn(chalk(),x,z,[[5.9,8.1],[6.2,8.2],[6.2,9.1],[6.6,9.3],[6.6,9.7],[5.8,9.8],[4.8,8.4]],n);b.turn(leafy(),x,z,Array.from({length:9},(_,i)=>{const t=i/8*1.45;return [5.9*cos(t),9.8+5*sin(t)]}),n);pineapple(b,paint('zinc',0xd6ab4c),x,14.5,z,1.5,low)
 }
 const cam=(deg:number,d:number):[number,number]=>[-30+d*sin(deg*PI/180),66-d*cos(deg*PI/180)]
 function country(root:T.Object3D,low:boolean){
@@ -117,10 +118,10 @@ function breakers(root:T.Object3D,low:boolean){
 function build(m:Making){
  const {k,end}=begin(m,(x,y,z)=>x>56&&x<64.4&&y<6&&abs(z+4)<52.2?.34:1,1931),{b,r}=k,low=m.low,land=group(m.sc);land.name='Palm avenue';clubhouse(land,low);loggia(k,low);lagoon(land,k,m);country(land,low);breakers(land,low)
  // The avenue: crushed shell between kerbs, urns of hibiscus, a low wall with gate piers to the ring.
- const S=coral();b.slab(paint('stone',0xf0e6d0),-19,.05,-90,9,.12,48,'b',[0,0,1]);for(const s of [-1,1])b.slab(S,-19+s*4.7,.12,-90,.4,.3,48,'b',[0,0,1])
+ const S=coral();b.slab(paint('stone',0xf0e6d0),-19,.05,-75,9,.12,19,'b',[0,0,1]);for(const s of [-1,1])b.slab(S,-19+s*4.7,.12,-75,.4,.3,19,'b',[0,0,1])
  for(const [a,c] of [[-60,-30],[-8,20]]){const f=new Face(b,0,0,-66);f.box(chalk(),a,c,0,.9,-.3,.3,'b');f.box(S,a-.1,c+.1,.9,1.1,-.42,.42);for(let u=a;u<=c+.1;u+=(c-a)/4){f.box(chalk(),u-.5,u+.5,0,1.5,-.5,.5,'b');f.box(S,u-.62,u+.62,1.5,1.7,-.62,.62);b.turn(paint('canvas',0x3f7a3c),u,-66,[[.2,1.7],[.75,1.95],[.8,2.4],[.4,2.8],[0,2.9]],low?6:10)}}
  for(const s of [-1,1]){const x=-19+s*9.4,f=new Face(b,x,0,-66);f.box(chalk(),-1,1,0,5,-1,1,'b');f.box(S,-1.3,1.3,4.8,5.3,-1.3,1.3);for(const e of [-1,1])f.box(green(),e*.0-.55,e*.0+.55,1.6,3.8,1,1.06,'k');pineapple(b,S,x,5.3,-66,1.7,low)}
- for(let i=0,c=low?14:64;i<c;i++){const s=i%2?1:-1;k.person(i<c/2?-19+(r()-.5)*7:-56+74*r(),.1,i<c/2?-68-44*r():-63.4-1.2*r(),false,i<c/2?(r()<.5?PI:0)+(r()-.5)*.6:(r()-.5)*.8);void s}
+ for(let i=0,c=low?14:64;i<c;i++){const s=i%2?1:-1;k.person(i<c/2?-19+(r()-.5)*7:-56+74*r(),.1,i<c/2?-68-14*r():-63.4-1.2*r(),false,i<c/2?(r()<.5?PI:0)+(r()-.5)*.6:(r()-.5)*.8);void s}
  const root=end();root.name='Loggia';return root
 }
 const palm=(x:number,z:number,h:number,i:number)=>({kind:'palm' as const,x,z,h,w:h*.27,yaw:i*2.4,tint:.95+.22*abs(sin(i*7))})
@@ -128,5 +129,5 @@ export const wellington:Setting={
  roofs:{1:{build:stand,way:'white',open:shadeOf(shape),full:.82}},build,
  fair:{open:[false,false,true,false],clear:[70,34,30,40],halls:3,shops:2,lorries:6,cars:30,rows:[],cameras:[[51.8,68.5,0]]},
  land:{keep:(x,z,h)=>!(z<-60&&z>-152&&x>-100&&x<136)&&!(h&&z<-60&&z>-420)&&!(x>44&&x<96&&abs(z)<72)&&!(x<-44&&x>-84&&abs(z)<70)&&!(z>120&&z<236&&abs(x-20)<110),
-  plants:[...Array.from({length:14},(_,i)=>palm(-19+(i%2?13:-13),-68.5-floor(i/2)*7.8,26-.75*floor(i/2)+.8*sin(i*3.3),i)),...Array.from({length:12},(_,i)=>palm(69.5+1.2*sin(i*2),-56+i*10,19.5+2.5*abs(sin(i*2.1)),i+20)),...Array.from({length:7},(_,i)=>palm(-71-1.5*sin(i*3),-58+i*19,20.5+2*abs(sin(i*1.7)),i+40)),...[[18,-70],[27,-125],[44,-127],[80,-127],[98,-126],[116,-126],[124,-100],[124,-80],[-64,-72],[-72,-90],[-78,-112],[104,-70],[86,-69]].map(([x,z],i)=>palm(x,z,17+4*abs(sin(i*2.7)),i+60))]}
+  plants:[...[[-32,-69],[-6,-69],[-32,-78],[-6,-78],[-58,-76],[20,-76],[-79,-80],[41,-80]].map(([x,z],i)=>palm(x,z,(i<4?25:21)+.8*sin(i*3.3),i)),...Array.from({length:12},(_,i)=>palm(69.5+1.2*sin(i*2),-56+i*10,19.5+2.5*abs(sin(i*2.1)),i+20)),...Array.from({length:7},(_,i)=>palm(-71-1.5*sin(i*3),-58+i*19,20.5+2*abs(sin(i*1.7)),i+40)),...[[56,-127],[66,-128],[80,-127],[98,-126],[116,-126],[129,-100],[129,-80],[-96,-90],[-98,-112],[104,-70],[86,-69]].map(([x,z],i)=>palm(x,z,17+4*abs(sin(i*2.7)),i+60))]}
 }

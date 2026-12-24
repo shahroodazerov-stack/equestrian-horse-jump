@@ -22,6 +22,7 @@ import {housing,results} from '../lamps'
 import {ledWall} from '../led-wall'
 import {hosts} from '../loges'
 import {marquee} from '../marquee'
+import {courted} from '../arena/forecourt'
 import {mediaBox} from '../media-box'
 import {bake,box,clip,group,rand,rod,V} from '../mesh'
 import {monitors} from '../notice-board'
@@ -56,7 +57,8 @@ export function stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:boo
   // local Z points inwards
   let st=group(structure,-sin(ang)*d,0,z0-cos(ang)*d),signs=group(sc,st.position.x,0,st.position.z);st.rotation.y=signs.rotation.y=ang
   if(!dress&&side===2){
-   if(c.circuit?.site&&stop.scene!=='glass'&&stop.scene!=='hall'){
+   // Where a forecourt stands (web/arena/forecourt.ts) there is no room for the tents of before.
+   if(c.circuit?.site&&stop.scene!=='glass'&&stop.scene!=='hall'&&!courted(c.circuit.site)){
     for(const {start,finish} of enclosure(side,c.g[0].p[0]))
      marquee(st,start,finish,c.circuit.site,performanceMode,guests)
    }
