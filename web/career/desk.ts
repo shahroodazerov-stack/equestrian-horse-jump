@@ -98,6 +98,9 @@ export function desk(c:K.Career,m:Memory,o:Options={}){
   buy(i:number){const {x,facts}=act(()=>K.buy(c,i));return {done:x,facts}},
   // Half of a horse, for half of its price. K.halfOf says what that is, 0 for no.
   share(i:number){const {x,facts}=act(()=>K.share(c,i));return {done:x,facts}},
+  // The dealer takes back what he sold you. y.again holds the offer, againText of
+  // content/season-market.ts says it.
+  giveBack(){const {x,facts}=act(()=>K.giveBack(c));return {done:x,facts}},
   sell(h:number,to?:N.With['to']){const {x,facts}=act(()=>K.sell(c,h),to?{to}:{});return {done:x,facts}},
   build(id:string){const {x,facts}=act(()=>K.build(c,id));return {done:x,facts}},
   answer(yes:boolean){K.answer(c,yes)}}

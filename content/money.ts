@@ -147,6 +147,10 @@ export function journey(km:number,horses:number,air:boolean,own=0,share=1){
 // half of what it wins, and the other half for the same money later. That is how riders
 // come to horses that nobody could pay for alone. Decided.
 export const partner={rank:120,from:60000} as const
+// What a dealer gives for a horse that he sold and that jumps higher today, as a share
+// of what it is worth: more than anybody who sees it for the first time. And for one
+// with something wrong that he kept to himself, as a share of what you paid. Decided.
+export const again={grown:.95,flaw:.6,weeks:20,step:10} as const
 // A second groom starts with a month's pay in advance. Read: gehalt.
 export const hire=2300
 

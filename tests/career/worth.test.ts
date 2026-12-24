@@ -6,6 +6,7 @@ import * as K from '../../web/career'
 import * as M from '../../content/money'
 import {desk,join} from '../../web/career/desk'
 import {blank} from '../../web/career/facts'
+import {againText} from '../../content/season-market'
 import {wayName,wayText} from '../../content/season-ledger'
 import {inWeek,places} from '../../content/season-plan'
 import {stamp} from '../../web/rivals'
@@ -32,4 +33,16 @@ const known=(q:ReturnType<typeof found>,points:number)=>{for(let i=0;i<20;i++)q.
  ok.ok(!K.ways(c).some(w=>w.k==='rest'));c.cash=sum;const w=K.ways(c).find(w=>w.k==='rest')!;ok.equal(w.n,sum);for(const l of ['en','de'] as const)ok.ok(wayName.rest[l]&&!/undefined/.test(wayText('rest',w.n,own.name,l)))
  const back=K.checkedState(JSON.parse(JSON.stringify(y)));ok.deepEqual(back.half,y.half);ok.ok(K.take(c,w));ok.equal(c.cash,0);ok.equal(y.half,undefined)
 }
-console.log('Worth: a groom, half a horse, and one that is ready')
+// --- The dealer rings ----------------------------------------------------------------------------
+{
+ const go=(flaw:boolean)=>{
+  const q=found(60000),{c,y,d}=q,i=y.market.findIndex(h=>h.by?.k==='dealer'&&!h.flaw);ok.ok(i>=0);if(flaw)y.market[i].flaw={k:'shy'};ok.ok(d.buy(i).done);const h=y.horses.at(-1)!,was=h.paid;ok.equal(h.sold,h.grade)
+  for(let k=0;k<4;k++)d.endWeek();ok.equal(y.again,undefined,'Not in the first month');h.fresh=100
+  if(flaw)h.flaw!.out=1;else{h.scope=Math.max(h.scope,h.sold!+15);h.grade=h.sold!+15}
+  while(!y.again&&y.week<44){delete h.hurt;d.endWeek()}
+  const a=y.again!;ok.deepEqual([a.h,a.k],[h.id,flaw?'flaw':'grown']);for(const l of ['en','de'] as const)ok.ok(againText(a.k,h.name,'1','2',l).includes(h.name))
+  ok.deepEqual(K.checkedState(JSON.parse(JSON.stringify(y))).again,a);const cash=c.cash,more=a.n>K.saleOf(h);const out=d.giveBack();ok.ok(out.done);ok.equal(c.cash,cash+a.n);ok.equal(y.horses.length,1);ok.ok(out.facts.some(f=>f.k==='trade'&&f.what==='sold'&&f.price===a.n));ok.ok(!d.giveBack().done);return {n:a.n,was,more}
+ }
+ const grown=go(false),bad=go(true);ok.ok(grown.more&&grown.n>grown.was,'He pays more than somebody who sees it for the first time');ok.equal(bad.n,Math.round(bad.was*.6/100)*100)
+}
+console.log('Worth: a groom, half a horse, one that is ready, and the dealer rings')
