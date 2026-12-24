@@ -236,7 +236,8 @@ piece('',0)
 def shoe(fore):
     sec=m.section([0,1,0],[0,.024,0]);best=None;cx=.62 if fore else -.78
     for e in sec.discrete:
-        if e[:,2].mean()<0 and abs(e[:,0].mean()-cx)<.12:best=e
+        # In front the cut runs through the hollow of the sole as well: the longer loop is the hoof.
+        if e[:,2].mean()<0 and abs(e[:,0].mean()-cx)<.12 and (best is None or np.ptp(e[:,0])>np.ptp(best[:,0])):best=e
     e=best[:-1,[0,2]];c=e.mean(0);th=np.arctan2(e[:,1]-c[1],e[:,0]-c[0]);o=np.argsort(th);th,rr=th[o],np.hypot(*(e[o]-c).T);T=np.radians(np.linspace(-152,152,61));r=np.interp(T,np.r_[th-2*np.pi,th,th+2*np.pi],np.r_[rr,rr,rr]);r=gaussian_filter1d(r,2)
     w=np.zeros(len(JOINTS));w[J['LFFoot' if fore else 'LHFoot']]=1;web=np.interp(abs(T),[0,1.6,2.65],[.024,.022,.017]);pr=[]
     for rad_,y in (((r+.0010),.0092),((r+.0010),.0012),((r-.0002),0),((r-web*.45),0),((r-web*.5),.0030),((r-web*.62),.0030),((r-web*.68),0),((r-web),0),((r-web),.0092)):pr.append(np.stack([c[0]+rad_*np.cos(T),np.full(61,y),c[1]+rad_*np.sin(T)],1))

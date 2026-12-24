@@ -36,3 +36,5 @@ body.hc #card>*{background:#000}
 body.hc #card{outline:.13rem solid #fff}
 @media (max-width:760px),(pointer:coarse){#card{bottom:auto;top:calc(max(4vh,16px) + 3em);min-width:0;max-width:calc(100vw - 2*var(--pad))}#card .main b{font-size:2em}#card .facts{padding-left:1.4em;white-space:normal}#card.decides .facts span:first-child{font-size:1.9em}#card.decides .main b{font-size:1.6em}}
 @media (prefers-reduced-motion:reduce){#card{animation:none;transition:none}}
+/* The card is a grid when it decides something, so it has to be told that hidden is hidden. */
+#card[hidden]{display:none!important}
