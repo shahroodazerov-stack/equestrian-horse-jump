@@ -33,12 +33,14 @@ async function open(size={width:1280,height:720},more={},fresh=false){
  return p
 }
 // W makes him walk on, and into the canter he goes from both legs, for as long as somebody
-// rides him there.
+// rides him there. A lesson lasts longer: there they go on by the clock of the ride.
 async function canter(p){
  await p.keyboard.press('KeyW')
  await p.evaluate(()=>{const key=t=>dispatchEvent(new KeyboardEvent(t,{code:'Space',key:' ',bubbles:true})),pace=()=>Number(document.querySelector('#hud')?.dataset.pace)
   const legs=setInterval(()=>{if(!(pace()<5.5))return clearInterval(legs);key('keydown');setTimeout(()=>key('keyup'),160)},480)})
 }
+const legs=p=>p.evaluate(()=>{const key=t=>dispatchEvent(new KeyboardEvent(t,{code:'Space',key:' ',bubbles:true}));let on=false
+ const go=()=>{if(!document.querySelector('#hud'))return on&&key('keyup');const now=performance.now()%540<170;if(now!==on)key((on=now)?'keydown':'keyup');requestAnimationFrame(go)};go()})
 const act=(p,a)=>p.locator(`[data-act="${a}"]`).first().click()
 // The way to a page behind "Everything else". A new player has only "Ride" on
 // the first page, so there the test hangs up the line that comes later.
@@ -280,11 +282,10 @@ try{
   assert.match(await p.locator('#note').innerText(),/RT|↑/,'The prompt names the button in use')
   // Half a pull on the trigger is enough to set off in canter.
   await p.waitForFunction(()=>window.still.draws>5)
-  // In the first lesson every push of the stick is one gait: walk, trot, canter.
-  for(let k=0;k<3;k++){await p.evaluate(()=>{pad.axes[1]=-.9});await p.waitForTimeout(400);await p.evaluate(()=>{pad.axes[1]=0});await p.waitForTimeout(200)}
+  // A push of the stick makes him walk on, and A, both legs once a stride, does the rest.
+  await p.evaluate(()=>{pad.axes[1]=-.9});await p.waitForTimeout(400);await p.evaluate(()=>{pad.axes[1]=0})
+  await p.evaluate(()=>{const look=()=>{const on=performance.now()%540<170;pad.buttons[0]={pressed:on,value:+on};if(document.querySelector('#hud'))requestAnimationFrame(look)};look()})
   await p.waitForFunction(()=>Number(document.querySelector('#hud').dataset.pace)>4)
-  // A at the moment the mark shows, at every fence of the lesson.
-  await p.evaluate(()=>{const look=()=>{const on=!!document.querySelector('#cue.ready,#mark.ready');pad.buttons[0]={pressed:on,value:+on};requestAnimationFrame(look)};look()})
   // The lesson lasts a minute. The clock may run faster from here.
   await p.evaluate(()=>{window.warp=4})
   await p.locator('.stats .stat').first().waitFor();await p.evaluate(()=>{window.warp=1});assert.equal(await heading(p),'Clear')
@@ -307,7 +308,7 @@ try{
   await p.keyboard.press('Enter');await told('Walk on','The first press takes the reins')
   await p.keyboard.press('Enter');assert.ok(await p.locator('#hud').count(),'A second Enter leaves the lesson')
   await p.keyboard.press('KeyW');await told('look around','The next one is already riding')
-  assert.ok(await p.locator('#first').isVisible());assert.ok(await p.locator('#goal').isVisible())
+  assert.ok(await p.locator('#first').isVisible());await p.locator('#goal').waitFor({state:'visible',timeout:5000}) // with the next picture
   await p.keyboard.press('4');await p.waitForSelector('.home');assert.equal(await at(p),'lesson')
   await p.evaluate(()=>localStorage.getItem('last-stride-first')).then(v=>assert.equal(v,'1'))
   await p.reload();await p.waitForSelector('.home')
@@ -317,18 +318,19 @@ try{
   await p.context().close();console.log('The first minute')
  }
  if(!only||only==='lesson'){
-  // The eight lessons on the marks alone. Steering is left to the horse, so
-  // this checks the timing the marks teach. The hands never hold anything, so
-  // some lessons go back a few seconds and then let the horse do it.
+  // The first lesson on his own legs, in a beat that is only roughly the horse's. The
+  // other seven with all the help there is: the hands never hold anything.
   const p=await open()
-  await p.evaluate(()=>window.ride())
   await act(p,'lesson')
   for(let n=0;n<8;n++){
+   if(n===1){
+    await p.evaluate(()=>{const c=JSON.parse(localStorage.getItem('athens-04')||'{}');delete c.aids;localStorage.setItem('athens-04',JSON.stringify({...c,help:0}))})
+    await p.reload();await p.waitForSelector('.home');await p.evaluate(()=>window.ride());await act(p,'lesson')
+   }
    await p.waitForFunction(()=>window.still.draws>5&&document.querySelector('#hud'))
    if(await p.locator('#card').count())assert.match(await p.locator('#card').textContent(),new RegExp('Lesson '+(n+1)))
-   // In the first one a press is a gait, and the horse keeps to the track.
-   for(let k=0;k<(n?1:3);k++)await p.keyboard.press('KeyW')
-   if(n)await p.keyboard.press('KeyL')
+   await p.keyboard.press('KeyW')
+   if(!n)await legs(p)
    // It comes with the next picture, and a busy machine takes its time for one.
    await p.waitForFunction(on=>document.querySelectorAll('#goal').length===on,n<7?1:0,{timeout:5000}).catch(()=>assert.fail('The goal of lesson '+(n+1)));assert.ok(await p.locator('.strap').isVisible()===(n===7))
    await p.evaluate(()=>{window.warp=5})
