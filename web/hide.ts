@@ -444,7 +444,7 @@ export function hide(look:Horse,low:boolean,built=false,own:Marks=none,care:Read
      // dark on a buckskin, a dun or a grey, pink on a cremello and under white marks.
      {float pale_=smoothstep(.09,.24,light_)*(1.-hideHorn),damp_=smoothstep(.02,.55,hideSweat),full_=hideSweat*hideSweat;
       vec3 skin_=mix(mix(vec3(.070,.050,.041),vec3(.050,.046,.049),greyish),vec3(.300,.170,.140),max(pink_,hideWhite*(1.-greyish)));
-      vec3 clear_=mix(dye*mix(vec3(1.),sqrt(max(dye,vec3(0.))/max(.004,max(dye.r,max(dye.g,dye.b)))),.85)*mix(.72,.50,full_),skin_,(.12+.30*full_)*(1.-.5*hideClump))*(1.+.30*hideClump);
+      vec3 clear_=mix(dye*mix(vec3(1.),sqrt(max(dye,vec3(0.))/max(.004,max(dye.r,max(dye.g,dye.b)))),.85)*mix(.68,.36,full_),skin_,(.12+.30*full_)*(1.-.5*hideClump))*(1.+.30*hideClump);
       dye=mix(dye*mix(vec3(1.),mix(vec3(.66,.60,.57),vec3(.36,.305,.28),full_)*(1.+.50*hideClump),hideSweat*(1.-.35*hideWhite)),mix(dye,clear_,damp_),pale_);}
      dye=mix(dye,vec3(.30,.27,.235),salt_*.07);
      // Where rein, breastplate and girth rub, and thigh rubs thigh, it is beaten to a lather.
