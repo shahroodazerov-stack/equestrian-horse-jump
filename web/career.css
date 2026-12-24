@@ -245,8 +245,8 @@ tr.me .move{color:inherit}
 .sees{color:var(--soft);font-size:.96em}
 .talk .mine{font-size:1.06em;font-weight:500;line-height:1.38;color:var(--soft);padding-left:1.1em;border-left:2px solid var(--white);margin:.7em 0}
 .replies{display:grid;justify-items:start;gap:.15rem;margin:.7em 0 0 -.7em}
-.replies button{text-align:left;padding:.42em .7em;font-size:1.06em;font-weight:500;line-height:1.38}
-.replies button:hover,.replies button:focus-visible{background:var(--white);color:var(--ink);outline:0}
+.replies button{text-align:left;padding:.42em .7em;font-size:1.06em;font-weight:500;line-height:1.38;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.3em}
+.replies button:hover,.replies button:focus-visible{background:var(--white);color:var(--ink);outline:0;text-decoration:none}
 .quiet .says{font-size:1.1em}
 .ridefor{margin:0 0 1.2rem}
 .ridefor>div{display:grid;grid-template-columns:6em minmax(0,1fr);gap:.8em;padding:.48em 0;border-top:1px solid var(--line)}

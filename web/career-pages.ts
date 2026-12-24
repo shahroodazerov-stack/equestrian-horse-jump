@@ -361,8 +361,11 @@ export function careerPages(h:Host){
    map(plan,course,undefined,course.route,true,true)
   }
   centre(ui.querySelector('.order .me'),'.scroll')
-  h.preview(whole)
+  // On the page before the ride there is room for one thing: something to decide, somebody
+  // who speaks, or the line of this course that you know from home.
+  word=oddBox(happens('before'))||voice||(stage?'':hosts.known(t.course));h.preview(whole)
  }
+ let word=''
  const courseMoves=(c:Course)=>test(c.id).length
 
  // --- After the round -----------------------------------------------------------
@@ -713,7 +716,7 @@ export function careerPages(h:Host){
    else if(is('filter')){filter=n;calendarPage()}
    else if(is('until')){let told='';while(state().week<n&&c.season===life().season&&!state().offer)told=weekEnds()||told;const s=showOf(c.season,picked);go(s&&s.week===state().week?show:week);if(told)h.toast(told)}
    else if(is('show')){if(x.length>4){picked=x.slice(4);taking=[]}show()}
-   else if(is('say')){const html=talk.answer(n),box=ui.querySelector('.talk');if(html&&box)box.outerHTML=html;if(html)ui.querySelector('.body')!.scrollTop=0;ui.querySelector<HTMLElement>('.primary')?.focus({preventScroll:true})}
+   else if(is('say')){const html=talk.answer(n),box=ui.querySelector('.talk');if(html&&box)box.outerHTML=html;if(html)ui.querySelector('.body')?.scrollTo(0,0);ui.querySelector<HTMLElement>('.primary')?.focus({preventScroll:true})}
    else if(x==='all')everything()
    else if(x==='here'){warming=undefined;picked=y.visit?.show??picked;show()}
    else if(x==='list'||x==='short'){whole=x==='list';again2(starting)}
@@ -798,7 +801,7 @@ export function careerPages(h:Host){
   q.met=n;h.tell(tr`${n} of ${met.length} goals`,2)
  }})
  ui.addEventListener('input',e=>{const s=e.target as HTMLInputElement;if(s.id==='bid'){bid=+s.value;s.style.setProperty('--v',(100*(bid-+s.min)/Math.max(1,+s.max-+s.min)).toFixed(1)+'%');const b=ui.querySelector('[data-act=c-bid]');if(b)b.textContent=tr`Offer ${money(bid)}`;return}if(s.id!=='level')return;const n=dialled(s);if(ui.querySelector('#ridername'))draft.level=n;else if(state()){L.setLevel(life(),n);h.store()}})
- return {act,open,starting,after,
+ return {act,open,starting,after,word:()=>word,
   finished(r:Ride,c:Course,end:number){tired=end;return finished(r,c)??[]},
   // Time to beat in the round, for the strap.
   target(){const own=hosts.target();if(own!==undefined)return own;const t=life()?.state&&K.ticket(life()),l=life()?.state?.visit?.live;return t&&l&&t.cls.kind!=='phases'?K.chase(life().state!,t.cls,l,t.stage)?.time:undefined},

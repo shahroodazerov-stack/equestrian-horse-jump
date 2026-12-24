@@ -25,7 +25,7 @@ export const there:Record<'hanneke'|'tomek',Record<Seen,string[]>>={
  tomek:{
   win:['The ribbon from {city} is on {horse}’s door, and I hung it high because {he} eats them.','A man at the diesel pump had seen {horse} win in {city} and wanted a photo with {him}.','They still have our bandages in {city}, I packed too fast after the prize-giving.',
    'The list from {city} is on my fridge now, with {horse} at the top.','The neighbour brought a bucket of carrots for {horse} because of {city}.','We were home from {city} at three, and {horse} called for food before the door was open.'],
-  fell:['I trotted {horse} up this morning and {he}’s sound. How do you feel after {city}?','Your jacket from {city} is in the wash and the zip is broken, I’ll bring it to my sister.'],
+  fell:['I trotted {horse} up after {city} and {he}’s sound. Somebody should trot you up too.','Your jacket from {city} is in the wash and the zip is broken, I’ll bring it to my sister.'],
   out:['{Horse} ate everything after {city}, so {he} is not worried about it.','I checked {horse}’s back this morning because of {city}, and there’s nothing there.'],
   stop:['{Horse} stopped in {city}, so I had a look in {his} mouth this morning and it’s fine.','I took all four shoes in my hand because of that stop in {city}, they’re tight.'],
   first:['I wrote {tall} behind {horse}’s name on the board, clear in {city}.','{Horse} was clear at {tall} in {city} and drank two buckets on the way home.'],
@@ -43,7 +43,7 @@ export const beside:Record<'halvard'|'luana'|'valentin',{you:string[],they:strin
  luana:{you:['Okay, you beat me in {city}, but my horse had a cold and so did I.','I told my mother about {city} and left you out, so if she asks, you weren’t there.'],
   they:['I was in front of you in {city}, and I’m only ringing to say that.','You owe me a coffee for {city}, I was {they} and you were {nth}.']},
  valentin:{you:['You were in front of me in {city}, so I have changed the bit and one groom.','My father asked who beat me in {city}, and I had to spell your name.'],
-  they:['I finished in front of you in {city}, though {horse} was the better horse, I think.','I was {they} in {city} and you were {nth}. What do you feed {horse}?']}
+  they:['I finished in front of you in {city}, though {horse} was the better horse, I think.','I was {they} in {city} and you were {nth}. What does {horse} eat?']}
 }
 export const sunday:Record<'philippa'|'halvard'|'luana'|'valentin',Record<Sunday,string[]>>={
  philippa:{
