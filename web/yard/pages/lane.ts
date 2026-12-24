@@ -3,7 +3,7 @@
 // round, and a press sends it into the lane at once.
 import './lane.css'
 import {lane as words} from '../../../content/yard/lane'
-import {dates} from '../../../content/season-plan'
+import {dates,places} from '../../../content/season-plan'
 import {on} from '../../app/actions'
 import {low,persist,quality} from '../../app/apply'
 import {page} from '../../app/flow'
@@ -86,6 +86,10 @@ let marks_:Mark[]=[]
 function above():string{
  const old=laneOf(one!.life)?.best??0,mine=Math.max(old,s?best(s):0),next=marks_.filter(q=>q.o.key!==one!.key&&q.best>mine).at(-1)
  if(next)return mine?words.above(m(next.best),next.o.name,next.best-mine):`${m(next.best)} ${next.o.name}`
+ // Nobody in the yard is higher. Then it is the height that it has jumped clear with you, and after that what it looks good for.
+ const rode=one!.key.startsWith('box')?(career()?.state?.log??[]).filter(r=>r.o===one!.name&&!r.f&&r.n>0&&!['ride','combined','phases'].includes(r.k)&&!places[r.p]?.land&&r.h>mine).sort((a,b)=>b.h-a.h)[0]:undefined
+ if(rode)return mine?words.above(m(rode.h),words.ridden(places[rode.p]?.city??''),rode.h-mine):`${m(rode.h)} ${words.ridden(places[rode.p]?.city??'')}`
+ const goal=mine?guess(one!.life,one!.at).find(v=>v>mine):undefined;if(goal)return words.above(m(goal),words.goal(),goal-mine)
  return mine?words.free(m(mine),day(mine>old?one!.at:laneOf(one!.life)!.at)):`${words.inIt()} ${words.range(...guess(one!.life,one!.at).map(m) as [string,string])}`
 }
 const step=(k:keyof Set,name:string)=>`<span class="step"><button data-act="lane-${k}-0" aria-label="${words.less(name)}">−</button><span>${name} <b data-set="${k}">${m(set![k])}</b></span><button data-act="lane-${k}-1" aria-label="${words.more(name)}">+</button></span>`
