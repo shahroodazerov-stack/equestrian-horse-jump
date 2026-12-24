@@ -8,6 +8,7 @@ import {tr} from './text'
 import {arc,gate,length,line,type Course,type Gate,type P} from './courses'
 import {duelCourse} from './home-duel'
 import {lineCourse} from './home-line'
+import {homeRing} from './home-ring'
 import {Happens,type Assists,type Detail} from './ride-events'
 
 // oxer: height and width, with your own leg. double: one stride between two fences, with
@@ -64,7 +65,7 @@ export function homeRide(skill:Skill,tall=110):Course{
   calm:[tr`Seven short ones`,tr`24 metres between the poles. Six strides, six, seven, six, seven.`],
   line:[tr`Narrow fences`,tr`From 2.80 down to 1.80 metres. Straight, with both reins.`],
   distance:[tr`Six, five, seven`,tr`24 metres between the poles. Six strides, five, seven, five, six.`]}[skill]
- return {id:'home-'+skill+'-'+tall,name,question,mode:0,night:false,route,g,spawn:[sides[0],-54],yaw:0,len:l,limit:Math.ceil(l/3.2)}
+ return {id:'home-'+skill+'-'+tall,name,question,mode:0,...homeRing,route,g,spawn:[sides[0],-54],yaw:0,len:l,limit:Math.ceil(l/3.2)}
 }
 // The course that belongs to an id, for rides out of a save.
 // The three kinds of ring that stand at home: the trainer's, the line of the next show

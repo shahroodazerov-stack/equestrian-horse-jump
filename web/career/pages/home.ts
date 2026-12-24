@@ -40,11 +40,13 @@ const tallOf=(c:{g:{h:number}[]})=>Math.round(Math.max(...c.g.map(g=>g.h))*100)
 
 type Page={title:string,wide:boolean,facts:string,body:string,voice:string,actions:string}
 const back=()=>btn('c-tab0',tr`Back to the week`,'primary')
+// A clear round is its time alone.
+const score=([f,t]:[number,number])=>f>=99?tr`not home`:f?tr`${f} faults in ${t.toFixed(2)}`:t.toFixed(2)
 // The table of two is read by the board after the round, too (web/interface/finish.ts).
 export function duelEnd(d:Duel,o:Outcome,me:{name:string,team:string},flag:(team:string)=>string,time:(t:number)=>string):Page{
  const rows=[{place:o.won===0?2:1,name:me.name,team:me.team,horse:d.h.name,r:o.mine,you:true},{place:o.won===1?2:1,name:d.who.n,team:d.who.t,horse:d.horse,r:o.theirs,you:false}].sort((a,b)=>a.place-b.place)
  const paid=d.sum&&o.won!==2?o.won?tr`${clean(d.who.n)} pays your entry in ${d.city}, ${money(d.sum)}.`:tr`You pay the entry of ${clean(d.who.n)}, ${money(d.sum)}.`:!d.sum&&o.won!==2?o.won?tr`${clean(d.who.n)} puts the poles away.`:tr`You put the poles away.`:''
- return {title:gapOf(o),wide:false,facts:'',voice:paid?`<p class="says">${paid}</p>`:'',
+ return {title:gapOf(o),wide:false,facts:'',voice:`<p>${tr`${clean(d.who.n)} ${score(o.theirs)}, you ${score(o.mine)}.`}</p>${paid?`<p class="says">${paid}</p>`:''}`,
   body:`<div class="scroll leaders"><table><thead><tr>${['',tr`Rider`,tr`Horse`,tr`Faults`,tr`Time`].map(t=>`<th>${t}</th>`).join('')}</tr></thead><tbody>${rows.map(q=>`<tr class="${q.you?'me':''}"><td>${q.place}</td><td>${flag(q.team)}${clean(q.name)}</td><td>${clean(q.horse)}</td>${q.r[0]>=99?`<td>${tr`El.`}</td><td></td>`:`<td>${q.r[0]}</td><td>${time(q.r[1])}</td>`}</tr>`).join('')}</tbody></table></div>`,
   actions:(o.again?btn('c-homeagain',tr`Once more`,'primary')+btn('c-tab0',tr`Back to the week`,'secondary'):back())}
 }

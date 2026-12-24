@@ -11,6 +11,7 @@
 // way-3-gp3mh125x-6-9-115 is the line from gate 6 to gate 9 of that course of the
 // venue 3, at 1.15 m.
 import {tr} from './text'
+import {homeRing} from './home-ring'
 import {courseAt} from './circuit'
 import {gate,len,length,line,type Course,type Gate,type P} from './courses'
 
@@ -101,7 +102,7 @@ function make(id:string,site:number,name:string,from:number,to:number,tall:numbe
  })
  g.push(gate(route.at(-1)!,[0,-1],num+1))
  const l=length(route)
- return {id,name:tr`Line from ${titled(first.g)} to ${titled(last.g)}`,question:'',mode:0,night:false,route,g,spawn:[sides[0],-half-9],yaw:0,len:l,limit:Math.ceil(l/3.6)}
+ return {id,name:tr`Line from ${titled(first.g)} to ${titled(last.g)}`,question:'',mode:0,...homeRing,route,g,spawn:[sides[0],-half-9],yaw:0,len:l,limit:Math.ceil(l/3.6)}
 }
 const titled=(g:Gate)=>String(g.num)
 // The same fence in each of the four tries: which one of the line it is, and which try.
