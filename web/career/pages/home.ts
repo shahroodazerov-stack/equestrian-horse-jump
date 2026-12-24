@@ -31,9 +31,10 @@ export function strip(q:Strip):string{
 // One line about the one that is next, and no more.
 function about(q:Strip):string{
  const k=q.next?.k,say=k==='drill'&&q.drill?tr`${q.drill.why}. With ${q.drill.need} of ${tries} right here, expect ${lines[q.k!]}.`
-  :k==='guest'&&q.duel?[tr`One jump-off, ${q.duel.course.g.filter(g=>g.k).length} fences at ${metres(tallOf(q.duel.course))}.`,q.duel.sum?tr`The loser pays the entry in ${q.city}, ${money(q.duel.sum)}.`:tr`The loser puts the poles away.`,q.says?`${q.duel.who.n.split(' ')[0]}: ${q.says}`:''].filter(Boolean).join(' ')
+  :k==='guest'&&q.duel?[tr`One jump-off, ${q.duel.course.g.filter(g=>g.k).length} fences at ${metres(tallOf(q.duel.course))}.`,q.duel.sum?tr`The loser pays the entry in ${q.city}, ${money(q.duel.sum)}.`:tr`The loser puts the poles away.`].join(' ')
   :k==='line'&&q.line?tr`${high(told(q.line.there,q.line.line).strides)}. ${lineTries} times at ${metres(tallOf(q.line.course))}.`:''
- return say?`<p>${clean(say)}</p>`:''
+ // What the guest says stands under it, in the voice of the page and not in small print.
+ return say?`<p>${clean(say)}</p>${k==='guest'&&q.duel&&q.says?`<p class="guest"><b>${clean(q.duel.who.n.split(' ')[0])}</b> ${clean(q.says)}</p>`:''}`:''
 }
 const high=(s:string)=>s[0].toUpperCase()+s.slice(1)
 const tallOf=(c:{g:{h:number}[]})=>Math.round(Math.max(...c.g.map(g=>g.h))*100)
