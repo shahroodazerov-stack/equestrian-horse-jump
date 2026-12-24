@@ -7,7 +7,8 @@
 import type {Course} from '../../content/courses'
 import {clip} from '../mesh'
 export const arc={
- clear:2.35,     // metres of air between the lens and the top rail
+ clear:2.38,     // metres of air between the lens and the top rail
+ close:.28,      // and so much less in a combination, where the next element comes at once and it would hang high over all of them
  wings:1.05,     // an arena fence counts as at least this high, because its wings stand 1.85 m high however low the rails lie
  most:2.8,       // it never rises more than this, and comes near it slowly
  long:9,      // metres that a rise of one metre takes, on the way up and on the way down. Twice the rise takes 1.4 times as long
@@ -47,7 +48,7 @@ export function overFences(course:Course,ground:(x:number,v:number)=>number){
  // Both are one step of the ride.
  const steps:string[]=[],turn=course.g.map(g=>{const key=g.k?g.num+'.'+g.part:'gate '+g.num;if(!steps.includes(key))steps.push(key);return steps.indexOf(key)})
  // An open water has only its flags, so a little is enough.
- const fences=gates.map((g,gate)=>({gate,x:g.p[0],v:g.p[1],dx:g.d[0],dv:g.d[1],half:g.w/2,deep:g.l,top:ground(g.p[0],g.p[1])+(g.k===2?.85:course.mode===2?g.h:Math.max(arc.wings,g.h)),at:0}))
+ const fences=gates.map((g,gate)=>({gate,x:g.p[0],v:g.p[1],dx:g.d[0],dv:g.d[1],half:g.w/2,deep:g.l,top:ground(g.p[0],g.p[1])+(g.k===2?.85:course.mode===2?g.h:Math.max(arc.wings,g.h)-(g.part?arc.close:0)),at:0}))
  const join=(route:number[])=>{
   const lines:Line[]=[]
   for(const i of route){
@@ -84,6 +85,9 @@ export function overFences(course:Course,ground:(x:number,v:number)=>number){
   for(const [m,o,h] of all){const k=Math.exp((near-o)/apart);sum+=k;at+=k*m;off+=k*o;half+=k*h}
   return {at:at/sum,off:off/sum,half:half/sum}
  }
+ // The top that it has to clear there: from one fence of the line to the next. On a slope
+ // the highest one counts for all, or the lens would go up and down with the ground.
+ const crest=({list,top:most}:Line,at:number)=>{if(course.mode===2)return most;let top=list[0].top;for(let i=1;i<list.length;i++)top+=(list[i].top-list[i-1].top)*step((at-list[i-1].at-list[i-1].deep)/(list[i].at-list[i-1].at-list[i-1].deep));return top}
  // How high it is by the metres that the lens is past the first rail.
  const way=({list,down}:Line,at:number,long:number)=>{
   const end=list.at(-1)!
@@ -111,7 +115,7 @@ export function overFences(course:Course,ground:(x:number,v:number)=>number){
    // of the horse decides: he goes on evenly, while the lens swings round behind him
    // in a turn, faster than it could rise.
    const all=group.filter(l=>now>=l.first&&now-1<=l.last).map(line=>{
-    const {at,off,half}=place(line,hx,hv),up=rise(line.top),long=arc.long*far*Math.sqrt(Math.max(.25,up)),end=line.list.at(-1)!.at,room=off-half-arc.beside-.3*Math.hypot(Math.max(0,-at,at-end),4)
+    const {at,off,half}=place(line,hx,hv),up=rise(crest(line,at-arc.behind)),long=arc.long*far*Math.sqrt(Math.max(.25,rise(line.top))),end=line.list.at(-1)!.at,room=off-half-arc.beside-.3*Math.hypot(Math.max(0,-at,at-end),4)
     const stays=now-1===line.last&&line.list.at(-1)!.gate!==taken?1-step((time-since)/arc.leave):1
     return {share:stays*way(line,at-arc.behind,long)*(1-step(room/arc.out)),up}
    })
