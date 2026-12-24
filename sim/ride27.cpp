@@ -1392,8 +1392,13 @@ void weight(){
  q.grip=helps(2)?1:(s.irons==3?.1f:s.irons>0?.55f:1)*ease(.05f,.4f,s.seat);
  if(!(w.man.mass>0))rider::set(w.man);
  if(s.down>0)rider::set(w.man);else rider::step(w.man,q,m);
- // Who was thrown on to the neck pushes himself up again with both hands.
- if(s.air<0&&w.sinceSeat>.6f&&w.man.ahead>.12f&&s.down<=0)w.man.vx-=(w.man.ahead-.12f)*45*dt;
+ // Who was thrown on to the neck pushes himself up again with both hands, and who hangs beside
+ // the saddle steps into the outer stirrup and pulls himself back by the mane.
+ if(s.air<0&&s.down<=0){
+  const float side=w.man.side,out=max(0.f,fabsf(side)-.17f);
+  if(w.sinceSeat>.6f)w.man.vx-=max(0.f,w.man.ahead-.12f)*45*dt;
+  w.man.vy-=(side<0?-1.f:1.f)*min(14.f,90*out)*dt;if(out>0)w.man.vy*=1-3*dt;
+ }
  w.sat=w.man.ahead>0?w.man.ahead/.17f:w.man.ahead/.13f;
  s.weight=follow(s.weight,clamp(w.sat,-1,1),12);
  w.sinceSeat=s.air>=0?0:w.sinceSeat+dt;
@@ -1727,8 +1732,11 @@ void ride(){
  s.heat=clamp(s.heat+dt*(w.t.temper*(tune.heatHold*both+.002f)-tune.heatCool*(1-w.t.temper*.7f)*(1-.6f*both)*s.heat));
  // Strength goes with pace, with holding him together, uphill and in deep ground.
  const float lasts=1+tune.staminaTrait*(.5f-w.t.stamina)*2;
- const float work=xc?tune.tireGallop/max(60.f,s.limit)*sq(sq(s.speed/9.5f)):tune.tireCanter*sq(s.speed/6);
- s.tank=clamp(s.tank-dt*lasts*(moving?work*(1+tune.studTires*w.bites-tune.leatherLight*settings[33]+.6f*w.deep+1.4f*water+tune.tireHill*max(0.f,hill))+tune.tireFill*(hands?.8f*min(1.f,leg*1.35f)*hand:both)*(xc?.1f:1):s.speed<3?-.004f:0));
+ // On the new body it goes with what he really does: a hill, water and every new start after a
+ // hard check cost him more than an even gallop.
+ const float even=s.air<0?w.body.work/costs(9.5f):s.speed/9.5f;
+ const float work=!xc?tune.tireCanter*sq(s.speed/6):tune.tireGallop/max(60.f,s.limit)*(w.carried?sq(even):sq(sq(s.speed/9.5f)));
+ s.tank=clamp(s.tank-dt*lasts*(moving?work*(1+tune.studTires*w.bites-tune.leatherLight*settings[33]+.6f*w.deep+(xc&&w.carried?0:1.4f*water+tune.tireHill*max(0.f,hill)))+tune.tireFill*(hands?.8f*min(1.f,leg*1.35f)*hand:both)*(xc?.1f:1):s.speed<3?-.004f:0));
  s.fatigue=1-s.tank;
  if(s.tank<.22f&&!w.emptied){w.emptied=1;emit(Empty,-1,s.tank);}
 
