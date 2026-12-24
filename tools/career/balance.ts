@@ -29,7 +29,7 @@ import {skills,type Skill} from '../riding/players'
 export type Who='pace'|'beginner'|'good'|'practised'|'near'
 export const whos:Who[]=['pace','beginner','good','practised','near']
 const half=(k:'react'|'half'|'see'|'clock'|'wander'|'feel'|'forget'|'think')=>(skills.good[k]+skills.near[k])/2
-const practised:Skill={...skills.good,name:'practised',react:half('react'),half:half('half'),see:half('see'),clock:half('clock'),wander:half('wander'),feel:half('feel'),forget:half('forget'),think:half('think')}
+export const practised:Skill={...skills.good,name:'practised',react:half('react'),half:half('half'),see:half('see'),clock:half('clock'),wander:half('wander'),feel:half('feel'),forget:half('forget'),think:half('think')}
 // Metres a second more than in a quiet round. Everybody rides the clock at four
 // speeds, and the table takes the one that wins most often: a player finds it too.
 export const hurry=[0,.25,.5,.75]

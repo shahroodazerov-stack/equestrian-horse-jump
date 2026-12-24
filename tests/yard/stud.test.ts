@@ -39,10 +39,11 @@ for(const seed of [3,8,14,21]){
   for(let i=0;i<40;i++){const v=heightOf(birth(cover(sireIn(c.state!.seed,leaf.s.stallion!),moment(1,14),seed*1000+i*7919),parentOf(l,keyOf(h.id)),papers(c.state!,1)).life.cap);n++;if(v>=e.low&&v<=e.high)inside++}}}
  if(print)console.log('Of',n,'foals',Math.round(100*inside/n),'per cent ended where the page said seven in ten would. Width in cm by proof',JSON.stringify(Object.fromEntries(Object.entries(wide).map(([k,v])=>[k,mean(v).toFixed(1)]))))
  assert.ok(inside/n>.62&&inside/n<.8,'Seven in ten: '+inside/n)}
-// --- Three ways to teach ------------------------------------------------------------------------------------
+// --- Three ways to teach, here for something that goes on the skin. Which way is right
+// has depended on the lesson as well since slice 6, tests/yard/waiting.test.ts looks at all of them ------------------------------------------------------------------------------------
 {const count:Record<string,number>={},results={first:[0,0,0],last:[0,0,0]};const lives=Array.from({length:240},(_,i)=>lifeFor({id:i,look:i%6,age:3,scope:140,grade:100,sex:0,coat:'darkbay',face:'none',legs:['none','none','none','none']},9+i,moment(2,10)))
  for(const l of lives){const s=suits(l),order=(Object.keys(manners) as (keyof typeof manners)[]).sort((a,b)=>s[b]-s[a]);count[order[0]]=(count[order[0]]??0)+1;assert.ok(s[order[0]]>=.9)}
- if(print)console.log('The right way, of 240:',count);assert.ok(Object.values(count).length===3&&Object.values(count).every(n=>n>40),JSON.stringify(count))
+ if(print)console.log('The right way, of 240:',count);assert.ok(Object.values(count).length===3&&Object.values(count).every(n=>n>25),JSON.stringify(count))
  const c=found(4);let n=0;while(pasture(c).length&&n++<6)assert.equal(buyYoung(c,0),'');const at=now(c),young=shelfOf(c.state!).young;assert.ok(young.length>=3)
  for(const q of young){const k=lessonsFor(q,at)[0];if(!k)continue;const s=suits(q.life),best=(Object.values(s).sort((a,b)=>b-a))[0],r=lesson(c,q.id,k.id,best);assert.ok('went' in r&&r.went==='well',JSON.stringify(r));assert.equal(lessonsFor(q,at).length,0,'One thing a week')}
  void results;for(const v of Object.values(went))for(const f of v)assert.ok(f('Thalia').includes('Thalia'))
@@ -54,7 +55,7 @@ console.log('The stud book promises what comes, names relatives first, and every
 {
  const {readFileSync:text,readdirSync}=await import('node:fs'),shared=new Set('cover paper leather foil primary secondary link plain crumb here soft card'.split(' '))
  const general=new Set<string>();for(const dir of ['web/','web/interface/'])for(const f of readdirSync(dir).filter(f=>f.endsWith('.css')))for(const m of text(dir+f,'utf8').replace(/:(?:is|not|has|where)\([^)]*\)/g,'').matchAll(/(?:^|[},\n])\s*\.([a-z_-]+)(?=\s*[{,])/g))general.add(m[1])
- for(const f of ['stud','field']){
+ for(const f of ['stud','field','wait','hand','letter']){
   const page=text(`web/yard/pages/${f}.ts`,'utf8'),own=[...page.matchAll(/class="([a-z_ -]+)/g)].flatMap(m=>m[1].split(' ')).concat([...page.matchAll(/classList\.add\('([a-z_-]+)'/g)].map(m=>m[1])).filter(n=>n&&!shared.has(n))
   assert.deepEqual([...new Set(own)].filter(n=>general.has(n)),[],`${f}: classes that a general style catches`)
  }

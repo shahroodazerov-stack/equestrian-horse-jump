@@ -81,7 +81,7 @@ function slip(leaf:Leaf,no:string){
  const spoils=has.filter(k=>b[k]<-.4).slice(0,1),more=(['technique','strength','courage'] as Asked[]).filter(k=>!less.includes(k)&&!spoils.includes(k)).slice(0,Math.max(0,3-less.length-spoils.length)),rows=[...less,...more,...spoils].map(k=>`<li>${stroke(level(b[k]))}<b>${qualities[k]()}</b><span>${does[voice][level(b[k])]()}</span></li>`).join('')
  const e=expect(c,mare.id,leaf),one=e.beyond>0?Math.round(1/e.beyond):0,odds='odds' in leaf.o?Object.entries(leaf.o.odds as Partial<Record<Colour,number>>).filter(v=>v[1]>.03).sort((a,b)=>b[1]-a[1]).slice(0,4):[]
  const near=kin(c,mare.id,leaf.s),warn=[...near.filter(()=>leaf.o.risk.f>.03).map(k=>warns.kin(k.name,k.sire,k.dam)),...(leaf.o.risk.f>.0625?[leaf.o.risk.cost.says]:[]),...(leaf.o.risk.wffs||leaf.o.risk.frame?[warns.both()]:leaf.o.ask?[warns.untested(leaf.s.name)]:[])]
- return `<aside class="slip paper"><h4>${tr`What does he give her?`}</h4><ul class="gives">${rows}</ul>
+ return `<aside class="slip paper">${leaf.why?`<p class="why">${leaf.why}</p>`:''}<h4>${tr`What does he give her?`}</h4><ul class="gives">${rows}</ul>
  <h4>${tr`What may come out?`}</h4><p>${comes.range(e.low,e.high)} ${one&&one<41?comes.high(one):comes.none()}</p>
  ${odds.length?`<ul class="colours">${odds.map(([k,p])=>`<li><i style="background:linear-gradient(105deg,${hex(k as Colour)} 72%,${mane(k as Colour)} 73%)"></i>${colour(k)}<small>${share(p)}</small></li>`).join('')}</ul>`:`<p class="soft">${proofless()}</p>`}
  ${warn.map(w=>`<p class="warn">${w}</p>`).join('')}

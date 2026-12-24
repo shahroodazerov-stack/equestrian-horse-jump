@@ -6,7 +6,7 @@ import type {Course} from '../../content/courses'
 import type {Person} from '../crowd'
 import {rand} from '../mesh'
 import {attendance} from '../season'
-import {childrenOf,clubColour,colourFor,coolness,dressOf,guestList,railKit,seatedKit,standingKit} from './crowd-wardrobe'
+import {childrenOf,clubColour,colourFor,coolness,dressOf,guestList,pale,railKit,seatedKit,standingKit,warmth,wool} from './crowd-wardrobe'
 
 const {floor,min,max,abs,sin,cos,hypot,round,PI,atan2}=Math
 export type Guest=Person&{sheet:'seated'|'standing'|'rail',cloth:number,mirror:boolean,tilt:number,
@@ -15,10 +15,15 @@ export type Guest=Person&{sheet:'seated'|'standing'|'rail',cloth:number,mirror:b
  // Whether there is a figure to stand in for the card.
  near?:boolean,
  // Whether a head is in the way. Whoever wants to see gets up.
- behind?:boolean}
+ behind?:boolean,
+ // In the rain (crowd-rain.ts): what they wear or hold, how long they wait with it, its
+ // colour, towards whom the umbrella leans, whether they stay dry, and under whose umbrella.
+ gear?:number,wait?:number,dye?:number,shares?:number,dry?:boolean,under?:Guest,
+ // People with a job (crowd-jobs.ts): which, the figure that plays them, and where a spare rail lies.
+ job?:string,figure?:string,rail?:number}
 const place=(p:Person)=>(Math.imul(round(p.x*20),73856093)^Math.imul(round(p.y*20),19349663)^Math.imul(round(p.z*20),83492791))|0
 // Smooth noise over the ground, so that a block fills or empties as one.
-function drift(x:number,z:number,size:number){
+export function drift(x:number,z:number,size:number){
  const h=(i:number,j:number)=>{const n=sin(i*127.1+j*311.7)*43758.5453;return n-floor(n)},u=x/size,v=z/size,i=floor(u),j=floor(v),f=u-i,g=v-j,a=f*f*(3-2*f),b=g*g*(3-2*g)
  return (h(i,j)*(1-a)+h(i+1,j)*a)*(1-b)+(h(i,j+1)*(1-a)+h(i+1,j+1)*a)*b
 }
@@ -45,9 +50,10 @@ function parties(run:Person[],r:()=>number){
 }
 function draw(weights:number[],r:number){let sum=0;for(const w of weights)sum+=w;r*=sum;for(let i=0;i<weights.length;i++){r-=weights[i];if(r<=0)return i}return 0}
 
-export function invite(people:Person[],course?:Course):Guest[]{
- const cool=coolness(course),dress=dressOf(course),sold=attendance(course),out:Guest[]=[]
- const lists={seated:guestList(seatedKit,course),standing:guestList(standingKit,course),rail:guestList(railKit,course)},kits={seated:seatedKit,standing:standingKit,rail:railKit},young={seated:childrenOf(seatedKit,course),standing:[] as number[],rail:childrenOf(railKit,course)}
+// `chill` is what rain adds to the clothes of the day.
+export function invite(people:Person[],course?:Course,chill=0):Guest[]{
+ const cool=min(3,coolness(course)+chill),dress=dressOf(course),sold=attendance(course),out:Guest[]=[]
+ const lists={seated:guestList(seatedKit,course,chill),standing:guestList(standingKit,course,chill),rail:guestList(railKit,course,chill)},kits={seated:seatedKit,standing:standingKit,rail:railKit},young={seated:childrenOf(seatedKit,course,chill),standing:[] as number[],rail:childrenOf(railKit,course,chill)}
  // Everyone with a flag, a job or a fixed part keeps it, and their place.
  const free=(p:Person)=>p.who===undefined
  for(const p of people)if(!free(p)){const r=rand(place(p));out.push({...p,sheet:p.stand?'standing':'seated',cloth:p.dyed?colourFor(dress,cool,r(),r()):0xcfccc3,mirror:false,tilt:0,packed:0,sky:1})}
@@ -75,8 +81,13 @@ export function invite(people:Person[],course?:Course):Guest[]{
   // A child whose double is already here stays at home and a grown-up comes.
   const start=r(),kids=child?young[sheet].filter(i=>!double(i,p,sheet)):[];let who=kids.length?kids[floor(start*kids.length)]:draw(lists[sheet],start)
   for(let i=0;i<9&&!kids.length&&double(who,p,sheet);i++)who=draw(lists[sheet],r())
+  const kit=kits[sheet][who]??'',shy=r();let cloth=colourFor(dress,cool,shy,r());
+  // Pale sleeves run into each other and into the hands. One of them is enough for a few seats.
+  if(pale(cloth)){let next=false;for(let a=-1;a<=1&&!next;a++)for(let b=-1;b<=1&&!next;b++)for(const q of met.get('pale'+block(p.x+3*a,p.z+3*b))??[])if(hypot(q.x-p.x,q.z-p.z)<1.75){next=true;break}
+   if(next)cloth=dress.most[floor(shy*7919%1*dress.most.length)];else if(warmth[sheet].includes(who))cloth=wool(shy*3571%1)}
+  if(pale(cloth)){const k='pale'+block(p.x,p.z),l=met.get(k);if(l)l.push(p);else met.set(k,[p])}
   const key=sheet+block(p.x,p.z),here=met.get(key),me={...p,who};if(here)here.push(me);else met.set(key,[me])
-  const kit=kits[sheet][who]??'';let cloth=colourFor(dress,cool,r(),r());if(kit.includes('G'))cloth=[0xdedbd2,0xdedbd2,0xd3cdbd,0xb9b2a4][floor(4*r())]
+  if(kit.includes('G'))cloth=[0xdedbd2,0xdedbd2,0xd3cdbd,0xb9b2a4][floor(4*r())]
   return {...p,who,sheet,cloth,mirror:r()<.5,tilt:(r()-.5)*.09,size:(.945+.115*r())*(kit.includes('K')?.84+.2*r():1),packed:0,sky:1}
  }
  groups.forEach((g,i)=>{
@@ -84,7 +95,7 @@ export function invite(people:Person[],course?:Course):Guest[]{
   const n=g.people.length,r=rand(place(g.people[0])^5077),alike=r()<.30?[r(),r()]:undefined,lean=(r()-.5)*.5,adults=g.kind==='family'?max(1,n-1-(n>3?1:0)):n
   g.people.forEach((p,k)=>{
    const c=club(p),q=guest(p,'seated',r,g.kind==='family'&&k>0&&k<=n-adults||!!c?.young&&r()<.4),kit=seatedKit[q.who!]
-   if(alike&&!kit.includes('G')&&r()<.6)q.cloth=colourFor(dress,cool,alike[0],alike[1])
+   if(alike&&!kit.includes('G')&&r()<.6){const same=colourFor(dress,cool,alike[0],alike[1]);if(!pale(same))q.cloth=same}
    if(c&&!kit.includes('F')&&!kit.includes('G')&&r()<.86)q.cloth=c.colour
    // Knees go where there is room. People who know each other turn and lean in.
    const e=n>1?(k<(n-1)/2?1:k>(n-1)/2?-1:0):0,near=g.kind==='two'?1:.6,s=sin(p.yaw),w=cos(p.yaw),dx=e*.045*near+(r()-.5)*.07,dz=(r()-.5)*.09

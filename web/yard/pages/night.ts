@@ -33,7 +33,7 @@ import {way} from './ways'
 
 const career=()=>app.disk?.career
 // Whoever has no name yet. The youngest first.
-const nameless=()=>{const c=career();return c?.state?[...shelfOf(c.state).young].reverse().find(q=>!q.name&&!q.paid):undefined}
+const nameless=()=>{const c=career();return c?.state?[...shelfOf(c.state).young].reverse().find(q=>!q.name&&!q.paid&&!q.miss):undefined}
 let foal:Young|undefined,from='yard',set:Stage|undefined,play:Night|undefined,hands:Input|undefined,hear:Ears|undefined,turn=0,running=false,showing=false,clock=0,mode:'watch'|'name'|'after'='watch',rubbed=false,steer:typeof input.steerCam|undefined,acts:typeof input.action|undefined,timers:number[]=[],dam='',given='',first=true
 const later=(ms:number,f:()=>void)=>{const t=turn;timers.push(window.setTimeout(()=>{if(t===turn&&app.screen==='night')f()},ms))}
 
