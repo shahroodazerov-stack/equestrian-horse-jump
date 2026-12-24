@@ -554,10 +554,32 @@ const gradeShader=`
  varying vec2 at;varying float iris;
  uniform float contrast,colour,fill,leaf;uniform vec2 punch;uniform vec4 shade;uniform vec3 balance;
  uniform sampler2D src,glow;
- uniform float exposure,aspect,overlay;
+ uniform float exposure,aspect,overlay;uniform vec4 glass;
  ${filmCurve}
+ float dice(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+ // Drops on the front of the lens, small ones that sit and a few that slide. Each
+ // is a lens of its own that turns the picture over, far out of focus. Gives how
+ // far to look aside, and how much of the pixel lies under water.
+ vec3 beads(vec2 uv){
+  // They slide down and lean with the wind.
+  vec3 sum=vec3(0.);vec2 p=uv*vec2(aspect,1.);p.x-=p.y*glass.z*.03;
+  for(int k=0;k<2;k++){
+   float n=k==0?6.5:2.7,own=glass.w*7.+float(k)*31.;vec2 g=p*n+own;
+   if(k==1){float col=floor(g.x);g.y+=glass.y*(.05+.16*dice(vec2(col,own)))+.12*sin(glass.y*.9+col*2.);}
+   vec2 c=floor(g);float beat=glass.y*(k==0?.05:.03)+dice(c+3.1)*11.,age=fract(beat);c+=floor(beat)*vec2(17.,5.);
+   // Fewer towards the middle, where the horse is.
+   vec2 out_=uv-.5;if(dice(c)>glass.x*(k==0?.42:.34)*smoothstep(.05,.30,dot(out_,out_)))continue;
+   float r=mix(.07,.22,pow(dice(c+7.7),1.6))*smoothstep(0.,.03,age)*smoothstep(1.,.86,age);
+   vec2 o=fract(g)-.5-(vec2(dice(c+1.3),dice(c+5.9))-.5)*.36;o.x+=.06*r*sin(o.y*23.);o.y*=k==0?.92:.72;
+   float d=length(o)/max(r,1e-4);if(d>=1.)continue;
+   float m=smoothstep(1.,.45,d);
+   if(m>sum.z)sum=vec3(-o/n*vec2(1./aspect,1.)*(3.+2.*d*d),m);
+  }
+  return sum;
+ }
  void main(){
-  vec2 q=at-.5;
+  vec2 q=at-.5;vec3 wet=vec3(0.);
+  if(glass.x>0.&&overlay<.5)wet=beads(at);
   // Residual lateral colour of a long zoom, zero on the axis.
   float edge=dot(q,q);
   vec4 c=texture2D(src,at);
@@ -569,6 +591,7 @@ const gradeShader=`
   float alpha=1.;
   if(overlay>.5){alpha=min(1.,c.a*2.);c.rgb/=max(alpha,.001);}
   else c.rgb=mix(c.rgb,texture2D(glow,at).rgb,.055);
+  if(wet.z>0.)c.rgb=mix(c.rgb,textureLod(glow,clamp(at+wet.xy,.01,.99),0.).rgb*mix(.72,1.12,wet.z),wet.z*.86);
   vec2 r=q*vec2(aspect,1.)/length(vec2(aspect,1.));
   float fall=1./(1.+.72*dot(r,r));
   if(overlay<.5)c.rgb*=fall*fall;
@@ -677,7 +700,7 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
  const shutter=make(shutterShader,{travel:{value:travel}},{LONGEST:'26.'})
  const settle=steady?make(settleShader,{past:{value:null},shake:{value:new T.Vector2()},moves:{value:null},before:{value:new T.Matrix4()},gain:{value:1},keep:{value:0}}):undefined
  const down=make(downShader,{}),up=make(upShader,{wide:{value:null},share:{value:.5}})
- const grade=make(gradeShader,{glow:{value:null},exposure:{value:1},aspect:{value:1},overlay:{value:0},meter:{value:null},contrast:{value:1},colour:{value:1},punch:{value:new T.Vector2()},fill:{value:0},leaf:{value:0},shade:{value:new T.Vector4()},balance:{value:new T.Vector3(1.045,1,.945)}},{RICH:Number(rich),WHOLE:float?'1.':'2.55'})
+ const grade=make(gradeShader,{glow:{value:null},exposure:{value:1},aspect:{value:1},overlay:{value:0},meter:{value:null},contrast:{value:1},colour:{value:1},punch:{value:new T.Vector2()},fill:{value:0},leaf:{value:0},shade:{value:new T.Vector4()},balance:{value:new T.Vector3(1.045,1,.945)},glass:{value:new T.Vector4()}},{RICH:Number(rich),WHOLE:float?'1.':'2.55'})
  grade.vertexShader=openShader
  // Bytes are too coarse to creep towards a goal. There the iris answers at once.
  const iris=make(irisShader,{glow:{value:null},past:{value:null},exposure:{value:1},fixed_:{value:0},pace:{value:new T.Vector2(1,1)}},{KEY:'.43',WHOLE:float?'1.':'2.55'})
@@ -822,6 +845,14 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
      run(up,rise[i]);source=rise[i]
     }
     grade.uniforms.glow.value=source.texture
+    const u=iris.uniforms,dt=shot.dt??0,from=opening[turned%2],to=opening[++turned%2]
+    u.glow.value=source.texture;u.past.value=from.texture
+    u.exposure.value=(world.userData.exposure??1)*(shot.exposure??1)
+    // In a studio the lens stays put, so that a black coat stays black.
+    u.fixed_.value=Number(!!world.userData.studio)
+    if(jumped||!float||dt<=0)u.pace.value.set(1,1)
+    else u.pace.value.set(1-Math.exp(-dt/irisTime.open),1-Math.exp(-dt/irisTime.close))
+    run(iris,to);grade.uniforms.meter.value=to.texture
    }
    grade.uniforms.src.value=image.texture
    grade.uniforms.exposure.value=(world.userData.exposure??1)*(shot.exposure??1)
@@ -830,6 +861,7 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
    const mood=world.userData.mood as Mood|undefined,g=grade.uniforms
    g.contrast.value=look.contrast*(mood?.contrast??1);g.colour.value=look.colour*(mood?.colour??1);g.punch.value.fromArray(mood?.punch??(world.userData.punch as number[]|undefined)??[0,0])
    g.fill.value=mood?.fill??0;g.leaf.value=mood?.leaf??0;g.shade.value.set(mood?.calm??0,mood?.cool??0,0,Number(!!mood));g.balance.value.fromArray(mood?.balance??warm).multiplyScalar(mood?.open??1)
+   if(fall)g.glass.value.copy(fall.glass);else g.glass.value.set(0,0,0,0)
    run(grade,picture)
    finish.uniforms.src.value=picture.texture;texel(finish,picture)
    run(finish,null)
@@ -842,16 +874,10 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
  // beams, the pass that follows the limbs. Otherwise they come during the ride.
  render.warm=()=>{
   for(const m of materials){tri.material=m;renderer.setRenderTarget(m===finish?null:m===grade?picture:full[0]);renderer.compile(scene,cam)}
-    const u=iris.uniforms,dt=shot.dt??0,from=opening[turned%2],to=opening[++turned%2]
-    u.glow.value=source.texture;u.past.value=from.texture
-    u.exposure.value=(world.userData.exposure??1)*(shot.exposure??1)
-    // In a studio the lens stays put, so that a black coat stays black.
-    u.fixed_.value=Number(!!world.userData.studio)
-    if(jumped||!float||dt<=0)u.pace.value.set(1,1)
-    else u.pace.value.set(1-Math.exp(-dt/irisTime.open),1-Math.exp(-dt/irisTime.close))
-    run(iris,to);grade.uniforms.meter.value=to.texture
   limbs?.warm(renderer);renderer.setRenderTarget(null)
  }
+ // What the iris is open and what the meter asks for, for the tools.
+ render.iris=()=>{const p=new Float32Array(4);renderer.readRenderTargetPixels(opening[turned%2],0,0,1,1,p);return [p[0],p[1]]}
  render.dispose=()=>{limbs?.release();limbs?.field.dispose();for(const t of targets)t.dispose();for(const m of materials)m.dispose();depth.dispose();geo.dispose()}
  return render
 }
@@ -874,5 +900,3 @@ export function subject(root:T.Object3D){
    if(!m.defines||!('SUBJECT' in m.defines)){m.defines={...m.defines,SUBJECT:''};m.needsUpdate=true}
  })
 }
- // What the iris is open and what the meter asks for, for the tools.
- render.iris=()=>{const p=new Float32Array(4);renderer.readRenderTargetPixels(opening[turned%2],0,0,1,1,p);return [p[0],p[1]]}

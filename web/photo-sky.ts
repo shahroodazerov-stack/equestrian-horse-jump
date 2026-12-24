@@ -186,8 +186,13 @@ export function skyDome(p:Plate,sun:T.Vector3,rig:Rig){
  return mat
 }
 
-const plateMap=(p:Plate)=>{
- const map=new T.Texture(p.image)
+// The dome and the air before the hills show the same sky, so they share one
+// picture on the card. Both leave with the venue, and the next one that needs
+// the picture sends it to the card again.
+const shown=new WeakMap<HTMLImageElement,T.Texture>()
+export const plateMap=(p:Plate)=>{
+ const was=shown.get(p.image);if(was)return was
+ const map=new T.Texture(p.image);shown.set(p.image,map)
  map.colorSpace=T.NoColorSpace;map.wrapS=T.RepeatWrapping;map.wrapT=T.ClampToEdgeWrapping
  map.minFilter=T.LinearFilter;map.magFilter=T.LinearFilter;map.generateMipmaps=false;map.needsUpdate=true
  return map

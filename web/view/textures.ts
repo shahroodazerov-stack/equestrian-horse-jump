@@ -63,10 +63,15 @@ async function compressed(name:string,w:Want){
  return t as T.Texture
 }
 export async function picture(name:string,w:Want={}):Promise<T.Texture>{
- let t:T.Texture|undefined
- if(packed[name]&&!compare.off)try{t=await compressed(name,w)}catch(e){console.warn(name+'.ktx2: '+(e instanceof Error?e.message:e))}
+ let t:T.Texture|undefined,img:HTMLImageElement|undefined
+ const small=!!packed[name]&&!compare.off,webp=async()=>{const i=new Image();i.src='./'+name+'.webp';await i.decode();return i}
+ // Only the renderer of the game knows what the card can read. A page without
+ // one takes the WebP and never opens a second renderer beside the first, except
+ // where the compressed file is all there is.
+ if(small&&!known)try{img=await webp()}catch{/* the packed game has no WebP of it */}
+ if(small&&!img)try{t=await compressed(name,w)}catch(e){console.warn(name+'.ktx2: '+(e instanceof Error?e.message:e))}
  if(!t){
-  const img=new Image();img.src='./'+name+'.webp';await img.decode()
+  img??=await webp()
   t=w.layers?cut(img,w.layers):new T.Texture(img);t.flipY=w.up!==false&&!w.layers
   t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true
  }
