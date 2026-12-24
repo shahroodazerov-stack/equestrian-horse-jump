@@ -201,6 +201,8 @@ export class Run{
      }
     }
     if(e.type===4&&this.course.mode===2)e.workload=s[12]
+    // Where the horse was when the rider left it: place, heading, speed, height, stride, lead.
+    if(e.type===30)e.approach=[s[1],s[2],s[3],s[4],s[33],s[7],s[8]]
     rec.events.push(e)
    }
    onEvent?.(e)

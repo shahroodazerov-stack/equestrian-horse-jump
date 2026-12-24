@@ -81,7 +81,8 @@ export function ridden(m:Mood,t:number,seed:number,s:Float32Array,w:number){
 }
 // All of it for one moment of a ride, from its events and the clock alone. Nothing is
 // remembered between two pictures, so forwards, backwards and slowly give the same horse.
-export function follow(way:Way,{events,c,version}:Rode,s:Float32Array,clock=s[0]/120){
+export function follow(way:Way,ride:Rode,s:Float32Array,clock=s[0]/120){
+ const {events,c,version}=ride;way.told=ride
  way.form=version<22?good:formAt(events,s[0],i=>c.g[i]?.h??1,s[St.Tank])
  way.mood=moodAt(events,s[0],s,version,clock,(m,free)=>{ridden(m,clock,way.seed??0,s,free)})
 }

@@ -13,7 +13,9 @@ export type Guest=Person&{sheet:'seated'|'standing'|'rail',cloth:number,mirror:b
  // Neighbours in front and beside, from 0 to 1, and how much sky is above.
  packed:number,sky:number,
  // Whether there is a figure to stand in for the card.
- near?:boolean}
+ near?:boolean,
+ // Whether a head is in the way. Whoever wants to see gets up.
+ behind?:boolean}
 const place=(p:Person)=>(Math.imul(round(p.x*20),73856093)^Math.imul(round(p.y*20),19349663)^Math.imul(round(p.z*20),83492791))|0
 // Smooth noise over the ground, so that a block fills or empties as one.
 function drift(x:number,z:number,size:number){
@@ -167,11 +169,11 @@ export function crush(list:Guest[]){
  const cells=new Map<string,Guest[]>(),at=(x:number,z:number)=>floor(x)+','+floor(z)
  for(const p of list){const k=at(p.x,p.z),l=cells.get(k);if(l)l.push(p);else cells.set(k,[p])}
  for(const p of list){
-  let front=0,beside=0;const s=sin(p.yaw),c=cos(p.yaw)
+  let front=0,beside=0,hidden=false;const s=sin(p.yaw),c=cos(p.yaw)
   for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(const q of cells.get(at(p.x+a,p.z+b))??[]){
    if(q===p)continue;const dx=q.x-p.x,dz=q.z-p.z,f=dx*s+dz*c,l=abs(dx*c-dz*s),dy=q.y-p.y
-   if(f>.35&&f<1.35&&l<.75&&dy<.1&&dy>-.75)front+=1-l*.8;else if(abs(f)<=.35&&l<.95&&abs(dy)<.2)beside+=1
+   if(f>.35&&f<1.35&&l<.75&&dy<.1&&dy>-.75){front+=1-l*.8;if(p.sheet==='seated'&&dy<-.1)hidden=true}else if(abs(f)<=.35&&l<.95&&abs(dy)<.2)beside+=1
   }
-  p.packed=min(1,.52*min(1,front)+.24*min(2,beside))
+  p.behind=hidden;p.packed=min(1,.52*min(1,front)+.24*min(2,beside))
  }
 }
