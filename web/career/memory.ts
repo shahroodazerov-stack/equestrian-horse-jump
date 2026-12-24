@@ -271,6 +271,7 @@ const fine:Record<Fact['k'],(f:any)=>boolean>={
  warm:f=>text(f.place)&&!!places[f.place]&&int(f.h)&&int(f.of,0,9)&&int(f.n,0,f.of),found:f=>int(f.h)&&text(f.what),off:f=>text(f.what)&&int(f.weeks,0,99),
  wish:f=>one('federation','owner','sponsor')(f.who)&&text(f.what)&&int(f.ok,0,1)&&maybe(f.h,v=>int(v)),
  drill:f=>int(f.h)&&text(f.what)&&int(f.n,0,99)&&int(f.need,1,99)&&int(f.ok,0,1),
+ call:f=>text(f.who)&&one('took','let','kept','lost','sold','bought')(f.did)&&maybe(f.h,v=>int(v)),
  odd:f=>text(f.place)&&!!places[f.place]&&text(f.what)&&int(f.did,0,9)&&maybe(f.who,v=>int(v,1))&&maybe(f.h,v=>int(v))
 }
 // What is broken is left out. A bad line in a diary does not cost the diary.

@@ -6,8 +6,8 @@ import {harrow} from './harrow'
 // Each hoof keeps a little of the footing at the toe and quarters. The
 // history comes from accepted dry contacts, including after seeking.
 // The hide shader places the film where the horn meets the ground.
-export function deposit(film:{soil:T.Vector4,bed:T.Color},sand:boolean,site:number){
- const {red,green,blue,damp}=harrow(site)
+export function deposit(film:{soil:T.Vector4,bed:T.Color},sand:boolean,site:number,home=false){
+ const {red,green,blue,damp}=harrow(site,home)
  if(sand)film.bed.setRGB(red/255,green/255,blue/255,T.SRGBColorSpace).multiplyScalar(.69-.26*damp)
  else film.bed.set(0x694f32)
  return (marks:Impression[],tick:number)=>{

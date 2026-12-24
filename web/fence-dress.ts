@@ -7,6 +7,7 @@ import {inWater,themeOf} from '../content/country'
 import {Kit,L,lathe,houseMaterial,type C,type P} from './wild-houses'
 import type {Relief} from './wild-relief'
 import {landmarks} from './nature/landmarks'
+import {breadth,builtGround} from './nature/ground-steps'
 
 const iron:C=[.055,.050,.048],oak:C=[.225,.130,.065],old:C=[.235,.205,.165],straw:C=[.50,.375,.170],rope:C=[.40,.30,.17]
 type Put=(k:Kit,x:number,y:number,z:number,turn:number,r:()=>number)=>void
@@ -74,7 +75,7 @@ type Bloom=Parameters<typeof sow>[5]
 const beds:Record<string,readonly Bloom[]>={alps:[['yellow','white'],['violet','white'],['white','yellow'],['violet','lilac']],jungle:[['pink','violet'],['orange','red'],['rose','pink'],['red','yellow']],shore:[['white','lilac'],['pink','white'],['violet','white'],['white','yellow']],autumn:[['orange','yellow'],['red','orange'],['apricot','orange'],['yellow','apricot']],blossom:[['pink','white'],['rose','pink'],['white','pink'],['pink','lilac']],lavender:[['violet','lilac'],['lilac','violet'],['violet','violet'],['red','pink']],heather:[['violet','lilac'],['lilac','pink'],['violet','rose'],['lilac','white']],bluegrass:[['red','red'],['white','violet'],['red','white'],['rose','red']]}
 export function dressFences(root:T.Group,r:Relief,low:boolean){
  const {c}=r,land=c.land!,own=sets[land];if(!own)return
- landmarks(root,r,low)
+ builtGround(root,r,low);landmarks(root,r,low)
  const hold=new T.Vector3();let skin:T.Material|undefined
  for(const g of c.g){
   if(!g.num||g===c.g.at(-1))continue
@@ -82,7 +83,7 @@ export function dressFences(root:T.Group,r:Relief,low:boolean){
   const wet=c.fords?.includes(g.num),q=rand(g.num*7919+31),items=own[themeOf(c,g)],turn=Math.atan2(-g.d[0],g.d[1]),cs=Math.cos(turn),sn=Math.sin(turn),colours=beds[land]
   const world=(x:number,z:number)=>[g.p[0]+x*cs+z*sn,-g.p[1]-x*sn+z*cs] as const
   for(const side of [-1,1]){
-   const edge=g.w/2+.30
+   const edge=Math.max(g.w/2+.30,breadth(c,g))
    // The wings stand beside the flags. What the place is known for lies in front of them.
    // A narrow fence keeps the way past it open, and only the first of a combination is dressed.
    const slim=g.w<4;if(!wet&&land!=='autumn'&&!g.alt&&g.part<2){for(const [put,out,back,spin,up=0] of items){

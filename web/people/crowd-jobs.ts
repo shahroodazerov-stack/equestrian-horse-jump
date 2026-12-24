@@ -8,7 +8,7 @@ import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import type {Course} from '../../content/courses'
 import {stops} from '../../content/circuit'
 import {cast,type Person} from '../crowd'
-import {staysHere} from '../venue/one-ring'
+import {peopleAtHome} from '../home/people'
 import {entryOf} from '../arena/entry'
 import type {Bearing,Nature} from './crowd-acting'
 import {sitsUp,type Mood} from './crowd-mood'
@@ -18,7 +18,7 @@ import {atGate} from './cast-gate'
 
 const {abs,atan2,cos,floor,hypot,max,min,sin,PI}=Math
 const clip=(x:number)=>x<=0?0:x>=1?1:x,ease=(x:number)=>{const k=clip(x);return k*k*(3-2*k)},swell=(t:number,end:number,rise:number,fall:number)=>t<=0||t>=end?0:ease(t/rise)*ease((end-t)/fall)
-export type Job='groom'|'vet'|'builder'|'crew'|'hand'|'press'|'kneels'|'steward'|Star
+export type Job='trainer'|'groom'|'vet'|'builder'|'crew'|'hand'|'press'|'kneels'|'steward'|Star
 type Disc={x:number,z:number,r:number}
 // Ground where somebody may stay during a ride: off the way of the horses, off the
 // take-off and the landing of every fence, clear of what stands in the ring.
@@ -37,9 +37,8 @@ export function freeGround(c:Course,things:readonly Disc[]=[]){
 }
 const worker=(x:number,z:number,yaw:number,job:Job,figure:string,who:number,phase:number,more:Partial<Guest>={}):Guest=>({x,y:0,z,yaw,size:1,phase,shade:1,stand:true,who,follow:1.15,sheet:'standing',cloth:0xcfccc3,mirror:false,tilt:0,packed:0,sky:1,job,figure,...more})
 export function atWork(c:Course|undefined,things:readonly Disc[]=[]):Guest[]{
- // In the ring of the lessons the next course is built in a moment, and whoever sat
- // beside a fence would then stand in the way of the horse.
- if(!c||c.mode!==0&&c.mode!==3||!c.g.length||!c.route.length||staysHere(c))return []
+ if(c?.home)return peopleAtHome(c)
+ if(!c||c.mode!==0&&c.mode!==3||!c.g.length||!c.route.length)return []
  const out:Guest[]=[],free=freeGround(c,things),gate=entryOf(c),taken=(x:number,z:number,far:number)=>out.some(o=>hypot(o.x-x,o.z-z)<far)
  // At the gate: a groom, the vet, and whoever of the story has come along.
  for(const p of atGate(c,things)){
@@ -101,7 +100,7 @@ export function trade(poses:string[]){
   // Between two jumps people shift their weight. In the approach nobody does.
   const u=now/(13+8*h[4])+h[5]*9,k=floor(u),turn=(q:number)=>{const x=sin(q*12.9898+g.phase*78.233)*43758.5453;return x-floor(x)},f=ease((u-k)*(13+8*h[4])/1.4),alt=job==='crew'?0:.0+(turn(k-1)<.42?1-f:0)+(turn(k)<.42?f:0)
   if(job==='groom')over(o,N.watched,min(1,alt+.9*ease((m.hush-.55)/.3)))
-  else if(job==='builder')over(o,N.watched,alt*.95);else if(job==='vet'&&g.has!=='case')over(o,N.sfold,alt);else if(job==='hand')over(o,N.sfold,alt)
+  else if(job==='builder')over(o,N.watched,alt*.95);else if(job==='trainer'||job==='vet'&&g.has!=='case')over(o,N.sfold,alt);else if(job==='hand')over(o,N.sfold,alt)
   if(job==='groom'){
    // Rides every stride along, and holds the breath with the horse in the air.
    o.lean=-.045*m.hush-.05*m.breath;o.lift=.7*m.breath

@@ -91,7 +91,7 @@ export function learned(c:K.Career,l:Lang=T.tongue()):(T.Lesson&{say:string,i:nu
  const o=here(c);if(!o)return
  const {v,s,list}=o,i=v.done.findIndex(d=>d);if(i<0||['ride','combined','bars'].includes(list[i].kind))return
  const may=K.mayRide(c,s,list),big=W.bigOf(list,q=>q>i&&may(q)),q=W.lesson(courseOf(s,v.season,list[i],0),v.done[i]!.falls[0],v.done[i]!.rows.length-1,big>i?{course:courseOf(s,v.season,list[big],0),day:list[big].day}:undefined)
- return q&&{...q,say:T.lessonText(q,l),i}
+ return q&&{...q,say:T.lessonText(q,l,list[v.next]?.day),i}
 }
 export type Start={at:number,of:number,q:number,say:string}
 export function startOf(c:K.Career,l:Lang=T.tongue()):Start|undefined{

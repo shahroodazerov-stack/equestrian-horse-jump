@@ -23,12 +23,17 @@ constexpr float cupHalf=.037f,wire=.003f; // a cup is 74 mm long
 // safety cup lets go at about 140 kg downwards. The rest is measured against rides
 // in tests/physics or set by judgement, and says so.
 struct Rail{float y,z,half,mass,cup;int plane,flat;float tall,thick;}; // half: half its length. flat 1: a plank, `tall` high
+struct Board{float y,tall,thick,mass;};   // y: its middle
 struct Plan{int rails;float width;Rail rail[most_rails];float top;     // width: between the uprights. top: how high they stand
  float wall,wallZ,wallDeep;                                            // what stands on the ground under the poles
  float depth;                                                          // of a spread, 0 for an upright
  float bounce,rub,roll;                                                // of the ground
 };
 struct Knock{float x,z,speed,mass;int what,with;}; // what: a rail. with: a rail, 20 ground, 21 cup, 22 upright, 23 wall, 30+ a leg
+// A wing stands on its feet and is not fixed to the ground. What a pole or its cup gives it
+// tips it over one edge of the feet, and it falls back and rocks. It gives nothing back to
+// the pole: it weighs far more, and so a fence that nobody has touched stays exact.
+struct Wing{float tilt,spin;};            // radians the way the horse goes, and radians a second
 struct Fence{
  Plan plan;Body rail[most_rails],leg_[legs],still;
  V to[legs],up[legs];float legMass[legs];int on[legs],met[legs]; // met: ticks for which a leg is still behind its way after a blow
@@ -38,9 +43,29 @@ struct Fence{
  int quiet[most_rails];    // ticks since the ear heard of it
  Knock knocks[ear];int knocked;
  V press[most_rails];      // what the legs gave each rail in this tick, kg m/s
+ Wing wing[posts];         // left and right of the front, then of the back
 };
 constexpr float muscle=420;               // newtons with which a horse brings a leg back onto its way. Judgement
 constexpr float hoofRound=.045f,cannon=.30f,slack=.011f;
+
+constexpr float wingMass=38,wingFoot=.30f,wingHigh=.72f,wingMost=.14f; // kg, m to the edge of the foot and to its middle. Judgement
+constexpr float wingRound=wingMass*(1.33f*wingHigh*wingHigh+wingFoot*wingFoot);
+// `turn`: how much the blows of this step want to turn it, kg m2/s.
+inline void rock(Wing&w,float turn){
+ const float back=wingMass*gravity*h;
+ if(w.tilt==0&&w.spin==0){
+  // It stands until something lifts one edge.
+  const float free=positive(turn)-back*wingFoot;if(free<=0)return;
+  w.spin=(turn<0?-free:free)/wingRound;
+ }else{
+  const float side=w.tilt!=0?w.tilt:w.spin;
+  w.spin+=(turn-(side<0?-1.f:1.f)*back*(wingFoot-wingHigh*positive(w.tilt)))/wingRound;
+ }
+ const float was=w.tilt;w.tilt=within(was+w.spin*h,-wingMost,wingMost);
+ // The other edge comes down: a part of the turn goes on over it, until it is not worth it.
+ if(was*w.tilt<0||(was!=0&&w.tilt==0)){w.spin*=.52f;w.tilt=0;if(positive(w.spin)<.045f)w.spin=0;else w.tilt=w.spin*h;}
+ if(positive(w.tilt)>=wingMost)w.spin=0;
+}
 
 inline V cupAt(const Fence&f,int e,int side){const Rail&r=f.plan.rail[e];return {side*(f.plan.width*.5f+.027f),r.y,r.z};}
 inline void set(Fence&f,const Plan&p){
@@ -190,6 +215,13 @@ inline void step(Fence&f){
   for(int i=0;i<legs;i++)if(f.on[i])move(f.leg_[i],h);
   for(int j=0;j<4;j++)for(int i=0;i<heap.n;i++)solve(heap.c[j&1?heap.n-1-i:i],k,h,false);
   for(int j=0;j<4;j++)for(int i=0;i<heap.n;i++)rebound(heap.c[j&1?heap.n-1-i:i]);
+  float turn[posts]={};
+  for(int i=0;i<heap.n;i++){
+   const Touch&c=heap.c[i];if(c.with!=21&&c.with!=22)continue;
+   const float z=c.n.z*c.jn+c.t.z*c.jt+c.s.z*c.js;
+   turn[(c.p.x>0?1:0)+(f.plan.depth>0&&c.p.z>f.plan.depth*.5f?2:0)]-=z*c.p.y;
+  }
+  for(int j=0;j<(f.plan.depth>0?4:2);j++)rock(f.wing[j],turn[j]);
   for(int i=0;i<heap.n;i++){
    const Touch&c=heap.c[i];
    if(c.with>=30&&c.jn>0){f.met[c.with-30]=6;f.press[c.who]=f.press[c.who]+c.n*c.jn+c.t*c.jt+c.s*c.js;}
@@ -204,6 +236,7 @@ inline void step(Fence&f){
   }
  }
  float fast=0;for(int e=0;e<f.plan.rails;e++)fast=most(fast,most(size(f.rail[e].v),size(f.rail[e].w)*f.plan.rail[e].half*.5f+positive(dot(f.rail[e].w,turned(f.rail[e].q,{1,0,0})))*R));
+ for(const Wing&w:f.wing)if(w.tilt!=0||w.spin!=0)fast=1;
  f.awake=1;f.calm=fast<.035f?f.calm+dt:0;
  if(f.calm>.25f&&!near){f.awake=0;f.calm=0;for(int e=0;e<f.plan.rails;e++)f.rail[e].v=f.rail[e].w={0,0,0};}
 }

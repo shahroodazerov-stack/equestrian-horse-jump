@@ -2,7 +2,7 @@
 // exactly the ground of the simulation. From there it eases into hills, a
 // river bed, a lake or dunes. One grid serves drawing, planting and water.
 import * as T from 'three'
-import {suggested,terrain,len,type Course,type P} from '../content/courses'
+import {groundAt,stepsAt,suggested,terrain,len,type Course,type P} from '../content/courses'
 import {riverOf,tide,inWater} from '../content/country'
 import {biomes,type Biome} from './wild-lands'
 import {kept} from './nature/apron'
@@ -100,16 +100,20 @@ export function relief(c:Course):Relief|undefined{
   h[n]=y
  }
  const sample=(a:Float32Array,x:number,v:number)=>{const u=Math.min(nx-1.001,Math.max(0,(x-x0)/step)),w=Math.min(nz-1.001,Math.max(0,(-v-z0)/step)),i=Math.floor(u),j=Math.floor(w),p=u-i,q=w-j,n=j*nx+i;return (a[n]*(1-p)+a[n+1]*p)*(1-q)+(a[n+nx]*(1-p)+a[n+nx+1]*p)*q}
- const half=new Uint16Array(2*N);for(let n=0;n<N;n++){half[2*n]=T.DataUtils.toHalfFloat(h[n]);half[2*n+1]=T.DataUtils.toHalfFloat(level[n])}
+ const half=new Uint16Array(2*N);
+ // Banks and drops belong to every height that is asked for (nature/ground-steps.ts draws them). The map that grass
+ // and water read has a point every two and a half metres: by the water it keeps the bed, or the river would end a metre before the wall.
+ const dry=(c.steps??[]).filter(q=>!inWater(c,q.p[0]+3*q.d[0],q.p[1]+3*q.d[1])&&!c.steps!.some(o=>len(o.p,q.p)<30&&inWater(c,o.p[0]+3*o.d[0],o.p[1]+3*o.d[1])))
+ for(let n=0;n<N;n++){half[2*n]=T.DataUtils.toHalfFloat(h[n]+(dry.length&&route[n]<24?stepsAt({steps:dry} as Course,x0+n%nx*step,-(z0+Math.floor(n/nx)*step)):0));half[2*n+1]=T.DataUtils.toHalfFloat(level[n])}
  const ground=new T.DataTexture(half,nx,nz,T.RGFormat,T.HalfFloatType);ground.minFilter=ground.magFilter=T.LinearFilter;ground.needsUpdate=true
  const cx=Math.ceil((nx-1)*step/2),cz=Math.ceil((nz-1)*step/2)
  // Texel centres of the height map lie on the grid points.
- const out:Relief={c,b,x0,z0,nx,nz,h,level,route,inside,height:(x,v)=>sample(h,x,v),near:(x,v)=>sample(route,x,v),kept:(x,v)=>kept(c,x,v),chart:new Uint8Array(cx*cz*4),cx,cz,box:new T.Vector4(x0,z0,(nx-1)*step,(nz-1)*step),ground}
+ const out:Relief={c,b,x0,z0,nx,nz,h,level,route,inside,height:(x,v)=>sample(h,x,v)+(c.steps?stepsAt(c,x,v):0),near:(x,v)=>sample(route,x,v),kept:(x,v)=>kept(c,x,v),chart:new Uint8Array(cx*cz*4),cx,cz,box:new T.Vector4(x0,z0,(nx-1)*step,(nz-1)*step),ground}
  while(made.size>1){const k=made.keys().next().value!,g=made.get(k)!;g.ground.dispose();g.map?.dispose();made.delete(k)}
  made.set(id,out);void at;return out
 }
 // Height under anything that stands beside a track.
-export const heightOn=(c:Course,x:number,v:number)=>c.land?relief(c)!.height(x,v):terrain(x,v)
+export const heightOn=(c:Course,x:number,v:number)=>c.land?relief(c)!.height(x,v):groundAt(c,x,v)
 export {inWater}
 
 // Four numbers for every two metres: the way to the track, how deep the
