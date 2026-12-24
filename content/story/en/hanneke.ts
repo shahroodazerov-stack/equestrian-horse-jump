@@ -75,6 +75,6 @@ export const hanneke:Texts={
   {lines:['You sold {horse}. I had just got {his} canter right.','Which one do I train now?']}],
  poles:[
   {lines:['{Down} rails in {starts} rounds this year. Last year {down0} in {starts0}. Better.']},
-  {lines:['{Down} rails in {starts} rounds. Last year {down0} in {starts0}. January is gridwork, all of it.']},
+  {lines:['{Down} rails in {starts} rounds. Last year {down0} in {starts0}. So January is gridwork.']},
   {lines:['{Down} rails in {starts} rounds, last year {down0} in {starts0}. That is the same. No.']}]
 }

@@ -34,7 +34,7 @@ export const rail:Rail={
   ['tomek','They want you back in for the prize-giving. I’ll brush {him} quickly.']],
  againfirst:[
   ['hanneke','Your first clear at {tall}. We talk later. Turn inside from {from} to {to}.'],
-  ['tomek','You haven’t been clear at {tall} before. I’ve got {him}, go and look at the turn from {from} to {to}.'],
+  ['tomek','First time clear at {tall}. I’ve got {him}, go and look at the turn from {from} to {to}.'],
   ['hanneke','First clear at {tall}, okay. Now {few} fences.']],
  again:[
   ['hanneke','Clear. {Nums} stay up. Turn inside from {from} to {to}.'],
@@ -60,14 +60,14 @@ export const rail:Rail={
   ['hanneke','Clear. You were wrong at {saved}. {He} got you out of it.'],
   ['hanneke','{He} had a look at {fright}. Leg on there, and earlier.'],
   ['hanneke','You lost a stirrup at {lost}. Take them up one hole.'],
-  ['hanneke','That is the {row} clear in a row. Okay.'],
+  ['hanneke','That is the {row} clear in a row.'],
   ['hanneke','Clear. Last year {inhere} it was {lastyear}.'],
   ['hanneke','Clear. This coffee is terrible. Walk {him}.'],
   ['hanneke','Clear. {Best} was very nice.'],
   ['tomek','Clear, good. I’ll take {him} to the wash bay before there’s a queue.'],
   ['tomek','Good. Walk {him} ten minutes, I still have to muck out.'],
   ['tomek','Clear. They’ve blocked the lorry in again, two trailers right behind us.'],
-  ['tomek','Good. The man next to us pays fourteen for a bale of hay. Fourteen.'],
+  ['tomek','Good. The man next to us pays fourteen for a bale of hay.'],
   ['tomek','Clear. Legs feel fine. You’ve got sand in your ear.']],
  off:[
   ['hanneke','{Fence} in the jump-off. Sit up one stride earlier there.'],
@@ -76,7 +76,7 @@ export const rail:Rail={
   ['tomek','{Fence}. I heard it from the gate.'],
   ['tomek','One pole. Legs are okay. Come, {he} needs to walk.']],
  last:[
-  ['hanneke','The last one. You ride to the finish before you have jumped it. No.'],
+  ['hanneke','The last one. You ride to the finish before you have jumped it.'],
   ['hanneke','The last, for the {lasts} time in twelve weeks. We have to do something about that.'],
   ['hanneke','The last fence. Stay sitting there until {he} has landed.'],
   ['tomek','The last. I already had the rug in my hand.'],
@@ -150,7 +150,7 @@ export const rail:Rail={
   ['tomek','Are you okay? Sit down. I’ve got {him}, {he}’s fine.'],
   ['hanneke','Stay there. The doctor looks at you before you ride again, that is the rule.'],
   ['tomek','I’ve got {him}, nothing on the legs. That helmet goes in the bin, buy a new one.'],
-  ['hanneke','Did you hit your head? Tell me the truth. Then I talk to the steward.']],
+  ['hanneke','Did you hit your head? Honestly. Then I talk to the steward.']],
  retired:[
   ['hanneke','Okay. It was right to stop there.'],
   ['tomek','Good. {He}’d had enough.'],
@@ -179,7 +179,7 @@ export const rail:Rail={
   ['tomek','I’ll take {him}.']],
  // Cold, she brings up the tired horse when nobody has asked, and he says what he has to.
  grudge:[
-  ['hanneke','Clear. {Onthe} {thathorse} was tired and you rode {thathim} {inthat}. I have not forgotten it.'],
+  ['hanneke','Clear. {Onthe} {thathorse} was tired and you rode {thathim} {inthat}. I still think about that.'],
   ['hanneke','Okay. {Inthat} you should have left {thathorse} in the stable.'],
   ['hanneke','Clear, yes. I am still angry about {thathorse} {inthat}.']],
  tomekcold:[
@@ -191,7 +191,7 @@ export const rail:Rail={
  luanayou:[
   ['luana','{Gap}. I hate you. Have you got a spare pair of gloves?'],
   ['luana','{Gap}, seriously? That was my class.'],
-  ['luana','Next time you go before me, and then we’ll see. {Gap} is nothing.'],
+  ['luana','{Gap}, that’s nothing. Next time you go before me.'],
   ['luana','Fine. {Gap}. You’re buying the coffee.'],
   ['luana','{Gap}. I had the better line, ask anybody.'],
   ['luana','{Gap}. My stirrup was too long, I said it before I went in.']],

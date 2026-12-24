@@ -13,7 +13,7 @@ export const podium:Stand={
   big:[
    ['philippa','I had it on in the car and missed my exit. Did you win or did you win.'],
    ['tomek','They want {horse} for the photo again. Ten minutes, then {he} goes in the ice boots.'],
-   ['hanneke','Dope test for the winner, box four. Take {his} passport and don’t let {him} drink from their bucket.']],
+   ['hanneke','Dope test for the winner, box four. Take {his} passport and our own bucket.']],
   team1:[
    ['luana','Your lot won? I had money on Brazil.'],
    ['tomek','Four horses in one lap of honour. Stay behind the grey, that one kicks.']],
@@ -24,14 +24,14 @@ export const podium:Stand={
    ['philippa','Is there a photo with {his} ears forward? My sister says they are always back.'],
    ['philippa','First. How much is it and when do they pay it?']],
   back:[
-   ['tomek','First one since {he} was lame. I want to see the leg cold tonight, so no bandages before nine.'],
+   ['tomek','First one since {he} was lame. No bandages before nine, I want to feel the leg.'],
    ['hanneke','Good. {He} has one easy week now, I don’t care what is on.']],
-  tenth:[['tomek','That’s {n} wins. The ribbons don’t fit on the lorry door any more, I put them in the feed bin.']],
+  tenth:[['tomek','That’s {n} wins. No room for ribbons on the lorry door, they’re in the feed bin.']],
   firstgp:[
    ['hanneke','First Grand Prix you win, and you still took off too deep at the second one.'],
    ['tomek','Grand Prix. The money should come in six weeks, last time it was eleven.']],
   hisfirst:[
-   ['tomek','First one for {horse}. {He} doesn’t know about the lap of honour, so hold on when the music starts.'],
+   ['tomek','First one for {horse}. Hold on in the lap of honour, {he} hasn’t done one.'],
    ['hanneke','{Horse} can do more than this height. Not this month.']],
   luana:[
    ['luana','{Gap}. I had the wrong studs in, ask anybody.'],
@@ -50,7 +50,7 @@ export const podium:Stand={
    ['tomek','Same show, same box as last time, the one with the bad door. Then it was {was}.']],
   third_:[['tomek','{Nth} time first {inhere}. The man at the gate still wants to see my pass.']],
   old:[
-   ['tomek','{Years} years old and {he} wins. I give {him} mash tonight and no hay net, {his} teeth are due.'],
+   ['tomek','{Years} years old and {he} wins. Mash tonight, no hay net, {his} teeth are due.'],
    ['hanneke','{He} is {years}. Two classes a show is enough, not three.']],
   close:[
    ['hanneke','{Gap}. You lost more than that when you looked round for the clock.'],

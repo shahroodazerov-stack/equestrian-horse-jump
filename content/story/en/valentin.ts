@@ -29,7 +29,7 @@ export const valentin:Texts={
   {lines:['{Horse} stops at water. I asked you about that before I paid.']},
   {lines:['{Horse} does not jump water. You knew that. I have told the others as well.']},
   {lines:['We have built a water jump at home for {horse}. It was right of you to tell me.']},
-  {lines:['{Horse} still stops at water, but I paid less for that. No complaint.']}],
+  {lines:['{Horse} still stops at water. I paid less for that, so I can’t complain.']}],
  looked:[
   {lines:['I have bought {horse}. You looked at {him} too, I heard. You were too slow.']},
   {lines:['{Horse} is in my stable now. What was it that you did not like about {him}?']}],

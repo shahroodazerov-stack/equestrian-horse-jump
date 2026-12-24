@@ -9,7 +9,7 @@ const know:Answer[]=[
  {say:'No. He’ll find out.',reply:['Fine. Have {him} ready at ten.']}]
 export const owner:Texts={
  condition:[
-  {lines:['I’ve got another one, {second}. He’s eight.','I want him clear at {tall} in Dublin this August. I have a man who says he can do it. Can you?'],answers:[
+  {lines:['I’ve got another one, {second}. He’s eight.','I want him clear at {tall} in Dublin this August. Another man says he can do it. Can you?'],answers:[
    {say:'Yes. This August.',reply:['Good. If it’s no by September he goes to the other man.']},
    {say:'Give him to the other man.',reply:['All right. That was quick.']}]},
   {lines:['{Horse} is {age} now, and there was no Dublin. Somebody else wants to try.','Is it this August with you, or do I send the lorry?'],answers:[

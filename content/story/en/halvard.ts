@@ -27,7 +27,7 @@ export const halvard:Texts={
    {say:'No, he looks fine.',reply:['Okay. I’ll keep looking.']}]}],
  told:[
   {lines:['I told my wife what you said about Nattergal {inplace}. She agrees with you.']},
-  {lines:['What you said about Nattergal {inplace}, that was right. I didn’t like it.']},
+  {lines:['What you said about Nattergal {inplace} was right. I was angry with you for about a week.']},
   {lines:['You said Nattergal looked good {inplace}. I’ve seen the video now. He didn’t.']},
   {lines:['I asked you about Nattergal {inplace} and you were being polite. Don’t do that.']}],
  screws:[

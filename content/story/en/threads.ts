@@ -12,7 +12,7 @@ export const threads:Texts={
    {say:'{He}’s strong. We’ll see.',reply:['I don’t like it.']}]}],
  thenumber:[
   {lines:['You kept to it with {horse}. Ja, okay.']},
-  {lines:['We had a limit for {horse} and you kept it. Good.']},
+  {lines:['We had a limit for {horse} and you kept it, good.']},
   {lines:['We had an agreement about {horse}. You did not keep it.']},
   {lines:['You gave me your word about {horse}. I should have written it down.']}],
  saywhich:[
