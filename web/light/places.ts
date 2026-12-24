@@ -97,7 +97,7 @@ export const spots:Record<string,Spot>={
 // tells how much, so ask it before moving one.
 export const evenings:Record<string,Spot>={
  // The sun has gone down behind the pines. Rose and lilac, and the old stone glows.
- rome:{plate:37,sun:[-30,12],rig:s(3.0,[1.42,.86,.62],.98,1.92,.0008,{polar:0}),dust:2.6,row:'late',mood:{fill:.62,cool:.02,colour:1.06,balance:[1.05,.965,1.03]}},
+ rome:{low:[.0012,5],plate:37,sun:[-12,15],rig:s(4.4,[1.44,.88,.56],.86,1.86,.0010,{polar:0}),dust:2.6,row:'late',mood:{fill:.62,cool:.02,colour:1.06,balance:[1.05,.965,1.03]}},
  // The last sun of the week runs under the roofs, and the lamps are on.
  aachen:{plate:29,sun:[-8,12],rig:s(5.6,[1.52,.87,.36],.60,1.92,.00042,{polar:0}),row:'late',mood:{fill:.44,cool:.20,contrast:1.08,balance:[1.02,1,1.0]}},
  // The sea has cleared the sky: apricot below, turquoise above.

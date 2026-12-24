@@ -32,7 +32,7 @@ type Row={back:number,fill:number,film:number,gloss:number,water:number,hold:num
 const row=(back:number,fill:number,film:number,gloss:number,water:number,hold:number,run:number,under:number):Row=>({back,fill,film,gloss,water,hold,run,under})
 export const kinds={
  //          back fill film gloss water hold run under
- sand:    row(.62,.38,.90,.27,1,  .58,0,  0),
+ sand:    row(.62,.38,.90,.27,1,  .54,0,  0),
  turf:    row(.38,.45,.45,.46,1,  .45,0,  0),
  soil:    row(.60,.35,.85,.27,1,  .56,0,  0),
  leather: row(.16,.60,.42,.24,.3, 0,  .3, .55),

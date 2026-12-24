@@ -16,9 +16,12 @@ const low=.30 // metres: whatever stays below this is ground
 export function puddles(sc:T.Scene,floor:T.Mesh){
  const target=new T.WebGLRenderTarget(16,16,{type:T.HalfFloatType,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter}),eye=new T.PerspectiveCamera(),glass=glassOf(target.texture)
  const plane=new T.Plane(),clip=new T.Vector4(),q=new T.Vector4(),look=new T.Vector3(),up=new T.Vector3(),turn=new T.Matrix4(),box=new T.Box3(),size=new T.Vector2(),was=floor.onBeforeRender
+ const none=new T.Color(),before=new T.Color()
  let hidden:T.Object3D[]|undefined,busy=false
  // Which things stay out is asked once, when the place is complete.
  const list=()=>{const out:T.Object3D[]=[];sc.traverse(o=>{
+  // The dome goes round everything. A slanted near plane would leave it out.
+  if(o.name==='Cloud layer'||o.name==='Surveyed horizon')o.frustumCulled=false
   if(o===floor||o instanceof T.Sprite||o instanceof T.Points)out.push(o)
   else if(o instanceof T.Mesh){
    const own=o.name||o.parent?.name||''
@@ -48,10 +51,12 @@ export function puddles(sc:T.Scene,floor:T.Mesh){
   p[2]=clip.x;p[6]=clip.y;p[10]=clip.z+1;p[14]=clip.w;eye.projectionMatrixInverse.copy(eye.projectionMatrix).invert()
   const off=(hidden??=list()).filter(o=>o.visible)
   for(const o of off)o.visible=false
+  // Where nothing stands there is the colour of the air.
+  const alpha=r.getClearAlpha();r.getClearColor(before);r.setClearColor((sc.fog as T.FogExp2|null)?.color??none,1)
   r.shadowMap.autoUpdate=false;r.autoClear=true;sc.matrixWorldAutoUpdate=false
   const brief=economy(true)
   try{r.setRenderTarget(target);r.state.buffers.depth.setMask(true);r.render(sc,eye);glass.seen.value=1}
-  finally{economy(brief);sc.matrixWorldAutoUpdate=world;r.autoClear=clears;r.shadowMap.autoUpdate=automatic;for(const o of off)o.visible=true;r.setRenderTarget(to);busy=false}
+  finally{economy(brief);r.setClearColor(before,alpha);sc.matrixWorldAutoUpdate=world;r.autoClear=clears;r.shadowMap.autoUpdate=automatic;for(const o of off)o.visible=true;r.setRenderTarget(to);busy=false}
  }
  return {dispose(){floor.onBeforeRender=was;glass.seen.value=0;target.dispose()}}
 }

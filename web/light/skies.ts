@@ -32,7 +32,7 @@ const fronts={
  // A cold front: blue rain, then air like glass.
  cold:   {turn:70, dim:.94, wash:[.92,1,1.14],plate:32,after:{sun:5.4,tint:[1.16,1,.72],sky:.88,exposure:1.50}},
  // The sky goes black and leaves one bright band. Behind it the sun runs in under the cloud.
- storm:  {turn:200,dim:.80, wash:[.97,1.01,1.03],plate:30,after:{sun:6.2,tint:[1.38,.96,.46],sky:.66,exposure:1.66}},
+ storm:  {turn:200,dim:.80, wash:[.97,1.01,1.03],plate:30,after:{sun:6.2,tint:[1.38,.96,.46],sky:.84,exposure:1.66}},
  // Thunderheads: dark at noon, and violet.
  thunder:{turn:-90,dim:.70, wash:[.99,.965,1.09],plate:39,after:{sun:6.0,tint:[1.26,.98,.58],sky:.80,exposure:1.54}}
 } satisfies Record<string,Front>

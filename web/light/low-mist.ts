@@ -29,7 +29,7 @@ export function lowMist(sc:T.Scene,c:Course){
  const clears=!!after&&!c.night&&after.conditions!.rain<w.rain&&after.conditions!.cloud<.75
  if(!photo||!fog||!row&&!clears)return
  const sun=illumination(after??c).sun.clone().normalize(),rig=clears?rigFor(after!):photo.rig,now=weather()
- const m:LowMist={low:new T.Vector4(row?.[0]??0,row?.[1]??1.1,(riverOf(c)?.r.level(0)??0)+(row?.[2]??0),0),air:fog.color.clone(),key:new T.Color(...rig.tint).multiplyScalar(rig.sun*.10),sun,bow:0}
+ const m:LowMist={low:new T.Vector4(row?.[0]??0,row?.[1]??1.1,(riverOf(c)?.r.level(0)??0)+(row?.[2]??0),0),air:fog.color.clone(),key:new T.Color(...rig.tint).lerp(new T.Color(1,1,1),clears?.62:0).multiplyScalar(rig.sun*.10),sun,bow:0}
  sc.userData.lowMist=m
  return {update:(s:Float32Array)=>{
   const t=m.low.w=s[0]/120

@@ -8,7 +8,7 @@ const sc=new T.Scene(),floor=new T.Mesh(new T.PlaneGeometry(90,120),new T.MeshSt
 floor.name='Competition surface';blades.name='Standing blades';rail.position.set(1,1.3,-10);sc.add(floor,rail,blades);sc.updateMatrixWorld(true)
 const lens=new T.PerspectiveCamera(42,16/9,.1,2000);lens.position.set(.4,2.7,6);lens.lookAt(.2,1,-4);lens.updateMatrixWorld()
 let drawn=0,seen:T.PerspectiveCamera|undefined
-const r={shadowMap:{autoUpdate:true},autoClear:false,state:{buffers:{depth:{setMask(){}}}},getRenderTarget:()=>null,setRenderTarget(){},getDrawingBufferSize:(v:T.Vector2)=>v.set(1280,720),
+const r={shadowMap:{autoUpdate:true},autoClear:false,state:{buffers:{depth:{setMask(){}}}},getRenderTarget:()=>null,getClearAlpha:()=>0,getClearColor:(c:T.Color)=>c,setClearColor(){},setRenderTarget(){},getDrawingBufferSize:(v:T.Vector2)=>v.set(1280,720),
  render(world:T.Scene,eye:T.PerspectiveCamera){drawn++;assert.equal(world,sc);assert.equal(floor.visible,false);assert.equal(blades.visible,false);assert.equal(rail.visible,true);seen=eye}} as unknown as T.WebGLRenderer
 const part=puddles(sc,floor),look=()=>floor.onBeforeRender(r,sc,lens,floor.geometry,floor.material,undefined as unknown as T.Group)
 soakWith({rain:0,wet:.1,cloud:0,mist:0,wind:0,heading:0,gust:0},0);look();assert.equal(drawn,0,'dry sand has no mirror')
