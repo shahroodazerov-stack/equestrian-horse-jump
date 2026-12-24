@@ -7,7 +7,6 @@
 // the career. The aim: felt in every second round, and never a class decided by
 // one bucket. An ordinary week in the hands of the groom changes nothing at all,
 // so nobody has to do anything here to ride a normal horse.
-import {dice} from '../../content/people'
 import {Happens,Ends,causeOf} from '../../content/ride-events'
 import type {HorseRecord} from '../../content/horse'
 import type {Ride} from '../vault'
@@ -40,7 +39,7 @@ export const looser=(l:Life,at:Moment)=>(wentOut(l,at)?6:0)+(brushed(l,at)?3:0)-
 // when you were wrong, which the simulation calls care.
 export function brought(r:HorseRecord,l:Life,at:Moment):HorseRecord{
  const e=energyOf(l,at)-50,s=looser(l,at),t=r.traits,g=r.training,loose=Math.max(0,s),stiff=Math.max(0,-s),strong=Math.max(0,e-8),flat=Math.max(0,-e),dear=clamp((l.trust-55)*.5,0,16)
- return {...r,trust:whole(r.trust+nightOf(l,at).trust),
+ return {...r,
   traits:{...t,stamina:whole(t.stamina+(e>0?e*.5:e*.7)),temper:whole(t.temper+strong*.55-(wentOut(l,at)?6+Math.max(0,t.temper+strong*.55-45)*.22:0)),power:whole(t.power-flat*.12-stiff*.6),scope:whole(t.scope+loose*.35-stiff*.6),care:whole(t.care+dear+loose*.2-stiff*.5)},
   training:{...g,suppleness:whole(g.suppleness+s)}}
 }
