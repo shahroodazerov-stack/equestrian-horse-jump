@@ -31,7 +31,7 @@ export const hanneke:Texts={
    {say:'Not now. We ride the next show.',reply:['Then I hope there is none in it. There is always one in it.']}]}],
  healed:[
   {lines:['Good. The last stop there was {weeks} ago. Next week we do it again.']},
-  {lines:['{First} no, {second} no, today {he} jumps it. Give {him} something.']}],
+  {lines:['{First} no, {second} no, today {he} jumps it. Have you got a carrot?']}],
  farside:[
   {lines:['Number {n} is the water. {He} jumped it {inclean}, so leg on and look up.']},
   {lines:['Number {n} is the water. {He} stopped {infirst} and {insecond}. Leg on five strides out.']},
@@ -69,7 +69,7 @@ export const hanneke:Texts={
   {lines:['You were in front of Halvard {ahead}, but he was on the young horse. I don’t count that.']}],
  chairs:[
   {lines:['Last year you went out here, at {fence}. Walk today’s course twice.']},
-  {lines:['Last {month} you got as far as {fence} here. Look at it again.']}],
+  {lines:['Last {month} you got as far as {fence} here, so look at it again.']}],
  congratulate:[
   {lines:['So {horse} is gone. You could have told me before.']},
   {lines:['You sold {horse}. I had just got {his} canter right.','Which one do I train now?']}],

@@ -25,7 +25,7 @@ const tells:Record<string,[most:number,(q:Text)=>boolean]>={
  'not this but that':[0,q=>/\bnot\b[^.?]{2,50}\bbut\b|\bless\b[^.?]*\bmore\b/i.test(q.text)],
  'nobody does something':[0,q=>/(^|[.?,] )(nobody|no one|everybody)\b/i.test(q.text)],
  'on other days':[0,q=>/\b(on other (days|evenings)|as always|as usual|never has|always has|for once)\b/i.test(q.text)],
- 'a short last word after a long sentence':[17,q=>{const s=sentences(q.text);return spoken(q)&&s.length>1&&words(s.at(-1)!)<5&&words(s.at(-2)!)>7&&!s.at(-1)!.endsWith('?')}],
+ 'a short last word after a long sentence':[16,q=>{const s=sentences(q.text);return spoken(q)&&s.length>1&&words(s.at(-1)!)<5&&words(s.at(-2)!)>7&&!s.at(-1)!.endsWith('?')}],
  'three of something':[12,q=>/[\w’}]+, (?:[\w’{}]+ ){0,3}[\w’{}]+ and [\w’{]+/.test(q.text)],
  'a look or a silence':[4,q=>/\b(sa(y|ys|id) nothing|(doesn’t|didn’t|does not|did not) say|silen(t|ce)|nod(s|ded)?|shrug\w*|smile\w*|for a (moment|while)|look(s|ed)? (up|away|down|past))\b/i.test(q.text)],
  'the horse is a wit':[0,q=>/\{(he|horse|call|nick)\} (thinks?|knows?|says?|asks?|minds?|believes?|has decided|doesn’t (mind|know|care)|has opinions)\b/i.test(q.text)],
