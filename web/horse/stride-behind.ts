@@ -17,7 +17,7 @@ const smooth=(t:number)=>{const x=clip(t);return x*x*(3-2*x)}
 export const highOf=(s:Float32Array)=>Math.tanh((s[16]-s[17])/.070)
 export function quartersOf(m:Mood,s:Float32Array,free:number,version:number){
  if(version<22||s[19]>=0)return
- const on=free*begun(s,version)*smooth((s[4]-4.3)/.8)*(1-smooth(clip(s[36]-.35)/.5));if(!on||s[6]<3)return
+ const on=free*begun(s,version)*smooth((s[4]-4.3)/.8)*(1-smooth(clip(s[36]-.35)/.5));if(!on||version<23&&s[6]<3)return
  m.sink-=.018*on*highOf(s)
  m.roll-=.026*on*Math.tanh(9*(s[57]-s[49]))
 }

@@ -205,12 +205,12 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
    }
   })
  }
- function set(t:number,speed:number,phase:number,k:number,bend:number,seek:number,receive:number,touch=Infinity,lead=1,backPitch=0,dock=V(),flight=0,prepare=0,gathering=false,mood:{clamp:number,flag:number,swish:number,lay?:number}=quietly,gait:Gaits=gaits(speed),turning=0){
+ function set(t:number,speed:number,phase:number,k:number,bend:number,seek:number,receive:number,touch=Infinity,lead=1,backPitch=0,dock=V(),flight=0,prepare=0,gathering=false,mood:{clamp:number,flag:number,swish:number,lay?:number,open?:number}=quietly,gait:Gaits=gaits(speed),turning=0){
   if(nearest<1e9){distance=nearest;nearest=Infinity}
   if(hung===undefined&&worldModule())hung=!low&&hangingRopes(parent,breeze)||false
   // One that was on ropes stays on them a little longer than it takes to get there.
   const strings=hung&&distance<NEAR+(strungNow?3:0)?hung:undefined;strungNow=!!strings
-  if(strings){const [flag,clamp,swish]=strings.begin(t,[mood.flag,mood.clamp,mood.swish],[8,8,26]);mood={flag,clamp,swish}}
+  if(strings){const [flag,clamp,swish]=strings.begin(t,[mood.flag,mood.clamp,mood.swish],[8,8,26]);mood={flag,clamp,swish,open:mood.open}}
   // The wave has no weight: what the turn does to it was worked out and is given to it.
   else if(mood.lay)mood={...mood,swish:mood.swish+mood.lay}
   const drive=clip(speed/8),push=.53*drive+.41*k,beat=drive*(1-k)
@@ -394,7 +394,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0,look?:Horse,build:Re
     axis.lerp(edge,S.fall)
     // The bundles open in the wind and when the tail slaps down, each at its own
     // moment. Single locks at the edge flutter by themselves.
-    const sway=S.sway,apart=1+sway*(.30*drive*drive+(low?5.2:2.6)*fan+(low?2.2:1.5)*burst),stir=sway*drive*S.outer*(strings?.5:1),hold=strings?(1-HELD*S.roped)*(1-.45*wet*S.open)*(1-.50*mood.clamp*S.open):1
+    const sway=S.sway,apart=1+.62*(mood.open??0)*S.open+sway*(.30*drive*drive+(low?5.2:2.6)*fan+(low?2.2:1.5)*burst),stir=sway*drive*S.outer*(strings?.5:1),hold=strings?(1-HELD*S.roped)*(1-.45*wet*S.open)*(1-.50*mood.clamp*S.open):1
     const q=S.q*apart*hold+stir*(.034*Math.sin(clump-3.6*h+4.2*t)+.012*Math.sin(10*t-13*h+wave))+.004*sway*wind*Math.sin(1.7*t+clump)-1.75*burst*sway*S.outer*(.55+Math.sin(wave*6.4))
     const w=S.w*apart*hold+stir*(.026*Math.sin(clump*1.7-3.1*h+3.7*t)+.010*Math.sin(9*t-12*h+wave*2))+drift*dist+.006*sway*wind*Math.sin(1.3*t+2.1*clump)
     const x=back+DX+S.under+axis.x+q*u.x+w*b.x,y=rise+DY+axis.y+q*u.y+w*b.y,r=S.r
