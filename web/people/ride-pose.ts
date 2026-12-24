@@ -150,19 +150,20 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   const aid=dress||fall||salute?undefined:look.rider?.aids
   // The same gait as the horse shows, or he posts to the trot of a horse that has struck off.
   const pace=way as Going|undefined,gait=revision<25?gaits(speed):gaitsOf(s,revision,pace?.asked,pace?.stop,pace?.ran)
-  const sit=seatOf({mode,phase,gaits:gait,active,carriage,loaded:loadBlend,pitch,rocking,bob,sway,air,arc,since,
+  const crouch=xc&&revision>=25?gait.gallop:0,sit=seatOf({mode,phase,gaits:gait,active,carriage:revision<25?carriage:carriage*gait.canter,race:crouch,loaded:loadBlend,pitch,rocking,bob,sway,air,arc,since,
    ready:air?prepared:Math.min(s[36],prepared),size:revision<22?clip((s[43]-.79)/.15):clip((s[43]-.62)/.2),deep:form.deep,long:form.long,fold:aid&&(air||since<1)?aid.fold/.83:undefined})
   // ---- Seat ---------------------------------------------------------------------
   // What the player sees of it: ride-behind.ts. Of what he looks at: ride-look.ts.
   const told_=look.rider,sight=told_??{head:0,chest:0,hips:0}
-  const behind=fromBehind({t:s[0]/120,who,phase,gaits:gait,active:active*(1-letGo),loaded:loadBlend,carriage,lead:s[8],changed:way?.changed,field:xc})
+  const behind=fromBehind({t:s[0]/120,who,phase,gaits:gait,active:active*(1-letGo),loaded:loadBlend,carriage,lead:s[8],changed:way?.changed,field:xc,own:!!aid})
   const wave_=landingWave(since,flightBefore(told?.events,s[0]),bend+.3*leadOf(s[8],way?.changed)*carriage,who),down=air?1-ramp(arc,0,.2):1
   for(const k in wave_)wave_[k as keyof typeof wave_]*=down*(dress?.3:1)
   const across=behind.across+.010*bend
   sit.lift+=wave_.drop+habits[who].deep;sit.pelvis+=wave_.pelvis;sit.chest+=wave_.chest+early(air?prepared*(1-ramp(arc,0,.35)):Math.min(s[36],prepared),who);sit.heel+=wave_.heel;sit.head+=wave_.nod
   // How much of him belongs to the jump, with the same weights as in seatOf.
   const flying=1-(air?1-ramp(arc,0,.22):1)*(1+since/.9<1.63?ramp(1+since/.9,1.14,1.62):1)
-  const does=aid?answerOf(aid,who,phase,flying,gait.canter):undefined
+  // Across the country he is down there already, and the light seat adds less.
+  const less=(x:number)=>x>0?x*(1-.65*crouch):x,does=aid?answerOf({...aid,hips:less(aid.hips),chest:less(aid.chest)},who,phase,flying,gait.canter,bend):undefined
   if(does){
    sit.pelvis+=does.pelvis;sit.chest+=does.chest;sit.ahead+=does.ahead;sit.lift+=does.lift;sit.head+=does.head;sit.give=clip(sit.give+(1-sit.give)*Math.max(does.give,.9*does.stretch))
    sit.slack*=1-does.stretch
@@ -310,7 +311,7 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
   const sway0=sit.base,elbow0=V(SEAT[0]+SX*cos(sway0)+SY*sin(sway0)+build.upper*sin(hang),SEAT[1]+sit.above-SX*sin(sway0)+SY*cos(sway0)-build.upper*cos(hang),0)
   const line=still.clone().setZ(0).sub(elbow0).normalize(),fist=elbow0.addScaledVector(line,build.fore+.080),low=1.80-(xc?.045*gallop:0)
   // At the gallop across the country the hands stand on the neck.
-  fist.x+=.03*loose+(xc?.030*gallop:0);fist.y=.5*(fist.y+low+Math.sqrt((fist.y-low)**2+.0004))
+  fist.x+=.03*loose+(xc?.030*gallop:0)+.070*crouch;fist.y=.5*(fist.y+low+Math.sqrt((fist.y-low)**2+.0004))
   const long=still.setZ(0).distanceTo(fist),follow=(1-loose*.45)*.85*(1-sit.give)*active
   const targets=sx.map((side,i)=>{
    const cue=aids[i],apart=(REIN.apart-(xc?.004*gallop:0)+.026*sit.give+.75*cue.handOut)*side
@@ -356,10 +357,14 @@ export function seated({root,horse,who,mode,mount,low,plaited,leather,kit,reins,
    if(patting)grip.lerp(apply(V(NECK[0]+patting.along,NECK[1]+patting.up,side*(NECK[2]+patting.out)),neckM),patting.there)
    // A fist never comes so close to its own shoulder that the elbow does not know where to go.
    if(does){const from=grip.clone().sub(shoulder),short=.27-from.length();if(short>-.10)grip.addScaledVector(V(.86,-.50,0),.5*(short+Math.sqrt(short*short+.0016))*ramp(short,-.10,-.02))}
+   // The bit pulls the arms of one who was left behind out until they are straight.
+   if(does&&does.stretch)grip.lerp(starts[j].clone().sub(shoulder).setLength(.548*armLength).add(shoulder),.8*does.stretch)
    // The elbow keeps a bend, so that it can give.
    reach(shoulder,grip,.560*armLength,.05)
    // Elbows close to the body and in front of the hip.
    const guide=seat.clone().addScaledVector(lateral,(SZ+.030+.020*sit.give+behind.elbow[j]+wave_.elbow+.08*side*sight.chest+(does?.elbow[j]??0))*side)
+   // Since the hands are his own the elbow hangs from the shoulder and goes along with it, in a turn most of all.
+   if(aid)guide.addScaledVector(lateral,.7*(shoulder.clone().sub(seat).dot(lateral)-SZ*side))
    const el=bendJoint(shoulder,grip,build.upper,build.fore+.080,-1,guide,lateral)
    hand.position.copy(grip)
    const forearm=grip.clone().sub(el),flat=Math.max(.03,Math.hypot(forearm.x,forearm.z))

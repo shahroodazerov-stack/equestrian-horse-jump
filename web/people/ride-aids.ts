@@ -45,7 +45,7 @@ export function trackAids(a:number[],s:Float32Array){
  // A muscle knows where it is going before the weight has got there: that is why one sees the
  // key in the same picture.
  const lead=(i:number,now:number,much:number,lo:number)=>{const v=(now-a[i])/dt;a[i]=now;return min(1,max(lo,now+much*v))}
- const weight=lead(WAS_W,w,.085,-1),hand=[lead(WAS_L,l,.05,0),lead(WAS_R,r,.05,0)]
+ const weight=lead(WAS_W,w,.085,-1),hand=[lead(WAS_L,l,.10,0),lead(WAS_R,r,.10,0)]
  // A tap closes the calf for a tenth and a half of a second. Where the leg is ridden for him it
  // only breathes with the stride.
  a[TAP]=leg>a[WAS_LEG]+.05&&leg>.9?0:min(9,a[TAP]+dt);a[WAS_LEG]=leg
@@ -106,7 +106,7 @@ export type Answer={
  prop:number,hug:number,give:number,stretch:number // hands on the neck: at the withers, half way up
 }
 const EASY=.46
-export function answerOf(a:Aids,who:number,phase:number,air:number,canter:number):Answer{
+export function answerOf(a:Aids,who:number,phase:number,air:number,canter:number,bend=0):Answer{
  const h=ways[who]??ways[0],ground=1-air
  const hold=[a.left,a.right],takes=hold.map(x=>clip((x-EASY-.04)/.46)),gives=hold.map(x=>clip((.36-x)/.36)),both=min(takes[0],takes[1])
  const e=clip(a.early),b=clip(a.behind,0,1.15),n=clip(a.prop,0,1.1),p=clip(a.pull,0,1.1),q=max(0,a.loose)
@@ -120,8 +120,9 @@ export function answerOf(a:Aids,who:number,phase:number,air:number,canter:number
  const thrown=ground*min(1,b*1.6)*bell(a.since-.13,.17,.34)
  const calf=h.calf*a.calf,heel=a.heel
  // One hand alone comes back past the ribs with its elbow, and that shoulder with it: from behind
- // nothing else of it can be seen. Both together stay close.
- const alone=takes.map((t,i)=>clip(t-1.1*takes[1-i])),apart=alone[1]-alone[0]
+ // nothing else of it can be seen. Both together stay close, and so does the outside hand that
+ // guards the shoulder through a turn.
+ const guards=[max(0,bend),max(0,-bend)].map(x=>1-.75*clip(1.8*x)),alone=takes.map((t,i)=>clip(t-1.1*takes[1-i])*guards[i]),apart=alone[1]-alone[0]
  const elbow=takes.map((_,i)=>(h.wide-.020)*max(sitC,both)+(who===1?.016*both:0)+.066*h.fist*alone[i]-.012*alone[1-i]-.004*p+.060*b+.028*n+.050*e+.012*gives[i])
  return {
   pelvis:-.27*h.seat*sitH+.26*fH-.075*h.seat*a.loin-.24*p-.05*work-.08*q-.42*b+.16*thrown+.26*e+.18*n,
@@ -129,10 +130,10 @@ export function answerOf(a:Aids,who:number,phase:number,air:number,canter:number
   ahead:.018*sitH-.030*fH+.010*a.loin-.035*p-.095*b+.075*e+.075*n,
   lift:-.010*sitH+.046*fH-.004*a.loin+.040*e+.038*n-.052*air*b-.012*thrown,
   head:.05*sitC+.12*fC-.06*p-.09*work-.10*b+.10*thrown-.10*e+.12*n,
-  across:.030*e,tilt:.16*e,turn:.17*h.trunk*apart+.075*saw,sway:.045*p*sin(phase-.9)*swing,
+  across:.030*e,tilt:.16*e,turn:.135*h.trunk*apart+.075*saw,sway:.045*p*sin(phase-.9)*swing,
   shoulders:[-.030*sitC+.055*p+.024*work+.012*fC+.040*b,-.022*sitC+.012*a.loin+.030*p+.006*b+.022*n],
-  foot:[-.050*calf+.022*sitH+.095*p+.190*b-.190*e-.085*n,-.006*calf+.050*b+.075*e+.030*n,-(calf>0?.050:.110)*calf+.022*b+.014*p+.008*e],into:.022*clip(calf),
-  sole:h.heel*(.17*heel+.06*sitH)+.05*fH+.10*p+.06*b-.34*e-.18*n,toe:.08*calf-.06*b,
+  foot:[-.066*calf+.022*sitH+.095*p+.190*b-.190*e-.085*n,-.006*calf+.050*b+.075*e+.030*n,-(calf>0?.050:.110)*calf+.022*b+.014*p+.008*e],into:.022*clip(calf),
+  sole:h.heel*(.17*heel+.06*sitH)+.05*fH+.10*p+.06*b-.34*e-.18*n,toe:.15*calf-.06*b,
   hand:takes.map((t,i)=>[h.fist*(-.060*t*(1-.35*p)-.020*alone[i]-.018*sitC)+.140*p+.040*gives[i]+.030*alone[1-i]+.055*work+.05*fC,h.fist*(.014*t+.010*sitC)-.012*p+.035*fC+.055*b*(.4+.6*ramp(a.since<.6?a.since+.4:0,.4,.5))] as [number,number]),
   turned:takes.map(t=>h.fist*.34*t),elbow,back:.060*max(sitC,both)-.02*p,
   grip:hold.map((x,i)=>clip(.62+.75*(takes[i])-.55*gives[i]+.25*p+.3*b-.25*n)) as [number,number],hangs:gives.map(x=>x*(1-b)) as [number,number],

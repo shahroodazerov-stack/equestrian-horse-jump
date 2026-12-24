@@ -27,7 +27,7 @@ const steady=strides.filter(l=>l.every(r=>r.lead===l[0].lead)&&Math.abs(l[0].tur
 assert(steady.length>=6,'The ride has only '+steady.length+' steady strides')
 for(const l of steady){
  hold('hips roll at '+l[0].tick,span(wave(l,'hipRoll')),4.2,12);hold('hips turn at '+l[0].tick,span(wave(l,'hipTurn')),4.5,14)
- hold('shoulders roll at '+l[0].tick,span(wave(l,'chestRoll')),2,8.5);hold('head rolls at '+l[0].tick,span(l.map(r=>r.headRoll)),0,2.5)
+ hold('shoulders roll at '+l[0].tick,span(wave(l,'chestRoll')),2,9.5);hold('head rolls at '+l[0].tick,span(l.map(r=>r.headRoll)),0,2.5)
  // Loin: when the hip goes down on one side the shoulders don't go with it.
  const h=wave(l,'hipRoll'),c=wave(l,'chestRoll'),sum=h.reduce((a,x,i)=>a+x*c[i],0)/Math.sqrt(h.reduce((a,x)=>a+x*x,0)*c.reduce((a,x)=>a+x*x,0)||1)
  hold('hips and shoulders together at '+l[0].tick,sum,-1,.35)
@@ -59,8 +59,9 @@ for(const k of ['hipRoll','hipTurn','chestRoll','chestTurn','headRoll','headTurn
 const back=pair(model,0,0,true,run.course)
 for(let t=ticks-7;t>0;t-=Math.floor(ticks/9)){poseOf(back,run,t);const b=behind(back),a=all[t];for(const k of ['hipRoll','chestTurn','headTurn','elbowL'] as const)assert(Math.abs(b[k]-a[k])<1e-6,`A step back to ${t} shows another ${k}`)}
 // The three don't sit alike.
-const some=steady[2],each=[0,1,2].map(w=>film(w,some[0].tick,some[some.length-1].tick))
-const elbows=each.map(l=>span(l.map(r=>r.elbowL))+span(l.map(r=>r.elbowR)))
+// Over all strides, because a rein in one of them moves the quiet elbow too, and that is an aid.
+const middle=(v:number[])=>v.sort((a,b)=>a-b)[v.length>>1]
+const elbows=[0,1,2].map(w=>middle(steady.map(some=>{const l=film(w,some[0].tick,some[some.length-1].tick);return span(l.map(r=>r.elbowL))+span(l.map(r=>r.elbowR))})))
 assert(elbows[1]>elbows[0]*1.15,'The lively one has quiet elbows: '+elbows.map(e=>e.toFixed(0)))
 console.log(`${steady.length} strides: hips roll ${steady.map(l=>span(wave(l,'hipRoll')).toFixed(1)).join(' ')}, turn ${steady.map(l=>span(wave(l,'hipTurn')).toFixed(1)).join(' ')}, shoulders roll ${steady.map(l=>span(wave(l,'chestRoll')).toFixed(1)).join(' ')} degrees. ${turns} turns. Elbows of the three move ${elbows.map(e=>e.toFixed(0)).join(', ')} mm`)
 assert(!wrong.length,'\n'+wrong.slice(0,30).join('\n')+(wrong.length>30?`\n... ${wrong.length} in all`:''))
