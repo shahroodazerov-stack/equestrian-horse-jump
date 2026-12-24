@@ -33,7 +33,7 @@ function days(m:Memory,from:number,to:number,h?:number):Day[]{
   const key=d.key==='win.gp'?'win':d.key.replace(/\.out$/,''),base={k:'day' as const,key,at:d.at,z:d.z,h:about,...(d.f.then?.place?{place:d.f.then.place}:{})}
   if(f.k==='round')out.push({...base,round:f,...(resultOf(m,f)?{result:resultOf(m,f)}:{})})
   else if(f.k==='result')out.push({...base,result:f,...(roundFor(m,f)?{round:roundFor(m,f)}:{})})
-  else if(f.k==='trade')out.push({...base,trade:f})
+  else if(f.k==='trade'){const r=last(rounds(m,{h:about}));out.push({...base,trade:f,...(r?{place:r.place}:{})})}
   else if(f.k==='body')out.push({...base,z:54,weeks:f.weeks??1})
   else if(d.key==='dublin'){const r=rounds(m,{h:about,from:d.at,to:d.at}).filter(clear).at(-1);if(r)out.push({...base,round:r,place:r.place})}
  }
@@ -76,7 +76,9 @@ const front=(prints:readonly Print[],used:readonly Leaf[])=>best(prints.filter(p
 export function yearLeaves(m:Memory,season:number,prints:readonly Print[]):Leaf[]{
  const from=season*52,to=from+51,rode=rounds(m,{from,to}).filter(r=>r.h>0&&horse(m,r.h));if(!rode.length)return []
  const end=last(rode),fin=resultOf(m,end),lastOne:Day={k:'day',key:'last',at:end.at,z:99,h:end.h,place:end.place,round:end,...(fin?{result:fin}:{})}
- const mine=prints.filter(p=>p.season===season),list=laid(chosen(days(m,from,to).filter(d=>d.key!=='first'||seasonOf(rounds(m)[0].at)===season),[lastOne]).map(({z,...d})=>d),mine),cover=front(mine,list),where=cover?.place??list.find(d=>d.key==='win')?.place??rode[0].place
+ // A horse that came or was lame has a page only if there is a picture of it.
+ const mine=prints.filter(p=>p.season===season),seen=(d:Day)=>!['bought','came','hurt'].includes(d.key)||mine.some(p=>p.h===d.h)
+ const list=laid(chosen(days(m,from,to).filter(d=>seen(d)&&(d.key!=='first'||seasonOf(rounds(m)[0].at)===season)),[lastOne]).map(({z,...d})=>d),mine),cover=front(mine,list),where=cover?.place??list.find(d=>d.key==='win')?.place??rode[0].place
  return [{k:'cover',key:'cover',at:from,place:where,...(cover?{print:cover}:{})},...list,{k:'sum',key:'sum',at:to}]
 }
 

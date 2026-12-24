@@ -47,7 +47,7 @@ export function album(h:Host){
  function show(){
   const q=now!,last=i===q.leaves.length-1,text=aloud(wordsOf(q.leaves[i],q.book));h.page('career','c-leafoff')
   // At the end it can be kept, and before that nobody is asked.
-  ui.innerHTML=`<div class="cover leaf"><button class="paper" data-act="c-leafon" tabindex="-1" aria-label="${say(text)}"><canvas></canvas></button><footer class="bar"><div class="actions">${btn('c-leafon',last?tr`Close`:tr`Next page`,'primary')}${last||!i?btn('c-leafsave',tr`Save as pictures`,'secondary'):''}</div><div class="legend">${i?btn('c-leafback',tr`Page before`,'crumb'):''}${last?'':`<button class="crumb" data-act="back"><i>${legend.back}</i>${tr`Skip`}</button>`}</div></footer></div>`
+  ui.innerHTML=`<div class="cover leaf"><button class="paper" data-act="c-leafon" tabindex="-1" aria-label="${say(text)}"><canvas></canvas></button><footer class="bar"><div class="actions">${btn('c-leafon',last?tr`Close`:tr`Next page`,'primary')}${last?btn('c-leafsave',tr`Save as pictures`,'secondary'):''}</div><div class="legend">${i?btn('c-leafback',tr`Page before`,'crumb'):''}${last?'':`<button class="crumb" data-act="back"><i>${legend.back}</i>${tr`Skip`}</button>`}</div></footer></div>`
   announce(text);void draw();ui.querySelector<HTMLElement>('.primary')?.focus({preventScroll:true})
  }
  function leave(){const q=now;now=undefined;turn++;loaded.clear();q?.then()}

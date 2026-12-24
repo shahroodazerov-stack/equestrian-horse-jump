@@ -17,7 +17,7 @@ import {btn} from '../../ui'
 const clean=(s:string)=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;')
 const day=[tr`Sunday`,tr`Monday`,tr`Tuesday`,tr`Wednesday`,tr`Thursday`,tr`Friday`,tr`Saturday`],month=[tr`Jan`,tr`Feb`,tr`March`,tr`April`,tr`May`,tr`June`,tr`July`,tr`Aug`,tr`Sept`,tr`Oct`,tr`Nov`,tr`Dec`]
 const on=(e:Entry)=>{const d=dateOf(e.week,e.day);return tr`${day[e.day]} ${d.day} ${month[d.month]}`}
-export type Strip={list:Entry[],next?:Entry,city:string,drill?:Session,k?:Skill,duel?:Duel,before?:[number,number],line?:Waits}
+export type Strip={list:Entry[],next?:Entry,city:string,drill?:Session,k?:Skill,duel?:Duel,says?:string,line?:Waits}
 export function strip(q:Strip):string{
  const cell=(e:Entry):[string,string,string]=>{
   if(e.k==='drill'){const f=e.done as FactOf<'drill'>|undefined;return [on(e),names[(f?.what??q.k) as Skill],f?tr`${f.n} of ${tries}`:'']}
@@ -31,7 +31,7 @@ export function strip(q:Strip):string{
 // One line about the one that is next, and no more.
 function about(q:Strip):string{
  const k=q.next?.k,say=k==='drill'&&q.drill?tr`${q.drill.why}. With ${q.drill.need} of ${tries} right here, expect ${lines[q.k!]}.`
-  :k==='guest'&&q.duel?[tr`One jump-off, ${q.duel.course.g.filter(g=>g.k).length} fences at ${metres(tallOf(q.duel.course))}.`,q.duel.sum?tr`The loser pays the entry in ${q.city}, ${money(q.duel.sum)}.`:tr`The loser puts the poles away.`,q.before&&q.before[0]+q.before[1]?tr`${q.before[0]} : ${q.before[1]} so far.`:''].filter(Boolean).join(' ')
+  :k==='guest'&&q.duel?[tr`One jump-off, ${q.duel.course.g.filter(g=>g.k).length} fences at ${metres(tallOf(q.duel.course))}.`,q.duel.sum?tr`The loser pays the entry in ${q.city}, ${money(q.duel.sum)}.`:tr`The loser puts the poles away.`,q.says?`${q.duel.who.n.split(' ')[0]}: ${q.says}`:''].filter(Boolean).join(' ')
   :k==='line'&&q.line?tr`${high(told(q.line.there,q.line.line).strides)}. ${lineTries} times at ${metres(tallOf(q.line.course))}.`:''
  return say?`<p>${clean(say)}</p>`:''
 }
@@ -43,10 +43,10 @@ const back=()=>btn('c-tab0',tr`Back to the week`,'primary')
 // A clear round is its time alone.
 const score=([f,t]:[number,number])=>f>=99?tr`not home`:f?tr`${f} faults in ${t.toFixed(2)}`:t.toFixed(2)
 // The table of two is read by the board after the round, too (web/interface/finish.ts).
-export function duelEnd(d:Duel,o:Outcome,me:{name:string,team:string},flag:(team:string)=>string,time:(t:number)=>string):Page{
+export function duelEnd(d:Duel,o:Outcome,me:{name:string,team:string},flag:(team:string)=>string,time:(t:number)=>string,says=''):Page{
  const rows=[{place:o.won===0?2:1,name:me.name,team:me.team,horse:d.h.name,r:o.mine,you:true},{place:o.won===1?2:1,name:d.who.n,team:d.who.t,horse:d.horse,r:o.theirs,you:false}].sort((a,b)=>a.place-b.place)
  const paid=d.sum&&o.won!==2?o.won?tr`${clean(d.who.n)} pays your entry in ${d.city}, ${money(d.sum)}.`:tr`You pay the entry of ${clean(d.who.n)}, ${money(d.sum)}.`:!d.sum&&o.won!==2?o.won?tr`${clean(d.who.n)} puts the poles away.`:tr`You put the poles away.`:''
- return {title:gapOf(o),wide:false,facts:'',voice:`<p>${tr`${clean(d.who.n)} ${score(o.theirs)}, you ${score(o.mine)}.`}</p>${paid?`<p class="says">${paid}</p>`:''}`,
+ return {title:gapOf(o),wide:false,facts:'',voice:`<p>${tr`${clean(d.who.n)} ${score(o.theirs)}, you ${score(o.mine)}.`}</p>${paid?`<p>${paid}</p>`:''}${says?`<div class="talk"><div><h4>${clean(d.who.n)}</h4><p class="says">${clean(says)}</p></div></div>`:''}`,
   body:`<div class="scroll leaders"><table><thead><tr>${['',tr`Rider`,tr`Horse`,tr`Faults`,tr`Time`].map(t=>`<th>${t}</th>`).join('')}</tr></thead><tbody>${rows.map(q=>`<tr class="${q.you?'me':''}"><td>${q.place}</td><td>${flag(q.team)}${clean(q.name)}</td><td>${clean(q.horse)}</td>${q.r[0]>=99?`<td>${tr`El.`}</td><td></td>`:`<td>${q.r[0]}</td><td>${time(q.r[1])}</td>`}</tr>`).join('')}</tbody></table></div>`,
   actions:(o.again?btn('c-homeagain',tr`Once more`,'primary')+btn('c-tab0',tr`Back to the week`,'secondary'):back())}
 }

@@ -14,7 +14,7 @@ import {tally,type Leaf} from './choose'
 
 // `big` is the figure and `unit` what it counts. `rows` stand only on the page of the
 // numbers: what is counted, this year, and the year before.
-export type Words={when:string,where:string,big:string,unit:string,lines:string[],credit:string,rows?:[what:string,now:string,then:string][],heads?:[string,string]}
+export type Words={when:string,where:string,big:string,unit:string,lines:string[],credit:string,rows?:[what:string,now:string,then:string][],before?:string}
 export type Book={memory:Memory,name:string,season:number,nameOf(id:number):string,
  // The rank and the prize money of a year, as the federation wrote them down.
  book(season:number):{rank:number,prize:number}|undefined,
@@ -65,7 +65,7 @@ export function wordsOf(d:Leaf,o:Book):Words{
   case 'sum':{
    const from=o.season*52,t=tally(m,{from,to:from+51}),u=o.season>1?tally(m,{from:from-52,to:from-1}):undefined,b=o.book(o.season),p=u&&u.starts?o.book(o.season-1):undefined
    w.when='';is('',tr`Season ${o.season}`,o.rival&&o.rival.you+o.rival.they?tr`${o.rival.name} ${o.rival.they}, you ${o.rival.you}`:'')
-   w.heads=[tr`Season ${o.season}`,p?tr`Season ${o.season-1}`:'']
+   w.before=p?tr`Season ${o.season-1}`:''
    w.rows=[[tr`World ranking`,b?.rank?nth(b.rank):tr`None`,p?p.rank?nth(p.rank):tr`None`:''],[tr`Clear first rounds`,tr`${t.clear} of ${t.starts}`,p?tr`${u!.clear} of ${u!.starts}`:''],[tr`Wins`,String(t.wins),p?String(u!.wins):''],[tr`Highest clear`,t.tall?K.metres(t.tall):tr`None`,p?u!.tall?K.metres(u!.tall):tr`None`:''],[tr`Prize money`,money(b?.prize??t.prize),p?money(p.prize):'']];break
   }
   case 'count':{
