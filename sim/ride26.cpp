@@ -1421,10 +1421,10 @@ void helped(horse::Aids&a,float wanted){
  }
  if(turns()){a.look=wanted;a.side=.08f*wanted;}
  if(turns()&&turn>.03f){
-  a.hand[out]=max(a.hand[out],.034f*turn);a.hand[in]=max(a.hand[in],.022f*turn);
-  // The inner leg gives back what the turn takes, and no more: the pace stays with the rider.
-  const float q=gone(in),lost=clamp((costs(b.speed)-b.work)/.19f+tune.legKeeps,0,.6f)*(1-.8f*max(w.hand[0],w.hand[1]));
-  if(q>.03f&&q<.16f)a.leg[in]=max(a.leg[in],firm()*(.12f+lost)*turn*45*r/.13f);
+  a.hand[out]=max(a.hand[out],.036f*turn);a.hand[in]=max(a.hand[in],.036f*turn);
+  // The inner leg bends him and gives back what the turn takes, and little more: the pace stays with the rider.
+  const float q=gone(in),lost=clamp((costs(b.speed)-b.work)/.19f+tune.legKeeps,.35f,.9f)*(1-.8f*max(w.hand[0],w.hand[1]));
+  if(q>.03f&&q<.16f)a.leg[in]=max(a.leg[in],firm()*lost*turn*45*r/.13f);
  }
 }
 // The word for the other lead: weight, and the outer leg behind the girth.

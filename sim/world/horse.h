@@ -51,6 +51,7 @@ struct Horse{
  float spring;                     // what of it goes upwards
  float under[2];                   // how far each hind foot comes under him, metres ahead of the hip
  float rear;                       // share of the weight on the hindquarters
+ float out;                        // how far he falls out over the shoulder, 0 for a horse between both reins
  float neck,bend;                  // how far the mouth has come back, metres; and to which side it looks
  float hold;                       // both reins together, as he feels them over a stride
  float nod,rib;                    // the mouth in the beat, and the bend of the trunk
@@ -168,7 +169,7 @@ inline void step(Horse&h,const Aids&a,const Ground&e,const Traits&t){
  // 4. Where the weight is. His own middle, his neck, the rider, and what a change of pace
  // throws forward or back.
  const float engaged=.5f*(h.under[0]+h.under[1]);
- const float gain=h.gone,rearward=.405f+.17f*(engaged-.18f)+.55f*h.neck+man*(-a.ahead)*1.6f/(whole*base)+.62f*gain*tall/(g*base)+.10f*e.slope-.0009f*h.hold*(1-within((h.spring-.25f)/.45f,0,1));
+ const float gain=h.gone,rearward=.405f+.17f*(engaged-.18f)+.55f*h.neck+man*(-a.ahead)*1.6f/(whole*base)+.62f*gain*tall/(g*base)+.10f*e.slope-.60f*h.out-.0009f*h.hold*(1-within((h.spring-.25f)/.45f,0,1));
  h.rear=toward(h.rear,within(rearward,.33f,.64f),7);
 
  // 5. Ahead. Work that the hand lets out becomes speed, and air, joints and soil use it up:
@@ -185,17 +186,24 @@ inline void step(Horse&h,const Aids&a,const Ground&e,const Traits&t){
  // steps under it; after his nose; and out over the shoulder if the neck is bent more
  // than the outer rein holds. The outer rein along the neck puts the shoulder in, if the
  // horse is bent the other way round the inner leg; else it only bends him outwards.
- const float s=h.bend+1.6f*h.rib<0?-1.f:1.f,outer=h.pull[s>0?0:1],held=within(outer/70,0,1.3f);
+ const float s=h.bend+1.6f*h.rib<0?-1.f:1.f,outer=h.pull[s>0?0:1],held=within((outer-.45f*h.pull[s>0?1:0])/45,0,1.2f); // it holds only as far as the inner one does not pull against it
  const float bent=most(0,h.bend*s),escape=bent*(1-.85f*least(held,1))*(1.15f-.35f*carried);
  // Weight and eyes are a whisper to a horse whom nobody else asks for the turn. Once rein
  // or leg have bent him that way, he takes them for the same question and answers fully.
  const float to=a.side+.05f*a.look,asked_=most(0,(to<0?-1.f:1.f)*(2.2f*h.bend+5.5f*h.rib)),joined=within(asked_/.45f,0,1);
- const float tip=(.36f+.60f*joined)*a.side*seat+(.024f+.034f*joined)*a.look*(.5f+.5f*seat)+.13f*h.rib;
- const float lead_=within(tip*1.15f+s*(.34f*bent-.30f*escape)+1.f*held*h.rib+.10f*least(0,h.bend*s)*s,-.42f,.42f);
- const float trail=within(-.30f*h.rib+.10f*h.wide-s*.10f*escape+(.08f+.17f*joined)*a.side*seat,-.30f,.30f);
+ const float tip=(.27f+.30f*joined)*a.side*seat+(.018f+.016f*joined)*a.look*(.5f+.5f*seat)+.13f*h.rib;
+ const float lead_=within(tip*1.15f+s*(.20f*bent-.30f*escape)+.62f*held*h.rib+.10f*least(0,h.bend*s)*s,-.42f,.42f);
+ // The hindquarters go out round the inner leg, until the outer rein or the outer leg
+ // behind the girth keeps them on the line.
+ const float guard=within(positive(h.wide)*2.2f+.85f*least(held,1),0,.9f);
+ const float trail=within(-.30f*h.rib*(1-guard)+.10f*h.wide-s*.65f*escape+(.08f+.08f*joined)*a.side*seat,-.30f,.30f);
+ h.out=toward(h.out,escape,4);
  // How hard the feet stand together, so that the mean over a stride is his weight.
  const float mean=stand*4*(2.f/3),press=weight>0?whole*g/mean:0;
  const float nf=front*press*(1-h.rear)*2,nb=back*press*h.rear*2;
+ // The trunk is not a stick. Shoulder and hip give, and what a foot pushes to the side
+ // reaches the whole of him spread over the stride: only a part of it comes with the foot.
+ const float ground_=weight>0&&h.gait>0?whole*g:0,mf=.25f*nf+.75f*ground_*(1-h.rear),mb=.25f*nb+.75f*ground_*h.rear;
  const float hold=.92f*e.grip;
  // He holds sideways as far as he leans: the push of the feet goes through his middle.
  // In a canter on the wrong lead he has no inner hind foot to lean on.
@@ -207,8 +215,8 @@ inline void step(Horse&h,const Aids&a,const Ground&e,const Traits&t){
  };
  ax=within(ax,-hold*g,hold*g);
  const float along=ax/g;
- const float yf=grip(lead_,h.drift+h.turn*fore,nf,along),yb=grip(trail,h.drift-h.turn*hind,nb,along);
- for(int k=0;k<4;k++){Foot&f=h.foot[k];const bool rear=k%2==0;const float n=rear?nb:nf,y=rear?yb:yf,c=rear?back:front;f.load*=press*2*(rear?h.rear:1-h.rear);f.used=c>0&&n>0?root(y*y/(n*n)+along*along)/hold:0;}
+ const float yf=grip(lead_,h.drift+h.turn*fore,mf,along),yb=grip(trail,h.drift-h.turn*hind,mb,along);
+ for(int k=0;k<4;k++){Foot&f=h.foot[k];const bool rear=k%2==0;const float n=rear?mb:mf,y=rear?yb:yf,c=rear?back:front;f.load*=press*2*(rear?h.rear:1-h.rear);f.used=c>0&&n>0?root(y*y/(n*n)+along*along)/hold:0;}
  // Turning him round costs the more the longer he is.
  const float inertia=whole*(.52f-.9f*h.neck-.06f*h.spring);
  h.turn+=((yf*fore-yb*hind)/inertia-.9f*h.turn)*dt;
@@ -221,7 +229,7 @@ inline void step(Horse&h,const Aids&a,const Ground&e,const Traits&t){
  // tips him, and the inner hind foot under him holds him up.
  const float need=within((h.speed*h.turn+3.2f*(lead_-h.lean*.12f))/g,-.55f,.55f);
  h.lean=toward(h.lean,within(need+man*a.side*2.6f/(whole*tall),-.6f,.6f),7.5f+3.f*carried);
- h.poise=toward(h.poise,1-within(positive(h.lean-h.speed*h.turn/g)*2.2f+.25f*wrong+.6f*h.crossed,0,1),3);
+ h.poise=toward(h.poise,1-within(positive(h.lean-h.speed*h.turn/g)*2.2f+.45f*wrong+.6f*h.crossed+.9f*2.2f*escape+.35f*most(0,-s*h.drift-.12f),0,1),3);
  h.crossed=toward(h.crossed,0,1.1f*(1+carried));
 
  // 7. The stride: as long as the speed and the rate make it. Gathered he canters a little
