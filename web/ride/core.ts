@@ -100,6 +100,7 @@ export class Core{
    new Float32Array(this.mem,this.a.sim_things(),things.length*4).set(things.flatMap(t=>[...t,0]));settings[29]=things.length
   }
   new Float32Array(this.mem,this.a.sim_course(),c.g.length*12).set(c.g.flatMap(g=>[...g.p,...g.d,g.w,g.h,g.l,g.k,g.num,g.part,g.alt,g.style]))
+  if(this.version>=24)new Float32Array(this.mem,this.a.sim_corners(),64).fill(0).set(c.g.map(g=>g.corner??0))
   if(!this.a.sim_load_course(c.g.length,this.version))throw Error('Invalid course data')
  }
  step(c:Controls,cb:(e:RideEvent)=>void){

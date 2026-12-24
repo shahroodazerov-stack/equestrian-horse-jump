@@ -102,11 +102,16 @@ struct World{
  float sit,sitting;            // how far he sits down for it, and how fast that changes
  int again;                    // stopped here and not yet far enough away to come again
  int sour,sourWhy;             // the fence he will not jump, decided a stride before he sits down, and why
+ float cut;                    // the depth of the fence he is over, where he jumps it
  float shun,slow;              // how he turns to get round a thing by himself, and the pace at which he still can
 };
 static_assert(sizeof(State)==192*4&&sizeof(Input)==36&&sizeof(Gate)==48&&sizeof(Event)==48&&sizeof(Report)==72);
 static World world,copybuf;static World& w=world;static State& s=world.s;
 static Gate gates[64],loadbuf[64];static int n;
+// A corner in the country: a point on one flag, -1 on the right one and 1 on the left one, and
+// the full depth on the other. `spreads` is that depth. gates[i].depth is what he has to jump
+// where he comes to it.
+static float corners[64],spreads[64];
 static float downhill[64]; // from the fence to the landing
 struct Pool{int gate;float from,to;}; // water behind a fence in the country, metres after its front
 static Pool pools[2];
@@ -132,6 +137,7 @@ float chance(int i,int salt){
 float terrain(float x,float y){return s.mode==2?2.7f*sinf(x*.016f)*cosf(y*.011f)+1.9f*sinf(y*.022f)+.43f*sinf((x+y)*.045f):0;}
 float along(const Gate&g,float u,float v){return (u-g.u)*g.dx+(v-g.v)*g.dv;}
 float across(const Gate&g,float u,float v){return (u-g.u)*g.dv-(v-g.v)*g.dx;}
+float deepAt(int i,float side){return spreads[i]*(1-fabsf(corners[i])*clamp(.5f-(corners[i]<0?-1:1)*side/gates[i].width));}
 bool wet(const Gate&g){return g.kind==Water||g.kind==Ditch;}
 float cross(const Gate&g,float u,float v,float a,float b){
  float d=along(g,u,v),e=along(g,a,b);
@@ -183,7 +189,9 @@ void refuse(int i,int cause=0,float side=0){
 // He will not. Straight in front of the fence he stops. Where the way past it
 // is shorter than the way to a halt, he ducks out.
 bool room(const Gate&g,float align){
- const float easy=ease(.97f,.80f,align)+1.2f*ease(.12f*g.width,.42f*g.width,fabsf(s.offset))+.5f*ease(4.f,2.6f,g.width)+.2f*w.t.temper;
+ const float point=corners[&g-gates]; // beside the point of a corner the way past it is short
+ const float easy=ease(.97f,.80f,align)+1.2f*ease(.12f*g.width,.42f*g.width,fabsf(s.offset))+.5f*ease(4.f,2.6f,g.width)+.3f*ease(2.6f,1.6f,g.width)
+  +1.1f*fabsf(point)*ease(-.05f*g.width,.35f*g.width,-sign(point)*s.offset)+.2f*w.t.temper;
  return easy>.62f&&s.dist>3.f+.5f*(g.width*.5f-fabsf(s.offset));
 }
 void balk(int i,float align,int cause){
@@ -402,7 +410,7 @@ struct Doubt{float sum;int cause;};
 Doubt doubts(const Gate&g,float high,float off,float align){
  const float skinny=ease(4.2f,2.4f,g.width);
  const float part[]={tune.doubtHigh*ease(.86f,1.35f,high),tune.doubtSpot*ease(.55f,1.8f,fabsf(off)),
-  tune.doubtLine*(ease(.96f,.62f,align)+(.6f+.5f*skinny)*ease(g.width*.24f,g.width*.5f,fabsf(s.offset))),
+  tune.doubtLine*(ease(.96f,.62f,align)+(.6f+.5f*skinny+.4f*ease(2.4f,1.6f,g.width))*ease(g.width*.24f,g.width*.5f,fabsf(s.offset))),
   tune.doubtSlow*ease(4.7f,3.4f,s.speed),tune.doubtLook*s.lookHow};
  static const int names[]={Height,Distance,Line,Slow,Sight};
  float sum=0;int most=0;
@@ -544,7 +552,7 @@ void launch(int i,float off,float align,float will,int why){
  w.time=0;w.travelled=0;w.landLead=s.lead;
  for(int k=0;k<2;k++){w.bobVel[k]=w.moving[k]-(k?rearing:0);w.bobFrom[k]=w.plain[k]-(k?rear:0)+w.moving[k]*dt;}
  w.bobAt=-dt;w.bobSpan=.17f;
- w.active=i;w.hit=w.planes=w.signal=0;
+ w.active=i;w.hit=w.planes=w.signal=0;w.cut=gates[i].depth;
  r.takeOff=along(g,s.u,s.v)*-1-align*(right?s.foot[0].x:s.foot[2].x);
  s.request=0;w.asked=-1;w.size=1;
  emit(TakeOff,i,s.dist,-1,-1,0,0,0,0,w.slot);
@@ -948,7 +956,7 @@ void judgeFoot(int i,const Gate&g,Foot old,Foot f,int leg,float pu,float pv,floa
   }
   // A solid fence does not give way. The hind legs only drag over it, but a
   // forearm against it turns him over.
-  else if(leg%2&&gap<(g.kind==Brush?-.55f:-.36f)&&!s.status){emit(HorseFall,i);end(5,s.tick);}
+  else if(leg%2&&gap<(g.kind==Brush?-.55f:-.32f)&&!s.status){emit(HorseFall,i);end(5,s.tick);}
   w.hit=1;
  }
 }
@@ -987,6 +995,7 @@ ABI double* sim_bed(){return going::data;}
 ABI int sim_bed_room(){return going::room;}
 // For the test: surface, grip and depth at one place.
 ABI double* sim_going(double u,double v,double wet,double passes){static going::Feel f;f=going::at(u,v,wet,passes);return &f.surface;}
+ABI float* sim_corners(){return corners;}
 ABI Thing* sim_things(){return things;}
 ABI int sim_things_room(){return sizeof things/sizeof*things;}
 ABI int sim_snapshot(){copybuf=world;return sizeof(World);}
@@ -996,7 +1005,7 @@ ABI int sim_restore(int bytes){
  if(bytes!=sizeof(World)||copybuf.hash!=settings[8]||copybuf.active>=n||copybuf.active< -1||copybuf.slot<0||copybuf.slot>1||
   !(c.next<=n&&c.next>=1&&c.gait>=0&&c.gait<=4)||(c.air>=0&&copybuf.active<0))return 0;
  for(int i=0;i<192;i++)if(!std::isfinite(((float*)&c)[i]))return 0;
- world=copybuf;count=0;return 1;
+ world=copybuf;count=0;for(int i=0;i<n;i++)gates[i].depth=spreads[i];if(w.active>=0)gates[w.active].depth=w.cut;return 1;
 }
 ABI int sim_load_course(int len,int version){
  if(len<2||len>64||version!=24)return 0;
@@ -1014,6 +1023,7 @@ ABI int sim_load_course(int len,int version){
  if(settings[29]<0||settings[29]>sizeof things/sizeof*things||(settings[30]&&settings[30]<20)||(settings[31]&&settings[31]<20))return 0;
  stood=settings[29];half=settings[30]?settings[30]:44;deepHalf=settings[31]?settings[31]:59;
  for(int i=0;i<stood;i++){Thing&o=things[i];if(!std::isfinite(o.u+o.v+o.r)||o.r<=0||o.r>8)return 0;o.met=0;}
+ for(int i=0;i<len;i++)if(!(fabsf(corners[i])<=1))return 0;
  n=len;memcpy(gates,loadbuf,len*sizeof(Gate));world={};input={};count=0;
  memcpy(&w.t,settings+10,sizeof(Traits));
  w.hash=settings[8];w.grip=settings[18];w.deep=settings[19];w.seed=settings[20];
@@ -1027,7 +1037,7 @@ ABI int sim_load_course(int len,int version){
  s.grip=w.grip;
  w.slow=99;w.size=w.quick=1;w.active=w.looked=-1;w.asked=-1;w.landLead=1;w.spareCare=1;
  for(int i=0;i<n;i++){
-  const Gate&g=gates[i];const float h=terrain(g.u,g.v);
+  const Gate&g=gates[i];const float h=terrain(g.u,g.v);spreads[i]=g.depth;
   downhill[i]=h-terrain(g.u+(g.depth+2.6f)*g.dx,g.v+(g.depth+2.6f)*g.dv);
  }
  for(int k=0;k<2;k++){
@@ -1312,8 +1322,14 @@ void land(){
  // A tipped, tired horse or one that hit the fence goes down on his knees.
  // Most of them catch themselves, and all of them take care after they have tripped.
  const float dice=chance(at,9),luck=(.32f+.88f*dice*dice*dice)*(1-.5f*w.wary);w.wary*=.5f;
+ // A solid fence gives nothing back. Whoever hangs a leg on it lands on his nose:
+ // pace, strength and the seat of the rider go with it.
+ const float knock=s.mode==2&&(g.kind==Timber||g.kind==Bank)?max(-r.fore,-.7f*r.hind):0;
  const float trip=tune.trip*luck*(ease(.48f,.12f,s.balance)+.35f*touched+.25f*w.deep+.2f*(1-s.tank))-.46f;
- if(trip>.1f&&s.down<=0)w.wary=1,stumble(clamp(trip),first,touched>.4f?Touch:w.deep>.5f?Ground:s.tank<.35f?Tired:Balance);
+ if(knock>tune.knock&&s.down<=0){
+  const float how=.4f+.6f*ease(tune.knock,tune.knock+.2f,knock);
+  w.wary=1;s.tank=clamp(s.tank-.04f*how);stumble(how,first,Touch);
+ }else if(trip>.1f&&s.down<=0)w.wary=1,stumble(clamp(trip),first,touched>.4f?Touch:w.deep>.5f?Ground:s.tank<.35f?Tired:Balance);
  else shake(tune.seatLand*(1.1f-s.balance)*(.4f+.6f*hard)*(1.3f-s.seat),Balance,0);
  if(wade()>.1f||(s.mode==2&&(pools[0].gate==at||pools[1].gate==at))){
   // The water takes the speed off his legs and the rider goes on.
@@ -1419,6 +1435,7 @@ ABI int sim_step(){
   }
   if(s.focus>=0){
    const Gate&g=gates[int(s.focus)];
+   if(corners[int(s.focus)]&&!(w.jumped&&int(s.focus)==w.active))gates[int(s.focus)].depth=deepAt(int(s.focus),s.offset);
    // On a bend the way there is an arc to the middle part of the fence.
    const float side=clamp(s.offset,-g.width*.2f,g.width*.2f),x=g.u+side*g.dv-s.u,y=g.v-side*g.dx-s.v,chord=sqrtf(x*x+y*y);
    const float sine=clamp(fabsf(x*dz-y*dx)/max(.01f,chord),0,.85f),arc=chord*(sine<.001f?1:asinf(sine)/sine);

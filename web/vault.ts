@@ -61,7 +61,7 @@ function sameGates(c:Course,saved:Course){
  return c.id===saved.id&&c.mode===saved.mode&&c.limit===saved.limit&&
   Array.isArray(saved.g)&&saved.g.length===c.g.length&&c.g.every((g,i)=>{
    const v=saved.g[i]
-   return v&&v.k===g.k&&v.style===g.style&&v.num===g.num&&v.part===g.part&&v.alt===g.alt&&
+   return v&&v.k===g.k&&v.style===g.style&&v.num===g.num&&v.part===g.part&&v.alt===g.alt&&(v.corner??0)===(g.corner??0)&&
     g.h===v.h&&g.w===v.w&&g.l===v.l&&
     [0,1].every(j=>number(g.p[j],v.p[j])&&number(g.d[j],v.d[j]))
   })
