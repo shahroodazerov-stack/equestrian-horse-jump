@@ -112,7 +112,9 @@ export const reward=(rep:number)=>500+Math.round(rep/10)*450
 // What the firms of offerFor in web/career.ts pay, by the week and for a place
 // among the first three: this share of today's sums. With the smaller prizes
 // they would otherwise bring more than the riding. Decided.
-export const firms=.5
+// Two firms that stay for years, because the plan knows what they ask for, must not
+// make a weak rider rich: at a half they did, in the fourth year.
+export const firms=.35
 
 // --- The way back from nothing ----------------------------------------------------------
 export const limit=-6000                  // where the bank stops. Decided.

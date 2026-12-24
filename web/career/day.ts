@@ -63,11 +63,13 @@ export function day(m:Memory,o:Asked,lang:Lang='en'):Day|undefined{
  const kind=greatOf({cls:o.cls.cls,place:o.show.place,level:o.show.level});if(!kind)return
  const all=greats(m,o.at),same=(q:Result)=>q.at===o.at&&q.cls===o.cls.cls&&(o.day===undefined||q.day===undefined||q.day===o.day),mine=all.find(same),before=all.filter(q=>!same(q)&&(q.at<o.at||(q.day??0)<(o.day??9)))
  const here=(q:Result,to:number)=>all.filter(p=>p.at<to&&p.place===q.place&&p.cls===q.cls).at(-1),was=before.filter(q=>q.place===o.show.place&&q.cls===o.cls.cls&&q.at<o.at).at(-1),wasRound=was&&lasting(m,was).at(-1)
- const start=firstStart(m,o.h),debut=(h:number,at:number)=>!all.some(q=>q.h===h&&q.at<at),grown=(h:number,at:number)=>{const f=firstStart(m,h);return !!f&&f.at<at&&debut(h,at)}
+ const start=firstStart(m,o.h),debut=(h:number,at:number)=>!all.some(q=>q.h===h&&q.at<at),grown=(h:number,at:number,tall=0)=>{const f=firstStart(m,h);return !!f&&f.at<at&&debut(h,at)&&f.tall<tall}
+ // What counts as special has to be asked in the same way for a day that is over,
+ // or a page is counted under the wrong list and its words come a second time.
  const said:Record<DayPage,Said>={
-  eve:pick(o.seed,'eve',before,q=>!!here(q,q.at),'eve.back',!!wasRound,kind),
+  eve:pick(o.seed,'eve',before,q=>{const p=here(q,q.at);return !!p&&!!lasting(m,p).length},'eve.back',!!wasRound,kind),
   walk:pick(o.seed,'walk',before,()=>false,'',false,kind),
-  gate:pick(o.seed,'gate',before,q=>grown(q.h,q.at),'gate.first',grown(o.h,o.at)&&start!.tall<(o.cls.tall||0),kind),after:undefined,drive:undefined}
+  gate:pick(o.seed,'gate',before,q=>grown(q.h,q.at,q.tall),'gate.first',grown(o.h,o.at,o.cls.tall),kind),after:undefined,drive:undefined}
  const went=mine&&wentOf(m,mine),round=mine&&lasting(m,mine).at(-1)
  if(mine&&went){
   const gone=before.map(q=>[wentOf(m,q),q] as const),i=nth(o.seed,'after.'+went,gone.filter(([w])=>w===went).length),home=homeOf(went,mine),j=nth(o.seed,'drive.'+home,gone.filter(([w,q])=>w&&homeOf(w,q)===home).length)

@@ -15,11 +15,14 @@ import {play} from '../../tools/career/play'
 const found=(seed=5)=>{const c=K.found({name:'Robin Sample',team:'BEL',rider:0,look:0,horse:'Paperboat',hard:1,seed}),m=blank();join(c,m);return {c,m,y:c.state!,d:desk(c,m)}}
 const firm=(until=1):K.Sponsor=>({name:'Old Ferry Bakery',trade:'bakers',week:100,podium:50,starts:1,until,seen:9})
 const log=(c:K.Career,w:number,p:string,o:string,more:Partial<K.Rec>={})=>c.state!.log.push({s:c.season,w,p,l:0,k:'clock',h:120,o,n:3,of:30,f:0,t:60,e:0,q:0,...more})
+// Somebody has seen this rider ride. From then on they ask.
+const seen=(q:ReturnType<typeof found>)=>{log(q.c,q.y.week,'paris','Paperboat');K.wanted(q.c);return q}
 const hers=(q:ReturnType<typeof found>)=>{const {y,m,c}=q,id=y.nextHorse++;y.horses.push(K.newHorse(id,1,c.season,{name:'Waveney',age:7,grade:120,scope:155,owner:'philippa',since:c.season-1}));m.horses[id]={name:'Waveney',sex:0,look:1,born:-6,from:'philippa',owner:'philippa'};return y.horses.at(-1)!}
 // --- Who asks -------------------------------------------------------------------------
 {
- const q=found(),{c,y}=q,first=wishes(c,'en');ok.equal(first.length,1);ok.equal(first[0].who,'federation');ok.equal(first[0].clash,null)
- K.wanted(c);ok.deepEqual(wishes(c,'en'),first,'Asked once');ok.deepEqual(wishes(found().c,'en'),first,'The same career asks the same')
+ // Before the first class was ridden nobody knows this rider.
+ const q=found(),{c,y}=q;ok.equal(wishes(c,'en').length,0,'Nobody asks a stranger');seen(q);const first=wishes(c,'en');ok.equal(first.length,1);ok.equal(first[0].who,'federation');ok.equal(first[0].clash,null)
+ K.wanted(c);ok.deepEqual(wishes(c,'en'),first,'Asked once');ok.deepEqual(wishes(seen(found()).c,'en'),first,'The same career asks the same')
  const s=y.asks!.list[0];ok.ok(s.w!>6&&K.admission(c,showOf(1,s.w+s.p!)!).open)
  y.offer=firm();q.d.answer(true);const two=wishes(c,'en');ok.equal(two.length,2,'A firm asks when it has signed');ok.equal(two[1].name,'Old Ferry Bakery')
  hers(q);K.wanted(c);ok.deepEqual(wishes(c,'en').map(w=>w.who),['federation','sponsor','owner'])
@@ -28,7 +31,7 @@ const hers=(q:ReturnType<typeof found>)=>{const {y,m,c}=q,id=y.nextHorse++;y.hor
 {
  let pairs=0,of=0;const kinds=new Set<string>()
  for(let seed=1;seed<16;seed++){
-  const q=found(seed),{c,y}=q;if(seed%2){y.licence=3;y.horses[0].grade=140}y.sponsors.push(firm(3));hers(q);y.asks=undefined;K.wanted(c);const list=wishes(c,'en'),by=(id:string|null)=>y.asks!.list.find(p=>p.id===id);of++
+  const q=seen(found(seed)),{c,y}=q;if(seed%2){y.licence=3;y.horses[0].grade=140}y.sponsors.push(firm(3));hers(q);y.asks=undefined;K.wanted(c);const list=wishes(c,'en'),by=(id:string|null)=>y.asks!.list.find(p=>p.id===id);of++
   if(list.some(w=>w.clash))pairs++
   for(const w of list){const a=by(w.id)!,b=by(w.clash);kinds.add(a.k);if(!b)continue
    ok.equal(b.x,a.id,'Each names the other')
@@ -53,7 +56,7 @@ const alone=(q:ReturnType<typeof found>,a:Partial<Asked>&Pick<Asked,'who'|'k'>)=
  // A firm: another year and a sum at once, or the end of it.
  const yes=found(),no=found();for(const q of [yes,no]){q.y.sponsors.push(firm(2));alone(q,{who:'sponsor',k:'top',firm:'Old Ferry Bakery',w:3,p:'paris'})}
  log(yes.c,3,'paris','Paperboat',{n:4});log(no.c,3,'paris','Paperboat',{n:6});for(const q of [yes,no])q.d.endWeek()
- ok.deepEqual([yes.y.sponsors[0].until,yes.y.sponsors[0].week],[3,100]);ok.equal(yes.y.paid!.filter(p=>p.what==='sponsors').reduce((n,p)=>n+p.sum,0),500,'This week as signed, and four at once');ok.equal(no.y.sponsors.length,0,'It ends in the same week')
+ ok.deepEqual([yes.y.sponsors[0].until,yes.y.sponsors[0].week],[3,100]);ok.equal(yes.y.paid!.filter(p=>p.what==='sponsors').reduce((n,p)=>n+p.sum,0),400,'This week as signed, and three at once');ok.equal(no.y.sponsors.length,0,'It ends in the same week')
 }
 {
  // The owner: half of the prizes and a second horse, or the lorry.
@@ -72,7 +75,7 @@ for(const l of ['en','de'] as const){
  for(const s of lines)ok.ok(s&&!/undefined|null|NaN|  /.test(s)&&s.length<150,s)
 }
 {
- const q=found(),{c,y}=q,back=K.checkedState(JSON.parse(JSON.stringify(y)));ok.deepEqual(back.asks,y.asks)
+ const q=seen(found()),{c,y}=q,back=K.checkedState(JSON.parse(JSON.stringify(y)));ok.deepEqual(back.asks,y.asks)
  const bad=JSON.parse(JSON.stringify(y));bad.asks.list[0].p='nowhere';ok.equal(K.checkedState(bad).asks,undefined,'Left out, and nothing else with it')
  delete y.asks;ok.deepEqual(wishes(c,'en'),[]);desk(c,blank() as Memory);ok.equal(wishes(c,'en').length,1,'An older save hears them when it is opened')
 }
