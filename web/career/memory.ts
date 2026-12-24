@@ -206,6 +206,8 @@ function lasting(m:Memory){
   case 'trade':mark(f,f.what==='offer'?0:8);break
   case 'body':mark(f,f.what==='hurt'?6:0);break
   case 'raised':mark(f,3);break
+  // Who won at home is counted as long as the two of you know each other.
+  case 'ring':mark(f,f.what==='guest'?3:0);break
   case 'wish':mark(f,f.who==='owner'?6:2);break
   case 'result':if(f.pos===1)mark(f,2+f.level);if(f.pos&&f.pos<4&&['championship','final','nations'].includes(f.cls))mark(f,9);if(f.led)mark(f,3);break
   case 'round':if(f.fell)mark(f,6);break
@@ -253,6 +255,7 @@ export function keep(m:Memory,now:number):Memory{
 const int=(n:unknown,a=0,b=1e9)=>Number.isInteger(n)&&(n as number)>=a&&(n as number)<=b,num=(n:unknown,a=-1e9,b=1e9)=>typeof n==='number'&&Number.isFinite(n)&&n>=a&&n<=b
 const text=(s:unknown,max=60)=>typeof s==='string'&&s.length<=max&&!/[<>&"\0]/.test(s),maybe=(v:unknown,ok:(v:unknown)=>boolean)=>v===undefined||ok(v)
 const person=(w:unknown)=>(cast as readonly unknown[]).includes(w),one=(...list:string[])=>(v:unknown)=>list.includes(v as string)
+const pairs=(v:unknown)=>Array.isArray(v)&&v.length===2&&v.every(n=>num(n,0,9999))
 const spot=(s:unknown)=>{const q=s as Spot;return !!q&&typeof q==='object'&&int(q.n,0,99)&&fenceKinds.includes(q.kind)&&maybe(q.part,v=>int(v,1,6))}
 const row=(v:unknown)=>Array.isArray(v)&&v.length<40&&v.every(spot)
 const inClass=(f:Round)=>text(f.place)&&!!places[f.place]&&int(f.level,0,5)&&f.cls in kinds&&num(f.tall,50,260)
@@ -270,6 +273,7 @@ const fine:Record<Fact['k'],(f:any)=>boolean>={
  year:f=>int(f.season,0,999)&&num(f.rank,0)&&num(f.starts,0)&&num(f.wins,0),
  warm:f=>text(f.place)&&!!places[f.place]&&int(f.h)&&int(f.of,0,9)&&int(f.n,0,f.of),found:f=>int(f.h)&&text(f.what),off:f=>text(f.what)&&int(f.weeks,0,99),
  wish:f=>one('federation','owner','sponsor')(f.who)&&text(f.what)&&int(f.ok,0,1)&&maybe(f.h,v=>int(v)),
+ ring:f=>one('asked','guest','line')(f.what)&&maybe(f.h,h=>int(h))&&maybe(f.who,w=>int(w,1))&&maybe(f.horse,h=>text(h,40))&&maybe(f.plan,text)&&maybe(f.mine,pairs)&&maybe(f.theirs,pairs)&&maybe(f.won,w=>int(w,0,2))&&maybe(f.stake,text)&&maybe(f.sum,n=>num(n))&&maybe(f.tries,n=>int(n,1,9))&&maybe(f.place,p=>text(p)&&!!places[p as string])&&maybe(f.course,text)&&['from','to','n','of'].every(k=>maybe(f[k as 'n'],n=>int(n,0,99)))&&(f.what!=='guest'||!!f.mine&&!!f.theirs&&f.won!==undefined)&&(f.what!=='line'||!!f.course&&!!f.place&&f.from!==undefined&&f.to!==undefined&&f.n!==undefined&&!!f.of)&&(f.what==='line'||!!f.who),
  drill:f=>int(f.h)&&text(f.what)&&int(f.n,0,99)&&int(f.need,1,99)&&int(f.ok,0,1),
  call:f=>text(f.who)&&one('took','let','kept','lost','sold','bought')(f.did)&&maybe(f.h,v=>int(v)),
  odd:f=>text(f.place)&&!!places[f.place]&&text(f.what)&&int(f.did,0,9)&&maybe(f.who,v=>int(v,1))&&maybe(f.h,v=>int(v))

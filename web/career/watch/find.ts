@@ -20,7 +20,9 @@ import {measured} from '../riding'
 // closes the first phase: then the clock of the second one is what counts.
 export type Want={faults:number,time:number,status:number,from?:number}
 export type Look=Course['entry']
-export type More={core:WebAssembly.Module,version?:number,ground?:Ground}
+// `near` is how far the time may be off where no sheet says it: the guest in your own ring
+// has ridden what is seen there, see ../home/guest.ts.
+export type More={core:WebAssembly.Module,version?:number,ground?:Ground,near?:number}
 // `stretch` is what the clock of the ride has to be taken times to end on the sheet.
 export type Found={ride:Ride,stretch:number,tries:number}
 // More than this and a clock would be seen to run wrong.
@@ -63,8 +65,8 @@ export function* search(course:Course,want:Want,mount:Mount,look:Look,seed:numbe
   sum+=len/time-answers*fast;off=sum/++n-quiet
   if(Math.abs(ride.result.score-want.faults)>.01)continue
   const stretch=want.time/time
-  if(Math.abs(stretch-1)<=most&&(!best||Math.abs(stretch-1)<Math.abs(best.stretch-1)))best={ride,stretch,tries:k+1}
-  if(best&&Math.abs(best.stretch-1)<=enough)break
+  if(Math.abs(stretch-1)<=(more.near??most)&&(!best||Math.abs(stretch-1)<Math.abs(best.stretch-1)))best={ride,stretch,tries:k+1}
+  if(best&&Math.abs(best.stretch-1)<=(more.near?most:enough))break
  }
  return best
 }

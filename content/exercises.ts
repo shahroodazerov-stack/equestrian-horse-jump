@@ -6,6 +6,8 @@
 // alone, so a saved ride says the same as the live one.
 import {tr} from './text'
 import {arc,gate,length,line,type Course,type Gate,type P} from './courses'
+import {duelCourse} from './home-duel'
+import {lineCourse} from './home-line'
 import {Happens,type Assists,type Detail} from './ride-events'
 
 // oxer: height and width, with your own leg. double: one stride between two fences, with
@@ -65,8 +67,10 @@ export function homeRide(skill:Skill,tall=110):Course{
  return {id:'home-'+skill+'-'+tall,name,question,mode:0,night:false,route,g,spawn:[sides[0],-54],yaw:0,len:l,limit:Math.ceil(l/3.2)}
 }
 // The course that belongs to an id, for rides out of a save.
-export function homeCourse(id:string){
- const [home,skill,tall]=id.split('-');return home==='home'&&skills.includes(skill as Skill)&&/^\d{2,3}$/.test(tall??'')?homeRide(skill as Skill,Number(tall)):undefined
+// The three kinds of ring that stand at home: the trainer's, the line of the next show
+// (home-line.ts) and the jump-off against a guest (home-duel.ts).
+export function homeCourse(id:string):Course|undefined{
+ const [home,skill,tall]=id.split('-');return home==='way'?lineCourse(id):home==='duel'?duelCourse(id):home==='home'&&skills.includes(skill as Skill)&&/^\d{2,3}$/.test(tall??'')?homeRide(skill as Skill,Number(tall)):undefined
 }
 
 // --- What was right --------------------------------------------------------------
