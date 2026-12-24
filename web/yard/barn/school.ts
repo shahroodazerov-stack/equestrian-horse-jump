@@ -64,7 +64,7 @@ export async function school(r:T.WebGLRenderer,models:Models,quality:Quality,wis
  // --- Poles, uprights with holes, cups.
  const white=material(0xf4f1e8,.55),blue=material(0x1f4f8f,.5),iron=material(0x2b2f33,.5,.6),length=3.3
  const poleOf=()=>{const g=new T.Group(),bands=9,w=length/bands;for(let i=0;i<bands;i++){const c=new T.CylinderGeometry(.05,.05,w,low?10:18,1,i>0&&i<bands-1).rotateZ(PI/2).translate((i-(bands-1)/2)*w,0,0);mesh(g,c,i%2?blue:white)}root.add(g);return g}
- const stand=(x:number,p:number,tall=1.85)=>{const g=new T.Group();mesh(g,new T.BoxGeometry(.085,tall,.085),white,0,tall/2,0);mesh(g,new T.BoxGeometry(.012,tall*.82,.030),iron,x>lane.x?-.043:.043,tall*.52,0);mesh(g,new T.BoxGeometry(.62,.07,.09),white,0,.035,0);mesh(g,new T.BoxGeometry(.09,.07,.70),white,0,.035,0);g.position.set(x,flat,zOf(p));root.add(g);return g}
+ const stand=(x:number,p:number)=>{const tall=1.85,g=new T.Group();mesh(g,new T.BoxGeometry(.085,tall,.085),white,0,tall/2,0);mesh(g,new T.BoxGeometry(.012,tall*.82,.030),iron,x>lane.x?-.043:.043,tall*.52,0);mesh(g,new T.BoxGeometry(.62,.07,.09),white,0,.035,0);mesh(g,new T.BoxGeometry(.09,.07,.70),white,0,.035,0);g.position.set(x,flat,zOf(p));root.add(g);return g}
  const cup=(g:T.Object3D,dx:number)=>mesh(g,new T.BoxGeometry(.13,.028,.11),iron,dx,-.066,0),reach=length/2+.075
  // The number board: the height of the oxer, read from where you stand.
  const face=document.createElement('canvas');face.width=256;face.height=160;const paper=new T.CanvasTexture(face);paper.colorSpace=T.SRGBColorSpace;paper.anisotropy=4
@@ -75,17 +75,19 @@ export async function school(r:T.WebGLRenderer,models:Models,quality:Quality,wis
  type Rail={g:T.Group,at:T.Vector3,hit:number,kind:''|'rattle'|'fall'|'through',seed:number}
  const rail=(p:number,h:number):Rail=>({g:poleOf(),at:V(lane.x,flat+h-.05,zOf(p)),hit:-1,kind:'',seed:q()})
  const ox={low:[poleOf(),poleOf()],front:rail(0,1),back:rail(1,1),stands:[stand(lane.x-reach,0),stand(lane.x+reach,0),stand(lane.x-reach,1),stand(lane.x+reach,1)],cups:[] as T.Mesh[]}
- const up={poles:[poleOf(),poleOf(),poleOf()],stands:[stand(lane.x-reach,-7,1.5),stand(lane.x+reach,-7,1.5)]},x={poles:[poleOf(),poleOf()],stands:[stand(lane.x-reach,-14,1.2),stand(lane.x+reach,-14,1.2)]},onGround=poleOf()
+ const up={poles:[poleOf(),poleOf(),poleOf()],stands:[stand(lane.x-reach,-7),stand(lane.x+reach,-7)]},x={poles:[poleOf(),poleOf()],stands:[stand(lane.x-reach,-14),stand(lane.x+reach,-14)]},onGround=poleOf()
  for(const g of [...ox.stands,...up.stands,...x.stands]){const c=cup(g,g.position.x>lane.x?-.10:.10);ox.cups.push(c)}
  let set={...first},shown={...first},small=.8
  // Somebody puts the oxer up. The poles are in their new cups within a moment.
  function build_(now=false){const u=now?1:.16;for(const n of ['high','wide','far'] as const)shown[n]=abs(shown[n]-set[n])<.6?set[n]:mix(shown[n],set[n],u)
   const h=metre(shown.high),w=metre(shown.wide),f=metre(shown.far);small=clip(h-.30,.60,1.05)
   ox.front.at.set(lane.x,flat+h-.05-.05,zOf(0));ox.back.at.set(lane.x,flat+h-.05,zOf(w));ox.low[0].position.set(lane.x,flat+h*.52,zOf(0));ox.low[1].position.set(lane.x,flat+.05,zOf(-.02))
-  ox.stands.forEach((g,i)=>{g.position.z=zOf(i>1?w:0);const c=ox.cups[i];c.position.y=(i>1?h:h-.05)-.05-.066});const R2=-f,R1=-f-metre(cross),R0=R1-metre(pole)
-  up.poles[0].position.set(lane.x,flat+small-.05,zOf(R2));up.poles[1].position.set(lane.x,flat+small*.52,zOf(R2));up.poles[2].position.set(lane.x,flat+.05,zOf(R2-.12));for(const [i,g] of up.stands.entries()){g.position.z=zOf(R2);ox.cups[4+i].position.y=small-.116}
-  x.poles.forEach((g,i)=>{g.position.set(lane.x,flat+.36,zOf(R1)+(i?.055:-.055));g.rotation.z=(i?1:-1)*.19});for(const [i,g] of x.stands.entries()){g.position.z=zOf(R1);ox.cups[6+i].position.y=.62}
-  onGround.position.set(lane.x,flat+.05,zOf(R0));board.position.set(inner+.62,flat,zOf(-.62))}
+  // Low stands: nothing taller than it has to be hides the horse from you.
+  const tall=(g:T.Object3D,y:number)=>{const [a,b]=g.children;a.scale.y=b.scale.y=y/1.85;a.position.y=y/2;b.position.y=y*.52}
+  ox.stands.forEach((g,i)=>{tall(g,h+.10);g.position.z=zOf(i>1?w:0);const c=ox.cups[i];c.position.y=(i>1?h:h-.05)-.05-.066});const R2=-f,R1=-f-metre(cross),R0=R1-metre(pole)
+  up.poles[0].position.set(lane.x,flat+small-.05,zOf(R2));up.poles[1].position.set(lane.x,flat+small*.52,zOf(R2));up.poles[2].position.set(lane.x,flat+.05,zOf(R2-.12));for(const [i,g] of up.stands.entries()){tall(g,small+.12);g.position.z=zOf(R2);ox.cups[4+i].position.y=small-.116}
+  x.poles.forEach((g,i)=>{g.position.set(lane.x,flat+.36,zOf(R1)+(i?.055:-.055));g.rotation.z=(i?1:-1)*.19});for(const [i,g] of x.stands.entries()){tall(g,.86);g.position.z=zOf(R1);ox.cups[6+i].position.y=.62}
+  onGround.position.set(lane.x,flat+.05,zOf(R0));board.position.set(inner+.42,flat,zOf(w+1.05))}
  // How a rail lies that was touched so many seconds ago. One that rattles turns
  // in its cup and stays. One that falls leaves at one end first.
  function lie(q:Rail,t:number){
