@@ -33,3 +33,5 @@ export function album(c:K.Career,horse:number,open?:string):string{
 // keeps it.
 export const sitters=(c:K.Career)=>[...new Map(prints(c).map(p=>[p.h,p.horse]))]
 export const toPictures=(c:K.Career,horse:number)=>{const n=prints(c,horse).length;return n?btn('c-album'+horse,tr`Pictures, ${n}`,'secondary'):''}
+// From the page with all horses, so that those who are gone can be found as well.
+export const toAll=(c:K.Career)=>{const n=prints(c).length;return n?btn('c-albumof0',tr`Pictures, ${n}`,'secondary'):''}
