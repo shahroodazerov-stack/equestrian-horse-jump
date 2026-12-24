@@ -1,4 +1,5 @@
 // The dressage court and the gate through which a jumping ring is entered.
+import {entryOf} from '../arena/entry'
 import * as T from 'three'
 import {stops} from '../../content/circuit'
 import {Course} from '../../content/courses'
@@ -33,7 +34,7 @@ export function rectangle(sc:T.Scene,low:boolean){
  bake(p,true)
 }
 export function inGate(sc:T.Scene,c:Course,low:boolean){
- const x=c.g[0].p[0],p=group(sc,x,0,60),building=group(p)
+ const x=entryOf(c),p=group(sc,x,0,60),building=group(p)
  // Whoever furnishes the side of the gate has to know where it is.
  sc.userData.gateAt=x;sc.userData.gateSite=c.circuit?.site
  const soilMat=soil(true,false);soilMat.repeat.set(1.4,4)
