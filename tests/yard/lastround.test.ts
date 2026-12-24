@@ -11,7 +11,7 @@ import {rising} from '../../web/yard/barn/rest'
 import {finds,trusts,visited,went} from '../../web/yard/lastround'
 import {marksOf} from '../../web/yard/years'
 import {lifeOf} from '../../web/yard/record'
-import {moment,sound,type Life} from '../../web/yard/life'
+import {moment,sound,tempers,type Life} from '../../web/yard/life'
 import {sentence} from '../../content/yard/diary'
 import {roundHint,roundName,roundWords} from '../../content/yard/lastround'
 
@@ -42,11 +42,15 @@ const well=(l:Life)=>{l.body.legs=90;delete l.body.hurt;return l}
 assert.equal(finds(well(life(30)),at),'watches');assert.equal(finds(well(life(60)),at),'dozes');assert.equal(finds(well(life(80)),at),'lies','The first night on which it may, it lies')
 assert.equal(finds(well(life(80,{sour:50})),at),'dozes','A sour horse stays on its feet');assert.equal(finds(well(life(80,{signs:[['heat',at,1]]})),at),'dozes','So does one with a warm leg');assert.equal(finds(well(life(95,{sour:70})),at),'watches')
 const often=(trust:number)=>{let n=0;for(let w=0;w<200;w++){const l=well(life(trust));l.diary=[[at-40,'lay']];if(finds(l,at+w)==='lies')n++}return n/200},some=often(76),many=often(90);assert.ok(some>.25&&some<.7&&many>some,'Not every night, and more often with more trust: '+some+' '+many)
+// Flat on its side is rare, never the first time, and only with a calm horse that trusts you.
+const flat=(trust:number,calm:number)=>{let n=0;for(let w=0;w<400;w++){const l=well(life(trust));l.nature[tempers.indexOf('calm')]=calm;l.drift[tempers.indexOf('calm')]=0;l.diary=[[at-40,'lay']];if(finds(l,at+w)==='sleeps')n++}return n/400}
+const deep=flat(92,70);assert.ok(deep>.03&&deep<.16,'A few nights in a year: '+deep);assert.equal(flat(92,30),0);assert.equal(flat(85,70),0)
 // --- What stays
 const before=well(life(80)),v={found:'lies' as const,near:1,hand:true,up:false,seconds:30},o=visited(before,at,v)!
 assert.ok(o.by>0&&o.by<1.5&&sound(o.life)&&went(o.life,at)&&!went(o.life,at+1));assert.equal(visited(o.life,at,v),undefined,'Once a week');assert.equal(before.did?.[1]??0,before.did?.[1]??0)
 assert.equal(sentence(o.life.diary.at(-1)!),'Lay down and stayed.');const again=visited(o.life,at+1,v)!;assert.equal(again.life.diary.filter(e=>e[1]==='lay').length,1,'Only the first time is kept for good');assert.equal(sentence(again.life.diary.at(-1)!),'Lay down and stayed.')
 assert.ok(marksOf({...o.life,born:at-300},at+5,'Paperboat').some(m=>m.line==='Lay down and stayed.'),'The years have a mark')
+const slept=visited(before,at,{found:'sleeps',near:0,hand:false,up:false,seconds:20})!;assert.equal(sentence(slept.life.diary.at(-1)!),'Fast asleep on its side.');assert.ok(slept.by>0&&sound(slept.life))
 const scared=visited(before,at,{...v,up:true})!;assert.equal(scared.by,0,'Nothing is lost');assert.equal(scared.life.trust,before.trust);assert.ok(!scared.life.diary.some(e=>e[1]==='lay'))
 assert.equal(visited(before,at,{...v,seconds:1}),undefined,'A look through the door does not count')
 let l=well(life(60));for(let w=0;w<60;w++)l=visited(l,at+w,{found:'dozes',near:1,hand:false,up:false,seconds:20})?.life??l;assert.ok(l.trust<=trusts.top,'Nights alone do not make a friend for life')
