@@ -28,7 +28,7 @@ export function patAt(since:number,clean:boolean):Pat|undefined{
  if(clean){
   // The hand springs off the neck and drops back on it. The second pat is the hearty one.
   const u=(t-CLEAR.first)/CLEAR.beat,n=Math.floor(u),x=u-n,high=[.062,.050][n]??0
-  const out=u<0?.10*(1-smooth((t-.08)/.34)):u<CLEAR.times-1?high*Math.sin(Math.PI*x)**.75:.05*smooth((t-last-.08)/.4)
+  const out=u<0?.10*(1-smooth((t-.08)/.34)):u<CLEAR.times-1?high*Math.sin(Math.PI*x)**1.4:.05*smooth((t-last-.08)/.4)
   let pressed=0;for(let i=0;i<CLEAR.times;i++)pressed+=[.8,1,.7][i]*bell(t-CLEAR.first-CLEAR.beat*i+.02,.03,.02,.16)
   return {off,there,along:.030*Math.sin(2.1*Math.max(0,u)),up:.10*out,out,flat,lean,look,pressed}
  }
