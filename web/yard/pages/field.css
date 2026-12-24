@@ -7,6 +7,8 @@ body.in-meadow #behind{visibility:hidden}
 body.in-meadow canvas#arena{transition:opacity .18s}
 body.meadow-live .meadow.meadow{background:none}
 .meadow{--flap:20vw;position:absolute;inset:0;isolation:isolate;color:#fff;overflow:hidden;font-variant-numeric:tabular-nums}
+/* White letters on a white sky: a filter over the upper edge, as a photographer would use one. */
+.meadow:after{content:'';position:absolute;inset:0 0 auto;height:30vh;z-index:-1;pointer-events:none;background:linear-gradient(rgba(14,20,28,.58),rgba(14,20,28,.34) 45%,rgba(14,20,28,0))}
 .meadow :is(h1,p){margin:0}
 .meadow p{max-width:none}
 .meadow header{position:absolute;left:var(--edge);top:6vh;max-width:46vw}
