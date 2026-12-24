@@ -3,7 +3,7 @@
 // who 0 to 2. light: low, high, cloud, night. view: front, quarter, other,
 // profile, eye, eyes, mouth, nape, chest, side (chest from the quarter). Fields: gaze, raise, close and anything of
 // the rider's kit, as in skin=5 or hair=blonde, and the movements of face-shapes.ts: jaw=.3.
-// browDown, cheek, smile and nose stand for both sides. EACH=dir keeps single pictures.
+// browDown, cheek, smile and nose stand for both sides. mode=1 is the tailcoat, mode=2 cross-country, low=1 Performance. EACH=dir keeps single pictures.
 import {chromium} from 'playwright'
 import {mkdirSync,writeFileSync} from 'node:fs'
 const shapes=['browDownL','browDownR','browIn','browOut','cheekL','cheekR','wide','smileL','smileR','jaw','press','down','noseL','noseR','blow','grin']

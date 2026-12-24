@@ -45,7 +45,7 @@ export async function open(W:number,H:number,which:number[]){
     d.castShadow=true;d.shadow.mapSize.setScalar(256);Object.assign(d.shadow.camera,{left:-1.17,right:1.17,top:1.17,bottom:-1.17,near:.5,far:12});d.shadow.normalBias=.012;d.shadow.bias=-.00019
    }
   }
-  person=rider(who,0,false,{...riderOf(undefined,who),...kit} as never);const face=new T.Vector3(...person.fit.face)
+  person=rider(who,Number(kit.mode??0),kit.low==='1',{...riderOf(undefined,who),...kit} as never);const face=new T.Vector3(...person.fit.face)
   world.userData.face=face
   if(l.night){
    const env=athensLight(true);world.environment=env;world.add(diffuseProbe(env,1))
