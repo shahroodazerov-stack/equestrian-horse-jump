@@ -30,7 +30,9 @@
  .wait.panel:before{inset:0 0 -40vh}
  .wait header{top:3.4vh;max-width:none;right:var(--edge)}
  .wait header p{margin-top:.4rem;font-size:1.15rem}
- .wait .kept{top:calc(3.4vh + 6rem);width:30vw}
+ /* The screen of the machine is black above the skin, and there stands the name. */
+ .wait .glass{inset:calc(3.4vh + 3.6rem) 0 0}
+ .wait .kept{top:.6rem;width:30vw}
  .wait footer{bottom:2.2vh}
  .wait .tall b{font-size:5.4rem}
  .wait .line{font-size:1.15rem}
