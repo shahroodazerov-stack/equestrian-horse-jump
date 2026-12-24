@@ -4,7 +4,7 @@ import {neutral} from '../../../content/horse'
 import {Happens,St} from '../../../content/ride-events'
 import {bestKey,type Ride} from '../../vault'
 import {segment} from '../../../content/field'
-import {challenge,goldTime} from '../../../content/pace'
+import {challenge} from '../../../content/pace'
 import type {Course} from '../../../content/courses'
 import {award,type Award} from '../../awards'
 import {arenasOf} from '../../career'
@@ -28,7 +28,8 @@ import {announce,btn,el,panel,row,ui} from '../../ui'
 import {on} from '../actions'
 import {persist,prepareRide,quality} from '../apply'
 import {confirmation,page} from '../flow'
-import {backHint,canterHint,eventLabel,primary,spoken,stat,time,titleOf} from '../format'
+import {minutes,timeOf} from '../../interface/names'
+import {backHint,canterHint,eventLabel,primary,spoken,stat,titleOf} from '../format'
 import {input} from '../input'
 import {arrive} from '../pages/brief'
 import {career} from '../pages/career'
@@ -90,7 +91,7 @@ function aidsNow(){
 // horse canters on after a short count. It is practice and counts for nothing.
 export function fromHere(ride:Ride,tick:number){
  practise(()=>takeUp(coreOf(ride.version),ride,tick,app.view.things),ride.c,ride.horse)
- notify(tr`Practice from here. This round does not count.`,3)
+ notify(tr`Practice. Does not count.`,3)
 }
 // Puts the rider into the saddle of a ride that is under way. A new ride is made
 // once the ring stands, because the horse goes round what is in it.
@@ -106,7 +107,7 @@ export function pause(reason=''){
  if(app.screen==='riding')app.pausedSteps=input.steps.slice()
  page('pause','riding')
  const d=app.run.judge,fence=fenceRow()
- panel(tr`Paused`,titleOf(app.course),`<div class="stats">${stat(tr`Time`,time(app.run.s[26]))}${stat(d?tr`Score`:tr`Faults`,d?app.run.score.toFixed(2)+'%':String(+app.run.s[27].toFixed(1)))}</div>
+ panel(tr`Paused`,titleOf(app.course),`<div class="stats">${stat(tr`Time`,timeOf(app.course,app.run.s[26]))}${stat(d?tr`Score`:tr`Faults`,d?app.run.score.toFixed(2)+'%':String(+app.run.s[27].toFixed(1)))}</div>
  ${reason?'<p>'+reason+'</p>':''}${d&&!d.done?'<p class="now">'+say(d.m.name)+'. '+spoken(d.m.aid)+'.</p>':''}
  <div class="list">${fence?row(fence.act,fence.name,''):''}${app.course.entry||counting()?'':row('retry',fencing()?tr`Ride the whole round`:tr`Restart`,'')}${app.lessonAt>=0?row('skip',tr`Skip this lesson`,''):''}${row('guide',tr`Course guide`,'')}${row('line',app.run.follow?tr`Steer it yourself`:tr`Follow the line for me`,'')}${d?row('omit',tr`Skip this movement`,tr`Scores zero`):''}${row('photo',tr`Photo mode`,'')}${d||app.lessonAt>=0?'':row('aids',tr`Assists`,'',aidsName())}${row('settings',tr`Settings`,'')}${app.lessonAt<0&&!fencing()?row('retire',tr`Retire`,''):''}${app.course.entry||counting()?'':row('leave',tr`Main menu`,'')}</div>`,primary('continue',tr`Continue`),false,'')
 }
@@ -144,14 +145,14 @@ function record(e:RideEvent){
    app.streak=0;announce(tr`${eventLabel(e)}, ${e.value} faults`)
    caption(e.type===6?tr`Rail falls`:e.type===7?tr`Horse stops`:tr`Splash`)
    rumble(input.index,e.type===6?'rail':'stop',app.cfg.rumble)
-   if(e.type===7&&app.lessonAt<0&&aids()<2)notify(app.run.round?tr`${canterHint()} takes him around, and he comes again.`:tr`Hold ${backHint()} to step back, then ride at it again.`,3.4)
+   if(e.type===7&&app.lessonAt<0&&aids()<2)notify(app.run.round?tr`${canterHint()} Come round again`:tr`Hold ${backHint()} to step back`,3.4)
   }
   if(e.type===4&&app.course.mode===2&&app.course.id==='xc'&&segment(app.course.g[e.index].num).b===app.course.g[e.index].num){
    const name=segment(app.course.g[e.index].num).name
    const split=splitSheet(app.run.rec).at(-1)
-   if(split)notify(tr`${name} · ${time(split.duration)} · ${Math.round(split.pace)} m/min`,3)
+   if(split)notify(tr`${name} · ${minutes(split.duration)} · ${Math.round(split.pace)} m/min`,3)
   }
-  if(e.type===4&&app.course.mode===2&&(app.course.g[e.index].alt||app.course.g[e.index+1]?.alt))notify(tr`Fence ${app.course.g[e.index].num} · ${(e.value?tr`Wide`:tr`Direct`)} · ${time(s[26])}`)
+  if(e.type===4&&app.course.mode===2&&(app.course.g[e.index].alt||app.course.g[e.index+1]?.alt))notify(tr`Fence ${app.course.g[e.index].num} · ${(e.value?tr`Wide`:tr`Direct`)} · ${minutes(s[26])}`)
   if([14,15,16,Happens.StirrupLost,Happens.StirrupFound,Happens.RiderFall].includes(e.type))notify(eventLabel(e),2)
   if(jolts.includes(e.type)&&e.value>.25)rumble(input.index,'stop',app.cfg.rumble)
  }
@@ -204,6 +205,7 @@ export function endRide(retired=false){
  if(app.course.entry)career.finished(app.lastResult,app.course,app.run.s[12]).forEach(id=>afterwards(()=>earn(id)))
  app.outcome=app.course.circuit&&!app.course.entry?classResult(r):undefined
  if(app.outcome)todayDone(app.outcome,r)
+ if(app.outcome?.place===1&&challenge(app.outcome.class))earn('gold')
  if(app.outcome&&!app.outcome.waiting&&twoRounds(app.outcome.class)){
   if(app.outcome.place===1)earn('grandprix')
   if(app.outcome.class!==app.course&&r.status===1&&!r.score)earn('jumpoff')
@@ -226,7 +228,6 @@ function honours(r:{status:number,score:number,time:number}){
  if(clear)earn('first')
  if(nextLesson()<0)earn('lesson')
  if(clear&&app.course.night)earn('night')
- if(clear&&challenge(app.course)&&r.time<=goldTime(app.course,app.horse))earn('gold')
  if(clear&&app.course.circuit&&app.run.rec.help===helpAt(2,app.run.version))earn('expert')
  if(clear&&(app.course.id==='xc'||app.course.land)&&r.time<=app.course.limit)earn('field')
  if(app.course.mode===1&&r.score>=70)earn('dressage')
@@ -240,7 +241,7 @@ export function advanceRide(live:boolean){
   const rep=!live
   const s=app.run.s
   const now=performance.now(),delta=(now-app.tickTime)*.001;app.tickTime=now
-  if(live&&!app.startWait&&(delta>3||now-app.lastDisplay>3000)){pause(tr`Display interrupted. The competition clock is held.`);return}
+  if(live&&!app.startWait&&(delta>3||now-app.lastDisplay>3000)){pause(tr`Display interrupted. The clock is stopped.`);return}
   if(live&&app.grace&&!app.startWait){countIn(delta*1000);app.carry=0;return}
   if(live||app.play)app.carry+=delta*120*(live?1:app.seekSpeed)
   const audible=live||app.play&&app.seekSpeed===1
@@ -274,21 +275,21 @@ on('start warm',(_,a)=>{const again=app.screen==='results'||app.screen==='restar
 on('continue',()=>resume())
 // "Again from here": again1234 from the report or from the replay of a round.
 on('again*',tick=>{const ride=app.screen==='replay'?app.run.rec:app.lastResult;if(ride?.steps.length&&!app.round&&!ride.c.entry)fromHere(ride,Math.max(1,tick))})
-on('pause lost',(_,a)=>pause(a==='lost'?tr`Controller disconnected. Continue on the keyboard or reconnect.`:''))
+on('pause lost',(_,a)=>pause(a==='lost'?tr`Controller disconnected.`:''))
 on('retry',(_,a)=>{
- if(app.course.entry){notify(tr`A round of the career cannot be ridden again.`);return}
- if(counting()){notify(tr`The class of the day is ridden once. After that, as often as you like.`,3);return}
+ if(app.course.entry){notify(tr`One start per class.`);return}
+ if(counting()){notify(tr`One start in the class of the day. Practice after it.`,3);return}
  // Only a championship round is worth a question.
  if(app.screen==='results'){if(!app.round&&!app.outcome?.waiting)begin(true)}
  else if(app.rehearsal||!app.round)begin(true)
- else{if(app.screen==='riding')pause();confirmation('restart',tr`Restart?`,tr`This attempt is discarded. Earlier scores stay.`,'start',tr`Restart`)}
+ else{if(app.screen==='riding')pause();confirmation('restart',tr`Restart?`,tr`This round is not kept.`,'start',tr`Restart`)}
 })
 on('leave',(_,a)=>{
  // Only a round that has cost some time is worth a question.
  if(!app.round&&!app.course.entry&&app.run.s[26]<20)goHome()
- else confirmation('leave',tr`Leave the arena?`,tr`This attempt is discarded.`,'home',tr`Leave`)
+ else confirmation('leave',tr`Leave the arena?`,tr`This round is not kept.`,'home',tr`Leave`)
 })
-on('retire',()=>confirmation('retire',tr`Retire?`,app.course.entry?tr`The round counts as retired. You keep your other results.`:counting()?tr`The round counts as retired. You can ride the class again for practice.`:app.round?tr`This ends the championship.`:tr`The round ends here.`,'retired',tr`Retire`))
+on('retire',()=>confirmation('retire',tr`Retire?`,app.course.entry?tr`The round counts as retired.`:counting()?tr`The round counts as retired.`:app.round?tr`This ends the championship.`:'','retired',tr`Retire`))
 on('retired',()=>endRide(true))
 on('line',()=>{app.run.follow=!app.run.follow;if(app.screen==='pause')resume();notify(app.run.follow?tr`Following the line`:tr`You have the reins`)})
 on('omit',()=>{resume();input.queue|=128})

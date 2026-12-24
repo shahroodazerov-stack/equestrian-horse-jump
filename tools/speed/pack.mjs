@@ -5,7 +5,7 @@ import {copyFileSync,cpSync,mkdirSync,mkdtempSync,readFileSync,rmSync,existsSync
 import {tmpdir} from 'node:os'
 import {resolve} from 'node:path'
 if(!process.argv[2])throw Error('Name the zip to write')
-const target=resolve(process.argv[2]),from='tools/speed/',top=mkdtempSync(tmpdir()+'/speed-'),name='Last Stride speed test',box=top+'/'+name
+const target=resolve(process.argv[2]),from='tools/speed/',top=mkdtempSync(tmpdir()+'/speed-'),name='Showjumper speed test',box=top+'/'+name
 if(!existsSync('dist/index.html'))throw Error('Run npm run build first')
 if(!readFileSync('dist/index.html','utf8').includes('assets/'))throw Error('dist is not a packed game')
 mkdirSync(box+'/files',{recursive:true})

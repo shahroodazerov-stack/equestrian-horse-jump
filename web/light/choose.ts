@@ -42,10 +42,10 @@ export const withWeather=(c:Course):Course=>{const conditions=weatherFor(c,chose
 // What it means in the saddle, in the words of Riding.
 export function toRider(c:Course){
  const w=c.conditions
- if(!w||!everWet(w))return tr`Dry, good footing.`
- if(w.change)return tr`The rain starts or stops during your round, and the footing changes with it.`
+ if(!w||!everWet(w))return ''
+ if(w.change)return tr`Rain comes or goes during the round.`
  const f=footingOf(w,30,!!c.circuit?.sand)
- return f.deep>f.slick?tr`Deep footing. The horse needs more canter for the same fence and tires sooner.`:tr`Wet footing, less grip. Take the turns wider and slower.`
+ return f.deep>f.slick?tr`Deep ground. Costs power.`:tr`Wet ground. Slips in the turns.`
 }
 // How a page calls the weather of a course. Empty for a fine day.
 export const nameOf=(c:Course)=>{const w=c.conditions;return !w||!everWet(w)?'':w.change?skies[Sky.Changing]:w.rain?skies[Sky.Rain]:skies[Sky.After]}

@@ -1,0 +1,37 @@
+/* The stage: every page is a picture from edge to edge, and the letters stand on
+   it. No panel. One shade of black lies between them, and only here: from the
+   left edge under the letters, and along the lower edge under the choices.
+   Wide capitals are for the name of a page and for what one can choose, narrow
+   figures for what one reads. */
+:root{--night:7 9 12}
+.cover:is(.stage,.panel){isolation:isolate;background:none}
+:is(.panel,.home) .ground.ground{z-index:-2;left:0;width:100%;height:100%;object-position:calc(100%*var(--hx,.5)) 50%}
+:is(.panel,.home):before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:linear-gradient(0deg,rgb(var(--night)/.9) 0,rgb(var(--night)/.62) 9vh,rgb(var(--night)/0) 24vh),
+  linear-gradient(90deg,rgb(var(--night)/.9) 0,rgb(var(--night)/.86) calc(var(--flap)*.4),rgb(var(--night)/.7) calc(var(--flap)*.7),rgb(var(--night)/.42) var(--flap),rgb(var(--night)/.16) calc(var(--flap) + 9vw),rgb(var(--night)/0) calc(var(--flap) + 20vw))}
+.cover .sheet.sheet{background:none}
+/* The name of the page, and beneath it what it is about. */
+.stage h1,.cover .sheet>header h2{font-size:2.9rem;font-weight:840;font-stretch:125%;letter-spacing:-.022em;line-height:.98;text-transform:uppercase}
+.cover .sheet>header .kicker{margin-top:.7rem;font-size:1.32rem;font-weight:600;font-stretch:80%;color:var(--white);line-height:1.15}
+/* The choices of a page stand in one row along the lower edge, over its whole
+   width. The one that leads on is large, and the board begins on it. */
+.bar .primary,.bar .secondary{font-stretch:125%;text-transform:uppercase;line-height:1;letter-spacing:-.01em}
+.bar .primary{font-size:1.9rem;font-weight:820;min-height:3.7rem;padding:.2em calc(1.2rem + var(--redge)) .2em 1.2rem}
+.bar .secondary{font-size:1.06rem;font-weight:700;letter-spacing:0;min-height:2.9rem;padding-inline:1rem}
+.bar .actions{gap:.2rem .5rem}
+.panel .sheet>.bar{width:calc(100vw - 2*var(--edge))}
+.legend{gap:1.5rem;color:var(--white);font-weight:600;font-stretch:90%;font-size:.88rem}
+.legend>span{gap:1.5rem}
+.legend>span span,.legend .crumb{display:flex;align-items:center}
+body.hc :is(.panel,.home):before{background:#000c}
+@media (max-width:760px),(max-aspect-ratio:10/11){
+ :is(.panel,.home):before{background:linear-gradient(0deg,rgb(var(--night)/.97) 0,rgb(var(--night)/.92) 58vh,rgb(var(--night)/0) 84vh)}
+ .stage h1,.cover .sheet>header h2{font-size:1.9rem}
+ .bar .primary{font-size:1.4rem;min-height:3rem}
+ .bar .secondary{font-size:.9rem;min-height:2.6rem;padding-inline:.7rem}
+}
+@media (max-height:590px) and (min-aspect-ratio:11/10){
+ .stage h1,.cover .sheet>header h2{font-size:1.9rem}
+ .bar .primary{font-size:1.35rem;min-height:2.6rem}
+ .bar .secondary{font-size:.86rem;min-height:2.3rem;padding-inline:.7rem}
+}

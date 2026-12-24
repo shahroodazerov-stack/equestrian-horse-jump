@@ -48,7 +48,7 @@ export function arc(p:P[],x:number,y:number,r:number,a:number,b:number){
 }
 export const gate=(p:P,d:P,num=0,h=0,l=0,style=0,part=0,k=h?1:0,w=k?4:9,alt=0):Gate=>({p,d,num,h,l,style,part,k,w,alt})
 const pi=Math.PI
-function school(id:string,name:string,question:string):Course{
+function school(id:string,name:string):Course{
  let g:Gate[]=[gate([-30,-47],[0,1])],route:P[]=[[-30,-47]]
  const fence=(x:number,y:number,d:number,num:number,h:number,l=0,style=num,part=0)=>g.push(gate([x,y],[0,d],num,h,l,style,part))
  fence(-30,-25,1,1,.8,0,1)
@@ -61,12 +61,12 @@ function school(id:string,name:string,question:string):Course{
   fence(30,26,1,7,1,0,6);g.push(gate([30,43],[0,1],8))
   line(route,[-30,23]);arc(route,-15,23,15,pi,0);line(route,[0,-23]);arc(route,15,-23,15,pi,pi*2);line(route,[30,43])
  }
- return {id,name,mode:0,night:false,question,g,route,spawn:[-30,-54],yaw:0,len:length(route),limit:id==='intro'?20:55}
+ return {id,name,mode:0,night:false,question:'',g,route,spawn:[-30,-54],yaw:0,len:length(route),limit:id==='intro'?20:55}
 }
-export const intro=school('intro','The first fence','Find a steady canter, then clear the blue vertical.')
-export const schooling=school('school','Schooling round','Keep the rhythm through two sweeping turns and a two-stride double.')
+export const intro=school('intro','The first fence')
+export const schooling=school('school','Schooling round')
 // Each row starts a new track. A turn joins consecutive tracks at the specified station.
-function arena(id:string,name:string,question:string,X:number[],V:number[],ys:number[][],seed:number,night=false,off=false):Course{
+function arena(id:string,name:string,X:number[],V:number[],ys:number[][],seed:number,night=false,off=false):Course{
  let route:P[]=[[X[0],V[0]]],g=[gate(route[0],[0,1])],num=0
  X.forEach((x,i)=>{
   const sign=i%2?-1:1
@@ -91,18 +91,18 @@ function arena(id:string,name:string,question:string,X:number[],V:number[],ys:nu
   const [x,v]=item.p,t=turn(v),sgn=item.d[1];item.p=[x+offset(v),v];item.d=[sgn*Math.sin(t),sgn*Math.cos(t)]
  }
  const l=length(shaped)
- return {id,name,question,mode:off?3:0,night,route:shaped,g,spawn:[X[0]+offset(V[0]-6),V[0]-6],yaw:turn(V[0]),len:l,limit:Math.ceil(l/(off?6.2:5.5))}
+ return {id,name,question:'',mode:off?3:0,night,route:shaped,g,spawn:[X[0]+offset(V[0]-6),V[0]-6],yaw:turn(V[0]),len:l,limit:Math.ceil(l/(off?6.2:5.5))}
 }
 export const ring=[
- arena('a','Olive grove','Choose the right stride before the double.',[-33,-11,11,33],[-47,32,-31,32,-46],[[-31,-15,1,17],[17,-2,-13],[-16,4,21],[17,-3,-24]],1),
- arena('b','Aegean lines','Ride an even pace on the long sides. Leave room on the water approach.',[34,12,-12,-34],[-47,36,-35,31,-44],[[-31,-10,12,23],[21,0,-19],[-18,6,21],[15,-5,-25]],2),
- arena('c','The silver drachma','Meet the middle element of the treble under floodlights.',[-34,-10,13,34],[-47,30,-33,33,-45],[[-29,-8,13],[14,-3,-14,-25],[-18,-3,12,25],[16,-4,-24]],3,true),
- arena('d','Final A','Save balance for the last turn and find the centre of each spread.',[33,10,-11,-33],[-48,35,-32,36,-44],[[-32,-15,2,19],[21,1,-19],[-16,1,12,23],[20,-1,-22]],4,true),
- arena('e','Final B','Straighten early for the last double.',[-32,-12,10,32],[-47,38,-33,32,-46],[[-30,-10,13,24],[9,-7,-22],[-17,2,19],[17,-1,-12,-29]],5,true),
- arena('off','Against the clock','Take the inside line after two or make a wider, faster turn.',[-28,0,28],[-43,21,-24,42],[[-24,1],[2,-13],[-6,18]],2,true,true)
+ arena('a','Course 1',[-33,-11,11,33],[-47,32,-31,32,-46],[[-31,-15,1,17],[17,-2,-13],[-16,4,21],[17,-3,-24]],1),
+ arena('b','Course 2',[34,12,-12,-34],[-47,36,-35,31,-44],[[-31,-10,12,23],[21,0,-19],[-18,6,21],[15,-5,-25]],2),
+ arena('c','Course 3',[-34,-10,13,34],[-47,30,-33,33,-45],[[-29,-8,13],[14,-3,-14,-25],[-18,-3,12,25],[16,-4,-24]],3,true),
+ arena('d','Final A',[33,10,-11,-33],[-48,35,-32,36,-44],[[-32,-15,2,19],[21,1,-19],[-16,1,12,23],[20,-1,-22]],4,true),
+ arena('e','Final B',[-32,-12,10,32],[-47,38,-33,32,-46],[[-30,-10,13,24],[9,-7,-22],[-17,2,19],[17,-1,-12,-29]],5,true),
+ arena('off','Against the clock',[-28,0,28],[-43,21,-24,42],[[-24,1],[2,-13],[-6,18]],2,true,true)
 ]
 export function dressage(id:string,name:string):Course{
- return {id,name,mode:1,night:false,question:'Ride the pattern and prepare each transition. Halt at X for three seconds, then salute.',g:[gate([0,0],[0,1],0,0,0,0,0,0,4),gate([0,30],[0,1],1)],spawn:[0,-5],yaw:0,route:[[0,0],[0,60]],len:0,limit:0}
+ return {id,name,mode:1,night:false,question:'',g:[gate([0,0],[0,1],0,0,0,0,0,0,4),gate([0,30],[0,1],1)],spawn:[0,-5],yaw:0,route:[[0,0],[0,60]],len:0,limit:0}
 }
 // A closed, C1 Catmull–Rom field loop with a short gap for the finish. Rescale horizontal axes against 3D length.
 function country(){
@@ -127,7 +127,7 @@ function country(){
  })
  g.push(gate(p.at(-1)!,g.at(-1)!.d,36))
  let [dx,dv]=g[0].d
- return {id:'xc',name:'Attica cross-country',mode:2,night:false,question:'Settle into gallop. Aim for 9:46 across the banks, brush and water of the southern loop.',g,route:p,spawn:[-12*dx,-12*dv] as P,yaw:Math.atan2(dx,dv),len:length(p,true),limit:586}
+ return {id:'xc',name:'Attica cross-country',mode:2,night:false,question:'',g,route:p,spawn:[-12*dx,-12*dv] as P,yaw:Math.atan2(dx,dv),len:length(p,true),limit:586}
 }
 export const xc=country()
 export function sector(a:number,b:number,name:string):Course{
@@ -136,7 +136,7 @@ export function sector(a:number,b:number,name:string):Course{
  let f=fences[0],e=fences.filter(g=>!g.alt).at(-1)!,start=along(f,-34),finish=along(e,39)
  const near=(p:P)=>xc.route.reduce((best,v,j)=>len(p,v)<len(p,xc.route[best])?j:best,0)
  const route=xc.route.slice(near(start),near(finish)+1)
- return {...xc,id:'sector'+a,name,g:[gate(start,f.d),...fences,gate(finish,e.d,36)],route,spawn:along(f,-44),yaw:Math.atan2(...f.d),len:length(route,true),limit:Math.ceil(length(route,true)/8),question:'Prepare for the terrain and keep the red flags on your right.'}
+ return {...xc,id:'sector'+a,name,g:[gate(start,f.d),...fences,gate(finish,e.d,36)],route,spawn:along(f,-44),yaw:Math.atan2(...f.d),len:length(route,true),limit:Math.ceil(length(route,true)/8),question:''}
 }
 
 // Move the suggested line to the wider flags. Preserve station indices so a player

@@ -5,6 +5,7 @@ import {tr} from '../../../content/text'
 import type {Career} from '../../career'
 import type {Memory} from '../facts'
 import {wishes} from '../wishes'
+import {owed} from '../owners'
 
 export type Thread={title:string,stands:string,line:string}
 export type Wish={id:string,who:string,wants:string,stands:string,reward:string,clash:string|null}
@@ -12,7 +13,7 @@ export type Stakes={thread:Thread|null,wishes:readonly Wish[]}
 // The story and the season hand in what they have. A wish that nobody can fulfil
 // any more is not worth a line. The thread of the season stays off the page until
 // its words are plain: `thread(m,c.season,tongue())` of ../spine.ts goes here.
-export const atStake=(c:Career,_m:Memory):Stakes=>({thread:null,wishes:wishes(c).filter(q=>q.state!=='void').map(q=>({...q,who:q.name}))})
+export const atStake=(c:Career,_m:Memory):Stakes=>({thread:null,wishes:[...owed(c),...wishes(c).filter(q=>q.state!=='void').map(q=>({...q,who:q.name}))]})
 
 const clean=(s:string)=>s.replace(/[<>&]/g,'')
 export const threadLine=(t:Thread|null)=>t?`<div class="thread"><h4>${clean(t.title)}<small>${clean(t.stands)}</small></h4><p class="says">${clean(t.line)}</p></div>`:''

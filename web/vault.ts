@@ -21,8 +21,8 @@ import {eventKey,reduceSheet} from './judging'
 import {checkedConditions,conditionsOf,everWet} from './light/conditions'
 import {RideEvent,Step,hash} from './sim'
 import {supported} from './riding-core'
-import type {Things} from './ride/core'
-export type Ride={id:string,c:Course,horse:number,help:number,fatigue:number,start:number,version:number,hash:number,steps:Step[],events:RideEvent[],marks:Mark[],time:number,result:Result,ticks:number,follow:boolean,wide?:boolean,choreography?:number,mount?:Mount,ground?:Ground,things?:Things}
+import type {Tack,Things} from './ride/core'
+export type Ride={id:string,c:Course,horse:number,help:number,fatigue:number,start:number,version:number,hash:number,steps:Step[],events:RideEvent[],marks:Mark[],time:number,result:Result,ticks:number,follow:boolean,wide?:boolean,choreography?:number,mount?:Mount,ground?:Ground,things?:Things,tack?:Tack,built?:number[][]}
 // The day of the ride, for revisions that ask: how the ground is, by number of
 // the riding, and the seed of its chances.
 export type Ground={grip:number,deep:number,seed:number}
@@ -79,7 +79,7 @@ function validateRide(r:Ride){
   const {site,mount,sand}=r.c.circuit
   assert(mount%3===r.horse,"Grand Prix horse mismatch")
   c=visit(c,site,mount,sand,r.c.circuit.floodlights,r.c.circuit.hour==='evening')
-  if(old)c={...c,g:old.g,route:old.route,len:old.len,limit:old.limit,question:r.c.circuit.floodlights?c.question:old.question.replace(' under floodlights','')}
+  if(old)c={...c,g:old.g,route:old.route,len:old.len,limit:old.limit}
  }
  if(r.c.entry){
   const {mount,rider,name,team,horse}=r.c.entry
@@ -95,8 +95,8 @@ function validateRide(r:Ride){
  let prev=0
  for(const step of r.steps){
   const v=step.input
-  assert(int(step.tick,prev+1,r.ticks)&&Array.isArray(v)&&v.length===8&&v.every(x=>finite(x,-5,255))&&
-   int(v[5],0,255)&&int(v[6],0,mostHelp(r.version))&&int(v[7],-5,8)&&v.slice(0,5).every(x=>finite(x,-2,2)),'Broken input stream')
+  assert(int(step.tick,prev+1,r.ticks)&&Array.isArray(v)&&v.length===(r.version>=26?10:8)&&v.every((x,i)=>finite(x,-5,i===5?4095:255))&&
+   int(v[5],0,r.version>=26?4095:255)&&v.slice(8).every(x=>finite(x,0,1))&&int(v[6],0,mostHelp(r.version))&&int(v[7],-5,8)&&v.slice(0,5).every(x=>finite(x,-2,2)),'Broken input stream')
   prev=step.tick
  }
  assert(Array.isArray(r.events)&&r.events.length<=r.ticks*24&&Array.isArray(r.marks),'Missing decisions')
@@ -110,6 +110,10 @@ function validateRide(r:Ride){
  assert(r.mount===undefined||checkedMount(r.mount),'Invalid horse')
  assert(r.ground===undefined||finite(r.ground.grip,0,1)&&finite(r.ground.deep,0,1)&&int(r.ground.seed,0,0xffffffff),'Invalid ground')
  assert(r.things===undefined||Array.isArray(r.things)&&r.things.length<=640&&r.things.every(t=>Array.isArray(t)&&t.length===3&&finite(t[0],-100,100)&&finite(t[1],-100,100)&&t[2]>0&&finite(t[2],0,8)),'Invalid ring')
+ assert(r.tack===undefined||finite(r.tack.bit,-1,1)&&finite(r.tack.leathers,-1,1)&&int(r.tack.spurs,0,2)&&int(r.tack.studs,0,2),'Invalid tack')
+ assert(r.version<26||Array.isArray(r.built)&&r.built.length===c.g.length&&c.g.every((g,i)=>{
+  const b=r.built![i];return Array.isArray(b)&&(g.k===1?b.length>=3&&b.length<=15&&b.length%4===3&&int(b[0],1,4)&&int(b[1],0,4)&&b.slice(2).every(x=>finite(x,0,60)):!b.length)
+ }),'Invalid poles')
  assert(r.choreography===undefined||int(r.choreography,1,judging),'Unsupported movement sheet')
  const movements=c.mode===1?test(c.id,r.choreography??1):[]
  assert(r.marks.length<=movements.length,'Invalid marks')

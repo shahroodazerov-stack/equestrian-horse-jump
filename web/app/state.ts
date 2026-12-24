@@ -87,7 +87,6 @@ export type State={
  hour:ReturnType<typeof hours>[number]
  stableFrom:string
  barn:StableSet|undefined
- zone:number
  // One of the landscapes, while the single rides show no stadium.
  wild:number
  walkPos:number
@@ -182,7 +181,6 @@ export const app:State={
  hour:'day',
  stableFrom:'home',
  barn:undefined,
- zone:0,
  wild:-1,
  walkPos:0,
  bottomInset:0,

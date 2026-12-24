@@ -23,7 +23,7 @@ const chart=readFileSync('tests/contact-chart.template','utf8').replace('__SAMPL
 const file=join(base,'hoofbeats.html')
 writeFileSync(file,`<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Thalia · Hoofbeats · The Last Stride</title>
+<title>Thalia · Hoofbeats · Showjumper</title>
 <style>
 :root{color-scheme:dark;background:#071727;color:#dbe5ed;font:16px/1.55 system-ui,sans-serif}
 main{margin:3vh auto 10vh;width:min(94%,800px)}header{color:#efc27a;text-transform:uppercase;letter-spacing:.12em;font-size:.78em;font-weight:bold}
@@ -33,5 +33,5 @@ button,select{background:#122f4e;border:1px solid #6685a2;border-radius:4px;font
 button{min-width:44px;font-size:1.5rem;line-height:1}button:hover{color:#f9d293}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f9d293}
 </style>
-<main><header>The Last Stride · Motion study</header>${chart}</main></html>`)
+<main><header>Showjumper · Motion study</header>${chart}</main></html>`)
 console.log(file,timeline.length,'windows. Verified all',poses.length,'support and interval images.')

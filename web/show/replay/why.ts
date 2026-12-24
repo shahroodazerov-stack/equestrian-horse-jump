@@ -37,7 +37,7 @@ export type Study={
 // way up, or when the hoof is at the rail.
 export type Said={when:'before'|'lift'|'air'|'rail',text:string}
 export type Why=Part|'turn'|Exclude<Cause,'distance'|'aid'|'balance'|'line'|'slow'|'none'>|'stop'|'none'
-export const limbs=[()=>tr`left hind`,()=>tr`left fore`,()=>tr`right hind`,()=>tr`right fore`]
+export const limbs=[()=>tr`Left hind`,()=>tr`Left fore`,()=>tr`Right hind`,()=>tr`Right fore`]
 const near=.1 // metres: a take-off this close to the ideal one was right
 function causeOf(j:Jump,width:number,trouble:boolean):Why{
  const told=j.report?.cause
@@ -77,43 +77,43 @@ type Facts={s:Study,j:Jump}
 // wrong, and what became of it. In each the first row whose question is
 // answered with yes gives its words. A row without words says nothing.
 type Row=[when:(f:Facts)=>boolean,text:(f:Facts)=>string]
-const always=()=>true,hind=(f:Facts)=>!!f.s.hoof&&f.s.hoof.limb%2===0
+const always=()=>true
 export const spotWords:Row[]=[
- [f=>f.s.take?.call==='deep',f=>tr`Took off ${m(f.s.take!.off)} m too close.`],
- [f=>f.s.take?.call==='long',f=>tr`Took off ${m(f.s.take!.off)} m too far out.`],
- [f=>f.s.why!=='none'&&f.s.why!=='slow',()=>tr`The distance was right.`],
+ [f=>f.s.take?.call==='deep',f=>tr`${m(f.s.take!.off)} m too close.`],
+ [f=>f.s.take?.call==='long',f=>tr`${m(f.s.take!.off)} m too far off.`],
+ // A touched rail with nothing wrong before it: at least that is said.
+ [f=>!!f.s.hoof?.touched&&f.s.take?.call==='right'&&!causeWords[f.s.why]?.(f),()=>tr`Distance right.`],
  [always,()=>'']
 ]
 export const causeWords:Partial<Record<Why,(f:Facts)=>string>>={
- distance:f=>f.s.apex&&f.s.apex.past>.12?tr`The arc peaks ${m(f.s.apex.past)} m behind the middle of the fence.`:f.s.apex&&f.s.apex.past<-.12?tr`The arc peaks ${m(f.s.apex.past)} m too early.`:'',
- aid:f=>f.s.take?.call==='right'&&f.j.aid<.86?tr`The aid came ${(1.02-f.j.aid).toFixed(1)} s before take-off, and the push was spent.`:tr`The push was spent too soon.`,
- turn:f=>tr`The turn of ${f.j.radius.toFixed(0)} m cost the balance: only ${pc(f.j.balance)}% at take-off.`,
- balance:f=>tr`Only ${pc(f.j.balance)}% balance at take-off.`,
- line:f=>tr`Jumped ${m(f.j.offset)} m off the middle.`,
- angle:f=>tr`Jumped at an angle of ${Math.round(f.j.angle)}°.`,
- slow:f=>tr`Too little canter: ${Math.round(f.j.speed*60)} m/min.`,
- fast:f=>tr`Too fast to come up in time: ${Math.round(f.j.speed*60)} m/min.`,
- impulsion:()=>tr`There was no power behind the push.`,
- tired:()=>tr`A tired horse, and it shows in the push.`,
- ground:()=>tr`The ground gave way under the push.`,
- height:()=>tr`This height is at the limit of the horse.`,
- sight:()=>tr`The horse was looking at something else.`,
- trust:()=>tr`The horse did not trust the question.`,
- rider:()=>tr`The rider was behind the movement.`,
- heat:()=>tr`The horse pulled and did not listen.`,
- touch:()=>tr`Nothing wrong with the ride. The leg trailed.`
+ distance:f=>f.s.apex&&f.s.apex.past>.12?tr`Highest point ${m(f.s.apex.past)} m behind the fence.`:f.s.apex&&f.s.apex.past<-.12?tr`Highest point ${m(f.s.apex.past)} m in front of the fence.`:'',
+ aid:f=>f.s.take?.call==='right'&&f.j.aid<.86?tr`Asked ${(1.02-f.j.aid).toFixed(1)} s before take-off.`:tr`Asked too soon.`,
+ turn:f=>tr`${pc(f.j.balance)}% balance after a turn of ${f.j.radius.toFixed(0)} m.`,
+ balance:f=>tr`${pc(f.j.balance)}% balance at take-off.`,
+ line:f=>tr`${m(f.j.offset)} m off the middle.`,
+ angle:f=>tr`${Math.round(f.j.angle)}° off straight.`,
+ slow:f=>tr`Too slow, ${Math.round(f.j.speed*60)} m/min.`,
+ fast:f=>tr`Too fast, ${Math.round(f.j.speed*60)} m/min.`,
+ impulsion:()=>tr`No power at take-off.`,
+ tired:()=>tr`Tired at take-off.`,
+ ground:()=>tr`The ground slipped at take-off.`,
+ height:()=>tr`High for this horse.`,
+ sight:()=>tr`Looking at something else.`,
+ trust:()=>tr`Did not trust the fence.`,
+ rider:()=>tr`The rider was behind.`,
+ heat:()=>tr`Pulled to the fence.`,
+ touch:()=>tr`Ridden right. A leg trailed.`
 }
 export const endWords:Row[]=[
- [f=>f.j.wet,()=>tr`A foot came down in the water.`],
- [f=>!!f.s.hoof?.down&&hind(f),f=>tr`The ${limbs[f.s.hoof!.limb]()} came ${cm(f.s.hoof!.air)} cm too low and took the ${rail(f)}.`],
- [f=>!!f.s.hoof?.down,f=>tr`The ${limbs[f.s.hoof!.limb]()} was ${cm(f.s.hoof!.air)} cm too low and took the ${rail(f)}.`],
- [f=>!!f.s.hoof?.touched&&solid(f),f=>tr`The ${limbs[f.s.hoof!.limb]()} touched the fence.`],
- [f=>!!f.s.hoof?.touched,f=>tr`The ${limbs[f.s.hoof!.limb]()} touched the ${rail(f)}. It stayed up.`],
- [f=>!!f.s.hoof&&f.s.hoof.air<.1&&solid(f),f=>tr`Only ${cm(f.s.hoof!.air)} cm between the ${limbs[f.s.hoof!.limb]()} and the fence.`],
- [f=>!!f.s.hoof&&f.s.hoof.air<.1,f=>tr`Only ${cm(f.s.hoof!.air)} cm between the ${limbs[f.s.hoof!.limb]()} and the ${rail(f)}.`],
- [f=>!!f.s.hoof&&f.j.kind==='oxer',f=>tr`${cm(f.s.hoof!.air)} cm of air over the ${rail(f)}.`],
+ [f=>f.j.wet,()=>tr`Foot in the water.`],
+ [f=>!!f.s.hoof?.down,f=>tr`${limbs[f.s.hoof!.limb]()}, ${cm(f.s.hoof!.air)} cm too low. The ${rail(f)} fell.`],
+ [f=>!!f.s.hoof?.touched&&solid(f),f=>tr`${limbs[f.s.hoof!.limb]()} touched it.`],
+ [f=>!!f.s.hoof?.touched,f=>tr`${limbs[f.s.hoof!.limb]()} on the ${rail(f)}. It stayed up.`],
+ [f=>!!f.s.hoof&&f.s.hoof.air<.1&&solid(f),f=>tr`${cm(f.s.hoof!.air)} cm to spare, ${limbs[f.s.hoof!.limb]().toLowerCase()}.`],
+ [f=>!!f.s.hoof&&f.s.hoof.air<.1,f=>tr`${cm(f.s.hoof!.air)} cm to spare over the ${rail(f)}, ${limbs[f.s.hoof!.limb]().toLowerCase()}.`],
+ [f=>!!f.s.hoof&&f.j.kind==='oxer',f=>tr`${cm(f.s.hoof!.air)} cm to spare over the ${rail(f)}.`],
  // A wall or a plank has no rail to clear.
- [f=>!!f.s.hoof,f=>tr`${cm(f.s.hoof!.air)} cm of air over the top.`],
+ [f=>!!f.s.hoof,f=>tr`${cm(f.s.hoof!.air)} cm to spare.`],
  [always,()=>'']
 ]
 // The fences of open country are built to stay.
@@ -121,11 +121,11 @@ const solid=(f:Facts)=>f.j.kind!=='oxer'&&f.j.kind!=='vertical'
 const rail=(f:Facts)=>f.j.kind!=='oxer'?tr`rail`:f.s.hoof!.plane?tr`back rail`:tr`front rail`
 // Why the horse stopped, as the run notes it at that moment, or as the ride says it.
 export const stopWords:Record<string,()=>string>={
- pace:()=>tr`Too little canter to jump from.`,
- line:()=>tr`Too far off the middle of the fence.`,
- angle:()=>tr`Too much of an angle.`,
- request:()=>tr`No aid at the spot, and the horse stopped.`,
- none:()=>tr`The horse stopped in front of it.`
+ pace:()=>tr`Too slow.`,
+ line:()=>tr`Too far off the middle.`,
+ angle:()=>tr`At an angle.`,
+ request:()=>tr`Nobody asked.`,
+ none:()=>tr`Stopped.`
 }
 function words(s:Study,j:Jump|undefined):Said[]{
  if(!j){const t=s.effort.stop;return [{when:'lift',text:(stopWords[t?.why??'none']??stopWords.none)()}]}

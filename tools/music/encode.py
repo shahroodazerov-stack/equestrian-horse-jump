@@ -26,7 +26,7 @@ if __name__ == '__main__':
         src = os.path.join(out, name + '.wav')
         if not os.path.exists(src): print(name, 'is not there and stays as it is'); continue
         x, r = sf.read(src, always_2d=True); check(name, x, r)
-        code(src, os.path.join(listen, name + '.mp3'), 256, '-metadata', 'title=The Last Stride: ' + name)
+        code(src, os.path.join(listen, name + '.mp3'), 256, '-metadata', 'title=Showjumper: ' + name)
         if name == 'menu':
             m = int(MARGIN * r); src = os.path.join(listen, 'menu-circle.wav'); sf.write(src, np.concatenate([x[-m:], x, x[:m]]), r, 'PCM_24')
         dst = os.path.join(game, name + '.mp3'); code(src, dst, kb); total += os.path.getsize(dst); print(name, os.path.getsize(dst))

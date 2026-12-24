@@ -17,31 +17,65 @@ export function sandTraffic(c:Course){
  return {wear,pixels,w,h}
 }
 
-// Travel direction, working width (m), spacing between teeth (m),
-// surface moisture and base colour of the sand and fibre mixture.
+// Travel direction, working width (m), spacing between teeth (m), how damp it
+// is kept, and the paint in sRGB: quartz with felt in it, from grey-beige to
+// nearly white. web/nature/arena-sand.ts draws the relief that belongs to it.
 const rings=[
- [4,2.7,.098,.35,202,170,127],[-15,2.45,.109,.51,188,157,116],
- [86,3.1,.123,.31,206,181,141],[21,2.8,.096,.49,192,167,131],
- [-26,2.65,.112,.30,221,184,132],[11,2.35,.084,.62,202,178,146],
- [75,2.5,.107,.37,214,196,164],[-6,3.12,.121,.23,227,199,153],
- [89,2.28,.087,.55,197,169,134],[32,2.83,.116,.47,213,198,171]
+ [4,2.7,.098,.35,205,193,178],[-15,2.45,.109,.51,196,188,175],
+ [86,3.1,.123,.31,207,199,186],[21,2.8,.096,.49,198,190,178],
+ [-26,2.65,.112,.30,212,200,180],[11,2.35,.084,.44,230,215,195],
+ [75,2.5,.107,.37,214,207,194],[-6,3.12,.121,.23,217,206,187],
+ [89,2.28,.087,.55,199,192,181],[32,2.83,.116,.47,212,204,190]
 ]
+// The light of a place dyes its sand: a blue evening, white lamps in a hall, a low sun. What
+// the paint takes back of it, red, green and blue in linear light, so that a lit patch
+// in the finished picture has the colour of that ring: grey in Geneva, warm beige in Doha,
+// broken shell in Miami. Measured beside the horse in the picture behind him, not guessed:
+// a value a tenth larger makes the patch about five steps of 255 darker.
+const undo:Record<string,number[]>={
+ monaco:[1.18,1.27,1.54],
+ doha:[0.69,0.83,1.31],
+ hall:[1.42,1.83,2.79],
+ london:[0.84,0.87,1.06],
+ versailles:[0.97,1.00,1.15],
+ wellington:[1.07,1.11,1.26],
+ miami:[1.49,1.64,2.18],
+ newyork:[1.10,1.12,1.34],
+ mexico:[1.26,1.23,1.30],
+ rio:[1.05,1.07,1.19],
+ shanghai:[0.96,1.01,1.23],
+ tokyo:[0.97,0.98,1.18],
+ sydney:[1.00,0.93,0.95],
+ ramatuelle:[1.21,1.28,1.59],
+ vejer:[1.11,1.14,1.39],
+ alula:[.90,1.05,1.40]
+}
+// How much of the colour of the sand is the light of the place. Undefined where nothing is taken back.
+export const dyed=(site:number)=>undo[stops[site].place??stops[site].scene] as number[]|undefined
+// The surveyed colour of a place keeps its lightness and most of its hue. Seen
+// from the ring sand is far greyer than on a sunny photograph of it.
+function quartz(c:number[],site:number){
+ const mid=.3*c[0]+.59*c[1]+.11*c[2],calm=stops[site].footing?c.map(v=>mid+(v-mid)*.62):c
+ const by=dyed(site)
+ return by?calm.map((v,i)=>255*(((v/255)**2.2)/by[i])**(1/2.2)):calm
+}
 export function harrow(site:number,loose=false){
- const [degrees,width,spacing,damp,...own]=rings[like(site)],bed=stops[site].footing??own
+ const [degrees,width,spacing,damp,...own]=rings[like(site)],bed=quartz(stops[site].footing??own,site)
  // What flies up in the ring at home is as dark and damp as what lies there.
  const [red,green,blue]=loose?bed.map((v,i)=>v*[.60,.645,.70][i]):bed
  const theta=degrees*Math.PI/180,x=Math.cos(theta),z=Math.sin(theta)
  const frequency=2*Math.PI/spacing,phase=site*1.931
+ // Only the broad passes are painted, each a little lighter or darker than the
+ // next, with a soft bank of loose sand between them.
  function tracks(u:number,v:number,patch:number,clump:number,grain:number,rail:number){
   const across=x*u+z*v,along=z*u-x*v
   // Overlapping wheel paths wander together, disturbed locally by use.
   const drift=.24*Math.sin(.135*along+phase)+.079*Math.sin(.38*along+.15*across)
-  const pass=(across+drift+.085*patch+.042*clump)/width
-  const mark=Math.abs(pass-Math.floor(pass)-.5)
-  const tyre=Math.max(0,1-Math.abs(mark-.293)*21)
-  const overlap=Math.max(0,1-Math.abs(mark-.46)*17)
-  const rib=Math.cos(2*Math.PI*pass*11+1.3*grain)
-  return (.015*rib-.092*tyre*tyre+.048*overlap)*(1-.93*rail)
+  const pass=(across+drift+.13*patch+.09*clump+.05*grain)/width
+  const here=Math.floor(pass),f=pass-here,tone=(k:number)=>Math.sin(k*2.399+phase)
+  const t=clip((f-.84)/.16),blend=t*t*(3-2*t)
+  const bank=Math.max(0,1-Math.abs(f-.92)*9)
+  return (.080*(tone(here)*(1-blend)+tone(here+1)*blend)+.034*bank*bank*(1+.8*clump))*(1-.93*rail)
  }
- return {x,z,width,frequency,phase,damp,red,green,blue,tracks}
+ return {x,z,width,spacing,frequency,phase,damp,red,green,blue,tracks}
 }
