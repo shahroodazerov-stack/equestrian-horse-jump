@@ -1,6 +1,7 @@
 import {language,say,tr} from '../../content/text'
 import {coursesAt,stops} from '../../content/circuit'
 import {landOf} from '../../content/country'
+import {atHome} from '../../content/home'
 import {Course,label} from '../../content/courses'
 import {test} from '../../content/tests'
 import {Session} from '../competition'
@@ -68,7 +69,7 @@ export const entrant=(q:Session|undefined=app.round,m=mountOf(app.course,app.hor
  return q?.entrant??{name:rider.name,team:rider.team,bib:rider.number}
 }
 // At a venue the city is shown on its own, so leave it out of the title.
-export const townOf=(c:Course)=>landOf(c)?.city??stops[c.circuit?.site??0].city
+export const townOf=(c:Course)=>landOf(c)?.city??(atHome(c)?tr`At home`:stops[c.circuit?.site??0].city)
 // A class is called what it is: Grand Prix 1.40 m. Shows give their classes
 // names of sponsors, and this game has none. The career writes its own.
 export const tall=(c:Course)=>(Math.round(Math.max(...c.g.filter(g=>g.k).map(g=>g.h))*20)/20).toFixed(2)

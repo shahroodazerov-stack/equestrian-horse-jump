@@ -3,6 +3,7 @@
 // why, and along the lower edge what a press begins. Every kind of ride has it:
 // without a rank the time is the large thing, after an early end the fence is.
 import {Ends} from '../../content/ride-events'
+import {atHome as here} from '../../content/home'
 import {lessons} from '../../content/lessons'
 import {counted,tr} from '../../content/text'
 import {on} from '../app/actions'
@@ -41,7 +42,7 @@ export const wrong=(j:Jump)=>j.faults>0||['stop','out','hit'].includes(j.word)
 // Where it was ridden and what: the first line of the page and of the report.
 export function whereOf(q:Sheet){
  const c=app.course,lesson=app.lessonAt,day=todayWords()
- const name=lesson>=0?tr`Lesson ${lesson+1}, ${lessons[lesson].name}`:c.circuit||c.land||c.entry?`${townOf(c)}, ${titleOf(c)}`:titleOf(c)
+ const name=lesson>=0?tr`Lesson ${lesson+1}, ${lessons[lesson].name}`:c.circuit||c.land||c.entry?titleOf(c).startsWith(townOf(c))?titleOf(c):`${townOf(c)}, ${titleOf(c)}`:titleOf(c)
  return [day?.kind,practised(q.ride)?tr`Practice`:'',name].filter(Boolean).join(', ')
 }
 // Six numbers with two decimals each, or the percent of a dressage test.
@@ -123,7 +124,7 @@ export function after(){
  ui.innerHTML=`<div class="cover stage panel over after ${head.kind}${out?' out':''}${fresh?'':' settled'}"><div class="body"><p class="where">${whereOf(q)}</p>
  <div class="top"><h1 class="large">${head.big}${head.small?`<sup>${head.small}</sup>`:''}${placed(place,app.outcome?.rows.length)?ribbon(place):''}</h1><div class="sum">${sum?`<strong>${sum}</strong>`:''}${gain?`<span>${gain}</span>`:''}${paid.length?`<p class="paid">${paid.map(p=>`<span>${p}</span>`).join('')}</p>`:''}</div></div>
  ${show}${why?`<p class="why">${why}</p>`:''}${own?.voice??''}${note?`<p class="note">${note}</p>`:''}${first?.text??''}</div>
- <footer class="bar"><div class="actions">${list.map((o,i)=>press(o,!i)).join('')}</div><div class="legend"><span>${legend.more}</span><button class="crumb" data-act="${q.filed?'back':c.entry?'back':'home'}"><i>${legend.back}</i>${q.filed?tr`Replays`:c.entry?tr`The show`:tr`Main menu`}</button></div></footer></div>`
+ <footer class="bar"><div class="actions">${list.map((o,i)=>press(o,!i)).join('')}</div><div class="legend"><span>${legend.more}</span><button class="crumb" data-act="${q.filed?'back':c.entry?'back':'home'}"><i>${legend.back}</i>${q.filed?tr`Replays`:c.entry?here(c)?tr`The week`:tr`The show`:tr`Main menu`}</button></div></footer></div>`
  announce([whereOf(q),head.big+(head.small??''),sum,gain,because].filter(Boolean).join('. '))
  // The place is taken in one move, as soon as the page has been seen.
  const box=ui.querySelector<HTMLElement>('.five');if(box)if(fresh&&!app.cfg.reduced)setTimeout(()=>box.classList.add('placed'),260);else box.classList.add('placed')
