@@ -116,6 +116,7 @@ export const St={
  Forehand:162,   // how much of him lies on the forehand, 0 to 1
  Hang:163,       // the side he hangs to, -1 left, 1 right
  Against:164,    // how much he goes against the hand, 0 to 1
- Beat:165        // how well the last leg aid met the stride, 0 to 1
+ Beat:165,       // how well the last leg aid met the stride, 0 to 1
+ Aids:166        // 1: leg, reins and weight are the rider's own
 } as const
 export const stateSize=192

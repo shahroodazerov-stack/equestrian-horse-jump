@@ -62,7 +62,8 @@ struct State{
  // it), then the horse: collected, on the forehand, hanging to a side, against the hand,
  // and how well the last leg aid met the stride.
  float reinL,reinR,leg,weight,frame,forehand,hang,against,beat; //157
- float spare[26]; //166
+ float aids; //166, 1: in this riding leg, reins and weight are the rider's own
+ float spare[25]; //167
 };
 // One effort. All of it is fixed when the hind feet come under.
 struct Arc{
@@ -1146,7 +1147,7 @@ ABI int sim_load_course(int len,int version){
  if(settings[3]==1&&s.mode!=2){s.u=gates[0].u;s.v=-74;s.yaw=0;}
  s.speed=std::array<float,5>{0,1.5f,3.3f,tune.canter,tune.gallop}[int(s.gait)];
  s.air=s.focus=-1;s.lead=1;s.next=1;s.start=-1;s.dist=999;s.ground=bearing(s.u,s.v);s.rate=s.gait?cadence(int(s.gait),s.speed):tune.cadence;
- s.balance=tune.poise;s.imp=mix(tune.ownLow,tune.ownHigh,w.t.temper);s.trust=w.t.trust;s.tank=1-clamp(settings[7]);s.fatigue=1-s.tank;
+ s.aids=1;s.balance=tune.poise;s.imp=mix(tune.ownLow,tune.ownHigh,w.t.temper);s.trust=w.t.trust;s.tank=1-clamp(settings[7]);s.fatigue=1-s.tank;
  s.seat=s.will=1;s.lookAt=s.left=s.surface=s.slider=-1;w.slipFoot=-1;w.wet=settings[27];w.passes=settings[28];w.placed=placed;
  if(placed){tread(s.u,s.v,1);w.grip=w.toGrip;w.deep=w.toDeep;}
  s.grip=w.grip;

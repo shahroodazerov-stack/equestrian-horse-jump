@@ -79,7 +79,12 @@ for(const cam of [0,2]){
  assert(apart<.05,'three seconds after a seek the lens is where it was '+apart.toFixed(3))
 }
 // The stride moves the lens, and the settings turn it down to nothing.
-const range=(shots:Shot[],by=(f:Shot)=>f.pos.y-f.s[33]-.85*f.s[17])=>{let low=9,high=-9;for(const f of shots.slice(1080,1140)){low=Math.min(low,by(f));high=Math.max(high,by(f))}return high-low}
+// Read in the half second of canter in which a lens without any movement of its own is stillest,
+// so that a turn or a fence does not hide the stride.
+const by=(f:Shot)=>f.pos.y-f.s[33]-.85*f.s[17],span=(shots:Shot[])=>{let low=9,high=-9;for(const f of shots){low=Math.min(low,by(f));high=Math.max(high,by(f))}return high-low}
+const still=film(0,false,1,0,0);let calm=0,least=9
+for(let i=360;i+60<still.length;i+=30){const cut=still.slice(i,i+60);if(cut.some(f=>f.s[19]>=0||f.s[4]<5))continue;const r=span(cut);if(r<least){least=r;calm=i}}
+const range=(shots:Shot[])=>span(shots.slice(calm,calm+60))
 const steady=film(0,true),seat=film(2,true),saddle=film(2)
 console.log('up and down in half a second: Follow',(100*range(now)).toFixed(1),'cm, saddle',(100*range(saddle)).toFixed(1),'cm, reduced motion',(100*range(steady)).toFixed(1),(100*range(seat)).toFixed(1))
 assert(range(film(0,false,1,0,1))>range(film(0,false,1,0,.3)),'the setting Camera movement counts')
