@@ -1,5 +1,6 @@
 // A garden in each corner of the ring and on the open grass, where no line
 // ever goes, each made of the vessels and plants of its place.
+import {entryOf} from './arena/entry'
 import * as T from 'three'
 import type {Course} from '../content/courses'
 import {closeRing,planter} from './arena/planters'
@@ -23,7 +24,7 @@ export function islands(sc:T.Scene,c:Course,low:boolean){
  if(c.mode===0||c.mode===3){
   const site=c.circuit?.site??0
   // One at each post of the way in.
-  if(c.circuit)for(const sign of [-1,1])planter(sc,site,{x:c.g[0].p[0]+sign*3.95,z:62.5,yaw:PI/2,size:'wing',seed:31+sign,low})
+  if(c.circuit)for(const sign of [-1,1])planter(sc,site,{x:entryOf(c)+sign*3.95,z:62.5,yaw:PI/2,size:'wing',seed:31+sign,low})
   // Hedges, trees, carts and spare fences between the lines.
   dressRing(sc,c,low)
   machines(sc,c,low)
