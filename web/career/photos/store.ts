@@ -4,15 +4,14 @@
 // the picture itself is fetched when it is shown.
 //
 //   prints(career,horse)   what the player has kept of a horse, the oldest first
-//   hold(ids)              what nobody bought and the album of the year may need
 import type {Career} from '../../career'
 import type {Kind as Cls} from '../../contest'
 import type {First} from './firsts'
 import type {Shot} from './moments'
 // `at` is stamp(season,week) of the show. `of` is the career: its seed, because three can
 // lie side by side. `first` is what had never been before in that round. `kept` is what was paid for it, and the others
-// are gone after the Monday. `held` is one of each show that stays in the drawer until the
-// winter, for the album of the year. Nobody has paid for it, and the pages with the pictures
+// are gone after the Monday. `held` is one of each horse and show that stays in the drawer
+// until the winter, for the album of the year. Nobody has paid for it, and the pages with the pictures
 // of a horse do not show it.
 export type Print={id:string,of:number,h:number,horse:string,at:number,season:number,week:number,place:string,level:number,cls:Cls,name:string,tall:number,day:number,stage:number,shot:Shot,nr:string,made:number,kept?:number,pos?:number,among?:number,first?:First,held?:1}
 export const most=40
@@ -33,10 +32,11 @@ const write=(f:(s:IDBObjectStore)=>void)=>{try{if(db)f(db.transaction(shelf,'rea
 // Forty that were bought, and beside them those of the weekend until Monday. When the
 // drawer is full the oldest goes, and one with a rosette goes last. Those for the album have
 // a drawer of the same size: a year has about twenty shows, and some of the years before
-// stay for the pages of a horse on the day it leaves.
+// stay for the pages of a horse on the day it leaves. A show with two of them gives one up
+// before the oldest goes.
 const proofs=12
 export const goes=(all:readonly Print[]):Print[]=>{
- const old=(a:Print,b:Print)=>a.at-b.at||a.made-b.made,ribbon=(p:Print)=>+!!(p.pos&&p.pos<=3),bought=all.filter(p=>p.kept).sort((a,b)=>ribbon(a)-ribbon(b)||old(a,b)),held=all.filter(p=>p.held&&!p.kept).sort(old),loose=all.filter(p=>!p.kept&&!p.held).sort(old)
+ const old=(a:Print,b:Print)=>a.at-b.at||a.made-b.made,ribbon=(p:Print)=>+!!(p.pos&&p.pos<=3),bought=all.filter(p=>p.kept).sort((a,b)=>ribbon(a)-ribbon(b)||old(a,b)),all_=all.filter(p=>p.held&&!p.kept).sort(old),twice=(p:Print,i:number)=>+all_.slice(i+1).some(q=>q.at===p.at),held=all_.map((p,i)=>({p,n:twice(p,i)})).sort((a,b)=>b.n-a.n||old(a.p,b.p)).map(q=>q.p),loose=all.filter(p=>!p.kept&&!p.held).sort(old)
  return [...loose.slice(0,Math.max(0,loose.length-proofs)),...bought.slice(0,Math.max(0,bought.length-most)),...held.slice(0,Math.max(0,held.length-most))]
 }
 export function drop(ids:readonly string[]){
@@ -52,7 +52,6 @@ export function keep(id:string,more:Partial<Print>){
  Object.assign(p,more);write(s=>{const q=s.get(id);q.onsuccess=()=>{if(q.result)s.put({...q.result,print:{...p}},id)}})
  drop(goes(list).map(p=>p.id))
 }
-export const hold=(ids:readonly string[])=>{for(const id of ids)keep(id,{held:1})}
 export const urlOf=(p:Print)=>urls.get(p.id)??''
 export const all=(c:Career)=>list.filter(p=>p.of===c.state?.seed)
 export const prints=(c:Career,horse?:number):Print[]=>all(c).filter(p=>p.kept&&(horse===undefined||p.h===horse)).sort((a,b)=>a.at-b.at||a.day-b.day||a.stage-b.stage||a.shot.tick-b.shot.tick)

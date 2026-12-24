@@ -76,7 +76,7 @@ console.log([...texts].slice(0,12).join('\n'))
    // With an empty account there is nothing to buy, and the prints still hang there.
    c.cash=0;assert.equal(buy(c,m,list[0].id),false);assert.equal(offered(c,m).length,3);c.cash=cash
    assert.equal(buy(c,m,list[1].id),true);assert.equal(cash-c.cash,price(list[1].level));wait.push(list[1].id);c.cash=cash
-   assert.deepEqual(offered(c,m),[]);assert.deepEqual(all(c).filter(p=>!p.kept),[]);assert.equal(buy(c,m,list[0].id),false)
+   assert.deepEqual(offered(c,m),[]);assert.ok(all(c).every(p=>p.kept||p.held&&p.at!==w),'Nothing else of this show, and of the others what waits for the album');assert.equal(buy(c,m,list[0].id),false)
   }
   assert.deepEqual(prints(c).map(p=>p.id),wait,'What was kept stays, in the order of time')
  }}})

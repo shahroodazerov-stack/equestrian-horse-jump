@@ -50,10 +50,10 @@ function chosen(list:Day[],taken:readonly Day[]):Day[]{
  for(const d of [...list].sort((a,b)=>b.z-a.z||a.at-b.at)){
   if(out.length>=most+taken.length||d.z<worth&&out.length>=fewest+taken.length)break
   // One week has one page, and a horse that leaves is not in the same week as its last start.
-  if((n.get(d.key)??0)>=(few[d.key]??1)||out.some(q=>q.at===d.at&&(q.h===d.h||q.place===d.place)))continue
+  if((n.get(d.key)??0)>=(few[d.key]??1)||out.some(q=>q.at===d.at&&(q.h===d.h||!q.trade&&!d.trade)))continue
   n.set(d.key,(n.get(d.key)??0)+1);out.push(d)
  }
- return out.sort((a,b)=>a.at-b.at||b.z-a.z)
+ return out.sort((a,b)=>a.at-b.at||+(a.key==='last')-+(b.key==='last')||b.z-a.z)
 }
 // How well a print fits a day. One that he paid for goes before one from the drawer, and a
 // rail that cost the class is shown by the rail.
