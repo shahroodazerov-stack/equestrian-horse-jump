@@ -108,11 +108,11 @@ export function eyeMaterial(o:{iris:Iris,lids:[Lids,Lids],globe:number,brim:read
     iris_=smoothstep(1.06,.94,th/LIM+.05*(nn(b_*23.)-.5));tone_=mix(white,iris,iris_);
     bowl_=normalize(frame_*normalize(vec3(1.,-i_*.42)));
     // Shade of the upper lid and its lashes, and a little from the lower one.
-    lid_=mix(.07,1.,smoothstep(-.03,.40,du))*mix(.42,1.,smoothstep(-.02,.13,dd));
+    lid_=mix(.05,1.,smoothstep(-.02,.46,du)*.8+.2*smoothstep(.0,.16,du))*mix(.36,1.,smoothstep(-.02,.15,dd));
     // The lashes draw a comb of shade below the edge of the lid.
     lid_*=1.-.34*smoothstep(.34,.06,du)*smoothstep(.35,.75,nn(vec3(az*34.+3.*el,2.,side_*5.)))*exp(-fwidth(az)*26.);lid_*=1.*mix(1.,.62,smoothstep(.72,1.,abs(t_)));
     wet_=smoothstep(.0,.045,du)*mix(.4,1.,smoothstep(.0,.02,dd));
-    tear_=smoothstep(.040,.020,dd)*smoothstep(-.014,.004,dd)*w_;
+    tear_=smoothstep(.052,.022,dd)*smoothstep(-.014,.006,dd)*w_*(.75+.5*nn(vec3(az*9.,1.,side_)));
     diffuseColor.rgb=tone_;`)
    .replace('#include <normal_fragment_maps>','normal=clear_;')
    .replace('#include <lights_fragment_begin>',lamps('lamp(directLight.direction,directLight.color,geometryViewDir,reflectedLight);')
@@ -127,7 +127,7 @@ export function eyeMaterial(o:{iris:Iris,lids:[Lids,Lids],globe:number,brim:read
      reflectedLight.indirectSpecular+=mirror(r,geometryViewDir,.03)*f*wet_*1.7*(1.-.85*exp(-pow((th-LIM-.02)/.075,2.)));
      // The tears along the lower lid stand up and catch the light from in front.
      vec3 n=normalize(clear_+.75*normalize(frame_*(transpose(turn)*vec3(0.,1.,0.))));
-     reflectedLight.indirectSpecular+=mirror(reflect(-geometryViewDir,n),geometryViewDir,.06)*tear_*1.15;}`)
+     reflectedLight.indirectSpecular+=mirror(reflect(-geometryViewDir,n),geometryViewDir,.06)*vec3(1.04,.99,.86)*tear_*.95;}`)
    .replace('#include <aomap_fragment>','')
  }
  m.customProgramCacheKey=()=>'living-eye'

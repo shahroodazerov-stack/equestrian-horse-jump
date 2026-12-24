@@ -216,15 +216,15 @@ def maps(part, parts, name, fit, data, out, brow=None):
     blood = .42 * red0 + .34 * veins + life['blood'] * (.55 * nose + .45 * wing + .42 * cheek * (1 + .35 * n1) + .22 * chin + .75 * ears + .12 * lidup + .20 * under) - .22 * brow_ - .16 * jaw - .10 * around + .10 * n1 + .13 * n2 + .11 * n3
     # Under the jaw no sun has spotted the skin: what the photographs have there reads as a rash.
     throaty = np.maximum(smooth(P[..., 1], low + 4, low - 12), smooth(side, 48, 60) * smooth(P[..., 1], -72, -88)); fine = fine * (1 - .80 * throaty); blood -= throaty * (.32 * np.clip(red0, 0, 2) + .28 * veins)
-    edge = np.exp(-(L / 1.5) ** 2); blood += .15 * edge; upper = np.exp(-(L / .9) ** 2) * (P[..., 1] > 0)
+    edge = np.exp(-(L / 1.5) ** 2); blood += .30 * edge; upper = np.exp(-(L / .9) ** 2) * (P[..., 1] > 0)
     brown = .75 * fine * life['patch'] + .06 * n1 + .05 * n2 + .05 * n3 + .10 * under + .04 * lidup + .14 * around - .10 * cheek + .10 * brow_ * .5
     # Freckles: many small ones where the sun falls, a few moles.
     tri = np.linalg.norm(np.cross(r[f[:, 1]] - r[f[:, 0]], r[f[:, 2]] - r[f[:, 0]]), axis=1) * (at[f].max(1) - at[f].min(1) > 0).all(1)
     def strew(n, chance):
         i = rng.choice(len(f), n, p=tri / tri.sum()); u = rng.random((n, 2)); u[u.sum(1) > 1] = 1 - u[u.sum(1) > 1]; b = np.c_[1 - u.sum(1), u]; q = (r[f[i]] * b[..., None]).sum(1); k = rng.random(n) < chance(q); return q[k], (at[f[i]] * b[..., None]).sum(1)[k]
     sun = lambda q: np.clip(1.2 * blob(np.c_[abs(q[:, 2]), q[:, 1]], [24, tip[1] + 8], [30, 20]) + .35 * blob(np.c_[abs(q[:, 2]), q[:, 1]], [0, 40], [60, 30]), 0, 1) * (q[:, 0] > mouth[0] - 70)
-    spots = np.zeros(on.shape); q, a = strew(int(9000 * life['freckle']), sun); n = len(q)
-    if n: pits(spots, a, np.clip(rng.lognormal(np.log(.62), .38, n), .3, 1.9), rng.uniform(.15, .8, n), mx, my)
+    spots = np.zeros(on.shape); q, a = strew(int(6400 * life['freckle']), sun); n = len(q)
+    if n: pits(spots, a, np.clip(rng.lognormal(np.log(.72), .52, n), .3, 2.3), rng.uniform(.10, .60, n), mx, my)
     q, a = strew(150, lambda q: np.where(q[:, 1] < 40, .11, 0)); pits(spots, a, np.clip(rng.lognormal(np.log(.8), .3, len(q)), .5, 1.6), rng.uniform(.8, 1.9, len(q)), mx, my)
     brown += np.clip(-spots, 0, 2.2) * (1 - lip) * (.9 + .8 * (life['freckle'] > .9))
     # What only this face has: a few moles in their places, and old scars, pale, smooth and a little drawn in.
@@ -276,14 +276,14 @@ def maps(part, parts, name, fit, data, out, brow=None):
         for dv, dp in ((5.6, .8), (8.8, .6)):
             y0 = -dv - 3.2 * np.sqrt(np.clip(1 - ((u + 15) / 17) ** 2, 0, 1)); h -= own * life['lines'] * .065 * dp * np.exp(-((v - y0) / .60) ** 2) * smooth(abs(u + 15), 16, 9)
     # Rings of the neck.
-    for y0, dp in ((low - 26, .06), (low - 47, .05)): h -= dp * np.exp(-((P[..., 1] - y0 - .10 * side + 1.6 * n1) / 1.5) ** 2) * smooth(P[..., 1], low - 8, low - 18) * (.5 + .5 * n1)
+    for y0, dp in ((low - 26, .055), (low - 47, .045)): h -= dp * np.exp(-((P[..., 1] - y0 - .10 * side + .7 * value(P / 21., 1)) / 2.6) ** 2) * smooth(P[..., 1], low - 8, low - 18) * (.5 + .5 * n1)
     # Lips: creases run from the wet line out to the edge, deeper on the lower lip.
     hz = P[..., 2] - mouth[2]; lower = smooth(P[..., 1], mouth[1] + 1.5, mouth[1] - 1.5); s = hz * (1 - .10 * (P[..., 1] - mouth[1]) / 6 * np.sign(.5 - lower)) + .35 * value(P / 2.2, 11); one = lambda x, k: value(np.stack([x, x * 0 + k, x * 0 + .5], -1), 12)
     c1 = np.exp(-(one(s / 1.25, 3.) / .20) ** 2); c2 = np.exp(-(one(s / .62, 7.) / .24) ** 2); body = red_lip * smooth(abs(hz), half + 1, half - 7)
     h -= body * (.115 * c1 + .050 * c2) * (.75 + .4 * lower) * (.6 + .4 * value(P / 3.5, 13)); h += .10 * blur(np.exp(-((lip - .42) / .20) ** 2) * (lip > .02), 1.5) * smooth(abs(hz), half, half - 12)
     if life['beard']: h += beard * .05 * np.clip(-stub, 0, 1.2)
     h = h * (1 - .8 * scar) - .035 * scar
-    h *= 3.6; h = h * on + blur(h, 3) * ~on; across = np.gradient(h, axis=1) / mx; up = -np.gradient(h, axis=0) / my; far = ~on & (blur(on * 1., 2) < .02); across[far] = up[far] = 0
+    h *= 1 - .5 * throaty; h *= 3.6; h = h * on + blur(h, 3) * ~on; across = np.gradient(h, axis=1) / mx; up = -np.gradient(h, axis=0) / my; far = ~on & (blur(on * 1., 2) < .02); across[far] = up[far] = 0
     print('slope', np.percentile(abs(across[on]), [50, 90, 99]).round(3), 'height', np.percentile(h[on], [1, 50, 99]).round(3))
     hollow = np.clip(-band(h, .6, 5.), 0, .12) / .12 * smooth(P[..., 1], low - 12, low + 6)
 
@@ -308,6 +308,8 @@ def maps(part, parts, name, fit, data, out, brow=None):
     sun = horizon(part, np.vstack(V), np.vstack(F), at, f)
     size = (WIDE // 2, HIGH // 2); grow = lambda a: np.asarray(Image.fromarray(a.astype('f')).resize(size, Image.BICUBIC)); less = lambda a: np.asarray(Image.fromarray(a.astype('f')).resize(size, Image.BOX))
     oil = np.clip(.34 + .52 * oily + .24 * red_lip - .24 * cheek - .12 * beard + .10 * n1 + .10 * value(P / 24., 15), 0, 1)
+    # The rims of the lids are always wet.
+    oil = np.maximum(oil, np.exp(-(L / 1.0) ** 2))
 
     to8 = lambda *a: (np.clip(np.stack(a, -1), 0, 1) * 255 + .5).astype('u1'); fill = lambda a: a[S.near[0], S.near[1]]
     scale = lambda a, k: fill(.5 + a * k)

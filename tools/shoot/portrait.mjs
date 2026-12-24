@@ -1,7 +1,7 @@
 // Photograph the riders' faces without the rest of the game.
 // node tools/shoot/portrait.mjs OUT.png COLS "who:light:view[:field=value]..." ...
 // who 0 to 2. light: low, high, cloud, night. view: front, quarter, other,
-// profile, eye, eyes, mouth, nape, chest, side (chest from the quarter). Fields: gaze, raise, close and anything of
+// profile, near, nearother, eye, eyes, mouth, nape, chest, side (chest from the quarter). Fields: gaze, raise, close and anything of
 // the rider's kit, as in skin=5 or hair=blonde, and the movements of face-shapes.ts: jaw=.3.
 // Views hand handtop handin handfront show the right hand: grip=0 to 1, flat=0 to 1. coat back backside show the coat at 2 m.
 // browDown, cheek, smile and nose stand for both sides. mode=1 is the tailcoat, mode=2 cross-country, low=1 Performance. EACH=dir keeps single pictures.

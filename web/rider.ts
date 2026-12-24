@@ -162,16 +162,16 @@ function worsted(tone:T.Color,fit:Build,front:[number,number],plain=0,pipe?:T.Co
    fold+=vec2(.0050*f*at_+.0014*g_*draw_,.62*(1.-f)*at_+.20*(1.-g_)*draw_);
    rub_=smoothstep(.095,.14,az)*smoothstep(.10,.18,q.y)*(1.-smoothstep(.30,.38,q.y));
   }
-  // A morning at the show: sand on the skirts, a paler bloom along the hem.
-  sand_=trim.a<.25&&arm<.02?smoothstep(.02,-.10,q.y)*smoothstep(.30,.85,.6*nn(q*vec3(41.))+.4*nn(q*vec3(160.))+.30*smoothstep(.012,.0,edge)):0.;
+  // A morning at the show: a pale bloom of dust along the very hem.
+  sand_=trim.a<.25&&arm<.02&&q.y<.03?smoothstep(.020,.002,edge)*step(.0001,trim.r)*(.55+.45*nn(q*vec3(210.))):0.;
   diffuseColor.rgb=tone0*(1.+.55*(tl.b-.5)+.10*broad)*(1.-.50*line_)*(1.-.22*hem)*(1.-.42*fold.y)*(1.-.26*sunk)*(1.-.55*shadow_);
-  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.40,.32,.23),.17*sand_);
+  diffuseColor.rgb=mix(diffuseColor.rgb,mix(tone0,vec3(.30,.25,.19),.5),.10*sand_);
   relief_=lap*.0007-.0008*line_-.0004*hem+fold.x-.0013*sunk+built(q)*step(arm,.03);
   // A corded edge along the hems, the cuffs and the front.
   float cord_=piped*smoothstep(.0030+fwidth(edge),.0028,edge)*step(.0001,trim.r);
   if(piped>.5&&trim.a<.25&&arm<.02&&q.x>.02&&q.y<opening.y&&q.y>opening.x-.03)cord_=max(cord_,smoothstep(.0014+w_,.0010,abs(q.z+.0130)));
   diffuseColor.rgb=mix(diffuseColor.rgb,pipe*(1.+.3*(tl.b-.5)),cord_);relief_+=.0009*cord_;
- `,'roughnessFactor+=.10*(tl.b-.5)-.15*rub_+.16*sand_;',`
+ `,'roughnessFactor+=.10*(tl.b-.5)-.15*rub_+.10*sand_;',`
   normal=relief(normal,-vViewPosition,relief_);
   normal=bend(normal,-vViewPosition,at,(tl.xy*2.-1.)*.27*(1.-.5*rub_)*exp(-length(fwidth(at))*560.));
  `)
@@ -269,21 +269,23 @@ function polished(tone:T.Color,finish:string){
 // Thin leather. Seams, creases, the tucks on the back of the hand and the tab at the wrist lie
 // in one drawn pattern (gloves.py). The rein in the hand goes with it: rubber on leather.
 function supple(glove:T.Color,strap:T.Color,sheet:T.Texture){
- return stuff({rough:.56,sheen:.12,sheenRough:.5,sheenTone:pale(glove,.35)},{tile:{value:weave('leather')},sheet:{value:sheet},tone0:{value:glove},tone1:{value:strap}},'uniform sampler2D tile,sheet;uniform vec3 tone0,tone1;vec3 tl,cut_;',`
+ return stuff({rough:.74,sheen:.13,sheenRough:.55,sheenTone:pale(glove,.25)},{tile:{value:weave('leather')},sheet:{value:sheet},tone0:{value:glove},tone1:{value:strap}},'uniform sampler2D tile,sheet;uniform vec3 tone0,tone1;vec3 tl,cut_;',`
   cut_=vec3(.5);
-  if(trim.a>.5){tl=texture2D(tile,at*16.).rgb;float edge=trim.r*.1,st=smoothstep(.0008,.0,abs(edge-.0025));diffuseColor.rgb=tone1*(1.+.7*(tl.b-.5))*(1.-.3*st);}
+  if(trim.a>.5){tl=texture2D(tile,at*16.).rgb;float edge=trim.r*.1,p_=max(fwidth(edge),1e-5),row_=smoothstep(.00035+p_,.0,abs(edge-.0021))*min(1.,.0008/p_),st=row_*smoothstep(.30,.42,abs(fract(at.x*330.)-.5));
+   diffuseColor.rgb=tone1*(1.+.7*(tl.b-.5))*(1.-.35*row_)*(1.+.25*smoothstep(.0012,.0,edge));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.16,.145,.125),.65*st);}
   else if(trim.a>.2){tl=texture2D(tile,at*9.).rgb;vec2 c_=fract(at/.0034+vec2(0.,.0))-.5;float near_=1.-smoothstep(.12,.45,fwidth(at.x)/.0034),knob=smoothstep(.42,.16,length(c_));diffuseColor.rgb=vec3(.050,.034,.026)*(.86-.30*near_*(1.-knob));}
   else{
    tl=texture2D(tile,at*7.).rgb;cut_=texture2D(sheet,at).rgb;
+   // Goat leather is matt. Only where the rein and the fingertips rub is it polished.
    // Seams, folds and holes are darker than the leather, black leather greys where it rubs.
    float t_=cut_.b-.5,rub=max(0.,t_)*2.2;diffuseColor.rgb=tone0*(1.+.5*(tl.b-.5))*(1.+1.9*min(t_,0.))+(.010+.25*tone0)*rub;
   }
- `,'roughnessFactor+=.20*(tl.b-.5)-.9*max(0.,cut_.b-.53)+.5*max(0.,.47-cut_.b);if(trim.a>.2&&trim.a<.5)roughnessFactor=.9;roughnessFactor=clamp(roughnessFactor,.25,.95);',`
-  if(trim.a<.2)normal=bend(normal,-vViewPosition,at,(cut_.xy-.5)*2.4);normal=bend(normal,-vViewPosition,at,(tl.xy*2.-1.)*(trim.a<.2?.26*exp(-length(fwidth(at))*60.):.42));`)
+ `,'roughnessFactor+=.16*(tl.b-.5)-1.5*max(0.,cut_.b-.56)+.4*max(0.,.47-cut_.b);if(trim.a>.2&&trim.a<.5)roughnessFactor=.9;roughnessFactor=clamp(roughnessFactor,.42,.95);',`
+  if(trim.a<.2)normal=bend(normal,-vViewPosition,at,(cut_.xy-.5)*2.4);normal=bend(normal,-vViewPosition,at,(tl.xy*2.-1.)*(trim.a<.2?.40*exp(-length(fwidth(at))*60.):.42));`)
 }
 function shell(tone:T.Color,panel:T.Color,cover:boolean,finish:string){
  const shiny=finish==='gloss',nap=finish==='velvet'
- return stuff({rough:cover?.5:shiny?.34:nap?.92:.62,coat:cover?0:shiny?.9:nap?.001:.10,coatRough:shiny?.11:.4,sheen:cover?.5:nap?.9:.25,sheenRough:.45,sheenTone:pale(tone,.3),key:String(cover)},{tone0:{value:tone},tone1:{value:panel},gems:{value:finish==='crystal'?1:0},grainy:{value:shiny?.15:1}},'uniform vec3 tone0,tone1;uniform float gems,grainy;float relief_,mid,rim,gem_;vec2 cut_;',`
+ return stuff({rough:cover?.5:shiny?.34:nap?.92:.62,coat:cover?0:shiny?.9:nap?.001:.10,coatRough:shiny?.11:.4,sheen:cover?.5:nap?.9:.25,sheenRough:.45,sheenTone:pale(tone,.3),key:String(cover)},{tone0:{value:tone},tone1:{value:panel},gems:{value:finish==='crystal'?1:0},grainy:{value:shiny?.15:1}},'uniform vec3 tone0,tone1;uniform float gems,grainy;float relief_,mid,rim,gem_,slot_,worn_,nick_;vec2 cut_;',`
   // A raised centre panel with a fine metallic piping along each side.
   float past=abs(body.z)-trim.r*.05,up_=smoothstep(.017,.023,at.y)*(1.-trim.a)*${cover?'0.':'1.'},pw=max(fwidth(past),1e-5);
   mid=smoothstep(.0006+pw,-.0006-pw,past)*up_;rim=smoothstep(.0011+pw,.0005,abs(past-.0014))*min(1.,.0016/pw)*up_;float fine=nn(body*2600.);
@@ -292,8 +294,19 @@ function shell(tone:T.Color,panel:T.Color,cover:boolean,finish:string){
   gem_=0.;cut_=vec2(0.);
   if(gems>.5){vec2 g_=vec2(body.z,atan(body.x+.02,body.y-.02)*.13)/.0050;g_.x+=.5*mod(floor(g_.y),2.);vec2 f_=fract(g_)-.5;float r_=length(f_),far_=exp(-length(fwidth(g_))*1.6);gem_=mid*smoothstep(.46,.38,r_);float h_=hh(vec3(floor(g_),3.)),a_=floor((atan(f_.y,f_.x)+h_*6.)*1.2732)/1.2732;cut_=(vec2(cos(a_),sin(a_))*.75*step(.2,r_)+(vec2(h_,fract(h_*17.))-.5)*.35)*gem_*far_;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.36,.37,.40)*(.35+.9*h_),gem_);}
   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.30,.30,.31),rim*.9);
-  relief_=.00005*grainy*fine*exp(-length(fwidth(body))*1600.)+(.0011*smoothstep(.0004,-.0014,past)+.0009*rim)*up_*exp(-pw*900.);
- `,'roughnessFactor=mix(roughnessFactor,.26,rim);roughnessFactor+=.16*mid*grainy;roughnessFactor=mix(roughnessFactor,.08,gem_);','normal=relief(normal,-vViewPosition,relief_);if(gem_>0.)normal=normalize(normal+vec3(cut_,0.));')
+  // Beside the panel, from the crown backwards, narrow slots let the air out.
+  slot_=0.;float run_=(atan(body.y-.035,-body.x-.075)-.42)/.30,b_f=0.;
+  if(up_>.5&&run_>0.&&run_<4.){float c_=(fract(run_)-.5)*.030;vec2 d_=abs(vec2(c_,past-.0085+.05*c_))-vec2(.0088,.0006);float e_=length(max(d_,0.))+min(max(d_.x,d_.y),0.)-.0016;slot_=smoothstep(pw+.0002,-pw-.0002,e_);b_f=smoothstep(.0022+pw,.0004,abs(e_));}
+  // The peak is bound with a seam a finger's breadth from its edge, and the rim of the hat likewise.
+  float bound_=0.,stitch_=0.;
+  if(trim.a>.5&&trim.g<.5){float e_=trim.r*.1,p_=max(fwidth(e_),1e-5);bound_=smoothstep(.0007+p_,.0,abs(e_-.0065))*min(1.,.0012/p_);stitch_=smoothstep(.0004+p_,.0001,abs(e_-.0045))*min(1.,.0009/p_)*smoothstep(.28,.40,abs(fract(at.x*300.)-.5));}
+  // Months in the tack room: thumb marks, a few hairlines where it was put down.
+  worn_=smoothstep(.45,.80,.6*nn(body*vec3(23.,31.,27.))+.4*nn(body*71.));
+  // Where it was put down: a few short straight scuffs.
+  {vec2 c_=vec2(body.z,body.y+.4*body.x)*38.,i_=floor(c_),f_=fract(c_)-.5;float h_=hh(vec3(i_,3.)),a_=6.2832*fract(h_*9.7),l_=dot(f_,vec2(cos(a_),sin(a_)));nick_=smoothstep(.022+fwidth(c_.x),.0,abs(dot(f_,vec2(-sin(a_),cos(a_)))))*step(.90,h_)*smoothstep(.34,.10,abs(l_))*min(1.,.03/max(fwidth(c_.x),1e-4));}
+  diffuseColor.rgb*=(1.-.94*slot_)*(1.-.55*bound_)*(1.+.10*(worn_-.4));diffuseColor.rgb+=.030*nick_*(1.-slot_)+vec3(.030,.030,.032)*stitch_;
+  relief_=-.0012*slot_+.0004*b_f*(1.-slot_)-.0007*bound_+.0003*stitch_-.00006*nick_+.00005*grainy*fine*exp(-length(fwidth(body))*1600.)+(.0011*smoothstep(.0004,-.0014,past)+.0009*rim)*up_*exp(-pw*900.);
+ `,'roughnessFactor=mix(roughnessFactor,.26,rim);roughnessFactor+=.16*mid*grainy+(.10*(.5-worn_)-.12*nick_)*(1.-gems)+.3*slot_;roughnessFactor=mix(roughnessFactor,.08,gem_);','normal=relief(normal,-vViewPosition,relief_);if(gem_>0.)normal=normalize(normal+vec3(cut_,0.));')
 }
 const pal:[number,number,number,number,number][]=[
  [.56,.55,.53,.22,1],[.40,.405,.42,.30,1],[.66,.47,.20,.25,1],[.60,.43,.17,.30,1],[.016,.015,.014,.72,0],[.012,.012,.013,.50,0],[.018,.018,.020,.95,0],[.020,.020,.022,.60,0],[.013,.013,.014,.38,0]]
@@ -303,6 +316,8 @@ function hardware(xc:boolean,buttons:string){
  return stuff({rough:.4,key:String(xc)},{pal:{value:palette.map(p=>new T.Vector4(p[0],p[1],p[2],p[3]))},metal:{value:palette.map(p=>p[4])}},'uniform vec4 pal[9];uniform float metal[9];int pick_;',
   'pick_=int(trim.a*16.);'+(xc?'if(pick_==3||pick_==2)discard;':'')+`diffuseColor.rgb=pal[pick_].rgb;
   // Buttons: four holes with thread in them, or a rim and a horseshoe struck in metal.
+  // The intake in front: bars of a fine grille over a dark hollow.
+  if(pick_==7){vec2 g_=vec2(at.x+at.y*.577,at.y*1.155)/.0021,f_=abs(fract(g_)-.5);float p_=fwidth(g_.y),bar=smoothstep(.30-p_*.5,.36+p_,max(f_.x,f_.y));diffuseColor.rgb=mix(vec3(.0016),vec3(.032,.032,.034),mix(bar,.40,smoothstep(.4,1.3,p_)));}
   if(pick_==3){float r_=length(at),p_=max(fwidth(at.x),1e-4),in_=step(r_,.80);
    if(metal[pick_]<.5){vec2 h_=abs(at)-.19;diffuseColor.rgb*=1.-.8*in_*smoothstep(.10+p_,.10-p_,length(h_));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.09,.085,.08),in_*smoothstep(.055+p_,.055-p_,abs(abs(at.y)-.19))*step(abs(at.x),.20));}
    else{float a_=atan(at.x,at.y),shoe=smoothstep(.10+p_,.10-p_,abs(length(at*vec2(1.12,1.))-.42))*step(abs(a_),2.55);diffuseColor.rgb*=1.-.42*in_*shoe-.45*smoothstep(.05+p_,.0,abs(r_-.72));}}`,'roughnessFactor=pal[pick_].a;','metalnessFactor=metal[pick_];')

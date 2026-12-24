@@ -26,11 +26,12 @@ const views:Record<string,{eye:number[],at:number[],fov:number,open:number}>={
  profile:{eye:[-.02,.0,1.15],at:[-.035,-.035,0],fov:16.5,open:.006},
  eye:{eye:[.225,.012,.105],at:[.0,-.002,.033],fov:15,open:.002},
  near:{eye:[.47,-.015,.17],at:[-.01,-.036,.004],fov:25,open:.002},
+ nearother:{eye:[.47,-.015,-.17],at:[-.01,-.036,-.004],fov:25,open:.002},
  eyes:{eye:[.40,-.004,.02],at:[0,.0,.0],fov:16,open:.002},
  mouth:{eye:[.245,-.040,.075],at:[.012,-.068,.004],fov:16,open:.002},
  chest:{eye:[1.75,-.02,.0],at:[-.03,-.19,0],fov:17,open:.004},side:{eye:[1.25,.0,1.2],at:[-.05,-.19,0],fov:17,open:.004},
  // Hands: counted from the right one. From outside, from above as the rider sees it, from inside, from in front.
- hand:{eye:[.10,.10,.48],at:[.0,.0,0],fov:24,open:.002},handtop:{eye:[-.25,.42,-.10],at:[.0,.0,0],fov:24,open:.002},handin:{eye:[.12,.08,-.48],at:[.0,.0,0],fov:24,open:.002},handfront:{eye:[.46,.08,.12],at:[.0,.0,0],fov:24,open:.002},
+ hand:{eye:[.10,.10,.48],at:[.0,.0,0],fov:24,open:.002},handtop:{eye:[.13,.46,-.16],at:[.0,.0,0],fov:24,open:.002},handin:{eye:[.12,.08,-.48],at:[.0,.0,0],fov:24,open:.002},handfront:{eye:[.46,.08,.12],at:[.0,.0,0],fov:24,open:.002},
  back:{eye:[-1.9,.05,.0],at:[-.10,-.30,0],fov:20,open:.004},backside:{eye:[-1.45,.05,1.3],at:[-.08,-.32,0],fov:21,open:.004},coat:{eye:[1.9,-.05,.9],at:[-.05,-.32,0],fov:23,open:.004},
  nape:{eye:[-.13,.0,.34],at:[-.095,-.03,.06],fov:26,open:.002}}
 export async function open(W:number,H:number,which:number[]){

@@ -21,7 +21,7 @@ LUMBAR, THORAX = .14, .31
 
 
 # Length of the lashes, drawing of the brow, number and length of its hairs.
-LOOKS = dict(elena=dict(lash=.0083, brow=1, hairs=570, browlen=.0074, thin=.0029), marcus=dict(lash=.0060, brow=12, hairs=640, browlen=.0074, thin=.0040), marta=dict(lash=.0076, brow=10, hairs=560, browlen=.0074, thin=.0031))
+LOOKS = dict(elena=dict(lash=.0083, brow=1, hairs=820, browlen=.0070, thin=.0029), marcus=dict(lash=.0060, brow=12, hairs=860, browlen=.0068, thin=.0040), marta=dict(lash=.0076, brow=10, hairs=820, browlen=.0070, thin=.0031))
 
 
 def spline(p, n, closed=False):
@@ -982,7 +982,7 @@ class Outfit(Wardrobe):
             for i in range(1, K):
                 g = ang - np.radians(22) * i / K; d = np.stack([0 * g, np.sin(g), np.cos(g) * k], 1); d -= nn * (d * nn).sum(1, keepdims=True); x = x + unit(d) * (long / (K - 1))[:, None]
                 x, nn, *_ = self.head_rest.near(x); path.append(x + nn * (.0002 + .0009 * np.sin(np.pi * i / (K - 1) * .75))[..., None])
-            self.hairs(np.stack(path, 1), np.full(n, .000060) * rng.uniform(.75, 1.25, n), 0., [('Head', n)], rng.random(n)); self.browat = getattr(self, 'browat', []) + [np.c_[path[1] - E, path[-1] - E]]
+            self.hairs(np.stack(path, 1), np.full(n, .000052) * rng.uniform(.7, 1.3, n), 0., [('Head', n)], rng.random(n)); self.browat = getattr(self, 'browat', []) + [np.c_[path[1] - E, path[-1] - E]]
 
     def helmet(self):
         """A low-profile shell with a centre panel, wide peak and four-point harness."""
@@ -1029,7 +1029,7 @@ class Outfit(Wardrobe):
         T = base[None] + d[None] * ext[None, :, None] * q + np.array([0, 1., 0]) * (slope * (ext / reach)[None, :, None] - .019 * (abs(s) ** 2.4)[None, :, None] * q)
         T = T + [0, .0005, 0]
         edge = np.concatenate([T, T[-1:] + d * .0014 - [0, .0014, 0], T[-1:] + d * .0006 - [0, .0036, 0], T[::-1] - [0, .0042, 0]])
-        put('shell', edge, uv=np.stack([edge[..., 2], edge[..., 0]], -1).reshape(-1, 2), col=np.tile([.6, 0, 1, 1.], (edge.shape[0] * 61, 1)), cent=T.mean((0, 1)) - [0, .002, 0])
+        put('shell', edge, uv=np.stack([edge[..., 2], edge[..., 0]], -1).reshape(-1, 2), col=np.concatenate([np.clip(np.r_[q[:, 0, 0] * 0 + 1 - q[:, 0, 0], 0, 0, q[::-1, 0, 0] * 0 + 1 - q[::-1, 0, 0]][:, None] * ext[None] / .1, 0, 1)[..., None], np.r_[np.zeros(14), np.ones(12)][:, None, None] * np.ones((1, 61, 1)), np.ones((26, 61, 2))], -1).reshape(-1, 4), cent=T.mean((0, 1)) - [0, .002, 0])
         # Air intake at the front of the panel and the maker's button on top.
         v = np.linspace(-1, 1, 21)[:, None]; u = np.linspace(-1, 1, 7)[None]
         def on(x, y):

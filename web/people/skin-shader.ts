@@ -37,7 +37,7 @@ export function lamps(call:string){
 const pars=`
  uniform sampler2D pigment,relief,shade,sun;varying mat3 frame_;uniform vec3 tone_,shirt;uniform float deep,roots,beard;
  varying vec2 at_;varying vec3 bent_;varying float under_,meat_,round_;
- float red_,open2_,thin_,oil_,curve_,shut_;vec3 Ng_,Nb_,albedo_;
+ float red_,open2_,thin_,oil_,curve_,shut_,dull_;vec3 Ng_,Nb_,albedo_;
  ${around}
  // A lamp seen by flesh with a radius: the edge of the light is as wide as
  // the light can travel under the surface, and red travels farthest.
@@ -72,7 +72,7 @@ const pars=`
   // A film of oil over a rougher skin.
   float wet=max(red_*.55,shut_);
   float s=mix(lobe(clamp(a*1.4,.05,1.),nh,nv,nl),lobe(clamp(a*.50,.012,1.),nh,nv,nl),.14+.20*oil_+.34*wet);
-  sum.directSpecular+=lit*nl*f*s*(1.-.55*under_);
+  sum.directSpecular+=lit*nl*f*s*dull_*(1.-.55*under_);
   // Down on the cheek catches light along the outline.
   float rim=pow(1.-nv,3.5)*(.35+.65*max(0.,dot(N,L)))*smoothstep(-.35,.35,dot(N,L));
   sum.directDiffuse+=lit*rim*vec3(.050,.042,.036)*(1.-red_);
@@ -104,7 +104,7 @@ export function skinMaterial({maps,tone,shirt,roots,beard,moves,felt}:SkinLook){
    .replace('#include <map_fragment>',`
     vec3 p_=texture2D(pigment,at_).rgb,s_=texture2D(shade,at_).rgb;
     float brown=(p_.r-.5)/.22,blood=(p_.g-.5)/.22;red_=p_.b/.9;
-    open2_=s_.r;thin_=s_.g;oil_=s_.b;shut_=0.;
+    open2_=s_.r;thin_=s_.g;oil_=s_.b;shut_=0.;dull_=1.;
     if(meat_>.5){brown=.0;blood=1.6;red_=.55;open2_=.15;thin_=0.;oil_=.6;shut_=.8;}
     // Brown pigment takes blue first, blood takes green. Deep skin shows its
     // blood less and its lips keep more brown.
@@ -131,6 +131,8 @@ export function skinMaterial({maps,tone,shirt,roots,beard,moves,felt}:SkinLook){
      vec2 r_=vec2(texture2D(relief,vec2(at_.x*.5,at_.y)).r,texture2D(relief,vec2(at_.x*.5+.5,at_.y)).r);
      r_=meat_>.5?vec2(0.):(r_-.50196)*1.9;
      normal=normalize(Ng_-t_*r_.x-b_*r_.y);
+     // The walls of a crease are shade, not wet lines: the steeper, the duller.
+     float steep_=dot(r_,r_);roughnessFactor+=.34*smoothstep(.015,.20,steep_)*(1.-.7*red_);dull_=1.-.62*smoothstep(.012,.16,steep_)*(1.-red_);
      // What the lens can no longer separate makes the skin a little rougher.
      float px=length(fwidth(at_))*2048.;roughnessFactor=clamp(roughnessFactor+.05*smoothstep(1.,6.,px),.2,.9);
      // How tightly the head itself is rounded, one over millimetres.
@@ -146,7 +148,7 @@ export function skinMaterial({maps,tone,shirt,roots,beard,moves,felt}:SkinLook){
      reflectedLight.indirectDiffuse*=many*mix(vec3(1.06,.985,.955),vec3(1.03,1.,.98),deep);
      float nv=clamp(dot(normal,geometryViewDir),0.,1.);vec3 r_=reflect(-geometryViewDir,normal);
      float seen=smoothstep(-.35,.55,dot(r_,Nb_))*mix(a*a,1.,.25*a);
-     reflectedLight.indirectSpecular*=seen*.9;
+     reflectedLight.indirectSpecular*=seen*.9*dull_;
      reflectedLight.indirectDiffuse+=soft_(normal)*pow(1.-nv,3.5)*a*vec3(.030,.026,.023)*(1.-red_);}
     if(under_>.5){reflectedLight.directDiffuse*=shirt/max(albedo_,vec3(.01));reflectedLight.indirectDiffuse*=shirt/max(albedo_,vec3(.01));}`)
  }
