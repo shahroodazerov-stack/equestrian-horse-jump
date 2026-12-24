@@ -316,8 +316,9 @@ export class Commentary{
   const said=this.pick(w,room);if(said&&this.said.at(-1)!.group==='why')this.open_=undefined
   this.think=(said?this.busy:t)+Math.round((said?.5+1.3*this.roll('then',t):1)*rate)
  }
- // The last line of a clear round. The picture speaks.
- private hot(){const f=this.f;return !!f.clean&&!f.behind&&(f.left??99)<=Math.max(3,f.homeline??0)}
+ // The last line of a clear round. The picture speaks. A jump-off has eight fences and a
+ // clock, so there it is only the last two.
+ private hot(){const f=this.f;return !!f.clean&&!f.behind&&(f.left??99)<=(this.sit.class.stage==='jumpoff'?2:Math.max(3,f.homeline??0))}
 
  // --- The facts of this instant --------------------------------------------
  private facts():Facts{
