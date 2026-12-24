@@ -1,13 +1,10 @@
-// The page of the first three. `call` is read out over the loudspeaker, `see`
-// is one small thing at the prize-giving, and one person says one sentence.
-// Where the two belong together they stand in `page`, sometimes with something
-// that is seen later in the evening. For the days that come often they are
-// drawn apart, from `see` and from `line`. A `~` in front is for small shows only
-// and a `^` for shows from three stars up.
+// The page of the first three. `call` is what the speaker reads off the sheet:
+// class, place, name, country, horse, owner, faults, time. `line` is what one
+// person says, or nobody.
 import type {Who} from '../../web/career/facts'
 import type {Lang} from './text'
 import {podium as en} from './en/podium'
 
-export type Shown=[see:string,who:Who,line:string,late?:string]
-export type Stand={call:Record<string,string[]>,page:Record<string,Shown[]>,see:Record<string,string[]>,line:Record<string,[Who,string][]>}
+export type Sheet={event:string,place:string,name:string,nation?:string,horse:string,owner?:string,faults?:string,time?:string,team:boolean}
+export type Stand={call:(s:Sheet)=>string,line:Record<string,[Who,string][]>}
 export const standOf=(_:Lang):Stand=>en

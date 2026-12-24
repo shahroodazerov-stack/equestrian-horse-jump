@@ -34,6 +34,6 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
    const q:Heard={round:f,again:!!next,land:!!places[f.place].land,...(result?{result}:{}),...(turn?{off:turn}:{}),...(result?.with?{who:K.nameOf(y,result.with.id)}:{})},o={where:'after',at:f.at,day:f.day,seed:+seed,h:f.h,horses:[]} as unknown as Moment,t=said(m,q,o,heard)
    head(factLine(f,m));if(t&&loud)words(m,q,o,t,lang).forEach(l=>say(names[t.who],l))
   }
-  if(f.k==='result'){const p=podium(m,f,{at:f.at,seed:+seed,names:id=>K.nameOf(y,id)},heard,lang);if(p&&loud){head(`THE FIRST THREE (${p.key})`);console.log('   “'+p.call+'”');say(undefined,{see:p.see});if(p.line&&p.who)say(names[p.who],p.line);if(p.late)say(undefined,{see:p.late})}}
+  if(f.k==='result'){const p=podium(m,f,{at:f.at,seed:+seed,names:id=>K.nameOf(y,id)},heard,lang);if(p&&loud){head(`THE FIRST THREE (${p.key})`);console.log('   “'+p.call+'”');if(p.line&&p.who)say(names[p.who],p.line)}}
  })
 }
