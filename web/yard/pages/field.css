@@ -106,6 +106,7 @@ body.hc .meadow .post{background:#000}
  .meadow .card.known{padding-right:.9rem}
  .meadow .known .print{width:7.4rem;height:9.4rem;margin:1rem 0}
  .meadow .card h3{font-size:1.75rem}
+ .meadow .card .primary{max-width:100%;white-space:normal;text-wrap:balance}
  .meadow .text{padding:1.1rem 1rem .8rem 1.1rem}
  .meadow blockquote{font-size:1.12rem;margin-top:.7rem}
  .meadow .post span{left:2.9rem;font-size:.8rem}
