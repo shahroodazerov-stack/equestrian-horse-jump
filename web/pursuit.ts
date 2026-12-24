@@ -3,7 +3,7 @@ import {clip} from './mesh'
 
 // Exact solution for a critically damped spring with a goal that travels
 // linearly between samples. Run in ride time, including slow replay.
-class Spring{
+export class Spring{
  x=0;v=0;goal=0
  track(goal:number,dt:number,w:number){
   if(dt<=0){this.v=0;return this.x=this.goal=goal}

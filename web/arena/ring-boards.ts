@@ -3,7 +3,8 @@
 // room for one board in three. The names are those of sponsors.ts.
 import * as T from 'three'
 import {box,rod,V} from '../mesh'
-import {paintBoard,type Sponsor} from './sponsors'
+import {paintShow} from './show-name'
+import type {Sponsor} from './sponsors'
 type C2=CanvasRenderingContext2D
 export type Stock={
  kind:'cloth'|'plank'|'wall'
@@ -51,7 +52,7 @@ export function weather(c:C2,{kind}:Stock,row:number){
 }
 // What the public sees from behind: bare cloth laced to its frame, or bare
 // planks with battens, and the name of the show for those who come in here.
-export function reverse(c:C2,s:Stock,city:string,ink:number,wide:(x:number,w:number,draw:(w:number,h:number)=>void)=>void){
+export function reverse(c:C2,s:Stock,site:number,ink:number,wide:(x:number,w:number,draw:(w:number,h:number)=>void)=>void){
  const g=c.createLinearGradient(0,0,0,128);g.addColorStop(0,hex(s.back));g.addColorStop(1,hex(s.back,.78));c.fillStyle=g;c.fillRect(0,0,1536,128)
  if(s.kind!=='cloth')weather(c,s,8)
  if(s.kind==='wall'){c.fillStyle=hex(s.cap);c.fillRect(0,10,1536,4);c.fillRect(0,112,1536,16)}
@@ -59,7 +60,7 @@ export function reverse(c:C2,s:Stock,city:string,ink:number,wide:(x:number,w:num
  if(s.kind==='cloth'){c.fillStyle=hex(ink);c.globalAlpha=.9;c.fillRect(0,14,1536,5);c.fillRect(0,109,1536,5);c.globalAlpha=1}
  wide(0,1536,(w,h)=>{
   c.fillStyle=dark;c.globalAlpha=s.kind==='plank'?.82:.92;c.textAlign='center';c.textBaseline='middle'
-  for(const x of [.25,.75]){c.font='700 60px "Barlow Condensed",sans-serif';c.fillText(city.toUpperCase(),w*x,h*.45,w*.36);c.font='500 19px "Barlow Condensed",sans-serif';c.fillText('G R A N D   P R I X',w*x,h*.76)}
+  for(const x of [0,.5]){c.save();c.translate(w*x,0);paintShow(c,site,w/2,h,dark,.5);c.restore()}
   c.globalAlpha=1
  })
  if(s.kind==='plank')for(const x of [6,384,768,1152,1530]){c.fillStyle='rgba(20,13,7,.45)';c.fillRect(x-17,0,34,128);c.fillStyle=hex(s.post);c.fillRect(x-13,0,26,128);c.fillStyle='rgba(255,246,226,.18)';c.fillRect(x-13,0,3,128)}

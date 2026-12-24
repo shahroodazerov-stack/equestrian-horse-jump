@@ -11,7 +11,9 @@ import {loads} from './career/ring'
 export type Mount=[name:string,age:number,quality:number]
 // Skill runs from 0 to 100. Pace, nerve, taste for grass and form run from
 // −10 to 10. Points are packed as week × 10000 + tenths of a point.
-export type Rival={id:number,n:string,t:string,b:number,s:number,q:number,k:number,g:number,f:number,x?:1,h:Mount[],w:number,m:[number,number,number],p:number[],cast?:Rider,from?:number}
+export type Rival={id:number,n:string,t:string,b:number,s:number,q:number,k:number,g:number,f:number,x?:1,h:Mount[],w:number,m:[number,number,number],p:number[],cast?:Rider,from?:number,
+ // Hurt, and out until this week. See web/career/rival.ts.
+ o?:number}
 // `near` is the yard of the player, for the one rival who lives round the corner.
 export type World={next:number,riders:Rival[],near?:[number,number]}
 const clamp=(n:number,a:number,b:number)=>Math.min(b,Math.max(a,n)),whole=Math.round
@@ -51,6 +53,8 @@ export function people(seed:number,avoid:string[]=[]):World{
 // are there. They never leave the list for a newcomer. And their horses follow
 // their stories: one grows old, one is sold every few weeks, one is new each spring.
 const isHere=(q:Rival,now:number)=>!(q.from!>now)
+export const newcomer=(q:Rival,now:number)=>!isHere(q,now)
+export const injured=(q:Pick<Rival,'o'>,now:number)=>!!q.o&&q.o>now
 const nobody=1e9
 export const castIds=(w:World)=>Object.fromEntries(w.riders.filter(q=>q.cast).map(q=>[q.cast!,q.id])) as Partial<Record<Rider,number>>
 export const castOf=(w:World,who:Rider)=>w.riders.find(q=>q.cast===who)
@@ -184,9 +188,10 @@ export function ranking(w:World,now:number,you?:readonly number[]):Rank[]{
 export const sizes=[25,30,34,36,40,44]
 const windows:[number,number][]=[[165,400],[115,320],[68,250],[26,190],[1,125],[1,75]]
 const region=(lon:number)=>lon<-30?0:lon>60?2:1
-export type Lineup={riders:number[],teams?:string[]}
+// `foe` is your rival, who starts in every class that you ride. See web/career/rival.ts.
+export type Lineup={riders:number[],teams?:string[],foe?:number}
 export function lineups(w:World,seed:number,season:number,week:number,ranks:Rank[],you?:string):Record<string,Lineup>{
- const r=dice(seed,'week',season,week),now=stamp(season,week),guests=w.riders.filter(q=>q.cast&&isHere(q,now)),everyone=[...w.riders.filter(q=>!q.cast),...guests],busy=new Set<number>(),out:Record<string,Lineup>={},place=new Map(ranks.map(q=>[q.id,q.place]))
+ const r=dice(seed,'week',season,week),now=stamp(season,week),guests=w.riders.filter(q=>q.cast&&isHere(q,now)&&!injured(q,now)),everyone=[...w.riders.filter(q=>!q.cast&&!injured(q,now)),...guests],busy=new Set<number>(),out:Record<string,Lineup>={},place=new Map(ranks.map(q=>[q.id,q.place]))
  const shows=[...inWeek(season,week)].sort((a,b)=>Number(b.legs.includes('championship'))-Number(a.legs.includes('championship'))||b.level-a.level)
  for(const s of shows){
   const where=places[s.place],reg=region(where.lon),field=s.legs.includes('ride')||s.legs.includes('combined'),[lo,hi]=field?[1,400]:windows[s.level],list:number[]=[]
@@ -205,7 +210,7 @@ export function lineups(w:World,seed:number,season:number,week:number,ranks:Rank
    const at=place.get(q.id)!,fit=at<lo||at>hi?0:1,home=region(nations[q.t].home[1])
    return fit*(home===reg?1:s.level===5?.55:s.level===4?.3:.07)*(q.t===where.flag?1.6:1)*(s.level<2?(1+travelled(nations[q.t].home,s.place)/500)**-1.7*60:1)*(s.level>=4?1.3-at/220:1)
   }
-  const pool=w.riders.filter(q=>!q.cast&&!busy.has(q.id)&&(!field||q.x)).map(q=>{
+  const pool=w.riders.filter(q=>!q.cast&&!injured(q,now)&&!busy.has(q.id)&&(!field||q.x)).map(q=>{
    const z=weigh(q);return {id:q.id,z:z>0?Math.log(1-r()*.999999)/z:1}
   }).filter(q=>q.z<=0).sort((a,b)=>b.z-a.z),seats=Math.max(0,size-list.length)
   for(const q of pool.slice(0,seats)){list.push(q.id);busy.add(q.id)}

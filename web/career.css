@@ -405,7 +405,7 @@ tr.me .move{color:inherit}
 .yearstory img{display:block;width:100%;aspect-ratio:1;object-fit:cover;object-position:50% 20%}
 .yearstory figcaption{margin-top:.4rem;color:var(--soft)}
 .yearstory h3{font:600 clamp(1.9rem,3.1vw,3.1rem)/1.08 var(--serif);letter-spacing:-.02em;margin:0 0 .8rem;text-wrap:balance}
-.yearstory p{font:470 1.24rem/1.5 var(--serif);letter-spacing:-.006em;color:var(--white);max-width:44em;margin:0 0 .6rem}
+.yearstory p{font:470 1.12rem/1.4 var(--serif);letter-spacing:-.006em;color:var(--white);max-width:44em;margin:0 0 .3rem}
 .career.full .body:has(.yearstory,.book)>.duo{flex:none}
 .voices{margin-bottom:.6rem}
 .versus{margin:.7rem 0 1rem}

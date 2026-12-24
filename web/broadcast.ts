@@ -45,7 +45,7 @@ const occlusionShader=`
  varying vec2 at;
  uniform sampler2D src;
  uniform vec2 pixel;
- uniform float reach;
+ uniform float reach,apart;
  ${unproject}
  vec3 tangent(vec3 p,vec2 uv,vec2 d){
   vec3 a=positionAt(uv+d)-p,b=p-positionAt(uv-d);
@@ -63,6 +63,9 @@ const occlusionShader=`
   vec2 cell=mod(floor(gl_FragCoord.xy),4.);
   float turn=fract(dot(cell,vec2(.4375,.1875))),shift=fract(dot(cell,vec2(.3125,.6875)));
   float open=0.;
+  // The pair shades the ground by its bones, see web/light/contact.ts, and takes its
+  // light from the ground. Here each of them only sees itself.
+  bool mine=texture2D(src,uv).a<.97;
   vec3 gather=vec3(0.);
   for(int i=0;i<SLICES;i++){
    float phi=(float(i)+turn)*3.14159265/float(SLICES);
@@ -78,6 +81,7 @@ const occlusionShader=`
      float t=(float(j)+shift)/float(STEPS);
      vec2 to=uv+floor(way*axis*max(float(j)+1.,span*t*t)+.5)*pixel;
      if(any(lessThan(to,pixel*.5))||any(greaterThan(to,1.-pixel*.5)))break;
+     if(apart>.5&&(texture2D(src,to).a<.97)!=mine)continue;
      vec3 ray=positionAt(to)-p;
      float dist=length(ray)+.00001;
      float keep=1.-smoothstep(radius*.45,radius,dist);
@@ -182,7 +186,7 @@ const combineShader=`
  uniform sampler2D src,contacts,beams;
  uniform vec3 beamKey;
  uniform vec2 pixel;
- uniform float ambient;
+ uniform float ambient,apart;
  ${unproject}
  ${airShader}
  ${mistShader}
@@ -206,7 +210,8 @@ const combineShader=`
    float open=near.a;
    vec3 bounce=min(near.rgb*1.7/ambient,vec3(1.4));
    vec3 light=open+(1.-open)*bounce*.62;
-   c.rgb*=mix(vec3(1.),light,.86);
+   // The skin of the pair already knows its own hollows. Counted twice he turns black.
+   c.rgb*=mix(vec3(1.),light,apart>.5&&c.a<.97?.5:.86);
    c.rgb=atmosphere(at,c.rgb);
   }
   c.rgb=mistOver(at,c.rgb,raw);
@@ -558,7 +563,7 @@ const openShader=`
  void main(){at=position.xy*.5+.5;gl_Position=vec4(position,1.);iris=overlay<.5?texelFetch(meter,ivec2(0),0).r*WHOLE:1.;}`
 const gradeShader=`
  varying vec2 at;varying float iris;
- uniform float contrast,colour,fill,leaf;uniform vec2 punch;uniform vec4 shade;uniform vec3 balance;
+ uniform float contrast,colour,fill,leaf,toe;uniform vec2 punch;uniform vec4 shade;uniform vec3 balance;
  uniform sampler2D src,glow;
  uniform float exposure,aspect,overlay;uniform vec4 glass;
  ${filmCurve}
@@ -591,15 +596,17 @@ const gradeShader=`
   vec4 c=texture2D(src,at);
   if(!(dot(c,c)<1e9))c=vec4(0.,0.,0.,1.);
   #if RICH
-  c.r=texture2D(src,at-q*edge*.0011).r;
-  c.b=texture2D(src,at+q*edge*.0011).b;
+  c.r=texture2D(src,at-q*edge*.0003).r;
+  c.b=texture2D(src,at+q*edge*.0003).b;
   #endif
   float alpha=1.;
   if(overlay>.5){alpha=min(1.,c.a*2.);c.rgb/=max(alpha,.001);}
-  else c.rgb=mix(c.rgb,texture2D(glow,at).rgb,.055);
+  // A clean television lens scatters under two per cent.
+  else c.rgb=mix(c.rgb,texture2D(glow,at).rgb,.018);
   if(wet.z>0.)c.rgb=mix(c.rgb,textureLod(glow,clamp(at+wet.xy,.01,.99),0.).rgb*mix(.72,1.12,wet.z),wet.z*.86);
   vec2 r=q*vec2(aspect,1.)/length(vec2(aspect,1.));
-  float fall=1./(1.+.72*dot(r,r));
+  // A fifth of a stop in the corners: one measures it, one does not see it.
+  float fall=1./(1.+.26*dot(r,r));
   if(overlay<.5)c.rgb*=fall*fall;
   if(overlay<.5)c.rgb*=balance;
   c.rgb*=exposure*iris;
@@ -629,6 +636,11 @@ const gradeShader=`
     o=mix(o,calm*(l>0.?dot(o,vec3(.2126,.7152,.0722))/max(dot(calm,vec3(.2126,.7152,.0722)),1e-4):1.),key);
     o=clamp(o,0.,1.);
    }
+   // The film alone is black two and a half stops under the middle. A camera still sees a
+   // brown flank there, and grass in the shadow of the horse. Under this line nothing
+   // falls: it is the plain picture, toe stops darker.
+   vec3 t=c.rgb*toe;t=clamp(mix(vec3(dot(t,vec3(.2126,.7152,.0722))),t,1.28),0.,1.);t=mix(t*12.92,1.055*pow(max(t,.0031308),vec3(1./2.4))-.055,step(.0031308,t));
+   vec3 o2=o*o,t2=t*t;o=pow(o2*o2*o+t2*t2*t,vec3(.2));
   }
   gl_FragColor=vec4(o,overlay>.5?alpha:dot(o,vec3(.299,.587,.114)));
  }`
@@ -693,20 +705,20 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
  }
  const own=(t:T.WebGLRenderTarget)=>{targets.push(t);return t}
  const lens={focus:{value:5},strength:{value:0},widest:{value:16}}
- const contact=rich?make(occlusionShader,{reach:{value:.95}},{SLICES:passes.arcs,STEPS:passes.steps}):undefined
+ const contact=rich?make(occlusionShader,{reach:{value:.95},apart:{value:0}},{SLICES:passes.arcs,STEPS:passes.steps}):undefined
  const calm=rich?make(smoothShader,{}):undefined
  const beam=rich?make(beamShader,{spot:{value:new T.Vector2()},aspect:{value:1}},{STEPS:passes.beams}):undefined,spread=rich?make(spreadShader,{}):undefined
  const shafts=[rich?own(surface()):undefined,rich?own(surface()):undefined],ahead=new T.Vector3(),toward=new T.Vector3()
  const air={airWorld:{value:new T.Matrix4()},airStep:{value:airScale},extinction:{value:0},towers:{value:new T.Vector3()},airField:{value:null as T.Data3DTexture|null},
   airSource:{value:new T.Vector3()},airDirect:{value:new T.Vector3()},airDiffuse:{value:new T.Vector3()}}
- const combine=rich?make(combineShader,{contacts:{value:null},beams:{value:null},beamKey:{value:new T.Vector3()},ambient:{value:.35},...air,lowMist:{value:new T.Vector4()},mistAir:{value:new T.Color()},mistKey:{value:new T.Color()},mistSun:{value:new T.Vector3()},mistEye:{value:air.airWorld.value},rainbow:{value:0}}):undefined
+ const combine=rich?make(combineShader,{contacts:{value:null},beams:{value:null},beamKey:{value:new T.Vector3()},ambient:{value:.35},apart:{value:0},...air,lowMist:{value:new T.Vector4()},mistAir:{value:new T.Color()},mistKey:{value:new T.Color()},mistSun:{value:new T.Vector3()},mistEye:{value:air.airWorld.value}}):undefined
  const halve=rich?make(halveShader,{...lens}):undefined
  const bokeh=rich?make(bokehShader,{widest:lens.widest},{TAPS:passes.blur}):undefined
  const refocus=rich?make(focusShader,{soft:{value:null},...lens}):undefined
  const shutter=make(shutterShader,{travel:{value:travel},longest:{value:26}})
  const settle=steady?make(settleShader,{past:{value:null},shake:{value:new T.Vector2()},moves:{value:null},before:{value:new T.Matrix4()},gain:{value:1},keep:{value:0}}):undefined
  const down=make(downShader,{}),up=make(upShader,{wide:{value:null},share:{value:.5}})
- const grade=make(gradeShader,{glow:{value:null},exposure:{value:1},aspect:{value:1},overlay:{value:0},meter:{value:null},contrast:{value:1},colour:{value:1},punch:{value:new T.Vector2()},fill:{value:0},leaf:{value:0},shade:{value:new T.Vector4()},balance:{value:new T.Vector3(1.045,1,.945)},glass:{value:new T.Vector4()}},{RICH:Number(rich),WHOLE:float?'1.':'2.55'})
+ const grade=make(gradeShader,{glow:{value:null},exposure:{value:1},aspect:{value:1},overlay:{value:0},meter:{value:null},contrast:{value:1},colour:{value:1},punch:{value:new T.Vector2()},fill:{value:0},leaf:{value:0},toe:{value:0},shade:{value:new T.Vector4()},balance:{value:new T.Vector3(1.045,1,.945)},glass:{value:new T.Vector4()}},{RICH:Number(rich),WHOLE:float?'1.':'2.55'})
  grade.vertexShader=openShader
  // Bytes are too coarse to creep towards a goal. There the iris answers at once.
  const iris=make(irisShader,{glow:{value:null},past:{value:null},exposure:{value:1},fixed_:{value:0},pace:{value:new T.Vector2(1,1)}},{KEY:'.43',WHOLE:float?'1.':'2.55'})
@@ -779,12 +791,13 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
    if(contact&&calm&&combine&&!shot.overlay){
     contact.uniforms.src.value=stage.texture;texel(contact,stage)
     contact.uniforms.reach.value=world.userData.occlusionReach??.95
+    contact.uniforms.apart.value=Number(!!world.userData.contact)
     run(contact,half[0]!)
     calm.uniforms.src.value=half[0]!.texture;texel(calm,half[0]!)
     run(calm,half[1]!)
     const field=world.userData.airlight as Airlight|undefined,u=combine.uniforms
     u.src.value=stage.texture;u.contacts.value=half[1]!.texture;texel(combine,stage)
-    u.ambient.value=world.userData.ambient??.35
+    u.ambient.value=world.userData.ambient??.35;u.apart.value=contact.uniforms.apart.value
     u.airWorld.value.copy(eye.matrixWorld);u.airField.value=field?.field??null;u.extinction.value=field?.extinction??0
     if(field){
      if(field.towers)u.towers.value.copy(field.towers)
@@ -794,7 +807,6 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
     }
     const mist=world.userData.lowMist as LowMist|undefined
     if(mist){u.lowMist.value.copy(mist.low);u.mistAir.value.copy(mist.air);u.mistKey.value.copy(mist.key);u.mistSun.value.copy(mist.sun)}else u.lowMist.value.setScalar(0)
-    u.rainbow.value=mist?.bow??0
     // Beams of sunlight, only while the lens looks towards the sun.
     const sun=world.userData.shafts as {sun:T.Vector3,key:T.Vector3}|undefined
     u.beamKey.value.setScalar(0)
@@ -871,7 +883,7 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
    grade.uniforms.overlay.value=finish.uniforms.overlay.value=Number(!!shot.overlay)
    const mood=world.userData.mood as Mood|undefined,g=grade.uniforms
    g.contrast.value=look.contrast*(mood?.contrast??1);g.colour.value=look.colour*(mood?.colour??1);g.punch.value.fromArray(mood?.punch??(world.userData.punch as number[]|undefined)??[0,0])
-   g.fill.value=mood?.fill??0;g.leaf.value=mood?.leaf??0;g.shade.value.set(mood?.calm??0,mood?.cool??0,0,Number(!!mood));g.balance.value.fromArray(mood?.balance??warm).multiplyScalar(mood?.open??1)
+   g.fill.value=mood?.fill??0;g.leaf.value=mood?.leaf??0;g.toe.value=mood?2**-(mood.toe??1.7):0;g.shade.value.set(mood?.calm??0,mood?.cool??0,0,Number(!!mood));g.balance.value.fromArray(mood?.balance??warm).multiplyScalar(mood?.open??1)
    if(fall)g.glass.value.copy(fall.glass);else g.glass.value.set(0,0,0,0)
    run(grade,picture)
    finish.uniforms.src.value=picture.texture;texel(finish,picture)

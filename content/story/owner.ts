@@ -36,13 +36,6 @@ export const owner:Scene[]=[
    const vow:Effect={k:'vow',to:'philippa',what:'dublin',until:stamp(seasonOf(o.at),34),place:'dublin',n:f.tall!,...(f.h!==undefined?{h:f.h}:{})}
    return f.h!==undefined?[[vow],[{k:'leave',h:f.h}]]:[[{k:'horse',from:'philippa',name:f.name!.second,sex:1,age:8,ready:f.tall!-10,scope:160},vow],[]]
   }},
- // She said that she would be there, and at what time.
- {id:'halfpasteight',who:'philippa',where:['walk'],often:'season',weight:84,
-  find:(m,o)=>{
-   const v=hers(m,o);if(!v||v.h!==o.h||o.show?.place!==v.place||o.cls!.stage)return
-   if(v.what==='dublin')return {facts:[v],h:v.h,then:v,only:[2,3]}
-   const s=said(m,'note',0)[0];return s&&{facts:[s,v],h:v.h,then:v,only:[0,1]}
-  }},
  // Before you decide, and he says it only once.
  {id:'legs',who:'tomek',where:['evening','morning'],often:'season',weight:93,
   find:(m,o)=>{
@@ -80,24 +73,11 @@ export const owner:Scene[]=[
    const hid=said(m,'legs',2).find(s=>s.h===v.h&&s.at>v.at);return {facts:[v,k,...(hid?[hid]:[])],h:v.h,then:v,only:hid?[1]:[0,2]}
   },
   effects:(m,o,f)=>[[{k:'leave',h:f.h!}],[{k:'leave',h:f.h!}]]},
- {id:'hishand',who:'philippa',where:['letter'],often:'horse',weight:86,
-  find:(m,o)=>{
-   const t=away(m,o,26,80,t=>t.to==='philippa'&&seasonOf(o.at)>seasonOf(t.at)&&weekOf(o.at)>32).at(-1);if(!t)return
-   const s=said(m,'thelorry').find(s=>s.h===t.h&&s.at>=t.at-2);return {facts:[t,...(s?[s]:[])],h:t.h,then:t,only:[s?s.answer?1:0:2]}
-  }},
- // The horse you know, and somebody else beside it.
- {id:'seen',who:'tomek',where:['arrive','evening'],often:'horse',weight:75,
-  find:(m,o)=>{
-   if(!o.show)return
-   const t=away(m,o,18,230,t=>t.to!=='valentin'&&!said(m,'seen').some(s=>s.h===t.h)&&rounds(m,{h:t.h}).length>3).at(-1);return t&&{facts:[t],h:t.h,then:t,only:t.to==='philippa'?[0,2]:[1,2]}
-  }},
  // Valentin rides it, and the result is in the list.
  {id:'inthelist',who:'tomek',where:['morning'],often:'season',weight:65,
   find:(m,o)=>{
    const f=theirs(m,'valentin',o.at-3).filter(f=>f.pos>0&&f.pos<11).flatMap(f=>{const t=away(m,o,3,400,t=>t.to==='valentin'&&m.horses[t.h].name===f.horse)[0];return t?[{f,t}]:[]}).at(-1);return f&&{facts:[f.f,f.t],h:f.t.h,then:f.f,num:{pos:f.f.pos}}
   }},
- {id:'inthepost',who:'tomek',where:['letter'],often:'horse',weight:73,
-  find:(m,o)=>{const t=away(m,o,5,70,t=>!t.to&&!said(m,'inthepost').some(s=>s.h===t.h)&&rounds(m,{h:t.h}).length>4).at(-1);return t&&{facts:[t],h:t.h,then:t}}},
  // Who gave no date gets no month.
  {id:'sentback',who:'philippa',where:['letter','evening'],often:'once',weight:94,
   find:(m,o)=>{const s=said(m,'note',2)[0];return s&&o.room&&o.at-s.at>29?{facts:[s],then:s,name:{mare:river(o.seed)}}:undefined},

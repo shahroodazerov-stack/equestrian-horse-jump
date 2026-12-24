@@ -44,8 +44,8 @@ const directions:[number,number,string][]=[[12,-1,'go-up'],[13,1,'go-down'],[14,
 export class Input{
  held=new Map<string,number>();steps:number[]=[];queue=0;analog=0;pressure=0;triggers=0;pull=0;pad='';prev:boolean[]=[];capture='';index=-1
  device:Device=globalThis.matchMedia?.('(pointer:coarse)').matches?'touch':'keys'
- private repeat=0;private heading='';private pulled=false;private backing=false;private leant=0
- private body=new Body();private pad25=noPad()
+ private repeat=0;private heading='';private pulled=false;private backing=false
+ private body=new Body();private pad25=noPad();private lean=0
  constructor(public cfg:Settings,public action:(a:string)=>void,public steerCam:(x:number,y:number)=>void){}
  ups=()=>1 // Gait steps for one press of the key.
  halted=()=>false
@@ -54,7 +54,7 @@ export class Input{
  // Who rides with the aids of a rider, and where the horse is with them (from 25 on).
  saddle=():Saddle|undefined=>undefined
  use(d:Device){if(d!==this.device){this.device=d;this.changed()}}
- clear(){this.steps.length=0;this.queue=0;this.held.clear();this.analog=this.pressure=this.triggers=0;this.pad25=noPad()}
+ clear(){this.steps.length=0;this.queue=0;this.held.clear();this.analog=this.pressure=this.triggers=0;this.pad25=noPad();this.lean=0}
  find(key:string){return Object.keys(this.cfg.bindings).find(k=>this.cfg.bindings[k]===key)??spare[key]}
  press(k:string,on:boolean,force=false){
   if(k==='stop'){
@@ -124,12 +124,10 @@ export class Input{
    const pull=(i:number)=>pad.buttons[i]?.value||0,swap=old.go<0,squeeze=(v:number)=>clip((v-.06)/.9)
    v[6]=pull(6)>.35;v[7]=pull(7)>.35
    this.pad25={x,y:-y,left:squeeze(pull(swap?4:6)),right:squeeze(pull(swap?5:7))}
+   // The stick pushed forward asks for the next gait as W does, pulled back for the one below.
+   const lean=-y>.6?1:-y<-.6?-1:Math.abs(y)<.35?0:this.lean
+   if(lean!==this.lean){this.lean=lean;if(lean)this.steps.push(...goes(lean>0?'up':'down',at,this.ups(),false))}
    this.steerCam(lx*dt*2.3,ly*dt*3)
-   // The stick pushed forward asks for the next gait up, as the forward key does, and
-   // pulled back for the next one down.
-   const lean=y<-.5?1:y>.5?-1:0
-   if(lean&&lean!==this.leant)this.steps.push(...goes(lean>0?'up':'down',at,this.ups(),false))
-   this.leant=lean
    const aids:Record<number,string>={...common,0:'jump',1:'stop',2:'lead',[swap?6:4]:'jump',[swap?7:5]:'jump'}
    for(const [i,k] of Object.entries(aids))if(!!v[+i]!==!!this.prev[+i])this.press(k,!!v[+i],true)
   }else if(ride){

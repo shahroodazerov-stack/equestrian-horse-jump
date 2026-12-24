@@ -12,6 +12,7 @@ export function shareSun(){
  const lights=T.ShaderChunk.lights_pars_begin,known='getDirectionalLightInfo(',begin=lights.indexOf(known),close=lights.indexOf('#endif',begin)
  if(begin<0||close<0)throw Error('Unexpected light declarations')
  T.ShaderChunk.lights_pars_begin=lights.slice(0,close)+cloudShader+lights.slice(close)
+ T.ShaderChunk.shadowmap_pars_fragment+=highShader
  const chunk=T.ShaderChunk.lights_fragment_begin
  const at=chunk.lastIndexOf('RE_Direct( directLight'),end=chunk.indexOf(';',at)+1
  const loop=chunk.indexOf('directionalLight = directionalLights[ i ]')
@@ -20,7 +21,7 @@ export function shareSun(){
   #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 1
    #if UNROLLED_LOOP_INDEX == 0
    directLight.color*=cloudShade(directionalLights[ 1 ].color,cameraPosition-vViewPosition*mat3(viewMatrix));
-   if(receiveShadow&&directionalLights[ 1 ].color.g<=0.)directLight.color*=getShadow(directionalShadowMap[ 1 ],directionalLightShadows[ 1 ].shadowMapSize,directionalLightShadows[ 1 ].shadowIntensity,directionalLightShadows[ 1 ].shadowBias,directionalLightShadows[ 1 ].shadowRadius,vDirectionalShadowCoord[ 1 ]);
+   if(receiveShadow&&directionalLights[ 1 ].color.g<=0.)directLight.color*=highShade(directionalShadowMap[ 1 ],directionalLightShadows[ 1 ].shadowMapSize,directionalLightShadows[ 1 ].shadowIntensity,directionalLightShadows[ 1 ].shadowBias,directionalLightShadows[ 1 ].shadowRadius,vDirectionalShadowCoord[ 1 ]);
    #elif UNROLLED_LOOP_INDEX == 1
    // The distant light carries the clouds and gives no light of its own.
    if(directionalLights[ 1 ].color.g<=0.)directLight.color=vec3(0.);
@@ -28,6 +29,25 @@ export function shareSun(){
   #endif
  `+chunk.slice(at,end)+chunk.slice(end)
 }
+
+// The sun is half a degree wide. A bar of a roof 35 m up is narrower than that and
+// only dims it: a soft grey line on the sand, never as dark as the shadow of the
+// horse. A distant light whose shadow radius lies above highFrom is read like that;
+// what lies over it is the reach of the blur in points of its map.
+export const highFrom=100
+const highShader=`
+ #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 1
+ float highShade(sampler2D map,vec2 size,float strength,float bias,float radius,vec4 at){
+  if(radius<=${highFrom}.)return getShadow(map,size,strength,bias,radius,at);
+  vec3 p=at.xyz/at.w;if(p.x<0.||p.x>1.||p.y<0.||p.y>1.||p.z>1.)return 1.;
+  float reach=radius-${highFrom}.,turn=6.2832*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),lit=0.;
+  // As much nearer to the sun as sloping ground rises within the blur.
+  p.z+=bias-.35*reach/size.x;
+  for(int i=0;i<20;i++){float r=sqrt((float(i)+.5)/20.)*reach,a=float(i)*2.39996+turn;lit+=texture2DCompare(map,p.xy+r/size*vec2(cos(a),sin(a)),p.z);}
+  return mix(1.,lit/20.,strength);
+ }
+ #endif
+`
 
 // Where light only grazes a rounded body, texels of the map cut the edge of
 // the shade into teeth. Read the map from further off the skin there.

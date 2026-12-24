@@ -12,6 +12,7 @@ import {lamp} from '../bulbs'
 import {deco,shore} from './behind'
 import {along,Body,type P3} from './body'
 import {Face,bracket} from './joinery'
+import {scaffold} from './lived'
 import {P,begin,fence,flight,words,type Work} from './parts'
 import type {Setting} from './places'
 import {paintBoard,sponsors} from './sponsors'
@@ -48,6 +49,8 @@ function tank(b:Body,x:number,y:number,z:number,s:number,low:boolean){
 
 // ---------------------------------------------------------------- warehouses
 type House={u0:number,u1:number,h:number,brick:number,trim:number,bays:number,arch:boolean,escape?:number,sign?:number}
+// Painted on the brick long ago, and never painted over.
+const ghosts=[['TOMPKINS','SADDLES & HARNESS','WHOLESALE'],['DELUCA & CO.','PIPE  VALVES  STOVES','CANAL 4-2170']]
 const row:House[]=[{u0:-58,u1:-37,h:17.6,brick:0,trim:0xb9ab92,bays:5,arch:true,escape:1,sign:0},{u0:-37,u1:-11,h:22.4,brick:3,trim:0xcfc2a6,bays:7,arch:false,escape:4},{u0:-11,u1:11,h:18.4,brick:2,trim:0x4b5a55,bays:5,arch:true,escape:2},{u0:11,u1:36,h:23.6,brick:1,trim:0xc4b596,bays:7,arch:true,escape:3},{u0:36,u1:58,h:16.4,brick:4,trim:0x39443f,bays:6,arch:false,escape:2,sign:3}]
 const wall=-17.7
 function house(k:Work,f:Face,g:House,low:boolean){
@@ -70,7 +73,7 @@ function house(k:Work,f:Face,g:House,low:boolean){
  if(g.escape!==undefined){const m=black(),u0=g.u0+g.escape*w-2.5,u1=u0+5;for(let j=0;j<n;j++){const v=base+.95+j*floor_;f.box(m,u0,u1,v-.06,v,.1,1.35);f.balustrade(m,u0,u1,v,1.32,.95,low,.16,2.5);for(const e of [u0,u1])b.pipe(m,[f.at(e,v+.95,1.32),f.at(e,v+.95,.1)],.025,4);for(const e of [u0+.3,u1-.3])b.bar(m,f.at(e,v-1.1,.1),f.at(e,v-.06,1.3),.06,.06)
   if(j<n-1){const a=f.at(u0+(j%2?4:1),v,.75),c=f.at(u0+(j%2?1.2:3.8),v+floor_,.75);for(const s of [-.32,.32]){const [ox,,oz]=f.way(0,0,s);b.bar(m,[a[0]+ox,a[1],a[2]+oz],[c[0]+ox,c[1],c[2]+oz],.035,.18,false);b.pipe(m,[[a[0]+ox,a[1]+.85,a[2]+oz],[c[0]+ox,c[1]+.85,c[2]+oz]],.02,4)}for(let i=1;i<(low?8:16);i++){const p=along(a,c,i/(low?8:16)),[ox,,oz]=f.way(0,0,.32);b.bar(m,[p[0]-ox,p[1],p[2]-oz],[p[0]+ox,p[1],p[2]+oz],.2,.03,false)}}}}
  // A sign painted on the brick a hundred years ago. The rain has had half of it.
- if(g.sign!==undefined){const s=sponsors[g.sign],p=k.print.face('ghost'+g.sign,640,440,(c,W2,H)=>{c.fillStyle='#'+bricks[g.brick].toString(16).padStart(6,'0');c.fillRect(0,0,W2,H);c.globalAlpha=.8;c.fillStyle='#e8dfc8';c.fillRect(18,18,W2-36,H-36);c.fillStyle='#22324a';c.fillRect(34,34,W2-68,H-68);c.fillStyle='#efe6cf';c.textAlign='center';c.textBaseline='middle';c.font='800 138px "Barlow Condensed",sans-serif';c.fillText(s.name.toUpperCase(),W2/2,170,W2-110);c.font='600 62px "Barlow Condensed",sans-serif';c.fillText('SADDLES & HARNESS',W2/2,282,W2-120);c.fillText('WHOLESALE',W2/2,352,W2-120);c.globalAlpha=1;for(let i=0;i<5200;i++){const x=(i*7919%6400)/10,y=(i*104729%4400)/10;c.fillStyle='rgba('+(bricks[g.brick]>>16)+','+(bricks[g.brick]>>8&255)+','+(bricks[g.brick]&255)+','+(.25+.5*((i*31)%10)/10)+')';c.fillRect(x,y,2+(i%5)*3,1+(i%3)*2)}for(let y=0;y<H;y+=9){c.fillStyle='rgba(30,15,12,.16)';c.fillRect(0,y,W2,1.4)}}),e=g.sign?f.turned(g.u1,0,-deep/2,PI/2):f.turned(g.u0,0,-deep/2,-PI/2);k.print.quad(e.at(-7,8,.03),e.at(7,8,.03),e.at(7,16.2,.03),e.at(-7,16.2,.03),p)}
+ if(g.sign!==undefined){const [who,what,more]=ghosts[g.sign?1:0],p=k.print.face('ghost'+g.sign,640,440,(c,W2,H)=>{c.fillStyle='#'+bricks[g.brick].toString(16).padStart(6,'0');c.fillRect(0,0,W2,H);c.globalAlpha=.8;c.fillStyle='#e8dfc8';c.fillRect(18,18,W2-36,H-36);c.fillStyle='#22324a';c.fillRect(34,34,W2-68,H-68);c.fillStyle='#efe6cf';c.textAlign='center';c.textBaseline='middle';c.font='800 138px "Barlow Condensed",sans-serif';c.fillText(who,W2/2,170,W2-110);c.font='600 62px "Barlow Condensed",sans-serif';c.fillText(what,W2/2,282,W2-120);c.fillText(more,W2/2,352,W2-120);c.globalAlpha=1;for(let i=0;i<5200;i++){const x=(i*7919%6400)/10,y=(i*104729%4400)/10;c.fillStyle='rgba('+(bricks[g.brick]>>16)+','+(bricks[g.brick]>>8&255)+','+(bricks[g.brick]&255)+','+(.25+.5*((i*31)%10)/10)+')';c.fillRect(x,y,2+(i%5)*3,1+(i%3)*2)}for(let y=0;y<H;y+=9){c.fillStyle='rgba(30,15,12,.16)';c.fillRect(0,y,W2,1.4)}}),e=g.sign?f.turned(g.u1,0,-deep/2,PI/2):f.turned(g.u0,0,-deep/2,-PI/2);k.print.quad(e.at(-7,8,.03),e.at(7,8,.03),e.at(7,16.2,.03),e.at(-7,16.2,.03),p)}
  // Stair house, vents and a chimney on the roof.
  const t=f.at(g.u0+3.2,0,-8);b.slab(W,t[0],g.h+.7,t[2],3,2.8,3.4,'b');for(let i=0;i<3;i++){const v=f.at(g.u0+7+i*3.1,0,-12);b.pipe(P.zinc(),[[v[0],g.h-.7,v[2]],[v[0],g.h+.7,v[2]]],.28,8);b.turn(P.zinc(),v[0],v[2],[[.5,g.h+.7],[.5,g.h+.8],[.05,g.h+1.15]],8)}
 }
@@ -80,6 +83,8 @@ function stand(m:Making){
  const half=57.75,low=m.low,{k,end}=begin(m,shade(half),93),{b}=k,f=new Face(b,0,0,wall)
  b.slab(P.concrete(),0,crest-.13,(wall-15.2)/2,2*half,.26,-wall-15.2,'',[1,0,0]);for(const s of [-1,1])endWall(k,s*half,s)
  for(const h of row)house(k,f,h,low)
+ // The city makes them inspect the cornice every five years.
+ scaffold(new Face(b,0,crest,wall),-36.4,-25.4,14.2,.9,0x4f7a5e)
  // Water for the upper floors, one tank to a roof.
  for(const [i,x,s] of [[0,-44,1.05],[1,-19,1.2],[2,3,1],[3,29,1.25],[3,18,.9],[4,50,1.05]])tank(b,x,row[i].h-.7,wall-7.5,s,low)
  // A dock roof of steel and ribbed sheet hangs from the brick on rods.

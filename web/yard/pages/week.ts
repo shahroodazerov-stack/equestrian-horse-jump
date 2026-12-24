@@ -78,11 +78,11 @@ function render(){
  if(turned){renderBack();return}
  const locked=stands.locked,fresh=news(c).filter(n=>n!==ask&&!(n.kind==='ask'&&n.who===horse.id)).slice(0,3)
  ui.innerHTML=`<div class="cover week"><section class="sheet paper${locked?' locked':''}${ask?' asked':''}${app.byHand?' byhand':''}">${pins}${top([line.today,locked||ask?'':leads(horse.name,coming(c,horse))].filter(Boolean).join(' '))}
- <div class="body click"><div class="plot"><div class="chart" aria-hidden="true"></div><div class="days" role="group" aria-label="${tr`Seven days`}">${stands.days.map((_,i)=>`<button class="day" data-act="week-day${i}"${locked?' disabled':''}${i===sel&&!ask?' data-first':''}></button>`).join('')}</div>
+ <div class="body click"><div class="plot"><div class="chart" aria-hidden="true"></div><div class="days" role="group" aria-label="${tr`Seven days`}">${stands.days.map((_,i)=>`<button class="day" data-act="week-day${i}"${locked?' disabled':''}${i===sel&&!ask&&!locked?' data-first':''}></button>`).join('')}</div>
  ${locked?'':`<div class="about" role="status"><h3></h3><p></p><p class="does"></p></div><div class="kinds" role="group" aria-label="${tr`Kinds of work`}">${choices().map(k=>`<button data-act="week-kind${k.kind}" data-try="k${k.kind}">${mark(k.kind)}<span>${k.name}</span></button>`).join('')}</div>`}</div>
  <div class="end"><section class="sunday"></section>${ask?slip(ask):locked?'':`<section class="trainer"><h4></h4>${offers.map((o,i)=>`<button data-act="week-by${i}" data-try="w${i}"><b>${o.name}</b><small>${aims[o.aim](o.most)}</small><em>${o.score}</em></button>`).join('')}</section>`}</div>
  ${fresh.length?`<ul class="news" aria-label="${tr`News`}">${fresh.map(n=>{const i=n.kind==='ask'?c.state!.horses.findIndex(h=>h.id===n.who):-1;return `<li>${i<0?n.text:`<button class="link" data-act="week-horse${i}">${n.text}</button>`}</li>`}).join('')}</ul>`:''}</div>
- ${foot(`<button class="link" data-act="week-turn">${tr`Last week`}</button>${locked?'':`<button class="link" data-act="week-undo">${tr`Undo`}</button><button class="link" data-act="week-groom">${tr`Plan by the groom`}</button>`}`)}</section></div>`
+ ${foot(`<button class="link" data-act="week-turn"${locked&&!ask?' data-first':''}>${tr`Last week`}</button>${locked?'':`<button class="link" data-act="week-undo">${tr`Undo`}</button><button class="link" data-act="week-groom">${tr`Plan by the groom`}</button>`}`)}</section></div>`
  cur=undefined;drawn=false;fill();listen()
  announce([horse.name,ask?.line??line.today].join('. '))
 }

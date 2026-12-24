@@ -1,0 +1,78 @@
+// The view from the saddle with the real pose of horse and rider: what he sees of hands,
+// neck and horizon in each stride, over a fence, at the landing and when a rail is touched.
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import * as T from 'three'
+import {mare} from '../rig-canvas'
+import {visit,tracks} from '../../content/circuit'
+import {neutral} from '../../content/horse'
+import {packAssists} from '../../content/ride-events'
+import {Run} from '../../web/run'
+import {balance} from '../../web/equitation'
+import type {Blow} from '../../web/feel'
+import {coreFile,newest} from '../../web/riding-core'
+import type {RideEvent} from '../../web/sim'
+import {cameraman,type Take} from '../../web/view/cameras'
+import {Rider,skills} from '../../tools/riding/players'
+const {pair}=await import('../../web/pair')
+const course=visit(tracks[3],5,0,false),version=newest(course.mode),skill=skills.good
+const run=new Run(new WebAssembly.Module(readFileSync('public/'+coreFile(version))),course,0,packAssists(skill.help),0,3,undefined,{version,mount:neutral}),rider=new Rider(course,skill,1)
+const actor=pair(await mare(true),0,course.mode,true,course),events:RideEvent[]=[]
+type Moment={s:Float32Array,down:number,turn:number,look:{head:number,eye:number},face:T.Vector3,hands:T.Vector3[],poll:T.Vector3}
+const ride:Moment[]=[]
+while(!run.finished&&run.s[0]<2700){
+ run.step(rider.ride(run.s),e=>events.push(e))
+ const s=run.s,down=run.sinceTouchdown(),turn=run.leanAt(s),look=run.lookAt(s)
+ actor.pose(s,s[0]/120,0,down,false,run.prepared,turn,look,version,run.shoesAt(s))
+ ride.push({s:s.slice(),down,turn,look,face:actor.face.position.clone(),hands:actor.limbs.map(l=>l.hand.position.clone()),poll:new T.Vector3(1.08,1.969,0).applyMatrix4(actor.head.matrix)})
+}
+// Places in the picture from the top, in percent of its height.
+type Shot={t:number,eye:number,hand:number,poll:number,sky:number,roll:number}
+function film(o:{shake?:number,knocks?:readonly Blow[],comfort?:boolean,with?:Record<number,number>}={}):Shot[]{
+ const camera=new T.PerspectiveCamera(47,16/9,.05,2000),crew=cameraman(camera,()=>({blur:1,shake:o.shake??.6,speed:1,depth:1,side:0})),root=new T.Object3D()
+ return ride.map(m=>{
+  const s=m.s.slice();for(const k in o.with)s[k]=o.with[k]
+  root.position.set(s[1],s[33],-s[2]);root.rotation.y=Math.PI/2-s[3];root.updateMatrixWorld()
+  const {pos,target,fov,lens}=crew.frame(course,{face:{position:m.face},root,way:{told:{events:o.knocks??events}}} as any,{s,dt:1/120,time:s[0]/120,cam:2,comfort:!!o.comfort,dist:6.1,fov:47,bottomInset:0,touchdown:m.down,hindLens:false,turn:m.turn,look:m.look} as Take)
+  const e=camera.clone();e.position.copy(pos);e.lookAt(target);e.rotateZ(lens.roll);e.fov=fov;e.updateProjectionMatrix();e.updateMatrixWorld()
+  const y=(p:T.Vector3)=>50-50*p.applyMatrix4(root.matrixWorld).project(e).y
+  return {t:s[0],eye:pos.y-s[33],hand:Math.max(...m.hands.map(h=>y(h.clone()))),poll:y(m.poll.clone()),sky:50-50*new T.Vector3(pos.x+1e5*Math.sin(s[3]),pos.y,pos.z-1e5*Math.cos(s[3])).project(e).y,roll:lens.roll*180/Math.PI}
+ })
+}
+const now=film(),span=(l:number[])=>Math.max(...l)-Math.min(...l)
+// Straight canter away from the fences, stride by stride.
+const calm:number[][]=[];for(let i=0,from=-1;i<ride.length;i++){
+ const {s,down}=ride[i],fine=s[6]>=3&&s[19]<0&&down>.8&&Math.abs(s[32])<.35&&!(s[20]>=0&&s[21]<7)
+ if(!fine)from=-1;else if(i&&s[7]<ride[i-1].s[7]){if(from>=0)calm.push([from,i]);from=i}
+}
+assert(calm.length>4,'strides to look at: '+calm.length)
+const mean=(shots:Shot[],k:keyof Shot)=>calm.reduce((a,[f,t])=>a+span(shots.slice(f,t).map(q=>q[k])),0)/calm.length
+console.log('a stride: the eyes',(100*mean(now,'eye')).toFixed(1),'cm up and down, the neck',mean(now,'poll').toFixed(1),'% of the picture, the horizon',mean(now,'sky').toFixed(1),'%, tilt',mean(now,'roll').toFixed(2),'degrees, in',calm.length,'strides')
+assert(mean(now,'eye')>.04&&mean(now,'eye')<.10);assert(mean(now,'poll')>4*mean(now,'sky'),'the neck works in front of a quiet horizon');assert(mean(now,'roll')<1)
+// He comes down on the outside hind foot and is highest when the last foreleg has left the ground.
+let top=0,low=0;for(const [f,t] of calm){const l=now.slice(f,t).map(q=>q.eye);top+=ride[f+l.indexOf(Math.max(...l))].s[7]/calm.length;low+=ride[f+l.indexOf(Math.min(...l))].s[7]/calm.length}
+console.log('highest at',top.toFixed(2),'of the stride, lowest at',low.toFixed(2));assert(top>.68&&top<1&&low>.1&&low<.45)
+// A landing goes through the knees, and the hands stay in the picture.
+let jumps=0
+for(const e of events.filter(e=>e.type===12)){
+ const i=ride.findIndex(m=>m.s[0]===e.tick);if(i<0||i+90>ride.length)continue;jumps++
+ const shots=now.slice(i-45,i+72),lowest=Math.max(...shots.map(q=>q.hand)),after=now.slice(i,i+72).map(q=>q.eye),at=after.indexOf(Math.min(...after))
+ console.log('landing',e.tick+': the hands are at most',lowest.toFixed(0)+'% down, the eyes are lowest after',(at/120).toFixed(2),'s at',Math.min(...after).toFixed(2),'m and come up to',Math.max(...after.slice(at)).toFixed(2))
+ assert(lowest<105,'the fists stay in the picture, a fist is eight percent high');assert(at>14&&at<50&&Math.max(...after.slice(at))-after[at]>.08,'down and up again')
+}
+assert(jumps>=4)
+// A hoof on a rail: a tenth of a second, then nothing, and the same again in a replay.
+const quiet=film({knocks:[]}),touched=events.filter(e=>e.type===5),felt=now.filter((q,i)=>q.eye!==quiet[i].eye||q.roll!==quiet[i].roll).map(q=>q.t)
+console.log('touched at',touched.map(e=>e.tick).join(),'felt from',felt[0],'to',felt.at(-1))
+assert(touched.length&&felt.length&&felt.every(t=>touched.some(e=>t>=e.tick&&t<e.tick+13)))
+film().forEach((q,i)=>assert.deepEqual(q,now[i]))
+// In a turn the horizon takes a third of his lean at most, and leans with him.
+let most=0;now.forEach((q,i)=>{const {s}=ride[i],lean=balance(s[4],s[32],0,s[19]<0?0:1,s[13]).roll*180/Math.PI;if(Math.abs(lean)>4)most=Math.max(most,Math.abs(q.roll/lean))});console.log('largest share of the lean',most.toFixed(2));assert(most<.45)
+// What newer riding tells of the pair. His weight, the forehand, a horse that pulls.
+const eye=(o:Record<number,number>)=>film({with:o}),far=(a:Shot[],k:keyof Shot)=>Math.max(...calm.flatMap(([f,t])=>a.slice(f,t).map((q,i)=>Math.abs(q[k]-now[f+i][k]))))
+assert(far(eye({160:1}),'eye')>.03&&far(eye({162:1}),'sky')>.8&&far(eye({164:1}),'poll')>.5&&far(eye({163:1}),'eye')<1e-9)
+// The setting takes the stride out of the picture, and reduced motion everything.
+const none=film({shake:0}),some=film({shake:.3}),still=film({comfort:true})
+console.log('eyes up and down with the setting at none, a little, all:',[none,some,film({shake:1})].map(f=>(100*mean(f,'eye')).toFixed(1)).join(', '),'cm')
+assert(mean(none,'eye')<.4*mean(now,'eye')&&mean(some,'eye')<.85*mean(now,'eye')&&none.every(q=>Math.abs(q.roll)<1e-9)&&mean(still,'eye')<.002&&still.every(q=>q.roll===0))
+console.log('seat: ok')

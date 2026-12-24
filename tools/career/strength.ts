@@ -15,7 +15,7 @@ import {classes,courseOf,sheets,standings} from '../../web/contest'
 import {lineups,people,ranking,stamp} from '../../web/rivals'
 
 export type Seen={classes:number,starters:number,clear:number,out:number,speed:number,off:number,twice:number}
-// By height and by kind of class. Finals and team classes are left out, their
+// By height and by kind of class. Finals, team classes and the consolation class are left out, their
 // fields are chosen in another way.
 export function measure(level:number,seeds:readonly number[]=[3,11,29]):Map<string,Seen>{
  const out=new Map<string,Seen>(),add=(key:string,f:(q:Seen)=>void)=>{let q=out.get(key);if(!q)out.set(key,q={classes:0,starters:0,clear:0,out:0,speed:0,off:0,twice:0});f(q)}
@@ -25,7 +25,7 @@ export function measure(level:number,seeds:readonly number[]=[3,11,29]):Map<stri
    if(places[s.place].land)continue
    const line=lineups(w,seed,1,s.week,ranking(w,stamp(1,s.week)))[s.id]
    for(const [i,k] of classes(s).entries()){
-    if(k.final||['championship','bars','nations','derby'].includes(k.kind))continue
+    if(k.final||k.back||['championship','bars','nations','derby'].includes(k.kind))continue
     const {rows}=sheets(w,s,1,k,i,line,seed,0,level),first=standings(k,rows)[0].row.r,stage=first.length-1,off=rows.filter(r=>r.r[1])
     for(const key of ['all',String(k.tall),k.kind+' '+k.tall])add(key,q=>{
      q.classes++;q.starters+=rows.length;q.clear+=rows.filter(r=>!r.r[0][0]&&!r.r[0][2]).length;q.out+=rows.filter(r=>r.r[0][2]).length
