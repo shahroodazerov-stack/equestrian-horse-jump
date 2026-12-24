@@ -7,13 +7,13 @@ import {RideIn,lasts,porch} from '../../web/show/ride-in'
 import {open} from '../../web/show/ground'
 import {sight} from '../../web/show/replay/shots'
 import {plant} from './planted'
-const core=(f:string)=>new WebAssembly.Module(readFileSync(new URL('../../public/'+f,import.meta.url))),cores=[core('ride.wasm'),core('ride22.wasm')]
+const core=(f:string)=>new WebAssembly.Module(readFileSync(new URL('../../public/'+f,import.meta.url))),cores=[core('ride.wasm'),core('ride23.wasm')]
 let n=0,courses=0,hidden=0,off=0
 for(const site of stops.keys())for(const [k,plain] of coursesAt(site).entries()){
  if(n++%8)continue
  const c=visit(plain,site,0,stops[site].sand);if(c.mode!==0&&c.mode!==3||c.land)continue
  plant(c);courses++
- const where=`${stops[site].name} ${k}`,fences=JSON.stringify(c),version=courses%2?22:21,r=new RideIn(cores[version-21],c,site%3,version),at=porch(c),heard:number[]=[]
+ const where=`${stops[site].name} ${k}`,fences=JSON.stringify(c),version=courses%2?23:21,r=new RideIn(cores[version>21?1:0],c,site%3,version),at=porch(c),heard:number[]=[]
  let was=r.sample(1)[2],blocked=0
  assert.ok(was<-66&&was>-76,`${where}: he begins at ${was.toFixed(1)}`)
  while(r.ticks<lasts*120){
