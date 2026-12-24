@@ -38,6 +38,7 @@ export function greeting(c:Career,m:Memory,d:Pick<Duel,'who'|'horse'|'h'|'seed'>
 }
 export function parting(m:Memory,d:Pick<Duel,'who'|'horse'|'h'|'seed'>,o:Outcome):string{
  const v=voiceOf(m,d.who.id),[f,t]=o.mine,[g,u]=o.theirs,by=Math.abs(u-t),even=f===g
- const k=o.out?'out':o.won===2?'tie':even?(o.won?'':'lost.')+(by<.5?'close':o.won?'won':''):o.won?'faults':'lost.faults'
+ // Whoever lost would like it back, every second time out loud.
+ const k=o.again&&o.won===1&&dice('back',d.seed)()<.5?'back':o.out?'out':o.won===2?'tie':even?(o.won?'':'lost.')+(by<.5?'close':o.won?'won':''):o.won?'faults':'lost.faults'
  return pick(goes[v][k==='lost.'?'lost':k],{horse:d.horse,mine:d.h.name,gap:gap(by),f:g},d.seed)
 }

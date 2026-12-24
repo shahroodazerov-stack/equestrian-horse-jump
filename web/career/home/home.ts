@@ -4,6 +4,7 @@
 import {tr} from '../../../content/text'
 import {skillOf,type Skill} from '../../../content/exercises'
 import {told} from '../../../content/home-line'
+import {easier} from '../../../content/home-words'
 import {places} from '../../../content/season-plan'
 import type {Course} from '../../../content/courses'
 import type {Ride} from '../../vault'
@@ -24,6 +25,8 @@ export type Uses={life():K.Career,memory():Memory,plan():Plan,desk():Desk,drill(
 type Now={k:'guest',d:Duel,g:Guest,out?:Outcome}|{k:'line',w:Waits,out?:Try[]}
 export function atHome(u:Uses){
  let now:Now|undefined,next:Entry|undefined,busy=false
+ // What a ride with the trainer makes easier at the next show.
+ const eases=(q:Session)=>{const a=u.desk().ahead(u.plan());return a&&easier(skillOf(q.course) as Skill,q.course.entry!.horse,a.there,a.city)}
  const stop=()=>{const y=u.life().state!;return u.plan().stops.find(q=>q.week>=y.week)}
  return {
   // Nothing where there is nothing to ride. Then the page is as it was.
@@ -31,9 +34,10 @@ export function atHome(u:Uses){
    const p=u.plan(),q=u.drill(),w=u.desk().weeks(p,!!q);next=w?.next;busy=false;if(!w)return ''
    const duel=u.desk().duel(p),line=u.desk().line(p),s=stop(),place=s&&places[s.show.replace(/^\d+/,'')]
    if(next?.k==='guest'&&duel&&typeof document!=='undefined')prepare(duel)
-   return strip({list:w.list,next,city:line?places[line.show.place].city:duel?.city??place?.city??'',...(q?{drill:q.q,k:skillOf(q.q.course) as Skill}:{}),...(duel?{duel,says:greeting(u.life(),u.memory(),duel)}:{}),...(line?{line}:{})})
+   return strip({list:w.list,next,city:line?places[line.show.place].city:duel?.city??place?.city??'',...(q?{drill:q.q,k:skillOf(q.q.course) as Skill,eases:eases(q.q)??q.q.gives}:{}),...(duel?{duel,says:greeting(u.life(),u.memory(),duel)}:{}),...(line?{line}:{})})
   },
   get next(){return next},
+  eases,
   // Begins the one that is next. The trainer's ride and the show belong to the pages.
   begin(again=false):boolean{
    if(busy)return true
@@ -51,6 +55,8 @@ export function atHome(u:Uses){
   },
   after(){
    if(!now?.out)return
+   // The guest's second round is looked for while the first one is read.
+   if(now.k==='guest'&&(now.out as Outcome).again){const d=u.desk().duel(u.plan(),true);if(d)prepare(d)}
    const y=u.life().state!;return now.k==='guest'?duelEnd(now.d,now.out as Outcome,{name:y.name,team:y.team},u.flag,u.time,parting(u.memory(),now.d,now.out as Outcome)):lineEnd(now.w,now.out as Try[])
   },
   target:()=>now?.k==='guest'&&!now.out?now.g.time:undefined,

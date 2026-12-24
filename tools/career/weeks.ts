@@ -40,7 +40,7 @@ for(const level of (only?[only]:['weak','fair','strong'] as Level[])){
     const ways=hurry.map((fast,k)=>ridden(d.course,day(d.h,d.fatigue),who[level],{seed:seed*100+last+k,fast})),pick=(seed+last)%2?2:3
     ways.forEach((r,k)=>{const w=r.result.status===1&&(r.result.score<his.faults||r.result.score===his.faults&&r.result.time<his.time);speeds[k][0]+=+w;speeds[k][1]++})
     const r=ways[pick],mine=r.result;long.guest.push(r.ticks/120);rails[0]+=mine.score/4;rails[1]+=his.faults/4
-    const by=his.time-mine.time;{const {fact}=dueled(c,m,d,his,r.result);remember(m,c,[fact])}for(const k of [2,3])if(ways[k].result.status===1)(shift[d.course.id.split('-')[1].replace('x','')]??=[[],[]])[k-2].push(his.time/ways[k].result.time)
+    const by=his.time-mine.time;{const {fact}=dueled(c,d,his,r.result);remember(m,c,[fact])}for(const k of [2,3])if(ways[k].result.status===1)(shift[d.course.id.split('-')[1].replace('x','')]??=[[],[]])[k-2].push(his.time/ways[k].result.time)
     ;won.push(+(mine.status===1&&(mine.score<his.faults||mine.score===his.faults&&by>0)));if(mine.status===1&&mine.score===his.faults)gaps.push(Math.abs(by))
    }
    if(ks.includes('line')&&seed<3){const w=lineOf(c,p)!;lines.add(w.id);long.line.push(ridden(w.course,day(w.h,w.fatigue),who[level],{seed:last}).ticks/120)}

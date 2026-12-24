@@ -11,6 +11,7 @@
 //   goes    close, won, faults    you won: by less than half a second, by more, by faults
 //           lost.close, lost, lost.faults    the other way round
 //           tie, out      the same time, you did not get home
+//           back          the guest lost and there is time for one more
 // {horse} is the guest's and {mine} is yours, {gap} is in seconds, {f} are faults.
 export type Voice='luana'|'valentin'|'dry'|'lorry'|'young'
 export const comes:Record<Voice,Record<string,string[]>>={
@@ -74,6 +75,7 @@ export const goes:Record<Voice,Record<string,string[]>>={
   lost:['{gap}, but I’ll tell everybody it was close.'],
   'lost.faults':['Your faults, my win, and I’m not proud.'],
   tie:['The same time, I’m taking a picture of that clock.'],
+  back:['Once more, and this time I look where I’m going.','Again please, {horse} was still thinking about the lorry.'],
   out:['Forget the clock, how is {mine}?']},
  valentin:{
   close:['{gap} is less than a stride, thank you for having us.'],
@@ -83,6 +85,7 @@ export const goes:Record<Voice,Record<string,string[]>>={
   lost:['{gap}, which is more than I expected.'],
   'lost.faults':['I would rather have won that on the clock.'],
   tie:['The same hundredth, I did not know that was possible.'],
+  back:['May I have a second go, if {mine} is not tired?'],
   out:['I would rather have won against a whole round.']},
  dry:{
   close:['{gap}, so I’ll have to come again.'],
@@ -92,6 +95,7 @@ export const goes:Record<Voice,Record<string,string[]>>={
   lost:['{gap}, not bad for a Thursday.'],
   'lost.faults':['So faults count at home too.'],
   tie:['The same time, that’ll do for both of us.'],
+  back:['One more, then I have to go and feed.'],
   out:['It happens, see to {mine} first.']},
  lorry:{
   close:['I’ll be hearing about {gap} all the way home.'],
@@ -101,6 +105,7 @@ export const goes:Record<Voice,Record<string,string[]>>={
   lost:['{gap}, so next time you come to us.'],
   'lost.faults':['That was bad luck, but I’ll take it.'],
   tie:['The same time, they’ll argue about that until Sunday.'],
+  back:['Again, they were still parking and missed it.'],
   out:['Leave the poles where they are, we’ll do it.']},
  young:{
   close:['{gap}, I know exactly where that was.'],
@@ -110,5 +115,6 @@ export const goes:Record<Voice,Record<string,string[]>>={
   lost:['{gap}, that’s going in the group chat.'],
   'lost.faults':['Fewer faults than you was the whole plan.'],
   tie:['The same time, send me that film please.'],
+  back:['Again, I can do the first turn tighter than that.'],
   out:['I wanted to win that one at the finish.']}
 }
