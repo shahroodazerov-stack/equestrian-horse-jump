@@ -10,6 +10,7 @@ import {approach} from '../../web/stride'
 import {Eye,cueOf,type Taught} from '../../web/ride/cue'
 import {roomToTurn,roundAgain} from '../../web/ride/round-again'
 import {walk,type Walk} from './walk'
+import {Hands,Keys,type Timing} from './hands'
 
 export type Skill={
  name:string
@@ -26,6 +27,7 @@ export type Skill={
  late?:number     // begins everything this many strides later
  dull?:boolean    // does not look for a distance at all
  think:number     // seconds between two decisions with leg and hand
+ body?:Timing     // how well he times a tap of the leg and his fold over a fence
  keys?:boolean    // has a keyboard and the prompts of the page (web/ride/cue.ts), and knows nothing else
  taught?:Taught   // in a lesson: what the page asks of him so far
  deaf?:(keyof Taught)[] // and the prompts he takes no notice of
@@ -33,9 +35,9 @@ export type Skill={
 export const skills:Record<'pace'|'beginner'|'good'|'near'|'keyboard',Skill>={
  pace:{name:'pace only',help:presets.guided,line:true,react:.25,half:0,see:0,clock:0,wander:0,feel:0,forget:0,think:1,pace:.25},
  beginner:{name:'beginner',help:presets.guided,line:true,react:.45,half:0,see:0,clock:.2,wander:0,feel:.2,forget:.25,late:2,dull:true,think:.8},
- good:{name:'good',help:presets.club,line:false,react:.25,half:.2,see:.07,clock:.08,wander:.22,feel:.08,forget:.05,think:.4},
- near:{name:'near-perfect',help:presets.expert,line:false,react:.12,half:.02,see:.007,clock:.008,wander:.022,feel:.008,forget:.005,think:.2},
- keyboard:{name:'keyboard',help:presets.club,line:false,react:.25,half:0,see:0,clock:.06,wander:.3,feel:0,forget:.04,think:.2,keys:true}
+ good:{name:'good',help:presets.club,line:false,react:.25,half:.2,see:.07,clock:.08,wander:.22,feel:.08,forget:.05,think:.4,body:{beat:.035,fold:.06}},
+ near:{name:'near-perfect',help:presets.expert,line:false,react:.12,half:.02,see:.007,clock:.008,wander:.022,feel:.008,forget:.005,think:.2,body:{beat:.012,fold:.015}},
+ keyboard:{name:'keyboard',help:presets.club,line:false,react:.25,half:.22,see:.09,clock:.1,wander:.25,feel:.11,forget:.06,think:.4,body:{beat:.042,fold:.07,keys:true}}
 }
 // Everything a rider reads from the state. The gauges of impulsion and heat,
 // the marks for strides and miss, and what the seat tells him.
@@ -73,8 +75,13 @@ export class Rider{
  private trim=0                  // what this horse needs more or less than others
  // For trials: makes a mistake on purpose at this fence.
  slip?:(i:number)=>{eye?:number,late?:number,skip?:string}|undefined
- constructor(public c:Course,public skill:Skill,seed:string|number,public fast=0){
+ private body?:Hands;private fingers?:Keys
+ // `aids`: the ride is of version 25 or later, where leg, hand and seat are his own.
+ constructor(public c:Course,public skill:Skill,seed:string|number,public fast=0,aids=true){
   this.walk=walk(c);this.r=dice('rider',skill.name,c.id,seed)
+  const own=dice('body',skill.name,c.id,seed)
+  if(aids&&skill.body)this.body=new Hands(skill.help,skill.body,()=>bell(own))
+  if(aids&&skill.body?.keys)this.fingers=new Keys(skill.help)
  }
  private new(i:number){
   const {half,see,clock,forget}=this.skill,r=this.r
@@ -134,6 +141,9 @@ export class Rider{
   this.hands=this.hands.map((v,k)=>v+clip(this.mean[k]-v,-5/120,5/120))
   for(const k of [0,1,2])m[k+1]=Math.round(this.hands[k]*32)/32
   this.aid(s,o,q,m)
+  const left=s[St.Left]
+  this.body?.ride(s,m,[m[1],m[2],m[3]],left>=0&&left<1.25)
+  this.fingers?.through(s,m,c.mode===2)
   return m
  }
  // Leg, hand and stride. Everything about the canter.
@@ -182,14 +192,14 @@ export class Rider{
   }
   const miss=this.sight(o)/stride
   // The marks speak of the canter as it is. So: change it until they say zero, then keep it.
-  return clip(o[HAND+1]+miss/(Math.max(.8,strides-.4)*.12),-1,1)
+  return clip(o[HAND+1]+miss/(Math.max(.8,strides-.4)*(this.body&&!this.skill.help.balance?.19:.12)),-1,1)
  }
  // The aid that says: this one. It goes with the rhythm of the canter, so his
  // reaction does not make it late. His timing does.
  private aid(s:Float32Array,o:Float32Array,q:Stop,m:Controls){
   const left=s[St.Left]
   if(this.skill.dull||left<0||left>1.5||this.asked===q.i&&s[0]-this.askAt<60)return
-  if(left/Math.max(1.2,s[10])>=.26+this.late)return
+  if(left/Math.max(1.2,s[10])>=(this.body?.2:.26)+this.late)return
   // From too far off he keeps still and waits for one more. Nearer than that
   // no other stride fits, so he had better go with him.
   const {h,l,k}=q.g
