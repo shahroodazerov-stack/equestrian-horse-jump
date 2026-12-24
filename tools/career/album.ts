@@ -2,16 +2,16 @@
 // page are chosen as in the game, and the photographer takes the picture of each in the ring
 // and over the course of that day, on that horse. What comes out is what a player with a
 // graphics card has in his drawer in the winter.
-//   BASE=http://127.0.0.1:5411/ npx tsx tools/career/album.ts OUT [level=fair] [seed=7] [season=3] [only=key]
+//   BASE=http://127.0.0.1:5411/ npx tsx tools/career/album.ts OUT [level=fair] [seed=7] [season=3] [only=key] [horse=ID]
 // A dev server has to run at BASE. Prints that are in OUT already are not taken again.
 import {existsSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs'
 import * as K from '../../web/career'
 import {places} from '../../content/season-plan'
 import type {Course} from '../../content/courses'
 import type {Print} from '../../web/career/photos/store'
-import {clear,done,rounds} from '../../web/career/memory'
-import {farewell,yearLeaves,type Leaf} from '../../web/career/album/choose'
-import type {Round} from '../../web/career/facts'
+import {clear,done,rounds,seasonOf} from '../../web/career/memory'
+import {farewell,yearLeaves} from '../../web/career/album/choose'
+import type {Memory,Round} from '../../web/career/facts'
 import {play,type Level} from './play'
 // @ts-expect-error scripts without types
 import {start,page} from '../shoot/host.mjs'
@@ -32,14 +32,19 @@ play({level:(o.level??'fair') as Level,seed:+(o.seed??7),seasons:season,on:{
    const g=r&&rode.get(id(r));if(!r||!g||places[r.place].land||jobs.some(j=>j.print.id===id(r)))return
    const q=nth(r),rail=r.rails?.length===1&&(kind==='rail'||r.rails[0].last)?r.rails[0]:undefined
    jobs.push({key,course:g.course,look:m.horses[r.h].look,want:{...(rail?{kind:'rail',num:rail.n+(rail.part?' ABC'[rail.part]:'')}:kind?{kind}:{}),...(clear(r)?{clear:true}:{})},
-    print:{id:id(r),of:y.seed,h:r.h,horse:m.horses[r.h].name,at:r.at,season:s,week:r.at%52,place:r.place,level:r.level,cls:r.cls,name:g.name,tall:r.tall,day:r.day??3,stage:r.stage,nr:places[r.place].city.replace(/[^A-Za-z]/g,'').slice(0,3).toUpperCase()+' '+(1000+(r.at*7919+r.tall*31)%8900),made:r.at,held:1,...(q?.pos?{pos:q.pos,among:q.of}:{})}})
+    print:{id:id(r),of:y.seed,h:r.h,horse:m.horses[r.h].name,at:r.at,season:seasonOf(r.at),week:r.at%52,place:r.place,level:r.level,cls:r.cls,name:g.name,tall:r.tall,day:r.day??3,stage:r.stage,nr:places[r.place].city.replace(/[^A-Za-z]/g,'').slice(0,3).toUpperCase()+' '+(1000+(r.at*7919+r.tall*31)%8900),made:r.at,held:1,...(q?.pos?{pos:q.pos,among:q.of}:{})}})
   }
   const leaves=yearLeaves(m,s,[]),mine=rounds(m,{from:s*52,to:s*52+51}).filter(r=>r.h>0&&m.horses[r.h]&&done(r)),free=(r:Round)=>!leaves.some(d=>d.at===r.at)
   for(const d of leaves)if(d.round)add(d.key,d.round,d.key==='cost'?'rail':d.key==='last'?'last':undefined)
   for(const d of leaves)if(d.trade)add(d.key,mine.filter(r=>r.h===d.h&&(free(r)||true)&&clear(r)).at(-1)??mine.filter(r=>r.h===d.h).at(-1))
   add('cover',mine.filter(r=>free(r)&&clear(r)).sort((a,b)=>b.level*10+b.tall-a.level*10-a.tall)[0])
-  // The pages of a horse that has gone.
-  for(const h of Object.keys(m.horses).map(Number))for(const d of farewell(m,h,[]) as Leaf[])if(o.horses&&d.round)add('horse-'+h+'-'+d.key,d.round)
+  // The pages of a horse as if it were sold in this winter: its two days, and two clear rounds
+  // of other years for the first page and the last.
+  if(o.horse){
+   const h=+o.horse,sold:Memory={...m,facts:[...m.facts,{k:'trade',at:s*52+51,what:'sold',h}]},days=farewell(sold,h,[]).filter(d=>d.round),other=rounds(m,{h}).filter(r=>clear(r)&&!days.some(d=>d.at===r.at)).sort((a,b)=>b.level*10+b.tall-a.level*10-a.tall)
+   for(const d of days)add('horse-'+d.key,d.round)
+   for(const r of [other[0],other.find(r=>r.place!==other[0].place)])add('horse-more',r)
+  }
  }}})
 writeFileSync(out+'/career.json',saved);writeFileSync(out+'/jobs.json',JSON.stringify(jobs.map(({course,...j})=>j),null,1))
 for(const j of jobs)console.log(j.key,j.print.place,j.print.name,j.print.tall,j.print.horse,JSON.stringify(j.want))

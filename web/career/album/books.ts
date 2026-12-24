@@ -23,7 +23,7 @@ export function albums(h:Host){
  }
  const part=(gone:Leaf[][],season:number,then:()=>void):void=>{
   const l=gone.shift();if(!l){then();return}
-  book.open({leaves:l,book:about(season),file:h.memory().horses[l[0].h!].name,then:()=>part(gone,season,then)})
+  const name=h.memory().horses[l[0].h!].name;book.open({leaves:l,book:{...about(season),horse:name},file:name,then:()=>part(gone,season,then)})
  }
  return {
   act:book.act,

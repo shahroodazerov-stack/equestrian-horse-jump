@@ -24,6 +24,17 @@ const wide=(g:G,s:string,t:Type,size=t.size)=>{set(g,t,size);return g.measureTex
 // The largest size up to the one that is asked for in which the words fit into `room`.
 const fit=(g:G,s:string,t:Type,room:number)=>{const n=wide(g,s,t);return n>room?t.size*room/n:t.size}
 function put(g:G,s:string,x:number,y:number,t:Type,room=Infinity):number{const size=room<Infinity?fit(g,s,t,room):t.size;set(g,t,size);g.fillText(s,x,y);return size}
+// A figure as a printer sets it: the ending of a place small and raised, a unit small on the
+// line. `measure` only asks how wide it is.
+function figured(g:G,s:string,x:number,y:number,t:Type,size:number,measure=false):number{
+ const [,main,end,unit]=/^(.*?\d)(st|nd|rd|th)?([\s\u00a0][ms])?$/.exec(s)??['',s],tail=end??unit?.trim(),less=size*(end?.4:.46),n=wide(g,main,t,size)
+ if(!measure){set(g,t,size);g.fillText(main,x,y)}
+ if(!tail)return n
+ const small={...t,close:-.01,weight:760},gap=size*(end?.01:.09),up=end?size*.42:0,w=wide(g,tail,small,less)
+ if(!measure){set(g,small,less);g.fillText(tail,x+n+gap,y-up)}
+ return n+gap+w
+}
+const fitFigure=(g:G,s:string,t:Type,room:number)=>{const n=figured(g,s,0,0,t,t.size,true);return n>room?t.size*room/n:t.size}
 // Lines that break between words. Gives back where the next one would stand.
 function lines(g:G,s:string,x:number,y:number,t:Type,room:number,step=1.32):number{
  const words=s.split(' ');let line=''
@@ -38,6 +49,9 @@ function lay(g:G,p:Picture|undefined,[x,y,w,h]:Box){
 }
 const rule=(g:G,x:number,y:number,w:number)=>{g.fillStyle=hair;g.fillRect(x,Math.round(y),w,1)}
 
+// Along the foot of the last page lie his own pictures, and those of the places only where
+// there are hardly any.
+const picked=(l:readonly Picture[])=>{const own=l.filter(p=>p.print);return own.length>2?own:[...l]}
 export function paint(g:G,w:number,h:number,q:Page,least=0){
  const tall=w<h,k=tall?w/780:Math.min(w/1920,h/1080),px=(n:number)=>Math.max(n*k,Math.min(least,n)),d=q.words
  g.fillStyle=paper;g.fillRect(0,0,w,h)
@@ -50,7 +64,7 @@ export function paint(g:G,w:number,h:number,q:Page,least=0){
  const head=(x:number,y:number,room:number)=>{let at=y+date.size*.8;if(d.when){put(g,d.when,x,at,date,room);at+=name.size*1.12}if(d.where)put(g,d.where.toLocaleUpperCase('en'),x,at,name,room);return at}
  const story=(x:number,y:number,room:number,to:number)=>{
   let at=y
-  if(d.big){const size=fit(g,d.big,figure,room);set(g,figure,size);g.fillText(d.big,x-size*.035,at);at+=unit.size*1.5}
+  if(d.big){const size=fitFigure(g,d.big,figure,room);figured(g,d.big,x-size*.035,at,figure,size);at+=unit.size*1.5}
   if(d.unit)at=lines(g,d.unit,x,at,unit,room,1.16)+small.size*.42
   for(const l of d.lines)at=lines(g,l,x,at,small,room)+small.size*.3
   if(d.credit&&at+note.size<to)put(g,d.credit,x,Math.min(to,at+note.size*1.2),note,room)
@@ -58,7 +72,7 @@ export function paint(g:G,w:number,h:number,q:Page,least=0){
  if(q.key==='sum'||q.key==='count'){numbers();return}
  if(q.key==='cover'||q.key==='horse'){front();return}
  if(tall){
-  const low=h*.76,room=w-2*m,ph=Math.min(w*.8,h*.46),over=q.i%2===0,top=over?0:m+date.size+name.size*1.9
+  const low=h*.76,room=w-2*m,ph=Math.min(w*.88,h*.48),over=q.i%2===0,top=over?0:m+date.size+name.size*1.9
   if(over){lay(g,q.picture,[0,0,w,ph]);const y=head(m,ph+m,room);story(m,Math.max(y+figure.size*1.02,low),room,bottom-note.size*2.2)}
   else{head(m,m,room);lay(g,q.picture,[0,top,w,ph]);story(m,Math.max(top+ph+figure.size*.98,low),room,bottom-note.size*2.2)}
   foot(m,room);return
@@ -68,8 +82,9 @@ export function paint(g:G,w:number,h:number,q:Page,least=0){
   // The photograph of a place is wide: it goes from edge to edge, and the words under it.
   const ph=h-Math.max(232*k,118),y=ph+(h-ph)*.42,a=m,b=w*.29,c=w*.5
   lay(g,q.picture,[0,0,w,ph]);put(g,d.when,a,y,date);put(g,d.where.toLocaleUpperCase('en'),a,y+name.size*1.12,name,b-a-m*.5)
-  if(d.big){const size=Math.min(fit(g,d.big,figure,c-b-m*.6),(h-ph)*.55);set(g,figure,size);g.fillText(d.big,b,ph+(h-ph)*.5+size*.36)}
+  if(d.big){const size=Math.min(fitFigure(g,d.big,figure,c-b-m*.6),(h-ph)*.55);figured(g,d.big,b,ph+(h-ph)*.5+size*.36,figure,size)}
   let at=y;if(d.unit){put(g,d.unit,c,at,unit,w*.26);at+=small.size*1.5}for(const l of d.lines){put(g,l,c,at,small,w-c-m-w*.12);at+=small.size*1.34}
+  if(d.credit&&at+note.size*.2<bottom)put(g,d.credit,c,bottom,note,w*.2)
   put(g,q.foot,w-m-note.size*2,bottom,{...note,right:true},w*.2);put(g,String(q.i+1),w-m,bottom,{...note,right:true,colour:ink});return
  }
  // A day that went wrong has white all round its picture. The others go over three edges,
@@ -78,30 +93,45 @@ export function paint(g:G,w:number,h:number,q:Page,least=0){
  lay(g,q.picture,inset?[col,m*1.3,w-col-m*1.3,h-m*2.6]:left?[col,0,w-col,h]:[0,0,w-col,h])
  head(x,m*.9,room);story(x,h*.56,room,bottom-note.size*2);foot(x,room)
 
- // The front: the name over the whole width and the picture under it.
+ // The front: the name over the whole width and the picture under it. In a tall window the
+ // name breaks, so that it is as large as the page is wide.
  function front(){
-  const cap:Type={size:tall?px(150):h*.2,weight:840,width:'expanded',close:-.035},text=d.big.toLocaleUpperCase('en'),size=fit(g,text,cap,w-2*m),y=m*1.05+size*.72
-  set(g,cap,size);g.fillText(text,m-size*.03,y)
+  const cap:Type={size:tall?px(300):h*.2,weight:840,width:'expanded',close:-.035},text=d.big.toLocaleUpperCase('en'),cut=tall?text.lastIndexOf(' '):-1,parts=cut>0?[text.slice(0,cut),text.slice(cut+1)]:[text]
+  const size=Math.min(...parts.map(s=>fit(g,s,cap,w-2*m)),tall?h*.13:cap.size);let y=m*1.05+size*.72
+  for(const [n,s] of parts.entries()){set(g,cap,size);if(n)y+=size*.86;g.fillText(s,m-size*.03,y)}
+  const season={...unit,size:px(q.key==='cover'?tall?52:44:tall?40:31)}
   if(tall){
-   const top=y+m*1.1,ph=Math.min(w*.8,h*.5);lay(g,q.picture,[0,top,w,ph]);let at=top+ph+m*1.5;const room=w-2*m
-   if(d.when){put(g,d.when,m,at,date,room);at+=unit.size*1.3}if(d.unit)at=lines(g,d.unit,m,at+px(20),{...unit,size:px(q.key==='cover'?64:40)},room)+small.size*.3;for(const l of d.lines)at=lines(g,l,m,at,small,room);if(d.credit)put(g,d.credit,m,bottom,note,room);return
+   const top=y+m*.9,room=w-2*m,ph=Math.min(w*.84,h*.46);lay(g,q.picture,[0,top,w,ph]);let at=top+ph+m*1.5
+   if(d.when){put(g,d.when,m,at,date,room);at+=unit.size*1.5}
+   if(d.unit)at=lines(g,d.unit,m,at+season.size*.3,season,room)+small.size*.2
+   for(const l of d.lines)at=lines(g,l,m,at,small,room)
+   if(d.list)shows(m,at+small.size*.6,room,bottom-note.size*2.4);if(d.credit)put(g,d.credit,m,bottom,note,room);return
   }
   const top=y+Math.max(52*k,16),ph=h-top,pw=Math.min(w-m-Math.max(420*w/1920,150),ph*1.62),x=w-pw,room=x-2*m
   lay(g,q.picture,[x,top,pw,ph]);let at=top+date.size*.75
   if(d.when){put(g,d.when,m,at,date,room);at+=unit.size*1.5}
-  if(d.unit)at=lines(g,d.unit,m,at+(d.when?0:unit.size*.35),{...unit,size:px(q.key==='cover'?44:31)},room)+small.size*.3
+  if(d.unit)at=lines(g,d.unit,m,at+(d.when?0:unit.size*.35),season,room)+small.size*.3
   for(const l of d.lines)at=lines(g,l,m,at,small,room)+small.size*.3
+  if(d.list)shows(m,at+small.size,room,bottom-note.size*3)
   if(d.credit)lines(g,d.credit,m,bottom,note,room)
+ }
+ // Where he rode that year, as the back of a programme has it: the day and the place. It ends
+ // at `to`, in one column if there is room and otherwise in two.
+ function shows(x:number,from:number,room:number,to:number){
+  const l=d.list!,type={...small,size:Math.max(px(21),Math.min(least,21))},step=type.size*1.36,cols=l.length*step>to-from?2:1,rows=Math.ceil(l.length/cols),each=room/cols
+  if(rows*step>to-from+step)return
+  const wideOf=Math.max(...l.map(([when])=>wide(g,when,type)))+type.size*.9
+  for(const [i,[when,where]] of l.entries()){const a=x+Math.floor(i/rows)*each,y=to-(rows-1-i%rows)*step;put(g,when,a,y,{...type,colour:soft});put(g,where,a+wideOf,y,type,each-wideOf-type.size*.4)}
  }
  // The last page: five numbers, those of the year before beside them, and all the pictures
  // of the book small along the lower edge.
  function numbers(){
-  const rows=d.rows??[],title:Type={size:tall?px(74):px(92),weight:840,width:'expanded',close:-.03},strip=(q.strip??[]).slice(0,tall?6:7),each=strip.length?tall?w/3:w/strip.length:0,deep=strip.length?tall?Math.ceil(strip.length/3)*each/1.5:Math.min(each/1.5,h*.24):0,foot_=h-deep
+  const rows=d.rows??[],title:Type={size:tall?px(74):px(92),weight:840,width:'expanded',close:-.03},strip=picked(q.strip??[]).slice(0,tall?6:7),each=strip.length?tall?w/3:w/strip.length:0,deep=strip.length?tall?Math.ceil(strip.length/3)*each/1.5:Math.min(each/1.5,h*.24):0,foot_=h-deep
   const y=m*(tall?1.3:1.1)+title.size*.74;put(g,d.unit.toLocaleUpperCase('en'),m,y,title,w-2*m)
   const two=rows.some(r=>r[2]),a=tall?w*.44:w*.335,b=tall?w*.79:w*.66,top=y+(tall?m*1.2:44*k),end=foot_-(tall?m*2.4:Math.max(118*k,40)),step=(end-top-(two?note.size*1.6:0))/rows.length
   let at=top;if(two&&d.before){put(g,d.before,b,at+note.size,note);at+=note.size*1.6}
   const big:Type={size:Math.min(step*.74,px(tall?58:84)),weight:800,close:-.03},then:Type={size:Math.min(step*.42,px(tall?34:46)),width:'semi-condensed',colour:soft},what:Type={size:px(tall?25:29),width:'semi-condensed'}
-  for(const [t,now,was] of rows){rule(g,m,at,w-2*m);const base=at+step*.5+big.size*.35;put(g,t,m,base,what,a-m*1.4);put(g,now,a,base,big,(two?b:w-m)-a-m*.5);if(was)put(g,was,b,base,then,w-m-b);at+=step}
+  for(const [t,now,was] of rows){rule(g,m,at,w-2*m);const base=at+step*.5+big.size*.35;put(g,t,m,base,what,a-m*1.4);figured(g,now,a,base,big,Math.min(big.size,fitFigure(g,now,big,(two?b:w-m)-a-m*.5)));if(was)put(g,was,b,base,then,w-m-b);at+=step}
   rule(g,m,at,w-2*m)
   const x=foot_-(tall?m*.9:Math.max(44*k,14)),end_=d.lines[0]??'';if(end_)put(g,end_,m,x,{...unit,size:px(tall?28:31)},w-2*m);put(g,String(q.i+1),w-m,x,{...note,right:true,colour:ink})
   strip.forEach((p,i)=>lay(g,p,tall?[(i%3)*each,foot_+Math.floor(i/3)*each/1.5,each,each/1.5]:[i*each,foot_,each,deep]))

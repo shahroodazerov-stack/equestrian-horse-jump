@@ -17,7 +17,7 @@ try{
  await p.evaluate(`(async()=>{const {app}=await import('/web/app/state.ts'),S=await import('/web/career/photos/store.ts');window.app=app;window.S=S;await S.ready;app.disk.career=${readFileSync(from+'/career.json','utf8')}
   for(const {print,data} of ${JSON.stringify(prints)})S.put(print,new Blob([Uint8Array.from(atob(data),q=>q.charCodeAt(0))],{type:'image/jpeg'}))})()`)
  const press=(a:string)=>p.evaluate(a=>{const b=document.createElement('button');b.dataset.act=a;document.getElementById('ui')!.append(b);b.click();b.remove()},a),name=o.bare?'bare':o.horse?'horse':'year'
- const drawn=async()=>{await p.waitForFunction(()=>document.querySelector<HTMLElement>('.leaf canvas')?.dataset.drawn!==undefined);await p.waitForTimeout(60)}
+ const drawn=async()=>{await p.waitForFunction(()=>document.querySelector<HTMLElement>('.leaf canvas:not(.under)')?.dataset.drawn!==undefined);await p.waitForTimeout(60)}
  if(o.horse){await p.evaluate('delete app.disk.career.state.review');await press('career');await press('c-tab2');await press('c-sell'+o.horse);await press('c-sell'+o.horse)}else await press('career')
  for(const [w,h] of [[1280,720],[390,844]] as const){
   await p.setViewportSize({width:w,height:h})

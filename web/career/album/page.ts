@@ -10,6 +10,7 @@ import {places} from '../../../content/season-plan'
 import {horseAt} from '../../interface/pictures'
 import {saveFile} from '../../save-file'
 import {announce,btn,legend,ui} from '../../ui'
+import {sound} from '../../interface/sound'
 import {urlOf} from '../photos/store'
 import type {Leaf} from './choose'
 import {paint,type Page,type Picture} from './paint'
@@ -31,23 +32,26 @@ function load(src:string,at:number,print:boolean):Promise<Picture|undefined>{
 const pictureOf=async(d:Leaf)=>{const own=d.print&&urlOf(d.print),got=own?await load(own,.5,true):undefined;return got??load(`./venues/${photo(d)}.webp`,horseAt(photo(d)),false)}
 
 export function album(h:Host){
- let now:Open|undefined,i=0,saving=false,turn=0
+ let now:Open|undefined,i=0,saving=false,turn=0,way=0
  const pageOf=async(n:number):Promise<Page>=>{
   const q=now!,d=q.leaves[n],strip=d.k==='sum'||d.k==='count'?(await Promise.all(q.leaves.filter(l=>l!==d&&(l.print||l.k==='day')).map(pictureOf))).filter((p):p is Picture=>!!p):undefined,picture=d.k==='sum'?undefined:await pictureOf(d)
-  return {key:d.key,i:n,n:q.leaves.length,words:wordsOf(d,q.book),foot:[q.book.name,tr`season ${q.book.season}`].join(', '),...(picture?{picture}:{}),...(strip?{strip:d.k==='count'&&picture?[...strip,picture]:strip}:{})}
+  return {key:d.key,i:n,n:q.leaves.length,words:wordsOf(d,q.book),foot:q.book.horse?tr`${q.book.horse} and ${q.book.name}`:[q.book.name,tr`season ${q.book.season}`].join(', '),...(picture?{picture}:{}),...(strip?{strip:d.k==='count'&&picture?[...strip,picture]:strip}:{})}
  }
  const fonts=()=>Promise.all(["800 90px 'Archivo Variable'","470 20px 'Archivo Variable'"].map(f=>document.fonts?.load(f).catch(()=>[]))).then(()=>{})
  async function draw(){
-  const c=ui.querySelector<HTMLCanvasElement>('.leaf canvas'),n=i,q=now,mine=++turn;if(!c||!q)return
+  const c=ui.querySelector<HTMLCanvasElement>('.leaf canvas:not(.under)'),n=i,q=now,mine=++turn;if(!c||!q)return
   await fonts();const p=await pageOf(n);if(now!==q||i!==n||mine!==turn||!c.isConnected)return
   const {clientWidth:w,clientHeight:hh}=c,dpr=Math.min(3,devicePixelRatio||1);if(!w||!hh)return
   c.width=Math.round(w*dpr);c.height=Math.round(hh*dpr);const g=c.getContext('2d')!;g.scale(dpr,dpr);paint(g,w,hh,p,w<700||hh<460?13:14);c.dataset.drawn=String(n)
+  // The new page slides over the one that lay there, and only then that one goes.
+  const under=ui.querySelector('.leaf .under');if(under){c.classList.add(way<0?'from-left':'from-right');setTimeout(()=>under.remove(),200)}
   if(q.leaves[n+1])void pageOf(n+1)
  }
  function show(){
-  const q=now!,last=i===q.leaves.length-1,text=aloud(wordsOf(q.leaves[i],q.book));h.page('career','c-leafoff')
+  const was=way?[...ui.querySelectorAll<HTMLCanvasElement>('.leaf canvas')].filter(c=>c.dataset.drawn).pop():undefined,q=now!,last=i===q.leaves.length-1,text=aloud(wordsOf(q.leaves[i],q.book));h.page('career','c-leafoff')
   // At the end it can be kept, and before that nobody is asked.
   ui.innerHTML=`<div class="cover leaf"><button class="paper" data-act="c-leafon" tabindex="-1" aria-label="${say(text)}"><canvas></canvas></button><footer class="bar"><div class="actions">${btn('c-leafon',last?tr`Close`:tr`Next page`,'primary')}${last?btn('c-leafsave',tr`Save as pictures`,'secondary'):''}</div><div class="legend">${i?btn('c-leafback',tr`Page before`,'crumb'):''}${last?'':`<button class="crumb" data-act="back"><i>${legend.back}</i>${tr`Skip`}</button>`}</div></footer></div>`
+  if(was){was.className='under';ui.querySelector('.leaf .paper')!.prepend(was);sound('paper')}
   announce(text);void draw();ui.querySelector<HTMLElement>('.primary')?.focus({preventScroll:true})
  }
  function leave(){const q=now;now=undefined;turn++;loaded.clear();q?.then()}
@@ -68,12 +72,12 @@ export function album(h:Host){
  window.addEventListener('resize',()=>{if(now&&ui.querySelector('.leaf'))void draw()})
  return {
   get on(){return !!now},
-  open(q:Open){if(!q.leaves.length){q.then();return}now=q;i=0;show()},
+  open(q:Open){if(!q.leaves.length){q.then();return}now=q;i=0;way=0;show()},
   act(a:string):boolean{
    if(!now)return false
    if(!ui.querySelector('.leaf')){now=undefined;return false}
-   if(a==='c-leafon'||a==='go-right'||a==='tab-next'){if(i<now.leaves.length-1){i++;show()}else if(a==='c-leafon')leave()}
-   else if(a==='c-leafback'||a==='go-left'||a==='tab-prev'){if(i){i--;show()}}
+   if(a==='c-leafon'||a==='go-right'||a==='tab-next'){if(i<now.leaves.length-1){i++;way=1;show()}else if(a==='c-leafon')leave()}
+   else if(a==='c-leafback'||a==='go-left'||a==='tab-prev'){if(i){i--;way=-1;show()}}
    else if(a==='c-leafoff')leave()
    else if(a==='c-leafsave')void save()
    else return false
