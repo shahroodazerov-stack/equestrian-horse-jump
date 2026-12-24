@@ -150,12 +150,6 @@ tr.me .move{color:inherit}
 .ring>section{min-height:0;min-width:0}
 .ring>section p{margin-bottom:.7em}
 .ring .stall{margin:.7rem 0 .2rem}
-.ring .order{height:100%;overflow:auto}
-.order :is(td,th){padding:.36em .34em}
-.order td:is(:nth-child(2),:nth-child(3)){overflow:hidden;text-overflow:ellipsis;max-width:8.5em}
-.order td:nth-child(2){max-width:12.4em}
-.order .wait td{color:var(--dim)}
-.order .wait .fl{opacity:.6}
 @media (min-width:1161px){.ring:has(.minimap){grid-template-columns:minmax(0,.9fr) minmax(0,1.62fr) minmax(0,.98fr);gap:clamp(1.1rem,1.9vw,3rem)}}
 .plan{display:flex;align-items:flex-start;align-self:start;justify-content:center;max-height:100%}
 .plan .minimap{margin:0;width:min(100%,50vh)}
@@ -183,9 +177,8 @@ tr.me .move{color:inherit}
 .heads small{display:block;margin:.35em .3em 0;color:var(--soft)}
 .founding p{margin-bottom:.8rem}
 @media (max-width:1100px){.horse{grid-template-columns:auto 1fr auto}.horse .figs{grid-column:1/4;grid-row:2}}
-@media (max-width:1160px){.stall{flex-wrap:wrap}.stall .hl{flex-basis:11em}.order :is(td,th):nth-child(3){display:none}.classes2 :is(td,th){padding-left:.4em;padding-right:.4em}}
+@media (max-width:1160px){.stall{flex-wrap:wrap}.stall .hl{flex-basis:11em}.classes2 :is(td,th){padding-left:.4em;padding-right:.4em}}
 @media (min-width:761px) and (max-width:1160px){.atthe{--cols:minmax(0,1fr) 3.8rem 9.4rem 4.6rem}.atthe>p,.atthe .stall{column-gap:.6rem}.atthe .hl .pic{display:none}.several .stall{flex-wrap:nowrap}.several .hl.hl{flex-basis:0}}
-@media (max-width:900px){.order :is(td,th):nth-child(4){display:none}}
 @media (max-width:760px),(max-aspect-ratio:10/11){
  .duo,.ring,.ranked{grid-template-columns:minmax(0,1fr);height:auto}
  .career .sheet{gap:.9rem}
@@ -201,7 +194,7 @@ tr.me .move{color:inherit}
  .trails .showrow .far:not(.when){display:none}
  .career.full .body{display:block}
  .classend .duo{grid-template-columns:minmax(0,1fr)}
- .leaders:not(.squads) :is(td,th):nth-child(3),.order :is(td,th):nth-child(3),.world :is(td,th):is(:nth-child(4),:nth-child(6)){display:none}
+ .leaders:not(.squads) :is(td,th):nth-child(3),.world :is(td,th):is(:nth-child(4),:nth-child(6)){display:none}
  .career :is(td,th),.classend :is(td,th){padding-left:.42em;padding-right:.42em}
  .career .ledger td{padding:.42em .4em .42em 0;vertical-align:top}
  .career .ledger td:last-child{white-space:normal}
@@ -228,9 +221,6 @@ tr.me .move{color:inherit}
  .atthe .stall{grid-template-columns:4.6rem minmax(0,1fr) auto;gap:.35rem .9rem;padding:.5rem .1rem}
  .atthe .hl{grid-column:1/4}
  .plan{order:-1}
- .ring .order{max-height:60vh}
- .order td:nth-child(2){white-space:normal;max-width:none}
- .order :is(td,th){padding-left:.3em;padding-right:.3em}
 }
 /* People. What they say stands in the letter of the race cards, what you see
    while they say it stands beside it in the plain one. */
@@ -360,7 +350,6 @@ tr.me .move{color:inherit}
 .ring .stall{gap:1rem}
 .ring .stall .fresh{margin-left:auto;flex:none;width:auto;display:grid;grid-template-columns:auto;text-align:right}
 /* The page grows with the window, so the place in the world never has room here. */
-.entry .order :is(td,th):nth-child(4){display:none}
 /* A horse on its own page: its numbers on the left, the book about it on the
    right. The book is ruled, and the months stand in its margin. */
 .ownhorse{align-items:start}
