@@ -12,6 +12,11 @@
 .before dl div{display:contents}
 .before dt{color:var(--white);font-weight:500}
 .before dd{margin:0;font-weight:760}
+/* What the career has to say before this round, just above the row of choices. */
+.before .word{margin:auto 0 1.1rem;padding:.8rem 1.1rem .9rem;align-self:flex-start;max-width:min(36rem,100%);background:rgb(var(--night)/.88)}
+.before .word:empty{display:none}
+.before .word .face{display:none}
+.before .word :is(p,h4,small,dt,dd){color:var(--white)}
 /* The number boards on their sticks. The point of a mark is where the stick ends. */
 #boards{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 #boards b{position:absolute;left:0;top:0;width:0;height:0;will-change:transform;visibility:hidden;font-stretch:88%;font-weight:800;line-height:1}

@@ -1,0 +1,62 @@
+// The weeks at home as the pages of the career use them: the strip on the page of the week,
+// one button for whatever is next, and what is read after the ride. What the rules say
+// stands in weeks.ts, who rides in the ring beside you in guest.ts.
+import {tr} from '../../../content/text'
+import {skillOf,type Skill} from '../../../content/exercises'
+import {told} from '../../../content/home-line'
+import {places} from '../../../content/season-plan'
+import type {Course} from '../../../content/courses'
+import type {Ride} from '../../vault'
+import type * as K from '../../career'
+import type {Desk} from '../desk'
+import type {Memory} from '../facts'
+import type {Plan} from '../plan'
+import type {Session} from '../training'
+import {duelEnd,homeMet,lineEnd,lineKnown,strip} from '../pages/home'
+import {comes,goes,prepare,type Guest} from './guest'
+import {atHomeWith,knownLine,type Duel,type Entry,type Outcome,type Try,type Waits} from './weeks'
+import './plate'
+import './home.css'
+
+export type Uses={life():K.Career,memory():Memory,plan():Plan,desk():Desk,drill():{q:Session,h:number}|undefined,flag(team:string):string,time(t:number):string
+ ride(c:Course,look:number,fatigue:number):void}
+type Now={k:'guest',d:Duel,g:Guest,out?:Outcome}|{k:'line',w:Waits,out?:Try[]}
+export function atHome(u:Uses){
+ let now:Now|undefined,next:Entry|undefined,busy=false
+ const stop=()=>{const y=u.life().state!;return u.plan().stops.find(q=>q.week>=y.week)}
+ return {
+  // Nothing where there is nothing to ride. Then the page is as it was.
+  strip():string{
+   const p=u.plan(),q=u.drill(),w=u.desk().weeks(p,!!q);next=w?.next;busy=false;if(!w)return ''
+   const duel=u.desk().duel(p),line=u.desk().line(p),s=stop(),place=s&&places[s.show.replace(/^\d+/,'')]
+   if(next?.k==='guest'&&duel&&typeof document!=='undefined')prepare(duel)
+   return strip({list:w.list,next,city:line?places[line.show.place].city:duel?.city??place?.city??'',...(q?{drill:q.q,k:skillOf(q.q.course) as Skill}:{}),...(duel?{duel,before:atHomeWith(u.memory(),duel.who.id)}:{}),...(line?{line}:{})})
+  },
+  get next(){return next},
+  // Begins the one that is next. The trainer's ride and the show belong to the pages.
+  begin(again=false):boolean{
+   if(busy)return true
+   if(again||next?.k==='guest'){
+    const d=u.desk().duel(u.plan(),again);if(!d)return false
+    busy=true;comes(d,g=>{busy=false;now={k:'guest',d,g};u.ride(d.course,d.h.look%3,d.fatigue)});return true
+   }
+   const w=next?.k==='line'?u.desk().line(u.plan()):undefined;if(!w)return false
+   now={k:'line',w};goes();u.ride(w.course,w.h.look%3,w.fatigue);return true
+  },
+  finished(r:Ride):boolean{
+   if(!now||now.out)return false
+   if(now.k==='guest')now.out=u.desk().dueled(now.d,{faults:now.g.faults,time:now.g.time},r.result);else now.out=u.desk().lined(now.w,r.events).list
+   return true
+  },
+  after(){
+   if(!now?.out)return
+   const y=u.life().state!;return now.k==='guest'?duelEnd(now.d,now.out as Outcome,{name:y.name,team:y.team},u.flag,u.time):lineEnd(now.w,now.out as Try[])
+  },
+  target:()=>now?.k==='guest'&&!now.out?now.g.time:undefined,
+  // In the head to head of the rankings: how often each of you was ahead at home.
+  met(id:number):string{const [a,b]=atHomeWith(u.memory(),id);return a+b?homeMet(a,b):''},
+  leave(){now=undefined;goes()},
+  // On the page before the start: this course has a line that you know.
+  known(there:Course):string{const f=knownLine(u.life(),u.memory(),there);if(!f)return '';const t=told(there,{from:f.from!,to:f.to!});return lineKnown({...t,n:f.n!,of:f.of!})}
+ }
+}

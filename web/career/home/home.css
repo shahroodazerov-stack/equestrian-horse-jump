@@ -1,0 +1,27 @@
+/* The weeks at home, beside each other on the page of the week. The white board with the
+   red edge is the one that is next. */
+.weeksathome{margin:0 0 1.2rem}
+.weeksathome ol{display:flex;list-style:none;margin:0;padding:0;border-top:1px solid #ffffff40}
+.weeksathome li{flex:1 1 0;min-width:0}
+.weeksathome li,.weeksathome button{font-stretch:80%;line-height:1.25}
+.weeksathome li:not(.on),.weeksathome button{padding:.62rem .9rem .7rem}
+.weeksathome li:not(.on):first-child{padding-left:0}
+.weeksathome :is(span,b,small){display:block}
+.weeksathome span,.weeksathome small{color:#b9bdc2;font-size:.95em;font-variant-numeric:tabular-nums}
+.weeksathome b{font-weight:640;font-size:1.16em;overflow-wrap:anywhere}
+.weeksathome .did b{font-weight:480}
+.weeksathome button{display:flex;flex-direction:column;width:100%;height:100%;text-align:left;background:#fff;color:#0b0c0d;border:0;border-right:.42rem solid #c8102e;border-radius:0;font-family:inherit;font-size:inherit;cursor:pointer}
+.weeksathome button :is(span,small){color:#54595f}
+.weeksathome button:hover{background:#b9bdc2}
+.weeksathome button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.weeksathome button[aria-busy]{opacity:.7}
+.weeksathome p{margin:.7rem 0 0;max-width:64ch}
+.linetries{list-style:none;margin:0 0 .8rem;padding:0;font-variant-numeric:tabular-nums}
+.linetries li{padding:.12rem 0}
+.linetries b{display:inline-block;width:1.9em;font-weight:640}
+@media (max-width:760px){
+ .weeksathome ol{flex-direction:column}
+ .weeksathome li:not(.on){display:grid;grid-template-columns:8.4em minmax(0,1fr) auto;gap:.6em;align-items:baseline;padding:.5rem 0;border-bottom:1px solid #ffffff26}
+ .weeksathome button{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:.6em;align-items:baseline;padding:.62rem .7rem}
+ .weeksathome b{font-size:1.06em}
+}

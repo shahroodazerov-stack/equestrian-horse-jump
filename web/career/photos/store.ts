@@ -6,11 +6,12 @@
 //   prints(career,horse)   what the player has kept of a horse, the oldest first
 import type {Career} from '../../career'
 import type {Kind as Cls} from '../../contest'
+import type {First} from './firsts'
 import type {Shot} from './moments'
 // `at` is stamp(season,week) of the show. `of` is the career: its seed, because three can
-// lie side by side. `kept` is what was paid for it, and the others
+// lie side by side. `first` is what had never been before in that round. `kept` is what was paid for it, and the others
 // are gone after the Monday.
-export type Print={id:string,of:number,h:number,horse:string,at:number,season:number,week:number,place:string,level:number,cls:Cls,name:string,tall:number,day:number,stage:number,shot:Shot,nr:string,made:number,kept?:number,pos?:number,among?:number}
+export type Print={id:string,of:number,h:number,horse:string,at:number,season:number,week:number,place:string,level:number,cls:Cls,name:string,tall:number,day:number,stage:number,shot:Shot,nr:string,made:number,kept?:number,pos?:number,among?:number,first?:First}
 export const most=40
 const drawer='last-stride-pictures',shelf='prints'
 type Kept={print:Print,blob:Blob}

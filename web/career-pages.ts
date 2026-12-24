@@ -24,7 +24,7 @@ import {add,crew,drop,pass,propose,renew,swap,type Plan} from './career/plan'
 import {chapterAt} from '../content/season-shape'
 import {settle} from './career/story'
 import {talker} from './career/talk'
-import {sunday,type Shown} from './career/monday'
+import {sunday,waits,weekend,type Shown} from './career/monday'
 import {passedText,reasons,weekPage} from './career/week'
 import {atStake,wishList} from './career/pages/stake'
 import {homecoming,spoken} from './career/evening'
@@ -68,6 +68,7 @@ import * as D from './career/photos/desk'
 import {ratingName,whyMoved} from '../content/season-ratings'
 import {againText} from '../content/season-market'
 import {tongue} from '../content/season-weekend'
+import {atHome} from './career/home/home'
 import {faces,people} from '../content/story/people'
 import type {Rider as Three} from './career/facts'
 import type {Disk,Ride} from './vault'
@@ -129,6 +130,8 @@ export function careerPages(h:Host){
  // The ride of this week at home: on the horse that goes to the next show, or on
  // whichever has a reason. `only` is the horse in front of whose box somebody asks.
  const drill=(only=0)=>{const c=life(),y=state(),h=only?[only]:plan().stops.find(q=>q.week>=y.week)?.h??[];for(const id of only?h:[...h,...y.horses.map(q=>q.id)]){const q=now().session(id);if(q)return {q,h:id}}}
+ // The weeks at home: the trainer, a guest, the line of the next show. See career/home.
+ const hosts=atHome({life,memory,plan,desk:now,drill:()=>drill(),flag:t=>fl(t),time:h.time,ride:(c,look,tired)=>{warming=session=trying=undefined;h.store();h.prime(c,look);h.ride(c,tired,0)}})
  // What is wrong and what can be done. An old flaw of a horse is not told every
  // week: it stands on the page of that horse, where `asked` looks at it alone.
  let asked=0
@@ -203,11 +206,10 @@ export function careerPages(h:Host){
   back='home';h.page('career','home')
   if(y.review){review();return}
   if(session?.out)session.seen=true
-  const m2=memory(),p=plan(),call=callBox(calling(c),c.cash,head),voice=call?'':once('week',()=>talk.at(['morning','plan','letter','market'])),q=call?undefined:drill()?.q
-  // Whoever wasn't at the show has read how it went. A win or a fall is worth a second voice.
-  const word=talk.monday(),heard=word&&(!voice||word.must)?talk.one(word.who,word.text):''
-  const page=weekPage(c,m2,p,{talk:call+heard+voice+wayOn(c,wrong(),sure),
-   session:q?sessionBox(q):session?.out?sessionEnd(session.out,true):'',numbers:aims('week',['season'])+foe(),about:horizons(c,m2,'week').season?.about,stable:stable(sunday(c,m2)),prints:P.monday(c,m2),letters,photo,flag:fl})
+  hosts.leave()
+  const m2=memory(),p=plan(),call=waits(c,p)?'':callBox(calling(c),c.cash,head),after=weekend(c)!==undefined,voice=call&&!after?'':once('week',()=>talk.week(),after),strip=call?'':hosts.strip(),q=call||strip?undefined:drill()?.q
+  const page=weekPage(c,m2,p,{talk:voice+call+wayOn(c,wrong(),sure),
+   strip,session:strip?'':q?sessionBox(q):session?.out?sessionEnd(session.out,true):'',numbers:aims('week',['season'])+foe(),about:horizons(c,m2,'week').season?.about,stable:stable(sunday(c,m2)),prints:P.monday(c,m2),letters,photo,flag:fl})
   frame(tr`Week ${y.week}`,`${dates(y.week)} · ${season(c)}`,page.body,page.actions,page.ground)
  }
  // Every show of the week, the next ones, last week's winners and the goals.
@@ -315,7 +317,7 @@ export function careerPages(h:Host){
   back='home';h.page('career','home');tab=0;redraw=evening
   const m2=memory(),cs=classes(s),big=cs.filter((_,i)=>v.done[i]).reverse().find(k=>greatOf({cls:k.kind,place:s.place,level:s.level})),quiet=greatDay(c,m2,'drive',big,big?v.done[cs.indexOf(big)]!.horse:0)
   drawUp();const e=homecoming(c,m2),q=happens('after'),scene=q?oddBox(q):K.trip(c,s,1).air?'':once('evening',()=>talk.at('drive')),voice=scene||(e.who&&e.says&&!quiet.less('closing')?talk.one(e.who,e.says):''),sums=!quiet.less('sums')
-  const rows=cs.flatMap((k,i)=>{const d=v.done[i];return d?[row([say(days[k.day]),`${say(k.name)}, ${m(k.tall)}`,`<b>${d.place?ordinal(d.place):tr`Out`}</b> ${tr`of ${d.rows.length}`}`,sums&&d.prize?money(d.prize):''],false,'c-sheet'+i)]:[]})
+  const rows=cs.flatMap((k,i)=>{const d=v.done[i];return d?[row([say(days[k.day]),`${say(k.name)}, ${m(k.tall)}`,d.place?`<b>${ordinal(d.place)}</b> ${tr`of ${d.rows.length}`}`:`<b>${tr`Out`}</b>`,sums&&d.prize?money(d.prize):''],false,'c-sheet'+i)]:[]})
   const n=e.next,at=n&&places[n.place],next=n&&at?`<div class="nextshow"><img alt="" src="./venues/${photo(n.place)}.webp"><span class="name"><b>${at.city}</b><small>${fl(at.flag)}${n.cls?`${kinds[n.cls]}${n.tall?' '+m(n.tall):''}`:lv(showOf(c.season,n.show)!)}</small></span><span class="when"><b>${tr`Week ${n.week}`}</b><small>${n.dates}</small></span></div>`:''
   frame(places[s.place].city,tr`${say(days[cs.at(-1)!.day])} evening · week ${s.week}`,`<div class="duo"><section>${voice}${rows.length?`<table class="ledger lasts">${rows.join('')}</table>`:`<p>${tr`No class ridden.`}</p>`}${sums?shift(false):''}</section><section>${next}${aims('after',['season'])}${foe()}</section></div>`,
    primary('c-leave',y.week>=closing?tr`Finish the season`:tr`Home`),photo(s.place),'show',false)
@@ -346,7 +348,7 @@ export function careerPages(h:Host){
   const ring=stage||flat||at.land||green?undefined:now().warmUp(t.horse.id),done=stage?undefined:v.warm?.find(q=>q.day===k.day&&q.h===t.horse.id)
   const from=stage?undefined:W.startOf(c),beat=flat||at.land?undefined:W.toBeat(c)
   const race=quiet.less('race')?'':from||beat?.time!==undefined?`<p class="says">${[from?.say,beat?.say].filter(Boolean).join(' ')}</p>`:lead?`<p>${tr`${K.nameOf(y,lead.id)} leads with a clear round in ${h.time(lead.time)}.`}</p>`:first&&(k.kind==='grandprix'||k.kind==='jumpoff')?`<p>${tr`${many(l.rows.slice(0,l.at).filter(q=>!q.r[0][0]&&!q.r[0][2]).length,'clear round')} so far. Clear rounds go to the jump-off.`}</p>`:''
-  frame(say(k.name),[at.city,say(days[k.day]),say(stageName(k,stage))].filter(Boolean).join(' · '),`<div class="ring"><section>${voice}<div class="figs">${facts}</div>${whole||!green&&!rode(k.kind)?`<p>${say(how[k.kind])}</p>`:''}${oddBox(happens('before'))}${aims('start',['round'])||race}${stage||green&&!whole?'':prospectLines(prospect(c,s,k,t.horse))}${!whole||quiet.less('question')?'':`<p>${say(course.question)}</p>`}
+  frame(say(k.name),[at.city,say(days[k.day]),say(stageName(k,stage))].filter(Boolean).join(' · '),`<div class="ring"><section>${voice}<div class="figs">${facts}</div>${whole||!green&&!rode(k.kind)?`<p>${say(how[k.kind])}</p>`:''}${oddBox(happens('before'))}${aims('start',['round'])||race}${stage?'':hosts.known(t.course)}${stage||green&&!whole?'':prospectLines(prospect(c,s,k,t.horse))}${!whole||quiet.less('question')?'':`<p>${say(course.question)}</p>`}
   ${green&&!whole?'':`<div class="stall">${horseLine(t.horse)}<span class="fresh"><small>${tr`Fatigue`}</small><b>${pct(t.fatigue*100)}</b></span></div>`}
   ${ring&&warm?wants(ring):done&&!whole?`<p class="seen">${tr`Warmed up. ${done.n} of ${done.of} goals.`}</p>`:''}
   ${whole?`<span class="tag">${tr`Riding aids`}</span>${tabs(h.aids,h.help(),'c-help')}`:''}</section>
@@ -359,8 +361,11 @@ export function careerPages(h:Host){
    map(plan,course,undefined,course.route,true,true)
   }
   centre(ui.querySelector('.order .me'),'.scroll')
-  h.preview(whole)
+  // On the page before the ride there is room for one thing: something to decide, somebody
+  // who speaks, or the line of this course that you know from home.
+  word=oddBox(happens('before'))||voice||(stage?'':hosts.known(t.course));h.preview(whole)
  }
+ let word=''
  const courseMoves=(c:Course)=>test(c.id).length
 
  // --- After the round -----------------------------------------------------------
@@ -390,6 +395,7 @@ export function careerPages(h:Host){
   rideId=r.id
   if(trying&&!trying.out){trying.out=M.tried(life(),trying.i,r.events)??{say:[]};heard.ride=trying.out.say;return[]}
   if(session&&!session.out){session.out=now().trained(session.h,session.q.id,r.events,r.result)??{n:0,need:session.q.need,done:false};return[]}
+  if(hosts.finished(r))return[]
   if(warming&&!warming.out){warming.out=now().warmed(warming.h,warming.w,r.events);return[]}
   const t=K.ticket(life());if(!t)return
   yardSays=because(r)
@@ -424,6 +430,7 @@ export function careerPages(h:Host){
  function after(){
   if(trying?.out)return {title:tr`A first look`,wide:false,facts:'',body:'',voice:`<div class="talk"><div><h4>Hanneke Boswinkel</h4>${trying.out.say.map(l=>`<p class="says">${l}</p>`).join('')}</div></div>`,actions:primary('c-tried',tr`Back to ${state().market[trying.i]?.name??tr`the market`}`)}
   if(session?.out&&!session.seen)return {title:session.q.why,wide:false,facts:'',body:'',voice:sessionEnd(session.out),actions:primary('c-tab0',tr`Back to the week`)}
+  const home=hosts.after();if(home)return home
   if(warming?.out){
    const o=warming.out,w=warming.w
    return {title:tr`${o.n} of ${o.of} goals`,wide:false,facts:'',body:'',
@@ -535,7 +542,7 @@ export function careerPages(h:Host){
   }else if(n<4){
    const t=(['gold','silver','bronze'] as Tour[])[n-1],q=series[t],rows=K.tourTable(y,t)
    note=`${say(q.about)}. The best ${q.best} results count. The first ${q.places} ride the final in ${places[calendar(c.season).find(s=>s.legs.includes(t==='gold'?'worldFinal':t==='silver'?'silverFinal':'bronzeFinal'))!.place].city} in week ${q.final}`
-   body=rows.length?table(['>',tr`Rider`,tr`Horse`,'>'+tr`Results`,'>'+tr`Points`],rows.map((r,i)=>row([r.place,fl(K.teamOf(y,r.id))+listed(K.nameOf(y,r.id)),K.riderOf(y,r.id)?.h[0][0]??[...y.horses].sort((a,b)=>b.grade-a.grade)[0].name,r.starts,r.points],!r.id,'c-who'+r.id).replace('<tr',i===q.places?'<tr data-cut':'<tr')),q.name,'ranks'):`<p>${tr`No points have been given yet this season.`}</p>`
+   body=rows.length?table(['>',tr`Rider`,tr`Horse`,'>'+tr`Results`,'>'+tr`Points`],rows.map((r,i)=>row([r.place,fl(K.teamOf(y,r.id))+listed(K.nameOf(y,r.id)),K.riderOf(y,r.id)?.h[0][0]??[...y.horses].sort((a,b)=>b.grade-a.grade)[0].name,r.starts,r.points],!r.id,'c-who'+r.id).replace('<tr',i===q.places?'<tr data-cut':'<tr')),q.name,'ranks tours'):`<p>${tr`No points have been given yet this season.`}</p>`
    if(rider<0&&rows[0])rider=rows.find(r=>r.id)?.id??-1
   }else{
    const now=K.ranks(c),by=Object.keys(nations).map(t=>({t,four:now.filter(q=>K.teamOf(y,q.id)===t&&q.points).slice(0,4)})).filter(q=>q.four.length>3).map(q=>({...q,sum:q.four.reduce((a,b)=>a+b.points,0)})).sort((a,b)=>b.sum-a.sum)
@@ -560,7 +567,7 @@ export function careerPages(h:Host){
   const versus=us?`<div class="talk versus" data-who="${one}">${faces[one!]?.[0]?`<img class="face" alt="" src="./people/${one}-${faces[one!]![0]}.webp">`:''}<div><p class="score">${us.score}</p><p class="says">${us.today.line}</p>${us.last?`<p>${us.last.line}</p>`:''}${us.closest?`<p>${us.closest.line}</p>`:''}</div></div>`:''
   return `<h3>${q.n}</h3>${versus}<p>${tr`${fl(q.t)}${K.federation(q.t).replace(/^the /,'')}, ${q.b} years old. ${[mood,...traits.map(t=>t[0].toLowerCase()+t.slice(1))].join(', ')}.`}</p>
   ${rated(riderRated(q),riderKeys)}
-  <div class="figs">${fig(tr`World ranking`,r.points?ordinal(r.place):tr`None`)}${fig(tr`Grands Prix won`,String(q.w))}${q.m.some(Boolean)?fig(tr`Championship`,q.m.map((n,i)=>n?n+' '+['gold','silver','bronze'][i]:'').filter(Boolean).join(', ')):''}${fig(tr`Head to head`,d?d[0]+' : '+d[1]:tr`Not met`)}</div>${d&&!us?`<p>${tr`You finished ahead ${times(d[0])} and behind ${times(d[1])}.`}</p>`:''}
+  <div class="figs">${fig(tr`World ranking`,r.points?ordinal(r.place):tr`None`)}${fig(tr`Grands Prix won`,String(q.w))}${q.m.some(Boolean)?fig(tr`Championship`,q.m.map((n,i)=>n?n+' '+['gold','silver','bronze'][i]:'').filter(Boolean).join(', ')):''}${fig(tr`Head to head`,d?d[0]+' : '+d[1]:tr`Not met`)}${hosts.met(q.id)}</div>${d&&!us?`<p>${tr`You finished ahead ${times(d[0])} and behind ${times(d[1])}.`}</p>`:''}
   <span class="tag">${tr`Points by week`}</span><svg class="weeks" viewBox="0 0 520 90" preserveAspectRatio="none" role="img" aria-label="${tr`Ranking points in the last 52 weeks`}">${weeks.map((v,i)=>v?`<rect x="${i*10+1}" y="${90-v/top*88}" width="8" height="${v/top*88}"/>`:'').join('')}<path d="M0 89.5h520"/></svg><div class="axis"><small>${tr`52 weeks ago`}</small><small>${tr`This week`}</small></div>
   <span class="tag">${tr`Horses`}</span><table class="ledger rates">${q.h.map(z=>row([z[0],tr`${z[1]} years`,horseRated(z).all])).join('')}</table>`
  }
@@ -645,9 +652,16 @@ export function careerPages(h:Host){
  }
  // The weeks until the next show of the plan. A tired horse rests first, whatever it
  // is meant to do after that.
- function homeward(){
-  const c=life(),y=state(),wish=new Map(y.horses.map(q=>[q.id,q.plan])),done=pass(c,memory(),plan(),()=>{for(const q of y.horses)q.plan=q.fresh<72?0:q.fresh>94?wish.get(q.id)||1:wish.get(q.id)??0});for(const q of y.horses)q.plan=wish.get(q.id)??q.plan
+ function homeward(most?:number){
+  const c=life(),y=state(),wish=new Map(y.horses.map(q=>[q.id,q.plan])),done=pass(c,memory(),plan(),()=>{for(const q of y.horses)q.plan=q.fresh<72?0:q.fresh>94?wish.get(q.id)||1:wish.get(q.id)??0},most);for(const q of y.horses)q.plan=wish.get(q.id)??q.plan
   session=undefined;weekTurned();taking=[];return [done.for,passedText(c,memory(),done)] as const
+ }
+ // The entry of the strip that is next. The weeks before it go by, unless somebody wants an
+ // answer, and the ride begins.
+ function toNext(){
+  const e=hosts.next,y=state();if(!e||e.k==='show'){onwards();return}
+  if(e.week>y.week){const [,told]=homeward(e.week-y.week);hosts.strip();if(state().week!==e.week||hosts.next?.k!==e.k||waiting(life())){go(week);if(told)h.toast(told);return}}
+  if(e.k==='drill')act('c-session');else if(!hosts.begin())go(week)
  }
  // After the week has turned: horses that were promised go, promises are looked
  // at, and at the start of each chapter the trainer draws up the plan again.
@@ -702,11 +716,13 @@ export function careerPages(h:Host){
    else if(is('filter')){filter=n;calendarPage()}
    else if(is('until')){let told='';while(state().week<n&&c.season===life().season&&!state().offer)told=weekEnds()||told;const s=showOf(c.season,picked);go(s&&s.week===state().week?show:week);if(told)h.toast(told)}
    else if(is('show')){if(x.length>4){picked=x.slice(4);taking=[]}show()}
-   else if(is('say')){const html=talk.answer(n),box=ui.querySelector('.talk');if(html&&box)box.outerHTML=html;if(html)ui.querySelector('.body')!.scrollTop=0;ui.querySelector<HTMLElement>('.primary')?.focus({preventScroll:true})}
+   else if(is('say')){const html=talk.answer(n),box=ui.querySelector('.talk');if(html&&box)box.outerHTML=html;if(html)ui.querySelector('.body')?.scrollTo(0,0);ui.querySelector<HTMLElement>('.primary')?.focus({preventScroll:true})}
    else if(x==='all')everything()
    else if(x==='here'){warming=undefined;picked=y.visit?.show??picked;show()}
    else if(x==='list'||x==='short'){whole=x==='list';again2(starting)}
    else if(x==='go')onwards()
+   else if(x==='homeagain')hosts.begin(true)
+   else if(x==='home')toNext()
    else if(is('odd')){const q=odd&&now().sudden(odd),t=q&&now().decide(q.id,n).text;odd=undefined;go(redraw);if(t)h.toast(t)}
    else if(is('session')){const d=drill(n),o=d&&y.horses.find(p=>p.id===d.h);if(!d||!o){week();return true}warming=undefined;trying=undefined;session={...d};h.store();h.prime(d.q.course,o.look%3);h.ride(d.q.course,d.q.fatigue,0)}
    else if(x==='pass'){const [,t]=homeward();go(week);if(t)h.toast(t)}
@@ -785,9 +801,9 @@ export function careerPages(h:Host){
   q.met=n;h.tell(tr`${n} of ${met.length} goals`,2)
  }})
  ui.addEventListener('input',e=>{const s=e.target as HTMLInputElement;if(s.id==='bid'){bid=+s.value;s.style.setProperty('--v',(100*(bid-+s.min)/Math.max(1,+s.max-+s.min)).toFixed(1)+'%');const b=ui.querySelector('[data-act=c-bid]');if(b)b.textContent=tr`Offer ${money(bid)}`;return}if(s.id!=='level')return;const n=dialled(s);if(ui.querySelector('#ridername'))draft.level=n;else if(state()){L.setLevel(life(),n);h.store()}})
- return {act,open,starting,after,
+ return {act,open,starting,after,word:()=>word,
   finished(r:Ride,c:Course,end:number){tired=end;return finished(r,c)??[]},
   // Time to beat in the round, for the strap.
-  target(){const t=life()?.state&&K.ticket(life()),l=life()?.state?.visit?.live;return t&&l&&t.cls.kind!=='phases'?K.chase(life().state!,t.cls,l,t.stage)?.time:undefined},
+  target(){const own=hosts.target();if(own!==undefined)return own;const t=life()?.state&&K.ticket(life()),l=life()?.state?.visit?.live;return t&&l&&t.cls.kind!=='phases'?K.chase(life().state!,t.cls,l,t.stage)?.time:undefined},
   note(){const c=h.disk().career;if(!c?.state)return tr`Start your first season`;const v=K.visiting(c);return tr`${c.state.name} · Season ${c.season}, ${(v?places[v.place].city:tr`week ${c.state.week}`)}`}}
 }

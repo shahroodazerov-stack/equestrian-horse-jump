@@ -3,7 +3,7 @@ import type {Texts} from '../text'
 export const threads:Texts={
  howhigh:[
   {lines:['{Horse} is {age}, and people will want to see {him} jump high.','What is the limit until {until}?'],answers:[
-   {say:'Nothing over {limit}.',reply:['{Limit}. I hold you to that.']},
+   {say:'Nothing over {limit}.',reply:['{Limit}, and I hold you to that.']},
    {say:'{Count} shows, no more.',reply:['Okay. I count them.']},
    {say:'I don’t want a limit.',reply:['No. That is how you break a horse.']}]},
   {lines:['I want a number from you for {horse}. {He} is {age}, the back is not finished.'],answers:[
@@ -26,6 +26,6 @@ export const threads:Texts={
    {say:'We’ll see how {he} goes.',reply:['Okay. Tell me in time, please.']}]}],
  rubberbands:[
   {lines:['You said {second} was the last one for {him}. So what was this?']},
-  {lines:['We agreed on {second}. {He}’s {age}, you know that.']},
+  {lines:['We agreed on {second}, {he}’s {age}, you know that.']},
   {lines:['You said {he} stops at the end of the year. Did I get that wrong?']}]
 }
