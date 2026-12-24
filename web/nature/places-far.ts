@@ -149,6 +149,8 @@ const macaw=(k:Kit,x:number,y:number,z:number,turn:number,e:number,kind:0|1,low:
  limb(o,[[0,0,-.18],[0,.02,0],[0,.03,.17],[0,.05,.27]],.045,.05,n,main,.03,L.plain);o.beam([0,.04,.27],[0,0,.36],.05,L.plain,face);for(const s of [-1,1]){const p=(u:number,v:number):P=>[s*u,.05+fly*u*(1-.25*u),v];o.face(p(.04,-.08),p(.04,.13),p(.28,.17),p(.28,-.12),L.plain,main);o.face(p(.28,-.12),p(.28,.17),p(.56,.08),p(.54,-.13),L.plain,kind?blue:yellow);o.face(p(.54,-.13),p(.56,.08),p(.74,-.02),p(.66,-.17),L.plain,blue);o.face([s*.035,0,-.16],[s*.004,0,-.16],[s*.006,-.03,-.78],[s*.03,-.02,-.62],L.plain,main)}})
 const parrotTree:Build=({k,low,q,at})=>{
  const g=at(0,0),t:C=[.34,.305,.25],n=low?8:14,b:P[][]=[[[0,g-.5,0],[.15,g+2.5,.1],[-.1,g+5.5,0],[.25,g+8.2,-.1],[.2,g+10.6,.1]],[[.0,g+5.4,0],[-1.2,g+6.7,.4],[-2.7,g+7.3,.7],[-4.0,g+8.4,.6]],[[.15,g+7.0,0],[1.5,g+7.9,.5],[3.1,g+8.1,.9],[4.4,g+9.0,.8]],[[.2,g+8.4,0],[-.8,g+9.7,-.6],[-1.7,g+11.4,-.8]],[[.2,g+9.2,0],[1.3,g+10.6,-.5],[1.9,g+12.2,-.3]],[[.1,g+3.6,0],[1.1,g+4.3,1.0],[1.5,g+4.7,2.0]]];limb(k,b[0],.92,.34,n,t,.22);for(const [i,r,e] of [[1,.32,.09],[2,.30,.08],[3,.22,.06],[4,.22,.05],[5,.19,.08]] as const)limb(k,b[i],r,e,max(5,n>>1),t,.18)
+ // The storm took its crown and left splinters.
+ for(let i=0;i<9;i++){const a=i/9*tau,b=a+.95,w=.35,u:P=[.2+w*sin(a),g+10.5,.1+w*cos(a)],v:P=[.2+w*sin(b),g+10.5,.1+w*cos(b)],e:P=[.2+.26*sin(a+.45),g+10.9+1.5*q()*q(),.1+.26*cos(a+.45)];k.tri(u,v,e,L.boards,t,[0,0],[.3,0],[.1,1],.9);k.tri([.2,g+10.6,.1],v,e,L.boards,[.42,.34,.22],[0,0],[.3,0],[.1,1],.8)}
  for(let i=0;i<(low?5:9);i++){const a=i/(low?5:9)*tau+.3,r=1.4+.9*q();limb(k,[[.45*sin(a),g+1.7,.45*cos(a)],[.95*sin(a),g+.6,.95*cos(a)],[r*sin(a),at(r*sin(a),r*cos(a))-.1,r*cos(a)]],.26,.14,low?5:7,t,.15)}for(const [y,a] of [[3.0,.35],[4.6,-.25],[6.6,.5]] as const){const p:P=[.05+(.84-.055*y)*sin(a),g+y,(.84-.055*y)*cos(a)];round_(k,...p,.22,.32,.12,L.plain,[.020,.015,.012],low?7:12,6)}
  const sit=(i:number,u:number):P=>{const c=b[i],j=min(c.length-2,Math.floor(u*(c.length-1))),f=u*(c.length-1)-j,rr=[.6,.22,.20,.15,.15,.14][i];return [c[j][0]+(c[j+1][0]-c[j][0])*f,c[j][1]+(c[j+1][1]-c[j][1])*f+rr*(1.05-.5*u),c[j][2]+(c[j+1][2]-c[j][2])*f]};let m=0;for(const [i,u] of [[1,.42],[1,.53],[1,.78],[1,.90],[2,.38],[2,.55],[2,.63],[2,.86],[3,.62],[3,.97],[4,.58],[4,.98],[5,.72],[5,.96]] as const){if(low&&m%2){m++;continue}const p=sit(i,u);macaw(k,p[0],p[1]+.02,p[2],(q()-.5)*1.7,1.45,(m===2||m===3||m===7||m===11?1:0),low);m++}macaw(k,.05+.68*sin(.35),g+2.75,.70*cos(.35),.35,1.4,0,low);for(const [x,y,z,a,f] of [[-5.6,9.8,1.8,1.2,.45],[-6.7,10.5,1.2,1.35,-.2],[5.2,11.6,1.0,-1.0,.5]] as const)macaw(k,x,g+y,z,a,1.6,x>0?1:0,low,f)
  // Bromeliads in the forks, creepers up the trunk.
@@ -162,21 +164,21 @@ const lookout:Build=({k,low,q,at})=>{
 }
 void lime;void oak;void grey;void white;void ivy;void round;void sqrt;type _=Lay
 export const cherry:readonly Place[]=[
- {name:'Lantern walk',part:.050,gate:6.4,room:0,build:lanternWalk,tall:3.5},
- {name:'Shrine with the rope',part:.165,off:[13,25],room:7,build:shrine,tall:6,turn:.25,path:[0,6.5]},
- {name:'Torii in the water',part:0,ford:[0,54],room:6,build:waterTorii,tall:9,far:900},
- {name:'Tea house',part:.375,off:[16,28],room:9,build:teaHouse,tall:6,turn:.35,path:[0,7.5]},
+ {name:'Lantern walk',size:1.25,part:.050,gate:6.4,room:0,build:lanternWalk,tall:3.5},
+ {name:'Shrine with the rope',size:1.35,part:.165,off:[15.5,27],room:7,build:shrine,tall:6,turn:.25,path:[0,6.5]},
+ {name:'Torii in the water',size:1.35,part:0,ford:[0,54],room:6,build:waterTorii,tall:9,far:900},
+ {name:'Tea house',size:1.3,part:.375,off:[16,28],room:9,build:teaHouse,tall:6,turn:.35,path:[0,7.5]},
  {name:'Pagoda',part:.53,great:true,off:[66,140],room:15,build:pagoda,tall:28,far:1300,path:[0,9]},
- {name:'Bell tower',part:.67,off:[14,25],room:7,build:bellTower,tall:7,far:600,path:[0,5]},
- {name:'Water mill',part:0,ford:[1,-40],bank:5.0,flow:true,room:8,build:waterMill,tall:7,far:600},
- {name:'Second lantern walk',part:.90,gate:6.4,room:0,build:lanternWalk,tall:3.5}
+ {name:'Bell tower',size:1.3,part:.67,off:[14,25],room:7,build:bellTower,tall:7,far:600,path:[0,5]},
+ {name:'Water mill',size:1.25,part:0,ford:[1,-40],bank:5.0,flow:true,turn:-.8,room:8,build:waterMill,tall:7,far:600},
+ {name:'Second lantern walk',size:1.25,part:.90,gate:6.4,room:0,build:lanternWalk,tall:3.5}
 ]
 export const deodoro:readonly Place[]=[
- {name:'Parrot tree',part:.055,off:[13,22],room:6,build:parrotTree,tall:12,far:600},
- {name:'Coffee floor',part:.17,off:[23,42],room:13,build:coffeeFloor,tall:6,far:600,turn:.2,path:[0,7]},
- {name:'Rope bridge',part:0,ford:[0,-52],across:true,room:9,build:ropeBridge,tall:9,far:800,trees:[]},
- {name:'Chapel',part:.52,great:true,off:[58,135],room:15,build:chapel,tall:14,far:1200,turn:.25,path:[0,11]},
+ {name:'Parrot tree',size:1.2,part:.055,off:[13,22],room:6,build:parrotTree,tall:12,far:600},
+ {name:'Coffee floor',size:1.1,part:.17,off:[23,42],room:13,build:coffeeFloor,tall:6,far:600,turn:.2,path:[0,7]},
+ {name:'Rope bridge',part:0,ford:[0,-52],across:true,room:9,build:ropeBridge,tall:9,far:800,trees:wide=>[-1,1].map(e=>['giant2',e*(wide+5.5),0,e<0?33:30] as const)},
+ {name:'Chapel',size:1.2,part:.52,great:true,off:[58,135],room:15,build:chapel,tall:14,far:1200,turn:.25,path:[0,11]},
  {name:'Sugar mill',part:.665,off:[24,46],room:15,build:sugarMill,tall:18,far:1000,turn:.2},
- {name:'Lookout over the river',part:0,ford:[1,-42],bank:6.5,room:6,build:lookout,tall:6},
- {name:'Second parrot tree',part:.90,off:[13,22],room:6,build:parrotTree,tall:12,far:600}
+ {name:'Lookout over the river',size:1.35,part:0,ford:[1,-42],bank:6.5,room:6,build:lookout,tall:6},
+ {name:'Second parrot tree',size:1.2,part:.90,off:[13,22],room:6,build:parrotTree,tall:12,far:600}
 ]

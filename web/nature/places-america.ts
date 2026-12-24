@@ -1,8 +1,8 @@
 // Places to ride towards in Kentucky and in the Flathead Valley.
 import {L,roof,walls,wall,pane,door,chimney,steps,type C,type P} from '../wild-houses'
 import {noise} from '../wild-relief'
-import {round_,disc,sweep} from './wings'
-import {tau,lime,pale,oak,fresh,grey,white,iron,dark,straw,gold,moss,turned,tone,put,limb,log,fern,blades,panel,oldWall,stone,wheel,cask,hull,type Build,type Place,type Lay} from './place-kit'
+import {round_,disc,sweep,soft} from './wings'
+import {tau,lime,pale,oak,fresh,grey,white,iron,dark,straw,gold,moss,turned,tone,put,limb,log,fern,blades,panel,oldWall,stone,wheel,cask,hull,type Build,type Own,type Place,type Lay} from './place-kit'
 
 const {sin,cos,PI,abs,hypot,max,min,round}=Math
 const tar:C=[.034,.032,.030],tin:C=[.15,.155,.155],rust:C=[.25,.095,.045],blue:C=[.034,.075,.23],red:C=[.42,.030,.022],cream:C=[.68,.64,.53],lodge:C=[.27,.185,.115],greyed:C=[.31,.275,.225],leafy:C=[.060,.115,.028],rock:C=[.30,.285,.25]
@@ -133,8 +133,8 @@ const hayDerrick:Build=({k,low,q,at})=>{
  const m=low?6:10,t=lodge,y=at(-3.6,0),X=-3.6;for(const z of [-1.7,1.7])log(k,[X-2.8,at(X-2.8,z)+.16,z],[X+2.8,at(X+2.8,z)+.16,z],.19,m,t);for(const x of [-2,2])log(k,[X+x,y+.42,-2.0],[X+x,y+.42,2.0],.15,m,t);limb(k,[[X,y+.4,0],[X,y+4,0],[X+.05,y+7.6,0]],.24,.18,m,t,.05);for(const [a,b] of [[-2.4,-1.6],[2.4,-1.6],[-2.4,1.6],[2.4,1.6]] as const)log(k,[X+a,y+.45,b],[X+.05*a,y+4.6,b*.05],.10,low?5:7,t)
  const tip:P=[X+6.6,y+10.9,.5],foot:P=[X-2.6,y+5.6,-.2];limb(k,[foot,[X,y+7.35,0],[X+3.4,y+9.25,.25],tip],.17,.09,m,t,.05);k.beam(tip,[X-.05,y+7.7,0],.03,L.plain,iron);k.beam(tip,[tip[0],y+7.4,tip[2]],.035,L.thatch,fresh);k.beam(foot,[X-2.4,y+.5,-.3],.03,L.thatch,fresh);k.box(tip[0],y+7.3,tip[2],.14,.24,.14,L.plain,iron);for(const e of [-1,1])for(const s of [-1,1]){k.beam([tip[0],y+7.2,tip[2]],[tip[0]+e*.95,y+6.35,tip[2]+s*.5],.022,L.thatch,fresh)}for(const s of [-.5,.5])k.beam([tip[0]-1.05,y+6.35,tip[2]+s],[tip[0]+1.05,y+6.35,tip[2]+s],.08,L.boards,fresh)
  // The stack: tall as a house, combed by the rain, propped where it leans.
- const lx=4.0,lz=.4,L_=8.6,W=4.6,H=5.4,n=low?10:20,r=low?5:10,g=at(lx,lz),f=(i:number,j:number):P=>{const a=i/n*tau,v=j/r,c=cos(a),s=sin(a),e=.62,k_=(v<.5?1+.10*sin(v*PI):(1.10-.10*(v-.5))*max(.02,1-((v-.5)*2)**2.6)**.62),b=1+.10*(noise(c*2.3+v*3,s*2.3+7)-.5);return [lx+L_/2*Math.sign(c)*abs(c)**e*(k_*.5+.5*min(1,k_*1.15))*b*(v>=1?.0:1),g-.2+H*v**.92*(1+.05*noise(c*3,s*3)),lz+W/2*Math.sign(s)*abs(s)**e*k_*b*(v>=1?0:1)]};for(let i=0;i<n;i++)for(let j=0;j<r;j++)k.face(f(i,j),f(i+1,j),f(i+1,j+1),f(i,j+1),L.thatch,mix(straw,[.36,.32,.16],.25+.55*noise(i*1.1,j*.9)),.74+.42*(j+1)/r,[i*1.2,j*.6])
- for(let i=0;i<(low?14:240);i++){const a=q()*n,b=.3+(r-1.5)*q(),p=f(Math.floor(a),Math.floor(b)),z=p[2]-lz,x=p[0]-lx,w=hypot(x/2,z)||1,o=.18+.22*q();k.tri(p,[p[0]+.05,p[1]+.05,p[2]+.05],[p[0]+x/2/w*o,p[1]-o*(.4+q()),p[2]+z/w*o],L.plain,q()<.5?straw:[.52,.43,.20],[0,0],[.1,0],[0,.3],.8+.4*q())}for(const e of [-1.4,1.5])log(k,[lx+e*1.6,at(lx+e*1.6,lz+3.6)-.2,lz+3.7],[lx+e*1.3,g+3.2,lz+W/2-.1],.075,low?4:6,t)
+ const lx=4.0,lz=.4,L_=8.6,W=4.6,H=5.4,n=low?10:20,r=low?5:10,g=at(lx,lz),f=(i:number,j:number):P=>{const a=i/n*tau,v=j/r,c=cos(a),s=sin(a),e=.62,k_=(v<.5?1+.10*sin(v*PI):(1.10-.10*(v-.5))*max(.02,1-((v-.5)*2)**2.6)**.62),b=1+.10*(noise(c*2.3+v*3,s*2.3+7)-.5);return [lx+L_/2*Math.sign(c)*abs(c)**e*(k_*.5+.5*min(1,k_*1.15))*b*(v>=1?.0:1),g-.2+H*v**.92*(1+.05*noise(c*3,s*3)),lz+W/2*Math.sign(s)*abs(s)**e*k_*b*(v>=1?0:1)]};const from=k.p.length/3;for(let i=0;i<n;i++)for(let j=0;j<r;j++)k.face(f(i,j),f(i+1,j),f(i+1,j+1),f(i,j+1),L.thatch,mix(straw,[.40,.34,.17],.35+.10*((i+j)%3)),.66+.50*(j+1)/r,[i*1.2,j*.6]);soft(k,from,.9)
+ for(let i=0;i<(low?14:560);i++){const a=q()*n,b=.3+(r-1.3)*q(),p=f(Math.floor(a),Math.floor(b)),z=p[2]-lz,x=p[0]-lx,w=hypot(x/2,z)||1,o=.18+.22*q();k.tri(p,[p[0]+.05,p[1]+.05,p[2]+.05],[p[0]+x/2/w*o,p[1]-o*(.4+q()),p[2]+z/w*o],L.plain,q()<.5?straw:[.52,.43,.20],[0,0],[.1,0],[0,.3],.8+.4*q())}for(const e of [-1.4,1.5])log(k,[lx+e*1.6,at(lx+e*1.6,lz+3.6)-.2,lz+3.7],[lx+e*1.3,g+3.2,lz+W/2-.1],.075,low?4:6,t)
  for(let i=0;i<(low?2:8);i++){const x=(q()-.5)*13,z=2.9+2*q();k.tuft(x,at(x,z)+.06,z,.42,straw,i*1.3,.3)}
 }
 // The way into the ranch: two tall posts, a beam with the year's antlers piled on it, buck-and-rail to both sides.
@@ -169,21 +169,20 @@ const oldWaggon:Build=({k,low,q,at})=>{
 void hypot;void gold;void oak;void steps;void oldWall;void sweep
 
 export const kentucky:readonly Place[]=[
- {name:'Spring house',part:.050,off:[15,26],room:7,build:springHouse,tall:5,trees:[['oak2+',-7.5,-5.5,17]],path:[0,7]},
- {name:'Tobacco barn',part:.165,off:[27,46],room:17,build:tobaccoBarn,tall:12,far:800,turn:.42,path:[0,13]},
- {name:'Covered bridge',part:0,ford:[0,-60],across:true,room:15,build:coveredBridge,tall:7,far:700},
- {name:'Gate with four boards',part:.375,gate:7,room:0,build:boardGate,tall:4},
- {name:'House with the columns',part:.52,great:true,off:[78,150],room:27,build:columnHouse,tall:15,far:1200,path:[0,15],trees:[-1,1].flatMap(e=>[30,44,58].map((z,i)=>[i%2?'oak1+':'oak0+',e*13.5,z,15.5] as Own))},
- {name:'Wind pump',part:.66,off:[17,30],room:8,build:windPump,tall:12,far:700},
- {name:'Second gate',part:.885,gate:7,room:0,build:boardGate,tall:4}
+ {name:'Spring house',size:1.35,part:.050,off:[15,26],room:7,build:springHouse,tall:5,trees:[['oak2+',-7.5,-5.5,17]],path:[0,7]},
+ {name:'Tobacco barn',size:1.15,part:.165,off:[27,46],room:17,build:tobaccoBarn,tall:12,far:800,turn:.42,path:[0,13]},
+ {name:'Covered bridge',part:0,ford:[0,46],across:true,room:15,build:coveredBridge,tall:7,far:700},
+ {name:'Gate with four boards',size:1.25,part:.375,gate:7,room:0,build:boardGate,tall:4},
+ {name:'House with the columns',size:1.25,part:.52,great:true,off:[66,115],room:21,build:columnHouse,tall:15,far:1200,path:[0,15],trees:[-1,1].flatMap(e=>[-2,13,27,41].map((z,i)=>[i%2?'oak1+':'oak0+',e*(24+(i===0?1:0)-i*.8),z,16.5] as Own))},
+ {name:'Wind pump',size:1.25,part:.66,off:[17,30],room:8,build:windPump,tall:12,far:700},
+ {name:'Second gate',size:1.25,part:.885,gate:7,room:0,build:boardGate,tall:4}
 ]
 export const flathead:readonly Place[]=[
- {name:'Gate with antlers',part:.052,gate:7,room:0,build:antlerGate,tall:7,far:600},
- {name:'Old waggon',part:.155,off:[11,19],room:6,build:oldWaggon,tall:3.5,turn:.5},
- {name:'Canoe and camp',part:0,ford:[0,34],bank:4,room:9,build:canoeCamp,tall:3},
- {name:'Hay derrick',part:.39,off:[17,32],room:11,build:hayDerrick,tall:11,far:700,turn:.25},
- {name:'Fire lookout',part:.545,great:true,off:[60,150],room:13,build:fireLookout,tall:19,far:1200},
- {name:'Cabin under turf',part:.68,off:[19,34],room:11,build:logCabin,tall:5.5,far:600,turn:.35,path:[0,7],smoke:[-4.5,5.3,-.2]},
- {name:'Wind pump',part:.90,off:[17,30],room:8,build:windPump,tall:12,far:700}
+ {name:'Gate with antlers',size:1.12,part:.052,gate:7,room:0,build:antlerGate,tall:7,far:600},
+ {name:'Old waggon',size:1.5,part:.155,off:[11,19],room:6,build:oldWaggon,tall:3.5,turn:.5},
+ {name:'Canoe and camp',size:1.4,part:0,ford:[0,34],bank:4,room:9,build:canoeCamp,tall:3},
+ {name:'Hay derrick',size:1.2,part:.39,off:[17,32],room:11,build:hayDerrick,tall:11,far:700,turn:.25},
+ {name:'Fire lookout',size:1.15,part:.545,great:true,off:[60,150],room:13,build:fireLookout,tall:19,far:1200},
+ {name:'Cabin under turf',size:1.3,part:.68,off:[19,34],room:11,build:logCabin,tall:5.5,far:600,turn:.35,path:[0,7],smoke:[-4.5,5.3,-.2]},
+ {name:'Wind pump',size:1.25,part:.90,off:[17,30],room:8,build:windPump,tall:12,far:700}
 ]
-type Own=NonNullable<Place['trees']>[number]

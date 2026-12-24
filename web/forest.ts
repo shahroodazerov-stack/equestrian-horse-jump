@@ -119,7 +119,7 @@ const placing=(roof:boolean,depth:boolean,sides:number)=>{const wide=sides>6?4:3
 `}
 export type Look={tint?:(p:Plant)=>T.Color,name:string}
 // Garden shrubs were scanned in a wet spring. Bring them to high summer.
-const season:Record<string,[number,number,number]>={birch0:[.80,.72,1.02],bush0:[.70,.56,.74],bush1:[.74,.76,.72],banana0:[.66,.74,.62],banana1:[.62,.72,.60],treefern0:[.80,.84,.72],'beech0+':[.23,.52,.85],'beech1+':[.36,.80,1],'spruce1!':[1.02,1.0,.80],bamboo0:[.44,.53,.60],giant2:[.80,.98,.66],giant3:[.80,.98,.66],'giant3!':[1.30,1.14,.62],giant4:[.80,.98,.70],'giant4!':[1.22,1.22,.70],olive2:[.94,1.0,.80],olive3:[.95,1.0,.82],'maple1!':[.80,.40,.92],'oak0!':[.62,.44,.90],'oak0+':[.29,.53,.80],'maple0+':[.29,1.05,1.2],'birch0!':[2.5,1.5,.42],thicket0:[.72,.86,.72],thicket1:[.70,.86,.70],giant0:[.84,.94,.84],giant1:[.80,.92,.80]}
+const season:Record<string,[number,number,number]>={birch0:[.80,.72,1.02],bush0:[.70,.56,.74],bush1:[.74,.76,.72],banana0:[.66,.74,.62],banana1:[.62,.72,.60],treefern0:[.80,.84,.72],'beech0+':[.23,.52,.85],'beech1+':[.36,.80,1],'spruce1+':[1.75,1.95,.95],'spruce1!':[1.02,1.0,.80],bamboo0:[.44,.53,.60],giant2:[.80,.98,.66],giant3:[.80,.98,.66],'giant3!':[1.30,1.14,.62],giant4:[.80,.98,.70],'giant4!':[1.22,1.22,.70],olive2:[.94,1.0,.80],olive3:[.95,1.0,.82],'maple1!':[.80,.40,.92],'oak0!':[.62,.44,.90],'oak0+':[.29,.53,.80],'maple0+':[.29,1.05,1.2],'birch0!':[2.5,1.5,.42],thicket0:[.72,.86,.72],thicket1:[.70,.86,.70],giant0:[.84,.94,.84],giant1:[.80,.92,.80]}
 // Plants that never grow into trees, in metres.
 const tallest:Record<string,number>={banana0:5.6,banana1:6.4,treefern0:5.2,flower0:2.6,flower1:2.8,flower2:2.2}
 type Stand={name:string,place:T.InstancedBufferAttribute,shape:T.InstancedBufferAttribute,dye:T.InstancedBufferAttribute,geometries:T.InstancedBufferGeometry[],meshes:T.Mesh[],e:Entry,reach?:T.IUniform<number>}
@@ -148,7 +148,7 @@ export function forest(sc:T.Scene,plan:readonly Plant[],site:number|string,field
  look={...look,tint:p=>(base?base(p):new T.Color(1,1,1)).multiplyScalar(under.get(p)??1)}
  const sets=cast(plan,site,field),made=plant(sc,new Map([...sets].map(([name,trees])=>[name,trees.length])),look,true)
  for(const [name,s] of made.stands)stand(s,sets.get(name)!,look)
- const close=nearTrees(made.group,[...made.stands.values()].filter(s=>built.test(s.name)).map(s=>({name:s.name.replace('!',''),place:s.place,shape:s.shape,dye:s.dye,metres:s.e.metres[0],top:s.e.top,reach:s.reach!,through:lit(s.name)})),made.breeze)
+ const close=nearTrees(made.group,[...made.stands.values()].filter(s=>built.test(s.name)).map(s=>({name:s.name.replace(s.name==='spruce1+'?'+':'!',''),place:s.place,shape:s.shape,dye:s.dye,metres:s.e.metres[0],top:s.e.top,reach:s.reach!,through:lit(s.name)})),made.breeze)
  // The crowns seen from above are for the high cameras. From the saddle no tree needs one, so they are not drawn.
  const tops=[...made.stands.values()].map(s=>({s,low:sets.get(s.name)!.reduce((m,p)=>Math.min(m,p.y+p.h*.5),Infinity)}))
  made.group.userData.close=(camera:T.Camera,limit:number,most:number)=>{

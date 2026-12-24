@@ -237,12 +237,12 @@ const levelAt=(r:Relief,x:number,v:number)=>r.level[min(r.h.length-1,max(0,round
 // Looks for the ground that suits a place: dry, level, sixty metres of riding away from every fence, clear of
 // everything that stands already, and where a rider sees it coming ahead of him, not when he is abreast of it.
 export function standOf(r:Relief,p:Place,keep:readonly Spot[],w=measured(r)):Stood|undefined{
- const {c}=r,q=rand(round(p.part*997)+p.name.length*131+7),want=p.part*w.total,turn=p.turn??0,face=(x:number,v:number,e:{x:number,v:number})=>Math.atan2(e.x-x,-(e.v-v))
+ const {c}=r,room=p.room*(p.size??1),q=rand(round(p.part*997)+p.name.length*131+7),want=p.part*w.total,turn=p.turn??0,face=(x:number,v:number,e:{x:number,v:number})=>Math.atan2(e.x-x,-(e.v-v))
  if(p.ford){
   const {f,r:river,l}=riverOf(c)!,[which,along_]=p.ford,sg=which?1:-1,cross=sg*f.half;void l
   for(let i=0;i<14;i++){
    const s=cross+along_+Math.sign(along_)*3*i,mid=river.centre(s),wide=river.wide(s);let t=mid,turned_=0;if(p.bank!==undefined){const far=which?-1:1;t=mid+far*(wide+p.bank)}
-   const [x,v]=f.at(s,t);if(r.near(x,v)<p.room+7||keep.some(k=>hypot(k.x-x,k.v-v)<k.r+p.room*.4))continue
+   const [x,v]=f.at(s,t);if(r.near(x,v)<room+7||keep.some(k=>hypot(k.x-x,k.v-v)<k.r+room*.4))continue
    // The rider comes down to the ford and has it ahead of him.
    let k=0,best=1e9;const [a,b]=f.at(cross,0);c.route.forEach((o,i)=>{const e=(o[0]-a)**2+(o[1]-b)**2;if(e<best){best=e;k=i}});const eye=along(c.route,max(0,w.m[k]-78))
    if(p.across){const e=-Math.sign(along_)||1;turned_=Math.atan2(e*f.e[0],-e*f.e[1])}
@@ -259,8 +259,8 @@ export function standOf(r:Relief,p:Place,keep:readonly Spot[],w=measured(r)):Sto
  const [o0,o1]=p.off??[12,30],eyes=p.great?[280,220,160,110,70]:[125,95,68];let best=-1e9,found:Stood|undefined
  for(let i=0;i<(p.great?2600:1700);i++){
   const reach=p.great?190:85,s=max(60,min(w.total-30,want+(q()*2-1)*reach)),side=q()<.5?-1:1,off=o0+(o1-o0)*q()**1.4,o=along(c.route,s),x=o.x+o.d[1]*side*off,v=o.v-o.d[0]*side*off,free=w.free(s)
-  const d=r.near(x,v);if(d<max(o0*.86,p.room*.82+6.6)||free<44&&d<44||keep.some(k=>hypot(k.x-x,k.v-v)<k.r+p.room*.72))continue
-  const y=r.height(x,v);let lo=y,hi=y,wet=false;for(const m of [.45,.85])for(let j=0;j<8;j++){const a=j*PI/4,X=x+cos(a)*p.room*m,V=v+sin(a)*p.room*m,h=r.height(X,V);lo=min(lo,h);hi=max(hi,h);if(h<levelAt(r,X,V)+.45)wet=true}if(wet||hi-lo>(p.great?6.5:3.4))continue
+  const d=r.near(x,v);if(d<max(o0*.86,room*.82+6.6)||free<44&&d<44||keep.some(k=>hypot(k.x-x,k.v-v)<k.r+room*.72))continue
+  const y=r.height(x,v);let lo=y,hi=y,wet=false;for(const m of [.45,.85])for(let j=0;j<8;j++){const a=j*PI/4,X=x+cos(a)*room*m,V=v+sin(a)*room*m,h=r.height(X,V);lo=min(lo,h);hi=max(hi,h);if(h<levelAt(r,X,V)+.45)wet=true}if(wet||hi-lo>(p.great?6.5:3.4))continue
   // What the rider sees of it on the way: ahead, a little to one side, no hill between.
   let seen=0;for(const back of eyes){const e=along(c.route,max(0,s-back)),eye=r.height(e.x,e.v)+2.6,dx=x-e.x,dv=v-e.v,l=hypot(dx,dv),a=abs(Math.atan2(dx*e.d[1]-dv*e.d[0],dx*e.d[0]+dv*e.d[1]));let hid=0;for(let j=1;j<9;j++)hid=max(hid,r.height(e.x+dx*j/9,e.v+dv*j/9)-(eye+(y+1-eye)*j/9));seen+=(a>.66?0:1-max(0,a-.34)*1.6-max(0,.09-a)*5)*max(0,1-hid*.35);void l}
   const e=along(c.route,max(0,s-(p.great?170:85))),g=seen*(p.great?2.2:3)/eyes.length*3-(hi-lo)*(p.great?.55:.95)-max(0,62-free)*.09-abs(s-want)/reach*.8+(p.great?min(9,y-r.height(e.x,e.v))*.30-hypot(x-e.x,v-e.v)*.004:-off*.03)
@@ -275,13 +275,16 @@ export const footpaths=new WeakMap<Relief,{x:number,v:number}[][]>()
 export function park(root:T.Object3D,r:Relief,keep:Spot[],solid:{x:number,z:number,w:number,h:number}[],trees:{kind:'olive'|'pine'|'cypress'|'palm'|'scrub',x:number,v:number,h:number,name?:string}[],low:boolean){
  const {c}=r;let skin:T.Material|undefined;const placed:Stood[]=[]
  // `y0` is the height of the ground at the place. The mesh stands on it, so that rain and splash find the foot of its walls.
- const raise=(m:Mark|Place,x:number,v:number,face:number,q:()=>number)=>{
-  const cs=cos(face),sn=sin(face),y0=r.height(x,v),k=new Kit(),rv=riverOf(c)!,[s]=rv.f.local(x,v);k.far=low;const world=(a:number,b:number)=>[x+a*cs+b*sn,v+a*sn-b*cs] as const
-  m.build({k,low,q,at:(a,b)=>r.height(...world(a,b))-y0,water:rv.l.strand?0:rv.r.level(s)-y0,wide:rv.l.strand?0:rv.r.wide(s)})
-  for(let i=0;i<k.p.length;i+=3){const a=k.p[i],b=k.p[i+2],e=k.n[i],f=k.n[i+2];k.p[i]=x+a*cs+b*sn;k.p[i+2]=-v-a*sn+b*cs;k.n[i]=e*cs+f*sn;k.n[i+2]=-e*sn+f*cs}
-  const g=k.geometry(),mesh=new T.Mesh(g,skin??=houseMaterial(.25));mesh.position.y=y0;mesh.name='Park · '+m.name;mesh.castShadow=mesh.receiveShadow=true;g.computeBoundingSphere();mesh.userData.far=(m.far??420)*(low?.6:1);root.add(mesh)
-  if(m.room){keep.push({x,v,r:m.room});solid.push({x,z:-v,w:m.room*.8,h:m.tall*.6})}
-  return {world,y0}
+ // From afar a plainer build of the same place is drawn, the one that Performance always has.
+ const raise=(m:Mark|Place,x:number,v:number,face:number,q:()=>number,again?:()=>number)=>{
+  const z_=(m as Place).size??1,cs=cos(face),sn=sin(face),y0=r.height(x,v),rv=riverOf(c)!,[s]=rv.f.local(x,v),world=(a:number,b:number)=>[x+(a*cs+b*sn)*z_,v+(a*sn-b*cs)*z_] as const
+  const made=(low:boolean,q:()=>number)=>{
+  const k=new Kit();k.far=low;m.build({k,low,q,at:(a,b)=>(r.height(...world(a,b))-y0)/z_,water:rv.l.strand?0:(rv.r.level(s)-y0)/z_,wide:rv.l.strand?0:rv.r.wide(s)/z_})
+  for(let i=0;i<k.p.length;i+=3){const a=k.p[i]*z_,b=k.p[i+2]*z_,e=k.n[i],f=k.n[i+2];k.p[i]=x+a*cs+b*sn;k.p[i+1]*=z_;k.p[i+2]=-v-a*sn+b*cs;k.n[i]=e*cs+f*sn;k.n[i+2]=-e*sn+f*cs}
+  const g=k.geometry(),mesh=new T.Mesh(g,skin??=houseMaterial(.25));mesh.position.y=y0;mesh.name='Park · '+m.name;mesh.castShadow=mesh.receiveShadow=true;g.computeBoundingSphere();mesh.userData.far=m.far??420;root.add(mesh);return mesh}
+  const fine=made(low,q);if(low)fine.userData.far*=.6;else if(again){const far=made(true,again),near=125+2*m.tall*z_;far.name+=' · afar';far.castShadow=false;far.userData.instead=fine;fine.userData.far=Math.min(near,far.userData.far)}
+  if(m.room){keep.push({x,v,r:m.room*z_});solid.push({x,z:-v,w:m.room*z_*.8,h:m.tall*z_*.6})}
+  return {world,y0,z_}
  }
  const flank=(o:{x:number,v:number,d:readonly [number,number]})=>{for(const e of [-1,1])for(let a=8;a<40;a+=5)keep.push({x:o.x+o.d[1]*e*a,v:o.v-o.d[0]*e*a,r:4.5})}
  // Between the ride and a place the woods stay open, so that it can be seen for longer than a moment.
@@ -306,9 +309,9 @@ export function park(root:T.Object3D,r:Relief,keep:Spot[],solid:{x:number,z:numb
  const w=measured(r),paths:{x:number,v:number}[][]=[],rank=(p:Place)=>p.great?0:p.ford?1:p.gate?2:3
  for(const p of [...list].sort((a,b)=>rank(a)-rank(b)||a.part-b.part)){
   const at=standOf(r,p,keep,w);if(!at)continue
-  const {x,v,face,s}=at,{world,y0}=raise(p,x,v,face,rand(round(p.part*7919)+p.name.length*37+3));placed.push(at)
+  const {x,v,face,s}=at,seed=round(p.part*7919)+p.name.length*37+3,{world,y0,z_}=raise(p,x,v,face,rand(seed),rand(seed));placed.push(at)
   if(p.gate){flank(along(c.route,s));continue}
-  for(const [name,a,b,h] of p.trees??[]){const [X,V]=world(a,b);if(r.near(X,V)>8.5&&r.height(X,V)>levelAt(r,X,V)+.4){trees.push({kind:name.startsWith('cypress')?'cypress':'olive',x:X,v:V,h,name});keep.push({x:X,v:V,r:2})}}
+  for(const [name,a,b,h] of (typeof p.trees==='function'?p.trees(riverOf(c)!.r.wide(riverOf(c)!.f.local(x,v)[0])/z_):p.trees)??[]){const [X,V]=world(a,b);if(r.near(X,V)>8.5&&r.height(X,V)>levelAt(r,X,V)+.4){trees.push({kind:name.startsWith('cypress')?'cypress':'olive',x:X,v:V,h,name});keep.push({x:X,v:V,r:2})}}
   if(p.ford)for(const back of [35,75,115])open(x,v,along(c.route,max(0,s-back)),false);else for(const back of p.great?[70,120,170,225]:[70,105])open(x,v,along(c.route,max(0,s-back)),!!p.great)
   if(p.path){
    // It leaves the ride a little before the place and comes to the door in one easy curve.
@@ -316,7 +319,7 @@ export function park(root:T.Object3D,r:Relief,keep:Spot[],solid:{x:number,z:numb
    for(let i=0;i<=n;i++){const u=i/n,z=1-u,c1=[X+(dx-X)*l*.38,V+(dv-V)*l*.38],c2=[a[0]-o.d[0]*l*.28+(X-a[0])*.30,a[1]-o.d[1]*l*.28+(V-a[1])*.30],f=(j:0|1)=>z**3*[X,V][j]+3*z*z*u*c1[j]+3*z*u*u*c2[j]+u**3*a[j],y=.7*(noise(i*.21+p.part*50,3)-.5);line.push({x:f(0)+y,v:f(1)-y})}
    if(l<130){paths.push(line);for(let i=2;i<line.length;i+=3)keep.push({x:line[i].x,v:line[i].v,r:2.2})}
   }
-  if(p.smoke&&!low){const [X,V]=world(p.smoke[0],p.smoke[2]);smoke(root,X,y0+p.smoke[1],-V,p.name)}
+  if(p.smoke&&!low){const [X,V]=world(p.smoke[0],p.smoke[2]);smoke(root,X,y0+p.smoke[1]*z_,-V,p.name)}
  }
  footpaths.set(r,paths);stood.set(r,placed);return placed
 }

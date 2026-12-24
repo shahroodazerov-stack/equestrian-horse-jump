@@ -17,6 +17,8 @@ export type Own=readonly [name:string,x:number,z:number,h:number]
 export type Mark={name:string,at:number,side:number,turn?:number,room:number,build:Build,gate?:number,tree?:number,far?:number,tall:number,look?:boolean}
 // The same for a course whose fences may move: where in the ride (0 to 1), how far from the line, or which water.
 export type Place={name:string,part:number,room:number,build:Build,tall:number,far?:number,turn?:number,
+ // How much larger than life it is built. A house at its true size looks like a toy beside a horse at a gallop.
+ size?:number,
  // From the line to the middle of the place, in metres, nearest and farthest.
  off?:readonly [number,number],
  // It stands across the ride, this many metres free to each side.
@@ -27,7 +29,7 @@ export type Place={name:string,part:number,room:number,build:Build,tall:number,f
  ford?:readonly [which:0|1,along:number],bank?:number,
  // It spans the river, or it stands with its left side to the stream.
  across?:true,flow?:true,
- trees?:readonly Own[],
+ trees?:readonly Own[]|((wide:number)=>readonly Own[]),
  // A path from here (in the place itself) to the ride.
  path?:readonly [number,number],smoke?:P}
 export const turned=(k:Kit,x:number,z:number,rows:readonly (readonly [number,number])[],n:number,l:number,t:C,edge=.62)=>{const from=k.p.length/3;lathe(k,x,z,rows,n,l,t);soft(k,from,edge)}

@@ -75,7 +75,8 @@ const lochBoat:Build=({k,low,q,at})=>{
 }
 // The cairn where the path goes over. Whoever passes adds a stone.
 const cairn:Build=({k,low,q,at})=>{
- const m=low?8:15,H=2.9;for(let j=0;j<m;j++){const v=j/m,r=1.28*(1-v**1.25*.80),n=max(1,round(r*(low?5:8.5)));for(let i=0;i<n;i++){const a=(i+.5*(j%2)+.3*(q()-.5))/n*tau,s=(low?.70:.44)*(.85+.4*q());stone(k,r*.80*sin(a),v*H-.06,r*.80*cos(a),s*1.25,H/m*1.28,s*.9,mix3(schist,mix3(granite,lichen,q()),.25+.6*q()),i*1.9+j*3.1,a+.5*(q()-.5),0,5)}}turned(k,0,0,[[1.0,-.2],[.94,H*.3],[.62,H*.7],[.24,H*.98],[.02,H]],7,L.rubble,tone(schist,.40));stone(k,0,H-.05,0,.34,.78,.24,lichen,7,.4,.05,6)
+ // Flat stones laid by hands that were cold: wide ones low down, none like the next, no course level.
+ const m=low?8:17,H=2.9;for(let j=0;j<m;j++){const v=j/m,r=1.24*(1-v**1.15*.80)+.05*(q()-.5);let a=q()*tau;const end=a+tau;while(a<end){const s=(low?.62:.30)+(low?.2:.46)*q()*q(),w=s*(1.15+.5*q()),h=(H/m)*(.95+.75*q());a+=w*.5/max(.2,r);if(a-end>-.2*w/max(.2,r)&&r>.4)break;stone(k,(r-.17)*sin(a),v*H-.07+.07*(q()-.5),(r-.17)*cos(a),w,h,.42+.22*q(),mix3(schist,mix3(granite,lichen,.6*q()),.3+.4*q()),a*3.7+j*3.1,a+.35*(q()-.5),.25*(q()-.5),q()<.5?6:7);a+=w*.47/max(.2,r)}}turned(k,0,0,[[1.0,-.2],[.94,H*.3],[.62,H*.7],[.24,H*.98],[.02,H]],7,L.rubble,tone(schist,.40));stone(k,0,H-.05,0,.34,.78,.24,lichen,7,.4,.05,6)
  for(let i=0;i<(low?4:20);i++){const a=q()*tau,r=1.4+1.1*q();stone(k,r*sin(a),at(r*sin(a),r*cos(a))-.07,r*cos(a),.35+.3*q(),.22+.2*q(),.30+.2*q(),mix3(schist,granite,q()),i*2.7,q()*6,0,5)}for(let i=0;i<(low?0:9);i++){const a=q()*tau,r=1.5+1.2*q();k.tuft(r*sin(a),at(r*sin(a),r*cos(a))+.13,r*cos(a),.27,[.27,.085,.21],i*1.7,.7)}
 }
 // Round fold of dry stone, a rowan by its gap.
@@ -156,20 +157,20 @@ const wineCart:Build=({k,low,q,at})=>{
  for(let i=0;i<(low?0:22);i++){const x=(q()-.5)*5,z=(q()<.5?-1:1)*(.9+.4*q());blades(k,x,at(x,z)-.04,z,.5,[.36,.30,.12],q,7)}
 }
 export const highlands:readonly Place[]=[
- {name:'Cairn',part:.052,off:[9.5,14],room:4,build:cairn,tall:3.5},
- {name:'Stone circle',part:.16,off:[21,40],room:12,build:stoneCircle,tall:4,far:600},
- {name:'Drovers’ bridge',part:0,ford:[0,-58],across:true,room:12,build:packBridge,tall:4,far:600},
- {name:'Ruined tower',part:.36,great:true,off:[62,135],room:16,build:ruinedTower,tall:18,far:1200,path:[1,11]},
- {name:'Fold of dry stone',part:.505,off:[15,24],room:8,build:fank,tall:2,trees:[['birch1',-6.6,-2.8,9.5]]},
- {name:'Croft with peat smoke',part:.64,off:[24,42],room:12,build:blackhouse,tall:5,far:700,turn:.4,path:[-.5,6],smoke:[1.9,4.05,0]},
- {name:'Boat on the shingle',part:0,ford:[1,-36],bank:4.6,room:7,build:lochBoat,tall:1.5},
- {name:'Second cairn',part:.90,off:[9.5,15],room:4,build:cairn,tall:3.5}
+ {name:'Cairn',size:1.45,part:.052,off:[9.5,14],room:4,build:cairn,tall:3.5},
+ {name:'Stone circle',size:1.3,part:.16,off:[21,40],room:12,build:stoneCircle,tall:4,far:600},
+ {name:'Drovers’ bridge',part:0,ford:[0,44],across:true,room:12,build:packBridge,tall:4,far:600},
+ {name:'Ruined tower',size:1.2,part:.36,great:true,off:[62,135],room:16,build:ruinedTower,tall:18,far:1200,path:[1,11]},
+ {name:'Fold of dry stone',size:1.2,part:.505,off:[15,24],room:8,build:fank,tall:2,trees:[['birch1',-6.6,-2.8,9.5]]},
+ {name:'Croft with peat smoke',size:1.25,part:.64,off:[24,42],room:12,build:blackhouse,tall:5,far:700,turn:.4,path:[-.5,6],smoke:[1.9,4.05,0]},
+ {name:'Boat on the shingle',size:1.5,part:0,ford:[1,-36],bank:4.6,room:7,build:lochBoat,tall:1.5},
+ {name:'Second cairn',size:1.45,part:.90,off:[9.5,15],room:4,build:cairn,tall:3.5}
 ]
 export const castelli:readonly Place[]=[
- {name:'Pergola',part:.050,off:[14,24],room:8,build:pergola,tall:4,turn:.3},
- {name:'Tomb with pines',part:.165,off:[34,66],room:14,build:tomb,tall:12,far:900,turn:.3,trees:[['stone2',-12,-4,15],['stone2',10.5,-9,16.5],['stone3',-7.5,-12,12.5]],path:[0,9]},
- {name:'Well',part:.375,off:[10.5,17],room:5,build:well,tall:4,trees:[['cypress2',-3.8,-4.4,12.5]]},
+ {name:'Pergola',size:1.3,part:.050,off:[14,24],room:8,build:pergola,tall:4,turn:.3},
+ {name:'Tomb with pines',size:1.15,part:.165,off:[34,66],room:14,build:tomb,tall:12,far:900,turn:.3,trees:[['stone2',-12,-4,15],['stone2',10.5,-9,16.5],['stone3',-7.5,-12,12.5]],path:[0,9]},
+ {name:'Well',size:1.5,part:.375,off:[10.5,17],room:5,build:well,tall:4,trees:[['cypress2',-3.8,-4.4,12.5]]},
  {name:'Aqueduct',part:.52,great:true,off:[72,150],room:27,build:aqueduct,tall:17,far:1300,turn:.30},
- {name:'Farm with the dovecote',part:.665,off:[36,66],room:15,build:casale,tall:13,far:900,turn:.35,path:[4,8],trees:[['cypress2',-10.5,1.5,14],['cypress2',-12.6,3.4,12.5],['cypress3',11,2,12]]},
- {name:'Cart with barrels',part:.90,off:[10.5,17],room:6,build:wineCart,tall:2.6,turn:.6}
+ {name:'Farm with the dovecote',size:1.2,part:.665,off:[36,66],room:15,build:casale,tall:13,far:900,turn:.35,path:[4,8],trees:[['cypress2',-10.5,1.5,14],['cypress2',-12.6,3.4,12.5],['cypress3',11,2,12]]},
+ {name:'Cart with barrels',size:1.5,part:.90,off:[10.5,17],room:6,build:wineCart,tall:2.6,turn:.6}
 ]

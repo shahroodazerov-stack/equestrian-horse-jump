@@ -77,10 +77,13 @@ export const planters:Record<string,(s:Site)=>readonly [string,number]>={
   return deal(q(),['cherry0',.44,9.2],['cherry1',.46,10.4],['cherry2',.04,8],['spruce1!',.06,20])
  },
  // Flathead: spruce to the ground where it stands free or at the edge, bare below and narrow inside the wood.
+ // Aspens stand before it in clones, all of one age and one green, and larch in lighter flames between the spruces.
  alps:({x,v,edge,crest,d,q})=>{
+  if(d<170&&noise(x*.026+11,v*.026+83)*.72+noise(x*.09+4,v*.09+7)*.28-.05*smooth(60,170,d)>.60)return deal(q(),['birch1+',.62,13.5],['birch2+',.38,10.5])
+  if(noise(x*.022+91,v*.022+13)*.7+noise(x*.08,v*.08+21)*.3>.60)return deal(q(),['spruce1+',.58,20],['spruce0',.42,17])
   if(noise(x*.02+31,v*.02+47)*.7+noise(x*.07,v*.07)*.3+.05*clip(crest)>.66)return deal(q(),['pine1',.7,19],['pine2',.3,15])
-  if(edge<.55||d<46)return deal(q(),['spruce0',.76,17.5],['spruce1',.14,19],['birch0',.10,11])
-  return deal(q(),['spruce1',.62,22],['spruce0',.35,18.5],['birch0',.03,11])
+  if(edge<.55||d<46)return deal(q(),['spruce0',.76,17.5],['spruce1',.12,19],['spruce1+',.12,18])
+  return deal(q(),['spruce1',.60,22],['spruce0',.30,18.5],['spruce1+',.10,20])
  },
  // Holkham: Corsican pines planted behind the dunes to hold the sand, a dark wall towards the land, birch at its foot.
  shore:({edge,d,q})=>edge<.35?deal(q(),['pine2',.62,10.5],['birch2',.22,8],['pine1',.16,14]):deal(q(),['pine1',.66,19.5],['pine2',.30,14.5],['birch2',.04,d>200?11:9]),
@@ -103,20 +106,26 @@ export const planters:Record<string,(s:Site)=>readonly [string,number]>={
   if(edge<.40)return deal(q(),['giant4',.42,12],['giant4!',.16,10],['giant3',.20,22],['palm3',.16,13],['giant2',.06,31])
   return old>.56?deal(q(),['giant2',.22,33],['giant3',.18,25],['giant4',.44,13.5],['giant4!',.10,12],['palm3',.06,13]):deal(q(),['giant4',.50,13.5],['giant4!',.16,12],['giant3',.18,25],['giant3!',.07,22],['palm3',.09,14])
  },
+ // The Bluegrass: bur oaks two hundred years old alone in the pasture, sugar maples in stands behind them, a white-limbed sycamore where the ground falls to the creek.
+ bluegrass:({x,v,edge,crest,d,q})=>{
+  if(edge<.46||d<42)return deal(q(),['oak0+',.52,17.5],['oak1+',.26,18.5],['oak2+',.10,12.5],['maple3+',.12,20])
+  if(noise(x*.018+27,v*.018+5)*.7+noise(x*.06+2,v*.06)*.3-.04*clip(crest)>.52)return deal(q(),['maple1+',.44,17.5],['maple0+',.30,15],['maple2+',.14,12],['oak1+',.12,18])
+  return deal(q(),['oak0+',.30,16.5],['oak1+',.28,18],['maple3+',.18,21],['oak2+',.12,12.5],['maple1+',.12,16])
+ },
  // The last of the old pine wood of the Highlands, birch along the burns and in the hollows.
- heather:({x,v,edge,slope,crest,q})=>noise(x*.016+7,v*.016+3)*.7+noise(x*.05,v*.05)*.3+.05*clip(crest)-.10*slope+.06*edge>.50?deal(q(),['pine1',.52,16.5],['pine2',.40,13.5],['birch2',.08,9]):deal(q(),['birch1',.44,11.5],['birch2',.42,9],['pine2',.14,12])
+ heather:({x,v,edge,slope,crest,d,q})=>noise(x*.016+7,v*.016+3)*.7+noise(x*.05,v*.05)*.3+.05*clip(crest)-.10*slope+.06*edge>.50?deal(q(),['pine3',d<170?.58:.42,17],['pine4',.34,13],['pine1',d<170?0:.18,16.5],['birch2',.06,9]):deal(q(),['birch1',.36,11.5],['birch2',.32,9],['birch1+',.18,10.5],['pine4',.14,12.5])
 }
 // How much room a tree keeps for itself, in metres from its trunk. Without it the crowns of a wood run into one hedge.
-const room:Record<string,(n:string)=>number>={blossom:n=>n.startsWith('cherry')?3.7:n.startsWith('bamboo')?.9:2.1,alps:n=>n==='spruce0'?2.5:1.9,jungle:n=>n.startsWith('giant4')?2.3:n.startsWith('giant')?4.4:1.5,lavender:n=>n.startsWith('stone')?3.9:n.startsWith('olive')?2.9:n.startsWith('cypress')?1.35:2.6}
+const room:Record<string,(n:string)=>number>={blossom:n=>n.startsWith('cherry')?3.7:n.startsWith('bamboo')?.9:2.1,alps:n=>n==='spruce0'?2.5:n.startsWith('birch')?1.25:1.9,heather:n=>n.startsWith('pine')?2.3:1.4,bluegrass:n=>n==='oak2+'||n==='maple2+'?4:5.4,jungle:n=>n.startsWith('giant4')?2.3:n.startsWith('giant')?4.4:1.5,lavender:n=>n.startsWith('stone')?3.9:n.startsWith('olive')?2.9:n.startsWith('cypress')?1.35:2.6}
 // Trees along the water.
-const banks:Record<string,readonly (readonly [string,number,number])[]>={autumn:[['birch1',.45,14],['oak1+',.2,15],['birch2',.2,11.5],['maple1!',.15,14]],blossom:[['cherry2',.36,8.2],['cherry0',.40,8.8],['cherry1',.24,9.6]]}
+const banks:Record<string,readonly (readonly [string,number,number])[]>={autumn:[['birch1',.45,14],['oak1+',.2,15],['birch2',.2,11.5],['maple1!',.15,14]],bluegrass:[['maple3+',.66,20],['oak1+',.20,16],['maple0+',.14,14]],heather:[['birch1',.46,10.5],['birch2',.36,8.5],['birch1+',.18,10]],alps:[['birch1+',.55,13],['birch2+',.30,10],['spruce0',.15,14]],blossom:[['cherry2',.36,8.2],['cherry0',.40,8.8],['cherry1',.24,9.6]]}
 // One old tree alone on a rise, seen from the ride a hundred metres before: where along the route (0..1), which side.
 const lone:Record<string,{name:string,h:number,at:readonly number[],clear?:number}>={jungle:{name:'giant2',h:37,at:[.06,.20,.34,.50,.66,.82,.93],clear:9},blossom:{name:'cherry0',h:11.4,at:[.10,.27,.46,.63,.86]},lavender:{name:'stone2',h:16.5,at:[.06,.22,.40,.58,.76,.90]}}
 // And one beside the ride that holds a bough across the way.
 const across:Record<string,{name:string,h:number,side:number,at:readonly number[],most?:number}>={lavender:{name:'olive2',h:8.4,side:6.7,at:[.04,.10,.17,.24,.31,.38,.46,.54,.62,.70,.78,.86,.93],most:1},blossom:{name:'cherry0',h:12.2,side:8.6,at:[.035,.155,.30,.44,.60,.735,.865]}}
 // One kind of tree for each stretch of an avenue.
 // The kinds that a row of trees is made of, and the one that has taken the place of a lost tree.
-const avenues:Record<string,readonly (readonly [string,number,string,number])[]>={autumn:[['beech0',17.5,'oak1+',16],['oak0',16.5,'maple1!',14.5],['maple0',15.5,'birch1',14],['oak1',17,'oak1+',16],['beech1',19,'maple1!',15],['oak1+',16.5,'maple0',15]],lavender:[['cypress2',14,'cypress3',11.5]],jungle:[['palm3',14.5,'palm3',11]],blossom:[['cherry1',10.4,'cherry0',9.2],['cherry0',9.6,'cherry1',10],['cherry0',9.4,'cherry0',9.8],['cherry1',10,'cherry2',8.2]]}
+const avenues:Record<string,readonly (readonly [string,number,string,number])[]>={autumn:[['beech0',17.5,'oak1+',16],['oak0',16.5,'maple1!',14.5],['maple0',15.5,'birch1',14],['oak1',17,'oak1+',16],['beech1',19,'maple1!',15],['oak1+',16.5,'maple0',15]],lavender:[['cypress2',14,'cypress3',11.5]],jungle:[['palm3',14.5,'palm3',11]],bluegrass:[['oak0+',17.5,'maple1+',15.5],['maple1+',17,'maple0+',15],['maple3+',20,'oak1+',17.5]],blossom:[['cherry1',10.4,'cherry0',9.2],['cherry0',9.6,'cherry1',10],['cherry0',9.4,'cherry0',9.8],['cherry1',10,'cherry2',8.2]]}
 export function woods(r:Relief,keep:readonly Spot[],gardens:readonly {kind:Species,x:number,v:number,h:number,name?:string}[],low:boolean){
  const {b,c}=r,{f,r:river,l}=riverOf(c)!,q=rand(l.seed*977),plan:Plant[]=[],d0=b.dense,[m0,m1]=d0.mix
  const free=(x:number,v:number,w:number)=>keep.every(k=>Math.hypot(k.x-x,k.v-v)>k.r+w)
@@ -172,11 +181,11 @@ export function woods(r:Relief,keep:readonly Spot[],gardens:readonly {kind:Speci
     for(let j=plan.length-1;j>=0;j--)if(Math.hypot(plan[j].x-x,plan[j].z+v)<(plan[j].kind==='scrub'?1.5:gap*(room[c.land!]?.72:.55)))plan.splice(j,1)
     if(line){const n=q()<.30?2:0;add(kind,x,v,(line[n+1] as number)*(.88+.26*q()),.12,line[n] as string)}else add(kind,x,v,size*(.88+.26*q()))}
   }
-  if(!l.strand&&(c.land==='blossom'||c.land==='autumn'))for(let s=-430;s<430;s+=10.5)for(const side of [-1,1]){
-   if(q()<.3)continue
-   const [x,v]=f.at(s+3*q(),river.centre(s)+side*(river.wide(s)+6.5+2*q()));if(r.near(x,v)<14||!free(x,v,3))continue
-   if(planter){const [name,h]=deal(q(),...banks[c.land!]);if(room[c.land!])clear_(x,v,4.6);add(kind,x,v,h*(.8+.3*q()),.12,name)}else add(kind,x,v,size*(.8+.3*q()))
-  }
+ }
+ const along_=l.strand?undefined:banks[c.land!];if(along_)for(let s=-430;s<430;s+=10.5)for(const side of [-1,1]){
+  if(q()<(c.land==='alps'?.62:c.land==='heather'?.5:.3)||c.land==='heather'&&noise(s*.021+3,side*9+4)<.46)continue
+  const [x,v]=f.at(s+3*q(),river.centre(s)+side*(river.wide(s)+6.5+2*q()));if(r.near(x,v)<14||!free(x,v,3))continue
+  const [name,h]=deal(q(),...along_);if(room[c.land!])clear_(x,v,4.6);add('olive',x,v,h*(.8+.3*q()),.12,name)
  }
  // Olives were planted by hand, in lines seven metres apart. The lines lie across the slope.
  if(c.land==='lavender')for(let n=0,made=0;n<260&&made<(low?4:7);n++){
@@ -233,6 +242,8 @@ const stand:Record<string,(x:number,v:number,wood:number,d:number,wet:number,slo
  taro:(x,v,wood,d,wet)=>smooth(.50,.64,noise(x*.060+7,v*.060+43)*.6+noise(x*.2+8,v*.2)*.4+.22*smooth(3,.6,wet))*smooth(4.2,6.2,d),
  // Poppies come where the soil was turned: in sheets as large as a room, thick in the middle, and then none for a long way.
  campo:(x,v,wood,d)=>1.5*smooth(.55,.67,noise(x*.034+19,v*.034+7)*.66+noise(x*.12+2,v*.12)*.34+.07*smooth(16,6,d))*smooth(3.0,4.6,d)*(1-smooth(.35,.7,wood)),
+ // Lupins fill a hollow from side to side, blue as water, and leave the next one to the grass.
+ alpine:(x,v,wood,d)=>1.9*smooth(.50,.60,noise(x*.031+51,v*.031+9)*.68+noise(x*.12+6,v*.12)*.32)*smooth(3.6,6,d)*(1-smooth(.4,.75,wood)),
  // Bracken takes whole banks at the edge of a wood and leaves the closed shade and the mown ride alone.
  bracken:(x,v,wood,d,wet,slope)=>smooth(.55,.66,noise(x*.031+40,v*.031)*.7+noise(x*.11,v*.11+8)*.3+.16*Math.min(1,slope*4)+.10*smooth(.05,.3,wood)-.10*smooth(.5,.85,wood))*smooth(5.5,9,d)*smooth(.6,1.6,wet),
  // Dock follows wheels and hooves, nettles the rich soil under the first trees and along walls.
@@ -240,7 +251,7 @@ const stand:Record<string,(x:number,v:number,wood:number,d:number,wet:number,slo
  nettle:(x,v,wood,d)=>smooth(.60,.72,noise(x*.07+77,v*.07)*.65+noise(x*.27,v*.27+5)*.35)*smooth(.08,.25,wood)*smooth(5,8,d),
  thistle:(x,v,wood,d)=>smooth(.62,.78,noise(x*.055+13,v*.055+29)*.6+noise(x*.3+9,v*.3)*.4)*smooth(4.4,7,d)*(1-smooth(.1,.35,wood)),
  // Ling lies over a moor in mats as wide as a room, with grass between them.
- heather:(x,v,wood,d,wet)=>1.7*smooth(.49,.57,noise(x*.036+9,v*.036)*.62+noise(x*.13,v*.13+4)*.38)*smooth(4.2,7,d)*(1-smooth(.45,.8,wood))*smooth(.4,1.1,wet),
+ heather:(x,v,wood,d,wet)=>1.9*smooth(.46,.55,noise(x*.036+9,v*.036)*.62+noise(x*.13,v*.13+4)*.38)*smooth(4.2,7,d)*(1-smooth(.45,.8,wood))*smooth(.4,1.1,wet),
  rush:(x,v,wood,d,wet)=>smooth(2.6,.7,wet)*smooth(-.05,.12,wet)*smooth(.36,.55,noise(x*.13+21,v*.13))*smooth(4,6,d)*(1-.7*smooth(.4,.8,wood))
 }
 // Where people walk to a door the turf is thin. The ground and the blades of grass read the way to the
@@ -257,7 +268,7 @@ function ground(sc:T.Scene,r:Relief,wood:(x:number,v:number)=>number,fields:read
  const live=undergrowth(sc,kinds,capacity);if(!live)return
  const roots=new Float32Array(16*capacity),tints=new Float32Array(3*capacity),kind=new Uint8Array(capacity),cells=Array.from({length:grid*grid},()=>({x:Infinity,v:Infinity})),wrap=(n:number)=>(n%grid+grid)%grid
  const matrix=new T.Matrix4(),size=new T.Vector3(),lean=new T.Matrix4(),seen=new T.Vector3(Infinity,0,0);let hx=0,hv=0,oa=Infinity,ob=Infinity,stale=true
- const {r:river,f,l}=riverOf(c)!,reeds=kinds.indexOf(kinds.includes('rush')?'rush':'tall'),moor=c.land==='heather',habit=(k:string)=>k==='heather'&&!moor?undefined:stand[k],planned=b.herbs.some(h=>habit(h[0])),
+ const {r:river,f,l}=riverOf(c)!,reeds=kinds.indexOf(kinds.includes('rush')?'rush':'tall'),moor=c.land==='heather',west=c.land==='alps',habit=(k:string)=>k==='heather'&&!moor?undefined:stand[k],planned=b.herbs.some(h=>habit(h[0])),
   high=(x:number,v:number)=>r.height(x,v)-r.level[Math.min(r.h.length-1,Math.max(0,Math.round((-v-r.z0)/step)*r.nx+Math.round((x-r.x0)/step)))]
  function fill(a:number,e:number){
   const index=wrap(a)*grid+wrap(e),cell=cells[index];if(cell.x===a&&cell.v===e)return
@@ -284,6 +295,9 @@ function ground(sc:T.Scene,r:Relief,wood:(x:number,v:number)=>number,fields:read
    lean.set(1,0,0,0,sx,1,sz,0,0,0,1,0,0,0,0,1);matrix.premultiply(lean).setPosition(u,y-(s<.05?.4:.006),-o);matrix.toArray(roots,16*t)
    kind[t]=row?rows:kinds.indexOf(b.herbs[k][0]);const z=.80+.36*q(),w1=.94+.12*q();tints.set([z*w1,z,z/w1],3*t)
    // Ling late in its season: mauve, and brown where it has gone over.
+   // Montana in June: lupins blue rather than pink, and the yellow suns of balsamroot in sheets between them.
+   if(west&&b.herbs[k][0]==='alpine')tints.set([z*(.62+.2*q()),z*.86,z*1.22],3*t)
+   if(west&&b.herbs[k][0]==='meadow'&&noise(u*.045+17,o*.045+61)>.46)tints.set([z*1.24,z*.96,z*.20],3*t)
    if(moor&&b.herbs[k][0]==='heather'&&!row){const over=smooth(.42,.70,noise(u*.16+31,o*.16)*.7+.3*q());tints.set([z*(.56-.04*over),z*(.74+.12*over),z*(.70-.32*over)],3*t)}
   }
  }
@@ -295,7 +309,7 @@ function ground(sc:T.Scene,r:Relief,wood:(x:number,v:number)=>number,fields:read
    const at=camera.position;if(!stale&&(at.x-seen.x)**2+(at.y-seen.y)**2+(at.z-seen.z)**2<.0625)return
    seen.copy(at);stale=false
    // On Performance a herb further off than this is a single dark pixel. It goes before it gets there.
-   const lens=1/Math.max(.35,camera.projectionMatrix.elements[5]/2.36),near=(low?0:(planned?6:3.9)/lens)**2,mid=(low?(planned?8:6):(planned?16:10.5)/lens)**2,far=(low?14:range*width-1.5)**2,start=(low?6:range*width-13)**2,count=live.levels.map(()=>[0,0,0])
+   const lens=1/Math.max(.35,camera.projectionMatrix.elements[5]/2.36),fine=planned&&c.land!=='alps',near=(low?0:(fine?6:3.9)/lens)**2,mid=(low?(fine?8:6):(fine?16:10.5)/lens)**2,far=(low?14:range*width-1.5)**2,start=(low?6:range*width-13)**2,count=live.levels.map(()=>[0,0,0])
    for(let i=0;i<capacity;i++){
     const o=16*i,x=roots[o+12],y=roots[o+13],z=roots[o+14],r2=(x-hx)**2+(z+hv)**2;if(r2>=far||Math.abs(roots[o+5])<.04)continue
     const d2=(x-at.x)**2+(y-at.y)**2+(z-at.z)**2,level=d2<near?0:d2<mid?1:2,g=clip((far-r2)/(far-start)),thin=level===2&&d2>(planned?900:400)?1:0,k=g*g*(3-2*g)*(thin?planned?1.22:1.34:1);if(k<.03||thin&&i%5>(planned?2:1))continue
