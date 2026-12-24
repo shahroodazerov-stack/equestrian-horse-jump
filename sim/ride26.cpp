@@ -1418,6 +1418,7 @@ void helped(horse::Aids&a,float wanted){
   if(b.gait>=3)hand+=beat*.45f*clamp((.70f-s.balance)*3);
   for(int i=0;i<2;i++)a.hand[i]=max(a.hand[i],.075f*min(.95f,hand));
  }
+ if(turns()){a.look=wanted;a.side=.08f*wanted;}
  if(turns()&&turn>.03f){
   a.hand[out]=max(a.hand[out],.034f*turn);a.hand[in]=max(a.hand[in],.018f*turn);
   // The inner leg gives back what the turn takes, and no more: the pace stays with the rider.
@@ -1463,8 +1464,10 @@ void carry(float wanted){
  a.rein=w.rein-.030f*before;
  // The weight, the seat, and where he looks. The outer leg lies behind the girth.
  s.steer=follow(s.steer,wanted,5.4f*(1-.5f*w.recover)*(.5f+.5f*hold));
- a.look=s.steer;a.side=.08f*s.steer;a.ahead=w.sat>0?.17f*w.sat:.13f*w.sat;a.up=w.high;
- if(fabsf(s.steer)>.35f)a.behind[s.steer>0?0:1]=1;
+ // The look and the seat tell him where to. Reins and legs are what turns him.
+ a.look=tune.lookTurns*s.steer;a.side=tune.seatTurns*s.steer;a.ahead=w.sat>0?.17f*w.sat:.13f*w.sat;a.up=w.high;
+ // Two legs that do the same drive. One that does more bends him, and then the outer one goes behind the girth.
+ if(fabsf(s.steer)>.35f&&(turns()||fabsf(input.leg[0]-input.leg[1])>.12f))a.behind[s.steer>0?0:1]=1;
  pressing(a);helped(a,s.steer);changing(a);
  if(w.stands||(helps(0)&&s.target==0)){a.leg[0]=a.leg[1]=0;for(float&h:a.hand)h=max(h,.055f);a.ahead=min(a.ahead,-.06f);}
  // The horse as he is today, and in this stride.

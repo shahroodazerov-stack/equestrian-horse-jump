@@ -43,7 +43,8 @@ export const skills:Record<'pace'|'beginner'|'good'|'near'|'keyboard',Skill>={
 // Everything a rider reads from the state. The gauges of impulsion and heat,
 // the marks for strides and miss, and what the seat tells him.
 const seen=[1,2,3,4,5,6,7,8,9,10,11,14,19,20,21,22,24,25,26,29,32,31,St.Impulsion,St.Heat,St.Seat,St.LookAt,St.LookHow,St.Left,St.Miss,St.Tank,St.Hand]
-const gain=1.7,quick=.4,rate=1.85 // how fast he mends a miss, how he rides at a fence, his strides a second
+const K=(globalThis as any).process?.env??{},LOW=+(K.LOW??5),TOP=+(K.TOP??7.8)
+const gain=+(K.GAIN??1.7),quick=+(K.QUICK??.4),rate=+(K.RATE??1.85) // how fast he mends a miss, how he rides at a fence, his strides a second
 const HAND=180 // where he remembers his own hands
 const clip=(x:number,a=0,b=1)=>Math.min(b,Math.max(a,x))
 export const bell=(r:Dice)=>Math.sqrt(-2*Math.log(1-r()))*Math.cos(2*Math.PI*r())
@@ -181,7 +182,7 @@ export class Rider{
   let still=false
   if(!skill.dull&&strides>=0&&strides<=6.5&&s[19]<0&&o[20]===q.i&&o[0]>=this.landed){
    const miss=this.sight(o)/stride
-   speed=clip(o[4]*(1+gain*miss/Math.max(.9,strides-.3)),5,7.8)
+   speed=clip(o[4]*(1+gain*miss/Math.max(.9,strides-.3)),LOW,TOP)
    // From too far off he sits still and waits for one more.
    if(strides<1.35)still=this.sight(o)>(q.g.k===2?.6:.9)
   }else if(q.bend<25&&q.gap<31&&s[19]<0&&!skill.dull){
