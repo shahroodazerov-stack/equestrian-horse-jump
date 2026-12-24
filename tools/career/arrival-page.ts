@@ -10,7 +10,7 @@ import type {Course} from '../../content/courses'
 import {Stage,type Scene} from '../../web/career/arrival/stage'
 import '../../web/horse/feature'
 import '../../web/show/ground'
-const added=import.meta.glob(['../../web/*/feature.ts','!../../web/speed/feature.ts','!../../web/show/feature.ts','!../../web/interface/feature.ts','!../../web/yard/feature.ts'])
+const added=import.meta.glob(['../../web/*/feature.ts','!../../web/speed/feature.ts','!../../web/show/feature.ts','!../../web/interface/feature.ts','!../../web/yard/feature.ts','!../../web/music/feature.ts'])
 export async function open(canvas:HTMLCanvasElement){
  await Promise.all([600,700].map(w=>document.fonts.load(w+' 20px "Barlow Condensed"').catch(()=>[])))
  for(const load of Object.values(added))try{await load()}catch(e){console.error((e as Error).message)}

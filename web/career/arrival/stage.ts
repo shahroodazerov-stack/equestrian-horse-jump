@@ -44,8 +44,8 @@ export class Stage{
   for(const {kind,seconds} of cuts){
    // A fence that it remembers has a walk of its own. The lens is square to that.
    const own=kind==='head'&&does==='fence'?up:undefined,end=way.halt??pace*(ring+seconds)
-   const lens=kind==='place'?placeLens(course,turn):kind==='ring'?ringLens(course,way,side,pace*ring):own?headLens(course,up,side,0,up.halt!,fence):headLens(course,way,side,pace*ring,end)
-   this.parts.push({kind,from,to:from+=seconds,lens,walk:own?make(up):walk})
+   const lens=kind==='place'?placeLens(course,turn):kind==='ring'?ringLens(course,way,side,pace*ring):own?headLens(course,own,side,0,own.halt!,fence):headLens(course,way,side,pace*ring,end)
+   this.parts.push({kind,from,to:from+=seconds,lens,walk:own?make(own):walk})
   }
   this.seconds=from
   // On the first morning the seats are empty. Those who work at the gate are there.
@@ -66,6 +66,10 @@ export class Stage{
   return moodOf(does==='fence'&&!halt?'walks':does,w.ticks/120-Math.max(-1.2,halt?halt/pace-2.6:0),w.still,-this.scene.side,on)
  }
  get part(){return this.parts.find(p=>this.at<p.to)??this.parts.at(-1)!}
+ get index(){return this.parts.indexOf(this.part)}
+ get last(){return this.parts.length-1}
+ // For the ear: ticks of the walk that is seen, with the part of one that is still to come.
+ get ticks(){return this.part.walk.run.s[0]+this.carry}
  // Goes on by so many seconds. The horse walks only while a shot shows it.
  step(dt:number,heard:(e:RideEvent,s:Float32Array)=>void=()=>{}){
   const was=this.part;this.at=Math.min(this.seconds,this.at+dt);if(was.kind==='place')return
