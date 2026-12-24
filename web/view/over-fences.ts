@@ -8,7 +8,7 @@ import {clip} from '../mesh'
 export const arc={
  clear:2.75,     // metres of air between the lens and the top rail
  most:2.5,       // it never rises more than this, and comes near it slowly
- from:-17.5,to:-3, // metres before the front rail where the rise begins and ends
+ from:-20,to:-3,   // metres before the front rail where the rise begins and ends
  stay:1,down:14.5,// metres behind the back rail where it begins to sink, and how long that takes
  country:1.65,    // in open country the horse is faster, so the arc is longer by this
  beside:1.7,     // room for the wings on both sides

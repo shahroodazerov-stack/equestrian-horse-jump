@@ -18,7 +18,7 @@ export const gate={full:''}
 export const asked=(c:Course)=>{gate.full=place(c)}
 export const firstRide=(c:Course)=>(c.mode===0||c.mode===3)&&!c.entry&&!app.round&&gate.full!==place(c)&&c.g.filter(g=>g.k).length>4&&!app.disk.rides.some(r=>place(r.c)===place(c))
 export function atGate(stage:string,back:string){
- const c=app.course,horse=entryName(c,app.horse),p=entrant(),list=deciders(c,canter(app.horse)*.6),way=app.planned||suggested(c,app.wide),said=advice(list,horse)
+ const c=app.course,horse=entryName(c,app.horse),p=entrant(),list=deciders(c,canter(app.horse)*.6),way=app.planned||suggested(c,app.wide),said=advice(list,horse).text
  let metres=0
  const line=way.map((q,i)=>{if(i)metres+=Math.hypot(q[0]-way[i-1][0],q[1]-way[i-1][1]);return {x:q[0],y:q[1],tick:i,speed:6,metres}})
  panel(titleOf(c),stage,`<div class="gate"><figure class="planned paper">${plan(c,line,5.8,new Map())}</figure><section>

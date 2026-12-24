@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import {coursesAt,stops} from '../../content/circuit'
 import {advice,deciders} from '../../web/interface/gate'
-let count=0;const reasons=new Map<string,number>()
+let count=0;const heard:string[]=[],sentences=new Set<string>();let reasons=new Map<string,number>()
 for(let site=0;site<stops.length;site++)for(const c of coursesAt(site)){
  if(c.mode!==0&&c.mode!==3)continue
  const list=deciders(c,3.6),jumps=c.g.filter(g=>g.k&&!g.alt),name=stops[site].city+' '+c.id;count++
@@ -15,7 +15,7 @@ for(let site=0;site<stops.length;site++)for(const c of coursesAt(site)){
   if(q.reason==='height')assert.equal(g.h.toFixed(2),Math.max(...jumps.map(k=>k.h)).toFixed(2))
   if(q.reason==='distance'){const p=c.g[q.index-1];assert.ok(p.k);assert.equal(Number(q.why.split(' ')[0]),Math.round(Math.hypot(g.p[0]-p.p[0],g.p[1]-p.p[1])))}
  }
- const said=advice(list,'Thalia');assert.ok(said.split('. ').length===1&&said.split(' ').length<10&&/ \d+\b|water/.test(said),said);assert.ok(list.some(q=>said.includes(q.name)||q.reason==='water'),said)
+ const {id,text:said}=advice(list,'Thalia',heard);assert.ok(!heard.slice(-1).includes(id),'Twice the same words');heard.push(id);assert.ok(said.split('. ').length===1&&/number \d+|water/.test(said),said);sentences.add(said.replace(/\d+/g,'n'))
 }
 assert.ok(reasons.size>=4,'Always the same reasons')
 console.log(count+' courses: '+[...reasons].map(([r,n])=>n+' '+r).join(', '))

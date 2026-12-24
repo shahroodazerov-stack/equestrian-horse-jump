@@ -3,6 +3,7 @@
 // carries her own line in her key: her name, then the sires of her line, as in
 // `~Hagebutte:hart:kest:ninth`, by Hartholz out of a mare by Kestermond. Horses of
 // the player's yard stand in a small register of their own.
+import {tr} from '../../content/text'
 import {dice,pickOf,type Dice} from '../../content/people'
 import {elders,heredity,stallions,type Stallion} from '../../content/yard/stallions'
 import {fillies,marePrefix} from '../../content/yard/names'
@@ -101,12 +102,12 @@ export function costOf(f:number):Cost{
  const over=Math.max(0,f-freeOf),n=(k:number)=>Math.round(over*k)
  return {f,strength:n(45),stamina:n(65),courage:n(65),size:n(18),fertile:Math.max(.3,1-1.9*over),says:warnings.find(q=>f<=q[0]+1e-9)![1]}
 }
-const warnings:[number,string][]=[
- [.0312,'Fresh blood on both sides.'],
- [freeOf,'One good name on both sides. Nobody minds that.'],
- [.1,'The same name stands close. The foals may lack a little staying power.'],
- [.1875,'Too close. Expect a weaker foal with less heart, and more empty mares.'],
- [9,'Nobody at the stud book will congratulate you. Weak, small and timid foals, and few of them.']
+const warnings:readonly (readonly [number,string])[]=[
+ [.0312,tr`Not closely related.`],
+ [freeOf,tr`Distantly related.`],
+ [.1,tr`Related. Foals with less stamina.`],
+ [.1875,tr`Closely related. Weaker foals, fewer pregnancies.`],
+ [9,tr`Too closely related. Weak, small foals, few pregnancies.`]
 ]
 // The horses that stand on both sides, nearest first, with their generations
 // as a breeder writes them: 3 x 4 to Hartholz.

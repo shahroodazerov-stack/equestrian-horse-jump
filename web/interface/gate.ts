@@ -57,14 +57,23 @@ export function deciders(c:Course,stride:number,most=3,falls=known(c)?.[1]??''):
  }
  return taken.sort((a,b)=>a.index-b.index)
 }
-// What she says at the gate, about the one that decides most.
-const words:Record<Reason,(n:string,horse:string)=>string>={
- double:n=>tr`Sit up as you land in ${n}.`,
- water:()=>tr`Go forward six strides before the water.`,
- turn:n=>tr`Leg and hand through the turn to ${n}.`,
- distance:n=>tr`Choose your strides to ${n} as you land.`,
- height:n=>tr`Short canter with power to ${n}.`,
- wide:n=>tr`Keep the leg on over ${n}.`,
- often:n=>tr`Ride ${n} like the big ones.`
+// What she says at the gate: about the one that decides most. `heard` are the
+// sentences of the last gates, newest last. She has several for each reason,
+// so that two gates in a row never sound alike.
+const words:Record<Reason,((n:string,horse:string)=>string)[]>={
+ double:[n=>tr`Come to number ${n} in balance, you have no time to find it inside.`,n=>tr`Sit up as soon as you land inside number ${n}.`,n=>tr`Jump quietly into number ${n}, then you have room on the way out.`],
+ water:[()=>tr`Look at the far edge of the water and keep your leg on.`,()=>tr`Go forward from six strides before the water.`,()=>tr`Don't take a pull in the last strides to the water.`],
+ turn:[n=>tr`Look for number ${n} while you are still over the fence before it.`,n=>tr`Stay out in the turn to number ${n}, you need the metres in front of it.`,n=>tr`Outside rein in the turn to number ${n}, or the shoulder goes wide.`],
+ distance:[n=>tr`Decide about your strides to number ${n} when you land.`,n=>tr`Count the strides to number ${n} when you walk it, and again when you ride it.`,n=>tr`Choose your strides to number ${n} early and stay with them.`],
+ height:[(n,horse)=>tr`Bring ${horse} to number ${n} in balance and sit still.`,n=>tr`A short canter and a lot of leg to number ${n}.`,n=>tr`Keep your shoulders back in front of number ${n}.`],
+ wide:[n=>tr`Don't come to number ${n} too slowly.`,n=>tr`Keep the leg on at number ${n}, it is the back rail that falls.`,n=>tr`Open the canter six strides before number ${n}.`],
+ often:[n=>tr`Be careful at number ${n}, it falls a lot.`,n=>tr`Ride number ${n} like the big ones.`,n=>tr`Don't switch off at number ${n}.`]
 }
-export const advice=(list:readonly Decider[],horse:string)=>{const q=[...list].sort((a,b)=>b.weight-a.weight)[0];return q?words[q.reason](q.name,horse):''}
+export type Spoken={id:string,text:string}
+export function advice(list:readonly Decider[],horse:string,heard:readonly string[]=[]):Spoken{
+ const q=[...list].sort((a,b)=>b.weight-a.weight)[0];if(!q)return {id:'none',text:tr`Ride ${horse} forward and stay in the middle.`}
+ // The one that was said longest ago, or never.
+ const all=words[q.reason].map((say,k)=>({id:q.reason+k,say})),old=(id:string)=>heard.lastIndexOf(id)
+ const best=all.reduce((a,b)=>old(b.id)<old(a.id)?b:a)
+ return {id:best.id,text:best.say(q.name,horse)}
+}

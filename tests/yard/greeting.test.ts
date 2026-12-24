@@ -1,22 +1,22 @@
-// Nobody is introduced with the words of the neighbour, and what is said fits
-// what the horse does.
+// What stands under the name of a horse is the note of the groom. It is there
+// when something is wrong with this horse, it names the finding, and a horse
+// that needs nothing has no line.
 import assert from 'node:assert/strict'
-import {firstLine,lifeIn,stalls,type Stalls} from '../../web/yard/pages/stalls'
-import {mannerOf} from '../../web/yard/manner'
-import {again,greets} from '../../content/yard/words'
+import {firstLine,lifeIn,stalls,store,type Stalls} from '../../web/yard/pages/stalls'
+import {noteOn} from '../../content/yard/box'
+import {ills,troubles} from '../../content/yard/health'
+import type {Life} from '../../web/yard/life'
 
-// The first line differs from box to box, whatever the week.
-{
- const guests=stalls()
- for(let week=0;week<40;week++){
-  const all:Stalls={...guests,at:guests.at+week},lines=all.list.map((_,i)=>firstLine(all,i))
-  for(let i=1;i<lines.length;i++)assert.notEqual(lines[i].replaceAll(all.list[i].horse.name,'#'),lines[i-1].replaceAll(all.list[i-1].horse.name,'#'))
-  lines.forEach((t,i)=>{const n=all.list[i].horse.name,door=mannerOf(lifeIn(all.list[i],all.at),all.at).door;assert.ok(greets[door].some(f=>t.startsWith(f(n))),`${t} does not say that it ${door}`);assert.ok(t.length<140,t)})
- }
- assert.equal(firstLine(guests,0,true),again[mannerOf(lifeIn(guests.list[0],guests.at),guests.at).door](guests.list[0].horse.name))
-}
-// Ten horses that greet alike do not share a line with the next.
-{
- const guests=stalls(),first=guests.list[0],many:Stalls={...guests,list:Array.from({length:10},(_,i)=>({...first,horse:{...first.horse,name:'H'+i}}))},lines=many.list.map((_,i)=>firstLine(many,i).replaceAll('H'+i,'#'))
- for(let i=1;i<10;i++)assert.notEqual(lines[i],lines[i-1])
-}
+const guests=stalls(),first=guests.list[0],at=guests.at,well=(l:Life):Life=>({...l,signs:[],body:{...l.body,shod:at-2,hurt:undefined}})
+assert.equal(noteOn(well(lifeIn(first,at)),at),'','A sound horse needs no note')
+// Every finding is told apart from the others, and none has a hole in it.
+{const said=new Set<string>()
+ for(const t of troubles){const n=noteOn({...well(lifeIn(first,at)),signs:[[t.key,at,1]]},at);assert.ok(n.length>8&&n.length<80&&!/undefined|NaN/.test(n),n);said.add(n)}
+ for(const k of Object.keys(ills)){const l=well(lifeIn(first,at)),n=noteOn({...l,body:{...l.body,hurt:[k,at+3,1]}},at);assert.ok(/3 weeks/.test(n)&&!/undefined|NaN/.test(n),n);said.add(n)}
+ assert.equal(said.size,troubles.length+Object.keys(ills).length)
+ // An answered finding is off the door, and old shoes are on it.
+ assert.equal(noteOn({...well(lifeIn(first,at)),signs:[['heat',at,1,1]]},at),'');assert.match(noteOn({...well(lifeIn(first,at)),body:{...well(lifeIn(first,at)).body,shod:at-8}},at),/Farrier/)}
+// The line belongs to the horse of this box and to no other.
+{const l=well(lifeIn(first,at)),sick={...l,signs:[['cough',at,-1]]} as Life;guests.list.forEach(s=>store(s,well(lifeIn(s,at)),at));store(guests.list[2],{...sick},at)
+ const all:Stalls=stalls(),lines=all.list.map((_,i)=>firstLine(all,i));assert.ok(lines[2]);assert.ok(lines.every((t,i)=>i===2||t===''),JSON.stringify(lines))
+ assert.equal(firstLine({...all,list:[{...all.list[2],away:'Ghent'}]},0),'')}

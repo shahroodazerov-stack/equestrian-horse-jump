@@ -6,7 +6,8 @@ import {arc,gate,line,length,type Course,type Gate,type P} from './courses'
 // in metres along that straight, so a change of rein can cross the arena.
 type Bend=[number,number,number,number]
 export type Plan=[Bend[],number[][]]
-export function masters([turns,stations]:Plan,site:number,name:string,challenge=false,asDrawn=false):Course{
+// In a small hall (`hall`) there is no water, and the fences are 3.6 m wide.
+export function masters([turns,stations]:Plan,site:number,name:string,challenge=false,asDrawn=false,hall=false):Course{
  const {cos,sin,atan2,asin,PI,hypot}=Math
  const [x,,r,hand]=turns[0],start:P=[x+hand*r,-47]
  const route:P[]=[start],g:Gate[]=[gate(start,[0,1])]
@@ -16,7 +17,7 @@ export function masters([turns,stations]:Plan,site:number,name:string,challenge=
  const linked=(gap:number)=>challenge?gap>=9&&gap<=12:gap===11
  const singles=stations.flatMap(row=>row.map((v,i)=>!linked(v-row[i-1])&&!linked(row[i+1]-v)))
  const options=singles.map((q,i)=>q&&i>=4&&i<singles.length-3?i+1:0).filter(Boolean)
- const water=options[site%options.length]
+ const water=hall?-1:options[site%options.length]
  // The way first, so that a fence never moves to where the way comes by again.
  const lines:{at:P,d:P}[]=[]
  for(const j of stations.keys()){
@@ -45,7 +46,7 @@ export function masters([turns,stations]:Plan,site:number,name:string,challenge=
    const effort=g.length,open=water===effort,oxer=!part&&(effort+site)%3===1
    const h=challenge&&part===1&&row[k]<=12?1.26:challenge?[1.32,1.38,1.42,1.36,1.44,1.34,1.4][(effort*3+j+site)%7]:[1.28,1.39,1.33,1.41,1.36,1.31,1.38][(effort+site)%7]
    const depth=challenge?open?2.7+.05*(site%4):oxer?1+(site+effort)%3*.07:0:open?2.75:oxer?1.04:0
-   const width=open?4.8:challenge&&part?3.85:4.3
+   const width=open?4.8:hall?3.6:challenge&&part?3.85:4.3
    g.push(gate([u+dx*dist,v+dy*dist],[dx,dy],num,open?.12:h,depth,(effort*5+j+site)%7,part,open?2:1,width))
   }
  }

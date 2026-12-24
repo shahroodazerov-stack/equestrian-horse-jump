@@ -4,8 +4,10 @@ import assert from 'node:assert/strict'
 import {dice,horseNames} from '../../content/people'
 import {coats} from '../../content/coats'
 import {options} from '../../content/wardrobe'
-import {ages,colts,empties,fillies,lessons,losses} from '../../content/yard/names'
-import {books,elders,heredity,newcomer,six,stallions,type Stallion} from '../../content/yard/stallions'
+import {ages,colts,fillies,lessons} from '../../content/yard/names'
+import {news} from '../../content/yard/breeding'
+import {carrierOf} from '../../web/yard/studbook'
+import {books,elders,heredity,six,stallions,type Stallion} from '../../content/yard/stallions'
 import {coatOf,copies,exactCoat,read,write} from '../../web/yard/genes'
 import {costOf,inbredOf,inbreeding,keyOf,nameOf,parentsOf,sayLine,shared,stallion,treeOf,type Register,type Tree} from '../../web/yard/pedigree'
 import {birth,bookAt,chanceOf,clock,cover,covering,daysOf,inSeason,lives,nightOf,outcome,papersOf,parentOf,portrait,riskOf,shown,sireOf,type Born} from '../../web/yard/foal'
@@ -49,17 +51,16 @@ const real=`Cornet Casall Chacco Kannan Baloubet Diamant Heartbreaker Contender 
  for(const n of [...names,...fillies]){assert.ok(!used.has(n),n+' is a horse of the world list');for(const w of n.split(' '))assert.ok(!real.includes(w)||w==='Blue',n+' sounds like a horse that exists')}
  const deep=(t?:Tree):number=>t?1+Math.min(deep(t.sire),deep(t.dam)):0
  for(const s of stallions){
-  const g=read(s.genes+' '+s.shades)!;assert.ok(g,s.name);assert.ok(books[s.book]&&s.known&&s.fault&&s.fee>=600);assert.ok(elders[s.by],s.name);assert.ok([...s.can,...s.nature].every(v=>v>0&&v<=95)&&s.can.some(v=>v<80),s.name+' is good at everything')
+  const g=read(s.genes+' '+s.shades)!;assert.ok(g,s.name);assert.ok(books[s.book]&&s.fee>=600);assert.ok(elders[s.by],s.name);assert.ok([...s.can,...s.nature].every(v=>v>0&&v<=95)&&s.can.some(v=>v<80),s.name+' is good at everything')
   assert.equal(s.stride>66?1:s.stride<34?2:0,s.frame%3,s.name+': stride and shape');assert.ok(lives(s.genes+' '+s.shades));for(const k of Object.keys(s.gives))assert.ok(heredity.some(q=>q.key===k))
   assert.ok(inbredOf(s.key)<=.0625+1e-9,s.name+' '+inbredOf(s.key));if(books[s.book].kind==='warmblood')assert.ok(deep(treeOf(s.key))>=3,s.name+' has short papers')
   // A carrier says so in the book.
-  assert.equal(/WFFS/.test(s.fault+s.known),copies(s.genes+' '+s.shades,'P','P')===1);assert.equal(/frame gene/.test(s.fault),copies(s.genes+' '+s.shades,'O','O')===1)
+  const line=carrierOf(s.genes+' '+s.shades);assert.equal(/WFFS carrier/.test(line),copies(s.genes+' '+s.shades,'P','P')===1);assert.equal(/Frame carrier/.test(line),copies(s.genes+' '+s.shades,'O','O')===1)
  }
  for(const e of Object.values(elders)){assert.ok(books[e[1]]);for(const k of e.slice(2))assert.ok(!k||elders[k],e[0]+' by '+k)}
  for(const s of stallions)for(const k of s.out)assert.ok(!k||elders[k],s.name)
  assert.ok(new Set(stallions.map(s=>exactCoat(s.genes+' '+s.shades,s.age))).size>=12,'Many colours in the book')
  assert.equal(sayLine('tarn','~Seerose:kest:hart'),'by Tarnwater out of Seerose, by Kestermond');assert.equal(sayLine('',''),'papers lost')
- for(const q of heredity.slice(0,11)){assert.ok(newcomer.known[q.key]&&newcomer.fault[q.key])}
 }
 
 // --- Mares to begin with -----------------------------------------------------------------------
@@ -83,7 +84,7 @@ const own:Register=Object.fromEntries(dams.map((d,i)=>[keyOf(100+i),['Mare '+i,d
  near(hour.filter(h=>h>=19||h<6).length/4000,.78,.05,'At night');near(mean([...stood[0],...stood[1]]),49,3,'Minutes to stand');near(mean(stood[1])-mean(stood[0]),13,3,'Colts take longer');near(mean(drank),94,6,'Minutes to drink')
  say('## Coverings and births','','| Measured in | Published | Here |','| --- | ---: | ---: |','| Foal from one covering, mare of five | 46.6 % | '+pct(p(5))+' |','| Foal from one covering, mare of fourteen | 30.6 % | '+pct(p(14))+' |','| Lost after the first scan | 21 % | '+pct(ends.lost/(ends.lost+ends.foal))+' |','| Days, mean and spread | 338.5 ± 8.9 | '+mean(days).toFixed(1)+' ± '+wide(days).toFixed(1)+' |','| Born between seven and six at night | 78 % | '+pct(hour.filter(h=>h>=19||h<6).length/4000)+' |','| Minutes until it stood | 49 | '+mean([...stood[0],...stood[1]]).toFixed(0)+' |','| Minutes until it drank | 94 | '+mean(drank).toFixed(0)+' |','')
 }
-assert.equal(clock(2,10),'ten past two');assert.equal(clock(23,58),'midnight');assert.equal(clock(11,45),'a quarter to twelve');assert.equal(clock(0,31),'half past twelve')
+assert.equal(clock(2,10),'02:10');assert.equal(clock(23,58),'23:58');assert.equal(clock(0,5),'00:05')
 
 // --- WFFS and frame ------------------------------------------------------------------------------
 {
@@ -99,7 +100,7 @@ assert.equal(clock(2,10),'ten past two');assert.equal(clock(23,58),'midnight');a
   if(o.news==='foal'){born++;const b=birth(cover(s,moment(1,18),i),risky,own);assert.ok(lives(b.life.genes),'No foal is born to die');carried+=Number(copies(b.life.genes,'P','P')===1)}
  }
  near(wffs/(wffs+born),.25,.025,'Two carriers lose a quarter');near(carried/born,2/3,.03,'Two of three living foals carry it');assert.ok(frame>0)
- for(const t of [...Object.values(losses),...empties])assert.ok(t.includes('{dam}')&&!/blood|dead|died|dying/.test(t))
+ for(const t of [...['nature','wffs','frame'].map(why=>news.lost('Thalia',why)),news.empty('Thalia')])assert.ok(t.includes('Thalia')&&!/blood|dead|died|dying/.test(t))
  say('## Fragile foal syndrome','','Two carriers, '+n+' coverings: '+pct(wffs/(wffs+born))+' of the pregnancies that would have gone to term end early (25 % expected), and '+pct(carried/born)+' of the living foals carry it (66.7 % expected). With one tested clear parent: none.','')
 }
 
@@ -132,7 +133,7 @@ const breed=(s:Stallion|string,i:number,seed:number,at=moment(1,16)):Born=>birth
  const names=Object.values(colts).flat(),taken=new Set([...horseNames,...stallions.map(s=>s.name),...Object.values(elders).map(e=>e[0]),...fillies]);assert.equal(new Set(names).size,names.length);for(const n of names)assert.ok(!taken.has(n),n)
  for(const seed of [4,5,6]){
   const {list,own}=bookAt(seed,30),young=list.filter(s=>s.key[0]==='y'),houses=new Map<string,number>();for(const s of young)houses.set(s.book,(houses.get(s.book)??0)+1)
-  assert.ok(list.length>=20&&houses.size===6&&Math.max(...houses.values())<young.length*.4,'Every book has its turn: '+[...houses]);assert.equal(new Set(young.flatMap(s=>[s.known,s.fault])).size,young.length*2,'No sentence twice')
+  assert.ok(list.length>=20&&houses.size===6&&Math.max(...houses.values())<young.length*.4,'Every book has its turn: '+[...houses])
   for(const s of young){assert.ok(inbredOf(s.key,own)<=.0626,s.name+' is inbred');assert.ok(![...s.can,...s.nature].every(v=>v>=85));assert.ok(nameOf(s.by,own)&&s.fee>=600)}
  }
 }
@@ -184,11 +185,13 @@ const breed=(s:Stallion|string,i:number,seed:number,at=moment(1,16)):Born=>birth
  for(const [m,s,seed] of pairs){
   const [,l]=mares[m],dam=parentOf(l,keyOf(m),moment(2,14)),st=stallion(s)!;let b=birth(cover(sireOf(st),moment(2,10+seed%14),seed*7919),dam,reg)
   const lines=portrait(b,reg,[[...st.can,...st.nature,st.stride,st.size-100],shown(l)]);assert.ok(lines.length>=4&&lines.length<=5)
-  for(const q of lines){assert.ok(!/undefined|NaN|\{|\}/.test(q),q);assert.ok(!/[–—]/.test(q));told.add(q)}
+  for(const q of lines){assert.ok(!/undefined|NaN|\{|\}/.test(q),q);assert.ok(!/[–—]/.test(q))}
+  told.add(lines.join(' '))
   say(...lines.map((q,i)=>i?q+'  ':'**'+q+'**  '),'')
  }
- assert.ok(told.size>=45,'No two foals are told alike')
- const words:Record<string,number>={};for(let i=0;i<400;i++){const b=breed(stallions[i%24],i,i*31+2),q=portrait(b,own)[2];words[q]=(words[q]??0)+1}
- assert.ok(Object.keys(words).length>100,'Too few things to say: '+Object.keys(words).length)
+ assert.equal(told.size,pairs.length,'No two foals are told alike')
+ // A temper is a word or two, so the same one comes back. A whole foal does not.
+ const whole=new Set<string>(),temper=new Set<string>();for(let i=0;i<400;i++){const q=portrait(breed(stallions[i%24],i,i*31+2),own);whole.add(q.join(' '));temper.add(q[2])}
+ assert.equal(whole.size,400);assert.ok(temper.size>25,'Too few tempers: '+temper.size)
 }
 console.log(stallions.length+' stallions, '+Object.keys(elders).length+' ancestors, coverings, births and growth checked')

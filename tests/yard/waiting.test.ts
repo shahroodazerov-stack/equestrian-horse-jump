@@ -4,8 +4,8 @@
 import assert from 'node:assert/strict'
 import * as K from '../../web/career.ts'
 import {after,hand,heart,machine,morning,nights,scan,sex,waits,ways} from '../../content/yard/waiting'
-import {grown,opens,people,sad,year} from '../../content/yard/letters'
-import {last,manners,sortSays,sorts,wrong,type Manner3} from '../../content/yard/meadow'
+import {grown,people,sad,year} from '../../content/yard/letters'
+import {last,manners,sorts,wrong,type Manner3} from '../../content/yard/meadow'
 import {lessons} from '../../content/yard/names'
 import {prices} from '../../content/yard/breeding'
 import {fresh} from '../../web/vault'
@@ -70,7 +70,7 @@ const end=(c:K.Career)=>{passShelf(c.state!,c.season);c.state!.week++}
  assert.ok(one_<.62&&same<.8&&share(kinds.map(k=>k>1))>.7)
  // A timid one goes into the lorry behind somebody and wants to look at the sheet alone.
  const timid=structuredClone(foals[0]);timid.nature=[50,15,50,50,50];timid.drift=[0,0,0,0,0];assert.equal(best(timid,'lorry'),'friend');assert.equal(best(timid,'hack'),'look')
- for(const m of ms)for(const k of ['thing','way','skin'] as const){assert.ok(wrong[m][k]('Thalia').includes('Thalia')&&sortSays[k]());for(const g of ['well','so','badly'] as const)assert.ok(last[m][g]('First journey').includes('First journey'))}
+ for(const m of ms)for(const k of ['thing','way','skin'] as const){assert.ok(wrong[m][k]('Thalia').length>8);for(const g of ['well','so','badly'] as const)assert.ok(last[m][g]('First journey').includes('First journey'))}
  // The diary keeps which way it was.
  const {c,y,d}=carrying(48);d.end[1]=now(c);end(c);y.week+=2;const q=shelfOf(y).young[0],k=lessonsFor(q,now(c))[0],worst=[...ms].sort((a,b)=>suits(q.life,k.id)[a]-suits(q.life,k.id)[b])[0],trust=q.life.trust;const r=teachIt(c,q,k.id,worst);assert.ok('went' in r);assert.deepEqual(lastLesson(q.life),{what:k.id,way:worst,went:r.went});if(r.went==='badly')assert.ok(q.life.trust<trust);assert.deepEqual(checkedShelf(JSON.parse(JSON.stringify(shelfOf(y)))).young.length,1)}
 // --- Letters -----------------------------------------------------------------------------------------------------
@@ -79,8 +79,8 @@ const end=(c:K.Career)=>{passShelf(c.state!,c.season);c.state!.week++}
  assert.equal(got.length,2,'One after a year and one when it is grown');assert.ok(got[0]>=45&&got[0]<=66&&got[1]>52*5);assert.ok(unread(c)&&news(c).some(n=>n.key==='letter'));for(const l of letters(c))l.letter[4]=1;assert.equal(unread(c),undefined)
  if(print)for(const l of letters(c))console.log(l.lines.join(' '),'—',l.who)
  const all=Array.from({length:900},(_,i)=>({id:1,name:'Kingfisher',sex:i%2*2,born:60,at:90,seed:i*7919,of:[100+i%14*5,20+i%7*10,50,50,50,50],sent:0}));for(const s of all)for(const k of ['year','grown']){const w=written(s,[200,k,s.name,1,0]);assert.ok(w.lines.join(' ').includes('Kingfisher')&&!/[{}]|undefined/.test(w.lines.join(' ')),w.lines.join(' '))}
- const bad=share(all.map(unlucky));assert.ok(bad>.04&&bad<.13,'Bad news '+bad);assert.ok(opens.length>4&&sad.length>1&&grown.length===4&&people.length>=8&&Object.keys(year).length===5)}
+ const bad=share(all.map(unlucky));assert.ok(bad>.04&&bad<.13,'Bad news '+bad);assert.ok(sad.length>1&&grown.length===4&&people.length>=8&&Object.keys(year).length===5)}
 // --- Every sentence --------------------------------------------------------------------------------------------------
-{const n='Thalia',all=[after(2),...(Object.keys(ways) as Hour[]).flatMap(h=>[ways[h](n),waits[h](n)]),...Object.values(scan).flatMap(f=>typeof f==='function'?[(f as (v:unknown)=>string)(n)]:Object.values(f).map(g=>g())),heart.begins(n),heart.there(),heart.gone(),heart.end(n),sex.known(true),sex.known(false),hand.begins(n),hand.end(n),hand.failed(n),nights.title(n),nights.signs(n),nights.proud(n),nights.dear(n),nights.cameraSays(''),nights.cameraSays('$420'),...[1,2,3].map(k=>morning.found[k as 1](n)),morning.named(n),machine.rate(150)]
- for(const s of all)assert.ok(s.length>3&&!/undefined|NaN|\{/.test(s),s);const k=kicker({c:{seed:7}} as never);assert.ok(k.first>4&&k.first<9&&k.hard<=1);assert.equal(typeof filly({c:{seed:7}} as never),'boolean')}
+{const n='Thalia',all=[after(2),...(Object.keys(ways) as Hour[]).flatMap(h=>[ways[h](n),waits[h](n)]),...Object.values(scan).flatMap(f=>typeof f==='function'?[(f as (v:unknown,month:string)=>string)(n,'March')]:Object.values(f).map(g=>g())),heart.there(),heart.gone(),sex.known(true),sex.known(false),hand.end(),hand.moved(),nights.title(n),nights.signs(),nights.proud(),nights.dear(),nights.cameraSays(''),nights.cameraSays('$420'),...[1,2,3].map(k=>morning.found[k as 1](n)),machine.rate(150)]
+ for(const s of all)assert.ok(s.length>1&&!/undefined|NaN|\{/.test(s),s);const k=kicker({c:{seed:7}} as never);assert.ok(k.first>4&&k.first<9&&k.hard<=1);assert.equal(typeof filly({c:{seed:7}} as never),'boolean')}
 console.log('Eleven months with something in them, another stallion in the second spring, lessons that have to be read, and letters')

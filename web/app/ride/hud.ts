@@ -16,13 +16,14 @@ import {clearNext,nextHtml,nextup} from '../../interface/nextup'
 import {mapOn,shows} from '../../interface/shown'
 import {restart,strap,strapHtml,type Line} from '../../interface/strap'
 import {clip} from '../../mesh'
-import {aidsOf} from '../../interface/aids'
+import {aidsOf,helpNow} from '../../interface/aids'
 import {stand} from '../../interface/tell'
 import {cameras} from '../../scene'
 import {phrase} from '../../score'
 import {RideEvent,gait} from '../../sim'
 import {approach} from '../../stride'
-import {Eye,cueOf} from '../../ride/cue'
+import {realAids} from '../../ride/core'
+import {Eye,Quiet,cueOf} from '../../ride/cue'
 import {stepOf} from '../../ride/help'
 import {announce,btn,el,only,ui} from '../../ui'
 import {on} from '../actions'
@@ -166,8 +167,27 @@ function testCue():[string,string,boolean?]|undefined{
 }
 let eyes=new Eye(),eyeOf:unknown // sees the distance, one for each round
 let filling=1 // how far the thing asked for has come
+// What an aid is called when the rider has not found it yet.
+let quiet=new Quiet({leg:0,hand:0}),quietOf:unknown
+function aidCue(g:Course['g'][number]):[string,string,boolean?]|undefined{
+ const run=app.run
+ if(quietOf!==run){
+  quietOf=run
+  const before=app.disk.rides.filter(r=>r.version>=realAids&&r.steps.length>200).length
+  quiet=new Quiet(before>2?{leg:3,hand:3}:quiet.known)
+ }
+ const ask=quiet.ask(app.course,run.s,app.course.g.indexOf(g),unpackAssists(helpNow(run)))
+ switch(ask){
+  case 'back':return ['down',tr`Hold to step back`]
+  case 'canter':return ['up',tr`Canter`]
+  case 'gallop':return ['',hint('up')+hint('jump')+tr`Gallop`]
+  case 'leg':return ['jump',tr`Leg, as he comes off the ground`]
+  case 'hands':return ['collect',tr`Take, and give`]
+ }
+}
 function rideCue(g:Course['g'][number]):[string,string,boolean?]|undefined{
  const s=app.run.s,xc=app.course.mode===2,timed=challenge(app.course)
+ if(app.run.version>=realAids)return aidCue(g)
  if(!(s[2]>-61||xc))return
  const long=input.held.has('long')||input.triggers>.5,held=long?1:input.held.has('short')?-1:0
  if(eyeOf!==app.run){eyeOf=app.run;eyes=new Eye()}

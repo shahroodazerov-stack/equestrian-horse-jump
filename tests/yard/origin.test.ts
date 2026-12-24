@@ -83,7 +83,7 @@ stock.horses.forEach((q,look)=>{
  // Another coat from the wardrobe does not change who it is.
  const dyed=lifeFor({...h,coat:'palomino'},3,now);assert.deepEqual(dyed.nature,l.nature);assert.equal(coatOf(dyed.genes,9),'palomino')
  const tree=treeOf(l.dam,{},3);assert.ok(tree.sire&&tree.dam)
- sheet.push('**'+q.name+'**, '+sayLine(l.sire,l.dam)+'. '+six[look].says+'  ','Ride at nine years: '+Object.entries(t).map(([k,v])=>k+' '+v).join(', ')+'. Laboratory: '+sheetOf(l.genes).slice(0,6).map(z=>z.result).join(', ')+'.','')
+ sheet.push('**'+q.name+'**, '+sayLine(l.sire,l.dam)+'.  ','Ride at nine years: '+Object.entries(t).map(([k,v])=>k+' '+v).join(', ')+'. Laboratory: '+sheetOf(l.genes).slice(0,6).map(z=>z.result).join(', ')+'.','')
 })
 {
  const l=(i:number)=>traitsOf(lifeFor(dressed(K.newHorse(0,i,1,{age:9})),3,now),now)
