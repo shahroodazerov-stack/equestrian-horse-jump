@@ -31,8 +31,7 @@ import {firstShow,inTime,ready,sound,waiting} from './career/onward'
 import {horizons,type Where} from './career/horizons'
 import {rival} from './career/rival'
 import {news,type When} from './career/sudden'
-import type {Drill} from '../content/home-rides'
-import {counted as reached,type Session,type Trained} from './career/training'
+import type {Session,Trained} from './career/training'
 import {goalLines,goalNotes,oddBox,rivalLine,sessionBox,sessionEnd} from './career/pages/goals'
 import {greatDay} from './career/pages/greatday'
 import {greatOf} from './career/day'
@@ -97,7 +96,7 @@ export function careerPages(h:Host){
  // the nation and the strength of the others on the page of a new career.
  let whole=false,more=false,warm=false
  // The ride of a week at home, and what it brought once it is over.
- let session:{q:Session,h:number,met:number,out?:Trained,seen?:boolean}|undefined
+ let session:{q:Session,h:number,out?:Trained,seen?:boolean}|undefined
  let draft:K.Setup={name:pairs[0].name,team:pairs[0].team,rider:0,look:0,horse:'',hard:1,level:50,seed:0}
  const life=()=>h.disk().career!,state=()=>life().state!
  // The memory of the career. One from before there was a memory starts to
@@ -674,7 +673,7 @@ export function careerPages(h:Host){
    else if(x==='list'||x==='short'){whole=x==='list';again2(starting)}
    else if(x==='go')onwards()
    else if(is('odd')){const q=odd&&now().sudden(odd),t=q&&now().decide(q.id,n).text;odd=undefined;go(redraw);if(t)h.toast(t)}
-   else if(x==='session'){const d=drill(),o=d&&y.horses.find(p=>p.id===d.h);if(!d||!o){week();return true}warming=undefined;trying=undefined;session={...d,met:0};h.store();h.prime(d.q.course,o.look%3);h.ride(d.q.course,d.q.fatigue,0)}
+   else if(x==='session'){const d=drill(),o=d&&y.horses.find(p=>p.id===d.h);if(!d||!o){week();return true}warming=undefined;trying=undefined;session={...d};h.store();h.prime(d.q.course,o.look%3);h.ride(d.q.course,d.q.fatigue,0)}
    else if(x==='pass'){const [,t]=homeward();go(week);if(t)h.toast(t)}
    else if(x==='week'){const t=weekEnds();taking=[];go(week);if(t)h.toast(t)}
    else if(x==='year'){y.review=undefined;delete y.review;y.memory=keep(memory(),K.now(c));go(week)}
@@ -745,7 +744,6 @@ export function careerPages(h:Host){
  // In the warm-up and at home a goal is ticked off while you ride.
  onRide({event(e,run,live){
   if(!live||![4,5,6].includes(e.type))return
-  const d=session;if(d&&!d.out&&run.course===d.q.course){const n=Math.min(d.q.need,reached(d.q.id.split('-')[0] as Drill,run.course,run.rec.events));if(n>d.met)h.tell(tr`${d.met=n} of ${d.q.need}`,2);return}
   const q=warming;if(!q||q.out||run.course!==q.w.course)return
   const met=W.count(q.w.goals,q.w.course,run.rec.events),n=met.filter(m=>m.met).length;if(n<=q.met)return
   q.met=n;h.tell(tr`${n} of ${met.length} goals`,2)

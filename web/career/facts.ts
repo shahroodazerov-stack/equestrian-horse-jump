@@ -84,7 +84,7 @@ export type Off=When&{k:'off',what:string,weeks:number}
 // Somebody wanted something of this season and got it, or did not. `what` is an Ask
 // of content/season-wishes.ts.
 export type Wished=When&{k:'wish',who:'federation'|'owner'|'sponsor',what:string,ok:0|1,h?:number}
-// One ride at home between two shows. `what` is a Drill of content/home-rides.ts, `n` of
+// One ride at home between two shows. `what` is a Drill of content/exercises.ts, `n` of
 // `need` were reached.
 export type Drilled=When&{k:'drill',h:number,what:string,n:number,need:number,ok:0|1}
 // Something nobody saw coming at a show. `what` is an Odd of content/season-sudden.ts,
