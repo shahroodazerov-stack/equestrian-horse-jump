@@ -6,9 +6,10 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {withLite} from './lite'
 import {coat} from '../content/coats'
 import type {Horse} from '../content/wardrobe'
-import {patchwork,patchesOf} from './hide'
+import {filmOf,patchwork,patchesOf} from './hide'
 import {fur} from './horse/coat-fur'
-import {bodyOf} from './horse/build'
+import {bodyOf,plainBody} from './horse/build'
+import {withFace} from './horse/face-skin'
 import {marksFor} from './horse/marks'
 import {maneStrands} from './horse/mane-strands'
 
@@ -243,7 +244,7 @@ export function crest(root:T.Object3D,horse:T.SkinnedMesh,look:Horse,plaited:boo
   m.castShadow=m.receiveShadow=true;mane.add(m)
   return m
  }
- const own=marksFor(bodyOf(horse.skeleton)),fine=add('whiskers',single(pale?0xa89f95:0x3d3029,own.feelers));if(fine)fine.castShadow=false
+ const own=marksFor(bodyOf(horse.skeleton)),fine=add('whiskers',single(pale?0xa89f95:0x3d3029,own.feelers));if(fine){fine.castShadow=false;const film=low?undefined:filmOf(horse.material as T.Material);if(film)withFace(fine.material as T.Material,film,horse.skeleton.bones.findIndex(b=>b.name==='Jaw'),!plainBody(bodyOf(horse.skeleton)))}
  if(plaited){
   add('plaits',hairMaterial({root:dye.clone().multiplyScalar(1.15),tip:end.clone().lerp(dye,.6),solid:true,gloss:.7,pied}),!bonnet)
   add('thread',new T.MeshStandardMaterial({color:pale?0xb9b4aa:0x231d1a,roughness:1}),!bonnet)

@@ -184,16 +184,16 @@ export function maneStrands(parent:T.Object3D,horse:T.SkinnedMesh,style:ManeStyl
    }
   }
  }
- // What the rider holds before the neck. The right rein is a line from the bit to the hand,
- // read off the leather as it was laid in this pose; hair that falls to the right hangs over
+ // What the rider holds before the neck. Each rein is a line from the bit to the hand, read
+ // off the leather as it was laid in this pose; the hair that falls to its side hangs over
  // it. Round each fist it parts.
- const straps:T.BufferAttribute[]=[],FIST=.052,line=new Float32Array(3*21),fists=new Float32Array(6);let held_=0,sought=false
+ const straps:T.BufferAttribute[]=[],FIST=.052,line=new Float32Array(2*3*21),fists=new Float32Array(6);let held_=0,sought=false
  function feel(){
   if(!sought){sought=true;for(const c of parent.parent?.children??[])if(c.name==='Rein')straps.push((c as T.Mesh).geometry.attributes.core as T.BufferAttribute)}
   held_=0
   for(const s of straps){
    const ring=s.count/21,z=s.getZ(s.count-1);if(!Number.isInteger(ring))continue
-   if(z>0)for(let i=0;i<21;i++){line[3*i]=s.getX(i*ring);line[3*i+1]=s.getY(i*ring);line[3*i+2]=s.getZ(i*ring)}
+   for(let i=0,l=z>0?0:63;i<21;i++,l+=3){line[l]=s.getX(i*ring);line[l+1]=s.getY(i*ring);line[l+2]=s.getZ(i*ring)}
    const q=z>0?0:3;fists[q]=s.getX(s.count-1);fists[q+1]=s.getY(s.count-1);fists[q+2]=z;held_|=z>0?1:2
   }
  }
@@ -257,11 +257,11 @@ export function maneStrands(parent:T.Object3D,horse:T.SkinnedMesh,style:ManeStyl
      touch=true
      ex=x-p[back_];ey=y-p[back_+1];ez=z-p[back_+2];l=L/Math.max(1e-5,Math.sqrt(ex*ex+ey*ey+ez*ez));x=p[back_]+ex*l;y=p[back_+1]+ey*l;z=p[back_+2]+ez*l
     }
-    if(kind===0&&held_&1&&j>1){
-     const g=(x-line[0])/(line[60]-line[0])*20
+    if((kind===0||kind===4)&&held_&&j>1){
+     const right=z>(kind===4?.01:-.01),l_=right?0:63,d=right?1:-1,g=held_&(right?1:2)?(x-line[l_])/(line[l_+60]-line[l_])*20:-1
      if(g>0&&g<20){
-      const i_=Math.floor(g),f_=g-i_,a_=3*i_,dy_=Math.abs(y-line[a_+1]-(line[a_+4]-line[a_+1])*f_),over=line[a_+2]+(line[a_+5]-line[a_+2])*f_+.013-.35*dy_
-      if(dy_<.034&&z<over&&z>-.01){z=over;if(vz<oz)vz=oz;touch=true}
+      const i_=Math.floor(g),f_=g-i_,a_=l_+3*i_,dy_=Math.abs(y-line[a_+1]-(line[a_+4]-line[a_+1])*f_),over=d*(line[a_+2]+(line[a_+5]-line[a_+2])*f_)+.013-.35*dy_
+      if(dy_<.034&&d*z<over){z=d*over;if(d*(vz-oz)<0)vz=oz;touch=true}
      }
      for(let h=0;h<6;h+=3){
       const hx=x-fists[h],hy=y-fists[h+1],hz=z-fists[h+2],d_=Math.sqrt(hx*hx+hy*hy+hz*hz);if(d_>=FIST||d_<1e-4||!(held_&(h?2:1)))continue

@@ -84,7 +84,7 @@ export const wornCloth=`
   float low_=smoothstep(1.60,1.24,R.y),far_=dn(vec3(at*9.,own_))-.5,deep_=edge_-.034-.040*(cl+.5)*(1.-.35*side_)-.030*far_-.004*fi-.04*wornWork.y*low_;
   float wet_=smoothstep(.012,-.012,deep_)*low_*smoothstep(.10,.5,wornWork.y),salt_=smoothstep(.003+px,-.001,deep_)*smoothstep(-.026,-.001,deep_)*low_*clamp(.45+1.1*fi+1.2*far_,0.,1.);
   float d2_=edge_-.078-.050*far_*(1.+.6*side_)-.012*cl,old_=smoothstep(.004+px,-.002,d2_)*smoothstep(-.030,.0,d2_)*low_*clamp(.25+1.1*fi+1.4*far_,0.,1.);
-  tone_*=1.-.34*wet_;tone_=mix(tone_,vec3(.30,.285,.26),.17*max(salt_*(.35+.65*wornWork.y),.6*old_));
+  tone_*=1.-.34*wet_;tone_=mix(tone_,vec3(.30,.285,.26),.115*max(salt_*(.35+.65*wornWork.y),.6*old_));
   // Boot polish where the heel lies.
   vec2 heel_=(R.xy-vec2(.10-.03*side_,1.13+.02*side_))*vec2(12.,15.);tone_=mix(tone_,tone_*.45+vec3(.006,.005,.0045),.55*exp(-dot(heel_,heel_))*clamp(.7+1.2*cl,0.,1.));
   // His own hair, along the lower edge and behind.
@@ -147,3 +147,14 @@ export function askew(g:T.BufferGeometry){
  return g
 }
 export const worked={leather:wornLeather,cloth:wornCloth,fleece:wornFleece,metal:wornMetal,boot:wornBoot} as Partial<Record<string,string>>
+// The bit came with its ends in the middle of the rings, held by nothing. A loose ring runs
+// through a hole in the end of the mouthpiece, and with the reins behind it the ring lies
+// back: so the end comes out between the lips where the ring is in front.
+export function threaded(g:T.BufferGeometry){
+ const p=g.attributes.position,cx=1.3032,cy=1.5072
+ for(let i=0;i<p.count;i++){
+  const x=p.getX(i),y=p.getY(i),z=Math.abs(p.getZ(i));if(x<1.285||x>1.345||y<1.49||y>1.525||z>.0885||z>.0695&&Math.hypot(x-cx,y-cy)>.0225)continue
+  const t=Math.min(1,Math.max(0,(z-.028)/.038)),s=t*t*(3-2*t);p.setXYZ(i,x+.0300*s,y-.0174*s,p.getZ(i))
+ }
+ p.needsUpdate=true;return g
+}
