@@ -132,13 +132,19 @@ export async function barnScene(r:T.WebGLRenderer,models:Models,idle:Float32Arra
   time+=dt;asked=Math.max(0,asked-dt)
   const spell=9.5,n=Math.floor(time/spell),age=time-n*spell,away=chance(n,guest.who.seed+4.4)>.45?ease((age-4)/.7)*(1-ease((age-6.6)/.9)):0
   const side=aside[Math.floor(chance(n,guest.who.seed+8.1)*3)],minds=asked>0?ease(asked/.5)*ease((1.9-asked)/.22):0
-  you.copy(now.from).add(V(0,-.04,0));at.copy(you).lerp(side,.55*away*(1-minds)).lerp(ask,.34*minds)
-  return {place:b.at(place.right,0,-place.behind),heading:b.heading+place.turn,look:at.clone(),heed:mix(.66,.50,away),eye:minds>.05?ask.clone():away>.4?side.clone():you.clone(),watch:mix(1,.7,away),
-   level:.30+.10*Math.sin(time*.13),reach:b.at(.10,1.46+.012*Math.sin(time*.9),.92),near:.5,
+  you.copy(now.from).add(V(0,-.04,0))
+  // One who walks on he follows with neck and nose, further than the eye needs it.
+  const p=b.root.worldToLocal(you.clone()),far=Math.hypot(p.x,p.z-face[2]),turn=Math.atan2(p.x,p.z-face[2])-Math.atan2(frames.face.wide.from[0]-face[0],frames.face.wide.from[2]-face[2]),more=turn<0?turn*2.1:0,k=Math.atan2(p.x,p.z-face[2])+more
+  if(size==='wide'){p.x=Math.sin(k)*far;p.z=face[2]+Math.cos(k)*far;you.copy(b.root.localToWorld(p))}
+  at.copy(you).lerp(side,.55*away*(1-minds)).lerp(ask,.34*minds)
+  return {place:b.at(place.right,0,-place.behind),heading:b.heading+place.turn,look:at.clone(),heed:mix(.66,.50,away),eye:minds>.05?ask.clone():away>.4?side.clone():now.from.clone(),watch:mix(1,.7,away),
+   level:.30+.10*Math.sin(time*.13),reach:b.at(.10+(size==='wide'?(turn<0?.42*Math.max(-.6,more+turn):.2*turn):0),1.46+.012*Math.sin(time*.9),.92),near:.5,
    hark:[minds>.1?ask.clone():away>.2?side.clone():you.clone(),away>.5?undefined:you.clone()],flare:.12+.1*Math.max(0,Math.sin(time*.31)),still:1}
  }
  return {
   set,box:b,
+  // For the tools: he, and where one stands.
+  horse,get from(){return now.from},
   // Over to another place. The bearing goes the short way round.
   go(to:Spot,seconds=0){
    if(to===spot&&size)return
