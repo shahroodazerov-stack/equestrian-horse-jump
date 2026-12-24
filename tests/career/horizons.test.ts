@@ -55,7 +55,8 @@ ok.ok(missed>0&&missed<starred*.45,'It can be missed, and mostly is not');ok.ok(
    const now=K.tourToday(y,t).find(q=>!q.id)?.points??0,was=K.tourTable(y,t).find(q=>!q.id)?.points??0;ok.ok(now>=was);if(now>was){evenings++;before=now;place=t==='bronze'?1:t==='silver'?2:3}}
   ok.equal(JSON.stringify(y.tours),old,'Looking changes nothing')
  },week(_,{career:c,memory:m}){
-  const y=c.state!;if(place){ok.equal(K.tourToday(y,(['bronze','silver','gold'] as const)[place-1]).find(q=>!q.id)!.points,before,'The next morning says the same');place=0}
+  // After the last week of a year the tours begin again.
+  const y=c.state!;if(c.season>1)place=0;if(place){ok.equal(K.tourToday(y,(['bronze','silver','gold'] as const)[place-1]).find(q=>!q.id)!.points,before,'The next morning says the same');place=0}
   ok.ok(!/^Against /.test(horizons(c,m,'week').season?.text??''),'The rival has a line of their own')
  }}})
  ok.ok(evenings>2,evenings+' evenings with points')
