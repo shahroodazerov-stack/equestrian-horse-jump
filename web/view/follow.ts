@@ -20,7 +20,7 @@ export const follow={
  most:.33,         // radians it ever looks into a turn
  lean:.052,        // radians it leans with the horse in a full turn, at full strength of the setting
  swing:.17,        // how far it swings out behind him in a turn
- heavy:9           // how fast it answers when he changes his turn. Lower is heavier. Above 14 each small correction of the rider shakes the stands
+ heavy:10           // how fast it answers when he changes his turn. Lower is heavier. Above 14 each small correction of the rider shakes the stands
 }
 // The lens has weight: it goes round with him a moment late, and a correction of the
 // rider that is over in a quarter of a second never reaches it.

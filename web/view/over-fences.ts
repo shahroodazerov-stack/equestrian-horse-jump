@@ -8,6 +8,7 @@ import type {Course} from '../../content/courses'
 import {clip} from '../mesh'
 export const arc={
  clear:2.45,     // metres of air between the lens and the top rail
+ wings:1.05,     // an arena fence counts as at least this high, because its wings stand 1.85 m high however low the rails lie
  most:2.8,       // it never rises more than this, and comes near it slowly
  long:10.8,      // metres that a rise of one metre takes, on the way up and on the way down. Twice the rise takes 1.4 times as long
  behind:5.9,     // metres that the lens is behind the horse when it crosses the fence
@@ -21,7 +22,7 @@ export const arc={
  edge:4,         // which count from the middle of the lane outwards within so many metres,
  calmly:5,       // and the lens answers to them this fast and no faster, because it can swing at nine metres a second
  grow:1.3,       // metres it falls back as well while it is up. Without them it has to look down so far that the sky leaves the picture
- middle:.5,      // how much of its place beside the horse it gives up over the fence
+ middle:.75,     // how much of its place beside the horse it gives up over the fence
  tilt:.45,       // how much of the rise it looks down again. At 1 the pair keeps its exact place
  calm:.7,        // the same with reduced motion, where it neither rises nor falls back
  still:.62       // the constant height in place of the arc with reduced motion
@@ -39,7 +40,7 @@ export function overFences(course:Course,ground:(x:number,v:number)=>number){
  if(course.mode!==1)course.g.forEach((g,i)=>{
   if(!g.k)return
   // An open water has only its flags, so a little is enough.
-  const f:Fence={x:g.p[0],v:g.p[1],dx:g.d[0],dv:g.d[1],half:g.w/2,deep:g.l,top:ground(g.p[0],g.p[1])+(g.k===2?.85:g.h),at:0},line=lines.at(-1),b=line?.last===i-1?line.list.at(-1):undefined
+  const f:Fence={x:g.p[0],v:g.p[1],dx:g.d[0],dv:g.d[1],half:g.w/2,deep:g.l,top:ground(g.p[0],g.p[1])+(g.k===2?.85:course.mode===2?g.h:Math.max(arc.wings,g.h)),at:0},line=lines.at(-1),b=line?.last===i-1?line.list.at(-1):undefined
   if(line&&b){
    const x=f.x-b.x,v=f.v-b.v,way=Math.hypot(x,v),gap=(way-b.deep)/far
    // Both are jumped nearly along the way from one to the other.
