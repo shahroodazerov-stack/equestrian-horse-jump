@@ -5,7 +5,8 @@ import {moment,type Life} from '../../web/yard/life'
 import {lifeFor} from '../../web/yard/origin'
 import {turnedOut} from '../../web/yard/turnout'
 import {calendar} from '../../content/season-plan'
-import type {Rec} from '../../web/career'
+import {keep,lifeOf} from '../../web/yard/record'
+import {checkedState,found,type Rec} from '../../web/career'
 
 const horse={id:1,name:'Paperboat',look:2,sex:0,age:9,grade:130,scope:150,coat:'bay',face:'star',legs:['none','none','none','none']}
 const life=lifeFor(horse as never,9,moment(1,20)) as Life,at=moment(1,21)
@@ -44,4 +45,7 @@ assert.equal(backFrom(past,{id:2,fresh:46},cold,after),undefined);assert.equal(b
 // Into the ring: your brush is seen, an ordinary week changes nothing, dust dulls.
 const coat=(shine:number,dirt:number,field=1,did?:[number,number])=>turnedOut({body:{...cold.body,shine,dirt},field,...(did?{did}:{})},after)
 assert.deepEqual(coat(50,10),[1,0]);assert.ok(coat(72,4)[0]>1.25);assert.ok(coat(46,38)[0]<.85&&coat(46,38)[1]>.15);assert.ok(coat(46,46,2)[1]>coat(46,46)[1]);assert.equal(coat(50,40,1,[after,1])[1],0)
+// What hangs still hangs when the game is opened again.
+const c=found({name:'Robin Sample',team:'BEL',rider:1,look:2,horse:'Paperboat',hard:1,seed:9},60000),y=c.state!,h=y.horses[0],today=moment(c.season,y.week);keep(y,h,pin(lifeOf(y,h,today),today),today)
+const again=checkedState(JSON.parse(JSON.stringify(y)));assert.equal((again.horses[0].record!.life as unknown as {pinned:number}).pinned,today);assert.equal(lifeOf(again,again.horses[0],today).seed,lifeOf(y,h,today).seed)
 console.log('monday')
