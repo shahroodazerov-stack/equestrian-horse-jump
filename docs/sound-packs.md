@@ -44,6 +44,7 @@ From revision 22 on a ride tells of a look, a jump aside, a stumble, a lost iron
 | Unseated | Saddle and iron on that side | A breath from 0.3 on, by value |
 | RiderFall | Saddle and both irons. Half a second later a body on the ground, one dull blow and a softer one. Both irons swing while the horse canters on | One breath as one, and then nothing: no word, no murmur, no hands, also when the ride has ended |
 | Buck | Grunt, saddle, rings | |
+| Jumped, a stride behind the fence | From 25 on. Caught in the mouth he throws up his head: the bit rings, and from a hard hand on he snorts. A rider who was left behind or ahead comes down in the saddle. Whoever went with him hears nothing | |
 
 A stumble, a lost iron and a rider thrown about often share a tick. Each `how` sounds once in a tick, for the hardest of them.
 

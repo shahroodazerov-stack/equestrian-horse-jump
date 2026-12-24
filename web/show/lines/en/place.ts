@@ -9,7 +9,7 @@ export const place=[
   a3:['They start with an oxer.',{stage:'first',opens:'oxer',is:f=>!f.done},'opens!'],
   a5:['They start with a double, which you don’t see very often.',{stage:'first',opens:'double',light:'day',is:f=>!f.done},'opens!'],
   a6:['The water is number {water}.',{stage:'first',water:[1,20]},'waterat!'],
-  a7:['One treble, at {treble}, and {doubles} doubles.',{stage:'first',treble:[1,20],doubles:[2,6]},'combos!'],
+  a7:['One treble, {treble}. {Doubles} doubles.',{stage:'first',treble:[1,20],doubles:[2,6]},'combos!'],
   a8:['No treble today. {Doubles} doubles.',{stage:'first',doubles:[2,6],trebles:0},'combos!'],
   a9:['{Doubles} doubles on this course.',{stage:'first',doubles:[2,6]},'combos!'],
   a10:['{Lefts} left turns, {rights} right.',{stage:'first',lefts:[1,9],rights:[1,9]},'turns!'],

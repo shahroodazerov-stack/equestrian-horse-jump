@@ -12,7 +12,8 @@ import {joinFences} from '../../web/arena/ring-join'
 await backlot()
 const seen=(o:T.Object3D)=>o.layers.mask!==0
 for(const site of [1,5,12])for(const low of [true,false])withDetail(low,()=>{
- const sc=new T.Scene(),c=visit(coursesAt(site)[3],site,0,stops[site].sand),enamel=railFinish(),fences=c.g.map((g,i)=>obstacle(sc,c,g,i,low,undefined,enamel)),rails=fences.flatMap(f=>f.parts)
+ const sc=new T.Scene(),c=visit(coursesAt(site)[3],site,0,stops[site].sand),enamel=railFinish(),fences=c.g.map((g,i)=>obstacle(sc,c,g,i,low,undefined,enamel)),rails=sc.children.flatMap(f=>f.children.filter(p=>p.userData.jumpingPole))
+ assert(rails.length>=fences.reduce((n,f)=>n+f.parts.length,0))
  const count=()=>{let n=0,calls=0;sc.traverse(o=>{if(o instanceof T.Mesh&&seen(o)){calls++;n+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3}});return {n,calls}}
  const before=count(),{dispose}=joinFences(sc,low),after=count(),where=stops[site].city+(low?', Performance':'')
  assert.equal(after.n,before.n,where+': triangles')

@@ -33,10 +33,10 @@ export function lotPage(c:K.Career,i:number,q:Lot):string{
  <section>${k?.out?`<p class="says">${t.bid}</p>`:`<div class="bid"><span class="tag">${tr`The price`}</span><p class="sum"><b>${money(h.paid)}</b>${down>0?`<s>${money(ask)}</s>`:''}</p>${t.bid?`<p class="says">${t.bid}</p>`:''}
  ${k?.last||t.agreed?'':`<div class="offer"><input id="bid" type="range" min="${low}" max="${h.paid}" step="100" value="${q.bid}" style="--v:${(100*(q.bid-low)/Math.max(1,h.paid-low)).toFixed(1)}%" aria-label="${tr`Your offer`}">${btn('c-bid',tr`Offer ${money(q.bid)}`,'secondary')}</div>`}</div>
  <span class="tag">${tr`Before you sign`}</span><ul class="steps">
- ${step(tr`Ask`,tr`What is wrong with it? It costs nothing, and not everybody answers.`,t.ask,btn('c-test-ask',tr`Ask`,'secondary'))}
+ ${step(tr`Ask`,tr`What is wrong with it? Asking is free.`,t.ask,btn('c-test-ask',tr`Ask`,'secondary'))}
  ${step(tr`Passport and results`,tr`Read what is written down.`,t.papers,btn('c-test-papers',tr`Read them`,'secondary'))}
  ${vet}
- ${step(tr`Three fences`,q.busy?tr`Two horses a week, more is not possible. The others are too far away.`:tr`In front of the stable, lower than it can go.`,t.ride?.join(' '),q.busy?'':btn('c-test-ride',tr`Ride it`,'secondary'))}
+ ${step(tr`Three fences`,q.busy?tr`You have tried two horses this week. Next week you can try two more.`:tr`In the seller’s yard, low fences.`,t.ride?.join(' '),q.busy?'':btn('c-test-ride',tr`Ride it`,'secondary'))}
  </ul>
 `}</section></div>`
 }

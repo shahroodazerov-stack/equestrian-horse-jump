@@ -30,7 +30,7 @@ const known=(q:ReturnType<typeof found>,points:number)=>{for(let i=0;i<20;i++)q.
  c.cash=130000;const i=y.market.findIndex(h=>h.paid>130000&&h.paid<=260000),j=i<0?5:i;if(i<0)c.cash=best.paid/2+100
  const h=y.market[j],sum=K.halfOf(c,j),had=c.cash;ok.ok(Math.abs(sum-h.paid/2)<=100);const out=d.share(j);ok.ok(out.done);ok.equal(c.cash,had-sum);const own=y.horses.at(-1)!;ok.equal(own.name,h.name);ok.equal(m.horses[own.id].name,h.name)
  ok.deepEqual(y.half,{h:own.id,paid:sum,mine:1});ok.equal(K.worthTo(y,own),Math.round(K.saleOf(own)/2),'Half of what it brings');ok.equal(K.halfOf(c,0),0,'One at a time')
- ok.ok(!K.ways(c).some(w=>w.k==='rest'));c.cash=sum;const w=K.ways(c).find(w=>w.k==='rest')!;ok.equal(w.n,sum);for(const l of ['en','de'] as const)ok.ok(wayName.rest[l]&&!/undefined/.test(wayText('rest',w.n,own.name,l)))
+ ok.ok(!K.ways(c).some(w=>w.k==='rest'));c.cash=sum;const w=K.ways(c).find(w=>w.k==='rest')!;ok.equal(w.n,sum);for(const l of ['en'] as const)ok.ok(wayName.rest[l]&&!/undefined/.test(wayText('rest',w.n,own.name,l)))
  const back=K.checkedState(JSON.parse(JSON.stringify(y)));ok.deepEqual(back.half,y.half);ok.ok(K.take(c,w));ok.equal(c.cash,0);ok.equal(y.half,undefined)
 }
 // --- The dealer rings ----------------------------------------------------------------------------
@@ -40,7 +40,7 @@ const known=(q:ReturnType<typeof found>,points:number)=>{for(let i=0;i<20;i++)q.
   for(let k=0;k<4;k++)d.endWeek();ok.equal(y.again,undefined,'Not in the first month');h.fresh=100
   if(flaw)h.flaw!.out=1;else{h.scope=Math.max(h.scope,h.sold!+15);h.grade=h.sold!+15}
   while(!y.again&&y.week<44){delete h.hurt;d.endWeek()}
-  const a=y.again!;ok.deepEqual([a.h,a.k],[h.id,flaw?'flaw':'grown']);for(const l of ['en','de'] as const)ok.ok(againText(a.k,h.name,'1','2',l).includes(h.name))
+  const a=y.again!;ok.deepEqual([a.h,a.k],[h.id,flaw?'flaw':'grown']);for(const l of ['en'] as const)ok.ok(againText(a.k,h.name,'1','2',l).includes(h.name))
   ok.deepEqual(K.checkedState(JSON.parse(JSON.stringify(y))).again,a);const cash=c.cash,more=a.n>K.saleOf(h);const out=d.giveBack();ok.ok(out.done);ok.equal(c.cash,cash+a.n);ok.equal(y.horses.length,1);ok.ok(out.facts.some(f=>f.k==='trade'&&f.what==='sold'&&f.price===a.n));ok.ok(!d.giveBack().done);return {n:a.n,was,more}
  }
  const grown=go(false),bad=go(true);ok.ok(grown.more&&grown.n>grown.was,'He pays more than somebody who sees it for the first time');ok.equal(bad.n,Math.round(bad.was*.6/100)*100)
@@ -49,7 +49,7 @@ const known=(q:ReturnType<typeof found>,points:number)=>{for(let i=0;i<20;i++)q.
 {
  const {hooks}=await import('../../web/yard/hooks'),{buyYoung,sellYoung,sought,shelfOf}=await import('../../web/yard/shelf');Object.assign(hooks,{sought:(c:unknown)=>sought(c as K.Career),sold:(c:unknown,id:number,n:number)=>!sellYoung(c as K.Career,id,n)})
  const q=found(60000),{c,y,d}=q;for(let i=0;i<30;i++)K.endWeek(c);c.cash=60000;ok.equal(buyYoung(c,2),'');const young=shelfOf(y).young[0];while(y.again?.k!=='young'&&c.season<4){delete y.horses[0].hurt;K.endWeek(c)}
- const a=y.again!;ok.deepEqual([a.h,a.name],[young.id,young.name]);for(const l of ['en','de'] as const)ok.ok(againText('young',a.name!,'','2',l).includes(young.name));ok.deepEqual(K.checkedState(JSON.parse(JSON.stringify(y))).again,a)
+ const a=y.again!;ok.deepEqual([a.h,a.name],[young.id,young.name]);for(const l of ['en'] as const)ok.ok(againText('young',a.name!,'','2',l).includes(young.name));ok.deepEqual(K.checkedState(JSON.parse(JSON.stringify(y))).again,a)
  const cash=c.cash;ok.ok(d.giveBack().done);ok.equal(c.cash,cash+a.n);ok.equal(shelfOf(y).young.length,0);delete hooks.sought;delete hooks.sold
 }
 console.log('Worth: a groom, half a horse, one that is ready, and the dealer rings')

@@ -18,7 +18,7 @@ function watch(){
  if(!on||!songs){watching=false;if(started)songs?.end(.45);started=false;return}
  if(!started&&app.openUntil){
   started=true;const name=wanted(),until=app.openUntil
-  void songs.play(name,[opening((until-performance.now())/1000)],Infinity,()=>app.opening&&app.screen==='riding'&&performance.now()<until-2500)
+  void songs.play(name,[opening((until-performance.now())/1000,name)],Infinity,()=>app.opening&&app.screen==='riding'&&performance.now()<until-2500)
  }
  requestAnimationFrame(watch)
 }
