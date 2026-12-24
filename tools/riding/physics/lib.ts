@@ -11,7 +11,9 @@ import type {Controls} from '../../../web/sim'
 export {Core,Dev,Happens,St,neutral}
 export type {Jump,RideEvent,Traits}
 export const module=()=>WebAssembly.compile(readFileSync(process.env.RIDE??'public/ride25.wasm'))
-export const quiet=():Controls=>[0,0,0,0,0,0,0,0]
+// Leg, hand and seat are ridden for these hands (no help with the distance), so that they
+// hold them at a value. What a rider has to do for it is in tools/riding/hands.ts.
+export const quiet=():Controls=>[0,0,0,0,0,0,21,0]
 
 // A straight track of fences: distance from the start line, height, width.
 export function straight(fences:[number,number,number?][],mode=0,kind=1):Course{
@@ -42,7 +44,7 @@ export function single(wasm:WebAssembly.Module,o:Try):Tried{
   const ride=(aid?:number)=>{
    sim.restore(start);events.length=0;jump=undefined;let phase=0
    for(let t=0;t<120*14&&!s[29];t++){
-    const k=quiet();k[1]=o.pace??0;k[3]=o.hand??0;k[6]=o.assist??0
+    const k=quiet();k[1]=o.pace??0;k[3]=o.hand??0;k[6]=o.assist??(o.aid===undefined?21:18)
     if(aid!==undefined&&s[0]+1===aid)k[5]=8
     const air=s[19]
     sim.step(k,e=>{events.push(e);if(e.type===Happens.TakeOff&&!end)end=e.tick;if(e.jump&&e.type===Happens.Jumped)jump=e.jump;if(e.type===Happens.TakeOff&&!jump)jump=e.jump})
@@ -81,7 +83,7 @@ export function rider(c:Course,o:Hand={}){
   const k=quiet()
   j=nearest(c.route,s[1],s[2],j)
   k[0]=Math.round(followLine(s,c.route,j)*1000)/1000
-  k[1]=o.pace??0;k[3]=o.hand??0;k[6]=o.assist??0
+  k[1]=o.pace??0;k[3]=o.hand??0;k[6]=o.assist??21
   const left=s[St.Left],miss=s[St.Miss],g=c.g[s[20]]
   if(o.fill){
    const turning=Math.abs(s[32])>.25

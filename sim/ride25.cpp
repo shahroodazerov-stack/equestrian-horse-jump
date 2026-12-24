@@ -117,6 +117,7 @@ struct World{
                                // and the hand as his pace feels it, slower than his balance
  float took,holding,crooked,apart,both; // both reins together, how long they have been held, and the side he is born with
  float sat,sinceSeat,ahead,behind,heavyFore,heavyHind; // where the rider sits, how his fold failed, metres the legs hang for it
+ float spring;                 // his flow as his back shows it: it never stops from one moment to the next
  float shun,slow;              // how he turns to get round a thing by himself, and the pace at which he still can
 };
 static_assert(sizeof(State)==192*4&&sizeof(Input)==36&&sizeof(Gate)==48&&sizeof(Event)==48&&sizeof(Report)==80);
@@ -1005,6 +1006,7 @@ void sits(){
  w.sitting+=dt*(pull*pull*(to-w.sit)-2*pull*w.sitting);w.sit+=dt*w.sitting;
 }
 void feet(){
+ w.spring=follow(w.spring,s.flow,1.5f);
  const float dx=sinf(s.yaw),dz=cosf(s.yaw);
  Foot last[4];memcpy(last,s.foot,sizeof(last));
  if(s.air>=0){w.slipHow=w.slipDue=s.slid=0;s.slider=-1;w.bridge[0]=w.bridge[1]=w.bridge[2]=w.bridge[3]=0;w.early=0;airFeet(dx,dz);}
@@ -1074,7 +1076,7 @@ struct Bob{float height,pitch;};
 Bob bob(float phase){
  const float a=phase*2*pi;const int gait=int(s.gait);
  // The canter is highest at 7 m/s (docs/gaits.md, source I).
- const float high=(.075f+.020f*ease(5.4f,7.f,s.speed)-.015f*ease(7.2f,9.5f,s.speed))*(1+tune.flowSpring*s.flow);
+ const float high=(.075f+.020f*ease(5.4f,7.f,s.speed)-.015f*ease(7.2f,9.5f,s.speed))*(1+tune.flowSpring*w.spring);
  const float sit=w.sit;
  return {-.06f*sit+(gait==0?.005f*sinf(s.tick*.02f):gait==1?.024f*sinf(a*2):gait==2?-.05f*cosf(a*2-1.8f):-high*cosf(a-1.85f))-.037f*s.prep,
   .13f*sit+.03f*s.prep+(gait>=3?.044f*sinf(a-1.2f):0)+w.rear};
@@ -1325,14 +1327,14 @@ void ride(){
  }
  float speed=std::array<float,5>{0,1.5f,3.3f,tune.canter,tune.gallop}[int(s.target)]*build;
  speed*=1+tune.flowPace*s.flow*leg+tune.paceLeg*s.pace-tune.paceHand*w.holds*(1-tune.heatDeaf*pull)+.5f*tune.lengthen*w.lengthen+tune.seatPace*w.sat;
+ // After a stop he turns away in a walk or a slow trot, or he has no room.
+ if(s.target>=2&&w.again&&int(s.focus)==w.again&&s.dist<4)speed=min(speed,s.dist<2.2f?.8f:1.7f);
  if(s.target>=3){
   speed*=1+tune.landFast*(1-s.balance)-.05f*w.deep+tune.heatPull*pull+.10f*w.rush;
   // He looks and backs off. The rider's leg takes that away again.
   speed*=1-tune.lookBack*s.lookHow*(1-.6f*leg)-(s.focus>=0&&s.left<4?.10f*ease(.25f,-.1f,s.will):0);
   // He has made up his mind not to jump.
   if(w.sour)speed*=.56f;
-  // After a stop he turns away in a walk or a slow trot, or he has no room.
-  if(w.again&&int(s.focus)==w.again&&s.dist<4)speed=min(speed,s.dist<2.2f?.8f:1.7f);
   // An empty horse can't hold a gallop.
   speed*=1-tune.emptySlow*ease(.30f,0,s.tank);
  }
@@ -1596,6 +1598,7 @@ ABI int sim_step(){
  if(w.halt.time>=0){w.halt.time+=dt;if(w.halt.time>w.halt.span+1.2f&&w.wait<=0)w.halt.time=-1;}
  sits();
  const float dx=sinf(s.yaw),dz=cosf(s.yaw),velocity=w.backing?-.92f:s.speed;
+ const float ownU=s.u+dt*velocity*dx,ownV=s.v+dt*velocity*dz;
  s.u+=dt*(velocity*dx+s.lat*dz);s.v+=dt*(velocity*dz-s.lat*dx);
  if(!xc){
   const bool passage=settings[3]==1&&s.start<0&&s.v< -gateEnd;
@@ -1613,13 +1616,16 @@ ABI int sim_step(){
   const Gate&g=gates[w.again];const float near=along(g,s.u,s.v),in=near+closest,to=sinf(s.yaw)*g.dx+cosf(s.yaw)*g.dv;
   if(in<closest+.6f&&fabsf(across(g,s.u,s.v))<g.width*.5f+.15f){
    if(to>.2f){
-    const float most=.15f+sqrtf(2*tune.pullUp*max(0.f,-in))/to;
-    if(s.speed>most){s.speed=most;s.target=0;s.gait=min(s.gait,s.speed<.2f?0.f:s.speed<2.24f?1.f:s.speed<4.32f?2.f:3.f);}
+    // Half turned away he walks on along the rails: nothing holds him there.
+    const float most=max(to<.62f?1.2f:0.f,.15f+sqrtf(2*tune.pullUp*max(0.f,-in))/to);
+    if(s.speed>most){s.speed=max(most,s.speed-30*dt);if(to>=.62f)s.target=0;s.gait=min(s.gait,s.speed<.2f?0.f:s.speed<2.24f?1.f:s.speed<4.32f?2.f:3.f);}
    }
    const float step=min(in,near-along(g,u,v));
    if(step>0){s.u-=step*g.dx;s.v-=step*g.dv;}
   }
  }
+ // What pushes him aside while he stops takes the steps he has planned with it.
+ if(w.halt.time>=0){w.halt.u+=s.u-ownU;w.halt.v+=s.v-ownV;}
  s.ground=bearing(s.u,s.v);
  if(s.start<0){
   const float t=cross(gates[0],u,v,s.u,s.v);

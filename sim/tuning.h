@@ -64,9 +64,9 @@ X(shoulder,     .46f,  "share", "without the outside rein his turns get wider") 
 X(oneRein,      .07f,  "rad/s", "one rein alone on a straight line turns him this much, against his own crookedness too") \
 X(crooked,      .050f, "1/s",   "horses hang more to one side") \
 X(foldEarly,    .09f,  "share", "folding before the take-off costs more height") \
-X(foldLate,     .14f,  "m",     "a rider who is left behind makes the hind legs hang lower") \
+X(foldLate,     .11f,  "m",     "a rider who is left behind makes the hind legs hang lower") \
 X(foldRight,    .030f, "m",     "a rider who goes with him gives more room over the rail") \
-X(seatFold,     .55f,  "share", "still folded at the landing he comes off more easily") \
+X(seatFold,     .35f,  "share", "still folded at the landing he comes off more easily") \
 X(poiseField,   .11f,  "s/m",   "a gallop in the country strings him out more") \
 X(poiseHill,    1.1f,  "",      "going downhill tips him on his forehand more") \
 X(trip,         1.0f,  "",      "he stumbles more often and worse") \
