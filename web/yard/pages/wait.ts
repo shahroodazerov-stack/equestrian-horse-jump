@@ -47,7 +47,7 @@ export function openWait(id?:number){
  if(w.hour==='watch'){render_watch();return}
  const n=rings(w.due),h=w.hour;picture=undefined;Object.assign(s,{x:h==='sex'?0:.02,to:0,t:0,drawn:-1,dwell:0,found:0,far:[false,false],led:false,done:false,since:0})
  text=h==='sex'?sex.begins():!isNew('scan')?'':scan.hint[input.device==='pad'?'pad':input.device==='touch'?'touch':app.byHand?'keys':'mouse']();choices=h==='sex'?button('wait-know',sex.yes(),'',true)+button('wait-quiet',sex.no()):button('wait-seek',scan.seek(),'',true)
- ui.innerHTML=`<div class="wait panel stage"><div class="glass"><canvas aria-hidden="true"></canvas><p class="side"><span></span><span></span></p><p class="mark"></p><svg class="caliper" viewBox="0 0 62 70" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg></div><header><h1>${name()}</h1></header><footer><p class="tall"><b>${day.now((now(c)-w.due.c.at)*7)}</b> ${day.of()}</p><p class="line" role="status"></p>${row('')}</footer></div>`
+ ui.innerHTML=`<div class="wait panel stage"><div class="glass"><canvas aria-hidden="true"></canvas><p class="side"><span></span><span></span></p><p class="mm"></p><svg class="caliper" viewBox="0 0 62 70" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg></div><header><h1>${name()}</h1></header><footer><p class="tall"><b>${day.now((now(c)-w.due.c.at)*7)}</b> ${day.of()}</p><p class="line" role="status"></p>${row('')}</footer></div>`
  picture=sonogram(q<HTMLCanvasElement>('canvas')!,h==='sex'?filly(w.due)?'filly':'colt':n===0?'empty':h==='scan'?n===2?'two':'one':n===2?'hearts':'heart',Math.abs(w.due.c.seed)+17)
  listen();say(text,choices);if(app.byHand)land('yard-wait')
 }
@@ -66,9 +66,11 @@ function listen(){
  g.addEventListener('pointermove',move);g.addEventListener('pointerdown',move)
 }
 const nudge=(by:number)=>{if(s.done||at?.hour==='sex'||at?.hour==='watch')return false;s.led=false;s.to=Math.max(-1,Math.min(1,s.to+by));return true}
-ui.addEventListener('keydown',e=>{if(app.screen!=='yard-wait'||(e.target as HTMLElement).matches('input'))return;if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&at&&nudge(e.key==='ArrowRight'?.09:-.09)){e.preventDefault();e.stopPropagation();app.byHand=true}})
+// While left and right belong to the probe, up and down go along the row.
+const along=(by:number)=>{if(s.done||!at||at.hour==='sex'||at.hour==='watch')return false;const list=[...ui.querySelectorAll<HTMLElement>('.wait footer button')],i=list.indexOf(document.activeElement as HTMLElement);take(list[(i+by+list.length)%list.length]);return true}
+ui.addEventListener('keydown',e=>{if(app.screen!=='yard-wait'||(e.target as HTMLElement).matches('input'))return;if((e.key==='ArrowUp'||e.key==='ArrowDown')&&along(e.key==='ArrowDown'?1:-1)){e.preventDefault();e.stopPropagation();app.byHand=true;return}if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&at&&nudge(e.key==='ArrowRight'?.09:-.09)){e.preventDefault();e.stopPropagation();app.byHand=true}})
 let pass:typeof input.action|undefined
-const mine:typeof input.action=a=>{if(app.screen==='yard-wait'&&at&&(a==='go-left'||a==='go-right')&&nudge(a==='go-right'?.09:-.09))return;pass!(a)}
+const mine:typeof input.action=a=>{if(app.screen==='yard-wait'&&at&&((a==='go-left'||a==='go-right')&&nudge(a==='go-right'?.09:-.09)||(a==='go-up'||a==='go-down')&&along(a==='go-down'?1:-1)))return;pass!(a)}
 function frame(_t:number,dt:number){
  if(input.action!==mine){pass=input.action;input.action=mine}
  if(!at||!picture)return
@@ -84,10 +86,10 @@ function frame(_t:number,dt:number){
  if(s.t-s.drawn>.075){s.drawn=s.t;picture.draw(s.x,s.t,2.5,app.cfg.reduced);const [l,r]=ui.querySelectorAll('.wait .side span');if(l){l.textContent=s.x<-.12?machine.left():'';r.textContent=s.x>.12?machine.right():''}}
 }
 // The picture covers the page, so a point of it is looked for from the middle.
-function pin(o:{x:number,y:number,size:number}){const m=q('.mark')!,b=q('.glass')!.getBoundingClientRect(),k=Math.max(b.width/62,b.height/70);m.style.left=Math.min(b.width/2+(o.x+o.size/2-31)*k+14,b.width-110)+'px';m.style.top=b.height/2+(o.y-35)*k-18+'px'}
+function pin(o:{x:number,y:number,size:number}){const m=q('.mm')!,b=q('.glass')!.getBoundingClientRect(),k=Math.max(b.width/62,b.height/70);m.style.left=Math.min(b.width/2+(o.x+o.size/2-31)*k+14,b.width-110)+'px';m.style.top=b.height/2+(o.y-35)*k-18+'px'}
 // Two crosses and a dotted line, as the machine sets them.
 function measure(){
- const o=picture!.spots[s.found],r=o.size/2,ring=q<SVGElement>('.caliper')!;ring.innerHTML=`<path d="M${o.x-r-1.2} ${o.y}h2.4M${o.x-r} ${o.y-1.2}v2.4M${o.x+r-1.2} ${o.y}h2.4M${o.x+r} ${o.y-1.2}v2.4"/><path class="dots" d="M${o.x-r+1.6} ${o.y}H${o.x+r-1.6}"/>`;q('.mark')!.textContent=machine.size(o.size);pin(o)
+ const o=picture!.spots[s.found],r=o.size/2,ring=q<SVGElement>('.caliper')!;ring.innerHTML=`<path d="M${o.x-r-1.2} ${o.y}h2.4M${o.x-r} ${o.y-1.2}v2.4M${o.x+r-1.2} ${o.y}h2.4M${o.x+r} ${o.y-1.2}v2.4"/><path class="dots" d="M${o.x-r+1.6} ${o.y}H${o.x+r-1.6}"/>`;q('.mm')!.textContent=machine.size(o.size);pin(o)
 }
 // Two rings lie on two sides and are never in one picture. So the first one is
 // kept in a corner, as the machine does when somebody presses "freeze".
@@ -102,13 +104,13 @@ function there(){
  const o=spots[s.found-1]
  if(s.found<spots.length)kept()
  if(hour==='scan'){
-  if(s.found<spots.length){say(scan.there(o.size),choices);later(2600,()=>{ui.querySelector('.wait .caliper')!.innerHTML='';q('.mark')!.textContent='';if(!s.led)say(scan.other(),choices)});return}
+  if(s.found<spots.length){say(scan.there(o.size),choices);later(2600,()=>{ui.querySelector('.wait .caliper')!.innerHTML='';q('.mm')!.textContent='';if(!s.led)say(scan.other(),choices)});return}
   s.done=true
   if(spots.length===2){say(scan.two(),button('wait-one',scan.pinch(),scan.odds(Math.round(twins.early*100)),true)+button('wait-both',scan.leave(),scan.leaves(Math.round(twins.alone*100))));return}
   saw(c,due,'scan');persist();say(scan.one(o.size,month(due.c.at+48)),button('wait-on',scan.on(),'',true));return
  }
  if(s.found<spots.length){q('.caliper')!.innerHTML='';say(heart.there(),choices);return}
- s.done=true;q('.caliper')!.innerHTML='';q('.mark')!.textContent=machine.rate(150)
+ s.done=true;q('.caliper')!.innerHTML='';q('.mm')!.textContent=machine.rate(150)
  if(spots.length===2){say(scan.late(),button('wait-one',scan.pinch(),scan.odds(Math.round(twins.late*100)),true));return}
  const gone=due.two;saw(c,due,'heart');persist();say(gone?heart.gone():heart.there(),button('wait-on',scan.on(),'',true))
 }
@@ -152,7 +154,7 @@ on('yard-wait*',id=>openWait(id))
 on('yard-morning',openMorning)
 on('wait-seek',()=>{s.led=true;if(!s.found)say(text,choices)})
 on('wait-on',close)
-on('wait-one',()=>{q('.kept')?.remove();const left=one(c,at!.due);persist();const gone=q('.caliper');if(gone)gone.innerHTML='';q('.mark')!.textContent='';if(picture){const [a]=picture.spots;picture.spots.splice(0);if(left)picture.spots.push(a);s.to=a.at}say(left?scan.pinched():scan.lost(),button('wait-on',scan.on(),'',true))})
+on('wait-one',()=>{q('.kept')?.remove();const left=one(c,at!.due);persist();const gone=q('.caliper');if(gone)gone.innerHTML='';q('.mm')!.textContent='';if(picture){const [a]=picture.spots;picture.spots.splice(0);if(left)picture.spots.push(a);s.to=a.at}say(left?scan.pinched():scan.lost(),button('wait-on',scan.on(),'',true))})
 on('wait-both',()=>{q('.kept')?.remove();wait(c,at!.due);persist();say(scan.waited(),button('wait-on',scan.on(),'',true))})
 const told=(know:boolean)=>{ask(at!.due,know);persist();if(know){const [x,y]=picture!.sign;q<SVGElement>('.caliper')!.innerHTML=`<path class="pen" d="M${x-3.4} ${y+.6}c-.6-3.4 3.200-4.600 5-3.300 2.600 1.900 1.300 6.200-1.800 6.300-2.200.1-3.600-1.600-3-4.200"/>`}say(know?filly(at!.due)?sex.filly():sex.colt():sex.kept(),button('wait-on',scan.on(),'',true))}
 on('wait-know',()=>told(true));on('wait-quiet',()=>told(false))
