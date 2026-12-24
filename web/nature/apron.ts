@@ -24,21 +24,20 @@ export function kept(c:Course,x:number,v:number){
 const width=(z:number)=>6.3-2.4*smooth(9,ahead,z)-1.8*smooth(-7,-behind,z)
 // Two small maps: which fence a square of four metres belongs to, and where that fence stands.
 export function aprons(c:Course,box:T.Vector4){
- const list=jumps(c),nx=Math.ceil(box.z/cell),nz=Math.ceil(box.w/cell),near=new Uint8Array(nx*nz),at=new Float32Array(4*2*Math.max(1,list.length+1))
+ const list=jumps(c),nx=Math.ceil(box.z/cell),nz=Math.ceil(box.w/cell),near=new Uint8Array(2*nx*nz),fits=new Float32Array(2*nx*nz).fill(9),at=new Float32Array(4*2*Math.max(1,list.length+1))
  list.forEach((g,k)=>{
   at.set([g.p[0],-g.p[1],g.d[0],-g.d[1],g.w,c.fords?.includes(g.num)||inWater(c,g.p[0]+3*g.d[0],g.p[1]+3*g.d[1])?3:spread(g),g.l,g.num],8*(k+1))
   const R=Math.ceil((ahead+cell)/cell),ci=Math.floor((g.p[0]-box.x)/cell),cj=Math.floor((-g.p[1]-box.y)/cell)
-  for(let j=-R;j<=R;j++)for(let i=-R;i<=R;i++){const a=ci+i,b=cj+j;if(a<0||b<0||a>=nx||b>=nz)continue;const X=box.x+(a+.5)*cell-g.p[0],Z=box.y+(b+.5)*cell+g.p[1],z=-(X*g.d[0]-Z*g.d[1]),s=Math.abs(X*g.d[1]+Z*g.d[0]);if(z<ahead+cell&&z>-behind-cell&&s<6.3+cell+1)near[b*nx+a]=k+1}
+  for(let j=-R;j<=R;j++)for(let i=-R;i<=R;i++){const a=ci+i,b=cj+j;if(a<0||b<0||a>=nx||b>=nz)continue;const X=box.x+(a+.5)*cell-g.p[0],Z=box.y+(b+.5)*cell+g.p[1],z=-(X*g.d[0]-Z*g.d[1]),s=Math.abs(X*g.d[1]+Z*g.d[0]);// Where fences of one question lie close together, a square remembers the two that it lies best in front of.
+   const n=2*(b*nx+a),far=Math.max(s/6.3,z>0?z/ahead:-z/behind*1.6);if(z<ahead+cell&&z>-behind-cell&&s<6.3+cell+1&&far<fits[n+1]){const o=far<fits[n]?0:1;if(!o){near[n+1]=near[n];fits[n+1]=fits[n]}near[n+o]=k+1;fits[n+o]=far}}
  })
- const m=new T.DataTexture(near,nx,nz,T.RedFormat);m.minFilter=m.magFilter=T.NearestFilter;m.unpackAlignment=1;m.needsUpdate=true
+ const m=new T.DataTexture(near,nx,nz,T.RGFormat);m.minFilter=m.magFilter=T.NearestFilter;m.unpackAlignment=1;m.needsUpdate=true
  const p=new T.DataTexture(at,2*(list.length+1),1,T.RGBAFormat,T.FloatType);p.minFilter=p.magFilter=T.NearestFilter;p.needsUpdate=true
  return {uniforms:{apronMap:{value:m},apronList:{value:p}},shader:`
   uniform sampler2D apronMap,apronList;
   // The edge frays, because long grass leans in over it and the strimmer missed tufts.
   // x: how kept, y: light or dark stripe, z: woodchip or sand, w: worn to the soil.
-  vec4 apron(vec2 q,float n1,float mid){
-   ivec2 i=ivec2(floor((q-vec2(${box.x.toFixed(1)},${box.y.toFixed(1)}))/${cell.toFixed(1)}));if(i.x<0||i.y<0||i.x>=${nx}||i.y>=${nz})return vec4(0.);
-   int k=int(texelFetch(apronMap,i,0).r*255.+.5);if(k==0)return vec4(0.);
+  vec4 apronOf(int k,vec2 q,float n1,float mid){
    vec4 a=texelFetch(apronList,ivec2(2*k,0),0),b=texelFetch(apronList,ivec2(2*k+1,0),0);vec2 e=q-a.xy;float z=-dot(e,a.zw),x=dot(e,vec2(-a.w,a.z)),s=abs(x),rag=.35*(n1-.5)+.25*(mid-.5),fray=1.15*(noise(q*.62+9.)-.5)+.75*(noise(q*2.3+4.)-.5)+.45*(n1-.5)+.40*(mid-.5);
    float wide=6.3-2.4*smoothstep(9.,${ahead.toFixed(1)},z)-1.8*smoothstep(-7.,-${behind.toFixed(1)},z),in_=smoothstep(.42,-.42,s-wide+fray)*smoothstep(${ahead.toFixed(1)},${(ahead-2).toFixed(1)},z+2.*rag)*smoothstep(-${behind.toFixed(1)},-${(behind-2).toFixed(1)},z+2.*rag);
    // Seven lanes of a mower, up and down. The last lane at each side is the edge the strimmer left.
@@ -47,5 +46,13 @@ export function aprons(c:Course,box:T.Vector4){
    // The heap was round when it came off the barrow. Hooves have carried it out and grass grows back through its rim.
    vec2 f=vec2(s/(half_+.35),(z-2.1)/2.9),h=vec2(s/(half_+.25),(z+b.z+2.7)/3.3);f*=f;h*=h;float ruff=.55*(n1-.5)+.42*(noise(q*2.1+3.)-.5)+.30*(noise(q*6.7)-.5),pad=max(smoothstep(1.02,.62,dot(f*f,vec2(1.))+ruff),smoothstep(1.02,.58,dot(h*h,vec2(1.))+ruff));
    return vec4(in_,stripe,b.y>.5&&b.y<2.5?pad*(b.y>1.5?-1.:1.):0.,spot*(b.y<.5?.85:.0));
-  }`}
+  }
+  vec4 apron(vec2 q,float n1,float mid){
+   ivec2 i=ivec2(floor((q-vec2(${box.x.toFixed(1)},${box.y.toFixed(1)}))/${cell.toFixed(1)}));if(i.x<0||i.y<0||i.x>=${nx}||i.y>=${nz})return vec4(0.);
+   vec2 k=texelFetch(apronMap,i,0).rg*255.+.5;if(k.x<1.)return vec4(0.);
+   vec4 a=apronOf(int(k.x),q,n1,mid);if(k.y<1.)return a;vec4 b=apronOf(int(k.y),q,n1,mid),m=a.x>=b.x?a:b;
+   // Both spread their chips. Where they overlap the ground is as well kept as the better of them.
+   m.z=abs(a.z)>abs(b.z)?a.z:b.z;m.w=max(a.w,b.w);return m;
+  }
+`}
 }
