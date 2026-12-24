@@ -15,7 +15,7 @@ import {walk} from '../../../tools/riding/walk'
 import {ownBody} from '../../ride/core'
 import {Run} from '../../run'
 import type {Ground,Ride} from '../../vault'
-import {measured} from '../riding'
+import {measured} from '../measured'
 import {aboard,sheeted} from './aboard'
 
 // `status` as on the sheet: 0 came home, 1 eliminated, 2 retired. `from` is the fence that

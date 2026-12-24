@@ -1,17 +1,9 @@
-// Which riding a round of the career is ridden with. The other riders of a class
-// were measured against one version of the simulation (tools/career/balance.ts),
-// so the career names that version itself and does not follow the newest one.
-// When Riding brings out the next: ride the balance again, set content/strength.ts
-// and `rough` in web/rivals.ts, then raise `measured`.
+// How a round of the career is ridden: on which riding, how tired, and with how much care.
 import {atHome} from '../../content/home'
 import type {Course} from '../../content/courses'
 import type {Mount} from '../../content/horse'
-export const measured=26
-// The championships of the main menu. Their field is measured against this one, see `others`
-// in web/competition.ts, and stays on it until tools/career/medals.ts has been ridden again.
-export const rated=25
-// Dressage and the country, and every class that was started before.
-export const older=21
+import {measured,older} from './measured'
+export {measured,older,rated} from './measured'
 export const versionFor=(mode:number)=>mode===1||mode===2?older:measured
 // How tired a horse starts, from what the career says (0 to .85) into what the new
 // riding calls it. There a tenth of the strength gone is felt over every high

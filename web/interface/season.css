@@ -170,7 +170,7 @@ p.town{margin:calc(2.2*var(--big)) 0 0 -.05em;font-size:min(13*var(--big),82*var
 .campaign.atdoor .at{margin-top:calc(1.3*var(--big))}
 .campaign.atdoor .numbers{margin:calc(1.7*var(--big)) 0 0}
 /* A few things to choose from in one line: left and right go through them. */
-.picks{display:grid;justify-items:start;gap:calc(.1*var(--big));margin:calc(1.5*var(--big)) 0 calc(1.1*var(--big)) calc(-1*var(--big))}
+.campaign .picks{display:grid;justify-items:start;gap:calc(.1*var(--big));margin:calc(1.5*var(--big)) 0 calc(1.1*var(--big)) calc(-1*var(--big))}
 .pickrow{display:flex;gap:0 calc(1.7*var(--big));padding:calc(.56*var(--big)) calc(1.2*var(--big) + var(--redge)) calc(.62*var(--big)) calc(1*var(--big));font-size:1.36rem;font-weight:520;font-stretch:80%;line-height:1;white-space:nowrap;color:var(--soft)}
 .pickrow i{position:relative;font-style:normal;padding-bottom:calc(.3*var(--big));cursor:pointer}
 .pickrow .now{font-weight:760;color:var(--white)}
@@ -187,10 +187,10 @@ p.town{margin:calc(2.2*var(--big)) 0 0 -.05em;font-size:min(13*var(--big),82*var
 /* The names and the nation of a new career. */
 .campaign.form>.body{justify-content:center;gap:calc(4.4*var(--big) - 2.2rem)}
 .campaign.form.panel{--flap:58vw}
-.names{display:flex;flex-direction:column;gap:calc(3.3*var(--big) - 2rem)}
-.names label{display:grid;gap:calc(.3*var(--big));width:min(40rem,100%)}
-.names span{font-size:1.12rem;font-weight:560;font-stretch:80%;color:var(--white)}
-.names input{width:100%;padding:calc(.2*var(--big)) calc(.7*var(--big)) calc(.3*var(--big));margin-left:calc(-.7*var(--big));border:0;border-bottom:.14rem solid var(--white);background:none;color:var(--white);font:inherit;font-size:calc(2.4*var(--big));font-weight:760;font-stretch:84%;line-height:1.2;user-select:text}
+.campaign .names{display:flex;flex-direction:column;gap:calc(3.3*var(--big) - 2rem)}
+.campaign .names label{display:grid;gap:calc(.3*var(--big));width:min(40rem,100%)}
+.campaign .names span{font-size:1.12rem;font-weight:560;font-stretch:80%;color:var(--white)}
+.campaign .names input{width:100%;padding:calc(.2*var(--big)) calc(.7*var(--big)) calc(.3*var(--big));margin-left:calc(-.7*var(--big));border:0;border-bottom:.14rem solid var(--white);background:none;color:var(--white);font:inherit;font-size:calc(2.4*var(--big));font-weight:760;font-stretch:84%;line-height:1.2;user-select:text}
 .campaign .lands{display:grid;grid-template-columns:repeat(9,auto);justify-content:start;gap:calc(.1*var(--big)) calc(.2*var(--big));margin:0 0 0 calc(-.6*var(--big))}
 .campaign .lands button{position:relative;display:flex;align-items:center;gap:calc(.6*var(--big));padding:calc(.46*var(--big)) calc(.6*var(--big) + var(--redge)) calc(.5*var(--big)) calc(.6*var(--big));font-size:1.2rem;line-height:1}
 .campaign .lands .fl{margin:0;width:1.74rem;height:1.16rem}
@@ -364,7 +364,7 @@ p.town{margin:calc(2.2*var(--big)) 0 0 -.05em;font-size:min(13*var(--big),82*var
  .campaign .parts{overflow-x:auto;scrollbar-width:none;margin-right:calc(-1*var(--edge));margin-top:calc(.4*var(--big))}
  .campaign .parts .tab{font-size:.95rem;padding-inline:calc(.7*var(--big))}
  .campaign:is(.horsepage,.lots,.works) .chapters .active{font-size:calc(1.9*var(--big))}
- .picks{margin:calc(.9*var(--big)) 0 calc(.5*var(--big)) calc(-1*var(--big));max-width:calc(100% + 1rem + var(--edge))}
+ .campaign .picks{margin:calc(.9*var(--big)) 0 calc(.5*var(--big)) calc(-1*var(--big));max-width:calc(100% + 1rem + var(--edge))}
  .pickrow{overflow-x:auto;scrollbar-width:none;max-width:100%;font-size:1.1rem;gap:0 calc(1.2*var(--big))}
  .campaign:is(.founding,.horsepage) .numbers{gap:calc(.5*var(--big)) calc(1.2*var(--big));margin:calc(.8*var(--big)) 0 0}
  .campaign .names input{font-size:1.5rem}
@@ -404,9 +404,9 @@ p.town{margin:calc(2.2*var(--big)) 0 0 -.05em;font-size:min(13*var(--big),82*var
  .campaign:is(.horsepage,.lots,.works) .chapters .active{font-size:1.7rem}
  .campaign.atdoor .at{margin-top:calc(.5*var(--big))}
  .campaign.atdoor .numbers{margin:calc(.7*var(--big)) 0 0}
- .picks{margin:calc(.5*var(--big)) 0 calc(.2*var(--big)) calc(-1*var(--big))}.pickrow{font-size:1.06rem;padding-block:calc(.3*var(--big)) calc(.34*var(--big));gap:0 calc(1.2*var(--big))}.pickrow i{padding-bottom:calc(.16*var(--big))}
+ .campaign .picks{margin:calc(.5*var(--big)) 0 calc(.2*var(--big)) calc(-1*var(--big))}.pickrow{font-size:1.06rem;padding-block:calc(.3*var(--big)) calc(.34*var(--big));gap:0 calc(1.2*var(--big))}.pickrow i{padding-bottom:calc(.16*var(--big))}
  .campaign.form>.body{gap:calc(.7*var(--big));overflow:hidden auto;scrollbar-width:none;justify-content:flex-start;padding-top:calc(.4*var(--big))}
- .names{flex-direction:row}.names input{font-size:1.4rem}.names label{width:19rem}
+ .campaign .names{flex-direction:row}.campaign .names input{font-size:1.4rem}.campaign .names label{width:19rem}
  .campaign .lands{grid-template-columns:repeat(9,auto)}.campaign .lands button{padding-block:calc(.24*var(--big));font-size:1.02rem}
  :is(.lots,.works,.onelot) .classrows>*{padding-block:calc(.14*var(--big))}
  :is(.lots,.works) .classrows b,.onelot .classrows b{font-size:1rem}
