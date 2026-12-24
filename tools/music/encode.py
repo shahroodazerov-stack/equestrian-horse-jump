@@ -10,7 +10,7 @@ if __name__ == '__main__':
     out, game, listen = sys.argv[1:]; os.makedirs(game, exist_ok=True); os.makedirs(listen, exist_ok=True); total = 0
     for name, kb in RATE.items():
         src = os.path.join(out, name + '.wav')
-        code(src, os.path.join(listen, name + '.mp3'), 256, '-metadata', 'title=The Last Stride: ' + name)
+        code(src, os.path.join(listen, name + '.mp3'), 256, '-metadata', 'title=Showjumper: ' + name)
         if name == 'menu':
             x, r = sf.read(src); m = int(MARGIN * r); src = os.path.join(out, 'menu-circle.wav'); sf.write(src, np.concatenate([x[-m:], x, x[:m]]), r, 'PCM_24')
         dst = os.path.join(game, name + '.mp3'); code(src, dst, kb); total += os.path.getsize(dst); print(name, os.path.getsize(dst))

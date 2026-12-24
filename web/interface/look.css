@@ -20,6 +20,11 @@
 /* Letters. Titles are narrow and heavy as on a board, names a little wider. */
 h1,h2,h3,h4,p{margin:0}
 h1,h2{font-size:2.7rem;font-weight:800;font-stretch:78%;line-height:1}
+/* The mark: the name of the game between the white flag and the red one, as a
+   horse goes between them at every fence. */
+.mark.mark{display:flex;align-items:center;font-size:clamp(1.4rem,min(2.1rem,4.7vh),6vw);font-weight:900;font-stretch:125%;letter-spacing:-.028em;text-transform:uppercase;line-height:1;white-space:nowrap}
+.mark i{width:.52em;height:.72em;background:#fff;clip-path:polygon(100% 0,100% 100%,0 0);margin-right:.17em}
+.mark span+i{background:var(--red);clip-path:polygon(0 0,100% 0,0 100%);margin:0 0 0 .2em}
 h3{font-size:1.25rem;font-weight:700;font-stretch:82%;line-height:1.2}
 h4{font-size:1.05rem;font-weight:700;font-stretch:82%}
 cite{font-style:normal}

@@ -7,6 +7,9 @@ import {low} from '../app/apply'
 import {ui} from '../ui'
 import './film.css'
 const shots:Record<string,string[]>={ring:['ring-a','ring-e','ring-c','ring-b']}
+// The still is the picture at this second of the first shot, so the film goes on
+// from it and does not jump.
+const begins=1.2
 const layer=document.createElement('div');layer.id='film';layer.hidden=true;ui.before(layer)
 const still=new Image();still.alt='';layer.append(still)
 const reels=[0,1].map(()=>{const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.tabIndex=-1;v.setAttribute('aria-hidden','true');layer.append(v);return v})
@@ -20,6 +23,13 @@ function cut(){
  void now.play().then(()=>{if(!name)return now.pause();for(const v of reels)v.classList.toggle('on',v===now);load(reels[1-on],list[(at+1)%list.length])},()=>{})
 }
 for(const v of reels)v.addEventListener('ended',()=>{if(v!==reels[on]||!name)return;on=1-on;at=(at+1)%list.length;cut()})
+// A shot that cannot be read is left out, and the film goes on without it.
+for(const v of reels)v.addEventListener('error',()=>{
+ const bad=v.dataset.shot;if(!name||!bad)return
+ const now=list[at];list=list.filter(s=>s!==bad);delete v.dataset.shot;if(!list.length)return
+ at=Math.max(0,list.indexOf(now));if(v===reels[on])v.classList.remove('on');load(v,list[(at+(v===reels[on]?0:1))%list.length])
+ if(v===reels[on])cut()
+})
 export function film(want?:string){
  if(want===name)return
  name=want&&shots[want]?want:''
@@ -29,6 +39,6 @@ export function film(want?:string){
  list=shots[name];at=0
  still.src=`./film/${list[0]}.webp`
  if(calm())return
- load(reels[on],list[0]);cut()
+ load(reels[on],list[0]);reels[on].currentTime=begins;cut()
 }
 document.addEventListener('visibilitychange',()=>{if(name&&!calm())document.hidden?reels[on].pause():void reels[on].play().catch(()=>{})})

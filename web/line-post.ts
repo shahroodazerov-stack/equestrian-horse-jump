@@ -31,7 +31,7 @@ export function timePost(local:T.Group,p:T.Group,x:number,side:number,finish:boo
   const base='#'+ink.toString(16).padStart(6,'0')
   c.fillStyle=base;c.fillRect(0,0,1024,74);c.fillRect(0,404,1024,22)
   c.fillStyle='#fbfaf6';c.textBaseline='middle';c.textAlign='center';c.font='600 38px "Helvetica Neue",Arial,sans-serif';c.letterSpacing='13px'
-  c.fillText('THE LAST STRIDE',518,40);c.letterSpacing='4px'
+  c.fillText('SHOWJUMPER',518,40);c.letterSpacing='4px'
   c.fillStyle='#15181d';c.font='800 226px "Helvetica Neue",Arial,sans-serif';c.fillText(finish?'FINISH':'START',514,250,930);c.letterSpacing='0px'
   if(finish)for(let i=0;i<4;i++)for(let j=0;j<2;j++)for(const at of [0,936]){c.fillStyle=(i+j)%2?'#15181d':'#f4f2ec';c.fillRect(at+j*44,102+i*70,44,70)}
   // Rain leaves a little dust under the band and along the lower edge.

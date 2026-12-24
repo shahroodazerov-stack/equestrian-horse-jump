@@ -1,10 +1,6 @@
 /* The main menu. */
 .home{--flap:38vw;display:flex;flex-direction:column;padding:6vh var(--edge) 4vh}
 .home>header{display:flex;justify-content:space-between;align-items:center;gap:2rem}
-/* The mark: the name between the white flag and the red one. */
-.mark{display:flex;align-items:center;font-size:2.1rem!important;font-weight:900!important;font-stretch:125%;letter-spacing:-.028em!important;text-transform:uppercase;line-height:1;white-space:nowrap}
-.mark i{width:.52em;height:.72em;background:#fff;clip-path:polygon(100% 0,100% 100%,0 0);margin-right:.17em}
-.mark span+i{background:var(--red);clip-path:polygon(0 0,100% 0,0 100%);margin:0 0 0 .2em}
 .pair{display:flex;align-items:center;gap:.7rem;font-size:1.16rem;font-stretch:80%;color:var(--white);line-height:1;white-space:nowrap}
 .pair img{width:1.7em;height:1.13em;object-fit:cover}
 .pair b{font-weight:720}
@@ -23,13 +19,11 @@
  .pair{display:none}
  .modes button{height:3rem;font-size:min(1.9rem,7.4vw)}
  .modes .less{height:2.1rem;font-size:1.05rem}
- .mark{font-size:1.5rem!important}
  .home .bar{flex-wrap:wrap}
  #fact{font-size:1.2rem}
 }
 @media (max-height:590px) and (min-aspect-ratio:11/10){
  .home{padding:4vh var(--edge) 2.6vh}
- .mark{font-size:1.4rem!important}
  #fact{font-size:1.25rem}
 }
 @media (pointer:coarse){.modes button{min-height:40px}}

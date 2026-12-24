@@ -1,4 +1,4 @@
-# The Last Stride
+# Showjumper
 
 ![Thalia, a bay mare, in the arena at Athens](public/home-wide.webp)
 
