@@ -59,6 +59,23 @@ export function ears(audio:{a?:AudioContext,fx?:GainNode},share:()=>number){
    rush.buffer=b;dull.type='bandpass';dull.frequency.value=1500;dull.Q.value=.5;dry.gain.value=.16*level;side.pan.value=clip(pan,-1,1)
    low.connect(body).connect(side);rush.connect(dull).connect(dry).connect(side);side.connect(door());low.start(t);low.stop(t+.34);rush.start(t);rush.onended=()=>{for(const n of [low,body,rush,dull,dry,side])n.disconnect()};played.push('thud');if(played.length>20)played.shift();return true
   },
+  // Wood on wood: a round pole that is knocked rings in two tones, low and dry.
+  // A light touch is higher and shorter. A pole that falls comes down in sand.
+  // Worked out, not recorded.
+  knock(level=1,pan=0,light=0){
+   if(!ready())return false
+   const a=audio.a!,n=Math.round(a.sampleRate*.34),b=a.createBuffer(1,n,a.sampleRate),x=b.getChannelData(0),node=a.createBufferSource(),gain=a.createGain(),side=a.createStereoPanner();let seed=733+nth++*17
+   const up=1+.22*light,tones=[[232,17,.55],[611,26,.42],[1130,44,.26],[2050,80,.12]]
+   for(let i=0;i<n;i++){seed=(seed*16807)%2147483647;const t=i/a.sampleRate;let v=(2*seed/2147483647-1)*Math.exp(-t*240)*.7;for(const [f,d,k] of tones)v+=k*Math.sin(2*Math.PI*f*up*t)*Math.exp(-t*d*(1+.7*light));x[i]=v*Math.min(1,i/24)}
+   node.buffer=b;gain.gain.value=.26*level;side.pan.value=clip(pan,-1,1);node.connect(gain).connect(side).connect(door());node.start();node.onended=()=>{for(const q of [node,gain,side])q.disconnect()};played.push('knock');if(played.length>20)played.shift();return true
+  },
+  // A click of the tongue: what one says to a horse that should go on.
+  cluck(level=1){
+   if(!ready())return false
+   const a=audio.a!,n=Math.round(a.sampleRate*.05),b=a.createBuffer(1,n,a.sampleRate),x=b.getChannelData(0),node=a.createBufferSource(),gain=a.createGain();let seed=97+nth++*31
+   const f=1180+140*((nth*.618)%1);for(let i=0;i<n;i++){seed=(seed*16807)%2147483647;const t=i/a.sampleRate;x[i]=(Math.sin(2*Math.PI*(f-3800*t)*t)*Math.exp(-t*130)+(2*seed/2147483647-1)*.5*Math.exp(-t*420))*Math.min(1,i/12)}
+   node.buffer=b;gain.gain.value=.10*level;node.connect(gain).connect(door());node.start();node.onended=()=>{node.disconnect();gain.disconnect()};played.push('cluck');if(played.length>20)played.shift();return true
+  },
   // Whether it has sounded in the last quarter of a minute.
   lately:(cue:Cue)=>when.has(cue)&&(audio.a?.currentTime??0)-when.get(cue)!<15,
   sniff(level=1,pan=0){return this.play(('sniff'+(1+nth++%4)) as Cue,level,pan,.95+.1*((nth*.618)%1))},

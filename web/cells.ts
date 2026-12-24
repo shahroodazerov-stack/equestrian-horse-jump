@@ -14,7 +14,8 @@ export function scatter(root:T.Object3D,g:T.BufferGeometry,m:T.Material,at:reado
  }
 }
 // Hide what is farther than its own limit. Returns the test for one place of the lens.
+// `instead` names a finer mesh of the same thing, added before this one: only one of the two is drawn.
 export function sight(root:T.Object3D){
  const list:T.Mesh[]=[];root.traverse(o=>{if(o.userData.far)list.push(o as T.Mesh)})
- return (from:T.Vector3)=>{for(const o of list){const b=(o as T.InstancedMesh).boundingSphere??o.geometry.boundingSphere!;o.visible=middle.copy(b.center).distanceTo(from)-b.radius<o.userData.far*(o.visible?1.04:1)}}
+ return (from:T.Vector3)=>{for(const o of list){const b=(o as T.InstancedMesh).boundingSphere??o.geometry.boundingSphere!;o.visible=middle.copy(b.center).distanceTo(from)-b.radius<o.userData.far*(o.visible?1.04:1)&&!(o.userData.instead as T.Object3D|undefined)?.visible}}
 }

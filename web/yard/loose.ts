@@ -117,6 +117,7 @@ export type Wish={
  body?:Pose                           // somebody else has worked out where trunk and legs are: lying down, getting up
  bend?:[pitch:number,yaw:number,tilt:number,nod?:number]      // on top of whatever the neck does
  wag?:[side:number,up:number,long?:number]  // the tail, in radians, and how long it is, 1 for a grown horse
+ arch?:[tuck:number,loin:number]      // over a fence: the pelvis turned under, in radians, and the loin raised, in metres
  feet?:[Foot,Foot,Foot,Foot],sway?:[x:number,y:number,z:number,roll:number,pitch:number,yaw:number]  // from a walk
 }
 // Trunk, hips and legs in the frame of the horse, before a foal is drawn in.
@@ -276,7 +277,7 @@ export function carriage(t:number,who:Temper,w:Wish={},shape:Shape=plain){
  const trunk=given?given.trunk.clone():rigid(middle.clone().add(V(ahead+walk[0],y,shift*.62+.020*heldSide*lift+walk[2])),q0,middle)
  // The croup sinks on the side that rests and slides over the leg that carries.
  const drop=i.side*habit.hipDrop*(1-go),pelvisAt=V(-.495,1.387,0)
- const hips=given?given.hips.clone():trunk.clone().multiply(rigid(pelvisAt.clone().add(V(0,-.008*abs(drop)/.085,shift*.55)),q0.setFromEuler(euler.set(-drop-(hind?.05*heldSide*lift:0)+(go?walk[3]*1.6:0),.35*drop,-.014*dip,'YZX')),pelvisAt))
+ const hips=given?given.hips.clone():trunk.clone().multiply(rigid(pelvisAt.clone().add(V(0,-.008*abs(drop)/.085,shift*.55)),q0.setFromEuler(euler.set(-drop-(hind?.05*heldSide*lift:0)+(go?walk[3]*1.6:0),.35*drop,-.014*dip+(w.arch?.[0]??0),'YZX')),pelvisAt))
  // --- the neck: what it would do, what it looks at, what it reaches for
  const calm=w.level??0,doze=w.doze??0
  let bend:Bend={pitch:mix(i.level,calm>0?.10:-.80,abs(calm))-.10*doze+.006*i.breath+.05*i.sigh-.16*i.let,yaw:i.glance*.62*(1-doze),roll:0,nod:0,twist:i.glance*.38*(1-doze),tilt:.05*drift(t*.7,who.seed+8),long:.01}
@@ -395,7 +396,7 @@ export function loose(model:T.Object3D,{look,who,low=false,build=grown,shape=0,b
   const c=carriage(t,who,w,shape_)
   root.matrix.copy(c.root);root.matrixWorldNeedsUpdate=true
   for(const [g,m] of [[head,c.head],[body,c.trunk],...feet.map((f,k)=>[f,c.soles[k]])] as [T.Group,T.Matrix4][]){g.matrix.copy(m);g.matrixWorldNeedsUpdate=true}
-  flesh(c.trunk,c.hips,c.neck[links],c.face,c.limbs,c.shoulders,c.life)
+  flesh(c.trunk,c.hips,c.neck[links],c.face,c.limbs,c.shoulders,c.life,c.trunk,w.arch?.[1]??0)
   extra.forEach((b,k)=>{b.matrix.copy(c.neck[k]);b.matrixWorldNeedsUpdate=true})
   // The upper lip goes long and trembles.
   if(c.lip>0)nostrils.forEach((b,k)=>{b.matrix.multiply(m0.makeTranslation(.010*c.lip+.0022*c.lip*sin(31*t+k),-.016*c.lip+.0030*c.lip*sin(37*t+2*k),0))})

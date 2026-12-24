@@ -231,11 +231,11 @@ export function oddsOf(sire:string|Genotype,dam:string|Genotype):Partial<Record<
 }
 // The sheet from the laboratory: what was found, in the letters of the trade.
 export const carries=(s:string|Genotype,what:'wffs'|'frame')=>copies(s,what==='wffs'?'P':'O',what==='wffs'?'P':'O')>0
-export function sheetOf(s:string|Genotype):{name:string,result:string,says:string}[]{
+export function sheetOf(s:string|Genotype):{name:string,result:string}[]{
  const g=must(s),letter=(id:string,a:string)=>a==='n'?'N':id==='C'?'Cr':id==='D'?({D:'D',u:'nd1',d:'nd2'} as Record<string,string>)[a]:id==='G'?({G:'G3',S:'G2'} as Record<string,string>)[a]:id==='K'?({T:'TO',R:'Rn',W:'W20'} as Record<string,string>)[a]:id==='P'?'WFFS':a
  return loci.filter(l=>l.id!=='F').map(l=>{
   const p=[...g.pairs[at[l.id]]].sort((a,b)=>l.alleles.indexOf(a)-l.alleles.indexOf(b));if(p[1]==='n'||l.id==='P')p.sort((a,b)=>Number(b==='n')-Number(a==='n'))
-  return {name:l.name,result:p.map(a=>letter(l.id,a)).join('/'),says:l.says}
+  return {name:l.name,result:p.map(a=>letter(l.id,a)).join('/')}
  })
 }
 // The same genes in the plain form of content/horse.ts, which other departments

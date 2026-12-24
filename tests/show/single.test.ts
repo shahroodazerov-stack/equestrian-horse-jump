@@ -21,11 +21,11 @@ for(const site of stops.keys())for(const r of klass(site,site%2+1,2,site+5)){
  if(end.kind==='finish'){
   const f=end.faults!,t=end.clock,word=said.find(q=>q.group==='end'),place=1+s.went.filter(q=>!q.out&&(q.faults<f||q.faults===f&&q.time<t)).length
   assert.ok(word,`${where}: ends in silence`);if(place===1)led++
-  if(/into the lead|takes it|quicker than/i.test(word.text))assert.equal(place,1,`${where}: ${word.text}`)
-  if(/clear|nothing down/i.test(word.text))assert.equal(f,0,`${where}: ${word.text}`)
+  if(/into the lead|wins it|quicker than/i.test(word.text))assert.equal(place,1,`${where}: ${word.text}`)
+  if(/clear|nothing down(?!, but)/i.test(word.text))assert.equal(f,0,`${where}: ${word.text}`)
   for(const q of said.filter(q=>q.group==='board')){
-   if(/wins it|one place to win/.test(q.text))assert.equal(place,1,q.text)
-   if(/stays on top|nobody could get near/.test(q.text))assert.ok(place>1,q.text)
+   if(/wins it|turned quicker than/.test(q.text))assert.equal(place,1,q.text)
+   if(/holds on to win|had to sit there/.test(q.text))assert.ok(place>1,q.text)
   }
  }
  rounds++

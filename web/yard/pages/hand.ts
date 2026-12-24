@@ -1,5 +1,5 @@
-// The page of the hand on the flank. A dark box, a wide mare, one sentence at a
-// time, and nothing to win.
+// The page of the hand on the flank. A dark box and a wide mare. One hint, and
+// after that only what is felt.
 import '../yard.css'
 import './hand.css'
 import {tr} from '../../../content/text'
@@ -12,7 +12,6 @@ import {gaps} from '../../app/loop'
 import {canDraw,discardDraw} from '../../app/preview'
 import {onScreen,screenOf} from '../../app/screens'
 import {app,canvas} from '../../app/state'
-import {land,take} from '../../focus'
 import {firstView} from '../../present'
 import {announce,legend,ui} from '../../ui'
 import {rumble} from '../../haptics'
@@ -20,6 +19,7 @@ import {input as handOf,type Input} from '../barn/input'
 import {ears,type Ears} from '../barn/sound'
 import {stage,type Stage} from '../barn/stage'
 import {loadThings,restThings} from '../barn/things'
+import {didOnce,isNew} from '../known'
 import {seasonOf} from '../life'
 import {now} from '../shelf'
 import {felt,kicker,type Waiting} from '../waiting'
@@ -33,8 +33,8 @@ export function openHand(who:Waiting,back:string){
  guard();down();w=who;from=back;ended=false;page('yard-hand','hand-out');quality(true)
  const mine=++turn;document.body.classList.add('in-flank','flank-dark');canvas.classList.add('away')
  app.audio.clear();hear=ears(app.audio,()=>app.cfg.horseMix);hands=handOf(canvas,()=>!!hands?.hand.down);steer??=input.steerCam;acts??=input.action;input.steerCam=(x,y)=>{if(!hands)return;const h=hands.hand;h.on=true;h.x=Math.max(-1,Math.min(1,h.x+x*.5));h.y=Math.max(-1,Math.min(1,h.y-y*.5))}
- ui.innerHTML=`<div class="yard flank"><p class="said" role="status"></p><footer><div class="ways"><button class="plain" data-act="hand-done" data-first>${words.skip()}</button><button class="crumb" data-act="back"><i>${legend.back}</i>${tr`Back`}</button></div></footer></div>`
- speak(words.begins(who.mare.name),20000);later(60,()=>void build(mine))
+ ui.innerHTML=`<div class="yard flank"><p class="said" role="status"></p><footer><div class="ways"><button class="crumb" data-act="back" data-first><i>${legend.back}</i>${tr`Back`}</button></div></footer></div>`
+ later(60,()=>void build(mine))
 }
 // Who she is: one from a box, or one that has been in the field for years.
 function mare(){
@@ -43,15 +43,15 @@ function mare(){
  return {look:{...dressed(s.horse,at),clip:'none' as const},who:{seed:m.seed,lively:m.lively*.5},body:bodyIn(s,true)}
 }
 async function build(mine:number){
- const models=app.view?.models();if(!models){later(700,()=>end(words.failed(w!.mare.name)));return}
+ const models=app.view?.models();if(!models){later(700,()=>end(words.end()));return}
  try{
   const v=app.view,cinematic=app.cfg.quality===3||app.cfg.quality!==1&&!v.software,[s]=await Promise.all([stage(v.r,models,app.idle,{low:low(),rich:cinematic,software:v.software}),loadThings()])
   if(mine!==turn){s.dispose();return}
-  set=s;play=flank(s,models.light??models.full,{mare:mare(),kick:kicker(w!.due),say:k=>speak(words[k](),k==='kick'?4200:6000),hears:k=>{
+  set=s;play=flank(s,models.light??models.full,{mare:mare(),kick:kicker(w!.due),say:k=>{if(k==='moved')speak(words.moved(),2600)},hears:k=>{
    if(k==='thump'){hear?.thud(.62,0);const g=navigator.getGamepads?.().find(q=>q?.connected);if(g)rumble(g.index,'land',app.cfg.rumble)}else hear?.play('blow',.34,-.3,.86)
   }})
   await s.ready().catch(()=>{});if(mine===turn)running=true;app.lastView=0
- }catch(error){console.error(error);if(mine===turn){document.body.classList.remove('flank-dark');end(words.failed(w!.mare.name))}}
+ }catch(error){console.error(error);if(mine===turn){document.body.classList.remove('flank-dark');end(words.end())}}
 }
 function down(){
  turn++;for(const t of timers.splice(0))clearTimeout(t)
@@ -66,23 +66,20 @@ function speak(text:string,ms=6000){const p=ui.querySelector<HTMLElement>('.flan
 // It has kicked, or you were told that it has. Either way it is written down.
 function end(text:string){
  if(ended||!w)return
- ended=true;felt(app.disk.career!,w.due);persist();speak(text,60000);const b=ui.querySelector<HTMLElement>('[data-act=hand-done]');if(b){b.textContent=words.on();if(app.byHand)take(b,false)}
+ ended=true;felt(app.disk.career!,w.due);persist();speak(text,6000)
 }
 onScreen('yard-hand',{open:()=>{if(w)openHand(w,from)},frame(t,dt){
  if(!play||!set||!running)return
  const software=app.view.software,none={x:0,y:0,on:false,down:false};hands?.step(dt)
  if(showing){
   play.step(dt,hands?.hand??none,innerWidth,innerHeight,app.cfg.reduced);hear?.bed('wind',.4);hear?.bed('chew',play.state.kicks<2&&play.state.since>1.5?.42:0,.96)
-  if(play.over)end(words.end(w!.mare.name))
+  if(play.over){didOnce('flank');end(words.end())}
  }else if(!app.pendingDraw){play.step(1e-3,none,innerWidth,innerHeight,app.cfg.reduced);play.draw(innerWidth,innerHeight,true);app.pendingDraw=firstView(app.view.r);return}
- if(!showing){if(!canDraw())return;discardDraw();showing=true;canvas.classList.remove('away');document.body.classList.remove('flank-dark');app.lastView=0;later(2600,()=>{if(!play?.state.laid)speak(words.hint[input.device==='pad'?'pad':input.device==='touch'?'touch':app.byHand?'keys':'mouse'](),12000)})}
+ if(!showing){if(!canDraw())return;discardDraw();showing=true;canvas.classList.remove('away');document.body.classList.remove('flank-dark');app.lastView=0;later(500,()=>{if(!play?.state.laid&&isNew('flank'))speak(words.hint[input.device==='pad'?'pad':input.device==='touch'?'touch':app.byHand?'keys':'mouse'](),12000)})}
  if(t-app.lastView<(software?40:gaps[app.cfg.fps]-1.5)||!canDraw())return
  discardDraw();play.draw(innerWidth,innerHeight);app.lastView=t
  if(software)app.pendingDraw=firstView(app.view.r)
 }})
 onScreen('hand-out',{open(){const back=screenOf(from);down();if(back?.open&&from!=='yard-hand')back.open();else screenOf('yard')!.open!()}})
-// Whoever does not want to wait does not have to.
-on('hand-done',()=>{screenOf('hand-out')!.open!()})
 addEventListener('resize',()=>{if(app.screen==='yard-hand')app.lastView=0})
 export const peekHand=()=>({play,set,showing,running,ended,hands})
-void land

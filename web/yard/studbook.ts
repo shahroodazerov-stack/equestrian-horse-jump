@@ -2,11 +2,11 @@
 // covered, what a stallion gives her, in which order he stands for her, and what
 // may come out. A player gets what a breeder could know: his printed index, which
 // may be wrong, and what can be seen of the mare. Never what is in the blood.
-import {asked,roadWords,type Asked} from '../../content/yard/studbook'
+import {again,asked,status,type Asked} from '../../content/yard/studbook'
 import {heredity} from '../../content/yard/stallions'
 import {monthOf} from '../../content/season-plan'
 import type {Career} from '../career'
-import {read,write} from './genes'
+import {carries,read,write} from './genes'
 import {birth,cover,shown,type Way} from './foal'
 import {heightOf} from './growth'
 import {ageOf,clamp,weekOf,type Life} from './life'
@@ -58,9 +58,9 @@ export function leaves(c:Career,id:number,by:Sorted='needs'):Leaf[]{
   // A second one by the same is the same question twice. If the first has not
   // answered it, there is little reason to ask again, and one that has never
   // been asked is worth a page further in front.
-  const p=had.get(s.key),gives_=less.filter(k=>g.by[k]>.35)
+  const p=had.get(s.key)
   const turn=p?-(p.not.length>p.gave.length?1.9:p.gave.length?.25:1.25)-.7*(p.n-1):many?.3:0
-  return {s,o,g,fit:fit+turn,...(p?{why:roadWords.again(s.name,p.n,p.names.at(-1)??'',p.gave,p.not)}:many&&gives_.length?{why:roadWords.fresh([...had.keys()].map(k=>nameOf(k,own)).filter(Boolean).at(-1)??'',gives_)}:{})}
+  return {s,o,g,fit:fit+turn,...(p?{why:again(p.n,p.names.at(-1)??'',p.gave,p.not)}:{})}
  })
  const jump=(l:Leaf)=>l.g.by.strength*.6+l.g.by.technique*.4+l.g.by.careful*.25
  return all.sort((a,b)=>by==='fee'?a.s.fee-b.s.fee:by==='jump'?jump(b)-jump(a):b.fit-a.fit)
@@ -77,6 +77,8 @@ export function expect(c:Career,id:number,leaf:Leaf,n=160):{low:number,high:numb
  }).sort((a,b)=>a-b)
  return {low:all[Math.floor(n*.2)],high:all[Math.floor(n*.8)],beyond:all.filter(v=>v>150).length/n}
 }
+// The two genes that nobody may overlook, as the catalogue prints them.
+export const carrierOf=(genes:string)=>[carries(genes,'wffs')?status.wffs():status.free(),...(carries(genes,'frame')?[status.frame()]:[])].join(', ')
 // Who stands on both sides, the nearest first, as breeders write it.
 const roman=(v:number[])=>v.slice(0,3).join('/')
 export const kin=(c:Career,id:number,s:Suitor)=>shared(s.key,keyOf(id),papers(c.state!,c.season)).slice(0,2).map(q=>({name:q.name,sire:roman(q.sire),dam:roman(q.dam)}))

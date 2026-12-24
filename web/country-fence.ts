@@ -127,6 +127,7 @@ export function countryJump(node:T.Group,g:Gate,low:boolean,skin:Skins){
    for(let j=1;j<7;j++)if(sign>0)o.index.push(n0,n0+j+1,n0+j);else o.index.push(n0,n0+j,n0+j+1)
   }
  }
+ const slim=g.w<=2.7
  const stones=k===3&&g.num%3===2,sleepers=(k===3&&g.num%3===1)||k===4&&g.num%2===1||k===5&&g.num%2===0
  if(k===6){
   // Open earth between boards. The boards mark both judged edges.
@@ -152,7 +153,16 @@ export function countryJump(node:T.Group,g:Gate,low:boolean,skin:Skins){
   for(const s of [-1,1])for(const [y0,y1,t] of [[-.43,-.13,.6],[-.16,.07,.9]])log(parts.timber,new T.Vector3(s*(w+.055),at(s*w,0)+(y0+y1)/2,.07),new T.Vector3(s*(w+.055),at(s*w,-l)+(y0+y1)/2,-l-.07),(y1-y0)*.5,0,1.05,t,.004,false)
  }else{
   const top=k===5?h-.30:h,low0=Math.min(at(-w,0),at(w,0),at(-w,-l),at(w,-l),0)-.10
-  if(stones){
+  if(slim&&k===5){
+   // A narrow brush is a wedge: short logs laid to a point towards the rider,
+   // the fir tops dense and clipped behind them. Nothing at its sides but air.
+   const n=Math.max(2,Math.round((top-low0)/.22)),s=(top-low0)/n,big=s/2,nose=-big*1.1,tail=-Math.max(l*.62,.30)
+   for(let i=0;i<n;i++){const y=low0+big+i*s,d=.012*i;for(const e of [-1,1])log(parts.bark,new T.Vector3(e*(w+.015*r()),y,tail-d),new T.Vector3(e*-.03,y+(e>0?.012:0),nose-d),big*1.05,.03,.98,.98+.2*r(),.004)}
+   const m=Math.max(2,Math.round((top-low0)/.32)),t=(top-low0)/m
+   for(let i=0;i<m;i++)log(parts.bark,new T.Vector3(-w-.03,low0+t*(i+.5),-l+t*.46),new T.Vector3(w+.03,low0+t*(i+.5),-l+t*.46),t*.52,.04,.98,.95+.2*r(),.005)
+   // The end posts are peeled, so that the width can be read from afar.
+   for(const e of [-1,1])log(parts.timber,new T.Vector3(e*(w-.01),at(e*w,-l*.8)-.1,-l*.8),new T.Vector3(e*(w-.01),h-.06,-l*.8),.055,.03,1.05,1.25,.003)
+  }else if(stones){
    const cope=.085,H=top-cope,tile=1.5,U=r(),V=r(),a=low?26:104,b=low?6:24
    const lift=(u:number,v:number)=>{
     if(!heights)return 0
@@ -188,7 +198,9 @@ export function countryJump(node:T.Group,g:Gate,low:boolean,skin:Skins){
    for(const x of [-w+.26,w-.26,...(g.w>4?[0]:[])])for(const z of [.052,-l-.052])log(parts.bark,new T.Vector3(x,at(x,z)-.12,z),new T.Vector3(x+.02*(r()-.5),top-.14-.06*r(),z),.052,.07,.6,1.05,.006)
   }
   if(k===4)for(const [z0,z1] of [[-l*.49,.028],[-l-.028,-l*.51]])beam(-w-.03,w+.03,h-.058,h,z0,z1,1.12)
-  if(k===5){
+  if(k===5&&slim){
+   const n=3,wide=g.w/n;for(const [z,q] of [[-l*.45,.9],[-l*.70,1]])for(let i=0;i<n;i++)sow(node,'brush',new T.Vector3((-w+wide*(i+.5))*.94,h-(1-q)*.12-.02,z),(i*7+g.num+(q<1?1:0))%2?PI:0,new T.Vector3(wide*1.04,.9*q,Math.max(.8,l/.5)),['white','white'],.72+.3*r())
+  }else if(k===5){
    // Fir tops stand in a trough behind the front timber.
    const n=Math.round(g.w),wide=g.w/n
    for(let i=0;i<n;i++)sow(node,'brush',new T.Vector3(-w+wide*(i+.5),h,-l/2),(i*7+g.num)%2?PI:0,new T.Vector3(wide*1.02,1,l/.35),['white','white'],.8+.35*r())
@@ -217,11 +229,11 @@ export function shore(node:T.Group,g:Gate,low:boolean,skin:Skins){
 }
 // Woven flags on both uprights, moving in the prevailing wind.
 function pennants(node:T.Group,g:Gate,low:boolean){
- const w=g.w/2,n=low?4:10,pos:number[]=[],rgb:number[]=[],index:number[]=[]
+ const w=g.w/2,n=low?g.alt?6:4:g.alt?12:10,pos:number[]=[],rgb:number[]=[],index:number[]=[]
  for(const side of [-1,1])for(let j=0;j<=n;j++)for(const v of [-1,1]){
   const t=j/n
   pos.push(side*(w+.14+.018+t*.36),1.68+v*.115,0)
-  const c=side>0?[.60,.018,.022]:[.80,.80,.78];rgb.push(...c)
+  const c=side>0?[.60,.018,.022]:[.80,.80,.78],dark=g.alt&&t>.34&&t<.67?[.012,.012,.014]:c;rgb.push(...dark)
   if(j<n&&v<0){const a=pos.length/3-1;index.push(a,a+2,a+3,a,a+3,a+1)}
  }
  const geo=new T.BufferGeometry(),p=new T.Float32BufferAttribute(pos,3).setUsage(T.DynamicDrawUsage)
