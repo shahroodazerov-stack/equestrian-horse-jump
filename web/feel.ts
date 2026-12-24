@@ -83,22 +83,22 @@ export const knock=Object.assign((events:readonly Blow[]|undefined,tick:number)=
 // Metres, radians and degrees at the setting as it comes.
 export type Life={up:number,push:number,sway:number,dip:number,roll:number, // each stride at a canter
  land:number,nod:number,run:number,heavy:number,                           // the landing: down, look down, he runs on, and how much later than he does
- hop:number,hang:number,                                                   // seconds the lens goes up after him, metres he slides out over his shoulder
+ hop:number,hang:number,                                                   // metres it stays below him as he goes up, and above him as he comes down; metres he slides out over his shoulder
  rough:number,                                                             // the bumps of open country at a gallop
  wide:number,fall:number,sink:number,lag:number,gather:number,over:number, // pace: degrees wider, metres back and down, metres for each m/s he is ahead, metres closer on collecting, back in the air
  knock:number}
-export const life:Life={up:.03,push:.045,sway:.013,dip:.005,roll:.0027,land:.17,nod:.013,run:.12,heavy:1.7,hop:.16,hang:.45,rough:.03,wide:8,fall:.25,sink:.16,lag:.44,gather:.3,over:.1,knock:.012}
+export const life:Life={up:.03,push:.045,sway:.013,dip:.005,roll:.0027,land:.17,nod:.013,run:.12,heavy:1.7,hop:.25,hang:.6,rough:.03,wide:8,fall:.25,sink:.16,lag:.44,gather:.3,over:.1,knock:.012}
 // The ground under a galloping horse is never flat. The bumps belong to the place.
 const bumps=(x:number,v:number)=>.5*sin(1.31*x+.62*v)+.36*sin(-.83*x+1.47*v+1.9)+.3*sin(2.1*x-1.63*v+4.1)
 export function ridingLens(of:Life=life){
- const step=clock(),beat=strides(),soft=smoothly(['ground','pace','height','drift','hang'] as const);let speed=0
+ const step=clock(),beat=strides(),soft=smoothly(['ground','pace','now','height','drift','hang'] as const);let speed=0
  return {
   sample(s:Float32Array,touchdown:number,shake:number,cut=false,open=false,knocks?:readonly Blow[]):Lens{
    const t=s[0]/120,dt=step(t,cut),v=s[4],k=strength(shake),much=Math.min(1,k)
    speed=dt<0?v:ease(speed,v,1.5,dt)
    const b=beat(s,cut,s[told.flow]??0,s[told.forehand]??0),pace=fast(v)
    // How far he runs ahead of it when he lengthens and comes back to it when he collects.
-   const g=soft(t,cut,{ground:[s[19]<0?1:0,9],pace:[pace,2.6],height:[clip(s[17]/1.2),7],hang:[s[told.hang]??0,2.5],
+   const g=soft(t,cut,{ground:[s[19]<0?1:0,9],pace:[pace,2.6],now:[clip(s[17]/1.2),45],height:[clip(s[17]/1.2),7],hang:[s[told.hang]??0,2.5],
     drift:[of.lag*clip(v-speed,-1.2,1.2)-of.gather*clip((s[13]-.45)/.5)*(1-pace),5]})
    // The country is rougher.
    const hard=k*g.ground*(open?1.2:1),lead=s[8]<0?-1:1,rise=b.hang*.35-b.sit*.4-b.pair*.6-b.fore*.25
@@ -106,7 +106,7 @@ export function ridingLens(of:Life=life){
    const land=k*landing(touchdown,of.heavy)*clip(v/5)*clip(.45+beat.top())
    const rough=open?k*bumps(s[1],s[2])*clip((v-5)/5)*g.ground:0,hit=k*knock(knocks,s[0])
    return {
-    up:hard*of.up*rise-of.land*land+of.rough*rough-of.knock*hit-of.sink*g.pace*much,
+    up:hard*of.up*rise-k*of.hop*(g.now-g.height)-of.land*land+of.rough*rough-of.knock*hit-of.sink*g.pace*much,
     back:much*(of.fall*g.pace+g.drift)+hard*of.push*(b.pull-.4)+k*of.over*g.height-of.run*land,
     side:hard*lead*of.sway*b.sway-much*of.hang*g.hang,
     tilt:hard*-of.dip*(b.fore-.5*b.sit)-of.nod*land+.12*of.rough*rough,

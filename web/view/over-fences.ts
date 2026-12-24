@@ -10,12 +10,12 @@ export const arc={
  clear:2.45,     // metres of air between the lens and the top rail
  wings:1.05,     // an arena fence counts as at least this high, because its wings stand 1.85 m high however low the rails lie
  most:2.8,       // it never rises more than this, and comes near it slowly
- long:10.8,      // metres that a rise of one metre takes, on the way up and on the way down. Twice the rise takes 1.4 times as long
+ long:9.6,      // metres that a rise of one metre takes, on the way up and on the way down. Twice the rise takes 1.4 times as long
  behind:5.9,     // metres that the lens is behind the horse when it crosses the fence
  late:.5,        // metres past the front rail where it stands highest, and before the back rail where it begins to sink
  line:26,        // fences no further apart than this and nearly on one line share an arc
  hold:12,sag:11, // between two of them it stays up as far as the first number, and comes all the way down when they stand so much further apart. Any lower would be a jerk
- country:2.2,    // in open country the horse is faster, so the arc is longer by this
+ country:2.48,   // in open country the horse is faster, so the arc is longer by this
  beside:1.7,     // room for the wings on both sides
  out:10,         // metres beside that where the arc fades
  pass:8,         // the same around the wings of any fence that the lens swings past,
