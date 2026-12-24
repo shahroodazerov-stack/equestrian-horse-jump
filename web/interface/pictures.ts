@@ -4,3 +4,10 @@
 const at=[.72,.3,.33,.33,.32,.28,.33,.3,.28,.64,.38,.36,.38,.64,.34,.36,.36,.68,.64,.62,.66,.67,.64,.65,.36,.6,.62,.38,.66,.62,.62,.35]
 const others:Record<string,number>={night:.7,'land-autumn':.46,'land-blossom':.45,'land-jungle':.42,'land-lavender':.46}
 export const horseAt=(name:string)=>at[+name]??others[name]??.5
+// A page with a column at the left moves the picture on until the horse stands right
+// of it. What comes in behind it at the left lies under the shade: the same picture
+// once more, mirrored, so that no edge shows.
+export function groundOf(name:string,to=0){
+ const src=`./venues/${name}.webp`,x=horseAt(name),by=Math.max(0,Math.min(.34,to-x))
+ return by<.03?`<img class="ground" alt="" style="--hx:${x}" src="${src}">`:`<img class="ground" alt="" style="--hx:${x};translate:${(by*100).toFixed(1)}% 0" src="${src}"><img class="ground" alt="" aria-hidden="true" style="--hx:${1-x};translate:${(by*100-100+.05).toFixed(2)}% 0;transform:scaleX(-1)" src="${src}">`
+}

@@ -48,7 +48,7 @@ const nationHere=()=>(app.course.entry?fromCareer(app.disk.career):fromOutcome(a
 // --- The standings ----------------------------------------------------------------
 // Five lines. Yours begins at the foot of them and goes up to its place, and those
 // that it passes move down and get their new number.
-function five(at:Standing){
+export function five(at:Standing){
  const all=at.rows,me=all.find(r=>r.you);if(!me||all.length<2)return ''
  // Whoever is out sees who leads, and stands below them.
  const out=!me.place&&!at.waiting,{shown,mine}=out?{shown:[...all.filter(r=>!r.you).slice(0,4),me],mine:Math.min(4,all.length-1)}:boardOf(all),lead=all.find(r=>r.place===1)
@@ -57,7 +57,7 @@ function five(at:Standing){
  const n=shown.length,last=shown.at(-1)!.place,no=(k:number)=>at.waiting||!k?'':String(k)
  const line=(r:Row,i:number)=>{
   const before=r.you?n-1:i>mine?i-1:i,was=r.you?out?0:last:i>mine&&r.place?r.place-1:r.place
-  return `<li class="${r.you?'mine':i>mine?'below':''}" style="--from:${before};--to:${i}"><i class="no"><u>${no(was)}</u><u>${no(r.place)}</u></i><span class="flag">${r.flag??teamFlag(r.team??'')}</span><b>${rider(r.name)}<small>${r.horse}</small></b><span class="n">${r.faults??tr`EL`}</span><span class="t">${mark(r)}</span><span class="g">${gap(r)}</span></li>`
+  return `<li class="${r.you?'mine':i>mine?'below':''}" style="--from:${before};--to:${i}"><i class="no"><u>${no(was)}</u><u>${no(r.place)}</u></i><span class="flag">${r.flag??teamFlag(r.team??'')}</span><b>${rider(r.name)}<small>${r.horse}</small></b><span class="n">${r.faults??(r.toGo?'':tr`EL`)}</span><span class="t">${mark(r)}</span><span class="g">${r.toGo?tr`To go`:gap(r)}</span></li>`
  }
  return `<ol class="five" style="--n:${n}">${shown.map(line).join('')}</ol>`
 }

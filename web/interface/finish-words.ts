@@ -2,7 +2,7 @@
 // shown. No page and no picture here, so the tests can read it.
 import {counted,language,tr} from '../../content/text'
 import {parts} from './names'
-export type Row={place:number,team?:string,flag?:string,name:string,horse:string,faults?:number,time?:number,clock?:string,off?:boolean,you?:boolean}
+export type Row={place:number,team?:string,flag?:string,name:string,horse:string,faults?:number,time?:number,clock?:string,off?:boolean,you?:boolean,toGo?:boolean}
 // `open`: more rounds follow. `waiting`: a clear first round, and a jump-off.
 // `points`: the faults are the total of all rounds. `cut`: the list leaves
 // riders out, so nobody counts in it.

@@ -1,9 +1,8 @@
 // The class of the day in words: one fact for each day, and the month on a
 // sheet of paper. Nothing here knows the page.
 import {stops} from '../../content/circuit'
-import {horses} from '../../content/horses'
 import {keyOf,oxers,today,widestAt,type Day,type Days} from '../../content/today'
-import {counted,say,tr} from '../../content/text'
+import {counted,tr} from '../../content/text'
 const jumps=(d:Day)=>d.course.g.filter(g=>g.k&&!g.alt)
 // What each horse is known for, with the name the player has given.
 const known:((name:string)=>string)[]=[
@@ -44,8 +43,6 @@ export function taskOf(d:Day,horse:string):string{
   case 'lines':return tr`Everybody rides ${horse}. ${combined(d)}.`
  }
 }
-// How the horse is, in a few words.
-export const saidOf=(d:Day)=>say(horses[d.mount].says)
 export const placeOf=(d:Day)=>stops[d.site].city
 export const lineOf=(d:Day,horse:string)=>tr`${placeOf(d)}, ${factOf(d,horse)}`
 export const tomorrow=(d:Day,horse:string)=>tr`Tomorrow: ${placeOf(d)}, ${factOf(d,horse)}.`
