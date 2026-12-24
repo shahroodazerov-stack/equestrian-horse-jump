@@ -1392,6 +1392,8 @@ void weight(){
  q.grip=helps(2)?1:(s.irons==3?.1f:s.irons>0?.55f:1)*ease(.05f,.4f,s.seat);
  if(!(w.man.mass>0))rider::set(w.man);
  if(s.down>0)rider::set(w.man);else rider::step(w.man,q,m);
+ // Who was thrown on to the neck pushes himself up again with both hands.
+ if(s.air<0&&w.sinceSeat>.6f&&w.man.ahead>.12f&&s.down<=0)w.man.vx-=(w.man.ahead-.12f)*45*dt;
  w.sat=w.man.ahead>0?w.man.ahead/.17f:w.man.ahead/.13f;
  s.weight=follow(s.weight,clamp(w.sat,-1,1),12);
  w.sinceSeat=s.air>=0?0:w.sinceSeat+dt;
