@@ -49,7 +49,7 @@ export function deed(set:Stage,b:Box,l:Loose,o:{spot:T.SpotLight,aisle:T.PointLi
   }
   if(care==='peace'&&n===1){
    // The lamp of the aisle comes over the door, cold and weak.
-   set.shine(dark);o.lamp.burn(.0);o.spot.intensity=power*.30;o.spot.color.setRGB(.62,.72,1);o.spot.position.copy(b.at(-.55,2.35,-.25));o.spot.target.position.copy(b.at(.0,.2,-1.7));o.aisle.intensity=faint*.35
+   set.shine(dark);o.lamp.burn(.0);o.spot.intensity=power*.17;o.spot.color.setRGB(.55,.68,1);o.spot.position.copy(b.at(-.55,2.35,-.25));o.spot.target.position.copy(b.at(.0,.2,-1.7));o.aisle.intensity=faint*.35
   }
  }
  const at=V(),shot=(p:T.Vector3,q:T.Vector3,fov:number,bright=1.2)=>{lens.from.copy(p);lens.to.copy(q);lens.fov=fov;lens.bright=bright*o.meter.lens;lens.focus=undefined}
@@ -66,7 +66,7 @@ export function deed(set:Stage,b:Box,l:Loose,o:{spot:T.SpotLight,aisle:T.PointLi
    if(s.care==='ice'){
     const k=still?1:n?ease((t-cut)/2.6):ease(t/1.9)
     if(!n&&!still)shot(b.at(mix(.62,.50,k),mix(.40,.46,k),mix(-.62,-.54,k)),b.at(-.02,.40,-1.62),mix(40,52,tall))
-    else shot(b.at(mix(1.22,1.10,k),mix(1.02,1.08,k),mix(-.30,-.38,k)),b.at(mix(-.22,-.18,tall),mix(.70,.62,tall),-1.72),mix(64,80,tall))
+    else shot(b.at(mix(.66,.56,k),mix(1.12,1.16,k),mix(.02,-.08,k)),b.at(mix(.06,.12,tall),mix(.74,.66,tall),-1.70),mix(66,82,tall))
     const e=ease((t-.3)/2.4),beat=t%1.5
     return {place:o.stand.at,heading:o.stand.heading,look:b.at(.9,.3,-.8),heed:.35*(1-e)+(minds?.45:0),level:minds?.25:mix(-.1,likes?-.75:-.42,e),doze:minds?0:(likes?.85:.4)*e,lip:likes?.45*e:0,chew:minds?0:.25*e,pin:minds?.35:0,hark:[undefined,lens.from],still:1,...(minds&&beat<.6?{stamp:[1,.9*sin(PI*beat/.6)] as [number,number]}:{})}
    }
