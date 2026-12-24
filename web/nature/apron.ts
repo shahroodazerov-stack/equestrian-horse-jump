@@ -43,6 +43,8 @@ export function aprons(c:Course,box:T.Vector4){
  const p=new T.DataTexture(at,2*rows,1,T.RGBAFormat,T.FloatType);p.minFilter=p.magFilter=T.NearestFilter;p.needsUpdate=true
  return {uniforms:{apronMap:{value:m},apronList:{value:p}},shader:`
   uniform sampler2D apronMap,apronList;
+  // 1 where the best kept ground is a longer way, cut this morning.
+  float fresh_=0.;
   // The edge frays, because long grass leans in over it and the strimmer missed tufts.
   // x: how kept, y: light or dark stripe, z: woodchip or sand, w: worn to the soil.
   vec4 apronOf(int k,vec2 q,float n1,float mid){
@@ -61,7 +63,7 @@ export function aprons(c:Course,box:T.Vector4){
   vec4 apron(vec2 q,float n1,float mid){
    ivec2 i=ivec2(floor((q-vec2(${box.x.toFixed(1)},${box.y.toFixed(1)}))/${cell.toFixed(1)}));if(i.x<0||i.y<0||i.x>=${nx}||i.y>=${nz})return vec4(0.);
    vec2 k=texelFetch(apronMap,i,0).rg*255.+.5;if(k.x<1.)return vec4(0.);
-   vec4 a=apronOf(int(k.x),q,n1,mid);if(k.y<1.)return a;vec4 b=apronOf(int(k.y),q,n1,mid),m=a.x>=b.x?a:b;
+   vec4 a=apronOf(int(k.x),q,n1,mid);fresh_=step(${(list.length+1).toFixed(1)},k.x);if(k.y<1.)return a;vec4 b=apronOf(int(k.y),q,n1,mid),m=a.x>=b.x?a:b;if(b.x>a.x)fresh_=step(${(list.length+1).toFixed(1)},k.y);
    // Both spread their chips. Where they overlap the ground is as well kept as the better of them.
    m.z=abs(a.z)>abs(b.z)?a.z:b.z;m.w=max(a.w,b.w);return m;
   }
