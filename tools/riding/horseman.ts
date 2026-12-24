@@ -12,12 +12,12 @@ const LEGS=250,HAND=.75
 const presses=(ms:number)=>.35+.65*clip(ms/150)
 export type Wish={turn:number,speed:number,gather:number,still:boolean} // radians a second, metres a second, 0 to 1, and no leg now
 export class Horseman{
- private at=[-1,-1];private long=[0,0];private stride=-1;private folds=0;private landed=9;private err=0;private last=0;private grip=0;private more=0
+ private at=[-1,-1];private long=[0,0];private stride=-1;private folds=0;private landed=9;private err=0;private last=0;private grip=0;private more=0;private wide=false // `wide`: he left the ground in a gallop
  constructor(private help:Assists,private t:Timing,private bell:()=>number){}
  ride(s:Float32Array,m:Controls,q:Wish,pace:number){
   const {help,t,bell}=this,tick=s[0],air=s[19]>=0,gait=s[5],phase=s[7],rate=Math.max(.6,s[10]),gives=s[St.Left]>=0&&s[St.Left]<.45
-  const turn=clip(Math.abs(q.turn)/.80),side=q.turn<0?-1:1,inner=side>0?1:0
-  m[0]=fine(clip(q.turn/.80,-1,1));m[2]=m[3]=m[4]=0;m[8]=m[9]=0
+  const full=.80/(gait>3?Math.max(1,pace/6.4):1),turn=clip(Math.abs(q.turn)/full),side=q.turn<0?-1:1,inner=side>0?1:0
+  m[0]=fine(clip(q.turn/full,-1,1));m[2]=m[3]=m[4]=0;m[8]=m[9]=0
   if(help.takeOff)m[1]=fine(q.speed>8.4?clip((q.speed/9.5-1)/.12,-1,1):clip((q.speed/6.1-1)/.2,-1,1))
   else if(!air&&gait>0){
    // Once in a stride (in a trot at each step) he makes up his mind how strong the leg shall be.
@@ -48,7 +48,7 @@ export class Horseman{
    if(turn>.12&&!air&&!gives&&!help.turn){
     // The inner rein opens the turn, and the outer one takes over as he comes round.
     // In a gallop he leaves that rein nearly alone: pulled there, the horse runs out over his shoulder.
-    const still=clip(1.1*turn-s[32]*side/.80),fast=s[5]>3,out=fast?.45*turn:.42*turn*(1-.7*still),inn=fast?.18*turn+.14*still:.20*turn+.55*still;if(inner){r=Math.max(r,inn);l=Math.max(l,out)}else{l=Math.max(l,inn);r=Math.max(r,out)}}
+    const still=clip(1.1*turn-s[32]*side/full),fast=s[5]>3,out=fast?.45*turn:.42*turn*(1-.7*still),inn=fast?.18*turn+.14*still:.20*turn+.55*still;if(inner){r=Math.max(r,inn);l=Math.max(l,out)}else{l=Math.max(l,inn);r=Math.max(r,out)}}
    m[2]=fine(r-l);m[3]=fine((l+r)/2)
    m[4]=air||s[St.Left]>=0&&s[St.Left]<1?0:-.35*clip(q.gather*1.3-.4)
   }
@@ -56,8 +56,8 @@ export class Horseman{
    if(air){
     if(this.landed>0){this.err=t.fold*bell();this.folds=0}
     this.landed=0;this.folds+=1/120
-    m[4]=this.folds<.01+Math.abs(this.err)?0:s[19]<.62+this.err?.85:0
-   }else{this.landed+=1/120;if(this.landed<.4)m[4]=0;}
+    m[4]=this.folds<.01+Math.abs(this.err)?0:s[19]<(this.wide?.46:.62)+this.err?.85:0
+   }else{this.wide=gait>3;this.landed+=1/120;if(this.landed<.4)m[4]=0;}
   }
   m[4]=fine(m[4])
  }

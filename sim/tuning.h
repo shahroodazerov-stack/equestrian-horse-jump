@@ -163,6 +163,7 @@ X(lookBack,     .14f,  "share", "he slows down more when he looks") \
 X(calmLeg,      .75f,  "1/s",   "the leg answers a look sooner") \
 X(shyOften,     .06f,  "share", "he jumps aside more often") \
 X(buckOften,    .38f,  "share", "he bucks more often") \
+X(closes,       .24f,  "",      "the rein and the leg that shut the way past a fence hold him to it better") \
 X(halfHeart,    .22f,  "share", "a horse in doubt jumps lower") \
 /* Heat: a hot horse gets stronger in the hand */ \
 X(heatHold,     .012f, "1/s",   "holding him with leg and hand heats him sooner") \

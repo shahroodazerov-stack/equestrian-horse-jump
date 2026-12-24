@@ -149,7 +149,7 @@ export class Rider{
   if(this.back>=0){
    // First he steps back until there is room to turn.
    const {p,d}=q.g
-   if((p[0]-s[1])*d[0]+(p[1]-s[2])*d[1]<roomToTurn&&tick-this.back<600){if(tick-this.back>120)m[5]=64;return m}
+   if((p[0]-s[1])*d[0]+(p[1]-s[2])*d[1]<roomToTurn&&tick-this.back<600&&!(c.mode===2&&s[4]>1.5)){if(tick-this.back>120)m[5]=64;return m}
    this.back=-1;this.way={path:roundAgain([s[1],s[2]],q.g,c.mode!==2),j:0}
   }
   const free=!this.way
@@ -241,7 +241,8 @@ export class Rider{
    speed=Math.min(bends,clip(this.soon*(1+gain*miss/n),want.speed-1.4,want.speed+.7))
    if(strides<1.35)still=this.sight(o)>.9
   }
-  this.seat=last||away>9?3:q.g.k===7&&!q.g.h?0:1;this.reins=last||away>9?-1:0
+  if(this.way){speed=6.4;gather=.6}
+  this.seat=this.way?1:last||away>9?3:q.g.k===7&&!q.g.h?0:1;this.reins=!this.way&&(last||away>9)?-1:0
   this.idea={...this.idea,speed,gather,still:still||this.skip==='leg'&&strides>=0&&strides<1.35}
  }
  // Leg, hand and stride. Everything about the canter.
