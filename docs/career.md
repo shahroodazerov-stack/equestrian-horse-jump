@@ -96,12 +96,13 @@ Four things, each a file of rules with its words beside it. All of them are deci
 
 | | weak | fair | strong |
 |---|---|---|---|
-| The rival is at the show | 94 % | 92 % | 89 % |
-| The rival is beaten | 38 % | 52 % | 81 % |
-| Out of the Grand Prix at the line | 41 % | 6 % | 3 % |
-| In by less than five places | 20 % | 5 % | 3 % |
-| Something nobody saw coming, of all shows | 27 % | 25 % | 22 % |
-| A ride at home, of all weeks | 26 % | 29 % | 19 % |
+| The rival is at the show | 92 % | 91 % | 85 % |
+| The rival is beaten | 40 % | 54 % | 77 % |
+| Out of the Grand Prix at the line | 46 % | 6 % | 1 % |
+| In by less than five places | 13 % | 7 % | 1 % |
+| Something nobody saw coming, of all shows | 27 % | 27 % | 20 % |
+| A ride at home, of all weeks | 26 % | 29 % | 20 % |
+| The ride at home is reached | 93 % | 84 % | 96 % |
 
 The strong rider beats the rival too often because hardly anybody in the world is as good. What a ride at home is worth was ridden on version 25 by the scripted beginner over 120 courses of 1.40 m: 1.11 rails a round become 0.73 after the oxers, 0.68 after the doubles, turns, narrow fences and counted strides, and 0.88 after the forward ones, where the rails of the last third fall from 0.61 to 0.42. After the water and the short strides the horse looks at 0.3 and 0.8 fences a round and no longer at 2.3. The good rider goes from 0.73 to 0.52. `npx tsx tools/career/drills.ts 120` says it again, `npx tsx tools/riding/exercises.ts n=10 tall=130` how many of the five tries each scripted rider gets right: the beginner between 2.3 (forward in five) and 5 (turns), the good one between 2.8 (doubles) and 4.8 (oxers).
 
