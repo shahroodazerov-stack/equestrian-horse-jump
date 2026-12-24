@@ -27,9 +27,11 @@ export const noiseShader=`
 const mean=[[.131,.231,.025],[.118,.152,.030],[.413,.295,.192],[.169,.096,.030],[.059,.037,.014],[.151,.146,.095],[.213,.178,.141],[.222,.170,.106],[.245,.149,.084],[.282,.242,.110],[.524,.364,.246],[.190,.150,.104]]
 const size=[2.1,2.4,3,2.6,2.2,3.6,2.6,3.4,2.4,2.6,8.5,3]
 const N=64,LOD=[1,2,4,8]
+// Where the pair is, for those who are only told the time.
+export const seat={at:undefined as T.IUniform<T.Vector3>|undefined}
 export function groundMaterial(r:Relief,sun:T.Vector3,focus:T.IUniform,clock:T.IUniform,low:boolean){
  const {b}=r,[pic,rel]=sheets!,colour=(h:number)=>new T.Color(h)
- const m=new T.MeshStandardMaterial({roughness:.95}),far=low?46:92,water=waterSheets(),sandy=b.bank===layer.sand,soil=(b.trailTint.map((v,i)=>(v*mean[b.trail===layer.turf?layer.trail:b.trail][i]*(b.trail===layer.turf?.75:.62)).toFixed(3))).join(','),wild=grazed[r.c.land!];setWind(r.c.land);const lawn=aprons(r.c,r.box)
+ const m=new T.MeshStandardMaterial({roughness:.95}),far=low?46:92,water=waterSheets(),sandy=b.bank===layer.sand,soil=(b.trailTint.map((v,i)=>(v*mean[b.trail===layer.turf?layer.trail:b.trail][i]*(b.trail===layer.turf?.75:.62)).toFixed(3))).join(','),wild=grazed[r.c.land!];setWind(r.c.land);seat.at=focus;const lawn=aprons(r.c,r.box)
  const uniforms={sheet:{value:pic},slopes:{value:rel},chart:{value:r.map!},relief_:{value:r.ground},box:{value:r.box},cells:{value:new T.Vector2(r.nx,r.nz)},rich:{value:colour(b.rich)},pale:{value:colour(b.pale)},
   deep:{value:colour(b.water.deep)},shallow:{value:colour(b.water.shallow)},sunAt:{value:sun},focus,clock,breath,waveMap:{value:water.waves},laceMap:{value:water.lace},...(sandy?{ribMap:{value:ribs()},...pairMirror}:{}),...(wild?{moorMap:{value:tussocks()},treadMap:{value:treads()},lieMap:{value:lieMap(r)},weather}:{}),...lawn.uniforms,means:{value:mean.map(v=>new T.Vector3(...v))}}
  m.onBeforeCompile=s=>{
@@ -74,7 +76,7 @@ export function groundMaterial(r:Relief,sun:T.Vector3,focus:T.IUniform,clock:T.I
      float middle=smoothstep(edge,.25,route),hold=tear+.34*(mid-.5)+.30*middle${wild?'-.46*heldAt(q)':''},cut_=${(.70-.55*b.bare).toFixed(3)};
      worn=smoothstep(edge+mix(.45,.10,fine_),edge-mix(.35,.07,fine_),route)*smoothstep(cut_-mix(.20,.055,fine_),cut_+mix(.20,.055,fine_),hold)*.94;
      worn=mix(worn,max(kept.w*(.55+.6*n1),worn*.45),mown);verge=smoothstep(3.4,1.2,route+1.1*(n1-.5));}
-    float leafy=smoothstep(.22,.62,wood+.55*(n1-.5)+.18*(mid-.5))*(1.-.75*verge);
+    float leafy=smoothstep(.22,.62,wood+.55*(n1-.5)+.18*(mid-.5))*(1.-.75*verge)${sandy?'*smoothstep(10.,15.5,route+3.*(mid-.5))*smoothstep(1.2,2.6,-depth)':''};
     float g_=(1.-rock)*(1.-shore)*(1.-leafy)*(1.-worn);
     vec2 q2=vec2(q.x*.777+q.y*.629,q.y*.777-q.x*.629)*.43;
     ${b.bank===layer.sand?`lay(g_,${layer.sand},q,px,py,vec3(.65,.515,.345)/means[${layer.sand}]*(.88+.24*mid),1.);`:`lay(g_*.6,${layer.turf},q,px,py,grass/means[${layer.turf}],.8);lay(g_*.6,${layer.meadow},q2,px*.43,py*.43,grass/means[${layer.meadow}]*.95,.7);`}
@@ -85,7 +87,7 @@ export function groundMaterial(r:Relief,sun:T.Vector3,focus:T.IUniform,clock:T.I
     ${wild?.scree?`{// Below the crags lies what the frost has broken off.
      float scree=smoothstep(.16,.30,tilt+.10*(big-.5))*(1.-rock)*smoothstep(.46,.58,noise(q*.055+33.)*.7+noise(vec2(q.x+q.y,q.x-q.y)*.21)*.3)*smoothstep(5.,9.,route)*(1.-shore)*${wild.scree.toFixed(2)};g_*=1.-scree;lay(scree,${layer.pebbles},q*.62,px*.62,py*.62,vec3(.62,.60,.57)/means[${layer.pebbles}]*.42*(.7+.6*mid),1.5);}`:''}
     lay(shore,${b.bank},q,px,py,${b.bank===layer.sand?'vec3(.62,.495,.340)/means['+layer.sand+']':'vec3(1.14)'}*(.86+.28*mid),1.);
-    lay(worn*(1.-shore),${b.trail},q,px,py,vec3(${b.trailTint.map(v=>v.toFixed(3)).join(',')})${b.bank===layer.sand?`*vec3(.265,.236,.198)/means[${layer.sand}]`:''}*(.86+.28*mid)${b.trail===layer.turf?'*grass/means[0]*1.05':''},1.);
+    lay(worn*(1.-shore),${b.trail},q,px,py,vec3(${b.trailTint.map(v=>v.toFixed(3)).join(',')})${b.bank===layer.sand?`*vec3(.420,.350,.252)/means[${layer.sand}]`:''}*(.86+.28*mid)${b.trail===layer.turf?'*grass/means[0]*1.05':''},1.);
     vec3 col=sumC/sumW;vec2 slope_=sumN/sumW*(1.-.75*away);cavity=mix(sumA/sumW,1.,.6*away);
     ${b.bank===layer.sand?`{float dune=smoothstep(.2,1.4,-depth)*smoothstep(.35,.62,noise(q*.07)*.6+noise(q*.31)*.4)*(1.-worn);col=mix(col,mix(vec3(.185,.185,.085),vec3(.36,.29,.165),mid)*(.7+.5*n1),dune*.50);g_*=dune*.3;
      // Wind ripples on dry sand.
@@ -129,24 +131,25 @@ export function groundMaterial(r:Relief,sun:T.Vector3,focus:T.IUniform,clock:T.I
     {float k=mown*g_;vec3 cut=mix(rich,pale,.50+.35*(big-.5));cut=mix(vec3(dot(cut,vec3(.3,.6,.1))),cut,.80)*vec3(.62,.64,.55);cut*=(1.+.17*kept.y*(1.-.3*smoothstep(60.,220.,d)))*(.80+.40*mid)*(.70+.60*n1);col=mix(col,mix(cut,col*1.16,.42),k*.84*(1.-.8*worn));slope_*=1.-.55*k;open_=mix(open_,1.,k);cavity=mix(cavity,1.,.6*k);}
     // What the trees have dropped: petals or leaves, one by one near the lens and as a tint further off.
     ${['blossom','autumn'].includes(r.c.land!)?`{float f=smoothstep(.36,.70,noise(q*.19+8.)*.6+noise(q*.83+2.)*.4)*(.30+1.1*smoothstep(.0,.35,wood))*(1.-rock)*(1.-.6*worn)*(1.-.93*mown)*step(depth,-.02),near_=1.-smoothstep(5.,16.,d);vec3 fall=vec3(0.);float one=0.;
-${r.c.land==='blossom'?`     for(int i=0;i<2;i++){vec2 g=(i==0?q:vec2(q.x*.8+q.y*.6,q.y*.8-q.x*.6))*31.+float(i)*17.3,cell=floor(g);float h=h2(cell),a=h2(cell+9.7)*6.28;vec2 o=fract(g)-.5-.28*(vec2(h2(cell+3.1),h2(cell+5.3))-.5);o=vec2(o.x*cos(a)+o.y*sin(a),o.y*cos(a)-o.x*sin(a))*vec2(1.,1.55);float k=step(h,f*.62)*smoothstep(.44,.34,length(o));vec3 ink=${r.c.land==='blossom'?'mix(vec3(.80,.50,.58),vec3(.86,.72,.75),h2(cell+1.9))':'mix(mix(vec3(.44,.21,.022),vec3(.33,.062,.018),h2(cell+1.9)),vec3(.15,.078,.032),step(.6,h2(cell+7.7)))'};fall=mix(fall,ink*(.75+.5*h2(cell+4.4)),k);one=max(one,k);}`:''}
-     col=mix(mix(col,${r.c.land==='blossom'?'vec3(.72,.50,.55)':'vec3(.30,.13,.028)'},f*.30*${r.c.land==='autumn'?'(1.-.55*near_)':'(1.-near_)'}),fall,one*near_);}`:''}
+${r.c.land==='blossom'?`     for(int i=0;i<2;i++){vec2 g=(i==0?q:vec2(q.x*.8+q.y*.6,q.y*.8-q.x*.6))*31.+float(i)*17.3,cell=floor(g);float h=h2(cell),a=h2(cell+9.7)*6.28;vec2 o=fract(g)-.5-.28*(vec2(h2(cell+3.1),h2(cell+5.3))-.5);o=vec2(o.x*cos(a)+o.y*sin(a),o.y*cos(a)-o.x*sin(a))*vec2(1.,1.55);float k=step(h,f*mix(.62,.95,smoothstep(.12,.42,wood)))*smoothstep(.44,.34,length(o));vec3 ink=${r.c.land==='blossom'?'mix(vec3(.80,.50,.58),vec3(.86,.72,.75),h2(cell+1.9))':'mix(mix(vec3(.44,.21,.022),vec3(.33,.062,.018),h2(cell+1.9)),vec3(.15,.078,.032),step(.6,h2(cell+7.7)))'};fall=mix(fall,ink*(.75+.5*h2(cell+4.4)),k);one=max(one,k);}`:''}
+     col=mix(mix(col,${r.c.land==='blossom'?'vec3(.72,.50,.55)':'vec3(.30,.13,.028)'},f*${r.c.land==='autumn'?'.30*(1.-.55*near_)':'mix(.30,.58,smoothstep(.12,.42,wood))*(1.-near_)'}),fall,one*near_);}`:''}
     // Wet ground by the water, and the bed seen through it.
     float damp,film,puddle_=0.;
     ${sandy?`{// The strand between the tides. The last sheet of water leaves it dark and bright
      // at once. Higher up the ribs dry on their crests while water stands between them.
      vec2 last=swashAt(still,q,clock);float up=-still,low_=smoothstep(1.15,.35,up+.45*(noise(q*.045)-.5)+.12*(n1-.5))*smoothstep(-.9,-.1,up);
-     vec2 z=q/3.3+.10*vec2(noise(q*.21),noise(q*.21+9.));vec4 rib=texture2D(ribMap,z);float big_=texture2D(ribMap,q/71.).a,own_=texture2D(ribMap,q/23.+.4).a;
+     vec2 z=q/3.3+.10*vec2(noise(q*.21),noise(q*.21+9.));vec4 rib=texture2D(ribMap,z);float calm_=smoothstep(12.,55.,d);rib.z=mix(rib.z,.46,calm_);float big_=texture2D(ribMap,q/71.).a,own_=texture2D(ribMap,q/23.+.4).a;
      float ribbed=low_*smoothstep(.10,.32,up+.10*own_)*smoothstep(.22,.46,own_+.25*(big_-.5));slope_=mix(slope_,(rib.xy-.502)*1.5,ribbed*.9);
      // Water stands where the sand lies lowest: first between the ribs, then over them.
-     float stand=smoothstep(.36,.56,big_*.62+own_*.42)*low_*smoothstep(.10,.26,up)*smoothstep(.75,.45,up),pool=smoothstep(.04,-.10,rib.z*ribbed*.9-stand*1.25+.10);
-     damp=max(low_*clamp(mix(1.,.52,smoothstep(.28,1.05,up))-.34*ribbed*rib.z+.45*stand,0.,1.),.98*last.y);film=max(max(pool,last.y*smoothstep(-.9,-.2,-up)),smoothstep(.0,.25,last.x));mirror_=film;slope_*=1.-.94*film;col*=mix(1.,.90+.16*rib.z,ribbed);}`
+     float stand=smoothstep(.36,.56,big_*.62+own_*.42)*low_*smoothstep(.10,.26,up)*smoothstep(.75,.45,up),pool=smoothstep(.10+.34*calm_,-.16-.30*calm_,rib.z*ribbed*.9-stand*1.25+.10+.14*(n1-.5));
+     // Sand holds water in its hollows long after the crests are dry, so the damp ends in the pattern of the ribs.
+     damp=max(low_*clamp(mix(1.02,.44,smoothstep(.22,1.05,up+.16*(n1-.5)))-.42*ribbed*(rib.z-.2)+.45*stand,0.,1.),.98*smoothstep(0.,.6,last.y));film=max(max(pool,last.y*smoothstep(-.9,-.2,-up)),smoothstep(.0,.25,last.x));mirror_=film;slope_*=1.-.94*film;col*=mix(1.,.90+.16*rib.z,ribbed);}`
     :`{// Water climbs a hand's breadth between the stones. The last wave leaves its mark and a line of leaves and foam.
      float up=-still-.06*(n1-.5);damp=smoothstep(.34,.05,up);film=smoothstep(.15,.07,up);damp=max(damp*.5,film);
      float mark=smoothstep(.045,.0,abs(up-.115-.05*(texture2D(laceMap,q*.071).b-.5)))*smoothstep(.42,.62,texture2D(laceMap,q*.37).r+.25*texture2D(laceMap,q*.05).b)*(1.-away)*(1.-rock)*step(-.5,still);
      col=mix(col,${r.c.land==='autumn'?'mix(vec3(.16,.085,.035),vec3(.36,.17,.04),noise(q*31.))':r.c.land==='blossom'?'vec3(.66,.50,.52)':'mix(vec3(.11,.08,.05),vec3(.34,.31,.25),noise(q*37.))'},mark*.75);
      damp=max(damp,worn*.5*smoothstep(.62,.8,noise(q*.13+40.)));${wild?'damp=max(damp,max(trod.soak*line_*.9,trod.pool));film=max(film,trod.pool);puddle_=trod.pool;':''}}`}
-    if(depth>0.)damp=1.;col*=mix(vec3(1.),${sandy?'vec3(.46,.42,.39)':'vec3(.42,.39,.37)'},damp);shine=film*(1.-.5*away);still_=puddle_;
+    if(depth>0.)damp=1.;col*=mix(vec3(1.),${sandy?'vec3(.55,.565,.60)':'vec3(.42,.39,.37)'},damp);shine=film*(1.-.5*away);still_=puddle_;
     if(path>0.){
      vec3 through=exp(-path*${(b.water.clear>1?.95:.42/b.water.clear).toFixed(3)}*vec3(${b.water.clear>1?'.52,.13,.11':'1.05,.70,.92'}));
      // Ripples gather the sun into a net of light that wanders over the stones.

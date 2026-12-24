@@ -12,6 +12,7 @@ import {cast,roster} from '../crowd'
 import {Kit,L,houseMaterial,type C} from '../wild-houses'
 import type {Relief} from '../wild-relief'
 import * as W from './wings'
+import {hang,type Banner} from './banners'
 
 // The flags stand .30 outside the judged width. Wings begin there.
 export const gap=.30
@@ -22,9 +23,9 @@ type Idea=readonly [name:string,wing:W.Wing,over?:boolean,size?:number,behind?:W
 const grown=1.5
 const own:Record<string,readonly Idea[]>={
  // Burghley has 22 fences and as many ideas. They follow the names in content/country.ts.
- autumn:[['Cider press',W.vats([.40,.265,.135]),false,1.55,W.firScreen()],['Picnic',W.parasols(),false,1.5,W.yewScreen()],['Harvest wagons',W.haywagon(),false,1.45,W.firScreen()],['Apple store',W.barnOver(),true],['Apple baskets',W.baskets(),false,1.5,W.yewScreen()],['Yew gate',W.yewArch(),true],['Trout',W.trout([.17,.21,.13],[.80,.66,.44]),false,2],['Woodshed',W.woodshed(),false,1.45,W.firScreen()],['Owls',W.owls(),false,1.6,W.firScreen()],['Lychgate',W.gableOver(),true],['Bee skeps',W.skeps(),false,1.7,W.yewScreen()],['Red squirrels',W.squirrels(),false,1.7,W.firScreen([.030,.056,.024],1.35)],['Stag gate',W.stagPiers(),false,1.6,W.yewScreen(undefined,undefined,.8)],['Battlements',W.turrets(),false,1.6,W.yewScreen()],['Urns',W.urns(),false,1.6,W.yewScreen()],['Wheelwright',W.wheels([.68,.60,.44],[.50,.045,.02]),false,1.7,W.yewScreen(undefined,undefined,1.15)],['Shepherd',W.hut([.50,.60,.52]),false,1.4,W.yewScreen()],['Swans',W.swans(),false,1.6],['Giant pumpkins',W.pumpkins(),false,1.5,W.paleScreen()],['Dovecotes',W.dovecotes(),false,1.6,W.yewScreen()],['Yew garden',W.topiary(),false,1.6,W.wallScreen()],['Garland arch',W.archOver(),true,1,W.yewScreen()]],
+ autumn:[['Cider press',W.vats([.40,.265,.135]),false,1.55,W.firScreen()],['Picnic',W.parasols(),false,1.5,W.yewScreen()],['Harvest wagons',W.haywagon(),false,1.45,W.firScreen()],['Apple store',W.barnOver(),true],['Apple baskets',W.baskets(),false,1.6,W.yewScreen(undefined,undefined,1.62)],['Yew gate',W.yewArch(),true],['Trout',W.trout([.085,.120,.075],[.80,.58,.34]),false,2.1,W.yewScreen(undefined,undefined,1.62)],['Woodshed',W.woodshed(),false,1.45,W.firScreen()],['Owls',W.owls(),false,1.6,W.firScreen()],['Lychgate',W.gableOver([.52,.44,.30],[.40,.27,.14]),true,1.18,W.yewScreen(undefined,undefined,1.45)],['Bee skeps',W.skeps(),false,1.7,W.yewScreen()],['Red squirrels',W.squirrels(),false,1.7,W.firScreen([.022,.042,.018],1.75)],['Stag gate',W.stagPiers(),false,1.85,W.yewScreen(undefined,undefined,.62)],['Battlements',W.turrets([.56,.46,.31]),false,1.7,W.yewScreen([.020,.044,.013],undefined,1.62)],['Urns',W.urns(),false,1.6,W.yewScreen()],['Wheelwright',W.wheels([.68,.60,.44],[.50,.045,.02]),false,1.95,W.yewScreen(undefined,undefined,1.62)],['Shepherd',W.hut([.50,.60,.52]),false,1.4,W.yewScreen()],['Swans',W.swans(),false,1.6],['Giant pumpkins',W.pumpkins(),false,1.5,W.paleScreen()],['Dovecotes',W.dovecotes(),false,1.6,W.yewScreen()],['Yew garden',W.topiary(),false,1.6,W.wallScreen()],['Garland arch',W.archOver(),true,1,W.yewScreen()]],
  alps:[['Ranch gate',W.ranchOver(),true],['Pine trunks',W.trunks([.19,.115,.070],[.70,.50,.29])],['Trout',W.trout([.16,.20,.17],[.66,.44,.33])],['Tipis',W.tipis()],['Hay wagon',W.haywagon([.36,.075,.035],[.62,.50,.16])],['Owls',W.owls([.45,.36,.25])],['Woodshed',W.woodshed([.16,.10,.065],[.66,.47,.27])],['Elk',W.stags([.50,.36,.20])],['Wagon wheels',W.wheels([.66,.46,.14],[.56,.12,.04])]],
- jungle:[['Canoes',W.canoes()],['Fruit baskets',W.baskets([[.72,.24,.02],[.74,.50,.04],[.30,.36,.05]])],['Thatched stall',W.huts()],['Great jars',W.jars([.56,.235,.105])],['Gate of palm thatch',W.gableOver([.42,.31,.15],[.40,.27,.14],L.thatch),true],['Parasols',W.parasols([.70,.50,.06],[.04,.22,.24])],['Pumpkins',W.pumpkins([[.68,.30,.05],[.30,.34,.10],[.60,.16,.03]])],['White urns',W.urns([.68,.66,.60])]],
+ jungle:[['Fruit boat',W.fruitBoat()],['Fruit baskets',W.baskets([[.72,.24,.02],[.74,.50,.04],[.30,.36,.05]])],['Thatched stall',W.huts()],['Great jars',W.jars([.56,.235,.105])],['Gate of palm thatch',W.gableOver([.42,.31,.15],[.40,.27,.14],L.thatch),true],['Parasols',W.parasols([.70,.50,.06],[.04,.22,.24])],['Pineapples',W.pineapples()],['White urns',W.urns([.68,.66,.60])],['Orchid trunks',W.orchids()],['Mango boat',W.fruitBoat([.46,.070,.025],[.68,.50,.10],[[[.62,.10,.02],[.70,.34,.03]],[[.20,.34,.03],[.52,.45,.05]],[[.72,.42,.03],[.66,.16,.02]]])]],
  // The bright things of the seaside twice over, each time in other paint, and never the same two in a row.
  shore:[['Lighthouse',W.lighthouse(),false,1.7],['Tan sails',W.sails(),false,1.6],['Beach huts',W.beachhuts(),false,1.6],['Net loft',W.barnOver([.36,.13,.06],[.06,.056,.052],[[.70,.20,.02],[.66,.64,.58]]),true],['Blue sails',W.sails([.06,.16,.30],[.50,.08,.03]),false,1.7],['Parasols',W.parasols([.68,.66,.60],[.05,.17,.33]),false,1.5],['Swans',W.swans(),false,1.7],['Brancaster casks',W.casks([.30,.25,.19]),false,1.6],['Striped tower',W.lighthouse(),false,1.8],['White sails',W.sails([.66,.64,.58],[.05,.14,.11]),false,1.7],['Blue huts',W.beachhuts([[.05,.19,.33],[.62,.12,.05],[.66,.42,.05],[.06,.24,.17]]),false,1.6],['Boathouse',W.gableOver([.26,.21,.13],[.30,.235,.165],L.thatch),true],['Tan luggers',W.sails([.46,.11,.035],[.028,.026,.025]),false,1.6],['Red parasols',W.parasols([.68,.66,.60],[.46,.035,.025]),false,1.5],['Anchors',W.anchors(),false,1.5],['Brick piers',W.piers([.43,.175,.095]),false,1.7]],
  blossom:[['Stone lanterns',W.lanterns()],['Sake barrels',W.casks([.60,.52,.38],[.64,.56,.42])],['Red parasols',W.parasols([.56,.05,.025],[.60,.075,.03])],['Farm gate',W.gableOver([.24,.20,.145],[.115,.080,.052],L.thatch),true],['Clipped pines',W.topiary([.045,.085,.028])],['Cranes',W.swans([.72,.71,.68])],['Blossom arch',W.archOver([.080,.130,.035],[[.72,.42,.50],[.74,.62,.64]],[.50,.045,.02]),true],['Tea jars',W.jars([.10,.17,.17])]],
@@ -35,23 +36,10 @@ const own:Record<string,readonly Idea[]>={
 export const ideaOf=(c:Course,g:Gate):Idea|undefined=>{const l=own[c.land??''];return l&&g.k&&g.num>0?l[(g.num-1)%l.length]:undefined}
 // Metres of flower colour that belong to each place: two for a fence, no more.
 type Dye=Parameters<typeof sow>[5]
-const beds:Record<string,readonly Dye[]>={alps:[['yellow','white'],['violet','white'],['white','yellow'],['violet','lilac']],jungle:[['pink','rose'],['orange','yellow'],['rose','pink'],['red','yellow']],shore:[['white','white'],['pink','white'],['violet','white'],['white','yellow']],autumn:[['white','white'],['red','red'],['yellow','yellow'],['white','rose'],['orange','yellow']],blossom:[['pink','white'],['rose','pink'],['white','pink'],['pink','lilac']],lavender:[['violet','lilac'],['white','violet'],['violet','violet'],['red','pink']],heather:[['violet','lilac'],['white','lilac'],['violet','rose'],['yellow','white']],bluegrass:[['red','red'],['white','white'],['red','white'],['rose','red']]}
+const beds:Record<string,readonly Dye[]>={alps:[['yellow','white'],['violet','white'],['white','yellow'],['violet','lilac']],jungle:[['orange','yellow'],['pink','white'],['rose','pink'],['red','yellow']],shore:[['white','white'],['pink','white'],['violet','white'],['white','yellow']],autumn:[['white','white'],['red','red'],['yellow','yellow'],['white','rose'],['orange','yellow']],blossom:[['pink','white'],['rose','pink'],['white','pink'],['pink','lilac']],lavender:[['violet','lilac'],['white','violet'],['violet','violet'],['red','pink']],heather:[['violet','lilac'],['white','lilac'],['violet','rose'],['yellow','white']],bluegrass:[['red','red'],['white','white'],['red','white'],['rose','red']]}
 
-// The wind moves the banners. The step of the landscape sets the seconds.
-export const flutter={value:0}
-let cloth:T.MeshStandardMaterial|undefined
-const silk=()=>{
- if(cloth)return cloth
- const m=cloth=new T.MeshStandardMaterial({name:'Banner cloth',vertexColors:true,side:T.DoubleSide,roughness:.78});m.onBeforeCompile=s=>{
-  s.uniforms.flutter=flutter;s.vertexShader='attribute vec4 hang;uniform float flutter;\n'+s.vertexShader.replace('#include <begin_vertex>',`vec3 transformed=position;{
-   // hang: how far from the mast, how far down, the bearing of the cloth, a number of its own.
-   float t=flutter+hang.w*7.,a=hang.x,g=.55+.45*sin(t*.61+hang.w*5.),w=sin(3.1*t-3.4*a-1.3*hang.y)*.10*a+sin(5.7*t-5.*a+2.1*hang.y)*.035*a;vec2 along=vec2(cos(hang.z),-sin(hang.z)),out_=vec2(sin(hang.z),cos(hang.z));
-   transformed.xz+=out_*(w*(.6+g)+a*a*.22*g)-along*a*a*.10*g;transformed.y-=.05*a*a*(1.4-g)+.02*a*sin(3.7*t-2.*a);}`)
-  s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n// Light comes through thin cloth.\ntotalEmissiveRadiance+=diffuseColor.rgb*.06;')
- };m.customProgramCacheKey=()=>'landmark-banner';return m
-}
 export function landmarks(root:T.Group,r:Relief,low:boolean){
- const {c}=r,colours=beds[c.land!]??beds.autumn,hang:number[]=[],pos:number[]=[],rgb:number[]=[],idx:number[]=[];let skin:T.Material|undefined
+ const {c}=r,colours=beds[c.land!]??beds.autumn,banners:Banner[]=[];let skin:T.Material|undefined
  for(const g of c.g){
   const idea=ideaOf(c,g);if(!idea||g===c.g.at(-1))continue
   const [name,wing,over,size=over?1:grown,behind]=idea,S=size,q=rand(g.num*6151+77),turn=Math.atan2(-g.d[0],g.d[1]),cs=Math.cos(turn),sn=Math.sin(turn),edge=g.w/2+gap,all=new Kit(),k0=c.fords?.includes(g.num)
@@ -73,23 +61,19 @@ export function landmarks(root:T.Group,r:Relief,low:boolean){
   }
   for(const side of [-1,1] as const){
    const dye=colours[g.num%colours.length]
-   const site=(S:number):W.Site=>({side,low,q,put:(x,z,spin,build,more={})=>add(side,x*S,z*S-g.l*.5,spin,build,{...more,up:(more.up??0)*S,size:(more.size??1)*S}),bed:(x,z,size,up=0,tall=1)=>{x*=S;z*=S;up*=S;size*=.4+.6*S;const [X,Z]=world(side*(edge+x),z-g.l*.5);if(up<.1&&inWater(c,X,-Z)&&!k0)return;const e=size*(.92+.16*q());sow(root,`bed${Math.floor(q()*3)}` as Kind,new T.Vector3(X,floor(X,Z)+up,Z),q()*6.28,new T.Vector3(e,e*1.15*tall,e),dye)}});wing(site(S));if(!k0)behind?.(site(1))
+   const site=(S:number):W.Site=>({side,low,q,put:(x,z,spin,build,more={})=>add(side,x*S,z*S-g.l*.5,spin,build,{...more,up:(more.up??0)*S,size:(more.size??1)*S}),bed:(x,z,size,up=0,tall=1)=>{x*=S;z*=S;up*=S;size*=.4+.6*S;const [X,Z]=world(side*(edge+x),z-g.l*.5);if(up<.1&&inWater(c,X,-Z)&&!k0)return;const e=size*(.92+.16*q());sow(root,`bed${Math.floor(q()*3)}` as Kind,new T.Vector3(X,floor(X,Z)+up,Z),q()*6.28,new T.Vector3(e,e*1.15*tall,e),dye)}});wing(site(S));
+   // What stands behind a fence in the water keeps to the bank.
+   if(behind){const o=site(1);if(k0)o.put=(x,z,spin,build,more)=>{const free=[[0,0],[1.3,0],[-1.3,0],[0,1],[0,-1]].every(([a,b])=>{const [X,Z]=world(side*(edge+x+a),z-g.l*.5+b);return !inWater(c,X,-Z)});if(free)add(side,x,z-g.l*.5,spin,build,more)};behind(o)}
    // The mast: a peeled pole with a painted band, ten metres tall, and its long banner.
    const mx=over?name==='Yew gate'?6.6:5.4:3.1+1.75*S,mz=over?2.4:3.1,tall=10.4,ink:C=side>0?[.27,.012,.016]:[.56,.55,.52],[X,Z]=world(side*(edge+mx),mz),y=floor(X,Z)
-   add(side,mx,mz,0,k=>{const n=low?6:9,w=(i:number,s:number,h:number):[number,number,number]=>[s*Math.sin(i/n*6.2832),h,s*Math.cos(i/n*6.2832)];for(const [h0,h1,s0,s1,t] of [[-.4,1.2,.058,.055,[.60,.59,.56]],[1.2,1.75,.056,.054,ink],[1.75,tall,.054,.034,[.60,.59,.56]]] as [number,number,number,number,C][])for(let i=0;i<n;i++)k.face(w(i,s0,h0),w(i+1,s0,h0),w(i+1,s1,h1),w(i,s1,h1),L.plain,t);W.round_(k,0,tall+.05,0,.075,.085,.075,L.plain,[.55,.40,.12],8,6);k.beam([0,tall-.10,0],[1.82,tall-.10,0],.035,L.plain,[.72,.71,.68])})
-   const n=low?4:7,m=low?5:10,v0=pos.length/3,seed=q(),wide=1.8,long=5.4
-   for(let j=0;j<=m;j++)for(let i=0;i<=n;i++){
-    // Two tails at the foot. The cloth hangs from a yard and is loose at its free edge.
-    const u=i/n,cut=j===m?-.42*Math.abs(2*u-1):0,x=side*(.03+u*wide),h=tall-.13-long*(j/m)+(j===m?.42+cut:0);pos.push(X+x*cs,y+h,Z-x*sn);hang.push(u*.9*(.25+.75*j/m)+.25*j/m,j/m*long,turn+(side<0?Math.PI:0),seed);const v=j/m,band=v>.05&&v<.21?[.44,.30,.07]:side<0&&(v<.05||v>.88)?[.030,.055,.16]:ink;rgb.push(...band.map(v=>v*(.92+.16*Math.abs(Math.sin(i*1.3+j*.4)))))
-    if(i<n&&j<m){const a=v0+j*(n+1)+i;if(side>0)idx.push(a,a+n+1,a+1,a+1,a+n+1,a+n+2);else idx.push(a,a+1,a+n+1,a+1,a+n+2,a+n+1)}
-   }
+   add(side,mx,mz,0,k=>{const n=low?6:9,w=(i:number,s:number,h:number):[number,number,number]=>[s*Math.sin(i/n*6.2832),h,s*Math.cos(i/n*6.2832)];for(const [h0,h1,s0,s1,t] of [[-.4,1.2,.058,.055,[.60,.59,.56]],[1.2,1.75,.056,.054,ink],[1.75,tall,.054,.034,[.60,.59,.56]]] as [number,number,number,number,C][])for(let i=0;i<n;i++)k.face(w(i,s0,h0),w(i+1,s0,h0),w(i+1,s1,h1),w(i,s1,h1),L.plain,t);W.round_(k,0,tall+.05,0,.075,.085,.075,L.plain,[.55,.40,.12],8,6);k.beam([0,tall-.10,0],[1.93,tall-.10,0],.042,L.plain,[.40,.33,.22]);W.round_(k,1.95,tall-.10,0,.05,.05,.05,L.plain,[.55,.40,.12],6,4);if(!low)for(let i=0;i<5;i++)k.beam([.08+i*.44,tall-.07,0],[.08+i*.44,tall-.21,0],.030,L.plain,[.55,.40,.12])})
+   // Rings between the yard and the cloth.
+   banners.push({x:X+side*.05*cs,y:y+tall-.17,z:Z-side*.05*sn,turn:turn+(side<0?Math.PI:0),side,num:g.num,seed:q()})
   }
   people(r,g,low,q,world,add)
   const geo=all.geometry(),o=new T.Mesh(geo,skin??=houseMaterial(.25));o.name='Landmark '+g.num+' · '+name;o.castShadow=o.receiveShadow=true;geo.computeBoundingSphere();o.userData.far=low?200:300;root.add(o)
  }
- if(!idx.length)return
- const f=new T.BufferGeometry();f.setAttribute('position',new T.Float32BufferAttribute(pos,3));f.setAttribute('color',new T.Float32BufferAttribute(rgb,3));f.setAttribute('hang',new T.Float32BufferAttribute(hang,4));f.setIndex(idx);f.computeVertexNormals();f.computeBoundingSphere()
- const o=new T.Mesh(f,silk());o.name='Fence banners';o.castShadow=!low;o.receiveShadow=true;root.add(o)
+ hang(root,c.land!,banners,low)
 }
 // Who is there: a judge on a chair under an umbrella with a table for the
 // clipboard, a photographer beyond the landing, a couple with a rug on the grass.

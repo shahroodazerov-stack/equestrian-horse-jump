@@ -60,6 +60,8 @@ The builders live in [tools/assets](../tools/assets). Each file starts with the 
 | `trees/near/` | `tools/assets/plants/near.py` with `near.mjs`: the same scans as `trees/`, built for the trees beside the horse |
 | `trees/oak*`, `trees/maple*`, `trees/beech*`, `trees/birch1`, `trees/birch2`, `trees/pine1`, `trees/pine2`, also in `near/` | `tools/assets/plants/grow.py`: grown by the habit of the species, with scanned leaves and bark |
 | `trees/cherry0` to `cherry2`, `trees/spruce0`, `trees/spruce1`, also in `near/` | `tools/assets/plants/grow.py`: grown by the habit of the species. Flowers, needles and both barks are painted there, no scan |
+| `trees/olive2`, `trees/olive3`, `trees/cypress2`, `trees/cypress3`, `trees/stone2`, `trees/stone3`, `trees/giant2` to `giant4`, `trees/palm3`, also in `near/` | `tools/assets/plants/grow.py`: the Alban hills and the Atlantic forest. Leaves, needles, lianas, bromeliads and the barks of olive and palm are drawn there. The bark of the umbrella pine is the scan of `pine1` |
+| `flora/south.webp`, `flora/south.glb` | `tools/assets/plants/south.py`: lavender, poppies, cornflowers, Monstera, heliconia, taro and ferns, all drawn there |
 | `flora/park.webp`, `flora/park.glb` | `tools/assets/plants/park.py`: fallen leaves, bracken, dock, nettle, thistle and rush |
 | `land/` | `tools/assets/terrain` |
 | `sky/` | `tools/assets/skies.py`, `tools/assets/places/skies.py` |
@@ -77,5 +79,6 @@ The builders live in [tools/assets](../tools/assets). Each file starts with the 
 | `stable/yard.mp3` | `tools/assets/yard/sounds.py` cuts it from CC0 recordings on Freesound: 223358 by ldezem (brush, blowing), 542122 by bruno.auzet (chewing), 611286 by miacx (sniffing), 715659 (bolt) and 577498 (wind in a barn) by TRP. `web/yard/barn/sound.ts` plays it |
 | `stable/cat.glb` | `tools/assets/yard/cat.py` melts the cat together out of round cones and gives it bones. Our own, no scan. `web/yard/barn/cat.ts` moves it |
 | `stable/still-*.webp` | The empty box, photographed in the game with `tools/shoot/yard-still.mjs` and packed by `tools/assets/yard/stills.py`. It stands there while the barn is fetched |
+| `stable/stud-*.webp`, `stable/coat-*.webp` | Photographed in the game with `tools/shoot/stable.mjs`: the horse, its coat and the barn are those of the game |
 
 `node tools/assets/lite.mjs` adds a second, shorter list of triangles to the horse and rider models. Run it after the builders. `tools/assets/mend.py` repairs triangles without area and vertices without a normal. The horse and rider exporters call it.

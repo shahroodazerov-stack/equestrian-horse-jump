@@ -3,6 +3,7 @@ import * as T from 'three'
 import {stops} from '../../content/circuit'
 import {Course} from '../../content/courses'
 import {airlight,bridgeAir,floodAir} from '../airlight'
+import {glance,outside,strips} from '../arena/glance'
 import {mast,masts} from '../arena/masts'
 import {settings} from '../arena/places'
 import {whole} from '../arena/whole'
@@ -28,13 +29,14 @@ import {judgesBoxes} from '../officials'
 import {garden,orchard} from '../park'
 import {courtFlags,enclosure,perimeter} from '../perimeter'
 import {photographers} from '../press'
+import {photographed} from '../daylit'
 import {coldDish,daylightBank} from '../reflector'
 import {bookings} from '../season'
 import {lowerTier,reservation,tierSeat,visitors} from '../seating'
 import {Bay,Patron,terraces} from '../terrace'
 import {cabinet,scoreOffset,timingEnd} from '../timing'
 import {illumination} from './illumination'
-import {cells,cos,gold,metal,navy,pi,plane,sin,stone,stripe,white} from './kit'
+import {cells,cos,gold,instances,metal,navy,pi,plane,sin,stone,stripe,white} from './kit'
 export function stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:boolean,crowns?:Plant[]){
  const dress=c.mode===1,z0=dress?-30:0,W=dress?20:45,L=dress?40:60,publicRows=rand(227),clothes=rand(24319)
  const stop=stops[c.circuit?.site??0],sun=illumination(c).sun
@@ -281,7 +283,8 @@ export function stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:boo
  const weather=dress?courtFlags(sc,c,performanceMode,posts):boundary
  if(dress)judgesBoxes(structure,performanceMode)
  glazing(sc,structure,c.night,stop.scene==='hall'||stop.scene==='glass','Broadcast windows')
- bake(structure,true,32)
+ if(!dress)glance(structure,performanceMode)
+ bake(structure,true,dress?32:performanceMode?0:64)
  switchOn(sc,c.night)
  let indirect:T.Data3DTexture|undefined
  structure.userData.gallerySeats=true
@@ -317,7 +320,9 @@ export function stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:boo
  const flags=handFlags(sc,bays,c)
  const seating=(s:Float32Array)=>{flags?.(s);for(const track of broadcasts)track(s)}
  // One moulded shell per place, standing on the tread.
- cells(sc,chair(performanceMode),seats.map(([x,y,z,,,,paint,angle])=>[x,y-.211,z,1,1,1,paint,angle]).concat(chairs),34)
+ const shells=seats.map(([x,y,z,,,,paint,angle])=>[x,y-.211,z,1,1,1,paint,angle]).concat(chairs)
+ if(performanceMode&&!dress&&shells.length){const m=instances(sc,chair(true),shells);m.computeBoundingSphere();m.userData.cell=true}
+ else cells(sc,chair(performanceMode),shells,dress?34:68)
  const tower=group(sc)
  const optics=outdoor&&dress&&!c.night?{
   root:group(sc),dish:coldDish(performanceMode),
@@ -350,9 +355,12 @@ export function stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:boo
  score.userData.courtCaster=dress
  if(relay)housing(score)
  else cabinet(score,0x1c292d,0,6,.315,16.9,6.1,.63,.257)
- bake(score)
  if(!relay)box(score,navy,0,9,0,17,.28,1.78)
  if(!high)for(let side of [-1,1])box(score,metal,side*6.29,2,0,.45,5,.45)
+ bake(score,!relay)
+ // By day the stands throw their shade from the map of the whole arena alone.
+ if(!dress&&!c.night&&photographed(c))outside(sc)
+ else if(!dress&&!performanceMode)for(const o of sc.children)if(o===structure||o.name==='Grandstand frame')o.traverse(m=>{if(m instanceof T.Mesh&&m.castShadow&&!(m instanceof T.InstancedMesh))strips(m)})
  if(relay)return {indirect,seating,weather,board:results(score,c),relay}
  const {mat:board,draw:drawBoard,tune}=ledWall(c)
  tune(plane(score,board,16.45,5.61,0,6,.325))

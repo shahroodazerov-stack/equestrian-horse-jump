@@ -6,8 +6,9 @@ import * as T from 'three'
 import {arc,Craft,gilt,iron,lamp,M,painted,pantiles,spiral,type Mat,type P2,type P3} from './fences-craft'
 import {baluster,boards,course,prism} from './fences-parts'
 import {spareFence,spareWings,stripes} from './fences'
-import {agave,ball,blade,bush,caisse,chest,cone,earth,lilies,palm,pot,tree,trunk,tufts,vessel,type G,type Size} from './planters'
+import {agave,ball,blade,bush,caisse,chest,cone,earth,lilies,palm,pot,shoots,tree,trunk,tufts,vessel,type G,type Size} from './planters'
 import {Leaves,type Sprig} from './planters-leaves'
+import {canes,cypress,grow,limb,pad,spruce,stonePine,type Kind} from './planters-trees'
 const {PI,sin,cos,min,max,round,sqrt,abs}=Math
 export type Prop=(g:G)=>void
 const C=(h:number)=>new T.Color(h),oak=(c=0xa9794a)=>M('oak',c,{rough:.7,wear:.4}),wood=(c:number)=>M('wood',c,{rough:.8,wear:.55}),stone=(c=0xb3ab9a)=>M('stone',c,{wear:.5,rough:.9}),leafy=M('hedge',0x43602a,{rough:.7,wear:0}),deep=M('hedge',0x1d3014,{rough:1,wear:0}),bark=M('bark',0x7d6248,{wear:.1}),water=M('glaze',0x14343c,{rough:.03,wear:0}),black=iron(0x1d2124)
@@ -21,9 +22,11 @@ export const planted=(size:Size):Prop=>piece(g=>vessel(g.site,size,g.k,g.l))
 
 // ---- green ----
 // Cut mass with its last growth on it, for what is seen from across the ring.
-const mass=({k,l}:G,x:number,y:number,z:number,w:number,h:number,d:number,ry=0,leaf:Sprig='box',tint?:T.Color,m=leafy)=>{
- k.in(x,y,z,()=>k.box(m,0,h/2,0,w,h,d,{b:min(.04,d*.2)}),{ry});const c=cos(ry),s=sin(ry),P=(a:number,b:number,q:number):P3=>[x+a*c+q*s,y+b,z-a*s+q*c],A=w*d,B=w*h*2,E=d*h*2,S=A+B+E
- l.skin(leaf,round(64*S),.15,(a,b)=>{const t=a*S;if(t<A)return {p:P((t/A-.5)*w,h,(b-.5)*d),n:[0,1,0]};if(t<A+B){const u=(t-A)/B*2,f=u<1?1:-1;return {p:P((u%1-.5)*w,b*h,f*d/2),n:[f*s,0,f*c]}}const u=(t-A-B)/E*2,f=u<1?1:-1;return {p:P(f*w/2,b*h,(u%1-.5)*d),n:[f*c,0,-f*s]}},{tint})
+const mass=(g:G,x:number,y:number,z:number,w:number,h:number,d:number,ry=0,leaf:Sprig='box',tint?:T.Color,m=leafy)=>{
+ const {k,l}=g,box=leaf==='box';k.in(x,y,z,()=>k.box(m,0,h/2,0,w,h,d,{b:min(.04,d*.2)}),{ry});const c=cos(ry),s=sin(ry),P=(a:number,b:number,q:number):P3=>[x+a*c+q*s,y+b,z-a*s+q*c],A=w*d,B=w*h*2,E=d*h*2,S=A+B+E
+ l.skin(box?'boxT':leaf,round((box?34:64)*S),box?.24:.15,(a,b)=>{const t=a*S;if(t<A)return {p:P((t/A-.5)*w,h,(b-.5)*d),n:[0,1,0]};if(t<A+B){const u=(t-A)/B*2,f=u<1?1:-1;return {p:P((u%1-.5)*w,b*h,f*d/2),n:[f*s,0,f*c]}}const u=(t-A-B)/E*2,f=u<1?1:-1;return {p:P(f*w/2,b*h,(u%1-.5)*d),n:[f*c,0,-f*s]}},{tint})
+ // Along the upper edges the last growth stands out from the cut.
+ if(box)shoots(g,round(w*9),(a,b)=>{const f=b<.5?1:-1;return {p:P((a-.5)*w,h-.02,f*d*.48),n:[f*s*.5,.8,f*c*.5]}})
 }
 type Top='balls'|'cones'|'steps'|'piers'|'plain'
 // A length of clipped hedge. Its ends carry what the gardener likes.
@@ -44,9 +47,12 @@ export const topiary=(kind:'cone'|'spiral'|'balls'|'column',h:number,foot:'box'|
  const H=h
  if(kind==='cone'){cone(g,0,y,0,H*.24,H);return}
  if(kind==='column'){k.turn(leafy,[[.26,0],[.30,.1],[.27,H*.6],[.12,H*.93],[0,H]],0,y,0,{n:12});l.skin('cypress',round(90*H),.24,(a,b)=>{const t=b,q=.30*(1-t**4*.85),v=a*2*PI;return {p:[q*cos(v),y+.02+t*H*.97,q*sin(v)],n:[cos(v),.15,sin(v)]}});return}
- k.rod(bark,[0,y,0],[0,y+H*.96,0],.035,.02,7)
- if(kind==='balls'){let v=y;for(const q of [.36,.27,.19]){const r=q*H/1.7;ball(g,0,v+r*1.05,0,r);v+=r*2.35}return}
- const n=round(H*9);for(let i=0;i<n;i++){const t=i/(n-1),a=t*PI*5,R=H*.20*(1-t*.82),q=H*.085*(1-t*.62);ball(g,R*cos(a),y+q+t*(H-q*2),R*sin(a),q)}
+ if(kind==='balls'){k.rod(bark,[0,y,0],[0,y+H*.96,0],.035,.02,7);let v=y;for(const q of [.36,.27,.19]){const r=q*H/1.7;ball(g,0,v+r*1.05,0,r);v+=r*2.35}return}
+ // A screw of box: one groove cut round a cone, deep enough to see the stem.
+ const turns=3.2,R=H*.23,out=(a:number,t:number)=>{const f=t*turns-a/(2*PI),q=f-Math.floor(f);return R*(1-t)**.85*(.24+.76*sin(PI*min(1,max(0,q*1.12-.06)))**.55)+.012},at=(a:number,t:number):P3=>[out(a,t)*cos(a),y+.05+t*(H-.05),out(a,t)*sin(a)]
+ k.rod(bark,[0,y-.02,0],[0,y+.2,0],.04,.035,7);k.skin(leafy,34,46,(u,v)=>at(-u*2*PI,v*.985),{t:.001,back:false,scale:[.8,2]})
+ const on=(a:number,b:number)=>{const t=1-(1-b*.97)**.6,q=.30+.42*a,k_=Math.floor(b*977)%4,w=2*PI*(t*turns-q+k_);return {p:at(w,t),n:[cos(w)*.92,.36,sin(w)*.92] as P3}}
+ l.skin('boxT',round(150*H*H*.36),.13,on,{tint:new T.Color(1.12,1.12,1.02)});shoots(g,round(9*H),on)
 })
 type Pot='box'|'clay'|'jar'|'tank'|'cube'|'brass'|'cask'|'ground'
 const stand=(g:G,p:Pot)=>{
@@ -64,22 +70,23 @@ const cask=({k}:G,x:number,z:number,r:number,h:number,y=0,m=oak(0x94643a),lid=fa
 export const standard=(leaf:Sprig,h:number,r:number,p:Pot,o:{fruit?:number,flower?:Sprig,dye?:number,tint?:number,size?:number,flat?:number}={})=>piece(g=>{
  const y=stand(g,p);tree(g,0,y,0,h-y,r,leaf,{fruit:o.fruit===undefined?undefined:M('glaze',o.fruit,{rough:.45,wear:0}),flower:o.flower?[o.flower,g.d[o.dye??0]]:undefined,tint:o.tint===undefined?undefined:C(o.tint),size:o.size??.24,n:round(80*(r/.35)**1.7),flat:o.flat})
 })
-// A real small tree: stems that fork, a crown in clouds with sky between them.
-// `flat` below one spreads it, above one draws it up like a birch.
-export const crown=(leaf:Sprig,h:number,r:number,o:{stems?:number,size?:number,tint?:number,flower?:Sprig,flat?:number,m?:Mat}={})=>piece(g=>{
- const {k,l,r:q}=g,n=o.stems??2,f=o.flat??.8,m=o.m??bark,t=o.tint===undefined?undefined:C(o.tint),w=.030+.011*h/n,low=h-r*.55*f
- for(let i=0;i<n;i++){const a=i*2.3+.4,e=r*(n>1?.20:.04),x=e*cos(a),z=e*sin(a);k.rod(m,[.05*cos(a)*(n-1),0,.05*sin(a)*(n-1)],[x*.7,low*.62,z*.7],w,w*.8,7);k.rod(m,[x*.7,low*.62,z*.7],[x,h+r*.3*f,z],w*.8,w*.35,6);for(let j=0;j<3;j++){const b=a+j*2.1,c=r*(.42+.1*q());k.rod(m,[x*.8,low*(.66+.10*j),z*.8],[c*cos(b),h+(.1*j-.15)*r,c*sin(b)],w*.45,w*.22,5)}}
- for(let i=0;i<8;i++){const tier=i<1?0:i<4?1:2,a=i*2.09+tier*.9,e=tier?r*(tier===1?.44:.60)*(.85+.3*q()):0,s=r*(tier?.42+.12*q():.46),y=h+f*r*[.62,.24,-.18][tier]+.10*r*(q()-.5),x=e*cos(a),z=e*sin(a);k.ball(deep,x,y,z,[s*.60,s*.55*max(.8,f*.9),s*.60],6);l.dome(leaf,[x,y,z],[s,s*max(.72,f*.9),s],round(40*s/.4),(o.size??.30)*.82,{from:-.85,shade:.58,sway:.4,tint:t});if(o.flower)l.dome(o.flower,[x,y,z],[s*1.05,s*max(.75,f*.92),s*1.05],round(26*s/.4),.22,{from:-.5,bloom:true,tints:g.d[0],shade:.65})}
+// A real small tree. `flat` below one spreads it, above one draws it up like a birch.
+const kinds:Partial<Record<Sprig,Kind>>={olive:'olive',broad:'lime',vine:'birch',ivy:'thorn',citrus:'bay'}
+export const crown=(leaf:Sprig,h:number,r:number,o:{stems?:number,size?:number,tint?:number,flower?:Sprig,flat?:number,m?:Mat,kind?:Kind}={})=>piece(g=>{
+ const {c,R}=grow(g,[0,0,0],h,r,{kind:o.kind??kinds[leaf]??'lime',stems:o.stems??2,flat:o.flat,tint:o.tint===undefined?undefined:C(o.tint),bark:o.m})
+ if(o.flower)g.l.dome(o.flower,c,[R[0]*.95,R[1]*.95,R[2]*.95],round(46*r*r),.20,{from:-.4,bloom:true,tints:g.d[0],shade:.65})
 })
-const spruce=(g:G,x:number,z:number,h:number,tint?:T.Color)=>{const {k,l}=g;trunk(g,x,0,z,h*.8,.02+.012*h);k.turn(deep,[[h*.15,h*.12],[h*.10,h*.45],[0,h*.9]],x,0,z,{n:7});const n=round(7+h*3.6);for(let j=0;j<n;j++){const t=j/n,q=h*.27*(1-t)**.9+.04;l.dome('fir',[x,h*(.09+.87*t),z],[q,q*.34,q],round(8+7*(1-t)),min(.52,q*1.05+.05),{from:-.3,shade:.42,sway:.12,tint})}l.tuft('fir',x,h*.92,z,.16,.24,2,{tint})}
-export const spruces=(...at:[number,number,number][])=>piece(g=>{for(const [i,[x,z,h]] of at.entries())spruce(g,x,z,h,i%3===1?C(0xd8ecf0):undefined)})
+export const spruces=(...at:[number,number,number][])=>piece(g=>{for(const [i,[x,z,h]] of at.entries())spruce(g,x,0,z,h,i%3===1?C(0xc4d8d4):undefined)})
 export const palms=(...at:[number,number,number][])=>piece(g=>{for(const [i,[x,z,h]] of at.entries())palm(g,x,0,z,h,1.2+.18*h,17,i%2?-.05:.05)})
-export const cypresses=(...at:[number,number,number][])=>piece(g=>{for(const [x,z,h] of at){const {k,l}=g;trunk(g,x,0,z,.4,.06);k.turn(deep,[[.10,.15],[.22,h*.25],[.17,h*.65],[0,h*.97]],x,0,z,{n:8});l.skin('cypress',round(80*h),.30,(a,b)=>{const q=.30*sin(PI*min(1,.16+.84*b))**.55*(1-b*.25),v=a*2*PI;return {p:[x+q*cos(v),.12+b*h*.94,z+q*sin(v)],n:[cos(v),.2,sin(v)]}})}})
+export const cypresses=(...at:[number,number,number][])=>piece(g=>{for(const [x,z,h] of at)cypress(g,x,z,h)})
 // Umbrella pine, cut from the wind of the coast.
-export const umbrella=(h:number,r:number)=>piece(g=>{const {k,l}=g,m=M('bark',0x8a6248,{wear:.05});k.rod(m,[0,0,0],[.12,h*.55,.03],.10,.075,9);for(let i=0;i<5;i++){const a=i*1.256,x=.12+r*.62*cos(a),z=r*.62*sin(a);k.rod(m,[.12,h*.55,.03],[x,h*.92,z],.05,.018,6);k.ball(deep,x,h,z,[r*.34,r*.12,r*.34],7);l.dome('pine',[x,h,z],[r*.50,r*.20,r*.50],round(44*r),.26,{from:-.2,shade:.45,sway:.1})}l.dome('pine',[.12,h+r*.12,0],[r*.55,r*.24,r*.55],round(50*r),.26,{from:-.1,shade:.5,sway:.1})})
-// Pads of needles, each held open by hand.
-export const cloudPine=(h:number)=>piece(g=>{const {k,l}=g,m=M('bark',0x6a4c38,{wear:.05}),p:P3[]=[[0,0,0],[.10,.26,.02],[-.04,.52,-.03],[.08,.78,.02],[.0,1,0]];for(let i=0;i<4;i++)k.rod(m,p[i].map(v=>v*h) as P3,p[i+1].map(v=>v*h) as P3,h*(.050-.009*i),h*(.042-.009*i),8);for(const [u,v,w,r] of [[.34,.34,.05,.24],[-.32,.50,-.02,.26],[.30,.66,-.08,.21],[-.20,.80,.08,.18],[.02,1.03,0,.20]]){k.rod(m,[.03*h,(v-.10)*h,0],[u*h,v*h,w*h],h*.018,h*.010,5);k.ball(deep,u*h,v*h-.02,w*h,[r*h*.7,r*h*.2,r*h*.6],7);l.dome('pine',[u*h,v*h,w*h],[r*h,r*.36*h,r*.85*h],round(30+22*h),.15+.05*h,{from:-.1,shade:.5,sway:.1})}})
-export const bamboo=(h:number,w:number,n:number)=>piece(({k,l})=>{for(let i=0;i<n;i++){const u=((i*.618)%1-.5)*w,v=((i*.755)%1-.5)*w*.5,q=h*(.72+.38*((i*.37)%1)),c=M('glaze',i%3?0x8fa04a:0xb0a85a,{rough:.3,wear:0}),e=.10*q*sin(i*2);k.rod(c,[u,0,v],[u+e,q,v],.022,.014,5);for(let j=0;j<6;j++)l.tuft('bamboo',u+e*(.4+.1*j),q*(.36+.115*j),v,.68,.52,1,{pitch:.5})}})
+export const umbrella=(h:number,r:number)=>piece(g=>stonePine(g,h,r))
+// Pads of needles, each held open by hand, on a stem that was bent for forty years.
+export const cloudPine=(h:number)=>piece(g=>{
+ const {k}=g,m=M('bark',0x6a4c38,{wear:.05}),p:P3[]=([[0,0,0],[.13,.16,.02],[.10,.34,.03],[-.08,.54,-.04],[-.03,.70,-.02],[.09,.86,.03],[0,1,0]] as P3[]).map(q=>q.map(v=>v*h) as P3);limb(k,m,p,h*.052,h*.012,9,{roots:.6,dark:.2})
+ for(const [i,[u,v,w,r]] of ([[.36,.36,.06,.24],[-.35,.52,-.03,.25],[.31,.68,-.09,.20],[-.22,.83,.09,.17],[.02,1.03,0,.18]] as const).entries()){const a=p[[1,3,5,5,6][i]];if(i<4)limb(k,m,[a,[(a[0]+u*h)/2,(v-.02)*h,w*h*.4],[u*h,(v-.02)*h,w*h]],h*.017,h*.006,5,{dark:.3});pad(g,u*h,v*h,w*h,r*h,r*.36*h,r*.85*h)}
+})
+export const bamboo=(h:number,w:number,n:number)=>piece(g=>canes(g,h,w,n))
 export const bank=(leaf:Sprig,flower:Sprig,rx:number,h:number,dye=0,tint?:number)=>piece(g=>{const n=round(rx/.42);for(let i=0;i<n;i++){const x=(i-(n-1)/2)*rx*1.7/n,e=h*(.72+.28*cos(i*2.1)),z=.18*sin(i*2.7);g.k.ball(deep,x,0,z,[rx/n*.85,e*.8,.42],7);bush(g,[x,e*.12,z],[rx/n*1.15,e*.86,.56],leaf,flower,g.d[(dye+(i%3===2?1:0))%g.d.length],round(62*h/.8),.30,.27,1.25,tint===undefined?undefined:C(tint))}})
 // Grass that the wind combs, with flowers in it.
 export const drift=(grass:Sprig,w:number,d:number,h:number,n:number,flower?:Sprig,dye?:number)=>piece(g=>{tufts(g,grass,0,0,0,w,d,n,h*.8,h,{tint:grass==='grass'?C(0xc6d8a0):undefined},3);if(flower)tufts(g,flower,0,0,.06,w*.9,d,round(n*.7),h*.6,h*.9,{bloom:true,tint:dye===undefined?g.d[0][0]:C(dye)},2)})
