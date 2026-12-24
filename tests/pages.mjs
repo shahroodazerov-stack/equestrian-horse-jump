@@ -92,7 +92,10 @@ async function sound(p,name){
  const bad=await p.evaluate(()=>{
   const list=[],body=document.querySelector('.body')
   if(document.documentElement.scrollWidth>innerWidth+1)list.push('page wider than the window')
-  if(body&&body.scrollWidth>body.clientWidth+1)list.push('body scrolls sideways')
+  if(body&&body.scrollWidth>body.clientWidth+1){
+   const edge=body.getBoundingClientRect().right+1,over=[...body.querySelectorAll('*')].filter(e=>e.getBoundingClientRect().right>edge).slice(0,3)
+   list.push('body scrolls sideways: '+(over.map(e=>e.tagName.toLowerCase()+'.'+(e.getAttribute('class')||'')+' '+e.textContent.trim().slice(0,40)).join(', ')||body.scrollWidth-body.clientWidth))
+  }
   for(const e of document.querySelectorAll('#ui :is(h1,h2,h3,button,strong,small)')){
    const r=e.getBoundingClientRect()
    if(!r.width||e.closest('.scroll,.cities,.zones,.boxes,.tabs[data-main],.sr'))continue
@@ -266,7 +269,8 @@ try{
   for(let i=0;await at(p)!=='lesson'&&i<12;i++)await tap(p,12)
   await tap(p,0);await p.waitForSelector('#hud')
   await p.waitForFunction(()=>document.querySelector('#note')?.innerText)
-  assert.match(await p.locator('#note').innerText(),/LS ↑/,'The prompt names the button in use')
+  assert.match(await p.locator('#note').innerText(),/RT|↑/,'The prompt names the button in use')
+  // Half a pull on the trigger is enough to set off in canter.
   await p.waitForFunction(()=>window.still.draws>5)
   // In the first lesson every push of the stick is one gait: walk, trot, canter.
   for(let k=0;k<3;k++){await p.evaluate(()=>{pad.axes[1]=-.9});await p.waitForTimeout(400);await p.evaluate(()=>{pad.axes[1]=0});await p.waitForTimeout(200)}
@@ -324,7 +328,7 @@ try{
    assert.equal(await heading(p),'Clear','Lesson '+(n+1))
    await sound(p,'Lesson result '+(n+1))
    // What she says, one press for the rest of it, and every fence on it.
-   assert.match(await p.locator('.report blockquote').innerText(),/\d|jumps|fences|turn|strides|doubles|course/)
+   assert.match(await p.locator('.report blockquote').innerText(),/\d|jumps|fences|strides|doubles|course/)
    if(n===7){
     await act(p,'whole');assert.equal(await p.locator('.fencerow').count(),7);assert.equal(await p.locator('.courseplan .jump').count(),9)
     await sound(p,'The whole report');await reach(p,'The whole report')

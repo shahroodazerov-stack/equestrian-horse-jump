@@ -19,7 +19,7 @@ const deg=180/Math.PI
 type Turn={x:number,y:number}
 // How far joint b is turned against joint a since the horse stood at rest: about the axis
 // across him, forward and up above nought, and about the upright one, to the right.
-function turned(a:T.Bone|undefined,b:T.Bone|undefined,out:Turn){
+export function turned(a:T.Bone|undefined,b:T.Bone|undefined,out:Turn){
  out.x=out.y=0;if(!a||!b)return out
  const p=a.matrixWorld.elements,q=b.matrixWorld.elements,m=(i:number,j:number)=>p[4*i]*q[4*j]+p[4*i+1]*q[4*j+1]+p[4*i+2]*q[4*j+2]
  out.x=deg*Math.atan2(m(1,0)-m(0,1),m(0,0)+m(1,1));out.y=-deg*Math.atan2(m(0,2)-m(2,0),m(0,0)+m(2,2));return out
@@ -69,8 +69,7 @@ const glsl=([j,x,y,w,h,turn,every,deep,bow]:Fold,i:number)=>{
 // For the coat: foldUp is how high the skin stands here in metres, foldIn how deep in a
 // groove this place lies, 0 to 1. A fold is round on top and narrow below, each has a
 // height of its own, and none is straight.
-export const creases=`
- uniform float bend_[${count}];float foldUp,foldIn,foldPx;
+const one=`float foldUp,foldIn,foldPx;
  void fold_(vec3 R,vec2 c,vec2 k,vec2 way,float every,float high,float bow,float seed,float wave){
   // Gone before one fold is narrower than three pixels.
   high*=smoothstep(.42,.16,foldPx*every);if(high<.00004)return;
@@ -78,9 +77,27 @@ export const creases=`
   float along=dot(d,vec2(-way.y,way.x)),u=(dot(d,way)+bow*along*along)*every+.85*wave+seed,n=floor(u),s=sin(3.14159*u);
   float own=h1(vec3(n,seed,3.));own=.12+.88*own*own;float g=exp(-1.25*e)*smoothstep(4.,2.6,e)*own;s=sqrt(s*s+.09)-.30;
   float low=1.-s/.744;foldUp+=high*g*(1.-low*low);foldIn+=high*190.*g*low*low;}
+`
+export const creases=`
+ uniform float bend_[${count}];${one}
  void creased(vec3 R,float wave,float px){
   foldUp=foldIn=0.;foldPx=px;float right=step(0.,R.z);
 ${folds.map(glsl).join('')}  foldIn=min(foldIn,1.);}
+`
+// The same folds for the body itself, before the bend: at the throat, behind the elbow and
+// at the stifle they stand up from the outline and are not only a shade upon it. The skin
+// has a point every seven millimetres there, enough for four to a fold.
+export const foldsOut=`
+ float h1(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
+ float cloud3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+  return mix(mix(mix(h1(i),h1(i+vec3(1,0,0)),f.x),mix(h1(i+vec3(0,1,0)),h1(i+vec3(1,1,0)),f.x),f.y),
+   mix(mix(h1(i+vec3(0,0,1)),h1(i+vec3(1,0,1)),f.x),mix(h1(i+vec3(0,1,1)),h1(i+vec3(1,1,1)),f.x),f.y),f.z);}
+${one}
+ float foldOut(vec3 R,vec3 own){
+  foldUp=foldIn=foldPx=0.;float right=step(0.,R.z);
+  if(R.x>.25?mix(bend_[${at('throat',false)}]+bend_[${at('elbow',false)}],bend_[${at('throat',true)}]+bend_[${at('elbow',true)}],right)<=.01||R.x>1.16:mix(bend_[${at('flank',false)}],bend_[${at('flank',true)}],right)<=.01||R.x<-.62)return 0.;
+  float wave=cloud3(R*9.+own)-.5;
+${folds.map((q,i)=>/throat|elbow|flank/.test(q[0])?glsl(q,i):'').join('')}  return foldUp;}
 `
 // The web of skin from flank to stifle, for the body itself: it is drawn tight as the hind
 // leg goes back and stands out as one broad ridge. In the vertex shader, before the bend.

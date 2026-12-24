@@ -47,7 +47,7 @@ const before=bytes()
 assert.ok(before[sample(0,1)])
 const drop=fall(schooling.g[1],0)
 const resting=polePose(drop,2)
-rail.position.set(0,resting.y,-resting.slide)
+rail.position.set(0,resting.y,-resting.slide);rail.userData.fallen=true
 mask.update()
 const after=bytes()
 assert.ok(after[sample(0,1)])
@@ -56,13 +56,13 @@ assert.ok(after[sample(2-resting.y*across,1-resting.slide-resting.y*along)])
 const rev=mask.map.version
 mask.update()
 assert.equal(mask.map.version,rev)
-rail.position.set(0,.34,-.25)
+rail.position.set(0,.34,-.25);rail.userData.fallen=true;rail.userData.rolling=true
 rail.rotation.z=.28
 mask.update()
 assert.deepEqual(bytes(),before)
 assert.equal(rail.rotation.z,.28)
 rail.rotation.z=0
-rail.position.set(0,1.5,0)
+rail.position.set(0,1.5,0);rail.userData.fallen=rail.userData.rolling=false
 mask.update()
 assert.deepEqual(bytes(),before)
 // Paris. The sun crosses from the opposite corner of the glass roof.
@@ -73,11 +73,11 @@ const initial=readGlass(),high=sample(2-1.5*12/32,1+1.5*14/32)
 assert.deepEqual(Array.from({length:7},(_,i)=>initial[high+(i-3)*width]),[0,64,191,255,191,64,0])
 assert(initial[high-width]>0||initial[high+width]>0)
 assert(initial[high-4*width]===0&&initial[high+4*width]===0)
-rail.position.set(0,resting.y,-resting.slide)
+rail.position.set(0,resting.y,-resting.slide);rail.userData.fallen=true
 glass.update()
 assert.equal(readGlass()[high],0)
 assert(readGlass()[sample(2,.68)]>40)
-rail.position.set(0,1.5,0)
+rail.position.set(0,1.5,0);rail.userData.fallen=false
 glass.update()
 assert.deepEqual(readGlass(),initial)
 // No wrap between the two edges of the arena.

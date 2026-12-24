@@ -13,6 +13,8 @@ import {empty} from '../../web/sim'
 import {klass,again} from '../show/rides'
 import {coursesAt,stops,visit} from '../../content/circuit'
 import {schooling,xc} from '../../content/courses'
+import {setWorld} from '../../web/physics/module'
+setWorld(new WebAssembly.Module(readFileSync('public/world.wasm')))
 
 // Never the same take twice in a row, in whatever order the moments are visited,
 // and always the same take for the same moment.

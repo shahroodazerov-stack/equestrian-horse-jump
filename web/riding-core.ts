@@ -1,6 +1,7 @@
 // Which simulation rides which ride. A finished one is never changed again, so
 // a replay stays what it was: tests/old-rides.ts knows their bytes.
 // To add a new riding, put it at the end of `cores` and raise `newest`.
+import {loadWorld} from './physics/module'
 const cores:{last:number,file:string}[]=[
  {last:4,file:'ride-v4.wasm'},
  {last:21,file:'ride.wasm'},
@@ -27,6 +28,7 @@ export const coreFile=(version:number)=>{
 }
 const open=new Map<string,WebAssembly.Module>()
 export async function loadCore(version:number){
+ await loadWorld()
  const file=coreFile(version),had=open.get(file)
  if(had)return had
  const res=await fetch('./'+file)
