@@ -201,7 +201,7 @@ export function careerPages(h:Host){
   // Whoever wasn't at the show has read how it went. A win or a fall is worth a second voice.
   const word=talk.monday(),heard=word&&(!voice||word.must)?talk.one(word.who,word.text):''
   const page=weekPage(c,m2,p,{talk:heard+voice+wayOn(c,wrong(),sure),
-   session:q?sessionBox(q):session?.out?sessionEnd(session.out):'',numbers:aims('week',['season'])+foe(),about:horizons(c,m2,'week').season?.about,stable:stable(sunday(c,m2)),letters,photo,flag:fl})
+   session:q?sessionBox(q):session?.out?sessionEnd(session.out,true):'',numbers:aims('week',['season'])+foe(),about:horizons(c,m2,'week').season?.about,stable:stable(sunday(c,m2)),letters,photo,flag:fl})
   frame(tr`Week ${y.week}`,`${dates(y.week)} · ${season(c)}`,page.body,page.actions,page.ground)
  }
  // Every show of the week, the next ones, last week's winners and the goals.
