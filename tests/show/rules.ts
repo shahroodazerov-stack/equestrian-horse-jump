@@ -60,6 +60,8 @@ const L='(\\d+[A-C]?)',show=(c:Ctx)=>c.r.sit.show,horse=(c:Ctx)=>c.r.sit.horse,r
 const gap=(t:string,w:string)=>/half a second/i.test(t)?.5:/a tenth/i.test(t)?.1:/tenths/.test(t)?num(w)/10:/^[\d.]+$/.test(w)?+w:num(w)
 const close=(a:number|undefined,b:number,by=.051)=>a!==undefined&&Math.abs(a-b)<=by
 // The first fence behind the next one that has a number of its own.
+// Where he lands behind the next fence, which can be the last part of a combination.
+const out_=(c:Ctx)=>{const e=efforts(c),k=following_(c);return k===undefined?ahead(c):e[e.indexOf(k)-1]}
 const following_=(c:Ctx)=>{const e=efforts(c),g=ahead(c);return g===undefined?undefined:e.slice(e.indexOf(g)).find(k=>c.r.course.g[k].num!==c.r.course.g[g].num)}
 // Somebody who got all the way round this course.
 const whole=(c:Ctx)=>c.cls.rounds.find(r=>r.sit.class.stage===c.r.sit.class.stage&&r.reader.moments.some(m=>m.kind==='finish'))??c.r
@@ -189,7 +191,7 @@ export const rules=[
  // The way to the next fence.
  rule('strides on the walk',at(new RegExp(`^${N} strides to the|^${N} to the vertical|^${N} strides, then|^${N} strides here`,'i'),'next'),(c,x)=>num(x.slice(1).find(Boolean)!)===walked(c,c.last?.gate,ahead(c))),
  rule('strides after it',at(new RegExp(`(?:, |then |it is |only |short |the |The |normal |walked |vertical )${W}(?: short)?(?: strides|\\.| after| from| to \\d)`),'next'),(c,x)=>num(x[1])===1||[walked(c,ahead(c),following_(c)),walked(c,c.last?.gate,ahead(c)),walked(c,ahead(c),ahead(c,2)),walked(c,ahead(c,2),ahead(c,3)),walked(c,ahead(c,3),ahead(c,4))].includes(num(x[1]))),
- rule('how the line rides',at(/\b(long|short|normal)\b/i,'next'),(c,x)=> /longer|shorter|would not be long|short canter|too short|short line|bit short|a bit long|long way|long time|normal two|for a|a short|on a normal/i.test(c.t)&&!/short \w+ after/.test(c.t)||rides(c,x[1].toLowerCase(),ahead(c),/in the double/.test(c.t)?ahead(c,2):following_(c))),
+ rule('how the line rides',at(/\b(long|short|normal)\b/i,'next'),(c,x)=> /longer|shorter|would not be long|short canter|too short|short line|bit short|a bit long|long way|long time|normal two|for a|a short|on a normal/i.test(c.t)&&!/short \w+ after/.test(c.t)||rides(c,x[1].toLowerCase(),...(/in the double/.test(c.t)?[ahead(c),ahead(c,2)]:[out_(c),following_(c)]))),
  rule('inside the double',at(/two strides (?:inside|to repair)|(one)[- ]stride (?:double|in there)|two strides in the double|two strides and two|Two strides, and it is a normal two/i,'next'),(c,x)=>/and two|Two strides, two strides/.test(c.t)?walked(c,ahead(c),ahead(c,2))===2&&walked(c,ahead(c,2),ahead(c,3))===2:walked(c,ahead(c),ahead(c,2))===(x[1]?1:2)),
  rule('height and width',at(/(\d\.\d\d) m/,'next','jump','detail','rail','later','why'),(c,x)=>[ahead(c),c.last?.gate,c.of?.gate].some(g=>g!==undefined&&[c.r.course.g[g].h,c.r.course.g[g].l].some(v=>close(v,+x[1],.006)))),
  rule('one metre sixty',said(/One metre sixty/i),c=>[c.s.group==='next'?ahead(c):(c.of??c.last)?.gate].every(g=>g!==undefined&&close(c.r.course.g[g].h,1.6,.006))),

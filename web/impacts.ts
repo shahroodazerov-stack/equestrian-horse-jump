@@ -75,7 +75,7 @@ const strength={
  unseated:{heave:[.035,.085],swing:[.022,.045]},
  fall:{heave:[.12,0],swing:[.08,0],body:[.21,0]},
  buck:{grunt:[.03,.045],heave:[.04,.065],ring:[.004,.006]},
- lift:[.004,.022],leg:[.03,.05],rein:[.012,.03],blow:[.03,.03]
+ lift:[.004,.022],leg:[.03,.05],rein:[.012,.03]
 }
 // The rider leaves the saddle and is on the ground this much later, in seconds.
 // Between two ticks, so that rounding never makes it none or two.
@@ -259,9 +259,6 @@ export class Impacts{
   }else if(e.type===12){
    const g=c.g[e.index]
    if(g?.k&&g.k!==2)this.say('scuff','land',s,[.05,.2],effort(g),0,{on,good:this.leap})
-  // A stride after a very good one he lets his breath go, long and through the nose.
-  // It is rare, and it is his answer to the rider.
-  }else if(e.type===H.Jumped){if(e.value>=.8)this.nose(s,strength.blow[0]+strength.blow[1]*clamp((e.value-.8)/.2),{how:'blow'});this.leap=undefined
   }else if(e.type===7)this.nose(s,.05,{how:'snort'})
   else if(e.type===H.Look)this.say('breath','huff',s,strength.look,e.value)
   // Something beside the track, and he jumps away from it.

@@ -88,6 +88,9 @@ const opening=(s:string)=>s.toLowerCase().replace(/[^\p{L}\p{N}' ]/gu,'').split(
 const blank:Facts=Object.fromEntries((['at','num','kind','high','parts','elem','plane','hind','leg','strides','walked','out','added','hand','turn','radius','straight','soft','hard','air','daylight','why','here','before','speed','call','saved','big','combo','tempo','quicker','slower','better','worse','saves','extra','ridden','usual','usualN','alone','tightest','widest','fastest','slowest','clearHere','asPrev','pfast','pslow','pstrides'] as Key[]).map(k=>[k,undefined]))
 type Weights=Partial<Record<Group,number>>
 const rate=120,few=210
+// So many lines later one may come again in the same class. That is after about
+// twenty rounds.
+const back=380
 // These cut a sentence short. The others wait for its end, and if that takes too
 // long nobody mentions them.
 const big=new Set<Kind>(['stop','fall','runout','unseated','stumble','slip','spook','stirrup','finish','out'])
@@ -371,20 +374,23 @@ export class Commentary{
  // --- Choosing --------------------------------------------------------------
  private roll(what:string,t:number){return dice(this.seed,this.sit.class.stage,this.sit.start.pos,what,t)()}
  private pick(w:Weights,room:number,f=this.f):boolean{
-  const {tongue}=this,r=dice(this.seed,this.sit.class.stage,this.sit.start.pos,'pick',this.now),mem=this.memory,used=new Set(mem.used),old=new Set(mem.old),clock=mem.clock+(this.now-this.zero)/rate
+  const {tongue}=this,r=dice(this.seed,this.sit.class.stage,this.sit.start.pos,'pick',this.now),mem=this.memory,used=new Set(mem.used),far=new Set(mem.used.slice(0,-back)),old=new Set(mem.old),quiet=this.now-this.busy>12*rate,clock=mem.clock+(this.now-this.zero)/rate
   const heard=new Set(mem.heard.filter(h=>clock-h[1]<few).map(h=>h[0])),known=new Set(mem.topics)
   let best:{l:Line,parts:string[]}|undefined,top=-Infinity
   for(const g in w){
    const base=w[g as Group]!;if(base<=0)continue
    for(const l of this.by.get(g)??[]){
     const noise=r()*3.4
-    if(used.has(l.id)||l.topic?.split(' ').some(q=>this.topics.has(q)||known.has(q))||!holds(l.when,f))continue
+    // Said long ago in this class, and nothing new fits. Better than half a minute
+    // in which nobody speaks.
+    const again=used.has(l.id)
+    if(again&&!(quiet&&far.has(l.id))||l.topic?.split(' ').some(q=>this.topics.has(q)||known.has(q))||!holds(l.when,f))continue
     const parts:string[]=[];let ok=true
     for(const p of l.text.split(' | ')){const s=fill(tongue.before?.(p,this.say_)??p,f,this.say_,tongue);if(!s){ok=false;break}parts.push(s)}
     if(!ok||parts.reduce((n,s)=>n+seconds(s,tongue.pace)+.25,-.25)>room)continue
     // What has to be said, such as who has won, is said in any case.
     if(l.weight<5&&parts.some(s=>heard.has(opening(s))))continue
-    const score=base+l.weight+Object.keys(l.when).length*.55+noise-(l.voice===mem.last?mem.streak>1?3.2:1.1:0)-(old.has(l.id)?4.5:0)
+    const score=base+l.weight+Object.keys(l.when).length*.55+noise-(l.voice===mem.last?mem.streak>1?3.2:1.1:0)-(old.has(l.id)?4.5:0)-(again?12:0)
     if(score>top){top=score;best={l,parts}}
    }
   }
@@ -398,6 +404,7 @@ export class Commentary{
    t=until+30
   })
   this.busy=t-30
+  if(used.has(l.id))mem.used.splice(mem.used.indexOf(l.id),1)
   mem.used.push(l.id);mem.heard=mem.heard.filter(h=>clock-h[1]<few)
   for(const q of l.topic?.split(' ')??[]){this.topics.add(q);if(q.endsWith('!'))mem.topics.push(q)}
   this.groups[l.group]=(this.groups[l.group]??0)+1

@@ -31,7 +31,7 @@ export const leap=(j?:Partial<Jump>)=>j?.off===undefined?undefined:
  (1-smooth(.12,.6,Math.abs(j.off)))*smooth(.3,.75,j.impulsion??0)*smooth(.4,.75,j.balance??0)
 // The saddle comes up under the rider this long before the hind foot is down. That
 // is the moment for the leg, and one can ride by it.
-const early=.11
+const early=.17
 // What the rider and the horse say to each other, found in the numbers of one tick
 // after another. `at` is how strong, `side` −1 left and 1 right, `good` how well
 // it was timed.

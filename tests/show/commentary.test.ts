@@ -42,12 +42,18 @@ const ran:Record<string,number>={},wrong:string[]=[]
 // What does not hold is collected, so that one run shows all of it.
 const sure=(ok:boolean,what:string)=>{if(!ok)wrong.push(what)}
 function check(cls:Class){
- const falls:Record<string,Record<string,number>>={first:{},jumpoff:{}},said=new Set<string>(),words=new Set<string>(),shares:number[]=[]
+ const falls:Record<string,Record<string,number>>={first:{},jumpoff:{}},said=new Map<string,number>(),words=new Map<string,number>(),shares:number[]=[]
  const every=[...cls.opening.said.map(s=>[s,undefined] as const),...cls.rounds.flatMap(r=>r.talk.said.map(s=>[s,r] as const))]
- for(const [s] of every){
-  sure(!said.has(s.id),`${s.id} is said twice: ${s.text}`);said.add(s.id)
-  const w=s.text.toLowerCase().replace(/[^a-z0-9 ]/g,'');if(w.split(' ').length>2)sure(!words.has(w),`The same words twice: ${s.text}`);words.add(w)
+ // No line comes twice, except in a long class, after twenty rounds, where nobody
+ // had anything new to say.
+ let twice=0
+ const early=(was:number|undefined,i:number)=>was!==undefined&&i-was<380
+ for(const [i,[s]] of every.entries()){
+  sure(!early(said.get(s.id),i),`${s.id} is said twice: ${s.text}`);if(said.has(s.id)&&!s.id.includes('/'))twice++;said.set(s.id,i)
+  const w=s.text.toLowerCase().replace(/[^a-z0-9 ]/g,'');if(w.split(' ').length>2)sure(!early(words.get(w),i),`The same words twice: ${s.text}`);words.set(w,i)
  }
+ sure(twice<=.03*every.length,`${twice} of ${every.length} lines came again`)
+ if(twice)console.log(` came again after twenty rounds: ${twice} of ${every.length}`)
  // A horse called Clear Harbour or Long Sparrow says nothing about the round.
  const names=[...new Set(cls.rounds.map(r=>r.sit.horse.name))].sort((a,b)=>b.length-a.length),bare=(t:string)=>whole(names.reduce((s,n)=>s.replaceAll(n,'Ash'),t))
  // The words before the first one comes in.

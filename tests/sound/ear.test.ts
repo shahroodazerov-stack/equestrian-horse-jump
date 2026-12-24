@@ -50,19 +50,19 @@ const said=(before:Record<number,number>,after:Record<number,number>)=>{const fx
 }
 assert.deepEqual(said({[More.Flow]:.5},{[More.Flow]:.6}).hits.map(h=>h.how),['blow'])
 assert.deepEqual(said({[More.Flow]:.8},{[More.Flow]:.4}).hits.map(h=>h.how),['huff'])
-// A very good jump: one deep push, a soft landing, and he lets his breath go.
+// A very good jump is the quiet one: one deep push and a soft landing.
 {
- const jump=(off:number,impulsion:number,balance:number,value:number)=>{
+ const jump=(off:number,impulsion:number,balance:number)=>{
   const fx=new Impacts(),s=state(),e=(type:number,more:object={})=>fx.event({tick:900,type,index:3,value:0,limb:-1,plane:-1,u:0,v:0,...more} as never,c,s)
-  e(H.TakeOff,{jump:{off,impulsion,balance}});e(H.Landing);e(H.Jumped,{value});const at=(how:string)=>fx.hits.find(h=>h.how===how)
-  return {push:layers(at('push')!,new Takes()),land:layers(at('land')!,new Takes()),blow:!!at('blow')}
+  e(H.TakeOff,{jump:{off,impulsion,balance}});e(H.Landing);const at=(how:string)=>fx.hits.find(h=>h.how===how)
+  return {push:layers(at('push')!,new Takes()),land:layers(at('land')!,new Takes())}
  }
- const good=jump(.03,.9,.85,.92),bad=jump(-.7,.3,.5,.05),thuds=(l:ReturnType<typeof layers>)=>l.filter(x=>x.group==='thud')
- assert.ok(thuds(good.push).length===1&&thuds(bad.push).length===2&&good.push[0].cut!<bad.push[0].cut!&&good.blow&&!bad.blow)
+ const good=jump(.03,.9,.85),bad=jump(-.7,.3,.5),thuds=(l:ReturnType<typeof layers>)=>l.filter(x=>x.group==='thud')
+ assert.ok(thuds(good.push).length===1&&thuds(bad.push).length===2&&good.push[0].cut!<bad.push[0].cut!)
  assert.ok(good.land[0].level<bad.land[0].level&&good.land[0].cut!<bad.land[0].cut!)
  assert.ok(leap({off:.03,impulsion:.9,balance:.85})!>.9&&leap({off:.6,impulsion:.9,balance:.85})!<.01&&leap()===undefined)
 }
-// Whole rounds of today's riding. The saddle comes up once in every stride, a tenth
+// Whole rounds of today's riding. The saddle comes up once in every stride, a sixth
 // of a second before the hind foot, and grows towards the fence.
 const deep:Record<string,number>={}
 await Promise.all((['good','rush'] as const).map(async hand=>{
@@ -79,7 +79,7 @@ await Promise.all((['good','rush'] as const).map(async hand=>{
  const gaps=lifts.map(l=>(hinds.find(t=>t>l.tick)??NaN)-l.tick).filter(Number.isFinite).sort((a,b)=>a-b),mid=gaps[gaps.length>>1]/120
  const close=lifts.filter(l=>l.left>=0&&l.left<1.2),far=lifts.filter(l=>l.left<0||l.left>4),mean=(l:typeof lifts)=>l.reduce((a,x)=>a+x.level,0)/l.length
  console.log(hand,'strides',hinds.length,'lifts',lifts.length,'before the hind foot',mid.toFixed(3),'s, near',mean(close).toFixed(3),'far',mean(far).toFixed(3))
- assert.ok(lifts.length>hinds.length*.85&&lifts.length<=hinds.length*1.1&&mid>.07&&mid<.14)
+ assert.ok(lifts.length>hinds.length*.85&&lifts.length<=hinds.length*1.1&&mid>.13&&mid<.2)
  assert.ok(mean(close)>1.5*mean(far))
  // Nothing of the horse sounds while he is in the air.
  for(const [a,b] of air)assert.ok(!fx.hits.some(h=>h.tick>a+30&&h.tick<b-1&&(h.kind==='breath'||h.how==='lift'||h.how==='leg')),`silence from ${a} to ${b}`)
