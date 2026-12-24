@@ -17,7 +17,7 @@ export async function serve(say,port=5190){
   before=plain;when=Date.now();say('error '+plain,true)
  }
  const vite=await createServer({root,logLevel:'error',customLogger:log,cacheDir:root+'/node_modules/.vite-shoot',
-  server:{host:'127.0.0.1',port,hmr:false,watch:null},optimizeDeps:{include:['three','three/addons/loaders/GLTFLoader.js','three/addons/loaders/KTX2Loader.js']}})
+  server:{host:'127.0.0.1',port,hmr:false,watch:null},optimizeDeps:{include:['three','three/addons/loaders/GLTFLoader.js','three/addons/loaders/KTX2Loader.js','three/addons/utils/BufferGeometryUtils.js','three/addons/utils/SkeletonUtils.js']}})
  await vite.listen()
  return {vite,base:'http://127.0.0.1:'+vite.httpServer.address().port+'/'}
 }

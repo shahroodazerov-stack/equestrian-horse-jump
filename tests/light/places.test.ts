@@ -2,10 +2,11 @@
 // other in the season never look alike.
 import assert from 'node:assert/strict'
 import {existsSync} from 'node:fs'
+import {trails} from '../../content/country'
 import {hours,stops,tracks,visit} from '../../content/circuit'
 import {calendar,places} from '../../content/season-plan'
 import {moodFor} from '../../web/light/moods'
-import {spotFor,spotOf,spots} from '../../web/light/places'
+import {evenings,lands,spotFor,spotOf,spots} from '../../web/light/places'
 import {plateFor,rigFor} from '../../web/photo-sky'
 import {illumination} from '../../web/venue/illumination'
 
@@ -15,8 +16,8 @@ const looks=stops.map((s,site)=>{
  const c=ride(site),spot=spotFor(c)!
  assert.ok(spot&&spot===spotOf(site),s.city+' has a row');assert.equal(plateFor(c),spot.plate)
  if(s.scene!=='hall')assert.ok(existsSync('public/sky/'+spot.plate+'.webp'),s.city+' has its sky')
- // The golden hour stays as it was, and so does the dressage court.
- if(hours(site).includes('evening'))assert.equal(spotFor(ride(site,true)),undefined)
+ // Ten evenings have a row, the others one golden hour. The dressage court stays as it was.
+ if(hours(site).includes('evening'))assert.equal(spotFor(ride(site,true)),evenings[s.place!])
  assert.equal(spotFor({...c,mode:1}),undefined)
  const rig=rigFor(c),mood=moodFor(c)!,sun=illumination(c).sun.clone().normalize(),side=Math.atan2(sun.x,-sun.z)*180/Math.PI,high=Math.asin(sun.y)*180/Math.PI
  // Never flat from behind, and never so low that the ring lies in the dark.
@@ -38,4 +39,8 @@ const near=[...pairs].sort((a,b)=>a[1]-b[1])
 if(process.env.LIST)for(const [k,d] of near.slice(0,+process.env.LIST)){const [i,j]=k.split(' ').map(Number);console.log(d.toFixed(2),looks[i].city,'/',looks[j].city)}
 assert.ok(pairs.size>60)
 for(const [k,d] of near){const [i,j]=k.split(' ').map(Number);assert.ok(d>.5,looks[i].city+' and '+looks[j].city+' follow each other and look alike: '+d.toFixed(2))}
+for(const [place,e] of Object.entries(evenings)){const site=stops.findIndex(s=>s.place===place);assert.ok(site>=0&&hours(site).includes('evening'),place+' has an evening class');assert.ok(existsSync('public/sky/'+e.plate+'.webp'));assert.notDeepEqual(rigFor(ride(site,true)),rigFor(ride(site)))}
+// Each landscape has its own sky, and the row reaches the ride.
+assert.equal(new Set(trails.map(c=>JSON.stringify(rigFor(c)))).size,trails.length)
+for(const c of trails){assert.equal(plateFor(c),lands[c.land!].plate);assert.ok(existsSync('public/sky/'+plateFor(c)+'.webp'));assert.ok(Math.abs(Math.asin(illumination(c).sun.clone().normalize().y)*180/Math.PI-lands[c.land!].sun[1])<.01)}
 console.log('Places: 32 rows, no two neighbours of the season alike, closest '+near[0][1].toFixed(2))
