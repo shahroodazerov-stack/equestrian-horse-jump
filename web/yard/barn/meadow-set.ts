@@ -6,7 +6,7 @@
 import * as T from 'three'
 import {broadcast,type Shot} from '../../broadcast'
 import {economy} from '../../lite'
-import {V,clip,mix,rand} from '../../mesh'
+import {V,clip,mix} from '../../mesh'
 import {shareSun} from '../../sun-shadow'
 import {diffuseProbe,horizonColour,shareDiffuse,skyDome,skyProbe,type Plate,type Rig} from '../../photo-sky'
 import {moods,type MoodName} from '../../light/moods'
@@ -36,22 +36,22 @@ const tall={blade:.225,far:700}
 // --- The light of an hour ------------------------------------------------------------
 type Sky={plate:number,source:number,rig:Rig,mood:MoodName}
 const skies:Record<'dawn'|'day'|'fair'|'evening'|'dusk'|'grey'|'winter',Sky>={
- dawn:{plate:23,source:13.2,rig:{sun:4.2,tint:[1.22,1,.66],sky:.98,exposure:1.62,haze:.0060,disc:true,mist:.42},mood:'late'},
+ dawn:{plate:23,source:13.2,rig:{sun:4.2,tint:[1.22,1,.66],sky:1.05,exposure:1.62,haze:.0046,disc:true,mist:.42},mood:'late'},
  day:{plate:26,source:28.3,rig:{sun:4.9,tint:[1.12,1,.79],sky:1.05,exposure:1.44,haze:.0016,disc:true},mood:'country'},
  fair:{plate:14,source:47.9,rig:{sun:4.9,tint:[1.10,1,.82],sky:1.12,exposure:1.38,haze:.0016,disc:true},mood:'country'},
- evening:{plate:29,source:7.7,rig:{sun:5.0,tint:[1.30,1,.53],sky:.76,exposure:1.74,haze:.0024,disc:true},mood:'late'},
+ evening:{plate:29,source:7.7,rig:{sun:5.0,tint:[1.30,1,.53],sky:1.02,exposure:1.66,haze:.0024,disc:true},mood:'late'},
  dusk:{plate:32,source:4.2,rig:{sun:.30,tint:[1.15,.92,.86],sky:.62,exposure:1.92,haze:.0044,disc:false},mood:'late'},
  grey:{plate:31,source:61.5,rig:{sun:.42,tint:[1,1,.98],sky:2.5,exposure:1.50,haze:.0052,disc:false},mood:'grey'},
- winter:{plate:2,source:28.3,rig:{sun:4.2,tint:[1.18,1,.70],sky:.90,exposure:1.56,haze:.0040,disc:true},mood:'late'}
+ winter:{plate:2,source:28.3,rig:{sun:4.2,tint:[1.20,1,.68],sky:1.15,exposure:1.60,haze:.0021,disc:true},mood:'late'}
 }
 export type Outside=ReturnType<typeof outside>
 // Which sky, where the sun stands and how the grass is at this time of the year.
 export function outside({at,wet}:Hour,week:number,seed=0){
  const n=((week%52)+52)%52,set=sets(n),rise=25.4-set,high=38+22*cos(2*PI*(n-25)/52),u=clip((at-rise)/(set-rise)),up=high*sin(PI*u)
  // The middle of winter is at the turn of the year.
- const cold=clip(.5+.75*cos(2*PI*(n-3)/52)),dawn=at<rise+3.4,late=at>set-2.7
+ const cold=clip(.5+.75*cos(2*PI*(n-3)/52)),dawn=at<rise+3.4,late=at>set-3.6
  const kind=wet>.3?'grey':at>set+.15?'dusk':late?'evening':dawn?'dawn':cold>.8?'winter':(week*7+seed)%3?'day':'fair'
- const elevation=kind==='grey'?46:kind==='dusk'?4.5:clip(up,kind==='evening'?6.2:kind==='dawn'?9.5:12,kind==='evening'?16:kind==='dawn'?21:42)
+ const elevation=kind==='grey'?46:kind==='dusk'?4.5:clip(up,kind==='evening'?6.2:kind==='dawn'?9.5:12,kind==='evening'?17:kind==='dawn'?21:36)
  // From the end of the wood on the left to the foot of the hill on the right.
  const bearing=mix(.655,.812,u)*2*PI,sun=V(cos(bearing)*cos(elevation*rad),sin(elevation*rad),sin(bearing)*cos(elevation*rad))
  return {kind,sky:skies[kind],sun,cold,wet,mist:kind==='dawn'?.95-.5*clip((at-rise)/3.4):kind==='grey'?.30:kind==='dusk'?.45:kind==='winter'?.35:kind==='evening'?.12:0,low:elevation<18}
@@ -63,8 +63,9 @@ const plates=new Map<number,Promise<HTMLImageElement>>(),picture=async(url:strin
 const loadSky=(id:number)=>{if(!plates.has(id))plates.set(id,picture(`./sky/${id}.webp`));return plates.get(id)!}
 export const loadMeadow=(plate:number)=>Promise.all([land??=picture('./stable/wood.webp'),loadSky(plate),loadWildGround(),loadTrees(field.trees.map(t=>t.name)),loadNear(field.trees.map(t=>t.name)),loadWilds(),loadCountry()])
 // How far away the land is that the photograph shows in this direction, in
-// metres. The wood stands close, the table mountain a mile off.
-const far=`float farOf(float u,float el){float d=mix(62.,300.,smoothstep(.50,.66,u));d=mix(d,mix(420.,1500.,smoothstep(1.0,2.2,el)),smoothstep(.79,.82,u)*(1.-smoothstep(.955,.965,u)));return mix(d,110.,smoothstep(.955,.968,u));}`
+// metres. The wood stands close, the table mountain a mile off, though the air
+// over it counts as less, or nothing of it would be left.
+const far=`float farOf(float u,float el){float d=mix(mix(130.,62.,smoothstep(0.,.10,u)),300.,smoothstep(.50,.66,u));d=mix(d,mix(260.,430.,smoothstep(1.0,2.6,el)),smoothstep(.77,.83,u)*(1.-smoothstep(.93,.972,u)));return mix(d,130.,smoothstep(.93,.975,u));}`
 function backdrop(img:HTMLImageElement,o:Outside,air:T.Color,low:boolean){
  let source:HTMLImageElement|HTMLCanvasElement=img
  if(low){source=document.createElement('canvas');source.width=4096;source.height=455;source.getContext('2d')!.drawImage(img,0,0,4096,455)}
@@ -87,7 +88,7 @@ function backdrop(img:HTMLImageElement,o:Outside,air:T.Color,low:boolean){
     c=mix(c,vec3(l/was)*vec3(1.16,1.0,.84),.62*cold);c*=light*1.05;
     // Edges against a low sun burn through.
     float rim=pow(max(0.,dot(d,sun)),9.);c+=key*rim*(.020+.10*(1.-s.a));
-    float w=1.-exp(-pow(haze*farOf(a,el)*1.15,1.2)-.10*smoothstep(200.,1500.,farOf(a,el)));w=max(w,(1.-exp(-haze*150.))*smoothstep(3.6,-.6,el));
+    float w=1.-exp(-pow(haze*farOf(a,el)*1.15,1.2)-.10*smoothstep(150.,430.,farOf(a,el)));w=max(w,(1.-exp(-haze*150.))*smoothstep(3.6,-.6,el));
     c=mix(c,air*(1.+.9*rim),w);
     gl_FragColor=vec4(c,smoothstep(.05,.85,s.a)*smoothstep(-4.,-3.2,el));
    }`})
@@ -140,7 +141,7 @@ export async function meadow(r:T.WebGLRenderer,quality:Quality,hour:Hour,week:nu
  const air=horizonColour(plate,rig.sky);if(o.low&&rig.disc)air.lerp(new T.Color(...rig.tint).multiplyScalar(air.g*1.1),.30)
  world.fog=new T.FogExp2(air,rig.haze);world.add(dome,backdrop(wood,o,air,low))
  // Leaves and the wet: in June it is green to the ground, in January it is short and pale.
- const pale=o.cold,b={rich:blend(0x5f8733,0x7d7b45,pale*.85),pale:blend(0x96a04e,0xa39562,pale*.9),litter:layer.moss,rock:layer.mossy,bank:layer.gravel,trail:layer.trail,trailTint:o.wet>.3?[.58,.54,.50]:[.92,.86,.76],bare:.62,hills:{rise:0,near:0,far:1,knoll:0,crag:0},
+ const pale=o.cold,b={rich:blend(0x5f8733,0x7d7b45,pale*.85),pale:blend(0x96a04e,0xa39562,pale*.9),litter:layer.moss,rock:layer.mossy,bank:layer.gravel,trail:layer.trail,trailTint:o.wet>.3?[.46,.52,.52]:[.70,.78,.74],bare:.62,hills:{rise:0,near:0,far:1,knoll:0,crag:0},
   water:{deep:0x1b3630,shallow:0x5d7455,clear:.6,rush:0},herbs:pale>.6?[]:[['meadow',.2,1,0]],blade:{tall:1,cover:1,base:[.088,.146,.038],ripe:[.15,.17,.062]},haze:rig.haze,plate:o.sky.plate} as unknown as Biome
  const relief=lie(b,field.trees,o.sun),ground=(x:number,z:number)=>relief.height(x,-z)
  const root=new T.Group();root.name='Field';world.add(root)
@@ -187,4 +188,3 @@ export async function meadow(r:T.WebGLRenderer,quality:Quality,hour:Hour,week:nu
   }
  }
 }
-export {rand}
