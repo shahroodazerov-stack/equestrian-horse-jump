@@ -2,7 +2,7 @@
 
 [Watch two jumps with hoof sound](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/masters.mp4) · [Listen to the four gaits](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/footsteps.mp3) · [Compare five views](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/cover.jpg)
 
-Choose **Grand Prix → Monaco → Masters → Review round**. Ride the first treble in a steady canter. The second and third efforts come 11 metres apart. Look across the ring for the next pair before taking the left bend. On Club, tap **W** three times and ask with **Space** near 5–6 m on a centred approach. On Guided the game handles the line and requests. The radar highlights the current leg in gold at crossings. Expert hides the radar and distance. A clear Masters or Classic round opens the venue's existing jump-off.
+Choose **Grand Prix → Monaco → Masters → Review round**. Ride the first treble in a steady canter. The second and third efforts come two strides apart. Look across the ring for the next pair before taking the left bend. On Club, tap **W** three times and ask with **Space** near 5–6 m on a centred approach. On Guided the game handles the line and requests. The radar highlights the current leg in gold at crossings. Expert hides the radar and distance. A clear Masters or Classic round opens the venue's existing jump-off.
 
 ![Monaco course briefing with the route and jumping order](https://github.com/shahroodazerov-stack/equestrian-horse-jump/blob/dcd3c3d6efbf4073ba1cdd0c196a1cc77f63ac9c/evidence/circuit/monaco-masters.jpg)
 

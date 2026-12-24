@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {visit,mounts,stops,coursesAt} from '../content/circuit'
 import {len} from '../content/courses'
+import {off} from '../content/distances'
 import {Run} from '../web/run'
 import {empty} from '../web/sim'
 import {checked,fresh} from '../web/vault'
@@ -24,7 +25,8 @@ for(const [i,c] of finals.entries()){
   }
   assert.equal(passes,1,c.name+' '+j)
   assert(g.part<=3)
-  if(g.part>1)assert(Math.abs(len(g.p,c.g[j-1].p)-11)<1e-6)
+  // Two strides inside a combination, as a horse canters them.
+  if(g.part>1)assert(Math.abs(len(g.p,c.g[j-1].p)-11)<.46&&off(len(g.p,c.g[j-1].p))<.02,c.name+' '+j+' '+len(g.p,c.g[j-1].p))
  }
  const times=[]
  for(const [mount] of mounts.entries())for(const sand of [false,true]){
