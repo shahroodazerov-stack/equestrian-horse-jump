@@ -2,10 +2,11 @@ import {Rails} from './rail-motion'
 import {newPlant,plantStep,plantAt,type Plant} from './plant'
 import {aim,newSight,trackSight,type Sight} from './sight'
 import type {Impression} from './footing'
-import {Course,suggested} from '../content/courses'
+import {Course,suggested,type P} from '../content/courses'
 import {unpackAssists} from '../content/ride-events'
 import {neutral,type Mount} from '../content/horse'
 import {Core,coreVersion} from './ride/core'
+import {roomToTurn,roundAgain} from './ride/round-again'
 import {ratedVersion} from './riding-core'
 import {Sim,Controls,RideEvent,empty,hash,nearest,followLine} from './sim'
 import {Judge,judging} from './dressage'
@@ -18,13 +19,30 @@ import {eventKey,reduceSheet} from './judging'
 // with the ride, so a replay does not ask how the horse is today.
 export type Day={version?:number,mount?:Mount,ground?:Ground}
 export type Snapshot={plant:Plant,travel:number,advance:number,state:Uint8Array,move:number,judge?:object,prepared:number,lean:[number,number,number],sight:Sight}
+// Takes a finished ride up again at one moment and hands over the reins. The
+// horse, the ground and everything before are the same. What comes after is
+// practice: `from` says so, and it counts for no record.
+export function again(wasm:WebAssembly.Module,ride:Ride,tick:number){
+ const {c,horse,help,version,mount,ground}=ride,run=new Run(wasm,c,horse,help,ride.fatigue,ride.start,undefined,{version,mount,ground})
+ let k=0,input=empty()
+ run.follow=false
+ if(ride.wide)run.rec.wide=true
+ while(run.s[0]<tick&&!run.finished){
+  if(ride.steps[k]?.tick===run.s[0]+1)input=ride.steps[k++].input
+  run.step([...input] as Controls)
+ }
+ run.rec.follow=run.follow=ride.follow;run.from=run.s[0]
+ return run
+}
 export class Run{
+ from=0
  line?:[number,number][];sim:Sim|Core;judge?:Judge;rec:Ride;j=0;snaps:Snapshot[]=[];cursor=0;active:Controls=empty();replaying=false;follow=false;readonly version:number;attempt=0
  constructor(wasm:WebAssembly.Module,public course:Course,horse:number,help:number,fatigue=0,start=0,ride?:Ride,day:Day={}){
   this.version=ride?.version??day.version??ratedVersion
   const mount=ride?ride.mount:day.mount??neutral,ground=ride?ride.ground:day.ground??{grip:1,deep:0,seed:hash(course)&0xffff}
   this.sim=this.version<coreVersion?new Sim(wasm,course,horse,start,fatigue,this.version):new Core(wasm,course,{traits:mount,ground,seed:ground?.seed,fatigue,start})
   if(course.mode===1)this.judge=new Judge(course.id,ride?ride.choreography??1:judging)
+  if(this.version>=coreVersion&&(this.sim as Core).version!==this.version)throw Error('The module is another riding')
   this.follow=(this.version<22?help===0:unpackAssists(help).eye===2)&&!this.judge
   this.rec=ride||{id:Date.now().toString(36),c:course,horse,help,version:this.version,choreography:judging,hash:hash(course),fatigue,start,steps:[],marks:[],events:[],result:{time:0,score:0,status:0},time:Date.now(),ticks:0,follow:this.follow,...(this.version<coreVersion?{}:{mount:{...mount!},ground:{...ground!}})}
   this.replaying=!!ride;this.checkpoint()
@@ -90,7 +108,29 @@ export class Run{
  }
  get finished(){return !!(this.s[29]||this.judge?.done)}
  get score(){return this.judge?this.judge.score:this.s[27]}
- get path(){return this.line||this.judge?.m?.path||suggested(this.course,!!this.rec.wide)}
+ // The way around and back to a fence after a stop. Whoever rides with help is
+ // taken along it as long as he leaves the reins alone. What the help does is
+ // saved with the ride like the hands of the rider.
+ round?:P[]
+ private back=0                     // since when he steps back to have room for it, 0 before the rider wants to go on
+ private fence=0
+ private get guided(){return !this.judge&&this.version>=23&&unpackAssists(this.rec.help).eye>0}
+ // From the first wish to go on: a few steps back, then around.
+ private comeAgain(cmd:Controls){
+  const s=this.s,g=this.course.g[this.fence],far=(g.p[0]-s[1])*g.d[0]+(g.p[1]-s[2])*g.d[1]
+  if(s[19]>=0||this.j>=this.round!.length-3)return this.rejoin()
+  if(this.back<0)return
+  if(Math.abs(cmd[0])>.05||cmd[5]&64)return this.rejoin()
+  if(!this.back){if(!(cmd[5]&1)&&cmd[1]<.05)return;this.back=s[0]}
+  if(far<roomToTurn&&s[0]-this.back<480){cmd[1]=cmd[2]=0;cmd[5]=cmd[5]&~1|64;return}
+  this.back=-1;cmd[5]|=1;this.round=roundAgain([s[1],s[2]],g,this.course.mode!==2);this.j=0
+ }
+ private rejoin(){
+  this.round=undefined
+  const g=this.course.g[Math.max(0,Math.round(this.s[24]))]
+  this.j=nearest(this.path,...(g?g.p:[this.s[1],this.s[2]] as P),0,this.path.length)
+ }
+ get path(){return this.round||this.line||this.judge?.m?.path||suggested(this.course,!!this.rec.wide)}
  checkpoint(){
   const state=this.sim.snapshot(),move=this.replaying?this.cursor:this.rec.steps.length
   let judge
@@ -118,7 +158,8 @@ export class Run{
    cmd=this.active
   }else{
    if(!judge)this.j=nearest(this.path,s[1],s[2],this.j)
-   if(this.follow&&Math.abs(cmd[0])<.05&&this.path.length>1){
+   if(this.round)this.comeAgain(cmd)
+   if((this.follow||this.round&&this.back<0)&&Math.abs(cmd[0])<.05&&this.path.length>1){
     cmd[0]=Math.round(followLine(s,this.path,judge?judge.j:this.j)*1000)/1000
    }
    const prev=rec.steps.at(-1)
@@ -148,6 +189,7 @@ export class Run{
    if(judge&&e.type===13)judge.changes++
    if(!this.replaying&&e.type!==1){
     if(e.type===3||e.type===7)this.attempt++
+    if(e.type===7&&!e.side&&this.guided&&s[29]===0){this.fence=e.index;this.back=0;this.round=roundAgain([s[1],s[2]],this.course.g[e.index],this.course.mode!==2);this.j=0}
     e.id=eventKey(e);e.attempt=this.attempt
     if([9,11].includes(e.type)){e.elapsed=s[26];e.status=s[29]}
     if([3,7].includes(e.type)){
@@ -159,6 +201,8 @@ export class Run{
      }
     }
     if(e.type===4&&this.course.mode===2)e.workload=s[12]
+    // Where the horse was when the rider left it: place, heading, speed, height, stride, lead.
+    if(e.type===30)e.approach=[s[1],s[2],s[3],s[4],s[33],s[7],s[8]]
     rec.events.push(e)
    }
    onEvent?.(e)

@@ -44,11 +44,13 @@ X(wobble,       .012f, "",      "a restless hand on the reins costs more balance
 X(poiseHill,    1.1f,  "",      "going downhill tips him on his forehand more") \
 X(trip,         1.0f,  "",      "he stumbles more often and worse") \
 X(slipFrom,     .80f,  "share", "turns can be tighter before a foot slides") \
+X(studs,        .70f,  "share", "studs give back more of the hold that wet ground takes") \
+X(sink,         .60f,  "share", "deep ground is felt more") \
 /* Take-off: what he can */ \
-X(thrustLow,    16.2f, "m/s2",  "horses without power jump higher") \
-X(thrustHigh,   19.2f, "m/s2",  "horses full of power jump higher") \
-X(thrustEmpty,  .72f,  "share", "less depends on impulsion") \
-X(thrustTipped, .80f,  "share", "less depends on balance") \
+X(thrustLow,    16.3f, "m/s2",  "horses without power jump higher") \
+X(thrustHigh,   18.3f, "m/s2",  "horses full of power jump higher") \
+X(thrustEmpty,  .74f,  "share", "less depends on impulsion") \
+X(thrustTipped, .72f,  "share", "less depends on balance") \
 X(thrustTired,  .28f,  "share", "a tired horse jumps lower") \
 X(thrustSlip,   .26f,  "share", "bad ground costs more height") \
 X(thrustDeep,   .10f,  "share", "deep ground costs more height") \
@@ -61,8 +63,8 @@ X(pushMost,     .235f, "s",     "slow horses get more height") \
 /* Take-off: what he thinks he needs */ \
 X(marginLow,    .015f, "m",     "careless horses leave more air over the rail") \
 X(marginHigh,   .11f,  "m",     "careful horses leave more air over the rail") \
-X(readLow,      .70f,  "share", "horses without scope make up more of a wrong distance") \
-X(readHigh,     .80f,  "share", "horses with scope make up more of a wrong distance") \
+X(readLow,      .35f,  "share", "horses without scope make up more of a wrong distance") \
+X(readHigh,     .60f,  "share", "horses with scope make up more of a wrong distance") \
 X(habit,        2.30f, "m/s",   "every fence is jumped higher, up from a metre") \
 X(habitRise,    .85f,  "1/s",   "and higher ones much higher") \
 X(rockBack,     .085f, "share", "he gives up more speed for height") \
@@ -76,20 +78,26 @@ X(foldHindHigh, .30f,  "m",     "and more so over high ones") \
 X(scopeFold,    .16f,  "m",     "horses with scope keep their hind legs up longer over a spread") \
 X(foldCare,     .10f,  "m",     "careful horses tuck more") \
 X(foldTipped,   .16f,  "m",     "bad balance leaves the legs hanging") \
+X(foldFull,     .11f,  "m",     "full horses fold more over high fences, empty ones hang their legs") \
 X(foldTime,     .30f,  "s",     "he folds more slowly, so a deep spot is worse") \
 X(foldTimeHind, .30f,  "s",     "the hind legs fold more slowly") \
 X(cup,          .034f, "m",     "a pole stands a harder knock") \
 /* Distance */ \
 X(eyeOff,       .012f, "share", "the horse helps more by himself") \
-X(eyeLittle,    .05f,  "share", "the small help with the distance does more") \
+X(eyeLittle,    .07f,  "share", "the small help with the distance does more") \
 X(eyeFull,      .09f,  "share", "the full help with the distance does more") \
 X(eyeError,     .33f,  "m",     "the full help misses by more") \
 X(tooDeep,      .70f,  "m",     "he puts up with a deeper spot before he adds or stops") \
 X(tooLong,      .70f,  "m",     "he goes from farther off before he adds a stride") \
 X(askPull,      .85f,  "cost",  "the aid makes him leave out a stride more readily") \
 X(chipShort,    .40f,  "share", "the short stride he can put in is longer, so it helps less") \
-X(firstShort,   .25f,  "share", "the first stride after a fence is shorter, so doubles ride longer") \
-X(lastShort,    .17f,  "share", "the last stride before a fence is shorter") \
+X(firstShort,   .30f,  "share", "the first stride after a fence is shorter, so doubles ride longer") \
+X(lastShort,    .215f, "share", "the last stride before a fence is shorter") \
+X(firstHigh,    .25f,  "1/m",   "and shorter still after a high fence") \
+X(lastHigh,     .21f,  "1/m",   "and shorter still before a high fence") \
+X(firstWide,    .09f,  "1/m",   "but longer after a spread") \
+X(lastWide,     .13f,  "1/m",   "but longer before a spread") \
+X(longBefore,   .05f,  "share", "the last stride but one is longer") \
 /* The aid: when, before the hind feet push */ \
 X(aidRise,      .17f,  "s",     "the aid has to come earlier") \
 X(aidHold,      .30f,  "s",     "an early aid costs nothing for longer") \
@@ -129,6 +137,8 @@ X(ironSeat,     .40f,  "share", "a stirrup goes sooner") \
 X(ironBack,     1.8f,  "s",     "it takes longer to find it again") \
 /* Strength, 1 is a full tank */ \
 X(tireCanter,   .0011f,"1/s",   "every second of canter tires him") \
+X(fieldEye,     .06f,  "share", "at a gallop the horse helps more with the distance by himself") \
+X(fieldThrust,  1.08f, "",      "horses jump higher across country than in the ring") \
 X(tireGallop,   .54f,  "share", "a whole country course at a gallop takes more of his strength") \
 X(tireHill,     2.5f,  "",      "climbing tires him more") \
 X(emptySlow,    .28f,  "share", "an empty horse is slower") \

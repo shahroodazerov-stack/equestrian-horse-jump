@@ -48,7 +48,7 @@ Its course is one of its own. `content/sunday.ts` takes the big course of the ve
 
 A horse has a height it is ready for, a height it can reach, freshness and fitness, and a character: the record of `content/horse.ts` with power, care, courage, temper, stamina and stride. The height is an entry rule. The character is what a ride feels: `K.bodyOf(state,horse)` is the `Mount` that goes into it, with whatever has come to light about that horse. Up to revision 21 the simulation reads only the build and the fatigue at the start; from revision 22 it reads all of it. Each point of freshness that is missing puts 0.8 points of fatigue on the start. Fitness decides how much a round costs and how fast a horse recovers.
 
-**Which riding.** `web/career/riding.ts` names it: 22 for show jumping, 21 for dressage and the country. The number is written into the class at the start (`live.v`), so a class that was begun on 21 is finished on 21. The career does not follow the newest riding by itself, because the other riders are measured against one of them. When the next one comes: `npx tsx tools/career/balance.ts`, then `content/strength.ts` and `clock` in `web/rivals.ts`, then `measured`. On 22 a tenth of fatigue at the start took a weak horse from 2.1 to 5.1 rails a round at five stars, so `strain` turns the fatigue of the career into that of the ride: 0.1 becomes 0.03, 0.3 becomes 0.16.
+**Which riding.** `web/career/riding.ts` names it: 23 for show jumping, 21 for dressage and the country. The number is written into the class at the start (`live.v`), so a class that was begun on 21 is finished on 21. The career does not follow the newest riding by itself, because the other riders are measured against one of them. When the next one comes: `npx tsx tools/career/balance.ts`, then `content/strength.ts` and `clock` in `web/rivals.ts`, then `measured`. When that was measured, on 22, a tenth of fatigue at the start took a weak horse from 2.1 to 5.1 rails a round at five stars, so `strain` turns the fatigue of the career into that of the ride: 0.1 becomes 0.03, 0.3 becomes 0.16.
 
 **What an age may do** (`ripe`): 1.20 m at five, 1.30 at six, 1.40 at seven and eight, 1.45 at nine, 1.55 at ten, 1.65 from eleven. The first three are close to what the championships of young horses ask. `web/yard/growth.ts` has the same steps, and its test holds the two together. The Yard proposed 1.50 m at eight and 1.60 at ten. With that the fair rider had 113,000 € of prizes in the second year and the strong one half a million in the bank after five, so the middle years stay lower.
 
@@ -89,18 +89,18 @@ Real, 1.10 to 1.50 m: 2,958 starts in 67 classes of two South African shows, cou
 
 **The step from 80 to 100** was a cliff: somebody who is clear twice at 6.3 m/s came first at every number up to 80, fourth at 100 and ninth at 110. Mean place at 0, 20, 50, 80, 100 and 110: before 1.0, 1.0, 1.0, 1.4, 3.9, 8.8, now 1.0, 1.0, 1.3, 2.1, 3.2, 5.2 (`npx tsx tools/career/strength.ts even`).
 
-**Against the scripted riders** of `tools/riding`, each round ridden on 22 with a horse of the yard for that height, `npx tsx tools/career/balance.ts`. In per cent: clear in the first round, and wins at 50, 80 and 100. Thirty rides a cell, so eight or nine points either way.
+**Against the scripted riders** of `tools/riding`, each round ridden on 23 with a horse of the yard for that height, `npx tsx tools/career/balance.ts`. In per cent: clear in the first round, and wins at 50, 80 and 100. Thirty rides a cell, so eight or nine points either way.
 
 | | pace | beginner | good | practised | near |
 | --- | --- | --- | --- | --- | --- |
-| National Grand Prix | 0: 0, 0, 0 | 60: 35, 26, 14 | 83: 73, 47, 35 | 90: 82, 71, 66 | 95: 94, 85, 76 |
-| 1* Grand Prix | 0: 0, 0, 0 | 40: 27, 14, 5 | 65: 53, 27, 18 | 85: 79, 61, 55 | 95: 92, 88, 75 |
-| 2* Grand Prix | 0: 0, 0, 0 | 5: 4, 1, 1 | 45: 40, 25, 14 | 73: 71, 59, 43 | 75: 74, 64, 55 |
-| 3* Grand Prix | 0: 0, 0, 0 | 5: 5, 4, 3 | 38: 31, 24, 14 | 65: 61, 51, 46 | 88: 82, 73, 51 |
-| 4* Grand Prix | 0: 0, 0, 0 | 3: 3, 2, 1 | 28: 20, 18, 12 | 65: 61, 54, 46 | 57: 50, 45, 28 |
-| 5* Grand Prix | 0: 0, 0, 0 | 3: 0, 0, 0 | 27: 20, 11, 10 | 73: 63, 53, 49 | 53: 49, 32, 30 |
-| First month, against the clock | 58: 33, 22, 9 | 71: 71, 54, 34 | 83: 83, 63, 30 | 96: 96, 74, 32 | 92: 92, 60, 22 |
-| First month, with a jump-off | 30: 4, 3, 1 | 77: 60, 45, 23 | 93: 73, 49, 31 | 80: 67, 50, 28 | 90: 83, 57, 31 |
+| National Grand Prix | 0: 0, 0, 0 | 74: 30, 21, 8 | 83: 65, 39, 33 | 100: 86, 64, 58 | 90: 82, 73, 66 |
+| 1* Grand Prix | 0: 0, 0, 0 | 33: 19, 4, 1 | 73: 56, 46, 41 | 88: 81, 74, 66 | 83: 73, 61, 56 |
+| 2* Grand Prix | 0: 0, 0, 0 | 3: 1, 0, 0 | 48: 34, 23, 19 | 75: 71, 57, 46 | 73: 67, 63, 59 |
+| 3* Grand Prix | 0: 0, 0, 0 | 0: 0, 0, 0 | 35: 29, 18, 16 | 60: 55, 49, 41 | 65: 63, 57, 51 |
+| 4* Grand Prix | 0: 0, 0, 0 | 0: 0, 0, 0 | 20: 16, 14, 13 | 40: 35, 32, 26 | 45: 42, 39, 34 |
+| 5* Grand Prix | 0: 0, 0, 0 | 0: 0, 0, 0 | 17: 13, 10, 10 | 33: 31, 31, 28 | 50: 45, 41, 39 |
+| First month, against the clock | 42: 14, 5, 1 | 71: 54, 47, 22 | 71: 71, 49, 20 | 79: 79, 59, 22 | 88: 88, 50, 14 |
+| First month, with a jump-off | 23: 3, 0, 0 | 63: 33, 21, 11 | 87: 53, 41, 21 | 93: 90, 65, 36 | 90: 63, 41, 23 |
 
 `pace` keeps one speed and never wins at a star show. `good` rides without help and well, `near` almost without a mistake, `practised` is halfway between them and has the help of the club.
 

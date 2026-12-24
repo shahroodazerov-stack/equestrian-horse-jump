@@ -13,10 +13,10 @@ const first=(speed:number,h:number,l:number)=>{ // where the first fence has to 
  return at
 }
 console.log(head('at 5.9 m/s','landing','hind feet','first stride',...Object.keys(real).map(k=>k+' '+real[k]+' m')))
-for(const [h,l] of [[1.1,0],[1.1,1],[1.3,0],[1.3,1.2],[1.5,0]]){
+for(const [h,l,m=0] of [[1.1,0],[1.1,1],[1.1,0,1],[1.3,0],[1.3,1.2],[1.3,0,1.2],[1.5,0],[1.5,1.5],[1.5,0,1.5]]){
  const cells:string[]=[];let landing=0,stand=0,one=0
  for(const d of Object.values(real)){
-  const at=first(5.9,h,l),core=new Core(wasm,straight([[at,h,l],[at+l+d,h,0]])),s=core.state
+  const at=first(5.9,h,l),core=new Core(wasm,straight([[at,h,l],[at+l+d,h,m]])),s=core.state
   core.tune({canter:5.9,boldBase:6,eyeOff:0,shyOften:0,buckOften:0})
   let asked=0;const jumps:Jump[]=[];let landed=0;const wraps:number[]=[];let phase=0
   while(!s[29]&&s[0]<1700&&jumps.length<2){
@@ -29,5 +29,5 @@ for(const [h,l] of [[1.1,0],[1.1,1],[1.3,0],[1.3,1.2],[1.5,0]]){
   landing=landed-(-50+at+l);stand=wraps[0]-landed;one=wraps[1]-wraps[0]
   cells.push(jumps[1]?`${jumps[1].off.toFixed(2)} (${jumps[1].strides-1})`:'–')
  }
- console.log(row(h.toFixed(2)+(l?' × '+l:''),landing,stand,one,...cells))
+ console.log(row(h.toFixed(2)+(l?' × '+l:'')+(m?', then × '+m:''),landing,stand,one,...cells))
 }

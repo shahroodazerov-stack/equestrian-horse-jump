@@ -53,7 +53,7 @@ onHorse((way,course)=>{
   const run=rideOf(s)
   // At home, on the podium and in the walk round a course he has nothing on his mind and
   // does what horses do when they stand.
-  if(!run){way.form=good;way.mood=s[4]<.05?idle(clock,way.seed??0,way.ease??0):calm;return}
+  if(!run){way.told=undefined;way.form=good;way.mood=s[4]<.05?idle(clock,way.seed??0,way.ease??0):calm;return}
   if(known!==run.rec)mannerOf(way,(known=run.rec).c,run.rec.mount,run.rec.horse)
   follow(way,run.rec,s,clock)
  }
