@@ -294,7 +294,7 @@ def scalp(z, p, hi, who, eye, hue):
     """Skin under hair has its colour. Hair itself: locks, strands, and what the sun has bleached."""
     m = np.nonzero(z.name == 'skin')[0]; hair = next(b for b in hi if b['name'] in N.HAIR); sk = m[z.at[m][:, 1] > p.rest['neck_01'][1]]; rh = tracer(hair['v'], hair['f']); L, r, j = rh.intersects_location(z.at[sk] + z.nor[sk] * .0005, z.nor[sk], multiple_hits=False); g = hair['f'][j]; w = bary(*(hair['v'][g[:, i]] for i in range(3)), L); tuv = hair['uv'][j]; u = sum(tuv[:, i] * w[:, i:i + 1] for i in range(3)); thick = sample(hair['tex'], u[:, 0], u[:, 1])[:, 3] > .3; r, L = r[thick], L[thick]; d = np.full(len(sk), 1.); d[r] = np.linalg.norm(L - z.at[sk][r], axis=1); k = np.clip((.030 - d) / .014, 0, 1) * .85 * (1 - N.window(z.at[sk], eye)); toward(z, sk, hue * .5, k); z.rough[sk] = np.where(k > .5, .7, z.rough[sk])
     m = np.nonzero(np.isin(z.name, list(N.HAIR)))[0]; at = z.at[m] - (eye + [-.085, .02, 0]); y = lum(z.rgb[m]); y = y / np.percentile(y, 60); a = np.arctan2(at[:, 2], at[:, 0]); strand = noise(np.stack([np.cos(a) * 95, np.sin(a) * 95, at[:, 1] * 34], 1), 21) + .7 * noise(np.stack([np.cos(a) * 210, np.sin(a) * 210, at[:, 1] * 60], 1), 22); lock = noise(np.stack([np.cos(a) * 24, np.sin(a) * 24, at[:, 1] * 12], 1), 23); top = ramp(at[:, 1], .02, .09)
-    base = hue * (np.clip(y, .35, 1.5) ** .8)[:, None]; grey = np.array(hexa(0x8f8b84)) if who == 'hanneke' else hexa(0x54432f); z.rgb[m] = base * (1 + .20 * strand + .10 * lock)[:, None]; toward(z, m, grey, np.clip(.30 * ramp(lock, .1, .7) + .45 * (1 - ramp(at[:, 1], -.10, .02)), 0, .8)); z.rgb[m] *= (1 + .14 * top)[:, None]; z.h[m] += .00042 * strand + .0007 * lock; z.rough[m] = .55
+    base = hue * (np.clip(y, .35, 1.5) ** .8)[:, None]; grey = np.array(hexa(0x8f8b84)) if who == 'hanneke' else hexa(0x54432f); z.rgb[m] = base * (1 + .20 * strand + .10 * lock)[:, None]; toward(z, m, grey, np.clip(.30 * ramp(lock, .1, .7) + .22 * (1 - ramp(at[:, 1], -.10, .02)), 0, .8)); z.rgb[m] *= (1 + .14 * top)[:, None]; z.h[m] += .00042 * strand + .0007 * lock; z.rough[m] = .55
 
 
 def dirt(z, m, amount, colour, seed): toward(z, m, hexa(colour), np.clip(amount * (.55 + .6 * noise(z.at[m] * 38, seed) + .4 * noise(z.at[m] * 130, seed + 1)), 0, .9))
@@ -454,11 +454,12 @@ def build(who, shop, work):
         if name == 'skin': hd = v[f, 1].min(1) > head_y; keep[hd] &= N.seen(everything, v, f[hd], 48) > .008; lips = np.abs(moves[0]).sum(1) > .001; nr = np.zeros(len(v), bool); nr[np.unique(f[keep])] = True; keep |= (lipd[f] < .0055).all(1) | (nr[f].any(1) & lips[f].all(1))
         elif name in N.HAIR: keep[:] = True
         else:
-            for _ in range(2): nr = np.zeros(len(v), bool); nr[np.unique(f[keep])] = True; keep |= nr[f].sum(1) >= 2
+            # Under a vest the sweater ends out of sight, also when an arm goes up.
+            for _ in range(6 if 'hooded' in name else 2): nr = np.zeros(len(v), bool); nr[np.unique(f[keep])] = True; keep |= nr[f].sum(1) >= 2
         f = f[keep]; bone = np.array(lib.bones)[q['W'].argmax(1)]; fields = [q['n']]; weights = [.012 if name == 'skin' else .009] * 3
         if name == 'skin':
-            d = np.linalg.norm((v - (eye + [0, -.035, 0])) * [.6, 1, 1.1], axis=1); face = np.clip(1.6 - d / .062, 0, 1); hand = np.array([b.startswith(('hand', 'index', 'middle', 'ring', 'pinky', 'thumb')) for b in bone]); fields += [v * (3.2 * face + 1.4 * hand + .7 * (v[:, 1] > head_y))[:, None], moves[0] * 3., moves[5] * 4., np.clip(1 - lipd / .010, 0, 1)[:, None] * v * 3.]; weights += [1.] * 12; want = 4300
-        else: want = {'eyes': 200, 'vest': 1500, 'elvs_hooded_sweat_jacket1': 1500, 'male_casualsuit05': 2300, 'mindfront_male_trousers_1': 1200, 'punkduck_female_tight_jeans': 600, 'toigo_ankle_boots_male': 700, 'punkduck_riding_boots': 1000}.get(name, 1500)
+            d = np.linalg.norm((v - (eye + [0, -.035, 0])) * [.6, 1, 1.1], axis=1); face = np.clip(1.6 - d / .062, 0, 1); hand = np.array([b.startswith(('hand', 'index', 'middle', 'ring', 'pinky', 'thumb')) for b in bone]); fields += [v * (3.2 * face + 1.4 * hand + .7 * (v[:, 1] > head_y))[:, None], moves[0] * 3., moves[5] * 4., np.clip(1 - lipd / .010, 0, 1)[:, None] * v * 3.]; weights += [1.] * 12; want = 3900
+        else: want = {'eyes': 200, 'vest': 1300, 'elvs_hooded_sweat_jacket1': 1500, 'male_casualsuit05': 2100, 'mindfront_male_trousers_1': 1100, 'punkduck_female_tight_jeans': 600, 'toigo_ankle_boots_male': 700, 'punkduck_riding_boots': 1000}.get(name, 1500)
         jobs.append((v, f, np.hstack(fields), weights, want, 0)); which.append(k)
     short = N.shorten(jobs); print('  ', {hi[k]['name']: (len(j[1]), len(f)) for k, j, f in zip(which, jobs, short)}); P, Nn, W, Fl, part, kind, M = [], [], [], [], [], [], []; o = 0
     for k, f in zip(which, short):
@@ -471,7 +472,7 @@ def build(who, shop, work):
         if atlas.atlas_count == 1 and max(atlas.width, atlas.height) <= SIZE and min(atlas.width, atlas.height) <= SIZE - STRIP: lo = t; vm, idx, uv = atlas[0]; uv = uv * [atlas.width, atlas.height]; best = (t, vm.astype(int), idx.astype(int), uv if atlas.height <= SIZE - STRIP else uv[:, ::-1].copy(), atlas.chart_count)
         else: up = t
     t, vm, idx, uv, charts = best; P, Nn, W, kind, M = P[vm], Nn[vm], W[vm], kind[vm], M[vm]; tick(f'unwrapped, {t:.0f} texels a metre, {charts} pieces')
-    z = Sheet(hi, P, Nn, idx, part, uv, kind, closet, lib); tick('sampled'); hue = hexa(s['hair']); flesh(z, p, hi, who, eye); scalp(z, p, hi, who, eye, hue); globals()['worn_' + who](z, p, hi, names); e_ = z.name == 'eyes'; z.rough[e_] = .07; g_ = lum(z.rgb[e_])[:, None]; z.rgb[e_] = g_ + (z.rgb[e_] - g_) * (.22 if who == 'hanneke' else .85); z.relief(); tick('painted'); ao = z.sky(everything); ao = np.where(np.isin(z.name, list(N.HAIR)), .45 + .55 * ao, np.where(z.name == 'skin', .30 + .70 * ao, .20 + .80 * ao)); tick('sky')
+    z = Sheet(hi, P, Nn, idx, part, uv, kind, closet, lib); tick('sampled'); hue = hexa(s['hair']); flesh(z, p, hi, who, eye); scalp(z, p, hi, who, eye, hue); globals()['worn_' + who](z, p, hi, names); e_ = z.name == 'eyes'; z.rough[e_] = .07; g_ = lum(z.rgb[e_])[:, None]; z.rgb[e_] = g_ + (z.rgb[e_] - g_) * (.05 if who == 'hanneke' else .85); z.rgb[e_] *= [.84, .83, .80]; z.relief(); tick('painted'); ao = z.sky(everything); ao = np.where(np.isin(z.name, list(N.HAIR)), .66 + .34 * ao, np.where(z.name == 'skin', .30 + .70 * ao, .20 + .80 * ao)); tick('sky')
     q = np.dstack([z.grid(z.rgb * ao[:, None]), z.grid(np.clip((z.a - .10) / .55, 0, 1)), z.grid(z.nor), z.grid(np.clip(z.rough, .04, 1))]); empty = z.grid(np.ones(len(z.a))) < .5
     from scipy.ndimage import distance_transform_edt as edt
     i1 = edt(empty | (q[..., 3] < .3), return_distances=False, return_indices=True); i2 = edt(empty, return_distances=False, return_indices=True); r_ = q[i2[0], i2[1]]; colour = np.dstack([srgb(q[i1[0], i1[1], :3]), r_[..., 3]]); slope = np.dstack([r_[..., 4:7] * .5 + .5, r_[..., 7]]); used = ~empty; used[SIZE - STRIP:] = True
@@ -479,9 +480,9 @@ def build(who, shop, work):
     from scipy.ndimage import gaussian_filter
     shell = z.grid(np.isin(z.name, list(N.HAIR)) * 1.) > .5; a_ = np.where(shell, colour[..., 3], 0); w_ = gaussian_filter(shell * 1., 7); full_ = gaussian_filter(a_, 7) / np.maximum(w_, .05); colour[..., 3] = np.where(shell, np.maximum(a_, ramp(full_, .42, .62)), colour[..., 3])
     A = dict(P=[P], N=[Nn], W=[W], uv=[uv], kind=[kind], M=[M], F=[idx], thing=[np.zeros(len(P), int)]); x = Extra(A, colour, slope, SIZE - STRIP); x.body = h.v; mouth(x, p, who, body_moves); lashes(x, hi, body_moves, own, lower, hexa(0x1c130d) if who == 'tomek' else hexa(0x4a443c)); hair = next(q for q in hi if q['name'] in N.HAIR)
-    hm = np.isin(z.name, list(N.HAIR)) & (z.a > .6); own_hue = np.median(z.rgb[hm] * ao[hm][:, None], 0) * 1.18
-    if who == 'tomek': locks(x, hair, own_hue, eye, 1, 700, .017, .0070, lower, (.0015, .0045)); towel(x, p, worn, hi, lower); pick(x, p, worn)
-    else: locks(x, hair, own_hue, eye, 2, 620, .034, .0080, lower, (.0012, .0030)); glasses(x, p, worn, hi, lower)
+    hm = np.isin(z.name, list(N.HAIR)) & (z.a > .6); own_hue = np.median(z.rgb[hm] * ao[hm][:, None], 0) * 1.04
+    if who == 'tomek': locks(x, hair, own_hue, eye, 1, 400, .019, .0070, lower, (.0015, .0045)); towel(x, p, worn, hi, lower); pick(x, p, worn)
+    else: locks(x, hair, own_hue, eye, 2, 420, .036, .0080, lower, (.0012, .0030)); glasses(x, p, worn, hi, lower)
     n0, F2 = 0, []
     for v_, f_ in zip(A['P'], A['F']): F2.append(f_ + n0); n0 += len(v_)
     P, Nn, W, uv, kind, M, thing = (np.concatenate(A[k]) for k in ('P', 'N', 'W', 'uv', 'kind', 'M', 'thing')); full = np.vstack(F2); nb, nv = len(idx), len(vm); fields = np.hstack([uv[:nv] / SIZE * .5, Nn[:nv] * .006]); lite = np.vstack([*N.shorten([(P[:nv], full[:nb][part == k], fields, [1.] * 5, max(24, int((part == k).sum() * (.13 if hi[k]['name'] == 'skin' else .20))), 0) for k in np.unique(part)]), full[nb:][thing[full[nb:, 0]] == 0]])

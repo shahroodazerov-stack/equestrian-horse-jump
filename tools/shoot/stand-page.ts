@@ -19,6 +19,8 @@ import {handFlags} from '../../web/hand-flags'
 import {photographers} from '../../web/press'
 import {nearFigures} from '../../web/people/crowd-figures'
 import {told} from '../../web/people/crowd-mood'
+import {present,type Feel} from '../../web/people/cast'
+const feels:Feel[]=['rest','warm','cold','worry','hurt','joy']
 import {Happens,St,type Happening} from '../../content/ride-events'
 import type {RideEvent} from '../../web/sim'
 import type {Course} from '../../content/courses'
@@ -56,6 +58,9 @@ export async function open(W:number,H:number,site:number,mode:string,low=false,s
  // The lane behind the rail, with people as village.ts puts them there.
  for(let i=0;i<=14;i++){const z=-21+i*3;rod(structure,0xf4f3ee,V(45.17,0,z),V(45.17,1.2,z),.06,.06,8)}for(const y of [.312,.696,1.08])box(structure,0xf4f3ee,45.1,y,0,.05,.12,42)
  box(structure,0xc9c4b8,47,-.03,0,4.6,.06,60);box(structure,stop.sand?0xd8bd90:0x5e7a35,0,-.05,0,88.4,.06,120)
+ // The end of the ring with its gate, for the people who stand there.
+ for(const s of [-1,1]){for(const y of [.312,.696,1.08])box(structure,0x6d4f37,-30+s*6.9,y,60,8,.12,.05);for(let i=0;i<5;i++)rod(structure,0x5d422d,V(-30+s*(2.9+2*i),0,60),V(-30+s*(2.9+2*i),1.2,60),.06,.06,8)}
+ box(structure,0xb9ab90,-30,-.03,65,22,.06,10)
  bake(structure,true,32)
  terraces(bays,guests);photographers();const flags=handFlags(sc,bays,c)
  const lane=group(sc,46.9,0,0);lane.rotation.y=-Math.PI/2
@@ -83,6 +88,9 @@ export async function open(W:number,H:number,site:number,mode:string,low=false,s
   if(more.event){const [type,ago,value,index]=more.event;if(ago>=0)happened(type as Happening,ago,value,index)}
   told.of=()=>({events,version:22,at:()=>from})
   nearFigures.on=!more.cards
+  // How Tomek and Hanneke feel today, by number.
+  present(more.mood?{tomek:feels[more.mood[0]],hanneke:feels[more.mood[1]??more.mood[0]]}:undefined)
+  if(more.landed)happened(Happens.Landing,more.landed[0])
   cam.position.set(eye[0],eye[1],eye[2]);cam.fov=eye[6];cam.updateProjectionMatrix();cam.lookAt(eye[3],eye[4],eye[5]);cam.updateMatrixWorld()
   const cut=last!==eye.join();last=eye.join()
   let calls=0,tris=0
