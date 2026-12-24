@@ -75,7 +75,7 @@ const due=(who:string,then:(b:Bond,h:K.Horse,q:ReturnType<typeof offered>)=>void
 // This rider won 24 classes in the third year and was 179th of the world, because his
 // horses ended at 1.35 and 1.40 m.
 {
- let sent=0;const {career:c}=play({seed:1,level:'strong',seasons:3,on:{week(f){sent+=f.filter(q=>q.k==='call'&&q.did==='took').length}}}),b=c.state!.books
+ const {career:c,memory:m}=play({seed:1,level:'strong',seasons:3}),b=c.state!.books,sent=m.facts.filter(f=>f.k==='call'&&f.did==='took').length
  ok.ok(sent>1&&sent<6,sent+' horses were sent');ok.ok(b[3].rank<60,'Rank after three years: '+b[3].rank);ok.ok(b[1].rank>40,'And not after one: '+b[1].rank)
 }
 console.log('The owners ring for a reason and mean what they say.')

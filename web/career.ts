@@ -23,7 +23,7 @@ import {closed} from '../content/season-setback'
 import type {Again} from '../content/season-market'
 import {older,versionFor} from './career/riding'
 import {chosen,lineUp,muches,qualifierOf,type Much} from './career/weekend'
-import {ahead,apart,brings,checkedFoe,choose,gone,met,week as weekOf,type Foe} from './career/rival'
+import {ahead,apart,brings,checkedFoe,choose,gone,met,week as weekOf,type Foe,type Guess} from './career/rival'
 import {lineIn,seats,starts,type Seat as Place} from './career/cut'
 import {checkedDrill,spent,type Drilled} from './career/training'
 import {back as returned,checkedHappened,checkedLater,checkedOdds,checkedTold,handover,type Happened,type Later,type Odds,type Told} from './career/sudden'
@@ -103,7 +103,7 @@ export type State={v:1,seed:number,name:string,team:string,rider:number,
  again?:{h:number,n:number,k:Again,name?:string},
  // The rival, the ones before, and how the last meetings with everybody else went.
  odd?:Odds,later?:Later[],told?:Told[],
- foe?:Foe,foes?:number[],near?:Record<number,[number,number]>,
+ foe?:Foe,foes?:number[],near?:Record<number,[number,number]>,guess?:Guess,
  // What the owner, the federation and a firm want this season.
  asks?:Asks,
  // Somebody has a horse for you, and who has rung before.
@@ -886,12 +886,12 @@ export function checkedState(y:State):State{
  const visit=(v?:Visit)=>!v||!!showOf(v.season,v.show)&&Array.isArray(v.horses)&&(v.fell===undefined||int(v.fell,0,9))&&(v.cut===undefined||v.cut===1)&&(v.paid===undefined||num(v.paid,0))&&(v.odd===undefined||checkedHappened(v.odd))&&(v.off===undefined||int(v.off,0,9))&&(v.turn===undefined||v.turn===1)&&(v.bare===undefined||int(v.bare))&&(v.sale===undefined||int(v.sale.h)&&int(v.sale.to)&&num(v.sale.n,0))&&v.line&&Array.isArray(v.line.riders)&&int(v.next,0,9)&&Array.isArray(v.done)&&v.done.every(d=>!d||cleanRows(d.rows))&&(v.much===undefined||muches.includes(v.much))&&(v.warm===undefined||Array.isArray(v.warm)&&v.warm.length<40&&v.warm.every(q=>int(q?.day,0,6)&&int(q.h)&&int(q.of,0,9)&&int(q.n,0,q.of)))&&(!v.live||int(v.live.i,0,9)&&int(v.live.at,0,99)&&(v.live.q===undefined||int(v.live.q,0,99))&&(v.live.v===undefined||int(v.live.v,older,99))&&cleanRows(v.live.rows)&&v.live.me.every(cleanSheet)&&y.horses.some(h=>h.id===v.live!.horse))
  // A later version may move a show to another week. The rider is then at home
  // in that week, with everything won so far.
- const {visit:v,past:p,invites,yard,horses,market,memory,plan,looked,heard,deals,asks,foe,foes,near,odd,later,told:heardOf,call,calls,...rest}=y,rung=O.checkedCalls(calls),rings=O.checkedCall(call,horse),want=checkedAsks(asks),other=checkedFoe(foe),odds=checkedOdds(odd),due=checkedLater(later),news=checkedTold(heardOf),shelf=checkedSlot(yard),told=checkedMemory(memory),year=checkedPlan(plan,(plan as Plan|undefined)?.season??0),own=({record,...h}:Horse):Horse=>{const kept=checkedRecord(record);return kept?{...h,record:kept}:h},on=(q?:Visit)=>q&&!!showOf(q.season,q.show),seat=(q:Visit):Visit=>{
+ const {visit:v,past:p,invites,yard,horses,market,memory,plan,looked,heard,deals,asks,foe,foes,near,odd,later,told:heardOf,call,calls,guess,...rest}=y,rung=O.checkedCalls(calls),rings=O.checkedCall(call,horse),want=checkedAsks(asks),other=checkedFoe(foe),odds=checkedOdds(odd),due=checkedLater(later),news=checkedTold(heardOf),shelf=checkedSlot(yard),told=checkedMemory(memory),year=checkedPlan(plan,(plan as Plan|undefined)?.season??0),own=({record,...h}:Horse):Horse=>{const kept=checkedRecord(record);return kept?{...h,record:kept}:h},on=(q?:Visit)=>q&&!!showOf(q.season,q.show),seat=(q:Visit):Visit=>{
   // National shows had three classes once. The fourth came in as the third. Star
   // shows got their last one later.
   const list=classes(showOf(q.season,q.show)!),at=list.findIndex(k=>k.upto||k.back);if(at<0||!Array.isArray(q.done)||q.done.length!==list.length-1)return q
   return {...q,done:[...q.done.slice(0,at),null,...q.done.slice(at)],next:q.next>at?q.next+1:q.next,...(q.live&&q.live.i>=at?{live:{...q.live,i:q.live.i+1}}:{})}
- },kept={...rest,horses:horses.map(own),market:market.map(own),...(shelf?{yard:shelf}:{}),...(told?{memory:told}:{}),...(year?{plan:year}:{}),...(want?{asks:want}:{}),...(rung?{calls:rung}:{}),...(rings?{call:'h' in rings?{...rings,h:own(rings.h)}:rings}:{}),...(other?{foe:other}:{}),...(odds?{odd:odds}:{}),...(due?{later:due}:{}),...(news?{told:news}:{}),...(Array.isArray(foes)&&foes.every(n=>int(n,1))?{foes}:{}),...(near&&Object.values(near).every(v=>Array.isArray(v)&&v.length===2&&v.every(n=>num(n,0,99)))?{near}:{}),...(Array.isArray(looked)?{looked:looked.filter(n=>int(n,0,9))}:{}),...(Array.isArray(heard)?{heard:heard.filter(t=>text(t,40)).slice(-160)}:{}),...(Array.isArray(deals)&&deals.every(d=>int(d?.h)&&num(d.price,0)&&cast.includes(d.to))?{deals}:{}),invites:invites.filter(q=>calendar(1).some(s=>s.id===q.show)),...(on(v)?{visit:seat(v!)}:{}),...(on(p)?{past:seat(p!)}:{})} as State
+ },kept={...rest,horses:horses.map(own),market:market.map(own),...(shelf?{yard:shelf}:{}),...(told?{memory:told}:{}),...(year?{plan:year}:{}),...(want?{asks:want}:{}),...(Array.isArray(guess)&&guess.length===3&&guess.every(n=>num(n,0,999))?{guess}:{}),...(rung?{calls:rung}:{}),...(rings?{call:'h' in rings?{...rings,h:own(rings.h)}:rings}:{}),...(other?{foe:other}:{}),...(odds?{odd:odds}:{}),...(due?{later:due}:{}),...(news?{told:news}:{}),...(Array.isArray(foes)&&foes.every(n=>int(n,1))?{foes}:{}),...(near&&Object.values(near).every(v=>Array.isArray(v)&&v.length===2&&v.every(n=>num(n,0,99)))?{near}:{}),...(Array.isArray(looked)?{looked:looked.filter(n=>int(n,0,9))}:{}),...(Array.isArray(heard)?{heard:heard.filter(t=>text(t,40)).slice(-160)}:{}),...(Array.isArray(deals)&&deals.every(d=>int(d?.h)&&num(d.price,0)&&cast.includes(d.to))?{deals}:{}),invites:invites.filter(q=>calendar(1).some(s=>s.id===q.show)),...(on(v)?{visit:seat(v!)}:{}),...(on(p)?{past:seat(p!)}:{})} as State
  must(visit(kept.visit)&&visit(kept.past),'show')
  return kept
 }

@@ -277,9 +277,9 @@ export type Task={course:Course,tall:number,way:'clock'|'allowed'|'jumpoff'|'fie
 // however it stands between you. In a class of two phases that would be stupid: a rail
 // in the first one and nobody asks for the time.
 export const keen=(kind:string)=>kind==='phases'?0:2.6
-// Half of that time is found on foot, in the turns, and costs no rail. The other half is
+// Most of that time is found on foot, in the turns, and costs no rail. A third of it is
 // speed, and costs what it costs everybody.
-const planned=.5
+const planned=.33
 // Metres a second of a quiet clear round on an even stride. A field is set to
 // most of the difference in stride of the horse it meets, so that no build of
 // horse is a handicap.

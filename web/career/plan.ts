@@ -379,6 +379,8 @@ export function pass(c:K.Career,m:Memory,p?:Plan,each?:()=>void,most=99):Passed{
   // Somebody is hurt, or something has come out: the player hears it in that week.
   if(facts.some(f=>f.k==='off'||f.k==='found'||f.k==='body'&&f.what==='hurt'||f.k==='trade'&&f.what==='retired'))break
   if((y.offer||y.call)&&!offer){stop='offer';break}
+  // An owner waits three weeks. The last of them is a week to answer in.
+  if(y.call&&y.call.until-stamp(c.season,y.week)===1){stop='offer';break}
   if(y.invites.length>asked){stop='invited';break}
  }
  const gist=facts.length?gistOf(facts):undefined
