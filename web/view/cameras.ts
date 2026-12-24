@@ -33,7 +33,7 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
   const {dt,time,cam,comfort,dist,bottomInset,touchdown,hindLens,turn,look}=take,optics=settings()
   // Whoever films him from outside goes over a bank or a drop on a slope. His own eyes and the lenses at his face and his feet don't.
   const eased=[2,5,6,8].includes(cam)||cam===-1?undefined:level(course,take.s,comfort),s=eased?.s??take.s
-  let fov=take.fov,near=.27,own:Lens|undefined
+  let fov=take.fov,near=.27,armless=false,own:Lens|undefined
   // What has happened in this ride so far. The knock of a rail comes from here, so a replay has it too.
   const knocks=(actor?.way as {told?:{events:readonly Blow[]}}|undefined)?.told?.events
   const aspect=camera.aspect,x=s[1],z=-s[2],y=s[33],h=s[17],home=cam===-1,narrow=aspect<1.1
@@ -70,7 +70,8 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
     if(actor.head){
      poll.set(1.08,1.969,0).applyMatrix4(actor.head.matrix)
      const lack=clear.track(rises((comfort?seat.calm.neck:seat.neck)-Math.hypot(e.forward-poll.x,e.up-poll.y,e.side-poll.z),.12),cut||step<0||step>.55?0:step,comfort?10:36)
-     e.forward-=lack;e.side+=.35*lack*Math.tanh(actor.face.position.z/.1)
+     // Held back like that it is behind his arms. They go and come while they are out of the picture.
+     armless=lack>.03;e.forward-=lack;e.side+=.35*lack*Math.tanh(actor.face.position.z/.1)
     }
     pos=pt(e.forward,e.up,e.side)
     target=pt(e.forward+10*cos(e.look),e.up-10*Math.tan(e.down),e.side+10*sin(e.look))
@@ -201,10 +202,10 @@ export function cameraman(camera:T.PerspectiveCamera,settings:()=>Optics){
    }
   }
   // Looking on from far above, at a hoof or at a face is a choice of its own.
-  if(home||cam===4||cam===6||cam>7)return {pos,target,fov,lens,home,narrow,cut,h,x,z,near,rest:0}
+  if(home||cam===4||cam===6||cam>7)return {pos,target,fov,lens,home,narrow,cut,h,x,z,near,armless,rest:0}
   const fallen=(actor?.way as {fallen?:Fallen}|undefined)?.fallen,end=leave(s,cam,cut,comfort,{pos,target,fov},fallen,course.mode===2?(x,v)=>heightOn(course,x,v):undefined)
   if(fallen&&end.rest)lens={...lens,roll:lens.roll*(1-end.rest)}
-  return {...end,lens,home,narrow,cut,h,x,z,near}
+  return {...end,lens,home,narrow,cut,h,x,z,near,armless}
  }
  return {frame,jolt(_amount:number){},rotate(x:number,y:number){offset+=x;tilt=clip(tilt+y,-1.3,5)},reset(){reset=true;offset=tilt=0}}
 }
