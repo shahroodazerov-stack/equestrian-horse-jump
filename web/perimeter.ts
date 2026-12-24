@@ -16,7 +16,9 @@ import {frame as strut,hedged,housed,reverse,stock,weather} from './arena/ring-b
 import {railed,timberRail} from './arena/ringside'
 import {hedgerow} from './village'
 import {gated,gateway,poles as gatePoles} from './arena/gates'
-import {paintBoard,sponsors} from './arena/sponsors'
+import {boardsAt,paintBoard} from './arena/sponsors'
+import {paintShow} from './arena/show-name'
+import {ageOf} from './arena/wear'
 import {stairCut,plantedSoil,thatch} from './bank'
 import {photographField} from './ground-scan'
 import {garden} from './park'
@@ -84,7 +86,7 @@ export function pennant(u:number,v:number,phase:number,time:number){
 // of them show at the back.
 const bands=9,round=[0,1,2,6,3,4,7,5]
 export function branding(course:Course,low:boolean){
- const site=course.circuit?.site??0,stop=stops[site],own=stock(site),houses=Array.from({length:6},(_,k)=>housed(sponsors[(site*5+k*3)%sponsors.length],own))
+ const site=course.circuit?.site??0,stop=stops[site],own=stock(site),town=boardsAt(site),houses=Array.from({length:6},(_,k)=>housed(town[k%town.length],own))
  const hex=(c:number,k=1)=>'#'+new T.Color(c).multiplyScalar(k).getHexString()
  // Each printed panel is about six times as wide as it is tall.
  // Match texel density on both axes so text and the reinforcing hems
@@ -97,7 +99,7 @@ export function branding(course:Course,low:boolean){
    ctx.beginPath();ctx.rect(0,0,1536,128);ctx.clip()
    // The scale is not square: 2.07 undoes it for letters and signs.
    const wide=(x:number,w:number,draw:(w:number,h:number)=>void)=>{ctx.save();ctx.translate(x,0);ctx.beginPath();ctx.rect(0,0,w,128);ctx.clip();ctx.scale(2.07,1);draw(w/2.07,128);ctx.restore()}
-   if(row===8){reverse(ctx,own,stop.city,stop.trim,wide);ctx.restore();continue}
+   if(row===8){reverse(ctx,own,site,stop.trim,wide);ctx.restore();continue}
    if(row===0||row===6){
     const paper=row?stop.gold:stop.trim,ink=row?hex(stop.trim,.6):'#fffaea'
     const fill=ctx.createLinearGradient(0,128,390,-210)
@@ -111,12 +113,10 @@ export function branding(course:Course,low:boolean){
      ctx.stroke()
     }
     wide(0,1536,(w,h)=>{
-     ctx.fillStyle=ink;ctx.textAlign='center';ctx.textBaseline='middle'
-     ctx.font='700 82px "Barlow Condensed",sans-serif';ctx.fillText(stop.city.toUpperCase(),w*.5,h*.45,w*.6)
-     ctx.font='500 25px "Barlow Condensed",sans-serif';ctx.fillText('G R A N D   P R I X',w*.5,h*.84)
+     paintShow(ctx,site,w,h,ink)
     })
    }else if(row===7)for(const x of [0,768])wide(x,768,(w,h)=>paintBoard(ctx,{...houses[5],line:undefined},w,h))
-   else wide(0,1536,(w,h)=>paintBoard(ctx,site===1?houses[row-1]:{...houses[row-1],line:undefined},w,h))
+   else wide(0,1536,(w,h)=>paintBoard(ctx,houses[row-1],w,h))
    if(own.kind!=='cloth'){weather(ctx,own,row);ctx.restore();continue}
    for(let i=0;i<88;i++){
     const x=1536*i/88
@@ -589,6 +589,7 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,gue
   const root=group(solid,-d*s,0,-d*c),green=group(land,-d*s,0,-d*c)
   root.rotation.y=green.rotation.y=turn
   // Keep the whole entrance passage clear, including the opening arc.
+  const age=ageOf(course.circuit?.site??0),odd=(n:number)=>{const v=Math.sin(n*12.9898+(course.circuit?.site??0)*4.1)*43758.5453;return v-Math.floor(v)}
   for(const {start,finish,count,pitch,posts} of enclosure(side,entry)){
    const span=finish-start,x=(start+finish)*.5
    const board=(color:number,y:number,z:number,h:number,t:number)=>{
@@ -608,7 +609,10 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,gue
    if(!athens)board(0x626461,-.001,-.16,.024,.28)
    if(!railed(course.circuit?.site??0))for(const y of [.312,.696,1.08]){
     if(athens)mesh(root,fieldTube(span,y,side===3&&!course.night,low),white,x,y,-.1)
-    else board(white,y,-.1,.094,.088)
+    else if(room==='cable')board(white,y,-.1,.094,.088)
+    // One plank after the other: this one is from another tin, that one has gone yellow,
+    // and in an old ground the next has come down a little at its peg.
+    else for(let i=0,v=span/posts;i<posts;i++){const u=start+(i+.5)*v,q=odd(u+y*9+side*31),low_=odd(u*1.7+y*5+side)<.14*age?.010:0;box(root,q<.09*age?0xfbfdff:q>1-.18*age?0xe6dfca:q>.6?0xf1efe7:white,u,y-low_,-.1,v-.004,.094,.088)}
    }
    if(!railed(course.circuit?.site??0))for(let i=0;i<=posts;i++){
     const u=start+span*i/posts
@@ -618,7 +622,7 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,gue
      mesh(root,post.cap,white,u,fitting.cap,-.173)
     }else{
      box(root,white,u,.59,-.173,.147,1.205,.131)
-     if(!low)box(root,0xe4e6df,u,1.203,-.17,.168,.049,.157)
+     if(!low&&(i===0||i===posts||odd(u*2.3+side)>.08*age))box(root,0xe4e6df,u,1.203,-.17,.168,.049,.157)
     }
    }
    // Beside the gate the place frames its own picture (arena/gate-frame.ts): no board is cut in two there.

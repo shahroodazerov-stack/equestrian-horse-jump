@@ -1,0 +1,242 @@
+// Shade under everything that stands on the ground. Light that comes from all
+// sides at once still has to get under a horse, and it doesn't quite: that soft
+// dark is what sets him down, on a grey day and in a hall as well as in the sun.
+//
+// The pair is about twenty capsules on the bones of horse and rider. For every
+// point of the ground near him the shader adds up the part of the sky that each
+// of them hides. What stands still (feet of fences, tubs, hedges, rails) is
+// looked at once from above, and the open sky over each point worked out from
+// that. Both take away light of the surroundings only, never sun: the sun has
+// its shadow maps.
+import * as T from 'three'
+import {onVenue} from '../venue/parts'
+
+// One pair is ridden at a time, so all materials share these numbers.
+export const most=22
+export const shade={
+ bodyA:{value:Array.from({length:most},()=>new T.Vector4(0,-9,0,0))},   // one end, and the radius
+ bodyB:{value:Array.from({length:most},()=>new T.Vector4(0,-9,0,0))},   // the other end
+ bodyAt:{value:new T.Vector4(0,-99,0,2)},                              // the middle, and how much more light comes from straight above
+ openSky:{value:null as T.Texture|null},
+ openBox:{value:new T.Vector4(0,0,0,0)}                                // corner and size of the picture from above, in metres
+}
+const {PI,sqrt,atan,max,min,hypot}=Math
+// The part of the light that one capsule hides from a point of level ground. A
+// ribbon as wide as the capsule, turned to the point, in closed form: exact for
+// a long limb. Its ends are half balls. JavaScript and shader say the same.
+export function hides(p:readonly number[],a:readonly number[],b:readonly number[],r:number,zenith=0){
+ const ax=a[0]-p[0],ay=a[1]-p[1],az=a[2]-p[2],bx=b[0]-p[0],by=b[1]-p[1],bz=b[2]-p[2]
+ const l=max(hypot(bx-ax,by-ay,bz-az),1e-4),u=(bx-ax)/l,v=(by-ay)/l,w=(bz-az)/l
+ const s0=ax*u+ay*v+az*w,s1=s0+l,px=ax-u*s0,py=ay-v*s0,pz=az-w*s0,d2=max(px*px+py*py+pz*pz,r*r),d=sqrt(d2)
+ const k0=d2+s0*s0,k1=d2+s1*s1,i0=(s1/k1-s0/k0)/(2*d2)+(atan(s1/d)-atan(s0/d))/(2*d2*d),i1=.5*(1/k0-1/k1)
+ const la=max(ax*ax+ay*ay+az*az,r*r),lb=max(bx*bx+by*by+bz*bz,r*r)
+ const f=2*r*d/PI*max(0,py*i0+v*i1)+.5*r*r*(max(0,ay)/(la*sqrt(la))+max(0,by)/(lb*sqrt(lb)))
+ const t=min(l,max(0,-s0)),mx=ax+u*t,my=ay+v*t,mz=az+w*t,c=max(0,my)/max(hypot(mx,my,mz),1e-4)
+ return min(.97,f*(1+zenith*c)/(1+zenith*.6667))
+}
+export const shadeShader=`
+ uniform vec4 bodyA[${most}],bodyB[${most}],bodyAt,openBox;uniform sampler2D openSky;
+ float underBody(vec3 p){
+  vec2 far_=p.xz-bodyAt.xz;float near_=1.-smoothstep(3.6,5.2,length(far_));
+  if(near_<=0.)return 1.;
+  float open=1.;
+  for(int i=0;i<${most};i++){
+   float r=bodyA[i].w;if(r<=0.)break;
+   vec3 a=bodyA[i].xyz-p,b=bodyB[i].xyz-p,u=b-a;float l=max(length(u),1e-4);u/=l;
+   float s0=dot(a,u),s1=s0+l;vec3 q=a-u*s0;float d2=max(dot(q,q),r*r),d=sqrt(d2);
+   float k0=d2+s0*s0,k1=d2+s1*s1,i0=(s1/k1-s0/k0)/(2.*d2)+(atan(s1/d)-atan(s0/d))/(2.*d2*d),i1=.5*(1./k0-1./k1);
+   float la=max(dot(a,a),r*r),lb=max(dot(b,b),r*r);
+   float f=.63662*r*d*max(0.,q.y*i0+u.y*i1)+.5*r*r*(max(0.,a.y)/(la*sqrt(la))+max(0.,b.y)/(lb*sqrt(lb)));
+   vec3 m=a+u*clamp(-s0,0.,l);float c=max(0.,m.y)/max(length(m),1e-4);
+   open*=1.-min(.97,f*(1.+bodyAt.w*c)/(1.+bodyAt.w*.6667));
+  }
+  return mix(1.,open,near_);
+ }
+ float underThings(vec3 p){
+  if(openBox.z<=0.)return 1.;
+  vec2 at=(p.xz-openBox.xy)/openBox.zw;
+  if(any(lessThan(at,vec2(0.)))||any(greaterThan(at,vec2(1.))))return 1.;
+  return mix(1.,texture2D(openSky,at).r,1.-smoothstep(.05,.6,p.y));
+ }`
+
+const worked=new WeakSet<T.Material>()
+// Give a material one more line at the end of its light. Whatever else has been
+// built into its shader stays.
+export function lastLight(m:T.Material,name:string,declare:string,line:string,uniforms:Record<string,T.IUniform>){
+ const compile=m.onBeforeCompile,key=m.customProgramCacheKey,id=key.call(m)
+ m.customProgramCacheKey=()=>id+name
+ m.onBeforeCompile=(shader,r)=>{
+  compile.call(m,shader,r);Object.assign(shader.uniforms,uniforms)
+  const f=shader.fragmentShader,end=f.includes('vec3 totalDiffuse =')?'vec3 totalDiffuse =':'vec3 outgoingLight ='
+  if(!f.includes(end))return
+  shader.fragmentShader=declare+f.replace(end,line+'\n'+end)
+ }
+ m.needsUpdate=true
+}
+export function grounded(m:T.Material){
+ if(worked.has(m)||!(m instanceof T.MeshStandardMaterial||m instanceof T.MeshLambertMaterial))return
+ worked.add(m)
+ lastLight(m,'-contact',shadeShader,`{vec3 p_=cameraPosition-vViewPosition*mat3(viewMatrix);float o_=underBody(p_)*underThings(p_);
+  reflectedLight.indirectDiffuse*=o_;reflectedLight.indirectSpecular*=o_;}`,shade)
+}
+
+// ---- The capsules ----------------------------------------------------------
+type End={bone:number,at:T.Vector3}
+type Limb={mesh:T.SkinnedMesh,a:End,b:End,r:number}
+// Which bones make one capsule.
+const horse:[RegExp][]=[
+ [/^(Spine|LRibs|RRibs|Chest)$/],[/^(Pelvis|Loin|LHHip|RHHip)$/],[/^(NeckRoot|Neck)$/],[/^(Nape|Poll|Jaw|[LR]Nostril)$/],
+ ...['LH','RH'].flatMap(s=>[[RegExp(`^${s}(Upper|Stifle)$`)],[RegExp(`^${s}(Lower|Hock)$`)],[RegExp(`^${s}(Cannon|Fetlock)$`)],[RegExp(`^${s}Foot$`)]] as [RegExp][]),
+ ...['LF','RF'].flatMap(s=>[[RegExp(`^${s}(Upper|Elbow|Lower)$`)],[RegExp(`^${s}(Carpus|Cannon|Fetlock)$`)],[RegExp(`^${s}Foot$`)]] as [RegExp][])]
+const rider:[RegExp][]=[[/^(Lumbar|Thorax|Pelvis|Clav[LR])$/],[/^(ThighL|HipL|KneeL)$/],[/^(ThighR|HipR|KneeR)$/]]
+// Lay a capsule through the skin that hangs on these bones: along its longest way,
+// as thick as the skin lies away from that line.
+export function limbs(mesh:T.SkinnedMesh,rows:readonly (readonly [RegExp])[]):Limb[]{
+ const p=mesh.geometry.attributes.position,si=mesh.geometry.attributes.skinIndex,sw=mesh.geometry.attributes.skinWeight,names=mesh.skeleton.bones.map(b=>b.name)
+ const row=names.map(n=>rows.findIndex(([r])=>r.test(n))),step=max(1,Math.floor(p.count/24000)),sets:{x:number,y:number,z:number,bone:number}[][]=rows.map(()=>[])
+ for(let i=0;i<p.count;i+=step){
+  let k=0;for(let j=1;j<4;j++)if(sw.getComponent(i,j)>sw.getComponent(i,k))k=j
+  const bone=si.getComponent(i,k),q=row[bone]
+  if(q>=0)sets[q].push({x:p.getX(i),y:p.getY(i),z:p.getZ(i),bone})
+ }
+ return sets.flatMap(set=>{
+  if(set.length<12)return []
+  const c=[0,0,0];for(const v of set){c[0]+=v.x;c[1]+=v.y;c[2]+=v.z}for(let k=0;k<3;k++)c[k]/=set.length
+  // The longest way through the points, found by turning a vector a few times.
+  const m=[0,0,0,0,0,0];for(const v of set){const x=v.x-c[0],y=v.y-c[1],z=v.z-c[2];m[0]+=x*x;m[1]+=x*y;m[2]+=x*z;m[3]+=y*y;m[4]+=y*z;m[5]+=z*z}
+  let u=[.61,.52,.6];for(let i=0;i<24;i++){u=[m[0]*u[0]+m[1]*u[1]+m[2]*u[2],m[1]*u[0]+m[3]*u[1]+m[4]*u[2],m[2]*u[0]+m[4]*u[1]+m[5]*u[2]];const l=hypot(...u)||1;u=u.map(v=>v/l)}
+  const along=set.map(v=>(v.x-c[0])*u[0]+(v.y-c[1])*u[1]+(v.z-c[2])*u[2]),sorted=along.slice().sort((a,b)=>a-b),lo=sorted[Math.floor(.03*sorted.length)],hi=sorted[Math.floor(.97*sorted.length)]
+  let r=0;set.forEach((v,i)=>{r+=hypot(v.x-c[0]-u[0]*along[i],v.y-c[1]-u[1]*along[i],v.z-c[2]-u[2]*along[i])});r/=set.length
+  // The balls at the ends lie inside the skin.
+  const inset=min(r,(hi-lo)*.45),end=(t:number):End=>{
+   const votes=new Map<number,number>();set.forEach((v,i)=>{if(Math.abs(along[i]-t)<max(.06,r))votes.set(v.bone,(votes.get(v.bone)??0)+1)})
+   return {bone:[...votes].sort((a,b)=>b[1]-a[1])[0]?.[0]??set[0].bone,at:new T.Vector3(c[0]+u[0]*t,c[1]+u[1]*t,c[2]+u[2]*t)}
+  }
+  return [{mesh,a:end(lo+inset),b:end(hi-inset),r}]
+ })
+}
+const m4=new T.Matrix4(),v3=new T.Vector3()
+const place=(l:Limb,e:End,to:T.Vector4,r:number)=>{
+ const {mesh}=l,s=mesh.skeleton
+ m4.multiplyMatrices(s.bones[e.bone].matrixWorld,s.boneInverses[e.bone]).multiply(mesh.bindMatrix)
+ v3.copy(e.at).applyMatrix4(m4)
+ to.set(v3.x,v3.y,v3.z,r)
+}
+export function follow(list:readonly Limb[],zenith:number){
+ let x=0,y=0,z=0
+ for(let i=0;i<most;i++){
+  const l=list[i],a=shade.bodyA.value[i],b=shade.bodyB.value[i]
+  if(!l){a.set(0,-9,0,0);continue}
+  place(l,l.a,a,l.r);place(l,l.b,b,l.r)
+  if(!i){x=(a.x+b.x)/2;y=(a.y+b.y)/2;z=(a.z+b.z)/2}
+ }
+ shade.bodyAt.value.set(x,y,z,zenith)
+}
+
+// ---- What stands still ------------------------------------------------------
+// From above, once: how high the highest thing stands over each point of the
+// ring, and how low the lowest. Then the open sky over the ground.
+const tall=3.2
+export function fromAbove(r:T.WebGLRenderer,sc:T.Scene,box:{x:number,z:number,w:number,l:number},hidden:T.Object3D[],zenith:number){
+ const size=1024,rows=Math.round(size*box.l/box.w)
+ const heights=new T.WebGLRenderTarget(size,rows,{type:T.HalfFloatType,format:T.RGBAFormat,minFilter:T.NearestFilter,magFilter:T.NearestFilter,depthBuffer:false})
+ const eye=new T.OrthographicCamera(-box.w/2,box.w/2,box.l/2,-box.l/2,.01,6.01)
+ eye.position.set(box.x+box.w/2,6,box.z+box.l/2);eye.up.set(0,0,-1);eye.lookAt(eye.position.x,0,eye.position.z);eye.updateMatrixWorld()
+ // Red keeps the highest, green the lowest. The ground itself faces up at zero.
+ const pen=new T.ShaderMaterial({side:T.DoubleSide,depthTest:false,depthWrite:false,blending:T.CustomBlending,blendEquation:T.MaxEquation,blendSrc:T.OneFactor,blendDst:T.OneFactor,
+  vertexShader:`varying float up_;
+   #include <common>
+   #include <batching_pars_vertex>
+   void main(){
+    #include <batching_vertex>
+    #include <begin_vertex>
+    #include <project_vertex>
+    vec4 w_=vec4(transformed,1.);
+    #ifdef USE_BATCHING
+    w_=batchingMatrix*w_;
+    #endif
+    #ifdef USE_INSTANCING
+    w_=instanceMatrix*w_;
+    #endif
+    up_=(modelMatrix*w_).y;
+   }`,
+  fragmentShader:`varying float up_;void main(){if(gl_FrontFacing&&up_<.05)discard;gl_FragColor=vec4(min(up_,${tall}),${(tall+1).toFixed(1)}-clamp(up_,0.,${tall}),0.,1.);}`})
+ const seen:[T.Object3D,boolean][]=[],hide=(o:T.Object3D)=>{if(o.visible){seen.push([o,true]);o.visible=false}}
+ for(const o of hidden)hide(o)
+ sc.traverse(o=>{
+  if(!(o instanceof T.Mesh||o instanceof T.Sprite||o instanceof T.Line||o instanceof T.Points))return
+  if(!(o instanceof T.Mesh)){hide(o);return}
+  const m=[o.material].flat()[0] as T.Material,own=(o.geometry as T.InstancedBufferGeometry).isInstancedBufferGeometry&&!(o instanceof T.InstancedMesh)
+  if(o.userData.groundGrid||o.userData.noShadow&&!o.userData.cell||own||m instanceof T.ShaderMaterial||m.transparent&&!m.alphaTest||m.depthWrite===false||o instanceof T.SkinnedMesh)hide(o)
+ })
+ const was={over:sc.overrideMaterial,back:sc.background,fog:sc.fog,env:sc.environment},target=r.getRenderTarget(),clear=r.getClearColor(new T.Color()),alpha=r.getClearAlpha(),shadows=r.shadowMap.enabled,automatic=r.shadowMap.autoUpdate
+ const answer=new T.WebGLRenderTarget(size,rows,{type:T.UnsignedByteType,format:T.RedFormat,minFilter:T.LinearFilter,magFilter:T.LinearFilter,depthBuffer:false})
+ answer.texture.name='Open sky from above'
+ const tri=new T.Mesh(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3)),new T.ShaderMaterial({depthTest:false,depthWrite:false,
+  uniforms:{heights:{value:heights.texture},metres:{value:new T.Vector2(1/box.w,-1/box.l)},zenith:{value:zenith}},
+  vertexShader:'varying vec2 at;void main(){at=position.xy*.5+.5;gl_Position=vec4(position,1.);}',
+  // Rows of the answer run from the near corner on, those of the camera the other way.
+  fragmentShader:`varying vec2 at;uniform sampler2D heights;uniform vec2 metres;uniform float zenith;
+   float part(float s){return s*s*(.5+zenith*s/3.)/(.5+zenith/3.);}
+   void main(){
+    vec2 from=vec2(at.x,1.-at.y);float shut=0.,turn=6.2832/14.*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+    for(int i=0;i<14;i++){
+     float a=float(i)*6.2832/14.+turn,edge=0.;vec2 way=vec2(cos(a),sin(a))*metres;
+     for(int j=0;j<9;j++){
+      float t=(float(j)+.35)/9.,d=.05+2.95*t*t;
+      vec2 h=texture2D(heights,from+way*d).rg;if(h.r<=.02)continue;
+      float low=max(0.,${(tall+1).toFixed(1)}-h.g);if(low>=h.r-.01)low=max(0.,h.r-.12);
+      float top=part(h.r/length(vec2(h.r,d))),foot=low<=.03?0.:part(low/length(vec2(low,d)));
+      // Rails and leaves are not a wall.
+      float solid=low>.2?.6:1.;
+      shut+=max(0.,top-max(foot,edge))*solid;edge=max(edge,foot<=edge+.001||solid>.9?top:edge);
+     }
+    }
+    gl_FragColor=vec4(vec3(1.-min(.92,shut/14.)),1.);
+   }`}))
+ tri.frustumCulled=false
+ const stage=new T.Scene();stage.add(tri)
+ try{
+  sc.overrideMaterial=pen;sc.background=null;sc.fog=null;r.shadowMap.autoUpdate=false
+  r.setClearColor(0,0);r.setRenderTarget(heights);r.clear();r.render(sc,eye)
+  r.setRenderTarget(answer);r.render(stage,new T.Camera())
+ }finally{
+  sc.overrideMaterial=was.over;sc.background=was.back;sc.fog=was.fog
+  for(const [o] of seen)o.visible=true
+  r.shadowMap.enabled=shadows;r.shadowMap.autoUpdate=automatic;r.setClearColor(clear,alpha);r.setRenderTarget(target)
+  heights.dispose();pen.dispose();tri.geometry.dispose();(tri.material as T.Material).dispose()
+ }
+ return answer
+}
+
+const floors=/^(Competition surface|Pressed sand|Standing blades|Distant blades)$/
+let busy=false
+onVenue('contact',({scene,course,low})=>{
+ shade.openBox.value.set(0,0,0,0);shade.openSky.value=null;shade.bodyAt.value.y=-99
+ for(const a of shade.bodyA.value)a.set(0,-9,0,0)
+ if(low)return
+ const indoor=scene.userData.exposure===1.75,zenith=indoor?3:2,box=course.mode===2?undefined:course.mode===1?{x:-20,z:-72,w:40,l:84}:{x:-48,z:-64,w:96,l:128}
+ let pair:T.Object3D|undefined,list:Limb[]=[],picture:T.WebGLRenderTarget|undefined,stale=!!box
+ // The picture of the soft dark that lay under him until now, see web/venue/shade.ts.
+ scene.userData.contact=true
+ const before=scene.onBeforeRender
+ scene.onBeforeRender=(...all)=>{
+  before.apply(scene,all);const [r,,eye]=all
+  // The distant shadow aims at empty sky, with half of the place put away.
+  if(busy||(eye as T.PerspectiveCamera).far<=1)return
+  if(!pair?.parent){
+   const body=scene.getObjectByName('Thalia') as T.SkinnedMesh|undefined,suit=scene.getObjectByName('Rider suit') as T.SkinnedMesh|undefined
+   if(!body)return
+   pair=body;while(pair.parent&&pair.parent!==scene)pair=pair.parent
+   list=[...limbs(body,horse),...suit?limbs(suit,rider):[]]
+   scene.traverse(o=>{if(o instanceof T.Mesh&&(floors.test(o.name)||course.mode===2&&o.userData.groundGrid))for(const m of [o.material].flat())grounded(m)})
+  }
+  if(stale&&box){
+   stale=false;busy=true
+   try{picture?.dispose();picture=fromAbove(r,scene,box,[pair],zenith);shade.openSky.value=picture.texture;shade.openBox.value.set(box.x,box.z,box.w,box.l)}
+   finally{busy=false}
+  }
+  follow(list,zenith)
+ }
+ return {change(){stale=!!box},dispose(){scene.onBeforeRender=before;picture?.dispose();if(shade.openSky.value===picture?.texture){shade.openSky.value=null;shade.openBox.value.set(0,0,0,0)}}}
+})

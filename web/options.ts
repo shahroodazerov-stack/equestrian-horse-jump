@@ -13,14 +13,14 @@ export const lines:Record<string,Line[]>={
  Riding:[
   {key:'help',name:tr`Riding aids`,note:tr`Guided: the horse follows the line and jumps, you set the pace. Club: you steer and ask for each jump. Expert: no marks, no plan, no second chance for an early aid.`,items:[tr`Guided`,tr`Club`,tr`Expert`]},
   {key:'cues',name:tr`Marks and prompts`,note:tr`The number over the next fence, the take-off spot on the ground and the short prompts.`},
-  {key:'beeps',name:tr`Take-off tone`,note:tr`A soft note when it is time to ask for the jump.`},
+  {key:'beeps',name:tr`Take-off tone`,note:tr`A soft note at the spot where he should leave the ground.`},
   {key:'dist',name:tr`Camera distance`,note:tr`How far the Follow camera stays behind the horse.`,range:[4.8,8,.1],show:v=>v.toFixed(1)+' m'},
   {key:'fov',name:tr`Field of view`,note:tr`Vertical angle of the Follow camera. A wider view shows more of the next turn.`,range:[39,61,1],show:v=>v+'°'}],
  Controls:[
   {key:'sensitivity',name:tr`Steering`,note:tr`How strongly the rein acts for the same key or stick.`,range:[.55,1.5,.05],show:percent},
   {key:'hold',name:tr`Tap instead of hold`,note:tr`One tap turns a held aid on and the next turns it off.`}],
  Controller:[
-  {key:'layout',name:tr`Layout`,note:tr`Standard jumps with the lower face button. Jump on the trigger puts it under the right index finger. Left-handed swaps the sticks and triggers.`,items:layouts.map(l=>l.name)},
+  {key:'layout',name:tr`Layout`,note:tr`Standard has a rein on each trigger and the leg under the thumb. Legs on the triggers puts the reins on the shoulders. Left-handed swaps the sticks.`,items:layouts.map(l=>l.name)},
   {key:'curve',name:tr`Stick response`,note:tr`A higher value gives finer turns near the centre of the stick.`,range:[0,1,.1],show:v=>v?percent(v):tr`Linear`},
   {key:'deadzone',name:tr`Dead zone`,note:tr`Raise it if the horse drifts with the stick at rest.`,range:[.04,.4,.02],show:percent},
   {key:'rumble',name:tr`Vibration`,note:tr`Footfalls, take-off, landing and a knocked rail.`,range:[0,1,.1],show:v=>v?percent(v):tr`Off`},
@@ -40,7 +40,7 @@ export const lines:Record<string,Line[]>={
   {key:'spaceMix',name:tr`Crowd and surroundings`,note:tr`The stands, wind and birds.`,range:[0,1,.05],show:percent},
   {key:'voiceMix',name:tr`Commentators`,note:tr`The two at the microphone. At nothing they are captions only.`,range:[0,1,.05],show:percent},
   {key:'bellMix',name:tr`Bell`,note:tr`The bell at the start and the finish.`,range:[0,1,.05],show:percent},
-  {key:'cueMix',name:tr`Take-off tone`,note:tr`The note that says it is time to ask.`,range:[0,1,.05],show:percent},
+  {key:'cueMix',name:tr`Take-off tone`,note:tr`The note at the spot where he should leave the ground.`,range:[0,1,.05],show:percent},
   {key:'quiet',name:tr`Reduce loud sounds`,note:tr`Brings loud and soft closer together, for late hours and small speakers.`},
   {key:'mute',name:tr`Mute`,note:tr`Silences the game.`}],
  Display:[

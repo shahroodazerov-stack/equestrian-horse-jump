@@ -7,13 +7,12 @@
 // Nothing of it is stored. runs() reads every thread out of the facts, chain()
 // says which of them is the one that is told, and so an old career has had its
 // threads all along. The words are in content/story/*/spine.ts.
-import {dice} from '../../content/people'
 import {Ends} from '../../content/ride-events'
 import {briefOf,wordsOf} from '../../content/story/language'
 import {extraOf,spineOf} from '../../content/story/spine'
 import type {Lang} from '../../content/story/text'
 import type {Fact,FenceKind,Memory,Round,Trade,Vow} from './facts'
-import {all,clear,done,earnest,fenceKinds,has,horse,latest,left,passage,resultOf,results,rounds,said,seasonOf,settled,theirs,trades,vows,weekOf} from './memory'
+import {all,clear,done,earnest,fenceKinds,has,horse,latest,left,passage,results,rounds,said,seasonOf,settled,theirs,trades,vows,weekOf} from './memory'
 import type {Found} from './story'
 
 export type SpineKind='fear'|'young'|'old'|'natter'
@@ -21,7 +20,7 @@ export type SpineKind='fear'|'young'|'old'|'natter'
 export type Step={at:number,key:string,z:number,facts:Fact[],f:Omit<Found,'facts'>,round?:Round}
 // `end` is the last of the steps, once there is one. `about` picks the words for water or oxer.
 export type Run={kind:SpineKind,h:number,about:string,from:number,steps:Step[],end?:Step}
-export type Thread={title:string,stands:string,line:string,kind:SpineKind,h:number,key:string,take:number,at:number,from:number,ended:boolean,facts:Fact[]}
+export type Thread={title:string,stands:string,line:string,kind:SpineKind,h:number,key:string,at:number,from:number,ended:boolean,facts:Fact[]}
 
 // A spine is told until six weeks after its end. Then there is room for the next.
 const linger=6
@@ -64,10 +63,12 @@ function fearful(m:Memory,h:number,kind:FenceKind):Run|undefined{
  const rs=rounds(m,{h}),no=shows(rs.filter(r=>stopsAt(r,kind))),i=no.findIndex((at,i)=>i>0&&at-no[i-1]<52);if(i<0)return
  const from=no[i],until=close(seasonOf(from)+1),now=nowOf(m),steps:Step[]=[],put=putting(steps,h),of=(at:number)=>rs.filter(r=>r.at===at),stop=(at:number)=>of(at).find(r=>stopsAt(r,kind))!
  const a=stop(no[i-1]),b=stop(from),spotOf=(r:Round)=>r.stops!.find(s=>s.kind===kind)!
- put(from,a.place===b.place?'begin.same':'begin',9,[a,b],{spot:spotOf(b),then:b,places:{first:a.place,second:b.place},num:{stops:i+1,n:spotOf(b).n}},b)
+ // At how many shows it stopped, of how many it went to.
+ const seen=(at:number)=>shows(rs.filter(r=>r.at<=at)).length
+ put(from,a.place===b.place?'begin.same':'begin',9,[a,b],{spot:spotOf(b),then:b,places:{first:a.place,second:b.place},num:{stops:i+1,shows:seen(from),n:spotOf(b).n}},b)
  let stops=i+1,clean:Round[]=[],last=b,without=0,ever=0,won=false
  for(const at of shows(rs).filter(at=>at>from&&at<=until)){
-  const l=of(at),bad=l.find(r=>stopsAt(r,kind)),over=l.find(r=>passage(r,kind)==='clean'),touched=l.find(r=>passage(r,kind)==='touched'),then={at,place:l[0].place},num=()=>({stops,count:without})
+  const l=of(at),bad=l.find(r=>stopsAt(r,kind)),over=l.find(r=>passage(r,kind)==='clean'),touched=l.find(r=>passage(r,kind)==='touched'),then={at,place:l[0].place},num=()=>({stops,shows:seen(at),count:without})
   if(bad){
    stops++;const was=clean.at(-1);without=0
    put(at,bad.end===Ends.Retired?'hand':was?'back':'again',7,[...(was?[was]:[last]),bad],{then,spot:spotOf(bad),places:was?{clean:was.place}:{},num:{...num(),n:spotOf(bad).n}},bad)
@@ -84,7 +85,7 @@ function fearful(m:Memory,h:number,kind:FenceKind):Run|undefined{
  }
  gaps(m,rs,from,until,(at,since)=>put(at,'home',2,[since],{then:since,num:{gap:at-since.at}}))
  // What you answered when Hanneke asked, and what became of the promise.
- for(const s of said(m,kind==='water'?'water':kind==='combination'?'double':'-'))if(s.h===h&&s.at>=from&&s.at<=until&&(s.answer??-1)>=0)put(s.at,['promise','lesson','straight'][s.answer!],4,[s],{then:last,until:s.at+8})
+ for(const s of said(m,kind==='water'?'water':kind==='combination'?'double':'-'))if(s.h===h&&s.at>=from&&s.at<=until&&(s.answer??-1)>=0)put(s.at,['promise','lesson','straight'][s.answer!],4,[s],{then:last,since:s.at,until:s.at+8})
  for(const v of vows(m,'hanneke','low'))if(kind==='water'&&v.h===h){const k=settled(m,v),r=k?.k==='broke'?rs.find(r=>r.at===k.at&&has(r,'water').length):undefined;if(k&&r)put(r.at,'broke',stopsAt(r,'water')?8:7,[v,r],{then:r,until:v.until},r)}
  const end=ending(m,h,from,until),sum={stops,count:without}
  if(end?.what==='sold'){const q=latest(said(m,'question'),q=>q.h===h&&(q.answer??-1)>=0);put(end.at,q&&end.to==='valentin'?q.answer?'end.hid':'end.told':'end.sold',9,[last,end],{then:last,num:sum})}
@@ -217,22 +218,17 @@ const keyOf=(run:Run,s:Step)=>[run.kind+'.'+run.about+'.'+s.key,run.kind+'.'+s.k
 // Whether a turn has everything its words ask for. It is asked at every page of
 // a career and the answer never changes, so it stays with the fact it is about.
 const fitting=new WeakMap<Fact,Map<string,boolean>>()
-function fits(m:Memory,run:Run,s:Step,key:string,take:number){
- const f=s.facts.at(-1)!,id=run.h+key+take+'/'+s.at;let by=fitting.get(f);if(!by)fitting.set(f,by=new Map());let ok=by.get(id)
- if(ok===undefined)by.set(id,ok=(['en','de'] as const).every(l=>{const f=fill(slotsOf(m,run,s,s.at,l));return spineOf(l)[key][take].every(t=>whole(f(t)))}))
+function fits(m:Memory,run:Run,s:Step,key:string){
+ const f=s.facts.at(-1)!,id=run.h+key+'/'+s.at;let by=fitting.get(f);if(!by)fitting.set(f,by=new Map());let ok=by.get(id)
+ if(ok===undefined){const put=fill(slotsOf(m,run,s,s.at,'en'));by.set(id,ok=spineOf('en')[key].every(t=>whole(put(t))))}
  return ok
 }
-// Two turns of one horse never have the same words. What has none left is not told,
-// unless it is an end.
-function told(m:Memory):{run:Run,step:Step,key:string,take:number}[]{
- const used=new Set<string>(),out:{run:Run,step:Step,key:string,take:number}[]=[],who=Object.values(m.ids).join()
+// Every turn is told, in the order in which it happened.
+function told(m:Memory):{run:Run,step:Step,key:string}[]{
+ const out:{run:Run,step:Step,key:string}[]=[]
  for(const {run,from} of chain(m))for(const step of run.steps){
   const next=run.steps[run.steps.indexOf(step)+1];if(step.at<from&&next&&next.at<=from)continue
-  for(const key of keyOf(run,step)){
-   const r=dice(who,'spine',run.h,key),free=spineOf('en')[key].map((_,i)=>({i,z:r()})).sort((a,b)=>a.z-b.z).find(q=>!used.has(run.h+key+q.i)&&fits(m,run,step,key,q.i))
-   if(!free)continue
-   used.add(run.h+key+free.i);out.push({run,step,key,take:free.i});break
-  }
+  const key=keyOf(run,step).find(k=>fits(m,run,step,k));if(key)out.push({run,step,key})
  }
  return out
 }
@@ -251,8 +247,8 @@ export function thread(m:Memory,season:number,lang:Lang='en'):Thread|null{
  // A horse that has stood at home for most of a year has no story that goes on.
  const last=t&&!t.run.end?rounds(m,{h:t.run.h,to:now}).at(-1):undefined,forgotten=!!last&&now-last.at>40
  if(t&&!forgotten&&seasonOf(now)===season&&!(t.run.end===t.step&&seasonOf(t.step.at)<season)){
-  const {run,step,key,take}=t,f=fill(slotsOf(m,run,step,now,lang)),names=spineOf(lang)['title.'+run.kind+'.'+run.about]??spineOf(lang)['title.'+run.kind],[stands,line='']=spineOf(lang)[key][take]
-  out={title:f(names[run.h%names.length][0]),stands:f(stands),line:f(line),kind:run.kind,h:run.h,key,take,at:step.at,from:run.from,ended:run.end===step,facts:step.facts}
+  const {run,step,key}=t,f=fill(slotsOf(m,run,step,now,lang)),[title]=spineOf(lang)['title.'+run.kind+'.'+run.about]??spineOf(lang)['title.'+run.kind],[stands,line='']=spineOf(lang)[key]
+  out={title:f(title),stands:f(stands),line:f(line),kind:run.kind,h:run.h,key,at:step.at,from:run.from,ended:run.end===step,facts:step.facts}
  }
  b.by.set(id,out);return out
 }

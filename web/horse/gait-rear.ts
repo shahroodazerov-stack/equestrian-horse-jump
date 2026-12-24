@@ -51,8 +51,10 @@ export function rearWave(phase:number,lead:number,gaits:Gaits,loaded:number,astr
  return {
   // Over each hind foot that carries the croup stands higher than the back alone would have it.
   lift:walk*.015*Math.cos(2*phase-3.9),
-  roll:walk*at(WALK.roll,phase)+trot*at(TROT.roll,phase),
-  yaw:walk*at(WALK.yaw,phase)+trot*at(TROT.yaw,phase)+side*quick*at(CANTER.yaw,phase)
+  // A little wider than the mean horse of G and N: from the saddle and from behind this is what
+  // tells that there is an animal under it, and R has 13 degrees at the points of the hips at the walk.
+  roll:1.07*walk*at(WALK.roll,phase)+1.22*trot*at(TROT.roll,phase),
+  yaw:walk*at(WALK.yaw,phase)+trot*at(TROT.yaw,phase)+.85*side*quick*at(CANTER.yaw,phase)
    // The inside hip is carried forward for the whole of the stride.
    +side*.038*(.5-.5*Math.cos(phase)),
   // The studies count the dock upwards, we count the nose.
@@ -62,10 +64,33 @@ export function rearWave(phase:number,lead:number,gaits:Gaits,loaded:number,astr
   // the other. Printed with the quarters to the left above nought.
   swing:-walk*at(WALK.swing,phase)-side*quick*at(CANTER.swing,phase),
   // The weight goes over to the side whose two feet carry it at the walk.
-  sway:walk*.012*Math.cos(phase-5.78)+trot*.004*Math.cos(phase-.2),
+  sway:walk*.016*Math.cos(phase-5.78)+trot*.007*Math.cos(phase-.2),
   // The middle of the back stands out where the bend is round: half the angle over
-  // the two halves of the back, .31 and .37 m long.
-  ribs:-.25*bend,load:canter
+  // the two halves of the back, .31 and .37 m long, and what the skin in front and behind gives.
+  ribs:-(.28-.02*trot+.03*canter)*bend,load:canter
+ }
+}
+// The place under the saddle, against the trunk as a whole. A back is no board: the ribs roll
+// over with every hind foot, first the pelvis and a moment later the saddle, and half of it
+// still arrives at the withers. The range grows from the withers to the hips (docs/gaits.md R):
+// 4 to 13 degrees at the walk, so 8 under the saddle; 3 to 6 at the trot; 8 at the canter.
+//  walk    the belly swings away from the hind leg that comes forward, and that side of the
+//          saddle sinks and is carried on with it. This is what takes the rider's hips along.
+//  trot    the saddle tips up in front while the diagonal takes the weight and down again as
+//          it leaves the ground, and goes over to the other side from one contact to the next [S].
+//  canter  the inside goes down and forward once in every stride, and the back lifts as both
+//          hind feet reach under and falls away behind the push.
+// rise and side in metres, side to the right. Nought in the air and at the halt.
+export type Ribs={rise:number,side:number,roll:number,yaw:number,tilt:number}
+export function ribWave(phase:number,lead:number,gaits:Gaits,loaded:number,astride:number):Ribs{
+ const walk=loaded*gaits.walk,trot=loaded*gaits.trot*(1-gaits.walk),canter=astride*gaits.canter,two=2*phase
+ const turn=phase/(2*Math.PI),in_=(lead||1)*smooth(Math.min(turn,1-turn)/.16)*canter,quick=1-.30*gaits.gallop
+ return {
+  rise:walk*.005*Math.cos(two-.6)+trot*.005*Math.cos(two-.4)+canter*quick*.011*Math.cos(phase+.35),
+  side:walk*.004*Math.cos(phase+.26)+trot*.006*Math.cos(phase-.35)-in_*quick*.012*Math.sin(phase-.35),
+  roll:deg*(walk*(3.7*Math.sin(phase-.30)+.55*Math.sin(3*phase-2.1))+trot*1.9*Math.cos(phase-2.55)+in_*quick*(5.4*(.5-.5*Math.cos(phase-.25))-1.6*Math.sin(phase+.5))),
+  yaw:deg*(walk*2.4*Math.cos(phase-3.35)+trot*1.2*Math.cos(phase-3.9)+in_*quick*(1.6*Math.sin(phase-.5)+.9*Math.sin(two))),
+  tilt:deg*(walk*.5*Math.cos(two-2.6)+canter*(1-.8*gaits.gallop)*.6*Math.cos(phase-.3))
  }
 }
 

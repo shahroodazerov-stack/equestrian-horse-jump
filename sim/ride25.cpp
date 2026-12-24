@@ -486,6 +486,7 @@ float fright(int i){
  return clamp(odd*tune.look*(1.15f-.75f*w.t.courage-.35f*s.trust)-.12f);
 }
 struct Doubt{float sum;int cause;};
+// Over a pole on the ground he goes at any pace and from any distance.
 Doubt doubts(const Gate&g,float high,float off,float align){
  const float skinny=ease(4.2f,2.4f,g.width);
  const float part[]={tune.doubtHigh*ease(.86f,1.35f,high),tune.doubtSpot*ease(.55f,1.8f,fabsf(off)),
@@ -495,6 +496,7 @@ Doubt doubts(const Gate&g,float high,float off,float align){
  static const int names[]={Height,Distance,Line,Slow,Sight,Fast};
  float sum=0;int most=0;
  for(int k=0;k<6;k++){sum+=part[k];if(part[k]>part[most])most=k;}
+ if(!wet(g)&&g.kind!=Bank&&g.kind!=Edge)sum*=ease(.2f,.7f,g.h);
  return {sum,sum<.04f?0:names[most]==Sight&&s.trust<.4f?int(Trust):names[most]};
 }
 // The first stride after a fence is short, because he still finds his feet, and
@@ -667,7 +669,9 @@ void moment(int i,float align){
  const float asked=w.asked<0?0:ease(1.35f,.75f,w.asked*s.rate);
  // Under a wide fence there is no room for a deep spot, and none before a low
  // one, where the best spot is near already.
- const float deep=tune.tooDeep*(1-.45f*clamp(g.depth/1.5f)*(1-wet(g)))*(1-(wet(g)?0:clamp(1.08f-g.h,0,.35f)));
+ float deep=tune.tooDeep*(1-.45f*clamp(g.depth/1.5f)*(1-wet(g)))*(1-(wet(g)?0:clamp(1.08f-g.h,0,.35f)));
+ // Before a pole he goes a little early rather than end with his toes at it.
+ if(g.kind==Pole&&g.h<.6f)deep=min(deep,max(.2f,s.spot-.98f));
  const float next=st*w.size*ends;
  const bool wait=off-next>-deep,last=off-next-st*ends<=-deep;
  // The help asks at every fence. Only a rider who asks means that he shall go from here.

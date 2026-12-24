@@ -8,7 +8,8 @@ import {lamp} from '../bulbs'
 import {glazing,pane} from '../glazing'
 import type {Patron} from '../terrace'
 import {Body,along,type P3} from './body'
-import {paint,settle,structure,type Finish,type Open} from './surfaces'
+import {bin,extinguisher,live,lot,thrown,tied} from './lived'
+import {habit,paint,settle,structure,type Finish,type Open} from './surfaces'
 
 const {sin,cos,PI,floor,round,hypot,atan2,max,min,abs,ceil}=Math
 export const hues={white:0xf4f3ee,pale:0xe2e4e2,concrete:0xc6c2b7,precast:0xc6c2b8,zinc:0xc6cccf,dark:0x2c3236,frame:0x59636a,nosing:0xe8dca8}
@@ -90,12 +91,14 @@ export function seats(root:T.Object3D,list:Seat[],low:boolean,span=44){
 // ---------------------------------------------------------------- one stand
 // Everything a stand needs while it is built, and end() to put it in the scene.
 export function begin(m:Making,open:Open,seed:number){
+ live(m.site,m.low)
  const root=group(m.sc,m.at.position.x,m.at.position.y,m.at.position.z);root.rotation.copy(m.at.rotation);root.name='Grandstand frame'
  const a=m.at.rotation.y,s=sin(a),c=cos(a),r=dice(4409+seed),list:Seat[]=[]
  const k:Work={b:new Body(),glass:group(root),rooms:group(root),print:new Print(),low:m.low,r,open,seats:list,
   // One in eighty waves a small flag, most of them that of the country. Those go to the bays, whose hands hold things.
   person(x,y,z,sit,turn=0){const lit=.5+.5*open(x,y+.9,z,0,1,0),p:Patron={x:m.at.position.x+c*x+s*z,y:m.at.position.y+y,z:m.at.position.z-s*x+c*z,yaw:a+turn+(r()-.5)*(sit?.3:.9),size:.92+.14*r(),width:.86+.2*r(),kind:floor(r()*8),shirt:floor(r()*3),phase:r()*6.283,lean:0,shade:(1.02-.26*r())*lit,row:0,seated:sit}
    if(m.bays&&sit&&p.phase*97%1<.0125){p.team=[5,5,5,0,1,2][floor(p.phase*31)%6];if(!m.bays.length)m.bays.push({x:0,z:0,people:[]});m.bays[0].people.push(p)}else m.guests?.push(p)}}
+ k.b.dry=m.side<4
  return {root,k,end(){
   const frame=group(root);k.b.into(frame);settle(frame,{open})
   glazing(m.sc as T.Scene,k.rooms as T.Group,m.night,false,'Lounge windows');glazing(m.sc as T.Scene,k.glass as T.Group,m.night,false,'Wind screens',true)
@@ -111,6 +114,9 @@ export type Work={b:Body,glass:T.Object3D,rooms:T.Object3D,print:Print,low:boole
 export type Exit={x:number,w:number,from:number,to:number,name?:string,way?:string}
 type Bank={x0:number,x1:number,y:number,z:number,rows:number,up:number,back:number,blocks:number,aisle?:number,pitch?:number,exits?:Exit[],seat:(x:number,row:number)=>number,full?:number,foot?:number,first?:number,rail?:'tube'|'glass',shade?:number,step?:T.Material,wall?:T.Material}
 // Rows of precast steps in units as long as a block, with a stair at every joint.
+const tone=new T.Color(),hsl={h:0,s:0,l:0}
+const fresh=(c:number,t:number)=>{tone.set(c).getHSL(hsl);return tone.setHSL(hsl.h+.018*(t-.4),min(1,hsl.s*(1.02+.12*t)),hsl.l*(t<.5?.84:1.14)).getHex()}
+const faded=(c:number,t:number)=>{if(habit.low)return c;tone.set(c).getHSL(hsl);return tone.setHSL(hsl.h,hsl.s*(1-.22*habit.age*t),min(.97,hsl.l*(1+.10*habit.age*(t-.3)))).getHex()}
 export function bank(k:Work,o:Bank){
  const {b,low}=k,{y,z,rows,up,back,blocks}=o,w=(o.x1-o.x0)/blocks,aisle=o.aisle??1.2,pitch=o.pitch??.56,full=o.full??.74,foot=o.foot??0,step=o.step??P.precast(),dark=deep()
  const zf=(j:number)=>z-j*back+back/2,ty=(j:number)=>y+j*up,cut=(j:number)=>(o.exits??[]).filter(e=>j>=e.from&&j<=e.to)
@@ -121,20 +127,25 @@ export function bank(k:Work,o:Bank){
  for(let j=0;j<rows;j++)for(let i=0;i<blocks;i++){
   let part:[number,number][]=[[o.x0+i*w+.008,o.x0+(i+1)*w-.008]]
   for(const e of cut(j))part=part.flatMap(([p,q])=>e.x+e.w/2<=p||e.x-e.w/2>=q?[[p,q]]:[[p,e.x-e.w/2],[e.x+e.w/2,q]].filter(([m,n])=>n-m>.05) as [number,number][])
-  const Y=ty(j),Z=zf(j),low_=j?Y-up:Y-.45
+  const Y=ty(j),Z=zf(j),low_=j?Y-up:Y-.45,cast=lot([o.x0+i*w,j,z],1)
+  // Units were cast on different days. One in thirty is newer than the rest.
+  if(!low){const t=1+habit.age*(cast<.035?.12:.13*(cast-.75));b.hue=[t,t,t*.995]}
   for(const [p,q] of part){
    b.quad(step,[p,low_,Z],[q,low_,Z],[q,Y-.018,Z],[p,Y-.018,Z],[1,0,0])
    b.quad(step,[p,Y-.018,Z],[q,Y-.018,Z],[q,Y,Z-.018],[p,Y,Z-.018],[1,0,0])
    b.quad(step,[p,Y,Z-.018],[q,Y,Z-.018],[q,Y,Z-back],[p,Y,Z-back],[1,0,0])
   }
  }
+ b.hue=undefined
  // Seats, and whoever has come.
  const n=floor((w-aisle-.1)/pitch)
  for(let j=o.first??0;j<rows;j++)for(let i=0;i<blocks;i++){
   const c=o.x0+(i+.5)*w;let here=k.r()<full,left=1+floor(k.r()*3)
+  // The works ordered new shells for part of a row, and the maker's colour had moved a little. The sun does the rest.
+  const q=lot([c,j,z],7),from=floor(n*lot([c,j,z],8)*.7),to=q<.07*habit.age+.012?from+3+floor(n*.6*lot([c,j,z],9)):-1
   for(let s=0;s<n;s++){
    const x=c+(s-(n-1)/2)*pitch;if(cut(j).some(e=>abs(x-e.x)<e.w/2+.24))continue
-   const lit=k.open(x,ty(j)+.5,z-j*back,0,1,0)*(o.shade??1);k.seats.push([x,ty(j),z-j*back-.06,0,o.seat(x,j),lit])
+   const lit=k.open(x,ty(j)+.5,z-j*back,0,1,0)*(o.shade??1);k.seats.push([x,ty(j),z-j*back-.06,0,s>=from&&s<to?fresh(o.seat(x,j),q*97%1):faded(o.seat(x,j),lot([x,j,z],3)),lit])
    if(--left<0){left=floor(k.r()*3.2);here=k.r()<full}
    if(here&&(!low||s%2===0))k.person(x,ty(j),z-j*back-.02,true)
   }
@@ -143,17 +154,24 @@ export function bank(k:Work,o:Bank){
  for(let i=0;i<=blocks;i++){
   const inner=i>0&&i<blocks,x=o.x0+i*w+(i===0?aisle/4+.12:i===blocks?-aisle/4-.12:0),W=inner?aisle:aisle/2
   for(let j=0;j<rows;j++){
-   const Y=ty(j),Z=zf(j)
+   const Y=ty(j),Z=zf(j);if(!low){const t=1-habit.age*.42*lot([x,j,Z],4)**2;b.hue=[t,t,t]}
    if(j<rows-1)b.slab(step,x,Y+up/4,Z-back*.75,W,up/2,back/2,'bk',[1,0,0])
    if(!low){b.slab(nosing(),x,Y+.004,Z-.05,W-.06,.012,.055,'bk',[1,0,0]);if(j<rows-1)b.slab(nosing(),x,Y+up/2+.004,Z-back/2-.05,W-.06,.012,.055,'bk',[1,0,0])}
    if(!low&&inner){const f=k.print.face('row'+j,44,32,words(String(j+1),'#d8d4c8','#22303a','700',.8));k.print.board(x-W/2+.16,Y+up/4,Z-back/2+.004,.2,up/2*.8,f)}
   }
+  b.hue=undefined
   if(inner&&!low)for(let j=0;j+2<rows;j+=4){const e=min(rows-1,j+3),A:P3=[x+.06,ty(j),zf(j)-.2],B:P3=[x+.06,ty(e),zf(e)-.2],u=(p:P3,h:number):P3=>[p[0],p[1]+h,p[2]];b.pipe(P.zinc(),[A,u(A,.9),u(along(A,B,.03),.96),u(along(A,B,.97),.96),u(B,.9),B],.022,6);b.pipe(P.zinc(),[u(along(A,B,.01),.5),u(along(A,B,.99),.5)],.014,5)}
  }
  // Front wall with thickness, a coping, and a rail that keeps the front row back.
  const Z=zf(0)+.13,top=y+.34,bays=blocks*2
  for(let i=0;i<bays;i++){const v=(o.x1-o.x0)/bays;b.slab(o.wall??P.concrete(),o.x0+(i+.5)*v,(top+foot)/2,Z,v-.014,top-foot,.2,'b',[1,0,0]);b.slab(P.precast(),o.x0+(i+.5)*v,top+.03,Z,v-.014,.06,.3,'',[1,0,0])}
  fence(b,[o.x0,top+.06,Z],[o.x1,top+.06,Z],.72,o.rail??'tube',low,k.glass)
+ if(!low){
+  // What a day leaves on the front of a stand: marks of water at the joints, a coat or a rug over the rail.
+  b.wall(o.wall??P.concrete(),0,[o.x0,0,Z+.1],[o.x1,0,Z+.1],foot,top,[1,0,0]);for(let i=1;i<bays*2;i++){const x=o.x0+i*(o.x1-o.x0)/bays/2,t=lot([x,foot,Z]);if(t<.6)b.drip(0,[x+.2*(t-.3),top,Z+.1],.14+.4*t,.4+1.6*t*t,.6+.2*t)}
+  {const t=lot([o.x0,o.x1,Z],5);if(o.x1-o.x0>8&&t<.7)tied(b,o.x0+(.2+.55*lot([o.x1,Z,1],6))*(o.x1-o.x0),top+.32,Z+.13,2.4+1.3*t,lot([o.x0,Z,3],7))}
+  for(let i=0,n=round((o.x1-o.x0)/11);i<n;i++){const t=lot([i,o.x0,Z],2),x=o.x0+(i+.15+.7*t)*(o.x1-o.x0)/n;if(t<.35)thrown(b,x,top+.78,Z,.2+.14*lot([i,o.x0,Z],3),[0x34506e,0x8d2f2f,0xd8cfb8,0x3d5a43,0x7d6b4d,0x2a2d31][floor(t*31)%6],t)}
+ }
  for(const e of o.exits??[])exit(k,o,e)
 }
 // A rail on flat posts from a to b. Tubes, or sheets of glass between the posts.
@@ -179,6 +197,8 @@ function exit(k:Work,o:Bank,e:Exit){
   b.quad(P.precast(),at(P0[3],a),at(P0[3],c),at(P0[2],c),at(P0[2],a),[0,0,1]);b.quad(wall,at(P0[0],a),at(P0[0],c),at(P0[3],c),at(P0[3],a),[0,1,0])
   b.pipe(P.zinc(),[[(a+c)/2,y0,z0],[(a+c)/2,y0+.32,z0-.05],[(a+c)/2,y1+.32,z1]],.024,6)
  }
+ // A bin on one side, the extinguisher the fire officer asked for on the other.
+ if(!low){bin(b,r-.36,f+.01,z1-.45);const y=f+.75;b.slab(paint('steel',0xf0efe8),l+.09,y+.98,z1-.7,.012,.24,.24,'l');b.slab(paint('steel',0xb8231f),l+.1,y+.98,z1-.7,.012,.18,.18,'l');extinguisher(b,l+.18,y,z1-.7)}
  // Lintel, its parapet and the number of the block.
  b.slab(wall,e.x,(head+top+.62)/2,z1-.1,e.w,top+.62-head,.2,'',[1,0,0]);b.pipe(P.zinc(),[[l-.08,top+.94,z1-.1],[r+.08,top+.94,z1-.1]],.024,6)
  if(e.name){const s=k.print.face('exit'+e.name,256,72,(c,w,h)=>{c.fillStyle='#1d3f7d';c.fillRect(0,0,w,h);c.fillStyle='#f4f2ea';c.font='700 56px "Barlow Condensed",sans-serif';c.textBaseline='middle';c.textAlign='left';c.fillText(e.name!,14,h*.54);c.font='500 24px "Barlow Condensed",sans-serif';c.fillText('Block',92,h*.34);c.fillText(e.way??'Rows 1–14',92,h*.72);c.textAlign='right';c.font='700 44px sans-serif';c.fillText('⇩',w-12,h*.54)});k.print.board(e.x,(head+top+.5)/2,z1+.006,min(e.w-.3,1.75),.49,s)}
