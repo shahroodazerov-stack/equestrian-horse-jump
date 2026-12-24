@@ -52,6 +52,6 @@ function make(id:string,{way,posts}:Plan,turned:boolean,tall:number):Course{
  })
  g.push(gate(at.at(-1)!,on.at(-1)!,num+1))
  const l=length(route),d=on[0]
- return {id,name:tr`At home, against the clock`,question:'',mode:0,...homeRing,route,g,spawn:[at[0][0]-7*d[0],at[0][1]-7*d[1]],yaw:Math.atan2(d[0],d[1]),len:l,limit:Math.ceil(l/3.9)}
+ return {id,name:tr`Against the clock`,question:'',mode:0,...homeRing,route,g,spawn:[at[0][0]-7*d[0],at[0][1]-7*d[1]],yaw:Math.atan2(d[0],d[1]),len:l,limit:Math.ceil(l/3.9)}
 }
 const corner=2

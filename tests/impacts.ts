@@ -154,7 +154,8 @@ for(const [name,c] of [['school',schooling],['contact',schooling],['c',ring[2]],
   s[0]=500;s[4]=8;s[8]=1;s[14]=turn;s[15]=1<<limb;s[19]=landing?.9:-1
   model.event({tick:500,type:1,index:0,value:8,limb,plane:0,u,v:0},schooling,s)
   const h=model.hits[0]
-  assert(h.kind==='grass'&&h.tick===500&&h.limb===limb)
+  // The practice round is ridden at home, on sand.
+  assert(h.kind==='sand'&&h.tick===500&&h.limb===limb)
   return h
  }
  for(const limb of [0,1,2,3]){

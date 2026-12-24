@@ -6,10 +6,10 @@ import type {Memory,Round,Spot} from '../../../web/career/facts'
 import type {Found,Moment} from '../../../web/career/story'
 import {callOf,nick} from '../names'
 
-// A word up to twelve, digits from there on. Times are always digits, with two
+// A word up to twelve, digits from there on, thousands apart like on every page. Times are always digits, with two
 // places, as they stand on the board.
 const small='none one two three four five six seven eight nine ten eleven twelve'.split(' ')
-export const number=(n:number):string=>Number.isInteger(n)&&n>=0&&n<13?small[n]:String(n).replace(/\B(?=(\d{3})+$)/g,',')
+export const number=(n:number):string=>Number.isInteger(n)&&n>=0&&n<13?small[n]:String(n).replace(/\B(?=(\d{3})+$)/g,'\u00a0')
 const months=['January','February','March','April','May','June','July','August','September','October','November','December']
 export const month=(at:number)=>months[dateOf(weekOf(at),3).month]
 export const place=(id:string)=>places[id]?.city??id

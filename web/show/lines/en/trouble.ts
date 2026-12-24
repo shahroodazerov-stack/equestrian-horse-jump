@@ -8,10 +8,10 @@ export const trouble=[
   // Two words, for the lines where the next fence is already there.
   s1:['Down.'],s2:['Oh, that’s gone.'],s3:['And it’s down.'],s4:['Rail down.'],s5:['Four faults.',{faults:4}],s6:['Eight now.',{faults:8}],s7:['Twelve now.',{faults:12}],s8:['Sixteen.',{faults:16}],s9:['Another one.',{rails:[2,20]}],s10:['And another.',{rails:[3,20]}],s11:['Hit it, down.'],s12:['Oh, no.'],
   s13:['Oh, the oxer.',{kind:'oxer'}],s14:['The vertical’s down.',{kind:'vertical'}],s15:['Back rail.',{kind:'oxer',plane:1}],s16:['Front rail.',{kind:'oxer',plane:0}],s17:['Yep, that’s down.'],s18:['First part’s down.',{elem:1}],s19:['Second part.',{elem:2,parts:2}],s20:['The middle one.',{elem:2,parts:3}],s21:['Last part’s gone.',{elem:3}],
-  s22:['And again.',{rails:[2,20]}],s23:['It’s on the floor.'],s24:['That’s gone as well.',{rails:[2,20]}],s25:['Hit it behind.',{hind:true}],s26:['Hind legs.',{hind:true}],s27:['Hit it in front.',{hind:false}],s28:['Oh, the first one’s down.',{first:true}],s29:['There it goes.'],s30:['Ah, no.',{faults:4}],s31:['{At} is down.'],s32:['{Here:th} one there.',{here:[3,20]}],
+  s22:['And again.',{rails:[2,20]}],s23:['It’s on the floor.'],s24:['That’s gone as well.',{rails:[2,20]}],s25:['Hit it behind.',{hind:true}],s26:['Hind legs.',{hind:true}],s27:['Hit it in front.',{hind:false}],s28:['Oh, the first one’s down.',{first:true}],s29:['There it goes.'],s30:['That’s a rail.',{faults:4}],s31:['{At} is down.'],s32:['{Here:th} one there.',{here:[3,20]}],
   s33:['Down on the way in.',{elem:1}],s34:['Down on the way out.',{is:f=>f.elem===f.parts&&f.parts!>1}],s35:['Twenty.',{faults:20}],s36:['Two down.',{rails:2}],s37:['Three down.',{rails:3}],s38:['{Rails} down now.',{rails:[4,20]}],s39:['Gone behind.',{hind:true}],s40:['Oh dear.',{rails:[3,20]}],
   // With a breath or two of room.
-  a1:['And that’s down. First rail of the round.',{rails:1,faults:4}],
+  a1:['And that’s down, the first rail of the round.',{rails:1,faults:4}],
   a2:['{At} comes down. Four faults.',{faults:4}],
   a3:['Oh, and that’s down. {At}.'],
   a4:['Four faults for {last}.',{faults:4}],
@@ -35,7 +35,7 @@ export const trouble=[
   b4:['Front rail of the oxer.',{kind:'oxer',plane:0}],
   b5:['Front rail at {at}.',{kind:'oxer',plane:0}],
   b6:['The oxer’s down behind.',{kind:'oxer',plane:1,hind:true}],
-  b7:['Didn’t quite make the width. Four more.',{kind:'oxer',plane:1,rails:[2,20]}],
+  b7:['Didn’t quite make the width, so four more.',{kind:'oxer',plane:1,rails:[2,20]}],
   b8:['{Last} has the oxer down.',{kind:'oxer'}],
   c1:['The vertical at {at}, down.',{kind:'vertical',elem:0}],
   c2:['Top rail of the vertical.',{kind:'vertical'}],
@@ -61,7 +61,7 @@ export const trouble=[
   e14:['Another one there. {At}.',{here:[5,40]}],
   e15:['{At} again.',{here:[5,40]}],
   e9:['{Here} now, at this fence.',{here:[3,30]}],
-  e10:['And that’s another one there. That fence.',{here:[5,30],is:f=>f.at===f.worst}],
+  e10:['And that’s another one at that fence.',{here:[5,30],is:f=>f.at===f.worst}],
   f1:['Two down for {last}.',{rails:2}],
   f2:['Eight faults now.',{faults:8}],
   f3:['Second rail, at {at}.',{rails:2}],
@@ -78,7 +78,7 @@ export const trouble=[
   g4:['Just the last hind leg.',{hind:true}],
   g5:['Near hind.',{hind:true,leg:'near'}],
   g6:['Off hind.',{hind:true,leg:'off'}],
-  g8:['Front legs. Down.',{hind:false}],
+  g8:['Front legs, and it’s down.',{hind:false}],
   // A round that has gone. The number is on the board, so the words get short.
   k1:['{Rails} of them now.',{rails:[4,20]},'state'],
   k2:['I’ve lost count. {Faults}, is it.',{rails:[5,20]},'state count!'],
@@ -93,8 +93,8 @@ export const trouble=[
   k11:['{Faults}. {Left} still to go.',{rails:[4,20],left:[3,12]},'state'],
   k13:['No, that’s gone.',{rails:[4,20]}],
   h3:['And that’s the lead gone.',{stage:'jumpoff',leadClear:true,rails:1,faults:4}],
-  h4:['That’s it. That’s the win gone.',{stage:'jumpoff',leadClear:true,rails:1,faults:4,closer:true}],
-  h5:['{Leader} can relax. For now.',{stage:'jumpoff',leadClear:true,rails:1,faults:4}],
+  h4:['And that’s the win gone.',{stage:'jumpoff',leadClear:true,rails:1,faults:4,closer:true}],
+  h5:['{Leader} can relax for now.',{stage:'jumpoff',leadClear:true,rails:1,faults:4}],
   h6:['Rail down, so it’s only for a place now.',{stage:'jumpoff',leadClear:true,rails:1,faults:4}],
   h7:['Quick, but not clear.',{stage:'jumpoff',rails:1,tempo:'quick'}]
  }),
@@ -107,7 +107,7 @@ export const trouble=[
   a5:['Eight faults, just like that.',{pair:2}],
   a6:['One after the other, {ats}.',{pair:[2,4]}],
   a7:['Three down in one line. {Ats}.',{pair:3}],
-  a8:['Three rails. Twelve faults, just in that line.',{pair:3}],
+  a8:['Three rails and twelve faults, just in that line.',{pair:3}],
   a9:['Both parts of the double gone.',{pair:2,is:f=>f.parts===2&&f.elem===2&&f.ats===`${f.num}A + ${f.num}B`}],
   a10:['{Pair} rails in that line.',{pair:[2,5]}],
   s1:['{Ats} down.',{pair:1}],
@@ -125,7 +125,7 @@ export const trouble=[
   b20:['Make that {faults}. {Ats} fell.',{pair:1,faults:[8,40]}],
   b1:['{Ats} came down on the way through.',{pair:1}],
   b2:['One down back there, at {ats}.',{pair:1}],
-  b3:['Rail down at {ats}, clear since.',{pair:1,fell:false}],
+  b3:['Rail down at {ats}, clear since then.',{pair:1,fell:false}],
   b4:['{Ats}, that’s the one that’s down.',{pair:1,fell:false}],
   b5:['It fell behind them. {Ats}.',{pair:1,fell:false}],
   b6:['{Faults} faults, just {ats}.',{pair:1,fell:false,is:f=>f.faults===4}],
@@ -133,14 +133,14 @@ export const trouble=[
   b8:['First part of the double down, second part fine.',{pair:1,fell:false,parts:2,elem:2,is:f=>f.ats===`${f.num}A`}],
   b9:['Yeah, {ats} is on the ground.',{pair:1}],
   b10:['Four at {ats}. The rest of the line’s still up.',{pair:1,fell:false}],
-  b12:['No clear round. {Ats}.',{pair:1,fell:false,rails:1}],
+  b12:['So no clear round, {ats} is down.',{pair:1,fell:false,rails:1}],
   b13:['Just the one down in that line, {ats}.',{pair:1,fell:false}],
   b14:['{Ats} fell. {Last} probably didn’t even hear it.',{pair:1,fell:false}]
  }),
  ...expert('why',{
   // Balance lost in the turn.
   t1:['Bit too quick round that corner, and then there was nothing left at the fence.',{...down,why:'turn',tempo:['quick','even'],turn:[60,300]},'turn'],
-  t2:['It’s the turn, isn’t it. Not really the fence.',{...down,why:'turn',turn:[60,300]},'turn'],
+  t2:['It’s the turn more than the fence, isn’t it.',{...down,why:'turn',turn:[60,300]},'turn'],
   t3:['{He} came out of that turn on the forehand, and you can’t really jump from there.',{...down,why:'turn',turn:[60,300]},'turn'],
   t4:['Came round on {his} inside shoulder and never got the hind legs up.',{...down,why:'turn',hind:true,turn:[60,300]},'turn'],
   t5:['Yeah, only a stride or two straight to that. Not a lot.',{...down,why:'turn',straight:[2,7],turn:[60,300]},'turn'],
@@ -154,14 +154,14 @@ export const trouble=[
   t13:['If {she} just go{es} a bit wider there, I think that stays up.',{...down,why:'turn',radius:[0,10.5],turn:[60,300]},'turn'],
   t14:['Have a look at the turn when they show it again. That’s where it was.',{...down,why:'turn',turn:[60,300]},'turn'],
   t15:['{He} was just a bit off balance.',{...down,why:['turn','balance']},'balance'],
-  t16:['In quick, out slow, that turn. Shame.',{...down,why:'turn',turn:[60,300]},'turn'],
+  t16:['{She} went into that turn quick and came out slow.',{...down,why:'turn',turn:[60,300]},'turn'],
   // Out of balance without a turn to blame.
-  b1:['{He} was running a bit there. Too flat.',{...down,why:['balance','turn'],tempo:'quick'},'run'],
+  b1:['{He} was running a bit there and got too flat.',{...down,why:['balance','turn'],tempo:'quick'},'run'],
   b2:['Too much on the forehand.',{...down,why:['balance','turn']},'forehand'],
   b3:['Yeah, flat. The canter had gone a bit flat before that.',{...down,why:['balance','turn'],kind:'vertical'},'flat'],
   b4:['{She} need{s} to sit up a bit sooner there.',{...down,why:['balance','turn'],stage:'first'},'sit'],
   b5:['Too long and low to a vertical.',{...down,why:['balance','turn'],kind:'vertical'},'flat'],
-  b6:['It was wrong three strides out, really. Bit unbalanced.',{...down,why:'balance'},'balance'],
+  b6:['It was wrong three strides out, really, {he} was a bit unbalanced.',{...down,why:'balance'},'balance'],
   b7:['{He\'s} got strong, and {she\'s} pulling now.',{...down,why:['balance','turn'],tempo:'quick',rails:[1,9]},'strong'],
   b8:['No time to get {him} back in between those two.',{...down,why:'balance',strides:[1,3]},'balance'],
   b9:['Landed a bit all over the place after the first part, and there’s the second.',{...down,why:'balance',elem:2,is:f=>f.pair===1||f.rails===1},'balance'],
@@ -170,16 +170,16 @@ export const trouble=[
   // The aid came too soon.
   e1:['{She} asked a stride too soon there.',{...down,why:'early'},'early'],
   e2:['Leg on too early, and then {he\'s} got nothing left at the fence.',{...down,why:'early'},'early'],
-  e3:['That’s the rider, that one. Asked too early.',{...down,why:'early'},'early'],
+  e3:['That one’s the rider, asking too early.',{...down,why:'early'},'early'],
   e4:['Just couldn’t wait. The horse was still a stride away.',{...down,why:'early'},'early'],
-  e5:['Not the horse’s fault, that. {She} went too early.',{...down,why:'early'},'early'],
+  e5:['That’s not the horse’s fault, {she} went too early.',{...down,why:'early'},'early'],
   e6:['Distance was fine, but {she} asked too soon.',{...down,why:'early'},'early'],
   e8:['Bit early with the leg, bit flat, down it comes.',{...down,why:'early'},'early'],
-  e9:['{He} wasn’t sure what {she} wanted there. Leg came too soon.',{...down,why:'early'},'early'],
-  e10:['Too early. Just wait one more.',{...down,why:'early'},'early'],
+  e9:['The leg came too soon there and {he} wasn’t sure what {she} wanted.',{...down,why:'early'},'early'],
+  e10:['That’s too early, {she} could wait one more.',{...down,why:'early'},'early'],
   e11:['Hurried {him} at the bottom of the fence and {he\'s} left a leg.',{...down,why:'early',hind:true},'early'],
   e12:['It was all fine and then {she} moved.',{...down,why:'early',balanced:true},'early'],
-  e13:['{She} saw it, and {she} went. Bit too soon.',{...down,why:'early'},'early'],
+  e13:['{She} saw it and went a bit too soon.',{...down,why:'early'},'early'],
   // Not enough canter for the width.
   s1:['Not enough canter for that. {He} was always going to land on the back rail.',{...down,why:'slow',plane:1},'slow'],
   s2:['Too slow to that oxer.',{...down,why:'slow'},'slow'],
@@ -190,19 +190,19 @@ export const trouble=[
   s8:['Bit more pace and it’s fine.',{...down,why:'slow',plane:1},'slow'],
   s9:['There’s just not enough canter today.',{...down,why:'slow',rails:[2,9]},'slow'],
   // The distance itself, once the rides can say it.
-  d1:['Too deep. Got right underneath it.',{...down,why:'deep'},'spot'],
+  d1:['Too deep, {he} got right underneath it.',{...down,why:'deep'},'spot'],
   d2:['Got too close, and {he} couldn’t get {his} front legs out of the way.',{...down,why:'deep',hind:false},'spot'],
-  l1:['Too far off it. {He} tried.',{...down,why:'long'},'spot'],
+  l1:['{He} tried, but it was too far off.',{...down,why:'long'},'spot'],
   l2:['Long one, that, and the hind legs never got there.',{...down,why:'long',hind:true},'spot'],
   l3:['Oh, that was miles off.',{...down,why:'long'},'spot'],
   f1:['Much too fast to that.',{...down,why:'fast'},'fast'],
   w1:['{He\'s} just tired, I think.',{...down,why:'tired'},'tired'],
-  n1:['{He} was looking at something there. Not the fence.',{...down,why:'sight'},'sight'],
+  n1:['{He} was looking at something there, and it wasn’t the fence.',{...down,why:'sight'},'sight'],
   // No single reason was measured.
   x1:['Don’t know. I thought {she} rode that well, actually.',{...down,balanced:true,is:f=>f.why===undefined},'none'],
-  x2:['Nothing wrong with that. Just left a hind leg.',{...down,balanced:true,hind:true,is:f=>f.why===undefined},'none'],
+  x2:['There’s nothing wrong with that, {he} just left a hind leg.',{...down,balanced:true,hind:true,is:f=>f.why===undefined},'none'],
   x3:['That’s unlucky.',{...down,is:f=>f.why===undefined},'none'],
-  x4:['{He} just rubbed it. It didn’t need much.',{...down,is:f=>f.why===undefined},'none'],
+  x4:['{He} just rubbed it, it didn’t need much.',{...down,is:f=>f.why===undefined},'none'],
   x5:['Bit of a cheap one, that.',{...down,balanced:true,is:f=>f.why===undefined},'none'],
   // Whatever the cause.
   z1:['Just the hind legs again.',{...down,hind:true,rails:[2,20]},'hind'],
@@ -211,23 +211,23 @@ export const trouble=[
   z6:['Never mind. Next one.',{...down,left:[2,14]},'look'],
   z7:['Forget it, ride the next one.',{...down,rails:1,left:[2,14]},'look'],
   z8:['Oh, that’s annoying.',{...down,rails:1},'feel'],
-  z9:['That’s two. {She} can just give {him} a nice round now.',{...down,rails:2,left:[2,10]},'care'],
-  z10:['I might pull up here, you know. Save {him} for tomorrow.',{...down,rails:[4,12],stage:'first'},'care'],
+  z9:['That’s two. {She} can just give {him} an easy round now.',{...down,rails:2,left:[2,10]},'care'],
+  z10:['I might pull up here, you know, and save {him} for tomorrow.',{...down,rails:[4,12],stage:'first'},'care'],
   z11:['{He\'s} hit a few now. I’d be a bit worried about {him}.',{...down,rails:[3,12]},'care'],
   z12:['Everybody’s having trouble at {at}.',{...down,here:[4,30]},'fence'],
   z13:['{Here} times now. I’d come from further out to that.',{...down,here:[4,30],turn:[60,300]},'fence'],
-  z14:['It’s where it is, that fence. Right off the turn.',{...down,here:[4,30],turn:[60,300]},'fence stands!'],
+  z14:['That fence is hard because it comes right off the turn.',{...down,here:[4,30],turn:[60,300]},'fence stands!'],
   // A round that has gone. Nobody who has ridden explains the sixth rail.
   k1:['We’ve all had a round like this.',{...down,rails:[4,20]},'sore',2],
   k2:['I don’t know what to say, really.',{...down,rails:[4,20]},'sore',2],
   k3:['Not much fun, this, for either of them.',{...down,rails:[5,20],left:[1,14]},'sore',2],
-  k4:['Leg on. Look up. Come on.',{...down,rails:[4,20],left:[2,14]},'mend',2],
+  k4:['Leg on, look up, come on.',{...down,rails:[4,20],left:[2,14]},'mend',2],
   k5:['Just get a good canter and get {him} home.',{...down,rails:[4,20],left:[2,14]},'mend',2],
   k6:['One at a time now.',{...down,rails:[4,20],left:[2,14]},'mend',2],
-  k7:['I’d go wide everywhere now. Take the pressure off.',{...down,rails:[4,20],left:[2,14]},'mend',2],
-  k8:['{He} has not stopped once, mind you. Good horse.',{...down,rails:[4,20],stops:0},'kind',2],
+  k7:['I’d go wide everywhere now and take the pressure off.',{...down,rails:[4,20],left:[2,14]},'mend',2],
+  k8:['Good horse, mind you, {he} has not stopped once.',{...down,rails:[4,20],stops:0},'kind',2],
   k9:['It’s not {his} fault.',{...down,rails:[4,20]},'kind',2],
-  k10:['{She} could put a hand up here. Nobody would mind.',{...down,rails:[5,20],left:[3,14],stage:'first'},'care',2],
+  k10:['{She} could put a hand up here and nobody would mind.',{...down,rails:[5,20],left:[3,14],stage:'first'},'care',2],
   k11:['Something small tomorrow, I think.',{...down,rails:[4,20]},'care',2],
   k12:['Yeah. No.',{...down,rails:[4,20],left:[3,14]},'hush!',2],
   // The same fence, again and again.
@@ -235,69 +235,69 @@ export const trouble=[
   y2:['They’ve all walked it, they’ve all seen it, and it’s still coming down.',{...down,here:[6,40]},'fence',2],
   y3:['I’ve run out of things to say about {at}.',{...down,here:[9,40],turn:[60,300],hind:true},'fence',2.5],
   y4:['If I still had to go I’d be thinking about {at}, I can tell you.',{...down,here:[5,40],togo:[2,40]},'fence',2],
-  y5:['{Here} at one fence. That’s a lot.',{...down,here:[7,40]},'fence',2],
+  y5:['{Here} at one fence, that’s a lot.',{...down,here:[7,40]},'fence',2],
   y6:['And they all know about it by now. {At}.',{...down,here:[8,40]},'fence',2],
   y7:['Same again.',{...down,here:[6,40]},'fence',2],
   y8:['It’s in an awkward place, that one, right after the turn.',{...down,here:[6,40],turn:[90,300]},'fence',2],
   z15:['Oh, what a shame. It was really good up to there.',{...down,rails:1,faults:4,done:[8,20]},'feel'],
   // It was touched and it stayed.
-  r1:['Lucky. {He} was a bit unbalanced there.',{...lucky,why:['turn','balance']},'luck'],
+  r1:['Lucky, because {he} was a bit unbalanced there.',{...lucky,why:['turn','balance']},'luck'],
   r2:['Nearly. That was the turn again, {he} was leaning.',{...lucky,why:'turn',turn:[60,300]},'turn'],
   r3:['Leg a bit early there, and {he\'s} helped {her} out.',{...lucky,why:'early'},'early'],
-  r4:['Slow down a bit. That was nearly down.',{...lucky,tempo:'quick'},'pull'],
-  r5:['{He\'ll} have felt that. Might jump the next one higher.',{...lucky,rubs:1},'rap'],
+  r4:['That was nearly down, {she} want{s} to slow down a bit.',{...lucky,tempo:'quick'},'pull'],
+  r5:['{He\'ll} have felt that and might jump the next one higher.',{...lucky,rubs:1},'rap'],
   r6:['Hind foot, that was.',{...lucky,hind:true},'hind'],
   r8:['The back rail. Could do with a bit more canter.',{...lucky,plane:1,why:'slow'},'slow'],
-  r9:['{Rubs} touches now. {He\'s} getting closer.',{...lucky,rubs:[2,9]},'luck'],
+  r9:['{Rubs} touches now, {he\'s} getting closer.',{...lucky,rubs:[2,9]},'luck'],
   r10:['You’re allowed one of those.',{...lucky,rubs:1},'luck'],
   r11:['Ooh, I’ll take that.',{...lucky},'luck'],
   r13:['Bit flat, that. {She} need{s} to sit {him} up now.',{...lucky,balanced:false,kind:'vertical'},'flat'],
   // A refusal.
   q1:['Too slow. {He} couldn’t have jumped it from there.',{stops:[1,2],stopWhy:'pace'},'stop'],
   q2:['Yeah, there was no way of jumping that.',{stops:[1,2],stopWhy:'request'},'stop'],
-  q3:['Nobody told {him} to jump. {She} just sat there.',{stops:[1,2],stopWhy:'request'},'stop'],
-  q4:['Crooked to it. {He} was looking at the wing.',{stops:[1,2],stopWhy:'line'},'stop'],
+  q3:['Nobody told {him} to jump, {she} just sat there.',{stops:[1,2],stopWhy:'request'},'stop'],
+  q4:['It was crooked, {he} was looking at the wing.',{stops:[1,2],stopWhy:'line'},'stop'],
   q5:['Too much of an angle, that.',{stops:[1,2],stopWhy:'angle'},'stop'],
-  q6:['I don’t think that’s naughty. {He} couldn’t do anything else.',{stops:[1,2],stopWhy:['request','pace']},'stop'],
-  q7:['No leg there. {He} needed some.',{stops:[1,2],stopWhy:'request'},'stop']
+  q6:['I don’t think that’s naughty, {he} couldn’t do anything else.',{stops:[1,2],stopWhy:['request','pace']},'stop'],
+  q7:['{He} needed some leg there and didn’t get it.',{stops:[1,2],stopWhy:'request'},'stop']
  }),
  ...caller('rub',{
-  s1:['Touched it.'],s2:['It stays.'],s3:['Rubbed it.'],s4:['Hit it. Still up.'],s5:['Rattled that.'],s6:['Up, just.'],s7:['Ooh, stay there.'],s8:['Got away with it.'],s9:['Ooh. Up.'],s10:['Still there.'],s11:['It held.'],s12:['Just a touch.'],s13:['Back rail, stays.',{plane:1,kind:'oxer'}],s14:['Touched it behind.',{hind:true}],
+  s1:['Touched it.'],s2:['It stays.'],s3:['Rubbed it.'],s4:['Hit it. Still up.'],s5:['Rattled that.'],s6:['Just stays up.'],s7:['Ooh, stay there.'],s8:['Got away with it.'],s9:['Ooh. Up.'],s10:['Still there.'],s11:['It held.'],s12:['Just a touch.'],s13:['Back rail, stays.',{plane:1,kind:'oxer'}],s14:['Touched it behind.',{hind:true}],
   a1:['That rattled, but it’s still there.'],
-  a2:['Knock at {at}. It stays.'],
+  a2:['Knock at {at}, and it stays.'],
   a4:['Did that go? No.'],
   a6:['Hind foot on the rail, and it stays up.',{hind:true}],
-  a7:['You could hear that one. It’s up.'],
+  a7:['You could hear that one, but it’s up.'],
   a8:['Rubbed it behind, and it’s fine.',{hind:true}],
   a9:['Bit of luck at {at}.'],
   a10:['Hit the oxer, and it stays.',{kind:'oxer'}],
   a11:['Ooh. Still clear. Just.',{clean:true,done:[4,20]}],
-  a12:['Touched another one. Stays up.',{rubs:[2,9]}],
+  a12:['Touched another one and it stays up.',{rubs:[2,9]}],
   a13:['{Rubs} times {he\'s} touched one now, and they’re all still up.',{rubs:[2,9],rails:0}],
   a14:['{Before} riders have had that down. {Last} just touches it.',{before:[3,30],elem:0}],
   a15:['Hit {at}, and it’s stayed.'],
-  a16:['I thought that was gone. It’s not.'],
+  a16:['I really thought that was gone.'],
   a18:['Through the double, with a bit of a rattle.',{parts:2,elem:2,is:f=>f.combo===true}],
-  a19:['Touched the last. It stays.',{final:true}],
+  a19:['Touched the last, and it stays.',{final:true}],
   a20:['Oh, that moved. Still up.']
  }),
  ...caller('wet',{
   a1:['A foot in the water.'],a2:['In the water. Four.',{faults:4}],a3:['Oh, splash.'],a4:['Not far enough.'],
-  a5:['Flag’s up at the water. Four faults.'],
+  a5:['Flag’s up at the water, so four faults.'],
   a6:['Foot on the tape. Four faults.'],
   a7:['{Horse} landed short there, and the flag’s up.'],
   a8:['And another one in the water.',{waterN:[1,40]}]
  }),
  ...expert('foot',{
   a1:['They’ll have found a mark on the tape.'],
-  a2:['I couldn’t see it from here. The judge has.'],
-  a3:['Four faults for that. It’s so annoying, the water.'],
+  a2:['I couldn’t see it from here, but the judge did.'],
+  a3:['Four faults for that, it’s so annoying, the water.'],
   a4:['Needed more canter to that.',{tempo:'slow'}],
   a5:['Took off too early, so {he} was never going to make it.',{why:'early'}],
   a6:['Just one foot, I think.'],
   a7:['Bit more pace to it and {he\'s} fine.',{tempo:['even','slow']}],
   a8:['Hasn’t touched a rail, and then the water. Oh dear.',{faults:4,rubs:0}],
-  a9:['Same as the others. Not enough canter.',{waterN:[2,40],tempo:'slow'}]
+  a9:['Same as the others, not enough canter.',{waterN:[2,40],tempo:'slow'}]
  }),
  ...caller('stop',{
   a1:['Oh, {he\'s} stopped.'],a2:['Stop at {nat}.'],a3:['{Horse} says no.'],a4:['No. No, {he} won’t go.'],a5:['Refusal. Four faults.'],a6:['Stopped at {nat}. Clock’s still running.'],
@@ -308,14 +308,14 @@ export const trouble=[
   a1:['{Last} comes round again.',{stops:1}],a2:['And the clock’s still running.',{stops:1}],a3:['Back to {nat}. {Faults} faults already.',{stops:1}],a4:['They have to go back to the first part of the combination.',{stops:1,nelem:1,nshape:['double','treble']}],a5:['One more stop and that’s it.',{stops:1}],a6:['Second try at {nat}.',{stops:1}],a7:['So, round again.',{stops:1}],a8:['Four for the stop, and it’s costing time as well.',{stops:1,faults:4}]
  }),
  ...expert('back',{
-  b1:['Just come straight back round, leg on.',{stops:1}],b2:['Get a proper canter first. Don’t turn in too short.',{stops:1}],b3:['Give {him} a good ride to it this time.',{stops:1}],b4:['Take a second, then go again.',{stops:1}],b5:['Come on, leg, and keep it on.',{stops:1}],b6:['{He\'ll} jump it this time, I think.',{stops:1}]
+  b1:['Just come straight back round, leg on.',{stops:1}],b2:['Get a proper canter first and don’t turn in too short.',{stops:1}],b3:['Give {him} a good ride to it this time.',{stops:1}],b4:['Take a second, then go again.',{stops:1}],b5:['Come on, leg, and keep it on.',{stops:1}],b6:['{He\'ll} jump it this time, I think.',{stops:1}]
  }),
  // --- Kinds that come with the new rides -----------------------------------------
  ...caller('deep',{
   a1:['Deep.'],a2:['Right underneath it.'],a3:['Close to that one, but over.',{fell:false}],a4:['Bit deep, but it’s fine.',{fell:false}]
  }),
  ...expert('deep',{
-  b1:['Got a bit close there.'],b2:['Clever horse. Got {himself} out of that.',{fell:false,touched:false}],b3:['Too close, and {he\'s} sorted it out for {her}.',{fell:false,saved:true}],b4:['Bit deep. Safe enough, though.',{fell:false}]
+  b1:['Got a bit close there.'],b2:['Clever horse, {he} got {himself} out of that.',{fell:false,touched:false}],b3:['Too close, and {he\'s} sorted it out for {her}.',{fell:false,saved:true}],b4:['Bit deep, but safe enough.',{fell:false}]
  }),
  ...caller('long',{
   a1:['Off a long one.'],a2:['Whoa, long.'],a3:['Long way off that.'],a4:['Stood right off that one.',{fell:false}]
@@ -324,13 +324,13 @@ export const trouble=[
   b1:['Brave.',{fell:false}],b2:['From there? And clear. Wow.',{fell:false,touched:false}],b3:['Long one, and {he} just went with {her}.',{fell:false}],b4:['Don’t want to do that again at the next.',{fell:false}],b5:['{He\'s} saved {her} there.',{fell:false,saved:true}]
  }),
  ...caller('stumble',{
-  a1:['Stumble.'],a2:['Pecks a bit on landing.',{ago:[0,1.5]}],a3:['Oh, nearly down there.',{force:[.6,1]}],a4:['{Horse} trips.'],a5:['On {his} nose. And up again.',{force:[.7,1]}],a6:['Oh, careful. {Last} is still on.',{force:[.5,1]}]
+  a1:['Stumble.'],a2:['Pecks a bit on landing.',{ago:[0,1.5]}],a3:['Oh, nearly down there.',{force:[.6,1]}],a4:['{Horse} trips.'],a5:['On {his} nose, and up again.',{force:[.7,1]}],a6:['Oh, careful. {Last} is still on.',{force:[.5,1]}]
  }),
  ...expert('stumble',{
   b1:['Just give {him} the rein, let {him} find {his} feet.'],b2:['Sat that really well.',{force:[.5,1]}]
  }),
  ...caller('slip',{
-  a1:['Slips in the turn.'],a2:['Ooh, lost a foot there.'],a3:['Bit of a slip.'],a4:['Hind end went for a second. {He\'s} all right.',{force:[.4,1]}]
+  a1:['Slips in the turn.'],a2:['Ooh, lost a foot there.'],a3:['Bit of a slip.'],a4:['Hind end went for a second, but {he\'s} all right.',{force:[.4,1]}]
  }),
  ...expert('slip',{
   b1:['I wonder what studs {he\'s} got in today.',{sand:false,indoor:false}],b2:['{He\'ll} be a bit careful in the next turn now.']
@@ -339,7 +339,7 @@ export const trouble=[
   a1:['Oh, jumps sideways.'],a2:['Didn’t like something there.'],a3:['{Horse} has seen something.'],a4:['Shies to the {side}.'],a5:['{Last} did well to sit that.',{force:[.5,1]}]
  }),
  ...expert('spook',{
-  b1:['There’s nothing there. Leg on.'],b2:['Bit fresh, isn’t {he}.']
+  b1:['There’s nothing there, just put your leg on.'],b2:['Bit fresh, isn’t {he}.']
  }),
  ...caller('look',{
   a1:['{He\'s} having a look.'],a2:['Ears right up.'],a3:['{Horse} isn’t sure about that.'],a4:['Not sure about this one.']
@@ -360,12 +360,12 @@ export const trouble=[
  ...caller('unseated',{
   a1:['Nearly off.'],a2:['{Last} is right up {his} neck.',{force:[.5,1]}],a3:['Hanging on there.'],a4:['Oh. No, still on.']
  }),
- ...expert('unseated',{b1:['Hold on. Hold the mane.'],b2:['How {is} {she} still on.']}),
+ ...expert('unseated',{b1:['Hold on to the mane.'],b2:['How {is} {she} still on.']}),
  ...caller('fall',{
-  a1:['Oh, {last} is off.'],a2:['{Last} is off. The horse is fine.',{cause:'rider'}],a3:['Oh, that’s a fall.'],a4:['A fall. Let’s just give them a moment.']
+  a1:['Oh, {last} is off.'],a2:['{Last} is off. The horse is fine.',{cause:'rider'}],a3:['Oh, that’s a fall.'],a4:['A fall, so let’s give them a moment.']
  }),
  ...caller('buck',{a1:['A buck.'],a2:['{Horse} is enjoying that.'],a3:['Big buck, that.'],a4:['Oh, hello.']}),
  ...expert('buck',{b1:['Just sit still.'],b2:['Pleased with {himself}, isn’t {he}.']}),
  ...caller('empty',{a1:['{Horse} is getting tired.'],a2:['Looking tired now.'],a3:['Running out of puff.']}),
- ...expert('empty',{b1:['There’s nothing left. Just help {him} home.'],b2:['You can see the canter going, {he\'s} tired.'],b3:['Look after {him} now.']})
+ ...expert('empty',{b1:['There’s nothing left, just help {him} home.'],b2:['You can see the canter going, {he\'s} tired.'],b3:['Look after {him} now.']})
 ]

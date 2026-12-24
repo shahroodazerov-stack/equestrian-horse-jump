@@ -69,6 +69,7 @@ export class Rider{
  longer=0                        // notches of longer reins that he rides with, from version 26 on
  private skip=''                 // what he will leave out
  private asked=-1;private askAt=0
+ private counted=0;private beat=0 // strides since the last landing, with a part of one
  private landed=-1e9;private air=false
  private way?:{path:P[],j:number}// around again after a stop
  private stopped=0;private back=-1
@@ -127,6 +128,8 @@ export class Rider{
   // Down on the ground again
   if(this.air&&s[19]<0)this.landed=tick
   this.air=s[19]>=0
+  if(this.air)this.counted=0;else if(s[7]<this.beat-.4)this.counted+=1
+  this.beat=s[7]
   // Stopped: around again
   if(s[28]!==this.stopped){this.stopped=s[28];this.back=tick;this.new(s[24])}
   if(this.back>=0){
@@ -163,7 +166,10 @@ export class Rider{
    this.idea.turn=this.lead(s,o,path,nearest(path,s[1],s[2],this.way?.j??this.j,this.way?14:20),this.drift)
    this.man.ride(s,m,this.idea,this.soon)
    // Longer reins once he is under way: more ground in every stride, and less of the horse in the turns.
-   if(s[St.Rein]>-this.longer&&this.landed>0&&s[19]<0&&tick%40===0)m[5]|=512
+   // Who has been told five strides or seven sets them on the way to the line, the long ones when
+   // the turn is behind him.
+   const told=this.told?.(s[24])??this.told?.(s[24]+1),round=[4,10,16].some(k=>Math.abs(w.turn[Math.min(this.j+k,w.turn.length-1)]||0)>.05),reins=told?told<6&&!round?-2:told>6?1:0:-this.longer
+   if(this.landed>0&&s[19]<0&&tick%30===0)m[5]|=s[St.Rein]>reins?512:told&&s[St.Rein]<reins?256:0
    this.fingers?.through(s,m,c.mode===2)
    return m
   }
@@ -190,8 +196,12 @@ export class Rider{
   let still=false
   if(!skill.dull&&strides>=0&&strides<=6.5&&s[19]<0&&o[20]===q.i&&o[0]>=this.landed){
    // If he is getting quicker already, the strides to come are longer than this one.
-   const n=Math.max(.9,strides-.3),miss=(this.sight(o)-(this.soon-this.pace)/Math.max(1,o[10])*n*.7)/stride
+   const told=this.told?.(q.i),n=Math.max(.9,strides-.3)
+   // Told how many it shall be, he counts, and does not take the spot that is nearest.
+   const seen=told?clip((o[St.Left]-Math.max(.5,told-this.counted))*stride,-6,6):this.sight(o)
+   const miss=(seen-(this.soon-this.pace)/Math.max(1,o[10])*n*.7)/stride
    speed=clip(this.soon*(1+gain*miss/n),slowest,quickest)
+   if(told&&strides>1.2)gather=clip(gather-.22*miss,0,1)
    // From too far off he sits still and waits for one more.
    if(strides<1.35)still=this.sight(o)>(q.g.k===2?.6:.9)
   }else if(q.bend<25&&q.gap<31&&s[19]<0&&!skill.dull){

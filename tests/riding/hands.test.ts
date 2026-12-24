@@ -73,4 +73,13 @@ check('keys and a controller are the same aids',()=>{
  // Back to the trot takes a deep seat and both reins for a second.
  const b=new Body();let trot=0;for(let i=0;i<200;i++)if(b.read(at,held('down','collect'),0,noPad())[5]&2)trot++;assert.equal(trot,1)
 })
+check('on the keys the outside rein holds him in the turn and does not pull him out of it',()=>{
+ const at={help:{eye:0,takeOff:false,balance:false,seat:false} as const,target:3,air:false,country:false,own:true},held=(...k:string[])=>(q:string)=>k.includes(q)?1000:undefined
+ const hands=(look:number,...k:string[])=>{const m=new Body().read(at,held(...k),look,noPad());return [m[3]-m[2]/2,m[3]+m[2]/2]}
+ const [left,right]=hands(1,'short');assert.ok(left>.35&&left<.5&&right>.2&&right<left,`outside ${left}, inside ${right}`)
+ assert.deepEqual(hands(-1,'long').reverse(),[left,right],'the same on the other side')
+ assert.ok(hands(0,'short')[0]>.9&&hands(0,'short')[1]===0,'Straight on it is the whole hand');assert.ok(hands(1,'long')[1]>.9&&hands(1,'long')[0]===0,'and so is the inside one')
+ assert.deepEqual(hands(1,'collect'),hands(0,'collect'),'A half-halt stays a half-halt in the turn')
+ const b=new Body();b.read(at,held('short'),1,noPad());let soft=0;for(let i=0;i<30;i++){const m=b.read(at,held('short'),0,noPad());if(m[3]-m[2]/2<.8)soft++}assert.ok(soft>=30,'A look that is let go for a moment changes nothing in the hand')
+})
 console.log(done+' checks of the aids passed')

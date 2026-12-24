@@ -16,7 +16,7 @@ export const isFirstClass=(c:Course)=>c.id===firstClass().id&&c.circuit?.site===
 // Who falls where is drawn from the number at the end, as in every class. This
 // one was picked, because it lets a round with one rail be placed fourth.
 export const starters=(level:number,season=19)=>field(firstClass(),0,season,undefined,level).slice(-11)
-export const atShow=(c:Course)=>!!(c.circuit||c.entry)&&(c.mode===0||c.mode===3)
+export const atShow=(c:Course)=>!c.home&&!!(c.circuit||c.entry)&&(c.mode===0||c.mode===3)
 // Clear rounds at a show, each course once. A best result keeps ten thousand for
 // each fault, and its name begins with that of the course.
 const shows=/^(masters|gp|bars)\d/

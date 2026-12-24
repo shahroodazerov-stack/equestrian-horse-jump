@@ -33,7 +33,7 @@ import {didOnce,isNew} from '../known'
 import {yard,type Aim,type Frame,type Guest,type Way,type Yard} from './play'
 import {nextLine} from './next'
 import {waysOf} from './ways'
-import {besides,bodyIn,dressed,firstLine,lifeIn,moodOf,papersIn,spent,stalls,store,type Stall,type Stalls} from './stalls'
+import {home as fromRide,warmOf,besides,bodyIn,dressed,firstLine,lifeIn,moodOf,papersIn,spent,stalls,store,type Stall,type Stalls} from './stalls'
 import {rosettesName} from '../../../content/yard/rosettes'
 import {hourOf} from '../barn/hour'
 import {backFrom,loose,pin,rosettesOf,warmLeg} from '../won'
@@ -44,7 +44,7 @@ let made:Yard|undefined,turn=0,from='home',mode:Mode='box',at=0,all:Stalls,now:L
 let hands:Input|undefined,pointed:Aim|undefined,showing=false,running=false,steer:typeof input.steerCam|undefined,acts:typeof input.action|undefined,timers:number[]=[],hear:Ears|undefined,told=new Set<string>(),field:1|2=1
 const stall=():Stall=>all.list[at],life=()=>now!
 // The pages that have the barn behind them, and what they want of it.
-const rooms=['yard','yard-week','yard-stud','yard-letters','yard-won'],inRoom=()=>rooms.includes(app.screen)
+const rooms=['yard','yard-week','yard-stud','yard-letters','yard-won','yard-riding'],inRoom=()=>rooms.includes(app.screen)
 type Under={frame:Frame,guest?:()=>Omit<Guest,'hour'|'week'|'beside'>}
 let under:Under|undefined
 const later=(ms:number,f:()=>void)=>{const t=turn;timers.push(window.setTimeout(()=>{if(t===turn&&inRoom())f()},ms))}
@@ -101,7 +101,7 @@ async function build(mine:number){
   made=got;step_('in')
  }catch(error){console.error(error);light();document.body.classList.remove('yard-far');if(mine===turn)toast(tr`The picture of the yard could not be loaded.`)}
 }
-const guest=()=>{const s=stall(),l=now;return {look:looks(s),mood:l?moodOf(l,all.at):{manner:{} as never,seed:1,lively:.5},slate:slate(),away:!l,dirt:l?.body.dirt??0,shine:l?.body.shine??50,weight:l?.body.weight??50,body:bodyIn(s,all.saved),beside:besides(all,at,looks),week:hour()[1],hour:hour()[0],...monday()}}
+const guest=()=>{const s=stall(),l=now;return {look:looks(s),mood:l?moodOf(l,all.at):{manner:{} as never,seed:1,lively:.5},slate:slate(),away:!l,dirt:l?.body.dirt??0,shine:l?.body.shine??50,weight:l?.body.weight??50,body:bodyIn(s,all.saved),beside:besides(all,at,looks),week:hour()[1],hour:hour()[0],hot:warmOf(s.horse),...monday()}}
 // What a career horse has brought home, and what of it nobody has put away yet.
 const own=()=>all.saved?app.disk.career:undefined
 function monday(){const s=stall(),c=own();if(!c||!now)return {};const won=rosettesOf(c,s.horse);return {won,fresh:loose(won,now,all.at,c,s.horse),back:backFrom(c.state,s.horse,now,all.at),warm:warmLeg(now,all.at)}}
@@ -116,7 +116,7 @@ function step_(way:Way){
  made.set.ready().catch(()=>{}).then(()=>{if(mine===turn)running=true});app.lastView=0
 }
 function leaveYard(){
- turn++;hush();hands?.dispose();hands=undefined;made?.dispose();made=undefined;hear?.dispose();hear=undefined;kind=undefined;showing=running=false;under=undefined;stood=undefined
+ turn++;hush();hands?.dispose();hands=undefined;made?.dispose();made=undefined;hear?.dispose();hear=undefined;kind=undefined;showing=running=false;under=undefined;stood=undefined;fromRide.line=''
  if(steer){input.steerCam=steer;steer=undefined}if(acts){input.action=acts;acts=undefined}
  hideStill(true);document.body.classList.remove('in-yard','yard-dark','yard-far');canvas.classList.remove('away');app.menuDirty=true;app.lastView=0
 }
@@ -146,12 +146,12 @@ const escape_=()=>`<div class="legend"><button class="crumb" data-act="back"><i>
 // does with the hands, then the ways that lead on.
 function row(){
  const ways=waysOf(all.saved),first=ways.filter(w=>w.first),rest=ways.filter(w=>!w.first),deeds=now?hung.map(k=>({act:'yard-do-'+k,name:nameOfHung(k)})):[],big=[...first.map(w=>({act:w.act,name:w.name()})),...deeds],more=[...rest.map(w=>({act:w.act,name:w.name()})),{act:'yard-dress',name:tr`Tack`}],lead=big.shift()??more.shift()!
- return `<footer class="bar"><div class="actions"><button class="primary${lead.name.length>9?' long':''}" data-act="${lead.act}" data-first>${lead.name}</button>${big.map(w=>`<button class="secondary" data-act="${w.act}">${w.name}</button>`).join('')}<div class="less">${more.map(w=>`<button class="secondary" data-act="${w.act}">${w.name}</button>`).join('')}</div></div>${escape_()}</footer>`
+ return `<footer class="bar"><div class="actions${big.length+more.length>9?' ample':''}"><button class="primary${lead.name.length>9?' long':''}" data-act="${lead.act}" data-first>${lead.name}</button>${big.map(w=>`<button class="secondary" data-act="${w.act}">${w.name}</button>`).join('')}<div class="less">${more.map(w=>`<button class="secondary" data-act="${w.act}">${w.name}</button>`).join('')}</div></div>${escape_()}</footer>`
 }
 // Rosettes hang on the post, and one can go up to them.
 const rosetted=()=>{const c=own(),h=stall().horse;return !!c&&!!now&&rosettesOf(c,h).length>0}
 function render(){
- const s=stall(),n=s.horse.name,q=slate(),line=now?firstLine(all,at)||nextLine(own(),s.horse)||(all.saved?'':tr`No career: nothing here is saved.`):q.about
+ const s=stall(),n=s.horse.name,q=slate(),line=now?(fromRide.horse===s.horse?fromRide.line:'')||firstLine(all,at)||nextLine(own(),s.horse)||(all.saved?'':tr`No career: nothing here is saved.`):q.about
  ui.innerHTML=`<div class="cover stage panel yard box"><header><div><h1 style="--n:${n.length}">${n}</h1><p role="status">${line}</p></div>${all.list.length>1?`<nav class="names" aria-label="${tr`Boxes`}">${all.list.map((q,i)=>`<button data-act="yard-box${i}" aria-pressed="${i===at}">${q.horse.name}</button>`).join('')}</nav>`:''}</header>
  <div class="things">${hung.map(place_).join('')}<button class="hung board" data-act="yard-slate" data-hung="slate"><span><b>${tr`Slate`}</b></span></button>${now&&monday().fresh?`<button class="hung" data-act="yard-pin" data-hung="won"><span><b>${tr`Hang up the rosette`}</b></span></button>`:''}${rosetted()?`<button class="hung" data-act="yard-won" data-hung="post" tabindex="-1"><span><b>${rosettesName()}</b></span></button>`:''}</div>${row()}</div>`
  announce([n,line].filter(Boolean).join('. '));letters();place()
@@ -271,7 +271,7 @@ export function frame(t:number,dt:number){
  if(!showing){
   if(!app.pendingDraw){made.draw();app.pendingDraw=firstView(app.view.r);return}
   if(!canDraw())return
-  discardDraw();showing=true;canvas.classList.remove('away');light();hideStill();app.lastView=0
+  discardDraw();showing=true;canvas.classList.remove('away');light();hideStill();app.lastView=0;if(app.screen==='yard')later(900,()=>{for(const f of onceShown)f()})
  }
  if(t-app.lastView<(software?40:gaps[app.cfg.fps]-1.5)||!canDraw())return
  discardDraw();made.draw();app.lastView=t;if(here)place();document.body.classList.toggle('yard-far',mode==='box'&&!made.near)
@@ -298,5 +298,7 @@ on('yard-side',()=>scene()?.cross?.())
 on('yard-dress',()=>{const look=stall().horse.look;leaveYard();app.mount=look;app.stableFrom='yard';stable()})
 addEventListener('resize',()=>{if(inRoom()){letters();made?.resized();app.lastView=0}})
 
+// Called a moment after the box has come into the light.
+export const onceShown:(()=>void)[]=[]
 // For the tests: what stands where at the moment.
 export const peek=()=>({made,hear,mode,life:now,hand:hands?.hand,showing,running,at,all})
