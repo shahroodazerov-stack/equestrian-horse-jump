@@ -127,7 +127,8 @@ export type Temper={seed:number,lively:number}
 // Scale of each part, for foals and youngsters. 1 everywhere is a grown horse.
 // `leg` counts from the elbow and the stifle to the ground, `bone` is how
 // thick the legs are. Shoulder and thigh belong to the trunk.
-export type Build={trunk:[long:number,deep:number,wide:number],neck:number,head:number,ear:number,leg:number,bone:number}
+// `behind` is how much higher than the withers the croup stands, in metres.
+export type Build={trunk:[long:number,deep:number,wide:number],neck:number,head:number,ear:number,leg:number,bone:number,behind?:number}
 export const grown:Build={trunk:[1,1,1],neck:1,head:1,ear:1,leg:1,bone:1}
 
 // How the parts of another build hang together. The whole horse is scaled so
@@ -138,7 +139,7 @@ export type Shape=ReturnType<typeof shaping>
 export function shaping(b:Build){
  const k=b.leg,[long,deep,wide]=b.trunk.map(v=>v/k),neck=b.neck/k,head=b.head/k,ear=b.ear/k,bone=b.bone/k
  const about=(p:T.Vector3,x:number,y=x,z=x)=>new T.Matrix4().makeTranslation(p.x,p.y,p.z).scale(V(x,y,z)).multiply(new T.Matrix4().makeTranslation(-p.x,-p.y,-p.z))
- const trunk=about(waist,long,deep,wide)
+ const high=(b.behind??0)/k/1.25,trunk=about(waist,long,deep,wide);if(high)trunk.premultiply(new T.Matrix4().set(1,0,0,0,-high,1,0,.35*high,0,0,1,0,0,0,0,1))
  const legs=[0,1,2,3].map(i=>{
   const [H,A,B,C,D]=landmarks(i),upper=about(A,deep,deep,wide)
   // The top of the shoulder goes where the trunk has it, and the leg with it.
@@ -148,7 +149,7 @@ export function shaping(b:Build){
   const lower=thin(A,B),cannon=thin(B,C),foot=thin(C,D),knee=thin(B,V(B.x,0,B.z)),elbow=about(A,Math.sqrt(deep*bone),Math.sqrt(deep),Math.sqrt(wide*bone))
   return {move,all:[trunk,upper,elbow,lower,knee,cannon,thin(C,V(C.x,0,C.z)),foot]}
  })
- return {k,neck,head,ear,trunk,legs,lips:undefined as T.Vector3|undefined,plain:[k,long,deep,wide,neck,head,ear,bone].every(v=>v===1)}
+ return {k,neck,head,ear,trunk,legs,lips:undefined as T.Vector3|undefined,plain:!high&&[k,long,deep,wide,neck,head,ear,bone].every(v=>v===1)}
 }
 const plain=shaping(grown)
 
@@ -370,7 +371,7 @@ export function loose(model:T.Object3D,{look,who,low=false,build=grown,shape=0,b
  const rump=group(body);rump.position.set(fit_.dock[0]-fit.dock[0],fit_.dock[1]-fit.dock[1],0);const seat=rump.position.clone()
  const tail=plume(rump,low,shape,look),rear=[V(),V(),V(),V()],inverse=new T.Matrix4(),dock=V(),gaze=sight.map(()=>new T.Quaternion()),glance=V()
  const nostrils=['LNostril','RNostril'].map(n=>skeleton.getBoneByName(n)!)
- const shape_=shaping(build),mouth=V(...moved(frame,[lips.x,lips.y,lips.z]));shape_.lips=mouth;const part=new Map(skeleton.bones.map(b=>[b.name,b])),ears=['L','R'].map((n,k)=>({bone:part.get(n+'Ear')!,at:V(fit_.ear[0],fit_.ear[1],Math.abs(fit_.ear[2])*(k?1:-1))}))
+ let shape_=shaping(build);const mouth=V(...moved(frame,[lips.x,lips.y,lips.z]));shape_.lips=mouth;const part=new Map(skeleton.bones.map(b=>[b.name,b])),ears=['L','R'].map((n,k)=>({bone:part.get(n+'Ear')!,at:V(fit_.ear[0],fit_.ear[1],Math.abs(fit_.ear[2])*(k?1:-1))}))
  const leg=['LH','LF','RH','RF'].map((n,i)=>(i%2?['Blade','Upper','Elbow','Lower','Carpus','Cannon','Fetlock','Foot']:['Hip','Upper','Stifle','Lower','Hock','Cannon','Fetlock','Foot']).map(k=>part.get(n+k)!))
  // The bones have been set for a grown horse. Now each is drawn in.
  function reshape(c:Carriage){
@@ -430,5 +431,7 @@ export function loose(model:T.Object3D,{look,who,low=false,build=grown,shape=0,b
    o.geometry.dispose();for(const m of [o.material].flat() as T.Material[])if(!m.userData.kept)m.dispose()
   })
  }
- return {root,horse,head,body,feet,skeleton,mane,dispose,lips:mouth,bent,limber:(g:T.BufferGeometry)=>limber(bent(g),from,first,one),tail:tail.mesh,material,state,film,pose,who,look}
+ // Another age of the same horse. No mesh is built for it, only the measures move.
+ const grow=(b:Build)=>{shape_=shaping(b);shape_.lips=mouth}
+ return {root,horse,head,body,feet,skeleton,mane,dispose,grow,lips:mouth,bent,limber:(g:T.BufferGeometry)=>limber(bent(g),from,first,one),tail:tail.mesh,material,state,film,pose,who,look}
 }

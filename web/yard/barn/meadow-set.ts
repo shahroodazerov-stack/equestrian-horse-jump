@@ -59,7 +59,7 @@ export function outside({at,wet}:Hour,week:number,seed=0){
 // --- The land ---------------------------------------------------------------------------
 let land:Promise<HTMLImageElement>|undefined
 const plates=new Map<number,Promise<HTMLImageElement>>(),picture=async(url:string)=>{const i=new Image();i.src=url;await i.decode();return i}
-const loadSky=(id:number)=>{if(!plates.has(id))plates.set(id,picture(`./sky/${id}.webp`));return plates.get(id)!}
+export const loadSky=(id:number)=>{if(!plates.has(id))plates.set(id,picture(`./sky/${id}.webp`));return plates.get(id)!}
 export const loadMeadow=(plate:number)=>Promise.all([land??=picture('./stable/wood.webp'),loadSky(plate),loadWildGround(),loadTrees(field.trees.map(t=>t.name)),loadNear(field.trees.map(t=>t.name)),loadWilds(),loadCountry()])
 // How far away the land is that the photograph shows in this direction, in
 // metres. The wood stands close, the table mountain a mile off, though the air

@@ -1,0 +1,47 @@
+/* The years of a horse: it stands in the picture and its life lies along the lower
+   edge. The board on the line is the only board, and it says how old it is. */
+body.in-lifetime{background:#57683c}
+body.in-lifetime #behind{visibility:hidden}
+body.in-lifetime canvas#arena{transition:opacity .18s}
+.lifetime.lifetime{--flap:17vw;position:absolute;inset:0;isolation:isolate;overflow:hidden;color:#fff;background:#57683c url(/stable/field.webp) 40% 38%/cover;font-variant-numeric:tabular-nums lining-nums;touch-action:none;user-select:none;-webkit-user-select:none;cursor:ew-resize}
+body.lifetime-live .lifetime.lifetime{background:none}
+.lifetime :is(h1,p){margin:0}
+.lifetime p{max-width:none}
+.lifetime header{position:absolute;left:var(--edge);top:6vh}
+.lifetime .tallness{margin-top:1.1rem;font-size:1.7rem;font-weight:600;font-stretch:78%;line-height:1}
+.lifetime .tallness b{font-size:7.2rem;font-weight:740;letter-spacing:-.03em;line-height:.86}
+.lifetime footer{position:absolute;left:var(--edge);right:var(--edge);bottom:4vh}
+.lifetime .diaryline{position:relative;height:2rem;font-size:1.5rem;font-weight:640;font-stretch:79%;line-height:1.15;white-space:nowrap}
+.lifetime .diaryline span{position:absolute;bottom:0;transform:translateX(-50%)}
+.lifetime .lifeline{position:relative;height:5.4rem;outline:none}
+.lifetime .lifeline:before{content:'';position:absolute;left:0;right:0;top:1.7rem;height:3px;background:#ffffff70}
+.lifetime .lifeline .lived{position:absolute;left:0;top:1.7rem;height:3px;width:100%;background:#fff;transform-origin:0 50%}
+.lifetime .lifeline .lifemark{position:absolute;top:1rem;width:4px;height:calc(1.4rem + 3px);margin-left:-2px;background:#fff}
+.lifetime .lifeline .birthday{position:absolute;top:2.7rem;transform:translateX(-50%);font-size:1.25rem;font-weight:560;font-stretch:78%;color:#b9bdc2;line-height:1}
+.lifetime .lifeline .birthday:before{content:'';position:absolute;left:50%;top:-.95rem;width:2px;height:.6rem;background:#ffffff70}
+.lifetime .lifeline .agenow{position:absolute;left:0;top:.45rem;display:flex;align-items:center;height:2.6rem;padding:0 calc(.8rem + var(--redge)) 0 .8rem;background:linear-gradient(90deg,#fff calc(100% - var(--redge)),#c8102e 0);color:#0b0c0d;font-size:1.35rem;font-weight:740;font-stretch:78%;line-height:1;white-space:nowrap;will-change:transform}
+.lifetime .lifeline .agenow.agenow{position:absolute;outline:0;cursor:grab}
+.lifetime .bar{margin-top:.2rem;justify-content:flex-end}
+.lifetime .turns{display:flex;gap:.1rem}
+.lifetime .turns button{padding:.5rem .1rem}
+@media (max-width:760px),(max-aspect-ratio:10/11){
+ .lifetime.panel:before{inset:0 0 -52vh}
+ .lifetime.lifetime>:is(header,footer){width:auto;align-self:auto;text-align:left}
+ .lifetime .tallness{margin-top:.6rem;font-size:1.3rem}
+ .lifetime .tallness b{font-size:4.6rem}
+ .lifetime footer{bottom:2.4vh}
+ .lifetime .diaryline{font-size:1.2rem;height:3rem;white-space:normal}
+ .lifetime .diaryline span{left:0!important;right:0;transform:none}
+ .lifetime .lifeline{height:6rem}
+ .lifetime .lifeline .agenow{font-size:1.15rem}
+}
+@media (max-height:590px) and (min-aspect-ratio:11/10){
+ .lifetime header{top:4vh}
+ .lifetime .tallness{margin-top:.5rem;font-size:1.2rem}
+ .lifetime .tallness b{font-size:4rem}
+ .lifetime footer{bottom:3vh}
+ .lifetime .diaryline{font-size:1.2rem;height:1.6rem}
+ .lifetime .lifeline{height:4.6rem}
+ .lifetime .lifeline .agenow{font-size:1.15rem;height:2.4rem;top:.55rem}
+ .lifetime .bar{margin-top:-.6rem}
+}
