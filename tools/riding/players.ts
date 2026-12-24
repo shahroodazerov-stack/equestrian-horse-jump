@@ -152,14 +152,17 @@ export class Rider{
    const {p,d}=q.g
    if(c.mode===2&&tick-this.back<70)return m
    if((p[0]-s[1])*d[0]+(p[1]-s[2])*d[1]<roomToTurn&&tick-this.back<600&&!(c.mode===2&&s[4]>1.5)){if(tick-this.back>120)m[5]=64;return m}
-   this.back=-1;this.way={path:roundAgain([s[1],s[2]],q.g,c.mode===2?c.g:undefined),j:0}
+   this.back=-1;this.way={path:roundAgain([s[1],s[2]],q.g,c.mode===2?c.g:undefined,s[4]>2.5),j:0}
   }
   // Across the country nobody rings a bell: who sees that he went past it turns round by himself.
-  if(!this.way&&c.mode===2&&!this.air&&!skill.dull&&q.i<w.stops.length-1&&(s[1]-q.g.p[0])*q.g.d[0]+(s[2]-q.g.p[1])*q.g.d[1]>5&&this.j>q.j+6)this.way={path:roundAgain([s[1],s[2]],q.g,c.g),j:0}
+  if(!this.way&&c.mode===2&&!this.air&&!skill.dull&&q.i<w.stops.length-1&&(s[1]-q.g.p[0])*q.g.d[0]+(s[2]-q.g.p[1])*q.g.d[1]>5&&this.j>q.j+6)this.way={path:roundAgain([s[1],s[2]],q.g,c.g,s[4]>2.5),j:0}
   const free=!this.way
   this.j=nearest(w.path,s[1],s[2],this.j,free?54:0)
   if(this.way){
    this.way.j=nearest(this.way.path,s[1],s[2],this.way.j,14)
+   const at=this.way.path[this.way.j]
+   // He lost his way back altogether, so he takes a new one from where he is.
+   if(c.mode===2&&Math.hypot(at[0]-s[1],at[1]-s[2])>18)this.way={path:roundAgain([s[1],s[2]],q.g,c.g,true),j:0}
    if(this.air||this.way.j>=this.way.path.length-3){this.way=undefined;this.j=nearest(w.path,s[1],s[2],q.j,60)}
   }
   if((s[5]<3||c.mode===2&&skill.help.takeOff&&s[5]<4&&this.idea.speed>8.4)&&tick%8===0&&(this.stopped===0||s[4]<4))m[5]=1
