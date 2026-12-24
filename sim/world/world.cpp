@@ -5,6 +5,7 @@
 #include "tail.h"
 #include "water.h"
 #include "horse.h"
+#include "over.h"
 #define ABI extern "C" __attribute__((visibility("default")))
 extern "C" void*memset(void*d,int v,unsigned long n){char*p=(char*)d;while(n--)*p++=(char)v;return d;}
 extern "C" void*memcpy(void*d,const void*s,unsigned long n){char*p=(char*)d;const char*q=(const char*)s;while(n--)*p++=*q++;return d;}
@@ -82,3 +83,16 @@ ABI horse::Traits*horse_traits(){return &traits;}
 ABI void horse_set(float speed,int lead){horse::set(ridden,speed,lead);}
 ABI void horse_step(){horse::step(ridden,aids,under,traits);}
 ABI int horse_size(){return sizeof(horse::Horse);}
+
+// A ride whose poles decide the faults, see over.h: the page builds the same fence
+// and puts the same feet to it.
+static over::Gate gates[96];static over::Way way;static float at[64];
+ABI over::Gate*over_gate(int i){return &gates[i];}
+ABI float*over_state(){return at;}
+ABI void over_set(int i){fence::set(all[i],over::plan(gates[i]));all[i].held=0;}
+ABI int over_near(int i){return over::near(gates[i],at);}
+ABI void over_feet(int i){over::feet(all[i],gates[i],at);}
+ABI int over_gone(int i,int plane){return over::gone(all[i],plane);}
+// For the bench: what the ride does with it.
+ABI void over_clear(){way={};}
+ABI over::Told*over_step(int n){static over::Told t;t=over::step(way,gates,n,at);return &t;}

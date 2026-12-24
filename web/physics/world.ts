@@ -1,9 +1,12 @@
 // The page's side of sim/world: fences whose poles have weight. Metres, seconds;
 // x to the right of the jump, y up, z the way the horse goes.
+import type {Course} from '../../content/courses'
+import {putGates} from './over'
 import type {FencePlan} from './plan'
 type Out={memory:WebAssembly.Memory,world_plan():number,world_set(i:number):void,world_in():number,world_leg(i:number,leg:number):void,world_no_leg(i:number,leg:number):void
  world_hold(i:number,held:number):void,world_open(i:number,e:number,sides:number):void,world_step(i:number):number,world_resting(i:number,e:number):number
- world_knocks(i:number):number,world_knocked(i:number):number,world_press(i:number):number,world_pose(i:number):number,world_put(i:number,e:number):void}
+ world_knocks(i:number):number,world_knocked(i:number):number,world_press(i:number):number,world_pose(i:number):number,world_put(i:number,e:number):void
+ over_gate(i:number):number,over_state():number,over_set(i:number):void,over_near(i:number):number,over_feet(i:number):void}
 export type Knock={x:number,z:number,speed:number,mass:number,what:number,with:number}
 export const Met={ground:20,cup:21,upright:22,wall:23,leg:30} as const
 const mostRails=8,words=9
@@ -20,6 +23,13 @@ export class World{
   f.set([p.top,p.wall,p.wallZ,p.wallDeep,p.depth,p.bounce,p.rub,p.roll],a+mostRails*words)
   this.o.world_set(i)
  }
+ // For rides whose poles decide: the fence and the feet as sim/world/over.h builds them,
+ // the same in the ride and here. `gates` once for a course, `look` once a tick.
+ gates(c:Course){putGates(this.o,c)}
+ build(i:number){this.o.over_set(i)}
+ look(s:Float32Array){this.f.set(s.subarray(0,64),this.o.over_state()/4)}
+ near(i:number){return !!this.o.over_near(i)}
+ feet(i:number){this.o.over_feet(i)}
  leg(i:number,leg:number,foot:readonly number[],up:readonly number[],mass:number){const a=this.input;this.f.set(foot,a);this.f.set(up,a+3);this.f[a+6]=mass;this.o.world_leg(i,leg)}
  noLeg(i:number,leg:number){this.o.world_no_leg(i,leg)}
  // While held, no rail can leave its cups: the ride has not called one down.
