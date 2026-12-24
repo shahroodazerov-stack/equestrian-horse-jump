@@ -185,7 +185,7 @@ export async function stableSet(r:T.WebGLRenderer,models:{full:T.Object3D,light?
      vec2 g=vec2(dot(at.xz,vec2(OUT)),dot(at.xz,vec2(-OUT_Z,OUT_X))),d=vec2(dot(beamAt.xz,vec2(OUT)),dot(beamAt.xz,vec2(-OUT_Z,OUT_X)));
      float t=(gateAt.x-g.x)/max(d.x,.05),e=.012+.020*t,y=t*beamAt.y;
      sun=smoothstep(-e,e,gateAt.z-abs(g.y+t*d.y-gateAt.y))*smoothstep(-e,e,gateAt.w-y)*beamAt.w;
-     glow=.9*beamAt.w*exp(-.16*dot(g-vec2(gateAt.x,gateAt.y),g-vec2(gateAt.x,gateAt.y)));
+     glow=.9*min(beamAt.w,1.9)*exp(-.16*dot(g-vec2(gateAt.x,gateAt.y),g-vec2(gateAt.x,gateAt.y)));
     }
     gl_FragColor=vec4(lit(seen(at),at)*DIM*((mix(.30,1.,getShadowMask())+glow)*(1.-.46*under)+vec3(1.10,.96,.76)*sun*mix(.05,1.,getShadowMask()))*(1.-.62*foot),1.);
    }`,defines:{DIM:dim,...out}})

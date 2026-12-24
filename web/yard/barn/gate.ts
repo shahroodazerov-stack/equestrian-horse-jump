@@ -27,11 +27,13 @@ const photographs=()=>kept??=(async()=>{
  return Object.fromEntries(all) as Record<keyof typeof pictures,T.Texture>
 })()
 export type Gate=Awaited<ReturnType<typeof gate>>
-export async function gate(set:Stage){
- const map=await photographs(),{axis,wall}=set.out,u=V(cos(axis),0,sin(axis)),v=V(-sin(axis),0,cos(axis)),middle=u.clone().multiplyScalar(wall).addScaledVector(v,way.along)
+// Somebody who brings an outside of his own (barn/morning.ts) says where the sun
+// stands in it. Then the photograph of the field stays away.
+export async function gate(set:Stage,own?:(u:T.Vector3,v:T.Vector3)=>T.Vector3){
+ const map=own?{field:undefined,grass:undefined,earth:undefined}:await photographs(),{axis,wall}=set.out,u=V(cos(axis),0,sin(axis)),v=V(-sin(axis),0,cos(axis)),middle=u.clone().multiplyScalar(wall).addScaledVector(v,way.along)
  const root=new T.Group(),frame=thing('gate')
  frame.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(v,V(0,1,0),u.clone().negate()));frame.position.copy(middle).addScaledVector(u,-.02);root.add(frame)
- const bearing=axis+(way.sun[0]-way.seen)*PI/180,rise=way.sun[1]*PI/180,toSun=V(cos(bearing)*cos(rise),sin(rise),sin(bearing)*cos(rise))
+ const bearing=axis+(way.sun[0]-way.seen)*PI/180,rise=way.sun[1]*PI/180,toSun=own?.(u,v)??V(cos(bearing)*cos(rise),sin(rise),sin(bearing)*cos(rise))
  const uniforms={field:{value:map.field},grass:{value:map.grass},earth:{value:map.earth},stand:{value:middle.clone().addScaledVector(u,way.out).setY(way.eye)},turn:{value:(way.seen*PI/180-axis)/(2*PI)},far:{value:way.bright},tone:{value:V(1,1,1)},u:{value:u},door:{value:middle}}
  const look=`varying vec3 at;uniform sampler2D field;uniform vec3 stand,u,door;uniform float turn,far;uniform vec3 tone;uniform sampler2D grass,earth;
   vec3 seen(vec3 p){
@@ -80,7 +82,8 @@ export async function gate(set:Stage){
  const back=new T.Mesh(new T.CylinderGeometry(46,46,70,72,8,true),air);back.position.copy(middle).setY(25);back.frustumCulled=floor.frustumCulled=false
  // Of the cylinder only the half beyond the wall is outside.
  air.fragmentShader=look+'void main(){if(dot(at-door,u)<0.)discard;gl_FragColor=vec4(seen(at),1.);}'
- root.add(floor,back);set.world.add(root);root.updateMatrixWorld(true)
+ if(!own)root.add(floor,back)
+ set.world.add(root);root.updateMatrixWorld(true)
  set.way.gateAt.value.set(wall,way.along,way.wide,way.high);set.way.beamAt.value.set(toSun.x,toSun.y,toSun.z,1.9)
  const sun=set.sun,from=sun.position.clone().sub(sun.target.position).normalize(),power=sun.intensity,colour=sun.color.clone(),gold=new T.Color(1.10,.93,.70),d=V(),world=set.world,first={exposure:world.userData.exposure as number,sky:world.environmentIntensity}
  const probe=world.children.find(o=>o instanceof T.LightProbe) as T.LightProbe,soft=probe.intensity
