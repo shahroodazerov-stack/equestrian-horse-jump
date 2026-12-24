@@ -34,7 +34,7 @@ export function freeRide():Course{
 
 // --- who stands here ----------------------------------------------------------------------
 const taught=new Set([...lessons,...formerly].map(c=>c.id))
-const exercise=(id:string)=>/^home-[a-z]+-\d+$/.test(id)
+const exercise=(id:string)=>/^home-[a-z]+-\d+(-body)?$/.test(id)
 // Training on the flat ground of a ring. A show, a dressage test, a night class
 // and the open country have places of their own.
 export const atHome=(c:Course)=>!!c.home||c.mode===0&&!c.circuit&&!c.land&&!c.night&&(taught.has(c.id)||exercise(c.id)||c.id===freeId)
