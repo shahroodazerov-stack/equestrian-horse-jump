@@ -13,6 +13,8 @@ import {waterSheets,waveShader} from './nature/waves'
 import {surfShader} from './nature/strand'
 import {breaker} from './nature/breaker'
 import {mirrorShader,pairMirror} from './nature/mirror'
+import {liveFlow,liveLevel,liveShader} from './nature/living-water'
+import {livingBed,patch,patchUniforms,patchVertex,ringShader} from './nature/living-shaders'
 
 export function wildWater(sc:T.Scene,root:T.Object3D,r:Relief,sun:T.Vector3,key:T.Vector3,fill:number,clock:T.IUniform,low:boolean,range?:Skyline){
  const {f,r:river,l}=riverOf(r.c)!,p:number[]=[],along:number[]=[],index:number[]=[],sea=!!l.strand
@@ -39,17 +41,17 @@ export function wildWater(sc:T.Scene,root:T.Object3D,r:Relief,sun:T.Vector3,key:
  const mat=new T.ShaderMaterial({name:'Living water',side:T.DoubleSide,transparent:true,depthWrite:false,premultipliedAlpha:true,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,
   defines:{...(sky?.plate?{SKY:''}:{}),...(sea?{SEA:''}:{}),...(range?{PEAKS:''}:{}),...(hills?.map?{HILLS:''}:{}),...(low?{PLAIN:''}:{}),MARCH:low?12:26},
   uniforms:{hillMap:hills?.map??{value:null},hillForm:hills?.slope??{value:null},hillSpan:hills?.span??{value:new T.Vector2(0,1)},murk:hills?.murk??{value:1},skyline:{value:range?.map??null},plate:sky?.plate??{value:null},azimuth:sky?.azimuth??{value:0},bias:sky?.bias??{value:1},gain:sky?.gain??{value:1},relief_:{value:r.ground},chart:{value:r.map!},box:{value:r.box},cells:{value:new T.Vector2(r.nx,r.nz)},
-   sun:{value:sun},key:{value:key},fill:{value:fill},clock,touch:wakeUniform,air:{value:fog?.color??new T.Color(.6,.7,.8)},haze:{value:fog?.density??0},wood:{value:V(...r.b.wood)},bank:{value:new T.Color(r.b.rich).multiplyScalar(.6)},rush:{value:w.rush},breath,waveMap:{value:sheets.waves},laceMap:{value:sheets.lace},...pairMirror},
+   sun:{value:sun},key:{value:key},fill:{value:fill},clock,touch:wakeUniform,air:{value:fog?.color??new T.Color(.6,.7,.8)},haze:{value:fog?.density??0},wood:{value:V(...r.b.wood)},bank:{value:new T.Color(r.b.rich).multiplyScalar(.6)},rush:{value:w.rush},breath,waveMap:{value:sheets.waves},laceMap:{value:sheets.lace},...pairMirror,...patchUniforms()},
   vertexShader:`attribute vec2 along;varying vec3 at3;varying vec2 flow_;uniform sampler2D relief_;uniform vec4 box;uniform vec2 cells;uniform float clock;
-   ${windShader}${surfShader}
-   void main(){vec4 w=modelMatrix*vec4(position,1.);flow_=along;
+   ${windShader}${surfShader}${liveShader}${patchVertex}
+   void main(){vec4 w=modelMatrix*vec4(position,1.);flow_=along;patchAt(w);
    #ifdef SEA
    // Over the sand the sheet follows the ground. In the water the waves lift it.
    {vec2 uv=clamp((w.xz-box.xy)/box.zw,.001,.999);float D=w.y-texture2D(relief_,(uv*(cells-1.)+.5)/cells).r+max(0.,-w.z-${sands})*.03,up=surfAt(D,w.xz,clock).x;w.y+=mix(max(0.,-D)+.022,up,smoothstep(.0,.16,D));}
    #endif
    at3=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
   fragmentShader:`varying vec3 at3;varying vec2 flow_;uniform sampler2D plate,relief_,chart,skyline,hillMap,hillForm;uniform vec2 hillSpan;uniform float murk;uniform vec4 box;uniform vec2 cells;uniform float azimuth,bias,gain,clock,fill,haze,rush;uniform vec3 sun,key,air,wood,bank;
-   ${noiseShader}${wakeShader}${windShader}${waveShader}${surfShader}${mirrorShader}
+   ${noiseShader}${wakeShader}${windShader}${waveShader}${surfShader}${mirrorShader}${liveShader}${ringShader}varying float patch_;
    vec3 heavens(vec3 d){
     #ifdef SKY
     float t=clamp(asin(clamp(d.y,0.,1.))/1.5707963,0.,1.),e=t/(bias*(1.-t)+1.),u=fract((atan(d.z,d.x)-azimuth)/6.2831853);vec3 x=min(pow(textureLod(plate,vec2(u,max(.004,e)),0.).rgb,vec3(2.2)),.9975);return x/(1.-x)*gain;
@@ -58,7 +60,12 @@ export function wildWater(sc:T.Scene,root:T.Object3D,r:Relief,sun:T.Vector3,key:
     #endif
    }
    void main(){
-    vec2 q=at3.xz,uv=(q-box.xy)/box.zw;bool here=uv.x>0.&&uv.y>0.&&uv.x<1.&&uv.y<1.;vec2 hl=texture2D(relief_,(clamp(uv,.0,1.)*(cells-1.)+.5)/cells).rg;
+    vec2 q=at3.xz,uv=(q-box.xy)/box.zw;vec4 live_=liveOf(q);
+    #if !defined(PLAIN)&&!defined(SEA)
+    // Around the horse a finer sheet of the river takes over.
+    {vec2 d=abs(q-liveAt.xy);bool in_=liveAt.w>0.&&max(d.x,d.y)<liveAt.z;if(in_!=(patch_>.5))discard;}
+    #endif
+    bool here=uv.x>0.&&uv.y>0.&&uv.x<1.&&uv.y<1.;vec2 hl=texture2D(relief_,(clamp(uv,.0,1.)*(cells-1.)+.5)/cells).rg;
     float depth=here?at3.y-hl.r:9.;
     #ifdef SEA
     float D=(here?${tide.toFixed(3)}-hl.r:0.)+max(0.,-q.y-${sands})*.03;
@@ -69,10 +76,25 @@ export function wildWater(sc:T.Scene,root:T.Object3D,r:Relief,sun:T.Vector3,key:
     #endif
     #ifndef SEA
     depth+=lapAt(q,clock);
+    if(patch_<.5)depth+=live_.x;
+    #else
+    depth+=live_.x*smoothstep(-.01,.06,D);
     #endif
     if(depth<-.004)discard;
     vec3 eye=at3-cameraPosition;float dist=length(eye);eye/=dist;float px=length(fwidth(q));
-    vec3 wake=wakeAt(q,clock);wake.xy*=1.-smoothstep(.05,.17,px);
+    vec3 wake=wakeAt(q,clock)*(1.-liveIn(q));wake.xy*=1.-smoothstep(.05,.17,px);
+    vec4 mark_=vec4(0.);float turned=0.;
+    if(liveIn(q)>0.){
+     #ifndef PLAIN
+     mark_=marksOf(q);
+     #endif
+     // Water that has just been cut boils: small sharp slopes on the back of the waves.
+     turned=clamp(live_.y*1.5+length(live_.zw)*.35,0.,1.)*(1.-smoothstep(.02,.09,px));vec2 z=q*3.1+live_.zw*.3;vec4 a=texture2D(waveMap,z*.33+clock*vec2(.05,.031)),e=texture2D(waveMap,z.yx*.71-clock*vec2(.043,.06));
+     wake.xy+=1.7*live_.zw*(1.-smoothstep(.10,.40,px))+turned*(.34*(a.xy-.502)*6.667+.26*(e.yx-.502)*6.667)*.5;
+     #ifndef PLAIN
+     if(mark_.y>.02)wake.xy+=rings(q,clock,mark_.y)*.42*smoothstep(.02,.3,mark_.y)*(1.-smoothstep(.008,.035,px));
+     #endif
+    }
     // Wind first: dark patches of ripples run between calm slicks that mirror the land.
     float gust=gustAt(q,clock);vec2 s=vec2(0.);float all_=.0004;
     #ifdef SEA
@@ -91,7 +113,7 @@ export function wildWater(sc:T.Scene,root:T.Object3D,r:Relief,sun:T.Vector3,key:
        #endif
       }}}
     #endif
-    s+=wake.xy;vec3 n=normalize(vec3(-s.x,1.,-s.y));
+    s+=wake.xy;all_+=.004*turned;vec3 n=normalize(vec3(-s.x,1.,-s.y));
     float c=clamp(-dot(eye,n),.02,1.),rough_=sqrt(all_);vec3 r=reflect(eye,n);r.y=abs(r.y)+rough_*1.2;r=normalize(r);
     float f=.02+.98*pow(1.-c,5.*exp(-2.69*rough_))/(1.+22.7*pow(rough_,1.5));vec3 sky_=heavens(r);
     #ifdef HILLS
@@ -153,7 +175,14 @@ export function wildWater(sc:T.Scene,root:T.Object3D,r:Relief,sun:T.Vector3,key:
      foam=max(foam,(.18+.30*rush)*smoothstep(.022,.004,depth)*smoothstep(.42,.85,texture2D(laceMap,q*.43).r+.3*gust));}
     #endif
     {vec2 z=q+wake.xy*.06;float lace=1.-abs(noise(z*15.+.3*clock)*2.-1.),fine=1.-abs(noise(z*39.-.5*clock)*2.-1.);foam=max(foam,.8*smoothstep(1.02-.62*min(1.3,wake.z),1.30-.36*min(1.3,wake.z),lace*.62+fine*.38+.25*wake.z));}
-    foam=clamp(foam,0.,1.);col=mix(col,white,foam);cover=mix(cover,1.,foam*.94);
+    if(max(live_.y,mark_.a)>.004){
+     // White water behind each leg: a dense crown that tears into a net and thins.
+     vec2 z=q+live_.zw*.05;float net_=texture2D(laceMap,z*.93+clock*.006).r*.55+texture2D(laceMap,z*2.6-clock*.009).r*.45,fine_=texture2D(laceMap,z*7.3).r,f_=max(1.-exp(-2.6*live_.y),.80*mark_.a);
+     float white_=smoothstep(.98-.92*f_,1.30-.78*f_,net_*.9+.42*(fine_-.35)+.12*f_);foam=max(foam,.90*white_*smoothstep(.02,.14,f_));
+     // Bubbles that went under show as a pale cloud below the surface.
+     float pale=.50*smoothstep(.04,.75,f_)*(1.-foam);col=mix(col,white*vec3(.40,.43,.42),pale);cover=mix(cover,1.,pale*.8);}
+    foam=clamp(foam,0.,1.);{float lit_=clamp(.72+.75*dot(normalize(vec3(-live_.z*1.6-wake.x*.5,1.,-live_.w*1.6-wake.y*.5)),sun)-.30*sun.y,.45,1.35)*(.62+.38*texture2D(laceMap,q*5.1).r);white*=mix(1.,lit_,liveIn(q));}
+    col=mix(col,white,foam);cover=mix(cover,1.,foam*.94);
     float edge=smoothstep(-.004,.03,depth);col*=edge;cover*=edge;
     float veil=1.-exp(-pow(haze*dist,2.));col=mix(col,air*cover,veil);
     gl_FragColor=vec4(col,cover);
@@ -163,6 +192,16 @@ export function wildWater(sc:T.Scene,root:T.Object3D,r:Relief,sun:T.Vector3,key:
  mat.userData.emitter=true
  const m=new T.Mesh(g,mat);m.name='Living water';m.frustumCulled=false;m.renderOrder=2;root.add(m)
  if(sea)breaker(root,mat,l.strand!,sands,low)
+ livingBed(root,new T.Color(...(sea?[.34,.285,.20]:[.25,.175,.10]) as [number,number,number]))
+ // The sheet around the horse. The physics says where it lies, the river how high.
+ if(!low&&!sea){
+  const near=new T.Mesh(patch(),mat);near.name='River around the horse';near.frustumCulled=false;near.renderOrder=2;near.visible=false;root.add(near)
+  const level=(x:number,z:number)=>river.level(f.local(x,-z)[0]),o=f.at(0,0)
+  near.userData.settle=(x:number,z:number)=>{
+   const L=level(x,z);liveLevel.value.set(L,level(x+1,z)-L,level(x,z+1)-L)
+   const s=f.local(x,-z)[0],c1=(river.centre(s+2)-river.centre(s-2))/4,k=Math.hypot(1,c1),d=f.at(1,c1);liveFlow.value.set((d[0]-o[0])/k,-(d[1]-o[1])/k)
+  }
+ }
  // Where the pair can be mirrored: over water, and on sand that the sea has wetted.
  m.userData.level=(x:number,z:number)=>{if(sea)return -z>l.strand!-34&&r.height(x,-z)<tide+1?Math.max(tide,r.height(x,-z)):undefined;const w=waterAt(r.c,x,-z);return w!==undefined&&r.height(x,-z)<w+.6?w:undefined}
  void step
