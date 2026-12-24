@@ -358,6 +358,8 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const shove=pushFor(revision,s[43],s[Dev.Push]),near=air||!field?undefined:approach(field,s)
   const form=air?jumpShape(fly*s[43],(1-fly)*s[43],shove,prepared,way.form,way.manner):
    approachShape(near?.last?revision<22?near.strides:near.left/Math.max(2.4,.58*speed):Infinity,Math.min(s[36],prepared),ease(clip(landing/.26))*begun(s,revision))
+  // Who leaves the ground too early still has his neck down for the last stride.
+  if(air&&revision>=22&&way.form.long){const had=approachShape(.95*way.form.long/Math.max(2.4,.58*speed),0),fades=1-ease(clip(fly*s[43]/.14));for(const k in form)form[k as keyof typeof form]+=fades*had[k as keyof typeof form]}
   // What he had begun for a fence that he then refuses lets go little by little.
   if(refusing&&refusing<1){const had=approachShape(left??Infinity,0);for(const k in form)form[k as keyof typeof form]+=(1-refusing)*had[k as keyof typeof form]}
   if(!air&&landing<.36){const after=jumpShape(s[43]+landing,-landing,shove,prepared,way.form,way.manner);for(const k in form)form[k as keyof typeof form]+=after[k as keyof typeof form]}
