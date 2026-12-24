@@ -9,6 +9,9 @@ import {planOf,type FencePlan} from './physics/plan'
 // as down (state 64 and up). Until it does, no pole can leave its cups, only rock in
 // them. From then on nothing holds them but their weight.
 //
+// From version 26 on nothing is called down: the ride works out the same poles with the
+// same feet, and what falls there falls here. `free` stands for those rides.
+//
 // Every tick is worked out once and kept. So a replay that jumps back, a slow motion
 // and a still show the same pole at the same moment, in whatever order they ask.
 const {abs,hypot,max,min}=Math
@@ -25,31 +28,36 @@ export class Rails{
  private busy=new Set<number>()
  private called=new Map<number,number>()
  private feet:Feet
- constructor(private c:Course){this.feet=new Feet(c)}
+ constructor(private c:Course,private free=false){this.feet=new Feet(c)}
  private plan(i:number){let p=this.plans.get(i);if(!p){p=planOf(this.c,this.c.g[i]);this.plans.set(i,p)}return p}
+ private begin(){const w=new World(worldModule()!);if(this.free)w.gates(this.c);return w}
+ // A fence as it was built.
+ private build(world:World,i:number){if(this.free)world.build(i);else world.set(i,this.plan(i))}
  step(s:Float32Array){
   const module=worldModule(),tick=s[0]
   if(!module||tick<=this.last||this.c.mode===1)return
   // A gap means that somebody has put the ride at another moment. Feet do not jump.
   const joined=tick===this.last+1;this.last=tick
-  const {c}=this
+  const {c,free}=this,own=free?this.world??=this.begin():undefined
+  own?.look(s)
   for(let i=0;i<c.g.length;i++){
    const g=c.g[i];if(g.k!==1)continue
-   const near=this.feet.near(i,s)
+   const near=own?own.near(i):this.feet.near(i,s)
    const sign=s[64+i],was=this.called.get(i)??0,parts=this.told.get(i)
    if(!near&&!this.busy.has(i)&&sign===was)continue
-   const world=this.world??=new World(module),plan=this.plan(i)
+   const world=this.world??=this.begin(),plan=this.plan(i)
    if(!parts||was&&!sign){
     // New, or put up again for another try.
-    world.set(i,plan);this.called.set(i,0)
+    this.build(world,i);this.called.set(i,0)
     if(parts)parts.push({start:tick,down:0,rail:-1,frames:[],sounds:[],knocks:[],still:true});else this.told.set(i,[])
     this.busy.delete(i)
    }
    const all=this.told.get(i)!
    for(let k=0;k<4;k++){
     if(!near||!joined)world.noLeg(i,k)
-    if(near)this.feet.put(world,i,k,s)
+    if(near&&!free)this.feet.put(world,i,k,s)
    }
+   if(near&&free)world.feet(i)
    let part=all.at(-1)
    const begin=()=>{if(!part||part.still||!part.frames.length)all.push(part={start:tick,down:0,rail:-1,frames:[],sounds:[],knocks:[],still:false});return part}
    if(sign&&sign!==this.called.get(i)){
@@ -60,7 +68,7 @@ export class Rails{
    // down and still sits in its cups after a quarter of a second loses them, and so does one that is caught on the rim.
    if(sign){
     const rail=plan.rails.findIndex(r=>r.plane===(sign>0?1:0)),age=tick-abs(sign)
-    if(age===30&&world.resting(i,rail)===2||age===110&&world.pose(i,rail+1)[7*rail+1]>plan.rails[rail].y-.06)world.open(i,rail)
+    if(age===30&&world.resting(i,rail)===2||!free&&age===110&&world.pose(i,rail+1)[7*rail+1]>plan.rails[rail].y-.06)world.open(i,rail)
    }
    const awake=world.step(i)
    if(!awake){if(part)part.still=true;this.busy.delete(i);continue}
@@ -102,9 +110,9 @@ export class Rails{
    if(p&&p.start+p.frames.length-1>tick){p.frames.length=tick-p.start+1;p.still=true}
    if(p&&abs(p.down)>tick){p.down=0;p.sounds=[]}
    for(const q of kept){q.knocks=q.knocks.filter(k=>k.tick<=tick);if(q.down)q.sounds=q.sounds.filter(h=>abs(q.down)+h.age<=tick)}
-   world.set(i,this.plan(i));this.busy.delete(i)
+   this.build(world,i);this.busy.delete(i)
    let called=0;for(const q of kept)called=q.frames.length||q.down?q.down||called:0
-   this.called.set(i,called);world.hold(i,!called)
+   this.called.set(i,called);world.hold(i,!called&&!this.free)
    if(p?.frames.length){world.put(i,p.frames[p.frames.length-1]);this.busy.add(i)}
    if(kept.length)this.told.set(i,kept);else this.told.delete(i)
   }

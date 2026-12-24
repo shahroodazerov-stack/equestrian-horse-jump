@@ -1,0 +1,32 @@
+// The page's side of sim/world/over.h: the way over a fence where the poles decide.
+import {groundAt,type Course} from '../../content/courses'
+import {polesAt} from '../arena/fence-style'
+// The numbers of over::Gate, in their order. The ride gets the same ones, so both
+// build the same fence to the last bit.
+export const gateWords=13
+export function gatesOf(c:Course){
+ const all=new ArrayBuffer(4*gateWords*c.g.length),f=new Float32Array(all),n=new Int32Array(all)
+ c.g.forEach((g,i)=>{
+  const a=gateWords*i,hills=c.mode===2;f.set([g.p[0],g.p[1],g.d[0],g.d[1],g.w,g.l,g.h],a)
+  if(g.k===1){const p=polesAt(c,g);n[a+7]=p.front;n[a+8]=p.back;f[a+9]=p.room}
+  n[a+10]=c.circuit?.sand?1:0;f[a+11]=hills?groundAt(c,...g.p):0;n[a+12]=hills?1:0
+ })
+ return all
+}
+// What over::step says of one tick.
+export type Told={gate:number,down:number,touched:number,blow:[number,number,number],hard:number,behind:number}
+type Out={memory:WebAssembly.Memory,over_gate(i:number):number,over_state():number,over_clear():void,over_step(n:number):number}
+// The ride's side of it on its own, for the bench and the tests.
+export class Over{
+ private o:Out;private n:number
+ constructor(module:WebAssembly.Module,c:Course){
+  this.o=new WebAssembly.Instance(module,{}).exports as unknown as Out;this.n=c.g.length
+  putGates(this.o,c);this.o.over_clear()
+ }
+ step(s:Float32Array):Told{
+  const b=this.o.memory.buffer;new Float32Array(b,this.o.over_state(),64).set(s.subarray(0,64))
+  const a=this.o.over_step(this.n)/4,f=new Float32Array(b),n=new Int32Array(b)
+  return {gate:n[a],down:n[a+1],touched:n[a+2],blow:[f[a+3],f[a+4],f[a+5]],hard:f[a+6],behind:f[a+7]}
+ }
+}
+export function putGates(o:Pick<Out,'memory'|'over_gate'>,c:Course){new Uint8Array(o.memory.buffer).set(new Uint8Array(gatesOf(c)),o.over_gate(0))}
