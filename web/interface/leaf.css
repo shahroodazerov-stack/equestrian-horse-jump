@@ -12,6 +12,7 @@
 .columns .lines{flex:none;justify-content:flex-start;margin-top:0;margin-bottom:0;padding-bottom:.4rem}
 .columns .lines button{font-size:1.42rem;padding-block:.46rem .48rem}
 .lined .told{display:block;margin:0 0 1.5rem;min-height:5.4rem}
+.lined .told:empty{display:none}
 .told .numbers{display:flex;gap:0 2.4rem;margin:0;white-space:nowrap}
 .told dt{font-size:1.05rem;font-weight:560;font-stretch:80%;line-height:1;color:var(--white)}
 .told dd{margin:.4rem 0 0;font-size:2.1rem;font-weight:760;font-stretch:80%;line-height:1;color:var(--white)}

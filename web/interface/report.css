@@ -43,7 +43,7 @@
 .ridden .at .no .edge{display:block;stroke:var(--red);stroke-width:7}
 /* All fences in one row, and what each cost. */
 .fencerow{position:relative;display:flex;flex:none;margin:0 -.75rem;padding:0;list-style:none;overflow:auto hidden;scrollbar-width:none;border-top:1px solid var(--line)}
-.fencerow li{flex:1 0 auto;min-width:3.4rem}
+.fencerow li{flex:1 0 auto;min-width:3.4rem;max-width:9rem}
 .fencerow .fence{position:relative;display:grid;gap:.32rem;align-content:center;width:100%;min-height:3.5rem;padding:.4rem .75rem;text-align:left;white-space:nowrap}
 .fencerow.many li{min-width:0}
 .fencerow.many .fence{padding-inline:.52rem}
