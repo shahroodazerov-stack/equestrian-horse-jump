@@ -79,8 +79,18 @@ export function signs(c:Course,from:At,to:At){
  }
  return room
 }
+// In open country two posts mark the start. Metres from the nearest one to the lens and to
+// what it sees, or to a line that goes past it.
+export function posts(c:Course,from:At,to:At){
+ let room=9
+ for(const g of c.g)if(!g.k)for(const s of [1,-1]){
+  const [x,,z]=on(g,0,s*g.w/2,0),dx=to[0]-from[0],dz=to[2]-from[2],u=max(0,min(1,((x-from[0])*dx+(z-from[2])*dz)/(dx*dx+dz*dz||1)))
+  room=min(room,hypot(from[0]+dx*u-x,from[2]+dz*u-z)-1)
+ }
+ return room
+}
 // By how much the lens sees everything it has to see, and how free it stands itself.
-export const clear=(c:Course,at:At,see:readonly At[])=>wild(c)?1:min(free(c,at[0],-at[2])-.5,...see.map(q=>min(sight(c,at,q),open(c,at,q),signs(c,at,q))))
+export const clear=(c:Course,at:At,see:readonly At[])=>wild(c)?min(...see.map(q=>min(sight(c,at,q),posts(c,at,q)))):min(free(c,at[0],-at[2])-.5,...see.map(q=>min(sight(c,at,q),open(c,at,q),signs(c,at,q))))
 const ahead=(way:Way,d:number,up:number,c:Course):At=>{const x=way.from[0]+d*sin(way.yaw),z=-(way.from[1]+d*cos(way.yaw));return [x,ground(c,x,z)+up,z]}
 type Found={at:At,room:number}
 function best(c:Course,list:[At,number][],see:At[]):Found{
@@ -90,7 +100,7 @@ function best(c:Course,list:[At,number][],see:At[]):Found{
 }
 export function ringEye(c:Course,way:Way,side:number,goes:number):Found{
  const see=[0,.35,.7,1].map(k=>ahead(way,k*goes,1.5,c)),list:[At,number][]=[],turn:P=[way.from[0]+3.5*sin(way.yaw),way.from[1]+3.5*cos(way.yaw)]
- for(const s of [side,-side])for(const up of [1.65,2.1,2.9])for(const far of [16,18,14,20.5])for(const a of [.3,.4,.22,.5,.6])list.push([spot(c,turn,way.yaw,far,s*a,up),(s===side?0:1.4)+abs(far-16)*.15+abs(a-.3)*2+(up-1.65)*1.5])
+ for(const s of [side,-side])for(const up of [1.65,2.1,2.9])for(const far of wild(c)?[12.2,11]:[16,18,14,20.5])for(const a of [.3,.4,.22,.5,.6])list.push([spot(c,turn,way.yaw,far,s*a,up),(s===side?0:1.4)+(wild(c)?12.2-far:abs(far-16))*.15+abs(a-.3)*2+(up-1.65)*1.5])
  return best(c,list.filter(([p])=>wild(c)||abs(p[0])<42.5&&abs(p[2])<57),see)
 }
 export function ringLens(c:Course,way:Way,side:number,goes:number):Lens{

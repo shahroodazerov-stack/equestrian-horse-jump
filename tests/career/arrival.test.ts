@@ -15,7 +15,7 @@ import {entryOf} from '../../web/arena/entry'
 import {heightOn} from '../../web/wild-relief'
 import {blank as calm,type Mood} from '../../web/horse/reactions'
 import {free} from '../../web/show/ground'
-import {sight} from '../../web/show/replay/shots'
+import {on,sight} from '../../web/show/replay/shots'
 import type {At} from '../../web/show/replay/stock'
 import * as K from '../../web/career'
 import {places} from '../../content/season-plan'
@@ -86,6 +86,8 @@ places_.forEach(({name,c},n)=>{
     // The posts of the gate stand 5.4 m apart. Between them is the way in.
     if(!wild(c)&&aspect>1){const g=inFrame(eye,[entryOf(c),2.2,60]);if(Math.abs(g.x)<1&&Math.abs(g.y)<1)gate=true}
    }
+   // The posts of the start, 14 m on, are beside the lens or behind it.
+   if(wild(c))for(const e of [1,-1]){const [x,,z]=on(c.g[0],0,e*c.g[0].w/2,0),g=inFrame(eye,[x,p[1],z]);ok.ok(Math.hypot(x-p[0],z-p[2])>.9&&!(g.ahead&&Math.abs(g.x)<1),where('a post of the start before the lens'))}
    const own=kind==='head'&&does==='fence'&&fence!==undefined
    const room=wild(c)?Math.min(sight(c,p,chest),...[.25,.5,.75].map(t=>{const x=p[0]+(chest[0]-p[0])*t,z=p[2]+(chest[2]-p[2])*t;return p[1]+(chest[1]-p[1])*t-ground(c,x,z)-.2})):own?sight(c,p,chest):clear(c,p,[chest])
    if(room<0)blocked++;if(room<near){near=room;worst=where(room.toFixed(2))}
