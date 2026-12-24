@@ -86,3 +86,5 @@ window.addEventListener('pointermove',e=>{
  take(to,false)
 },{passive:true})
 ui.addEventListener('pointerdown',e=>{if((e.target as HTMLElement).closest(usable))sound('press')})
+// Enter and the button of a controller press as well, and come here without a pointer.
+ui.addEventListener('click',e=>{if(!e.detail&&(e.target as HTMLElement).closest(usable))sound('press')},true)
