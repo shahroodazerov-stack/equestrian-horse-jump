@@ -83,17 +83,17 @@ const corner=(h:number,l:number,w:number,point:1|-1):Jump=>({...table(h,l,w),cor
 const built=(more:Omit<Site,'jumps'>,...jumps:Jump[]):Site=>({jumps,...more})
 export const plans:Record<string,readonly Site[]>={
  // Kentucky: broad tables on galloping turf and room before every question.
- bluegrass:[one(log(.90)),one(brush(1.0)),one(table(.98,1.0)),one(log(.95),then(3,either(brush(.95,2.)))),one(brush(1.0)),one(table(1.0)),
-  one(pond(),on(8,either(brush(.95,2.)))),one(table(1.02)),one(ditch(1.6)),bent(brush(1.0),on(7,either(log(.95,1.85)))),one(log(.95)),
-  one(table(1.0,1.0),then(3,either(corner(1.0,1.4,2.2,1)))),one(brush(1.02)),one(table(1.02,1.2)),one(log(.95),on(6,pond())),one(brush(1.0)),one(log(.98)),bent(log(.95),on(7,either(brush(.95,1.85)))),one(brush(.98))],
+ bluegrass:[one(log(.90)),one(brush(1.0)),one(table(.98,1.0)),one(log(.95),then(3,either(brush(.95,1.65)))),one(brush(1.0)),one(table(1.0)),
+  one(pond(),on(8,either(brush(.95,1.65)))),one(table(1.02)),one(ditch(1.6)),bent(brush(1.0),on(7,either(log(.95,1.6)))),one(log(.95)),
+  one(table(1.0,1.0),then(3,either(corner(1.0,1.4,2.2,1)))),one(brush(1.02)),one(table(1.02,1.2)),one(log(.95),on(6,pond())),one(brush(1.0)),one(log(.98)),bent(log(.95),on(7,either(brush(.95,1.6)))),one(brush(.98))],
  // Karuizawa: lines that swing from hedge to hedge through the avenues.
  blossom:[one(log(.90)),one(brush(1.0)),one(table(.98,1.0)),bent(brush(1.0),on(7,either(brush(.98,2.15)))),one(log(.96)),
   one(pond(),on(8,either(brush(.96,2.1)))),one(table(1.02)),one(brush(1.02)),bent(log(.96),on(7,either(log(.96,2.05)))),one(brush(1.02)),one(brush(1.0),then(3,either(brush(1.0,1.9)))),one(table(1.02,1.2)),one(ditch(1.7)),bent(brush(1.02),on(7,either(brush(1.0,2.15)))),one(log(1.0)),
   one(log(.96),on(6,pond())),one(brush(1.02)),bent(brush(1.0),on(7,either(brush(1.0,2.05)))),one(brush(1.0))],
  // Pratoni: ditches and walls between the vines, up and down the old volcano.
- lavender:[one(log(.92)),one(brush(1.02)),one(table(1.0,1.0)),one(ditch(1.7),then(3,either(brush(1.0,2.)))),one(brush(1.04)),one(table(1.04)),
-  one(pond(),on(7,either(log(.98,2.)))),one(brush(1.05)),bent(table(1.04),on(7,either(brush(1.02,2.)))),one(log(1.0)),built({wide:10,beside:3},either(drop(.9)),after(8.2,either(up(.9))),after(7.6,either(brush(1.0,1.9)))),one(brush(1.04)),one(table(1.06,1.2)),bent(brush(1.04),on(6,either(log(1.0,2.)))),one(table(1.04)),
-  one(log(.98),on(6,pond()),on(8,either(brush(1.0,1.9)))),one(brush(1.04)),one(log(1.0)),one(brush(1.0))],
+ lavender:[one(log(.92)),one(brush(1.02)),one(table(1.0,1.0)),one(ditch(1.7),then(3,either(brush(1.0,1.7)))),one(brush(1.04)),one(table(1.04)),
+  one(pond(),on(7,either(log(.98,1.6)))),one(brush(1.05)),bent(table(1.04),on(7,either(brush(1.02,1.6)))),one(log(1.0)),built({wide:10,beside:3},either(drop(.9)),after(8.2,either(up(.9))),after(7.6,either(brush(1.0,1.6)))),one(brush(1.04)),one(table(1.06,1.2)),bent(brush(1.04),on(6,either(log(1.0,1.6)))),one(table(1.04)),
+  one(log(.98),on(6,pond()),on(8,either(brush(1.0,1.6)))),one(brush(1.04)),one(log(1.0)),one(brush(1.0))],
  // Norfolk: big hedges at a gallop along the surf, then the twisting dunes.
  shore:[one(log(.94)),one(brush(1.04)),one(table(1.04,1.0)),bent(brush(1.04),on(7,either(brush(1.02,1.8)))),one(brush(1.08)),one(table(1.06,1.2)),one(brush(1.04),then(3,either(brush(1.02,1.7)))),bent(log(1.02),on(7,either(brush(1.04,1.85)))),
   one(table(1.08,1.3)),one(log(1.0),then(2,either(brush(1.02,1.7)))),one(brush(1.06)),bent(table(1.04),on(7,either(log(1.0,1.9)))),one(brush(1.02))],
@@ -103,8 +103,8 @@ export const plans:Record<string,readonly Site[]>={
   one(log(1.0),on(6,pond()),on(7,either(log(1.0,1.8)))),one(brush(1.06)),one(table(1.05)),one(brush(1.02))],
  // Deodoro: little room between the trees, and the next element is always there.
  jungle:[one(log(.96)),one(brush(1.06)),one(table(1.06,1.0)),one(table(1.04,1.0),then(3,either(brush(1.04,1.9)))),one(brush(1.08)),one(table(1.08,1.2)),
-  one(pond(),on(7,either(brush(1.04,1.9)))),one(brush(1.08)),bent(log(1.02),on(6,either(brush(1.04,1.85)))),one(table(1.08,1.2)),one(brush(1.06),then(2,either(brush(1.04,1.9))),then(3,either(brush(1.04,1.9)))),one(brush(1.08)),one(table(1.08,1.3)),bent(brush(1.06),on(6,either(log(1.02,1.85)))),one(log(1.04)),one(table(1.06,1.1),then(3,either(corner(1.02,1.4,2.1,1)))),
-  one(log(1.0),on(5,pond()),on(7,either(brush(1.04,1.9)))),one(table(1.06)),one(log(1.02)),one(brush(1.04))],
+  one(pond(),on(7,either(brush(1.04,1.8)))),one(brush(1.08)),bent(log(1.02),on(6,either(brush(1.04,1.85)))),one(table(1.08,1.2)),one(brush(1.06),then(2,either(brush(1.04,1.9))),then(3,either(brush(1.04,1.9)))),one(brush(1.08)),one(table(1.08,1.3)),bent(brush(1.06),on(6,either(log(1.02,1.65)))),one(log(1.04)),one(table(1.06,1.1),then(3,either(corner(1.02,1.4,2.1,1)))),
+  one(log(1.0),on(5,pond()),on(7,either(brush(1.04,1.8)))),one(table(1.06)),one(log(1.02)),one(brush(1.04))],
  // Kalispell: the timber of a wood yard, high and wide.
  alps:[one(log(.98)),one(table(1.05,1.0)),one(brush(1.08)),built({beside:3,tail:14,back:14},either(up(.9)),after(7.6,either(log(1.0,1.8)))),one(brush(1.10)),one(table(1.10,1.3)),
   one(log(1.02),on(6,pond()),on(7,either(brush(1.05,1.8)))),one(brush(1.10)),bent(table(1.08),on(6,either(brush(1.06,1.9)))),one(table(1.12,1.3)),one(log(1.05),then(2,either(log(1.02,1.7))),then(3,either(brush(1.05,1.7)))),one(brush(1.10)),bent(table(1.10,1.2),on(7,either(log(1.04,1.8)))),one(table(1.08,1.1),then(3,either(brush(1.06,1.6)))),

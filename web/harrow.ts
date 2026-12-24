@@ -38,12 +38,15 @@ const undo:Record<string,number[]>={
  london:[0.84,0.87,1.06],
  versailles:[0.97,1.00,1.15],
  wellington:[1.07,1.11,1.26],
- miami:[1.38,1.50,1.89],
+ miami:[1.49,1.64,2.18],
  newyork:[1.10,1.12,1.34],
  mexico:[1.35,1.38,1.56],
  rio:[1.05,1.07,1.19],
  shanghai:[0.96,1.01,1.23],
  tokyo:[0.97,0.98,1.18],
+ sydney:[1.00,0.93,0.95],
+ ramatuelle:[1.21,1.28,1.59],
+ vejer:[1.11,1.14,1.39],
  alula:[.90,1.05,1.40]
 }
 // How much of the colour of the sand is the light of the place. Undefined where nothing is taken back.

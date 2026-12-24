@@ -186,22 +186,27 @@ export function countryJump(node:T.Group,g:Gate,low:boolean,skin:Skins){
   // Nothing stands on a step. The flags are all there is.
  }else if(g.corner){
   // A corner: courses of sleepers along the front, others along the slanting back, closed at the deep end and
-  // decked with boards. The point is a hand wide, as the rules want it.
-  const p=g.corner,low0=Math.min(at(-w,0),at(w,0),at(p*w,-l),0)-.10,n=Math.max(3,Math.round((h-.07-low0)/.235)),s=(h-.07-low0)/n,tip=.14
-  const back=(x:number)=>-(tip+(l-tip)*clip(.5+p*x/(2*w)))
+  // decked with boards. The point is a hand wide, as the rules want it. The timber runs on past the flag at the
+  // deep end and opens farther, as every builder leaves it: the eye sees a wedge and not a box.
+  const p=g.corner,more=1.15,e=w+more,x0=p>0?-w:-e,x1=p>0?e:w,tip=.14
+  const back=(x:number)=>-(tip+(l-tip)*Math.max(0,.5+p*x/(2*w))),deep=-back(p*e)
+  const low0=Math.min(at(x0,0),at(x1,0),at(p*e,-deep),at(p*w,-l),0)-.10,n=Math.max(3,Math.round((h-.07-low0)/.235)),s=(h-.07-low0)/n
   for(let i=0;i<n;i++){
    const y=low0+i*s,light=.80+.32*r()
-   beam(-w-.01*r(),w+.01*r(),y+.004,y+s-.004,-.13,0,light)
-   skew(-w,back(-w)+.06,w,back(w)+.06,y+.004,y+s-.004,.12,light*.9)
-   skew(p*(w-.07),-.10,p*(w-.07),-l+.09,y+.004,y+s-.004,.13,.75+.3*r())
+   beam(x0-.01*r(),x1+.01*r(),y+.004,y+s-.004,-.13,0,light)
+   skew(x0,back(x0)+.06,x1,back(x1)+.06,y+.004,y+s-.004,.12,light*.9)
+   skew(p*(e-.07),-.10,p*(e-.07),-deep+.09,y+.004,y+s-.004,.13,.75+.3*r())
   }
   // The deck: boards along the front, each ending where the back cuts it off.
-  const m=Math.max(5,Math.round(l/.17)),d=l/m
+  const m=Math.max(6,Math.round(deep/.17)),d=deep/m
   for(let i=0;i<m;i++){
-   const z1=-i*d,z0=z1-d+.008,at_=clip((-z0-tip)/(l-tip))*2*w-w,x0=p>0?Math.min(w-.12,at_):-w-.03,x1=p>0?w+.03:Math.max(-w+.12,-at_);beam(i?x0:-w-.03,i?x1:w+.03,h-.07,h,z0,z1+(i?0:.03),.92+.26*r(),0,.9)
+   const z1=-i*d,z0=z1-d+.008,t=clip((-z0-tip)/(deep-tip))*(x1-x0),a=p>0?Math.min(x1-.12,x0+t):x0-.03,b=p>0?x1+.03:Math.max(x0+.12,x1-t)
+   beam(i?a:x0-.03,i?b:x1+.03,h-.07,h,z0,z1+(i?0:.03),.92+.26*r(),0,.9)
   }
-  skew(-w-.02,back(-w)-.01,w+.02,back(w)-.01,h-.16,h+.004,.10,1.12)
-  for(const x of [-w+.12,0,w-.12])log(parts.timber,new T.Vector3(x,at(x,.055)-.12,.055),new T.Vector3(x+.015*(r()-.5),h-.12-.05*r(),.055),.056,.05,1.05,.95,.004)
+  skew(x0-.02,back(x0)-.01,x1+.02,back(x1)-.01,h-.16,h+.004,.10,1.12)
+  for(const x of [-w+.12,0,w-.12,p*(e-.12)])log(parts.timber,new T.Vector3(x,at(x,.055)-.12,.055),new T.Vector3(x+.015*(r()-.5),h-.12-.05*r(),.055),.056,.05,1.05,.95,.004)
+  // Fir on the part beyond the flag: nobody is to jump there.
+  for(const [u,z,k_] of [[.30,.30,.9],[.74,.26,1.05],[.72,.68,1.]] as const)sow(node,'brush',new T.Vector3(p*(w+more*u),h-.03,-deep*z),r()*.5,new T.Vector3(.62,.62*k_,1.5),['white','white'],.8+.3*r())
  }else if(edge&&k===3){
   // The log at the lip of a drop: one great trunk, bedded on sleepers set into the platform.
   const R=Math.min(l*.5,h*.30),foot=h-2*R*.97,n=Math.max(1,Math.round((foot+.08)/.23)),s=(foot+.08)/n
