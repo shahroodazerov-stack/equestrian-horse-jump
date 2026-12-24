@@ -9,6 +9,7 @@ import {coursesAt,visit} from '../../content/circuit'
 import {lessons} from '../../content/lessons'
 import {clears,firstClass,isFirstClass,lineLies,neverAtShow,starters} from '../../web/interface/first-class'
 import {placed} from '../../web/interface/rosette-won'
+import {newest} from '../../web/riding-core'
 import {Run} from '../../web/run'
 import {groundOf} from '../../web/ride/ground'
 import {field} from '../../web/show.ts'
@@ -27,10 +28,10 @@ assert.ok(neverAtShow(fresh())&&!neverAtShow({rides:[],best:{'gp9mh100-1-0':4006
 assert.equal(starters(50).length,11)
 // Beginners straight from the lessons, on the help that the lessons propose.
 function rides(c:Course,line:boolean,n:number){
- const help=packAssists(presets.club),out:{done:boolean,score:number,time:number,place:number}[]=[]
+ const version=newest(c.mode),help=packAssists(presets.club,version),out:{done:boolean,score:number,time:number,place:number}[]=[]
  for(let k=0;k<n;k++){
-  const b=new Beginner(100+k,1,true),run=new Run(wasm,c,0,help,0,0,undefined,{version:25,mount:{...neutral,...traitsOf(0)},ground:groundOf(c)}),s=run.s
-  b.input.ups=()=>Math.max(1,3-s[5]);b.input.halted=()=>s[4]<.3;b.input.reverses=()=>true;b.input.saddle=()=>({help:presets.club,target:s[5],air:s[19]>=0,country:false})
+  const b=new Beginner(100+k,1,true),run=new Run(wasm,c,0,help,0,0,undefined,{version,mount:{...neutral,...traitsOf(0)},ground:groundOf(c)}),s=run.s
+  b.input.ups=()=>Math.max(1,3-s[5]);b.input.halted=()=>s[4]<.3;b.input.reverses=()=>true;b.input.saddle=()=>({help:presets.club,target:s[5],air:s[19]>=0,country:false,own:true})
   while(!run.finished&&s[0]<120*240){
    const near=approach(c,s)
    b.look(s[0]/120,{line:'',near,target:s[25]<0?0:s[24],...(line?{path:run.path,j:run.j}:{})},c,s)

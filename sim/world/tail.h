@@ -94,10 +94,13 @@ inline void step(Tail&t,const In&in,int ticks){
    const float link=length(in,r);V*p=t.p[r];
    // It bends stiffly at the root, where the hair is short and thick, and freely below.
    for(int j=2;j<points;j++){
-    const float f=(float)(j-1)/(points-2),firm=(1-f)*(1-f),k_=(r?.05f:.08f)*firm*firm+.004f;
+    const float f=(float)(j-1)/(points-2),firm=(1-f)*(1-f),firmly=(r?.05f:.08f)*firm*firm+.004f;
     // Three points that want to lie in one line. What moves one of them moves the
     // others the other way, or the tail would swing by itself for ever.
-    const V m=(p[j]-p[j-1]*2+p[j-2])*k_;p[j]=p[j]-m;if(j>2)p[j-1]=p[j-1]+m*2;if(j>3)p[j-2]=p[j-2]-m;
+    // A thick tail also resists a sharp fold, everywhere. In the lines in which it hangs or
+    // streams nothing bends that far, so this shows only when the dock comes back at the hair.
+    const V kink=p[j]-p[j-1]*2+p[j-2];const float sharp=within(size(kink)/link-.15f,0,.7f),k_=firmly+.20f*sharp;
+    const V m=kink*k_;p[j]=p[j]-m;if(j>2)p[j-1]=p[j-1]+m*2;if(j>3)p[j-2]=p[j-2]-m;
    }
    for(int pass=0;pass<3;pass++){
     for(int j=2;j<points;j++){

@@ -66,6 +66,7 @@ export class Rider{
  private drift=0                 // how far off his line he sits just now
  private next=-1                 // the fence he has his eye on
  private eye=0;private late=0    // his error for this fence: distance in strides, aid in seconds
+ longer=0                        // notches of longer reins that he rides with, from version 26 on
  private skip=''                 // what he will leave out
  private asked=-1;private askAt=0
  private landed=-1e9;private air=false
@@ -161,6 +162,8 @@ export class Rider{
    const path=this.way?.path??w.path
    this.idea.turn=this.lead(s,o,path,nearest(path,s[1],s[2],this.way?.j??this.j,this.way?14:20),this.drift)
    this.man.ride(s,m,this.idea,this.soon)
+   // Longer reins once he is under way: more ground in every stride, and less of the horse in the turns.
+   if(s[St.Rein]>-this.longer&&this.landed>0&&s[19]<0&&tick%40===0)m[5]|=512
    this.fingers?.through(s,m,c.mode===2)
    return m
   }
@@ -180,7 +183,7 @@ export class Rider{
   const cruise=clip(c.len/c.limit*1.16,6.2,7)+this.fast,near=away<6
   const bend=Math.max(...[2,8,14].map(k=>Math.abs(w.turn[Math.min(this.j+k,w.turn.length-1)]||0)))
   let speed=near?want.speed+quick:cruise,gather=near?want.fill*.9:.5
-  if(bend>.08)speed=Math.min(speed,6)
+  if(bend>.08)speed=Math.min(speed,6+(Math.max(0,.5*this.fast)))
   if(near&&this.skip==='fill')gather=.2
   // What he saw is a moment old, and he knows it.
   const strides=o[St.Left]<0?-1:Math.max(0,o[St.Left]-skill.react*o[10])

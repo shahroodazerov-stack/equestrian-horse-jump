@@ -50,6 +50,8 @@ function placed(m:T.MeshStandardMaterial,key:string){
 const oneOf=new Map<string,T.Material>()
 const kept=<M extends T.Material>(key:string,make:()=>M):M=>{let m=oneOf.get(key) as M|undefined;if(!m){m=make();oneOf.set(key,m)}return m}
 const texture=(name:string)=>({value:maps.get(name)!})
+// The photographed boards and straw, for whoever builds something out of them.
+export const scanned=(name:'boards'|'boards-n'|'straw'|'straw-n')=>maps.get(name)!
 function boards(){
  const m=new T.MeshStandardMaterial({color:0xffffff,roughness:.8})
  return placed(dress(m,'x',{scan:texture('boards'),scanN:texture('boards-n')},'uniform sampler2D scan,scanN;vec3 sn_;float fresh_,grease_;',`

@@ -46,7 +46,7 @@ export const books:Record<string,{name:string,kind:Kind}>={
  polder:{name:'Polder Sport Horse',kind:'warmblood'},
  bocage:{name:'Bocage Saddle Horse',kind:'warmblood'},
  liffey:{name:'Liffey Sport Horse',kind:'warmblood'},
- belt:{name:'Great Belt Riding Horse',kind:'warmblood'},
+ belt:{name:'Storebelt Riding Horse',kind:'warmblood'},
  turf:{name:'Turf Register',kind:'thoroughbred'},
  tagus:{name:'Tagus Stud Book',kind:'iberian'},
  slieve:{name:'Slieve Pony Book',kind:'pony'},

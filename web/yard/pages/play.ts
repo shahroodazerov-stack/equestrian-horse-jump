@@ -24,6 +24,7 @@ import {helper,openHand} from '../barn/palm'
 import {boots} from '../barn/boots'
 import {ice,wrapped} from '../barn/ice'
 import {ribbons,type Ribbons} from '../barn/ribbons'
+import {wall,type Wall} from '../barn/wall'
 import type {Back,Rosette} from '../won'
 import {stage,type Lens,type Models} from '../barn/stage'
 import {loadThings,restThings,thing} from '../barn/things'
@@ -33,6 +34,8 @@ import type {Build} from '../../horse/build'
 export type Guest={look:Horse,mood:Mood,slate:Slate,away?:boolean,dirt:number,shine:number,weight:number,body?:Readonly<Build>,beside?:Neighbour[],hour?:Hour,week?:number,won?:Rosette[],fresh?:number,back?:Back,warm?:number}
 export type Aim=Hung|'won'
 export type Way='in'|'left'|'right'|'back'
+// Where one stands: at the box, or for a page with other words on it.
+export type Frame=''|'week'|'stud'
 // The first step into the barn. The still picture of a page that is not ready yet
 // was taken from here (tools/shoot/yard-still.mjs), so none of this can move
 // without taking it again. `dusk`: how dark it is for eyes that come from outside.
@@ -44,7 +47,7 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
  // What is already there is used while the rest is on its way.
  const [set]=await Promise.all([stage(r,models,idle,quality),loadThings()])
  let stall:Box|undefined,things:Hanging|undefined,horse:Loose|undefined,meet:Meeting|undefined,work:Work|undefined,guest:Guest|undefined,narrow=false
- let clock=0,walked=0,way:Way='in',reads=0,reading=false,shown=0,cut=true,pointed:Aim|undefined,prizes:Ribbons|undefined,airing:ReturnType<typeof boots>|undefined,cold:ReturnType<typeof ice>|undefined,unwrap:(()=>void)|undefined,helps=0,quiet=0
+ let asked:Frame='',held:Frame='',lean=0,clock=0,walked=0,way:Way='in',reads=0,reading=false,shown=0,cut=true,pointed:Aim|undefined,prizes:Ribbons|undefined,airing:ReturnType<typeof boots>|undefined,cold:ReturnType<typeof ice>|undefined,rack:Wall|undefined,close=0,closer=false,ranks:readonly Rosette[]=[],first_=0,unwrap:(()=>void)|undefined,helps=0,quiet=0
  const others=row(set),lamp=lantern(),face=faceLight(set);let sky:Hour={at:13,wet:0},puss:Cat|undefined,called=false,over=false
  // How strong the sun is on the floor: long in the morning and in the evening.
  const beams=(d:ReturnType<typeof daylight>)=>puss?.light(d.sun.map(v=>v*.9),(d.aisle?.[2]??0)*(.28+.65*clip(1.05-d.from[1])))
@@ -67,10 +70,47 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
   const [w,h]=size(),a=w/h,b=stall!
   if(narrow){const fov=40,near=clip(.60/(Math.tan(fov*PI/360)*a),1.9,4.2);return {from:b.at(-.42,1.62,near+.55),to:b.at(.06,1.36,.2),fov,open:.011,bright:face.lens}}
   // The narrower the picture, the farther back.
-  const far=mix(3.35,2.92,clip((a-1.25)/.75));return {from:b.at(-.92,1.60,far),to:b.at(.54,1.47,.15),fov:mix(33,27.5,clip((a-1.25)/.75)),open:.013,bright:face.lens}
+  const wide=clip((a-1.25)/.75),far=mix(3.35,2.92,wide);return {from:b.at(-.92,1.73,far),to:b.at(.54,1.49,.15),fov:mix(35.6,30.6,wide),open:.013,bright:face.lens}
+ }
+ // The name stands over the horse, and no ear may come into the letters. Whoever
+ // holds the camera sees how high the head goes and tilts up as far as that
+ // needs. It stays there, so that the picture does not nod with the horse. The
+ // page says where its letters end, as a part of its height.
+ let room=.15,tilt:Record<Frame,number>={'':0,week:0,stud:0};const tip=V()
+ function headroom(at:Lens,dt:number,k:Frame,room:number){
+  const p=meet?.pose;if(!p)return
+  const over=Math.atan((1-2*room-.03)*Math.tan(at.fov*PI/360)),ahead=V().subVectors(at.to,at.from).setY(0),far=ahead.length();ahead.divideScalar(far)
+  let need=0
+  for(const z of [-.095,.095]){tip.set(1.15,2.215,z).applyMatrix4(p.head).applyMatrix4(p.root).sub(at.from);need=Math.max(need,Math.tan(Math.atan2(tip.y,tip.dot(ahead))-over)*far-(at.to.y-at.from.y))}
+  // The highest place counts, and one gets there before the first picture or gently.
+  const had=tilt[k];tilt[k]=Math.max(had,cut?need:had+(Math.min(need,.30)-had)*Math.min(1,dt*3));at.to.y+=tilt[k]
+ }
+ // For the week the head stands in the middle and high, over the seven days. A
+ // stallion fills the picture, and the left third is for what is said of him.
+ function other(k:Frame):Lens{
+  const b=stall!,[w,h]=size(),a=w/h,wide=clip((a-1.25)/.75)
+  // Upright the number of the week stands beside the head, so the head goes to the left.
+  if(narrow){const l=stand(),week=k==='week';return {...l,from:l.from.clone().add(b.at(0,0,.35).sub(b.at(0,0,0))),to:b.at(week?.36:.06,week?.99:.98,.2)}}
+  // Neither the slate nor the halter may lie under the number at the top right.
+  if(k==='week'){const x=mix(-.50,-.62,clip((a-1.8)/.4));return {from:b.at(x-.20,1.56,mix(3.75,3.3,wide)),to:b.at(x,1.25,.15),fov:mix(35,31,wide),open:.013,bright:face.lens}}
+  return {from:b.at(-.06,1.55,mix(3.1,2.6,wide)),to:b.at(-.27,1.50,.2),fov:mix(34,28.5,wide),open:.012,bright:face.lens}
+ }
+ // Up to the rosettes: first to the newest on the post, as fast as one walks up to
+ // something, and there the boards with all of them take over at the same distance.
+ const goes=.80,comes=.75
+ function approach(at:Lens,dt:number,calm:boolean){
+  close=closer?calm?goes+comes:Math.min(goes+comes,close+dt):calm?0:close>goes?goes:Math.max(0,close-dt)
+  if(close>=goes&&!rack&&closer){rack=wall(stall!,ranks as Rosette[],first_,set.low,narrow);thrifty(rack.root);cut=true;set.shine(daylight(sky,guest?.week));face.wall(stall!,rack.middle(),sky,guest?.week)}
+  if(rack&&(close<goes||!closer)){rack.dispose();rack=undefined;cut=true;shine(sky)}
+  if(rack){Object.assign(at,rack.lens((close-goes)/comes),{bright:face.lens});return}
+  const p=prizes?.newest;if(!close||!p)return
+  const u=close/goes,q=closer?u**1.7:ease(u),o=stall!.out;at.from.lerp(p.clone().addScaledVector(o,1.55),q);at.to.lerp(p,q);at.fov=mix(at.fov,narrow?34:26,q);at.focus=mix(at.focus??1,1.5,q)
  }
  function view(dt:number,calm:boolean){
-  const at=stand(),b=stall!,long={in:2.9,left:1.5,right:1.5,back:1.0}[way];walked=calm?long:Math.min(long,walked+dt)
+  const at=stand();headroom(at,dt,'',room)
+  const b=stall!,long={in:2.9,left:1.5,right:1.5,back:1.0}[way];walked=calm?long:Math.min(long,walked+dt)
+  lean=calm?+!!asked:clip(lean+(asked?dt:-dt)/.55);if(asked)held=asked
+  if(lean>0&&held){const o=other(held),q=ease(lean);headroom(o,dt,held,narrow?.11:.02);at.from.lerp(o.from,q);at.to.lerp(o.to,q);at.fov=mix(at.fov,o.fov,q)}
   // Out of the still picture one starts slowly, and not before the real one has
   // come through: two pictures that move against each other are a ghost.
   const u=Math.max(0,walked/long),k=way==='in'?1-(1-u**1.45)**2:1-(1-u)**2.6,left=1-k
@@ -88,10 +128,11 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
   if(reads>0&&things){const q=ease(reads),s=things.reading(size()[0]/size()[1]);at.from.lerp(s.from,q);at.to.lerp(s.to,q);at.fov=mix(at.fov,s.fov,q);at.open=mix(at.open,s.open,q);at.bright=mix(at.bright!,s.bright,q)}
   // Sharp is the face that comes towards you, and soon after the slate.
   const plain=at.from.distanceTo(at.to),face=meet&&guest?.mood.manner.door!=='turns'?at.from.distanceTo(meet.nose)+.12:plain;sharp=cut?face:mix(sharp,face,Math.min(1,dt*3));at.focus=mix(mix(plain,sharp,.8),plain,ease(reads))
+  if(close||closer)approach(at,dt,calm)
   Object.assign(lens,at)
  }
  function clear(){
-  others.root.removeFromParent();puss?.root.removeFromParent();lamp.root.removeFromParent();others.show(false);work?.scene.dispose();work=undefined;meet=undefined;things?.dispose();things=undefined;prizes?.dispose();airing?.dispose();cold?.dispose();prizes=airing=cold=undefined;helps=0;aid.hold(V(),0,set.camera);stall?.dispose();stall=undefined
+  others.root.removeFromParent();puss?.root.removeFromParent();lamp.root.removeFromParent();others.show(false);work?.scene.dispose();work=undefined;meet=undefined;things?.dispose();things=undefined;rack?.dispose();rack=undefined;close=0;closer=false;prizes?.dispose();airing?.dispose();cold?.dispose();prizes=airing=cold=undefined;helps=0;aid.hold(V(),0,set.camera);stall?.dispose();stall=undefined
  }
  function drop(){unwrap?.();unwrap=undefined;if(horse){set.remove(horse);horse=undefined}}
  const collar=()=>horse?.head.getObjectByName('collar')
@@ -109,7 +150,7 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
   hear?.still();clear();const same=guest?.look===g.look&&!!horse;guest=g;if(!same)drop()
   if(!horse&&!g.away)horse=set.add(g.look,{seed:g.mood.seed,lively:g.mood.lively},undefined,0,g.body)
   unwrap?.();unwrap=horse&&g.warm!==undefined?wrapped(horse,g.warm):undefined;
-  if(!horse)set.bare();stood();shine(g.hour??sky);if(!same||from!=='back')others.sit(g.beside??[],!!g.fresh);way=from;walked=from==='in'?-.6:0;Object.assign(heard,{bolt:0,blew:0,itched:false,sniff:0,given:'',munch:0,free:false,came:false});reads=0;reading=false;cut=true;shown=0
+  if(!horse)set.bare();stood();shine(g.hour??sky);if(!same||from!=='back')others.sit(g.beside??[],!!g.fresh);way=from;tilt={'':0,week:0,stud:0};walked=from==='in'?-.6:0;Object.assign(heard,{bolt:0,blew:0,itched:false,sniff:0,given:'',munch:0,free:false,came:false});reads=0;reading=false;cut=true;shown=0
   // The one you come back to knows already who it is.
   if(horse)meet=meeting(stall!,horse,g.mood.manner,{seed:g.mood.seed,lively:g.mood.lively},from==='back'?1.6:from==='in'?-.35:.1,g.back?.tired)
   set.ready().catch(()=>{});view(0,false)
@@ -173,6 +214,7 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
   if(!stall)return
   view(dt,calm);const c=set.camera;c.position.copy(lens.from);c.fov=lens.fov;c.aspect=w/H;c.lookAt(lens.to);c.updateProjectionMatrix();c.updateMatrixWorld()
   ray.setFromCamera(new T.Vector2(h.x,h.y),c)
+  if(rack){if(rack.step(dt))hear?.knock(.10,.1*Math.random()-.05,1);face.aim(rack.middle())}
   // What is on its way up to the nail has a hand on it, and the horse looks.
   prizes?.want(pointed==='won');if(prizes?.step(dt))hear?.knock(.30,.25,1)
   const moving=prizes&&prizes.fresh===0&&!prizes.hung&&prizes.middle;helps=clip(helps+(moving?dt/.22:-dt/.30));if(prizes?.middle)aid.hold(prizes.middle,helps,c)
@@ -196,14 +238,17 @@ export async function yard(r:T.WebGLRenderer,models:Models,idle:Float32Array,qua
   const c=set.camera,m=p.clone().project(c),far=p.distanceTo(c.position),k=1/(far*Math.tan(c.fov*PI/360)),[w,h]=size();return {x:.5+m.x/2,y:.5-m.y/2,w:half[0]*k*h/w,h:half[1]*k,seen:m.z<1}
  }
  return {
-  set,show,begin,step,
+  set,show,begin,step,below(y:number){room=y},frame(k:Frame,now=false){asked=k;if(k)held=k;if(now)lean=+!!k},
   get work(){return work},get meet(){return meet},get horse(){return horse},get lens(){return work?work.scene.lens:lens},get near(){return way!=='in'||walked/2.9>.42},get settled(){return walked>.99*({in:2.9,left:1.5,right:1.5,back:1.0}[way])},
   // For the still pictures: nobody at home, and the door shut.
   empty(){stall?.open(0)},
   noon:shine,get others(){return others},get hour(){return sky},get cat(){return puss},get reading(){return reads},read(on:boolean){reading=on},
-  resized(){const [w,h]=size();if(stall&&!work&&w<h*.95!==narrow){const m=meet;things?.dispose();narrow=w<h*.95;things=hang(stall,narrow,leather());things.write(guest!.slate);meet=m}},
+  resized(){const [w,h]=size();if(stall&&!work&&w<h*.95!==narrow){const m=meet;if(rack){first_=rack.at;rack.dispose();rack=undefined}things?.dispose();narrow=w<h*.95;things=hang(stall,narrow,leather());things.write(guest!.slate);meet=m}},
   write(s:Slate){if(guest)guest.slate=s;things?.write(s)},
   spot(k:Hung){return things&&!work?box_(things.middle(k),things.half[k]):undefined},
+  // The rosettes on the post, and all of them from close by.
+  post(){const n=things&&!work&&!rack?(guest?.won?.length??0)-(prizes?.fresh??0):0;return n>0?box_(stall!.at(.68,n>2?1.44:1.88,.05),[.09,n>2?.68:.24]):undefined},
+  rank(list:readonly Rosette[]|undefined,i=0){closer=!!list;if(list){ranks=list;first_=i;rack?.go(i)}},get rack(){return rack},
   // The rosette that nobody has hung yet, and the hand that does it.
   loose(){const at=!work&&prizes?.fresh?prizes.middle:undefined;return at&&box_(at,prizes!.half)},
   pin(){prizes?.hang()},get prizes(){return prizes},

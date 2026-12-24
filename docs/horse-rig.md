@@ -115,6 +115,8 @@ The table names the left leg of each pair and its mirror. Hooves stand at x = .6
 
 **The skin folds where a joint closes.** `web/horse/creases.ts` reads seven places (throat, side of the neck, elbow, flank, chest, hocks, knees) from `bone.matrixWorld` in `onBeforeRender` and hands the coat how far each is closed. The standing horse gives exactly zero, because all joints rest at identity. A new rest pose would leave him wrinkled where he stands. `tests/horse/creases.test.ts` holds that.
 
+**The hind quarters run out into the gaskin.** `tools/assets/horse/quarters.py BODY OUT LITE LITE-OUT` moved the skin behind and between the thighs and handed out its weights anew: from the seat bone down to the gaskin it goes over from Pelvis to Lower little by little, so that a point stays on the band of its muscle wherever the leg goes. No joint moved. It runs once (the file carries a mark, `extras.quarters`). To change it take the two bodies before it out of git (`git show 766c47d9:public/horse/body.glb`), then run `deep.py`, `lite.mjs`, `muscle.py` and `node tools/assets/compress.mjs horse/form`. Who had bound something to the skin between x = −.55 and −1, y = .62 and 1.25 has to take the weights again. `tests/horse/quarters.test.ts` guards it.
+
 **`_DEEP` in `body.glb`.** Two numbers for each point of the skin: how shut-in it is (nostril, ear, mouth) and whether it lies on an edge. `tools/assets/horse/deep.py [BODY] [OUT]` casts them, then `node tools/assets/lite.mjs OUT`. Run it again whenever the points of the body change, after `face.py`.
 
 **The mane feels reins and fists.** `web/horse/mane-strands.ts` looks for the meshes called `Rein` beside the mane and reads their `core` attribute, 21 rings from the bit to the hand. Without them the hair simply falls. So `setMane` must come after the reins in `pose`, as it does.
@@ -122,6 +124,8 @@ The table names the left leg of each pair and its mirror. Hooves stand at x = .6
 **The face follows the mood.** `web/horse/face-skin.ts` climbs from the drawn body to the first parent with `userData.way`, reads `way.mood` and gives the coat four numbers: worry, fight against the hand, loose lower lip, rest. How far the jaw is open comes from the joints Poll and Jaw. Up to a finger's breadth the lower lip reaches up and the mouth stays shut. A horse without `way` (the loose one in the yard) has the face it was built with. Whoever wants a mood there sets `userData.way={mood}` on any parent.
 
 **Dirt grows with the ride.** `soiling()` in `web/horse/soil.ts` is called once in `pose` and works from the ground, the tick, the effort in `s[12]` and the events of `way.ride`. It keeps nothing from the last picture. Leather and boots ask the same numbers through `dirty()`.
+
+**Work shows.** `sweated(s, course, out)` in `web/horse/sweat.ts` is called once in `pose` and turns what he has spent (`s[12]`), the usual warmth of the place in the month of its show and the sun into three numbers in `film.sweat`: wet, lather, blown. `warmth(course)` is .80 in a hall in winter, 1.07 in Dublin, 1.42 in Miami. It keeps nothing, so a seek shows the same horse. The coat (`web/hide.ts`) decides where it lies: first where skin rubs on skin or leather, then along the lay of the hair and downwards. A horse that nobody rides stays dry.
 
 **A horse has its own marks.** `web/horse/marks.ts` ties them to the body: `buildOf(record)` in `web/horse/build.ts` gives them by the number of the horse, `marksFor(build,mount)` finds them again. A body that is copied loses them.
 

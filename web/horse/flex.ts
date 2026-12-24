@@ -26,7 +26,7 @@ export const lobes:readonly Lobe[]=[
  ['thigh',-.560,1.165,.210,.092,-76,10,.3,0,1],
  ['thigh',-.690,.815,.105,.046,56,3.5,.4,0,1],
  // down the back of the quarter as one, and the calf that ends in the hock
- ['ham',-.840,1.165,.235,.094,88,12,-.55,0,1],
+ ['ham',-.850,1.205,.215,.088,86,8,-.55,0,1],
  ['ham',-.780,.790,.105,.042,60,4.5,-.6,0,1]
 ]
 // Where flesh hangs loose: middle, how far it reaches ahead and up. A shake above nought

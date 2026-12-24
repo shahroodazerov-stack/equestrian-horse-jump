@@ -3,7 +3,7 @@
 import '../yard.css'
 import './hand.css'
 import {tr} from '../../../content/text'
-import {hand as words} from '../../../content/yard/waiting'
+import {day,hand as words} from '../../../content/yard/waiting'
 import {on} from '../../app/actions'
 import {low,persist,quality} from '../../app/apply'
 import {page} from '../../app/flow'
@@ -33,7 +33,7 @@ export function openHand(who:Waiting,back:string){
  guard();down();w=who;from=back;ended=false;page('yard-hand','hand-out');quality(true)
  const mine=++turn;document.body.classList.add('in-flank','flank-dark');canvas.classList.add('away')
  app.audio.clear();hear=ears(app.audio,()=>app.cfg.horseMix);hands=handOf(canvas,()=>!!hands?.hand.down);steer??=input.steerCam;acts??=input.action;input.steerCam=(x,y)=>{if(!hands)return;const h=hands.hand;h.on=true;h.x=Math.max(-1,Math.min(1,h.x+x*.5));h.y=Math.max(-1,Math.min(1,h.y-y*.5))}
- ui.innerHTML=`<div class="yard flank"><p class="said" role="status"></p><footer><div class="ways"><button class="crumb" data-act="back" data-first><i>${legend.back}</i>${tr`Back`}</button></div></footer></div>`
+ ui.innerHTML=`<div class="flank panel stage"><header><h1>${who.mare.name}</h1></header><footer><p class="tall"><b>${day.now((now(app.disk.career!)-who.due.c.at)*7)}</b> ${day.of()}</p><p class="said" role="status"></p><div class="bar"><div class="legend"><button class="crumb" data-act="back" data-first><i>${legend.back}</i>${tr`Back`}</button></div></div></footer></div>`
  later(60,()=>void build(mine))
 }
 // Who she is: one from a box, or one that has been in the field for years.
