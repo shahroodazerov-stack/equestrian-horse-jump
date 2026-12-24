@@ -60,7 +60,8 @@ export function trackAids(a:number[],s:Float32Array){
   calf:press,heel:press,loin:press,hips:weight,chest:weight,fold:air||a[SINCE]<.5?w:max(0,w),left:hand[0],right:hand[1],
   pull:s[St.Against],loose:0,
   early:air?a[SOON]*(1-ramp(x,.30,.72)):clip((w-.30)/.6)*near,
-  behind:air?clip(1.7*gap*(1-ramp(x,.45,.62))+a[LATE]):a[LATE],
+  // The push goes through him at once, long before the riding has counted it as a mistake.
+  behind:air?clip(1.9*max(0,.8*ramp(x,.01,.22)-max(0,w)-.13)*(1-ramp(x,.42,.62))+a[LATE]):a[LATE],
   prop:clip((w-.25)/.5)*(air?ramp(x,.78,.94):a[SINCE]<.8?1-ramp(a[SINCE],.40,.75):0)
  }
  parts.forEach((k,i)=>{
@@ -124,7 +125,7 @@ export function answerOf(a:Aids,who:number,phase:number,air:number,canter:number
   pelvis:-.27*h.seat*sitH+.26*fH-.075*h.seat*a.loin-.13*p-.08*q-.40*b+.16*thrown+.26*e+.18*n,
   chest:-.46*h.trunk*sitC+.48*fC-.065*h.trunk*a.loin+.21*p+.10*work-.30*q-.74*b+.52*thrown+.44*e+.30*n,
   ahead:.018*sitH-.030*fH+.010*a.loin-.02*p-.095*b+.075*e+.075*n,
-  lift:-.010*sitH+.046*fH-.004*a.loin+.040*e+.038*n-.012*thrown,
+  lift:-.010*sitH+.046*fH-.004*a.loin+.040*e+.038*n-.052*air*b-.012*thrown,
   head:.05*sitC+.12*fC-.10*p-.10*b+.10*thrown-.10*e+.12*n,
   across:.030*e,tilt:.16*e,turn:.13*h.trunk*apart,
   shoulders:[-.030*sitC+.040*p+.016*work+.012*fC+.040*b,-.022*sitC+.012*a.loin+.006*b+.022*n],
@@ -133,6 +134,6 @@ export function answerOf(a:Aids,who:number,phase:number,air:number,canter:number
   hand:takes.map((t,i)=>[h.fist*(-.060*t*(1-.35*p)-.020*alone[i]-.018*sitC)+.140*p+.040*gives[i]+.030*alone[1-i]+.030*work+.05*fC,h.fist*(.014*t+.010*sitC)-.012*p+.035*fC+.055*b*(.4+.6*ramp(a.since<.6?a.since+.4:0,.4,.5))] as [number,number]),
   turned:takes.map(t=>h.fist*.34*t),elbow,back:.060*max(sitC,both)-.02*p,
   grip:hold.map((x,i)=>clip(.62+.75*(takes[i])-.55*gives[i]+.25*p+.3*b-.25*n)) as [number,number],hangs:gives.map(x=>x*(1-b)) as [number,number],
-  prop:n,give:.42*fC,stretch:b
+  prop:n,give:max(.42*fC,.95*e),stretch:b
  }
 }
