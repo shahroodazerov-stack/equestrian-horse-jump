@@ -15,7 +15,9 @@ export function test(id:string,revision=2){
  mark('C · Track right to M',2,'Trot on, then turn right')
  if(advanced){
   go(10,32);mark('M to B · Shoulder-in',2,'Hold V, stay on the track',2,4)
-  go(0,16);go(-10,6);mark('B to K · Half-pass',2,'Hold V and cross the diagonal',2,5)
+  // A horse with legs of his own crosses them only so far: from 4 on the diagonals are as steep as he can go.
+  if(revision<4)go(0,16);
+  go(-10,6);mark('B to K · Half-pass',2,'Hold V and cross the diagonal',2,5)
  }else{
   go(-9.6,6);mark('M to K · Lengthen',2,'Lengthen with E as far as K',2,6)
  }
@@ -39,7 +41,7 @@ export function test(id:string,revision=2){
   if(id==='special'){
    go(10,55);turn(5,55,5,0,.5);go(-5,60);turn(-5,55,5,.5,1);go(-10,31)
    mark('H to E · Extended trot',2,'Lengthen the stride with E',2,6)
-   go(9,16);mark('E to P · Half-pass',2,'Hold Z to move left',2,-5)
+   go(9,revision<4?16:6);mark('E to P · Half-pass',2,'Hold Z to move left',2,-5)
    go(10,54);mark('P to M · Changes',3,'Four changes with X, a few strides apart',2,8)
   }
   if(id==='music'){
@@ -85,8 +87,12 @@ export function test(id:string,revision=2){
    }
   }
  }
- go(10,55);mark(advanced?'M · Free walk':'B to M · Walk',1,'Walk, four clear beats')
- turn(5,55,5,0,.5);go(-5,60);turn(-5,55,5,.5,1);go(-10,34)
+ go(10,55);
+ // From 4 on the free walk of the long tests has a corner to be one in.
+ if(advanced&&revision>=4){turn(5,55,5,0,.5);go(0,60)}
+ mark(advanced?'M · Free walk':'B to M · Walk',1,'Walk, four clear beats')
+ if(!(advanced&&revision>=4))turn(5,55,5,0,.5);
+ go(-5,60);turn(-5,55,5,.5,1);go(-10,34)
  mark('C to E · Trot',2,'Trot on the short side')
  turn(-6,34,4,1,1.5);go(6,30);turn(6,26,4,.5,0);go(10,6)
  mark('E to B · Across X',2,'Turn left, then right towards F')
