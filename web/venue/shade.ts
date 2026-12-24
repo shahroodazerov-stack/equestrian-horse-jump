@@ -34,6 +34,8 @@ export function contactShadows(sc:T.Scene,c:Course,ring:boolean,court:boolean){
  })
  const base=arenaLight(c.circuit?.site??0,c.night)
  return (s:Float32Array,shoes?:number[])=>{
+  // Where the shader works it out from the bones, see web/light/contact.ts.
+  if(sc.userData.contact){for(const o of marks)o.visible=false;return}
   const x=s[1],z=-s[2],dx=sin(s[3]),dz=cos(s[3])
   marks.forEach((o,i)=>{
    let a=i===4?0:s[48+i*4],b=i===4?0:s[50+i*4],u=x+dx*a+dz*b,v=z-dz*a+dx*b

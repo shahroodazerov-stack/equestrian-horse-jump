@@ -45,7 +45,8 @@ export const spots:Record<string,Spot>={
  // Six in the evening in May. One of the few with a warm low sun.
  rome:{plate:25,sun:[146,24],rig:s(5.1,[1.17,1,.74],.95,1.50,.0004),clouds:false,row:'late',mood:{balance:[1.015,1,.98]}},
  // Daylight through the glass roof.
- glass:{plate:5,row:'midday',rig:{sun:4.0,tint:[1.03,1,.96],sky:1.5},mood:{fill:.30,open:1.06}},
+ // No clouds: they took the sun from the horse and left the ribs of the roof beside him.
+ glass:{plate:5,row:'midday',clouds:false,rig:{sun:4.0,tint:[1.03,1,.96],sky:1.5},mood:{fill:.30,open:1.06}},
  // Two in the afternoon, beside the water.
  monaco:{plate:6,sun:[-112,56],rig:s(5.8,[1.05,1,.93],1.15,1.28,.0003),clouds:false},
  // Twenty minutes after sunset. web/light/nightfall.ts lights the ring.

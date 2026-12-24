@@ -45,7 +45,7 @@ const occlusionShader=`
  varying vec2 at;
  uniform sampler2D src;
  uniform vec2 pixel;
- uniform float reach;
+ uniform float reach,apart;
  ${unproject}
  vec3 tangent(vec3 p,vec2 uv,vec2 d){
   vec3 a=positionAt(uv+d)-p,b=p-positionAt(uv-d);
@@ -63,6 +63,9 @@ const occlusionShader=`
   vec2 cell=mod(floor(gl_FragCoord.xy),4.);
   float turn=fract(dot(cell,vec2(.4375,.1875))),shift=fract(dot(cell,vec2(.3125,.6875)));
   float open=0.;
+  // The pair shades the ground by its bones, see web/light/contact.ts, and takes its
+  // light from the ground. Here each of them only sees itself.
+  bool mine=texture2D(src,uv).a<.97;
   vec3 gather=vec3(0.);
   for(int i=0;i<SLICES;i++){
    float phi=(float(i)+turn)*3.14159265/float(SLICES);
@@ -78,6 +81,7 @@ const occlusionShader=`
      float t=(float(j)+shift)/float(STEPS);
      vec2 to=uv+floor(way*axis*max(float(j)+1.,span*t*t)+.5)*pixel;
      if(any(lessThan(to,pixel*.5))||any(greaterThan(to,1.-pixel*.5)))break;
+     if(apart>.5&&(texture2D(src,to).a<.97)!=mine)continue;
      vec3 ray=positionAt(to)-p;
      float dist=length(ray)+.00001;
      float keep=1.-smoothstep(radius*.45,radius,dist);
@@ -695,7 +699,7 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
  }
  const own=(t:T.WebGLRenderTarget)=>{targets.push(t);return t}
  const lens={focus:{value:5},strength:{value:0},widest:{value:16}}
- const contact=rich?make(occlusionShader,{reach:{value:.95}},{SLICES:passes.arcs,STEPS:passes.steps}):undefined
+ const contact=rich?make(occlusionShader,{reach:{value:.95},apart:{value:0}},{SLICES:passes.arcs,STEPS:passes.steps}):undefined
  const calm=rich?make(smoothShader,{}):undefined
  const beam=rich?make(beamShader,{spot:{value:new T.Vector2()},aspect:{value:1}},{STEPS:passes.beams}):undefined,spread=rich?make(spreadShader,{}):undefined
  const shafts=[rich?own(surface()):undefined,rich?own(surface()):undefined],ahead=new T.Vector3(),toward=new T.Vector3()
@@ -781,6 +785,7 @@ export function broadcast(renderer:T.WebGLRenderer,rich:boolean,light=false,stea
    if(contact&&calm&&combine&&!shot.overlay){
     contact.uniforms.src.value=stage.texture;texel(contact,stage)
     contact.uniforms.reach.value=world.userData.occlusionReach??.95
+    contact.uniforms.apart.value=Number(!!world.userData.contact)
     run(contact,half[0]!)
     calm.uniforms.src.value=half[0]!.texture;texel(calm,half[0]!)
     run(calm,half[1]!)
