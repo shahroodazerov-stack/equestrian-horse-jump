@@ -1,6 +1,6 @@
 /* The stud book: the mare on the left, the stallion on the right, and between
    them what he gives her. */
-.stud.cover{display:grid;grid-template-columns:minmax(0,1fr);place-items:center;background:var(--page)}
+.stud.cover{display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;background:var(--page)}
 .stud .opened{position:relative;display:flex;flex-direction:column;width:100%;height:100%;padding:0}
 .stud header{display:flex;align-items:center;gap:.5rem 1.8rem;min-height:4.4rem;padding:0 var(--edge)}
 .stud header h2{font-size:1.9rem;margin-right:auto;line-height:1.1}

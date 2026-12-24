@@ -198,7 +198,7 @@ try{
   await act(p,'class2');assert.equal(await at(p),'class2');await plate(p,'After a choice on the same page')
   await p.keyboard.press('Escape');assert.equal(await p.locator('.home').count(),1)
   // The mouse takes the same plate along, but only when it moves.
-  await still(p)
+  await hub(p);await still(p)
   const box=await p.locator('[data-act=train]').boundingBox()
   await p.mouse.move(box.x+20,box.y+12);await p.mouse.move(box.x+24,box.y+14);assert.equal(await at(p),'train');await plate(p,'Under the mouse')
   await p.mouse.move(1200,300);assert.equal(await at(p),'train','The plate stays when the mouse leaves it')
