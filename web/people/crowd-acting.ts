@@ -26,15 +26,19 @@ export type Nature={guest:Guest,seated:boolean,act:string,fixed:boolean,child:bo
  // A grown-up beside a child, who explains what there is to see.
  shows:boolean,
  // Field glasses and a start list, for forty years.
- glass:boolean}
+ glass:boolean,
+ // In the rain: how far the umbrella in the right hand is open at a time, or the
+ // programme over the head. crowd-rain.ts knows.
+ holds?:(now:number)=>number,covers?:(now:number)=>number}
 export type Bearing={count:number,pose:Int16Array,weight:Float32Array,
  lean:number,twist:number,lift:number,bounce:number,sway:number,
  look:number,yaw:number,pitch:number,// a place to look at other than the horse, and how much
- cheer:number,dismay:number,tied:number}
-export const bearing=():Bearing=>({count:0,pose:new Int16Array(10),weight:new Float32Array(10),lean:0,twist:0,lift:0,bounce:0,sway:0,look:0,yaw:0,pitch:0,cheer:0,dismay:0,tied:0})
+ cheer:number,dismay:number,tied:number,held:number}
+export const bearing=():Bearing=>({count:0,pose:new Int16Array(10),weight:new Float32Array(10),lean:0,twist:0,lift:0,bounce:0,sway:0,look:0,yaw:0,pitch:0,cheer:0,dismay:0,tied:0,held:0})
 
 // Company within an arm's reach on the same level.
-export function natures(list:Guest[],acts:(string|undefined)[]=[]):Nature[]{
+// From `alone` on they are at work and nobody talks to them.
+export function natures(list:Guest[],acts:(string|undefined)[]=[],alone=list.length):Nature[]{
  const cells=new Map<string,number[]>(),key=(x:number,z:number)=>floor(x)+','+floor(z)
  list.forEach((p,i)=>{const k=key(p.x,p.z),l=cells.get(k);if(l)l.push(i);else cells.set(k,[i])})
  const all=list.map((g,i):Nature=>{
@@ -43,10 +47,10 @@ export function natures(list:Guest[],acts:(string|undefined)[]=[]):Nature[]{
    behind:!!g.behind,rides:g.sheet==='rail'?[0,4,8,9,19].includes(who):seated?!(seatedKit[who]??'').match(/[KG]/)&&loop(p+g.x*.37+g.z*.61,10)<.24:who===7||who===13,shows:false,glass:(seated?[2,10,14,18,19]:g.sheet==='rail'?[3,14,20]:[8,10,30]).includes(who)}
  })
  all.forEach((n,i)=>{
-  if(n.side)return
+  if(n.side||i>=alone)return
   const g=n.guest,s=sin(g.yaw),c=cos(g.yaw);let best=-1,near=.98,way=0
   for(let u=-1;u<=1;u++)for(let v=-1;v<=1;v++)for(const j of cells.get(key(g.x+u,g.z+v))??[]){
-   const q=list[j];if(j===i||all[j].side||q.sheet==='seated'!==n.seated||abs(q.y-g.y)>.15)continue
+   const q=list[j];if(j===i||j>=alone||all[j].side||q.sheet==='seated'!==n.seated||abs(q.y-g.y)>.15)continue
    const dx=q.x-g.x,dz=q.z-g.z,d=hypot(dx,dz),across=-dx*c+dz*s;if(d<near&&abs(across)>.72*d&&cos(q.yaw-g.yaw)>.4){near=d;best=j;way=across>0?1:-1}
   }
   if(best<0)return
@@ -78,7 +82,7 @@ export function actor(poses:string[]){
   lap:['lap','thighs','fold','chin','watch','thighs','lap'],fold:['fold','lap','chin','thighs','watch'],read:['read','lap','thighs'],knees:['knees','thighs','chin','watch','knees'],cup:['cup','drink','lap','watch'],cupleft:['lap','fold','watch'],phone:['thighs','lap','watch'],
   hang:['watch','sfold','watch','stand'],behind:['watch','stand','sfold'],pocket:['watch','stand','sfold'],talk:['watch','stand'],rail:['watch'],raise:['watch']}
  return (n:Nature,now:number,m:Mood,free:number,o:Bearing)=>{
-  const {a,b,c,h,seated}=n,g=n.guest;o.count=1;o.pose[0]=N.watch;o.weight[0]=1;o.lean=o.twist=o.lift=o.bounce=o.look=o.yaw=o.pitch=o.cheer=o.dismay=o.tied=0
+  const {a,b,c,h,seated}=n,g=n.guest;o.count=1;o.pose[0]=N.watch;o.weight[0]=1;o.lean=o.twist=o.lift=o.bounce=o.look=o.yaw=o.pitch=o.cheer=o.dismay=o.tied=o.held=0
   o.sway=.012*sin(now*(.31+.2*h[0])+g.phase*5)*free
   if(n.fixed){o.sway=.006*sin(now*.7+g.phase*5);o.cheer=.5*swell(m.roar-.4*c,9,.4,2);const t=since(m.fall,.22,n);if(t>0){o.dismay=.8*ease(t/.2)*(1-ease((m.fall.age-sitsUp-.3)/.6));o.cheer=.45*swell(m.fall.age-sitsUp-.3,6,.7,1.5)}return o}
   const calm_=1-m.hush
@@ -152,16 +156,20 @@ export function actor(poses:string[]){
    o.look*=1-still;o.twist*=1-still;o.pitch*=1-still;o.cheer*=1-still;o.bounce*=1-still
    o.lift+=1.5*swell(t,1.5,.11,1)*shock-1.2*swell(after,1.5,.3,.9);o.lean+=.13*exp(-t*3.2)*ease(t/.09)-(seated?.10:.05)*(.4+h[1])*ease((t-.35)/.7)*shock
    o.dismay=max(o.dismay*(1-ease(after/.7)),(.70+.30*h[0])*hold);o.cheer=max(o.cheer,.46*swell(after-.1,6.5,.7,1.6))
-   const rises=seated&&n.behind&&!n.child&&b<standsUp,up=rises?ease((t-.30-.7*h[3])/.85)*(1-ease((after-2.4-1.7*c)/1.2)):0,tall=up*free,hands=c<.30+.38*close
+   const rises=seated&&n.behind&&!n.child&&b<standsUp,card=rises&&(g.who??0)%2===1,up=rises?ease((t-.45+(.15-.7*h[3])*free)/.85)*(1-ease((after-2.4-1.7*c)/1.2)):0,tall=up*free,hands=c<.30+.38*close
    // Whatever they had in mind before, they now sit upright and look.
    if(seated&&!hands)over(o,h[5]<.30?N.clasp:h[5]<.52?N.knees:h[5]<.70?N.thighs:N.watch,hold*free*.92);else if(!hands&&n.act!=='rail')over(o,N.sfold,hold*free*(h[5]<.4?1:0))
    if(hands)over(o,horror(n,free),hold*(1-(seated?ease(tall*1.6-.3):0)))
    if(tall>0){over(o,N.rise,min(1,3.4*tall*(1-tall)*1.2));over(o,N.stand,tall*tall*(3-2*tall));if(hands||h[5]<.35)over(o,h[7]<.62?N.smouth:N.shead,ease(tall*2.2-1.2)*hold)}
-   o.bounce+=cardRise*up*(1-free)
+   if(card&&free<1){const w=up*(1-free);over(o,N.rise,min(1,3.4*w*(1-w)*1.2));over(o,N.stand,w*w*(3-2*w));over(o,N.up,w)}
+   o.bounce+=card?0:cardRise*up*(1-free)
    const w=a<.92?swell(after-.12-.55*c,4.6+2*b,.32,.7):0,on=ease(tall*2-.5);if(seated)claps(o,n,now,w*(1-on),false);if(!seated||on>0)claps(o,n,now,w*(seated?on:1),true)
   }
   // The cards of those on their feet only stand, so near the edge the figures do too.
   if(!seated)over(o,N.watch,1-free)
+  // One hand belongs to the umbrella. The rest of the body goes on living.
+  if(n.holds){const w=n.holds(now);if(w>0){o.held=w*free;over(o,seated?N.cup:N.stand,o.held);over(o,seated?N.drink:N.sdrink,(seated?.46:.52)*o.held);o.bounce*=1-o.held}}
+  if(n.covers)over(o,free<.5&&seated?N.bad:N.head,n.covers(now))
   // With hands at the face the head goes where the shoulders go.
   for(let i=0;i<o.count;i++)if(tying.has(o.pose[i]))o.tied+=o.weight[i]
   return o
