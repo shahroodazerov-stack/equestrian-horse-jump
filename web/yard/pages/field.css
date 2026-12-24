@@ -27,13 +27,16 @@ body.meadow-live .meadow.meadow{background:none}
 /* Three ways to give a lesson stand side by side with the rest of the row. */
 .meadow .actions .primary:nth-child(n+2),.meadow .actions .primary:has(+.primary){font-size:1.25rem;min-height:3.2rem;padding-inline:.9rem calc(.9rem + var(--redge))}
 @media(max-width:760px),(max-aspect-ratio:10/11){
- .meadow.panel:before{inset:0 0 -30vh}
- .meadow header{top:3.4vh;max-width:none;right:var(--edge)}
+ /* The sky is bright, so the name stands in the shade over the choices. */
+ .meadow{display:flex;flex-direction:column;justify-content:flex-end;padding:0 var(--edge) 2.2vh}
+ .meadow.panel:before{inset:0 0 -12vh}
+ .meadow header{position:static;max-width:none;margin-bottom:.6rem}
  .meadow header p{margin-top:.4rem;font-size:1.15rem}
- .meadow .names{position:absolute;top:calc(3.4vh + 6.2rem);left:calc(var(--edge) - .6rem);right:auto;max-width:calc(100vw - 2*var(--edge) + .6rem);justify-content:flex-start}
+ .meadow .names{position:absolute;top:2.4vh;left:calc(var(--edge) - .6rem);right:auto;max-width:calc(100vw - 2*var(--edge) + .6rem);justify-content:flex-start}
  .meadow .names button{min-height:44px}
- .meadow footer{bottom:2.2vh}
- .meadow .tall b{font-size:3.8rem}
+ .meadow footer{position:static}
+ .meadow .tall b{font-size:3.4rem}
+ .meadow .actions .primary.primary{font-size:1.15rem;min-height:2.75rem}
  .meadow .line{font-size:1.15rem}
  .meadow .bar{flex-wrap:wrap;margin-top:.5rem}
 }
