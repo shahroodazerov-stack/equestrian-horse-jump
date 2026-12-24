@@ -13,7 +13,7 @@ import {announce,btn,legend,ui} from '../../ui'
 import {sound} from '../../interface/sound'
 import {urlOf} from '../photos/store'
 import type {Leaf} from './choose'
-import {paint,type Page,type Picture} from './paint'
+import {marginOf,paint,type Page,type Picture} from './paint'
 import {aloud,wordsOf,type Book} from './words'
 import './album.css'
 
@@ -32,7 +32,7 @@ function load(src:string,at:number,print:boolean):Promise<Picture|undefined>{
 const pictureOf=async(d:Leaf)=>{const own=d.print&&urlOf(d.print),got=own?await load(own,.5,true):undefined;return got??load(`./venues/${photo(d)}.webp`,horseAt(photo(d)),false)}
 
 export function album(h:Host){
- let now:Open|undefined,i=0,saving=false,turn=0,way=0
+ let now:Open|undefined,i=0,saving=false,turn=0,way=0,edge=''
  const pageOf=async(n:number):Promise<Page>=>{
   const q=now!,d=q.leaves[n],strip=d.k==='sum'||d.k==='count'?(await Promise.all(q.leaves.filter(l=>l!==d&&(l.print||l.k==='day')).map(pictureOf))).filter((p):p is Picture=>!!p):undefined,picture=d.k==='sum'?undefined:await pictureOf(d)
   return {key:d.key,i:n,n:q.leaves.length,words:wordsOf(d,q.book),foot:q.book.horse?tr`${q.book.horse} and ${q.book.name}`:[q.book.name,tr`season ${q.book.season}`].join(', '),...(picture?{picture}:{}),...(strip?{strip:d.k==='count'&&picture?[...strip,picture]:strip}:{})}
@@ -42,6 +42,7 @@ export function album(h:Host){
   const c=ui.querySelector<HTMLCanvasElement>('.leaf canvas:not(.under)'),n=i,q=now,mine=++turn;if(!c||!q)return
   await fonts();const p=await pageOf(n);if(now!==q||i!==n||mine!==turn||!c.isConnected)return
   const {clientWidth:w,clientHeight:hh}=c,dpr=Math.min(3,devicePixelRatio||1);if(!w||!hh)return
+  edge=marginOf(w,hh).toFixed(1)+'px';ui.querySelector<HTMLElement>('.leaf')!.style.setProperty('--m',edge)
   c.width=Math.round(w*dpr);c.height=Math.round(hh*dpr);const g=c.getContext('2d')!;g.scale(dpr,dpr);paint(g,w,hh,p,w<700||hh<460?13:14);c.dataset.drawn=String(n)
   // The new page slides over the one that lay there, and only then that one goes.
   const under=ui.querySelector('.leaf .under');if(under){c.classList.add(way<0?'from-left':'from-right');setTimeout(()=>under.remove(),200)}
@@ -50,7 +51,7 @@ export function album(h:Host){
  function show(){
   const was=way?[...ui.querySelectorAll<HTMLCanvasElement>('.leaf canvas')].filter(c=>c.dataset.drawn).pop():undefined,q=now!,last=i===q.leaves.length-1,text=aloud(wordsOf(q.leaves[i],q.book));h.page('career','c-leafoff')
   // At the end it can be kept, and before that nobody is asked.
-  ui.innerHTML=`<div class="cover leaf"><button class="paper" data-act="c-leafon" tabindex="-1" aria-label="${say(text)}"><canvas></canvas></button><footer class="bar"><div class="actions">${btn('c-leafon',last?tr`Close`:tr`Next page`,'primary')}${last?btn('c-leafsave',tr`Save as pictures`,'secondary'):''}</div><div class="legend">${i?btn('c-leafback',tr`Page before`,'crumb'):''}${last?'':`<button class="crumb" data-act="back"><i>${legend.back}</i>${tr`Skip`}</button>`}</div></footer></div>`
+  ui.innerHTML=`<div class="cover leaf"${edge&&` style="--m:${edge}"`}><button class="paper" data-act="c-leafon" tabindex="-1" aria-label="${say(text)}"><canvas></canvas></button><footer class="bar"><div class="actions">${btn('c-leafon',last?tr`Close`:tr`Next page`,'primary')}${last?btn('c-leafsave',tr`Save as pictures`,'secondary'):''}</div><div class="legend">${i?btn('c-leafback',tr`Page before`,'crumb'):''}${last?'':`<button class="crumb" data-act="back"><i>${legend.back}</i>${tr`Skip`}</button>`}</div></footer></div>`
   if(was){was.className='under';ui.querySelector('.leaf .paper')!.prepend(was);sound('paper')}
   announce(text);void draw();ui.querySelector<HTMLElement>('.primary')?.focus({preventScroll:true})
  }

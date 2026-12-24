@@ -53,13 +53,15 @@ const rule=(g:G,x:number,y:number,w:number)=>{g.fillStyle=hair;g.fillRect(x,Math
 // Along the foot of the last page lie his own pictures, and those of the places only where
 // there are hardly any.
 const picked=(l:readonly Picture[])=>{const own=l.filter(p=>p.print);return own.length>2?own:[...l]}
+// How far the words stand from the edge. The keys under the page stand on the same line.
+export const marginOf=(w:number,h:number)=>w<h?w*.062:Math.max(56*Math.min(w/1920,h/1080),18)
 export function paint(g:G,w:number,h:number,q:Page,least=0){
  const tall=w<h,k=tall?w/780:Math.min(w/1920,h/1080),px=(n:number)=>Math.max(n*k,Math.min(least,n)),d=q.words
  g.fillStyle=paper;g.fillRect(0,0,w,h)
  const name:Type={size:px(44),weight:840,width:'expanded',close:-.02},date:Type={size:px(26)},small:Type={size:px(25),width:'semi-condensed'},unit:Type={size:px(31),weight:640,width:'semi-condensed'},note:Type={size:px(19),width:'semi-condensed',colour:soft}
  // The figure is red where something fell or somebody stopped.
  const figure:Type={size:px(tall?170:168),weight:800,close:-.035,colour:['cost','out','fell'].includes(q.key)?red:ink}
- const m=tall?w*.062:Math.max(56*k,18),bottom=h-Math.max(44*k,16)
+ const m=marginOf(w,h),bottom=h-Math.max(44*k,16)
  // What stands under every page: whose book it is, and its number.
  const foot=(x:number,room:number)=>{put(g,q.foot,x,bottom,note,room*.8);put(g,String(q.i+1),x+room,bottom,{...note,right:true,colour:ink})}
  const head=(x:number,y:number,room:number)=>{let at=y+date.size*.8;if(d.when){put(g,d.when,x,at,date,room);at+=name.size*1.12}if(d.where)put(g,d.where.toLocaleUpperCase('en'),x,at,name,room);return at}
@@ -99,7 +101,7 @@ export function paint(g:G,w:number,h:number,q:Page,least=0){
  function front(){
   const cap:Type={size:tall?px(300):h*.2,weight:840,width:'expanded',close:-.035},text=d.big.toLocaleUpperCase('en'),cut=tall?text.lastIndexOf(' '):-1,parts=cut>0?[text.slice(0,cut),text.slice(cut+1)]:[text]
   const size=Math.min(...parts.map(s=>fit(g,s,cap,w-2*m)),tall?h*.13:cap.size);let y=m*1.05+size*.72
-  for(const [n,s] of parts.entries()){set(g,cap,size);if(n)y+=size*.86;g.fillText(s,m-size*.03,y)}
+  for(const [n,s] of parts.entries()){set(g,cap,size);if(n)y+=size*.86;g.fillText(s,m-size*.07,y)}
   const season={...unit,size:px(q.key==='cover'?tall?52:44:tall?40:31)}
   if(tall){
    const top=y+m*.9,room=w-2*m,ph=Math.min(w*.84,h*.46);lay(g,q.picture,[0,top,w,ph]);let at=top+ph+m*1.5
@@ -134,7 +136,7 @@ export function paint(g:G,w:number,h:number,q:Page,least=0){
   const big:Type={size:Math.min(step*.74,px(tall?58:84)),weight:800,close:-.03},then:Type={size:Math.min(step*.42,px(tall?34:46)),width:'semi-condensed',colour:soft},what:Type={size:px(tall?25:29),width:'semi-condensed'}
   for(const [t,now,was] of rows){rule(g,m,at,w-2*m);const base=at+step*.5+big.size*.35;put(g,t,m,base,what,a-m*1.4);figured(g,now,a,base,big,Math.min(big.size,fitFigure(g,now,big,(two?b:w-m)-a-m*.5)));if(was)put(g,was,b,base,then,w-m-b);at+=step}
   rule(g,m,at,w-2*m)
-  const x=foot_-(tall?m*.9:Math.max(44*k,14)),end_=d.lines[0]??'';if(end_)put(g,end_,m,x,{...unit,size:px(tall?28:31)},w-2*m);put(g,String(q.i+1),w-m,x,{...note,right:true,colour:ink})
+  const x=foot_-(tall?m*.9:Math.max(44*k,14)),end_=d.lines[0]??'';if(end_)put(g,end_,m,x,{...unit,size:px(tall?28:31)},w-2*m-note.size*2.5);put(g,String(q.i+1),w-m,x,{...note,right:true,colour:ink})
   strip.forEach((p,i)=>lay(g,p,tall?[(i%3)*each,foot_+Math.floor(i/3)*each/1.5,each,each/1.5]:[i*each,foot_,each,deep]))
  }
 }
