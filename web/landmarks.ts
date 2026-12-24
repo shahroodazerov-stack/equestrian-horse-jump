@@ -83,10 +83,16 @@ function standard(root:T.Object3D,air:Air,k:number){
  const white=hazed(new T.MeshStandardMaterial({color:0xe9e8e2,roughness:.4}),air.murk,k)
  const pole=new T.Mesh(new T.CylinderGeometry(.45,1.15,100,16),white);pole.position.y=50;pole.castShadow=true;root.add(pole)
  const base=new T.Mesh(new T.CylinderGeometry(5,6,1.2,24),white);base.position.y=.6;root.add(base)
- const c=document.createElement('canvas');c.width=512;c.height=292;const x=c.getContext('2d')!
- x.fillStyle='#00614a';x.fillRect(0,0,171,292);x.fillStyle='#f4f2ea';x.fillRect(171,0,171,292);x.fillStyle='#c21f30';x.fillRect(342,0,170,292)
- // The eagle on its cactus, seen from half a kilometre away.
- x.translate(256,140);x.fillStyle='#6b4a24';x.beginPath();x.ellipse(0,-6,17,30,.3,0,7);x.fill();x.beginPath();x.ellipse(22,-8,12,36,-.5,0,7);x.fill();x.beginPath();x.ellipse(-18,-14,9,30,.6,0,7);x.fill();x.beginPath();x.arc(-10,-40,9,0,7);x.fill();x.fillStyle='#d5a43a';x.fillRect(-26,-38,10,4);x.fillStyle='#2f7a4a';x.beginPath();x.ellipse(0,34,24,12,0,0,7);x.fill();x.strokeStyle='#3d7d3f';x.lineWidth=7;x.beginPath();x.arc(0,-2,52,.35,PI-.35);x.stroke();x.fillStyle='#2f7fae';x.fillRect(-20,46,40,5)
+ const c=document.createElement('canvas');c.width=1024;c.height=584;const x=c.getContext('2d')!
+ x.fillStyle='#00614a';x.fillRect(0,0,342,584);x.fillStyle='#f4f2ea';x.fillRect(342,0,342,584);x.fillStyle='#c21f30';x.fillRect(684,0,340,584)
+ // The eagle on its cactus with the snake, in profile over a half wreath.
+ x.scale(2,2);x.translate(256,143);const leaf=(p:string,...v:number[][])=>{x.fillStyle=p;x.beginPath();v.forEach((q,i)=>q.length===2?i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]):q.length===4?x.quadraticCurveTo(q[0],q[1],q[2],q[3]):x.bezierCurveTo(q[0],q[1],q[2],q[3],q[4],q[5]));x.fill()}
+ for(const s of [-1,1])for(let i=0;i<11;i++){const a=.12+i*.135,r=53;x.save();x.translate(s*r*Math.cos(a),r*Math.sin(a)-2);x.rotate(s>0?a+.5:PI-a-.5);x.fillStyle=s>0?'#3f7d3c':'#2f6a45';for(const o of [-1,1]){x.beginPath();x.ellipse(o*3.4,-3,6.6,2.6,o*.75,0,7);x.fill()}x.restore()}
+ x.strokeStyle='#c21f30';x.lineWidth=3;x.beginPath();x.moveTo(-7,54);x.lineTo(7,50);x.stroke();x.fillStyle='#2f7fae';x.fillRect(-24,38,48,4);x.fillStyle='#d2b25a';x.fillRect(-20,33,40,5)
+ for(const [u,v,w,h,t] of [[0,25,8,10,0],[-13,20,7,9,-.6],[13,21,7,9,.6],[-20,11,5,7,-.3],[20,12,5,7,.4]]){x.save();x.translate(u,v);x.rotate(t);x.fillStyle='#3b8a4c';x.beginPath();x.ellipse(0,0,w,h,0,0,7);x.fill();x.fillStyle='#c8344a';x.beginPath();x.arc(0,-h,1.7,0,7);x.fill();x.restore()}
+ leaf('#4a2f18',[2,-6],[14,-46,36,-44],[33,-36],[41,-34],[35,-27],[41,-23],[34,-17],[38,-12],[30,-7],[32,-1],[20,4],[8,10]);leaf('#5e3d1f',[-6,-8],[-14,-44,-31,-40],[-29,-33],[-35,-29],[-29,-24],[-33,-18],[-26,-14],[-28,-7],[-18,0],[-6,6])
+ leaf('#7a5228',[-9,-28],[2,-30,4,-16],[10,-2,8,12],[2,20,-5,14],[-13,4,-12,-12],[-14,-20,-9,-28]);leaf('#5e3d1f',[4,8],[20,16],[17,20],[21,24],[12,25],[2,16]);x.fillStyle='#8c6233';x.beginPath();x.ellipse(-10,-29,7.4,6.2,-.3,0,7);x.fill();leaf('#e0b040',[-15,-33],[-24,-31,-24,-24],[-19,-26,-15,-26]);x.fillStyle='#1b1510';x.beginPath();x.arc(-12,-31,1.2,0,7);x.fill()
+ x.strokeStyle='#5f8a4a';x.lineWidth=2.6;x.beginPath();x.moveTo(-20,-27);x.bezierCurveTo(-34,-20,-20,-10,-30,-4);x.bezierCurveTo(-38,2,-26,10,-18,3);x.stroke();for(const u of [-5,4]){leaf('#e0b040',[u,12],[u+3,12],[u+2,20],[u-3,20])}
  const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;map.anisotropy=8
  const g=new T.PlaneGeometry(50,28.6,60,24);g.translate(25,-14.3,0)
  const m=hazed(new T.MeshStandardMaterial({map,roughness:.8,side:T.DoubleSide}),air.murk,k),time={value:0},before=m.onBeforeCompile

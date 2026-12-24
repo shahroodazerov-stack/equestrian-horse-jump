@@ -16,7 +16,6 @@ import {aimText,because} from '../../content/season-shape'
 import {saddle} from '../../tools/career/saddle'
 import {play} from '../../tools/career/play'
 import {ride} from '../../tools/career/money'
-import {fare,purseOf} from '../../tools/career/purse'
 import * as M from '../../content/money'
 import {desk,join} from '../../web/career/desk'
 import {checkedMemory,checkedPlan} from '../../web/career/saved'
@@ -140,7 +139,7 @@ said('The three ride in the world, once, and nobody else rides otherwise')
     plans++;if(c.state!.week===opening){first=p;rode=0;ok.ok(p.stops.length>=10&&p.stops.length<=14,`${level} ${seed}: ${p.stops.length} shows`)}
     ok.deepEqual(p.stops.map(q=>q.week),[...p.stops.map(q=>q.week)].sort((a,b)=>a-b));for(const [i,q] of p.stops.entries())ok.ok(!i||q.week-p.stops[i-1].week>1,'A week at home between two shows')
     ok.deepEqual([...new Set(p.aims.map(a=>a.chapter))].length,p.aims.length,'One aim for each chapter')
-    const look=P.outlook(c,p.stops);ok.ok(look.least>=-12000,'The money lasts: '+look.least);for(const l of look.legs){ok.ok(l.classes>0,l.show);for(const f of Object.values(l.fresh))ok.ok(f>=62,`${level} ${seed} ${l.show}: ${f}`)}
+    const look=P.outlook(c,p.stops);ok.ok(look.least>=M.limit,'The money lasts: '+look.least);for(const l of look.legs){ok.ok(l.classes>0,l.show);for(const f of Object.values(l.fresh))ok.ok(f>=62,`${level} ${seed} ${l.show}: ${f}`)}
     for(const q of p.stops){
      const s=showOf(c.season,q.show)!;ok.ok(q.why.length,'A reason for '+q.show);ok.ok(K.admission(c,s).open||q.or,'A door that is shut has a small show beside it')
      for(const w of q.why){
@@ -156,7 +155,7 @@ said('The three ride in the world, once, and nobody else rides otherwise')
     }
     for(const a of p.aims)for(const l of ['en','de'] as const){const t=aimText(a,{horse:()=>'Paperboat',place:id=>places[id]?.city??'?'},l);ok.ok(!/undefined|\?/.test(t),t)}
    },
-   arrive({career:c}){shows++;rode++;ok.ok(c.cash>=-12000);at=c.state!.week},
+   arrive({career:c}){shows++;rode++;ok.ok(c.cash>=M.limit);at=c.state!.week},
    missed(_,d){if(!d.show)off++}}})
   ok.ok(first&&rode>8,`${level} ${seed} rides ${rode} shows`)
  }
@@ -198,18 +197,23 @@ said('The three ride in the world, once, and nobody else rides otherwise')
  ok.ok(M.lessons(0)+M.ways.dealer.sum-M.total(M.bills(3,1))>150,'Even a week with the farrier in it can be earned')
  // Prizes start small and never fall with the stars, and the first of a small Grand Prix does not pay the way there.
  for(let l=1;l<6;l++)for(let i=0;i<3;i++)ok.ok(M.purses[l][i]>=M.purses[l-1][i])
- const c=K.found(setup(4)),s=calendar(1).find(s=>!s.level&&!places[s.place].land)!,gp=classes(s).find(k=>k.kind==='grandprix')!;ok.ok(purseOf(s,gp)*.25<fare(c,s,1).cost)
- // The weak one struggles and lives, the strong one goes on wishing.
- for(const seed of [2,5]){const r=ride('weak',seed,5);ok.ok(r.low>=M.limit&&r.horses.every(h=>h),'Never beyond the bank');ok.ok(r.cash.every(n=>n<12000),'And never rich: '+r.cash);ok.ok(r.red<80&&r.dealer>5,r.red+' weeks in the red, '+r.dealer+' at the dealer')}
- {const r=ride('strong',3,7);ok.ok(r.cash[0]<30000,'The first year makes nobody rich');ok.ok(r.next.every(n=>Number.isFinite(n))&&r.left.every((n,i)=>n>r.cash[i]*2),'There is always more to want than money')}
+ const c=K.found(setup(4)),s=calendar(1).find(s=>!s.level&&!places[s.place].land)!,gp=classes(s).find(k=>k.kind==='grandprix')!;ok.ok(gp.purse*.25<K.trip(c,s,1).cost)
+ // The weak one struggles and lives, the strong one goes on wishing. Against the
+ // field these sums were made with, which was called True to life and is 99 now.
+ for(const seed of [2,5]){const r=ride('weak',seed,5,false,99);ok.ok(r.low>=M.limit&&r.horses.every(h=>h),'Never beyond the bank');ok.ok(r.cash.every(n=>n<12000),'And never rich: '+r.cash);ok.ok(r.red<80&&r.dealer>5,r.red+' weeks in the red, '+r.dealer+' at the dealer')}
+ {const r=ride('strong',3,7,false,99);ok.ok(r.cash[0]<30000,'The first year makes nobody rich');ok.ok(r.next.every(n=>Number.isFinite(n))&&r.left.every((n,i)=>n>r.cash[i]*2),'There is always more to want than money')}
  // From the end of the overdraft back above nothing within a year, with one horse that is never lost.
- for(const seed of [1,4]){let up=0,n=0;const r=play({seed,level:'weak',seasons:1,money:'new',extra:-17900,on:{week(_,at){n++;if(!up&&at.career.cash>0)up=n}}});ok.ok(up&&r.bank.halves===1&&r.career.state!.horses.some(h=>h.id===1),'Half of the horse is sold and the horse stays')}
+ for(const seed of [1,4]){let up=0,n=0;const r=play({seed,level:'weak',seasons:1,extra:-17900,on:{week(_,at){n++;if(!up&&at.career.cash>0)up=n}}});ok.ok(up&&r.bank.halves===1&&r.career.state!.horses.some(h=>h.id===1),'Half of the horse is sold and the horse stays')}
  // The only horse for a younger one: two true prices in the memory, and the money is right.
- {let sold=0;const r=play({seed:4,level:'weak',seasons:3,money:'new',lets:true}),t=r.memory.facts.filter(f=>f.k==='trade'&&(f.what==='sold'||f.what==='bought'))
-  for(const f of t)if(f.k==='trade'){if(f.what==='sold')sold+=f.price!;else sold-=f.price!}
-  ok.equal(r.bank.swaps,1);ok.equal(sold,r.bank.years.reduce((n,y)=>n+(y.horses??0),0),'The facts and the account say the same');ok.equal(r.career.state!.horses.length,1)}
- // Trying it out leaves nothing behind.
- ok.deepEqual(play({seed:7,level:'fair',seasons:1}).cash,play({seed:7,level:'fair',seasons:1,money:'old'}).cash);said('A weak rider lives on the new table and a strong one goes on wishing')
+ // Not every weak rider gets there in three years, so the first who does is taken.
+ // Since horses can be hurt some do it twice, and the money has to be right then too.
+ {let sold=0,seed=4,r=play({seed,level:'weak',seasons:3,lets:true});while(!r.bank.swaps&&seed<9)r=play({seed:++seed,level:'weak',seasons:3,lets:true})
+  let stay=1;for(const f of r.memory.facts)if(f.k==='trade')stay+=f.what==='bought'?1:['sold','retired','returned'].includes(f.what)?-1:0
+  const t=r.memory.facts.filter(f=>f.k==='trade'&&(f.what==='sold'||f.what==='bought'))
+  for(const f of t)if(f.k==='trade'){if(f.what==='sold')sold+=f.price!;else if(!f.from)sold-=f.price!}   // one on loan costs nothing
+  ok.ok(r.bank.swaps>0);ok.equal(sold,r.bank.years.reduce((n,y)=>n+(y.horses??0),0),'The facts and the account say the same');ok.equal(r.career.state!.horses.length,stay,'Every horse that came or went is a fact')}
+ // The table is the only one now, so there is nothing left to try out beside it.
+ said('A weak rider lives on the new table and a strong one goes on wishing')
 }
 // Everything again with the same seed.
-{const run=()=>JSON.stringify(play({seed:5,level:'fair',seasons:2,money:'new'}).memory);ok.ok(run()===run(),'The same seed plays the same career');said('Plans hold, and the same seed gives the same years')}
+{const run=()=>JSON.stringify(play({seed:5,level:'fair',seasons:2}).memory);ok.ok(run()===run(),'The same seed plays the same career');said('Plans hold, and the same seed gives the same years')}

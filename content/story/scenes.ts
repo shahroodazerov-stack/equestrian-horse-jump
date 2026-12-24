@@ -7,28 +7,12 @@ import {Ends} from '../ride-events'
 import type {Fact,Memory,Rider,Round,Trade} from '../../web/career/facts'
 import type {Effect,Found,Moment,Scene} from '../../web/career/story'
 import {all,clear,clears,done,earnest,fear,fears,firstClear,firstStart,firstWin,has,horse,meetings,notebook,open,railed,results,resultOf,rounds,said,score,seasonOf,settled,theirs,trades,vows,warmth,weekOf,courseFor} from '../../web/career/memory'
+import {around,bad,build,first,going,good,ground,here,in_,opener,other,rivers,stamp,today,todays,won,yours} from './found'
+import {bigday} from './bigday'
+import {rivals} from './rivals'
+import {owner} from './owner'
+import {later} from './later'
 import {inCentimetres,lastNumber,question,suits,toFinish} from './ground'
-
-const stamp=(season:number,week:number)=>season*52+week
-const here=(o:Moment,who:Rider)=>!!o.here?.includes(who)
-const in_=(o:Moment,h:number)=>o.horses.find(q=>q.h===h)
-const yours=(m:Memory,h:number)=>!m.horses[h]?.owner
-const build=(m:Memory,h?:number)=>(h===undefined?0:horse(m,h)?.look??0)%3
-const ground=(o:Moment)=>o.cls&&o.show?courseFor({at:o.at,place:o.show.place,cls:o.cls.cls,tall:o.cls.tall,stage:o.cls.stage}):undefined
-// The round that has just been ridden, and what came of the class.
-const todays=(m:Memory,o:Moment)=>rounds(m,{h:o.h,from:o.at,to:o.at}).filter(r=>o.day===undefined||r.day===undefined||r.day===o.day)
-const today=(m:Memory,o:Moment)=>todays(m,o).at(-1),opener=(m:Memory,o:Moment)=>todays(m,o).filter(r=>!r.stage).at(-1)
-// At the show, on the list or only there to look.
-const around=(o:Moment,who:Rider)=>here(o,who)||!!o.free?.includes(who)
-const won=(m:Memory,o:Moment)=>{const r=today(m,o);return r&&resultOf(m,r)}
-const bad=(r:Round)=>!done(r)||r.faults>=12
-const good=(n:number)=>Math.round(n/(n>=2e5?1e4:n>=5e4?5e3:n>=1e4?1e3:500))*(n>=2e5?1e4:n>=5e4?5e3:n>=1e4?1e3:500)
-// Nattergal is seventeen when a career begins. After two or three years he stays at home.
-const going=(m:Memory,o:Moment)=>{const l=theirs(m,'halvard').filter(f=>f.horse==='Nattergal').at(-1);return l?o.at-l.at<26:seasonOf(o.at)<3}
-const other=(m:Memory,o:Moment,h:number)=>o.horses.find(q=>q.h!==h&&m.horses[q.h])?.h
-const first=(m:Memory,o:Moment)=>o.h??o.horses[0]?.h
-// George Adeyemi named his horses after the rivers of Suffolk.
-const rivers=['Waveney','Minsmere','Blythburgh']
 
 export const scenes:Scene[]=[
  // --- Hanneke -------------------------------------------------------------------
@@ -477,9 +461,9 @@ export const scenes:Scene[]=[
    if(o.where!=='letter'&&!here(o,'valentin'))return
    const t=trades(m).filter(f=>f.what==='sold'&&f.to==='valentin'&&o.at-f.at>90&&o.at-f.at<330&&m.horses[f.h]).at(-1);if(!t)return
    const s=said(m,'sixoclock').find(s=>s.h===t.h&&s.take===0);return {facts:[t,...(s?[s]:[])],h:t.h,then:t,num:{age:seasonOf(o.at)-m.horses[t.h].born},only:s?undefined:[0]}
-  }}
+  }},
+ ...bigday,...rivals,...owner,...later
 ]
-// He asks for a horse that has done well lately, and only for one of yours.
 function offer(m:Memory,o:Moment,stops:boolean):Found|undefined{
  if(o.horses.filter(q=>m.horses[q.h]).length<2)return
  for(const q of [...o.horses].sort((a,b)=>(b.worth??0)-(a.worth??0))){

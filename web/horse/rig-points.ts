@@ -40,13 +40,13 @@ const warmblood:Record<PointName,RigPoint>={
  // where the tack and the rider join
  ...both('bit','Poll',bit[0],bit[1],bit[2]),
  ...both('rein','Poll',bit[0]-.024,bit[1]-.026,.083),
- ...both('grip','Neck',.405,1.818,.209),
+ ...both('grip','Neck',.405,1.818,.092),
  saddle:{joint:'Spine',at:[.05,1.653,0]},
  pommel:{joint:'Spine',at:[.275,1.707,0]},
  cantle:{joint:'Spine',at:[-.280,1.721,0]},
  seat:{joint:'Spine',at:[-.034,1.733,0]},
- ...both('stirrupBar','Spine',.036,1.531,.269),
- ...both('iron','Spine',.059,1.131,.355),
+ ...both('stirrupBar','Spine',.128,1.480,.227),
+ ...both('iron','Spine',.059,1.142,.380),
  // the ground
  ...both('foreHoof','$FFoot',.699,0,.167),
  ...both('hindHoof','$HFoot',-.710,0,.167)
