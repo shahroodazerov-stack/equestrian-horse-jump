@@ -23,9 +23,9 @@ export type Fall={
  draw:(r:T.WebGLRenderer,eye:T.PerspectiveCamera,to:T.WebGLRenderTarget,depth:T.Texture,lens:Lens)=>void
 }
 // How dense a streak is, how dense a sheet, and how long the shutter of a camera
-// in poor light stays open. At sixty pictures a second a streak then reaches into
-// the next one, and the rain flows. A picture can try others: scene.userData.fall.taste.
-const taste=[.56,.34,1/36]
+// in poor light stays open. At sixty pictures a second a streak then nearly
+// reaches the next one, and the rain flows without looking like scratches. A picture can try others: scene.userData.fall.taste.
+const taste=[.44,.38,1/54]
 // Boxes of drops that go along with the lens. Metres across, drops, and drops on Performance.
 const boxes=[[5,2600,800],[13,8000,2400],[30,8000,1200]],sheets=52,sheetBox=120
 
@@ -60,7 +60,7 @@ const streak=`
    vec2 at=mix(from-d*w*.5,to+d*w*.5,position.y)+vec2(-d.y,d.x)*position.x*w;
    gl_Position=vec4(at/frame*2.,0.,1.);
    on=vec4(position.xy,luck.w,0.);far=z;
-   tell=vec3(keep*min(1.,taste.x*wide/w)*smooth_(.35,1.1,z)*mix(1.,.55*smooth_(1.5,4.,z),calm),size,w/(l+w));
+   tell=vec3(keep*min(1.,taste.x*wide/w)*mix(.35,1.,smooth_(1.2,4.5,z))*smooth_(.35,1.3,z)*mix(1.,.55*smooth_(1.5,4.,z),calm),size,w/(l+w));
   }else{
    // A sheet of rain: a tall soft curtain that leans and travels with the wind.
    vec2 mid=cameraPosition.xz+normalize(ahead.xz+1e-4)*L*.40,inside=mod(luck.xy*L+blow.xy*1.15-mid+.5*L,L),p=mid-.5*L+inside;
