@@ -324,8 +324,8 @@ tr.me .move{color:inherit}
 .giving .three td:last-child{text-align:right}
 .giving .ribbon{position:absolute;z-index:2;left:calc(var(--flap) + (100vw - var(--flap))/2);top:50%;width:min(27rem,68vh,calc((100vw - var(--flap))*.78));transform:translate(-50%,-52%);text-align:center}
 .rosette{display:block;width:100%;height:auto;overflow:visible}
-.rosette .place{font-size:74px;font-weight:700;font-stretch:82%;text-anchor:middle;fill:var(--white)}
-.rosette .sash{font-size:25px;font-weight:700;font-stretch:82%;fill:var(--white)}
+.rosette .place{font-size:74px;font-weight:700;font-stretch:82%;text-anchor:middle;fill:#0b0c0d}
+.rosette .sash{font-size:25px;font-weight:700;font-stretch:82%;fill:#0b0c0d}
 .giving .purse{position:absolute;inset:auto 0 -3.4rem;font-size:2rem;font-weight:800;font-stretch:78%;line-height:1;color:var(--white);margin:0 auto;max-width:none}
 #ui[data-enter=in] .giving .ribbon{animation:pinned .5s cubic-bezier(.2,1.2,.35,1) .12s both}
 @keyframes pinned{from{opacity:0;transform:translate(-50%,-60%) scale(1.16)}}
