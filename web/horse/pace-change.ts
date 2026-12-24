@@ -60,11 +60,27 @@ export function askedFor(steps:Steps|undefined,tick:number,bend:number){
  }
  return {steer,since,back}
 }
+// A quarter of a second after he was asked it shows, and a horse that has just refused is no
+// horse that is being stopped.
+const eased=(since:number,stopped:number)=>smooth(since/.32)*smooth((stopped-1)/.8)
+export const asking=(steps:Steps|undefined,tick:number,stopped:number)=>eased(askedFor(steps,tick,0).since,stopped)
+// The gait he had been asked for just before this tick, out of what the hand did since the start.
+export function wanted({steps,events,start=3}:{steps?:Steps,events:readonly {type:number,tick:number,side?:number}[],start?:number},tick:number){
+ let goal=start,k=0
+ const stops=events.filter(e=>e.type===7&&e.tick<tick)
+ steps?.forEach(({tick:from,input},i)=>{
+  while(k<stops.length&&stops[k].tick<from)goal=stops[k++].side?2:0
+  for(let t=from,n=0;t<Math.min(tick,steps[i+1]?.tick??tick)&&n<4;t++,n++){
+   if(input[5]&1)goal=Math.min(3,goal+1);if(input[5]&2)goal=Math.max(0,goal-1);if(input[5]&4)goal=0
+  }
+ })
+ return goal
+}
 export type Seen={next?:{p:readonly number[]},steps?:Steps,changed?:number,stopped?:number,stood?:number}
 // stood is how many seconds he has stood since he last went.
 export function manage(m:Mood,s:Float32Array,free:number,{next,steps,changed=9,stopped=9,stood=9}:Seen={}){
  if(study.off)return
- const v=s[4],goal=Math.min(4,Math.max(0,Math.round(s[5]))),gait=s[6],w=free,{steer,since,back:hold}=askedFor(steps,s[0],s[14]),asked=smooth(since/.32)*smooth((stopped-1)/.8)
+ const v=s[4],goal=Math.min(4,Math.max(0,Math.round(s[5]))),gait=s[6],w=free,{steer,since,back:hold}=askedFor(steps,s[0],s[14]),asked=eased(since,stopped)
  // Up into the canter. The first two strides after 4.32 m/s are over at about 5.6.
  if(goal>=3&&v>2.6&&v<6){
   const up=w*ramp(v,3.75,4.45)*(1-ramp(v,4.75,5.85))

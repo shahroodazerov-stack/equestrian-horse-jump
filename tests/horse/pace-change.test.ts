@@ -31,18 +31,20 @@ const flat=(m:Mood)=>Object.values(m).flat() as number[]
 for(const goal of [0,1,2,3,4]){const a=flat(feel(4.3199,goal,2)),b=flat(feel(4.3201,goal,3));a.forEach((x,i)=>assert(Math.abs(x-b[i])<2e-3,'a jump of '+(x-b[i])+' at 4.32 m/s'))}
 
 // ---- On the horse ----------------------------------------------------------------
-const run=ridden({rider:'paces'}),parts:[string,number,number][]=[['walk on',400,470],['strike off',720,860],['into the right circle',940,1100],['change of lead',1470,1590],['halt',2030,2350],['rein-back',2630,2800],['forward again',2990,3060],['to the trot',3710,3860],['to the walk',4070,4150],['stand',4430,4560]]
+const run=ridden({rider:'paces',version:22}),parts:[string,number,number][]=[['walk on',400,470],['strike off',720,860],['into the right circle',940,1100],['change of lead',1470,1590],['halt',2030,2350],['rein-back',2630,2800],['forward again',2990,3060],['to the trot',3710,3860],['to the walk',4070,4150],['stand',4430,4560]]
 type Seen=ReturnType<Awaited<ReturnType<typeof tracer>>>
 const ways:Seen[][][]=[]
 for(const off of [false,true]){study.off=off;const at=await tracer(run);ways.push(parts.map(([,from,to])=>{const r:Seen[]=[];for(let t=from;t<=to;t++)r.push(at(t));return r}))}
 study.off=false
-const [now,was]=ways,of=(name:string,w=now)=>w[parts.findIndex(p=>p[0]===name)],top=(r:Seen[],k:'slide'|'socket'|'turn')=>r.reduce((m,x)=>Math.max(m,x[k]),0)
+const [now,was]=ways,of=(name:string,w=now)=>w[parts.findIndex(p=>p[0]===name)],top=(r:Seen[],k:'slide'|'socket'|'turn'|'hoof')=>r.reduce((m,x)=>Math.max(m,x[k]),0)
 parts.forEach(([name],i)=>{
  // A hoof that carries is where the core has it, to the tenth of a millimetre.
  assert(top(now[i],'slide')<.01,`${name}: a hoof slides ${top(now[i],'slide')} cm`)
  // Bones do not stretch. What they lack in reach is taken from the shoulder and the hip.
  assert(top(now[i],'socket')<top(was[i],'socket')+4,`${name}: a leg is pulled ${top(now[i],'socket')} cm out of the body, it was ${top(was[i],'socket')}`)
  assert(top(now[i],'turn')<8.6,`${name}: a joint turns by ${top(now[i],'turn')}° in one tick`)
+ // A hoof that has begun to roll over its toe stands upright 50 ms later, 60° farther.
+ assert(top(now[i],'hoof')<13,`${name}: a hoof turns by ${top(now[i],'hoof')}° in one tick`)
  for(let t=1;t<now[i].length;t++)for(const k of ['croup','poll'] as const){
   const step=(now[i][t][k]-was[i][t][k])-(now[i][t-1][k]-was[i][t-1][k])
   assert(Math.abs(step)<1.3,`${name}: ${k} jumps by ${step.toFixed(2)} cm at tick ${parts[i][1]+t}`)

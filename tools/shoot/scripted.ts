@@ -8,19 +8,26 @@ import {schooling,xc} from '../../content/courses'
 import {tracks} from '../../content/circuit'
 import {traitsOf} from '../../content/horses'
 import {trails} from '../../content/country'
-import {packAssists} from '../../content/ride-events'
+import {coreFile,newest} from '../../web/riding-core'
+import {Happens,packAssists,presets} from '../../content/ride-events'
 import {neutral} from '../../content/horse'
 import {help,place,teach} from './school'
 // "guided" with "land" is the guided gallop over a track of the country on the riding that the
 // country still has (21), or over Attica with "land":11, tick for tick the one of quick.mjs without rider=.
-// "paces" is no round but the riding school (school.ts).
-export type Ask={rider?:string,seed?:number|string,ring?:number,land?:number,most?:number}
-export function ridden({rider='good',seed='1',ring,land,most=1e9}:Ask){
- if(rider==='paces')return paces()
+// "paces" is no round but the riding school (school.ts). version rides it on another riding
+// than the newest: 22, 23. "stop" is a rider who takes all pace away from a timid horse
+// before the third fence, as in page.ts. "balk" is one fence on a straight line and a
+// horse that stops at it out of the canter. grip makes the riding school slippery: "grip":.3.
+export type Ask={rider?:string,seed?:number|string,ring?:number,land?:number,most?:number,version?:number,horse?:number,grip?:number}
+const module=(version:number)=>new WebAssembly.Module(readFileSync('public/'+coreFile(version)))
+export function ridden({rider='good',seed='1',ring,land,most=1e9,version=Math.max(22,newest(0)),horse=0,grip}:Ask){
+ if(rider==='paces')return paces(version,grip)
+ if(rider==='balk')return balk(version,+seed)
  if(rider==='guided')return guided(land??202)
- const c=land!==undefined?trails[land-200]:ring===undefined?schooling:tracks[ring],skill=skills[rider as 'good'],wasm=new WebAssembly.Module(readFileSync('public/ride22.wasm'))
- const r=new Run(wasm,c,0,packAssists(skill.help),0,3,undefined,{version:22,mount:{...neutral,...traitsOf(0)}}),man=new Rider(c,skill,String(seed))
- while(!r.finished&&r.s[0]<Math.min(most,120*c.limit*1.8))r.step(man.ride(r.s))
+ const c=land!==undefined?trails[land-200]:ring===undefined?schooling:tracks[ring],stop=rider==='stop',skill=skills[(stop?'near':rider) as 'good'],wasm=module(version)
+ const r=new Run(wasm,c,0,packAssists(skill.help),0,3,undefined,{version,mount:{...neutral,...stop?{courage:5,trust:15}:traitsOf(horse)}}),man=new Rider(c,skill,String(seed))
+ const hand=()=>{const k=man.ride(r.s);if(stop&&r.s[24]===3&&r.s[21]<13&&r.s[19]<0){k[1]=-1;k[2]=0;k[3]=0;k[5]=r.s[21]<7&&r.s[5]>2?2:0}return k}
+ while(!r.finished&&r.s[0]<Math.min(most,120*c.limit*1.8))r.step(hand())
  const d=structuredClone(r.finish(r.finished?0:6));d.c=c
  return new Run(wasm,c,0,d.help,0,3,d)
 }
@@ -30,9 +37,17 @@ export function moment(run:Run,at:number|[number,number]=0){
  const e=run.rec.events.filter(e=>e.type===at[0])[at[1]];if(!e)throw Error('That happens '+run.rec.events.filter(e=>e.type===at[0]).length+' times in this ride')
  return e.tick
 }
-function paces(){
- const wasm=new WebAssembly.Module(readFileSync('public/ride22.wasm')),c=place(),d=teach(new Run(wasm,c,0,help,0,0,undefined,{version:22,mount:{...neutral,...traitsOf(0)}}))
+function paces(version:number,grip?:number){
+ const wasm=module(version),c=place(),d=teach(new Run(wasm,c,0,help,0,0,undefined,{version,mount:{...neutral,...traitsOf(0)},...(grip===undefined?{}:{ground:{grip,deep:0,seed:7}})}))
  d.c=c;return new Run(wasm,c,0,d.help,0,0,d)
+}
+function balk(version:number,seed:number){
+ const [a,g,z]=[schooling.g[0],schooling.g[3],schooling.g[schooling.g.length-1]],on=(o:typeof g,v:number,num:number)=>({...o,p:[0,v] as [number,number],d:[0,1] as [number,number],num})
+ const wasm=module(version),c={...schooling,spawn:[0,-38] as [number,number],yaw:0,g:[on(a,-30,0),on({...g,h:1.05+seed%4*.1},2+seed%13*.28,1),on(z,30,2)]}
+ const r=new Run(wasm,c,0,packAssists(presets.expert),0,3,undefined,{version,mount:{...neutral,courage:5+seed*37%50,trust:20+seed*53%60}})
+ // He takes the leg away, and after the stop he sits still for three seconds.
+ for(let i=0;i<1700&&!r.finished;i++){const m=empty();m[1]=r.rec.events.some(e=>e.type===Happens.Refusal)?0:-.3-.25*(seed%3);m[3]=.5;m[6]=packAssists(presets.expert);r.step(m)}
+ const d=structuredClone(r.finish(r.finished?0:6));d.c=c;return new Run(wasm,c,0,d.help,0,3,d)
 }
 function guided(land:number){
  const wasm=new WebAssembly.Module(readFileSync('public/ride.wasm')),c=land===11?xc:trails[land-200],r=new Run(wasm,c,0,0)
