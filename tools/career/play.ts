@@ -26,6 +26,7 @@ import {blank,type Fact,type FenceKind,type Memory,type Result,type Round} from 
 import * as N from '../../web/career/notice'
 import {desk,join} from '../../web/career/desk'
 import * as P from '../../web/career/plan'
+import * as End from '../../web/career/last/when'
 import {drilled,type Drill,type Session,type Trained} from '../../web/career/training'
 import {askedOf,skillOf,tries} from '../../content/exercises'
 import type {Due,Plan} from '../../web/career/plan'
@@ -58,6 +59,7 @@ export type On={
  gate?(at:At,t:K.Ticket):void                   // before each round
  home?(h:K.Horse):boolean                       // true for a horse that stays at home this week
  theirs?(h:K.Horse):boolean                     // true for a horse that is not yours to sell
+ farewell?(at:At,h:K.Horse,sum:number):void     // led out of the ring for the last time
  missed?(at:At,due:Due):void          // a show of the plan that could not be ridden, and why
  round?(f:Round,at:At):void
  result?(f:Result,at:At):void
@@ -74,6 +76,8 @@ export type Options={seed:number,level:Level,seasons:number,team?:string,name?:s
  trains?:boolean,
  // false: nobody's horse but your own, whoever rings.
  owners?:boolean,
+ // From this age on a horse gets its last show, the one offered first, and is led out there.
+ stops?:number,
  // How much of every show is ridden. All of it if you say nothing.
  much?:Much,on?:On}
 
@@ -220,6 +224,8 @@ export function play(o:Options){
   // The plan of the trainer is asked for again at the start of each chapter.
   // Now and then this rider goes to one more show with a horse that is not rested.
   if(!o.busy&&(!plan||plan.season!==season||chapterAt(y.week).from===y.week)){plan=P.propose(c,m,{keep:plan?.season===season?plan.stops:[]});on.plan?.(plan,at())}
+  if(o.stops&&plan)for(const h of y.horses)if(h.age>=o.stops&&!End.chosen(y,h.id)&&End.mayStop(c,h,m)){const s=End.stages(c,plan,h)[0];if(s)plan=End.choose(c,plan,h.id,s.show,s.season)}
+  if(plan&&y.last)plan=End.kept(c,plan)
   const set=plan&&P.due(c,plan),rash=r()<(o.rash??(o.busy?.12:.06)),ready=y.horses.filter(h=>!h.hurt&&h.fresh>(rash?45:74)&&!on.home?.(h)&&!P.spared(c,h)),due=o.busy?y.week-last>=2+Math.floor(r()*3)||rash:rash
   if(set?.why)on.missed?.(at(),set)
   const open=set?.show??(ready.length&&due&&!set?inWeek(season,y.week).filter(s=>K.admission(c,s).open&&(!places[s.place].land||y.week>8&&!y.log.some(q=>q.s===season&&places[q.p].land)&&r()<.3)&&classes(s).some(k=>!K.classOpen(c,s,k)&&ready.some(h=>h.grade>=k.need)))
@@ -244,7 +250,8 @@ export function play(o:Options){
       if(v.result){on.result?.(v.result,at(open));break}
      }
     }
-    say('after',open);on.leave?.(at(open),open)
+   const led=End.hopes(c);if(led)on.farewell?.(at(open),led,d.farewell().sum!)
+   say('after',open);on.leave?.(at(open),open)
    }
   }
   // A week at home is one ride, for the first horse that has a reason for it.

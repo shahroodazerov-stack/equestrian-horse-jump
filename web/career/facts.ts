@@ -60,6 +60,7 @@ export type Theirs=When&Class&{k:'theirs',who:Rider,pos:number,of:number,horse:s
 // show that would have taken you and that you let go for it.
 export type Home=When&{k:'home',rested?:number[],open?:string}
 export type Trade=When&{k:'trade',what:'bought'|'sold'|'gone'|'offer'|'refused'|'retired'|'returned',h:number,price?:number,to?:Who,from?:Who
+ place?:string                 // retired: where it was led out of the ring for the last time
  first?:1}                    // gone: a horse you had looked at and could not or would not pay for
 export type Raised=When&{k:'raised',h:number,tall:number}
 // Doors: licence, 1 to 5 the first show of that many stars, a final, the team.

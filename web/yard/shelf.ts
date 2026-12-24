@@ -230,7 +230,7 @@ export function moveIn(c:Career,id:number):string{
 }
 
 // --- The field for good -------------------------------------------------------------------------------
-function toField(y:Y,h:Horse,l:Life,at:Moment){
+export function toField(y:Y,h:Horse,l:Life,at:Moment){
  const s=shelfOf(y);if(s.old.some(o=>o.id===h.id))return
  const life=write(structuredClone(l),at,'retired');life.field=2;life.plan=[0,0,0,0,0,0,0];life.feed=[2,0,1];life.body.shod=at;delete life.own;delete life.signs
  s.old.push({id:h.id,name:h.name,life,since:at,of:[h.rides,h.wins,h.won]});enrol(s,{id:h.id,name:h.name,life});tell(s,at,'field',h.name)

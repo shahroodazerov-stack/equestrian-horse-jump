@@ -24,6 +24,7 @@ import {moved,yours} from './ratings'
 import {treat} from './setback'
 import * as H from './home/weeks'
 import type {Plan} from './plan'
+import {lead} from './last/when'
 
 // Halvard, Luana and Valentin join the world, once, and the horses get their
 // names in the memory. For a new career and for one from before there was a
@@ -126,6 +127,9 @@ export function desk(c:K.Career,m:Memory,o:Options={}){
   sell(h:number,to?:N.With['to']){const {x,facts}=act(()=>K.sell(c,h),to?{to}:{});return {done:x,facts}},
   build(id:string){const {x,facts}=act(()=>K.build(c,id));return {done:x,facts}},
   answer(yes:boolean){K.answer(c,yes)},
+  // The horse has been led out of the ring after its last class, see last/when.ts. It
+  // goes to the field when the week is over, and the fact is written then.
+  farewell(){const {x,facts}=act(()=>lead(c));return {...(x??{}),facts}},
   // The owner on the telephone, see owners.ts.
   call(yes:boolean){const {x,facts}=act(()=>K.reply(c,yes));return {done:x,facts}}}
 }
