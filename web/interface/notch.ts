@@ -50,4 +50,3 @@ export function drawSign(s:Sign|undefined,cfg:Settings,cap:(action:string)=>stri
  const row=e.querySelector('i')!;[...row.children].forEach((b,i)=>b.classList.toggle('now',i===s.at-min))
  row.classList.remove('left','right');if(s.end){void row.offsetWidth;row.classList.add(s.end<0?'left':'right')}
 }
-export const forget=()=>{shown=''}
