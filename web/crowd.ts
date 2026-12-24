@@ -174,7 +174,7 @@ ${crowdLight}
     form=vec3(r_.xy*2.-1.,0.);form.z=sqrt(max(.05,1.-dot(form.xy,form.xy)));form.x*=swap.y;
     vec3 body=mix(c0.rgb,c1.rgb,share)*mix(vec3(.88),wash,r_.z)*swap.z*mix(.66,1.,smoothstep(.5,.97,solid));
     // Air and distance take the colour out before they take the light.
-    diffuseColor.rgb=mix(body,vec3(dot(body,vec3(.2126,.7152,.0722))),.26*smoothstep(18.,75.,around.w));`)
+    diffuseColor.rgb=mix(body,vec3(dot(body,vec3(.2126,.7152,.0722))),.08*smoothstep(18.,75.,around.w));`)
    .replace('#include <normal_fragment_maps>',`
     normal=normalize((viewMatrix*vec4(normalize(across*form.x+vec3(0.,form.y,0.)+ahead*form.z),0.)).xyz);`)
    .replace('#include <aomap_fragment>','#include <aomap_fragment>\n'+crowdLit)

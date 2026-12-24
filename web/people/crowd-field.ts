@@ -76,7 +76,7 @@ export function fieldPeople(c:Course,others:readonly Person[]=[],low=false):Fiel
   const sit=(a:number,b:number,on:'chair'|'stick'|'bale',more:Partial<Guest>={})=>{const [px,pv]=at(a,b);if(!free(px,pv,.4))return;const p=add({x:px,v:pv,yaw:see(px,pv)+(r()-.5)*.2},'seated',r,more);p.shade=1;if(on!=='bale')put(on,px,pv,p.yaw,on==='chair'?[0x27432f,0x26324a,0x5b2a26,0x3a3c3f][floor(4*r())]:0x5a3b22);return p}
   if(row>=2&&u<(row>2?.62:.22)){
    // On the grass behind: a rug, a basket, two low chairs, somebody on their feet beside it.
-   const [rx,rv]=at(0,.6);if(free(rx,rv,.9)){put('rug',rx,rv,yaw+(r()-.5)*.6,[0x5a2622,0x22384a,0x2f4632,0x7d6a45][floor(4*r())]);claim(rx,-rv,.95);const n=r();sit(-1.35,.5,'chair');if(n<.7)sit(1.4,.7,'chair');person(.2,-1.05,(r()-.5)*.8);if(n<.55)person(.75,-.95,.2,{who:kids.rail[0]},'rail');const [px,pv]=at(-2.4,1.1);if(r()<.35&&free(px,pv,.4)){put('pram',px,pv,yaw+PI/2+(r()-.5)*.8,0);claim(px,-pv,.6)}}
+   const [rx,rv]=at(0,.6);if(free(rx,rv,.9)){put('rug',rx,rv,yaw+(r()-.5)*.6,[0x4a2a22,0x2a3440,0x34402f,0x6b5d43][floor(4*r())]);claim(rx,-rv,.95);const n=r();sit(-1.35,.5,'chair');if(n<.7)sit(1.4,.7,'chair');person(.2,-1.05,(r()-.5)*.8);if(n<.55)person(.75,-.95,.2,{who:kids.rail[0]},'rail');const [px,pv]=at(-2.4,1.1);if(r()<.35&&free(px,pv,.4)){put('pram',px,pv,yaw+PI/2+(r()-.5)*.8,0);claim(px,-pv,.6)}}
   }else if(!row&&u<.028){
    // A bale of straw that somebody has left at the rope.
    const [bx,bv]=at(0,.28);if(free(bx,bv,.7)){put('bale',bx,bv,yaw,0xb59a5a);sit(-.33,.22,'bale');sit(.34,.22,'bale')}

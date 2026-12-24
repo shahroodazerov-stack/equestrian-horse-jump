@@ -51,7 +51,7 @@ function dog(kind:Thing['kind'],coat:number,turn:number){
  const hy=sits?.762:.718,hz=sits?.23:.48
  const h=[dye(limb(0,head,11),fur),...[-1,1].map(s=>dye(ball(s*.070,hy-(small?.0:.035),hz-.055,.013,small?.036:.058,.036),(x,y,z)=>shade(small?patch:coat,.78))),dye(ball(0,hy-.036,hz+.186,.017,.014,.012,6),0x0c0b0a),...[-1,1].map(s=>dye(ball(s*.036,hy+.018,hz+.062,.010,.010,.008,6),0x0b0806))]
  for(const g of h)parts.push(swing(g))
- const collar=new T.TorusGeometry(.082,.0095,5,16);collar.rotateX(PI/2-.75);collar.scale(1,1,1.08);collar.translate(0,y0+.015,z0+.015);parts.push(dye(collar,0x5a1f1a))
+ const collar=new T.TorusGeometry(.082,.0095,5,16);collar.rotateX(-.84);collar.scale(1,1,1.08);collar.translate(0,y0+.015,z0+.015);parts.push(dye(collar,0x5a1f1a))
  const g=mergeGeometries(parts.map(p=>p.index?p.toNonIndexed():p))!;for(const p of parts)p.dispose()
  const s=small?.56:1;g.scale(s,s,s);return {g,neck:[0,(y0+.07)*s,(z0-.04)*s] as [number,number,number]}
 }
@@ -75,13 +75,13 @@ export function fieldThings(list:readonly Thing[],ground:(x:number,z:number)=>nu
   else if(t.kind==='stick'){part(rod([0,-.05,-.03],[0,.42,-.03],.011),0x6b6f72);part(ball(0,.43,-.03,.13,.022,.085),t.colour);part(new T.CylinderGeometry(.035,.035,.006,10).translate(0,.012,-.03),0x6b6f72)}
   else if(t.kind==='board'){part(box(0,.60,.30,.235,.008,.33,.32),0x4a3018);part(box(0,.607,.295,.21,.004,.29,.32),0xcac6ba);part(box(0,.655,.165,.10,.014,.03,.32),0x8d9296)}
   else if(t.kind==='bale'){
-   const g=new T.BoxGeometry(1.02,.43,.46,12,5,5),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),e=.012*sin(x*37+z*51)+.010*sin(y*63+x*19);p.setXYZ(i,x*(1+e*.4),y*(1-.05*Math.abs(x))+e*.7,z*(1+e))}g.translate(0,.205,0);g.computeVertexNormals()
+   const g=new T.BoxGeometry(1.02,.43,.46,12,5,5),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),e=.005*sin(x*37+z*51)+.005*sin(y*63+x*19);p.setXYZ(i,x*(1+e*.4),y*(1-.05*Math.abs(x))+e*.7,z*(1+e))}g.translate(0,.205,0);g.computeVertexNormals()
    part(g,(x,y,z)=>shade(t.colour,.78+.30*Math.abs(sin(x*83+y*41+z*67))*Math.abs(sin(y*97+z*29))+(y>.40?.10:0)));for(const x of [-.26,.26])part(box(x,.21,0,.010,.442,.474),0x7a5a30)
   }else if(t.kind==='rug'){
    // Wool in checks, and it lies as the ground lies.
    const g=new T.PlaneGeometry(1.75,1.35,28,22);g.rotateX(-PI/2);const line=(u:number)=>{const q=((u*3.2)%1+1)%1;return q<.10?1.45:q>.42&&q<.58?.55:1};g.translate(0,0,0)
    const h=dye(g,(x,_,z)=>shade(t.colour,.62*line(x)*line(z)+.30*(line(x)+line(z))/2)),p=h.attributes.position,s=sin(t.yaw),c=cos(t.yaw)
-   for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);p.setY(i,ground(t.x+x*c+z*s,t.z-x*s+z*c)-t.y+.055+.012*sin(x*7+t.x)*sin(z*9))}h.computeVertexNormals();put(h)
+   for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);p.setY(i,ground(t.x+x*c+z*s,t.z-x*s+z*c)-t.y+.085+.012*sin(x*7+t.x)*sin(z*9))}h.computeVertexNormals();put(h)
    part(box(.38,.20,-.22,.42,.24,.28),(x,y,z)=>shade(0x4e3820,.70+.40*Math.abs(sin(y*110)*sin((x+z)*46))));part(box(.38,.335,-.22,.44,.030,.30),0x45301b);part(rod([.20,.35,-.22],[.56,.35,-.22],.010),0x54351a)
    part(new T.CylinderGeometry(.036,.036,.25,9).translate(-.30,.18,.12),0x1f3d33);part(new T.CylinderGeometry(.05,.045,.09,10).translate(-.08,.10,.24),0xb9b2a2)
   }else{

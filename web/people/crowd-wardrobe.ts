@@ -80,7 +80,8 @@ export const wool=(q:number)=>[0x8d8474,0x74736e,ash,0x9a8c74,grey,olive][Math.f
 export function colourFor(d:Dress,cool:number,r:number,q:number){
  const pick=(a:number[])=>a[Math.min(a.length-1,Math.floor(q*a.length))],pale=d.white*(cool<1?1.:cool>2?.45:.86-.2*(cool-1))
  if(r<pale)return q<.7?white:cream
- const x=(r-pale)/(1-pale),[a,b]=d.share
+ // Beside a photograph of a full stand there were too few who stand out.
+ const x=(r-pale)/(1-pale)*1.03,[a,b]=d.share
  return x<a?pick(d.most):x<a+b?pick(d.some):pick(d.rare)
 }
 // The colour of a club, dulled as cloth that has been washed.

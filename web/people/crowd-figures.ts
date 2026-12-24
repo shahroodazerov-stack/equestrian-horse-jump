@@ -140,7 +140,7 @@ ${crowdLight}
   vec4 e0=SLOT(58),w0=SLOT(59),e1=SLOT(60),w1=SLOT(61),h0=SLOT(62);
   shut_=(1.-.80*hides(at_,lean_,e0.xyz,w0.xyz,.046))*(1.-.80*hides(at_,lean_,e1.xyz,w1.xyz,.046))*(1.-.55*hides(at_,lean_,h0.xyz,h0.xyz+vec3(0.,.02,0.),.105)*step(at_.y,h0.y-.06));}
   // Air and distance take the colour out before they take the light, as on the cards.
-  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.2126,.7152,.0722))),.26*smoothstep(18.,75.,around.w));`)
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.2126,.7152,.0722))),.08*smoothstep(18.,75.,around.w));`)
    .replace('#include <opaque_fragment>','#include <opaque_fragment>\nif(how.w>.5)gl_FragColor.a=.96;')
    .replace('#include <roughnessmap_fragment>','float roughnessFactor=kind_<.5?.9:kind_<1.5?.52:kind_<2.5?.58:kind_<3.5?.55:kind_<4.5?.22:.40;')
    .replace('#include <normal_fragment_maps>',`
@@ -237,7 +237,7 @@ ${crowdLight}
   }
   // Four steps of a walk: the heel comes down, the foot rolls, the toes push, the knee swings through.
   function stride(b:number,w:number,at:number,arms:boolean){
-   const u=at+(b&1?PI:0),c=cos(u),thigh=.42*c+.06,knee=.09+.92*max(0,-sin(u+.45))**1.5
+   const u=at+(b&1?PI:0),c=cos(u),thigh=.42*c+.06,knee=.09+.74*max(0,-sin(u+.55))**1.6
    if(b<10){if(arms)twist(b,2,-.34*c*w)}else if(b<12){if(arms)twist(b,2,(.20-.16*c)*w)}
    else if(b<22)twist(b,2,thigh*w);else if(b<24)twist(b,2,-knee*w)
    else twist(b,2,(.20*max(0,c)**3-.52*max(0,-cos(u+.18))**5-thigh+knee)*w)

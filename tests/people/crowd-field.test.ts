@@ -2,7 +2,9 @@
 // the famous ones, and nobody where a horse gallops, takes off or lands.
 import assert from 'node:assert/strict'
 import {trails,inWater} from '../../content/country'
-import {xc} from '../../content/courses'
+import {schooling,xc} from '../../content/courses'
+import {Happens,stateSize} from '../../content/ride-events'
+import {feel,told} from '../../web/people/crowd-mood'
 import {across,famous,fences,fieldPeople,onTheLine,track} from '../../web/people/crowd-field'
 import {ropeOffset} from '../../web/banks'
 import {heightOn} from '../../web/wild-relief'
@@ -36,4 +38,11 @@ for(const c of [xc,...trails]){
  const kinds=field.things.reduce((a,t)=>(a[t.kind]=(a[t.kind]??0)+1,a),{} as Record<string,number>)
  for(const k of ['dog','sits','terrier','chair','stick','rug','pram','bale'])assert(kinds[k]>0,`${name}: no ${k}`)
  console.log(name.padEnd(10),field.people.length,'people, a fence',mean(false).toFixed(0),'the famous',mean(true).toFixed(0),'fewest',Math.min(...counts.map(q=>q.n)),'on the way',way,'walking',field.walkers.length,'slip',slip.toFixed(2),'closest',closest.toFixed(1),'m',JSON.stringify(kinds),Math.round(ms)+' ms')
+}
+// They clap when the fence is behind him, at that fence and only there. In the ring they wait for the finish.
+{
+ const event={type:Happens.Landing,tick:6000,index:5,value:0,limb:-1,plane:-1,u:0,v:0},s=new Float32Array(stateSize);s[0]=6000+150;s[4]=9;s[19]=-1;s[24]=6
+ const of=told.of;told.of=()=>({events:[event as never]})
+ const c=trails[3],m=feel(c).read(s);assert(Math.abs(m.clap.age-1.25)<1e-6);assert.deepEqual([m.clap.x,m.clap.z],[c.g[5].p[0],-c.g[5].p[1]])
+ assert(feel(schooling).read(s).clap.age<0);s[0]=5990;assert(feel(c).read(s).clap.age<0,'Applause before the fence');s[0]=6000+8*120;assert(feel(c).read(s).clap.age<0,'Applause without an end');told.of=of
 }
