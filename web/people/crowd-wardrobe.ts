@@ -10,19 +10,19 @@ export type Dress={most:Shades,some:Shades,rare:Shades,share:[number,number,numb
 const navy=0x202b41,ink=0x1b1c20,coal=0x32373f,grey=0x5e6773,ash=0x858d98,denim=0x3d5273,olive=0x474a37,bark=0x4f3e2e,sand=0x9f9480,stone=0x7f7c74,
  linen=0xb5aa95,white=0xbdbbb3,cream=0xb3a78f,sky=0x8ba2ba,steel=0x4b6684,wine=0x532630,bottle=0x233d2f,moss=0x5a5c3e,rust=0x7d4129,red=0x94282a,mustard=0xa67c2e,teal=0x2b5f63,rose=0xa9797c,coral=0xb0604e,lilac=0x7f7690,mint=0x8aa596,royal=0x2c4d86,
  // The light half of a stand in the sun. A photograph of three thousand people has as many shirts like these as dark ones.
- chalk=0xd2cfc6,powder=0xa9bfd4,straw=0xc9b88e,blush=0xd0a7a6,lemon=0xcdbd74,aqua=0x8dbab8,peach=0xd0a283,lavender=0xa8a0bd,pistachio=0xa9c0a0,tomato=0xa83a2e,fuchsia=0xa2506f,sun=0xc99a35
+ chalk=0xe6e3da,powder=0xa9bfd4,straw=0xc9b88e,blush=0xd0a7a6,lemon=0xcdbd74,aqua=0x8dbab8,peach=0xd0a283,lavender=0xa8a0bd,pistachio=0xa9c0a0,tomato=0xa83a2e,fuchsia=0xa2506f,sun=0xc99a35
 const dresses:Record<string,Dress>={
  north:{most:[navy,denim,coal,steel,grey,sky,stone,ink],some:[chalk,powder,sky,white,wine,bottle,blush,linen,olive],rare:[red,mustard,teal,fuchsia,sun,aqua],share:[.54,.375,.085],white:.17},
  isles:{most:[navy,olive,bark,denim,moss,steel,stone,ink],some:[chalk,cream,sky,powder,wine,bottle,sand,blush],rare:[mustard,red,rust,fuchsia,royal,pistachio],share:[.55,.365,.085],white:.16},
- france:{most:[navy,denim,stone,grey,sky,ink,linen],some:[chalk,linen,powder,sand,blush,steel,lavender,straw],rare:[red,coral,bottle,lemon,aqua],share:[.48,.435,.085],white:.25},
- south:{most:[denim,stone,sand,navy,sky,linen,steel],some:[chalk,linen,powder,cream,blush,olive,straw,aqua],rare:[coral,tomato,teal,lemon,royal],share:[.45,.455,.095],white:.32},
- riviera:{most:[linen,powder,navy,sky,stone,straw,denim],some:[chalk,blush,cream,aqua,peach,lavender,straw,sky],rare:[tomato,lemon,coral,royal,pistachio],share:[.42,.48,.10],white:.36},
+ france:{most:[navy,denim,ink,sky,stone,chalk,grey,navy],some:[chalk,linen,powder,sand,blush,steel,lavender,straw],rare:[red,coral,bottle,lemon,aqua],share:[.48,.435,.085],white:.25},
+ south:{most:[denim,stone,navy,chalk,sky,ink,linen,navy],some:[chalk,linen,powder,cream,blush,olive,straw,aqua],rare:[coral,tomato,teal,lemon,royal],share:[.45,.455,.095],white:.32},
+ riviera:{most:[chalk,navy,powder,denim,linen,ink,sky,navy],some:[chalk,blush,straw,aqua,sky,steel,peach,lavender],rare:[tomato,lemon,coral,royal,pistachio],share:[.42,.48,.10],white:.36},
  alps:{most:[navy,ink,coal,olive,denim,bark,grey],some:[chalk,wine,bottle,sand,steel,stone,cream],rare:[red,mustard,sun,teal,fuchsia],share:[.60,.315,.085],white:.10},
  gulf:{most:[ink,stone,navy,sand,ink],some:[chalk,linen,white,sand,steel,cream],rare:[teal,rust,mustard],share:[.52,.44,.04],white:.26},
  prairie:{most:[denim,steel,navy,stone,grey,denim,bark],some:[chalk,sand,sky,red,straw,powder,olive],rare:[red,rust,sun,royal,aqua],share:[.50,.40,.10],white:.22},
- florida:{most:[sky,stone,navy,linen,denim,powder],some:[chalk,powder,linen,pistachio,blush,straw,aqua],rare:[coral,teal,royal,lemon,fuchsia],share:[.42,.48,.10],white:.34},
+ florida:{most:[sky,navy,chalk,denim,powder,ink,navy,linen],some:[chalk,powder,linen,pistachio,blush,straw,aqua],rare:[coral,teal,royal,lemon,fuchsia],share:[.42,.48,.10],white:.34},
  city:{most:[ink,navy,coal,denim,grey,stone,olive],some:[chalk,stone,powder,wine,sand,steel,blush],rare:[red,sun,royal,rust,fuchsia],share:[.57,.345,.085],white:.17},
- latin:{most:[denim,stone,navy,sky,linen,ink],some:[chalk,cream,powder,sand,peach,olive,aqua,lemon],rare:[red,coral,bottle,sun,teal,fuchsia],share:[.44,.45,.11],white:.30},
+ latin:{most:[denim,navy,chalk,ink,sky,stone,denim],some:[chalk,cream,powder,sand,peach,olive,aqua,lemon],rare:[red,coral,bottle,sun,teal,fuchsia],share:[.44,.45,.11],white:.30},
  asia:{most:[ink,navy,stone,ash,coal,steel],some:[chalk,ash,powder,linen,steel,sand,blush],rare:[red,lavender,teal,lemon],share:[.50,.44,.06],white:.27}
 }
 // Where a show stands, how warm it is on the day it is ridden (0 a heat wave,

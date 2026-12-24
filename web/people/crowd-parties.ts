@@ -94,7 +94,7 @@ export function invite(people:Person[],course?:Course,chill=0):Guest[]{
   const kit=kits[sheet][who]??'',shy=r();let cloth=colourFor(dress,cool,shy,r());
   // Pale sleeves run into each other and into the hands. One of them is enough for a few seats.
   if(pale(cloth)){let next=false;for(let a=-1;a<=1&&!next;a++)for(let b=-1;b<=1&&!next;b++)for(const q of met.get('pale'+block(p.x+3*a,p.z+3*b))??[])if(hypot(q.x-p.x,q.z-p.z)<1.75){next=true;break}
-   if(next)cloth=dress.most[floor(shy*7919%1*dress.most.length)];else if(warmth[sheet].includes(who))cloth=wool(shy*3571%1)}
+   if(next&&shy*5333%1<.62)cloth=dress.most[floor(shy*7919%1*dress.most.length)];else if(warmth[sheet].includes(who))cloth=wool(shy*3571%1)}
   if(pale(cloth)){const k='pale'+block(p.x,p.z),l=met.get(k);if(l)l.push(p);else met.set(k,[p])}
   const key=sheet+block(p.x,p.z),here=met.get(key),me={...p,who};if(here)here.push(me);else met.set(key,[me])
   if(kit.includes('G'))cloth=[0xdedbd2,0xdedbd2,0xd3cdbd,0xb9b2a4][floor(4*r())]
@@ -106,7 +106,7 @@ export function invite(people:Person[],course?:Course,chill=0):Guest[]{
   g.people.forEach((p,k)=>{
    const c=club(p),q=guest(p,'seated',r,g.kind==='family'&&k>0&&k<=n-adults||!!c?.young&&r()<.4),kit=seatedKit[q.who!]
    if(alike&&!kit.includes('G')&&r()<.6){const same=colourFor(dress,cool,alike[0],alike[1]);if(!pale(same))q.cloth=same}
-   if(c&&!kit.includes('F')&&!kit.includes('G')&&r()<.86)q.cloth=c.colour
+   if(c&&!kit.includes('F')&&!kit.includes('G')&&r()<(c.young?.8:.58))q.cloth=c.colour
    // Knees go where there is room. People who know each other turn and lean in.
    const e=n>1?(k<(n-1)/2?1:k>(n-1)/2?-1:0):0,near=g.kind==='two'?1:.6,s=sin(p.yaw),w=cos(p.yaw),dx=e*.045*near+(r()-.5)*.07,dz=(r()-.5)*.09
    q.x+=w*dx*-1+s*dz;q.z+=-s*dx*-1+w*dz
