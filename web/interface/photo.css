@@ -51,7 +51,9 @@
 body.hc .photo .strip{background:#000;outline:.13rem solid #fff}
 body.hc .photo .dial.on{background:#fff;color:#000}
 body.hc .photo .dial.on b{color:#000}
-body.hc .photo .dial.on :is(s,i::after){background-color:#000}
+body.hc .photo .dial.on s{background-image:linear-gradient(#000,#000)}
+body.hc .photo .dial.on i{opacity:1}
+body.hc .photo .dial.on i::after{background:#000}
 body.hc .photo .dial.on::before{border-right-color:#000}
 body.hc .photo .dial.on::after{border-left-color:#000}
 @media (max-width:900px),(pointer:coarse){.photo .strip{left:max(2vw,8px);right:max(2vw,8px);transform:none}.photo.bare .strip{transform:translateY(.6rem)}.photo .dials{overflow-x:auto;scrollbar-width:none}.photo .dial{flex:1 0 6.4rem;min-height:3.6rem}.photo .does{gap:.2rem 1.2rem;padding-inline:.8rem;flex-wrap:wrap}.photo .does button{min-height:2.4rem}}

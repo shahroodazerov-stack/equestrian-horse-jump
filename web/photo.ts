@@ -82,19 +82,21 @@ export function photoMode(view:View,canvas:HTMLCanvasElement,s:()=>Float32Array,
  const zoom=(d:number)=>{away=clip(away*Math.exp(d),1.1,60);dirty=9}
  // The frame moves beside the subject, by a part of what the lens sees.
  const slide=(x:number,y:number)=>{const k=away*24/v.lens;aside.x=clip(aside.x+x*k,-5,5);aside.y=clip(aside.y+y*k,-2,4);dirty=9}
- const down=(e:PointerEvent)=>{canvas.setPointerCapture(e.pointerId);fingers.set(e.pointerId,[e.clientX,e.clientY])}
+ let tap=0
+ const down=(e:PointerEvent)=>{tap=fingers.size?99:0;canvas.setPointerCapture(e.pointerId);fingers.set(e.pointerId,[e.clientX,e.clientY])}
  // One finger or the mouse walks round the horse, two fingers go nearer. With the
  // right button the frame moves.
  const go=(e:PointerEvent)=>{
   const from=fingers.get(e.pointerId)
   if(!from)return
-  const x=e.clientX-from[0],y=e.clientY-from[1]
+  const x=e.clientX-from[0],y=e.clientY-from[1];tap+=Math.abs(x)+Math.abs(y)
   if(fingers.size===1){if(e.buttons&2||e.shiftKey)slide(-x/innerHeight,y/innerHeight);else turn(-x*.005,y*.004)}
   const before=fingers.size===2?spread():0
   fingers.set(e.pointerId,[e.clientX,e.clientY])
   if(before)zoom(Math.log(before/Math.max(1,spread())))
  }
- const release=(e:PointerEvent)=>{fingers.delete(e.pointerId)},menu=(e:Event)=>e.preventDefault()
+ // A tap on the picture brings the dials back.
+ const release=(e:PointerEvent)=>{fingers.delete(e.pointerId);if(bare&&tap<8&&!fingers.size)hide(false)},menu=(e:Event)=>e.preventDefault()
  const wheel=(e:WheelEvent)=>{e.preventDefault();zoom(e.deltaY*.0012)}
  // A dial is turned with the wheel or drawn sideways under the finger.
  let held:{k:Dial,x:number,n:number}|undefined
