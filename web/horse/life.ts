@@ -90,7 +90,7 @@ export function follow(way:Way,ride:Rode,s:Float32Array,clock=s[0]/120){
  way.changed=ago(H.LeadChange)
  // How long he has stood. The core does not tell, so the last picture of him going does,
  // and one from another moment of the ride says nothing.
- if(s[4]>.05)way.went=s[0]
+ if(s[4]>.05)way.went=s[0];else if(way.went!==undefined&&s[0]<way.went)way.went=undefined
  const stood=way.went!==undefined&&s[0]>=way.went?(s[0]-way.went)/120:9
  way.mood=moodAt(events,s[0],s,version,clock,(m,free)=>{
   manage(m,s,free,{next:c.mode===1?undefined:c.g[s[24]],steps,changed:way.changed,stopped:ago(H.Refusal),stood})
