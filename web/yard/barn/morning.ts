@@ -81,11 +81,11 @@ export async function morning(r:T.WebGLRenderer,world:T.Scene,o:Outside,at:{u:T.
    void main(){vec3 n=normalize(out_);float g=n_(vec2(on.x+on.z,on.y*14.)*vec2(1.1,3.))*.6+n_(vec2((on.x+on.z)*9.,on.y*90.))*.4;vec3 c=mix(vec3(.13,.105,.080),vec3(.34,.30,.25),g);gl_FragColor=vec4(through(c*(key*max(0.,dot(n,sun))+soft*(.55+.45*n.y)),on,eye),1.);}`})
  const fence=new T.Mesh(rails,timber);fence.frustumCulled=false;fence.name='Rail at the door';root.add(fence)
  // --- what lights a horse out there
- const small=skyProbe(plate,rig,toSun,{ground:[.10,.085,.065],total:rig.sun*o.sun.y+rig.sky,stands:(x,z)=>(x*at.u.x+z*at.u.z<0?28:8)*PI/180,crowd:[.045,.045,.040]}),probe=diffuseProbe(small,1),big=wider(small,4)
+ const small=skyProbe(plate,{...rig,pale:.6},toSun,{ground:[.10,.085,.065],total:rig.sun*o.sun.y+rig.sky,stands:(x,z)=>(x*at.u.x+z*at.u.z<0?28:8)*PI/180,crowd:[.045,.045,.040]}),probe=diffuseProbe(small,1),big=wider(small,4)
  const pm=new T.PMREMGenerator(r),around=pm.fromEquirectangular(big);pm.dispose();small.dispose();big.dispose()
  const p=V()
  return {
-  root,toSun,air,sh:probe.sh.coefficients,around:around.texture,rig,
+  root,dome,toSun,air,sh:probe.sh.coefficients,around:around.texture,rig,
   step(from:T.Vector3){dome.position.copy(from);eye.value.copy(root.worldToLocal(p.copy(from)))},
   dispose(){world.remove(root,dome);dome.geometry.dispose();(dome.material as T.Material).dispose();land.geometry.dispose();lm.dispose();plane.dispose();ground.dispose();rails.dispose();timber.dispose();around.dispose()}
  }

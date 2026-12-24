@@ -195,7 +195,7 @@ export async function stableSet(r:T.WebGLRenderer,models:{full:T.Object3D,light?
  Object.assign(floor.uniforms,stood)
  // A lamp that is switched off sets these shaders apart from those of a venue
  // with the same lights, which must not carry the filter of the window.
- const barn=shell(walls,floor),mark=new T.PointLight(0,0);world.add(barn,sun,sun.target,mark)
+ const barn=shell(walls,floor),mark=new T.PointLight(0,0);barn.name='Barn';world.add(barn,sun,sun.target,mark)
  // The light of another hour. Nothing is built again and no shader changes.
  const noon={sh:probe.sh.coefficients.map(c=>c.clone()),sun:sun.color.clone(),at:sun.position.clone(),env:world.environmentIntensity,ambient:world.userData.ambient as number}
  function shine(k?:Daylight,door=false){
@@ -219,7 +219,7 @@ export async function stableSet(r:T.WebGLRenderer,models:{full:T.Object3D,light?
  const hangLamp=(at:T.Vector3)=>{mark.position.copy(at);hour.lampAt.value.set(at.x,at.y,at.z,hour.lampAt.value.w)}
  let actor:ReturnType<typeof pair>|undefined
  const held=new AbortController()
- function release(old:NonNullable<typeof actor>){
+ function release(old:{root:T.Object3D}){
   world.remove(old.root)
   const body=[models.full,models.light].map(m=>(m?.getObjectByName('Thalia') as T.Mesh|undefined)?.geometry)
   old.root.traverse(o=>{
@@ -272,6 +272,7 @@ export async function stableSet(r:T.WebGLRenderer,models:{full:T.Object3D,light?
  return {
   world,camera,stood,picture,sun,heading,way,shine,hangLamp,out:{axis,wall:room.gable},
   get actor(){return actor},
+  release,
   wear,
   look(next:Part,cut=false){part=next;turned=lifted=0;nearer=1;if(cut)fresh=true},
   get part(){return part},

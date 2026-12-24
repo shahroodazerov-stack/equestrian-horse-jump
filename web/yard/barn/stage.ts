@@ -32,6 +32,8 @@ export async function stage(r:T.WebGLRenderer,models:Models,still:Float32Array,q
   // Off it goes. What it wore is let go only after the next picture, so that no
   // shader is thrown away that the next horse is about to use.
   remove(h:Loose){world.remove(h.root);for(const list of [horses,far]){const i=list.indexOf(h);if(i>=0)list.splice(i,1)}gone.push(h)},
+  // A pair with its rider that somebody has built for a film in here.
+  release:barn.release,
   // Compile everything before it is shown.
   ready:()=>barn.ready(),
   // Four feet and a belly take the light of the windows off the floor.
